@@ -31,6 +31,10 @@ var fav_btn: Button = null
 var filter_plate: PanelContainer = null
 ## 268：快速出售（按下态 = 出售模式开着）
 var quick_btn: Button = null
+## 作者 11-28「制式券之类的道具不该占据仓库格子数」：券夹 —— 手上有的券各一行（小图 + ×张数），一张都没有整块不露
+var ticket_plate: PanelContainer = null
+var ticket_row: HBoxContainer = null
+const TICKET_PX := 32
 
 
 func setup(p_flow: GameFlow, p_shelf: WarehousePages) -> WarehouseTools:
@@ -63,6 +67,10 @@ func setup(p_flow: GameFlow, p_shelf: WarehousePages) -> WarehouseTools:
 	quick_btn.toggle_mode = true
 	quick_btn.tooltip_text = UiText.t("wh.quick_sell_tip")
 	add_child(quick_btn)
+	ticket_plate = _plate(0)     # 券夹在【快速出售】下面（出售条展开时插在两者之间）
+	ticket_row = UiTheme.hbox(14)
+	ticket_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_col(ticket_plate).add_child(ticket_row)
 	meta.warehouse.changed.connect(refresh)
 	meta.changed.connect(refresh)
 	shelf.filter_changed.connect(func():     # 354 第七节：炼金页也改得了筛选
@@ -110,6 +118,50 @@ func refresh() -> void:
 	fill_tags(tag_pick, tags)
 	_sync_picks()
 	_refresh_clear()
+	_refresh_tickets()
+
+
+## 券夹：手上每种券一组「小图 ×N」，悬停写名字；没有券整块藏起来
+func _refresh_tickets() -> void:
+	if ticket_row == null:
+		return
+	for c in ticket_row.get_children():
+		ticket_row.remove_child(c)
+		c.queue_free()
+	var ids := meta.ticket_ids()
+	if flow != null and flow.items != null:     # 低档的券在前（制式 → 精锐）
+		ids.sort_custom(func(x: StringName, y: StringName) -> bool:
+			var dx := flow.items.get_def(x)
+			var dy := flow.items.get_def(y)
+			return (dx.rarity if dx != null else 0) < (dy.rarity if dy != null else 0))
+	ticket_plate.visible = not ids.is_empty()
+	for id in ids:
+		var def := flow.items.get_def(id) if flow != null and flow.items != null else null
+		var cell := UiTheme.hbox(2)
+		cell.name = "Ticket_" + String(id)
+		cell.tooltip_text = Names.of(def) if def != null else String(id)
+		cell.mouse_filter = Control.MOUSE_FILTER_PASS
+		var pic := TextureRect.new()
+		pic.texture = ItemPainter.art_of(def) if def != null else null
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.custom_minimum_size = Vector2(TICKET_PX, TICKET_PX)
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cell.add_child(pic)
+		var n := UiTheme.make_label("×%d" % meta.ticket_count(id), FONT)
+		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cell.add_child(n)
+		ticket_row.add_child(cell)
+
+
+## 券夹里列着的券 {id: 张数}（测试读）
+func ticket_counts() -> Dictionary:
+	var out := {}
+	if ticket_plate == null or not ticket_plate.visible:
+		return out
+	for id in meta.ticket_ids():
+		out[id] = meta.ticket_count(id)
+	return out
 
 
 ## 标签下拉：第一项「不限标签」，按大类分组、组间一条分隔（354 第七节炼金页的筛选也用）

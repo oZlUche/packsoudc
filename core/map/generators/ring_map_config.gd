@@ -112,13 +112,14 @@ func ring_count() -> int:
 	return rings.size()
 
 
-## 283：各环材料节点一共几个（导入时查每章至少两个）
-func material_node_count() -> int:
+## 283：各环材料节点一共几个（导入时查每章至少两个）；414：[param skip] 里的种类（稀有资源点，不保底）不算
+func material_node_count(skip: Array = []) -> int:
 	var n := 0
 	for spec in rings:
 		if spec != null:
 			for k in spec.material_nodes:
-				n += int(spec.material_nodes[k])
+				if not skip.has(String(k)):
+					n += int(spec.material_nodes[k])
 	return n
 
 
