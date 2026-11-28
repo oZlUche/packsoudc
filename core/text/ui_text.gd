@@ -143,8 +143,9 @@ const TEXT := {
 	"notice.commission_done": {"zh": "委托办成：%s，回营领酬", "en": "Commission done: %s. Collect the reward at camp"},
 	"meta.tab_commissions": {"zh": "委托", "en": "Commissions"},
 	"commission.sub_story": {"zh": "剧情", "en": "Story"},
-	"commission.sub_regular": {"zh": "常规", "en": "Regular"},
-	"commission.sub_reputation": {"zh": "声望", "en": "Standing"},
+	"commission.sub_regular": {"zh": "告示栏", "en": "Notice Board"},     # 作者 2026-11-28：「常规」改名，选 A 告示栏
+	"commission.sub_reputation": {"zh": "阵营", "en": "Factions"},     # 作者 2026-11-28：「声望」改「阵营」
+	"commission.rep_word": {"zh": "声望", "en": "Standing"},
 	"commission.regular_locked": {"zh": "声望到 %d、办完《%s》后，这一方的常规委托才会贴出来", "en": "Regular commissions from them appear at %d standing, after %s"},
 	"commission.regular_soon": {"zh": "告示栏上还没有这一方的纸条", "en": "No notices from them on the board yet"},
 	"commission.facility_open": {"zh": "%s：已开放", "en": "%s: open"},
@@ -689,7 +690,7 @@ const TEXT := {
 	"log.hunt_stage1": {"zh": "%s拆掉了对手的一截%s", "en": "%s took apart some of the foe's %s"},
 	"log.hunt_stage2": {"zh": "%s把对手的%s拆到了第二档", "en": "%s broke the foe's %s down to the second stage"},
 	"log.brute_strike": {"zh": "%s用 %d 层怒气反击", "en": "%s struck back with %d Rage"},
-	"log.brute_exert": {"zh": "%s竭力，用 %d 点生命代替耐力出手", "en": "%s overexerted, paying %d HP instead of Stamina"},
+	"log.brute_exert": {"zh": "%s竭力，用 %d 点生命补足耐力出手", "en": "%s overexerted, paying %d HP to cover the missing Stamina"},
 	"log.sun_open": {"zh": "%s第 %d 次烈日开始", "en": "%s: Blazing Sun %d begins"},
 	"log.sun_close": {"zh": "%s第 %d 次烈日结束", "en": "%s: Blazing Sun %d ends"},
 	"sun.day": {"zh": "白昼", "en": "Day"},

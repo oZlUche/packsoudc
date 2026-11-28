@@ -1104,6 +1104,18 @@ func sow_crop(plot: int, crop: StringName, at: Vector2i = Vector2i(-1, -1), rot:
 	return why
 
 
+## 作者 11-28：拖进苗圃地里的【可播种】种苗就地种下（[method Nursery.plant_dropped]）。返回种下了几株（种了存档）
+func plant_dropped() -> int:
+	if meta == null or not facility_open(&"nursery"):
+		return 0
+	var crops := Nursery.plant_dropped(meta)
+	for c in crops:
+		_credit_nursery(&"nursery_plant", c)
+	if not crops.is_empty():
+		save_meta()
+	return crops.size()
+
+
 ## 342 B3：苗圃收获：全进仓库才收。返回 [method Nursery.harvest] 的结果（收了存档）
 func harvest_crop(plot: int) -> Dictionary:
 	if not facility_open(&"nursery"):

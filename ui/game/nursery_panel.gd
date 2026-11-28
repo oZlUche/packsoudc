@@ -1,7 +1,8 @@
 ## 342 B3：后勤「苗圃」页（[Nursery]）。作者 2026-11-21 19:07：每片地是一块棋盘，作物照形状一株一株摆进去 ——
 ## 占位排版（等 UI设计 的样张）：顶上一排片键（两片以上）；左边这一片地的棋盘（套框画格线），每株右下角写还差几局，熟了的描金边；
 ## 右边【收获】（这一片熟了的全收）；下面一排栏键（药材 / 主食 / 蔬菜 / 水果；食堂没开只有药材），一栏一排作物纸条。
-## 种法：纸条上【种下】摆进第一个空处（作者 2026-11-27：去掉【选中】，点【种下】就种）；种不了的纸条上直接写原因
+## 种法：纸条上【种下】摆进第一个空处（作者 2026-11-27：去掉【选中】，点【种下】就种）；种不了的纸条上直接写原因。
+## 作者 11-28：带【可播种】的种苗也能从右边仓库直接拖进地里，落在哪就种在哪（[method GameFlow.plant_dropped]）；种下的拿不出来
 extends VBoxContainer
 
 signal changed()
@@ -23,6 +24,8 @@ const ICON := 22.0
 const RIPE := Color("e8c25a")
 
 var flow: GameFlow = null
+## 整屏的拖拽层（[method setup] 给了才能往地里拖种苗）
+var drag: DragLayer = null
 ## 看哪一片、纸条看哪一栏
 var shown_plot := 0
 var group: StringName = Nursery.GROUP_HERB
@@ -31,8 +34,16 @@ var _body: VBoxContainer = null
 var _overlay: Control = null
 
 
-func setup(p_flow: GameFlow) -> void:
+func setup(p_flow: GameFlow, p_drag: DragLayer = null) -> void:
 	flow = p_flow
+	drag = p_drag
+	if drag != null:
+		var prev := drag.drop_filter     # 地里只收能种的种苗；别处照旧
+		drag.drop_filter = func(inst: ItemInstance, target: ItemContainer) -> bool:
+			if target != null and field_view != null and target == field_view.inventory:
+				return Nursery.why_not_seed(flow.meta, inst.def) == ""
+			return not prev.is_valid() or bool(prev.call(inst, target))
+		drag.drag_finished.connect(_on_drag_finished)
 	name = "NurseryPanel"
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -55,6 +66,8 @@ func setup(p_flow: GameFlow) -> void:
 func refresh() -> void:
 	if _body == null or flow == null or flow.meta == null:
 		return
+	if field_view != null and drag != null:
+		drag.unregister_view(field_view)
 	for c in _body.get_children():
 		_body.remove_child(c)
 		c.queue_free()
@@ -73,7 +86,7 @@ func refresh() -> void:
 ## 作物名（355：食材作物就叫收成的名字）
 func crop_name(crop: StringName) -> String:
 	var spec: Dictionary = Nursery.CROPS.get(crop, {})
-	if spec.has("food"):
+	if spec.has("food") or StringName(spec.get("product", &"")) == crop:     # 种苗就是收成的（曼陀罗花）也叫收成的名字
 		var d := _def(StringName(spec.get("product", &"")))
 		return Names.of(d) if d != null else String(crop)
 	return UiText.t("nursery.crop_" + String(crop))
@@ -160,6 +173,8 @@ func _add_field(i: int) -> void:
 	field_view.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(field_view)
 	BoardFrame.wrap(field_view)     # 所有棋盘都画外框和格线
+	if drag != null:
+		drag.register_view(field_view)     # 作者 11-28：仓库里的种苗拖进来就种
 	_overlay = Control.new()     # 还差几局、熟了的金边、悬停写名字
 	_overlay.name = "Growth"
 	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -301,6 +316,14 @@ func why_text(crop: StringName, why: String) -> String:
 			names.append(Names.of(d) if d != null else String(id))
 		return UiText.t("nursery.why_seed_named") % "、".join(names)
 	return UiText.t("nursery.why_" + why)
+
+
+## 拖完一下：落进地里的种苗就地种下
+func _on_drag_finished(_uid: int, _dropped: bool) -> void:
+	if flow == null or flow.meta == null or flow.plant_dropped() == 0:
+		return
+	refresh.call_deferred()
+	changed.emit()
 
 
 ## 【种下】：摆进第一个空处

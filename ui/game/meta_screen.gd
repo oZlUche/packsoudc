@@ -47,6 +47,7 @@ const TABS := [["expedition", "meta.tab_expedition"], ["warehouse", "meta.tab_wa
 ## 264 §四：「书架」也一样滑出五颗（书架格的顺序，油灯那格没有键）—— 点一颗 = 书架页 + 开那扇窗，窗开着那颗按下
 const SUB_TABS := {
 	"logistics": [["market", "market.title"], ["smithy", "smithy.title"], ["nursery", "nursery.title"], ["alchemy", "alchemy.title"], ["canteen", "canteen.title"], ["pantheon", "pantheon.title"]],
+	"commissions": [["commission_story", "commission.sub_story"], ["commission_regular", "commission.sub_regular"], ["commission_reputation", "commission.sub_reputation"]],     # 作者 2026-11-28：委托页的三个子页也挂到左列
 	"shelf": [["codex", "meta.sub_codex"], ["records", "meta.sub_records"], ["keepsakes", "meta.sub_keepsakes"], ["achievements", "meta.sub_achievements"]],
 }
 const SUB_TAB_SIZE := Vector2(170, 44)
@@ -95,6 +96,9 @@ var _sub_box: VBoxContainer = null
 ## 264 §四：书架底下五颗小键（格名 → 键）与那一列
 var _shelf_sub_btns: Dictionary = {}
 var _shelf_sub_box: VBoxContainer = null
+## 作者 2026-11-28：「委托」底下三颗小键（"commission_<子页>" → 键）与那一列
+var _comm_sub_btns: Dictionary = {}
+var _comm_sub_box: VBoxContainer = null
 ## 261：书架格 → 格上的小牌（按钮）；窗（压暗层）；开着的那扇
 var _shelf_view: ShelfView = null
 var _shelf_windows: Dictionary = {}
@@ -297,6 +301,7 @@ func open(payload: Dictionary) -> void:
 		_commissions.reported.connect(_on_reported)
 		_commissions.gift_requested.connect(func(fid: StringName): show_gift(fid))     # 389 第七节
 		_commissions.hand_in_requested.connect(func(id: StringName): show_hand_in(id))     # 作者 2026-11-27：交货自己挑
+		_commissions.sub_changed.connect(func(_k: String): _sync_comm_sub())
 		cm_page.add_child(_commissions)
 		_pages["commissions"] = cm_page
 	# 图鉴页、成就页（091）
@@ -342,7 +347,7 @@ func _build_nursery_page() -> void:     # 342 B3：苗圃页（右边照常露�
 	var ns_page := _cloth()     # 作者 2026-11-21 选 B 花槽：不垫粗布
 	ns_page.theme_type_variation = UiTheme.PANEL_BARE     # 作者 2026-11-27：农田背景铺满整屏（SCENES["nursery"]），不再只铺中列
 	_nursery = NurseryPanelScript.new()
-	_nursery.setup(flow)
+	_nursery.setup(flow, _drag)
 	_nursery.changed.connect(_refresh)
 	_nursery.said.connect(func(text: String, is_warn: bool):
 		if is_warn:
@@ -894,6 +899,8 @@ func close_forge_pick() -> void:
 func _sync_gift_dot() -> void:
 	if _tab_btns.has("commissions"):
 		RedDot.attach(_tab_btns["commissions"] as Button, Commissions.gifts_due_total(flow.meta))
+	if _comm_sub_btns.has("commission_reputation"):     # 左列「阵营」小键同一个数
+		RedDot.attach(_comm_sub_btns["commission_reputation"] as Button, Commissions.gifts_due_total(flow.meta))
 
 
 ## 396：手里有解锁神殿的机会没用、而且有落成了能解锁的 —— 「后勤」导航和「万神院」子页签挂红点（份数）
@@ -1440,7 +1447,7 @@ func _build_sub_tabs(left: VBoxContainer, tab_key: String) -> void:
 	row.add_child(indent)
 	var box := _vbox(6)
 	row.add_child(box)
-	var btns := _sub_btns if tab_key == "logistics" else _shelf_sub_btns
+	var btns := sub_tab_buttons(tab_key)
 	for pair in SUB_TABS[tab_key]:
 		var key: String = pair[0]
 		if tab_key == "logistics" and not _sub_listed(key):
@@ -1451,6 +1458,8 @@ func _build_sub_tabs(left: VBoxContainer, tab_key: String) -> void:
 	row.visible = false
 	if tab_key == "logistics":
 		_sub_box = box
+	elif tab_key == "commissions":
+		_comm_sub_box = box
 	else:
 		_shelf_sub_box = box
 
@@ -1492,7 +1501,16 @@ func _add_sub_btn(key: String, text_key: String) -> void:
 
 ## 测试看：后勤（264：或书架）的分页小键
 func sub_tab_buttons(tab_key: String = "logistics") -> Dictionary:
+	if tab_key == "commissions":
+		return _comm_sub_btns
 	return _sub_btns if tab_key == "logistics" else _shelf_sub_btns
+
+
+## 作者 2026-11-28：委托小键按下态跟着委托页翻着的子页（页里上面那排键点了也跟）
+func _sync_comm_sub() -> void:
+	var cur := "commission_" + String(_commissions.sub()) if _commissions != null else ""
+	for key in _comm_sub_btns:
+		(_comm_sub_btns[key] as Button).set_pressed_no_signal(key == cur)
 
 
 ## 264 §四：书架小键按下态跟着开着的窗
@@ -2056,6 +2074,10 @@ func show_tab(p_name: String) -> void:
 	if p_name != "warehouse" and sell_mode():
 		set_sell_mode(false)     # 268：离开仓库页就退出售模式
 	_sync_sub_pages()     # 测试 v7.55：营地里刚开的设施，键和页补上再切
+	if _comm_sub_btns.has(p_name):     # 作者 2026-11-28：左列委托小键 = 委托页 + 那个子页
+		if _commissions != null:
+			_commissions.show_sub(p_name.trim_prefix("commission_"))
+		p_name = "commissions"
 	if _sub_btns.has(p_name):
 		_sub = p_name
 		p_name = "logistics"
@@ -2087,6 +2109,9 @@ func show_tab(p_name: String) -> void:
 			(_sub_btns[key] as Button).set_pressed_no_signal(key == _sub)
 	if _shelf_sub_box != null:
 		_shelf_sub_box.get_parent().visible = p_name == "shelf"
+	if _comm_sub_box != null:
+		_comm_sub_box.get_parent().visible = p_name == "commissions"
+		_sync_comm_sub()
 	layout.call_deferred()     # 中列换了页，最窄宽度可能变了
 
 
