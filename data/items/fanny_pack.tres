@@ -9,8 +9,9 @@
 
 [sub_resource type="Resource" id="Resource_c5mbv"]
 script = ExtResource("2_4c7pf")
-stat = &"regen_stamina"
-amount = 0.5
+stat = &"stamina_cost"
+mode = 1
+amount = -20.0
 
 [sub_resource type="Resource" id="Resource_3vdhp"]
 script = ExtResource("6_oddbf")
@@ -31,3 +32,4 @@ rarity = 1
 material = "leather"
 is_bag = true
 bag_mods = Array[ExtResource("2_4c7pf")]([SubResource("Resource_c5mbv")])
+bag_target_tags = Array[StringName]([&"weapon"])
