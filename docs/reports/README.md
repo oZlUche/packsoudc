@@ -422,7 +422,7 @@
 | 401 | [大地之神落地（核心【天地】与牌表，分三批）](401-earth-god-landing.md) | 三批全部落地 v9.21（神殿开放），41 条读法作者按推荐；v9.55 玉石俱焚改版 |
 | 402 | [框选多件道具](402-box-select-items.md) | 落地 v9.33；作者已答 5 条（Shift 从包的空处起框，其余先不做） |
 | 403 | [武器伤害、耐力消耗 ×1.2，回复量 ×1.8](403-weapon-damage-and-heal-upscale.md) | 落实 v9.43；7 条读法作者 11-27 全部按推荐 |
-| 404 | [精英的额外奖励改成宝箱](404-elite-reward-chest.md) | 已交落实（11-28）；四处待定按推荐 |
+| 404 | [精英的额外奖励改成宝箱](404-elite-reward-chest.md) · [落实记录](404-elite-reward-chest-landing.md) | 已落实（11-28）；四处待定按推荐；带回价值 +2.6% |
 | 405 | [道具和信仰怎么融合：改进方向](405-item-faith-integration-directions.md) | 提案，供审阅，待作者定四处（11-28） |
 | 406 | [道具与信仰牌的联动设计](406-item-faith-synergies.md) | 候选方案，供 Claude 对照评审 |
 | 407 | [报告 405 与 406 对照审阅：信仰成型后，整理背包还有什么用？](407-review-405-406.md) | 供 Claude 评审：保留项、暂缓项及验证方法 |
@@ -431,8 +431,8 @@
 | 410 | [包的效果改版：从「里面有一件就给一份」改成「强化里面的东西」](410-bag-effects-strengthen-contents.md) | 提案，第一批（腰包、药草囊、铆钉挎包）初值待落实，五点待作者定（11-28） |
 | 411 | [伤害判定改版：来源两层标签、按类型的乘区、格挡只挡物理、新词【庇护】](411-damage-source-layers-type-multipliers-ward.md) | 提案，作者 11-28 八点已答复（新词改叫【庇护】，持续伤害算无来源），交落实 |
 | 412 | [增益范围按稀有度拉开](412-grant-range-by-rarity.md) | 提案，8 件的初值待落实，四点待作者定（11-28） |
-| 413 | [精英和首领多掉的那一件改成自带，删掉两条科技](413-elite-boss-extra-reward-built-in.md) | 落实规格，待落实，一点待作者定（11-28） |
-| 414 | [符文堆改成稀有资源点](414-rune-pile-rare-resource-node.md) | 已落实 v9.87（三点按推荐 A） |
+| 413 | [精英和首领多掉的那一件改成自带，删掉两条科技](413-elite-boss-extra-reward-built-in.md) · [落实记录](413-elite-boss-extra-reward-built-in-landing.md) | 已落实（11-28，和 404 同一个 PR）；那一点按推荐 A；带回价值 -0.4% |
+| 414 | [符文堆改成稀有资源点](414-rune-pile-rare-resource-node.md) | 已落实 v9.92（三点按推荐 A） |
 | 415 | [《远道而来》改成在撤离点和代表谈一次](415-pantheon-arrival-talk-at-extract.md) | 落实规格，落实中；第 1 点作者选 B（谈过还要活着撤离），两点待作者定（11-28） |
 | 417 | [武器悬浮窗重排：调研与三版样张（A 刻度格 / B 两列战表 / C 卡面）](417-weapon-tooltip-layout.md) | 作者 11-28 选 B（耐力「每次」+ 每秒伤害），落实规格，待落实 |
 

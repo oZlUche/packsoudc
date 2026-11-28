@@ -56,8 +56,6 @@ const TEXT := {
 	"notice.hunter_sensed": {"zh": "附近有动静……", "en": "Something stirs nearby..."},
 	"notice.expelled": {"zh": "被赶了回来", "en": "You were driven back"},
 	"notice.safe_closed": {"zh": "托付出去了：%s", "en": "Entrusted: %s"},
-	"notice.bounty_elite": {"zh": "精英奖励：多掉了一件「%s」", "en": "Elite reward: an extra %s dropped"},     # 319 D
-	"notice.bounty_boss": {"zh": "首领奖励：多掉了一件「%s」", "en": "Boss reward: an extra %s dropped"},
 	"notice.at_extract": {"zh": "到了撤离点：按「撤离」结束这一局", "en": "Extraction point reached: press Extract to end the run"},
 	"notice.at_extract_paid": {"zh": "到了撤离点：按「撤离」结束这一局，要 %d 币", "en": "Extraction point reached: press Extract to end the run (costs %d)"},
 	"notice.encumbrance": {"zh": "负重变成「%s」", "en": "Load is now \"%s\""},
@@ -388,6 +386,11 @@ const TEXT := {
 	"tip.bag_only": {"zh": "；只收 %s", "en": "; holds only %s"},
 	"tip.list_sep": {"zh": "、", "en": ", "},
 	"tip.bag_contents": {"zh": "　包里每件东西：%s", "en": "  Each item inside: %s"},
+	"tip.bag_target": {"zh": "　包里的%s：%s", "en": "  %s inside: %s"},
+	"tip.bag_amount": {"zh": "数值 %s%d%%", "en": "Values %s%d%%"},
+	"tip.bag_give": {"zh": "给别的道具的加成 %s%d%%", "en": "Bonuses they give %s%d%%"},
+	"tip.and_sep": {"zh": "和", "en": " and "},
+	"tip.clause_sep": {"zh": "，", "en": ", "},
 	"tip.gap": {"zh": "　", "en": "  "},
 	"tip.wild": {"zh": "魔兽的器官（它持有时这样用）", "en": "A beast's organ (as the beast uses it)"},
 	"tip.costs_stamina": {"zh": "，消耗 [b]%s[/b] 耐力", "en": ", costs [b]%s[/b] Stamina"},
@@ -403,6 +406,8 @@ const TEXT := {
 	"tip.foot": {"zh": "%s%d　%s%d", "en": "%s%d   %s%d"},
 	"tip.set": {"zh": "　套装：%s", "en": "   Set: %s"},
 	"tip.weapon": {"zh": "每 [b]%s[/b] 秒造成 [b]%s[/b] 点%s", "en": "Every [b]%s[/b]s, deals [b]%s[/b] %s"},
+	"tip.weapon_multi": {"zh": "每 [b]%s[/b] 秒攻击 [b]%d[/b] 次，每次造成 [b]%s[/b] 点%s", "en": "Every [b]%s[/b]s, strikes [b]%d[/b] times, each dealing [b]%s[/b] %s"},
+	"tip.once_per_swing": {"zh": "；每轮还%s", "en": "; once per swing, also %s"},
 	"tip.damage": {"zh": "伤害", "en": "damage"},
 	"tip.damage_of": {"zh": "%s伤害", "en": "%s damage"},
 	"tip.and": {"zh": "，并%s", "en": ", and %s"},
@@ -937,7 +942,7 @@ const TEXT := {
 	"setup.no_character": {"zh": "没有角色可选", "en": "No character to choose"},
 	"setup.no_map": {"zh": "这一章生成不出图：%s", "en": "This chapter couldn't generate a map: %s"},
 	"setup.no_map_source": {"zh": "没有地图来源", "en": "no map source"},
-	"setup.hint_elsewhere": {"zh": "点别处可以换一个", "en": "Click elsewhere to pick another"},
+	"setup.pick_spawn_flag": {"zh": "先在地图上点一面旗，选出生点", "en": "Click a flag on the map to pick a starting point"},     # 出生点悬浮窗 §2
 	"setup.character": {"zh": "角色", "en": "Character"},
 	"setup.stat_hp": {"zh": "生命", "en": "Health"},
 	"setup.stat_stamina": {"zh": "耐力", "en": "Stamina"},
@@ -1960,8 +1965,6 @@ const TEXT := {
 	"bonus.level_rerolls": {"zh": "升级选牌可重选 %d 次", "en": "Level-up rerolls: %d"},     # 372
 	"bonus.level_removals": {"zh": "升级选牌可禁用 %d 次", "en": "Level-up bans: %d"},     # 372
 	"bonus.shop_refresh": {"zh": "每家商店可付钱换货 %d 次", "en": "Paid restocks per shop: %d"},
-	"bonus.bounty_elite": {"zh": "打赢精英额外掉一件稀有及以上", "en": "Elites drop one extra Rare-or-better item"},
-	"bonus.bounty_core": {"zh": "打赢 BOSS 额外掉一件史诗及以上", "en": "Bosses drop one extra Epic-or-better item"},
 	"bonus.smoke_core": {"zh": "核心的战斗躲不开", "en": "The core battle can't be avoided"},
 	"bonus.smoke": {"zh": "这一场不打：不扣体力、没有战利品（核心用不了）", "en": "Skip this battle: no Vitality lost, no Loot (not at the core)"},
 	"bonus.starting_belt": {"zh": "开局腰带里多 %d 个%s", "en": "Starting Belt: +%d %s"},

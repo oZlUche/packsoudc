@@ -261,8 +261,9 @@ static func frame_prep_page(t: TestCase, root: Window) -> void:
 	setup.pick_spawn(pick)
 	var want: StringName = sb[pick]
 	t.eq(setup.chosen_bias(), want, "挑了这个出生点 = 偏它那一系")
-	t.check(setup.hint_card().find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text.contains(UiText.t("bias.dir_" + String(want)))) \
-		or setup.hint_card().find_children("*", "RichTextLabel", true, false).any(func(l: RichTextLabel) -> bool: return l.text.contains(UiText.t("bias.dir_" + String(want)))), "提示窗写了偏向")
+	setup.preview().set_hovered(pick)     # 作者 11-28：偏向写在停上去的悬浮窗里
+	t.check(setup.hint_card().is_open() and setup.hint_card().texts().any(func(s: String) -> bool: return s.contains(UiText.t("bias.dir_" + String(want)))), "悬浮窗写了偏向")
+	setup.preview().set_hovered(-1)
 	t.check(Support.depart(setup), "出发")
 	t.eq(flow.run.material_bias if flow.run != null else &"?", want, "这一局就是这个方向")
 	t.eq(flow.meta.flag(&"last_bias"), 0, "「上回的选择」不再记材料倾向")

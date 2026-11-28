@@ -94,10 +94,34 @@ static func bag_field_lines(def: ItemDef) -> Array[String]:
 	if def.bag_wear_free:
 		out.append(UiText.t("tip.bag_wear_free"))
 	if def.bag_value_mult != 1.0:
-		out.append(UiText.t("tip.bag_value") % ["+" if def.bag_value_mult > 1.0 else "", roundi((def.bag_value_mult - 1.0) * 100.0)])
+		out.append(UiText.t("tip.bag_value") % _pct_parts(def.bag_value_mult))
 	if def.bag_weight_mult != 1.0:
 		out.append(UiText.t("tip.bag_weight_half") if is_equal_approx(def.bag_weight_mult, 0.5) else UiText.t("tip.bag_weight") % String.num(def.bag_weight_mult, 2))
 	return out
+
+
+## 410：包的战斗效果写成一行「包里的武器：耗耐力 -20%」（[member ItemDef.bag_target_tags] 空 =「包里每件东西：」）；没有效果返回空
+static func bag_effect_line(def: ItemDef) -> String:
+	if def == null or not def.is_bag:
+		return ""
+	var parts: Array[String] = []
+	for m in def.bag_mods:
+		parts.append(Glossary.mod_text(m))
+	if def.bag_amount_mult != 1.0:
+		parts.append(UiText.t("tip.bag_amount") % _pct_parts(def.bag_amount_mult))
+	if def.bag_give_mult != 1.0:
+		parts.append(UiText.t("tip.bag_give") % _pct_parts(def.bag_give_mult))
+	if parts.is_empty():
+		return ""
+	var what := UiText.t("tip.clause_sep").join(parts)
+	if def.bag_target_tags.is_empty():
+		return UiText.t("tip.bag_contents") % what
+	return UiText.t("tip.bag_target") % [UiText.t("tip.and_sep").join(_names(def.bag_target_tags)), what]
+
+
+## 410：倍率写成「+25」这两段（符号、百分数）
+static func _pct_parts(mult: float) -> Array:
+	return ["+" if mult > 1.0 else "", roundi((mult - 1.0) * 100.0)]
 
 
 static func describe_full(inst: ItemInstance, board: GridInventory = null) -> Dictionary:
@@ -128,8 +152,9 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null) -> Di
 	if def.is_bag:
 		var size := def.shape.size_rotated(0) if def.shape != null else Vector2i.ZERO
 		lines.append(UiText.t("tip.bag_size") % [size.x, size.y] + (UiText.t("tip.bag_only") % UiText.t("tip.list_sep").join(_names(def.bag_accept_tags)) if not def.bag_accept_tags.is_empty() else ""))
-		for m in def.bag_mods:
-			lines.append(UiText.t("tip.bag_contents") % Glossary.mod_text(m))
+		var fx := bag_effect_line(def)
+		if fx != "":
+			lines.append(fx)
 		for s in bag_field_lines(def):
 			lines.append(UiText.t("tip.gap") + s)
 	for ab in def.keepsake_abilities:     # 信物代表的能力（望远镜 → 节点浮窗）：说明留给作者，能力写成生成行
@@ -366,8 +391,10 @@ static func weapon_sentence(rule: AbilityRule, stats: StatSet, more_gives: Array
 				type = (e as DealDamage).damage_type
 	if dmg <= 0.0:
 		return ""
+	var strikes := strikes_of(rule)
 	var applied := {}
 	var gives: Array[String] = []
+	var counts := {}
 	for e in rule.effects:
 		var phrase := ""
 		if e is ApplyStatus and (e as ApplyStatus).buff != null:
@@ -375,26 +402,53 @@ static func weapon_sentence(rule: AbilityRule, stats: StatSet, more_gives: Array
 			applied[(e as ApplyStatus).buff.id] = true
 		elif e is ShiftAxis:
 			phrase = (e as ShiftAxis).describe()     # 279：命中减速 / 易伤这类轴
-		if phrase != "" and not gives.has(phrase):     # 279：双持一次两下，同一句只写一遍
+		if phrase == "":
+			continue
+		counts[phrase] = int(counts.get(phrase, 0)) + 1
+		if not gives.has(phrase):     # 279：双持一次两下，同一句只写一遍
 			gives.append(phrase)
+	# 双持（作者 2026-11-28）：一次出手打几下就写「攻击 N 次，每次造成 X 点」；每下都有的附带跟在「每次」后面，只出一次的另起「每轮还」
+	var once: Array[String] = []
+	if strikes >= 2:
+		once.assign(gives.filter(func(g): return int(counts[g]) < strikes))
+		gives.assign(gives.filter(func(g): return int(counts[g]) >= strikes))
 	var buffs := {}
 	Glossary.buffs_in_rules([rule], buffs)
 	for id in buffs:
 		if not applied.has(id):
 			extras.append((buffs[id] as BuffDef).sentence_text())
 	gives.append_array(more_gives)
-	var line := UiText.t("tip.weapon") % [_num(1.0 / hz, 1), _num(dmg), _damage_words(type) if type != &"" else UiText.t("tip.damage")]
+	var words := _damage_words(type) if type != &"" else UiText.t("tip.damage")
+	var line := ""
+	if strikes >= 2:
+		line = UiText.t("tip.weapon_multi") % [_num(1.0 / hz, 1), strikes, _num(dmg / strikes), words]
+		pure /= strikes
+	else:
+		line = UiText.t("tip.weapon") % [_num(1.0 / hz, 1), _num(dmg), words]
 	if pure > 0.0:
 		line += UiText.t("tip.sep") + UiText.t("fx.deal_true") % _num(pure)
 	# 175 补充五 / 补 5.4（作者定）：【造成伤害】和【施加元素】是两段，写成一句「造成 X 点火焰伤害，并施加 N 层灼伤」，不合成「火焰攻击」
 	if not gives.is_empty():
 		line += UiText.t("tip.and") % UiText.t("tip.sep").join(gives)
+	if not once.is_empty():
+		line += UiText.t("tip.once_per_swing") % UiText.t("tip.sep").join(once)
 	var st := _stamina_of(rule, stats)
 	if st > 0.0:
 		line += UiText.t("tip.costs_stamina") % _num(st)
 	if not extras.is_empty():
 		line += UiText.t("tip.with") % bracketed(extras)
 	return line
+
+
+## 双持：一次出手按武器自己的伤害打几下（`@deal_damage` 的个数；法杖轮读那一下不算）
+static func strikes_of(rule: AbilityRule) -> int:
+	var n := 0
+	if rule == null:
+		return 0
+	for e in rule.effects:
+		if e is DealDamage and not (e is FireLoaded) and (e as DealDamage).damage_stat != &"":
+			n += 1
+	return n
 
 
 ## 279（测试 v5.14）：按武器自己伤害打的那一下（`@deal_damage`）写出算完的数 ——「生命不高于 29% 时造成 N 点物理伤害」，不只写「造成物理伤害」。

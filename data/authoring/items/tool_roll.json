@@ -17,11 +17,9 @@
   "bag_accept_tags": [
     "part"
   ],
-  "bag_mods": [
-    {
-      "stat": "haste",
-      "mode": "MULT",
-      "amount": 10.0
-    }
-  ]
+  "bag_target_tags": [
+    "crystal",
+    "part"
+  ],
+  "bag_give_mult": 1.3
 }

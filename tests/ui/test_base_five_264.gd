@@ -27,8 +27,10 @@ static func frame_expedition_page(t: TestCase, root: Window) -> void:
 	t.check(page is HBoxContainer and screen._stele.get_parent().get_index() < board.get_parent().get_index(), "碑在左、木牌在右（一行）")
 	t.eq(board.start_btn.text, "开始探索", "【开始探索】")
 	t.eq(board.start_btn.theme_type_variation, UiTheme.BUTTON_STONE_PRIMARY, "主档（石刻深石板）")
-	t.check(board.start_btn.custom_minimum_size == ExpeditionBoard.START, "和框一样宽 560 × 96")
+	t.check(board.start_btn.custom_minimum_size == ExpeditionBoard.START, "作者 11-28：和开局屏【继续】一样大 280 × 84")
 	t.check(board.last_plate.custom_minimum_size == Vector2(560, ExpeditionBoard.LAST_H), "上回出征框 560 宽")
+	var view_end: Vector2 = root.get_visible_rect().end
+	t.check(board.start_btn.get_global_rect().end.distance_to(view_end - Vector2.ONE * ExpeditionBoard.START_INSET) < 1.0, "作者 11-28：钉在屏幕右下角，和开局屏【继续】同一个位置")
 	t.check(board.find_children("*", "HeaderTag", true, false).all(func(h): return (h as HeaderTag).text != "军需"), "383：军需牌删了")
 	var left: Control = (screen._tab_btns["expedition"] as Button).get_parent()
 	var keys: Array = left.find_children("*", "Button", true, false).filter(func(b): return (b as Button).is_visible_in_tree()).map(func(b): return (b as Button).text)
