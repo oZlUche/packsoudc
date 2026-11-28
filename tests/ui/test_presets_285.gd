@@ -218,22 +218,28 @@ static func frame_prologue(t: TestCase, root: Window) -> void:
 
 
 static func run_boss_ticket(t: TestCase) -> void:
-	t.begin("285 · 核心 BOSS 打赢必掉一张这一章的券；别的点不掉")
+	t.begin("285 / 11-28 · 核心 BOSS 打赢必得一张这一章的券：直接进券夹（tally），不进尸体；别的点不给")
 	var c := TestSupport.load_content("free_mode")
 	var events := NodeEvents.new(null)
 	events.items = c.items
 	events.boss_ticket = &"ticket_standard"
 	var got: Array = []
+	var won: Array = []
+	var tally := {}
 	events.loot_ready.connect(func(_n: MapNode, corpse: GridInventory):
 		for inst in corpse.items():
 			got.append((inst as ItemInstance).def.id))
+	events.ticket_won.connect(func(_n: MapNode, id: StringName): won.append(id))
+	events.counted.connect(func(key: String, n: int): tally[key] = int(tally.get(key, 0)) + n)
 	var node := MapNode.new()
 	node.id = 1
 	events._settle_won(node, &"core", {"items": []})
-	t.check(got.has(&"ticket_standard"), "核心：掉了制式券（%s）" % [got])
-	got.clear()
+	t.eq(won, [&"ticket_standard"], "核心：得了制式券")
+	t.eq(int(tally.get(NodeEvents.TICKET_TALLY + "ticket_standard", 0)), 1, "记进 tally")
+	t.check(not got.has(&"ticket_standard"), "不进尸体（不占背包）")
+	won.clear()
 	events._settle_won(node, &"battle", {"items": []})
-	t.check(not got.has(&"ticket_standard"), "普通战斗不掉")
+	t.check(won.is_empty(), "普通战斗不给")
 
 
 static func _free_mode(setup) -> void:

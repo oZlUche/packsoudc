@@ -28,6 +28,8 @@ signal counted(key: String, n: int)
 signal bounty_given(node: MapNode, item_id: StringName, type: StringName)
 ## 087：核心点的 BOSS 倒下了（战利品已经交出去）：持有方据此直接撤离结算
 signal boss_defeated(node: MapNode)
+## 作者 11-28（确认台 152 选 B）：掉了一张券 —— 直接进券夹（记在 tally 的 `ticket:<id>` 上，局终不论胜负都进局外），不占背包
+signal ticket_won(node: MapNode, item_id: StringName)
 signal search_opened(node: MapNode, session: SearchSession)
 ## 084：该给玩家看搜索屏了（每搜一次一回，第一次紧跟在 search_opened 后面）
 signal search_shown(node: MapNode, session: SearchSession)
@@ -92,6 +94,8 @@ var reward_pools: Dictionary = {}
 var scale_id: StringName = &""
 ## 285：这一章核心 BOSS 必掉的券（[member ChapterDef.boss_ticket]）；空 = 不掉
 var boss_ticket: StringName = &""
+## 券记在 tally 里的键前缀（`ticket:ticket_standard` → 张数）
+const TICKET_TALLY := "ticket:"
 ## 101 第 3 刀：一局的能力都走这张带类型的表（编译玩家、掉落上下文、地图 buff、撤离、传送、保险箱、赐福、猎手……）。
 ## 默认那一份全是「没人接」的默认值，所以沙盒与测试不接也能跑；正式一局由 [RunState] 换成它自己的那份
 var hooks: RunHooks = RunHooks.new()
@@ -1029,9 +1033,8 @@ func _settle_won(node: MapNode, type: StringName, content: Dictionary, loot_ctx:
 		counted.emit("bounty", 1)
 		bounty_given.emit(node, bounty, type)
 	if type == &"core" and boss_ticket != &"" and items != null and items.get_def(boss_ticket) != null:     # 285：核心 BOSS 必掉一张券
-		var dropped: Array = rolled.get("dropped", [])
-		dropped.append(boss_ticket)
-		rolled["dropped"] = dropped
+		counted.emit(TICKET_TALLY + String(boss_ticket), 1)     # 作者 11-28 选 B：直接进券夹，不进尸体，死了也不丢
+		ticket_won.emit(node, boss_ticket)
 	_guard_won(node, content, rolled)     # 360 A12
 	_bless_rolled(node, rolled)
 	if not faith_enabled:

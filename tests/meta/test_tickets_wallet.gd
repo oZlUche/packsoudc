@@ -79,3 +79,14 @@ static func frame_wallet(t: TestCase, root: Window) -> void:
 	t.eq(String(tools.ticket_row.get_child(0).name), "Ticket_ticket_standard", "制式在前")
 	t.eq(f.meta.warehouse.item_count(), 0, "仓库格子里没有券")
 	W178._cleanup()
+
+
+static func run_run_tickets(t: TestCase) -> void:
+	t.begin("11-28 确认台 152 选 B · 局内得的券记在结算里，撤离、战败都进券夹")
+	for extracted in [true, false]:
+		var m := MetaState.new(GameFlow.load_meta_rules())
+		var r := RunResult.new()
+		r.outcome = &"extracted" if extracted else &"defeated"
+		r.tickets = {"ticket_standard": 1}
+		m.absorb(r)
+		t.eq(m.ticket_count(&"ticket_standard"), 1, "%s：券夹多一张" % ("撤离" if extracted else "战败"))

@@ -428,6 +428,8 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 		if refund > 0:
 			funds += refund
 			got["funds"] = refund
+	for tid in result.tickets:     # 作者 11-28 选 B：局内掉的券不论胜负都进券夹
+		add_ticket(StringName(String(tid)), int(result.tickets[tid]))
 	if result.star_funds > 0:     # 作者 11-26 日神【众星】：不论胜负
 		funds += result.star_funds
 		got["funds"] = int(got.get("funds", 0)) + result.star_funds
