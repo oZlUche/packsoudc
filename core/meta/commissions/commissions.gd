@@ -54,7 +54,7 @@ const GOALS := {
 	&"faith_levels": [CommissionStage.CARRY],     # 377：奉着神的时候升级（每升一级记一次），撤离才算
 	&"faith_runs": [CommissionStage.FIELD],     # 396：奉着神出征（一局记一次）；第九节作者选 B：战败也算
 	&"temple_visit": [CommissionStage.CAMP],     # 396 第十节：在万神院拜访一座神殿，奉着祂打一局（胜负都算），打完记一次（[method Pantheon.finish_visit]）
-	&"envoy_talk": [CommissionStage.FIELD],     # 415：在撤离点和万神院的代表谈一次（剧情委托《远道而来》）；点开对话就算，不用撤离
+	&"envoy_talk": [CommissionStage.CARRY],     # 415：在撤离点和万神院的代表谈一次（剧情委托《远道而来》）；作者 154 改 B：谈过还要撤离才算，战败不算
 }
 ## 342 B2：营地当场能办的目标（卡上有【办理】）
 const CAMP_GOALS: Array[StringName] = [&"camp_report", &"hand_in"]

@@ -109,7 +109,7 @@ func _shrine(fid: StringName) -> Control:
 		p.modulate = DIM
 		p.tooltip_text = UiText.t("pantheon.locked") if Pantheon.temple_ready(fid) else UiText.t("pantheon.not_built")
 	elif def != null:
-		p.tooltip_text = Names.description_of(def)
+		p.tooltip_text = Pantheon.blurb(fid) if Pantheon.blurb(fid) != "" else Names.description_of(def)     # 作者 11-28：和神殿页同一句
 	var col := UiTheme.vbox(6)
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	p.add_child(col)

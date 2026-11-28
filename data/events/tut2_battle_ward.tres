@@ -24,12 +24,12 @@ title = "{enemy:shieldbearer}"
 titles = {
 "en": "{enemy:shieldbearer}"
 }
-text = "{item:warding_charm}每秒给它叠一层护甲（{item_stat:warding_charm:max_armor} 点，一直叠、没有上限），用剑砍只是在砍盾。
+text = "它的格挡很厚，剑砍上去几乎不掉血；{item:warding_charm}再给它【庇护】{item_stat:warding_charm:aegis}，换成法杖也一样被削掉一截。
 
-毒不看护甲：{item:poisoned_knife}扎进去，它的盾再厚也一样掉血。"
+中毒是持续伤害，不吃格挡和庇护，也不看护甲：{item:poisoned_knife}扎进去，毒每秒照样掉血。"
 texts = {
-"en": "Its {item:warding_charm} stacks Armor on it every second ({item_stat:warding_charm:max_armor} a stack, and it never stops, no cap). Swinging a sword at it just hits the shield.
+"en": "Its Block is thick: a sword barely scratches it. Its {item:warding_charm} adds Aegis {item_stat:warding_charm:aegis} on top, so a staff gets cut down too.
 
-Poison ignores Armor. Stick it with a {item:poisoned_knife} and it bleeds no matter how thick the shield gets."
+Poison is damage over time. It ignores Block, Aegis and Armor: stick it with a {item:poisoned_knife} and the poison keeps ticking every second."
 }
 options = Array[ExtResource("1_3gwse")]([SubResource("Resource_w2wo0")])
