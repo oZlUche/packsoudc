@@ -165,7 +165,7 @@ cards = {
 "god_brute_exert": {
 "god": "brute",
 "kind": "god",
-"qual": true
+"once": true
 },
 "god_brute_haste": {
 "god": "brute",
