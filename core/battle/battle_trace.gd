@@ -243,7 +243,7 @@ static func _pipeline(d: Dictionary, names: Array) -> String:
 	if bool(d.get("crit", false)):
 		parts.append("暴击（已乘进 raw）")
 	if int(d.get("raw", 0)) != int(d.get("raw_in", 0)):
-		parts.append("火焰加成 → %s" % _num(int(d["raw"])))
+		parts.append("类型乘区 → %s" % _num(int(d["raw"])))
 	if int(d.get("absorbed", 0)) != 0:
 		parts.append("护甲 −%s" % _num(int(d["absorbed"])))
 	if bool(d.get("cancelled", false)):
@@ -256,6 +256,8 @@ static func _pipeline(d: Dictionary, names: Array) -> String:
 		parts.append("反转成治疗")
 	if int(d.get("block", 0)) != 0:
 		parts.append("格挡 %s" % _num(-int(d["block"])))
+	if int(d.get("aegis", 0)) != 0:
+		parts.append("庇护 %s" % _num(-int(d["aegis"])))
 	if int(d.get("taken", StatMath.ONE)) != StatMath.ONE:
 		parts.append("受到伤害 ×%s" % _num(int(d["taken"])))
 	parts.append("最终 %s（血 %s → %s）" % [_num(int(d.get("final", 0))), _num(int(d.get("hp_before", 0))), _num(int(d.get("hp_after", 0)))])

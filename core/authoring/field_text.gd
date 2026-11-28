@@ -92,6 +92,7 @@ const TYPE_LABELS := {
 	"on_status_applied": "某状态被施加时", "status_condition": "状态条件", "convert_status": "转化状态",     # 130
 	"on_status_removed": "某状态掉光时", "on_overtime": "加时开始时", "resource_condition": "资源条件", "axis_condition": "标准轴条件", "axis_cost": "消耗轴层数",
 	"convert_damage_type": "改伤害类型",     # 132
+	"grant_aegis": "给自己庇护",     # 411
 	"always": "每次都行", "cooldown": "冷却",
 	"cycle": "轮读（单次冷却 + 总冷却）", "fire_loaded": "按轮读晶石造成伤害",     # 175
 	"guard_status": "锁定层数（不可解除）",     # 175 补充四
@@ -139,7 +140,7 @@ const ENUM_LABELS := {
 	"LEAST_VALUABLE": "最不值钱的", "BY_ID": "指定 id", "NEAREST": "最近的", "FARTHEST": "最远的", "FIXED": "指定的", "HIDDEN": "隐藏", "VISIBLE": "可见",
 	"NEAR": "靠近才可见", "ANY": "任意", "INCREASE": "增加", "DECREASE": "减少", "GODS": "诸神", "CHURCH": "新教", "META": "局外", "MAP": "地图",
 	"PRESET": "预设", "UNVISITED": "没去过", "VISITED": "去过", "TOTAL": "总数", "DISTINCT": "不重复",
-	"OWN": "自己的", "OTHER": "别人的", "ALLY": "同伴", "DEALT": "打出的", "TAKEN": "受到的", "BELOW": "降到以下", "ABOVE": "涨到以上",     # 132
+	"OWN": "自己的", "OTHER": "别人的", "ALLY": "同伴", "DEALT": "打出的", "TAKEN": "受到的", "FOE_TAKEN": "对手受到的", "BELOW": "降到以下", "ABOVE": "涨到以上",     # 132
 	"ADD": "加算", "MULT": "乘算",     # 133
 	"PREBATTLE": "战前准备屏",     # 147
 	"ENEMY": "敌人", "NONE": "无来源", "DEFAULT": "默认", "ATTACK": "攻击", "DOT": "持续伤害", "REACTION": "元素反应", "EFFECT": "效果",     # 411：造成者 / 途径

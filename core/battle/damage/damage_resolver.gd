@@ -40,15 +40,24 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 	var hp_before := victim.resources.current(BattleStats.RES_HP) if ctx.trace != null else 0
 	var taken_factor := StatMath.ONE
 
-	# --- 1b. 攻方的伤害类型加成（105）：火焰加成是一条标准轴，放在**防御之前**乘原值 ——
-	# 和「受到伤害」轴在第 4 步乘守方的最终伤害对称。于是附魔、灼烧、任何火焰来源都吃它
 	var pure := td.pure or packet.pure     # 279：武器的「其中 N 点真实伤害」
-	if packet.raw > 0 and packet.type == DamageTypes.FIRE and not pure:
+	# --- 1a. 出手方改类型（411，作者 11-28 确认台 136. A）：晶石把这一下改成火 / 冰 / 雷，挪到类型乘区**之前**，
+	# 火晶石法杖才吃得到【炽烈】。只派发出手方「受伤前改类型」的那几条（[member DamagePacket.converting]），别的受伤前效果照旧在第 2 步
+	if not pure and packet.source_side >= 0 and packet.source_side != victim.side:
+		packet.converting = true
+		ctx.dispatch_before_damage(packet)
+		packet.converting = false
+		td = packet.def()
+
+	# --- 1b. 攻方的伤害类型乘区（105 → 411）：每种类型一条标准轴，按**最终类型**只吃一条，放在**防御之前**乘原值 ——
+	# 和「受到伤害」轴在第 4 步乘守方的最终伤害对称。于是附魔、灼烧、任何火焰来源都吃【炽烈】
+	var type_axis: StringName = StatAxes.TYPE_AXIS.get(packet.type, &"")
+	if packet.raw > 0 and type_axis != &"" and not pure:
 		var attacker := _side_of(ctx, packet.source_side)
 		if packet.route == DamagePacket.Route.DOT:
 			attacker = ctx.opponent_of(victim)     # 175 补充四 / 411：持续伤害无来源，乘区按挨打者的对手算（灼伤吃对手的【炽烈】）
 		if attacker != null:
-			var boost := attacker.axis_factor(StatAxes.FIRE_DAMAGE)
+			var boost := attacker.axis_factor(type_axis)
 			if boost != StatMath.ONE:
 				packet.raw = maxi(0, StatMath.mul(packet.raw, boost))
 
@@ -99,14 +108,23 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 	# buff 造成的灼烧 / 中毒 / 流血不吃格挡 —— 按来源判，不再按伤害类型的护甲列。
 	# 格挡为负（破绽）时倒贴：10 点打成 13（作者定），所以负值不走 min。
 	# 153：这里读到的已经是「最高那面盾 + 加固 / 破绽」（[CombatantRuntime]），几面盾不相加
+	# 411（作者 11-28）：格挡**只减物理** —— 火 / 冰 / 闪电的攻击绕过格挡；【庇护】减物理和火冰闪电。
+	# 两个都有时取较高的一个（131. A），一样高算格挡（「被格挡后」的触发认得到）。无视格挡的效果对庇护同样有效
 	if amount > 0 and packet.is_attack() and not pure:
-		var block := victim.stat(BattleStats.BLOCK, 0)
-		if block > 0 and packet.ignore_block and packet.ignore_reduction > 0:
-			block = StatMath.mul(block, StatMath.from_percent(maxi(0, 100 - packet.ignore_reduction)))     # 388 破甲升级（开关）
-		if block > 0 and see > 0:
-			block = maxi(0, block - see)     # 396【识破】：剩下的抵格挡
-		packet.block = mini(block, amount) if block > 0 else block
-		amount = maxi(0, amount - packet.block)
+		var block := victim.stat(BattleStats.BLOCK, 0) if packet.type == DamageTypes.PHYSICAL else 0
+		var aegis := victim.aegis_value() if AEGIS_TYPES.has(packet.type) else 0
+		var use_aegis := aegis > maxi(0, block)
+		var cut := aegis if use_aegis else block
+		if cut > 0 and packet.ignore_block and packet.ignore_reduction > 0:
+			cut = StatMath.mul(cut, StatMath.from_percent(maxi(0, 100 - packet.ignore_reduction)))     # 388 破甲升级（开关）
+		if cut > 0 and see > 0:
+			cut = maxi(0, cut - see)     # 396【识破】：剩下的抵格挡
+		var taken_off := mini(cut, amount) if cut > 0 else cut
+		if use_aegis:
+			packet.aegis = taken_off
+		else:
+			packet.block = taken_off
+		amount = maxi(0, amount - taken_off)
 	# 103（作者定）：加时放大的是角色受到的「最终伤害」—— 减伤、格挡都按原值算完，扛下来的那部分再乘；治疗不放大
 	if amount > 0 and not pure:
 		var taken := victim.axis_factor(StatAxes.DAMAGE_TAKEN)     # 标准轴（4.3）：易伤为正、坚韧为负，加时在系统层
@@ -137,6 +155,10 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 			var to_hp_b := amount - used
 			return _land(ctx, packet, td, victim, amount, to_hp_b, raw_in, hp_before, taken_factor)
 	return _land(ctx, packet, td, victim, amount, amount - packet.absorbed, raw_in, hp_before, taken_factor)
+
+
+## 411：【庇护】减得动的伤害类型
+const AEGIS_TYPES := [&"physical", &"fire", &"ice", &"lightning"]
 
 
 ## 第 5、6 步（388 从 [method resolve] 拆出来：破甲要按折回的量落血）
@@ -179,7 +201,7 @@ static func _trace(ctx: BattleContext, packet: DamagePacket, raw_in: int, hp_bef
 		"type": String(packet.type), "source_side": packet.source_side, "uid": packet.source_uid, "victim": packet.victim_side(),
 		"raw_in": raw_in, "raw": packet.raw, "crit": packet.crit, "direct": packet.direct, "route": packet.route,
 		"absorbed": packet.absorbed, "flat": packet.flat, "percent": packet.percent, "inverted": packet.inverted,
-		"cancelled": packet.cancelled, "penetration": packet.penetration, "block": packet.block, "taken": taken, "final": packet.final,
+		"cancelled": packet.cancelled, "penetration": packet.penetration, "block": packet.block, "aegis": packet.aegis, "taken": taken, "final": packet.final,
 		"hp_before": hp_before, "hp_after": packet.victim.resources.current(BattleStats.RES_HP),
 		"hp_lost": maxi(0, -packet.applied),
 	})
@@ -196,6 +218,7 @@ static func _notify(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef)
 		"raw": packet.raw,
 		"absorbed": packet.absorbed,
 		"block": packet.block,
+		"aegis": packet.aegis,     # 411
 		"amount": -packet.applied,
 		"provokes": td.provokes,
 		"source_side": packet.source_side,

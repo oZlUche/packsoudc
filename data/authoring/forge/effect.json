@@ -248,9 +248,8 @@
         "axis": "crit_chance"
       },
       "guard_bonus": {
-        "type": "apply_status",
-        "target": "SELF",
-        "buff": "ward"
+        "type": "grant_aegis",
+        "amount": 3.0
       },
       "guard_base": 2.0,
       "guard_prefix": "璨光的",
@@ -447,9 +446,8 @@
         "amount": 2.0
       },
       "guard_upgraded": {
-        "type": "apply_status",
-        "target": "SELF",
-        "buff": "ward"
+        "type": "grant_aegis",
+        "amount": 2.0
       },
       "guard_bonus": {
         "type": "shift_axis",
@@ -577,9 +575,8 @@
         "axis": "crit_chance"
       },
       "guard_bonus": {
-        "type": "apply_status",
-        "target": "SELF",
-        "buff": "ward"
+        "type": "grant_aegis",
+        "amount": 3.0
       },
       "guard_base": 2.0,
       "guard_prefix": "璨光的",

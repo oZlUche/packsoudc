@@ -343,3 +343,25 @@ static func run_exert(t: TestCase) -> void:
 	# 护甲不吸收
 	var armored := BattleSim.run(_exert_me(true, 100.0, 40.0, 50.0), dummy, _rng(1), 2.5)
 	t.check(is_equal_approx(_last(armored, BattleStats.RES_HP), 80.0), "有 50 护甲也直接扣生命（%s）" % str(_last(armored, BattleStats.RES_HP)))
+	# 作者 11-28 确认台 122 选 B：用生命补差额出手的那一下照样算「付了耐力」—— 麻痹照常减半；剩 0 耐力、整笔用生命补的也算
+	var R := preload("res://tests/battle/test_reactions_175.gd")
+	var ctx := FX._battle(FX._spec(200.0, [FX._compiled(1, "a", {"max_stamina": 10}, [])]), FX._spec(100.0, [FX._compiled(2, "b", {}, [])]))
+	var me := ctx.sides[0]
+	me.stamina_from_hp = true
+	me.apply_buff(R._b("numb"), 4, ctx.now)
+	var m_numb := R._b("numb").per_stack_percent
+	var c := ResourceCost.new()
+	c.resource_key = BattleStats.RES_STAMINA
+	c.amount = 30.0
+	var rc := R._rc(ctx)
+	var hp0 := me.resources.current(BattleStats.RES_HP)
+	t.check(c.can_pay(rc), "剩 10 耐力、差额由生命补：能出手")
+	c.pay(rc)
+	var need1 := StatMath.from_float(30.0 * (1.0 + 4 * m_numb / 100.0))
+	t.eq(me.resources.current(BattleStats.RES_STAMINA), 0, "剩下的 10 耐力先用光")
+	t.eq(hp0 - me.resources.current(BattleStats.RES_HP), need1 - StatMath.from_float(10.0), "生命只补差额（麻痹加成后的消耗 − 10）")
+	t.eq(me.stacks_of(&"numb"), 2, "部分用生命补：算付了耐力，麻痹 4 → 2")
+	var hp1 := me.resources.current(BattleStats.RES_HP)
+	c.pay(rc)
+	t.eq(hp1 - me.resources.current(BattleStats.RES_HP), StatMath.from_float(30.0 * (1.0 + 2 * m_numb / 100.0)), "耐力为 0：整笔用生命补")
+	t.eq(me.stacks_of(&"numb"), 1, "整笔用生命补：也算付了耐力，麻痹 2 → 1")

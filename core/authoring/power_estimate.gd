@@ -139,7 +139,7 @@ static func _rule_line(r: AbilityRule, index: int, ctx: PowerContext, out: Break
 		return {}
 	var base_rule := _is_base_rule(r)
 	var c := ctx.with_stacks(r.trigger.estimated_stacks())
-	c.incoming = not (r.trigger is DamageTrigger and (r.trigger as DamageTrigger).direction == DamageTrigger.Direction.DEALT) \
+	c.incoming = not (r.trigger is DamageTrigger and (r.trigger as DamageTrigger).direction != DamageTrigger.Direction.TAKEN) \
 		and not (r.trigger is OnItemFired)
 	var rate := r.estimated_rate(c)
 	var effects: Array[Dictionary] = []

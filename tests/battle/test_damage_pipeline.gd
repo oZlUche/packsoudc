@@ -138,11 +138,10 @@ static func run_armor(t: TestCase) -> void:
 	_run(ctx)
 	t.eq(_hp(ctx, 1), 85, "格挡 5 点，20 → 15")
 
-	# 106 第八节（作者定）：格挡按**来源**生效，不按伤害类型 —— 武器直接打出的毒也算直接伤害，
-	# 所以照样被格挡减（真实内容里的中毒 / 流血都挂在 buff 上，见 run_direct_damage）
+	# 411（作者 11-28）：格挡只减物理攻击 —— 武器直接打出的毒是攻击，但不是物理，不吃格挡
 	var ctx2 := H._battle(_attacker(20.0, DamageTypes.POISON), _defender({"block": 5.0}))
 	_run(ctx2)
-	t.eq(_hp(ctx2, 1), 85, "武器直接打出的中毒也吃格挡（106：按来源，不按类型）")
+	t.eq(_hp(ctx2, 1), 80, "武器直接打出的中毒不吃格挡（411：格挡只减物理）")
 
 	# 格挡高于伤害时归零，不会倒扣成治疗
 	var ctx3 := H._battle(_attacker(3.0), _defender({"block": 5.0}))
