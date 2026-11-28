@@ -139,6 +139,7 @@ const TEXT := {
 	"notice.inspected": {"zh": "查验了这处撤离点", "en": "Extraction point inspected"},
 	"notice.delivered": {"zh": "信已送达：%s", "en": "Letter delivered: %s"},
 	"notice.commission_done": {"zh": "委托办成：%s，回营领酬", "en": "Commission done: %s. Collect the reward at camp"},
+	"notice.commission_carry": {"zh": "委托记下了：%s，撤离回营才算办成", "en": "Commission noted: %s. It counts once you extract"},
 	"meta.tab_commissions": {"zh": "委托", "en": "Commissions"},
 	"commission.sub_story": {"zh": "剧情", "en": "Story"},
 	"commission.sub_regular": {"zh": "告示栏", "en": "Notice Board"},     # 作者 2026-11-28：「常规」改名，选 A 告示栏

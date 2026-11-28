@@ -63,6 +63,8 @@ static func _talk_once(t: TestCase, f: GameFlow, c: TestSupport.Content, seed_: 
 		(o as EventOutcome).apply(ctx)
 	t.eq(ctx.next_event, &"pantheon_envoy", "点开是一段对话")
 	t.eq(CommissionModule.of(s).progress(&"pantheon_arrival", 0), 1, "点开那一刻就记上")
+	var name_ := Names.of(Commissions.def(&"pantheon_arrival"))
+	t.check(ctx.log.has(UiText.t("notice.commission_carry") % name_) and not ctx.log.has(UiText.t("notice.commission_done") % name_), "结果页写「记下了，撤离回营才算」，不写「办成」（测试 v9.93 报的）")
 	t.check(not ev.options[at].requires[0].check(ctx), "谈过了：这一项藏起来")
 	ctx.node = nodes[0]
 	t.check(not ev.options[at].requires[0].check(ctx), "别的撤离点也不再显示（一局谈一次）")
