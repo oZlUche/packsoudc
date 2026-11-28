@@ -19,10 +19,10 @@ static func run_cells(t: TestCase) -> void:
 	for id in want:
 		var d := db.get_def(StringName(id))
 		var got: Array = d.adjacency.grant_cells.duplicate()
-		var exp: Array = (want[id] as Array).duplicate()
+		var exp_: Array = (want[id] as Array).duplicate()
 		got.sort()
-		exp.sort()
-		t.eq(got, exp, "%s：%d 格" % [id, exp.size()])
+		exp_.sort()
+		t.eq(got, exp_, "%s：%d 格" % [id, exp_.size()])
 	t.eq(db.get_def(&"fire_gland").adjacency.grant_cells.size(), 2, "稀有的火焰腺不动")
 	t.eq(db.get_def(&"charm_brute").adjacency.grant_cells.size(), 4, "蛮神的护符不动")
 
