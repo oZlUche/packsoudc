@@ -347,7 +347,7 @@ func _build_nursery_page() -> void:     # 342 B3：苗圃页（右边照常露�
 	var ns_page := _cloth()     # 作者 2026-11-21 选 B 花槽：不垫粗布
 	ns_page.theme_type_variation = UiTheme.PANEL_BARE     # 作者 2026-11-27：农田背景铺满整屏（SCENES["nursery"]），不再只铺中列
 	_nursery = NurseryPanelScript.new()
-	_nursery.setup(flow)
+	_nursery.setup(flow, _drag)
 	_nursery.changed.connect(_refresh)
 	_nursery.said.connect(func(text: String, is_warn: bool):
 		if is_warn:
