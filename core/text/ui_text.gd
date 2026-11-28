@@ -401,6 +401,8 @@ const TEXT := {
 	"tip.foot": {"zh": "%s%d　%s%d", "en": "%s%d   %s%d"},
 	"tip.set": {"zh": "　套装：%s", "en": "   Set: %s"},
 	"tip.weapon": {"zh": "每 [b]%s[/b] 秒造成 [b]%s[/b] 点%s", "en": "Every [b]%s[/b]s, deals [b]%s[/b] %s"},
+	"tip.weapon_multi": {"zh": "每 [b]%s[/b] 秒攻击 [b]%d[/b] 次，每次造成 [b]%s[/b] 点%s", "en": "Every [b]%s[/b]s, strikes [b]%d[/b] times, each dealing [b]%s[/b] %s"},
+	"tip.once_per_swing": {"zh": "；每轮还%s", "en": "; once per swing, also %s"},
 	"tip.damage": {"zh": "伤害", "en": "damage"},
 	"tip.damage_of": {"zh": "%s伤害", "en": "%s damage"},
 	"tip.and": {"zh": "，并%s", "en": ", and %s"},

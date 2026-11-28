@@ -433,7 +433,8 @@
 | 412 | [增益范围按稀有度拉开](412-grant-range-by-rarity.md) | 提案，8 件的初值待落实，四点待作者定（11-28） |
 | 413 | [精英和首领多掉的那一件改成自带，删掉两条科技](413-elite-boss-extra-reward-built-in.md) · [落实记录](413-elite-boss-extra-reward-built-in-landing.md) | 已落实（11-28，和 404 同一个 PR）；那一点按推荐 A；带回价值 -0.4% |
 | 414 | [符文堆改成稀有资源点](414-rune-pile-rare-resource-node.md) | 落实规格，待落实，三点待作者定（11-28） |
-| 415 | [《远道而来》改成在撤离点和代表谈一次](415-pantheon-arrival-talk-at-extract.md) | 落实规格，待落实，三点待作者定（11-28） |
+| 415 | [《远道而来》改成在撤离点和代表谈一次](415-pantheon-arrival-talk-at-extract.md) | 落实规格，落实中；第 1 点作者选 B（谈过还要活着撤离），两点待作者定（11-28） |
+| 417 | [武器悬浮窗重排：调研与三版样张（A 刻度格 / B 两列战表 / C 卡面）](417-weapon-tooltip-layout.md) | 作者 11-28 选 B（耐力「每次」+ 每秒伤害），落实规格，待落实 |
 
 ## 竞品与市场调查
 
