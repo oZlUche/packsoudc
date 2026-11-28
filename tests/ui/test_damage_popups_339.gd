@@ -7,11 +7,11 @@ static func _tween(l: Label) -> Tween:
 
 
 static func frame_durations(t: TestCase, root: Window) -> void:
-	t.begin("339 · 飘字时长：1 / 2 / 4 倍速约 0.9 / 0.45 / 0.3 秒；反应名 1.2 / 0.6 / 0.5 秒")
+	t.begin("339 · 飘字时长：1 / 2 / 4 倍速约 1.2 / 0.6 / 0.6 秒（作者 11-28：四倍速也至少 0.5 秒）；反应名 1.2 / 0.6 / 0.5 秒")
 	var panel := CombatantPanel.new()
 	root.add_child(panel)
 	panel.size = Vector2(300, 200)
-	for row in [[1.0, 0.9], [0.5, 0.45], [0.25, 0.3]]:
+	for row in [[1.0, 1.2], [0.5, 0.6], [0.25, 0.6]]:
 		var l := panel.popup(12, &"fire", false, false, row[0])
 		var tw := _tween(l)
 		tw.custom_step(row[1] - 0.02)
@@ -25,6 +25,15 @@ static func frame_durations(t: TestCase, root: Window) -> void:
 		t.check(r.modulate.a > 0.0, "反应名 %s：还看得见" % row[0])
 		tw.custom_step(0.05)
 		t.check(is_zero_approx(r.modulate.a), "反应名 %s：%s 秒飘完" % [row[0], row[1]])
+	t.check(CombatantPanel.POPUP_MIN_SEC >= 0.5, "四倍速（及更快）伤害字也至少停 0.5 秒")
+	# 作者 11-28：反应名的位置随机错开，大体还在面板中线、三成高处一带
+	var spots := {}
+	for i in 12:
+		var r := panel.popup_text("爆燃", Color.RED)
+		var c := r.position + r.size * 0.5
+		spots[Vector2i(c.round())] = true
+		t.check(absf(c.x - panel.size.x * 0.5) <= CombatantPanel.REACTION_JITTER.x + 1.0 and absf(r.position.y - panel.size.y * 0.3) <= CombatantPanel.REACTION_JITTER.y + 0.5, "反应名在中线一带（%s）" % c)
+	t.check(spots.size() > 1, "反应名不总在同一处（%d 处）" % spots.size())
 	panel.free()
 
 	var view := BattleView.new()

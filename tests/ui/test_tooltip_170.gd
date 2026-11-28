@@ -137,7 +137,7 @@ static func frame_pin(t: TestCase, root: Window) -> void:
 	t.eq(tip.windows().size(), 2, "停满 0.25 秒：开子窗")
 	var child: HoverTip.TipWindow = tip.windows()[1]
 	t.check(child.text().contains(String(terms[first]["name"])), "子窗写的是这个词条（%s）" % first)
-	t.check(child.position.x >= tip._panel.position.x + tip._panel.size.x - 0.5 or child.position.y >= tip._panel.position.y + tip._panel.size.y - 0.5, "子窗在主窗右边或下面")
+	t.check(child.position.x >= tip._panel.position.x + tip._panel.size.x - 0.5 or child.position.y >= tip._panel.position.y + tip._panel.size.y - 0.5, "子窗挨着主窗外沿")
 	# 子窗钉住（停在开它的词上）、再开、封顶
 	tip.tick(0.61 + HoverTip.PIN_DELAY_SEC, inside)
 	t.check(child.pinned, "子窗也能钉（停在开它的词上）")
@@ -176,21 +176,23 @@ static func frame_pin(t: TestCase, root: Window) -> void:
 	host.queue_free()
 
 
-## 作者 10-26：道具悬浮窗贴着被指那件的外框摆，不贴鼠标；右边放不下换左边，再不行下、上 —— 四个方向都适配
+## 作者 10-26：道具悬浮窗贴着被指那件的外框摆，不贴鼠标。作者 11-28：哪一边看鼠标落在哪半屏 —— 左半屏出在右边、右半屏出在左边，上半屏往下、下半屏往上
 static func run_beside_rect(t: TestCase) -> void:
-	t.begin("作者 10-26 · 悬浮窗贴物品外框：右 → 左 → 下 → 上，先用整块放得下的那边，都在屏内")
+	t.begin("作者 11-28 · 悬浮窗按鼠标所在半屏贴物品外框：左半屏右边、右半屏左边；上半屏顶对齐往下、下半屏底对齐往上；都在屏内")
 	var screen := Rect2(0, 0, 1600, 1000)
 	var s := Vector2(360, 300)
 	var item := Rect2(400, 300, 120, 60)
-	t.eq(HoverTip.beside_rect(item, s, screen), Vector2(item.end.x + HoverTip.ANCHOR_GAP, 300), "右边放得下：贴右沿，顶对齐")
-	var right := Rect2(1400, 300, 120, 60)
-	t.eq(HoverTip.beside_rect(right, s, screen), Vector2(1400 - 360 - HoverTip.ANCHOR_GAP, 300), "右边放不下：贴左沿，不压着物品")
-	var wide := Rect2(200, 100, 1200, 60)     # 左右都放不下
-	t.eq(HoverTip.beside_rect(wide, s, screen), Vector2(200, 160 + HoverTip.ANCHOR_GAP), "左右都放不下：贴下沿")
-	var low := Rect2(200, 900, 1200, 60)
-	t.eq(HoverTip.beside_rect(low, s, screen), Vector2(200, 900 - 300 - HoverTip.ANCHOR_GAP), "下面也放不下：贴上沿")
+	var m := item.get_center()
+	t.eq(HoverTip.beside_rect(item, s, screen, m), Vector2(item.end.x + HoverTip.ANCHOR_GAP, 300), "左上半屏：贴右沿，顶对齐往下")
+	var right := Rect2(1000, 300, 120, 60)
+	t.eq(HoverTip.beside_rect(right, s, screen, right.get_center()), Vector2(1000 - 360 - HoverTip.ANCHOR_GAP, 300), "右半屏：贴左沿（右边其实放得下也出在左边）")
+	var low := Rect2(400, 700, 120, 60)
+	t.eq(HoverTip.beside_rect(low, s, screen, low.get_center()), Vector2(low.end.x + HoverTip.ANCHOR_GAP, 760 - 300), "下半屏：底对齐往上")
+	var wide := Rect2(200, 100, 1200, 60)     # 宽到左右都放不下：夹回屏里
+	var p0 := HoverTip.beside_rect(wide, s, screen, Vector2(300, 130))
+	t.check(screen.encloses(Rect2(p0, s)), "放不下那边：夹回屏内（%s）" % p0)
 	var bottom_right := Rect2(1400, 900, 120, 60)
-	var p := HoverTip.beside_rect(bottom_right, s, screen)
+	var p := HoverTip.beside_rect(bottom_right, s, screen, bottom_right.get_center())
 	t.check(screen.encloses(Rect2(p, s)), "靠右下角的物品：窗夹回屏内（%s）" % p)
 	t.check(not Rect2(p, s).intersects(bottom_right), "也不压着物品")
 

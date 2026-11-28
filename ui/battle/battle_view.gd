@@ -783,10 +783,46 @@ func _flash(e: BattleEvent) -> void:
 	_overlays[e.side].flash(e.get_int(&"uid"), StatMath.to_float(e.time))
 
 
+## 双持（作者 2026-11-28「双刀应该默认攻击两次」）：同一件道具同一瞬间打出的第 2、3… 下，飘字 / 抖动 / 音效依次晚这么久（秒，按倍速缩短，有下限），
+## 一眼看出是两刀而不是一下。只是画面，伤害结算和回放日志不动
+const HIT_STAGGER_SEC := 0.16
+const HIT_STAGGER_MIN_SEC := 0.06
+## 上一下：[受击方, 来源道具 uid, 时刻（定点）, 这是同一刻的第几下]
+var _last_hit := [-1, 0, -1, 0]
+
+
+## 同一件道具同一刻的第几下（从 0 数）；来源不是道具（uid 0，如流血、反应）不错开
+func _hit_index(e: BattleEvent) -> int:
+	var uid := e.get_int(&"uid")
+	if uid == 0:
+		return 0
+	if _last_hit[0] == e.side and _last_hit[1] == uid and _last_hit[2] == e.time:
+		_last_hit[3] += 1
+	else:
+		_last_hit = [e.side, uid, e.time, 0]
+	return _last_hit[3]
+
+
+func hit_delay(index: int) -> float:
+	if index <= 0:
+		return 0.0
+	return index * maxf(HIT_STAGGER_MIN_SEC, HIT_STAGGER_SEC * _popup_scale())
+
+
 func _on_damage(e: BattleEvent) -> void:
-	var amount := e.get_int(&"amount")
 	if _suppress_popups or e.side < 0 or e.side >= _panels.size():
 		return
+	var delay := hit_delay(_hit_index(e))
+	if delay > 0.0 and is_inside_tree():
+		get_tree().create_timer(delay).timeout.connect(_show_damage.bind(e))
+		return
+	_show_damage(e)
+
+
+func _show_damage(e: BattleEvent) -> void:
+	if _suppress_popups or e.side < 0 or e.side >= _panels.size() or not is_instance_valid(_panels[e.side]):
+		return
+	var amount := e.get_int(&"amount")
 	if e.get_int(&"block") > 0:
 		_sfx(&"battle.block")     # 206：格挡减了伤（负数是破绽，不算）
 	if amount == 0:
