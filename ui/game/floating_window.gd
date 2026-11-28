@@ -23,6 +23,8 @@ var center_shift := Vector2.ZERO
 var outset := Rect2()
 var _dragging: bool = false
 var _grab: Vector2 = Vector2.ZERO
+## 409：按下标题时窗在哪（右键取消拖动时回这里）
+var _pos_from: Vector2 = Vector2.ZERO
 var _placed: bool = false
 
 
@@ -110,11 +112,24 @@ func is_dragging() -> bool:
 	return _dragging
 
 
+## 409 第 8 条：拖着标题时取消 —— 回到按下时的位置
+func cancel_drag() -> void:
+	if not _dragging:
+		return
+	_dragging = false
+	move_to(_pos_from)
+
+
 func _on_header_input(event: InputEvent) -> void:
 	var mb := event as InputEventMouseButton
+	if mb != null and mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed and _dragging:
+		cancel_drag()     # 409 第 8 条：拖着标题时右键 = 回原位
+		_header.accept_event()
+		return
 	if mb != null and mb.button_index == MOUSE_BUTTON_LEFT:
 		if mb.pressed:
 			_dragging = true
+			_pos_from = position
 			_grab = get_global_mouse_position() - global_position
 		else:
 			_dragging = false
