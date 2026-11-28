@@ -15,8 +15,7 @@ enum Direction {
 
 ## 伤害类型；留空表示不限。
 ##
-## [b]留空时只认「会招致反应」的类型[/b]（[member DamageTypeDef.provokes]）——
-## 也就是直接攻击。中毒、流血、反伤、流失都不在其列：
+## [b]留空、途径不限定时只认攻击[/b]（411；以前写作「只认会招致反应的类型」[member DamageTypeDef.provokes]）。中毒、流血、反伤、流失都不在其列：
 ## 持续伤害每秒跳一次，若能招致反伤，一个中毒 buff 就把反伤刷成了主要输出；
 ## 反伤若能招致反伤，两件反伤道具会互相引燃。
 ##
@@ -38,6 +37,15 @@ enum Direction {
 ## 366：只认被格挡减掉了至少 1 点的直接攻击（伤害事件的 `block` > 0 且 `direct`）—— 反击小盾、守誓徽记用。只对「受到」有意义
 @export var blocked_only: bool = false
 
+## 411（作者 11-28）：按**造成者**筛，从规则主人看 —— 自己 / 敌人 / 无来源（持续伤害、环境）。不限 = 都认
+enum SourceFilter { ANY, SELF, ENEMY, NONE }
+@export var source_filter: SourceFilter = SourceFilter.ANY
+
+## 411：按**途径**筛。默认：没写伤害类型时只认攻击（和原来「只认会招致反应的类型」一个用意 ——
+## 持续伤害、反伤、元素反应、神牌直接打的都不点亮「受到伤害时」）；写了伤害类型就不限途径（联动的口子照旧）
+enum RouteFilter { DEFAULT, ATTACK, DOT, REACTION, EFFECT, ANY }
+@export var route_filter: RouteFilter = RouteFilter.DEFAULT
+
 
 ## 伤害事件的 side 是【承受方】，source_side 是【施加方】。两个子类只差订阅哪条事件（与 [OnDamage] 的暴击筛选）
 func matches(ctx: RuleContext, event: BattleEvent) -> bool:
@@ -54,14 +62,44 @@ func matches(ctx: RuleContext, event: BattleEvent) -> bool:
 		return false
 	if landed_only and event.get_bool(&"cancelled", false):
 		return false
-	if blocked_only and (event.get_int(&"block") <= 0 or not event.get_bool(&"direct")):
+	if blocked_only and (event.get_int(&"block") <= 0 or not DamagePacket.event_is_attack(event)):
 		return false
+	if not _source_ok(ctx, event.get_int(&"source_side", -1)):
+		return false
+	var route := DamagePacket.route_of_event(event)
+	match route_filter:
+		RouteFilter.DEFAULT:
+			if damage_type == &"" and route != DamagePacket.Route.ATTACK:
+				return false
+		RouteFilter.ATTACK:
+			if route != DamagePacket.Route.ATTACK:
+				return false
+		RouteFilter.DOT:
+			if route != DamagePacket.Route.DOT:
+				return false
+		RouteFilter.REACTION:
+			if route != DamagePacket.Route.REACTION:
+				return false
+		RouteFilter.EFFECT:
+			if route != DamagePacket.Route.EFFECT:
+				return false
 	if damage_type != &"":
 		if event.get_name(&"type") != damage_type:
 			return false
-	elif not event.get_bool(&"provokes", true):
+	elif route_filter == RouteFilter.DEFAULT and not event.get_bool(&"provokes", true):
 		return false
 	return event.get_int(&"amount") >= StatMath.from_float(min_amount)
+
+
+func _source_ok(ctx: RuleContext, src: int) -> bool:
+	match source_filter:
+		SourceFilter.SELF:
+			return src == ctx.owner.side
+		SourceFilter.ENEMY:
+			return src >= 0 and src != ctx.owner.side
+		SourceFilter.NONE:
+			return src < 0
+	return true
 
 
 ## 142：「受到攻击前」「造成物理伤害前」「受到流血伤害时」—— 方向、类型、门槛都从字段来；[method _phase] 由子类给
@@ -74,6 +112,10 @@ func describe() -> String:
 		line = _type_line(taken) % Glossary.damage_type_name(damage_type)
 	if blocked_only:
 		line = UiText.t("trig.blocked")
+	if route_filter != RouteFilter.DEFAULT and route_filter != RouteFilter.ATTACK:
+		line = UiText.t("trig.route_only") % [line, UiText.t("trig.route_%d" % int(route_filter))]
+	if source_filter != SourceFilter.ANY:
+		line = UiText.t("trig.source_only") % [line, UiText.t("trig.source_%d" % int(source_filter))]
 	if own_only:
 		line = UiText.t("trig.own_only") % line
 	if min_amount > 0.0:

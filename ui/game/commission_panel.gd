@@ -17,6 +17,8 @@ signal reported(got: Dictionary)
 signal gift_requested(faction_id: StringName)
 ## 作者 2026-11-27：点【交货】—— 营地页弹交货窗，玩家自己挑交哪几件（[method report] 带 uids）
 signal hand_in_requested(id: StringName)
+## 作者 2026-11-28：翻了子页（左列那三颗小键跟着按下）
+signal sub_changed(key: String)
 
 const KEY_SIZE := Vector2(182, 46)
 const KEY_FONT := 18
@@ -198,6 +200,7 @@ func show_sub(key: String) -> void:
 	_sub = key
 	last_sub = key
 	rebuild()
+	sub_changed.emit(key)
 
 
 func sub() -> String:
@@ -493,7 +496,7 @@ func rep_row(f: FactionDef) -> PanelContainer:
 	left.add_child(title)
 	var rep_line := UiTheme.hbox(6)
 	left.add_child(rep_line)
-	rep_line.add_child(UiTheme.make_label(UiText.t("commission.sub_reputation"), 18, LIGHT))
+	rep_line.add_child(UiTheme.make_label(UiText.t("commission.rep_word"), 18, LIGHT))
 	var num := UiTheme.make_label(str(flow.meta.commissions.rep_of(f.id)), 28, UiTheme.STONE_GOLD)
 	num.name = "Rep"
 	UiTheme.fixed_color(num, UiTheme.STONE_GOLD)

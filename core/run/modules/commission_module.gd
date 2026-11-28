@@ -12,6 +12,8 @@ const ID := &"commission"
 ## 撤离点上的两种动作（事件选项 [CommissionReady] / [CommissionAct] 写它）
 const INSPECT := &"inspect"
 const DELIVER := &"deliver"
+## 415：撤离点上和万神院的代表谈话（剧情委托《远道而来》）
+const TALK := &"talk"
 
 ## 记了一条进度（委托 id、第几步、这一步做完没有）
 signal progressed(id: StringName, stage: int, step_done: bool)
@@ -37,9 +39,23 @@ func install(run: RunState) -> void:
 		return
 	_run = run
 	run.hooks.register(&"commission_can", func(action: StringName, node: MapNode) -> bool:
-		return can_inspect(node) if action == INSPECT else (can_deliver(node) if action == DELIVER else false))
+		match action:
+			INSPECT:
+				return can_inspect(node)
+			DELIVER:
+				return can_deliver(node)
+			TALK:
+				return can_talk(node)
+		return false)
 	run.hooks.register(&"commission_act", func(action: StringName, node: MapNode) -> Array:
-		return inspect(node) if action == INSPECT else (deliver(node) if action == DELIVER else []))
+		match action:
+			INSPECT:
+				return inspect(node)
+			DELIVER:
+				return deliver(node)
+			TALK:
+				return talk(node)
+		return [])
 	if _wired != run:
 		_wired = run
 		if run.events != null:
@@ -281,16 +297,28 @@ func on_faith_run() -> Array:
 	return out
 
 
-## 396 第九节：撤离成功（结算时调）—— 等着「撤离一次」的各记一次
-func on_extracted() -> Array:
+## 415：这个撤离点上能不能和万神院的代表谈：带着《远道而来》这一步、这一局还没谈过。哪个撤离点都行（付费的、关了的也行，谈话不等于撤离）
+func can_talk(node: MapNode) -> bool:
+	return not _talk_targets(node).is_empty()
+
+
+func _talk_targets(node: MapNode) -> Array:
 	var out: Array = []
-	if _run == null:
+	if node == null or _run == null or NodeEvents.effective_type(node) != &"extract":
 		return out
-	for pair in waiting(&"extract_runs"):
+	for pair in waiting(&"envoy_talk"):
 		var d := pair[0] as CommissionDef
 		var s := int(pair[1])
-		if not _has_row(d.id, s, "%s/%s" % [_run.run_id, "extract"]):
-			out.append(_add(d, s, "extract", "self"))
+		if not _has_row(d.id, s, "%s/%s" % [_run.run_id, "talk"]):
+			out.append(pair)
+	return out
+
+
+## 415：谈话 —— 点开对话那一刻这一步就成立（不用撤离，之后战败也算）。返回记上的那几份（同 [method inspect]）
+func talk(node: MapNode) -> Array:
+	var out: Array = []
+	for pair in _talk_targets(node):
+		out.append(_add(pair[0] as CommissionDef, int(pair[1]), "talk", "self"))
 	return out
 
 

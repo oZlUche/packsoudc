@@ -30,12 +30,12 @@ static func run_map_zoom_setting(t: TestCase) -> void:
 	t.eq(GameSettings.from_dict(gs.to_dict()).map_zoom, 1.3, "存读一致")
 	t.eq(GameSettings.from_dict({"version": GameSettings.SAVE_VERSION}).map_zoom, 0.0, "旧设置文件没这个键：自动")
 	t.eq(GameSettings.normalize_zoom(-2.0), 0.0, "负数 = 自动")
-	t.eq(GameSettings.normalize_zoom(99.0), 2.5, "太大夹到 2.5")
+	t.eq(GameSettings.normalize_zoom(99.0), 3.0, "太大夹到 3（作者 11-28 滚轮上限 2.5 → 3）")
 	t.eq(GameSettings.normalize_zoom(0.01), 0.3, "太小夹到 0.3")
 
 
 static func frame_map_start_zoom(t: TestCase, root: Window) -> void:
-	t.begin("反馈 · 进图缩放：自动按最短边定（相邻点在屏幕上至少隔 5 个节点半径，最多 1.5 倍），人在正中；给了玩家的缩放就用它；视图还没尺寸就等 resized")
+	t.begin("反馈 · 进图缩放：自动按最短边定（相邻点在屏幕上至少隔 5 个节点半径，再乘 1.5，最多 2.25 倍），人在正中；给了玩家的缩放就用它；视图还没尺寸就等 resized")
 	var g := RingMapGenerator.new().generate(RingMapConfig.sample(4), 2)
 	var view := MapView.new()
 	view.size = Vector2(800, 600)
@@ -47,8 +47,9 @@ static func frame_map_start_zoom(t: TestCase, root: Window) -> void:
 	var whole := view.zoom
 	var z := view.start_zoom()
 	t.check(z >= whole - 0.001, "不比看全图更小（%.2f ≥ %.2f）" % [z, whole])
-	t.check(z <= MapView.START_ZOOM_MAX + 0.001, "不超过 1.5（%.2f）" % z)
-	t.check(gap * z >= MapView.START_GAP - 0.5 or is_equal_approx(z, MapView.START_ZOOM_MAX), "最短边在屏幕上够宽（%.0f px）" % (gap * z))
+	t.check(z <= MapView.START_ZOOM_MAX + 0.001, "不超过 2.25（%.2f）" % z)
+	t.check(z >= minf(whole * MapView.START_ZOOM_SCALE, MapView.START_ZOOM_MAX) - 0.001, "比看全图大五成（%.2f）" % z)
+	t.check(gap * z >= MapView.START_GAP * MapView.START_ZOOM_SCALE - 0.5 or is_equal_approx(z, MapView.START_ZOOM_MAX), "最短边在屏幕上够宽（%.0f px）" % (gap * z))
 	var id: int = g.entry_ids[0]
 	view.current_id = id
 	view.open_at(0.0)
