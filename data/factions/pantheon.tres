@@ -107,6 +107,10 @@ temples = Array[Dictionary]([{
 },
 "god": "brute"
 }, {
+"blurb": "万物生于祂，也终将归于祂",
+"blurbs": {
+"en": "All things are born of this god, and all return to it in the end"
+},
 "god": "nature"
 }, {
 "blurb": "祂掌管昼与夜，构筑天地的秩序",
@@ -115,10 +119,22 @@ temples = Array[Dictionary]([{
 },
 "god": "sun"
 }, {
+"blurb": "执掌锻造、技艺与一切手艺之神",
+"blurbs": {
+"en": "God of the forge, of skill and of every craft"
+},
 "god": "skill"
 }, {
+"blurb": "祂看穿万物的差异，再将其拆解",
+"blurbs": {
+"en": "Who sees what sets each thing apart, and takes it apart"
+},
 "god": "hunt"
 }, {
+"blurb": "沉默而厚重，承载万物之神",
+"blurbs": {
+"en": "Silent and heavy, the god who bears all things"
+},
 "god": "earth"
 }])
 regular = Array[Dictionary]([{
