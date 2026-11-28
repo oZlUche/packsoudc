@@ -267,11 +267,11 @@ func _before(ctx: RuleContext) -> void:
 	if p == null or p.pure:
 		return
 	var me := ctx.owner
-	if p.source_side == me.side and p.victim != me and p.direct:
+	if p.source_side == me.side and p.victim != me and p.is_attack():
 		var n := me.stacks_of(BUFF_ID)
 		if n > 0 and armor_per > 0.0:
 			p.armor_bonus += roundi(armor_per * n)
-	elif p.victim == me and defer_percent > 0 and p.raw > 0 and p.direct:     # 作者 11-26 00:18：只管直接伤害，持续伤害不经过它
+	elif p.victim == me and defer_percent > 0 and p.raw > 0 and p.is_attack():     # 作者 11-26 00:18：只管直接伤害，持续伤害不经过它
 		p.defer_percent = maxi(p.defer_percent, defer_percent)
 
 
@@ -281,7 +281,7 @@ func _after(ctx: RuleContext, e: BattleEvent) -> void:
 		return
 	var src := e.get_int(&"source_side", -1)
 	var amount := e.get_int(&"amount")
-	var direct := e.get_bool(&"direct")
+	var direct := DamagePacket.event_is_attack(e)     # 411：途径是攻击
 	if e.side == me.side:
 		var tick := not direct and (src == me.side or src < 0)     # 身上的状态跳的（灼伤、中毒、流血；痛觉残留那份是真实伤害）
 		var st := ctx.state()
@@ -394,7 +394,7 @@ func _tick_pain(ctx: RuleContext, st: Dictionary, now: int) -> void:
 			keep.append(d)
 	st["dots"] = keep
 	if due > 0:
-		var p := DamagePacket.create(DamageTypes.PHYSICAL, due, ctx.owner, ctx.owner.side, 0, false)
+		var p := DamagePacket.create(DamageTypes.PHYSICAL, due, ctx.owner, ctx.owner.side, 0, DamagePacket.Route.EFFECT)
 		p.pure = true     # 减伤、护甲在挨打那一下已经算过了
 		DamageResolver.resolve(ctx.battle, p)
 		_gather(ctx, due)     # 慢慢扣的那份原本就是对手打的，照样积怒气（伤害事件排队派发，在这里直接算）

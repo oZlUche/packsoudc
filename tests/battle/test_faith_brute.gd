@@ -223,19 +223,19 @@ static func run_sunder(t: TestCase) -> void:
 	t.begin("388 · 破甲：对护甲多扣几成、扣完剩下的按原比例落血（对出手方有利）；升级版无视几成减伤")
 	var ctx := FX._battle(Pipe._attacker(10.0), Pipe._defender({"max_armor": 10.0}))
 	Pipe._start(ctx)
-	var p := DamagePacket.create(DamageTypes.PHYSICAL, StatMath.from_float(10.0), ctx.sides[1], 0, 0, true)
+	var p := DamagePacket.create(DamageTypes.PHYSICAL, StatMath.from_float(10.0), ctx.sides[1], 0, 0, DamagePacket.Route.ATTACK)
 	p.armor_bonus = 100
 	DamageResolver.resolve(ctx, p)
 	t.eq(Pipe._shield(ctx, 1), 0, "护甲按 20 扣：10 点全扣光")
 	t.eq(Pipe._hp(ctx, 1), 95, "护甲折回原值是 5，剩下 5 落血")
 	var ctx2 := FX._battle(Pipe._attacker(10.0), Pipe._defender({"max_armor": 10.0}))
 	Pipe._start(ctx2)
-	DamageResolver.resolve(ctx2, DamagePacket.create(DamageTypes.PHYSICAL, StatMath.from_float(10.0), ctx2.sides[1], 0, 0, true))
+	DamageResolver.resolve(ctx2, DamagePacket.create(DamageTypes.PHYSICAL, StatMath.from_float(10.0), ctx2.sides[1], 0, 0, DamagePacket.Route.ATTACK))
 	t.eq(Pipe._hp(ctx2, 1), 100, "没有破甲：护甲全吃掉")
 	var ctx3 := FX._battle(Pipe._attacker(10.0), Pipe._defender())
 	Pipe._start(ctx3)
 	ctx3.sides[1].shift_axis(StatAxes.DAMAGE_TAKEN, -10)     # 坚韧 10 层 = 减伤 50%
-	var p3 := DamagePacket.create(DamageTypes.PHYSICAL, StatMath.from_float(20.0), ctx3.sides[1], 0, 0, true)
+	var p3 := DamagePacket.create(DamageTypes.PHYSICAL, StatMath.from_float(20.0), ctx3.sides[1], 0, 0, DamagePacket.Route.ATTACK)
 	p3.ignore_reduction = 50
 	DamageResolver.resolve(ctx3, p3)
 	t.eq(Pipe._hp(ctx3, 1), 85, "减伤 50% 无视一半：只减 25%，20 打成 15")
@@ -264,7 +264,7 @@ static func run_switches(t: TestCase) -> void:
 	for on in [false, true]:
 		var ctx := FX._battle(Pipe._attacker(10.0), Pipe._defender({"block": 10.0}))
 		Pipe._start(ctx)
-		var p := DamagePacket.create(DamageTypes.PHYSICAL, StatMath.from_float(20.0), ctx.sides[1], 0, 0, true)
+		var p := DamagePacket.create(DamageTypes.PHYSICAL, StatMath.from_float(20.0), ctx.sides[1], 0, 0, DamagePacket.Route.ATTACK)
 		p.ignore_reduction = 50
 		p.ignore_block = on
 		DamageResolver.resolve(ctx, p)
