@@ -89,11 +89,13 @@ static func run_content(t: TestCase) -> void:
 		return
 	t.eq([f.arrives, f.arrive_after, f.herald, f.start_rep], [Commissions.ARRIVES_HERALD, 3, &"pantheon_arrival", 5], "396 第九节：第 3 次成功撤离后出剧情委托《远道而来》，办成才来；到来时 5 点")
 	var herald := Commissions.def(&"pantheon_arrival")
-	t.check(herald != null and Commissions.is_story(herald) and herald.stages.size() == 1 and herald.stages[0].goal == &"envoy_talk" and herald.stages[0].where == CommissionStage.FIELD, "415：接应 = 在撤离点和代表谈一次（现场办，不用撤离）")
+	t.check(herald != null and Commissions.is_story(herald) and herald.stages.size() == 1 and herald.stages[0].goal == &"envoy_talk" and herald.stages[0].where == CommissionStage.CARRY, "415：接应 = 在撤离点和代表谈一次，撤离才算（作者 154 选 B）")
 	t.check(not Commissions.GOALS.has(&"extract_runs"), "旧的「撤离一次」目标删了")
 	t.eq(Pantheon.gods(FaithDef.load_all()), [&"brute", &"nature", &"sun", &"skill", &"hunt", &"earth"] as Array[StringName], "六座神殿，新教不列")
 	t.eq([&"brute", &"nature", &"sun", &"skill", &"hunt", &"earth"].map(func(g: StringName) -> bool: return Pantheon.temple_ready(g)), [true, true, true, true, false, true], "牌表写好的五位能解锁；狩猎还没落成")
-	t.eq([Pantheon.blurb(&"brute"), Pantheon.blurb(&"sun"), Pantheon.blurb(&"nature")], ["热衷战斗、牺牲与鲜血之神", "祂掌管昼与夜，构筑天地的秩序", ""], "悬浮窗：作者给的两句，其余留空")
+	t.eq([Pantheon.blurb(&"brute"), Pantheon.blurb(&"sun")], ["热衷战斗、牺牲与鲜血之神", "祂掌管昼与夜，构筑天地的秩序"], "悬浮窗：作者给的两句")
+	for g in [&"brute", &"sun", &"nature", &"earth", &"skill", &"hunt"]:
+		t.check(Pantheon.blurb(g) != "" and Pantheon.blurb(g, "en") != "", "%s 有一句中英文（作者 11-28：六位都写）" % g)
 	t.eq(Commissions.nodes_of(f).filter(func(n: Dictionary) -> bool: return StringName(String(n.get("effect", ""))) == Pantheon.EFFECT_TEMPLE).map(func(n: Dictionary) -> int: return int(n["rep"])), [0], "直接给解锁机会的节点只有 0 点")
 	var grants := Commissions.of_faction(Pantheon.FACTION).filter(func(d: CommissionDef) -> bool: return d.grants == Pantheon.GRANT_TEMPLE)
 	t.eq(grants.map(func(d: CommissionDef) -> int: return Commissions.required_rep(d)), [25, 50, 100, 125, 150], "25 / 50 / 100 / 125 / 150 各一份给解锁机会的委托")
@@ -114,7 +116,7 @@ static func run_content(t: TestCase) -> void:
 
 
 static func run_arrival(t: TestCase) -> void:
-	t.begin("377 / 396 第九节 / 415 · 新档：前两次撤离没有信仰；第 3 次撤离后告示栏出《远道而来》；只撤离不算，在撤离点和代表谈一次就办成（战败也算），万神院来，营地后勤列出它")
+	t.begin("377 / 396 第九节 / 415 · 新档：前两次撤离没有信仰；第 3 次撤离后告示栏出《远道而来》；只撤离不算，在撤离点和代表谈一次、再撤离回来就办成（战败不算，作者 154 选 B），万神院来，营地后勤列出它")
 	ItemInstance.reset_uid_counter()
 	var c := TestSupport.load_content("free_mode")
 	var f := _new_flow(c)
@@ -147,7 +149,10 @@ static func run_arrival(t: TestCase) -> void:
 	t.check(not Pantheon.arrived(f.meta), "415：只撤离不谈话，不算")
 	t.eq(f.meta.commissions.state_of(&"pantheon_arrival"), CommissionBook.TAKEN, "《远道而来》还接着")
 	t.check(_talk_once(t, f, c, 35, false), "在撤离点谈了一次（这一局战败）")
-	t.check(Pantheon.arrived(f.meta), "415（作者第五节第 1 条 A）：谈过就办成，战败也算 —— 来了")
+	t.check(not Pantheon.arrived(f.meta), "作者 154 选 B：谈过但战败，不算")
+	t.eq(f.meta.commissions.state_of(&"pantheon_arrival"), CommissionBook.TAKEN, "《远道而来》还接着")
+	t.check(_talk_once(t, f, c, 36, true), "再谈一次，这回撤离了")
+	t.check(Pantheon.arrived(f.meta), "谈过又撤离 —— 来了")
 	t.eq(f.meta.commissions.state_of(&"pantheon_arrival"), CommissionBook.READY, "《远道而来》可以交了")
 	t.check(f.last_arrived.has(Pantheon.FACTION), "这一回到的里面有万神院")
 	t.check(f.faith_open() and f.pantheon_listed(), "有信仰了，后勤列出万神院")
@@ -157,7 +162,7 @@ static func run_arrival(t: TestCase) -> void:
 	f.sync_commissions()
 	t.eq(f.meta.commissions.state_of(&"pantheon_first_rite"), CommissionBook.TAKEN, "首单自动接上")
 	var back := MetaState.from_dict(f.meta.to_dict(), c.items, GameFlow.load_meta_rules())
-	t.check(back != null and back.commissions.formal_extractions == 4 and Pantheon.arrived(back), "存档往返")
+	t.check(back != null and back.commissions.formal_extractions == 5 and Pantheon.arrived(back), "存档往返")
 	Support.cleanup(PREFIX)
 
 
@@ -457,6 +462,7 @@ static func run_pick_panel(t: TestCase) -> void:
 	t.check(nature != null and (nature.find_child("Name", true, false) as Label).text == UiText.t("pantheon.unknown"), "没解锁的写？？？？")
 	t.check(nature != null and (nature.find_child("Image", true, false) as TextureRect).texture == null, "不露神像")
 	t.check(not pick.choose(&"nature") and got.is_empty(), "点不了")
+	t.eq((pick.find_child("Shrine_brute", true, false) as Control).tooltip_text, Pantheon.blurb(&"brute"), "选神界面的神龛：悬浮窗和神殿页同一句")
 	t.check(not pick.choose(&"skill") and got.is_empty(), "技巧之神没解锁，点不了")
 	t.check(pick.choose(&"brute") and got == [&"brute"] and f.meta.pantheon_choice == &"brute", "选蛮神")
 	t.check(pick.choose(&"") and f.meta.pantheon_choice == &"", "选无信者")
