@@ -174,6 +174,8 @@ static func frame_battle_intro(t: TestCase, root: Window) -> void:
 	var map = game.base()
 	map.pick_spawn(int(found["entry"]))
 	map.step(int(found["next"]))
+	t.check(game.overlay() == null and not game.held_screen().is_empty(), "作者 11-28：棋子还在跳，战前屏等它落地")
+	map._view.finish_hop()
 	var pre = game.overlay()
 	t.check(pre != null and pre.screen == GameFlow.Screen.PREBATTLE, "到了战前准备")
 	if pre == null or pre.screen != GameFlow.Screen.PREBATTLE:
