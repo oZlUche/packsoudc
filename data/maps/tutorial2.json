@@ -238,10 +238,10 @@
         ],
         "base_stats": {
           "max_hp": 140,
-          "block": 12
+          "block": 19
         },
         "event": "tut2_battle_ward",
-        "tooltip": "{battle_data}\n{c:dim}每秒叠一层护甲，没有上限。{/c}"
+        "tooltip": "{battle_data}\n{c:dim}格挡很厚，刀剑砍不动。{/c}"
       },
       "state": 0,
       "layout": {

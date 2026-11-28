@@ -21,6 +21,16 @@ const CRIT_DAMAGE := &"crit_damage"
 ## 105（作者定）：火焰伤害加成是一条普通增益轴 —— 祈祷攒的层数在这里，伤害管线按攻方读。
 ## 放大的是**所有**火焰来源（附魔、灼烧、任何火焰伤害），不是只有附魔那一下
 const FIRE_DAMAGE := &"fire_damage"
+## 411（作者 11-28，确认台 134 / 135. A）：每种伤害类型各一条，和火焰写法一样，伤害管线按**最终类型**读出手方的那一条。
+## 一下伤害只有一个类型，所以只吃一条，几条之间不相乘
+const PHYSICAL_DAMAGE := &"physical_damage"
+const ICE_DAMAGE := &"ice_damage"
+const LIGHTNING_DAMAGE := &"lightning_damage"
+const POISON_DAMAGE := &"poison_damage"
+## 411：伤害类型 → 它的乘区轴（没有的类型不吃乘区：流血是真实伤害，反伤、流失不加成）
+const TYPE_AXIS := {
+	&"physical": PHYSICAL_DAMAGE, &"fire": FIRE_DAMAGE, &"ice": ICE_DAMAGE, &"lightning": LIGHTNING_DAMAGE, &"poison": POISON_DAMAGE,
+}
 ## 106（作者定）：防护、生命上限、法力上限都是角色自己的量 —— 单位级固定值轴，不落到每件道具上。
 ## 防护为负（破绽）**倒贴**：直接伤害反而变多（[DamageResolver] 第 4 步）；法力上限归零由 `ResourcePool.set_max` 兜底
 ## 153（作者定）：防护改名格挡。这条轴是**加在生效的那层格挡之上**的修正（盾牌各一层、只取最高，[CombatantRuntime]），
@@ -51,7 +61,11 @@ const TABLE := {
 	REGEN_STAMINA: {"stat": &"regen_stamina", "mode": Mode.FLAT, "step": 1.0, "pos": "耐力回复", "neg": "疲乏", "pos_en": "Second Wind", "neg_en": "Fatigue"},
 	CRIT_CHANCE: {"stat": &"crit_chance", "mode": Mode.FLAT, "step": 0.01, "pos": "锐目", "neg": "失准", "pos_en": "Keen Eye", "neg_en": "Off Target", "items": true, "pct": true},
 	CRIT_DAMAGE: {"stat": &"crit_damage", "mode": Mode.FLAT, "step": 0.05, "pos": "致命", "neg": "钝击", "pos_en": "Lethal", "neg_en": "Blunted", "items": true, "pct": true},
+	PHYSICAL_DAMAGE: {"stat": &"", "mode": Mode.PERCENT, "step": 3.0, "pos": "锋锐", "neg": "卷刃", "pos_en": "Honed", "neg_en": "Dulled"},
 	FIRE_DAMAGE: {"stat": &"", "mode": Mode.PERCENT, "step": 3.0, "pos": "炽烈", "neg": "熄火", "pos_en": "Blaze", "neg_en": "Doused"},
+	ICE_DAMAGE: {"stat": &"", "mode": Mode.PERCENT, "step": 3.0, "pos": "凛冽", "neg": "回暖", "pos_en": "Bitter Cold", "neg_en": "Thaw"},
+	LIGHTNING_DAMAGE: {"stat": &"", "mode": Mode.PERCENT, "step": 3.0, "pos": "雷鸣", "neg": "绝缘", "pos_en": "Thunder", "neg_en": "Grounded"},
+	POISON_DAMAGE: {"stat": &"", "mode": Mode.PERCENT, "step": 3.0, "pos": "烈毒", "neg": "稀释", "pos_en": "Venom", "neg_en": "Diluted"},
 	STAMINA_COST: {"stat": &"stamina_cost", "mode": Mode.COMPOUND, "step": 97.0, "pos": "灵巧", "neg": "笨拙", "pos_en": "Nimble", "neg_en": "Clumsy"},
 	BLOCK: {"stat": &"block", "mode": Mode.FLAT, "step": 1.0, "pos": "加固", "neg": "破绽", "pos_en": "Fortified", "neg_en": "Exposed"},
 	MAX_HP: {"stat": &"max_hp", "mode": Mode.FLAT, "step": 1.0, "pos": "生长", "neg": "衰颓", "pos_en": "Vigor", "neg_en": "Decline"},
@@ -59,7 +73,7 @@ const TABLE := {
 }
 
 ## 显示顺序（面板）
-const ORDER: Array[StringName] = [ATTACK_SPEED, DAMAGE_DEALT, DAMAGE_TAKEN, REGEN_HP, REGEN_HP_PCT, REGEN_STAMINA, CRIT_CHANCE, CRIT_DAMAGE, FIRE_DAMAGE, STAMINA_COST, BLOCK, MAX_HP, MAX_MANA]
+const ORDER: Array[StringName] = [ATTACK_SPEED, DAMAGE_DEALT, DAMAGE_TAKEN, REGEN_HP, REGEN_HP_PCT, REGEN_STAMINA, CRIT_CHANCE, CRIT_DAMAGE, PHYSICAL_DAMAGE, FIRE_DAMAGE, ICE_DAMAGE, LIGHTNING_DAMAGE, POISON_DAMAGE, STAMINA_COST, BLOCK, MAX_HP, MAX_MANA]
 
 
 static func has(axis: StringName) -> bool:

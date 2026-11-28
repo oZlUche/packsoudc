@@ -94,7 +94,7 @@ static func run_item_stat(t: TestCase) -> void:
 	tree.rules.append(rule)
 	t.eq(TextTemplate._find_field(tree, "flat", 0), -4.0, "规则效果里的同名字段（伤害修正的 flat）")
 	t.eq(TextTemplate.render("{x|abs}", {"x": -4.0}), "4", "abs")
-	t.check(TextTemplate.plain("{item_stat:warding_charm:max_armor}", ctx).is_valid_int(), "buff 里的属性修饰：%s" % TextTemplate.plain("{item_stat:warding_charm:max_armor}", ctx))
+	t.eq(TextTemplate.plain("{item_stat:warding_charm:aegis}", ctx), "3", "411 护身符的庇护：%s" % TextTemplate.plain("{item_stat:warding_charm:aegis}", ctx))
 	t.eq(TextTemplate.render("{item_stat:nope:max_armor}", ctx), "{item_stat:nope:max_armor}", "找不到原样保留")
 	t.check(TextTemplate.render("{item_stat:leather_armor:max_armor}", {}) != "{item_stat:leather_armor:max_armor}", "没给道具库也能自己读一份")
 	for id in ["tut2_battle_heavy", "tut2_battle_swarm", "tut2_battle_ward", "tut2_search_1_again", "tut_search_1_done"]:

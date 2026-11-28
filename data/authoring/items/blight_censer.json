@@ -24,7 +24,7 @@
       {
         "trigger": {
           "type": "on_damage",
-          "direction": "DEALT",
+          "direction": "FOE_TAKEN",
           "damage_type": "poison"
         },
         "cadence": "@always",
