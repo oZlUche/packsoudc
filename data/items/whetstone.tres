@@ -1,18 +1,30 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
-[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_ch3fc"]
-[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_7kds7"]
-[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_8w7bn"]
-[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_y1lv0"]
-[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_oyi8r"]
-[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_085g2"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_8w7bn"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_y1lv0"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="3_oyi8r"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="4_085g2"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_ewisq"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_fhrfw"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="7_x3mt0"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="8_rmidu"]
 
-[sub_resource type="Resource" id="Resource_ewisq"]
-script = ExtResource("6_085g2")
+[sub_resource type="Resource" id="Resource_d0vbq"]
+script = ExtResource("1_8w7bn")
+amount = 1.0
+
+[sub_resource type="Resource" id="Resource_gn816"]
+script = ExtResource("3_oyi8r")
+grant_cells = Array[Vector2i]([Vector2i(0, -1), Vector2i(0, 2), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(-1, 1), Vector2i(1, 1)])
+grant_filter = Array[StringName]([&"weapon"])
+grant_mods = Array[ExtResource("1_8w7bn")]([SubResource("Resource_d0vbq")])
+
+[sub_resource type="Resource" id="Resource_gkt5d"]
+script = ExtResource("8_rmidu")
 cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
 
 [resource]
-script = ExtResource("5_oyi8r")
+script = ExtResource("7_x3mt0")
 id = &"whetstone"
 display_name = "磨刀石"
 display_names = {
@@ -21,7 +33,8 @@ display_names = {
 descriptions = {
 "en": ""
 }
-shape = SubResource("Resource_ewisq")
+shape = SubResource("Resource_gkt5d")
 rarity = 1
 tags = Array[StringName]([&"material", &"crafted", &"supply"])
 material = "stone"
+adjacency = SubResource("Resource_gn816")
