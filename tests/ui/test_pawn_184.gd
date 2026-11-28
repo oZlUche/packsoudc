@@ -183,7 +183,17 @@ static func frame_follow_and_offscreen(t: TestCase, root: Window) -> void:
 		var b := view.to_screen(view.positions()[moves[0]])
 		t.check(mid.y < (a.y + b.y) * 0.5 - MapView.HOP_LIFT * 0.9, "半程抬起来（上凸的弧）")
 		t.eq(view.tags_text(), [] as Array[String], "跳的时候墨路与签先不画")
+		# 作者 11-28：进点的界面等棋子落地再开
+		t.check(GameFlow.is_overlay(GameFlow.Screen.EVENT), "事件屏是叠层")
+		game._on_screen_changed(GameFlow.Screen.EVENT, {})
+		t.eq(game.held_screen().size(), 2, "跳的时候来的叠层先压着")
+		t.check(game._overlay == null, "还没开")
+		game._held_token += 1     # 测试不真开这一屏：作废
+		game._held_screen = []
+		var done := [false]
+		view.hop_done.connect(func(): done[0] = true, CONNECT_ONE_SHOT)
 		view.finish_hop()
+		t.check(done[0], "落地发 hop_done")
 		t.check(not view.hopping() and (view.pawn_at()["at"] as Vector2).distance_to(b) < 0.01, "落在新节点正中")
 		view.current_id = from
 		view.animate_moves = false
