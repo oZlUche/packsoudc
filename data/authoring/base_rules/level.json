@@ -227,6 +227,11 @@
       "god": "brute",
       "once": true
     },
+    "god_brute_exert": {
+      "kind": "god",
+      "god": "brute",
+      "once": true
+    },
     "god_brute_cornered_more": {
       "kind": "god",
       "god": "brute",

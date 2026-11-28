@@ -32,6 +32,8 @@ var reject_tags: Array[StringName] = []
 ## 207：这块棋盘兑现生长的「扎根」（[method is_locked]）。只有一局的作战棋盘开（[GrowthModule] 装的时候开），不进存档；
 ## 基地带回来的棋盘、仓库、容器不锁 —— 扎根是这一局里的事
 var growth_locks: bool = false
+## 苗圃（作者 11-28）：这块盘上的每一件都动不了 —— 种下去就长在地里，只能收获（核心层 [method remove] 照旧）。不进存档，[Nursery] 每次建盘时开
+var lock_all: bool = false
 
 var _occ: PackedInt32Array = PackedInt32Array()
 var _bag_owner: PackedInt32Array = PackedInt32Array()
@@ -465,6 +467,8 @@ func clear() -> void:
 ## 256：可以挪的随身之物（军功牌）不锁 —— 它离不开棋盘由 [method keeps] 管；压着它的包锁住（包一走它就跟着离开棋盘）
 func is_locked(uid: int) -> bool:
 	var inst: ItemInstance = _items.get(uid, null)
+	if lock_all and inst != null:
+		return true     # 苗圃：种下的拿不出来
 	if inst != null and (inst.is_anchored() or inst.is_stone()):
 		return true     # 大地之神【基石】也动不了
 	if inst != null and requires_bag and acts_as_bag(inst.def) and (holds_pinned(uid) or _holds_stone(uid)):

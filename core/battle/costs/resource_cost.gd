@@ -33,11 +33,39 @@ func _numbed(ctx: RuleContext, v: int) -> int:
 
 
 func can_pay(ctx: RuleContext) -> bool:
-	return ctx.owner.resources.can_afford(resource_key, _amount_fp(ctx))
+	var v := _amount_fp(ctx)
+	return ctx.owner.resources.can_afford(resource_key, v) or _from_hp(ctx, v)
+
+
+## 蛮神【竭力】（作者 11-28 选 B）：耐力不够时差多少（定点；不走竭力 = 0）
+func _shortfall(ctx: RuleContext, v: int) -> int:
+	var me := ctx.owner
+	if resource_key != BattleStats.RES_STAMINA or not me.stamina_from_hp or v <= 0 or not me.resources.has(resource_key):
+		return 0
+	return maxi(0, v - maxi(0, me.resources.current(resource_key)))
+
+
+## 竭力：差额比身上的生命少（不会把自己打死）就能付
+func _from_hp(ctx: RuleContext, v: int) -> bool:
+	var gap := _shortfall(ctx, v)
+	var res := ctx.owner.resources
+	return gap > 0 and res.has(BattleStats.RES_HP) and res.current(BattleStats.RES_HP) > gap
 
 
 func pay(ctx: RuleContext) -> void:
-	ctx.owner.resources.change(resource_key, -_amount_fp(ctx), BattleEvent.REASON_COST)
+	var v := _amount_fp(ctx)
+	if not ctx.owner.resources.can_afford(resource_key, v) and _from_hp(ctx, v):
+		# 剩下的耐力先用光，差额用生命补。失去的生命，不是受到的伤害：不过护甲、格挡、痛觉残留；怒气由 [BruteRage] 听这一条去攒。
+		# 没付满耐力，不算「付了耐力」（麻痹不减半）
+		var gap := _shortfall(ctx, v)
+		var have := v - gap
+		if have > 0:
+			ctx.owner.resources.change(resource_key, -have, BattleEvent.REASON_COST)
+		ctx.owner.resources.change(BattleStats.RES_HP, -gap, BattleEvent.REASON_COST)
+		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": SkillMomentum.MECHANIC, "key": BruteRage.EXERT_KEY,
+			"count": maxi(1, roundi(StatMath.to_float(gap))), "fp": gap, "uid": ctx.runtime.source_uid})
+		return
+	ctx.owner.resources.change(resource_key, -v, BattleEvent.REASON_COST)
 	if resource_key == BattleStats.RES_STAMINA:
 		ctx.owner.halve_on(ctx.battle, BuffDef.HALVE_STAMINA_PAID)     # 用完减半
 
