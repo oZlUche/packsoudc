@@ -1,5 +1,5 @@
 ## 182（作者 2026-10-17 15:26）：出生点在开局第三页挑定 —— 纸上画这张图的几个入口，点一个才亮「出发」，直接从它开局；
-## 点入口微放大、屏幕正中弹提示窗；开局后另几个入口变普通搜索点
+## 作者 11-28：停到旗上出悬浮窗，点一下只选中（不放大、不弹大窗）；开局后另几个入口变普通搜索点
 extends RefCounted
 
 const Setup := preload("res://tests/ui/test_setup_180.gd")
@@ -47,7 +47,7 @@ static func run_demote(t: TestCase) -> void:
 
 
 static func frame_pick_on_page_3(t: TestCase, root: Window) -> void:
-	t.begin("182 · 第三页：纸上画入口（位置与真图一致），没挑「出发」灰；点一个 → 挑中、微放大、正中弹提示窗；再点同一个关窗；点空白回原样；换图清零")
+	t.begin("182 · 第三页：纸上画入口（位置与真图一致），没挑「出发」灰并写原因；停上去出悬浮窗（作者 11-28），点一下只选中；换图清零")
 	var game = Setup._game(root, "setup182")
 	var flow: GameFlow = game.flow
 	flow.settings.ui_fades = false
@@ -77,60 +77,78 @@ static func frame_pick_on_page_3(t: TestCase, root: Window) -> void:
 	t.check(setup._enter_btn.disabled, "「出发」灰着")
 	t.check(not setup.depart(), "硬出发也被拒")
 
-	# 点印记（走真的输入）
-	var click := InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = true
-	click.position = pv.entry_point(a)
-	pv._gui_input(click)
-	t.eq(setup.spawn_id, a, "点印记 = 挑中")
-	t.eq(pv.selected, a, "印记换选中态")
-	t.check(not setup._enter_btn.disabled and setup.can_depart() == "", "「出发」亮了")
-	t.check(is_equal_approx(pv.view_zoom, MapPreview.ZOOM_IN), "微放大 ×%.2f" % pv.view_zoom)
-	t.check(pv.view_shift.distance_to((pv.entry_base(a) - pv.center()) * MapPreview.ZOOM_SHIFT) < 0.5, "视中心往它挪四成")
-	var hint: NodeHintCard = setup.hint_card()
-	t.check(hint.is_open() and hint.visible and hint.node_id == a, "正中弹提示窗")
-	t.eq(hint.type, &"spawn", "说的是出生点")
-	var texts := Setup._texts(hint)
+	t.eq(setup._why.text, "先在地图上点一面旗，选出生点", "作者 11-28：「出发」上面写为什么灰着")
+	t.check(setup._why.visible, "那一行看得见")
+	t.check(pv.beckon, "没挑：旗都描淡金光")
+
+	# 停上去（走真的输入）：出悬浮窗，不选中、不放大
+	var move := InputEventMouseMotion.new()
+	move.position = pv.entry_point(a)
+	pv._gui_input(move)
+	var tip: SpawnTip = setup.hint_card()
+	t.check(tip.is_open() and tip.node_id == a, "停到旗上：出悬浮窗")
+	t.eq(setup.spawn_id, -1, "停着只是看，不选中")
+	t.eq(pv.view_zoom, 1.0, "不放大")
+	var texts := tip.texts()
 	var style := ""
 	for r in g.routes:
 		if int(r.get("entry_id", -1)) == a:
 			style = String(r.get("style", ""))
 	var rt := RouteStyle.player_text(StringName(style))
 	t.check(not rt.is_empty(), "这条路线有给玩家的名字（%s）" % style)
-	t.check(texts.has("出生点·" + String(rt.get("name", ""))) and texts.any(func(s: String) -> bool: return s.contains(String(MapNodeTypes.HINTS[&"spawn"]))), "作者 10-19：标题「出生点·路线名」与一句说明")
+	var dir: StringName = setup.spawn_biases().get(a, MaterialBias.NONE)
+	if dir == MaterialBias.NONE:
+		t.check(texts.has("出生点·" + String(rt.get("name", ""))), "标题「出生点·路线名」")
+	else:
+		t.check(texts.any(func(x: String) -> bool: return x.contains("这一局搜索更容易出")), "有偏向：写偏向那句")
 	t.check(texts.has(String(rt.get("text", ""))), "路线特点那一句")
-	t.check(not hint._glyph.visible, "标题不画「生」字")
-	t.check(texts.has("点别处可以换一个"), "底下的小字")
-	t.check(not texts.any(func(s: String) -> bool: return s.contains("风险")), "路线风险 / 收益跟着地图屏一起藏着")
-	t.eq(UiTheme.tone_of(UiTheme.PANEL_NODE_HINT), UiTheme.TONE_LIGHT, "浅底纸签")
-	var mid: Vector2 = Vector2(game.get_viewport().get_visible_rect().size) * 0.5
-	t.check(hint.get_global_rect().get_center().distance_to(mid) < 2.0, "在屏幕正中")
+	t.check(not texts.any(func(x: String) -> bool: return x.contains("点别处") or x.contains("挑一个入口")), "旧的两句小字去掉")
+	t.check(not texts.any(func(x: String) -> bool: return x.contains("风险")), "路线风险 / 收益跟着地图屏一起藏着")
+	var flag_at := pv.get_global_transform() * pv.entry_point(a)
+	var r_tip := tip.get_global_rect()
+	t.check(r_tip.position.x > flag_at.x or r_tip.end.x < flag_at.x, "摆在旗旁边（不压着旗）")
+	move.position = pv.center() + Vector2(3, 3)
+	pv._gui_input(move)
+	t.check(not tip.is_open(), "移开：收")
 
-	click.position = pv.entry_point(a)     # 放大后印记挪了位置
+	# 点旗：只选中
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = pv.entry_point(a)
 	pv._gui_input(click)
-	t.check(not hint.is_open(), "再点同一个：关窗")
-	t.eq(setup.spawn_id, a, "挑的留着")
-	t.check(is_equal_approx(pv.view_zoom, MapPreview.ZOOM_IN), "不再放大")
+	t.eq(setup.spawn_id, a, "点旗 = 挑中")
+	t.eq(pv.selected, a, "旗换选中态")
+	t.check(not setup._enter_btn.disabled and setup.can_depart() == "", "「出发」亮了")
+	t.eq(pv.view_zoom, 1.0, "地图不放大")
+	t.eq(pv.view_shift, Vector2.ZERO, "地图不移动")
+	t.check(not setup._why.visible, "原因那一行去掉")
+	t.check(not pv.beckon, "其余旗的光收掉")
 
 	setup.pick_spawn(b)
-	t.eq(setup.spawn_id, b, "点另一个：换过去")
-	t.check(pv.view_shift.distance_to((pv.entry_base(b) - pv.center()) * MapPreview.ZOOM_SHIFT) < 0.5, "平移到它")
-	t.check(hint.is_open() and hint.node_id == b, "窗跟着换")
-
-	var away := InputEventMouseButton.new()
-	away.button_index = MOUSE_BUTTON_LEFT
-	away.pressed = true
-	away.global_position = pv.get_global_rect().end + Vector2(10, 10)     # 预览外、窗外
-	if hint.get_global_rect().has_point(away.global_position):
-		away.global_position = Vector2(pv.get_global_rect().end.x + 10, 4)
-	setup._input(away)
-	t.check(not hint.is_open(), "点窗外别处：关窗")
-
+	t.eq(setup.spawn_id, b, "点另一面：换过去")
 	click.position = pv.center() + Vector2(3, 3)
 	pv._gui_input(click)
-	t.eq(pv.view_zoom, 1.0, "点预览空白：回到不放大")
-	t.eq(setup.spawn_id, b, "选择保留")
+	t.eq(setup.spawn_id, b, "点空白不取消选中")
+
+	# 手柄 / 键盘：焦点在预览上，左右换旗出悬浮窗，确认 = 挑它
+	var right := InputEventAction.new()
+	right.action = &"ui_right"
+	right.pressed = true
+	pv.grab_focus()
+	if pv.has_focus():
+		pv.set_hovered(-1)
+		pv._gui_input(right)
+		t.check(tip.is_open() and tip.node_id == pv.hovered and pv.hovered >= 0, "焦点换到旗上：出悬浮窗")
+		var ok := InputEventAction.new()
+		ok.action = &"ui_accept"
+		ok.pressed = true
+		var want := pv.hovered
+		pv._gui_input(ok)
+		t.eq(setup.spawn_id, want, "确认 = 挑它")
+		pv.release_focus()
+		t.check(not tip.is_open(), "焦点离开：收")
+		setup.pick_spawn(b)
 
 	setup.choose_difficulty(0)
 	t.eq(setup.spawn_id, b, "换难度不动种子、不清选择")
