@@ -18,6 +18,9 @@ const HEAD_SIZE := 16
 const LEVEL_SIZE := 14
 const NAME_SIZE := 11
 const NAMES_H := 18.0
+## 段名左右留白、缩到最小几号
+const NAME_PAD := 3.0
+const NAME_MIN := 8
 
 var _head: Label = null
 var _level: Label = null
@@ -76,6 +79,32 @@ func show_load(weight: int, cap: int, rules: EncumbranceRules) -> void:
 	_bar.queue_redraw()
 
 
+## 每段在条上的矩形
+func _segments() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for i in _bounds.size() - 1:
+		out.append(Rect2(BAR.x * _bounds[i], 0.0, BAR.x * (_bounds[i + 1] - _bounds[i]), BAR.y))
+	return out
+
+
+## 段名怎么摆：[{text, size, pos, rect}]。报告 PR #1080：英文大字号下窄段放不下（「BurdenedOverloaded」挤成一串）——
+## 写不进本段宽（左右各留 [constant NAME_PAD]）就缩字号，最小 [constant NAME_MIN]
+func name_layout(font: Font) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var segs := _segments()
+	for i in mini(segs.size(), _names.size()):
+		var seg := segs[i]
+		var room := seg.size.x - NAME_PAD * 2.0
+		var fs := UiTheme.sz(NAME_SIZE)
+		var w := font.get_string_size(_names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		while w > room and fs > NAME_MIN:
+			fs -= 1
+			w = font.get_string_size(_names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var pos := Vector2(seg.get_center().x - w * 0.5, seg.end.y + 4.0 + float(fs))
+		out.append({"text": _names[i], "size": fs, "pos": pos, "rect": Rect2(pos.x, pos.y - float(fs), w, float(fs))})
+	return out
+
+
 ## 条上方那一行（测试看）
 func head_text() -> String:
 	return "%s %s" % [_head.text, _level.text]
@@ -92,13 +121,12 @@ func fill_ratio() -> float:
 func _draw_bar() -> void:
 	var r := Rect2(Vector2.ZERO, BAR)
 	var font := get_theme_font("font", "Label")
-	for i in _bounds.size() - 1:
-		var seg := Rect2(r.position.x + r.size.x * _bounds[i], r.position.y, r.size.x * (_bounds[i + 1] - _bounds[i]), r.size.y)
-		_bar.draw_rect(seg, SEG_COLORS[mini(i, SEG_COLORS.size() - 1)])
-		if font != null and i < _names.size():
-			var fs := UiTheme.sz(NAME_SIZE)
-			var w := font.get_string_size(_names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-			_bar.draw_string(font, Vector2(seg.get_center().x - w * 0.5, r.end.y + 4.0 + float(fs)), _names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, NAME_COLOR)
+	var segs := _segments()
+	for i in segs.size():
+		_bar.draw_rect(segs[i], SEG_COLORS[mini(i, SEG_COLORS.size() - 1)])
+	if font != null:
+		for n in name_layout(font):
+			_bar.draw_string(font, n["pos"], n["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, n["size"], NAME_COLOR)
 	if _fill > 0.0:
 		_bar.draw_rect(Rect2(r.position, Vector2(r.size.x * _fill, r.size.y)), _fill_color)
 	for i in range(1, _bounds.size() - 1):
