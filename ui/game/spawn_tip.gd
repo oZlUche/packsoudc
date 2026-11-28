@@ -28,10 +28,10 @@ func _init() -> void:
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(col)
 	_title = UiTheme.make_label("", TITLE_SIZE)
-	_title.add_theme_font_override("font", UiPalette.cjk_font_bold())
+	_title.theme_type_variation = UiTheme.LABEL_BOLD
 	col.add_child(_title)
 	_bias = UiTheme.make_wrapped("", BIAS_SIZE, BIAS_COLOR, WIDTH - 48.0)
-	_bias.add_theme_font_override("font", UiPalette.cjk_font_bold())
+	_bias.theme_type_variation = UiTheme.LABEL_BOLD
 	col.add_child(_bias)
 	_body = UiTheme.make_wrapped("", BODY_SIZE, UiPalette.FG, WIDTH - 48.0)
 	col.add_child(_body)

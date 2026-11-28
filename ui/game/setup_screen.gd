@@ -2124,7 +2124,8 @@ func _build_nav() -> void:
 	_enter_btn.custom_minimum_size.y = NAV_BTN_H
 	# 出生点悬浮窗 §2（作者 11-28）：「出发」灰着时，键正上方写第一条原因（选中出生点等就去掉）
 	_why = UiTheme.make_label("", 16, WHY_COLOR)
-	_why.add_theme_font_override("font", UiPalette.cjk_font_bold())
+	_why.theme_type_variation = UiTheme.LABEL_BOLD
+	_why.set_meta(&"exempt_bare_text", "ink")     # 226 守门：规格就是墨字直接写在纸上、键的正上方（作者 11-28）
 	_why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_why.custom_minimum_size.x = _enter_btn.custom_minimum_size.x     # 对准「出发」那颗键居中（右边是纸边，贴右会被压）
 	_why.size_flags_horizontal = Control.SIZE_SHRINK_END
