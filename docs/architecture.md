@@ -214,12 +214,15 @@ var _occ: PackedInt32Array         # 该格被哪件非包物品占据，0 = 空
 
 包除了格子还能带效果，都只对**装在这个包里**的东西生效（按 `GridInventory.bag_of` 认归属，跨包的谁的都不算）：
 
-- `bag_mods`：照旧，对包里的道具加属性（腰包加急速、药草囊加治疗等）；
+- `bag_mods`：对包里的道具加属性；
+- `bag_target_tags`（410）：包的战斗效果（`bag_mods`、下面两个倍率）只给带这些标签之一的东西，空 = 都给。不对口的放得进，只是没有加成。规则是「包里的某类道具：它本来做的事更强」，不按件数白给属性；
+- `bag_amount_mult`（410）：包内数值倍率，对口的东西自己的资源数（基础属性里正的 `max_*` / `regen_*`、规则里写死的 `ChangeResource` 获得量）乘它，取整（药草囊 ×1.25）；
+- `bag_give_mult`（410）：对口的东西给出去的加成（增益格的 `grant_mods`、供给的 `feed_mods`，含弓和法杖轮读的那一下）乘它（箭囊 ×1.5、工具卷 ×1.3）；
 - `bag_wear_free`：包里的魔晶石不耗耐久（`WearModule` 跳过）；
 - `bag_value_mult`：包里的东西撤离时的价值乘它（`ItemValue.of_in(inst, board)`，结算 `RunResult` 用它）。商店卖出走卖货箱、没有包，不吃这一项；
 - `bag_weight_mult`：包里的东西负重乘它（`ItemWeight.of_in` / `total`）。
 
-悬浮窗按字段各出一句（`ItemTooltip.bag_field_lines`），底栏的价值与重量也按所在的包算。非包道具写这三个字段导入器提醒，倍率为负报错。
+悬浮窗：战斗效果合成一行「包里的武器：耗耐力 -20%」（`ItemTooltip.bag_effect_line`），三个局内字段各出一句（`ItemTooltip.bag_field_lines`），底栏的价值与重量也按所在的包算。非包道具写这三个字段导入器提醒，倍率为负报错。
 
 #### 没有装备栏
 

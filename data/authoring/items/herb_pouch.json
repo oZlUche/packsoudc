@@ -20,10 +20,9 @@
     "remedy",
     "food"
   ],
-  "bag_mods": [
-    {
-      "stat": "regen_hp",
-      "amount": 0.9
-    }
-  ]
+  "bag_target_tags": [
+    "remedy",
+    "food"
+  ],
+  "bag_amount_mult": 1.25
 }

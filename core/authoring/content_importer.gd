@@ -2408,6 +2408,8 @@ static func _validate_chest_rules(c: ChestRules, report: ImportReport) -> void:
 	for i in c.floor_by_rarity.size():
 		if c.floor_by_rarity[i] < 0 or c.floor_by_rarity[i] > 5:
 			report.error("chest.floor_by_rarity[%d]" % i, "下限是稀有度 0～5")
+	if c.elite_random_items.x < 0 or c.elite_random_items.y < c.elite_random_items.x:     # 404
+		report.error("chest.elite_random_items", "精英宝箱随机件数 [min, max] 不能为负、min ≤ max")
 	if c.haul_board.x < 1 or c.haul_board.y < 1:
 		report.error("chest.haul_board", "收获容器至少 1×1")
 
@@ -2907,9 +2909,9 @@ static func _validate_item(def: ItemDef, report: ImportReport) -> void:
 			report.warn("bag_accept_tags", "不是包，准入标签不会生效")
 		if not def.bag_mods.is_empty():
 			report.warn("bag_mods", "不是包，包体效果不会生效")
-		if def.bag_wear_free or def.bag_value_mult != 1.0 or def.bag_weight_mult != 1.0:
+		if def.bag_wear_free or def.bag_value_mult != 1.0 or def.bag_weight_mult != 1.0 or def.bag_amount_mult != 1.0 or def.bag_give_mult != 1.0 or not def.bag_target_tags.is_empty():
 			report.warn("bag_wear_free", "不是包，包体效果不会生效")     # 209：三个包体字段同一句
-	elif def.bag_value_mult < 0.0 or def.bag_weight_mult < 0.0:
+	elif def.bag_value_mult < 0.0 or def.bag_weight_mult < 0.0 or def.bag_amount_mult < 0.0 or def.bag_give_mult < 0.0:
 		report.error("bag_value_mult", "倍率不能为负")
 
 	if def.combat != null:

@@ -167,8 +167,6 @@ var end_reason: StringName = &""
 var boss_cleared: bool = false
 ## 等着拾取的容器（尸体 / 搜索收获）；null = 没有
 var pending_loot: GridInventory = null
-## 319 D：这一堆战利品里科技额外奖励的那几件 [{id, type}]（战利品屏打开时告示来源，然后清掉）；不入档
-var pending_bounty: Array[Dictionary] = []
 ## 173：读档时的修复报告（[RunSave.from_text] 给的；模块安置放不回原位的道具也记在这里）。null = 不记
 var repair: SaveReport = null
 ## 159：搜索收获箱里哪件算「亮过」（uid → bool）—— 走开时开着的搜索只落亮过的，没亮的算没搜到（下次回来再搜还能亮）。
@@ -369,6 +367,10 @@ func _arrived_again(id: int) -> void:
 	# 091（作者定）：商店可以回头再逛 —— 回到走过的商店点就把店再开起来；货架 / 刷新次数 / 卖掉的都记在节点内容里，刷新价不重置
 	if events != null and map.has_node(id) and NodeEvents.effective_type(map.get_node(id)) == &"shop":
 		events.reopen_shop(map.get_node(id))
+		return
+	# 404：精英打赢后留下没开的宝箱 —— 回来再给看开锁画面
+	if events != null and map.has_node(id) and ChestPlacer.is_elite(map.get_node(id)):
+		events.offer_chest(map.get_node(id))
 
 
 ## 134：旅程的进点闸门 —— 人已经挪到点上、步数花了、惩罚结算了，这个点的事发生之前：先过猎手的回合（出现、移动、感知、开打）。
@@ -1383,7 +1385,6 @@ func _wire_events() -> void:
 	events.storage = storage
 	events.hooks = hooks
 	events.counted.connect(func(key: String, n: int) -> void: tally[key] = int(tally.get(key, 0)) + n)     # 319
-	events.bounty_given.connect(func(_n: MapNode, id: StringName, type: StringName) -> void: pending_bounty.append({"id": id, "type": type}))     # 319 D
 	# 骨架接自己的那几条（模块与机制各接自己的，见 RunHooks.NAMES）
 	hooks.register(&"player_spec", compile_player)
 	hooks.register(&"loot_context", _loot_context)

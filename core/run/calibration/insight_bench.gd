@@ -20,8 +20,7 @@ const MAX_ACTIONS := 80
 const LOW_VITALITY := 0.34
 
 ## 机制树满树的局外 buff（每个节点最高级那份）
-const FULL_MECH := [&"tech_pack_3", &"tech_thorough_search_2", &"tech_scouting_1", &"tech_bargain_1", &"tech_shop_refresh_1",
-	&"tech_elite_bounty_1", &"tech_boss_bounty_1"]
+const FULL_MECH := [&"tech_pack_3", &"tech_thorough_search_2", &"tech_scouting_1", &"tech_bargain_1", &"tech_shop_refresh_1"]     # 413：精英 / 首领奖励两条删了
 
 
 ## 整局走一遍。[param cfg]：{chapter, character, preset, difficulty, scale, seed, strategy, techs: Array[StringName]}。
