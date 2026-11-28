@@ -70,7 +70,7 @@ static func run_glossary(t: TestCase) -> void:
 	var kf := ItemTooltip.describe_full(knife)
 	var ktext := String(kf["text"])
 	var kplain := Glossary.strip_bbcode(ktext)
-	t.check(kplain.contains("消耗 4 耐力"), "武器写着每次出手消耗的耐力：%s" % kplain.replace("\n", " / "))
+	t.check(kplain.contains("耐力4 每次"), "武器写着每次出手消耗的耐力：%s" % kplain.replace("\n", " / "))
 	t.check(not ktext.contains("冷却") and not ktext.contains("DPS"), "170：不再写冷却与 DPS（武器句已含频率与伤害）")
 	var knames: Array[String] = []
 	for term in (kf["terms"] as Dictionary).values():
@@ -88,7 +88,7 @@ static func run_glossary(t: TestCase) -> void:
 	poison = Glossary.strip_bbcode(poison)
 	t.check(poison.contains("减益") and poison.contains("每秒受到 1 点毒素伤害") and not poison.contains("永续"), "中毒的词条按定义：减益、合计（185：不写不限层 / 永续）：%s" % poison)
 	var pf_text := Glossary.strip_bbcode(String(pf["text"]))
-	t.check(pf_text.contains("点伤害，并施加 1 层中毒") and not pf_text.contains("附带【中毒】"), "175 补 5.4：一句两段「造成 X 点伤害，并施加 1 层中毒」（%s）" % pf_text)
+	t.check(pf_text.contains("施加1 层中毒") and not pf_text.contains("附带【中毒】"), "417：战斗小节写「施加 1 层中毒」（%s）" % pf_text)
 	# Glossary 本身
 	t.eq(Glossary.mod_text(StatModifier.make(&"damage", StatModifier.Mode.ADD, 10.0)), "伤害 +10", "加算")
 	var pct := StatModifier.make(&"damage", StatModifier.Mode.MULT, 10.0)

@@ -4,23 +4,24 @@ extends RefCounted
 
 
 static func _plain(db: ItemDatabase, id: StringName) -> String:
-	return Glossary.strip_bbcode(String(ItemTooltip.describe_full(ItemInstance.create(db.get_def(id)))["body"]))
+	return Glossary.strip_bbcode(String(ItemTooltip.describe_full(ItemInstance.create(db.get_def(id)))["text"]))
 
 
 static func run_tooltip(t: TestCase) -> void:
-	t.begin("双持 · 悬浮窗：双持写「攻击 2 次，每次造成 X 点」；每下都有的附带跟在后面，一轮一次的写「每轮还」；单下武器不变")
+	t.begin("双持 · 悬浮窗：双持写「每下 × 2」（417：战斗小节）；每下都有的附带跟在后面，一轮一次的写「每轮还」；单下武器不变")
 	var db := ItemDatabase.new()
 	db.load_dir()
-	var re := RegEx.create_from_string("每 [0-9.]+ 秒攻击 2 次，每次造成 [0-9.]+ 点伤害")
+	# 417：武器句换成「战斗」小节 —— 双持的伤害写「每下 × 2」
+	var re := RegEx.create_from_string("伤害[0-9.]+ × 2")
 	for id in [&"twin_blades", &"twin_axes", &"steel_twin_blades", &"bonefang_twin_blades", &"viper_twin_stingers"]:
 		var text := _plain(db, id)
 		t.check(re.search(text) != null, "%s：%s" % [id, text])
-	t.check(_plain(db, &"bonefang_twin_blades").contains("每次造成 8.4 点伤害，并施加 1 层"), "骨牙双刀：每下各施加 1 层流血")
-	t.check(_plain(db, &"steel_twin_blades").contains("其中 2 点真实伤害"), "钢双刀：真实伤害也按每下写")
+	t.check(_plain(db, &"bonefang_twin_blades").contains("伤害8.4 × 2") and _plain(db, &"bonefang_twin_blades").contains("施加1 层"), "骨牙双刀：每下各施加 1 层流血")
+	t.check(_plain(db, &"steel_twin_blades").contains("其中真实伤害2"), "钢双刀：真实伤害也按每下写")
 	var hooks := _plain(db, &"flaying_hooks")
-	t.check(hooks.contains("；每轮还使对手易伤 1 层"), "剥皮双钩：易伤一轮只一次（%s）" % hooks)
+	t.check(hooks.contains("每轮还使对手易伤 1 层"), "剥皮双钩：易伤一轮只一次（%s）" % hooks)
 	var sword := _plain(db, &"shortsword")
-	t.check(sword.contains("秒造成") and not sword.contains("攻击"), "单下武器照旧（%s）" % sword)
+	t.check(not sword.contains("× 2") and sword.contains("每秒伤害"), "单下武器照旧（%s）" % sword)
 	t.eq(ItemTooltip.strikes_of(null), 0, "空规则 = 0 下")
 
 

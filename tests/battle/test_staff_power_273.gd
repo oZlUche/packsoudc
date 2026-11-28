@@ -34,11 +34,11 @@ static func run_data(t: TestCase) -> void:
 		t.eq(def.combat.power_mult, float(MULTS[id]), "%s 威力 ×%s" % [id, MULTS[id]])
 		var spec := BattleCompiler.compile_board(_board(db, id, &"")["board"])
 		t.eq(spec.items[0].power_mult, StatMath.from_float(float(MULTS[id])), "%s 编译后带上系数" % id)
-		var body := TextTemplate.plain(String(ItemTooltip.describe_full(ItemInstance.create(def))["body"]))
-		var shown := body.contains("威力 ×")
+		var body := TextTemplate.plain(String(ItemTooltip.describe_full(ItemInstance.create(def))["fight"]))     # 417：威力进「战斗」小节
+		var shown := body.contains("威力")
 		t.eq(shown, float(MULTS[id]) != 1.0, "%s 提示%s写威力" % [id, "" if shown else "不"])
 		if shown:
-			t.check(body.contains("威力 ×%s" % MULTS[id]), "%s 提示里的数：%s" % [id, body])
+			t.check(body.contains("×%s" % MULTS[id]), "%s 提示里的数：%s" % [id, body])
 	for el in ["fire", "ice", "lightning"]:
 		for suffix in CRYSTALS:
 			var c := db.get_def(StringName("%s_crystal%s" % [el, suffix]))

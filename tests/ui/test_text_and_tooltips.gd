@@ -88,7 +88,7 @@ static func run_node_tooltip(t: TestCase) -> void:
 
 
 static func run_item_tooltip(t: TestCase) -> void:
-	t.begin("084 · 道具说明：名（按稀有度上色）、稀有度、标签、效果；武器写「每 X 秒造成 Y 点伤害」（170：不写冷却与 DPS）；槽的说明；包的说明；在棋盘上按棋盘编译")
+	t.begin("084 · 道具说明：名（按稀有度上色）、稀有度、标签、效果；武器写「战斗」小节（417）；槽的说明；包的说明；在棋盘上按棋盘编译")
 	var c := _content()
 	var knife := ItemInstance.create(c.items.get_def(&"knife"))
 	var text := ItemTooltip.describe(knife)
@@ -98,7 +98,7 @@ static func run_item_tooltip(t: TestCase) -> void:
 	t.check(text.contains("[img=%d]res://assets/ui/tags/weapon.png" % ItemTooltip.TAG_ICON_SIZE), "193 补充三：标签画成图标")
 	t.eq(String(((full["terms"] as Dictionary).get("tag:weapon", {}) as Dictionary).get("name", "")), "武器", "图标的词条按数据里的名字（096），不是原词")
 	t.check(not text.contains("快攻"), "快攻是内部标签，不写（107 后续）")
-	t.check(Glossary.strip_bbcode(text).contains("秒造成") and not text.contains("冷却") and not text.contains("DPS"), "武器：每 X 秒造成 Y 点伤害，不写冷却与 DPS（%s）" % text.replace("\n", " | "))
+	t.check(Glossary.strip_bbcode(text).contains("每秒伤害") and not text.contains("冷却"), "417：武器写「战斗」小节（含每秒伤害），不写冷却（%s）" % text.replace("\n", " | "))
 	var compiled := ItemTooltip.compiled_for(knife, null)
 	t.check(compiled != null and compiled.estimated_dps() > 0.0, "单独编译得出 DPS")
 	var gamb := ItemInstance.create(c.items.get_def(&"envenomed_gauntlet"))     # 279：箭改成装填，换一件有增益格的
