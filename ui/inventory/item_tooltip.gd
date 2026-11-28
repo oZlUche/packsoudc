@@ -391,8 +391,10 @@ static func weapon_sentence(rule: AbilityRule, stats: StatSet, more_gives: Array
 				type = (e as DealDamage).damage_type
 	if dmg <= 0.0:
 		return ""
+	var strikes := strikes_of(rule)
 	var applied := {}
 	var gives: Array[String] = []
+	var counts := {}
 	for e in rule.effects:
 		var phrase := ""
 		if e is ApplyStatus and (e as ApplyStatus).buff != null:
@@ -400,26 +402,53 @@ static func weapon_sentence(rule: AbilityRule, stats: StatSet, more_gives: Array
 			applied[(e as ApplyStatus).buff.id] = true
 		elif e is ShiftAxis:
 			phrase = (e as ShiftAxis).describe()     # 279：命中减速 / 易伤这类轴
-		if phrase != "" and not gives.has(phrase):     # 279：双持一次两下，同一句只写一遍
+		if phrase == "":
+			continue
+		counts[phrase] = int(counts.get(phrase, 0)) + 1
+		if not gives.has(phrase):     # 279：双持一次两下，同一句只写一遍
 			gives.append(phrase)
+	# 双持（作者 2026-11-28）：一次出手打几下就写「攻击 N 次，每次造成 X 点」；每下都有的附带跟在「每次」后面，只出一次的另起「每轮还」
+	var once: Array[String] = []
+	if strikes >= 2:
+		once.assign(gives.filter(func(g): return int(counts[g]) < strikes))
+		gives.assign(gives.filter(func(g): return int(counts[g]) >= strikes))
 	var buffs := {}
 	Glossary.buffs_in_rules([rule], buffs)
 	for id in buffs:
 		if not applied.has(id):
 			extras.append((buffs[id] as BuffDef).sentence_text())
 	gives.append_array(more_gives)
-	var line := UiText.t("tip.weapon") % [_num(1.0 / hz, 1), _num(dmg), _damage_words(type) if type != &"" else UiText.t("tip.damage")]
+	var words := _damage_words(type) if type != &"" else UiText.t("tip.damage")
+	var line := ""
+	if strikes >= 2:
+		line = UiText.t("tip.weapon_multi") % [_num(1.0 / hz, 1), strikes, _num(dmg / strikes), words]
+		pure /= strikes
+	else:
+		line = UiText.t("tip.weapon") % [_num(1.0 / hz, 1), _num(dmg), words]
 	if pure > 0.0:
 		line += UiText.t("tip.sep") + UiText.t("fx.deal_true") % _num(pure)
 	# 175 补充五 / 补 5.4（作者定）：【造成伤害】和【施加元素】是两段，写成一句「造成 X 点火焰伤害，并施加 N 层灼伤」，不合成「火焰攻击」
 	if not gives.is_empty():
 		line += UiText.t("tip.and") % UiText.t("tip.sep").join(gives)
+	if not once.is_empty():
+		line += UiText.t("tip.once_per_swing") % UiText.t("tip.sep").join(once)
 	var st := _stamina_of(rule, stats)
 	if st > 0.0:
 		line += UiText.t("tip.costs_stamina") % _num(st)
 	if not extras.is_empty():
 		line += UiText.t("tip.with") % bracketed(extras)
 	return line
+
+
+## 双持：一次出手按武器自己的伤害打几下（`@deal_damage` 的个数；法杖轮读那一下不算）
+static func strikes_of(rule: AbilityRule) -> int:
+	var n := 0
+	if rule == null:
+		return 0
+	for e in rule.effects:
+		if e is DealDamage and not (e is FireLoaded) and (e as DealDamage).damage_stat != &"":
+			n += 1
+	return n
 
 
 ## 279（测试 v5.14）：按武器自己伤害打的那一下（`@deal_damage`）写出算完的数 ——「生命不高于 29% 时造成 N 点物理伤害」，不只写「造成物理伤害」。
