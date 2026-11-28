@@ -1,0 +1,22 @@
+Baseline: 9367041b (v9.59)
+Official engine: 4.7.1.stable.official.a13da4feb
+Fallback/invalid baseline engine: 4.6.3.stable.official.7d41c59c4
+
+4.6.3: bash tools/test.sh ui
+131 matching suite files, 11213 executed assertions, 1 failed, SCRIPT ERROR present, EXIT=1.
+Known incompatible Array[FaithPerk]/Array[Signal] return paths. Coverage incomplete.
+Do not classify these as a verified bug in supported 4.7.1.
+
+4.7.1: GODOT=/workspace/tools/godot-4.7.1/Godot_v4.7.1-stable_linux.x86_64 bash tools/test.sh
+Started with a separate XDG test directory. Result pending; do not mark passed yet.
+
+4.7.1 GUI: no SCRIPT ERROR or ERROR in game-4.7.1.log at end of native UI walk.
+Dummy audio; VSync unsupported warning retained as environment limitation.
+
+Offline evidence:
+152 PNG manifests with SHA256; all screenshot references exist.
+14 screenshot pairs; no screenshot modifications.
+45 palette entries; light pairs all >=4.5, dark hp/danger 4.399.
+2 local rendered contrast diagnostics, limitations in contrast.json.
+Python compilation, isolated fixture output, and document links checked.
+git diff --check passed before commit.
