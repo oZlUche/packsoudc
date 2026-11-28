@@ -172,6 +172,9 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 		var profile := profile_of(def, inp.wild)
 		if profile != null:
 			item.rules = quality_rules(profile.rules, board.get_item(uid).quality())     # 279 补充二：有品质的改副本
+			var in_bag := bag_fx_of(board, uid)
+			if in_bag != null:
+				item.rules = amount_scaled_rules(item.rules, in_bag.bag_amount_mult)     # 410：药草囊里的药回得多
 			item.power_mult = StatMath.from_float(profile.power_mult)     # 273：法杖威力系数
 		if bonus_rules.has(uid):
 			item.rules.append_array(bonus_rules[uid])
@@ -338,14 +341,74 @@ static func _attach(item: CompiledItem, rule: AbilityRule, origin: StringName) -
 ## （3.2）在这里直接兑现为「每件物品的归属包唯一」。
 static func _apply_bag_effects(board: GridInventory, fighters: Array[int], stats: Dictionary) -> void:
 	for uid in fighters:
-		var bag_uid := board.bag_of(uid)
-		if bag_uid == GridInventory.EMPTY_UID:
+		var bag := bag_fx_of(board, uid)
+		if bag == null:
 			continue
-		var bag := board.get_item(bag_uid)
-		if bag == null or bag.def == null:
-			continue
-		for mod in bag.def.bag_mods:
+		for mod in bag.bag_mods:
 			(mod as StatModifier).apply_to(stats[uid], 1)
+		if bag.bag_amount_mult != 1.0:
+			_scale_resource_base(stats[uid], bag.bag_amount_mult)
+
+
+## 410：[param uid] 整件所在、而且效果对口（[method ItemDef.bag_targets]）的那个包；不在包里、跨包、不对口 = null
+static func bag_fx_of(board: GridInventory, uid: int) -> ItemDef:
+	if board == null:
+		return null
+	var bag_uid := board.bag_of(uid)
+	if bag_uid == GridInventory.EMPTY_UID:
+		return null
+	var bag := board.get_item(bag_uid)
+	var item := board.get_item(uid)
+	if bag == null or bag.def == null or item == null or not bag.def.bag_targets(item.def):
+		return null
+	return bag.def
+
+
+## 410：[param uid] 给出去的数值加成（增益格、供给）的倍率 —— 所在的包的 [member ItemDef.bag_give_mult]，不在对口的包里 = 1
+static func give_mult_of(board: GridInventory, uid: int) -> float:
+	var bag := bag_fx_of(board, uid)
+	return bag.bag_give_mult if bag != null else 1.0
+
+
+## 410：按倍率放大的一份修饰（倍率 1 就是原来那条，不拷贝）
+static func scaled_mod(mod: StatModifier, mult: float) -> StatModifier:
+	if mod == null or mult == 1.0:
+		return mod
+	return StatModifier.make(mod.stat, mod.mode, mod.amount * mult)
+
+
+## 410：包内数值倍率 —— 自己的资源数（max_* / regen_* 的正基础值）× [param mult]，取整到整数
+static func _scale_resource_base(into: StatSet, mult: float) -> void:
+	for key in into.keys():
+		var k := String(key)
+		if not (k.begins_with(BattleStats.MAX_PREFIX) or k.begins_with(BattleStats.REGEN_PREFIX)):
+			continue
+		var v := into.ensure(StringName(k))
+		if v.base > 0:
+			v.base = StatMath.ONE * roundi(StatMath.to_float(v.base) * mult)
+
+
+## 410：包内数值倍率 —— 规则里写死的获得量（[ChangeResource] 正数、不读属性）× [param mult]，取整到整数。
+## 倍率 1 原样返回；否则改的规则和效果各拷一份，定义不碰（同 [method quality_rules]）
+static func amount_scaled_rules(rules: Array[AbilityRule], mult: float) -> Array[AbilityRule]:
+	if mult == 1.0:
+		return rules
+	var out: Array[AbilityRule] = []
+	for r in rules:
+		var rule := r as AbilityRule
+		var copy := rule.duplicate(false) as AbilityRule
+		var fx: Array[CombatEffect] = []
+		for e in rule.effects:
+			var cr := e as ChangeResource
+			if cr != null and cr.amount > 0.0 and cr.amount_stat == &"":
+				cr = cr.duplicate(false) as ChangeResource
+				cr.amount = float(roundi(cr.amount * mult))
+				fx.append(cr)
+			else:
+				fx.append(e)
+		copy.effects = fx
+		out.append(copy)
+	return out
 
 
 ## [param links] 收集双向的连结关系：uid -> {对方 uid: true}。
@@ -364,6 +427,7 @@ static func _apply_adjacency(
 
 		# 增益：站在这些格子上的邻居，各得一份
 		if profile.has_grant():
+			var give := give_mult_of(board, uid)
 			var receivers := _lit_neighbors(
 				board, holder, profile.grant_cells, profile.grant_filter, profile.grant_filter_all, active_faith
 			)
@@ -372,7 +436,7 @@ static func _apply_adjacency(
 					continue  # 不参战的（比如包）跳过
 				_link(links, uid, other)
 				for mod in profile.grant_mods:
-					(mod as StatModifier).apply_to(stats[other], 1)
+					scaled_mod(mod as StatModifier, give).apply_to(stats[other], 1)     # 410：工具卷里的配件给得多
 				for r in profile.grant_rules:     # 108：规则等第 6 步宿主打包好再挂（holder 按 uid 升序，挂的顺序稳定）
 					if r != null:
 						(attach_pending.get_or_add(other, []) as Array).append([r, holder.def.id])
@@ -408,10 +472,11 @@ static func _apply_adjacency(
 		_link(links, uid, other)
 		fed[other] = true
 		var cycler := is_cycler(board.get_item(uid).def)
+		var feed_mult := give_mult_of(board, other)     # 410：箭囊里的箭、工具卷里的晶石给得多
 		for mod in fp.feed_mods:
 			if cycler and (mod as StatModifier).stat == BattleStats.DAMAGE:
 				continue     # 175：轮读的法杖，晶石的伤害只在轮到它那一下加（[member CompiledItem.loaded]）
-			(mod as StatModifier).apply_to(stats[uid], 1)
+			scaled_mod(mod as StatModifier, feed_mult).apply_to(stats[uid], 1)
 		for r in fp.feed_rules:
 			if r != null:
 				if cycler and (convert_to(r) != &"" or not applies_of(r).is_empty()):
@@ -479,17 +544,17 @@ static func cycle_order(board: GridInventory, holder_uid: int, loads: Dictionary
 	keyed.sort()
 	for k in keyed:
 		var feeder := board.get_item(int(k[2]))
-		out.append(loaded_entry_of(feeder.def, feeder.uid))
+		out.append(loaded_entry_of(feeder.def, feeder.uid, give_mult_of(board, feeder.uid)))
 	return out
 
 
-## 一颗晶石 / 一捆箭在轮读表里的那一条（按定义算；台架给弓弩装箭也用它）
-static func loaded_entry_of(def: ItemDef, uid: int) -> Dictionary:
+## 一颗晶石 / 一捆箭在轮读表里的那一条（按定义算；台架给弓弩装箭也用它）。410：[param mult] = 它所在的包给出去的倍率（箭囊）
+static func loaded_entry_of(def: ItemDef, uid: int, mult: float = 1.0) -> Dictionary:
 	var fp: AdjacencyProfile = def.adjacency
 	var dmg := StatSet.new()
 	for mod in fp.feed_mods:
 		if (mod as StatModifier).stat in [BattleStats.DAMAGE, BattleStats.TRUE_DAMAGE]:
-			(mod as StatModifier).apply_to(dmg, 1)
+			scaled_mod(mod as StatModifier, mult).apply_to(dmg, 1)
 	var type := &""
 	var applies := {}
 	for r in fp.feed_rules:

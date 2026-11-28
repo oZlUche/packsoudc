@@ -184,10 +184,8 @@ static func frame_reveal_into_run(t: TestCase, root: Window) -> void:
 		return
 	t.check(is_equal_approx(float(want["ring_gap"]), pv.ring_gap()) and int(want["levels"]) == pv.levels, "圈距、环数取预览的")
 	setup.pick_spawn(pv.entry_ids()[0])
-	pv.finish()     # 微放大直接到头
-	setup.close_hint()
 	want = setup.reveal_payload()
-	t.check(is_equal_approx(float(want["ring_gap"]), pv.ring_gap() * MapPreview.ZOOM_IN), "182：挑了出生点、微放大过：圈距跟着放大")
+	t.check(is_equal_approx(float(want["ring_gap"]), pv.ring_gap()) and is_equal_approx(float(want["view_zoom"]), 1.0), "作者 11-28：挑了出生点不放大，圈距照旧")
 	var spawn: int = setup.spawn_id
 	t.check(Support.depart(setup), "出发")
 	t.eq(flow.map_reveal, {}, "交出去就清")

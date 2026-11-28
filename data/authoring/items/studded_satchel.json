@@ -18,7 +18,16 @@
   "bag_mods": [
     {
       "stat": "max_armor",
-      "amount": 5.0
+      "mode": "MULT",
+      "amount": 25.0
+    },
+    {
+      "stat": "block",
+      "amount": 2.0
     }
+  ],
+  "bag_target_tags": [
+    "armor",
+    "shield"
   ]
 }
