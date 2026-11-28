@@ -16,8 +16,12 @@ signal node_hovered(id: int)
 signal edge_pressed(edge: MapEdge, button: int)
 signal slot_pressed(slot: Dictionary)
 signal empty_pressed
+## 409：右键按下（左键没按着时；连走途中右键停）
+signal right_pressed
 ## 玩家滚轮缩放了（游戏屏记进设置，下次进图沿用）
 signal zoom_changed(zoom: float)
+## 作者 11-28：走一步的那一跳播完了（进点的界面等它再开，见 [method GameDirector._on_screen_changed]）
+signal hop_done
 
 const NODE_RADIUS := 21.0     # 155：13 → 16，图标放大（作者：图案再大一点），外圈与命中都跟着它；作者 2026-11-22：地图整体放大，16 → 21
 ## 155：图标的边长 = 节点半径 × 它（圆里留一圈边）
@@ -147,7 +151,7 @@ var reach_teleport: Dictionary = {}:
 var animate_moves: bool = true
 const PAWN_H := 60.0
 const PAWN_SHADOW := Vector2(26.0, 8.0)
-const HOP_SEC := 0.25
+const HOP_SEC := 0.4     # 作者 11-28：进点前先看清棋子走过去（原 0.25）
 const HOP_LIFT := 24.0
 const LAND_SEC := 0.12
 const LAND_SQUASH := 0.92
@@ -184,11 +188,13 @@ var _follow_tween: Tween = null
 var zoom: float = 1.0
 var pan: Vector2 = Vector2.ZERO
 const ZOOM_MIN := 0.3
-const ZOOM_MAX := 2.5
+const ZOOM_MAX := 3.0
 ## 反馈（图标放大后进图太挤）：自动定的进图缩放让相邻两点在屏幕上至少隔这么远（节点按固定屏幕大小画，缩小只会让点挤在一起）
 const START_GAP := NODE_RADIUS * 5.0
 ## 自动定的进图缩放最多放大到这里
-const START_ZOOM_MAX := 1.5
+const START_ZOOM_MAX := 2.25
+## 作者 2026-11-28「局内默认缩放再调大 100%」、随后「初始缩放增加 50%」（按 50% 做）：自动缩放（看全图 / 最短边够宽，取大的）再乘这个
+const START_ZOOM_SCALE := 1.5
 ## 开局装下出生点时四周留的边（画布像素）
 const SPAWN_MARGIN := NODE_RADIUS * 3.0
 ## 166（作者定）：地图铺满整屏、读数浮在上面 —— 这几条边被顶端栏、左下图例、右下腰带占着（position = 左、上，size = 右、下），
@@ -220,6 +226,8 @@ const DRAG_SLOP := 6.0
 var _left_down := false
 var _left_from := Vector2.ZERO
 var _left_shift := false
+## 409：左键按下时的平移（右键取消拖动时弹回这里）
+var _pan_from := Vector2.ZERO
 ## 岔路口按 graph.version 缓存：呼吸动画每帧都画，不能每帧都找一遍
 var _junction_cache: Dictionary = {}
 var _junction_version: int = -1
@@ -277,6 +285,9 @@ func _process(delta: float) -> void:
 	if lock_on_player:     # 作者 10-27：按住空格 = 镜头锁在自己身上（战略游戏那样）；松开（或按键事件丢了）就放
 		if not Input.is_physical_key_pressed(KEY_SPACE) and not Input.is_key_pressed(KEY_SPACE):
 			lock_on_player = false
+		elif not _hop.is_empty() and not bool(_hop.get("teleport", false)):
+			pan = _focus_pan_at(_hop_canvas())     # 作者 11-28：跳的途中镜头跟着棋子走
+			_clamp_pan()
 		elif not following() and current_id >= 0:
 			pan = focus_pan(current_id)
 	_pulse = fmod(_pulse + delta * 2.0, TAU)
@@ -407,7 +418,7 @@ func _clamp_pan() -> void:
 	pan.y = clampf(pan.y, c.y - _paper.end.y * zoom, c.y - _paper.position.y * zoom)
 
 
-## 自动的进图缩放：能看全就看全，但相邻两点在屏幕上至少隔 [constant START_GAP]（最短的那条边算），最多放大到 [constant START_ZOOM_MAX]
+## 自动的进图缩放：能看全就看全，但相邻两点在屏幕上至少隔 [constant START_GAP]（最短的那条边算），再乘 [constant START_ZOOM_SCALE]，最多放大到 [constant START_ZOOM_MAX]
 func start_zoom() -> float:
 	var c := canvas_rect().size
 	if c.x <= 0.0 or c.y <= 0.0 or size.x <= 0.0 or size.y <= 0.0:
@@ -416,8 +427,8 @@ func start_zoom() -> float:
 	var whole := clampf(minf(room.x / c.x, room.y / c.y), ZOOM_MIN, 1.0)
 	var gap := shortest_edge()
 	if gap <= 0.0:
-		return whole
-	return clampf(maxf(whole, START_GAP / gap), ZOOM_MIN, START_ZOOM_MAX)
+		return clampf(whole * START_ZOOM_SCALE, ZOOM_MIN, START_ZOOM_MAX)
+	return clampf(maxf(whole, START_GAP / gap) * START_ZOOM_SCALE, ZOOM_MIN, START_ZOOM_MAX)
 
 
 ## 画布上最短的一条边（两点间直线距离）；没边 0
@@ -451,8 +462,13 @@ func focus_pan(id: int) -> Vector2:
 	var pos := positions()
 	if not pos.has(id):
 		return pan
+	return _focus_pan_at(pos[id])
+
+
+## 把画布上 [param at] 摆到安全区正中的 pan（靠纸边时照 [method focus_pan] 的规矩夹）
+func _focus_pan_at(at: Vector2) -> Vector2:
 	var sr := safe_rect()
-	var p := sr.get_center() - (pos[id] as Vector2) * zoom
+	var p := sr.get_center() - at * zoom
 	if _paper.has_area():
 		# 复测 #361：棋子靠纸边时不硬居中 —— 纸要盖满安全区（顶栏下不露出纸外的桌面），纸比安全区小的那一向居中
 		for i in 2:
@@ -577,6 +593,12 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if not mb.pressed:
 		return
+	if mb.button_index == MOUSE_BUTTON_RIGHT and _left_down:
+		cancel_left()     # 409 第 4 / 5 条：左键按着时右键 = 这一下不算（拖着的弹回按下时的视角）
+		accept_event()
+		return
+	if mb.button_index == MOUSE_BUTTON_RIGHT:
+		right_pressed.emit()     # 409 第 6 条：连走途中右键停
 	if mb.button_index == MOUSE_BUTTON_LEFT and offscreen_rect().has_point(mb.position):
 		recenter_on_player()     # 184：点屏边那枚指向自己的小棋子 = 平移回去
 		accept_event()
@@ -584,6 +606,7 @@ func _gui_input(event: InputEvent) -> void:
 	if mb.button_index == MOUSE_BUTTON_LEFT:
 		_left_down = true
 		_left_from = mb.position
+		_pan_from = pan
 		_left_shift = mb.shift_pressed
 		accept_event()
 		return
@@ -604,6 +627,18 @@ func zoom_at(screen: Vector2, factor: float) -> void:
 	_clamp_pan()
 	queue_redraw()
 	zoom_changed.emit(zoom)
+
+
+## 409 第 4 / 5 条：左键按着时右键 —— 拖着的视角弹回按下时，没拖的这一下点不算；之后左键松开什么也不做
+func cancel_left() -> void:
+	if not _left_down:
+		return
+	if _dragging:
+		pan = _pan_from
+		_clamp_pan()
+		queue_redraw()
+	_left_down = false
+	_dragging = false
 
 
 ## 在画布坐标 [param p] 处按下。拆出来是为了测试能直接调，不必伪造输入事件。
@@ -1012,6 +1047,12 @@ func hop_from(from_id: int, teleport: bool = false) -> void:
 	_hop = {"from": pos[from_id], "to": pos[current_id], "t": 0.0, "teleport": teleport}
 
 
+## 跳的途中棋子在画布上的位置（不算抬起的弧）
+func _hop_canvas() -> Vector2:
+	var k := clampf(float(_hop["t"]) / HOP_SEC, 0.0, 1.0)
+	return (_hop["from"] as Vector2).lerp(_hop["to"] as Vector2, k)
+
+
 func hopping() -> bool:
 	return not _hop.is_empty()
 
@@ -1019,9 +1060,12 @@ func hopping() -> bool:
 ## 跳直接到头（落地那一下也省了）
 func finish_hop() -> void:
 	var was := not _hop.is_empty() and not bool(_hop.get("teleport", false))
-	_hop = {}
+	var had := not _hop.is_empty()
 	_land_t = 0.0 if was and animate_moves else -1.0
+	_hop = {}
 	queue_redraw()
+	if had:
+		hop_done.emit()
 
 
 func _hop_total() -> float:
@@ -1050,8 +1094,11 @@ func pawn_at() -> Dictionary:
 var lock_on_player := false
 
 
-## 走一步之后：人出了安全区中央那三分之一，镜头平移（缩放不动）把他带回中央；在里面不动。返回动没动
+## 走一步之后：人出了安全区中央那三分之一，镜头平移（缩放不动）把他带回中央；在里面不动。返回动没动。
+## 作者 11-28（改 10-27 的「走完镜头不动」）：放大之后走几步人就出屏了 —— 走一步又调它了；正在跳就和那一跳一起走完；按住空格时不调（[method _process] 每帧跟着棋子）
 func follow_current(animate: bool = true) -> bool:
+	if lock_on_player:
+		return false
 	if graph == null or current_id < 0 or size.x <= 0.0 or size.y <= 0.0 or _open_pending or node_front != INF:
 		return false
 	var pos := positions()
@@ -1064,7 +1111,7 @@ func follow_current(animate: bool = true) -> bool:
 	var target := focus_pan(current_id)
 	if target.distance_to(pan) < 1.0:
 		return false     # 人在图边上：画布不往外拖出空边，已经是能摆到最中间的地方了
-	_pan_to(target, animate)
+	_pan_to(target, animate, _hop_total() if not _hop.is_empty() else FOLLOW_SEC)
 	return true
 
 
@@ -1074,7 +1121,7 @@ func recenter_on_player() -> void:
 		_pan_to(focus_pan(current_id), animate_moves)
 
 
-func _pan_to(target: Vector2, animate: bool) -> void:
+func _pan_to(target: Vector2, animate: bool, seconds: float = FOLLOW_SEC) -> void:
 	stop_follow()
 	if not animate or not animate_moves or not is_inside_tree():
 		pan = target
@@ -1082,7 +1129,7 @@ func _pan_to(target: Vector2, animate: bool) -> void:
 		queue_redraw()
 		return
 	_follow_tween = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	_follow_tween.tween_property(self, ^"pan", target, FOLLOW_SEC)
+	_follow_tween.tween_property(self, ^"pan", target, seconds)
 	_follow_tween.finished.connect(_clamp_pan)
 
 
