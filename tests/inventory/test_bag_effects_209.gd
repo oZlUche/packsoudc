@@ -35,19 +35,19 @@ static func run_catalog(t: TestCase) -> void:
 
 
 static func run_mods(t: TestCase) -> void:
-	t.begin("209 · ② 包体效果：铆钉挎包里整件的东西每件护甲 +5（作者 11-27）；跨两个包的不加；包外的不加")
+	t.begin("209 · ② 包体效果：铆钉挎包里整件的盾格挡 +2（410）；跨两个包的不加；包外的不加")
 	var db := _db()
 	var board := GridInventory.new(Vector2i(6, 4), 1, true)
 	_put(board, db, &"studded_satchel", Vector2i(0, 0))
 	_put(board, db, &"bag_small", Vector2i(2, 0))
-	var inside := _put(board, db, &"knife", Vector2i(0, 0))
-	var across := _put(board, db, &"iron_ore", Vector2i(1, 1), 1)     # 横过来压在挎包右下与小包左下
-	var other := _put(board, db, &"knife", Vector2i(3, 0))
+	var inside := _put(board, db, &"riposte_buckler", Vector2i(0, 0))
+	var across := _put(board, db, &"brass_plating", Vector2i(1, 1), 1)     # 横过来压在挎包右下与小包左下
+	var other := _put(board, db, &"brass_plating", Vector2i(3, 0))
 	t.check(board.has_item(across.uid), "跨包那件摆上了")
 	var spec := BattleCompiler.compile(board, CompileInput.new())
-	t.eq(spec.item_of(inside.uid).stats.total_of(BattleStats.MAX_ARMOR), StatMath.from_float(5.0), "挎包里的匕首：护甲 +5")
-	t.eq(spec.item_of(across.uid).stats.total_of(BattleStats.MAX_ARMOR), 0, "跨两个包：不加")
-	t.eq(spec.item_of(other.uid).stats.total_of(BattleStats.MAX_ARMOR), 0, "别的包里：不加")
+	t.eq(spec.item_of(inside.uid).stats.total_of(BattleStats.BLOCK), StatMath.from_float(6.0), "挎包里的反击小盾：格挡 4 + 2")
+	t.eq(spec.item_of(across.uid).stats.total_of(BattleStats.BLOCK), StatMath.from_float(2.0), "跨两个包：不加")
+	t.eq(spec.item_of(other.uid).stats.total_of(BattleStats.BLOCK), StatMath.from_float(2.0), "别的包里：不加")
 
 
 static func run_value_weight(t: TestCase) -> void:

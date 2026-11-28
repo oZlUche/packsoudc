@@ -20,10 +20,8 @@
     "ammo",
     "ranged"
   ],
-  "bag_mods": [
-    {
-      "stat": "crit_chance",
-      "amount": 5.0
-    }
-  ]
+  "bag_target_tags": [
+    "ammo"
+  ],
+  "bag_give_mult": 1.5
 }
