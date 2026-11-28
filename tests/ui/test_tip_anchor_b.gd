@@ -17,19 +17,22 @@ static func run_style(t: TestCase) -> void:
 
 
 static func run_spot(t: TestCase) -> void:
-	t.begin("悬停小提示 B：TipAnchor.spot —— 正上方居中、留缝 4；上面放不下放下面；左右贴边；高过 240 的按鼠标")
+	t.begin("悬停小提示（作者 11-28）：TipAnchor.spot —— 上半屏出在那块下面、下半屏上面（留缝 4）；左半屏从鼠标往右、右半屏往左；贴边；高过 240 的按鼠标")
 	var vr := Rect2(0, 0, 1600, 1000)
 	var size := Vector2(100, 40)
-	t.eq(TipAnchor.spot(Rect2(500, 500, 60, 40), size, vr, Vector2.ZERO), Vector2(480, 456), "正上方居中")
-	t.eq(TipAnchor.spot(Rect2(500, 20, 60, 40), size, vr, Vector2.ZERO), Vector2(480, 64), "顶上放不下：正下方")
-	t.eq(TipAnchor.spot(Rect2(0, 500, 40, 40), size, vr, Vector2.ZERO), Vector2(0, 456), "左边贴边")
-	t.eq(TipAnchor.spot(Rect2(1580, 500, 20, 40), size, vr, Vector2.ZERO), Vector2(1500, 456), "右边贴边")
-	t.eq(TipAnchor.spot(Rect2(200, 100, 800, 600), size, vr, Vector2(600, 400)), Vector2(550, 356), "大块：鼠标正上方居中")
-	t.eq(TipAnchor.spot(Rect2(500, 960, 60, 40), Vector2(100, 960), vr, Vector2.ZERO), Vector2(480, 40), "上下都放不下：贴着屏幕下沿")
+	t.eq(TipAnchor.spot(Rect2(500, 600, 60, 40), size, vr, Vector2(520, 620)), Vector2(520, 556), "左下：上面，从鼠标往右")
+	t.eq(TipAnchor.spot(Rect2(500, 200, 60, 40), size, vr, Vector2(520, 220)), Vector2(520, 244), "左上：下面")
+	t.eq(TipAnchor.spot(Rect2(1000, 200, 60, 40), size, vr, Vector2(1020, 220)), Vector2(920, 244), "右上：下面，从鼠标往左")
+	t.eq(TipAnchor.spot(Rect2(1560, 600, 40, 40), size, vr, Vector2(1590, 620)), Vector2(1490, 556), "右下：上面，往左")
+	t.eq(TipAnchor.spot(Rect2(0, 600, 40, 40), size, vr, Vector2(1590, 620)), Vector2(1490, 556), "按鼠标算半屏")
+	t.eq(TipAnchor.spot(Rect2(200, 100, 800, 600), size, vr, Vector2(600, 400)), Vector2(600, 400 + TipAnchor.GAP), "大块：按鼠标那一点")
+	t.eq(TipAnchor.spot(Rect2(1550, 960, 60, 40), Vector2(100, 960), vr, Vector2(1599, 999)), Vector2(1499, 0), "放不下：夹回屏里")
+	t.check(TipAnchor.goes_right(Vector2(799, 0), vr) and not TipAnchor.goes_right(Vector2(800, 0), vr), "左右以屏幕正中分")
+	t.check(TipAnchor.goes_down(Vector2(0, 499), vr) and not TipAnchor.goes_down(Vector2(0, 500), vr), "上下以屏幕正中分")
 
 
 static func frame_install(t: TestCase, root: Window) -> void:
-	t.begin("悬停小提示 B：TipAnchor 接在树上（一次）；弹出来的 TooltipPanel 窗挪到主人正上方")
+	t.begin("悬停小提示 B：TipAnchor 接在树上（一次）；弹出来的 TooltipPanel 窗按半屏挪到主人上 / 下")
 	var tree := root.get_tree()
 	TipAnchor.install(tree)
 	TipAnchor.install(tree)
@@ -44,12 +47,12 @@ static func frame_install(t: TestCase, root: Window) -> void:
 	host.add_child(w)
 	w.popup(Rect2i(Vector2i(500, 500), w.size))
 	var want := TipAnchor.spot(TipAnchor.owner_rect(host), Vector2(w.size), host.get_viewport().get_visible_rect(), host.get_viewport().get_mouse_position())
-	t.eq(Vector2(w.position), want.round(), "挪到主人正上方（%s）" % want)
+	t.eq(Vector2(w.position), want.round(), "挪到算好的位置（%s）" % want)
 	host.queue_free()
 
 
 static func frame_anchor_and_fold(t: TestCase, root: Window) -> void:
-	t.begin("游戏测试 v4.91（1）（2）：铭牌这种两行小格的提示摆在整块铭牌上方；一行宽过 520（按字号档）就折行")
+	t.begin("游戏测试 v4.91（1）（2）：铭牌这种两行小格的提示摆在整块铭牌外（上或下）；一行宽过 520（按字号档）就折行")
 	TipAnchor.install(root.get_tree())
 	var plate := StatSealPlate.new().setup("马库斯", [["生命", "55", "seal_hp"], ["体力", "5", "seal_vitality"], ["耐力", "65", "seal_stamina"], ["耐力回复", "5/秒", "seal_vigor"]])
 	plate.position = Vector2(300, 300)
@@ -73,7 +76,8 @@ static func frame_anchor_and_fold(t: TestCase, root: Window) -> void:
 	t.check(one_line.x > TipAnchor.max_w(), "这句一行宽 %d，过了 %d" % [one_line.x, TipAnchor.max_w()])
 	t.check(w.size.x <= TipAnchor.max_w() + 1 and w.size.y > one_line.y, "折了行：%s（原来 %s）" % [w.size, one_line])
 	t.check(lab.autowrap_mode != TextServer.AUTOWRAP_OFF, "按词折")
-	t.check(float(w.position.y) + w.size.y <= TipAnchor.owner_rect(plate).position.y + 0.5, "摆在整块铭牌上方，不盖上排的数")
+	var pr := TipAnchor.owner_rect(plate)
+	t.check(float(w.position.y) + w.size.y <= pr.position.y + 0.5 or float(w.position.y) >= pr.end.y - 0.5, "摆在整块铭牌外（上或下，看鼠标在哪半屏），不盖上排的数")
 	var short := PopupPanel.new()
 	short.theme_type_variation = &"TooltipPanel"
 	var sl := Label.new()

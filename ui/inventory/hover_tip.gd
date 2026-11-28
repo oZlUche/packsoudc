@@ -457,6 +457,12 @@ var _anchor := Rect2()
 const ANCHOR_GAP := 0.0
 ## 子窗离父窗多远（同上，紧贴）
 const CHILD_GAP := 0.0
+## 跟着鼠标的窗：鼠标那一点往左上让多少、往右下让多少（让开箭头）
+const CURSOR_BEHIND := 8.0
+const CURSOR_AHEAD := 16.0
+## 主窗这次往哪边出（子窗跟着同一边，[method _place]）
+var _goes_right := true
+var _goes_down := true
 var _refit_queued := false
 
 
@@ -688,7 +694,7 @@ func faith_bar() -> Control:
 
 
 ## 170：显示一件道具的分块说明（[method ItemTooltip.describe_full] 的结果）
-## [param anchor] = 被指的那件的外框（全局坐标）：窗贴着它的边摆（右、左、下、上，哪边放得下用哪边）；空 = 照 [param at] 摆
+## [param anchor] = 被指的那件的外框（全局坐标）：窗贴着它的边摆（哪一边看鼠标落在哪半屏，作者 11-28）；空 = 照 [param at] 摆
 ## 265：[param def] = 这扇窗说的那一种道具 —— 给了且有局外状态（[ItemFavorites]）就在右上角画收藏丝带，点它切收藏
 func show_item(full: Dictionary, at: Vector2, anchor: Rect2 = Rect2(), def: ItemDef = null) -> void:
 	_close_from(1)
@@ -1281,62 +1287,34 @@ func _uid_under(view: ContainerView, local: Vector2) -> int:
 	return -1
 
 
-## 主窗放在鼠标右下，出屏就翻到左 / 上，再夹回屏里。「屏」是真正的视口，不是本控件的尺寸（背包浮窗那种比屏窄的宿主里也要按屏算）
+## 主窗按鼠标所在半屏摆（作者 2026-11-28，[method TipAnchor.by_half]）：左半屏出在右边、右半屏出在左边，上半屏往下、下半屏往上，再夹回屏里。
+## 贴着物件的窗（[member _anchor]）贴物件外框，否则贴鼠标。「屏」是真正的视口，不是本控件的尺寸（背包浮窗那种比屏窄的宿主里也要按屏算）
 func _place(global_at: Vector2) -> void:
 	_last_at = global_at
 	var local := global_at - global_position
-	var s := _panel.size
 	var lo := -global_position
 	var hi := lo + (get_viewport_rect().size if is_inside_tree() else size)
+	var bounds := Rect2(lo, hi - lo)
+	_goes_right = TipAnchor.goes_right(local, bounds)
+	_goes_down = TipAnchor.goes_down(local, bounds)
 	if _anchor.has_area():
-		_panel.position = beside_rect(Rect2(_anchor.position - global_position, _anchor.size), s, Rect2(lo, hi - lo))
+		_panel.position = beside_rect(Rect2(_anchor.position - global_position, _anchor.size), _panel.size, bounds, local)
 		return
-	var px := local.x + 16
-	if px + s.x > hi.x:
-		px = local.x - s.x - 8
-	px = clampf(px, lo.x, maxf(lo.x, hi.x - s.x))
-	var py := local.y + 16
-	if py + s.y > hi.y:
-		py = local.y - s.y - 8
-	py = clampf(py, lo.y, maxf(lo.y, hi.y - s.y))
-	_panel.position = Vector2(px, py)
+	_panel.position = TipAnchor.by_half(Rect2(local - Vector2(CURSOR_BEHIND, CURSOR_BEHIND), Vector2.ONE * (CURSOR_BEHIND + CURSOR_AHEAD)), _panel.size, bounds, local)
 
 
-## 作者 10-26：窗贴着 [param item] 的外框摆，四个方向挨个试 —— 右（顶对齐）、左（顶对齐）、下（左对齐）、上（左对齐），
-## 先用整块放得下的那边；都放不下用露得最多的那边。最后夹回 [param bounds]（都在同一坐标系里）
-static func beside_rect(item: Rect2, s: Vector2, bounds: Rect2) -> Vector2:
-	var tries: Array[Vector2] = [
-		Vector2(item.end.x + ANCHOR_GAP, item.position.y),
-		Vector2(item.position.x - s.x - ANCHOR_GAP, item.position.y),
-		Vector2(item.position.x, item.end.y + ANCHOR_GAP),
-		Vector2(item.position.x, item.position.y - s.y - ANCHOR_GAP),
-	]
-	var best := tries[0]
-	var best_area := -1.0
-	for i in tries.size():
-		var p := tries[i]
-		if i < 2:
-			p.y = clampf(p.y, bounds.position.y, maxf(bounds.position.y, bounds.end.y - s.y))     # 左右两边：上下可以挪进屏
-		else:
-			p.x = clampf(p.x, bounds.position.x, maxf(bounds.position.x, bounds.end.x - s.x))     # 上下两边：左右可以挪进屏
-		var shown := Rect2(p, s).intersection(bounds).get_area()
-		if shown >= s.x * s.y - 0.5:
-			return p
-		if shown > best_area:
-			best_area = shown
-			best = p
-	return Vector2(clampf(best.x, bounds.position.x, maxf(bounds.position.x, bounds.end.x - s.x)),
-		clampf(best.y, bounds.position.y, maxf(bounds.position.y, bounds.end.y - s.y)))
+## 窗贴着 [param item] 的外框摆，哪一边看鼠标 [param mouse] 落在哪半屏（作者 11-28；以前是右、左、下、上挨个试）。都在同一坐标系里
+static func beside_rect(item: Rect2, s: Vector2, bounds: Rect2, mouse: Vector2) -> Vector2:
+	return TipAnchor.by_half(item, s, bounds, mouse, ANCHOR_GAP)
 
 
-## 子窗：父窗右边（顶对齐），放不下换父窗下面，再夹回屏幕里
+## 子窗：跟主窗同一个方向 —— 主窗往右出就挨在父窗右边，往左出就挨在左边；往下出顶对齐，往上出底对齐。再夹回屏幕里
 func _place_child(w: TipWindow, parent: TipWindow) -> void:
 	var lo := -global_position
 	var hi := lo + (get_viewport_rect().size if is_inside_tree() else size)
 	var s := w.size
-	var p := Vector2(parent.position.x + parent.size.x + CHILD_GAP, parent.position.y)
-	if p.x + s.x > hi.x:
-		p = Vector2(parent.position.x, parent.position.y + parent.size.y + CHILD_GAP)
+	var p := Vector2(parent.position.x + parent.size.x + CHILD_GAP if _goes_right else parent.position.x - s.x - CHILD_GAP,
+		parent.position.y if _goes_down else parent.position.y + parent.size.y - s.y)
 	p.x = clampf(p.x, lo.x, maxf(lo.x, hi.x - s.x))
 	p.y = clampf(p.y, lo.y, maxf(lo.y, hi.y - s.y))
 	w.position = p
