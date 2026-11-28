@@ -1,0 +1,20 @@
+PA1067 ♥ f 250 st 2 屏 9 wait 22
+PA1067 测试辅助：成功撤离记成 3 次；《远道而来》状态 taken
+PA1067 （升级选牌窗：选第 1 张）
+PA1067 ♥ f 500 st 5 屏 2 wait 6
+PA1067 最近的撤离点 17，路上 1 个点（测试辅助：路上的点标成走过，不开界面）
+PA1067 （测试辅助：给这一局 500 钱，够付撤离费）
+PA1067 到撤离点：事件 Extraction Point；选项 [Extract] [Not yet] [Meet the Senatus envoy] [Entrust]
+PA1067 　　点【Meet the Senatus envoy】
+PA1067 对话：事件 Meet the Senatus envoy；字：Meet the Senatus envoy / Commission noted: From Afar. It counts once you extract / [Continue]
+PA1067 　　选项 ；《远道而来》这一步进度 1
+PA1067 　　（先是结果页，点【Continue】）
+PA1067 对话：事件 Envoy of the Senatus；字：Envoy of the Senatus / "We are of the Senatus Panthei, and we have come a long way. The priests of the gods seek a foothold in these lands, and word is that your camp holds firm. When you return to camp, we will follow and raise a temple there." / [Back] / [Sort pack (B)]
+PA1067 　　选项 [Back]；《远道而来》这一步进度 1
+PA1067 返回后：事件 Extraction Point；选项 [Extract] [Not yet] [Entrust]
+PA1067 　　【接应万神院的代表】还在：false
+PA1067 点【Extract】撤离
+PA1067 结算页：Extracted / [Continue]
+PA1067 回营地：《远道而来》状态 ready；万神院来了 true
+PA1067 委托页：
+PA1067 完
