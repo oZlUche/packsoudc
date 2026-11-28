@@ -437,6 +437,15 @@ func box_release(p: Vector2) -> void:
 	queue_redraw()
 
 
+## 409 第 3 条：撤掉正在框的框 —— 原来的选中不变，之后左键松开也不算「点了空格」
+func box_cancel() -> void:
+	if _box_from.x < 0.0:
+		return
+	_box_from = Vector2(-1.0, -1.0)
+	_box_live = false
+	queue_redraw()
+
+
 ## 选中的那几件沿占格外缘描一圈金边；正在框时画框
 func _draw_selection() -> void:
 	for uid in selection:
@@ -615,6 +624,10 @@ func _gui_input(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton
 		if _box_from.x >= 0.0 and mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed:
 			box_release(mb.position)     # 402：框完
+			accept_event()
+			return
+		if _box_from.x >= 0.0 and mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
+			box_cancel()     # 409 第 3 条：框着时右键 = 撤掉这个框
 			accept_event()
 			return
 		if mb.pressed and mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:

@@ -55,6 +55,7 @@ static func make(a: ItemActions.Action, width: float) -> TipButton:
 		b.add_child(c)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.pressed.connect(b._on_pressed)
+	RightCancel.bind(b, b.disarm)     # 409 第 2 条：等第二下时右键 = 立刻回弹
 	return b
 
 
@@ -99,6 +100,14 @@ func _on_pressed() -> void:
 ## 正等着第二下
 func confirming() -> bool:
 	return confirm_left > 0.0
+
+
+## 409 第 2 条：不等了，马上回弹（和超时回弹同一个样子）。返回原来是不是在等
+func disarm() -> bool:
+	if confirm_left <= 0.0:
+		return false
+	tick(confirm_left)
+	return true
 
 
 func _process(delta: float) -> void:

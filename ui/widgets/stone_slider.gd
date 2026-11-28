@@ -16,6 +16,8 @@ var enabled := true:
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if v else Control.CURSOR_ARROW
 		queue_redraw()
 var _dragging := false
+## 409 第 7 条：按下前的值（拖着时右键回到它）
+var _value_from := 0.0
 var _hover := false
 var _boxes := {}
 
@@ -54,7 +56,16 @@ func _gui_input(event: InputEvent) -> void:
 		_dragging = false
 		return
 	var mb := event as InputEventMouseButton
+	if mb != null and mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed and _dragging:
+		cancel_drag()     # 409 第 7 条：拖着时右键 = 回到按下前的值
+		accept_event()
+		return
 	if mb != null and mb.button_index == MOUSE_BUTTON_LEFT:
+		if mb.pressed:
+			_value_from = value
+		elif not _dragging:
+			accept_event()     # 409：右键取消过的这一下，松开不算
+			return
 		_dragging = mb.pressed
 		if mb.pressed:
 			value = value_at(mb.position.x)
@@ -65,6 +76,15 @@ func _gui_input(event: InputEvent) -> void:
 	if mm != null and _dragging:
 		value = value_at(mm.position.x)
 		accept_event()
+
+
+## 409 第 7 条：拖着时取消 —— 值回到按下前，松开左键不再改
+func cancel_drag() -> void:
+	if not _dragging:
+		return
+	_dragging = false
+	value = _value_from
+	queue_redraw()
 
 
 func _box(p_name: String, along: float) -> StyleBoxTexture:

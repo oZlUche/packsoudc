@@ -382,7 +382,7 @@ func _after(ctx: RuleContext, e: BattleEvent) -> void:
 			var raw := StatMath.mul(e.get_int(&"raw"), StatMath.from_float(soft_pct / 100.0))
 			if foe2 != null and not foe2.dead and raw > 0:
 				ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": MECHANIC, "key": "skill_soft", "count": 1})
-				DamageResolver.deal(ctx.battle, foe2, raw, DamageTypes.PHYSICAL, me.side, 0, true)
+				DamageResolver.deal(ctx.battle, foe2, raw, DamageTypes.PHYSICAL, me.side, 0, false)     # 作者 11-28：不是武器打的，非直接、不吃格挡
 #endregion
 
 
