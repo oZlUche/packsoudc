@@ -20,6 +20,14 @@ const BODY_SIZE := 16
 const FOOT_SIZE := 14
 ## 170：行首图标里还没有图的那一种写的字（221 F1：[UiText] 键，按当前语言取）；图标本身链到格位的词条，钉住后停上去能看解释
 const ICONS := {"enchant": "tip.icon_enchant"}
+## 417：「战斗」小节的行首图标（沙漏是占位，美术出正式图后换）
+const FIGHT_ICONS := {
+	"damage": "res://assets/ui/tags/weapon.png",
+	"period": "res://assets/ui/cost_time.png",
+	"stamina": "res://assets/ui/stats_strip/seal_stamina.png",
+	"power": "res://assets/ui/stats_strip/seal_special.png",
+	"dps": "res://assets/ui/stats_strip/seal_dps.png",
+}
 const ICON_TERMS := {"grant": "增益槽", "receive": "受益槽", "load": "装载槽"}
 ## 221 F1：格位词条（id 是中文词条名，不动）给人看的名字
 const ICON_TERM_NAMES := {"增益槽": "tip.slot_grant", "受益槽": "tip.slot_receive", "装载槽": "tip.slot_load"}
@@ -174,6 +182,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null) -> Di
 	# 175 补 5.4：道具自己的「造成伤害后施加」（[member ItemDef.applies]）并进武器句写成一句两段；没有武器句才单写一行
 	var own_gives := applies_phrases(def.wild_applies if wild else def.applies)
 	var gives_used := false
+	var fight: Array = []     # 417：「战斗」小节的行（[左, 右]）
 	# 087（作者定）：没有「主武器」—— 包里每一件武器都各自出手，这里每件都按自己的规则写
 	if profile != null:
 		var own := StatSet.new()     # 279 补充二：自带属性按品质算完再写（品质 0 = 定义原值）
@@ -184,8 +193,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null) -> Di
 				continue     # 170：武器的伤害写在武器句里
 			var v := StatMath.to_float(own.ensure(StringName(String(key))).base)
 			lines.append("%s [b]%s[/b]" % [Glossary.stat_name(StringName(String(key))), base_stat_text(StringName(String(key)), v)])
-		if not is_equal_approx(profile.power_mult, 1.0):
-			lines.append("%s [b]×%s[/b]" % [UiText.t("tip.power"), str(profile.power_mult)])     # 273：说明留给作者，威力系数写成生成行
+		if not is_equal_approx(profile.power_mult, 1.0) and not weapon:
+			lines.append("%s [b]×%s[/b]" % [UiText.t("tip.power"), str(profile.power_mult)])     # 273：说明留给作者，威力系数写成生成行（417：武器的进「战斗」小节）
 		# 279 补充二：有品质的件，句子读编译副本里改过数的那几条（编译时第 6 步按定义的先后放在最前面）
 		var own_rules: Array = profile.rules
 		if compiled != null and inst.quality() > 0 and compiled.rules.size() >= profile.rules.size():
@@ -194,6 +203,17 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null) -> Di
 			var rule := r as AbilityRule
 			if rule == null:
 				continue
+			if weapon and fight.is_empty():     # 417（作者 11-28 选 B）：第一条自己出手的规则写成「战斗」小节，不再写武器句
+				var fs := fight_stats(rule, use_stats, compiled.loaded if compiled != null else [] as Array[Dictionary], power_of(profile, compiled), [] as Array if gives_used else (def.wild_applies if wild else def.applies))
+				if not fs.is_empty():
+					fight = fight_rows(fs)
+					if not (fs["applies"] as Array).is_empty():
+						gives_used = true
+					if rule.cadence is CycleCadence and (compiled == null or compiled.loaded.is_empty()):
+						lines.append(slot_marks(def) + cycle_slots(def, rule, use_stats))     # 417：空槽画成一排空孔
+					for extra_line in fs["lines"]:
+						lines.append(String(extra_line))
+					continue
 			var sentence := ""
 			if weapon and rule.cadence is CycleCadence:
 				sentence = cycle_sentence(rule, use_stats, compiled.loaded if compiled != null else [] as Array[Dictionary], power_of(profile, compiled))     # 175：法杖轮读；273 乘威力系数
@@ -312,7 +332,10 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null) -> Di
 		if Names.of(bd) != "":
 			extra[Names.of(bd)] = {"id": String(id), "text": Glossary.describe_buff(bd), "style": Glossary.status_style(bd)}
 	var pot := "" if wild else canteen_line(def)     # 作者 11-27（71）：食材的「下锅」小节在正文开头
-	var rest := "\n".join(head_rest) + "\n" + pot + "\n" + "\n".join(lines) + "\n" + faith
+	var fight_plain := ""
+	for row in fight:
+		fight_plain += String((row as Array)[0]) + " " + String((row as Array)[1]) + "\n"
+	var rest := "\n".join(head_rest) + "\n" + fight_plain + pot + "\n" + "\n".join(lines) + "\n" + faith
 	var found := Glossary.terms_in(rest, extra)
 	var terms := {}
 	for f in found:
@@ -327,11 +350,16 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null) -> Di
 	var faith_title := "" if faith == "" else faith_title_of(def, status)
 	if faith != "":
 		faith = "[font_size=%d]%s[/font_size]" % [BODY_SIZE, Glossary.mark_rich(faith, found)]
+	var fight_bb := ""
+	var fight_head := ""
+	if not fight.is_empty():
+		fight_head = fight_title()
+		fight_bb = "[font_size=%d][color=@tip_fg]%s[/color][/font_size]" % [BODY_SIZE, Glossary.mark_rich(Glossary.columns(fight, fight_widths()), found)]
 	var pot_head := "" if pot == "" else pot_title()
 	if pot != "":
 		pot = "[font_size=%d][color=@tip_fg]%s[/color][/font_size]" % [BODY_SIZE, Glossary.mark_rich(pot, found)]
-	var text := head + "\n" + (pot_head + "\n" + pot + "\n" if pot != "" else "") + (body + "\n" if body != "" else "") + (faith_title + "\n" + faith + "\n" if faith != "" else "") + foot + (UiText.t("tip.set") % set_name if set_name != "" else "")
-	return {"head": head, "pot_title": pot_head, "pot": pot, "body": body, "faith_title": faith_title, "faith": faith, "foot": foot, "set": set_name, "text": text, "terms": terms}
+	var text := head + "\n" + (fight_head + "\n" + fight_bb + "\n" if fight_bb != "" else "") + (pot_head + "\n" + pot + "\n" if pot != "" else "") + (body + "\n" if body != "" else "") + (faith_title + "\n" + faith + "\n" if faith != "" else "") + foot + (UiText.t("tip.set") % set_name if set_name != "" else "")
+	return {"head": head, "fight_title": fight_head, "fight": fight_bb, "shape_def": def if not fight.is_empty() else null, "pot_title": pot_head, "pot": pot, "body": body, "faith_title": faith_title, "faith": faith, "foot": foot, "set": set_name, "text": text, "terms": terms}
 
 
 ## 257：赐福小节 —— 每条加成一行两列（左：生效条件 `@faith`；右：加成 `@val`），信物降成一行脚注「信物」（奉着的写「信物 · 当前信仰」）（正文同号 tip_meta —— 作者 11-04，
@@ -368,6 +396,201 @@ static func faith_section(def: ItemDef, status: Dictionary) -> String:
 static func faith_title_of(def: ItemDef, status: Dictionary) -> String:
 	var name := origin_name(def.faith_tag())
 	return Glossary.faith(name) if status.is_empty() or faith_lit(def, status) else "[color=#%s]%s[/color]" % [DIM_HEX, name]
+
+
+## 417（作者 11-28 选 B）：武器「战斗」小节的数 —— 第一条自己出手的规则（定时出手 / 法杖弓弩轮读）。
+## 返回 `{"damage", "type", "true", "period", "stamina", "free", "power", "applies": [[BuffDef, 层]], "dps", "lines": 小节外还要写进正文的句子}`；
+## 不是这种规则（不造成伤害、开局出手…）返回空，照旧写句子。
+## 每秒伤害 = 伤害 ÷ 周期（就是上面两行的数，含暴击期望与棋盘上的加成）；法杖装了晶石 = 一轮各颗之和 ÷（颗间 × (颗数 − 1) + 一轮后歇）；
+## 弓装着箭 = 各发平均 ÷ 周期。持续伤害（流血、灼伤…）不算 —— 所以叫「基础」
+static func fight_stats(rule: AbilityRule, stats: StatSet, loaded: Array[Dictionary], mult: float, own_applies: Array) -> Dictionary:
+	if rule == null:
+		return {}
+	var out := {"true": 0.0, "free": false, "power": mult, "applies": [], "lines": [] as Array[String], "damage": 0.0, "type": DamageTypes.PHYSICAL}
+	var applies: Array = []
+	for a in own_applies:
+		var ea := a as ElementApply
+		if ea != null and ea.buff != null:
+			applies.append([ea.buff, ea.stacks])
+	var st := _stamina_of(rule, stats)
+	if rule.cadence is CycleCadence:
+		var p := (rule.cadence as CycleCadence).periods(stats)
+		var b := _cycle_base(rule, stats)
+		out["stamina"] = st
+		out["free"] = rule.free_when_loaded and not loaded.is_empty()
+		if loaded.is_empty():
+			out["damage"] = _powered(float(b[0]), stats, 0.0, mult)
+			out["type"] = b[1]
+			out["period"] = p.y
+			out["dps"] = float(out["damage"]) / maxf(0.01, p.y)
+			if rule.free_when_loaded and st > 0.0:
+				out["lines"].append(UiText.t("tip.f_free_hint"))
+		else:
+			# 装了：每颗那一下写在装载行（照旧），轮法写一句；小节里写耐力和每秒伤害
+			var total := 0.0
+			for e in loaded:
+				total += _powered(float(b[0]), stats, StatMath.to_float(int(e.get("damage", 0))), mult) + StatMath.to_float(int(e.get("true", 0)))
+			var round_s := p.y if shoots_ammo(rule) or loaded.size() == 1 else p.x * float(loaded.size() - 1) + p.y
+			var shots := 1.0 if shoots_ammo(rule) else float(loaded.size())
+			out["dps"] = (total / float(loaded.size()) * shots) / maxf(0.01, round_s)
+			out["damage"] = 0.0
+			out["lines"].append(_cycle_head(rule, stats, loaded, mult))
+		out["applies"] = applies
+		return out
+	if not (rule.cadence is CooldownCadence) or not (rule.trigger is OnSchedule):
+		return {}
+	var hz := rule.cadence.estimated_hz(stats) if stats != null else 1.0 / maxf(0.01, (rule.cadence as CooldownCadence).seconds)
+	if hz <= 0.0:
+		return {}
+	var dmg := 0.0
+	var pure := 0.0
+	var type := DamageTypes.PHYSICAL
+	for e in rule.effects:
+		if e is DealDamage:
+			dmg += (e as CombatEffect).estimated_damage(stats) if stats != null else (e as DealDamage).amount
+			if (e as DealDamage).pure and (e as DealDamage).damage_stat == &"":
+				pure += (e as DealDamage).amount
+			if (e as DealDamage).damage_type != DamageTypes.PHYSICAL:
+				type = (e as DealDamage).damage_type
+	if dmg <= 0.0:
+		return {}
+	var strikes := strikes_of(rule)     # 双持：一次出手打几下
+	var applied := {}
+	var counts := {}
+	for e in rule.effects:
+		if e is ApplyStatus and (e as ApplyStatus).buff != null:
+			counts[(e as ApplyStatus).buff.id] = int(counts.get((e as ApplyStatus).buff.id, 0)) + 1
+		elif e is ShiftAxis:
+			var k := (e as ShiftAxis).describe()
+			counts[k] = int(counts.get(k, 0)) + 1
+	var others: Array[String] = []
+	var once: Array[String] = []     # 双持：一轮只出一次的（「每轮还」）
+	for e in rule.effects:
+		var phrase := ""
+		var key: Variant = null
+		if e is ApplyStatus and (e as ApplyStatus).buff != null:
+			key = (e as ApplyStatus).buff.id
+			var each := strikes < 2 or int(counts[key]) >= strikes
+			if (e as ApplyStatus).target != CombatEffect.Target.SELF and each:
+				if not applied.has(key):
+					applies.push_front([(e as ApplyStatus).buff, (e as ApplyStatus).stacks])
+				applied[key] = true
+				continue
+			applied[key] = true
+			phrase = apply_phrase(e as ApplyStatus)
+		elif e is ShiftAxis:
+			phrase = (e as ShiftAxis).describe()
+			key = phrase
+		if phrase == "":
+			continue
+		var bucket := once if strikes >= 2 and int(counts[key]) < strikes else others
+		if not bucket.has(phrase):
+			bucket.append(phrase)
+	var extras: Array[String] = []
+	var buffs := {}
+	Glossary.buffs_in_rules([rule], buffs)
+	for id in buffs:
+		if not applied.has(id):
+			extras.append((buffs[id] as BuffDef).sentence_text())
+	var period := 1.0 / hz
+	out["damage"] = dmg
+	out["strikes"] = maxi(1, strikes)
+	out["type"] = type
+	out["true"] = pure
+	out["period"] = period
+	out["stamina"] = st
+	out["dps"] = dmg / maxf(0.01, period)
+	out["applies"] = applies
+	if not others.is_empty():
+		out["lines"].append(UiText.t("tip.f_on_hit") % UiText.t("tip.sep").join(others))
+	if not once.is_empty():
+		out["lines"].append(UiText.t("tip.f_once") % UiText.t("tip.sep").join(once))
+	if not extras.is_empty():
+		out["lines"].append(UiText.t("tip.f_with") % bracketed(extras))
+	return out
+
+
+## 417：空的装载 / 装填槽 —— 一个槽一枚灰的装载槽图标，后面空一格
+static func slot_marks(def: ItemDef) -> String:
+	var n := def.adjacency.load_cells.size() if def != null and def.adjacency != null else 0
+	var img := UiTheme.tip_icon("load_off", "", 20)
+	if n <= 0 or img == "":
+		return ""
+	return img.repeat(n) + " "
+
+
+## 417：法杖 / 弓装了东西时正文那句轮法（不带耐力 —— 耐力在小节里）
+static func _cycle_head(rule: AbilityRule, stats: StatSet, loaded: Array[Dictionary], mult: float) -> String:
+	var p := (rule.cadence as CycleCadence).periods(stats)
+	if loaded.size() == 1:
+		return UiText.t("tip.cycle_one" + ("_ammo" if shoots_ammo(rule) else "")) % [_num(p.y, 1), cycle_shots(rule, stats, loaded, mult)[0]]
+	if shoots_ammo(rule):
+		return UiText.t("tip.cycle_many_ammo") % [loaded.size(), _num(p.y, 1)]
+	return UiText.t("tip.cycle_many") % [loaded.size(), _num(p.x, 1), _num(p.y, 1)]
+
+
+## 417：小节的行首（图标 + 名字）
+static func _fight_key(icon_path: String, key: String) -> String:
+	var img := ""
+	if ResourceLoader.exists(icon_path):
+		img = "[img=%s]%s[/img] " % ["20x20", icon_path]
+	return img + UiText.t(key)
+
+
+## 417：小节的右列（金色粗体数 + 小号单位）
+static func _fight_val(num: String, unit: String = "", color: String = "@val") -> String:
+	var v := "[b][color=%s]%s[/color][/b]" % [color, num]
+	if unit != "":
+		v += " [font_size=%d][color=@tip_meta]%s[/color][/font_size]" % [FOOT_SIZE, unit]
+	return v
+
+
+## 417：状态的小图标（标签图优先：红底的流血；没有就用效果图）
+static func _status_icon(buff: BuffDef) -> String:
+	for path in ["res://assets/ui/tags/%s.png" % buff.id, "res://assets/ui/effects/%s.png" % buff.id]:
+		if ResourceLoader.exists(path):
+			return path
+	return ""
+
+
+## 417（作者 11-28 选 B）：「战斗」小节 —— 伤害 / 周期 / 耐力 / 威力 / 施加，最后每秒伤害（大一号、伤害类型色）
+static func fight_rows(fs: Dictionary) -> Array:
+	var rows: Array = []
+	var dcol := "@%s%s" % [TextTemplate.DAMAGE_STYLE, String(fs.get("type", DamageTypes.PHYSICAL))]
+	var n := int(fs.get("strikes", 1))
+	if float(fs["damage"]) > 0.0:
+		# 双持：每下的伤害 × 下数（「8.4 × 2」）；真实伤害也按每下写
+		var hit := _num(float(fs["damage"]) / n) + (" × %d" % n if n >= 2 else "")
+		rows.append([_fight_key(FIGHT_ICONS["damage"], "tip.f_damage"), _fight_val(hit, Glossary.damage_type_name(StringName(fs["type"])), dcol)])
+		if float(fs["true"]) > 0.0:
+			rows.append(["　" + UiText.t("tip.f_true"), _fight_val(_num(float(fs["true"]) / n), "", "@dmg_true")])
+	if fs.has("period"):
+		rows.append([_fight_key(FIGHT_ICONS["period"], "tip.f_period"), _fight_val(_num(float(fs["period"]), 1), UiText.t("tip.f_sec"))])
+	if bool(fs["free"]):
+		rows.append([_fight_key(FIGHT_ICONS["stamina"], "tip.f_stamina"), _fight_val(UiText.t("tip.f_free"))])
+	elif float(fs.get("stamina", 0.0)) > 0.0:
+		rows.append([_fight_key(FIGHT_ICONS["stamina"], "tip.f_stamina"), _fight_val(_num(float(fs["stamina"])), UiText.t("tip.f_each"))])
+	if not is_equal_approx(float(fs["power"]), 1.0):
+		rows.append([_fight_key(FIGHT_ICONS["power"], "tip.power"), _fight_val("×" + str(snappedf(float(fs["power"]), 0.01)))])
+	for a in fs["applies"]:
+		var bd := (a as Array)[0] as BuffDef
+		rows.append([_fight_key(_status_icon(bd), "tip.f_apply"), (UiText.t("tip.status") % ["", maxi(1, int((a as Array)[1])), bd.sentence_text()]).strip_edges()])
+	rows.append([_fight_key(FIGHT_ICONS["dps"], "tip.f_dps"), "[font_size=%d]%s[/font_size]" % [BODY_SIZE + 2, _fight_val(String.num(float(fs["dps"]), 1), "", dcol)]])
+	return rows
+
+
+## 417：两列的宽 —— 右列固定（数 + 单位，最长「21.5 火焰」「1 层灼伤」），左列拿剩下的（图标让 [method Glossary.two_widths] 按字估会估错）
+const FIGHT_RIGHT := 120
+
+
+static func fight_widths() -> Array[int]:
+	var avail := Glossary.TIP_WIDTH - Glossary.COL_SLACK
+	return [avail - FIGHT_RIGHT, FIGHT_RIGHT] as Array[int]
+
+
+## 417：「战斗」小节标题（黄铜色粗体，同「下锅」）
+static func fight_title() -> String:
+	return "[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [SUB_SIZE, POT_TITLE, UiText.t("tip.f_title")]
 
 
 ## 170（作者定）：武器句「每 X 秒造成 Y 点伤害，消耗 Z 耐力」—— X = 编译后的实际周期，Y = 伤害面板，Z = 每次出手的耐力；

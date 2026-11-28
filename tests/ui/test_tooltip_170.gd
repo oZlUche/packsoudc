@@ -1,5 +1,5 @@
 ## 170（作者定）：道具悬浮窗 —— 深底白字、版式 A（头 / 正文 / 脚注分块）、名字粗体、说明斜体、行内图标；定稿（2026-10-14）：只有名字和稀有度名描边，字号各大一号；
-## 武器写「每 X 秒造成 Y 点伤害，消耗 Z 耐力」，不写冷却 / DPS / 格数；十字军之王式的固定悬浮窗（钉住、关键词开子窗）。
+## 武器写「战斗」小节（417：伤害 / 周期 / 耐力 / 每秒伤害），不写冷却 / 格数；十字军之王式的固定悬浮窗（钉住、关键词开子窗）。
 extends RefCounted
 
 
@@ -10,7 +10,7 @@ static func _db() -> ItemDatabase:
 
 
 static func run_item_layout(t: TestCase) -> void:
-	t.begin("170 · 道具说明分块：名字粗体 19 在最前、副行稀有度 · 标签、说明斜体；正文武器句；脚注金币与秤砣图标；只有名字和稀有度名描边；关键词是 url")
+	t.begin("170 · 道具说明分块：名字粗体 19 在最前、副行稀有度 · 标签、说明斜体；战斗小节；脚注金币与秤砣图标；只有名字和稀有度名描边；关键词是 url")
 	var db := _db()
 	var knife := ItemInstance.create(db.get_def(&"knife"))
 	var full := ItemTooltip.describe_full(knife)
@@ -26,9 +26,14 @@ static func run_item_layout(t: TestCase) -> void:
 	t.check(name_at >= 0 and rarity_at > name_at, "名字 → 副行（稀有度）")
 	if Names.description_of(knife.def) != "":
 		t.check(head.contains("[i]"), "说明是斜体")
-	var plain := Glossary.strip_bbcode(body)
-	var re := RegEx.create_from_string("每 [0-9.]+ 秒造成 [0-9.]+ 点伤害，消耗 [0-9.]+ 耐力")
-	t.check(re.search(plain) != null, "武器句：每 X 秒造成 Y 点伤害，消耗 Z 耐力（%s）" % plain)
+	# 417（作者 11-28 选 B）：武器句换成「战斗」小节 —— 伤害 / 周期 / 耐力（每次）/ 每秒伤害，两列
+	var fight := Glossary.strip_bbcode(String(full.get("fight", "")))
+	for word in ["伤害", "周期", "秒", "耐力", "每次", "每秒伤害"]:
+		t.check(fight.contains(word), "战斗小节有「%s」（%s）" % [word, fight])
+	t.check(String(full.get("fight", "")).contains("[table=2]"), "战斗小节是两列")
+	t.check(Glossary.strip_bbcode(String(full.get("fight_title", ""))) == "战斗", "小节标题「战斗」")
+	t.check(not Glossary.strip_bbcode(body).contains("秒造成"), "正文不再写武器句")
+	t.check(full.get("shape_def", null) == knife.def, "头部画这件的形状")
 	var all := Glossary.strip_bbcode(String(full["text"]))
 	for word in ["冷却", "DPS", "格　", " 格"]:
 		t.check(not all.contains(word), "不写「%s」" % word.strip_edges())
@@ -36,7 +41,7 @@ static func run_item_layout(t: TestCase) -> void:
 	t.check(foot.contains("coin.png") and foot.contains("weight.png"), "金币与秤砣")
 	t.eq(head.count("[outline_size=%d]" % UiTheme.OUTLINE_SIZE), 2, "头里只有名字和稀有度名两处描边")
 	t.check(not body.contains("[outline_size=") and not foot.contains("[outline_size="), "正文、脚注不描边")
-	t.check(body.begins_with("[font_size=%d][color=@tip_fg]" % ItemTooltip.BODY_SIZE), "正文白（tip_fg）")
+	t.check(body == "" or body.begins_with("[font_size=%d][color=@tip_fg]" % ItemTooltip.BODY_SIZE), "正文白（tip_fg）")
 	t.check(foot.contains("[color=@tip_meta]"), "脚注 tip_meta")
 	t.check(head.contains("[url=term:tag:weapon][img=%d]" % ItemTooltip.TAG_ICON_SIZE), "193 补充三：副行的标签是图标，链到词条")
 	if Names.description_of(knife.def) != "":

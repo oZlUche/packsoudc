@@ -70,10 +70,10 @@ static func run_rule_shape(t: TestCase) -> void:
 		t.check(item.rules[int(item.attached[0]["rule_index"])].trigger is OnDamage, "挂上的是 on_damage 那条")
 	t.eq(ReactionResolver.elements_of_item(item), [&"fire"] as Array[StringName], "它带火（因为施加灼伤）")
 	var text := Glossary.strip_bbcode(ItemTooltip.describe(inst, g))
-	t.check(text.contains("点火焰伤害，并施加 1 层灼伤") and not text.contains("打中后"), "补 5.4：一句两段「造成 X 点火焰伤害，并施加 1 层灼伤」（%s）" % text)
+	t.check(text.contains("火焰") and text.contains("施加1 层灼伤") and not text.contains("打中后"), "417：战斗小节写火焰伤害与「施加 1 层灼伤」（%s）" % text)
 	t.check(not text.contains("附加：") and not text.contains("火焰攻击"), "不写成「附加 ← …」，也不合成「火焰攻击」")
-	var body := String(ItemTooltip.describe_full(inst, g)["body"])
-	t.check(body.contains("[color=@fire]火焰伤害[/color]"), "「火焰伤害」整段用伤害类型色、不是关键词（%s）" % body)
+	var body := String(ItemTooltip.describe_full(inst, g)["fight"])     # 417：伤害与施加进「战斗」小节
+	t.check(body.contains("[color=@dmg_fire]") and not body.contains("[url=term:fire]"), "伤害数用伤害类型色、不是关键词（%s）" % body)
 	t.check(body.contains("[url=term:scorch][color=@scorch][u]灼伤[/u][/color][/url]"), "「灼伤」是关键词、用状态色（%s）" % body)
 	var lone := ItemDef.new()
 	lone.id = &"probe_applies_only"

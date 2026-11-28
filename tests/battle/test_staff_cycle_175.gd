@@ -151,7 +151,8 @@ static func run_estimate_and_text(t: TestCase) -> void:
 	t.check(is_equal_approx(cad.estimated_hz(st), 2.0 / (cad.step_seconds + cad.seconds)), "两颗：2 / (单次 + 总)")
 
 	var alone := Staff._staff_board(db, &"", &"")
-	t.check(Glossary.strip_bbcode(ItemTooltip.describe(alone["staff"], alone["board"])).contains("没放晶石：每"), "空杖：没放晶石：每 Z 秒造成 Y 点物理伤害")
+	var alone_text := Glossary.strip_bbcode(ItemTooltip.describe(alone["staff"], alone["board"]))
+	t.check(alone_text.contains("物理") and alone_text.contains("周期") and alone_text.contains("每秒伤害") and alone_text.contains("装载槽"), "空杖（417）：战斗小节写物理伤害、周期、每秒伤害，正文写装载槽（%s）" % alone_text)
 	var one := Staff._staff_board(db, &"fire_crystal", &"")
 	var one_text := Glossary.strip_bbcode(ItemTooltip.describe(one["staff"], one["board"]))
 	t.check(one_text.contains("装载一颗：每") and one_text.contains("点火焰伤害，并施加 1 层灼伤") and not one_text.contains("颗间"), "一颗：装载一颗：每 Z 秒造成 Y 点火焰伤害，并施加 1 层灼伤（%s）" % one_text)
