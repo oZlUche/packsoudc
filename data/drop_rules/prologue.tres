@@ -7,5 +7,6 @@ script = ExtResource("1_or5pn")
 id = &"prologue"
 display_name = "序章掉落（身上的包必掉）"
 treasure_chance = 0.0
+bounty_weights = {}
 min_drops = 1
 bags_always_drop = true
