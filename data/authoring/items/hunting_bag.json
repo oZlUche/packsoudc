@@ -22,9 +22,6 @@
     "bone",
     "leather"
   ],
-  "bag_mods": [
-    {
-      "amount": 2.0
-    }
-  ]
+  "bag_value_mult": 1.5,
+  "bag_weight_mult": 0.5
 }

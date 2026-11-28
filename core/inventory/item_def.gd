@@ -186,12 +186,26 @@ func faith_tag() -> StringName:
 ## 仅 is_bag 为真时有效：施加给包内每件物品的效果。
 ## 「包内物品触发快 10%」这类语义放这里。
 @export var bag_mods: Array[StatModifier] = []
+## 410：仅 is_bag 为真时有效：包的战斗效果（[member bag_mods]、[member bag_amount_mult]、[member bag_give_mult]）只给带这些标签之一的东西（OR）。
+## 为空 = 包里的所有东西。不对口的照样放得进（准入看 [member bag_accept_tags]），只是没有加成
+@export var bag_target_tags: Array[StringName] = []
+## 410：仅 is_bag 为真时有效：包内数值倍率 —— 对口的东西自己的资源数（基础属性里的 max_* / regen_*、规则里写死的获得量）× 它。
+## 药草囊：药的回复量、食物给的耐力和生命 +25%
+@export var bag_amount_mult: float = 1.0
+## 410：仅 is_bag 为真时有效：对口的东西**给出去**的数值加成（增益格给邻居的、供给给宿主的）× 它。
+## 箭囊：箭给弓的伤害 +50%；工具卷：晶石和配件给别的道具的加成 +30%
+@export var bag_give_mult: float = 1.0
 ## 209：仅 is_bag 为真时有效：里面的魔晶石供给一场不扣耐久（[WearModule]）
 @export var bag_wear_free: bool = false
 ## 209：仅 is_bag 为真时有效：里面的东西卖价倍率（撤离结算、悬浮窗的「值」，[method ItemValue.of_in]）
 @export var bag_value_mult: float = 1.0
 ## 209：仅 is_bag 为真时有效：里面的东西负重倍率（[method ItemWeight.total]、[method ItemWeight.of_in]）
 @export var bag_weight_mult: float = 1.0
+
+
+## 410：这个包的战斗效果给不给 [param item]（看 [member bag_target_tags]；空 = 都给）
+func bag_targets(item: ItemDef) -> bool:
+	return item != null and (bag_target_tags.is_empty() or item.has_any_tag(bag_target_tags))
 
 ## 所属套装的 id，为空表示不属于任何套装。
 ##
