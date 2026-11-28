@@ -1199,7 +1199,9 @@ func bias_buttons() -> Dictionary:
 
 ## 换了图 / 种子：重算给的几种、挑的清回不选、重排那一列键
 func _sync_bias_offers(c: ChapterDef) -> void:
-	_bias_offers = flow.bias_offers(c, run_seed) if c != null and not c.auto_spawn else [] as Array[StringName]
+	_bias_offers.clear()
+	if c != null and not c.auto_spawn:
+		_bias_offers = flow.bias_offers(c, run_seed)
 	_bias_pick = MaterialBias.NONE
 	_bias_btns.clear()
 	if _bias_box == null:
