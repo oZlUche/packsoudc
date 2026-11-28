@@ -48,7 +48,15 @@ static func frame_kit_page_text(t: TestCase, root: Window) -> void:
 	t.check(not texts.any(func(s: String) -> bool: return s.begins_with("仓库　") or s.begins_with("行囊　")), "仓库标题、棋盘标题删了")
 	t.check(not texts.any(func(s: String) -> bool: return s.contains("已带") or s.contains("带上")), "没有「已带」「带上」")
 	var readout: String = setup._readout.get_parsed_text()
-	t.check(readout.contains("负重") and not readout.contains("带入预算") and readout.get_slice_count("\n") == 1, "225：只剩负重一行：%s" % readout)
+	t.check(not readout.contains("带入预算"), "225：带入预算去掉了：%s" % readout)
+	var bar: LoadBar = setup._load_bar
+	t.check(bar != null and bar.is_visible_in_tree() and bar.head_text().begins_with("负重 "), "作者 11-28 选 B：负重是一根分段条（%s）" % (bar.head_text() if bar != null else "-"))
+	if bar != null:
+		t.eq(bar.segment_names(), ["轻装", "吃力", "超重"] as Array[String], "按规则分三段（轻装 / 吃力 / 超重）")
+		var st: Dictionary = setup.encumbrance_state()
+		t.check(is_equal_approx(bar.fill_ratio(), clampf(float(st["weight"]) / (2.2 * float(st["cap"])), 0.0, 1.0)), "灌入 = 重量 ÷（2.2 × 上限）")
+		t.eq(bar.level, int(st["level"]), "档跟规则")
+		t.eq(bar.get_node("Bar").tooltip_text, "" if bar.level == 0 else (st["rules"] as EncumbranceRules).effect_text(bar.level), "轻装不出悬浮窗，吃力及以上写后果")
 	game.queue_free()
 	Support.cleanup("setup180a")
 

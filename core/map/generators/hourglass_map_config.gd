@@ -71,13 +71,15 @@ func row_count() -> int:
 	return half_rows * 2 + neck_rows
 
 
-## 283：材料节点一共几个（两半各一份 + 颈部）
-func material_node_count() -> int:
+## 283：材料节点一共几个（两半各一份 + 颈部）；414：[param skip] 里的种类（稀有资源点，不保底）不算
+func material_node_count(skip: Array = []) -> int:
 	var n := 0
 	for k in side_material_nodes:
-		n += 2 * int(side_material_nodes[k])
+		if not skip.has(String(k)):
+			n += 2 * int(side_material_nodes[k])
 	for k in neck_material_nodes:
-		n += int(neck_material_nodes[k])
+		if not skip.has(String(k)):
+			n += int(neck_material_nodes[k])
 	return n
 
 

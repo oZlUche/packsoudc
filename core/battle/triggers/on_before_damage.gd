@@ -25,7 +25,22 @@ func _phase() -> int:
 func matches(ctx: RuleContext, event: BattleEvent) -> bool:
 	if event.get_bool(&"pure") and not _immunity(ctx):
 		return false
+	# 411：出手方改类型在类型乘区之前单跑一遍 —— 那一遍只放行「造成伤害前改类型」，正式那一遍不再跑它们
+	var p := ctx.battle.current_damage() if ctx.battle != null else null
+	var converter := direction == Direction.DEALT and _converts(ctx)
+	if p != null and p.converting != converter:
+		return false
 	return super.matches(ctx, event)
+
+
+static func _converts(ctx: RuleContext) -> bool:
+	var rule := ctx.runtime.rule if ctx.runtime != null else null
+	if rule == null:
+		return false
+	for fx in rule.effects:
+		if fx is ConvertDamageType:
+			return true
+	return false
 
 
 static func _immunity(ctx: RuleContext) -> bool:

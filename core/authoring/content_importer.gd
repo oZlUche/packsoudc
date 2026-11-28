@@ -2408,6 +2408,8 @@ static func _validate_chest_rules(c: ChestRules, report: ImportReport) -> void:
 	for i in c.floor_by_rarity.size():
 		if c.floor_by_rarity[i] < 0 or c.floor_by_rarity[i] > 5:
 			report.error("chest.floor_by_rarity[%d]" % i, "下限是稀有度 0～5")
+	if c.elite_random_items.x < 0 or c.elite_random_items.y < c.elite_random_items.x:     # 404
+		report.error("chest.elite_random_items", "精英宝箱随机件数 [min, max] 不能为负、min ≤ max")
 	if c.haul_board.x < 1 or c.haul_board.y < 1:
 		report.error("chest.haul_board", "收获容器至少 1×1")
 
@@ -2887,7 +2889,10 @@ static func _validate_chapter(def: ChapterDef, ctx: Context, report: ImportRepor
 						% [src.generator_id, ContentSchema.class_name_of(probe),
 							ContentSchema.class_name_of(src.generator_config)])
 				# 283：地图就是倾向 —— 每章（随机图）都得写自己的材料节点，至少 MIN_MATERIAL_NODES 个
-				var mats := int(src.generator_config.call("material_node_count")) if src.generator_config.has_method("material_node_count") else 0
+				# 414：稀有资源点（符文堆）不保底，不算数
+				var rules := ContentPaths.load_asset("node_rules", String(def.node_rules)) as NodeRules if def.node_rules != &"" else null
+				var skip: Array = RareNodes.rare_kinds(rules)
+				var mats := int(src.generator_config.call("material_node_count", skip)) if src.generator_config.has_method("material_node_count") else 0
 				if mats < MIN_MATERIAL_NODES:
 					report.warn("map_source.generator_config", "材料节点一共 %d 个，每章至少 %d 个（283：地图自带材料，出征页不再选倾向）" % [mats, MIN_MATERIAL_NODES])
 

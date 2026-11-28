@@ -56,8 +56,6 @@ const TEXT := {
 	"notice.hunter_sensed": {"zh": "附近有动静……", "en": "Something stirs nearby..."},
 	"notice.expelled": {"zh": "被赶了回来", "en": "You were driven back"},
 	"notice.safe_closed": {"zh": "托付出去了：%s", "en": "Entrusted: %s"},
-	"notice.bounty_elite": {"zh": "精英奖励：多掉了一件「%s」", "en": "Elite reward: an extra %s dropped"},     # 319 D
-	"notice.bounty_boss": {"zh": "首领奖励：多掉了一件「%s」", "en": "Boss reward: an extra %s dropped"},
 	"notice.at_extract": {"zh": "到了撤离点：按「撤离」结束这一局", "en": "Extraction point reached: press Extract to end the run"},
 	"notice.at_extract_paid": {"zh": "到了撤离点：按「撤离」结束这一局，要 %d 币", "en": "Extraction point reached: press Extract to end the run (costs %d)"},
 	"notice.encumbrance": {"zh": "负重变成「%s」", "en": "Load is now \"%s\""},
@@ -638,6 +636,10 @@ const TEXT := {
 	"axis.what_crit_chance": {"zh": "暴击率", "en": "Crit chance"},
 	"axis.what_crit_damage": {"zh": "暴击伤害", "en": "Crit damage"},
 	"axis.what_fire_damage": {"zh": "造成的火焰伤害", "en": "Fire damage dealt"},
+	"axis.what_physical_damage": {"zh": "造成的物理伤害", "en": "Physical damage dealt"},
+	"axis.what_ice_damage": {"zh": "造成的冰霜伤害", "en": "Ice damage dealt"},
+	"axis.what_lightning_damage": {"zh": "造成的闪电伤害", "en": "Lightning damage dealt"},
+	"axis.what_poison_damage": {"zh": "造成的毒素伤害", "en": "Poison damage dealt"},
 	"axis.what_block": {"zh": "格挡", "en": "Block"},
 	"axis.what_max_hp": {"zh": "生命上限", "en": "Max health"},
 	"axis.what_max_mana": {"zh": "法力上限", "en": "Max mana"},
@@ -945,6 +947,7 @@ const TEXT := {
 	"setup.preset_no_ticket": {"zh": "没有【%s】", "en": "No %s"},
 	"setup.preset_poor": {"zh": "[coin_short]", "en": "[coin_short]"},
 	"setup.summary_preset": {"zh": "预设：%s", "en": "Preset: %s"},
+	"setup.load_head": {"zh": "负重 %d / %d", "en": "Load %d / %d"},     # 作者 11-28 选 B：负重条上方那行
 	"setup.load": {"zh": "负重 %d / %d　%s%s", "en": "Load %d / %d · %s%s"},
 	"setup.no_brought_back": {"zh": "这一章不许把带回来的东西带进去", "en": "This chapter doesn't let you bring in what you carried back"},
 	"setup.no_room_bag": {"zh": "包里没有空间放「%s」", "en": "No room in your bags for \"%s\""},
@@ -1784,6 +1787,10 @@ const TEXT := {
 	"trig.crit_taken": {"zh": "受到暴击时", "en": "When critically hit"},
 	"trig.crit_dealt": {"zh": "暴击命中时", "en": "When a Crit lands"},
 	"trig.type_taken": {"zh": "受到%s伤害时", "en": "When taking %s damage"},
+	"trig.foe_type_taken": {"zh": "对手受到%s伤害时", "en": "When the enemy takes %s damage"},
+	"trig.foe_type_taken_before": {"zh": "对手受到%s伤害前", "en": "Before the enemy takes %s damage"},
+	"trig.foe_hit_taken": {"zh": "对手受到攻击时", "en": "When the enemy is hit"},
+	"trig.foe_hit_taken_before": {"zh": "对手受到攻击前", "en": "Before the enemy is hit"},
 	"trig.type_dealt": {"zh": "造成%s伤害时", "en": "When dealing %s damage"},
 	"trig.type_taken_before": {"zh": "受到%s伤害前", "en": "Before taking %s damage"},
 	"trig.type_dealt_before": {"zh": "造成%s伤害前", "en": "Before dealing %s damage"},
@@ -1880,6 +1887,7 @@ const TEXT := {
 	"fx.reflect_both": {"zh": "反弹 %d%% 伤害并附加 %.0f 点", "en": "reflect %d%% of the damage, plus %.0f"},
 	"fx.reflect_flat": {"zh": "反弹 %.0f 点", "en": "reflect %.0f damage"},
 	"fx.reflect": {"zh": "反弹 %d%% 伤害", "en": "reflect %d%% of the damage"},
+	"fx.grant_aegis": {"zh": "获得 %s 点庇护", "en": "gain %s Aegis"},
 	"fx.who_opp": {"zh": "对手", "en": "the opponent"},
 	"fx.who_you": {"zh": "你", "en": "yourself"},
 	"fx.who_both": {"zh": "双方", "en": "both sides"},
@@ -1982,8 +1990,6 @@ const TEXT := {
 	"bonus.level_rerolls": {"zh": "升级选牌可重选 %d 次", "en": "Level-up rerolls: %d"},     # 372
 	"bonus.level_removals": {"zh": "升级选牌可禁用 %d 次", "en": "Level-up bans: %d"},     # 372
 	"bonus.shop_refresh": {"zh": "每家商店可付钱换货 %d 次", "en": "Paid restocks per shop: %d"},
-	"bonus.bounty_elite": {"zh": "打赢精英额外掉一件稀有及以上", "en": "Elites drop one extra Rare-or-better item"},
-	"bonus.bounty_core": {"zh": "打赢 BOSS 额外掉一件史诗及以上", "en": "Bosses drop one extra Epic-or-better item"},
 	"bonus.smoke_core": {"zh": "核心的战斗躲不开", "en": "The core battle can't be avoided"},
 	"bonus.smoke": {"zh": "这一场不打：不扣体力、没有战利品（核心用不了）", "en": "Skip this battle: no Vitality lost, no Loot (not at the core)"},
 	"bonus.starting_belt": {"zh": "开局腰带里多 %d 个%s", "en": "Starting Belt: +%d %s"},
@@ -2284,6 +2290,7 @@ const TEXT := {
 	"act.sell_same": {"zh": "出售同类 ×%d", "en": "Sell all ×%d"},
 	"act.locked": {"zh": "已锁定", "en": "Locked"},
 	"act.unique": {"zh": "独一的不能出售", "en": "Unique items can't be sold"},
+	"notice.ticket_won": {"zh": "得到【%s】×1，已收进券夹", "en": "Got %s ×1, kept in your voucher case"},
 	"act.ticket": {"zh": "券不能出售", "en": "Vouchers can't be sold"},
 	"act.commission": {"zh": "委托物不能出售", "en": "Commission items can't be sold"},
 	"act.fav_no_bulk": {"zh": "收藏的不成批出售", "en": "Favorites aren't sold in bulk"},     # 265

@@ -22,12 +22,12 @@ extends RefCounted
 signal revealed(node: MapNode, type: StringName)
 signal battle_finished(node: MapNode, result: BattleResult, won: bool)
 signal loot_ready(node: MapNode, corpse: GridInventory)
-## 319：一局的计数加一笔（[member RunState.tally]）：bounty = 科技额外奖励掉了几件，shop_refresh / shop_refresh_coins = 换货几次、花了多少
+## 319：一局的计数加一笔（[member RunState.tally]）：shop_refresh / shop_refresh_coins = 换货几次、花了多少
 signal counted(key: String, n: int)
-## 319 D：科技的额外奖励掉了一件（[param type] = elite / core）—— 地图屏提示一句来源
-signal bounty_given(node: MapNode, item_id: StringName, type: StringName)
 ## 087：核心点的 BOSS 倒下了（战利品已经交出去）：持有方据此直接撤离结算
 signal boss_defeated(node: MapNode)
+## 作者 11-28（确认台 152 选 B）：掉了一张券 —— 直接进券夹（记在 tally 的 `ticket:<id>` 上，局终不论胜负都进局外），不占背包
+signal ticket_won(node: MapNode, item_id: StringName)
 signal search_opened(node: MapNode, session: SearchSession)
 ## 084：该给玩家看搜索屏了（每搜一次一回，第一次紧跟在 search_opened 后面）
 signal search_shown(node: MapNode, session: SearchSession)
@@ -92,6 +92,8 @@ var reward_pools: Dictionary = {}
 var scale_id: StringName = &""
 ## 285：这一章核心 BOSS 必掉的券（[member ChapterDef.boss_ticket]）；空 = 不掉
 var boss_ticket: StringName = &""
+## 券记在 tally 里的键前缀（`ticket:ticket_standard` → 张数）
+const TICKET_TALLY := "ticket:"
 ## 101 第 3 刀：一局的能力都走这张带类型的表（编译玩家、掉落上下文、地图 buff、撤离、传送、保险箱、赐福、猎手……）。
 ## 默认那一份全是「没人接」的默认值，所以沙盒与测试不接也能跑；正式一局由 [RunState] 换成它自己的那份
 var hooks: RunHooks = RunHooks.new()
@@ -1022,16 +1024,16 @@ func _settle_won(node: MapNode, type: StringName, content: Dictionary, loot_ctx:
 	var rolled := DropResolver.roll(content, drop_rule, ctx, items, _rng_for(node, "loot"), type == &"core", type == &"elite", is_regular(type)) \
 		if drop_rule != null else {"dropped": [] as Array[StringName], "treasure": [] as Array[StringName]}
 	hooks.red_drop(node, content, rolled)     # 281
-	var bounty := bounty_drop(node, type)     # 319：科技的额外奖励另起一件，随机数另起一条（不挪别的掉落）
-	if bounty != &"":
-		(rolled["treasure"] as Array).append(bounty)
-		rolled["bounty"] = [bounty]
-		counted.emit("bounty", 1)
-		bounty_given.emit(node, bounty, type)
+	# 413（作者 11-28）：精英 / 首领多给的那一件自带（原来要点科技），随机数另起一条（不挪别的掉落）。
+	# 精英留宝箱的，这一件放进宝箱；首领（和不留宝箱的精英）直接进战利品
+	var bonus := bounty_drop(node, type)
+	var bonus_in_chest := bonus != &"" and _gets_elite_chest(node, type, ctx)
+	if bonus != &"" and not bonus_in_chest:
+		(rolled["treasure"] as Array).append(bonus)
+		rolled["bounty"] = [bonus]
 	if type == &"core" and boss_ticket != &"" and items != null and items.get_def(boss_ticket) != null:     # 285：核心 BOSS 必掉一张券
-		var dropped: Array = rolled.get("dropped", [])
-		dropped.append(boss_ticket)
-		rolled["dropped"] = dropped
+		counted.emit(TICKET_TALLY + String(boss_ticket), 1)     # 作者 11-28 选 B：直接进券夹，不进尸体，死了也不丢
+		ticket_won.emit(node, boss_ticket)
 	_guard_won(node, content, rolled)     # 360 A12
 	_bless_rolled(node, rolled)
 	if not faith_enabled:
@@ -1039,9 +1041,44 @@ func _settle_won(node: MapNode, type: StringName, content: Dictionary, loot_ctx:
 	# 209：第二段 —— 按包池掷「用哪些包装这些东西」（没有包的魔兽 / 机关不掉包；随机数另起一条）
 	rolled["bags"] = DropResolver.bags_for(rolled, content, enemies, pool, bag_pool, items, _rng_for(node, "loot_bags"), type == &"core")
 	loot_ready.emit(node, DropResolver.corpse_of(content, rolled, items))
+	_leave_elite_chest(node, type, content, ctx, bonus if bonus_in_chest else &"")     # 404：战利品屏之后接宝箱
 	_pay_battle_reward(node, content)
 	if type == &"core":
 		boss_defeated.emit(node)
+
+
+## 404（作者 11-28）：打赢精英，原地留一个精英宝箱（档 = 难度的精英稀有度，没写用掉落规则的；-1 = 不留）。
+## 必出的那一件现在就定（挑法同原来的保底，随机数另起一条），开锁后和随机的几件一起出（[method open_chest]）。
+## 留下了就给看开锁画面；不开就走，宝箱留在点上，回来还能开（[method offer_chest]）
+func _leave_elite_chest(node: MapNode, type: StringName, content: Dictionary, ctx: LootContext, bonus: StringName = &"") -> void:
+	if not _gets_elite_chest(node, type, ctx):
+		return
+	var r := DropResolver.elite_rarity_of(drop_rule, ctx)
+	var prize := DropResolver.rarity_guarantee(r, drop_rule, items, DropResolver.carried_ids(content), _rng_for(node, "elite_chest"))
+	ChestPlacer.place_elite(node, r, chest_skin, _faith_ok(prize), _faith_ok(bonus))
+	chest_shown.emit(node)
+
+
+## 404：这一场打完留不留精英宝箱（精英、点上还没有宝箱、有精英稀有度）
+func _gets_elite_chest(node: MapNode, type: StringName, ctx: LootContext) -> bool:
+	return type == &"elite" and node != null and drop_rule != null and items != null and ChestPlacer.chest_of(node).is_empty() \
+		and DropResolver.elite_rarity_of(drop_rule, ctx) >= 0
+
+
+## 377：没信仰的局不出归某位神的东西 —— 是的话换成空
+func _faith_ok(id: StringName) -> StringName:
+	if id != &"" and not faith_enabled and items.get_def(id) != null and items.get_def(id).has_faith():
+		return &""
+	return id
+
+
+## 404：回到留着没开的精英宝箱上：再给看开锁画面。没有等着开的返回 false
+func offer_chest(node: MapNode) -> bool:
+	if over or not ChestPlacer.waiting(node):
+		return false
+	last_handled_id = node.id
+	chest_shown.emit(node)
+	return true
 
 
 ## 360 A12：打赢守卫 —— 首领的增援撤掉，联动道具的失效版另起一件给（一件能卖能炼的贵重品，不带战斗效果）
@@ -1059,9 +1096,9 @@ static func is_regular(type: StringName) -> bool:
 	return type == &"battle" or type == &"search"
 
 
-## 319：这个点打赢了科技给不给额外一件、给哪件（没点科技、不是精英 / BOSS 返回空）。同一个点同一局每次算出来一样
+## 319 / 413：这个点打赢了多给的那一件（精英稀有及以上、首领史诗及以上；别的类型、掉落规则没配返回空）。同一个点同一局每次算出来一样
 func bounty_drop(node: MapNode, type: StringName) -> StringName:
-	if drop_rule == null or items == null or not hooks.run_context().bounty.has(type):
+	if drop_rule == null or items == null or not type in [&"elite", &"core"]:
 		return &""
 	return DropResolver.bounty_pick(drop_rule, items, type, _rng_for(node, "bounty"))
 
@@ -1115,7 +1152,7 @@ func pause_search() -> bool:
 	var session := current_search
 	if session == null or not session.active:
 		return false
-	if effective_type(session.node) == &"chest":
+	if effective_type(session.node) == &"chest" or ChestPlacer.is_elite(session.node):
 		session.leave()     # 154：宝箱只开一次，关屏就是拿完走人（不过「再搜 / 走」）
 		return true
 	var def := _search_event(session.node, session, "done" if session.is_exhausted() else "again")
@@ -1185,36 +1222,43 @@ func chest_hold_seconds(node: MapNode) -> float:
 
 
 ## 锁开了：用一份改过的搜索规则开会话并立刻搜一次 —— 只搜一次、不遭遇、能出珍宝、每件不低于下限（作者定：宝箱稀有度 − 1，前两档 0）。
-## 收获走现有的搜索屏；关屏（[method pause_search]）就是拿完走人，点用过。不是没开锁的宝箱、或别的会话开着返回 false
+## 收获走现有的搜索屏；关屏（[method pause_search]）就是拿完走人，点用过。不是没开锁的宝箱、或别的会话开着返回 false。
+## 404：精英宝箱按 [member ChestRules.elite_random_items] 随机几件、不设下限，另加打赢时定好的那一件
 func open_chest(node: MapNode) -> bool:
-	if node == null or over or effective_type(node) != &"chest" or ChestPlacer.is_opened(node):
+	if node == null or over or not ChestPlacer.waiting(node):
 		return false
 	if current_search != null or rules == null or rules.search == null or items == null:
 		return false
-	ChestPlacer.roll_one(node, chest_rules(), chest_skin)
+	var elite := ChestPlacer.is_elite(node)
+	if not elite:
+		ChestPlacer.roll_one(node, chest_rules(), chest_skin)
 	var cr := chest_rules()
 	var rarity := ChestPlacer.rarity_of(node)
 	var rng := _rng_for(node, "chest_open")
-	var span := cr.item_range(rarity)
+	var span := cr.elite_random_items if elite else cr.item_range(rarity)     # 404：精英宝箱用自己的小表
 	var n := rng.randi_range(span.x, maxi(span.x, span.y))
 	var sr := rules.search.duplicate() as SearchRules
 	sr.max_searches = 1
 	sr.encounter_curve = [0.0] as Array[float]
 	sr.items_per_search = Vector2i(n, n)
 	var excl: Array[StringName] = sr.exclude_tags.duplicate()
-	if cr.include_treasure:
+	if (cr.elite_include_treasure if elite else cr.include_treasure):
 		excl.erase(&"treasure")
 	sr.exclude_tags = excl
 	sr.haul_board = cr.haul_board
 	sr.search_floors = []
 	var session := SearchSession.new(node, sr, items, rng, _depth_of(node))
-	var f := cr.floor_of(rarity)
+	var f := 0 if elite else cr.floor_of(rarity)     # 404：精英宝箱随机的几件不设下限
 	var floor_row: Array[int] = []
 	if f > 0:
 		for i in n:
 			floor_row.append(f)
 	session.search_floor = floor_row
 	session.produce = node.produce     # 267：宝箱也按环的产物表加权，不按材料节点过滤
+	if elite:
+		for id in [ChestPlacer.prize_of(node), ChestPlacer.bonus_of(node)]:     # 404：必出的那一件；413：多给的那一件
+			if items.get_def(id) != null:
+				session.fixed_finds.append(id)
 	var bless_rng := _rng_for(node, "bless_chest")
 	var base := rules.search
 	session.substitute = func(ids: Array[StringName]) -> Array[StringName]:

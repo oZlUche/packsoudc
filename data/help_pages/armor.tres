@@ -20,4 +20,4 @@ texts = {
 Poison and Bleed ignore Armor and hurt you directly; Reflect and Fire are absorbed by Armor as usual. Effects that trigger before you take damage see only what is left after Armor absorbs its share. Armor drops to zero when a battle ends and refills at the start of the next one."
 }
 related = Array[String](["direct_damage_and_block", "buffs_and_stacks", "护甲"])
-see_items = Array[StringName]([&"plate_cuirass", &"warding_charm"])
+see_items = Array[StringName]([&"plate_cuirass"])

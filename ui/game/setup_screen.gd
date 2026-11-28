@@ -136,6 +136,8 @@ const TIDY_SIZE := Vector2(120, 52)
 ## 277 第 2 条：【照上回带】宽（四个字）
 const REPEAT_W := 150.0
 var _readout: RichTextLabel = null
+## 作者 11-28 选 B：棋盘下的分段负重条（替掉读数里那行负重字）
+var _load_bar: LoadBar = null
 ## 作者 11-11：棋盘下右头一张耐力签（和背包窗同一张火漆签、同一套预估）
 var _stamina: StatsStrip = null
 ## 226 批一：「出发」上面那句常显的话（出发不了的原因、空手提示、军需官发的）—— 本地红字行删了：
@@ -1881,14 +1883,24 @@ func chapter() -> ChapterDef:
 
 ## 129：出发前就看见负重（带太多直接显示级数，不拦）。这一章不算负重 / 角色没配上限 → 空
 func encumbrance_text() -> String:
+	var st := encumbrance_state()
+	if st.is_empty():
+		return ""
+	var rules: EncumbranceRules = st["rules"]
+	var lv: int = st["level"]
+	return UiText.t("setup.load") % [st["weight"], st["cap"], rules.name_of(lv), UiText.t("setup.sep") + rules.effect_text(lv) if lv > 0 else ""]
+
+
+## 负重的数：{weight, cap, level, rules}；不算负重 → 空（负重条与 [method encumbrance_text] 共用）
+func encumbrance_state() -> Dictionary:
 	var c := chapter()
 	var ch := character()
 	if c == null or ch == null or c.encumbrance_rules == &"" or ch.weight_capacity <= 0 or board == null:
-		return ""
+		return {}
 	var path := ContentPaths.asset_file("encumbrance_rules", String(c.encumbrance_rules))
 	var rules := load(path) as EncumbranceRules if ResourceLoader.exists(path) else null
 	if rules == null:
-		return ""
+		return {}
 	var defs: Array = []
 	for id in flow.meta_buffs():
 		if flow.buff_defs.has(id):
@@ -1898,8 +1910,7 @@ func encumbrance_text() -> String:
 		e.modify(ctx)
 	var cap := ctx.carry_capacity_of(ch.weight_capacity)     # 149：科技按百分比
 	var w := ItemWeight.total_scaled(board, ctx.weight_pct)
-	var lv := rules.level_of(w, cap)
-	return UiText.t("setup.load") % [w, cap, rules.name_of(lv), UiText.t("setup.sep") + rules.effect_text(lv) if lv > 0 else ""]
+	return {"weight": w, "cap": cap, "level": rules.level_of(w, cap), "rules": rules}
 
 
 func character() -> CharacterDef:
@@ -2371,6 +2382,7 @@ func _rebuild_board() -> void:
 		_drag.unregister_view(_board_view)
 	_board_view = null
 	_readout = null
+	_load_bar = null
 	_stamina = null
 	board = null
 	_preset_uids.clear()
@@ -2404,11 +2416,18 @@ func _rebuild_board() -> void:
 	var under := _hbox(8)
 	under.custom_minimum_size.x = room
 	_board_host.add_child(under)
+	var reads := _vbox(6)
+	reads.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	reads.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	under.add_child(reads)
+	_load_bar = LoadBar.new()     # 作者 11-28 选 B：负重改成分段条，带入预算那一行（有的话）照旧排在下面
+	reads.add_child(_load_bar)
 	_readout = _log_box(13)
-	_readout.custom_minimum_size = Vector2(0, 48)     # 180：只两行
+	_readout.custom_minimum_size = Vector2(0, 24)
+	_readout.fit_content = true
 	_readout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_readout.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	under.add_child(_readout)
+	reads.add_child(_readout)
 	_stamina = StatsStrip.new()     # 作者 11-11：配装备时就看得到耐力预估
 	_stamina.name = "StaminaEstimate"
 	_stamina.set_kinds([StatsStrip.STAMINA] as Array[StringName])
@@ -2760,15 +2779,18 @@ func _refresh() -> void:
 	var c := chapter()
 	var ch := character()
 	if _readout != null and board != null:
-		# 180（作者定）：棋盘下只留两行 —— 负重、带入预算
+		# 180（作者定）：棋盘下只留负重与带入预算；作者 11-28 选 B：负重是一根分段条，预算那一行照旧
+		var st := encumbrance_state()
+		if _load_bar != null:
+			_load_bar.visible = not st.is_empty()
+			if not st.is_empty():
+				_load_bar.show_load(st["weight"], st["cap"], st["rules"])
 		_readout.clear()
 		var lines: Array[String] = []
-		var enc_line := encumbrance_text()
-		if enc_line != "":
-			lines.append(enc_line)
 		if c != null and CountdownModule.budget_for(c, scale_id) > 0:
 			lines.append(carry_text(c, scale_id, carry_value()))
 		_readout.append_text("\n".join(lines))
+		_readout.visible = not lines.is_empty()
 	if _stamina != null and board != null and ch != null:
 		if _stamina.tip == null:
 			_stamina.tip = HoverTip.host_for(_stamina)

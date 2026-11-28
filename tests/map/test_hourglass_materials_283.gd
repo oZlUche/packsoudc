@@ -70,10 +70,14 @@ static func run_import_warns(t: TestCase) -> void:
 	t.check(not r.to_text().contains("材料节点"), "机关沙漏不警告")
 	var few: Dictionary = data.duplicate(true)
 	few["map_source"]["generator_config"]["side_material_nodes"] = {}
-	few["map_source"]["generator_config"]["neck_material_nodes"] = {"runes": 1}
+	few["map_source"]["generator_config"]["neck_material_nodes"] = {"mine": 1}
 	var r2 := ImportReport.new()
 	ContentImporter.import_chapter(few, ContentImporter.Context.new(), r2)
 	t.check(r2.to_text().contains("材料节点一共 1 个"), "只有 1 个：警告（%s）" % r2.to_text())
+	few["map_source"]["generator_config"]["neck_material_nodes"] = {"runes": 1}     # 414：符文堆是稀有资源点，不保底，不算数
+	var r4 := ImportReport.new()
+	ContentImporter.import_chapter(few, ContentImporter.Context.new(), r4)
+	t.check(r4.to_text().contains("材料节点一共 0 个"), "414：只有符文堆算 0 个（%s）" % r4.to_text())
 	var pro: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/authoring/chapters/prologue.json"))
 	var r3 := ImportReport.new()
 	ContentImporter.import_chapter(pro, ContentImporter.Context.new(), r3)

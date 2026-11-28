@@ -44,6 +44,8 @@ var ignore_block: bool = false
 var ignore_flat: int = 0
 ## 388 蛮神【痛觉残留】：这一下落血的几成改成之后慢慢扣（百分数；受伤前由挨打一方写）
 var defer_percent: int = 0
+## 411：正在跑「出手方改类型」那一遍受伤前派发（[DamageResolver] 第 1a 步）。[OnBeforeDamage] 据此只放行改类型的规则
+var converting: bool = false
 #endregion
 
 #region 管线中途写入
@@ -59,6 +61,8 @@ var inverted: bool = false
 var cancelled: bool = false
 ## 实际被格挡挡掉的量（153：原名 armor；破绽为负）
 var block: int = 0
+## 411：实际被【庇护】挡掉的量（庇护比格挡高时用庇护，这时 [member block] 是 0）
+var aegis: int = 0
 ## 最终结算量（305：护甲之前），正为伤害、负为回血；落到血量的是 final - absorbed
 var final: int = 0
 ## 落到资源上的实际变化量（可能被上限或归零截断）

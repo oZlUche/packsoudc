@@ -9,6 +9,7 @@ extends Trigger
 enum Direction {
 	TAKEN,  ## 本方承受
 	DEALT,  ## 本方施加
+	FOE_TAKEN,  ## 411：对手承受（不论是谁造成的 —— 腐蚀香炉「对手受到毒素伤害时」，持续伤害无来源也认）
 }
 
 @export var direction: Direction = Direction.TAKEN
@@ -54,6 +55,9 @@ func matches(ctx: RuleContext, event: BattleEvent) -> bool:
 	match direction:
 		Direction.TAKEN:
 			if not hit:
+				return false
+		Direction.FOE_TAKEN:
+			if hit or event.side < 0:
 				return false
 		_:
 			if not dealt or hit:
@@ -134,6 +138,8 @@ func _phase() -> int:
 
 
 func _hit_line(taken: bool) -> String:
+	if direction == Direction.FOE_TAKEN:
+		return UiText.t("trig.foe_hit_taken_before" if _phase() == PHASE_BEFORE else "trig.foe_hit_taken")
 	match _phase():
 		PHASE_BEFORE:
 			return UiText.t("trig.hit_taken_before" if taken else "trig.hit_dealt_before")
@@ -144,6 +150,8 @@ func _hit_line(taken: bool) -> String:
 
 ## One %s: the damage type name
 func _type_line(taken: bool) -> String:
+	if direction == Direction.FOE_TAKEN:
+		return UiText.t("trig.foe_type_taken_before" if _phase() == PHASE_BEFORE else "trig.foe_type_taken")
 	match _phase():
 		PHASE_BEFORE:
 			return UiText.t("trig.type_taken_before" if taken else "trig.type_dealt_before")
@@ -154,4 +162,4 @@ func _type_line(taken: bool) -> String:
 
 ## 151：一秒命中几次 —— 受击按假定受击频率，出手按自己的出手频率
 func estimated_rate(ctx: PowerContext, _cadence_hz: float) -> float:
-	return ctx.hits_taken() if direction == Direction.TAKEN else ctx.hz()
+	return ctx.hits_taken() if direction == Direction.TAKEN else ctx.hz()     # 411 对手受到：按自己的出手频率估
