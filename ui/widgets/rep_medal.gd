@@ -19,6 +19,8 @@ var stack := 0
 ## 外发光（通知里那颗）
 var glow := false
 var _god: Texture2D = null
+## 作者 2026-11-28：悬停弹石刻悬浮窗（[HoverTip]）写的字：第一行做头，下面是正文；空 = 不弹（通知里那颗）
+var tip := ""
 
 
 static func make(n: Dictionary, p_lit: bool, _faith_defs: Dictionary = {}) -> RepMedal:
@@ -30,7 +32,31 @@ static func make(n: Dictionary, p_lit: bool, _faith_defs: Dictionary = {}) -> Re
 	m.custom_minimum_size = Vector2(RepScale.MEDAL, RepScale.MEDAL)
 	if icon_of(n) == "god":
 		m._god = UiTheme.art_cached("faith/" + String(n.get("value", "")))
+	m.mouse_entered.connect(m._show_tip)
+	m.mouse_exited.connect(m._hide_tip)
 	return m
+
+
+## 悬浮窗的头 / 正文（[member tip] 第一行 / 其余）
+func tip_parts() -> Dictionary:
+	var lines := tip.split("\n")
+	return {"head": lines[0] if not lines.is_empty() else "", "body": "\n".join(lines.slice(1))}
+
+
+func _show_tip() -> void:
+	if tip == "":
+		return
+	var host := HoverTip.host_for(self)
+	if host != null:
+		host.show_status(tip_parts(), global_position + Vector2(0, size.y + 4.0))
+
+
+func _hide_tip() -> void:
+	if tip == "":
+		return
+	var host := HoverTip.host_for(self)
+	if host != null:
+		host.release()
 
 
 ## 图标种类：hidden / god / temple（396 解锁神殿）/ letter（委托门槛）/ key（开放）/ up（提升）
