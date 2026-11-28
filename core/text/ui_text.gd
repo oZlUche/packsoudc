@@ -143,7 +143,7 @@ const TEXT := {
 	"notice.commission_done": {"zh": "委托办成：%s，回营领酬", "en": "Commission done: %s. Collect the reward at camp"},
 	"meta.tab_commissions": {"zh": "委托", "en": "Commissions"},
 	"commission.sub_story": {"zh": "剧情", "en": "Story"},
-	"commission.sub_regular": {"zh": "告示栏", "en": "Notice Board"},     # 作者 2026-11-28：「常规」改名（候选在确认台）
+	"commission.sub_regular": {"zh": "告示栏", "en": "Notice Board"},     # 作者 2026-11-28：「常规」改名，选 A 告示栏
 	"commission.sub_reputation": {"zh": "阵营", "en": "Factions"},     # 作者 2026-11-28：「声望」改「阵营」
 	"commission.rep_word": {"zh": "声望", "en": "Standing"},
 	"commission.regular_locked": {"zh": "声望到 %d、办完《%s》后，这一方的常规委托才会贴出来", "en": "Regular commissions from them appear at %d standing, after %s"},
