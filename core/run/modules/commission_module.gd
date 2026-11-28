@@ -314,7 +314,7 @@ func _talk_targets(node: MapNode) -> Array:
 	return out
 
 
-## 415：谈话 —— 点开对话那一刻这一步就成立（不用撤离，之后战败也算）。返回记上的那几份（同 [method inspect]）
+## 415：谈话 —— 点开对话那一刻记一份；这一步是带回的（[constant CommissionStage.CARRY]，作者 154 选 B），撤离成功才算，战败不算。返回记上的那几份（同 [method inspect]）
 func talk(node: MapNode) -> Array:
 	var out: Array = []
 	for pair in _talk_targets(node):

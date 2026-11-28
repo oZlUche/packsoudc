@@ -1037,6 +1037,25 @@ static func _names_of(ids: Array[StringName]) -> Array:
 	return out
 
 
+## 413（作者 11-28）：删掉的科技 → 每一级花的洞察。点过的读档时自动退，从已学里拿掉（不弹窗）
+const RETIRED_TECHS := {"elite_bounty": [2], "boss_bounty": [3]}
+
+
+static func _refund_retired_techs(m: MetaState) -> void:
+	for id in RETIRED_TECHS:
+		if not m.tech_levels.has(id):
+			continue
+		var lv := int(m.tech_levels[id])
+		var cost: Array = RETIRED_TECHS[id]
+		var back := 0
+		for i in clampi(lv, 0, cost.size()):
+			back += int(cost[i])
+		m.insight += back
+		m.insight_spent = maxi(0, m.insight_spent - back)
+		m.tech_levels.erase(id)
+		m.tech_deposits.erase(id)
+
+
 ## 读回来。版本不对返回 null（局外存档还只有开发期的，旧的作废）；定义被删的道具由容器的 from_dict 告警后丢弃。
 ## 120（作者定）：**先读进度表、再算容量、最后装东西** —— 给了 [param tech_defs] 时先读 `tech_levels`，
 ## 在还空着的仓库上 [method TechService.derive] 出仓库页数（163）、保险箱、局外 buff，再按算出的页数把仓库物品放回去
@@ -1098,6 +1117,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	for key in ["score", "runs", "extractions", "deaths", "best_value", "boss_kills", "battles_won", "market_seed",
 			"insight", "insight_earned", "insight_spent"]:
 		m.set(key, int(d.get(key, 0)))
+	_refund_retired_techs(m)     # 413：洞察读回来之后再退
 	m._next_uid = int(d.get("next_uid", 1))
 	for inst in m.warehouse.items():
 		m._next_uid = maxi(m._next_uid, (inst as ItemInstance).uid + 1)
