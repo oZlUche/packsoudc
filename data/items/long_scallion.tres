@@ -22,5 +22,5 @@ descriptions = {
 "en": ""
 }
 shape = SubResource("Resource_4g2aw")
-tags = Array[StringName]([&"ingredient", &"nature", &"plant"])
+tags = Array[StringName]([&"ingredient", &"nature", &"plant", &"plantable"])
 material = "herb"

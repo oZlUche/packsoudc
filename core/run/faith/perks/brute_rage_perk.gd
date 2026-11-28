@@ -40,7 +40,7 @@ const CORNERED_MORE := &"god_brute_cornered_more"
 const IRATE := &"god_brute_irate"
 const EAT := &"god_brute_eat"
 const EAT_UP := &"god_brute_eat_up"
-## 作者 11-28：竭力（质变，升级版未写）
+## 作者 11-28：竭力（专属牌，11-28 由质变改来）
 const EXERT := &"god_brute_exert"
 ## 396：怒意延绵（作者 11-26 移到专属牌）、献祭（基础牌，一次性）
 const PERSIST := &"god_brute_persist"

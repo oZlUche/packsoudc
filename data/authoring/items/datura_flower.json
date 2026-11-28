@@ -17,7 +17,8 @@
     "reagent",
     "nature",
     "poison",
-    "plant"
+    "plant",
+    "plantable"
   ],
   "material": "herb"
 }

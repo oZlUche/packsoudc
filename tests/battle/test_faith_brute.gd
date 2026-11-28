@@ -322,7 +322,7 @@ static func _last(res: BattleResult, key: StringName) -> float:
 
 
 static func run_exert(t: TestCase) -> void:
-	t.begin("作者 11-28 蛮神质变牌【竭力】：耐力不够时用等量生命付这一次（失去的生命：攒怒气，不过护甲）；生命不够付就不出手；耐力够不受影响")
+	t.begin("作者 11-28 蛮神专属牌【竭力】（读法 B）：耐力不够时先用光剩下的耐力，差额用生命补（失去的生命：攒怒气，不过护甲）；生命不高于差额就不出手；耐力够不受影响")
 	var dummy := BattleCompiler.compile_board(GridInventory.new(Vector2i(4, 4), 1, false), CombatantBaseline.with_hp(50000.0))
 	# 耐力够（300 耐力、5 秒 5 次）：不触发
 	var rich := BattleSim.run(_exert_me(true, 100.0, 300.0), dummy, _rng(1), 5.5)
@@ -330,15 +330,16 @@ static func run_exert(t: TestCase) -> void:
 	# 不拿牌：40 耐力只够出手 1 次
 	var plain := BattleSim.run(_exert_me(false, 100.0, 40.0), dummy, _rng(1), 5.5)
 	t.eq(_fired(plain), 1, "没有竭力：耐力只够 1 次")
-	# 拿牌：第 1 次付耐力，之后每次付 30 生命 —— 100 → 70 → 40 → 10，剩 10 不够付 30，不再出手
+	# 拿牌：第 1 次付耐力（剩 10）；第 2 次用光 10 耐力、差 20 扣生命（80）；之后每次差 30 —— 50 → 20，剩 20 不够补 30，不再出手
 	var r := BattleSim.run(_exert_me(true, 100.0, 40.0), dummy, _rng(1), 5.5)
 	var paid := _mech(r, BruteRage.EXERT_KEY)
 	t.eq(paid.size(), 3, "竭力：用生命付了 3 次")
 	t.eq(_fired(r), 4, "一共出手 4 次（1 次耐力 + 3 次生命）")
-	t.check(is_equal_approx(_last(r, BattleStats.RES_HP), 10.0), "生命 100 → 10（%s），不会把自己打死" % str(_last(r, BattleStats.RES_HP)))
-	t.check(is_equal_approx(_last(r, BattleStats.RES_STAMINA), 10.0), "耐力停在 10，用生命付的那几次不扣耐力")
-	t.eq(int(paid[0].payload.get("count", 0)), 30, "战记写着付了 30 点生命")
-	t.check(int(_gained(r)[0]) >= 40, "失去的 90 点生命照常攒怒气（%d 层，每 2 点 1 层）" % int(_gained(r)[0]))
+	t.check(is_equal_approx(_last(r, BattleStats.RES_HP), 20.0), "生命 100 → 20（%s），不会把自己打死" % str(_last(r, BattleStats.RES_HP)))
+	t.check(is_equal_approx(_last(r, BattleStats.RES_STAMINA), 0.0), "剩下的 10 点耐力先用光（%s）" % str(_last(r, BattleStats.RES_STAMINA)))
+	t.eq(int(paid[0].payload.get("count", 0)), 20, "第一次只补差额：战记写着付了 20 点生命")
+	t.eq(int(paid[1].payload.get("count", 0)), 30, "耐力用光后差额是整次 30")
+	t.check(int(_gained(r)[0]) >= 35, "失去的 80 点生命照常攒怒气（%d 层，每 2 点 1 层）" % int(_gained(r)[0]))
 	# 护甲不吸收
 	var armored := BattleSim.run(_exert_me(true, 100.0, 40.0, 50.0), dummy, _rng(1), 2.5)
-	t.check(is_equal_approx(_last(armored, BattleStats.RES_HP), 70.0), "有 50 护甲也直接扣生命（%s）" % str(_last(armored, BattleStats.RES_HP)))
+	t.check(is_equal_approx(_last(armored, BattleStats.RES_HP), 80.0), "有 50 护甲也直接扣生命（%s）" % str(_last(armored, BattleStats.RES_HP)))
