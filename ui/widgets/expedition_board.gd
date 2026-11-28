@@ -2,13 +2,15 @@
 ## 383（作者 2026-11-22 22:57）：「军需」删了 —— 随身技能挪到开局第二屏，局外加成并进第一屏角色卡，选神改成第一屏的信仰横条。
 ## 作者 2026-11-23 18:02 选 B：换石刻（UI设计 基地例图 1）—— 浅石框里一枚浅石小签「上回出征」，下面一块深石板卡：
 ## 肖像 + 角色名、「地图 · 规模 · 难度」一行灰字；「结果」段：撤离 / 战败与带回价值、打赢几场、带回几件（读对局记录第一行）。
-## 【开始探索】= 深石板金字主键，和框一样宽
+## 【开始探索】= 深石板金字主键。作者 11-28：放在屏幕右下角，和开局屏【继续】/【出发】同一个位置、一样大
 class_name ExpeditionBoard
 extends VBoxContainer
 
 const WIDTH := 560.0
 const LAST_H := 340.0
-const START := Vector2(560, 96)
+## 作者 11-28：和开局屏右下那颗【继续】一样大（宽 280、高 SetupScreen.NAV_BTN_H），离屏右、屏底各 [constant START_INSET]
+const START := Vector2(280, 84)
+const START_INSET := 36.0
 const START_FONT := 30
 const PORTRAIT := 72
 const NAME_FONT := 22
@@ -43,8 +45,15 @@ func setup(p_flow: GameFlow) -> ExpeditionBoard:
 			_fill_try(_col(last_plate))
 	start_btn = UiTheme.make_stone_button(UiText.t("meta.new_run"), flow.new_run, true, START, START_FONT)
 	start_btn.name = "StartButton"
-	start_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	start_btn.top_level = true     # 不跟木牌那一列排：锚在屏幕右下（藏不藏仍跟出征页走）
 	add_child(start_btn)
+	start_btn.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	start_btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	start_btn.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	start_btn.offset_left = -START_INSET - START.x
+	start_btn.offset_top = -START_INSET - START.y
+	start_btn.offset_right = -START_INSET
+	start_btn.offset_bottom = -START_INSET
 	return self
 
 

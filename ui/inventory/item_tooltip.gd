@@ -94,10 +94,34 @@ static func bag_field_lines(def: ItemDef) -> Array[String]:
 	if def.bag_wear_free:
 		out.append(UiText.t("tip.bag_wear_free"))
 	if def.bag_value_mult != 1.0:
-		out.append(UiText.t("tip.bag_value") % ["+" if def.bag_value_mult > 1.0 else "", roundi((def.bag_value_mult - 1.0) * 100.0)])
+		out.append(UiText.t("tip.bag_value") % _pct_parts(def.bag_value_mult))
 	if def.bag_weight_mult != 1.0:
 		out.append(UiText.t("tip.bag_weight_half") if is_equal_approx(def.bag_weight_mult, 0.5) else UiText.t("tip.bag_weight") % String.num(def.bag_weight_mult, 2))
 	return out
+
+
+## 410：包的战斗效果写成一行「包里的武器：耗耐力 -20%」（[member ItemDef.bag_target_tags] 空 =「包里每件东西：」）；没有效果返回空
+static func bag_effect_line(def: ItemDef) -> String:
+	if def == null or not def.is_bag:
+		return ""
+	var parts: Array[String] = []
+	for m in def.bag_mods:
+		parts.append(Glossary.mod_text(m))
+	if def.bag_amount_mult != 1.0:
+		parts.append(UiText.t("tip.bag_amount") % _pct_parts(def.bag_amount_mult))
+	if def.bag_give_mult != 1.0:
+		parts.append(UiText.t("tip.bag_give") % _pct_parts(def.bag_give_mult))
+	if parts.is_empty():
+		return ""
+	var what := UiText.t("tip.clause_sep").join(parts)
+	if def.bag_target_tags.is_empty():
+		return UiText.t("tip.bag_contents") % what
+	return UiText.t("tip.bag_target") % [UiText.t("tip.and_sep").join(_names(def.bag_target_tags)), what]
+
+
+## 410：倍率写成「+25」这两段（符号、百分数）
+static func _pct_parts(mult: float) -> Array:
+	return ["+" if mult > 1.0 else "", roundi((mult - 1.0) * 100.0)]
 
 
 static func describe_full(inst: ItemInstance, board: GridInventory = null) -> Dictionary:
@@ -128,8 +152,9 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null) -> Di
 	if def.is_bag:
 		var size := def.shape.size_rotated(0) if def.shape != null else Vector2i.ZERO
 		lines.append(UiText.t("tip.bag_size") % [size.x, size.y] + (UiText.t("tip.bag_only") % UiText.t("tip.list_sep").join(_names(def.bag_accept_tags)) if not def.bag_accept_tags.is_empty() else ""))
-		for m in def.bag_mods:
-			lines.append(UiText.t("tip.bag_contents") % Glossary.mod_text(m))
+		var fx := bag_effect_line(def)
+		if fx != "":
+			lines.append(fx)
 		for s in bag_field_lines(def):
 			lines.append(UiText.t("tip.gap") + s)
 	for ab in def.keepsake_abilities:     # 信物代表的能力（望远镜 → 节点浮窗）：说明留给作者，能力写成生成行

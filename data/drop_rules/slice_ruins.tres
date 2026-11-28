@@ -9,6 +9,7 @@ display_name = "试玩切片的掉落（不换赐福版）"
 treasure_chance = 0.0
 elite_rarity = 3
 guarantee_pool = Array[StringName]([&"knife", &"shortsword", &"scimitar", &"cleaver", &"twin_blades", &"quenched_dagger", &"broadsword", &"poisoned_knife", &"round_shield", &"leather_armor", &"whetstone", &"poison_vial", &"linen_bolt", &"bandage", &"bandage_roll", &"salve", &"ration"])
+bounty_weights = {}
 min_drops = 1
 bags_always_drop = true
 bless_chance = 0.0

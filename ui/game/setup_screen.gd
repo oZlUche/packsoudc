@@ -114,7 +114,9 @@ var _graph_cache: Dictionary = {}
 var spawn_id: int = -1
 var _preview_key: String = ""
 ## 182：点入口时屏幕正中弹的提示窗
-var _hint: NodeHintCard = null
+## 出生点悬浮窗（作者 11-28）：停到旗上出的小纸签（[SpawnTip]）；「出发」上面那行原因
+var _spawn_tip: SpawnTip = null
+var _why: Label = null
 ## 180：上次挑的图 / 规模 / 难度记在局外旗标里（旗标只存整数：图记 order + 1、规模记下标 + 1、难度记档位）
 const FLAG_LAST_MAP := &"last_map"
 const FLAG_LAST_SCALE := &"last_scale"
@@ -148,6 +150,8 @@ var _back_btn: Button
 ## 221 F1：每页的标题（UiText 键，用时按当前语言取）
 const PAGE_TITLES: Array[String] = ["setup.page_1", "setup.page_2", "setup.page_3"]
 const PAGE_MAP := 2
+## 出生点悬浮窗 §2（作者 11-28）：「出发」上面那行原因的颜色（深黄铜）
+const WHY_COLOR := Color("6d4a1c")
 ## 383：上回选的材料倾向（[constant MaterialBias.ORDER] 里第几个 + 1；0 = 没记）
 ## 383：第一屏的三条折叠横条（id → [FoldBar]）与它们所在的那一列
 const BAR_CHARACTER := &"character"
@@ -720,9 +724,9 @@ func _build_map_page() -> Control:
 	_preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.add_child(_preview)
 	_preview.entry_pressed.connect(pick_spawn)
-	_preview.blank_pressed.connect(_on_preview_blank)
-	_hint = NodeHintCard.new()
-	add_child(_hint)
+	_preview.entry_hovered.connect(_on_entry_hovered)
+	_spawn_tip = SpawnTip.new()
+	add_child(_spawn_tip)
 
 	var right_board := _on_paper(0, PAPER_INSET)
 	right_board.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -1249,6 +1253,8 @@ func show_page(i: int) -> void:
 		_reroll_seed()     # 180：种子玩家看不见，每次进这一页随机取（调试台指定了就用那个）
 	if _page != PAGE_MAP:
 		close_hint()
+	if _preview != null:
+		_preview.focus_mode = Control.FOCUS_ALL if _page == PAGE_MAP else Control.FOCUS_NONE
 	for k in _pages.size():
 		_pages[k].visible = k == _page
 	if _page == 0:
@@ -2125,7 +2131,7 @@ func can_depart() -> String:
 	if chapter() == null:
 		return UiText.t("setup.no_chapter")
 	if needs_spawn():
-		return UiText.t("notice.pick_spawn")
+		return UiText.t("setup.pick_spawn_flag")
 	var ch := character()
 	if ch == null:
 		return UiText.t("setup.no_character")
@@ -2163,6 +2169,15 @@ func _build_nav() -> void:
 	_enter_btn.theme_type_variation = UiTheme.BUTTON_SETUP_GO
 	_back_btn.custom_minimum_size.y = NAV_BTN_H
 	_enter_btn.custom_minimum_size.y = NAV_BTN_H
+	# 出生点悬浮窗 §2（作者 11-28）：「出发」灰着时，键正上方写第一条原因（选中出生点等就去掉）
+	_why = UiTheme.make_label("", 16, WHY_COLOR)
+	_why.theme_type_variation = UiTheme.LABEL_BOLD
+	_why.set_meta(&"exempt_bare_text", "ink")     # 226 守门：规格就是墨字直接写在纸上、键的正上方（作者 11-28）
+	_why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_why.custom_minimum_size.x = _enter_btn.custom_minimum_size.x     # 对准「出发」那颗键居中（右边是纸边，贴右会被压）
+	_why.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_why.visible = false
+	box.add_child(_why)
 	box.add_child(row)
 	_area.add_child(box)
 
@@ -2249,46 +2264,50 @@ func needs_spawn() -> bool:
 	return _preview != null and not _preview.entries.is_empty() and spawn_id < 0
 
 
-## 挑入口 [param id]（点印记 = 调它）：挑中、以它为中心微放大、屏幕正中弹提示窗；提示窗正说着它时再点 = 关窗（挑的留着）。
+## 挑入口 [param id]（点旗 = 调它）。作者 11-28：只是选中（红圈）—— 地图不放大不移动、不弹正中大窗；点另一面换过去。
 ## 不是纸上的入口返回 false
 func pick_spawn(id: int) -> bool:
 	if _preview == null or not _preview.entry_ids().has(id):
 		return false
-	if _hint != null and _hint.is_open() and _hint.node_id == id:
-		_hint.close(_animations_on())
-		return true
 	spawn_id = id
 	_preview.selected = id
-	_preview.zoom_to(id, _animations_on())
-	_show_hint(id)
 	_refresh()
 	return true
 
 
-## 点了预览上的空白：回到不放大、关窗（挑的留着）
-func _on_preview_blank() -> void:
-	_preview.zoom_reset(_animations_on())
-	close_hint()
+## 停到的旗变了（鼠标 / 手柄焦点）：出 / 收悬浮窗。停着只是看，不选中
+func _on_entry_hovered(id: int) -> void:
+	if id < 0 or _page != PAGE_MAP:
+		close_hint()
+		return
+	_show_hint(id)
 
 
 func close_hint() -> void:
-	if _hint != null:
-		_hint.close(_animations_on())
+	if _spawn_tip != null:
+		_spawn_tip.close()
 
 
-func hint_card() -> NodeHintCard:
-	return _hint
+func hint_card() -> SpawnTip:
+	return _spawn_tip
 
 
-func _show_hint(id: int) -> void:
-	if _hint == null:
-		return
+## 悬浮窗写什么：{title, bias, route}（标题「出生点·战斗」/「出生点 · 偏矿物」；偏向那句；路线特点）
+func spawn_tip_text(id: int) -> Dictionary:
 	var g := preview_graph(chapter(), scale_id)
 	var type: StringName = g.get_node(id).type if g != null and g.has_node(id) else &"spawn"
 	var route := _route_text(g, id)
-	var title := "%s·%s" % [NodeText.label_of(type), route["name"]] if not route.is_empty() else ""
-	var extra := String(route.get("text", ""))
-	_hint.show_for(id, type, NodeHintCard.hint_for(chapter(), type), extra, UiText.t("setup.hint_elsewhere"), _animations_on(), title)
+	var title := "%s·%s" % [NodeText.label_of(type), route["name"]] if not route.is_empty() else NodeText.label_of(type)
+	return {"title": title, "bias": "", "route": String(route.get("text", ""))}     # 作者 11-28：出生点不再带偏向（倾向在地图列表下面挑）
+
+
+func _show_hint(id: int) -> void:
+	if _spawn_tip == null or _preview == null:
+		return
+	var parts := spawn_tip_text(id)
+	var flag := _preview.get_global_transform() * _preview.entry_point(id)
+	var bounds := get_global_rect()
+	_spawn_tip.show_for(id, parts["title"], parts["bias"], parts["route"], flag, MapPreview.MARK_SIZE * 0.5 + 10.0, bounds)
 
 
 ## 提示窗第三行：这个入口的路线。作者 2026-10-17 已把路线卡（风险 / 收益）对玩家藏起来（地图屏的 `SHOW_ROUTES`），跟着它藏
@@ -2306,21 +2325,6 @@ func _forget_spawn() -> void:
 	spawn_id = -1
 	if _preview != null:
 		_preview.selected = -1
-	if _hint != null:
-		_hint.close(false)
-
-
-## 提示窗开着时点窗外任意处（预览上的点由预览自己管）= 关窗
-func _input(event: InputEvent) -> void:
-	if _hint == null or not _hint.is_open() or _page != PAGE_MAP:
-		return
-	var mb := event as InputEventMouseButton
-	if mb == null or not mb.pressed:
-		return
-	if _hint.get_global_rect().has_point(mb.global_position):
-		return
-	if _preview != null and _preview.get_global_rect().has_point(mb.global_position):
-		return
 	close_hint()
 #endregion
 
@@ -2820,6 +2824,11 @@ func _refresh() -> void:
 	if _enter_btn != null:
 		_enter_btn.disabled = (_page == 0 and ch == null) or (_page == PAGE_MAP and (needs_spawn() or preset_poor()))     # 182：没挑出生点「出发」灰着；285：收费预设付不起
 	var why := can_depart()
+	if _preview != null:
+		_preview.beckon = _page == PAGE_MAP and needs_spawn()     # 还没挑：旗都描淡金光
+	if _why != null:
+		_why.text = why if _page == PAGE_MAP else ""     # 同一时间只写第一条
+		_why.visible = _why.text != ""
 	var hint := UiText.t("setup.unarmed") if _page > 0 and unarmed() else ""
 	_set_status(why if why != "" and (not carried().is_empty() or preset_poor()) else _note + hint)     # 225：「军需官发的」在前
 	_refresh_cash()     # 2026-10-22：仓库的钱可能刚变过（卖了东西 / 换了角色）

@@ -16,8 +16,12 @@
   "is_bag": true,
   "bag_mods": [
     {
-      "stat": "regen_stamina",
-      "amount": 0.5
+      "stat": "stamina_cost",
+      "mode": "MULT",
+      "amount": -20.0
     }
+  ],
+  "bag_target_tags": [
+    "weapon"
   ]
 }

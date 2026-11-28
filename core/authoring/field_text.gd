@@ -21,7 +21,7 @@ const LABELS := {
 	"include_bags": "包也算", "include_self": "含自己", "self_only": "只算自己", "invert": "反转", "enabled": "启用", "absolute": "绝对值", "only_total": "只算总量",
 	# 道具
 	"shape": "形状", "rarity": "稀有度", "rarity_cap": "稀有度上限", "weapon_rarity_cap": "武器稀有度上限",
-	"weapon_no_true_damage": "不背真实伤害武器", "is_bag": "是包", "bag_accept_tags": "包只收的标签", "material": "材质", "keepsake_abilities": "代表的能力", "bag_mods": "包体加成",
+	"weapon_no_true_damage": "不背真实伤害武器", "is_bag": "是包", "bag_accept_tags": "包只收的标签", "material": "材质", "keepsake_abilities": "代表的能力", "bag_mods": "包体加成", "bag_target_tags": "包体加成只给", "bag_amount_mult": "包内数值倍率", "bag_give_mult": "包内给出加成倍率",
 	"set_id": "套装", "effects": "效果", "price": "价格", "starting_belt": "开局发的随身技能", "belt_stock": "随身那一排", "belt_grants": "发的随身技能", "wear": "耐久", "when": "什么时候能用",
 	"max_charges": "满的时候几次", "prefixes": "前缀（从剩 1 次起，一档一个）", "prefixes_by_lang": "别的语言的前缀", "broken_prefix": "破碎的前缀", "broken_prefixes": "别的语言的破碎前缀",
 	"broken_value_ratio": "破碎后卖价几成", "charge_band": "一档几次", "art_levels": "按次数换的图几张", "broken_rarity_drop": "破碎后稀有度低几档", "crystal_family": "魔晶石家族", "own_only": "只认这件自己打出的", "feed_mods": "供给的加成", "feed_rules": "供给的规则", "feed_filter": "只供给", "faith_bonuses": "信仰加成", "dormant_keeps_combat": "休眠仍保留战斗效果", "requires_unlock": "需要的解锁", "vanish_when_empty": "用完就没了", "ammo": "射箭",
@@ -68,7 +68,7 @@ const LABELS := {
 	# 规则表
 	"random_weights": "随机点权重", "event_weights": "事件权重", "events_by_type": "各类点的事件表", "event_restore": "事件回体力", "event_item_rarity_cap": "事件道具稀有度上限",
 	"loss_cost": "战败代价", "rest_restore": "休息回体力", "search": "搜索", "reveal_seconds": "揭示秒数", "items_per_search": "每次搜几件", "max_searches": "最多搜几次",
-	"boss_extracts": "打完核心直接撤离", "fail_vitality": "失败扣体力", "fail_buff": "失败背的 buff", "boss_rarity": "核心保底稀有度", "elite_rarity": "精英保底稀有度", "held_floor_percent": "持有物最低掉落占比（百分数）", "gear_cap_battle": "普通战配装上限抬几档", "gear_cap_elite": "精英战配装上限抬几档", "elite_extra_items": "精英多带几件", "allow_true_damage": "低档敌人也拿真实伤害武器", "enemy_weapon_quality": "敌人武器品质", "rest_keep_percent": "休息点留几成（百分数）", "no_paid_extract": "不设付费撤离点", "boss_hp_percent": "首领生命多几成（百分数）", "boss_speed_percent": "首领加速（百分数）", "hunter_loss_extra": "输给猎手多扣体力", "boss_upgrades": "首领强化版", "guard_core": "守卫核心", "enemy_hp_percent": "敌人生命多几成（百分数）", "difficulty_mults": "各档难度系数", "advanced_percent": "换成强敌的份额（百分数）", "advanced_skip_first": "开头几场不换", "hunter_hp_percent": "猎手生命多几成（百分数）", "hunter_damage_percent": "猎手攻击多几成（百分数）", "faith_threshold_percent": "信仰门槛多几成（百分数）", "countdown_percent": "倒计时多扣几成（百分数）", "hunter_chase_percent": "猎手追击加速（百分数）", "hunter_chase_window": "追击安全窗口（步）", "guarantee_pool": "保底从这些里挑", "bounty_weights": "科技额外奖励（稀有度权重）", "bounty_materials": "额外奖励收的素材", "shop_refresh_price": "商店刷新价", "base_chance": "基础概率", "treasure_chance": "珍宝概率", "min_drops": "至少掉几件",
+	"boss_extracts": "打完核心直接撤离", "fail_vitality": "失败扣体力", "fail_buff": "失败背的 buff", "boss_rarity": "核心保底稀有度", "elite_rarity": "精英宝箱稀有度", "elite_random_items": "精英宝箱随机几件", "elite_include_treasure": "精英宝箱能出珍宝", "held_floor_percent": "持有物最低掉落占比（百分数）", "gear_cap_battle": "普通战配装上限抬几档", "gear_cap_elite": "精英战配装上限抬几档", "elite_extra_items": "精英多带几件", "allow_true_damage": "低档敌人也拿真实伤害武器", "enemy_weapon_quality": "敌人武器品质", "rest_keep_percent": "休息点留几成（百分数）", "no_paid_extract": "不设付费撤离点", "boss_hp_percent": "首领生命多几成（百分数）", "boss_speed_percent": "首领加速（百分数）", "hunter_loss_extra": "输给猎手多扣体力", "boss_upgrades": "首领强化版", "guard_core": "守卫核心", "enemy_hp_percent": "敌人生命多几成（百分数）", "difficulty_mults": "各档难度系数", "advanced_percent": "换成强敌的份额（百分数）", "advanced_skip_first": "开头几场不换", "hunter_hp_percent": "猎手生命多几成（百分数）", "hunter_damage_percent": "猎手攻击多几成（百分数）", "faith_threshold_percent": "信仰门槛多几成（百分数）", "countdown_percent": "倒计时多扣几成（百分数）", "hunter_chase_percent": "猎手追击加速（百分数）", "hunter_chase_window": "追击安全窗口（步）", "guarantee_pool": "保底从这些里挑", "bounty_weights": "科技额外奖励（稀有度权重）", "bounty_materials": "额外奖励收的素材", "shop_refresh_price": "商店刷新价", "base_chance": "基础概率", "treasure_chance": "珍宝概率", "min_drops": "至少掉几件",
 	"bags_always_drop": "包必掉", "rarity_weights": "稀有度权重", "shop_stock": "商店货量", "shop_purse_base": "商人钱袋", "shop_purse_depth": "商人钱袋随深度", "shop_sell_ratio": "出售折价", "shop_price_mult": "商店价格倍率", "times": "次数",
 	"extract_fee": "撤离费", "reward_base": "打赢基础进账", "warehouse_size": "仓库大小", "first_kit": "第一套",
 	# 角色 / 敌人 / 猎手 / 信仰
@@ -98,7 +98,7 @@ const TYPE_LABELS := {
 	"resource": "消耗资源", "status_stack": "消耗叠层", "charge": "充能", "uses": "限次", "chance": "概率",
 	"deal_damage": "造成伤害", "change_resource": "改资源", "apply_status": "施加状态", "remove_status": "移除状态", "modify_damage": "改伤害", "reflect_damage": "反弹伤害",
 	"extra_rolls": "额外掉落次数", "rarity_bias": "稀有度偏移", "category_bias": "类别偏移", "drop_owned_chance": "掉身上有的概率",
-	"vitality_max_bonus": "体力上限加成", "god_card": "神的牌（数）", "keep_on_death": "战败保住钱", "extra_searches": "额外搜索次数", "shop_price_mult": "商店价格倍率", "loot_bounty": "额外奖励", "shop_refresh": "商店换货",
+	"vitality_max_bonus": "体力上限加成", "god_card": "神的牌（数）", "keep_on_death": "战败保住钱", "extra_searches": "额外搜索次数", "shop_price_mult": "商店价格倍率", "shop_refresh": "商店换货",
 	"luck_bonus": "幸运加成", "scout_range": "侦察范围", "stealth": "潜行", "flee_bonus": "逃跑加成", "free_losses": "免扣体力次数", "loss_discount": "败仗少扣体力", "stat_bonus": "属性加成", "carry_capacity_bonus": "负重上限加成",
 	"passive": "被动", "assault": "突击", "evade": "躲避",
 	# 136：角色的套装

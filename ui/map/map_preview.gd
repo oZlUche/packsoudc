@@ -13,6 +13,8 @@ extends Control
 ## 点了一个入口 / 点了预览上的空白
 signal entry_pressed(id: int)
 signal blank_pressed
+## 出生点悬浮窗（作者 11-28）：停到的入口变了（鼠标停上去 / 手柄焦点挪到它；-1 = 移开了）
+signal entry_hovered(id: int)
 
 const SHADER := preload("res://ui/map/ink_reveal.gdshader")
 ## 化开半径：× 自己较短边的一半
@@ -60,6 +62,9 @@ const RING_STYLE_T := {&"small": 0.0, &"medium": 0.5, &"large": 1.0}
 ## 182：入口印记屏幕上多大（不随圈距缩放，大图上也看得清）、点中的判定多放宽几像素
 const MARK_SIZE := 40.0
 const MARK_SLOP := 6.0
+## 出生点悬浮窗（作者 11-28）：停上去的旗外圈 2 像素描边色、发光色（没挑时的淡金光同色、更淡更窄）
+const RING_HOVER := Color("c9a04e")
+const GLOW_HOVER := Color("ffd776")
 ## 182：挑中一个入口时微放大多少倍、视中心往它挪几成、走多久
 const ZOOM_IN := 1.35
 const ZOOM_SHIFT := 0.4
@@ -86,6 +91,12 @@ var selected: int = -1:
 		selected = v
 		_redraw_marks()
 var hovered: int = -1
+## 出生点悬浮窗 §2（作者 11-28）：还没挑出生点 —— 所有旗描一圈淡金光，提示能点（开局屏按 needs_spawn 设）
+var beckon: bool = false:
+	set(v):
+		if beckon != v:
+			beckon = v
+			_redraw_marks()
 ## 微放大：倍数与视中心离圆心的偏移（本地像素）；不放大 = 1 与 0
 var view_zoom: float = 1.0:
 	set(v):
@@ -106,6 +117,7 @@ var _marks: Control = null
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	focus_mode = Control.FOCUS_ALL     # 出生点悬浮窗：手柄 / 键盘也能停到旗上
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
 	m.set_shader_parameter(&"softness", SOFTNESS)
@@ -374,10 +386,8 @@ func _tween_view(animate: bool) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		var h := entry_at((event as InputEventMouseMotion).position)
-		if h != hovered:
-			hovered = h
-			mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if h >= 0 else Control.CURSOR_ARROW
-			_redraw_marks()
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if h >= 0 else Control.CURSOR_ARROW
+		set_hovered(h)
 	elif event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
@@ -387,12 +397,36 @@ func _gui_input(event: InputEvent) -> void:
 			else:
 				blank_pressed.emit()
 			accept_event()
+	elif has_focus() and not entries.is_empty():
+		# 出生点悬浮窗：手柄 / 键盘焦点在预览上 —— 左右换旗（和停上去一样出悬浮窗），确认 = 挑它
+		if event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"ui_right"):
+			var ids := entry_ids()
+			var at := ids.find(hovered)
+			var step := -1 if event.is_action_pressed(&"ui_left") else 1
+			set_hovered(ids[posmod(at + step, ids.size())] if at >= 0 else ids[0])
+			accept_event()
+		elif event.is_action_pressed(&"ui_accept") and hovered >= 0:
+			entry_pressed.emit(hovered)
+			accept_event()
+
+
+## 停到的入口换成 [param id]（-1 = 没有）；变了才重画、发 [signal entry_hovered]
+func set_hovered(id: int) -> void:
+	if id == hovered:
+		return
+	hovered = id
+	_redraw_marks()
+	entry_hovered.emit(id)
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_MOUSE_EXIT and hovered >= 0:
-		hovered = -1
-		_redraw_marks()
+		set_hovered(-1)
+	elif what == NOTIFICATION_FOCUS_ENTER and hovered < 0 and not entries.is_empty() \
+			and not get_global_rect().has_point(get_global_mouse_position()):     # 鼠标点进来的不算（停哪看鼠标）
+		set_hovered(selected if selected >= 0 else entry_ids()[0])
+	elif what == NOTIFICATION_FOCUS_EXIT and hovered >= 0:
+		set_hovered(-1)
 
 
 func _redraw_marks() -> void:
@@ -411,11 +445,27 @@ func _draw_marks() -> void:
 		if a <= 0.0:
 			continue
 		var state := "_sel" if id == selected else ("_hover" if id == hovered else "_normal")
+		if id != selected:
+			if id == hovered:
+				_draw_glow(p, GLOW_HOVER, 10.0, a)     # 停上去：黄铜描边 + 10 像素发光
+				_marks.draw_arc(p, MARK_SIZE * 0.5 + 1.0, 0.0, TAU, 40, Color(RING_HOVER, a), 2.0, true)
+			elif beckon:
+				_draw_glow(p, GLOW_HOVER, 6.0, a * 0.6)     # 还没挑：淡金光
+				_marks.draw_arc(p, MARK_SIZE * 0.5 + 1.0, 0.0, TAU, 40, Color(RING_HOVER, a * 0.5), 1.5, true)
 		var tex := UiTheme.art_cached(UiTheme.ART_SPAWN_MARK + state)
 		if tex != null:
 			var half := Vector2(MARK_SIZE, MARK_SIZE) * 0.5
 			_marks.draw_texture_rect(tex, Rect2(p - half, half * 2.0), false, Color(1, 1, 1, a))
 		_draw_bias(id, p, a)
+
+
+## 出生点悬浮窗：旗外一圈由里往外渐淡的光（[param width] 像素宽）
+func _draw_glow(p: Vector2, color: Color, width: float, a: float) -> void:
+	var r0 := MARK_SIZE * 0.5
+	var steps := int(width / 2.0)
+	for i in steps:
+		var t := float(i) / float(maxi(steps, 1))
+		_marks.draw_arc(p, r0 + 1.0 + float(i) * 2.0, 0.0, TAU, 40, Color(color, a * 0.55 * (1.0 - t)), 2.0, true)
 
 
 ## 383：旗子右边那枚偏向图标（浅纸底圆片 + 标签图；选中加黄铜圈）

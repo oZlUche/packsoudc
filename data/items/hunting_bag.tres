@@ -8,10 +8,6 @@
 [ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_lrupm"]
 
 [sub_resource type="Resource" id="Resource_r6vea"]
-script = ExtResource("2_dkcsg")
-amount = 2.0
-
-[sub_resource type="Resource" id="Resource_4mwbd"]
 script = ExtResource("6_lrupm")
 cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(0, 2), Vector2i(1, 2)])
 
@@ -25,9 +21,10 @@ display_names = {
 descriptions = {
 "en": ""
 }
-shape = SubResource("Resource_4mwbd")
+shape = SubResource("Resource_r6vea")
 rarity = 2
 material = "leather"
 is_bag = true
 bag_accept_tags = Array[StringName]([&"beast_part", &"flesh", &"bone", &"leather"])
-bag_mods = Array[ExtResource("2_dkcsg")]([SubResource("Resource_r6vea")])
+bag_value_mult = 1.5
+bag_weight_mult = 0.5
