@@ -16,7 +16,8 @@
   "tags": [
     "ingredient",
     "nature",
-    "plant"
+    "plant",
+    "plantable"
   ],
   "material": "herb"
 }
