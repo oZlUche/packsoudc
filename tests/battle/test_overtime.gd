@@ -68,7 +68,7 @@ static func run_shield_and_armor(t: TestCase) -> void:
 	var me := ctx.sides[0]
 	var hp0 := me.resources.current(BattleStats.RES_HP)
 	# 106：格挡只减直接伤害，所以这一下按「武器打来的」造包（deal 的最后一个参数）
-	DamageResolver.deal(ctx, me, _sec(16.0), DamageTypes.PHYSICAL, 1, 9, true)
+	DamageResolver.deal(ctx, me, _sec(16.0), DamageTypes.PHYSICAL, 1, 9, DamagePacket.Route.ATTACK)
 	t.eq(me.resources.current(BattleStats.RES_ARMOR), 0, "护甲吸掉 4")
 	t.eq(hp0 - me.resources.current(BattleStats.RES_HP), _sec(15.6), "(16 − 2 格挡) × 1.4 − 4 护甲 = 15.6")
 

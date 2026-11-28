@@ -434,7 +434,7 @@
 | 413 | [精英和首领多掉的那一件改成自带，删掉两条科技](413-elite-boss-extra-reward-built-in.md) | 落实规格，待落实，一点待作者定（11-28） |
 | 414 | [符文堆改成稀有资源点](414-rune-pile-rare-resource-node.md) | 落实规格，待落实，三点待作者定（11-28） |
 | 415 | [《远道而来》改成在撤离点和代表谈一次](415-pantheon-arrival-talk-at-extract.md) | 落实规格，待落实，三点待作者定（11-28） |
-| 416 | [材料倾向改成每局三选一（落地）](416-material-lean-pick-one-of-three.md) | 已落实（v9.80），三点待作者定（11-28） |
+| 416 | [材料倾向改成每局三选一（落地）](416-material-lean-pick-one-of-three.md) | 已落实（v9.81），三点待作者定（11-28） |
 
 ## 竞品与市场调查
 
