@@ -21,7 +21,7 @@ extends CombatEffect
 ## 反弹伤害的类型。默认 reflect —— 改成会招致反应的类型就要自己承担对轰风险
 @export var damage_type: StringName = DamageTypes.REFLECT
 
-## 作者 11-28：反伤不是武器打的，默认算**非直接**伤害（对方的格挡减不动它）。−1 默认非直接，0 / 1 强制
+## 作者 11-28 / 411：反伤的途径是**效果**，不是攻击（对方的格挡减不动它）。−1 / 0 效果，1 强制攻击
 @export var direct_override: int = -1
 
 
@@ -40,7 +40,7 @@ func apply(ctx: RuleContext) -> void:
 		return
 
 	var attacker := ctx.battle.sides[p.source_side]
-	DamageResolver.deal(ctx.battle, attacker, amount, damage_type, ctx.owner.side, ctx.source_uid(), direct_override == 1)
+	DamageResolver.deal(ctx.battle, attacker, amount, damage_type, ctx.owner.side, ctx.source_uid(), DamagePacket.Route.ATTACK if direct_override == 1 else DamagePacket.Route.EFFECT)
 
 
 func describe() -> String:

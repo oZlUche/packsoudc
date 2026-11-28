@@ -21,10 +21,15 @@ var source_side: int = -1
 var source_uid: int = 0
 ## 104：这一包是暴击（[DealDamage] 造包时掷的，raw 已经乘过暴击伤害）
 var crit: bool = false
-## 106 第八节（作者定）：这一包是不是**直接伤害** —— 看来源，武器（道具的规则）造成的是直接，
-## buff 造成的（灼烧、中毒、到期爆发）是非直接，套装 / 单位级规则也算非直接。
-## **格挡（加固 / 破绽）只对直接伤害生效**；造包的效果用 [method CombatEffect.direct_of] 填它
-var direct: bool = false
+## 411（作者 11-28）：这一包伤害的**途径**。攻击 = 武器（道具的规则）出手打的那一下（含附魔追加的）；
+## 持续伤害 = 状态每秒跳的；元素反应 = 反应当场打的；效果 = 其余的（反伤、神牌直接打的、【化刚为巧】补的、以血为代价）。
+## 造包的效果用 [method CombatEffect.route_of] 填它
+enum Route { ATTACK, DOT, REACTION, EFFECT }
+var route: int = Route.EFFECT
+## 106 第八节 → 411：**直接伤害 = 途径是攻击**，不再另设开关。格挡只对它生效
+var direct: bool:
+	get:
+		return route == Route.ATTACK
 ## 279：这一包是真实伤害（[member DealDamage.pure]）—— 和真实伤害类型（流血）一样跳过加成、护甲、受伤前、格挡与受到伤害轴
 var pure: bool = false
 ## 305（作者 2026-11-11 17:12）：穿透 —— 只跳过护甲吸收；火焰加成、受伤前效果、减伤、格挡、易伤照算
@@ -65,7 +70,7 @@ var deferred: int = 0
 
 static func create(
 	p_type: StringName, p_raw: int, p_victim: CombatantRuntime,
-	p_source_side: int = -1, p_source_uid: int = 0, p_direct: bool = false, is_penetration: bool = false
+	p_source_side: int = -1, p_source_uid: int = 0, p_route: int = Route.EFFECT, is_penetration: bool = false
 ) -> DamagePacket:
 	var p := DamagePacket.new()
 	p.type = p_type
@@ -73,9 +78,25 @@ static func create(
 	p.victim = p_victim
 	p.source_side = p_source_side
 	p.source_uid = p_source_uid
-	p.direct = p_direct
+	p.route = p_route
 	p.penetration = is_penetration
 	return p
+
+
+## 411：途径是攻击（= 直接伤害）
+func is_attack() -> bool:
+	return route == Route.ATTACK
+
+
+## 411：伤害事件 / 受伤前事件里的途径（旧日志没有 route，按 direct 推）
+static func route_of_event(e: BattleEvent) -> int:
+	if e.payload.has("route"):
+		return int(e.payload["route"])
+	return Route.ATTACK if e.get_bool(&"direct") else Route.EFFECT
+
+
+static func event_is_attack(e: BattleEvent) -> bool:
+	return route_of_event(e) == Route.ATTACK
 
 
 func victim_side() -> int:

@@ -94,7 +94,7 @@ func deal(ctx: RuleContext, type: StringName, extra_raw: int, mult: int = StatMa
 			dmg *= victim.stacks_of(per_target_stack)
 		if dmg <= 0:
 			continue
-		var packet := DamagePacket.create(type, dmg, victim, ctx.owner.side, ctx.source_uid(), direct_of(ctx, direct_override), penetration)
+		var packet := DamagePacket.create(type, dmg, victim, ctx.owner.side, ctx.source_uid(), route_of(ctx, direct_override), penetration)
 		packet.crit = crit
 		packet.pure = pure
 		DamageResolver.resolve(ctx.battle, packet)
@@ -108,7 +108,7 @@ static func true_hit(ctx: RuleContext, raw: int) -> void:
 	var foe := ctx.opponent()
 	if foe == null or foe.dead or raw <= 0:
 		return
-	var packet := DamagePacket.create(DamageTypes.PHYSICAL, raw, foe, ctx.owner.side, ctx.source_uid(), direct_of(ctx))
+	var packet := DamagePacket.create(DamageTypes.PHYSICAL, raw, foe, ctx.owner.side, ctx.source_uid(), route_of(ctx))
 	packet.pure = true
 	DamageResolver.resolve(ctx.battle, packet)
 
