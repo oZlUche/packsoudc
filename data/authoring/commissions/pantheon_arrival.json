@@ -7,11 +7,10 @@
   "faction": "pantheon",
   "stages": [
     {
-      "goal": "extract_runs",
-      "where": "carry",
-      "text": "在中途撤离点撤离",
+      "goal": "envoy_talk",
+      "text": "在撤离点和万神院的代表碰面",
       "texts": {
-        "en": "Extract at a midway extraction point"
+        "en": "Meet the envoy of the Senatus at an extraction point"
       }
     }
   ],

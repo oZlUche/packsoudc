@@ -29,7 +29,7 @@ const LABELS := {
 	"name": "名字", "names_by_lang": "别的语言的名字", "prefix": "前缀", "after": "再走几步", "lock": "锁什么", "bonus_pool": "额外效果池", "bonus_count": "抽几条",
 	"combat": "战斗", "adjacency": "邻接", "base_stats": "基础属性", "rules": "规则", "trigger": "触发", "cadence": "节奏", "costs": "消耗",
 	"use_haste": "受急速影响", "cooldown": "冷却", "resource_key": "资源", "damage_type": "伤害类型", "damage_stat": "伤害用的属性", "amount_stat": "数量改从属性取（留空 = 用上面的数量）",
-	"stat": "属性", "stat_scale": "属性系数", "direct_override": "直接伤害（−1 按来源定）", "armor_absorbable": "可被护甲吸收", "provokes": "招致反应", "on_self": "对自己", "same_side": "同一边",
+	"stat": "属性", "stat_scale": "属性系数", "direct_override": "算攻击（−1 按来源定）", "source_filter": "造成者", "route_filter": "途径", "armor_absorbable": "可被护甲吸收", "provokes": "招致反应", "on_self": "对自己", "same_side": "同一边",
 	"buff": "增益", "buff_id": "增益 id", "stacks": "叠层", "stackable": "可叠层（不限层）", "max_shares": "最多几份（0 = 不限）", "per_stack": "按叠层", "duration_sec": "持续秒数",
 	"by_self": "只认本方施加", "from": "转化前", "to": "转化成", "ratio": "换算比例", "keep_from": "保留原状态",     # 130
 	"source_tags": "只听带这些标签的", "full": "回满", "crit_only": "只在暴击时", "receive_rules": "受益规则", "min_percent": "至少百分之", "max_percent": "至多百分之",
@@ -142,6 +142,7 @@ const ENUM_LABELS := {
 	"OWN": "自己的", "OTHER": "别人的", "ALLY": "同伴", "DEALT": "打出的", "TAKEN": "受到的", "BELOW": "降到以下", "ABOVE": "涨到以上",     # 132
 	"ADD": "加算", "MULT": "乘算",     # 133
 	"PREBATTLE": "战前准备屏",     # 147
+	"ENEMY": "敌人", "NONE": "无来源", "DEFAULT": "默认", "ATTACK": "攻击", "DOT": "持续伤害", "REACTION": "元素反应", "EFFECT": "效果",     # 411：造成者 / 途径
 	"tier": "按阶", "active": "激活即", "scaled": "按信力",     # 111：信仰加成的生效方式（字符串枚举，值是小写原文）
 	"none": "不锁", "item": "锁这件", "bag": "连包一起锁",     # 207：生长每阶锁什么
 	"kind": "类别", "element": "属性", "source": "本源", "affiliation": "归属", "internal": "内部",     # 171 / 250：标签大类

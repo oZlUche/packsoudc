@@ -210,11 +210,11 @@ static func run_pure(t: TestCase) -> void:
 	S._start(ctx)
 	var foe := ctx.sides[1]
 	foe.shift_axis(StatAxes.DAMAGE_TAKEN, 10)     # 易伤 10 层
-	DamageResolver.deal(ctx, foe, StatMath.from_float(10.0), DamageTypes.BLEED, 0, 1, true)
+	DamageResolver.deal(ctx, foe, StatMath.from_float(10.0), DamageTypes.BLEED, 0, 1, DamagePacket.Route.ATTACK)
 	t.eq(S._hp(ctx, 1), 90, "流血 10 点：护甲、受伤前减半、格挡、易伤都不动它")
 	t.eq(StatMath.to_int(foe.resources.current(BattleStats.RES_ARMOR)), 30, "护甲没扣")
 	var hp0 := S._hp(ctx, 1)
-	DamageResolver.deal(ctx, foe, StatMath.from_float(40.0), DamageTypes.POISON, 0, 1, true)
+	DamageResolver.deal(ctx, foe, StatMath.from_float(40.0), DamageTypes.POISON, 0, 1, DamagePacket.Route.ATTACK)
 	t.check(S._hp(ctx, 1) != hp0 - 40, "对照：同样是不吃护甲的中毒，照常被减半 / 格挡 / 易伤改动")
 
 
