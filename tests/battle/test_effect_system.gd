@@ -580,7 +580,7 @@ static func run_event_index(t: TestCase) -> void:
 	t.eq(ctx.subscribers_of(BattleEvent.DAMAGE).size(), 1, "索引里有 1 条订阅")
 
 	var before := StatMath.to_int(ctx.sides[1].resources.current(BattleStats.RES_HP))
-	ctx.emit(BattleEvent.DAMAGE, 0, {"source_side": 1, "type": DamageTypes.PHYSICAL, "amount": StatMath.from_float(5.0), "provokes": true})
+	ctx.emit(BattleEvent.DAMAGE, 0, {"source_side": 1, "type": DamageTypes.PHYSICAL, "amount": StatMath.from_float(5.0), "provokes": true, "route": DamagePacket.Route.ATTACK})
 	ctx.drain()
 	t.eq(StatMath.to_int(ctx.sides[1].resources.current(BattleStats.RES_HP)), before - 1,
 		"buff 的规则确实被派发到了")
@@ -594,7 +594,7 @@ static func run_event_index(t: TestCase) -> void:
 	t.eq(ctx.subscribers_of(BattleEvent.DAMAGE).size(), 0, "不再有订阅者")
 
 	var after_removal := StatMath.to_int(ctx.sides[1].resources.current(BattleStats.RES_HP))
-	ctx.emit(BattleEvent.DAMAGE, 0, {"source_side": 1, "type": DamageTypes.PHYSICAL, "amount": StatMath.from_float(5.0), "provokes": true})
+	ctx.emit(BattleEvent.DAMAGE, 0, {"source_side": 1, "type": DamageTypes.PHYSICAL, "amount": StatMath.from_float(5.0), "provokes": true, "route": DamagePacket.Route.ATTACK})
 	ctx.drain()
 	t.eq(StatMath.to_int(ctx.sides[1].resources.current(BattleStats.RES_HP)), after_removal,
 		"已移除的规则绝不能再触发")

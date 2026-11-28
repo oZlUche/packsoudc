@@ -52,16 +52,18 @@ static func side_sign(target: Target) -> float:
 	return 0.0
 
 
-## 这一包伤害算不算「直接伤害」（106 第八节，作者定）。
+## 这一包伤害的途径（411，作者 11-28；前身是 106 第八节的「直接伤害」）。
 ##
-## 按**来源**定，不按伤害类型：规则属于某件道具（武器出手触发的）→ 直接；
-## 规则来自 buff（灼烧、中毒、到期爆发）→ 非直接；套装 / 单位级规则（没有来源道具）→ 非直接。
-## 格挡（加固 / 破绽）只减直接伤害。
-## [param override] 是效果上的「另行说明」口子：−1 按来源默认，0 / 1 强制。
-static func direct_of(ctx: RuleContext, override: int = -1) -> bool:
+## 按**来源**定，不按伤害类型：规则属于某件道具（武器出手触发的）→ 攻击；
+## 规则来自 buff（灼烧、中毒、到期爆发）→ 持续伤害；套装 / 单位级规则（没有来源道具）→ 效果。
+## 元素反应那一下由结算管线认（[member BattleContext.reacting]）。格挡只减攻击。
+## [param override] 是效果上的「另行说明」口子：−1 按来源默认，1 强制攻击，0 强制效果。
+static func route_of(ctx: RuleContext, override: int = -1) -> int:
 	if override >= 0:
-		return override != 0
-	return ctx.source_buff() == null and ctx.source_uid() != 0
+		return DamagePacket.Route.ATTACK if override != 0 else DamagePacket.Route.EFFECT
+	if ctx.source_buff() != null:
+		return DamagePacket.Route.DOT
+	return DamagePacket.Route.ATTACK if ctx.source_uid() != 0 else DamagePacket.Route.EFFECT
 
 
 ## 按 target 解出实际作用对象
