@@ -75,7 +75,7 @@ func apply(ctx: RuleContext) -> void:
 		BattleEvent.DAMAGE:
 			if foe == null or foe.dead or buff_def() == null:
 				return
-			if e.get_int(&"source_side", -1) != ctx.owner.side or e.side == ctx.owner.side or e.get_int(&"uid") == 0 or not e.get_bool(&"direct"):
+			if e.get_int(&"source_side", -1) != ctx.owner.side or e.side == ctx.owner.side or e.get_int(&"uid") == 0 or not DamagePacket.event_is_attack(e):
 				return
 			if e.get_bool(&"cancelled") or e.get_int(&"amount") <= 0:
 				return
