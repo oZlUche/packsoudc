@@ -54,7 +54,7 @@ effects = Array[ExtResource("5_jrp6j")]([SubResource("Resource_itrkt")])
 
 [sub_resource type="Resource" id="Resource_ykr4g"]
 script = ExtResource("10_7a2sw")
-grant_cells = Array[Vector2i]([Vector2i(0, -1), Vector2i(0, 2)])
+grant_cells = Array[Vector2i]([Vector2i(0, -1), Vector2i(0, -2), Vector2i(0, 2), Vector2i(0, 3)])
 grant_filter = Array[StringName]([&"weapon"])
 grant_rules = Array[ExtResource("2_ihfgt")]([SubResource("Resource_rxkcy")])
 
