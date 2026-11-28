@@ -44,6 +44,8 @@ var lore: Lore = null
 var balance: int = 0
 ## 作者 11-26 日神【众星】：星辰换的钱，不论胜负都进局外（不算在 [member balance] 里）
 var star_funds: int = 0
+## 作者 11-28（确认台 152 选 B）：这一局掉的券（道具 id → 张数），不论胜负都进局外的券夹
+var tickets: Dictionary = {}
 ## 背出去的：撤离时棋盘上的全部（含包）。战败为空
 var carried: Array[ItemInstance] = []
 ## 棋盘多大（带回局外时原样重建）
@@ -119,6 +121,9 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 	r.bounty = int(state.tally.get("bounty", 0))     # 319
 	r.shop_refreshes = int(state.tally.get("shop_refresh", 0))
 	r.shop_refresh_coins = int(state.tally.get("shop_refresh_coins", 0))
+	for key in state.tally:
+		if String(key).begins_with(NodeEvents.TICKET_TALLY) and int(state.tally[key]) > 0:
+			r.tickets[String(key).trim_prefix(NodeEvents.TICKET_TALLY)] = int(state.tally[key])
 	r.lore = state.lore
 	r.board_size = state.board.size if state.board != null else Vector2i.ZERO
 	r.boss_cleared = state.boss_cleared
