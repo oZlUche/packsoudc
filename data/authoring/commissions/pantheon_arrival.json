@@ -8,9 +8,10 @@
   "stages": [
     {
       "goal": "envoy_talk",
-      "text": "在撤离点和万神院的代表碰面",
+      "where": "carry",
+      "text": "在撤离点和万神院的代表碰面（要撤离）",
       "texts": {
-        "en": "Meet the envoy of the Senatus at an extraction point"
+        "en": "Meet the envoy of the Senatus at an extraction point (extract to count)"
       }
     }
   ],
