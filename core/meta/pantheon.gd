@@ -72,14 +72,14 @@ static func gods(faith_defs: Dictionary = {}) -> Array[StringName]:
 
 
 ## 这座神殿悬浮窗那一句（作者写；没写 = 空）
-static func blurb(faith_id: StringName) -> String:
+static func blurb(faith_id: StringName, lang: String = "") -> String:
 	var f := faction()
 	if f == null:
 		return ""
 	for t in f.temples:
 		var row := t as Dictionary
 		if StringName(String(row.get("god", ""))) == faith_id:
-			return Names.pick(row.get("blurbs", {}) if row.get("blurbs", null) is Dictionary else {}, String(row.get("blurb", "")))
+			return Names.pick(row.get("blurbs", {}) if row.get("blurbs", null) is Dictionary else {}, String(row.get("blurb", "")), lang)
 	return ""
 
 

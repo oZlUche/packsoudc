@@ -93,7 +93,9 @@ static func run_content(t: TestCase) -> void:
 	t.check(not Commissions.GOALS.has(&"extract_runs"), "旧的「撤离一次」目标删了")
 	t.eq(Pantheon.gods(FaithDef.load_all()), [&"brute", &"nature", &"sun", &"skill", &"hunt", &"earth"] as Array[StringName], "六座神殿，新教不列")
 	t.eq([&"brute", &"nature", &"sun", &"skill", &"hunt", &"earth"].map(func(g: StringName) -> bool: return Pantheon.temple_ready(g)), [true, true, true, true, false, true], "牌表写好的五位能解锁；狩猎还没落成")
-	t.eq([Pantheon.blurb(&"brute"), Pantheon.blurb(&"sun"), Pantheon.blurb(&"nature")], ["热衷战斗、牺牲与鲜血之神", "祂掌管昼与夜，构筑天地的秩序", ""], "悬浮窗：作者给的两句，其余留空")
+	t.eq([Pantheon.blurb(&"brute"), Pantheon.blurb(&"sun")], ["热衷战斗、牺牲与鲜血之神", "祂掌管昼与夜，构筑天地的秩序"], "悬浮窗：作者给的两句")
+	for g in [&"brute", &"sun", &"nature", &"earth", &"skill", &"hunt"]:
+		t.check(Pantheon.blurb(g) != "" and Pantheon.blurb(g, "en") != "", "%s 有一句中英文（作者 11-28：六位都写）" % g)
 	t.eq(Commissions.nodes_of(f).filter(func(n: Dictionary) -> bool: return StringName(String(n.get("effect", ""))) == Pantheon.EFFECT_TEMPLE).map(func(n: Dictionary) -> int: return int(n["rep"])), [0], "直接给解锁机会的节点只有 0 点")
 	var grants := Commissions.of_faction(Pantheon.FACTION).filter(func(d: CommissionDef) -> bool: return d.grants == Pantheon.GRANT_TEMPLE)
 	t.eq(grants.map(func(d: CommissionDef) -> int: return Commissions.required_rep(d)), [25, 50, 100, 125, 150], "25 / 50 / 100 / 125 / 150 各一份给解锁机会的委托")
@@ -457,6 +459,7 @@ static func run_pick_panel(t: TestCase) -> void:
 	t.check(nature != null and (nature.find_child("Name", true, false) as Label).text == UiText.t("pantheon.unknown"), "没解锁的写？？？？")
 	t.check(nature != null and (nature.find_child("Image", true, false) as TextureRect).texture == null, "不露神像")
 	t.check(not pick.choose(&"nature") and got.is_empty(), "点不了")
+	t.eq((pick.find_child("Shrine_brute", true, false) as Control).tooltip_text, Pantheon.blurb(&"brute"), "选神界面的神龛：悬浮窗和神殿页同一句")
 	t.check(not pick.choose(&"skill") and got.is_empty(), "技巧之神没解锁，点不了")
 	t.check(pick.choose(&"brute") and got == [&"brute"] and f.meta.pantheon_choice == &"brute", "选蛮神")
 	t.check(pick.choose(&"") and f.meta.pantheon_choice == &"", "选无信者")
