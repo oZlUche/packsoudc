@@ -439,11 +439,14 @@ func _set_pop(p: float) -> void:
 
 
 ## 339：飘字的时长按回放倍速缩短（[param time_scale] = 1 / 倍速），有下限，再短就看不清
-const POPUP_SEC := 0.9
-const POPUP_MIN_SEC := 0.3
+## 作者 11-28：伤害字停得再久些，四倍速下也至少 0.5 秒 —— 一倍 1.2 秒、下限 0.6 秒（2 倍起都是 0.6）
+const POPUP_SEC := 1.2
+const POPUP_MIN_SEC := 0.6
 const POPUP_FADE_AT := 0.25 / 0.9
 const REACTION_SEC := 1.2
 const REACTION_MIN_SEC := 0.5
+## 作者 11-28：反应名不总在同一处 —— 以面板中线、三成高处为中心，左右、上下各随机错开这么多（大体范围不变）
+const REACTION_JITTER := Vector2(48, 14)
 ## 339：暴击出现时先放大再弹回
 const CRIT_PUNCH := 1.3
 const CRIT_PUNCH_SEC := 0.12
@@ -495,10 +498,14 @@ func popup_text(text: String, color: Color, time_scale: float = 1.0, mix: Array 
 	l.text = text
 	l.label_settings = _popup_settings(UiTheme.sz(26), color, UiTheme.OUTLINE_SIZE * 3)
 	l.set_meta(&"exempt_bare_text", "effect")     # 226 守门：战斗飘字是画面效果，不是一行字
-	l.position = Vector2(size.x * 0.5 - 30.0, size.y * 0.3)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(l)
 	l.reset_size()
+	var x := size.x * 0.5 - l.size.x * 0.5 + randf_range(-REACTION_JITTER.x, REACTION_JITTER.x)
+	l.position = Vector2(
+		clampf(x, PAD, maxf(PAD, size.x - PAD - l.size.x)),
+		size.y * 0.3 + randf_range(-REACTION_JITTER.y, REACTION_JITTER.y)
+	)
 	_apply_gradient(l, mix)
 	var span := maxf(REACTION_MIN_SEC, REACTION_SEC * time_scale)
 	var tw := _track(create_tween())
