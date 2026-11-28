@@ -1,0 +1,18 @@
+NS1044 放进仓库：山药 true、山梨 true
+NS1044 放进食材仓库：山药 true
+NS1044 可播种标签：山药 true、山梨 true、短剑 false
+NS1044 先点掉弹窗：Arrival
+NS1044 先点掉弹窗：Arrival2
+NS1044 药材栏：Rope hemp【Sow】亮；Bitterleaf【Sow】灰「No Dried Herbs in the warehouse」；nursery.crop_datura_flower【Sow】灰「No Datura Flower in the warehouse」
+NS1044 主食栏：Sour Wheat【Sow】亮；Black Beans【Sow】灰「No Black Beans in the warehouse」；Mountain Yam【Sow】亮；Sack of Brown Rice【Sow】灰「No Sack of Brown Rice in the warehouse」；Big Pumpkin【Sow】灰「No Big Pumpkin in the warehouse」；Coarse Wheat Sheaf【Sow】灰「No Coarse Wheat Sheaf in the warehouse」
+NS1044 山药 仓库 1、食材仓库 1
+NS1044 点山药【种下】后：地里 1 株；山药 仓库 0、食材仓库 1；纸条：Sour Wheat【Sow】亮；Black Beans【Sow】灰「No Black Beans in the warehouse」；Mountain Yam【Sow】亮；Sack of Brown Rice【Sow】灰「No Sack of Brown Rice in the warehouse」；Big Pumpkin【Sow】灰「No Big Pumpkin in the warehouse」；Coarse Wheat Sheaf【Sow】灰「No Coarse Wheat Sheaf in the warehouse」
+NS1044 再点一次山药【种下】（应扣下一件）
+NS1044 　　键 亮
+NS1044 第二次后：地里 2 株；山药 仓库 0、食材仓库 0；纸条：Sour Wheat【Sow】亮；Black Beans【Sow】灰「No Black Beans in the warehouse」；Mountain Yam【Sow】灰「No Mountain Yam in the warehouse」；Sack of Brown Rice【Sow】灰「No Sack of Brown Rice in the warehouse」；Big Pumpkin【Sow】灰「No Big Pumpkin in the warehouse」；Coarse Wheat Sheaf【Sow】灰「No Coarse Wheat Sheaf in the warehouse」
+NS1044 水果栏：Wild Berries【Sow】亮；Mountain Pear【Sow】亮；Honeydew【Sow】灰「No Honeydew in the warehouse」；Red Berry Cluster【Sow】灰「No Red Berry Cluster in the warehouse」；Honey Pomelo【Sow】灰「No Honey Pomelo in the warehouse」
+NS1044 拖山梨：仓库 (1221.0, 150.0) → 地里格 (2, 0)（(511.0, 116.0)）
+NS1044 松手后：山梨在地里 true（格 (2, 0)）；还在仓库 false；在生长 { "crop": "mountain_pear", "left": 3 }；地里 3 株；纸条：Wild Berries【Sow】亮；Mountain Pear【Sow】灰「No Mountain Pear in the warehouse」；Honeydew【Sow】灰「No Honeydew in the warehouse」；Red Berry Cluster【Sow】灰「No Red Berry Cluster in the warehouse」；Honey Pomelo【Sow】灰「No Honey Pomelo in the warehouse」
+NS1044 往外拖种下的山梨后：还在地里 true；仓库里 false
+NS1044 拖短剑进地后：地里有它 false；仓库里有它 true
+NS1044 完 bad=0

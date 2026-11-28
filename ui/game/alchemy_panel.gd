@@ -215,6 +215,7 @@ func _build() -> void:
 	row.add_child(auto_btn)
 	go_btn = UiTheme.make_stone_button(UiText.t("alchemy.go"), press_go, true, Vector2(140, 52), 20)
 	go_btn.name = "AlchemyGo"
+	RightCancel.bind(go_btn, disarm)     # 409 第 2 条：等第二下时右键 = 立刻回弹
 	row.add_child(go_btn)
 	col.add_child(row)
 
@@ -357,6 +358,14 @@ func press_go() -> Dictionary:
 	refresh()
 	changed.emit()
 	return got
+
+
+## 409 第 2 条：不等了，马上回弹。返回原来是不是在等
+func disarm() -> bool:
+	if confirm_left <= 0.0:
+		return false
+	_reset_confirm()
+	return true
 
 
 func _process(delta: float) -> void:

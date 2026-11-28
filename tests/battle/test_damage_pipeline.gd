@@ -444,7 +444,7 @@ static func run_reflect_details(t: TestCase) -> void:
 	t.eq(_shield(ctx2, 1), 0, "护甲吃掉 12")
 	t.eq(_hp(ctx2, 0), 90, "弹原本 20 的一半 = 10")
 
-	# 反伤本身会被对方的格挡减免 —— 它是一包普通伤害，走完整管线
+	# 作者 11-28：反伤不是武器打的，是非直接伤害，对方的格挡减不动它
 	var ctx3 := H._battle(
 		H._spec(200.0, [
 			H._compiled(1, "gun", {"block": 3.0}, []),
@@ -453,7 +453,7 @@ static func run_reflect_details(t: TestCase) -> void:
 		H._spec(200.0, [H._compiled(2, "thorns", {}, [_before_rule(thorns)])])
 	)
 	_start(ctx3)
-	t.eq(_hp(ctx3, 0), 193, "弹回 10，被攻击方自己的 3 点格挡挡掉 3")
+	t.eq(_hp(ctx3, 0), 190, "弹回 10，攻击方的 3 点格挡挡不住（反伤非直接）")
 
 
 ## 106 第八节（作者定）：直接 / 非直接看**来源** —— 武器造成的是直接（吃格挡），buff 造成的不是（不吃）。
