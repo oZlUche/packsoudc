@@ -16,6 +16,8 @@ text = "背包：拖着一件按 {key:Q} 或滚轮下滚逆时针转，按 {key:
 
 确认键（{key:Enter} / {key:Space}）：战前 = 开战；回放里 {key:Space} 播 / 停，{key:Enter} 跳到结尾、再按继续；战利品 = 全部拾取，拿空了再按关掉；结算 = 继续。事件与营地按 {key:1}–{key:9} 选选项。
 
+左键按着还没松时右键 = 这一下不算：按钮不按、框不选、地图和窗口弹回原处、滑条回原值。「再点一次」的键上右键 = 不点了。
+
 {key:Esc} 返回或收起，{key:F11} 切全屏。"
 texts = {
 "en": "Pack: while dragging, press {key:Q} or scroll down to rotate counterclockwise, press {key:E} or scroll up to rotate clockwise; right-click or {key:Esc} puts it back. Hold {key:Alt} to hide tooltips for a moment. Hold {key:Ctrl} and click an item inside a Bag to pick up the whole Bag. Hold the left button on an empty cell and drag a box to select several items (hold {key:Shift} to start one on a Bag's empty space too); drag any selected item to move them all together.
@@ -23,6 +25,8 @@ texts = {
 Map: hold the left or middle mouse button to drag the map, scroll to zoom; {key:B} opens the Pack, {key:N} reopens this node, {key:F} fits the whole map, {key:1} zooms to actual size, {key:Space} centers on you (hold to follow), {key:Esc} opens the pause menu.
 
 Confirm ({key:Enter} / {key:Space}): before battle = Fight; in the replay {key:Space} plays / pauses and {key:Enter} jumps to the end, then continues; loot = Take all, then closes once empty; results = Continue. In events and camps, {key:1}–{key:9} pick an option.
+
+While the left button is still held, a right-click undoes that press: the button is not pressed, the box selects nothing, the map or window snaps back and a slider returns to its value. Right-click a button that says \"Click again\" to back out.
 
 {key:Esc} goes back or minimizes, {key:F11} toggles fullscreen."
 }

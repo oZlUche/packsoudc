@@ -86,7 +86,7 @@ func refresh() -> void:
 ## 作物名（355：食材作物就叫收成的名字）
 func crop_name(crop: StringName) -> String:
 	var spec: Dictionary = Nursery.CROPS.get(crop, {})
-	if spec.has("food"):
+	if spec.has("food") or StringName(spec.get("product", &"")) == crop:     # 种苗就是收成的（曼陀罗花）也叫收成的名字
 		var d := _def(StringName(spec.get("product", &"")))
 		return Names.of(d) if d != null else String(crop)
 	return UiText.t("nursery.crop_" + String(crop))

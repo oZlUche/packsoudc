@@ -26,6 +26,8 @@ var in_bar: bool = false
 var _text: Label
 var _drag_from: Vector2 = Vector2.ZERO
 var _dragging: bool = false
+## 409：按下时在哪（拖着时右键回这里）
+var _pos_from: Vector2 = Vector2.ZERO
 
 
 func _init() -> void:
@@ -211,6 +213,14 @@ func _sync_visible() -> void:
 
 
 #region 摆读数
+## 409 第 9 条：编辑时拖着取消 —— 回到按下时的位置，不落位
+func cancel_drag() -> void:
+	if not _dragging:
+		return
+	_dragging = false
+	global_position = _pos_from
+
+
 func _gui_input(event: InputEvent) -> void:
 	if not editing or host == null:
 		return
@@ -220,8 +230,12 @@ func _gui_input(event: InputEvent) -> void:
 			MOUSE_BUTTON_LEFT:
 				_dragging = true
 				_drag_from = get_global_mouse_position() - global_position
+				_pos_from = global_position
 			MOUSE_BUTTON_RIGHT:
-				host.toggle_shown(self)
+				if _dragging:
+					cancel_drag()     # 409 第 9 条：拖着时右键 = 回原位（不切显隐）
+				else:
+					host.toggle_shown(self)
 			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
 				host.toggle_tier(self)
 		accept_event()
