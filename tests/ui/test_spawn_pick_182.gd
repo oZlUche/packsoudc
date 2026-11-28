@@ -96,11 +96,8 @@ static func frame_pick_on_page_3(t: TestCase, root: Window) -> void:
 			style = String(r.get("style", ""))
 	var rt := RouteStyle.player_text(StringName(style))
 	t.check(not rt.is_empty(), "这条路线有给玩家的名字（%s）" % style)
-	var dir: StringName = setup.spawn_biases().get(a, MaterialBias.NONE)
-	if dir == MaterialBias.NONE:
-		t.check(texts.has("出生点·" + String(rt.get("name", ""))), "标题「出生点·路线名」")
-	else:
-		t.check(texts.any(func(x: String) -> bool: return x.contains("这一局搜索更容易出")), "有偏向：写偏向那句")
+	t.check(texts.has("出生点·" + String(rt.get("name", ""))), "标题「出生点·路线名」")
+	t.check(not texts.any(func(x: String) -> bool: return x.contains("这一局搜索更容易出")), "作者 11-28：出生点不再带偏向")
 	t.check(texts.has(String(rt.get("text", ""))), "路线特点那一句")
 	t.check(not texts.any(func(x: String) -> bool: return x.contains("点别处") or x.contains("挑一个入口")), "旧的两句小字去掉")
 	t.check(not texts.any(func(x: String) -> bool: return x.contains("风险")), "路线风险 / 收益跟着地图屏一起藏着")

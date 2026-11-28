@@ -1,0 +1,18 @@
+CS1043 没进委托页时小键露着：true
+CS1043 左列委托小键：[Story] / [Notice Board] / [Factions]；露着 true
+CS1043 进委托页：子页 story；按下 Story=按 Notice Board=· Factions=·
+CS1043 查了 3 处，没有溢出
+CS1043 点左列告示栏：子页 regular；按下 Story=· Notice Board=按 Factions=·
+CS1043 点左列阵营：子页 reputation；按下 Story=· Notice Board=· Factions=按
+CS1043 页里上排键：Story
+CS1043 点页里上排【Story】：子页 story；左列按下 Story=按 Notice Board=· Factions=·
+CS1043 点页里上排告示栏：子页 regular；左列按下 Story=· Notice Board=按 Factions=·
+CS1043 回出征页：委托小键露着 false
+CS1043 红点（还没礼）：委托键 无，阵营小键 无；gifts_due_total 0
+CS1043 红点（测试辅助加声望后）：委托键 1，阵营小键 1；gifts_due_total 1
+CS1043 再进委托页：子页 regular（记着上次的）；按下 Story=· Notice Board=按 Factions=·
+CS1043 阵营页圆章：Node_inquiry
+CS1043 悬浮窗：10 · Commissions / Inquiry commissions and the permit open / Reached；框 [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+CS1043 查了 15 处，没有溢出
+CS1043 移开后悬浮窗还在：false
+CS1043 DONE

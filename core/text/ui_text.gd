@@ -914,7 +914,6 @@ const TEXT := {
 	"nursery.group_fruit": {"zh": "水果", "en": "Fruit"},
 	"nursery.bonus": {"zh": "偶尔多收 %s", "en": "Sometimes also %s"},
 	"nursery.ripe_n": {"zh": "熟了 %d 株", "en": "%d plants ripe"},
-	"bias.spawn_title": {"zh": "%s · 偏%s", "en": "%s · %s"},     # 383 第七节
 	"bias.spawn_line": {"zh": "这一局搜索更容易出%s", "en": "Searches this run turn up more %s"},
 	"bias.dir_none": {"zh": "无倾向", "en": "No focus"},
 	"bias.dir_mineral": {"zh": "矿物", "en": "Minerals"},
