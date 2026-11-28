@@ -930,6 +930,7 @@ const TEXT := {
 	"setup.preset_no_ticket": {"zh": "没有【%s】", "en": "No %s"},
 	"setup.preset_poor": {"zh": "[coin_short]", "en": "[coin_short]"},
 	"setup.summary_preset": {"zh": "预设：%s", "en": "Preset: %s"},
+	"setup.load_head": {"zh": "负重 %d / %d", "en": "Load %d / %d"},     # 作者 11-28 选 B：负重条上方那行
 	"setup.load": {"zh": "负重 %d / %d　%s%s", "en": "Load %d / %d · %s%s"},
 	"setup.no_brought_back": {"zh": "这一章不许把带回来的东西带进去", "en": "This chapter doesn't let you bring in what you carried back"},
 	"setup.no_room_bag": {"zh": "包里没有空间放「%s」", "en": "No room in your bags for \"%s\""},
