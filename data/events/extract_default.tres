@@ -82,20 +82,42 @@ requires = Array[ExtResource("4_w51j2")]([SubResource("Resource_y8ubk")])
 outcomes = Array[ExtResource("2_jfcj4")]([SubResource("Resource_fl7uj"), SubResource("Resource_hitbh")])
 
 [sub_resource type="Resource" id="Resource_a8c44"]
-script = ExtResource("10_ochjq")
+script = ExtResource("7_tvd86")
+action = &"talk"
 
 [sub_resource type="Resource" id="Resource_c63wr"]
-script = ExtResource("11_71wbr")
+script = ExtResource("8_axfa7")
+event = &"pantheon_envoy"
 
 [sub_resource type="Resource" id="Resource_xla8e"]
+script = ExtResource("9_4tn1y")
+action = &"talk"
+
+[sub_resource type="Resource" id="Resource_jea1e"]
+script = ExtResource("1_vwjvj")
+label = "接应万神院的代表"
+labels = {
+"en": "Meet the Senatus envoy"
+}
+hide_when_locked = true
+requires = Array[ExtResource("4_w51j2")]([SubResource("Resource_xla8e")])
+outcomes = Array[ExtResource("2_jfcj4")]([SubResource("Resource_a8c44"), SubResource("Resource_c63wr")])
+
+[sub_resource type="Resource" id="Resource_cnd5v"]
+script = ExtResource("10_ochjq")
+
+[sub_resource type="Resource" id="Resource_32il6"]
+script = ExtResource("11_71wbr")
+
+[sub_resource type="Resource" id="Resource_x6mp1"]
 script = ExtResource("1_vwjvj")
 label = "托付"
 labels = {
 "en": "Entrust"
 }
 hide_when_locked = true
-requires = Array[ExtResource("4_w51j2")]([SubResource("Resource_c63wr")])
-outcomes = Array[ExtResource("2_jfcj4")]([SubResource("Resource_a8c44")])
+requires = Array[ExtResource("4_w51j2")]([SubResource("Resource_32il6")])
+outcomes = Array[ExtResource("2_jfcj4")]([SubResource("Resource_cnd5v")])
 
 [resource]
 script = ExtResource("12_rev5h")
@@ -108,4 +130,4 @@ text = "能出去的地方。{c:warn}撤了这一局就结束{/c}：棋盘上的
 texts = {
 "en": "A way out. {c:warn}Extract and this run ends{/c}: what's on your board goes back to the {zone:仓库} and your bags to the Bag Rack, what's on the {zone:地上} stays here, and your coins come with you.{extract_fee_line}"
 }
-options = Array[ExtResource("1_vwjvj")]([SubResource("Resource_g7y8s"), SubResource("Resource_a7itg"), SubResource("Resource_8uxa1"), SubResource("Resource_7ughn"), SubResource("Resource_xla8e")])
+options = Array[ExtResource("1_vwjvj")]([SubResource("Resource_g7y8s"), SubResource("Resource_a7itg"), SubResource("Resource_8uxa1"), SubResource("Resource_7ughn"), SubResource("Resource_jea1e"), SubResource("Resource_x6mp1")])

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_6q14n"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_i35yu"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/next_event.gd" id="3_xcgqg"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_ais1o"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="5_g1pq5"]
+
+[sub_resource type="Resource" id="Resource_ewa8x"]
+script = ExtResource("3_xcgqg")
+event = &"extract_default"
+
+[sub_resource type="Resource" id="Resource_7t21d"]
+script = ExtResource("1_6q14n")
+label = "返回"
+labels = {
+"en": "Back"
+}
+outcomes = Array[ExtResource("2_i35yu")]([SubResource("Resource_ewa8x")])
+
+[resource]
+script = ExtResource("5_g1pq5")
+id = &"pantheon_envoy"
+title = "万神院的代表"
+titles = {
+"en": "Envoy of the Senatus"
+}
+text = "「我们是万神院的人，从很远的地方来。诸神的祭司想在这一带找个落脚的地方，听说你的营地守得住。你回营地以后，我们就跟过去，在那儿搭起神殿。」"
+texts = {
+"en": "\"We are of the Senatus Panthei, and we have come a long way. The priests of the gods seek a foothold in these lands, and word is that your camp holds firm. When you return to camp, we will follow and raise a temple there.\""
+}
+options = Array[ExtResource("1_6q14n")]([SubResource("Resource_7t21d")])

@@ -36,7 +36,7 @@ static func run_penetration(t: TestCase) -> void:
 	P._run(ctx)
 	t.eq(P._shield(ctx, 1), 30, "护甲不动")
 	t.eq(P._hp(ctx, 1), 85, "格挡照挡 5，15 见血")
-	var pk := DamagePacket.create(DamageTypes.PHYSICAL, 10, null, -1, 0, true, true)
+	var pk := DamagePacket.create(DamageTypes.PHYSICAL, 10, null, -1, 0, DamagePacket.Route.ATTACK, true)
 	t.check(pk.penetration and pk.direct, "接口参数：直接 + 穿透")
 	t.eq(DamagePacket.create(DamageTypes.PHYSICAL, 10, null).penetration, false, "默认不穿透")
 

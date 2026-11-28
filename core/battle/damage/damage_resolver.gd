@@ -27,6 +27,12 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 		return 0
 	var victim := packet.victim
 	var td := packet.def()
+	# 411：元素反应当场打的那一下（反应效果没有来源道具）记成「元素反应」途径
+	if ctx.reacting > 0 and ctx.reaction != &"" and packet.source_uid == 0 and packet.route == DamagePacket.Route.EFFECT:
+		packet.route = DamagePacket.Route.REACTION
+	# 411（作者 11-28 确认台 130. B）：持续伤害的造成者算「无来源」，不记在任何一方名下
+	if packet.route == DamagePacket.Route.DOT:
+		packet.source_side = -1
 	if victim.dead:
 		return 0     # 087：倒下的不再受伤也不再被治（倒下是终局）
 	# 117：内部日志要「原始值 → 每一级 → 实际扣血」，进管线前先记下起点
@@ -39,8 +45,8 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 	var pure := td.pure or packet.pure     # 279：武器的「其中 N 点真实伤害」
 	if packet.raw > 0 and packet.type == DamageTypes.FIRE and not pure:
 		var attacker := _side_of(ctx, packet.source_side)
-		if not packet.direct and attacker == victim:
-			attacker = ctx.opponent_of(victim)     # 175 补充四：身上的灼伤 / 燃血跳的火伤（非直接、主人是挨打的自己），按对手（施加方）的火焰加成
+		if packet.route == DamagePacket.Route.DOT:
+			attacker = ctx.opponent_of(victim)     # 175 补充四 / 411：持续伤害无来源，乘区按挨打者的对手算（灼伤吃对手的【炽烈】）
 		if attacker != null:
 			var boost := attacker.axis_factor(StatAxes.FIRE_DAMAGE)
 			if boost != StatMath.ONE:
@@ -93,7 +99,7 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 	# buff 造成的灼烧 / 中毒 / 流血不吃格挡 —— 按来源判，不再按伤害类型的护甲列。
 	# 格挡为负（破绽）时倒贴：10 点打成 13（作者定），所以负值不走 min。
 	# 153：这里读到的已经是「最高那面盾 + 加固 / 破绽」（[CombatantRuntime]），几面盾不相加
-	if amount > 0 and packet.direct and not pure:
+	if amount > 0 and packet.is_attack() and not pure:
 		var block := victim.stat(BattleStats.BLOCK, 0)
 		if block > 0 and packet.ignore_block and packet.ignore_reduction > 0:
 			block = StatMath.mul(block, StatMath.from_percent(maxi(0, 100 - packet.ignore_reduction)))     # 388 破甲升级（开关）
@@ -171,7 +177,7 @@ static func _side_of(ctx: BattleContext, side: int) -> CombatantRuntime:
 static func _trace(ctx: BattleContext, packet: DamagePacket, raw_in: int, hp_before: int, taken: int) -> void:
 	ctx.trace.record(ctx.now, packet.victim_side(), BattleTrace.DAMAGE, {
 		"type": String(packet.type), "source_side": packet.source_side, "uid": packet.source_uid, "victim": packet.victim_side(),
-		"raw_in": raw_in, "raw": packet.raw, "crit": packet.crit, "direct": packet.direct,
+		"raw_in": raw_in, "raw": packet.raw, "crit": packet.crit, "direct": packet.direct, "route": packet.route,
 		"absorbed": packet.absorbed, "flat": packet.flat, "percent": packet.percent, "inverted": packet.inverted,
 		"cancelled": packet.cancelled, "penetration": packet.penetration, "block": packet.block, "taken": taken, "final": packet.final,
 		"hp_before": hp_before, "hp_after": packet.victim.resources.current(BattleStats.RES_HP),
@@ -195,7 +201,8 @@ static func _notify(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef)
 		"source_side": packet.source_side,
 		"uid": packet.source_uid,
 		"crit": packet.crit,     # 104
-		"direct": packet.direct,     # 106：直接 / 非直接（格挡只减直接伤害）
+		"direct": packet.direct,     # 106：直接 / 非直接（格挡只减直接伤害）；411 起就是「途径是攻击」
+		"route": packet.route,     # 411：途径（[enum DamagePacket.Route]）
 	}
 	if packet.pure:
 		payload["pure"] = true     # 279：真实伤害（战记写「真实」，不写伤害类型）
@@ -214,6 +221,6 @@ static func _notify(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef)
 static func deal(
 	ctx: BattleContext, victim: CombatantRuntime, raw: int,
 	type: StringName = DamageTypes.PHYSICAL,
-	source_side: int = -1, source_uid: int = 0, direct: bool = false
+	source_side: int = -1, source_uid: int = 0, route: int = DamagePacket.Route.EFFECT
 ) -> int:
-	return resolve(ctx, DamagePacket.create(type, raw, victim, source_side, source_uid, direct))
+	return resolve(ctx, DamagePacket.create(type, raw, victim, source_side, source_uid, route))
