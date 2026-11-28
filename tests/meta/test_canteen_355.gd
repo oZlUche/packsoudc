@@ -13,6 +13,14 @@ const G342 := preload("res://tests/meta/test_growers_342b3.gd")
 const PREFIX := "canteen_355"
 
 
+
+## 作者 11-28：往局外塞几件（食材先进食材仓库）—— 非默认作物要种苗
+static func give(f: GameFlow, id: StringName, n: int) -> void:
+	for k in n:
+		var inst := ItemInstance.create(f.items.get_def(id), 0)
+		inst.uid = f.meta.allocate_uid()
+		f.meta.stash_item(inst)
+
 static func _done(book: CommissionBook, ids: Array) -> void:
 	for id in ids:
 		book.entries[String(id)] = {"state": CommissionBook.DONE, "stage": 0, "progress": 0, "keys": [], "times": 1, "pick": "", "seq": 0}
@@ -300,6 +308,8 @@ static func run_nursery(t: TestCase) -> void:
 	_open(f)
 	for k in 4:
 		t.eq(f.sow_crop(1, &"sour_wheat"), "", "食堂开了：第二片种酸麦（种苗白给）#%d" % k)
+	t.eq(f.sow_crop(0, &"honey_pomelo", Vector2i(0, 0)), Nursery.WHY_SEED, "作者 11-28：蜜柚不是默认作物，要一件蜜柚当种苗")
+	give(f, &"honey_pomelo", 2)
 	t.eq(f.sow_crop(0, &"honey_pomelo", Vector2i(0, 0)), "", "第一片左上角种蜜柚（2×2）")
 	t.eq(f.sow_crop(0, &"honey_pomelo", Vector2i(1, 1)), Nursery.WHY_ROOM, "压着别的那株：摆不下")
 	t.eq(f.sow_crop(0, &"honey_pomelo", Vector2i(2, 2)), "", "右下角再种一株")
@@ -536,6 +546,7 @@ static func frame_nursery(t: TestCase, root: Window) -> void:
 	t.check(p.find_child("Slip_honey_pomelo", true, false) != null and p.find_child("Slip_bitter_leaf", true, false) == null, "水果一栏：蜜柚的小纸条")
 	t.eq(Bare.audit(p, "nursery355"), [] as Array[String], "字不裸")
 	p.show_plot(1)
+	give(f, &"honey_pomelo", 2)     # 作者 11-28：蜜柚要种苗
 	t.eq(p.sow(1, &"honey_pomelo"), "", "第二片种蜜柚")
 	var ps: Array[ItemInstance] = f.meta.nursery.plants(1)
 	t.check(ps.size() == 1 and f.meta.nursery.crop_of(ps[0].uid) == &"honey_pomelo", "种上了")
