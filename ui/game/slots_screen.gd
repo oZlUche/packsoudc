@@ -60,6 +60,7 @@ func _row(n: int) -> Control:
 	if exists:
 		row.add_child(ScrollKey.primary(UiText.t("slots.load"), func(): load_slot(slot)))     # 乙 石刻：读、开新档是主键，删是矮键
 		var del := ScrollKey.short(UiText.t("slots.delete"), func(): delete_slot(slot))
+		RightCancel.bind(del, disarm_delete)     # 409 第 2 条：点了第一下之后右键 = 不删了
 		row.add_child(del)
 	else:
 		row.add_child(ScrollKey.primary(UiText.t("slots.new_here"), func(): new_game_here(slot)))
@@ -88,6 +89,14 @@ func delete_slot(n: int) -> bool:
 
 func armed_delete() -> int:
 	return _armed_delete
+
+
+## 409 第 2 条：撤掉「再点一次就删」。返回原来是不是武装着
+func disarm_delete() -> bool:
+	if _armed_delete < 0:
+		return false
+	_armed_delete = -1
+	return true
 
 
 ## 090：Esc = 回主菜单
