@@ -8,7 +8,10 @@ Known incompatible Array[FaithPerk]/Array[Signal] return paths. Coverage incompl
 Do not classify these as a verified bug in supported 4.7.1.
 
 4.7.1: GODOT=/workspace/tools/godot-4.7.1/Godot_v4.7.1-stable_linux.x86_64 bash tools/test.sh
-Started with a separate XDG test directory. Result pending; do not mark passed yet.
+Separate XDG test directory. EXIT=0.
+48825 assertions, 367 suite files, 1460443 ms. No SCRIPT ERROR in full test log.
+1186 scripts loaded; no detected parse/load failure. 37 content kinds consistent.
+Warnings and exit resource/RID/PagedAllocator diagnostics retained; not a zero-warning claim.
 
 4.7.1 GUI: no SCRIPT ERROR or ERROR in game-4.7.1.log at end of native UI walk.
 Dummy audio; VSync unsupported warning retained as environment limitation.
@@ -20,3 +23,6 @@ Offline evidence:
 2 local rendered contrast diagnostics, limitations in contrast.json.
 Python compilation, isolated fixture output, and document links checked.
 git diff --check passed before commit.
+
+Delivery gate read: main protected=false, required check contexts/checks=[], repository rulesets=[] (GitHub API via connector).
+Baseline test results remain tied to 9367041b; documentation delivery will incorporate current main without claiming those upstream UI changes were retested.
