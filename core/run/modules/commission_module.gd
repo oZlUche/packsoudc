@@ -327,7 +327,7 @@ func _add(d: CommissionDef, stage: int, key: String, via: String) -> Dictionary:
 	rows.append({"id": String(d.id), "stage": stage, "key": "%s/%s" % [_run.run_id, key], "via": via})
 	var step_done := progress(d.id, stage) >= maxi(1, d.stages[stage].count)
 	progressed.emit(d.id, stage, step_done)
-	return {"id": String(d.id), "goal": String(d.stages[stage].goal), "finished": stage_of(d.id) >= d.stages.size()}
+	return {"id": String(d.id), "stage": stage, "goal": String(d.stages[stage].goal), "finished": stage_of(d.id) >= d.stages.size()}
 
 
 ## 局内小牌的几行：[{"id", "name", "text": 这一步做什么, "done": 这一步一共做到几（带上之前几局）, "need": 要几, "finished": 全做完了}]
