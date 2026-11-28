@@ -2889,7 +2889,10 @@ static func _validate_chapter(def: ChapterDef, ctx: Context, report: ImportRepor
 						% [src.generator_id, ContentSchema.class_name_of(probe),
 							ContentSchema.class_name_of(src.generator_config)])
 				# 283：地图就是倾向 —— 每章（随机图）都得写自己的材料节点，至少 MIN_MATERIAL_NODES 个
-				var mats := int(src.generator_config.call("material_node_count")) if src.generator_config.has_method("material_node_count") else 0
+				# 414：稀有资源点（符文堆）不保底，不算数
+				var rules := ContentPaths.load_asset("node_rules", String(def.node_rules)) as NodeRules if def.node_rules != &"" else null
+				var skip: Array = RareNodes.rare_kinds(rules)
+				var mats := int(src.generator_config.call("material_node_count", skip)) if src.generator_config.has_method("material_node_count") else 0
 				if mats < MIN_MATERIAL_NODES:
 					report.warn("map_source.generator_config", "材料节点一共 %d 个，每章至少 %d 个（283：地图自带材料，出征页不再选倾向）" % [mats, MIN_MATERIAL_NODES])
 

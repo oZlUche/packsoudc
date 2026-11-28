@@ -222,6 +222,7 @@ static func start(
 	s.map = p_chapter.map_source.resolve(p_seed, p_scale)
 	if s.map == null:
 		return null
+	RareNodes.roll(s.map, s.node_rules, p_difficulty.level if p_difficulty != null else 0, p_seed)     # 414：符文堆按难度掷名额
 	ItemInstance.reset_uid_counter()
 	if s.pool != null:
 		EnemyPlacer.fill(s.map, s.pool, p_enemies, p_items, p_chapter.difficulty, s.scale_id(), s.carry_rule, s.bag_pool,

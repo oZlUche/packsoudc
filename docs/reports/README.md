@@ -432,7 +432,7 @@
 | 411 | [伤害判定改版：来源两层标签、按类型的乘区、格挡只挡物理、新词【庇护】](411-damage-source-layers-type-multipliers-ward.md) | 已落实（第一批 v9.80，第二批 v9.96）：作者 11-28 八点已答复（新词叫【庇护】，持续伤害算无来源）；落实后三点待作者定 |
 | 412 | [增益范围按稀有度拉开](412-grant-range-by-rarity.md) | 已落实（v9.89，PR #1056）：8 件按初值，四点作者 11-28 全按推荐，传说三件先按 8 格 |
 | 413 | [精英和首领多掉的那一件改成自带，删掉两条科技](413-elite-boss-extra-reward-built-in.md) · [落实记录](413-elite-boss-extra-reward-built-in-landing.md) | 已落实（11-28，和 404 同一个 PR）；那一点按推荐 A；带回价值 -0.4% |
-| 414 | [符文堆改成稀有资源点](414-rune-pile-rare-resource-node.md) | 落实规格，待落实，三点待作者定（11-28） |
+| 414 | [符文堆改成稀有资源点](414-rune-pile-rare-resource-node.md) | 已落实 v9.99（三点按推荐 A） |
 | 415 | [《远道而来》改成在撤离点和代表谈一次](415-pantheon-arrival-talk-at-extract.md) | 已落实（v9.81，v9.93 改成谈过还要撤离才算）；第 1 点作者选 B，两点待作者定（11-28） |
 | 417 | [武器悬浮窗重排：调研与三版样张（A 刻度格 / B 两列战表 / C 卡面）](417-weapon-tooltip-layout.md) | 作者 11-28 选 B（耐力「每次」+ 每秒伤害），落实规格，待落实 |
 

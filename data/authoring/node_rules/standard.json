@@ -217,7 +217,24 @@
         "crystal",
         "magic"
       ],
-      "other_share": 0.25
+      "other_share": 0.25,
+      "rare": [
+        {
+          "from_level": 0,
+          "slots": 1,
+          "chance": 0.4
+        },
+        {
+          "from_level": 4,
+          "slots": 2,
+          "chance": 0.5
+        },
+        {
+          "from_level": 8,
+          "slots": 3,
+          "chance": 0.6
+        }
+      ]
     }
   }
 }
