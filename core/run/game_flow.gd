@@ -1346,14 +1346,35 @@ func bias_options(chapter: ChapterDef) -> Array[Dictionary]:
 	return out
 
 
-## 这一章能给的倾向 —— 能选的方向（不含无倾向）；倾向没开、教程章 = 空
+## 这一章能给的倾向 —— 能选的方向（不含无倾向）；倾向没开、教程章 = 空。
+## 作者 11-28（确认台 168 选 A）：只给这一章有对口材料点的方向（[method material_kinds]；章节说不出有哪些材料点就不筛）
 func bias_dirs(chapter: ChapterDef) -> Array[StringName]:
 	var out: Array[StringName] = []
 	if chapter == null or tutorial_chapters().has(chapter):
 		return out
+	var kinds := material_kinds(chapter)
 	for o in bias_options(chapter):
-		if StringName(o["id"]) != MaterialBias.NONE and String(o["why"]) == "":
-			out.append(StringName(o["id"]))
+		var dir := StringName(o["id"])
+		if dir == MaterialBias.NONE or String(o["why"]) != "":
+			continue
+		if kinds.is_empty() or kinds.values().any(func(tags) -> bool: return MaterialBias.matches_kind(tags, MaterialBias.tags_of(dir))):
+			out.append(dir)
+	return out
+
+
+## 这一章的图会有哪几种材料节点 {种类: 标签}（地图配置有 `material_kinds()` 才说得出；说不出 = 空）
+func material_kinds(chapter: ChapterDef) -> Dictionary:
+	var out := {}
+	if chapter == null or chapter.map_source == null or chapter.node_rules == &"":
+		return out
+	var cfg := chapter.map_source.generator_config
+	var nr := ContentPaths.load_asset("node_rules", String(chapter.node_rules)) as NodeRules
+	if cfg == null or nr == null or not cfg.has_method("material_kinds"):
+		return out
+	var want: Array = (cfg.call("material_kinds") as Array).map(func(k) -> String: return String(k))
+	for k in nr.search_kinds:
+		if want.has(String(k)):
+			out[StringName(String(k))] = (nr.search_kinds[k] as Dictionary).get("tags", [])
 	return out
 
 

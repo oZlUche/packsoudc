@@ -122,6 +122,17 @@ func material_node_count() -> int:
 	return n
 
 
+## 作者 11-28：这张图会有哪几种材料节点（材料倾向只给对得上的方向）
+func material_kinds() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for spec in rings:
+		if spec != null:
+			for k in spec.material_nodes:
+				if int(spec.material_nodes[k]) > 0 and not out.has(StringName(k)):
+					out.append(StringName(k))
+	return out
+
+
 ## 第 r 环（1 = 最内环）的配置。越界返回 null。
 func spec_for_ring(r: int) -> RingSpec:
 	var i := ring_count() - r

@@ -202,6 +202,14 @@ static func run_run_save(t: TestCase) -> void:
 		differ = differ or f.bias_offers(c.chapter, k) != offers
 	t.check(differ, "换种子会换")
 	t.eq(MaterialBias.offers([&"mineral"], 1), [&"mineral"] as Array[StringName], "能选的不够三种：全给")
+	var hg := ContentPaths.load_asset("chapters", "clockwork_hourglass") as ChapterDef
+	if hg != null:
+		var hk := f.material_kinds(hg)
+		t.eq(hk.keys().map(func(k) -> String: return String(k)).filter(func(k: String) -> bool: return k == "grove"), [], "机关沙漏没有林地")
+		var hd := f.bias_dirs(hg)
+		t.check(not hd.has(&"plant") and not hd.has(&"beast"), "作者 11-28（确认台 168 A）：没有对口材料点的方向不给（沙漏：%s）" % str(hd))
+		t.check(hd.has(&"mineral"), "有矿脉：矿物照给")
+	t.eq(f.bias_dirs(c.chapter).size(), 5, "自由模式四种材料点都有：五个方向都能给")
 	var missing: StringName = &""
 	for d in f.bias_dirs(c.chapter):
 		if not offers.has(d):
