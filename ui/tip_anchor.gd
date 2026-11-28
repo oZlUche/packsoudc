@@ -1,6 +1,6 @@
 ## 悬停小提示 B（作者 2026-10-31 16:05）：控件自带的 tooltip_text 不再挂在鼠标右下（会盖住下一行的数），
-## 而是出在被悬停的那块正上方、居中；上面放不下就放正下方；左右顶到屏边就贴边。
-## 大块的控件（高过 [constant BIG_H]，比如铁匠铺整块台面）对着鼠标：鼠标正上方居中。
+## 而是贴着被悬停的那块出（不盖那一行）。作者 11-28 起按鼠标所在半屏定方向：上半屏出在下面、下半屏出在上面，左半屏从鼠标往右伸、右半屏往左伸；
+## 顶到屏边就贴边。大块的控件（高过 [constant BIG_H]，比如铁匠铺整块台面）对着鼠标那一点。
 ## 引擎每次弹提示都新建一个 TooltipPanel 窗，挂在提示的主人（有 tooltip_text 的那个控件）底下 —— 这里接住它、等它摆好再挪。
 ## 不是自动加载：[GameDirector] 装主题时 [method install] 一次（接到树的 node_added 上）。
 ## 道具 / 节点的大悬浮窗是游戏自己的面板（[constant UiTheme.PANEL_TOOLTIP]），不经过这里。
@@ -78,12 +78,32 @@ static func fold(w: Window) -> bool:
 	return true
 
 
+## 作者 2026-11-28：悬浮窗按鼠标落在哪半屏定方向 —— 左半屏出在右边、右半屏出在左边（[method goes_right]）；
+## 上半屏往下出、下半屏往上出（[method goes_down]）。所有悬浮窗（小提示、道具 / 节点大窗、子窗）都走这一条
+static func goes_right(mouse: Vector2, bounds: Rect2) -> bool:
+	return mouse.x < bounds.get_center().x
+
+
+static func goes_down(mouse: Vector2, bounds: Rect2) -> bool:
+	return mouse.y < bounds.get_center().y
+
+
+## 贴着 [param target]（一块框，或鼠标那一小块）按鼠标所在半屏摆 [param s] 大的窗：往右 = 贴右沿、往左 = 贴左沿（留 [param gap]）；
+## 往下 = 顶和 target 顶对齐、往上 = 底和 target 底对齐。最后夹回 [param bounds]
+static func by_half(target: Rect2, s: Vector2, bounds: Rect2, mouse: Vector2, gap: float = 0.0) -> Vector2:
+	var x := target.end.x + gap if goes_right(mouse, bounds) else target.position.x - s.x - gap
+	var y := target.position.y if goes_down(mouse, bounds) else target.end.y - s.y
+	return Vector2(clampf(x, bounds.position.x, maxf(bounds.position.x, bounds.end.x - s.x)),
+		clampf(y, bounds.position.y, maxf(bounds.position.y, bounds.end.y - s.y)))
+
+
+## 小牌：上半屏出在那块下面、下半屏出在上面（不盖那一行）；左右从鼠标起 —— 左半屏往右伸、右半屏往左伸（作者 11-28）。
+## 高过 [constant BIG_H] 的大块按鼠标那一点算
 static func spot(r: Rect2, size: Vector2, vr: Rect2, mouse: Vector2) -> Vector2:
 	if r.size.y > BIG_H:
 		r = Rect2(mouse, Vector2.ZERO)
-	var p := Vector2(r.get_center().x - size.x * 0.5, r.position.y - size.y - GAP)
-	if p.y < vr.position.y:
-		p.y = r.end.y + GAP
+	var p := Vector2(mouse.x if goes_right(mouse, vr) else mouse.x - size.x,
+		r.end.y + GAP if goes_down(mouse, vr) else r.position.y - size.y - GAP)
 	p.x = clampf(p.x, vr.position.x, maxf(vr.position.x, vr.end.x - size.x))
 	p.y = clampf(p.y, vr.position.y, maxf(vr.position.y, vr.end.y - size.y))
 	return p
