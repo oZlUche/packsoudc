@@ -246,7 +246,39 @@ func _on_run_changed(state: RunState) -> void:
 	ItemTooltip.weight_probe = Callable() if state == null else func() -> Array: return state.buff_context().weight_pct
 
 
+## 作者 11-28：走进一个点，先看棋子走过去、落地了再开那个点的界面 —— 等着开的那一屏 [screen, payload]；空 = 没在等
+var _held_screen: Array = []
+var _held_token := 0
+
+
 func _on_screen_changed(screen: int, payload: Dictionary) -> void:
+	_held_screen = []
+	_held_token += 1
+	if GameFlow.is_overlay(screen) and _overlay == null and _base != null and _base.has_method("hopping") and bool(_base.call("hopping")):
+		_hold_screen(screen, payload)
+		return
+	_show_screen(screen, payload)
+
+
+func _hold_screen(screen: int, payload: Dictionary) -> void:
+	_held_screen = [screen, payload]
+	var token := _held_token
+	var release := func():
+		if token == _held_token and not _held_screen.is_empty():     # 还没被后来的换屏顶掉
+			_held_screen = []
+			_show_screen(screen, payload)
+	var sig: Signal = _base.call("hop_signal")
+	if not sig.is_null():
+		sig.connect(release, CONNECT_ONE_SHOT)
+	get_tree().create_timer(MapView.HOP_SEC + 0.2).timeout.connect(release)     # 兜底：跳被打断没发信号也照开
+
+
+## 走进点时等着开的那一屏（测试看）
+func held_screen() -> Array:
+	return _held_screen
+
+
+func _show_screen(screen: int, payload: Dictionary) -> void:
 	if screen != GameFlow.Screen.BATTLE:
 		HudHost.release_in(get_tree(), false)     # 231 补充二：离开战斗屏还按着的（秒杀直接回地图之类）兜底放开
 	# 128：先把地接到这一局的 storage 上（各屏开面板时要找它），换完屏再决定画不画、挪到最上面

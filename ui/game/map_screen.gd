@@ -179,6 +179,16 @@ func walk_to(to_id: int) -> bool:
 	return true
 
 
+## 作者 11-28：棋子还在跳（进点的界面等它落地再开）
+func hopping() -> bool:
+	return _view != null and _view.hopping()
+
+
+## 跳完了发 [signal MapView.hop_done]；没有地图视图 = 空信号
+func hop_signal() -> Signal:
+	return _view.hop_done if _view != null else Signal()
+
+
 func walking() -> bool:
 	return not _walk.is_empty()
 
@@ -863,6 +873,7 @@ func _on_moved(intent: MoveIntent, first_visit: bool) -> void:
 	_view.current_id = intent.to_id
 	_view.animate_moves = _animate_moves()
 	_view.hop_from(intent.from_id, intent.kind == MoveIntent.TELEPORT)     # 184：棋子从旧点跳过来
+	_view.follow_current(_view.animate_moves)     # 作者 11-28：人出了中央三分之一，镜头跟着这一跳带回来
 	var n := _run.map.get_node(intent.to_id)
 	var what: String = MapNodeStyle.of(n.type)["label"]
 	if intent.kind == MoveIntent.TELEPORT:
@@ -939,7 +950,7 @@ func _after_move() -> void:
 	_view.reach_cost = cost
 	_view.reach_teleport = teleport
 	_view.animate_moves = _animate_moves()
-	# 作者 10-27：点击移动之后镜头不动（184 的「出了中央三分之一就带回来」取消）；要回正按空格
+	# 镜头跟人在 [method _on_moved]（作者 11-28 改回 184 的「出了中央三分之一就带回来」）；空格回正、按住锁住
 	_view.queue_redraw()
 	_refresh_hud()
 	_refresh_hunter_marks()
