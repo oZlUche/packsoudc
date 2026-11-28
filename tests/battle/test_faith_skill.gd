@@ -214,6 +214,20 @@ static func run_crit_cards(t: TestCase) -> void:
 			hits.append(e.get_int(&"amount"))
 	t.check(not hits.is_empty() and hits.all(func(a: int) -> bool: return a <= StatMath.from_float(10.5)), "暴击那一下不乘暴击伤害（%s）" % str(hits.slice(0, 3)))
 	t.check(_mech(soft, "skill_soft") == hits.size(), "每次暴击再打一下（%d 下）" % _mech(soft, "skill_soft"))
+	# 作者 11-28：再打的那一下不是武器打的，非直接，格挡减不动：格挡 20 的木桩挡光武器，再打的 5 点照样掉血
+	var wall := BattleSim.run(_me({"soft_pct": 50.0}, 0.0, true, 1.0), FX._spec(50000.0, [FX._compiled(2, "wall", {"block": 20.0}, [])]), _rng(5), 6.0)
+	var weapon_dmg := 0
+	var extra := []
+	for raw in wall.log:
+		var e := raw as BattleEvent
+		if e.name != BattleEvent.DAMAGE or e.side != 1:
+			continue
+		if e.get_int(&"uid") == 0:
+			extra.append(e.get_int(&"amount"))
+		else:
+			weapon_dmg += e.get_int(&"amount")
+	t.eq(weapon_dmg, 0, "格挡 20 挡光了 10 点的武器")
+	t.check(not extra.is_empty() and extra.all(func(a: int) -> bool: return a == StatMath.from_float(5.0)), "再打的那一下不吃格挡，5 点全中（%s）" % str(extra.slice(0, 3)))
 	var poise := BattleSim.run(_me({"poise_sec": 1.0, "poise_pct": 50.0}), _dummy(), _rng(5), 10.0)
 	var got := false
 	var spent := false
