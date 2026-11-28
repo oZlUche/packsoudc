@@ -250,10 +250,10 @@ static func bounty_candidates(rule: DropRule, items: ItemDatabase, rarity: int) 
 	return out
 
 
-## 319：额外奖励抽一件（有放回：抽了不从池里拿走）。这类点没配、或配的档位一件合格的都没有，返回空并报错（发布前就该被测试拦下）
+## 319：额外奖励抽一件（有放回：抽了不从池里拿走）。这类点没配返回空；配了的档位一件合格的都没有，返回空并报错（发布前就该被测试拦下）
 static func bounty_pick(rule: DropRule, items: ItemDatabase, node_type: StringName, rng: RandomNumberGenerator) -> StringName:
-	if rule == null or items == null:
-		return &""
+	if rule == null or items == null or rule.bounty_rarities(node_type).is_empty():
+		return &""     # 413：这类点没配（切片、序章不给）就不给，不算错
 	var rarities: Array[int] = []
 	var weights: Array[float] = []
 	var pools: Array = []

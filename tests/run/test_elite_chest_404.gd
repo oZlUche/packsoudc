@@ -85,6 +85,7 @@ static func run_flow(t: TestCase) -> void:
 	t.check(f.step_to(node.id), "走上精英点")
 	_to_chest(f, seen)
 	t.check(seen.has(GameFlow.Screen.LOOT), "先是战利品屏")
+	t.check(not t_loot.has(ChestPlacer.bonus_of(node)) or ChestPlacer.bonus_of(node) == &"", "413：多给的那一件不在战利品里（在宝箱里）")
 	t.eq(f.screen, GameFlow.Screen.CHEST, "战利品之后 → 宝箱屏")
 	t.check(node.is_visited(), "精英点算用过")
 	t.check(ChestPlacer.is_elite(node) and not ChestPlacer.is_opened(node), "点上留了没开的精英宝箱")
@@ -124,8 +125,10 @@ static func run_flow(t: TestCase) -> void:
 		for inst in session.haul().items():
 			ids.append((inst as ItemInstance).def.id)
 		t.check(ids.has(prize), "必出的那一件在里面（%s）" % str(ids))
+		var bonus := ChestPlacer.bonus_of(node)
+		t.check(bonus != &"" and ids.has(bonus) and run.items.get_def(bonus).rarity >= 2, "413：多给的那一件（稀有及以上）也在里面（%s）" % bonus)
 		var span := run.events.chest_rules().elite_random_items
-		t.check(ids.size() >= 1 + span.x and ids.size() <= 1 + span.y, "一共 %d 件（必出 1 + 随机 %d～%d）" % [ids.size(), span.x, span.y])
+		t.check(ids.size() >= 2 + span.x and ids.size() <= 2 + span.y, "一共 %d 件（必出 1 + 稀有及以上 1 + 随机 %d～%d）" % [ids.size(), span.x, span.y])
 	t.check(ChestPlacer.is_opened(node) and not ChestPlacer.waiting(node), "记了开过")
 	t.check(run.events.pause_search(), "关搜索屏 = 拿完走人")
 	Support.settle(f)
@@ -152,3 +155,41 @@ static func run_no_chest_without_rarity(t: TestCase) -> void:
 	_to_chest(f, seen)
 	t.check(f.screen != GameFlow.Screen.CHEST and ChestPlacer.chest_of(node).is_empty(), "不留宝箱")
 	Support.cleanup("elite404b")
+
+
+static func run_boss_bonus_and_refund(t: TestCase) -> void:
+	t.begin("413 · 首领多给的那一件自带、直接进战利品；删掉的两条科技读老档时退洞察、从已学里拿掉")
+	var c = NodeScreens._content()
+	var kit: LoadoutDef = NodeScreens._kit(c)
+	var run := RunState.start(c.chapter, 3, c.items, c.enemies, c.sets, kit.items)
+	t.check(run != null, "开得了局")
+	if run != null:
+		var node: MapNode = null
+		for id in run.map.node_ids():
+			if run.map.get_node(id).type == &"core":
+				node = run.map.get_node(id)
+		t.check(node != null, "图上有核心点")
+		if node != null:
+			var bonus := run.events.bounty_drop(node, &"core")
+			t.check(bonus != &"" and run.items.get_def(bonus).rarity >= 3, "没点科技也有：史诗及以上（%s）" % bonus)
+			var got: Array = []
+			run.events.loot_ready.connect(func(_n: MapNode, corpse: GridInventory):
+				for inst in corpse.items():
+					got.append((inst as ItemInstance).def.id))
+			run.events._settle_won(node, &"core", node.content)
+			t.check(got.has(bonus), "和首领的战利品一起掉")
+			t.check(ChestPlacer.chest_of(node).is_empty(), "首领不留宝箱")
+		t.eq(run.events.bounty_drop(run.map.get_node(run.map.node_ids()[0]), &"battle"), &"", "普通战不给")
+		run.dispose()
+	var m := MetaState.new()
+	m.tech_levels = {"elite_bounty": 1, "boss_bounty": 1, "thorough_search": 1}
+	m.insight = 1
+	m.insight_spent = 7
+	var back := MetaState.from_dict(m.to_dict(), c.items)
+	t.check(back != null, "老档读得回来")
+	if back != null:
+		t.eq([back.insight, back.insight_spent], [6, 2], "退 2 + 3 点洞察")
+		t.check(not back.tech_levels.has("elite_bounty") and not back.tech_levels.has("boss_bounty"), "从已学里拿掉")
+		t.eq(int(back.tech_levels.get("thorough_search", 0)), 1, "别的科技不动")
+		var again := MetaState.from_dict(back.to_dict(), c.items)
+		t.eq(again.insight, 6, "再读一次不重复退")

@@ -56,10 +56,12 @@ static func is_opened(node: MapNode) -> bool:
 
 
 ## 404：打赢精英点，原地留一个精英宝箱：档 [param rarity]、皮肤跟章节，必出的那一件 [param prize] 打赢时就定好（空 = 这一档没东西可挑）
-static func place_elite(node: MapNode, rarity: int, skin: StringName, prize: StringName) -> void:
+## 413：[param bonus] = 精英多给的那一件（稀有及以上，空 = 没有）
+static func place_elite(node: MapNode, rarity: int, skin: StringName, prize: StringName, bonus: StringName = &"") -> void:
 	if node == null:
 		return
-	node.content[KEY] = {"rarity": clampi(rarity, 0, 5), "skin": String(skin if skin != &"" else &"ruins"), "elite": true, "prize": String(prize)}
+	node.content[KEY] = {"rarity": clampi(rarity, 0, 5), "skin": String(skin if skin != &"" else &"ruins"), "elite": true, "prize": String(prize),
+		"bonus": String(bonus)}
 
 
 ## 404：这是精英打赢后留下的宝箱
@@ -70,6 +72,11 @@ static func is_elite(node: MapNode) -> bool:
 ## 404：精英宝箱里必出的那一件
 static func prize_of(node: MapNode) -> StringName:
 	return StringName(String(chest_of(node).get("prize", "")))
+
+
+## 413：精英宝箱里多给的那一件（稀有及以上）
+static func bonus_of(node: MapNode) -> StringName:
+	return StringName(String(chest_of(node).get("bonus", "")))
 
 
 ## 这个点上有没开锁的宝箱：宝箱点还没用过，或者精英打赢后留下的（点已经用过也算，回来还能开）

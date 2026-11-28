@@ -22,10 +22,8 @@ extends RefCounted
 signal revealed(node: MapNode, type: StringName)
 signal battle_finished(node: MapNode, result: BattleResult, won: bool)
 signal loot_ready(node: MapNode, corpse: GridInventory)
-## 319：一局的计数加一笔（[member RunState.tally]）：bounty = 科技额外奖励掉了几件，shop_refresh / shop_refresh_coins = 换货几次、花了多少
+## 319：一局的计数加一笔（[member RunState.tally]）：shop_refresh / shop_refresh_coins = 换货几次、花了多少
 signal counted(key: String, n: int)
-## 319 D：科技的额外奖励掉了一件（[param type] = elite / core）—— 地图屏提示一句来源
-signal bounty_given(node: MapNode, item_id: StringName, type: StringName)
 ## 087：核心点的 BOSS 倒下了（战利品已经交出去）：持有方据此直接撤离结算
 signal boss_defeated(node: MapNode)
 signal search_opened(node: MapNode, session: SearchSession)
@@ -1022,12 +1020,13 @@ func _settle_won(node: MapNode, type: StringName, content: Dictionary, loot_ctx:
 	var rolled := DropResolver.roll(content, drop_rule, ctx, items, _rng_for(node, "loot"), type == &"core", type == &"elite", is_regular(type)) \
 		if drop_rule != null else {"dropped": [] as Array[StringName], "treasure": [] as Array[StringName]}
 	hooks.red_drop(node, content, rolled)     # 281
-	var bounty := bounty_drop(node, type)     # 319：科技的额外奖励另起一件，随机数另起一条（不挪别的掉落）
-	if bounty != &"":
-		(rolled["treasure"] as Array).append(bounty)
-		rolled["bounty"] = [bounty]
-		counted.emit("bounty", 1)
-		bounty_given.emit(node, bounty, type)
+	# 413（作者 11-28）：精英 / 首领多给的那一件自带（原来要点科技），随机数另起一条（不挪别的掉落）。
+	# 精英留宝箱的，这一件放进宝箱；首领（和不留宝箱的精英）直接进战利品
+	var bonus := bounty_drop(node, type)
+	var bonus_in_chest := bonus != &"" and _gets_elite_chest(node, type, ctx)
+	if bonus != &"" and not bonus_in_chest:
+		(rolled["treasure"] as Array).append(bonus)
+		rolled["bounty"] = [bonus]
 	if type == &"core" and boss_ticket != &"" and items != null and items.get_def(boss_ticket) != null:     # 285：核心 BOSS 必掉一张券
 		var dropped: Array = rolled.get("dropped", [])
 		dropped.append(boss_ticket)
@@ -1039,7 +1038,7 @@ func _settle_won(node: MapNode, type: StringName, content: Dictionary, loot_ctx:
 	# 209：第二段 —— 按包池掷「用哪些包装这些东西」（没有包的魔兽 / 机关不掉包；随机数另起一条）
 	rolled["bags"] = DropResolver.bags_for(rolled, content, enemies, pool, bag_pool, items, _rng_for(node, "loot_bags"), type == &"core")
 	loot_ready.emit(node, DropResolver.corpse_of(content, rolled, items))
-	_leave_elite_chest(node, type, content, ctx)     # 404：战利品屏之后接宝箱
+	_leave_elite_chest(node, type, content, ctx, bonus if bonus_in_chest else &"")     # 404：战利品屏之后接宝箱
 	_pay_battle_reward(node, content)
 	if type == &"core":
 		boss_defeated.emit(node)
@@ -1048,17 +1047,26 @@ func _settle_won(node: MapNode, type: StringName, content: Dictionary, loot_ctx:
 ## 404（作者 11-28）：打赢精英，原地留一个精英宝箱（档 = 难度的精英稀有度，没写用掉落规则的；-1 = 不留）。
 ## 必出的那一件现在就定（挑法同原来的保底，随机数另起一条），开锁后和随机的几件一起出（[method open_chest]）。
 ## 留下了就给看开锁画面；不开就走，宝箱留在点上，回来还能开（[method offer_chest]）
-func _leave_elite_chest(node: MapNode, type: StringName, content: Dictionary, ctx: LootContext) -> void:
-	if type != &"elite" or node == null or drop_rule == null or items == null or not ChestPlacer.chest_of(node).is_empty():
+func _leave_elite_chest(node: MapNode, type: StringName, content: Dictionary, ctx: LootContext, bonus: StringName = &"") -> void:
+	if not _gets_elite_chest(node, type, ctx):
 		return
 	var r := DropResolver.elite_rarity_of(drop_rule, ctx)
-	if r < 0:
-		return
 	var prize := DropResolver.rarity_guarantee(r, drop_rule, items, DropResolver.carried_ids(content), _rng_for(node, "elite_chest"))
-	if prize != &"" and not faith_enabled and items.get_def(prize) != null and items.get_def(prize).has_faith():
-		prize = &""     # 377：没信仰的局不出归某位神的东西
-	ChestPlacer.place_elite(node, r, chest_skin, prize)
+	ChestPlacer.place_elite(node, r, chest_skin, _faith_ok(prize), _faith_ok(bonus))
 	chest_shown.emit(node)
+
+
+## 404：这一场打完留不留精英宝箱（精英、点上还没有宝箱、有精英稀有度）
+func _gets_elite_chest(node: MapNode, type: StringName, ctx: LootContext) -> bool:
+	return type == &"elite" and node != null and drop_rule != null and items != null and ChestPlacer.chest_of(node).is_empty() \
+		and DropResolver.elite_rarity_of(drop_rule, ctx) >= 0
+
+
+## 377：没信仰的局不出归某位神的东西 —— 是的话换成空
+func _faith_ok(id: StringName) -> StringName:
+	if id != &"" and not faith_enabled and items.get_def(id) != null and items.get_def(id).has_faith():
+		return &""
+	return id
 
 
 ## 404：回到留着没开的精英宝箱上：再给看开锁画面。没有等着开的返回 false
@@ -1085,9 +1093,9 @@ static func is_regular(type: StringName) -> bool:
 	return type == &"battle" or type == &"search"
 
 
-## 319：这个点打赢了科技给不给额外一件、给哪件（没点科技、不是精英 / BOSS 返回空）。同一个点同一局每次算出来一样
+## 319 / 413：这个点打赢了多给的那一件（精英稀有及以上、首领史诗及以上；别的类型、掉落规则没配返回空）。同一个点同一局每次算出来一样
 func bounty_drop(node: MapNode, type: StringName) -> StringName:
-	if drop_rule == null or items == null or not hooks.run_context().bounty.has(type):
+	if drop_rule == null or items == null or not type in [&"elite", &"core"]:
 		return &""
 	return DropResolver.bounty_pick(drop_rule, items, type, _rng_for(node, "bounty"))
 
@@ -1244,8 +1252,10 @@ func open_chest(node: MapNode) -> bool:
 			floor_row.append(f)
 	session.search_floor = floor_row
 	session.produce = node.produce     # 267：宝箱也按环的产物表加权，不按材料节点过滤
-	if elite and items.get_def(ChestPlacer.prize_of(node)) != null:
-		session.fixed_finds = [ChestPlacer.prize_of(node)] as Array[StringName]     # 404：必出的那一件
+	if elite:
+		for id in [ChestPlacer.prize_of(node), ChestPlacer.bonus_of(node)]:     # 404：必出的那一件；413：多给的那一件
+			if items.get_def(id) != null:
+				session.fixed_finds.append(id)
 	var bless_rng := _rng_for(node, "bless_chest")
 	var base := rules.search
 	session.substitute = func(ids: Array[StringName]) -> Array[StringName]:
