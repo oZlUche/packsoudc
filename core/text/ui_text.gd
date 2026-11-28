@@ -56,8 +56,6 @@ const TEXT := {
 	"notice.hunter_sensed": {"zh": "附近有动静……", "en": "Something stirs nearby..."},
 	"notice.expelled": {"zh": "被赶了回来", "en": "You were driven back"},
 	"notice.safe_closed": {"zh": "托付出去了：%s", "en": "Entrusted: %s"},
-	"notice.bounty_elite": {"zh": "精英奖励：多掉了一件「%s」", "en": "Elite reward: an extra %s dropped"},     # 319 D
-	"notice.bounty_boss": {"zh": "首领奖励：多掉了一件「%s」", "en": "Boss reward: an extra %s dropped"},
 	"notice.at_extract": {"zh": "到了撤离点：按「撤离」结束这一局", "en": "Extraction point reached: press Extract to end the run"},
 	"notice.at_extract_paid": {"zh": "到了撤离点：按「撤离」结束这一局，要 %d 币", "en": "Extraction point reached: press Extract to end the run (costs %d)"},
 	"notice.encumbrance": {"zh": "负重变成「%s」", "en": "Load is now \"%s\""},
@@ -1967,8 +1965,6 @@ const TEXT := {
 	"bonus.level_rerolls": {"zh": "升级选牌可重选 %d 次", "en": "Level-up rerolls: %d"},     # 372
 	"bonus.level_removals": {"zh": "升级选牌可禁用 %d 次", "en": "Level-up bans: %d"},     # 372
 	"bonus.shop_refresh": {"zh": "每家商店可付钱换货 %d 次", "en": "Paid restocks per shop: %d"},
-	"bonus.bounty_elite": {"zh": "打赢精英额外掉一件稀有及以上", "en": "Elites drop one extra Rare-or-better item"},
-	"bonus.bounty_core": {"zh": "打赢 BOSS 额外掉一件史诗及以上", "en": "Bosses drop one extra Epic-or-better item"},
 	"bonus.smoke_core": {"zh": "核心的战斗躲不开", "en": "The core battle can't be avoided"},
 	"bonus.smoke": {"zh": "这一场不打：不扣体力、没有战利品（核心用不了）", "en": "Skip this battle: no Vitality lost, no Loot (not at the core)"},
 	"bonus.starting_belt": {"zh": "开局腰带里多 %d 个%s", "en": "Starting Belt: +%d %s"},

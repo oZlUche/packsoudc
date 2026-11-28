@@ -33,6 +33,9 @@ static func run_bounty_pools(t: TestCase) -> void:
 		var rule := res as DropRule
 		for kind in [&"elite", &"core"]:
 			var rarities := rule.bounty_rarities(kind)
+			if rule.id in [&"prologue", &"slice_ruins"]:
+				t.check(rarities.is_empty(), "%s / %s：序章与切片不给多的那一件（413）" % [rule.id, kind])
+				continue
 			t.check(not rarities.is_empty(), "%s / %s 配了档位" % [rule.id, kind])
 			var n := 0
 			for r in rarities:
@@ -46,10 +49,9 @@ static func run_bounty_pools(t: TestCase) -> void:
 
 
 static func run_bounty_pick(t: TestCase) -> void:
-	t.begin("319 · 额外奖励：科技 buff 开对应的点；同一个种子抽出来一样（读档不重抽）；有放回（抽很多次会重复）；空池不降档、报空")
+	t.begin("319 / 413 · 多给的那一件（自带，不再要科技）：同一个种子抽出来一样（读档不重抽）；有放回（抽很多次会重复）；空池不降档、报空；没配不给")
 	var db := Shop._items()
-	t.eq(_ctx_of(["tech_elite_bounty_1"]).bounty, [&"elite"] as Array[StringName], "精英奖励开精英")
-	t.eq(_ctx_of(["tech_boss_bounty_1"]).bounty, [&"core"] as Array[StringName], "首领奖励开 BOSS")
+	t.check(ContentPaths.load_asset("techs", "elite_bounty") == null and ContentPaths.load_asset("techs", "boss_bounty") == null, "413：两条科技删了")
 	var rule := load(ContentPaths.asset_file("drop_rules", "standard")) as DropRule
 	var a := RandomNumberGenerator.new()
 	a.seed = 7
@@ -73,6 +75,7 @@ static func run_bounty_pick(t: TestCase) -> void:
 	empty.bounty_weights = {"elite": {"4": 1}}
 	var none := ItemDatabase.new()
 	t.eq(DropResolver.bounty_pick(empty, none, &"elite", rng), &"", "一件合格的都没有：空（不往低一档找）")
+	t.eq(DropResolver.bounty_pick(_unset(), db, &"elite", rng), &"", "没配档位：不给")
 
 
 static func _sell_in(s: ShopSession, inst: ItemInstance) -> void:
@@ -190,3 +193,9 @@ static func run_shop_refresh_keeps_bag_bullion(t: TestCase) -> void:
 	s2._commit_owned()
 	t.check(s2.refresh(), "换了")
 	t.check(s2.board.has_item(bag.uid), "包还在")
+
+
+static func _unset() -> DropRule:
+	var r := DropRule.new()
+	r.bounty_weights = {}
+	return r
