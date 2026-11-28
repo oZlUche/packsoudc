@@ -1083,6 +1083,7 @@ func _open_search(node: MapNode, auto: bool = false) -> void:
 		session.other_share = float(kind.get("other_share", 0.0))
 		session.bias_tags = MaterialBias.tags_of(material_bias)     # 342 B3
 		session.bias_mult = MaterialBias.MULT
+		session.bias_extra = MaterialBias.NODE_EXTRA     # 作者 11-28
 		# 237：闭包里只拿会话的弱引用 —— 会话自己的信号回调 / encounter_builder 抓着自己就成了环，一局里每个搜索点的会话都放不掉
 		var wr: WeakRef = weakref(session)
 		var sr := rules.search

@@ -1,10 +1,13 @@
-## 342 B3：地图协会的材料倾向 —— 这一局普通搜索抽到材料时，那一系的材料更容易出。
-## 383 第七节（作者 2026-11-23 19:02 选 B）：不再单独选，跟着出生点走 —— 每个出生点带一种偏向（[method spawn_biases]），挑了哪个出生点就是哪一系。
+## 342 B3：地图协会的材料倾向 —— 这一局那一系的材料更容易出。
+## 作者 2026-11-28（替换 383 第七节「跟着出生点走」）：每局随机给 [constant OFFERS] 种倾向（[method offers]，按这一局的种子定），
+## 玩家在出征第三屏挑一种生效，或者都不选。
 ##
-## 只在普通搜索里、只在材料类之内重分权重（[method apply]）：目标系乘 [constant MULT]，其他保持 1，
-## 再按稀有度逐档缩放回原来的总权重 —— 材料总出现率、每档稀有度的份额、件数都不变。
-## 材料节点、敌人、首领保底、宝箱、商店、事件奖励不走这条路。
-## 倍率先用 1.5（配对试验 [MaterialBiasTrial] 出数据后由作者定）
+## 生效后两处变化：
+## 1. 普通搜索：只在材料类之内重分权重（[method apply]）：目标系乘 [constant MULT]，其他保持 1，
+##    再按稀有度逐档缩放回原来的总权重 —— 材料总出现率、每档稀有度的份额、件数都不变。
+## 2. 对口的材料点（这一类的标签和倾向有交集，见 [method matches_kind]）：每搜一次多给 [constant NODE_EXTRA] 件这一系的材料。
+## 敌人、首领保底、宝箱、商店、事件奖励不走这条路。
+## 初值 ×3 / +1（配对试验 [MaterialBiasTrial] 的数在 PR 里；作者可再调）
 class_name MaterialBias
 extends RefCounted
 
@@ -19,7 +22,11 @@ const DIRECTIONS := {
 }
 ## 选项的先后（无倾向在最前）
 const ORDER: Array[StringName] = [NONE, &"mineral", &"plant", &"crafted", &"beast", &"magic"]
-const MULT := 1.5
+const MULT := 3.0
+## 对口材料点每搜一次多给几件倾向那一系的材料
+const NODE_EXTRA := 1
+## 每局给几种倾向可挑
+const OFFERS := 3
 ## 不能选的原因（字表键 `bias.why_<原因>`）
 const WHY_EMPTY := "empty"
 const WHY_ALL := "all"
@@ -31,6 +38,14 @@ static func tags_of(dir: StringName) -> Array:
 
 static func is_target(d: ItemDef, dir: StringName) -> bool:
 	return dir != NONE and SearchSession.in_kind(d, tags_of(dir))
+
+
+## 材料点那一类（[param kind_tags]）和倾向（[param bias_tags]）对不对口：标签有交集
+static func matches_kind(kind_tags: Array, bias_tags: Array) -> bool:
+	for tag in bias_tags:
+		if kind_tags.has(tag):
+			return true
+	return false
 
 
 ## 按方向重分权重（原地改 [param weights]）：材料类里目标系乘 [param mult]，再逐档稀有度缩放回原来的和
@@ -78,22 +93,19 @@ static func why_not(dir: StringName, rules: SearchRules, items: ItemDatabase) ->
 	return WHY_ALL if miss == 0 else ""
 
 
-## 383：给一张图的出生点各配一种偏向（[param dirs] 是这一章能选的方向，不含无倾向）。按种子定、同一张图上各不相同；
-## 出生点比方向多时才会重复。返回 {出生点 id: 方向}；[param dirs] 空 = 空
-static func spawn_biases(dirs: Array, entry_ids: Array, p_seed: int) -> Dictionary:
-	var out := {}
-	if dirs.is_empty() or entry_ids.is_empty():
-		return out
-	var ids: Array = entry_ids.duplicate()
-	ids.sort()
+## 作者 11-28：这一局给哪几种倾向（[param dirs] 是这一章能选的方向，不含无倾向）：按种子随机挑 [constant OFFERS] 种、各不相同，
+## 按 [constant ORDER] 的先后排；能选的不够就全给
+static func offers(dirs: Array, p_seed: int) -> Array[StringName]:
 	var pool: Array = dirs.duplicate()
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d:spawn_bias" % p_seed)
+	rng.seed = hash("%d:material_offers" % p_seed)
 	for i in range(pool.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)
 		var tmp: Variant = pool[i]
 		pool[i] = pool[j]
 		pool[j] = tmp
-	for k in ids.size():
-		out[int(ids[k])] = StringName(String(pool[k % pool.size()]))
+	var out: Array[StringName] = []
+	for dir in ORDER:
+		if pool.slice(0, OFFERS).has(dir):
+			out.append(dir)
 	return out

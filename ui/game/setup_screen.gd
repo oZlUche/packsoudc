@@ -164,9 +164,13 @@ var _faith_panel = null
 var _belt_row: HBoxContainer = null
 const PantheonPanelScript := preload("res://ui/game/pantheon_panel.gd")
 const HEAD_PORTRAIT := 48
-## 342 B3：这一局的材料倾向（[MaterialBias]），每次进开局屏都是无倾向
-## 383 第七节：预览这张图的出生点偏向 {出生点 id: 方向}（[method GameFlow.spawn_biases]）
-var _spawn_bias: Dictionary = {}
+## 342 B3：这一局的材料倾向（[MaterialBias]），每次换图 / 重取种子都是无倾向
+## 作者 11-28：这一局给的几种（[method GameFlow.bias_offers]，同一个种子开局算出来一样）、挑了哪一种（空 = 都不选）
+var _bias_offers: Array[StringName] = []
+var _bias_pick: StringName = &""
+## 第三屏左列地图底下那一列倾向键（占位，等 UI设计 出样）：方向（不选 = 空串）→ 键
+var _bias_box: VBoxContainer = null
+var _bias_btns: Dictionary = {}
 ## 355 第二批：第四页「这一锅」那一块与收藏菜单的按钮
 var _meal_box: VBoxContainer = null
 var _meal_btns: Array[Button] = []
@@ -706,6 +710,10 @@ func _build_map_page() -> Control:
 	left_board.add_child(left)
 	_map_list = _vbox(6)     # 226 批二：小标题「地图」与缺数据那句删了
 	left.add_child(_map_list)
+	_bias_box = _vbox(4)     # 作者 11-28：这一局的三种材料倾向挑一种（占位样子）
+	_bias_box.name = "BiasPicker"
+	_bias_box.visible = false
+	left.add_child(_bias_box)
 
 	_preview = MapPreview.new()
 	_preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1161,14 +1169,53 @@ func _hand_meal() -> void:
 			flow.meal_mode = GameFlow.MEAL_NONE if flow.canteen_open() else GameFlow.MEAL_POT
 
 
-## 383 第七节（作者 2026-11-23 选 B）：这一局的材料倾向 = 挑的出生点的偏向（没挑、倾向没开 = 无倾向）
+## 作者 11-28：这一局的材料倾向 = 第三屏给的几种里挑的那一种（没挑、倾向没开 = 无倾向）
 func chosen_bias() -> StringName:
-	return StringName(String(_spawn_bias.get(spawn_id, MaterialBias.NONE))) if spawn_id >= 0 else MaterialBias.NONE
+	return _bias_pick if _bias_offers.has(_bias_pick) else MaterialBias.NONE
 
 
-## 预览上这张图的出生点各偏哪一系 {id: 方向}
-func spawn_biases() -> Dictionary:
-	return _spawn_bias
+## 这一局给的几种倾向（倾向没开、教程章 = 空）
+func bias_offers() -> Array[StringName]:
+	return _bias_offers
+
+
+## 挑倾向 [param dir]（[constant MaterialBias.NONE] = 都不选）；不在给的里面返回 false
+func choose_bias(dir: StringName) -> bool:
+	if dir != MaterialBias.NONE and not _bias_offers.has(dir):
+		return false
+	_bias_pick = dir
+	for k in _bias_btns:
+		(_bias_btns[k] as Button).set_pressed_no_signal(StringName(k) == _bias_pick)
+	return true
+
+
+func bias_buttons() -> Dictionary:
+	return _bias_btns
+
+
+## 换了图 / 种子：重算给的几种、挑的清回不选、重排那一列键
+func _sync_bias_offers(c: ChapterDef) -> void:
+	_bias_offers = flow.bias_offers(c, run_seed) if c != null and not c.auto_spawn else [] as Array[StringName]
+	_bias_pick = MaterialBias.NONE
+	_bias_btns.clear()
+	if _bias_box == null:
+		return
+	UiTheme.clear_children(_bias_box)
+	_bias_box.visible = not _bias_offers.is_empty()
+	if _bias_offers.is_empty():
+		return
+	var dirs: Array[StringName] = [MaterialBias.NONE]
+	dirs.append_array(_bias_offers)
+	for dir in dirs:
+		var d := dir
+		var b := _button(UiText.t("bias.dir_" + (String(d) if d != MaterialBias.NONE else "none")), func(): choose_bias(d), 14)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_skin_entry(b, UiTheme.BUTTON_MAP_SUB, MAP_SUB_H)
+		b.set_pressed_no_signal(d == _bias_pick)
+		if d != MaterialBias.NONE:
+			b.tooltip_text = UiText.t("bias.spawn_line") % UiText.t("bias.dir_" + String(d))
+		_bias_box.add_child(b)
+		_bias_btns[d] = b
 
 
 ## 配道具页的随身技能圆槽（测试看）
@@ -1509,6 +1556,7 @@ func _sync_preview() -> void:
 	if c == null:
 		_preview.clear()
 		_forget_spawn()
+		_sync_bias_offers(null)
 		return
 	var animate := _animations_on()
 	var key := _graph_key(c, scale_id)
@@ -1520,8 +1568,7 @@ func _sync_preview() -> void:
 	_forget_spawn()
 	var g := preview_graph(c, scale_id)
 	_preview.set_entries(g if not c.auto_spawn else null)
-	_spawn_bias = flow.spawn_biases(c, g.entry_ids, run_seed) if g != null else {}     # 383 第七节：和开局算出来的一样（同一个种子）
-	_preview.biases = _spawn_bias
+	_sync_bias_offers(c)     # 作者 11-28：和开局算出来的一样（同一个种子）
 
 
 func preview() -> MapPreview:
@@ -2240,11 +2287,7 @@ func _show_hint(id: int) -> void:
 	var type: StringName = g.get_node(id).type if g != null and g.has_node(id) else &"spawn"
 	var route := _route_text(g, id)
 	var title := "%s·%s" % [NodeText.label_of(type), route["name"]] if not route.is_empty() else ""
-	var dir: StringName = _spawn_bias.get(id, MaterialBias.NONE)
 	var extra := String(route.get("text", ""))
-	if dir != MaterialBias.NONE:     # 383 第七节：「出生点 · 偏矿物」「这一局搜索更容易出矿物材料」
-		title = UiText.t("bias.spawn_title") % [NodeText.label_of(type), UiText.t("bias.dir_" + String(dir))]
-		extra = UiText.t("bias.spawn_line") % UiText.t("bias.dir_" + String(dir)) + ("\n" + extra if extra != "" else "")
 	_hint.show_for(id, type, NodeHintCard.hint_for(chapter(), type), extra, UiText.t("setup.hint_elsewhere"), _animations_on(), title)
 
 

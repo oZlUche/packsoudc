@@ -1,4 +1,4 @@
-## 342 B3：材料倾向的配对试验（[MaterialBiasTrial]）：两章各开 N 张图，每个方向比较无倾向、×1.25、×1.5。
+## 342 B3：材料倾向的配对试验（[MaterialBiasTrial]）：两章各开 N 张图，每个方向比较几档（[constant MaterialBiasTrial.MODES]）。
 ##
 ##     godot --headless --path . --script res://tools/material_bias_trial.gd -- [--n=60] [--out=路径.md]
 ##
