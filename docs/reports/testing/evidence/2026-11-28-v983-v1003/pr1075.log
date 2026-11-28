@@ -1,0 +1,15 @@
+PR1075 持符者内容：{ "max_hp": 140, "block": 19 }
+PR1075 —— 格挡 19
+PR1075 [&"poisoned_knife", &"tower_shield", &"bag_long"]：赢 5/5；平均打 136000.0 秒；我方剩 297/300；敌人剩 0；打进去 140，格挡削掉 94
+PR1075 [&"poisoned_knife", &"plate_cuirass", &"bag_long"]：赢 5/5；平均打 136000.0 秒；我方剩 300/300；敌人剩 0；打进去 140，格挡削掉 94
+PR1075 [&"longsword", &"tower_shield", &"bag_long"]：赢 0/5；平均打 600000.0 秒；我方剩 279/300；敌人剩 93；打进去 47，格挡削掉 703
+PR1075 [&"longsword", &"plate_cuirass", &"bag_long"]：赢 0/5；平均打 535200.0 秒；我方剩 0/300；敌人剩 97；打进去 43，格挡削掉 631
+PR1075 [&"knife", &"tower_shield", &"bag_long"]：赢 0/5；平均打 600000.0 秒；我方剩 282/300；敌人剩 135；打进去 0，格挡削掉 422
+PR1075 [&"knife", &"longsword", &"plate_cuirass", &"bag_long"]：赢 0/5；平均打 537600.0 秒；我方剩 0/300；敌人剩 124；打进去 17，格挡削掉 719
+PR1075 —— 格挡 12
+PR1075 [&"poisoned_knife", &"tower_shield", &"bag_long"]：赢 5/5；平均打 136000.0 秒；我方剩 297/300；敌人剩 0；打进去 140，格挡削掉 94
+PR1075 [&"poisoned_knife", &"plate_cuirass", &"bag_long"]：赢 5/5；平均打 136000.0 秒；我方剩 300/300；敌人剩 0；打进去 140，格挡削掉 94
+PR1075 [&"longsword", &"tower_shield", &"bag_long"]：赢 5/5；平均打 294400.0 秒；我方剩 294/300；敌人剩 0；打进去 140，格挡削掉 221
+PR1075 [&"longsword", &"plate_cuirass", &"bag_long"]：赢 5/5；平均打 294400.0 秒；我方剩 271/300；敌人剩 0；打进去 140，格挡削掉 221
+PR1075 [&"knife", &"tower_shield", &"bag_long"]：赢 0/5；平均打 600000.0 秒；我方剩 282/300；敌人剩 135；打进去 0，格挡削掉 422
+PR1075 [&"knife", &"longsword", &"plate_cuirass", &"bag_long"]：赢 5/5；平均打 412800.0 秒；我方剩 160/300；敌人剩 0；打进去 140，格挡削掉 487
