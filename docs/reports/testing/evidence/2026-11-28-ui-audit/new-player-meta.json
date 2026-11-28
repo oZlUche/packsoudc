@@ -1,0 +1,468 @@
+{
+  "version": 9,
+  "warehouse": {
+    "pages": [
+      {
+        "id": 200,
+        "size": [
+          10,
+          8
+        ],
+        "requires_bag": false,
+        "blocked": [],
+        "items": [
+          {
+            "uid": 1,
+            "def": "shortsword",
+            "rot": 0,
+            "origin": [
+              0,
+              0
+            ],
+            "seq": 1,
+            "state": {
+
+            }
+          },
+          {
+            "uid": 2,
+            "def": "salve",
+            "rot": 0,
+            "origin": [
+              1,
+              0
+            ],
+            "seq": 2,
+            "state": {
+
+            }
+          },
+          {
+            "uid": 3,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              2,
+              0
+            ],
+            "seq": 3,
+            "state": {
+
+            }
+          },
+          {
+            "uid": 4,
+            "def": "ration",
+            "rot": 0,
+            "origin": [
+              3,
+              0
+            ],
+            "seq": 4,
+            "state": {
+
+            }
+          },
+          {
+            "uid": 5,
+            "def": "knife",
+            "rot": 0,
+            "origin": [
+              4,
+              0
+            ],
+            "seq": 5,
+            "state": {
+
+            }
+          },
+          {
+            "uid": 6,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              5,
+              0
+            ],
+            "seq": 6,
+            "state": {
+
+            }
+          },
+          {
+            "uid": 7,
+            "def": "salve",
+            "rot": 0,
+            "origin": [
+              6,
+              0
+            ],
+            "seq": 7,
+            "state": {
+
+            }
+          },
+          {
+            "uid": 8,
+            "def": "shortsword",
+            "rot": 0,
+            "origin": [
+              7,
+              0
+            ],
+            "seq": 8,
+            "state": {
+
+            }
+          },
+          {
+            "uid": 9,
+            "def": "whetstone",
+            "rot": 0,
+            "origin": [
+              8,
+              0
+            ],
+            "seq": 9,
+            "state": {
+
+            }
+          }
+        ],
+        "place_seq": 9
+      }
+    ]
+  },
+  "board": null,
+  "codex": {
+
+  },
+  "discovered_fusion_recipes": [],
+  "seen_item_ids": [],
+  "active_buffs": [],
+  "unlocks": [
+    "prologue_done",
+    "prologue2_done"
+  ],
+  "keepsakes": [
+    "spyglass"
+  ],
+  "bags": {
+
+  },
+  "bag_grants": [],
+  "favorites": [],
+  "next_uid": 10,
+  "funds": 250,
+  "score": 0,
+  "runs": 0,
+  "extractions": 0,
+  "deaths": 0,
+  "best_value": 0,
+  "best_run": {
+
+  },
+  "last_character": "",
+  "last_carry": [],
+  "last_carry_funds": 0,
+  "history": [],
+  "achievements": {
+
+  },
+  "chapter_extractions": {
+
+  },
+  "boss_kills": 0,
+  "battles_won": 0,
+  "seen_rules": [],
+  "reactions_seen": [],
+  "coach_seen": [],
+  "coach_done": [],
+  "briefing_seen": [],
+  "flags": {
+    "pantheon_migrated": 1,
+    "pantheon_temples_migrated": 1,
+    "tutorial_asked": 1,
+    "prologue_skipped": 1
+  },
+  "tech_levels": {
+
+  },
+  "tech_deposits": {
+
+  },
+  "market_stock": [
+    {
+      "id": "cleaver",
+      "sold": false,
+      "locked": false
+    },
+    {
+      "id": "leather_armor",
+      "sold": false,
+      "locked": false
+    },
+    {
+      "id": "great_club",
+      "sold": false,
+      "locked": false
+    },
+    {
+      "id": "greatsword",
+      "sold": false,
+      "locked": false
+    }
+  ],
+  "market_seed": 1,
+  "market_refreshes": 0,
+  "market_stall": "",
+  "npc_said": {
+
+  },
+  "npc_done": {
+
+  },
+  "insight": 0,
+  "insight_earned": 0,
+  "insight_spent": 0,
+  "settled_runs": [],
+  "migration_log": [],
+  "tracked_tech": "",
+  "tutorial_ledger": {
+    "1/start": {
+      "state": "completed",
+      "funds": 0,
+      "items": [
+        "bag_leather",
+        "bag_leather",
+        "shortsword",
+        "salve",
+        "bandage",
+        "ration"
+      ]
+    },
+    "1/prologue": {
+      "state": "skipped",
+      "funds": 100,
+      "items": [
+        "knife",
+        "bandage",
+        "salve"
+      ]
+    },
+    "1/prologue_2": {
+      "state": "skipped",
+      "funds": 150,
+      "items": [
+        "shortsword",
+        "whetstone"
+      ]
+    }
+  },
+  "reward_pending": [],
+  "commissions": {
+    "rep": {
+      "greylamp": 10,
+      "legion": 10,
+      "society": 10
+    },
+    "signed": {
+
+    },
+    "entries": {
+      "greylamp_check_medkits": {
+        "stage": 0,
+        "progress": 0,
+        "keys": [],
+        "pick": "",
+        "state": "taken",
+        "times": 0,
+        "seq": 8
+      },
+      "greylamp_check_scale": {
+        "state": "done",
+        "stage": 0,
+        "progress": 0,
+        "keys": [],
+        "times": 1,
+        "pick": "",
+        "seq": 0
+      },
+      "greylamp_unsigned_letter": {
+        "stage": 0,
+        "progress": 0,
+        "keys": [],
+        "pick": "",
+        "state": "taken",
+        "times": 0,
+        "seq": 7
+      },
+      "legion_check_materials": {
+        "stage": 0,
+        "progress": 0,
+        "keys": [],
+        "pick": "",
+        "state": "taken",
+        "times": 0,
+        "seq": 4
+      },
+      "legion_clear_road": {
+        "stage": 0,
+        "progress": 0,
+        "keys": [],
+        "pick": "",
+        "state": "taken",
+        "times": 0,
+        "seq": 5
+      },
+      "legion_forge_token": {
+        "state": "done",
+        "stage": 0,
+        "progress": 0,
+        "keys": [],
+        "times": 1,
+        "pick": "",
+        "seq": 0
+      },
+      "society_first_survey": {
+        "state": "done",
+        "stage": 0,
+        "progress": 0,
+        "keys": [],
+        "times": 1,
+        "pick": "",
+        "seq": 0
+      },
+      "society_identify_ore": {
+        "stage": 0,
+        "progress": 0,
+        "keys": [],
+        "pick": "",
+        "state": "taken",
+        "times": 0,
+        "seq": 6
+      }
+    },
+    "mutex": {
+
+    },
+    "receipts": [
+      {
+        "id": "greylamp_check_scale",
+        "kind": "done",
+        "stage": 0,
+        "run": 0
+      },
+      {
+        "id": "society_first_survey",
+        "kind": "done",
+        "stage": 0,
+        "run": 0
+      },
+      {
+        "id": "legion_forge_token",
+        "kind": "done",
+        "stage": 0,
+        "run": 0
+      }
+    ],
+    "clues": [],
+    "grants": {
+      "market": true,
+      "smithy": true,
+      "tech": true
+    },
+    "gated": true,
+    "notes": {
+
+    },
+    "pins": [],
+    "note_seq": 0,
+    "board_init": false,
+    "arrived": {
+
+    },
+    "formal_extractions": 0,
+    "node_news": [
+      {
+        "faction": "legion",
+        "node": "inquiry"
+      },
+      {
+        "faction": "society",
+        "node": "inquiry"
+      },
+      {
+        "faction": "greylamp",
+        "node": "inquiry"
+      }
+    ],
+    "gifts_claimed": {
+
+    }
+  },
+  "nursery": {
+    "fields": [
+      {
+        "id": 110,
+        "size": [
+          4,
+          4
+        ],
+        "requires_bag": false,
+        "blocked": [],
+        "items": [],
+        "place_seq": 0
+      }
+    ],
+    "growth": {
+
+    },
+    "last_run": "",
+    "seq": 0
+  },
+  "dust": 0,
+  "forged_recipes": [],
+  "canteen": {
+    "store": {
+      "id": 103,
+      "size": [
+        6,
+        6
+      ],
+      "requires_bag": false,
+      "blocked": [],
+      "items": [],
+      "place_seq": 0,
+      "only_tags": [
+        "ingredient"
+      ]
+    },
+    "pot": {
+      "id": 104,
+      "size": [
+        4,
+        4
+      ],
+      "requires_bag": false,
+      "blocked": [],
+      "items": [],
+      "place_seq": 0,
+      "only_tags": [
+        "ingredient"
+      ]
+    },
+    "moved_legacy": false,
+    "menus": [],
+    "active": -1,
+    "eaten": false,
+    "last": {
+
+    }
+  },
+  "pantheon_choice": "",
+  "gods_worshipped": [],
+  "temples": [],
+  "visiting": "",
+  "content_stamp": "4c6005f6aa9f"
+}

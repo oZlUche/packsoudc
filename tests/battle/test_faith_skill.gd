@@ -198,7 +198,7 @@ static func run_defense_cards(t: TestCase) -> void:
 	# 识破：格挡 10 的木桩，每层无视 1 点
 	var ctx := FX._battle(Pipe._attacker(10.0), Pipe._defender({"block": 10.0}))
 	Pipe._start(ctx)
-	var p := DamagePacket.create(DamageTypes.PHYSICAL, StatMath.from_float(20.0), ctx.sides[1], 0, 0, true)
+	var p := DamagePacket.create(DamageTypes.PHYSICAL, StatMath.from_float(20.0), ctx.sides[1], 0, 0, DamagePacket.Route.ATTACK)
 	p.ignore_flat = StatMath.from_float(6.0)
 	DamageResolver.resolve(ctx, p)
 	t.eq(Pipe._hp(ctx, 1), 84, "格挡 10、识破 6：只挡 4，20 打成 16")
