@@ -1696,15 +1696,10 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if cost > 0 and (meta == null or meta.funds < cost):
 		return null
 	# 285 第二版：高级预设出发这一刻消耗一张券（没券开不了，界面本来就选不了，这里兜底）
-	var ticket_uid := -1
-	if preset_ticket != &"":
-		for inst in (meta.warehouse.items() if meta != null else []):
-			var it := inst as ItemInstance
-			if it.def != null and it.def.id == preset_ticket and not it.is_locked_by_player():
-				ticket_uid = it.uid
-				break
-		if ticket_uid < 0:
-			return null
+	# 作者 11-28：券不占仓库格子，记在 [member MetaState.tickets] 的张数上
+	var ticket_used := preset_ticket != &""
+	if ticket_used and (meta == null or meta.ticket_count(preset_ticket) <= 0):
+		return null
 	var cash := clampi(carry_funds, 0, (meta.funds - cost) if meta != null else 0)
 	var state := RunState.start(chapter, p_seed, items, enemies, sets, kit, buff_defs, meta_buffs(), character, layout, difficulty, hunter_defs, scale, inputs, cash)
 	if state == null:
@@ -1719,8 +1714,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		meta.spend_funds(cash)     # 撤离时 absorb() 会把局内余额 1:1 加回来；战败不加 = 这笔钱就丢在局里了
 	if cost > 0:
 		meta.spend_funds(cost)     # 285：收费预设的钱付给军需官，不进这一局
-	if ticket_uid >= 0:
-		meta.warehouse.remove(ticket_uid)     # 285：券交给军需官，不退
+	if ticket_used:
+		meta.spend_ticket(preset_ticket)     # 285：券交给军需官，不退
 	var ate := MealModule.of(state) != null and MealModule.of(state).has_meal()
 	if ate and meal_mode == MEAL_CELLS:
 		meta.canteen.load_cells(meal_cells)     # 383：自动复用 / 应用配方 —— 这一刻才从食材仓库摆进锅
@@ -1740,7 +1735,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	var lost := meta.has_pending_board()
 	if meta.board != null:
 		meta.discard_board()     # 搬空了的空棋盘（一键置入后留着显示的）一并丢
-	if not taken.is_empty() or character != null or lost or cash > 0 or cost > 0 or ticket_uid >= 0 or ate or fed:
+	if not taken.is_empty() or character != null or lost or cash > 0 or cost > 0 or ticket_used or ate or fed:
 		save_meta()
 	seen_loot.clear()     # 237：新的一局 uid 从 1 重排（RunState.start 清了计数器），上一局记的「亮过」不能算到这一局的东西头上
 	_adopt(state)
@@ -2687,20 +2682,16 @@ func preset_value(def: LoadoutDef) -> int:
 	return sum
 
 
-## 285 第二版：高级预设出发时消耗的那张券在仓库里的 uid（锁住的不算）；没有 / 不是高级 -1
-func preset_ticket_uid(def: LoadoutDef) -> int:
-	if def == null or not def.is_advanced() or def.ticket == &"" or meta == null or meta.warehouse == null:
-		return -1
-	for inst in meta.warehouse.items():
-		var it := inst as ItemInstance
-		if it.def != null and it.def.id == def.ticket and not it.is_locked_by_player():
-			return it.uid
-	return -1
+## 285 第二版：高级预设要的那种券手上有几张（作者 11-28：券记张数，不占仓库格子）；不是高级 0
+func preset_ticket_count(def: LoadoutDef) -> int:
+	if def == null or not def.is_advanced() or def.ticket == &"" or meta == null:
+		return 0
+	return meta.ticket_count(def.ticket)
 
 
 ## 285：这一套能不能选 —— 免费 / 收费都能（钱不够出发时再拦）；高级的得有券
 func preset_ticket_ok(def: LoadoutDef) -> bool:
-	return def == null or not def.is_advanced() or preset_ticket_uid(def) >= 0
+	return def == null or not def.is_advanced() or preset_ticket_count(def) > 0
 
 
 ## 老路（没有角色定义）与仓库空的第一套用的整套装备：第一套**非预设**的

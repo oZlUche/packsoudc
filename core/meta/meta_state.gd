@@ -144,6 +144,9 @@ var commissions: CommissionBook = CommissionBook.new()
 var nursery: Nursery = Nursery.new()
 ## 354：万物之尘（[Alchemy]）—— 一个数，和金币一样不占格；老档 0
 var dust: int = 0
+## 作者 11-28「制式券之类的道具不该占据仓库格子数」：券（带 `ticket` 标签的道具）回了基地不进仓库棋盘，记成张数（道具 id → 张数），
+## 像钱一样记账；局内照旧是 1 格的道具（得带出来）。[method pocket] 收、[method spend_ticket] 用
+var tickets: Dictionary = {}
 ## 354：用铁匠铺打造过的配方 id（[method Smithy.forge] 记；用尘补料的那次也算）。358：v8 以前的老档迁移时按图鉴补（[method MetaMigrations._v8_to_v9]）
 var forged_recipes: Array[StringName] = []
 ## 355：灰灯食堂 —— 食材仓库与锅（[Canteen]；没开放时空着，开放后 [method GameFlow.sync_canteen] 按档调大小）
@@ -184,6 +187,9 @@ func grant(defs: Array) -> int:
 		if not keeps(def):
 			continue
 		var inst := ItemInstance.create(def, 0)
+		if pocket(inst):
+			n += 1
+			continue
 		inst.uid = _next_uid
 		_next_uid += 1
 		if warehouse.try_add(inst, true):
@@ -204,6 +210,9 @@ func grant_lossless(defs: Array) -> Dictionary:
 		if not keeps(def):
 			continue
 		var inst := ItemInstance.create(def, 0)
+		if pocket(inst):
+			out["stored"] = int(out["stored"]) + 1
+			continue
 		inst.uid = allocate_uid()
 		if warehouse.rescue(inst) >= 0:
 			out["stored"] = int(out["stored"]) + 1
@@ -223,7 +232,7 @@ func store_pending() -> int:
 	var left: Array[ItemInstance] = []
 	warehouse.begin_batch()
 	for inst in reward_pending:
-		if warehouse.rescue(inst) >= 0:
+		if pocket(inst) or warehouse.rescue(inst) >= 0:
 			n += 1
 		else:
 			left.append(inst)
@@ -290,6 +299,8 @@ func allocate_uid() -> int:
 func take_back(inst: ItemInstance) -> bool:
 	if inst == null or not keeps(inst.def):
 		return false
+	if pocket(inst):
+		return true
 	_next_uid = maxi(_next_uid, inst.uid + 1)
 	return warehouse.try_add(inst, true)
 
@@ -382,6 +393,9 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 		var size := result.board_size if result.board_size.x > 0 and result.board_size.y > 0 else RunState.BOARD_SIZE
 		var kept: Array[ItemInstance] = []
 		for inst in result.carried:
+			if pocket(inst):
+				got["items"] = int(got["items"]) + 1
+				continue
 			if _adopt(inst):
 				kept.append(inst)
 		var with_bags := kept.any(func(i: ItemInstance) -> bool: return BagRack.holds(i.def))
@@ -425,6 +439,10 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 		var back2 := board if board != null else GridInventory.new(size2, BOARD_ID, false)
 		for inst in result.safe_items:
 			_record_codex(inst, got)
+			if pocket(inst):
+				got["items"] = int(got["items"]) + 1
+				got["safe"] = int(got["safe"]) + 1
+				continue
 			if not _adopt(inst):
 				continue
 			var kept := (back2.try_add(inst, true) or warehouse.try_add(inst, true)) if extracted \
@@ -550,6 +568,62 @@ func _adopt(inst: ItemInstance) -> bool:
 	return true
 
 
+## 作者 11-28：券不占仓库格子 —— 是券就记一张（摞起来的按摞数），返回 true（调用方别再往棋盘里放）；不是券 false
+func pocket(inst: ItemInstance) -> bool:
+	if inst == null or inst.def == null or not inst.def.is_ticket():
+		return false
+	add_ticket(inst.def.id, inst.stack_count())
+	return true
+
+
+func add_ticket(id: StringName, n: int = 1) -> void:
+	if id == &"" or n <= 0:
+		return
+	tickets[String(id)] = ticket_count(id) + n
+	changed.emit()
+
+
+func ticket_count(id: StringName) -> int:
+	return int(tickets.get(String(id), 0))
+
+
+## 用掉一张（高级预设出发时）；没有返回 false
+func spend_ticket(id: StringName) -> bool:
+	var n := ticket_count(id)
+	if n <= 0:
+		return false
+	if n == 1:
+		tickets.erase(String(id))
+	else:
+		tickets[String(id)] = n - 1
+	changed.emit()
+	return true
+
+
+## 有张数的券（id 排好序），界面列券夹用
+func ticket_ids() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for k in tickets:
+		if int(tickets[k]) > 0:
+			out.append(StringName(String(k)))
+	out.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	return out
+
+
+## 老档（11-28 之前）仓库、带回来的棋盘里摆着的券收进张数，腾出格子
+func _pocket_placed() -> void:
+	for c in [warehouse, board]:
+		if c == null:
+			continue
+		for inst in (c.items() as Array).duplicate():
+			var it := inst as ItemInstance
+			if it.def != null and it.def.is_ticket():
+				c.remove(it.uid)
+				add_ticket(it.def.id, it.stack_count())
+	if board != null and board.item_count() == 0:
+		board = null
+
+
 ## 带回来的棋盘还没清空：清空前不能开下一局（作者：提示玩家清空背包再配置）
 func has_pending_board() -> bool:
 	return board != null and board.item_count() > 0
@@ -597,6 +671,8 @@ func canteen_open() -> bool:
 
 ## 355：收一件进局外 —— 食堂开着、是食材就先进食材仓库，放不下（或不是食材）进主仓库。返回放没放下
 func stash_item(inst: ItemInstance) -> bool:
+	if pocket(inst):
+		return true
 	if canteen_open() and canteen.stash(inst):
 		return true
 	return warehouse.try_add(inst, true)
@@ -943,7 +1019,7 @@ func to_dict() -> Dictionary:
 		"reward_pending": reward_pending.map(func(i: ItemInstance) -> Dictionary: return i.to_dict()),
 		"commissions": commissions.to_dict(),     # 336
 		"nursery": nursery.to_dict(),     # 342 B3
-		"dust": dust, "forged_recipes": _names_of(forged_recipes),     # 354
+		"dust": dust, "tickets": tickets.duplicate(), "forged_recipes": _names_of(forged_recipes),     # 354
 		"canteen": canteen.to_dict(),     # 355：只加带默认值的字段，不升版
 		"pantheon_choice": String(pantheon_choice), "gods_worshipped": _names_of(gods_worshipped),     # 377：同上，不升版
 		"temples": _names_of(temples),     # 396：同上
@@ -1093,6 +1169,14 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.commissions = CommissionBook.from_dict(d.get("commissions", null))     # 336：老档没有 = 全空
 	m.nursery = Nursery.from_dict(d.get("nursery", null), items)     # 342 B3；作者 11-21：每片地是一块棋盘
 	m.dust = maxi(0, int(d.get("dust", 0)))     # 354
+	var tk = d.get("tickets", {})     # 作者 11-28：券记张数；老档没有 = 空，摆在仓库里的下面收进来
+	if tk is Dictionary:
+		for k in tk:
+			var tid := IdAliases.item(StringName(String(k)))
+			if int(tk[k]) > 0 and (items == null or items.get_def(tid) != null):
+				m.tickets[String(tid)] = m.ticket_count(tid) + int(tk[k])
+	if items != null:
+		m._pocket_placed()
 	m.canteen = Canteen.from_dict(d.get("canteen", null), items)     # 355：老档没有 = 空的
 	for inst in m.canteen.store.items() + m.canteen.pot.items():
 		m._next_uid = maxi(m._next_uid, (inst as ItemInstance).uid + 1)

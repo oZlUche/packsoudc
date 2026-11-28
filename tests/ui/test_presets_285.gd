@@ -159,24 +159,25 @@ static func frame_advanced(t: TestCase, root: Window) -> void:
 	t.eq(tag.tooltip_text.split("\n").size(), standard.items.size() + 1, "清单 + 一行券")
 	t.check(not setup.choose_preset(si), "没券选不了")
 	t.eq(setup.preset_index, -1, "还是不带")
-	# 发两张券
+	# 发两张券（作者 11-28：券不占仓库格子，记张数）
+	var n: int = flow.meta.warehouse.item_count()
 	for k in 2:
 		var tk := ItemInstance.create(flow.items.get_def(&"ticket_standard"), 0)
-		tk.uid = flow.meta.allocate_uid()
-		t.check(flow.meta.warehouse.try_add(tk, true), "仓库放进一张制式券")
+		t.check(flow.meta.take_back(tk), "收进一张制式券")
+	t.eq(flow.meta.warehouse.item_count(), n, "券不占仓库格子")
+	t.eq(flow.meta.ticket_count(&"ticket_standard"), 2, "记了两张")
 	setup._rebuild_presets()
 	tag = setup._preset_btns[si + 1]
 	t.check(not tag.disabled and tag.lock == null, "有券：挂牌亮了")
-	var n: int = flow.meta.warehouse.item_count()
 	t.check(setup.choose_preset(si), "有券能选")
 	t.eq(setup.preset_items().size(), standard.items.size(), "整套新造进包")
-	t.eq(flow.meta.warehouse.item_count(), n, "选的时候不扣券")
+	t.eq(flow.meta.ticket_count(&"ticket_standard"), 2, "选的时候不扣券")
 	t.eq(setup.carry_value(), 0, "不算带入预算")
 	t.eq(setup.preset_summary(), UiText.t("setup.summary_preset") % Names.of(standard), "摘要多一行「预设：制式」")
 	t.check(not setup._summary_coin.visible, "高级的摘要不写钱")
 	setup.choose_preset(-1)
 	setup.choose_preset(si)
-	t.eq(flow.meta.warehouse.item_count(), n, "换套不扣券")
+	t.eq(flow.meta.ticket_count(&"ticket_standard"), 2, "换套不扣券")
 	var funds: int = flow.meta.funds
 	setup.show_page(2)
 	setup.choose_scale(&"")
@@ -189,11 +190,7 @@ static func frame_advanced(t: TestCase, root: Window) -> void:
 		setup.pick_spawn(ids[0])
 		setup.close_hint()
 	t.check(Support.depart(setup), "出发（%s）" % setup.can_depart())
-	var left := 0
-	for inst in flow.meta.warehouse.items():
-		if (inst as ItemInstance).def.id == &"ticket_standard":
-			left += 1
-	t.eq(left, 1, "出发扣了一张券")
+	t.eq(flow.meta.ticket_count(&"ticket_standard"), 1, "出发扣了一张券")
 	t.eq(flow.meta.funds, funds, "不扣钱")
 	t.check(flow.run.board.items().any(func(i) -> bool: return (i as ItemInstance).def.id == &"longsword"), "一局的棋盘上有制式那把长剑")
 	game.queue_free()
