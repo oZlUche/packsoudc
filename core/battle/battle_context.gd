@@ -223,6 +223,7 @@ func dispatch_before_damage(packet: DamagePacket) -> void:
 			"provokes": packet.def().provokes,
 			"source_side": packet.source_side,
 			"uid": packet.source_uid,
+			"route": packet.route,     # 411
 		}
 	)
 	if packet.pure or packet.def().pure:

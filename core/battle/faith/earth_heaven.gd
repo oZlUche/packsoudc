@@ -161,7 +161,7 @@ func _start(ctx: RuleContext) -> void:
 	if foe == null or foe.dead:
 		return
 	if sky_true > 0:
-		var p := DamagePacket.create(DamageTypes.PHYSICAL, StatMath.from_float(float(sky_true)), foe, me.side, 0, false)
+		var p := DamagePacket.create(DamageTypes.PHYSICAL, StatMath.from_float(float(sky_true)), foe, me.side, 0, DamagePacket.Route.EFFECT)
 		p.pure = true
 		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": SkillMomentum.MECHANIC, "key": "earth_sky", "count": dome})
 		DamageResolver.resolve(ctx.battle, p)
@@ -169,7 +169,7 @@ func _start(ctx: RuleContext) -> void:
 		var n := int(pair[1])
 		if n > 0 and not foe.dead:
 			ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": SkillMomentum.MECHANIC, "key": String(pair[0]), "count": 1})
-			DamageResolver.deal(ctx.battle, foe, StatMath.from_float(float(n)), DamageTypes.PHYSICAL, me.side, 0, false)
+			DamageResolver.deal(ctx.battle, foe, StatMath.from_float(float(n)), DamageTypes.PHYSICAL, me.side, 0, DamagePacket.Route.EFFECT)
 	for i in elements:
 		if foe.dead:
 			break
@@ -183,7 +183,7 @@ func _start(ctx: RuleContext) -> void:
 ## 层峦：敌人打过来的一下攻击（直接伤害，真实伤害也算）当作没发生
 func _before(ctx: RuleContext) -> void:
 	var p := ctx.damage()
-	if p == null or p.victim != ctx.owner or p.cancelled or not p.direct or p.source_side < 0 or p.source_side == ctx.owner.side:
+	if p == null or p.victim != ctx.owner or p.cancelled or not p.is_attack() or p.source_side < 0 or p.source_side == ctx.owner.side:
 		return
 	var st := ctx.state()
 	var left := int(st.get("ranges", 0))
@@ -197,7 +197,7 @@ func _before(ctx: RuleContext) -> void:
 ## 反震：受到敌人的一下攻击（被层峦抵挡掉的不算），对敌人造成大地件数的真实伤害，有冷却
 func _after(ctx: RuleContext, e: BattleEvent) -> void:
 	var me := ctx.owner
-	if quake <= 0 or e.side != me.side or e.get_bool(&"cancelled") or not e.get_bool(&"direct"):
+	if quake <= 0 or e.side != me.side or e.get_bool(&"cancelled") or not DamagePacket.event_is_attack(e):
 		return
 	var src := e.get_int(&"source_side", -1)
 	if src < 0 or src == me.side:
@@ -210,7 +210,7 @@ func _after(ctx: RuleContext, e: BattleEvent) -> void:
 	if foe == null or foe.dead:
 		return
 	st["quake_at"] = now + StatMath.from_float(quake_cd)
-	var p := DamagePacket.create(DamageTypes.PHYSICAL, StatMath.from_float(float(quake)), foe, me.side, 0, false)
+	var p := DamagePacket.create(DamageTypes.PHYSICAL, StatMath.from_float(float(quake)), foe, me.side, 0, DamagePacket.Route.EFFECT)
 	p.pure = true
 	ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": SkillMomentum.MECHANIC, "key": "earth_quake", "count": 1})
 	DamageResolver.resolve(ctx.battle, p)

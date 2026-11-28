@@ -1,0 +1,184 @@
+[
+  {
+    "name": "后勤新档切页收起，伴随页面切换",
+    "before": "F01-01-logistics-expanded.png",
+    "after": "F01-03-logistics-collapsed.png",
+    "bbox": [
+      40,
+      112,
+      1328,
+      912
+    ],
+    "changed_over_12_percent": 66.155,
+    "note": "Pixel differences include cursor, animation and whole-page changes; not an automated defect verdict."
+  },
+  {
+    "name": "书架切页收起，伴随页面切换",
+    "before": "F02-01-shelf-expanded.png",
+    "after": "F02-02-shelf-collapsed.png",
+    "bbox": [
+      40,
+      112,
+      1328,
+      912
+    ],
+    "changed_over_12_percent": 68.684,
+    "note": "Pixel differences include cursor, animation and whole-page changes; not an automated defect verdict."
+  },
+  {
+    "name": "调试抽屉收起",
+    "before": "F03-01-drawer-open.png",
+    "after": "F03-02-drawer-closed.png",
+    "bbox": [
+      960,
+      112,
+      1352,
+      896
+    ],
+    "changed_over_12_percent": 15.595,
+    "note": "Pixel differences include cursor, animation and whole-page changes; not an automated defect verdict."
+  },
+  {
+    "name": "全部后勤切页收起",
+    "before": "F04-01-full-logistics.png",
+    "after": "F04-02-full-logistics-collapsed.png",
+    "bbox": [
+      40,
+      112,
+      1328,
+      912
+    ],
+    "changed_over_12_percent": 68.086,
+    "note": "Pixel differences include cursor, animation and whole-page changes; not an automated defect verdict."
+  },
+  {
+    "name": "开局引导收起",
+    "before": "34-setup-character.png",
+    "after": "F05-01-guide-collapsed.png",
+    "bbox": [
+      40,
+      112,
+      1328,
+      912
+    ],
+    "changed_over_12_percent": 58.673,
+    "note": "Pixel differences include cursor, animation and whole-page changes; not an automated defect verdict."
+  },
+  {
+    "name": "地图图例收起",
+    "before": "F06-01-legend-open.png",
+    "after": "F06-02-legend-closed.png",
+    "bbox": [
+      48,
+      424,
+      1008,
+      896
+    ],
+    "changed_over_12_percent": 4.255,
+    "note": "Pixel differences include cursor, animation and whole-page changes; not an automated defect verdict."
+  },
+  {
+    "name": "委托石板收起",
+    "before": "F06-02-legend-closed.png",
+    "after": "F07-02-commissions-closed.png",
+    "bbox": [
+      48,
+      208,
+      1008,
+      776
+    ],
+    "changed_over_12_percent": 1.998,
+    "note": "Pixel differences include cursor, animation and whole-page changes; not an automated defect verdict."
+  },
+  {
+    "name": "委托石板重新展开",
+    "before": "F07-02-commissions-closed.png",
+    "after": "F07-03-commissions-reopened.png",
+    "bbox": [
+      48,
+      192,
+      1008,
+      776
+    ],
+    "changed_over_12_percent": 2.195,
+    "note": "Pixel differences include cursor, animation and whole-page changes; not an automated defect verdict."
+  },
+  {
+    "name": "稳定结局下战记收起",
+    "before": "F08-02-log-open-stable.png",
+    "after": "F08-03-log-closed.png",
+    "bbox": [
+      40,
+      192,
+      1208,
+      912
+    ],
+    "changed_over_12_percent": 6.503,
+    "note": "Pixel differences include cursor, animation and whole-page changes; not an automated defect verdict."
+  },
+  {
+    "name": "稳定结局下战记重新展开",
+    "before": "F08-03-log-closed.png",
+    "after": "F08-04-log-reopened.png",
+    "bbox": [
+      152,
+      656,
+      1232,
+      912
+    ],
+    "changed_over_12_percent": 6.563,
+    "note": "Pixel differences include cursor, animation and whole-page changes; not an automated defect verdict."
+  },
+  {
+    "name": "战利品窗口收起",
+    "before": "78-loot-collected.png",
+    "after": "F09-02-loot-minimized.png",
+    "bbox": [
+      40,
+      128,
+      1328,
+      912
+    ],
+    "changed_over_12_percent": 65.649,
+    "note": "Pixel differences include cursor, animation and whole-page changes; not an automated defect verdict."
+  },
+  {
+    "name": "4.7.1 中文后勤切页收起",
+    "before": "F10-01-logistics-471.png",
+    "after": "F10-02-logistics-collapsed-471.png",
+    "bbox": [
+      40,
+      112,
+      1328,
+      912
+    ],
+    "changed_over_12_percent": 68.108,
+    "note": "Pixel differences include cursor, animation and whole-page changes; not an automated defect verdict."
+  },
+  {
+    "name": "4.7.1 英文后勤切书架，折叠/展开互换",
+    "before": "F11-01-logistics-en-large.png",
+    "after": "F11-02-logistics-closed-shelf-open.png",
+    "bbox": [
+      40,
+      112,
+      1328,
+      912
+    ],
+    "changed_over_12_percent": 67.968,
+    "note": "Pixel differences include cursor, animation and whole-page changes; not an automated defect verdict."
+  },
+  {
+    "name": "4.7.1 720p 英文后勤切页收起",
+    "before": "F12-01-logistics-en-720.png",
+    "after": "F12-02-logistics-en-720-closed.png",
+    "bbox": [
+      40,
+      152,
+      1328,
+      872
+    ],
+    "changed_over_12_percent": 58.705,
+    "note": "Pixel differences include cursor, animation and whole-page changes; not an automated defect verdict."
+  }
+]
