@@ -55,6 +55,7 @@ func setup(p_flow: GameFlow, p_shelf: WarehousePages, say: Callable = Callable()
 	sell_btn = UiTheme.make_stone_button(UiText.t("sell.go"), press_sell, true, Vector2(0, SELL_H), FONT + 2)
 	sell_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row3.add_child(sell_btn)
+	RightCancel.bind(sell_btn, disarm)     # 409 第 2 条：等第二下时右键 = 立刻回弹
 	cancel_btn = UiTheme.make_stone_button(UiText.t("sell.cancel"), func(): cancelled.emit(), false, Vector2(CANCEL_W, SELL_H), FONT)
 	row3.add_child(cancel_btn)
 	shelf.selection_changed.connect(refresh)
@@ -91,6 +92,14 @@ func press_sell() -> Dictionary:
 ## 正等着第二下
 func confirming() -> bool:
 	return confirm_left > 0.0
+
+
+## 409 第 2 条：不等了，马上回弹。返回原来是不是在等
+func disarm() -> bool:
+	if confirm_left <= 0.0:
+		return false
+	_reset_confirm()
+	return true
 
 
 func _process(delta: float) -> void:

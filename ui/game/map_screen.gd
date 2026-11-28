@@ -193,6 +193,14 @@ func walking() -> bool:
 	return not _walk.is_empty()
 
 
+## 409 第 6 条：连走途中右键 = 停在已经走到的点。返回停没停
+func stop_walk() -> bool:
+	if _walk.is_empty():
+		return false
+	_walk.clear()
+	return true
+
+
 func _walk_next() -> void:
 	if _walk.is_empty() or _run == null or not is_inside_tree():
 		_walk.clear()
@@ -1247,6 +1255,7 @@ func _build() -> void:
 	area.add_child(_hud_host)
 	_floating = [_hud_host]
 	_view.node_pressed.connect(_on_node_pressed)
+	_view.right_pressed.connect(stop_walk)
 	_view.node_hovered.connect(_on_node_hovered)
 	_view.zoom_changed.connect(_remember_zoom)
 	_view.gui_input.connect(func(event: InputEvent):

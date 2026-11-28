@@ -224,6 +224,25 @@ func _input(event: InputEvent) -> void:
 	var mb := event as InputEventMouseButton
 	if mb != null and mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
 		UiCursor.press(Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE) or mb.pressed)
+	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+		_left_on = get_viewport().gui_get_hovered_control() if is_inside_tree() else null     # 409 第 1 条：记下这一下按在谁身上
+	elif mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		if right_cancel_press() and is_inside_tree():
+			get_viewport().set_input_as_handled()
+
+
+## 409 第 1 条：左键按下时鼠标下的控件（右键取消按钮时从它往上找按钮）
+var _left_on: Control = null
+
+
+## 409 第 1 条：左键按着一颗按钮还没松时右键 = 这一下不算。返回作没作废（测试直接调）
+func right_cancel_press() -> bool:
+	if not is_instance_valid(_left_on):
+		_left_on = null
+		return false
+	var b := RightCancel.button_of(_left_on)
+	_left_on = null
+	return RightCancel.cancel_press(b)
 
 
 ## 现在显示的底屏 / 叠层（测试看）

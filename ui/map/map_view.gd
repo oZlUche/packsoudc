@@ -16,6 +16,8 @@ signal node_hovered(id: int)
 signal edge_pressed(edge: MapEdge, button: int)
 signal slot_pressed(slot: Dictionary)
 signal empty_pressed
+## 409：右键按下（左键没按着时；连走途中右键停）
+signal right_pressed
 ## 玩家滚轮缩放了（游戏屏记进设置，下次进图沿用）
 signal zoom_changed(zoom: float)
 ## 作者 11-28：走一步的那一跳播完了（进点的界面等它再开，见 [method GameDirector._on_screen_changed]）
@@ -224,6 +226,8 @@ const DRAG_SLOP := 6.0
 var _left_down := false
 var _left_from := Vector2.ZERO
 var _left_shift := false
+## 409：左键按下时的平移（右键取消拖动时弹回这里）
+var _pan_from := Vector2.ZERO
 ## 岔路口按 graph.version 缓存：呼吸动画每帧都画，不能每帧都找一遍
 var _junction_cache: Dictionary = {}
 var _junction_version: int = -1
@@ -589,6 +593,12 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if not mb.pressed:
 		return
+	if mb.button_index == MOUSE_BUTTON_RIGHT and _left_down:
+		cancel_left()     # 409 第 4 / 5 条：左键按着时右键 = 这一下不算（拖着的弹回按下时的视角）
+		accept_event()
+		return
+	if mb.button_index == MOUSE_BUTTON_RIGHT:
+		right_pressed.emit()     # 409 第 6 条：连走途中右键停
 	if mb.button_index == MOUSE_BUTTON_LEFT and offscreen_rect().has_point(mb.position):
 		recenter_on_player()     # 184：点屏边那枚指向自己的小棋子 = 平移回去
 		accept_event()
@@ -596,6 +606,7 @@ func _gui_input(event: InputEvent) -> void:
 	if mb.button_index == MOUSE_BUTTON_LEFT:
 		_left_down = true
 		_left_from = mb.position
+		_pan_from = pan
 		_left_shift = mb.shift_pressed
 		accept_event()
 		return
@@ -616,6 +627,18 @@ func zoom_at(screen: Vector2, factor: float) -> void:
 	_clamp_pan()
 	queue_redraw()
 	zoom_changed.emit(zoom)
+
+
+## 409 第 4 / 5 条：左键按着时右键 —— 拖着的视角弹回按下时，没拖的这一下点不算；之后左键松开什么也不做
+func cancel_left() -> void:
+	if not _left_down:
+		return
+	if _dragging:
+		pan = _pan_from
+		_clamp_pan()
+		queue_redraw()
+	_left_down = false
+	_dragging = false
 
 
 ## 在画布坐标 [param p] 处按下。拆出来是为了测试能直接调，不必伪造输入事件。

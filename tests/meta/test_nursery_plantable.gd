@@ -113,6 +113,8 @@ static func frame_drag(t: TestCase, root: Window) -> void:
 	t.check(bool(drag.drop_filter.call(_new(f, &"turnip"), field)), "大头菜能放进地里")
 	t.check(not bool(drag.drop_filter.call(_new(f, &"rope_coil"), field)), "麻绳放不进")
 	t.check(bool(drag.drop_filter.call(_new(f, &"rope_coil"), f.meta.warehouse)), "别处照旧")
+	for crop in Nursery.ORDER:
+		t.check(not String(p.crop_name(crop)).begins_with("nursery."), "%s 有名字（不是字表键）" % crop)
 	p.show_group(&"veg")
 	t.check(p.find_child("Why_wild_scallion", true, false) == null, "野葱默认：不缺种苗")
 	t.check(p.find_child("Why_turnip", true, false) != null, "大头菜：写着缺种苗")
