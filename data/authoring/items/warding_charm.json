@@ -19,18 +19,8 @@
   ],
   "material": "cloth",
   "combat": {
-    "rules": [
-      {
-        "trigger": "@on_schedule",
-        "cadence": "@cooldown_1s",
-        "effects": [
-          {
-            "type": "apply_status",
-            "target": "SELF",
-            "buff": "ward"
-          }
-        ]
-      }
-    ]
+    "base_stats": {
+      "aegis": 3
+    }
   }
 }

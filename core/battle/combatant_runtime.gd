@@ -39,6 +39,8 @@ var axes: Dictionary = {}
 ## **只有最高的一层生效**，其余保留（最高那层没了就轮到次高）；格挡轴（加固 / 破绽）加在生效层之上。
 ## `{uid: int, id: StringName（道具 def id，天生是 &"innate"）, value: int（定点）}`，按值从高到低
 var block_layers: Array[Dictionary] = []
+## 411【庇护】：每件带庇护的道具一层、效果给的（锻造词条）一层，只取最高（[method aegis_value]）
+var aegis_layers: Array[Dictionary] = []
 ## 210：免疫的状态 id（[member CombatantSpec.immune_buffs]）
 var immune_buffs: Array[StringName] = []
 ## 355：灰灯食堂水果的每秒回血（定点）：固定值、按生命上限的比例（0.01 = 1%）。不进属性表，[method settle_regen] 直接加
@@ -82,9 +84,12 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 		var blk := it.stats.total_of(BattleStats.BLOCK)
 		if blk > 0:
 			rt.block_layers.append({"uid": it.source_uid, "id": it.def_id, "value": blk})
+		var aeg := it.stats.total_of(BattleStats.AEGIS)
+		if aeg > 0:
+			rt.aegis_layers.append({"uid": it.source_uid, "id": it.def_id, "value": aeg})
 		for key in it.stats.keys():
-			if key == BattleStats.BLOCK:
-				continue     # 153：格挡不跨件相加，每面盾是一层
+			if key == BattleStats.BLOCK or key == BattleStats.AEGIS:
+				continue     # 153：格挡不跨件相加，每面盾是一层；411 庇护同理
 			# **乘法单位元类属性不能跨物品累加。** haste 每件都是 1.0，
 			# 逐件相加会得出「N 件物品 = N 倍速度」；而且单位级 haste 的含义是
 			# 「不属于任何物品的规则（套装、buff）用什么速率」，本就该是 1.0 起。
@@ -204,6 +209,27 @@ func set_block_layer(id: StringName, value: int) -> void:
 	block_layers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return int(a["value"]) > int(b["value"]) or (int(a["value"]) == int(b["value"]) and int(a["uid"]) < int(b["uid"])))
 	mark_dirty()
+
+
+## 411：效果给的一层【庇护】（[GrantAegis]），按 [param id] 记、固定值不叠层；[param value]（定点）≤ 0 = 拿掉
+func set_aegis_layer(id: StringName, value: int) -> void:
+	for i in aegis_layers.size():
+		if aegis_layers[i]["id"] == id and int(aegis_layers[i]["uid"]) < 0:
+			if value <= 0:
+				aegis_layers.remove_at(i)
+			else:
+				aegis_layers[i]["value"] = value
+			return
+	if value > 0:
+		aegis_layers.append({"uid": -1, "id": id, "value": value})
+
+
+## 411：生效的【庇护】（最高的一层；没有 = 0）
+func aegis_value() -> int:
+	var best := 0
+	for l in aegis_layers:
+		best = maxi(best, int(l["value"]))
+	return best
 
 
 ## 153：生效的那层格挡（最高；没有层 = 0）

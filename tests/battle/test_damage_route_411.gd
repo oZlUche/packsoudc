@@ -104,3 +104,35 @@ static func run_trigger_filters(t: TestCase) -> void:
 	trig.route_filter = DamageTrigger.RouteFilter.DOT
 	trig.source_filter = DamageTrigger.SourceFilter.ENEMY
 	t.check(trig.describe().contains(UiText.t("trig.route_2")) and trig.describe().contains(UiText.t("trig.source_2")), "规则文字写出途径和造成者（%s）" % trig.describe())
+
+
+static func run_blight_censer(t: TestCase) -> void:
+	t.begin("411 · 腐蚀香炉（作者 11-28 A）：对手受到毒素伤害时，20% 让对手破绽 1 层 —— 中毒每秒跳的也认")
+	var db := ItemDatabase.new()
+	db.load_dir()
+	var censer := db.get_def(&"blight_censer")
+	t.not_null(censer, "有腐蚀香炉")
+	if censer == null:
+		return
+	var rule := censer.combat.rules[0] as AbilityRule
+	t.eq((rule.trigger as DamageTrigger).direction, DamageTrigger.Direction.FOE_TAKEN, "扳机：对手受到")
+	t.check(rule.trigger.describe().begins_with("对手受到"), "规则文字：%s" % rule.trigger.describe())
+	var dot := BuffDef.new()
+	dot.id = &"poison_411c"
+	dot.is_debuff = true
+	var tick := CooldownCadence.new()
+	tick.seconds = 0.5
+	var self_tick := Pipe._hit(1.0, DamageTypes.POISON)
+	self_tick.target = CombatEffect.Target.SELF
+	dot.rules = [H._rule(OnSchedule.new(), tick, [self_tick])] as Array[AbilityRule]
+	var give := ApplyStatus.new()
+	give.target = ApplyStatus.Target.OPPONENT
+	give.buff = dot
+	var me := H._spec(100.0, [H._compiled(1, "vial", {}, [Pipe._opener([give])]), H._compiled(2, "blight_censer", {}, [rule])])
+	var ctx := H._battle(me, H._spec(1000.0, []))
+	Pipe._start(ctx)
+	H._advance_to(ctx, 30.5)
+	t.check(ctx.sides[1].axis_total(StatAxes.BLOCK) < 0, "六十跳毒之后对手挂上了破绽（%d 层）" % ctx.sides[1].axis_total(StatAxes.BLOCK))
+	var quiet := H._battle(H._spec(100.0, [H._compiled(1, "vial", {}, [Pipe._opener([give])]), H._compiled(2, "blight_censer", {}, [rule])]), H._spec(1000.0, []))
+	Pipe._start(quiet)
+	t.eq(quiet.sides[0].axis_total(StatAxes.BLOCK), 0, "自己没挂破绽")
