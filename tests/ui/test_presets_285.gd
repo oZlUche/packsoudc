@@ -159,24 +159,25 @@ static func frame_advanced(t: TestCase, root: Window) -> void:
 	t.eq(tag.tooltip_text.split("\n").size(), standard.items.size() + 1, "清单 + 一行券")
 	t.check(not setup.choose_preset(si), "没券选不了")
 	t.eq(setup.preset_index, -1, "还是不带")
-	# 发两张券
+	# 发两张券（作者 11-28：券不占仓库格子，记张数）
+	var n: int = flow.meta.warehouse.item_count()
 	for k in 2:
 		var tk := ItemInstance.create(flow.items.get_def(&"ticket_standard"), 0)
-		tk.uid = flow.meta.allocate_uid()
-		t.check(flow.meta.warehouse.try_add(tk, true), "仓库放进一张制式券")
+		t.check(flow.meta.take_back(tk), "收进一张制式券")
+	t.eq(flow.meta.warehouse.item_count(), n, "券不占仓库格子")
+	t.eq(flow.meta.ticket_count(&"ticket_standard"), 2, "记了两张")
 	setup._rebuild_presets()
 	tag = setup._preset_btns[si + 1]
 	t.check(not tag.disabled and tag.lock == null, "有券：挂牌亮了")
-	var n: int = flow.meta.warehouse.item_count()
 	t.check(setup.choose_preset(si), "有券能选")
 	t.eq(setup.preset_items().size(), standard.items.size(), "整套新造进包")
-	t.eq(flow.meta.warehouse.item_count(), n, "选的时候不扣券")
+	t.eq(flow.meta.ticket_count(&"ticket_standard"), 2, "选的时候不扣券")
 	t.eq(setup.carry_value(), 0, "不算带入预算")
 	t.eq(setup.preset_summary(), UiText.t("setup.summary_preset") % Names.of(standard), "摘要多一行「预设：制式」")
 	t.check(not setup._summary_coin.visible, "高级的摘要不写钱")
 	setup.choose_preset(-1)
 	setup.choose_preset(si)
-	t.eq(flow.meta.warehouse.item_count(), n, "换套不扣券")
+	t.eq(flow.meta.ticket_count(&"ticket_standard"), 2, "换套不扣券")
 	var funds: int = flow.meta.funds
 	setup.show_page(2)
 	setup.choose_scale(&"")
@@ -189,11 +190,7 @@ static func frame_advanced(t: TestCase, root: Window) -> void:
 		setup.pick_spawn(ids[0])
 		setup.close_hint()
 	t.check(Support.depart(setup), "出发（%s）" % setup.can_depart())
-	var left := 0
-	for inst in flow.meta.warehouse.items():
-		if (inst as ItemInstance).def.id == &"ticket_standard":
-			left += 1
-	t.eq(left, 1, "出发扣了一张券")
+	t.eq(flow.meta.ticket_count(&"ticket_standard"), 1, "出发扣了一张券")
 	t.eq(flow.meta.funds, funds, "不扣钱")
 	t.check(flow.run.board.items().any(func(i) -> bool: return (i as ItemInstance).def.id == &"longsword"), "一局的棋盘上有制式那把长剑")
 	game.queue_free()
@@ -221,22 +218,28 @@ static func frame_prologue(t: TestCase, root: Window) -> void:
 
 
 static func run_boss_ticket(t: TestCase) -> void:
-	t.begin("285 · 核心 BOSS 打赢必掉一张这一章的券；别的点不掉")
+	t.begin("285 / 11-28 · 核心 BOSS 打赢必得一张这一章的券：直接进券夹（tally），不进尸体；别的点不给")
 	var c := TestSupport.load_content("free_mode")
 	var events := NodeEvents.new(null)
 	events.items = c.items
 	events.boss_ticket = &"ticket_standard"
 	var got: Array = []
+	var won: Array = []
+	var tally := {}
 	events.loot_ready.connect(func(_n: MapNode, corpse: GridInventory):
 		for inst in corpse.items():
 			got.append((inst as ItemInstance).def.id))
+	events.ticket_won.connect(func(_n: MapNode, id: StringName): won.append(id))
+	events.counted.connect(func(key: String, n: int): tally[key] = int(tally.get(key, 0)) + n)
 	var node := MapNode.new()
 	node.id = 1
 	events._settle_won(node, &"core", {"items": []})
-	t.check(got.has(&"ticket_standard"), "核心：掉了制式券（%s）" % [got])
-	got.clear()
+	t.eq(won, [&"ticket_standard"], "核心：得了制式券")
+	t.eq(int(tally.get(NodeEvents.TICKET_TALLY + "ticket_standard", 0)), 1, "记进 tally")
+	t.check(not got.has(&"ticket_standard"), "不进尸体（不占背包）")
+	won.clear()
 	events._settle_won(node, &"battle", {"items": []})
-	t.check(not got.has(&"ticket_standard"), "普通战斗不掉")
+	t.check(won.is_empty(), "普通战斗不给")
 
 
 static func _free_mode(setup) -> void:
