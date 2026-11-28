@@ -1,0 +1,10 @@
+TS1062 （第一下反伤：{ "type": "reflect", "raw": 30000, "absorbed": 0, "block": 0, "amount": 30000, "provokes": false, "source_side": 0, "uid": 1, "crit": false, "direct": false, "route": 3 }）
+TS1062 （挂状态事件：{ "buff": "bleed", "delta": 1, "stacks": 1, "expires_at": -1, "seconds_left": 0 }）
+TS1062 我方 ["thorn_seed"]：挨的伤害 { "fire/途径1/造成者-1/非直接": 20, "physical/途径0/造成者1/直接": 40 }
+TS1062 　　荆棘反伤 20 下 { "途径3": 20 }；给敌人挂流血 6 次；敌人直接伤害 40 下、其余（灼伤跳的）20 下
+TS1062 （第一下反伤：{ "type": "reflect", "raw": 30000, "absorbed": 0, "block": 0, "amount": 30000, "provokes": false, "source_side": 0, "uid": 3, "crit": false, "direct": false, "route": 3 }）
+TS1062 我方 ["thorn_seed", "studded_leather"]：挨的伤害 { "fire/途径1/造成者-1/非直接": 20, "physical/途径0/造成者1/直接": 40 }
+TS1062 　　荆棘反伤 40 下 { "途径3": 40 }；给敌人挂流血 6 次；敌人直接伤害 40 下、其余（灼伤跳的）20 下
+TS1062 OK  灼伤真的跳了（20 下）
+TS1062 OK  反伤次数（20）不超过敌人打中的次数（40）：灼伤跳的不点亮受伤前
+TS1062 完 BAD 0
