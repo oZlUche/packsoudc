@@ -264,7 +264,7 @@ func _on_reset(ctx: RuleContext, n: int, uid: int) -> void:
 		var foe := ctx.opponent()
 		var raw := StatMath.from_float(n * clumsy_pct / 100.0)
 		if foe != null and not foe.dead and raw > 0:
-			var p := DamagePacket.create(DamageTypes.PHYSICAL, raw, foe, me.side, 0, false)
+			var p := DamagePacket.create(DamageTypes.PHYSICAL, raw, foe, me.side, 0, DamagePacket.Route.EFFECT)
 			p.pure = true
 			DamageResolver.resolve(ctx.battle, p)
 		if clumsy_refire:
@@ -339,7 +339,7 @@ func _before(ctx: RuleContext) -> void:
 	var me := ctx.owner
 	var st := ctx.state()
 	var n := stacks(ctx)
-	if p.source_side == me.side and p.victim != me and p.direct and is_weapon(me, p.source_uid):
+	if p.source_side == me.side and p.victim != me and p.is_attack() and is_weapon(me, p.source_uid):
 		if press_pct > 0.0 and n > 0:
 			p.raw += StatMath.from_float(n * press_pct / 100.0)
 		if see_per > 0.0 and n > 0:
@@ -361,10 +361,10 @@ func _after(ctx: RuleContext, e: BattleEvent) -> void:
 		return
 	var src := e.get_int(&"source_side", -1)
 	if e.side == me.side:
-		if stance > 0 and src >= 0 and src != me.side and e.get_bool(&"direct") and e.get_int(&"raw") > 0 and e.get_int(&"amount") <= 0 and e.get_int(&"deferred") <= 0:
+		if stance > 0 and src >= 0 and src != me.side and DamagePacket.event_is_attack(e) and e.get_int(&"raw") > 0 and e.get_int(&"amount") <= 0 and e.get_int(&"deferred") <= 0:
 			_gain(ctx, stance)     # 架势：这一下没掉血
 		return
-	if src != me.side or not e.get_bool(&"direct") or not is_weapon(me, e.get_int(&"uid")):
+	if src != me.side or not DamagePacket.event_is_attack(e) or not is_weapon(me, e.get_int(&"uid")):
 		return
 	var st := ctx.state()
 	if bool(st.get("qigong_armed", false)):
@@ -382,7 +382,7 @@ func _after(ctx: RuleContext, e: BattleEvent) -> void:
 			var raw := StatMath.mul(e.get_int(&"raw"), StatMath.from_float(soft_pct / 100.0))
 			if foe2 != null and not foe2.dead and raw > 0:
 				ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": MECHANIC, "key": "skill_soft", "count": 1})
-				DamageResolver.deal(ctx.battle, foe2, raw, DamageTypes.PHYSICAL, me.side, 0, false)     # 作者 11-28：不是武器打的，非直接、不吃格挡
+				DamageResolver.deal(ctx.battle, foe2, raw, DamageTypes.PHYSICAL, me.side, 0, DamagePacket.Route.EFFECT)     # 作者 11-28 / 411：途径是效果，不吃格挡
 #endregion
 
 
