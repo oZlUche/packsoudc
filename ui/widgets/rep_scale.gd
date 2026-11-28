@@ -80,7 +80,7 @@ func _build() -> void:
 		var m := RepMedal.make(n, Commissions.reached(book, faction, n), faith_defs)
 		m.stack = int(at.get(k, 0))
 		at[k] = m.stack + 1
-		m.tooltip_text = medal_tip(n)
+		m.tip = medal_tip(n)     # 作者 2026-11-28：石刻悬浮窗代替系统小黄条
 		_medals.append(m)
 		add_child(m)
 

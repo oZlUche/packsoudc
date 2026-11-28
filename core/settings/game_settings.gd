@@ -166,7 +166,7 @@ static func normalize_resolution(raw: Variant) -> Vector2i:
 
 ## 地图缩放：非正数 = 没定过（0）；其余夹到 0.3～2.5（和地图视图的上下限一致）
 static func normalize_zoom(z: float) -> float:
-	return 0.0 if not (z > 0.0) else clampf(z, 0.3, 2.5)
+	return 0.0 if not (z > 0.0) else clampf(z, 0.3, 3.0)
 
 
 ## 154 补充一：读改键表 —— 不是字典、动作名空、键表不是数组的都扔掉；键名换成键码，认不出来的键扔掉，一个都不剩的动作扔掉
