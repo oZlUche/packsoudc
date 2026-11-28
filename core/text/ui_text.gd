@@ -689,7 +689,7 @@ const TEXT := {
 	"log.hunt_stage1": {"zh": "%s拆掉了对手的一截%s", "en": "%s took apart some of the foe's %s"},
 	"log.hunt_stage2": {"zh": "%s把对手的%s拆到了第二档", "en": "%s broke the foe's %s down to the second stage"},
 	"log.brute_strike": {"zh": "%s用 %d 层怒气反击", "en": "%s struck back with %d Rage"},
-	"log.brute_exert": {"zh": "%s竭力，用 %d 点生命代替耐力出手", "en": "%s overexerted, paying %d HP instead of Stamina"},
+	"log.brute_exert": {"zh": "%s竭力，用 %d 点生命补足耐力出手", "en": "%s overexerted, paying %d HP to cover the missing Stamina"},
 	"log.sun_open": {"zh": "%s第 %d 次烈日开始", "en": "%s: Blazing Sun %d begins"},
 	"log.sun_close": {"zh": "%s第 %d 次烈日结束", "en": "%s: Blazing Sun %d ends"},
 	"sun.day": {"zh": "白昼", "en": "Day"},
