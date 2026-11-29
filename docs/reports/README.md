@@ -436,6 +436,7 @@
 | 415 | [《远道而来》改成在撤离点和代表谈一次](415-pantheon-arrival-talk-at-extract.md) | 已落实（v9.81，v9.93 改成谈过还要撤离才算）；第 1 点作者选 B，两点待作者定（11-28） |
 | 416 | [材料倾向改成每局三选一（落地）](416-material-lean-pick-one-of-three.md) | 已落实（v10.00），三点作者都选 A（11-28） |
 | 417 | [武器悬浮窗重排：调研与三版样张（A 刻度格 / B 两列战表 / C 卡面）](417-weapon-tooltip-layout.md) | 作者 11-28 选 B（耐力「每次」+ 每秒伤害），落实规格，待落实 |
+| 418 | [Windows 一键无界面导出](418-windows-headless-export.md) | 工具 · Windows 导出 | 完成 |
 
 ## 竞品与市场调查
 
