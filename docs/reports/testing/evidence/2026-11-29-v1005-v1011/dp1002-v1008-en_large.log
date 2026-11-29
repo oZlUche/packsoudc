@@ -1,0 +1,39 @@
+DP1002 测试辅助：万神院已到、六座神殿都解锁；材料倾向开了（true）
+DP1002 第一屏神龛 7 个
+DP1002 　　Shrine_none：
+DP1002 　　Shrine_brute：God of battle, sacrifice and blood
+DP1002 　　Shrine_nature：All things are born of this god, and all return to it in the end
+DP1002 　　Shrine_sun：Keeper of day and night, who sets the order of heaven and earth
+DP1002 　　Shrine_skill：God of the forge, of skill and of every craft
+DP1002 　　Shrine_hunt：This temple is not yet built
+DP1002 　　Shrine_earth：Silent and heavy, the god who bears all things
+DP1002 悬停 Shrine_brute 后：[""]
+DP1002 棋盘上：["bag_leather", "bag_leather", "fanny_pack", "quiver", "bag_long", "berserker_twin_axes", "magic_staff", "shortbow", "arrows", "fire_crystal", "knife"]
+DP1002 负重条：Load 31 / 48 Light；分段 ["Light", "Burdened", "Overloaded"]；灌入 0.29
+DP1002 悬停 berserker_twin_axes（鼠标 (194.0, 220.0)，在左半屏）：窗在鼠标右下；["@Control@1470 (284.0, 190.0)+(478.0, 408.0)：Berserker Twin Axes Epic / Combat / Damage13.6 × 2 Physical  Interval0.9 s  Stamina5 each  Damage / s30.2 / 300    12 / [Back to storage] / [Lock]"]
+DP1002 悬停 magic_staff（鼠标 (314.0, 220.0)，在左半屏）：窗在鼠标右下；["@Control@1470 (344.0, 190.0)+(478.0, 507.0)：Magic Staff Uncommon / Combat / Damage7.4 Physical  Interval1.2 s  Stamina6 each  Damage / s6.1 / 2 loading slots: loaded Crystals fire in turn, clockwise, 0.6s between shots, 1.2s rest after each round No Stamina cost while a Crystal is loaded / 36    3 / [Back to storage] / [Lock]"]
+DP1002 悬停 shortbow（鼠标 (374.0, 220.0)，在左半屏）：窗在鼠标右下；["@Control@1470 (464.0, 190.0)+(478.0, 447.0)：Shortbow Uncommon / Combat / Damage6.3 Physical  Interval1 s  Stamina5 each  Damage / s6.3 / 1 loading slot: put an Arrow on it and each shot adds their damage / 60    5 / [Back to storage] / [Lock]"]
+DP1002 悬停 arrows（鼠标 (494.0, 220.0)，在左半屏）：窗在鼠标右下；["@Control@1470 (524.0, 190.0)+(478.0, 393.0)：Full Wooden Arrows Common / Durability 30 / 30 Loses one each battle it feeds; gone when used up  In Ranged: Damage +6 Idle: not on a bow\'s or crossbow\'s loading slot / 5    1 / [Back to storage] / [Lock]"]
+DP1002 悬停 fire_crystal（鼠标 (554.0, 220.0)，在左半屏）：窗在鼠标右下；["@Control@1470 (584.0, 190.0)+(478.0, 513.0)：Flawless Fire Crystal Epic / Durability 27 / 27 Loses one each battle it feeds; shatters when used up; a shattered one only sells  In Staff: Damage +10 Adds: [Before an attack hits (this item only)] This hit becomes Fire damage Adds: [When an attack hits (this item only)] Apply 1 Burn Idle: not in a staff\'s socket / 320    4 / [Back to storage] / [Lock]"]
+DP1002 悬停 knife（鼠标 (434.0, 280.0)，在左半屏）：窗在鼠标右下；["@Control@1470 (524.0, 250.0)+(478.0, 417.0)：Knife Common / Combat / Damage4.2 Physical  Interval0.6 s  Stamina4 each  Damage / s7.1 / Crit damage 160% / 10    6 / [Back to storage] / [Lock]"]
+DP1002 悬停 fanny_pack（鼠标 (134.0, 160.0)，在左半屏）：窗在鼠标压着上；["@Control@1470 (0.0, 0.0)+(1777.0, 1000.0)："]
+DP1002 悬停 quiver（鼠标 (134.0, 160.0)，在左半屏）：窗在鼠标压着上；["@Control@1470 (0.0, 0.0)+(1777.0, 1000.0)："]
+DP1002 悬停仓库里的 shortsword（鼠标 (1133.0, 174.0)，在右半屏）：窗在鼠标左下；["(625.0, 144.0)+(478.0, 449.0)"]
+DP1002 （bag_long 放不下）
+DP1002 （tower_shield 放不下）
+DP1002 （warhammer 放不下）
+DP1002 （plate_cuirass 放不下）
+DP1002 （tower_shield 放不下）
+DP1002 （warhammer 放不下）
+DP1002 加重后负重条：Load 63 / 48 Burdened；灌入 0.60；条的提示：Haste −10%, Stamina regen −10%
+DP1002 悬停负重条：[""]
+DP1002 第三屏：倾向 [&"plant", &"crafted", &"magic"]；键 ["=No focus（按下）", "plant=Plants", "crafted=Crafted goods", "magic=Crystals"]；选中 
+DP1002 出发键灰 true；原因：Click a flag on the map to pick a starting point
+DP1002 出生点 [3, 5, 7]
+DP1002 悬停出生点 3：窗露着 true；Starting point·Combat / Mostly battles and elites along the way: the most dangerous route, with the most loot.；缩放没变 -
+DP1002 点第一个倾向后：选中 plant；按下 [&"plant"]
+DP1002 悬停第二张倾向签：窗露着 true；字「Searches this run turn up more Crafted goods」；窗在签右边 true
+DP1002 悬停「无倾向」：窗露着 false
+DP1002 点出生点后：出发键灰 false；原因：（没露）；倾向还是 plant
+DP1002 回第二屏再进第三屏：倾向 [&"mineral", &"crafted", &"magic"]（之前 [&"plant", &"crafted", &"magic"]）；选中「」
+DP1002 完

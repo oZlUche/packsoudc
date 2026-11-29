@@ -1,0 +1,10 @@
+CX1087 类别 6：["flow=流程", "bag=背包", "combat=战斗规则", "map=地图", "meta=局外", "terms=词条"]
+CX1087 【流程】页 map_and_steps：底纹 true（flow）；页 [P: (660.0, 204.0), S: (760.0, 678.0)]
+CX1087 【背包】页 drag_and_rotate：底纹 true（bag）；页 [P: (660.0, 204.0), S: (760.0, 678.0)]
+CX1087 【战斗规则】页 auto_battle：底纹 true（combat）；页 [P: (660.0, 204.0), S: (760.0, 678.0)]
+CX1087 【地图】页 node_types：底纹 true（map）；页 [P: (660.0, 204.0), S: (760.0, 678.0)]
+CX1087 【局外】页 warehouse：底纹 true（meta）；页 [P: (660.0, 204.0), S: (760.0, 678.0)]
+CX1087 【词条】页 term:自发：底纹 true（terms）；页 [P: (660.0, 204.0), S: (760.0, 678.0)]
+CX1087 信仰页 faith_power_and_tiers 直接打开：false（新档目录里没有信仰类）
+CX1087 信仰页：底纹 true（terms）
+CX1087 完
