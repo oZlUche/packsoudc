@@ -174,9 +174,16 @@ const HEAD_PORTRAIT := 48
 ## 作者 11-28：这一局给的几种（[method GameFlow.bias_offers]，同一个种子开局算出来一样）、挑了哪一种（空 = 都不选）
 var _bias_offers: Array[StringName] = []
 var _bias_pick: StringName = &""
-## 第三屏左列地图底下那一列倾向键（占位，等 UI设计 出样）：方向（不选 = 空串）→ 键
+## 第三屏左列地图底下那一块「材料倾向」（作者 11-28 选 A：标题 + 黄铜线 + 2×2 小签 [BiasTag]）：方向（不选 = 空串）→ 签
 var _bias_box: VBoxContainer = null
+var _bias_grid: GridContainer = null
 var _bias_btns: Dictionary = {}
+## 停在一张倾向签上时签右边那张小悬浮窗（「这一局搜索更容易出X」）
+var _bias_tip: PanelContainer = null
+var _bias_tip_label: Label = null
+const BIAS_TITLE_INK := Color("5a3d22")
+const BIAS_TIP_INK := Color("8a5a1c")
+const BIAS_GAP_TOP := 24
 ## 355 第二批：第四页「这一锅」那一块与收藏菜单的按钮
 var _meal_box: VBoxContainer = null
 var _meal_btns: Array[Button] = []
@@ -716,9 +723,7 @@ func _build_map_page() -> Control:
 	left_board.add_child(left)
 	_map_list = _vbox(6)     # 226 批二：小标题「地图」与缺数据那句删了
 	left.add_child(_map_list)
-	_bias_box = _vbox(4)     # 作者 11-28：这一局的三种材料倾向挑一种（占位样子）
-	_bias_box.name = "BiasPicker"
-	_bias_box.visible = false
+	_bias_box = _build_bias_box()     # 作者 11-28：这一局的三种材料倾向挑一种（样张 A）
 	left.add_child(_bias_box)
 
 	_preview = MapPreview.new()
@@ -1191,7 +1196,8 @@ func choose_bias(dir: StringName) -> bool:
 		return false
 	_bias_pick = dir
 	for k in _bias_btns:
-		(_bias_btns[k] as Button).set_pressed_no_signal(StringName(k) == _bias_pick)
+		(_bias_btns[k] as Button).set_pressed_no_signal(StringName(k) == _bias_pick)     # 再点选中的那张也还是它（一次只选一张）
+		(_bias_btns[k] as Button).queue_redraw()
 	return true
 
 
@@ -1199,16 +1205,86 @@ func bias_buttons() -> Dictionary:
 	return _bias_btns
 
 
-## 换了图 / 种子：重算给的几种、挑的清回不选、重排那一列键
+## 「材料倾向」那一块：和地图列表隔开 [constant BIAS_GAP_TOP]，标题（粗体深棕）+ 一道往右渐淡的黄铜线 + 2×2 小签
+func _build_bias_box() -> VBoxContainer:
+	var box := _vbox(8)
+	box.name = "BiasPicker"
+	box.visible = false
+	var gap := Control.new()
+	gap.custom_minimum_size.y = BIAS_GAP_TOP - 8
+	box.add_child(gap)
+	var head := _vbox(4)
+	head.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var title := UiTheme.make_label(UiText.t("bias.title"), 18, BIAS_TITLE_INK)
+	title.theme_type_variation = UiTheme.LABEL_BOLD
+	title.set_meta(&"exempt_bare_text", "ink")     # 226 守门：规格就是墨字写在纸上的小标题，下面一道黄铜线（作者 11-28 选 A）
+	head.add_child(title)
+	var line := Control.new()
+	line.custom_minimum_size.y = 2
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.draw.connect(func():
+		var w := line.size.x
+		var steps := 12
+		for i in steps:
+			line.draw_rect(Rect2(w * i / steps, 0, w / steps + 0.5, 2), Color(BiasTag.BRASS, 1.0 - 0.8 * float(i) / steps)))
+	head.add_child(line)
+	box.add_child(head)
+	_bias_grid = GridContainer.new()
+	_bias_grid.columns = 2
+	_bias_grid.add_theme_constant_override("h_separation", 14)
+	_bias_grid.add_theme_constant_override("v_separation", 12)
+	box.add_child(_bias_grid)
+	_bias_tip = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_NODE_HINT, 14, 8, 14, 8)
+	_bias_tip.name = "BiasTip"
+	_bias_tip.top_level = true
+	_bias_tip.z_index = 20
+	_bias_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bias_tip.visible = false
+	_bias_tip_label = UiTheme.make_label("", 15, BIAS_TIP_INK)
+	_bias_tip_label.theme_type_variation = UiTheme.LABEL_BOLD
+	_bias_tip_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bias_tip.add_child(_bias_tip_label)
+	add_child(_bias_tip)
+	return box
+
+
+## 停到 / 焦点到一张倾向签：签右边出小悬浮窗；无倾向不出
+func _show_bias_tip(tag: BiasTag) -> void:
+	if _bias_tip == null or tag == null or tag.dir == MaterialBias.NONE or not tag.is_visible_in_tree():
+		hide_bias_tip()
+		return
+	_bias_tip_label.text = UiText.t("bias.spawn_line") % UiText.t("bias.dir_" + String(tag.dir))
+	_bias_tip.visible = true
+	_bias_tip.reset_size()
+	var r := tag.get_global_rect()
+	_bias_tip.global_position = Vector2(r.end.x + 12.0, r.get_center().y - _bias_tip.size.y * 0.5).round()
+
+
+func hide_bias_tip() -> void:
+	if _bias_tip != null:
+		_bias_tip.visible = false
+
+
+## 倾向小签的悬浮窗（测试看）
+func bias_tip() -> PanelContainer:
+	return _bias_tip
+
+
+func bias_tip_text() -> String:
+	return _bias_tip_label.text if _bias_tip != null and _bias_tip.visible else ""
+
+
+## 换了图 / 种子：重算给的几种、挑的清回不选、重排那四张签
 func _sync_bias_offers(c: ChapterDef) -> void:
 	_bias_offers.clear()
 	if c != null and not c.auto_spawn:
 		_bias_offers = flow.bias_offers(c, run_seed)
 	_bias_pick = MaterialBias.NONE
 	_bias_btns.clear()
-	if _bias_box == null:
+	if _bias_box == null or _bias_grid == null:
 		return
-	UiTheme.clear_children(_bias_box)
+	hide_bias_tip()
+	UiTheme.clear_children(_bias_grid)
 	_bias_box.visible = not _bias_offers.is_empty()
 	if _bias_offers.is_empty():
 		return
@@ -1216,14 +1292,15 @@ func _sync_bias_offers(c: ChapterDef) -> void:
 	dirs.append_array(_bias_offers)
 	for dir in dirs:
 		var d := dir
-		var b := _button(UiText.t("bias.dir_" + (String(d) if d != MaterialBias.NONE else "none")), func(): choose_bias(d), 14)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		_skin_entry(b, UiTheme.BUTTON_MAP_SUB, MAP_SUB_H)
-		b.set_pressed_no_signal(d == _bias_pick)
-		if d != MaterialBias.NONE:
-			b.tooltip_text = UiText.t("bias.spawn_line") % UiText.t("bias.dir_" + String(d))
-		_bias_box.add_child(b)
-		_bias_btns[d] = b
+		var tag := BiasTag.new(d, UiText.t("bias.dir_" + (String(d) if d != MaterialBias.NONE else "none")))
+		tag.set_pressed_no_signal(d == _bias_pick)
+		tag.pressed.connect(func(): choose_bias(d))
+		tag.mouse_entered.connect(func(): _show_bias_tip(tag))
+		tag.focus_entered.connect(func(): _show_bias_tip(tag))
+		tag.mouse_exited.connect(hide_bias_tip)
+		tag.focus_exited.connect(hide_bias_tip)
+		_bias_grid.add_child(tag)
+		_bias_btns[d] = tag
 
 
 ## 配道具页的随身技能圆槽（测试看）
@@ -1257,6 +1334,7 @@ func show_page(i: int) -> void:
 		_reroll_seed()     # 180：种子玩家看不见，每次进这一页随机取（调试台指定了就用那个）
 	if _page != PAGE_MAP:
 		close_hint()
+		hide_bias_tip()
 	if _preview != null:
 		_preview.focus_mode = Control.FOCUS_ALL if _page == PAGE_MAP else Control.FOCUS_NONE
 	for k in _pages.size():
