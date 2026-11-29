@@ -1,0 +1,10 @@
+CX1087 类别 6：["flow=Flow", "bag=Inventory", "combat=Combat", "map=Map", "meta=Outside the run", "terms=Glossary"]
+CX1087 【Flow】页 map_and_steps：底纹 true（flow）；页 [P: (660.0, 205.0), S: (760.0, 677.0)]
+CX1087 【Inventory】页 drag_and_rotate：底纹 true（bag）；页 [P: (660.0, 205.0), S: (760.0, 677.0)]
+CX1087 【Combat】页 auto_battle：底纹 true（combat）；页 [P: (660.0, 205.0), S: (760.0, 677.0)]
+CX1087 【Map】页 node_types：底纹 true（map）；页 [P: (660.0, 205.0), S: (760.0, 677.0)]
+CX1087 【Outside the run】页 warehouse：底纹 true（meta）；页 [P: (660.0, 205.0), S: (760.0, 677.0)]
+CX1087 【Glossary】页 term:自发：底纹 true（terms）；页 [P: (660.0, 205.0), S: (760.0, 677.0)]
+CX1087 信仰页 faith_power_and_tiers 直接打开：false（新档目录里没有信仰类）
+CX1087 信仰页：底纹 true（terms）
+CX1087 完

@@ -1,0 +1,5 @@
+DP1002 规模章 3 块：["small", "medium", "large"]；按下 ["small"]
+DP1002 地图名牌 2 块：["Magic Ruins", "Clockwork Hourglass"]；按下 ["Magic Ruins"]
+DP1002 窗口 (1024, 768)，画布 (1600.0, 1200.0)
+DP1002 悬停第二块规模章：窗露着 true；字「6–8 rings · Countdown 60」
+DP1002 左栏：名牌 / 规模章 / 倾向签最低到 y=1060（画布高 1200）；出屏 无

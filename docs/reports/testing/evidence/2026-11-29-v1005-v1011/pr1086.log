@@ -1,0 +1,8 @@
+PR1086 持符者内容：{ "enemy": "shieldbearer", "strength": 0, "board": [4, 3], "items": [{ "id": "bag_leather", "at": [0, 0], "rot": 0 }, { "id": "battle_axe" }, { "id": "studded_leather" }, { "id": "warding_charm" }], "base_stats": { "max_hp": 140, "block": 12 }, "event": "tut2_battle_ward", "tooltip": "{battle_data}\n{c:dim}护甲很厚，刀剑磨不穿。{/c}" }
+PR1086 —— 现状（v10.09）
+PR1086 [&"poisoned_knife", &"tower_shield", &"bag_long"]：赢 5/5；平均打 136000.0 秒；我方剩 183/300；敌人剩 0；打进去 140，格挡削掉 94
+PR1086 [&"poisoned_knife", &"plate_cuirass", &"bag_long"]：赢 5/5；平均打 136000.0 秒；我方剩 275/300；敌人剩 0；打进去 140，格挡削掉 94
+PR1086 [&"longsword", &"tower_shield", &"bag_long"]：赢 0/5；平均打 324200.0 秒；我方剩 0/300；敌人剩 73；打进去 67，格挡削掉 238
+PR1086 [&"longsword", &"plate_cuirass", &"bag_long"]：赢 0/5；平均打 322200.0 秒；我方剩 0/300；敌人剩 73；打进去 67，格挡削掉 238
+PR1086 [&"knife", &"tower_shield", &"bag_long"]：赢 0/5；平均打 336000.0 秒；我方剩 0/300；敌人剩 140；打进去 0，格挡削掉 235
+PR1086 [&"knife", &"longsword", &"plate_cuirass", &"bag_long"]：赢 0/5；平均打 314600.0 秒；我方剩 0/300；敌人剩 116；打进去 24，格挡削掉 398
