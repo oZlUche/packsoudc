@@ -230,18 +230,21 @@
             "rot": 0
           },
           {
-            "id": "warding_charm"
+            "id": "battle_axe"
           },
           {
-            "id": "knife"
+            "id": "studded_leather"
+          },
+          {
+            "id": "warding_charm"
           }
         ],
         "base_stats": {
           "max_hp": 140,
-          "block": 19
+          "block": 12
         },
         "event": "tut2_battle_ward",
-        "tooltip": "{battle_data}\n{c:dim}格挡很厚，刀剑砍不动。{/c}"
+        "tooltip": "{battle_data}\n{c:dim}护甲很厚，刀剑磨不穿。{/c}"
       },
       "state": 0,
       "layout": {
