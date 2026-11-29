@@ -199,7 +199,9 @@ const MEAL_SUB_INK := Color("7a6650")
 ## 最近一次弹窗（「食材不足」「食物还没确认」；测试用）
 var meal_notice: NoticeModal = null
 ## 180：规模那一列缩进多少
-const SCALE_INDENT := 20
+## 作者 11-29 选 B：地图名牌之间空多少、规模章之间空多少
+const MAP_PLAQUE_GAP := 12
+const SCALE_SEAL_GAP := 10
 ## 180 补二：仓库框给滚动条留多宽；底下「返回」的字号（按钮按档放大，仍比「出发」小）
 const SCROLL_GUTTER := 16
 ## 整屏内容区的边距、底下留给两颗大按钮的高、标题与页之间的空
@@ -716,13 +718,17 @@ func warehouse_scroll() -> ScrollContainer:
 func _build_map_page() -> Control:
 	var row := _hbox(36)
 	var left_board := _on_paper(PAPER_INSET, 0)
-	left_board.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	left_board.size_flags_vertical = Control.SIZE_FILL     # 作者 11-29：材料倾向那块钉在左栏底部
 	row.add_child(left_board)
 	var left := _vbox(8)
 	left.custom_minimum_size.x = 300 - 32
 	left_board.add_child(left)
-	_map_list = _vbox(6)     # 226 批二：小标题「地图」与缺数据那句删了
+	_map_list = _vbox(MAP_PLAQUE_GAP)     # 226 批二：小标题「地图」与缺数据那句删了
 	left.add_child(_map_list)
+	var push := Control.new()
+	push.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	push.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	left.add_child(push)
 	_bias_box = _build_bias_box()     # 作者 11-28：这一局的三种材料倾向挑一种（样张 A）
 	left.add_child(_bias_box)
 
@@ -1247,10 +1253,19 @@ func _build_bias_box() -> VBoxContainer:
 
 ## 停到 / 焦点到一张倾向签：签右边出小悬浮窗；无倾向不出
 func _show_bias_tip(tag: BiasTag) -> void:
-	if _bias_tip == null or tag == null or tag.dir == MaterialBias.NONE or not tag.is_visible_in_tree():
+	if tag == null or tag.dir == MaterialBias.NONE:
 		hide_bias_tip()
 		return
-	_bias_tip_label.text = UiText.t("bias.spawn_line") % UiText.t("bias.dir_" + String(tag.dir))
+	_show_side_tip(tag, UiText.t("bias.spawn_line") % UiText.t("bias.dir_" + String(tag.dir)))
+
+
+## 左栏小悬浮窗（倾向签、规模章共用）：摆在 [param ctrl] 右边、竖着居中
+func _show_side_tip(ctrl: Control, text: String) -> void:
+	if _bias_tip == null or ctrl == null or text == "" or not ctrl.is_visible_in_tree():
+		hide_bias_tip()
+		return
+	var tag := ctrl
+	_bias_tip_label.text = text
 	_bias_tip.visible = true
 	_bias_tip.reset_size()
 	var r := tag.get_global_rect()
@@ -1540,42 +1555,42 @@ static func scale_note(o: Dictionary) -> String:
 	return UiText.t("setup.sep").join(parts)
 
 
-## 180：左列重排 —— 每张图一个按钮；选中的那张下面缩进一列规模（名字在左、环数与倒计时小字在右）
+## 180：左列重排。作者 11-29 选 B（规格 art/ui/s-map-list）：每张图一块深木名牌 [MapPlaque]（选中压红蜡封）；
+## 选中的那块正下方并排几块规模章 [ScaleSeal]（同心圆按规模 1 / 2 / 3 圈、规模名、沙漏 + 倒计时），停在章上出悬浮窗写环数与倒计时
 func _rebuild_map_list() -> void:
 	if _map_list == null:
 		return
 	UiTheme.clear_children(_map_list)
+	hide_bias_tip()
 	for i in _chapters.size():
 		var c := _chapters[i]
 		var idx := i
-		var b := _button(Names.of(c) if c.display_name != "" else String(c.id), func(): choose_chapter(idx), 16)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		_skin_entry(b, UiTheme.BUTTON_MAP_ENTRY, MAP_ENTRY_H)
+		var b := MapPlaque.new(Names.of(c) if c.display_name != "" else String(c.id))
 		b.set_pressed_no_signal(i == chapter_index)
+		b.pressed.connect(func(): choose_chapter(idx))
 		_map_list.add_child(b)
 		if i != chapter_index:
 			continue
-		for o in scale_options_of(c):
+		var opts := scale_options_of(c)
+		if opts.is_empty():
+			continue
+		var line := _hbox(SCALE_SEAL_GAP)
+		line.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		for k in opts.size():
+			var o: Dictionary = opts[k]
 			var sid: StringName = o["id"]
-			var line := _hbox(0)
-			var indent := Control.new()
-			indent.custom_minimum_size.x = SCALE_INDENT
-			line.add_child(indent)
-			var sb := _button(String(o["display_name"]), func(): choose_scale(sid), 14)
-			sb.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			_skin_entry(sb, UiTheme.BUTTON_MAP_SUB, MAP_SUB_H)
-			sb.set_pressed_no_signal(sid == scale_id)
-			var note := _label(scale_note(o), 12, UiPalette.DIM)
-			note.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			note.offset_right = -12
-			note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			note.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			sb.add_child(note)
-			line.add_child(sb)
-			_map_list.add_child(line)
-			_scale_btns[sid] = sb
+			var seal := ScaleSeal.new(String(o["display_name"]), k + 1, int(o.get("step_limit", 0)))
+			seal.name = "ScaleSeal_" + String(sid)
+			seal.set_pressed_no_signal(sid == scale_id)
+			seal.pressed.connect(func(): choose_scale(sid))
+			var note := scale_note(o)
+			seal.mouse_entered.connect(func(): _show_side_tip(seal, note))
+			seal.focus_entered.connect(func(): _show_side_tip(seal, note))
+			seal.mouse_exited.connect(hide_bias_tip)
+			seal.focus_exited.connect(hide_bias_tip)
+			line.add_child(seal)
+			_scale_btns[sid] = seal
+		_map_list.add_child(line)
 
 
 ## 180 定稿：地图条目 / 规模换成图（钉位、连线红勾在图上，选中是 on 图 = 按下态）
@@ -1592,6 +1607,7 @@ func choose_scale(id: StringName) -> void:
 	scale_id = id
 	for k in _scale_btns:
 		(_scale_btns[k] as Button).set_pressed_no_signal(k == scale_id)
+		(_scale_btns[k] as Button).queue_redraw()
 	_sync_preview()
 	_refresh()
 

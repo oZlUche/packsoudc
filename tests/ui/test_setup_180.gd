@@ -79,8 +79,13 @@ static func frame_map_page(t: TestCase, root: Window) -> void:
 	t.eq(setup.scale_id, &"small", "默认第一档")
 	var sb: Button = setup._scale_btns[&"small"]
 	t.eq(sb.text, "小型", "名字不带括号")
-	var note := sb.get_child(0) as Label
-	t.check(note != null and note.text == "4~5 环　倒计时 36", "右边小字（%s）" % (note.text if note != null else "?"))
+	t.check(sb is ScaleSeal and (sb as ScaleSeal).rings == 1 and (sb as ScaleSeal).countdown == 36, "作者 11-29 选 B：规模章，小型一圈、倒计时 36")
+	t.eq([(setup._scale_btns[&"medium"] as ScaleSeal).rings, (setup._scale_btns[&"large"] as ScaleSeal).rings], [2, 3], "中型两圈、大型三圈")
+	sb.mouse_entered.emit()
+	t.eq(setup.bias_tip_text(), "4~5 环　倒计时 36", "停在章上：悬浮窗写环数与倒计时")
+	sb.mouse_exited.emit()
+	t.check(setup._map_list.get_children().filter(func(n) -> bool: return n is MapPlaque).size() == setup.map_chapters().size(), "每张图一块木名牌")
+	t.check((setup._map_list.get_child(0) as MapPlaque).button_pressed, "选中的名牌压蜡封（按下态）")
 	t.check(not (setup._scale_btns[&"large"] as Button).text.contains("占位"), "大型去掉「（占位）」")
 	var texts := _texts(setup._pages[2])
 	t.check(not texts.any(func(s: String) -> bool: return s.contains("种子") or s.contains("默认（章节配置）") or s.contains("自由模式")), "没有种子、默认项、自由模式")
