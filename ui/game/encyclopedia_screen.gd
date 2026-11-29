@@ -25,8 +25,8 @@ var _toc: VBoxContainer
 var _title: Label
 var _body: RichTextLabel
 var _shots: VBoxContainer = null
-## 226 批四：页底下垫的那张纸
-var _paper: PanelContainer = null
+## 页底（作者 11-28 v4）：深石板 + 正中一枚这一类的淡底纹
+var _paper: CodexPage = null
 var _prev_btn: Button
 
 
@@ -61,15 +61,15 @@ func open(payload: Dictionary) -> void:
 	_prev_btn = ScrollKey.short(UiText.t("codex.prev"), go_previous)
 	_prev_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	right.add_child(_prev_btn)
-	# 226 批四：一页垫一张羊皮纸（标题在纸头、正文在纸上，浅底墨字）
-	_paper = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, PAPER_PAD, PAPER_PAD_Y, PAPER_PAD, PAPER_PAD_Y)
+	# v4（作者 11-28）：页底是调浅的深石板，正中一枚这一页所属大类的淡底纹，浅字
+	_paper = CodexPage.new(PAPER_PAD, PAPER_PAD_Y)
 	_paper.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(_paper)
 	var sheet := _vbox(10)
 	_paper.add_child(sheet)
-	_title = _label("", 24, UiTheme.INK)
+	_title = UiTheme.fixed_color(_label("", 24, CodexPage.TEXT), CodexPage.TEXT)
 	sheet.add_child(_title)
-	sheet.add_child(HSeparator.new())
+	sheet.add_child(CodexPage.BrassRule.new())
 	var page_scroll := UiTheme.vscroll()
 	sheet.add_child(page_scroll)
 	var page_col := _vbox(10)
@@ -80,6 +80,7 @@ func open(payload: Dictionary) -> void:
 	page_col.add_child(_shots)
 	_body = UiTheme.rich_block(PAGE_WIDTH - 20 - 2 * PAPER_PAD, UiTheme.RICH_BODY_SIZE)     # 121：正文档（现 20 号、行距 8）
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body.meta_underlined = true
 	_body.meta_clicked.connect(func(meta: Variant): open_page(String(meta)))
 	page_col.add_child(_body)
 
@@ -99,13 +100,20 @@ func open_page(id: String, remember: bool = true) -> bool:
 		_history.append(_current)
 	_current = id
 	_title.text = String(book.page(id)["title"])
-	UiTheme.set_rich(_body, book.render(id, _ctx))     # 169：颜色名按所在的底取版
+	UiTheme.set_rich(_body, _gold_links(book.render(id, _ctx)))     # 169：颜色名按所在的底取版
+	_paper.set_motif(String(book.page(id).get("category", Encyclopedia.TERMS_CATEGORY)))
 	_fill_shots(id)
 	_prev_btn.disabled = _history.is_empty()
 	for c in _toc.get_children():
 		if c is Button and c.has_meta("page"):
 			(c as Button).set_pressed_no_signal(String(c.get_meta("page")) == id)
 	return true
+
+
+## 链接写成金色（下划线是富文本自带的）
+static func _gold_links(bbcode: String) -> String:
+	var re := RegEx.create_from_string("\\[url=([^\\]]*)\\](.*?)\\[/url\\]")
+	return re.sub(bbcode, "[url=$1][color=#%s]$2[/color][/url]" % CodexPage.LINK.to_html(false), true)
 
 
 ## 377：这一页的截图（当前语言那一套），按页宽缩

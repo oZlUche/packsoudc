@@ -17,6 +17,17 @@ static func _book() -> Encyclopedia:
 	return Encyclopedia.build(GameFlow.load_help_pages(), db)
 
 
+static func run_codex_motifs(t: TestCase) -> void:
+	t.begin("百科页底 v4：七类各有一张底纹图（词条页算「词条」）")
+	var cats: Array = HelpPageDef.CATEGORIES.duplicate()
+	cats.append(Encyclopedia.TERMS_CATEGORY)
+	var page := CodexPage.new()
+	for cat in cats:
+		page.set_motif(cat)
+		t.check(page.has_motif(), "%s 有底纹图" % cat)
+	page.free()
+
+
 static func run_pages(t: TestCase) -> void:
 	t.begin("114 · 百科的页：机制页走内容管线；每个固定词条、非内部标签、伤害类型、道具里的 buff 都有一页；每页渲染后没有漏换的记号")
 	var help := GameFlow.load_help_pages()
@@ -143,7 +154,14 @@ static func frame_entries(t: TestCase, root: Window) -> void:
 	t.eq(book.current_page(), "crafting", "带 page 直接翻到那页")
 	t.check(book.open_page("term:合成"), "点一个链接（词条页）")
 	t.eq(book.current_page(), "term:合成", "跳过去了")
+	# 作者 11-28 v4：深石板页底 + 正中一枚该类淡底纹（词条页 = 翻开的书），浅字、金色链接
+	t.check(book._paper is CodexPage, "页底是深石板")
+	t.eq(book._paper.motif, "terms", "词条页的底纹是「词条」")
+	t.eq(UiTheme.tone_at(book._body), UiTheme.TONE_DARK, "正文按深底取色")
+	t.check(book._body.text.contains("[color=#ffd776]"), "链接是金色")
+	t.check(book._paper.find_children("*", "HSeparator", true, false).is_empty(), "标题下是黄铜线，不是分隔线")
 	t.check(book.go_previous() and book.current_page() == "crafting", "「上一页」回得去")
+	t.eq(book._paper.motif, "bag", "翻回「合成」：底纹换成「背包」")
 	t.check(not book.go_previous(), "再往前没有了")
 	book.set_query("合成")
 	t.check(book.listed().has("crafting"), "搜索：目录只列命中的页")
