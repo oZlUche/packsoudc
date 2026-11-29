@@ -24,12 +24,12 @@ title = "{enemy:shieldbearer}"
 titles = {
 "en": "{enemy:shieldbearer}"
 }
-text = "它的格挡很厚，剑砍上去几乎不掉血；{item:warding_charm}再给它【庇护】{item_stat:warding_charm:aegis}，换成法杖也一样被削掉一截。
+text = "它穿着{item:studded_leather}，护甲{item_stat:studded_leather:max_armor}，格挡也厚：剑得先磨穿护甲才砍得到血，往往还没磨穿，就先被它的{item:battle_axe}劈倒。{item:warding_charm}再给它【庇护】{item_stat:warding_charm:aegis}，换成法杖也一样被削掉一截。
 
-中毒是持续伤害，不吃格挡和庇护，也不看护甲：{item:poisoned_knife}扎进去，毒每秒照样掉血。"
+中毒是持续伤害，不看护甲，也不吃格挡和庇护：{item:poisoned_knife}扎进去，毒每秒照样掉血。"
 texts = {
-"en": "Its Block is thick: a sword barely scratches it. Its {item:warding_charm} adds Aegis {item_stat:warding_charm:aegis} on top, so a staff gets cut down too.
+"en": "It wears {item:studded_leather} (Armor {item_stat:studded_leather:max_armor}) and its Block is thick: a sword has to wear the Armor down before it reaches flesh, and its {item:battle_axe} usually cuts you down first. Its {item:warding_charm} adds Aegis {item_stat:warding_charm:aegis} on top, so a staff gets cut down too.
 
-Poison is damage over time. It ignores Block, Aegis and Armor: stick it with a {item:poisoned_knife} and the poison keeps ticking every second."
+Poison is damage over time. It ignores Armor, Block and Aegis: stick it with a {item:poisoned_knife} and the poison keeps ticking every second."
 }
 options = Array[ExtResource("1_3gwse")]([SubResource("Resource_w2wo0")])
