@@ -45,6 +45,15 @@ func _init(p_dir: StringName = &"", p_text: String = "") -> void:
 		_icon_tex = UiTheme.art_cached("tags/" + String(TAG_ART[p_dir]))
 
 
+## 四张签排成 2×2（横隔 14、竖隔 12）
+static func grid() -> GridContainer:
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 14)
+	g.add_theme_constant_override("v_separation", 12)
+	return g
+
+
 ## 签的底：圆角 6、描边 2、左边让出图标的位置；选中的外加一圈淡金光（投影当光）
 static func _box(bg: Color, edge: Color, glow: bool) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()

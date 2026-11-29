@@ -1229,10 +1229,7 @@ func _build_bias_box() -> VBoxContainer:
 			line.draw_rect(Rect2(w * i / steps, 0, w / steps + 0.5, 2), Color(BiasTag.BRASS, 1.0 - 0.8 * float(i) / steps)))
 	head.add_child(line)
 	box.add_child(head)
-	_bias_grid = GridContainer.new()
-	_bias_grid.columns = 2
-	_bias_grid.add_theme_constant_override("h_separation", 14)
-	_bias_grid.add_theme_constant_override("v_separation", 12)
+	_bias_grid = BiasTag.grid()
 	box.add_child(_bias_grid)
 	_bias_tip = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_NODE_HINT, 14, 8, 14, 8)
 	_bias_tip.name = "BiasTip"
