@@ -319,6 +319,20 @@ static func frame_prep_page(t: TestCase, root: Window) -> void:
 	t.eq(setup.chosen_bias(), want, "点键 = 挑它")
 	t.check((setup.bias_buttons()[want] as Button).button_pressed and not (setup.bias_buttons()[MaterialBias.NONE] as Button).button_pressed, "按下态跟着")
 	t.check(not setup.choose_bias(&"nope"), "没给的挑不了")
+	# 作者 11-28 选 A：单独一块，标题 + 2×2 四张小签，停上去出悬浮窗
+	t.check(setup.bias_buttons().values().all(func(b) -> bool: return b is BiasTag), "四张都是小签")
+	var grid := (setup.bias_buttons()[want] as Control).get_parent() as GridContainer
+	t.check(grid != null and grid.columns == 2, "2×2 排")
+	t.eq((setup.bias_buttons()[MaterialBias.NONE] as Control).get_index(), 0, "无倾向在第一张")
+	t.check(box.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == "材料倾向"), "标题「材料倾向」")
+	(setup.bias_buttons()[want] as Button).mouse_entered.emit()
+	t.eq(setup.bias_tip_text(), "这一局搜索更容易出" + UiText.t("bias.dir_" + String(want)), "停上去：出悬浮窗")
+	var tag_r := (setup.bias_buttons()[want] as Control).get_global_rect()
+	t.check(setup.bias_tip().get_global_rect().position.x >= tag_r.end.x, "悬浮窗在签右边")
+	(setup.bias_buttons()[want] as Button).mouse_exited.emit()
+	t.eq(setup.bias_tip_text(), "", "移开：收")
+	(setup.bias_buttons()[MaterialBias.NONE] as Button).mouse_entered.emit()
+	t.eq(setup.bias_tip_text(), "", "无倾向不出悬浮窗")
 	var entries: Array = setup.preview().entry_ids()
 	if not entries.is_empty():
 		setup.pick_spawn(int(entries[0]))
