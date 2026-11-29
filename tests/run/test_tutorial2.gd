@@ -182,7 +182,7 @@ static func run_data(t: TestCase) -> void:
 
 
 static func run_matchups(t: TestCase) -> void:
-	t.begin("序章二 · 克制：游兵只有塔盾扛得住（板甲被磨光而死）；重击手板甲轻伤、塔盾重伤；持符者只有毒（411：格挡 19 挡住长剑）；药师只有长剑；两场都输也死不了")
+	t.begin("序章二 · 克制：游兵只有塔盾扛得住（板甲被磨光而死）；重击手板甲轻伤、塔盾重伤；持符者只有毒（作者 11-28：镶钉皮甲的护甲磨不穿，战斧先把长剑劈倒）；药师只有长剑；两场都输也死不了")
 	var c := _content()
 	if c.graph == null:
 		t.check(false, "没有图")
@@ -207,7 +207,8 @@ static func run_matchups(t: TestCase) -> void:
 		var w2 := _fight(c, [&"longsword", armor, &"bag_long"], ward)
 		var w3 := _fight(c, [&"knife", armor, &"bag_long"], ward)
 		t.eq(int(w1["wins"]), 5, "持符者 vs 涂毒匕首 + %s：全赢（毒无视护甲）" % armor)
-		t.eq(int(w2["wins"]), 0, "持符者 vs 长剑 + %s：赢不了（砍不动格挡）" % armor)
+		t.eq(int(w2["wins"]), 0, "持符者 vs 长剑 + %s：赢不了（没磨穿护甲就先倒下）" % armor)
+		t.check(float(w2["hp"]) == 0.0, "长剑那场是被打倒，不是拖到时限（剩 %.0f）" % w2["hp"])
 		t.eq(int(w3["wins"]), 0, "持符者 vs 普通匕首 + %s：赢不了（流血被回血抵掉）" % armor)
 		var k1 := _fight(c, [&"longsword", armor, &"bag_long"], cure)
 		var k2 := _fight(c, [&"poisoned_knife", armor, &"bag_long"], cure)
