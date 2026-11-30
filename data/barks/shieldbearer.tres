@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_wuvt8"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_js8hp"]
+
+[sub_resource type="Resource" id="Resource_bp1gv"]
+script = ExtResource("1_wuvt8")
+key = &"open"
+text = "符在身，刀枪不入。"
+texts = {
+"en": "With the charm on me, no blade bites."
+}
+
+[sub_resource type="Resource" id="Resource_47rc7"]
+script = ExtResource("1_wuvt8")
+key = &"status"
+text = "符……怎么不灵了？"
+texts = {
+"en": "The charm... why isn't it working?"
+}
+
+[sub_resource type="Resource" id="Resource_475dm"]
+script = ExtResource("1_wuvt8")
+key = &"status:poison"
+text = "符可不管这个！"
+texts = {
+"en": "The charm doesn't cover this!"
+}
+
+[sub_resource type="Resource" id="Resource_6jsqj"]
+script = ExtResource("1_wuvt8")
+key = &"status:bleed"
+text = "不可能，我有符护着！"
+texts = {
+"en": "Impossible. The charm protects me!"
+}
+
+[sub_resource type="Resource" id="Resource_fertn"]
+script = ExtResource("1_wuvt8")
+key = &"status:scorch"
+text = "符纸要烧着了！"
+texts = {
+"en": "The charm paper will catch fire!"
+}
+
+[sub_resource type="Resource" id="Resource_mr25f"]
+script = ExtResource("1_wuvt8")
+key = &"reaction"
+text = "这是冲着我的符来的？"
+texts = {
+"en": "Is that aimed at my charm?"
+}
+
+[sub_resource type="Resource" id="Resource_pdg2p"]
+script = ExtResource("1_wuvt8")
+key = &"armor_break"
+text = "符碎了……符碎了！"
+texts = {
+"en": "The charm broke... it broke!"
+}
+
+[sub_resource type="Resource" id="Resource_gujpb"]
+script = ExtResource("1_wuvt8")
+key = &"hp_half"
+text = "再撑一会儿，符会显灵的。"
+texts = {
+"en": "Hold on. The charm will answer."
+}
+
+[sub_resource type="Resource" id="Resource_ectnw"]
+script = ExtResource("1_wuvt8")
+key = &"hp_low"
+text = "神啊，看看我……"
+texts = {
+"en": "Gods, look at me..."
+}
+
+[sub_resource type="Resource" id="Resource_i870e"]
+script = ExtResource("1_wuvt8")
+key = &"foe_low"
+text = "看见了吗？神站在我这边。"
+texts = {
+"en": "See? The gods stand with me."
+}
+
+[sub_resource type="Resource" id="Resource_ulwgt"]
+script = ExtResource("1_wuvt8")
+key = &"win"
+text = "符是灵的。"
+texts = {
+"en": "The charm works."
+}
+
+[sub_resource type="Resource" id="Resource_pyme2"]
+script = ExtResource("1_wuvt8")
+key = &"lose"
+text = "原来……只是张纸。"
+texts = {
+"en": "So... it was only paper."
+}
+
+[resource]
+script = ExtResource("2_js8hp")
+id = &"shieldbearer"
+lines = Array[ExtResource("1_wuvt8")]([SubResource("Resource_bp1gv"), SubResource("Resource_47rc7"), SubResource("Resource_475dm"), SubResource("Resource_6jsqj"), SubResource("Resource_fertn"), SubResource("Resource_mr25f"), SubResource("Resource_pdg2p"), SubResource("Resource_gujpb"), SubResource("Resource_ectnw"), SubResource("Resource_i870e"), SubResource("Resource_ulwgt"), SubResource("Resource_pyme2")])

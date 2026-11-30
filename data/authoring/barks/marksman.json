@@ -1,0 +1,89 @@
+{
+  "id": "marksman",
+  "lines": [
+    {
+      "key": "open",
+      "text": "一百步外我就瞄着你了。",
+      "texts": {
+        "en": "I had you at a hundred paces."
+      }
+    },
+    {
+      "key": "status",
+      "text": "别晃，我在瞄。",
+      "texts": {
+        "en": "Hold still. I'm aiming."
+      }
+    },
+    {
+      "key": "status:numb",
+      "text": "手抖了……该死。",
+      "texts": {
+        "en": "My hand shakes... damn."
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "手指冻得扣不住弦。",
+      "texts": {
+        "en": "Fingers too cold to hold the string."
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "血进眼睛了。",
+      "texts": {
+        "en": "Blood in my eye."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "风向全乱了。",
+      "texts": {
+        "en": "The wind's all wrong now."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "近身了……麻烦。",
+      "texts": {
+        "en": "Too close... trouble."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "再给我三箭。",
+      "texts": {
+        "en": "Give me three more arrows."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "箭壶……空了？",
+      "texts": {
+        "en": "The quiver... empty?"
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "下一箭，正中。",
+      "texts": {
+        "en": "Next arrow. Dead center."
+      }
+    },
+    {
+      "key": "win",
+      "text": "例无虚发。",
+      "texts": {
+        "en": "Never a miss."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "头一回……射偏。",
+      "texts": {
+        "en": "First time... I missed."
+      }
+    }
+  ]
+}

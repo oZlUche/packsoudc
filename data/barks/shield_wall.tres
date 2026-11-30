@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_1f1v0"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_4qbi8"]
+
+[sub_resource type="Resource" id="Resource_t2rgg"]
+script = ExtResource("1_1f1v0")
+key = &"open"
+text = "过我这面盾再说。"
+texts = {
+"en": "Get past this shield first."
+}
+
+[sub_resource type="Resource" id="Resource_cpr2o"]
+script = ExtResource("1_1f1v0")
+key = &"status"
+text = "盾挡不住这个。"
+texts = {
+"en": "A shield can't stop that."
+}
+
+[sub_resource type="Resource" id="Resource_tma7l"]
+script = ExtResource("1_1f1v0")
+key = &"status:poison"
+text = "从缝里钻进来的……"
+texts = {
+"en": "It slipped in through the gap..."
+}
+
+[sub_resource type="Resource" id="Resource_mvl6l"]
+script = ExtResource("1_1f1v0")
+key = &"status:scorch"
+text = "盾烫手了！"
+texts = {
+"en": "The shield is burning my hand!"
+}
+
+[sub_resource type="Resource" id="Resource_xic5b"]
+script = ExtResource("1_1f1v0")
+key = &"status:chill"
+text = "盾上结霜了。"
+texts = {
+"en": "Frost on the shield."
+}
+
+[sub_resource type="Resource" id="Resource_5018k"]
+script = ExtResource("1_1f1v0")
+key = &"reaction"
+text = "阵脚乱了！"
+texts = {
+"en": "The line is breaking!"
+}
+
+[sub_resource type="Resource" id="Resource_hdp6a"]
+script = ExtResource("1_1f1v0")
+key = &"armor_break"
+text = "盾还在，就没输。"
+texts = {
+"en": "While the shield holds, I've not lost."
+}
+
+[sub_resource type="Resource" id="Resource_s545d"]
+script = ExtResource("1_1f1v0")
+key = &"hp_half"
+text = "顶住。顶住。"
+texts = {
+"en": "Hold. Hold."
+}
+
+[sub_resource type="Resource" id="Resource_r2qwp"]
+script = ExtResource("1_1f1v0")
+key = &"hp_low"
+text = "盾……举不动了。"
+texts = {
+"en": "The shield... too heavy."
+}
+
+[sub_resource type="Resource" id="Resource_02f4p"]
+script = ExtResource("1_1f1v0")
+key = &"foe_low"
+text = "你撞不开的。"
+texts = {
+"en": "You can't break through."
+}
+
+[sub_resource type="Resource" id="Resource_idscc"]
+script = ExtResource("1_1f1v0")
+key = &"win"
+text = "一步没退。"
+texts = {
+"en": "Not one step back."
+}
+
+[sub_resource type="Resource" id="Resource_11hll"]
+script = ExtResource("1_1f1v0")
+key = &"lose"
+text = "缺口……补上……"
+texts = {
+"en": "The gap... close it..."
+}
+
+[resource]
+script = ExtResource("2_4qbi8")
+id = &"shield_wall"
+lines = Array[ExtResource("1_1f1v0")]([SubResource("Resource_t2rgg"), SubResource("Resource_cpr2o"), SubResource("Resource_tma7l"), SubResource("Resource_mvl6l"), SubResource("Resource_xic5b"), SubResource("Resource_5018k"), SubResource("Resource_hdp6a"), SubResource("Resource_s545d"), SubResource("Resource_r2qwp"), SubResource("Resource_02f4p"), SubResource("Resource_idscc"), SubResource("Resource_11hll")])

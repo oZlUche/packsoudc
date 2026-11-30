@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_x6mu5"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_h57rc"]
+
+[sub_resource type="Resource" id="Resource_rs5o2"]
+script = ExtResource("1_x6mu5")
+key = &"open"
+text = "犯人就该待在牢里。"
+texts = {
+"en": "Prisoners belong in their cells."
+}
+
+[sub_resource type="Resource" id="Resource_vvu8g"]
+script = ExtResource("1_x6mu5")
+key = &"status"
+text = "老实点！"
+texts = {
+"en": "Behave!"
+}
+
+[sub_resource type="Resource" id="Resource_0wpm5"]
+script = ExtResource("1_x6mu5")
+key = &"status:poison"
+text = "谁给你带进来的毒？"
+texts = {
+"en": "Who smuggled you that poison?"
+}
+
+[sub_resource type="Resource" id="Resource_wl6la"]
+script = ExtResource("1_x6mu5")
+key = &"status:bleed"
+text = "你等着，这笔要记上。"
+texts = {
+"en": "This goes in the record."
+}
+
+[sub_resource type="Resource" id="Resource_ndg1f"]
+script = ExtResource("1_x6mu5")
+key = &"status:numb"
+text = "钥匙……拿不稳。"
+texts = {
+"en": "The keys... I can't hold them."
+}
+
+[sub_resource type="Resource" id="Resource_rng7u"]
+script = ExtResource("1_x6mu5")
+key = &"reaction"
+text = "暴动？来人！"
+texts = {
+"en": "A riot? Guards!"
+}
+
+[sub_resource type="Resource" id="Resource_5q4hf"]
+script = ExtResource("1_x6mu5")
+key = &"armor_break"
+text = "盾裂了。棍子还在。"
+texts = {
+"en": "Shield's cracked. I still have the club."
+}
+
+[sub_resource type="Resource" id="Resource_nu418"]
+script = ExtResource("1_x6mu5")
+key = &"hp_half"
+text = "越狱的都这么凶。"
+texts = {
+"en": "Runaways always fight hard."
+}
+
+[sub_resource type="Resource" id="Resource_n5fsh"]
+script = ExtResource("1_x6mu5")
+key = &"hp_low"
+text = "门……门还没锁……"
+texts = {
+"en": "The door... not locked yet..."
+}
+
+[sub_resource type="Resource" id="Resource_8j486"]
+script = ExtResource("1_x6mu5")
+key = &"foe_low"
+text = "跪好，戴上镣。"
+texts = {
+"en": "On your knees. Irons on."
+}
+
+[sub_resource type="Resource" id="Resource_jm70s"]
+script = ExtResource("1_x6mu5")
+key = &"win"
+text = "押回去。"
+texts = {
+"en": "Back to the cell."
+}
+
+[sub_resource type="Resource" id="Resource_7ep1i"]
+script = ExtResource("1_x6mu5")
+key = &"lose"
+text = "钥匙……别拿走……"
+texts = {
+"en": "The keys... leave them..."
+}
+
+[resource]
+script = ExtResource("2_h57rc")
+id = &"warden"
+lines = Array[ExtResource("1_x6mu5")]([SubResource("Resource_rs5o2"), SubResource("Resource_vvu8g"), SubResource("Resource_0wpm5"), SubResource("Resource_wl6la"), SubResource("Resource_ndg1f"), SubResource("Resource_rng7u"), SubResource("Resource_5q4hf"), SubResource("Resource_nu418"), SubResource("Resource_n5fsh"), SubResource("Resource_8j486"), SubResource("Resource_jm70s"), SubResource("Resource_7ep1i")])

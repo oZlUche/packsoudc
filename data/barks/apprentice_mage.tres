@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_pqmpp"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_7hiwu"]
+
+[sub_resource type="Resource" id="Resource_aetls"]
+script = ExtResource("1_pqmpp")
+key = &"open"
+text = "我、我会用魔法的！"
+texts = {
+"en": "I, I do know magic!"
+}
+
+[sub_resource type="Resource" id="Resource_vg6l3"]
+script = ExtResource("1_pqmpp")
+key = &"status"
+text = "书上没写这个！"
+texts = {
+"en": "That wasn't in the book!"
+}
+
+[sub_resource type="Resource" id="Resource_lpbpi"]
+script = ExtResource("1_pqmpp")
+key = &"status:scorch"
+text = "着火了！老师！"
+texts = {
+"en": "I'm on fire! Master!"
+}
+
+[sub_resource type="Resource" id="Resource_1m1x6"]
+script = ExtResource("1_pqmpp")
+key = &"status:chill"
+text = "好冷……咒语念不出来。"
+texts = {
+"en": "So cold... I can't say the words."
+}
+
+[sub_resource type="Resource" id="Resource_jmaio"]
+script = ExtResource("1_pqmpp")
+key = &"status:numb"
+text = "手麻了，画不了符。"
+texts = {
+"en": "My hand's numb. I can't draw the sign."
+}
+
+[sub_resource type="Resource" id="Resource_hfaxs"]
+script = ExtResource("1_pqmpp")
+key = &"reaction"
+text = "这个……这个要考吗？"
+texts = {
+"en": "Is this... going to be on the exam?"
+}
+
+[sub_resource type="Resource" id="Resource_6jioo"]
+script = ExtResource("1_pqmpp")
+key = &"armor_break"
+text = "护盾术失败了！"
+texts = {
+"en": "My shield spell failed!"
+}
+
+[sub_resource type="Resource" id="Resource_dmndd"]
+script = ExtResource("1_pqmpp")
+key = &"hp_half"
+text = "别过来！我真的会放！"
+texts = {
+"en": "Stay back! I'll really cast it!"
+}
+
+[sub_resource type="Resource" id="Resource_ikxfb"]
+script = ExtResource("1_pqmpp")
+key = &"hp_low"
+text = "老师，救我……"
+texts = {
+"en": "Master, help me..."
+}
+
+[sub_resource type="Resource" id="Resource_7w1fg"]
+script = ExtResource("1_pqmpp")
+key = &"foe_low"
+text = "成了？居然成了！"
+texts = {
+"en": "It worked? It actually worked!"
+}
+
+[sub_resource type="Resource" id="Resource_ucmi8"]
+script = ExtResource("1_pqmpp")
+key = &"win"
+text = "我要写进作业里。"
+texts = {
+"en": "I'm putting this in my homework."
+}
+
+[sub_resource type="Resource" id="Resource_fffsb"]
+script = ExtResource("1_pqmpp")
+key = &"lose"
+text = "早知道……多背几页。"
+texts = {
+"en": "Should have... studied more pages."
+}
+
+[resource]
+script = ExtResource("2_7hiwu")
+id = &"apprentice_mage"
+lines = Array[ExtResource("1_pqmpp")]([SubResource("Resource_aetls"), SubResource("Resource_vg6l3"), SubResource("Resource_lpbpi"), SubResource("Resource_1m1x6"), SubResource("Resource_jmaio"), SubResource("Resource_hfaxs"), SubResource("Resource_6jioo"), SubResource("Resource_dmndd"), SubResource("Resource_ikxfb"), SubResource("Resource_7w1fg"), SubResource("Resource_ucmi8"), SubResource("Resource_fffsb")])

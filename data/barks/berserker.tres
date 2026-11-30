@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_m15nc"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_frf0t"]
+
+[sub_resource type="Resource" id="Resource_awkaf"]
+script = ExtResource("1_m15nc")
+key = &"open"
+text = "血！我要见血！"
+texts = {
+"en": "Blood! Give me blood!"
+}
+
+[sub_resource type="Resource" id="Resource_qtyx7"]
+script = ExtResource("1_m15nc")
+key = &"status"
+text = "更多！再来！"
+texts = {
+"en": "More! Again!"
+}
+
+[sub_resource type="Resource" id="Resource_5sf0b"]
+script = ExtResource("1_m15nc")
+key = &"status:bleed"
+text = "哈哈哈！是我的血！"
+texts = {
+"en": "Hahaha! That's my blood!"
+}
+
+[sub_resource type="Resource" id="Resource_bd0up"]
+script = ExtResource("1_m15nc")
+key = &"status:scorch"
+text = "烧吧！烧得更旺！"
+texts = {
+"en": "Burn! Burn hotter!"
+}
+
+[sub_resource type="Resource" id="Resource_4nwvg"]
+script = ExtResource("1_m15nc")
+key = &"status:chill"
+text = "别……别让我停下来。"
+texts = {
+"en": "Don't... don't make me stop."
+}
+
+[sub_resource type="Resource" id="Resource_o0nnn"]
+script = ExtResource("1_m15nc")
+key = &"reaction"
+text = "好响！再来一次！"
+texts = {
+"en": "Loud! Do it again!"
+}
+
+[sub_resource type="Resource" id="Resource_10j7p"]
+script = ExtResource("1_m15nc")
+key = &"armor_break"
+text = "早就嫌它碍事！"
+texts = {
+"en": "It was only in my way!"
+}
+
+[sub_resource type="Resource" id="Resource_6btwi"]
+script = ExtResource("1_m15nc")
+key = &"hp_half"
+text = "疼得好！"
+texts = {
+"en": "Good pain!"
+}
+
+[sub_resource type="Resource" id="Resource_ru7pw"]
+script = ExtResource("1_m15nc")
+key = &"hp_low"
+text = "还没完！还没完！"
+texts = {
+"en": "Not done! Not done!"
+}
+
+[sub_resource type="Resource" id="Resource_h0kjv"]
+script = ExtResource("1_m15nc")
+key = &"foe_low"
+text = "别倒！陪我打完！"
+texts = {
+"en": "Don't fall! Finish this with me!"
+}
+
+[sub_resource type="Resource" id="Resource_df3yp"]
+script = ExtResource("1_m15nc")
+key = &"win"
+text = "不够……还不够……"
+texts = {
+"en": "Not enough... never enough..."
+}
+
+[sub_resource type="Resource" id="Resource_dqxdc"]
+script = ExtResource("1_m15nc")
+key = &"lose"
+text = "终于……安静了……"
+texts = {
+"en": "Quiet... at last..."
+}
+
+[resource]
+script = ExtResource("2_frf0t")
+id = &"berserker"
+lines = Array[ExtResource("1_m15nc")]([SubResource("Resource_awkaf"), SubResource("Resource_qtyx7"), SubResource("Resource_5sf0b"), SubResource("Resource_bd0up"), SubResource("Resource_4nwvg"), SubResource("Resource_o0nnn"), SubResource("Resource_10j7p"), SubResource("Resource_6btwi"), SubResource("Resource_ru7pw"), SubResource("Resource_h0kjv"), SubResource("Resource_df3yp"), SubResource("Resource_dqxdc")])

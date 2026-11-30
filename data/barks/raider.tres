@@ -1,0 +1,97 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_uasd5"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_4x4ib"]
+
+[sub_resource type="Resource" id="Resource_yk7cb"]
+script = ExtResource("1_uasd5")
+key = &"open"
+text = "这片废墟是我先看上的。"
+texts = {
+"en": "I saw these ruins first."
+}
+
+[sub_resource type="Resource" id="Resource_uo8oy"]
+script = ExtResource("1_uasd5")
+key = &"status"
+text = "喂，这不合规矩！"
+texts = {
+"en": "Hey, that's not fair play!"
+}
+
+[sub_resource type="Resource" id="Resource_wnpm2"]
+script = ExtResource("1_uasd5")
+key = &"status:poison"
+text = "你往刀上抹了什么？"
+texts = {
+"en": "What did you smear on that blade?"
+}
+
+[sub_resource type="Resource" id="Resource_u6m02"]
+script = ExtResource("1_uasd5")
+key = &"status:scorch"
+text = "烫烫烫！"
+texts = {
+"en": "Hot, hot, hot!"
+}
+
+[sub_resource type="Resource" id="Resource_rqydq"]
+script = ExtResource("1_uasd5")
+key = &"reaction"
+text = "这是什么鬼东西！"
+texts = {
+"en": "What in the pit was that!"
+}
+
+[sub_resource type="Resource" id="Resource_l4krr"]
+script = ExtResource("1_uasd5")
+key = &"armor_break"
+text = "这身破甲本来就是捡的。"
+texts = {
+"en": "That armor was scavenged anyway."
+}
+
+[sub_resource type="Resource" id="Resource_hdi5o"]
+script = ExtResource("1_uasd5")
+key = &"hp_half"
+text = "行，你有两下子。"
+texts = {
+"en": "Fine. You know a thing or two."
+}
+
+[sub_resource type="Resource" id="Resource_shncx"]
+script = ExtResource("1_uasd5")
+key = &"hp_low"
+text = "东西给你，放我走……"
+texts = {
+"en": "Take it all, just let me go..."
+}
+
+[sub_resource type="Resource" id="Resource_xxtj5"]
+script = ExtResource("1_uasd5")
+key = &"foe_low"
+text = "你包里的，都归我了。"
+texts = {
+"en": "Everything in your pack is mine."
+}
+
+[sub_resource type="Resource" id="Resource_lj1cg"]
+script = ExtResource("1_uasd5")
+key = &"win"
+text = "今天收成不错。"
+texts = {
+"en": "Good haul today."
+}
+
+[sub_resource type="Resource" id="Resource_36tyy"]
+script = ExtResource("1_uasd5")
+key = &"lose"
+text = "早知道……换一片捡。"
+texts = {
+"en": "Should have... picked another patch."
+}
+
+[resource]
+script = ExtResource("2_4x4ib")
+id = &"raider"
+lines = Array[ExtResource("1_uasd5")]([SubResource("Resource_yk7cb"), SubResource("Resource_uo8oy"), SubResource("Resource_wnpm2"), SubResource("Resource_u6m02"), SubResource("Resource_rqydq"), SubResource("Resource_l4krr"), SubResource("Resource_hdi5o"), SubResource("Resource_shncx"), SubResource("Resource_xxtj5"), SubResource("Resource_lj1cg"), SubResource("Resource_36tyy")])

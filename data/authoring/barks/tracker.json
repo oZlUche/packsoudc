@@ -1,0 +1,89 @@
+{
+  "id": "tracker",
+  "lines": [
+    {
+      "key": "open",
+      "text": "你的脚印，我跟了半天。",
+      "texts": {
+        "en": "I've followed your tracks half a day."
+      }
+    },
+    {
+      "key": "status",
+      "text": "猎物会咬人了。",
+      "texts": {
+        "en": "The prey bites back."
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "这下轮到我留血迹了。",
+      "texts": {
+        "en": "Now I'm the one leaving a trail."
+      }
+    },
+    {
+      "key": "status:poison",
+      "text": "箭毒？这是我的法子。",
+      "texts": {
+        "en": "Arrow poison? That's my method."
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "弓弦冻脆了。",
+      "texts": {
+        "en": "The bowstring's gone brittle."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "林子里没见过这种东西。",
+      "texts": {
+        "en": "Never met that in the woods."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "皮甲挡不住你。",
+      "texts": {
+        "en": "Hide won't stop you."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "受伤的猎人更危险。",
+      "texts": {
+        "en": "A wounded hunter is worse."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "这回……看走眼了。",
+      "texts": {
+        "en": "This time... I misjudged."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "跑不动了吧。",
+      "texts": {
+        "en": "Can't run anymore, can you."
+      }
+    },
+    {
+      "key": "win",
+      "text": "收套子。",
+      "texts": {
+        "en": "Pull the snares."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "原来……我才是猎物。",
+      "texts": {
+        "en": "So... I was the prey."
+      }
+    }
+  ]
+}

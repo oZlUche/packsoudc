@@ -1,0 +1,97 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_usv70"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_i7hc7"]
+
+[sub_resource type="Resource" id="Resource_yfc2q"]
+script = ExtResource("1_usv70")
+key = &"open"
+text = "你什么都没看见，对吧？"
+texts = {
+"en": "You saw nothing. Right?"
+}
+
+[sub_resource type="Resource" id="Resource_o0vcr"]
+script = ExtResource("1_usv70")
+key = &"status"
+text = "这货我没验过。"
+texts = {
+"en": "I never inspected this cargo."
+}
+
+[sub_resource type="Resource" id="Resource_50jk0"]
+script = ExtResource("1_usv70")
+key = &"status:poison"
+text = "我也卖这个。你这批不纯。"
+texts = {
+"en": "I sell this too. Your batch is cut."
+}
+
+[sub_resource type="Resource" id="Resource_edxq4"]
+script = ExtResource("1_usv70")
+key = &"status:scorch"
+text = "货！货要烧着了！"
+texts = {
+"en": "The cargo! It'll catch!"
+}
+
+[sub_resource type="Resource" id="Resource_m5g6c"]
+script = ExtResource("1_usv70")
+key = &"reaction"
+text = "这一手，开个价？"
+texts = {
+"en": "That trick. Name a price?"
+}
+
+[sub_resource type="Resource" id="Resource_30q1j"]
+script = ExtResource("1_usv70")
+key = &"armor_break"
+text = "夹层露出来了。"
+texts = {
+"en": "There goes the false lining."
+}
+
+[sub_resource type="Resource" id="Resource_d416l"]
+script = ExtResource("1_usv70")
+key = &"hp_half"
+text = "谈谈？我出双倍。"
+texts = {
+"en": "Shall we talk? I'll pay double."
+}
+
+[sub_resource type="Resource" id="Resource_i0llh"]
+script = ExtResource("1_usv70")
+key = &"hp_low"
+text = "货全给你……留条路。"
+texts = {
+"en": "Take the lot... leave me a way out."
+}
+
+[sub_resource type="Resource" id="Resource_fltke"]
+script = ExtResource("1_usv70")
+key = &"foe_low"
+text = "早说了，别挡道。"
+texts = {
+"en": "I told you. Stay off my route."
+}
+
+[sub_resource type="Resource" id="Resource_h6uye"]
+script = ExtResource("1_usv70")
+key = &"win"
+text = "这趟没人知道。"
+texts = {
+"en": "No one knows about this run."
+}
+
+[sub_resource type="Resource" id="Resource_oxpk0"]
+script = ExtResource("1_usv70")
+key = &"lose"
+text = "账本……烧了它……"
+texts = {
+"en": "The ledger... burn it..."
+}
+
+[resource]
+script = ExtResource("2_i7hc7")
+id = &"smuggler"
+lines = Array[ExtResource("1_usv70")]([SubResource("Resource_yfc2q"), SubResource("Resource_o0vcr"), SubResource("Resource_50jk0"), SubResource("Resource_edxq4"), SubResource("Resource_m5g6c"), SubResource("Resource_30q1j"), SubResource("Resource_d416l"), SubResource("Resource_i0llh"), SubResource("Resource_fltke"), SubResource("Resource_h6uye"), SubResource("Resource_oxpk0")])

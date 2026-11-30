@@ -1,0 +1,89 @@
+{
+  "id": "clock_keeper",
+  "lines": [
+    {
+      "key": "open",
+      "text": "钟不能停。你也别想过。",
+      "texts": {
+        "en": "The clock must not stop. Nor shall you pass."
+      }
+    },
+    {
+      "key": "status",
+      "text": "走时不准了……是你干的？",
+      "texts": {
+        "en": "It's off time... your doing?"
+      }
+    },
+    {
+      "key": "status:poison",
+      "text": "给钟上油的手，中毒了。",
+      "texts": {
+        "en": "The hand that oils the clock is poisoned."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "离钟远点！别带火！",
+      "texts": {
+        "en": "Away from the clock! No fire!"
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "齿轮会冻住的！",
+      "texts": {
+        "en": "The gears will freeze!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "钟响乱了……全乱了。",
+      "texts": {
+        "en": "The chimes are wrong... all wrong."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "铜甲裂了，和老钟一样。",
+      "texts": {
+        "en": "The brass split, like the old clock."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "还没到敲钟的时候。",
+      "texts": {
+        "en": "It is not yet time to ring."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "谁来……给钟上弦。",
+      "texts": {
+        "en": "Who will... wind the clock."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "你的时间用完了。",
+      "texts": {
+        "en": "Your time has run out."
+      }
+    },
+    {
+      "key": "win",
+      "text": "分秒不差。",
+      "texts": {
+        "en": "To the second."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "钟……还在走吗……",
+      "texts": {
+        "en": "Is the clock... still running..."
+      }
+    }
+  ]
+}

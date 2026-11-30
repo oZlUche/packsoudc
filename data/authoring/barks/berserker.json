@@ -1,0 +1,89 @@
+{
+  "id": "berserker",
+  "lines": [
+    {
+      "key": "open",
+      "text": "血！我要见血！",
+      "texts": {
+        "en": "Blood! Give me blood!"
+      }
+    },
+    {
+      "key": "status",
+      "text": "更多！再来！",
+      "texts": {
+        "en": "More! Again!"
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "哈哈哈！是我的血！",
+      "texts": {
+        "en": "Hahaha! That's my blood!"
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "烧吧！烧得更旺！",
+      "texts": {
+        "en": "Burn! Burn hotter!"
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "别……别让我停下来。",
+      "texts": {
+        "en": "Don't... don't make me stop."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "好响！再来一次！",
+      "texts": {
+        "en": "Loud! Do it again!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "早就嫌它碍事！",
+      "texts": {
+        "en": "It was only in my way!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "疼得好！",
+      "texts": {
+        "en": "Good pain!"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "还没完！还没完！",
+      "texts": {
+        "en": "Not done! Not done!"
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "别倒！陪我打完！",
+      "texts": {
+        "en": "Don't fall! Finish this with me!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "不够……还不够……",
+      "texts": {
+        "en": "Not enough... never enough..."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "终于……安静了……",
+      "texts": {
+        "en": "Quiet... at last..."
+      }
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "id": "magus",
+  "lines": [
+    {
+      "key": "open",
+      "text": "打扰研究的人，都没好下场。",
+      "texts": {
+        "en": "Those who disturb my research end badly."
+      }
+    },
+    {
+      "key": "status",
+      "text": "有趣的样本。",
+      "texts": {
+        "en": "An interesting specimen."
+      }
+    },
+    {
+      "key": "status:poison",
+      "text": "毒理不是我的本行……",
+      "texts": {
+        "en": "Toxins are not my field..."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "when": "strong",
+      "text": "用火对付我？班门弄斧。",
+      "texts": {
+        "en": "Fire, against me? Presumptuous."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "when": "weak",
+      "text": "这火……不讲道理。",
+      "texts": {
+        "en": "This fire... obeys no rule."
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "法杖结冰了。",
+      "texts": {
+        "en": "The staff has iced over."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "记录：两种元素，一次引爆。",
+      "texts": {
+        "en": "Record: two elements, one detonation."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "三重护盾，全破了。",
+      "texts": {
+        "en": "Three wards. All gone."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "数据超出预期。",
+      "texts": {
+        "en": "The data exceeds my estimate."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "研究……还差最后一步。",
+      "texts": {
+        "en": "The research... one step from done."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "你将成为一条脚注。",
+      "texts": {
+        "en": "You will make a footnote."
+      }
+    },
+    {
+      "key": "win",
+      "text": "实验结束。",
+      "texts": {
+        "en": "Experiment concluded."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "结论……由你来写。",
+      "texts": {
+        "en": "The conclusion... is yours to write."
+      }
+    }
+  ]
+}

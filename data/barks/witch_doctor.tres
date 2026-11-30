@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_3npht"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_17x5b"]
+
+[sub_resource type="Resource" id="Resource_ct8xj"]
+script = ExtResource("1_3npht")
+key = &"open"
+text = "骨头说，你今天有灾。"
+texts = {
+"en": "The bones say today brings you ruin."
+}
+
+[sub_resource type="Resource" id="Resource_v3wc4"]
+script = ExtResource("1_3npht")
+key = &"status"
+text = "邪祟上身了。"
+texts = {
+"en": "A foul thing has got in."
+}
+
+[sub_resource type="Resource" id="Resource_cf8d0"]
+script = ExtResource("1_3npht")
+key = &"status:poison"
+text = "用我的蛊来害我？"
+texts = {
+"en": "You turn my own venom on me?"
+}
+
+[sub_resource type="Resource" id="Resource_s1bdw"]
+script = ExtResource("1_3npht")
+key = &"status:bleed"
+text = "血不能白流，得接着。"
+texts = {
+"en": "Blood must not be wasted. Catch it."
+}
+
+[sub_resource type="Resource" id="Resource_ttjnr"]
+script = ExtResource("1_3npht")
+key = &"status:scorch"
+text = "火克我的草药！"
+texts = {
+"en": "Fire ruins my herbs!"
+}
+
+[sub_resource type="Resource" id="Resource_dm0io"]
+script = ExtResource("1_3npht")
+key = &"reaction"
+text = "这不是咒……这是什么？"
+texts = {
+"en": "That's no curse... what is it?"
+}
+
+[sub_resource type="Resource" id="Resource_nnpmh"]
+script = ExtResource("1_3npht")
+key = &"armor_break"
+text = "护身的骨串断了。"
+texts = {
+"en": "The bone charm has snapped."
+}
+
+[sub_resource type="Resource" id="Resource_0flvu"]
+script = ExtResource("1_3npht")
+key = &"hp_half"
+text = "骨头没说这个。"
+texts = {
+"en": "The bones never said this."
+}
+
+[sub_resource type="Resource" id="Resource_cqphw"]
+script = ExtResource("1_3npht")
+key = &"hp_low"
+text = "祖灵……不应我了。"
+texts = {
+"en": "The ancestors... don't answer."
+}
+
+[sub_resource type="Resource" id="Resource_i7kxr"]
+script = ExtResource("1_3npht")
+key = &"foe_low"
+text = "你的魂，我收下了。"
+texts = {
+"en": "Your spirit is mine."
+}
+
+[sub_resource type="Resource" id="Resource_rvowu"]
+script = ExtResource("1_3npht")
+key = &"win"
+text = "骨头从不说谎。"
+texts = {
+"en": "The bones never lie."
+}
+
+[sub_resource type="Resource" id="Resource_887g7"]
+script = ExtResource("1_3npht")
+key = &"lose"
+text = "骨头……骗了我……"
+texts = {
+"en": "The bones... lied to me..."
+}
+
+[resource]
+script = ExtResource("2_17x5b")
+id = &"witch_doctor"
+lines = Array[ExtResource("1_3npht")]([SubResource("Resource_ct8xj"), SubResource("Resource_v3wc4"), SubResource("Resource_cf8d0"), SubResource("Resource_s1bdw"), SubResource("Resource_ttjnr"), SubResource("Resource_dm0io"), SubResource("Resource_nnpmh"), SubResource("Resource_0flvu"), SubResource("Resource_cqphw"), SubResource("Resource_i7kxr"), SubResource("Resource_rvowu"), SubResource("Resource_887g7")])

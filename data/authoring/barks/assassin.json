@@ -1,0 +1,89 @@
+{
+  "id": "assassin",
+  "lines": [
+    {
+      "key": "open",
+      "text": "有人出了你的价。",
+      "texts": {
+        "en": "Someone has paid for you."
+      }
+    },
+    {
+      "key": "status",
+      "text": "……同行？",
+      "texts": {
+        "en": "...A colleague?"
+      }
+    },
+    {
+      "key": "status:poison",
+      "text": "毒是我的手艺。你也配？",
+      "texts": {
+        "en": "Poison is my craft. You presume?"
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "我的血不该出现在这里。",
+      "texts": {
+        "en": "My blood was not meant to be here."
+      }
+    },
+    {
+      "key": "status:numb",
+      "text": "手指不稳了。",
+      "texts": {
+        "en": "My fingers aren't steady."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "太吵。这不干净。",
+      "texts": {
+        "en": "Too loud. Not clean work."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "暗甲被你看穿了。",
+      "texts": {
+        "en": "You saw through the hidden plate."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "这单价钱开低了。",
+      "texts": {
+        "en": "They paid too little for this."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "雇主……没说实话。",
+      "texts": {
+        "en": "The client... lied to me."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "别挣扎，很快。",
+      "texts": {
+        "en": "Don't struggle. It's quick."
+      }
+    },
+    {
+      "key": "win",
+      "text": "单子结了。",
+      "texts": {
+        "en": "Contract closed."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "名字……我不会说……",
+      "texts": {
+        "en": "The name... I won't give it..."
+      }
+    }
+  ]
+}

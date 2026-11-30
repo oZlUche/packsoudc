@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_8omd7"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_vyscl"]
+
+[sub_resource type="Resource" id="Resource_nm8rk"]
+script = ExtResource("1_8omd7")
+key = &"open"
+text = "你的脚印，我跟了半天。"
+texts = {
+"en": "I've followed your tracks half a day."
+}
+
+[sub_resource type="Resource" id="Resource_1ay6v"]
+script = ExtResource("1_8omd7")
+key = &"status"
+text = "猎物会咬人了。"
+texts = {
+"en": "The prey bites back."
+}
+
+[sub_resource type="Resource" id="Resource_pat8c"]
+script = ExtResource("1_8omd7")
+key = &"status:bleed"
+text = "这下轮到我留血迹了。"
+texts = {
+"en": "Now I'm the one leaving a trail."
+}
+
+[sub_resource type="Resource" id="Resource_i3iam"]
+script = ExtResource("1_8omd7")
+key = &"status:poison"
+text = "箭毒？这是我的法子。"
+texts = {
+"en": "Arrow poison? That's my method."
+}
+
+[sub_resource type="Resource" id="Resource_jdcn5"]
+script = ExtResource("1_8omd7")
+key = &"status:chill"
+text = "弓弦冻脆了。"
+texts = {
+"en": "The bowstring's gone brittle."
+}
+
+[sub_resource type="Resource" id="Resource_flgnf"]
+script = ExtResource("1_8omd7")
+key = &"reaction"
+text = "林子里没见过这种东西。"
+texts = {
+"en": "Never met that in the woods."
+}
+
+[sub_resource type="Resource" id="Resource_hjxac"]
+script = ExtResource("1_8omd7")
+key = &"armor_break"
+text = "皮甲挡不住你。"
+texts = {
+"en": "Hide won't stop you."
+}
+
+[sub_resource type="Resource" id="Resource_k8ji6"]
+script = ExtResource("1_8omd7")
+key = &"hp_half"
+text = "受伤的猎人更危险。"
+texts = {
+"en": "A wounded hunter is worse."
+}
+
+[sub_resource type="Resource" id="Resource_8503g"]
+script = ExtResource("1_8omd7")
+key = &"hp_low"
+text = "这回……看走眼了。"
+texts = {
+"en": "This time... I misjudged."
+}
+
+[sub_resource type="Resource" id="Resource_qcgt7"]
+script = ExtResource("1_8omd7")
+key = &"foe_low"
+text = "跑不动了吧。"
+texts = {
+"en": "Can't run anymore, can you."
+}
+
+[sub_resource type="Resource" id="Resource_s7enx"]
+script = ExtResource("1_8omd7")
+key = &"win"
+text = "收套子。"
+texts = {
+"en": "Pull the snares."
+}
+
+[sub_resource type="Resource" id="Resource_rbc07"]
+script = ExtResource("1_8omd7")
+key = &"lose"
+text = "原来……我才是猎物。"
+texts = {
+"en": "So... I was the prey."
+}
+
+[resource]
+script = ExtResource("2_vyscl")
+id = &"tracker"
+lines = Array[ExtResource("1_8omd7")]([SubResource("Resource_nm8rk"), SubResource("Resource_1ay6v"), SubResource("Resource_pat8c"), SubResource("Resource_i3iam"), SubResource("Resource_jdcn5"), SubResource("Resource_flgnf"), SubResource("Resource_hjxac"), SubResource("Resource_k8ji6"), SubResource("Resource_8503g"), SubResource("Resource_qcgt7"), SubResource("Resource_s7enx"), SubResource("Resource_rbc07")])

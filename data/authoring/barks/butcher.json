@@ -1,0 +1,89 @@
+{
+  "id": "butcher",
+  "lines": [
+    {
+      "key": "open",
+      "text": "新鲜的。正好开张。",
+      "texts": {
+        "en": "Fresh. Time to open shop."
+      }
+    },
+    {
+      "key": "status",
+      "text": "肉坏了就不好卖了。",
+      "texts": {
+        "en": "Spoiled meat won't sell."
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "放血是我的活，轮不到你。",
+      "texts": {
+        "en": "Bleeding is my trade, not yours."
+      }
+    },
+    {
+      "key": "status:poison",
+      "text": "有毒的肉，白宰了。",
+      "texts": {
+        "en": "Poisoned meat. A wasted cut."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "还没到下锅的时候。",
+      "texts": {
+        "en": "It's not time for the pot yet."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "案板都震歪了。",
+      "texts": {
+        "en": "You've knocked my block askew."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "围裙破了。",
+      "texts": {
+        "en": "You've torn my apron."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "骨头挺硬，得换把刀。",
+      "texts": {
+        "en": "Tough bones. I need another knife."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "今天……要关门了。",
+      "texts": {
+        "en": "Shop's... closing today."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "别动，一刀就好。",
+      "texts": {
+        "en": "Hold still. One cut."
+      }
+    },
+    {
+      "key": "win",
+      "text": "挂起来。",
+      "texts": {
+        "en": "Hang it up."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "刀……还没磨完……",
+      "texts": {
+        "en": "The knife... wasn't sharp yet..."
+      }
+    }
+  ]
+}

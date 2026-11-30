@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_63sxo"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_at4e0"]
+
+[sub_resource type="Resource" id="Resource_couh6"]
+script = ExtResource("1_63sxo")
+key = &"open"
+text = "一百步外我就瞄着你了。"
+texts = {
+"en": "I had you at a hundred paces."
+}
+
+[sub_resource type="Resource" id="Resource_t3ie3"]
+script = ExtResource("1_63sxo")
+key = &"status"
+text = "别晃，我在瞄。"
+texts = {
+"en": "Hold still. I'm aiming."
+}
+
+[sub_resource type="Resource" id="Resource_use43"]
+script = ExtResource("1_63sxo")
+key = &"status:numb"
+text = "手抖了……该死。"
+texts = {
+"en": "My hand shakes... damn."
+}
+
+[sub_resource type="Resource" id="Resource_pd7w1"]
+script = ExtResource("1_63sxo")
+key = &"status:chill"
+text = "手指冻得扣不住弦。"
+texts = {
+"en": "Fingers too cold to hold the string."
+}
+
+[sub_resource type="Resource" id="Resource_iudvm"]
+script = ExtResource("1_63sxo")
+key = &"status:bleed"
+text = "血进眼睛了。"
+texts = {
+"en": "Blood in my eye."
+}
+
+[sub_resource type="Resource" id="Resource_kncbi"]
+script = ExtResource("1_63sxo")
+key = &"reaction"
+text = "风向全乱了。"
+texts = {
+"en": "The wind's all wrong now."
+}
+
+[sub_resource type="Resource" id="Resource_kuy7p"]
+script = ExtResource("1_63sxo")
+key = &"armor_break"
+text = "近身了……麻烦。"
+texts = {
+"en": "Too close... trouble."
+}
+
+[sub_resource type="Resource" id="Resource_r2sde"]
+script = ExtResource("1_63sxo")
+key = &"hp_half"
+text = "再给我三箭。"
+texts = {
+"en": "Give me three more arrows."
+}
+
+[sub_resource type="Resource" id="Resource_q87so"]
+script = ExtResource("1_63sxo")
+key = &"hp_low"
+text = "箭壶……空了？"
+texts = {
+"en": "The quiver... empty?"
+}
+
+[sub_resource type="Resource" id="Resource_04nhv"]
+script = ExtResource("1_63sxo")
+key = &"foe_low"
+text = "下一箭，正中。"
+texts = {
+"en": "Next arrow. Dead center."
+}
+
+[sub_resource type="Resource" id="Resource_tw52c"]
+script = ExtResource("1_63sxo")
+key = &"win"
+text = "例无虚发。"
+texts = {
+"en": "Never a miss."
+}
+
+[sub_resource type="Resource" id="Resource_7bsgt"]
+script = ExtResource("1_63sxo")
+key = &"lose"
+text = "头一回……射偏。"
+texts = {
+"en": "First time... I missed."
+}
+
+[resource]
+script = ExtResource("2_at4e0")
+id = &"marksman"
+lines = Array[ExtResource("1_63sxo")]([SubResource("Resource_couh6"), SubResource("Resource_t3ie3"), SubResource("Resource_use43"), SubResource("Resource_pd7w1"), SubResource("Resource_iudvm"), SubResource("Resource_kncbi"), SubResource("Resource_kuy7p"), SubResource("Resource_r2sde"), SubResource("Resource_q87so"), SubResource("Resource_04nhv"), SubResource("Resource_tw52c"), SubResource("Resource_7bsgt")])

@@ -1,0 +1,89 @@
+{
+  "id": "centurion",
+  "lines": [
+    {
+      "key": "open",
+      "text": "列队！前方有敌！",
+      "texts": {
+        "en": "Form up! Enemy ahead!"
+      }
+    },
+    {
+      "key": "status",
+      "text": "稳住阵型！",
+      "texts": {
+        "en": "Keep formation!"
+      }
+    },
+    {
+      "key": "status:poison",
+      "text": "军粮里没这个味道。",
+      "texts": {
+        "en": "Rations never tasted like this."
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "带伤指挥，常有的事。",
+      "texts": {
+        "en": "Commanding wounded. Nothing new."
+      }
+    },
+    {
+      "key": "status:numb",
+      "text": "举不起令旗了。",
+      "texts": {
+        "en": "I can't raise the standard."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "全队散开！",
+      "texts": {
+        "en": "All ranks, scatter!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "甲破了，军纪还在。",
+      "texts": {
+        "en": "Armor broken. Discipline holds."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "第一排顶上！",
+      "texts": {
+        "en": "First rank, forward!"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "百人队……只剩我了。",
+      "texts": {
+        "en": "The century... only I remain."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "投降，按俘虏待你。",
+      "texts": {
+        "en": "Yield, and be treated as a prisoner."
+      }
+    },
+    {
+      "key": "win",
+      "text": "清点战利品。",
+      "texts": {
+        "en": "Count the spoils."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "替我……报阵亡。",
+      "texts": {
+        "en": "Report me... fallen."
+      }
+    }
+  ]
+}

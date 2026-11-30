@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_b5w5l"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_of7i3"]
+
+[sub_resource type="Resource" id="Resource_uggjh"]
+script = ExtResource("1_b5w5l")
+key = &"open"
+text = "让你看看正经的魔法。"
+texts = {
+"en": "Let me show you proper magic."
+}
+
+[sub_resource type="Resource" id="Resource_fq7na"]
+script = ExtResource("1_b5w5l")
+key = &"status"
+text = "雕虫小技。"
+texts = {
+"en": "A parlor trick."
+}
+
+[sub_resource type="Resource" id="Resource_khasr"]
+script = ExtResource("1_b5w5l")
+key = &"status:scorch"
+text = "火候不错，可惜用错了人。"
+texts = {
+"en": "Decent heat. Wrong target."
+}
+
+[sub_resource type="Resource" id="Resource_64ohw"]
+script = ExtResource("1_b5w5l")
+key = &"status:chill"
+text = "冰？我教过这一课。"
+texts = {
+"en": "Ice? I have taught this lesson."
+}
+
+[sub_resource type="Resource" id="Resource_uu8jr"]
+script = ExtResource("1_b5w5l")
+key = &"status:numb"
+text = "施法的手……抖了。"
+texts = {
+"en": "My casting hand... trembles."
+}
+
+[sub_resource type="Resource" id="Resource_7jxo7"]
+script = ExtResource("1_b5w5l")
+key = &"reaction"
+text = "元素相激……你懂这个？"
+texts = {
+"en": "Elements clashing... you know this?"
+}
+
+[sub_resource type="Resource" id="Resource_ql6x1"]
+script = ExtResource("1_b5w5l")
+key = &"armor_break"
+text = "护盾破了。重画。"
+texts = {
+"en": "The ward is down. Redraw."
+}
+
+[sub_resource type="Resource" id="Resource_v8fep"]
+script = ExtResource("1_b5w5l")
+key = &"hp_half"
+text = "认真一点好了。"
+texts = {
+"en": "I should take this seriously."
+}
+
+[sub_resource type="Resource" id="Resource_xhu2j"]
+script = ExtResource("1_b5w5l")
+key = &"hp_low"
+text = "法力……见底了。"
+texts = {
+"en": "My mana... has run dry."
+}
+
+[sub_resource type="Resource" id="Resource_v341g"]
+script = ExtResource("1_b5w5l")
+key = &"foe_low"
+text = "这一课到此为止。"
+texts = {
+"en": "That ends the lesson."
+}
+
+[sub_resource type="Resource" id="Resource_ulfi7"]
+script = ExtResource("1_b5w5l")
+key = &"win"
+text = "不值一提。"
+texts = {
+"en": "Hardly worth mention."
+}
+
+[sub_resource type="Resource" id="Resource_qpa6s"]
+script = ExtResource("1_b5w5l")
+key = &"lose"
+text = "学艺……不精。"
+texts = {
+"en": "My study... fell short."
+}
+
+[resource]
+script = ExtResource("2_of7i3")
+id = &"adept_mage"
+lines = Array[ExtResource("1_b5w5l")]([SubResource("Resource_uggjh"), SubResource("Resource_fq7na"), SubResource("Resource_khasr"), SubResource("Resource_64ohw"), SubResource("Resource_uu8jr"), SubResource("Resource_7jxo7"), SubResource("Resource_ql6x1"), SubResource("Resource_v8fep"), SubResource("Resource_xhu2j"), SubResource("Resource_v341g"), SubResource("Resource_ulfi7"), SubResource("Resource_qpa6s")])
