@@ -32,7 +32,7 @@ static func _start(items: ItemDatabase) -> RunState:
 static func _item_of_faith(db: ItemDatabase, fid: StringName) -> ItemDef:
 	for id in db.ids():
 		var d := db.get_def(id)
-		if d.is_anchor() and FaithTags.id_of_tag(d.faith_tag()) == fid:     # 095：只有信物能激活
+		if d.has_faith() and not d.is_blessed() and FaithTags.id_of_tag(d.faith_tag()) == fid:
 			return d
 	return null
 
@@ -44,22 +44,17 @@ static func _expected_gain(def: FaithDef, event: StringName, payload: Dictionary
 	return n
 
 
-static func run_defs_and_tiers(t: TestCase) -> void:
-	t.begin("信力 · 信仰文件里有阈值与行为；阶从阈值推；导入器拦错的阈值 / 行为 / 加成")
+static func run_defs_and_deeds(t: TestCase) -> void:
+	t.begin("经验值 · 信仰文件里有行为、没有阈值（作者 2026-11-30 删了信力等级）；导入器拦错的行为 / 加成")
 	var defs := FaithDef.load_all()
 	for id in defs:
 		var def_ := defs[id] as FaithDef
-		t.check(not def_.deeds.is_empty(), "%s 列了攒信力的行为" % id)
-		for i in range(1, def_.thresholds.size()):
-			t.check(def_.thresholds[i] >= def_.thresholds[i - 1], "%s 的阈值非递减" % id)
-		t.eq(def_.tier_of(0), 0, "%s：0 点第 0 阶" % id)
-		if not def_.thresholds.is_empty():
-			t.eq(def_.tier_of(def_.thresholds[0]), 1, "%s：到第一道阈值第 1 阶" % id)
-			t.eq(def_.tier_of(def_.thresholds[-1]), def_.thresholds.size(), "%s：过了最后一道 = 阈值数" % id)
-			t.eq(def_.next_threshold(0), def_.thresholds[0], "%s：下一道 = 第一道" % id)
-			t.eq(def_.next_threshold(def_.thresholds[-1]), -1, "%s：都过了 = -1" % id)
+		t.check(not def_.deeds.is_empty(), "%s 列了攒经验值的行为" % id)
+		t.check(not ("thresholds" in def_), "%s 没有阈值字段" % id)
+		for p in def_.perks:
+			t.check(not ("tier" in p), "%s 的神赐效果不分阶" % id)
 	# 往返
-	var sample := {"id": "probe", "display_name": "试", "thresholds": [2, 5], "deeds": [
+	var sample := {"id": "probe", "display_name": "试", "deeds": [
 		{"type": "battle", "amount": 1, "won_only": true}, {"type": "travel", "amount": 2, "every_steps": 3}, {"type": "event_choice", "amount": 1, "tag": "x"}]}
 	var report := ImportReport.new()
 	var def := ContentImporter.import_faith(sample, ContentImporter.Context.new(), report)
@@ -74,8 +69,6 @@ static func run_defs_and_tiers(t: TestCase) -> void:
 	t.eq(_expected_gain(back, &"event_choice", {"tags": ["x", "y"]}), 1, "选项带标签 x")
 	t.eq(_expected_gain(back, &"event_choice", {"tags": ["y"]}), 0, "不带不给")
 	for bad in [
-		{"why": "阈值 0", "data": {"id": "p", "display_name": "p", "thresholds": [0]}},
-		{"why": "阈值递减", "data": {"id": "p", "display_name": "p", "thresholds": [5, 2]}},
 		{"why": "行为 0 点", "data": {"id": "p", "display_name": "p", "deeds": [{"type": "battle", "amount": 0}]}},
 		{"why": "认不得的行为", "data": {"id": "p", "display_name": "p", "deeds": [{"type": "pray"}]}},
 	]:
@@ -83,11 +76,8 @@ static func run_defs_and_tiers(t: TestCase) -> void:
 		ContentImporter.import_faith(bad["data"], ContentImporter.Context.new(), r)
 		t.check(not r.ok(), "拦下：%s" % bad["why"])
 	var r2 := ImportReport.new()
-	ContentImporter.import_item({"id": "p", "display_name": "p", "shape": ["1"], "tags": ["gear"], "faith_bonuses": [{"tier": 1, "mods": [{"stat": "armor", "amount": 1.0}]}]}, ContentImporter.Context.new(), r2)
-	t.check(not r2.ok(), "拦下：无信仰之物不能有按信力解锁的功能")
-	var r3 := ImportReport.new()
-	ContentImporter.import_item({"id": "p", "display_name": "p", "shape": ["1"], "tags": ["faith", "faith:skill", "gear"], "faith_bonuses": [{"tier": 0, "mods": [{"stat": "armor", "amount": 1.0}]}]}, ContentImporter.Context.new(), r3)
-	t.check(not r3.ok(), "拦下：阶 0")
+	ContentImporter.import_item({"id": "p", "display_name": "p", "shape": ["1"], "tags": ["gear"], "faith_bonuses": [{"mods": [{"stat": "armor", "amount": 1.0}]}]}, ContentImporter.Context.new(), r2)
+	t.check(not r2.ok(), "拦下：无信仰之物不能有赐福效果")
 
 
 static func run_credit(t: TestCase) -> void:
@@ -99,7 +89,6 @@ static func run_credit(t: TestCase) -> void:
 		return
 	var defs := FaithDef.load_all()
 	t.eq(s.faith_power.credit(&"battle", {"won": true}), 0, "没激活信仰：不记")
-	t.eq(s.faith_power.line(), "", "HUD 没有信力那一句")
 	# 找两件不同信仰的道具
 	var a: ItemDef = null
 	var b: ItemDef = null
@@ -118,7 +107,7 @@ static func run_credit(t: TestCase) -> void:
 	var fa := FaithTags.id_of_tag(a.faith_tag())
 	var fb := FaithTags.id_of_tag(b.faith_tag())
 	var changes: Array = []
-	s.faith_power.changed.connect(func(id: StringName, p: int, tier: int): changes.append([id, p, tier]))
+	s.faith_power.changed.connect(func(id: StringName, p: int): changes.append([id, p]))
 	# 置入 a：激活 fa；置入本身也是一件事（value 按 ItemValue）
 	var ia := ItemInstance.create(a, 0)
 	s.storage.admit(ia)
@@ -138,11 +127,9 @@ static func run_credit(t: TestCase) -> void:
 		t.eq(s.faith_power.credit(ev[0], ev[1]), gain, "%s：%s 给 %d" % [fa, ev[0], gain])
 		want += gain
 	t.eq(s.faith_power.points_of(fa), want, "累计 %d" % want)
-	t.eq(s.faith_power.tier_of(fa), (defs[fa] as FaithDef).tier_of(want), "阶按阈值")
 	t.eq(s.faith_power.points_of(fb), 0, "%s 的池子空着" % fb)
 	if want > 0:
 		t.check(not changes.is_empty() and changes[-1][0] == fa and int(changes[-1][1]) == want, "信号报了最新点数")
-		t.check(s.faith_power.line().contains("Lv.%d" % s.faith_power.tier_of(fa)) and s.faith_power.line().contains("　%d" % want), "HUD 一句（093：「神 Lv.n　点 / 下一阈值」）：%s" % s.faith_power.line())
 	# 切到 fb：fa 的池子留着
 	var ib := ItemInstance.create(b, 0)
 	s.storage.admit(ib)
@@ -180,8 +167,8 @@ static func run_credit(t: TestCase) -> void:
 	t.eq(s.faith_power.points_of(fb), p1 + _expected_gain(defs[fb], &"event_choice", {"tags": ["offering"]}), "事件选项接上了")
 
 
-static func run_compiler_tiers(t: TestCase) -> void:
-	t.begin("信力 · 编译器按阶并入信仰道具的功能：阶不够不并、够了并修饰与规则；一局里点数够了 compile_player 自动带上；存档")
+static func run_compiler_bonuses(t: TestCase) -> void:
+	t.begin("作者 2026-11-30 · 编译器并入赐福效果：奉着这位神就并修饰与规则（不再分阶）；没奉只留基础层；一局里 compile_player 带上；存档")
 	var db := _db()
 	var with_bonus: ItemDef = null
 	for id in db.ids():
@@ -189,64 +176,49 @@ static func run_compiler_tiers(t: TestCase) -> void:
 		if d_.has_faith() and not d_.faith_bonuses.is_empty() and d_.combat != null:
 			with_bonus = d_
 			break
-	t.not_null(with_bonus, "作者数据里有带按阶功能的信仰道具")
+	t.not_null(with_bonus, "作者数据里有带赐福效果的信仰道具")
 	if with_bonus == null:
 		return
 	var tag := with_bonus.faith_tag()
 	var board := GridInventory.new(Vector2i(8, 6), 1, true)
-	# 铺几个包，长的短的都放得下
 	for bag_id in [&"bag_long", &"bag_leather", &"bag_small"]:
 		var bag := ItemInstance.create(db.get_def(bag_id), 0)
 		board.try_add(bag, true)
 	var inst := ItemInstance.create(with_bonus, 0)
 	assert(board.try_add(inst, true), "放不下")
-	var top := 0
+	board.select_faith(&"")
+	var base_spec := BattleCompiler.compile_board(board)     # 没奉神：只有基础层
+	t.not_null(base_spec.item_of(inst.uid), "没奉这位神：基础层照样参战")
+	board.select_faith(tag)
+	var spec := BattleCompiler.compile_board(board)
+	var want := StatSet.new()
+	with_bonus.combat.seed_stats(want)
+	var plain := StatSet.new()
+	with_bonus.combat.seed_stats(plain)
+	var rules := with_bonus.combat.rules.size()
 	for b in with_bonus.faith_bonuses:
-		top = maxi(top, (b as FaithBonus).tier)
-	var base_spec := BattleCompiler.compile_board(board)
-	for tier in range(0, top + 1):
-		var spec := BattleCompiler.compile_board(board, null, [] as Array[StatModifier], [] as Array[AbilityRule], {tag: tier})
-		# 期望：从道具的战斗定义起，把 tier ≤ 现在的加成的修饰逐个施加；规则数 = 自带 + 解锁的
-		var want := StatSet.new()
-		with_bonus.combat.seed_stats(want)
-		var plain := StatSet.new()
-		with_bonus.combat.seed_stats(plain)
-		var rules := with_bonus.combat.rules.size()
-		for b in with_bonus.faith_bonuses:
-			var bonus := b as FaithBonus
-			if bonus.tier > tier:
-				continue
-			for mod in bonus.mods:
-				(mod as StatModifier).apply_to(want, 1)
-			rules += bonus.rules.size()
-		for key in want.keys():
-			var delta := want.total_of(key) - plain.total_of(key)
-			t.eq(spec.stats_of(inst.uid).total_of(key) - base_spec.stats_of(inst.uid).total_of(key), delta, "第 %d 阶：%s 比不带阶多 %d" % [tier, key, delta])
-		t.eq(spec.item_of(inst.uid).rules.size(), rules, "第 %d 阶：规则 %d 条" % [tier, rules])
-	# 一局里：点数够了自动带上
+		var bonus := b as FaithBonus
+		for mod in bonus.mods:
+			(mod as StatModifier).apply_to(want, 1)
+		rules += bonus.rules.size()
+	for key in want.keys():
+		var delta := want.total_of(key) - plain.total_of(key)
+		t.eq(spec.stats_of(inst.uid).total_of(key) - base_spec.stats_of(inst.uid).total_of(key), delta, "奉神：%s 比没奉多 %d" % [key, delta])
+	t.eq(spec.item_of(inst.uid).rules.size(), rules, "奉神：规则 %d 条" % rules)
+	# 一局里：奉了就带上
 	var s := _start(db)
 	if s == null:
 		return
 	var fid := FaithTags.id_of_tag(tag)
-	var def: FaithDef = s.faith_defs[fid]
 	var mine := ItemInstance.create(with_bonus, 0)
 	s.storage.admit(mine)
 	t.check(s.equip(mine.uid), "放上棋盘")
-	var r0 := s.compile_player().item_of(mine.uid).rules.size()
-	if not def.thresholds.is_empty():
-		s.selected_faith = fid     # 372：阶读这一局的经验值，只认选了的那位神
-		LevelModule.of(s).xp = float(def.thresholds[-1])
-		t.eq(s.faith_power.tiers().get(tag, 0), def.thresholds.size(), "tiers() 报最高阶")
-		var r1 := s.compile_player().item_of(mine.uid).rules.size()
-		var extra := 0
-		for b in with_bonus.faith_bonuses:
-			extra += (b as FaithBonus).rules.size()
-		t.eq(r1, r0 + extra, "compile_player 带上了全部解锁的规则")
+	s.selected_faith = fid
+	var r1 := s.compile_player().item_of(mine.uid).rules.size()
+	t.eq(r1, rules, "compile_player 带上了全部赐福规则（不看经验值）")
 	# 存档
 	var d := s.to_dict()
 	var enemies := EnemyDatabase.new()
 	enemies.load_all()
 	var back := RunState.from_dict(d, s.chapter, db, enemies)
-	t.eq(back.faith_power.to_dict(), s.faith_power.to_dict(), "信力跟着存档")
-	back.faith_defs = s.faith_defs
-	t.eq(back.faith_power.tiers(), s.faith_power.tiers(), "读档后阶一样")
+	t.eq(back.faith_power.to_dict(), s.faith_power.to_dict(), "经验值跟着存档")

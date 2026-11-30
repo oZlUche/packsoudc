@@ -25,15 +25,15 @@ static func run_rows(t: TestCase) -> void:
 	t.begin("230 · 排行：两两并排；单颗后面紧跟一对 → 独占一行；成对的不拆；放不下半宽的那一行拆成两行")
 	var quick := _act(&"quick")
 	var lock := _act(&"lock", "锁定", &"lock")
-	var anchor := _act(&"anchor")
-	t.eq(_ids(ItemActions.rows([quick, lock, anchor])), [["quick", "lock"], ["anchor"]], "棋盘上的信物：放到地上 | 锁定，奉为主信仰独占")
+	var anchor := _act(&"bench")
+	t.eq(_ids(ItemActions.rows([quick, lock, anchor])), [["quick", "lock"], ["bench"]], "棋盘上的武器：放到地上 | 锁定，不参战独占")
 	var carry := _act(&"carry")
 	var lock_same := _act(&"lock_same", "锁定同类 ×2", &"lock")
 	var sell := _act(&"sell", "出售 3 币", &"sell")
 	var sell_same := _act(&"sell_same", "出售同类 ×2 得 6 币", &"sell")
 	t.eq(_ids(ItemActions.rows([carry, lock, lock_same, sell, sell_same])), [["carry"], ["lock", "lock_same"], ["sell", "sell_same"]],
 		"仓库里一件：带上独占，锁定一对、出售一对")
-	t.eq(_ids(ItemActions.rows([lock, lock_same, anchor])), [["lock", "lock_same"], ["anchor"]], "一对后面单颗落在最后：独占")
+	t.eq(_ids(ItemActions.rows([lock, lock_same, anchor])), [["lock", "lock_same"], ["bench"]], "一对后面单颗落在最后：独占")
 	var narrow := func(label: String) -> bool: return label.length() < 6
 	t.eq(_ids(ItemActions.rows([sell, sell_same], narrow)), [["sell"], ["sell_same"]], "有一颗放不下半宽：拆成两行")
 	t.check(TipButton.fits_half("锁定"), "「锁定」放得下半宽")
@@ -209,9 +209,9 @@ static func frame_shop_buttons(t: TestCase, _root: Window) -> void:
 		Support.cleanup(PREFIX)
 		return
 	var acts: Array = screen._inv.board_actions(mine.uid)
-	# 2026-10-22：「不参战」排在锁定之后 —— 会参与战斗的那几件才有（信物与材料没有）
+	# 2026-10-22：「不参战」排在锁定之后 —— 会参与战斗的那几件才有（材料没有）
 	var want := ["offer", "lock"]
-	if mine.def.combat != null and not mine.def.is_anchor():
+	if mine.def.combat != null and not mine.is_pinned():
 		want.append("bench")
 	t.eq(acts.map(func(a: ItemActions.Action) -> String: return String(a.id)), want, "放上秤、锁定、（不参战）")
 	var by_id := {}

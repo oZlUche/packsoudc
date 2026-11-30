@@ -21,7 +21,7 @@ var _offer_btn: Button
 var _compress_btn: Button = null
 var _action_btns: Array = []
 var _actions_box: VBoxContainer = null
-var _actions_tier: int = -99
+var _actions_faith: StringName = &"?"
 var _inv: InventoryPanelScript = null
 var _convert_pick: OptionButton = null
 
@@ -79,7 +79,7 @@ func open(payload: Dictionary) -> void:
 		var d := flow.run.active_faith()
 		return d != null and (d.accepts_offering(inst.def) or EarthHeavenPerk.can_compress(flow.run, inst)) and _altar_open() and not inst.is_locked_by_player()     # 230：锁住的不献
 	_table.changed.connect(_refresh)
-	run.faith_power.changed.connect(func(_id: StringName, _p: int, _t: int): _refresh())
+	run.faith_power.changed.connect(func(_id: StringName, _p: int): _refresh())
 	_refresh()
 
 
@@ -132,11 +132,11 @@ func put_on_table(uid: int) -> bool:
 	return InventoryService.transfer_auto(from, uid, _table)
 
 
-## 台上献祭的预览：{"points"（这一批按规矩算的点数）, "xp"（实际能进的经验值：每座神坛有上限，乘难度系数）, "tier_after"}
+## 台上献祭的预览：{"points"（这一批按规矩算的点数）, "xp"（实际能进的经验值：每座神坛有上限，乘难度系数）, "count"}
 func preview() -> Dictionary:
 	var run := flow.run
 	var def := run.active_faith()
-	var out := {"points": 0, "tier_before": run.active_faith_tier(), "tier_after": run.active_faith_tier(), "count": _table.item_count()}
+	var out := {"points": 0, "count": _table.item_count()}
 	if def == null:
 		return out
 	for inst in _table.items():
@@ -148,7 +148,6 @@ func preview() -> Dictionary:
 		out["xp"] = roundi(float(room) * lv.mult())
 	else:
 		out["xp"] = room
-	out["tier_after"] = def.tier_of(run.faith_power.points_of(def.id) + int(out["xp"]))     # 372：和 AltarModule.offer 同一条式子
 	return out
 
 
@@ -227,7 +226,7 @@ func convert_to(god: StringName = &"") -> String:
 	var def := flow.run.active_faith()
 	if def != null and _overlay_frame != null:
 		_overlay_frame.emblem = UiTheme.art_cached("faith/%s" % def.id)
-	_actions_tier = -99     # 牌和信物都换了，特殊操作那一列按新神重画
+	_actions_faith = &"?"     # 牌和信物都换了，特殊操作那一列按新神重画
 	_refresh()
 	return line
 
@@ -326,14 +325,14 @@ func _add_convert_row() -> void:
 func _refresh() -> void:
 	var run := flow.run
 	var def := run.active_faith()
-	if _actions_box != null and run.active_faith_tier() != _actions_tier:
-		_actions_tier = run.active_faith_tier()
+	if _actions_box != null and run.active_faith_id() != _actions_faith:
+		_actions_faith = run.active_faith_id()
 		_rebuild_actions()
 	if def == null:
 		_head.text = UiText.t("altar.no_faith")
 		_offer_btn.disabled = true
 		return
-	_head.text = UiText.t("altar.head") % run.faith_power.line()     # line() 自己以神名开头
+	_head.text = UiText.t("altar.head") % Names.of(def)
 	var p := preview()
 	var open_ := _altar_open()
 	_offer_btn.disabled = int(p["points"]) <= 0 or not open_
@@ -344,8 +343,8 @@ func _refresh() -> void:
 	elif int(p["count"]) == 0:
 		_preview = UiText.t("altar.drag_hint")
 	else:
-		_preview = UiText.tn("altar.preview", int(p["count"])) % [int(p["count"]), int(p.get("xp", 0)), int(p["tier_before"]), int(p["tier_after"])]
-		line = UiText.tn("altar.offer_line", int(p["count"])) % [int(p["count"]), int(p.get("xp", 0)), int(p["tier_before"]), int(p["tier_after"])]
+		_preview = UiText.tn("altar.preview", int(p["count"])) % [int(p["count"]), int(p.get("xp", 0))]
+		line = UiText.tn("altar.offer_line", int(p["count"])) % [int(p["count"]), int(p.get("xp", 0))]
 	ScrollKey.show_sub(_offer_btn, UiText.t("altar.offer"), line)
 	if _compress_btn != null:
 		_compress_btn.disabled = not open_ or not _table.items().any(func(i: ItemInstance) -> bool: return EarthHeavenPerk.can_compress(run, i))

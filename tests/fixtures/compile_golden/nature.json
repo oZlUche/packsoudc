@@ -1,6 +1,5 @@
 {
 	"faith": "nature",
-	"tier": 3,
 	"max_hp": 1000000,
 	"undying_sec": 0.0,
 	"axes": {},
@@ -80,12 +79,6 @@
 					"percent": 0
 				}
 			},
-			"rules": []
-		},
-		{
-			"uid": 4,
-			"def_id": "charm_nature",
-			"stats": {},
 			"rules": []
 		}
 	]

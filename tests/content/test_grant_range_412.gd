@@ -24,7 +24,6 @@ static func run_cells(t: TestCase) -> void:
 		exp_.sort()
 		t.eq(got, exp_, "%s：%d 格" % [id, exp_.size()])
 	t.eq(db.get_def(&"fire_gland").adjacency.grant_cells.size(), 2, "稀有的火焰腺不动")
-	t.eq(db.get_def(&"charm_brute").adjacency.grant_cells.size(), 4, "蛮神的护符不动")
 
 
 static func run_lit(t: TestCase) -> void:

@@ -12,11 +12,6 @@
   "descriptions": {
     "en": "Closely bound to life. One of the Empire's gods, with followers almost everywhere, many rites and great influence."
   },
-  "thresholds": [
-    42,
-    117,
-    217
-  ],
   "deeds": [
     {
       "type": "mechanic",
@@ -52,15 +47,13 @@
   ],
   "perks": [
     {
-      "type": "nature_cycle",
-      "tier": 0
+      "type": "nature_cycle"
     },
     {
       "type": "altar_bless"
     },
     {
-      "type": "altar_food_vitality",
-      "tier": 2
+      "type": "altar_food_vitality"
     }
   ],
   "blessings": [
@@ -72,21 +65,14 @@
       "name_prefix_en": "Nature-blessed ",
       "faith_bonuses": [
         {
-          "mode": "active",
           "mods": [
             {
               "stat": "max_hp",
               "amount": 3.0
-            }
-          ]
-        },
-        {
-          "mode": "scaled",
-          "max_shares": 5,
-          "mods": [
+            },
             {
               "stat": "block",
-              "amount": 1.0
+              "amount": 5.0
             }
           ]
         }
@@ -101,21 +87,14 @@
       "name_prefix_en": "Nature-blessed ",
       "faith_bonuses": [
         {
-          "mode": "active",
           "mods": [
             {
               "stat": "max_hp",
               "amount": 3.0
-            }
-          ]
-        },
-        {
-          "mode": "scaled",
-          "max_shares": 5,
-          "mods": [
+            },
             {
               "stat": "max_armor",
-              "amount": 4.0
+              "amount": 20.0
             }
           ]
         }

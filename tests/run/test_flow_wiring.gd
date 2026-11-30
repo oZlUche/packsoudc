@@ -245,7 +245,7 @@ static func run_run_changed_signal(t: TestCase) -> void:
 	t.eq(seen.size(), 1, "开了一局：发了一次")
 	t.check(seen[0] == run, "带着这一局")
 	var status := flow.faith_status()
-	t.check(status.has("active") and status.has("tier") and status.has("points"), "问得出激活的信仰、阶、信力：%s" % str(status))
+	t.check(status.has("active"), "问得出激活的信仰（作者 2026-11-30 删了信力等级）：%s" % str(status))
 	t.eq(StringName(String(status["active"])), run.active_faith_id(), "和这一局对得上")
 	flow.to_main_menu()
 	t.eq(seen.size(), 2, "回主菜单：又发了一次")

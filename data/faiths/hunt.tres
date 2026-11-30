@@ -32,7 +32,6 @@ multiplier = 5.0
 
 [sub_resource type="Resource" id="Resource_6vpnn"]
 script = ExtResource("7_yrrbb")
-tier = 0
 
 [sub_resource type="Resource" id="Resource_a57wv"]
 script = ExtResource("7_yrrbb")
@@ -41,12 +40,10 @@ part = 1
 [sub_resource type="Resource" id="Resource_lk15h"]
 script = ExtResource("7_yrrbb")
 part = 2
-tier = 2
 
 [sub_resource type="Resource" id="Resource_c5v20"]
 script = ExtResource("7_yrrbb")
 part = 3
-tier = 3
 
 [resource]
 script = ExtResource("8_0k2lu")
@@ -63,7 +60,6 @@ description = "不被帝国祭祀，但在民间被猎人信奉"
 descriptions = {
 "en": "Not worshipped in the Empire's rites, but common hunters follow this god."
 }
-thresholds = Array[int]([42, 117, 217])
 deeds = Array[ExtResource("2_t1q52")]([SubResource("Resource_xpuyb"), SubResource("Resource_8obof")])
 offerings = Array[ExtResource("5_ijxoi")]([SubResource("Resource_otlgf"), SubResource("Resource_8q245")])
 perks = Array[ExtResource("6_k5tdd")]([SubResource("Resource_6vpnn"), SubResource("Resource_a57wv"), SubResource("Resource_lk15h"), SubResource("Resource_c5v20")])
