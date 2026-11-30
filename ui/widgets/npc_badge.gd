@@ -225,12 +225,18 @@ func _note_box(side: String) -> StyleBoxTexture:
 	return s
 
 
+## 423: put a note box on a panel (the battle speech bubble wears the same paper)
+static func dress(panel: PanelContainer, box: StyleBox) -> void:
+	if panel != null and box != null:
+		panel.add_theme_stylebox_override("panel", box)
+
+
 func _use_side(side: String) -> void:
 	var box := _note_box(side)
 	if box == null or _note_side == side:
 		return
 	_note_side = side
-	note.add_theme_stylebox_override("panel", box)
+	dress(note, box)
 	note.reset_size()
 
 

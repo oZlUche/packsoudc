@@ -1,0 +1,182 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_ywgb2"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_8ru0x"]
+
+[sub_resource type="Resource" id="Resource_bti2j"]
+script = ExtResource("1_ywgb2")
+key = &"open"
+text = "又一个来讨教的？站远些，别弄乱我的阵图。"
+texts = {
+"en": "Another one come to learn? Stand back. Mind my diagrams."
+}
+
+[sub_resource type="Resource" id="Resource_7o7fb"]
+script = ExtResource("1_ywgb2")
+key = &"open_won"
+text = "你上回的错处，我都记在页边了。"
+texts = {
+"en": "I noted your mistakes in the margin last time."
+}
+
+[sub_resource type="Resource" id="Resource_j4rd1"]
+script = ExtResource("1_ywgb2")
+key = &"open_lost"
+text = "上回只是推演。这回是结论。"
+texts = {
+"en": "Last time was a hypothesis. This is the conclusion."
+}
+
+[sub_resource type="Resource" id="Resource_6bael"]
+script = ExtResource("1_ywgb2")
+key = &"open_lost:fire"
+text = "火？我回去重读了三章。"
+texts = {
+"en": "Fire? I went back and reread three chapters."
+}
+
+[sub_resource type="Resource" id="Resource_q61mv"]
+script = ExtResource("1_ywgb2")
+key = &"open_lost:poison"
+text = "毒理我补过了。再试试看。"
+texts = {
+"en": "I've brushed up on toxins. Try again."
+}
+
+[sub_resource type="Resource" id="Resource_433xh"]
+script = ExtResource("1_ywgb2")
+key = &"status"
+text = "粗糙。但有效。"
+texts = {
+"en": "Crude. But it works."
+}
+
+[sub_resource type="Resource" id="Resource_x1vot"]
+script = ExtResource("1_ywgb2")
+key = &"status:poison"
+when = &"strong"
+text = "下毒？学徒才这么干。"
+texts = {
+"en": "Poison? An apprentice's method."
+}
+
+[sub_resource type="Resource" id="Resource_07wjw"]
+script = ExtResource("1_ywgb2")
+key = &"status:poison"
+when = &"weak"
+text = "剂量……算得比我准。"
+texts = {
+"en": "The dose... better measured than mine."
+}
+
+[sub_resource type="Resource" id="Resource_4v0kh"]
+script = ExtResource("1_ywgb2")
+key = &"status:bleed"
+text = "别把血滴在卷轴上。"
+texts = {
+"en": "Do not bleed on the scrolls."
+}
+
+[sub_resource type="Resource" id="Resource_cwcp3"]
+script = ExtResource("1_ywgb2")
+key = &"status:scorch"
+when = &"strong"
+text = "你管这个叫火？"
+texts = {
+"en": "You call that fire?"
+}
+
+[sub_resource type="Resource" id="Resource_wbvcs"]
+script = ExtResource("1_ywgb2")
+key = &"status:scorch"
+when = &"weak"
+text = "袍子！我的袍子！"
+texts = {
+"en": "My robe! My robe!"
+}
+
+[sub_resource type="Resource" id="Resource_p5qfv"]
+script = ExtResource("1_ywgb2")
+key = &"status:chill"
+text = "有意思。墨水结冰了。"
+texts = {
+"en": "Interesting. The ink has frozen."
+}
+
+[sub_resource type="Resource" id="Resource_tw0gr"]
+script = ExtResource("1_ywgb2")
+key = &"status:numb"
+text = "手指不听使唤……咒文画歪了。"
+texts = {
+"en": "My fingers won't obey... the sigil's crooked."
+}
+
+[sub_resource type="Resource" id="Resource_8qmya"]
+script = ExtResource("1_ywgb2")
+key = &"reaction"
+text = "等等，这个配比是谁教你的？"
+texts = {
+"en": "Wait. Who taught you that ratio?"
+}
+
+[sub_resource type="Resource" id="Resource_e7leo"]
+script = ExtResource("1_ywgb2")
+key = &"reaction"
+when = &"strong"
+text = "两种元素叠着用？记下来，记下来。"
+texts = {
+"en": "Two elements at once? Write that down."
+}
+
+[sub_resource type="Resource" id="Resource_b5ltr"]
+script = ExtResource("1_ywgb2")
+key = &"armor_break"
+text = "护身的咒破了。无妨，还有三层。……没有了。"
+texts = {
+"en": "The ward is broken. No matter, three more. ...None."
+}
+
+[sub_resource type="Resource" id="Resource_and84"]
+script = ExtResource("1_ywgb2")
+key = &"hp_half"
+text = "我收回刚才的话。你不是来讨教的。"
+texts = {
+"en": "I take it back. You did not come to learn."
+}
+
+[sub_resource type="Resource" id="Resource_wn683"]
+script = ExtResource("1_ywgb2")
+key = &"hp_low"
+text = "笔记……别烧我的笔记。"
+texts = {
+"en": "My notes... don't burn my notes."
+}
+
+[sub_resource type="Resource" id="Resource_bq4o4"]
+script = ExtResource("1_ywgb2")
+key = &"foe_low"
+text = "撑不住了？课还没讲完。"
+texts = {
+"en": "Fading already? The lesson isn't over."
+}
+
+[sub_resource type="Resource" id="Resource_xeywg"]
+script = ExtResource("1_ywgb2")
+key = &"win"
+text = "下课。"
+texts = {
+"en": "Class dismissed."
+}
+
+[sub_resource type="Resource" id="Resource_pht52"]
+script = ExtResource("1_ywgb2")
+key = &"lose"
+text = "原来……还有我没读过的一页。"
+texts = {
+"en": "So... there was a page I hadn't read."
+}
+
+[resource]
+script = ExtResource("2_8ru0x")
+id = &"grand_magus"
+lines = Array[ExtResource("1_ywgb2")]([SubResource("Resource_bti2j"), SubResource("Resource_7o7fb"), SubResource("Resource_j4rd1"), SubResource("Resource_6bael"), SubResource("Resource_q61mv"), SubResource("Resource_433xh"), SubResource("Resource_x1vot"), SubResource("Resource_07wjw"), SubResource("Resource_4v0kh"), SubResource("Resource_cwcp3"), SubResource("Resource_wbvcs"), SubResource("Resource_p5qfv"), SubResource("Resource_tw0gr"), SubResource("Resource_8qmya"), SubResource("Resource_e7leo"), SubResource("Resource_b5ltr"), SubResource("Resource_and84"), SubResource("Resource_wn683"), SubResource("Resource_bq4o4"), SubResource("Resource_xeywg"), SubResource("Resource_pht52")])

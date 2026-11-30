@@ -52,6 +52,10 @@ const SLOT_HEIGHT := 88.0
 const SLOT_DROP := 4.0
 ## 美术设计 v4.17 补：顶端栏加高后「继续」旗尾尖压进面板内沿；整组旗（旗杆连旗）往上挪到尾尖离内沿 8 px，铜章不动
 const FLAG_RAISE := 18.0
+## 423: what the opponent says during this replay ([BarkScript.plan]) and the bubble beside its nameplate; empty plan = it never talks
+var _barks: Array[Dictionary] = []
+var _bark_at := -1
+var _bubble: BarkBubble = null
 
 
 func open(payload: Dictionary) -> void:
@@ -105,7 +109,9 @@ func open(payload: Dictionary) -> void:
 		_view.play(result, [_my_name(), enemy_name])     # 272：战记里我方写角色名
 		# 157：名牌和战前准备屏同一份控件、同一个位置（面板顶上）
 		_view.set_nameplate(0, _player_plate())
-		_view.set_nameplate(1, _enemy_plate(payload.get("enemy_content", {})))
+		var foe_plate := _enemy_plate(payload.get("enemy_content", {}))
+		_view.set_nameplate(1, foe_plate)
+		_setup_barks(payload, foe_plate)
 		_view.set_item_names(0, CombatantSpec.item_names(payload.get("player", null), flow.items))
 		_view.set_item_names(1, CombatantSpec.item_names(payload.get("enemy", null), flow.items))
 		for side in 2:
@@ -171,7 +177,8 @@ func _note(kind: String, data: Dictionary = {}) -> void:
 
 
 ## 停没停、教程停住没有：回放自己切，这里每帧看一眼
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_bark_tick(delta)
 	if _viewing == null or _view == null:
 		return
 	if _view.is_held() != _was_held:
@@ -352,6 +359,49 @@ func _land_medal() -> void:
 	_next_slot.add_child(_medal)
 	_next_slot.move_child(_medal, 0)
 	_center_slot()
+
+
+## 423: plan the opponent's lines from the finished log; hunters and bosses only (the flow passes `speaker`)
+func _setup_barks(payload: Dictionary, plate: Control) -> void:
+	var def := BarkDef.get_def(StringName(String(payload.get("speaker", ""))))
+	if def == null or _result == null:
+		return
+	var memory: Dictionary = payload.get("bark_memory", {})
+	_barks = BarkScript.plan(_result.log, def, _result.buffs, memory, hash(String(payload.get("battle_id", ""))))
+	if _barks.is_empty():
+		return
+	_bubble = BarkBubble.new()
+	add_child(_bubble)
+	_bubble.attach(plate)
+
+
+func barks() -> Array[Dictionary]:
+	return _barks
+
+
+func bark_bubble() -> BarkBubble:
+	return _bubble
+
+
+## Follow the replay clock: the line due is the last one at or before now. Seeking or skipping lands on whatever is due there;
+## a line whose moment is long past (dragged far ahead) is not said late.
+func _bark_tick(delta: float) -> void:
+	if _bubble == null or _view == null or _intro_running:
+		return
+	var now := _view.now()
+	var due := -1
+	for i in _barks.size():
+		if float(_barks[i]["time"]) <= now:
+			due = i
+	if due != _bark_at:
+		_bark_at = due
+		if due >= 0 and (due == _barks.size() - 1 or now - float(_barks[due]["time"]) < BarkScript.GAP):
+			_bubble.say((_barks[due]["line"] as BarkLine).said())
+		else:
+			_bubble.hush()
+	# the last word stays up once the replay is over, until the player moves on
+	var last_word := _seen_end and due == _barks.size() - 1
+	_bubble.tick(delta, _view.is_playing() and not last_word)
 
 
 func _end_intro() -> void:

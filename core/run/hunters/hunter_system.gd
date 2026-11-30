@@ -30,6 +30,8 @@ var hunters: Array[Hunter] = []
 var has_spawned: bool = false
 ## 134：上一场输掉时执行的档名（赢了 / 还没打是空）
 var last_loss_id: StringName = &""
+## 423: which hunter def the last fight was against (the bubble lines are keyed by it)
+var last_fought: StringName = &""
 var _next_uid: int = 1
 
 
@@ -413,6 +415,7 @@ func fight(node: MapNode, uid: int, _ctx: EventContext) -> bool:
 	var loot_ctx := run._loot_context()
 	loot_ctx.drop_mult *= def.drop_mult
 	last_loss_id = &""
+	last_fought = def.id
 	var won := run.events.fight_content(node, TYPE, content, loot_ctx, loss_cost_of(def))
 	if won:
 		h.alive = false

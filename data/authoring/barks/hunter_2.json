@@ -1,0 +1,140 @@
+{
+  "id": "hunter_2",
+  "lines": [
+    {
+      "key": "open",
+      "text": "此路不通。回去。",
+      "texts": {
+        "en": "This road is closed. Turn back."
+      }
+    },
+    {
+      "key": "open_won",
+      "text": "上回放你走了。还敢来？",
+      "texts": {
+        "en": "I let you go last time. And you came back?"
+      }
+    },
+    {
+      "key": "open_lost",
+      "text": "换岗的时候他们提过你。",
+      "texts": {
+        "en": "They mentioned you at the change of watch."
+      }
+    },
+    {
+      "key": "open_lost:poison",
+      "text": "他们说你用毒。我带了解药，可惜不多。",
+      "texts": {
+        "en": "They said you use poison. I brought an antidote. Not enough of it."
+      }
+    },
+    {
+      "key": "open_lost:fire",
+      "text": "他们说你放火。这条路上没什么可烧的了。",
+      "texts": {
+        "en": "They said you set fires. There's little left to burn on this road."
+      }
+    },
+    {
+      "key": "status",
+      "text": "守路的规矩里没写这个。",
+      "texts": {
+        "en": "The road orders say nothing about this."
+      }
+    },
+    {
+      "key": "status:poison",
+      "text": "下作。",
+      "texts": {
+        "en": "Low."
+      }
+    },
+    {
+      "key": "status:bleed",
+      "when": "strong",
+      "text": "皮外伤。",
+      "texts": {
+        "en": "A flesh wound."
+      }
+    },
+    {
+      "key": "status:bleed",
+      "when": "weak",
+      "text": "血把路面弄脏了……",
+      "texts": {
+        "en": "Blood on the roadway..."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "火？这里禁火。",
+      "texts": {
+        "en": "Fire? No fires here."
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "冷……比夜岗还冷。",
+      "texts": {
+        "en": "Cold... colder than the night watch."
+      }
+    },
+    {
+      "key": "status:numb",
+      "text": "手麻了，握不住。",
+      "texts": {
+        "en": "My hand's numb. Can't grip."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "这又是什么名堂？",
+      "texts": {
+        "en": "And what trick is this?"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "制式的甲，果然不经打。",
+      "texts": {
+        "en": "Standard issue. Of course it gave."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "还站得住。",
+      "texts": {
+        "en": "Still standing."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "得有人……去报信。",
+      "texts": {
+        "en": "Someone has to... carry word."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "现在回头还来得及。",
+      "texts": {
+        "en": "You can still turn around."
+      }
+    },
+    {
+      "key": "win",
+      "text": "回去吧。别再走这条路。",
+      "texts": {
+        "en": "Go back. Don't take this road again."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "路……是你的了。",
+      "texts": {
+        "en": "The road... is yours."
+      }
+    }
+  ]
+}

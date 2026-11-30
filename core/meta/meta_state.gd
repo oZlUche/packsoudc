@@ -95,6 +95,8 @@ var market_stall: StringName = &""
 ## 282：NPC 最近说过的句（NPC id → 句 id 队列，旧的在前，最多 [constant NpcChatter.RECENT] 句）与做过的专属对话（id → true）
 var npc_said: Dictionary = {}
 var npc_done: Dictionary = {}
+## 423: what each talking opponent remembers of its last fight (speaker id -> {won: it beat the player, by: what beat it}; [BarkScript.remember])
+var bark_memory: Dictionary = {}
 ## 撤离带出来的钱累计。局外货币怎么花（15 节第 4 项）还没定，先攒着
 var funds: int = 0
 ## 累计背出去的价值（6.4）
@@ -749,6 +751,12 @@ func has_keepsake(id: StringName) -> bool:
 	return keepsakes.has(id)
 
 
+## 423: the speaker of this fight remembers how it went (empty speaker = nobody talks, nothing kept)
+func note_bark(speaker: StringName, memory: Dictionary) -> void:
+	if speaker != &"" and not memory.is_empty():
+		bark_memory[String(speaker)] = {"won": bool(memory.get("won", false)), "by": String(memory.get("by", ""))}
+
+
 ## 175：记下这一场引发过的反应，返回新记下几种
 func note_reactions(ids: Array) -> int:
 	var n := 0
@@ -1009,6 +1017,7 @@ func to_dict() -> Dictionary:
 		"market_refreshes": market_refreshes,     # 270
 		"market_stall": String(market_stall),
 		"npc_said": npc_said.duplicate(true),     # 282
+		"bark_memory": bark_memory.duplicate(true),     # 423
 		"npc_done": npc_done.duplicate(),
 		"insight": insight, "insight_earned": insight_earned, "insight_spent": insight_spent,     # 319
 		"settled_runs": settled_runs.duplicate(),
@@ -1209,6 +1218,11 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		for k in said:
 			if said[k] is Array:
 				m.npc_said[String(k)] = (said[k] as Array).map(func(x) -> String: return String(x)).slice(-NpcChatter.RECENT)
+	var barks = d.get("bark_memory", {})     # 423: older saves have none = first meeting
+	if barks is Dictionary:
+		for k in barks:
+			if barks[k] is Dictionary:
+				m.bark_memory[String(k)] = {"won": bool((barks[k] as Dictionary).get("won", false)), "by": String((barks[k] as Dictionary).get("by", ""))}
 	var done_ = d.get("npc_done", {})
 	if done_ is Dictionary:
 		for k in done_:

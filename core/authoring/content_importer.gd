@@ -230,7 +230,7 @@ static func _importers() -> Dictionary:
 		"meta_rules": import_meta_rules, "run_buffs": import_run_buff, "faiths": import_faith, "recipes": import_recipe,
 		"smith_recipes": import_smith_recipe, "base_rules": import_market_rules, "events": import_event, "chapters": import_chapter,
 		"achievements": import_achievement, "techs": import_tech, "help_pages": import_help_page, "chest_skins": import_chest_skin,
-		"market_stalls": import_market_stall, "npcs": import_npc, "belt_skills": import_belt_skill, "items": import_item,     # 270、282
+		"market_stalls": import_market_stall, "npcs": import_npc, "barks": import_bark, "belt_skills": import_belt_skill, "items": import_item,     # 270、282
 		"factions": import_faction, "commissions": import_commission,     # 336
 	}
 
@@ -1151,6 +1151,31 @@ static func import_commission(data: Dictionary, ctx: Context, report: ImportRepo
 
 
 ## 282：NPC —— 只认三个固定 id；句 id 不重复、种类只许 lore / guide；专属对话给的道具得在、得是独一道具。台词空着不报（留给作者）
+## 423: an opponent's short lines ([BarkDef]). The speaker is a hunter id or an enemy id
+static func import_bark(data: Dictionary, ctx: Context, report: ImportReport) -> BarkDef:
+	var def := BarkDef.new()
+	_fill(def, data, "", ctx, report)
+	_require_id(def.id, "bark", report)
+	if def.id != &"" and not ctx.enemies.is_empty() and not ctx.enemies.has(def.id) and not ctx.hunters.has(def.id):
+		report.error("id", "barks: '%s' is neither a hunter nor an enemy" % def.id)
+	for i in def.lines.size():
+		var l := def.lines[i]
+		if l == null:
+			continue
+		var at := "lines[%d]" % i
+		if not BarkScript.valid_key(l.key):
+			report.error(at + ".key", "barks: unknown key '%s' (%s; status: / reaction: / open_lost: may be narrowed)" % [l.key, ", ".join(BarkScript.KEYS)])
+		if not BarkLine.WHENS.has(l.when):
+			report.error(at + ".when", "barks: when is one of strong / weak / empty ('%s')" % l.when)
+		var base := BarkScript.base_of(l.key)
+		var tail := String(l.key).trim_prefix(String(base) + ":") if base != l.key else ""
+		if base == BarkScript.STATUS and tail != "" and not ctx.buffs.is_empty() and not ctx.buffs.has(StringName(tail)):
+			report.error(at + ".key", "barks: no buff '%s'" % tail)
+		if l.text.strip_edges() == "":
+			report.warn(at + ".text", "barks: empty line, never said")
+	return def
+
+
 static func import_npc(data: Dictionary, ctx: Context, report: ImportReport) -> NpcDef:
 	var def := NpcDef.new()
 	_fill(def, data, "", ctx, report)
