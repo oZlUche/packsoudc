@@ -41,7 +41,7 @@ var nameplate: Nameplate = null
 ## 388：神恩栏（奉神时才有，窗跟着加宽）
 var favor: FavorPanel = null
 var card: CharacterCard = null
-## 局内界面布局方案 §6：查看方式（普通 / 联动 / 风险）。381（作者 21:27）：管的是棋盘，所以贴在棋盘框左上角当三个小页签
+## 局内界面布局方案 §6：查看方式（普通 / 联动 / 侵蚀）。381（作者 21:27）：管的是棋盘，所以贴在棋盘框左上角当三个小页签
 var views: HBoxContainer = null
 var _view_btns: Dictionary = {}
 ## 381：页签离棋盘框左边多远、压进框上沿多少
@@ -123,6 +123,11 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 			_refresh_favor(run))
 
 	_build_views()
+	_refresh_views(run)
+	run.board.changed.connect(_refresh_views.bind(run))
+	visibility_changed.connect(func():
+		if visible:
+			_refresh_views(run))
 
 	var ms: Dictionary = _spec["minimize"]
 	var side := MINIMIZE_SIDE * float(ms.get("scale", 0.72))
@@ -290,7 +295,7 @@ func _build_views() -> void:
 	_canvas.add_child(views)
 	var group := ButtonGroup.new()
 	# 游戏测试 v6.51：英文大字号折成两行时，下一行签的悬浮说明盖住上一行、点不到。签名自己就说清了，不配说明
-	for pair in [[InventoryView.VIEW_NORMAL, "inv.view_normal"], [InventoryView.VIEW_LINKS, "inv.view_links"], [InventoryView.VIEW_RISK, "inv.view_risk"]]:
+	for pair in [[InventoryView.VIEW_NORMAL, "inv.view_normal"], [InventoryView.VIEW_LINKS, "inv.view_links"], [InventoryView.VIEW_EROSION, "inv.view_erosion"]]:
 		var mode: StringName = pair[0]
 		var b := StoneChip.make(UiText.t(pair[1]), func(): set_view(mode))
 		(b as StoneChip).restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)     # 385：浅石页签；选中的是深石板加黄铜线
@@ -307,6 +312,16 @@ func set_view(mode: StringName) -> void:
 	panel.board_view.view_mode = mode
 	for m in _view_btns:
 		(_view_btns[m] as Button).set_pressed_no_signal(m == mode)
+
+
+## 作者 11-30：「侵蚀」签只在本局有道具侵蚀时出现（[method ItemErosion.in_play]）；藏起来时正看着侵蚀就退回普通
+func _refresh_views(run: RunState) -> void:
+	var b: Button = _view_btns.get(InventoryView.VIEW_EROSION)
+	if b == null:
+		return
+	b.visible = ItemErosion.in_play(run)
+	if not b.visible and view_mode() == InventoryView.VIEW_EROSION:
+		set_view(InventoryView.VIEW_NORMAL)
 
 
 func view_mode() -> StringName:
