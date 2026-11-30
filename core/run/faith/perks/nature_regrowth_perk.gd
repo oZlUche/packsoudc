@@ -19,7 +19,7 @@ extends FaithPerk
 @export var guard_sec: float = 3.0
 
 
-func compile_into(input: CompileInput, board: GridInventory, run: RunState) -> void:
+func compile_into(input: CompileInput, board: GridInventory, _run: RunState) -> void:
 	if part != 0:
 		return
 	input.rules.append(rule_at(food_on(board)))
