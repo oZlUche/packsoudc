@@ -255,7 +255,6 @@ static func run_ledger(t: TestCase) -> void:
 	for d in def.deeds:
 		sum += (d as FaithDeed).gain(&"battle", won)
 	t.eq(sum, 4, "反击 2 + 低血打赢 2 = 每场上限 4")
-	t.eq(def.thresholds, [42, 117, 217] as Array[int], "三阶 42 / 117 / 217")
 
 
 static func run_switches(t: TestCase) -> void:

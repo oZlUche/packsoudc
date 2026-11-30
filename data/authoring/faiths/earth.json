@@ -16,11 +16,6 @@
   "core_lines": {
     "en": "Heaven and Earth: items whose edge touches the Board's border become Earth; of the rest, items near the Board's centre become Dome"
   },
-  "thresholds": [
-    42,
-    117,
-    217
-  ],
   "deeds": [
     {
       "type": "mechanic",
@@ -42,15 +37,13 @@
   ],
   "perks": [
     {
-      "type": "earth_heaven",
-      "tier": 0
+      "type": "earth_heaven"
     },
     {
       "type": "altar_bless"
     },
     {
-      "type": "altar_train_board",
-      "tier": 2
+      "type": "altar_train_board"
     }
   ],
   "blessings": [
@@ -63,21 +56,14 @@
       "name_prefix_en": "Earth-blessed ",
       "faith_bonuses": [
         {
-          "mode": "active",
           "mods": [
             {
               "stat": "max_stamina",
               "amount": 5.0
-            }
-          ]
-        },
-        {
-          "mode": "scaled",
-          "max_shares": 5,
-          "mods": [
+            },
             {
               "stat": "block",
-              "amount": 1.0
+              "amount": 5.0
             }
           ]
         }
@@ -89,21 +75,14 @@
       "name_prefix_en": "Earth-blessed ",
       "faith_bonuses": [
         {
-          "mode": "active",
           "mods": [
             {
               "stat": "max_stamina",
               "amount": 5.0
-            }
-          ]
-        },
-        {
-          "mode": "scaled",
-          "max_shares": 5,
-          "mods": [
+            },
             {
               "stat": "max_armor",
-              "amount": 4.0
+              "amount": 20.0
             }
           ]
         }

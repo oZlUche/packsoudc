@@ -14,10 +14,9 @@ static func of(run: RunState) -> Array[PassiveNote]:
 	var out: Array[PassiveNote] = []
 	if run == null:
 		return out
-	# --- 信仰：作用于角色本身的信仰级效果，层数 = 达到的阶 ---
+	# --- 信仰：作用于角色本身的信仰级效果（作者 2026-11-30：不分阶，一层）---
 	var faith := run.active_faith()
-	var tier := run.active_faith_tier()
-	if faith != null and tier >= 1:
+	if faith != null:
 		var lines: Array[String] = []
 		var altar := AltarModule.of(run)
 		for p in (altar.perks() if altar != null else [] as Array[FaithPerk]):
@@ -25,7 +24,7 @@ static func of(run: RunState) -> Array[PassiveNote]:
 			if d != "":
 				lines.append(d)
 		if not lines.is_empty():
-			out.append(PassiveNote.make(StringName("faith:" + String(faith.id)), UiText.t("log.faith_line") % Names.of(faith), tier, [], "\n".join(lines)))
+			out.append(PassiveNote.make(StringName("faith:" + String(faith.id)), UiText.t("log.faith_line") % Names.of(faith), 1, [], "\n".join(lines)))
 	# --- 套装：层数 = 激活的档位数 ---
 	var tracker := run.tracker
 	if tracker != null:

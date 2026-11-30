@@ -62,10 +62,10 @@ func install(run: RunState) -> void:
 
 
 #region 信仰级效果（093）
-## 现在生效的信仰级效果（激活信仰的、tier ≤ 现在的阶）
+## 现在生效的信仰级效果（激活信仰的全部效果）
 func perks() -> Array[FaithPerk]:
 	var def := _run.active_faith() if _run != null else null
-	return def.perks_at(_run.active_faith_tier()) if def != null else [] as Array[FaithPerk]
+	return def.active_perks() if def != null else [] as Array[FaithPerk]
 
 
 ## 某一种效果现在生效没有（按注册表名字，`stat_mod` 之类）；没有 null
@@ -86,11 +86,10 @@ func is_open() -> bool:
 
 
 ## 献祭：这些道具（从棋盘 / 地上 / 祭品台拿来的实例）销毁换经验值（372：每座神坛有上限，祈愿删了）。
-## 返回 {"points"（按献祭规矩算的点数）, "xp"（实际进的经验值，乘过难度系数）, "tier_before", "tier_after", "log", "count"}；不能献的跳过
+## 返回 {"points"（按献祭规矩算的点数）, "xp"（实际进的经验值，乘过难度系数）, "log", "count"}；不能献的跳过
 func offer(insts: Array, at_node: MapNode = null) -> Dictionary:
 	var def := _run.active_faith() if _run != null else null
-	var tier := _run.active_faith_tier() if _run != null else -1
-	var out := {"points": 0, "xp": 0, "tier_before": tier, "tier_after": tier, "log": [] as Array[String], "count": 0}
+	var out := {"points": 0, "xp": 0, "log": [] as Array[String], "count": 0}
 	if def == null:
 		return out
 	var defs: Array = []
@@ -116,10 +115,7 @@ func offer(insts: Array, at_node: MapNode = null) -> Dictionary:
 	else:
 		_run.faith_power.add_points(def.id, int(out["points"]))
 		out["xp"] = int(out["points"])
-	out["tier_after"] = _run.active_faith_tier()
 	(out["log"] as Array[String]).append(UiText.tn("log.offered", int(out["count"])) % [int(out["count"]), Names.of(def), int(out["xp"])])
-	if int(out["tier_after"]) > int(out["tier_before"]):
-		(out["log"] as Array[String]).append(UiText.t("log.faith_tier_up") % [Names.of(def), int(out["tier_after"])])
 	for p in perks():
 		var line := (p as FaithPerk).on_offered(_run, defs, at_node)
 		if line != "":
@@ -155,13 +151,13 @@ func special(p: FaithPerk, at_node: MapNode, option: StringName = &"") -> String
 	return line
 
 
-## 396 第五节【改信】（万神院 50，每局一次）：能改成哪几位 —— 万神院解锁了的、不是现在奉的、有信物的
+## 396 第五节【改信】（万神院 50，每局一次）：能改成哪几位 —— 万神院解锁了的、不是现在奉的、装得上定义的（作者 2026-11-30 删了信物）
 func convert_targets() -> Array[StringName]:
 	var out: Array[StringName] = []
 	if _run == null:
 		return out
 	for g in _run.faith_temples:
-		if g != _run.selected_faith and _run.items != null and Pantheon.charm_of(_run.items, g) != null:
+		if g != _run.selected_faith and (_run.faith_defs.is_empty() or _run.faith_defs.has(g)):
 			out.append(g)
 	return out
 
@@ -179,32 +175,13 @@ func convert_refusal() -> String:
 	return _run.faith_switch_refusal()
 
 
-## 改信：旧神的信物换成新神的（同一格），改奉新神，记上这一局改过；不占这座神坛的那一次机会（用过的神坛也能改）。
+## 改信：改奉新神，记上这一局改过；不占这座神坛的那一次机会（用过的神坛也能改）。作者 2026-11-30 删了信物，不再换信物。
 ## 牌的部分交给 [LevelModule]（`convert_faith(旧神, 新神)`：拿掉旧神的牌、按张数从新神的牌里重选）。返回给日志的一句；空 = 没改
 func convert_faith(god: StringName) -> String:
 	if convert_refusal() != "" or not convert_targets().has(god):
 		return ""
 	var old := _run.selected_faith
-	var charm := Pantheon.charm_of(_run.items, god)
-	var spot := Vector2i(-1, -1)
-	var rot := 0
-	var old_inst: ItemInstance = null
-	for inst in _run.board.items():
-		var it := inst as ItemInstance
-		if Pantheon.is_charm(it.def) and it.def.faith_tag() == FaithTags.tag_of(old):
-			spot = it.origin
-			rot = it.rotation
-			old_inst = it
-			_run.board.remove(it.uid)
-			break
-	var fresh := ItemInstance.create(charm, 0)
-	var placed := (spot.x >= 0 and _run.board.place(fresh, spot, rot)) or _run.board.try_add(fresh, true)
-	if not placed or _run.select_faith(god) != "":
-		# 放不上 / 奉不成：新信物拿走，旧的放回原处，什么都没变
-		if placed:
-			_run.board.remove(fresh.uid)
-		if old_inst != null:
-			_run.board.place(old_inst, spot, rot)
+	if _run.select_faith(god) != "":
 		return ""
 	_run.faith_converted = true
 	var lv := LevelModule.of(_run)
@@ -235,13 +212,13 @@ func bless_substitute(ids: Array[StringName], chance_idle: float, chance_active:
 
 
 ## 095：走一步之后：激活了信仰，棋盘上每件能被赐福的道具独立掷一次
-## （convert_chance + 每级 convert_per_tier）变成那位神的赐福版
+## （convert_chance）变成那位神的赐福版
 func bless_step() -> void:
 	var def := _run.active_faith() if _run != null else null
 	var board: GridInventory = _run.board if _run != null else null
 	if def == null or board == null or _run.items == null:
 		return
-	var chance := def.convert_chance + def.convert_per_tier * float(maxi(0, _run.active_faith_tier()))
+	var chance := def.convert_chance
 	if chance <= 0.0:
 		return
 	var steps := _run.travel.clock.total if _run.travel != null and _run.travel.clock != null else 0

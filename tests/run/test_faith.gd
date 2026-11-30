@@ -46,7 +46,7 @@ static func run_tags_and_defs(t: TestCase) -> void:
 	t.check(faithful >= 3, "第一批里有 %d 件信仰道具（赐福之物、符号）" % faithful)
 	t.check((defs[&"skill"] as FaithDef).matches(db.get_def(&"blessed_shield")), "技巧之神赐福的盾归技巧之神")
 	t.check((defs[&"hunt"] as FaithDef).matches(db.get_def(&"blessed_longbow")), "狩猎之神赐福的长弓归狩猎之神")
-	t.check((defs[&"brute"] as FaithDef).matches(db.get_def(&"charm_brute")), "蛮神的护符归暴力之神")
+	t.check((defs[&"brute"] as FaithDef).matches(db.get_def(&"tibia_violence")), "胫骨大棒归暴力之神")
 	# 作者定：现实里也能存在的东西不归任何信仰
 	for id in [&"shortsword", &"longsword", &"scimitar", &"longbow", &"shortbow", &"arrows", &"round_shield", &"leather_armor", &"knife", &"cleaver", &"salve", &"ration"]:
 		t.check(not db.get_def(id).has_faith(), "%s 是凡物，不归信仰" % id)
@@ -76,79 +76,43 @@ static func run_tags_and_defs(t: TestCase) -> void:
 
 
 static func run_activation(t: TestCase) -> void:
-	t.begin("信仰重构 A · 显式选择：拾取 / 挪位置 / 挪到地上再挪回 / 顶替 / 挪包都不改信；选了的神信物离开 = 联系中断、不自动换神；回来 = 恢复；凡物不受影响")
+	t.begin("信仰 · 显式选择（作者 2026-11-30 删了信物）：选了就是奉着，棋盘上有没有这位神的东西都一样；拾取 / 挪位置不改信；凡物不受影响")
 	var db := _db()
 	var b := GridInventory.new(Vector2i(8, 6), 1, false)
 	b.select_faith(&"")
 	t.eq(FaithState.active_tag(b), &"", "空棋盘：不奉神")
-	var shield := _put(t, b, db, &"blessed_shield")     # skill（手写的赐福盾，也是信物）
-	var sigil := _put(t, b, db, &"charm_brute")      # brute 信物
-	if shield == null or sigil == null:
+	t.eq(FaithState.connection(b, &""), FaithState.NONE, "没选：NONE")
+	b.select_faith(&"faith:brute")
+	t.eq(FaithState.active_id(b), &"brute", "空棋盘也能奉蛮神（不再要信物）")
+	t.eq(FaithState.connection(b, &"faith:brute"), FaithState.OK, "选了就是 OK")
+	b.select_faith(&"")
+	var shield := _put(t, b, db, &"blessed_shield")     # skill（手写的赐福盾）
+	var club := _put(t, b, db, &"tibia_violence")     # brute（胫骨大棒）
+	var seed_ := _put(t, b, db, &"thorn_seed")     # nature（种子：只靠信仰起作用）
+	if shield == null or club == null or seed_ == null:
 		return
-	t.eq(FaithState.active_id(b), &"", "放了两位神的信物：不自动改信，仍不奉神")
-	t.eq(FaithState.anchor_tags(b), [&"faith:brute", &"faith:skill"] as Array[StringName], "可以奉的两位神")
-	t.eq(FaithState.dormant_uids(b), [shield.uid, sigil.uid] as Array[int], "不奉神：信仰道具都休眠")
+	t.eq(FaithState.active_id(b), &"", "放了几位神的道具：不自动改信，仍不奉神")
+	t.eq(FaithState.faith_tags_on(b), [&"faith:brute", &"faith:nature", &"faith:skill"] as Array[StringName], "棋盘上归神的道具属于三位神（字面序）")
+	t.eq(FaithState.dormant_uids(b), [seed_.uid] as Array[int], "不奉神：带赐福效果的盾和大棒只停赐福层，种子整件休眠")
 	b.select_faith(&"faith:brute")
 	t.eq(FaithState.active_id(b), &"brute", "显式奉蛮神")
-	t.eq(FaithState.connection(b, &"faith:brute"), FaithState.OK, "联系正常")
-	t.eq(FaithState.dormant_uids(b), [shield.uid] as Array[int], "盾休眠")
 	var sword := _put(t, b, db, &"shortsword")
 	if sword == null:
 		return
 	t.check(not FaithState.is_dormant(sword.def, FaithState.active_tag(b)), "凡物不休眠")
-	# 另一位神的信物：拾取、挪位置、挪到地上再挪回、顶替都不改信
-	var other: ItemInstance = null
-	for id in db.ids():
-		var d := db.get_def(id)
-		if d.is_anchor() and FaithTags.id_of_tag(d.faith_tag()) not in [&"brute", &"skill", &""]:
-			other = TestSupport.put(b, d)
-			if other != null:
-				break
-	t.not_null(other, "放下另一位神的信物")
-	if other == null:
-		return
-	t.eq(FaithState.active_id(b), &"brute", "后放的别神信物不抢信仰（不再「最后置入说了算」）")
-	var spot := TestSupport.other_spot(b, other)
-	t.check(not spot.is_empty() and InventoryService.move(b, other.uid, b, spot["origin"], spot["rotation"]), "挪个位置")
+	t.check(FaithState.is_dormant(shield.def, FaithState.active_tag(b)) and not FaithState.is_inert(shield.def, FaithState.active_tag(b)), "别神的赐福盾：休眠但不整件休眠")
+	var spot := TestSupport.other_spot(b, shield)
+	t.check(not spot.is_empty() and InventoryService.move(b, shield.uid, b, spot["origin"], spot["rotation"]), "挪个位置")
 	var stash := ItemStash.new(2, 0)
-	t.check(InventoryService.transfer_auto(b, other.uid, stash) and InventoryService.transfer_auto(stash, other.uid, b), "挪到地上再挪回")
-	t.eq(FaithState.active_id(b), &"brute", "都不改信")
-	# 主信物离开：联系中断，不自动换到另一位神
-	t.check(InventoryService.transfer_auto(b, sigil.uid, stash), "蛮神护符挪到地上")
-	t.eq(FaithState.selected_tag(b), &"faith:brute", "选择还在")
-	t.eq(FaithState.connection(b, &"faith:brute"), FaithState.MISSING, "联系中断：信物不在棋盘上")
-	t.eq(FaithState.active_id(b), &"", "有效信仰为空，没有自动换成棋盘上的另一位神")
-	t.check(FaithState.is_dormant(other.def, FaithState.active_tag(b)), "另一位神的信物照样休眠")
-	t.check(InventoryService.transfer_auto(stash, sigil.uid, b), "护符拿回来")
-	t.eq(FaithState.active_id(b), &"brute", "同神信物回到棋盘：联系恢复")
-	# 同神两件：留一件就不断
-	var sigil2 := _put(t, b, db, &"charm_brute")
-	if sigil2 != null:
-		b.remove(sigil.uid)
-		t.eq(FaithState.active_id(b), &"brute", "同神还有一件：不断联")
-	# 旧规则只给迁移：最后置入的是谁
-	t.eq(FaithState.legacy_last_placed_tag(b), (sigil2 if sigil2 != null else other).def.faith_tag(), "旧排序只在迁移函数里还算得出来")
-	# 全拿走
+	t.check(InventoryService.transfer_auto(b, club.uid, stash), "蛮神的大棒挪到地上")
+	t.eq(FaithState.active_id(b), &"brute", "大棒不在棋盘上也照样奉着蛮神")
 	for inst in b.items().duplicate():
 		b.remove((inst as ItemInstance).uid)
-	t.eq(FaithState.active_tag(b), &"", "棋盘空了：联系中断")
-	t.eq(FaithState.connection(b, &"faith:brute"), FaithState.MISSING, "选择还在、联系中断")
-	# 同容器里挪包
-	var bag := ItemInstance.create(db.get_def(&"bag_leather"), 0)     # 2×3
-	var b2 := GridInventory.new(Vector2i(8, 6), 1, true)
-	b2.select_faith(&"faith:brute")
-	t.not_null(TestSupport.put(b2, bag), "放包")
-	var c2 := _put(t, b2, db, &"charm_brute")
-	if c2 == null:
-		return
-	var bag_spot := TestSupport.other_spot(b2, bag)
-	var payload := b2.detach_bag(bag.uid)
-	t.check(not bag_spot.is_empty() and b2.attach_bag(payload, bag_spot["origin"], bag_spot["rotation"]), "整包挪到别处")
-	t.eq(FaithState.active_id(b2), &"brute", "同容器里挪包：联系照旧")
-	# 组装出来的棋盘（敌人 / 台架）：不看置入先后
+	t.eq(FaithState.active_id(b), &"brute", "棋盘空了：选择照旧有效")
+	# 组装出来的棋盘（敌人 / 台架）：按棋盘上归神的道具
 	var b3 := GridInventory.new(Vector2i(8, 6), 1, false)
-	_put(t, b3, db, &"charm_brute")
-	t.eq(FaithState.assembled_tag(b3), &"faith:brute", "组装的棋盘：信物都是蛮神 → 蛮神")
+	_put(t, b3, db, &"tibia_violence")
+	t.eq(FaithState.assembled_tag(b3), &"faith:brute", "组装的棋盘：归神的都是蛮神 → 蛮神")
 	t.eq(FaithState.board_tag(b3), &"faith:brute", "没记选择的棋盘按组装结果")
 	b3.select_faith(&"")
 	t.eq(FaithState.board_tag(b3), &"", "记了选择（空）的棋盘按选择：不奉神")
@@ -161,35 +125,36 @@ static func run_compile_and_sets(t: TestCase) -> void:
 	var bow := _put(t, b, db, &"blessed_longbow")      # hunt，会打
 	if bow == null:
 		return
-	var sigil := TestSupport.put_apart(b, db.get_def(&"charm_brute"), [bow])     # brute；142：不挨着弓（护符的增益槽给相邻武器 +15%）
-	t.not_null(sigil, "护符放在碰不到弓的地方")
+	var sigil := TestSupport.put_apart(b, db.get_def(&"tibia_violence"), [bow])     # brute 的胫骨大棒（作者 2026-11-30 删了蛮神的护符）
+	t.not_null(sigil, "大棒放在碰不到弓的地方")
 	if sigil == null:
 		return
-	var inp := CompileInput.of(null, [] as Array[StatModifier], [] as Array[AbilityRule], {&"faith:hunt": 2})
+	var inp := CompileInput.of()
 	inp.faith = &"faith:brute"
 	var spec := BattleCompiler.compile(b, inp)
 	t.eq(spec.faith, &"faith:brute", "编译结果记着这一场的信仰快照")
 	var uids: Array = []
 	for item in spec.items:
 		uids.append((item as CompiledItem).source_uid)
-	t.check(uids.has(sigil.uid) and uids.has(bow.uid), "有效信仰（蛮神）的护符与休眠的长弓都在（长弓留着通用效果：%s）" % str(uids))
+	t.check(uids.has(sigil.uid) and uids.has(bow.uid), "有效信仰（蛮神）的大棒与休眠的长弓都在（长弓留着通用效果：%s）" % str(uids))
 	var bow_item := spec.item_of(bow.uid)
 	t.check(bow_item != null and spec.rough_dps() > 0.0, "长弓休眠仍出手：武器本身的攻击力是通用效果")
 	if bow_item != null:
-		t.check(is_equal_approx(StatMath.to_float(bow_item.stats.total_of(BattleStats.DAMAGE)), float(bow.def.combat.base_stats["damage"])), "但信力加成（+4、+15%）没给")
+		t.check(is_equal_approx(StatMath.to_float(bow_item.stats.total_of(BattleStats.DAMAGE)), float(bow.def.combat.base_stats["damage"])), "但赐福效果（+4、+15%）没给")
 	# 换神：编译器只认输入的信仰（狩猎之神；长弓是赐福版，可这里只测编译器怎么读输入）
-	var inp2 := CompileInput.of(null, [] as Array[StatModifier], [] as Array[AbilityRule], {&"faith:hunt": 2})
+	var inp2 := CompileInput.of()
 	inp2.faith = &"faith:hunt"
 	var spec2 := BattleCompiler.compile(b, inp2)
-	t.eq(spec2.items.size(), 1, "输入是狩猎之神：只剩长弓参战（符号没有 combat，休眠就彻底失效）")
-	t.eq((spec2.items[0] as CompiledItem).source_uid, bow.uid, "是长弓")
-	t.check(spec2.rough_dps() > spec.rough_dps(), "长弓活了：吃到信力加成，输出比休眠时高")
+	t.eq(spec2.items.size(), 2, "输入是狩猎之神：长弓与大棒都在（作者 2026-11-30：大棒有赐福效果，休眠时基础层还在）")
+	t.check(spec2.item_of(bow.uid) != null, "长弓在")
+	var bow2 := spec2.item_of(bow.uid)
+	t.check(bow_item != null and bow2 != null and StatMath.to_float(bow2.stats.total_of(BattleStats.DAMAGE)) > StatMath.to_float(bow_item.stats.total_of(BattleStats.DAMAGE)), "长弓活了：吃到赐福效果，伤害比休眠时高")
 	var none := BattleCompiler.compile(b, CompileInput.new())
-	t.eq(none.items.size(), 1, "不奉神：护符不参战，长弓只留通用效果")
+	t.eq(none.items.size(), 2, "不奉神：长弓与大棒都只留基础层")
 	# 凡物照常参战
 	_put(t, b, db, &"shortsword")
 	var spec3 := BattleCompiler.compile_board(b)
-	t.eq(spec3.items.size(), 3, "凡物短剑也参战（台架入口按组装结果：标签最小的蛮神 —— 护符、休眠但留通用效果的长弓、短剑）")
+	t.eq(spec3.items.size(), 3, "凡物短剑也参战（台架入口按组装结果：标签最小的蛮神 —— 大棒、休眠但留通用效果的长弓、短剑）")
 	# 套装：休眠的不计数（按棋盘上记着的选择）
 	b.select_faith(&"faith:brute")
 	var sets := SetDatabase.new()
@@ -203,9 +168,9 @@ static func run_compile_and_sets(t: TestCase) -> void:
 	var active := FaithState.active_tag(b)
 	for inst in b.items():
 		var d := (inst as ItemInstance).def
-		if d.set_id != &"" and not FaithState.is_dormant(d, active):
+		if d.set_id != &"" and not FaithState.is_inert(d, active):
 			expected += 1
-	t.eq(counted, expected, "套装只数没休眠的（%d）" % expected)
+	t.eq(counted, expected, "套装只数没整件休眠的（%d）" % expected)
 
 
 static func run_run_and_save(t: TestCase) -> void:
@@ -217,20 +182,20 @@ static func run_run_and_save(t: TestCase) -> void:
 	sets.load_dir()
 	var chapter: ChapterDef = load(ContentPaths.asset_file("chapters", "free_mode"))
 	var faiths := FaithDef.load_all()
-	var s := RunState.start(chapter, 5, db, enemies, sets, [&"bag_leather", &"bag_leather", &"blessed_shield", &"charm_brute", &"salve"] as Array[StringName])
+	var s := RunState.start(chapter, 5, db, enemies, sets, [&"bag_leather", &"bag_leather", &"blessed_shield", &"tibia_violence", &"salve"] as Array[StringName])
 	t.not_null(s, "开得起来")
 	if s == null:
 		return
 	s.faith_defs = faiths
 	s.pick_spawn(s.map.entry_ids[0])
-	t.eq(s.active_faith_id(), &"", "新局默认不奉神（带着护符也不偷选）")
+	t.eq(s.active_faith_id(), &"", "新局默认不奉神（带着归神的道具也不偷选）")
 	t.eq(s.faith_line(), "信仰：无信者", "HUD 的那一句：无信者（372）")
-	t.eq(s.select_faith(&"hunt"), UiText.t("act.faith_no_anchor"), "棋盘上没有狩猎之神的信物：奉不了")
+	t.eq(s.select_faith(&"moon"), UiText.t("act.faith_unknown"), "没有这位神：奉不了")
 	t.eq(s.select_faith(&"brute"), "", "显式奉蛮神")
 	t.eq(s.active_faith_id(), &"brute", "有效信仰：蛮神")
 	t.eq(s.faith_line(), "信仰：蛮神", "HUD 的那一句")
 	var ctx := s.faith_context()
-	t.check(ctx.selected == &"brute" and ctx.effective == &"brute" and ctx.connection == FaithState.OK and not ctx.is_broken(), "快照：选的 = 有效 = 蛮神")
+	t.check(ctx.selected == &"brute" and ctx.effective == &"brute" and ctx.connection == FaithState.OK, "快照：选的 = 有效 = 蛮神")
 	var seqs := {}
 	for inst in s.board.items():
 		seqs[(inst as ItemInstance).uid] = (inst as ItemInstance).placed_seq
@@ -250,9 +215,10 @@ static func run_run_and_save(t: TestCase) -> void:
 	var migrated := RunSave.from_text(JSON.stringify(old), db, enemies, sets)
 	t.not_null(migrated, "v4 的档读得回来")
 	if migrated != null:
-		t.eq(migrated.selected_faith, &"brute", "旧档：按旧规则推出蛮神（护符是棋盘上唯一的信物）")
+		var legacy := FaithTags.id_of_tag(FaithState.legacy_last_placed_tag(s.board))
+		t.check(legacy != &"" and migrated.selected_faith == legacy, "旧档：按旧规则推出棋盘上最后置入的那位神（%s）" % legacy)
 		var again := RunSave.from_text(JSON.stringify(migrated.to_dict()), db, enemies, sets)
-		t.eq(again.selected_faith if again != null else &"?", &"brute", "重复读写结果一样")
+		t.eq(again.selected_faith if again != null else &"?", legacy, "重复读写结果一样")
 	# 不奉神也往返
 	t.eq(s.select_faith(&""), "", "不奉神")
 	t.eq(s.active_faith_id(), &"", "有效信仰为空")
