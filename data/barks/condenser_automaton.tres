@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_e14i6"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_icw0c"]
+
+[sub_resource type="Resource" id="Resource_k40ed"]
+script = ExtResource("1_e14i6")
+key = &"open"
+text = "嘶————冷凝阀开启。"
+texts = {
+"en": "Hsss. Condenser valve open."
+}
+
+[sub_resource type="Resource" id="Resource_m5eb4"]
+script = ExtResource("1_e14i6")
+key = &"status"
+text = "咕嘟。管路进了杂质。"
+texts = {
+"en": "Glug. Impurity in the line."
+}
+
+[sub_resource type="Resource" id="Resource_ns6y1"]
+script = ExtResource("1_e14i6")
+key = &"status:scorch"
+text = "嘶嘶嘶！冷媒沸腾！"
+texts = {
+"en": "Hss-hss-hss! Coolant boiling!"
+}
+
+[sub_resource type="Resource" id="Resource_5f23n"]
+script = ExtResource("1_e14i6")
+key = &"reaction"
+text = "砰！管路爆了一节！"
+texts = {
+"en": "Bang! A pipe section burst!"
+}
+
+[sub_resource type="Resource" id="Resource_ue3mu"]
+script = ExtResource("1_e14i6")
+key = &"armor_break"
+text = "哐。外壳开裂。"
+texts = {
+"en": "Clank. Casing cracked."
+}
+
+[sub_resource type="Resource" id="Resource_231mx"]
+script = ExtResource("1_e14i6")
+key = &"hp_half"
+text = "滴答、滴答。在漏液。"
+texts = {
+"en": "Drip, drip. Leaking."
+}
+
+[sub_resource type="Resource" id="Resource_46rlk"]
+script = ExtResource("1_e14i6")
+key = &"hp_low"
+text = "咕嘟……嘶……"
+texts = {
+"en": "Glug... hss..."
+}
+
+[sub_resource type="Resource" id="Resource_ao468"]
+script = ExtResource("1_e14i6")
+key = &"foe_low"
+text = "呼————气缸加压。"
+texts = {
+"en": "Fwooo. Cylinder pressurising."
+}
+
+[sub_resource type="Resource" id="Resource_ddfe0"]
+script = ExtResource("1_e14i6")
+key = &"win"
+text = "嗤。阀门关闭。"
+texts = {
+"en": "Pfft. Valve closed."
+}
+
+[sub_resource type="Resource" id="Resource_hiyow"]
+script = ExtResource("1_e14i6")
+key = &"lose"
+text = "嘶…………滴。"
+texts = {
+"en": "Hsss...... drip."
+}
+
+[resource]
+script = ExtResource("2_icw0c")
+id = &"condenser_automaton"
+lines = Array[ExtResource("1_e14i6")]([SubResource("Resource_k40ed"), SubResource("Resource_m5eb4"), SubResource("Resource_ns6y1"), SubResource("Resource_5f23n"), SubResource("Resource_ue3mu"), SubResource("Resource_231mx"), SubResource("Resource_46rlk"), SubResource("Resource_ao468"), SubResource("Resource_ddfe0"), SubResource("Resource_hiyow")])

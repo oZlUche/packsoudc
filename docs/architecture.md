@@ -1661,7 +1661,7 @@ buff 词条（`Glossary.describe_buff` 按定义生成）。原来「有说明 =
 
 猎手和首领在回放里会说话：开场、第一次吃到某种减益、身上炸了反应、护甲打空、血过半、血见底、玩家快倒了、打赢、打输。
 谁说话由这一场的类型定（`BarkDef.speaker_of`）：猎手战是猎手（`HunterDef.id`），别的战斗（普通、精英、核心）是那个敌人（`EnemyDef.id`），它没有短句文件就没人说话。
-425（作者 11-30）起所有人型敌人（`species` = `human`）都有短句文件，野兽和机关没有；测试守着这一条。
+425（作者 11-30）起所有人型敌人（`species` = `human`）都有短句文件；427 起野兽和机关也有，写的是叫声和部件活动音的拟声字；测试守着「每个敌人都有」。
 短句是内容（`data/authoring/barks/<说话的人>.json` → `data/barks/*.tres`，`BarkDef` / `BarkLine`）：键、可选的血量状态（`strong` 过半 / `weak` 半血及以下）、中英两句。
 `status:<buff>`、`reaction:<反应>`、`open_lost:<输在什么上>` 是收窄的键，没写就落回不带冒号的那一句。
 

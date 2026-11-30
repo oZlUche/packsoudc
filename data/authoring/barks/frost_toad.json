@@ -1,0 +1,68 @@
+{
+  "id": "frost_toad",
+  "lines": [
+    {
+      "key": "open",
+      "text": "呱。",
+      "texts": {
+        "en": "Croak."
+      }
+    },
+    {
+      "key": "status",
+      "text": "呱？",
+      "texts": {
+        "en": "Croak?"
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "呱呱呱呱！",
+      "texts": {
+        "en": "Croak-croak-croak-croak!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "咕呱——！",
+      "texts": {
+        "en": "Gr-CROAK!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "咕噜……呱。",
+      "texts": {
+        "en": "Glub... croak."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "咕……咕……",
+      "texts": {
+        "en": "Glub... glub..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "呱——呱——",
+      "texts": {
+        "en": "Croooak. Croooak."
+      }
+    },
+    {
+      "key": "win",
+      "text": "呱。",
+      "texts": {
+        "en": "Croak."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "咕…………",
+      "texts": {
+        "en": "Glub......"
+      }
+    }
+  ]
+}

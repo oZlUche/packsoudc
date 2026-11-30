@@ -1,0 +1,75 @@
+{
+  "id": "condenser_automaton",
+  "lines": [
+    {
+      "key": "open",
+      "text": "嘶————冷凝阀开启。",
+      "texts": {
+        "en": "Hsss. Condenser valve open."
+      }
+    },
+    {
+      "key": "status",
+      "text": "咕嘟。管路进了杂质。",
+      "texts": {
+        "en": "Glug. Impurity in the line."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "嘶嘶嘶！冷媒沸腾！",
+      "texts": {
+        "en": "Hss-hss-hss! Coolant boiling!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "砰！管路爆了一节！",
+      "texts": {
+        "en": "Bang! A pipe section burst!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "哐。外壳开裂。",
+      "texts": {
+        "en": "Clank. Casing cracked."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "滴答、滴答。在漏液。",
+      "texts": {
+        "en": "Drip, drip. Leaking."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "咕嘟……嘶……",
+      "texts": {
+        "en": "Glug... hss..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "呼————气缸加压。",
+      "texts": {
+        "en": "Fwooo. Cylinder pressurising."
+      }
+    },
+    {
+      "key": "win",
+      "text": "嗤。阀门关闭。",
+      "texts": {
+        "en": "Pfft. Valve closed."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "嘶…………滴。",
+      "texts": {
+        "en": "Hsss...... drip."
+      }
+    }
+  ]
+}

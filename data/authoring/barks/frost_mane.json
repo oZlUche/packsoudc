@@ -1,0 +1,68 @@
+{
+  "id": "frost_mane",
+  "lines": [
+    {
+      "key": "open",
+      "text": "哞吼——！",
+      "texts": {
+        "en": "MWROOO!"
+      }
+    },
+    {
+      "key": "status",
+      "text": "噗噜噜！",
+      "texts": {
+        "en": "Pbrrrt!"
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "嘶哞——！",
+      "texts": {
+        "en": "Hss-MWOO!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "哞！！",
+      "texts": {
+        "en": "MWOOH!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "呼哧……呼哧……",
+      "texts": {
+        "en": "Snort... snort..."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "哞……呜……",
+      "texts": {
+        "en": "Mwoo... mrr..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "咚、咚、咚——哞！",
+      "texts": {
+        "en": "Stomp, stomp, stomp. MWOO!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "噗噜……",
+      "texts": {
+        "en": "Pbrrr..."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "哞…………",
+      "texts": {
+        "en": "Mwooo......"
+      }
+    }
+  ]
+}

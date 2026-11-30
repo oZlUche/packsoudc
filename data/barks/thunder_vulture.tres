@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_p5jdm"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_5p60k"]
+
+[sub_resource type="Resource" id="Resource_iajpi"]
+script = ExtResource("1_p5jdm")
+key = &"open"
+text = "嘎————！"
+texts = {
+"en": "KRAAAAH!"
+}
+
+[sub_resource type="Resource" id="Resource_t86l1"]
+script = ExtResource("1_p5jdm")
+key = &"status"
+text = "嘎？！"
+texts = {
+"en": "Krah?!"
+}
+
+[sub_resource type="Resource" id="Resource_md1pj"]
+script = ExtResource("1_p5jdm")
+key = &"status:chill"
+text = "咯、咯、咯……"
+texts = {
+"en": "Kk, kk, kk..."
+}
+
+[sub_resource type="Resource" id="Resource_mjjyi"]
+script = ExtResource("1_p5jdm")
+key = &"reaction"
+text = "唳——！！"
+texts = {
+"en": "SKREEEE!"
+}
+
+[sub_resource type="Resource" id="Resource_3opdb"]
+script = ExtResource("1_p5jdm")
+key = &"hp_half"
+text = "呼啦——嘎！"
+texts = {
+"en": "Whoosh. KRAH!"
+}
+
+[sub_resource type="Resource" id="Resource_3nv7t"]
+script = ExtResource("1_p5jdm")
+key = &"hp_low"
+text = "嘎……咯……"
+texts = {
+"en": "Krah... kk..."
+}
+
+[sub_resource type="Resource" id="Resource_26kh0"]
+script = ExtResource("1_p5jdm")
+key = &"foe_low"
+text = "嘎！嘎！嘎！"
+texts = {
+"en": "Krah! Krah! Krah!"
+}
+
+[sub_resource type="Resource" id="Resource_71g7m"]
+script = ExtResource("1_p5jdm")
+key = &"win"
+text = "唳————"
+texts = {
+"en": "Skreeeee."
+}
+
+[sub_resource type="Resource" id="Resource_dobh2"]
+script = ExtResource("1_p5jdm")
+key = &"lose"
+text = "咯…………"
+texts = {
+"en": "Kkk......"
+}
+
+[resource]
+script = ExtResource("2_5p60k")
+id = &"thunder_vulture"
+lines = Array[ExtResource("1_p5jdm")]([SubResource("Resource_iajpi"), SubResource("Resource_t86l1"), SubResource("Resource_md1pj"), SubResource("Resource_mjjyi"), SubResource("Resource_3opdb"), SubResource("Resource_3nv7t"), SubResource("Resource_26kh0"), SubResource("Resource_71g7m"), SubResource("Resource_dobh2")])

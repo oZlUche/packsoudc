@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_u34ak"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_fuktg"]
+
+[sub_resource type="Resource" id="Resource_ipdwr"]
+script = ExtResource("1_u34ak")
+key = &"open"
+text = "嘶嘶嘶……"
+texts = {
+"en": "Hsss-sss-sss..."
+}
+
+[sub_resource type="Resource" id="Resource_04rvp"]
+script = ExtResource("1_u34ak")
+key = &"status"
+text = "咔嚓咔嚓！"
+texts = {
+"en": "Click-clack!"
+}
+
+[sub_resource type="Resource" id="Resource_140so"]
+script = ExtResource("1_u34ak")
+key = &"status:scorch"
+text = "吱————！"
+texts = {
+"en": "Skreeee!"
+}
+
+[sub_resource type="Resource" id="Resource_pp4pu"]
+script = ExtResource("1_u34ak")
+key = &"reaction"
+text = "吱吱！！"
+texts = {
+"en": "Skree, skree!"
+}
+
+[sub_resource type="Resource" id="Resource_6o3op"]
+script = ExtResource("1_u34ak")
+key = &"hp_half"
+text = "嘶——咔、咔。"
+texts = {
+"en": "Hsss. Click, click."
+}
+
+[sub_resource type="Resource" id="Resource_cvce6"]
+script = ExtResource("1_u34ak")
+key = &"hp_low"
+text = "吱……嘶……"
+texts = {
+"en": "Skree... hss..."
+}
+
+[sub_resource type="Resource" id="Resource_alc8j"]
+script = ExtResource("1_u34ak")
+key = &"foe_low"
+text = "沙沙沙沙沙……"
+texts = {
+"en": "Skitter-skitter-skitter..."
+}
+
+[sub_resource type="Resource" id="Resource_xtc2x"]
+script = ExtResource("1_u34ak")
+key = &"win"
+text = "咔嚓。咔嚓。"
+texts = {
+"en": "Click. Clack."
+}
+
+[sub_resource type="Resource" id="Resource_445t1"]
+script = ExtResource("1_u34ak")
+key = &"lose"
+text = "吱…………"
+texts = {
+"en": "Skree......"
+}
+
+[resource]
+script = ExtResource("2_fuktg")
+id = &"miasma_spider"
+lines = Array[ExtResource("1_u34ak")]([SubResource("Resource_ipdwr"), SubResource("Resource_04rvp"), SubResource("Resource_140so"), SubResource("Resource_pp4pu"), SubResource("Resource_6o3op"), SubResource("Resource_cvce6"), SubResource("Resource_alc8j"), SubResource("Resource_xtc2x"), SubResource("Resource_445t1")])

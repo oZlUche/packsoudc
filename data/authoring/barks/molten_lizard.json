@@ -1,0 +1,68 @@
+{
+  "id": "molten_lizard",
+  "lines": [
+    {
+      "key": "open",
+      "text": "嘶哈————",
+      "texts": {
+        "en": "Hsss-haaah."
+      }
+    },
+    {
+      "key": "status",
+      "text": "嘶！",
+      "texts": {
+        "en": "Hss!"
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "嘶……咔、咔……",
+      "texts": {
+        "en": "Hss... crk, crk..."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "嘎——！",
+      "texts": {
+        "en": "GRAK!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "咕噜噜……嘶。",
+      "texts": {
+        "en": "Grrrl... hss."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "嘶……嘶……",
+      "texts": {
+        "en": "Hss... hss..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "嘶哈！嘶哈！",
+      "texts": {
+        "en": "Hss-hah! Hss-hah!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "咕噜……",
+      "texts": {
+        "en": "Grrrl..."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "嘶…………",
+      "texts": {
+        "en": "Hsss......"
+      }
+    }
+  ]
+}

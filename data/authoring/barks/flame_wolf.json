@@ -1,0 +1,68 @@
+{
+  "id": "flame_wolf",
+  "lines": [
+    {
+      "key": "open",
+      "text": "嗷呜————！",
+      "texts": {
+        "en": "Awooooo!"
+      }
+    },
+    {
+      "key": "status",
+      "text": "呜汪！",
+      "texts": {
+        "en": "Yarf!"
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "嗷……呜呜。",
+      "texts": {
+        "en": "Aw... whimper."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "嗷嗷！",
+      "texts": {
+        "en": "Yipe, yipe!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "呜噜噜噜……",
+      "texts": {
+        "en": "Grrrrrr..."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "呜……嘤……",
+      "texts": {
+        "en": "Whine... whimper..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "嗷呜！嗷呜！",
+      "texts": {
+        "en": "Awoo! Awoo!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "嗷呜————",
+      "texts": {
+        "en": "Awoooooo."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "嘤…………",
+      "texts": {
+        "en": "Whimper......"
+      }
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_fjiai"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_n5pk8"]
+
+[sub_resource type="Resource" id="Resource_ughak"]
+script = ExtResource("1_fjiai")
+key = &"open"
+text = "吼————！"
+texts = {
+"en": "ROOOAR!"
+}
+
+[sub_resource type="Resource" id="Resource_hj4mj"]
+script = ExtResource("1_fjiai")
+key = &"status"
+text = "呼噜……哼！"
+texts = {
+"en": "Hrrmf... huff!"
+}
+
+[sub_resource type="Resource" id="Resource_ah3hm"]
+script = ExtResource("1_fjiai")
+key = &"status:bleed"
+text = "呜……吼！"
+texts = {
+"en": "Mrrr... ROAR!"
+}
+
+[sub_resource type="Resource" id="Resource_tmt4c"]
+script = ExtResource("1_fjiai")
+key = &"reaction"
+text = "嗷！！"
+texts = {
+"en": "GRAAH!"
+}
+
+[sub_resource type="Resource" id="Resource_yuq04"]
+script = ExtResource("1_fjiai")
+key = &"hp_half"
+text = "呼……呼……吼！"
+texts = {
+"en": "Huff... huff... ROAR!"
+}
+
+[sub_resource type="Resource" id="Resource_k1txo"]
+script = ExtResource("1_fjiai")
+key = &"hp_low"
+text = "呜……呜呜……"
+texts = {
+"en": "Mmrr... mrrrh..."
+}
+
+[sub_resource type="Resource" id="Resource_o641j"]
+script = ExtResource("1_fjiai")
+key = &"foe_low"
+text = "吼吼吼——！"
+texts = {
+"en": "ROAR, ROAR!"
+}
+
+[sub_resource type="Resource" id="Resource_vqtjd"]
+script = ExtResource("1_fjiai")
+key = &"win"
+text = "呼噜噜……"
+texts = {
+"en": "Hrrrmm..."
+}
+
+[sub_resource type="Resource" id="Resource_0s25t"]
+script = ExtResource("1_fjiai")
+key = &"lose"
+text = "呜…………"
+texts = {
+"en": "Mrrrh......"
+}
+
+[resource]
+script = ExtResource("2_n5pk8")
+id = &"cave_bear"
+lines = Array[ExtResource("1_fjiai")]([SubResource("Resource_ughak"), SubResource("Resource_hj4mj"), SubResource("Resource_ah3hm"), SubResource("Resource_tmt4c"), SubResource("Resource_yuq04"), SubResource("Resource_k1txo"), SubResource("Resource_o641j"), SubResource("Resource_vqtjd"), SubResource("Resource_0s25t")])

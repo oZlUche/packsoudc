@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_tob5l"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_dajhg"]
+
+[sub_resource type="Resource" id="Resource_7fwny"]
+script = ExtResource("1_tob5l")
+key = &"open"
+text = "嗤————锅炉升压。"
+texts = {
+"en": "Pssssh. Boiler building pressure."
+}
+
+[sub_resource type="Resource" id="Resource_7xvnh"]
+script = ExtResource("1_tob5l")
+key = &"status"
+text = "噗、噗。气缸漏气。"
+texts = {
+"en": "Pff, pff. Cylinder leaking."
+}
+
+[sub_resource type="Resource" id="Resource_3vm8o"]
+script = ExtResource("1_tob5l")
+key = &"status:chill"
+text = "嘶……气压掉了。"
+texts = {
+"en": "Hss... pressure dropping."
+}
+
+[sub_resource type="Resource" id="Resource_p2gqi"]
+script = ExtResource("1_tob5l")
+key = &"reaction"
+text = "砰！安全阀顶开了！"
+texts = {
+"en": "Bang! Safety valve blown open!"
+}
+
+[sub_resource type="Resource" id="Resource_b1t0n"]
+script = ExtResource("1_tob5l")
+key = &"armor_break"
+text = "哐。炮盾脱落。"
+texts = {
+"en": "Clank. Gun shield shed."
+}
+
+[sub_resource type="Resource" id="Resource_a5r5s"]
+script = ExtResource("1_tob5l")
+key = &"hp_half"
+text = "哐哧、哐哧。活塞发涩。"
+texts = {
+"en": "Chuff, chuff. Piston sticking."
+}
+
+[sub_resource type="Resource" id="Resource_gofk1"]
+script = ExtResource("1_tob5l")
+key = &"hp_low"
+text = "噗……嗤……"
+texts = {
+"en": "Pff... psh..."
+}
+
+[sub_resource type="Resource" id="Resource_orecn"]
+script = ExtResource("1_tob5l")
+key = &"foe_low"
+text = "哐哧哐哧哐哧！"
+texts = {
+"en": "Chuff-chuff-chuff!"
+}
+
+[sub_resource type="Resource" id="Resource_anwin"]
+script = ExtResource("1_tob5l")
+key = &"win"
+text = "嗤————泄压。"
+texts = {
+"en": "Pssssh. Venting."
+}
+
+[sub_resource type="Resource" id="Resource_8r1cc"]
+script = ExtResource("1_tob5l")
+key = &"lose"
+text = "嗤…………咣。"
+texts = {
+"en": "Pssh...... clunk."
+}
+
+[resource]
+script = ExtResource("2_dajhg")
+id = &"steam_turret"
+lines = Array[ExtResource("1_tob5l")]([SubResource("Resource_7fwny"), SubResource("Resource_7xvnh"), SubResource("Resource_3vm8o"), SubResource("Resource_p2gqi"), SubResource("Resource_b1t0n"), SubResource("Resource_a5r5s"), SubResource("Resource_gofk1"), SubResource("Resource_orecn"), SubResource("Resource_anwin"), SubResource("Resource_8r1cc")])
