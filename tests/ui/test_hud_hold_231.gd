@@ -79,6 +79,7 @@ static func frame_battle_holds_hud(t: TestCase, root: Window) -> void:
 	flow.begin(ch, kit, int(found["seed"]), [] as Array[int], null)
 	var map = game.base()
 	map.pick_spawn(int(found["entry"]))
+	Support.skip_opening_pick(map, flow.run)     # 作者 11-30：欠着选牌时进点的界面等选完再开 —— 开局那次质变这里不看
 	map.step(int(found["next"]))
 	var pre = game.overlay()
 	t.check(pre != null and pre.screen == GameFlow.Screen.PREBATTLE, "到了战前准备")
