@@ -1,7 +1,8 @@
 ## 作者 11-27（确认清单 85 A，规格 art/ui/s-map-status/规格.md）：地图左上（顶端栏下面）一块深石板，上节「状态」、下节「委托」。
 ## 原来栏里第二行的 buff 一句（buffs）和左上的委托小牌（commissions，336）合进这一块。
 ##
-## - 状态：每个 buff 一行，名字在左；右边灰字写来源（名字末尾括号里的「科技」之类）或「剩 N 步」。停在一行上开那个状态的悬浮窗。
+## - 状态：每个 buff 一行，名字在左；右边灰字写来源（名字末尾括号里的）或「剩 N 步」。停在一行上开那个状态的悬浮窗。
+##   作者 11-30：科技给的局外 buff 不列（照常生效，只是不占这一栏）
 ## - 委托：节标题后面金字「已办成 / 带了几条」；每条一行，名字照旧截到 [constant NAME_MAX] 字，右边粗体进度，办成了绿字「已办成」。
 ## - 两节之间一道虚线。每节标题右边一枚圆钮（展开时尖朝下、收起时尖朝右），收起只剩标题行（「状态 N」「委托 x / y」）；
 ##   两节各自记在设置里（[member GameSettings.status_open] / [member GameSettings.commissions_open]），下一局照旧。
@@ -98,11 +99,18 @@ func status_rows() -> Array[Dictionary]:
 	if run == null:
 		return out
 	for id_ in run.meta_buffs:
+		if is_tech_buff(id_):
+			continue     # 作者 11-30：科技效果不列
 		out.append(_status_row(run.buff_defs.get(id_, null), String(id_), 0))
 	for entry in BuffModule.entries_of(run):
 		var id_ := String(entry["id"])
 		out.append(_status_row(run.buff_defs.get(StringName(id_), null), id_, int(entry["left"])))
 	return out
+
+
+## 科技给的局外 buff（id 按 [constant TechsTable.BUFF_PREFIX] 起头，见 [method TechsTable.generate]）
+static func is_tech_buff(id_: StringName) -> bool:
+	return String(id_).begins_with(TechsTable.BUFF_PREFIX)
 
 
 func _status_row(def: RunBuffDef, id_: String, left: int) -> Dictionary:
