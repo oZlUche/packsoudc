@@ -159,7 +159,7 @@ static func _typed(token: String, ctx: Dictionary) -> Variant:
 			if lv == null:
 				return null
 			return _paint(str(lv), String(TYPED_STYLES["item_stat"]))
-		"faith_threshold", "faith_deed", "faith_offer", "faith_perk":
+		"faith_deed", "faith_offer", "faith_perk":
 			var n: Variant = _faith_stat(kind, arg, ctx)
 			if n == null:
 				return null
@@ -167,7 +167,7 @@ static func _typed(token: String, ctx: Dictionary) -> Variant:
 	return null
 
 
-## 113：信仰定义里的数。`{faith_threshold:<神>:<阶>}` 第几阶的阈值；`{faith_deed:<神>:<行为类型>:<字段>}`、
+## 113：信仰定义里的数。`{faith_deed:<神>:<行为类型>:<字段>}`、
 ## `{faith_perk:<神>:<效果类型>:<字段>}` 按注册表名找构件；`{faith_offer:<神>:<标签>:<字段>}` 找认这个标签的献祭规则。
 ## 字段的查找和 `{item_stat}` 同一套反射（[method _find_field]），只是起点换成那一个构件
 static func _faith_stat(kind: String, arg: String, ctx: Dictionary) -> Variant:
@@ -176,13 +176,6 @@ static func _faith_stat(kind: String, arg: String, ctx: Dictionary) -> Variant:
 	if def == null:
 		return null
 	match kind:
-		"faith_threshold":
-			if parts.size() != 2 or not parts[1].is_valid_int():
-				return null
-			var n := int(parts[1])
-			if n >= 1 and n <= def.thresholds.size():
-				return def.thresholds[n - 1]
-			return null
 		"faith_deed", "faith_perk":
 			if parts.size() != 3:
 				return null
@@ -239,7 +232,7 @@ static func strip_bbcode(text: String) -> String:
 ## 112：正文里引用了哪些道具 / 敌人 / 信仰（113 加 `{faith…:}`；`{item:id}` `{enemy:id}` `{item_stat:id:字段}`）→ [{kind, id}]。导入器拿它查 id
 static func refs(text: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var regex := cached_regex("\\{(item|enemy|item_stat|faith|faith_threshold|faith_deed|faith_offer|faith_perk):([^:}|]+)")
+	var regex := cached_regex("\\{(item|enemy|item_stat|faith|faith_deed|faith_offer|faith_perk):([^:}|]+)")
 	for m in regex.search_all(text):
 		var k := m.get_string(1)
 		out.append({"kind": "enemy" if k == "enemy" else ("faith" if k.begins_with("faith") else "item"), "id": m.get_string(2)})
@@ -397,9 +390,6 @@ static func context_for(run: RunState, node: MapNode = null, extra: Dictionary =
 		ctx["storage_count"] = run.storage.item_count() if run.storage != null else 0
 		var faith := run.active_faith()
 		ctx["faith"] = Names.of(faith) if faith != null else UiText.t("tip.none")
-		# 113：激活信仰现在的信力与阶（没激活 0 / 0）
-		ctx["faith_points"] = run.faith_power.points_of(faith.id) if faith != null and run.faith_power != null else 0
-		ctx["faith_tier"] = maxi(0, run.active_faith_tier()) if faith != null else 0
 		if not run.faith_defs.is_empty():
 			ctx["_faiths"] = run.faith_defs
 		ctx["difficulty"] = Names.of(run.difficulty) if run.difficulty != null and "display_name" in run.difficulty else UiText.t("tip.difficulty_default")

@@ -25,20 +25,15 @@ static func run_perks_and_altar_logic(t: TestCase) -> void:
 		t.check(false, "开局")
 		return
 	f.pick_spawn(run.map.entry_ids[0])
-	var sigil := Support.activate(run, &"charm_brute")
-	t.check(sigil != null and run.active_faith() != null and run.active_faith().id == &"brute", "放上蛮神的护符：激活蛮神")
-	t.eq(run.active_faith_tier(), 0, "0 级")
+	Support.follow(run, &"brute")
+	t.check(run.active_faith() != null and run.active_faith().id == &"brute", "奉蛮神（作者 2026-11-30 删了信物）")
 	var altar := AltarModule.of(run)     # 101：神坛与信仰级效果是一局的模块
 	t.not_null(altar, "默认清单里有神坛")
-	t.check(altar.perks().all(func(p): return p is BruteRagePerk or (p is SmitePerk and (p as SmitePerk).card != &"")), "0 级只有奉神即有的怒气和按牌给的神罚（388）")
+	t.eq(altar.perks().size(), run.active_faith().active_perks().size(), "作者 2026-11-30 删了信力等级：奉着就全部生效")
 	# 战斗的账喂进去（信仰重构 D：反击 2 + 低血打赢 2；372 起打赢那一份是通用经验值，不在神的账上）
-	var bdef := run.active_faith()
 	var got := run.faith_power.credit(&"battle", {"won": true, "dealt": {"physical": 60.0}, "taken": {"physical": 60.0}, "mechanic": {"brute_strike": 2, "low_hp_won": 1}})
 	t.eq(got, 4, "反击 2 + 低血打赢 2 = 4")
 	t.eq(run.faith_power.credit(&"vitality_change", {"delta": -1}), 0, "掉体力不再给（信仰重构 D）")
-	run.faith_power.add_points(&"brute", bdef.thresholds[0] - run.faith_power.points_of(&"brute"))
-	t.eq(run.active_faith_tier(), 1, "到第一道门槛：Lv.1")
-	t.check(run.faith_power.line().begins_with("蛮神 1 阶"), "HUD 一句：%s" % run.faith_power.line())
 	t.check(altar.perk(&"brute_rage") != null, "怒气生效")
 	var spec := run.compile_player()
 	var has_rule := false
@@ -47,14 +42,12 @@ static func run_perks_and_altar_logic(t: TestCase) -> void:
 			if e is BruteRage:
 				has_rule = true
 	t.check(has_rule, "编译出来的玩家带着怒气规则")
-	# 2 级：神坛献祭生命上限
-	run.faith_power.add_points(&"brute", bdef.thresholds[1] - run.faith_power.points_of(&"brute"))
-	t.eq(run.active_faith_tier(), 2, "到第二道门槛：Lv.2")
+	# 神坛献祭生命上限（奉着就有）
 	var actions: Array[FaithPerk] = []
 	for p in altar.actions():
 		if p is AltarSacrificeHpPerk:
 			actions.append(p)
-	t.check(actions.size() == 1, "神坛多一个特殊操作：献祭生命上限（祈求赐福 1 级就有）")
+	t.check(actions.size() == 1, "神坛有特殊操作：献祭生命上限")
 	t.check(not altar.is_open(), "没站在开着的神坛上：不能做")
 	altar.node = run.travel.current_id     # 假装神坛在脚下开着
 	t.check(altar.is_open(), "神坛开着")
@@ -95,10 +88,8 @@ static func run_perks_and_altar_logic(t: TestCase) -> void:
 	t.eq(run.effective_baseline().value_of(BattleStats.MAX_HP, 0.0), hp0 - 10.0, "两回都扣生命上限")
 	t.eq(AltarSacrificeHpPerk.buff_times(run), 1, "换信力不叠「能力」")
 	# 388：立即击败改成质变牌【神罚】给次数（不再是 3 级）
-	run.faith_power.add_points(&"brute", bdef.thresholds[2] - run.faith_power.points_of(&"brute"))
-	t.eq(run.active_faith_tier(), 3, "Lv.3")
 	var smite := altar.perk(&"smite")
-	t.check(smite != null and smite.prebattle_actions(run, &"battle").is_empty(), "没拿【神罚】：3 级也没有立即击败")
+	t.check(smite != null and smite.prebattle_actions(run, &"battle").is_empty(), "没拿【神罚】：没有立即击败")
 	LevelModule.of(run).taken["god_brute_smite"] = 1
 	t.check(smite.prebattle_actions(run, &"battle").size() == 1 and smite.prebattle_actions(run, &"elite").is_empty() and smite.prebattle_actions(run, &"boss").is_empty(), "拿了【神罚】：普通敌人能，精英、首领不能")
 	LevelModule.of(run).taken.erase("god_brute_smite")
@@ -122,12 +113,12 @@ static func run_perks_and_altar_logic(t: TestCase) -> void:
 	var defs := FaithDef.load_all()
 	var sun: FaithDef = defs[&"sun"]
 	# 信仰重构 D：日神换成「烈日」，附魔不再挂在日神身上；构件本身照旧验
-	t.check(sun.perks_at(0).any(func(p): return p is SunCyclePerk), "日神奉神即有烈日")
+	t.check(sun.active_perks().any(func(p): return p is SunCyclePerk), "日神奉神即有烈日")
 	t.check(not sun.perks.any(func(p): return p is EnchantWeaponsPerk), "日神不再带全武器附魔（不和烈日叠）")
 	var ench := EnchantWeaponsPerk.new()
 	# 105：祈祷攒的加成从「次数套公式填进 FireEnchant」变成标准轴 fire_damage 的层数（斐波那契）
 	var pray: AltarPrayFirePerk = null
-	for p in sun.perks_at(2):
+	for p in sun.active_perks():
 		if p is AltarPrayFirePerk:
 			pray = p
 	t.not_null(pray, "日神 2 级有祈祷")
@@ -161,7 +152,7 @@ static func run_perks_and_altar_logic(t: TestCase) -> void:
 	var regen0 := plain4.baseline.total_of(BattleStats.REGEN_HP)
 	var shield0 := plain4.baseline.total_of(BattleStats.MAX_ARMOR)
 	# 信仰重构 D：自然换成「生息」，回血、食物护甲、翻倍、加时回春不再挂在自然身上；构件本身照旧验
-	t.check(nature.perks_at(0).any(func(p): return p is NatureCyclePerk), "自然奉神即有枯萎与新生（388）")
+	t.check(nature.active_perks().any(func(p): return p is NatureCyclePerk), "自然奉神即有枯萎与新生（388）")
 	t.check(not nature.perks.any(func(p): return p is OvertimeRegenPerk or p is FoodArmorPerk or p is FoodDoublePerk), "旧的加时回春、食物护甲、翻倍摘掉了")
 	var input4 := CompileInput.of(run.effective_baseline())
 	FoodArmorPerk.new().compile_into(input4, run.board, run)
@@ -203,7 +194,7 @@ static func run_perks_and_altar_logic(t: TestCase) -> void:
 	var train: FaithPerk = null
 	var gift: FaithPerk = null
 	var reshape: FaithPerk = null
-	for p in earth.perks_at(3):
+	for p in earth.active_perks():
 		if p is AltarTrainBoardPerk:
 			train = p
 	# 11-26：大地换成「天地」，踩点赐物、改造此点不再挂在大地身上；构件本身照旧验
@@ -212,7 +203,7 @@ static func run_perks_and_altar_logic(t: TestCase) -> void:
 	reshape = AltarReshapeNodePerk.new()
 	reshape.types = [&"battle", &"elite", &"search", &"event", &"shop"] as Array[StringName]
 	t.check(train != null, "二阶锻炼还在（过渡，等等面积改形的样张）")
-	t.check(earth.perks_at(3).any(func(p): return p is EarthHeavenPerk), "大地有天地")
+	t.check(earth.active_perks().any(func(p): return p is EarthHeavenPerk), "大地有天地")
 	t.check(train.altar_apply(run, run.current_node()) != "", "锻炼")
 	t.check(run.board.size.y == rows0 + 1 and run.board.item_count() == count0, "棋盘多一行，东西原地不动")
 	var battle_node: MapNode = null
@@ -276,8 +267,8 @@ static func frame_altar_screen(t: TestCase, root: Window) -> void:
 	# 激活蛮神再来
 	run = flow.begin(c.chapter, kit, int(found["seed"]))
 	flow.pick_spawn(int(found["entry"]))
-	var sigil := Support.activate(run, &"charm_brute")
-	t.check(sigil != null and run.active_faith_id() == &"brute", "蛮神的护符上棋盘：蛮神")
+	Support.follow(run, &"brute")
+	t.check(run.active_faith_id() == &"brute", "奉蛮神")
 	t.check(flow.step_to(int(found["next"])), "走上休息点")
 	def = flow.last_payload.get("def", null)
 	var at := -1
@@ -300,7 +291,7 @@ static func frame_altar_screen(t: TestCase, root: Window) -> void:
 		game.queue_free()
 		Support.cleanup("altar")
 		return
-	t.check(screen.head_text().contains("蛮神") and screen.head_text().contains("0 阶"), "抬头：信仰与阶（%s）" % screen.head_text())
+	t.check(screen.head_text().contains("蛮神") and not screen.head_text().contains("阶"), "抬头：信仰名（作者 2026-11-30 删了阶）（%s）" % screen.head_text())
 	t.check(screen._offer_btn.disabled and screen.preview_text().contains("拖上台"), "台上没东西：献祭灰着")
 	var sword: ItemInstance = null
 	var nope: ItemInstance = null
@@ -345,10 +336,9 @@ static func frame_altar_screen(t: TestCase, root: Window) -> void:
 	AltarModule.of(run).node = here.id
 	t.check(flow.can_reopen() and flow.reopen_node(), "重开神坛")
 	t.eq(flow.screen, GameFlow.Screen.ALTAR, "→ 神坛屏")
-	# 升到 2 级：特殊操作出现；做了就关
-	run.faith_power.add_points(&"brute", 120)     # 372：第二道门槛 117
+	# 特殊操作：奉着就有（作者 2026-11-30 删了信力等级）；做了就关
 	screen = game.overlay()
-	t.check(screen != null and screen._action_btns.size() == 2, "Lv.2：特殊操作按钮随等级刷出来（祈求赐福 + 献祭生命上限，不用重开）")
+	t.check(screen != null and screen._action_btns.size() == 2, "特殊操作按钮：祈求赐福 + 献祭生命上限")
 	if screen != null and screen._action_btns.size() == 2:
 		t.check(screen._action_btns.all(func(b: Button) -> bool: return b is StoneChip and not b.toggle_mode), "乙 石刻：特殊操作是石签、点了就做（不切换）")
 		var picks: Array = screen._action_btns.filter(func(b: Button) -> bool: return b.has_meta("pick")).map(func(b: Button): return b.get_meta("pick"))

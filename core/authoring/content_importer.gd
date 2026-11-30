@@ -1339,12 +1339,7 @@ static func import_faith(data: Dictionary, ctx: Context, report: ImportReport) -
 		report.error("id", "id 里别带前缀或冒号：道具上的标签会自动写成 %s<id>" % FaithTags.PREFIX)
 	if def.display_name.strip_edges() == "":
 		report.error("display_name", "信仰得有名字")
-	# 信力（082）：阈值正数、非递减；行为非空、点数正
-	for i in def.thresholds.size():
-		if def.thresholds[i] < 1:
-			report.error("thresholds[%d]" % i, "阈值得是正数")
-		elif i > 0 and def.thresholds[i] < def.thresholds[i - 1]:
-			report.error("thresholds[%d]" % i, "阈值得非递减")
+	# 经验值行为（082）：行为非空、点数正
 	for i in def.deeds.size():
 		var d := def.deeds[i] as FaithDeed
 		if d == null:
@@ -1362,23 +1357,6 @@ static func import_faith(data: Dictionary, ctx: Context, report: ImportReport) -
 	return def
 
 
-## 104（作者定，架构文档 3.8）：每位神的信物里必然有一枚 **1 格护符** —— 批量导入完了检查：每个诸神信仰
-## 至少有一件 1 格、带 `faith_anchor` 的道具（新教是占位，不查）。只在上下文里道具与信仰都有时查
-static func validate_faith_charms(ctx: Context, report: ImportReport) -> void:
-	if ctx.items.is_empty() or ctx.faiths.is_empty():
-		return
-	for fid in ctx.faiths:
-		var faith := ctx.faiths[fid] as FaithDef
-		if faith == null or faith.camp == FaithDef.Camp.CHURCH:
-			continue
-		var found := false
-		for iid in ctx.items:
-			var item := ctx.items[iid] as ItemDef
-			if item != null and item.is_anchor() and item.faith_tag() == faith.tag() and ItemVolume.cells_of(item) == 1:
-				found = true
-				break
-		if not found:
-			report.error("faiths/%s" % fid, "%s 没有 1 格的信物护符（带 faith、%s、faith_anchor 的 1 格道具）—— 每位神的信物必然包含一枚" % [faith.display_name, faith.tag()])
 
 
 ## 208：耐久的 `broken_into` 得是一件 1 格的道具（换上去占原点那一格）—— 批量导入完了查，道具之间没有先后
@@ -1440,22 +1418,13 @@ static func _validate_item_faith(def: ItemDef, ctx: Context, report: ImportRepor
 		var fid := FaithTags.id_of_tag(objects[0])
 		if not ctx.faiths.has(fid):
 			report.error("tags", "没有登记过的信仰 '%s'（已知：%s）" % [fid, ", ".join(ctx.faiths.keys())])
-	# 信力解锁的功能（082）只对信仰道具有意义；阶从 1 起
+	# 赐福效果只对信仰道具有意义（作者 2026-11-30：不再分阶 / 按信力份数，奉着这位神就生效）
 	if not def.faith_bonuses.is_empty() and not def.has_faith():
-		report.error("faith_bonuses", "只有信仰道具才有按信力解锁的功能")
+		report.error("faith_bonuses", "只有信仰道具才有赐福效果")
 	for i in def.faith_bonuses.size():
 		var b := def.faith_bonuses[i] as FaithBonus
 		if b == null:
 			report.error("faith_bonuses[%d]" % i, "空的加成")
-		elif not _string_choices(b, "mode").has(b.mode):
-			# 111：可选值读 `@export_enum`，加一种方式只改 FaithBonus 那一行
-			report.error("faith_bonuses[%d].mode" % i, "生效方式只能是 %s" % " / ".join(_string_choices(b, "mode")))
-		elif b.mode == "tier" and b.tier < 1:
-			report.error("faith_bonuses[%d].tier" % i, "阶从 1 起")
-		elif b.mode == "tier" and _faith_tiers(def, ctx) > 0 and b.tier > _faith_tiers(def, ctx):
-			report.error("faith_bonuses[%d].tier" % i, "「%s」的信仰只有 %d 阶，写了第 %d 阶永远达不到" % [def.id, _faith_tiers(def, ctx), b.tier])
-		elif b.mode == "scaled" and b.per_points < 1:
-			report.error("faith_bonuses[%d].per_points" % i, "每份至少 1 信力")
 		elif b.mods.is_empty() and b.rules.is_empty():
 			report.error("faith_bonuses[%d]" % i, "加成得有修饰或规则")
 
@@ -1466,14 +1435,6 @@ static func _string_choices(owner: Object, key: String) -> Array[String]:
 		if String(prop["name"]) == key:
 			return ContentSchema.enum_options(prop)
 	return [] as Array[String]
-
-
-## 111：这件信仰道具所属信仰有几阶（阈值数）；不知道（单件导入、没登记）返回 0 = 不查
-static func _faith_tiers(def: ItemDef, ctx: Context) -> int:
-	if ctx == null or ctx.faiths.is_empty() or not def.has_faith():
-		return 0
-	var faith := ctx.faiths.get(FaithTags.id_of_tag(def.faith_tag()), null) as FaithDef
-	return faith.thresholds.size() if faith != null else 0
 
 
 ## 112：说明文本里引用的道具 / 敌人（`{item:id}` `{enemy:id}` `{item_stat:id:字段}`）得存在 —— 写错了当场报，
@@ -1908,7 +1869,7 @@ static func import_difficulty(data: Dictionary, ctx: Context, report: ImportRepo
 		elif not ctx.enemies.is_empty() and not ctx.enemies.has(StringName(String(eid))):
 			report.error("boss_upgrades.%s" % eid, "没有敌人 '%s'" % eid)
 	_validate_guard_core(def, ctx, report)     # 360 A12
-	for key in ["hunter_hp_percent", "hunter_damage_percent", "faith_threshold_percent", "countdown_percent", "hunter_chase_percent", "hunter_chase_window"]:     # 320 C、E
+	for key in ["hunter_hp_percent", "hunter_damage_percent", "countdown_percent", "hunter_chase_percent", "hunter_chase_window"]:     # 320 C、E
 		if int(def.get(key)) < 0:
 			report.error(key, "进阶只加不减：不能是负数")
 	for i in def.effects.size():

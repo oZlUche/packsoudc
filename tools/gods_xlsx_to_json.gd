@@ -2,7 +2,7 @@
 ##
 ##     "E:/Godot/..._console.exe" --headless --path . --script res://tools/gods_xlsx_to_json.gd
 ##
-## 只覆盖表里机器读的字段（阈值、行为、献祭、等级效果、神名与神话定位、转化概率），别的字段原样保留；规则见 [GodsTable]。
+## 只覆盖表里机器读的字段（行为、献祭、神赐效果、神名与神话定位、转化概率），别的字段原样保留；规则见 [GodsTable]。
 ## 表里有、仓库里没有的神会新建一份 JSON（名字取表里的「名称」）。按导出器格式写回，默认值不写。
 ## 表里任何一处有错就一份都不写（全有或全无，同 import_content）。`tools/test.sh` 会对照表与 JSON，忘跑这一步当场红
 extends CliTool

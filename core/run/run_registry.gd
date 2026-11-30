@@ -164,7 +164,6 @@ const FAITH_DEEDS := {
 ## 093：信仰级的效果（写在信仰上、按阶生效）
 const FAITH_PERKS := {
 	&"stat_mod": "res://core/run/faith/perks/stat_mod_perk.gd",
-	&"low_hp_empower": "res://core/run/faith/perks/low_hp_empower_perk.gd",
 	&"enchant_weapons": "res://core/run/faith/perks/enchant_weapons_perk.gd",
 	&"food_armor": "res://core/run/faith/perks/food_armor_perk.gd",
 	&"food_double": "res://core/run/faith/perks/food_double_perk.gd",
@@ -178,7 +177,6 @@ const FAITH_PERKS := {
 	&"extra_drop_by_node": "res://core/run/faith/perks/extra_drop_by_node_perk.gd",
 	&"gift_on_enter": "res://core/run/faith/perks/gift_on_enter_perk.gd",
 	&"overtime_regen": "res://core/run/faith/perks/overtime_regen_perk.gd",
-	&"undying": "res://core/run/faith/perks/undying_perk.gd",
 	&"altar_bless": "res://core/run/faith/perks/altar_bless_perk.gd",
 	&"skill_momentum": "res://core/run/faith/perks/skill_momentum_perk.gd",     # 信仰重构 C
 	&"hunt_dismantle": "res://core/run/faith/perks/hunt_dismantle_perk.gd",
