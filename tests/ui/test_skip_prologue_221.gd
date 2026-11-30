@@ -109,11 +109,11 @@ static func _check_meta(t: TestCase, _flow: GameFlow, m: MetaState, when: String
 	var kit := 0
 	for inst in m.warehouse.items():
 		var id := String((inst as ItemInstance).def.id)
-		if id in ["charm_brute", "charm_sun"]:
+		if id.begins_with("charm_"):
 			charms[id] = int(charms.get(id, 0)) + 1
 		else:
 			kit += 1
-	t.eq(charms, {}, "%s：仓库里没有信物（377：序章三删了，信物出征时才发）" % when)
+	t.eq(charms, {}, "%s：仓库里没有信物（作者 2026-11-30 删了信物）" % when)
 	t.check(kit > 0, "%s：开局那套也在仓库（%d 件）" % [when, kit])
 	t.check(m.briefing_seen.is_empty(), "%s：交代没看过（第一次出发前照弹）" % when)
 	t.check(not m.coach_seen.has("free_mode_map"), "%s：自由模式教练照旧会来" % when)

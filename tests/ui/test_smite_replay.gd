@@ -36,7 +36,7 @@ static func _case(t: TestCase, root: Window, type: StringName, option: StringNam
 	f.chapters = [ch] as Array[ChapterDef]
 	f.begin(ch, kit, int(found["seed"]))
 	f.pick_spawn(int(found["entry"]))
-	Support.activate(f.run, &"charm_brute")
+	Support.follow(f.run, &"brute")
 	var lv := LevelModule.of(f.run)
 	lv.taken["god_brute_smite"] = 1     # 388：立即击败是质变牌【神罚】
 	if type == &"elite":

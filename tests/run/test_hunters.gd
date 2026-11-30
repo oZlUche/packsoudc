@@ -194,10 +194,7 @@ static func run_engage_fight_flee(t: TestCase) -> void:
 	s.events.battle_finished.connect(func(_n: MapNode, _r: BattleResult, won: bool): fights.append(won))
 	# 猎手战不是节点类型：狩猎之神的信力按这一场战斗记（信仰重构 C：打赢 +6），不按脚下那个点
 	s.faith_defs = FaithDef.load_all()
-	var charm := ItemInstance.create(s.items.get_def(&"charm_hunt"))
-	s.storage.admit(charm)
-	t.check(InventoryService.transfer_auto(s.storage, charm.uid, s.board), "狩猎之神的护符上棋盘")
-	s.choose_starting_faith(&"hunt")     # 信仰重构 A：放上不自动改信
+	s.choose_starting_faith(&"hunt")     # 作者 2026-11-30 删了信物：选了就奉着
 	t.eq(s.active_faith_id(), &"hunt", "奉狩猎之神")
 	var faith_before := s.faith_power.points_of(&"hunt")
 	var vit_before := s.vitality.current

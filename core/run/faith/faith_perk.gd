@@ -1,6 +1,6 @@
-## 信仰级的效果（093，作者表的「1～5 级效果」）：写在信仰上、过了第 [member tier] 阶就生效，不属于某件道具（道具上的按阶功能仍是 [FaithBonus]）。
+## 信仰级的效果（093）：写在信仰上、奉着这位神就生效（作者 2026-11-30 删了信力等级），不属于某件道具（道具上的赐福效果是 [FaithBonus]）。
 ##
-## 构件：每一条效果一个子类、注册表（RunRegistry.FAITH_PERKS）一行；信仰文件里 `perks: [{"tier": 1, "type": "..."}]`。
+## 构件：每一条效果一个子类、注册表（RunRegistry.FAITH_PERKS）一行；信仰文件里 `perks: [{"type": "..."}]`。
 ## 基类给出几个**落点**的钩子，子类只重写自己用得到的那个；各系统在自己的点上问 [method RunState.faith_perks]：
 ## - 编译期 [method compile_into]：往编译器的入参 [CompileInput] 里放东西（加规则、改属性、加轴层数）
 ## - 神坛 [method altar_label] / [method altar_apply]：休息处神坛上的特殊操作（和献祭二选一，共用这一次机会；不占休息）
@@ -8,13 +8,9 @@
 ## - 踩上一个点 [method on_node_entered]
 ## - 掉落 [method modify_loot]
 ## - 战前准备屏 [method prebattle_actions] / [method prebattle_apply]
-##
-## 188 补充一（作者 2026-10-18）：数值可以「随信力」—— [method scaled]；界面的句子按某个信力值写（[method summary_for]）
 class_name FaithPerk
 extends Resource
 
-## 第几阶起生效（1 = 过了第一道阈值）
-@export var tier: int = 1
 ## 给界面的补充一句，接在字段生成的主句后面（104 第十节：不再覆盖主句）。
 ## 是 [TextTemplate] 模板：数要写成 `{字段名}`（[method params]），不写死
 @export var note: String = ""
@@ -34,24 +30,9 @@ func _summary() -> String:
 	return ""
 
 
-## 188 补充一：给信仰窗的一句 —— 按 [param def] 与信力 [param points] 写（随信力的数按它算；没到的级由调用方传那一级的阈值）。
-## 默认就是 [method describe]
-func summary_for(_def: FaithDef, _points: int) -> String:
+## 给信仰窗的一句（[param _def] 是这位神）。默认就是 [method describe]
+func summary_for(_def: FaithDef) -> String:
 	return describe()
-
-
-## 188 补充一：随信力的数 = [param base] + （信力 / [param step] 取整） × [param per]，不超过 [param cap]（cap ≤ 0 不封顶）
-static func scaled(points: int, base: float, step: int, per: float, cap: float) -> float:
-	@warning_ignore("integer_division")
-	var v := base + float(maxi(0, points) / maxi(1, step)) * per
-	return minf(v, cap) if cap > 0.0 else v
-
-
-## 这一局现在激活的信仰按多少经验值算阶（没有 0）
-static func points_now(run: RunState) -> int:
-	if run == null or run.faith_power == null or run.active_faith_id() == &"":
-		return 0
-	return run.faith_power.points_of(run.active_faith_id())
 
 
 ## [member note] 的占位符：自己的数值字段（[TextParams]）

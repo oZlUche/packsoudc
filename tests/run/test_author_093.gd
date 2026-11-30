@@ -27,7 +27,7 @@ static func _event(name: StringName, side: int, payload: Dictionary) -> BattleEv
 
 
 static func run_faith_files(t: TestCase) -> void:
-	t.begin("093 · 信仰文件：蛮神 / 日神 / 自然 / 大地各一份（旧的暴力 / 太阳与火合并改名），阈值、行为、献祭规矩、各级效果都从数据来；体积五档；蛮神的护符归蛮神")
+	t.begin("093 · 信仰文件：蛮神 / 日神 / 自然 / 大地各一份（旧的暴力 / 太阳与火合并改名），行为、献祭规矩、神赐效果都从数据来；体积五档；胫骨大棒归蛮神")
 	var defs := FaithDef.load_all()
 	for id in [&"brute", &"sun", &"nature", &"earth", &"hunt", &"skill", &"church"]:
 		t.check(defs.has(id), "有 %s" % id)
@@ -36,13 +36,12 @@ static func run_faith_files(t: TestCase) -> void:
 	var brute: FaithDef = defs.get(&"brute", null)
 	if brute == null:
 		return
-	t.eq(brute.thresholds, [42, 117, 217] as Array[int], "蛮神阈值 42 / 117 / 217（372：升 5 / 10 / 15 级的经验值）")
 	t.eq(brute.deeds.size(), 2, "两条增长方式（反击、低血打赢；372 起打赢是通用经验值）")
 	t.eq(brute.offerings.size(), 3, "三条献祭规矩（250：骨与血肉并成兽材）")
 	t.eq(brute.perks.size(), 4, "四条效果（388：怒气、祈求赐福、献祭生命上限、按【神罚】牌给次数的秒杀；阶的那几句改成了质变牌）")
 	var db := ItemDatabase.new()
 	db.load_dir()
-	t.eq(db.get_def(&"charm_brute").faith_tag(), &"faith:brute", "蛮神的护符归蛮神")
+	t.eq(db.get_def(&"tibia_violence").faith_tag(), &"faith:brute", "胫骨大棒归蛮神")
 	# 体积（档位 = 格子数查表，名字跟着序号）
 	t.eq(_grade(db.get_def(&"knife")), "小", "匕首 2 格：小")
 	t.eq(_grade(db.get_def(&"shortsword")), "小", "短剑 3 格：小")
@@ -195,124 +194,25 @@ static func run_undying(t: TestCase) -> void:
 	var ctx3 := BattleContext.create(plain, CombatantRuntime.from_spec(b, 1), rng)
 	DamageResolver.resolve(ctx3, DamagePacket.create(DamageTypes.PHYSICAL, StatMath.from_float(50.0), plain, 1, 0))
 	t.check(plain.dead and not plain.is_alive(), "没有不死：当场倒下")
-	# 信仰重构 D：蛮神不再带这一条（三阶的不屈定 3 秒，走怒气 perk），构件还在注册表里，这里验构件本身
-	var und := UndyingPerk.new()
-	var input := CompileInput.of(CombatantBaseline.with_hp(10.0))
-	und.compile_into(input, null, null)
-	var spec := BattleCompiler.compile(null, input)
-	t.eq(spec.undying_sec, 2.0, "编译后的单位带 undying_sec（带类型的字段，101 第 5 刀；105 之后经 CompileInput）；没有一局按 0 信力 = 2 秒（188 补充一：秒数随信力）")
-	t.eq((und as UndyingPerk).seconds_at(400), 10.0, "400 信力：2 + 8 × 1 = 10 秒")
 
 
 static func run_faith_call(t: TestCase) -> void:
-	t.begin("093 · 触发信仰：四枚护符（1 格、珍宝 + 信仰标签 + 流派标签；大地的是 1 格的包、局外也留）；事件链「祭坛 → 靠近 → 随机一位神 → 拿 / 不拿」；成组限量：每张图恰好一个、偏前期")
+	t.begin("093 → 作者 2026-11-30「删掉这个信物设计」：各神的护符和「触发信仰」（无名祭坛）事件都没了；老存档里的护符读档时丢掉；图上不再铺它")
 	var db := ItemDatabase.new()
 	db.load_dir()
-	var extra := {"brute": "", "sun": "fire", "nature": "nature", "earth": ""}     # 250：材质不是标签了（蛮神护符的骨是 material 字段）
-	for fid in ["brute", "sun", "nature", "earth"]:
-		var d := db.get_def(StringName("charm_" + fid))
-		t.check(d != null, "有 charm_%s" % fid)
-		if d == null:
-			continue
-		t.check(ItemVolume.cells_of(d) == 1 and d.tags.has(&"trinket") and d.faith_tag() == StringName("faith:" + fid), "%s：1 格、饰物、归 %s" % [d.display_name, fid])
-		if String(extra[fid]) != "":
-			t.check(d.tags.has(StringName(extra[fid])), "带流派标签 %s" % extra[fid])
-		if fid == "brute":     # 142：力量的符号并进来了 —— 开战血怒 + 相邻武器的增益槽
-			t.check(d.combat == null and d.faith_bonuses.size() == 1 and d.adjacency != null, "蛮神的护符带力量的符号那套：信力加成 + 增益槽")
-		else:
-			t.check(d.combat == null and d.faith_bonuses.is_empty(), "没有别的效果")
-		t.eq(d.is_bag, fid == "earth", "只有大地的是包")
-	t.check(MetaState.keeps(db.get_def(&"charm_earth")) and not MetaState.keeps(db.get_def(&"bag_small")), "大地的护符虽是包也留在局外；普通包不留")
-	# 事件链
 	var events := EventPlacer.load_all()
-	var root: EventDef = events.get(&"faith_call", null)
-	t.check(root != null and root.options.size() == 2, "「触发信仰」：靠近 / 离开")
-	if root != null:
-		var near := root.options[0] as EventOption
-		var rnd: NextEventRandom = null
-		for o in near.outcomes:
-			if o is NextEventRandom:
-				rnd = o
-		t.check(rnd != null and rnd.events.size() == 6, "靠近 → 从六位神里随机接一个（作者 2026-11-20：狩猎、技巧补上）")
-		var ctx := EventContext.new()
-		ctx.rng = RandomNumberGenerator.new()
-		ctx.rng.seed = 11
-		rnd.apply(ctx)
-		var first := ctx.next_event
-		ctx.rng.seed = 11
-		ctx.next_event = &""
-		rnd.apply(ctx)
-		t.check(String(first).begins_with("faith_call_") and ctx.next_event == first, "同一个随机数同一位神（%s）" % first)
 	for fid in ["brute", "sun", "nature", "earth", "hunt", "skill"]:
-		var ev: EventDef = events.get(StringName("faith_call_" + fid), null)
-		t.check(ev != null and ev.options.size() == 2, "有 faith_call_%s：拿 / 不拿" % fid)
-		if ev != null:
-			var gives := false
-			for o in (ev.options[0] as EventOption).outcomes:
-				if o is GiveItem and (o as GiveItem).item == StringName("charm_" + fid):
-					gives = true
-			t.check(gives and (ev.options[1] as EventOption).outcomes.is_empty(), "第一项给护符，第二项空手走")
-	# 成组限量的放置
+		var cid := StringName("charm_" + fid)
+		t.check(db.get_def(cid) == null, "%s 删了" % cid)
+		t.eq(IdAliases.RETIRED_ITEMS.get(cid, {}), {"drop": true}, "%s：老存档里读到就丢掉" % cid)
+		t.check(not events.has(StringName("faith_call_" + fid)), "faith_call_%s 删了" % fid)
+	t.check(not events.has(&"faith_call"), "「触发信仰」删了")
 	var c = NodeScreens._content()
 	var kit: LoadoutDef = NodeScreens._kit(c)
-	var depth_sum := 0.0
-	var maps := 0
-	for seed_ in range(1, 9):
+	for seed_ in range(1, 5):
 		var s := RunState.start(c.chapter, seed_, c.items, c.enemies, c.sets, kit.items)
 		if s == null:
 			continue
-		var event_nodes := 0
-		var calls: Array[int] = []
-		for id in s.map.node_ids():
-			var n := s.map.get_node(id)
-			if n.type == &"event":
-				event_nodes += 1
-			if String(n.content.get("event", "")) == "faith_call":
-				calls.append(id)
-		if event_nodes == 0:
-			continue
-		maps += 1
-		t.eq(calls.size(), 1, "种子 %d：恰好一个「触发信仰」" % seed_)
-		if calls.size() == 1:
-			var n := s.map.get_node(calls[0])
-			t.check(n.type == &"event" and String(n.content.get("event_group", "")) == "faith_call", "落在事件点上、记着组名")
-			depth_sum += float(EnemyPlacer.depths_of(s.map).get(calls[0], 0.0))
-	if maps > 0:
-		t.check(depth_sum / float(maps) < 0.5, "偏前期：平均深度 %.2f < 0.5" % (depth_sum / float(maps)))
-	# 走一遍：靠近 → 某位神 → 拿 → 护符到地上 → 放上棋盘激活那位神
-	var f := _flow(c)
-	var run := f.begin(c.chapter, kit, 2)
-	if run == null:
-		t.check(false, "开局")
-		return
-	f.pick_spawn(run.map.entry_ids[0])
-	var call_node: MapNode = null
-	for id in run.map.node_ids():
-		if String(run.map.get_node(id).content.get("event", "")) == "faith_call":
-			call_node = run.map.get_node(id)
-	if call_node == null:
-		t.check(true, "（这张图没有事件点，跳过走一遍）")
-		Support.cleanup("093")
-		return
-	run.events.handle(call_node)
-	t.check(run.events.pending_event() != null and run.events.pending_event().id == &"faith_call", "踩上：「触发信仰」")
-	t.check(f.choose_event(0), "靠近")
-	var god_ev := run.events.pending_event()
-	t.check(god_ev != null and String(god_ev.id).begins_with("faith_call_"), "→ 某位神的事件（%s）" % (String(god_ev.id) if god_ev != null else "?"))
-	if god_ev != null:
-		var fid := String(god_ev.id).trim_prefix("faith_call_")
-		var before := run.storage.item_count()
-		t.check(f.choose_event(0), "拿护符")
-		var charm: ItemInstance = null
-		for inst in run.storage.items():
-			if String((inst as ItemInstance).def.id) == "charm_" + fid:
-				charm = inst
-		t.check(run.storage.item_count() == before + 1 and charm != null, "护符到了地上")
-		if charm != null:
-			t.check(InventoryService.transfer_auto(run.storage, charm.uid, run.board), "放上棋盘")
-			t.eq(run.select_faith(StringName(fid)), "", "奉为主信仰（信仰重构 A：放上不自动改信）")
-			t.eq(String(run.active_faith_id()), fid, "激活了那位神")
-			if fid == "earth":
-				t.check(run.board.acts_as_bag(charm.def), "大地的护符在棋盘上是个包")
-	NodeScreens._settle(f)
-	Support.cleanup("093")
+		var calls := s.map.node_ids().filter(func(id: int) -> bool: return String(s.map.get_node(id).content.get("event", "")).begins_with("faith_call"))
+		t.eq(calls.size(), 0, "种子 %d：图上没有无名祭坛" % seed_)
+		s.dispose()

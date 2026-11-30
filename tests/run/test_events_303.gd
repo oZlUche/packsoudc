@@ -76,7 +76,6 @@ static func run_distribution(t: TestCase) -> void:
 			t.check(not (r["events"] as Dictionary).has(String(eid)), "%s 不出 %s" % [pair[0], eid])
 		for eid in pair[2] + NEW_COMMON:
 			t.check((r["events"] as Dictionary).has(String(eid)), "%s 出过 %s" % [pair[0], eid])
-		t.eq(int(r["faith_maps"]), int(r["maps"]), "%s 每张图都有信仰事件" % pair[0])
 
 
 static func run_cap_on_reveal(t: TestCase) -> void:

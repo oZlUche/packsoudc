@@ -160,7 +160,7 @@ static func enum_name(prop: Dictionary, value: int) -> Variant:
 static func enum_options(prop: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	if int(prop["hint"]) == PROPERTY_HINT_ENUM and int(prop["type"]) in [TYPE_STRING, TYPE_STRING_NAME]:
-		# 111：字符串枚举（`@export_enum("tier", "active", "scaled") var mode: String`）—— 值就是这些字符串本身，原样返回
+		# 111：字符串枚举（`@export_enum(...) var material: String` 这类）—— 值就是这些字符串本身，原样返回
 		for v in String(prop["hint_string"]).split(","):
 			out.append(v.strip_edges())
 		return out

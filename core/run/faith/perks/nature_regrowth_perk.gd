@@ -1,5 +1,5 @@
-## 信仰重构 D（交接方案 §6.3）：自然之神的战斗机制 —— 奉神即有（tier 0），按开战时的阶决定开到哪一层。
-## 信仰窗一阶一行：[member part] 0 = 基础（只有它编译），1～3 = 那一阶多出来的那句。二阶的食物件数编译时按棋盘数
+## 信仰重构 D（交接方案 §6.3）：自然之神的战斗机制 —— 奉神即有，各层全开（作者 2026-11-30 删了信力等级，原来按阶开层）。
+## 信仰窗一条一行：[member part] 0 = 基础（只有它编译），1～3 = 多出来的那句。食物件数编译时按棋盘数
 class_name NatureRegrowthPerk
 extends FaithPerk
 
@@ -15,14 +15,14 @@ extends FaithPerk
 @export var food_percent: int = 2
 @export var food_cap: int = 3
 @export var heal_mark: int = 10
-## 三阶：进加时的短时减伤（buff `nature_guard` 自己定时长与轴），这里只写说明用
+## 进加时的短时减伤（buff `nature_guard` 自己定时长与轴），这里只写说明用
 @export var guard_sec: float = 3.0
 
 
-func compile_into(input: CompileInput, board: GridInventory, run: RunState) -> void:
+func compile_into(input: CompileInput, board: GridInventory, _run: RunState) -> void:
 	if part != 0:
 		return
-	input.rules.append(rule_at(maxi(0, run.active_faith_tier()) if run != null else 0, food_on(board)))
+	input.rules.append(rule_at(food_on(board)))
 
 
 ## 棋盘上有效的食物几件（包、不参战、整件休眠的不算）
@@ -45,7 +45,7 @@ static func _counts(board: GridInventory, inst: ItemInstance, active_faith: Stri
 	return not FaithState.is_inert(inst.def, active_faith)
 
 
-func rule_at(at_tier: int, food: int = 0) -> AbilityRule:
+func rule_at(food: int = 0) -> AbilityRule:
 	var trig := FaithMechanicTrigger.new()
 	trig.events = [BattleEvent.RESOURCE_CHANGED, BattleEvent.DAMAGE, BattleEvent.OVERTIME_STACKED] as Array[StringName]
 	trig.pulse = true
@@ -53,7 +53,6 @@ func rule_at(at_tier: int, food: int = 0) -> AbilityRule:
 	cad.first_sec = first_sec
 	cad.every_sec = pulse_sec
 	var eff := NatureRegrowth.new()
-	eff.tier = at_tier
 	eff.pulse_percent = pulse_percent
 	eff.store_percent = store_percent
 	eff.cap_percent = cap_percent

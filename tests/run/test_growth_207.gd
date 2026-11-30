@@ -9,8 +9,8 @@ static func _seed_json() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://data/authoring/items/thorn_seed.json"))
 
 
-## 一局 + 换上一块 6×4 的作战棋盘：包 A（0,0）里放种子与纱布，包 B（2,0）里放自然之神的护符（让自然激活）
-static func _setup(c: TestSupport.Content, seed_id: StringName = &"thorn_seed", with_charm: bool = true) -> Dictionary:
+## 一局 + 换上一块 6×4 的作战棋盘：包 A（0,0）里放种子与纱布，包 B（2,0）空着；棋盘记上奉自然之神（作者 2026-11-30 删了信物）
+static func _setup(c: TestSupport.Content, seed_id: StringName = &"thorn_seed") -> Dictionary:
 	var s := CS._start(c, null)
 	if s == null:
 		return {}
@@ -23,13 +23,10 @@ static func _setup(c: TestSupport.Content, seed_id: StringName = &"thorn_seed", 
 	g.place(sd, Vector2i(0, 0), 0)
 	var other := ItemInstance.create(c.items.get_def(&"bandage"))
 	g.place(other, Vector2i(1, 1), 0)
-	var charm: ItemInstance = null
-	if with_charm:
-		charm = ItemInstance.create(c.items.get_def(&"charm_nature"))
-		g.place(charm, Vector2i(2, 0), 0)
+	g.select_faith(&"faith:nature")
 	s.board = g
 	GrowthModule.of(s).install(s)     # 换了棋盘：再装一次（幂等），接到新棋盘上
-	return {"run": s, "board": g, "seed": sd, "other": other, "charm": charm, "bag": bag_a, "bag_b": bag_b}
+	return {"run": s, "board": g, "seed": sd, "other": other, "bag": bag_a, "bag_b": bag_b}
 
 
 static func run_import_rules(t: TestCase) -> void:
@@ -159,12 +156,7 @@ static func run_dormant_and_bonus(t: TestCase) -> void:
 	t.check(g2.is_locked(sd2.uid), "茎叶：扎根")
 	var rules_lit := BattleCompiler.compile_board(g2).item_of(sd2.uid).rules.size()
 	t.check(rules_lit >= 1, "茎叶：有荆棘规则（%d 条）" % rules_lit)
-	g2.remove((f2["charm"] as ItemInstance).uid)
-	# 250：种子自己带 faith:nature，也是信物 —— 光拿走护符它照样维持自然的联系；信仰重构 A：放上日神护符、奉日神，自然才休眠
-	g2.select_faith(&"faith:nature")
-	var sun := ItemInstance.create(c.items.get_def(&"charm_sun"))
-	t.check(g2.place(sun, Vector2i(2, 0), 0), "放上日神护符")
-	t.eq(FaithState.active_id(g2), &"nature", "放上不改信：种子维持着自然的联系")
+	# 作者 2026-11-30 删了信物：改奉日神，自然的种子才休眠
 	g2.select_faith(&"faith:sun")
 	t.eq(FaithState.active_id(g2), &"sun", "奉日神，自然休眠")
 	s2.travel.clock.spend(10)
@@ -173,11 +165,9 @@ static func run_dormant_and_bonus(t: TestCase) -> void:
 	t.check(g2.is_locked(sd2.uid), "休眠：锁保留")
 	var dormant_spec := BattleCompiler.compile_board(g2)
 	t.check(dormant_spec.item_of(sd2.uid) == null or dormant_spec.item_of(sd2.uid).rules.is_empty(), "休眠：编译不带阶段加成")
-	g2.remove(sun.uid)
-	g2.place(ItemInstance.create(c.items.get_def(&"charm_nature")), Vector2i(2, 0), 0)
 	g2.select_faith(&"faith:nature")
 	s2.travel.clock.spend(6)
-	t.eq(GrowthProfile.stage_of(sd2), 2, "拿走日神、放回自然信物：接着长到绽放")
+	t.eq(GrowthProfile.stage_of(sd2), 2, "改回自然之神：接着长到绽放")
 
 
 static func run_reset_and_save(t: TestCase) -> void:

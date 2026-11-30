@@ -181,16 +181,6 @@
     "event_ward_recess": 1,
     "event_clock_oiler": 1
   },
-  "event_groups": {
-    "faith_call": {
-      "max_per_map": 1,
-      "early": true,
-      "chance": 1,
-      "events": {
-        "faith_call": 1
-      }
-    }
-  },
   "search_kinds": {
     "mine": {
       "tags": [

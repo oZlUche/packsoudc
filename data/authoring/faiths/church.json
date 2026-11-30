@@ -13,10 +13,6 @@
   "descriptions": {
     "en": "A one-god faith quietly backed by the Emperor, spreading among the faithless poor, slaves and traveling merchants. The concept isn't introduced yet; placeholder only."
   },
-  "thresholds": [
-    3,
-    8
-  ],
   "deeds": [
     {
       "type": "event_choice"
