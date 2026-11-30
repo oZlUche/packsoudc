@@ -54,5 +54,14 @@
     "wrapper_exit": 1,
     "diagnostic": "ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE"
   },
-  "note": "No expected-error whitelist changed. Existing resource/RID cleanup output is retained in external logs; green means repository tools/test.sh exit 0, not zero engine diagnostics."
+  "note": "No expected-error whitelist changed. Existing resource/RID cleanup output is retained in external logs; green means repository tools/test.sh exit 0, not zero engine diagnostics.",
+  "final_integration": {
+    "commit": "a09d245d39b2a3061ceb9d53708aad5f88e2feec",
+    "merged_upstream": "bc7b03739a3137bbb6ca33070bbfff0003de139f",
+    "assertions": 8629,
+    "suites": 130,
+    "duration_ms": 372071,
+    "wrapper_exit": 0,
+    "script_load_and_content_checks": "passed"
+  }
 }

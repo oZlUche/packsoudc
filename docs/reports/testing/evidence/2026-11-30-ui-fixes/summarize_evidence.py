@@ -61,6 +61,6 @@ checks.append({'foreground': '5a5145', 'background': 'cfc8b6', 'purpose': 'disab
 save('contrast.json', {'method': 'WCAG 2.x relative sRGB luminance; source full-intensity foreground, flat interior background; anti-aliased edge pixels excluded',
  'new_tip_screenshot': new_tip, 'sample_region': [866, 291, 1224, 545], 'dominant_colors': bg_sample,
  'checks': checks, 'limits': 'Targeted colors only; does not certify all game colors, gradients, disabled controls or every foreground/background combination.'})
-logs = ['delivery-full.log', 'delivery-ui.log', 'audit-final-focus.log', 'shops-final.log', 'rest-delivery.log', 'baseline-records.log', 'delivery-native.log', 'delivery-rest-native.log', 'layout-all-crops.log']
+logs = ['integration-ui.log', 'delivery-full.log', 'delivery-ui.log', 'audit-final-focus.log', 'shops-final.log', 'rest-delivery.log', 'baseline-records.log', 'delivery-native.log', 'delivery-rest-native.log', 'layout-all-crops.log']
 save('logs.json', {'directory': str(source), 'logs': [{'file': f, 'sha256': sha(source / f)} for f in logs]})
 print(json.dumps({'screenshots': len(files), 'pairs': len(pairs), 'pairs_with_content_changes': sum(p['content_changed_pixels'] > 0 for p in pairs)}, ensure_ascii=False))

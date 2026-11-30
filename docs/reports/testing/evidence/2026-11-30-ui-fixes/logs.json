@@ -2,6 +2,10 @@
   "directory": "/workspace/ui-fix-evidence/2026-11-30",
   "logs": [
     {
+      "file": "integration-ui.log",
+      "sha256": "33856d997ce9b574ae46d813bdff1cec79f8ee23945b656d59a5b15a70956907"
+    },
+    {
       "file": "delivery-full.log",
       "sha256": "e2fee3930c07c882876f49ff1cd76b47569bc09e7327e40a0816d446c64bd404"
     },
