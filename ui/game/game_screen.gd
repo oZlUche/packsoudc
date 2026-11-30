@@ -8,6 +8,7 @@ class_name GameScreen
 extends Control
 
 ## 主题尺寸变化后请求导演重建视图；不改变流程和存档。
+@warning_ignore("unused_signal")
 signal remake_requested(payload: Dictionary)
 
 const InventoryPanelScript := preload("res://ui/game/inventory_panel.gd")

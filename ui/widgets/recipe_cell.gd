@@ -147,7 +147,6 @@ func _draw() -> void:
 	var pr := plate_rect()
 	draw_rect(pr, PLATE if lit else PLATE_OFF)
 	draw_rect(pr.grow(-0.5), INK, false, 1.0)
-	var f := UiPalette.cjk_font_bold()
 	var room := pr.size.x - 8.0 * _k
 	var caption := name_paragraph(room)
 	caption.draw(get_canvas_item(), Vector2(pr.position.x + 4.0 * _k, pr.get_center().y - caption.get_size().y * 0.5), INK if lit else INK_OFF)
