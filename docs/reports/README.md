@@ -439,6 +439,7 @@
 | 418 | [Windows 一键无界面导出](418-windows-headless-export.md) | 工具 · Windows 导出 | 完成 |
 | 420 | [删掉信力等级与信物设计](420-remove-faith-ranks-and-anchors.md) | 已落实（作者 11-30）：437 件赐福道具改成奉神即生效、休眠留基础层；六枚护符与无名祭坛删掉，老档读到丢掉 |
 | 421 | [符文囊升传说，新增弱化版「刻符布袋」](421-rune-pouch-legendary-and-etched-bag.md) | 已落实（作者直接要求，按推荐默认值） |
+| 422 | [视频启发的三条优化方案：包内共鸣、图鉴可考、中招反应](422-video-inspired-optimisations.md) | 提议 · 无代码改动 | 等作者拍板 |
 
 ## 竞品与市场调查
 
