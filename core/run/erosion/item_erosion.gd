@@ -76,6 +76,22 @@ static func line(inst: ItemInstance) -> String:
 	return UiText.t("erosion.item_line") % [n, limit(inst)] if n > 0 else ""
 
 
+## 作者 11-30：这一局有没有道具侵蚀这回事 —— 侵蚀场里开着「侵蚀道具」（进阶九起），或者身上已有被侵蚀的道具。背包的「侵蚀」签只在这时出现
+static func in_play(run: RunState) -> bool:
+	if run == null:
+		return false
+	var field: ErosionField = run.travel.erosion if run.travel != null else null
+	if field != null and field.mechanic != null:
+		for e in field.mechanic.effects:
+			if e is ErodeItemLayer and (e as ErodeItemLayer).enabled:
+				return true
+	if run.board != null:
+		for inst in run.board.items():
+			if count(inst) > 0:
+				return true
+	return false
+
+
 ## 这一局有没有道具侵蚀、进这个点会不会侵蚀一件（地图浮窗预告用；按现在的侵蚀算）
 static func entry_warning(run: RunState, node: MapNode) -> String:
 	var field: ErosionField = run.travel.erosion if run != null and run.travel != null else null

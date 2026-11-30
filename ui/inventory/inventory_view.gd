@@ -108,11 +108,12 @@ var veiled: Dictionary = {}
 ## 264 §六：筛选（`func(item: ItemInstance) -> bool`）—— 给了就把不匹配的压灰（不挪位）；不给 = 都不压。持有方设，改了 queue_redraw
 var dim_filter: Callable = Callable()
 ## 局内界面布局方案 §6：查看方式 —— 普通（[constant VIEW_NORMAL]）/ 联动（[constant VIEW_LINKS]：所有道具之间真正点亮了的增益 / 受益 / 装载格，
-## 判据和平时停在一件上看的那套一样；没连上的压灰）/ 风险（[constant VIEW_RISK]：侵蚀了的写「侵蚀 n/满」、不参战的写「不参战」，其余压灰）。
+## 判据和平时停在一件上看的那套一样；没连上的压灰）/ 侵蚀（[constant VIEW_EROSION]：侵蚀了的写「侵蚀 n/满」，其余压灰；作者 11-30：原「风险」改名，不参战只在普通里压灰写字，
+## 签只在本局有道具侵蚀时出现 [method ItemErosion.in_play]）。
 ## 只改画法，不动道具、不改规则。持有方设
 const VIEW_NORMAL := &""
 const VIEW_LINKS := &"links"
-const VIEW_RISK := &"risk"
+const VIEW_EROSION := &"erosion"
 var view_mode: StringName = VIEW_NORMAL:
 	set(v):
 		view_mode = v
@@ -123,11 +124,11 @@ var _hover_cell := Vector2i(-1, -1)     # 274：鼠标停的格（出了棋盘 =
 const BAG_OUTLINE_WIDTH := 3.0
 var selected: Dictionary = {}
 const FILTERED_ART := Color(0.4, 0.4, 0.4, 0.55)
-## §6 风险：快毁了的那行字
-const RISK_COLOR := Color("e0574f")
-const RISK_PX := 15
-const RISK_PLATE := Color(0.08, 0.07, 0.06, 0.82)
-const RISK_PLATE_INK := Color("e8dcc4")
+## §6 侵蚀：快毁了的那行字
+const EROSION_COLOR := Color("e0574f")
+const EROSION_PX := 15
+const EROSION_PLATE := Color(0.08, 0.07, 0.06, 0.82)
+const EROSION_PLATE_INK := Color("e8dcc4")
 ## 314：拿起一件时能和它合成的那几件（uid → true，拖拽层设）：身上画一枚小锤；[member fuse_hot] 那件（确认窗开着时被压的那件）画亮的
 var fuse_marks: Dictionary = {}:
 	set(v):
@@ -723,8 +724,8 @@ func _draw() -> void:
 		# 2026-10-22（作者）：标了「不参战」的也压灰、写小字 —— 不然看不出这一场为什么没算它
 		var benched := item.is_benched()
 		var muted := dim_filter.is_valid() and not bool(dim_filter.call(item))
-		if view_mode == VIEW_RISK:
-			muted = muted or risk_note(item) == ""     # §6 风险：没风险的压灰
+		if view_mode == VIEW_EROSION:
+			muted = muted or erosion_note(item) == ""     # §6 侵蚀：没被侵蚀的压灰
 		elif view_mode == VIEW_LINKS:
 			muted = muted or not linked.has(item.uid)     # §6 联动：没连上的压灰
 		var body := ItemPainter.body_color(item.def, item.rarity())
@@ -743,18 +744,18 @@ func _draw() -> void:
 		var tint := FILTERED_ART if muted else (DORMANT_ART if (dormant or benched) else Color.WHITE)
 		var note := status_note(dormant, benched)
 		var note_color := COLOR_TEXT
-		if view_mode == VIEW_RISK and risk_note(item) != "":
-			note = risk_note(item)     # §6 风险：最要紧的那条（快毁了的侵蚀红字）
+		if view_mode == VIEW_EROSION and erosion_note(item) != "":
+			note = erosion_note(item)     # §6 侵蚀：最要紧的那条（快毁了的侵蚀红字）
 			tint = Color.WHITE
-			note_color = RISK_COLOR if risk_critical(item) else COLOR_TEXT
-		var risk_plate := view_mode == VIEW_RISK and risk_note(item) != ""
+			note_color = EROSION_COLOR if erosion_critical(item) else COLOR_TEXT
+		var erosion_plate := view_mode == VIEW_EROSION and erosion_note(item) != ""
 		if ItemPainter.draw_art(self, item.def, item.rotation, anchor, cell_px, tint * ItemPainter.runs_tint(item), Transform2D.IDENTITY, ItemPainter.variant_of(item)):
 			if earth_stones.has(item.uid):
 				ItemPainter.draw_role_mask(self, item.def, item.rotation, anchor, cell_px, EarthHeaven.STONE, tint, ItemPainter.variant_of(item))     # 419：基石
 			elif earth_roles.has(item.uid):
 				ItemPainter.draw_role_mask(self, item.def, item.rotation, anchor, cell_px, StringName(earth_roles[item.uid]), tint, ItemPainter.variant_of(item))     # 419
-			if risk_plate:
-				_draw_risk_plate(cells, anchor, note, note_color)
+			if erosion_plate:
+				_draw_erosion_plate(cells, anchor, note, note_color)
 			elif note != "" and _label_visible(item):
 				ItemPainter.draw_label(self, cells, anchor, cell_px, note, font, 13, note_color)
 		else:
@@ -1042,33 +1043,31 @@ func link_marks() -> Dictionary:
 	return {"marks": marks, "uids": uids}
 
 
-## §6 风险：这一件的风险一句（侵蚀写「侵蚀 n/满」，不参战写「不参战」，都有写侵蚀 —— 那个会永久损毁）；没有风险空串
-## §6 风险：压在道具图下沿正中的一块深色小牌（图上的细字看不清）
-func _draw_risk_plate(cells: Array[Vector2i], anchor: Vector2, text: String, color: Color) -> void:
+## §6 侵蚀：压在道具图下沿正中的一块深色小牌（图上的细字看不清）
+func _draw_erosion_plate(cells: Array[Vector2i], anchor: Vector2, text: String, color: Color) -> void:
 	var mx := Vector2i.ZERO
 	for c in cells:
 		mx = Vector2i(maxi(mx.x, c.x), maxi(mx.y, c.y))
 	var box := Vector2(mx.x + 1, mx.y + 1) * cell_px
 	var f := UiPalette.cjk_font()
-	var tw := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, RISK_PX).x
-	var h := float(RISK_PX) + 8.0
+	var tw := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, EROSION_PX).x
+	var h := float(EROSION_PX) + 8.0
 	var r := Rect2(anchor + Vector2((box.x - tw) * 0.5 - 6.0, box.y - h - 6.0), Vector2(tw + 12.0, h))
-	draw_rect(r, RISK_PLATE, true)
-	var base := r.position.y + (h + f.get_ascent(RISK_PX) - f.get_descent(RISK_PX)) * 0.5
-	draw_string(f, Vector2(r.position.x + 6.0, base), text, HORIZONTAL_ALIGNMENT_LEFT, -1, RISK_PX, color if color != COLOR_TEXT else RISK_PLATE_INK)
+	draw_rect(r, EROSION_PLATE, true)
+	var base := r.position.y + (h + f.get_ascent(EROSION_PX) - f.get_descent(EROSION_PX)) * 0.5
+	draw_string(f, Vector2(r.position.x + 6.0, base), text, HORIZONTAL_ALIGNMENT_LEFT, -1, EROSION_PX, color if color != COLOR_TEXT else EROSION_PLATE_INK)
 
 
-static func risk_note(item: ItemInstance) -> String:
+## §6 侵蚀：这一件写「侵蚀 n/满」；没被侵蚀空串
+static func erosion_note(item: ItemInstance) -> String:
 	if item == null:
 		return ""
 	var n := ItemErosion.count(item)
-	if n > 0:
-		return UiText.t("inv.risk_erosion") % [n, ItemErosion.limit(item)]
-	return UiText.t("inv.benched") if item.is_benched() else ""
+	return UiText.t("inv.erosion_count") % [n, ItemErosion.limit(item)] if n > 0 else ""
 
 
-## §6 风险：再侵蚀一次就永久损毁
-static func risk_critical(item: ItemInstance) -> bool:
+## §6 侵蚀：再侵蚀一次就永久损毁
+static func erosion_critical(item: ItemInstance) -> bool:
 	return item != null and ItemErosion.count(item) > 0 and ItemErosion.count(item) >= ItemErosion.limit(item) - 1
 
 

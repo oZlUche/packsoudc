@@ -11,3 +11,4 @@ display_names = {
 }
 order = 4
 tags = Array[StringName]([&"material"])
+staple_ids = Array[StringName]([&"iron_ore", &"copper_ingot", &"hardwood_plank", &"seasoned_timber", &"tanned_leather", &"beast_tail"])
