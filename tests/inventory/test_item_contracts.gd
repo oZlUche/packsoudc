@@ -73,6 +73,7 @@ static func _big_bag() -> ItemDef:
 static func _board() -> GridInventory:
 	var b := GridInventory.new(BOARD, 1, true)
 	b.place(ItemInstance.create(_big_bag()), Vector2i.ZERO, 0)
+	b.select_faith(&"")     # 作者 2026-11-30：不奉神 —— 量的是基础层（赐福效果奉神才有）
 	return b
 
 

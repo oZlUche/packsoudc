@@ -30,7 +30,6 @@ const PHALERA_AT := Vector2i(3, 2)
 ## 金阶 = 第 2 阶（军功攒到那一阶的门槛）
 const PHALERA_STAGE := 2
 const SUN := &"sun"
-const SUN_TIER := 3
 
 
 ## 全部木桩：{`流派/段号/种子` → 木桩}。[param brackets] 是段位表（第 k 段从第几步开始）
@@ -47,7 +46,7 @@ static func build(pool: EnemyPool, items: ItemDatabase, brackets: Array[int], ch
 	return out
 
 
-## 兵刃四路：{`变体/段号/种子` → 木桩}。[param faith] 是日神（取 [constant SUN_TIER] 阶以内的开战轴层数）
+## 兵刃四路：{`变体/段号/种子` → 木桩}。[param faith] 是日神（取它的开战轴层数）
 static func build_variants(pool: EnemyPool, items: ItemDatabase, brackets: Array[int], character: CharacterDef,
 		faith: FaithDef, seeds: int = SEEDS) -> Dictionary:
 	var drill: Array = []
@@ -58,7 +57,7 @@ static func build_variants(pool: EnemyPool, items: ItemDatabase, brackets: Array
 		drill = CalibrationRecorder.scoped_rows(ctx.scoped)
 	var sun := CompileInput.new()
 	if faith != null:
-		for p in faith.perks_at(SUN_TIER):
+		for p in faith.active_perks():
 			if p is AxisBoostPerk:
 				(p as AxisBoostPerk).compile_into(sun, null, null)
 	var axes := {}

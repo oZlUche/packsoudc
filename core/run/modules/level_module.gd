@@ -217,7 +217,7 @@ func _repick_mode() -> String:
 	return ""
 
 
-## 396【改信】（[method AltarModule] 那边换好信物、[member RunState.selected_faith] 已是新神后调）：拿掉 [param old_god] 的质变牌和基础牌，
+## 396【改信】（[method AltarModule] 那边 [member RunState.selected_faith] 已改成新神后调）：拿掉 [param old_god] 的质变牌和基础牌，
 ## 跟着旧神走的整局累积（[member god_state]）一起清掉；按原来的张数排队重选 —— 几张质变（升级版也算一张，作者 11-26 选 A；献祭换来的也算）就从新神的质变里选几次，
 ## 几张基础牌就从新神的基础牌里选几次，三选一连着选完。等级、经验、通用牌不动，已经给到手的道具不收回
 func convert_faith(old_god: StringName, _new_god: StringName) -> void:

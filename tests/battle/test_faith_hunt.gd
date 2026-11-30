@@ -13,12 +13,12 @@ static func _rng(s: int) -> RandomNumberGenerator:
 	return r
 
 
-static func _me(tier: int, cd: float = 0.5) -> CombatantSpec:
+static func _me(on: bool, cd: float = 0.5) -> CombatantSpec:
 	var b := GridInventory.new(Vector2i(4, 4), 1, false)
 	b.place(ItemInstance.create(Comp._weapon("t_bow", ["1"], 10.0, cd, ["weapon", "ranged"])), Vector2i(0, 0), 0)
 	var rules: Array[AbilityRule] = []
-	if tier >= 0:
-		rules.append(HuntDismantlePerk.new().rule_at(tier))
+	if on:
+		rules.append(HuntDismantlePerk.new().rule_at())
 	return BattleCompiler.compile_board(b, CombatantBaseline.with_hp(5000.0), [] as Array[StatModifier], rules)
 
 
@@ -49,19 +49,19 @@ static func _axis(res: BattleResult, axis: StringName) -> int:
 
 static func run_marks(t: TestCase) -> void:
 	t.begin("信仰重构 C · 拆解：推荐标记（会打人 → 攻击节奏；木桩 → 暴露）；开战写进战记")
-	var r := BattleSim.run(_me(1), _hitter(), _rng(1), 8.0)
+	var r := BattleSim.run(_me(true), _hitter(), _rng(1), 8.0)
 	var marks := _events(r, "hunt_mark")
 	t.eq(marks.size(), 1, "开战挑一次标记")
 	t.eq(String((marks[0] as BattleEvent).payload.get("arg", "")) if not marks.is_empty() else "", "hunt.mark_tempo", "会出手的对手：攻击节奏")
-	var dummy := BattleSim.run(_me(1), FX._spec(5000.0, []), _rng(1), 8.0)
+	var dummy := BattleSim.run(_me(true), FX._spec(5000.0, []), _rng(1), 8.0)
 	var m2 := _events(dummy, "hunt_mark")
 	t.eq(String((m2[0] as BattleEvent).payload.get("arg", "")) if not m2.is_empty() else "", "hunt.mark_exposed", "什么本事都没有的木桩：暴露（不会没得选）")
 	t.check(not UiText.t("log.hunt_mark").is_empty() and UiText.t("hunt.mark_tempo") != "hunt.mark_tempo", "战记那句与标记名都在字表里")
 
 
 static func run_points_and_stages(t: TestCase) -> void:
-	t.begin("信仰重构 C · 拆解：每半秒最多一点；一阶 3 点第一档 −10%；二阶 6 点第二档到 −20%；没到一阶只有一半")
-	var fast := BattleSim.run(_me(1, 0.25), _hitter(), _rng(2), 10.0)
+	t.begin("信仰重构 C · 拆解：每半秒最多一点；3 点第一档 −10%；6 点第二档到 −20%（不再分阶）")
+	var fast := BattleSim.run(_me(true, 0.25), _hitter(), _rng(2), 10.0)
 	var stacked := 0
 	var last_at := -999999
 	var too_close := false
@@ -73,17 +73,12 @@ static func run_points_and_stages(t: TestCase) -> void:
 				too_close = true
 			last_at = e.time
 	t.check(stacked > 0 and not too_close, "四分之一秒一下的弓：点数照样每半秒最多一点（%d 点，E 批从每秒缩短）" % stacked)
-	t.eq(_events(fast, "hunt_stage1").size(), 1, "一阶：到第一档一次")
-	t.eq(_events(fast, "hunt_stage2").size(), 0, "一阶没有第二档")
+	t.eq(_events(fast, "hunt_stage1").size(), 1, "到第一档一次")
+	t.eq(_events(fast, "hunt_stage2").size(), 1, "作者 2026-11-30 删了信力等级：第二档奉神就开")
 	var step := int(StatAxes.info(StatAxes.ATTACK_SPEED)["step"])
-	t.eq(_axis(fast, StatAxes.ATTACK_SPEED), -roundi(10.0 / step), "攻击节奏 −10%%：减速 %d 层" % roundi(10.0 / step))
-	var two := BattleSim.run(_me(2, 0.25), _hitter(), _rng(2), 10.0)
-	t.eq(_events(two, "hunt_stage2").size(), 1, "二阶：到第二档")
-	t.eq(_axis(two, StatAxes.ATTACK_SPEED), -roundi(20.0 / step), "第二档总计 −20%：多出来的那截才落")
-	var zero := BattleSim.run(_me(0, 0.25), _hitter(), _rng(2), 10.0)
-	t.eq(_axis(zero, StatAxes.ATTACK_SPEED), -maxi(1, roundi(5.0 / step)), "没到一阶：第一档只有一半")
-	var again := BattleSim.run(_me(2, 0.25), _hitter(), _rng(2), 10.0)
-	t.eq(again.log.size(), two.log.size(), "同种子同结果")
+	t.eq(_axis(fast, StatAxes.ATTACK_SPEED), -roundi(20.0 / step), "第二档总计 −20%：多出来的那截才落")
+	var again := BattleSim.run(_me(true, 0.25), _hitter(), _rng(2), 10.0)
+	t.eq(again.log.size(), fast.log.size(), "同种子同结果")
 
 
 static func run_loot_tier3(t: TestCase) -> void:

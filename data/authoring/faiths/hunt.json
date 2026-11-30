@@ -12,11 +12,6 @@
   "descriptions": {
     "en": "Not worshipped in the Empire's rites, but common hunters follow this god."
   },
-  "thresholds": [
-    42,
-    117,
-    217
-  ],
   "deeds": [
     {
       "type": "first_place",
@@ -46,8 +41,7 @@
   ],
   "perks": [
     {
-      "type": "hunt_dismantle",
-      "tier": 0
+      "type": "hunt_dismantle"
     },
     {
       "type": "hunt_dismantle",
@@ -55,13 +49,11 @@
     },
     {
       "type": "hunt_dismantle",
-      "part": 2,
-      "tier": 2
+      "part": 2
     },
     {
       "type": "hunt_dismantle",
-      "part": 3,
-      "tier": 3
+      "part": 3
     }
   ]
 }
