@@ -43,6 +43,10 @@
     },
     {
       "bag": "rune_pouch",
+      "weight": 0.15
+    },
+    {
+      "bag": "etched_rune_bag",
       "weight": 0.8
     },
     {
