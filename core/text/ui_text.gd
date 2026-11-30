@@ -402,9 +402,6 @@ const TEXT := {
 	"tip.effect": {"zh": "效果：%s", "en": "Effect: %s"},
 	"tip.broken_feed": {"zh": "（破碎：不再供给）", "en": " (broken: no longer feeds)"},
 	"tip.benched": {"zh": "不参战：这一场不算它（右键可改回）", "en": "Sitting this one out: not counted in this fight (right-click to undo)"},
-	"tip.anchor_current": {"zh": "当前信仰", "en": "your current Faith"},
-	"tip.anchor_foot": {"zh": "%s · %s", "en": "%s · %s"},     # 257：奉着的信物脚注「信物 · 当前信仰」
-	"tip.anchor_word": {"zh": "信物", "en": "Anchor"},
 	"tip.foot": {"zh": "%s%d　%s%d", "en": "%s%d   %s%d"},
 	"tip.set": {"zh": "　套装：%s", "en": "   Set: %s"},
 	"tip.weapon": {"zh": "每 [b]%s[/b] 秒造成 [b]%s[/b] 点%s", "en": "Every [b]%s[/b]s, deals [b]%s[/b] %s"},
@@ -610,17 +607,11 @@ const TEXT := {
 	"faith.blessed": {"zh": "赐福的道具", "en": "Blessed items"},
 	"faith.sources": {"zh": "经验值来源", "en": "XP sources"},
 	"faith.dormant": {"zh": "%d 件休眠", "en": "%d dormant"},
-	"faith.broken": {"zh": "联系中断", "en": "Connection lost"},
-	"faith.broken_missing": {"zh": "信物不在棋盘上", "en": "Anchor not on your board"},
-	"faith.broken_benched": {"zh": "信物标了不参战", "en": "Anchor is benched"},
-	"faith.points": {"zh": "经验值 %s%s", "en": "XP %s%s"},
-	"faith.max_rank": {"zh": "（满阶）", "en": " (max Rank)"},
 	"faith.perk_sep": {"zh": "；", "en": "; "},
 	"faith.offering": {"zh": "献祭", "en": "Offering"},
 	"faith.perks": {"zh": "神赐", "en": "Gifts"},     # 257：信仰窗四段的节名
 	"faith.items": {"zh": "赐福之物", "en": "Blessed items"},
 	"faith.offer_mult": {"zh": "×%s", "en": "×%s"},
-	"faith.share": {"zh": "，%s", "en": ", %s"},     # 257：赐福之物按经验值算份数的那半句
 	"faith.convert_when": {"zh": "每走一步", "en": "Each step"},
 	"faith.convert_gain": {"zh": "包里的道具各 %s%% 转为赐福版", "en": "each item in your pack: %s%% to turn blessed"},
 	# core/battle/stat_axes.gd（轴名不在这里：TABLE 的 pos_en / neg_en）
@@ -880,7 +871,7 @@ const TEXT := {
 	"pantheon.pick_title": {"zh": "这一局奉哪位神", "en": "Which god will you follow this run?"},
 	"pantheon.back": {"zh": "返回", "en": "Back"},
 	"arrive.ok": {"zh": "知道了", "en": "Got it"},
-	"arrive.pantheon": {"zh": "诸神的祭司们在营地边上立起了万神院。先到后勤的万神院页拜访一座神殿，下一局奉着这位神出征，打完就永久解锁；之后每次出征前可以选这一局奉哪位神：信物出征时自动放进背包，休息点的神坛、废墟里的无名祭坛也会出现。不选就是无信者。", "en": "The priests of the gods have raised the Senatus Panthei at the edge of camp. First visit a temple on the Senatus page under Logistics and follow that god on your next run; after that run the god is yours for good. Then, before each expedition, you can choose which god to follow this run: the god's Charm goes into your pack when you set out, and Altars at rest spots and nameless altars in the ruins begin to appear. Choose none and you go as the Faithless."},
+	"arrive.pantheon": {"zh": "诸神的祭司们在营地边上立起了万神院。先到后勤的万神院页拜访一座神殿，下一局奉着这位神出征，打完就永久解锁；之后每次出征前可以选这一局奉哪位神，休息点的神坛也会出现。不选就是无信者。", "en": "The priests of the gods have raised the Senatus Panthei at the edge of camp. First visit a temple on the Senatus page under Logistics and follow that god on your next run; after that run the god is yours for good. Then, before each expedition, you can choose which god to follow this run, and Altars at rest spots begin to appear. Choose none and you go as the Faithless."},
 	"pantheon.locked": {"zh": "在营地的万神院解锁这座神殿", "en": "Unlock this temple at the Senatus in camp"},
 	"pantheon.visiting": {"zh": "正在拜访%s：下一局奉着祂出征，胜负都算，打完就永久解锁", "en": "Visiting %s: follow this god next run; win or lose, the god is then yours"},     # 396 第十节
 	"pantheon.visiting_tip": {"zh": "拜访中：下一局奉着这位神出征", "en": "Visiting: follow this god on your next run"},
@@ -1096,10 +1087,10 @@ const TEXT := {
 	"altar.used": {"zh": "这个休息处的神坛已经用过了，关了", "en": "This altar has been used and is now closed"},
 	"altar.drag_hint": {"zh": "把祭品拖上台来", "en": "Drag offerings onto the table"},
 	"altar.used_short": {"zh": "用过了", "en": "Used"},
-	"altar.offer_line": {"zh": "%d 件 · 经验值 +%d（%d 阶 → %d 阶）", "en": "%d items · XP +%d (Rank %d → %d)"},
-	"altar.offer_line_one": {"zh": "%d 件 · 经验值 +%d（%d 阶 → %d 阶）", "en": "%d item · XP +%d (Rank %d → %d)"},
-	"altar.preview": {"zh": "献祭 %d 件：经验值 +%d（%d 阶 → %d 阶）", "en": "Offer %d items: XP +%d (Rank %d → %d)"},
-	"altar.preview_one": {"zh": "献祭 %d 件：经验值 +%d（%d 阶 → %d 阶）", "en": "Offer %d item: XP +%d (Rank %d → %d)"},
+	"altar.offer_line": {"zh": "%d 件 · 经验值 +%d", "en": "%d items · XP +%d"},
+	"altar.offer_line_one": {"zh": "%d 件 · 经验值 +%d", "en": "%d item · XP +%d"},
+	"altar.preview": {"zh": "献祭 %d 件：经验值 +%d", "en": "Offer %d items: XP +%d"},
+	"altar.preview_one": {"zh": "献祭 %d 件：经验值 +%d", "en": "Offer %d item: XP +%d"},
 	# ui/game/chest_screen.gd
 	"chest.idle": {"zh": "点击宝箱开锁", "en": "Click the chest to pick the lock"},
 	"chest.back": {"zh": "回地图", "en": "Back to map"},
@@ -1138,7 +1129,6 @@ const TEXT := {
 	# core/run/modules/altar_module.gd
 	"log.offered": {"zh": "献祭 %d 件，%s：经验值 +%d", "en": "Offered %d items to %s: XP +%d"},
 	"log.offered_one": {"zh": "献祭 %d 件，%s：经验值 +%d", "en": "Offered %d item to %s: XP +%d"},
-	"log.faith_tier_up": {"zh": "%s升到 Lv.%d", "en": "%s rose to Lv.%d"},
 	"log.list_sep": {"zh": "、", "en": ", "},
 	"log.blessed": {"zh": "%s的目光落在「%s」上：它成了「%s」", "en": "%s's gaze falls on %s: it is now %s"},
 	# core/run/shop_session.gd
@@ -1559,7 +1549,6 @@ const TEXT := {
 	"gloss.no_effect": {"zh": "（没有效果）", "en": "(no effect)"},
 	# —— 221 F5a：hud widgets ——
 	"hud.belt": {"zh": "腰带", "en": "Belt"},
-	"hud.faith_level": {"zh": "%d 阶", "en": "Rank %d"},     # faith widget: rank, points, " / next"
 	"hud.notice_extract_closed": {"zh": "有一个撤离点关闭了", "en": "An extraction point has closed"},     # countdown_module notice
 	# —— 221 F5a：encumbrance ——
 	"run.load_light": {"zh": "轻装", "en": "Light"},     # load level 0
@@ -1674,7 +1663,6 @@ const TEXT := {
 	"cond.faith_any": {"zh": "信仰", "en": "a Faith"},
 	"cond.quoted": {"zh": "「%s」", "en": "\"%s\""},
 	"cond.faith_active": {"zh": "需要激活%s", "en": "Needs %s active"},
-	"cond.faith_level": {"zh": "需要%s至少 %d 级", "en": "Needs %s at Lv.%d or higher"},
 	"cond.needs_named": {"zh": "需要「%s」", "en": "Needs \"%s\""},
 	"cond.needs_state": {"zh": "需要特定的状态", "en": "Needs a particular state"},
 	"cond.not_met": {"zh": "条件还没满足", "en": "Conditions not met yet"},
@@ -1703,7 +1691,6 @@ const TEXT := {
 	"outcome.belt_full": {"zh": "腰带满了，%s没放进去", "en": "Your Belt is full: %s didn't fit"},
 	"outcome.blessed": {"zh": "「%s」受了赐福，成了「%s」", "en": "\"%s\" was blessed and became \"%s\""},
 	# —— 221 F5a：faith ——
-	"faith.line": {"zh": "%s %d 阶", "en": "%s · Rank %d"},     # HUD / altar: name, level, points, " / next" or max
 	"faith.perk_note": {"zh": "%s　%s", "en": "%s %s"},     # perk sentence + author note
 	# —— 221 F5a：faith_deeds ——
 	"deed.cap": {"zh": "（每场最多 %d）", "en": " (max %d per battle)"},
@@ -1958,9 +1945,7 @@ const TEXT := {
 	"stamina.regen_row": {"zh": "%s　+%.1f / 秒", "en": "%s  +%.1f/s"},
 	"stamina.rest": {"zh": "其余 %d 件　%.1f / 秒", "en": "%d more  %.1f/s"},
 	"stat.no_regen": {"zh": "（不回复）", "en": " (no regen)"},
-	"bonus.gate_active": {"zh": "激活即", "en": "When active"},
-	"bonus.gate_scaled": {"zh": "每 %d 经验值一份%s", "en": "One share per %d XP%s"},
-	"bonus.gate_cap": {"zh": "，最多 %d 份", "en": ", max %d"},
+	"bonus.gate_active": {"zh": "信奉时", "en": "While devoted"},
 	# —— 221 F5a：run effects (core/run/effects) ——
 	"bonus.battle_reward": {"zh": "打赢的钱 ×%s", "en": "Coins from wins ×%s"},
 	"bonus.belt_slots": {"zh": "腰带 %+d 格", "en": "Belt slots %+d"},
@@ -2331,10 +2316,7 @@ const TEXT := {
 	"act.short": {"zh": "[coin_short]", "en": "[coin_short]"},
 	"act.take_back": {"zh": "取回", "en": "Take back"},
 	"forge.quick_none": {"zh": "铸炉不收这件", "en": "The forge doesn't take this"},
-	"act.anchor": {"zh": "奉为主信仰", "en": "Make main faith"},
-	"act.anchor_drop": {"zh": "不再奉神", "en": "Renounce faith"},
 	"act.faith_locked": {"zh": "现在不能改信", "en": "Can't change Faith right now"},
-	"act.faith_no_anchor": {"zh": "这位神的信物不在棋盘上", "en": "This god's Anchor isn't on your board"},
 	"act.faith_unknown": {"zh": "没有这位神", "en": "Unknown god"},
 	"act.bench": {"zh": "不参战", "en": "Sit this one out"},     # 2026-10-22
 	"act.bench_on": {"zh": "参战", "en": "Join the fight"},

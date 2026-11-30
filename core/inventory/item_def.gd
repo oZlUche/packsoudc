@@ -149,13 +149,7 @@ func is_blessed() -> bool:
 	return blessed_of != &""
 
 
-## 能激活信仰的信物：250（作者定）—— 带 `faith:<神>` 的那件就是信物（faith / faith_anchor 标签删了）。
-## 派生的赐福版（[method is_blessed]）不算：它们只跟着当前信仰生效或休眠（095）
-func is_anchor() -> bool:
-	return has_faith() and not is_blessed()
-
-
-## 144：这件东西在局里「起作用」—— 有战斗属性或规则、增益格、跨域效果、包体加成、信力加成，是包，或是信物 / 特殊道具。
+## 144：这件东西在局里「起作用」—— 有战斗属性或规则、增益格、跨域效果、包体加成、赐福效果，是包，或是特殊道具。
 ## 其余（素材、贵重品……）只有价值和重量。从定义算，不是标签：作者给材料加了 combat，它自己就算有效果
 func has_effect() -> bool:
 	if combat != null and (not combat.base_stats.is_empty() or not combat.rules.is_empty()):
@@ -164,7 +158,7 @@ func has_effect() -> bool:
 		return true
 	if not effects.is_empty() or not bag_mods.is_empty() or not faith_bonuses.is_empty() or growth != null:
 		return true
-	return is_anchor() or is_keepsake()
+	return is_keepsake()
 
 
 ## 信仰对象标签（`faith:violence`）；没有返回空
@@ -221,13 +215,13 @@ func bag_targets(item: ItemDef) -> bool:
 ## 掉落效果不再是套装专有。战斗效果请写在 combat.rules 里，它们需要扳机。
 @export var effects: Array[Effect] = []
 
-## 信力（报告 082）：信仰道具在信力过了第 n 阶之后多出来的功能（属性修饰、规则），只对带信仰标签的道具有意义。
-## 编译器按「信仰 → 现在第几阶」并入（[BattleCompiler.compile] 的 faith_tiers）
+## 赐福效果（作者 2026-11-30）：信仰道具奉着这位神才有的那一层（属性修饰、规则），只对带信仰标签的道具有意义。
+## 不信这位神时只停这一层，道具的基础层照常（[method FaithState.keeps_base_layer]）
 @export var faith_bonuses: Array[FaithBonus] = []
 ## 095：赐福版从哪件派生（空 = 不是派生的）
 @export var blessed_of: StringName = &""
 ## 087（作者定）：信仰道具**休眠**（别的信仰激活着）时还保不保留自己的战斗定义（`combat`：盾的固定减伤、武器本身的攻击力……
-## 这些是「通用效果」）。保留的只丢信力加成、邻接与套装；不保留 = 彻底失效（护符这类只靠信仰起作用的东西写 false）。
+## 这些是「通用效果」）。保留的只丢赐福效果、邻接与套装；不保留 = 彻底失效（护符这类只靠信仰起作用的东西写 false）。
 ## 没有 combat 的道具这个开关无意义（本来就没有通用效果）
 @export var dormant_keeps_combat: bool = true
 ## 091（作者定）：局外解锁 id（成就给的）；没解锁就不出现在搜索 / 掉落 / 商店 / 敌人的池里（[method ItemDatabase.ids] 拦），

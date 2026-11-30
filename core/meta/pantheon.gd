@@ -8,7 +8,7 @@
 ##   其余节点：40【重选】、60【跳过】（70 / 90 加次数）、50 改信（每局一次，[method AltarModule.convert_faith]）、75 神坛「赐福」；到来时声望 5（[member FactionDef.start_rep]）。
 ##   作者 11-25 20:34：解锁机会 0 点直接给，25 / 50 / 100 / 125 / 150 各一份引导委托；信神经验加成没有了。
 ## - 老档：原来能选的神直接算解锁（[method migrate_temples]）。
-## - 选神不要代价；出征时这位神的信物自动放进背包，局结束后不带回仓库。
+## - 选神不要代价；作者 2026-11-30 删了信物，出征不再发东西。
 class_name Pantheon
 extends RefCounted
 
@@ -22,6 +22,8 @@ const SERVICE_OPENING := &"opening_pick"
 const XP_BONUS := 0.10
 ## 局外旗标：老档的万神院迁移做过了（新档建档时就标上）
 const MIGRATED := &"pantheon_migrated"
+## 老档图鉴里各神信物的 id 前缀（作者 2026-11-30 删了信物，只给 [method migrate_legacy] 认老档）
+const LEGACY_CHARM_PREFIX := "charm_"
 ## 396：老档的神殿迁移做过了（新档建档时就标上）
 const TEMPLES_MIGRATED := &"pantheon_temples_migrated"
 ## 396：节点效果「多一次解锁神殿的机会」；委托上写 `grants: temple` 也算一次
@@ -215,24 +217,6 @@ static func choice(meta: MetaState) -> StringName:
 	return meta.pantheon_choice
 
 
-## 是不是万神院发的那种信物（各神那枚 `charm_<神>` 护符；种子、手写的赐福武器虽然也归神，不算）
-static func is_charm(def: ItemDef) -> bool:
-	return def != null and def.is_anchor() and String(def.id).begins_with("charm_")
-
-
-## 这位神的信物（1 格的那枚护符；先找 `charm_<神>`，没有再按标签找）
-static func charm_of(items: ItemDatabase, faith_id: StringName) -> ItemDef:
-	if items == null or faith_id == &"":
-		return null
-	var d := items.get_def(StringName("charm_" + String(faith_id)))
-	if d != null and d.is_anchor():
-		return d
-	var tag := FaithTags.tag_of(faith_id)
-	var ids := items.ids_where(func(x: ItemDef) -> bool: return x.is_anchor() and x.faith_tag() == tag and ItemVolume.cells_of(x) == 1)
-	Ids.sort(ids)
-	return items.get_def(ids[0]) if not ids.is_empty() else null
-
-
 ## 这一局的信仰开关（[member RunState.FAITH_INPUT]）：万神院到了才有信仰；经验加成、赐福看节点
 static func access(meta: MetaState) -> Dictionary:
 	var on := arrived(meta)
@@ -263,10 +247,10 @@ static func note_worship(meta: MetaState, faith_id: StringName) -> void:
 		meta.gods_worshipped.append(faith_id)
 
 
-## 老档（报告 377 第四节第 7 条）：通过过序章三、仓库里有信物、或者奉过神 —— 直接算万神院已到来（声望从 0 起），
-## 奉过的神（对局记录里奉过的、图鉴里点亮过信物的）全部能选；仓库与带回来的棋盘里的信物按价值折成金币。
-## 只做一次（[constant MIGRATED]）。返回 {"arrived": 这回算到了没有, "gods": 补进来的神, "refund": 折了多少钱}
-static func migrate_legacy(meta: MetaState, items: ItemDatabase, legacy_unlock: StringName = &"prologue3_done") -> Dictionary:
+## 老档（报告 377 第四节第 7 条）：通过过序章三、或者奉过神 —— 直接算万神院已到来（声望从 0 起），
+## 奉过的神（对局记录里奉过的、图鉴里点亮过信物的）全部能选。作者 2026-11-30 删了信物：老档里的信物读档时丢掉（[IdAliases]），不再折钱。
+## 只做一次（[constant MIGRATED]）。返回 {"arrived": 这回算到了没有, "gods": 补进来的神, "refund": 0（留着键，调用方照读）}
+static func migrate_legacy(meta: MetaState, _items: ItemDatabase, legacy_unlock: StringName = &"prologue3_done") -> Dictionary:
 	var out := {"arrived": false, "gods": [] as Array[StringName], "refund": 0}
 	if meta == null or meta.flag(MIGRATED) != 0:
 		return out
@@ -276,22 +260,13 @@ static func migrate_legacy(meta: MetaState, items: ItemDatabase, legacy_unlock: 
 		var fid := StringName(String((row.get("faith_top", {}) as Dictionary).get("id", ""))) if row.get("faith_top", null) is Dictionary else &""
 		if fid != &"" and not gods_seen.has(fid):
 			gods_seen.append(fid)
-	var charms: Array[ItemInstance] = []
-	for inst in meta.warehouse.items():
-		if is_charm((inst as ItemInstance).def):
-			charms.append(inst)
-	if meta.board != null:
-		for inst in meta.board.items():
-			if is_charm((inst as ItemInstance).def):
-				charms.append(inst)
-	if items != null:
-		for id in meta.codex:
-			var d := items.get_def(StringName(String(id)))
-			if is_charm(d) and int(meta.codex[id]) > 0:
-				var fid := FaithTags.id_of_tag(d.faith_tag())
-				if fid != &"" and not gods_seen.has(fid):
-					gods_seen.append(fid)
-	var legacy := meta.has_unlock(legacy_unlock) or not charms.is_empty() or not gods_seen.is_empty()
+	for id in meta.codex:     # 作者 2026-11-30 删了信物：图鉴里点亮过的 `charm_<神>` 只按 id 认，定义已经没了
+		var sid := String(id)
+		if sid.begins_with(LEGACY_CHARM_PREFIX) and int(meta.codex[id]) > 0:
+			var fid := IdAliases.faith(StringName(sid.substr(LEGACY_CHARM_PREFIX.length())))
+			if fid != &"" and not gods_seen.has(fid):
+				gods_seen.append(fid)
+	var legacy := meta.has_unlock(legacy_unlock) or not gods_seen.is_empty()
 	if not legacy:
 		return out
 	var f := faction()
@@ -302,10 +277,4 @@ static func migrate_legacy(meta: MetaState, items: ItemDatabase, legacy_unlock: 
 		if not meta.gods_worshipped.has(fid):
 			meta.gods_worshipped.append(fid)
 			(out["gods"] as Array[StringName]).append(fid)
-	for inst in charms:
-		var v := ItemValue.of(inst.def)
-		if meta.warehouse.remove(inst.uid) == null and meta.board != null:
-			meta.board.remove(inst.uid)
-		meta.funds += v
-		out["refund"] = int(out["refund"]) + v
 	return out

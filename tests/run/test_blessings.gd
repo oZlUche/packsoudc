@@ -18,57 +18,41 @@ static func run_variants_and_modes(t: TestCase) -> void:
 	var sb := db.get_def(&"shortsword_brute")
 	t.check(sb != null, "短剑有蛮神赐福版（武器）")
 	if sb != null:
-		t.check(sb.display_name.begins_with("蛮神赐福的") and sb.has_faith() and sb.faith_tag() == &"faith:brute" and sb.is_blessed() and not sb.is_anchor(), "名字前缀、faith:brute、赐福版、不是信物")
+		t.check(sb.display_name.begins_with("蛮神赐福的") and sb.has_faith() and sb.faith_tag() == &"faith:brute" and sb.is_blessed(), "名字前缀、faith:brute、赐福版")
 		t.eq(sb.blessed_of, &"shortsword", "记着从哪件派生")
 		t.eq(sb.rarity, db.get_def(&"shortsword").rarity + 1, "稀有度 +1")
 		t.check(sb.tags.has(&"weapon") and sb.material == "metal" and sb.combat != null, "原来的标签、材质与战斗定义都在")
-		t.eq(sb.faith_bonuses.size(), 2, "带着模板的两条功能")
+		t.eq(sb.faith_bonuses.size(), 1, "带着模板的赐福效果（作者 2026-11-30 起合成一条）")
 	t.check(db.get_def(&"shortsword_sun") != null, "短剑也有日神版（250：日神赐福模板 = 武器 / 防具 / 盾）")
 	t.check(db.get_def(&"plate_cuirass_earth") != null and db.get_def(&"plate_cuirass_nature") != null, "板甲：大地（≥ 5 格）与自然（防具）")
-	t.check(db.get_def(&"ration_brute") == null and db.get_def(&"charm_brute_sun") == null and db.get_def(&"bag_small_earth") == null, "口粮不是武器、护符本来就是信仰道具、包 —— 都不派生")
+	t.check(db.get_def(&"ration_brute") == null and db.get_def(&"tibia_violence_sun") == null and db.get_def(&"bag_small_earth") == null, "口粮不是武器、胫骨大棒本来就是信仰道具、包 —— 都不派生")
 	var in_pool := false
 	for id in db.ids():
 		if db.get_def(id).is_blessed():
 			in_pool = true
 	t.check(not in_pool and db.all_ids().has(&"shortsword_brute"), "赐福版不进生成池（搜索 / 掉落 / 商店 / 敌人），但库里有")
-	# 只有信物能激活
+	# 作者 2026-11-30 删了信物：信仰只看选择
 	var b := GridInventory.new(Vector2i(8, 6), 1, false)
+	b.select_faith(&"")
 	var sword := ItemInstance.create(sb)
 	t.check(b.try_add(sword, true), "放上赐福短剑")
-	t.eq(FaithState.active_id(b), &"", "赐福的武器不激活信仰")
-	var charm := ItemInstance.create(db.get_def(&"charm_sun"))
-	t.check(b.try_add(charm, true), "放上日神的护符")
-	t.eq(FaithState.anchor_tags(b), [&"faith:sun"] as Array[StringName], "护符是信物（赐福短剑不是）：只能奉日神")
+	t.eq(FaithState.active_id(b), &"", "放上归神的东西不自动奉神")
 	b.select_faith(&"faith:sun")
 	t.eq(FaithState.active_id(b), &"sun", "奉日神")
 	t.check(FaithState.is_dormant(sb, FaithState.active_tag(b)), "蛮神赐福的短剑在日神下休眠（留通用效果）")
-	var sigil := TestSupport.put_apart(b, db.get_def(&"charm_brute"), [sword])
-	t.not_null(sigil, "再放蛮神的护符（142：放远一点，别让它的增益槽碰到短剑）")
-	t.eq(FaithState.active_id(b), &"sun", "信仰重构 A：后放的信物不抢信仰")
 	b.select_faith(&"faith:brute")
 	t.eq(FaithState.active_id(b), &"brute", "奉蛮神")
-	# 三种生效方式
+	# 作者 2026-11-30：赐福效果不再分阶，奉着这位神就全部生效
 	var fb := FaithBonus.new()
-	fb.mode = "tier"
-	fb.tier = 2
-	t.check(fb.times_for(1, 999) == 0 and fb.times_for(2, 0) == 1, "tier：过了第 2 阶才生效")
-	fb.mode = "active"
-	t.eq(fb.times_for(0, 0), 1, "active：激活即一份")
-	fb.mode = "scaled"
-	fb.per_points = 50
-	t.eq(fb.times_for(0, 120), 2, "scaled：120 信力 = 2 份")
-	fb.max_shares = 1
-	t.eq(fb.times_for(0, 120), 1, "最多 1 份")
-	t.check(fb.gate_text().contains("每 50 经验值"), "说明文字：%s" % fb.gate_text())
-	# 编译：激活即 +10%、每 50 信力 +1（最多 6）
+	t.check(fb.gate_text() == UiText.t("bonus.gate_active"), "说明文字只有「信奉时」：%s" % fb.gate_text())
+	# 编译：奉蛮神时 +10% 与平的 +6 一起给
 	var base_dmg := float(db.get_def(&"shortsword").combat.base_stats.get("damage", 0.0))     # 原件的伤害；乘区先乘、平的后加
-	var tag := &"faith:brute"
-	var d0 := _dmg(BattleCompiler.compile_board(b, null, [] as Array[StatModifier], [] as Array[AbilityRule], {tag: 0}, {tag: 0}), sword.uid)
-	t.check(absf(d0 - base_dmg * 1.1) < 0.01, "0 阶 0 点：激活即 +10%%（%.2f → %.2f）" % [base_dmg, d0])
-	var d120 := _dmg(BattleCompiler.compile_board(b, null, [] as Array[StatModifier], [] as Array[AbilityRule], {tag: 1}, {tag: 120}), sword.uid)
-	t.check(absf(d120 - (base_dmg * 1.1 + 2.0)) < 0.01, "120 点：再 +2 平的（%.2f）" % d120)
-	var d999 := _dmg(BattleCompiler.compile_board(b, null, [] as Array[StatModifier], [] as Array[AbilityRule], {tag: 4}, {tag: 9999}), sword.uid)
-	t.check(absf(d999 - (base_dmg * 1.1 + 6.0)) < 0.01, "9999 点：最多 6 份（%.2f）" % d999)
+	var d0 := _dmg(BattleCompiler.compile_board(b), sword.uid)
+	t.check(absf(d0 - (base_dmg * 1.1 + 6.0)) < 0.01, "奉蛮神：+10%% 与 +6（%.2f → %.2f）" % [base_dmg, d0])
+	b.select_faith(&"faith:sun")
+	var d_off := _dmg(BattleCompiler.compile_board(b), sword.uid)
+	t.check(absf(d_off - base_dmg) < 0.01, "改奉日神：赐福效果停了，基础伤害照旧（%.2f）" % d_off)
+	b.select_faith(&"faith:brute")
 	# 献祭双倍
 	var brute: FaithDef = faiths[&"brute"]
 	t.eq(brute.offering_value(sb), 2 * roundi(pow(2.0, float(sb.rarity)) * 2.0), "蛮神赐福的短剑献给蛮神：(2^2 × 2) × 2 = 16")
@@ -95,10 +79,7 @@ static func run_blessing_paths(t: TestCase) -> void:
 	var none := Blessings.substitute([&"shortsword"] as Array[StringName], db, &"", run.faith_defs.keys(), 0.0, 1.0, rng)
 	t.eq(none[0], &"shortsword", "概率 0：不换")
 	# 激活蛮神
-	var charm := ItemInstance.create(db.get_def(&"charm_brute"))
-	run.storage.admit(charm)
-	t.check(InventoryService.transfer_auto(run.storage, charm.uid, run.board), "护符上棋盘")
-	run.choose_starting_faith(&"brute")     # 信仰重构 A：放上不自动改信
+	run.choose_starting_faith(&"brute")     # 作者 2026-11-30 删了信物：选了就奉着
 	t.eq(run.active_faith_id(), &"brute", "奉蛮神")
 	var altar := AltarModule.of(run)     # 101：赐福与神坛是一局的模块
 	var active := altar.bless_substitute([&"shortsword", &"longbow"] as Array[StringName], 0.0, 1.0, rng)
@@ -107,7 +88,6 @@ static func run_blessing_paths(t: TestCase) -> void:
 	# 包内转化：把蛮神的定义复制一份、转化概率 1
 	var brute := (run.faith_defs[&"brute"] as FaithDef).duplicate() as FaithDef
 	brute.convert_chance = 1.0
-	brute.convert_per_tier = 0.0
 	run.faith_defs[&"brute"] = brute
 	var weapons: Array = []
 	for inst in run.board.items():
@@ -207,8 +187,8 @@ static func frame_codex_variants(t: TestCase, root: Window) -> void:
 	t.check(not screen.variants_open(), "关掉了")
 	var plain: CodexTile = null
 	for tile in screen.codex_tiles():
-		if tile.def.id == &"charm_brute":
+		if tile.def.id == &"tibia_violence":
 			plain = tile
-	t.check(plain != null and plain.variant_count() == 0, "护符本来就是信仰道具、没有异体：普通一格")
+	t.check(plain != null and plain.variant_count() == 0, "胫骨大棒本来就是信仰道具、没有异体：普通一格")
 	screen.queue_free()
 	Support.cleanup("095")

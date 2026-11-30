@@ -260,7 +260,7 @@ func use_altar(node: MapNode) -> void:
 func settle_rest(node: MapNode) -> void:
 	if node == null or NodeEvents.effective_type(node) != &"rest":
 		return
-	var altar_done := rest_part_used(node, &"altar") or hooks.faith_tier() < 0
+	var altar_done := rest_part_used(node, &"altar") or not hooks.has_faith()
 	if rest_part_used(node, &"rest") and altar_done:
 		_visited(node)
 
