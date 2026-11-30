@@ -47,6 +47,19 @@ static func frame_walk_through_visited(t: TestCase, root: Window) -> void:
 	run.map.get_node(a).state = MapNode.State.VISITED
 	var path: Array[int] = map.walk_path(b)
 	t.eq(path, [a, b] as Array[int], "中间走过了：两步，终点是新点")
+	# 作者 11-30：悬停这样的点 = 整条连走路线加粗描边；隔壁不画
+	var view: MapView = map._view
+	t.eq(map.hover_trail(a), [] as Array[int], "悬停隔壁：不画连走路线")
+	view._hover_id = b
+	map._on_node_hovered(b)
+	t.eq(view.hover_trail, [start, a, b] as Array[int], "悬停两步远的点：路线是 脚下 → 中间 → 终点")
+	t.check(view.trail_shown(), "这一帧画出来")
+	view.queue_redraw()
+	view._hover_id = a
+	t.check(not view.trail_shown(), "鼠标移开（悬停的不是终点）就不画")
+	view._hover_id = b
+	map._on_node_hovered(-1)
+	t.eq(view.hover_trail, [] as Array[int], "离开点：路线清掉")
 	var clock := run.travel.clock.total
 	t.check(map.walk_to(b), "动身了")
 	t.check(run.travel.current_id == b or flow.screen != GameFlow.Screen.MAP, "走到了，或路上弹出事停下")

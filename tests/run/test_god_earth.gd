@@ -228,7 +228,7 @@ static func run_batch_two(t: TestCase) -> void:
 
 
 static func run_batch_three(t: TestCase) -> void:
-	t.begin("大地之神 · 第三批：密道给穿行（3 步之内直接去）、驻扎给扎营（脚下变休息点）、压缩成大地结晶（按价值几个、能叠）、提炼加价值和重量")
+	t.begin("大地之神 · 第三批：密道给穿行（3 个点距离之内直接去，不用有路）、驻扎给扎营（脚下变休息点）、压缩成大地结晶（按价值几个、能叠）、提炼加价值和重量")
 	var run := G._start(76, &"earth")
 	var lv := LevelModule.of(run)
 	var belt := BeltModule.of(run)
@@ -253,14 +253,52 @@ static func run_batch_three(t: TestCase) -> void:
 	t.eq(belt.use(&"earth_walk"), "", "能用")
 	t.check(EarthHeavenPerk.walk_armed(run), "备好了一次")
 	t.check(belt.can_use(&"earth_walk") != "" , "一次只备一回")
-	var targets := EarthHeavenPerk.walk_targets(run)
+	# 作者 11-30：三个点的距离、中间不用有路 —— 坐标由地图屏从布局注入（单位 = 一环 / 一层的间距）
+	var fallback := EarthHeavenPerk.walk_targets(run)
 	var dist := MapNavigator.distance_map(run.map, run.travel.current_id)
+	for id in fallback:
+		t.check(int(dist.get(id, 99)) <= 3, "没注入坐标（无头）退回步数：都在 3 步之内（点 %d）" % id)
+	var layout := MapLayout.for_graph(run.map)
+	t.check(layout != null, "这张图有布局")
+	var unit := {}
+	if layout != null:
+		var px := layout.positions(run.map, Rect2(Vector2.ZERO, layout.canvas_size(run.map)))
+		for id in px:
+			unit[id] = Vector2(px[id]) / RingLayoutBase.RING_STEP
+	run.map_positions = unit
+	var here_id := run.travel.current_id
+	var origin := Vector2(unit.get(here_id, Vector2.ZERO))
+	var targets := EarthHeavenPerk.walk_targets(run)
+	var expect: Array[int] = []
+	for id in run.map.node_ids():
+		if id != here_id and unit.has(id) and origin.distance_to(Vector2(unit[id])) <= 3.02:
+			expect.append(id)
+	expect.sort()
+	t.eq(targets, expect, "能去的 = 地图上 3 个点距离之内的全部点（不看路）")
 	var far := -1
 	for id in targets:
-		t.check(int(dist.get(id, 99)) <= 3, "都在 3 步之内（点 %d：%s 步）" % [id, dist.get(id, "-")])
 		if int(dist.get(id, 0)) >= 2:
 			far = id
 	t.check(far >= 0, "有不相邻的点能去")
+	# 造一份坐标：一个隔着很多步的点就在旁边、一个相邻的点放到 4 个点外 —— 只看距离不看路
+	var fake := unit.duplicate()
+	var remote := -1
+	var steps_far := 0
+	for id in dist:
+		if int(dist[id]) > steps_far:
+			steps_far = int(dist[id])
+			remote = int(id)
+	var nb := run.map.neighbors(here_id)
+	if remote >= 0 and steps_far > 3 and not nb.is_empty():
+		fake[remote] = origin + Vector2(2.9, 0)
+		fake[nb[0]] = origin + Vector2(0, 4.0)
+		run.map_positions = fake
+		var ft := EarthHeavenPerk.walk_targets(run)
+		t.check(ft.has(remote), "离着 %d 步、但就在 3 个点距离内的点能去（中间没路也行）" % steps_far)
+		t.check(not ft.has(nb[0]), "有路相连、但在 4 个点外的点不能去")
+		run.map_positions = unit
+	else:
+		t.check(false, "图上有 3 步以外的点、脚下有邻居（造坐标用）")
 	if far >= 0:
 		t.check(EarthHeavenPerk.walk_to(run, far), "传过去了")
 		t.eq(run.travel.current_id, far, "人在那个点上")
@@ -286,12 +324,12 @@ static func run_batch_three(t: TestCase) -> void:
 		run.dispose()
 		return
 	var home := _home(run, c)
-	t.eq([c.stack_count(), ItemValue.of_instance(c), ItemWeight.of_in(c, home)], [n, 5 * n, 5 * n], "一个价值 5、重量 5，一摞乘个数")
+	t.eq([c.stack_count(), ItemValue.of_instance(c), ItemWeight.of_in(c, home)], [n, 5 * n, n], "一个价值 5、重量 1，一摞乘个数")
 	t.check(not EarthHeavenPerk.can_compress(run, c), "结晶不能再压")
 	# 提炼
 	lv.taken["god_earth_refine"] = 1
 	EarthHeavenPerk.on_pick(lv, &"god_earth_refine")
-	t.eq([ItemValue.of_instance(c), ItemWeight.of_in(c, home)], [6 * n, 6 * n], "提炼：每个价值、重量 +1")
+	t.eq([ItemValue.of_instance(c), ItemWeight.of_in(c, home)], [6 * n, 2 * n], "提炼：每个价值、重量 +1")
 	# 叠
 	var more := EarthHeavenPerk.compress(run, [ItemInstance.create(src.def)])
 	var more_home := _home(run, more)
