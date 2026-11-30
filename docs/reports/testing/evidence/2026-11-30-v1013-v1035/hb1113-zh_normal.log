@@ -1,0 +1,98 @@
+HB1113 测试辅助：我方生命 10000（保证打赢、不中途死）
+HB1113 地图：第 1 张
+HB1113 难度：ascension_3
+HB1113 （升级选牌窗：选第 1 张）
+HB1113 猎手：[]
+HB1113 测试辅助：放出猎手 ["1=hunter_1"]
+HB1113 测试辅助：猎手 1（hunter_1）站到玩家脚下；记仇存档 {  }
+HB1113 事件：追猎者；选项 [迎战] [逃跑（50%）]
+HB1113 　　　追踪 f561 st11：回放 0.37 秒 在播 true 速度 1 过场 false 教程 false 气泡「跟了你一路。到这儿吧。」
+HB1113 　　　追踪 f564 st11：回放 0.77 秒 在播 true 速度 1 过场 false 教程 false 气泡「跟了你一路。到这儿吧。」
+HB1113 　　　追踪 f567 st11：回放 1.17 秒 在播 true 速度 1 过场 false 教程 false 气泡「跟了你一路。到这儿吧。」
+HB1113 　　　追踪 f570 st11：回放 1.56 秒 在播 true 速度 1 过场 false 教程 false 气泡「跟了你一路。到这儿吧。」
+HB1113 　　　追踪 f573 st11：回放 1.97 秒 在播 true 速度 1 过场 false 教程 false 气泡「跟了你一路。到这儿吧。」
+HB1113 　　　追踪 f576 st11：回放 2.37 秒 在播 true 速度 1 过场 false 教程 false 气泡「跟了你一路。到这儿吧。」
+HB1113 　　　追踪 f579 st11：回放 2.78 秒 在播 true 速度 1 过场 false 教程 false 气泡「」
+HB1113 【第 1 场】回放屏：气泡 true；短句 3 句：["0.0 open「跟了你一路。到这儿吧。」", "60.0 status「……小把戏。」", "82.0 lose「下一个……会替我追上你。」"]
+HB1113 　　载荷 speaker=hunter_1 bark_memory={  }
+HB1113 　　　追踪 f582 st21：回放 3.99 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f585 st21：回放 5.56 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f588 st21：回放 7.13 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f591 st21：回放 8.74 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f594 st21：回放 10.36 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f597 st21：回放 11.93 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f600 st21：回放 13.56 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f603 st21：回放 15.17 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f606 st21：回放 16.75 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f609 st21：回放 18.36 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f612 st21：回放 19.97 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f615 st21：回放 21.58 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f618 st21：回放 23.14 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f621 st21：回放 24.79 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f624 st21：回放 26.39 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f627 st21：回放 27.95 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f630 st21：回放 29.56 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f633 st21：回放 31.13 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f636 st21：回放 32.74 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f639 st21：回放 34.38 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f642 st21：回放 35.93 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f645 st21：回放 37.53 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f648 st21：回放 39.13 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f651 st21：回放 40.79 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f654 st21：回放 42.37 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f657 st21：回放 43.96 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f660 st21：回放 45.53 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f663 st21：回放 47.19 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f666 st21：回放 48.79 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f669 st21：回放 50.39 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f672 st21：回放 51.94 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f675 st21：回放 53.56 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f678 st21：回放 55.16 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f681 st21：回放 56.76 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f684 st21：回放 58.33 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f687 st21：回放 59.94 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f690 st21：回放 61.59 秒 在播 true 速度 4 过场 false 教程 false 气泡「……小把戏。」
+HB1113 　　　追踪 f693 st21：回放 63.14 秒 在播 true 速度 4 过场 false 教程 false 气泡「……小把戏。」
+HB1113 　　　追踪 f696 st21：回放 64.75 秒 在播 true 速度 4 过场 false 教程 false 气泡「……小把戏。」
+HB1113 　　　追踪 f699 st21：回放 66.37 秒 在播 true 速度 4 过场 false 教程 false 气泡「……小把戏。」
+HB1113 　　　追踪 f702 st21：回放 67.96 秒 在播 true 速度 4 过场 false 教程 false 气泡「……小把戏。」
+HB1113 　　　追踪 f705 st21：回放 69.57 秒 在播 true 速度 4 过场 false 教程 false 气泡「……小把戏。」
+HB1113 　　　追踪 f708 st21：回放 71.14 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f711 st21：回放 72.77 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f714 st21：回放 74.36 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f717 st21：回放 75.99 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f720 st21：回放 77.57 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f723 st21：回放 79.17 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f726 st21：回放 80.74 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f729 st21：回放 82.33 秒 在播 false 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f732 st22：回放 82.33 秒 在播 false 速度 4 过场 false 教程 false 气泡「下一个……会替我追上你。」
+HB1113 　　　追踪 f735 st22：回放 82.33 秒 在播 false 速度 4 过场 false 教程 false 气泡「下一个……会替我追上你。」
+HB1113 　　　追踪 f738 st22：回放 82.33 秒 在播 false 速度 4 过场 false 教程 false 气泡「下一个……会替我追上你。」
+HB1113 　　　追踪 f741 st22：回放 82.33 秒 在播 false 速度 4 过场 false 教程 false 气泡「下一个……会替我追上你。」
+HB1113 　　　追踪 f744 st22：回放 82.33 秒 在播 false 速度 4 过场 false 教程 false 气泡「下一个……会替我追上你。」
+HB1113 　　　追踪 f747 st22：回放 82.33 秒 在播 false 速度 4 过场 false 教程 false 气泡「下一个……会替我追上你。」
+HB1113 　　　追踪 f750 st22：回放 82.33 秒 在播 false 速度 4 过场 false 教程 false 气泡「下一个……会替我追上你。」
+HB1113 　　　追踪 f753 st22：回放 82.33 秒 在播 false 速度 4 过场 false 教程 false 气泡「下一个……会替我追上你。」
+HB1113 　　　追踪 f756 st22：回放 82.33 秒 在播 false 速度 4 过场 false 教程 false 气泡「下一个……会替我追上你。」
+HB1113 　　　追踪 f759 st22：回放 82.33 秒 在播 false 速度 4 过场 false 教程 false 气泡「下一个……会替我追上你。」
+HB1113 　　4 倍速放完（回放 82.3 秒）：「……小把戏。」显示 3492 ms（回放 61.0→71.1 秒）；「下一个……会替我追上你。」最后停着（回放 82.3 秒起）
+HB1113 　　　追踪 f762 st31：回放 60.50 秒 在播 false 速度 4 过场 false 教程 false 气泡「……小把戏。」
+HB1113 　　　追踪 f765 st31：回放 60.50 秒 在播 false 速度 4 过场 false 教程 false 气泡「……小把戏。」
+HB1113 　　　追踪 f768 st31：回放 60.50 秒 在播 false 速度 4 过场 false 教程 false 气泡「……小把戏。」
+HB1113 　　拖到第 2 句之后 0.5 秒（60.5）：气泡「……小把戏。」，应为「……小把戏。」
+HB1113 　　再拖到 64.3（那一句过去很久、下一句还没到）：气泡「……小把戏。」
+HB1113 　　跳过到末尾：气泡「下一个……会替我追上你。」，最后一句是「下一个……会替我追上你。」
+HB1113 　　跳过后再等约 3 秒：气泡还在 true
+HB1113 　　记仇存档（打完就写）：{ "hunter_1": { "won": false, "by": "decay" } }
+HB1113 猎手：[]
+HB1113 测试辅助：放出猎手 ["2=hunter_1"]
+HB1113 测试辅助：猎手 2（hunter_1）站到玩家脚下；记仇存档 { "hunter_1": { "won": false, "by": "decay" } }
+HB1113 事件：追猎者；选项 [迎战] [逃跑（50%）]
+HB1113 【第 2 场】回放屏：气泡 true；短句 3 句：["0.0 open_lost「上回是我大意。这回不会了。」", "60.0 status「……小把戏。」", "82.0 lose「下一个……会替我追上你。」"]
+HB1113 　　载荷 speaker=hunter_1 bark_memory={ "won": false, "by": "decay" }
+HB1113 　　4 倍速放完（回放 82.3 秒）：「……小把戏。」显示 3481 ms（回放 61.0→71.2 秒）；「下一个……会替我追上你。」最后停着（回放 82.3 秒起）
+HB1113 核心点 25，敌人 great_clock；测试辅助：玩家直接站到它隔壁 12，再走一步进去
+HB1113 【第 3 场】回放屏：气泡 true；短句 3 句：["0.0 open「咔。……咔。」", "60.0 status「咔……嗒。走得不准了。」", "72.8 win「铛——整点。」"]
+HB1113 　　载荷 speaker=great_clock bark_memory={  }
+HB1113 　　4 倍速放完（回放 73.3 秒）：「咔……嗒。走得不准了。」显示 4035 ms（回放 61.0→71.2 秒）；「铛——整点。」最后停着（回放 73.3 秒起）
+HB1113 （一局结束了）
