@@ -197,6 +197,8 @@ func faith_tag() -> StringName:
 @export var bag_give_mult: float = 1.0
 ## 209：仅 is_bag 为真时有效：里面的魔晶石供给一场不扣耐久（[WearModule]）
 @export var bag_wear_free: bool = false
+## 仅 is_bag 为真时有效：里面的魔晶石供给一场，有这个概率不扣耐久（0 = 照扣；刻符布袋 0.5）
+@export var bag_wear_save_chance: float = 0.0
 ## 209：仅 is_bag 为真时有效：里面的东西卖价倍率（撤离结算、悬浮窗的「值」，[method ItemValue.of_in]）
 @export var bag_value_mult: float = 1.0
 ## 209：仅 is_bag 为真时有效：里面的东西负重倍率（[method ItemWeight.total]、[method ItemWeight.of_in]）
