@@ -1,0 +1,68 @@
+{
+  "id": "miasma_spider",
+  "lines": [
+    {
+      "key": "open",
+      "text": "嘶嘶嘶……",
+      "texts": {
+        "en": "Hsss-sss-sss..."
+      }
+    },
+    {
+      "key": "status",
+      "text": "咔嚓咔嚓！",
+      "texts": {
+        "en": "Click-clack!"
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "吱————！",
+      "texts": {
+        "en": "Skreeee!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "吱吱！！",
+      "texts": {
+        "en": "Skree, skree!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "嘶——咔、咔。",
+      "texts": {
+        "en": "Hsss. Click, click."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "吱……嘶……",
+      "texts": {
+        "en": "Skree... hss..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "沙沙沙沙沙……",
+      "texts": {
+        "en": "Skitter-skitter-skitter..."
+      }
+    },
+    {
+      "key": "win",
+      "text": "咔嚓。咔嚓。",
+      "texts": {
+        "en": "Click. Clack."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "吱…………",
+      "texts": {
+        "en": "Skree......"
+      }
+    }
+  ]
+}

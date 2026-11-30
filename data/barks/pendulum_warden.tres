@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_yomq8"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_pepuk"]
+
+[sub_resource type="Resource" id="Resource_0bckl"]
+script = ExtResource("1_yomq8")
+key = &"open"
+text = "呼——嗒。呼——嗒。"
+texts = {
+"en": "Swish, tock. Swish, tock."
+}
+
+[sub_resource type="Resource" id="Resource_jbs64"]
+script = ExtResource("1_yomq8")
+key = &"status"
+text = "嗒……呼。摆幅偏了。"
+texts = {
+"en": "Tock... swish. Swing is off."
+}
+
+[sub_resource type="Resource" id="Resource_eo8xa"]
+script = ExtResource("1_yomq8")
+key = &"status:numb"
+text = "嗒嗒嗒嗒。摆锤失控。"
+texts = {
+"en": "Tock-tock-tock-tock. Pendulum loose."
+}
+
+[sub_resource type="Resource" id="Resource_blm0a"]
+script = ExtResource("1_yomq8")
+key = &"reaction"
+text = "铛——！摆杆震颤！"
+texts = {
+"en": "CLANG! Rod shuddering!"
+}
+
+[sub_resource type="Resource" id="Resource_e221v"]
+script = ExtResource("1_yomq8")
+key = &"armor_break"
+text = "哐当。配重掉了。"
+texts = {
+"en": "Clang. Counterweight dropped."
+}
+
+[sub_resource type="Resource" id="Resource_f1yyh"]
+script = ExtResource("1_yomq8")
+key = &"hp_half"
+text = "呼——咯吱。支轴松了。"
+texts = {
+"en": "Swish. Creak. Pivot loosened."
+}
+
+[sub_resource type="Resource" id="Resource_5b084"]
+script = ExtResource("1_yomq8")
+key = &"hp_low"
+text = "呼……………嗒。"
+texts = {
+"en": "Swish......... tock."
+}
+
+[sub_resource type="Resource" id="Resource_s2hg6"]
+script = ExtResource("1_yomq8")
+key = &"foe_low"
+text = "呼！嗒！呼！嗒！"
+texts = {
+"en": "Swish! Tock! Swish! Tock!"
+}
+
+[sub_resource type="Resource" id="Resource_3av6w"]
+script = ExtResource("1_yomq8")
+key = &"win"
+text = "嗒。摆锤归中。"
+texts = {
+"en": "Tock. Pendulum centred."
+}
+
+[sub_resource type="Resource" id="Resource_gxal2"]
+script = ExtResource("1_yomq8")
+key = &"lose"
+text = "呼…………哐。"
+texts = {
+"en": "Swish...... clang."
+}
+
+[resource]
+script = ExtResource("2_pepuk")
+id = &"pendulum_warden"
+lines = Array[ExtResource("1_yomq8")]([SubResource("Resource_0bckl"), SubResource("Resource_jbs64"), SubResource("Resource_eo8xa"), SubResource("Resource_blm0a"), SubResource("Resource_e221v"), SubResource("Resource_f1yyh"), SubResource("Resource_5b084"), SubResource("Resource_s2hg6"), SubResource("Resource_3av6w"), SubResource("Resource_gxal2")])

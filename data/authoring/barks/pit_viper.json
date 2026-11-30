@@ -1,0 +1,68 @@
+{
+  "id": "pit_viper",
+  "lines": [
+    {
+      "key": "open",
+      "text": "嘶嘶嘶嘶——",
+      "texts": {
+        "en": "Sssssss."
+      }
+    },
+    {
+      "key": "status",
+      "text": "嘶！嘶！",
+      "texts": {
+        "en": "Sst! Sst!"
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "嘶——哈！",
+      "texts": {
+        "en": "Sss-hah!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "嘶嘎！",
+      "texts": {
+        "en": "Sss-kak!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "沙啦啦啦……",
+      "texts": {
+        "en": "Rattle-rattle-rattle..."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "嘶……",
+      "texts": {
+        "en": "Sss..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "沙啦啦啦啦！",
+      "texts": {
+        "en": "Rattle-rattle-rattle!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "嘶————",
+      "texts": {
+        "en": "Ssssss."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "嘶…………",
+      "texts": {
+        "en": "Sss......"
+      }
+    }
+  ]
+}

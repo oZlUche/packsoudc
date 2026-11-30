@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_0xmws"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_4b3c2"]
+
+[sub_resource type="Resource" id="Resource_jtnhe"]
+script = ExtResource("1_0xmws")
+key = &"open"
+text = "轰隆——咔。齿轮咬合。"
+texts = {
+"en": "Rumble. Clunk. Gears engaged."
+}
+
+[sub_resource type="Resource" id="Resource_c30ms"]
+script = ExtResource("1_0xmws")
+key = &"status"
+text = "嘎吱——齿面进了沙。"
+texts = {
+"en": "Grrind. Grit in the teeth."
+}
+
+[sub_resource type="Resource" id="Resource_uyc0t"]
+script = ExtResource("1_0xmws")
+key = &"status:chill"
+text = "咔……咔……润滑油冻住了。"
+texts = {
+"en": "Clk... clk... grease frozen."
+}
+
+[sub_resource type="Resource" id="Resource_3sb76"]
+script = ExtResource("1_0xmws")
+key = &"reaction"
+text = "哐！哐！崩了一颗齿！"
+texts = {
+"en": "Clang! Clang! A tooth sheared off!"
+}
+
+[sub_resource type="Resource" id="Resource_dwk0i"]
+script = ExtResource("1_0xmws")
+key = &"armor_break"
+text = "哐啷啷。铁壳掉了。"
+texts = {
+"en": "Clatter-clang. Iron shell gone."
+}
+
+[sub_resource type="Resource" id="Resource_td68s"]
+script = ExtResource("1_0xmws")
+key = &"hp_half"
+text = "嘎吱、嘎吱。传动杆弯了。"
+texts = {
+"en": "Grind, grind. Drive rod bent."
+}
+
+[sub_resource type="Resource" id="Resource_vn8wg"]
+script = ExtResource("1_0xmws")
+key = &"hp_low"
+text = "咔……嘎……咔……"
+texts = {
+"en": "Clk... grr... clk..."
+}
+
+[sub_resource type="Resource" id="Resource_7iwfd"]
+script = ExtResource("1_0xmws")
+key = &"foe_low"
+text = "轰隆隆隆——"
+texts = {
+"en": "Rumble-rumble-rumble."
+}
+
+[sub_resource type="Resource" id="Resource_2afug"]
+script = ExtResource("1_0xmws")
+key = &"win"
+text = "咔。停转。"
+texts = {
+"en": "Clunk. Halted."
+}
+
+[sub_resource type="Resource" id="Resource_mbm1d"]
+script = ExtResource("1_0xmws")
+key = &"lose"
+text = "嘎————哐。"
+texts = {
+"en": "Grrrind. Clang."
+}
+
+[resource]
+script = ExtResource("2_4b3c2")
+id = &"gear_golem"
+lines = Array[ExtResource("1_0xmws")]([SubResource("Resource_jtnhe"), SubResource("Resource_c30ms"), SubResource("Resource_uyc0t"), SubResource("Resource_3sb76"), SubResource("Resource_dwk0i"), SubResource("Resource_td68s"), SubResource("Resource_vn8wg"), SubResource("Resource_7iwfd"), SubResource("Resource_2afug"), SubResource("Resource_mbm1d")])

@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_644n5"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_dkr4b"]
+
+[sub_resource type="Resource" id="Resource_mdxgs"]
+script = ExtResource("1_644n5")
+key = &"open"
+text = "哞吼——！"
+texts = {
+"en": "MWROOO!"
+}
+
+[sub_resource type="Resource" id="Resource_8m8wo"]
+script = ExtResource("1_644n5")
+key = &"status"
+text = "噗噜噜！"
+texts = {
+"en": "Pbrrrt!"
+}
+
+[sub_resource type="Resource" id="Resource_7r6gw"]
+script = ExtResource("1_644n5")
+key = &"status:scorch"
+text = "嘶哞——！"
+texts = {
+"en": "Hss-MWOO!"
+}
+
+[sub_resource type="Resource" id="Resource_wuvd4"]
+script = ExtResource("1_644n5")
+key = &"reaction"
+text = "哞！！"
+texts = {
+"en": "MWOOH!"
+}
+
+[sub_resource type="Resource" id="Resource_elcsl"]
+script = ExtResource("1_644n5")
+key = &"hp_half"
+text = "呼哧……呼哧……"
+texts = {
+"en": "Snort... snort..."
+}
+
+[sub_resource type="Resource" id="Resource_e48d5"]
+script = ExtResource("1_644n5")
+key = &"hp_low"
+text = "哞……呜……"
+texts = {
+"en": "Mwoo... mrr..."
+}
+
+[sub_resource type="Resource" id="Resource_vo54m"]
+script = ExtResource("1_644n5")
+key = &"foe_low"
+text = "咚、咚、咚——哞！"
+texts = {
+"en": "Stomp, stomp, stomp. MWOO!"
+}
+
+[sub_resource type="Resource" id="Resource_b0rg1"]
+script = ExtResource("1_644n5")
+key = &"win"
+text = "噗噜……"
+texts = {
+"en": "Pbrrr..."
+}
+
+[sub_resource type="Resource" id="Resource_qviir"]
+script = ExtResource("1_644n5")
+key = &"lose"
+text = "哞…………"
+texts = {
+"en": "Mwooo......"
+}
+
+[resource]
+script = ExtResource("2_dkr4b")
+id = &"frost_mane"
+lines = Array[ExtResource("1_644n5")]([SubResource("Resource_mdxgs"), SubResource("Resource_8m8wo"), SubResource("Resource_7r6gw"), SubResource("Resource_wuvd4"), SubResource("Resource_elcsl"), SubResource("Resource_e48d5"), SubResource("Resource_vo54m"), SubResource("Resource_b0rg1"), SubResource("Resource_qviir")])

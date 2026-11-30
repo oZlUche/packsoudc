@@ -1,0 +1,75 @@
+{
+  "id": "arc_coil",
+  "lines": [
+    {
+      "key": "open",
+      "text": "嗡————线圈充能。",
+      "texts": {
+        "en": "Hmmmm. Coil charging."
+      }
+    },
+    {
+      "key": "status",
+      "text": "滋啦。绝缘层破损。",
+      "texts": {
+        "en": "Bzzt. Insulation breached."
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "咔、咔。铜线结霜。",
+      "texts": {
+        "en": "Crk, crk. Frost on the windings."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "噼啪！噼啪！短路！",
+      "texts": {
+        "en": "Crack! Crack! Short circuit!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "哐当。外罩脱落。",
+      "texts": {
+        "en": "Clang. Housing shed."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "嗡……嗡……电压不稳。",
+      "texts": {
+        "en": "Hmm... hmm... voltage unstable."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "滋……滋……",
+      "texts": {
+        "en": "Bzz... bzz..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "嗡嗡嗡嗡——满载。",
+      "texts": {
+        "en": "Hmmmmmm. Full load."
+      }
+    },
+    {
+      "key": "win",
+      "text": "嗒。断电。",
+      "texts": {
+        "en": "Clack. Power off."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "滋…………啪。",
+      "texts": {
+        "en": "Bzz...... pop."
+      }
+    }
+  ]
+}

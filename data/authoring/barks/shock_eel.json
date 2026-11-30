@@ -1,0 +1,68 @@
+{
+  "id": "shock_eel",
+  "lines": [
+    {
+      "key": "open",
+      "text": "滋……滋滋……",
+      "texts": {
+        "en": "Bzz... bzzt..."
+      }
+    },
+    {
+      "key": "status",
+      "text": "噼啪！",
+      "texts": {
+        "en": "Crackle!"
+      }
+    },
+    {
+      "key": "status:poison",
+      "text": "咕噜咕噜……滋。",
+      "texts": {
+        "en": "Blub-blub... bzt."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "滋啦啦啦——！",
+      "texts": {
+        "en": "BZZZAAAT!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "滋、滋、滋。",
+      "texts": {
+        "en": "Bzt. Bzt. Bzt."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "滋…………噗。",
+      "texts": {
+        "en": "Bzz...... blp."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "滋滋滋滋滋！",
+      "texts": {
+        "en": "Bzzzzzzzt!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "咕噜……滋。",
+      "texts": {
+        "en": "Blub... bzt."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "噗…………",
+      "texts": {
+        "en": "Blp......"
+      }
+    }
+  ]
+}

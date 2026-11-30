@@ -1,0 +1,68 @@
+{
+  "id": "tusk_boar",
+  "lines": [
+    {
+      "key": "open",
+      "text": "哼哧！哼哧！",
+      "texts": {
+        "en": "Snort! Snort!"
+      }
+    },
+    {
+      "key": "status",
+      "text": "吱——！",
+      "texts": {
+        "en": "Squeee!"
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "哼！吱吱！",
+      "texts": {
+        "en": "Hrnk! Squee!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "嗷吱——！",
+      "texts": {
+        "en": "GRUNK-squee!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "呼哧……呼哧……",
+      "texts": {
+        "en": "Huff... huff..."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "吱……哼……",
+      "texts": {
+        "en": "Squee... hrnk..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "哒哒哒哒——哼！",
+      "texts": {
+        "en": "Clop-clop-clop-clop. HRNK!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "哼哧。",
+      "texts": {
+        "en": "Snort."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "吱…………",
+      "texts": {
+        "en": "Squee......"
+      }
+    }
+  ]
+}
