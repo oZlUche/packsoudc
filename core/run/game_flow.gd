@@ -2216,7 +2216,7 @@ func hide_overlay() -> bool:
 	if run == null or run.is_over() or not is_overlay(screen):
 		return false
 	if screen == Screen.LOOT and run.events.pending_event() != null and bool(run.events.pending.get("search_stage", false)):
-		run.fold_loot_into_search()     # 反馈：没拿的并进搜索的收获箱、包掉在地上 —— 不再和收获并成一份重新搜
+		run.drop_encounter_loot()     # 作者 11-30：没拿的全落到地上（不再并进搜索的收获箱、下次搜又冒出来）
 		_flush()     # 搜索遭遇打赢的战利品：没拿完也能关，往下走到「再搜 / 走」
 		return true
 	if run.events.pending_event() != null or not run.events.pending_battle.is_empty() or not run.events.pending_ransom.is_empty():
@@ -2309,7 +2309,7 @@ func use_skill(id: StringName) -> String:
 ## 事件屏上选了第 i 项（063）。选不了返回 false 留在原地；选了按后果往下走
 func choose_event(i: int) -> bool:
 	if run != null and bool(run.events.pending.get("search_stage", false)):
-		run.fold_loot_into_search()     # 战利品屏没关就到了「再搜 / 走」（读档回来等）：同上
+		run.drop_encounter_loot()     # 战利品屏没关就到了「再搜 / 走」（读档回来等）：同上
 	if run == null:
 		return false
 	var def := run.events.pending_event()

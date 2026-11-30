@@ -1032,20 +1032,14 @@ func take_all_loot() -> int:
 	return n
 
 
-## 反馈（搜索里遇敌，打赢之后）：尸体的战利品屏关掉、接着搜的时候，没拿的不再和搜索的收获并成一份重新搜 ——
-## 道具并进搜索的收获箱（搜索屏里接着拿，亮过的不重亮），包掉在地上（收获箱是自由容器，收不下摆好的一袋；包里的东西先倒进收获箱）。
-## 收获箱加高到两倍还放不下的也到地上，一件不丢。没有开着的搜索 / 没有待拾取返回 false
-func fold_loot_into_search() -> bool:
+## 作者 2026-11-30（bug）：搜索里遇敌打赢，尸体的战利品屏没拿完就关 / 直接到了「再搜 / 走」—— 没拿的全落到这个点的地上
+## （包最后放，同 [method _drop_pending_loot]），不再并进搜索的收获箱（原来会在下次搜索时又出现在同一个棋盘里）。
+## 没有开着的搜索 / 没有待拾取返回 false
+func drop_encounter_loot() -> bool:
 	var session: SearchSession = events.current_search if events != null else null
 	if pending_loot == null or session == null or not session.active:
 		return false
-	var loot := pending_loot
-	for inst in _bags_last(loot):
-		loot.remove(inst.uid)
-		if (inst.def != null and inst.def.is_bag) or not session.stow(inst):     # 包：内容物已经倒出去了，是空包
-			storage.admit(inst)
-	pending_loot = null
-	loot_cleared.emit()
+	_drop_pending_loot()
 	return true
 
 
