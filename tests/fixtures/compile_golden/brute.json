@@ -1,6 +1,5 @@
 {
 	"faith": "brute",
-	"tier": 3,
 	"max_hp": 900000,
 	"undying_sec": 0.0,
 	"axes": {},
@@ -87,31 +86,6 @@
 				}
 			},
 			"rules": []
-		},
-		{
-			"uid": 4,
-			"def_id": "charm_brute",
-			"stats": {
-				"damage": {
-					"total": 0,
-					"base": 0,
-					"flat": 0,
-					"percent": 1000
-				},
-				"haste": {
-					"total": 11000,
-					"base": 10000,
-					"flat": 0,
-					"percent": 1000
-				}
-			},
-			"rules": [
-				[
-					"OnBattleStart",
-					"Always",
-					"ApplyStatus"
-				]
-			]
 		}
 	]
 }

@@ -21,7 +21,6 @@ static func _legacy(src: DifficultyDef) -> DifficultyDef:
 	d.enemy_hp_percent = 10 if lv >= 1 else 0
 	d.advanced_percent = 15 if lv >= 4 else 0
 	d.hunter_hp_percent = 10 if lv >= 5 else 0
-	d.faith_threshold_percent = 10 if lv >= 6 else 0
 	d.countdown_percent = 10 if lv >= 7 else 0
 	d.hunter_damage_percent = 10 if lv >= 8 else 0
 	d.hunter_chase_percent = 10 if lv >= 10 else 0
@@ -168,23 +167,6 @@ static func run_enemy_hp_in_run(t: TestCase) -> void:
 	t.check(absf(sliced.enemy_hp_mult() - (1.0)) <= 0.0001, "有档案的章不吃倍率")
 
 
-static func run_faith_thresholds(t: TestCase) -> void:
-	t.begin("320 A6 · 信仰门槛：首阶不变，之后 × 倍率四舍五入，严格递增；原表不动")
-	t.eq(DifficultyDef.scale_thresholds([50, 150, 300, 1000] as Array[int], 10), [50, 165, 330, 1100] as Array[int], "日神 50 / 150 / 300 / 1000 → 50 / 165 / 330 / 1100")
-	t.eq(DifficultyDef.scale_thresholds([3, 8] as Array[int], 10), [3, 9] as Array[int], "教会 3 / 8 → 3 / 9")
-	t.eq(DifficultyDef.scale_thresholds([3, 4, 5] as Array[int], 10), [3, 4, 6] as Array[int], "小整数取整后至少比前一阶多 1")
-	var d := DifficultyDef.new()
-	d.faith_threshold_percent = 10
-	var src := FaithDef.new()
-	src.id = &"probe"
-	src.thresholds = [10, 20] as Array[int]
-	var out := d.scaled_faiths({&"probe": src})
-	t.eq((out[&"probe"] as FaithDef).thresholds, [10, 22] as Array[int], "复制的那份改了")
-	t.eq(src.thresholds, [10, 20] as Array[int], "原表没动")
-	d.faith_threshold_percent = 0
-	t.check(d.scaled_faiths({&"probe": src})[&"probe"] == src, "0 = 原样")
-
-
 static func run_countdown_percent(t: TestCase) -> void:
 	t.begin("320 A7 · 倒计时多扣：按累计行动点算、向下取整 —— 基础 1 点走 10 次扣 11，9 次扣 9")
 	var c = NodeScreens._content()
@@ -233,7 +215,7 @@ static func run_hunter_mods(t: TestCase) -> void:
 
 static func run_ladder_c(t: TestCase) -> void:
 	t.begin("320 C · 进阶五～八：每一级只比上一级多一样，解锁接成一条链")
-	var keys := ["hunter_hp_percent", "faith_threshold_percent", "countdown_percent", "hunter_damage_percent"]
+	var keys := ["hunter_hp_percent", "", "countdown_percent", "hunter_damage_percent"]     # 进阶六原来是信仰门槛（作者 2026-11-30 删了信力等级）
 	var prev := _by_id(&"ascension_4")
 	for i in range(5, 9):
 		var d := _by_id(StringName("ascension_%d" % i))
@@ -244,9 +226,12 @@ static func run_ladder_c(t: TestCase) -> void:
 		t.eq([prev.grants_unlock, d.requires_unlock], [d.id, d.id], "上一级撤离开 %s" % d.id)
 		var changed: Array[String] = []
 		for key in keys + ["enemy_hp_percent", "advanced_percent", "advanced_skip_first"]:
-			if d.get(key) != prev.get(key):
+			if key != "" and d.get(key) != prev.get(key):
 				changed.append(key)
-		t.eq(changed, [keys[i - 5]] as Array[String], "进阶 %d 只多了 %s" % [i, keys[i - 5]])
+		var want: Array[String] = []
+		if keys[i - 5] != "":
+			want.append(keys[i - 5])
+		t.eq(changed, want, "进阶 %d 只多了 %s" % [i, keys[i - 5]])
 		t.eq(d.hunter_bracket_steps(), prev.hunter_bracket_steps(), "猎手段位表不变")
 		t.check(not d.challenge.contains("；") and d.challenge.length() <= 10, "%s：中文一行（%s）" % [d.id, d.challenge])
 		prev = d
@@ -257,7 +242,7 @@ static func run_ladder_c(t: TestCase) -> void:
 
 
 static func run_flow_c(t: TestCase) -> void:
-	t.begin("320 C · 一局里：进阶六的信仰表是改过门槛的那份（界面读的同一份），进阶五的猎手生命乘上 1.1")
+	t.begin("320 C · 一局里：进阶六开得了局，进阶五的猎手生命乘上 1.1")
 	var c = NodeScreens._content()
 	var kit: LoadoutDef = NodeScreens._kit(c)
 	var f := Support.flow(c, "asc320c")
@@ -266,15 +251,7 @@ static func run_flow_c(t: TestCase) -> void:
 	f.meta.grant_unlock(six.requires_unlock)
 	f.faith_defs = FaithDef.load_all()
 	var run := f.begin(c.chapter, kit, 5, [] as Array[int], null, [], six)
-	t.check(run != null, "进阶六开局")
-	if run != null:
-		var any := false
-		for id in f.faith_defs:
-			var base: FaithDef = f.faith_defs[id]
-			var mine: FaithDef = run.faith_defs.get(id, null)
-			t.check(mine != null and mine.thresholds == DifficultyDef.scale_thresholds(base.thresholds, six.faith_threshold_percent), "%s：门槛按档改过" % id)
-			any = any or mine.thresholds != base.thresholds
-		t.check(not f.faith_defs.is_empty() and any, "至少一种信仰的门槛变了（%d 种）" % f.faith_defs.size())
+	t.check(run != null and run.faith_defs.size() == f.faith_defs.size(), "进阶六开局，信仰表就是原表（作者 2026-11-30 删了门槛）")
 	Support.cleanup("asc320c")
 	var five := _by_id(&"ascension_5")
 	var f5 := Support.flow(c, "asc320c5")
@@ -435,7 +412,7 @@ static func run_ladder_e(t: TestCase) -> void:
 	t.eq(nine.hunter_chase_percent, 0, "进阶九不追击")
 	var changed: Array[String] = []
 	for key in ["enemy_hp_percent", "advanced_percent", "advanced_skip_first", "hunter_hp_percent", "hunter_damage_percent",
-			"faith_threshold_percent", "countdown_percent", "hunter_chase_percent"]:
+			"countdown_percent", "hunter_chase_percent"]:
 		if ten.get(key) != nine.get(key):
 			changed.append(key)
 	t.eq(changed, ["hunter_chase_percent"] as Array[String], "只多了追击")

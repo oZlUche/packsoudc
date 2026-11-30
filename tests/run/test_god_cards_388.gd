@@ -44,11 +44,6 @@ static func _start(seed_from: int, god: StringName = &"") -> RunState:
 		run.buff_defs[StringName(k)] = def
 	if god != &"":
 		run.selected_faith = god
-		for id in run.items.ids():
-			var d := run.items.get_def(id)
-			if d.is_anchor() and FaithTags.id_of_tag(d.faith_tag()) == god:
-				TestSupport.put(run.board, d)
-				break
 	return run
 
 
@@ -424,11 +419,6 @@ static func run_convert_faith(t: TestCase) -> void:
 	lv.god_state[LevelModule.SACRIFICE_DUE] = 1
 	t.eq(lv.pending(), 1, "献祭欠着一次质变")
 	run.selected_faith = &"sun"
-	for id in run.items.ids():
-		var d := run.items.get_def(id)
-		if d.is_anchor() and FaithTags.id_of_tag(d.faith_tag()) == &"sun":
-			TestSupport.put(run.board, d)
-			break
 	lv.convert_faith(&"brute", &"sun")
 	t.eq(lv.count_of(&"god_brute_break") + lv.count_of(&"god_brute_damage") + lv.count_of(&"god_brute_regen"), 0, "旧神的牌都拿掉了")
 	t.eq(lv.count_of(&"card_rest"), 1, "通用牌留着")

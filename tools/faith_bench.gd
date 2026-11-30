@@ -1,4 +1,4 @@
-## 信仰重构 E（交接方案 §10.2）：六神配装对照台架 —— 同一批流派木桩（同一份道具、同样摆），只差奉哪位神、开到几阶；
+## 信仰重构 E（交接方案 §10.2）：六神配装对照台架 —— 同一批流派木桩（同一份道具、同样摆），只差奉哪位神；
 ## 对敌人池每一档各打 N 场固定种子，记胜率、时长、剩血、核心机制首次触发的时刻与次数、每场信力。
 ##
 ##     godot --headless --path . --script res://tools/faith_bench.gd -- [每格场数=12] [种子=1] [输出=docs/reports/testing/<日期>-faith-bench.md]
@@ -13,7 +13,8 @@ const POOL := "standard_ruins"
 const ARCHETYPES: Array[String] = ["burst", "rapid", "shield"]
 const BRACKETS: Array[int] = [0, 2]
 const GODS: Array[StringName] = [&"", &"skill", &"hunt", &"earth", &"brute", &"sun", &"nature"]
-const TIERS: Array[int] = [0, 3]
+## 作者 2026-11-30 删了信力等级：只剩「奉着」一种，这一列留着对照旧报告的表头
+const TIERS: Array[int] = [0]
 ## 开战那一刻就有、不算「触发」的战记
 const OPENING_KEYS: Array[String] = ["hunt_mark", "sun_open", "sun_close", "earth_ground", "earth_dome"]
 const BUFFS := {&"skill": &"skill_momentum", &"hunt": &"hunt_dismantle", &"brute": &"brute_rage", &"nature": &"nature_renewal"}
@@ -114,8 +115,8 @@ func run() -> void:
 	finish(0)
 
 
-## 木桩照 [method CalibrationRecorder.compile] 编，另外按 [param god] 的 [param tier] 阶放进信仰机制（构件默认值）
-static func _spec(snap: Dictionary, items: ItemDatabase, god: StringName, tier: int) -> CombatantSpec:
+## 木桩照 [method CalibrationRecorder.compile] 编，另外按 [param god] 放进信仰机制（构件默认值）
+static func _spec(snap: Dictionary, items: ItemDatabase, god: StringName, _tier: int) -> CombatantSpec:
 	var input := CompileInput.of(CalibrationRecorder.baseline_of(snap))
 	input.scoped.append_array(CalibrationRecorder.scoped_of(snap))
 	var axes: Dictionary = snap.get("axes", {})
@@ -127,7 +128,7 @@ static func _spec(snap: Dictionary, items: ItemDatabase, god: StringName, tier: 
 		&"skill":
 			input.rules.append(SkillMomentumPerk.new().rule_for(null))     # 396：核心；牌在局里拿
 		&"hunt":
-			input.rules.append(HuntDismantlePerk.new().rule_at(tier))
+			input.rules.append(HuntDismantlePerk.new().rule_at())
 		&"earth":
 			input.rules.append(EarthHeavenPerk.new().rule_for(null, board))     # 11-26：核心【天地】只分层；牌在局里拿
 		&"brute":

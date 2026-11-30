@@ -3,8 +3,8 @@
 ## - 开战按对手实际有的本事挑标记：护甲（有护甲上限）→ 恢复（每秒回血）→ 攻击节奏（有会出手的东西）→ 都没有就「暴露」。
 ##   [member mark] 填了就用填的（玩家手选的，不适用的退回推荐）。
 ## - 本方武器的原始直接命中给对手攒【拆解】（debuff，一层 = 一点），全单位每 [member point_gap_sec] 秒最多一点；持续伤害、追加的不算。
-## - 到 [member stage1] 点第一档：一阶起削弱 [member weaken1]%（暴露：受到伤害 +[member exposed1]%），没到一阶只有一半；
-##   二阶起到 [member stage2] 点第二档，总计削弱到 [member weaken2]%（暴露 [member exposed2]%）。
+## - 到 [member stage1] 点第一档：削弱 [member weaken1]%（暴露：受到伤害 +[member exposed1]%）；
+##   到 [member stage2] 点第二档，总计削弱到 [member weaken2]%（暴露 [member exposed2]%）。
 ## - 削弱只在这一场：护甲按上限的比例拆掉当前值；恢复按每秒回血的比例压（失血轴）；攻击节奏走减速轴（保留最低出手能力）；暴露走易伤轴。
 ## 首领照样能拆（数值有上限，不封禁攻击或治疗）。到档写进战记
 class_name HuntDismantle
@@ -17,7 +17,6 @@ const TEMPO := &"tempo"
 const EXPOSED := &"exposed"
 const MARKS: Array[StringName] = [ARMOR, REGEN, TEMPO, EXPOSED]
 
-@export var tier: int = 0
 @export var mark: StringName = &""
 @export var point_gap_sec: float = 0.5
 @export var stage1: int = 3
@@ -88,7 +87,7 @@ func apply(ctx: RuleContext) -> void:
 			var reached := int(st.get("stage", 0))
 			if reached < 1 and pts >= stage1:
 				_reach(ctx, foe, 1)
-			elif reached < 2 and tier >= 2 and pts >= stage2:
+			elif reached < 2 and pts >= stage2:
 				_reach(ctx, foe, 2)
 
 
@@ -127,14 +126,13 @@ static func _more_stacks(st: Dictionary, axis: StringName, total_percent: int) -
 	return maxi(0, want - had)
 
 
-## 到第 [param stage] 档时这个标记一共削弱几成（没到一阶：第一档只有一半）
+## 到第 [param stage] 档时这个标记一共削弱几成
 func _total(m: StringName, stage: int) -> int:
 	var hi := exposed2 if m == EXPOSED else weaken2
 	var lo := exposed1 if m == EXPOSED else weaken1
 	if stage >= 2:
 		return hi
-	@warning_ignore("integer_division")
-	return lo if tier >= 1 else lo / 2
+	return lo
 
 
 func describe() -> String:

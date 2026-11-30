@@ -12,7 +12,7 @@ static func _power(id: StringName, points: int) -> FaithPower:
 
 
 static func run_four_sections(t: TestCase) -> void:
-	t.begin("257 · 蛮神窗四段：神赐（不含道具名）/ 赐福之物（护符、赐福的道具）/ 信力来源（每行信力色）/ 献祭")
+	t.begin("257 · 蛮神窗四段：神赐（不含道具名）/ 赐福之物（胫骨大棒、赐福的道具）/ 信力来源（每行信力色）/ 献祭")
 	var c := CS._content()
 	var brute: FaithDef = FaithDef.load_all().get(&"brute", null)
 	t.not_null(brute, "蛮神")
@@ -25,9 +25,9 @@ static func run_four_sections(t: TestCase) -> void:
 		return
 	var perks := Glossary.strip_bbcode(String(sections[0]))
 	t.check(perks.begins_with("神赐"), "第一段神赐")
-	t.check(not perks.contains("蛮神的护符") and not perks.contains(FaithTooltip.blessed_name()), "神赐段不含道具名")
+	t.check(not perks.contains("胫骨大棒") and not perks.contains(FaithTooltip.blessed_name()), "神赐段不含道具名")
 	var items := Glossary.strip_bbcode(String(sections[1]))
-	t.check(items.begins_with("赐福之物") and items.contains("蛮神的护符") and items.contains(FaithTooltip.blessed_name()), "第二段赐福之物：%s" % items.substr(0, 40))
+	t.check(items.begins_with("赐福之物") and items.contains("胫骨大棒") and items.contains(FaithTooltip.blessed_name()), "第二段赐福之物：%s" % items.substr(0, 40))
 	t.check(Glossary.strip_bbcode(String(sections[2])).begins_with("经验值来源"), "第三段经验值来源")
 	t.check(Glossary.strip_bbcode(String(sections[3])).begins_with("献祭"), "第四段献祭")
 	# 信力来源：每一行的所得都是信力色（表里第二格）
@@ -54,7 +54,7 @@ static func run_bonus_numbers(t: TestCase) -> void:
 
 
 static func frame_item_faith_divider(t: TestCase, root: Window) -> void:
-	t.begin("257 · 赐福长弓窗：神名居中的虚线小节（信力色）+ 两列加成，信物降成脚注一行")
+	t.begin("257 · 赐福长弓窗：神名居中的虚线小节（信力色）+ 两列加成（作者 2026-11-30 删了信物脚注）")
 	var c := CS._content()
 	var bow := c.items.get_def(&"blessed_longbow")
 	if bow == null:
@@ -74,8 +74,7 @@ static func frame_item_faith_divider(t: TestCase, root: Window) -> void:
 	t.check(not body.contains("右键"), "正文里没有信物行")
 	var faith := String(full["faith"])
 	var foot: String = faith.split("\n")[-1]
-	t.check(not foot.contains("[font_size") and Glossary.strip_bbcode(foot) == "信物" and not Glossary.strip_bbcode(faith).contains("右键"), "信物脚注一行、不教右键（右键是收回仓库），和正文同号（作者 11-04：小字太小）：%s" % foot)
-	t.check(not Glossary.strip_bbcode(faith).contains("：右键"), "信物行不再两个冒号")
+	t.check(not Glossary.strip_bbcode(foot).contains("信物") and not Glossary.strip_bbcode(faith).contains("右键"), "没有信物脚注：%s" % foot)
 	tip.show_text("别的", Vector2(100, 100))
 	t.check(not panel.faith_dash.visible and not panel.faith_body.visible, "换别的窗：小节藏起")
 	tip.queue_free()

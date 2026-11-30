@@ -19,91 +19,75 @@ stat = &"max_hp"
 amount = 3.0
 
 [sub_resource type="Resource" id="Resource_r7t77"]
-script = ExtResource("2_niokp")
-mode = "active"
-mods = Array[ExtResource("3_leotl")]([SubResource("Resource_gh7p0")])
-
-[sub_resource type="Resource" id="Resource_0s07h"]
 script = ExtResource("3_leotl")
 stat = &"block"
-amount = 1.0
+amount = 5.0
+
+[sub_resource type="Resource" id="Resource_0s07h"]
+script = ExtResource("2_niokp")
+mods = Array[ExtResource("3_leotl")]([SubResource("Resource_gh7p0"), SubResource("Resource_r7t77")])
 
 [sub_resource type="Resource" id="Resource_kwpnb"]
-script = ExtResource("2_niokp")
-mode = "scaled"
-max_shares = 5
-mods = Array[ExtResource("3_leotl")]([SubResource("Resource_0s07h")])
-
-[sub_resource type="Resource" id="Resource_2c21y"]
 script = ExtResource("1_f3akg")
 tags = Array[StringName]([&"shield"])
 name_prefix = "自然之神赐福的"
 name_prefix_en = "Nature-blessed "
-faith_bonuses = Array[ExtResource("2_niokp")]([SubResource("Resource_r7t77"), SubResource("Resource_kwpnb")])
+faith_bonuses = Array[ExtResource("2_niokp")]([SubResource("Resource_0s07h")])
 
-[sub_resource type="Resource" id="Resource_nrib4"]
+[sub_resource type="Resource" id="Resource_2c21y"]
 script = ExtResource("3_leotl")
 stat = &"max_hp"
 amount = 3.0
 
-[sub_resource type="Resource" id="Resource_28ndt"]
-script = ExtResource("2_niokp")
-mode = "active"
-mods = Array[ExtResource("3_leotl")]([SubResource("Resource_nrib4")])
-
-[sub_resource type="Resource" id="Resource_gx8md"]
+[sub_resource type="Resource" id="Resource_nrib4"]
 script = ExtResource("3_leotl")
 stat = &"max_armor"
-amount = 4.0
+amount = 20.0
 
-[sub_resource type="Resource" id="Resource_p7i6f"]
+[sub_resource type="Resource" id="Resource_28ndt"]
 script = ExtResource("2_niokp")
-mode = "scaled"
-max_shares = 5
-mods = Array[ExtResource("3_leotl")]([SubResource("Resource_gx8md")])
+mods = Array[ExtResource("3_leotl")]([SubResource("Resource_2c21y"), SubResource("Resource_nrib4")])
 
-[sub_resource type="Resource" id="Resource_evm5s"]
+[sub_resource type="Resource" id="Resource_gx8md"]
 script = ExtResource("1_f3akg")
 tags = Array[StringName]([&"armor", &"nature"])
 name_prefix = "自然之神赐福的"
 name_prefix_en = "Nature-blessed "
-faith_bonuses = Array[ExtResource("2_niokp")]([SubResource("Resource_28ndt"), SubResource("Resource_p7i6f")])
+faith_bonuses = Array[ExtResource("2_niokp")]([SubResource("Resource_28ndt")])
 
-[sub_resource type="Resource" id="Resource_2gm7o"]
+[sub_resource type="Resource" id="Resource_p7i6f"]
 script = ExtResource("6_f54du")
 key = &"nature_heal"
 amount = 2
 
-[sub_resource type="Resource" id="Resource_b4lvr"]
+[sub_resource type="Resource" id="Resource_evm5s"]
 script = ExtResource("6_f54du")
 key = &"nature_wither"
 amount = 2
 
-[sub_resource type="Resource" id="Resource_pdjtl"]
+[sub_resource type="Resource" id="Resource_2gm7o"]
 script = ExtResource("7_af1s0")
 tags = Array[StringName]([&"nature"])
 multiplier = 5.0
 
-[sub_resource type="Resource" id="Resource_iyhxd"]
+[sub_resource type="Resource" id="Resource_b4lvr"]
 script = ExtResource("7_af1s0")
 tags = Array[StringName]([&"food"])
 multiplier = 5.0
 
-[sub_resource type="Resource" id="Resource_rc0lb"]
+[sub_resource type="Resource" id="Resource_pdjtl"]
 script = ExtResource("7_af1s0")
 tags = Array[StringName]([&"armor", &"shield"])
 multiplier = 5.0
 
-[sub_resource type="Resource" id="Resource_4tdp6"]
+[sub_resource type="Resource" id="Resource_iyhxd"]
 script = ExtResource("9_y45hm")
-tier = 0
 
-[sub_resource type="Resource" id="Resource_j1itm"]
+[sub_resource type="Resource" id="Resource_rc0lb"]
 script = ExtResource("10_id2kt")
 
-[sub_resource type="Resource" id="Resource_crdnu"]
+[sub_resource type="Resource" id="Resource_4tdp6"]
 script = ExtResource("11_ieyfc")
-tier = 2
 
 [resource]
 script = ExtResource("12_7tdnj")
@@ -124,8 +108,7 @@ core_line = "枯萎 / 新生：敌人每失去 1 点生命积 1 层枯萎，你�
 core_lines = {
 "en": "Wither / Rebirth: each point of Health the enemy loses builds 1 Wither, each point you restore builds 1 Rebirth; damage and healing over time count"
 }
-thresholds = Array[int]([42, 117, 217])
-deeds = Array[ExtResource("5_umqo0")]([SubResource("Resource_2gm7o"), SubResource("Resource_b4lvr")])
-offerings = Array[ExtResource("7_af1s0")]([SubResource("Resource_pdjtl"), SubResource("Resource_iyhxd"), SubResource("Resource_rc0lb")])
-perks = Array[ExtResource("8_lkjbr")]([SubResource("Resource_4tdp6"), SubResource("Resource_j1itm"), SubResource("Resource_crdnu")])
-blessings = Array[ExtResource("1_f3akg")]([SubResource("Resource_2c21y"), SubResource("Resource_evm5s")])
+deeds = Array[ExtResource("5_umqo0")]([SubResource("Resource_p7i6f"), SubResource("Resource_evm5s")])
+offerings = Array[ExtResource("7_af1s0")]([SubResource("Resource_2gm7o"), SubResource("Resource_b4lvr"), SubResource("Resource_pdjtl")])
+perks = Array[ExtResource("8_lkjbr")]([SubResource("Resource_iyhxd"), SubResource("Resource_rc0lb"), SubResource("Resource_4tdp6")])
+blessings = Array[ExtResource("1_f3akg")]([SubResource("Resource_kwpnb"), SubResource("Resource_gx8md")])

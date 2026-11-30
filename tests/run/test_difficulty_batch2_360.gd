@@ -4,7 +4,7 @@ extends RefCounted
 const NodeScreens := preload("res://tests/ui/test_node_screens.gd")
 
 ## 拿掉的六条旧机制（代码开关留着，数据里不再有）
-const RETIRED := ["enemy_hp_percent", "advanced_percent", "hunter_hp_percent", "hunter_damage_percent", "faith_threshold_percent", "hunter_chase_percent"]
+const RETIRED := ["enemy_hp_percent", "advanced_percent", "hunter_hp_percent", "hunter_damage_percent", "hunter_chase_percent"]
 
 
 static func _by_level() -> Dictionary:

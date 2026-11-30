@@ -12,11 +12,6 @@
   "descriptions": {
     "en": "A concept of nature (a falling stone is violence too). Worshipped by the northern barbarians and by most of the Empire's border provinces; one of the Empire's gods, but of low standing."
   },
-  "thresholds": [
-    42,
-    117,
-    217
-  ],
   "deeds": [
     {
       "type": "mechanic",
@@ -49,19 +44,16 @@
   ],
   "perks": [
     {
-      "type": "brute_rage",
-      "tier": 0
+      "type": "brute_rage"
     },
     {
       "type": "altar_bless"
     },
     {
-      "type": "altar_sacrifice_hp",
-      "tier": 2
+      "type": "altar_sacrifice_hp"
     },
     {
       "type": "smite",
-      "tier": 0,
       "types": [
         "battle",
         "elite"
@@ -80,20 +72,13 @@
       "name_prefix_en": "Brute-blessed ",
       "faith_bonuses": [
         {
-          "mode": "active",
           "mods": [
             {
               "mode": "MULT",
               "amount": 10.0
-            }
-          ]
-        },
-        {
-          "mode": "scaled",
-          "max_shares": 6,
-          "mods": [
+            },
             {
-              "amount": 1.0
+              "amount": 6.0
             }
           ]
         }

@@ -14,10 +14,6 @@ var baseline: CombatantBaseline = null
 ## 信仰重构 A：这一场的**有效信仰**（对象标签 `faith:xxx`；空 = 不奉神 / 联系中断）。编译器不再自己扫棋盘猜，
 ## 别的信仰的道具按它休眠。玩家由 [method RunState.compile_player] 填有效信仰；敌人与台架由组装结果填（[method FaithState.assembled_tag]）
 var faith: StringName = &""
-## 信力（082）：信仰标签 → 现在第几阶
-var faith_tiers: Dictionary = {}
-## 信力：信仰标签 → 现在多少点
-var faith_points: Dictionary = {}
 
 ## 整单位：给每一件参战道具（套装、一局 buff）
 var mods: Array[StatModifier] = []
@@ -55,15 +51,12 @@ var seed: int = 0
 static func of(
 	p_baseline: CombatantBaseline = null,
 	p_mods: Array[StatModifier] = [] as Array[StatModifier],
-	p_rules: Array[AbilityRule] = [] as Array[AbilityRule],
-	p_faith_tiers: Dictionary = {}, p_faith_points: Dictionary = {}
+	p_rules: Array[AbilityRule] = [] as Array[AbilityRule]
 ) -> CompileInput:
 	var input := CompileInput.new()
 	input.baseline = p_baseline
 	input.mods = p_mods
 	input.rules = p_rules
-	input.faith_tiers = p_faith_tiers
-	input.faith_points = p_faith_points
 	return input
 
 

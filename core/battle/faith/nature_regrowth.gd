@@ -3,9 +3,9 @@
 ## - 自启动：每个节拍（默认从第 2 秒起每 4 秒）恢复最大生命 [member pulse_percent]%。
 ## - 实际回上来的生命（治疗与每秒回血）的 [member store_percent]% 存进【生息】，容量是最大生命的 [member cap_percent]%；
 ##   生息自己放出来的那口治疗不再存（[code]skip[/code] 记着）。层数 = 存着的整点生命。
-## - 一阶：生命低于 [member low_percent]% 时放出生息治疗（最多补到满，按实际回了多少扣），两次至少隔 [member release_gap_sec] 秒。
-## - 二阶：棋盘上每件有效食物容量 +[member food_percent]%，最多算 [member food_cap] 件（件数由 perk 编译时数好放进 [member food]）。
-## - 三阶：进加时的第一下给【守护】（短时减伤，buff 自己定时长与轴），一场一次。
+## - 生命低于 [member low_percent]% 时放出生息治疗（最多补到满，按实际回了多少扣），两次至少隔 [member release_gap_sec] 秒。
+## - 棋盘上每件有效食物容量 +[member food_percent]%，最多算 [member food_cap] 件（件数由 perk 编译时数好放进 [member food]）。
+## - 进加时的第一下给【守护】（短时减伤，buff 自己定时长与轴），一场一次。
 ## 一场里有效治疗到最大生命的 [member heal_mark]%、放出过生息，各记一次（`faith_mechanic`）；没满血时的每次节拍也写一句（`nature_pulse`）
 class_name NatureRegrowth
 extends CombatEffect
@@ -13,7 +13,6 @@ extends CombatEffect
 const BUFF_ID := &"nature_regrowth"
 const GUARD_ID := &"nature_guard"
 
-@export var tier: int = 0
 @export var pulse_percent: int = 2
 @export var store_percent: int = 20
 @export var cap_percent: int = 15
@@ -58,7 +57,7 @@ func apply(ctx: RuleContext) -> void:
 				_try_release(ctx)
 		BattleEvent.OVERTIME_STACKED:
 			var st := ctx.state()
-			if tier >= 3 and not bool(st.get("guarded", false)) and buff_of(GUARD_ID) != null:
+			if not bool(st.get("guarded", false)) and buff_of(GUARD_ID) != null:
 				st["guarded"] = true
 				ApplyStatus.give(ctx, me, buff_of(GUARD_ID), 1)
 				ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": SkillMomentum.MECHANIC, "key": "nature_guard"})
@@ -66,7 +65,7 @@ func apply(ctx: RuleContext) -> void:
 
 ## 容量（定点生命）
 func capacity(me: CombatantRuntime) -> int:
-	var pct := cap_percent + (food_percent * mini(food, food_cap) if tier >= 2 else 0)
+	var pct := cap_percent + food_percent * mini(food, food_cap)
 	return StatMath.mul(me.resources.maximum(BattleStats.RES_HP), StatMath.from_percent(pct))
 
 
@@ -92,8 +91,6 @@ func _store(ctx: RuleContext, delta: int) -> void:
 
 
 func _try_release(ctx: RuleContext) -> void:
-	if tier < 1:
-		return
 	var me := ctx.owner
 	var st := ctx.state()
 	var stored := int(st.get("stored", 0))
