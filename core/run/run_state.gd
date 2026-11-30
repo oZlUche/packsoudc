@@ -109,7 +109,7 @@ var faith_defs: Dictionary = {}
 ## 信仰重构 A：玩家**显式选择**的信仰 id（空 = 不奉神）。只有 [method select_faith] 改它；拾取、移动、整理、交易、合成都不改。
 ## 跟着存档（`faith_selection`）。有效信仰是纯查询（[method active_faith_id]），不存
 var selected_faith: StringName = &""
-## 报告 377：这一局有没有信仰（万神院到了营地才有；教程章照旧有）。没有 = 不铺无名祭坛（faith_call）、掉落不出信物和赐福道具、战利品不换赐福版。
+## 报告 377：这一局有没有信仰（万神院到了营地才有；教程章照旧有）。没有 = 掉落不出赐福道具、战利品不换赐福版。
 ## 开局由 [method GameFlow.begin] 经模块输入 [constant FAITH_INPUT] 给；老档、测试直接开的局默认有
 var faith_enabled := true
 ## 报告 377 万神院四档：神坛上有没有「赐福」这一项（老档、测试默认有）
@@ -238,7 +238,7 @@ static func start(
 		PaidExtracts.mark(s.map, s.economy)     # 360 A5：不设付费撤离点
 	if p_difficulty != null and p_chapter.profile == &"":
 		DifficultyMap.trim_rests(s.map, p_difficulty.rest_keep_percent, p_seed)     # 360 A5：休息点变少
-	EventPlacer.fill(s.map, s.node_rules, s.faith_enabled)     # 377：信仰没开不铺无名祭坛
+	EventPlacer.fill(s.map, s.node_rules, s.faith_enabled)
 	ChestPlacer.roll(s.map, s.node_rules.chest if s.node_rules != null else null, p_chapter.chest_skin)     # 154：宝箱的稀有度与皮肤生成时就定
 	s.rng = RunRNG.new(p_seed)
 	# 局外 buff 在开局那一刻定下来：体力上限、开局钱按它们改（一局里的规则见 buff_context）
@@ -672,9 +672,7 @@ func compile_player() -> CombatantSpec:
 	if character != null:
 		rules.append_array(character.combat_rules())     # 136：角色技能的战斗规则（布鲁图斯「坚韧」）
 	var baseline := effective_baseline()
-	var input := CompileInput.of(baseline, mods, rules,
-		faith_power.tiers() if faith_power != null else {},
-		faith_power.points_by_tag() if faith_power != null else {})
+	var input := CompileInput.of(baseline, mods, rules)
 	# 129：负重减益（急速给每件参战道具，耐力回复 / 上限按基线折成真值给基线；不碰伤害）
 	if encumbrance != null:
 		var enc := encumbrance.combat_mods(encumbrance_level(), baseline)
@@ -762,10 +760,9 @@ static func battle_summary(result: BattleResult, won: bool, p_board: GridInvento
 
 
 #region 信仰（093）
-## 激活信仰现在第几阶；没激活 -1
-func active_faith_tier() -> int:
-	var def := active_faith()
-	return faith_power.tier_of(def.id) if def != null and faith_power != null else -1
+## 现在奉着一位神、联系正常（作者 2026-11-30 删了信力等级：信仰只有「奉着 / 没奉」）
+func has_active_faith() -> bool:
+	return active_faith() != null
 #endregion
 
 
@@ -885,17 +882,17 @@ func active_faith() -> FaithDef:
 	return faith_defs.get(active_faith_id(), null)
 
 
-## 有效信仰的 id；不奉神 / 联系中断返回空
+## 有效信仰的 id；不奉神返回空
 func active_faith_id() -> StringName:
 	return selected_faith if faith_connection() == FaithState.OK else &""
 
 
-## 选的那位神的定义（联系中断时也有）；不奉神 = null
+## 选的那位神的定义；不奉神 = null
 func selected_faith_def() -> FaithDef:
 	return faith_defs.get(selected_faith, null)
 
 
-## 联系状态：[constant FaithState.NONE] / [constant FaithState.OK] / [constant FaithState.BENCHED] / [constant FaithState.MISSING]
+## 联系状态：[constant FaithState.NONE] / [constant FaithState.OK]（作者 2026-11-30 删了信物，选了就是奉着）
 func faith_connection() -> StringName:
 	return FaithState.connection(board, FaithTags.tag_of(selected_faith)) if board != null else FaithState.NONE
 
@@ -911,7 +908,7 @@ func faith_switch_refusal() -> String:
 	return ""
 
 
-## 奉 [param id] 为主信仰（空 = 不奉神）。奉神要求棋盘上此刻有它的有效信物。返回空串 = 改了（或本来就是）；否则是原因。
+## 奉 [param id] 为主信仰（空 = 不奉神）。返回空串 = 改了（或本来就是）；否则是原因。
 ## 不发信力、不触发首获 / 升级奖励；各神的信力各自留着
 func select_faith(id: StringName) -> String:
 	var fid := IdAliases.faith(id) if id != &"" else &""
@@ -923,19 +920,14 @@ func select_faith(id: StringName) -> String:
 	if fid != &"":
 		if not faith_defs.is_empty() and not faith_defs.has(fid):
 			return UiText.t("act.faith_unknown")
-		if FaithState.connection(board, FaithTags.tag_of(fid)) != FaithState.OK:
-			return UiText.t("act.faith_no_anchor")
 	selected_faith = fid
 	_sync_faith_selection()
 	return ""
 
 
-## 开局配置显式选的神（[method GameFlow.begin]）：挑出生点之前也算，不过改信锁；棋盘上没有它的有效信物就不奉
+## 开局配置显式选的神（[method GameFlow.begin]）：挑出生点之前也算，不过改信锁
 func choose_starting_faith(id: StringName) -> void:
-	var fid := IdAliases.faith(id) if id != &"" else &""
-	if fid != &"" and FaithState.connection(board, FaithTags.tag_of(fid)) != FaithState.OK:
-		fid = &""
-	selected_faith = fid
+	selected_faith = IdAliases.faith(id) if id != &"" else &""
 	_sync_faith_selection()
 
 
@@ -945,7 +937,6 @@ func faith_context() -> FaithContext:
 	c.selected = selected_faith
 	c.connection = faith_connection()
 	c.effective = selected_faith if c.connection == FaithState.OK else &""
-	c.tier = faith_power.tier_of(c.effective) if faith_power != null and c.effective != &"" else -1
 	c.points = faith_power.points_of(selected_faith) if faith_power != null and selected_faith != &"" else 0
 	return c
 
@@ -964,7 +955,7 @@ func _check_faith_changed() -> void:
 		faith_changed.emit()
 
 
-## 棋盘一变就看联系状态变没变（主信物移出 / 放回 / 标了不参战 / 毁了）；不自动换神
+## 选择一变就发；不自动换神
 func _bind_faith_watch() -> void:
 	if board != null and not board.changed.is_connected(_check_faith_changed):
 		board.changed.connect(_check_faith_changed)
@@ -1393,7 +1384,7 @@ func _wire_events() -> void:
 	hooks.register(&"request_extract", try_extract)     # 085：撤离点的对话里选「撤离」
 	hooks.register(&"jimie_ascend", extract_by_jimie)     # 281
 	hooks.register(&"unique_owned", func(id: StringName) -> bool: return UniqueItems.owned(id, meta, self))     # 305：寂灭献祭查遍本局
-	hooks.register(&"faith_tier", active_faith_tier)     # 093：事件条件 faith_active
+	hooks.register(&"has_faith", has_active_faith)     # 093：事件条件 faith_active
 	hooks.register(&"active_faith_id", active_faith_id)
 	hooks.register(&"skill_ready", func(id: StringName) -> String: return skills.can_use(id) if skills != null else UiText.t("log.no_skill"))
 	events.waited.connect(func(_n: MapNode, _actions: int):

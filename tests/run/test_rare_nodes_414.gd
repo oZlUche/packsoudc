@@ -3,6 +3,9 @@
 extends RefCounted
 
 const SEEDS := 40
+## 整套开局（RunState.start）只抽这么几个种子；频率统计用上面的 SEEDS 直接掷
+const FULL_SEEDS := 4
+const TABLE_LEVELS := [0, 4, 8]
 ## 难度 → 名额、每个名额的概率（第二节的表）
 const TABLE := {0: [1, 0.4], 3: [1, 0.4], 4: [2, 0.5], 7: [2, 0.5], 8: [3, 0.6], 12: [3, 0.6]}
 
@@ -42,50 +45,70 @@ static func run_table(t: TestCase) -> void:
 static func run_generate(t: TestCase) -> void:
 	t.begin("414 · 开局：符文堆个数不超名额、落在原来的位置、一环最多一个；保底的三种不变；频率对得上表；同种子可复现")
 	var c := TestSupport.load_content("free_mode")
-	for lv in [0, 4, 8]:
-		var diff := _diff(lv)
-		var slots := int(TABLE[lv][0])
-		var chance := float(TABLE[lv][1])
-		var total := 0
-		var over := 0
-		var moved := 0
-		var others_changed := 0
-		var same_ring := 0
-		var maps := 0
-		for seed_ in range(1, SEEDS + 1):
-			var raw := c.chapter.map_source.resolve(seed_, &"medium")
-			var s := RunState.start(c.chapter, seed_, c.items, c.enemies, c.sets, [] as Array[StringName], {}, [] as Array[StringName], null, [], diff, {}, &"medium")
-			if s == null or raw == null:
-				continue
-			maps += 1
-			var n := _count(s.map, "runes")
-			total += n
-			if n > slots:
-				over += 1
+	var rules := (ContentPaths.load_asset("node_rules", String(c.chapter.node_rules)) as NodeRules).with_chapter_events(c.chapter.chapter_events)
+	# 统计部分只掷名额（RareNodes.roll 就是开局那一步），不跑整套开局 —— 每张图生成一次原图，三档各生成一次再掷
+	var stats := {}
+	for lv in TABLE_LEVELS:
+		stats[lv] = {"total": 0, "over": 0, "moved": 0, "same_ring": 0, "others_changed": 0, "maps": 0}
+	for seed_ in range(1, SEEDS + 1):
+		var raw := c.chapter.map_source.resolve(seed_, &"medium")
+		if raw == null:
+			continue
+		for lv in TABLE_LEVELS:
+			var m := c.chapter.map_source.resolve(seed_, &"medium")
+			RareNodes.roll(m, rules, lv, seed_)
+			var st: Dictionary = stats[lv]
+			st["maps"] += 1
+			var n := _count(m, "runes")
+			st["total"] += n
+			if n > int(TABLE[lv][0]):
+				st["over"] += 1
 			var rings := {}
-			for id in s.map.node_ids():
-				var k := String(s.map.get_node(id).content.get("search_kind", ""))
+			for id in m.node_ids():
+				var k := String(m.get_node(id).content.get("search_kind", ""))
 				var k0 := String(raw.get_node(id).content.get("search_kind", ""))
 				if k == "runes":
 					if k0 != "runes":
-						moved += 1
-					var r := int(s.map.get_node(id).layout.get("ring", -1))
+						st["moved"] += 1
+					var r := int(m.get_node(id).layout.get("ring", -1))
 					if rings.has(r):
-						same_ring += 1
+						st["same_ring"] += 1
 					rings[r] = true
 				elif k0 != "runes" and k != k0:
-					others_changed += 1
-				elif k0 == "runes" and s.map.get_node(id).type != &"search":
-					others_changed += 1
-			s.dispose()
-		t.check(maps > 0, "A%d 生成得出来" % lv)
-		t.eq(over, 0, "A%d 不超过 %d 个" % [lv, slots])
-		t.eq(moved, 0, "A%d 只落在原来符文堆的位置" % lv)
-		t.eq(same_ring, 0, "A%d 一环最多一个" % lv)
-		t.eq(others_changed, 0, "A%d 矿脉 / 林地 / 遗骸不动，没掷中的仍是搜索点" % lv)
-		var mean := float(total) / maxf(1.0, float(maps))
-		var want := slots * chance
+					st["others_changed"] += 1
+	for lv in TABLE_LEVELS:
+		var st: Dictionary = stats[lv]
+		var slots := int(TABLE[lv][0])
+		t.check(int(st["maps"]) > 0, "A%d 生成得出来" % lv)
+		t.eq(int(st["over"]), 0, "A%d 不超过 %d 个" % [lv, slots])
+		t.eq(int(st["moved"]), 0, "A%d 只落在原来符文堆的位置" % lv)
+		t.eq(int(st["same_ring"]), 0, "A%d 一环最多一个" % lv)
+		t.eq(int(st["others_changed"]), 0, "A%d 矿脉 / 林地 / 遗骸不动" % lv)
+		var mean := float(st["total"]) / maxf(1.0, float(st["maps"]))
+		var want := slots * float(TABLE[lv][1])
 		t.check(absf(mean - want) < 0.35, "A%d 平均 %.2f 个（表上 %.1f）" % [lv, mean, want])
+	# 整套开局：少量种子，确认开局走的是这一步、后面的步骤也不把没掷中的点改掉
+	for lv in TABLE_LEVELS:
+		var diff := _diff(lv)
+		var bad := 0
+		var mismatch := 0
+		for seed_ in range(1, FULL_SEEDS + 1):
+			var raw := c.chapter.map_source.resolve(seed_, &"medium")
+			var rolled := c.chapter.map_source.resolve(seed_, &"medium")
+			RareNodes.roll(rolled, rules, lv, seed_)
+			var s := RunState.start(c.chapter, seed_, c.items, c.enemies, c.sets, [] as Array[StringName], {}, [] as Array[StringName], null, [], diff, {}, &"medium")
+			if s == null or raw == null:
+				continue
+			if _count(s.map, "runes") != _count(rolled, "runes"):
+				mismatch += 1
+			for id in s.map.node_ids():
+				var k := String(s.map.get_node(id).content.get("search_kind", ""))
+				var k0 := String(raw.get_node(id).content.get("search_kind", ""))
+				if k0 == "runes" and k != "runes" and s.map.get_node(id).type != &"search":
+					bad += 1
+			s.dispose()
+		t.eq(mismatch, 0, "A%d 开局的符文堆数和单独掷的一样" % lv)
+		t.eq(bad, 0, "A%d 没掷中的仍是搜索点" % lv)
 	var d4 := _diff(4)
 	var a := RunState.start(c.chapter, 7, c.items, c.enemies, c.sets, [] as Array[StringName], {}, [] as Array[StringName], null, [], d4, {}, &"medium")
 	var b := RunState.start(c.chapter, 7, c.items, c.enemies, c.sets, [] as Array[StringName], {}, [] as Array[StringName], null, [], d4, {}, &"medium")

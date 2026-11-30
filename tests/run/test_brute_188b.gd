@@ -4,7 +4,6 @@ extends RefCounted
 
 const NodeScreens := preload("res://tests/ui/test_node_screens.gd")
 const Support := preload("res://tests/run/flow_support.gd")
-const CELL := "\\[cell\\](.*?)\\[/cell\\]\\[cell expand=1\\](.*?)\\[/cell\\]"
 
 
 static func _power(points: int) -> FaithPower:
@@ -13,38 +12,17 @@ static func _power(points: int) -> FaithPower:
 	return p
 
 
-## 各级那一组：[{lv: 文字, text: 各条用换行连起来, raw: 第一条的 BBCode}]；257 起一条一行，阶号只在头一行
-static func _rows(def: FaithDef, points: int) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	var sec := String(FaithTooltip.describe_full(def, _power(points))["sections"][0])
-	for m in RegEx.create_from_string(CELL).search_all(sec):
-		var lv := Glossary.strip_bbcode(m.get_string(1)).replace("　", "").strip_edges()
-		var text := Glossary.strip_bbcode(m.get_string(2)).strip_edges()
-		if lv != "":
-			out.append({"lv": lv, "text": text, "raw": m.get_string(2)})
-		elif text != "" and not out.is_empty():
-			out[-1]["text"] = String(out[-1]["text"]) + "\n" + text
-	return out
-
-
 static func run_perk_lines(t: TestCase) -> void:
-	t.begin("188 补充一 · 蛮神信仰窗（388 起：怒气 + 一阶赐福 + 二阶献祭；穿透、低血、不屈、立即击败改成了质变牌）：一级一行；45 信力 Lv.0、Lv.1 亮，Lv.2 灰")
+	t.begin("188 补充一 → 作者 2026-11-30：蛮神信仰窗的神赐不再分级 —— 怒气、赐福、献祭生命上限都亮，没有阶号、没有灰行")
 	var brute: FaithDef = FaithDef.load_all().get(&"brute", null)
 	t.not_null(brute, "蛮神")
 	if brute == null:
 		return
-	var rows := _rows(brute, 45)
-	t.eq(rows.size(), 3, "三组（基础 + Lv.1、Lv.2）")
-	if rows.size() != 3:
-		return
-	t.check(String(rows[0]["lv"]) == "Lv.0" and String(rows[0]["text"]).contains("怒气"), "基础：怒气（%s）" % rows[0]["text"])
-	var lv1 := String(rows[1]["text"])
-	t.check(lv1.contains("可以在祭坛赐福武器") and not lv1.contains("穿透护甲"), "Lv.1 只有赐福（穿甲改成了【破甲】牌）：%s" % lv1)
-	t.check(not String(rows[1]["raw"]).begins_with("[color=@dim]"), "Lv.1 到了：不灰")
-	t.check(String(rows[2]["raw"]).begins_with("[color=@dim]"), "Lv.2 没到：整行灰")
-	t.check(String(rows[2]["text"]).contains("可以在祭坛献祭生命上限换取能力"), "Lv.2：%s" % rows[2]["text"])
-	for r in rows:
-		t.check(not String(r["text"]).contains("体力立即击败") and not String(r["text"]).contains("持续战斗"), "没有旧的三阶那两句：%s" % r["lv"])
+	var raw := String(FaithTooltip.describe_full(brute, _power(45))["sections"][0])
+	var sec := Glossary.strip_bbcode(raw)
+	t.check(sec.contains("怒气") and sec.contains("可以在祭坛赐福武器") and sec.contains("可以在祭坛献祭生命上限换取能力"), "三条都在：%s" % sec)
+	t.check(not sec.contains("Lv.") and not raw.contains("[color=@dim]"), "没有阶号、没有灰行")
+	t.check(not sec.contains("体力立即击败") and not sec.contains("持续战斗"), "没有旧的三阶那两句")
 
 
 static func run_sacrifice_and_smite(t: TestCase) -> void:
@@ -59,11 +37,10 @@ static func run_sacrifice_and_smite(t: TestCase) -> void:
 	f.faith_defs = FaithDef.load_all()
 	var run := f.begin(c.chapter, kit, int(found["seed"]))
 	f.pick_spawn(int(found["entry"]))
-	Support.activate(run, &"charm_brute")
-	run.faith_power.add_points(&"brute", 120)     # 372：第二道门槛 117
+	Support.follow(run, &"brute")
 	var altar := AltarModule.of(run)
 	var hp_perk := altar.perk(&"altar_sacrifice_hp") as AltarSacrificeHpPerk
-	t.not_null(hp_perk, "Lv.2 有献祭生命上限")
+	t.not_null(hp_perk, "奉蛮神就有献祭生命上限")
 	if hp_perk == null:
 		Support.cleanup("188b")
 		return

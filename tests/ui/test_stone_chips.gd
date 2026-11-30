@@ -94,7 +94,7 @@ static func frame_altar_stele(t: TestCase, root: Window) -> void:
 		f.faith_defs = FaithDef.load_all()
 	f.begin(c.chapter, kit, 1)
 	f.pick_spawn(f.run.map.entry_ids[0])
-	Support.activate(f.run, &"charm_brute")
+	Support.follow(f.run, &"brute")
 	var screen = load("res://ui/game/altar_screen.gd").new()
 	screen.flow = f
 	screen.font = UiPalette.cjk_font()
@@ -136,7 +136,7 @@ static func frame_altar_convert(t: TestCase, root: Window) -> void:
 		f.faith_defs = FaithDef.load_all()
 	f.begin(c.chapter, kit, 1)
 	f.pick_spawn(f.run.map.entry_ids[0])
-	Support.activate(f.run, &"charm_brute")
+	Support.follow(f.run, &"brute")
 	var screen = load("res://ui/game/altar_screen.gd").new()
 	screen.flow = f
 	screen.font = UiPalette.cjk_font()

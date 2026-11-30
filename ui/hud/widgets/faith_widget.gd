@@ -1,7 +1,7 @@
-## 150：信仰 + 阶（087 / 082；372 起经验值在等级管上）；停上去开悬浮窗（具体效果、经验值怎么涨），用所在屏的那个悬浮窗。
-## 166（作者定）：有信仰时画这个信仰的徽记（`assets/ui/faith/<id>.png`，32 px）+ 阶的小字；**没信仰时留一个空槽**（固定宽、不写字）。
+## 150：信仰徽记（087 / 082；372 起经验值在等级管上；作者 2026-11-30 删了信力等级，不再写阶）；停上去开悬浮窗（具体效果、经验值怎么涨），用所在屏的那个悬浮窗。
+## 166（作者定）：有信仰时画这个信仰的徽记（`assets/ui/faith/<id>.png`，32 px）；**没信仰时留一个空槽**（固定宽、不写字）。
 ## 缺图时退回原来那行字（「信仰：暴力之神　…」）
-## 信仰重构 A：三态 —— 不奉神（空槽）/ 联系正常（徽记 + 阶）/ 联系中断（选的那位神的徽记压暗 + 「联系中断」，悬浮窗写原因）
+## 信仰重构 A：三态 —— 不奉神（空槽）/ 联系正常（徽记）/ 联系中断（选的那位神的徽记压暗 + 「联系中断」，悬浮窗写原因）
 ## 382 / 385 / 388：徽记右边一排神恩小图标 —— 拿到的质变牌按先后排，30 一格，超过 9 个写「+N」；停在一枚上看那张牌
 extends HudWidget
 
@@ -50,51 +50,23 @@ func watch() -> Array[Signal]:
 	return out
 
 
-## 选了神但联系中断
-func _broken() -> bool:
-	return run != null and run.selected_faith != &"" and run.active_faith_id() == &""
-
-
 ## 这个信仰的徽记；没有图 null
 static func art_of(faith_id: StringName) -> Texture2D:
 	return HudIcon.load_art(ART_DIR + String(faith_id) + ".png") if faith_id != &"" else null
 
 
 func text_of() -> String:
-	if _broken():
-		return UiText.t("faith.broken")
 	var id_ := run.active_faith_id()
 	if id_ == &"":
 		return ""     # 没信仰：空槽
-	var line := run.faith_power.line() if run.faith_power != null else ""
 	if art_of(id_) == null:
-		return run.faith_line() + (UiText.t("tip.gap") + line if line != "" else "")
-	var def := run.active_faith()
-	if def == null or run.faith_power == null:
-		return ""
-	return text_at(run.faith_power.points_of(id_))
-
-
-## 231 补充二：滚数（有徽记那种写法才滚）
-func roll_value() -> int:
-	var id_ := run.active_faith_id()
-	if id_ == &"" or art_of(id_) == null or run.active_faith() == null or run.faith_power == null:
-		return -1
-	return run.faith_power.points_of(id_)
-
-
-## 372：只写阶（经验值和等级在顶端栏下面那根管子上）
-func text_at(p: int) -> String:
-	var def := run.active_faith()
-	if def == null:
-		return text_of()
-	return UiText.t("hud.faith_level") % def.tier_of(p)
+		return run.faith_line()
+	return ""     # 作者 2026-11-30：信力等级删了，有徽记时只画徽记（经验值和等级在顶端栏下面那根管子上）
 
 
 func _paint() -> void:
 	icon.texture = art_of(run.selected_faith) if run != null else null
 	icon.visible = icon.texture != null or run == null or run.selected_faith == &""     # 缺图退回文字时不占那一格
-	icon.modulate = Color(1, 1, 1, 0.4) if _broken() else Color.WHITE
 	_sync_empty()
 	_sync_favor()
 
