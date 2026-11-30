@@ -75,6 +75,7 @@ static func run_plan(t: TestCase) -> void:
 	t.eq(_texts(plan)[1], "dirty", "above half hp: the strong line")
 	t.eq(float(plan[1]["time"]), 5.0, "at the moment it happened")
 	t.eq(plan.filter(func(p): return String(p["key"]) == "foe_low").size(), 0, "sixth mid line is not said")
+	t.eq(_keys(BarkScript.plan(events_, def, _debuffs(), {}, 0, 2)), ["open", "status:poison", "status", "lose"], "425: an ordinary enemy says two mid lines, the ending still comes")
 	t.eq(BarkScript.plan(events_, null, _debuffs()).size(), 0, "no lines for this opponent: nothing")
 	var weak: Array[BattleEvent] = [_ev(BattleEvent.BATTLE_START, 0.0, -1), _hp(1.0, 1, 40), _stack(6.0, "poison"), _ev(BattleEvent.DIED, 6.5, 0)]
 	var p2 := BarkScript.plan(weak, def, _debuffs())
@@ -114,8 +115,11 @@ static func run_speaker(t: TestCase) -> void:
 	t.begin("423 · who talks: the hunter on a hunter fight, the enemy on a core fight, nobody else; keys")
 	t.eq(BarkDef.speaker_of(&"hunter", &"hunter_1", &"raider"), &"hunter_1", "hunter fight")
 	t.eq(BarkDef.speaker_of(&"core", &"hunter_1", &"core_guardian"), &"core_guardian", "core fight")
-	t.eq(BarkDef.speaker_of(&"battle", &"hunter_1", &"raider"), &"", "ordinary fight")
-	t.eq(BarkDef.speaker_of(&"elite", &"", &"raider"), &"", "elite fight")
+	t.eq(BarkDef.speaker_of(&"battle", &"hunter_1", &"raider"), &"raider", "425: ordinary fight, the enemy")
+	t.eq(BarkDef.speaker_of(&"elite", &"", &"raider"), &"raider", "425: elite fight, the enemy")
+	t.check(BarkDef.remembers(&"hunter") and BarkDef.remembers(&"core"), "hunters and bosses carry a grudge")
+	t.check(not BarkDef.remembers(&"battle") and not BarkDef.remembers(&"elite"), "425: ordinary and elite enemies do not")
+	t.eq([BarkDef.mid_lines(&"core"), BarkDef.mid_lines(&"elite"), BarkDef.mid_lines(&"battle")], [5, 3, 2], "425: smaller fights talk less")
 	t.check(BarkScript.valid_key(&"status:poison") and BarkScript.valid_key(&"open_lost:fire") and BarkScript.valid_key(&"win"), "keys and narrowed keys")
 	t.check(not BarkScript.valid_key(&"win:fast") and not BarkScript.valid_key(&"shout"), "unknown or wrongly narrowed keys are refused")
 
@@ -133,6 +137,24 @@ static func run_content(t: TestCase) -> void:
 			t.check(BarkScript.valid_key(l.key), "%s: key %s" % [id, l.key])
 			t.check(l.text != "" and String(l.texts.get("en", "")) != "", "%s / %s: written in both languages" % [id, l.key])
 			t.check(l.text.length() <= 26, "%s / %s: short (%d)" % [id, l.key, l.text.length()])
+	t.begin("425 · every human enemy has lines; beasts and constructs have none (the great clock keeps its chimes)")
+	for res in ContentPaths.load_resources(ContentPaths.ENEMIES):
+		var en := res as EnemyDef
+		if en == null:
+			continue
+		var d := BarkDef.get_def(en.id)
+		if en.species == &"human":
+			t.check(d != null, "%s speaks" % en.id)
+			if d == null:
+				continue
+			for key in [BarkScript.OPEN, BarkScript.WIN, BarkScript.LOSE]:
+				t.check(not d.lines_for(key, BarkLine.STRONG).is_empty(), "%s: %s" % [en.id, key])
+			for l in d.lines:
+				t.check(BarkScript.valid_key(l.key), "%s: key %s" % [en.id, l.key])
+				t.check(l.text != "" and String(l.texts.get("en", "")) != "", "%s / %s: written in both languages" % [en.id, l.key])
+				t.check(l.text.length() <= 26, "%s / %s: short (%d)" % [en.id, l.key, l.text.length()])
+		else:
+			t.check(d == null or en.id == &"great_clock", "%s stays silent" % en.id)
 	var ctx := ContentImporter.Context.new()
 	var report := ImportReport.new()
 	ContentImporter.import_bark({"id": "x", "lines": [{"key": "shout", "text": "a"}, {"key": "win", "when": "tired", "text": "a"}]}, ctx, report)

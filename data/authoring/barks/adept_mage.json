@@ -1,0 +1,89 @@
+{
+  "id": "adept_mage",
+  "lines": [
+    {
+      "key": "open",
+      "text": "让你看看正经的魔法。",
+      "texts": {
+        "en": "Let me show you proper magic."
+      }
+    },
+    {
+      "key": "status",
+      "text": "雕虫小技。",
+      "texts": {
+        "en": "A parlor trick."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "火候不错，可惜用错了人。",
+      "texts": {
+        "en": "Decent heat. Wrong target."
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "冰？我教过这一课。",
+      "texts": {
+        "en": "Ice? I have taught this lesson."
+      }
+    },
+    {
+      "key": "status:numb",
+      "text": "施法的手……抖了。",
+      "texts": {
+        "en": "My casting hand... trembles."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "元素相激……你懂这个？",
+      "texts": {
+        "en": "Elements clashing... you know this?"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "护盾破了。重画。",
+      "texts": {
+        "en": "The ward is down. Redraw."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "认真一点好了。",
+      "texts": {
+        "en": "I should take this seriously."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "法力……见底了。",
+      "texts": {
+        "en": "My mana... has run dry."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "这一课到此为止。",
+      "texts": {
+        "en": "That ends the lesson."
+      }
+    },
+    {
+      "key": "win",
+      "text": "不值一提。",
+      "texts": {
+        "en": "Hardly worth mention."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "学艺……不精。",
+      "texts": {
+        "en": "My study... fell short."
+      }
+    }
+  ]
+}

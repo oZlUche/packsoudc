@@ -1,0 +1,82 @@
+{
+  "id": "ragpicker",
+  "lines": [
+    {
+      "key": "open",
+      "text": "你身上的，我看着都能卖钱。",
+      "texts": {
+        "en": "Everything on you looks like coin to me."
+      }
+    },
+    {
+      "key": "status",
+      "text": "别弄坏了，坏了不值钱！",
+      "texts": {
+        "en": "Don't ruin it, ruined sells for nothing!"
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "血！别溅到货上！",
+      "texts": {
+        "en": "Blood! Not on the goods!"
+      }
+    },
+    {
+      "key": "status:poison",
+      "text": "这味儿……比我的口袋还冲。",
+      "texts": {
+        "en": "That smell... worse than my sack."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "炸了？炸了就卖不出去了！",
+      "texts": {
+        "en": "It blew up? Can't sell it now!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "这层皮也是垃圾堆里翻的。",
+      "texts": {
+        "en": "That hide came out of a rubbish heap too."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "疼……不过见过更疼的。",
+      "texts": {
+        "en": "Hurts... I've had worse."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "别打了，我只是个捡破烂的。",
+      "texts": {
+        "en": "Stop, I'm only a ragpicker."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "慢慢倒，别压坏东西。",
+      "texts": {
+        "en": "Fall gently. Mind the goods."
+      }
+    },
+    {
+      "key": "win",
+      "text": "又多一袋。",
+      "texts": {
+        "en": "One more sackful."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "我的口袋……别翻……",
+      "texts": {
+        "en": "My sack... don't dig through it..."
+      }
+    }
+  ]
+}

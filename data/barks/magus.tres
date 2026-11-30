@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_7c1un"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_kuj0e"]
+
+[sub_resource type="Resource" id="Resource_2cj66"]
+script = ExtResource("1_7c1un")
+key = &"open"
+text = "打扰研究的人，都没好下场。"
+texts = {
+"en": "Those who disturb my research end badly."
+}
+
+[sub_resource type="Resource" id="Resource_odjbp"]
+script = ExtResource("1_7c1un")
+key = &"status"
+text = "有趣的样本。"
+texts = {
+"en": "An interesting specimen."
+}
+
+[sub_resource type="Resource" id="Resource_48egp"]
+script = ExtResource("1_7c1un")
+key = &"status:poison"
+text = "毒理不是我的本行……"
+texts = {
+"en": "Toxins are not my field..."
+}
+
+[sub_resource type="Resource" id="Resource_siqgn"]
+script = ExtResource("1_7c1un")
+key = &"status:scorch"
+when = &"strong"
+text = "用火对付我？班门弄斧。"
+texts = {
+"en": "Fire, against me? Presumptuous."
+}
+
+[sub_resource type="Resource" id="Resource_j1xr0"]
+script = ExtResource("1_7c1un")
+key = &"status:scorch"
+when = &"weak"
+text = "这火……不讲道理。"
+texts = {
+"en": "This fire... obeys no rule."
+}
+
+[sub_resource type="Resource" id="Resource_r0waa"]
+script = ExtResource("1_7c1un")
+key = &"status:chill"
+text = "法杖结冰了。"
+texts = {
+"en": "The staff has iced over."
+}
+
+[sub_resource type="Resource" id="Resource_mk40x"]
+script = ExtResource("1_7c1un")
+key = &"reaction"
+text = "记录：两种元素，一次引爆。"
+texts = {
+"en": "Record: two elements, one detonation."
+}
+
+[sub_resource type="Resource" id="Resource_uqpr0"]
+script = ExtResource("1_7c1un")
+key = &"armor_break"
+text = "三重护盾，全破了。"
+texts = {
+"en": "Three wards. All gone."
+}
+
+[sub_resource type="Resource" id="Resource_h7un8"]
+script = ExtResource("1_7c1un")
+key = &"hp_half"
+text = "数据超出预期。"
+texts = {
+"en": "The data exceeds my estimate."
+}
+
+[sub_resource type="Resource" id="Resource_fkrow"]
+script = ExtResource("1_7c1un")
+key = &"hp_low"
+text = "研究……还差最后一步。"
+texts = {
+"en": "The research... one step from done."
+}
+
+[sub_resource type="Resource" id="Resource_lgqyp"]
+script = ExtResource("1_7c1un")
+key = &"foe_low"
+text = "你将成为一条脚注。"
+texts = {
+"en": "You will make a footnote."
+}
+
+[sub_resource type="Resource" id="Resource_8e44h"]
+script = ExtResource("1_7c1un")
+key = &"win"
+text = "实验结束。"
+texts = {
+"en": "Experiment concluded."
+}
+
+[sub_resource type="Resource" id="Resource_2ygx3"]
+script = ExtResource("1_7c1un")
+key = &"lose"
+text = "结论……由你来写。"
+texts = {
+"en": "The conclusion... is yours to write."
+}
+
+[resource]
+script = ExtResource("2_kuj0e")
+id = &"magus"
+lines = Array[ExtResource("1_7c1un")]([SubResource("Resource_2cj66"), SubResource("Resource_odjbp"), SubResource("Resource_48egp"), SubResource("Resource_siqgn"), SubResource("Resource_j1xr0"), SubResource("Resource_r0waa"), SubResource("Resource_mk40x"), SubResource("Resource_uqpr0"), SubResource("Resource_h7un8"), SubResource("Resource_fkrow"), SubResource("Resource_lgqyp"), SubResource("Resource_8e44h"), SubResource("Resource_2ygx3")])

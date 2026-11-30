@@ -1,0 +1,89 @@
+{
+  "id": "executioner",
+  "lines": [
+    {
+      "key": "open",
+      "text": "名单上有你。",
+      "texts": {
+        "en": "You are on the list."
+      }
+    },
+    {
+      "key": "status",
+      "text": "行刑不该这么乱。",
+      "texts": {
+        "en": "An execution should be orderly."
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "今天流血的不该是我。",
+      "texts": {
+        "en": "I should not be the one bleeding today."
+      }
+    },
+    {
+      "key": "status:poison",
+      "text": "毒？那是另一种刑。",
+      "texts": {
+        "en": "Poison? That is a different sentence."
+      }
+    },
+    {
+      "key": "status:numb",
+      "text": "斧子……举不稳。",
+      "texts": {
+        "en": "The axe... won't hold steady."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "刑场不许喧哗。",
+      "texts": {
+        "en": "Silence on the scaffold."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "头套掉了。别看我的脸。",
+      "texts": {
+        "en": "The hood is off. Don't look at my face."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "犯人不该还手。",
+      "texts": {
+        "en": "The condemned do not strike back."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "原来……是这种感觉。",
+      "texts": {
+        "en": "So... this is how it feels."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "低头。",
+      "texts": {
+        "en": "Head down."
+      }
+    },
+    {
+      "key": "win",
+      "text": "下一个名字。",
+      "texts": {
+        "en": "Next name."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "名单……划掉我吧。",
+      "texts": {
+        "en": "The list... strike me off."
+      }
+    }
+  ]
+}

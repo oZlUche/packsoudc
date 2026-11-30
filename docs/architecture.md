@@ -1660,16 +1660,17 @@ buff 词条（`Glossary.describe_buff` 按定义生成）。原来「有说明 =
 #### 对手的中招短句（423，作者 2026-11-30 定，报告 422 第三条 A 档）
 
 猎手和首领在回放里会说话：开场、第一次吃到某种减益、身上炸了反应、护甲打空、血过半、血见底、玩家快倒了、打赢、打输。
-谁说话由这一场的类型定（`BarkDef.speaker_of`）：猎手战是猎手（`HunterDef.id`），核心点是那个敌人（`EnemyDef.id`），别的战斗没人说话。
+谁说话由这一场的类型定（`BarkDef.speaker_of`）：猎手战是猎手（`HunterDef.id`），别的战斗（普通、精英、核心）是那个敌人（`EnemyDef.id`），它没有短句文件就没人说话。
+425（作者 11-30）起所有人型敌人（`species` = `human`）都有短句文件，野兽和机关没有；测试守着这一条。
 短句是内容（`data/authoring/barks/<说话的人>.json` → `data/barks/*.tres`，`BarkDef` / `BarkLine`）：键、可选的血量状态（`strong` 过半 / `weak` 半血及以下）、中英两句。
 `status:<buff>`、`reaction:<反应>`、`open_lost:<输在什么上>` 是收窄的键，没写就落回不带冒号的那一句。
 
 **只动表现层。** `BarkScript.plan(日志, 短句, buff 定义, 记忆, 种子)` 从算完的回放日志推出「几秒说哪一句」，是纯函数，不进模拟、不改结果；
 回放屏每帧按回放时钟取「到这一刻该说的最后一句」，所以拖时间轴、跳过都不用另外记状态。同一个键每场只说一次，两句之间至少隔 `GAP` = 4 秒战斗时间，
-中间最多 `MAX_MID` = 5 句，开场和收尾不受这两条限制；多句候选按这一场的种子挑。
+中间最多 `MAX_MID` = 5 句（猎手和首领；精英 3、普通 2，`BarkDef.mid_lines`），开场和收尾不受这两条限制；多句候选按这一场的种子挑。
 
 **记仇。** 打完一场 `BarkScript.remember` 记下谁赢了、玩家主要靠什么打的（先看反应，再看叠得最多的减益，再看伤害最多的类型），
-存进 `MetaState.bark_memory`（说话的人 → `{won, by}`，跨局）；下一次开场按它换成 `open_won` / `open_lost`。记是在 `battle_finished` 那一刻记的，跳过回放也算。
+存进 `MetaState.bark_memory`（说话的人 → `{won, by}`，跨局；只有猎手和首领记，`BarkDef.remembers`，普通和精英敌人每次都是新面孔）；下一次开场按它换成 `open_won` / `open_lost`。记是在 `battle_finished` 那一刻记的，跳过回放也算。
 
 气泡 `BarkBubble` 压在对手名牌上名字右边的空处，沿用 NPC 纸条的底图（不出裸字）；一句停 2.6 秒真实时间（不随倍速缩短），回放停着就一直在，最后一句留到玩家按继续。
 

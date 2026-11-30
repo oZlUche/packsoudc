@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_26gu2"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_yv5bj"]
+
+[sub_resource type="Resource" id="Resource_2veia"]
+script = ExtResource("1_26gu2")
+key = &"open"
+text = "斥候不留活口。"
+texts = {
+"en": "Scouts leave no witnesses."
+}
+
+[sub_resource type="Resource" id="Resource_u50xc"]
+script = ExtResource("1_26gu2")
+key = &"status"
+text = "队里没教过这个。"
+texts = {
+"en": "They never drilled us for this."
+}
+
+[sub_resource type="Resource" id="Resource_6yioy"]
+script = ExtResource("1_26gu2")
+key = &"status:bleed"
+text = "小伤，不耽误跑。"
+texts = {
+"en": "A scratch. I can still run."
+}
+
+[sub_resource type="Resource" id="Resource_8aghe"]
+script = ExtResource("1_26gu2")
+key = &"status:chill"
+text = "脚冻住了……跑不动。"
+texts = {
+"en": "My feet are frozen... can't run."
+}
+
+[sub_resource type="Resource" id="Resource_7v6if"]
+script = ExtResource("1_26gu2")
+key = &"status:numb"
+text = "腿麻了！"
+texts = {
+"en": "My legs are dead!"
+}
+
+[sub_resource type="Resource" id="Resource_71g32"]
+script = ExtResource("1_26gu2")
+key = &"reaction"
+text = "什么动静？"
+texts = {
+"en": "What was that noise?"
+}
+
+[sub_resource type="Resource" id="Resource_27eas"]
+script = ExtResource("1_26gu2")
+key = &"armor_break"
+text = "轻甲就是不顶用。"
+texts = {
+"en": "Light armor. Useless."
+}
+
+[sub_resource type="Resource" id="Resource_8yip1"]
+script = ExtResource("1_26gu2")
+key = &"hp_half"
+text = "得回去报信。"
+texts = {
+"en": "I have to report back."
+}
+
+[sub_resource type="Resource" id="Resource_76eco"]
+script = ExtResource("1_26gu2")
+key = &"hp_low"
+text = "大队……就在后面……"
+texts = {
+"en": "The main force... is right behind..."
+}
+
+[sub_resource type="Resource" id="Resource_gynwd"]
+script = ExtResource("1_26gu2")
+key = &"foe_low"
+text = "追得上你，就杀得了你。"
+texts = {
+"en": "If I can catch you, I can kill you."
+}
+
+[sub_resource type="Resource" id="Resource_rov3w"]
+script = ExtResource("1_26gu2")
+key = &"win"
+text = "回营交差。"
+texts = {
+"en": "Back to camp."
+}
+
+[sub_resource type="Resource" id="Resource_0sf86"]
+script = ExtResource("1_26gu2")
+key = &"lose"
+text = "没人……来接应……"
+texts = {
+"en": "No one... came for me..."
+}
+
+[resource]
+script = ExtResource("2_yv5bj")
+id = &"skirmisher"
+lines = Array[ExtResource("1_26gu2")]([SubResource("Resource_2veia"), SubResource("Resource_u50xc"), SubResource("Resource_6yioy"), SubResource("Resource_8aghe"), SubResource("Resource_7v6if"), SubResource("Resource_71g32"), SubResource("Resource_27eas"), SubResource("Resource_8yip1"), SubResource("Resource_76eco"), SubResource("Resource_gynwd"), SubResource("Resource_rov3w"), SubResource("Resource_0sf86")])

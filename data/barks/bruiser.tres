@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_ut03e"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_ioxww"]
+
+[sub_resource type="Resource" id="Resource_a7ur3"]
+script = ExtResource("1_ut03e")
+key = &"open"
+text = "一锤的事。"
+texts = {
+"en": "One swing. That's all."
+}
+
+[sub_resource type="Resource" id="Resource_8vln8"]
+script = ExtResource("1_ut03e")
+key = &"status"
+text = "少来这套。"
+texts = {
+"en": "Spare me the tricks."
+}
+
+[sub_resource type="Resource" id="Resource_ejb50"]
+script = ExtResource("1_ut03e")
+key = &"status:numb"
+text = "手麻了，锤子要脱手。"
+texts = {
+"en": "Hand's numb. Losing my grip."
+}
+
+[sub_resource type="Resource" id="Resource_oworf"]
+script = ExtResource("1_ut03e")
+key = &"status:chill"
+text = "胳膊冻硬了。"
+texts = {
+"en": "My arm's frozen stiff."
+}
+
+[sub_resource type="Resource" id="Resource_ojv72"]
+script = ExtResource("1_ut03e")
+key = &"status:bleed"
+text = "流点血，不碍事。"
+texts = {
+"en": "Some blood. No matter."
+}
+
+[sub_resource type="Resource" id="Resource_w375m"]
+script = ExtResource("1_ut03e")
+key = &"reaction"
+text = "吵死了。"
+texts = {
+"en": "Too loud."
+}
+
+[sub_resource type="Resource" id="Resource_rreae"]
+script = ExtResource("1_ut03e")
+key = &"armor_break"
+text = "没甲，照样砸你。"
+texts = {
+"en": "No armor. I'll crush you anyway."
+}
+
+[sub_resource type="Resource" id="Resource_i0mw0"]
+script = ExtResource("1_ut03e")
+key = &"hp_half"
+text = "两锤的事。"
+texts = {
+"en": "Two swings, then."
+}
+
+[sub_resource type="Resource" id="Resource_3hnpl"]
+script = ExtResource("1_ut03e")
+key = &"hp_low"
+text = "锤子……太沉了……"
+texts = {
+"en": "The hammer... too heavy..."
+}
+
+[sub_resource type="Resource" id="Resource_iedj6"]
+script = ExtResource("1_ut03e")
+key = &"foe_low"
+text = "再一锤。"
+texts = {
+"en": "One more swing."
+}
+
+[sub_resource type="Resource" id="Resource_hx2g0"]
+script = ExtResource("1_ut03e")
+key = &"win"
+text = "说了，一锤的事。"
+texts = {
+"en": "Told you. One swing."
+}
+
+[sub_resource type="Resource" id="Resource_fwyih"]
+script = ExtResource("1_ut03e")
+key = &"lose"
+text = "……没抡圆。"
+texts = {
+"en": "...Never got a full swing."
+}
+
+[resource]
+script = ExtResource("2_ioxww")
+id = &"bruiser"
+lines = Array[ExtResource("1_ut03e")]([SubResource("Resource_a7ur3"), SubResource("Resource_8vln8"), SubResource("Resource_ejb50"), SubResource("Resource_oworf"), SubResource("Resource_ojv72"), SubResource("Resource_w375m"), SubResource("Resource_rreae"), SubResource("Resource_i0mw0"), SubResource("Resource_3hnpl"), SubResource("Resource_iedj6"), SubResource("Resource_hx2g0"), SubResource("Resource_fwyih")])

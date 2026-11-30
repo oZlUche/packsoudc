@@ -1,0 +1,89 @@
+{
+  "id": "bruiser",
+  "lines": [
+    {
+      "key": "open",
+      "text": "一锤的事。",
+      "texts": {
+        "en": "One swing. That's all."
+      }
+    },
+    {
+      "key": "status",
+      "text": "少来这套。",
+      "texts": {
+        "en": "Spare me the tricks."
+      }
+    },
+    {
+      "key": "status:numb",
+      "text": "手麻了，锤子要脱手。",
+      "texts": {
+        "en": "Hand's numb. Losing my grip."
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "胳膊冻硬了。",
+      "texts": {
+        "en": "My arm's frozen stiff."
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "流点血，不碍事。",
+      "texts": {
+        "en": "Some blood. No matter."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "吵死了。",
+      "texts": {
+        "en": "Too loud."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "没甲，照样砸你。",
+      "texts": {
+        "en": "No armor. I'll crush you anyway."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "两锤的事。",
+      "texts": {
+        "en": "Two swings, then."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "锤子……太沉了……",
+      "texts": {
+        "en": "The hammer... too heavy..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "再一锤。",
+      "texts": {
+        "en": "One more swing."
+      }
+    },
+    {
+      "key": "win",
+      "text": "说了，一锤的事。",
+      "texts": {
+        "en": "Told you. One swing."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "……没抡圆。",
+      "texts": {
+        "en": "...Never got a full swing."
+      }
+    }
+  ]
+}

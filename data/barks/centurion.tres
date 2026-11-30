@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_hletn"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_kaeya"]
+
+[sub_resource type="Resource" id="Resource_vlb7r"]
+script = ExtResource("1_hletn")
+key = &"open"
+text = "列队！前方有敌！"
+texts = {
+"en": "Form up! Enemy ahead!"
+}
+
+[sub_resource type="Resource" id="Resource_uelf4"]
+script = ExtResource("1_hletn")
+key = &"status"
+text = "稳住阵型！"
+texts = {
+"en": "Keep formation!"
+}
+
+[sub_resource type="Resource" id="Resource_tchk7"]
+script = ExtResource("1_hletn")
+key = &"status:poison"
+text = "军粮里没这个味道。"
+texts = {
+"en": "Rations never tasted like this."
+}
+
+[sub_resource type="Resource" id="Resource_o6nbf"]
+script = ExtResource("1_hletn")
+key = &"status:bleed"
+text = "带伤指挥，常有的事。"
+texts = {
+"en": "Commanding wounded. Nothing new."
+}
+
+[sub_resource type="Resource" id="Resource_t3kcg"]
+script = ExtResource("1_hletn")
+key = &"status:numb"
+text = "举不起令旗了。"
+texts = {
+"en": "I can't raise the standard."
+}
+
+[sub_resource type="Resource" id="Resource_c7x8h"]
+script = ExtResource("1_hletn")
+key = &"reaction"
+text = "全队散开！"
+texts = {
+"en": "All ranks, scatter!"
+}
+
+[sub_resource type="Resource" id="Resource_kkdal"]
+script = ExtResource("1_hletn")
+key = &"armor_break"
+text = "甲破了，军纪还在。"
+texts = {
+"en": "Armor broken. Discipline holds."
+}
+
+[sub_resource type="Resource" id="Resource_k8ugy"]
+script = ExtResource("1_hletn")
+key = &"hp_half"
+text = "第一排顶上！"
+texts = {
+"en": "First rank, forward!"
+}
+
+[sub_resource type="Resource" id="Resource_0jwn0"]
+script = ExtResource("1_hletn")
+key = &"hp_low"
+text = "百人队……只剩我了。"
+texts = {
+"en": "The century... only I remain."
+}
+
+[sub_resource type="Resource" id="Resource_beogd"]
+script = ExtResource("1_hletn")
+key = &"foe_low"
+text = "投降，按俘虏待你。"
+texts = {
+"en": "Yield, and be treated as a prisoner."
+}
+
+[sub_resource type="Resource" id="Resource_jthxn"]
+script = ExtResource("1_hletn")
+key = &"win"
+text = "清点战利品。"
+texts = {
+"en": "Count the spoils."
+}
+
+[sub_resource type="Resource" id="Resource_lp3lj"]
+script = ExtResource("1_hletn")
+key = &"lose"
+text = "替我……报阵亡。"
+texts = {
+"en": "Report me... fallen."
+}
+
+[resource]
+script = ExtResource("2_kaeya")
+id = &"centurion"
+lines = Array[ExtResource("1_hletn")]([SubResource("Resource_vlb7r"), SubResource("Resource_uelf4"), SubResource("Resource_tchk7"), SubResource("Resource_o6nbf"), SubResource("Resource_t3kcg"), SubResource("Resource_c7x8h"), SubResource("Resource_kkdal"), SubResource("Resource_k8ugy"), SubResource("Resource_0jwn0"), SubResource("Resource_beogd"), SubResource("Resource_jthxn"), SubResource("Resource_lp3lj")])

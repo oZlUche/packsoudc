@@ -1,0 +1,89 @@
+{
+  "id": "shieldbearer",
+  "lines": [
+    {
+      "key": "open",
+      "text": "符在身，刀枪不入。",
+      "texts": {
+        "en": "With the charm on me, no blade bites."
+      }
+    },
+    {
+      "key": "status",
+      "text": "符……怎么不灵了？",
+      "texts": {
+        "en": "The charm... why isn't it working?"
+      }
+    },
+    {
+      "key": "status:poison",
+      "text": "符可不管这个！",
+      "texts": {
+        "en": "The charm doesn't cover this!"
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "不可能，我有符护着！",
+      "texts": {
+        "en": "Impossible. The charm protects me!"
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "符纸要烧着了！",
+      "texts": {
+        "en": "The charm paper will catch fire!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "这是冲着我的符来的？",
+      "texts": {
+        "en": "Is that aimed at my charm?"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "符碎了……符碎了！",
+      "texts": {
+        "en": "The charm broke... it broke!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "再撑一会儿，符会显灵的。",
+      "texts": {
+        "en": "Hold on. The charm will answer."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "神啊，看看我……",
+      "texts": {
+        "en": "Gods, look at me..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "看见了吗？神站在我这边。",
+      "texts": {
+        "en": "See? The gods stand with me."
+      }
+    },
+    {
+      "key": "win",
+      "text": "符是灵的。",
+      "texts": {
+        "en": "The charm works."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "原来……只是张纸。",
+      "texts": {
+        "en": "So... it was only paper."
+      }
+    }
+  ]
+}

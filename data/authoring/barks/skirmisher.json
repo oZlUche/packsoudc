@@ -1,0 +1,89 @@
+{
+  "id": "skirmisher",
+  "lines": [
+    {
+      "key": "open",
+      "text": "斥候不留活口。",
+      "texts": {
+        "en": "Scouts leave no witnesses."
+      }
+    },
+    {
+      "key": "status",
+      "text": "队里没教过这个。",
+      "texts": {
+        "en": "They never drilled us for this."
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "小伤，不耽误跑。",
+      "texts": {
+        "en": "A scratch. I can still run."
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "脚冻住了……跑不动。",
+      "texts": {
+        "en": "My feet are frozen... can't run."
+      }
+    },
+    {
+      "key": "status:numb",
+      "text": "腿麻了！",
+      "texts": {
+        "en": "My legs are dead!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "什么动静？",
+      "texts": {
+        "en": "What was that noise?"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "轻甲就是不顶用。",
+      "texts": {
+        "en": "Light armor. Useless."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "得回去报信。",
+      "texts": {
+        "en": "I have to report back."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "大队……就在后面……",
+      "texts": {
+        "en": "The main force... is right behind..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "追得上你，就杀得了你。",
+      "texts": {
+        "en": "If I can catch you, I can kill you."
+      }
+    },
+    {
+      "key": "win",
+      "text": "回营交差。",
+      "texts": {
+        "en": "Back to camp."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "没人……来接应……",
+      "texts": {
+        "en": "No one... came for me..."
+      }
+    }
+  ]
+}

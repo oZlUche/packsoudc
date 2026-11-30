@@ -1,0 +1,89 @@
+{
+  "id": "apprentice_mage",
+  "lines": [
+    {
+      "key": "open",
+      "text": "我、我会用魔法的！",
+      "texts": {
+        "en": "I, I do know magic!"
+      }
+    },
+    {
+      "key": "status",
+      "text": "书上没写这个！",
+      "texts": {
+        "en": "That wasn't in the book!"
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "着火了！老师！",
+      "texts": {
+        "en": "I'm on fire! Master!"
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "好冷……咒语念不出来。",
+      "texts": {
+        "en": "So cold... I can't say the words."
+      }
+    },
+    {
+      "key": "status:numb",
+      "text": "手麻了，画不了符。",
+      "texts": {
+        "en": "My hand's numb. I can't draw the sign."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "这个……这个要考吗？",
+      "texts": {
+        "en": "Is this... going to be on the exam?"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "护盾术失败了！",
+      "texts": {
+        "en": "My shield spell failed!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "别过来！我真的会放！",
+      "texts": {
+        "en": "Stay back! I'll really cast it!"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "老师，救我……",
+      "texts": {
+        "en": "Master, help me..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "成了？居然成了！",
+      "texts": {
+        "en": "It worked? It actually worked!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "我要写进作业里。",
+      "texts": {
+        "en": "I'm putting this in my homework."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "早知道……多背几页。",
+      "texts": {
+        "en": "Should have... studied more pages."
+      }
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "id": "shield_wall",
+  "lines": [
+    {
+      "key": "open",
+      "text": "过我这面盾再说。",
+      "texts": {
+        "en": "Get past this shield first."
+      }
+    },
+    {
+      "key": "status",
+      "text": "盾挡不住这个。",
+      "texts": {
+        "en": "A shield can't stop that."
+      }
+    },
+    {
+      "key": "status:poison",
+      "text": "从缝里钻进来的……",
+      "texts": {
+        "en": "It slipped in through the gap..."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "盾烫手了！",
+      "texts": {
+        "en": "The shield is burning my hand!"
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "盾上结霜了。",
+      "texts": {
+        "en": "Frost on the shield."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "阵脚乱了！",
+      "texts": {
+        "en": "The line is breaking!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "盾还在，就没输。",
+      "texts": {
+        "en": "While the shield holds, I've not lost."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "顶住。顶住。",
+      "texts": {
+        "en": "Hold. Hold."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "盾……举不动了。",
+      "texts": {
+        "en": "The shield... too heavy."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "你撞不开的。",
+      "texts": {
+        "en": "You can't break through."
+      }
+    },
+    {
+      "key": "win",
+      "text": "一步没退。",
+      "texts": {
+        "en": "Not one step back."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "缺口……补上……",
+      "texts": {
+        "en": "The gap... close it..."
+      }
+    }
+  ]
+}

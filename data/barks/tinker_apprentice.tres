@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_3h4hx"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_pmrps"]
+
+[sub_resource type="Resource" id="Resource_lqbt3"]
+script = ExtResource("1_3h4hx")
+key = &"open"
+text = "师傅说，闲人免进！"
+texts = {
+"en": "Master says no trespassers!"
+}
+
+[sub_resource type="Resource" id="Resource_0g3m5"]
+script = ExtResource("1_3h4hx")
+key = &"status"
+text = "我的工具不是这么用的！"
+texts = {
+"en": "That's not how my tools work!"
+}
+
+[sub_resource type="Resource" id="Resource_ipbm8"]
+script = ExtResource("1_3h4hx")
+key = &"status:bleed"
+text = "手破了，拧不了螺丝。"
+texts = {
+"en": "Cut my hand. Can't turn a screw."
+}
+
+[sub_resource type="Resource" id="Resource_mda76"]
+script = ExtResource("1_3h4hx")
+key = &"status:scorch"
+text = "机油！机油会着的！"
+texts = {
+"en": "The oil! The oil will light!"
+}
+
+[sub_resource type="Resource" id="Resource_ct0xj"]
+script = ExtResource("1_3h4hx")
+key = &"status:numb"
+text = "手麻了，零件掉了一地。"
+texts = {
+"en": "My hands are numb. Parts everywhere."
+}
+
+[sub_resource type="Resource" id="Resource_hc31b"]
+script = ExtResource("1_3h4hx")
+key = &"reaction"
+text = "你把什么拆坏了？！"
+texts = {
+"en": "What did you break?!"
+}
+
+[sub_resource type="Resource" id="Resource_jyh7m"]
+script = ExtResource("1_3h4hx")
+key = &"armor_break"
+text = "围裙上的铜片掉了。"
+texts = {
+"en": "The brass plate fell off my apron."
+}
+
+[sub_resource type="Resource" id="Resource_tddjv"]
+script = ExtResource("1_3h4hx")
+key = &"hp_half"
+text = "师傅会骂我的。"
+texts = {
+"en": "Master is going to scold me."
+}
+
+[sub_resource type="Resource" id="Resource_nb1c2"]
+script = ExtResource("1_3h4hx")
+key = &"hp_low"
+text = "我只是个学徒啊……"
+texts = {
+"en": "I'm only an apprentice..."
+}
+
+[sub_resource type="Resource" id="Resource_pwk3p"]
+script = ExtResource("1_3h4hx")
+key = &"foe_low"
+text = "看！我自己修好的！"
+texts = {
+"en": "Look! I fixed it myself!"
+}
+
+[sub_resource type="Resource" id="Resource_dyr3u"]
+script = ExtResource("1_3h4hx")
+key = &"win"
+text = "这下可以出师了吧？"
+texts = {
+"en": "Surely I can graduate now?"
+}
+
+[sub_resource type="Resource" id="Resource_jgeyc"]
+script = ExtResource("1_3h4hx")
+key = &"lose"
+text = "师傅……对不起……"
+texts = {
+"en": "Master... I'm sorry..."
+}
+
+[resource]
+script = ExtResource("2_pmrps")
+id = &"tinker_apprentice"
+lines = Array[ExtResource("1_3h4hx")]([SubResource("Resource_lqbt3"), SubResource("Resource_0g3m5"), SubResource("Resource_ipbm8"), SubResource("Resource_mda76"), SubResource("Resource_ct0xj"), SubResource("Resource_hc31b"), SubResource("Resource_jyh7m"), SubResource("Resource_tddjv"), SubResource("Resource_nb1c2"), SubResource("Resource_pwk3p"), SubResource("Resource_dyr3u"), SubResource("Resource_jgeyc")])

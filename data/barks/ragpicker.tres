@@ -1,0 +1,97 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_laecv"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_sprbv"]
+
+[sub_resource type="Resource" id="Resource_rmge7"]
+script = ExtResource("1_laecv")
+key = &"open"
+text = "你身上的，我看着都能卖钱。"
+texts = {
+"en": "Everything on you looks like coin to me."
+}
+
+[sub_resource type="Resource" id="Resource_57hcv"]
+script = ExtResource("1_laecv")
+key = &"status"
+text = "别弄坏了，坏了不值钱！"
+texts = {
+"en": "Don't ruin it, ruined sells for nothing!"
+}
+
+[sub_resource type="Resource" id="Resource_miaqo"]
+script = ExtResource("1_laecv")
+key = &"status:bleed"
+text = "血！别溅到货上！"
+texts = {
+"en": "Blood! Not on the goods!"
+}
+
+[sub_resource type="Resource" id="Resource_sv6wb"]
+script = ExtResource("1_laecv")
+key = &"status:poison"
+text = "这味儿……比我的口袋还冲。"
+texts = {
+"en": "That smell... worse than my sack."
+}
+
+[sub_resource type="Resource" id="Resource_cdir0"]
+script = ExtResource("1_laecv")
+key = &"reaction"
+text = "炸了？炸了就卖不出去了！"
+texts = {
+"en": "It blew up? Can't sell it now!"
+}
+
+[sub_resource type="Resource" id="Resource_cb5yb"]
+script = ExtResource("1_laecv")
+key = &"armor_break"
+text = "这层皮也是垃圾堆里翻的。"
+texts = {
+"en": "That hide came out of a rubbish heap too."
+}
+
+[sub_resource type="Resource" id="Resource_mm467"]
+script = ExtResource("1_laecv")
+key = &"hp_half"
+text = "疼……不过见过更疼的。"
+texts = {
+"en": "Hurts... I've had worse."
+}
+
+[sub_resource type="Resource" id="Resource_ue6cx"]
+script = ExtResource("1_laecv")
+key = &"hp_low"
+text = "别打了，我只是个捡破烂的。"
+texts = {
+"en": "Stop, I'm only a ragpicker."
+}
+
+[sub_resource type="Resource" id="Resource_ustd2"]
+script = ExtResource("1_laecv")
+key = &"foe_low"
+text = "慢慢倒，别压坏东西。"
+texts = {
+"en": "Fall gently. Mind the goods."
+}
+
+[sub_resource type="Resource" id="Resource_7d8ec"]
+script = ExtResource("1_laecv")
+key = &"win"
+text = "又多一袋。"
+texts = {
+"en": "One more sackful."
+}
+
+[sub_resource type="Resource" id="Resource_d55nw"]
+script = ExtResource("1_laecv")
+key = &"lose"
+text = "我的口袋……别翻……"
+texts = {
+"en": "My sack... don't dig through it..."
+}
+
+[resource]
+script = ExtResource("2_sprbv")
+id = &"ragpicker"
+lines = Array[ExtResource("1_laecv")]([SubResource("Resource_rmge7"), SubResource("Resource_57hcv"), SubResource("Resource_miaqo"), SubResource("Resource_sv6wb"), SubResource("Resource_cdir0"), SubResource("Resource_cb5yb"), SubResource("Resource_mm467"), SubResource("Resource_ue6cx"), SubResource("Resource_ustd2"), SubResource("Resource_7d8ec"), SubResource("Resource_d55nw")])

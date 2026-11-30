@@ -1,0 +1,89 @@
+{
+  "id": "tinker_apprentice",
+  "lines": [
+    {
+      "key": "open",
+      "text": "师傅说，闲人免进！",
+      "texts": {
+        "en": "Master says no trespassers!"
+      }
+    },
+    {
+      "key": "status",
+      "text": "我的工具不是这么用的！",
+      "texts": {
+        "en": "That's not how my tools work!"
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "手破了，拧不了螺丝。",
+      "texts": {
+        "en": "Cut my hand. Can't turn a screw."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "机油！机油会着的！",
+      "texts": {
+        "en": "The oil! The oil will light!"
+      }
+    },
+    {
+      "key": "status:numb",
+      "text": "手麻了，零件掉了一地。",
+      "texts": {
+        "en": "My hands are numb. Parts everywhere."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "你把什么拆坏了？！",
+      "texts": {
+        "en": "What did you break?!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "围裙上的铜片掉了。",
+      "texts": {
+        "en": "The brass plate fell off my apron."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "师傅会骂我的。",
+      "texts": {
+        "en": "Master is going to scold me."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "我只是个学徒啊……",
+      "texts": {
+        "en": "I'm only an apprentice..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "看！我自己修好的！",
+      "texts": {
+        "en": "Look! I fixed it myself!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "这下可以出师了吧？",
+      "texts": {
+        "en": "Surely I can graduate now?"
+      }
+    },
+    {
+      "key": "lose",
+      "text": "师傅……对不起……",
+      "texts": {
+        "en": "Master... I'm sorry..."
+      }
+    }
+  ]
+}

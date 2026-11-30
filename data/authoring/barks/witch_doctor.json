@@ -1,0 +1,89 @@
+{
+  "id": "witch_doctor",
+  "lines": [
+    {
+      "key": "open",
+      "text": "骨头说，你今天有灾。",
+      "texts": {
+        "en": "The bones say today brings you ruin."
+      }
+    },
+    {
+      "key": "status",
+      "text": "邪祟上身了。",
+      "texts": {
+        "en": "A foul thing has got in."
+      }
+    },
+    {
+      "key": "status:poison",
+      "text": "用我的蛊来害我？",
+      "texts": {
+        "en": "You turn my own venom on me?"
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "血不能白流，得接着。",
+      "texts": {
+        "en": "Blood must not be wasted. Catch it."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "火克我的草药！",
+      "texts": {
+        "en": "Fire ruins my herbs!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "这不是咒……这是什么？",
+      "texts": {
+        "en": "That's no curse... what is it?"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "护身的骨串断了。",
+      "texts": {
+        "en": "The bone charm has snapped."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "骨头没说这个。",
+      "texts": {
+        "en": "The bones never said this."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "祖灵……不应我了。",
+      "texts": {
+        "en": "The ancestors... don't answer."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "你的魂，我收下了。",
+      "texts": {
+        "en": "Your spirit is mine."
+      }
+    },
+    {
+      "key": "win",
+      "text": "骨头从不说谎。",
+      "texts": {
+        "en": "The bones never lie."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "骨头……骗了我……",
+      "texts": {
+        "en": "The bones... lied to me..."
+      }
+    }
+  ]
+}

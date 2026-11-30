@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_pdcmm"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_136ax"]
+
+[sub_resource type="Resource" id="Resource_op5jt"]
+script = ExtResource("1_pdcmm")
+key = &"open"
+text = "钟不能停。你也别想过。"
+texts = {
+"en": "The clock must not stop. Nor shall you pass."
+}
+
+[sub_resource type="Resource" id="Resource_glkg3"]
+script = ExtResource("1_pdcmm")
+key = &"status"
+text = "走时不准了……是你干的？"
+texts = {
+"en": "It's off time... your doing?"
+}
+
+[sub_resource type="Resource" id="Resource_usi7h"]
+script = ExtResource("1_pdcmm")
+key = &"status:poison"
+text = "给钟上油的手，中毒了。"
+texts = {
+"en": "The hand that oils the clock is poisoned."
+}
+
+[sub_resource type="Resource" id="Resource_okhde"]
+script = ExtResource("1_pdcmm")
+key = &"status:scorch"
+text = "离钟远点！别带火！"
+texts = {
+"en": "Away from the clock! No fire!"
+}
+
+[sub_resource type="Resource" id="Resource_4yjuj"]
+script = ExtResource("1_pdcmm")
+key = &"status:chill"
+text = "齿轮会冻住的！"
+texts = {
+"en": "The gears will freeze!"
+}
+
+[sub_resource type="Resource" id="Resource_sta2v"]
+script = ExtResource("1_pdcmm")
+key = &"reaction"
+text = "钟响乱了……全乱了。"
+texts = {
+"en": "The chimes are wrong... all wrong."
+}
+
+[sub_resource type="Resource" id="Resource_t2drg"]
+script = ExtResource("1_pdcmm")
+key = &"armor_break"
+text = "铜甲裂了，和老钟一样。"
+texts = {
+"en": "The brass split, like the old clock."
+}
+
+[sub_resource type="Resource" id="Resource_2luni"]
+script = ExtResource("1_pdcmm")
+key = &"hp_half"
+text = "还没到敲钟的时候。"
+texts = {
+"en": "It is not yet time to ring."
+}
+
+[sub_resource type="Resource" id="Resource_6tkbp"]
+script = ExtResource("1_pdcmm")
+key = &"hp_low"
+text = "谁来……给钟上弦。"
+texts = {
+"en": "Who will... wind the clock."
+}
+
+[sub_resource type="Resource" id="Resource_tkgdc"]
+script = ExtResource("1_pdcmm")
+key = &"foe_low"
+text = "你的时间用完了。"
+texts = {
+"en": "Your time has run out."
+}
+
+[sub_resource type="Resource" id="Resource_3f8kr"]
+script = ExtResource("1_pdcmm")
+key = &"win"
+text = "分秒不差。"
+texts = {
+"en": "To the second."
+}
+
+[sub_resource type="Resource" id="Resource_pwlku"]
+script = ExtResource("1_pdcmm")
+key = &"lose"
+text = "钟……还在走吗……"
+texts = {
+"en": "Is the clock... still running..."
+}
+
+[resource]
+script = ExtResource("2_136ax")
+id = &"clock_keeper"
+lines = Array[ExtResource("1_pdcmm")]([SubResource("Resource_op5jt"), SubResource("Resource_glkg3"), SubResource("Resource_usi7h"), SubResource("Resource_okhde"), SubResource("Resource_4yjuj"), SubResource("Resource_sta2v"), SubResource("Resource_t2drg"), SubResource("Resource_2luni"), SubResource("Resource_6tkbp"), SubResource("Resource_tkgdc"), SubResource("Resource_3f8kr"), SubResource("Resource_pwlku")])

@@ -1,0 +1,89 @@
+{
+  "id": "brute",
+  "lines": [
+    {
+      "key": "open",
+      "text": "哈！又来一个挨揍的！",
+      "texts": {
+        "en": "Ha! Another one to pound!"
+      }
+    },
+    {
+      "key": "status",
+      "text": "阴招！有种正面来！",
+      "texts": {
+        "en": "Dirty! Face me head on!"
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "血？正好热热身！",
+      "texts": {
+        "en": "Blood? Good, I'm warming up!"
+      }
+    },
+    {
+      "key": "status:poison",
+      "text": "肚子……不对劲。",
+      "texts": {
+        "en": "My gut... something's wrong."
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "冷……抡不动了。",
+      "texts": {
+        "en": "Cold... can't swing."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "啥玩意儿？！",
+      "texts": {
+        "en": "What was that?!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "甲碎了更痛快！",
+      "texts": {
+        "en": "Better without the armor!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "好！这才像打架！",
+      "texts": {
+        "en": "Good! Now it's a fight!"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "不……我还能打……",
+      "texts": {
+        "en": "No... I can still fight..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "站起来！我还没打够！",
+      "texts": {
+        "en": "Get up! I'm not done!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "下一个！",
+      "texts": {
+        "en": "Next!"
+      }
+    },
+    {
+      "key": "lose",
+      "text": "打得……痛快……",
+      "texts": {
+        "en": "Good... fight..."
+      }
+    }
+  ]
+}

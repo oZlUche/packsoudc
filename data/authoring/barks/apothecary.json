@@ -1,0 +1,97 @@
+{
+  "id": "apothecary",
+  "lines": [
+    {
+      "key": "open",
+      "text": "正缺一个试药的。",
+      "texts": {
+        "en": "I was short one test subject."
+      }
+    },
+    {
+      "key": "status",
+      "text": "剂量不对。",
+      "texts": {
+        "en": "Wrong dosage."
+      }
+    },
+    {
+      "key": "status:poison",
+      "text": "这方子……是我的！",
+      "texts": {
+        "en": "That formula... is mine!"
+      }
+    },
+    {
+      "key": "status:poison",
+      "when": "weak",
+      "text": "解药……在左边口袋……",
+      "texts": {
+        "en": "The antidote... left pocket..."
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "止血粉呢？",
+      "texts": {
+        "en": "Where's the styptic?"
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "别烧，瓶子会炸！",
+      "texts": {
+        "en": "No fire, the bottles will burst!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "配伍禁忌！你懂不懂！",
+      "texts": {
+        "en": "Those don't mix! Don't you know!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "药箱裂了。",
+      "texts": {
+        "en": "The medicine chest has split."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "得给自己开一副了。",
+      "texts": {
+        "en": "Time to prescribe for myself."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "没有药……治这个。",
+      "texts": {
+        "en": "No medicine... for this."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "别怕，很快就不疼了。",
+      "texts": {
+        "en": "Don't worry. It stops hurting soon."
+      }
+    },
+    {
+      "key": "win",
+      "text": "记下来：有效。",
+      "texts": {
+        "en": "Note: effective."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "记下来……无效……",
+      "texts": {
+        "en": "Note... ineffective..."
+      }
+    }
+  ]
+}

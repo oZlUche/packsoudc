@@ -1,0 +1,82 @@
+{
+  "id": "raider",
+  "lines": [
+    {
+      "key": "open",
+      "text": "这片废墟是我先看上的。",
+      "texts": {
+        "en": "I saw these ruins first."
+      }
+    },
+    {
+      "key": "status",
+      "text": "喂，这不合规矩！",
+      "texts": {
+        "en": "Hey, that's not fair play!"
+      }
+    },
+    {
+      "key": "status:poison",
+      "text": "你往刀上抹了什么？",
+      "texts": {
+        "en": "What did you smear on that blade?"
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "烫烫烫！",
+      "texts": {
+        "en": "Hot, hot, hot!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "这是什么鬼东西！",
+      "texts": {
+        "en": "What in the pit was that!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "这身破甲本来就是捡的。",
+      "texts": {
+        "en": "That armor was scavenged anyway."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "行，你有两下子。",
+      "texts": {
+        "en": "Fine. You know a thing or two."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "东西给你，放我走……",
+      "texts": {
+        "en": "Take it all, just let me go..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "你包里的，都归我了。",
+      "texts": {
+        "en": "Everything in your pack is mine."
+      }
+    },
+    {
+      "key": "win",
+      "text": "今天收成不错。",
+      "texts": {
+        "en": "Good haul today."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "早知道……换一片捡。",
+      "texts": {
+        "en": "Should have... picked another patch."
+      }
+    }
+  ]
+}

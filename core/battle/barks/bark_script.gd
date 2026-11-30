@@ -22,7 +22,7 @@ const KEYS: Array[StringName] = [OPEN, OPEN_WON, OPEN_LOST, STATUS, REACTION, AR
 
 ## battle seconds between two lines (opening and ending lines ignore it)
 const GAP := 4.0
-## lines in the middle of one battle, at most
+## lines in the middle of one battle, at most (hunters and bosses; [method BarkDef.mid_lines] gives smaller fights fewer)
 const MAX_MID := 5
 const LOW := 0.25
 const FOE_LOW_AT := 0.3
@@ -47,7 +47,7 @@ static func valid_key(key: StringName) -> bool:
 
 ## [param memory]: what the speaker remembers of the last fight ([method remember]); empty = first meeting.
 ## [param debuffs]: buff id -> [BuffDef] (only debuffs make it talk). Returns [{time: float seconds, key, line: BarkLine}] in order.
-static func plan(events: Array[BattleEvent], def: BarkDef, debuffs: Dictionary = {}, memory: Dictionary = {}, p_seed: int = 0) -> Array[Dictionary]:
+static func plan(events: Array[BattleEvent], def: BarkDef, debuffs: Dictionary = {}, memory: Dictionary = {}, p_seed: int = 0, max_mid: int = MAX_MID) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if def == null:
 		return out
@@ -108,7 +108,7 @@ static func plan(events: Array[BattleEvent], def: BarkDef, debuffs: Dictionary =
 		var slot := narrow if narrow != &"" else key
 		if said.has(slot) or (said.has(key) and narrow == &""):
 			continue
-		if not opening and not ending and (t - last < GAP or mid >= MAX_MID):
+		if not opening and not ending and (t - last < GAP or mid >= max_mid):
 			continue
 		var state := BarkLine.WEAK if float(hp[SPEAKER]) <= 0.5 else BarkLine.STRONG
 		var pool: Array[BarkLine] = def.lines_for(narrow, state) if narrow != &"" else ([] as Array[BarkLine])

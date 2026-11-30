@@ -1,0 +1,89 @@
+{
+  "id": "warden",
+  "lines": [
+    {
+      "key": "open",
+      "text": "犯人就该待在牢里。",
+      "texts": {
+        "en": "Prisoners belong in their cells."
+      }
+    },
+    {
+      "key": "status",
+      "text": "老实点！",
+      "texts": {
+        "en": "Behave!"
+      }
+    },
+    {
+      "key": "status:poison",
+      "text": "谁给你带进来的毒？",
+      "texts": {
+        "en": "Who smuggled you that poison?"
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "你等着，这笔要记上。",
+      "texts": {
+        "en": "This goes in the record."
+      }
+    },
+    {
+      "key": "status:numb",
+      "text": "钥匙……拿不稳。",
+      "texts": {
+        "en": "The keys... I can't hold them."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "暴动？来人！",
+      "texts": {
+        "en": "A riot? Guards!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "盾裂了。棍子还在。",
+      "texts": {
+        "en": "Shield's cracked. I still have the club."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "越狱的都这么凶。",
+      "texts": {
+        "en": "Runaways always fight hard."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "门……门还没锁……",
+      "texts": {
+        "en": "The door... not locked yet..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "跪好，戴上镣。",
+      "texts": {
+        "en": "On your knees. Irons on."
+      }
+    },
+    {
+      "key": "win",
+      "text": "押回去。",
+      "texts": {
+        "en": "Back to the cell."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "钥匙……别拿走……",
+      "texts": {
+        "en": "The keys... leave them..."
+      }
+    }
+  ]
+}

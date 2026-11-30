@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_lf4ge"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_sc834"]
+
+[sub_resource type="Resource" id="Resource_52mp4"]
+script = ExtResource("1_lf4ge")
+key = &"open"
+text = "名单上有你。"
+texts = {
+"en": "You are on the list."
+}
+
+[sub_resource type="Resource" id="Resource_5df2g"]
+script = ExtResource("1_lf4ge")
+key = &"status"
+text = "行刑不该这么乱。"
+texts = {
+"en": "An execution should be orderly."
+}
+
+[sub_resource type="Resource" id="Resource_owjed"]
+script = ExtResource("1_lf4ge")
+key = &"status:bleed"
+text = "今天流血的不该是我。"
+texts = {
+"en": "I should not be the one bleeding today."
+}
+
+[sub_resource type="Resource" id="Resource_w17o1"]
+script = ExtResource("1_lf4ge")
+key = &"status:poison"
+text = "毒？那是另一种刑。"
+texts = {
+"en": "Poison? That is a different sentence."
+}
+
+[sub_resource type="Resource" id="Resource_troo8"]
+script = ExtResource("1_lf4ge")
+key = &"status:numb"
+text = "斧子……举不稳。"
+texts = {
+"en": "The axe... won't hold steady."
+}
+
+[sub_resource type="Resource" id="Resource_x0m7s"]
+script = ExtResource("1_lf4ge")
+key = &"reaction"
+text = "刑场不许喧哗。"
+texts = {
+"en": "Silence on the scaffold."
+}
+
+[sub_resource type="Resource" id="Resource_gjqlx"]
+script = ExtResource("1_lf4ge")
+key = &"armor_break"
+text = "头套掉了。别看我的脸。"
+texts = {
+"en": "The hood is off. Don't look at my face."
+}
+
+[sub_resource type="Resource" id="Resource_cl5ki"]
+script = ExtResource("1_lf4ge")
+key = &"hp_half"
+text = "犯人不该还手。"
+texts = {
+"en": "The condemned do not strike back."
+}
+
+[sub_resource type="Resource" id="Resource_uomuq"]
+script = ExtResource("1_lf4ge")
+key = &"hp_low"
+text = "原来……是这种感觉。"
+texts = {
+"en": "So... this is how it feels."
+}
+
+[sub_resource type="Resource" id="Resource_6iwo8"]
+script = ExtResource("1_lf4ge")
+key = &"foe_low"
+text = "低头。"
+texts = {
+"en": "Head down."
+}
+
+[sub_resource type="Resource" id="Resource_mh481"]
+script = ExtResource("1_lf4ge")
+key = &"win"
+text = "下一个名字。"
+texts = {
+"en": "Next name."
+}
+
+[sub_resource type="Resource" id="Resource_4tyn8"]
+script = ExtResource("1_lf4ge")
+key = &"lose"
+text = "名单……划掉我吧。"
+texts = {
+"en": "The list... strike me off."
+}
+
+[resource]
+script = ExtResource("2_sc834")
+id = &"executioner"
+lines = Array[ExtResource("1_lf4ge")]([SubResource("Resource_52mp4"), SubResource("Resource_5df2g"), SubResource("Resource_owjed"), SubResource("Resource_w17o1"), SubResource("Resource_troo8"), SubResource("Resource_x0m7s"), SubResource("Resource_gjqlx"), SubResource("Resource_cl5ki"), SubResource("Resource_uomuq"), SubResource("Resource_6iwo8"), SubResource("Resource_mh481"), SubResource("Resource_4tyn8")])

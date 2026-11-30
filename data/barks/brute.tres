@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_d5adq"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_djhv5"]
+
+[sub_resource type="Resource" id="Resource_g3wmi"]
+script = ExtResource("1_d5adq")
+key = &"open"
+text = "哈！又来一个挨揍的！"
+texts = {
+"en": "Ha! Another one to pound!"
+}
+
+[sub_resource type="Resource" id="Resource_uw3o2"]
+script = ExtResource("1_d5adq")
+key = &"status"
+text = "阴招！有种正面来！"
+texts = {
+"en": "Dirty! Face me head on!"
+}
+
+[sub_resource type="Resource" id="Resource_r6p73"]
+script = ExtResource("1_d5adq")
+key = &"status:bleed"
+text = "血？正好热热身！"
+texts = {
+"en": "Blood? Good, I'm warming up!"
+}
+
+[sub_resource type="Resource" id="Resource_ec7n1"]
+script = ExtResource("1_d5adq")
+key = &"status:poison"
+text = "肚子……不对劲。"
+texts = {
+"en": "My gut... something's wrong."
+}
+
+[sub_resource type="Resource" id="Resource_ra0i3"]
+script = ExtResource("1_d5adq")
+key = &"status:chill"
+text = "冷……抡不动了。"
+texts = {
+"en": "Cold... can't swing."
+}
+
+[sub_resource type="Resource" id="Resource_jtg6h"]
+script = ExtResource("1_d5adq")
+key = &"reaction"
+text = "啥玩意儿？！"
+texts = {
+"en": "What was that?!"
+}
+
+[sub_resource type="Resource" id="Resource_4m7yt"]
+script = ExtResource("1_d5adq")
+key = &"armor_break"
+text = "甲碎了更痛快！"
+texts = {
+"en": "Better without the armor!"
+}
+
+[sub_resource type="Resource" id="Resource_u1psp"]
+script = ExtResource("1_d5adq")
+key = &"hp_half"
+text = "好！这才像打架！"
+texts = {
+"en": "Good! Now it's a fight!"
+}
+
+[sub_resource type="Resource" id="Resource_oam4l"]
+script = ExtResource("1_d5adq")
+key = &"hp_low"
+text = "不……我还能打……"
+texts = {
+"en": "No... I can still fight..."
+}
+
+[sub_resource type="Resource" id="Resource_o12nv"]
+script = ExtResource("1_d5adq")
+key = &"foe_low"
+text = "站起来！我还没打够！"
+texts = {
+"en": "Get up! I'm not done!"
+}
+
+[sub_resource type="Resource" id="Resource_4fii2"]
+script = ExtResource("1_d5adq")
+key = &"win"
+text = "下一个！"
+texts = {
+"en": "Next!"
+}
+
+[sub_resource type="Resource" id="Resource_fdayr"]
+script = ExtResource("1_d5adq")
+key = &"lose"
+text = "打得……痛快……"
+texts = {
+"en": "Good... fight..."
+}
+
+[resource]
+script = ExtResource("2_djhv5")
+id = &"brute"
+lines = Array[ExtResource("1_d5adq")]([SubResource("Resource_g3wmi"), SubResource("Resource_uw3o2"), SubResource("Resource_r6p73"), SubResource("Resource_ec7n1"), SubResource("Resource_ra0i3"), SubResource("Resource_jtg6h"), SubResource("Resource_4m7yt"), SubResource("Resource_u1psp"), SubResource("Resource_oam4l"), SubResource("Resource_o12nv"), SubResource("Resource_4fii2"), SubResource("Resource_fdayr")])

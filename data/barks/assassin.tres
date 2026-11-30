@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_5im7r"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_m270r"]
+
+[sub_resource type="Resource" id="Resource_fvvov"]
+script = ExtResource("1_5im7r")
+key = &"open"
+text = "有人出了你的价。"
+texts = {
+"en": "Someone has paid for you."
+}
+
+[sub_resource type="Resource" id="Resource_85qff"]
+script = ExtResource("1_5im7r")
+key = &"status"
+text = "……同行？"
+texts = {
+"en": "...A colleague?"
+}
+
+[sub_resource type="Resource" id="Resource_hvt7d"]
+script = ExtResource("1_5im7r")
+key = &"status:poison"
+text = "毒是我的手艺。你也配？"
+texts = {
+"en": "Poison is my craft. You presume?"
+}
+
+[sub_resource type="Resource" id="Resource_i3swh"]
+script = ExtResource("1_5im7r")
+key = &"status:bleed"
+text = "我的血不该出现在这里。"
+texts = {
+"en": "My blood was not meant to be here."
+}
+
+[sub_resource type="Resource" id="Resource_0kxm5"]
+script = ExtResource("1_5im7r")
+key = &"status:numb"
+text = "手指不稳了。"
+texts = {
+"en": "My fingers aren't steady."
+}
+
+[sub_resource type="Resource" id="Resource_yv8jk"]
+script = ExtResource("1_5im7r")
+key = &"reaction"
+text = "太吵。这不干净。"
+texts = {
+"en": "Too loud. Not clean work."
+}
+
+[sub_resource type="Resource" id="Resource_7uaa4"]
+script = ExtResource("1_5im7r")
+key = &"armor_break"
+text = "暗甲被你看穿了。"
+texts = {
+"en": "You saw through the hidden plate."
+}
+
+[sub_resource type="Resource" id="Resource_bcyb3"]
+script = ExtResource("1_5im7r")
+key = &"hp_half"
+text = "这单价钱开低了。"
+texts = {
+"en": "They paid too little for this."
+}
+
+[sub_resource type="Resource" id="Resource_3m280"]
+script = ExtResource("1_5im7r")
+key = &"hp_low"
+text = "雇主……没说实话。"
+texts = {
+"en": "The client... lied to me."
+}
+
+[sub_resource type="Resource" id="Resource_g27k7"]
+script = ExtResource("1_5im7r")
+key = &"foe_low"
+text = "别挣扎，很快。"
+texts = {
+"en": "Don't struggle. It's quick."
+}
+
+[sub_resource type="Resource" id="Resource_anmwb"]
+script = ExtResource("1_5im7r")
+key = &"win"
+text = "单子结了。"
+texts = {
+"en": "Contract closed."
+}
+
+[sub_resource type="Resource" id="Resource_kvpxr"]
+script = ExtResource("1_5im7r")
+key = &"lose"
+text = "名字……我不会说……"
+texts = {
+"en": "The name... I won't give it..."
+}
+
+[resource]
+script = ExtResource("2_m270r")
+id = &"assassin"
+lines = Array[ExtResource("1_5im7r")]([SubResource("Resource_fvvov"), SubResource("Resource_85qff"), SubResource("Resource_hvt7d"), SubResource("Resource_i3swh"), SubResource("Resource_0kxm5"), SubResource("Resource_yv8jk"), SubResource("Resource_7uaa4"), SubResource("Resource_bcyb3"), SubResource("Resource_3m280"), SubResource("Resource_g27k7"), SubResource("Resource_anmwb"), SubResource("Resource_kvpxr")])

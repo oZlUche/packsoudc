@@ -1,0 +1,114 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_d27mw"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_e0rqo"]
+
+[sub_resource type="Resource" id="Resource_sowtn"]
+script = ExtResource("1_d27mw")
+key = &"open"
+text = "正缺一个试药的。"
+texts = {
+"en": "I was short one test subject."
+}
+
+[sub_resource type="Resource" id="Resource_jalum"]
+script = ExtResource("1_d27mw")
+key = &"status"
+text = "剂量不对。"
+texts = {
+"en": "Wrong dosage."
+}
+
+[sub_resource type="Resource" id="Resource_yak5t"]
+script = ExtResource("1_d27mw")
+key = &"status:poison"
+text = "这方子……是我的！"
+texts = {
+"en": "That formula... is mine!"
+}
+
+[sub_resource type="Resource" id="Resource_v6mij"]
+script = ExtResource("1_d27mw")
+key = &"status:poison"
+when = &"weak"
+text = "解药……在左边口袋……"
+texts = {
+"en": "The antidote... left pocket..."
+}
+
+[sub_resource type="Resource" id="Resource_4du7w"]
+script = ExtResource("1_d27mw")
+key = &"status:bleed"
+text = "止血粉呢？"
+texts = {
+"en": "Where's the styptic?"
+}
+
+[sub_resource type="Resource" id="Resource_hck3o"]
+script = ExtResource("1_d27mw")
+key = &"status:scorch"
+text = "别烧，瓶子会炸！"
+texts = {
+"en": "No fire, the bottles will burst!"
+}
+
+[sub_resource type="Resource" id="Resource_tqp61"]
+script = ExtResource("1_d27mw")
+key = &"reaction"
+text = "配伍禁忌！你懂不懂！"
+texts = {
+"en": "Those don't mix! Don't you know!"
+}
+
+[sub_resource type="Resource" id="Resource_e18th"]
+script = ExtResource("1_d27mw")
+key = &"armor_break"
+text = "药箱裂了。"
+texts = {
+"en": "The medicine chest has split."
+}
+
+[sub_resource type="Resource" id="Resource_7whfp"]
+script = ExtResource("1_d27mw")
+key = &"hp_half"
+text = "得给自己开一副了。"
+texts = {
+"en": "Time to prescribe for myself."
+}
+
+[sub_resource type="Resource" id="Resource_v52iy"]
+script = ExtResource("1_d27mw")
+key = &"hp_low"
+text = "没有药……治这个。"
+texts = {
+"en": "No medicine... for this."
+}
+
+[sub_resource type="Resource" id="Resource_djd3h"]
+script = ExtResource("1_d27mw")
+key = &"foe_low"
+text = "别怕，很快就不疼了。"
+texts = {
+"en": "Don't worry. It stops hurting soon."
+}
+
+[sub_resource type="Resource" id="Resource_e4g71"]
+script = ExtResource("1_d27mw")
+key = &"win"
+text = "记下来：有效。"
+texts = {
+"en": "Note: effective."
+}
+
+[sub_resource type="Resource" id="Resource_3gkd5"]
+script = ExtResource("1_d27mw")
+key = &"lose"
+text = "记下来……无效……"
+texts = {
+"en": "Note... ineffective..."
+}
+
+[resource]
+script = ExtResource("2_e0rqo")
+id = &"apothecary"
+lines = Array[ExtResource("1_d27mw")]([SubResource("Resource_sowtn"), SubResource("Resource_jalum"), SubResource("Resource_yak5t"), SubResource("Resource_v6mij"), SubResource("Resource_4du7w"), SubResource("Resource_hck3o"), SubResource("Resource_tqp61"), SubResource("Resource_e18th"), SubResource("Resource_7whfp"), SubResource("Resource_v52iy"), SubResource("Resource_djd3h"), SubResource("Resource_e4g71"), SubResource("Resource_3gkd5")])

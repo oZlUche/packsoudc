@@ -361,13 +361,14 @@ func _land_medal() -> void:
 	_center_slot()
 
 
-## 423: plan the opponent's lines from the finished log; hunters and bosses only (the flow passes `speaker`)
+## 423: plan the opponent's lines from the finished log; the flow passes `speaker` (425: any enemy with lines) and how talkative it is
 func _setup_barks(payload: Dictionary, plate: Control) -> void:
 	var def := BarkDef.get_def(StringName(String(payload.get("speaker", ""))))
 	if def == null or _result == null:
 		return
 	var memory: Dictionary = payload.get("bark_memory", {})
-	_barks = BarkScript.plan(_result.log, def, _result.buffs, memory, hash(String(payload.get("battle_id", ""))))
+	_barks = BarkScript.plan(_result.log, def, _result.buffs, memory, hash(String(payload.get("battle_id", ""))),
+		int(payload.get("bark_mid", BarkScript.MAX_MID)))
 	if _barks.is_empty():
 		return
 	_bubble = BarkBubble.new()
