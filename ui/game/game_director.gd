@@ -266,6 +266,7 @@ func _on_run_changed(state: RunState) -> void:
 
 
 ## 作者 11-28：走进一个点，先看棋子走过去、落地了再开那个点的界面 —— 等着开的那一屏 [screen, payload]；空 = 没在等
+## 作者 11-30：顺序是 移动动画播完（以棋子真落到点上为准，不按固定时长）→ 欠着的升级选牌 → 这个点的界面
 var _held_screen: Array = []
 var _held_token := 0
 
@@ -273,7 +274,7 @@ var _held_token := 0
 func _on_screen_changed(screen: int, payload: Dictionary) -> void:
 	_held_screen = []
 	_held_token += 1
-	if GameFlow.is_overlay(screen) and _overlay == null and _base != null and _base.has_method("hopping") and bool(_base.call("hopping")):
+	if GameFlow.is_overlay(screen) and _overlay == null and _base != null and _base.has_method("arrival_busy") and bool(_base.call("arrival_busy")):
 		_hold_screen(screen, payload)
 		return
 	_show_screen(screen, payload)
@@ -281,15 +282,26 @@ func _on_screen_changed(screen: int, payload: Dictionary) -> void:
 
 func _hold_screen(screen: int, payload: Dictionary) -> void:
 	_held_screen = [screen, payload]
-	var token := _held_token
-	var release := func():
-		if token == _held_token and not _held_screen.is_empty():     # 还没被后来的换屏顶掉
-			_held_screen = []
-			_show_screen(screen, payload)
 	var sig: Signal = _base.call("hop_signal")
-	if not sig.is_null():
-		sig.connect(release, CONNECT_ONE_SHOT)
-	get_tree().create_timer(MapView.HOP_SEC + 0.2).timeout.connect(release)     # 兜底：跳被打断没发信号也照开
+	if not sig.is_null() and not sig.is_connected(_try_release):
+		sig.connect(_try_release, CONNECT_ONE_SHOT)     # 落地那一帧先看一眼（还在弹落地 / 要选牌就接着等，[method _process] 每帧再看）
+
+
+## 等着开的那一屏：底屏不忙了（棋子落定、选牌选完或收起）就开。返回开没开
+func _try_release() -> bool:
+	if _held_screen.is_empty():
+		return false
+	if is_instance_valid(_base) and _base.has_method("arrival_busy") and bool(_base.call("arrival_busy")):
+		return false
+	var held := _held_screen
+	_held_screen = []
+	_show_screen(int(held[0]), held[1])
+	return true
+
+
+func _process(_delta: float) -> void:
+	if not _held_screen.is_empty():
+		_try_release()
 
 
 ## 走进点时等着开的那一屏（测试看）
