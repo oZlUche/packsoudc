@@ -29,8 +29,7 @@ static func run_layout(t: TestCase) -> void:
 		t.eq(String(d.entry_of(id)["anchor"]), HudLayout.BAR_GROWTH, "382：%s 在日晷右边那一组" % id)
 		t.eq(String(d.entry_of(id)["tier"]), "double", "%s 是 200%% 档" % id)
 	t.eq(String(d.entry_of(HudLayout.XP_BAR)["anchor"]), "top", "382：经验值条贴顶（宿主排在栏下沿）")
-	t.eq(int(d.entry_of(&"erosion")["line"]), 1, "侵蚀在左槽第二行（小字）")
-	t.check(bool(d.entry_of(&"erosion")["visible"]), "侵蚀默认显示")
+	t.check(not HudWidgets.has(&"erosion") and d.entry_of(&"erosion").is_empty() and &"erosion" in HudLayout.RETIRED, "作者 11-30（A）：栏下那行侵蚀字删了（刻进日晷），旧布局里读到静默丢掉")
 	t.eq(String(d.entry_of(&"status_slate")["anchor"]), "top_left", "11-27（85 A）：状态 / 委托石板在左上")
 	for id in [&"buffs", &"commissions"]:
 		t.check(not HudWidgets.has(id) and d.entry_of(id).is_empty(), "11-27：%s 退役（合进石板）" % id)

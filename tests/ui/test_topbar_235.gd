@@ -25,7 +25,6 @@ static func _host(root: Window, screen: Control) -> Array:
 	if run == null:
 		return []
 	var layout := HudLayout.default_for("map")
-	layout.entry_of(&"erosion")["visible"] = false
 	var host := HudHost.new()
 	host.size = HOST_SIZE
 	root.add_child(host)

@@ -45,6 +45,8 @@ func _on_battle_finished(_node: MapNode, _result: BattleResult, _won: bool) -> v
 		var bag := ItemWeight.bag_def_of(inst, _run.board)
 		if bag != null and bag.bag_wear_free:
 			continue     # 209：符文囊里的晶石不耗耐久
+		if bag != null and bag.bag_wear_save_chance > 0.0 and _save_roll(last, inst.uid) < bag.bag_wear_save_chance:
+			continue     # 刻符布袋：按概率不耗
 		left[uid] = inst.spend_charge(1)
 	if left.is_empty():
 		return
@@ -57,6 +59,14 @@ func _on_battle_finished(_node: MapNode, _result: BattleResult, _won: bool) -> v
 				shatter(_run.board, inst, _run.items, _run.storage)
 	_run.board.changed.emit()     # 名字前缀变了：棋盘重画
 	worn.emit(left)
+
+
+## 刻符布袋的那一掷：同一局、同一场、同一颗晶石结果固定（种子 = 局种子 + 战斗节点 + 路程 + uid）
+func _save_roll(last: Dictionary, uid: int) -> float:
+	var steps := _run.travel.clock.total if _run.travel != null and _run.travel.clock != null else 0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:wear_save:%s:%d:%d" % [_run.run_seed, str(last.get("node", "")), steps, uid])
+	return rng.randf()
 
 
 ## 208：把破碎的 [param inst] 换成 [member WearProfile.broken_into]（占原点那一格、朝向 0）。原地换件不算「置入」：

@@ -150,11 +150,6 @@ static func stash_text(run: RunState, node: MapNode) -> String:
 	return "[color=#f0ad4e]%s[/color]%s" % [UiText.tn("node.stash", items.size()) % items.size(), UiText.t("node.stash_sep").join(parts)]
 
 
-## 浮窗里要不要画对手的棋盘：没用过的战斗点、内容里有敌人；360 A11：敌情看不见的不画
-static func shows_board(node: MapNode, run: RunState = null) -> bool:
-	return node != null and category_of(node) == "battle" and EnemyKit.has_enemy(node.content) and not hides_enemy(run, node)
-
-
 ## 360 A11：这个点有敌人、但敌情还没揭示
 static func hides_enemy(run: RunState, node: MapNode) -> bool:
 	return run != null and node != null and EnemyKit.has_enemy(node.content) and not run.intel_visible(node.id)
