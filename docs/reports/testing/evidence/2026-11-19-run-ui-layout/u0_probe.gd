@@ -237,7 +237,7 @@ func _map(run_: RunState) -> bool:
 		return false
 	if not shots.has("bag_links") and ms._bag != null and ms._bag.get_child(0).has_method("set_view"):
 		shot("bag_links")
-		ms._bag.get_child(0).set_view(&"risk")
+		ms._bag.get_child(0).set_view(&"erosion")
 		sf = SETTLE - 20
 		return false
 	if not shots.has("bag_risk") and ms._bag != null and ms._bag.get_child(0).has_method("set_view"):
