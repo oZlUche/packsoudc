@@ -1899,10 +1899,10 @@ const TEXT := {
 	"tip.codex_link": {"zh": "百科 >", "en": "Encyclopedia >"},
 	"inv.benched": {"zh": "不参战", "en": "Out"},     # 2026-10-22：标了不参战的道具画在棋盘上的小字
 	# 局内界面布局方案 §6：背包的三种查看方式
-	"inv.risk_erosion": {"zh": "侵蚀%d/%d", "en": "Erosion %d/%d"},
+	"inv.erosion_count": {"zh": "侵蚀%d/%d", "en": "Erosion %d/%d"},
 	"inv.view_normal": {"zh": "普通", "en": "Normal"},
 	"inv.view_links": {"zh": "联动", "en": "Links"},
-	"inv.view_risk": {"zh": "风险", "en": "Risk"},
+	"inv.view_erosion": {"zh": "侵蚀", "en": "Erosion"},
 	"item.belt_use_map": {"zh": "地图上用：%s", "en": "Use on the map: %s"},
 	"item.belt_use_prebattle": {"zh": "战前准备屏上用：%s", "en": "Use on the Pre-battle screen: %s"},
 	"item.belt_use_any": {"zh": "地图上或战前准备屏上用：%s", "en": "Use on the map or the Pre-battle screen: %s"},
