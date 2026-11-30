@@ -124,6 +124,8 @@ func pick_spawn(id: int) -> bool:
 ## 走一步。087 起地上按点保留（走了东西留在那个点上、回来能拿）。这里直接走；点地图时地上有东西先问一句的是 [method open_ground_warn]（作者 2026-11-19）
 func step(to_id: int) -> bool:
 	_view.clear_hover()     # 反馈：进点后悬浮窗一直挂着 —— 走之前收起，鼠标再动才按新位置重算
+	var lvm := LevelModule.of(_run) if _run != null else null
+	_arrive_pending = lvm.pending() if lvm != null else -1
 	var ok := flow.step_to(to_id)
 	if not ok and _run != null and (_run.phase != RunState.Phase.ON_MAP or not _run.events.pending_battle.is_empty()):
 		say(UiText.t("notice.busy"))     # 186：等着开打 / 不在图上（旅程不发 refused）
@@ -184,9 +186,28 @@ func hopping() -> bool:
 	return _view != null and _view.hopping()
 
 
-## 跳完了发 [signal MapView.hop_done]；没有地图视图 = 空信号
+## 作者 11-30：走进一个点，这个点的界面先等着：棋子还没站定，或站定了欠着升级选牌（这里顺手弹出来）就是忙。
+## [GameDirector] 每帧问一次，不忙了才开那个点
+func arrival_busy() -> bool:
+	if _view != null and _view.settling():
+		return true
+	var lv := LevelModule.of(_run) if _run != null else null
+	if _level_pick == null and lv != null and _arrive_pending >= 0 and lv.pending() > _arrive_pending:
+		_arrive_pending = -1     # 只弹这一步升出来的那次；收起了就不再拦
+		_maybe_level_pick(true)
+		_arrival_pick = _level_pick
+	return _level_pick != null and _level_pick == _arrival_pick     # 早先就开着的选牌（开局那次）不拦：照旧叠在它上面
+
+
+## 走这一步之前欠着几次选牌（[method arrival_busy] 只为这一步新升的级先弹选牌）；-1 = 不看
+var _arrive_pending := -1
+## 进点时为这一步弹的那块选牌（[method arrival_busy] 只等它）
+var _arrival_pick: Control = null
+
+
+## 棋子站定了发 [signal MapView.settled]；没有地图视图 = 空信号
 func hop_signal() -> Signal:
-	return _view.hop_done if _view != null else Signal()
+	return _view.settled if _view != null else Signal()
 
 
 func walking() -> bool:
@@ -1269,6 +1290,7 @@ func _build() -> void:
 	area.add_child(_hud_host)
 	_floating = [_hud_host]
 	_view.node_pressed.connect(_on_node_pressed)
+	_view.settled.connect(func(): _maybe_level_pick.call_deferred())     # 作者 11-30：在地图上升了级，棋子站定了再弹选牌
 	_view.right_pressed.connect(stop_walk)
 	_view.node_hovered.connect(_on_node_hovered)
 	_view.zoom_changed.connect(_remember_zoom)
@@ -1508,11 +1530,14 @@ var _level_pick_panel: LevelPickPanel = null
 var _level_pick_dismissed := 0
 
 
-func _maybe_level_pick() -> void:
+## [param arriving] = 刚走进一个点、那个点的界面等着开（[method arrival_busy]）：流程那边已经换到那一屏了，照样先选牌
+func _maybe_level_pick(arriving: bool = false) -> void:
 	var lv := LevelModule.of(_run)
 	if lv == null or lv.pending() <= 0 or _level_pick != null or lv.pending() <= _level_pick_dismissed:
 		return
-	if flow.screen != GameFlow.Screen.MAP or _coach != null or _rules != null or _ask != null or _pause != null or _confirm != null or revealing():
+	if _view != null and _view.settling():
+		return     # 作者 11-30：棋子站定了再弹（[signal MapView.settled] 接着叫）
+	if (flow.screen != GameFlow.Screen.MAP and not arriving) or _coach != null or _rules != null or _ask != null or _pause != null or _confirm != null or revealing():
 		return
 	if not is_visible_in_tree():
 		return
