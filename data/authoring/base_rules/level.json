@@ -939,7 +939,8 @@
     "god_earth_pillar_sky": {
       "kind": "god",
       "god": "earth",
-      "once": true
+      "once": true,
+      "after": "god_earth_pillar"
     },
     "god_earth_ranges": {
       "kind": "god",

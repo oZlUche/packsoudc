@@ -316,6 +316,7 @@ cards = {
 "qual": true
 },
 "god_earth_pillar_sky": {
+"after": "god_earth_pillar",
 "god": "earth",
 "kind": "god",
 "once": true
