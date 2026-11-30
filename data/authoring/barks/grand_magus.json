@@ -1,0 +1,157 @@
+{
+  "id": "grand_magus",
+  "lines": [
+    {
+      "key": "open",
+      "text": "又一个来讨教的？站远些，别弄乱我的阵图。",
+      "texts": {
+        "en": "Another one come to learn? Stand back. Mind my diagrams."
+      }
+    },
+    {
+      "key": "open_won",
+      "text": "你上回的错处，我都记在页边了。",
+      "texts": {
+        "en": "I noted your mistakes in the margin last time."
+      }
+    },
+    {
+      "key": "open_lost",
+      "text": "上回只是推演。这回是结论。",
+      "texts": {
+        "en": "Last time was a hypothesis. This is the conclusion."
+      }
+    },
+    {
+      "key": "open_lost:fire",
+      "text": "火？我回去重读了三章。",
+      "texts": {
+        "en": "Fire? I went back and reread three chapters."
+      }
+    },
+    {
+      "key": "open_lost:poison",
+      "text": "毒理我补过了。再试试看。",
+      "texts": {
+        "en": "I've brushed up on toxins. Try again."
+      }
+    },
+    {
+      "key": "status",
+      "text": "粗糙。但有效。",
+      "texts": {
+        "en": "Crude. But it works."
+      }
+    },
+    {
+      "key": "status:poison",
+      "when": "strong",
+      "text": "下毒？学徒才这么干。",
+      "texts": {
+        "en": "Poison? An apprentice's method."
+      }
+    },
+    {
+      "key": "status:poison",
+      "when": "weak",
+      "text": "剂量……算得比我准。",
+      "texts": {
+        "en": "The dose... better measured than mine."
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "别把血滴在卷轴上。",
+      "texts": {
+        "en": "Do not bleed on the scrolls."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "when": "strong",
+      "text": "你管这个叫火？",
+      "texts": {
+        "en": "You call that fire?"
+      }
+    },
+    {
+      "key": "status:scorch",
+      "when": "weak",
+      "text": "袍子！我的袍子！",
+      "texts": {
+        "en": "My robe! My robe!"
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "有意思。墨水结冰了。",
+      "texts": {
+        "en": "Interesting. The ink has frozen."
+      }
+    },
+    {
+      "key": "status:numb",
+      "text": "手指不听使唤……咒文画歪了。",
+      "texts": {
+        "en": "My fingers won't obey... the sigil's crooked."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "等等，这个配比是谁教你的？",
+      "texts": {
+        "en": "Wait. Who taught you that ratio?"
+      }
+    },
+    {
+      "key": "reaction",
+      "when": "strong",
+      "text": "两种元素叠着用？记下来，记下来。",
+      "texts": {
+        "en": "Two elements at once? Write that down."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "护身的咒破了。无妨，还有三层。……没有了。",
+      "texts": {
+        "en": "The ward is broken. No matter, three more. ...None."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "我收回刚才的话。你不是来讨教的。",
+      "texts": {
+        "en": "I take it back. You did not come to learn."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "笔记……别烧我的笔记。",
+      "texts": {
+        "en": "My notes... don't burn my notes."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "撑不住了？课还没讲完。",
+      "texts": {
+        "en": "Fading already? The lesson isn't over."
+      }
+    },
+    {
+      "key": "win",
+      "text": "下课。",
+      "texts": {
+        "en": "Class dismissed."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "原来……还有我没读过的一页。",
+      "texts": {
+        "en": "So... there was a page I hadn't read."
+      }
+    }
+  ]
+}

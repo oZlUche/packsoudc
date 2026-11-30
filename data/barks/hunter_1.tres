@@ -1,0 +1,181 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_da403"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_w8u1j"]
+
+[sub_resource type="Resource" id="Resource_id5yy"]
+script = ExtResource("1_da403")
+key = &"open"
+text = "跟了你一路。到这儿吧。"
+texts = {
+"en": "I've followed you long enough. This is far enough."
+}
+
+[sub_resource type="Resource" id="Resource_2dpb3"]
+script = ExtResource("1_da403")
+key = &"open_won"
+text = "又是你。上回留下的东西，我还没用完。"
+texts = {
+"en": "You again. I haven't finished what you left behind last time."
+}
+
+[sub_resource type="Resource" id="Resource_rnmc5"]
+script = ExtResource("1_da403")
+key = &"open_lost"
+text = "上回是我大意。这回不会了。"
+texts = {
+"en": "I was careless last time. Not again."
+}
+
+[sub_resource type="Resource" id="Resource_dtd4g"]
+script = ExtResource("1_da403")
+key = &"open_lost:poison"
+text = "上回那口毒，我记到现在。"
+texts = {
+"en": "I still remember that poison."
+}
+
+[sub_resource type="Resource" id="Resource_04iv0"]
+script = ExtResource("1_da403")
+key = &"open_lost:bleed"
+text = "上回的伤口还没长好。你欠我的。"
+texts = {
+"en": "That wound never closed properly. You owe me."
+}
+
+[sub_resource type="Resource" id="Resource_csivg"]
+script = ExtResource("1_da403")
+key = &"open_lost:fire"
+text = "上回那把火，烧掉我半张斗篷。"
+texts = {
+"en": "Your fire took half my cloak last time."
+}
+
+[sub_resource type="Resource" id="Resource_q0tn0"]
+script = ExtResource("1_da403")
+key = &"status"
+text = "……小把戏。"
+texts = {
+"en": "...Tricks."
+}
+
+[sub_resource type="Resource" id="Resource_sxahv"]
+script = ExtResource("1_da403")
+key = &"status:poison"
+when = &"strong"
+text = "下毒？你比我想的脏。"
+texts = {
+"en": "Poison? You're dirtier than I thought."
+}
+
+[sub_resource type="Resource" id="Resource_xvymb"]
+script = ExtResource("1_da403")
+key = &"status:poison"
+when = &"weak"
+text = "这毒……走得真快。"
+texts = {
+"en": "This poison... it moves fast."
+}
+
+[sub_resource type="Resource" id="Resource_bqd1r"]
+script = ExtResource("1_da403")
+key = &"status:bleed"
+when = &"strong"
+text = "见点血而已。"
+texts = {
+"en": "A little blood. Nothing more."
+}
+
+[sub_resource type="Resource" id="Resource_1m2fw"]
+script = ExtResource("1_da403")
+key = &"status:bleed"
+when = &"weak"
+text = "止不住了……"
+texts = {
+"en": "It won't stop..."
+}
+
+[sub_resource type="Resource" id="Resource_drxdb"]
+script = ExtResource("1_da403")
+key = &"status:scorch"
+text = "烫！"
+texts = {
+"en": "Hot!"
+}
+
+[sub_resource type="Resource" id="Resource_bqbpo"]
+script = ExtResource("1_da403")
+key = &"status:chill"
+text = "手……冻僵了。"
+texts = {
+"en": "My hands... they've gone stiff."
+}
+
+[sub_resource type="Resource" id="Resource_77xif"]
+script = ExtResource("1_da403")
+key = &"status:numb"
+text = "腿不听使唤。"
+texts = {
+"en": "My legs won't answer."
+}
+
+[sub_resource type="Resource" id="Resource_5wu23"]
+script = ExtResource("1_da403")
+key = &"reaction"
+text = "什么东西炸了？"
+texts = {
+"en": "What just went off?"
+}
+
+[sub_resource type="Resource" id="Resource_pli6w"]
+script = ExtResource("1_da403")
+key = &"armor_break"
+text = "甲碎了。无所谓，我本来就不靠它。"
+texts = {
+"en": "Armor's gone. No matter, I never leaned on it."
+}
+
+[sub_resource type="Resource" id="Resource_jvx02"]
+script = ExtResource("1_da403")
+key = &"hp_half"
+text = "你咬人比看上去疼。"
+texts = {
+"en": "You bite harder than you look."
+}
+
+[sub_resource type="Resource" id="Resource_7aw6k"]
+script = ExtResource("1_da403")
+key = &"hp_low"
+text = "不对……该倒下的是你。"
+texts = {
+"en": "No... you were the one meant to fall."
+}
+
+[sub_resource type="Resource" id="Resource_48778"]
+script = ExtResource("1_da403")
+key = &"foe_low"
+text = "站不稳了？我等的就是这个。"
+texts = {
+"en": "Unsteady? That's what I was waiting for."
+}
+
+[sub_resource type="Resource" id="Resource_6k2b3"]
+script = ExtResource("1_da403")
+key = &"win"
+text = "东西归我了。"
+texts = {
+"en": "What you carry is mine now."
+}
+
+[sub_resource type="Resource" id="Resource_07xnl"]
+script = ExtResource("1_da403")
+key = &"lose"
+text = "下一个……会替我追上你。"
+texts = {
+"en": "The next one... will catch you for me."
+}
+
+[resource]
+script = ExtResource("2_w8u1j")
+id = &"hunter_1"
+lines = Array[ExtResource("1_da403")]([SubResource("Resource_id5yy"), SubResource("Resource_2dpb3"), SubResource("Resource_rnmc5"), SubResource("Resource_dtd4g"), SubResource("Resource_04iv0"), SubResource("Resource_csivg"), SubResource("Resource_q0tn0"), SubResource("Resource_sxahv"), SubResource("Resource_xvymb"), SubResource("Resource_bqd1r"), SubResource("Resource_1m2fw"), SubResource("Resource_drxdb"), SubResource("Resource_bqbpo"), SubResource("Resource_77xif"), SubResource("Resource_5wu23"), SubResource("Resource_pli6w"), SubResource("Resource_jvx02"), SubResource("Resource_7aw6k"), SubResource("Resource_48778"), SubResource("Resource_6k2b3"), SubResource("Resource_07xnl")])

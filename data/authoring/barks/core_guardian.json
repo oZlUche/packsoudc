@@ -1,0 +1,135 @@
+{
+  "id": "core_guardian",
+  "lines": [
+    {
+      "key": "open",
+      "text": "再往前一步，按军法处置。",
+      "texts": {
+        "en": "One more step and you answer to the legion's law."
+      }
+    },
+    {
+      "key": "open_won",
+      "text": "军法不罚两次。可你又来了。",
+      "texts": {
+        "en": "The law doesn't punish twice. Yet here you are."
+      }
+    },
+    {
+      "key": "open_lost",
+      "text": "上一任守卫的名字，刻在我的盾背面。",
+      "texts": {
+        "en": "The last guardian's name is cut into the back of my shield."
+      }
+    },
+    {
+      "key": "status",
+      "text": "旁门左道。",
+      "texts": {
+        "en": "Back-alley tricks."
+      }
+    },
+    {
+      "key": "status:poison",
+      "when": "strong",
+      "text": "军团的人不怕毒。",
+      "texts": {
+        "en": "The legion does not fear poison."
+      }
+    },
+    {
+      "key": "status:poison",
+      "when": "weak",
+      "text": "军医……军医在哪？",
+      "texts": {
+        "en": "Medic... where is the medic?"
+      }
+    },
+    {
+      "key": "status:bleed",
+      "when": "strong",
+      "text": "这点血，不够祭旗。",
+      "texts": {
+        "en": "Not enough blood to wet a standard."
+      }
+    },
+    {
+      "key": "status:bleed",
+      "when": "weak",
+      "text": "阵线……不能退。",
+      "texts": {
+        "en": "The line... must not fall back."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "甲烧红了。照样穿着。",
+      "texts": {
+        "en": "The plate glows. I wear it still."
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "冻住的是手，不是命令。",
+      "texts": {
+        "en": "My hands freeze. My orders don't."
+      }
+    },
+    {
+      "key": "status:numb",
+      "text": "握不住剑柄了。",
+      "texts": {
+        "en": "I can't feel the hilt."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "操典上没有这一条。",
+      "texts": {
+        "en": "That is not in the drill book."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "甲没了，人还在。",
+      "texts": {
+        "en": "The armor is gone. The soldier is not."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "很好。很久没人逼我认真了。",
+      "texts": {
+        "en": "Good. It has been long since anyone made me try."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "核心……不能交给你。",
+      "texts": {
+        "en": "The core... is not yours to take."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "跪下，我给你个痛快。",
+      "texts": {
+        "en": "Kneel, and I'll make it quick."
+      }
+    },
+    {
+      "key": "win",
+      "text": "下一个。",
+      "texts": {
+        "en": "Next."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "……换岗了。",
+      "texts": {
+        "en": "...Watch relieved."
+      }
+    }
+  ]
+}

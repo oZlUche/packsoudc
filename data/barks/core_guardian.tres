@@ -1,0 +1,157 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_ou0dc"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_ljc3g"]
+
+[sub_resource type="Resource" id="Resource_06q8i"]
+script = ExtResource("1_ou0dc")
+key = &"open"
+text = "再往前一步，按军法处置。"
+texts = {
+"en": "One more step and you answer to the legion's law."
+}
+
+[sub_resource type="Resource" id="Resource_eibu5"]
+script = ExtResource("1_ou0dc")
+key = &"open_won"
+text = "军法不罚两次。可你又来了。"
+texts = {
+"en": "The law doesn't punish twice. Yet here you are."
+}
+
+[sub_resource type="Resource" id="Resource_8rroj"]
+script = ExtResource("1_ou0dc")
+key = &"open_lost"
+text = "上一任守卫的名字，刻在我的盾背面。"
+texts = {
+"en": "The last guardian's name is cut into the back of my shield."
+}
+
+[sub_resource type="Resource" id="Resource_pqf5v"]
+script = ExtResource("1_ou0dc")
+key = &"status"
+text = "旁门左道。"
+texts = {
+"en": "Back-alley tricks."
+}
+
+[sub_resource type="Resource" id="Resource_1e7lx"]
+script = ExtResource("1_ou0dc")
+key = &"status:poison"
+when = &"strong"
+text = "军团的人不怕毒。"
+texts = {
+"en": "The legion does not fear poison."
+}
+
+[sub_resource type="Resource" id="Resource_6qy8f"]
+script = ExtResource("1_ou0dc")
+key = &"status:poison"
+when = &"weak"
+text = "军医……军医在哪？"
+texts = {
+"en": "Medic... where is the medic?"
+}
+
+[sub_resource type="Resource" id="Resource_5maiy"]
+script = ExtResource("1_ou0dc")
+key = &"status:bleed"
+when = &"strong"
+text = "这点血，不够祭旗。"
+texts = {
+"en": "Not enough blood to wet a standard."
+}
+
+[sub_resource type="Resource" id="Resource_1nwav"]
+script = ExtResource("1_ou0dc")
+key = &"status:bleed"
+when = &"weak"
+text = "阵线……不能退。"
+texts = {
+"en": "The line... must not fall back."
+}
+
+[sub_resource type="Resource" id="Resource_c8i6h"]
+script = ExtResource("1_ou0dc")
+key = &"status:scorch"
+text = "甲烧红了。照样穿着。"
+texts = {
+"en": "The plate glows. I wear it still."
+}
+
+[sub_resource type="Resource" id="Resource_flof0"]
+script = ExtResource("1_ou0dc")
+key = &"status:chill"
+text = "冻住的是手，不是命令。"
+texts = {
+"en": "My hands freeze. My orders don't."
+}
+
+[sub_resource type="Resource" id="Resource_imndb"]
+script = ExtResource("1_ou0dc")
+key = &"status:numb"
+text = "握不住剑柄了。"
+texts = {
+"en": "I can't feel the hilt."
+}
+
+[sub_resource type="Resource" id="Resource_dc62y"]
+script = ExtResource("1_ou0dc")
+key = &"reaction"
+text = "操典上没有这一条。"
+texts = {
+"en": "That is not in the drill book."
+}
+
+[sub_resource type="Resource" id="Resource_6msty"]
+script = ExtResource("1_ou0dc")
+key = &"armor_break"
+text = "甲没了，人还在。"
+texts = {
+"en": "The armor is gone. The soldier is not."
+}
+
+[sub_resource type="Resource" id="Resource_2x0wd"]
+script = ExtResource("1_ou0dc")
+key = &"hp_half"
+text = "很好。很久没人逼我认真了。"
+texts = {
+"en": "Good. It has been long since anyone made me try."
+}
+
+[sub_resource type="Resource" id="Resource_1jd7s"]
+script = ExtResource("1_ou0dc")
+key = &"hp_low"
+text = "核心……不能交给你。"
+texts = {
+"en": "The core... is not yours to take."
+}
+
+[sub_resource type="Resource" id="Resource_50343"]
+script = ExtResource("1_ou0dc")
+key = &"foe_low"
+text = "跪下，我给你个痛快。"
+texts = {
+"en": "Kneel, and I'll make it quick."
+}
+
+[sub_resource type="Resource" id="Resource_go75l"]
+script = ExtResource("1_ou0dc")
+key = &"win"
+text = "下一个。"
+texts = {
+"en": "Next."
+}
+
+[sub_resource type="Resource" id="Resource_mrf2t"]
+script = ExtResource("1_ou0dc")
+key = &"lose"
+text = "……换岗了。"
+texts = {
+"en": "...Watch relieved."
+}
+
+[resource]
+script = ExtResource("2_ljc3g")
+id = &"core_guardian"
+lines = Array[ExtResource("1_ou0dc")]([SubResource("Resource_06q8i"), SubResource("Resource_eibu5"), SubResource("Resource_8rroj"), SubResource("Resource_pqf5v"), SubResource("Resource_1e7lx"), SubResource("Resource_6qy8f"), SubResource("Resource_5maiy"), SubResource("Resource_1nwav"), SubResource("Resource_c8i6h"), SubResource("Resource_flof0"), SubResource("Resource_imndb"), SubResource("Resource_dc62y"), SubResource("Resource_6msty"), SubResource("Resource_2x0wd"), SubResource("Resource_1jd7s"), SubResource("Resource_50343"), SubResource("Resource_go75l"), SubResource("Resource_mrf2t")])

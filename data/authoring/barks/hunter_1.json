@@ -1,0 +1,156 @@
+{
+  "id": "hunter_1",
+  "lines": [
+    {
+      "key": "open",
+      "text": "跟了你一路。到这儿吧。",
+      "texts": {
+        "en": "I've followed you long enough. This is far enough."
+      }
+    },
+    {
+      "key": "open_won",
+      "text": "又是你。上回留下的东西，我还没用完。",
+      "texts": {
+        "en": "You again. I haven't finished what you left behind last time."
+      }
+    },
+    {
+      "key": "open_lost",
+      "text": "上回是我大意。这回不会了。",
+      "texts": {
+        "en": "I was careless last time. Not again."
+      }
+    },
+    {
+      "key": "open_lost:poison",
+      "text": "上回那口毒，我记到现在。",
+      "texts": {
+        "en": "I still remember that poison."
+      }
+    },
+    {
+      "key": "open_lost:bleed",
+      "text": "上回的伤口还没长好。你欠我的。",
+      "texts": {
+        "en": "That wound never closed properly. You owe me."
+      }
+    },
+    {
+      "key": "open_lost:fire",
+      "text": "上回那把火，烧掉我半张斗篷。",
+      "texts": {
+        "en": "Your fire took half my cloak last time."
+      }
+    },
+    {
+      "key": "status",
+      "text": "……小把戏。",
+      "texts": {
+        "en": "...Tricks."
+      }
+    },
+    {
+      "key": "status:poison",
+      "when": "strong",
+      "text": "下毒？你比我想的脏。",
+      "texts": {
+        "en": "Poison? You're dirtier than I thought."
+      }
+    },
+    {
+      "key": "status:poison",
+      "when": "weak",
+      "text": "这毒……走得真快。",
+      "texts": {
+        "en": "This poison... it moves fast."
+      }
+    },
+    {
+      "key": "status:bleed",
+      "when": "strong",
+      "text": "见点血而已。",
+      "texts": {
+        "en": "A little blood. Nothing more."
+      }
+    },
+    {
+      "key": "status:bleed",
+      "when": "weak",
+      "text": "止不住了……",
+      "texts": {
+        "en": "It won't stop..."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "烫！",
+      "texts": {
+        "en": "Hot!"
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "手……冻僵了。",
+      "texts": {
+        "en": "My hands... they've gone stiff."
+      }
+    },
+    {
+      "key": "status:numb",
+      "text": "腿不听使唤。",
+      "texts": {
+        "en": "My legs won't answer."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "什么东西炸了？",
+      "texts": {
+        "en": "What just went off?"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "甲碎了。无所谓，我本来就不靠它。",
+      "texts": {
+        "en": "Armor's gone. No matter, I never leaned on it."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "你咬人比看上去疼。",
+      "texts": {
+        "en": "You bite harder than you look."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "不对……该倒下的是你。",
+      "texts": {
+        "en": "No... you were the one meant to fall."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "站不稳了？我等的就是这个。",
+      "texts": {
+        "en": "Unsteady? That's what I was waiting for."
+      }
+    },
+    {
+      "key": "win",
+      "text": "东西归我了。",
+      "texts": {
+        "en": "What you carry is mine now."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "下一个……会替我追上你。",
+      "texts": {
+        "en": "The next one... will catch you for me."
+      }
+    }
+  ]
+}
