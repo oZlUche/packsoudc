@@ -218,7 +218,7 @@ static func frame_notice_cap_tent(t: TestCase, root: Window) -> void:
 		screen.warn("二")
 		NoticeLayer.post(screen.overlay_frame().content, "三")
 		t.eq(screen.notice_layer().lines().size(), int(row[1]), "%s：连说三句挂着 %d 卷" % [row[0], row[1]])
-		t.eq(screen.notice_layer().current_text(), "三", "最新的在")
+		t.eq(screen.notice_layer().lines() + screen.notice_layer().pending(), ["一", "二", "三"] as Array[String], "11-30 逐条：一句不丢，按先后排队")
 		screen.free()
 	Support.cleanup(PREFIX + "n")
 

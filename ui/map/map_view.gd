@@ -159,6 +159,16 @@ const LAND_SEC := 0.12
 const LAND_SQUASH := 0.92
 const TELEPORT_FADE := 0.15
 const PATH_W := 4.0
+## 作者 11-30：悬停一个要沿走过的路连走过去的点 —— 那条路整条加粗、描一圈亮边（石刻 A：墨芯 + 琥珀描边 + 一圈暗影压出刻痕）
+## [code][脚下, …, 终点][/code]；空 = 不画。[MapScreen] 按 [method MapScreen.preview_path] 推；起点不是脚下或终点不是悬停的点就不画（走了 / 移开了自然失效）
+var hover_trail: Array[int] = []:
+	set(v):
+		hover_trail = v
+		queue_redraw()
+const TRAIL_W := 7.0
+const TRAIL_RIM := 3.0
+const TRAIL_RIM_COLOR := Color("f0c060")
+const TRAIL_SHADOW := Color(0, 0, 0, 0.45)
 const PATH_W_HOVER := 6.0
 const PATH_DASH := 12.0
 const PATH_GAP := 8.0
@@ -1205,6 +1215,7 @@ func _draw_player_layer(pos: Dictionary, grow: Dictionary, rect: Rect2) -> void:
 		return
 	var ink := _ink(UiPalette.FG)
 	if grow.is_empty() and _hop.is_empty():     # 跳的时候路先不画，落地那一帧和人一起出现
+		_draw_trail(pos, rect, ink)
 		var tags: Array[Rect2] = []
 		for id in reachable:
 			if not pos.has(id):
@@ -1249,6 +1260,48 @@ func _draw_player_layer(pos: Dictionary, grow: Dictionary, rect: Rect2) -> void:
 		draw_circle(off, OFFSCREEN_SIZE * 0.5, Color(UiTheme.PAPER, 0.85))
 		draw_arc(off, OFFSCREEN_SIZE * 0.5, 0.0, TAU, 32, Color(ink, 0.85), 1.5, true)
 		_draw_pawn(off + Vector2(0.0, OFFSCREEN_SIZE * 0.3), OFFSCREEN_SIZE * 0.8, 0.85, 1.0, UiTheme.ART_MAP_PAWN_SMALL)
+
+
+## 悬停的连走路线这一帧画不画（测试看）
+func trail_shown() -> bool:
+	return hover_trail.size() >= 2 and hover_trail[0] == current_id and hover_trail[-1] == _hover_id
+
+
+## 作者 11-30：连走路线加粗 + 亮边。画在屏幕坐标、节点（与侵蚀雾）之上；每段在节点边缘剪断，路过的点描一圈亮边，终点一圈实环
+func _draw_trail(pos: Dictionary, rect: Rect2, ink: Color) -> void:
+	if not trail_shown():
+		return
+	var segs: Array[PackedVector2Array] = []
+	for i in range(1, hover_trail.size()):
+		var a := hover_trail[i - 1]
+		var b := hover_trail[i]
+		if not pos.has(a) or not pos.has(b):
+			return
+		var pts := PackedVector2Array([pos[a], pos[b]])
+		var e := MapNavigator.edge_for_step(graph, a, b)
+		if e != null and not e.is_portal():
+			pts = _layout.edge_points(graph, e, pos[a], pos[b], rect)
+		var sp := PackedVector2Array()
+		for q in pts:
+			sp.append(to_screen(q))
+		sp = _trim(sp, NODE_RADIUS + 4.0, NODE_RADIUS + 4.0)
+		if sp.size() >= 2:
+			segs.append(sp)
+	var rim_w := TRAIL_W + TRAIL_RIM * 2.0
+	for sp in segs:     # 三遍：暗影 → 亮边 → 墨芯（先把所有段的外层画完，接头不被下一段的外层盖住）
+		draw_polyline(sp, TRAIL_SHADOW, rim_w + 2.0, true)
+	for sp in segs:
+		draw_polyline(sp, TRAIL_RIM_COLOR, rim_w, true)
+	for sp in segs:
+		draw_polyline(sp, Color(ink, 1.0), TRAIL_W, true)
+	for i in range(1, hover_trail.size()):
+		var sp := to_screen(pos[hover_trail[i]])
+		var last := i == hover_trail.size() - 1
+		var r := END_RING_R if last else NODE_RADIUS + 4.0
+		draw_arc(sp, r, 0.0, TAU, 48, TRAIL_SHADOW, TRAIL_RIM * 2.0 + 2.0, true)
+		draw_arc(sp, r, 0.0, TAU, 48, TRAIL_RIM_COLOR, TRAIL_RIM * 2.0, true)
+		if last:
+			draw_arc(sp, r, 0.0, TAU, 48, Color(ink, 1.0), END_RING_W, true)
 
 
 ## 一枚棋子：脚底中心（图的 json `anchor`）对准 [param foot]，高 [param h]；脚下一枚淡影

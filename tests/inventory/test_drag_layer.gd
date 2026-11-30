@@ -515,3 +515,79 @@ static func run_bag_swap_model(t: TestCase) -> void:
 	t.check(res2["ok"], "带内容物的包也能换")
 	t.check(board.has_item(mine.uid) and mine.origin == Vector2i(1, 0), "手上那包的内容物落位")
 	t.check((res2["shed"] as Array).has(p), "被它占了格的旧药水掉出来")
+
+
+## 11-30（作者）：包里有锁住的（【基石】、随身之物）也能换包 —— 新包按原位容得下就留在原处转到新包上；
+## 容不下（形状盖不住、新包不收这类）就不换；包自己是【基石】照旧不换
+static func run_bag_swap_with_locked_items(t: TestCase) -> void:
+	t.begin("DragLayer · 换包：包里锁住的道具原位转到新包上")
+	ItemInstance.reset_uid_counter()
+	var tall := _bag_def("bag6", ["11", "11", "11"])
+	var square := _bag_def("bag4", ["11", "11"])
+	var potion_bag := _bag_def("belt", ["11", "11", "11"])
+	potion_bag.bag_accept_tags = [&"potion"] as Array[StringName]
+	var dot := _def("dot", ["1"])
+
+	var board := GridInventory.new(Vector2i(6, 6), 1, true)
+	var shelf := GridInventory.new(Vector2i(6, 6), 2, true)
+	var view := _view(board, Vector2.ZERO)
+	var view_s := _view(shelf, Vector2(500, 0))
+	var stash := ItemStash.new(5, 0)
+	var drag := DragLayer.new()
+	drag.stash = stash
+	drag.register_view(view)
+	drag.register_view(view_s)
+
+	var old := ItemInstance.create(tall)
+	board.place(old, Vector2i(0, 0), 0)
+	var stone := ItemInstance.create(dot)
+	stone.set_stone(true)
+	board.place(stone, Vector2i(0, 0), 0)
+	var pin := ItemInstance.create(dot)
+	pin.set_pinned(true, true)     # 可以挪的随身之物：离不开棋盘
+	board.place(pin, Vector2i(1, 1), 0)
+	var loose := ItemInstance.create(dot)
+	board.place(loose, Vector2i(1, 2), 0)
+	t.check(board.is_locked(old.uid), "前提：包上有【基石】，包本身挪不动")
+
+	# --- 新包不收这类：锁住的会掉，不换 ---
+	var belt := ItemInstance.create(potion_bag)
+	shelf.place(belt, Vector2i(0, 0), 0)
+	view_s.grab_requested.emit(view_s, belt.uid, _grab(Vector2i(0, 0)))
+	drag.update_preview(_center(view, Vector2i(0, 0)))
+	t.check(not view._preview_valid, "预览：新包容不下【基石】，红的")
+	t.check(not drag.drop_at(_center(view, Vector2i(0, 0))), "类型冲突：不换")
+	t.check(board.has_item(old.uid) and board.bag_of(stone.uid) == old.uid, "棋盘原样")
+	drag.cancel()
+
+	# --- 形状盖得住锁住的两件，盖不住的普通那件掉地上：能换 ---
+	var sq := ItemInstance.create(square)
+	shelf.place(sq, Vector2i(3, 0), 0)
+	view_s.grab_requested.emit(view_s, sq.uid, _grab(Vector2i(3, 0)))
+	drag.update_preview(_center(view, Vector2i(0, 0)))
+	t.check(view._preview_valid and view._preview_victims.has(old.uid), "预览：合法、标着要替换的包")
+	t.check(drag.drop_at(_center(view, Vector2i(0, 0))), "包上有锁住的道具：照样能换")
+	t.check(board.has_item(stone.uid) and stone.origin == Vector2i(0, 0) and stone.is_stone(), "【基石】原位留下，还是基石")
+	t.eq(board.bag_of(stone.uid), sq.uid, "【基石】归新包")
+	t.check(board.has_item(pin.uid) and board.bag_of(pin.uid) == sq.uid, "随身之物原位转到新包上")
+	t.check(not board.has_item(loose.uid) and stash.has_item(loose.uid), "盖不住的普通道具到地上")
+	t.check(drag.is_dragging() and not board.has_item(old.uid), "旧包拿在手上")
+	drag.cancel()
+	if board.has_item(old.uid):
+		board.remove(old.uid)
+
+	# --- 形状盖不住锁住的：不换 ---
+	var low := ItemInstance.create(tall)
+	shelf.place(low, Vector2i(0, 3), 0)
+	view_s.grab_requested.emit(view_s, low.uid, _grab(Vector2i(0, 3)))
+	t.check(not drag.drop_at(_center(view, Vector2i(0, 1))), "新包会把【基石】挤出去：不换")
+	t.eq(board.bag_of(stone.uid), sq.uid, "棋盘原样")
+	drag.cancel()
+
+	# --- 包自己是【基石】：不换 ---
+	sq.set_stone(true)
+	t.check(not board.replace_bag_plan(sq.uid, ItemInstance.create(tall), {}, Vector2i(0, 0), 0)["ok"], "包自己是【基石】：不被替换")
+
+	for v in [view, view_s]:
+		v.free()
+	drag.free()
