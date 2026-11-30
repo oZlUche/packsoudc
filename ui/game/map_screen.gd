@@ -10,7 +10,6 @@
 extends GameScreen
 
 ## 227：悬浮窗里敌人棋盘的格子（正常 60，框又占两边各 40 —— 缩一档放得进纸签）
-const ENEMY_TIP_CELL := 44.0
 ## §4.2 行动预览里金币图的边长（浮窗正文字号上下）
 const PREVIEW_COIN_PX := 16
 const SettingsScreenScript := preload("res://ui/game/settings_screen.gd")
@@ -1046,7 +1045,7 @@ func _on_node_hovered(id: int) -> void:
 		_view.bold_route = _route_index_of_entry(id) if id >= 0 else -1
 
 
-## 084：节点浮窗（章节开关 `node_tooltips`）：文字按 NodeTooltip 的模板渲染，没用过的战斗点下面画对手的棋盘
+## 084：节点浮窗（章节开关 `node_tooltips`）：文字按 NodeTooltip 的模板渲染（作者 11-30：不画缩略图）
 func _update_tooltip(id: int) -> void:
 	if _tip == null:
 		return
@@ -1074,15 +1073,9 @@ func _update_tooltip(id: int) -> void:
 		else:
 			_tip.show_text(stash, get_global_mouse_position(), null)
 		return
-	var extra: Control = null
-	if NodeTooltip.shows_board(node, _run):
-		var v := InventoryView.make(EnemyKit.board_of(node.content, flow.items), font, true)
-		v.cell_px = ENEMY_TIP_CELL
-		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		extra = BoardFrame.wrap(v, "corpse")     # 227：生皮框 + 格缝，格子小一档（纸签里放得下）
 	# 101 第 5 刀：浮窗文字里的样式码（`{c:hp}`）—— 169 起由悬浮窗按自己的底换成真颜色（浅纸暗字）
 	var text := NodeTooltip.text_for(_run, _run.chapter, node)
-	_tip.show_text(text + ("\n" + stash if stash != "" else ""), get_global_mouse_position(), extra)
+	_tip.show_text(text + ("\n" + stash if stash != "" else ""), get_global_mouse_position(), null)     # 作者 11-30：浮窗不再画对手棋盘缩略图
 
 
 ## 预览按哪条路算：隔壁 = 这一步；远处 = 连走的路线（[method walk_path]）；脚下、到不了 = 空

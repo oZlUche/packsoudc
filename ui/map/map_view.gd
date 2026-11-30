@@ -46,6 +46,9 @@ var _skin_tex: Texture2D = null
 var _deco_tex: Texture2D = null
 ## 192：底图在画布坐标里占的矩形（[method MapSkin.paper_rect]）；没底图 / 没图是空矩形
 var _paper: Rect2 = Rect2()
+## 侵蚀雾（作者 11-30）：第一次有侵蚀才建；_fog_ms = 上一帧画雾的时刻（算这帧盖了多少）
+var _fog: ErosionFog = null
+var _fog_ms: int = 0
 ## 192：画布外的桌面（`assets/ui/map/desk.png` 平铺）与纸影
 const ART_DESK := "map/desk"
 const PAPER_SHADOW := Vector2(8, 10)
@@ -110,6 +113,8 @@ var bold_route: int = -1:
 var erosion: Dictionary = {}:
 	set(v):
 		erosion = v
+		if v.is_empty() and _fog != null:
+			_fog.reset()     # 下一局 / 换图：雾从头直接到位，不从上一局的样子盖过来
 		queue_redraw()
 ## 猎手标记（071）：[{"node": id, "label": 名字}]，画在节点上面
 var hunters: Array = []:
@@ -758,21 +763,6 @@ func _draw() -> void:
 
 	# 节点画在屏幕坐标里：大小不随缩放变，缩小整张图看全貌时字还看得清
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	# 侵蚀（075）：被侵蚀的点垫一圈锈色、快被侵蚀的那一档一圈闪的红环（必须预警）。
-	# 画在屏幕坐标里、节点底下：缩小整张图时画布坐标的圈会缩到节点底下看不见
-	if not erosion.is_empty() and grow.is_empty():
-		var eroded := int(erosion.get("eroded", -1))
-		var warn := int(erosion.get("warn", -1))
-		for id in graph.node_ids():
-			if not pos.has(id):
-				continue
-			var band := graph.get_node(id).erosion_band
-			var sp := to_screen(pos[id])
-			if eroded >= 0 and band <= eroded:
-				draw_circle(sp, NODE_RADIUS + 7.0, Color(0.72, 0.36, 0.12, 0.55))
-				draw_arc(sp, NODE_RADIUS + 7.0, 0.0, TAU, 32, Color(0.95, 0.55, 0.22, 0.9), 1.5, true)
-			elif warn >= 0 and band == warn:
-				draw_arc(sp, NODE_RADIUS + 6.0, 0.0, TAU, 32, Color(UiPalette.HP, 0.35 + 0.35 * (0.5 + 0.5 * sin(_pulse * 4.0))), 2.0, true)
 	for id in graph.node_ids():
 		if pos.has(id):
 			_draw_grown(graph.get_node(id), to_screen(pos[id]), float(grow.get(id, 1.0)))
@@ -786,11 +776,39 @@ func _draw() -> void:
 			var nid := int(pair[k])
 			if pos.has(nid) and float(grow.get(nid, 1.0)) >= 1.0:
 				_draw_guard_flag(to_screen(pos[nid]), guard_flag_art(String(pair[2])), flag_k)
+	# 侵蚀（075）：作者 11-30 起被侵蚀的几档盖一层雾（[ErosionFog]），推进一档雾慢慢盖进去；
+	# 雾盖在节点上面（作者 11-30：遮住节点），玩家棋子、标签在雾上面；快被侵蚀的那一档一圈闪的红环（必须预警）也在雾上面
+	if not erosion.is_empty() and grow.is_empty():
+		_draw_erosion(pos, rect)
 	_draw_player_layer(pos, grow, rect)
 	for q in _tag_queue:
 		_draw_tag(String(q[0]), q[1], _node_tags, q[2])
 	if spawn_mask:
 		_draw_spawn_mask(pos, grow)
+
+
+func _draw_erosion(pos: Dictionary, rect: Rect2) -> void:
+	var eroded := int(erosion.get("eroded", -1))
+	var warn := int(erosion.get("warn", -1))
+	var targets := {}
+	for id in graph.node_ids():
+		if not pos.has(id):
+			continue
+		var band := graph.get_node(id).erosion_band
+		var sp := to_screen(pos[id])
+		targets[id] = [sp, 1.0 if eroded >= 0 and band <= eroded else 0.0, 1.0 if warn >= 0 and band == warn else 0.0]
+	if _fog == null:
+		_fog = ErosionFog.new()
+		add_child(_fog)
+	var now := Time.get_ticks_msec()
+	var dt := clampf(float(now - _fog_ms) / 1000.0, 0.0, 0.1) if _fog_ms > 0 else 0.0
+	_fog_ms = now
+	var clip := Rect2(to_screen(_paper.position), _paper.size * zoom) if _paper.has_area() else Rect2(Vector2.ZERO, size)
+	_fog.update(size, clip, targets, to_screen(rect.get_center()), dt, false)
+	draw_texture(_fog.get_texture(), Vector2.ZERO)
+	for id in targets:
+		if float(targets[id][2]) > 0.0:
+			draw_arc(targets[id][0], NODE_RADIUS + 6.0, 0.0, TAU, 32, Color(UiPalette.HP, 0.35 + 0.35 * (0.5 + 0.5 * sin(_pulse * 4.0))), 2.0, true)
 
 
 ## 180 §4：转场中每个点长到几成（id → 0..1）；不在转场 = 空（都画全）

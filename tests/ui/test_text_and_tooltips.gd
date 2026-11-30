@@ -60,7 +60,6 @@ static func run_node_tooltip(t: TestCase) -> void:
 	if by_type.has(&"battle"):
 		var b: MapNode = by_type[&"battle"]
 		t.eq(NodeTooltip.category_of(b), "battle", "战斗点归 battle")
-		t.check(NodeTooltip.shows_board(b), "战斗点画对手的棋盘")
 		var text := NodeTooltip.text_for(s, c.chapter, b)
 		t.check(not text.contains("{") and text.contains("生命") and not text.contains("DPS"), "默认模板渲染出了敌人数据（%s）" % text)
 	if by_type.has(&"search"):
@@ -75,7 +74,6 @@ static func run_node_tooltip(t: TestCase) -> void:
 	used.state = MapNode.State.VISITED
 	t.eq(NodeTooltip.category_of(used), "visited", "用过的战斗点归 visited")
 	t.check(NodeTooltip.text_for(s, c.chapter, used).contains("已经没东西了"), "用过：已经没东西了")
-	t.check(not NodeTooltip.shows_board(used), "用过的不画棋盘")
 	# 自定义模板
 	var ch := ChapterDef.new()
 	ch.tooltip_mode = "custom"
