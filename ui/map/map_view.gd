@@ -494,6 +494,15 @@ func positions() -> Dictionary:
 	return _layout.positions(graph, canvas_rect())
 
 
+## 归一化坐标：画布坐标除以一环的间距（= 格阵的层距）——猎手的绝对距离、大地之神【穿行】的「几个点的距离」都用这把尺
+func unit_positions() -> Dictionary:
+	var out := {}
+	var px := positions()
+	for id in px:
+		out[id] = Vector2(px[id]) / RingLayoutBase.RING_STEP
+	return out
+
+
 func free_slots() -> Array[Dictionary]:
 	if graph == null or _layout == null:
 		return [] as Array[Dictionary]
