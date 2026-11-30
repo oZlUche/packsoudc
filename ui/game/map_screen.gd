@@ -743,7 +743,7 @@ func _adopt() -> void:
 		lvm.leveled.connect(func(_lv: int): _maybe_level_pick.call_deferred())     # 372：在地图上升了级（走进更深一环）
 	var belt := BeltModule.of(_run)
 	if belt != null:
-		belt.used.connect(func(sid: StringName):     # 大地之神【穿行】：备好了就把 3 步之内的点标出来
+		belt.used.connect(func(sid: StringName):     # 大地之神【穿行】：备好了就把 3 个点距离之内的点标出来
 			if sid == EarthHeavenPerk.WALK_SKILL:
 				_hud_host.notice(UiText.t("map.earth_walk_pick") % EarthHeavenPerk.WALK_RANGE, false)
 			_after_move())
@@ -833,13 +833,10 @@ func _adopt() -> void:
 			_note("[color=#d9534f]　全图都被侵蚀了：快撤[/color]")
 			_hud_host.notice(UiText.t("notice.erosion_total"), true))
 	_refresh_erosion_view()
+	# 绝对距离：把布局坐标按环距归一后交给 core（core 不认识布局）—— 大地之神【穿行】量「几个点的距离」、猎手的绝对度量都用它
+	_run.map_positions = _view.unit_positions()
 	if _run.hunters != null and _run.hunters.metric != null and _run.hunters.metric.mode == MapMetric.ABSOLUTE:
-		# 绝对距离：把布局坐标按环距归一后交给度量（core 不认识布局）
-		var scaled := {}
-		var px := _view.positions()
-		for id in px:
-			scaled[id] = Vector2(px[id]) / RingLayoutBase.RING_STEP
-		_run.hunters.metric.set_positions(scaled)
+		_run.hunters.metric.set_positions(_run.map_positions)
 	_refresh_hunter_marks()
 	var ev := _run.events
 	ev.rewarded.connect(func(_n: MapNode, amount: int): _note("　进账 %d 币" % amount))
@@ -970,7 +967,9 @@ func _after_move() -> void:
 			cost[id] = _run.travel.cost_of(intent) if intent != null else 1
 			if intent != null and intent.kind == MoveIntent.TELEPORT:
 				teleport[id] = true
-		for id in EarthHeavenPerk.walk_targets(_run):     # 大地之神【穿行】攒着：3 步之内的都标成能去（传送签）
+		if EarthHeavenPerk.walk_armed(_run) and not _run.map_positions.has(_run.travel.current_id):
+			_run.map_positions = _view.unit_positions()     # 坐标没注入（或图换了）：补上
+		for id in EarthHeavenPerk.walk_targets(_run):     # 大地之神【穿行】攒着：3 个点距离之内的都标成能去（不用有路；传送签）
 			if not reach.has(id):
 				reach[id] = true
 				cost[id] = 1
@@ -1061,6 +1060,7 @@ func ground_go(to_id: int, never: bool = false) -> void:
 
 func _on_node_hovered(id: int) -> void:
 	_update_tooltip(id)
+	_view.hover_trail = hover_trail(id)
 	if _run.phase == RunState.Phase.PICK_SPAWN:
 		_view.bold_route = _route_index_of_entry(id) if id >= 0 else -1
 
@@ -1102,6 +1102,19 @@ func _update_tooltip(id: int) -> void:
 	# 101 第 5 刀：浮窗文字里的样式码（`{c:hp}`）—— 169 起由悬浮窗按自己的底换成真颜色（浅纸暗字）
 	var text := NodeTooltip.text_for(_run, _run.chapter, node)
 	_tip.show_text(text + ("\n" + stash if stash != "" else ""), get_global_mouse_position(), extra)
+
+
+## 作者 11-30：悬停的点要沿走过的路连走过去 → 那条路（[脚下, …, 终点]）加粗描边；隔壁、脚下、到不了、正在连走 = 空
+func hover_trail(id: int) -> Array[int]:
+	var out: Array[int] = []
+	if id < 0 or walking() or _run == null or _run.travel == null:
+		return out
+	var path := preview_path(id)
+	if path.size() < 2:
+		return out
+	out.append(_run.travel.current_id)
+	out.append_array(path)
+	return out
 
 
 ## 预览按哪条路算：隔壁 = 这一步；远处 = 连走的路线（[method walk_path]）；脚下、到不了 = 空
