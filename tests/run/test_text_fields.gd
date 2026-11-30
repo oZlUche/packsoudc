@@ -42,23 +42,15 @@ static func run_params(t: TestCase) -> void:
 
 
 static func run_notes(t: TestCase) -> void:
-	t.begin("104⑤ · note 是补充：主句由字段生成；FaithBonus.describe 带门槛与修饰；改 per_points 文字跟着变")
+	t.begin("104⑤ · note 是补充：主句由字段生成；FaithBonus.describe 带条件与修饰（作者 2026-11-30 删了信力等级）")
 	var fb := FaithBonus.new()
-	fb.mode = "scaled"
-	fb.per_points = 50
-	fb.max_shares = 6
 	var m := StatModifier.new()
 	m.amount = 1.0
 	fb.mods.append(m)
 	var a := fb.describe()
-	t.check(a.contains("每 50 经验值一份") and a.contains("最多 6 份") and a.contains("+1"), "主句按字段：%s" % a)
-	fb.per_points = 40
-	t.check(fb.describe().contains("每 40 经验值一份"), "改 per_points：%s" % fb.describe())
-	fb.note = "满 {max_shares} 份封顶"
-	t.check(fb.describe().ends_with("满 6 份封顶") and fb.describe().contains("每 40 经验值"), "note 接在后面、也读字段：%s" % fb.describe())
-	fb.mode = "tier"
-	fb.tier = 2
-	t.check(fb.describe().begins_with("Lv.2"), "阶统一写 Lv.n：%s" % fb.describe())
+	t.check(a.contains(UiText.t("bonus.gate_active")) and a.contains("+1"), "主句按字段：%s" % a)
+	fb.note = "补一句"
+	t.check(fb.describe().ends_with("补一句") and fb.describe().contains("+1"), "note 接在后面：%s" % fb.describe())
 
 	var perk := StatModPerk.new()
 	var pm := StatModifier.new()

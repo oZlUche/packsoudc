@@ -24,7 +24,6 @@
   "material": "bone",
   "faith_bonuses": [
     {
-      "mode": "active",
       "mods": [
         {
           "stat": "crit_damage",

@@ -197,8 +197,6 @@ static func run_buff_bar(t: TestCase) -> void:
 
 static func run_general_only(t: TestCase) -> void:
 	t.begin("103 · buff 栏只放通用 buff：作用于角色本身的信仰效果进栏，只给某件 / 某类道具的不进")
-	var low := LowHpEmpowerPerk.new()
-	t.check(low.battle_note(null) != "", "所有伤害按血量增伤：进栏")
 	var base := StatModPerk.new()
 	base.mods.append(FX._mod(BattleStats.REGEN_HP, 0, 1.0))
 	t.check(base.battle_note(null) != "", "基线回血：进栏")

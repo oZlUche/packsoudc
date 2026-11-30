@@ -1675,7 +1675,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	var kit: Array[StringName] = []
 	if loadout != null:
 		kit = loadout.items.duplicate()
-	# 377：这一局的信仰 —— 万神院没来没有信仰（序章三删了以后教程章也一样）；来了按万神院里选的神，信物出征时自动进背包（教程章不发）
+	# 377：这一局的信仰 —— 万神院没来没有信仰（序章三删了以后教程章也一样）；来了按万神院里选的神（作者 2026-11-30 删了信物，不再发）
 	var access := Pantheon.full_access()
 	if not faith_open():
 		access = {"enabled": false, "bless": false, "xp_bonus": 0.0}
@@ -1684,11 +1684,6 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		if Pantheon.arrived(meta):
 			access = Pantheon.access(meta)
 			faith = Pantheon.choice(meta)
-			var charm := Pantheon.charm_of(items, faith)
-			if charm != null:
-				kit.append(charm.id)
-			else:
-				faith = &""
 	var taken: Array[ItemInstance] = []
 	for uid in from_warehouse:
 		var inst := meta.warehouse.get_item(uid)
@@ -2450,7 +2445,7 @@ func _adopt(state: RunState) -> void:
 		state.events.difficulty_def = state.difficulty     # 127：搜索保底按难度等级
 		state.events.enemy_hp_mult = state.enemy_hp_mult()     # 320 A1
 	if state.difficulty != null:
-		state.faith_defs = state.difficulty.scaled_faiths(faith_defs)     # 320 A6：这一局的信仰表（门槛按档改过），界面和结算读同一份
+		state.faith_defs = faith_defs     # 320 A6：这一局的信仰表（门槛按档改过），界面和结算读同一份
 	var ch := character_of(state.character_id)
 	if ch != null:
 		state.set_character(ch)     # 基线、技能的账（读档回来的状态在这里接上定义）
@@ -2541,7 +2536,7 @@ func faith_status() -> Dictionary:
 	if run == null or run.faith_power == null:
 		return {}
 	var id := run.active_faith_id()
-	return {"active": id, "tier": run.active_faith_tier(), "points": run.faith_power.points_of(id) if id != &"" else 0}
+	return {"active": id}
 
 
 func _push(entry: Dictionary) -> void:

@@ -123,10 +123,10 @@ static func run_tooltip_tags(t: TestCase) -> void:
 
 
 static func run_faith_bonus_lit(t: TestCase) -> void:
-	t.begin("096（作者定）· 悬浮窗的信仰加成词条：局里生效的白、没生效的灰（没激活 / 阶不够 / 别的神）；局外原色；信仰道具那行写现在的状态")
+	t.begin("096（作者定）· 悬浮窗的信仰加成词条：局里生效的白、没生效的灰（没奉神 / 别的神）；局外原色；信仰道具那行写现在的状态")
 	var c := NodeScreens._content()
 	var bow := c.items.get_def(&"blessed_longbow")
-	var sigil := c.items.get_def(&"charm_brute")
+	var sigil := c.items.get_def(&"tibia_violence")
 	if bow == null or sigil == null or bow.faith_bonuses.is_empty():
 		t.check(false, "缺道具")
 		return
@@ -140,12 +140,11 @@ static func run_faith_bonus_lit(t: TestCase) -> void:
 	t.check(not plain.contains("休眠"), "107：道具悬浮窗里不再出现「休眠」字样")
 	var b0 := bow.faith_bonuses[0] as FaithBonus
 	t.check(not ItemTooltip.bonus_lit(bow, b0, {}), "没状态 = 不亮")
-	t.check(not ItemTooltip.bonus_lit(bow, b0, {"active": &"brute", "tier": 5, "points": 999}), "别的神激活：不亮")
-	t.check(not ItemTooltip.bonus_lit(bow, b0, {"active": &"hunt", "tier": 0, "points": 0}), "自己的神但阶不够：不亮")
-	t.check(ItemTooltip.bonus_lit(bow, b0, {"active": &"hunt", "tier": b0.tier, "points": 0}), "自己的神、阶够：亮")
-	# 每条加成两段灰（条件、加成），信物脚注一段
-	var dims := bow.faith_bonuses.size() * 2 + (1 if bow.is_anchor() else 0)
-	ItemTooltip.faith_probe = func() -> Dictionary: return {"active": &"brute", "tier": 2, "points": 120}
+	t.check(not ItemTooltip.bonus_lit(bow, b0, {"active": &"brute"}), "别的神：不亮")
+	t.check(ItemTooltip.bonus_lit(bow, b0, {"active": &"hunt"}), "自己的神：亮（作者 2026-11-30 删了信力等级）")
+	# 每条加成两段灰（条件、加成）；作者 2026-11-30 删了信物脚注
+	var dims := bow.faith_bonuses.size() * 2
+	ItemTooltip.faith_probe = func() -> Dictionary: return {"active": &"brute"}
 	var dormant := ItemTooltip.describe(ItemInstance.create(bow))
 	var dormant_f := String(ItemTooltip.describe_full(ItemInstance.create(bow))["faith"])
 	t.check(dormant_f.count(dim) == dims and not dormant_f.contains("[color=@val]"), "别的神激活：整节灰、不分色（%d 段）" % dormant_f.count(dim))
@@ -154,14 +153,14 @@ static func run_faith_bonus_lit(t: TestCase) -> void:
 	t.check(not ItemTooltip.faith_lit(bow, ItemTooltip.faith_status()), "狩猎的弓在蛮神激活时不亮")
 	var sig_full := ItemTooltip.describe_full(ItemInstance.create(sigil))
 	var sig_text := String(sig_full["text"])
-	t.check(ItemTooltip.faith_lit(sigil, ItemTooltip.faith_status()), "蛮神的护符在蛮神激活时亮（107：不再写「已激活（Lv.2）」，亮色就是状态）")
+	t.check(ItemTooltip.faith_lit(sigil, ItemTooltip.faith_status()), "蛮神的胫骨大棒在奉蛮神时亮（107：亮色就是状态）")
 	t.check(not Glossary.strip_bbcode(sig_text).contains("已激活"), "状态尾巴去掉了")
 	var lit_n := 0
 	for fb in sigil.faith_bonuses:
 		if ItemTooltip.bonus_lit(sigil, fb, ItemTooltip.faith_status()):
 			lit_n += 1
 	t.check(lit_n > 0 and String(sig_full["faith"]).count("[color=@val]") >= lit_n, "生效的加成上数值色（%d 条）" % lit_n)
-	ItemTooltip.faith_probe = func() -> Dictionary: return {"active": &"", "tier": -1, "points": 0}
+	ItemTooltip.faith_probe = func() -> Dictionary: return {"active": &""}
 	var none := ItemTooltip.describe_full(ItemInstance.create(bow))
 	t.check(not Glossary.strip_bbcode(String(none["text"])).contains("还没激活") and String(none["faith"]).count(dim) == dims, "107：没激活也只是灰，不写「还没激活」")
 	ItemTooltip.faith_probe = saved
@@ -337,12 +336,12 @@ static func frame_spawn_mask_and_presets(t: TestCase, root: Window) -> void:
 	t.check(setup.carried().is_empty(), "预设套不算带入（180：读数只留负重与预算两行，不再列预设套）")
 	# 强攻 DPS > 坚守；坚守格挡 > 强攻
 	var ch: CharacterDef = setup.character()
-	var dps_off: float = BattleCompiler.compile_board(setup.board, ch.baseline(), [] as Array[StatModifier], [] as Array[AbilityRule], {}).rough_dps()
+	var dps_off: float = BattleCompiler.compile_board(setup.board, ch.baseline()).rough_dps()
 	var armor_off := _armor_on(setup.board)
 	setup.choose_preset(sets.find(defense))
 	t.eq(setup.preset_items().size(), defense.items.size(), "换成坚守：%d 件都放进去了" % defense.items.size())
 	t.check(not setup.board.items().any(func(i) -> bool: return (i as ItemInstance).def.id == &"longsword"), "强攻的长剑拿掉了")
-	var dps_def: float = BattleCompiler.compile_board(setup.board, ch.baseline(), [] as Array[StatModifier], [] as Array[AbilityRule], {}).rough_dps()
+	var dps_def: float = BattleCompiler.compile_board(setup.board, ch.baseline()).rough_dps()
 	var armor_def := _armor_on(setup.board)
 	t.check(dps_off > dps_def, "强攻 DPS %.1f > 坚守 %.1f" % [dps_off, dps_def])
 	t.check(armor_def > armor_off, "坚守格挡 %d > 强攻 %d" % [armor_def, armor_off])

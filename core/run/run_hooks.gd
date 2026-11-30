@@ -31,7 +31,7 @@ const NAMES := {
 	&"extract_closed": "CountdownModule：这个撤离点被倒计时关掉了没（092）",
 	&"belt_use": "BeltModule：用腰带里的一个随身技能（147 / 160：空串 = 用了，否则是原因）",
 	&"belt_grant": "BeltModule：往腰带里放几个随身技能（160 补一：事件发的；返回放进了几个）",
-	&"faith_tier": "RunState：激活信仰现在第几阶（-1 = 没激活）",
+	&"has_faith": "RunState：现在奉着一位神（联系正常）",
 	&"active_faith_id": "RunState：激活信仰的 id（空 = 没激活）",
 	&"bless_substitute": "AltarModule：战利品 / 搜索里把道具换成赐福过的",
 	&"before_battle": "RunState：开打前改双方的战斗单位（局内技能）",
@@ -133,8 +133,8 @@ func level_prayers_left(node: MapNode) -> int:
 	return int(_at(&"level_prayers_left").call(node)) if has(&"level_prayers_left") else 0
 
 
-func faith_tier() -> int:
-	return int(_at(&"faith_tier").call()) if has(&"faith_tier") else -1
+func has_faith() -> bool:
+	return bool(_at(&"has_faith").call()) if has(&"has_faith") else false
 
 
 func active_faith_id() -> StringName:
