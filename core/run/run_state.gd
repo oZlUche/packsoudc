@@ -101,6 +101,9 @@ signal faith_changed()
 ## 猎手（069 / 071）：难度清单里的猎手机制装进来的系统；null = 这一局没有猎手。定义表由持有方给，存档里的状态读档时先放这儿等机制装
 var hunters: HunterSystem = null
 var hunter_defs: Dictionary = {}
+## 地图上每个点画在哪（节点 id → 归一化坐标，单位 = 一层 / 一环的间距）：地图屏从布局算出来注入，core 不认识布局。
+## 大地之神【穿行】按它量「几个点的距离」（不看路）。不存档；没注入（无头、沙盒）是空，量法退回图上的步数
+var map_positions: Dictionary = {}
 ## 信仰定义（8-4）：持有方给，名字与说明用；激活规则见 [FaithState]
 var faith_defs: Dictionary = {}
 ## 信仰重构 A：玩家**显式选择**的信仰 id（空 = 不奉神）。只有 [method select_faith] 改它；拾取、移动、整理、交易、合成都不改。
