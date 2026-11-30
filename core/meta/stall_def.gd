@@ -17,5 +17,8 @@ extends Resource
 @export var tags: Array[StringName] = []
 ## 355：点名常备、不看标签的几件（粮铺常备几样一格的小食材）
 @export var extra_ids: Array[StringName] = []
+## 作者 2026-11-30：常备货 —— 点名、不看标签，也不受本级稀有度上限（1 级就卖）。杂货铺靠它常备铁匠铺 1 级基础配方的料，
+## 新玩家接了「照抄也要做得出」能直接买齐（项目原则：接委托不依赖当下能否完成）
+@export var staple_ids: Array[StringName] = []
 ## 点名不进这个摊（集市整体的排除在 [member MarketRules.excluded_ids]）
 @export var excluded_ids: Array[StringName] = []
