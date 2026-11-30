@@ -88,7 +88,7 @@ static func frame_notice_line(t: TestCase, root: Window) -> void:
 	var notice = map.notice_widget()
 	t.not_null(notice, "有提示行")
 	if notice != null:
-		notice.step(10.0)     # 开局可能已经有一句（负重、倒计时……）：先等它们走完
+		notice.clear()     # 开局可能已经有几句（负重、倒计时……）：连排队的一起收掉
 	if far >= 0 and notice != null:
 		map.step(far)
 		t.eq(notice.current_text(), "那里走不过去", "玩家用语")
@@ -99,8 +99,10 @@ static func frame_notice_line(t: TestCase, root: Window) -> void:
 		t.eq(notice.current_text(), "这里不是撤离点", "不在撤离点按撤离")
 		t.eq(notice.lines().size(), 2, "两句叠着")
 		map.warn("倒计时只剩 3 步")
-		t.eq(notice.lines().size(), 2, "第三句来了：最老的走了")
-		t.eq(notice.lines()[0], "这里不是撤离点", "留下的是第二句")
+		t.eq(notice.lines().size(), 2, "第三句来了：还是两卷")
+		t.eq(notice.pending(), ["倒计时只剩 3 步"] as Array[String], "11-30 逐条：第三句排队")
+		notice.step(NoticeLayer.HURRY_SEC + 0.1)
+		t.eq(notice.lines()[0], "这里不是撤离点", "最老的挂满 1 秒走了，留下的是第二句")
 		t.check(notice.is_urgent(), "要紧")
 		var last: NoticeScroll = notice.scrolls()[-1]
 		t.check(last.urgent and last.label().text == "倒计时只剩 3 步", "要紧的是朱红那一卷，字写在卷上")
