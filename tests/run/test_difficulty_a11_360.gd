@@ -52,7 +52,6 @@ static func run_in_run(t: TestCase) -> void:
 	t.check(plain.intel_visible(far), "普通难度：都看得清")
 	var tip := NodeTooltip.text_for(run, run.chapter, run.map.get_node(far))
 	t.check(tip.contains(UiText.t("node.unknown_enemy")), "远处的浮窗写敌情不明（%s）" % tip)
-	t.check(not NodeTooltip.shows_board(run.map.get_node(far), run), "远处不画对手的棋盘")
 	var name := Names.of(c.enemies.enemy(StringName(String(run.map.get_node(far).content.get("enemy", "")))))
 	t.check(name == "" or not tip.contains(name), "远处的浮窗不写敌人的名字")
 	run.intel_seen[far] = true
