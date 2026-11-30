@@ -924,13 +924,13 @@ func _layout() -> bool:
 			_wait = 5; _ls = 8
 		8:
 			var b := _text_btn(UiText.t("inv.view_links"))
-			L("背包查看签：普通 %s 联动 %s 风险 %s" % [str(_text_btn(UiText.t("inv.view_normal")) != null), str(b != null), str(_text_btn(UiText.t("inv.view_risk")) != null)])
+			L("背包查看签：普通 %s 联动 %s 风险 %s" % [str(_text_btn(UiText.t("inv.view_normal")) != null), str(b != null), str(_text_btn(UiText.t("inv.view_erosion")) != null)])
 			if b != null: _click(b)
 			_wait = 20; _ls = 9
 		9:
 			L("真点联动：%s" % str(ms._bag.get_child(0).view_mode()))
 			shot("bag_links")
-			var b := _text_btn(UiText.t("inv.view_risk"))
+			var b := _text_btn(UiText.t("inv.view_erosion"))
 			if b != null: _click(b)
 			_wait = 20; _ls = 10
 		10:
