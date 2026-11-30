@@ -16,6 +16,10 @@ const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), 
 const GROUND := &"ground"
 const DOME := &"dome"
 const PILLAR := &"pillar"
+## 419（作者 11-30）：三种在棋盘遮罩、悬浮窗字样里的颜色（大地 灰褐石纹、穹顶 天蓝、支柱 白）
+const ROLE_COLORS := {&"ground": Color8(170, 112, 62), &"dome": Color8(30, 160, 255), &"pillar": Color8(255, 255, 255), &"stone": Color8(112, 98, 86)}
+## 419：【基石】的遮罩 / 字样用的键（基石都是大地，遮罩换成砌石纹）
+const STONE := &"stone"
 ## 【厚实】那一层格挡的名字（[method CombatantRuntime.set_block_layer]）
 const THICK_LAYER := &"earth_thick"
 
@@ -98,8 +102,8 @@ static func roles(board: GridInventory, battle_only: bool = false) -> Dictionary
 			continue
 		var edge := false
 		var centre := false
-		for c in inst.absolute_cells(inst.cells()):
-			var d := int(deep.get(c, 0))
+		for local in inst.cells():     # 419 修：cells() 已经按朝向转过，直接加原点（以前又过了一遍 absolute_cells，横放的道具转两次、格子算到别处被当成贴边）
+			var d := int(deep.get(inst.origin + local, 0))
 			if d == 0:
 				edge = true
 			if top > 0 and d == top:

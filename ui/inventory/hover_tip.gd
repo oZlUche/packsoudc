@@ -829,7 +829,7 @@ func _on_action(a: ItemActions.Action) -> void:
 func _refresh_item() -> void:
 	var inst := _for_view.container().get_item(_uid)
 	var board: GridInventory = (_for_view as InventoryView).inventory if _for_view is InventoryView else null
-	var full := ItemTooltip.describe_full(inst, board)
+	var full := ItemTooltip.describe_full(inst, board, role_of(_for_view, _uid), stone_of(_for_view, _uid))
 	_panel.set_item(full)
 	_panel.terms = full.get("terms", {})
 	_panel.set_fav(fav_state_of(_fav_def))
@@ -1269,6 +1269,20 @@ func _shown_item(view: ContainerView, uid: int) -> ItemInstance:
 	return inst
 
 
+## 419：这件在棋盘上是大地 / 穹顶 / 支柱（棋盘描着边才有；别的容器、没奉大地之神是空）
+static func role_of(view: ContainerView, uid: int) -> StringName:
+	if view is InventoryView:
+		return StringName((view as InventoryView).earth_roles.get(uid, &""))
+	return &""
+
+
+## 419：这件是基石时悬浮窗里那行加成（棋盘给了才有）
+static func stone_of(view: ContainerView, uid: int) -> String:
+	if view is InventoryView:
+		return String((view as InventoryView).earth_stones.get(uid, ""))
+	return ""
+
+
 func _show_for(view: ContainerView, uid: int, inst: ItemInstance, local: Vector2) -> void:
 	_for_view = view
 	_uid = uid
@@ -1277,7 +1291,7 @@ func _show_for(view: ContainerView, uid: int, inst: ItemInstance, local: Vector2
 		board = (view as InventoryView).inventory
 	var r := view.item_rect(uid)
 	var anchor := view.get_global_transform() * r if r.has_area() else Rect2()
-	show_item(ItemTooltip.describe_full(inst, board), view.get_global_position() + local, anchor, inst.def)
+	show_item(ItemTooltip.describe_full(inst, board, role_of(view, uid), stone_of(view, uid)), view.get_global_position() + local, anchor, inst.def)
 	set_actions(_actions_of(view, uid))     # 230
 
 

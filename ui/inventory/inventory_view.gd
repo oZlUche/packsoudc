@@ -141,6 +141,18 @@ var doom_uid := -1:
 			doom_uid = v
 			queue_redraw()
 const DOOM_COLOR := Color("e0574f")
+## 419（大地之神【天地】，作者 11-30：道具图上盖一层遮罩）：uid → 大地 / 穹顶 / 支柱；空 = 不画（没奉大地之神）
+var earth_roles: Dictionary = {}:
+	set(v):
+		if earth_roles != v:
+			earth_roles = v
+			queue_redraw()
+## 419：基石（uid → 悬浮窗里那行加成）；遮罩换砌石纹
+var earth_stones: Dictionary = {}:
+	set(v):
+		if earth_stones != v:
+			earth_stones = v
+			queue_redraw()
 var fuse_hot := -1:
 	set(v):
 		fuse_hot = v
@@ -738,6 +750,10 @@ func _draw() -> void:
 			note_color = EROSION_COLOR if erosion_critical(item) else COLOR_TEXT
 		var erosion_plate := view_mode == VIEW_EROSION and erosion_note(item) != ""
 		if ItemPainter.draw_art(self, item.def, item.rotation, anchor, cell_px, tint * ItemPainter.runs_tint(item), Transform2D.IDENTITY, ItemPainter.variant_of(item)):
+			if earth_stones.has(item.uid):
+				ItemPainter.draw_role_mask(self, item.def, item.rotation, anchor, cell_px, EarthHeaven.STONE, tint, ItemPainter.variant_of(item))     # 419：基石
+			elif earth_roles.has(item.uid):
+				ItemPainter.draw_role_mask(self, item.def, item.rotation, anchor, cell_px, StringName(earth_roles[item.uid]), tint, ItemPainter.variant_of(item))     # 419
 			if erosion_plate:
 				_draw_erosion_plate(cells, anchor, note, note_color)
 			elif note != "" and _label_visible(item):
