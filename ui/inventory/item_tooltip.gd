@@ -96,6 +96,8 @@ static func bag_field_lines(def: ItemDef) -> Array[String]:
 		return out
 	if def.bag_wear_free:
 		out.append(UiText.t("tip.bag_wear_free"))
+	elif def.bag_wear_save_chance > 0.0:
+		out.append(UiText.t("tip.bag_wear_save") % roundi(def.bag_wear_save_chance * 100.0))
 	if def.bag_value_mult != 1.0:
 		out.append(UiText.t("tip.bag_value") % _pct_parts(def.bag_value_mult))
 	if def.bag_weight_mult != 1.0:

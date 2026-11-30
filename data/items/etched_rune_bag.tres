@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_gfcl2"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_jeq7c"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_pyd3m"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_ia6xp"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_6k4yq"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_qknn0"]
+
+[sub_resource type="Resource" id="Resource_virw3"]
+script = ExtResource("6_qknn0")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("5_6k4yq")
+id = &"etched_rune_bag"
+display_name = "刻符布袋"
+display_names = {
+"en": "Etched Rune Bag"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_virw3")
+rarity = 2
+tags = Array[StringName]([&"magic"])
+material = "cloth"
+is_bag = true
+bag_accept_tags = Array[StringName]([&"crystal", &"magic", &"staff"])
+bag_wear_save_chance = 0.5
