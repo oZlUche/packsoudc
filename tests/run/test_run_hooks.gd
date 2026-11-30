@@ -28,7 +28,7 @@ static func run_defaults(t: TestCase) -> void:
 		t.check(not hooks.has(name), "默认没人接：%s" % name)
 	t.check(hooks.safe_open(), "没装保险箱模块：保险箱点照旧能开（老路）")
 	t.eq(hooks.bracket(), -1, "没有猎手机制：段位 -1")
-	t.eq(hooks.faith_tier(), -1, "没激活信仰：-1 阶")
+	t.check(not hooks.has_faith(), "没激活信仰")
 	t.eq(hooks.active_faith_id(), &"", "没激活信仰：id 空")
 	t.is_null(hooks.player_spec(), "没人编译玩家：null（节点事件据此不开打）")
 	t.is_null(hooks.loot_context(), "没人给掉落上下文：null（节点事件自己造一个只带难度的）")
@@ -79,7 +79,7 @@ static func run_wired_in_a_run(t: TestCase) -> void:
 		return
 	t.check(run.events != null and run.events.hooks == run.hooks, "节点事件用的就是这一局的那张表（同一个对象）")
 	for name in [&"player_spec", &"loot_context", &"run_context", &"has_buff_tag", &"bracket", &"relocate", &"request_extract",
-			&"faith_tier", &"active_faith_id", &"before_battle"]:
+			&"has_faith", &"active_faith_id", &"before_battle"]:
 		t.check(run.hooks.has(name), "骨架接了 %s" % name)
 	for pair in [[&"safe_open", "保险箱"], [&"grant_map_buff", "一局的 buff"], [&"remove_map_buff", "一局的 buff"],
 			[&"has_map_buff", "一局的 buff"], [&"bless_substitute", "神坛"]]:
@@ -91,13 +91,13 @@ static func run_wired_in_a_run(t: TestCase) -> void:
 	# 事件的条件与后果也只认这张表（EventContext.hooks）
 	var ctx := EventContext.new()
 	t.eq(ctx.hooks.bracket(), -1, "空上下文：段位 -1")
-	t.eq(ctx.hooks.faith_tier(), -1, "空上下文：没信仰")
+	t.check(not ctx.hooks.has_faith(), "空上下文：没信仰")
 	t.eq(ctx.hooks.active_faith_id(), &"", "空上下文：没激活信仰")
 	t.check(not ctx.hooks.has_buff_tag(&"marked") and not ctx.hooks.has_map_buff(&"hardy"), "空上下文：标签与 buff 都查不到")
 	ctx.hooks = run.hooks
-	t.eq(ctx.hooks.faith_tier(), run.active_faith_tier(), "接上一局的表：信仰阶和一局一致")
+	t.eq(ctx.hooks.has_faith(), run.has_active_faith(), "接上一局的表：有没有信仰和一局一致")
 	# 裸 Callable 字段真的没了（防回头：加回一个字段，两边各接一份，就又分叉了）
-	var gone := [&"player_spec", &"loot_context", &"run_context", &"safe_open", &"faith_tier", &"active_faith_id",
+	var gone := [&"player_spec", &"loot_context", &"run_context", &"safe_open", &"has_faith", &"active_faith_id",
 		&"bless_substitute", &"grant_map_buff", &"remove_map_buff", &"has_map_buff", &"has_buff_tag",
 		&"fight_hunter", &"flee_hunter", &"bracket_of", &"request_extract", &"relocate", &"before_battle"]
 	var ev_props: Array[StringName] = []
@@ -108,5 +108,5 @@ static func run_wired_in_a_run(t: TestCase) -> void:
 	var ctx_props: Array[StringName] = []
 	for p in ctx.get_property_list():
 		ctx_props.append(StringName(String(p["name"])))
-	for name in [&"grant_map_buff", &"remove_map_buff", &"has_map_buff", &"has_buff_tag", &"faith_tier", &"active_faith", &"bracket"]:
+	for name in [&"grant_map_buff", &"remove_map_buff", &"has_map_buff", &"has_buff_tag", &"has_faith", &"active_faith", &"bracket"]:
 		t.check(not ctx_props.has(name), "EventContext 上没有裸 Callable 字段 %s 了" % name)

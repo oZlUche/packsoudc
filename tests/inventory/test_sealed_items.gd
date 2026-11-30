@@ -67,7 +67,7 @@ static func run_content(t: TestCase) -> void:
 	var db := _db()
 	for id in [&"shortsword", &"longsword", &"scimitar", &"longbow", &"arrows", &"round_shield", &"leather_armor",
 			&"mithril_sword", &"blessed_shield", &"blessed_longbow", &"salve", &"bandage", &"fire_crystal", &"magic_staff",
-			&"warped_obsidian", &"charm_brute", &"pale_shard", &"barbarian_necklace"]:
+			&"warped_obsidian", &"tibia_violence", &"pale_shard", &"barbarian_necklace"]:
 		var d := db.get_def(id)
 		t.check(d != null and not d.is_sealed(), "%s 在库里、没封存" % id)
 	t.check(ItemValue.of(db.get_def(&"warped_obsidian")) > ItemValue.of(db.get_def(&"leather_armor")), "异化黑曜石小而贵（value 覆盖）")

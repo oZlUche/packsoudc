@@ -43,7 +43,7 @@ static func run_bounty_pools(t: TestCase) -> void:
 				for id in DropResolver.bounty_candidates(rule, db, r):
 					n += 1
 					var d := db.get_def(id)
-					if d.is_bag or d.is_bullion() or d.is_anchor() or d.is_unique() or d.is_ticket() or d.tags.has(&"material") or d.is_no_random_source():
+					if d.is_bag or d.is_bullion() or (d.has_faith() and not d.is_blessed()) or d.is_unique() or d.is_ticket() or d.tags.has(&"material") or d.is_no_random_source():
 						t.check(false, "%s 不该进池" % id)
 			t.check(n > 0, "%s / %s 有合格道具（%d 件）" % [rule.id, kind, n])
 

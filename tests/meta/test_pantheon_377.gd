@@ -190,22 +190,18 @@ static func run_choose_and_depart(t: TestCase) -> void:
 	t.check(not s.faith_bless, "0 点：神坛上还没有赐福")
 	t.eq([s.faith_rerolls, s.faith_skips], [0, 0], "0 点：没有重选、跳过")
 	t.eq(s.faith_xp_bonus, 0.0, "0 点：不加经验")
-	var charm := Pantheon.charm_of(c.items, &"brute")
-	t.check(s.board.items().any(func(i: ItemInstance) -> bool: return i.def == charm), "蛮神的信物在背包里")
+	t.check(not s.board.items().any(func(i: ItemInstance) -> bool: return String(i.def.id).begins_with("charm_")), "作者 2026-11-30 删了信物：背包里不发东西")
 	t.eq(s.selected_faith, &"brute", "这一局奉蛮神")
 	t.check(f.meta.gods_worshipped.has(&"brute"), "记下奉过蛮神")
 	if s.phase == RunState.Phase.PICK_SPAWN:
 		f.pick_spawn(s.map.entry_ids[0])
 	s.force_extract()
 	f._settle_run()
-	var home: Array = f.meta.warehouse.items() + (f.meta.board.items() if f.meta.board != null else [])
-	t.check(not home.any(func(i: ItemInstance) -> bool: return Pantheon.is_charm(i.def)), "信物不带回仓库")
 	t.check(f.choose_god(&""), "可以改回以人为本")
 	f.result = null
 	f._settled = false
 	var s2 := f.begin_direct(c.chapter, 42)
 	t.eq(s2.selected_faith if s2 != null else &"?", &"", "以人为本：不奉神")
-	t.check(s2 != null and not s2.board.items().any(func(i: ItemInstance) -> bool: return i.def.is_anchor()), "背包里没有信物")
 	Support.cleanup(PREFIX)
 
 
@@ -271,7 +267,7 @@ static func run_tiers(t: TestCase) -> void:
 	var altar := AltarModule.of(s)
 	t.check(not altar.actions().any(func(p: FaithPerk) -> bool: return p is AltarBlessPerk), "75 点以下：神坛上没有赐福这一项")
 	s.faith_bless = true
-	var has_bless_perk := s.active_faith().perks_at(s.active_faith_tier()).any(func(p: FaithPerk) -> bool: return p is AltarBlessPerk)
+	var has_bless_perk := s.active_faith().active_perks().any(func(p: FaithPerk) -> bool: return p is AltarBlessPerk)
 	t.eq(altar.actions().any(func(p: FaithPerk) -> bool: return p is AltarBlessPerk), has_bless_perk, "75 点以上：有就列")
 	lv.gain((float(lv.rules().total_for(3)) + 0.01) / lv.mult(), LevelModule.SRC_BATTLE)     # 396【跳过】：欠两次普通选牌（开局那次质变也欠着）
 	var owed := lv.pending()
@@ -280,16 +276,13 @@ static func run_tiers(t: TestCase) -> void:
 	t.eq([lv.pending(), lv.skips_left(), lv.offer().size()], [owed - 1, 3, n0], "少欠一次、跳过剩 3、下一批照常几张（作者 11-26：跳过没有补偿）")
 	if s.phase == RunState.Phase.PICK_SPAWN:
 		f.pick_spawn(s.map.entry_ids[0])
-	# 396【改信】：每局一次，只改成解锁了的另一位神；信物原地换掉；不占神坛的机会
+	# 396【改信】：每局一次，只改成解锁了的另一位神；不占神坛的机会（作者 2026-11-30 删了信物，不再换信物）
 	t.eq(altar.convert_targets(), [&"sun", &"brute"] as Array[StringName], "能改成解锁了的另两位")
 	t.eq(altar.convert_refusal(), "", "50 点以上、在地图上：能改")
 	t.check(altar.convert_faith(&"skill") == "", "没解锁的不能改")
 	var used_before := altar.used.duplicate()
 	var line := altar.convert_faith(&"sun")
 	t.check(line != "" and s.selected_faith == &"sun" and s.active_faith_id() == &"sun", "改奉日神")
-	var sun_charm := Pantheon.charm_of(c.items, &"sun")
-	var nature_charm := Pantheon.charm_of(c.items, &"nature")
-	t.check(s.board.items().any(func(i: ItemInstance) -> bool: return i.def == sun_charm) and not s.board.items().any(func(i: ItemInstance) -> bool: return i.def == nature_charm), "信物换成日神的")
 	t.check(s.faith_converted and altar.used == used_before, "记上改过；神坛的机会没动")
 	t.eq(altar.convert_refusal(), UiText.t("altar.convert_used"), "一局只能改一次")
 	t.check(altar.convert_faith(&"brute") == "" and s.selected_faith == &"sun", "第二次不改")
@@ -359,13 +352,13 @@ static func run_no_faith_run(t: TestCase) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	t.eq(AltarModule.of(s).bless_substitute(ids, 1.0, 1.0, rng), ids, "战利品不换赐福版")
-	var rolled := {"dropped": [&"charm_sun", &"knife"] as Array[StringName], "treasure": [&"blessed_longbow"] as Array[StringName]}
+	var rolled := {"dropped": [&"thorn_seed", &"knife"] as Array[StringName], "treasure": [&"blessed_longbow"] as Array[StringName]}
 	s.events._strip_faith(rolled)
-	t.eq([rolled["dropped"], rolled["treasure"]], [[&"knife"], []], "掉落拿掉信物与赐福道具")
-	t.check(c.items.is_locked(&"charm_sun") and c.items.is_locked(&"thorn_seed"), "随机来源锁上归神的东西")
+	t.eq([rolled["dropped"], rolled["treasure"]], [[&"knife"], []], "掉落拿掉归神的道具与赐福道具")
+	t.check(c.items.is_locked(&"tibia_violence") and c.items.is_locked(&"thorn_seed"), "随机来源锁上归神的东西")
 	f.meta.commissions.arrived[String(Pantheon.FACTION)] = 0
 	f.apply_item_locks()
-	t.check(not c.items.is_locked(&"charm_sun"), "万神院来了就解锁")
+	t.check(not c.items.is_locked(&"thorn_seed"), "万神院来了就解锁")
 	Support.cleanup(PREFIX)
 
 
@@ -421,14 +414,12 @@ static func run_goals(t: TestCase) -> void:
 
 
 static func run_legacy(t: TestCase) -> void:
-	t.begin("377 · 老档迁移：通过过序章三 / 仓库有信物 / 奉过神 —— 算已到来、奉过的神都能选、信物折钱；只做一次；什么都没有的不来")
+	t.begin("377 · 老档迁移：通过过序章三 / 奉过神 —— 算已到来、奉过的神都能选；只做一次；什么都没有的不来（作者 2026-11-30 删了信物，不再折钱）")
 	var c := TestSupport.load_content("free_mode")
 	var m := MetaState.new(GameFlow.load_meta_rules())
 	m.grant_unlock(&"prologue3_done")
 	m.history.append({"faith_top": {"id": "nature", "power": 40}})
 	m.codex["charm_hunt"] = 1
-	var charm := ItemInstance.create(c.items.get_def(&"charm_sun"))
-	m.warehouse.try_add(charm, true)
 	var funds := m.funds
 	var got := Pantheon.migrate_legacy(m, c.items)
 	t.check(bool(got["arrived"]) and Pantheon.arrived(m), "算已到来")
@@ -439,8 +430,7 @@ static func run_legacy(t: TestCase) -> void:
 	t.eq(m.commissions.rep_of(Pantheon.FACTION), 5, "声望补到起始的 5")
 	t.eq(Pantheon.chances(m), 0, "解锁的比挣到的多：机会算 0")
 	t.check(Pantheon.migrate_temples(m).is_empty(), "神殿迁移也只做一次")
-	t.eq(m.funds - funds, ItemValue.of(charm.def), "仓库里的信物折成金币")
-	t.check(not m.warehouse.items().any(func(i: ItemInstance) -> bool: return i.def.is_anchor()), "仓库里不再有信物")
+	t.eq(m.funds - funds, 0, "不折钱")
 	t.eq(Pantheon.migrate_legacy(m, c.items)["refund"], 0, "只做一次")
 	var fresh := MetaState.new(GameFlow.load_meta_rules())
 	t.check(not bool(Pantheon.migrate_legacy(fresh, c.items)["arrived"]), "什么都没有的老档不来")
@@ -531,7 +521,7 @@ static func run_help_gate(t: TestCase) -> void:
 	t.check(not f.faith_open(), "新档：信仰没开")
 	var book := f.encyclopedia()
 	t.check(not book.has_page("god_brute") and not book.has_page("pantheon_choose") and not book.has_page("altar_offering"), "不列神、选神、神坛献祭")
-	t.check(not book.has_page("faith_power_and_tiers") and not book.has_page("anchor_and_right_click"), "经验值与等级、信物与右键也不列（作者 11-23 第 10 条 A）")
+	t.check(not book.has_page("faith_power_and_tiers") and not book.has_page("switch_and_dormant"), "经验值与等级、切换与休眠也不列（作者 11-23 第 10 条 A）")
 	t.check(book.has_page("bags"), "别的页照列")
 	f.meta.commissions.arrived[String(Pantheon.FACTION)] = 0
 	book = f.encyclopedia()
@@ -562,9 +552,9 @@ static func frame_codex_gate(t: TestCase, root: Window) -> void:
 				if (v as ItemDef).has_faith():
 					variants.append((v as ItemDef).id)
 		if arrived:
-			t.check(ids.has(&"charm_brute"), "来了：列信物")
+			t.check(ids.has(&"tibia_violence"), "来了：列归神的道具")
 		else:
-			t.check(not ids.is_empty() and not ids.has(&"charm_brute") and not ids.has(&"charm_sun"), "没来：不列信物")
+			t.check(not ids.is_empty() and not ids.has(&"tibia_violence") and not ids.has(&"thorn_seed"), "没来：不列归神的道具")
 			t.check(variants.is_empty(), "没来：异体里没有归神的（%d）" % variants.size())
 		screen.queue_free()
 	Support.cleanup(PREFIX)

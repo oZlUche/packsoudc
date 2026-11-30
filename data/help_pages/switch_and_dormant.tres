@@ -10,14 +10,14 @@ display_names = {
 "en": "Switching and Dormancy"
 }
 category = &"faith"
-order = 4
-text = "换神不花钱：右键棋盘上另一位神的信物，点说明窗下的「奉为主信仰」。换了之后，原来那位神的道具进入休眠：战斗里不出手、不给也不吃邻接加成、不算套装；有通用效果的道具，比如盾的固定减伤、武器本身的攻击力，仍保留通用的那部分，只丢信仰加成。只靠信仰起作用的东西休眠就彻底失效。
+order = 3
+text = "奉哪位神在出征前的万神院选好，一局里只有神坛的【改信】能换（万神院解锁后才有，每局一次）。别的神的道具在这一局休眠：赐福道具保留原物品的全部效果，只停赐福那一层；只靠信仰起作用的东西（比如自然之神的种子）休眠就彻底失效，战斗里不出手、不给也不吃邻接加成、不算套装。
 
-休眠的道具在棋盘上画灰、标着「休眠」。经验值是这一局一池，换神不清零，新奉的神按同一池算阶。诸神之间天然互斥，所以带几枚信物其实是带了几种随时能切的流派，代价只是它们各占的格子。"
+休眠的道具在棋盘上画灰、标着「休眠」。经验值是这一局一池，改信不清零。"
 texts = {
-"en": "Switching gods is free: right-click another god's Anchor on your board and press Make main faith under its tooltip. Once you switch, the previous god's items go dormant: in battle they don't attack, neither give nor receive Adjacency bonuses, and don't count toward sets. Items with general effects, such as a shield's flat damage reduction or a weapon's own attack, keep that general part and lose only their Faith bonus. Anything that works only through Faith stops working entirely while dormant.
+"en": "Pick your god at the Senatus Panthei before you set out; during a run only an Altar's Convert can change it (unlocked through the Senatus Panthei, once per run). Other gods' items go dormant for that run: a blessed item keeps every effect of the original item and loses only its Blessing layer, while anything that works only through Faith (such as the Nature god's seeds) stops working entirely: in battle it doesn't attack, neither gives nor receives Adjacency bonuses, and doesn't count toward sets.
 
-Dormant items are greyed out on the board and marked Dormant. XP is one pool for the whole run: switching doesn't reset it, and the god you switch to reads its Rank from the same pool. The gods naturally exclude one another, so carrying several Anchors really means carrying several builds you can switch between at any time, at the cost of only the cells they take up."
+Dormant items are greyed out on the board and marked Dormant. XP is one pool for the whole run: converting doesn't reset it."
 }
-related = Array[String](["anchor_and_right_click", "anchor_activation"])
+related = Array[String](["pantheon_choose", "faith_power_and_tiers"])
 needs_faith = true

@@ -19,83 +19,67 @@ stat = &"max_stamina"
 amount = 5.0
 
 [sub_resource type="Resource" id="Resource_p841y"]
-script = ExtResource("2_poydk")
-mode = "active"
-mods = Array[ExtResource("3_bwg0x")]([SubResource("Resource_t8ftl")])
-
-[sub_resource type="Resource" id="Resource_kac8c"]
 script = ExtResource("3_bwg0x")
 stat = &"block"
-amount = 1.0
+amount = 5.0
+
+[sub_resource type="Resource" id="Resource_kac8c"]
+script = ExtResource("2_poydk")
+mods = Array[ExtResource("3_bwg0x")]([SubResource("Resource_t8ftl"), SubResource("Resource_p841y")])
 
 [sub_resource type="Resource" id="Resource_da2uv"]
-script = ExtResource("2_poydk")
-mode = "scaled"
-max_shares = 5
-mods = Array[ExtResource("3_bwg0x")]([SubResource("Resource_kac8c")])
-
-[sub_resource type="Resource" id="Resource_cb8j2"]
 script = ExtResource("1_vdpjj")
 tags = Array[StringName]([&"shield"])
 min_cells = 5
 name_prefix = "大地之神赐福的"
 name_prefix_en = "Earth-blessed "
-faith_bonuses = Array[ExtResource("2_poydk")]([SubResource("Resource_p841y"), SubResource("Resource_da2uv")])
+faith_bonuses = Array[ExtResource("2_poydk")]([SubResource("Resource_kac8c")])
 
-[sub_resource type="Resource" id="Resource_knk1t"]
+[sub_resource type="Resource" id="Resource_cb8j2"]
 script = ExtResource("3_bwg0x")
 stat = &"max_stamina"
 amount = 5.0
 
-[sub_resource type="Resource" id="Resource_rexqm"]
-script = ExtResource("2_poydk")
-mode = "active"
-mods = Array[ExtResource("3_bwg0x")]([SubResource("Resource_knk1t")])
-
-[sub_resource type="Resource" id="Resource_q5jy6"]
+[sub_resource type="Resource" id="Resource_knk1t"]
 script = ExtResource("3_bwg0x")
 stat = &"max_armor"
-amount = 4.0
+amount = 20.0
 
-[sub_resource type="Resource" id="Resource_bpi0t"]
+[sub_resource type="Resource" id="Resource_rexqm"]
 script = ExtResource("2_poydk")
-mode = "scaled"
-max_shares = 5
-mods = Array[ExtResource("3_bwg0x")]([SubResource("Resource_q5jy6")])
+mods = Array[ExtResource("3_bwg0x")]([SubResource("Resource_cb8j2"), SubResource("Resource_knk1t")])
 
-[sub_resource type="Resource" id="Resource_2fhbu"]
+[sub_resource type="Resource" id="Resource_q5jy6"]
 script = ExtResource("1_vdpjj")
 min_cells = 5
 name_prefix = "大地之神赐福的"
 name_prefix_en = "Earth-blessed "
-faith_bonuses = Array[ExtResource("2_poydk")]([SubResource("Resource_rexqm"), SubResource("Resource_bpi0t")])
+faith_bonuses = Array[ExtResource("2_poydk")]([SubResource("Resource_rexqm")])
 
-[sub_resource type="Resource" id="Resource_tr00d"]
+[sub_resource type="Resource" id="Resource_bpi0t"]
 script = ExtResource("6_2gic1")
 key = &"earth_ground"
 amount = 2
 
-[sub_resource type="Resource" id="Resource_uajvw"]
+[sub_resource type="Resource" id="Resource_2fhbu"]
 script = ExtResource("6_2gic1")
 key = &"earth_dome"
 amount = 2
 
-[sub_resource type="Resource" id="Resource_eoqlt"]
+[sub_resource type="Resource" id="Resource_tr00d"]
 script = ExtResource("7_gfojj")
 min_cells = 9
 multiplier = 5.0
 per_cell = true
 
-[sub_resource type="Resource" id="Resource_iqm5g"]
+[sub_resource type="Resource" id="Resource_uajvw"]
 script = ExtResource("9_bd1g6")
-tier = 0
 
-[sub_resource type="Resource" id="Resource_72j3p"]
+[sub_resource type="Resource" id="Resource_eoqlt"]
 script = ExtResource("10_5xycn")
 
-[sub_resource type="Resource" id="Resource_udmsc"]
+[sub_resource type="Resource" id="Resource_iqm5g"]
 script = ExtResource("11_rcova")
-tier = 2
 
 [resource]
 script = ExtResource("12_xhs8b")
@@ -116,8 +100,7 @@ core_line = "天地：边缘贴近棋盘边界的道具成为【大地】，非�
 core_lines = {
 "en": "Heaven and Earth: items whose edge touches the Board's border become Earth; of the rest, items near the Board's centre become Dome"
 }
-thresholds = Array[int]([42, 117, 217])
-deeds = Array[ExtResource("5_texte")]([SubResource("Resource_tr00d"), SubResource("Resource_uajvw")])
-offerings = Array[ExtResource("7_gfojj")]([SubResource("Resource_eoqlt")])
-perks = Array[ExtResource("8_81xyc")]([SubResource("Resource_iqm5g"), SubResource("Resource_72j3p"), SubResource("Resource_udmsc")])
-blessings = Array[ExtResource("1_vdpjj")]([SubResource("Resource_cb8j2"), SubResource("Resource_2fhbu")])
+deeds = Array[ExtResource("5_texte")]([SubResource("Resource_bpi0t"), SubResource("Resource_2fhbu")])
+offerings = Array[ExtResource("7_gfojj")]([SubResource("Resource_tr00d")])
+perks = Array[ExtResource("8_81xyc")]([SubResource("Resource_uajvw"), SubResource("Resource_eoqlt"), SubResource("Resource_iqm5g")])
+blessings = Array[ExtResource("1_vdpjj")]([SubResource("Resource_da2uv"), SubResource("Resource_q5jy6")])

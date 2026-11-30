@@ -31,10 +31,9 @@ extends RefCounted
 static func compile_board(
 	board: GridInventory, baseline: CombatantBaseline = null,
 	set_mods: Array[StatModifier] = [] as Array[StatModifier],
-	set_rules: Array[AbilityRule] = [] as Array[AbilityRule],
-	faith_tiers: Dictionary = {}, faith_points: Dictionary = {}
+	set_rules: Array[AbilityRule] = [] as Array[AbilityRule]
 ) -> CombatantSpec:
-	var inp := CompileInput.of(baseline, set_mods, set_rules, faith_tiers, faith_points)
+	var inp := CompileInput.of(baseline, set_mods, set_rules)
 	inp.faith = FaithState.board_tag(board)
 	return compile(board, inp)
 
@@ -59,13 +58,13 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 	# --- 1. 收集参战物品：棋盘上的非包物品，按 uid 升序 ---
 	# 信仰（重构 A）：有效信仰显式由 input.faith 给（编译器不扫棋盘），别的信仰的道具休眠。
 	# 087（作者定）：休眠的仍可能有**通用效果**（盾的固定减伤、武器的攻击力 = 它自己的 combat）：留着的照样参战，
-	# 只丢信力加成与邻接（`dormant` 记着谁是休眠的）；不留的（护符）彻底不参战
+	# 只丢赐福效果与邻接（`dormant` 记着谁是休眠的）；不留的（护符）彻底不参战
 	# 140：没有棋盘（敌人基线、测试）只跳过这一段 —— 后面几步对着空的 fighters 自然什么都不做，九步只有一条路
 	# 212：魔兽的棋盘不认信仰（身上本来就没有信仰道具；不让 is_dormant 去猜）
 	var active_faith := inp.faith if not inp.wild else &""
 	var fighters: Array[int] = []
 	var dormant: Dictionary = {}     # uid -> true
-	var unblessed: Dictionary = {}     # 信仰重构 B：派生赐福版休眠 = 只停神力层（信力加成），基础层照常参战、邻接、生长
+	var unblessed: Dictionary = {}     # 信仰重构 B：带赐福效果的道具休眠 = 只停赐福层，基础层照常参战、邻接、生长
 	for inst in (board.items() if board != null else []):
 		var item := inst as ItemInstance
 		if item.def == null or board.acts_as_bag(item.def):
@@ -101,24 +100,19 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 		for mod in inp.mods:
 			(mod as StatModifier).apply_to(stats[uid], 1)
 
-	# --- 4b. 信力解锁的功能（082）：这件道具的信仰现在第几阶，tier 不超过它的加成并进来（规则在第 6 步收） ---
+	# --- 4b. 赐福效果（作者 2026-11-30）：这件道具的神是有效信仰就并进来（规则在第 6 步收）；休眠的只剩基础层 ---
 	var bonus_rules: Dictionary = {}  # uid -> Array[AbilityRule]
 	for uid in fighters:
 		var def := board.get_item(uid).def
 		if inp.wild or not def.has_faith() or def.faith_bonuses.is_empty() or dormant.has(uid) or unblessed.has(uid):
 			continue
-		var tier := int(inp.faith_tiers.get(def.faith_tag(), 0))
-		var pts := int(inp.faith_points.get(def.faith_tag(), 0))
 		var extra: Array[AbilityRule] = []
 		for b in def.faith_bonuses:
 			var bonus := b as FaithBonus
 			if bonus == null:
 				continue
-			var times := bonus.times_for(tier, pts)     # 095：按阶 / 激活即 / 按信力几份
-			if times <= 0:
-				continue
 			for mod in bonus.mods:
-				(mod as StatModifier).apply_to(stats[uid], times)
+				(mod as StatModifier).apply_to(stats[uid], 1)
 			extra.append_array(bonus.rules)
 		if not extra.is_empty():
 			bonus_rules[uid] = extra

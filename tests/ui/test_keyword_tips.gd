@@ -69,7 +69,7 @@ static func run_longbow_sidebar(t: TestCase) -> void:
 	# 方案举例时说「只剩信仰、信物两个」，漏算了它自己施加的【标记】——
 	# buff 词条按 2.3 的规矩不受 tip 管（说明是按定义生成的效果，正是玩家要看的），所以是三个
 	# 游戏测试 11-19：信物脚注不再写「右键奉为主信仰」，文字里没有「信仰」一词，那条词条也就不弹了
-	t.eq(names, ["信物", "标记"], "只剩这两个词条：%s" % str(names))
+	t.eq(names, ["标记"], "作者 2026-11-30 删了「信物」词条，只剩标记：%s" % str(names))
 	t.check(Glossary.describe_buff(Glossary.buffs_in_item(bow).get(&"marked", null)).contains("格挡"), "标记的说明仍按定义生成（破绽 3 层 → 格挡 −3）")
 	# 不弹的词在主文字里也不标色
 	var text := String(full["text"])
@@ -158,9 +158,9 @@ static func frame_codex_stack(t: TestCase, root: Window) -> void:
 	t.eq(tile.stack_layers(), mini(tile.variant_count(), 2), "最多垫两层")
 	t.eq(tile.size, CodexTile.SIZE, "外框就是一格的大小，没有错位的底板撑大它")
 
-	var plain := CodexTile.new(c.items.get_def(&"charm_brute"), true, 1, UiPalette.cjk_font())
+	var plain := CodexTile.new(c.items.get_def(&"tibia_violence"), true, 1, UiPalette.cjk_font())
 	root.add_child(plain)
-	t.eq(plain.variant_count(), 0, "护符没有异体")
+	t.eq(plain.variant_count(), 0, "胫骨大棒没有异体")
 	t.eq(plain.stack_layers(), 0, "没异体就不叠")
 	tile.queue_free()
 	plain.queue_free()

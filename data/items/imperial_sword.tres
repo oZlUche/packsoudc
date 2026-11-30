@@ -51,7 +51,7 @@ script = ExtResource("2_2u5nx")
 stat = &"max_armor"
 amount = 15.0
 
-[sub_resource type="Resource" id="Resource_acm6v"]
+[sub_resource type="Resource" id="Resource_ujg46"]
 script = ExtResource("12_oeaae")
 id = &"hardy_guard"
 display_name = "坚韧"
@@ -63,7 +63,7 @@ mods = Array[ExtResource("2_2u5nx")]([SubResource("Resource_66u2r")])
 [sub_resource type="Resource" id="Resource_27qt4"]
 script = ExtResource("13_5vlll")
 target = 1
-buff = SubResource("Resource_acm6v")
+buff = SubResource("Resource_ujg46")
 stacks = 2
 
 [sub_resource type="Resource" id="Resource_7rxvc"]
