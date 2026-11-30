@@ -16,7 +16,8 @@ static func attach(host: Control, n: int) -> RedDot:
 		d = RedDot.new()
 		d.name = "RedDot"
 		d.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		d.z_index = 2
+		# 与宿主同层，按子节点顺序画在按钮上；后建的遮罩仍能盖住它。
+		d.z_index = 0
 		host.add_child(d)
 		host.resized.connect(d._place)
 	d.count = n

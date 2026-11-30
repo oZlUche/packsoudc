@@ -116,3 +116,13 @@ static func frame_palette_preview(t: TestCase, root: Window) -> void:
 	page._unhandled_key_input(ev)
 	t.eq(page.find_children("*", "RichTextLabel", true, false).size(), rows * 2, "F5 重读后照样两列")
 	page.queue_free()
+
+
+static func run_warning_text_contrast(t: TestCase) -> void:
+	t.begin("UI audit · normal warning text remains readable on dark panels and every background theme")
+	UiPalette.load_text_colors(UiPalette.TEXT_COLORS_PATH)
+	for name in ["hp", "danger"]:
+		var foreground := UiPalette.style_color(name, DARK)
+		t.check(UiTheme.contrast(foreground, UiPalette.PANEL) >= 4.5, "warning text on tooltip panel")
+		for theme in UiPalette.BG_THEMES:
+			t.check(UiTheme.contrast(foreground, theme["color"]) >= 4.5, "warning text on %s" % theme["id"])

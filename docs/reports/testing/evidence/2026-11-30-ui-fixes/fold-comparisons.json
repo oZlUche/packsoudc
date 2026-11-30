@@ -1,0 +1,262 @@
+{
+  "content_region": [
+    265,
+    152,
+    1322,
+    872
+  ],
+  "pairs": [
+    {
+      "group": "logistics",
+      "cycle": 1,
+      "action": "fold",
+      "before": "accepted-nursery-zh-large-720.png",
+      "after": "accepted-logistics-fold-1.png",
+      "full_changed_bbox": [
+        56,
+        352,
+        248,
+        712
+      ],
+      "content_changed_pixels": 0
+    },
+    {
+      "group": "logistics",
+      "cycle": 1,
+      "action": "expand",
+      "before": "accepted-logistics-fold-1.png",
+      "after": "accepted-logistics-expand-1.png",
+      "full_changed_bbox": [
+        56,
+        352,
+        248,
+        712
+      ],
+      "content_changed_pixels": 0
+    },
+    {
+      "group": "logistics",
+      "cycle": 2,
+      "action": "fold",
+      "before": "accepted-logistics-expand-1.png",
+      "after": "accepted-logistics-fold-2.png",
+      "full_changed_bbox": [
+        56,
+        352,
+        248,
+        712
+      ],
+      "content_changed_pixels": 0
+    },
+    {
+      "group": "logistics",
+      "cycle": 2,
+      "action": "expand",
+      "before": "accepted-logistics-fold-2.png",
+      "after": "accepted-logistics-expand-2.png",
+      "full_changed_bbox": [
+        56,
+        352,
+        248,
+        712
+      ],
+      "content_changed_pixels": 0
+    },
+    {
+      "group": "logistics",
+      "cycle": 3,
+      "action": "fold",
+      "before": "accepted-logistics-expand-2.png",
+      "after": "accepted-logistics-fold-3.png",
+      "full_changed_bbox": [
+        56,
+        352,
+        248,
+        712
+      ],
+      "content_changed_pixels": 0
+    },
+    {
+      "group": "logistics",
+      "cycle": 3,
+      "action": "expand",
+      "before": "accepted-logistics-fold-3.png",
+      "after": "accepted-logistics-expand-3.png",
+      "full_changed_bbox": [
+        56,
+        352,
+        248,
+        712
+      ],
+      "content_changed_pixels": 0
+    },
+    {
+      "group": "commissions",
+      "cycle": 1,
+      "action": "fold",
+      "before": "accepted-commissions-expand-0.png",
+      "after": "accepted-commissions-fold-1.png",
+      "full_changed_bbox": [
+        56,
+        304,
+        248,
+        592
+      ],
+      "content_changed_pixels": 0
+    },
+    {
+      "group": "commissions",
+      "cycle": 1,
+      "action": "expand",
+      "before": "accepted-commissions-fold-1.png",
+      "after": "accepted-commissions-expand-1.png",
+      "full_changed_bbox": [
+        56,
+        312,
+        240,
+        592
+      ],
+      "content_changed_pixels": 0
+    },
+    {
+      "group": "commissions",
+      "cycle": 2,
+      "action": "fold",
+      "before": "accepted-commissions-expand-1.png",
+      "after": "accepted-commissions-fold-2.png",
+      "full_changed_bbox": [
+        56,
+        304,
+        248,
+        592
+      ],
+      "content_changed_pixels": 0
+    },
+    {
+      "group": "commissions",
+      "cycle": 2,
+      "action": "expand",
+      "before": "accepted-commissions-fold-2.png",
+      "after": "accepted-commissions-expand-2.png",
+      "full_changed_bbox": [
+        56,
+        304,
+        248,
+        592
+      ],
+      "content_changed_pixels": 0
+    },
+    {
+      "group": "commissions",
+      "cycle": 3,
+      "action": "fold",
+      "before": "accepted-commissions-expand-2.png",
+      "after": "accepted-commissions-fold-3.png",
+      "full_changed_bbox": [
+        56,
+        304,
+        248,
+        592
+      ],
+      "content_changed_pixels": 0
+    },
+    {
+      "group": "commissions",
+      "cycle": 3,
+      "action": "expand",
+      "before": "accepted-commissions-fold-3.png",
+      "after": "accepted-commissions-expand-3.png",
+      "full_changed_bbox": [
+        56,
+        304,
+        248,
+        592
+      ],
+      "content_changed_pixels": 0
+    },
+    {
+      "group": "shelf",
+      "cycle": 1,
+      "action": "fold",
+      "before": "accepted-shelf-expand-0.png",
+      "after": "accepted-shelf-fold-1.png",
+      "full_changed_bbox": [
+        56,
+        408,
+        248,
+        632
+      ],
+      "content_changed_pixels": 0
+    },
+    {
+      "group": "shelf",
+      "cycle": 1,
+      "action": "expand",
+      "before": "accepted-shelf-fold-1.png",
+      "after": "accepted-shelf-expand-1.png",
+      "full_changed_bbox": [
+        72,
+        408,
+        248,
+        632
+      ],
+      "content_changed_pixels": 0
+    },
+    {
+      "group": "shelf",
+      "cycle": 2,
+      "action": "fold",
+      "before": "accepted-shelf-expand-1.png",
+      "after": "accepted-shelf-fold-2.png",
+      "full_changed_bbox": [
+        72,
+        416,
+        248,
+        632
+      ],
+      "content_changed_pixels": 0
+    },
+    {
+      "group": "shelf",
+      "cycle": 2,
+      "action": "expand",
+      "before": "accepted-shelf-fold-2.png",
+      "after": "accepted-shelf-expand-2.png",
+      "full_changed_bbox": [
+        72,
+        416,
+        248,
+        632
+      ],
+      "content_changed_pixels": 0
+    },
+    {
+      "group": "shelf",
+      "cycle": 3,
+      "action": "fold",
+      "before": "accepted-shelf-expand-2.png",
+      "after": "accepted-shelf-fold-3.png",
+      "full_changed_bbox": [
+        72,
+        416,
+        248,
+        632
+      ],
+      "content_changed_pixels": 0
+    },
+    {
+      "group": "shelf",
+      "cycle": 3,
+      "action": "expand",
+      "before": "accepted-shelf-fold-3.png",
+      "after": "accepted-shelf-expand-3.png",
+      "full_changed_bbox": [
+        72,
+        416,
+        248,
+        632
+      ],
+      "content_changed_pixels": 0
+    }
+  ]
+}

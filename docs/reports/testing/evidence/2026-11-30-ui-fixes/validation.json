@@ -1,0 +1,67 @@
+{
+  "engine": "Godot 4.7.1 stable official a13da4feb",
+  "initial_base": "86ffee62",
+  "merged_upstream": "9e643f74",
+  "core_implementation": "e86d5bf4",
+  "incremental_fixes": [
+    "73ba5c1c",
+    "43937289"
+  ],
+  "full": {
+    "assertions": 49493,
+    "suites": 384,
+    "duration_ms": 1744420,
+    "wrapper_exit": 0,
+    "source_note": "Full run started before final recipe caption, settings redraw focus retention and rest panel placement edits; final increments covered separately."
+  },
+  "ui": {
+    "assertions": 8614,
+    "suites": 129,
+    "duration_ms": 343427,
+    "wrapper_exit": 0
+  },
+  "incremental": [
+    {
+      "suite": "ui_audit_fixes",
+      "assertions": 138,
+      "assertions_passed": true,
+      "wrapper_exit": null,
+      "note": "Direct runner log; exit cleanup PagedAllocator diagnostic, not a clean wrapper result."
+    },
+    {
+      "suite": "shops",
+      "assertions": 69,
+      "assertions_passed": true,
+      "wrapper_exit": null
+    },
+    {
+      "suite": "rest_camp_196 final placement",
+      "assertions": 72,
+      "assertions_passed": true,
+      "wrapper_exit": 1,
+      "reason": "PagedAllocator exit diagnostic; see baseline comparator"
+    }
+  ],
+  "layout": {
+    "cases": 112,
+    "failures": 0
+  },
+  "baseline_comparator": {
+    "commit": "86ffee62",
+    "suite": "run_records_261",
+    "assertions": 134,
+    "assertions_passed": true,
+    "wrapper_exit": 1,
+    "diagnostic": "ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE"
+  },
+  "note": "No expected-error whitelist changed. Existing resource/RID cleanup output is retained in external logs; green means repository tools/test.sh exit 0, not zero engine diagnostics.",
+  "final_integration": {
+    "commit": "a09d245d39b2a3061ceb9d53708aad5f88e2feec",
+    "merged_upstream": "bc7b03739a3137bbb6ca33070bbfff0003de139f",
+    "assertions": 8629,
+    "suites": 130,
+    "duration_ms": 372071,
+    "wrapper_exit": 0,
+    "script_load_and_content_checks": "passed"
+  }
+}

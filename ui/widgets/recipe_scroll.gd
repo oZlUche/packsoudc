@@ -159,11 +159,11 @@ func fit(k: float) -> void:
 	box.content_margin_right = (sw - face.end.x) * _k
 	box.content_margin_bottom = (sh - face.end.y) * _k
 	add_theme_stylebox_override("panel", box)
-	var ts := maxi(11, roundi(UiTheme.sz(TEXT_SIZE) * _k))     # 258：按字号档
+	var ts := maxi(UiTheme.sz(20), roundi(UiTheme.sz(TEXT_SIZE) * _k))     # 258：按字号档
 	_dust_icon.custom_minimum_size = Vector2(ts, ts) * 1.3
 	for l in [_need, _wage_label, _dust_label]:
 		(l as Label).add_theme_font_size_override("font_size", ts)
-	_name.add_theme_font_size_override("font_size", maxi(14, roundi(UiTheme.sz(NAME_SIZE) * _k)))
+	_name.add_theme_font_size_override("font_size", maxi(UiTheme.sz(22), roundi(UiTheme.sz(NAME_SIZE) * _k)))
 	_wage.font_size = ts
 	var g := StyleBoxFlat.new()     # 凹槽：深底、上沿和左沿压暗
 	g.bg_color = GROOVE
@@ -237,7 +237,8 @@ func _mat(d: ItemDef, have: int, need: int, key: String = "", dust: Dictionary =
 		slot.on_toggle = on_dust_toggle
 		slot.dust_tip = UiText.t("smithy.dust_on_tip") % n if n > 0 else UiText.t("smithy.dust_tip") % int(line.get("cost", 0))
 	slot.k = _k
-	slot.custom_minimum_size = Vector2(MAT_W, MAT_ICON + MAT_PLATE_H + 14.0) * _k
+	var number_size := UiTheme.sz(20)
+	slot.custom_minimum_size = Vector2(maxf(MAT_W * _k, UiPalette.cjk_font_bold().get_string_size(slot.text, HORIZONTAL_ALIGNMENT_LEFT, -1, number_size).x + 12.0), MAT_ICON * _k + number_size + 18.0)
 	slot.mouse_filter = Control.MOUSE_FILTER_STOP     # 265：停上去出这一种道具的悬浮窗（[method MatSlot.hover]），可收藏
 	return slot
 
@@ -328,7 +329,7 @@ class MatSlot extends Control:
 
 	func _draw() -> void:
 		var pad := 5.0 * k
-		var plate_h := MAT_PLATE_H * k
+		var plate_h := maxf(MAT_PLATE_H * k, UiTheme.sz(20) + 8.0)
 		var icon := MAT_ICON * k
 		if line_right:
 			draw_line(Vector2(size.x - 0.5, pad), Vector2(size.x - 0.5, size.y - pad), MAT_LINE, 1.0)
@@ -354,6 +355,6 @@ class MatSlot extends Control:
 		draw_rect(pr, MAT_PLATE)
 		draw_rect(pr.grow(-0.5), MAT_LINE, false, 1.0)
 		var font := UiPalette.cjk_font_bold()
-		var fs := maxi(10, roundi(MAT_TEXT * k))
+		var fs := UiTheme.sz(20)
 		var y := pr.get_center().y + (font.get_ascent(fs) - font.get_descent(fs)) * 0.5
 		draw_string(font, Vector2(pr.position.x, y), text, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, fs, color)

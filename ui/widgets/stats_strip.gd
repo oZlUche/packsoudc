@@ -221,7 +221,7 @@ func tag_rect(kind: StringName) -> Rect2:
 
 
 func strip_height() -> float:
-	return float(_strip().get("height", 58))
+	return 82.0 if _inlay == "" else float(_strip().get("height", 58))
 
 
 ## 嵌槽签（测试看）
@@ -259,7 +259,7 @@ func _relayout() -> void:
 		var tag := _tags[kind] as Control
 		tag.visible = true
 		tag.position = Vector2(x, top)
-		tag.size = Vector2(w, TAG_H)
+		tag.size = Vector2(w, 70.0 if _inlay == "" else TAG_H)
 		x += w + gap
 	custom_minimum_size = Vector2(span, strip_height())
 	size = custom_minimum_size
@@ -277,6 +277,11 @@ func _draw_tag(tag: Control, kind: StringName) -> void:
 	var sub_pos := _vec(sub.get("pos_in_tag", [36, 37] if narrow else [50, 38]))
 	var main_size := int(main.get("size", 17 if narrow else 19))
 	var sub_size := int(sub.get("size", 11 if narrow else 12))
+	if _inlay == "":
+		main_size = maxi(20, main_size)
+		sub_size = maxi(18, sub_size)
+		main_pos.y = 29.0
+		sub_pos.y = 55.0
 	var seal_scale := 0.8 if narrow else 1.0
 	var center := Vector2(16, 23) if narrow else Vector2(20, 23)
 	if narrow:
@@ -289,7 +294,7 @@ func _draw_tag(tag: Control, kind: StringName) -> void:
 		if well != null:
 			tag.draw_style_box(well, Rect2(Vector2.ZERO, tag.size))
 		elif bg != null:
-			tag.draw_texture(bg, _vec((pieces.get("tag", {}) as Dictionary).get("origin_in_tag", [16, -6])))
+			tag.draw_texture_rect(bg, Rect2(_vec((pieces.get("tag", {}) as Dictionary).get("origin_in_tag", [16, -6])), Vector2(bg.get_width(), tag.size.y + 12.0)), false)
 		var seal_piece: Dictionary = pieces.get(SEAL_ART[kind], pieces.get("seal", {}))
 		center = _vec(seal_piece.get("center_in_tag", [20, 23]))
 	var room := tag.size.x - main_pos.x - TEXT_RIGHT_PAD     # 复测 v3.79：「37 / 40」「Very high」比签宽时收字号，不顶签的右沿
@@ -309,6 +314,10 @@ static func squeeze(font: Font, text: String, p_size: int, room: float) -> float
 
 
 func _draw_fit(tag: Control, font: Font, pos: Vector2, text: String, p_size: int, room: float, color: Color) -> void:
+	if _inlay == "":
+		# 字号跟设置走，完整属性由整签悬浮窗提供；不再把大字压扁。
+		tag.draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, room, UiTheme.sz(p_size), color)
+		return
 	var n := TextFit.size_for(font, text, p_size, room, MIN_TEXT_SIZE)
 	var k := squeeze(font, text, n, room)
 	if k < 1.0:

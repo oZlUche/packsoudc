@@ -1,0 +1,1814 @@
+{
+  "directory": "/workspace/ui-fix-evidence/2026-11-30/screenshots",
+  "screenshots": [
+    {
+      "file": "accepted-achievements-zh-large-720.png",
+      "sha256": "32df268d4c9419c6157225b5926ebffeb987e1bedfb086d2845f51dfb03c6e5b",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-base-zh-720-real.png",
+      "sha256": "1b971b3e5d4314da6b6b6cf97be18171875320864eb7cea803aec4b570473ccb",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-base-zh-large-720.png",
+      "sha256": "c84ad9c18f389e11d6a01e66aa879b2f9451dd5de68ea73647a294377215d4f9",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-base-zh-large-800.png",
+      "sha256": "5167d2985bc713feda6a5a9ce93261a0891d83bd16a0df54d872d6bda1b63818",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-base-zh-medium-800.png",
+      "sha256": "67cfde207e7b61b69e2dacb96466b3051525b3de0900127bc844dc5b7bc570dc",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-base-zh-medium.png",
+      "sha256": "83f83eeaca6b48a8d232b33e404eaf025ea962c1c01aa834983f45a9d1acb2cf",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-before-settings.png",
+      "sha256": "14c5677de2ed4d804607d1a1e94a69d09b4e79e418c3712bec12262a06554971",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-commissions-expand-0.png",
+      "sha256": "7a6a1285ea7e315ea4c71e258725df977c14460cd8c87c375f7d1e66404d894c",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-commissions-expand-1.png",
+      "sha256": "3e81c4e73969f7b1c9a1d5f1e73d51f29e85ccfc3c942d44746531be31d00290",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-commissions-expand-2.png",
+      "sha256": "3e81c4e73969f7b1c9a1d5f1e73d51f29e85ccfc3c942d44746531be31d00290",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-commissions-expand-3.png",
+      "sha256": "3e81c4e73969f7b1c9a1d5f1e73d51f29e85ccfc3c942d44746531be31d00290",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-commissions-fold-1.png",
+      "sha256": "94f80c6280e13b8419b614e8efbd487990e398c843346e6f04d0a0dadc0fcbae",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-commissions-fold-2.png",
+      "sha256": "b0c05465457beee059d0100237b0f5fd947d34d1dd90c650e9c9c23c8053f84c",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-commissions-fold-3.png",
+      "sha256": "6cefedd534dab492ef0b8df742ceed0f704b932f930f1edacaff1efad8c692b3",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-deep-tooltip-last-column.png",
+      "sha256": "483bdcbbe2742379cfa2da79d2814bc9a159f1f32dc43f91d12d207a2e011fcb",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-en-base-medium-720.png",
+      "sha256": "17b2fe49c465daf1dfb63625605343163a60b68762f6f1830b52ddb7911a7fe1",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-en-base-medium-800.png",
+      "sha256": "10077df47bc30e8ac9240fafdfcd31ee85b93d5a59b39e7c3a6664ef86a1c96f",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-en-exit-system.png",
+      "sha256": "e5887aa269193be1d35afd39f1c1fbf39e5a6d4e4b7faaf3844a2b17809b5e66",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-en-final-base.png",
+      "sha256": "e4b8806293190a6fe614e2ec67d9eed4107d9b09422574a6758865ecc3b8936e",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-en-final-menu.png",
+      "sha256": "564e68117ea659c1382a5da6e76196ad26f2a17f10d405c112aa54b06fbbfbae",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-en-logistics.png",
+      "sha256": "9b64e039d7ee8620c30e31cc2e161b67ebcea00c0f0d8579b203331af6999040",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-en-return-medium.png",
+      "sha256": "fa88ea37bd84180060e4cac572754c988667a5c088f0b9280cc7fc8752e495c8",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-en-settings-large-800.png",
+      "sha256": "61fb1e6e4bf631fb72b0772d6323d820df6cb0ca7ec4d1053069b492063b9c02",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-en-settings-medium-720.png",
+      "sha256": "f230d5ed6d1ebe44307a125b4c08cb3608143cfb7455349af8f5d81cdf60a9f4",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-en-settings-medium-800.png",
+      "sha256": "07c91e92565bc296764845444531d35ca1a94e66228bb4d872ab018ad7e5b1d3",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-en-settings-to-720.png",
+      "sha256": "7636129f7ea4e1f3a49a0f5e1cda7503edc80ab0e84b22ea822d434a0a15d4f2",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-en-system-for-medium.png",
+      "sha256": "04881a57abeb453fade6e517da800890ff25771c3d8cf1c18dead8ae947efab8",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-en-system-medium-720.png",
+      "sha256": "1ee102227f421e6022c4a9880b7ef2c500a5f234f4c702f234943be6eef69b2c",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-en-system-to-720.png",
+      "sha256": "48efabc02143b3eebb36e275a521fc390d5d285230ccd0ee711ed3aa65727b6b",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-exit-zh-system.png",
+      "sha256": "c0403861239f4b91eea1e4e30f2cb2baf55c56f2f2ad0188b1e575e18be73329",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-failure-return-warehouse.png",
+      "sha256": "93b73c31f64ea4f3643122e97bc3240f92a27bdae2bcae75fefb1e4ae75b5bd4",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-forge-panel-en-large.png",
+      "sha256": "511e5ac98b0c44fbbe4181ef7303435a35b8da5bc4711a8512c975acbf24a1e4",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-inventory-stat-tip.png",
+      "sha256": "6c995feba84ac69d0a0bb311dfbab98baaef9c2d72568d9b1984eaead97430b7",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-inventory-stats-en-large-720.png",
+      "sha256": "086255eb5419e05f6fa947af3ce04d6bd88935b7bc98a56282814f51b2fa470e",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-logistics-expand-1.png",
+      "sha256": "b790834483121ee87ee3fbc6629e14930c623f1a1f3470971a758f266f82899e",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-logistics-expand-2.png",
+      "sha256": "be9b70cd232b6e748dbd31d84d7a3b02f10c2350be37c153fbacc68d18574db4",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-logistics-expand-3.png",
+      "sha256": "be9b70cd232b6e748dbd31d84d7a3b02f10c2350be37c153fbacc68d18574db4",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-logistics-fold-1.png",
+      "sha256": "51267529193497b471df444d76e6366d7a5df53b8b6f73ce0231eecffed2f23a",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-logistics-fold-2.png",
+      "sha256": "51267529193497b471df444d76e6366d7a5df53b8b6f73ce0231eecffed2f23a",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-logistics-fold-3.png",
+      "sha256": "e59f81e0e65ea521319ac90b034fa68ec8cedd2a47d2be39cd4a7b79864c9c17",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-logistics-zh-720.png",
+      "sha256": "2f82f92bb65a2ab5ef3a5282244301e8bda6b9fd08d8c46f7b7abc8ca52c3d1c",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-menu-for-large-800.png",
+      "sha256": "5b28a1cc4b67c3396764a035736217f2944f194bd4b483c88f7e4941393a0f4c",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-menu-zh-large-720.png",
+      "sha256": "0cc0df1368681ce15ca13527b95107eed9db7f136e85a8c73257bd2fd509c249",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-nursery-en-large-720.png",
+      "sha256": "b441acfb5436fc95fb65fed42ca73c2d36cc798dedf1469ce86f587fb3e903de",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-nursery-en-large-800.png",
+      "sha256": "65c9b9e950cc61002eec78931d1a042d1fc6aa7d310d0ab913dff4a1d9e34fe1",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-nursery-en-medium-720.png",
+      "sha256": "e3a92b0fc849e6c8b608d334b0760adf61e475907a51101bf2cd47001e7bf19c",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-nursery-en-medium-800.png",
+      "sha256": "b3db0d00e41dd5b73eb325f26c0fbd4cef40b649ca42eabbad0cf192d967cf1c",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-nursery-sown.png",
+      "sha256": "2ed625ad87a84acaff62dd669d5e51ac553aa3d72b412f595585fa66354b9be2",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-nursery-zh-large-720.png",
+      "sha256": "8f09681bd8708b70b1dd06206f5358b52afd05ee5b4749f7f9c3cb368f4bd3b2",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-nursery-zh-large-800.png",
+      "sha256": "d995507a1e14130550fb0146e8afe5e7f1d4757ad38a081c402cf78f5bcbdee3",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-nursery-zh-medium-720.png",
+      "sha256": "9b3c6da2d173f21d1c6d7ebf7a0fa5fb26a7b468768c76030a0c09e4546d943d",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-nursery-zh-medium-800.png",
+      "sha256": "fd9ec9a78cb83d626f3a22d29f4deecbb063571ee00579516c361c2b11c865a2",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-opaque-debug-drawer.png",
+      "sha256": "5f0dcda902b4ad35b0c45a257b361a4a04261db933f2580c06f98f112a70a46c",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-recipe-grid-en-large-720.png",
+      "sha256": "e73b0aa621e9d628da0ec5808b5454c67c9ca2cbb787c3f0c88d26813b0fb392",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-recipe-panel-en-large-720.png",
+      "sha256": "96006193b5428465ebd1e01894407cfba7ab563161a6e7f0de131cca968b6431",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-record-close-clean.png",
+      "sha256": "5743f34a5d3f54bb90584c59816f40e051b31856b7d5ac5ee749c145d98c3b5f",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-record-detail-zh-large-720.png",
+      "sha256": "087df7a5463d4eea85cdfbcb6b909502ffdd48252def0a2a47246f86ba1355eb",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-record-focus-close.png",
+      "sha256": "40799b732606653a1d95104fd8ff508853007a36a52881b2f389a54cc41d1c29",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-record-keyboard-tip.png",
+      "sha256": "85ac0634a772f5ef6fa7a2c9b0938061a93f94026fffeec3b643dc852c4cc890",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-record-list-zh-large-720.png",
+      "sha256": "b387e0756065f9bd6a68aaf9efeda9033dc0dda0a3587df37f1392ce0d6b153e",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-record-scroll-clean.png",
+      "sha256": "fc556eb020812b037581ae1c9919f38016b40ea96264dc5b28660611ee46d8bf",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-record-tip-zh-large-720.png",
+      "sha256": "66244b519517682edfcddc57e874ddcc29c06cdafe66ba10182031274af61f99",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-rest-result-persistent.png",
+      "sha256": "091221781c2b435fb85ade613afb4cab04259300b32cdaaf154e554aa37ec592",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-rest-summary-before-action.png",
+      "sha256": "b026ef82e52f660db0e09025620ecdf03631b26f914981e581f3216dd601391b",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-settings-800.png",
+      "sha256": "c4692ba0a5d2771ecfb78362a843adb502dad3e8593b7936fff4bd5dc8976428",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-settings-before-800.png",
+      "sha256": "f6db21d2d7e29e57d8cc654b3a0703a30fc85b1f5fccbb8a886293e18c5f1212",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-settings-large-choice.png",
+      "sha256": "24ea7bcff783c5e30cc06e3592e65315b6d5e38f54027f2234db4954f0179616",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-settings-layer-zh-720.png",
+      "sha256": "e27eb088b760a840b4fd3f7a3846ccce4b166726514424b01a970f07a060b3fc",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-settings-remake-return.png",
+      "sha256": "b5abe82c984378b6321a51d8c07f0a1f5135f47089203d134ef505ee5c55b4d2",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-settings-zh-large-800.png",
+      "sha256": "8458e70dfa85bb567851e3544c0770a63427b7000b2d08b83a2ef1f557c46dfe",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-settings-zh-medium.png",
+      "sha256": "bfa6a0e261a7e849442638ca72a91d02b50778c9b5b901c1c663850a52e2e155",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-shelf-expand-0.png",
+      "sha256": "d10b983dbc9dc09d87ba1e1c1c4212598c843bfaa55a583d9800474523f35c41",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-shelf-expand-1.png",
+      "sha256": "611906c09c9673b195a99ff4873286365ff805abf32b59d633c5e740018ece53",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-shelf-expand-2.png",
+      "sha256": "e6ee99b1fcefa716ad13e43ef52cd63422b95f038f9c03435f8bde95c3414b41",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-shelf-expand-3.png",
+      "sha256": "611906c09c9673b195a99ff4873286365ff805abf32b59d633c5e740018ece53",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-shelf-fold-1.png",
+      "sha256": "d0ff55156de93fc498950d7cefaa25c936122397f218d9b0125ccf4fc76e6c66",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-shelf-fold-2.png",
+      "sha256": "4e39979ff45f118f5c3aa58cc99a006f23cc6fe155d47aa97f5e2d4a58750d51",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-shelf-fold-3.png",
+      "sha256": "68906003bf60bd19b3675784d20c00de3d61ede1bb764b3f1096b29fb5f3109c",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-smithy-en-large.png",
+      "sha256": "7ff547543744e91cf5f569f47e90deca9d67127e8b2e66c5bf99d5092605d41d",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-system-800.png",
+      "sha256": "cac79d2fbb37b3cd75e50f2f2a709540042a0215d6bef34a4407aac37701d526",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-system-medium-720.png",
+      "sha256": "5037838704ce148d74669a87623273ccd20aad50ef8f4c05f77e6ed41ccd1140",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-system-primary-hidden.png",
+      "sha256": "23143bacb67e53ad1e75c098e9a21130b75cf9dd4128a9530719c598015fdef9",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-system-remade-large-800.png",
+      "sha256": "6658a906f73cfb89423f4f0c7c577003d433395421aa8cb9993671721b9fd8d1",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "accepted-zh-main-menu-exit.png",
+      "sha256": "70d1432a7783b37b9baab047df565c27255a6368a187daaed26263d86617e350",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "acceptance-candidate-see-report"
+    },
+    {
+      "file": "after-base.png",
+      "sha256": "3c9d35e393417ce634c7d3315c3486591937cc2a36aa4235fa60d02c2043516d",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "after-logistics-expanded.png",
+      "sha256": "dc3d6898a6201cf59681ef73b8b3261f5b22ff67fff9e82fde580cdcea161823",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "after-menu.png",
+      "sha256": "ce44a44b61a9b54ef71993d3bf63efdedc484585edbb315416345399d4c01da8",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "after-modal-focus-tab.png",
+      "sha256": "6d17cb86e5770721d80eeb62f02fa28d0d5d6c145b9f96dc6628f1fadcd618f1",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "after-modal-red-dots.png",
+      "sha256": "f3abf759f89453588d7227d20378fe9a0ea07c8ed38801c89d8b7525ff8b74ee",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "after-nursery-collapsed-initial.png",
+      "sha256": "9d4b3fa9329a498679b8952b8e4a968523219d67f968c524e43f9403d76924de",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "after-nursery-en-large.png",
+      "sha256": "2d771882c088823cdeebd6308860692d76a2e97572c911cc174a6aabab97b7e3",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "after-restart-menu.png",
+      "sha256": "20fd09f3ab8360a807d6a65946fc38c96af473a052b6d48926c19c91e263a8d2",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "before-base.png",
+      "sha256": "85096534dfc625a1e7fce1974e0926b7f3eea5310ac0fa57b8a5971c76ddf544",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "before-exit-menu.png",
+      "sha256": "bcf4e541125a528cdbb3960869ead621890ddabad2094904a88300b0b6cbc52c",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "before-logistics.png",
+      "sha256": "96b6c03ac4a29d16d5aa4895daa8f5947a68a68648a34d470c775a4839697ef1",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "before-menu-ready.png",
+      "sha256": "1a5a5ea6b4414c40831cf67c3da26373447c5d45e0423bbf1470a54278f953d3",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "before-menu.png",
+      "sha256": "bd7d03e736acd147f0bfb98f9e0e64251405158a30ddfcf421e3db87c1bf9f10",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "before-modal.png",
+      "sha256": "6eff3ed689564dd8757e24ede254837f0a3a667126cac77a300aaa424de3ad29",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "before-nursery-en-large.png",
+      "sha256": "d58f8124d3bf4c791ca57c7694559b0a70fe453cf5dd7b80262bf3db41b0ad70",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "before-nursery-stable.png",
+      "sha256": "d35d048b733721b22edaf26ba9a13abe27b1a49b8264f5f1eb957980f67366d3",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "delivery-base.png",
+      "sha256": "aafc2fa9f9e655de07e9c871e60d5f632207841fee37799eca9cba29c22acfb6",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "delivery-before-restart.png",
+      "sha256": "26ed7f2463252c255016c20ed1f5e6a9fe27a82e5769dc2b556f410d3976ea68",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "delivery-expedition.png",
+      "sha256": "1ad846b37bca82abe3e1110c8557f905b0e1b09603950fcc0c0abcfe0f37df37",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "delivery-logistics.png",
+      "sha256": "630a1f872968faa5c1f32a93214261536184ea659a6c252d5171c8a1664ec304",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "delivery-mainmenu.png",
+      "sha256": "bd7d03e736acd147f0bfb98f9e0e64251405158a30ddfcf421e3db87c1bf9f10",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "delivery-menu-ready.png",
+      "sha256": "5b08cd92bbacd4269088a70db8e88c960e5f1c5110fb2873bb8bd4a80ecad7d5",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "delivery-rest-restart-menu.png",
+      "sha256": "050d5bee9b71ed0e517a7e415aa56b738585b5915adc2cd1f90f59352744d424",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "final-base.png",
+      "sha256": "2d4707a965dcea3182b1643901223d950d3f03867af10170dc077d7af70afda4",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "final-debug-drawer.png",
+      "sha256": "45e9b26ce3ad34dbee4457785f805c94a8e20710f9fec0bd6286488abe21354f",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "final-last-column-drop-stable.png",
+      "sha256": "0a54a4d30453cc64bfe1633272aa849dbcc958d5e1425f9e6135169bb201d05f",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "final-last-column-hover-correct.png",
+      "sha256": "c0ba8d4e300823d5ddb9aa5ff1d0bdf3036f4bf35b9a4d1c87324cce96c2c287",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "final-last-column-hover.png",
+      "sha256": "5d71551473468bacc5fd8278fc302d7e520996d9f70059bd4bd90d023c2b32bb",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "final-last-column-moved.png",
+      "sha256": "3055ce8faa48382757bdff0ae7d6564e745ffc6e02a23e23f9d19eab3f1502af",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "final-logistics-expanded.png",
+      "sha256": "a98a9f14603626cb8f4f2712d70d8aac049970adfafe6261dedf83a58e4909af",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "final-logistics-folded.png",
+      "sha256": "88272e08bac2bba0368cce5ccc516c06d7a7e8c92ca7b0cd0be49aa4b994cf2c",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "final-logistics.png",
+      "sha256": "4df38957e8c0bd64d26650d5c031ffacf855d62ee9903a23baa7b9c26c26d033",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "final-menu-ready.png",
+      "sha256": "cb26097ee889de46f6bf8eabf3862e0fad3aec00ed7e514f59cfeaf9b6fb30be",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "final-nursery-en-large-1280x800.png",
+      "sha256": "7c75dfbb828fceb77d56f567574a203de99303ef3980caa00b6186dd98a0ca53",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "final-record-detail.png",
+      "sha256": "dfd6f065a1282803bdda3aac74dae968ce3db9459dbdc46244378e13f0b9d42a",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "final-record-item-fullname.png",
+      "sha256": "b87676508fe5904130b8b92a4aa58921861f9ba896c6b241a359d3b91ea9803c",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "final-record-list.png",
+      "sha256": "064d2a92f41f4eb07e4945303f14d0f04b9f3a5ccf62203b7cf259ebc9c7d9c3",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "final-record-second-item.png",
+      "sha256": "b6b776a620b63d89d4cfbda97e4ef77ed21495d575f44309f306026a13c3c123",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "final-record-tooltip-closed.png",
+      "sha256": "9c359c3658c4959fb5c806a7e2ddf6b267bbe39ca57fec0f41e708f380879bc4",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "final-record-window-closed.png",
+      "sha256": "76149d28a4f069a9758956de88ca46d42eac3f0796ffbb55dd049f501c5b4d6a",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "final-reload-main-menu.png",
+      "sha256": "3dd9007459dac27b58f2131f66051654124e0db1ce35d4362f71ab2747bb443b",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "final-reload-system.png",
+      "sha256": "65c39c996dcaf61a900d77dedaa3f1de0a13f2dfffe75fab8c57a4305543e339",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "final-shelf-expanded.png",
+      "sha256": "c8f4bbd269532177a33613c0b84852bd86d6a62ca61fd4fe74208a5e94de3c49",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "final-shelf-folded-stable.png",
+      "sha256": "2d26302d72a4d7a3697101b0370b5297750c42d104ef795aa4501f85fa2cb05e",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "final-shelf-folded.png",
+      "sha256": "6fb419b8f147488f0f35b9f706b02f1e712a85b81f194a74a900cbc8b7283556",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-after-extract-denied.png",
+      "sha256": "70188c09c88a3cebfc68d87d707a37fab69dd424eaff522b363d163f13402a01",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-battle-ended.png",
+      "sha256": "a60b90b388593e1941877ffdfa96ece43179e04db4d98fe4f41362ed94552760",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-battle-log.png",
+      "sha256": "ffaaf94bebea913dcef4344b5970b396c28c8303935e5a3eac08a114c9bfecec",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-battle-result.png",
+      "sha256": "13c4a954b22fe58a47cec7c5fef4f23e2e693f29793d37e588087de30bf29add",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-core-battle-result.png",
+      "sha256": "7edcc16a9030c6280f783482505dce667077aed600cf2da8c6d28433ab886cbe",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-core-event.png",
+      "sha256": "3b4b5ca5417012b536c86c4e83bca27c85a4d133f59dd61f09d733a5fd9b3521",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-core-failure-settlement.png",
+      "sha256": "75f4bdd5de85349d6bcc84c53079e1d576da3eda960f638063eb156ae1bea6a2",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-core-route-map.png",
+      "sha256": "f4ebe48116620aaebe9fe7605817a3e9cb36293daad4925e082d9bf5d06820fe",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-event.png",
+      "sha256": "c50eeaf331e012a71ba485c14996d6caf20c20209d10c7c155e3fbdce3a21f23",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-extract-confirm.png",
+      "sha256": "2cd8877f0abca1be9bbf1b527a836dc81e54a513a3dbcb64ac4ba8c73c4006cd",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-extract-event.png",
+      "sha256": "919799892f4462faf4e00e6c5a478ec2025f025eb8fbf1cf5bebce1d36e86ccf",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-extract-options.png",
+      "sha256": "204d56fb9501d03330fb8022beb1995d3d169fa299e11eace444d75cbaba2f16",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-final-route-event.png",
+      "sha256": "3dba67b20a568ff410eeab7d1f918fd3915c17656d89d6d1476549d48ae442b1",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-forward-event.png",
+      "sha256": "93c06824bd7513d68668c207fe3abe74d7f7c1dfe4049ffe78e2addb56701d46",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-forward-rest.png",
+      "sha256": "b2af0b23e5fae655c420423c2ddc756894bddba8b0b2f3f7e863561ee8dc2856",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-loadout-equipped.png",
+      "sha256": "b157edffb440c65f58f3bad191b9569892f1c157593a15daa052c3d172a86347",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-loadout.png",
+      "sha256": "fa5750dcbb65819e7ea7c2660642b91f93f3d2eddac3c055a6df4f63553801b5",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-loot-taken.png",
+      "sha256": "d3c264c010b98eab05c5883c5ebb63bd3876e5f350dd144fb659e811873d6208",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-map-after-altar.png",
+      "sha256": "f1a29bb82dccd5ccec0e97f8f903b6562f7f2edee607134da416786cb7e840c7",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-map-after-battle.png",
+      "sha256": "ebd6ee97c5cd7e5e488ee5005b6a5236bda4090eb92566782a077aa44dbafeb9",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-map-after-shop-inspection.png",
+      "sha256": "4ee58a323dab993df3fd3cf61ee44da37c54186fb277ea3504e899308457941b",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-map-after-shop.png",
+      "sha256": "ab9c3468550471fba200dcac68d978901538cf4e42373f484cf072948b1610a0",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-map-defeated.png",
+      "sha256": "e2775335c1e655b402351e32cebf07b2b8eb4a79de274e5cb203565a3a09c970",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-map-entry.png",
+      "sha256": "5ccd9788e4ba530a9bcd00877420ad7cabbd5f66bf77b4f695a4d43685791e9f",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-map-legend.png",
+      "sha256": "ca74c14d2dc9c2bf4e42eae8424ce39da850d87376f979c15c871ec612f21a26",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-map-level2.png",
+      "sha256": "54b7bb5a7bbdba03c911daa742a1ef5e07723b651e9af048ab4520f5deceb0df",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-map-level3.png",
+      "sha256": "9e4aa98964f1df4cb22493fefab210bbce2d66c828f37470256793e5ef98730f",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-map-near-extract.png",
+      "sha256": "2d8fa13641660635a4f1e70890a4001de0d6d5546587c548f698525578b9c74f",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-map-rest-complete.png",
+      "sha256": "53f24d159e186015cb8ebb4b550bacbdcdffca41f93af6c69a710835f7fe1c86",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-map-return-search.png",
+      "sha256": "6b8ee35720cb8dba64133aa1ec69c10969b2dfeb9addceeeff9368d9ae451db6",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-map-second-choice.png",
+      "sha256": "5a99ae6f85c46c9a53347691c4d2d114df9941859bacd9c9b3d5070c17843f14",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-map-shop.png",
+      "sha256": "28c1cc092933ed3ae2eb63a1868a664ee5757fcc34768063541b8bdb6637d327",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-node-first.png",
+      "sha256": "a31f37059e9767e4bb33b7436c84cc6710bf30186c93e7ae04f4c5bec8eed0fc",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-prebattle.png",
+      "sha256": "29c1a0723b6aec4c2493580ec4783daaa3e597e3d1356c8fe7ff6c01d4d74ef6",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-region.png",
+      "sha256": "0cb0a319e1bc6a16c81dd785c7aafe1bf8004f13d5fbfcfb23343c3c489c1ced",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-rest-after-bag.png",
+      "sha256": "460540f22acea480d3d645c90a75861de716f2a1c3154fcd477f585839c7cfa8",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-rest-event.png",
+      "sha256": "6d7528d0b37cc74d7c4957b1e473460001a2a58a588b3a52fa448db30a14e703",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-restart-menu.png",
+      "sha256": "7e40179a3b8cb5345f7bc875de505935bb9b69068c4e81798625c554d7da0597",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-return-forward.png",
+      "sha256": "0fc8139b3b2d6b33795fffa3feb7abd55de5ad7a9b94224fcc23354694cc0404",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-return-path.png",
+      "sha256": "d683c77c07f17083b5d7fece8d1b7b05bd98d8ca699ed6a2b1df222fc3473178",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-returned-base.png",
+      "sha256": "508e1d3987af33b44a2cb97e99bb2e782221b7b6d948c498ec14de728c802d60",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-search-after-loot.png",
+      "sha256": "c7be5da15f130164fbd0877fe8ea9c79d8056cc20abceeacd032837a2bfbd8db",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-search-result.png",
+      "sha256": "664b3cc96fbd4a33dd803fe0aedb5f5b9fa394e55758632eb2669330719e5ea9",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-search.png",
+      "sha256": "2c8ce72e2b825ee37a4d7334a4d47694ba436c4b46e9a2b1108bef40066ca8b9",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-second-battle.png",
+      "sha256": "7d0884a28e3e6bd2019d9e0d111e3fc583d9fe51c16002cf520a99aee298a944",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-second-mercy.png",
+      "sha256": "05e5db60bb497edd016c6e8d085449d9b6205c2dd37a70ba53d4b09990170b6b",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-second-prebattle.png",
+      "sha256": "7de82500cf1377aa6a2aac7e5d9b933f82db0237a7b638f27c5893a96a0eaf04",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-setup-1.png",
+      "sha256": "5ad10355280fd42e298cc2b0d5334d05cb896f3f7067b7fdc953284ac8e48bba",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-setup-character.png",
+      "sha256": "40b078fd3231d57b76a94acfd12a427a943f4409433c6b65ad37d41a1ce07c65",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-shop-for-fee.png",
+      "sha256": "5c35382c5043094347bca039c994b8108cafa0d940768a5d9795bf53cd6d60fe",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-shop-offer-result.png",
+      "sha256": "5a424977cdfaaf7973dcdaea2489c737b5f8bfed091509e41988a0d40498fad5",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-shop-sale-proposed.png",
+      "sha256": "05f6e9e2fc53eb18f5f9fc1830983e1ba57b536b6de7668bc4275b892af419eb",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "flow-startpoint.png",
+      "sha256": "2612d9c10fe5eff01881feb683926593586b307fb16a11172f9d532204f277c6",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "matrix-base-720.png",
+      "sha256": "f7809ec6e93eb2850d0a303d4b3ac83c51c27fd02a13b9fba412f6b4fec3aec0",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "matrix-exit-main-menu.png",
+      "sha256": "baca352b16e0cc5975611051b69d4abde83b4a7d2c69c603f7b4c0c8cf250e16",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "matrix-exit-system.png",
+      "sha256": "8f2de92a8b75deb9df061cebf9146a2f4acf54ae620875111bc6c9aaa5aa4e27",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "matrix-logistics-720.png",
+      "sha256": "ab30ce37c09abc6e4c4c18f333bf0ffaf3776b4efe405377c938c8131c52c47d",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "matrix-menu-720.png",
+      "sha256": "232017e963e8e781056b9fe60bac5525ec1b08bc5eba01ee327d4e962a3a73e7",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "matrix-nursery-en-large-720.png",
+      "sha256": "263b9843603bb33096ce2c844b85c202a70ab3eb6ac92fc656412a968ead8cab",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "matrix-nursery-en-medium-720.png",
+      "sha256": "d839c84a221641ec916fcf69d0362b12d61e2b0bc5266ade6a1c08b25cd6214f",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "matrix-return-system.png",
+      "sha256": "076da52ca55d5698f7aac6fa9f17ba02ae7cfd8e7a1f699ad030336ac1e4bfe4",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "matrix-settings-en-large-720.png",
+      "sha256": "3b60c18f85b3c3a09b72aa012e1c9c5712b9f426f1257d3acc441c9d0ad2a09c",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "matrix-settings-en-medium-720.png",
+      "sha256": "e54fc13cb20fb32b9aabed7950edb7270d21e2158c61a44f964e53ee416bd115",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "matrix-system-menu.png",
+      "sha256": "16b1ac9a89ee1a0ccd9c3b88626b3f964db1ea6844e0891d669d76553ade6ae5",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "release-base-720.png",
+      "sha256": "af6734bc163e1752f91bb68512139ef83a65a6731bfa74109c84a288b42c8ddd",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "release-logistics-720.png",
+      "sha256": "35875afc7f8c19ef793ca4571c35ef2706a32476b0c983e96cf3ad828d4d3353",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "release-main-menu-before-final.png",
+      "sha256": "aa72adb24ea24c347ddd356f65876e23c5580ce7a4ff6764859441238d1631c7",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "release-menu-720.png",
+      "sha256": "706831753ff429d20b6674817cf92ccf8ed3a8d29c198fb078acf5b8696b1888",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "release-nursery-en-large-720.png",
+      "sha256": "139227fa386b9b77783d4f6c2f017ead616fc5e2158db352bd6ff71bfadc170a",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "release-nursery-scroll.png",
+      "sha256": "399850c6cdd4b916bd3554d9ee2a846bbf22a91dfa71de2ea867c31d2c5943a6",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "release-system-720.png",
+      "sha256": "8a79ddcba13d49a701418dfc9bf96b30d622ac18add49ee078139b70c15468f7",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    },
+    {
+      "file": "release-system-open-720.png",
+      "sha256": "f6c23b72a8800cd42e02d5a7111e96d636807d7225c805fb08cb6cad80adfdd8",
+      "size": [
+        1364,
+        1024
+      ],
+      "category": "diagnostic-or-flow-see-report"
+    }
+  ]
+}

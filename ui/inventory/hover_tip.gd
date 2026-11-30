@@ -497,6 +497,8 @@ class TipWindow extends PanelContainer:
 
 	## 钉住进度（顺时针沿外框）与收藏丝带（作者 17:18：钉住后的小钉不是按钮，不画了）
 	func _draw() -> void:
+		# UI 审查：石纹底的实测亮度使稀有蓝/绿正文不足 4.5:1。保留外框，正文用稳定深底。
+		draw_rect(Rect2(Vector2.ONE * 4.0, size - Vector2.ONE * 8.0), UiPalette.PANEL)
 		var r := Rect2(Vector2.ONE, size - Vector2.ONE * 2.0)
 		if not pinned:
 			var p := HoverTip.pin_progress(dwell)
@@ -732,13 +734,19 @@ func show_item(full: Dictionary, at: Vector2, anchor: Rect2 = Rect2(), def: Item
 
 
 ## 265：一种道具（不是哪一件）的窗 —— 图鉴格、铁匠铺材料格：按种类组说明（没有充能 / 磨损那几行），只有收藏丝带、没有按钮
-func show_kind(def: ItemDef, at: Vector2, anchor: Rect2 = Rect2()) -> void:
+func show_kind(def: ItemDef, at: Vector2, anchor: Rect2 = Rect2(), read_only: bool = false) -> void:
 	if def == null or (_panel.visible and _panel.pinned):
 		return
 	_for_view = null
 	_uid = -1
-	show_item(ItemTooltip.describe_full(ItemInstance.create(def, 0)), at, anchor, def)
+	var full := ItemTooltip.describe_full(ItemInstance.create(def, 0))
+	if read_only:
+		full["head"] = String(full["head"]) + "\n" + UiText.t("tip.definition_only")
+	show_item(full, at, anchor, def)
 	_panel.clear_actions()
+	if read_only:
+		_fav_def = null
+		_panel.set_fav(-1)
 
 
 ## 丝带该是什么样：-1 不画（不是道具 / 没有局外状态）、0 没收藏、1 收藏了

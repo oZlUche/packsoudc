@@ -1,0 +1,45 @@
+{
+  "directory": "/workspace/ui-fix-evidence/2026-11-30",
+  "logs": [
+    {
+      "file": "integration-ui.log",
+      "sha256": "33856d997ce9b574ae46d813bdff1cec79f8ee23945b656d59a5b15a70956907"
+    },
+    {
+      "file": "delivery-full.log",
+      "sha256": "e2fee3930c07c882876f49ff1cd76b47569bc09e7327e40a0816d446c64bd404"
+    },
+    {
+      "file": "delivery-ui.log",
+      "sha256": "ce4ac49f8ebbdcdf02bdab9154d32a3b7d2a713daacad4d097e39484bbfdbd7a"
+    },
+    {
+      "file": "audit-final-focus.log",
+      "sha256": "9c704a19d066b5af7bc1a95efcd8e60e051cf8b5577edff90df3f29584a5ec43"
+    },
+    {
+      "file": "shops-final.log",
+      "sha256": "71c34290274cae54c268eb67c1d640e3ebb214fc75c18c2c4ced946d8b732788"
+    },
+    {
+      "file": "rest-delivery.log",
+      "sha256": "d7e3bec0562f6ef007eb94d8fc7caf0858836f0b2ca381e383347931d57ae71d"
+    },
+    {
+      "file": "baseline-records.log",
+      "sha256": "b7d22674d440f263d05d6b8fbed35ca27176a6d0aca047bb4347ee1ed3eb60e1"
+    },
+    {
+      "file": "delivery-native.log",
+      "sha256": "63ef5f138937ff7345a96d9a86cd864af4dc008e2a3d1688ff370fb029e6be9f"
+    },
+    {
+      "file": "delivery-rest-native.log",
+      "sha256": "fd9abb7c6821219ec802112670fbb76b618141766cd6422969bb0aa0a2c8d098"
+    },
+    {
+      "file": "layout-all-crops.log",
+      "sha256": "50dd1da493da9a30d9b31ff9a50113534d7584a9ef8d1286f2830b102079e7eb"
+    }
+  ]
+}

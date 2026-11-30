@@ -5,7 +5,7 @@ extends VBoxContainer
 
 const ROW_H := 44.0
 const STAR_W := 52.0
-const FONT_SIZE := 15
+const FONT_SIZE := 20
 const WIN := UiPalette.GOOD
 const LOSS := UiPalette.HP
 
@@ -20,6 +20,7 @@ var _detail := -1
 var _detail_text: Array[String] = []
 var _copy_btn: Button = null
 var _back_btn: Button = null
+var _item_tip: HoverTip = null
 
 
 func setup(p_flow: GameFlow, p_font: Font) -> void:
@@ -27,6 +28,7 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	font = p_font
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	visibility_changed.connect(_hide_item_tip)
 	show_list()
 
 
@@ -46,6 +48,8 @@ func show_list() -> void:
 	_list = UiTheme.vbox(4)
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_list)
+	if m.history.is_empty():
+		_list.add_child(UiTheme.make_wrapped(UiText.t("records.empty_help"), 20, UiPalette.FG, 600))
 	for i in m.history.size():
 		var line := UiTheme.hbox(6)
 		_list.add_child(line)
@@ -125,10 +129,13 @@ func show_detail(i: int) -> void:
 	_back_btn = UiTheme.make_stone_button(UiText.t("records.back"), show_list, false, Vector2.ZERO, FONT_SIZE)
 	top.add_child(_back_btn)
 	top.add_child(HeaderTag.new("%s · %s · %s" % [UiText.t("records.run_no") % int(h.get("run_no", 0)), _when(h), _outcome(h)]))
-	var cols := UiTheme.hbox(24)
+	var cols := UiTheme.vbox(8)
 	add_child(cols)
 	var left := LedgerRows.new()
 	var right := LedgerRows.new()
+	for ledger in [left, right]:
+		ledger.font_size = 20
+		ledger.row_height = 38.0
 	cols.add_child(left)
 	cols.add_child(right)
 	_detail_text.clear()
@@ -143,15 +150,30 @@ func show_detail(i: int) -> void:
 	_add(right, "records.detail_faith", _faith(h))
 	_add(right, "records.detail_score", _score(h))
 	if not items.is_empty():
+		add_child(UiTheme.make_wrapped(UiText.t("records.current_definition"), 18, UiPalette.DIM, 600))
+		_item_tip = HoverTip.new()
+		add_child(_item_tip)
 		var strip := UiTheme.hflow(6)
 		var scroll := UiTheme.vscroll()
 		add_child(scroll)
 		strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		scroll.add_child(strip)
+		scroll.get_v_scroll_bar().value_changed.connect(func(_v: float): _hide_item_tip())
 		for raw in items:
 			var def := flow.items.get_def(StringName(String(raw))) if flow.items != null else null
 			if def != null:
-				strip.add_child(CodexTile.new(def, true, 0, font))
+				var tile := CodexTile.new(def, true, 0, font)
+				tile.name_size = 20
+				tile.custom_minimum_size = Vector2(140, 150)
+				tile.focus_mode = Control.FOCUS_ALL
+				strip.add_child(tile)
+				tile.hovered.connect(_show_item)
+				tile.unhovered.connect(func(_t: CodexTile): _hide_item_tip())
+				tile.pressed.connect(_show_item)
+				tile.focus_entered.connect(func(): _show_item(tile))
+				tile.focus_exited.connect(_hide_item_tip)
+			else:
+				strip.add_child(UiTheme.make_wrapped(UiText.t("records.missing_item") % String(raw), 20, UiPalette.FG, 180))
 	if debug_shown():
 		var dev := UiTheme.hbox(12)
 		add_child(dev)
@@ -225,6 +247,8 @@ func _outcome(h: Dictionary) -> String:
 
 
 func _clear() -> void:
+	_hide_item_tip()
+	_item_tip = null
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
@@ -233,3 +257,15 @@ func _clear() -> void:
 	_head = null
 	_copy_btn = null
 	_back_btn = null
+
+
+func _show_item(tile: CodexTile) -> void:
+	if _item_tip != null and is_instance_valid(tile):
+		_item_tip.hide_tip()
+		var rect := tile.get_global_rect()
+		_item_tip.show_kind(tile.def, rect.end, rect, true)
+
+
+func _hide_item_tip() -> void:
+	if _item_tip != null and is_instance_valid(_item_tip):
+		_item_tip.hide_tip()

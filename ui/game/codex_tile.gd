@@ -37,6 +37,8 @@ static var _boxes := {}
 var def: ItemDef = null
 var lit: bool = false
 var count: int = 0
+## 记录页可放大卡片文字，图鉴保留原布局。
+var name_size := 12
 var label_font: Font
 ## 095：这一格的全部异体（原件 + 各神的赐福版，原件在前）；只有一个 = 没有异体
 var variants: Array[ItemDef] = []
@@ -66,6 +68,8 @@ func _init(p_def: ItemDef = null, p_lit: bool = false, p_count: int = 0, p_font:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_entered.connect(func(): hovered.emit(self))
 	mouse_exited.connect(func(): unhovered.emit(self))
+	focus_entered.connect(queue_redraw)
+	focus_exited.connect(queue_redraw)
 	gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 			pressed.emit(self))
@@ -114,7 +118,7 @@ func _draw() -> void:
 	# 107：有异体时先把可用区缩小「错位量 × 层数」，整叠才落得进外框里
 	var layers := stack_layers()
 	var inset := Vector2(absf(STACK_OFFSET.x), absf(STACK_OFFSET.y)) * float(layers)
-	var area := Vector2(size.x - PAD * 2, size.y - PAD * 2 - NAME_H) - inset
+	var area := Vector2(size.x - PAD * 2, size.y - PAD * 2 - maxf(NAME_H, UiTheme.sz(name_size) + 6.0)) - inset
 	var cell := minf(area.x / maxf(1.0, float(box.x)), area.y / maxf(1.0, float(box.y)))
 	cell = minf(cell, 40.0)
 	var anchor := Vector2(PAD + (area.x - cell * box.x) * 0.5, PAD + inset.y + (area.y - cell * box.y) * 0.5)
@@ -125,9 +129,11 @@ func _draw() -> void:
 	if not ItemPainter.draw_art(self, def, 0, anchor, cell, Color.WHITE if lit else ART_UNLIT):
 		ItemPainter.draw_item(self, cells, anchor, cell, body, edge)
 	ItemPainter.draw_favorite_def(self, def, 0, anchor, cell)     # 265：收藏的种类右上角一枚星
+	if has_focus():
+		draw_rect(Rect2(Vector2.ONE * 2, size - Vector2.ONE * 4), Color("806011"), false, 3.0)
 	# 名字
 	var name_ := shown_name()
-	draw_string(font, Vector2(NAME_X, size.y - NAME_BASE), name_, HORIZONTAL_ALIGNMENT_LEFT, int(size.x - NAME_X * 2), 12, INK_LIT if lit else INK_UNLIT)
+	draw_string(font, Vector2(NAME_X, size.y - NAME_BASE), name_, HORIZONTAL_ALIGNMENT_LEFT, int(size.x - NAME_X * 2), UiTheme.sz(name_size), INK_LIT if lit else INK_UNLIT)
 	# 095：异体角标「1/3」（点亮几个 / 共几个）
 	if variant_count() > 0:
 		_draw_tag("%d/%d" % [variants_lit(), variants.size()], font, false, BADGE_ART, BADGE_INK)

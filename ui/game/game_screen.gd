@@ -7,6 +7,9 @@
 class_name GameScreen
 extends Control
 
+## 主题尺寸变化后请求导演重建视图；不改变流程和存档。
+signal remake_requested(payload: Dictionary)
+
 const InventoryPanelScript := preload("res://ui/game/inventory_panel.gd")
 
 ## 这一屏是 GameFlow.Screen 里的哪个，导演设
@@ -530,6 +533,12 @@ func _log_box(font_size: int = 12) -> RichTextLabel:
 
 ## 原地重建这一屏：清空全部子节点，再按 [param payload] 重新 [method open]（切了语言、收起背包、删了存档之后重画）
 func _reopen(payload: Dictionary = {}) -> void:
+	var focus_guard := get_node_or_null("ModalFocus") as ModalFocus
+	if focus_guard != null:
+		remove_child(focus_guard)     # 设置换字号重建内容时保留模态环和原触发点
 	UiTheme.clear_children(self)
 	open(payload)
+	if focus_guard != null:
+		add_child(focus_guard)
+		focus_guard.focus_first.call_deferred()
 #endregion
