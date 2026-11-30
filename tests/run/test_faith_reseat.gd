@@ -1,5 +1,5 @@
-## 099 → 信仰重构 A（2026-11-19）：在背包里改信只有一条路 —— 信物说明窗的「奉为主信仰」（[method RunState.select_faith]）。
-## 棋盘内把信物重新落下、取消拖拽、从地上拿进来**都不改信**；普通道具在棋盘内挪位置不盖置入序号（来回拖不刷信力）；
+## 099 → 信仰重构 A（2026-11-19）：改信只走 [method RunState.select_faith]（作者 2026-11-30 删了信物和「奉为主信仰」键）。
+## 棋盘内把归神的道具重新落下、取消拖拽、从地上拿进来**都不改信**；普通道具在棋盘内挪位置不盖置入序号（来回拖不刷信力）；
 ## 从别的容器进来仍然算置入，信力照记给**有效信仰**。期望从数据推：信力该加几点问行为构件自己。
 extends RefCounted
 
@@ -28,13 +28,16 @@ static func _start(items: ItemDatabase) -> RunState:
 	return null
 
 
-## 某个信仰的信物（没有返回 null）
+## 某个信仰的一件归神道具（格子最少的，平局 id 小的；没有返回 null）
 static func _anchor_of(db: ItemDatabase, fid: StringName) -> ItemDef:
-	for id in db.ids():
+	var best: ItemDef = null
+	for id in db.all_ids():
 		var d := db.get_def(id)
-		if d.is_anchor() and FaithTags.id_of_tag(d.faith_tag()) == fid:
-			return d
-	return null
+		if d == null or d.is_bag or not d.has_faith() or FaithTags.id_of_tag(d.faith_tag()) != fid:
+			continue
+		if best == null or ItemVolume.cells_of(d) < ItemVolume.cells_of(best) or (ItemVolume.cells_of(d) == ItemVolume.cells_of(best) and String(d.id) < String(best.id)):
+			best = d
+	return best
 
 
 static func _view(inv: GridInventory) -> InventoryView:
@@ -69,8 +72,8 @@ static func run_reseat_rules(t: TestCase) -> void:
 	var board := GridInventory.new(Vector2i(8, 6), 1, false)
 	board.select_faith(&"faith:brute")
 	var shield := TestSupport.put(board, db.get_def(&"blessed_shield"))     # skill 的信物
-	var sigil := TestSupport.put(board, db.get_def(&"charm_brute"))      # brute 的信物
-	t.check(shield != null and sigil != null, "放赐福的盾、再放蛮神的护符")
+	var sigil := TestSupport.put(board, db.get_def(&"tibia_violence"))      # brute 的胫骨大棒
+	t.check(shield != null and sigil != null, "放赐福的盾、再放蛮神的大棒")
 	if shield == null or sigil == null:
 		return
 	var shield_at := shield.origin
@@ -108,7 +111,7 @@ static func run_drag_board_reseat(t: TestCase) -> void:
 	var skill_anchor := _add(board, skill_def)
 	var brute_anchor := _add(board, brute_def)
 	if skill_anchor == null or brute_anchor == null:
-		t.check(false, "棋盘上放不下两件信物")
+		t.check(false, "棋盘上放不下两件归神的道具")
 		return
 	t.eq(run.active_faith_id(), &"", "放了两件信物：不奉神")
 	t.eq(run.select_faith(&"brute"), "", "奉蛮神")
@@ -150,11 +153,14 @@ static func run_drag_board_reseat(t: TestCase) -> void:
 
 	# 4 · 改奉技巧之神，再从地上拿进来蛮神的信物：不改信；置入信力记给有效信仰（技巧之神）
 	t.eq(run.select_faith(&"skill"), "", "改奉技巧之神")
+	if sword != null:
+		board.remove(sword.uid)     # 腾出地方
+	board.remove(brute_anchor.uid)
 	var fresh := ItemInstance.create(brute_def, 0)
 	run.storage.insert(fresh, -1)
 	var pts := run.faith_power.points_of(&"skill")
 	var pts_brute := run.faith_power.points_of(&"brute")
-	t.check(InventoryService.transfer_auto(run.storage, fresh.uid, board), "从地上置入第二件蛮神的信物")
+	t.check(InventoryService.transfer_auto(run.storage, fresh.uid, board), "从地上置入一件蛮神的道具")
 	t.eq(run.active_faith_id(), &"skill", "从别的容器进来也不改信")
 	var def_skill := run.faith_defs.get(&"skill", null) as FaithDef
 	var want := _expected_place_gain(def_skill, brute_def) if def_skill != null else 0
@@ -163,7 +169,7 @@ static func run_drag_board_reseat(t: TestCase) -> void:
 
 
 static func run_right_click(t: TestCase) -> void:
-	t.begin("信仰重构 A · 奉为主信仰：说明窗按钮走 RunState.select_faith；主信仰的键是「不再奉神」；不在棋盘的信物灰着；视图右键发 item_context")
+	t.begin("信仰重构 A · 改信走 RunState.select_faith，棋盘上有没有这位神的东西都一样；视图右键发 item_context")
 	var db := _db()
 	var run := _start(db)
 	if run == null:
@@ -173,33 +179,16 @@ static func run_right_click(t: TestCase) -> void:
 	var skill_anchor := _add(board, _anchor_of(db, &"skill"))
 	var brute_anchor := _add(board, _anchor_of(db, &"brute"))
 	if skill_anchor == null or brute_anchor == null:
-		t.check(false, "棋盘上放不下两件信物")
+		t.check(false, "棋盘上放不下两件归神的道具")
 		return
-	var picked: Array = []
-	var pick := func(fid: StringName) -> void:
-		picked.append(fid)
-		run.select_faith(fid)
-	var a := ItemActions.anchor(skill_anchor, board, pick)
-	t.eq(a.label, UiText.t("act.anchor"), "没奉神：「奉为主信仰」")
-	t.check(a.enabled, "能点")
-	a.run.call()
-	t.eq(picked, [&"skill"] as Array[StringName], "按钮交出的是神 id")
+	t.eq(run.select_faith(&"skill"), "", "奉技巧之神")
 	t.eq(run.active_faith_id(), &"skill", "奉了技巧之神")
-	var again := ItemActions.anchor(skill_anchor, board, pick)
-	t.eq(again.label, UiText.t("act.anchor_drop"), "已经奉了：键变成「不再奉神」")
-	again.run.call()
-	t.eq(run.active_faith_id(), &"", "不再奉神")
+	t.eq(run.select_faith(&""), "", "不再奉神")
 	t.eq(run.selected_faith, &"", "选择清空")
-	var locked := ItemActions.anchor(brute_anchor, board, pick, UiText.t("act.faith_locked"))
-	t.check(not locked.enabled, "此刻不能改信：灰着")
-	var stray := ItemInstance.create(_anchor_of(db, &"brute"), 0)
-	run.storage.insert(stray, -1)
-	t.check(not ItemActions.anchor(stray, board, pick).enabled, "地上的信物：灰着（得先放进棋盘）")
 	t.eq(run.select_faith(&"brute"), "", "奉蛮神")
-	t.check(InventoryService.transfer_auto(board, brute_anchor.uid, run.storage), "蛮神护符挪到地上")
-	t.eq(run.faith_connection(), FaithState.MISSING, "联系中断")
-	t.eq(run.active_faith_id(), &"", "有效信仰为空，没有回退到技巧之神")
-	t.check(run.faith_context().is_broken(), "快照：联系中断")
+	t.check(InventoryService.transfer_auto(board, brute_anchor.uid, run.storage), "蛮神的道具挪到地上")
+	t.eq(run.faith_connection(), FaithState.OK, "作者 2026-11-30 删了信物：选了就奉着，不会联系中断")
+	t.eq(run.active_faith_id(), &"brute", "有效信仰还是蛮神")
 
 	# 视图层：右键按在一件上发 item_context（左键照旧是抓取）
 	var view := _view(board)

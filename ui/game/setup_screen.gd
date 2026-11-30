@@ -2137,8 +2137,6 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 		if _preset_uids.has(uid):
 			ItemActions.disable(quick, UiText.t("setup.supply_stays" if _supply_uids.has(uid) else "setup.preset_stays"))
 		out.append(ItemActions.lock(inst, from, save))
-		if inst.def.is_anchor():
-			out.append(ItemActions.anchor(inst, board, select_faith))
 	if board == null and from != board:
 		ItemActions.disable(quick, "")
 	return out
@@ -2877,18 +2875,15 @@ func summary_text() -> String:
 	return Names.of(ch) if ch != null else ""
 
 
-## 信仰重构 A：开局屏显式选这一局奉谁（空 = 不奉神）；出发时交给 [method GameFlow.begin]。棋盘上没有它的有效信物不选
+## 信仰重构 A：开局屏显式选这一局奉谁（空 = 不奉神）；出发时交给 [method GameFlow.begin]。作者 2026-11-30 删了信物：选了就算
 func select_faith(faith_id: StringName) -> bool:
 	if board == null:
 		return false
-	var tag := FaithTags.tag_of(faith_id)
-	if tag != &"" and FaithState.connection(board, tag) != FaithState.OK:
-		return false
-	board.select_faith(tag)
+	board.select_faith(FaithTags.tag_of(faith_id))
 	return true
 
 
-## 出发时奉的神：选了、且棋盘上还有它的信物（拖走了就不奉）
+## 出发时奉的神 = 选的那位
 func chosen_faith() -> StringName:
 	return FaithState.active_id(board) if board != null else &""
 

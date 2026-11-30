@@ -1,9 +1,9 @@
-## 条件（093）：激活了一个信仰，且它现在至少第 [member min_tier] 阶（0 = 激活了就行）。休息点的「神坛」选项靠它：没信仰不显示。
+## 条件（093）：激活了一个信仰。休息点的「神坛」选项靠它：没信仰不显示。
 ## 113：[member faith] 给了就只认这一位神（信仰 id，如 `brute`）；空 = 哪位都行
+## 作者 2026-11-30：信力等级删了，「至少第几阶」这一项随之去掉
 class_name FaithActive
 extends EventCondition
 
-@export var min_tier: int = 0
 ## 113：只认这一位神（信仰 id）；空 = 任一
 @export var faith: StringName = &""
 
@@ -13,10 +13,9 @@ func check(ctx: EventContext) -> bool:
 		return false
 	if faith != &"" and ctx.hooks.active_faith_id() != faith:
 		return false
-	var tier := ctx.hooks.faith_tier()
-	return tier >= 0 and tier >= min_tier
+	return ctx.hooks.has_faith()
 
 
 func describe() -> String:
 	var who := UiText.t("cond.faith_any") if faith == &"" else UiText.t("cond.quoted") % content_name("faiths", faith)
-	return UiText.t("cond.faith_active") % who if min_tier <= 0 else UiText.t("cond.faith_level") % [who, min_tier]
+	return UiText.t("cond.faith_active") % who

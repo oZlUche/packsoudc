@@ -48,7 +48,6 @@ multiplier = 5.0
 
 [sub_resource type="Resource" id="Resource_km7l0"]
 script = ExtResource("7_vjyer")
-tier = 0
 
 [resource]
 script = ExtResource("8_padec")
@@ -69,7 +68,6 @@ core_line = "连击：攻击一次叠 1 层，每层急速 +1%；有一次攻击
 core_lines = {
 "en": "Combo: each attack builds one stack, +1% Haste per stack; an attack that fails for lack of Stamina resets it"
 }
-thresholds = Array[int]([42, 117, 217])
 deeds = Array[ExtResource("2_4pf53")]([SubResource("Resource_oirgc"), SubResource("Resource_diunh"), SubResource("Resource_5wnkl")])
 offerings = Array[ExtResource("5_qj5uc")]([SubResource("Resource_n4w8t"), SubResource("Resource_g4lgm"), SubResource("Resource_841d8"), SubResource("Resource_p7b2c")])
 perks = Array[ExtResource("6_euvoa")]([SubResource("Resource_km7l0")])
