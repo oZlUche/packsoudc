@@ -20,7 +20,8 @@ func _init() -> void:
 	visible = false
 	name = "DevDrawer"
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	UiTheme.panel(self, 14)     # 121：主题的 PanelDark 变体
+	UiTheme.panel(self, 14, UiTheme.PANEL_TOOLTIP)
+	UiTheme.set_tone(self, UiTheme.TONE_DARK)     # 实底，开发说明不与后面的战绩叠读
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO

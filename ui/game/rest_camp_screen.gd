@@ -85,6 +85,7 @@ func open(payload: Dictionary) -> void:
 		resized.connect(_place)
 	_place()
 	_show_rest_note()
+	_build_rest_summary()
 
 
 ## layout.json（造物尺寸、原点、各档摆位）；读不出给空字典
@@ -576,3 +577,29 @@ class CampPiece extends Control:
 		if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and enabled:
 			accept_event()
 			pressed.emit()
+
+
+## 代价/恢复常显，和悬浮说明共用已展开模板；使用后保留实际恢复结果。
+func _build_rest_summary() -> void:
+	var lines: Array[String] = []
+	for id in [&"fire", &"tent"]:
+		if _pieces.has(id):
+			var piece: CampPiece = _pieces[id]
+			lines.append(piece.display_name + " · " + (piece.effect if piece.enabled else piece.why))
+	if _note_text != "":
+		lines.append(_note_text)
+	if lines.is_empty():
+		return
+	var panel := PanelContainer.new()
+	panel.name = "RestSummary"
+	panel.theme_type_variation = UiTheme.PANEL_TOOLTIP
+	panel.set_meta(&"tone", UiTheme.TONE_DARK)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	panel.offset_left = 24.0
+	panel.offset_right = 624.0
+	panel.offset_top = -230.0
+	panel.offset_bottom = -84.0
+	var scroll := UiTheme.vscroll()
+	panel.add_child(scroll)
+	scroll.add_child(UiTheme.make_wrapped("\n".join(lines), 20, UiPalette.FG, 540))
+	add_child(panel)

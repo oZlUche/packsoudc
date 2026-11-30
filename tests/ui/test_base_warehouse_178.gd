@@ -86,7 +86,7 @@ static func frame_shelf_hidden(t: TestCase, root: Window) -> void:
 		screen.show_tab(k)
 		screen.layout()
 		t.check(not screen._right.visible, "%s：右半边收起" % k)
-		t.eq(screen.middle_width(full), full.x - 2.0 * screen.MARGIN - screen.LEFT_W - screen.COL_GAP - screen.right_gutter(), "%s：中列 = 全宽减左列（右边只留箭头一条）" % k)
+		t.eq(screen.middle_width(full), full.x - 2.0 * screen.MARGIN - screen.navigation_width() - screen.COL_GAP - screen.right_gutter(), "%s：中列 = 全宽减左列（右边只留箭头一条）" % k)
 		t.check(screen.right_gutter() > 0.0 and screen.right_gutter() < 80.0, "%s：箭头那条窄（%.0f）" % [k, screen.right_gutter()])
 		t.check(screen.middle_width(full) > shown_w, "%s：比有右半边时宽" % k)
 		t.check(screen.dev_drawer().arrow.is_visible_in_tree(), "%s：调试台箭头还在" % k)

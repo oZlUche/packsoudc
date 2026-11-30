@@ -127,6 +127,10 @@ static func frame_camp_screen(t: TestCase, root: Window) -> void:
 	if fire != null:
 		t.check(not fire._has_point(Vector2(1, 1)), "图的透明角落：不算点中")
 		t.check(fire._has_point(fire.size * Vector2(0.5, 0.75)), "火堆中间：点中")
+	var summary := screen.get_node_or_null("RestSummary") as Control
+	t.check(summary != null and summary.is_visible_in_tree(), "恢复/倒计时代价常显，不必先悬停")
+	if summary != null and fire != null:
+		t.check((summary.get_child(0).get_child(0) as Label).text.contains(fire.effect), "常显说明使用已展开的当前代价")
 	flow.run.vitality.spend(flow.run.vitality.current - 1, &"test")
 	var before := flow.run.vitality.current
 	t.check(screen.click(&"fire"), "点篝火")
@@ -136,6 +140,8 @@ static func frame_camp_screen(t: TestCase, root: Window) -> void:
 	t.check(screen != null and screen.has_method("piece"), "还是营地")
 	if screen != null and screen.has_method("piece"):
 		t.check(screen.rest_note().begins_with("体力 +%d" % (flow.run.vitality.current - before)), "冒一行：%s" % screen.rest_note())
+		var result_summary: Node = screen.get_node_or_null("RestSummary")
+		t.check(result_summary != null and (result_summary.get_child(0).get_child(0) as Label).text.contains(screen.rest_note()), "实际恢复结果留在常显板，不随冒字淡出")
 		t.eq(screen.piece(&"fire").texture_name(), "fire_out", "篝火熄了")
 		t.eq(screen.piece(&"tent").texture_name(), "tent_used", "帐篷也换成用过的（同一份歇脚）")
 		t.check(not screen.click(&"tent"), "再点帐篷无效")

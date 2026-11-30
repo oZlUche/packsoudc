@@ -732,13 +732,19 @@ func show_item(full: Dictionary, at: Vector2, anchor: Rect2 = Rect2(), def: Item
 
 
 ## 265：一种道具（不是哪一件）的窗 —— 图鉴格、铁匠铺材料格：按种类组说明（没有充能 / 磨损那几行），只有收藏丝带、没有按钮
-func show_kind(def: ItemDef, at: Vector2, anchor: Rect2 = Rect2()) -> void:
+func show_kind(def: ItemDef, at: Vector2, anchor: Rect2 = Rect2(), read_only: bool = false) -> void:
 	if def == null or (_panel.visible and _panel.pinned):
 		return
 	_for_view = null
 	_uid = -1
-	show_item(ItemTooltip.describe_full(ItemInstance.create(def, 0)), at, anchor, def)
+	var full := ItemTooltip.describe_full(ItemInstance.create(def, 0))
+	if read_only:
+		full["head"] = String(full["head"]) + "\n" + UiText.t("tip.definition_only")
+	show_item(full, at, anchor, def)
 	_panel.clear_actions()
+	if read_only:
+		_fav_def = null
+		_panel.set_fav(-1)
 
 
 ## 丝带该是什么样：-1 不画（不是道具 / 没有局外状态）、0 没收藏、1 收藏了

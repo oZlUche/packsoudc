@@ -32,6 +32,9 @@ var group: StringName = Nursery.GROUP_HERB
 var field_view: InventoryView = null
 var _body: VBoxContainer = null
 var _overlay: Control = null
+var _field_row: BoxContainer = null
+var _slips: GridContainer = null
+var _width_budget := 350.0
 
 
 func setup(p_flow: GameFlow, p_drag: DragLayer = null) -> void:
@@ -60,6 +63,7 @@ func setup(p_flow: GameFlow, p_drag: DragLayer = null) -> void:
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	UiTheme.set_tone(_body, UiTheme.TONE_DARK)
 	pad.add_child(_body)
+	_body.resized.connect(_adapt_width)
 	refresh()
 
 
@@ -73,6 +77,8 @@ func refresh() -> void:
 		c.queue_free()
 	field_view = null
 	_overlay = null
+	_field_row = null
+	_slips = null
 	var n := flow.meta.nursery
 	shown_plot = clampi(shown_plot, 0, n.fields.size() - 1)
 	if not groups().has(group):
@@ -81,6 +87,7 @@ func refresh() -> void:
 		_add_plot_tabs()     # 355：垦户社 50、100 声望各多一片
 	_add_field(shown_plot)
 	_add_slips(shown_plot)
+	_adapt_width.call_deferred()
 
 
 ## 作物名（355：食材作物就叫收成的名字）
@@ -140,17 +147,18 @@ func _item_icon(id: StringName, side: float) -> TextureRect:
 
 
 func _tab(text: String, lit: bool, handler: Callable, node_name: String) -> Button:
-	var b := UiTheme.make_button(text, handler, UiPalette.Tier.SECONDARY, 15)
+	var b := UiTheme.make_stone_button(text, handler, false, Vector2(90, 40), 18)
 	b.name = node_name
-	UiTheme.mark(b, lit)
+	b.toggle_mode = true
+	b.set_pressed_no_signal(lit)
 	return b
 
 
 ## 顶上一排片键（有熟了的写「可收获」）
 func _add_plot_tabs() -> void:
-	var row := UiTheme.hbox(8)
+	var row := UiTheme.hflow(8)
 	row.name = "PlotTabs"
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.alignment = FlowContainer.ALIGNMENT_CENTER
 	_body.add_child(row)
 	for k in flow.meta.nursery.fields.size():
 		var idx := k
@@ -162,14 +170,17 @@ func _add_plot_tabs() -> void:
 
 ## 这一片地：棋盘（套框）+ 右边【收获】
 func _add_field(i: int) -> void:
-	var row := UiTheme.hbox(24)
+	var row := BoxContainer.new()
+	row.vertical = true
+	row.add_theme_constant_override("separation", 16)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_field_row = row
 	_body.add_child(row)
 	var g := flow.meta.nursery.field(i)
 	field_view = InventoryView.make(g, null)
 	field_view.name = "FieldView"
 	field_view.cell_px = CELL
-	field_view.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	field_view.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	field_view.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(field_view)
 	BoardFrame.wrap(field_view)     # 所有棋盘都画外框和格线
@@ -184,6 +195,7 @@ func _add_field(i: int) -> void:
 	field_view.add_child(_overlay)
 	var side := UiTheme.vbox(10)
 	side.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	side.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	row.add_child(side)
 	var ripe := flow.meta.nursery.ripe_units(i).size()
 	var b := UiTheme.make_stone_button(UiText.t("nursery.harvest"), func(): harvest(i), true, Vector2(150, 44), 20)
@@ -231,14 +243,15 @@ func _on_field_input(e: InputEvent) -> void:
 func _add_slips(i: int) -> void:
 	var gs := groups()
 	if gs.size() > 1:
-		var tabs := UiTheme.hbox(6)
+		var tabs := UiTheme.hflow(6)
 		tabs.name = "GroupTabs"
-		tabs.alignment = BoxContainer.ALIGNMENT_CENTER
+		tabs.alignment = FlowContainer.ALIGNMENT_CENTER
 		_body.add_child(tabs)
 		for g in gs:
 			var gg := g
 			tabs.add_child(_tab(UiText.t("nursery.group_" + String(g)), g == group, func(): show_group(gg), "Group_" + String(g)))
-	var grid := UiTheme.grid(SLIP_COLS, 12)
+	var grid := UiTheme.grid(1, 12)
+	_slips = grid
 	grid.name = "Slips"
 	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_body.add_child(grid)
@@ -264,6 +277,7 @@ func _slip(i: int, crop: StringName) -> Control:
 	var title := UiTheme.make_label(crop_name(crop), 17, INK)
 	title.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(title)
 	var trade := UiTheme.hbox(4)     # 种苗 ×1 → 收成 ×N
 	trade.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -288,6 +302,7 @@ func _slip(i: int, crop: StringName) -> Control:
 		var bd := _def(StringName(bonus.get("id", &"")))
 		var bl := UiTheme.make_label(UiText.t("nursery.bonus") % (Names.of(bd) if bd != null else "?"), 13, INK_DIM)
 		bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		col.add_child(bl)
 	var why := Nursery.why_not_sow(flow.meta, i, crop, flow.items)
 	if why != "":
@@ -343,3 +358,21 @@ func harvest(i: int) -> Dictionary:
 	refresh()
 	changed.emit()
 	return got
+
+
+## 不重建棋盘即可响应窗口/字号变化，拖放注册和当前选择保持不变。
+func _adapt_width() -> void:
+	if _body == null:
+		return
+	var available := maxf(0.0, _width_budget - 32.0)
+	if _field_row != null and is_instance_valid(_field_row):
+		var field_width: float = field_view.get_parent().get_combined_minimum_size().x
+		var side_width: float = (_field_row.get_child(1) as Control).get_combined_minimum_size().x
+		_field_row.vertical = available < field_width + side_width + 16.0
+	if _slips != null and is_instance_valid(_slips):
+		_slips.columns = clampi(int((available + 12.0) / (SLIP_W + 12.0)), 1, SLIP_COLS)
+
+
+func fit_width(width: float) -> void:
+	_width_budget = width
+	_adapt_width()

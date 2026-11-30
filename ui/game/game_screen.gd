@@ -7,6 +7,9 @@
 class_name GameScreen
 extends Control
 
+## 主题尺寸变化后请求导演重建视图；不改变流程和存档。
+signal remake_requested(payload: Dictionary)
+
 const InventoryPanelScript := preload("res://ui/game/inventory_panel.gd")
 
 ## 这一屏是 GameFlow.Screen 里的哪个，导演设

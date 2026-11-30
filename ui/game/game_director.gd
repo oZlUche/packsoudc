@@ -623,6 +623,7 @@ func _make(screen: int, payload: Dictionary = {}) -> GameScreen:
 	s.screen = screen
 	s.flow = flow
 	s.font = _font
+	s.remake_requested.connect(_remake_base.bind(s), CONNECT_DEFERRED)
 	return s
 
 
@@ -642,3 +643,13 @@ func demo_fill() -> void:
 		push_warning("GameDirector: 找不到 tools/demo_fill.gd")
 		return
 	script.new().fill(self, flow)
+
+
+func _remake_base(payload: Dictionary, source: GameScreen) -> void:
+	if not is_instance_valid(source) or _base != source or _overlay != null:
+		return
+	var screen_id := source.screen
+	_base.queue_free()
+	_base = _make(screen_id, payload)
+	add_child(_base)
+	_base.open(payload)

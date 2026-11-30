@@ -980,7 +980,8 @@ func _build() -> void:
 	_ticker.bbcode_enabled = true
 	_ticker.scroll_following = true
 	_ticker.selection_enabled = false
-	_ticker.theme_type_variation = UiTheme.RICH_SMALL     # 121：13 号
+	_ticker.theme_type_variation = UiTheme.RICH_BODY
+	_ticker.add_theme_font_size_override("normal_font_size", UiTheme.sz(20))
 	_ticker.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	UiTheme.set_tone(_ticker, UiTheme.TONE_DARK)
 	_log_box.add_child(_ticker)
