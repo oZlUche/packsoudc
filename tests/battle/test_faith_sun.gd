@@ -225,7 +225,6 @@ static func run_ledger(t: TestCase) -> void:
 	t.eq(sum.call({"sun_window": 1}, true), 2, "换一次边：+2")
 	t.eq(sum.call({"sun_window": 5}, true), 4, "五次：封顶 4")
 	t.eq(sum.call({"sun_window": 2}, false), 4, "输了保留已经做到的")
-	t.eq(def.thresholds, [42, 117, 217] as Array[int], "三阶 = 升 5 / 10 / 15 级的经验值")
 
 
 static func run_clock(t: TestCase) -> void:

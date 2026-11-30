@@ -80,8 +80,6 @@ extends Resource
 @export var hunter_hp_percent: int = 0
 ## 320 A8：猎手直接攻击伤害多几成（百分数：武器 / 法杖那一下；流血层数、反伤、固定附伤不算）；0 = 不改
 @export var hunter_damage_percent: int = 0
-## 320 A6：信仰第二阶起的累计门槛多几成（百分数；首阶不变，取整后严格递增）；0 = 不改
-@export var faith_threshold_percent: int = 0
 ## 320 A7：倒计时按行动点多扣几成（百分数；按累计行动点算，向下取整，不逐步进位）；0 = 不改
 @export var countdown_percent: int = 0
 ## 320 A10：猎手追击加速（百分数）：每次原本能走的机会攒这么多，攒满一百多走一步（[HunterSystem]，不和倒计时共用）；0 = 不加
@@ -162,19 +160,6 @@ func hunter_hp_mult() -> float:
 ## 320 A8：猎手直接攻击伤害倍率
 func hunter_damage_mult() -> float:
 	return 1.0 + float(hunter_damage_percent) / 100.0
-
-
-## 320 A6：按这一档改过门槛的信仰表（原表不动，复制一份）。首阶不变，之后每阶 × 倍率四舍五入，至少比前一阶多 1
-func scaled_faiths(defs: Dictionary) -> Dictionary:
-	if faith_threshold_percent == 0:
-		return defs
-	var out := {}
-	for fid in defs:
-		var src: FaithDef = defs[fid]
-		var copy := src.duplicate() as FaithDef
-		copy.thresholds = scale_thresholds(src.thresholds, faith_threshold_percent)
-		out[fid] = copy
-	return out
 
 
 static func scale_thresholds(src: Array[int], percent: int) -> Array[int]:

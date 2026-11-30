@@ -44,7 +44,7 @@ func _summary() -> String:
 
 
 ## 能赐福什么 = 这位神赐福模板圈的标签（中文名）
-func summary_for(def: FaithDef, _points: int) -> String:
+func summary_for(def: FaithDef) -> String:
 	var names: Array[String] = []
 	if def != null:
 		for b in def.blessings:

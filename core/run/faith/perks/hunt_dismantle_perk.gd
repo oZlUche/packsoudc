@@ -1,5 +1,5 @@
-## 信仰重构 C（交接方案 §6.6）：狩猎之神的战斗机制 —— 奉神即有（tier 0），按开战时的阶决定开到哪一档。
-## 信仰窗一阶一行：[member part] 0 = 基础（只有它编译），1、2 = 那一阶多的那句，3 = 战利品偏向（[method modify_loot]）。
+## 信仰重构 C（交接方案 §6.6）：狩猎之神的战斗机制 —— 奉神即有，两档全开（作者 2026-11-30 删了信力等级，原来按阶开档）。
+## 信仰窗一条一行：[member part] 0 = 基础（只有它编译），1、2 = 那一阶多的那句，3 = 战利品偏向（[method modify_loot]）。
 ## 标记目前按对手的本事自动挑（推荐的那个）；战前手动换标记等战前屏的样张（报告 331 §差异）
 class_name HuntDismantlePerk
 extends FaithPerk
@@ -16,17 +16,16 @@ extends FaithPerk
 @export var loot_bias: int = 20
 
 
-func compile_into(input: CompileInput, _board: GridInventory, run: RunState) -> void:
+func compile_into(input: CompileInput, _board: GridInventory, _run: RunState) -> void:
 	if part != 0:
 		return
-	input.rules.append(rule_at(maxi(0, run.active_faith_tier()) if run != null else 0))
+	input.rules.append(rule_at())
 
 
-func rule_at(at_tier: int) -> AbilityRule:
+func rule_at() -> AbilityRule:
 	var trig := FaithMechanicTrigger.new()
 	trig.events = [BattleEvent.BATTLE_START, BattleEvent.DAMAGE] as Array[StringName]
 	var eff := HuntDismantle.new()
-	eff.tier = at_tier
 	eff.point_gap_sec = point_gap_sec
 	eff.stage1 = stage1
 	eff.stage2 = stage2

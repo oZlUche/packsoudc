@@ -128,4 +128,3 @@ static func run_ledger(t: TestCase) -> void:
 	for d in def.deeds:
 		n += (d as FaithDeed).gain(&"battle", {"won": true, "mechanic": {"nature_heal": 1, "nature_wither": 1}, "dealt": {}, "taken": {}, "fired_items": [], "healed": 0.0})
 	t.eq(n, 4, "2 + 2")
-	t.eq(def.thresholds, [42, 117, 217] as Array[int], "三阶")
