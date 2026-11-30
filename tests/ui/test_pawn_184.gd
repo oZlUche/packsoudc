@@ -194,6 +194,11 @@ static func frame_follow_and_offscreen(t: TestCase, root: Window) -> void:
 		view.hop_done.connect(func(): done[0] = true, CONNECT_ONE_SHOT)
 		view.finish_hop()
 		t.check(done[0], "落地发 hop_done")
+		t.check(view.settling(), "作者 11-30：落地那一下还没弹完：没站定")
+		var settled := [false]
+		view.settled.connect(func(): settled[0] = true, CONNECT_ONE_SHOT)
+		view.finish_land()
+		t.check(settled[0] and not view.settling(), "弹完发 settled：站定")
 		t.check(not view.hopping() and (view.pawn_at()["at"] as Vector2).distance_to(b) < 0.01, "落在新节点正中")
 		view.current_id = from
 		view.animate_moves = false
