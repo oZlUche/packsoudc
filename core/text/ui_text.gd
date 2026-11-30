@@ -1177,8 +1177,8 @@ const TEXT := {
 	"hud.nearest_closed": {"zh": "[color=%sdim]最近的撤离点已关闭[/color]", "en": "[color=%sdim]The nearest extraction point has closed[/color]"},
 	"hud.nearest_closes": {"zh": "最近的撤离点倒计时剩 %s 时关闭", "en": "The nearest extraction point closes at Countdown %s"},
 	"hud.erosion_total": {"zh": "侵蚀：全图", "en": "Erosion: whole map"},
-	"hud.erosion_soon": {"zh": "侵蚀：%d 步后开始", "en": "Erosion: starts in %d steps"},
-	"hud.erosion_band": {"zh": "侵蚀 %d 档（下一档 %d 步）", "en": "Erosion band %d (next in %d steps)"},
+	"hud.erosion_soon": {"zh": "侵蚀：%d 步后开始，之后每 %d 步再进一层", "en": "Erosion: starts in %d steps, then spreads a ring every %d steps"},
+	"hud.erosion_band": {"zh": "侵蚀第 %d 层，下一层还有 %d 步", "en": "Erosion ring %d, next in %d steps"},
 	"hud.buff_sep": {"zh": "、", "en": ", "},
 	"hud.slate_status": {"zh": "状态", "en": "Status"},     # 作者 11-27（85 A）：左上石板的两节
 	"hud.slate_commissions": {"zh": "委托", "en": "Commissions"},

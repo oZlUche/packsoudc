@@ -40,7 +40,7 @@ var entries: Array[Dictionary] = []
 
 
 ## 166（作者定）：地图屏 = 横贯顶部的顶端栏（`hud_bar`）+ 栏里三个槽：
-## 左槽第一行体力 / 货币 / 信仰（两倍档），第二行侵蚀（小档；11-27：buff 挪进左上石板；v5.62：负重与距离两件读数删了）；中槽倒计时（大档）；
+## 左槽体力 / 货币 / 信仰（两倍档；11-27：buff 挪进左上石板；v5.62：负重与距离两件读数删了；11-30：侵蚀那行字删了，刻进日晷）；中槽倒计时（大档）；
 ## 右槽放大镜 / 主动技能 / 调试台箭头（235：背包并进栏的右头）。左下角路线在上、图例在下，右下角腰带。
 ## 日志与「地上 N 件」不再是部件（在调试台里），撤离按钮与「存档并回主菜单」删了（撤离点的事件屏里撤、进点自动存档）
 static func default_for(p_screen: String) -> HudLayout:
@@ -50,7 +50,6 @@ static func default_for(p_screen: String) -> HudLayout:
 		l.entries.append(entry(&"hud_bar", "top", Vector2.ZERO))
 		for id in [&"vitality", &"wallet", &"stars", &"meal"]:     # 382：饱腹收进栏里（没吃饭不显示）；星辰挨着货币（没拿众星不显示）
 			l.entries.append(entry(id, "bar_left", Vector2.ZERO, 0, "double"))
-		l.entries.append(entry(&"erosion", "bar_left", Vector2.ZERO, 1, "small"))
 		l.entries.append(entry(&"countdown", "bar_center", Vector2.ZERO, 0, "large"))
 		for id in [&"level", &"faith"]:     # 382 A：成长一组紧挨日晷右边
 			l.entries.append(entry(id, BAR_GROWTH, Vector2.ZERO, 0, "double"))
@@ -68,8 +67,8 @@ static func default_for(p_screen: String) -> HudLayout:
 const BAR_RIGHT: Array[StringName] = [&"reopen_button", &"skills", &"dev_drawer"]
 ## 退役的组件：旧布局文件里读到就静默丢掉（不算坏文件、不整份回默认）。235：右槽小背包钮并进顶端栏右头；
 ## v5.62：默认藏着的「距离」「负重」两件读数删了（负重看背包界面里的「负重 X / Y」那一行，[InventoryPanel]）
-## 作者 11-27（85 A）：buff 一行与委托小牌合进左上的石板（`status_slate`）
-const RETIRED: Array[StringName] = [&"bag_button", &"distances", &"encumbrance", &"buffs", &"commissions"]
+## 作者 11-27（85 A）：buff 一行与委托小牌合进左上的石板（`status_slate`）；作者 11-30（A）：侵蚀那行字刻进日晷（[code]countdown[/code]）
+const RETIRED: Array[StringName] = [&"bag_button", &"distances", &"encumbrance", &"buffs", &"commissions", &"erosion"]
 
 
 ## 默认藏不藏：主动技能藏着（166 补充一，[constant RunSkills.ACTIVE_HIDDEN]）时的技能按钮
