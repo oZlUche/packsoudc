@@ -2396,6 +2396,7 @@ func _sync_group_arrows() -> void:
 		var b := _nav_arrows[key] as Button
 		b.text = "▼" if on else "▸"
 		b.tooltip_text = UiText.t("meta.nav_collapse" if on else "meta.nav_expand") % (_tab_btns[key] as Button).text
+		b.accessibility_name = b.tooltip_text
 	for pair in [["logistics", _sub_box], ["shelf", _shelf_sub_box], ["commissions", _comm_sub_box]]:
 		if pair[1] != null:
 			(pair[1] as Control).get_parent().visible = _expanded_group == pair[0]

@@ -23,7 +23,6 @@ func _init() -> void:
 
 
 func setup(p_columns: Array, p_outcome_color: Color) -> void:
-	tooltip_text = " · ".join(p_columns)
 	columns = p_columns
 	outcome_color = p_outcome_color
 	_reflow()

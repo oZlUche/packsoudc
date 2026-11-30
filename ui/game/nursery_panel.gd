@@ -172,7 +172,6 @@ func _add_plot_tabs() -> void:
 func _add_field(i: int) -> void:
 	var row := BoxContainer.new()
 	row.vertical = true
-	row.add_theme_constant_override("separation", 16)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_field_row = row
 	_body.add_child(row)
@@ -368,7 +367,7 @@ func _adapt_width() -> void:
 	if _field_row != null and is_instance_valid(_field_row):
 		var field_width: float = field_view.get_parent().get_combined_minimum_size().x
 		var side_width: float = (_field_row.get_child(1) as Control).get_combined_minimum_size().x
-		_field_row.vertical = available < field_width + side_width + 16.0
+		_field_row.vertical = available < field_width + side_width + _field_row.get_theme_constant("separation")
 	if _slips != null and is_instance_valid(_slips):
 		_slips.columns = clampi(int((available + 12.0) / (SLIP_W + 12.0)), 1, SLIP_COLS)
 

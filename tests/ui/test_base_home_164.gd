@@ -45,10 +45,10 @@ static func frame_layout(t: TestCase, root: Window) -> void:
 	var keys: Array = screen._tab_btns.keys()
 	t.eq(keys, ["expedition", "warehouse", "tech", "commissions", "logistics", "shelf"], "264：页签：出征（第一）、仓库、科技（342 B1）、委托（336）、后勤（262）、书架（261）")
 	var first: Button = screen._tab_btns["shelf"]
-	var col: Node = first.get_parent()
+	var col: Node = screen._nav_content
 	t.check(col is VBoxContainer, "页签竖排")
 	for k in keys:
-		t.eq((screen._tab_btns[k] as Button).get_parent(), col, "%s 在左列" % k)
+		t.check(col.is_ancestor_of(screen._tab_btns[k]), "%s 在可滚动左列内（组箭头与文字同排）" % k)
 		t.eq((screen._tab_btns[k] as Button).theme_type_variation, UiTheme.BUTTON_STONE, "%s 是石刻键（作者 11-23 选 B）" % k)
 	t.eq(screen._new_run_btn.theme_type_variation, UiTheme.BUTTON_STONE_PRIMARY, "【开始探索】是主档")
 	t.eq(screen._new_run_btn.text, "开始探索", "264：文案「开始探索」")
