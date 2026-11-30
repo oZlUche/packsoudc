@@ -825,6 +825,10 @@ func _show_damage(e: BattleEvent) -> void:
 	var amount := e.get_int(&"amount")
 	if e.get_int(&"block") > 0:
 		_sfx(&"battle.block")     # 206：格挡减了伤（负数是破绽，不算）
+	if e.get_bool(&"immune"):
+		# 426：元素之躯免疫的那一下 —— 飘「免疫」，用那种伤害的颜色
+		_panels[e.side].popup_text(UiText.t("battle.immune"), UiPalette.damage_color(e.get_name(&"type")), _popup_scale())
+		return
 	if amount == 0:
 		return
 	if amount > 0:

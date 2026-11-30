@@ -53,6 +53,8 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 	spec.taken_pct = inp.taken_pct     # 395
 	spec.immune_buffs = inp.immune_buffs.duplicate()     # 210
 	spec.only_damage_type = inp.only_damage_type     # 281
+	spec.element_body = inp.element_body     # 426
+	spec.element_body_taken = inp.element_body_taken
 	spec.faith = inp.faith if not inp.wild else &""     # 信仰重构 A：这一场按哪位神编的（战记、战后信力结算读它，不回头看背包）
 
 	# --- 1. 收集参战物品：棋盘上的非包物品，按 uid 升序 ---

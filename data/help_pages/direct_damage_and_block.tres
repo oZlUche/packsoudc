@@ -15,13 +15,17 @@ text = "每一下伤害都有途径：攻击（武器出手打的那一下，含
 
 格挡只减物理攻击，固定减掉写着的数、减到零为止；火焰、冰霜、闪电的攻击绕过格挡。带几面盾只算格挡最高的那一面；加固在它之上再加，破绽往下减，减成负数反而多挨。庇护减物理、火焰、冰霜、闪电的攻击，同样固定减、不叠加，几个来源只算最高的一个；格挡和庇护都有时只算较高的一个。
 
-持续伤害、元素反应、反伤和真实伤害都不吃格挡与庇护，中毒与流血连护甲也无视。没写伤害类型的「受伤时」「造成伤害后」规则只认攻击，所以两件反伤道具不会互相对轰，灼伤每秒跳的火伤也不算受伤时。伤害类型和乘区是两回事：乘区放大伤害的数值，类型决定它吃不吃护甲、格挡与庇护。"
+持续伤害、元素反应、反伤和真实伤害都不吃格挡与庇护，中毒与流血连护甲也无视。没写伤害类型的「受伤时」「造成伤害后」规则只认攻击，所以两件反伤道具不会互相对轰，灼伤每秒跳的火伤也不算受伤时。伤害类型和乘区是两回事：乘区放大伤害的数值，类型决定它吃不吃护甲、格挡与庇护。
+
+有【元素之躯】的敌人免疫同属性的伤害，那一下直接取消；另外两种元素打它会被放大（倍率写在它的特殊能力里），在格挡和庇护之后、护甲之前单独乘。"
 texts = {
 "en": "Every hit has a source: an attack (the hit a weapon lands, including enchantment add-ons), damage over time (a status ticking each second), an elemental reaction (the burst a reaction deals) or an effect (reflected damage, god-favor hits, Health paid as a cost). Only attacks are direct damage. All Health loss runs through the same pipeline. The attacker settles the damage type first (a crystal turning a hit into Fire, Ice or Lightning happens here), then the type multiplier scales it, then pre-damage effects apply: reduction, immunity and reversal all happen here. Then percentage and flat increases and decreases apply, and only after that do Block and Aegis come in.
 
 Block reduces only physical attacks, subtracting the listed amount down to zero; Fire, Ice and Lightning attacks bypass it. If you carry several shields, only the one with the highest Block counts; Fortified adds on top of it and Exposed subtracts from it, and if Block goes negative you take extra damage instead. Aegis reduces Physical, Fire, Ice and Lightning attacks the same flat way. It doesn't add up: only the highest source counts, and if you have both Block and Aegis only the higher one counts.
 
-Damage over time, elemental reactions, reflected damage and true damage ignore both Block and Aegis, and Poison and Bleed ignore Armor as well. \"When hit\" and \"after dealing damage\" rules that name no damage type respond only to attacks, so two Reflect items will not bounce damage back and forth, and Burn ticks don't count as being hit. Damage type and multipliers are separate things: multipliers scale the amount, while the type decides whether Armor, Block and Aegis apply."
+Damage over time, elemental reactions, reflected damage and true damage ignore both Block and Aegis, and Poison and Bleed ignore Armor as well. \"When hit\" and \"after dealing damage\" rules that name no damage type respond only to attacks, so two Reflect items will not bounce damage back and forth, and Burn ticks don't count as being hit. Damage type and multipliers are separate things: multipliers scale the amount, while the type decides whether Armor, Block and Aegis apply.
+
+Enemies with an Elemental Body are immune to damage of their own element: that hit is negated outright. The other two elements are amplified against them (the multiplier is listed in their special abilities), applied on its own after Block and Aegis and before Armor."
 }
 related = Array[String](["armor", "buffs_and_stacks", "multipliers", "直接伤害", "格挡", "庇护"])
 see_items = Array[StringName]([&"tower_shield", &"poisoned_knife", &"warding_charm"])

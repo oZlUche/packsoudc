@@ -7,7 +7,7 @@
 ## [codeblock]
 ## 1. 确认类型      要不要通知；攻方的伤害类型加成（火焰轴）在这里乘
 ## 2. 受伤前效果    【同步派发】效果在这里改写伤害包：减伤、反转、免疫
-## 3. 计算受伤量    百分比 → 固定增减 → 反转 → 格挡（只对直接伤害，106）→ 「受到伤害」轴（103）→ 按类型易伤
+## 3. 计算受伤量    百分比 → 固定增减 → 反转 → 格挡（只对直接伤害，106）→ 「受到伤害」轴（103）→ 按类型易伤 → 元素之躯（426）
 ## 4. 护甲吸收      从第 3 步的最终伤害里扣；中毒之类（类型不吃护甲）、真实伤害、穿透（[member DamagePacket.penetration]）绕过
 ## 5. 剩下的落到血量
 ## 6. 受伤后效果    发 damage 事件；流失类不通知默认监听（175 补充五：伤害不盖元素印 —— 印只从施加状态来）
@@ -74,6 +74,10 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 	# 281：类型（改过之后的）不对、或是真实伤害，减 100%
 	if gated and packet.raw > 0 and (pure or packet.type != victim.only_damage_type):
 		packet.cancelled = true
+	# 426：元素之躯 —— 最后落到身上的类型（改过之后的）和它的属性一样，这一下取消；真实伤害照常
+	if victim.element_body != &"" and not pure and not packet.cancelled and packet.raw > 0 and packet.type == victim.element_body:
+		packet.cancelled = true
+		packet.element_immune = true
 
 	if packet.cancelled:
 		packet.final = 0
@@ -137,6 +141,9 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 		var by_type := victim.taken_by_type_percent(packet.type)
 		if by_type != 0.0:
 			amount = maxi(0, StatMath.mul(amount, StatMath.ONE + StatMath.from_float(by_type / 100.0)))
+		# 426：元素之躯 —— 另外两种元素自己一个乘区，排在易伤轴、按类型的易伤之后，和它们相乘；乘完才扣护甲
+		if element_body_hits(victim, packet.type):
+			amount = maxi(0, StatMath.mul(amount, victim.element_body_factor))
 	packet.final = amount
 
 	# --- 4. 护甲吸收（305）：最终伤害先扣护甲，扣到见底；治疗、不吃护甲的类型、真实伤害、穿透都不碰 ---
@@ -155,6 +162,11 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 			var to_hp_b := amount - used
 			return _land(ctx, packet, td, victim, amount, to_hp_b, raw_in, hp_before, taken_factor)
 	return _land(ctx, packet, td, victim, amount, amount - packet.absorbed, raw_in, hp_before, taken_factor)
+
+
+## 426：这一类型打在 [param victim] 身上吃不吃元素之躯的倍率（另外两种元素才吃；同属性在第 2 步就取消了）
+static func element_body_hits(victim: CombatantRuntime, type: StringName) -> bool:
+	return victim != null and victim.element_body != &"" and type != victim.element_body and EnemyDef.ELEMENT_BODIES.has(type)
 
 
 ## 411：【庇护】减得动的伤害类型
@@ -237,6 +249,8 @@ static func _notify(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef)
 		payload["penetration"] = true     # 309：穿透（跳过了护甲），战记照写
 	if packet.cancelled:
 		payload["cancelled"] = true     # 175 补充五：被取消的一下（「造成伤害后施加」不认它，[member DamageTrigger.landed_only]）
+	if packet.element_immune:
+		payload["immune"] = true     # 426：元素之躯免疫的（战斗画面飘「免疫」）
 	ctx.emit(BattleEvent.DAMAGE, packet.victim_side(), payload)
 
 

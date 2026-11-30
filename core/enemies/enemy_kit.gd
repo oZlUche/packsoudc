@@ -129,6 +129,8 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 	var inp := CompileInput.of(baseline_of(def, tier, content))
 	inp.wild = def.is_wild()     # 212：魔兽 / 机关用道具的 wild 面
 	inp.immune_buffs = def.immune_buffs     # 210
+	inp.element_body = def.element_body     # 426
+	inp.element_body_taken = def.element_body_taken
 	inp.only_damage_type = StringName(String(content.get(JimiePath.ONLY_KEY, "")))     # 281：寂灭的试炼
 	var board := board_of(content, items)
 	inp.faith = FaithState.assembled_tag(board)     # 信仰重构 A：敌人信谁由组装结果定（一个敌人只信一个神），不看置入先后

@@ -188,6 +188,8 @@ static func specials_of(spec: CombatantSpec) -> Array[String]:
 	if spec == null:
 		return out
 	var lib := ContentLibrary.buffs()
+	if spec.element_body != &"":
+		out.append(element_body_line(spec.element_body, spec.element_body_taken))     # 426
 	for id in spec.immune_buffs:
 		var b: BuffDef = lib.get(id, null)
 		out.append(UiText.t("strip.special_immune") % (Names.of(b) if b != null and b.display_name != "" else String(id)))
@@ -199,6 +201,22 @@ static func specials_of(spec: CombatantSpec) -> Array[String]:
 			line += UiText.t("strip.special_sep") + detail.replace("\n", UiText.t("strip.special_sep"))
 		out.append(line)
 	return out
+
+
+## 426：元素之躯那一行 ——「【火焰之躯】：免疫火焰伤害，受到冰霜、闪电伤害 ×1.5」（名牌徽记的悬浮说明也用它）
+static func element_body_line(body: StringName, taken: float) -> String:
+	var others: Array[String] = []
+	for e in EnemyDef.ELEMENT_BODIES:
+		if e != body:
+			others.append(Glossary.damage_type_name(e))
+	while others.size() < 2:
+		others.append("")
+	return UiText.t("strip.special_element_body") % [UiText.t("body." + String(body)), Glossary.damage_type_name(body), others[0], others[1], _mult_text(taken)]
+
+
+## 1.5 → 「1.5」，2.0 → 「2」
+static func _mult_text(x: float) -> String:
+	return str(int(x)) if is_equal_approx(x, roundf(x)) else ("%.2f" % x).rstrip("0")
 
 
 ## 测试看：现在显示的几张（按顺序）与某张的大字 / 小字
