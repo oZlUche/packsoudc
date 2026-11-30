@@ -71,10 +71,10 @@ static func run_after_gates_pool(t: TestCase) -> void:
 		(by_god[g] as Array).append(cid)
 	probe.dispose()
 	t.check(by_god.has(&"earth") and (by_god[&"earth"] as Array).has(&"god_earth_pillar_sky"), "擎天一柱在名单里")
-	var seed := 93
+	var seed_ := 93
 	for g in by_god:
-		seed += 1
-		var run := G._start(seed, g)
+		seed_ += 1
+		var run := G._start(seed_, g)
 		var lv := LevelModule.of(run)
 		if lv == null or run.active_faith_id() != g:
 			t.check(false, "开局奉 %s" % g)
