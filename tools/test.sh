@@ -7,6 +7,9 @@
 # 102：带一个词就只跑那些套件（路径或用例标题里含它）：
 #
 #   bash tools/test.sh safe
+#
+# 全量跑（不带词）的末尾还查一遍 GDScript 静态警告（tools/warnings.sh，约半分钟），不是 0 就判失败。
+# 这台机器上收不了警告时先用 SKIP_WARNINGS=1 跳过，并把原因报给「代码审阅精简」。
 set -u
 PATTERN="${1:-}"
 . "$(dirname "${BASH_SOURCE[0]}")/_godot.sh"
@@ -75,6 +78,24 @@ if ! grep -q '内容一致' "$CONTENTLOG"; then
   echo "!! 作者 JSON 与 .tres 对不上（跑 tools/import_content.gd）"
   grep -E '✗|不一致|SCRIPT ERROR' "$CONTENTLOG" | head -12
   code=1
+fi
+
+# 静态警告必须是 0：引擎只在连着调试器时才报，上面几步都看不到，别的合并带进来的就这样漏进主干。
+# 只跑一部分套件时不查（那是改到一半的快回路）
+if [ -z "$PATTERN" ] && [ -z "${SKIP_WARNINGS:-}" ]; then
+  WARNLOG="${TMPDIR:-/tmp}/godot_warnings_summary.log"
+  GODOT="$GODOT" bash "$ROOT/tools/warnings.sh" >"$WARNLOG" 2>&1
+  wcode=$?
+  if [ "$wcode" -ne 0 ]; then
+    echo ""
+    if [ "$wcode" -eq 3 ]; then
+      echo "!! GDScript 静态警告不是 0，判为失败"
+    else
+      echo "!! 静态警告没收成（tools/warnings.sh 退出码 $wcode），判为失败"
+    fi
+    head -20 "$WARNLOG"
+    code=1
+  fi
 fi
 
 echo "EXIT=$code"
