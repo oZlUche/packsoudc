@@ -345,6 +345,20 @@ static func _make_stone(run: RunState, node: MapNode) -> ItemInstance:
 	return inst
 
 
+## 419（作者 11-30）：棋盘上不是大地的基石解锁（v10.31 之前横放道具的分层算错，有的不贴边也被选成基石）。返回解锁了几件
+static func free_misplaced_stones(run: RunState) -> int:
+	if run == null or run.board == null:
+		return 0
+	var got := EarthHeaven.roles(run.board)
+	var n := 0
+	for raw in run.board.items():
+		var inst := raw as ItemInstance
+		if inst.is_stone() and got.get(inst.uid, &"") != EarthHeaven.GROUND:
+			inst.set_stone(false)
+			n += 1
+	return n
+
+
 ## 基石是哪一种（作者备注：武器 / 防具 / 饰品 / 自然、工艺、魔法材料）；都不是 = 空
 static func stone_kind(def: ItemDef) -> String:
 	if def == null:

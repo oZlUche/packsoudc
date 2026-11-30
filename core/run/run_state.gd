@@ -1806,6 +1806,7 @@ static func from_dict(
 			s.owned_uids[int(k)] = true
 	else:
 		s._seed_owned()
+	EarthHeavenPerk.free_misplaced_stones(s)     # 419（作者 11-30）：旧版分层算错时误选的基石，读档解锁
 	return s
 #endregion
 

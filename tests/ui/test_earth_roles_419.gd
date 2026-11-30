@@ -117,3 +117,19 @@ static func run_rotated(t: TestCase) -> void:
 	run.board.remove(sword.uid)
 	if run.board.place(sword, Vector2i(1, 5), sword.rotation):
 		t.eq(EarthHeaven.roles(run.board).get(sword.uid), EarthHeaven.GROUND, "挪到最底一行：大地")
+
+
+static func run_free_stones(t: TestCase) -> void:
+	t.begin("419（作者 11-30）：读档时不贴边的基石解锁，贴边的照旧")
+	var pack := _run(&"earth")
+	var run: RunState = pack[0]
+	var items: Array = pack[1]
+	if run == null or items.has(null):
+		t.check(false, "摆好三件")
+		return
+	var edge := items[0] as ItemInstance
+	var inner := items[2] as ItemInstance
+	edge.set_stone(true)
+	inner.set_stone(true)
+	t.eq(EarthHeavenPerk.free_misplaced_stones(run), 1, "解锁一件")
+	t.check(edge.is_stone() and not inner.is_stone(), "贴边的长剑还是基石，支柱匕首解锁了")
