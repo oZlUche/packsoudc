@@ -137,7 +137,7 @@ static func run_content(t: TestCase) -> void:
 			t.check(BarkScript.valid_key(l.key), "%s: key %s" % [id, l.key])
 			t.check(l.text != "" and String(l.texts.get("en", "")) != "", "%s / %s: written in both languages" % [id, l.key])
 			t.check(l.text.length() <= 26, "%s / %s: short (%d)" % [id, l.key, l.text.length()])
-	t.begin("425 / 426 · every enemy has lines: humans speak, beasts and constructs make their sounds")
+	t.begin("425 / 427 · every enemy has lines: humans speak, beasts and constructs make their sounds")
 	for res in ContentPaths.load_resources(ContentPaths.ENEMIES):
 		var en := res as EnemyDef
 		if en == null:
