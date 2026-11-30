@@ -1,0 +1,14 @@
+         [0] is_quiet (res://ui/inventory/hover_tip.gd:1409)
+         [1] frame_quiet_lifecycle (res://tests/ui/test_slice_v614.gd:59)
+         [2] _process (res://tests/run_tests.gd:138)
+======================================================
+通过  51439 项断言，386 个套件，耗时 896399 ms
+======================================================
+WARNING: 106 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 1958668 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5036 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+EXIT=0
+EXIT=0
