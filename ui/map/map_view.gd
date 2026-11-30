@@ -22,6 +22,8 @@ signal right_pressed
 signal zoom_changed(zoom: float)
 ## 作者 11-28：走一步的那一跳播完了（进点的界面等它再开，见 [method GameDirector._on_screen_changed]）
 signal hop_done
+## 作者 11-30：棋子站定了（跳完、落地那一下也弹完；没有落地动画就跟着 [signal hop_done]）
+signal settled
 
 const NODE_RADIUS := 21.0     # 155：13 → 16，图标放大（作者：图案再大一点），外圈与命中都跟着它；作者 2026-11-22：地图整体放大，16 → 21
 ## 155：图标的边长 = 节点半径 × 它（圆里留一圈边）
@@ -300,6 +302,7 @@ func _process(delta: float) -> void:
 		_land_t += delta
 		if _land_t >= LAND_SEC:
 			_land_t = -1.0
+			settled.emit()
 	_skipped = throttled and not _skipped
 	if not _skipped:
 		queue_redraw()
@@ -1066,6 +1069,20 @@ func hopping() -> bool:
 	return not _hop.is_empty()
 
 
+## 作者 11-30：棋子还没站定 —— 在跳，或刚落地还在弹那一下（进点的界面等它站定再开）
+func settling() -> bool:
+	return not _hop.is_empty() or _land_t >= 0.0
+
+
+## 落地那一下直接弹完（测试、跳过动画用）
+func finish_land() -> void:
+	var was := _land_t >= 0.0
+	_land_t = -1.0
+	queue_redraw()
+	if was:
+		settled.emit()
+
+
 ## 跳直接到头（落地那一下也省了）
 func finish_hop() -> void:
 	var was := not _hop.is_empty() and not bool(_hop.get("teleport", false))
@@ -1075,6 +1092,8 @@ func finish_hop() -> void:
 	queue_redraw()
 	if had:
 		hop_done.emit()
+		if _land_t < 0.0:
+			settled.emit()
 
 
 func _hop_total() -> float:
