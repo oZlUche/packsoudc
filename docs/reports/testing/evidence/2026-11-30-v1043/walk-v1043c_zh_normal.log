@@ -1,0 +1,149 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.4 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+HB1113 ♥ f 250 st 2 屏 9 wait 22
+HB1113 测试辅助：我方生命 10000（保证打赢、不中途死）
+HB1113 难度：ascension_3
+HB1113 （升级选牌窗：选第 1 张）
+HB1113 ♥ f 500 st 5 屏 2 wait 5
+HB1113 　候选 battle 点 2：敌人 pit_viper 物种 beast 有短句 true
+HB1113 　候选 battle 点 7：敌人 butcher 物种 human 有短句 true
+HB1113 　候选 battle 点 8：敌人 marksman 物种 human 有短句 true
+HB1113 　候选 battle 点 10：敌人 raider 物种 human 有短句 true
+HB1113 　候选 battle 点 15：敌人 witch_doctor 物种 human 有短句 true
+HB1113 　候选 battle 点 21：敌人 marksman 物种 human 有短句 true
+HB1113 　候选 elite 点 23：敌人 adept_mage 物种 human 有短句 true
+HB1113 测试辅助：站到 battle 点 2 隔壁 1，再走一步进去
+HB1113 　　　追踪 f582 st11：回放 0.12 秒 在播 true 速度 1 过场 false 教程 false 气泡「嘶嘶嘶嘶——」
+HB1113 　　　追踪 f585 st11：回放 0.52 秒 在播 true 速度 1 过场 false 教程 false 气泡「嘶嘶嘶嘶——」
+HB1113 　　　追踪 f588 st11：回放 0.92 秒 在播 true 速度 1 过场 false 教程 false 气泡「嘶嘶嘶嘶——」
+HB1113 　　　追踪 f591 st11：回放 1.31 秒 在播 true 速度 1 过场 false 教程 false 气泡「嘶嘶嘶嘶——」
+HB1113 　　　追踪 f594 st11：回放 1.73 秒 在播 true 速度 1 过场 false 教程 false 气泡「嘶嘶嘶嘶——」
+HB1113 　　　追踪 f597 st11：回放 2.12 秒 在播 true 速度 1 过场 false 教程 false 气泡「嘶嘶嘶嘶——」
+HB1113 　　　追踪 f600 st11：回放 2.52 秒 在播 true 速度 1 过场 false 教程 false 气泡「嘶嘶嘶嘶——」
+HB1113 　　　追踪 f603 st20：回放 2.92 秒 在播 true 速度 1 过场 false 教程 false 气泡「」
+HB1113 【第 1 场】回放屏：气泡 true；短句 4 句：["0.0 open「嘶嘶嘶嘶——」", "60.0 status「嘶！嘶！」", "76.0 foe_low「沙啦啦啦啦！」", "84.0 lose「嘶…………」"]
+HB1113 　　载荷 speaker=pit_viper bark_memory={  }
+HB1113 　　　追踪 f606 st21：回放 4.53 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f609 st21：回放 6.11 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f612 st21：回放 7.75 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f615 st21：回放 9.29 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f618 st21：回放 10.89 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f621 st21：回放 12.53 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f624 st21：回放 14.11 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f627 st21：回放 15.69 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f630 st21：回放 17.33 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f633 st21：回放 18.90 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f636 st21：回放 20.50 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f639 st21：回放 22.14 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f642 st21：回放 23.71 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f645 st21：回放 25.31 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f648 st21：回放 26.89 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f651 st21：回放 28.54 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f654 st21：回放 30.10 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f657 st21：回放 31.73 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f660 st21：回放 33.30 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f663 st21：回放 34.93 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f666 st21：回放 36.48 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f669 st21：回放 38.13 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f672 st21：回放 39.70 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f675 st21：回放 41.29 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f678 st21：回放 42.93 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f681 st21：回放 44.53 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f684 st21：回放 46.08 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f687 st21：回放 47.68 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f690 st21：回放 49.28 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f693 st21：回放 50.92 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f696 st21：回放 52.51 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f699 st21：回放 54.10 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f702 st21：回放 55.73 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f705 st21：回放 57.32 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f708 st21：回放 58.92 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f711 st21：回放 60.49 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f714 st21：回放 62.08 秒 在播 true 速度 4 过场 false 教程 false 气泡「嘶！嘶！」
+HB1113 　　　追踪 f717 st21：回放 63.75 秒 在播 true 速度 4 过场 false 教程 false 气泡「嘶！嘶！」
+HB1113 　　　追踪 f720 st21：回放 65.34 秒 在播 true 速度 4 过场 false 教程 false 气泡「嘶！嘶！」
+HB1113 　　　追踪 f723 st21：回放 66.94 秒 在播 true 速度 4 过场 false 教程 false 气泡「嘶！嘶！」
+HB1113 　　　追踪 f726 st21：回放 68.51 秒 在播 true 速度 4 过场 false 教程 false 气泡「嘶！嘶！」
+HB1113 　　　追踪 f729 st21：回放 70.14 秒 在播 true 速度 4 过场 false 教程 false 气泡「嘶！嘶！」
+HB1113 　　　追踪 f732 st21：回放 71.75 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f735 st21：回放 73.35 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f738 st21：回放 74.94 秒 在播 true 速度 4 过场 false 教程 false 气泡「」
+HB1113 　　　追踪 f741 st21：回放 76.54 秒 在播 true 速度 4 过场 false 教程 false 气泡「沙啦啦啦啦！」
+HB1113 　　　追踪 f744 st21：回放 78.08 秒 在播 true 速度 4 过场 false 教程 false 气泡「沙啦啦啦啦！」
+HB1113 　　　追踪 f747 st21：回放 79.68 秒 在播 true 速度 4 过场 false 教程 false 气泡「沙啦啦啦啦！」
+HB1113 ♥ f 750 st 21 屏 3 wait 0
+HB1113 　　　追踪 f750 st21：回放 81.33 秒 在播 true 速度 4 过场 false 教程 false 气泡「沙啦啦啦啦！」
+HB1113 　　　追踪 f753 st21：回放 82.89 秒 在播 true 速度 4 过场 false 教程 false 气泡「沙啦啦啦啦！」
+HB1113 　　　追踪 f756 st21：回放 84.55 秒 在播 false 速度 4 过场 false 教程 false 气泡「沙啦啦啦啦！」
+HB1113 　　　追踪 f759 st22：回放 84.55 秒 在播 false 速度 4 过场 false 教程 false 气泡「嘶…………」
+HB1113 　　　追踪 f762 st22：回放 84.55 秒 在播 false 速度 4 过场 false 教程 false 气泡「嘶…………」
+HB1113 　　　追踪 f765 st22：回放 84.55 秒 在播 false 速度 4 过场 false 教程 false 气泡「嘶…………」
+HB1113 　　　追踪 f768 st22：回放 84.55 秒 在播 false 速度 4 过场 false 教程 false 气泡「嘶…………」
+HB1113 　　　追踪 f771 st22：回放 84.55 秒 在播 false 速度 4 过场 false 教程 false 气泡「嘶…………」
+HB1113 　　　追踪 f774 st22：回放 84.55 秒 在播 false 速度 4 过场 false 教程 false 气泡「嘶…………」
+HB1113 　　　追踪 f777 st22：回放 84.55 秒 在播 false 速度 4 过场 false 教程 false 气泡「嘶…………」
+HB1113 　　　追踪 f780 st22：回放 84.55 秒 在播 false 速度 4 过场 false 教程 false 气泡「嘶…………」
+HB1113 　　　追踪 f783 st22：回放 84.55 秒 在播 false 速度 4 过场 false 教程 false 气泡「嘶…………」
+HB1113 　　　追踪 f786 st22：回放 84.55 秒 在播 false 速度 4 过场 false 教程 false 气泡「嘶…………」
+HB1113 　　4 倍速放完（回放 84.5 秒）：「嘶！嘶！」显示 4190 ms（回放 61.1→71.2 秒）；「沙啦啦啦啦！」显示 3527 ms（回放 76.5→84.5 秒）；「嘶…………」最后停着（回放 84.5 秒起）
+HB1113 　　　追踪 f789 st31：回放 60.50 秒 在播 false 速度 4 过场 false 教程 false 气泡「嘶！嘶！」
+HB1113 　　拖到第 2 句之后 0.5 秒（60.5）：气泡「嘶！嘶！」，应为「嘶！嘶！」
+HB1113 　　再拖到 64.3（那一句过去很久、下一句还没到）：气泡「嘶！嘶！」
+HB1113 　　跳过到末尾：气泡「嘶…………」，最后一句是「嘶…………」
+HB1113 ♥ f 1000 st 34 屏 3 wait 32
+HB1113 　　跳过后再等约 3 秒：气泡还在 true
+HB1113 　　记仇存档（打完就写）：{  }
+HB1113 （升级选牌窗：选第 1 张）
+HB1113 　　记仇存档（普通 / 精英不该写）：{  }
+HB1113 　候选 battle 点 7：敌人 butcher 物种 human 有短句 true
+HB1113 　候选 battle 点 8：敌人 marksman 物种 human 有短句 true
+HB1113 　候选 battle 点 10：敌人 raider 物种 human 有短句 true
+HB1113 　候选 battle 点 15：敌人 witch_doctor 物种 human 有短句 true
+HB1113 　候选 battle 点 21：敌人 marksman 物种 human 有短句 true
+HB1113 　候选 elite 点 23：敌人 adept_mage 物种 human 有短句 true
+HB1113 测试辅助：图上没有合适的点，把 elite 点 23 的敌人 adept_mage 换成 frost_mane
+HB1113 测试辅助：站到 elite 点 23 隔壁 0，再走一步进去
+HB1113 事件：追猎者；选项 [迎战] [逃跑（50%）]
+HB1113 【第 2 场】回放屏：气泡 true；短句 3 句：["0.0 open「跟了你一路。到这儿吧。」", "60.0 status「……小把戏。」", "97.0 lose「下一个……会替我追上你。」"]
+HB1113 　　载荷 speaker=hunter_1 bark_memory={  }
+HB1113 ♥ f 1250 st 21 屏 3 wait 0
+HB1113 　　4 倍速放完（回放 97.3 秒）：「……小把戏。」显示 4847 ms（回放 61.0→71.2 秒）；「下一个……会替我追上你。」最后停着（回放 97.3 秒起）
+HB1113 ♥ f 1500 st 40 屏 11 wait 10
+HB1113 ♥ f 1750 st 40 屏 11 wait 2
+HB1113 ♥ f 2000 st 40 屏 11 wait 5
+HB1113 ♥ f 2250 st 40 屏 11 wait 8
+HB1113 ♥ f 2500 st 40 屏 11 wait 0
+HB1113 ♥ f 2750 st 40 屏 11 wait 3
+HB1113 ♥ f 3000 st 40 屏 11 wait 6
+HB1113 ♥ f 3250 st 40 屏 11 wait 9
+HB1113 ♥ f 3500 st 40 屏 11 wait 1
+HB1113 ♥ f 3750 st 40 屏 11 wait 4
+HB1113 ♥ f 4000 st 40 屏 11 wait 7
+HB1113 ♥ f 4250 st 40 屏 11 wait 10
+HB1113 ♥ f 4500 st 40 屏 11 wait 2
+HB1113 ♥ f 4750 st 40 屏 11 wait 5
+HB1113 ♥ f 5000 st 40 屏 11 wait 8
+HB1113 ♥ f 5250 st 40 屏 11 wait 0
+HB1113 ♥ f 5500 st 40 屏 11 wait 3
+HB1113 ♥ f 5750 st 40 屏 11 wait 6
+HB1113 ♥ f 6000 st 40 屏 11 wait 9
+HB1113 ♥ f 6250 st 40 屏 11 wait 1
+HB1113 ♥ f 6500 st 40 屏 11 wait 4
+HB1113 ♥ f 6750 st 40 屏 11 wait 7
+HB1113 ♥ f 7000 st 40 屏 11 wait 10
+HB1113 ♥ f 7250 st 40 屏 11 wait 2

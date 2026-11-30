@@ -1,0 +1,53 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+HX1116 物种：{ "human": [25, 25], "construct": [7, 7], "beast": [10, 10] }（每项 = [敌人数, 有短句的]）
+HX1116 人型却没短句：[]；非人型却有短句：["arc_coil(construct)", "cave_bear(beast)", "clockwork_sentry(construct)", "condenser_automaton(construct)", "flame_wolf(beast)", "frost_mane(beast)", "frost_toad(beast)", "gear_golem(construct)", "great_clock(construct)", "miasma_spider(beast)", "molten_lizard(beast)", "pendulum_warden(construct)", "pit_viper(beast)", "shock_eel(beast)", "steam_turret(construct)", "thunder_vulture(beast)", "tusk_boar(beast)"]
+HX1116 adept_mage「熟练的魔法师」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "37 hp_half", "48 hp_low", "58 lose"]，core 4 句（中间 2）
+HX1116 apothecary「药师」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "37 hp_half", "50 hp_low", "59 lose"]，core 4 句（中间 2）
+HX1116 apprentice_mage「魔法学徒」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "27 hp_half", "38 hp_low", "46 lose"]，core 4 句（中间 2）
+HX1116 arc_coil「电弧线圈」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "48 hp_half", "60 status", "74 lose"]，core 4 句（中间 2）
+HX1116 assassin「刺客」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "27 hp_half", "37 hp_low", "45 lose"]，core 4 句（中间 2）
+HX1116 berserker「狂战士」：battle 4 句（中间 2），elite 5 句（中间 3），["0 open", "45 hp_half", "59 hp_low", "64 status", "69 lose"]，core 5 句（中间 3）
+HX1116 bruiser「重击手」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "27 hp_half", "37 hp_low", "45 lose"]，core 4 句（中间 2）
+HX1116 brute「蛮兵」：battle 4 句（中间 2），elite 5 句（中间 3），["0 open", "45 hp_half", "58 hp_low", "62 status", "69 lose"]，core 5 句（中间 3）
+HX1116 butcher「屠夫」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "34 hp_half", "45 hp_low", "53 lose"]，core 4 句（中间 2）
+HX1116 cave_bear「穴熊」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "60 status", "78 hp_low", "90 lose"]，core 4 句（中间 2）
+HX1116 centurion「百夫长」：battle 4 句（中间 2），elite 5 句（中间 3），["0 open", "54 hp_half", "60 status", "69 hp_low", "78 lose"]，core 5 句（中间 3）
+HX1116 clock_keeper「守钟人」：battle 4 句（中间 2），elite 5 句（中间 3），["0 open", "42 hp_half", "56 hp_low", "60 status", "66 lose"]，core 5 句（中间 3）
+HX1116 clockwork_sentry「发条哨兵」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "29 hp_half", "40 hp_low", "48 lose"]，core 4 句（中间 2）
+HX1116 condenser_automaton「冷凝机偶」：battle 4 句（中间 2），elite 5 句（中间 3），["0 open", "54 hp_half", "60 status", "69 hp_low", "78 lose"]，core 5 句（中间 3）
+HX1116 core_guardian「核心守卫」：battle 4 句（中间 2），elite 5 句（中间 3），["0 open", "60 status", "66 hp_half", "80 hp_low", "91 lose"]，core 5 句（中间 3）
+HX1116 executioner「处刑人」：battle 4 句（中间 2），elite 5 句（中间 3），["0 open", "43 hp_half", "56 hp_low", "60 status", "67 lose"]，core 5 句（中间 3）
+HX1116 flame_wolf「焰狼」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "32 hp_half", "42 hp_low", "51 lose"]，core 4 句（中间 2）
+HX1116 frost_mane「霜鬃兽」：battle 4 句（中间 2），elite 5 句（中间 3），["0 open", "51 hp_half", "60 status", "66 hp_low", "75 lose"]，core 5 句（中间 3）
+HX1116 frost_toad「霜蟾」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "37 hp_half", "48 hp_low", "58 lose"]，core 4 句（中间 2）
+HX1116 gear_golem「齿轮傀儡」：battle 4 句（中间 2），elite 5 句（中间 3），["0 open", "58 hp_half", "62 status", "74 hp_low", "83 lose"]，core 5 句（中间 3）
+HX1116 grand_magus「大魔导师」：battle 4 句（中间 2），elite 5 句（中间 3），["0 open", "51 hp_half", "60 status", "66 hp_low", "75 lose"]，core 5 句（中间 3）
+HX1116 great_clock「大钟」：battle 4 句（中间 2），elite 5 句（中间 3），["0 open", "60 status", "90 hp_half", "109 hp_low", "126 lose"]，core 5 句（中间 3）
+HX1116 magus「魔导师」：battle 4 句（中间 2），elite 5 句（中间 3），["0 open", "43 hp_half", "56 hp_low", "60 status", "67 lose"]，core 5 句（中间 3）
+HX1116 marksman「神射手」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "26 hp_half", "37 hp_low", "43 lose"]，core 4 句（中间 2）
+HX1116 miasma_spider「瘴蛛母」：battle 4 句（中间 2），elite 5 句（中间 3），["0 open", "54 hp_half", "60 status", "70 hp_low", "80 lose"]，core 5 句（中间 3）
+HX1116 molten_lizard「熔鳞蜥」：battle 4 句（中间 2），elite 5 句（中间 3），["0 open", "50 hp_half", "60 status", "64 hp_low", "75 lose"]，core 5 句（中间 3）
+HX1116 pendulum_warden「钟摆卫士」：battle 4 句（中间 2），elite 5 句（中间 3），["0 open", "60 status", "66 hp_half", "80 hp_low", "91 lose"]，core 5 句（中间 3）
+HX1116 pit_viper「坑蝰」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "27 hp_half", "37 hp_low", "45 lose"]，core 4 句（中间 2）
+HX1116 ragpicker「拾破烂的」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "21 hp_half", "32 hp_low", "38 lose"]，core 4 句（中间 2）
+HX1116 raider「拾荒者」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "22 hp_half", "34 hp_low", "40 lose"]，core 4 句（中间 2）
+HX1116 shield_wall「盾卫」：battle 4 句（中间 2），elite 5 句（中间 3），["0 open", "43 hp_half", "56 hp_low", "60 status", "67 lose"]，core 5 句（中间 3）
+HX1116 shieldbearer「持符者」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "35 hp_half", "45 hp_low", "54 lose"]，core 4 句（中间 2）
+HX1116 shock_eel「电鳗」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "35 hp_half", "45 hp_low", "54 lose"]，core 4 句（中间 2）
+HX1116 skirmisher「游兵」：battle 4 句（中间 2），elite 5 句（中间 3），["0 open", "40 hp_half", "53 hp_low", "60 status", "62 lose"]，core 5 句（中间 3）
+HX1116 smuggler「走私贩」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "32 hp_half", "42 hp_low", "51 lose"]，core 4 句（中间 2）
+HX1116 steam_turret「蒸汽炮台」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "35 hp_half", "46 hp_low", "54 lose"]，core 4 句（中间 2）
+HX1116 thunder_vulture「雷羽鹫」：battle 4 句（中间 2），elite 5 句（中间 3），["0 open", "60 status", "67 hp_half", "82 hp_low", "93 lose"]，core 5 句（中间 3）
+HX1116 tinker_apprentice「钟表匠学徒」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "27 hp_half", "38 hp_low", "46 lose"]，core 4 句（中间 2）
+HX1116 tracker「猎人」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "30 hp_half", "40 hp_low", "50 lose"]，core 4 句（中间 2）
+HX1116 tusk_boar「獠牙野猪」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "35 hp_half", "45 hp_low", "54 lose"]，core 4 句（中间 2）
+HX1116 warden「看守」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "37 hp_half", "50 hp_low", "59 lose"]，core 4 句（中间 2）
+HX1116 witch_doctor「巫医」：battle 4 句（中间 2），elite 4 句（中间 2），["0 open", "35 hp_half", "45 hp_low", "54 lose"]，core 4 句（中间 2）
+HX1116 中间句最多：{ "battle": 2, "elite": 3, "core": 3 }（上限 普通 2 / 精英 3 / 猎手首领 5）
+HX1116 内容缺口 0：[]
+HX1116 记仇：battle false elite false core true hunter true
+HX1116 serif_regular.otf：全部短句 743 字，缺 0 
+HX1116 serif_bold.otf：全部短句 743 字，缺 0 
+HX1116 display_heavy.otf：全部短句 743 字，缺 0 
+HX1116 zhuque_fangsong.ttf：全部短句 743 字，缺 0 
