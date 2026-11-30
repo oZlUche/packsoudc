@@ -1,0 +1,35 @@
+HX1116 物种：{ "human": [25, 25], "construct": [7, 1], "beast": [10, 0] }（每项 = [敌人数, 有短句的]）
+HX1116 人型却没短句：[]；非人型却有短句：["great_clock(construct)"]
+HX1116 adept_mage「熟练的魔法师」：battle 3 句（中间 1），elite 3 句（中间 1），core 3 句（中间 1）
+HX1116 apothecary「药师」：battle 3 句（中间 1），elite 3 句（中间 1），core 3 句（中间 1）
+HX1116 apprentice_mage「魔法学徒」：battle 3 句（中间 1），elite 3 句（中间 1），core 3 句（中间 1）
+HX1116 assassin「刺客」：battle 3 句（中间 1），elite 3 句（中间 1），core 3 句（中间 1）
+HX1116 berserker「狂战士」：battle 3 句（中间 1），elite 3 句（中间 1），core 3 句（中间 1）
+HX1116 bruiser「重击手」：battle 3 句（中间 1），elite 3 句（中间 1），core 3 句（中间 1）
+HX1116 brute「蛮兵」：battle 3 句（中间 1），elite 3 句（中间 1），core 3 句（中间 1）
+HX1116 butcher「屠夫」：battle 3 句（中间 1），elite 3 句（中间 1），core 3 句（中间 1）
+HX1116 centurion「百夫长」：battle 4 句（中间 2），elite 4 句（中间 2），core 4 句（中间 2）
+HX1116 clock_keeper「守钟人」：battle 3 句（中间 1），elite 3 句（中间 1），core 3 句（中间 1）
+HX1116 core_guardian「核心守卫」：battle 4 句（中间 2），elite 4 句（中间 2），core 4 句（中间 2）
+HX1116 executioner「处刑人」：battle 3 句（中间 1），elite 3 句（中间 1），core 3 句（中间 1）
+HX1116 grand_magus「大魔导师」：battle 4 句（中间 2），elite 4 句（中间 2），core 4 句（中间 2）
+HX1116 great_clock「大钟」：battle 4 句（中间 2），elite 4 句（中间 2），core 4 句（中间 2）
+HX1116 magus「魔导师」：battle 3 句（中间 1），elite 3 句（中间 1），core 3 句（中间 1）
+HX1116 marksman「神射手」：battle 3 句（中间 1），elite 3 句（中间 1），core 3 句（中间 1）
+HX1116 ragpicker「拾破烂的」：battle 3 句（中间 1），elite 3 句（中间 1），core 3 句（中间 1）
+HX1116 raider「拾荒者」：battle 3 句（中间 1），elite 3 句（中间 1），core 3 句（中间 1）
+HX1116 shield_wall「盾卫」：battle 3 句（中间 1），elite 3 句（中间 1），core 3 句（中间 1）
+HX1116 shieldbearer「持符者」：battle 3 句（中间 1），elite 3 句（中间 1），core 3 句（中间 1）
+HX1116 skirmisher「游兵」：battle 3 句（中间 1），elite 3 句（中间 1），core 3 句（中间 1）
+HX1116 smuggler「走私贩」：battle 3 句（中间 1），elite 3 句（中间 1），core 3 句（中间 1）
+HX1116 tinker_apprentice「钟表匠学徒」：battle 3 句（中间 1），elite 3 句（中间 1），core 3 句（中间 1）
+HX1116 tracker「猎人」：battle 3 句（中间 1），elite 3 句（中间 1），core 3 句（中间 1）
+HX1116 warden「看守」：battle 3 句（中间 1），elite 3 句（中间 1），core 3 句（中间 1）
+HX1116 witch_doctor「巫医」：battle 3 句（中间 1），elite 3 句（中间 1），core 3 句（中间 1）
+HX1116 中间句最多：{ "battle": 2, "elite": 2, "core": 2 }（上限 普通 2 / 精英 3 / 猎手首领 5）
+HX1116 内容缺口 0：[]
+HX1116 记仇：battle false elite false core true hunter true
+HX1116 serif_regular.otf：全部短句 655 字，缺 0 
+HX1116 serif_bold.otf：全部短句 655 字，缺 0 
+HX1116 display_heavy.otf：全部短句 655 字，缺 0 
+HX1116 zhuque_fangsong.ttf：全部短句 655 字，缺 0 
