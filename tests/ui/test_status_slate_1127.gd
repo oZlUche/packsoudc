@@ -4,6 +4,8 @@ extends RefCounted
 
 const CS := preload("res://tests/run/test_character_skills.gd")
 const Slate := preload("res://ui/hud/widgets/status_slate_widget.gd")
+const Support := preload("res://tests/run/flow_support.gd")
+const Dispose := preload("res://tests/run/test_run_dispose_236.gd")
 
 
 class FakeFlow:
@@ -27,6 +29,24 @@ static func run_split(t: TestCase) -> void:
 	t.eq(Array(Slate.split_source("迅捷")), ["迅捷", ""], "没括号：右边空")
 
 
+static func run_resume_drops_missing_meta_buff(t: TestCase) -> void:
+	t.begin("作者 11-30 · 读档回来：定义已删的局外 buff（413 删掉的精英悬赏科技）丢掉，状态栏不留裸 id")
+	var c := Dispose._content()
+	var f := Support.flow(c, "slate1130")
+	var lo: LoadoutDef = c.loadouts[0] if not c.loadouts.is_empty() else null
+	var run := f.begin(c.chapter, lo, 11)
+	if run == null:
+		t.check(false, "开不了局")
+		return
+	var kept := run.meta_buffs.duplicate()
+	run.meta_buffs.append(&"tech_elite_bounty_1")
+	f._adopt(run)
+	t.check(not run.meta_buffs.has(&"tech_elite_bounty_1"), "删掉的 buff id 没了")
+	t.eq(Array(run.meta_buffs), Array(kept), "还在的局外 buff 照旧")
+	f.to_main_menu()
+	Support.cleanup("slate1130")
+
+
 static func frame_slate(t: TestCase, root: Window) -> void:
 	t.begin("11-27 · 左上石板：状态 / 委托两节、各自收起并记进设置、没内容不显示")
 	var c := CS._content()
@@ -48,7 +68,7 @@ static func frame_slate(t: TestCase, root: Window) -> void:
 		screen.free()
 		return
 	t.check(not slate.visible, "没有状态也没带委托：整块不显示")
-	# 状态：一条局外的（名字带「（科技）」），一条局内有时限的
+	# 状态：一条科技给的局外 buff（作者 11-30：不列），一条局内有时限的
 	var tech_def := load("res://data/run_buffs/tech_hauling_1.tres") as RunBuffDef
 	var timed_def := load("res://data/run_buffs/weakened.tres") as RunBuffDef
 	var tech_id := tech_def.id
@@ -59,10 +79,9 @@ static func frame_slate(t: TestCase, root: Window) -> void:
 	BuffModule.of(run).grant(timed_id)     # 发信号：石板自己刷
 	t.check(slate.visible, "有状态：石板显示")
 	var rows: Array[String] = slate._status.row_texts()
-	t.eq(rows.size(), 2, "状态两行")
-	var tech_name := Slate.split_source(Names.of(run.buff_defs[tech_id]))
-	t.eq(rows[0], "%s|%s" % [tech_name[0], tech_name[1]], "科技那条：名字在左、来源在右")
-	t.eq(rows[1], "%s|%s" % [Slate.split_source(Names.of(run.buff_defs[timed_id]))[0], UiText.t("hud.slate_left") % run.buff_defs[timed_id].duration_steps], "有时限的：右边「剩 N 步」")
+	t.eq(rows.size(), 1, "科技那条不列：状态只一行")
+	t.check(Slate.is_tech_buff(tech_id) and tech_id in run.meta_buffs, "科技 buff 照常带着（生效），只是不列")
+	t.eq(rows[0], "%s|%s" % [Slate.split_source(Names.of(run.buff_defs[timed_id]))[0], UiText.t("hud.slate_left") % run.buff_defs[timed_id].duration_steps], "有时限的：右边「剩 N 步」")
 	t.check(not slate._comm.visible and not slate._dash.visible, "没带委托：委托节和虚线不显示")
 	# 委托
 	var cm := CommissionModule.of(run)
@@ -77,11 +96,11 @@ static func frame_slate(t: TestCase, root: Window) -> void:
 	slate._status.knob.pressed.emit()
 	t.check(not flow.settings.status_open and flow.saved == 1, "点圆钮：状态节收起、记进设置并存了")
 	t.check(not slate._status.rows.visible and slate._status.count_l.visible, "收起：行藏起来，标题后面写条数")
-	t.eq(slate._status.count_l.text, "2", "「状态 2」")
+	t.eq(slate._status.count_l.text, "1", "「状态 1」")
 	t.check(slate._comm.rows.visible, "委托节不受影响")
 	slate._comm.knob.pressed.emit()
 	t.check(not flow.settings.commissions_open, "委托节也收起")
-	t.eq(slate.text(), "%s 2\n%s %s" % [UiText.t("hud.slate_status"), UiText.t("hud.slate_commissions"), UiText.t("commission.progress") % [0, 1]], "两节都收起：只剩两行标题")
+	t.eq(slate.text(), "%s 1\n%s %s" % [UiText.t("hud.slate_status"), UiText.t("hud.slate_commissions"), UiText.t("commission.progress") % [0, 1]], "两节都收起：只剩两行标题")
 	t.check(GameSettings.from_dict(flow.settings.to_dict()).status_open == false, "收起存进设置文件读回来还是收着（下一局照旧）")
 	# 新的一块（下一局）照设置
 	var host2 := HudHost.new()
