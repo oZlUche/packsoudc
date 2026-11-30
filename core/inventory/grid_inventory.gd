@@ -813,6 +813,8 @@ func replace_bag_plan(victim_uid: int, bag: ItemInstance, payload: Dictionary, o
 	if not requires_bag or bag == null or bag.def == null or victim == null or not acts_as_bag(victim.def) \
 			or not acts_as_bag(bag.def) or not accepts(bag.def):
 		return failed
+	if lock_all or victim.is_pinned() or victim.is_stone():
+		return failed     # 包自己钉住了（随身之物、【基石】）：不被替换
 	var old_uids: Array[int] = contents_of(victim_uid)
 	old_uids.append_array(straddlers_of(victim_uid))
 	old_uids.sort()
@@ -877,6 +879,8 @@ func replace_bag_plan(victim_uid: int, bag: ItemInstance, payload: Dictionary, o
 			for c in cells:
 				taken[inst.origin + c] = true
 			kept.append(inst)
+		elif keeps(u):
+			return failed     # 11-30（作者）：锁住的（【基石】、扎根、随身之物）得原位留在新包上，留不下就不换
 		else:
 			fallen.append(inst)
 	return {"ok": true, "kept": kept, "fallen": fallen, "carried_fallen": carried_fallen}
