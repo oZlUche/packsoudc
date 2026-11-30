@@ -118,7 +118,7 @@ script = ExtResource("9_ojuna")
 axis = &"attack_speed"
 stacks = 5
 
-[sub_resource type="Resource" id="Resource_mlp7p"]
+[sub_resource type="Resource" id="Resource_no0ck"]
 script = ExtResource("11_08bf6")
 id = &"blood_rage"
 display_name = "血怒"
@@ -132,7 +132,7 @@ axes = Array[ExtResource("9_ojuna")]([SubResource("Resource_o4h3v"), SubResource
 [sub_resource type="Resource" id="Resource_lajpc"]
 script = ExtResource("12_ap6g5")
 target = 1
-buff = SubResource("Resource_mlp7p")
+buff = SubResource("Resource_no0ck")
 
 [sub_resource type="Resource" id="Resource_oanad"]
 script = ExtResource("15_lxfdk")

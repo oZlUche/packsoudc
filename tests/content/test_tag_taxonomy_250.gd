@@ -85,17 +85,17 @@ static func run_material_field(t: TestCase) -> void:
 
 
 static func run_anchor(t: TestCase) -> void:
-	t.begin("250 §6.2：带 faith:<神> 的就是信物（派生赐福版除外）；faith / faith_anchor 标签没了")
+	t.begin("250 §6.2：带 faith:<神> 的就归那位神（作者 2026-11-30 删了信物）；faith / faith_anchor 标签没了")
 	var db := _db()
-	for id in [&"charm_brute", &"tibia_violence", &"thorn_seed", &"blessed_longbow"]:
+	for id in [&"tibia_violence", &"thorn_seed", &"blessed_longbow"]:
 		var d := db.get_def(id)
-		t.check(d != null and d.is_anchor(), "%s 是信物" % id)
+		t.check(d != null and d.has_faith() and not d.is_blessed(), "%s 归神、不是派生赐福版" % id)
 	var knife := db.get_def(&"knife")
-	t.check(not knife.is_anchor() and not knife.has_faith(), "匕首不归神")
+	t.check(not knife.has_faith(), "匕首不归神")
 	var faiths := FaithDef.load_all()
 	Blessings.derive_all(db, faiths)
 	var blessed := db.get_def(Blessings.variant_id(&"knife", &"brute"))
-	t.check(blessed != null and blessed.has_faith() and blessed.is_blessed() and not blessed.is_anchor(), "赐福版带神的标签，但不是信物")
+	t.check(blessed != null and blessed.has_faith() and blessed.is_blessed(), "赐福版带神的标签")
 	t.check(blessed != null and not blessed.tags.has(&"faith") and not blessed.tags.has(&"blessed"), "赐福版不再挂 faith / blessed 标签")
 
 

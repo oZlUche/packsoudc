@@ -234,14 +234,14 @@ static func rarity_guarantee(rarity: int, rule: DropRule, items: ItemDatabase, c
 
 
 ## 319：额外奖励的合格道具（这个稀有度）：能随机出现（[method ItemDatabase.ids] 已拦掉红武、劣化版、券、不进随机来源、赐福版、铸牌、随身之物），
-## 再去掉包、金银、信物和不在白名单里的素材。id 升序
+## 再去掉包、金银、归神的手写道具和不在白名单里的素材。id 升序
 static func bounty_candidates(rule: DropRule, items: ItemDatabase, rarity: int) -> Array[StringName]:
 	var out: Array[StringName] = []
 	if rule == null or items == null:
 		return out
 	for id in items.ids():
 		var d := items.get_def(id)
-		if d == null or d.rarity != rarity or d.is_bag or d.is_bullion() or d.is_anchor():
+		if d == null or d.rarity != rarity or d.is_bag or d.is_bullion() or (d.has_faith() and not d.is_blessed()):     # 归神的手写道具（原来的信物）不进
 			continue
 		if d.tags.has(MATERIAL_TAG) and not rule.bounty_materials.has(id):
 			continue

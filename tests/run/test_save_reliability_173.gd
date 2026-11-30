@@ -102,7 +102,7 @@ static func run_prev_fallback(t: TestCase) -> void:
 
 
 static func run_reconcile_items(t: TestCase) -> void:
-	t.begin("173 · 内容对账：退役表三种处置（折钱 / 换件 / 丢掉）、查不到的默认折钱并报告、改过名的写成新名、state 键改名")
+	t.begin("173 · 内容对账：退役表三种处置（折钱 / 换件 / 丢掉）、查不到的默认折钱并报告、state 键改名")
 	var db := _db()
 	var report := SaveReport.new()
 	var sniper := _item(1, "sniper", [0, 0])
@@ -118,13 +118,13 @@ static func run_reconcile_items(t: TestCase) -> void:
 	var unknown := _item(4, "never_registered", [0, 0])
 	t.eq(SaveReconcile.item(unknown, db, report, "storage"), 0, "哪都查不到：按 0 折")
 	var renamed := _item(5, "strength_sigil", [0, 0])
-	SaveReconcile.item(renamed, db, report, "warehouse")
-	t.eq(String(renamed["def"]), "charm_brute", "改过名的写成新名")
+	t.eq(SaveReconcile.item(renamed, db, report, "warehouse"), 0, "作者 2026-11-30：力量的符号并进的蛮神护符也删了 —— 退役表写了丢掉")
+	t.eq(String(renamed["def"]), "", "清空")
 	var ids: Array = report.refunded.map(func(row): return String(row["id"]))
 	t.eq(ids, ["sniper", "never_registered"], "折钱的两件都有记录（查不到的也记）")
 	t.eq(report.refund_total(), 300, "合计")
 	t.eq(report.replaced.size(), 1, "换件有记录")
-	t.eq(report.dropped.size(), 1, "丢掉有记录")
+	t.eq(report.dropped.size(), 2, "丢掉有记录（old_trash、strength_sigil）")
 	var keyed := _item(6, "knife", [0, 0])
 	keyed["state"] = {"armor_left": 3, "other": 1}
 	SaveReconcile.item(keyed, db, null, "", IdAliases.RETIRED_ITEMS, {"armor_left": "block_left"})
@@ -284,7 +284,7 @@ static func run_frozen_run_v4(t: TestCase) -> void:
 
 
 static func run_real_saves(t: TestCase) -> void:
-	t.begin("173（待定 3 A）· 存档回归：tests/fixtures/saves/ 里每份都读得回来、没有丢掉的、折钱的和 expected.json 对得上")
+	t.begin("173（待定 3 A）· 存档回归：tests/fixtures/saves/ 里每份都读得回来、丢掉的和折钱的都和 expected.json 对得上")
 	var db := _db()
 	var dirs := DirAccess.get_directories_at(SAVES)
 	t.check(dirs.size() >= 1, "至少一份样本")
@@ -300,7 +300,11 @@ static func run_real_saves(t: TestCase) -> void:
 			var r := SaveReport.new()
 			var m := MetaSave.from_text(FileAccess.get_file_as_string(dir + "/meta.json"), db, null, [], r)
 			t.not_null(m, "%s/meta.json 读得回来" % name)
-			t.check(r.dropped.is_empty(), "%s/meta.json 没有丢掉的" % name)
+			var dropped: Array = r.dropped.map(func(row): return String(row["id"]))
+			dropped.sort()
+			var want_drop: Array = (expected.get("dropped", []) as Array).duplicate()
+			want_drop.sort()
+			t.eq(dropped, want_drop, "%s/meta.json 丢掉的和 expected.json 对得上" % name)
 			got.append_array(r.refunded.map(func(row): return String(row["id"])))
 			if m != null and expected.has("funds_after"):
 				t.eq(m.funds, int(expected["funds_after"]), "%s：折完的钱" % name)

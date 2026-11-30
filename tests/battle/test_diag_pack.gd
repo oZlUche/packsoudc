@@ -45,8 +45,8 @@ static func _scenarios(db: ItemDatabase) -> Array:
 	out.append(["普通武器", BattleCompiler.compile_board(_board(["longsword", "shortsword"], Vector2i(5, 5), db), CombatantBaseline.with_hp(100.0)), _foe(db)])
 	out.append(["状态伤害", BattleCompiler.compile_board(_board(["poisoned_knife", "bloodletter"], Vector2i(5, 5), db), CombatantBaseline.with_hp(100.0)), _foe(db)])
 	var faith := CompileInput.of(CombatantBaseline.with_hp(100.0))
-	faith.faith_tiers = {&"faith:brute": 3}
-	out.append(["信仰", BattleCompiler.compile(_board(["charm_brute", "battle_axe"], Vector2i(5, 5), db), faith), _foe(db)])
+	faith.faith = &"faith:brute"
+	out.append(["信仰", BattleCompiler.compile(_board(["tibia_violence", "battle_axe"], Vector2i(5, 5), db), faith), _foe(db)])
 	var meta := CompileInput.of(CombatantBaseline.with_hp(100.0))
 	meta.mods.append(StatModifier.make(&"damage", StatModifier.Mode.MULT, 20.0))
 	meta.axes[&"attack_speed"] = 1

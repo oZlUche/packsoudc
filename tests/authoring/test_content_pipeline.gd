@@ -472,8 +472,8 @@ static func run_registries_split(t: TestCase) -> void:
 	# 三张各自查自己的；合起来的三家都查得到
 	t.check(EffectRegistry.has_type(&"trigger", &"on_battle_start") and not EffectRegistry.has_type(&"run_module", &"safe"),
 		"战斗那张查得到扳机、查不到模块")
-	t.check(RunRegistry.has_type(&"run_module", &"safe") and RunRegistry.has_type(&"faith_perk", &"undying"), "一局那张查得到模块与 perk")
-	for pair in [[&"trigger", &"on_battle_start"], [&"loot_effect", &"extra_rolls"], [&"run_module", &"safe"], [&"faith_perk", &"undying"]]:
+	t.check(RunRegistry.has_type(&"run_module", &"safe") and RunRegistry.has_type(&"faith_perk", &"stat_mod"), "一局那张查得到模块与 perk")
+	for pair in [[&"trigger", &"on_battle_start"], [&"loot_effect", &"extra_rolls"], [&"run_module", &"safe"], [&"faith_perk", &"stat_mod"]]:
 		t.check(ContentRegistries.has_type(pair[0] as StringName, pair[1] as StringName), "合起来查得到 %s/%s" % pair)
 	t.not_null(ContentRegistries.instantiate(&"run_module", &"safe"), "合起来造得出一局的构件")
 	t.not_null(ContentRegistries.instantiate(&"trigger", &"on_battle_start"), "合起来造得出战斗的构件")

@@ -1,12 +1,12 @@
 ## 神明总表 `docs/gods.xlsx` ⇄ 信仰 JSON（104 七，作者定：这张表是信仰体系的核心配置）。
 ##
 ## 表里机器读的列（「人话」列不参与）：
-## - 神明总表：id、名称、代表概念 / 权柄、神话定位、阈值1～5、转化概率、每阶加 → `god`（名称（概念））、`description`（神话定位）、
-##   `thresholds`、`convert_chance`、`convert_per_tier`
+## - 神明总表：id、名称、代表概念 / 权柄、神话定位、转化概率 → `god`（名称（概念））、`description`（神话定位）、`convert_chance`
+##   （作者 2026-11-30 删了信力等级：阈值、每阶加两列跟着删了）
 ## - 信力行为：id、类型、参数（JSON）→ `deeds`
 ## - 献祭：id、条件（`tags: a / b`、`min_cells: 9`、`exact_grade: 2`、`has_stat: crit_chance`，用「；」并列）、倍率、per_cell → `offerings`
 ##   （「收什么（人话）」不进 JSON：界面上的一句由 [method OfferingRule.describe] 按字段拼，104 第十节）
-## - 等级效果：id、级、构件、参数（JSON）→ `perks`（`note` 不在表里，同一位置同一构件的沿用 JSON 原有的）
+## - 神赐效果：id、构件、参数（JSON）→ `perks`（2026-11-30 起没有「级」：奉神即全部生效）（`note` 不在表里，同一位置同一构件的沿用 JSON 原有的）
 ##
 ## **只覆盖这些字段**，其余（名字、英文名、阵营、赐福模板……）原样保留；某位神在一张表里一行带类型的都没有，那一项也原样保留。
 ## 生成 → [method apply]；导入再导出一遍（[method normalized]）得到和仓库里一样格式的 JSON —— 默认值不写，所以表里写了默认值也对得上。
@@ -19,10 +19,10 @@ const PATH := "res://docs/gods.xlsx"
 const SHEET_GODS := "神明总表"
 const SHEET_DEEDS := "信力行为"
 const SHEET_OFFERINGS := "献祭"
-const SHEET_PERKS := "等级效果"
+const SHEET_PERKS := "神赐效果"
 
 
-## 表里每位神的字段：id → {god, description, thresholds, convert_chance, convert_per_tier, deeds?, offerings?, perks?}。
+## 表里每位神的字段：id → {god, description, convert_chance, deeds?, offerings?, perks?}。
 ## 出错的写进 [param problems]
 static func fields(sheets: Dictionary, problems: Array[String] = []) -> Dictionary:
 	var out := {}
@@ -36,16 +36,9 @@ static func fields(sheets: Dictionary, problems: Array[String] = []) -> Dictiona
 		var concept := XlsxReader.cell_text(row.get("代表概念 / 权柄", "")).strip_edges()
 		f["god"] = name if concept == "" or concept == "暂不引入" else "%s（%s）" % [name, concept]
 		f["description"] = XlsxReader.cell_text(row.get("神话定位", "")).strip_edges()
-		var th: Array = []
-		for i in range(1, 6):
-			var v: Variant = row.get("阈值%d" % i, null)
-			if v is float or v is int:
-				th.append(int(v))
-		f["thresholds"] = th
-		for pair in [["转化概率", "convert_chance"], ["每阶加", "convert_per_tier"]]:
-			var v: Variant = row.get(pair[0], null)
-			if v is float or v is int:
-				f[pair[1]] = float(v)
+		var v: Variant = row.get("转化概率", null)
+		if v is float or v is int:
+			f["convert_chance"] = float(v)
 		out[id] = f
 	for row in XlsxReader.rows_as_dicts(sheets, SHEET_DEEDS, PATH, problems):
 		var id := XlsxReader.cell_text(row.get("id", "")).strip_edges()
@@ -71,11 +64,8 @@ static func fields(sheets: Dictionary, problems: Array[String] = []) -> Dictiona
 		var type := XlsxReader.cell_text(row.get("构件（type）", "")).strip_edges()
 		if not out.has(id) or type == "" or type.begins_with("（"):
 			continue     # 「（道具）」= 功能在道具上，不是信仰级效果
-		var entry := XlsxReader.json_cell(row.get("参数（JSON，其余字段）", null), "%s/%s 的等级效果参数" % [SHEET_PERKS, id], problems)
+		var entry := XlsxReader.json_cell(row.get("参数（JSON，其余字段）", null), "%s/%s 的神赐效果参数" % [SHEET_PERKS, id], problems)
 		entry["type"] = type
-		var tier: Variant = row.get("级", null)
-		if (tier is float or tier is int) and int(tier) != 1:
-			entry["tier"] = int(tier)
 		_push(out[id], "perks", entry)
 	return out
 
@@ -83,7 +73,7 @@ static func fields(sheets: Dictionary, problems: Array[String] = []) -> Dictiona
 ## 把表里的字段盖到一份信仰 JSON 上（不改原字典）
 static func apply(json: Dictionary, f: Dictionary) -> Dictionary:
 	var out := json.duplicate(true)
-	for key in ["god", "description", "thresholds", "convert_chance", "convert_per_tier", "deeds", "offerings"]:
+	for key in ["god", "description", "convert_chance", "deeds", "offerings"]:
 		if f.has(key):
 			out[key] = (f[key] as Variant) if not (f[key] is Array) else (f[key] as Array).duplicate(true)
 	if f.has("perks"):
