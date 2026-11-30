@@ -75,4 +75,6 @@ static func run_market_level_one(t: TestCase) -> void:
 		for id in r.inputs:
 			t.check(on_shelf.has(StringName(String(id))), "%s 的料 %s 1 级就买得到" % [r.id, id])
 	var formal := Market.load_rules()
-	t.check(not Market.catalogue(formal, db, Market.stall(&"goods"), 1).has(&"hardwood_plank"), "正式版 1 级照样按稀有度上限：不摆绿色的硬木板")
+	var formal1 := Market.catalogue(formal, db, Market.stall(&"goods"), 1)
+	t.check(formal1.has(&"hardwood_plank"), "作者 2026-11-30：正式版杂货铺 1 级也常备硬木板（基础配方的料）")
+	t.check(not formal1.has(&"steel_ingot"), "正式版 1 级其余照样按稀有度上限：不摆钢锭")
