@@ -55,18 +55,23 @@ bag = &"studded_satchel"
 [sub_resource type="Resource" id="Resource_0f6ox"]
 script = ExtResource("1_g01c4")
 bag = &"rune_pouch"
-weight = 0.8
+weight = 0.15
 
 [sub_resource type="Resource" id="Resource_jkh4e"]
 script = ExtResource("1_g01c4")
-bag = &"hunting_bag"
+bag = &"etched_rune_bag"
+weight = 0.8
 
 [sub_resource type="Resource" id="Resource_1uxcj"]
+script = ExtResource("1_g01c4")
+bag = &"hunting_bag"
+
+[sub_resource type="Resource" id="Resource_2e3v3"]
 script = ExtResource("1_g01c4")
 bag = &"treasure_satchel"
 weight = 0.4
 
-[sub_resource type="Resource" id="Resource_2e3v3"]
+[sub_resource type="Resource" id="Resource_yb57n"]
 script = ExtResource("1_g01c4")
 bag = &"war_pack"
 weight = 0.15
@@ -75,4 +80,4 @@ weight = 0.15
 script = ExtResource("2_ta6pu")
 id = &"standard"
 display_name = "标准包池"
-entries = Array[ExtResource("1_g01c4")]([SubResource("Resource_anfyw"), SubResource("Resource_2ywnn"), SubResource("Resource_8iqgh"), SubResource("Resource_uwrw0"), SubResource("Resource_jf5fq"), SubResource("Resource_ybrc8"), SubResource("Resource_d0q00"), SubResource("Resource_t88oo"), SubResource("Resource_tao06"), SubResource("Resource_v2ub7"), SubResource("Resource_0f6ox"), SubResource("Resource_jkh4e"), SubResource("Resource_1uxcj"), SubResource("Resource_2e3v3")])
+entries = Array[ExtResource("1_g01c4")]([SubResource("Resource_anfyw"), SubResource("Resource_2ywnn"), SubResource("Resource_8iqgh"), SubResource("Resource_uwrw0"), SubResource("Resource_jf5fq"), SubResource("Resource_ybrc8"), SubResource("Resource_d0q00"), SubResource("Resource_t88oo"), SubResource("Resource_tao06"), SubResource("Resource_v2ub7"), SubResource("Resource_0f6ox"), SubResource("Resource_jkh4e"), SubResource("Resource_1uxcj"), SubResource("Resource_2e3v3"), SubResource("Resource_yb57n")])

@@ -438,6 +438,7 @@
 | 417 | [武器悬浮窗重排：调研与三版样张（A 刻度格 / B 两列战表 / C 卡面）](417-weapon-tooltip-layout.md) | 作者 11-28 选 B（耐力「每次」+ 每秒伤害），落实规格，待落实 |
 | 418 | [Windows 一键无界面导出](418-windows-headless-export.md) | 工具 · Windows 导出 | 完成 |
 | 420 | [删掉信力等级与信物设计](420-remove-faith-ranks-and-anchors.md) | 已落实（作者 11-30）：437 件赐福道具改成奉神即生效、休眠留基础层；六枚护符与无名祭坛删掉，老档读到丢掉 |
+| 421 | [符文囊升传说，新增弱化版「刻符布袋」](421-rune-pouch-legendary-and-etched-bag.md) | 已落实（作者直接要求，按推荐默认值） |
 
 ## 竞品与市场调查
 

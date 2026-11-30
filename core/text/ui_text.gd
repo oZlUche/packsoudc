@@ -380,6 +380,7 @@ const TEXT := {
 	"tip.slot_receive": {"zh": "受益槽", "en": "Receive slot"},
 	"tip.slot_load": {"zh": "装载槽", "en": "Crystal socket"},
 	"tip.bag_wear_free": {"zh": "里面的魔晶石不耗耐久", "en": "Crystals inside don't lose Durability"},
+	"tip.bag_wear_save": {"zh": "里面的魔晶石有 %d%% 几率不耗耐久", "en": "Crystals inside have a %d%% chance not to lose Durability"},
 	"tip.bag_value": {"zh": "里面的东西卖价 %s%d%%", "en": "Items inside sell for %s%d%%"},
 	"tip.bag_weight_half": {"zh": "里面的东西负重减半", "en": "Items inside weigh half as much"},
 	"tip.bag_weight": {"zh": "里面的东西负重 ×%s", "en": "Items inside weigh ×%s"},
