@@ -18,8 +18,8 @@ const PLATE_GAP := 12.0
 const PLATE := Color("efe6d2")
 const PLATE_OFF := Color("cfc8b6")
 const INK := Color("2e2219")
-const INK_OFF := Color("8a8378")
-const NAME_SIZE := 15
+const INK_OFF := Color("5a5145")
+const NAME_SIZE := 20
 const SELECT := Color("d4401c")
 const SELECT_W := 3.0
 ## 压灰的道具图
@@ -94,7 +94,7 @@ func is_blank() -> bool:
 ## 名牌那块（自己坐标）
 func plate_rect() -> Rect2:
 	var w := maxf(24.0, size.x - PLATE_INSET * _k)
-	var h := PLATE_H * _k
+	var h := minf(maxf(PLATE_H * _k, size.y - 2.0 * PLATE_GAP * _k), UiPalette.cjk_font_bold().get_height(UiTheme.sz(NAME_SIZE)) * 2.0 + 8.0)
 	return Rect2(Vector2((size.x - w) * 0.5, size.y - PLATE_GAP * _k - h), Vector2(w, h))
 
 
@@ -149,8 +149,19 @@ func _draw() -> void:
 	draw_rect(pr.grow(-0.5), INK, false, 1.0)
 	var f := UiPalette.cjk_font_bold()
 	var room := pr.size.x - 8.0 * _k
-	var fs := TextFit.size_for(f, title, maxi(11, roundi(NAME_SIZE * _k)), room, 9)     # 长名字先缩字（英文名不截断）
-	var y := pr.get_center().y + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5
-	draw_string(f, Vector2(pr.position.x + 4.0 * _k, y), title, HORIZONTAL_ALIGNMENT_CENTER, room, fs, INK if lit else INK_OFF)
+	var caption := name_paragraph(room)
+	caption.draw(get_canvas_item(), Vector2(pr.position.x + 4.0 * _k, pr.get_center().y - caption.get_size().y * 0.5), INK if lit else INK_OFF)
 	if selected:
 		draw_rect(Rect2(Vector2.ZERO, size).grow(-SELECT_W * 0.5), SELECT, false, SELECT_W)
+
+
+## 最多两行，长名称省略后由已有全文提示补全；字号不随场景缩回小字。
+func name_paragraph(width: float) -> TextParagraph:
+	var paragraph := TextParagraph.new()
+	paragraph.width = maxf(1.0, width)
+	paragraph.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	paragraph.max_lines_visible = 2
+	paragraph.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	paragraph.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	paragraph.add_string(title, UiPalette.cjk_font_bold(), UiTheme.sz(NAME_SIZE))
+	return paragraph

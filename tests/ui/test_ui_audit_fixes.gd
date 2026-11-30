@@ -159,6 +159,9 @@ static func frame_record_text(t: TestCase, root: Window) -> void:
 
 static func frame_settings_remake(t: TestCase, root: Window) -> void:
 	t.begin("UI audit · text-size changes rebuild explicit fonts while preserving base session selection")
+	var keep_settings := GameSettings.new()
+	keep_settings.text_size = UiTheme.text_size
+	keep_settings.bg_theme = UiPalette.bg_theme
 	var f := Support._flow()
 	f.settings = GameSettings.new()
 	preload("res://tests/run/flow_support.gd").pass_tutorials(f)
@@ -169,7 +172,10 @@ static func frame_settings_remake(t: TestCase, root: Window) -> void:
 	screen.remake_requested.connect(func(payload: Dictionary): payloads.append(payload))
 	screen.toggle_system_menu()
 	screen.system_settings()
-	f.settings.text_size = &"large" if f.settings.text_size != &"large" else &"medium"
+	var settings = screen._sys_settings
+	var guard: Node = settings.get_node("ModalFocus")
+	settings.set_text_size(&"large" if f.settings.text_size != &"large" else &"medium")
+	t.eq(settings.get_node_or_null("ModalFocus"), guard, "settings content rebuild retains its modal focus guard")
 	screen.close_system_settings()
 	t.eq(payloads.size(), 1, "changed explicit font size requests exactly one reconstruction")
 	if not payloads.is_empty():
@@ -179,3 +185,18 @@ static func frame_settings_remake(t: TestCase, root: Window) -> void:
 	root.remove_child(screen)
 	screen.free()
 	Support._cleanup()
+	UiPalette.apply(keep_settings)
+
+
+static func frame_recipe_caption(t: TestCase, root: Window) -> void:
+	t.begin("UI audit · recipe names wrap at readable size and disabled names retain contrast")
+	var cell := RecipeCell.make(&"test", null, "Moonblessed Silver Longsword", Vector2(170, 170), 0.55)
+	root.add_child(cell)
+	cell.size = Vector2(170, 170)
+	var plate := cell.plate_rect()
+	var paragraph := cell.name_paragraph(plate.size.x - 8.0 * cell._k)
+	t.check(paragraph.get_size().y <= plate.size.y, "two-line caption stays within name plate")
+	t.check(cell.art_rect().end.y < plate.position.y, "caption does not overlap item art")
+	t.check(UiTheme.contrast(RecipeCell.INK_OFF, RecipeCell.PLATE_OFF) >= 4.5, "disabled recipe name remains readable")
+	root.remove_child(cell)
+	cell.free()

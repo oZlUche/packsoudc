@@ -42,25 +42,23 @@ func check() -> void:
 				for page in ["nursery", "warehouse", "alchemy"]:
 					screen.show_tab(page)
 					await settle()
-					screen.layout()
-					await settle()
-					var viewport: Rect2 = screen.get_global_rect()
-					var board: Rect2 = screen.shelf().view.get_global_rect()
-					var frame: Rect2 = screen._shelf_frame.get_global_rect()
-					var row := {"resolution": [resolution.x, resolution.y], "language": language, "tier": String(tier), "page": page,
-						"viewport": rect(viewport), "warehouse": rect(board), "frame": rect(frame), "navigation_width": screen.navigation_width(),
-						"cell": screen.shelf().view.cell_px, "inside": viewport.grow(1.0).encloses(frame)}
-					if not row["inside"]:
-						failures.append("%s %s %s %s: warehouse outside viewport" % [resolution, language, tier, page])
 					if page == "nursery":
-						var nursery = screen.nursery_panel()
-						row["nursery_minimum"] = nursery.get_combined_minimum_size().x
-						row["middle_budget"] = screen.middle_width(viewport.size)
-						row["slip_columns"] = nursery._slips.columns
-						row["field"] = rect(nursery.field_view.get_global_rect())
-						if nursery.get_combined_minimum_size().x > screen.middle_width(viewport.size) + 1.0:
-							failures.append("%s %s %s: nursery minimum exceeds budget" % [resolution, language, tier])
-					results.append(row)
+						var panel = screen.nursery_panel()
+						for plot in f.meta.nursery.fields.size():
+							panel.show_plot(plot)
+							for group in panel.groups():
+								panel.show_group(group)
+								await settle()
+								screen.layout()
+								await settle()
+								var row := snapshot(screen, resolution, language, tier, page)
+								row["plot"] = plot
+								row["crop_group"] = String(group)
+								results.append(row)
+					else:
+						screen.layout()
+						await settle()
+						results.append(snapshot(screen, resolution, language, tier, page))
 				root.remove_child(screen)
 				screen.free()
 				await settle()
@@ -75,3 +73,23 @@ func check() -> void:
 
 func rect(value: Rect2) -> Array:
 	return [value.position.x, value.position.y, value.size.x, value.size.y]
+
+
+func snapshot(screen, resolution: Vector2i, language: String, tier: StringName, page: String) -> Dictionary:
+	var viewport: Rect2 = screen.get_global_rect()
+	var board: Rect2 = screen.shelf().view.get_global_rect()
+	var frame: Rect2 = screen._shelf_frame.get_global_rect()
+	var row := {"resolution": [resolution.x, resolution.y], "language": language, "tier": String(tier), "page": page,
+		"viewport": rect(viewport), "warehouse": rect(board), "frame": rect(frame), "navigation_width": screen.navigation_width(),
+		"cell": screen.shelf().view.cell_px, "inside": viewport.grow(1.0).encloses(frame)}
+	if not row["inside"]:
+		failures.append("%s %s %s %s: warehouse outside viewport" % [resolution, language, tier, page])
+	if page == "nursery":
+		var nursery = screen.nursery_panel()
+		row["nursery_minimum"] = nursery.get_combined_minimum_size().x
+		row["middle_budget"] = screen.middle_width(viewport.size)
+		row["slip_columns"] = nursery._slips.columns
+		row["field"] = rect(nursery.field_view.get_global_rect())
+		if nursery.get_combined_minimum_size().x > screen.middle_width(viewport.size) + 1.0:
+			failures.append("%s %s %s: nursery minimum exceeds budget" % [resolution, language, tier])
+	return row

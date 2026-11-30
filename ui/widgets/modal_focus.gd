@@ -39,7 +39,9 @@ func _controls(node: Node, out: Array[Control]) -> void:
 				c.focus_mode = Control.FOCUS_ALL
 				var style := StyleBoxFlat.new()
 				style.bg_color = Color.TRANSPARENT
-				style.border_color = Color("806011") if UiTheme.tone_at(c) == UiTheme.TONE_LIGHT else Color("ffe08a")
+				style.border_color = Color("ffe08a")
+				style.shadow_color = Color(0, 0, 0, 0.9)
+				style.shadow_size = 2
 				style.set_border_width_all(3)
 				c.add_theme_stylebox_override("focus", style)
 			if c.focus_mode == Control.FOCUS_ALL and not (c is BaseButton and (c as BaseButton).disabled):
