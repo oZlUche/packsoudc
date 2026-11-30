@@ -173,9 +173,24 @@ static func frame_battle_intro(t: TestCase, root: Window) -> void:
 	flow.begin(ch, kit, int(found["seed"]), [] as Array[int], null)
 	var map = game.base()
 	map.pick_spawn(int(found["entry"]))
+	var lv := LevelModule.of(flow.run)
+	Support.skip_opening_pick(map, flow.run)     # 开局那次质变不在这儿看
+	if lv != null:
+		lv.gain(float(lv.progress().y) / lv.mult() + 0.5, &"test")     # 作者 11-30：走进这一点时欠着一次升级
 	map.step(int(found["next"]))
+	if lv != null:
+		map._arrive_pending = lv.pending() - 1     # 当作这一步走进更深一环升的级
 	t.check(game.overlay() == null and not game.held_screen().is_empty(), "作者 11-28：棋子还在跳，战前屏等它落地")
+	t.check(not map.level_pick_open(), "作者 11-30：跳的时候不弹升级")
 	map._view.finish_hop()
+	t.check(map._view.settling() and game.overlay() == null and not map.level_pick_open(), "作者 11-30：落地那一下还在弹：都不开")
+	map._view.finish_land()
+	if lv != null:
+		t.check(map.level_pick_open(), "作者 11-30：站定了先弹升级选牌")
+		t.check(game.overlay() == null and not game.held_screen().is_empty(), "选牌没完：战前屏接着等")
+		t.check(not game._try_release(), "选牌开着：不开节点")
+		map.close_level_pick()
+	t.check(game._try_release() or game.overlay() != null, "选完（收起）才开这个点")
 	var pre = game.overlay()
 	t.check(pre != null and pre.screen == GameFlow.Screen.PREBATTLE, "到了战前准备")
 	if pre == null or pre.screen != GameFlow.Screen.PREBATTLE:
