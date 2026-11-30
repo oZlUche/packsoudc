@@ -35,7 +35,7 @@ static func frame_scroll_geometry(t: TestCase, root: Window) -> void:
 
 
 static func frame_layer(t: TestCase, root: Window) -> void:
-	t.begin("226 批一 · 告示层：一句一卷往下叠、最多两卷、同一句只重置时间；3 秒（要紧 5 秒）收卷；没有导演时屏自己挂一层；节点屏的回话都上卷")
+	t.begin("226 批一 · 告示层：一句一卷往下叠、最多两卷（多的排队，11-30）、同一句只重置时间；3 秒（要紧 5 秒）收卷；没有导演时屏自己挂一层；节点屏的回话都上卷")
 	var layer := NoticeLayer.new()
 	root.add_child(layer)
 	layer.push("一")
@@ -45,12 +45,35 @@ static func frame_layer(t: TestCase, root: Window) -> void:
 	layer.push("一")
 	t.eq(layer.lines().size(), 2, "同一句不再加一卷")
 	layer.push("三")
-	t.eq(layer.lines(), ["二", "三"] as Array[String], "第三句挤掉最老的")
+	t.eq(layer.lines(), ["一", "二"] as Array[String], "11-30 逐条：第三句不挤掉谁，先排队")
+	t.eq(layer.pending(), ["三"] as Array[String], "排着队的是第三句")
+	layer.step(NoticeLayer.HURRY_SEC + 0.1)
+	t.eq(layer.lines(), ["二", "三"] as Array[String], "有人排队：最老那卷挂满 1 秒就收，第三句顶上来")
 	layer.step(3.5)
 	t.eq(layer.lines(), ["二"] as Array[String], "普通的 3 秒收卷，要紧的还在")
 	layer.step(2.0)
 	t.check(layer.lines().is_empty(), "要紧的 5 秒也收了")
 	layer.queue_free()
+
+	# 11-30（作者截图：「苦劳：得到 113 金钱」「基石：……」挤在一卷里）：一句里带换行的拆成一行一卷，逐条显示
+	var multi := NoticeLayer.new()
+	root.add_child(multi)
+	multi.push("甲\n乙\n丙")
+	t.eq(multi.lines(), ["甲", "乙"] as Array[String], "三行拆成三卷：先挂两卷")
+	t.eq(multi.pending(), ["丙"] as Array[String], "第三行排队")
+	for sc in multi.scrolls():
+		t.check(not sc.label().text.contains("\n"), "一卷只写一行（%s）" % sc.label().text)
+	multi.step(NoticeLayer.HURRY_SEC + 0.1)
+	t.eq(multi.lines(), ["乙", "丙"] as Array[String], "第一行收了，第三行顶上来")
+	t.eq(NoticeLayer.history()[0]["text"], "丙", "最近记录也一行一条")
+	multi.clear()
+	t.check(multi.lines().is_empty() and multi.pending().is_empty(), "收掉全部连排队的一起清")
+	multi.motion = true
+	multi.push("子\n丑")
+	t.eq(multi.lines(), ["子"] as Array[String], "动效开着：一齐来的两句先开一卷")
+	multi.step(NoticeLayer.STAGGER_SEC + 0.05)
+	t.eq(multi.lines(), ["子", "丑"] as Array[String], "隔一小会儿第二卷再展开")
+	multi.queue_free()
 
 	var c = NodeScreens._content()
 	var f := Support.flow(c, "n226")
