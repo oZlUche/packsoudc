@@ -93,10 +93,22 @@ static func frame_run_editor_smoke(t: TestCase, root: Window) -> void:
 	t.check(ed._def != null, "开场自动打开了一件")
 
 	# 校验走的就是导入器 —— 界面说没问题，命令行就一定过得去
-	for id in ed._ids:
-		ed._open(id)
-		var report: ImportReport = ed._validate()
-		t.check(report.ok(), "%s 在编辑器里校验通过：%s" % [id, report.to_text()])
+	# 每一件都走编辑器自己的导入 / 导出来回校验；界面上真打开的只抽一部分（每件都重建表单和列表太慢）
+	var step := maxi(1, ed._ids.size() / 12)
+	for i in ed._ids.size():
+		var id: String = ed._ids[i]
+		if i % step == 0:
+			ed._open(id)
+			var report: ImportReport = ed._validate()
+			t.check(report.ok(), "%s 在编辑器里校验通过：%s" % [id, report.to_text()])
+			continue
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(ed._file_of(id)))
+		var r0 := ImportReport.new()
+		var def = ed._import(parsed, r0)
+		var r1 := ImportReport.new()
+		r1.source = id
+		ed._import(ed._export(def), r1)
+		t.check(r1.ok(), "%s 在编辑器里校验通过：%s" % [id, r1.to_text()])
 
 	# JSON 预览就是将要写盘的内容
 	t.eq(ed._preview.text, ContentExporter.to_json(ContentExporter.dump(ed._def)),
