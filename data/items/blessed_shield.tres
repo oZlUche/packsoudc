@@ -25,7 +25,7 @@ script = ExtResource("7_ln6vm")
 axis = &"block"
 stacks = 8
 
-[sub_resource type="Resource" id="Resource_osobw"]
+[sub_resource type="Resource" id="Resource_iibkp"]
 script = ExtResource("8_pn5eu")
 id = &"deflect"
 display_name = "弹开"
@@ -39,7 +39,7 @@ axes = Array[ExtResource("7_ln6vm")]([SubResource("Resource_ru1w3")])
 [sub_resource type="Resource" id="Resource_u8eqt"]
 script = ExtResource("9_y2exc")
 target = 1
-buff = SubResource("Resource_osobw")
+buff = SubResource("Resource_iibkp")
 
 [sub_resource type="Resource" id="Resource_kci6v"]
 script = ExtResource("10_m2fkp")
@@ -64,10 +64,6 @@ stat = &"block"
 amount = 4.0
 
 [sub_resource type="Resource" id="Resource_74w5y"]
-script = ExtResource("13_hpahx")
-mods = Array[ExtResource("2_4jajr")]([SubResource("Resource_ir1jj")])
-
-[sub_resource type="Resource" id="Resource_qo1rn"]
 script = ExtResource("4_o32o2")
 metadata/part_ref = &"always"
 
@@ -76,7 +72,7 @@ script = ExtResource("7_ln6vm")
 axis = &"block"
 stacks = 4
 
-[sub_resource type="Resource" id="Resource_3xi62"]
+[sub_resource type="Resource" id="Resource_1y807"]
 script = ExtResource("8_pn5eu")
 id = &"deflect_long"
 display_name = "久弹"
@@ -87,31 +83,31 @@ stackable = false
 duration_sec = 8.0
 axes = Array[ExtResource("7_ln6vm")]([SubResource("Resource_l284u")])
 
-[sub_resource type="Resource" id="Resource_hpfcm"]
+[sub_resource type="Resource" id="Resource_qo1rn"]
 script = ExtResource("9_y2exc")
 target = 1
-buff = SubResource("Resource_3xi62")
+buff = SubResource("Resource_1y807")
 
-[sub_resource type="Resource" id="Resource_euv75"]
+[sub_resource type="Resource" id="Resource_hpfcm"]
 script = ExtResource("10_m2fkp")
 metadata/part_ref = &"on_battle_start"
 
-[sub_resource type="Resource" id="Resource_tuaju"]
+[sub_resource type="Resource" id="Resource_euv75"]
 script = ExtResource("3_ppj1f")
-trigger = SubResource("Resource_euv75")
-cadence = SubResource("Resource_qo1rn")
-effects = Array[ExtResource("6_i8p28")]([SubResource("Resource_hpfcm")])
+trigger = SubResource("Resource_hpfcm")
+cadence = SubResource("Resource_74w5y")
+effects = Array[ExtResource("6_i8p28")]([SubResource("Resource_qo1rn")])
 
-[sub_resource type="Resource" id="Resource_dgkn5"]
+[sub_resource type="Resource" id="Resource_tuaju"]
 script = ExtResource("13_hpahx")
-tier = 2
-rules = Array[ExtResource("3_ppj1f")]([SubResource("Resource_tuaju")])
+mods = Array[ExtResource("2_4jajr")]([SubResource("Resource_ir1jj")])
+rules = Array[ExtResource("3_ppj1f")]([SubResource("Resource_euv75")])
 note = "弹开更久"
 notes = {
 "en": "Deflects for longer"
 }
 
-[sub_resource type="Resource" id="Resource_rh8uo"]
+[sub_resource type="Resource" id="Resource_dgkn5"]
 script = ExtResource("15_vi1ei")
 cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2), Vector2i(1, 3)])
 
@@ -125,10 +121,10 @@ display_names = {
 descriptions = {
 "en": ""
 }
-shape = SubResource("Resource_rh8uo")
+shape = SubResource("Resource_dgkn5")
 rarity = 3
 weight = 6
 tags = Array[StringName]([&"shield", &"faith:skill"])
 material = "metal"
-faith_bonuses = Array[ExtResource("13_hpahx")]([SubResource("Resource_74w5y"), SubResource("Resource_dgkn5")])
+faith_bonuses = Array[ExtResource("13_hpahx")]([SubResource("Resource_tuaju")])
 combat = SubResource("Resource_2jowl")

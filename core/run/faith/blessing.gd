@@ -1,6 +1,6 @@
 ## 赐福模板（095，作者定）：写在信仰上 —— 哪些道具能被这位神赐福、赐福版长什么样。
 ## 导入 / 加载时按它**派生**真实的道具定义（id = `<原 id>_<神 id>`，名字加前缀，标签加 `faith` / `faith:<神>` / `blessed`，
-## 稀有度 +rarity_up，价值 ×value_mult，按阶 / 激活 / 按信力的功能来自 [member faith_bonuses]）。赐福版不能激活信仰（只有信物能）
+## 稀有度 +rarity_up，价值 ×value_mult，赐福效果来自 [member faith_bonuses]）。作者 2026-11-30：休眠时只停赐福这一层，原物品的效果照常（[method FaithState.keeps_base_layer]）
 class_name Blessing
 extends Resource
 
@@ -17,7 +17,7 @@ extends Resource
 @export var add_tags: Array[StringName] = []
 @export var rarity_up: int = 1
 @export var value_mult: float = 1.5
-## 赐福版的功能（mode：tier 按阶 / active 激活即 / scaled 按信力）
+## 赐福版的功能（奉着这位神就生效，作者 2026-11-30 起不分阶）
 @export var faith_bonuses: Array[FaithBonus] = []
 
 
