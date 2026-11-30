@@ -1,0 +1,99 @@
+{
+  "method": "WCAG 2.x relative sRGB luminance; source full-intensity foreground, flat interior background; anti-aliased edge pixels excluded",
+  "new_tip_screenshot": "accepted-deep-tooltip-last-column.png",
+  "sample_region": [
+    866,
+    291,
+    1224,
+    545
+  ],
+  "dominant_colors": [
+    [
+      [
+        23,
+        26,
+        33
+      ],
+      54693
+    ],
+    [
+      [
+        22,
+        25,
+        32
+      ],
+      421
+    ],
+    [
+      [
+        24,
+        27,
+        34
+      ],
+      399
+    ]
+  ],
+  "checks": [
+    {
+      "foreground": "5598e6",
+      "background": "3f3c35",
+      "purpose": "rare item body",
+      "ratio": 3.6772,
+      "normal_text_4_5": false
+    },
+    {
+      "foreground": "5598e6",
+      "background": "171a21",
+      "purpose": "rare item body",
+      "ratio": 5.8203,
+      "normal_text_4_5": true
+    },
+    {
+      "foreground": "5fa85f",
+      "background": "3f3c35",
+      "purpose": "uncommon item body",
+      "ratio": 3.7991,
+      "normal_text_4_5": false
+    },
+    {
+      "foreground": "5fa85f",
+      "background": "171a21",
+      "purpose": "uncommon item body",
+      "ratio": 6.0132,
+      "normal_text_4_5": true
+    },
+    {
+      "foreground": "fa8a86",
+      "background": "3f3c35",
+      "purpose": "HP/danger",
+      "ratio": 4.7375,
+      "normal_text_4_5": true
+    },
+    {
+      "foreground": "fa8a86",
+      "background": "171a21",
+      "purpose": "HP/danger",
+      "ratio": 7.4986,
+      "normal_text_4_5": true
+    },
+    {
+      "foreground": "fa8a86",
+      "background": "171a20",
+      "purpose": "HP/danger palette bounds",
+      "ratio": 7.5055
+    },
+    {
+      "foreground": "fa8a86",
+      "background": "3a3f48",
+      "purpose": "HP/danger palette bounds",
+      "ratio": 4.5576
+    },
+    {
+      "foreground": "5a5145",
+      "background": "cfc8b6",
+      "purpose": "disabled recipe label",
+      "ratio": 4.6671
+    }
+  ],
+  "limits": "Targeted colors only; does not certify all game colors, gradients, disabled controls or every foreground/background combination."
+}

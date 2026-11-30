@@ -594,11 +594,11 @@ func _build_rest_summary() -> void:
 	panel.name = "RestSummary"
 	panel.theme_type_variation = UiTheme.PANEL_TOOLTIP
 	panel.set_meta(&"tone", UiTheme.TONE_DARK)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	panel.offset_left = 24.0
-	panel.offset_right = 624.0
-	panel.offset_top = -230.0
-	panel.offset_bottom = -84.0
+	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	panel.offset_left = -624.0
+	panel.offset_right = -24.0
+	panel.offset_top = 36.0
+	panel.offset_bottom = 182.0
 	var scroll := UiTheme.vscroll()
 	panel.add_child(scroll)
 	scroll.add_child(UiTheme.make_wrapped("\n".join(lines), 20, UiPalette.FG, 540))
