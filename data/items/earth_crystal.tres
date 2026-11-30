@@ -22,7 +22,7 @@ descriptions = {
 }
 shape = SubResource("Resource_08fec")
 value = 5
-weight = 5
+weight = 1
 stackable = true
 tags = Array[StringName]([&"valuable", &"magic", &"no_random_source"])
 material = "stone"

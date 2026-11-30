@@ -286,12 +286,12 @@ static func run_batch_three(t: TestCase) -> void:
 		run.dispose()
 		return
 	var home := _home(run, c)
-	t.eq([c.stack_count(), ItemValue.of_instance(c), ItemWeight.of_in(c, home)], [n, 5 * n, 5 * n], "一个价值 5、重量 5，一摞乘个数")
+	t.eq([c.stack_count(), ItemValue.of_instance(c), ItemWeight.of_in(c, home)], [n, 5 * n, n], "一个价值 5、重量 1，一摞乘个数")
 	t.check(not EarthHeavenPerk.can_compress(run, c), "结晶不能再压")
 	# 提炼
 	lv.taken["god_earth_refine"] = 1
 	EarthHeavenPerk.on_pick(lv, &"god_earth_refine")
-	t.eq([ItemValue.of_instance(c), ItemWeight.of_in(c, home)], [6 * n, 6 * n], "提炼：每个价值、重量 +1")
+	t.eq([ItemValue.of_instance(c), ItemWeight.of_in(c, home)], [6 * n, 2 * n], "提炼：每个价值、重量 +1")
 	# 叠
 	var more := EarthHeavenPerk.compress(run, [ItemInstance.create(src.def)])
 	var more_home := _home(run, more)
