@@ -756,12 +756,10 @@ func _replaceable_bag(inv: GridInventory, origin: Vector2i) -> int:
 			pressed.append(item)
 	if victim == GridInventory.EMPTY_UID:
 		return GridInventory.EMPTY_UID
-	if inv.is_locked(victim):
-		return GridInventory.EMPTY_UID     # 207：钉住的包不被替换
+	# 11-30（作者）：包里有锁住的（【基石】、扎根、随身之物）也能换 —— 只要新包按原位容得下它们，
+	# 它们留在原位转到新包上；容不下的 [method GridInventory.replace_bag_plan] 拒绝。包自己钉住的照旧不换
 	var belongs := inv.contents_of(victim)
 	belongs.append_array(inv.straddlers_of(victim))
-	if inv.any_locked(belongs):
-		return GridInventory.EMPTY_UID     # 207：包里有扎了根的，换包会把它抖出来
 	for item in pressed:
 		if not belongs.has(item):
 			return GridInventory.EMPTY_UID
