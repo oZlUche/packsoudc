@@ -378,8 +378,8 @@ static func frame_minimize_and_window(t: TestCase, root: Window) -> void:
 	Support.cleanup("084")
 
 
-static func run_search_encounter_loot_folds(t: TestCase) -> void:
-	t.begin("反馈 · 搜索里遇敌打赢：战利品屏和搜索屏分开 —— 尸体没拿的并进搜索的收获箱（亮过的不重搜）、包掉在地上，离开时不再并成一份重新搜")
+static func run_search_encounter_loot_drops(t: TestCase) -> void:
+	t.begin("作者 11-30 · 搜索里遇敌打赢：战利品屏没拿完就关 —— 尸体没拿的（道具和包）全落到地上，不进搜索的收获箱、下次再搜不再冒出来")
 	var c := _content()
 	var kit := _kit(c)
 	var done := false
@@ -433,24 +433,23 @@ static func run_search_encounter_loot_folds(t: TestCase) -> void:
 		if corpse_bags.is_empty() or corpse_items.is_empty():
 			continue
 		var ground_before := run.storage.item_count()
+		var haul_before := session.haul_box.item_count()
 		t.check(f.hide_overlay(), "战利品屏没拿完就关")
 		t.check(run.pending_loot == null, "尸体的待拾取没了（没留着等离开时并）")
-		for uid in corpse_items:
-			t.check(session.haul_box.has_item(uid), "没拿的道具 #%d 进了搜索的收获箱" % uid)
-		for uid in corpse_bags:
-			t.check(run.storage.has_item(uid), "包 #%d 掉在地上" % uid)
-		t.eq(run.storage.item_count(), ground_before + corpse_bags.size(), "地上只多了包")
+		for uid in corpse_items + corpse_bags:
+			t.check(run.storage.has_item(uid), "没拿的 #%d 落在地上" % uid)
+			t.check(not session.haul_box.has_item(uid), "没拿的 #%d 不在搜索的收获箱里" % uid)
+		t.eq(run.storage.item_count(), ground_before + corpse_items.size() + corpse_bags.size(), "地上多了尸体剩下的全部")
+		t.eq(session.haul_box.item_count(), haul_before, "搜索的收获箱没多东西")
 		for uid in haul_seen:
 			t.check(f.seen_loot.has(uid), "搜索屏里亮过的 #%d 还记着（不重新搜）" % uid)
 		var d2: EventDef = run.events.pending_event()
 		t.check(f.screen == GameFlow.Screen.EVENT and d2 != null and (d2.id == &"search_again" or d2.id == &"search_done"), "回到「再搜 / 走」")
 		var leave_at := _labels(d2).find("离开") if d2 != null else 0
-		for uid in corpse_items:
-			f.seen_loot[uid] = true     # 战利品屏里亮过
 		f.choose_event(maxi(leave_at, 0))
 		t.check(run.pending_loot == null and f.screen != GameFlow.Screen.LOOT, "作者 2026-10-16：离开不弹战利品屏")
-		for uid in haul_seen + corpse_items:
-			t.check(run.storage.has_item(uid), "亮过的 #%d 在地上（关屏时 / 离开时掉的）" % uid)
+		for uid in haul_seen + corpse_items + corpse_bags:
+			t.check(run.storage.has_item(uid), "#%d 在地上（关屏时 / 离开时掉的）" % uid)
 		done = true
 		_settle(f)
 		break
