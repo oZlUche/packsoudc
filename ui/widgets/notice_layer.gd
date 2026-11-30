@@ -122,12 +122,17 @@ func _enqueue(text: String, urgent: bool, left: float) -> void:
 func _pump() -> void:
 	while _lines.size() > _cap:     # 换到卷数更少的屏：多出来的老卷收掉
 		_drop(0)
-	while not _pending.is_empty() and _lines.size() < _cap and (not motion or _lines.is_empty() or _since_open >= STAGGER_SEC):
-		var p: Dictionary = _pending.pop_front()
-		_show(String(p["text"]), bool(p["urgent"]), float(p["left"]))
-	if not _pending.is_empty() and not _lines.is_empty() and _lines.size() >= _cap:
+	while true:
+		while not _pending.is_empty() and _lines.size() < _cap and (not motion or _lines.is_empty() or _since_open >= STAGGER_SEC):
+			var p: Dictionary = _pending.pop_front()
+			_show(String(p["text"]), bool(p["urgent"]), float(p["left"]))
+		if _pending.is_empty() or _lines.is_empty() or _lines.size() < _cap:
+			return
 		var l: Dictionary = _lines[0]
 		l["left"] = minf(float(l["left"]), maxf(HURRY_SEC - float(l["age"]), 0.0))
+		if float(l["left"]) > 0.0:
+			return
+		_drop(0)     # 已经挂满 1 秒：当场收，新来的马上顶上（点了就有回话，不用等）
 
 
 func _show(text: String, urgent: bool, left: float) -> void:

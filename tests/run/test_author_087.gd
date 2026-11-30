@@ -287,6 +287,7 @@ static func run_shop_logic(t: TestCase) -> void:
 	t.check(screen.pending(ware.uid), "染待成交色")
 	t.eq(run.wallet.balance, before, "放手不扣钱（成交才扣）")
 	screen.pay_gap()
+	screen.notice_layer().step(NoticeLayer.HURRY_SEC)     # 11-30 逐条：前一句已经挂了一会儿（每句至少挂 1 秒）
 	t.check(screen.deal(), "成交")
 	t.eq(run.wallet.balance, before - price, "成交扣售价")
 	t.check(not screen.pending(ware.uid) and not session.is_merchants(ware.uid), "归你了")
@@ -297,6 +298,7 @@ static func run_shop_logic(t: TestCase) -> void:
 		run.wallet.spend(run.wallet.balance, &"test")
 		t.check(screen.take(next.uid), "双击：拿上秤（进包或地上）")
 		t.check(run.board.has_item(next.uid) or run.storage.has_item(next.uid), "东西进了包或地上")
+		screen.notice_layer().step(NoticeLayer.HURRY_SEC)
 		screen.pay_gap()
 		t.check(screen.deal_key().disabled and not screen.deal(), "钱不够：成交灰")
 		t.check(screen.line_text().contains(UiText.t("shop.gap_short")), "提示还差")
