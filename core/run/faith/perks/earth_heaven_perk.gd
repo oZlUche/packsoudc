@@ -54,9 +54,11 @@ const CAMP := &"god_earth_camp"
 const REFINE := &"god_earth_refine"
 const WALK_SKILL := &"earth_walk"
 const CAMP_SKILL := &"earth_camp"
-## 【穿行】：攒着的那一次（[member LevelModule.god_state]）、几步之内
+## 【穿行】：攒着的那一次（[member LevelModule.god_state]）、几个点的距离之内（作者 11-30：按点的距离量，中间不用有路）
 const WALK_KEY := "earth_walk"
 const WALK_RANGE := 3
+## 量距离的余量（坐标是浮点，正好 3 层远的点不该因为舍入掉出去）
+const WALK_SLACK := 0.02
 ## 【压缩】出的道具、每个结晶按几点价值折算
 const CRYSTAL_ID := &"earth_crystal"
 const CRYSTAL_VALUE := 5
@@ -600,15 +602,24 @@ static func arm_walk(run: RunState) -> void:
 		lv.god_state[WALK_KEY] = 1
 
 
-## 【穿行】能去的点：脚下 [constant WALK_RANGE] 步之内（不含脚下），升序。没攒着是空（[param any] 真 = 不管攒没攒）
+## 【穿行】能去的点：离脚下不超过 [constant WALK_RANGE] 个点的距离（不含脚下），升序。没攒着是空（[param any] 真 = 不管攒没攒）。
+## 作者 11-30：「三步」是三个点的距离，**中间可以没有路**——量的是地图上的直线距离，单位是一层 / 一环的间距
+## （[member RunState.map_positions]，和猎手的绝对距离同一把尺）；没注入坐标时退回图上的步数
 static func walk_targets(run: RunState, any: bool = false) -> Array[int]:
 	var out: Array[int] = []
 	if run == null or run.map == null or run.travel == null or (not any and not walk_armed(run)):
 		return out
 	var here := run.travel.current_id
-	for id in MapNavigator.within_steps(run.map, here, WALK_RANGE):
-		if int(id) != here:
-			out.append(int(id))
+	var pos := run.map_positions
+	if pos.has(here):
+		var origin := Vector2(pos[here])
+		for id in run.map.node_ids():
+			if id != here and pos.has(id) and origin.distance_to(Vector2(pos[id])) <= float(WALK_RANGE) + WALK_SLACK:
+				out.append(id)
+	else:
+		for id in MapNavigator.within_steps(run.map, here, WALK_RANGE):
+			if int(id) != here:
+				out.append(int(id))
 	out.sort()
 	return out
 

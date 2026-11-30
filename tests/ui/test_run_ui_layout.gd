@@ -109,7 +109,7 @@ static func frame_map_parts(t: TestCase, root: Window) -> void:
 
 
 static func frame_bag_views(t: TestCase, root: Window) -> void:
-	t.begin("U2 · 背包三种查看：风险只亮侵蚀 / 不参战的，写「侵蚀 n/满」；联动只画真正连上的格位；切换不动道具")
+	t.begin("U2 · 背包三种查看：「侵蚀」签只在本局有道具侵蚀时出现、只亮被侵蚀的，写「侵蚀 n/满」；联动只画真正连上的格位；切换不动道具")
 	var got := _map(root)
 	var game = got[0]
 	var flow: GameFlow = got[1]
@@ -129,21 +129,29 @@ static func frame_bag_views(t: TestCase, root: Window) -> void:
 	for b in win.views.get_children():
 		t.eq((b as Control).tooltip_text, "", "查看签不配悬浮说明（英文大字号折两行时会盖住上一行）")
 	t.eq(win.view_mode(), InventoryView.VIEW_NORMAL, "默认：普通")
+	var erosion_btn: Control = win.views.get_child(2)
+	t.eq(erosion_btn.visible, ItemErosion.in_play(run), "「侵蚀」签：本局有道具侵蚀才出现")
+	t.eq((erosion_btn as Button).text, UiText.t("inv.view_erosion"), "签名叫「侵蚀」")
 	var item: ItemInstance = null
 	for inst in run.board.items():
 		if ItemErosion.eligible(inst):
 			item = inst
 			break
 	if item != null:
-		t.eq(InventoryView.risk_note(item), "", "没侵蚀、参战：没有风险")
+		t.eq(InventoryView.erosion_note(item), "", "没侵蚀：空")
+		item.set_benched(true)
+		t.eq(InventoryView.erosion_note(item), "", "不参战不进侵蚀签（普通里照样压灰写「不参战」）")
+		item.set_benched(false)
 		ItemErosion.add(item)
-		t.eq(InventoryView.risk_note(item), UiText.t("inv.risk_erosion") % [1, ItemErosion.limit(item)], "侵蚀一层：写「侵蚀1/满」")
-		t.check(not InventoryView.risk_critical(item), "1/3 还不算快毁")
+		t.eq(InventoryView.erosion_note(item), UiText.t("inv.erosion_count") % [1, ItemErosion.limit(item)], "侵蚀一层：写「侵蚀1/满」")
+		t.check(not InventoryView.erosion_critical(item), "1/3 还不算快毁")
 		ItemErosion.add(item)
-		t.check(InventoryView.risk_critical(item), "2/3：再一次就毁 —— 红字")
+		t.check(InventoryView.erosion_critical(item), "2/3：再一次就毁 —— 红字")
+		run.board.changed.emit()
+		t.check(erosion_btn.visible, "身上有被侵蚀的道具：「侵蚀」签出现")
 	var before := run.board.to_dict() if run.board.has_method("to_dict") else {}
-	win.set_view(InventoryView.VIEW_RISK)
-	t.eq(view.view_mode, InventoryView.VIEW_RISK, "切到风险")
+	win.set_view(InventoryView.VIEW_EROSION)
+	t.eq(view.view_mode, InventoryView.VIEW_EROSION, "切到侵蚀")
 	win.set_view(InventoryView.VIEW_LINKS)
 	var links: Dictionary = view.link_marks()
 	for cell in links["marks"]:
@@ -152,7 +160,7 @@ static func frame_bag_views(t: TestCase, root: Window) -> void:
 	for uid in links["uids"]:
 		t.check(run.board.has_item(int(uid)), "联动里的 %d 在棋盘上" % int(uid))
 	(win.views.get_child(2) as BaseButton).pressed.emit()
-	t.eq(view.view_mode, InventoryView.VIEW_RISK, "点「风险」签：切过去")
+	t.eq(view.view_mode, InventoryView.VIEW_EROSION, "点「侵蚀」签：切过去")
 	(win.views.get_child(0) as BaseButton).pressed.emit()
 	t.eq(view.view_mode, InventoryView.VIEW_NORMAL, "接着点「普通」签：切回来")
 	if not before.is_empty():
