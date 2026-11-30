@@ -2468,7 +2468,17 @@ func _adopt(state: RunState) -> void:
 				for id in ReactionResolver.reactions_in(r.log):
 					fresh.append(StringName(String(id)))
 			meta.note_reactions(ReactionResolver.reactions_in(r.log))     # 175：百科的反应页点亮
+		# 423: who talks in this replay and what it remembered going in; the memory is rewritten right here, so skipping the replay still counts
+		var b_type := StringName(String(ev.last_battle.get("type", "")))
+		var b_content: Dictionary = ev.last_battle.get("content", {})
+		var speaker := BarkDef.speaker_of(b_type, state.hunters.last_fought if state.hunters != null else &"", StringName(String(b_content.get("enemy", ""))))
+		if BarkDef.get_def(speaker) == null:
+			speaker = &""
+		var bark_before: Dictionary = (meta.bark_memory.get(String(speaker), {}) as Dictionary).duplicate() if meta != null and speaker != &"" else {}
+		if meta != null and r != null and speaker != &"":
+			meta.note_bark(speaker, BarkScript.remember(r.log, won, r.buffs))
 		_push({"screen": Screen.BATTLE, "node": node, "result": r, "won": won, "new_reactions": fresh,
+			"speaker": speaker, "bark_memory": bark_before,
 			"player": ev.last_battle.get("player", null), "enemy": ev.last_battle.get("enemy", null),
 			"enemy_content": ev.last_battle.get("content", {}), "battle_id": ev.last_battle.get("battle_id", ""),
 			"before": ev.last_battle.get("before", {})}))

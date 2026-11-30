@@ -1,0 +1,103 @@
+{
+  "id": "great_clock",
+  "lines": [
+    {
+      "key": "open",
+      "text": "咔。……咔。",
+      "texts": {
+        "en": "Tick. ...Tick."
+      }
+    },
+    {
+      "key": "open_won",
+      "text": "咔。又是这一刻。",
+      "texts": {
+        "en": "Tick. This hour again."
+      }
+    },
+    {
+      "key": "open_lost",
+      "text": "铛——上回停摆的地方，已经换了新簧。",
+      "texts": {
+        "en": "Dong. The spring that failed last time has been replaced."
+      }
+    },
+    {
+      "key": "status",
+      "text": "咔……嗒。走得不准了。",
+      "texts": {
+        "en": "Tick... tock. Out of time."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "嘶——汽压过高。",
+      "texts": {
+        "en": "Hss. Pressure too high."
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "咔、咔……齿轮结霜。",
+      "texts": {
+        "en": "Tick, tick... frost in the gears."
+      }
+    },
+    {
+      "key": "status:numb",
+      "text": "咔咔咔咔——摆锤乱了。",
+      "texts": {
+        "en": "Tick-tick-tick-tick. The pendulum has lost its swing."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "铛！铛！铛！",
+      "texts": {
+        "en": "Dong! Dong! Dong!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "铜壳脱落。机芯外露。",
+      "texts": {
+        "en": "Casing shed. Movement exposed."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "铛——半点。",
+      "texts": {
+        "en": "Dong. Half past."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "发条……将尽。",
+      "texts": {
+        "en": "Mainspring... nearly spent."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "咔。你的时辰到了。",
+      "texts": {
+        "en": "Tick. Your hour has come."
+      }
+    },
+    {
+      "key": "win",
+      "text": "铛——整点。",
+      "texts": {
+        "en": "Dong. On the hour."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "咔……嗒…………",
+      "texts": {
+        "en": "Tick... tock..........."
+      }
+    }
+  ]
+}

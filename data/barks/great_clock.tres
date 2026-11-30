@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_ofo40"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_u4dcd"]
+
+[sub_resource type="Resource" id="Resource_djwgh"]
+script = ExtResource("1_ofo40")
+key = &"open"
+text = "咔。……咔。"
+texts = {
+"en": "Tick. ...Tick."
+}
+
+[sub_resource type="Resource" id="Resource_yqhql"]
+script = ExtResource("1_ofo40")
+key = &"open_won"
+text = "咔。又是这一刻。"
+texts = {
+"en": "Tick. This hour again."
+}
+
+[sub_resource type="Resource" id="Resource_qio30"]
+script = ExtResource("1_ofo40")
+key = &"open_lost"
+text = "铛——上回停摆的地方，已经换了新簧。"
+texts = {
+"en": "Dong. The spring that failed last time has been replaced."
+}
+
+[sub_resource type="Resource" id="Resource_aodib"]
+script = ExtResource("1_ofo40")
+key = &"status"
+text = "咔……嗒。走得不准了。"
+texts = {
+"en": "Tick... tock. Out of time."
+}
+
+[sub_resource type="Resource" id="Resource_xuvmt"]
+script = ExtResource("1_ofo40")
+key = &"status:scorch"
+text = "嘶——汽压过高。"
+texts = {
+"en": "Hss. Pressure too high."
+}
+
+[sub_resource type="Resource" id="Resource_hjls2"]
+script = ExtResource("1_ofo40")
+key = &"status:chill"
+text = "咔、咔……齿轮结霜。"
+texts = {
+"en": "Tick, tick... frost in the gears."
+}
+
+[sub_resource type="Resource" id="Resource_y4fnw"]
+script = ExtResource("1_ofo40")
+key = &"status:numb"
+text = "咔咔咔咔——摆锤乱了。"
+texts = {
+"en": "Tick-tick-tick-tick. The pendulum has lost its swing."
+}
+
+[sub_resource type="Resource" id="Resource_2hkyp"]
+script = ExtResource("1_ofo40")
+key = &"reaction"
+text = "铛！铛！铛！"
+texts = {
+"en": "Dong! Dong! Dong!"
+}
+
+[sub_resource type="Resource" id="Resource_dw2h8"]
+script = ExtResource("1_ofo40")
+key = &"armor_break"
+text = "铜壳脱落。机芯外露。"
+texts = {
+"en": "Casing shed. Movement exposed."
+}
+
+[sub_resource type="Resource" id="Resource_yotht"]
+script = ExtResource("1_ofo40")
+key = &"hp_half"
+text = "铛——半点。"
+texts = {
+"en": "Dong. Half past."
+}
+
+[sub_resource type="Resource" id="Resource_c5ylj"]
+script = ExtResource("1_ofo40")
+key = &"hp_low"
+text = "发条……将尽。"
+texts = {
+"en": "Mainspring... nearly spent."
+}
+
+[sub_resource type="Resource" id="Resource_gx4nr"]
+script = ExtResource("1_ofo40")
+key = &"foe_low"
+text = "咔。你的时辰到了。"
+texts = {
+"en": "Tick. Your hour has come."
+}
+
+[sub_resource type="Resource" id="Resource_gh3xh"]
+script = ExtResource("1_ofo40")
+key = &"win"
+text = "铛——整点。"
+texts = {
+"en": "Dong. On the hour."
+}
+
+[sub_resource type="Resource" id="Resource_3t0d1"]
+script = ExtResource("1_ofo40")
+key = &"lose"
+text = "咔……嗒…………"
+texts = {
+"en": "Tick... tock..........."
+}
+
+[resource]
+script = ExtResource("2_u4dcd")
+id = &"great_clock"
+lines = Array[ExtResource("1_ofo40")]([SubResource("Resource_djwgh"), SubResource("Resource_yqhql"), SubResource("Resource_qio30"), SubResource("Resource_aodib"), SubResource("Resource_xuvmt"), SubResource("Resource_hjls2"), SubResource("Resource_y4fnw"), SubResource("Resource_2hkyp"), SubResource("Resource_dw2h8"), SubResource("Resource_yotht"), SubResource("Resource_c5ylj"), SubResource("Resource_gx4nr"), SubResource("Resource_gh3xh"), SubResource("Resource_3t0d1")])
