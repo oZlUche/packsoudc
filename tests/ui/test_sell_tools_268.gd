@@ -98,6 +98,7 @@ static func frame_quick_sell(t: TestCase, root: Window) -> void:
 	strip.tick(SellStrip.CONFIRM_SEC + 0.1)
 	t.check(not strip.confirming() and strip.sell_button().text == UiText.t("sell.go"), "两秒不点：回弹")
 	strip.press_sell()
+	screen.notice_layer().step(NoticeLayer.HURRY_SEC)     # 11-30 逐条：前一句已经挂了一会儿（每句至少挂 1 秒）
 	var got: Dictionary = strip.press_sell()
 	t.eq(int(got["count"]), 2, "第二下：卖了勾的两件")
 	t.eq(f.meta.funds, funds + int(got["funds"]), "钱进局外")
