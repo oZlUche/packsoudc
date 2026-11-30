@@ -8,7 +8,6 @@ const KINDS := {
 	&"vitality": "res://ui/hud/widgets/vitality_widget.gd",
 	&"wallet": "res://ui/hud/widgets/wallet_widget.gd",
 	&"faith": "res://ui/hud/widgets/faith_widget.gd",
-	&"erosion": "res://ui/hud/widgets/erosion_widget.gd",
 	&"belt": "res://ui/hud/widgets/belt_widget.gd",
 	&"hud_bar": "res://ui/hud/widgets/hud_bar.gd",
 	&"legend": "res://ui/hud/widgets/legend_widget.gd",

@@ -21,7 +21,7 @@ static func run_catalog(t: TestCase) -> void:
 	t.begin("209 · ① 包的目录：十个新包都是包、稀有度按表；老包补了稀有度，药水带补了急速；只收标签对得上")
 	var db := _db()
 	var want := {"bag_small": 0, "bag_long": 0, "bag_leather": 0, "sack": 0, "belt_potion": 1, "fanny_pack": 1, "quiver": 1,
-		"tool_roll": 1, "herb_pouch": 1, "studded_satchel": 2, "rune_pouch": 2, "hunting_bag": 2, "treasure_satchel": 3, "war_pack": 4}
+		"tool_roll": 1, "herb_pouch": 1, "studded_satchel": 2, "rune_pouch": 4, "etched_rune_bag": 2, "hunting_bag": 2, "treasure_satchel": 3, "war_pack": 4}
 	for id in want:
 		var d := db.get_def(StringName(id))
 		t.check(d != null and d.is_bag, "%s 是包" % id)
@@ -65,6 +65,7 @@ static func run_value_weight(t: TestCase) -> void:
 	var lines := ItemTooltip.bag_field_lines(db.get_def(&"treasure_satchel"))
 	t.check(lines.has("里面的东西卖价 +25%") and lines.has("里面的东西负重减半"), "悬浮窗两句（%s）" % [lines])
 	t.eq(ItemTooltip.bag_field_lines(db.get_def(&"rune_pouch")), ["里面的魔晶石不耗耐久"] as Array[String], "符文囊一句")
+	t.eq(ItemTooltip.bag_field_lines(db.get_def(&"etched_rune_bag")), ["里面的魔晶石有 50% 几率不耗耐久"] as Array[String], "刻符布袋一句")
 	t.eq(ItemTooltip.bag_field_lines(db.get_def(&"knife")), [] as Array[String], "不是包：没有")
 
 
@@ -88,6 +89,44 @@ static func run_wear_free(t: TestCase) -> void:
 	s.events.battle_finished.emit(node, BattleResult.new(), true)
 	t.eq(safe.charges(), safe.def.wear.max_charges, "符文囊里的：不扣")
 	t.eq(worn.charges(), worn.def.wear.max_charges - 1, "小包里的：扣一次")
+
+
+static func run_wear_save(t: TestCase) -> void:
+	t.begin("符文囊升传说 · 刻符布袋：里面的晶石按 50% 概率不扣耐久，同一场结果固定；符文囊照旧全免")
+	var c := CS._content()
+	var s := CS._start(c, null)
+	if s == null:
+		t.check(false, "开不了局")
+		return
+	var def := c.items.get_def(&"etched_rune_bag")
+	t.check(def != null and def.is_bag and not def.bag_wear_free, "刻符布袋是包、不是全免")
+	t.eq(def.rarity, 2, "刻符布袋稀有度 2")
+	t.check(is_equal_approx(def.bag_wear_save_chance, 0.5), "概率 0.5")
+	t.eq(c.items.get_def(&"rune_pouch").rarity, 4, "符文囊传说")
+	var board := GridInventory.new(Vector2i(8, 8), 1, true)
+	var crystals: Array[ItemInstance] = []
+	for y in 4:
+		for x in 4:
+			if x % 2 == 0 and y % 2 == 0:
+				_put(board, c.items, &"etched_rune_bag", Vector2i(x, y))
+	for y in 4:
+		for x in [0, 2]:
+			crystals.append(_put(board, c.items, &"fire_crystal", Vector2i(x, y)))     # 一颗两格，一个包里两颗
+	s.board = board
+	var node := CS._battle_node(s)
+	var spent := 0
+	for round_i in 4:
+		var spec := s.compile_player()
+		var uids: Array[int] = []
+		for cr in crystals:
+			uids.append(cr.uid)
+		spec.fed_uids = uids
+		s.events.last_battle = {"player": spec, "node": "%s#%d" % [node.id, round_i]}
+		s.events.battle_finished.emit(node, BattleResult.new(), true)
+	for cr in crystals:
+		t.check(board.has_item(cr.uid), "晶石摆上了")
+		spent += cr.def.wear.max_charges - cr.charges()
+	t.check(spent > 0 and spent < crystals.size() * 4, "8 颗 × 4 场：有扣有不扣（扣了 %d / 32）" % spent)
 
 
 static func run_import(t: TestCase) -> void:

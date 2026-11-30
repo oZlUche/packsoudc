@@ -22,7 +22,7 @@ descriptions = {
 "en": ""
 }
 shape = SubResource("Resource_5gowg")
-rarity = 2
+rarity = 4
 tags = Array[StringName]([&"magic"])
 material = "cloth"
 is_bag = true

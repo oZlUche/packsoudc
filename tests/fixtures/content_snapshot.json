@@ -223,9 +223,11 @@
     "duelist_rapier": {"bag":false,"cells":4,"shape":[[0,0],[0,1],[0,2],[0,3]],"size":[1,4]},
     "duelist_rapier_brute": {"bag":false,"cells":4,"shape":[[0,0],[0,1],[0,2],[0,3]],"size":[1,4]},
     "duelist_rapier_sun": {"bag":false,"cells":4,"shape":[[0,0],[0,1],[0,2],[0,3]],"size":[1,4]},
+    "earth_crystal": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
     "eel_cut": {"bag":false,"cells":2,"shape":[[0,0],[0,1]],"size":[1,2]},
     "eel_cut_nature": {"bag":false,"cells":2,"shape":[[0,0],[0,1]],"size":[1,2]},
     "envenomed_gauntlet": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
+    "etched_rune_bag": {"bag":true,"cells":4,"shape":[[0,0],[0,1],[1,0],[1,1]],"size":[2,2]},
     "execution_blade": {"bag":false,"cells":9,"shape":[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],"size":[3,3]},
     "execution_blade_brute": {"bag":false,"cells":9,"shape":[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],"size":[3,3]},
     "execution_blade_earth": {"bag":false,"cells":9,"shape":[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],"size":[3,3]},
@@ -794,5 +796,5 @@
     "zhuixing": {"bag":false,"cells":4,"shape":[[0,0],[0,1],[0,2],[0,3]],"size":[1,4]},
     "zhuixing_lesser": {"bag":false,"cells":4,"shape":[[0,0],[0,1],[0,2],[0,3]],"size":[1,4]}
   },
-  "tags": ["ammo","armor","barbarian","beast_part","bleed","blood_flesh","bullion","burst","clockwork","commission","crafted","crystal","dagger","dual","extreme","fire","food","heavy","ice","imperial","ingredient","keepsake","lesser","lightning","magic","material","melee","mineral","nature","no_random_source","one_hand","part","plant","poison","polearm","ranged","rapid","reagent","remedy","sealed","seed","shield","signature","staff","supply","ticket","token","treasure","trinket","two_hand","unique","valuable","weapon"]
+  "tags": ["ammo","armor","barbarian","beast_part","bleed","blood_flesh","bullion","burst","clockwork","commission","crafted","crystal","dagger","dual","extreme","fire","food","heavy","ice","imperial","ingredient","keepsake","lesser","lightning","magic","material","melee","mineral","nature","no_random_source","one_hand","part","plant","plantable","poison","polearm","ranged","rapid","reagent","remedy","sealed","seed","shield","signature","staff","supply","ticket","token","treasure","trinket","two_hand","unique","valuable","weapon"]
 }

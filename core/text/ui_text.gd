@@ -380,6 +380,7 @@ const TEXT := {
 	"tip.slot_receive": {"zh": "受益槽", "en": "Receive slot"},
 	"tip.slot_load": {"zh": "装载槽", "en": "Crystal socket"},
 	"tip.bag_wear_free": {"zh": "里面的魔晶石不耗耐久", "en": "Crystals inside don't lose Durability"},
+	"tip.bag_wear_save": {"zh": "里面的魔晶石有 %d%% 几率不耗耐久", "en": "Crystals inside have a %d%% chance not to lose Durability"},
 	"tip.bag_value": {"zh": "里面的东西卖价 %s%d%%", "en": "Items inside sell for %s%d%%"},
 	"tip.bag_weight_half": {"zh": "里面的东西负重减半", "en": "Items inside weigh half as much"},
 	"tip.bag_weight": {"zh": "里面的东西负重 ×%s", "en": "Items inside weigh ×%s"},
@@ -1176,8 +1177,8 @@ const TEXT := {
 	"hud.nearest_closed": {"zh": "[color=%sdim]最近的撤离点已关闭[/color]", "en": "[color=%sdim]The nearest extraction point has closed[/color]"},
 	"hud.nearest_closes": {"zh": "最近的撤离点倒计时剩 %s 时关闭", "en": "The nearest extraction point closes at Countdown %s"},
 	"hud.erosion_total": {"zh": "侵蚀：全图", "en": "Erosion: whole map"},
-	"hud.erosion_soon": {"zh": "侵蚀：%d 步后开始", "en": "Erosion: starts in %d steps"},
-	"hud.erosion_band": {"zh": "侵蚀 %d 档（下一档 %d 步）", "en": "Erosion band %d (next in %d steps)"},
+	"hud.erosion_soon": {"zh": "侵蚀：%d 步后开始，之后每 %d 步再进一层", "en": "Erosion: starts in %d steps, then spreads a ring every %d steps"},
+	"hud.erosion_band": {"zh": "侵蚀第 %d 层，下一层还有 %d 步", "en": "Erosion ring %d, next in %d steps"},
 	"hud.buff_sep": {"zh": "、", "en": ", "},
 	"hud.slate_status": {"zh": "状态", "en": "Status"},     # 作者 11-27（85 A）：左上石板的两节
 	"hud.slate_commissions": {"zh": "委托", "en": "Commissions"},
@@ -1898,10 +1899,10 @@ const TEXT := {
 	"tip.codex_link": {"zh": "百科 >", "en": "Encyclopedia >"},
 	"inv.benched": {"zh": "不参战", "en": "Out"},     # 2026-10-22：标了不参战的道具画在棋盘上的小字
 	# 局内界面布局方案 §6：背包的三种查看方式
-	"inv.risk_erosion": {"zh": "侵蚀%d/%d", "en": "Erosion %d/%d"},
+	"inv.erosion_count": {"zh": "侵蚀%d/%d", "en": "Erosion %d/%d"},
 	"inv.view_normal": {"zh": "普通", "en": "Normal"},
 	"inv.view_links": {"zh": "联动", "en": "Links"},
-	"inv.view_risk": {"zh": "风险", "en": "Risk"},
+	"inv.view_erosion": {"zh": "侵蚀", "en": "Erosion"},
 	"item.belt_use_map": {"zh": "地图上用：%s", "en": "Use on the map: %s"},
 	"item.belt_use_prebattle": {"zh": "战前准备屏上用：%s", "en": "Use on the Pre-battle screen: %s"},
 	"item.belt_use_any": {"zh": "地图上或战前准备屏上用：%s", "en": "Use on the map or the Pre-battle screen: %s"},
