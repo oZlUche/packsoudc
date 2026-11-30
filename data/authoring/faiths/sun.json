@@ -12,11 +12,6 @@
   "descriptions": {
     "en": "Constancy (the recurring cycle), which humans pushed onto the sun before stealing its fire; one of the Empire's gods, and the Sun God's people hold high standing."
   },
-  "thresholds": [
-    42,
-    117,
-    217
-  ],
   "deeds": [
     {
       "type": "mechanic",
@@ -52,15 +47,13 @@
   ],
   "perks": [
     {
-      "type": "sun_cycle",
-      "tier": 0
+      "type": "sun_cycle"
     },
     {
       "type": "altar_bless"
     },
     {
-      "type": "altar_pray_fire",
-      "tier": 2
+      "type": "altar_pray_fire"
     }
   ],
   "blessings": [
@@ -74,18 +67,12 @@
       "name_prefix_en": "Sun-blessed ",
       "faith_bonuses": [
         {
-          "mode": "active",
           "mods": [
             {
               "stat": "haste",
               "mode": "MULT",
               "amount": 5.0
-            }
-          ]
-        },
-        {
-          "tier": 2,
-          "mods": [
+            },
             {
               "stat": "stamina_cost",
               "mode": "MULT",

@@ -36,34 +36,15 @@ static func _gain(def: FaithDef, event: StringName, payload: Dictionary) -> int:
 
 
 static func run_content(t: TestCase) -> void:
-	t.begin("104 · 内容：战争之神删了；技巧 / 狩猎有 1 格护符（信物、暂无效果）；胫骨大棒是蛮神道具；皮革材质；每位诸神至少一枚 1 格护符")
+	t.begin("104 · 内容：战争之神删了；各神的护符删了（作者 2026-11-30）；胫骨大棒是蛮神道具；皮革材质")
 	var defs := FaithDef.load_all()
 	t.check(not defs.has(&"war"), "没有战争之神")
 	t.eq(defs.size(), 7, "七份信仰（四位主神 + 技巧 + 狩猎 + 新教占位）")
 	var db := _db()
-	for fid in [&"skill", &"hunt"]:
-		var charm := db.get_def(StringName("charm_%s" % fid))
-		t.not_null(charm, "%s 的护符" % fid)
-		if charm == null:
-			continue
-		t.check(charm.is_anchor() and FaithTags.id_of_tag(charm.faith_tag()) == fid, "%s 的护符是它的信物" % fid)
-		t.eq(ItemVolume.cells_of(charm), 1, "1 格")
-		t.check(charm.faith_bonuses.is_empty() and charm.combat == null, "暂无效果")
+	for fid in [&"skill", &"hunt", &"brute", &"sun", &"nature", &"earth"]:
+		t.check(db.get_def(StringName("charm_%s" % fid)) == null, "作者 2026-11-30 删了信物：没有 charm_%s" % fid)
 	t.check(db.get_def(&"tibia_violence").tags.has(&"faith:brute"), "胫骨大棒是蛮神的道具")
 	t.check(db.get_def(&"leather_armor").material == "leather" and db.get_def(&"bag_leather").material == "leather", "皮甲、皮革包的材质是皮革（250：材质是字段）")
-	# 导入器守 1 格护符
-	var ctx := ContentImporter.Context.new()
-	for id in defs:
-		ctx.register_faith(defs[id])
-	for id in db.ids():
-		ctx.register_item(db.get_def(id))
-	var ok := ImportReport.new()
-	ContentImporter.validate_faith_charms(ctx, ok)
-	t.check(ok.ok(), "现有内容每位神都有 1 格护符：%s" % ok.to_text())
-	ctx.items.erase(&"charm_skill")
-	var bad := ImportReport.new()
-	ContentImporter.validate_faith_charms(ctx, bad)
-	t.check(not bad.ok() and bad.to_text().contains("技巧之神"), "拿掉技巧之神的护符就拦：%s" % bad.to_text().strip_edges().left(60))
 
 
 static func run_deeds(t: TestCase) -> void:
@@ -114,10 +95,10 @@ static func run_acquired_wiring(t: TestCase) -> void:
 		return
 	var defs := FaithDef.load_all()
 	t.eq(s.reconcile_owned(), 0, "开局带进来的都算对过账")
-	var charm := ItemInstance.create(db.get_def(&"charm_skill"), 0)
+	var charm := ItemInstance.create(db.get_def(&"blessed_shield"), 0)
 	s.storage.admit(charm)
-	t.check(s.equip(charm.uid), "放上技巧之神的护符")
-	s.choose_starting_faith(&"skill")     # 信仰重构 A：放上不自动改信，替玩家点「奉为主信仰」
+	t.check(s.equip(charm.uid), "放上技巧之神赐福的盾牌")
+	s.choose_starting_faith(&"skill")     # 作者 2026-11-30 删了信物：选了就奉着
 	t.eq(s.active_faith_id(), &"skill", "激活技巧之神")
 	var metal: ItemDef = null
 	for id in db.ids():
@@ -130,17 +111,17 @@ static func run_acquired_wiring(t: TestCase) -> void:
 		return
 	var before := s.faith_power.points_of(&"skill")
 	s.storage.admit(ItemInstance.create(metal, 0))
-	t.eq(s.reconcile_owned(), 2, "护符和工艺道具两件新对上")
+	t.eq(s.reconcile_owned(), 2, "盾和工艺道具两件新对上")
 	var tags_of := func(it: ItemDef) -> Array: return it.tags.map(func(x): return String(x))
 	var want := _gain(defs[&"skill"], &"item_acquired", {"tags": tags_of.call(metal), "cells": ItemVolume.cells_of(metal), "first_in_run": true}) \
-		+ _gain(defs[&"skill"], &"item_acquired", {"tags": tags_of.call(charm.def), "cells": 1, "first_in_run": true})     # 护符若带工艺也算
+		+ _gain(defs[&"skill"], &"item_acquired", {"tags": tags_of.call(charm.def), "cells": ItemVolume.cells_of(charm.def), "first_in_run": true})     # 盾若带工艺也算
 	t.check(want > 0, "技巧之神认头一回得到的工艺道具")
 	t.eq(s.faith_power.points_of(&"skill") - before, want, "%s 头一回得到 +%d（信仰重构 C：按种去重，不再按格）" % [metal.id, want])
 	var mid := s.faith_power.points_of(&"skill")
 	t.eq(s.reconcile_owned(), 0, "再对一次：没有新的")
 	t.eq(s.faith_power.points_of(&"skill"), mid, "同一件不再给")
 	# 置入：first_in_run 按定义 id
-	t.check(s.placed_ids.has("charm_skill"), "护符置入过，记下了种类")
+	t.check(s.placed_ids.has("blessed_shield"), "盾置入过，记下了种类")
 	# 战斗账
 	var r := BattleResult.new()
 	var e := BattleEvent.new()
@@ -150,7 +131,7 @@ static func run_acquired_wiring(t: TestCase) -> void:
 	r.log.append(e)
 	var sum := RunState.battle_summary(r, false, s.board, &"elite")
 	t.eq(String(sum.get("node_type", "")), "elite", "战斗账带 node_type")
-	t.eq(String((sum["fired_items"] as Array)[0].get("id", "")), "charm_skill", "出手的道具带 id")
+	t.eq(String((sum["fired_items"] as Array)[0].get("id", "")), "blessed_shield", "出手的道具带 id")
 	# 记录与读档
 	t.check(not s.faith_power.history.is_empty(), "信力有记录")
 	var last: Dictionary = s.faith_power.history[-1]
@@ -163,7 +144,7 @@ static func run_acquired_wiring(t: TestCase) -> void:
 		return
 	t.eq(back.faith_power.history.size(), s.faith_power.history.size(), "信力记录跟着存档")
 	t.eq(back.owned_uids.size(), s.owned_uids.size(), "对过账的实例跟着存档")
-	t.check(back.placed_ids.has("charm_skill") and back.acquired_ids.has(String(metal.id)), "种类账跟着存档")
+	t.check(back.placed_ids.has("blessed_shield") and back.acquired_ids.has(String(metal.id)), "种类账跟着存档")
 	back.faith_defs = defs
 	t.eq(back.reconcile_owned(), 0, "读档后不会把身上的东西再算一遍")
 	# 老存档没有这笔账：读回来把身上的记成对过账，不补点
@@ -177,20 +158,21 @@ static func run_acquired_wiring(t: TestCase) -> void:
 
 
 static func run_pace(t: TestCase) -> void:
-	t.begin("104 · 信力节奏的量尺：每阶头一回是第几步、结算屏一行、CSV")
+	t.begin("104 · 经验值节奏的量尺：结算屏一行（作者 2026-11-30 删了阶，按累计所得写）、CSV")
 	var hist := [
-		{"step": 2, "node_type": "battle", "faith": "sun", "event": "battle", "gained": 30, "total": 30, "tier": 0},
-		{"step": 3, "node_type": "battle", "faith": "sun", "event": "battle", "gained": 25, "total": 55, "tier": 1},
-		{"step": 9, "node_type": "elite", "faith": "sun", "event": "offering", "gained": 120, "total": 175, "tier": 2},
+		{"step": 2, "node_type": "battle", "faith": "sun", "event": "battle", "gained": 30, "total": 30},
+		{"step": 3, "node_type": "battle", "faith": "sun", "event": "battle", "gained": 25, "total": 55},
+		{"step": 9, "node_type": "elite", "faith": "sun", "event": "offering", "gained": 120, "total": 175},
 	]
-	t.eq(FaithPower.tier_steps(hist, &"sun"), [3, 9] as Array[int], "第 3 步到 1 阶、第 9 步到 2 阶")
 	var defs := FaithDef.load_all()
 	var line := FaithPower.pace_line(hist, defs)
-	t.check(line.contains("日神") and line.contains("第 3 步到 1 阶") and line.contains("第 9 步到 2 阶"), "结算屏一行：%s" % line)
-	t.eq(FaithPower.pace_line([], defs), "", "没攒过信力不写")
+	t.check(line.contains("日神") and line.contains("到第 9 步共 175") and not line.contains("阶"), "结算屏一行：%s" % line)
+	t.eq(FaithPower.pace_line([], defs), "", "没攒过不写")
 	var csv := FaithPower.history_csv(hist)
-	t.eq(csv.split("\n", false).size(), 4, "CSV 表头 + 三行")
-	t.check(csv.begins_with("step,node_type,faith,event,gained,total,tier"), "CSV 表头")
+	t.eq(csv.split("
+", false).size(), 4, "CSV 表头 + 三行")
+	t.check(csv.begins_with("step,node_type,faith,event,gained,total
+"), "CSV 表头（没有阶那一列）")
 	var r := RunResult.new()
 	r.run_seed = 104
 	r.faith_history = hist
@@ -355,20 +337,20 @@ static func _rng(seed_value: int) -> RandomNumberGenerator:
 static func run_gods_table(t: TestCase) -> void:
 	t.begin("104 · 神明总表 ⇄ JSON：读得了 xlsx；表与七份信仰 JSON 一致；改表就对不上")
 	var sheets := XlsxReader.read(GodsTable.PATH)
-	t.check(sheets.has("神明总表") and sheets.has("信力行为") and sheets.has("献祭") and sheets.has("等级效果"), "四张机器读的表都在")
+	t.check(sheets.has("神明总表") and sheets.has("信力行为") and sheets.has("献祭") and sheets.has("神赐效果"), "四张机器读的表都在")
 	var problems: Array[String] = []
 	var table := GodsTable.fields(sheets, problems)
 	t.check(problems.is_empty(), "表里没有看不懂的：%s" % "；".join(problems))
 	t.eq(table.size(), 7, "七位神")
-	t.eq((table.get("skill", {}) as Dictionary).get("thresholds", []), [42, 117, 217], "技巧之神三阶 42 / 117 / 217（372）")
+	t.check(not (table.get("skill", {}) as Dictionary).has("thresholds"), "作者 2026-11-30：表里没有阈值了")
 	var check := GodsTable.check()
 	t.check(check.is_empty(), "表与 JSON 一致：%s" % "；".join(check))
 	# 改一处就红
 	var sun_json: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ContentPaths.authoring_file("faiths", "sun")))
 	var f: Dictionary = (table["sun"] as Dictionary).duplicate(true)
-	f["thresholds"] = [1, 2, 3, 4]
+	f["convert_chance"] = 0.5
 	var want := GodsTable.normalized(GodsTable.apply(sun_json, f))
-	t.check(ContentCheck._diff_path(sun_json, want, "") != "", "表里阈值变了：和 JSON 对不上")
+	t.check(ContentCheck._diff_path(sun_json, want, "") != "", "表里转化概率变了：和 JSON 对不上")
 	# 条件解析
 	var cond := GodsTable._condition("tags: gear / armor；min_cells: 9", "x", problems)
 	t.eq(cond, {"tags": ["gear", "armor"], "min_cells": 9}, "条件「；」并列")

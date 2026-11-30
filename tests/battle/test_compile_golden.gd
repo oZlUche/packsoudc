@@ -2,7 +2,7 @@
 ## 等信仰效果搬进编译器之后同样的输入再编一遍，逐字段相等 —— 这是整次搬家的主验收。
 ##
 ## 棋盘是固定的（一个皮革包 + 一把短剑 + 一份口粮 + 那位神的信物），`run_seed` 与时钟也是固定的，
-## 信仰点到最高阶；蛮神的再在神坛上献祭 2 次生命上限。日神的金样在 **0 次祈祷**下录
+## 奉这位神（作者 2026-11-30 删了信力等级与信物）；蛮神的再在神坛上献祭 2 次生命上限。日神的金样在 **0 次祈祷**下录
 ## （火焰加成为 0，改成火焰轴之后两边一致）。
 ##
 ## 棋盘上只放一把武器，所以日神的「随机挑 3 把」挑的就是全部 —— 金样不依赖抽法。
@@ -42,13 +42,6 @@ const DIR := "res://tests/fixtures/compile_golden"
 const SEED := 20261002
 const CLOCK := 7
 
-## 信仰 id → 那位神的信物
-const ANCHORS := {
-	&"brute": &"charm_brute",
-	&"sun": &"charm_sun",
-	&"nature": &"charm_nature",
-	&"earth": &"charm_earth",
-}
 ## 固定棋盘：先摆包（棋盘要包），再按这个顺序 try_add（first fit 稳定）
 const BAG := &"bag_leather"
 const FILL: Array[StringName] = [&"shortsword", &"ration"]
@@ -61,7 +54,7 @@ static func _recording() -> bool:
 
 
 static func run_compile_golden(t: TestCase) -> void:
-	t.begin("编译金样（105 第八节 1）：四位主神最高阶、固定棋盘与种子，compile_player() 逐件逐字段对上金样")
+	t.begin("编译金样（105 第八节 1）：四位主神、固定棋盘与种子，compile_player() 逐件逐字段对上金样")
 	var c := TestSupport.content()
 	for faith in [&"brute", &"sun", &"nature", &"earth"]:
 		var run := _run_for(c, faith as StringName)
@@ -86,7 +79,7 @@ static func run_compile_golden(t: TestCase) -> void:
 		_compare(t, String(faith), want, got)
 
 
-## 这位神的那一局：固定种子、固定棋盘、点满到最高阶
+## 这位神的那一局：固定种子、固定棋盘、奉着这位神
 static func _run_for(c: Dictionary, faith: StringName) -> RunState:
 	var chapter: ChapterDef = load(ContentPaths.asset_file("chapters", "free_mode"))
 	var items: ItemDatabase = c["items"]
@@ -98,9 +91,7 @@ static func _run_for(c: Dictionary, faith: StringName) -> RunState:
 	# 固定棋盘：清掉开局发的，按清单重摆
 	run.board.clear()
 	run.board.place(ItemInstance.create(items.get_def(BAG)), Vector2i(0, 0), 0)
-	var order: Array[StringName] = FILL.duplicate()
-	order.append(StringName(ANCHORS[faith]))
-	for id in order:
+	for id in FILL:     # 作者 2026-11-30 删了信物：不再摆那位神的护符
 		var def := items.get_def(id)
 		if def == null:
 			continue
@@ -135,7 +126,6 @@ static func _shot(run: RunState) -> Dictionary:
 	var spec := run.compile_player()
 	var out := {
 		"faith": String(run.active_faith_id()),
-		"tier": run.active_faith_tier(),
 		"max_hp": spec.max_hp,
 		"undying_sec": spec.undying_sec,
 		# 105 第十节：开战就带的标准轴层数也是编译产物（日神 3 级的 5 层灵巧在这里）
@@ -191,7 +181,6 @@ static func _load(path: String) -> Dictionary:
 
 ## 逐字段比：先比整体骨架，再逐件比属性与规则（JSON 来回一趟数都是 float，比之前先对齐）
 static func _compare(t: TestCase, faith: String, want: Dictionary, got: Dictionary) -> void:
-	t.eq(int(got["tier"]), int(want["tier"]), "%s：阶一样（%d）" % [faith, int(want["tier"])])
 	t.eq(int(got["max_hp"]), int(want["max_hp"]), "%s：max_hp 一样" % faith)
 	t.eq(float(got["undying_sec"]), float(want["undying_sec"]), "%s：undying_sec 一样" % faith)
 	t.check(_same_stats(want.get("baseline", {}), got.get("baseline", {})), "%s：基线逐属性一样" % faith)

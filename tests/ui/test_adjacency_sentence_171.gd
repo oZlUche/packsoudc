@@ -79,12 +79,12 @@ static func run_rule_and_buff_sentence(t: TestCase) -> void:
 
 
 static func run_tooltip_uses_sentence(t: TestCase) -> void:
-	t.begin("171 · 道具悬浮窗：蛮神的护符写「【增益】武器增伤 15%」，不再写「增益槽 ×N：给站在那儿的邻居」")
+	t.begin("171 · 道具悬浮窗：齿轮臂写「【增益】武器加速 10%」，不再写「增益槽 ×N：给站在那儿的邻居」（作者 2026-11-30 删了原来测的蛮神护符）")
 	var db := ItemDatabase.new()
 	db.load_dir()
-	var charm := ItemInstance.create(db.get_def(&"charm_brute"))
+	var charm := ItemInstance.create(db.get_def(&"gear_arm"))
 	var text := Glossary.strip_bbcode(ItemTooltip.describe(charm))
-	t.check(text.contains("武器增伤 15%"), "写成「武器增伤 15%%」：%s" % text)
+	t.check(text.contains("武器加速 10%"), "写成「武器加速 10%%」：%s" % text)
 	t.check(not text.contains("增益槽 ×") and not text.contains("给站在那儿的邻居"), "旧句子删了")
 	var full := ItemTooltip.describe_full(charm)
 	t.check(String(full["body"]).contains("term:增益槽"), "行首是增益图标（链到「增益槽」词条）")

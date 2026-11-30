@@ -46,7 +46,7 @@ static func run_weights(t: TestCase) -> void:
 	var anchors := {
 		&"knife": 6, &"shortsword": 9, &"longsword": 12, &"plate_cuirass": 32, &"tower_shield": 48, &"round_shield": 12,     # 143：异形之后格数变了；塔盾 3×4 = 12 格、圆盾 2×2 = 4 格
 		&"bag_leather": 0, &"bag_long": 0, &"bag_small": 0, &"ration": 1, &"iron_ore": 6, &"oak_log": 6, &"silk_bolt": 2,
-		&"warhammer": 12, &"nail_keg": 12, &"charm_brute": 1, &"bone_dice": 1,     # 250：high_tier_armor / crowbar 随现代道具删了
+		&"warhammer": 12, &"nail_keg": 12, &"bone_dice": 1,     # 250：high_tier_armor / crowbar 随现代道具删了
 		&"fire_crystal": 4,
 	}
 	for id in anchors:

@@ -750,9 +750,7 @@ func _adopt() -> void:
 		_note("[color=#f0ad4e]　带入超出预算 %d：倒计时 −%d[/color]" % [countdown.over_value(), countdown.penalty_steps()])
 	for note in flow.take_notes():     # 088：开局拿到的特殊道具（望远镜）等通知
 		_note("[color=#f0ad4e]　%s[/color]" % note)
-	_run.faith_power.changed.connect(func(id: StringName, p: int, tier: int):
-		var def: FaithDef = _run.faith_defs.get(id, null)
-		_note("　信力（%s）%d，第 %d 阶" % [def.display_name if def != null else String(id), p, tier])
+	_run.faith_power.changed.connect(func(_id: StringName, _p: int):
 		_refresh_hud())
 	_refresh_skills()
 	var node_storage := NodeStorageModule.of(_run)     # 101：按点暂存是一局的模块，信号在它身上
