@@ -65,9 +65,9 @@ func _input(event: InputEvent) -> void:
 	if not key.pressed or key.keycode != KEY_TAB:
 		return
 	# 嵌套设置/百科拥有自己的环，外层菜单让出按键。
-	var owner := _root.get_viewport().gui_get_focus_owner()
-	if owner != null:
-		var p := owner.get_parent()
+	var focused := _root.get_viewport().gui_get_focus_owner()
+	if focused != null:
+		var p := focused.get_parent()
 		while p != null and p != _root:
 			if p.has_node("ModalFocus"):
 				return
@@ -76,6 +76,6 @@ func _input(event: InputEvent) -> void:
 	_controls(_root, controls)
 	if controls.is_empty():
 		return
-	var i := controls.find(owner)
+	var i := controls.find(focused)
 	controls[posmod(i + (-1 if key.shift_pressed else 1), controls.size())].grab_focus()
 	_root.get_viewport().set_input_as_handled()

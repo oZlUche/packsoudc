@@ -584,8 +584,8 @@ func _build_rest_summary() -> void:
 	var lines: Array[String] = []
 	for id in [&"fire", &"tent"]:
 		if _pieces.has(id):
-			var piece: CampPiece = _pieces[id]
-			lines.append(piece.display_name + " · " + (piece.effect if piece.enabled else piece.why))
+			var piece_: CampPiece = _pieces[id]
+			lines.append(piece_.display_name + " · " + (piece_.effect if piece_.enabled else piece_.why))
 	if _note_text != "":
 		lines.append(_note_text)
 	if lines.is_empty():
