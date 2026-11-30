@@ -107,7 +107,7 @@ var best_value: int = 0
 var best_run: Dictionary = {}
 ## 264 §2.4：上回出征的角色（开局屏出发时和 last_map / last_scale / last_difficulty 旗标一起写）；没出发过 = 空。出征页「上回出征」木牌读它
 var last_character: StringName = &""
-## 377：万神院里为下一局选的神（空 = 以人为本）；出征时照它发信物、定这一局的神（[Pantheon]）
+## 377：万神院里为下一局选的神（空 = 以人为本）；出征时照它定这一局的神（[Pantheon]）
 var pantheon_choice: StringName = &""
 ## 377：这份存档奉过的神（出征时选过的；老档迁移按以前的记录补）。奉过的神在万神院里不论档位都能选
 var gods_worshipped: Array[StringName] = []
@@ -558,9 +558,6 @@ func light_codex(def: ItemDef) -> void:
 func _adopt(inst: ItemInstance) -> bool:
 	if not keeps(inst.def) and not BagRack.holds(inst.def):
 		return false
-	if Pantheon.is_charm(inst.def):
-		return false     # 377：信物是万神院出征时发的，局结束不带回仓库
-
 	GrowthProfile.on_leave(inst)     # 207：带回基地 = 离开了作战棋盘，长到哪一阶都清零（reset_on_leave）
 	inst.set_benched(false)     # 244：「不参战」是这一局的事，回了基地就摘掉
 	inst.close_run()     # 281：带进去过的法杖回了基地（撤离或保险箱）算一次完整进出

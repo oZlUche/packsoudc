@@ -13,7 +13,6 @@ extends RefCounted
 
 ## 道具 id：旧 → 新
 const ITEMS := {
-	&"strength_sigil": &"charm_brute",     # 142：力量的符号并进蛮神的护符
 }
 
 ## 173：**删掉了、没有接班的道具**（不是改名）。老存档里读到它时怎么处置（[SaveReconcile]）：
@@ -67,6 +66,14 @@ const RETIRED_ITEMS := {
 	&"silver_ore_sun": {"replace": "silver_ore"},
 	&"steam_vent_sun": {"replace": "steam_vent"},
 	&"steel_ingot_sun": {"replace": "steel_ingot"},
+	# 作者 2026-11-30「删掉这个信物设计」：各神的护符（信物）全删，存档里的读档时丢掉（出征时万神院白发的，不折钱）
+	&"charm_brute": {"drop": true},
+	&"charm_earth": {"drop": true},
+	&"charm_hunt": {"drop": true},
+	&"charm_nature": {"drop": true},
+	&"charm_skill": {"drop": true},
+	&"charm_sun": {"drop": true},
+	&"strength_sigil": {"drop": true},     # 142 并进了蛮神的护符，护符也删了
 }
 
 ## 173：形状 / 尺寸 / 是否包变过的道具（id → 哪次、怎么变的）。只是登记：对账层照样把原位放不下的重摆，

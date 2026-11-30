@@ -12,11 +12,6 @@
   "descriptions": {
     "en": "Forging, combat technique and every craft. The god of dwarves, thieves and artisans; one of the gods in the Empire's rites."
   },
-  "thresholds": [
-    42,
-    117,
-    217
-  ],
   "deeds": [
     {
       "type": "mechanic",
@@ -63,8 +58,7 @@
   ],
   "perks": [
     {
-      "type": "skill_momentum",
-      "tier": 0
+      "type": "skill_momentum"
     }
   ],
   "core_line": "连击：攻击一次叠 1 层，每层急速 +1%；有一次攻击因为耐力不够没打出来，清零",

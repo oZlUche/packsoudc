@@ -24,19 +24,16 @@ enum Camp { GODS, CHURCH }
 ## 388：核心机制的一句话（神恩区神像行写它；作者牌表顶上那一行）与别的语言（{"en": …}）。空 = 不写
 @export var core_line: String = ""
 @export var core_lines: Dictionary = {}
-## 信力（报告 082）：过了几道阈值就是第几阶（非递减、正数）；信仰道具上按阶解锁的功能见 [ItemDef.faith_bonuses]
-@export var thresholds: Array[int] = []
 ## 攒信力的行为（[FaithDeed] 构件）：这个信仰认哪些事、各给几点
 @export var deeds: Array[FaithDeed] = []
 ## 093（作者表）：献祭品 —— 满足哪些条件的道具能献到神坛上换信力，各换多少；一件满足几条结算几次
 @export var offerings: Array[OfferingRule] = []
-## 093（作者表）：信仰级的效果（[FaithPerk] 构件），各自写第几阶起生效
+## 093（作者表）：信仰级的效果（[FaithPerk] 构件）。作者 2026-11-30 删了信力等级：奉着这位神就全部生效
 @export var perks: Array[FaithPerk] = []
 ## 095（作者定）：赐福模板 —— 哪些道具能被这位神赐福、赐福版长什么样（加载时派生成真实道具 `<id>_<神>`）
 @export var blessings: Array[Blessing] = []
-## 095：激活这个信仰时每走一步，包里每件能被赐福的道具独立掷一次变成赐福版的概率（+ 每级 convert_per_tier）；0 = 不转化
+## 095：激活这个信仰时每走一步，包里每件能被赐福的道具独立掷一次变成赐福版的概率；0 = 不转化
 @export var convert_chance: float = 0.03
-@export var convert_per_tier: float = 0.01
 
 
 ## 这个信仰的道具带的标签
@@ -46,23 +43,6 @@ func tag() -> StringName:
 
 func matches(def: ItemDef) -> bool:
 	return def != null and def.tags.has(tag())
-
-
-## 这么多点数是第几阶：过了几道阈值
-func tier_of(points: int) -> int:
-	var tier := 0
-	for th in thresholds:
-		if points >= th:
-			tier += 1
-	return tier
-
-
-## 下一道阈值；都过了返回 -1
-func next_threshold(points: int) -> int:
-	for th in thresholds:
-		if points < th:
-			return th
-	return -1
 
 
 ## 093：这件道具能献祭吗（至少满足一条）
@@ -84,11 +64,11 @@ func offering_value(def: ItemDef) -> int:
 	return total
 
 
-## 093：现在第 [param tier] 阶生效的效果（tier ≤ 现在的阶）
-func perks_at(tier: int) -> Array[FaithPerk]:
+## 093：奉着这位神时生效的效果（作者 2026-11-30：不再分阶，全部生效）
+func active_perks() -> Array[FaithPerk]:
 	var out: Array[FaithPerk] = []
 	for p in perks:
-		if p != null and (p as FaithPerk).tier <= tier:
+		if p != null:
 			out.append(p)
 	return out
 

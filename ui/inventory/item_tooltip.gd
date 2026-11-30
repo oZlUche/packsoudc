@@ -32,7 +32,7 @@ const ICON_TERMS := {"grant": "增益槽", "receive": "受益槽", "load": "装�
 ## 221 F1：格位词条（id 是中文词条名，不动）给人看的名字
 const ICON_TERM_NAMES := {"增益槽": "tip.slot_grant", "受益槽": "tip.slot_receive", "装载槽": "tip.slot_load"}
 
-## 096（作者定）：信仰状态的探针 —— 局里由 [GameFlow] 接上，返回 `{"active": 激活的信仰 id, "tier": 阶, "points": 信力}`；
+## 096（作者定）：信仰状态的探针 —— 局里由 [GameFlow] 接上，返回 `{"active": 激活的信仰 id}`；
 ## 没接（基地、沙盒、测试）返回空字典。信仰加成的词条按它上色：**生效的白、没生效的灰**；没有探针一律按原色写
 static var faith_probe: Callable = Callable()
 ## 256：这一局按标签打折的重量（[member RunContext.weight_pct]）；没接 = 不打折
@@ -58,14 +58,9 @@ static func faith_status() -> Dictionary:
 	return v if v is Dictionary else {}
 
 
-## 096：这一条信仰加成现在生效没有：这件的神正激活着，且按 mode 算出至少一份
+## 096：这一条赐福效果现在生效没有：这件的神正是有效信仰（作者 2026-11-30：不再看信力阶）
 static func bonus_lit(def: ItemDef, b: FaithBonus, status: Dictionary) -> bool:
-	if status.is_empty() or def == null or b == null:
-		return false
-	var active := StringName(String(status.get("active", "")))
-	if active == &"" or def.faith_tag() != FaithTags.PREFIX + String(active):
-		return false
-	return b.times_for(int(status.get("tier", 0)), int(status.get("points", 0))) > 0
+	return b != null and faith_lit(def, status)
 
 
 ## 107（作者定）：这件道具的信仰现在是不是激活的 —— 信仰相关的行按它上色（亮 = 生效、灰 = 休眠或还没激活）。
@@ -91,7 +86,7 @@ static func icon(id: String) -> String:
 
 
 ## 087 / 170：分块的文字 + 词条。返回
-## `{"head": 名字 / 副行 / 说明, "body": 正文, "faith_title" / "faith": 257 的赐福小节（神名、两列加成 + 信物脚注）, "foot": 脚注左边（金币、秤砣）, "set": 套装名, "text": 三块连起来, "terms": {id: {"name", "text"}}}`。
+## `{"head": 名字 / 副行 / 说明, "body": 正文, "faith_title" / "faith": 257 的赐福小节（神名、两列加成）, "foot": 脚注左边（金币、秤砣）, "set": 套装名, "text": 三块连起来, "terms": {id: {"name", "text"}}}`。
 ## 词条在文字里是 `[url=term:<id>]` 包着的下划线词（[method Glossary.mark]），悬浮窗钉住后停上去按 id 查 `terms` 开子窗。
 ## 词条 = 固定词条（[Glossary.TERMS]）+ 这件道具会施加的 buff（说明按定义生成）+ 弹词条的标签
 ## 209：包的三个局内字段写成句子（不耗耐久 / 卖价 / 负重）；不是包或没写返回空
@@ -327,7 +322,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 				lines.append("%s[color=@grant]%s[/color]" % [icon("load"), line])
 				lines.append(load_status_line(inst, board, spec))
 	var status := faith_status() if def.has_faith() else {}
-	var faith := "" if wild else faith_section(def, status)     # 257：赐福加成与信物收成正文下面的一个小节（神名虚线分隔）
+	var faith := "" if wild else faith_section(def, status)     # 257：赐福加成收成正文下面的一个小节（神名虚线分隔）
 	if inst.is_pinned():     # 255（作者 11:00）：先说功效，「拿不下、丢不掉」只作最后一行灰小字
 		lines.append("[font_size=%d][color=#%s]%s[/color][/font_size]" % [FOOT_SIZE, DIM_HEX, UiText.t("tip.pinned" if inst.is_anchored() else "tip.pin_moves")])     # 256：可以挪的写「能挪、丢不掉」
 	# --- 脚注：金币、秤砣（170：不写格数），右边套装名
@@ -335,7 +330,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	var set_name := set_name_of(def.set_id)
 	# --- 词条：这件道具会施加的 buff（id → 按定义生成的说明）+ 固定词条 + 弹词条的标签
 	var extra := Glossary.tag_terms(text_tags)     # 096：登记了说明的标签也是词条（193 补充三：只剩没图、还写成字的那些）
-	extra.merge(Glossary.faith_terms(def))     # 250：信仰 / 信物的说明跟着归神的道具走（两个标签删了）
+	extra.merge(Glossary.faith_terms(def))     # 250：信仰的说明跟着归神的道具走（两个标签删了）
 	var item_buffs := Glossary.buffs_in_item(def)
 	item_buffs.merge(attached_buffs)     # 108：挂到我身上的规则施加的 buff（弓身上的【中毒】）也是词条
 	if compiled != null:
@@ -385,8 +380,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	return {"head": head, "fight_title": fight_head, "fight": fight_bb, "shape_def": def if not fight.is_empty() else null, "pot_title": pot_head, "pot": pot, "body": body, "faith_title": faith_title, "faith": faith, "foot": foot, "set": set_name, "text": text, "terms": terms}
 
 
-## 257：赐福小节 —— 每条加成一行两列（左：生效条件 `@faith`；右：加成 `@val`），信物降成一行脚注「信物」（奉着的写「信物 · 当前信仰」）（正文同号 tip_meta —— 作者 11-04，
-## 「信物」信力色）。096 / 107：局里没生效的（没激活 / 阶不够 / 别的神）整行灰、不分色；局外照分色写。不归神或什么都没有返回空
+## 257：赐福小节 —— 每条加成一行两列（左：生效条件 `@faith`；右：加成 `@val`）（作者 2026-11-30 删了信物，信物脚注随之删掉）。
+## 096 / 107：局里没生效的（不奉这位神）整行灰、不分色；局外照分色写。不归神或什么都没有返回空
 static func faith_section(def: ItemDef, status: Dictionary) -> String:
 	if def == null or not def.has_faith():
 		return ""
@@ -402,16 +397,6 @@ static func faith_section(def: ItemDef, status: Dictionary) -> String:
 	var out: Array[String] = []
 	if not rows.is_empty():
 		out.append(Glossary.columns(rows, Glossary.two_widths(rows)))
-	if def.is_anchor():     # 信仰重构 A：改信只走说明窗的「奉为主信仰」键，脚注不再教右键（右键是收回仓库）
-		var lit := faith_lit(def, status)
-		var line := ""
-		if lit:
-			line = UiText.t("tip.anchor_foot") % [Glossary.faith(UiText.t("tip.anchor_word")), "[color=@tip_meta]%s[/color]" % UiText.t("tip.anchor_current")]
-		elif status.is_empty():
-			line = Glossary.faith(UiText.t("tip.anchor_word"))
-		else:
-			line = "[color=#%s]%s[/color]" % [DIM_HEX, UiText.t("tip.anchor_word")]
-		out.append(line)     # 作者 11-04：和别的正文同号（以前 13 号小字太小）
 	return "\n".join(out)
 
 

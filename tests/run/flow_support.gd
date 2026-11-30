@@ -50,15 +50,20 @@ static func cleanup(prefix: String) -> void:
 	GameSettings.remove(String(p["settings"]))
 
 
-## 把一件信仰道具放上棋盘（激活那个信仰）；放不下就到地上并返回 null
+## 奉 [param faith_id]（作者 2026-11-30 删了信物：选了就是奉着）
+static func follow(run: RunState, faith_id: StringName) -> void:
+	run.choose_starting_faith(faith_id)
+
+
+## 把一件信仰道具放上棋盘并奉它的神；放不下就到地上并返回 null
 static func activate(run: RunState, item_id: StringName) -> ItemInstance:
 	var def := run.items.get_def(item_id)
 	if def == null:
 		return null
 	var inst := ItemInstance.create(def)
 	if run.board.try_add(inst, true):
-		if def.is_anchor():
-			run.choose_starting_faith(FaithTags.id_of_tag(def.faith_tag()))     # 信仰重构 A：放上去不自动改信，测试替玩家点「奉为主信仰」
+		if def.has_faith():
+			run.choose_starting_faith(FaithTags.id_of_tag(def.faith_tag()))     # 信仰重构 A：放上去不自动改信，测试替玩家选神
 		return inst
 	run.storage.admit(inst)
 	return null

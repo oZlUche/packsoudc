@@ -26,5 +26,4 @@ description = "皇帝暗中扶持的一神教，在无信的贫民、奴隶与�
 descriptions = {
 "en": "A one-god faith quietly backed by the Emperor, spreading among the faithless poor, slaves and traveling merchants. The concept isn't introduced yet; placeholder only."
 }
-thresholds = Array[int]([3, 8])
 deeds = Array[ExtResource("2_awism")]([SubResource("Resource_0vdir")])

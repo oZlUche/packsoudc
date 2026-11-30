@@ -287,8 +287,6 @@ func board_actions(uid: int) -> Array:
 		ItemActions.disable(first, DragLayer.refused_notice(_run.board, uid))
 	out.append(first)
 	out.append(ItemActions.lock(inst, _run.board))
-	if inst.def.is_anchor():
-		out.append(ItemActions.anchor(inst, _run.board, select_faith, _run.faith_switch_refusal()))
 	if BruteRagePerk.can_eat(_run, inst):
 		var eat_act := ItemActions.make(&"eat", UiText.t("act.eat"), func(): eat(inst))     # 388 啖肉吮血：没拿这张牌就没有这一项
 		eat_act.reason = BruteRagePerk.eat_tip(_run, inst.def)     # 395：悬浮提示写吃了给什么（器官好处在前）
@@ -301,9 +299,8 @@ func board_actions(uid: int) -> Array:
 
 
 ## 2026-10-22（作者）：哪些能给「不参战」—— 会参与战斗的那几件（有战斗定义：武器、护甲、会出手的器官）。
-## 信物不算：标了它会把信仰一起熄掉，那是另一件事，不该藏在「不参战」这个按钮里
 static func can_bench(inst: ItemInstance) -> bool:
-	return inst != null and inst.def != null and inst.def.combat != null and not inst.def.is_anchor() and not inst.is_pinned()     # 255：随身之物不能标
+	return inst != null and inst.def != null and inst.def.combat != null and not inst.is_pinned()     # 255：随身之物不能标
 
 
 ## 388 啖肉吮血：吃下一件【血肉】，提示加了多少

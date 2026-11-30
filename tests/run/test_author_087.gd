@@ -20,6 +20,23 @@ static func _kit(c: TestSupport.Content) -> LoadoutDef:
 	return c.loadouts[0] if not c.loadouts.is_empty() else LoadoutDef.new()
 
 
+## 作者 2026-11-30 删了蛮神的护符：测试里现搭一件同样的 1 格蛮神饰物（奉蛮神时开战给自己【血怒】），只为测词条与预估 DPS
+static func _rage_trinket(_c: TestSupport.Content) -> ItemDef:
+	var d := TestSupport.block_def(&"test_rage_trinket", ["1"])
+	d.tags = [&"trinket", &"faith:brute"] as Array[StringName]
+	var eff := ApplyStatus.new()
+	eff.target = CombatEffect.Target.SELF
+	eff.buff = load(ContentPaths.asset_file("buffs", "blood_rage"))
+	var rule := AbilityRule.new()
+	rule.trigger = OnBattleStart.new()
+	rule.cadence = EffectRegistry.instantiate(&"cadence", &"always")
+	rule.effects.append(eff)
+	var fb := FaithBonus.new()
+	fb.rules.append(rule)
+	d.faith_bonuses.append(fb)
+	return d
+
+
 static func run_rarity(t: TestCase) -> void:
 	t.begin("087 · 稀有度六档：白 / 绿 / 蓝 / 紫 / 金 / 红，名字六个，数据表跟着六档")
 	t.eq(ItemPainter.RARITY_COLORS.size(), 6, "六种颜色")
@@ -45,7 +62,7 @@ static func run_rarity(t: TestCase) -> void:
 static func run_glossary(t: TestCase) -> void:
 	t.begin("087 · 词条：主文字只写名词、侧边词条写效果；buff 词条按定义生成；武器写耗耐力；DPS 算上开战 buff")
 	var c := _content()
-	var sigil := ItemInstance.create(c.items.get_def(&"charm_brute"))
+	var sigil := ItemInstance.create(_rage_trinket(c))
 	var full := ItemTooltip.describe_full(sigil)
 	var text := String(full["text"])
 	var terms: Array = (full["terms"] as Dictionary).values()
@@ -103,28 +120,33 @@ static func run_glossary(t: TestCase) -> void:
 	var marked := Glossary.mark("血怒 与 血怒", [{"name": "血怒", "text": ""}])
 	t.eq(marked.count("[u]血怒[/u]"), 2, "每处都标")
 	t.eq(marked.count("[url=term:血怒]"), 2, "170：标成关键词链接（钉住后停上去开子窗）")
-	# 开战 buff 进预估 DPS：匕首 + 蛮神的护符（信力一阶）
+	# 开战 buff 进预估 DPS：匕首 + 蛮神的饰物（奉蛮神时）
 	var board := GridInventory.new(Vector2i(4, 4), 0, false)
 	var k := TestSupport.put(board, c.items.get_def(&"knife"))
-	var sg := TestSupport.put(board, c.items.get_def(&"charm_brute"))
-	t.check(k != null and sg != null, "匕首和护符都放下")
+	var sg := TestSupport.put(board, _rage_trinket(c))
+	t.check(k != null and sg != null, "匕首和饰物都放下")
+	board.select_faith(&"")
 	var plain := BattleCompiler.compile_board(board)
-	var tiered := BattleCompiler.compile_board(board, null, [] as Array[StatModifier], [] as Array[AbilityRule], {&"faith:brute": 1})
-	t.check(plain.opening_mods().is_empty() and plain.opening_axes().is_empty(), "没过阈值：没有开战 buff")
-	t.eq(tiered.opening_axes().size(), 2, "过了一阶：开战血怒带两条轴（152：强攻、加速）")
+	board.select_faith(&"faith:brute")
+	var tiered := BattleCompiler.compile_board(board)
+	t.check(plain.opening_mods().is_empty() and plain.opening_axes().is_empty(), "没奉蛮神：没有开战 buff")
+	t.eq(tiered.opening_axes().size(), 2, "奉了蛮神：开战血怒带两条轴（152：强攻、加速）")
 	t.check(tiered.rough_dps() > plain.rough_dps() * 1.05, "预估 DPS 算上血怒：%.2f > %.2f" % [tiered.rough_dps(), plain.rough_dps()])
 	t.check(is_equal_approx(tiered.estimated_dps_of(tiered.item_of(k.uid)), tiered.rough_dps()), "只有匕首出手")
 
 
 
 static func run_dormant_faith(t: TestCase) -> void:
-	t.begin("087 · 信仰道具休眠时保留通用效果：赐福盾的护甲照给、信力加成与邻接不给；护符（没有 combat）彻底失效；dormant_keeps_combat=false 彻底不参战")
+	t.begin("087 / 作者 2026-11-30 · 赐福道具休眠时保留基础层：赐福盾的格挡照给、赐福效果不给；只靠信仰起作用的种子彻底失效；dormant_keeps_combat=false 彻底不参战")
 	var c := _content()
 	var shield_def := c.items.get_def(&"blessed_shield")
 	var bow_def := c.items.get_def(&"blessed_longbow")
 	t.check(shield_def.has_faith() and bow_def.has_faith() and shield_def.faith_tag() != bow_def.faith_tag(), "两件不同信仰的赐福之物")
 	t.check(FaithState.keeps_combat_when_dormant(shield_def), "盾有战斗定义、默认保留")
-	t.check(not FaithState.keeps_combat_when_dormant(c.items.get_def(&"charm_brute")), "蛮神的护符没有 combat：休眠就彻底失效")
+	for hid in [&"blessed_shield", &"blessed_longbow", &"tibia_violence"]:
+		var hd := c.items.get_def(hid)
+		t.check(FaithState.keeps_base_layer(hd) and not FaithState.is_inert(hd, &""), "作者 2026-11-30：%s 不信神也留基础层（邻接、套装、生长都算）" % hid)
+	t.check(not FaithState.keeps_base_layer(c.items.get_def(&"thorn_seed")) and not FaithState.keeps_combat_when_dormant(c.items.get_def(&"thorn_seed")), "只靠信仰起作用的种子：休眠就彻底失效")
 	var board := GridInventory.new(Vector2i(10, 8), 0, false)
 	var shield := TestSupport.put(board, shield_def)
 	var bow := TestSupport.put(board, bow_def)
@@ -134,15 +156,15 @@ static func run_dormant_faith(t: TestCase) -> void:
 	board.select_faith(bow_def.faith_tag())     # 信仰重构 A：显式奉弓的神，盾休眠
 	t.eq(FaithState.active_tag(board), bow_def.faith_tag(), "奉的是弓的信仰")
 	t.check(FaithState.is_dormant(shield_def, FaithState.active_tag(board)), "盾休眠")
-	var spec := BattleCompiler.compile_board(board, null, [] as Array[StatModifier], [] as Array[AbilityRule], {shield_def.faith_tag(): 2, bow_def.faith_tag(): 2})
+	var spec := BattleCompiler.compile_board(board)
 	var shield_item := spec.item_of(shield.uid)
 	t.not_null(shield_item, "休眠的盾仍参战（通用效果）")
 	if shield_item != null:
 		var armor := StatMath.to_float(shield_item.stats.total_of(BattleStats.BLOCK))
-		t.check(is_equal_approx(armor, float(shield_def.combat.base_stats["block"])), "格挡是它自己的基础值 %.0f（信力一阶的 +4 没给）" % armor)
-		t.eq(shield_item.rules.size(), shield_def.combat.rules.size(), "只有自己的规则，没有信力加成的规则")
+		t.check(is_equal_approx(armor, float(shield_def.combat.base_stats["block"])), "格挡是它自己的基础值 %.0f（赐福的 +4 没给）" % armor)
+		t.eq(shield_item.rules.size(), shield_def.combat.rules.size(), "只有自己的规则，没有赐福效果的规则")
 	var bow_item := spec.item_of(bow.uid)
-	t.check(bow_item != null and StatMath.to_float(bow_item.stats.total_of(BattleStats.DAMAGE)) > float(bow_def.combat.base_stats["damage"]), "激活的弓吃到了信力加成")
+	t.check(bow_item != null and StatMath.to_float(bow_item.stats.total_of(BattleStats.DAMAGE)) > float(bow_def.combat.base_stats["damage"]), "激活的弓吃到了赐福效果")
 	# 反过来：盾后置入 → 弓休眠，弓照样出手（武器本身的攻击力）
 	board.remove(shield.uid)
 	t.not_null(TestSupport.put(board, shield), "盾拿起来再放回")

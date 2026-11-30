@@ -1,9 +1,12 @@
 {
-  "note": "合成样本：模拟内容删了 3 件（sniper / mana_crystal / 没登记的 ghost_item_removed）、改名 1 件（strength_sigil）、1 件放不回原位（longsword 压在 knife 上、又出界）",
+  "note": "合成样本：模拟内容删了 3 件（sniper / mana_crystal / 没登记的 ghost_item_removed）、1 件退役丢掉（strength_sigil：原来改名成蛮神的护符，作者 2026-11-30 护符也删了）、1 件放不回原位（longsword 压在 knife 上、又出界）",
   "refunded": [
     "sniper",
     "mana_crystal",
     "ghost_item_removed"
   ],
-  "funds_after": 424
+  "funds_after": 424,
+  "dropped": [
+    "strength_sigil"
+  ]
 }
