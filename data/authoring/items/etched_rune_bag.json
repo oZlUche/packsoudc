@@ -1,0 +1,27 @@
+{
+  "id": "etched_rune_bag",
+  "display_name": "刻符布袋",
+  "display_names": {
+    "en": "Etched Rune Bag"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 2,
+  "tags": [
+    "magic"
+  ],
+  "material": "cloth",
+  "is_bag": true,
+  "bag_accept_tags": [
+    "crystal",
+    "magic",
+    "staff"
+  ],
+  "bag_wear_save_chance": 0.5
+}

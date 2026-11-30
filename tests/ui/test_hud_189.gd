@@ -19,10 +19,9 @@ static func _run() -> RunState:
 	return CS._start(c, CS._character(c, &"marcus"))
 
 
-## 默认布局，左槽第二行的小字先藏掉（只看第一行与槽身对齐）
+## 默认布局（11-30：左槽第二行的侵蚀小字已经删了）
 static func _host(root: Window, run: RunState, screen: Control = null) -> HudHost:
 	var layout := HudLayout.default_for("map")
-	layout.entry_of(&"erosion")["visible"] = false
 	var host := HudHost.new()
 	host.size = HOST_SIZE
 	root.add_child(host)

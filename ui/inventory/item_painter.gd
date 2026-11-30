@@ -181,6 +181,79 @@ static func draw_art(
 	return true
 
 
+## 419（作者 11-30）：大地之神【天地】的分层遮罩，盖在道具图上（透明度低、尽量鲜亮）：
+## 大地 灰褐石纹（斑点 + 细裂纹）、穹顶 天蓝、支柱 白色 + 竖向柱槽纹；按原图明暗留层次。
+## 按「道具 × 分层 × 版本」第一次画时从原图生成一张（一格 [constant ART_CELL] 的分辨率），之后查表
+const ROLE_MASK_ALPHA := 1.0
+const ROLE_MASK_CELL := 72
+## 遮罩的不透明度（乘原图的）与留多少原图明暗（0 = 一片纯色）
+static var mask_alpha := ROLE_MASK_ALPHA
+static var mask_shade := 0.45
+static var _role_masks: Dictionary = {}
+
+
+static func draw_role_mask(canvas: CanvasItem, def: ItemDef, rot: int, anchor: Vector2, cell: float, role: StringName, modulate: Color = Color.WHITE, variant: StringName = &"") -> void:
+	var tex := role_mask(def, role, variant)
+	if tex == null:
+		return
+	canvas.draw_set_transform_matrix(art_transform(def, rot, anchor, cell))
+	canvas.draw_texture_rect(tex, Rect2(Vector2.ZERO, Vector2(def.shape.size_rotated(0)) * cell), false, modulate)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+static func role_mask(def: ItemDef, role: StringName, variant: StringName = &"") -> Texture2D:
+	var key := "%s|%s|%s" % [def.id if def != null else &"", role, variant]
+	if _role_masks.has(key):
+		return _role_masks[key]
+	var out: Texture2D = null
+	var tex := art_of(def, ART_CELL, variant)
+	var img := tex.get_image() if tex != null else null
+	if img != null and EarthHeaven.ROLE_COLORS.has(role):
+		if img.is_compressed():
+			img.decompress()
+		img.convert(Image.FORMAT_RGBA8)
+		var span := def.shape.size_rotated(0) * ROLE_MASK_CELL
+		if img.get_size() != span:
+			img.resize(span.x, span.y, Image.INTERPOLATE_BILINEAR)
+		paint_role(img, role)
+		out = ImageTexture.create_from_image(img)
+	_role_masks[key] = out
+	return out
+
+
+## 把 [param img] 就地换成 [param role] 的遮罩：颜色按原图亮度乘一个系数，透明度 = 原图的 × [constant ROLE_MASK_ALPHA]
+static func paint_role(img: Image, role: StringName) -> void:
+	var base: Color = EarthHeaven.ROLE_COLORS[role]
+	for y in img.get_height():
+		for x in img.get_width():
+			var px := img.get_pixel(x, y)
+			if px.a <= 0.0:
+				continue
+			var k := 1.0 - mask_shade * 0.6 + mask_shade * px.get_luminance()     # 按原图明暗留多少层次
+			if role == EarthHeaven.GROUND:
+				var h := ((x * 73856093) ^ (y * 19349663)) & 255     # 石纹斑点
+				if h < 22:
+					k *= 0.7
+				elif h > 236:
+					k *= 1.18
+				if (y + int(x / 7.0) % 3) % 11 == 0:     # 横向细裂纹
+					k *= 0.8
+			elif role == EarthHeaven.STONE:
+				var row := int(y / 12.0)     # 砌石纹：一行 12 像素、错缝，24 像素一块
+				var col := (x + (12 if row % 2 == 1 else 0)) % 24
+				if y % 12 == 0 or col == 0:
+					k *= 1.45     # 灰缝浅
+				elif y % 12 == 11 or col == 23:
+					k *= 0.65     # 石块下沿 / 右沿的影
+			elif role == EarthHeaven.PILLAR:
+				var band := x % 10     # 竖向柱槽
+				if band < 2:
+					k *= 0.6
+				elif band == 2:
+					k *= 0.86
+			img.set_pixel(x, y, Color(minf(base.r * k, 1.0), minf(base.g * k, 1.0), minf(base.b * k, 1.0), px.a * mask_alpha))
+
+
 ## 281 寂灭：法杖进出 [constant ItemInstance.RUNS_TINT_FROM] 次起越来越暗，[constant ItemInstance.RUNS_BLACK] 次全黑（叠色，不另画图）
 const RUNS_BLACK_TINT := Color(0.07, 0.06, 0.09)
 ## 10–49 次最暗到这里（49 次）；第 50 次才全黑
@@ -248,7 +321,7 @@ static func draw_lock(canvas: CanvasItem, inst: ItemInstance, rot: int, anchor: 
 	var r := lock_rect(inst, rot, anchor, cell)
 	if r.size == Vector2.ZERO:
 		return
-	var tex := UiTheme.art_cached("tip/lock_badge_2x" if cell > InventoryView.CELL else "tip/lock_badge")
+	var tex := UiTheme.art_cached("earth/stone_badge" if inst.is_stone() else ("tip/lock_badge_2x" if cell > InventoryView.CELL else "tip/lock_badge"))     # 419：基石换石块徽
 	if tex == null:
 		canvas.draw_rect(r, Color("d4a84f") * modulate)
 		return

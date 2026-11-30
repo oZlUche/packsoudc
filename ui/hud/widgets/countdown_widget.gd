@@ -10,6 +10,9 @@
 ## 设置「日晷读数：始终显示」时一直刻着（[member GameSettings.dial_number_always]）。只写剩几，不写「还能走几步」——
 ## 进阶多扣、负重、免费步让每一步扣的不一样，每一步实际扣几看地图点的行动预览
 ##
+## 作者 11-30（侵蚀提示 A）：侵蚀不再挂一行字在栏下，刻进日晷 —— 每次还没发生、落在倒计时之内的侵蚀推进刻一道红刻痕，
+## 第一道刻痕之后的扇面蒙雾，每过一道深一级；快推进时下一道刻痕闪；全图了整块晷面蒙最深的雾。精确步数写在悬浮窗最后一行
+##
 ## 235：栏是石刻皮时，日晷是栏皮正中那块下半圆底座（刻度在图里，[code]hud_bar[/code] 画）；这件在栏里就只画走过的扇面、指针、轴心，
 ## 落在底座的轴心上（`topbar.json` 的 `dial`：180° 在左、90° 正下、0° 在右，y 朝下），停在晷面上开悬浮窗。拖出栏照旧是上面那枚小日规
 extends HudWidget
@@ -32,6 +35,22 @@ const NUMBER_PX := 22
 const NUMBER_PX_SMALL := 14
 const NUMBER_DROP := 0.5
 
+## 侵蚀刻痕与雾（规格 `art/ui/s-erosion-hud/规格.md`，尺寸按栏里半径 94 量，小日规按比例缩）
+const EROSION_RED := Color("#8E2A22")
+## 雾色与地图上的侵蚀雾（「侵蚀改成雾气缩圈」D 版绿灰，`ErosionFog.LOOK` 的 fog_color）对齐
+const EROSION_FOG := Color("#8F9E8C")
+const NOTCH_IN := 70.0 / 94.0
+const NOTCH_OUT := 100.0 / 94.0
+const NOTCH_WIDTH := 4.0 / 94.0
+const FOG_IN := 40.0 / 94.0
+const FOG_OUT := 96.0 / 94.0
+const FOG_ALPHA := 0.26
+const FOG_STEP := 0.16
+const FOG_MAX := 0.74
+## 预警闪：透明度在 [PULSE_LOW, 1] 之间，一个来回 [PULSE_PERIOD] 秒
+const PULSE_LOW := 0.6
+const PULSE_PERIOD := 1.0
+
 var _meta: Dictionary = {}
 ## 悬浮窗是不是这一件开的（开着时走一步只换字）
 var _tip_open: bool = false
@@ -48,7 +67,11 @@ func title() -> String:
 
 
 func watch() -> Array[Signal]:
-	return [run.stepped, run.phase_changed] as Array[Signal]
+	var sigs: Array[Signal] = [run.stepped, run.phase_changed]
+	var f := _erosion()
+	if f != null:
+		sigs.append(f.advanced)
+	return sigs
 
 
 ## 日规的五张图都在
@@ -162,10 +185,15 @@ func _has_point(point: Vector2) -> bool:
 func refresh() -> void:
 	super()
 	queue_redraw()     # §4.1：晷面上的数跟着设置 / 剩余变
+	set_process(erosion_warning())     # 11-30：预警时下一道刻痕闪，要一直重画
 	if _tip_open:
 		var tip := _tip()
 		if tip != null:
 			tip.update_status(tip_parts())
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()
 
 
 func _draw() -> void:
@@ -196,6 +224,7 @@ func _draw() -> void:
 		draw_colored_polygon(pts, wash)
 	# 2. 表盘刻线
 	draw_texture_rect(UiTheme.art_cached(DIAL_DIR + "face"), Rect2(origin, SIZE * s), false)
+	_draw_erosion(origin + pivot * s, radius * s, -1.0)     # 11-30：小日规晷面朝上
 	# 3. 影子：图朝正上（90°），绕轴心转到当前角度（Godot 的 y 朝下，正角顺时针）
 	draw_set_transform(origin + pivot * s, deg_to_rad(90.0 - a), Vector2(s, s))
 	draw_texture_rect(UiTheme.art_cached(DIAL_DIR + "shadow_" + String(st)), Rect2(-pivot, SIZE), false)
@@ -246,6 +275,7 @@ func _draw_on_bar(pivot: Vector2) -> void:
 			var deg := deg_to_rad(lerpf(180.0, a, float(i) / float(steps)))
 			pts.append(pivot + Vector2(cos(deg), sin(deg)) * radius)
 		draw_colored_polygon(pts, wash)
+	_draw_erosion(pivot, radius, 1.0)     # 11-30：雾与红刻痕压在走过的扇面上、指针底下
 	var hand_meta: Dictionary = d.get("hand", {})
 	var hand := UiTheme.art_cached(SKIN + String((hand_meta.get("files", {}) as Dictionary).get(String(st), "dial_hand_" + String(st))))
 	if hand != null:
@@ -267,6 +297,109 @@ func hand_tip() -> Vector2:
 	return _skin_pivot(bar) + Vector2(cos(a), sin(a)) * float(_dial().get("radius", 94))
 
 
+#region 侵蚀（作者 11-30 A）
+func _erosion() -> ErosionField:
+	return run.travel.erosion if run != null and run.travel != null else null
+
+
+## 这个累计行动点在晷面上的角度（和 [method angle] 同一把尺：倒计时扣的数按 [method CountdownModule.spent] 的算法）
+func angle_at(total: int) -> float:
+	var cd := _cd()
+	if cd == null:
+		return 180.0
+	var pct := run.difficulty.countdown_percent if run.difficulty != null else 0
+	@warning_ignore("integer_division")
+	var spent := total * (100 + maxi(0, pct)) / 100
+	return 180.0 - 180.0 * clampf(float(spent) / float(maxi(cd.limit(), 1)), 0.0, 1.0)
+
+
+## 还没发生、落在倒计时之内的每一次侵蚀推进的角度（先到的在前）。没有侵蚀 / 全图了 = 空
+func erosion_marks() -> Array[float]:
+	var out: Array[float] = []
+	var f := _erosion()
+	var cd := _cd()
+	if f == null or cd == null or f.is_total() or f.mechanic == null:
+		return out
+	var pct := run.difficulty.countdown_percent if run.difficulty != null else 0
+	var at := f.next_at_action
+	for i in f.max_band - f.eroded_bands:
+		@warning_ignore("integer_division")
+		if at * (100 + maxi(0, pct)) / 100 > cd.limit():
+			break
+		out.append(angle_at(at))
+		at += maxi(1, f.mechanic.interval_actions)
+	return out
+
+
+## 离下一次推进不到预警步数了（下一道刻痕要闪）
+func erosion_warning() -> bool:
+	var f := _erosion()
+	if f == null or f.mechanic == null or f.is_total() or _cd() == null:
+		return false
+	var left := f.actions_left()
+	return left >= 0 and left <= f.mechanic.warn_lead_actions
+
+
+## 雾与刻痕。[param up] = 1：栏里的晷面朝下（y 朝下，180° 在左）；-1：小日规晷面朝上
+func _draw_erosion(pivot: Vector2, radius: float, up: float) -> void:
+	var f := _erosion()
+	if f == null:
+		return
+	if f.is_total():
+		_draw_band(pivot, radius, up, 180.0, 0.0, FOG_MAX)
+		return
+	var marks := erosion_marks()
+	for i in marks.size():
+		var to := marks[i + 1] if i + 1 < marks.size() else 0.0
+		_draw_band(pivot, radius, up, marks[i], to, minf(FOG_ALPHA + FOG_STEP * i, FOG_MAX))
+	var pulse := 1.0
+	if erosion_warning():
+		var t := float(Time.get_ticks_msec()) / 1000.0
+		pulse = lerpf(PULSE_LOW, 1.0, 0.5 + 0.5 * cos(TAU * t / PULSE_PERIOD))
+	var width := maxf(1.5, NOTCH_WIDTH * radius)
+	for i in marks.size():
+		var c := EROSION_RED
+		if i == 0:
+			c.a = pulse
+		var dir := _dir(marks[i], up)
+		draw_line(pivot + dir * radius * NOTCH_IN, pivot + dir * radius * NOTCH_OUT, c, width, true)
+		draw_circle(pivot + dir * radius * NOTCH_IN, width * 0.5, c)
+		draw_circle(pivot + dir * radius * NOTCH_OUT, width * 0.5, c)
+
+
+func _dir(deg: float, up: float) -> Vector2:
+	var r := deg_to_rad(deg)
+	return Vector2(cos(r), sin(r) * up)
+
+
+## 一段环形扇面（从 [param from] 度扫到 [param to] 度）
+func _draw_band(pivot: Vector2, radius: float, up: float, from: float, to: float, alpha: float) -> void:
+	if from - to < 0.5:
+		return
+	var c := EROSION_FOG
+	c.a = alpha
+	var steps := maxi(2, int((from - to) / 4.0) + 1)
+	var pts := PackedVector2Array()
+	for i in steps + 1:
+		pts.append(pivot + _dir(lerpf(from, to, float(i) / float(steps)), up) * radius * FOG_OUT)
+	for i in steps + 1:
+		pts.append(pivot + _dir(lerpf(to, from, float(i) / float(steps)), up) * radius * FOG_IN)
+	draw_colored_polygon(pts, c)
+
+
+## 悬浮窗最后那句侵蚀（没有侵蚀 = 空）
+func erosion_line() -> String:
+	var f := _erosion()
+	if f == null:
+		return ""
+	if f.is_total():
+		return UiText.t("hud.erosion_total")
+	if not f.started():
+		return UiText.t("hud.erosion_soon") % [f.actions_left(), maxi(1, f.mechanic.interval_actions) if f.mechanic != null else 1]
+	return UiText.t("hud.erosion_band") % [f.eroded_bands + 1, f.actions_left()]
+#endregion
+
+
 #region 悬浮窗
 ## 悬浮窗的名字行与两行字（[method HoverTip.show_status] 的参数）；没有倒计时是空字典
 func tip_parts() -> Dictionary:
@@ -285,6 +418,9 @@ func tip_parts() -> Dictionary:
 			lines.append(UiText.t("hud.nearest_closed") % p)
 		else:
 			lines.append(UiText.t("hud.nearest_closes") % (num % PaidExtracts.closes_at(node)))
+	var ero := erosion_line()
+	if ero != "":     # 11-30：侵蚀一句，粗体红字（悬浮窗是深底，用调色板里随底色变的红，不用刻痕那种暗红）
+		lines.append("[b][color=%shp]%s[/color][/b]" % [p, ero])
 	return {
 		"head": Glossary.tip_head(UiText.t("hud.countdown"), p + "tip_fg"),
 		"body": "[font_size=%d][color=%stip_fg]%s[/color][/font_size]" % [Glossary.BODY_SIZE, p, "\n".join(lines)],
@@ -327,6 +463,7 @@ func close_tip() -> void:
 
 
 func _ready() -> void:
+	set_process(erosion_warning())
 	mouse_filter = _idle_mouse_filter()
 	mouse_entered.connect(open_tip)
 	mouse_exited.connect(close_tip)
