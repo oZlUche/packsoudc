@@ -2430,6 +2430,9 @@ func _adopt(state: RunState) -> void:
 	_settled = false
 	_queue.clear()
 	state.buff_defs = buff_defs      # 读档回来的只有 id，定义表在这里
+	if not buff_defs.is_empty():
+		# 作者 11-30：定义已经删了的局外 buff（如 413 删掉的 elite_bounty 科技）读档时丢掉，不留裸 id
+		state.meta_buffs.assign(state.meta_buffs.filter(func(id_: StringName) -> bool: return buff_defs.has(id_)))
 	apply_battle_trace()     # 117：战斗日志按设置开关
 	state.event_defs = event_defs
 	state.loot_seen = func(uid: int) -> bool: return seen_loot.has(uid)     # 159：走开时开着的搜索只落搜索屏里亮过的
