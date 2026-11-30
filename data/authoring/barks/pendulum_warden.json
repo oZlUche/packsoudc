@@ -1,0 +1,75 @@
+{
+  "id": "pendulum_warden",
+  "lines": [
+    {
+      "key": "open",
+      "text": "呼——嗒。呼——嗒。",
+      "texts": {
+        "en": "Swish, tock. Swish, tock."
+      }
+    },
+    {
+      "key": "status",
+      "text": "嗒……呼。摆幅偏了。",
+      "texts": {
+        "en": "Tock... swish. Swing is off."
+      }
+    },
+    {
+      "key": "status:numb",
+      "text": "嗒嗒嗒嗒。摆锤失控。",
+      "texts": {
+        "en": "Tock-tock-tock-tock. Pendulum loose."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "铛——！摆杆震颤！",
+      "texts": {
+        "en": "CLANG! Rod shuddering!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "哐当。配重掉了。",
+      "texts": {
+        "en": "Clang. Counterweight dropped."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "呼——咯吱。支轴松了。",
+      "texts": {
+        "en": "Swish. Creak. Pivot loosened."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "呼……………嗒。",
+      "texts": {
+        "en": "Swish......... tock."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "呼！嗒！呼！嗒！",
+      "texts": {
+        "en": "Swish! Tock! Swish! Tock!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "嗒。摆锤归中。",
+      "texts": {
+        "en": "Tock. Pendulum centred."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "呼…………哐。",
+      "texts": {
+        "en": "Swish...... clang."
+      }
+    }
+  ]
+}

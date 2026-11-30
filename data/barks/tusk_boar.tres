@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_frq38"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_qdvl4"]
+
+[sub_resource type="Resource" id="Resource_mubs6"]
+script = ExtResource("1_frq38")
+key = &"open"
+text = "哼哧！哼哧！"
+texts = {
+"en": "Snort! Snort!"
+}
+
+[sub_resource type="Resource" id="Resource_471tr"]
+script = ExtResource("1_frq38")
+key = &"status"
+text = "吱——！"
+texts = {
+"en": "Squeee!"
+}
+
+[sub_resource type="Resource" id="Resource_ewbxv"]
+script = ExtResource("1_frq38")
+key = &"status:bleed"
+text = "哼！吱吱！"
+texts = {
+"en": "Hrnk! Squee!"
+}
+
+[sub_resource type="Resource" id="Resource_j4iaq"]
+script = ExtResource("1_frq38")
+key = &"reaction"
+text = "嗷吱——！"
+texts = {
+"en": "GRUNK-squee!"
+}
+
+[sub_resource type="Resource" id="Resource_m5xlt"]
+script = ExtResource("1_frq38")
+key = &"hp_half"
+text = "呼哧……呼哧……"
+texts = {
+"en": "Huff... huff..."
+}
+
+[sub_resource type="Resource" id="Resource_jk6t3"]
+script = ExtResource("1_frq38")
+key = &"hp_low"
+text = "吱……哼……"
+texts = {
+"en": "Squee... hrnk..."
+}
+
+[sub_resource type="Resource" id="Resource_jloyx"]
+script = ExtResource("1_frq38")
+key = &"foe_low"
+text = "哒哒哒哒——哼！"
+texts = {
+"en": "Clop-clop-clop-clop. HRNK!"
+}
+
+[sub_resource type="Resource" id="Resource_m4psp"]
+script = ExtResource("1_frq38")
+key = &"win"
+text = "哼哧。"
+texts = {
+"en": "Snort."
+}
+
+[sub_resource type="Resource" id="Resource_jge4i"]
+script = ExtResource("1_frq38")
+key = &"lose"
+text = "吱…………"
+texts = {
+"en": "Squee......"
+}
+
+[resource]
+script = ExtResource("2_qdvl4")
+id = &"tusk_boar"
+lines = Array[ExtResource("1_frq38")]([SubResource("Resource_mubs6"), SubResource("Resource_471tr"), SubResource("Resource_ewbxv"), SubResource("Resource_j4iaq"), SubResource("Resource_m5xlt"), SubResource("Resource_jk6t3"), SubResource("Resource_jloyx"), SubResource("Resource_m4psp"), SubResource("Resource_jge4i")])

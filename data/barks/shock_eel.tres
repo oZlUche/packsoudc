@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_7vrvu"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_ox4w5"]
+
+[sub_resource type="Resource" id="Resource_aivir"]
+script = ExtResource("1_7vrvu")
+key = &"open"
+text = "滋……滋滋……"
+texts = {
+"en": "Bzz... bzzt..."
+}
+
+[sub_resource type="Resource" id="Resource_gl5gr"]
+script = ExtResource("1_7vrvu")
+key = &"status"
+text = "噼啪！"
+texts = {
+"en": "Crackle!"
+}
+
+[sub_resource type="Resource" id="Resource_fvilj"]
+script = ExtResource("1_7vrvu")
+key = &"status:poison"
+text = "咕噜咕噜……滋。"
+texts = {
+"en": "Blub-blub... bzt."
+}
+
+[sub_resource type="Resource" id="Resource_nclnu"]
+script = ExtResource("1_7vrvu")
+key = &"reaction"
+text = "滋啦啦啦——！"
+texts = {
+"en": "BZZZAAAT!"
+}
+
+[sub_resource type="Resource" id="Resource_jqya8"]
+script = ExtResource("1_7vrvu")
+key = &"hp_half"
+text = "滋、滋、滋。"
+texts = {
+"en": "Bzt. Bzt. Bzt."
+}
+
+[sub_resource type="Resource" id="Resource_pm0oy"]
+script = ExtResource("1_7vrvu")
+key = &"hp_low"
+text = "滋…………噗。"
+texts = {
+"en": "Bzz...... blp."
+}
+
+[sub_resource type="Resource" id="Resource_j71st"]
+script = ExtResource("1_7vrvu")
+key = &"foe_low"
+text = "滋滋滋滋滋！"
+texts = {
+"en": "Bzzzzzzzt!"
+}
+
+[sub_resource type="Resource" id="Resource_w8cct"]
+script = ExtResource("1_7vrvu")
+key = &"win"
+text = "咕噜……滋。"
+texts = {
+"en": "Blub... bzt."
+}
+
+[sub_resource type="Resource" id="Resource_m6to0"]
+script = ExtResource("1_7vrvu")
+key = &"lose"
+text = "噗…………"
+texts = {
+"en": "Blp......"
+}
+
+[resource]
+script = ExtResource("2_ox4w5")
+id = &"shock_eel"
+lines = Array[ExtResource("1_7vrvu")]([SubResource("Resource_aivir"), SubResource("Resource_gl5gr"), SubResource("Resource_fvilj"), SubResource("Resource_nclnu"), SubResource("Resource_jqya8"), SubResource("Resource_pm0oy"), SubResource("Resource_j71st"), SubResource("Resource_w8cct"), SubResource("Resource_m6to0")])

@@ -1,0 +1,75 @@
+{
+  "id": "gear_golem",
+  "lines": [
+    {
+      "key": "open",
+      "text": "轰隆——咔。齿轮咬合。",
+      "texts": {
+        "en": "Rumble. Clunk. Gears engaged."
+      }
+    },
+    {
+      "key": "status",
+      "text": "嘎吱——齿面进了沙。",
+      "texts": {
+        "en": "Grrind. Grit in the teeth."
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "咔……咔……润滑油冻住了。",
+      "texts": {
+        "en": "Clk... clk... grease frozen."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "哐！哐！崩了一颗齿！",
+      "texts": {
+        "en": "Clang! Clang! A tooth sheared off!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "哐啷啷。铁壳掉了。",
+      "texts": {
+        "en": "Clatter-clang. Iron shell gone."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "嘎吱、嘎吱。传动杆弯了。",
+      "texts": {
+        "en": "Grind, grind. Drive rod bent."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "咔……嘎……咔……",
+      "texts": {
+        "en": "Clk... grr... clk..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "轰隆隆隆——",
+      "texts": {
+        "en": "Rumble-rumble-rumble."
+      }
+    },
+    {
+      "key": "win",
+      "text": "咔。停转。",
+      "texts": {
+        "en": "Clunk. Halted."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "嘎————哐。",
+      "texts": {
+        "en": "Grrrind. Clang."
+      }
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "id": "steam_turret",
+  "lines": [
+    {
+      "key": "open",
+      "text": "嗤————锅炉升压。",
+      "texts": {
+        "en": "Pssssh. Boiler building pressure."
+      }
+    },
+    {
+      "key": "status",
+      "text": "噗、噗。气缸漏气。",
+      "texts": {
+        "en": "Pff, pff. Cylinder leaking."
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "嘶……气压掉了。",
+      "texts": {
+        "en": "Hss... pressure dropping."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "砰！安全阀顶开了！",
+      "texts": {
+        "en": "Bang! Safety valve blown open!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "哐。炮盾脱落。",
+      "texts": {
+        "en": "Clank. Gun shield shed."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "哐哧、哐哧。活塞发涩。",
+      "texts": {
+        "en": "Chuff, chuff. Piston sticking."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "噗……嗤……",
+      "texts": {
+        "en": "Pff... psh..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "哐哧哐哧哐哧！",
+      "texts": {
+        "en": "Chuff-chuff-chuff!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "嗤————泄压。",
+      "texts": {
+        "en": "Pssssh. Venting."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "嗤…………咣。",
+      "texts": {
+        "en": "Pssh...... clunk."
+      }
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "id": "clockwork_sentry",
+  "lines": [
+    {
+      "key": "open",
+      "text": "咔哒。发条上紧。",
+      "texts": {
+        "en": "Click. Spring wound."
+      }
+    },
+    {
+      "key": "status",
+      "text": "咯吱——轴承卡涩。",
+      "texts": {
+        "en": "Creeak. Bearing binding."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "嘣。簧片退火。",
+      "texts": {
+        "en": "Twang. Spring annealed."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "咔咔咔咔！齿轮打滑！",
+      "texts": {
+        "en": "Clk-clk-clk-clk! Gears slipping!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "哐啷。护板脱落。",
+      "texts": {
+        "en": "Clatter. Plating shed."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "嗒、嗒……嗒。走慢了。",
+      "texts": {
+        "en": "Tick, tick... tick. Running slow."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "咯吱……咯吱……",
+      "texts": {
+        "en": "Creak... creak..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "嗒嗒嗒嗒嗒。",
+      "texts": {
+        "en": "Tick-tick-tick-tick-tick."
+      }
+    },
+    {
+      "key": "win",
+      "text": "咔哒。归位。",
+      "texts": {
+        "en": "Click. Back to post."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "嘣——发条断了。",
+      "texts": {
+        "en": "Twang. Spring snapped."
+      }
+    }
+  ]
+}

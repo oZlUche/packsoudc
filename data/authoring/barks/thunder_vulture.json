@@ -1,0 +1,68 @@
+{
+  "id": "thunder_vulture",
+  "lines": [
+    {
+      "key": "open",
+      "text": "嘎————！",
+      "texts": {
+        "en": "KRAAAAH!"
+      }
+    },
+    {
+      "key": "status",
+      "text": "嘎？！",
+      "texts": {
+        "en": "Krah?!"
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "咯、咯、咯……",
+      "texts": {
+        "en": "Kk, kk, kk..."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "唳——！！",
+      "texts": {
+        "en": "SKREEEE!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "呼啦——嘎！",
+      "texts": {
+        "en": "Whoosh. KRAH!"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "嘎……咯……",
+      "texts": {
+        "en": "Krah... kk..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "嘎！嘎！嘎！",
+      "texts": {
+        "en": "Krah! Krah! Krah!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "唳————",
+      "texts": {
+        "en": "Skreeeee."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "咯…………",
+      "texts": {
+        "en": "Kkk......"
+      }
+    }
+  ]
+}

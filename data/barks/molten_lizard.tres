@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_sigly"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_c2a2a"]
+
+[sub_resource type="Resource" id="Resource_4iyuu"]
+script = ExtResource("1_sigly")
+key = &"open"
+text = "嘶哈————"
+texts = {
+"en": "Hsss-haaah."
+}
+
+[sub_resource type="Resource" id="Resource_1sdyy"]
+script = ExtResource("1_sigly")
+key = &"status"
+text = "嘶！"
+texts = {
+"en": "Hss!"
+}
+
+[sub_resource type="Resource" id="Resource_6ta16"]
+script = ExtResource("1_sigly")
+key = &"status:chill"
+text = "嘶……咔、咔……"
+texts = {
+"en": "Hss... crk, crk..."
+}
+
+[sub_resource type="Resource" id="Resource_guxsj"]
+script = ExtResource("1_sigly")
+key = &"reaction"
+text = "嘎——！"
+texts = {
+"en": "GRAK!"
+}
+
+[sub_resource type="Resource" id="Resource_7jl4y"]
+script = ExtResource("1_sigly")
+key = &"hp_half"
+text = "咕噜噜……嘶。"
+texts = {
+"en": "Grrrl... hss."
+}
+
+[sub_resource type="Resource" id="Resource_0xbge"]
+script = ExtResource("1_sigly")
+key = &"hp_low"
+text = "嘶……嘶……"
+texts = {
+"en": "Hss... hss..."
+}
+
+[sub_resource type="Resource" id="Resource_y1cfv"]
+script = ExtResource("1_sigly")
+key = &"foe_low"
+text = "嘶哈！嘶哈！"
+texts = {
+"en": "Hss-hah! Hss-hah!"
+}
+
+[sub_resource type="Resource" id="Resource_q5e31"]
+script = ExtResource("1_sigly")
+key = &"win"
+text = "咕噜……"
+texts = {
+"en": "Grrrl..."
+}
+
+[sub_resource type="Resource" id="Resource_xbqhp"]
+script = ExtResource("1_sigly")
+key = &"lose"
+text = "嘶…………"
+texts = {
+"en": "Hsss......"
+}
+
+[resource]
+script = ExtResource("2_c2a2a")
+id = &"molten_lizard"
+lines = Array[ExtResource("1_sigly")]([SubResource("Resource_4iyuu"), SubResource("Resource_1sdyy"), SubResource("Resource_6ta16"), SubResource("Resource_guxsj"), SubResource("Resource_7jl4y"), SubResource("Resource_0xbge"), SubResource("Resource_y1cfv"), SubResource("Resource_q5e31"), SubResource("Resource_xbqhp")])

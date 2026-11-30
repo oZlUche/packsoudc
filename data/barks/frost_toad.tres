@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_2e3uc"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_mgbqq"]
+
+[sub_resource type="Resource" id="Resource_tors0"]
+script = ExtResource("1_2e3uc")
+key = &"open"
+text = "呱。"
+texts = {
+"en": "Croak."
+}
+
+[sub_resource type="Resource" id="Resource_fpwvo"]
+script = ExtResource("1_2e3uc")
+key = &"status"
+text = "呱？"
+texts = {
+"en": "Croak?"
+}
+
+[sub_resource type="Resource" id="Resource_st4s0"]
+script = ExtResource("1_2e3uc")
+key = &"status:scorch"
+text = "呱呱呱呱！"
+texts = {
+"en": "Croak-croak-croak-croak!"
+}
+
+[sub_resource type="Resource" id="Resource_i1261"]
+script = ExtResource("1_2e3uc")
+key = &"reaction"
+text = "咕呱——！"
+texts = {
+"en": "Gr-CROAK!"
+}
+
+[sub_resource type="Resource" id="Resource_jlels"]
+script = ExtResource("1_2e3uc")
+key = &"hp_half"
+text = "咕噜……呱。"
+texts = {
+"en": "Glub... croak."
+}
+
+[sub_resource type="Resource" id="Resource_nqcb8"]
+script = ExtResource("1_2e3uc")
+key = &"hp_low"
+text = "咕……咕……"
+texts = {
+"en": "Glub... glub..."
+}
+
+[sub_resource type="Resource" id="Resource_bsssb"]
+script = ExtResource("1_2e3uc")
+key = &"foe_low"
+text = "呱——呱——"
+texts = {
+"en": "Croooak. Croooak."
+}
+
+[sub_resource type="Resource" id="Resource_ivpxa"]
+script = ExtResource("1_2e3uc")
+key = &"win"
+text = "呱。"
+texts = {
+"en": "Croak."
+}
+
+[sub_resource type="Resource" id="Resource_f4c86"]
+script = ExtResource("1_2e3uc")
+key = &"lose"
+text = "咕…………"
+texts = {
+"en": "Glub......"
+}
+
+[resource]
+script = ExtResource("2_mgbqq")
+id = &"frost_toad"
+lines = Array[ExtResource("1_2e3uc")]([SubResource("Resource_tors0"), SubResource("Resource_fpwvo"), SubResource("Resource_st4s0"), SubResource("Resource_i1261"), SubResource("Resource_jlels"), SubResource("Resource_nqcb8"), SubResource("Resource_bsssb"), SubResource("Resource_ivpxa"), SubResource("Resource_f4c86")])

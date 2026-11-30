@@ -1,0 +1,68 @@
+{
+  "id": "cave_bear",
+  "lines": [
+    {
+      "key": "open",
+      "text": "吼————！",
+      "texts": {
+        "en": "ROOOAR!"
+      }
+    },
+    {
+      "key": "status",
+      "text": "呼噜……哼！",
+      "texts": {
+        "en": "Hrrmf... huff!"
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "呜……吼！",
+      "texts": {
+        "en": "Mrrr... ROAR!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "嗷！！",
+      "texts": {
+        "en": "GRAAH!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "呼……呼……吼！",
+      "texts": {
+        "en": "Huff... huff... ROAR!"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "呜……呜呜……",
+      "texts": {
+        "en": "Mmrr... mrrrh..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "吼吼吼——！",
+      "texts": {
+        "en": "ROAR, ROAR!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "呼噜噜……",
+      "texts": {
+        "en": "Hrrrmm..."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "呜…………",
+      "texts": {
+        "en": "Mrrrh......"
+      }
+    }
+  ]
+}

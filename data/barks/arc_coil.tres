@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_to0oi"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_aimdr"]
+
+[sub_resource type="Resource" id="Resource_knm6w"]
+script = ExtResource("1_to0oi")
+key = &"open"
+text = "嗡————线圈充能。"
+texts = {
+"en": "Hmmmm. Coil charging."
+}
+
+[sub_resource type="Resource" id="Resource_oui0e"]
+script = ExtResource("1_to0oi")
+key = &"status"
+text = "滋啦。绝缘层破损。"
+texts = {
+"en": "Bzzt. Insulation breached."
+}
+
+[sub_resource type="Resource" id="Resource_0n7xi"]
+script = ExtResource("1_to0oi")
+key = &"status:chill"
+text = "咔、咔。铜线结霜。"
+texts = {
+"en": "Crk, crk. Frost on the windings."
+}
+
+[sub_resource type="Resource" id="Resource_hd8b3"]
+script = ExtResource("1_to0oi")
+key = &"reaction"
+text = "噼啪！噼啪！短路！"
+texts = {
+"en": "Crack! Crack! Short circuit!"
+}
+
+[sub_resource type="Resource" id="Resource_fyn5v"]
+script = ExtResource("1_to0oi")
+key = &"armor_break"
+text = "哐当。外罩脱落。"
+texts = {
+"en": "Clang. Housing shed."
+}
+
+[sub_resource type="Resource" id="Resource_fcq3f"]
+script = ExtResource("1_to0oi")
+key = &"hp_half"
+text = "嗡……嗡……电压不稳。"
+texts = {
+"en": "Hmm... hmm... voltage unstable."
+}
+
+[sub_resource type="Resource" id="Resource_2hq56"]
+script = ExtResource("1_to0oi")
+key = &"hp_low"
+text = "滋……滋……"
+texts = {
+"en": "Bzz... bzz..."
+}
+
+[sub_resource type="Resource" id="Resource_p5rpa"]
+script = ExtResource("1_to0oi")
+key = &"foe_low"
+text = "嗡嗡嗡嗡——满载。"
+texts = {
+"en": "Hmmmmmm. Full load."
+}
+
+[sub_resource type="Resource" id="Resource_3pafd"]
+script = ExtResource("1_to0oi")
+key = &"win"
+text = "嗒。断电。"
+texts = {
+"en": "Clack. Power off."
+}
+
+[sub_resource type="Resource" id="Resource_x4sc1"]
+script = ExtResource("1_to0oi")
+key = &"lose"
+text = "滋…………啪。"
+texts = {
+"en": "Bzz...... pop."
+}
+
+[resource]
+script = ExtResource("2_aimdr")
+id = &"arc_coil"
+lines = Array[ExtResource("1_to0oi")]([SubResource("Resource_knm6w"), SubResource("Resource_oui0e"), SubResource("Resource_0n7xi"), SubResource("Resource_hd8b3"), SubResource("Resource_fyn5v"), SubResource("Resource_fcq3f"), SubResource("Resource_2hq56"), SubResource("Resource_p5rpa"), SubResource("Resource_3pafd"), SubResource("Resource_x4sc1")])

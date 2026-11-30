@@ -137,24 +137,21 @@ static func run_content(t: TestCase) -> void:
 			t.check(BarkScript.valid_key(l.key), "%s: key %s" % [id, l.key])
 			t.check(l.text != "" and String(l.texts.get("en", "")) != "", "%s / %s: written in both languages" % [id, l.key])
 			t.check(l.text.length() <= 26, "%s / %s: short (%d)" % [id, l.key, l.text.length()])
-	t.begin("425 · every human enemy has lines; beasts and constructs have none (the great clock keeps its chimes)")
+	t.begin("425 / 426 · every enemy has lines: humans speak, beasts and constructs make their sounds")
 	for res in ContentPaths.load_resources(ContentPaths.ENEMIES):
 		var en := res as EnemyDef
 		if en == null:
 			continue
 		var d := BarkDef.get_def(en.id)
-		if en.species == &"human":
-			t.check(d != null, "%s speaks" % en.id)
-			if d == null:
-				continue
-			for key in [BarkScript.OPEN, BarkScript.WIN, BarkScript.LOSE]:
-				t.check(not d.lines_for(key, BarkLine.STRONG).is_empty(), "%s: %s" % [en.id, key])
-			for l in d.lines:
-				t.check(BarkScript.valid_key(l.key), "%s: key %s" % [en.id, l.key])
-				t.check(l.text != "" and String(l.texts.get("en", "")) != "", "%s / %s: written in both languages" % [en.id, l.key])
-				t.check(l.text.length() <= 26, "%s / %s: short (%d)" % [en.id, l.key, l.text.length()])
-		else:
-			t.check(d == null or en.id == &"great_clock", "%s stays silent" % en.id)
+		t.check(d != null, "%s speaks" % en.id)
+		if d == null:
+			continue
+		for key in [BarkScript.OPEN, BarkScript.WIN, BarkScript.LOSE]:
+			t.check(not d.lines_for(key, BarkLine.STRONG).is_empty(), "%s: %s" % [en.id, key])
+		for l in d.lines:
+			t.check(BarkScript.valid_key(l.key), "%s: key %s" % [en.id, l.key])
+			t.check(l.text != "" and String(l.texts.get("en", "")) != "", "%s / %s: written in both languages" % [en.id, l.key])
+			t.check(l.text.length() <= 26, "%s / %s: short (%d)" % [en.id, l.key, l.text.length()])
 	var ctx := ContentImporter.Context.new()
 	var report := ImportReport.new()
 	ContentImporter.import_bark({"id": "x", "lines": [{"key": "shout", "text": "a"}, {"key": "win", "when": "tired", "text": "a"}]}, ctx, report)

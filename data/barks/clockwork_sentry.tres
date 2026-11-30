@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_xxttn"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_difx1"]
+
+[sub_resource type="Resource" id="Resource_paxic"]
+script = ExtResource("1_xxttn")
+key = &"open"
+text = "咔哒。发条上紧。"
+texts = {
+"en": "Click. Spring wound."
+}
+
+[sub_resource type="Resource" id="Resource_08lny"]
+script = ExtResource("1_xxttn")
+key = &"status"
+text = "咯吱——轴承卡涩。"
+texts = {
+"en": "Creeak. Bearing binding."
+}
+
+[sub_resource type="Resource" id="Resource_w8no7"]
+script = ExtResource("1_xxttn")
+key = &"status:scorch"
+text = "嘣。簧片退火。"
+texts = {
+"en": "Twang. Spring annealed."
+}
+
+[sub_resource type="Resource" id="Resource_i5324"]
+script = ExtResource("1_xxttn")
+key = &"reaction"
+text = "咔咔咔咔！齿轮打滑！"
+texts = {
+"en": "Clk-clk-clk-clk! Gears slipping!"
+}
+
+[sub_resource type="Resource" id="Resource_nhw81"]
+script = ExtResource("1_xxttn")
+key = &"armor_break"
+text = "哐啷。护板脱落。"
+texts = {
+"en": "Clatter. Plating shed."
+}
+
+[sub_resource type="Resource" id="Resource_kv4tp"]
+script = ExtResource("1_xxttn")
+key = &"hp_half"
+text = "嗒、嗒……嗒。走慢了。"
+texts = {
+"en": "Tick, tick... tick. Running slow."
+}
+
+[sub_resource type="Resource" id="Resource_3b53t"]
+script = ExtResource("1_xxttn")
+key = &"hp_low"
+text = "咯吱……咯吱……"
+texts = {
+"en": "Creak... creak..."
+}
+
+[sub_resource type="Resource" id="Resource_gm7i0"]
+script = ExtResource("1_xxttn")
+key = &"foe_low"
+text = "嗒嗒嗒嗒嗒。"
+texts = {
+"en": "Tick-tick-tick-tick-tick."
+}
+
+[sub_resource type="Resource" id="Resource_end7g"]
+script = ExtResource("1_xxttn")
+key = &"win"
+text = "咔哒。归位。"
+texts = {
+"en": "Click. Back to post."
+}
+
+[sub_resource type="Resource" id="Resource_l7g6a"]
+script = ExtResource("1_xxttn")
+key = &"lose"
+text = "嘣——发条断了。"
+texts = {
+"en": "Twang. Spring snapped."
+}
+
+[resource]
+script = ExtResource("2_difx1")
+id = &"clockwork_sentry"
+lines = Array[ExtResource("1_xxttn")]([SubResource("Resource_paxic"), SubResource("Resource_08lny"), SubResource("Resource_w8no7"), SubResource("Resource_i5324"), SubResource("Resource_nhw81"), SubResource("Resource_kv4tp"), SubResource("Resource_3b53t"), SubResource("Resource_gm7i0"), SubResource("Resource_end7g"), SubResource("Resource_l7g6a")])
