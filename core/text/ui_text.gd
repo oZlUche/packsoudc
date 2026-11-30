@@ -2349,6 +2349,22 @@ const TEXT := {
 	"act.bag_full": {"zh": "包里还有东西", "en": "Empty the bag first"},
 	"item.locked_no": {"zh": "「%s」锁着，先解锁", "en": "\"%s\" is locked. Unlock it first"},
 	"tip.locked": {"zh": "已锁定", "en": "Locked"},
+	# 419：大地之神【天地】的分层，悬浮窗副行的字样与词条
+	"tip.role_ground": {"zh": "大地", "en": "Earth"},
+	"tip.role_dome": {"zh": "穹顶", "en": "Dome"},
+	"tip.role_pillar": {"zh": "支柱", "en": "Pillar"},
+	"tip.role_ground_text": {"zh": "至少一格贴着棋盘边界（棋盘最外一圈，或挨着缺格）的道具。", "en": "An item with at least one cell on the Board's border (the outermost ring, or next to a missing cell)."},
+	"tip.role_dome_text": {"zh": "不是大地、至少一格落在棋盘最中间那一圈的道具。", "en": "An item that isn't Earth and has at least one cell in the Board's innermost ring."},
+	"tip.role_stone": {"zh": "基石", "en": "Cornerstone"},
+	"tip.role_stone_text": {"zh": "大地之神【基石】：这一局锁在棋盘上，挪不动、丢不掉、卖不掉、不能合成，装着它的包也挪不动；按种类和稀有度给加成。回局外就去掉。", "en": "Earth god's Cornerstone: locked to the Board for this run (can't be moved, dropped, sold or crafted, nor can the bag holding it); gives a bonus by kind and rarity. Removed when you leave the run."},
+	"tip.stone_damage": {"zh": "基石：伤害 +%s%%", "en": "Cornerstone: Damage +%s%%"},
+	"tip.stone_armor": {"zh": "基石：开战护甲 +%s", "en": "Cornerstone: Armor at battle start +%s"},
+	"tip.stone_haste": {"zh": "基石：急速 +%s%%", "en": "Cornerstone: Haste +%s%%"},
+	"tip.stone_hp": {"zh": "基石：生命上限 +%s", "en": "Cornerstone: Max Health +%s"},
+	"tip.stone_stamina": {"zh": "基石：耐力上限 +%s", "en": "Cornerstone: Max Stamina +%s"},
+	"tip.stone_xp": {"zh": "基石：经验值 +%s%%", "en": "Cornerstone: XP +%s%%"},
+	"tip.stone_none": {"zh": "基石：这一类道具没有加成", "en": "Cornerstone: no bonus for this kind of item"},
+	"tip.role_pillar_text": {"zh": "既不是大地也不是穹顶的道具（夹在中间那几圈）。", "en": "An item that is neither Earth nor Dome (in the rings between)."},
 	"tip.pinned": {"zh": "随身：拿不下、丢不掉", "en": "Kit: can't be removed or dropped"},     # 255：悬浮窗最后一行灰小字
 	"tip.pin_moves": {"zh": "随身：棋盘上能挪，丢不掉", "en": "Kit: moves around your board, can't be dropped"},     # 256：军功牌
 	"meta.sell_skipped": {"zh": "（跳过 %d 件锁定的）", "en": " (skipped %d locked)"},

@@ -381,6 +381,37 @@ static func stone_bonus(lv: LevelModule, board: GridInventory) -> Dictionary:
 		var per := lv.card_value(src, kind, 0.0) * lv.card_value(src, "mult", 1.0)
 		out[keys[kind]] = float(out[keys[kind]]) + per * (inst.rarity() + 1)
 	return out
+
+## 419（作者 11-30）：一件基石给的那一份 [键, 数]（键同 [method stone_bonus]）；不是基石、没牌、这一类不给 = 空
+static func stone_bonus_of(lv: LevelModule, inst: ItemInstance) -> Array:
+	if lv == null or inst == null or not inst.is_stone() or not lv.has_card(STONE):
+		return []
+	var kind := stone_kind(inst.def)
+	if kind == "":
+		return []
+	var src := STONE_UP if lv.has_card(STONE_UP) else STONE
+	var keys := {"weapon": "damage", "armor": "armor", "trinket": "haste", "nature": "hp", "crafted": "stamina", "magic": "xp"}
+	return [keys[kind], lv.card_value(src, kind, 0.0) * lv.card_value(src, "mult", 1.0) * (inst.rarity() + 1)]
+
+
+## 419：棋盘上每件基石写在悬浮窗里的那行加成（uid → 文字）；不是这一类的写「没有加成」
+static func stone_lines(run: RunState) -> Dictionary:
+	var out := {}
+	if run == null or run.board == null:
+		return out
+	var lv := LevelModule.of(run)
+	for raw in run.board.items():
+		var inst := raw as ItemInstance
+		if not inst.is_stone():
+			continue
+		var got := stone_bonus_of(lv, inst)
+		if got.is_empty():
+			out[inst.uid] = UiText.t("tip.stone_none")
+			continue
+		var v := float(got[1])
+		var num := str(snappedf(v, 0.1)) if not is_equal_approx(v, roundf(v)) else str(int(roundf(v)))
+		out[inst.uid] = UiText.t("tip.stone_" + String(got[0])) % num
+	return out
 #endregion
 
 
@@ -551,6 +582,13 @@ static func jade_target(board: GridInventory, got: Dictionary) -> ItemInstance:
 			best = inst
 			top = v
 	return best
+
+
+## 419：棋盘上要标的分层（uid → 大地 / 穹顶 / 支柱，参战的非包道具）；没奉大地之神给空
+static func board_roles(run: RunState) -> Dictionary:
+	if run == null or run.board == null or run.active_faith_id() != &"earth":
+		return {}
+	return EarthHeaven.roles(run.board, true)
 
 
 ## 拿了玉石俱焚时这一场会消耗的那件的 uid（开战界面标出来）；没拿 / 没有 -1

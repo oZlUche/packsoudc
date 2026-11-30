@@ -132,7 +132,20 @@ static func _pct_parts(mult: float) -> Array:
 	return ["+" if mult > 1.0 else "", roundi((mult - 1.0) * 100.0)]
 
 
-static func describe_full(inst: ItemInstance, board: GridInventory = null) -> Dictionary:
+## 419：大地之神【天地】的分层在副行末尾写成「图形 + 字」（字是关键词，停上去出解释），[param role] 空 = 不写。
+## 图在 `assets/ui/earth/<role>.png`，色是 [constant EarthHeaven.ROLE_COLORS]
+const ROLE_ICON := "res://assets/ui/earth/%s.png"
+const ROLE_ICON_SIZE := 18
+
+
+static func role_chip(role: StringName) -> String:
+	var color: Color = EarthHeaven.ROLE_COLORS.get(role, Color.WHITE)
+	if role == EarthHeaven.STONE:
+		color = color.lightened(0.45)     # 深石色在深底上看不清
+	return "[img=%d]%s[/img][url=term:earth_%s][color=#%s][b]%s[/b][/color][/url]" % [ROLE_ICON_SIZE, ROLE_ICON % role, role, color.to_html(false), UiText.t("tip.role_%s" % role)]
+
+
+static func describe_full(inst: ItemInstance, board: GridInventory = null, role: StringName = &"", stone_line: String = "") -> Dictionary:
 	if inst == null or inst.def == null:
 		return {"head": "", "body": "", "foot": "", "set": "", "text": "", "terms": {}}
 	var def := inst.def
@@ -146,8 +159,12 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null) -> Di
 	# 250（作者定）：类别 → 属性 → 本源 → 归属，每轴最多列一个（按道具里写的先后取第一个），内部标签不列（107 后续）
 	var listed: Array = TagRegistry.first_per_category(def.tags)
 	var sub := UiTheme.outline("[color=%s]%s[/color]" % [rarity_style, rarity_name(rarity)])
-	if inst != null and inst.is_locked_by_player():
+	if inst != null and inst.is_locked_by_player() and not inst.is_stone():     # 419：基石不写「已锁定」，写「基石」字样
 		sub += " · " + UiText.t("tip.locked")     # 230：副行末尾「· 已锁定」
+	if role != &"":
+		sub += "  " + role_chip(role)     # 419
+	if inst != null and inst.is_stone():
+		sub += "  " + role_chip(EarthHeaven.STONE)
 	var head_rest: Array[String] = ["[font_size=%d]%s[/font_size]" % [SUB_SIZE, sub]]
 	if not listed.is_empty():
 		head_rest.append("[font_size=%d]%s[/font_size]" % [SUB_SIZE, tag_icons(listed)])     # 193 补充三：标签另起一行画图标
@@ -165,6 +182,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null) -> Di
 			lines.append(fx)
 		for s in bag_field_lines(def):
 			lines.append(UiText.t("tip.gap") + s)
+	if stone_line != "":     # 419（作者 11-30）：基石给的那份加成写在正文第一行，基石的颜色
+		lines.append("[color=#%s]%s[/color]" % [EarthHeaven.ROLE_COLORS[EarthHeaven.STONE].lightened(0.45).to_html(false), stone_line])
 	for ab in def.keepsake_abilities:     # 信物代表的能力（望远镜 → 节点浮窗）：说明留给作者，能力写成生成行
 		if UiText.TEXT.has("tip.ability_%s" % ab):
 			lines.append(UiText.t("tip.ability_%s" % ab))
@@ -341,6 +360,10 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null) -> Di
 	for f in found:
 		terms[String(f["id"])] = {"name": f["name"], "text": f["text"], "style": String(f.get("style", "term"))}
 	terms.merge(tag_icon_terms(listed))
+	if inst.is_stone():
+		terms["earth_stone"] = {"name": UiText.t("tip.role_stone"), "text": UiText.t("tip.role_stone_text")}
+	if role != &"":
+		terms["earth_%s" % role] = {"name": UiText.t("tip.role_%s" % role), "text": UiText.t("tip.role_%s_text" % role)}
 	for k in ICON_TERMS.values():     # 行首图标链到格位的词条
 		if rest.contains("term:" + k):
 			terms[k] = {"name": UiText.t(String(ICON_TERM_NAMES[k])), "text": Glossary.term_text(k)}

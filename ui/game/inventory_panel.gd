@@ -333,6 +333,8 @@ func select_faith(faith_id: StringName) -> bool:
 		return false
 	var def := _run.selected_faith_def()
 	_hint_text(UiText.t("bag.reseat") % Names.of(def) if def != null else UiText.t("bag.renounce"))
+	board_view.earth_roles = EarthHeavenPerk.board_roles(_run)     # 419：换神后描边跟着有 / 没有
+	board_view.earth_stones = EarthHeavenPerk.stone_lines(_run)
 	return true
 
 
@@ -541,6 +543,8 @@ func strip_width() -> float:
 
 
 func _refresh_readout() -> void:
+	board_view.earth_roles = EarthHeavenPerk.board_roles(_run)     # 419：奉大地之神时描出大地 / 穹顶 / 支柱
+	board_view.earth_stones = EarthHeavenPerk.stone_lines(_run)
 	if strip != null:
 		strip.set_width(strip_width())
 		strip.refresh(_run.compile_player(), _run)     # 129：超重那张的档名变色由数值栏管
