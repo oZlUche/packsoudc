@@ -517,6 +517,11 @@ const TEXT := {
 	"strip.special_none": {"zh": "无", "en": "None"},
 	"strip.special_empty": {"zh": "此敌人没有特殊能力", "en": "This enemy has no special traits"},
 	"strip.special_immune": {"zh": "免疫%s", "en": "Immune to %s"},
+	# 426：元素之躯（名字、特殊能力那一行、名牌徽记的悬浮说明）
+	"body.fire": {"zh": "火焰之躯", "en": "Fire Body"},
+	"body.ice": {"zh": "冰霜之躯", "en": "Frost Body"},
+	"body.lightning": {"zh": "雷电之躯", "en": "Storm Body"},
+	"strip.special_element_body": {"zh": "【%s】：免疫%s伤害，受到%s、%s伤害 ×%s", "en": "%s: immune to %s damage; %s and %s damage ×%s"},
 	"strip.special_sep": {"zh": "：", "en": ": "},
 	"strip.load": {"zh": "负重", "en": "Load"},
 	"strip.load_not_counted": {"zh": "不计负重", "en": "Not counted"},
@@ -670,6 +675,7 @@ const TEXT := {
 	"battle.armor_on_bar": {"zh": "　甲 %d", "en": "  Armor %d"},
 	# ui/game/battle_screen.gd
 	"battle.me": {"zh": "我", "en": "You"},
+	"battle.immune": {"zh": "免疫", "en": "Immune"},     # 426：元素之躯免疫的那一下飘的字
 	"battle.continue": {"zh": "继续", "en": "Continue"},
 	# core/battle/battle_narrator.gd（272 战记；%s 处是已上色的名字 / 数字）
 	"log.time": {"zh": "%.1fs", "en": "%.1fs"},

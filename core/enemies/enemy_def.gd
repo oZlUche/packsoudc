@@ -132,7 +132,15 @@ func build_of(build_id: StringName) -> EnemyBuild:
 ## 394：魔兽可能掉的（器官）：{道具 id: 几率 0～1}；掉了同样计入件数、标 carried 必掉
 @export var loot_chance: Dictionary = {}
 
+## 426：元素之躯 —— 这只敌人的属性（`fire` / `ice` / `lightning`，[constant ELEMENT_BODIES]）；空 = 没有。
+## 同属性伤害免疫，另外两种元素伤害乘 [member element_body_taken]（独立乘区），编译进 [member CombatantSpec.element_body]
+@export var element_body: StringName = &""
+## 426：另外两种元素伤害的倍率（初值 1.5）
+@export var element_body_taken: float = 1.5
+
 const SPECIES: Array[StringName] = [&"human", &"beast", &"construct"]
+## 426：元素之躯认的属性
+const ELEMENT_BODIES: Array[StringName] = [&"fire", &"ice", &"lightning"]
 
 
 ## 212：不是人（魔兽、机关）：编译用 `wild` 面

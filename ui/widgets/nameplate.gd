@@ -75,6 +75,23 @@ func set_blurb(text: String, width: float) -> Nameplate:
 	return self
 
 
+## 426：徽记位放一个图（元素之躯的属性图标），带悬浮说明；[param tex] 为 null 不动
+func set_badge(tex: Texture2D, tip: String = "") -> Nameplate:
+	if tex == null or badge_slot == null:
+		return self
+	var at := badge_slot.get_index()
+	var parent := badge_slot.get_parent()
+	parent.remove_child(badge_slot)
+	badge_slot.queue_free()
+	badge_slot = PortraitSlot.new(BADGE_SIZE, tex, false)
+	badge_slot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	badge_slot.tooltip_text = tip
+	badge_slot.mouse_filter = Control.MOUSE_FILTER_STOP if tip != "" else Control.MOUSE_FILTER_IGNORE
+	parent.add_child(badge_slot)
+	parent.move_child(badge_slot, at)
+	return self
+
+
 ## 敌人的肖像（没图 null）
 static func enemy_face(enemy_id: StringName) -> Texture2D:
 	return _face("enemies", enemy_id)

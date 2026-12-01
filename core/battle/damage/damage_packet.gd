@@ -59,6 +59,8 @@ var percent: int = 0
 var inverted: bool = false
 ## 完全取消这一次
 var cancelled: bool = false
+## 426：是被【元素之躯】免疫掉的（飘「免疫」）
+var element_immune: bool = false
 ## 实际被格挡挡掉的量（153：原名 armor；破绽为负）
 var block: int = 0
 ## 411：实际被【庇护】挡掉的量（庇护比格挡高时用庇护，这时 [member block] 是 0）

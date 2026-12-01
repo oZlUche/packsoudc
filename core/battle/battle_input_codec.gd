@@ -21,7 +21,8 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		})
 	var out := {
 		"format": FORMAT, "max_hp": spec.max_hp, "undying_sec": spec.undying_sec, "immune_buffs": spec.immune_buffs.duplicate(),
-		"only_damage_type": spec.only_damage_type, "axes": spec.axes.duplicate(true), "faith": String(spec.faith),
+		"only_damage_type": spec.only_damage_type, "element_body": String(spec.element_body), "element_body_taken": spec.element_body_taken,
+		"axes": spec.axes.duplicate(true), "faith": String(spec.faith),
 		"baseline": (stats_to(spec.baseline) as Variant) if spec.baseline != null else null,
 		"items": items, "set_rules": _rule_ids(spec.set_rules, rules, index),
 		"fed_uids": spec.fed_uids.duplicate(), "loads": spec.loads.duplicate(true),
@@ -45,6 +46,8 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 	for b in d.get("immune_buffs", []):
 		spec.immune_buffs.append(StringName(b))
 	spec.only_damage_type = StringName(d.get("only_damage_type", &""))
+	spec.element_body = StringName(String(d.get("element_body", "")))     # 426：老诊断包没有 = 空
+	spec.element_body_taken = float(d.get("element_body_taken", 1.5))
 	spec.axes = (d.get("axes", {}) as Dictionary).duplicate(true)
 	spec.faith = StringName(String(d.get("faith", "")))     # 信仰重构 A：老诊断包没有 = 空（只是说明，结算内核不读）
 	var base: Variant = d.get("baseline", null)

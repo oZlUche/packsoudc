@@ -48,6 +48,9 @@ var meal_regen_hp: int = 0
 var meal_regen_hp_pct: int = 0
 ## 281：只受这一种伤害（[member CombatantSpec.only_damage_type]）
 var only_damage_type: StringName = &""
+## 426：元素之躯（[member CombatantSpec.element_body]）；另外两种元素的倍率（定点）
+var element_body: StringName = &""
+var element_body_factor: int = StatMath.ONE
 
 var _merged: StatSet = null
 var _merged_items: Dictionary = {}
@@ -110,6 +113,8 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.meal_regen_hp = StatMath.from_float(spec.meal_regen_hp)     # 355：水果的每秒回血（独立一项）
 	rt.meal_regen_hp_pct = StatMath.from_float(spec.meal_regen_hp_pct / 100.0)
 	rt.only_damage_type = spec.only_damage_type     # 281
+	rt.element_body = spec.element_body     # 426
+	rt.element_body_factor = StatMath.from_float(spec.element_body_taken)
 	# 105：编译期带来的轴层数种进**系统层**（103 第 6 条：常驻加成不是 buff、不走净化）
 	for axis in spec.axes:
 		rt.shift_axis(axis, int(spec.axes[axis]), true)

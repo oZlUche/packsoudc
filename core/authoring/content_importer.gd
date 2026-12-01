@@ -2565,6 +2565,10 @@ static func _validate_enemy(def: EnemyDef, ctx: Context, report: ImportReport) -
 		_validate_loadout(def.loadout, "loadout", report)
 	if not EnemyDef.SPECIES.has(def.species):
 		report.error("species", "种族 '%s' 不认识（%s）" % [def.species, " / ".join(PackedStringArray(EnemyDef.SPECIES))])     # 212
+	if def.element_body != &"" and not EnemyDef.ELEMENT_BODIES.has(def.element_body):
+		report.error("element_body", "元素之躯 '%s' 不认识（%s）" % [def.element_body, " / ".join(PackedStringArray(EnemyDef.ELEMENT_BODIES))])     # 426
+	if def.element_body_taken < 1.0:
+		report.warn("element_body_taken", "元素之躯的倍率小于 1：另外两种元素反而打得少")
 	for b in def.immune_buffs:     # 210
 		if not ctx.buffs.is_empty() and not ctx.buffs.has(b):
 			report.error("immune_buffs", "找不到状态 '%s'" % b)

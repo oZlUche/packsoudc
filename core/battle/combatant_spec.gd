@@ -14,6 +14,10 @@ var taken_pct: float = 0.0
 var immune_buffs: Array[StringName] = []
 ## 281：只受这一种伤害（[DamageResolver] 第 3 步之后判）；空 = 不限
 var only_damage_type: StringName = &""
+## 426：元素之躯 —— 这一种元素（`fire` / `ice` / `lightning`）的伤害免疫，另外两种元素的伤害乘 [member element_body_taken]
+## （[DamageResolver] 第 3 步最后单独一个乘区）；空 = 没有。身体的特性，不是状态
+var element_body: StringName = &""
+var element_body_taken: float = 1.5
 ## 信仰重构 A：编译时的有效信仰（对象标签；空 = 不奉神 / 联系中断 / 魔兽）。这是这一场的信仰快照 ——
 ## 战后的信力结算、战记、回放都读它，不回头看此刻的背包
 var faith: StringName = &""
