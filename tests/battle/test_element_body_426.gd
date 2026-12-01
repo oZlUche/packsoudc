@@ -4,6 +4,7 @@ extends RefCounted
 
 const H := preload("res://tests/battle/test_effect_system.gd")
 const P := preload("res://tests/battle/test_damage_pipeline.gd")
+const R := preload("res://tests/battle/test_reactions_175.gd")
 
 
 static func _foe(body: StringName, stats: Dictionary = {}) -> CombatantSpec:
@@ -112,7 +113,41 @@ static func run_compile_and_codec(t: TestCase) -> void:
 	t.eq(lines.size(), 1, "特殊能力签多一条")
 	if lines.size() == 1:
 		t.check(lines[0].contains("冰霜之躯") and lines[0].contains("1.5"), "写名字和倍率：%s" % lines[0])
-	t.eq(StatsStrip.element_body_line(&"fire", 1.5), "【火焰之躯】：免疫火焰伤害，受到冰霜、闪电伤害 ×1.5", "火焰之躯那一行")
+	t.eq(StatsStrip.element_body_line(&"fire", 1.5), "【火焰之躯】：始终带火元素（只引发反应），免疫火焰伤害，受到冰霜、闪电伤害 ×1.5", "火焰之躯那一行")
 	var def := EnemyDef.new()
 	t.eq(def.element_body, &"", "敌人默认没有")
 	t.eq(def.element_body_taken, 1.5, "默认倍率 1.5")
+
+
+## 开战后给元素之躯那一方（side 1）施加 [param n] 层 [param id]
+static func _aura_ctx(body: StringName) -> BattleContext:
+	var ctx := R._run([])
+	ctx.sides[1].element_body = body
+	return ctx
+
+
+static func run_aura(t: TestCase) -> void:
+	t.begin("426（作者 12-01）· 元素之躯始终带本属性的印：同属性状态挂不上；别的元素每次都反应、全量算 N、它的印不耗")
+	var ctx := _aura_ctx(&"fire")
+	var rc := R._rc(ctx)
+	R._apply("scorch", 3).apply(rc)
+	t.eq(ctx.sides[1].stacks_of(&"scorch"), 0, "火焰之躯：灼伤挂不上（不受影响）")
+	t.eq(R._reactions(ctx).size(), 0, "同属性不反应")
+	R._apply("chill", 3).apply(rc)
+	t.eq(R._reactions(ctx), [&"fire_ice"] as Array[StringName], "冰打上来：火冰反应")
+	t.eq(ctx.sides[1].stacks_of(&"chill"), 0, "寒冷全被反应吃掉，不留在身上")
+	var evs: Array = []
+	for e in ctx.log:
+		if (e as BattleEvent).name == BattleEvent.EFFECT_RESOLVED and String((e as BattleEvent).payload.get("effect", "")) == ReactionResolver.EFFECT:
+			evs.append(e)
+	t.check(evs.size() == 1 and (evs[0] as BattleEvent).get_int(&"stacks") == 3, "N = 新来的 3 层")
+	R._apply("numb", 2).apply(rc)
+	t.eq(ReactionResolver.reactions_in(ctx.log).size(), 2, "再来雷：又反应一次（印没被耗掉）")
+	t.eq(ctx.sides[1].stacks_of(&"numb"), 0, "麻痹也不留")
+	t.check(ReactionResolver.mark_stacks(ctx.sides[1], &"fire") > 1000, "反应里火印算很多层")
+	t.eq(ReactionResolver.mark_stacks(ctx.sides[0], &"fire"), 0, "没有元素之躯的一方：照旧按身上的层数")
+
+	var plain := R._run([])
+	R._apply("chill", 3).apply(R._rc(plain))
+	t.eq(plain.sides[1].stacks_of(&"chill"), 3, "对照：普通敌人寒冷照常叠 3 层")
+	t.eq(R._reactions(plain).size(), 0, "也不反应")

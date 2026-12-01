@@ -442,9 +442,14 @@ func is_immune(id: StringName) -> bool:
 	return immune_buffs.has(id)
 
 
+## 426（作者 12-01）：元素之躯始终带着本属性的印 —— 不受这个状态影响，只在元素反应里算数（[method ReactionResolver.mark_stacks]）
+func has_element_aura(element: StringName) -> bool:
+	return element_body != &"" and element == element_body
+
+
 func apply_buff(def: BuffDef, stacks: int = 1, now: int = 0) -> int:
 	var ctx: BattleContext = _ctx_ref.get_ref() if _ctx_ref != null else null
-	if is_immune(def.id):
+	if is_immune(def.id) or has_element_aura(def.element):     # 426: an elemental body already carries its own element, more of it never sticks
 		if ctx != null and ctx.trace != null:
 			_trace_buff(ctx, def.id, 0, 0, "immune")     # 210：不叠、不发事件，追踪记一笔
 		return 0
