@@ -29,6 +29,8 @@ const ELEMENT_NAMES := {
 	&"poison": {"zh": "毒", "en": "Toxin"}, &"bleed": {"zh": "血", "en": "Blood"},
 }
 const REASON := "reaction"
+## 426 (author 12-01, like the slimes): an elemental body counts this many marks of its own element in a reaction, so N = min(it, incoming) is always the incoming stacks
+const AURA_STACKS := 1 << 30
 ## 回放事件 `effect_resolved` 的 effect 名
 const EFFECT := "reaction"
 
@@ -136,6 +138,8 @@ static func mark_buff(id: StringName) -> BuffDef:
 
 ## [param who] 身上 [param e] 元素的印共几层（这种元素的全部状态加起来，含保底的层数）
 static func mark_stacks(who: CombatantRuntime, e: StringName) -> int:
+	if who.has_element_aura(e):
+		return AURA_STACKS     # 426: the aura always reacts, N = incoming stacks, and it is never used up
 	var n := 0
 	for b in who.buffs:
 		if b.def.element == e:
