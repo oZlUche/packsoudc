@@ -85,3 +85,18 @@
 - freesound 674826「Tablesmack.wav」作者 Tomasek1a，CC0，https://freesound.org/people/Tomasek1a/sounds/674826/
 - freesound 828802「Paper Page Flip」作者 OnlyOz，CC0，https://freesound.org/people/OnlyOz/sounds/828802/
 - freesound 849845「Backpack Quick Grabbing」作者 MrGlitchedRed，CC0，https://freesound.org/people/MrGlitchedRed/sounds/849845/
+
+## 报告 427 角色音效试听批次（2026-12-01）
+
+本批次为项目原创程序合成。8 条单声道 44.1 kHz Vorbis 短音均为单次播放，供角色气泡选音。文件位于 `sfx/`。
+
+| 文件 | 角色与拟声时刻 |
+|---|---|
+| cave_bear_roar.ogg | 穴熊开场，带气声的低吼 |
+| tusk_boar_snorts.ogg | 獠牙野猪开场，两次鼻哼 |
+| frost_toad_croak.ogg | 霜蟾血过半，先咕噜再短呱 |
+| condenser_pipe_gurgle.ogg | 冷凝机偶中减益，液流中冒出大小气泡 |
+| condenser_valve_open.ogg | 冷凝机偶开场，阀门弹开后持续排气 |
+| gear_golem_engage.ogg | 齿轮傀儡开场，逐齿降速后咬合 |
+| clockwork_sentry_wind.ogg | 发条哨兵开场，棘轮连响后锁定 |
+| steam_turret_pistons.ogg | 蒸汽炮台血过半，两次活塞行程带排气 |
