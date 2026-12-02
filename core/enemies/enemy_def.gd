@@ -132,15 +132,20 @@ func build_of(build_id: StringName) -> EnemyBuild:
 ## 394：魔兽可能掉的（器官）：{道具 id: 几率 0～1}；掉了同样计入件数、标 carried 必掉
 @export var loot_chance: Dictionary = {}
 
-## 426：元素之躯 —— 这只敌人的属性（`fire` / `ice` / `lightning`，[constant ELEMENT_BODIES]）；空 = 没有。
-## 同属性伤害免疫，另外两种元素伤害乘 [member element_body_taken]（独立乘区），编译进 [member CombatantSpec.element_body]
+## 426：元素之躯 —— 这只敌人的属性（`fire` / `ice` / `lightning` / `poison`，[constant ELEMENT_BODIES]）；空 = 没有。
+## 同属性伤害免疫，另外三种属性的伤害乘 [member element_body_taken]（独立乘区），编译进 [member CombatantSpec.element_body]。
+## 426 第九节：毒素（软泥怪的【毒素之躯】）机制一样，只是不叫元素
 @export var element_body: StringName = &""
-## 426：另外两种元素伤害的倍率（初值 1.5）
+## 426：另外三种属性伤害的倍率（初值 1.5）
 @export var element_body_taken: float = 1.5
 
-const SPECIES: Array[StringName] = [&"human", &"beast", &"construct"]
-## 426：元素之躯认的属性
-const ELEMENT_BODIES: Array[StringName] = [&"fire", &"ice", &"lightning"]
+## 426 第二批：`elemental`（元素灵，身体是晶石）/ `ooze`（软泥怪）
+const SPECIES: Array[StringName] = [&"human", &"beast", &"construct", &"elemental", &"ooze"]
+## 426：元素之躯认的属性（第九节加上毒素）
+const ELEMENT_BODIES: Array[StringName] = [&"fire", &"ice", &"lightning", &"poison"]
+
+## 426 第二批：身上只带招牌（元素灵的晶石、软泥怪的毒泥），不按档位件数补别的道具
+@export var signature_only: bool = false
 
 
 ## 212：不是人（魔兽、机关）：编译用 `wild` 面

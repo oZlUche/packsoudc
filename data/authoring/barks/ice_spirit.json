@@ -1,0 +1,54 @@
+{
+  "id": "ice_spirit",
+  "lines": [
+    {
+      "key": "open",
+      "text": "咔咔咔————",
+      "texts": {
+        "en": "Crrrrk—"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "嘎吱！",
+      "texts": {
+        "en": "Creak!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "咔……咔……",
+      "texts": {
+        "en": "Crk... crk..."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "嘀嗒……",
+      "texts": {
+        "en": "Drip..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "咔嚓！咔嚓！",
+      "texts": {
+        "en": "Crack! Crack!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "呜————",
+      "texts": {
+        "en": "Whoooo—"
+      }
+    },
+    {
+      "key": "lose",
+      "text": "哗啦啦……",
+      "texts": {
+        "en": "Clatter-clatter..."
+      }
+    }
+  ]
+}

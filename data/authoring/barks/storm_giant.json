@@ -1,0 +1,54 @@
+{
+  "id": "storm_giant",
+  "lines": [
+    {
+      "key": "open",
+      "text": "轰隆隆————噼啪！",
+      "texts": {
+        "en": "RRRUMBLE— CRACK!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "咔啦啦啦！",
+      "texts": {
+        "en": "Kraka-kraka-krak!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "隆……隆……",
+      "texts": {
+        "en": "Rumble... rumble..."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "滋……嗞……",
+      "texts": {
+        "en": "Bzz... fzz..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "轰隆！",
+      "texts": {
+        "en": "THOOM!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "嗡————",
+      "texts": {
+        "en": "Hmmmm—"
+      }
+    },
+    {
+      "key": "lose",
+      "text": "噼…………嗞。",
+      "texts": {
+        "en": "Crk......... fzz."
+      }
+    }
+  ]
+}

@@ -206,15 +206,14 @@ static func specials_of(spec: CombatantSpec) -> Array[String]:
 	return out
 
 
-## 426：元素之躯那一行 ——「【火焰之躯】：始终带火元素（只引发反应），免疫火焰伤害，受到冰霜、闪电伤害 ×1.5」（名牌徽记的悬浮说明也用它）
+## 426：元素之躯那一行 ——「【火焰之躯】：始终带火元素（只引发反应），免疫火焰伤害，受到冰霜、闪电、毒素伤害 ×1.5」（名牌徽记的悬浮说明也用它）
 static func element_body_line(body: StringName, taken: float) -> String:
 	var others: Array[String] = []
 	for e in EnemyDef.ELEMENT_BODIES:
 		if e != body:
 			others.append(Glossary.damage_type_name(e))
-	while others.size() < 2:
-		others.append("")
-	return UiText.t("strip.special_element_body") % [UiText.t("body." + String(body)), ReactionResolver.element_name(body), Glossary.damage_type_name(body), others[0], others[1], _mult_text(taken)]
+	return UiText.t("strip.special_element_body") % [UiText.t("body." + String(body)), ReactionResolver.element_name(body), Glossary.damage_type_name(body),
+		UiText.t("strip.list_sep").join(PackedStringArray(others)), _mult_text(taken)]
 
 
 ## 1.5 → 「1.5」，2.0 → 「2」

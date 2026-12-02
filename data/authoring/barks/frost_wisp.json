@@ -1,0 +1,54 @@
+{
+  "id": "frost_wisp",
+  "lines": [
+    {
+      "key": "open",
+      "text": "叮……",
+      "texts": {
+        "en": "Tink..."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "咔嚓！",
+      "texts": {
+        "en": "Crack!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "叮、叮……",
+      "texts": {
+        "en": "Tink, tink..."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "咔……",
+      "texts": {
+        "en": "Crk..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "叮叮叮！",
+      "texts": {
+        "en": "Tink-tink-tink!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "咝……",
+      "texts": {
+        "en": "Shhh..."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "哗啦。",
+      "texts": {
+        "en": "Clatter."
+      }
+    }
+  ]
+}

@@ -1,53 +1,58 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
-[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_lxmv8"]
-[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_7o5ml"]
-[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="3_27l4c"]
-[ext_resource type="Script" path="res://core/battle/cost.gd" id="4_j4nwv"]
-[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="5_b3ywh"]
-[ext_resource type="Script" path="res://core/battle/effects/convert_damage_type.gd" id="6_xjckg"]
-[ext_resource type="Script" path="res://core/battle/triggers/on_before_damage.gd" id="7_ndi55"]
-[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="8_kykud"]
-[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="9_odmol"]
-[ext_resource type="Script" path="res://core/battle/effects/apply_status.gd" id="10_qq4hk"]
-[ext_resource type="Script" path="res://core/battle/triggers/on_damage.gd" id="11_cwubf"]
-[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="12_myt34"]
-[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="13_gaqvs"]
-[ext_resource type="Script" path="res://core/effects/effect.gd" id="14_gskgs"]
-[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="15_at0f1"]
-[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="16_8fcwx"]
-[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="17_hqcnc"]
-[ext_resource type="Script" path="res://core/inventory/wear_profile.gd" id="18_p20p4"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_xjckg"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_ndi55"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="3_kykud"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="4_odmol"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="5_qq4hk"]
+[ext_resource type="Script" path="res://core/battle/effects/convert_damage_type.gd" id="6_cwubf"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_before_damage.gd" id="7_myt34"]
+[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="8_gaqvs"]
+[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="9_gskgs"]
+[ext_resource type="Script" path="res://core/battle/effects/apply_status.gd" id="10_at0f1"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_damage.gd" id="11_8fcwx"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="12_hqcnc"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="13_p20p4"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="14_iewrx"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="15_wdmce"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="16_2l715"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="17_7t2bx"]
+[ext_resource type="Script" path="res://core/inventory/wear_profile.gd" id="18_n1uun"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="19_t6pdr"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="20_yyevw"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="21_xorcn"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="22_61vy7"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="23_irmt7"]
 
-[sub_resource type="Resource" id="Resource_iewrx"]
-script = ExtResource("1_lxmv8")
+[sub_resource type="Resource" id="Resource_2lard"]
+script = ExtResource("1_xjckg")
 amount = 7.0
 
-[sub_resource type="Resource" id="Resource_wdmce"]
-script = ExtResource("3_27l4c")
+[sub_resource type="Resource" id="Resource_0wmkd"]
+script = ExtResource("3_kykud")
 metadata/part_ref = &"always"
 
-[sub_resource type="Resource" id="Resource_2l715"]
-script = ExtResource("6_xjckg")
+[sub_resource type="Resource" id="Resource_v0e1x"]
+script = ExtResource("6_cwubf")
 to = &"ice"
 
-[sub_resource type="Resource" id="Resource_7t2bx"]
-script = ExtResource("7_ndi55")
+[sub_resource type="Resource" id="Resource_1i5o7"]
+script = ExtResource("7_myt34")
 direction = 1
 own_only = true
 
-[sub_resource type="Resource" id="Resource_n1uun"]
-script = ExtResource("2_7o5ml")
-trigger = SubResource("Resource_7t2bx")
-cadence = SubResource("Resource_wdmce")
-effects = Array[ExtResource("5_b3ywh")]([SubResource("Resource_2l715")])
+[sub_resource type="Resource" id="Resource_ib06e"]
+script = ExtResource("2_ndi55")
+trigger = SubResource("Resource_1i5o7")
+cadence = SubResource("Resource_0wmkd")
+effects = Array[ExtResource("5_qq4hk")]([SubResource("Resource_v0e1x")])
 
-[sub_resource type="Resource" id="Resource_t6pdr"]
-script = ExtResource("3_27l4c")
+[sub_resource type="Resource" id="Resource_sqjv3"]
+script = ExtResource("3_kykud")
 metadata/part_ref = &"always"
 
 [sub_resource type="Resource" id="Resource_sihn0"]
-script = ExtResource("9_odmol")
+script = ExtResource("9_gskgs")
 id = &"chill"
 display_name = "寒冷"
 display_names = {
@@ -58,34 +63,34 @@ decay_halve_on = &"weapon_fired"
 element = &"ice"
 per_stack_percent = 10.0
 
-[sub_resource type="Resource" id="Resource_yyevw"]
-script = ExtResource("10_qq4hk")
+[sub_resource type="Resource" id="Resource_nt6pp"]
+script = ExtResource("10_at0f1")
 buff = SubResource("Resource_sihn0")
 
-[sub_resource type="Resource" id="Resource_xorcn"]
-script = ExtResource("11_cwubf")
+[sub_resource type="Resource" id="Resource_1g302"]
+script = ExtResource("11_8fcwx")
 direction = 1
 own_only = true
 landed_only = true
 
-[sub_resource type="Resource" id="Resource_61vy7"]
-script = ExtResource("2_7o5ml")
-trigger = SubResource("Resource_xorcn")
-cadence = SubResource("Resource_t6pdr")
-effects = Array[ExtResource("5_b3ywh")]([SubResource("Resource_yyevw")])
+[sub_resource type="Resource" id="Resource_s83p3"]
+script = ExtResource("2_ndi55")
+trigger = SubResource("Resource_1g302")
+cadence = SubResource("Resource_sqjv3")
+effects = Array[ExtResource("5_qq4hk")]([SubResource("Resource_nt6pp")])
 
-[sub_resource type="Resource" id="Resource_irmt7"]
-script = ExtResource("12_myt34")
-feed_mods = Array[ExtResource("1_lxmv8")]([SubResource("Resource_iewrx")])
-feed_rules = Array[ExtResource("2_7o5ml")]([SubResource("Resource_n1uun"), SubResource("Resource_61vy7")])
+[sub_resource type="Resource" id="Resource_h62ux"]
+script = ExtResource("12_hqcnc")
+feed_mods = Array[ExtResource("1_xjckg")]([SubResource("Resource_2lard")])
+feed_rules = Array[ExtResource("2_ndi55")]([SubResource("Resource_ib06e"), SubResource("Resource_s83p3")])
 feed_filter = Array[StringName]([&"staff"])
 
-[sub_resource type="Resource" id="Resource_2lard"]
-script = ExtResource("17_hqcnc")
+[sub_resource type="Resource" id="Resource_3itmc"]
+script = ExtResource("17_7t2bx")
 cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0)])
 
-[sub_resource type="Resource" id="Resource_0wmkd"]
-script = ExtResource("18_p20p4")
+[sub_resource type="Resource" id="Resource_2t7rm"]
+script = ExtResource("18_n1uun")
 max_charges = 27
 charge_band = 3
 prefixes = Array[String](["熄灭的", "黯淡的", "闪烁的", "微光的", "显眼的", "明亮的", "光耀的", "夺目的", "完美的"])
@@ -98,8 +103,42 @@ broken_prefixes = {
 broken_value_ratio = 0.16
 broken_rarity_drop = 2
 
+[sub_resource type="Resource" id="Resource_jq6i6"]
+script = ExtResource("19_t6pdr")
+seconds = 1.5
+
+[sub_resource type="Resource" id="Resource_tkjtg"]
+script = ExtResource("20_yyevw")
+amount = 4.0
+
+[sub_resource type="Resource" id="Resource_vpxdp"]
+script = ExtResource("21_xorcn")
+damage_type = &"ice"
+
+[sub_resource type="Resource" id="Resource_8bxki"]
+script = ExtResource("22_61vy7")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_quvnj"]
+script = ExtResource("2_ndi55")
+trigger = SubResource("Resource_8bxki")
+cadence = SubResource("Resource_jq6i6")
+costs = Array[ExtResource("4_odmol")]([SubResource("Resource_tkjtg")])
+effects = Array[ExtResource("5_qq4hk")]([SubResource("Resource_vpxdp")])
+
+[sub_resource type="Resource" id="Resource_8my1f"]
+script = ExtResource("23_irmt7")
+base_stats = {
+"damage": 4
+}
+rules = Array[ExtResource("2_ndi55")]([SubResource("Resource_quvnj")])
+
+[sub_resource type="Resource" id="Resource_xfcbg"]
+script = ExtResource("13_p20p4")
+buff = SubResource("Resource_sihn0")
+
 [resource]
-script = ExtResource("16_8fcwx")
+script = ExtResource("16_2l715")
 id = &"ice_crystal_low"
 display_name = "冰霜晶石"
 display_names = {
@@ -108,11 +147,13 @@ display_names = {
 descriptions = {
 "en": ""
 }
-shape = SubResource("Resource_2lard")
+shape = SubResource("Resource_3itmc")
 rarity = 2
 value = 150
 tags = Array[StringName]([&"crystal", &"magic", &"part"])
 material = "gem"
-adjacency = SubResource("Resource_irmt7")
-wear = SubResource("Resource_0wmkd")
+adjacency = SubResource("Resource_h62ux")
+wild = SubResource("Resource_8my1f")
+wild_applies = Array[ExtResource("13_p20p4")]([SubResource("Resource_xfcbg")])
+wear = SubResource("Resource_2t7rm")
 crystal_family = &"frost"

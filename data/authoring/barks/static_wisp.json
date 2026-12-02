@@ -1,0 +1,54 @@
+{
+  "id": "static_wisp",
+  "lines": [
+    {
+      "key": "open",
+      "text": "滋……",
+      "texts": {
+        "en": "Bzz..."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "噼！",
+      "texts": {
+        "en": "Zap!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "滋、滋……",
+      "texts": {
+        "en": "Bzz, bzz..."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "嗞……",
+      "texts": {
+        "en": "Fzz..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "噼噼噼！",
+      "texts": {
+        "en": "Zap-zap-zap!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "嗡……",
+      "texts": {
+        "en": "Hmmm..."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "啪。",
+      "texts": {
+        "en": "Pop."
+      }
+    }
+  ]
+}

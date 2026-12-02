@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_drs5s"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_yprie"]
+
+[sub_resource type="Resource" id="Resource_yq5o1"]
+script = ExtResource("1_drs5s")
+key = &"open"
+text = "咕噜咕噜————"
+texts = {
+"en": "Glub-glub—"
+}
+
+[sub_resource type="Resource" id="Resource_xfhb6"]
+script = ExtResource("1_drs5s")
+key = &"reaction"
+text = "噗噜噜！"
+texts = {
+"en": "Blorrp!"
+}
+
+[sub_resource type="Resource" id="Resource_hmj6v"]
+script = ExtResource("1_drs5s")
+key = &"hp_half"
+text = "咕……叽……"
+texts = {
+"en": "Squ... ish..."
+}
+
+[sub_resource type="Resource" id="Resource_wjgmd"]
+script = ExtResource("1_drs5s")
+key = &"hp_low"
+text = "噗嗤……"
+texts = {
+"en": "Pfft..."
+}
+
+[sub_resource type="Resource" id="Resource_pyx05"]
+script = ExtResource("1_drs5s")
+key = &"foe_low"
+text = "咕叽！咕叽！"
+texts = {
+"en": "Squish! Squish!"
+}
+
+[sub_resource type="Resource" id="Resource_ro7el"]
+script = ExtResource("1_drs5s")
+key = &"win"
+text = "咕噜噜……"
+texts = {
+"en": "Glubglub..."
+}
+
+[sub_resource type="Resource" id="Resource_7of4a"]
+script = ExtResource("1_drs5s")
+key = &"lose"
+text = "啪嗒……"
+texts = {
+"en": "Splat..."
+}
+
+[resource]
+script = ExtResource("2_yprie")
+id = &"ooze"
+lines = Array[ExtResource("1_drs5s")]([SubResource("Resource_yq5o1"), SubResource("Resource_xfhb6"), SubResource("Resource_hmj6v"), SubResource("Resource_wjgmd"), SubResource("Resource_pyx05"), SubResource("Resource_ro7el"), SubResource("Resource_7of4a")])

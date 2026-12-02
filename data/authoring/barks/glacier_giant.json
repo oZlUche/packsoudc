@@ -1,0 +1,54 @@
+{
+  "id": "glacier_giant",
+  "lines": [
+    {
+      "key": "open",
+      "text": "轰隆————咔！",
+      "texts": {
+        "en": "RRRUMBLE— CRACK!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "嘎吱吱吱！",
+      "texts": {
+        "en": "Creeeeak!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "咔……隆……",
+      "texts": {
+        "en": "Crk... rumble..."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "嘀嗒、嘀嗒……",
+      "texts": {
+        "en": "Drip, drip..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "咔隆！",
+      "texts": {
+        "en": "Ka-RUMBLE!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "呜呜————",
+      "texts": {
+        "en": "Whoooooo—"
+      }
+    },
+    {
+      "key": "lose",
+      "text": "哗啦啦啦…………",
+      "texts": {
+        "en": "Clatter-clatter-clatter........."
+      }
+    }
+  ]
+}

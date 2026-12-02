@@ -1,0 +1,35 @@
+{
+  "id": "ooze",
+  "display_name": "软泥怪",
+  "display_names": {
+    "en": "Ooze"
+  },
+  "strength": 2,
+  "schools": [
+    "poison"
+  ],
+  "base_stats": {
+    "max_hp": 195
+  },
+  "signature": [
+    "ooze_sludge",
+    "ooze_sludge",
+    "ooze_sludge"
+  ],
+  "item_tags": [
+    "poison"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    4,
+    4
+  ],
+  "species": "ooze",
+  "bagless": true,
+  "element_body": "poison",
+  "signature_only": true
+}
