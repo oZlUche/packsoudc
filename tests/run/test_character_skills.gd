@@ -323,7 +323,7 @@ static func run_save_load(t: TestCase) -> void:
 	run.events.losses_forgiven = 1
 	var before := run.skills.to_dict()
 	t.check(f.save(), "存档")
-	var f2 := GameFlow.new(c.items, c.enemies, c.sets, MetaState.new())
+	var f2 := GameFlow.new(c.items, c.enemies, c.sets, MetaSave.read(c.items, META))
 	f2.chapters = [c.chapter] as Array[ChapterDef]
 	f2.characters = c.characters
 	f2.save_path = SAVE

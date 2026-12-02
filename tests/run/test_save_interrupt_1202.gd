@@ -54,9 +54,11 @@ static func run_departure_checkpoint(t: TestCase) -> void:
 	var c = NodeScreens._content()
 	var f := FlowSupport.flow(c, "d1202")
 	f.meta.funds = 731
-	f.meta.departed_run = MetaState.NO_RUN     # 和「新的游戏」开出来的新档一样
-	f.save_meta()
-	var before := FileAccess.get_file_as_string(f.meta_path)     # 出发前的局外（扣款前）
+	var legacy := f.meta.to_dict()
+	legacy.erase("departed_run")
+	var before := JSON.stringify(legacy)
+	t.eq(AtomicFile.write(f.meta_path, before), OK, "写入升级前的局外档")
+	f.meta = MetaSave.read(c.items, f.meta_path)
 	var run := f.begin(c.chapter, NodeScreens._kit(c), 1202, [] as Array[int], null, [], null, &"", 0, -1, 30)
 	t.not_null(run, "开得了局")
 	if run == null:
@@ -68,7 +70,7 @@ static func run_departure_checkpoint(t: TestCase) -> void:
 	var g := FlowSupport.flow(c, "d1202", 10000.0, null, true)
 	g.meta = MetaSave.read(c.items, g.meta_path)
 	t.eq(g.meta.funds, 701, "局外已扣到 701")
-	t.check(g.continue_run(), "「继续」接回这一局")
+	t.check(g.continue_game(), "「继续」接回这一局")
 	if g.run != null:
 		t.eq(g.run.wallet.balance, 30, "钱包里 30")
 		t.eq(g.run.run_id, run.run_id, "是原来那一局")
@@ -79,9 +81,24 @@ static func run_departure_checkpoint(t: TestCase) -> void:
 	raw.close()
 	h.meta = MetaSave.read(c.items, h.meta_path)
 	t.eq(h.meta.funds, 731, "前提：局外还没扣")
-	t.check(not h.continue_run(), "这一局作废，不接回")
+	t.check(not h.continue_game(), "这一局作废，不接回")
 	t.check(not RunSave.exists(h.save_path), "作废的局内档删了")
 	t.eq(h.meta.funds, 731, "局外还是 731（不会两边都有这 30）")
+	# 旧版进行中的局，两份都没有新标记，钱包已经扣过。
+	legacy["funds"] = 701
+	var old_run := run.to_dict()
+	old_run.erase("departed")
+	t.eq(AtomicFile.write(h.meta_path, JSON.stringify(legacy)), OK, "旧版局外")
+	t.eq(AtomicFile.write(h.save_path, JSON.stringify(old_run)), OK, "旧版局内")
+	h.meta = MetaSave.read(c.items, h.meta_path)
+	t.check(h.continue_game(), "旧版局仍可继续")
+	if h.run != null:
+		t.eq(h.run.run_id, run.run_id, "旧局标识保持")
+		t.eq(h.run.wallet.balance, 30, "旧局钱包保持")
+	for flow in [f, g, h]:
+		if flow.run != null:
+			flow.run.dispose()
+	t.eq(h.meta.funds, 701, "旧局不重复扣款")
 	FlowSupport.cleanup("d1202")
 
 
@@ -120,3 +137,50 @@ static func run_boot_slice_settings(t: TestCase) -> void:
 	f.close()
 	t.eq(boot.read_lang(path), "en", "读出这一份的语言")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+static func frame_departure_write_failure(t: TestCase, root: Window) -> void:
+	t.begin("12-02 出征页：局内或局外写入失败可重试，重启后余额与可继续局一致")
+	var game = load("res://ui/game/game.tscn").instantiate()
+	var paths := FlowSupport.paths("departure_ui")
+	FlowSupport.cleanup("departure_ui")
+	game.save_path = paths.run
+	game.meta_path = paths.meta
+	root.add_child(game)
+	var flow: GameFlow = game.flow
+	for chapter in flow.chapters:
+		if chapter.grants_unlock != &"":
+			flow.meta.grant_unlock(chapter.grants_unlock)
+	flow.meta.funds = 731
+	flow.new_run()
+	var setup = game.base()
+	for i in setup._chapters.size():
+		if setup._chapters[i].id == &"free_mode":
+			setup.choose_chapter(i)
+	setup.choose_scale(&"")
+	setup.set_run_seed(1)
+	setup.set_carry_funds(30)
+	for path in [flow.save_path, flow.meta_path]:
+		var tmp := ProjectSettings.globalize_path(AtomicFile.tmp_path(path))
+		t.eq(DirAccess.make_dir_absolute(tmp), OK, "用同名目录阻止临时文件写入")
+		t.check(not FlowSupport.depart(setup), "写入失败留在出征页")
+		t.eq(DirAccess.remove_absolute(tmp), OK, "撤去故障")
+		t.is_null(flow.run, "未发布这一局")
+		t.eq(flow.meta.funds, 731, "当前仓库可重试")
+		var fresh := GameFlow.new(flow.items, flow.enemies, flow.sets, MetaSave.read(flow.items, flow.meta_path))
+		fresh.save_path = flow.save_path
+		t.eq(fresh.meta.funds, 731, "重启仓库仍有 731")
+		t.eq(fresh.has_save(), path == flow.meta_path, "只有第二次写入失败留下待核对的局内档")
+		t.check(not fresh.continue_game(), "没有可继续的新局")
+	t.check(FlowSupport.depart(setup), "修复写入后原页重试成功")
+	if flow.run != null:
+		var fresh := GameFlow.new(flow.items, flow.enemies, flow.sets, MetaSave.read(flow.items, flow.meta_path))
+		fresh.save_path = flow.save_path
+		t.eq(fresh.meta.funds, 701, "重启仓库 701")
+		t.check(fresh.continue_game(), "主菜单继续")
+		if fresh.run != null:
+			t.eq(fresh.run.run_id, flow.run.run_id, "继续同一局")
+			t.eq(fresh.run.wallet.balance, 30, "随身 30")
+			fresh.run.dispose()
+	game.queue_free()
+	FlowSupport.cleanup("departure_ui")

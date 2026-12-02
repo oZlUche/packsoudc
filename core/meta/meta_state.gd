@@ -134,7 +134,7 @@ var settled_runs: Array[String] = []
 ## 测试报告 12-02 P1：最近一次出发成功的局（[member RunState.run_id]）。出发时先写局内档、再写这个，
 ## 出发时写的局内档（[member RunState.departed]）run_id 对不上就是出发没写完：那一局作废，局外照旧（扣款、拿走的道具都没落盘）
 var departed_run: String = ""
-## 新档还没出发过（[method GameFlow.new_meta] 写上）；空 = 升级上来的老档或测试直接造的局外，不查
+## 新档还没出发过（[method GameFlow.new_meta] 写上）；空 = 老档没有出发记录；只有局内也没有出发标记才能继续
 const NO_RUN := "-"
 ## 319：存档迁移做过的事（版本、退了什么），一版一条，只记不用
 var migration_log: Array[Dictionary] = []
