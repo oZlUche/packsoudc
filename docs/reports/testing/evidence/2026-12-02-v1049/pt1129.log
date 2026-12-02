@@ -1,0 +1,13 @@
+PT1129 ember_wisp overlay=true face=true size=(256.0, 256.0)
+PT1129 blaze_spirit overlay=true face=true size=(256.0, 256.0)
+PT1129 inferno_giant overlay=true face=true size=(256.0, 256.0)
+PT1129 frost_wisp overlay=true face=true size=(256.0, 256.0)
+PT1129 ice_spirit overlay=true face=true size=(256.0, 256.0)
+PT1129 glacier_giant overlay=true face=true size=(256.0, 256.0)
+PT1129 static_wisp overlay=true face=true size=(256.0, 256.0)
+PT1129 lightning_spirit overlay=true face=true size=(256.0, 256.0)
+PT1129 storm_giant overlay=true face=true size=(256.0, 256.0)
+PT1129 small_ooze overlay=true face=true size=(256.0, 256.0)
+PT1129 ooze overlay=true face=true size=(256.0, 256.0)
+PT1129 giant_ooze overlay=true face=true size=(256.0, 256.0)
+PT1129 能取到浮雕层 12/12
