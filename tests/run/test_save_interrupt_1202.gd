@@ -184,3 +184,13 @@ static func frame_departure_write_failure(t: TestCase, root: Window) -> void:
 			fresh.run.dispose()
 	game.queue_free()
 	FlowSupport.cleanup("departure_ui")
+
+
+static func run_paper_main_fits(t: TestCase) -> void:
+	t.begin("12-02 复测 · 纸签大字（英文「Very high」）放不下就缩字号，不裁字；放得下的照设置字号")
+	var font := UiPalette.cjk_font_bold()
+	var room := 94.0
+	for text in ["Very high", "极高", "Medium"]:
+		var n := StatsStrip.paper_size(font, text, 30, room)
+		t.check(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, n).x <= room, "「%s」%d 号放得下" % [text, n])
+	t.eq(StatsStrip.paper_size(font, "中", 20, room), UiTheme.sz(20), "短字照设置字号")

@@ -364,6 +364,11 @@ func _draw_tag(tag: Control, kind: StringName) -> void:
 		tag.draw_texture_rect(seal, Rect2((center - side * 0.5).floor(), side), false)
 
 
+## 纸签上这段字实际用的字号：设置给的字号放得下就照用，放不下往回缩到放得下（最小 [constant MIN_TEXT_SIZE]）
+static func paper_size(font: Font, text: String, p_size: int, room: float) -> int:
+	return TextFit.size_for(font, text, UiTheme.sz(p_size), room, MIN_TEXT_SIZE)
+
+
 ## 收到最小字号还放不下的（英文「Overloaded」之类），横向压扁到正好 [param room] 宽 —— 不伸出签的右沿（游戏测试 10-27）
 static func squeeze(font: Font, text: String, p_size: int, room: float) -> float:
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, p_size).x
@@ -372,8 +377,8 @@ static func squeeze(font: Font, text: String, p_size: int, room: float) -> float
 
 func _draw_fit(tag: Control, font: Font, pos: Vector2, text: String, p_size: int, room: float, color: Color) -> void:
 	if _inlay == "":
-		# 字号跟设置走，完整属性由整签悬浮窗提供；不再把大字压扁。
-		tag.draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, room, UiTheme.sz(p_size), color)
+		# 字号跟设置走；放不下（英文大字号的「Very high」）就一号一号往回缩，不裁字（测试报告 12-02 复测）
+		tag.draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, paper_size(font, text, p_size, room), color)
 		return
 	var n := TextFit.size_for(font, text, p_size, room, MIN_TEXT_SIZE)
 	var k := squeeze(font, text, n, room)
