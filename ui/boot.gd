@@ -30,6 +30,10 @@ const WORDS := {
 }
 ## same file as GameSettings.DEFAULT_PATH (can't reference it)
 const SETTINGS := "user://settings.json"
+## 测试报告 12-02 P3：试玩切片的设置文件、特性和命令行（与 SliceProfile.SETTINGS / SLICE / ARG 同值，不能引用它）
+const SLICE_SETTINGS := "user://slice/settings.json"
+const SLICE_FEATURE := "slice"
+const SLICE_ARG := "--profile=slice"
 const DESIGN_HEIGHT := 1080.0
 const BODY_FONT := "res://assets/fonts/serif_regular.otf"
 const BAR_W := 360.0
@@ -51,7 +55,7 @@ var lang := "zh"
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	lang = read_lang()
+	lang = read_lang(settings_file(OS.has_feature(SLICE_FEATURE) or OS.get_cmdline_user_args().has(SLICE_ARG)))
 	_body_font = _font(BODY_FONT)
 	_backdrop = load(BACKDROP) as Texture2D if ResourceLoader.exists(BACKDROP) else null
 	var logo_path := LOGO_EN if lang == "en" else LOGO     # 221: English wordmark, same canvas
@@ -115,6 +119,11 @@ static func cover_rect(tex_size: Vector2, screen: Vector2) -> Rect2:
 
 ## 打包的字体；不在就用引擎默认（不崩）
 ## the language saved in the settings file; anything unreadable is "zh"
+## 这一档读哪份设置：切片读切片自己的（进游戏后 [GameDirector] 也改读它），否则正式版的
+static func settings_file(slice: bool) -> String:
+	return SLICE_SETTINGS if slice else SETTINGS
+
+
 static func read_lang(path: String = SETTINGS) -> String:
 	if not FileAccess.file_exists(path):
 		return "zh"

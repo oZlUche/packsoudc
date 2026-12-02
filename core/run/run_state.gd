@@ -37,6 +37,9 @@ var run_seed: int = 0
 ## 平衡检测方案（2026-11-10）§4.1：这一局的标识，开局生成、跟着存档走（读档接着打还是同一个）；同种子新开一局是新的。
 ## 只给记录关联用（快照、对局结果、每场战斗），不进任何随机数
 var run_id: String = ""
+## 测试报告 12-02 P1：出发时写的局内档（[method GameFlow._checkpoint_departure]）。带着它的档，局外记的出发局（[member MetaState.departed_run]）
+## 对不上就是出发没写完、作废；老档没有这个标记，照旧读
+var departed: bool = false
 var chapter: ChapterDef = null
 var items: ItemDatabase = null
 var enemies: EnemyDatabase = null
@@ -1557,6 +1560,7 @@ func to_dict() -> Dictionary:
 		"version": SAVE_VERSION,
 		"seed": run_seed,
 		"run_id": run_id,
+		"departed": departed,
 		"chapter": String(chapter.id),
 		"character": String(character_id),
 		"map_scale": String(map_scale),
@@ -1684,6 +1688,7 @@ static func from_dict(
 	s.run_id = String(d.get("run_id", ""))
 	if s.run_id == "":
 		s.run_id = ExperimentManifest.new_id("run")     # 老存档没有：读档这一刻起有，之前的记录照旧没有
+	s.departed = bool(d.get("departed", false))
 	s.chapter = p_chapter
 	s.character_id = StringName(String(d.get("character", "")))
 	s.map_scale = StringName(String(d.get("map_scale", "")))
