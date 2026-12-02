@@ -131,6 +131,11 @@ var insight_earned: int = 0
 var insight_spent: int = 0
 ## 319：结算过的局（[member RunState.run_id]，旧的在前，最多 [constant SETTLED_MAX] 条）—— 同一局再结算一次什么也不发
 var settled_runs: Array[String] = []
+## 测试报告 12-02 P1：最近一次出发成功的局（[member RunState.run_id]）。出发时先写局内档、再写这个，
+## 出发时写的局内档（[member RunState.departed]）run_id 对不上就是出发没写完：那一局作废，局外照旧（扣款、拿走的道具都没落盘）
+var departed_run: String = ""
+## 新档还没出发过（[method GameFlow.new_meta] 写上）；空 = 老档没有出发记录；只有局内也没有出发标记才能继续
+const NO_RUN := "-"
 ## 319：存档迁移做过的事（版本、退了什么），一版一条，只记不用
 var migration_log: Array[Dictionary] = []
 ## 319 D：追踪的那一项科技（科技页【追踪】；结算小纸写「还差什么」）。没追踪 = 空
@@ -1021,6 +1026,7 @@ func to_dict() -> Dictionary:
 		"npc_done": npc_done.duplicate(),
 		"insight": insight, "insight_earned": insight_earned, "insight_spent": insight_spent,     # 319
 		"settled_runs": settled_runs.duplicate(),
+		"departed_run": departed_run,
 		"migration_log": migration_log.duplicate(true),
 		"tracked_tech": String(tracked_tech),     # 319 D
 		"tutorial_ledger": tutorial_ledger.duplicate(true),     # 统一教程 B
@@ -1176,6 +1182,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 			continue
 		m.market_stock.append({"id": String(id), "sold": bool((row as Dictionary).get("sold", false)), "locked": bool((row as Dictionary).get("locked", false))})     # 270：老档没锁
 	m.market_refreshes = maxi(0, int(d.get("market_refreshes", 0)))
+	m.departed_run = String(d.get("departed_run", ""))
 	for id in d.get("settled_runs", []):     # 319
 		m.settled_runs.append(String(id))
 	for row in d.get("migration_log", []):

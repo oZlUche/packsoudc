@@ -33,14 +33,15 @@ func ensure_dir(n: int) -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("%s/%d" % [root, n]))
 
 
-## 这一位有没有存档（局外文件在就算有）
+## 这一位有没有存档（局外文件在就算有）。测试报告 12-02 P1：和读档同一套判断 —— 主文件不在、上一份（`.prev`）在也算，
+## 否则两次改名之间断电留下的档会被当成空位，「新的游戏」挑中它再连上一份一起删掉
 func exists(n: int) -> bool:
-	return n >= 1 and n <= COUNT and (FileAccess.file_exists(meta_path(n)) or FileAccess.file_exists(run_path(n)))
+	return n >= 1 and n <= COUNT and (AtomicFile.exists(meta_path(n)) or AtomicFile.exists(run_path(n)))
 
 
-## 这一位有没有进行中的一局
+## 这一位有没有进行中的一局（同上，上一份也算）
 func has_run(n: int) -> bool:
-	return FileAccess.file_exists(run_path(n))
+	return AtomicFile.exists(run_path(n))
 
 
 func any() -> bool:
@@ -85,7 +86,9 @@ static func backup_file(from: String) -> String:
 ## 存档文件里写的版本号；没这个文件、不是 JSON 对象返回 -1
 static func file_version(path: String) -> int:
 	if not FileAccess.file_exists(path):
-		return -1
+		path = AtomicFile.prev_path(path)     # 测试报告 12-02：主文件不在时看上一份（读档也会用它）
+		if not FileAccess.file_exists(path):
+			return -1
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
 	return int((parsed as Dictionary).get("version", -1)) if parsed is Dictionary else -1
 
@@ -169,7 +172,7 @@ func summary(n: int, items: ItemDatabase, rules: MetaRules = null) -> Dictionary
 		out["extractions"] = meta.extractions
 		out["deaths"] = meta.deaths
 	var newest := 0
-	for p in [run_path(n), meta_path(n)]:
+	for p in [run_path(n), meta_path(n), AtomicFile.prev_path(run_path(n)), AtomicFile.prev_path(meta_path(n))]:
 		if FileAccess.file_exists(p):
 			newest = maxi(newest, int(FileAccess.get_modified_time(p)))
 	out["modified"] = newest

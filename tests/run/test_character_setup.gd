@@ -227,7 +227,7 @@ static func run_first_kit_and_flow(t: TestCase) -> void:
 	# 存档、换个持有方读回来：角色 id 在，基线从定义表找回
 	run.phase = RunState.Phase.ON_MAP
 	t.check(f.save(), "存档")
-	var f2 := GameFlow.new(c.items, c.enemies, c.sets, MetaState.new(c.meta_rules))
+	var f2 := GameFlow.new(c.items, c.enemies, c.sets, on_disk)
 	f2.chapters = [c.chapter] as Array[ChapterDef]
 	f2.characters = c.characters
 	f2.save_path = SAVE

@@ -365,6 +365,7 @@ func load_slot(n: int) -> bool:
 static func new_meta(rules: MetaRules) -> MetaState:
 	var m := MetaState.new(rules)
 	m.commissions.gated = true
+	m.departed_run = MetaState.NO_RUN     # 测试报告 12-02 P1：新档第一次出发没写完也认得出来
 	m.set_flag(Pantheon.MIGRATED)     # 377：新档不用做老档的万神院迁移
 	m.set_flag(Pantheon.TEMPLES_MIGRATED)     # 396：同上
 	return m
@@ -455,6 +456,12 @@ func continue_run() -> bool:
 	if state != null and meta != null and state.run_id != "" and meta.settled_runs.has(state.run_id):
 		push_warning("GameFlow.continue_run: %s 已经结算过（局外存档写好了、这一局的档没删掉），删档不再继续" % state.run_id)     # 319
 		RunSave.remove(save_path)
+		state.dispose()
+		state = null
+	if state != null and meta != null and state.departed and meta.departed_run != state.run_id:
+		push_warning("GameFlow.continue_run: %s 出发没写完（局外记的是 %s），这一局作废，局外照旧" % [state.run_id, meta.departed_run])     # 测试报告 12-02 P1
+		RunSave.remove(save_path)
+		state.dispose()
 		state = null
 	if state != null:
 		_adopt(state)
@@ -637,8 +644,6 @@ func _grant_keepsakes(chapter: ChapterDef) -> Array[ItemDef]:
 			continue
 		got.append(def)
 		_notes.append(UiText.t("log.keepsake") % [Names.of(def), UiText.t("log.keepsake_tooltips") if def.keepsake_abilities.has(&"node_tooltips") else ""])
-	if not got.is_empty():
-		save_meta()
 	return got
 
 
@@ -1721,7 +1726,12 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	# 182：开局第三页挑好了出生点 —— 直接站上去（和章节的 auto_spawn 同一条路），新的一局不再进挑出生点阶段
 	if spawn_id >= 0 and state.phase == RunState.Phase.PICK_SPAWN:
 		state.pick_spawn(spawn_id)
+	var before := meta.to_dict()
+	var note_count := _notes.size()
+	var warehouse := meta.warehouse
+	var pages := {}
 	for inst in taken:
+		pages[inst.uid] = warehouse.page_of(inst.uid)
 		meta.warehouse.remove(inst.uid)
 	if cash > 0:
 		meta.spend_funds(cash)     # 撤离时 absorb() 会把局内余额 1:1 加回来；战败不加 = 这笔钱就丢在局里了
@@ -1741,15 +1751,9 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if ate:
 		meta.canteen.pot.clear()     # 355：出发成功这一刻吃掉这一锅（取消准备不扣）
 		meta.canteen.eaten = false     # 383：开过饭的标记跟着这一锅清掉
-	meal_mode = MEAL_POT
-	meal_cells = []
-	meal_menu = ""
 	# 090：进了游戏，上一局带回来还没清的就没了（开局屏的地上规则；不经开局屏的路一样）
-	var lost := meta.has_pending_board()
 	if meta.board != null:
 		meta.discard_board()     # 搬空了的空棋盘（一键置入后留着显示的）一并丢
-	if not taken.is_empty() or character != null or lost or cash > 0 or cost > 0 or ticket_used or ate or fed:
-		save_meta()
 	seen_loot.clear()     # 237：新的一局 uid 从 1 重排（RunState.start 清了计数器），上一局记的「亮过」不能算到这一局的东西头上
 	_adopt(state)
 	# 作者 11-28：材料倾向 = 玩家在这一局给的几种里挑的那一种（[param bias]；不在给的里面 = 无倾向）
@@ -1758,16 +1762,39 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	state.choose_starting_faith(faith)     # 信仰重构 A：开局屏显式选的神（没选 = 不奉神；不按载入顺序猜）；377：万神院里选的
 	if state.selected_faith != &"" and Pantheon.arrived(meta):
 		Pantheon.note_worship(meta, state.selected_faith)
-		save_meta()
 	JimiePath.plant(state)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
 		TutorialRewards.mark(meta, chapter.id, TutorialRewards.STARTED)     # 统一教程 B：账本记「打到一半」（跳过时照样补这一段）
+	if not _checkpoint_departure(state):
+		_reset_run()
+		meta = MetaState.from_dict(before, items, meta_rules, tech_defs)
+		# 出征页还绑定着原来的仓库和分页；重试前把同一件物品放回原格。
+		for inst in taken:
+			if warehouse.get_item(inst.uid) == null:
+				warehouse.place(inst, inst.origin, inst.rotation, int(pages[inst.uid]))
+		meta.warehouse = warehouse
+		_notes.resize(note_count)
+		run_changed.emit(null)
+		return null
+	meal_mode = MEAL_POT
+	meal_cells = []
+	meal_menu = ""
 	var reveal := map_reveal
 	map_reveal = {}
 	_go(Screen.MAP, {"reveal": reveal} if not reveal.is_empty() else {})
 	return state
+
+
+## 测试报告 12-02 P1：出发成功这一刻就有可以接回的一局 —— 先写局内档，再写局外（扣款、拿走的道具、[member MetaState.departed_run]）。
+## 两次写之间断掉：局内档的 run_id 对不上局外记的那一局，[method continue_run] 把它作废，局外还是出发前的样子（不会两边都有这笔钱）
+func _checkpoint_departure(state: RunState) -> bool:
+	state.departed = true
+	if not save():
+		return false
+	meta.departed_run = state.run_id
+	return save_meta()
 
 
 ## 切片 v6.14 B02：开局的后端门 —— 挑的预设得是这一章列得出的；不许带入的章，棋盘上除了包和章节补给（[method RunState.supply_left]），

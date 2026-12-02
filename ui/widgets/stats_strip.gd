@@ -39,6 +39,9 @@ const DEFAULTS := {
 const TAG_H := 46.0
 ## 签里的字离签右沿至少这么远；放不下就收字号，最小到这么大
 const TEXT_RIGHT_PAD := 8.0
+## 纸签小字的最小字号（设计像素，按设置缩放）与小字分段符（耐力签「耗 6.7 · 回 12.0」）
+const PAPER_SUB_SIZE := 18
+const SUB_SEP := " · "
 const MIN_TEXT_SIZE := 10     # 10-27 正文换思源宋体 Medium 后字面变宽：英文「Stamina」11 号多出 1 px，再让一号
 ## 切图文件里负重那枚叫 load、DPS 那枚叫 dps
 const SEAL_ART := {HP: "seal_hp", VIGOR: "seal_vigor", STAMINA: "seal_stamina", DPS: "seal_dps", LOAD: "seal_load", SPECIAL: "seal_special"}
@@ -238,7 +241,38 @@ func tag_rect(kind: StringName) -> Rect2:
 
 
 func strip_height() -> float:
-	return 82.0 if _inlay == "" else float(_strip().get("height", 58))
+	return 82.0 + _paper_extra() if _inlay == "" else float(_strip().get("height", 58))
+
+
+## 纸签的小字：一行放不下又有「 · 」分段（耐力签的「耗 · 回」）就拆成几行 —— 字号照设置走，末尾的数字不被裁掉（测试报告 12-02 P2）
+func sub_lines(kind: StringName) -> PackedStringArray:
+	var text := String((_blocks[kind] as Dictionary)["sub"])
+	if _inlay != "" or not text.contains(SUB_SEP):
+		return PackedStringArray([text])
+	var font := UiPalette.cjk_font_bold() if bool(_blocks[kind]["sub_bold"]) else UiPalette.cjk_font()
+	if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.sz(PAPER_SUB_SIZE)).x <= _paper_room():
+		return PackedStringArray([text])
+	return text.split(SUB_SEP, false)
+
+
+## 纸签小字拆行多出来的高度（各张取最多的那张）
+func _paper_extra() -> float:
+	if _inlay != "":
+		return 0.0
+	var lines := 1
+	for kind in _shown:
+		lines = maxi(lines, sub_lines(kind).size())
+	return (lines - 1) * _paper_line_h()
+
+
+func _paper_line_h() -> float:
+	return ceilf(UiPalette.cjk_font().get_height(UiTheme.sz(PAPER_SUB_SIZE)))
+
+
+## 纸签小字能用的宽（签宽 − 字的起点 − 右边留白）
+func _paper_room() -> float:
+	var sub: Dictionary = (_layout.get("text", {}) as Dictionary).get("sub", {})
+	return float(_strip().get("tag_w", 152)) - _vec(sub.get("pos_in_tag", [50, 38])).x - TEXT_RIGHT_PAD
 
 
 ## 嵌槽签（测试看）
@@ -276,7 +310,7 @@ func _relayout() -> void:
 		var tag := _tags[kind] as Control
 		tag.visible = true
 		tag.position = Vector2(x, top)
-		tag.size = Vector2(w, 70.0 if _inlay == "" else TAG_H)
+		tag.size = Vector2(w, 70.0 + _paper_extra() if _inlay == "" else TAG_H)
 		x += w + gap
 	custom_minimum_size = Vector2(span, strip_height())
 	size = custom_minimum_size
@@ -296,7 +330,7 @@ func _draw_tag(tag: Control, kind: StringName) -> void:
 	var sub_size := int(sub.get("size", 11 if narrow else 12))
 	if _inlay == "":
 		main_size = maxi(20, main_size)
-		sub_size = maxi(18, sub_size)
+		sub_size = maxi(PAPER_SUB_SIZE, sub_size)
 		main_pos.y = 29.0
 		sub_pos.y = 55.0
 	var seal_scale := 0.8 if narrow else 1.0
@@ -317,7 +351,13 @@ func _draw_tag(tag: Control, kind: StringName) -> void:
 	var room := tag.size.x - main_pos.x - TEXT_RIGHT_PAD     # 复测 v3.79：「37 / 40」「Very high」比签宽时收字号，不顶签的右沿
 	var sub_font := UiPalette.cjk_font_bold() if bool(b["sub_bold"]) else UiPalette.cjk_font()
 	_draw_fit(tag, UiPalette.cjk_font_bold(), main_pos, String(b["main"]), main_size, room, b["main_color"])
-	_draw_fit(tag, sub_font, sub_pos, String(b["sub"]), sub_size, tag.size.x - sub_pos.x - TEXT_RIGHT_PAD, b["sub_color"])
+	if _inlay == "":
+		var line_h := _paper_line_h()
+		var lines := sub_lines(kind)
+		for i in lines.size():
+			_draw_fit(tag, sub_font, sub_pos + Vector2(0, line_h * i), lines[i], sub_size, tag.size.x - sub_pos.x - TEXT_RIGHT_PAD, b["sub_color"])
+	else:
+		_draw_fit(tag, sub_font, sub_pos, String(b["sub"]), sub_size, tag.size.x - sub_pos.x - TEXT_RIGHT_PAD, b["sub_color"])
 	var seal := UiTheme.art_cached(ART + String(SEAL_ART[kind]))
 	if seal != null:
 		var side := seal.get_size() * seal_scale

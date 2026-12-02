@@ -159,7 +159,7 @@ static func run_flow_unlock(t: TestCase) -> void:
 	t.eq(run.difficulty_id, hard.id, "一局记着难度")
 	run.phase = RunState.Phase.ON_MAP
 	t.check(f.save(), "存档")
-	var f2 := GameFlow.new(c.items, c.enemies, c.sets, MetaState.new())
+	var f2 := GameFlow.new(c.items, c.enemies, c.sets, MetaSave.read(c.items, META))
 	f2.chapters = [c.chapter] as Array[ChapterDef]
 	f2.difficulties = c.difficulties
 	f2.save_path = SAVE

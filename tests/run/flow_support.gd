@@ -37,6 +37,8 @@ static func flow(c: TestSupport.Content, prefix: String, hp: float = 10000.0, ru
 	f.save_path = String(p["run"])
 	f.meta_path = String(p["meta"])
 	f.settings_path = String(p["settings"])
+	if keep_saves and MetaSave.exists(f.meta_path):
+		f.meta = MetaSave.read(c.items, f.meta_path, meta_rules)
 	if hp > 0.0:
 		f.player_baseline = CombatantBaseline.with_hp(hp)
 	return f

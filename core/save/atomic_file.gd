@@ -3,7 +3,7 @@
 ## 写：先写 `<file>.tmp`，再把现有的 `<file>` 改名成 `<file>.prev`，最后 `.tmp` 改名成 `<file>` —— 同目录改名是原子的，
 ## 存盘途中崩溃 / 断电最多留下一份没改名的 `.tmp`，`<file>` 要么是旧的完整一份、要么是新的完整一份，不会是半截 JSON。
 ## 读：`<file>` 读不出来（坏了、或两次改名之间断电它暂时不在）再试 `.prev`。
-## `.tmp` / `.prev` 不算存档：[SaveSlots] 判断有没有档不看它们，删档时一起删
+## `.tmp` 不算存档；只剩 `.prev` 时算（[method exists]，[SaveSlots] 判断有没有档也用它，测试报告 12-02）。删档时一起删
 class_name AtomicFile
 extends RefCounted
 
