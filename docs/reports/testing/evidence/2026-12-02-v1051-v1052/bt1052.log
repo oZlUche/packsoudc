@@ -1,0 +1,6 @@
+BT1052 命令行参数 ["--profile=slice", "/tmp/claude-0/bt1052/slice"]
+BT1052 settings_file(切片)=user://slice/settings.json settings_file(正式)=user://settings.json
+BT1052 启动页语言 = en
+BT1052 命令行参数 ["/tmp/claude-0/bt1052/none"]
+BT1052 settings_file(切片)=user://slice/settings.json settings_file(正式)=user://settings.json
+BT1052 启动页语言 = zh
