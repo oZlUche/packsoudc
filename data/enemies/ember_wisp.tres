@@ -18,7 +18,7 @@ display_names = {
 "en": "Ember Wisp"
 }
 strength = 1
-schools = Array[StringName]([&"fire"])
+schools = Array[StringName]([&"crystal"])
 base_stats = {
 "max_hp": 110
 }

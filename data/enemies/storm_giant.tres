@@ -18,7 +18,7 @@ display_names = {
 "en": "Storm Giant"
 }
 strength = 3
-schools = Array[StringName]([&"lightning"])
+schools = Array[StringName]([&"crystal"])
 base_stats = {
 "max_hp": 260
 }

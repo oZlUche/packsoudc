@@ -455,8 +455,12 @@ static func run_placement(t: TestCase) -> void:
 			var built := def.build_of(StringName(String(c.get("build", "")))) if c.has("build") else null
 			if built != null:
 				most = maxi(most, sig.size() + built.items.size())
-			t.check(goods >= tier.item_count.x and goods <= most,
-				"点 %d：%d 件（不含包）在档位 %d 的 [%d, %d] 里" % [id, goods, s, tier.item_count.x, most])
+			var least := tier.item_count.x
+			if def.signature_only:     # 426：只带招牌（元素灵、软泥怪），金色档多一件
+				least = sig.size()
+				most = sig.size() + def.gold_signature.size()
+			t.check(goods >= least and goods <= most,
+				"点 %d：%d 件（不含包）在档位 %d 的 [%d, %d] 里" % [id, goods, s, least, most])
 			var rebuilt := EnemyKit.board_of(c, items)
 			t.check(rebuilt.requires_bag == (bag_n > 0), "点 %d：有包就和玩家一样 requires_bag" % id)
 			var school_n := 0

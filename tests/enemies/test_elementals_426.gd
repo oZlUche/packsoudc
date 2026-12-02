@@ -55,7 +55,7 @@ static func run_defs(t: TestCase) -> void:
 			if pe != null:
 				t.eq(Array(pe.kinds).map(func(k): return String(k)), RINGS[tier], "%s 的环" % id)
 			tier += 1
-	var k := 0
+	var nth := 0
 	for id in OOZES:
 		var d := c.enemies.enemy(id)
 		t.check(d != null and d.species == &"ooze" and d.element_body == &"poison" and d.signature_only, "%s：软泥怪、毒素之躯" % id)
@@ -63,8 +63,8 @@ static func run_defs(t: TestCase) -> void:
 			t.check(d.signature.all(func(s): return s == &"ooze_sludge"), "%s 的身体全是毒泥" % id)
 			t.check(d.loot_filler.is_empty(), "%s 不掉晶石素材" % id)
 		var pe: EnemyPoolEntry = entries.get(id, null)
-		t.check(pe != null and Array(pe.kinds).map(func(x): return String(x)) == OOZE_RINGS[k], "%s 在池里、环对得上" % id)
-		k += 1
+		t.check(pe != null and Array(pe.kinds).map(func(x): return String(x)) == OOZE_RINGS[nth], "%s 在池里、环对得上" % id)
+		nth += 1
 
 
 static func run_assembly(t: TestCase) -> void:

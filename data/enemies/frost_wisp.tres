@@ -18,7 +18,7 @@ display_names = {
 "en": "Frost Wisp"
 }
 strength = 1
-schools = Array[StringName]([&"ice"])
+schools = Array[StringName]([&"crystal"])
 base_stats = {
 "max_hp": 110
 }
