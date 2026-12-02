@@ -521,7 +521,9 @@ const TEXT := {
 	"body.fire": {"zh": "火焰之躯", "en": "Fire Body"},
 	"body.ice": {"zh": "冰霜之躯", "en": "Frost Body"},
 	"body.lightning": {"zh": "雷电之躯", "en": "Storm Body"},
-	"strip.special_element_body": {"zh": "【%s】：始终带%s元素（只引发反应），免疫%s伤害，受到%s、%s伤害 ×%s", "en": "%s: always carries %s (only for reactions); immune to %s damage; %s and %s damage ×%s"},
+	"body.poison": {"zh": "毒素之躯", "en": "Toxic Body"},     # 426 第九节：软泥怪
+	"strip.special_element_body": {"zh": "【%s】：始终带%s元素（只引发反应），免疫%s伤害，受到%s伤害 ×%s", "en": "%s: always carries %s (only for reactions); immune to %s damage; %s damage ×%s"},
+	"strip.list_sep": {"zh": "、", "en": ", "},
 	"strip.special_sep": {"zh": "：", "en": ": "},
 	"strip.load": {"zh": "负重", "en": "Load"},
 	"strip.load_not_counted": {"zh": "不计负重", "en": "Not counted"},

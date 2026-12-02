@@ -254,9 +254,9 @@ func _enemy_plate(content: Dictionary) -> Nameplate:
 	var art := Nameplate.enemy_layers(id, metal)
 	var plate := Nameplate.new().setup(EnemyRank.prefix(def, metal) + EnemyKit.title_of(content, def), "", art["face"], Nameplate.COMPACT_PORTRAIT, art["frame"], art["overlay"])
 	plate.portrait_slot.set_mirrored(true)     # author 2026-11-21: the opponent stands on the right, so it faces left
-	if def.element_body != &"":     # 426: the element icon sits in the badge slot, hover explains the trait
-		var path := TagRegistry.icon_path_of_file(String(def.element_body))
-		plate.set_badge(load(path) as Texture2D if path != "" else null, StatsStrip.element_body_line(def.element_body, def.element_body_taken))
+	if def.element_body != &"":     # 426: the body icon (white, tinted by element) sits in the badge slot, hover explains the trait
+		plate.set_badge(Nameplate.body_icon(def.element_body), StatsStrip.element_body_line(def.element_body, def.element_body_taken),
+			UiPalette.damage_color(def.element_body))
 	return plate
 
 

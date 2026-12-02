@@ -1,0 +1,41 @@
+{
+  "id": "storm_giant",
+  "display_name": "雷暴巨灵",
+  "display_names": {
+    "en": "Storm Giant"
+  },
+  "strength": 3,
+  "schools": [
+    "crystal"
+  ],
+  "base_stats": {
+    "max_hp": 260
+  },
+  "signature": [
+    "lightning_crystal",
+    "lightning_crystal",
+    "lightning_crystal"
+  ],
+  "item_tags": [
+    "crystal"
+  ],
+  "gold_signature": [
+    "lightning_crystal_high"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    5,
+    4
+  ],
+  "species": "elemental",
+  "bagless": true,
+  "loot_filler": [
+    "crystal_shards"
+  ],
+  "element_body": "lightning",
+  "signature_only": true
+}

@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_mg011"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_hhs5g"]
+
+[sub_resource type="Resource" id="Resource_ndhas"]
+script = ExtResource("1_mg011")
+key = &"open"
+text = "轰隆————咔！"
+texts = {
+"en": "RRRUMBLE— CRACK!"
+}
+
+[sub_resource type="Resource" id="Resource_ivd3d"]
+script = ExtResource("1_mg011")
+key = &"reaction"
+text = "嘎吱吱吱！"
+texts = {
+"en": "Creeeeak!"
+}
+
+[sub_resource type="Resource" id="Resource_pihe4"]
+script = ExtResource("1_mg011")
+key = &"hp_half"
+text = "咔……隆……"
+texts = {
+"en": "Crk... rumble..."
+}
+
+[sub_resource type="Resource" id="Resource_lm8bm"]
+script = ExtResource("1_mg011")
+key = &"hp_low"
+text = "嘀嗒、嘀嗒……"
+texts = {
+"en": "Drip, drip..."
+}
+
+[sub_resource type="Resource" id="Resource_gd3p1"]
+script = ExtResource("1_mg011")
+key = &"foe_low"
+text = "咔隆！"
+texts = {
+"en": "Ka-RUMBLE!"
+}
+
+[sub_resource type="Resource" id="Resource_w71ob"]
+script = ExtResource("1_mg011")
+key = &"win"
+text = "呜呜————"
+texts = {
+"en": "Whoooooo—"
+}
+
+[sub_resource type="Resource" id="Resource_esmnj"]
+script = ExtResource("1_mg011")
+key = &"lose"
+text = "哗啦啦啦…………"
+texts = {
+"en": "Clatter-clatter-clatter........."
+}
+
+[resource]
+script = ExtResource("2_hhs5g")
+id = &"glacier_giant"
+lines = Array[ExtResource("1_mg011")]([SubResource("Resource_ndhas"), SubResource("Resource_ivd3d"), SubResource("Resource_pihe4"), SubResource("Resource_lm8bm"), SubResource("Resource_gd3p1"), SubResource("Resource_w71ob"), SubResource("Resource_esmnj")])

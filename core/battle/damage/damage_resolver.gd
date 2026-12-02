@@ -164,7 +164,7 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 	return _land(ctx, packet, td, victim, amount, amount - packet.absorbed, raw_in, hp_before, taken_factor)
 
 
-## 426：这一类型打在 [param victim] 身上吃不吃元素之躯的倍率（另外两种元素才吃；同属性在第 2 步就取消了）
+## 426：这一类型打在 [param victim] 身上吃不吃元素之躯的倍率（另外三种属性才吃；同属性在第 2 步就取消了）
 static func element_body_hits(victim: CombatantRuntime, type: StringName) -> bool:
 	return victim != null and victim.element_body != &"" and type != victim.element_body and EnemyDef.ELEMENT_BODIES.has(type)
 

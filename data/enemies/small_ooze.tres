@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_eenm3"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_ldtem"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_3yhb7"]
+
+[sub_resource type="Resource" id="Resource_6b1ow"]
+script = ExtResource("2_ldtem")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_3yhb7")
+id = &"small_ooze"
+display_name = "小软泥怪"
+display_names = {
+"en": "Small Ooze"
+}
+strength = 1
+schools = Array[StringName]([&"poison"])
+base_stats = {
+"max_hp": 125
+}
+signature = Array[StringName]([&"ooze_sludge", &"ooze_sludge"])
+item_tags = Array[StringName]([&"poison"])
+loadout = SubResource("Resource_6b1ow")
+board = Vector2i(4, 3)
+species = &"ooze"
+bagless = true
+element_body = &"poison"
+signature_only = true

@@ -1,0 +1,54 @@
+{
+  "id": "inferno_giant",
+  "lines": [
+    {
+      "key": "open",
+      "text": "轰隆隆————！",
+      "texts": {
+        "en": "RRRROOOAR!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "嘶嘶嘶——轰！",
+      "texts": {
+        "en": "Hsss— KABOOM!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "呼哧……呼哧……",
+      "texts": {
+        "en": "Hoof... hoof..."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "噼……啪……",
+      "texts": {
+        "en": "Crack... pop..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "轰隆！",
+      "texts": {
+        "en": "BOOM!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "呼————",
+      "texts": {
+        "en": "Fwoooo—"
+      }
+    },
+    {
+      "key": "lose",
+      "text": "嗤…………",
+      "texts": {
+        "en": "Pssss........."
+      }
+    }
+  ]
+}

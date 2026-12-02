@@ -1,0 +1,143 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_6445h"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_d245o"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_5evre"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_rcwcx"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_kld8h"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_h3p1t"]
+[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="7_452qc"]
+[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="8_pdn2l"]
+[ext_resource type="Script" path="res://core/battle/effects/apply_status.gd" id="9_cp20f"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_status_applied.gd" id="10_wgpvu"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="11_5uqr1"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="12_a3xlg"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="13_kj60l"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="14_vpn7l"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="15_1vi2i"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="16_fr2ra"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="17_dk6pp"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="18_ghhpo"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="19_pc3ry"]
+
+[sub_resource type="Resource" id="Resource_pc6g1"]
+script = ExtResource("4_rcwcx")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_85rp2"]
+script = ExtResource("8_pdn2l")
+id = &"virulent"
+display_name = "剧毒"
+display_names = {
+"en": "Virulent Poison"
+}
+is_debuff = true
+damage_taken_by_type = {
+"poison": 25
+}
+
+[sub_resource type="Resource" id="Resource_44xd0"]
+script = ExtResource("9_cp20f")
+buff = SubResource("Resource_85rp2")
+
+[sub_resource type="Resource" id="Resource_qy2o4"]
+script = ExtResource("10_wgpvu")
+buff_id = &"poison"
+
+[sub_resource type="Resource" id="Resource_voq2c"]
+script = ExtResource("3_5evre")
+trigger = SubResource("Resource_qy2o4")
+cadence = SubResource("Resource_pc6g1")
+effects = Array[ExtResource("6_h3p1t")]([SubResource("Resource_44xd0")])
+
+[sub_resource type="Resource" id="Resource_f83j7"]
+script = ExtResource("11_5uqr1")
+rules = Array[ExtResource("3_5evre")]([SubResource("Resource_voq2c")])
+
+[sub_resource type="Resource" id="Resource_k6nuj"]
+script = ExtResource("15_1vi2i")
+
+[sub_resource type="Resource" id="Resource_ah38i"]
+script = ExtResource("16_fr2ra")
+seconds = 1.5
+
+[sub_resource type="Resource" id="Resource_61lqu"]
+script = ExtResource("17_dk6pp")
+amount = 2.0
+
+[sub_resource type="Resource" id="Resource_f7lm8"]
+script = ExtResource("18_ghhpo")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_5147j"]
+script = ExtResource("19_pc3ry")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_ycr6d"]
+script = ExtResource("3_5evre")
+trigger = SubResource("Resource_5147j")
+cadence = SubResource("Resource_ah38i")
+costs = Array[ExtResource("5_kld8h")]([SubResource("Resource_61lqu")])
+effects = Array[ExtResource("6_h3p1t")]([SubResource("Resource_f7lm8")])
+
+[sub_resource type="Resource" id="Resource_52lpo"]
+script = ExtResource("11_5uqr1")
+base_stats = {
+"damage": 2
+}
+rules = Array[ExtResource("3_5evre")]([SubResource("Resource_ycr6d")])
+
+[sub_resource type="Resource" id="Resource_lr2xp"]
+script = ExtResource("16_fr2ra")
+seconds = 1.0
+
+[sub_resource type="Resource" id="Resource_vj3v3"]
+script = ExtResource("18_ghhpo")
+target = 1
+damage_type = &"poison"
+amount = 1.0
+damage_stat = &""
+per_stack = true
+
+[sub_resource type="Resource" id="Resource_bda45"]
+script = ExtResource("19_pc3ry")
+
+[sub_resource type="Resource" id="Resource_56y6x"]
+script = ExtResource("3_5evre")
+trigger = SubResource("Resource_bda45")
+cadence = SubResource("Resource_lr2xp")
+effects = Array[ExtResource("6_h3p1t")]([SubResource("Resource_vj3v3")])
+
+[sub_resource type="Resource" id="Resource_isath"]
+script = ExtResource("8_pdn2l")
+id = &"poison"
+display_name = "中毒"
+display_names = {
+"en": "Poison"
+}
+is_debuff = true
+rules = Array[ExtResource("3_5evre")]([SubResource("Resource_56y6x")])
+element = &"poison"
+
+[sub_resource type="Resource" id="Resource_kg42p"]
+script = ExtResource("1_6445h")
+buff = SubResource("Resource_isath")
+stacks = 3
+
+[resource]
+script = ExtResource("14_vpn7l")
+id = &"ooze_sludge"
+display_name = "毒泥"
+display_names = {
+"en": "Toxic Sludge"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_k6nuj")
+rarity = 2
+tags = Array[StringName]([&"material", &"reagent", &"nature", &"poison"])
+material = "clay"
+combat = SubResource("Resource_f83j7")
+wild = SubResource("Resource_52lpo")
+wild_applies = Array[ExtResource("1_6445h")]([SubResource("Resource_kg42p")])

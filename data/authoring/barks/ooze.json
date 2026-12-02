@@ -1,0 +1,54 @@
+{
+  "id": "ooze",
+  "lines": [
+    {
+      "key": "open",
+      "text": "咕噜咕噜————",
+      "texts": {
+        "en": "Glub-glub—"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "噗噜噜！",
+      "texts": {
+        "en": "Blorrp!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "咕……叽……",
+      "texts": {
+        "en": "Squ... ish..."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "噗嗤……",
+      "texts": {
+        "en": "Pfft..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "咕叽！咕叽！",
+      "texts": {
+        "en": "Squish! Squish!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "咕噜噜……",
+      "texts": {
+        "en": "Glubglub..."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "啪嗒……",
+      "texts": {
+        "en": "Splat..."
+      }
+    }
+  ]
+}
