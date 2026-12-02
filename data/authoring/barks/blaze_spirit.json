@@ -1,0 +1,54 @@
+{
+  "id": "blaze_spirit",
+  "lines": [
+    {
+      "key": "open",
+      "text": "呼————轰！",
+      "texts": {
+        "en": "Whoooo— FWOOM!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "嘶啦！",
+      "texts": {
+        "en": "Ssssizzle!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "呼……呼……",
+      "texts": {
+        "en": "Fwoo... fwoo..."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "嘶……噼……",
+      "texts": {
+        "en": "Hsss... pip..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "轰！轰！",
+      "texts": {
+        "en": "Fwoom! Fwoom!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "呼呼呼……",
+      "texts": {
+        "en": "Fwoo-hoo-hoo..."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "嗤——",
+      "texts": {
+        "en": "Pssshh—"
+      }
+    }
+  ]
+}

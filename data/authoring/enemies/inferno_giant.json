@@ -1,0 +1,41 @@
+{
+  "id": "inferno_giant",
+  "display_name": "炽焰巨灵",
+  "display_names": {
+    "en": "Inferno Giant"
+  },
+  "strength": 3,
+  "schools": [
+    "fire"
+  ],
+  "base_stats": {
+    "max_hp": 260
+  },
+  "signature": [
+    "fire_crystal",
+    "fire_crystal",
+    "fire_crystal"
+  ],
+  "item_tags": [
+    "crystal"
+  ],
+  "gold_signature": [
+    "fire_crystal_high"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    5,
+    4
+  ],
+  "species": "elemental",
+  "bagless": true,
+  "loot_filler": [
+    "crystal_shards"
+  ],
+  "element_body": "fire",
+  "signature_only": true
+}

@@ -1,0 +1,41 @@
+{
+  "id": "glacier_giant",
+  "display_name": "极寒巨灵",
+  "display_names": {
+    "en": "Glacier Giant"
+  },
+  "strength": 3,
+  "schools": [
+    "ice"
+  ],
+  "base_stats": {
+    "max_hp": 260
+  },
+  "signature": [
+    "ice_crystal",
+    "ice_crystal",
+    "ice_crystal"
+  ],
+  "item_tags": [
+    "crystal"
+  ],
+  "gold_signature": [
+    "ice_crystal_high"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    5,
+    4
+  ],
+  "species": "elemental",
+  "bagless": true,
+  "loot_filler": [
+    "crystal_shards"
+  ],
+  "element_body": "ice",
+  "signature_only": true
+}

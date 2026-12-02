@@ -75,8 +75,8 @@ func set_blurb(text: String, width: float) -> Nameplate:
 	return self
 
 
-## 426：徽记位放一个图（元素之躯的属性图标），带悬浮说明；[param tex] 为 null 不动
-func set_badge(tex: Texture2D, tip: String = "") -> Nameplate:
+## 426：徽记位放一个图（元素之躯的属性图标，白图由 [param tint] 着色），带悬浮说明；[param tex] 为 null 不动
+func set_badge(tex: Texture2D, tip: String = "", tint: Color = Color.WHITE) -> Nameplate:
 	if tex == null or badge_slot == null:
 		return self
 	var at := badge_slot.get_index()
@@ -86,10 +86,18 @@ func set_badge(tex: Texture2D, tip: String = "") -> Nameplate:
 	badge_slot = PortraitSlot.new(BADGE_SIZE, tex, false)
 	badge_slot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	badge_slot.tooltip_text = tip
+	if badge_slot.picture != null:
+		badge_slot.picture.modulate = tint
 	badge_slot.mouse_filter = Control.MOUSE_FILTER_STOP if tip != "" else Control.MOUSE_FILTER_IGNORE
 	parent.add_child(badge_slot)
 	parent.move_child(badge_slot, at)
 	return self
+
+
+## 426：元素之躯 / 毒素之躯的属性图标（白图，56×56，作者 12-02 选 C）；没图 null
+static func body_icon(element: StringName) -> Texture2D:
+	var path := "res://assets/ui/effects/body_%s.png" % String(element)
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
 
 ## 敌人的肖像（没图 null）

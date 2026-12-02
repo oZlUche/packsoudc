@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_kxk3a"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_cahki"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_p1q81"]
+
+[sub_resource type="Resource" id="Resource_2kivk"]
+script = ExtResource("2_cahki")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_p1q81")
+id = &"inferno_giant"
+display_name = "炽焰巨灵"
+display_names = {
+"en": "Inferno Giant"
+}
+strength = 3
+schools = Array[StringName]([&"fire"])
+base_stats = {
+"max_hp": 260
+}
+signature = Array[StringName]([&"fire_crystal", &"fire_crystal", &"fire_crystal"])
+item_tags = Array[StringName]([&"crystal"])
+gold_signature = Array[StringName]([&"fire_crystal_high"])
+loadout = SubResource("Resource_2kivk")
+board = Vector2i(5, 4)
+species = &"elemental"
+bagless = true
+loot_filler = Array[StringName]([&"crystal_shards"])
+element_body = &"fire"
+signature_only = true

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_p3d7g"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_x7i55"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_jjohg"]
+
+[sub_resource type="Resource" id="Resource_l4cra"]
+script = ExtResource("2_x7i55")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_jjohg")
+id = &"giant_ooze"
+display_name = "巨型软泥怪"
+display_names = {
+"en": "Giant Ooze"
+}
+strength = 3
+schools = Array[StringName]([&"poison"])
+base_stats = {
+"max_hp": 300
+}
+signature = Array[StringName]([&"ooze_sludge", &"ooze_sludge", &"ooze_sludge", &"ooze_sludge"])
+item_tags = Array[StringName]([&"poison"])
+gold_signature = Array[StringName]([&"miasma_source"])
+loadout = SubResource("Resource_l4cra")
+board = Vector2i(5, 4)
+species = &"ooze"
+bagless = true
+element_body = &"poison"
+signature_only = true

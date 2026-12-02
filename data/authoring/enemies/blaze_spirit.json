@@ -1,0 +1,38 @@
+{
+  "id": "blaze_spirit",
+  "display_name": "烈焰灵",
+  "display_names": {
+    "en": "Blaze Spirit"
+  },
+  "strength": 2,
+  "schools": [
+    "fire"
+  ],
+  "base_stats": {
+    "max_hp": 170
+  },
+  "signature": [
+    "fire_crystal",
+    "fire_crystal",
+    "fire_crystal_low"
+  ],
+  "item_tags": [
+    "crystal"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    4,
+    4
+  ],
+  "species": "elemental",
+  "bagless": true,
+  "loot_filler": [
+    "crystal_shards"
+  ],
+  "element_body": "fire",
+  "signature_only": true
+}

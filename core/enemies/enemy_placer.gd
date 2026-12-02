@@ -147,6 +147,8 @@ static func build_content(
 	var count := rng.randi_range(tier.item_count.x, tier.item_count.y) if tier != null else 2
 	if def.is_wild():
 		count = maxi(count, def.signature_at(strength).size() + extra_sig.size())     # 212：魔兽的招牌是它的器官，一件不少；档位多出来的再补
+	if def.signature_only:
+		count = def.signature_at(strength).size()     # 426：只带招牌（金色档多的那件在 extra_sig 里，下面另外加）
 	var cap := rarity_cap_of(rule, tier)
 	var wcap := weapon_cap_of(rule, tier)
 	var no_true := tier != null and tier.weapon_no_true_damage

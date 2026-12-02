@@ -1,0 +1,54 @@
+{
+  "id": "giant_ooze",
+  "lines": [
+    {
+      "key": "open",
+      "text": "咕噜噜噜————！",
+      "texts": {
+        "en": "GLUUUUB—!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "噗噜噜噜！",
+      "texts": {
+        "en": "BLORRRP!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "咕……噜……",
+      "texts": {
+        "en": "Glu... ub..."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "噗嗤……噗……",
+      "texts": {
+        "en": "Pfft... plop..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "咕叽————！",
+      "texts": {
+        "en": "SQUIIISH—!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "咕噜噜噜……",
+      "texts": {
+        "en": "Glubglubglub..."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "啪嗒…………",
+      "texts": {
+        "en": "Splaaat........."
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "giant_ooze",
+  "display_name": "巨型软泥怪",
+  "display_names": {
+    "en": "Giant Ooze"
+  },
+  "strength": 3,
+  "schools": [
+    "poison"
+  ],
+  "base_stats": {
+    "max_hp": 300
+  },
+  "signature": [
+    "ooze_sludge",
+    "ooze_sludge",
+    "ooze_sludge",
+    "ooze_sludge"
+  ],
+  "item_tags": [
+    "poison"
+  ],
+  "gold_signature": [
+    "miasma_source"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    5,
+    4
+  ],
+  "species": "ooze",
+  "bagless": true,
+  "element_body": "poison",
+  "signature_only": true
+}

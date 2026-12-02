@@ -1,0 +1,38 @@
+{
+  "id": "ice_spirit",
+  "display_name": "寒冰灵",
+  "display_names": {
+    "en": "Ice Spirit"
+  },
+  "strength": 2,
+  "schools": [
+    "ice"
+  ],
+  "base_stats": {
+    "max_hp": 170
+  },
+  "signature": [
+    "ice_crystal",
+    "ice_crystal",
+    "ice_crystal_low"
+  ],
+  "item_tags": [
+    "crystal"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    4,
+    4
+  ],
+  "species": "elemental",
+  "bagless": true,
+  "loot_filler": [
+    "crystal_shards"
+  ],
+  "element_body": "ice",
+  "signature_only": true
+}

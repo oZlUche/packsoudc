@@ -1,0 +1,54 @@
+{
+  "id": "ember_wisp",
+  "lines": [
+    {
+      "key": "open",
+      "text": "噼……啪。",
+      "texts": {
+        "en": "Pff... pop."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "嘶——噗！",
+      "texts": {
+        "en": "Hsss— pff!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "噼……噼……",
+      "texts": {
+        "en": "Pip... pip..."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "嘶……",
+      "texts": {
+        "en": "Hsss..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "噼啪噼啪！",
+      "texts": {
+        "en": "Pop-pop-pop!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "呼……",
+      "texts": {
+        "en": "Fwoo..."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "噗。",
+      "texts": {
+        "en": "Pff."
+      }
+    }
+  ]
+}

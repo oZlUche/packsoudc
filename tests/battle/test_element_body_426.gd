@@ -40,7 +40,7 @@ static func run_immune_and_boost(t: TestCase) -> void:
 	t.eq(_hp_after(20.0, DamageTypes.FIRE, _foe(DamageTypes.ICE)), 70, "火打冰霜之躯：30")
 	t.eq(_hp_after(20.0, DamageTypes.LIGHTNING, _foe(DamageTypes.LIGHTNING)), 100, "闪电打雷电之躯：0")
 	t.eq(_hp_after(20.0, DamageTypes.PHYSICAL, _foe(DamageTypes.FIRE)), 80, "物理：照常 20")
-	t.eq(_hp_after(20.0, DamageTypes.POISON, _foe(DamageTypes.FIRE)), 80, "毒素：照常 20")
+	t.eq(_hp_after(20.0, DamageTypes.POISON, _foe(DamageTypes.FIRE)), 70, "毒素打元素灵：也 ×1.5（426 第九节）")
 	t.eq(_hp_after(20.0, DamageTypes.BLEED, _foe(DamageTypes.FIRE)), 80, "流血（真实）：照常 20")
 	t.eq(_hp_after(20.0, DamageTypes.ICE, P._defender()), 80, "没有元素之躯：照常 20")
 
@@ -113,7 +113,8 @@ static func run_compile_and_codec(t: TestCase) -> void:
 	t.eq(lines.size(), 1, "特殊能力签多一条")
 	if lines.size() == 1:
 		t.check(lines[0].contains("冰霜之躯") and lines[0].contains("1.5"), "写名字和倍率：%s" % lines[0])
-	t.eq(StatsStrip.element_body_line(&"fire", 1.5), "【火焰之躯】：始终带火元素（只引发反应），免疫火焰伤害，受到冰霜、闪电伤害 ×1.5", "火焰之躯那一行")
+	t.eq(StatsStrip.element_body_line(&"fire", 1.5), "【火焰之躯】：始终带火元素（只引发反应），免疫火焰伤害，受到冰霜、闪电、毒素伤害 ×1.5", "火焰之躯那一行")
+	t.eq(StatsStrip.element_body_line(&"poison", 1.5), "【毒素之躯】：始终带毒元素（只引发反应），免疫毒素伤害，受到火焰、冰霜、闪电伤害 ×1.5", "毒素之躯那一行")
 	var def := EnemyDef.new()
 	t.eq(def.element_body, &"", "敌人默认没有")
 	t.eq(def.element_body_taken, 1.5, "默认倍率 1.5")
@@ -151,3 +152,31 @@ static func run_aura(t: TestCase) -> void:
 	R._apply("chill", 3).apply(R._rc(plain))
 	t.eq(plain.sides[1].stacks_of(&"chill"), 3, "对照：普通敌人寒冷照常叠 3 层")
 	t.eq(R._reactions(plain).size(), 0, "也不反应")
+
+
+static func run_toxic_body(t: TestCase) -> void:
+	t.begin("426 第九节 · 毒素之躯（软泥怪）：毒素 0，火冰雷 ×1.5，物理流血照常；中毒挂不上，灼伤每次爆燃，流血留不下")
+	DamageTypes.reset_to_builtins()
+	t.eq(_hp_after(20.0, DamageTypes.POISON, _foe(DamageTypes.POISON)), 100, "直接毒素伤害：0")
+	for ty in [DamageTypes.FIRE, DamageTypes.ICE, DamageTypes.LIGHTNING]:
+		t.eq(_hp_after(20.0, ty, _foe(DamageTypes.POISON)), 70, "%s：×1.5" % ty)
+	t.eq(_hp_after(20.0, DamageTypes.PHYSICAL, _foe(DamageTypes.POISON)), 80, "物理照常")
+	t.eq(_hp_after(20.0, DamageTypes.BLEED, _foe(DamageTypes.POISON)), 80, "流血（真实）照常")
+	var ctx := H._battle(P._defender(), _foe(DamageTypes.POISON))
+	P._start(ctx)
+	t.eq(DamageResolver.deal(ctx, ctx.sides[1], StatMath.from_float(8.0), DamageTypes.POISON, -1, 0, DamagePacket.Route.DOT), 0, "中毒每秒那一下：0")
+
+	var a := _aura_ctx(&"poison")
+	var rc := R._rc(a)
+	R._apply("poison", 3).apply(rc)
+	t.eq(a.sides[1].stacks_of(&"poison"), 0, "中毒挂不上")
+	R._apply("scorch", 2).apply(rc)
+	R._apply("scorch", 2).apply(rc)
+	t.eq(R._reactions(a), [&"fire_poison"] as Array[StringName], "灼伤打上去：火毒反应")
+	var n := 0
+	for e in a.log:
+		if (e as BattleEvent).name == BattleEvent.EFFECT_RESOLVED and String((e as BattleEvent).payload.get("effect", "")) == ReactionResolver.EFFECT:
+			n += 1
+	t.eq(n, 2, "两次灼伤，两次反应（印不耗）")
+	R._apply("bleed", 3).apply(rc)
+	t.eq(a.sides[1].stacks_of(&"bleed"), 0, "流血留不下（被反应吃掉）")

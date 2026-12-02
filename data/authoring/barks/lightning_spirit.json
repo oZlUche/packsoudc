@@ -1,0 +1,54 @@
+{
+  "id": "lightning_spirit",
+  "lines": [
+    {
+      "key": "open",
+      "text": "噼里啪啦————",
+      "texts": {
+        "en": "Crackle-crackle—"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "滋啦！",
+      "texts": {
+        "en": "Bzzzt!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "滋……滋……",
+      "texts": {
+        "en": "Bzz... bzz..."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "嗞……噼……",
+      "texts": {
+        "en": "Fzz... zip..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "噼啪！噼啪！",
+      "texts": {
+        "en": "Crack! Crack!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "嗡嗡……",
+      "texts": {
+        "en": "Hmmhmm..."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "啪——嗞。",
+      "texts": {
+        "en": "Pop— fzz."
+      }
+    }
+  ]
+}

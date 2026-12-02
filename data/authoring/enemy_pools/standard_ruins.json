@@ -211,6 +211,106 @@
       "node_types": [
         "elite"
       ]
+    },
+    {
+      "enemy": "ember_wisp",
+      "weight": 0.6,
+      "kinds": [
+        "ruins",
+        "depths"
+      ]
+    },
+    {
+      "enemy": "blaze_spirit",
+      "weight": 0.5,
+      "kinds": [
+        "depths",
+        "core_ring",
+        "inner"
+      ]
+    },
+    {
+      "enemy": "inferno_giant",
+      "weight": 0.4,
+      "kinds": [
+        "core_ring",
+        "inner"
+      ]
+    },
+    {
+      "enemy": "frost_wisp",
+      "weight": 0.6,
+      "kinds": [
+        "ruins",
+        "depths"
+      ]
+    },
+    {
+      "enemy": "ice_spirit",
+      "weight": 0.5,
+      "kinds": [
+        "depths",
+        "core_ring",
+        "inner"
+      ]
+    },
+    {
+      "enemy": "glacier_giant",
+      "weight": 0.4,
+      "kinds": [
+        "core_ring",
+        "inner"
+      ]
+    },
+    {
+      "enemy": "static_wisp",
+      "weight": 0.6,
+      "kinds": [
+        "ruins",
+        "depths"
+      ]
+    },
+    {
+      "enemy": "lightning_spirit",
+      "weight": 0.5,
+      "kinds": [
+        "depths",
+        "core_ring",
+        "inner"
+      ]
+    },
+    {
+      "enemy": "storm_giant",
+      "weight": 0.4,
+      "kinds": [
+        "core_ring",
+        "inner"
+      ]
+    },
+    {
+      "enemy": "small_ooze",
+      "weight": 0.6,
+      "kinds": [
+        "outskirts",
+        "ruins"
+      ]
+    },
+    {
+      "enemy": "ooze",
+      "weight": 0.5,
+      "kinds": [
+        "ruins",
+        "depths"
+      ]
+    },
+    {
+      "enemy": "giant_ooze",
+      "weight": 0.4,
+      "kinds": [
+        "depths",
+        "core_ring",
+        "inner"
+      ]
     }
   ],
   "tiers": [
