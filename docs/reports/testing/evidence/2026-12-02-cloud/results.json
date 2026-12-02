@@ -1,0 +1,270 @@
+{
+  "baseline": "184bf5fbbd84250cb93acbba0b897eb2d9e7ca25",
+  "engine": "4.7.1.stable.official.a13da4feb",
+  "io": {
+    "idle": {
+      "size_bytes": {
+        "new_meta": 2606,
+        "history20": 17456,
+        "prologue": 9765
+      },
+      "timings": {
+        "new_meta.write": {
+          "n": 100,
+          "p50_ms": 0.332,
+          "p95_ms": 0.731,
+          "max_ms": 1.16
+        },
+        "new_meta.read": {
+          "n": 100,
+          "p50_ms": 0.73,
+          "p95_ms": 1.171,
+          "max_ms": 2.545
+        },
+        "history20.write": {
+          "n": 100,
+          "p50_ms": 1.169,
+          "p95_ms": 1.935,
+          "max_ms": 2.146
+        },
+        "history20.read": {
+          "n": 100,
+          "p50_ms": 2.306,
+          "p95_ms": 3.463,
+          "max_ms": 6.971
+        },
+        "prologue.write": {
+          "n": 100,
+          "p50_ms": 0.959,
+          "p95_ms": 2.582,
+          "max_ms": 10.765
+        },
+        "prologue.read": {
+          "n": 100,
+          "p50_ms": 2.13,
+          "p95_ms": 9.598,
+          "max_ms": 53.923
+        },
+        "slot_list": {
+          "n": 100,
+          "p50_ms": 8.104,
+          "p95_ms": 9.444,
+          "max_ms": 11.433
+        }
+      }
+    },
+    "load": {
+      "size_bytes": {
+        "new_meta": 2606,
+        "history20": 17456,
+        "prologue": 9765
+      },
+      "timings": {
+        "new_meta.write": {
+          "n": 100,
+          "p50_ms": 0.332,
+          "p95_ms": 0.513,
+          "max_ms": 35.226
+        },
+        "new_meta.read": {
+          "n": 100,
+          "p50_ms": 0.625,
+          "p95_ms": 1.607,
+          "max_ms": 7.613
+        },
+        "history20.write": {
+          "n": 100,
+          "p50_ms": 0.947,
+          "p95_ms": 1.848,
+          "max_ms": 4.723
+        },
+        "history20.read": {
+          "n": 100,
+          "p50_ms": 2.088,
+          "p95_ms": 3.507,
+          "max_ms": 6.291
+        },
+        "prologue.write": {
+          "n": 100,
+          "p50_ms": 0.71,
+          "p95_ms": 1.73,
+          "max_ms": 5.991
+        },
+        "prologue.read": {
+          "n": 100,
+          "p50_ms": 1.767,
+          "p95_ms": 4.773,
+          "max_ms": 7.459
+        },
+        "slot_list": {
+          "n": 100,
+          "p50_ms": 8.346,
+          "p95_ms": 11.24,
+          "max_ms": 15.112
+        }
+      }
+    }
+  },
+  "files": {
+    "check_layout.gd": "8c507c59b70c378167e123f06ecbc98a0e178081af2049895d39fcf7edbe6e57",
+    "kit-compare.png": "cd5663326527b8e9a4b7b2d727d40fe8c78e2e98a815273f238d72576a1af8d6",
+    "kit_matrix.gd": "4bebc488a7e36fd75b191815941082338a2805cbdd50662f8e55b91054d3a157",
+    "logs/balance.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/balance.log": "fdbea34fb220f32e1c9b0cc28d978a88ff4bf7dbd93ed70000cd8096dc8ba535",
+    "logs/cash-read.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/cash-read.log": "7617d484a0276854c75df071807b14ab2c1ed23c3dd74a1312373344a750fcf2",
+    "logs/cash-saved-read.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/cash-saved-read.log": "adcacc486bc9ed40a22c8017288b12deea71da6fc74ee5584d782a5280476a54",
+    "logs/cash-saved-write.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/cash-saved-write.log": "127e6b7051ae6c1af89420114ea80421648423dd6b57856ba0ea1b554e7892fd",
+    "logs/cash-write.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/cash-write.log": "53b70ddad0b489d59ef1ba4b9b3f43db3a8dc76366a7687be83a18e86dae290e",
+    "logs/frames-illustrated.csv": "0dcf9da30b7bfdd45c5965d1dc07e92aa70d74f56329f6c7f61c77f1b72620f9",
+    "logs/frames.csv": "8999753d28ad7dad0bda9c27adb86e53fd640cbd6b9f81658294ad754cb7f620",
+    "logs/godot_check_content.log": "57ea3887be52a0f151a21530be63a949f7f8e48bd2a29fd8240482b70eca5c2c",
+    "logs/godot_check_scripts.log": "fd306719e4a457e43ab056147d0a07f447756b8ea2a3d5c786673a6af7503e34",
+    "logs/godot_expected_errors.txt": "7c4fb1b1bad99b786dca0f9f99fea2e4a32954894e9b638ed7e5e4cf5136a079",
+    "logs/godot_import.log": "2e951cb4a38856bc15a5f723f56c244e1421504eae230b9d8018a61385b1a671",
+    "logs/godot_tests.log": "dbce117855c66718f717f0825c6ffd0c734ae57becb62c3bddb464c2dc0cd2a0",
+    "logs/godot_warnings.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/godot_warnings.jsonl.client.log": "fd306719e4a457e43ab056147d0a07f447756b8ea2a3d5c786673a6af7503e34",
+    "logs/godot_warnings.jsonl.collector.log": "27da91c628d66c72653c7c008376b69620e95e06c7d67f25b18f652f5b196632",
+    "logs/godot_warnings.jsonl.import.log": "aebf84f53431cb76e6012d04d4094429f75ce48466c0d85753aa7252c8549755",
+    "logs/godot_warnings_summary.log": "d4c9b349ca2fe0334f32181c0c7087261686563854244acd1ed9d6a60084096e",
+    "logs/illustrated.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/illustrated.log": "9f9eaeda54a4916bf720ab2349b118b8111157a7d32502e40c06ccc56a170d5a",
+    "logs/import-clean.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/import-clean.log": "5fb5d4a42e3cfa487502ff777e904964db14040d3ccf409829d422b68e583297",
+    "logs/io-idle.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/io-idle.log": "96c9b149c60e9f33fafd8b3cf77ccf5392154a15564ed7f9026aa9108e0766c4",
+    "logs/io-load.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/io-load.log": "facae0587e9006aaa0da85e74197c3b3f2258f4d261e1b8e33a8d5087c7d9b11",
+    "logs/io.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/kit-en-large.log": "6a23db9c1e122080d6cec05224725ca03730a3f5c0b4fe20e873b50bea093532",
+    "logs/kit-en-medium.log": "0909d19b198fdff8ae60b087529a4cbc8dddd5f9ba879fe4890791a8a7cfdec2",
+    "logs/kit-en-small.log": "c188e05fdda7a1fdd9f097df640e0a16b0348750f95c5abe6c17ba6b4ce4a75c",
+    "logs/kit-zh-large.log": "d95d91b28e3f9f0c575f82bfeae328a0f7fbd314397c2a2d3fc39fba0c10681a",
+    "logs/kit-zh-medium.log": "165338823a573a0a267418f6384ed1a4230a1f36d142801bba34bce159360693",
+    "logs/kit-zh-small.log": "c75f4d4c2733ec233220cf5addcc83b32a49e3ea7dec83f27f4ee3d1a16deb9d",
+    "logs/kit.exit": "acb88cc45a983fc5559854d1193217b31aa4efbbd52b0bf154ab0873194cf7a9",
+    "logs/layout.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/layout.json": "d1eded53c1fd2675484fba8bdd1ac77658bfc143c8d7a423fc2923f32902fe6e",
+    "logs/layout.log": "92ea14c6536bb8ee946b48ea2d473862b629c182cb465e55d9da74e921ff5c0b",
+    "logs/manual-read.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/manual-read.log": "3d1d0b3f7a9f2a725e5617577577c52beba36b453b06cb46696e51b15b06781f",
+    "logs/manual-write.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/manual-write.log": "d788bb84dd68069752dc0fd13b2aba2f9b932389ddaf6792a94ed8d0db3f6e0b",
+    "logs/pair.log": "566eab287ca2cfb81d65cdfdc0345fa1b4dc10b2314394dc7ac026c5747e6a48",
+    "logs/play.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/play.log": "d282f78e804d51fed27bed8d2dae3ea9134f58ef589a50778b9ac510a7ad7b6a",
+    "logs/recovery-with-tmp.log": "e7934da66c4546dad8d37557f5c57b211aacc2d6667b1d7fdfd542595d01cfad",
+    "logs/recovery.log": "d2c720fd9ad390a34a7453dafaf97bf82dd4a65593e60ad5a09a144b330de019",
+    "logs/restart-read.exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "logs/restart-read.log": "3499df473239cedc5068a7d8b78905750bb01cf54c9a9e5d63d62a56e7610517",
+    "logs/restart-write.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/restart-write.log": "37e2f164e23719c9de5f88babedd78ebfcefdec22f6aa5faddfe6f04fb1b0ddb",
+    "logs/setup.log": "8f105e26f507048b4e190f95dd78f516db72a4150f6db7c12fad0a2af12c1bee",
+    "logs/slice.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/slice.log": "0b2793b69137f8f26151fade2ee07629af46a5488ad5d090d5f1ab8669a1ae59",
+    "logs/smite-timed.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "logs/smite-timed.log": "6524a732502d67d3a0908c98deff9c2edc65eac2eeb336c569a98be6cd081edc",
+    "logs/smite.exit": "ca2ebdf97d7469496b1f4b78958f9dc8447efdcb623953fee7b6996b762f6fff",
+    "logs/smite.log": "f8c9f5578fb85bf21cc524080944638c01d84c2fa29adcf6247b9d5c47767ae4",
+    "logs/suite.log": "814db082a5eaf03ee759c5ece5edc5f3acd6d0d7b1e6692e13fcfbdda08c76a1",
+    "matrix.sh": "dc4d8f235ca2529591ad368b8610041e4045f2dcfe3b5a18a4c222dada6f97b4",
+    "mature.json": "a943e003827d9ad2a6d557edb5ed56c84727e7595093fbe7a56984ea4e4b84c5",
+    "play.sh": "8551ff63cae1a8f293c54c9ad227f017745fb853055c59f4a4f058101f11cc1a",
+    "route2.sh": "493dab0729fa50d44f243b8dc35356c8e7eb1be1f9dd49f0fe7c8aa7f528dc7f",
+    "route_shots.gd": "b4e4eb21b5b725d8ba068984d12101ed52b0bfbd5516553ff52516234558d5cf",
+    "setup_shots.gd": "550a8a8ffed32653616e432431079c8e17945c475eb7658182dfff0dfe38177e",
+    "shots/character.png": "2fa0f5feb89df92e6a57d515c191b28a02569eaa1cb203491cf867e84a2e5f6b",
+    "shots/defense.png": "336eae92741c1ff558a238950c2c40a1558ade5ce2952bc5b4b5942921a128b4",
+    "shots/departure.png": "ec37f3b8f99db6687bfeb9a996d67944f42fec4d6eae65f4a422fc3ac606ccf3",
+    "shots/en-large-character.png": "f51b55ba9bb3a967cbc90efc9d887e9231848b0bc72590fd9342328e3ef348fb",
+    "shots/en-large-defense.png": "bff9a27b0d96888152ff7edc4f454e830cad98675b95f54cf83a6c6b8f140193",
+    "shots/en-large-departure.png": "b783c7ea2640711eac421679cfac9d2c13402b7863bde1752b84341ac0decab6",
+    "shots/en-large-first-kit.png": "c55894147adf0af4203d1c6e4282b682f31d2db31ac60d205622ef097e0f5b9f",
+    "shots/en-large-offense.png": "0656b63e71a1c004cb6d2f2c91e9a8b59eb096e1b0635ba02c9ef29c6b323084",
+    "shots/en-medium-character.png": "6bc4a418db2b0b3960efd4bd1fb5700aa14647a9e3ede4da3f64a03a537042bd",
+    "shots/en-medium-defense.png": "0c17ef6e6a130cb59fe98ebd6ee2a31b8fa6bbb6bd1c0db8f2660bcb26df9e77",
+    "shots/en-medium-departure.png": "186390b5569fb115866b82200e9c80679e86a520d57b7191727f66aa9eb39547",
+    "shots/en-medium-first-kit.png": "59df5531ee8382178ad582fdd8ad3a37546a3993cdc962f5a8b5230f2770d528",
+    "shots/en-medium-offense.png": "66c9786f9e3d60913db6c1577441e4c4152491688311af1c3303f51b5cd269d1",
+    "shots/en-small-character.png": "343d9a2f58dba152ee5b67ccc43129a20bcdb839f3552671d8e8f0b1afff2642",
+    "shots/en-small-defense.png": "95c65f42060f79110207a31eb505528cf03f732ea3951fe0b083ed155472b757",
+    "shots/en-small-departure.png": "cb11346d413344d41d749a2e9a4c3040f2b943cc5473aba967ef7d6b07ea0442",
+    "shots/en-small-first-kit.png": "6f84f07500a731bc2c3b363ed773848c8b33790e050755d1f41e54a762308d29",
+    "shots/en-small-offense.png": "144f27a594bd0f760ca30ce8f011d22ee3943755d3f2f166ac93202c1c258332",
+    "shots/first-kit.png": "af615653c925fe917e7f99cc4a8de03d0c6c6899795853809e81955ca8c535b9",
+    "shots/offense.png": "25c3328f8525caef57671842c455a270bb9e3c102a7c1345b2519beff16d1ba0",
+    "shots/route-02-MAIN_MENU.png": "cfe1d4dd1d8c7a96d3837d75e718558cfb38e9124f241d158acb10832b91a799",
+    "shots/route-03-EVENT.png": "dcb8ae2711dd6d82948f0fb6499e1d70ecfd68145af94ef4967f636de2c72bc0",
+    "shots/route-04-MAP.png": "4a60b981bcf842df861bbf8bb258ae706267664f66e40e4c8b7f12329e64aaa5",
+    "shots/route-05-EVENT.png": "3e757861e9860db7b50a84953312d49336f277d05436051ca2fe4855e52e7526",
+    "shots/route-06-SEARCH.png": "65cc9e8c7f1d2d0e473237f631c9c1d0bdb5cd32b9c3a4a92ff00d76b9f1ca87",
+    "shots/route-07-EVENT.png": "4b21878d510e50cd97f91e7170f9589af6a4bbda59fe8f5ac192e0f624ae6798",
+    "shots/route-08-SEARCH.png": "9019e13bb1ccc5f5a8ea0052cd35441e21f04a2090a76099ec9c90b66ddcfc22",
+    "shots/route-09-EVENT.png": "60bddbd0ad9de4a173a02346c520b9a94cf2b96563ad7cca7648d63890a146b0",
+    "shots/route-10-MAP.png": "938a0108a864ab0af6307879d18c50c6b222c47a7e5ead2df154bb76a0bdd71a",
+    "shots/route-11-EVENT.png": "28d8be4bfe1a6ef02a1ae0cacfbb0f7d1ddc3f217a10086adf7a606bc5b06e56",
+    "shots/route-12-PREBATTLE.png": "3a42b0b46287c46012f1574903443a123d761917efb3df9683a805a856c0efd0",
+    "shots/route-13-BATTLE.png": "fdd6fc082288ec6dfc4115f6813a66aefb4fa6292c57e6e730818e35cde170d2",
+    "shots/route-14-LOOT.png": "c00f7b5624e336ab87687b789ef723f6e42dc250fff9c96d4d24cd404893269e",
+    "shots/route-15-MAP.png": "b8410e4f02cf9a5a4bbf9c1db4418f7a82cfe973836ff89a094dd164e8c3ab72",
+    "shots/route-16-EVENT.png": "3a192d65febea85b814f15649fba15bf99cd9043e0e285e4e9f0a8e146667cf1",
+    "shots/route-17-MAP.png": "0488767f1ccfa8fe23a90116acaf8727fa6b1b7b3ad896ebdc3c285fd4b42f17",
+    "shots/route-18-EVENT.png": "0f3005e1f94bdfc6fcf891f84762b21e083b8c946911ad5752058db71feeac6d",
+    "shots/route-19-SEARCH.png": "26540acc82d858944f5a2e5fa7e95ac874b4df58f622e4e33f356cd2bbbd1e6c",
+    "shots/route-20-EVENT.png": "358d5e251b95b413bb3ca2cb910890c53f8007c20699c79bade29dafa92ecdd6",
+    "shots/route-21-SEARCH.png": "82f7305fc85a0e2e77c3bbdc12b7791431d704109cd0b3bd46ec3eb44e655a97",
+    "shots/route-22-EVENT.png": "7f43f10171d2eb6696b0a740134531eda963550764011ef9f405428af311378c",
+    "shots/route-23-PREBATTLE.png": "5bba68c4722fea02cfb542beb2e0a77ad48dc0f06f482318e491d162e8ebacaf",
+    "shots/route-24-BATTLE.png": "551fb5169634860ba01f3dbd41409f15961e6916e9ec1b1bf3dbe77288c10052",
+    "shots/route-25-LOOT.png": "e2c67e60809e76910bcacbc41a67bbfb196fa34b53f21346172f41800cde8e93",
+    "shots/route-26-EVENT.png": "c911d3e50f471d9217505298c29b826079aa7bd969b5de965549a68a2457a3c5",
+    "shots/route-27-MAP.png": "0ce135b2fbf70ace6ea017d7ba19e1f527e8e4360b96a1662916f59c243cd114",
+    "shots/route-28-EVENT.png": "83dba88be33d562217f50c13b965fb34cdf89cbdcb509bc50d24b2cdcc976ceb",
+    "shots/route-29-MAP.png": "a692e74eb8d874fc08468e24c31bebc68a68a52306f638565112df69cfbb02c2",
+    "shots/route-30-EVENT.png": "45e586f452bd5e90b90c1143db5f1cfdce84220a616b9d409ab04538bf7b0bb0",
+    "shots/route-31-RESULT.png": "3afa34a8442e1fd52794cf741b472dfe99f176b7c21a30fb6b99fddf7a7fdf3f",
+    "shots/route-32-META.png": "7cd1168d298ab3af98f43641e8852bfb35ecd96742026ea634951f91549504a4",
+    "shots/route-33-MAIN_MENU.png": "946e91350f36adb032cbdfa54acc35e31181cd1e365eb10655ab49b9f16de39b",
+    "shots/zh-large-character.png": "96145a727cd27c274302811b91bac3bccd4d233be9e7cd9b8118e4b56c68565d",
+    "shots/zh-large-defense.png": "a9599c8d294ff745666904928518b4a62e1405a131d08a46cdd34cc45063bbc0",
+    "shots/zh-large-departure.png": "b743c366622935ac75e278c20d6b948f00fe84fb046cfd4ed1218353444f7e48",
+    "shots/zh-large-first-kit.png": "4a13c515256ffc23423db59177861f107cbbb0b68eb9ccc7681fd40be06623b6",
+    "shots/zh-large-offense.png": "e14ce7c2d648b555106493bcaf136be5e24380b61daaba0e8bd4b054d4176350",
+    "shots/zh-medium-character.png": "2fa0f5feb89df92e6a57d515c191b28a02569eaa1cb203491cf867e84a2e5f6b",
+    "shots/zh-medium-defense.png": "336eae92741c1ff558a238950c2c40a1558ade5ce2952bc5b4b5942921a128b4",
+    "shots/zh-medium-departure.png": "eb28cd5399e622e57aecceb805c195ff374bbb58825a2d55d94c8dacf913589e",
+    "shots/zh-medium-first-kit.png": "af615653c925fe917e7f99cc4a8de03d0c6c6899795853809e81955ca8c535b9",
+    "shots/zh-medium-offense.png": "44f5463b19c36fa48fd182cdd9db99552dfe6dbfbb496d0cef003b37835086c4",
+    "shots/zh-small-character.png": "a0d276adb936d25abb04f106d9f2539cb7e77aefef3d5f652f7f70c59eb8f6cd",
+    "shots/zh-small-defense.png": "507f7f29f10c44870756d43b658ef59c6dc7e3e5d07478232eddae8a38ddfb71",
+    "shots/zh-small-departure.png": "c89c3b8b0ccd8280754ce860f64685208cf64f870c4e3bbf492cd57b0267542f",
+    "shots/zh-small-first-kit.png": "0a6b329732f1952c663e6078f109005e0c8c66e98393667af6a2694e0ceae9d7",
+    "shots/zh-small-offense.png": "6dac576a79c552f1dd73b28b396c666febe8b6b2f3fa5de58fcdda59173d8b17",
+    "timed_smite.gd": "afecf0bd7285e5767102fb357859721440864fbb6790f291bdaa6818d3725d7c"
+  },
+  "zip_sha256": "f556e8da8309f1f59718dc9dae3e4b2e4da88cc20513ecef92d24d219e5eee5e",
+  "layout_by_page": {
+    "nursery": 144,
+    "warehouse": 12,
+    "alchemy": 12
+  },
+  "suite_summary": [
+    "通过  51497 项断言，387 个套件，耗时 1315814 ms",
+    "EXIT=0"
+  ],
+  "slot_recovery": [
+    "control_valid_main first_empty=2 summary_exists=true",
+    "before readable_funds=731 summary={ \"exists\": false, \"has_run\": false, \"runs\": 0, \"extractions\": 0, \"deaths\": 0, \"modified\": 0, \"newer\": 0 } load_slot=false first_empty=1",
+    "new_game=true selected_slot=1 after_funds=0 prev_exists=false tmp_exists=false"
+  ],
+  "paired_items": [
+    "loot revealed=true pair_before=0 shown_before=0",
+    "loot quick_take=board pair_after=2 shown_after=1 hint=拿起一件，拖到有小锤的搭档上，确认后合成",
+    "search revealed=true pair_before=0 shown_before=0",
+    "search quick_take=board pair_after=2 shown_after=1 hint=拿起一件，拖到有小锤的搭档上，确认后合成"
+  ]
+}
