@@ -1285,6 +1285,28 @@ func trail_shown() -> bool:
 	return hover_trail.size() >= 2 and hover_trail[0] == current_id and hover_trail[-1] == _hover_id
 
 
+## 连走路线一步 a → b 的折线（画布坐标），和地图上真正画出来的那条线一样：
+## 路口里的边走「a → 路口中心小点 → b」（[method _draw_junction]），其余照布局的 edge_points
+func trail_step_points(a: int, b: int, pos: Dictionary, rect: Rect2) -> PackedVector2Array:
+	var pts := PackedVector2Array([pos[a], pos[b]])
+	var e := MapNavigator.edge_for_step(graph, a, b)
+	if e == null or e.is_portal():
+		return pts
+	if merge_junctions:
+		var junctions := _junctions()
+		if (junctions["edge_keys"] as Dictionary).has(MapJunctions.edge_key(a, b)):
+			for clique in (junctions["quads"] as Array) + (junctions["tris"] as Array):
+				if (clique as Array).has(a) and (clique as Array).has(b):
+					var c := Vector2.ZERO
+					for id in clique:
+						if not pos.has(int(id)):
+							return pts
+						c += pos[int(id)]
+					c /= float((clique as Array).size())
+					return PackedVector2Array([pos[a], c, pos[b]])
+	return _layout.edge_points(graph, e, pos[a], pos[b], rect)
+
+
 ## 作者 11-30：连走路线加粗 + 亮边。画在屏幕坐标、节点（与侵蚀雾）之上；每段在节点边缘剪断，路过的点描一圈亮边，终点一圈实环
 func _draw_trail(pos: Dictionary, rect: Rect2, ink: Color) -> void:
 	if not trail_shown():
@@ -1295,10 +1317,7 @@ func _draw_trail(pos: Dictionary, rect: Rect2, ink: Color) -> void:
 		var b := hover_trail[i]
 		if not pos.has(a) or not pos.has(b):
 			return
-		var pts := PackedVector2Array([pos[a], pos[b]])
-		var e := MapNavigator.edge_for_step(graph, a, b)
-		if e != null and not e.is_portal():
-			pts = _layout.edge_points(graph, e, pos[a], pos[b], rect)
+		var pts := trail_step_points(a, b, pos, rect)
 		var sp := PackedVector2Array()
 		for q in pts:
 			sp.append(to_screen(q))
