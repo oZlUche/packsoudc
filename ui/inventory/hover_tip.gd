@@ -1299,7 +1299,8 @@ func _show_for(view: ContainerView, uid: int, inst: ItemInstance, local: Vector2
 		board = (view as InventoryView).inventory
 	var r := view.item_rect(uid)
 	var anchor := view.get_global_transform() * r if r.has_area() else Rect2()
-	show_item(ItemTooltip.describe_full(inst, board, role_of(view, uid), stone_of(view, uid)), view.get_global_position() + local, anchor, inst.def)
+	var note := String((view as InventoryView).pickup_fuse.get(uid, "")) if view is InventoryView else ""
+	show_item(ItemTooltip.describe_full(inst, board, role_of(view, uid), stone_of(view, uid), note), view.get_global_position() + local, anchor, inst.def)
 	set_actions(_actions_of(view, uid))     # 230
 
 
