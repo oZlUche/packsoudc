@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cfimti6bc7vs5"
-path="res://.godot/imported/rarity_crests.svg-85f9ae57538836d9be825048cc26be1c.ctex"
+uid="uid://chp8usliaq6in"
+path="res://.godot/imported/frame_leather.svg-766b037afccb614136e940a9fd1f61cd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/tip/rarity_crests.svg"
-dest_files=["res://.godot/imported/rarity_crests.svg-85f9ae57538836d9be825048cc26be1c.ctex"]
+source_file="res://assets/ui/tip/frame_leather.svg"
+dest_files=["res://.godot/imported/frame_leather.svg-766b037afccb614136e940a9fd1f61cd.ctex"]
 
 [params]
 

@@ -436,37 +436,22 @@ class TipWindow extends PanelContainer:
 		if fav >= 0:
 			_draw_fav()
 
-	# 同档共用轮廓。沿四边排纹，所有笔画都落在面板原有的边带内。
+	# 固定四角，沿每条边平铺完整的纹样，中央留给正文。
+	const FRAME_TILES := [
+		preload("res://assets/ui/tip/frame_iron.svg"),
+		preload("res://assets/ui/tip/frame_leather.svg"),
+		preload("res://assets/ui/tip/frame_tessera.svg"),
+		preload("res://assets/ui/tip/frame_meander.svg"),
+		preload("res://assets/ui/tip/frame_laurel.svg"),
+		preload("res://assets/ui/tip/frame_solar.svg"),
+	]
+
 	func _draw_rarity_frame(rect: Rect2) -> void:
-		const CRESTS := preload("res://assets/ui/tip/rarity_crests.svg")
-		var tint := UiPalette.rarity_color(frame_rarity)
-		draw_rect(rect, tint.darkened(0.35), false, 1.0)
-		var crest_size := Vector2(100, 14)
-		var crest_top := Vector2(roundf(rect.get_center().x - crest_size.x * 0.5), rect.position.y)
-		draw_texture_rect_region(CRESTS, Rect2(crest_top, crest_size), Rect2(Vector2(0, frame_rarity * crest_size.y), crest_size))
-		if frame_rarity == 0:
-			return
-		var corners := [rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]
-		for i in range(4):
-			var start: Vector2 = corners[i]
-			var end: Vector2 = corners[(i + 1) % 4]
-			var along := start.direction_to(end)
-			var inward := along.rotated(PI / 2)
-			var inset := inward * 2.0
-			var cap := minf(4.0 + frame_rarity * 3.0, start.distance_to(end) * 0.18)
-			draw_line(start + along * 3.0 + inset, start + along * cap + inset, tint)
-			draw_line(end - along * cap + inset, end - along * 3.0 + inset, tint)
-			for j in range(frame_rarity - 1):
-				var center := start.lerp(end, float(j + 1) / frame_rarity)
-				if i == 0 and absf(center.x - rect.get_center().x) < crest_size.x * 0.5:
-					continue
-				if frame_rarity >= 3 and i != 0 and j % 2 == 0:
-					var mount := PackedVector2Array([center - along * 7.0, center + inward * 6.0, center + along * 7.0])
-					draw_colored_polygon(mount, Color("#c2a574"))
-					var stone := PackedVector2Array([center - along * 4.0, center + inward * 4.0, center + along * 4.0])
-					draw_colored_polygon(stone, tint)
-					continue
-				draw_polyline(PackedVector2Array([center - along * 4.0, center + inward * 3.0, center + along * 4.0]), tint, 1.0)
+		var texture: Texture2D = FRAME_TILES[frame_rarity]
+		var margin := Vector2(14, 14)
+		RenderingServer.canvas_item_add_nine_patch(
+			get_canvas_item(), rect, Rect2(Vector2.ZERO, texture.get_size()), texture.get_rid(),
+			margin, margin, RenderingServer.NINE_PATCH_TILE_FIT, RenderingServer.NINE_PATCH_TILE_FIT, false)
 
 	## 265（UI替换美术 定稿 final2）：丝带只画贴图底部 L 长那一截（像从杆后面放下来），乘暗色；收藏了钉一颗金星；最后画压在上框上的铜杆
 	func _draw_fav() -> void:
