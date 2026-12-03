@@ -148,6 +148,9 @@ class TipWindow extends PanelContainer:
 	var faith_dash: HBoxContainer
 	var faith_title: RichTextLabel
 	var faith_body: RichTextLabel
+	var recipe_dash: HBoxContainer
+	var recipe_title: RichTextLabel
+	var recipe_body: RichTextLabel
 	var foot_sep: Control
 	var foot_row: HBoxContainer
 	var foot: RichTextLabel
@@ -222,6 +225,11 @@ class TipWindow extends PanelContainer:
 		col.add_child(faith_dash)
 		faith_body = _rich(width)
 		col.add_child(faith_body)
+		recipe_dash = titled_dash(width)
+		recipe_title = recipe_dash.get_child(1) as RichTextLabel
+		col.add_child(recipe_dash)
+		recipe_body = _rich(width)
+		col.add_child(recipe_body)
 		_hide_faith()
 		foot_sep = dashed(width)
 		col.add_child(foot_sep)
@@ -243,12 +251,12 @@ class TipWindow extends PanelContainer:
 		col.add_child(actions_box)
 
 	## 一条虚线（脚注上面那条；188 信仰窗的分段也用）
-	func dashed(width: float) -> Control:
+	func dashed(width: float, thickness: float = 1.0) -> Control:
 		var c := Control.new()
 		c.custom_minimum_size = Vector2(width, 3)
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		c.draw.connect(func():
-			c.draw_dashed_line(Vector2(0, 1), Vector2(c.size.x, 1), UiPalette.LINE.lightened(0.3), 1.0, 4.0))
+			c.draw_dashed_line(Vector2(0, 1), Vector2(c.size.x, 1), UiPalette.LINE.lightened(0.3), thickness, 4.0))
 		return c
 
 	## 257：带字的虚线 —— 虚线 / 居中的字（富文本，小节名）/ 虚线；字用 [method set_rich] 填（这里只搭架子）
@@ -256,7 +264,7 @@ class TipWindow extends PanelContainer:
 		var row := HBoxContainer.new()
 		row.custom_minimum_size = Vector2(width, 0)
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var left := dashed(0)
+		var left := dashed(0, 2.0)
 		left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		left.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(left)
@@ -266,7 +274,7 @@ class TipWindow extends PanelContainer:
 		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(title)
-		var right := dashed(0)
+		var right := dashed(0, 2.0)
 		right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		right.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(right)
@@ -277,6 +285,8 @@ class TipWindow extends PanelContainer:
 		faith_body.visible = false
 		pot_dash.visible = false
 		pot_body.visible = false
+		recipe_dash.visible = false
+		recipe_body.visible = false
 		fight_dash.visible = false
 		fight_body.visible = false
 		shape.set_def(null)
@@ -309,6 +319,8 @@ class TipWindow extends PanelContainer:
 		pot_body.custom_minimum_size.x = w
 		faith_body.custom_minimum_size.x = w
 		sep.custom_minimum_size.x = w
+		recipe_dash.custom_minimum_size.x = w
+		recipe_body.custom_minimum_size.x = w
 		foot_sep.custom_minimum_size.x = w
 
 	func content_width() -> float:
@@ -369,7 +381,8 @@ class TipWindow extends PanelContainer:
 		item_mode = true
 		shape.set_def(full.get("shape_def", null) as ItemDef)     # 417：先定形状小格，宽度要扣掉它
 		var body_bb := String(full.get("body", ""))
-		has_recipe = body_bb.contains("[url=" + ItemTooltip.RECIPE_META) or body_bb.contains("[url=" + ItemTooltip.ITEM_META)     # 298：道具词也算
+		var recipes := String(full.get("recipes", ""))
+		has_recipe = not recipes.is_empty() or body_bb.contains("[url=" + ItemTooltip.RECIPE_META) or body_bb.contains("[url=" + ItemTooltip.ITEM_META)     # 298：道具词也算
 		set_width(full_width)
 		head.visible = true
 		sep.visible = true
@@ -397,6 +410,10 @@ class TipWindow extends PanelContainer:
 		faith_body.visible = faith != ""
 		UiTheme.set_rich(faith_title, String(full.get("faith_title", "")))
 		UiTheme.set_rich(faith_body, faith)
+		recipe_dash.visible = not recipes.is_empty()
+		recipe_body.visible = recipe_dash.visible
+		UiTheme.set_rich(recipe_title, String(full.get("recipe_title", "")))
+		UiTheme.set_rich(recipe_body, recipes)
 		set_label.text = String(full.get("set", ""))
 
 	## 230：按钮行清空藏起
@@ -410,6 +427,9 @@ class TipWindow extends PanelContainer:
 		if not item_mode:
 			return (head.text + "\n" + body.text) if head.visible else body.text
 		var parts: Array[String] = [head.text]
+		if fight_body.visible:
+			parts.append(fight_title.text)
+			parts.append(fight_body.text)
 		if pot_body.visible:
 			parts.append(pot_title.text)
 			parts.append(pot_body.text)
@@ -418,6 +438,9 @@ class TipWindow extends PanelContainer:
 		if faith_body.visible:
 			parts.append(faith_title.text)
 			parts.append(faith_body.text)
+		if recipe_body.visible:
+			parts.append(recipe_title.text)
+			parts.append(recipe_body.text)
 		parts.append(foot.text + (UiText.t("tip.gap") + set_label.text if set_label.text != "" else ""))
 		return "\n".join(parts)
 

@@ -26,6 +26,7 @@ static func run_item_layout(t: TestCase) -> void:
 	t.check(name_at >= 0 and rarity_at > name_at, "名字 → 副行（稀有度）")
 	# 417（作者 11-28 选 B）：武器句换成「战斗」小节 —— 伤害 / 冷却 / 耐力（每次）/ 每秒伤害，两列
 	var fight := Glossary.strip_bbcode(String(full.get("fight", "")))
+	t.check(fight.contains("暴击伤害") and fight.contains("160%") and not body.contains("暴击伤害"), "匕首的固有暴击倍率在战斗表内展示一次")
 	for word in ["伤害", "冷却", "秒", "耐力", "每次", "每秒伤害"]:
 		t.check(fight.contains(word), "战斗小节有「%s」（%s）" % [word, fight])
 	t.check(String(full.get("fight", "")).contains("[table=2]"), "战斗小节是两列")

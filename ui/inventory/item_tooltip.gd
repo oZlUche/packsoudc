@@ -204,10 +204,14 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		var own := StatSet.new()     # 279 补充二：自带属性按品质算完再写（品质 0 = 定义原值）
 		profile.seed_stats(own)
 		BattleCompiler.quality_stats(own, profile, inst.quality())
+		var crit_row: Array = []
 		for key in profile.base_stats:
 			if weapon and String(key) == "damage":
 				continue     # 170：武器的伤害写在武器句里
 			var v := StatMath.to_float(own.ensure(StringName(String(key))).base)
+			if key == BattleStats.CRIT_DAMAGE:
+				crit_row = [_fight_key("res://assets/ui/effects/axis_crit_damage_pos.png", "axis.what_crit_damage"), _fight_val(base_stat_text(BattleStats.CRIT_DAMAGE, v))]
+				continue
 			lines.append("%s [b]%s[/b]" % [Glossary.stat_name(StringName(String(key))), base_stat_text(StringName(String(key)), v)])
 		if not is_equal_approx(profile.power_mult, 1.0) and not weapon:
 			lines.append("%s [b]×%s[/b]" % [UiText.t("tip.power"), str(profile.power_mult)])     # 273：说明留给作者，威力系数写成生成行（417：武器的进「战斗」小节）
@@ -222,7 +226,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			if weapon and fight.is_empty():     # 417（作者 11-28 选 B）：第一条自己出手的规则写成「战斗」小节，不再写武器句
 				var fs := fight_stats(rule, use_stats, compiled.loaded if compiled != null else [] as Array[Dictionary], power_of(profile, compiled), [] as Array if gives_used else (def.wild_applies if wild else def.applies))
 				if not fs.is_empty():
-					fight = fight_rows(fs)
+					fight = fight_rows(fs, crit_row)
 					if not (fs["applies"] as Array).is_empty():
 						gives_used = true
 					if rule.cadence is CycleCadence and (compiled == null or compiled.loaded.is_empty()):
@@ -251,6 +255,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			if st > 0.0:
 				line += UiText.t("tip.costs_stamina") % _num(st)
 			lines.append(line)
+		if fight.is_empty() and not crit_row.is_empty():
+			fight.append(crit_row)
 	# 108（作者定）：别人挂到我身上的规则（邻居的增益规则、信仰附魔、晶石的供给）—— 只在棋盘上才有，来源名放句尾
 	var attached_buffs := {}
 	var loaded := {}     # 171 §4：装进来的晶石已经有自己的装载行，它挂的供给规则不再另写一行「附加」
@@ -289,10 +295,9 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	for e in def.effects:
 		var d: String = e.describe() if e != null and e.has_method("describe") else ""
 		lines.append(UiText.t("tip.effect") % (d if d != "" else _type_name(e)))
+	var recipes := ""
 	if not wild:     # 298：贴着谁能拼成什么（拼接配方两边都写，材料那边也写）
-		var fus := fusions_line(def)
-		if fus != "":
-			lines.append(fus)
+		recipes = fusions_line(def)
 		var made := made_from_line(def)
 		if made != "":
 			lines.append(made)
@@ -351,7 +356,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	var fight_plain := ""
 	for row in fight:
 		fight_plain += String((row as Array)[0]) + " " + String((row as Array)[1]) + "\n"
-	var rest := metadata_line + "\n" + fight_plain + pot + "\n" + "\n".join(lines) + "\n" + faith + "\n" + desc
+	var rest := metadata_line + "\n" + fight_plain + pot + "\n" + "\n".join(lines) + "\n" + faith + "\n" + desc + "\n" + recipes
 	var found := Glossary.terms_in(rest, extra)
 	var terms := {}
 	for f in found:
@@ -381,8 +386,11 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	var pot_head := "" if pot == "" else pot_title()
 	if pot != "":
 		pot = "[font_size=%d][color=@tip_fg]%s[/color][/font_size]" % [BODY_SIZE, Glossary.mark_rich(pot, found)]
-	var text := head + "\n" + (fight_head + "\n" + fight_bb + "\n" if fight_bb != "" else "") + (pot_head + "\n" + pot + "\n" if pot != "" else "") + (body + "\n" if body != "" else "") + (faith_title + "\n" + faith + "\n" if faith != "" else "") + foot + (UiText.t("tip.set") % set_name if set_name != "" else "")
-	return {"head": head, "fight_title": fight_head, "fight": fight_bb, "shape_def": def if not fight.is_empty() else null, "pot_title": pot_head, "pot": pot, "body": body, "faith_title": faith_title, "faith": faith, "foot": foot, "set": set_name, "text": text, "terms": terms}
+	var recipe_title := ""
+	if not recipes.is_empty():
+		recipe_title = "[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [SUB_SIZE, POT_TITLE, UiText.t("tip.fuses_to")]
+	var text := head + "\n" + (fight_head + "\n" + fight_bb + "\n" if fight_bb != "" else "") + (pot_head + "\n" + pot + "\n" if pot != "" else "") + (body + "\n" if body != "" else "") + (faith_title + "\n" + faith + "\n" if faith != "" else "") + (recipe_title + "\n" + recipes + "\n" if recipes != "" else "") + foot + (UiText.t("tip.set") % set_name if set_name != "" else "")
+	return {"head": head, "fight_title": fight_head, "fight": fight_bb, "shape_def": def if not fight.is_empty() else null, "pot_title": pot_head, "pot": pot, "body": body, "faith_title": faith_title, "faith": faith, "recipe_title": recipe_title, "recipes": recipes, "foot": foot, "set": set_name, "text": text, "terms": terms}
 
 
 ## 257：赐福小节 —— 每条加成一行两列（左：生效条件 `@faith`；右：加成 `@val`）（作者 2026-11-30 删了信物，信物脚注随之删掉）。
@@ -567,7 +575,7 @@ static func _status_icon(buff: BuffDef) -> String:
 
 
 ## 417（作者 11-28 选 B）：「战斗」小节 —— 伤害 / 冷却 / 耐力 / 威力 / 施加，最后每秒伤害（大一号、伤害类型色）
-static func fight_rows(fs: Dictionary) -> Array:
+static func fight_rows(fs: Dictionary, crit_row: Array = []) -> Array:
 	var rows: Array = []
 	var dcol := "@%s%s" % [TextTemplate.DAMAGE_STYLE, String(fs.get("type", DamageTypes.PHYSICAL))]
 	var n := int(fs.get("strikes", 1))
@@ -588,6 +596,8 @@ static func fight_rows(fs: Dictionary) -> Array:
 	for a in fs["applies"]:
 		var bd := (a as Array)[0] as BuffDef
 		rows.append([_fight_key(_status_icon(bd), "tip.f_apply"), (UiText.t("tip.status") % ["", maxi(1, int((a as Array)[1])), bd.sentence_text()]).strip_edges()])
+	if not crit_row.is_empty():
+		rows.append(crit_row)
 	rows.append([_fight_key(FIGHT_ICONS["dps"], "tip.f_dps"), "[font_size=%d]%s[/font_size]" % [BODY_SIZE + 2, _fight_val(String.num(float(fs["dps"]), 1), "", dcol)]])
 	return rows
 
@@ -775,7 +785,7 @@ static func fusions_line(def: ItemDef) -> String:
 		parts.append(UiText.t("tip.fuse_pair") % [item_word(partner), recipe_word(r.id, out_def)])
 	if parts.is_empty():
 		return ""
-	return "[font_size=%d][color=@tip_meta]%s\n%s[/color][/font_size]" % [SUB_SIZE, UiText.t("tip.fuses_to"), "\n".join(parts)]
+	return "[font_size=%d][color=@tip_meta]%s[/color][/font_size]" % [SUB_SIZE, "\n".join(parts)]
 
 
 ## 305：成品那边 ——「由 甲 与 乙 合成」（知道的配方每张一段，两个都是道具词）；不知道 = 空
