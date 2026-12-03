@@ -1,0 +1,6 @@
+QC1146 [continue] f1 屏 MAIN_MENU（4403 ms）
+QC1146 [continue] f1 主菜单出来了；键：["继续", "读取存档", "百科", "设置"]
+QC1146 [continue] f4 点「继续」（主菜单出来后第 3 帧；后台预读还在做：true）
+QC1146 [continue] f5 屏 MAP（5850 ms）
+QC1146 [continue] f244 点了 240 帧后：屏 MAP；预读还在做 false；从点击到现在 8523 ms；最长一帧 1347 ms
+QC1146 [continue] f604 完；最后的屏 MAP
