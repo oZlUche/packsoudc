@@ -2,7 +2,7 @@
 ## 087：说明里的名词是**词条**（[Glossary]）：主文字只写词，悬浮窗钉住后停在词上开子窗看具体效果（170 §3，原来的侧边小窗取消）。
 ##
 ## 170（作者定）：版式 A —— 分三块：头（名字粗体 18、副行稀有度 · 标签、说明斜体）/ 正文（一行一条，行首图标）/ 脚注（金币、秤砣、套装）。
-## 武器写「每 X 秒造成 Y 点伤害，消耗 Z 耐力」，战斗栏列伤害、冷却、耐力和每秒伤害；带色的字一律描边（深底白字）。
+## 武器写「每 X 秒造成 Y 点伤害，消耗 Z 耐力」，战斗栏列伤害、攻击速度、耐力和每秒伤害；带色的字一律描边（深底白字）。
 ## 171：增益 / 受益 / 装载句由字段生成（[AdjacencyText]）。
 ##
 ## 纯文字（BBCode），画是 [HoverTip] 的事。周期与伤害从编译结果取：一件在棋盘上就按它此刻的邻接 / 包体加成算，
@@ -588,7 +588,7 @@ static func _status_icon(buff: BuffDef) -> String:
 	return ""
 
 
-## 417（作者 11-28 选 B）：「战斗」小节 —— 伤害 / 冷却 / 耐力 / 威力 / 施加，最后每秒伤害（大一号、伤害类型色）
+## 417（作者 11-28 选 B）：「战斗」小节 —— 伤害 / 攻击速度 / 耐力 / 威力 / 施加，最后每秒伤害（大一号、伤害类型色）
 static func fight_rows(fs: Dictionary, base: Dictionary = {}) -> Array:
 	var rows: Array = []
 	var dcol := "@%s%s" % [TextTemplate.DAMAGE_STYLE, String(fs.get("type", DamageTypes.PHYSICAL))]
@@ -601,9 +601,12 @@ static func fight_rows(fs: Dictionary, base: Dictionary = {}) -> Array:
 		if float(fs["true"]) > 0.0:
 			var pure := float(fs["true"]) / n
 			rows.append(["　" + UiText.t("tip.f_true"), _fight_val(_num(pure), "", "@dmg_true") + _split_value(pure, float(base.get("true", pure * bn)) / bn)])
-	if fs.has("period"):
-		var seconds := float(fs.period)
-		rows.append([_fight_key(FIGHT_ICONS["period"], "tip.f_period"), _fight_val(_num(seconds) + " " + UiText.t("tip.f_sec")) + _split_value(seconds, float(base.get("period", seconds)))])
+	if float(fs.get("period", 0.0)) > 0.0:
+		var speed := 1.0 / float(fs.period)
+		var base_period := float(base.get("period", fs.period))
+		var base_speed := 1.0 / base_period if base_period > 0.0 else speed
+		var value := _fight_val(_num(speed, 2) + " " + UiText.t("tip.attacks_per_sec"))
+		rows.append([_fight_key(FIGHT_ICONS["period"], "tip.attack_speed"), value + _split_value(speed, base_speed, 2)])
 	var cost := 0.0 if fs.get("free", false) else float(fs.get("stamina", 0.0))
 	if fs.get("free", false) or cost > 0.0 or float(base.get("stamina", 0.0)) > 0.0:
 		var base_cost := 0.0 if base.get("free", false) else float(base.get("stamina", cost))

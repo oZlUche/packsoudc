@@ -1,5 +1,5 @@
 ## 170（作者定）：道具悬浮窗 —— 深底白字、版式 A（头 / 正文 / 脚注分块）、名字粗体、说明斜体、行内图标；定稿（2026-10-14）：只有名字和稀有度名描边，字号各大一号；
-## 武器写「战斗」小节（417：伤害 / 冷却 / 耐力 / 每秒伤害），不写格数；十字军之王式的固定悬浮窗（钉住、关键词开子窗）。
+## 武器写「战斗」小节（417：伤害 / 攻击速度 / 耐力 / 每秒伤害），不写格数；十字军之王式的固定悬浮窗（钉住、关键词开子窗）。
 extends RefCounted
 
 
@@ -24,10 +24,12 @@ static func run_item_layout(t: TestCase) -> void:
 	var name_at := head.find(Names.of_item(knife))
 	var rarity_at := head.find(ItemTooltip.rarity_name(knife.def.rarity))
 	t.check(name_at >= 0 and rarity_at > name_at, "名字 → 副行（稀有度）")
-	# 417（作者 11-28 选 B）：武器句换成「战斗」小节 —— 伤害 / 冷却 / 耐力（每次）/ 每秒伤害，两列
+	# 417（作者 11-28 选 B）：武器句换成「战斗」小节 —— 伤害 / 攻击速度 / 耐力（每次）/ 每秒伤害，两列
 	var fight := Glossary.strip_bbcode(String(full.get("fight", "")))
 	t.check(fight.contains("暴击伤害") and fight.contains("160%") and not body.contains("暴击伤害"), "匕首的固有暴击倍率在战斗表内展示一次")
-	for word in ["伤害", "冷却", "秒", "耐力", "每次", "每秒伤害"]:
+	var speed_row: String = ItemTooltip.fight_rows({"period": 0.5}, {"period": 0.6})[0][1]
+	t.check(speed_row.contains("[color=#ffffff]1.67[/color] [color=#aaca91]+0.33[/color]"), "攻速加成按倒数之差显示")
+	for word in ["伤害", "攻击速度", "1.67 次/秒", "耐力", "每次", "每秒伤害"]:
 		t.check(fight.contains(word), "战斗小节有「%s」（%s）" % [word, fight])
 	t.check(String(full.get("fight", "")).contains("[table=2]"), "战斗小节是两列")
 	t.check(Glossary.strip_bbcode(String(full.get("fight_title", ""))) == "战斗", "小节标题「战斗」")
