@@ -54,3 +54,11 @@
 [同字宽彩色与灰度校样](images/nameplate-concepts/tier-nameplate-reliefs.png) · [实际道具名与完整窗体](images/nameplate-concepts/tier-nameplate-panels.png)
 
 同字宽图在六个预览窗统一使用「火之核」三个字以控制变量，右列去色以观察轮廓与图案；完整窗体使用各道具实际名称和稀有度。例图来自 Godot 中文中档字号预览场景，每窗宽 433 像素。
+
+## 六档浮雕肩饰校样
+
+本轮先分别制作六档高分辨率单侧纹饰原画，再将同档左右两肩镜像排入顶边。原画自左至右、逐行向下对应锻铁圆铆、鞍革穿环、扇贝拼石、紫釉涡卷、鎏金束桂、红玉棕榈。史诗用完整的涡卷内腔托起铜脊；传说用束带固定层叠桂枝；神话由宝石镶口接出扇状金叶和卷草。肩饰按比例缩放，铭文区依名字宽度向两侧对称展开。
+
+[六档纹饰原画](images/nameplate-concepts/cast-nameplate-studies.webp) · [同名原尺寸及灰度](images/nameplate-concepts/cast-nameplate-reliefs.png) · [实际道具完整浮窗](images/nameplate-concepts/cast-nameplate-panels.png)
+
+设计预览使用 Godot 中文中档、433 像素宽浮窗。对照图统一使用「火之核」，完整浮窗取六件道具各自的真实名称。该轮输出用于选型，未覆盖英文长名与武器 DPS。
