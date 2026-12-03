@@ -44,6 +44,18 @@ static func frame_commission_tab(t: TestCase, root: Window) -> void:
 	var take: Button = p.find_child("Take_society_copy_recipe", true, false) as Button
 	t.check(take != null and take.disabled, "配方实验没选配方：「接下」灰着")
 	t.eq(Bare.audit(p, "commission336"), [] as Array[String], "字不裸")
+	var open_card := p.find_child("Card_society_copy_recipe", true, false) as Control
+	var taken_card := p.find_child("Card_legion_two_routes", true, false) as Control
+	t.check(open_card != null and taken_card != null and open_card.self_modulate != taken_card.self_modulate, "作者 2026-12-03：没接的和接着的纸色不同")
+	var key_row := open_card.find_child("Keys", true, false) as Control if open_card != null else null
+	t.check(key_row != null and key_row.get_index() == key_row.get_parent().get_child_count() - 1 and key_row.get_parent().get_child(key_row.get_index() - 1).name == "Push", "作者 2026-12-03：键在纸条最下面，上面一块撑开的空")
+	var grid: Node = p.find_child("StoryGrid", true, false)
+	var ranks: Array = []
+	for c in grid.get_children():
+		ranks.append(int(p.status_of(Commissions.def(StringName(String(c.name).trim_prefix("Pinned_Card_"))))))
+	var sorted_ranks := ranks.duplicate()
+	sorted_ranks.sort()
+	t.eq(ranks, sorted_ranks, "作者 2026-12-03：能完成的在前、接着的其次、没接的最后")
 	s.queue_free()
 	W178._cleanup()
 
