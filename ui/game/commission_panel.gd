@@ -240,10 +240,13 @@ func _build_story() -> void:
 	grid.name = "StoryGrid"
 	grid.columns = 3
 	_cards.add_child(grid)
+	var ds: Array = []
 	for f in Commissions.story_factions():     # 396 第九节：还没来的万神院，接应它的剧情委托也钉在这里
 		for d in Commissions.of_faction(f.id):
 			if Commissions.is_story(d) and shown(d) and not (flow.meta.commissions.is_done(d.id) and flow.meta.commissions.state_of(d.id) != CommissionBook.TAKEN):
-				grid.add_child(_card(d, STORY_W))
+				ds.append(d)
+	for d in by_status(ds):     # 作者 2026-12-03：能【完成】的排最前，再是接着的，最后没接的
+		grid.add_child(_card(d, STORY_W))
 	var fac := _facilities()
 	if fac != null:
 		_cards.add_child(fac)
@@ -346,7 +349,11 @@ func _build_regular() -> void:
 		k += 1
 	if notes.is_empty() and not NoticeBoard.open_factions(book).is_empty():
 		_cards.add_child(UiTheme.make_label(UiText.t("commission.regular_soon"), 16, LIGHT))
-	var hand := book.in_hand().filter(func(id: StringName) -> bool: return NoticeBoard.is_note(id))
+	var hand_defs: Array = []
+	for id in book.in_hand():
+		if NoticeBoard.is_note(id) and Commissions.def(id) != null:
+			hand_defs.append(Commissions.def(id))
+	var hand: Array = by_status(hand_defs).map(func(d: CommissionDef) -> StringName: return d.id)
 	var plank := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_HOME_PLAQUE_SMALL, 28, 10, 28, 10)
 	plank.name = "HandPlank"
 	plank.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -396,6 +403,7 @@ func _slip(d: CommissionDef, w: float) -> PanelContainer:
 	var p := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 16, 10, 16, 10)
 	UiTheme.set_tone(p, UiTheme.tone_of(UiTheme.PANEL_PARCHMENT))
 	p.name = "Card_" + String(d.id)
+	tint(p, status_of(d))
 	var col := UiTheme.vbox(4)
 	p.add_child(col)
 	var top := UiTheme.hbox(8)
@@ -560,6 +568,7 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 	var book := flow.meta.commissions
 	var p := _paper(w)
 	p.name = "Card_" + String(d.id)
+	tint(p, status_of(d))
 	var col := UiTheme.vbox(6)
 	p.add_child(col)
 	var top := UiTheme.hbox(8)
@@ -586,12 +595,18 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 	reward.add_child(UiTheme.make_label(UiText.t("commission.reward_rep") % Commissions.reputation_of(d), 16, INK))
 	col.add_child(reward)
 	var st := book.state_of(d.id)
+	if st == CommissionBook.TAKEN and Commissions.needs_pick(d):     # 作者 2026-11-21 选 A：接下以后写明照哪张配方、现在还差什么
+		_pick_line(col, d, w)
+	var push := Control.new()     # 作者 2026-12-03：键贴纸条下沿，一排卡的键齐平
+	push.name = "Push"
+	push.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	push.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(push)
 	var keys := HFlowContainer.new()
+	keys.name = "Keys"
 	col.add_child(keys)
 	match st:
 		CommissionBook.TAKEN:
-			if Commissions.needs_pick(d):     # 作者 2026-11-21 选 A：接下以后写明照哪张配方、现在还差什么
-				_pick_line(col, d, w)
 			var s := Commissions.current_stage(book, d.id)
 			var need := maxi(1, d.stages[s].count) if s >= 0 and s < d.stages.size() else 1
 			if need > 1 or not (_finish_now(d) or (s >= 0 and s < d.stages.size() and GO_TO.has(d.stages[s].goal))):     # 有【完成】/【前往】的单件不再写 0 / 1
@@ -626,6 +641,35 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 						lrow.modulate = RED
 					keys.add_child(lrow)
 	return _pinned(p, "pin_" + String(d.faction))
+
+
+## 作者 2026-12-03：卡的三种状态 —— 能【完成】的、接着在办的、栏上没接的；纸色分开，排序也按这个
+enum Status { READY, TAKEN, OPEN }
+## 纸条底色（只染纸，字和钉子不动）：能完成 = 淡青绿；接着 = 原来的羊皮纸色；没接 = 灰白的新纸
+const TINTS := {Status.READY: Color(0.86, 0.98, 0.84), Status.TAKEN: Color(1, 1, 1), Status.OPEN: Color(1.12, 1.12, 1.2)}
+
+
+func status_of(d: CommissionDef) -> Status:
+	var st := flow.meta.commissions.state_of(d.id)
+	if st == CommissionBook.READY or (st == CommissionBook.TAKEN and _finish_now(d)):
+		return Status.READY
+	if st == CommissionBook.TAKEN:
+		return Status.TAKEN
+	return Status.OPEN
+
+
+static func tint(p: Control, s: Status) -> void:
+	p.self_modulate = TINTS[s]
+
+
+## 按状态排：能完成的在前，接着的其次，没接的最后；同一档里保持原来的顺序
+func by_status(ds: Array) -> Array:
+	var out: Array = []
+	for s in [Status.READY, Status.TAKEN, Status.OPEN]:
+		for d in ds:
+			if status_of(d) == s:
+				out.append(d)
+	return out
 
 
 ## 作者 2026-11-21：在营地别处做的那一步 → 【前往】跳到哪一页
