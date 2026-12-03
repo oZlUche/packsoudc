@@ -37,16 +37,23 @@ func _controls(node: Node, out: Array[Control]) -> void:
 				continue
 			if c is BaseButton and not (c as BaseButton).disabled:
 				c.focus_mode = Control.FOCUS_ALL
-				var style := StyleBoxFlat.new()
-				style.bg_color = Color.TRANSPARENT
-				style.border_color = Color("ffe08a")
-				style.shadow_color = Color(0, 0, 0, 0.9)
-				style.shadow_size = 2
-				style.set_border_width_all(3)
-				c.add_theme_stylebox_override("focus", style)
+				c.add_theme_stylebox_override("focus", focus_style(c as BaseButton))
 			if c.focus_mode == Control.FOCUS_ALL and not (c is BaseButton and (c as BaseButton).disabled):
 				out.append(c)
 		_controls(child, out)
+
+
+## 焦点样子：自带贴图键（纸卷键等）亮成它自己的悬停态，和同一列的键还是一套图；
+## 别的键描一圈金边。作者 2026-12-03：旧金边带 0.9 黑影，StyleBoxFlat 的影子是整块实心铺在框下面的，
+## 透明底一透就把整颗纸卷盖成黑块（系统菜单开窗第一颗「返回主菜单」就是这样）—— 所以这里不画影子、不填底。
+static func focus_style(b: BaseButton) -> StyleBox:
+	if b.has_theme_stylebox_override("hover") and b.get_theme_stylebox("hover") is StyleBoxTexture:
+		return b.get_theme_stylebox("hover")
+	var style := StyleBoxFlat.new()
+	style.draw_center = false
+	style.border_color = Color("ffe08a")
+	style.set_border_width_all(3)
+	return style
 
 
 func focus_first() -> void:

@@ -124,6 +124,8 @@ static func frame_modal_focus(t: TestCase, root: Window) -> void:
 	var guard := modal.get_node("ModalFocus") as ModalFocus
 	guard.focus_first()
 	t.eq(root.gui_get_focus_owner(), first, "initial focus enters modal")
+	var ring := first.get_theme_stylebox("focus") as StyleBoxFlat
+	t.check(ring != null and not ring.draw_center and ring.shadow_size == 0, "plain button focus ring is a border only, no filled shadow over the button")
 	var tab := InputEventKey.new()
 	tab.keycode = KEY_TAB
 	tab.pressed = true
@@ -140,6 +142,21 @@ static func frame_modal_focus(t: TestCase, root: Window) -> void:
 	modal.free()
 	root.remove_child(trigger)
 	trigger.free()
+
+
+static func frame_modal_focus_scroll_key(t: TestCase, root: Window) -> void:
+	t.begin("UI audit · scroll keys keep their scroll art when they hold modal focus (system menu, author 12-03)")
+	var modal := VBoxContainer.new()
+	root.add_child(modal)
+	var key := ScrollKey.make("返回主菜单", func(): pass)
+	modal.add_child(key)
+	modal.add_child(ScrollKey.make("设置", func(): pass))
+	ModalFocus.open(modal)
+	(modal.get_node("ModalFocus") as ModalFocus).focus_first()
+	t.eq(root.gui_get_focus_owner(), key, "first scroll key takes focus")
+	t.eq(key.get_theme_stylebox("focus"), key.get_theme_stylebox("hover"), "focused scroll key lights up as its own hover scroll")
+	root.remove_child(modal)
+	modal.free()
 
 
 static func frame_record_text(t: TestCase, root: Window) -> void:
