@@ -101,3 +101,9 @@ UI 回归 131 个套件、8,692 项断言通过，脚本退出码 0。法杖冷�
 铜阶军功牌普通悬浮及固定状态均在收益下展示三格奖励栏。图标复用地图的战斗、精英、核心标记，数值从成长配置读取。中英文中档截图核对三项奖励，浮窗与成长定向套件合计 300 项断言通过。此次未跑全量测试。驱动提示不支持切换垂直同步，截图成功。
 
 [中文实截](evidence/2026-12-03-shop-typography/phalera-rewards-zh-0.png) · [英文实截](evidence/2026-12-03-shop-typography/phalera-rewards-en-0.png) · [高稀有度完整边框美术概念稿](evidence/2026-12-03-shop-typography/high-rarity-frames.jpg)。概念稿分别采用银藤嵌珐琅、旧金月桂浮雕和陨铁星轨结构，供选择美术方向。
+
+### 三种标签边框在真实浮窗中的预览
+
+用 Godot 加载六件道具的配置，打开中文道具浮窗，在预览场景叠加边框后成对截图。六个浮窗宽度均为 433 像素。长说明和合成列表撑高面板，短说明则保留紧凑布局。本轮验证限于截图场景，边框尚未接入常规游戏流程。
+
+[魔法](evidence/2026-12-03-shop-typography/applied-magic.png) · [自然](evidence/2026-12-03-shop-typography/applied-nature.png) · [工艺](evidence/2026-12-03-shop-typography/applied-crafted.png)
