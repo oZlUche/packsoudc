@@ -404,7 +404,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if not recipes.is_empty():
 		recipe_title = "[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [SUB_SIZE, POT_TITLE, UiText.t("tip.fuses_to")]
 	var text := head + "\n" + (fight_head + "\n" + fight_bb + "\n" if fight_bb != "" else "") + (pot_head + "\n" + pot + "\n" if pot != "" else "") + (body + "\n" if body != "" else "") + (faith_title + "\n" + faith + "\n" if faith != "" else "") + (recipe_title + "\n" + recipes + "\n" if recipes != "" else "") + foot + (UiText.t("tip.set") % set_name if set_name != "" else "")
-	return {"head": head, "fight_title": fight_head, "fight": fight_bb, "pinned_fight": pinned_fight, "shape_def": def if not fight.is_empty() else null, "pot_title": pot_head, "pot": pot, "body": body, "faith_title": faith_title, "faith": faith, "recipe_title": recipe_title, "recipes": recipes, "foot": foot, "set": set_name, "text": text, "terms": terms}
+	return {"head": head, "fight_title": fight_head, "fight": fight_bb, "pinned_fight": pinned_fight, "pot_title": pot_head, "pot": pot, "body": body, "faith_title": faith_title, "faith": faith, "recipe_title": recipe_title, "recipes": recipes, "foot": foot, "set": set_name, "text": text, "terms": terms}
 
 
 ## 257：赐福小节 —— 每条加成一行两列（左：生效条件 `@faith`；右：加成 `@val`）（作者 2026-11-30 删了信物，信物脚注随之删掉）。
