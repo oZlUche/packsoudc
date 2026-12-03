@@ -2,7 +2,7 @@
 ## 087：说明里的名词是**词条**（[Glossary]）：主文字只写词，悬浮窗钉住后停在词上开子窗看具体效果（170 §3，原来的侧边小窗取消）。
 ##
 ## 170（作者定）：版式 A —— 分三块：头（名字粗体 18、副行稀有度 · 标签、说明斜体）/ 正文（一行一条，行首图标）/ 脚注（金币、秤砣、套装）。
-## 武器写「每 X 秒造成 Y 点伤害，消耗 Z 耐力」，不写出手、冷却、DPS、格数；带色的字一律描边（深底白字）。
+## 武器写「每 X 秒造成 Y 点伤害，消耗 Z 耐力」，战斗栏列伤害、冷却、耐力和每秒伤害；带色的字一律描边（深底白字）。
 ## 171：增益 / 受益 / 装载句由字段生成（[AdjacencyText]）。
 ##
 ## 纯文字（BBCode），画是 [HoverTip] 的事。周期与伤害从编译结果取：一件在棋盘上就按它此刻的邻接 / 包体加成算，
@@ -566,7 +566,7 @@ static func _status_icon(buff: BuffDef) -> String:
 	return ""
 
 
-## 417（作者 11-28 选 B）：「战斗」小节 —— 伤害 / 周期 / 耐力 / 威力 / 施加，最后每秒伤害（大一号、伤害类型色）
+## 417（作者 11-28 选 B）：「战斗」小节 —— 伤害 / 冷却 / 耐力 / 威力 / 施加，最后每秒伤害（大一号、伤害类型色）
 static func fight_rows(fs: Dictionary) -> Array:
 	var rows: Array = []
 	var dcol := "@%s%s" % [TextTemplate.DAMAGE_STYLE, String(fs.get("type", DamageTypes.PHYSICAL))]
@@ -759,7 +759,7 @@ static func fuse_recipes() -> Array[RecipeDef]:
 	return _fuse_all
 
 
-## 298：「可拼为：+ 搭档 → 出件　+ …」—— 这件占一边的每张拼接配方一段；搭档是道具词，出件是配方词。拼不了 = 空
+## 298：「可拼为：+ 搭档 → 出件　+ …」—— 标题下每行一张已知配方；搭档是道具词，出件是配方词。拼不了 = 空
 static func fusions_line(def: ItemDef) -> String:
 	if def == null:
 		return ""
@@ -775,7 +775,7 @@ static func fusions_line(def: ItemDef) -> String:
 		parts.append(UiText.t("tip.fuse_pair") % [item_word(partner), recipe_word(r.id, out_def)])
 	if parts.is_empty():
 		return ""
-	return "[color=@dim]%s[/color]" % (UiText.t("tip.fuses_to") % UiText.t("tip.fuse_sep").join(PackedStringArray(parts)))
+	return "[font_size=%d][color=@tip_meta]%s\n%s[/color][/font_size]" % [SUB_SIZE, UiText.t("tip.fuses_to"), "\n".join(parts)]
 
 
 ## 305：成品那边 ——「由 甲 与 乙 合成」（知道的配方每张一段，两个都是道具词）；不知道 = 空

@@ -1,5 +1,5 @@
 ## 170（作者定）：道具悬浮窗 —— 深底白字、版式 A（头 / 正文 / 脚注分块）、名字粗体、说明斜体、行内图标；定稿（2026-10-14）：只有名字和稀有度名描边，字号各大一号；
-## 武器写「战斗」小节（417：伤害 / 周期 / 耐力 / 每秒伤害），不写冷却 / 格数；十字军之王式的固定悬浮窗（钉住、关键词开子窗）。
+## 武器写「战斗」小节（417：伤害 / 冷却 / 耐力 / 每秒伤害），不写格数；十字军之王式的固定悬浮窗（钉住、关键词开子窗）。
 extends RefCounted
 
 
@@ -24,16 +24,16 @@ static func run_item_layout(t: TestCase) -> void:
 	var name_at := head.find(Names.of_item(knife))
 	var rarity_at := head.find(ItemTooltip.rarity_name(knife.def.rarity))
 	t.check(name_at >= 0 and rarity_at > name_at, "名字 → 副行（稀有度）")
-	# 417（作者 11-28 选 B）：武器句换成「战斗」小节 —— 伤害 / 周期 / 耐力（每次）/ 每秒伤害，两列
+	# 417（作者 11-28 选 B）：武器句换成「战斗」小节 —— 伤害 / 冷却 / 耐力（每次）/ 每秒伤害，两列
 	var fight := Glossary.strip_bbcode(String(full.get("fight", "")))
-	for word in ["伤害", "周期", "秒", "耐力", "每次", "每秒伤害"]:
+	for word in ["伤害", "冷却", "秒", "耐力", "每次", "每秒伤害"]:
 		t.check(fight.contains(word), "战斗小节有「%s」（%s）" % [word, fight])
 	t.check(String(full.get("fight", "")).contains("[table=2]"), "战斗小节是两列")
 	t.check(Glossary.strip_bbcode(String(full.get("fight_title", ""))) == "战斗", "小节标题「战斗」")
 	t.check(not Glossary.strip_bbcode(body).contains("秒造成"), "正文不再写武器句")
 	t.check(full.get("shape_def", null) == knife.def, "头部画这件的形状")
 	var all := Glossary.strip_bbcode(String(full["text"]))
-	for word in ["冷却", "DPS", "格　", " 格"]:
+	for word in ["周期", "DPS", "格　", " 格"]:
 		t.check(not all.contains(word), "不写「%s」" % word.strip_edges())
 	t.eq(foot.count("[img="), 2, "脚注两个图标（金币、秤砣）")
 	t.check(foot.contains("coin.png") and foot.contains("weight.png"), "金币与秤砣")
