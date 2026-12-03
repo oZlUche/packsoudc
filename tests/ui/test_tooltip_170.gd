@@ -33,7 +33,7 @@ static func run_item_layout(t: TestCase) -> void:
 	t.check(String(full.get("fight", "")).contains("[table=2]"), "战斗小节是两列")
 	t.check(Glossary.strip_bbcode(String(full.get("fight_title", ""))) == "战斗", "小节标题「战斗」")
 	t.check(not Glossary.strip_bbcode(body).contains("秒造成"), "正文不再写武器句")
-	t.check(full.get("shape_def", null) == knife.def, "头部画这件的形状")
+	t.check(not full.has("shape_def"), "头部不画形状缩略图（作者 12-03 去掉）")
 	var all := Glossary.strip_bbcode(String(full["text"]))
 	for word in ["冷却", "DPS", "格　", " 格"]:
 		t.check(not all.contains(word), "不写「%s」" % word.strip_edges())

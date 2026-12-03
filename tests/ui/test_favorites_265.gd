@@ -93,8 +93,7 @@ static func frame_tip_ribbon(t: TestCase, root: Window) -> void:
 	var w: HoverTip.TipWindow = tip._panel
 	t.eq(tip.fav_state(), 0, "没收藏")
 	t.check(w.fav_len == HoverTip.FAV_LEN_OFF and w.fav_dim == 1.0 and w.fav_star_k == 0.0, "丝带收着 15、压暗、没星")
-	var shape_w := w.shape.custom_minimum_size.x + 10.0 if w.shape.visible else 0.0     # 417：武器头部左边的形状小格
-	t.eq(w.head.custom_minimum_size.x, w.full_width - HoverTip.FAV_MARGIN - shape_w, "名字行右边让 48")
+	t.eq(w.head.custom_minimum_size.x, w.full_width - HoverTip.FAV_MARGIN, "名字行右边让 48")
 	t.eq(tip.action_rows(), [["lock", "sell_same"]], "按钮排里没有「收藏」")
 	t.check(tip.action_buttons()[1].action.enabled, "没收藏：出售同类亮着")
 	var hit := w.fav_rect()
