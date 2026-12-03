@@ -159,7 +159,7 @@ const WHY_COLOR := Color("6d4a1c")
 const BAR_CHARACTER := &"character"
 const BAR_MEAL := &"meal"
 const BAR_FAITH := &"faith"
-const BAR_GAP := 10
+const BAR_GAP := 6     # 作者 12-03 横条加高：条间距收一点，三条都在、展开角色那条时不压右下按钮
 var _bars: Dictionary = {}
 var _bar_col: VBoxContainer = null
 ## 角色那条展开后的三栏（原第一页）
@@ -169,7 +169,7 @@ var _faith_panel = null
 ## 配道具页棋盘板里那一行随身技能
 var _belt_row: HBoxContainer = null
 const PantheonPanelScript := preload("res://ui/game/pantheon_panel.gd")
-const HEAD_PORTRAIT := 48
+const HEAD_PORTRAIT := 56
 ## 342 B3：这一局的材料倾向（[MaterialBias]），每次换图 / 重取种子都是无倾向
 ## 作者 11-28：这一局给的几种（[method GameFlow.bias_offers]，同一个种子开局算出来一样）、挑了哪一种（空 = 都不选）
 var _bias_offers: Array[StringName] = []
@@ -276,13 +276,13 @@ const STAT_GAP := 10
 const TILE_MAX_W := 180.0
 const ENTRY_GAP := 6
 ## 255：角色卡几行之间（原 14；卡多了两行，收一点才装得进三样全有的角色）
-const CARD_SEP := 10
+const CARD_SEP := 6
 const ENTRY_TAIL_SIZE := 12
 ## 选人页 B：名单木键高（字号在 [constant UiTheme.BUTTON_SETUP_CHAR]）
 const CHAR_KEY_H := 56.0
 ## 选人页 B：生命 / 耐力 / 耐力回复 / 体力的火漆
 ## 报告 428 第 4 条：角色横条头上特性徽记的边长
-const HEAD_BADGE := 20.0
+const HEAD_BADGE := 24.0
 const STAT_SEALS: Array[String] = ["seal_hp", "seal_vigor", "seal_stamina", "seal_vitality"]
 ## 255：没解锁的角色在左栏压到 60%
 const LOCKED_ALPHA := 0.6
@@ -853,12 +853,12 @@ func _fill_character_head() -> void:
 	if ch == null:
 		return
 	s.add_child(PortraitSlot.new(HEAD_PORTRAIT, Nameplate.character_face(ch.id)))
-	var col := _vbox(-6)     # 字行自带上下留白：收紧，横条头不比原来高
+	var col := _vbox(-4)     # 字行自带上下留白：收紧，横条头正好 HEAD_H
 	col.name = "HeadCol"
 	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	s.add_child(col)
-	var n := UiTheme.make_label(Names.of(ch), 20, UiTheme.INK)
+	var n := UiTheme.make_label(Names.of(ch), 22, UiTheme.INK)
 	n.name = "HeadText"
 	col.add_child(n)
 	# 报告 428 第 4 条（作者 12-03 选 A）：名字下面一排特性徽记（技能图标），停上去出效果；不写句子
@@ -2737,7 +2737,7 @@ func _rebuild_card() -> void:
 	var tw := minf(TILE_MAX_W, floorf((inner - STAT_GAP * (caps.size() - 1)) / maxf(1.0, caps.size())))
 	for cap in caps:
 		var tile := CapTile.new().setup(cap[0], cap[1], cap[2])
-		UiTheme.panel_margins(tile, UiTheme.PANEL_HOME_PLAQUE_SMALL, 16, 12, 16, 16)     # 选人页 B：小木牌底；补充一：说明行不显示，放整块悬停
+		UiTheme.panel_margins(tile, UiTheme.PANEL_HOME_PLAQUE_SMALL, 16, 10, 16, 14)     # 选人页 B：小木牌底；补充一：说明行不显示，放整块悬停
 		tile.caption_label.visible = false
 		tile.tooltip_text = String(cap[2])
 		tile.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -2794,7 +2794,7 @@ func _fit_card() -> void:
 func _entry_row(icon: EntryIcon, title: String, text: String, tail: String, iron: bool) -> HBoxContainer:
 	var row := _hbox(12)
 	row.add_child(icon)
-	var col := _vbox(2)
+	var col := _vbox(-4)     # 字行自带上下留白：收紧，横条头正好 HEAD_H
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(col)
 	var name_ := UiTheme.make_variant_label(title, UiTheme.LABEL_FLAW_NAME if iron else UiTheme.LABEL_SKILL_NAME)

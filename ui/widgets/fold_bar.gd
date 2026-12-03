@@ -6,10 +6,10 @@ extends MarginContainer
 
 signal toggled(open: bool)
 
-const HEAD_H := 64.0
+const HEAD_H := 76.0     # 作者 12-03：折叠横条加高（原 64），上下多留些地方
 const ARROW := 22.0
 ## 木牌头与展开内容之间
-const BODY_GAP := 6
+const BODY_GAP := 4
 
 var id: StringName = &""
 var head: PanelContainer = null
