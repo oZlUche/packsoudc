@@ -1,0 +1,6 @@
+QC1146 [new_cold] f1 屏 MAIN_MENU（3899 ms）
+QC1146 [new_cold] f1 主菜单出来了；键：["新的游戏", "百科", "设置"]
+QC1146 [new_cold] f4 点「新的游戏」（主菜单出来后第 3 帧；后台预读还在做：false）
+QC1146 [new_cold] f5 屏 EVENT（5376 ms）
+QC1146 [new_cold] f244 点了 240 帧后：屏 EVENT；预读还在做 false；从点击到现在 8562 ms；最长一帧 1360 ms
+QC1146 [new_cold] f604 完；最后的屏 EVENT
