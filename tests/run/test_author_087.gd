@@ -88,7 +88,7 @@ static func run_glossary(t: TestCase) -> void:
 	var ktext := String(kf["text"])
 	var kplain := Glossary.strip_bbcode(ktext)
 	t.check(kplain.contains("耐力4 每次"), "武器写着每次出手消耗的耐力：%s" % kplain.replace("\n", " / "))
-	t.check(not ktext.contains("冷却") and not ktext.contains("DPS"), "170：不再写冷却与 DPS（武器句已含频率与伤害）")
+	t.check(ktext.contains("冷却") and not ktext.contains("DPS"), "170：战斗栏显示冷却和中文伤害标签")
 	var knames: Array[String] = []
 	for term in (kf["terms"] as Dictionary).values():
 		knames.append(String(term["name"]))

@@ -1,5 +1,5 @@
 ## 170（作者定）：道具悬浮窗 —— 深底白字、版式 A（头 / 正文 / 脚注分块）、名字粗体、说明斜体、行内图标；定稿（2026-10-14）：只有名字和稀有度名描边，字号各大一号；
-## 武器写「战斗」小节（417：伤害 / 周期 / 耐力 / 每秒伤害），不写冷却 / 格数；十字军之王式的固定悬浮窗（钉住、关键词开子窗）。
+## 武器写「战斗」小节（417：伤害 / 冷却 / 耐力 / 每秒伤害），不写格数；十字军之王式的固定悬浮窗（钉住、关键词开子窗）。
 extends RefCounted
 
 
@@ -10,7 +10,7 @@ static func _db() -> ItemDatabase:
 
 
 static func run_item_layout(t: TestCase) -> void:
-	t.begin("170 · 道具说明分块：名字粗体 19 在最前、副行稀有度 · 标签、说明斜体；战斗小节；脚注金币与秤砣图标；只有名字和稀有度名描边；关键词是 url")
+	t.begin("170 · 道具说明分块：名字粗体在最前、副行稀有度 · 标签、说明斜体；战斗小节；脚注金币与秤砣图标；只有名字和稀有度名描边；关键词是 url")
 	var db := _db()
 	var knife := ItemInstance.create(db.get_def(&"knife"))
 	var full := ItemTooltip.describe_full(knife)
@@ -19,23 +19,21 @@ static func run_item_layout(t: TestCase) -> void:
 	var foot := String(full["foot"])
 	t.check(head.begins_with("[outline_size="), "头从名字开始（名字描边）")
 	t.check(head.contains("[font_size=%d][b]" % ItemTooltip.NAME_SIZE) and head.contains(Names.of_item(knife)), "名字粗体 %d" % ItemTooltip.NAME_SIZE)
-	t.eq([ItemTooltip.NAME_SIZE, ItemTooltip.SUB_SIZE, ItemTooltip.DESC_SIZE, ItemTooltip.BODY_SIZE, ItemTooltip.FOOT_SIZE], [20, 14, 15, 16, 14], "定稿字号：名字 20、副行 14、说明 15、正文 16、脚注 14")
+	t.eq([ItemTooltip.NAME_SIZE, ItemTooltip.SUB_SIZE, ItemTooltip.DESC_SIZE, ItemTooltip.BODY_SIZE, ItemTooltip.FOOT_SIZE], [24, 18, 16, 20, 18], "字号层级：名字、分类、背景、正文、脚注")
 	t.eq(HoverTip.MAX_WIDTH, 360.0, "定稿宽 360")
 	var name_at := head.find(Names.of_item(knife))
 	var rarity_at := head.find(ItemTooltip.rarity_name(knife.def.rarity))
 	t.check(name_at >= 0 and rarity_at > name_at, "名字 → 副行（稀有度）")
-	if Names.description_of(knife.def) != "":
-		t.check(head.contains("[i]"), "说明是斜体")
-	# 417（作者 11-28 选 B）：武器句换成「战斗」小节 —— 伤害 / 周期 / 耐力（每次）/ 每秒伤害，两列
+	# 417（作者 11-28 选 B）：武器句换成「战斗」小节 —— 伤害 / 冷却 / 耐力（每次）/ 每秒伤害，两列
 	var fight := Glossary.strip_bbcode(String(full.get("fight", "")))
-	for word in ["伤害", "周期", "秒", "耐力", "每次", "每秒伤害"]:
+	for word in ["伤害", "冷却", "秒", "耐力", "每次", "每秒伤害"]:
 		t.check(fight.contains(word), "战斗小节有「%s」（%s）" % [word, fight])
 	t.check(String(full.get("fight", "")).contains("[table=2]"), "战斗小节是两列")
 	t.check(Glossary.strip_bbcode(String(full.get("fight_title", ""))) == "战斗", "小节标题「战斗」")
 	t.check(not Glossary.strip_bbcode(body).contains("秒造成"), "正文不再写武器句")
 	t.check(full.get("shape_def", null) == knife.def, "头部画这件的形状")
 	var all := Glossary.strip_bbcode(String(full["text"]))
-	for word in ["冷却", "DPS", "格　", " 格"]:
+	for word in ["周期", "DPS", "格　", " 格"]:
 		t.check(not all.contains(word), "不写「%s」" % word.strip_edges())
 	t.eq(foot.count("[img="), 2, "脚注两个图标（金币、秤砣）")
 	t.check(foot.contains("coin.png") and foot.contains("weight.png"), "金币与秤砣")
@@ -44,8 +42,11 @@ static func run_item_layout(t: TestCase) -> void:
 	t.check(body == "" or body.begins_with("[font_size=%d][color=@tip_fg]" % ItemTooltip.BODY_SIZE), "正文白（tip_fg）")
 	t.check(foot.contains("[color=@tip_meta]"), "脚注 tip_meta")
 	t.check(head.contains("[url=term:tag:weapon][img=%d]" % ItemTooltip.TAG_ICON_SIZE), "193 补充三：副行的标签是图标，链到词条")
-	if Names.description_of(knife.def) != "":
-		t.check(head.contains("[i][color=@tip_desc]"), "说明 tip_desc")
+	var described := knife.def.duplicate() as ItemDef
+	described.description = "旧铁铸成。"
+	var with_desc := ItemTooltip.describe_full(ItemInstance.create(described))
+	t.check(not String(with_desc.head).contains(described.description) and String(with_desc.body).contains("[i][color=@tip_desc]" + described.description), "背景说明排在头部之后")
+	t.check(String(with_desc.text).find(described.description) > String(with_desc.text).find(String(with_desc.fight)), "先读战斗数据，再读背景说明")
 
 
 static func run_keywords(t: TestCase) -> void:

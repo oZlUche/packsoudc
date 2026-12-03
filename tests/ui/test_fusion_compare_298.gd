@@ -15,7 +15,11 @@ static func run_fusion_line(t: TestCase) -> void:
 	t.check(ItemTooltip.fusions_line(stone).contains("[url=item:knife]"), "磨刀石那边也写（搭档是刀）")
 	t.eq(ItemTooltip.fusions_line(c.items.get_def(&"smoked_fish")), "", "熏鱼拼不了：空（310：伤药有了拼接配方）")
 	var body := String(ItemTooltip.describe_full(ItemInstance.create(knife)).get("body", ""))
-	var fi := body.find(UiText.t("tip.fuses_to").split("%")[0])
+	var rows := line.split("\n")
+	t.check(rows.size() > 2 and rows[0].ends_with(UiText.t("tip.fuses_to")), "标题独立，匕首有多条配方")
+	for row in rows.slice(1):
+		t.check(row.count("[url=item:") == 1 and row.count("[url=recipe:") == 1, "每条只列一个搭档和一个产物")
+	var fi := body.find(UiText.t("tip.fuses_to"))
 	t.check(fi >= 0, "刀的悬浮窗里有「可拼为」")
 	var full := ItemTooltip.recipe_full(&"fuse_quenched_dagger")
 	t.check(String(full.get("head", "")).contains(Names.of(c.items.get_def(&"quenched_dagger"))), "拼接配方子窗：头是出件")

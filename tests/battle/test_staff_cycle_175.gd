@@ -152,7 +152,7 @@ static func run_estimate_and_text(t: TestCase) -> void:
 
 	var alone := Staff._staff_board(db, &"", &"")
 	var alone_text := Glossary.strip_bbcode(ItemTooltip.describe(alone["staff"], alone["board"]))
-	t.check(alone_text.contains("物理") and alone_text.contains("周期") and alone_text.contains("每秒伤害") and alone_text.contains("装载槽"), "空杖（417）：战斗小节写物理伤害、周期、每秒伤害，正文写装载槽（%s）" % alone_text)
+	t.check(alone_text.contains("物理") and alone_text.contains("冷却") and alone_text.contains("每秒伤害") and alone_text.contains("装载槽"), "空杖（417）：战斗小节写物理伤害、冷却、每秒伤害，正文写装载槽（%s）" % alone_text)
 	var one := Staff._staff_board(db, &"fire_crystal", &"")
 	var one_text := Glossary.strip_bbcode(ItemTooltip.describe(one["staff"], one["board"]))
 	t.check(one_text.contains("装载一颗：每") and one_text.contains("点火焰伤害，并施加 1 层灼伤") and not one_text.contains("颗间"), "一颗：装载一颗：每 Z 秒造成 Y 点火焰伤害，并施加 1 层灼伤（%s）" % one_text)
