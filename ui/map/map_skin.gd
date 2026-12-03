@@ -10,12 +10,53 @@ const DEFAULT := &"ruins"
 const SAFE_DEFAULT := Rect2(0.1, 0.14, 0.8, 0.72)
 ## 底图目录（测试指到别处）
 static var root := "res://assets/maps/"
+## 203：[method warm] 起的后台读取里，还没被 [method texture] 拿走的那几张的路径
+static var _warming: PackedStringArray = []
+
+
+## 203（作者选 A：选定地图时在后台读底图）：把这张底图和它的装饰层在后台线程读起来，进图时 [method texture] 直接拿
+## （没读完就等剩下的那一点）。一次只留一张图的：换了别的图、给空 id，先前读好没人拿的放掉
+static func warm(id: StringName) -> void:
+	var want: PackedStringArray = []
+	if String(id) != "":
+		for p in [root + String(id) + ".png", root + String(id) + "_deco.png"]:
+			if ResourceLoader.exists(p, "Texture2D"):
+				want.append(p)
+	var keep: PackedStringArray = []
+	for p in _warming:
+		if want.has(p) or ResourceLoader.load_threaded_get_status(p) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			keep.append(p)     # 还读着的不等它：留在单子上，下回再收
+		else:
+			ResourceLoader.load_threaded_get(p)
+	for p in want:
+		if not keep.has(p) and not ResourceLoader.has_cached(p) and ResourceLoader.load_threaded_request(p) == OK:
+			keep.append(p)
+	_warming = keep
+
+
+## 203：后台还有没读完的底图
+static func warming() -> bool:
+	for p in _warming:
+		if ResourceLoader.load_threaded_get_status(p) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return true
+	return false
+
+
+## 203：后台读的都收掉（读着的等它读完）。退出游戏前调
+static func drop_warm() -> void:
+	for p in _warming:
+		ResourceLoader.load_threaded_get(p)
+	_warming = []
 
 
 static func texture(id: StringName) -> Texture2D:
 	if String(id) == "":
 		return null
 	var path := root + String(id) + ".png"
+	var at := _warming.find(path)
+	if at >= 0:
+		_warming.remove_at(at)
+		return ResourceLoader.load_threaded_get(path) as Texture2D
 	if not ResourceLoader.exists(path) and not FileAccess.file_exists(path):
 		return null
 	return EventImage.load_texture(path)

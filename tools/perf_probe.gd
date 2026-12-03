@@ -4,7 +4,7 @@
 ## 按「屏」分段汇总，并给每一次同步调用（选事件选项、开战）计时 —— 主线程被挡多久就是玩家感受到的「无响应」。
 ##
 ##     xvfb-run -a -s "-screen 0 1600x1000x24" godot --path . --rendering-driver opengl3 \
-##         --script res://tools/perf_probe.gd -- <输出.csv> [局数=1]
+##         --script res://tools/perf_probe.gd -- <输出.csv> [局数=1] [bench] [cold]
 ##
 ## 不能 --headless：空渲染驱动不画东西，纹理显存与绘制调用都是 0。
 ## 输出：每帧一行 CSV（给画图 / 事后分析），结束时在标准输出打一张按屏汇总的表。
@@ -14,6 +14,9 @@
 ## - 存盘：局内 / 局外 / 设置三种存档的序列化加写文件；
 ## - 建控件：导演换屏那一段（造屏、进树、open）里扣掉上面两样剩下的，屏里为了显示做的计算也在这儿；
 ## - 派生数据：其余，也就是换屏之外的流程逻辑（生成地图、发开局物资、记账）。
+##
+## 确认处 203：游戏在主菜单亮起来后会在后台预读各屏脚本和下一张图的底图。探针等它做完再点「新的游戏」（像玩家看一眼菜单再点），
+## 并报出后台用了多久；参数里带 `cold` 就关掉预读，量没有预读时的停顿作对照。
 extends CliTool
 
 const GAME := "res://ui/game/game.tscn"
@@ -37,6 +40,8 @@ class LoadTimer extends ResourceFormatLoader:
 	var _hint := ""
 
 	func _recognize_path(path: String, type: StringName) -> bool:
+		if OS.get_thread_caller_id() != OS.get_main_thread_id():
+			return false     # 203：后台线程上的预读不挡画面，不算进停顿（这里的状态也只给主线程用）
 		if not armed or _busy or path.get_extension() == "gd":
 			return false
 		_hint = String(type)
@@ -106,6 +111,9 @@ var _hooked_views: Dictionary = {}
 var _last_delta_ms := 0.0
 ## -- bench：第一场回放不照常播，逐条计时 _apply，再按帧量各种刷新的成本
 var _bench := false
+## 203：后台预读从导演进树到做完用了多久（毫秒）；-1 = 还没做完 / 关着
+var _preload_ms := -1.0
+var _boot_usec := 0
 var _bench_done := false
 var _bench_step := -1
 var _bench_frame := 0
@@ -121,6 +129,8 @@ func run() -> void:
 	if args.size() > 1:
 		_runs_wanted = maxi(1, int(args[1]))
 	_bench = args.has("bench")
+	if args.has("cold"):
+		GameDirector.preloads_allowed = false
 	_csv = FileAccess.open(_out_path, FileAccess.WRITE)
 	if _csv == null:
 		push_error("写不了 " + _out_path)
@@ -184,6 +194,7 @@ func _boot() -> void:
 	root.add_child(_game)
 	current_scene = _game
 	_stall("导演 _ready（装内容）", t0)
+	_boot_usec = Time.get_ticks_usec()
 	_flow = _game.flow
 	_begin_phase("BOOT")
 	# 428 第 7 条：导演换屏的那一段夹在两个记号中间 —— 先摘下它的接线，再按「记号、导演、记号」的顺序接回去
@@ -219,6 +230,12 @@ func _act(screen: int) -> bool:
 				_report("跑完 %d 局" % _runs_done)
 				finish(0)
 				return true
+			if _game.preloading():
+				return false
+			if _preload_ms < 0.0 and GameDirector.preloads_allowed:
+				_preload_ms = (Time.get_ticks_usec() - _boot_usec) / 1000.0
+				_screen_frames = 0     # 做完了再像人一样看一眼
+				return false
 			_after_fight = false
 			_split("新的游戏（开局）", _runs_done + 1, func() -> void: _flow.start_new_game())
 		GameFlow.Screen.EVENT:
@@ -634,6 +651,10 @@ func _report_splits() -> void:
 			total += us
 			cells += " %8.1f" % (us / 1000.0)
 		print("  %8.1f%s  %s" % [total / 1000.0, cells, sp["tag"]])
+	if not GameDirector.preloads_allowed:
+		print("  后台预读：关着（cold）")
+	elif _preload_ms >= 0.0:
+		print("  后台预读：导演进树后 %.0f 毫秒做完（后台线程，不挡画面；主菜单那一屏最长的一帧见上表）" % _preload_ms)
 	if _order_bad:
 		print("  !! 换屏的记号没把导演夹在中间：「建控件」和「派生数据」这两段不可信")
 	print("")
