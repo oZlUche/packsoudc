@@ -438,11 +438,11 @@ class TipWindow extends PanelContainer:
 
 	# 固定四角，沿每条边平铺完整的纹样，中央留给正文。
 	const FRAME_TILES := [
-		preload("res://assets/ui/tip/frame_iron.svg"),
-		preload("res://assets/ui/tip/frame_leather.svg"),
-		preload("res://assets/ui/tip/frame_tessera.svg"),
-		preload("res://assets/ui/tip/frame_meander.svg"),
-		preload("res://assets/ui/tip/frame_laurel.svg"),
+		preload("res://assets/ui/tip/frame_iron.png"),
+		preload("res://assets/ui/tip/frame_leather.png"),
+		preload("res://assets/ui/tip/frame_tessera.png"),
+		preload("res://assets/ui/tip/frame_meander.png"),
+		preload("res://assets/ui/tip/frame_laurel.png"),
 		preload("res://assets/ui/tip/frame_solar.png"),
 	]
 
