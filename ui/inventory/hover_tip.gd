@@ -60,86 +60,17 @@ const CODEX_META := "codex:"
 static var codex_page: Callable = Callable()
 static var open_codex: Callable = Callable()
 
-## 417（作者 11-28 选 B）：头部左边的形状小格 —— 深石板底，道具占的格画格线，装载 / 装填格画黄铜虚线小格 + 小菱形，道具图压在上面
-class TipShape extends Control:
-	const MAX_CELL := 16.0
-	const MAX_SIDE := 72.0
-	const PAD := 6.0
-	const BRASS := Color("c9a04e")
-	const CELL_BG := Color("2b2722")
-	const CELL_LINE := Color("6d6450")
-	var def: ItemDef = null
-	var cell := MAX_CELL
-	var origin := Vector2i.ZERO
-
-	func _init() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func set_def(d: ItemDef) -> void:
-		def = d if d != null and d.shape != null else null
-		visible = def != null
-		if def == null:
-			custom_minimum_size = Vector2.ZERO
-			return
-		var all: Array[Vector2i] = def.shape.cells_rotated(0).duplicate()
-		all.append_array(_loads())
-		var lo := Vector2i(1 << 20, 1 << 20)
-		var hi := Vector2i(-(1 << 20), -(1 << 20))
-		for c in all:
-			lo = Vector2i(mini(lo.x, c.x), mini(lo.y, c.y))
-			hi = Vector2i(maxi(hi.x, c.x), maxi(hi.y, c.y))
-		origin = lo
-		var span := Vector2(hi - lo + Vector2i.ONE)
-		cell = minf(MAX_CELL, MAX_SIDE / maxf(span.x, span.y))
-		custom_minimum_size = span * cell + Vector2.ONE * PAD * 2.0
-		queue_redraw()
-
-	func _loads() -> Array[Vector2i]:
-		var out: Array[Vector2i] = []
-		if def != null and def.adjacency != null:
-			out.append_array(def.adjacency.load_cells)
-		return out
-
-	func _draw() -> void:
-		if def == null:
-			return
-		var art := UiTheme.art_cached("stone/slate")
-		if art != null:
-			var sb := StyleBoxTexture.new()
-			sb.texture = art
-			sb.set_texture_margin_all(12.0)
-			sb.set_expand_margin_all(0.0)
-			draw_style_box(sb, Rect2(Vector2.ZERO, size))
-		else:
-			draw_rect(Rect2(Vector2.ZERO, size), CELL_BG)
-		var at := Vector2.ONE * PAD - Vector2(origin) * cell
-		for c in def.shape.cells_rotated(0):
-			var r := Rect2(at + Vector2(c) * cell, Vector2.ONE * cell)
-			draw_rect(r, CELL_BG)
-			draw_rect(r, CELL_LINE, false, 1.0)
-		for c in _loads():
-			var r := Rect2(at + Vector2(c) * cell, Vector2.ONE * cell).grow(-2.0)
-			draw_rect(r, CELL_BG)
-			for side in [[r.position, Vector2(r.end.x, r.position.y)], [Vector2(r.end.x, r.position.y), r.end], [r.end, Vector2(r.position.x, r.end.y)], [Vector2(r.position.x, r.end.y), r.position]]:
-				draw_dashed_line(side[0], side[1], BRASS, 1.0, 2.0)
-			var m := r.get_center()
-			var k := cell * 0.18
-			draw_polyline(PackedVector2Array([m + Vector2(0, -k), m + Vector2(k, 0), m + Vector2(0, k), m + Vector2(-k, 0), m + Vector2(0, -k)]), BRASS, 1.0)
-		ItemPainter.draw_art(self, def, 0, at, cell)
-
-
 ## 一扇悬浮窗（主窗或子窗）：头 / 分隔线 / 正文 / 虚线 / 脚注（只写文字时只有正文），外框上画钉住进度与钉子
 class TipWindow extends PanelContainer:
 	var depth := 0
 	var head: RichTextLabel
 	var sep: ColorRect
 	var body: RichTextLabel
-	## 417（作者 11-28 选 B）：武器的「战斗」小节（带字虚线 + 两列行），在分隔线下、正文前；头部左边画这件的棋盘形状
+	## 417（作者 11-28 选 B）：武器的「战斗」小节（带字虚线 + 两列行），在分隔线下、正文前
 	var fight_dash: HBoxContainer
 	var fight_title: RichTextLabel
 	var fight_body: RichTextLabel
 	var head_row: HBoxContainer
-	var shape: TipShape
 	## 作者 11-27（71）：食材的「下锅」小节 —— 和赐福小节同样的带字虚线 + 两列行，在正文前面；没有就藏
 	var pot_dash: HBoxContainer
 	var pot_title: RichTextLabel
@@ -194,10 +125,6 @@ class TipWindow extends PanelContainer:
 		head_row = UiTheme.hbox(10)
 		head_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(head_row)
-		shape = TipShape.new()
-		shape.visible = false
-		shape.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		head_row.add_child(shape)
 		head = _rich(width)
 		head_row.add_child(head)
 		sep = ColorRect.new()
@@ -279,7 +206,6 @@ class TipWindow extends PanelContainer:
 		pot_body.visible = false
 		fight_dash.visible = false
 		fight_body.visible = false
-		shape.set_def(null)
 
 	func _rich(width: float) -> RichTextLabel:
 		var r := UiTheme.rich_block(width, UiTheme.RICH_SMALL_SIZE + 1)     # 悬浮窗整体比小字大一号（作者 10-21）
@@ -299,8 +225,7 @@ class TipWindow extends PanelContainer:
 	var full_width := 0.0
 
 	func set_width(w: float) -> void:
-		var shape_w := shape.custom_minimum_size.x + 10.0 if shape.visible else 0.0     # 417：头部左边的形状小格
-		head.custom_minimum_size.x = w - (HoverTip.FAV_MARGIN if fav >= 0 else 0.0) - shape_w     # 265：名字行右边给丝带让 48
+		head.custom_minimum_size.x = w - (HoverTip.FAV_MARGIN if fav >= 0 else 0.0)     # 265：名字行右边给丝带让 48
 		fight_dash.custom_minimum_size.x = w
 		fight_body.custom_minimum_size.x = w
 		body.custom_minimum_size.x = w
@@ -367,7 +292,6 @@ class TipWindow extends PanelContainer:
 	## 170：道具说明分块
 	func set_item(full: Dictionary) -> void:
 		item_mode = true
-		shape.set_def(full.get("shape_def", null) as ItemDef)     # 417：先定形状小格，宽度要扣掉它
 		var body_bb := String(full.get("body", ""))
 		has_recipe = body_bb.contains("[url=" + ItemTooltip.RECIPE_META) or body_bb.contains("[url=" + ItemTooltip.ITEM_META)     # 298：道具词也算
 		set_width(full_width)
