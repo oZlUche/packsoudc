@@ -70,6 +70,8 @@ static func frame_result_v2(t: TestCase, root: Window) -> void:
 	var slab := screen.find_child("ScreenSlab", true, false) as PanelContainer
 	var box := slab.get_theme_stylebox("panel") if slab != null else null
 	t.check(box is SlabStyle and (box as SlabStyle).edge.texture == UiTheme.art_cached("slab_edge_plain"), "板边换 slab_edge_plain（没有顶上那道刻线）")
+	t.check(slab != null and slab.anchor_left == 0.0 and slab.anchor_top == 0.0 and slab.anchor_right == 1.0 and slab.anchor_bottom == 1.0,
+		"作者 2026-12-03：结算屏的大理石板铺满整屏，四周不露底色")
 	var ledger: LedgerView = screen.ledger()
 	t.eq(ledger.size, Vector2(864, 576), "账单 864 × 576")
 	t.eq(Vector2(ledger.offset_left, ledger.offset_top), Vector2(368, 210) - Vector2(800, 500), "账单摆在 368, 210")
