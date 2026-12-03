@@ -97,6 +97,7 @@ class TipWindow extends PanelContainer:
 	## 子窗：是父窗的哪个关键词开的
 	var origin_term := ""
 	var item_mode := false
+	var frame_rarity := -1
 	## 286：正文里有配方词 / 道具词（「可拼为」那一行）—— 没钉住时鼠标从源挪进窗里不收、接着走钉住进度
 	var has_recipe := false
 	## 265：右上角收藏丝带 —— -1 = 不画（不是道具窗 / 没有局外状态），0 = 没收藏，1 = 收藏了（[method set_fav]）
@@ -292,6 +293,8 @@ class TipWindow extends PanelContainer:
 	## 170：道具说明分块
 	func set_item(full: Dictionary) -> void:
 		item_mode = true
+		frame_rarity = clampi(int(full.get("rarity", -1)), -1, ItemTooltip.RARITY_NAMES.size() - 1)
+		queue_redraw()
 		var body_bb := String(full.get("body", ""))
 		has_recipe = body_bb.contains("[url=" + ItemTooltip.RECIPE_META) or body_bb.contains("[url=" + ItemTooltip.ITEM_META)     # 298：道具词也算
 		set_width(full_width)
@@ -424,12 +427,34 @@ class TipWindow extends PanelContainer:
 		# UI 审查：石纹底的实测亮度使稀有蓝/绿正文不足 4.5:1。保留外框，正文用稳定深底。
 		draw_rect(Rect2(Vector2.ONE * 4.0, size - Vector2.ONE * 8.0), UiPalette.PANEL)
 		var r := Rect2(Vector2.ONE, size - Vector2.ONE * 2.0)
+		if item_mode and frame_rarity >= 0:
+			_draw_rarity_frame(r)
 		if not pinned:
 			var p := HoverTip.pin_progress(dwell)
 			if p > 0.0:
 				draw_polyline(HoverTip.ring_points(r, p), HoverTip.RING_COLOR, HoverTip.RING_WIDTH)
 		if fav >= 0:
 			_draw_fav()
+
+	# 同档共用轮廓。沿四边排纹，所有笔画都落在面板原有的边带内。
+	func _draw_rarity_frame(rect: Rect2) -> void:
+		var tint := UiPalette.rarity_color(frame_rarity)
+		draw_rect(rect, tint.darkened(0.35), false, 1.0)
+		if frame_rarity == 0:
+			return
+		var corners := [rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]
+		for i in range(4):
+			var start: Vector2 = corners[i]
+			var end: Vector2 = corners[(i + 1) % 4]
+			var along := start.direction_to(end)
+			var inward := along.rotated(PI / 2)
+			var inset := inward * 2.0
+			var cap := minf(4.0 + frame_rarity * 3.0, start.distance_to(end) * 0.18)
+			draw_line(start + along * 3.0 + inset, start + along * cap + inset, tint)
+			draw_line(end - along * cap + inset, end - along * 3.0 + inset, tint)
+			for j in range(frame_rarity - 1):
+				var center := start.lerp(end, float(j + 1) / frame_rarity)
+				draw_polyline(PackedVector2Array([center - along * 4.0, center + inward * 3.0, center + along * 4.0]), tint, 1.0)
 
 	## 265（UI替换美术 定稿 final2）：丝带只画贴图底部 L 长那一截（像从杆后面放下来），乘暗色；收藏了钉一颗金星；最后画压在上框上的铜杆
 	func _draw_fav() -> void:
