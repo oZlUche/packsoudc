@@ -8,6 +8,12 @@
 ##
 ## 不能 --headless：空渲染驱动不画东西，纹理显存与绘制调用都是 0。
 ## 输出：每帧一行 CSV（给画图 / 事后分析），结束时在标准输出打一张按屏汇总的表。
+##
+## 报告 428 第 7 条：「新的游戏」和「结算看完（回基地）」这两次切屏另外分四段记（[PerfMark]），加起来等于这一次的合计：
+## - 读资源：第一次从盘上读进来的贴图、音效、数据（[LoadTimer]），加各屏、各件顶栏小件的脚本（游戏里读它们的地方有记号）；
+## - 存盘：局内 / 局外 / 设置三种存档的序列化加写文件；
+## - 建控件：导演换屏那一段（造屏、进树、open）里扣掉上面两样剩下的，屏里为了显示做的计算也在这儿；
+## - 派生数据：其余，也就是换屏之外的流程逻辑（生成地图、发开局物资、记账）。
 extends CliTool
 
 const GAME := "res://ui/game/game.tscn"
@@ -20,8 +26,62 @@ const MAX_FRAMES := 60000
 ## 回放看完（继续旗出来了）再等一秒（真实时间），让结算动效走完
 const AFTER_VERDICT_SEC := 1.0
 
+## 报告 428 第 7 条：排在引擎自带加载器前面的计时器。接到一次真加载（缓存里没有才会问到加载器）就自己让开、
+## 让引擎照常读一遍，只记这一次用了多久；读的时候连带读的依赖算在同一次里。
+## 脚本（.gd）不接：它得走引擎自己的脚本缓存，这里转手会让已经在用的脚本重编一遍
+class LoadTimer extends ResourceFormatLoader:
+	var armed := false
+	## 每次真加载：[毫秒, 路径]
+	var loads: Array = []
+	var _busy := false
+	var _hint := ""
+
+	func _recognize_path(path: String, type: StringName) -> bool:
+		if not armed or _busy or path.get_extension() == "gd":
+			return false
+		_hint = String(type)
+		return true
+
+	func _exists(path: String) -> bool:
+		_busy = true
+		var found := ResourceLoader.exists(path, _hint)
+		_busy = false
+		return found
+
+	func _load(path: String, original_path: String, _use_sub_threads: bool, cache_mode: int) -> Variant:
+		if cache_mode != ResourceLoader.CACHE_MODE_REUSE:
+			return ERR_UNAVAILABLE     # 调用方自己要绕开缓存的不插手，引擎接着问它自带的加载器
+		var from := original_path if original_path != "" else path
+		_busy = true
+		PerfMark.begin()
+		var t0 := Time.get_ticks_usec()
+		# 这条路径的加载任务正挂在引擎手里，再按缓存的路子读同一条会被当成循环引用，所以这一遍绕开缓存读
+		var res := ResourceLoader.load(from, _hint, ResourceLoader.CACHE_MODE_IGNORE)
+		loads.append([(Time.get_ticks_usec() - t0) / 1000.0, from])
+		PerfMark.end(PerfMark.LOAD)
+		_busy = false
+		if res == null:
+			return ERR_CANT_OPEN
+		# 绕开缓存读出来的只记了路径、没登记进缓存：先清掉路径再登记一次，不然同一张图下次还得真读一遍
+		res.resource_path = ""
+		res.take_over_path(from)
+		return res
+
+
+const BUILD := &"build"
+const DERIVE := &"derive"
+## 分段表的列：段名、表头
+const SEGMENTS := [[PerfMark.LOAD, "读资源"], [DERIVE, "派生数据"], [BUILD, "建控件"], [PerfMark.SAVE, "存盘"]]
+## 每次切屏列出最慢的几项加载
+const SLOW_LOADS := 5
+
 var _game: Node = null
 var _flow: GameFlow = null
+var _loader := LoadTimer.new()
+## 量过的切屏：{tag, spent（段 → 微秒）, n_loads、loads_ms（计时器接到的真加载几次、一共多久）, loads（最慢的几项 [毫秒, 路径]）}
+var _splits: Array[Dictionary] = []
+## 换屏的两个记号没把导演夹在中间（信号的先后变了）：建控件那一段不可信
+var _order_bad := false
 var _out_path := "user://perf_probe.csv"
 var _csv: FileAccess = null
 var _runs_wanted := 1
@@ -126,6 +186,17 @@ func _boot() -> void:
 	_stall("导演 _ready（装内容）", t0)
 	_flow = _game.flow
 	_begin_phase("BOOT")
+	# 428 第 7 条：导演换屏的那一段夹在两个记号中间 —— 先摘下它的接线，再按「记号、导演、记号」的顺序接回去
+	ResourceLoader.add_resource_format_loader(_loader, true)
+	var before := func(_s: int, _p: Dictionary) -> void: PerfMark.begin()
+	var after := func(_s: int, _p: Dictionary) -> void: PerfMark.end(BUILD)
+	var director: Callable = _game._on_screen_changed
+	_flow.screen_changed.disconnect(director)
+	_flow.screen_changed.connect(before)
+	_flow.screen_changed.connect(director)
+	_flow.screen_changed.connect(after)
+	var order: Array = _flow.screen_changed.get_connections().map(func(c: Dictionary) -> Callable: return c["callable"])
+	_order_bad = not (order.find(before) < order.find(director) and order.find(director) < order.find(after))
 
 
 #region 自动走
@@ -149,9 +220,7 @@ func _act(screen: int) -> bool:
 				finish(0)
 				return true
 			_after_fight = false
-			var t0 := Time.get_ticks_usec()
-			_flow.start_new_game()
-			_stall("新的游戏（开局）", t0)
+			_split("新的游戏（开局）", _runs_done + 1, func() -> void: _flow.start_new_game())
 		GameFlow.Screen.EVENT:
 			_act_event()
 		GameFlow.Screen.SEARCH:
@@ -175,7 +244,7 @@ func _act(screen: int) -> bool:
 			_act_map(run_)
 		GameFlow.Screen.RESULT:
 			_runs_done += 1
-			_timed("结算看完", func() -> void: _flow.finish_result())
+			_split("结算看完（回基地）", _runs_done, func() -> void: _flow.finish_result())
 		GameFlow.Screen.META:
 			_timed("回主菜单", func() -> void: _flow.to_main_menu())
 		GameFlow.Screen.SHOP:
@@ -440,6 +509,26 @@ func _timed(tag: String, f: Callable) -> void:
 	_stall(tag, t0)
 
 
+## 428 第 7 条：和 [method _timed] 一样记一次同步调用，另外把它分成四段（[constant SEGMENTS]）；[param run_no] 第几局
+func _split(tag: String, run_no: int, f: Callable) -> void:
+	_loader.loads = []
+	_loader.armed = true
+	PerfMark.reset(true)
+	PerfMark.begin()
+	var t0 := Time.get_ticks_usec()
+	f.call()
+	PerfMark.end(DERIVE)
+	_stall(tag, t0)
+	var loads := _loader.loads
+	loads.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) > float(b[0]))
+	var loads_ms := 0.0
+	for row in loads:
+		loads_ms += float(row[0])
+	_splits.append({"tag": "第 %d 局 %s" % [run_no, tag], "spent": PerfMark.spent, "n_loads": loads.size(), "loads_ms": loads_ms, "loads": loads.slice(0, SLOW_LOADS)})
+	_loader.armed = false
+	PerfMark.reset(false)
+
+
 func _stall(tag: String, t0: int) -> void:
 	var ms := (Time.get_ticks_usec() - t0) / 1000.0
 	_stalls.append([tag, ms, _phase])
@@ -520,7 +609,38 @@ func _report(why: String) -> void:
 	for i in mini(25, _stalls.size()):
 		var s: Array = _stalls[i]
 		print("  %8.1f ms  %-20s %s" % [s[1], s[2], s[0]])
+	_report_splits()
 	if _csv != null:
 		_csv.close()
 	_cleanup()
+
+
+## 428 第 7 条：量过的切屏各一行，四段相加 = 合计；下面是每次切屏里最慢的几项加载
+func _report_splits() -> void:
+	if _splits.is_empty():
+		return
+	print("")
+	print("切屏分段（毫秒，四段相加 = 合计）：")
+	var head := "  %8s" % "合计"
+	for seg in SEGMENTS:
+		head += " %8s" % seg[1]
+	print(head + "  切屏")
+	for sp in _splits:
+		var spent: Dictionary = sp["spent"]
+		var total := 0
+		var cells := ""
+		for seg in SEGMENTS:
+			var us := int(spent.get(seg[0], 0))
+			total += us
+			cells += " %8.1f" % (us / 1000.0)
+		print("  %8.1f%s  %s" % [total / 1000.0, cells, sp["tag"]])
+	if _order_bad:
+		print("  !! 换屏的记号没把导演夹在中间：「建控件」和「派生数据」这两段不可信")
+	print("")
+	print("读资源的细目（脚本 = 各屏、顶栏小件、地图布局第一次用到时读进来并编译，只有合计；其余每次切屏列最慢的 %d 项）：" % SLOW_LOADS)
+	for sp in _splits:
+		print("  %s：脚本 %.1f ms，其余 %d 次 %.1f ms" % [sp["tag"],
+			int((sp["spent"] as Dictionary).get(PerfMark.LOAD, 0)) / 1000.0 - float(sp["loads_ms"]), sp["n_loads"], sp["loads_ms"]])
+		for row in sp["loads"]:
+			print("    %8.1f ms  %s" % [row[0], row[1]])
 #endregion
