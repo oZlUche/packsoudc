@@ -49,14 +49,14 @@ static func frame_three_screens_and_bars(t: TestCase, root: Window) -> void:
 	var ch_bar: FoldBar = setup.bar(setup.BAR_CHARACTER)
 	t.check(ch_bar != null and ch_bar.visible and not ch_bar.open, "角色横条在、默认折叠")
 	t.check(not setup.bar(setup.BAR_MEAL).visible and not setup.bar(setup.BAR_FAITH).visible, "食堂没开、万神院没到：只有角色一条")
-	var head := ch_bar.summary.get_node_or_null(^"HeadText") as Label
+	var head := ch_bar.summary.find_child("HeadText", true, false) as Label
 	t.check(head != null and head.text == Names.of(setup.character()), "折叠时写角色名（%s）" % [head.text if head != null else ""])
 	t.eq(ch_bar.summary.find_children("*", "PortraitSlot", true, false).size(), 1, "和头像")
 	t.check(not setup._char_row.is_visible_in_tree(), "三栏收着")
 	ch_bar.press()
 	t.check(ch_bar.open and setup._char_row.is_visible_in_tree(), "点头展开：角色列表、角色卡、棋盘预览")
 	setup.choose_character(1 if setup._characters.size() > 1 else 0)
-	t.eq((ch_bar.summary.get_node(^"HeadText") as Label).text, Names.of(setup.character()), "换了角色，头上的名字跟着变")
+	t.eq((ch_bar.summary.find_child("HeadText", true, false) as Label).text, Names.of(setup.character()), "换了角色，头上的名字跟着变")
 	ch_bar.press()
 	t.check(not ch_bar.open and not setup._char_row.is_visible_in_tree(), "再点收起")
 	t.eq(Bare.audit(setup._pages[0], "setup383"), [] as Array[String], "第一屏不裸字")

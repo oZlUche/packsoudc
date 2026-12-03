@@ -153,6 +153,15 @@ var earth_stones: Dictionary = {}:
 		if earth_stones != v:
 			earth_stones = v
 			queue_redraw()
+## 报告 428 第 3 条（作者 12-03 选 A）：容器里已经亮出来、拾取后能和背包里某件合成的（uid → 悬浮窗那一行「拾取后可与 X 合成」）：
+## 右上角一枚淡色小锤（容器屏设；首次合成教学照旧等真拾取了才说）
+var pickup_fuse: Dictionary = {}:
+	set(v):
+		if pickup_fuse != v:
+			pickup_fuse = v
+			queue_redraw()
+const PICKUP_FUSE_ALPHA := 0.55
+const PICKUP_FUSE_SIDE := 0.36
 var fuse_hot := -1:
 	set(v):
 		fuse_hot = v
@@ -828,6 +837,7 @@ func _draw() -> void:
 	if not framed and not grounded:
 		draw_rect(Rect2(Vector2.ZERO, grid_px), COLOR_BORDER, false, 2.0)
 	_draw_fuse_marks()
+	_draw_pickup_fuse()
 	_draw_doom()
 	_draw_bag_outline(_hover_bag())
 	_draw_selection()     # 402
@@ -841,6 +851,21 @@ func _draw_fuse_marks() -> void:
 		var it := inventory.get_item(int(uid))
 		if it != null:
 			draw_fuse_mark(self, item_rect(it.uid), cell_px, int(uid) == fuse_hot)
+
+
+## 报告 428 第 3 条：拾取后能合的那几件右上角一枚淡色小锤
+func _draw_pickup_fuse() -> void:
+	if select_mode or inventory == null or pickup_fuse.is_empty():
+		return
+	var tex := UiTheme.art_cached(FUSE_ART)
+	if tex == null:
+		return
+	for uid in pickup_fuse:
+		if inventory.get_item(int(uid)) == null or fuse_marks.has(uid):
+			continue
+		var box := item_rect(int(uid))
+		var side := maxf(18.0, cell_px * PICKUP_FUSE_SIDE)
+		draw_texture_rect(tex, Rect2(Vector2(box.end.x - side - 2.0, box.position.y + 2.0), Vector2.ONE * side), false, Color(1, 1, 1, PICKUP_FUSE_ALPHA))
 
 
 ## 玉石俱焚要消耗的那件：红框 + 右下角「消耗」

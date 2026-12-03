@@ -142,7 +142,7 @@ static func role_chip(role: StringName) -> String:
 	return "[img=%d]%s[/img][url=term:earth_%s][color=#%s][b]%s[/b][/color][/url]" % [ROLE_ICON_SIZE, ROLE_ICON % role, role, color.to_html(false), UiText.t("tip.role_%s" % role)]
 
 
-static func describe_full(inst: ItemInstance, board: GridInventory = null, role: StringName = &"", stone_line: String = "") -> Dictionary:
+static func describe_full(inst: ItemInstance, board: GridInventory = null, role: StringName = &"", stone_line: String = "", note: String = "") -> Dictionary:
 	if inst == null or inst.def == null:
 		return {"head": "", "body": "", "foot": "", "set": "", "text": "", "terms": {}}
 	var def := inst.def
@@ -181,6 +181,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			lines.append(UiText.t("tip.gap") + s)
 	if stone_line != "":     # 419（作者 11-30）：基石给的那份加成写在正文第一行，基石的颜色
 		lines.append("[color=#%s]%s[/color]" % [EarthHeaven.ROLE_COLORS[EarthHeaven.STONE].lightened(0.45).to_html(false), stone_line])
+	if note != "":     # 报告 428 第 3 条：容器里「拾取后可与 X 合成」
+		lines.append("[color=@dim]%s[/color]" % note)
 	for ab in def.keepsake_abilities:     # 信物代表的能力（望远镜 → 节点浮窗）：说明留给作者，能力写成生成行
 		if UiText.TEXT.has("tip.ability_%s" % ab):
 			lines.append(UiText.t("tip.ability_%s" % ab))
