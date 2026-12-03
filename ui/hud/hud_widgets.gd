@@ -40,7 +40,10 @@ static func has(id: StringName) -> bool:
 static func create(id: StringName) -> HudWidget:
 	if not KINDS.has(id):
 		return null
-	var w := (load(KINDS[id]) as GDScript).new() as HudWidget
+	PerfMark.begin()
+	var script := load(KINDS[id]) as GDScript
+	PerfMark.end(PerfMark.LOAD)
+	var w := script.new() as HudWidget
 	w.id = id
 	w.name = "Hud_" + String(id)
 	return w

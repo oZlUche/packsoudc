@@ -23,7 +23,9 @@ const LAYOUTS := {
 static func for_graph(graph: MapGraph) -> MapLayout:
 	if graph == null or not LAYOUTS.has(graph.layout_kind):
 		return null
+	PerfMark.begin()
 	var script := load(LAYOUTS[graph.layout_kind]) as GDScript
+	PerfMark.end(PerfMark.LOAD)
 	return script.new() as MapLayout if script != null else null
 
 
