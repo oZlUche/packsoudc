@@ -443,7 +443,7 @@ class TipWindow extends PanelContainer:
 		preload("res://assets/ui/tip/frame_tessera.svg"),
 		preload("res://assets/ui/tip/frame_meander.svg"),
 		preload("res://assets/ui/tip/frame_laurel.svg"),
-		preload("res://assets/ui/tip/frame_solar.svg"),
+		preload("res://assets/ui/tip/frame_solar.png"),
 	]
 
 	func _draw_rarity_frame(rect: Rect2) -> void:
