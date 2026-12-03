@@ -618,7 +618,9 @@ static func script_for(screen: int, payload: Dictionary = {}) -> String:
 
 
 func _make(screen: int, payload: Dictionary = {}) -> GameScreen:
+	PerfMark.begin()
 	var script := load(script_for(screen, payload)) as GDScript
+	PerfMark.end(PerfMark.LOAD)
 	var s: GameScreen = script.new()
 	s.screen = screen
 	s.flow = flow
