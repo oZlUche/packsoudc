@@ -70,6 +70,13 @@ class TipWindow extends PanelContainer:
 	var fight_dash: HBoxContainer
 	var fight_title: RichTextLabel
 	var fight_body: RichTextLabel
+	var honor_box: PanelContainer
+	var honor_icon: RichTextLabel
+	var honor_heading: RichTextLabel
+	var honor_progress: ProgressBar
+	var honor_remaining: RichTextLabel
+	var honor_route := ""
+	var plain_body := ""
 	var pinned_fight: Callable
 	var head_row: HBoxContainer
 	## 作者 11-27（71）：食材的「下锅」小节 —— 和赐福小节同样的带字虚线 + 两列行，在正文前面；没有就藏
@@ -146,6 +153,30 @@ class TipWindow extends PanelContainer:
 		col.add_child(pot_dash)
 		pot_body = _rich(width)
 		col.add_child(pot_body)
+		honor_box = PanelContainer.new()
+		honor_box.theme_type_variation = UiTheme.PANEL_HONOR
+		col.add_child(honor_box)
+		var honor_row := UiTheme.hbox(6)
+		honor_box.add_child(honor_row)
+		honor_icon = _rich(HoverTip.scaled(66))
+		honor_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		honor_row.add_child(honor_icon)
+		var progress_column := UiTheme.vbox(3)
+		progress_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		progress_column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		honor_row.add_child(progress_column)
+		honor_heading = _rich(0)
+		progress_column.add_child(honor_heading)
+		honor_progress = ProgressBar.new()
+		honor_progress.show_percentage = false
+		honor_progress.max_value = 1.0
+		honor_progress.step = 0.001
+		honor_progress.custom_minimum_size.y = 5
+		honor_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		honor_progress.theme_type_variation = UiTheme.BAR_HONOR
+		progress_column.add_child(honor_progress)
+		honor_remaining = _rich(0)
+		progress_column.add_child(honor_remaining)
 		body = _rich(width)
 		col.add_child(body)
 		faith_dash = titled_dash(width)
@@ -208,7 +239,15 @@ class TipWindow extends PanelContainer:
 		row.add_child(right)
 		return row
 
+	func restore_body_height() -> void:
+		body.fit_content = true
+		body.scroll_active = false
+		body.custom_minimum_size.y = 0
+
 	func _hide_faith() -> void:
+		restore_body_height()
+		honor_box.hide()
+		honor_route = ""
 		faith_dash.visible = false
 		faith_body.visible = false
 		pot_dash.visible = false
@@ -304,8 +343,19 @@ class TipWindow extends PanelContainer:
 
 	## 170：道具说明分块
 	func set_item(full: Dictionary) -> void:
+		restore_body_height()
 		item_mode = true
 		var body_bb := String(full.get("body", ""))
+		plain_body = body_bb
+		var honor: Dictionary = full.get("honor", {})
+		honor_box.visible = not honor.is_empty()
+		honor_route = honor.get("route", "")
+		if honor_box.visible:
+			UiTheme.set_rich(honor_heading, honor.heading)
+			UiTheme.set_rich(honor_icon, honor.badge.strip_edges())
+			honor_progress.value = honor.progress
+			honor_remaining.visible = not String(honor.remaining).is_empty()
+			UiTheme.set_rich(honor_remaining, "[font_size=%d][color=@tip_meta]%s[/color][/font_size]" % [ItemTooltip.SUB_SIZE, honor.remaining])
 		var recipes := String(full.get("recipes", ""))
 		has_recipe = not recipes.is_empty() or body_bb.contains("[url=" + ItemTooltip.RECIPE_META) or body_bb.contains("[url=" + ItemTooltip.ITEM_META)     # 298：道具词也算
 		set_width(full_width)
@@ -325,7 +375,7 @@ class TipWindow extends PanelContainer:
 		pinned_fight = full.get("pinned_fight", Callable())
 		UiTheme.set_rich(fight_body, fight)
 		if pinned:
-			show_pinned_fight()
+			show_pinned_details()
 		var pot := String(full.get("pot", ""))     # 作者 11-27（71）：「下锅」小节在正文前面
 		pot_dash.visible = pot != ""
 		pot_body.visible = pot != ""
@@ -344,7 +394,9 @@ class TipWindow extends PanelContainer:
 		UiTheme.set_rich(recipe_body, recipes)
 		set_label.text = String(full.get("set", ""))
 
-	func show_pinned_fight() -> void:
+	func show_pinned_details() -> void:
+		if item_mode and not honor_route.is_empty():
+			UiTheme.set_rich(body, plain_body + "\n" + honor_route)
 		if item_mode and pinned_fight.is_valid():
 			var detail := String(pinned_fight.call())
 			if not detail.is_empty():
@@ -367,6 +419,8 @@ class TipWindow extends PanelContainer:
 		if pot_body.visible:
 			parts.append(pot_title.text)
 			parts.append(pot_body.text)
+		if honor_box.visible:
+			parts.append(honor_heading.text)
 		if body.visible:
 			parts.append(body.text)
 		if faith_body.visible:
@@ -876,6 +930,16 @@ func _refit() -> void:
 	_panel.reset_size()
 	if _panel.pinned:
 		_panel.position = at
+		if _panel.honor_box.visible:
+			var height := get_viewport_rect().size.y
+			if _panel.size.y > height and _panel.body.fit_content:
+				var available := maxf(32.0, _panel.body.size.y - (_panel.size.y - height) - 4.0)
+				_panel.body.fit_content = false
+				_panel.body.scroll_active = true
+				_panel.body.custom_minimum_size.y = available
+				_panel.reset_size()
+			var top := -global_position.y
+			_panel.position.y = clampf(at.y, top, maxf(top, top + get_viewport_rect().size.y - _panel.size.y))
 	else:
 		_place(_last_at)
 
@@ -1051,7 +1115,7 @@ func _source_alive(mouse: Vector2) -> bool:
 ## 钉住一扇窗：进度走满，右上角画钉子；主窗不再跟鼠标
 func pin(w: TipWindow) -> void:
 	if not w.pinned:
-		w.show_pinned_fight()
+		w.show_pinned_details()
 	w.pinned = true
 	w.dwell = PIN_DELAY_SEC + PIN_SEC
 	_away = 0.0

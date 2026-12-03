@@ -319,15 +319,17 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append("[color=#%s]%s[/color]" % [DIM_HEX, UiText.t("erosion.item_help")])
 	if inst.is_benched():     # 2026-10-22：标了不参战 —— 写清楚，不然读数掉下来不知道为什么
 		lines.append("[color=#%s]%s[/color]" % [DIM_HEX, UiText.t("tip.benched")])
-	if def.growth != null and def.growth.runs_on_honor():     # 256：军功牌 —— 攒了几点、各阶的增益圈
-		lines.append_array(honor_lines(inst))
-	elif def.growth != null:     # 207：生长 —— 现在第几阶、再几步、各阶加什么、扎根没有
+	var honor := {}
+	if def.growth != null and def.growth.runs_on_honor():
+		honor = honor_card(inst)
+		lines.append(honor.summary)
+	elif def.growth != null:
 		var gst := faith_status()
 		lines.append_array(growth_lines(inst, board, not gst.is_empty() and not faith_lit(def, gst)))
 	var adj := GrowthProfile.adjacency_of(inst)     # 256：军功牌的增益跟着阶走
 	if adj != null and not wild:
 		var g := AdjacencyText.grant(adj)
-		if g != "":
+		if g != "" and honor.is_empty():
 			lines.append("%s[color=@grant]%s[/color]" % [icon("grant"), g])
 		var rv := AdjacencyText.receive(adj)
 		if rv != "":
@@ -403,8 +405,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	var recipe_title := ""
 	if not recipes.is_empty():
 		recipe_title = "[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [SUB_SIZE, POT_TITLE, UiText.t("tip.fuses_to")]
-	var text := head + "\n" + (fight_head + "\n" + fight_bb + "\n" if fight_bb != "" else "") + (pot_head + "\n" + pot + "\n" if pot != "" else "") + (body + "\n" if body != "" else "") + (faith_title + "\n" + faith + "\n" if faith != "" else "") + (recipe_title + "\n" + recipes + "\n" if recipes != "" else "") + foot + (UiText.t("tip.set") % set_name if set_name != "" else "")
-	return {"head": head, "fight_title": fight_head, "fight": fight_bb, "pinned_fight": pinned_fight, "pot_title": pot_head, "pot": pot, "body": body, "faith_title": faith_title, "faith": faith, "recipe_title": recipe_title, "recipes": recipes, "foot": foot, "set": set_name, "text": text, "terms": terms}
+	var text := head + "\n" + (String(honor.heading) + "\n" if not honor.is_empty() else "") + (fight_head + "\n" + fight_bb + "\n" if fight_bb != "" else "") + (pot_head + "\n" + pot + "\n" if pot != "" else "") + (body + "\n" if body != "" else "") + (faith_title + "\n" + faith + "\n" if faith != "" else "") + (recipe_title + "\n" + recipes + "\n" if recipes != "" else "") + foot + (UiText.t("tip.set") % set_name if set_name != "" else "")
+	return {"head": head, "honor": honor, "fight_title": fight_head, "fight": fight_bb, "pinned_fight": pinned_fight, "pot_title": pot_head, "pot": pot, "body": body, "faith_title": faith_title, "faith": faith, "recipe_title": recipe_title, "recipes": recipes, "foot": foot, "set": set_name, "text": text, "terms": terms}
 
 
 ## 257：赐福小节 —— 每条加成一行两列（左：生效条件 `@faith`；右：加成 `@val`）（作者 2026-11-30 删了信物，信物脚注随之删掉）。
@@ -1227,24 +1229,61 @@ static func growth_lines(inst: ItemInstance, board: GridInventory = null, dorman
 	return out
 
 
-## 256：军功牌那几行 —— 「金 · 军功 9 / 15」，然后从铜起每阶一行（几点到、几格、牌边的武器得什么；到了的亮）
-static func honor_lines(inst: ItemInstance) -> Array[String]:
-	var out: Array[String] = []
-	var g := inst.def.growth
-	var stage := GrowthProfile.stage_of(inst)
-	var nxt := GrowthProfile.next_stage(inst)
-	var head := UiText.t("tip.honor") % [GrowthProfile.stage_name(inst), GrowthProfile.honor_of(inst)]
-	out.append(head + (UiText.t("tip.honor_next") % nxt.after if nxt != null else UiText.t("tip.honor_done")))
-	out.append(UiText.t("tip.honor_gain") % [g.honor_for(&""), g.honor_for(&"elite"), g.honor_for(&"core")])     # 说明留给作者：怎么攒军功写成生成行
-	var base := inst.def.adjacency
-	for i in g.stages.size() + 1:
-		var adj := g.stages[i - 1].adjacency_over(base) if i > 0 else base
-		var what := AdjacencyText.grant(adj)
-		var name := g.stages[i - 1].name_in() if i > 0 else Names.pick(g.stage0_names, g.stage0_name)
-		var line := UiText.t("tip.honor_stage") % [name, g.stages[i - 1].after if i > 0 else 0,
-			adj.grant_cells.size() if adj != null else 0, what if what != "" else UiText.t("tip.none_paren")]
-		out.append("[color=@grant]%s[/color]" % line if i == stage else "[color=#%s]%s[/color]" % [DIM_HEX, line])
-	return out
+## 当前进度和下一阶收益跟随实例；升阶路线由固定浮窗展开。
+static func honor_card(inst: ItemInstance) -> Dictionary:
+	var growth := inst.def.growth
+	var rank := GrowthProfile.stage_of(inst)
+	var points := GrowthProfile.honor_of(inst)
+	var next := GrowthProfile.next_stage(inst)
+	var name := GrowthProfile.stage_name(inst)
+	var current := GrowthProfile.adjacency_of(inst)
+	var target := next.adjacency_over(inst.def.adjacency) if next != null else current
+	var start := growth.stages[rank - 1].after if rank > 0 else 0
+	var heading := UiText.t("tip.honor") % [name, points]
+	heading += UiText.t("tip.honor_next") % next.after if next != null else UiText.t("tip.honor_done")
+	var area := UiText.t("tip.honor_cells") % target.grant_cells.size()
+	if next != null and rank > 0 and current.grant_cells.size() != target.grant_cells.size():
+		area = "%d → %s" % [current.grant_cells.size(), area]
+	var rows := [[UiText.t("tip.honor_range"), area]]
+	for mod in target.grant_mods:
+		var label := Glossary.stat_name(mod.stat)
+		if mod.stat == BattleStats.DAMAGE:
+			label = UiText.t("tip.honor_weapon_damage")
+		elif mod.stat == BattleStats.HASTE:
+			label = UiText.t("tip.attack_speed")
+		elif mod.stat == BattleStats.STAMINA_COST:
+			label = UiText.t("tip.f_stamina")
+		var value := Glossary.mod_text(mod).trim_prefix(Glossary.stat_name(mod.stat)).strip_edges()
+		if next != null:
+			for old in current.grant_mods:
+				if old.stat == mod.stat and old.mode == mod.mode and old.amount != mod.amount:
+					value = Glossary.mod_text(old).trim_prefix(Glossary.stat_name(old.stat)).strip_edges() + " → " + value
+					break
+		rows.append([label, "[color=#aaca91]%s[/color]" % value])
+	var title := UiText.t("tip.honor_upcoming") % next.name_in() if next != null else UiText.t("tip.honor_final")
+	var benefit_widths: Array[int] = [150, Glossary.TIP_WIDTH - Glossary.COL_SLACK - 150]
+	var summary := "[center][color=%s]%s[/color][/center]%s" % [POT_TITLE, title, Glossary.columns(rows, benefit_widths)]
+	summary += "\n[font_size=%d]%s[/font_size]" % [SUB_SIZE, UiText.t("tip.honor_gain_short") % [growth.honor_for(&""), growth.honor_for(&"elite"), growth.honor_for(&"core")]]
+	var route_rows := [[UiText.t("tip.honor_rank"), UiText.t("tip.honor_threshold"), UiText.t("tip.honor_range")]]
+	for i in growth.stages.size() + 1:
+		var st := growth.stages[i - 1] if i > 0 else null
+		var adj := st.adjacency_over(inst.def.adjacency) if st != null else inst.def.adjacency
+		var rank_name := st.name_in() if st != null else Names.pick(growth.stage0_names, growth.stage0_name)
+		if i == rank:
+			rank_name += " · " + UiText.t("tip.honor_current")
+		route_rows.append([honor_badge(inst, i, 19) + rank_name, str(st.after if st != null else 0), UiText.t("tip.honor_cells") % adj.grant_cells.size()])
+	var route := "[center][font_size=%d][color=%s]%s[/color][/font_size][/center]" % [SUB_SIZE, POT_TITLE, UiText.t("tip.honor_route")]
+	var widths: Array[int] = [135, 80, Glossary.TIP_WIDTH - Glossary.COL_SLACK - 215]
+	route += "[font_size=%d]%s[/font_size]" % [SUB_SIZE, Glossary.columns(route_rows, widths)]
+	return {"heading": "[font_size=%d][b]%s[/b][/font_size]" % [SUB_SIZE, heading], "badge": honor_badge(inst, rank, 62), "summary": summary, "route": route,
+		"progress": clampf(float(points - start) / maxi(1, next.after - start), 0.0, 1.0) if next != null else 1.0,
+		"remaining": UiText.t("tip.honor_remaining") % [maxi(0, next.after - points), next.name_in()] if next != null else ""}
+
+
+static func honor_badge(inst: ItemInstance, rank: int, size: int) -> String:
+	var suffix := "@s%d" % rank if rank > 0 else ""
+	var path := "res://assets/items/%s%s.png" % [inst.def.id, suffix]
+	return "[img=%d]%s[/img] " % [size, path] if ResourceLoader.exists(path) else ""
 
 
 ## 这条规则每次出手花多少耐力（面板数或属性值）
