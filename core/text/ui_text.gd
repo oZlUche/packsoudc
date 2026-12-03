@@ -402,7 +402,7 @@ const TEXT := {
 	"tip.effect": {"zh": "效果：%s", "en": "Effect: %s"},
 	"tip.broken_feed": {"zh": "（破碎：不再供给）", "en": " (broken: no longer feeds)"},
 	"tip.benched": {"zh": "不参战：这一场不算它（右键可改回）", "en": "Sitting this one out: not counted in this fight (right-click to undo)"},
-	"tip.foot": {"zh": "%s%d　%s%d", "en": "%s%d   %s%d"},
+	"tip.foot": {"zh": "%s %d　%s %d", "en": "%s %d   %s %d"},
 	"tip.set": {"zh": "　套装：%s", "en": "   Set: %s"},
 	"tip.weapon": {"zh": "每 [b]%s[/b] 秒造成 [b]%s[/b] 点%s", "en": "Every [b]%s[/b]s, deals [b]%s[/b] %s"},
 	"tip.weapon_multi": {"zh": "每 [b]%s[/b] 秒攻击 [b]%d[/b] 次，每次造成 [b]%s[/b] 点%s", "en": "Every [b]%s[/b]s, strikes [b]%d[/b] times, each dealing [b]%s[/b] %s"},

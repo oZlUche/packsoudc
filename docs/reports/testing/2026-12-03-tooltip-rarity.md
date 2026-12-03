@@ -55,3 +55,9 @@ Godot 4.6.3，OpenGL Compatibility，1600 × 1000，中文、中档字号。打�
 [逐窗原尺寸拼图](evidence/2026-12-03-inscriptions/six-tiers.png) · [普通全屏](evidence/2026-12-03-inscriptions/common.webp) · [优良全屏](evidence/2026-12-03-inscriptions/uncommon.webp) · [稀有全屏](evidence/2026-12-03-inscriptions/rare.webp) · [史诗全屏](evidence/2026-12-03-inscriptions/epic.webp) · [传说全屏](evidence/2026-12-03-inscriptions/legendary.webp) · [神话全屏](evidence/2026-12-03-inscriptions/mythic.webp)
 
 运行 `godot --headless -s tests/run_tests.gd -- tooltip`，5 个套件、532 项断言通过，包括铭牌更新、标题只显示一次，以及切换到词条窗时收起铭牌。测试器退出时记录资源未释放日志；图形驱动报告垂直同步与缓存提示，六张视口图均已保存。本轮视觉核对限中文中档集市场景。
+
+## 透明外轮廓、收藏旗和叠币 / 砝码
+
+同一散货摊、中文中档、1600 × 1000 视口重新截取六档。普通与史诗改用参考原画的陶肩、陶足、浅石斜面与折返纹端部；各档将边框外的像素留透。右侧收藏铜杆位于铭牌下缘内侧。道具浮窗的货币、负重改为叠币、带环砝码，集市价签也使用叠币。[普通和史诗原尺寸实截](evidence/2026-12-03-inscriptions/clay-marble.png) · [六档实截](evidence/2026-12-03-inscriptions/six-tiers.png)
+
+运行浮窗测试（过滤词 tooltip）及收藏测试（favorites_265），分别通过 532 和 52 项断言。复测确认透明角不接收点击、收藏点击区在框内，固定后仍可从货物移入说明。测试器仍记录此前已有的存档负向用例、其他脚本类型日志和退出资源清理提示。截图运行正常。未走查其他字号、语言及所有使用图标的页面。

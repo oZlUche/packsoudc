@@ -34,13 +34,13 @@ const MAX_DEPTH := 3
 ## 钉住进度线：2 px 黄铜色
 const RING_WIDTH := 2.0
 const RING_COLOR := Color("d4a84f")
-## 265 收藏丝带（UI替换美术 final2，作者 17:20 定稿；设计像素、窗坐标）：铜杆 44 × 10 在 (宽 − 58, −3)；丝带宽 30、中线 宽 − 36、从 y 2 往下；
+## 收藏丝带以铭牌下缘为纵向原点，铜杆和点击区共用右侧内缩量。
 ## 放下的长度：没收藏 15、停上去 19、收藏了 46（拉下时过头到 50 弹回）；金星 22，中心在丝带底往上 21；名字行右边让 48
 const FAV_ROD := Vector2(44, 10)
-const FAV_ROD_RIGHT := 58.0
+const FAV_ROD_RIGHT := 68.0
 const FAV_ROD_Y := -3.0
 const FAV_W := 30.0
-const FAV_CX := 36.0
+const FAV_CX := 46.0
 const FAV_TOP := 2.0
 const FAV_RIBBON_LEN := 50.0
 const FAV_LEN_OFF := 15.0
@@ -276,6 +276,7 @@ class TipWindow extends PanelContainer:
 	## 185：状态说明 —— 名字行 / 分隔线 / 效果（[method Glossary.buff_tip_parts]）
 	func set_status(head_bb: String, body_bb: String) -> void:
 		item_mode = false
+		remove_theme_stylebox_override("panel")
 		title_inset.hide()
 		set_fav(-1)
 		clear_actions()
@@ -291,6 +292,7 @@ class TipWindow extends PanelContainer:
 	## 只写一段文字（地图上的点、子窗）
 	func set_text(bbcode: String) -> void:
 		item_mode = false
+		remove_theme_stylebox_override("panel")
 		title_inset.hide()
 		has_recipe = false
 		set_fav(-1)
@@ -307,6 +309,19 @@ class TipWindow extends PanelContainer:
 	func set_item(full: Dictionary) -> void:
 		item_mode = true
 		frame_rarity = clampi(int(full.get("rarity", -1)), -1, ItemTooltip.RARITY_NAMES.size() - 1)
+		if frame_rarity >= 0:
+			var clear := StyleBoxEmpty.new()
+			clear.set_content_margin_all(20)
+			clear.content_margin_bottom = 24
+			clear.content_margin_top = 2
+			if frame_rarity == 0:
+				clear.content_margin_left = 26
+				clear.content_margin_right = 26
+			add_theme_stylebox_override("panel", clear)
+			title_inset.custom_minimum_size.y = maxf(0, frame.CUTS[frame_rarity].w - clear.content_margin_top - 3)
+			nameplate.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		else:
+			remove_theme_stylebox_override("panel")
 		queue_redraw()
 		var body_bb := String(full.get("body", ""))
 		has_recipe = body_bb.contains("[url=" + ItemTooltip.RECIPE_META) or body_bb.contains("[url=" + ItemTooltip.ITEM_META)     # 298：道具词也算
@@ -417,7 +432,7 @@ class TipWindow extends PanelContainer:
 
 	## 点得着丝带的地方（窗坐标）：杆下面 44 宽、丝带长 + 6 高，至少 24
 	func fav_rect() -> Rect2:
-		return Rect2(size.x - HoverTip.FAV_ROD_RIGHT, 0.0, HoverTip.FAV_ROD.x, maxf(fav_len + 6.0, HoverTip.FAV_HIT_MIN_H))
+		return Rect2(size.x - HoverTip.FAV_ROD_RIGHT, _flag_y(), HoverTip.FAV_ROD.x, maxf(fav_len + 6.0, HoverTip.FAV_HIT_MIN_H))
 
 	func _gui_input(event: InputEvent) -> void:
 		if fav < 0:
@@ -446,80 +461,68 @@ class TipWindow extends PanelContainer:
 	## 钉住进度（顺时针沿外框）与收藏丝带（作者 17:18：钉住后的小钉不是按钮，不画了）
 	func _draw() -> void:
 		# UI 审查：石纹底的实测亮度使稀有蓝/绿正文不足 4.5:1。保留外框，正文用稳定深底。
-		var inset := 0.0 if item_mode and frame_rarity >= 0 else 4.0
-		draw_rect(Rect2(Vector2.ONE * inset, size - Vector2.ONE * inset * 2.0), UiPalette.PANEL)
 		var r := Rect2(Vector2.ONE, size - Vector2.ONE * 2.0)
-		if item_mode and frame_rarity >= 0:
-			_draw_rarity_frame(r)
+		var shaped := item_mode and frame_rarity >= 0
+		if shaped:
+			_update_frame()
+			frame.draw(self)
+		else:
+			draw_rect(r.grow(-3), UiPalette.PANEL)
 		if not pinned:
 			var p := HoverTip.pin_progress(dwell)
 			if p > 0.0:
-				draw_polyline(HoverTip.ring_points(r, p), HoverTip.RING_COLOR, HoverTip.RING_WIDTH)
+				var points := HoverTip.path_progress(frame.outline, p) if shaped else HoverTip.ring_points(r, p)
+				if points.size() > 1:
+					draw_polyline(points, HoverTip.RING_COLOR, HoverTip.RING_WIDTH)
 		if fav >= 0:
 			_draw_fav()
 
-	# 2× 图集依次存放角、横边、铭牌接头、铭牌中段、侧边、底角、底边。
-	const FRAME_TILES := [
-		preload("res://assets/ui/tip/inscriptions/clay.png"),
-		preload("res://assets/ui/tip/inscriptions/hide.png"),
-		preload("res://assets/ui/tip/inscriptions/mosaic.png"),
-		preload("res://assets/ui/tip/inscriptions/marble.png"),
-		preload("res://assets/ui/tip/inscriptions/laurel.png"),
-		preload("res://assets/ui/tip/inscriptions/ribbon.png"),
-	]
+	var frame := preload("res://ui/inventory/inscription_frame.gd").new()
+	var _frame_layout_key := Vector4(-1, -1, -1, -1)
+	var _frame_title_bottom := -1.0
 
-	func _draw_rarity_frame(rect: Rect2) -> void:
-		var texture: Texture2D = FRAME_TILES[frame_rarity]
-		var header_h := title_inset.position.y + col.position.y + title_inset.size.y + 3.0
-		var text_w := float(nameplate.get_content_width()) if title_inset.visible else 0.0
-		var half := rect.size.x * 0.5
-		var face := clampf(text_w * 0.5 + 6.0, 12.0, half - 54.0)
-		var shoulder := minf(46.0, half - face - 12.0)
-		header_h = maxf(header_h, 24.0)
-		for mirror in [false, true]:
-			var origin := rect.position if not mirror else Vector2(rect.end.x, rect.position.y)
-			draw_set_transform(origin, 0.0, Vector2(-1 if mirror else 1, 1))
-			var join := half - face - shoulder
-			_frame_piece(texture, Rect2(0, 0, 20, 42), Rect2(0, 0, 12, header_h))
-			_frame_tiles(texture, Rect2(20, 0, 36, 42), Rect2(12, 0, join - 12, header_h), true)
-			_frame_piece(texture, Rect2(56, 0, 52, 42), Rect2(join, 0, shoulder, header_h))
-			_frame_piece(texture, Rect2(108, 0, 4, 42), Rect2(half - face, 0, face + 0.1, header_h))
-			var bottom := rect.size.y - 12
-			_frame_tiles(texture, Rect2(0, 42, 12, 30), Rect2(0, header_h, 9, bottom - header_h), false)
-			_frame_piece(texture, Rect2(12, 42, 20, 16), Rect2(0, bottom, 14, 12))
-			_frame_tiles(texture, Rect2(32, 42, 36, 16), Rect2(14, bottom, half - 14, 12), true)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	func _update_frame() -> void:
+		var title_width := float(nameplate.get_content_width()) if title_inset.visible else 0.0
+		var bottom := col.position.y + title_inset.position.y + title_inset.size.y + 3.0
+		var key := Vector4(size.x, size.y, title_width, frame_rarity)
+		if key != _frame_layout_key or bottom != _frame_title_bottom:
+			_frame_layout_key = key
+			_frame_title_bottom = bottom
+			frame.layout(frame_rarity, size, title_width, bottom)
 
-	func _frame_piece(texture: Texture2D, src: Rect2, dest: Rect2) -> void:
-		draw_texture_rect_region(texture, dest, Rect2(src.position * 2, src.size * 2))
+	func _has_point(point: Vector2) -> bool:
+		if not Rect2(Vector2.ZERO, size).has_point(point):
+			return false
+		if not item_mode or frame_rarity < 0:
+			return true
+		_update_frame()
+		return Geometry2D.is_point_in_polygon(point, frame.outline)
 
-	func _frame_tiles(texture: Texture2D, src: Rect2, dest: Rect2, horizontal: bool) -> void:
-		var axis := 0 if horizontal else 1
-		if dest.size[axis] <= 0:
-			return
-		var count := maxi(1, roundi(dest.size[axis] / src.size[axis]))
-		var tile := dest
-		tile.size[axis] /= count
-		for i in count:
-			tile.position[axis] = dest.position[axis] + i * tile.size[axis]
-			_frame_piece(texture, src, tile)
+	func contains_global(point: Vector2) -> bool:
+		return _has_point(get_global_transform().affine_inverse() * point)
+
+	func _flag_y() -> float:
+		if item_mode and frame_rarity >= 0:
+			_update_frame()
+			return frame.target_y[1] + 4
+		return 0.0
 
 	## 265（UI替换美术 定稿 final2）：丝带只画贴图底部 L 长那一截（像从杆后面放下来），乘暗色；收藏了钉一颗金星；最后画压在上框上的铜杆
 	func _draw_fav() -> void:
 		var cx := size.x - HoverTip.FAV_CX
 		var tint := Color.WHITE.lerp(HoverTip.FAV_DIM, fav_dim)
-		var dest := Rect2(cx - HoverTip.FAV_W * 0.5, HoverTip.FAV_TOP, HoverTip.FAV_W, fav_len)
+		var dest := Rect2(cx - HoverTip.FAV_W * 0.5, _flag_y() + HoverTip.FAV_TOP, HoverTip.FAV_W, fav_len)
 		var ribbon := UiTheme.art_cached("tip/fav_ribbon")
 		if ribbon != null:
 			var k := float(ribbon.get_height()) / HoverTip.FAV_RIBBON_LEN
 			draw_texture_rect_region(ribbon, dest, Rect2(0, ribbon.get_height() - fav_len * k, ribbon.get_width(), fav_len * k), tint)
 		if fav_star_k > 0.0:
 			var side := HoverTip.FAV_STAR * fav_star_k
-			var at := Vector2(cx, HoverTip.FAV_TOP + fav_len - HoverTip.FAV_STAR_UP)
+			var at := Vector2(cx, _flag_y() + HoverTip.FAV_TOP + fav_len - HoverTip.FAV_STAR_UP)
 			var star := UiTheme.art_cached("tip/fav_star")
 			if star != null:
 				draw_texture_rect(star, Rect2(at - Vector2.ONE * side * 0.5, Vector2.ONE * side), false)
-		var rod_r := Rect2(Vector2(size.x - HoverTip.FAV_ROD_RIGHT, HoverTip.FAV_ROD_Y), HoverTip.FAV_ROD)
+		var rod_r := Rect2(Vector2(size.x - HoverTip.FAV_ROD_RIGHT, _flag_y() + HoverTip.FAV_ROD_Y), HoverTip.FAV_ROD)
 		var rod := UiTheme.art_cached("tip/fav_rod")
 		if rod != null:
 			draw_texture_rect(rod, rod_r, false)
@@ -1029,6 +1032,7 @@ func tick(delta: float, mouse: Vector2) -> void:
 	var open := windows()
 	var inside := _on_source or (_anchor.has_area() and _anchor.has_point(mouse))     # 外框也算：异形道具凹进去那块不落空
 	for w in open:
+		# Keep the short passage from the source item to its pinned window.
 		if w.global_rect().has_point(mouse):
 			inside = true
 	if inside:
@@ -1233,7 +1237,7 @@ func click_at(global_at: Vector2) -> void:
 	if not _panel.pinned:
 		return
 	for w in windows():
-		if w.global_rect().has_point(global_at):
+		if w.contains_global(global_at):
 			return
 	hide_tip()
 
@@ -1365,11 +1369,19 @@ func _place_child(w: TipWindow, parent: TipWindow) -> void:
 
 ## 钉住进度线：从左上角起沿 [param r] 的外框顺时针走 [param p]（0..1）那么长 —— 上边、右边、下边、左边依次
 static func ring_points(r: Rect2, p: float) -> PackedVector2Array:
-	var corners := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position]
-	var total := 2.0 * (r.size.x + r.size.y)
+	var corners := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position])
+	return path_progress(corners, p)
+
+
+static func path_progress(corners: PackedVector2Array, p: float) -> PackedVector2Array:
+	if corners.is_empty():
+		return PackedVector2Array()
+	var total := 0.0
+	for i in corners.size() - 1:
+		total += corners[i].distance_to(corners[i + 1])
 	var left := clampf(p, 0.0, 1.0) * total
 	var pts := PackedVector2Array([corners[0]])
-	for i in 4:
+	for i in corners.size() - 1:
 		var a: Vector2 = corners[i]
 		var b: Vector2 = corners[i + 1]
 		var seg := a.distance_to(b)
