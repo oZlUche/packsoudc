@@ -40,7 +40,6 @@ const FAV_ROD := Vector2(44, 10)
 const FAV_ROD_RIGHT := 68.0
 const FAV_ROD_Y := -3.0
 const FAV_W := 30.0
-const FAV_CX := 46.0
 const FAV_TOP := 2.0
 const FAV_RIBBON_LEN := 50.0
 const FAV_LEN_OFF := 15.0
@@ -432,7 +431,7 @@ class TipWindow extends PanelContainer:
 
 	## 点得着丝带的地方（窗坐标）：杆下面 44 宽、丝带长 + 6 高，至少 24
 	func fav_rect() -> Rect2:
-		return Rect2(size.x - HoverTip.FAV_ROD_RIGHT, _flag_y(), HoverTip.FAV_ROD.x, maxf(fav_len + 6.0, HoverTip.FAV_HIT_MIN_H))
+		return Rect2(_rod_position(), Vector2(HoverTip.FAV_ROD.x, maxf(fav_len + 9.0, HoverTip.FAV_HIT_MIN_H)))
 
 	func _gui_input(event: InputEvent) -> void:
 		if fav < 0:
@@ -501,28 +500,30 @@ class TipWindow extends PanelContainer:
 	func contains_global(point: Vector2) -> bool:
 		return _has_point(get_global_transform().affine_inverse() * point)
 
-	func _flag_y() -> float:
+	func _rod_position() -> Vector2:
 		if item_mode and frame_rarity >= 0:
 			_update_frame()
-			return frame.target_y[1] + 4
-		return 0.0
+			return frame.rod_seat - Vector2(HoverTip.FAV_ROD.x, 0)
+		return Vector2(size.x - HoverTip.FAV_ROD_RIGHT, HoverTip.FAV_ROD_Y)
 
 	## 265（UI替换美术 定稿 final2）：丝带只画贴图底部 L 长那一截（像从杆后面放下来），乘暗色；收藏了钉一颗金星；最后画压在上框上的铜杆
 	func _draw_fav() -> void:
-		var cx := size.x - HoverTip.FAV_CX
+		var rod_at := _rod_position()
+		var cx := rod_at.x + HoverTip.FAV_ROD.x * 0.5
+		var ribbon_top := rod_at.y + HoverTip.FAV_TOP - HoverTip.FAV_ROD_Y
 		var tint := Color.WHITE.lerp(HoverTip.FAV_DIM, fav_dim)
-		var dest := Rect2(cx - HoverTip.FAV_W * 0.5, _flag_y() + HoverTip.FAV_TOP, HoverTip.FAV_W, fav_len)
+		var dest := Rect2(cx - HoverTip.FAV_W * 0.5, ribbon_top, HoverTip.FAV_W, fav_len)
 		var ribbon := UiTheme.art_cached("tip/fav_ribbon")
 		if ribbon != null:
 			var k := float(ribbon.get_height()) / HoverTip.FAV_RIBBON_LEN
 			draw_texture_rect_region(ribbon, dest, Rect2(0, ribbon.get_height() - fav_len * k, ribbon.get_width(), fav_len * k), tint)
 		if fav_star_k > 0.0:
 			var side := HoverTip.FAV_STAR * fav_star_k
-			var at := Vector2(cx, _flag_y() + HoverTip.FAV_TOP + fav_len - HoverTip.FAV_STAR_UP)
+			var at := Vector2(cx, ribbon_top + fav_len - HoverTip.FAV_STAR_UP)
 			var star := UiTheme.art_cached("tip/fav_star")
 			if star != null:
 				draw_texture_rect(star, Rect2(at - Vector2.ONE * side * 0.5, Vector2.ONE * side), false)
-		var rod_r := Rect2(Vector2(size.x - HoverTip.FAV_ROD_RIGHT, _flag_y() + HoverTip.FAV_ROD_Y), HoverTip.FAV_ROD)
+		var rod_r := Rect2(rod_at, HoverTip.FAV_ROD)
 		var rod := UiTheme.art_cached("tip/fav_rod")
 		if rod != null:
 			draw_texture_rect(rod, rod_r, false)

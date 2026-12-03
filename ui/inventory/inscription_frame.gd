@@ -16,6 +16,10 @@ const CUTS := [
 	Vector4(22, 40, 99, 37), Vector4(80, 80, 80, 52),
 	Vector4(20, 48, 131, 47), Vector4(20, 54, 125, 37),
 ]
+# Copper rod seat in source units: distance from right edge, underside of upper rail.
+const ROD_SEATS := [Vector2(17, 51), Vector2(9, 24), Vector2(9, 28),
+	Vector2(16, 49), Vector2(13, 33), Vector2(12, 25)]
+var rod_seat := Vector2.ZERO
 static var silhouettes := {}
 var texture: Texture2D
 var source_x: PackedFloat32Array
@@ -30,6 +34,8 @@ func layout(tier: int, size: Vector2, title_width: float, title_bottom: float) -
 	var cuts: Vector4 = CUTS[tier]
 	var header := maxf(cuts.w, title_bottom)
 	var scale := minf(header / cuts.w, (size.x - 12) / (2 * (cuts.x + cuts.z - cuts.y)))
+	var seat: Vector2 = ROD_SEATS[tier] * scale
+	rod_seat = Vector2(size.x - seat.x, seat.y)
 	var corner := cuts.x * scale
 	var shoulder := (cuts.z - cuts.y) * scale
 	var face := clampf(title_width / 2 + 5, 6, size.x / 2 - corner - shoulder)
