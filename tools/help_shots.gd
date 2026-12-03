@@ -23,6 +23,7 @@ var _failed := false
 
 
 func _initialize() -> void:
+	GameDirector.preloads_allowed = false
 	GameDirector.fades_allowed = false
 	_boot()
 

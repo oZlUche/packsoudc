@@ -1583,6 +1583,7 @@ func choose_chapter(i: int) -> void:
 	if _chapters.is_empty():
 		return
 	chapter_index = clampi(i, 0, _chapters.size() - 1)
+	GameDirector.warm_backdrop(chapter())     # 203：挑了这张图，底图先在后台读着
 	# 083：这一章能选的角色、能不能从仓库带东西，都跟着章节变。
 	# 161：章节在第三页才挑 —— 已经挑好的角色这一章也能用就留着（棋盘上带的东西不动），不能用才换回第一个
 	var keep := character()

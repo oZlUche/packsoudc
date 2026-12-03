@@ -45,6 +45,8 @@ const GROUND_Z := 40
 const BASE_FADE := 0.2
 ## 157：测试与截图工具关掉淡入（几百个屏幕用例的时序不变、截图不截到半透明）；正式游戏看设置
 static var fades_allowed := true
+## 203：后台预读（[method preload_scripts]、[method warm_backdrop]）。测试与截图工具关掉：用例里不留后台线程
+static var preloads_allowed := true
 
 ## 存档路径。测试在加进树之前改它，别碰玩家真正的存档
 var save_path: String = RunSave.DEFAULT_PATH
@@ -171,6 +173,8 @@ func warm_up() -> void:
 		if not is_inside_tree():
 			return
 		_warm_step(step)
+	if preloads_allowed:
+		preload_scripts()
 
 
 ## 一口气做完（测试看，不等帧）
@@ -208,6 +212,60 @@ func _warm_step(step: int) -> void:
 			if _warm != null:
 				_warm.queue_free()
 				_warm = null
+#endregion
+
+
+#region 后台预读（确认处 203，作者选 A）
+## 测速分段（v10.59）：开新局停的 1.4 秒里一秒是地图屏、状态板、事件屏的脚本头一次编译，三四百毫秒是读地图底图；
+## 结算回基地停的 0.8 秒里六七百毫秒是基地屏的脚本。主菜单亮起来之后在后台线程把各屏的脚本挨个编译掉，
+## 知道下一张图是哪张时把它的底图也在后台读起来 —— 都不占画面这条线程。
+## 玩家点得比后台快也没事：`load()` 遇到正读着的那一份就等它读完，没排到的自己读，和以前一样
+var _preload_queue: PackedStringArray = []
+## 正在后台读的那一份（一次一份：编译脚本本来就排队，多开线程不会更快）；空 = 没有
+var _preloading := ""
+## 读好的留在手里（没人拿着的脚本会被放掉，下次又得重编）
+var _preloaded: Array[Resource] = []
+
+
+## 要预读的脚本：先是开新局、继续那一下要的（地图屏、顶栏和状态板的各件、布局、事件屏、基地屏），再是其余各屏
+static func preload_paths() -> PackedStringArray:
+	var first := [SCREEN_SCRIPTS[GameFlow.Screen.MAP]] + HudWidgets.KINDS.values() + MapLayout.LAYOUTS.values() \
+		+ [SCREEN_SCRIPTS[GameFlow.Screen.EVENT], SCREEN_SCRIPTS[GameFlow.Screen.META]]
+	var out: PackedStringArray = []
+	for p in first + SCREEN_SCRIPTS.values() + [CAMP_SCRIPT]:
+		if not out.has(String(p)):
+			out.append(String(p))
+	return out
+
+
+## 开始后台预读各屏的脚本（[method warm_up] 做完那几帧后调；[method _process] 每帧看一眼、读完一份起下一份）
+func preload_scripts() -> void:
+	_preload_queue = preload_paths()
+
+
+## 后台预读还没做完（脚本，或 [method warm_backdrop] 起的底图）。测速工具等它变假再点
+func preloading() -> bool:
+	return _preloading != "" or not _preload_queue.is_empty() or MapSkin.warming()
+
+
+func _preload_step() -> void:
+	if _preloading != "":
+		if ResourceLoader.load_threaded_get_status(_preloading) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return
+		_preloaded.append(ResourceLoader.load_threaded_get(_preloading))
+		_preloading = ""
+	if not _preload_queue.is_empty():
+		var path := _preload_queue[0]
+		_preload_queue.remove_at(0)
+		if ResourceLoader.load_threaded_request(path) == OK:
+			_preloading = path
+
+
+## 「选定了地图」：把 [param chapter] 的底图在后台读起来（[method MapSkin.warm]）；null = 不知道下一张，先前读着没用上的放掉。
+## 主菜单（新玩家点「新的游戏」直接进第一张教程图）、基地（教程没通完时出战的那一张）由导演调，开局屏挑章节时由开局屏调
+static func warm_backdrop(chapter: ChapterDef) -> void:
+	if preloads_allowed:
+		MapSkin.warm(chapter.map_skin if chapter != null else &"")
 #endregion
 
 
@@ -302,6 +360,8 @@ func _try_release() -> bool:
 func _process(_delta: float) -> void:
 	if not _held_screen.is_empty():
 		_try_release()
+	if _preloading != "" or not _preload_queue.is_empty():
+		_preload_step()
 
 
 ## 走进点时等着开的那一屏（测试看）
@@ -315,6 +375,9 @@ func _show_screen(screen: int, payload: Dictionary) -> void:
 	# 128：先把地接到这一局的 storage 上（各屏开面板时要找它），换完屏再决定画不画、挪到最上面
 	ground.stash = flow.run.storage if flow.run != null else null
 	_switch_screen(screen, payload)
+	if screen == GameFlow.Screen.MAIN_MENU or screen == GameFlow.Screen.META:     # 203：下一张图定得下来就先读它的底图
+		var known := screen == GameFlow.Screen.META or not flow.profile_exists()
+		warm_backdrop(flow.new_run_target() if known else null)
 	if notices != null:
 		notices.motion = UiMotion.enabled(flow.settings)     # 设置里关了动效：告示直接开合
 		move_child(notices, -1)     # 新屏加在后面：告示层挪回去（画的先后按 z，地上随后照旧挪到最后）
@@ -398,6 +461,11 @@ func pick_up_all(uid: int) -> int:
 
 
 func _exit_tree() -> void:
+	_preload_queue.clear()     # 203：后台正读着的那一份等它读完再走（留到引擎收尾的任务和 236 的写盘任务一样会出事）
+	if _preloading != "":
+		ResourceLoader.load_threaded_get(_preloading)
+		_preloading = ""
+	MapSkin.drop_warm()
 	BattleTraceWriter.flush()     # 236 补：退出（主菜单「退出」走 quit()，不发关窗通知）前收掉工作线程上的任务，没等过的任务留到引擎收尾才放会崩
 	if flow != null and flow.run != null:
 		flow.run.dispose()     # 一局还开着就退出（关窗、局内暂停菜单退出）：这一局不解环就一直留到引擎收尾，进程在那里崩（退出码 134）
