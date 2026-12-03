@@ -60,6 +60,38 @@ static func frame_walk_through_visited(t: TestCase, root: Window) -> void:
 	view._hover_id = b
 	map._on_node_hovered(-1)
 	t.eq(view.hover_trail, [] as Array[int], "离开点：路线清掉")
+	# 作者 12-03：加粗路线沿地图上真正画出来的线走 —— 路口里的边拐过中心小点，不是两点直线
+	var rect := view.canvas_rect()
+	var pos := view._layout.positions(run.map, rect)
+	var junctions: Dictionary = view._junctions()
+	var bent := 0
+	var straight_ok := true
+	for clique in (junctions["quads"] as Array) + (junctions["tris"] as Array):
+		var center := Vector2.ZERO
+		for id in clique:
+			center += pos[int(id)]
+		center /= float((clique as Array).size())
+		for i in (clique as Array).size():
+			for k in range(i + 1, (clique as Array).size()):
+				var u := int(clique[i])
+				var w := int(clique[k])
+				if MapNavigator.edge_for_step(run.map, u, w) == null:
+					continue
+				var pts := view.trail_step_points(u, w, pos, rect)
+				if pts.size() == 3 and pts[1].is_equal_approx(center):
+					bent += 1
+				else:
+					straight_ok = false
+	for e in run.map.edges:
+		if e.is_portal() or (junctions["edge_keys"] as Dictionary).has(MapJunctions.edge_key(e.from_id, e.to_id)):
+			continue
+		if MapNavigator.edge_for_step(run.map, e.from_id, e.to_id) != e:
+			continue
+		var want := view._layout.edge_points(run.map, e, pos[e.from_id], pos[e.to_id], rect)
+		if view.trail_step_points(e.from_id, e.to_id, pos, rect) != want:
+			straight_ok = false
+	t.check(not (junctions["tris"] as Array).is_empty() or not (junctions["quads"] as Array).is_empty(), "这张图有路口（不然下面一条测不到）")
+	t.check(bent > 0 and straight_ok, "路线每一步和地图上画的线同形：路口里的边拐过中心小点（%d 条），其余和布局的连线一致" % bent)
 	var clock := run.travel.clock.total
 	t.check(map.walk_to(b), "动身了")
 	t.check(run.travel.current_id == b or flow.screen != GameFlow.Screen.MAP, "走到了，或路上弹出事停下")
