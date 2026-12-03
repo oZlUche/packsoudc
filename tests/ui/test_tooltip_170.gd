@@ -27,9 +27,10 @@ static func run_item_layout(t: TestCase) -> void:
 	# 417（作者 11-28 选 B）：武器句换成「战斗」小节 —— 伤害 / 攻击速度 / 耐力（每次）/ 每秒伤害，两列
 	var fight := Glossary.strip_bbcode(String(full.get("fight", "")))
 	t.check(fight.contains("暴击伤害") and fight.contains("160%") and not body.contains("暴击伤害"), "匕首的固有暴击倍率在战斗表内展示一次")
+	t.eq(Glossary.strip_bbcode(ItemTooltip.fight_rows({"period": 0.6})[0][1]), "1.67", "攻击速度仅显示数值")
 	var speed_row: String = ItemTooltip.fight_rows({"period": 0.5}, {"period": 0.6})[0][1]
 	t.check(speed_row.contains("[color=#ffffff]1.67[/color] [color=#aaca91]+0.33[/color]"), "攻速加成按倒数之差显示")
-	for word in ["伤害", "攻击速度", "1.67 次/秒", "耐力", "每次", "每秒伤害"]:
+	for word in ["伤害", "攻击速度", "1.67", "耐力", "每次", "每秒伤害"]:
 		t.check(fight.contains(word), "战斗小节有「%s」（%s）" % [word, fight])
 	t.check(String(full.get("fight", "")).contains("[table=2]"), "战斗小节是两列")
 	t.check(Glossary.strip_bbcode(String(full.get("fight_title", ""))) == "战斗", "小节标题「战斗」")

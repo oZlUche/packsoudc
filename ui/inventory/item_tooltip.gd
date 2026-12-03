@@ -605,7 +605,7 @@ static func fight_rows(fs: Dictionary, base: Dictionary = {}) -> Array:
 		var speed := 1.0 / float(fs.period)
 		var base_period := float(base.get("period", fs.period))
 		var base_speed := 1.0 / base_period if base_period > 0.0 else speed
-		var value := _fight_val(_num(speed, 2) + " " + UiText.t("tip.attacks_per_sec"))
+		var value := _fight_val(_num(speed, 2))
 		rows.append([_fight_key(FIGHT_ICONS["period"], "tip.attack_speed"), value + _split_value(speed, base_speed, 2)])
 	var cost := 0.0 if fs.get("free", false) else float(fs.get("stamina", 0.0))
 	if fs.get("free", false) or cost > 0.0 or float(base.get("stamina", 0.0)) > 0.0:

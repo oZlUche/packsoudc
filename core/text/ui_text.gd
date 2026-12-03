@@ -461,7 +461,6 @@ const TEXT := {
 	"tip.f_damage": {"zh": "伤害", "en": "Damage"},
 	"tip.f_true": {"zh": "其中真实伤害", "en": "of which True"},
 	"tip.attack_speed": {"zh": "攻击速度", "en": "Attack speed"},
-	"tip.attacks_per_sec": {"zh": "次/秒", "en": "/s"},
 	"tip.f_stamina": {"zh": "耐力消耗", "en": "Stamina cost"},
 	"tip.f_each": {"zh": "每次", "en": "each"},
 	"tip.f_free": {"zh": "不耗", "en": "none"},
