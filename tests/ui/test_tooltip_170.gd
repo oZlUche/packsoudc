@@ -117,6 +117,11 @@ static func frame_pin(t: TestCase, root: Window) -> void:
 	for sample in [seed, spring]:
 		tip._panel.set_item(ItemTooltip.describe_full(sample))
 		t.eq(tip._panel.frame_rarity, seed.rarity(), "同档共用边框")
+		var name := Names.of_item(sample)
+		t.check(tip._panel.title_inset.visible and tip._panel.nameplate.get_parsed_text().contains(name), "铭牌显示当前道具名")
+		t.check(not tip._panel.head.get_parsed_text().contains(name), "副行不重复道具名")
+	tip._panel.set_text("词条")
+	t.check(not tip._panel.title_inset.visible, "同一窗口切换到词条时收起铭牌")
 	tip._panel.set_item(ItemTooltip.describe_full(arrows))
 	var inside := tip._panel.global_position + tip._panel.size * 0.5
 	var outside := Vector2(5, 880)

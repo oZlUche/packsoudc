@@ -381,7 +381,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if pot != "":
 		pot = "[font_size=%d][color=@tip_fg]%s[/color][/font_size]" % [BODY_SIZE, Glossary.mark_rich(pot, found)]
 	var text := head + "\n" + (fight_head + "\n" + fight_bb + "\n" if fight_bb != "" else "") + (pot_head + "\n" + pot + "\n" if pot != "" else "") + (body + "\n" if body != "" else "") + (faith_title + "\n" + faith + "\n" if faith != "" else "") + foot + (UiText.t("tip.set") % set_name if set_name != "" else "")
-	return {"rarity": rarity, "head": head, "fight_title": fight_head, "fight": fight_bb, "pot_title": pot_head, "pot": pot, "body": body, "faith_title": faith_title, "faith": faith, "foot": foot, "set": set_name, "text": text, "terms": terms}
+	return {"rarity": rarity, "nameplate": name_line, "head": head, "fight_title": fight_head, "fight": fight_bb, "pot_title": pot_head, "pot": pot, "body": body, "faith_title": faith_title, "faith": faith, "foot": foot, "set": set_name, "text": text, "terms": terms}
 
 
 ## 257：赐福小节 —— 每条加成一行两列（左：生效条件 `@faith`；右：加成 `@val`）（作者 2026-11-30 删了信物，信物脚注随之删掉）。

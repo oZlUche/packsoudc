@@ -63,6 +63,8 @@ static var open_codex: Callable = Callable()
 ## 一扇悬浮窗（主窗或子窗）：头 / 分隔线 / 正文 / 虚线 / 脚注（只写文字时只有正文），外框上画钉住进度与钉子
 class TipWindow extends PanelContainer:
 	var depth := 0
+	var nameplate: RichTextLabel
+	var title_inset: MarginContainer
 	var head: RichTextLabel
 	var sep: ColorRect
 	var body: RichTextLabel
@@ -123,6 +125,15 @@ class TipWindow extends PanelContainer:
 		col = UiTheme.vbox(6)
 		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(col)
+		title_inset = MarginContainer.new()
+		title_inset.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for side in ["margin_left", "margin_right"]:
+			title_inset.add_theme_constant_override(side, 46)
+		col.add_child(title_inset)
+		nameplate = _rich(0)
+		title_inset.add_child(nameplate)
+		title_inset.hide()
+		nameplate.resized.connect(queue_redraw)
 		head_row = UiTheme.hbox(10)
 		head_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(head_row)
@@ -265,6 +276,7 @@ class TipWindow extends PanelContainer:
 	## 185：状态说明 —— 名字行 / 分隔线 / 效果（[method Glossary.buff_tip_parts]）
 	func set_status(head_bb: String, body_bb: String) -> void:
 		item_mode = false
+		title_inset.hide()
 		set_fav(-1)
 		clear_actions()
 		set_width(full_width)
@@ -279,6 +291,7 @@ class TipWindow extends PanelContainer:
 	## 只写一段文字（地图上的点、子窗）
 	func set_text(bbcode: String) -> void:
 		item_mode = false
+		title_inset.hide()
 		has_recipe = false
 		set_fav(-1)
 		clear_actions()
@@ -302,7 +315,13 @@ class TipWindow extends PanelContainer:
 		sep.visible = true
 		foot_sep.visible = true
 		foot_row.visible = true
-		UiTheme.set_rich(head, String(full.get("head", "")))
+		var heading := String(full.get("head", ""))
+		var title := String(full.get("nameplate", ""))
+		title_inset.visible = frame_rarity >= 0 and not title.is_empty() and heading.begins_with(title + "\n")
+		if title_inset.visible:
+			UiTheme.set_rich(nameplate, "[center]" + title + "[/center]")
+			heading = heading.substr(title.length() + 1)
+		UiTheme.set_rich(head, heading)
 		UiTheme.set_rich(body, String(full.get("body", "")))
 		UiTheme.set_rich(foot, String(full.get("foot", "")))
 		# 193：没有正文（只有价值与重量）→ 分隔线与正文都藏，只剩 头 / 虚线 / 脚注
@@ -337,6 +356,8 @@ class TipWindow extends PanelContainer:
 		if not item_mode:
 			return (head.text + "\n" + body.text) if head.visible else body.text
 		var parts: Array[String] = [head.text]
+		if title_inset.visible:
+			parts.push_front(nameplate.text)
 		if pot_body.visible:
 			parts.append(pot_title.text)
 			parts.append(pot_body.text)
@@ -425,7 +446,8 @@ class TipWindow extends PanelContainer:
 	## 钉住进度（顺时针沿外框）与收藏丝带（作者 17:18：钉住后的小钉不是按钮，不画了）
 	func _draw() -> void:
 		# UI 审查：石纹底的实测亮度使稀有蓝/绿正文不足 4.5:1。保留外框，正文用稳定深底。
-		draw_rect(Rect2(Vector2.ONE * 4.0, size - Vector2.ONE * 8.0), UiPalette.PANEL)
+		var inset := 0.0 if item_mode and frame_rarity >= 0 else 4.0
+		draw_rect(Rect2(Vector2.ONE * inset, size - Vector2.ONE * inset * 2.0), UiPalette.PANEL)
 		var r := Rect2(Vector2.ONE, size - Vector2.ONE * 2.0)
 		if item_mode and frame_rarity >= 0:
 			_draw_rarity_frame(r)
@@ -436,22 +458,51 @@ class TipWindow extends PanelContainer:
 		if fav >= 0:
 			_draw_fav()
 
-	# 固定四角，沿每条边平铺完整的纹样，中央留给正文。
+	# 2× 图集依次存放角、横边、铭牌接头、铭牌中段、侧边、底角、底边。
 	const FRAME_TILES := [
-		preload("res://assets/ui/tip/frame_iron.png"),
-		preload("res://assets/ui/tip/frame_leather.png"),
-		preload("res://assets/ui/tip/frame_tessera.png"),
-		preload("res://assets/ui/tip/frame_meander.png"),
-		preload("res://assets/ui/tip/frame_laurel.png"),
-		preload("res://assets/ui/tip/frame_solar.png"),
+		preload("res://assets/ui/tip/inscriptions/clay.png"),
+		preload("res://assets/ui/tip/inscriptions/hide.png"),
+		preload("res://assets/ui/tip/inscriptions/mosaic.png"),
+		preload("res://assets/ui/tip/inscriptions/marble.png"),
+		preload("res://assets/ui/tip/inscriptions/laurel.png"),
+		preload("res://assets/ui/tip/inscriptions/ribbon.png"),
 	]
 
 	func _draw_rarity_frame(rect: Rect2) -> void:
 		var texture: Texture2D = FRAME_TILES[frame_rarity]
-		var margin := Vector2(14, 14)
-		RenderingServer.canvas_item_add_nine_patch(
-			get_canvas_item(), rect, Rect2(Vector2.ZERO, texture.get_size()), texture.get_rid(),
-			margin, margin, RenderingServer.NINE_PATCH_TILE_FIT, RenderingServer.NINE_PATCH_TILE_FIT, false)
+		var header_h := title_inset.position.y + col.position.y + title_inset.size.y + 3.0
+		var text_w := float(nameplate.get_content_width()) if title_inset.visible else 0.0
+		var half := rect.size.x * 0.5
+		var face := clampf(text_w * 0.5 + 6.0, 12.0, half - 54.0)
+		var shoulder := minf(46.0, half - face - 12.0)
+		header_h = maxf(header_h, 24.0)
+		for mirror in [false, true]:
+			var origin := rect.position if not mirror else Vector2(rect.end.x, rect.position.y)
+			draw_set_transform(origin, 0.0, Vector2(-1 if mirror else 1, 1))
+			var join := half - face - shoulder
+			_frame_piece(texture, Rect2(0, 0, 20, 42), Rect2(0, 0, 12, header_h))
+			_frame_tiles(texture, Rect2(20, 0, 36, 42), Rect2(12, 0, join - 12, header_h), true)
+			_frame_piece(texture, Rect2(56, 0, 52, 42), Rect2(join, 0, shoulder, header_h))
+			_frame_piece(texture, Rect2(108, 0, 4, 42), Rect2(half - face, 0, face + 0.1, header_h))
+			var bottom := rect.size.y - 12
+			_frame_tiles(texture, Rect2(0, 42, 12, 30), Rect2(0, header_h, 9, bottom - header_h), false)
+			_frame_piece(texture, Rect2(12, 42, 20, 16), Rect2(0, bottom, 14, 12))
+			_frame_tiles(texture, Rect2(32, 42, 36, 16), Rect2(14, bottom, half - 14, 12), true)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	func _frame_piece(texture: Texture2D, src: Rect2, dest: Rect2) -> void:
+		draw_texture_rect_region(texture, dest, Rect2(src.position * 2, src.size * 2))
+
+	func _frame_tiles(texture: Texture2D, src: Rect2, dest: Rect2, horizontal: bool) -> void:
+		var axis := 0 if horizontal else 1
+		if dest.size[axis] <= 0:
+			return
+		var count := maxi(1, roundi(dest.size[axis] / src.size[axis]))
+		var tile := dest
+		tile.size[axis] /= count
+		for i in count:
+			tile.position[axis] = dest.position[axis] + i * tile.size[axis]
+			_frame_piece(texture, src, tile)
 
 	## 265（UI替换美术 定稿 final2）：丝带只画贴图底部 L 长那一截（像从杆后面放下来），乘暗色；收藏了钉一颗金星；最后画压在上框上的铜杆
 	func _draw_fav() -> void:

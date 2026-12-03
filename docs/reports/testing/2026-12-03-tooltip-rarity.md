@@ -47,3 +47,11 @@
 [六档实截](evidence/2026-12-03-tooltip-rarity/reference-hd-frames.png) · [各档边角两倍放大](evidence/2026-12-03-tooltip-rarity/reference-hd-detail.png)
 
 中文中档普通悬浮窗实测六窗均宽 433 像素，逐窗核对距四边至少 15 像素的区域，与参考图像素一致。直边中央按半透明度阈值测得六档厚度分别为 3、4、5、6、9、11 像素。浮窗定向套件通过 92 项断言；本次未覆盖其他字号和语言。软件驱动的垂直同步提示未影响出图。
+
+## 六档一体式铭牌在散货摊的实截
+
+Godot 4.6.3，OpenGL Compatibility，1600 × 1000，中文、中档字号。打开基地 → 后勤 → 集市 → 散货摊，将小块兽肉、齿轮臂、完美的火焰晶石、备用发条、不熄余烬、火之核依次放入同一货位。通过货位视图的鼠标移动信号打开浮窗，核对实例稀有度与浮窗取用的图集，待布局完成后保存视口。取证时暂停浮窗的离开计时，实际物价、标签、重量与购买操作由散货摊提供。备用发条显示 150 金币、重量 6。
+
+[逐窗原尺寸拼图](evidence/2026-12-03-inscriptions/six-tiers.png) · [普通全屏](evidence/2026-12-03-inscriptions/common.webp) · [优良全屏](evidence/2026-12-03-inscriptions/uncommon.webp) · [稀有全屏](evidence/2026-12-03-inscriptions/rare.webp) · [史诗全屏](evidence/2026-12-03-inscriptions/epic.webp) · [传说全屏](evidence/2026-12-03-inscriptions/legendary.webp) · [神话全屏](evidence/2026-12-03-inscriptions/mythic.webp)
+
+运行 `godot --headless -s tests/run_tests.gd -- tooltip`，5 个套件、532 项断言通过，包括铭牌更新、标题只显示一次，以及切换到词条窗时收起铭牌。测试器退出时记录资源未释放日志；图形驱动报告垂直同步与缓存提示，六张视口图均已保存。本轮视觉核对限中文中档集市场景。
