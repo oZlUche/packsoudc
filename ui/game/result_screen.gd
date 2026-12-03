@@ -120,13 +120,13 @@ func _build() -> void:
 	_continue = null
 	_backdrop()
 	if _r != null and not (_has_store_step() and _step == 2):
-		_slab_screen(SLAB_EDGE)     # 157 补充三：内容在一整块石板上
+		_slab_screen(SLAB_EDGE, 1.0)     # 157 补充三：内容在一整块石板上；作者 2026-12-03：板铺满整屏，四周不露底色
 		_build_summary()
 		return
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	UiTheme.margins(margin, PAGE_MARGIN, PAGE_MARGIN, PAGE_MARGIN, PAGE_MARGIN)
-	_area = _painted_screen(STOREROOM_ART) if _r != null else _slab_screen(SLAB_EDGE)     # 228：第二页是基地的木头库间
+	_area = _painted_screen(STOREROOM_ART) if _r != null else _slab_screen(SLAB_EDGE, 1.0)     # 228：第二页是基地的木头库间
 	_area.add_child(margin)
 	# 反馈：仓库面板按自己的最小高度占满，把底部的继续按钮挤出窗口。内容放进竖向滚动，按钮钉在底下
 	var outer := _vbox(10)
