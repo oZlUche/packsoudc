@@ -12,7 +12,8 @@ const HEIGHT := 40.0
 const BODY_TOP := 12.0
 const LEFT := 26.0
 const RIGHT := 12.0
-const FONT_SIZE := 14
+const FONT_SIZE := 20
+const SUFFIX_SIZE := 14
 const STAMP := 56.0
 const INK := Color("2a1d0c")
 
@@ -62,7 +63,7 @@ static func coins(amount: int) -> PriceTag:
 
 
 func _coin_side() -> float:
-	return roundf(UiTheme.sz(FONT_SIZE) * CoinLabel.COIN_SCALE)
+	return minf(HEIGHT - BODY_TOP, roundf(UiTheme.sz(FONT_SIZE) * CoinLabel.COIN_SCALE))
 
 
 func _fit() -> void:
@@ -70,7 +71,8 @@ func _fit() -> void:
 	var f := UiPalette.cjk_font_bold()
 	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	if coin >= 0:
-		w = _coin_side() + CoinLabel.GAP + f.get_string_size("%d" % coin + suffix, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		w = _coin_side() + CoinLabel.GAP + f.get_string_size(str(coin), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		w += UiPalette.cjk_font().get_string_size(suffix, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.sz(SUFFIX_SIZE)).x
 	custom_minimum_size = Vector2(ceilf(w + LEFT + RIGHT), HEIGHT)
 	size = custom_minimum_size
 
@@ -96,7 +98,7 @@ func _draw() -> void:
 		var num := "%d" % coin
 		draw_string(f, Vector2(LEFT + side + CoinLabel.GAP, y), num, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, POOR_INK if poor else INK)
 		if suffix != "":
-			draw_string(f, Vector2(LEFT + side + CoinLabel.GAP + f.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x, y), suffix, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, INK)
+			draw_string(UiPalette.cjk_font(), Vector2(LEFT + side + CoinLabel.GAP + f.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x, y), suffix, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.sz(SUFFIX_SIZE), INK)
 	else:
 		draw_string(f, Vector2(LEFT, y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, INK)
 	if sold:

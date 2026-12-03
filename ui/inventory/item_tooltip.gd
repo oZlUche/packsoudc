@@ -12,12 +12,12 @@ extends RefCounted
 
 ## 稀有度的名字，下标即稀有度；颜色见 [ItemPainter.RARITY_COLORS]（白 / 绿 / 蓝 / 紫 / 金 / 红）
 const RARITY_NAMES := ["普通", "优良", "稀有", "史诗", "传说", "神话"]
-## 170：各层字号（定稿各大一号：名字 19、副行 13、说明 14、正文 15、脚注 13）
-const NAME_SIZE := 20
-const SUB_SIZE := 14
-const DESC_SIZE := 15
-const BODY_SIZE := 16
-const FOOT_SIZE := 14
+## 物品提示的基础字号：标题、分类、背景说明、效果与辅助读数。
+const NAME_SIZE := 24
+const SUB_SIZE := 18
+const DESC_SIZE := 16
+const BODY_SIZE := 20
+const FOOT_SIZE := 18
 ## 170：行首图标里还没有图的那一种写的字（221 F1：[UiText] 键，按当前语言取）；图标本身链到格位的词条，钉住后停上去能看解释
 const ICONS := {"enchant": "tip.icon_enchant"}
 ## 417：「战斗」小节的行首图标（沙漏是占位，美术出正式图后换）
@@ -148,7 +148,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	var def := inst.def
 	var rarity := inst.rarity()     # 246 补充二：碎了的魔晶石低两档
 	var rarity_style := "@%s%d" % [TextTemplate.RARITY_STYLE, clampi(rarity, 0, RARITY_NAMES.size() - 1)]
-	# --- 头：名字（粗体 19、稀有度色）/ 副行（稀有度名 · 标签，按大类排，171）/ 说明（斜体）
+	# --- 头：名字（粗体、稀有度色）/ 副行（稀有度名 · 标签，按大类排，171）
 	# 170 定稿：只有名字和稀有度名描边；标签、说明、正文、脚注里带色的字都不描（作者对比过后定的）
 	var name_line := UiTheme.outline("[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [NAME_SIZE, rarity_style, Names.of_item(inst)])
 	if inst.quality() > 0:     # 279 补充二：品质一档一枚金菱（作者 11-05 选 A），不写字
@@ -162,13 +162,11 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		sub += "  " + role_chip(role)     # 419
 	if inst != null and inst.is_stone():
 		sub += "  " + role_chip(EarthHeaven.STONE)
-	var head_rest: Array[String] = ["[font_size=%d]%s[/font_size]" % [SUB_SIZE, sub]]
 	if not listed.is_empty():
-		head_rest.append("[font_size=%d]%s[/font_size]" % [SUB_SIZE, tag_icons(listed)])     # 193 补充三：标签另起一行画图标
+		sub += "  " + tag_icons(listed)
+	var metadata_line := "[font_size=%d]%s[/font_size]" % [SUB_SIZE, sub]
 	var text_tags := listed.filter(func(t): return TagRegistry.icon_path(StringName(String(t))) == "")
 	var desc := Names.description_of(def)     # 104：说明里的 {字段} 按这件道具自己的字段填
-	if desc != "":
-		head_rest.append("[font_size=%d][i][color=@tip_desc]%s[/color][/i][/font_size]" % [DESC_SIZE, desc])
 	# --- 正文
 	var lines: Array[String] = []
 	if def.is_bag:
@@ -353,7 +351,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	var fight_plain := ""
 	for row in fight:
 		fight_plain += String((row as Array)[0]) + " " + String((row as Array)[1]) + "\n"
-	var rest := "\n".join(head_rest) + "\n" + fight_plain + pot + "\n" + "\n".join(lines) + "\n" + faith
+	var rest := metadata_line + "\n" + fight_plain + pot + "\n" + "\n".join(lines) + "\n" + faith + "\n" + desc
 	var found := Glossary.terms_in(rest, extra)
 	var terms := {}
 	for f in found:
@@ -366,9 +364,12 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	for k in ICON_TERMS.values():     # 行首图标链到格位的词条
 		if rest.contains("term:" + k):
 			terms[k] = {"name": UiText.t(String(ICON_TERM_NAMES[k])), "text": Glossary.term_text(k)}
-	var head := name_line + "\n" + Glossary.mark_rich("\n".join(head_rest), found)
+	var head := name_line + "\n" + Glossary.mark_rich(metadata_line, found)
 	# 193：没有正文（战利品只有价值与重量）就是空串 —— 悬浮窗藏掉分隔线与正文，纯文字也不拼空行
 	var body := "[font_size=%d][color=@tip_fg]%s[/color][/font_size]" % [BODY_SIZE, Glossary.mark_rich("\n".join(lines), found)] if not lines.is_empty() else ""
+	if desc != "":
+		var description := "[font_size=%d][i][color=@tip_desc]%s[/color][/i][/font_size]" % [DESC_SIZE, Glossary.mark_rich(desc, found)]
+		body = description if body.is_empty() else body + "\n" + description
 	var faith_title := "" if faith == "" else faith_title_of(def, status)
 	if faith != "":
 		faith = "[font_size=%d]%s[/font_size]" % [BODY_SIZE, Glossary.mark_rich(faith, found)]
