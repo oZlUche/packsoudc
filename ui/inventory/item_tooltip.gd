@@ -1263,7 +1263,7 @@ static func honor_card(inst: ItemInstance) -> Dictionary:
 	var title := UiText.t("tip.honor_upcoming") % next.name_in() if next != null else UiText.t("tip.honor_final")
 	var benefit_widths: Array[int] = [150, Glossary.TIP_WIDTH - Glossary.COL_SLACK - 150]
 	var summary := "[center][color=%s]%s[/color][/center]%s" % [POT_TITLE, title, Glossary.columns(rows, benefit_widths)]
-	summary += "\n[font_size=%d]%s[/font_size]" % [SUB_SIZE, UiText.t("tip.honor_gain_short") % [growth.honor_for(&""), growth.honor_for(&"elite"), growth.honor_for(&"core")]]
+	summary += "\n" + honor_rewards(growth)
 	var route_rows := [[UiText.t("tip.honor_rank"), UiText.t("tip.honor_threshold"), UiText.t("tip.honor_range")]]
 	for i in growth.stages.size() + 1:
 		var st := growth.stages[i - 1] if i > 0 else null
@@ -1278,6 +1278,19 @@ static func honor_card(inst: ItemInstance) -> Dictionary:
 	return {"heading": "[font_size=%d][b]%s[/b][/font_size]" % [SUB_SIZE, heading], "badge": honor_badge(inst, rank, 62), "summary": summary, "route": route,
 		"progress": clampf(float(points - start) / maxi(1, next.after - start), 0.0, 1.0) if next != null else 1.0,
 		"remaining": UiText.t("tip.honor_remaining") % [maxi(0, next.after - points), next.name_in()] if next != null else ""}
+
+
+## 三种遭遇共用地图标记；军功跟随成长配置。
+static func honor_rewards(growth: GrowthProfile) -> String:
+	var cells := ""
+	for kind in [&"battle", &"elite", &"core"]:
+		var label := UiText.t("tip.honor_normal") if kind == &"battle" else UiText.t("node.short." + String(kind))
+		var icon_path := "res://assets/nodes/%s.png" % kind
+		cells += "[cell expand=1 bg=#302a27 padding=3,3,3,3][center][img=20]%s[/img] [font_size=%d]%s[/font_size] [b][color=@val]+%d[/color][/b][/center][/cell]" % [icon_path, SUB_SIZE, label, growth.honor_for(kind)]
+	var width := floori((Glossary.TIP_WIDTH - Glossary.COL_SLACK) * Glossary.text_scale / 3.0) - 8
+	for i in 3:
+		cells += "[cell][font_size=1][img=%dx1]%s[/img][/font_size][/cell]" % [width, Glossary.SPACER]
+	return "[center][font_size=%d][color=%s]%s[/color][/font_size][/center][table=3]%s[/table]" % [SUB_SIZE, POT_TITLE, UiText.t("tip.honor_rewards"), cells]
 
 
 static func honor_badge(inst: ItemInstance, rank: int, size: int) -> String:
