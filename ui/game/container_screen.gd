@@ -149,6 +149,8 @@ func open(payload: Dictionary) -> void:
 		# 084：最后一件拿在手上时容器已经空了，放下（或取消）之后再判一次要不要关
 		_drag.drag_finished.connect(func(_uid: int, _dropped: bool): _on_container_changed())
 		_loot.start_reveal()
+	if flow.run != null and flow.run.board != null:
+		flow.run.board.changed.connect(_refresh)     # 报告 428 第 3 条：背包里换了东西，容器里的淡色小锤跟着变
 	_stage.item_rect_changed.connect(_layout)
 	_loot.resized.connect(_layout)
 	_inv.board_view.resized.connect(_layout)
@@ -258,12 +260,14 @@ func _layout() -> void:
 		var span := _strip.span_for(slot.x)     # 比位子宽：右沿对齐位子外框右沿，往左伸
 		var x := slot_cells.x if span <= slot.x else slot_cells.x + slot.x + pp - span
 		_strip.position = Vector2(x, want.y - take_mid() - _strip.strip_height() * 0.5 - off.y).floor()
-	# 最右那个位置给关闭；没有关闭（战利品屏）就给最小化
-	var right := _close_btn if _close_btn != null else _minimize_btn
+	# 最右那个位置给关闭；没有关闭（战利品屏）就给最小化。报告 428 第 6 条（作者 12-03）：搜索屏两颗同一时刻只出一颗，都在最右那个位置
+	var right := _close_btn if _close_btn != null and _close_btn.visible else _minimize_btn
 	var side := right.custom_minimum_size
 	right.position = Vector2(want.x, 0.0) + CLOSE_AT - side * 0.5 - off
-	if _close_btn != null and _minimize_btn != null:
-		_minimize_btn.position = Vector2(want.x, 0.0) + MINIMIZE_AT - side * 0.5 - off
+	if _session != null:
+		var other := _minimize_btn if right == _close_btn else _close_btn
+		if other != null:
+			other.position = right.position
 
 
 func _place_frame(n: NinePatchRect, cells: Vector2, cells_size: Vector2, pad: float) -> void:
@@ -426,5 +430,59 @@ func _on_container_changed() -> void:
 func _refresh() -> void:
 	if _loot != null and _container != null and _loot.inventory != _container:
 		_loot.inventory = _container
+	_sync_corner_buttons()
+	_sync_pickup_fuse()
+
+
+## 报告 428 第 3 条（作者 12-03 选 A）：容器里已经亮出来的、拾取后能和背包棋盘上某件合成的 —— 右上角淡色小锤，悬浮窗写「拾取后可与 X 合成」。
+## 没亮的不扫（不泄露）；首次合成教学（[InventoryPanel]）照旧等真拾取了才说
+func _sync_pickup_fuse() -> void:
+	if _loot == null or _container == null or flow.run == null:
+		return
+	var crafting := CraftingModule.of(flow.run)
+	var out := {}
+	if crafting != null and flow.run.board != null:
+		for raw in _container.items():
+			var it := raw as ItemInstance
+			if it == null or _loot.is_locked(it.uid) or not _loot.is_revealed(it.uid):
+				continue
+			for other in flow.run.board.items():
+				var b := other as ItemInstance
+				if b == null or b.is_pinned() or b.def == null or b.def.is_bag:
+					continue
+				if crafting.partner_ok(it, b):
+					out[it.uid] = UiText.t("fuse.pickup_hint") % Names.of_item(b)
+					break
+	_loot.pickup_fuse = out
+
+
+## 拾取后能合的那几件（uid → 悬浮那一行；测试看）
+func pickup_fuse() -> Dictionary:
+	return _loot.pickup_fuse if _loot != null else {}
+
+
+## 报告 428 第 6 条（作者 12-03 改的方案）：搜索屏还在一件件揭示时只有【结束搜索】（关闭），揭示完换成【收起】（回地图）
+func _sync_corner_buttons() -> void:
+	if _session == null or _close_btn == null or _minimize_btn == null or _loot == null:
+		return
+	var done := search_done()
+	if _close_btn.visible == (not done) and _minimize_btn.visible == done:
+		return
+	_close_btn.visible = not done
+	_minimize_btn.visible = done
+	if _stage != null:
+		_layout()
+
+
+## 搜索屏这一轮揭示完了（没有在搜的、也没有没亮的）
+func search_done() -> bool:
+	return _loot != null and not _loot.is_revealing() and _loot.unrevealed_count() == 0
+
+
+## 右上角现在看得见的那颗（测试看）："close" / "minimize"
+func corner_button() -> String:
+	if _close_btn != null and _close_btn.visible:
+		return "close"
+	return "minimize" if _minimize_btn != null and _minimize_btn.visible else ""
 
 

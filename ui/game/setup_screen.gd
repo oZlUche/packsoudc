@@ -281,6 +281,8 @@ const ENTRY_TAIL_SIZE := 12
 ## 选人页 B：名单木键高（字号在 [constant UiTheme.BUTTON_SETUP_CHAR]）
 const CHAR_KEY_H := 56.0
 ## 选人页 B：生命 / 耐力 / 耐力回复 / 体力的火漆
+## 报告 428 第 4 条：角色横条头上特性徽记的边长
+const HEAD_BADGE := 20.0
 const STAT_SEALS: Array[String] = ["seal_hp", "seal_vigor", "seal_stamina", "seal_vitality"]
 ## 255：没解锁的角色在左栏压到 60%
 const LOCKED_ALPHA := 0.6
@@ -851,10 +853,30 @@ func _fill_character_head() -> void:
 	if ch == null:
 		return
 	s.add_child(PortraitSlot.new(HEAD_PORTRAIT, Nameplate.character_face(ch.id)))
-	var n := UiTheme.make_label(Names.of(ch), 22, UiTheme.INK)
+	var col := _vbox(-6)     # 字行自带上下留白：收紧，横条头不比原来高
+	col.name = "HeadCol"
+	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	s.add_child(col)
+	var n := UiTheme.make_label(Names.of(ch), 20, UiTheme.INK)
 	n.name = "HeadText"
-	n.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	s.add_child(n)
+	col.add_child(n)
+	# 报告 428 第 4 条（作者 12-03 选 A）：名字下面一排特性徽记（技能图标），停上去出效果；不写句子
+	var badges := _hbox(6)
+	badges.name = "HeadBadges"
+	badges.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for e in ch.skill_entries():
+		var sk := e.get("skill", null) as RunSkill
+		var icon := TextureRect.new()
+		icon.texture = EntryIcon.texture_for(sk) if sk != null else null
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.custom_minimum_size = Vector2.ONE * HEAD_BADGE
+		icon.mouse_filter = Control.MOUSE_FILTER_PASS     # 点一下照样传给木牌头（展开）
+		icon.tooltip_text = "%s\n%s" % [String(e["name"]), String(e["text"])]
+		badges.add_child(icon)
+	badges.custom_minimum_size.y = HEAD_BADGE     # 没有特性的角色也留着这一行高：换角色横条头不跳
+	col.add_child(badges)
 
 
 ## 383（作者 2026-11-23）：食物横条现在是哪一种 —— [constant Canteen.PLAN_EATEN] 等七种；在横条里确认了没开饭的那一锅算 &"confirmed"
@@ -1335,7 +1357,66 @@ func _preset_hint() -> void:
 	if flow.meta == null or flow.meta.flag(FLAG_PRESET_HINT) > 0 or _preset_list().is_empty():
 		return
 	flow.meta.set_flag(FLAG_PRESET_HINT, 1)
-	say(UiText.t("setup.preset_hint"))
+	show_preset_hint()
+
+
+## 报告 428 第 5 条（作者 12-03 选 A）：首次提示不再是屏顶的告示卷（英文大字号会压住页面标题），
+## 改成挂在预设牌那一列正下方的小纸条，箭头朝上指着预设牌；选了预设、翻页或 [constant PRESET_HINT_SECONDS] 秒后收
+const PRESET_HINT_SECONDS := 10.0
+const PRESET_HINT_ARROW := 12.0
+var _preset_hint_box: Control = null
+
+
+func show_preset_hint() -> void:
+	if _preset_scroll == null:
+		return
+	if _preset_hint_box == null:
+		_preset_hint_box = Control.new()
+		_preset_hint_box.name = "PresetHint"
+		_preset_hint_box.top_level = true
+		_preset_hint_box.z_index = 20
+		_preset_hint_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_NODE_HINT, 14, 8, 14, 8)
+		paper.name = "Paper"
+		paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		paper.position = Vector2(0, PRESET_HINT_ARROW)
+		var line := UiTheme.make_label(UiText.t("setup.preset_hint"), 15, BIAS_TIP_INK)
+		line.theme_type_variation = UiTheme.LABEL_BOLD
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		line.custom_minimum_size.x = 260.0
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		paper.add_child(line)
+		_preset_hint_box.add_child(paper)
+		_preset_hint_box.draw.connect(func():     # 指向上面预设牌的小三角
+			var x := PRESET_HINT_ARROW + 14.0
+			_preset_hint_box.draw_colored_polygon(PackedVector2Array([Vector2(x, 0), Vector2(x - PRESET_HINT_ARROW * 0.8, PRESET_HINT_ARROW + 1.0),
+				Vector2(x + PRESET_HINT_ARROW * 0.8, PRESET_HINT_ARROW + 1.0)]), BIAS_TIP_INK))
+		add_child(_preset_hint_box)
+	_preset_hint_box.visible = true
+	_place_preset_hint.call_deferred()
+	if is_inside_tree():
+		get_tree().create_timer(PRESET_HINT_SECONDS).timeout.connect(hide_preset_hint)
+
+
+func _place_preset_hint() -> void:
+	if _preset_hint_box == null or not _preset_hint_box.visible or _preset_scroll == null:
+		return
+	var paper := _preset_hint_box.get_node("Paper") as Control
+	paper.reset_size()
+	_preset_hint_box.size = paper.size + Vector2(0, PRESET_HINT_ARROW)
+	var col := _preset_scroll.get_global_rect()
+	_preset_hint_box.global_position = Vector2(col.get_center().x - PRESET_HINT_ARROW - 14.0, col.end.y + 4.0).round()     # 挂在预设那一列正下方，箭头朝上指着它
+	_preset_hint_box.queue_redraw()
+
+
+func hide_preset_hint() -> void:
+	if _preset_hint_box != null:
+		_preset_hint_box.visible = false
+
+
+## 首次预设提示那张纸条（测试看；没出过 null）
+func preset_hint_box() -> Control:
+	return _preset_hint_box
 
 
 ## 换到第 [param i] 页（0..2）：只显示那一页，标题与右下角按钮跟着变
@@ -1347,6 +1428,8 @@ func show_page(i: int) -> void:
 	if _page != PAGE_MAP:
 		close_hint()
 		hide_bias_tip()
+	if _page != 1:
+		hide_preset_hint()
 	if _preview != null:
 		_preview.focus_mode = Control.FOCUS_ALL if _page == PAGE_MAP else Control.FOCUS_NONE
 	for k in _pages.size():
@@ -1555,6 +1638,19 @@ static func scale_note(o: Dictionary) -> String:
 	return UiText.t("setup.sep").join(parts)
 
 
+## 报告 428 第 1 条（作者 12-03 选 A）：不许带入的章那块名牌的悬浮 ——「这一章只带固定补给：匕首、纱布、口粮」（按章节配置列）；能带入的章空
+func fixed_supply_tip(c: ChapterDef) -> String:
+	if c == null or c.allow_carry_in:
+		return ""
+	var names: Array[String] = []
+	for id in c.starting_items:
+		var def := flow.items.get_def(id) if flow != null and flow.items != null else null
+		var n := Names.of(def) if def != null else String(id)
+		if not names.has(n):
+			names.append(n)
+	return UiText.t("setup.fixed_supply_tip") % UiText.t("setup.sep_list").join(names) if not names.is_empty() else UiText.t("setup.fixed_supply_none")
+
+
 ## 180：左列重排。作者 11-29 选 B（规格 art/ui/s-map-list）：每张图一块深木名牌 [MapPlaque]（选中压红蜡封）；
 ## 选中的那块正下方并排几块规模章 [ScaleSeal]（同心圆按规模 1 / 2 / 3 圈、规模名、沙漏 + 倒计时），停在章上出悬浮窗写环数与倒计时
 func _rebuild_map_list() -> void:
@@ -1568,6 +1664,13 @@ func _rebuild_map_list() -> void:
 		var b := MapPlaque.new(Names.of(c) if c.display_name != "" else String(c.id))
 		b.set_pressed_no_signal(i == chapter_index)
 		b.pressed.connect(func(): choose_chapter(idx))
+		var supply := fixed_supply_tip(c)
+		if supply != "":     # 报告 428 第 1 条：不许带入的章，名牌上锁，悬浮列固定补给
+			b.locked = true
+			b.mouse_entered.connect(func(): _show_side_tip(b, supply))
+			b.focus_entered.connect(func(): _show_side_tip(b, supply))
+			b.mouse_exited.connect(hide_bias_tip)
+			b.focus_exited.connect(hide_bias_tip)
 		_map_list.add_child(b)
 		if i != chapter_index:
 			continue
@@ -1795,6 +1898,7 @@ func _presets_signature(sets: Array[LoadoutDef]) -> String:
 ## 096：挑一套预设（-1 = 不带）：棋盘上原来那套拿掉，新的免费放进初始包（放不下的在状态栏说）。从仓库带上的不动。
 ## 285：收费的照样新造（出发时才付钱）；高级的没券选不了（返回 false），有券和免费的一样新造（出发时才扣券）
 func choose_preset(i: int) -> bool:
+	hide_preset_hint()
 	var sets := _preset_list()
 	var j := clampi(i, -1, sets.size() - 1)
 	var def: LoadoutDef = sets[j] if j >= 0 else null

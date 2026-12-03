@@ -424,6 +424,7 @@ const TEXT := {
 	"fuse.growth": {"zh": "成长", "en": "growth"},
 	"fuse.blessing_lost": {"zh": "本次合成不会保留赐福。", "en": "This fusion won't keep the blessing."},
 	"fuse.faith_dropped": {"zh": "保留%s的赐福，%s的那份不叠加。", "en": "Keeps %s's blessing; %s's does not stack."},
+	"fuse.pickup_hint": {"zh": "拾取后可与【%s】合成", "en": "Pick it up to craft with %s"},     # 报告 428 第 3 条
 	"fuse.first_hint": {"zh": "拿起一件，拖到有小锤的搭档上，确认后合成", "en": "Pick one up and drop it on the partner with the hammer, then confirm to fuse"},
 	"fuse.overlap": {"zh": "还压到其他物品，请换一侧或反向拖动", "en": "Also covers another item: try the other side or drag the other way"},
 	"fuse.two_partners": {"zh": "压到两件能合的道具，请只对准一件", "en": "Covers two items it can fuse with: aim at just one"},
@@ -937,6 +938,9 @@ const TEXT := {
 	"setup.no_preset": {"zh": "不带预设", "en": "No preset"},
 	"setup.no_preset_tip": {"zh": "只带包架上的包，其余从仓库拖", "en": "Just the bags from your Bag Rack; drag the rest in from the warehouse"},
 	"setup.no_preset_tip_fixed": {"zh": "只带包架上的包和出发补给", "en": "Just the bags from your Bag Rack and the starting supplies"},
+	"setup.fixed_supply_tip": {"zh": "这一章只带固定补给：%s", "en": "This chapter sets out with fixed supplies only: %s"},     # 报告 428 第 1 条
+	"setup.fixed_supply_none": {"zh": "这一章不从仓库带东西", "en": "Nothing comes in from the warehouse here"},
+	"setup.sep_list": {"zh": "、", "en": ", "},
 	"setup.no_carry_note": {"zh": "这一章每局用固定补给出发，仓库里的东西不带进来。带回来的照常存进仓库、可以收藏。", "en": "Every run here sets out with fixed supplies; nothing comes in from the warehouse. What you bring back is still stored there and can be favorited."},
 	"setup.roster_one": {"zh": "试玩只开放这一位角色", "en": "Only this character is open in the demo"},
 	"setup.roster_some": {"zh": "试玩只开放这几位角色", "en": "Only these characters are open in the demo"},

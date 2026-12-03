@@ -18,6 +18,13 @@ const TEXT_X := 62.0
 const NAIL := 7.0
 const RADIUS := 6
 
+## 报告 428 第 1 条（作者 12-03 选 A）：这一章不许带入（只带固定补给）—— 名牌右头刻一只上锁的小箱子，悬浮由屏列出补给
+const LOCK_W := 22.0
+var locked := false:
+	set(v):
+		locked = v
+		queue_redraw()
+
 static var _wood: GradientTexture2D = null
 
 
@@ -108,7 +115,19 @@ func _draw() -> void:
 	if font != null and text != "":
 		var asc := font.get_ascent(fs)
 		var h := font.get_height(fs)
-		draw_string(font, Vector2(TEXT_X, (size.y - h) * 0.5 + asc), text, HORIZONTAL_ALIGNMENT_LEFT, size.x - TEXT_X - 16.0, fs, INK)
+		draw_string(font, Vector2(TEXT_X, (size.y - h) * 0.5 + asc), text, HORIZONTAL_ALIGNMENT_LEFT, size.x - TEXT_X - 16.0 - (LOCK_W + 8.0 if locked else 0.0), fs, INK)
+	if locked:
+		_draw_lock_box(Vector2(size.x - 18.0 - LOCK_W, size.y * 0.5 - 6.0))
+
+
+## 上锁的小箱子（黄铜线描）：箱身 + 箱盖一道线 + 正面一把挂锁。[param at] 是箱身左上角
+func _draw_lock_box(at: Vector2) -> void:
+	var body := Rect2(at, Vector2(LOCK_W, 15.0))
+	draw_rect(body, BRASS, false, 2.0)
+	draw_line(at + Vector2(0, 5), at + Vector2(LOCK_W, 5), BRASS, 2.0)
+	var lc := at + Vector2(LOCK_W * 0.5, 9.0)
+	draw_arc(lc + Vector2(0, -3), 3.0, PI, TAU, 10, INK, 1.5, true)
+	draw_rect(Rect2(lc + Vector2(-4, -2), Vector2(8, 7)), INK)
 
 
 func _toggled(_on: bool) -> void:
