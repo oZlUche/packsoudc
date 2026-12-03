@@ -35,6 +35,8 @@ const ICON_TERM_NAMES := {"增益槽": "tip.slot_grant", "受益槽": "tip.slot_
 ## 096（作者定）：信仰状态的探针 —— 局里由 [GameFlow] 接上，返回 `{"active": 激活的信仰 id}`；
 ## 没接（基地、沙盒、测试）返回空字典。信仰加成的词条按它上色：**生效的白、没生效的灰**；没有探针一律按原色写
 static var faith_probe: Callable = Callable()
+## 当前玩家棋盘的实战编译结果，用于显示局内加成。
+static var player_spec_probe: Callable = Callable()
 ## 256：这一局按标签打折的重量（[member RunContext.weight_pct]）；没接 = 不打折
 static var weight_probe: Callable = Callable()
 const DIM_HEX := "8b93a1"
@@ -191,26 +193,33 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append("[color=@dim]%s[/color]" % UiText.t("tip.wild"))
 	var spec := spec_for(inst, board)
 	var compiled: CompiledItem = spec.item_of(inst.uid) if spec != null else null
-	if compiled == null and spec != null and not spec.items.is_empty():
+	if compiled == null and spec != null and not spec.items.is_empty() and (board == null or not board.has_item(inst.uid)):
 		compiled = spec.items[0]     # 单独编的那块棋盘上只有它的副本
 	var use_stats: StatSet = spec.stats_with_opening(compiled) if compiled != null else null
 	var weapon := def.tags.has(&"weapon") or wild     # 212：魔兽身上的器官就是它的武器
 	# 175 补 5.4：道具自己的「造成伤害后施加」（[member ItemDef.applies]）并进武器句写成一句两段；没有武器句才单写一行
 	var own_gives := applies_phrases(def.wild_applies if wild else def.applies)
 	var gives_used := false
+	var fight_values := {}
+	var fight_rule_index := -1
 	var fight: Array = []     # 417：「战斗」小节的行（[左, 右]）
 	# 087（作者定）：没有「主武器」—— 包里每一件武器都各自出手，这里每件都按自己的规则写
 	if profile != null:
 		var own := StatSet.new()     # 279 补充二：自带属性按品质算完再写（品质 0 = 定义原值）
 		profile.seed_stats(own)
 		BattleCompiler.quality_stats(own, profile, inst.quality())
-		var crit_row: Array = []
+		var crit_base := BattleStats.default_base(BattleStats.CRIT_DAMAGE)
+		var explicit_crit := profile.base_stats.has(BattleStats.CRIT_DAMAGE)
+		if explicit_crit:
+			crit_base = own.ensure(BattleStats.CRIT_DAMAGE).base
+		var crit_total := use_stats.total_of(BattleStats.CRIT_DAMAGE, crit_base) if use_stats != null else crit_base
+		if explicit_crit or (weapon and crit_total != crit_base):
+			fight_values["crit"] = StatMath.to_float(crit_total) * 100.0
 		for key in profile.base_stats:
 			if weapon and String(key) == "damage":
 				continue     # 170：武器的伤害写在武器句里
 			var v := StatMath.to_float(own.ensure(StringName(String(key))).base)
 			if key == BattleStats.CRIT_DAMAGE:
-				crit_row = [_fight_key("res://assets/ui/effects/axis_crit_damage_pos.png", "axis.what_crit_damage"), _fight_val(base_stat_text(BattleStats.CRIT_DAMAGE, v))]
 				continue
 			lines.append("%s [b]%s[/b]" % [Glossary.stat_name(StringName(String(key))), base_stat_text(StringName(String(key)), v)])
 		if not is_equal_approx(profile.power_mult, 1.0) and not weapon:
@@ -226,7 +235,9 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			if weapon and fight.is_empty():     # 417（作者 11-28 选 B）：第一条自己出手的规则写成「战斗」小节，不再写武器句
 				var fs := fight_stats(rule, use_stats, compiled.loaded if compiled != null else [] as Array[Dictionary], power_of(profile, compiled), [] as Array if gives_used else (def.wild_applies if wild else def.applies))
 				if not fs.is_empty():
-					fight = fight_rows(fs, crit_row)
+					fight_rule_index = own_rules.find(rule)
+					fight_values.merge(fs)
+					fight = fight_rows(fight_values)
 					if not (fs["applies"] as Array).is_empty():
 						gives_used = true
 					if rule.cadence is CycleCadence and (compiled == null or compiled.loaded.is_empty()):
@@ -255,8 +266,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			if st > 0.0:
 				line += UiText.t("tip.costs_stamina") % _num(st)
 			lines.append(line)
-		if fight.is_empty() and not crit_row.is_empty():
-			fight.append(crit_row)
+		if fight.is_empty() and fight_values.has("crit"):
+			fight = fight_rows(fight_values)
 	# 108（作者定）：别人挂到我身上的规则（邻居的增益规则、信仰附魔、晶石的供给）—— 只在棋盘上才有，来源名放句尾
 	var attached_buffs := {}
 	var loaded := {}     # 171 §4：装进来的晶石已经有自己的装载行，它挂的供给规则不再另写一行「附加」
@@ -380,9 +391,12 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		faith = "[font_size=%d]%s[/font_size]" % [BODY_SIZE, Glossary.mark_rich(faith, found)]
 	var fight_bb := ""
 	var fight_head := ""
+	var pinned_fight := Callable()
 	if not fight.is_empty():
 		fight_head = fight_title()
 		fight_bb = "[font_size=%d][color=@tip_fg]%s[/color][/font_size]" % [BODY_SIZE, Glossary.mark_rich(Glossary.columns(fight, fight_widths()), found)]
+	if not fight.is_empty() and board != null and board.has_item(inst.uid):
+		pinned_fight = _pinned_fight.bind(inst, wild, fight_rule_index, fight_values, found)
 	var pot_head := "" if pot == "" else pot_title()
 	if pot != "":
 		pot = "[font_size=%d][color=@tip_fg]%s[/color][/font_size]" % [BODY_SIZE, Glossary.mark_rich(pot, found)]
@@ -390,7 +404,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if not recipes.is_empty():
 		recipe_title = "[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [SUB_SIZE, POT_TITLE, UiText.t("tip.fuses_to")]
 	var text := head + "\n" + (fight_head + "\n" + fight_bb + "\n" if fight_bb != "" else "") + (pot_head + "\n" + pot + "\n" if pot != "" else "") + (body + "\n" if body != "" else "") + (faith_title + "\n" + faith + "\n" if faith != "" else "") + (recipe_title + "\n" + recipes + "\n" if recipes != "" else "") + foot + (UiText.t("tip.set") % set_name if set_name != "" else "")
-	return {"head": head, "fight_title": fight_head, "fight": fight_bb, "shape_def": def if not fight.is_empty() else null, "pot_title": pot_head, "pot": pot, "body": body, "faith_title": faith_title, "faith": faith, "recipe_title": recipe_title, "recipes": recipes, "foot": foot, "set": set_name, "text": text, "terms": terms}
+	return {"head": head, "fight_title": fight_head, "fight": fight_bb, "pinned_fight": pinned_fight, "shape_def": def if not fight.is_empty() else null, "pot_title": pot_head, "pot": pot, "body": body, "faith_title": faith_title, "faith": faith, "recipe_title": recipe_title, "recipes": recipes, "foot": foot, "set": set_name, "text": text, "terms": terms}
 
 
 ## 257：赐福小节 —— 每条加成一行两列（左：生效条件 `@faith`；右：加成 `@val`）（作者 2026-11-30 删了信物，信物脚注随之删掉）。
@@ -575,31 +589,68 @@ static func _status_icon(buff: BuffDef) -> String:
 
 
 ## 417（作者 11-28 选 B）：「战斗」小节 —— 伤害 / 冷却 / 耐力 / 威力 / 施加，最后每秒伤害（大一号、伤害类型色）
-static func fight_rows(fs: Dictionary, crit_row: Array = []) -> Array:
+static func fight_rows(fs: Dictionary, base: Dictionary = {}) -> Array:
 	var rows: Array = []
 	var dcol := "@%s%s" % [TextTemplate.DAMAGE_STYLE, String(fs.get("type", DamageTypes.PHYSICAL))]
 	var n := int(fs.get("strikes", 1))
-	if float(fs["damage"]) > 0.0:
-		# 双持：每下的伤害 × 下数（「8.4 × 2」）；真实伤害也按每下写
-		var hit := _num(float(fs["damage"]) / n) + (" × %d" % n if n >= 2 else "")
-		rows.append([_fight_key(FIGHT_ICONS["damage"], "tip.f_damage"), _fight_val(hit, Glossary.damage_type_name(StringName(fs["type"])), dcol)])
+	var bn := int(base.get("strikes", 1))
+	if float(fs.get("damage", 0.0)) > 0.0:
+		var hit := float(fs.damage) / n
+		var hits := " × %d" % n if n >= 2 else ""
+		rows.append([_fight_key(FIGHT_ICONS["damage"], "tip.f_damage"), _fight_val(_num(hit) + hits, "", dcol) + _split_value(hit, float(base.get("damage", hit * bn)) / bn)])
 		if float(fs["true"]) > 0.0:
-			rows.append(["　" + UiText.t("tip.f_true"), _fight_val(_num(float(fs["true"]) / n), "", "@dmg_true")])
+			var pure := float(fs["true"]) / n
+			rows.append(["　" + UiText.t("tip.f_true"), _fight_val(_num(pure), "", "@dmg_true") + _split_value(pure, float(base.get("true", pure * bn)) / bn)])
 	if fs.has("period"):
-		rows.append([_fight_key(FIGHT_ICONS["period"], "tip.f_period"), _fight_val(_num(float(fs["period"]), 1), UiText.t("tip.f_sec"))])
-	if bool(fs["free"]):
-		rows.append([_fight_key(FIGHT_ICONS["stamina"], "tip.f_stamina"), _fight_val(UiText.t("tip.f_free"))])
-	elif float(fs.get("stamina", 0.0)) > 0.0:
-		rows.append([_fight_key(FIGHT_ICONS["stamina"], "tip.f_stamina"), _fight_val(_num(float(fs["stamina"])), UiText.t("tip.f_each"))])
-	if not is_equal_approx(float(fs["power"]), 1.0):
-		rows.append([_fight_key(FIGHT_ICONS["power"], "tip.power"), _fight_val("×" + str(snappedf(float(fs["power"]), 0.01)))])
-	for a in fs["applies"]:
+		var seconds := float(fs.period)
+		rows.append([_fight_key(FIGHT_ICONS["period"], "tip.f_period"), _fight_val(_num(seconds) + " " + UiText.t("tip.f_sec")) + _split_value(seconds, float(base.get("period", seconds)))])
+	var cost := 0.0 if fs.get("free", false) else float(fs.get("stamina", 0.0))
+	if fs.get("free", false) or cost > 0.0 or float(base.get("stamina", 0.0)) > 0.0:
+		var base_cost := 0.0 if base.get("free", false) else float(base.get("stamina", cost))
+		var cost_text := _fight_val(UiText.t("tip.f_free")) if fs.get("free", false) else _fight_val(_num(cost), UiText.t("tip.f_each"))
+		rows.append([_fight_key(FIGHT_ICONS["stamina"], "tip.f_stamina"), cost_text + _split_value(cost, base_cost)])
+	var power := float(fs.get("power", 1.0))
+	if not is_equal_approx(power, 1.0) or not is_equal_approx(float(base.get("power", power)), power):
+		rows.append([_fight_key(FIGHT_ICONS["power"], "tip.power"), _fight_val("×" + _num(power, 2)) + _split_value(power, float(base.get("power", power)), 2)])
+	for a in fs.get("applies", []):
 		var bd := (a as Array)[0] as BuffDef
 		rows.append([_fight_key(_status_icon(bd), "tip.f_apply"), (UiText.t("tip.status") % ["", maxi(1, int((a as Array)[1])), bd.sentence_text()]).strip_edges()])
-	if not crit_row.is_empty():
-		rows.append(crit_row)
-	rows.append([_fight_key(FIGHT_ICONS["dps"], "tip.f_dps"), "[font_size=%d]%s[/font_size]" % [BODY_SIZE + 2, _fight_val(String.num(float(fs["dps"]), 1), "", dcol)]])
+	if fs.has("crit"):
+		var crit := float(fs.crit)
+		rows.append([_fight_key("res://assets/ui/effects/axis_crit_damage_pos.png", "axis.what_crit_damage"), _fight_val(_num(crit) + "%") + _split_value(crit, float(base.get("crit", crit)), 1, "%")])
+	if fs.has("dps"):
+		var dps := float(fs.dps)
+		rows.append([_fight_key(FIGHT_ICONS["dps"], "tip.f_dps"), "[font_size=%d]%s[/font_size]" % [BODY_SIZE + 2, _fight_val(String.num(dps, 1), "", dcol)] + _split_value(dps, float(base.get("dps", dps)))])
 	return rows
+
+
+## 两端都按面板精度取整，再计算显示差额。
+static func _split_value(current: float, base: float, digits: int = 1, unit: String = "") -> String:
+	var before := _num(base, digits)
+	var after := _num(current, digits)
+	var delta := after.to_float() - before.to_float()
+	if is_zero_approx(delta):
+		return ""
+	var sign_text := "+" if delta > 0 else "−"
+	return " [font_size=%d]([color=#ffffff]%s%s[/color] [color=#aaca91]%s%s%s[/color])[/font_size]" % [SUB_SIZE - 3, before, unit, sign_text, _num(absf(delta), digits), unit]
+
+
+## 固定时才编译同品质单件，沿用相同的战斗公式。
+static func _pinned_fight(inst: ItemInstance, wild: bool, rule_index: int, current: Dictionary, terms: Array) -> String:
+	var spec := _solo_spec(inst, wild)
+	if spec == null or spec.items.is_empty():
+		return ""
+	var solo := spec.items[0] as CompiledItem
+	var stats := spec.stats_with_opening(solo)
+	var base := {}
+	if rule_index >= 0 and rule_index < solo.rules.size():
+		base = fight_stats(solo.rules[rule_index], stats, solo.loaded, StatMath.to_float(solo.power_mult), [])
+	base["crit"] = StatMath.to_float(stats.total_of(BattleStats.CRIT_DAMAGE, BattleStats.default_base(BattleStats.CRIT_DAMAGE))) * 100.0
+	var rows := fight_rows(current, base)
+	if rows == fight_rows(current):
+		return ""
+	var widths: Array[int] = [150, Glossary.TIP_WIDTH - Glossary.COL_SLACK - 150]
+	return "[font_size=%d][color=@tip_fg]%s[/color][/font_size]" % [BODY_SIZE, Glossary.mark_rich(Glossary.columns(rows, widths), terms)]
 
 
 ## 417：两列的宽 —— 右列固定（数 + 单位，最长「21.5 火焰」「1 层灼伤」），左列拿剩下的（图标让 [method Glossary.two_widths] 按字估会估错）
@@ -1231,17 +1282,27 @@ static func spec_for(inst: ItemInstance, board: GridInventory) -> CombatantSpec:
 	if inst == null or inst.def == null or BattleCompiler.profile_of(inst.def, wild) == null:
 		return null
 	if board != null and board.has_item(inst.uid):
+		if player_spec_probe.is_valid():
+			var player := player_spec_probe.call(board) as CombatantSpec
+			if player != null:
+				return player
 		var inp := CompileInput.new()
 		inp.wild = wild
 		inp.faith = FaithState.board_tag(board)     # 信仰重构 A：玩家棋盘读记着的选择，敌人棋盘读组装结果
 		return BattleCompiler.compile(board, inp)
+	return _solo_spec(inst, wild)
+
+
+static func _solo_spec(inst: ItemInstance, wild: bool) -> CombatantSpec:
 	var size := inst.def.shape.size_rotated(0) if inst.def.shape != null else Vector2i.ONE
 	var scratch := GridInventory.new(size, 0, false)
 	var copy := ItemInstance.create(inst.def, 0)
 	copy.set_quality(inst.quality())     # 279 补充二：副本带着品质，句子与伤害才是最终值
 	if not scratch.place(copy, Vector2i.ZERO, 0):
 		return null
-	return BattleCompiler.compile_board(scratch)
+	var input := CompileInput.new()
+	input.wild = wild
+	return BattleCompiler.compile(scratch, input)
 
 
 ## 212：这件在魔兽 / 机关的棋盘上（[constant EnemyKit.WILD_META]）

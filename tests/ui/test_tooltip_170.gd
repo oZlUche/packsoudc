@@ -295,3 +295,25 @@ static func frame_flush_hand_off(t: TestCase, root: Window) -> void:
 	tip.tick(0.01, Vector2(5, 880))
 	t.check(not tip.is_showing(), "离开道具与所有窗：当场收")
 	host.queue_free()
+
+
+static func frame_pinned_stats(t: TestCase, root: Window) -> void:
+	t.begin("钉住后比较同品质匕首的独立读数与磨刀石加成")
+	var db := _db()
+	var knife := ItemInstance.create(db.get_def(&"knife"))
+	var board := GridInventory.new(Vector2i(4, 4), 1, false)
+	board.place(knife, Vector2i(1, 0), 0)
+	board.place(ItemInstance.create(db.get_def(&"whetstone")), Vector2i.ZERO, 0)
+	var tip := HoverTip.new()
+	root.add_child(tip)
+	var full := ItemTooltip.describe_full(knife, board)
+	tip.show_item(full, Vector2(30, 30))
+	t.check(not tip._panel.fight_body.text.contains("#aaca91"), "普通悬浮只显示当前值")
+	tip.pin(tip._panel)
+	var detail := tip._panel.fight_body.text
+	t.check(detail.contains("[color=#ffffff]4.2[/color] [color=#aaca91]+1.1[/color]"), "伤害拆成基础 4.2、加成 +1.1")
+	t.check(detail.contains("[color=#ffffff]7.1[/color] [color=#aaca91]+1.7[/color]"), "每秒伤害拆成基础 7.1、加成 +1.7")
+	t.eq(detail.count("#aaca91"), 2, "只有变化的两行有括号")
+	tip.show_item(full, Vector2(30, 30))
+	t.check(not tip._panel.fight_body.text.contains("#aaca91"), "重新悬浮收回明细")
+	tip.free()

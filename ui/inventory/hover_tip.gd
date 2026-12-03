@@ -138,6 +138,7 @@ class TipWindow extends PanelContainer:
 	var fight_dash: HBoxContainer
 	var fight_title: RichTextLabel
 	var fight_body: RichTextLabel
+	var pinned_fight: Callable
 	var head_row: HBoxContainer
 	var shape: TipShape
 	## 作者 11-27（71）：食材的「下锅」小节 —— 和赐福小节同样的带字虚线 + 两列行，在正文前面；没有就藏
@@ -397,7 +398,10 @@ class TipWindow extends PanelContainer:
 		fight_dash.visible = fight != ""
 		fight_body.visible = fight != ""
 		UiTheme.set_rich(fight_title, String(full.get("fight_title", "")))
+		pinned_fight = full.get("pinned_fight", Callable())
 		UiTheme.set_rich(fight_body, fight)
+		if pinned:
+			show_pinned_fight()
 		var pot := String(full.get("pot", ""))     # 作者 11-27（71）：「下锅」小节在正文前面
 		pot_dash.visible = pot != ""
 		pot_body.visible = pot != ""
@@ -415,6 +419,12 @@ class TipWindow extends PanelContainer:
 		UiTheme.set_rich(recipe_title, String(full.get("recipe_title", "")))
 		UiTheme.set_rich(recipe_body, recipes)
 		set_label.text = String(full.get("set", ""))
+
+	func show_pinned_fight() -> void:
+		if item_mode and pinned_fight.is_valid():
+			var detail := String(pinned_fight.call())
+			if not detail.is_empty():
+				UiTheme.set_rich(fight_body, detail)
 
 	## 230：按钮行清空藏起
 	func clear_actions() -> void:
@@ -1116,6 +1126,8 @@ func _source_alive(mouse: Vector2) -> bool:
 
 ## 钉住一扇窗：进度走满，右上角画钉子；主窗不再跟鼠标
 func pin(w: TipWindow) -> void:
+	if not w.pinned:
+		w.show_pinned_fight()
 	w.pinned = true
 	w.dwell = PIN_DELAY_SEC + PIN_SEC
 	_away = 0.0

@@ -462,7 +462,7 @@ const TEXT := {
 	"tip.f_true": {"zh": "其中真实伤害", "en": "of which True"},
 	"tip.f_period": {"zh": "冷却", "en": "Cooldown"},
 	"tip.f_sec": {"zh": "秒", "en": "s"},
-	"tip.f_stamina": {"zh": "耐力", "en": "Stamina"},
+	"tip.f_stamina": {"zh": "耐力消耗", "en": "Stamina cost"},
 	"tip.f_each": {"zh": "每次", "en": "each"},
 	"tip.f_free": {"zh": "不耗", "en": "none"},
 	"tip.f_free_hint": {"zh": "装着魔晶石时不耗耐力", "en": "No Stamina cost while a Crystal is loaded"},

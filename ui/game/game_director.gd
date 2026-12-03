@@ -262,7 +262,12 @@ func _on_run_changed(state: RunState) -> void:
 	if state != null and not state.vitality.changed.is_connected(_on_vitality_changed):
 		state.vitality.changed.connect(_on_vitality_changed)
 	ItemTooltip.faith_probe = Callable() if state == null else flow.faith_status
+	ItemTooltip.player_spec_probe = Callable() if state == null else _tooltip_player_spec
 	ItemTooltip.weight_probe = Callable() if state == null else func() -> Array: return state.buff_context().weight_pct
+
+
+func _tooltip_player_spec(board: GridInventory) -> CombatantSpec:
+	return flow.run.compile_player() if flow.run != null and flow.run.board == board else null
 
 
 ## 作者 11-28：走进一个点，先看棋子走过去、落地了再开那个点的界面 —— 等着开的那一屏 [screen, payload]；空 = 没在等
