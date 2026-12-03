@@ -165,7 +165,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if inst != null and inst.is_stone():
 		sub += "  " + role_chip(EarthHeaven.STONE)
 	if not listed.is_empty():
-		sub += "  " + tag_icons(listed)
+		sub += "\n" + tag_icons(listed)
 	var metadata_line := "[font_size=%d]%s[/font_size]" % [SUB_SIZE, sub]
 	var text_tags := listed.filter(func(t): return TagRegistry.icon_path(StringName(String(t))) == "")
 	var desc := Names.description_of(def)     # 104：说明里的 {字段} 按这件道具自己的字段填
