@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="84" viewBox="0 0 100 84">
+  <!-- One 100 × 14 strip per tier. The top rail runs along the first pixel. -->
+  <g fill="#acaba6">
+    <path d="M37 1h26l-5 2H42z M46 3h8l-4 3z"/>
+  </g>
+  <!-- Paired laurel leaves and a bronze seed -->
+  <g transform="translate(0 14)" fill="#79955f">
+    <path d="M27 1l14 1 7 5-11-2z M33 5l8 1 6 3-9-1z M73 1L59 2l-7 5 11-2z M67 5l-8 1-6 3 9-1z"/>
+    <path d="M45 1h10l-1 5-4 4-4-4z" fill="#c6b584"/><path d="M47 2h6l-3 5z" fill="#638e59"/>
+  </g>
+  <!-- Enamel shield and sapphire -->
+  <g transform="translate(0 28)">
+    <path d="M17 1h25l4 4-14-1z M83 1H58l-4 4 14-1z" fill="#7898ac"/>
+    <path d="M40 1h20l-2 6-8 6-8-6z" fill="#cebe94"/>
+    <path d="M43 2h14l-2 4-5 4-5-4z" fill="#253b54"/>
+    <path d="M50 2l5 3-5 5-5-5z" fill="#469acb"/><path d="M50 2l-5 3h6z" fill="#bfdfff"/>
+  </g>
+  <!-- Crescent brooch with a suspended amethyst -->
+  <g transform="translate(0 42)">
+    <path d="M12 1h23l6 4-16-1z M88 1H65l-6 4 16-1z" fill="#927f9c"/>
+    <path d="M34 1q8 15 16 6Q42 10 39 1z M66 1Q58 16 50 7q8 3 11-6z" fill="#d2b988"/>
+    <path d="M50 0l8 5-8 8-8-8z" fill="#d5bb92"/><path d="M50 2l5 3-5 6-5-6z" fill="#a96bd4"/><path d="M50 2l-5 3 6 1z" fill="#f3d9ff"/>
+  </g>
+  <!-- Three-point crown set with an amber cabochon -->
+  <g transform="translate(0 56)">
+    <path d="M4 1h21l12 5-14-2z M96 1H75L63 6l14-2z M23 5l13 1 8 4-14-2z M77 5l-13 1-8 4 14-2z" fill="#b89554"/>
+    <path d="M33 1l11 4 6-5 6 5 11-4-6 9-11 3-11-3z" fill="#e1c383"/>
+    <path d="M39 4l6 4 5-5 5 5 6-4-3 5-8 2-8-2z" fill="#855b34"/>
+    <path d="M47 5l3-2 3 2v3l-3 2-3-2z" fill="#ffb940"/><path d="M47 5l3-2 1 2-3 1z" fill="#fff3bc"/>
+  </g>
+  <!-- Phoenix wings, garnet and a pair of flanking stones -->
+  <g transform="translate(0 70)">
+    <path d="M1 1h22l14 5-18-2z M99 1H77L63 6l18-2z" fill="#bf985e"/>
+    <path d="M15 1h16l14 6-13-2z M24 5l13 1 9 4-13-2z M34 9l8 1 5 3z M85 1H69L55 7l13-2z M76 5l-13 1-9 4 13-2z M66 9l-8 1-5 3z" fill="#e5c28e"/>
+    <path d="M40 1h20l-2 6-8 7-8-7z" fill="#c59d69"/><path d="M44 2h12l1 3-7 7-7-7z" fill="#9c383a"/><path d="M50 2h5l1 3-6 6-5-6z" fill="#e96858"/><path d="M50 2l-5 3 6 1z" fill="#ffe1b9"/>
+    <path d="M10 1l4 2-4 2-4-2z M90 1l4 2-4 2-4-2z" fill="#ed8670"/>
+  </g>
+</svg>
