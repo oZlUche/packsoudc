@@ -18,7 +18,10 @@ static func exists(path: String = DEFAULT_PATH) -> bool:
 static func write(state: RunState, path: String = DEFAULT_PATH) -> Error:
 	if state == null:
 		return ERR_INVALID_PARAMETER
-	return AtomicFile.write(path, to_text(state))
+	PerfMark.begin()
+	var err := AtomicFile.write(path, to_text(state))
+	PerfMark.end(PerfMark.SAVE)
+	return err
 
 
 static func to_text(state: RunState) -> String:

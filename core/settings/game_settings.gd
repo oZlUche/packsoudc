@@ -228,7 +228,10 @@ static func load_from(path: String = DEFAULT_PATH) -> GameSettings:
 
 ## 173：原子写（[AtomicFile]）
 func save_to(path: String = DEFAULT_PATH) -> Error:
-	return AtomicFile.write(_resolve(path), JSON.stringify(to_dict(), "  ", false) + "\n")
+	PerfMark.begin()
+	var err := AtomicFile.write(_resolve(path), JSON.stringify(to_dict(), "  ", false) + "\n")
+	PerfMark.end(PerfMark.SAVE)
+	return err
 
 
 static func remove(path: String = DEFAULT_PATH) -> void:

@@ -17,7 +17,10 @@ static func exists(path: String = DEFAULT_PATH) -> bool:
 static func write(meta: MetaState, path: String = DEFAULT_PATH) -> Error:
 	if meta == null:
 		return ERR_INVALID_PARAMETER
-	return AtomicFile.write(path, to_text(meta))
+	PerfMark.begin()
+	var err := AtomicFile.write(path, to_text(meta))
+	PerfMark.end(PerfMark.SAVE)
+	return err
 
 
 static func to_text(meta: MetaState) -> String:
