@@ -10,15 +10,14 @@ const ART := [
 	preload("res://assets/ui/tip/inscriptions/ribbon.png"),
 ]
 # Left corner end, rail end, shoulder end and header height.
-# Clay and marble have full-width mouths with a pair of fixed terminals.
 const CUTS := [
-	Vector4(52, 52, 52, 56), Vector4(14, 66, 125, 44),
-	Vector4(22, 40, 99, 37), Vector4(80, 80, 80, 52),
+	Vector4(11, 86, 114, 42), Vector4(14, 66, 125, 44),
+	Vector4(22, 40, 99, 37), Vector4(17, 78, 119, 38),
 	Vector4(20, 48, 131, 47), Vector4(20, 54, 125, 37),
 ]
 # Copper rod seat in source units: distance from right edge, underside of upper rail.
-const ROD_SEATS := [Vector2(17, 51), Vector2(9, 24), Vector2(9, 28),
-	Vector2(16, 49), Vector2(13, 33), Vector2(12, 25)]
+const ROD_SEATS := [Vector2(7, 24), Vector2(9, 24), Vector2(9, 28),
+	Vector2(13, 29), Vector2(13, 33), Vector2(12, 25)]
 var rod_seat := Vector2.ZERO
 static var silhouettes := {}
 var texture: Texture2D
@@ -39,7 +38,7 @@ func layout(tier: int, size: Vector2, title_width: float, title_bottom: float) -
 	var corner := cuts.x * scale
 	var shoulder := (cuts.z - cuts.y) * scale
 	var face := clampf(title_width / 2 + 5, 6, size.x / 2 - corner - shoulder)
-	var join := size.x / 2 - face - shoulder if cuts.x < cuts.y else corner
+	var join := size.x / 2 - face - shoulder
 	source_x = _mirrored(extent.x, cuts.x, cuts.y, cuts.z)
 	target_x = _mirrored(size.x, corner, join, join + shoulder)
 	source_y = PackedFloat32Array([0, cuts.w, cuts.w + 30, extent.y])

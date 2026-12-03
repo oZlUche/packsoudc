@@ -306,3 +306,17 @@ static func frame_flush_hand_off(t: TestCase, root: Window) -> void:
 	tip.tick(0.01, Vector2(5, 880))
 	t.check(not tip.is_showing(), "离开道具与所有窗：当场收")
 	host.queue_free()
+
+
+static func run_nameplate_width(t: TestCase) -> void:
+	t.begin("六档铭牌随名字增长，两端纹饰等比且居中")
+	var frame := preload("res://ui/inventory/inscription_frame.gd").new()
+	for tier in frame.ART.size():
+		var size := Vector2(440, 220)
+		frame.layout(tier, size, 45, 40)
+		var short_span := frame.target_x[5] - frame.target_x[2]
+		var shoulder := frame.target_x[3] - frame.target_x[2]
+		frame.layout(tier, size, 145, 40)
+		t.check(is_equal_approx(frame.target_x[5] - frame.target_x[2], short_span + 100), "第 %d 档跟随文字宽度" % tier)
+		t.check(is_equal_approx(frame.target_x[3] - frame.target_x[2], shoulder), "第 %d 档端饰宽度稳定" % tier)
+		t.check(is_equal_approx(frame.target_x[2] + frame.target_x[5], size.x), "第 %d 档水平居中" % tier)
