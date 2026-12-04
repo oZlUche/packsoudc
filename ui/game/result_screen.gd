@@ -267,12 +267,16 @@ func _build_summary() -> void:
 		_side.visible = _ledger.is_revealed()
 
 
-## 319：账单左边一张小纸 —— 这一局领了几点见识、三档各到没有、离下一档还差几分、余额。试玩切片不摆（不发见识）；账单全显了才露
+## 319：账单左边一列 —— 见识和这一局的委托合成一张纸（作者 2026-12-03 选 C：见识画成一根分数尺，档位刻在尺上；
+## 委托一单一行，阵营图钉 + 名字 + 右边的状态）；教程奖励小纸照旧另起一张。试玩切片不发见识；账单全显了才露
 const INSIGHT_AT := Vector2(96, 210)
 const INSIGHT_W := 240.0
-var _insight: PanelContainer = null
-## 账单左边那一列：见识小纸、教程奖励小纸（统一教程 B）从上往下摆；账单全显了才露
+var _insight: Control = null
+## 账单左边那一列：见识委托纸、教程奖励小纸（统一教程 B）从上往下摆；账单全显了才露
 var _side: VBoxContainer = null
+## 作者 2026-12-04 选 D：纸签换成刻进石板的浅凹槽（`inset`），字换成账单同款宋体（作者 12-04「和结算面板字体统一」）
+const SIDE_INSET := "inset"
+const SIDE_PAD := 18
 
 
 func _add_insight(page: Control) -> void:
@@ -282,37 +286,132 @@ func _add_insight(page: Control) -> void:
 	_side.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_child(_place(_side, INSIGHT_AT, Vector2(INSIGHT_W, 0)))
 	var rules := ScoreRules.load_rules()
-	if not rules.insight_ladder.is_empty():     # 统一教程 D2：切片也发见识
-		_insight = insight_panel(_r, rules, flow.meta.insight, flow.tech_target_line())
-		_side.add_child(_insight)
+	var sheet := side_sheet(_r if not rules.insight_ladder.is_empty() else null, rules, flow.meta.insight, flow.tech_target_line(),
+		flow.last_commissions, flow.meta)     # 统一教程 D2：切片也发见识
+	if sheet != null:
+		_insight = sheet.find_child("Insight", true, false) as Control
+		_side.add_child(sheet)
 	var reward := tutorial_reward_panel(flow.last_tutorial_reward, flow.items)
 	if reward != null:
 		_side.add_child(reward)
-	var cm := commission_panel(flow.last_commissions, flow.meta)
-	if cm != null:
-		_side.add_child(cm)
 
 
-## 336：这一局带着的委托各一行 —— 办成了 / 这一步办成了 / 没带回要重做 / 还差几处 / 没进展。没带委托返回 null
-static func commission_panel(got: Dictionary, meta: MetaState) -> PanelContainer:
-	var lines := commission_lines(got, meta)
-	if lines.is_empty():
+## 见识段 + 刻线 + 委托段放在一张纸上；[param r] 为 null（不发见识）只摆委托；两段都没有返回 null
+static func side_sheet(r: RunResult, rules: ScoreRules, balance: int, target: String, got: Dictionary, meta: MetaState) -> PanelContainer:
+	var ins: Control = insight_panel(r, rules, balance, target) if r != null else null
+	var cm: Control = commission_panel(got, meta)
+	if ins == null and cm == null:
 		return null
-	var box := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, INSIGHT_PAD_X, INSIGHT_PAD_Y, INSIGHT_PAD_X, INSIGHT_PAD_Y)
-	box.name = "Commissions"
+	var box := side_box(PanelContainer.new())
+	box.name = "SideSheet"
 	var col := UiTheme.vbox(6)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(col)
-	var head := UiTheme.make_label(UiText.t("meta.tab_commissions"), 20, LedgerView.INK_TOTAL)
-	head.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
-	col.add_child(head)
-	for t in lines:
-		col.add_child(UiTheme.make_wrapped(t, 15, LedgerView.INK_LABEL, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
+	if ins != null:
+		col.add_child(ins)
+	if ins != null and cm != null:
+		col.add_child(_rule_line())
+	if cm != null:
+		col.add_child(cm)
 	return box
 
 
-## 每份带进去的委托一句（结算屏、测试读）
-static func commission_lines(got: Dictionary, meta: MetaState) -> Array[String]:
-	var out: Array[String] = []
+## 左栏的底：刻进石板的一块浅凹槽（`inset`，九宫格边 10）。字跟主题走，和账单同款宋体（段头用粗体变体）
+static func side_box(p: PanelContainer) -> PanelContainer:
+	UiTheme.art_panel(p, SIDE_INSET, SIDE_PAD)
+	UiTheme.set_tone(p, UiTheme.TONE_LIGHT)
+	return p
+
+
+static func _ink(text: String, px: int, color: Color) -> Label:
+	return UiTheme.make_label(text, px, color)
+
+
+## 两段之间一道刻线（2 像素的墨色细条）
+static func _rule_line() -> Control:
+	var line := ColorRect.new()
+	line.color = Color(LedgerView.INK_LABEL, 0.35)
+	line.custom_minimum_size = Vector2(0, 2)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var holder := MarginContainer.new()
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.custom_minimum_size = Vector2(0, 14)
+	line.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	holder.add_child(line)
+	line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return holder
+
+
+## 段头（见识 / 委托）
+static func _section_head(text: String, px: int) -> Label:
+	var head := UiTheme.make_label(text, px, LedgerView.INK_TOTAL)
+	head.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
+	return head
+
+
+## 336：这一局带着的委托各一行（阵营图钉、名字、状态）。没带委托返回 null
+static func commission_panel(got: Dictionary, meta: MetaState) -> VBoxContainer:
+	var rows := commission_rows(got, meta)
+	if rows.is_empty():
+		return null
+	var col := UiTheme.vbox(6)
+	col.name = "Commissions"
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(_section_head(UiText.t("meta.tab_commissions"), 20))
+	for row: Dictionary in rows:
+		col.add_child(_commission_row(row))
+	return col
+
+
+static func _commission_row(row: Dictionary) -> HBoxContainer:
+	var h := UiTheme.hbox(6)
+	h.name = "Row_" + String(row["id"])
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pin_name := "commission/pin_" + String(row["faction"])
+	if String(row["faction"]) == "" or not ResourceLoader.exists(UiTheme.asset_root + pin_name + ".png"):
+		pin_name = "commission/pin_empty"
+	var pin := UiTheme.picture(UiTheme.art_cached(pin_name), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	pin.custom_minimum_size = Vector2(12, 16)
+	pin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(pin)
+	var nm := _ink(String(row["name"]), 16, LedgerView.INK_LABEL)
+	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	nm.clip_text = true
+	h.add_child(nm)
+	var st := String(row["state"])
+	var word := UiText.t("result.com_" + st)
+	if st == "left":
+		word = word % int(row["left"])
+	if st == "ready":
+		h.add_child(_stamp(word))
+	else:
+		h.add_child(_ink(word, 15, LedgerView.INK_DIM))
+	return h
+
+
+## 「待领」朱印小章：字在一圈红框里
+static func _stamp(text: String) -> ReferenceRect:
+	var r := ReferenceRect.new()
+	r.name = "Stamp"
+	r.editor_only = false
+	r.border_color = LedgerView.INK_TOTAL
+	r.border_width = 2.0
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var l := _ink(text, 15, LedgerView.INK_TOTAL)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	r.add_child(l)
+	r.custom_minimum_size = l.get_minimum_size() + Vector2(12, 2)
+	return r
+
+
+## 每份带进去的委托一条：{id, name, faction, state, left}；state = ready 办成待领 / done 办成 / redo 要重做 / step 这一步成 / left 还差几处 / none 没进展
+static func commission_rows(got: Dictionary, meta: MetaState) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
 	if meta == null:
 		return out
 	var rows: Array = got.get("rows", [])
@@ -321,24 +420,24 @@ static func commission_lines(got: Dictionary, meta: MetaState) -> Array[String]:
 		var d := Commissions.def(cid)
 		if d == null:
 			continue
-		var cname := Names.of(d)
+		var row := {"id": cid, "name": Names.of(d), "faction": String(d.faction), "state": "none", "left": 0}
 		var before := int((t as Dictionary).get("stage", 0))
 		var redo := meta.commissions.receipts.any(func(r: Dictionary) -> bool: return String(r.get("id", "")) == String(cid) and String(r.get("kind", "")) == "redo" and int(r.get("run", -1)) == meta.runs)
 		var mine := rows.filter(func(r: Dictionary) -> bool: return String(r.get("id", "")) == String(cid))
 		if Commissions.is_ready(meta.commissions, cid) and not mine.is_empty():     # 作者 2026-11-21：办成了，回委托页点【完成】
-			out.append(UiText.t("commission.rcpt_ready") % cname)
+			row["state"] = "ready"
 		elif meta.commissions.state_of(cid) != CommissionBook.TAKEN and meta.commissions.is_done(cid) and not mine.is_empty():
-			out.append(UiText.t("commission.rcpt_done") % cname)
+			row["state"] = "done"
 		elif redo:
-			out.append(UiText.t("commission.rcpt_redo") % cname)
+			row["state"] = "redo"
 		elif Commissions.current_stage(meta.commissions, cid) > before:
-			out.append(UiText.t("commission.rcpt_step") % cname)
+			row["state"] = "step"
 		elif not mine.is_empty():
 			var s := Commissions.current_stage(meta.commissions, cid)
 			var need := maxi(1, d.stages[s].count) if s >= 0 and s < d.stages.size() else 1
-			out.append(UiText.t("commission.res_left") % [cname, need - int(meta.commissions.entry(cid).get("progress", 0))])
-		else:
-			out.append(UiText.t("commission.res_none") % cname)
+			row["state"] = "left"
+			row["left"] = need - int(meta.commissions.entry(cid).get("progress", 0))
+		out.append(row)
 	return out
 
 
@@ -352,13 +451,11 @@ static func tutorial_reward_panel(got: Dictionary, items: ItemDatabase) -> Panel
 	var funds := int(got.get("funds", 0))
 	if funds <= 0 and ids.is_empty():
 		return null
-	var box := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, INSIGHT_PAD_X, INSIGHT_PAD_Y, INSIGHT_PAD_X, INSIGHT_PAD_Y)
+	var box := side_box(PanelContainer.new())
 	box.name = "TutorialReward"
 	var col := UiTheme.vbox(6)
 	box.add_child(col)
-	var head := UiTheme.make_label(UiText.t("result.tutorial_reward"), 20, LedgerView.INK_TOTAL)
-	head.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
-	col.add_child(head)
+	col.add_child(_section_head(UiText.t("result.tutorial_reward"), 20))
 	if funds > 0:
 		col.add_child(CoinLabel.make(funds, 20, LedgerView.INK_TOTAL))
 	var row := HFlowContainer.new()
@@ -377,34 +474,36 @@ static func tutorial_reward_panel(got: Dictionary, items: ItemDatabase) -> Panel
 	return box
 
 
-## 小纸的内容（测试直接造来看）
+## 纸的内边距（左右是毛边，字要离开）
 const INSIGHT_PAD_X := 26
 const INSIGHT_PAD_Y := 16
 
 
+## 见识段：「见识 +N」右边是余额，下面一根分数尺（[ResultScoreRule]：到了的档菱形填红），追踪的科技另起一行。
 ## [param target] = 追踪的科技还差什么（[method GameFlow.tech_target_line]；空 = 不写）
-static func insight_panel(r: RunResult, rules: ScoreRules, balance: int, target: String = "") -> PanelContainer:
-	# 羊皮纸条默认没有内边距（左右是毛边）：字要离开毛边（测试 v6.20～v6.26：英文大字的第一个字母压在毛边外）
-	var box := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, INSIGHT_PAD_X, INSIGHT_PAD_Y, INSIGHT_PAD_X, INSIGHT_PAD_Y)
-	box.name = "Insight"
-	var col := UiTheme.vbox(4)
-	box.add_child(col)
-	var head := UiTheme.make_label(UiText.t("result.insight_gain") % r.insight, 22, LedgerView.INK_TOTAL)
-	head.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
-	col.add_child(head)
-	for gate in rules.insight_ladder:
-		var done := r.score >= gate
-		col.add_child(UiTheme.make_label(UiText.t("result.insight_tier") % gate + (UiText.t("result.insight_done") if done else ""),
-			17, LedgerView.INK_LABEL if done else LedgerView.INK_DIM))
-	var gap := rules.insight_gap(r.score)
-	col.add_child(UiTheme.make_wrapped(UiText.t("result.insight_gap") % gap if gap > 0 else UiText.t("result.insight_all"),
-		15, LedgerView.INK_DIM, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
-	col.add_child(UiTheme.make_label(UiText.t("result.insight_balance") % balance, 17, LedgerView.INK_LABEL))
+static func insight_panel(r: RunResult, rules: ScoreRules, balance: int, target: String = "") -> VBoxContainer:
+	var col := UiTheme.vbox(6)
+	col.name = "Insight"
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var top := UiTheme.hbox(6)
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var head := _section_head(UiText.t("result.insight_gain") % r.insight, 22)
+	head.name = "Gain"
+	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(head)
+	var bal := _ink(UiText.t("result.insight_left") % balance, 17, LedgerView.INK_LABEL)
+	bal.name = "Balance"
+	top.add_child(bal)
+	col.add_child(top)
+	var bar := ResultScoreRule.new()
+	bar.name = "ScoreRule"
+	bar.setup(r.score, rules.insight_ladder)
+	col.add_child(bar)
 	if target != "":     # 319 D：追踪的科技
 		var t := UiTheme.make_wrapped(target, 15, LedgerView.INK_LABEL, INSIGHT_W - 2.0 * INSIGHT_PAD_X)
 		t.name = "Target"
 		col.add_child(t)
-	return box
+	return col
 
 
 ## 281 寂灭的路（三）：献祭回来的这一局，带回来的寂灭上放一次黑洞（B 劈开，[JimieBlackHole]）
