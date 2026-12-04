@@ -517,7 +517,7 @@ func _build_kit_page() -> Control:
 	_repeat_btn.disabled = flow.meta.last_carry.is_empty() and flow.meta.last_carry_funds <= 0
 	key_row.add_child(_repeat_btn)
 	_sort_bar = TidySortBar.build(func(text: String, handler: Callable) -> Button:
-		return UiTheme.make_home_button(text, handler, false, Vector2(SORT_W, SORT_H), 16), flow.meta.tidy_sort, 2)     # 430
+		return UiTheme.make_home_button(text, handler, false, Vector2(SORT_W, SORT_H), 16), flow.meta.tidy_sort)     # 430
 	_sort_bar.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_sort_bar.chosen.connect(choose_sort)
 	keys.add_child(_sort_bar)

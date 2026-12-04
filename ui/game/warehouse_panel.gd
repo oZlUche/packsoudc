@@ -127,7 +127,7 @@ func _build() -> void:
 	buttons.add_child(_store_btn)
 	_tidy_btn = _small_button(UiText.t("wh.tidy"), tidy)
 	buttons.add_child(_tidy_btn)
-	_sort_bar = TidySortBar.build(_sort_button, _meta.tidy_sort, 4 if art_buttons else 2)     # 430
+	_sort_bar = TidySortBar.build(_sort_button, _meta.tidy_sort)     # 430
 	_sort_bar.chosen.connect(choose_sort)
 	if art_buttons:
 		buttons.add_child(_sort_bar)

@@ -17,13 +17,11 @@
 
 ## 二、截图
 
-| 基地仓库页 · 按类型（默认） | 基地仓库页 · 按稀有度 |
+| 基地仓库页（按稀有度） | 开局屏配道具页 |
 |---|---|
-| ![](430-shots/img/base_kind.jpg) | ![](430-shots/img/base_rarity.jpg) |
+| ![](430-shots/img/base_rarity.jpg) | ![](430-shots/img/setup_page2.jpg) |
 
-| 开局屏配道具页 | 结算屏置入仓库（测试搭的屏，没加载木牌图） |
-|---|---|
-| ![](430-shots/img/setup_page2.jpg) | ![](430-shots/img/result_page2.jpg) |
+结算屏置入仓库（测试搭的屏，没加载木牌图，只看排得下）：![](430-shots/img/result_page2.jpg)
 
 开局屏首次进来时的「预设任选一套」提示纸条会盖住排法键 10 秒（它本来就盖着整理键，鼠标穿透，不挡点击），没改。
 

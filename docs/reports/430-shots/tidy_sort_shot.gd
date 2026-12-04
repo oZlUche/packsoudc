@@ -94,6 +94,7 @@ func _process(_d: float) -> bool:
 		8:
 			var s = _game.base()
 			if s != null and s.has_method("show_page"): s.show_page(1)
+			if s != null and s.has_method("hide_preset_hint"): s.hide_preset_hint.call_deferred()     # 首次提示纸条 10 秒就收，截收了以后的
 			_wait = 40; _st = 9
 		9:
 			shot("setup_page2"); _st = 99
