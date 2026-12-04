@@ -1,0 +1,37 @@
+{
+  "id": "board_cols",
+  "display_name": "加宽背架",
+  "display_names": {
+    "en": "Wider Pack Frame"
+  },
+  "order": 1,
+  "requires": [
+    "hauling"
+  ],
+  "column": 1,
+  "description": "背架加宽：角色的背包每级多一列，加在最右边；背包越高，一列多出的格子越多。",
+  "descriptions": {
+    "en": "A wider pack frame: each level adds a column to your character's pack, on the right; the taller the pack, the more cells a column adds."
+  },
+  "effect": {
+    "type": "tech_board_size",
+    "cols": 1
+  },
+  "tiers": [
+    {
+      "funds": 1500,
+      "items": {
+        "tanned_leather": 2,
+        "rope_coil": 2
+      }
+    },
+    {
+      "funds": 3000,
+      "items": {
+        "tanned_leather": 3,
+        "hardwood_plank": 2,
+        "rivet_box": 2
+      }
+    }
+  ]
+}

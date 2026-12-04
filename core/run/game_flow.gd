@@ -1707,7 +1707,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		BeltModule.ID: {"grants": meta.belt_grants.duplicate() if meta != null else {}},     # 160 补一：科技发的随身技能
 		CommissionModule.ID: {"tracked": commission_snapshot(chapter)},     # 336：接着的委托带进局
 		MealModule.ID: {"meal": meal_snapshot(chapter), "warn_at": Canteen.load_rules().warn_at},     # 355：这一局吃的那一锅
-		RunState.FAITH_INPUT: access}     # 377：信仰开关
+		RunState.FAITH_INPUT: access,     # 377：信仰开关
+		RunState.BOARD_INPUT: {"bonus": [board_bonus().x, board_bonus().y]}}     # 429：科技给角色背包加的行列
 	# 2026-10-22（作者定）：这一局带多少现金进来 —— 由开局屏选，从仓库账上扣，死在局内就没了。
 	# 夹在 0 和仓库余额之间：界面本来就按余额封顶，这里是兜底（存档改过、并发调用都不至于扣成负数）
 	# 285：收费预设出发这一刻付钱（钱不够开不了，界面本来就灰着出发键，这里兜底）；带入现金在付完之后的余额里封顶
@@ -2096,6 +2097,17 @@ func smite(option: StringName = SmitePerk.VITALITY) -> bool:
 func safe_size() -> Vector2i:
 	var base := meta.rules.safe_size if meta != null and meta.rules != null else Vector2i(3, 3)
 	return base + (meta.safe_bonus if meta != null else Vector2i.ZERO)     # 118：科技「保险箱扩格」
+
+
+## 429：科技「加宽背架 / 加高背架」给局内角色棋盘加的列、行
+func board_bonus() -> Vector2i:
+	return meta.board_bonus if meta != null else Vector2i.ZERO
+
+
+## 429：这个角色开局的棋盘多大 = 角色自己的尺寸 + 科技加的（开局屏摆盘、选角色屏预览与一局都按它）
+func character_board_size(ch: CharacterDef) -> Vector2i:
+	var base := ch.board_size if ch != null else RunState.BOARD_SIZE
+	return base + board_bonus()
 
 
 ## 118：开局带的局外 buff = 开发开关的 + 科技给的（去重，开关在前）

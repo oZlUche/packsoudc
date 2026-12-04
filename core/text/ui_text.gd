@@ -2255,6 +2255,7 @@ const TEXT := {
 	"tech.safe_total": {"zh": "托付格子共 %s", "en": "Entrust cells in all: %s"},
 	"tech.safe_cols": {"zh": "+%d 列", "en": "columns +%d"},
 	"tech.safe_rows": {"zh": "+%d 行", "en": "rows +%d"},
+	"tech.board_total": {"zh": "背包共 %s", "en": "Pack in all: %s"},
 	"tech.safe_unchanged": {"zh": "不变", "en": "unchanged"},
 	"tech.pages_plus": {"zh": "+%s", "en": "+%s"},
 	"tech.pages_total": {"zh": "仓库共 %d 页", "en": "Warehouse: %d pages in all"},

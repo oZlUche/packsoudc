@@ -332,6 +332,13 @@ func _on_paper(left: int, right: int) -> PanelContainer:
 	return UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_BARE, left, 0, right, 0)
 
 
+## 429：[param cols] 列的棋盘放进九格宽的位子，每格多大（不超过九格的照旧 [constant InventoryView.CELL]）
+static func fit_cell(cols: int) -> float:
+	if cols <= BOARD_MAX_W:
+		return InventoryView.CELL
+	return floorf(BOARD_MAX_W * InventoryView.CELL / float(cols))
+
+
 ## 255：右栏宽 = 九格棋盘 + 皮带框两边的缩进 + 凹槽内边距（作者 10:51：最宽九格定死，窄的棋盘居中）
 static func right_width() -> float:
 	return BOARD_MAX_W * InventoryView.CELL + 2.0 * (RIGHT_PAD + BoardFrame.box("player", false).content_margin_left)
@@ -2629,7 +2636,7 @@ func _rebuild_board() -> void:
 		return
 	if flow.meta.grant_starting_bags(ch, flow.items) > 0:
 		_gifted[ch.id] = true     # 255：这一回是第一次选他 —— 右栏的「首次赠包」小签亮着
-	board = GridInventory.new(ch.board_size, RunState.BOARD_ID, true)
+	board = GridInventory.new(flow.character_board_size(ch), RunState.BOARD_ID, true)     # 429：科技加宽 / 加高背架
 	board.select_faith(&"")     # 信仰重构 A：开局默认不奉神；记上空选择，界面读的是选择而不是组装结果
 	ch.shape_board(board, flow.items, flow.meta.allocate_uid, false)     # 255：缺格挖掉、随身之物先钉上（包绕开它们）
 	board.begin_batch()
@@ -2649,6 +2656,7 @@ func _rebuild_board() -> void:
 	var frame := BoardFrame.wrap(_board_view)     # 227：皮带框 + 格缝（同背包窗），外面那块皮面板照旧
 	BoardFrame.brown(_board_view)     # 作者 10-31：开局的棋盘底统一成局内背包那块棕
 	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER     # 255（作者 10:51）：板按九格定宽，窄的棋盘居中
+	_board_view.cell_px = fit_cell(board.size.x)     # 429：科技加宽后超过九格的，格子缩到九格的位子里
 	var room := BOARD_MAX_W * InventoryView.CELL + 2.0 * frame.inset()
 	_board_host.custom_minimum_size.x = room
 	var under := _hbox(8)
@@ -2734,7 +2742,7 @@ func _rebuild_card() -> void:
 	# 179：图标牌；255：带入上限也并成牌，每块 ≤ 180
 	var tiles := _hbox(STAT_GAP)
 	_card.add_child(tiles)
-	var caps := cap_tiles(ch, meta_context())
+	var caps := cap_tiles(ch, meta_context(), flow.board_bonus())
 	var tw := minf(TILE_MAX_W, floorf((inner - STAT_GAP * (caps.size() - 1)) / maxf(1.0, caps.size())))
 	for cap in caps:
 		var tile := CapTile.new().setup(cap[0], cap[1], cap[2])
@@ -2819,13 +2827,14 @@ func _entry_row(icon: EntryIcon, title: String, text: String, tail: String, iron
 func _build_preview(ch: CharacterDef) -> void:
 	_grooves[2].custom_minimum_size.x = right_width()
 	_grooves[2].custom_minimum_size.y = minf(PREVIEW_H, body_room())     # 383：第一屏条数多了跟着收
-	_preview_board = GridInventory.new(ch.board_size, RunState.BOARD_ID, true)
+	_preview_board = GridInventory.new(flow.character_board_size(ch), RunState.BOARD_ID, true)     # 429：含科技加的行列
 	ch.shape_board(_preview_board, flow.items, Callable(), false)
 	_preview_view = InventoryView.make(_preview_board, font)
+	_preview_view.cell_px = fit_cell(_preview_board.size.x)
 	_preview_host.add_child(_preview_view)     # 179：底下不再列有哪些背包
 	var frame := BoardFrame.wrap(_preview_view)     # 227：皮带框 + 格缝；255：有缺格时框沿轮廓走
 	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER     # 255：不足九格居中，差额是左右内距
-	var counts := ch.board_counts(flow.items)
+	var counts := ch.board_counts(flow.items, flow.board_bonus())
 	# 作者 10-31（能画出来的就不写字）：棋盘画出来了，「棋盘 N × M 格」那行字删了
 	var legend := _hbox(10)
 	legend.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -2929,13 +2938,14 @@ func meta_context() -> RunContext:
 ## 179：图标牌 [id, 数字, 说明]：负重上限（有才有）、棋盘；255：缺格写进棋盘那块的说明，带入件数 / 稀有度上限有才有
 ## 2026-10-22（作者定）：**开局金币那块不再显示** —— 钱改成玩家自己从仓库带了，角色身上这个数不再有任何作用。
 ## 383：负重上限并进局外加成（科技「扛重」），说明后面接来源
-static func cap_tiles(ch: CharacterDef, ctx: RunContext = null) -> Array:
+static func cap_tiles(ch: CharacterDef, ctx: RunContext = null, bonus: Vector2i = Vector2i.ZERO) -> Array:
 	var out: Array = []
 	if ch.weight_capacity > 0:
 		var cap := ctx.carry_capacity_of(ch.weight_capacity) if ctx != null else ch.weight_capacity
 		var src := _source(ch.weight_capacity, cap)
 		out.append([&"weight", str(cap), UiText.t("setup.cap_load") + ("\n" + src if src != "" else "")])
-	out.append([&"board", "%d × %d" % [ch.board_size.x, ch.board_size.y],
+	var dims := ch.board_size + bonus     # 429：含科技加的行列
+	out.append([&"board", "%d × %d" % [dims.x, dims.y],
 		UiText.t("setup.cap_board_missing") % ch.board_mask.size() if not ch.board_mask.is_empty() else UiText.t("setup.cap_board")])
 	if ch.carry_max_items >= 0:
 		out.append([&"carry", str(ch.carry_max_items), UiText.t("setup.cap_carry")])

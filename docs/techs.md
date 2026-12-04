@@ -14,6 +14,8 @@
 | undaunted | 不屈 | Undaunted | 数值 | 1 | 0 | 0 | sinew | 打输了少扣体力，最少还是扣一点。 | Lose less Vitality when you lose a battle, but always at least one point. | tech_run_buff | {"effect": "loss_discount"} | 打输了少扣 {loss_discount_amount} 点体力（最少扣一点） |
 | sinew | 筋骨 | Sinew | 数值 | 1 | 1 | 0 | endurance | 开局生命上限更高：按角色自己的生命加百分比。 | Higher max Health at the start: a percentage of the character's own Health. | tech_run_buff | {"effect": "stat_bonus"} | 开局生命 {stat_bonus_amount\|signed}% |
 | hauling | 扛重 | Hauling | 数值 | 1 | 2 | 0 | endurance | 背得更多再开始吃力：按角色自己的负重上限加百分比。 | Carry more before it gets heavy: a percentage of the character's own Load limit. | tech_run_buff | {"effect": "carry_capacity_bonus"} | 负重上限 {carry_capacity_bonus_percent\|signed}% |
+| board_rows | 加高背架 | Taller Pack Frame | 数值 | 0 | 0 | 0 | safe_box | 背架加高：角色的背包每级多一行，加在最下面；背包越宽，一行多出的格子越多。 | A taller pack frame: each level adds a row to your character's pack, at the bottom; the wider the pack, the more cells a row adds. | tech_board_size | {"rows": 1} |  |
+| board_cols | 加宽背架 | Wider Pack Frame | 数值 | 1 | 1 | 0 | hauling | 背架加宽：角色的背包每级多一列，加在最右边；背包越高，一列多出的格子越多。 | A wider pack frame: each level adds a column to your character's pack, on the right; the taller the pack, the more cells a column adds. | tech_board_size | {"cols": 1} |  |
 | scouting | 侦察 | Scouting | 机制 | 0 | 0 | 0 | thorough_search | 隐形的猎手走近到一定距离就看得见。 | Hidden hunters become visible once they come close enough. | tech_run_buff | {"effect": "scout_range"} | 侦察距离 {scout_range_range} |
 | thorough_search | 细搜 | Thorough Search | 机制 | 0 | 0 | 0 |  | 每个搜索点能多搜几次。 | Search each search spot a few more times. | tech_run_buff | {"effect": "extra_searches"} | 每个搜索点多搜 {extra_searches_amount} 次 |
 | bargain | 讨价 | Haggling | 机制 | 1 | 0 | 0 |  | 商店的东西买得更便宜（卖给商人照原价）。 | Goods in shops cost less to buy (selling prices stay the same). | tech_run_buff | {"effect": "shop_price_mult"} | 商店买价 ×{shop_price_mult_factor} |
@@ -49,6 +51,10 @@
 | hauling | 1 | 300 |  |  | {"percent": 15, "amount": 0} |
 | hauling | 2 | 700 |  | beast_hide: 1；rope_coil: 2 | {"percent": 30, "amount": 0} |
 | hauling | 3 | 1200 |  | tanned_leather: 2；hardwood_plank: 1 | {"percent": 50, "amount": 0} |
+| board_rows | 1 | 1500 |  | tanned_leather: 2；rope_coil: 2 |  |
+| board_rows | 2 | 3000 |  | tanned_leather: 3；hardwood_plank: 2；rivet_box: 2 |  |
+| board_cols | 1 | 1500 |  | tanned_leather: 2；rope_coil: 2 |  |
+| board_cols | 2 | 3000 |  | tanned_leather: 3；hardwood_plank: 2；rivet_box: 2 |  |
 | scouting | 1 | 0 | 2 |  | {"range": 3} |
 | thorough_search | 1 | 0 | 1 |  |  |
 | thorough_search | 2 | 0 | 2 |  | {"amount": 2} |

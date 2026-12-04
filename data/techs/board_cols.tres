@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/techs/tech_board_size.gd" id="1_x1aef"]
+[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="2_tebes"]
+[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="3_kl854"]
+
+[sub_resource type="Resource" id="Resource_p8juj"]
+script = ExtResource("1_x1aef")
+cols = 1
+
+[sub_resource type="Resource" id="Resource_bhlbq"]
+script = ExtResource("3_kl854")
+funds = 1500
+items = {
+"rope_coil": 2,
+"tanned_leather": 2
+}
+
+[sub_resource type="Resource" id="Resource_xyv6h"]
+script = ExtResource("3_kl854")
+funds = 3000
+items = {
+"hardwood_plank": 2,
+"rivet_box": 2,
+"tanned_leather": 3
+}
+
+[resource]
+script = ExtResource("2_tebes")
+id = &"board_cols"
+display_name = "加宽背架"
+display_names = {
+"en": "Wider Pack Frame"
+}
+order = 1
+requires = Array[StringName]([&"hauling"])
+column = 1
+description = "背架加宽：角色的背包每级多一列，加在最右边；背包越高，一列多出的格子越多。"
+descriptions = {
+"en": "A wider pack frame: each level adds a column to your character's pack, on the right; the taller the pack, the more cells a column adds."
+}
+effect = SubResource("Resource_p8juj")
+tiers = Array[ExtResource("3_kl854")]([SubResource("Resource_bhlbq"), SubResource("Resource_xyv6h")])
