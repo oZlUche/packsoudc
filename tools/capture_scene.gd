@@ -24,6 +24,7 @@ func run() -> void:
 		push_error("场景加载失败: " + scene_path)
 		finish(1)
 		return
+	GameDirector.preloads_allowed = false
 	GameDirector.fades_allowed = false     # 157：截图不截到淡入一半的屏
 	_scene = packed.instantiate()
 	root.add_child(_scene)
