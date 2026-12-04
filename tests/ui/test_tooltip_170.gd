@@ -327,3 +327,15 @@ static func run_nameplate_width(t: TestCase) -> void:
 			frame.layout(tier, size, 240, header_height)
 			t.eq(frame.target_y[1], 8.0, "六档上内沿等高")
 			t.eq(frame.target_y[2], header_height - 8.0, "增加行数只扩展文字区")
+			var start := Vector2(frame.source_x[2], frame.source_y[1])
+			var end := Vector2(frame.source_x[3], frame.source_y[2])
+			var diagonal := frame._project(end) - frame._project(start)
+			var original := end - start
+			t.check(is_equal_approx(diagonal.x / original.x, diagonal.y / original.y), "第 %d 档原画端饰保持宽高比" % tier)
+			var mid_x := frame.source_x[7] * 0.5
+			var finish_x := lerpf(end.x, mid_x, 0.5)
+			var quarter := Vector2(lerpf(end.x, finish_x, 0.25), start.y)
+			var rise := frame._project(Vector2(end.x, start.y)).y - frame.target_y[1]
+			if rise > 1:
+				var progress := (frame._project(Vector2(end.x, start.y)).y - frame._project(quarter).y) / rise
+				t.check(progress > 0.10 and progress < 0.20, "第 %d 档曲线在接头处平缓起弯" % tier)
