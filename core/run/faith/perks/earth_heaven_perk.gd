@@ -99,32 +99,50 @@ func compile_into(input: CompileInput, board: GridInventory, run: RunState) -> v
 	# 生机：大地件数几成的每秒生命恢复
 	var vital := lv.god_value(VITAL, "pct")
 	if vital > 0.0 and grounds > 0:
-		input.baseline_mods.append(StatModifier.make(BattleStats.REGEN_HP, StatModifier.Mode.ADD, grounds * vital / 100.0))
+		var vm := StatModifier.make(BattleStats.REGEN_HP, StatModifier.Mode.ADD, grounds * vital / 100.0)
+		input.baseline_mods.append(vm)
+		BattlePassives.card_note(input, lv, VITAL, [vm])
 	# 自强不息：每件穹顶增伤
 	var strive := lv.god_value(STRIVE, "pct")
 	if strive > 0.0 and domes > 0:
-		input.mods.append(StatModifier.make(BattleStats.DAMAGE, StatModifier.Mode.MULT, strive * domes))
+		var sm := StatModifier.make(BattleStats.DAMAGE, StatModifier.Mode.MULT, strive * domes)
+		input.mods.append(sm)
+		BattlePassives.card_note(input, lv, STRIVE, [sm])
 	# 锻炼：一局攒下的耐力 / 生命上限
 	var hp := floorf(float(lv.god_state.get(TRAIN_HP, 0.0)))
 	var st := floorf(float(lv.god_state.get(TRAIN_STAMINA, 0.0)))
+	var train: Array = []
 	if hp > 0.0:
-		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_HP, StatModifier.Mode.ADD, hp))
+		train.append(StatModifier.make(BattleStats.MAX_HP, StatModifier.Mode.ADD, hp))
 	if st > 0.0:
-		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_STAMINA, StatModifier.Mode.ADD, st))
+		train.append(StatModifier.make(BattleStats.MAX_STAMINA, StatModifier.Mode.ADD, st))
+	for m in train:
+		input.baseline_mods.append(m as StatModifier)
+	BattlePassives.card_note(input, lv, TRAIN_UP if lv.has_card(TRAIN_UP) else TRAIN, train)
 	# 西西弗斯：进旧节点攒下的所有属性
 	var old := int(lv.god_state.get(OLD_KEY, 0))
 	if lv.has_card(SISYPHUS) and old > 0:
-		_all_stats(input, lv.god_value(SISYPHUS, "pct", 1.0) * old)
+		BattlePassives.card_note(input, lv, SISYPHUS, _all_stats(input, lv.god_value(SISYPHUS, "pct", 1.0) * old))
 	# 基石：按种类与稀有度的增益（防具的护甲在 [method effect_for]，魔法材料的经验在 [method xp_pct]）
 	var sb := stone_bonus(lv, board)
+	var stone: Array = []
 	if float(sb["damage"]) > 0.0:
-		input.mods.append(StatModifier.make(BattleStats.DAMAGE, StatModifier.Mode.MULT, float(sb["damage"])))
+		var dm := StatModifier.make(BattleStats.DAMAGE, StatModifier.Mode.MULT, float(sb["damage"]))
+		input.mods.append(dm)
+		stone.append(dm)
 	if float(sb["haste"]) > 0.0:
-		input.mods.append(StatModifier.make(BattleStats.HASTE, StatModifier.Mode.MULT, float(sb["haste"])))
+		var hm := StatModifier.make(BattleStats.HASTE, StatModifier.Mode.MULT, float(sb["haste"]))
+		input.mods.append(hm)
+		stone.append(hm)
 	if float(sb["hp"]) > 0.0:
-		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_HP, StatModifier.Mode.ADD, float(sb["hp"])))
+		var pm := StatModifier.make(BattleStats.MAX_HP, StatModifier.Mode.ADD, float(sb["hp"]))
+		input.baseline_mods.append(pm)
+		stone.append(pm)
 	if float(sb["stamina"]) > 0.0:
-		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_STAMINA, StatModifier.Mode.ADD, float(sb["stamina"])))
+		var tm := StatModifier.make(BattleStats.MAX_STAMINA, StatModifier.Mode.ADD, float(sb["stamina"]))
+		input.baseline_mods.append(tm)
+		stone.append(tm)
+	BattlePassives.card_note(input, lv, STONE_UP if lv.has_card(STONE_UP) else STONE, stone)
 	# 举重若轻：武器越重耐力消耗越低（升级另加急速）
 	if lv.has_card(LIGHT):
 		var up := lv.has_card(LIGHT_UP)
@@ -158,13 +176,16 @@ static func _boon(input: CompileInput, rng: RandomNumberGenerator, stacks: int) 
 	input.shift_axis(k, int(NatureCyclePerk.BENEFIT[k]) * stacks)
 
 
-## 所有属性 +[param pct]%（伤害、急速、暴击给每件道具；生命、耐力上限与回复给基线）
-static func _all_stats(input: CompileInput, pct: float) -> void:
+## 所有属性 +[param pct]%（伤害、急速、暴击给每件道具；生命、耐力上限与回复给基线）；返回加上去的那些
+static func _all_stats(input: CompileInput, pct: float) -> Array:
+	var out: Array = []
 	for m in BattleStats.all_stats_mods(pct):
+		out.append(m)
 		if m.stat in [BattleStats.DAMAGE, BattleStats.HASTE, BattleStats.CRIT_CHANCE, BattleStats.CRIT_DAMAGE]:
 			input.mods.append(m)
 		else:
 			input.baseline_mods.append(m)
+	return out
 
 
 ## 拿着 [param lv] 里这些牌、棋盘这样摆的那条规则（[param lv] 空 = 只有核心；测试与台架直接拿）
