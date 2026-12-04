@@ -97,6 +97,8 @@ class TipWindow extends PanelContainer:
 	var origin_term := ""
 	var item_mode := false
 	var frame_rarity := -1
+	var painting := Node2D.new()
+	var ground_material := ShaderMaterial.new()
 	## 286：正文里有配方词 / 道具词（「可拼为」那一行）—— 没钉住时鼠标从源挪进窗里不收、接着走钉住进度
 	var has_recipe := false
 	## 265：右上角收藏丝带 —— -1 = 不画（不是道具窗 / 没有局外状态），0 = 没收藏，1 = 收藏了（[method set_fav]）
@@ -115,6 +117,13 @@ class TipWindow extends PanelContainer:
 		# 185：皮革窗是深底，挂亮字 —— 嵌在浅石板（战斗屏）里也不继承墨字（名牌同款）
 		theme = UiTheme.bright_text_theme()
 		full_width = width
+		ground_material.shader = preload("res://ui/inventory/inscription_ground.gdshader")
+		ground_material.set_shader_parameter("marks", preload("res://assets/ui/tip/category_marks.webp"))
+		painting.material = ground_material
+		painting.show_behind_parent = true
+		add_child(painting)
+		painting.draw.connect(_paint_frame)
+		resized.connect(painting.queue_redraw)
 		for art in ["tip/fav_ribbon", "tip/fav_star"]:
 			UiTheme.art_cached(art)     # 先读好：兼容渲染器下第一次在 `_draw` 里才读的贴图会画成白块
 		mouse_filter = Control.MOUSE_FILTER_STOP
@@ -276,6 +285,7 @@ class TipWindow extends PanelContainer:
 	## 185：状态说明 —— 名字行 / 分隔线 / 效果（[method Glossary.buff_tip_parts]）
 	func set_status(head_bb: String, body_bb: String) -> void:
 		item_mode = false
+		painting.hide()
 		remove_theme_stylebox_override("panel")
 		title_inset.hide()
 		set_fav(-1)
@@ -292,6 +302,7 @@ class TipWindow extends PanelContainer:
 	## 只写一段文字（地图上的点、子窗）
 	func set_text(bbcode: String) -> void:
 		item_mode = false
+		painting.hide()
 		remove_theme_stylebox_override("panel")
 		title_inset.hide()
 		has_recipe = false
@@ -309,6 +320,12 @@ class TipWindow extends PanelContainer:
 	func set_item(full: Dictionary) -> void:
 		item_mode = true
 		frame_rarity = clampi(int(full.get("rarity", -1)), -1, ItemTooltip.RARITY_NAMES.size() - 1)
+		painting.visible = frame_rarity >= 0
+		if painting.visible:
+			var category := int(full.get("ground", 7))
+			ground_material.set_shader_parameter("paper", Color(preload("res://ui/inventory/tooltip_ground.gd").TONES[category]))
+			ground_material.set_shader_parameter("tile", Vector2(category % 4, floori(category / 4.0)))
+			painting.queue_redraw()
 		if frame_rarity >= 0:
 			var clear := StyleBoxEmpty.new()
 			clear.set_content_margin_all(20)
@@ -464,7 +481,7 @@ class TipWindow extends PanelContainer:
 		var shaped := item_mode and frame_rarity >= 0
 		if shaped:
 			_update_frame()
-			frame.draw(self)
+			painting.queue_redraw()
 		else:
 			draw_rect(r.grow(-3), UiPalette.PANEL)
 		if not pinned:
@@ -479,6 +496,13 @@ class TipWindow extends PanelContainer:
 	var frame := preload("res://ui/inventory/inscription_frame.gd").new()
 	var _frame_layout_key := Vector4(-1, -1, -1, -1)
 	var _frame_title_bottom := -1.0
+
+	func _paint_frame() -> void:
+		if frame_rarity < 0: return
+		_update_frame()
+		ground_material.set_shader_parameter("panel_size", size)
+		ground_material.set_shader_parameter("title_end", frame.source_y[3] / frame.source_y[-1])
+		frame.draw(painting)
 
 	func _update_frame() -> void:
 		var title_width := float(nameplate.get_content_width()) if title_inset.visible else 0.0
