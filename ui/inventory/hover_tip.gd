@@ -118,6 +118,7 @@ class TipWindow extends PanelContainer:
 		theme = UiTheme.bright_text_theme()
 		full_width = width
 		ground_material.shader = preload("res://ui/inventory/inscription_ground.gdshader")
+		ground_material.set_shader_parameter("interiors", preload("res://assets/ui/tip/inscriptions/interiors.png"))
 		ground_material.set_shader_parameter("marks", preload("res://assets/ui/tip/category_marks.webp"))
 		painting.material = ground_material
 		painting.show_behind_parent = true
@@ -501,7 +502,9 @@ class TipWindow extends PanelContainer:
 		if frame_rarity < 0: return
 		_update_frame()
 		ground_material.set_shader_parameter("panel_size", size)
-		ground_material.set_shader_parameter("title_end", frame.source_y[3] / frame.source_y[-1])
+		ground_material.set_shader_parameter("side_sampling", frame.side_sampling)
+		ground_material.set_shader_parameter("repeat_length", frame.SIDE_REPEAT[frame_rarity].y)
+		ground_material.set_shader_parameter("mask_origin", Vector2(frame_rarity % 3 * 724, floori(frame_rarity / 3.0) * 486))
 		frame.draw(painting)
 
 	func _update_frame() -> void:

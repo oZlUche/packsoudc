@@ -3,7 +3,10 @@ uniform sampler2D marks : filter_linear, repeat_disable;
 uniform vec4 paper : source_color;
 uniform vec2 tile;
 uniform vec2 panel_size;
-uniform float title_end;
+uniform sampler2D interiors : filter_linear, repeat_disable;
+uniform vec2 mask_origin;
+uniform vec4 side_sampling;
+uniform float repeat_length;
 varying vec2 point;
 
 void vertex() {
@@ -11,10 +14,23 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 art = texture(TEXTURE, UV);
-	// The frame paintings use a common opaque ink for the interior.
-	vec3 ink = vec3(23., 26., 32.) / 255.;
-	float body = (1. - smoothstep(.003, .035, distance(art.rgb, ink))) * step(title_end, UV.y);
+	vec2 pixel = UV / TEXTURE_PIXEL_SIZE;
+	float first = side_sampling.x;
+	float last = side_sampling.y;
+	float added = side_sampling.w;
+	if (pixel.y > first && pixel.y < last) {
+		// Header and foot keep their original UVs. Insert whole repeats in a tall
+		// rail; omit whole periods from the middle when the window is short.
+		float position = first + (pixel.y - first) * (last - first + added) / (last - first);
+		float join = added < 0. ? (first + last + added) * .5 : side_sampling.z;
+		if (position > join) {
+			position = position < join + added
+				? join + mod(position - join, repeat_length) : position - added;
+		}
+		pixel.y = position;
+	}
+	vec4 art = texture(TEXTURE, pixel * TEXTURE_PIXEL_SIZE);
+	float body = texture(interiors, (mask_origin + pixel) / vec2(textureSize(interiors, 0))).r;
 	vec2 extent = vec2(160., 120.) * min(1., panel_size.y / 250.);
 	vec2 local = (point - panel_size + vec2(12., 13.)) / extent + 1.;
 	vec2 edge = smoothstep(vec2(0.), vec2(.15), local) * (1. - smoothstep(vec2(.95), vec2(1.), local));

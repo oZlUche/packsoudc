@@ -28,6 +28,10 @@ const FOOT_HEIGHT := [15, 18, 25, 19, 26, 27]
 # Favorite ribbon attachment in source units: distance from right edge, underside of upper rail.
 const FLAG_SEATS := [Vector2(7, 24), Vector2(9, 24), Vector2(9, 28),
 	Vector2(13, 29), Vector2(13, 33), Vector2(12, 25)]
+# Matching start/end cross-sections on the side rails, measured in source texels.
+const SIDE_REPEAT := [Vector2(160,15), Vector2(100,73), Vector2(274,29),
+	Vector2(176,28), Vector2(146,29), Vector2(108,84)]
+var side_sampling := Vector4.ZERO
 var flag_seat := Vector2.ZERO
 static var silhouettes := {}
 var texture: Texture2D
@@ -66,6 +70,13 @@ func layout(tier: int, size: Vector2, title_width: float, title_bottom: float) -
 	source_y = PackedFloat32Array([0, clear.x, clear.y, cuts.w, extent.y - FOOT_HEIGHT[tier], extent.y])
 	target_y = PackedFloat32Array([0, RAIL_HEIGHT, header - RAIL_HEIGHT, header, size.y - FOOT_HEIGHT[tier], size.y])
 	var outer_top := (header - cuts.w * scale) * 0.5
+	var repeat: Vector2 = SIDE_REPEAT[tier]
+	var body_start := source_y[3] * 2
+	var body_end := source_y[4] * 2
+	var drawn_span := (target_y[4] - outer_top - cuts.w * scale) * 2
+	var count := roundi((drawn_span - (body_end - body_start)) / repeat.y)
+	count = maxi(count, -floori((body_end - body_start - 1) / repeat.y))
+	side_sampling = Vector4(body_start, body_end, repeat.x, repeat.y * count)
 	flag_seat = Vector2(size.x - seat.x * scale, outer_top + seat.y * scale)
 	_build_mesh(extent, outer_top, scale, bend)
 	if not silhouettes.has(tier):
