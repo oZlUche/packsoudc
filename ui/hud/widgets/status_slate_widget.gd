@@ -3,7 +3,7 @@
 ##
 ## - 状态：每个 buff 一行，名字在左；右边灰字写来源（名字末尾括号里的）或「剩 N 步」。停在一行上开那个状态的悬浮窗。
 ##   作者 11-30：科技给的局外 buff 不列（照常生效，只是不占这一栏）
-## - 委托：节标题后面金字「已办成 / 带了几条」；每条一行，名字照旧截到 [constant NAME_MAX] 字，右边粗体进度，办成了绿字「已办成」。
+## - 委托：节标题后面金字「已办成 / 带了几条」；每条一行，名字照旧截到 [constant NAME_MAX] 字，右边粗体进度，办成了绿字「已完成」（作者 12-04）；停在一行上看全名和要做的事。
 ## - 两节之间一道虚线。每节标题右边一枚圆钮（展开时尖朝下、收起时尖朝右），收起只剩标题行（「状态 N」「委托 x / y」）；
 ##   两节各自记在设置里（[member GameSettings.status_open] / [member GameSettings.commissions_open]），下一局照旧。
 ## - 某一节没内容整节不显示；两节都没有整块不显示
@@ -131,6 +131,7 @@ func commission_rows() -> Array[Dictionary]:
 	for row in mod.lines():
 		var done := bool(row["finished"])
 		out.append({"name": short_name(String(row["name"])), "finished": done,
+			"tip": String(row["name"]) + ("\n" + String(row["text"]) if String(row.get("text", "")) != "" else ""),     # 作者 12-04：局内停上去看委托要做什么
 			"state": UiText.t("commission.state_done") if done else UiText.t("commission.progress") % [int(row["done"]), int(row["need"])]})
 	return out
 
@@ -206,7 +207,7 @@ func refresh() -> void:
 	_status.fill(UiText.t("hud.slate_status"), "%d" % st.size(), is_open(&"status"), st.map(func(r: Dictionary) -> Array:
 		return [r["name"], r["side"], V_DIM, r["def"]]))
 	_comm.fill(UiText.t("hud.slate_commissions"), UiText.t("commission.progress") % [commissions_done(cm), cm.size()], is_open(&"commissions"),
-		cm.map(func(r: Dictionary) -> Array: return [r["name"], r["state"], V_DONE if bool(r["finished"]) else V_NUM, null]),
+		cm.map(func(r: Dictionary) -> Array: return [r["name"], r["state"], V_DONE if bool(r["finished"]) else V_NUM, r["tip"]]),
 		true)
 	_status.visible = not st.is_empty()
 	_comm.visible = not cm.is_empty()
@@ -214,14 +215,18 @@ func refresh() -> void:
 	reset_size()
 
 
-## 停在状态那一行：开那个状态的悬浮窗（名字 + 效果）
-func _hover_row(def: RunBuffDef, ctl: Control, on: bool) -> void:
+## 停在一行上开悬浮窗：状态行 = 那个状态（名字 + 效果）；委托行（[param what] 是一段字）= 全名 + 要做的事（作者 12-04）
+func _hover_row(what: Variant, ctl: Control, on: bool) -> void:
 	var tip: HoverTip = screen.get("_tip") if screen != null else null
 	if tip == null or editing:
 		return
 	if not on:
 		tip.release()
 		return
+	if what is String:
+		tip.show_text(String(what), ctl.global_position + Vector2(ctl.size.x + 8.0, 0.0))
+		return
+	var def := what as RunBuffDef
 	if def == null:
 		return
 	var body := def.summary()
@@ -289,9 +294,9 @@ class _Section:
 			right.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			row.add_child(right)
 			if ln[3] != null:
-				var def: RunBuffDef = ln[3]
-				row.mouse_entered.connect(func(): owner_.call("_hover_row", def, row, true))
-				row.mouse_exited.connect(func(): owner_.call("_hover_row", def, row, false))
+				var what: Variant = ln[3]
+				row.mouse_entered.connect(func(): owner_.call("_hover_row", what, row, true))
+				row.mouse_exited.connect(func(): owner_.call("_hover_row", what, row, false))
 			rows.add_child(row)
 
 	## 行的字（测试看）：每行 "左|右"

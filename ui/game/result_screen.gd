@@ -382,18 +382,14 @@ static func _commission_row(row: Dictionary) -> HBoxContainer:
 	nm.tooltip_text = String(row["name"])     # 英文长名字截成省略号时，悬停看全名
 	nm.mouse_filter = Control.MOUSE_FILTER_PASS
 	h.add_child(nm)
-	var st := String(row["state"])
-	var word := UiText.t("result.com_" + st)
-	if st == "left":
-		word = word % int(row["left"])
-	if st == "ready":
-		h.add_child(_stamp(word))
+	if String(row["state"]) == "ready":
+		h.add_child(_stamp(UiText.t("result.com_ready")))
 	else:
-		h.add_child(_ink(word, 15, LedgerView.INK_DIM))
+		h.add_child(_ink(UiText.t("commission.progress") % [int(row["done"]), int(row["need"])], 15, LedgerView.INK_DIM))
 	return h
 
 
-## 「待领」朱印小章：字在一圈红框里
+## 「已完成」朱印小章：字在一圈红框里
 static func _stamp(text: String) -> ReferenceRect:
 	var r := ReferenceRect.new()
 	r.name = "Stamp"
@@ -411,7 +407,8 @@ static func _stamp(text: String) -> ReferenceRect:
 	return r
 
 
-## 每份带进去的委托一条：{id, name, faction, state, left}；state = ready 办成待领 / done 办成 / redo 要重做 / step 这一步成 / left 还差几处 / none 没进展
+## 这一局有进展的委托各一条：{id, name, faction, state, done, need}；state = ready 办完了（等回委托页点【完成】）/ progress 有进展没办完。
+## 作者 12-04：只列这一局有进展的；办完盖「已完成」章，没办完写 N/M；每份委托只有一件事（没有多步）
 static func commission_rows(got: Dictionary, meta: MetaState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if meta == null:
@@ -420,25 +417,19 @@ static func commission_rows(got: Dictionary, meta: MetaState) -> Array[Dictionar
 	for t in got.get("tracked", []):
 		var cid := StringName(String((t as Dictionary).get("id", "")))
 		var d := Commissions.def(cid)
-		if d == null:
+		if d == null or d.stages.is_empty():
 			continue
-		var row := {"id": cid, "name": Names.of(d), "faction": String(d.faction), "state": "none", "left": 0}
-		var before := int((t as Dictionary).get("stage", 0))
-		var redo := meta.commissions.receipts.any(func(r: Dictionary) -> bool: return String(r.get("id", "")) == String(cid) and String(r.get("kind", "")) == "redo" and int(r.get("run", -1)) == meta.runs)
-		var mine := rows.filter(func(r: Dictionary) -> bool: return String(r.get("id", "")) == String(cid))
-		if Commissions.is_ready(meta.commissions, cid) and not mine.is_empty():     # 作者 2026-11-21：办成了，回委托页点【完成】
+		if not rows.any(func(r: Dictionary) -> bool: return String(r.get("id", "")) == String(cid)):
+			continue     # 这一局没进展：不列
+		var need := maxi(1, d.stages[0].count)
+		var row := {"id": cid, "name": Names.of(d), "faction": String(d.faction), "state": "progress", "done": 0, "need": need}
+		if Commissions.is_ready(meta.commissions, cid):
 			row["state"] = "ready"
-		elif meta.commissions.state_of(cid) != CommissionBook.TAKEN and meta.commissions.is_done(cid) and not mine.is_empty():
-			row["state"] = "done"
-		elif redo:
-			row["state"] = "redo"
-		elif Commissions.current_stage(meta.commissions, cid) > before:
-			row["state"] = "step"
-		elif not mine.is_empty():
-			var s := Commissions.current_stage(meta.commissions, cid)
-			var need := maxi(1, d.stages[s].count) if s >= 0 and s < d.stages.size() else 1
-			row["state"] = "left"
-			row["left"] = need - int(meta.commissions.entry(cid).get("progress", 0))
+			row["done"] = need
+		elif meta.commissions.state_of(cid) == CommissionBook.TAKEN:
+			row["done"] = mini(need, int(meta.commissions.entry(cid).get("progress", 0)))
+		else:
+			continue     # 已结案（营地交货当场结案，出征里碰不到）
 		out.append(row)
 	return out
 
