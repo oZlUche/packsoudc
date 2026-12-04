@@ -10,13 +10,13 @@ static func _db() -> ItemDatabase:
 
 
 static func run_icon_row(t: TestCase) -> void:
-	t.begin("193 补充三 · 副行：有图的标签是 [url=term:tag:<id>][img] 图标，另起一行；没图的照写名字；词条 tag:<id> 带名字")
+	t.begin("193 补充三 · 副行：有图的标签是 [url=term:tag:<id>][img] 图标，单列在稀有度下方；没图的照写名字；词条 tag:<id> 带名字")
 	var db := _db()
 	var blade := ItemInstance.create(db.get_def(&"festering_blade"))     # 250：每轴只列一个 —— 武器 + 流血两枚图标
 	var full := ItemTooltip.describe_full(blade)
 	var head := String(full["head"])
 	var lines := head.split("\n")
-	t.check(lines.size() >= 3 and not lines[1].contains("[img=") and lines[2].contains("[img=%d]" % ItemTooltip.TAG_ICON_SIZE), "稀有度名一行、图标另起一行（待定 3.1 A）")
+	t.check(lines.size() == 3 and lines[1].contains(ItemTooltip.rarity_name(blade.rarity())) and lines[2].contains("[img=%d]" % ItemTooltip.TAG_ICON_SIZE), "名字、稀有度、标签依次分行")
 	t.check(not head.contains(" · "), "不再用「 · 」隔开")
 	var terms: Dictionary = full["terms"]
 	t.check(terms.has("tag:weapon") and terms.has("tag:bleed"), "图标各有一条词条")

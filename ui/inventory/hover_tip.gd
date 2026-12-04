@@ -69,6 +69,18 @@ class TipWindow extends PanelContainer:
 	var fight_dash: HBoxContainer
 	var fight_title: RichTextLabel
 	var fight_body: RichTextLabel
+	var honor_box: PanelContainer
+	var honor_icon: RichTextLabel
+	var honor_heading: RichTextLabel
+	var honor_progress: ProgressBar
+	var honor_remaining: RichTextLabel
+	var honor_route := ""
+	var plain_body := ""
+	var pinned_fight: Callable
+	var header_tags: RichTextLabel
+	var headline: RichTextLabel
+	var source_dash: HBoxContainer
+	var source_body: RichTextLabel
 	var head_row: HBoxContainer
 	## 作者 11-27（71）：食材的「下锅」小节 —— 和赐福小节同样的带字虚线 + 两列行，在正文前面；没有就藏
 	var pot_dash: HBoxContainer
@@ -78,6 +90,9 @@ class TipWindow extends PanelContainer:
 	var faith_dash: HBoxContainer
 	var faith_title: RichTextLabel
 	var faith_body: RichTextLabel
+	var recipe_dash: HBoxContainer
+	var recipe_title: RichTextLabel
+	var recipe_body: RichTextLabel
 	var foot_sep: Control
 	var foot_row: HBoxContainer
 	var foot: RichTextLabel
@@ -147,8 +162,18 @@ class TipWindow extends PanelContainer:
 		head_row = UiTheme.hbox(10)
 		head_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(head_row)
+		var metadata := UiTheme.vbox(0)
+		metadata.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head_row.add_child(metadata)
 		head = _rich(width)
-		head_row.add_child(head)
+		head.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		metadata.add_child(head)
+		header_tags = _rich(0)
+		metadata.add_child(header_tags)
+		headline = _rich(0)
+		headline.autowrap_mode = TextServer.AUTOWRAP_OFF
+		headline.size_flags_horizontal = Control.SIZE_SHRINK_END
+		head_row.add_child(headline)
 		sep = ColorRect.new()
 		sep.color = UiPalette.LINE.lightened(0.3)     # 170：分隔线比底色提亮一档
 		sep.custom_minimum_size = Vector2(width, 1)
@@ -164,6 +189,30 @@ class TipWindow extends PanelContainer:
 		col.add_child(pot_dash)
 		pot_body = _rich(width)
 		col.add_child(pot_body)
+		honor_box = PanelContainer.new()
+		honor_box.theme_type_variation = UiTheme.PANEL_HONOR
+		col.add_child(honor_box)
+		var honor_row := UiTheme.hbox(6)
+		honor_box.add_child(honor_row)
+		honor_icon = _rich(HoverTip.scaled(66))
+		honor_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		honor_row.add_child(honor_icon)
+		var progress_column := UiTheme.vbox(3)
+		progress_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		progress_column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		honor_row.add_child(progress_column)
+		honor_heading = _rich(0)
+		progress_column.add_child(honor_heading)
+		honor_progress = ProgressBar.new()
+		honor_progress.show_percentage = false
+		honor_progress.max_value = 1.0
+		honor_progress.step = 0.001
+		honor_progress.custom_minimum_size.y = 5
+		honor_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		honor_progress.theme_type_variation = UiTheme.BAR_HONOR
+		progress_column.add_child(honor_progress)
+		honor_remaining = _rich(0)
+		progress_column.add_child(honor_remaining)
 		body = _rich(width)
 		col.add_child(body)
 		faith_dash = titled_dash(width)
@@ -171,6 +220,16 @@ class TipWindow extends PanelContainer:
 		col.add_child(faith_dash)
 		faith_body = _rich(width)
 		col.add_child(faith_body)
+		recipe_dash = titled_dash(width)
+		recipe_title = recipe_dash.get_child(1) as RichTextLabel
+		col.add_child(recipe_dash)
+		recipe_body = _rich(width)
+		col.add_child(recipe_body)
+		source_dash = titled_dash(width)
+
+		col.add_child(source_dash)
+		source_body = _rich(width)
+		col.add_child(source_body)
 		_hide_faith()
 		foot_sep = dashed(width)
 		col.add_child(foot_sep)
@@ -192,12 +251,12 @@ class TipWindow extends PanelContainer:
 		col.add_child(actions_box)
 
 	## 一条虚线（脚注上面那条；188 信仰窗的分段也用）
-	func dashed(width: float) -> Control:
+	func dashed(width: float, thickness: float = 1.0) -> Control:
 		var c := Control.new()
 		c.custom_minimum_size = Vector2(width, 3)
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		c.draw.connect(func():
-			c.draw_dashed_line(Vector2(0, 1), Vector2(c.size.x, 1), UiPalette.LINE.lightened(0.3), 1.0, 4.0))
+			c.draw_dashed_line(Vector2(0, 1), Vector2(c.size.x, 1), UiPalette.LINE.lightened(0.3), thickness, 4.0))
 		return c
 
 	## 257：带字的虚线 —— 虚线 / 居中的字（富文本，小节名）/ 虚线；字用 [method set_rich] 填（这里只搭架子）
@@ -205,7 +264,7 @@ class TipWindow extends PanelContainer:
 		var row := HBoxContainer.new()
 		row.custom_minimum_size = Vector2(width, 0)
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var left := dashed(0)
+		var left := dashed(0, 2.0)
 		left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		left.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(left)
@@ -215,17 +274,31 @@ class TipWindow extends PanelContainer:
 		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(title)
-		var right := dashed(0)
+		var right := dashed(0, 2.0)
 		right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		right.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(right)
 		return row
 
+	func restore_body_height() -> void:
+		body.fit_content = true
+		body.scroll_active = false
+		body.custom_minimum_size.y = 0
+
 	func _hide_faith() -> void:
+		restore_body_height()
+		header_tags.hide()
+		headline.hide()
+		source_dash.hide()
+		source_body.hide()
+		honor_box.hide()
+		honor_route = ""
 		faith_dash.visible = false
 		faith_body.visible = false
 		pot_dash.visible = false
 		pot_body.visible = false
+		recipe_dash.visible = false
+		recipe_body.visible = false
 		fight_dash.visible = false
 		fight_body.visible = false
 
@@ -247,7 +320,7 @@ class TipWindow extends PanelContainer:
 	var full_width := 0.0
 
 	func set_width(w: float) -> void:
-		head.custom_minimum_size.x = w - (HoverTip.FAV_MARGIN if fav >= 0 else 0.0)     # 265：名字行右边给丝带让 48
+		head.custom_minimum_size.x = 0 if headline.visible else w - (HoverTip.FAV_MARGIN if fav >= 0 else 0.0)     # 265：名字行右边给丝带让 48
 		fight_dash.custom_minimum_size.x = w
 		fight_body.custom_minimum_size.x = w
 		body.custom_minimum_size.x = w
@@ -256,6 +329,10 @@ class TipWindow extends PanelContainer:
 		pot_body.custom_minimum_size.x = w
 		faith_body.custom_minimum_size.x = w
 		sep.custom_minimum_size.x = w
+		recipe_dash.custom_minimum_size.x = w
+		recipe_body.custom_minimum_size.x = w
+		source_body.custom_minimum_size.x = w
+		source_dash.custom_minimum_size.x = w
 		foot_sep.custom_minimum_size.x = w
 
 	func content_width() -> float:
@@ -319,6 +396,7 @@ class TipWindow extends PanelContainer:
 
 	## 170：道具说明分块
 	func set_item(full: Dictionary) -> void:
+		restore_body_height()
 		item_mode = true
 		frame_rarity = clampi(int(full.get("rarity", -1)), -1, ItemTooltip.RARITY_NAMES.size() - 1)
 		painting.visible = frame_rarity >= 0
@@ -341,7 +419,27 @@ class TipWindow extends PanelContainer:
 			remove_theme_stylebox_override("panel")
 		queue_redraw()
 		var body_bb := String(full.get("body", ""))
-		has_recipe = body_bb.contains("[url=" + ItemTooltip.RECIPE_META) or body_bb.contains("[url=" + ItemTooltip.ITEM_META)     # 298：道具词也算
+		plain_body = body_bb
+		var honor: Dictionary = full.get("honor", {})
+		honor_box.visible = not honor.is_empty()
+		honor_route = honor.get("route", "")
+		if honor_box.visible:
+			UiTheme.set_rich(honor_heading, honor.heading)
+			UiTheme.set_rich(honor_icon, honor.badge.strip_edges())
+			honor_progress.value = honor.progress
+			honor_remaining.visible = not String(honor.remaining).is_empty()
+			UiTheme.set_rich(honor_remaining, "[font_size=%d][color=@tip_meta]%s[/color][/font_size]" % [ItemTooltip.SUB_SIZE, honor.remaining])
+		var dps := String(full.get("headline", ""))
+		headline.visible = not dps.is_empty()
+		UiTheme.set_rich(headline, dps)
+		var source := String(full.get("source", ""))
+		source_dash.visible = not source.is_empty()
+		if source_dash.visible:
+			UiTheme.set_rich(source_dash.get_child(1), "[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [ItemTooltip.SUB_SIZE, ItemTooltip.POT_TITLE, UiText.t("tip.recipe_source")])
+		source_body.visible = source_dash.visible
+		UiTheme.set_rich(source_body, source)
+		var recipes := String(full.get("recipes", ""))
+		has_recipe = not source.is_empty() or not recipes.is_empty() or body_bb.contains("[url=" + ItemTooltip.RECIPE_META) or body_bb.contains("[url=" + ItemTooltip.ITEM_META)     # 298：道具词也算
 		set_width(full_width)
 		head.visible = true
 		sep.visible = true
@@ -353,6 +451,10 @@ class TipWindow extends PanelContainer:
 		if title_inset.visible:
 			UiTheme.set_rich(nameplate, "[center]" + title + "[/center]")
 			heading = heading.substr(title.length() + 1)
+		header_tags.visible = headline.visible and title_inset.visible and not String(full.get("tags_line", "")).is_empty()
+		if header_tags.visible:
+			heading = String(full.rank_line)
+			UiTheme.set_rich(header_tags, String(full.tags_line))
 		UiTheme.set_rich(head, heading)
 		UiTheme.set_rich(body, String(full.get("body", "")))
 		UiTheme.set_rich(foot, String(full.get("foot", "")))
@@ -362,7 +464,10 @@ class TipWindow extends PanelContainer:
 		fight_dash.visible = fight != ""
 		fight_body.visible = fight != ""
 		UiTheme.set_rich(fight_title, String(full.get("fight_title", "")))
+		pinned_fight = full.get("pinned_fight", Callable())
 		UiTheme.set_rich(fight_body, fight)
+		if pinned:
+			show_pinned_details()
 		var pot := String(full.get("pot", ""))     # 作者 11-27（71）：「下锅」小节在正文前面
 		pot_dash.visible = pot != ""
 		pot_body.visible = pot != ""
@@ -375,7 +480,19 @@ class TipWindow extends PanelContainer:
 		faith_body.visible = faith != ""
 		UiTheme.set_rich(faith_title, String(full.get("faith_title", "")))
 		UiTheme.set_rich(faith_body, faith)
+		recipe_dash.visible = not recipes.is_empty()
+		recipe_body.visible = recipe_dash.visible
+		UiTheme.set_rich(recipe_title, String(full.get("recipe_title", "")))
+		UiTheme.set_rich(recipe_body, recipes)
 		set_label.text = String(full.get("set", ""))
+
+	func show_pinned_details() -> void:
+		if item_mode and not honor_route.is_empty():
+			UiTheme.set_rich(body, plain_body + "\n" + honor_route)
+		if item_mode and pinned_fight.is_valid():
+			var detail := String(pinned_fight.call())
+			if not detail.is_empty():
+				UiTheme.set_rich(fight_body, detail)
 
 	## 230：按钮行清空藏起
 	func clear_actions() -> void:
@@ -388,16 +505,30 @@ class TipWindow extends PanelContainer:
 		if not item_mode:
 			return (head.text + "\n" + body.text) if head.visible else body.text
 		var parts: Array[String] = [head.text]
+		if header_tags.visible:
+			parts.append(header_tags.text)
 		if title_inset.visible:
 			parts.push_front(nameplate.text)
+		if fight_body.visible:
+			parts.append(fight_title.text)
+			parts.append(fight_body.text)
 		if pot_body.visible:
 			parts.append(pot_title.text)
 			parts.append(pot_body.text)
+		if honor_box.visible:
+			parts.append(honor_heading.text)
 		if body.visible:
 			parts.append(body.text)
 		if faith_body.visible:
 			parts.append(faith_title.text)
 			parts.append(faith_body.text)
+		if recipe_body.visible:
+			parts.append(recipe_title.text)
+			parts.append(recipe_body.text)
+		if headline.visible:
+			parts.insert(1, headline.text)
+		if source_body.visible:
+			parts.append(source_body.text)
 		parts.append(foot.text + (UiText.t("tip.gap") + set_label.text if set_label.text != "" else ""))
 		return "\n".join(parts)
 
@@ -943,6 +1074,16 @@ func _refit() -> void:
 	_panel.reset_size()
 	if _panel.pinned:
 		_panel.position = at
+		if _panel.honor_box.visible:
+			var height := get_viewport_rect().size.y
+			if _panel.size.y > height and _panel.body.fit_content:
+				var available := maxf(32.0, _panel.body.size.y - (_panel.size.y - height) - 4.0)
+				_panel.body.fit_content = false
+				_panel.body.scroll_active = true
+				_panel.body.custom_minimum_size.y = available
+				_panel.reset_size()
+			var top := -global_position.y
+			_panel.position.y = clampf(at.y, top, maxf(top, top + get_viewport_rect().size.y - _panel.size.y))
 	else:
 		_place(_last_at)
 
@@ -1118,6 +1259,8 @@ func _source_alive(mouse: Vector2) -> bool:
 
 ## 钉住一扇窗：进度走满，右上角画钉子；主窗不再跟鼠标
 func pin(w: TipWindow) -> void:
+	if not w.pinned:
+		w.show_pinned_details()
 	w.pinned = true
 	w.dwell = PIN_DELAY_SEC + PIN_SEC
 	_away = 0.0
