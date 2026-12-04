@@ -1,5 +1,5 @@
 ## 商店价签（226 §1.5，作者 17:25 定乙 铜挂牌 `notice/price_bronze`）：挂在货架格下面，挂绳朝上；
-## 宽 = 字宽 + [constant LEFT] + [constant RIGHT]，高 40（上 12 是挂绳，字在下面 28 的签身里居中），深棕字由代码写。
+## 挂绳和边框按美术边距保留；签身根据文字、金币和留白撑开。
 ## 卖掉了照旧写价钱，再盖 `notice/stamp_sold`（英文 `_en`）：戳 56 × 56，中心对准价签右上角，往上压到商品格、不挡价钱。点不着。
 ## 251 补充一 §10.1：[member coin] ≥ 0 是金币式 —— 签身上画「金币 + 数字」（[CoinLabel] 那枚币），不写「币」字（基地集市用）
 class_name PriceTag
@@ -7,12 +7,12 @@ extends Control
 
 const ART := "notice/price_bronze"
 const STAMP_ART := "notice/stamp_sold"
-const HEIGHT := 40.0
 ## 签身从图顶下 12 起（挂绳）
 const BODY_TOP := 12.0
 const LEFT := 26.0
 const RIGHT := 12.0
-const FONT_SIZE := 14
+const FONT_SIZE := 20
+const SUFFIX_SIZE := 14
 const STAMP := 56.0
 const INK := Color("2a1d0c")
 
@@ -70,8 +70,11 @@ func _fit() -> void:
 	var f := UiPalette.cjk_font_bold()
 	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	if coin >= 0:
-		w = _coin_side() + CoinLabel.GAP + f.get_string_size("%d" % coin + suffix, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	custom_minimum_size = Vector2(ceilf(w + LEFT + RIGHT), HEIGHT)
+		w = _coin_side() + CoinLabel.GAP + f.get_string_size(str(coin), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		w += UiPalette.cjk_font().get_string_size(suffix, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.sz(SUFFIX_SIZE)).x
+	var ink_height := maxf(f.get_height(fs), _coin_side() if coin >= 0 else 0.0)
+	var padding := UiTheme.sz(6)
+	custom_minimum_size = Vector2(ceilf(w + LEFT + RIGHT + 2 * padding), ceilf(BODY_TOP + ink_height + 2 * padding))
 	size = custom_minimum_size
 
 
@@ -88,17 +91,18 @@ func _draw() -> void:
 	if box != null:
 		draw_style_box(box, Rect2(Vector2.ZERO, size))
 	var f := UiPalette.cjk_font_bold()
+	var left := LEFT + UiTheme.sz(6)
 	var mid := BODY_TOP + (size.y - BODY_TOP) * 0.5
 	var y := mid + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5
 	if coin >= 0:
 		var side := _coin_side()
-		CoinLabel.draw_coin(self, Rect2(Vector2(LEFT, mid - side * 0.5), Vector2(side, side)))
+		CoinLabel.draw_coin(self, Rect2(Vector2(left, mid - side * 0.5), Vector2(side, side)))
 		var num := "%d" % coin
-		draw_string(f, Vector2(LEFT + side + CoinLabel.GAP, y), num, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, POOR_INK if poor else INK)
+		draw_string(f, Vector2(left + side + CoinLabel.GAP, y), num, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, POOR_INK if poor else INK)
 		if suffix != "":
-			draw_string(f, Vector2(LEFT + side + CoinLabel.GAP + f.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x, y), suffix, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, INK)
+			draw_string(UiPalette.cjk_font(), Vector2(left + side + CoinLabel.GAP + f.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x, y), suffix, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.sz(SUFFIX_SIZE), INK)
 	else:
-		draw_string(f, Vector2(LEFT, y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, INK)
+		draw_string(f, Vector2(left, y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, INK)
 	if sold:
 		var tex := UiTheme.art_cached(UiTheme.lang_art(STAMP_ART))
 		if tex != null:

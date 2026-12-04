@@ -1,5 +1,5 @@
 ## 170（作者定）：道具悬浮窗 —— 深底白字、版式 A（头 / 正文 / 脚注分块）、名字粗体、说明斜体、行内图标；定稿（2026-10-14）：只有名字和稀有度名描边，字号各大一号；
-## 武器写「战斗」小节（417：伤害 / 周期 / 耐力 / 每秒伤害），不写冷却 / 格数；十字军之王式的固定悬浮窗（钉住、关键词开子窗）。
+## 武器写「战斗」小节（417：伤害 / 攻击速度 / 耐力 / 每秒伤害），不写格数；十字军之王式的固定悬浮窗（钉住、关键词开子窗）。
 extends RefCounted
 
 
@@ -10,7 +10,7 @@ static func _db() -> ItemDatabase:
 
 
 static func run_item_layout(t: TestCase) -> void:
-	t.begin("170 · 道具说明分块：名字粗体 19 在最前、副行稀有度 · 标签、说明斜体；战斗小节；脚注金币与秤砣图标；只有名字和稀有度名描边；关键词是 url")
+	t.begin("170 · 道具说明分块：名字粗体在最前、副行稀有度 · 标签、说明斜体；战斗小节；脚注金币与秤砣图标；只有名字和稀有度名描边；关键词是 url")
 	var db := _db()
 	var knife := ItemInstance.create(db.get_def(&"knife"))
 	var full := ItemTooltip.describe_full(knife)
@@ -19,23 +19,26 @@ static func run_item_layout(t: TestCase) -> void:
 	var foot := String(full["foot"])
 	t.check(head.begins_with("[outline_size="), "头从名字开始（名字描边）")
 	t.check(head.contains("[font_size=%d][b]" % ItemTooltip.NAME_SIZE) and head.contains(Names.of_item(knife)), "名字粗体 %d" % ItemTooltip.NAME_SIZE)
-	t.eq([ItemTooltip.NAME_SIZE, ItemTooltip.SUB_SIZE, ItemTooltip.DESC_SIZE, ItemTooltip.BODY_SIZE, ItemTooltip.FOOT_SIZE], [20, 14, 15, 16, 14], "定稿字号：名字 20、副行 14、说明 15、正文 16、脚注 14")
+	t.eq([ItemTooltip.NAME_SIZE, ItemTooltip.SUB_SIZE, ItemTooltip.DESC_SIZE, ItemTooltip.BODY_SIZE, ItemTooltip.FOOT_SIZE], [24, 18, 16, 20, 18], "字号层级：名字、分类、背景、正文、脚注")
 	t.eq(HoverTip.MAX_WIDTH, 360.0, "定稿宽 360")
 	var name_at := head.find(Names.of_item(knife))
 	var rarity_at := head.find(ItemTooltip.rarity_name(knife.def.rarity))
 	t.check(name_at >= 0 and rarity_at > name_at, "名字 → 副行（稀有度）")
-	if Names.description_of(knife.def) != "":
-		t.check(head.contains("[i]"), "说明是斜体")
-	# 417（作者 11-28 选 B）：武器句换成「战斗」小节 —— 伤害 / 周期 / 耐力（每次）/ 每秒伤害，两列
+	# 417（作者 11-28 选 B）：武器句换成「战斗」小节 —— 伤害 / 攻击速度 / 耐力（每次）/ 每秒伤害，两列
 	var fight := Glossary.strip_bbcode(String(full.get("fight", "")))
-	for word in ["伤害", "周期", "秒", "耐力", "每次", "每秒伤害"]:
+	t.check(fight.contains("暴击伤害") and fight.contains("160%") and not body.contains("暴击伤害"), "匕首的固有暴击倍率在战斗表内展示一次")
+	t.eq(Glossary.strip_bbcode(ItemTooltip.fight_rows({"period": 0.6})[0][1]), "1.67", "攻击速度仅显示数值")
+	var speed_row: String = ItemTooltip.fight_rows({"period": 0.5}, {"period": 0.6})[0][1]
+	t.check(speed_row.contains("[color=#ffffff]1.67[/color] [color=#aaca91]+0.33[/color]"), "攻速加成按倒数之差显示")
+	for word in ["伤害", "攻击速度", "1.67", "耐力", "每次"]:
 		t.check(fight.contains(word), "战斗小节有「%s」（%s）" % [word, fight])
+	t.check(String(full.headline).contains("每秒伤害") and not fight.contains("每秒伤害"), "主读数独占头部右栏")
 	t.check(String(full.get("fight", "")).contains("[table=2]"), "战斗小节是两列")
 	t.check(Glossary.strip_bbcode(String(full.get("fight_title", ""))) == "战斗", "小节标题「战斗」")
 	t.check(not Glossary.strip_bbcode(body).contains("秒造成"), "正文不再写武器句")
 	t.check(not full.has("shape_def"), "头部不画形状缩略图（作者 12-03 去掉）")
 	var all := Glossary.strip_bbcode(String(full["text"]))
-	for word in ["冷却", "DPS", "格　", " 格"]:
+	for word in ["周期", "DPS", "格　", " 格"]:
 		t.check(not all.contains(word), "不写「%s」" % word.strip_edges())
 	t.eq(foot.count("[img="), 2, "脚注两个图标（金币、秤砣）")
 	t.check(foot.contains("coin.png") and foot.contains("weight.png"), "金币与秤砣")
@@ -44,8 +47,11 @@ static func run_item_layout(t: TestCase) -> void:
 	t.check(body == "" or body.begins_with("[font_size=%d][color=@tip_fg]" % ItemTooltip.BODY_SIZE), "正文白（tip_fg）")
 	t.check(foot.contains("[color=@tip_meta]"), "脚注 tip_meta")
 	t.check(head.contains("[url=term:tag:weapon][img=%d]" % ItemTooltip.TAG_ICON_SIZE), "193 补充三：副行的标签是图标，链到词条")
-	if Names.description_of(knife.def) != "":
-		t.check(head.contains("[i][color=@tip_desc]"), "说明 tip_desc")
+	var described := knife.def.duplicate() as ItemDef
+	described.description = "旧铁铸成。"
+	var with_desc := ItemTooltip.describe_full(ItemInstance.create(described))
+	t.check(not String(with_desc.head).contains(described.description) and String(with_desc.body).contains("[i][color=@tip_desc]" + described.description), "背景说明排在头部之后")
+	t.check(String(with_desc.text).find(described.description) > String(with_desc.text).find(String(with_desc.fight)), "先读战斗数据，再读背景说明")
 
 
 static func run_keywords(t: TestCase) -> void:
@@ -117,6 +123,11 @@ static func frame_pin(t: TestCase, root: Window) -> void:
 	for sample in [seed, spring]:
 		tip._panel.set_item(ItemTooltip.describe_full(sample))
 		t.eq(tip._panel.frame_rarity, seed.rarity(), "同档共用边框")
+		var name := Names.of_item(sample)
+		t.check(tip._panel.title_inset.visible and tip._panel.nameplate.get_parsed_text().contains(name), "铭牌显示当前道具名")
+		t.check(not tip._panel.head.get_parsed_text().contains(name), "副行不重复道具名")
+	tip._panel.set_text("词条")
+	t.check(not tip._panel.title_inset.visible, "同一窗口切换到词条时收起铭牌")
 	tip._panel.set_item(ItemTooltip.describe_full(arrows))
 	var inside := tip._panel.global_position + tip._panel.size * 0.5
 	var outside := Vector2(5, 880)
@@ -301,3 +312,80 @@ static func frame_flush_hand_off(t: TestCase, root: Window) -> void:
 	tip.tick(0.01, Vector2(5, 880))
 	t.check(not tip.is_showing(), "离开道具与所有窗：当场收")
 	host.queue_free()
+
+
+static func run_nameplate_width(t: TestCase) -> void:
+	t.begin("六档铭牌随名字增长，两端纹饰等比且居中")
+	var frame := preload("res://ui/inventory/inscription_frame.gd").new()
+	for tier in frame.ART.size():
+		var size := Vector2(440, 220)
+		frame.layout(tier, size, 45, 40)
+		var short_span := frame.target_x[5] - frame.target_x[2]
+		var shoulder := frame.target_x[3] - frame.target_x[2]
+		frame.layout(tier, size, 145, 40)
+		t.check(is_equal_approx(frame.target_x[5] - frame.target_x[2], short_span + 100), "第 %d 档跟随文字宽度" % tier)
+		t.check(is_equal_approx(frame.target_x[3] - frame.target_x[2], shoulder), "第 %d 档端饰宽度稳定" % tier)
+		t.check(is_equal_approx(frame.target_x[2] + frame.target_x[5], size.x), "第 %d 档水平居中" % tier)
+		frame.layout(tier, size, 240, 76)
+		t.check(frame.target_x[2] > frame.target_x[1], "第 %d 档换行后保留连续横边" % tier)
+		t.check(frame.target_x[4] - frame.target_x[3] >= 249.9, "第 %d 档端饰让出最长一行及内边距" % tier)
+		for header_height in [48.0, 76.0, 108.0]:
+			frame.layout(tier, size, 240, header_height)
+			t.eq(frame.target_y[1], 8.0, "六档上内沿等高")
+			t.eq(frame.target_y[2], header_height - 8.0, "增加行数只扩展文字区")
+			var start := Vector2(frame.source_x[2], frame.source_y[1])
+			var end := Vector2(frame.source_x[3], frame.source_y[2])
+			var diagonal := frame._project(end) - frame._project(start)
+			var original := end - start
+			t.check(is_equal_approx(diagonal.x / original.x, diagonal.y / original.y), "第 %d 档原画端饰保持宽高比" % tier)
+			var mid_x := frame.source_x[7] * 0.5
+			var finish_x := lerpf(end.x, mid_x, 0.5)
+			var quarter := Vector2(lerpf(end.x, finish_x, 0.25), start.y)
+			var rise := frame._project(Vector2(end.x, start.y)).y - frame.target_y[1]
+			if rise > 1:
+				var progress := (frame._project(Vector2(end.x, start.y)).y - frame._project(quarter).y) / rise
+				t.check(progress > 0.10 and progress < 0.20, "第 %d 档曲线在接头处平缓起弯" % tier)
+
+
+static func frame_pinned_stats(t: TestCase, root: Window) -> void:
+	t.begin("钉住后比较同品质匕首的独立读数与磨刀石加成")
+	var db := _db()
+	var knife := ItemInstance.create(db.get_def(&"knife"))
+	var board := GridInventory.new(Vector2i(4, 4), 1, false)
+	board.place(knife, Vector2i(1, 0), 0)
+	board.place(ItemInstance.create(db.get_def(&"whetstone")), Vector2i.ZERO, 0)
+	var tip := HoverTip.new()
+	root.add_child(tip)
+	var full := ItemTooltip.describe_full(knife, board)
+	tip.show_item(full, Vector2(30, 30))
+	t.check(not tip._panel.fight_body.text.contains("#aaca91"), "普通悬浮只显示当前值")
+	tip.pin(tip._panel)
+	var detail := tip._panel.fight_body.text
+	t.check(detail.contains("[color=#ffffff]4.2[/color] [color=#aaca91]+1.1[/color]"), "伤害拆成基础 4.2、加成 +1.1")
+	t.check(detail.contains("[color=#ffffff]7.1[/color] [color=#aaca91]+1.7[/color]"), "每秒伤害拆成基础 7.1、加成 +1.7")
+	t.eq(detail.count("#aaca91"), 2, "只有变化的两行有括号")
+	tip.show_item(full, Vector2(30, 30))
+	t.check(not tip._panel.fight_body.text.contains("#aaca91"), "重新悬浮收回明细")
+	tip.free()
+
+
+static func frame_honor_promotion(t: TestCase, root: Window) -> void:
+	t.begin("军功牌普通、固定、晋升与满阶")
+	var db := _db()
+	var pin := ItemInstance.create(db.get_def(&"legion_phalera"))
+	var tip := HoverTip.new()
+	root.add_child(tip)
+	tip.show_item(ItemTooltip.describe_full(pin), Vector2(30, 30))
+	t.check(tip._panel.honor_box.visible and not tip._panel.body.text.contains("桂冠"), "铜牌只预览银阶")
+	tip.pin(tip._panel)
+	t.check(tip._panel.body.text.contains("升阶路线") and tip._panel.body.text.contains("桂冠"), "固定后展开全部阶级")
+	GrowthProfile.add_honor(pin, 4)
+	tip._panel.set_item(ItemTooltip.describe_full(pin))
+	t.check(tip._panel.body.text.contains("+5% → +10%") and tip._panel.body.text.contains("升阶路线"), "固定时刷新银阶，展示当前与金阶收益")
+	GrowthProfile.add_honor(pin, 21)
+	tip.show_item(ItemTooltip.describe_full(pin), Vector2(30, 30))
+	t.check(tip._panel.body.text.contains("最高阶收益") and not tip._panel.honor_remaining.visible, "桂冠满阶显示最终收益")
+	t.eq(tip._panel.honor_progress.value, 1.0, "满阶进度条填满")
+	tip.show_item(ItemTooltip.describe_full(ItemInstance.create(db.get_def(&"knife"))), Vector2.ZERO)
+	t.check(not tip._panel.honor_box.visible and tip._panel.honor_route.is_empty(), "切换道具清空晋升信息")
+	tip.free()
