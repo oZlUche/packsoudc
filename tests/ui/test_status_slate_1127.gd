@@ -90,6 +90,10 @@ static func frame_slate(t: TestCase, root: Window) -> void:
 	t.check(slate._comm.visible and slate._dash.visible, "带了委托：委托节和虚线显示")
 	t.eq(slate._comm.count_l.text, UiText.t("commission.progress") % [0, 1], "委托标题后面「已办成 / 带了几条」")
 	t.eq(slate._comm.row_texts().size(), 1, "委托一行")
+	var crow := slate._comm.rows.get_child(0) as Control
+	t.check(crow != null and crow.mouse_filter == Control.MOUSE_FILTER_STOP, "作者 12-04：委托行能停上去看要做什么")
+	var tip := String(slate.commission_rows()[0]["tip"])
+	t.check(tip.begins_with(Names.of(Commissions.def(&"cartographers_verify_vein"))) and tip.contains("\n"), "悬浮窗写全名和要做的事")
 	t.check(not slate._status.count_l.visible, "状态节展开时标题后面不写数")
 	# 收起状态节
 	var flow: FakeFlow = screen.flow
