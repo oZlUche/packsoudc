@@ -61,6 +61,9 @@ func setup(run: RunState, font: Font, drag: DragLayer = null) -> void:
 	_drag = drag
 	_build()
 	_run.board.changed.connect(_refresh_readout)
+	var lv := LevelModule.of(_run)
+	if lv != null:
+		lv.level_changed.connect(_refresh_earth)     # 支柱要拿了牌才标：拿牌那一下遮罩跟着出
 	if _fuse_hint_due():
 		_run.board.changed.connect(_queue_fuse_hint)
 		if _run.storage != null:
@@ -540,11 +543,16 @@ func strip_width() -> float:
 
 
 func _refresh_readout() -> void:
-	board_view.earth_roles = EarthHeavenPerk.board_roles(_run)     # 419：奉大地之神时描出大地 / 穹顶 / 支柱
-	board_view.earth_stones = EarthHeavenPerk.stone_lines(_run)
+	_refresh_earth()
 	if strip != null:
 		strip.set_width(strip_width())
 		strip.refresh(_run.compile_player(), _run)     # 129：超重那张的档名变色由数值栏管
+
+
+## 419：奉大地之神时描出大地 / 穹顶 / 支柱（支柱拿了【支柱】牌才有）、基石的加成行
+func _refresh_earth() -> void:
+	board_view.earth_roles = EarthHeavenPerk.board_roles(_run)
+	board_view.earth_stones = EarthHeavenPerk.stone_lines(_run)
 
 
 func _on_displaced(instances: Array, grabbed: bool) -> void:
