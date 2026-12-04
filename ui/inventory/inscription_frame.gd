@@ -1,19 +1,21 @@
 ## Transparent frame artwork. All measurements use half-resolution source pixels.
 extends RefCounted
 
+const RIBBON := preload("res://assets/ui/tip/inscriptions/ribbon.png")
+
 const ART := [
 	preload("res://assets/ui/tip/inscriptions/clay.png"),
 	preload("res://assets/ui/tip/inscriptions/hide.png"),
 	preload("res://assets/ui/tip/inscriptions/mosaic.png"),
 	preload("res://assets/ui/tip/inscriptions/marble.png"),
 	preload("res://assets/ui/tip/inscriptions/laurel.png"),
-	preload("res://assets/ui/tip/inscriptions/ribbon.png"),
+	RIBBON,
 ]
 # Left corner end, rail end, shoulder end and header height.
 const CUTS := [
 	Vector4(11, 86, 114, 42), Vector4(14, 66, 125, 44),
 	Vector4(22, 40, 99, 37), Vector4(17, 78, 119, 38),
-	Vector4(20, 48, 131, 47), Vector4(20, 54, 125, 37),
+	Vector4(20, 48, 131, 47), Vector4(20, 94, 125, 37),
 ]
 # Favorite ribbon attachment in source units: distance from right edge, underside of upper rail.
 const FLAG_SEATS := [Vector2(7, 24), Vector2(9, 24), Vector2(9, 28),
@@ -80,7 +82,12 @@ func draw(canvas: CanvasItem) -> void:
 			if not src.has_area() or not dst.has_area():
 				continue
 			# Preserve the repeat pitch on the long runs of the border.
-			var nx := maxi(1, roundi(dst.size.x / src.size.x)) if x == 1 or x == 5 or y == 2 else 1
+			var repeat_x := x == 1 or x == 5 or y == 2
+			# The woven header is a continuous illustration. Its ends are at
+			# different crossings, so repeating a slice breaks both strands.
+			if y == 0 and texture == RIBBON:
+				repeat_x = false
+			var nx := maxi(1, roundi(dst.size.x / src.size.x)) if repeat_x else 1
 			var ny := maxi(1, roundi(dst.size.y / src.size.y)) if y == 1 else 1
 			var tile := dst.size / Vector2(nx, ny)
 			for j in ny:
