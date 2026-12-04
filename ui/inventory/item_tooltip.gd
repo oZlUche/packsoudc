@@ -14,6 +14,7 @@ extends RefCounted
 const RARITY_NAMES := ["普通", "优良", "稀有", "史诗", "传说", "神话"]
 ## 物品提示的基础字号：标题、分类、背景说明、效果与辅助读数。
 const NAME_SIZE := 24
+const RARITY_SIZE := 24
 const SUB_SIZE := 18
 const DESC_SIZE := 16
 const BODY_SIZE := 20
@@ -157,7 +158,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		name_line += " " + quality_marks(inst.quality())
 	# 250（作者定）：类别 → 属性 → 本源 → 归属，每轴最多列一个（按道具里写的先后取第一个），内部标签不列（107 后续）
 	var listed: Array = TagRegistry.first_per_category(def.tags)
-	var sub := UiTheme.outline("[color=%s]%s[/color]" % [rarity_style, rarity_name(rarity)])
+	var sub := UiTheme.outline("[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [RARITY_SIZE, rarity_style, rarity_name(rarity)])
 	if inst != null and inst.is_locked_by_player() and not inst.is_stone():     # 419：基石不写「已锁定」，写「基石」字样
 		sub += " · " + UiText.t("tip.locked")     # 230：副行末尾「· 已锁定」
 	if role != &"":
