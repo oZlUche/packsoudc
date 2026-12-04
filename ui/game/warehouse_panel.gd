@@ -45,12 +45,18 @@ var _board_scroll: ScrollContainer = null
 var _last_said := ""
 var _store_btn: Button
 var _tidy_btn: Button
+## 430：整理旁的三枚排法键
+var _sort_bar: TidySortBar = null
 ## 224 / 228：结算屏第二页 —— 仓库连同分页签右对齐、分页签换开局那款木签、「一键置入」「整理」木牌拉到 180 × 67，按钮行间隔 14；在 [method setup] 之前设
 var art_buttons := false
 ## 228：结算第二页木牌小钮的大小与字号（英文「Put all away」小一号）
 const RESULT_BUTTON_SIZE := Vector2(180, 67)
 const RESULT_BUTTON_FONT := 26
 const RESULT_BUTTON_FONT_EN := 22
+## 430：结算第二页排法键的宽（三枚一组，比「整理」窄）
+const SORT_BUTTON_W := 110.0
+## 430：基地「仓库」页排法键的字号（比整理键小一号，三枚并排不撑宽中列）
+const SORT_STONE_FONT := 16
 ## 228：结算第二页仓库分页签（同开局第二页的木签）
 const RESULT_TAB_H := 60.0
 ## 228（美术设计 10-22 01:09）：结算第二页的仓库套木架框，离屏幕右沿、顶上挂钉板各让出这么多
@@ -121,6 +127,12 @@ func _build() -> void:
 	buttons.add_child(_store_btn)
 	_tidy_btn = _small_button(UiText.t("wh.tidy"), tidy)
 	buttons.add_child(_tidy_btn)
+	_sort_bar = TidySortBar.build(_sort_button, _meta.tidy_sort, 4 if art_buttons else 2)     # 430
+	_sort_bar.chosen.connect(choose_sort)
+	if art_buttons:
+		buttons.add_child(_sort_bar)
+	else:
+		col.add_child(_sort_bar)     # 基地「仓库」页：中列是根窄布，排法键另起一行放整理下面，不撑宽中列
 
 	if _drag == null:
 		_drag = DragLayer.new()
@@ -149,6 +161,23 @@ func _small_button(text: String, handler: Callable) -> Button:
 	if art_buttons:
 		return UiTheme.make_home_button(text, handler, false, RESULT_BUTTON_SIZE, RESULT_BUTTON_FONT_EN if UiText.lang == "en" else RESULT_BUTTON_FONT)
 	return UiTheme.make_stone_button(text, handler)     # 基地「仓库」页：作者 11-23 选 B 换石刻
+
+
+## 430：排法键 —— 比整理键窄，同一种料
+func _sort_button(text: String, handler: Callable) -> Button:
+	if art_buttons:
+		return UiTheme.make_home_button(text, handler, false, Vector2(SORT_BUTTON_W, RESULT_BUTTON_SIZE.y), RESULT_BUTTON_FONT_EN if UiText.lang == "en" else RESULT_BUTTON_FONT)
+	return UiTheme.make_stone_button(text, handler, false, Vector2.ZERO, SORT_STONE_FONT)
+
+
+## 430：换排法 —— 记下（存档里），马上按新排法整理一遍
+func choose_sort(mode: int) -> void:
+	if _meta == null:
+		return
+	_meta.tidy_sort = clampi(mode, 0, GridTidy.SORT_COUNT - 1)
+	if _sort_bar != null:
+		_sort_bar.show_mode(_meta.tidy_sort)
+	tidy()
 
 
 ## 226 批一：回话 —— 告示卷轴（本地那行字删了）
@@ -309,7 +338,7 @@ func discard_board() -> void:
 func tidy() -> bool:
 	if _meta == null or _meta.warehouse == null:
 		return false
-	var ok := GridTidy.tidy_all(_meta.warehouse.pages)     # 302：整个仓库一起整理，不只这一页；留在当前页
+	var ok := GridTidy.tidy_all(_meta.warehouse.pages, _meta.tidy_sort)     # 430：按记住的排法；302：整个仓库一起整理，不只这一页；留在当前页
 	if _meta.warehouse.item_count() > 1:
 		_say(UiText.t("wh.tidied") if ok else UiText.t("wh.tidy_failed"))
 	changed.emit()
@@ -420,4 +449,6 @@ func _refresh() -> void:
 	_store_btn.disabled = not pending
 	_store_btn.visible = _meta.board != null     # 178：没有带回来的背包就不摆「一键置入」（基地「仓库」页只剩整理）
 	_tidy_btn.disabled = _meta.warehouse == null or _meta.warehouse.item_count() <= 1     # 302：按整个仓库
+	if _sort_bar != null:
+		_sort_bar.show_mode(_meta.tidy_sort)     # 430：排法键不跟着整理键灰掉 —— 空仓库也能先选好排法
 

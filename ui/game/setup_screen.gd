@@ -130,9 +130,14 @@ var _warehouse_view: InventoryView = null
 var _warehouse_pages: WarehousePages = null
 ## 作者 10-31：仓库下面的【整理】
 var _tidy_btn: Button = null
+## 430：整理旁的三枚排法键
+var _sort_bar: TidySortBar = null
 ## 277 第 2 条：仓库下面的【照上回带】
 var _repeat_btn: Button = null
 const TIDY_SIZE := Vector2(120, 52)
+## 430：排法键的宽高（三枚一行，放在整理 / 照上回带下面靠右）
+const SORT_W := 56.0
+const SORT_H := 40.0
 ## 277 第 2 条：【照上回带】宽（四个字）
 const REPEAT_W := 150.0
 var _readout: RichTextLabel = null
@@ -497,15 +502,25 @@ func _build_kit_page() -> Control:
 	_warehouse_view = _warehouse_pages.view
 	var tools := _hbox(12)
 	right.add_child(tools)
+	var keys := _vbox(6)     # 430：整理 / 照上回带一行，排法键另起一行靠右（横着挤不下现金便条，左边让给预设提示纸条）
+	keys.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	tools.add_child(keys)
+	var key_row := _hbox(12)
+	keys.add_child(key_row)
 	_tidy_btn = UiTheme.make_home_button(UiText.t("wh.tidy"), tidy_warehouse, false, TIDY_SIZE, 18)     # 作者 10-31「需要有整理按钮」：同基地仓库（302：整个仓库）
 	_tidy_btn.name = "TidyButton"
 	_tidy_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	tools.add_child(_tidy_btn)
+	key_row.add_child(_tidy_btn)
 	_repeat_btn = UiTheme.make_home_button(UiText.t("setup.repeat_last"), repeat_last, false, Vector2(REPEAT_W, TIDY_SIZE.y), 18)     # 277 第 2 条
 	_repeat_btn.name = "RepeatLastButton"
 	_repeat_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_repeat_btn.disabled = flow.meta.last_carry.is_empty() and flow.meta.last_carry_funds <= 0
-	tools.add_child(_repeat_btn)
+	key_row.add_child(_repeat_btn)
+	_sort_bar = TidySortBar.build(func(text: String, handler: Callable) -> Button:
+		return UiTheme.make_home_button(text, handler, false, Vector2(SORT_W, SORT_H), 16), flow.meta.tidy_sort, 2)     # 430
+	_sort_bar.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_sort_bar.chosen.connect(choose_sort)
+	keys.add_child(_sort_bar)
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tools.add_child(gap)
@@ -533,10 +548,20 @@ func tidy_warehouse() -> bool:
 	var wh := flow.meta.warehouse if flow != null and flow.meta != null else null
 	if wh == null:
 		return false
-	var ok := GridTidy.tidy_all(wh.pages)
+	var ok := GridTidy.tidy_all(wh.pages, flow.meta.tidy_sort)     # 430：按记住的排法
 	if wh.item_count() > 1:
 		warn(UiText.t("wh.tidied") if ok else UiText.t("wh.tidy_failed"))
 	return ok
+
+
+## 430：换排法 —— 记下（存档里），马上按新排法整理一遍
+func choose_sort(mode: int) -> void:
+	if flow == null or flow.meta == null:
+		return
+	flow.meta.tidy_sort = clampi(mode, 0, GridTidy.SORT_COUNT - 1)
+	if _sort_bar != null:
+		_sort_bar.show_mode(flow.meta.tidy_sort)
+	tidy_warehouse()
 
 
 ## 277 第 2 条：照上回带 —— 上回出发时从仓库带的道具，仓库里还有同名的就按原位摆回棋盘（原位放不下自动找位，再不行跳过），

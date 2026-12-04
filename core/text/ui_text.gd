@@ -2277,6 +2277,9 @@ const TEXT := {
 	"sell.no_fav": {"zh": "%s 是收藏，不卖", "en": "%s is a favorite; it won't be sold"},
 	"wh.store_all": {"zh": "一键置入", "en": "Put all away"},
 	"wh.tidy": {"zh": "整理", "en": "Tidy"},
+	"wh.sort_kind": {"zh": "类型", "en": "Kind"},     # 430：整理的三种排法
+	"wh.sort_size": {"zh": "大小", "en": "Size"},
+	"wh.sort_rarity": {"zh": "稀有度", "en": "Rarity"},
 	"setup.repeat_last": {"zh": "照上回带", "en": "Same as last"},     # 277 第 2 条
 	"setup.repeat_missed": {"zh": "上回带的有 %d 件仓库里没有了或放不下", "en": "%d item(s) from last time are gone or don't fit"},
 	"wh.stored": {"zh": "放进 %d 件", "en": "Put away: %d"},
