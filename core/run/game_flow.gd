@@ -2249,6 +2249,10 @@ func hide_overlay() -> bool:
 		if not _queue.is_empty() or run.events.pending_event() != null or not run.events.pending_battle.is_empty():
 			_flush()
 			return true
+	if screen == Screen.LOOT and _queue.any(func(e: Dictionary) -> bool: return int(e["screen"]) == Screen.CHEST and not _skippable(e)):
+		# 404 补（作者 12-04）：精英战利品没拿完就收起，后面排着的精英宝箱照样接着弹（剩下的战利品留在这个点上，回来能再开）
+		_flush()
+		return true
 	if screen == Screen.LOOT and _boss_extracts():
 		# 087：BOSS 的战利品屏「收起」= 不要剩下的，直接撤离结算
 		run.discard_loot()
