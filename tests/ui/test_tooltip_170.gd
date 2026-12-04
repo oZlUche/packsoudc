@@ -111,12 +111,12 @@ static func frame_pin(t: TestCase, root: Window) -> void:
 	view.gui_input.emit(mm)
 	t.check(tip.is_showing(), "停在道具上：出现")
 	t.eq(tip._panel.frame_rarity, arrows.rarity(), "实际浮窗按道具实例的稀有度取边框")
-	var seed := ItemInstance.create(db.get_def(&"moonherb_seed"))
+	var seed_item := ItemInstance.create(db.get_def(&"moonherb_seed"))
 	var spring := ItemInstance.create(db.get_def(&"spare_mainspring"))
-	t.check(seed.def.tags != spring.def.tags and seed.rarity() == spring.rarity(), "同档跨标签样本")
-	for sample in [seed, spring]:
+	t.check(seed_item.def.tags != spring.def.tags and seed_item.rarity() == spring.rarity(), "同档跨标签样本")
+	for sample in [seed_item, spring]:
 		tip._panel.set_item(ItemTooltip.describe_full(sample))
-		t.eq(tip._panel.frame_rarity, seed.rarity(), "同档共用边框")
+		t.eq(tip._panel.frame_rarity, seed_item.rarity(), "同档共用边框")
 	tip._panel.set_item(ItemTooltip.describe_full(arrows))
 	var inside := tip._panel.global_position + tip._panel.size * 0.5
 	var outside := Vector2(5, 880)
