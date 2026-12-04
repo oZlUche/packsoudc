@@ -130,7 +130,7 @@ var faith_temples: Array[StringName] = []
 var faith_converted := false
 ## 报告 377：开局模块输入里信仰开关那一格的键（`{"enabled", "bless", "xp_bonus"}`）
 const FAITH_INPUT := &"faith_access"
-## 429：开局模块输入里科技给角色棋盘加的列、行（{"bonus": [列, 行]}，[method GameFlow.character_board_size]）
+## 432：开局模块输入里科技给角色棋盘加的列、行（{"bonus": [列, 行]}，[method GameFlow.character_board_size]）
 const BOARD_INPUT := &"board_bonus"
 ## 上一次通知时的 [选择, 有效信仰]（只为判断要不要发 [signal faith_changed]）
 var _faith_seen: Array = [&"", &""]
@@ -267,7 +267,7 @@ static func start(
 		board_size = p_character.board_size
 		if p_layout.is_empty():
 			full_kit = p_character.starting_bags + kit
-	board_size += board_bonus_of(p_module_inputs)     # 429：科技加宽 / 加高背架（新列在右、新行在下）
+	board_size += board_bonus_of(p_module_inputs)     # 432：科技加宽 / 加高背架（新列在右、新行在下）
 	full_kit.append_array(supply_left(p_chapter, p_layout))     # 章节发的（序章二：一把匕首）；开局屏已经摆上棋盘的不再发（切片 v6.14 U02）
 	var ctx := s.buff_context()     # 角色定了再算：技能的被动（体力上限、开局钱）也在里面（082）
 	# 149：体力上限、开局钱按角色的基数乘科技的百分比再加加算；章节的体力加成在最后加
@@ -295,7 +295,7 @@ static func start(
 	return s
 
 
-## 429：模块输入里科技给棋盘加的列、行（没给 = 不加；负数当 0）
+## 432：模块输入里科技给棋盘加的列、行（没给 = 不加；负数当 0）
 static func board_bonus_of(inputs: Dictionary) -> Vector2i:
 	var d: Variant = inputs.get(BOARD_INPUT, null)
 	if not (d is Dictionary):

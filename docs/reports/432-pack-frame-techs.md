@@ -1,4 +1,4 @@
-# 429　扩大角色背包的两项科技：加高背架、加宽背架
+# 432　扩大角色背包的两项科技：加高背架、加宽背架
 
 > 作者 2026-11-21 定下「以后做两项科技：角色背包 +2 行、+2 列，分开两项；初始背包越大收益越多，布鲁图斯受益最大」（报告 372 记过），12-04 问「为什么还没有」后确认现在加入。
 > 下面的成本、位置、前置、每级加几格都是**默认值**，作者改 `docs/techs.xlsx` 对应格子即可（改完跑 `tools/techs_xlsx_to_json.gd` 与 `tools/import_content.gd`）。
@@ -28,14 +28,14 @@
 
 | 开局屏第二页（布鲁图斯 11×8） | 局内背包窗（11×8） |
 |---|---|
-| ![](429-shots/page1.jpg) | ![](429-shots/bag.jpg) |
+| ![](432-shots/page1.jpg) | ![](432-shots/bag.jpg) |
 
 ## 四、代码
 
 - 新效果构件 `tech_board_size`（`core/meta/techs/tech_board_size.gd`，登记在 `RunRegistry.TECH_EFFECTS`）：每级加 `cols` 列 / `rows` 行，写进 `MetaState.board_bonus`，两项各写自己那一维。
 - `GameFlow.character_board_size(ch)` = 角色尺寸 + 加成；开局经模块输入 `RunState.BOARD_INPUT` 交给 `RunState.start` 建棋盘。
 - `setup_screen.gd`：摆盘棋盘、预览、图标牌按加过的尺寸；`fit_cell` 让宽棋盘缩格子。`CharacterDef.board_counts` 可带加成。
-- 测试：新套件 `tests/meta/test_board_size_tech_429.gd`（内容、派生、开局输入、开局屏到一局的整条路）；科技树 / 科技表计数改成 19 节点 42 级。
+- 测试：新套件 `tests/meta/test_board_size_tech_432.gd`（内容、派生、开局输入、开局屏到一局的整条路）；科技树 / 科技表计数改成 19 节点 42 级。
 
 ## 五、等作者看
 

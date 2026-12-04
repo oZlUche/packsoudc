@@ -1,4 +1,4 @@
-## 429（作者 2026-11-21 定、12-04 确认加入）：扩大角色背包的两项科技 —— 「加高背架」每级 +1 行、「加宽背架」每级 +1 列，各 2 级；
+## 432（作者 2026-11-21 定、12-04 确认加入）：扩大角色背包的两项科技 —— 「加高背架」每级 +1 行、「加宽背架」每级 +1 列，各 2 级；
 ## 派生不入档、两项各管一维；开局屏、选角色屏预览与一局的棋盘都按「角色尺寸 + 科技」；超过九格宽的格子缩进九格的位子
 extends RefCounted
 
@@ -11,7 +11,7 @@ static func _tech(id: String) -> TechDef:
 
 
 static func run_content(t: TestCase) -> void:
-	t.begin("429 · 内容：加高背架 / 加宽背架，数值树，各 2 级、每级 +1 行 / +1 列，下一次出征起生效")
+	t.begin("432 · 内容：加高背架 / 加宽背架，数值树，各 2 级、每级 +1 行 / +1 列，下一次出征起生效")
 	var rows := _tech("board_rows")
 	var cols := _tech("board_cols")
 	t.not_null(rows, "加高背架导出来了")
@@ -31,7 +31,7 @@ static func run_content(t: TestCase) -> void:
 
 
 static func run_derive(t: TestCase) -> void:
-	t.begin("429 · 派生：两项各管一维、互不覆盖；降回 0 级清掉；存档里不存")
+	t.begin("432 · 派生：两项各管一维、互不覆盖；降回 0 级清掉；存档里不存")
 	var m := MetaState.new(GameFlow.load_meta_rules())
 	var defs := GameFlow.load_techs()
 	m.tech_levels["board_rows"] = 2
@@ -47,16 +47,16 @@ static func run_derive(t: TestCase) -> void:
 
 
 static func run_start(t: TestCase) -> void:
-	t.begin("429 · 开局：模块输入里的加成加在角色棋盘上（新列在右、新行在下）；没给 / 乱给不加")
+	t.begin("432 · 开局：模块输入里的加成加在角色棋盘上（新列在右、新行在下）；没给 / 乱给不加")
 	t.eq(RunState.board_bonus_of({}), Vector2i.ZERO, "没给不加")
 	t.eq(RunState.board_bonus_of({RunState.BOARD_INPUT: {"bonus": [-3, 2]}}), Vector2i(0, 2), "负数当 0")
 	t.eq(RunState.board_bonus_of({RunState.BOARD_INPUT: {"bonus": "x"}}), Vector2i.ZERO, "格式不对不加")
 
 
 static func frame_setup_and_run(t: TestCase, root: Window) -> void:
-	t.begin("429 · 开局屏与一局：布鲁图斯 9×6 点满两项 → 11×8；开局屏格子缩进九格宽、图标牌写 11 × 8；出发后一局的棋盘 11×8")
-	Support.cleanup("board429")
-	var p := Support.paths("board429")
+	t.begin("432 · 开局屏与一局：布鲁图斯 9×6 点满两项 → 11×8；开局屏格子缩进九格宽、图标牌写 11 × 8；出发后一局的棋盘 11×8")
+	Support.cleanup("board432")
+	var p := Support.paths("board432")
 	var game = load(GAME).instantiate()
 	game.save_path = p["run"]
 	game.meta_path = p["meta"]
@@ -101,4 +101,4 @@ static func frame_setup_and_run(t: TestCase, root: Window) -> void:
 	if flow.run != null:
 		t.eq(flow.run.board.size, want, "一局的棋盘 %s" % want)
 	game.queue_free()
-	Support.cleanup("board429")
+	Support.cleanup("board432")

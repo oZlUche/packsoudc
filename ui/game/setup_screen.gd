@@ -332,7 +332,7 @@ func _on_paper(left: int, right: int) -> PanelContainer:
 	return UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_BARE, left, 0, right, 0)
 
 
-## 429：[param cols] 列的棋盘放进九格宽的位子，每格多大（不超过九格的照旧 [constant InventoryView.CELL]）
+## 432：[param cols] 列的棋盘放进九格宽的位子，每格多大（不超过九格的照旧 [constant InventoryView.CELL]）
 static func fit_cell(cols: int) -> float:
 	if cols <= BOARD_MAX_W:
 		return InventoryView.CELL
@@ -2636,7 +2636,7 @@ func _rebuild_board() -> void:
 		return
 	if flow.meta.grant_starting_bags(ch, flow.items) > 0:
 		_gifted[ch.id] = true     # 255：这一回是第一次选他 —— 右栏的「首次赠包」小签亮着
-	board = GridInventory.new(flow.character_board_size(ch), RunState.BOARD_ID, true)     # 429：科技加宽 / 加高背架
+	board = GridInventory.new(flow.character_board_size(ch), RunState.BOARD_ID, true)     # 432：科技加宽 / 加高背架
 	board.select_faith(&"")     # 信仰重构 A：开局默认不奉神；记上空选择，界面读的是选择而不是组装结果
 	ch.shape_board(board, flow.items, flow.meta.allocate_uid, false)     # 255：缺格挖掉、随身之物先钉上（包绕开它们）
 	board.begin_batch()
@@ -2656,7 +2656,7 @@ func _rebuild_board() -> void:
 	var frame := BoardFrame.wrap(_board_view)     # 227：皮带框 + 格缝（同背包窗），外面那块皮面板照旧
 	BoardFrame.brown(_board_view)     # 作者 10-31：开局的棋盘底统一成局内背包那块棕
 	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER     # 255（作者 10:51）：板按九格定宽，窄的棋盘居中
-	_board_view.cell_px = fit_cell(board.size.x)     # 429：科技加宽后超过九格的，格子缩到九格的位子里
+	_board_view.cell_px = fit_cell(board.size.x)     # 432：科技加宽后超过九格的，格子缩到九格的位子里
 	var room := BOARD_MAX_W * InventoryView.CELL + 2.0 * frame.inset()
 	_board_host.custom_minimum_size.x = room
 	var under := _hbox(8)
@@ -2827,7 +2827,7 @@ func _entry_row(icon: EntryIcon, title: String, text: String, tail: String, iron
 func _build_preview(ch: CharacterDef) -> void:
 	_grooves[2].custom_minimum_size.x = right_width()
 	_grooves[2].custom_minimum_size.y = minf(PREVIEW_H, body_room())     # 383：第一屏条数多了跟着收
-	_preview_board = GridInventory.new(flow.character_board_size(ch), RunState.BOARD_ID, true)     # 429：含科技加的行列
+	_preview_board = GridInventory.new(flow.character_board_size(ch), RunState.BOARD_ID, true)     # 432：含科技加的行列
 	ch.shape_board(_preview_board, flow.items, Callable(), false)
 	_preview_view = InventoryView.make(_preview_board, font)
 	_preview_view.cell_px = fit_cell(_preview_board.size.x)
@@ -2944,7 +2944,7 @@ static func cap_tiles(ch: CharacterDef, ctx: RunContext = null, bonus: Vector2i 
 		var cap := ctx.carry_capacity_of(ch.weight_capacity) if ctx != null else ch.weight_capacity
 		var src := _source(ch.weight_capacity, cap)
 		out.append([&"weight", str(cap), UiText.t("setup.cap_load") + ("\n" + src if src != "" else "")])
-	var dims := ch.board_size + bonus     # 429：含科技加的行列
+	var dims := ch.board_size + bonus     # 432：含科技加的行列
 	out.append([&"board", "%d × %d" % [dims.x, dims.y],
 		UiText.t("setup.cap_board_missing") % ch.board_mask.size() if not ch.board_mask.is_empty() else UiText.t("setup.cap_board")])
 	if ch.carry_max_items >= 0:

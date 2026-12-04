@@ -120,7 +120,7 @@ func shape_board(board: GridInventory, items: ItemDatabase, next_uid: Callable =
 
 
 ## 255：棋盘总格、缺格、随身之物占格 —— 题字「棋盘 8 × 6 格　可用 46 格」用。{"total", "missing", "pinned", "usable"}
-## 429：[param bonus] 是科技加的列、行（新格都是整格，不缺、不钉）
+## 432：[param bonus] 是科技加的列、行（新格都是整格，不缺、不钉）
 func board_counts(items: ItemDatabase, bonus: Vector2i = Vector2i.ZERO) -> Dictionary:
 	var total := (board_size.x + bonus.x) * (board_size.y + bonus.y)
 	var pinned := 0

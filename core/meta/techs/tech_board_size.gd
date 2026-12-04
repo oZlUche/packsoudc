@@ -1,4 +1,4 @@
-## 429：角色背包扩格 —— 每升一级局内角色棋盘多 [member cols] 列、[member rows] 行（[member MetaState.board_bonus]）。
+## 432：角色背包扩格 —— 每升一级局内角色棋盘多 [member cols] 列、[member rows] 行（[member MetaState.board_bonus]）。
 ## 开局 [method GameFlow.character_board_size] 加在角色自己的 [member CharacterDef.board_size] 上：新行在下、新列在右，缺格与随身之物原位不动。
 ## 加行、加列是两项科技，各管一个方向，所以这里只写自己那一维（另一维留给另一项）
 class_name TechBoardSize
