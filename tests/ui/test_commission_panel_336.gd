@@ -66,10 +66,17 @@ static func frame_result_section(t: TestCase, _root: Window) -> void:
 	t.is_null(ResultScreenScript.commission_panel({}, m), "没动静：不加段落")
 	m.commissions.entries["greylamp_unsigned_letter"] = {"state": CommissionBook.DONE, "times": 1}
 	var got := {"tracked": [{"id": "greylamp_unsigned_letter", "stage": 0}], "rows": [{"id": "greylamp_unsigned_letter", "stage": 0, "key": "1/uid:3"}]}
-	var lines: Array[String] = ResultScreenScript.commission_lines(got, m)
-	t.eq(lines, [UiText.t("commission.rcpt_done") % Names.of(Commissions.def(&"greylamp_unsigned_letter"))] as Array[String], "写「……办成了」")
-	var box: PanelContainer = ResultScreenScript.commission_panel(got, m)
+	var rows: Array[Dictionary] = ResultScreenScript.commission_rows(got, m)
+	t.eq(rows.size(), 1, "一单一条")
+	t.eq(String(rows[0]["state"]) if not rows.is_empty() else "", "done", "办成了")
+	var box: VBoxContainer = ResultScreenScript.commission_panel(got, m)
 	t.not_null(box, "有段落")
 	if box != null:
-		t.eq(Bare.audit(box, "result336"), [] as Array[String], "字不裸")
+		t.not_null(box.find_child("Row_greylamp_unsigned_letter", true, false), "一单一行")
+		var sheet := ResultScreenScript.side_sheet(null, ScoreRules.load_rules(), 0, "", got, m)
+		t.eq(Bare.audit(sheet, "result336"), [] as Array[String], "字不裸")
+		var sb := sheet.get_theme_stylebox("panel") as StyleBoxTexture
+		t.check(sb != null and sb.texture == UiTheme.art_cached("inset"), "作者 12-04 选 D：底是刻进石板的凹槽")
+		t.not_null(sheet.find_child("Stamp", true, false) == null and sheet.find_child("Row_greylamp_unsigned_letter", true, false), "办成（不用点完成）不盖「待领」章")
+		sheet.free()
 		box.free()
