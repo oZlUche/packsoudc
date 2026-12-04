@@ -37,3 +37,11 @@
 在基地集市使用中号字体，将鼠标依次移到小块兽肉、齿轮臂、完美的火焰晶石、涂毒匕首、不熄余烬和火之核。中文及英文分别从 1600 × 1000 的游戏视口裁取完整浮窗，核对六档稀有度、旗面位置及长标题换行。稀有度文字采用 24 号粗宋；同一行的角色或锁定状态继续使用副行字号。道具浮窗测试通过 214 项断言。本轮视觉复核限中号字体及 Compatibility 渲染器。
 
 [中文六档实截](evidence/2026-12-04-item-backgrounds/rarity-bold-zh.webp) · [英文六档实截](evidence/2026-12-04-item-backgrounds/rarity-bold-en.webp)
+
+## 暖色平绘边框试装
+
+在基地集市将鼠标依次移到商品上，中号字体、1600 × 1000 视口，按浮窗的实际可见区域裁图。对照图按参考稿的道具顺序排布，保留各件道具实际生成的品级、数值、配方和购买区。双语组六档各取一件，包含涂毒匕首的战斗区和火焰晶石的多行说明。此次仅覆盖 Compatibility 渲染器和中号字号。
+
+[参考稿八件道具实截](evidence/2026-12-04-item-backgrounds/warm-frames-reference.webp) · [中文六档](evidence/2026-12-04-item-backgrounds/warm-frames-zh.webp) · [英文六档](evidence/2026-12-04-item-backgrounds/warm-frames-en.webp)
+
+Godot 4.7.1 的道具浮窗和收藏套件分别通过 215 和 52 项断言。收藏测试进程退出时仍报告资源未释放，截图进程记录了驱动无法切换 VSync 的警告。

@@ -11,13 +11,12 @@ const ART := [
 ]
 # Left corner end, rail end, shoulder end and header height.
 const CUTS := [
-	Vector4(11, 86, 114, 42), Vector4(14, 66, 125, 44),
-	Vector4(22, 40, 99, 37), Vector4(17, 78, 119, 38),
-	Vector4(20, 48, 131, 47), Vector4(20, 94, 125, 37),
+	Vector4(16, 44, 66, 45), Vector4(14, 43, 69, 45),
+	Vector4(34, 36, 61, 45), Vector4(13, 43, 66, 45),
+	Vector4(24, 39, 78, 45), Vector4(18, 40, 67, 45),
 ]
-# First and last clear rows inside the painted title rails, in source units.
-const FACE_Y := [Vector2(7, 36), Vector2(8, 35), Vector2(6, 31),
-	Vector2(4, 33), Vector2(5, 38), Vector2(6, 31)]
+const FACE_Y := [Vector2(8,38), Vector2(8,38), Vector2(8,38),
+	Vector2(8,38), Vector2(8,38), Vector2(8,38)]
 const RAIL_HEIGHT := 8
 const TITLE_PADDING := 5
 const MIN_HEADER_HEIGHT := 48
@@ -26,11 +25,11 @@ const HEADER_END := 3
 # Height of the bottom corners in each full-height source illustration.
 const FOOT_HEIGHT := [15, 18, 25, 19, 26, 27]
 # Favorite ribbon attachment in source units: distance from right edge, underside of upper rail.
-const FLAG_SEATS := [Vector2(7, 24), Vector2(9, 24), Vector2(9, 28),
-	Vector2(13, 29), Vector2(13, 33), Vector2(12, 25)]
-# Matching start/end cross-sections on the side rails, measured in source texels.
-const SIDE_REPEAT := [Vector2(160,15), Vector2(100,73), Vector2(274,29),
-	Vector2(176,28), Vector2(146,29), Vector2(108,84)]
+const FLAG_SEATS := [Vector2(13,24), Vector2(13,24), Vector2(17,21),
+	Vector2(12,27), Vector2(16,31), Vector2(15,24)]
+# In source texels, after mapping the 368-unit drawing to its 720px texture.
+const SIDE_REPEAT := [Vector2(140,32), Vector2(140,19.56), Vector2(140,21.91),
+	Vector2(140,23.95), Vector2(140,32), Vector2(140,46.02)]
 var side_sampling := Vector4.ZERO
 var flag_seat := Vector2.ZERO
 static var silhouettes := {}

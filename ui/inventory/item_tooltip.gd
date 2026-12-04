@@ -153,9 +153,11 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	var rarity_style := "@%s%d" % [TextTemplate.RARITY_STYLE, clampi(rarity, 0, RARITY_NAMES.size() - 1)]
 	# --- 头：名字（粗体、稀有度色）/ 副行（稀有度名 · 标签，按大类排，171）
 	# 170 定稿：只有名字和稀有度名描边；标签、说明、正文、脚注里带色的字都不描（作者对比过后定的）
-	var name_line := UiTheme.outline("[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [NAME_SIZE, rarity_style, Names.of_item(inst)])
-	if inst.quality() > 0:     # 279 补充二：品质一档一枚金菱（作者 11-05 选 A），不写字
-		name_line += " " + quality_marks(inst.quality())
+	var name_format := "[font_size=%d][b][color=%s]%s[/color][/b][/font_size]"
+	var item_name := Names.of_item(inst)
+	var marks := " " + quality_marks(inst.quality()) if inst.quality() > 0 else ""
+	var name_line := UiTheme.outline(name_format % [NAME_SIZE, rarity_style, item_name]) + marks
+	var plate_title := (name_format % [NAME_SIZE, "#38251b", item_name]) + marks
 	# 250（作者定）：类别 → 属性 → 本源 → 归属，每轴最多列一个（按道具里写的先后取第一个），内部标签不列（107 后续）
 	var listed: Array = TagRegistry.first_per_category(def.tags)
 	var sub := UiTheme.outline("[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [RARITY_SIZE, rarity_style, rarity_name(rarity)])
@@ -410,7 +412,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		var color := "@%s%s" % [TextTemplate.DAMAGE_STYLE, String(fight_values.get("type", DamageTypes.PHYSICAL))]
 		headline = "[right][font_size=38]%s[/font_size]\n[font_size=%d][color=@tip_meta]%s[/color][/font_size][/right]" % [_fight_val(String.num(float(fight_values.dps), 1), "", color), SUB_SIZE - 2, UiText.t("tip.f_dps")]
 	var text := head + ("\n" + headline if headline != "" else "") + "\n" + (String(honor.heading) + "\n" if not honor.is_empty() else "") + (fight_head + "\n" + fight_bb + "\n" if fight_bb != "" else "") + (pot_head + "\n" + pot + "\n" if pot != "" else "") + (body + "\n" if body != "" else "") + (faith_title + "\n" + faith + "\n" if faith != "" else "") + (recipe_title + "\n" + recipes + "\n" if recipes != "" else "") + (source + "\n" if source != "" else "") + foot + (UiText.t("tip.set") % set_name if set_name != "" else "")
-	return {"ground": preload("res://ui/inventory/tooltip_ground.gd").category(def), "rarity": rarity, "nameplate": name_line, "headline": headline, "rank_line": rank_line, "tags_line": Glossary.mark_rich(tags_line, found), "source": source, "head": head, "honor": honor, "fight_title": fight_head, "fight": fight_bb, "pinned_fight": pinned_fight, "pot_title": pot_head, "pot": pot, "body": body, "faith_title": faith_title, "faith": faith, "recipe_title": recipe_title, "recipes": recipes, "foot": foot, "set": set_name, "text": text, "terms": terms}
+	return {"ground": preload("res://ui/inventory/tooltip_ground.gd").category(def), "rarity": rarity, "nameplate": name_line, "plate_title": plate_title, "headline": headline, "rank_line": rank_line, "tags_line": Glossary.mark_rich(tags_line, found), "source": source, "head": head, "honor": honor, "fight_title": fight_head, "fight": fight_bb, "pinned_fight": pinned_fight, "pot_title": pot_head, "pot": pot, "body": body, "faith_title": faith_title, "faith": faith, "recipe_title": recipe_title, "recipes": recipes, "foot": foot, "set": set_name, "text": text, "terms": terms}
 
 
 ## 257：赐福小节 —— 每条加成一行两列（左：生效条件 `@faith`；右：加成 `@val`）（作者 2026-11-30 删了信物，信物脚注随之删掉）。

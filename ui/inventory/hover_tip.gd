@@ -449,7 +449,7 @@ class TipWindow extends PanelContainer:
 		var title := String(full.get("nameplate", ""))
 		title_inset.visible = frame_rarity >= 0 and not title.is_empty() and heading.begins_with(title + "\n")
 		if title_inset.visible:
-			UiTheme.set_rich(nameplate, "[center]" + title + "[/center]")
+			UiTheme.set_rich(nameplate, "[center]" + String(full.get("plate_title", title)) + "[/center]")
 			heading = heading.substr(title.length() + 1)
 		header_tags.visible = headline.visible and title_inset.visible and not String(full.get("tags_line", "")).is_empty()
 		if header_tags.visible:
