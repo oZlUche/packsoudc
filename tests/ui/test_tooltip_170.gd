@@ -320,3 +320,6 @@ static func run_nameplate_width(t: TestCase) -> void:
 		t.check(is_equal_approx(frame.target_x[5] - frame.target_x[2], short_span + 100), "第 %d 档跟随文字宽度" % tier)
 		t.check(is_equal_approx(frame.target_x[3] - frame.target_x[2], shoulder), "第 %d 档端饰宽度稳定" % tier)
 		t.check(is_equal_approx(frame.target_x[2] + frame.target_x[5], size.x), "第 %d 档水平居中" % tier)
+		frame.layout(tier, size, 240, 76)
+		t.check(frame.target_x[2] > frame.target_x[1], "第 %d 档换行后保留连续横边" % tier)
+		t.check(frame.target_x[4] - frame.target_x[3] >= 249.9, "第 %d 档端饰让出最长一行及内边距" % tier)
