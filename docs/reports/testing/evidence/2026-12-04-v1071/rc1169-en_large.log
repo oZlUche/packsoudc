@@ -1,0 +1,29 @@
+RC1169 教程做完 true；委托可见 true
+RC1169 测试辅助接了：["cartographers_permit=taken", "legion_clear_road=taken", "society_permit=taken", "legion_forge_token=taken", "society_first_survey=taken", "cartographers_redraw=taken", "growers_first_bed=taken", "pantheon_arrival=taken", "pantheon_first_rite=taken"]
+RC1169 到地图：带进局 ["cartographers_permit 第0步 已做4", "legion_clear_road 第0步 已做0", "society_permit 第0步 已做0", "pantheon_arrival 第0步 已做0", "pantheon_first_rite 第0步 已做0"]；这一局记了 []
+RC1169 　　石板：委托节 显示 标题「Commissions 0 / 5」行 ["Set the Waymarks|4 / 5", "Clear the Road|0 / 3", "Society Registr…|0 / 2", "From Afar|0 / 1", "The First Rite|0 / 1"]；石板 [P: (14.0, 114.0), S: (282.0, 223.0)]
+RC1169 　　start 悬停委托第 1 行（Set the Waymarks，鼠标拦截 0）：悬浮窗 显示「Set the Waymarks / Pass through five places」
+RC1169 　　start 悬停委托第 2 行（Clear the Road，鼠标拦截 0）：悬浮窗 显示「Clear the Road / Win three battles against ordinary enemies」
+RC1169 　　start 悬停委托第 3 行（Society Registr…，鼠标拦截 0）：悬浮窗 显示「Society Registration / Register two search points for the Society」
+RC1169 　　start 悬停委托第 4 行（From Afar，鼠标拦截 0）：悬浮窗 显示「From Afar / Meet the envoy of the Senatus at an extraction point (extract to count)」
+RC1169 　　start 悬停委托第 5 行（The First Rite，鼠标拦截 0）：悬浮窗 显示「The First Rite / Choose a god at the Senatus and follow that god on a run; a defeat counts too」
+RC1169 　　鼠标移开：悬浮窗 显示「The First Rite / Choose a god at the Senatus and follow that god on a run; a defeat counts too」
+RC1169 可走 ["5:battle", "13:battle", "14:battle"]；走到 5（battle）
+RC1169 　　走完后进了开战前屏（屏 11）：截图后直接看石板
+RC1169 走完一步：带进局 ["cartographers_permit 第0步 已做4", "legion_clear_road 第0步 已做0", "society_permit 第0步 已做0", "pantheon_arrival 第0步 已做0", "pantheon_first_rite 第0步 已做0"]；这一局记了 ["cartographers_permit run-1a241a8dc59-e8148d5d/node:5"]
+RC1169 　　没走到搜索点：测试辅助记一处登记（on_visit 节点 2）→ [{ "id": "society_permit", "stage": 0, "goal": "visit_nodes", "finished": false }]
+RC1169 　　石板：委托节 显示 标题「Commissions 1 / 5」行 ["Set the Waymarks|Done", "Clear the Road|0 / 3", "Society Registr…|1 / 2", "From Afar|0 / 1", "The First Rite|0 / 1"]；石板 [P: (14.0, 114.0), S: (282.0, 223.0)]
+RC1169 　　step 悬停委托第 1 行（Set the Waymarks，鼠标拦截 0）：悬浮窗 显示「The First Rite / Choose a god at the Senatus and follow that god on a run; a defeat counts too」
+RC1169 　　step 悬停委托第 2 行（Clear the Road，鼠标拦截 0）：悬浮窗 显示「The First Rite / Choose a god at the Senatus and follow that god on a run; a defeat counts too」
+RC1169 　　step 悬停委托第 3 行（Society Registr…，鼠标拦截 0）：悬浮窗 显示「The First Rite / Choose a god at the Senatus and follow that god on a run; a defeat counts too」
+RC1169 　　step 悬停委托第 4 行（From Afar，鼠标拦截 0）：悬浮窗 显示「The First Rite / Choose a god at the Senatus and follow that god on a run; a defeat counts too」
+RC1169 　　step 悬停委托第 5 行（The First Rite，鼠标拦截 0）：悬浮窗 显示「The First Rite / Choose a god at the Senatus and follow that god on a run; a defeat counts too」
+RC1169 　　鼠标移开：悬浮窗 显示「The First Rite / Choose a god at the Senatus and follow that god on a run; a defeat counts too」
+RC1169 测试辅助撤离到结算屏：last_commissions { "credited": 2, "redo": 0, "rows": [{ "id": "cartographers_permit", "stage": 0, "key": "run-1a241a8dc59-e8148d5d/node:5", "via": "self" }, { "id": "society_permit", "stage": 0, "key": "run-1a241a8dc59-e8148d5d/node:2", "via": "self" }], "tracked": [{ "id": "cartographers_permit", "stage": 0, "pick": "", "done": 4 }, { "id": "legion_clear_road", "stage": 0, "pick": "", "done": 0 }, { "id": "society_permit", "stage": 0, "pick": "", "done": 0 }, { "id": "pantheon_arrival", "stage": 0, "pick": "", "done": 0 }, { "id": "pantheon_first_rite", "stage": 0, "pick": "", "done": 0 }] }
+RC1169 结算屏：委托段 有
+RC1169 　　委托段字：Commissions / Set the Waymarks / Done / Society Registration / 1 / 2
+RC1169 　　逐行：cartographers_permit：名「Set the Waymarks」宽 121 / 全长 177（截成省略号），右 章「Done」，悬停「Set the Waymarks」 ｜ society_permit：名「Society Registration」宽 143 / 全长 198（截成省略号），右 「1 / 2」，悬停「Society Registration」
+RC1169 　　委托段框 [P: (202.5, 373.0), S: (204.0, 109.0)]；排版 查了 9 处，没有溢出
+RC1169 　　局外：["cartographers_permit=ready 5", "society_permit=taken 1", "legion_clear_road=taken 0"]
+RC1169 测试辅助把名字换成长名：cartographers_permit：名「Check the Medicine Packs」宽 121 / 全长 258（截成省略号），右 章「Done」，悬停「Check the Medicine Packs」 ｜ society_permit：名「Register the Seed Stock and Report Back to the Growers」宽 143 / 全长 547（截成省略号），右 「1 / 2」，悬停「Register the Seed Stock and Report Back to the Growers」
+RC1169 完 err=0
