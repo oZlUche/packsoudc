@@ -1,0 +1,30 @@
+RC1169 教程做完 true；委托可见 true
+RC1169 测试辅助接了：["cartographers_permit=taken", "legion_clear_road=taken", "society_permit=taken", "legion_forge_token=taken", "society_first_survey=taken", "cartographers_redraw=taken", "growers_first_bed=taken", "pantheon_arrival=taken", "pantheon_first_rite=taken"]
+RC1169 到地图：带进局 ["cartographers_permit 第0步 已做4", "legion_clear_road 第0步 已做0", "society_permit 第0步 已做0", "pantheon_arrival 第0步 已做0", "pantheon_first_rite 第0步 已做0"]；这一局记了 []
+RC1169 　　石板：委托节 显示 标题「委托 0 / 5」行 ["提交路标|4 / 5", "清出一条路|0 / 3", "协会登记证|0 / 2", "远道而来|0 / 1", "初次奉神|0 / 1"]；石板 [P: (14.0, 112.0), S: (282.0, 205.0)]
+RC1169 　　start 悬停委托第 1 行（提交路标，鼠标拦截 0）：悬浮窗 显示「提交路标 / 走过五处地方」
+RC1169 　　start 悬停委托第 2 行（清出一条路，鼠标拦截 0）：悬浮窗 显示「清出一条路 / 打赢三场普通的仗」
+RC1169 　　start 悬停委托第 3 行（协会登记证，鼠标拦截 0）：悬浮窗 显示「协会登记证 / 替协会登记两处搜索点」
+RC1169 　　start 悬停委托第 4 行（远道而来，鼠标拦截 0）：悬浮窗 显示「远道而来 / 在撤离点和万神院的代表碰面（要撤离）」
+RC1169 　　start 悬停委托第 5 行（初次奉神，鼠标拦截 0）：悬浮窗 显示「初次奉神 / 在万神院选一位神，奉着祂出征一次，战败也算」
+RC1169 　　鼠标移开：悬浮窗 显示「初次奉神 / 在万神院选一位神，奉着祂出征一次，战败也算」
+RC1169 可走 ["3:battle", "5:search", "12:battle", "13:search"]；走到 5（search）
+RC1169 　　（搜索点：关掉搜索 close_search = true）
+RC1169 　　（搜索点：关掉搜索 close_search = true）
+RC1169 　　（搜索点：关掉搜索 close_search = true）
+RC1169 走完一步：带进局 ["cartographers_permit 第0步 已做4", "legion_clear_road 第0步 已做0", "society_permit 第0步 已做0", "pantheon_arrival 第0步 已做0", "pantheon_first_rite 第0步 已做0"]；这一局记了 ["cartographers_permit run-1a2419fdbf1-42acd806/node:5", "society_permit run-1a2419fdbf1-42acd806/node:5"]
+RC1169 　　石板：委托节 显示 标题「委托 1 / 5」行 ["提交路标|已完成", "清出一条路|0 / 3", "协会登记证|1 / 2", "远道而来|0 / 1", "初次奉神|0 / 1"]；石板 [P: (14.0, 112.0), S: (282.0, 205.0)]
+RC1169 　　step 悬停委托第 1 行（提交路标，鼠标拦截 0）：悬浮窗 显示「提交路标 / 走过五处地方」
+RC1169 　　step 悬停委托第 2 行（清出一条路，鼠标拦截 0）：悬浮窗 显示「清出一条路 / 打赢三场普通的仗」
+RC1169 　　step 悬停委托第 3 行（协会登记证，鼠标拦截 0）：悬浮窗 显示「协会登记证 / 替协会登记两处搜索点」
+RC1169 　　step 悬停委托第 4 行（远道而来，鼠标拦截 0）：悬浮窗 显示「远道而来 / 在撤离点和万神院的代表碰面（要撤离）」
+RC1169 　　step 悬停委托第 5 行（初次奉神，鼠标拦截 0）：悬浮窗 显示「初次奉神 / 在万神院选一位神，奉着祂出征一次，战败也算」
+RC1169 　　鼠标移开：悬浮窗 显示「初次奉神 / 在万神院选一位神，奉着祂出征一次，战败也算」
+RC1169 测试辅助撤离到结算屏：last_commissions { "credited": 2, "redo": 0, "rows": [{ "id": "cartographers_permit", "stage": 0, "key": "run-1a2419fdbf1-42acd806/node:5", "via": "self" }, { "id": "society_permit", "stage": 0, "key": "run-1a2419fdbf1-42acd806/node:5", "via": "self" }], "tracked": [{ "id": "cartographers_permit", "stage": 0, "pick": "", "done": 4 }, { "id": "legion_clear_road", "stage": 0, "pick": "", "done": 0 }, { "id": "society_permit", "stage": 0, "pick": "", "done": 0 }, { "id": "pantheon_arrival", "stage": 0, "pick": "", "done": 0 }, { "id": "pantheon_first_rite", "stage": 0, "pick": "", "done": 0 }] }
+RC1169 结算屏：委托段 有
+RC1169 　　委托段字：委托 / 提交路标 / 已完成 / 协会登记证 / 1 / 2
+RC1169 　　逐行：cartographers_permit：名「提交路标」宽 120 / 全长 72，右 章「已完成」，悬停「提交路标」 ｜ society_permit：名「协会登记证」宽 147 / 全长 90，右 「1 / 2」，悬停「协会登记证」
+RC1169 　　委托段框 [P: (202.5, 333.0), S: (204.0, 100.0)]；排版 查了 9 处，没有溢出
+RC1169 　　局外：["cartographers_permit=ready 5", "society_permit=taken 1", "legion_clear_road=taken 0"]
+RC1169 测试辅助把名字换成长名：cartographers_permit：名「Check the Medicine Packs」宽 120 / 全长 232（截成省略号），右 章「已完成」，悬停「Check the Medicine Packs」 ｜ society_permit：名「Register the Seed Stock and Report Back to the Growers」宽 147 / 全长 493（截成省略号），右 「1 / 2」，悬停「Register the Seed Stock and Report Back to the Growers」
+RC1169 完 err=0
