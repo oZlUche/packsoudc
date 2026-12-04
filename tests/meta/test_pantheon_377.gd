@@ -311,6 +311,8 @@ static func run_visit(t: TestCase) -> void:
 	pick.setup(f, PP.PICK)
 	var none_key: Button = pick.find_child("Choose_none", true, false)
 	t.check(none_key != null and none_key.disabled, "选神页：无信者灰着")
+	var sun_key: Button = pick.find_child("Choose_sun", true, false)
+	t.check(none_key != null and none_key.text == UiText.t("pantheon.choose_none") and sun_key != null and sun_key.text == UiText.t("pantheon.chosen"), "无信者的键写【选择】，日神奉着写【奉着】")
 	pick.free()
 	var view = PP.new()
 	view.setup(f)
