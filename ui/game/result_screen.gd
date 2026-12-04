@@ -363,6 +363,10 @@ static func commission_panel(got: Dictionary, meta: MetaState) -> VBoxContainer:
 	return col
 
 
+## 委托名字格至少这么宽（折行时按它排）
+const NAME_MIN_W := 96.0
+
+
 static func _commission_row(row: Dictionary) -> HBoxContainer:
 	var h := UiTheme.hbox(6)
 	h.name = "Row_" + String(row["id"])
@@ -372,15 +376,13 @@ static func _commission_row(row: Dictionary) -> HBoxContainer:
 		pin_name = "commission/pin_empty"
 	var pin := UiTheme.picture(UiTheme.art_cached(pin_name), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
 	pin.custom_minimum_size = Vector2(12, 16)
-	pin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pin.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	pin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(pin)
 	var nm := _ink(String(row["name"]), 16, LedgerView.INK_LABEL)
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	nm.clip_text = true
-	nm.tooltip_text = String(row["name"])     # 英文长名字截成省略号时，悬停看全名
-	nm.mouse_filter = Control.MOUSE_FILTER_PASS
+	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART     # 测试 v10.72：英文大字号长名字折行写全，不截省略号、不靠悬停
+	nm.custom_minimum_size.x = NAME_MIN_W
 	h.add_child(nm)
 	if String(row["state"]) == "ready":
 		h.add_child(_stamp(UiText.t("result.com_ready")))
