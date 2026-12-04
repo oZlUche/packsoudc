@@ -1246,10 +1246,7 @@ func _draw_player_layer(pos: Dictionary, grow: Dictionary, rect: Rect2) -> void:
 				mid = to_sp + Vector2(END_RING_R + 30.0, 0.0)
 				_draw_tag(UiText.t("map.tag_teleport"), mid, tags)
 			else:
-				var e := MapNavigator.edge_for_step(graph, current_id, int(id))
-				var pts := PackedVector2Array([pos[current_id], pos[id]])
-				if e != null:
-					pts = _layout.edge_points(graph, e, pos[current_id], pos[id], rect)
+				var pts := trail_step_points(current_id, int(id), pos, rect)     # 作者 12-04：可走的虚线也贴着画出来的线（路口里的边走中心小点）
 				var sp := PackedVector2Array()
 				for q in pts:
 					sp.append(to_screen(q))
@@ -1285,7 +1282,7 @@ func trail_shown() -> bool:
 	return hover_trail.size() >= 2 and hover_trail[0] == current_id and hover_trail[-1] == _hover_id
 
 
-## 连走路线一步 a → b 的折线（画布坐标），和地图上真正画出来的那条线一样：
+## 连走路线一步、可走的虚线 a → b 的折线（画布坐标），和地图上真正画出来的那条线一样：
 ## 路口里的边走「a → 路口中心小点 → b」（[method _draw_junction]），其余照布局的 edge_points
 func trail_step_points(a: int, b: int, pos: Dictionary, rect: Rect2) -> PackedVector2Array:
 	var pts := PackedVector2Array([pos[a], pos[b]])
