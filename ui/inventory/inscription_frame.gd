@@ -15,6 +15,14 @@ const CUTS := [
 	Vector4(22, 40, 99, 37), Vector4(17, 78, 119, 38),
 	Vector4(20, 48, 131, 47), Vector4(20, 94, 125, 37),
 ]
+# First and last clear rows inside the painted title rails, in source units.
+const FACE_Y := [Vector2(7, 36), Vector2(8, 35), Vector2(6, 31),
+	Vector2(4, 33), Vector2(5, 38), Vector2(6, 31)]
+const RAIL_HEIGHT := 8
+const TITLE_PADDING := 5
+const MIN_HEADER_HEIGHT := 48
+const HEADER_END := 3
+
 # Height of the bottom corners in each full-height source illustration.
 const FOOT_HEIGHT := [15, 18, 25, 19, 26, 27]
 # Favorite ribbon attachment in source units: distance from right edge, underside of upper rail.
@@ -33,20 +41,21 @@ func layout(tier: int, size: Vector2, title_width: float, title_bottom: float) -
 	texture = ART[tier]
 	var extent := texture.get_size() / 2.0
 	var cuts: Vector4 = CUTS[tier]
-	var header := maxf(cuts.w, title_bottom)
+	var header := maxf(MIN_HEADER_HEIGHT, title_bottom)
 	# A wrapped title needs more height, but its shoulder pieces must still
 	# leave room for the widest line and a visible rail on each side.
-	var face := clampf(title_width / 2 + 5, 6, size.x / 2 - 12)
-	var scale := minf(header / cuts.w, (size.x / 2 - face - 2) / (cuts.x + cuts.z - cuts.y))
+	var face := clampf(title_width / 2 + TITLE_PADDING, 6, size.x / 2 - 12)
+	var scale := minf(MIN_HEADER_HEIGHT / cuts.w, (size.x / 2 - face - 2) / (cuts.x + cuts.z - cuts.y))
 	var seat: Vector2 = FLAG_SEATS[tier]
-	flag_seat = Vector2(size.x - seat.x * scale, seat.y * header / cuts.w)
 	var corner := cuts.x * scale
 	var shoulder := (cuts.z - cuts.y) * scale
 	var join := size.x / 2 - face - shoulder
 	source_x = _mirrored(extent.x, cuts.x, cuts.y, cuts.z)
 	target_x = _mirrored(size.x, corner, join, join + shoulder)
-	source_y = PackedFloat32Array([0, cuts.w, extent.y - FOOT_HEIGHT[tier], extent.y])
-	target_y = PackedFloat32Array([0, header, size.y - FOOT_HEIGHT[tier], size.y])
+	var clear: Vector2 = FACE_Y[tier]
+	source_y = PackedFloat32Array([0, clear.x, clear.y, cuts.w, extent.y - FOOT_HEIGHT[tier], extent.y])
+	target_y = PackedFloat32Array([0, RAIL_HEIGHT, header - RAIL_HEIGHT, header, size.y - FOOT_HEIGHT[tier], size.y])
+	flag_seat = Vector2(size.x - seat.x * scale, _map(seat.y, source_y, target_y))
 	if not silhouettes.has(tier):
 		var mask := BitMap.new()
 		mask.create_from_image_alpha(texture.get_image(), 0.45)
@@ -67,7 +76,7 @@ func layout(tier: int, size: Vector2, title_width: float, title_bottom: float) -
 	outline.clear()
 	for point: Vector2 in silhouettes[tier]:
 		var pos := point / 2
-		var x := _map(pos.x, source_x, target_x) if pos.y < source_y[1] else _map(pos.x, body_source, body_target)
+		var x := _map(pos.x, source_x, target_x) if pos.y < source_y[HEADER_END] else _map(pos.x, body_source, body_target)
 		outline.append(Vector2(x, _map(pos.y, source_y, target_y)))
 	if not outline.is_empty():
 		outline.append(outline[0])
@@ -82,10 +91,10 @@ static func _map(value: float, src: PackedFloat32Array, dst: PackedFloat32Array)
 	return dst[-1]
 
 func draw(canvas: CanvasItem) -> void:
-	for y in 3:
+	for y in source_y.size() - 1:
 		# Only the header follows the name. The sides and foot share fixed
 		# corners and a single uninterrupted field of artwork between them.
-		var columns := [0, 1, 2, 3, 4, 5, 6, 7] if y == 0 else [0, 1, 6, 7]
+		var columns := [0, 1, 2, 3, 4, 5, 6, 7] if y < HEADER_END else [0, 1, 6, 7]
 		for i in columns.size() - 1:
 			var left: int = columns[i]
 			var right: int = columns[i + 1]

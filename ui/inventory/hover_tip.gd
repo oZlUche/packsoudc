@@ -126,6 +126,9 @@ class TipWindow extends PanelContainer:
 		title_inset.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		for side in ["margin_left", "margin_right"]:
 			title_inset.add_theme_constant_override(side, 46)
+		for side in ["margin_top", "margin_bottom"]:
+			title_inset.add_theme_constant_override(side, frame.RAIL_HEIGHT + frame.TITLE_PADDING)
+		title_inset.custom_minimum_size.y = frame.MIN_HEADER_HEIGHT
 		col.add_child(title_inset)
 		nameplate = _rich(0)
 		title_inset.add_child(nameplate)
@@ -310,12 +313,11 @@ class TipWindow extends PanelContainer:
 			var clear := StyleBoxEmpty.new()
 			clear.set_content_margin_all(20)
 			clear.content_margin_bottom = 24
-			clear.content_margin_top = 2
+			clear.content_margin_top = 0
 			if frame_rarity == 0:
 				clear.content_margin_left = 26
 				clear.content_margin_right = 26
 			add_theme_stylebox_override("panel", clear)
-			title_inset.custom_minimum_size.y = maxf(0, frame.CUTS[frame_rarity].w - clear.content_margin_top - 3)
 			nameplate.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		else:
 			remove_theme_stylebox_override("panel")
@@ -480,7 +482,7 @@ class TipWindow extends PanelContainer:
 
 	func _update_frame() -> void:
 		var title_width := float(nameplate.get_content_width()) if title_inset.visible else 0.0
-		var bottom := col.position.y + title_inset.position.y + title_inset.size.y + 3.0
+		var bottom := col.position.y + title_inset.position.y + title_inset.size.y
 		var key := Vector4(size.x, size.y, title_width, frame_rarity)
 		if key != _frame_layout_key or bottom != _frame_title_bottom:
 			_frame_layout_key = key

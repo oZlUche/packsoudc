@@ -323,3 +323,7 @@ static func run_nameplate_width(t: TestCase) -> void:
 		frame.layout(tier, size, 240, 76)
 		t.check(frame.target_x[2] > frame.target_x[1], "第 %d 档换行后保留连续横边" % tier)
 		t.check(frame.target_x[4] - frame.target_x[3] >= 249.9, "第 %d 档端饰让出最长一行及内边距" % tier)
+		for header_height in [48.0, 76.0, 108.0]:
+			frame.layout(tier, size, 240, header_height)
+			t.eq(frame.target_y[1], 8.0, "六档上内沿等高")
+			t.eq(frame.target_y[2], header_height - 8.0, "增加行数只扩展文字区")
