@@ -108,3 +108,7 @@ Godot 集市，1600 × 1000、中档字号。核对中文「火之核」「破�
 在集市用六种稀有度的同一批道具分别展示中英文名称，中档字号共 12 张视口取证。用同一件 Flawless Lesser Fire Crystal 的英文双行标题对照改动前后，窗口和顶框尺寸相同，新版在原尺寸交织端饰内侧分别弯出上下题线；文字区仍为上、下各 5 像素排版留白。[双行同物对照，上旧下新](evidence/2026-12-03-inscriptions/curved-title-shoulders.png) · [六档实截](evidence/2026-12-03-inscriptions/six-tier-edge-audit.png)
 
 浮窗专项 5 个套件通过 633 项断言，覆盖单行和加高后端饰的宽高比、起弯段曲率、标题空间及窗口交互。实截覆盖中文单行、英文单行与双行；更高标题只在布局测试中覆盖。软件驱动给出垂直同步提示，截图成功。
+
+### 六档完整道具说明实截
+
+同一轮集市视口取证，保留从道具名到购买、锁定按钮的完整浮窗。[中文六档](evidence/2026-12-03-inscriptions/six-tiers.png) · [英文六档](evidence/2026-12-03-inscriptions/six-tiers-en.png)。各档全屏原图同目录，英文版以 `-en.webp` 结尾。
