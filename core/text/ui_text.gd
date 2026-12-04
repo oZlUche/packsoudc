@@ -874,6 +874,8 @@ const TEXT := {
 	"pantheon.humanist": {"zh": "无信者", "en": "Faithless"},
 	"pantheon.choose": {"zh": "奉祂", "en": "Follow"},
 	"pantheon.chosen": {"zh": "奉着", "en": "Following"},     # 383
+	"pantheon.choose_none": {"zh": "选择", "en": "Choose"},
+	"pantheon.chosen_none": {"zh": "已选", "en": "Chosen"},
 	"pantheon.unknown": {"zh": "？？？？", "en": "????"},
 	"pantheon.pick_title": {"zh": "这一局奉哪位神", "en": "Which god will you follow this run?"},
 	"pantheon.back": {"zh": "返回", "en": "Back"},
