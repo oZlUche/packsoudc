@@ -122,6 +122,8 @@ var visiting: StringName = &""
 ## 277 第 2 条：上回出发时从仓库带进去的道具 [{id, origin: [x, y], rot}] 与带入的现金（开局屏「照上回带」读它）；没出发过 = 空 / 0
 var last_carry: Array = []
 var last_carry_funds: int = 0
+## 430（作者 2026-12-04）：仓库「整理」上回选的排法（[constant GridTidy.SORT_KIND] / SIZE / RARITY），默认按类型
+var tidy_sort: int = 0
 ## 265（作者 2026-10-29 16:43）：收藏的道具种类（id）。只做标记与筛选 —— 一键出售 / 出售同类跳过，仓库「只看收藏」、图鉴「收藏」档（[ItemFavorites]）
 var favorites: Array[StringName] = []
 ## 最近几局的 [RunResult.to_dict]，新的在前
@@ -1007,6 +1009,7 @@ func to_dict() -> Dictionary:
 		"best_run": best_run.duplicate(true),
 		"last_character": String(last_character),
 		"last_carry": last_carry.duplicate(true), "last_carry_funds": last_carry_funds,     # 277
+		"tidy_sort": tidy_sort,     # 430
 		"history": history.duplicate(true),
 		"achievements": achievements.duplicate(),
 		"chapter_extractions": chapter_extractions.duplicate(),
@@ -1163,6 +1166,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 			var o: Array = (e as Dictionary).get("origin", [0, 0])
 			m.last_carry.append({"id": String(e["id"]), "origin": [int(o[0]), int(o[1])] if o.size() >= 2 else [0, 0], "rot": int((e as Dictionary).get("rot", 0))})
 	m.last_carry_funds = maxi(0, int(d.get("last_carry_funds", 0)))
+	m.tidy_sort = clampi(int(d.get("tidy_sort", 0)), 0, 2)     # 430
 	for id in d.get("coach_seen", []):
 		m.coach_seen.append(String(id))
 	for id in d.get("coach_done", []):
