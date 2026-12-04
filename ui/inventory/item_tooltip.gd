@@ -427,9 +427,17 @@ static func faith_section(def: ItemDef, status: Dictionary) -> String:
 			rows.append([Glossary.faith(b.gate_text()), Glossary.val(b.effect_text().strip_edges())])
 		else:
 			rows.append(["[color=#%s]%s[/color]" % [DIM_HEX, b.gate_text()], "[color=#%s]%s[/color]" % [DIM_HEX, b.effect_text().strip_edges()]])
+	if rows.is_empty():
+		return ""
+	# 两列放得下就左条件、右加成；放不下（长句、英文）就条件一行、加成另起一行靠左，不再右对齐折行、也不撑出窗
+	var avail := Glossary.TIP_WIDTH - Glossary.COL_SLACK
+	var fits := rows.all(func(r: Array) -> bool: return Glossary.est_width(String(r[0]), BODY_SIZE) + Glossary.est_width(String(r[1]), BODY_SIZE) <= avail)
+	if fits:
+		return Glossary.columns(rows, Glossary.two_widths(rows, BODY_SIZE))
 	var out: Array[String] = []
-	if not rows.is_empty():
-		out.append(Glossary.columns(rows, Glossary.two_widths(rows)))
+	for r in rows:
+		out.append(String(r[0]))
+		out.append(String(r[1]))
 	return "\n".join(out)
 
 
@@ -1265,7 +1273,7 @@ static func honor_card(inst: ItemInstance) -> Dictionary:
 					break
 		rows.append([label, "[color=#aaca91]%s[/color]" % value])
 	var title := UiText.t("tip.honor_upcoming") % next.name_in() if next != null else UiText.t("tip.honor_final")
-	var benefit_widths: Array[int] = [150, Glossary.TIP_WIDTH - Glossary.COL_SLACK - 150]
+	var benefit_widths: Array[int] = [150, HONOR_AVAIL - 150]
 	var summary := "[center][color=%s]%s[/color][/center]%s" % [POT_TITLE, title, Glossary.columns(rows, benefit_widths)]
 	summary += "\n" + honor_rewards(growth)
 	var route_rows := [[UiText.t("tip.honor_rank"), UiText.t("tip.honor_threshold"), UiText.t("tip.honor_range")]]
@@ -1277,11 +1285,28 @@ static func honor_card(inst: ItemInstance) -> Dictionary:
 			rank_name += " · " + UiText.t("tip.honor_current")
 		route_rows.append([honor_badge(inst, i, 19) + rank_name, str(st.after if st != null else 0), UiText.t("tip.honor_cells") % adj.grant_cells.size()])
 	var route := "[center][font_size=%d][color=%s]%s[/color][/font_size][/center]" % [SUB_SIZE, POT_TITLE, UiText.t("tip.honor_route")]
-	var widths: Array[int] = [135, 80, Glossary.TIP_WIDTH - Glossary.COL_SLACK - 215]
+	var widths := _route_widths(route_rows)
 	route += "[font_size=%d]%s[/font_size]" % [SUB_SIZE, Glossary.columns(route_rows, widths)]
 	return {"heading": "[font_size=%d][b]%s[/b][/font_size]" % [SUB_SIZE, heading], "badge": honor_badge(inst, rank, 62), "summary": summary, "route": route,
 		"progress": clampf(float(points - start) / maxi(1, next.after - start), 0.0, 1.0) if next != null else 1.0,
 		"remaining": UiText.t("tip.honor_remaining") % [maxi(0, next.after - points), next.name_in()] if next != null else ""}
+
+
+## 军功牌正文两张表可用的宽：固定浮窗正文超高会出竖滚动条，表要给它让出这一条，否则整表被挤出左右两边
+const HONOR_AVAIL := Glossary.TIP_WIDTH - Glossary.COL_SLACK - 16
+
+
+## 升阶路线三列的宽：按字估（副行字号），右两列刚好放下，剩下给阶名；英文长词也不撑出窗
+static func _route_widths(rows: Array) -> Array[int]:
+	var avail := HONOR_AVAIL
+	var mid := 0.0
+	var right := 0.0
+	for row in rows:
+		mid = maxf(mid, Glossary.est_width(String(row[1]), SUB_SIZE))
+		right = maxf(right, Glossary.est_width(String(row[2]), SUB_SIZE))
+	var b := ceili(mid) + 8
+	var c := ceili(right)
+	return [maxi(80, avail - b - c), b, c] as Array[int]
 
 
 ## 三种遭遇共用地图标记；军功跟随成长配置。

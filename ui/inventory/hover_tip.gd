@@ -320,7 +320,7 @@ class TipWindow extends PanelContainer:
 	var full_width := 0.0
 
 	func set_width(w: float) -> void:
-		head.custom_minimum_size.x = 0 if headline.visible else w - (HoverTip.FAV_MARGIN if fav >= 0 else 0.0)     # 265：名字行右边给丝带让 48
+		head.custom_minimum_size.x = 0.0 if headline.visible else w - (HoverTip.FAV_MARGIN if fav >= 0 else 0.0)     # 265：名字行右边给丝带让 48
 		fight_dash.custom_minimum_size.x = w
 		fight_body.custom_minimum_size.x = w
 		body.custom_minimum_size.x = w
@@ -941,6 +941,7 @@ func set_actions(actions: Array) -> void:
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		for a in row:
 			var b := TipButton.make(a, TipButton.HALF if (row as Array).size() == 2 else TipButton.FULL)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL     # 窗比按钮宽时撑满这一行，右边不留空
 			b.chosen.connect(_on_action)
 			line.add_child(b)
 		_panel.actions_box.add_child(line)
