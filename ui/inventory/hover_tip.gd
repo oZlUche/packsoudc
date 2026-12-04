@@ -34,13 +34,11 @@ const MAX_DEPTH := 3
 ## 钉住进度线：2 px 黄铜色
 const RING_WIDTH := 2.0
 const RING_COLOR := Color("d4a84f")
-## 收藏丝带以铭牌下缘为纵向原点，铜杆和点击区共用右侧内缩量。
+## 收藏丝带以铭牌下缘为纵向原点，旗面与点击区共用边框挂点。
 ## 放下的长度：没收藏 15、停上去 19、收藏了 46（拉下时过头到 50 弹回）；金星 22，中心在丝带底往上 21；名字行右边让 48
-const FAV_ROD := Vector2(44, 10)
-const FAV_ROD_RIGHT := 68.0
-const FAV_ROD_Y := -3.0
+const FAV_HIT_WIDTH := 44.0
+const FAV_HIT_RIGHT := 68.0
 const FAV_W := 30.0
-const FAV_TOP := 2.0
 const FAV_RIBBON_LEN := 50.0
 const FAV_LEN_OFF := 15.0
 const FAV_LEN_HOVER := 19.0
@@ -117,7 +115,7 @@ class TipWindow extends PanelContainer:
 		# 185：皮革窗是深底，挂亮字 —— 嵌在浅石板（战斗屏）里也不继承墨字（名牌同款）
 		theme = UiTheme.bright_text_theme()
 		full_width = width
-		for art in ["tip/fav_ribbon", "tip/fav_rod", "tip/fav_star"]:
+		for art in ["tip/fav_ribbon", "tip/fav_star"]:
 			UiTheme.art_cached(art)     # 先读好：兼容渲染器下第一次在 `_draw` 里才读的贴图会画成白块
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		visible = false
@@ -429,9 +427,9 @@ class TipWindow extends PanelContainer:
 		fav_star_k = 1.0 if fav == 1 else 0.0
 		queue_redraw()
 
-	## 点得着丝带的地方（窗坐标）：杆下面 44 宽、丝带长 + 6 高，至少 24
+	## 点得着丝带的地方（窗坐标）：旗面周围 44 宽、随丝带伸长，至少 24
 	func fav_rect() -> Rect2:
-		return Rect2(_rod_position(), Vector2(HoverTip.FAV_ROD.x, maxf(fav_len + 9.0, HoverTip.FAV_HIT_MIN_H)))
+		return Rect2(_favorite_hit_origin(), Vector2(HoverTip.FAV_HIT_WIDTH, maxf(fav_len + 9.0, HoverTip.FAV_HIT_MIN_H)))
 
 	func _gui_input(event: InputEvent) -> void:
 		if fav < 0:
@@ -500,17 +498,17 @@ class TipWindow extends PanelContainer:
 	func contains_global(point: Vector2) -> bool:
 		return _has_point(get_global_transform().affine_inverse() * point)
 
-	func _rod_position() -> Vector2:
+	func _favorite_hit_origin() -> Vector2:
 		if item_mode and frame_rarity >= 0:
 			_update_frame()
-			return frame.rod_seat - Vector2(HoverTip.FAV_ROD.x, 0)
-		return Vector2(size.x - HoverTip.FAV_ROD_RIGHT, HoverTip.FAV_ROD_Y)
+			return frame.flag_seat - Vector2(HoverTip.FAV_HIT_WIDTH, 0)
+		return Vector2(size.x - HoverTip.FAV_HIT_RIGHT, 0.0)
 
-	## 265（UI替换美术 定稿 final2）：丝带只画贴图底部 L 长那一截（像从杆后面放下来），乘暗色；收藏了钉一颗金星；最后画压在上框上的铜杆
+	## 旗面从框内沿向下展开。只显示底部带燕尾的一段，收藏后显示金星。
 	func _draw_fav() -> void:
-		var rod_at := _rod_position()
-		var cx := rod_at.x + HoverTip.FAV_ROD.x * 0.5
-		var ribbon_top := rod_at.y + HoverTip.FAV_TOP - HoverTip.FAV_ROD_Y
+		var anchor := _favorite_hit_origin()
+		var cx := anchor.x + HoverTip.FAV_HIT_WIDTH * 0.5
+		var ribbon_top := anchor.y - 1.0
 		var tint := Color.WHITE.lerp(HoverTip.FAV_DIM, fav_dim)
 		var dest := Rect2(cx - HoverTip.FAV_W * 0.5, ribbon_top, HoverTip.FAV_W, fav_len)
 		var ribbon := UiTheme.art_cached("tip/fav_ribbon")
@@ -523,10 +521,6 @@ class TipWindow extends PanelContainer:
 			var star := UiTheme.art_cached("tip/fav_star")
 			if star != null:
 				draw_texture_rect(star, Rect2(at - Vector2.ONE * side * 0.5, Vector2.ONE * side), false)
-		var rod_r := Rect2(rod_at, HoverTip.FAV_ROD)
-		var rod := UiTheme.art_cached("tip/fav_rod")
-		if rod != null:
-			draw_texture_rect(rod, rod_r, false)
 
 
 var _windows: Array[TipWindow] = []

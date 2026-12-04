@@ -97,9 +97,9 @@ static func frame_tip_ribbon(t: TestCase, root: Window) -> void:
 	t.eq(tip.action_rows(), [["lock", "sell_same"]], "按钮排里没有「收藏」")
 	t.check(tip.action_buttons()[1].action.enabled, "没收藏：出售同类亮着")
 	var hit := w.fav_rect()
-	t.check(hit.size.x == 44.0 and hit.size.y >= 24.0 and is_equal_approx(hit.end.x, w.frame.rod_seat.x), "点击区 44 宽、至少 24 高、在铜杆下（%s）" % hit)
+	t.check(hit.size.x == 44.0 and hit.size.y >= 24.0 and is_equal_approx(hit.end.x, w.frame.flag_seat.x), "点击区 44 宽、至少 24 高、在旗面处（%s）" % hit)
 	t.check(not w._has_point(Vector2.ZERO), "透明框角不接收点击")
-	t.check(w._has_point(hit.get_center()) and is_equal_approx(hit.position.y, w.frame.rod_seat.y), "收藏铜杆贴合框内挂点")
+	t.check(w._has_point(hit.get_center()) and is_equal_approx(hit.position.y, w.frame.flag_seat.y), "收藏旗贴合框内挂点")
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
