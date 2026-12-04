@@ -379,6 +379,8 @@ static func _commission_row(row: Dictionary) -> HBoxContainer:
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	nm.clip_text = true
+	nm.tooltip_text = String(row["name"])     # 英文长名字截成省略号时，悬停看全名
+	nm.mouse_filter = Control.MOUSE_FILTER_PASS
 	h.add_child(nm)
 	var st := String(row["state"])
 	var word := UiText.t("result.com_" + st)
@@ -485,7 +487,8 @@ static func insight_panel(r: RunResult, rules: ScoreRules, balance: int, target:
 	var col := UiTheme.vbox(6)
 	col.name = "Insight"
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var top := UiTheme.hbox(6)
+	# 测试 v10.68：英文大字号「Insight +0 Bank 0」一行放不下时余额折到下一行，凹槽不再撑宽贴到账单
+	var top := HFlowContainer.new()
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var head := _section_head(UiText.t("result.insight_gain") % r.insight, 22)
 	head.name = "Gain"
