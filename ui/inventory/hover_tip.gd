@@ -60,86 +60,17 @@ const CODEX_META := "codex:"
 static var codex_page: Callable = Callable()
 static var open_codex: Callable = Callable()
 
-## 417（作者 11-28 选 B）：头部左边的形状小格 —— 深石板底，道具占的格画格线，装载 / 装填格画黄铜虚线小格 + 小菱形，道具图压在上面
-class TipShape extends Control:
-	const MAX_CELL := 16.0
-	const MAX_SIDE := 72.0
-	const PAD := 6.0
-	const BRASS := Color("c9a04e")
-	const CELL_BG := Color("2b2722")
-	const CELL_LINE := Color("6d6450")
-	var def: ItemDef = null
-	var cell := MAX_CELL
-	var origin := Vector2i.ZERO
-
-	func _init() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func set_def(d: ItemDef) -> void:
-		def = d if d != null and d.shape != null else null
-		visible = def != null
-		if def == null:
-			custom_minimum_size = Vector2.ZERO
-			return
-		var all: Array[Vector2i] = def.shape.cells_rotated(0).duplicate()
-		all.append_array(_loads())
-		var lo := Vector2i(1 << 20, 1 << 20)
-		var hi := Vector2i(-(1 << 20), -(1 << 20))
-		for c in all:
-			lo = Vector2i(mini(lo.x, c.x), mini(lo.y, c.y))
-			hi = Vector2i(maxi(hi.x, c.x), maxi(hi.y, c.y))
-		origin = lo
-		var span := Vector2(hi - lo + Vector2i.ONE)
-		cell = minf(MAX_CELL, MAX_SIDE / maxf(span.x, span.y))
-		custom_minimum_size = span * cell + Vector2.ONE * PAD * 2.0
-		queue_redraw()
-
-	func _loads() -> Array[Vector2i]:
-		var out: Array[Vector2i] = []
-		if def != null and def.adjacency != null:
-			out.append_array(def.adjacency.load_cells)
-		return out
-
-	func _draw() -> void:
-		if def == null:
-			return
-		var art := UiTheme.art_cached("stone/slate")
-		if art != null:
-			var sb := StyleBoxTexture.new()
-			sb.texture = art
-			sb.set_texture_margin_all(12.0)
-			sb.set_expand_margin_all(0.0)
-			draw_style_box(sb, Rect2(Vector2.ZERO, size))
-		else:
-			draw_rect(Rect2(Vector2.ZERO, size), CELL_BG)
-		var at := Vector2.ONE * PAD - Vector2(origin) * cell
-		for c in def.shape.cells_rotated(0):
-			var r := Rect2(at + Vector2(c) * cell, Vector2.ONE * cell)
-			draw_rect(r, CELL_BG)
-			draw_rect(r, CELL_LINE, false, 1.0)
-		for c in _loads():
-			var r := Rect2(at + Vector2(c) * cell, Vector2.ONE * cell).grow(-2.0)
-			draw_rect(r, CELL_BG)
-			for side in [[r.position, Vector2(r.end.x, r.position.y)], [Vector2(r.end.x, r.position.y), r.end], [r.end, Vector2(r.position.x, r.end.y)], [Vector2(r.position.x, r.end.y), r.position]]:
-				draw_dashed_line(side[0], side[1], BRASS, 1.0, 2.0)
-			var m := r.get_center()
-			var k := cell * 0.18
-			draw_polyline(PackedVector2Array([m + Vector2(0, -k), m + Vector2(k, 0), m + Vector2(0, k), m + Vector2(-k, 0), m + Vector2(0, -k)]), BRASS, 1.0)
-		ItemPainter.draw_art(self, def, 0, at, cell)
-
-
 ## 一扇悬浮窗（主窗或子窗）：头 / 分隔线 / 正文 / 虚线 / 脚注（只写文字时只有正文），外框上画钉住进度与钉子
 class TipWindow extends PanelContainer:
 	var depth := 0
 	var head: RichTextLabel
 	var sep: ColorRect
 	var body: RichTextLabel
-	## 417（作者 11-28 选 B）：武器的「战斗」小节（带字虚线 + 两列行），在分隔线下、正文前；头部左边画这件的棋盘形状
+	## 417（作者 11-28 选 B）：武器的「战斗」小节（带字虚线 + 两列行），在分隔线下、正文前
 	var fight_dash: HBoxContainer
 	var fight_title: RichTextLabel
 	var fight_body: RichTextLabel
 	var head_row: HBoxContainer
-	var shape: TipShape
 	## 作者 11-27（71）：食材的「下锅」小节 —— 和赐福小节同样的带字虚线 + 两列行，在正文前面；没有就藏
 	var pot_dash: HBoxContainer
 	var pot_title: RichTextLabel
@@ -166,6 +97,7 @@ class TipWindow extends PanelContainer:
 	## 子窗：是父窗的哪个关键词开的
 	var origin_term := ""
 	var item_mode := false
+	var frame_rarity := -1
 	## 286：正文里有配方词 / 道具词（「可拼为」那一行）—— 没钉住时鼠标从源挪进窗里不收、接着走钉住进度
 	var has_recipe := false
 	## 265：右上角收藏丝带 —— -1 = 不画（不是道具窗 / 没有局外状态），0 = 没收藏，1 = 收藏了（[method set_fav]）
@@ -194,10 +126,6 @@ class TipWindow extends PanelContainer:
 		head_row = UiTheme.hbox(10)
 		head_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(head_row)
-		shape = TipShape.new()
-		shape.visible = false
-		shape.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		head_row.add_child(shape)
 		head = _rich(width)
 		head_row.add_child(head)
 		sep = ColorRect.new()
@@ -279,7 +207,6 @@ class TipWindow extends PanelContainer:
 		pot_body.visible = false
 		fight_dash.visible = false
 		fight_body.visible = false
-		shape.set_def(null)
 
 	func _rich(width: float) -> RichTextLabel:
 		var r := UiTheme.rich_block(width, UiTheme.RICH_SMALL_SIZE + 1)     # 悬浮窗整体比小字大一号（作者 10-21）
@@ -299,8 +226,7 @@ class TipWindow extends PanelContainer:
 	var full_width := 0.0
 
 	func set_width(w: float) -> void:
-		var shape_w := shape.custom_minimum_size.x + 10.0 if shape.visible else 0.0     # 417：头部左边的形状小格
-		head.custom_minimum_size.x = w - (HoverTip.FAV_MARGIN if fav >= 0 else 0.0) - shape_w     # 265：名字行右边给丝带让 48
+		head.custom_minimum_size.x = w - (HoverTip.FAV_MARGIN if fav >= 0 else 0.0)     # 265：名字行右边给丝带让 48
 		fight_dash.custom_minimum_size.x = w
 		fight_body.custom_minimum_size.x = w
 		body.custom_minimum_size.x = w
@@ -367,7 +293,8 @@ class TipWindow extends PanelContainer:
 	## 170：道具说明分块
 	func set_item(full: Dictionary) -> void:
 		item_mode = true
-		shape.set_def(full.get("shape_def", null) as ItemDef)     # 417：先定形状小格，宽度要扣掉它
+		frame_rarity = clampi(int(full.get("rarity", -1)), -1, ItemTooltip.RARITY_NAMES.size() - 1)
+		queue_redraw()
 		var body_bb := String(full.get("body", ""))
 		has_recipe = body_bb.contains("[url=" + ItemTooltip.RECIPE_META) or body_bb.contains("[url=" + ItemTooltip.ITEM_META)     # 298：道具词也算
 		set_width(full_width)
@@ -500,12 +427,31 @@ class TipWindow extends PanelContainer:
 		# UI 审查：石纹底的实测亮度使稀有蓝/绿正文不足 4.5:1。保留外框，正文用稳定深底。
 		draw_rect(Rect2(Vector2.ONE * 4.0, size - Vector2.ONE * 8.0), UiPalette.PANEL)
 		var r := Rect2(Vector2.ONE, size - Vector2.ONE * 2.0)
+		if item_mode and frame_rarity >= 0:
+			_draw_rarity_frame(r)
 		if not pinned:
 			var p := HoverTip.pin_progress(dwell)
 			if p > 0.0:
 				draw_polyline(HoverTip.ring_points(r, p), HoverTip.RING_COLOR, HoverTip.RING_WIDTH)
 		if fav >= 0:
 			_draw_fav()
+
+	# 固定四角，沿每条边平铺完整的纹样，中央留给正文。
+	const FRAME_TILES := [
+		preload("res://assets/ui/tip/frame_iron.png"),
+		preload("res://assets/ui/tip/frame_leather.png"),
+		preload("res://assets/ui/tip/frame_tessera.png"),
+		preload("res://assets/ui/tip/frame_meander.png"),
+		preload("res://assets/ui/tip/frame_laurel.png"),
+		preload("res://assets/ui/tip/frame_solar.png"),
+	]
+
+	func _draw_rarity_frame(rect: Rect2) -> void:
+		var texture: Texture2D = FRAME_TILES[frame_rarity]
+		var margin := Vector2(14, 14)
+		RenderingServer.canvas_item_add_nine_patch(
+			get_canvas_item(), rect, Rect2(Vector2.ZERO, texture.get_size()), texture.get_rid(),
+			margin, margin, RenderingServer.NINE_PATCH_TILE_FIT, RenderingServer.NINE_PATCH_TILE_FIT, false)
 
 	## 265（UI替换美术 定稿 final2）：丝带只画贴图底部 L 长那一截（像从杆后面放下来），乘暗色；收藏了钉一颗金星；最后画压在上框上的铜杆
 	func _draw_fav() -> void:

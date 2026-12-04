@@ -1,0 +1,6 @@
+QC1146 [settings] f1 屏 MAIN_MENU（4098 ms）
+QC1146 [settings] f1 主菜单出来了；键：["继续", "读取存档", "百科", "设置"]
+QC1146 [settings] f61 点「设置」（主菜单出来后第 60 帧；后台预读还在做：true）
+QC1146 [settings] f62 屏 SETTINGS（5334 ms）
+QC1146 [settings] f301 点了 240 帧后：屏 SETTINGS；预读还在做 false；从点击到现在 4943 ms；最长一帧 182 ms
+QC1146 [settings] f661 完；最后的屏 SETTINGS
