@@ -79,6 +79,8 @@ static func frame_result_section(t: TestCase, _root: Window) -> void:
 	t.not_null(box, "有段落")
 	if box != null:
 		t.not_null(box.find_child("Row_greylamp_unsigned_letter", true, false), "一单一行")
+		var nm := box.find_child("Row_greylamp_unsigned_letter", true, false).get_child(1) as Label
+		t.check(nm.autowrap_mode != TextServer.AUTOWRAP_OFF and nm.tooltip_text == "", "测试 v10.72：长名字折行写全，不截省略号、不用引擎自带提示")
 		var sheet := ResultScreenScript.side_sheet(null, ScoreRules.load_rules(), 0, "", got, m)
 		t.eq(Bare.audit(sheet, "result336"), [] as Array[String], "字不裸")
 		var sb := sheet.get_theme_stylebox("panel") as StyleBoxTexture
