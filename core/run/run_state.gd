@@ -1390,7 +1390,9 @@ func _wire_events() -> void:
 		stepped.emit(travel.current_id, &"wait"))
 	events.battle_finished.connect(func(_n: MapNode, _r: BattleResult, won: bool): _tally_battle(won))
 	events.rested.connect(func(_n: MapNode, _got: int): skills.on_rest())     # 256：偷袭在休息点补一次
-	events.search_opened.connect(func(n: MapNode, _s: SearchSession): _tally_search(n))
+	events.search_opened.connect(func(n: MapNode, s: SearchSession):
+		if s == null or not s.detached:
+			_tally_search(n))     # 发掘那一次不算搜过这个点
 	events.loot_ready.connect(func(_n: MapNode, corpse: GridInventory): _offer_loot(corpse))
 	events.search_closed.connect(func(_n: MapNode, haul: GridInventory, _why: StringName): drop_seen_haul(haul))     # 作者 2026-10-16：不再弹战利品屏
 	events.shop_opened.connect(func(_n: MapNode, session: ShopSession):

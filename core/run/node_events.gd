@@ -1153,7 +1153,7 @@ func pause_search() -> bool:
 	var session := current_search
 	if session == null or not session.active:
 		return false
-	if effective_type(session.node) == &"chest" or ChestPlacer.is_elite(session.node):
+	if session.detached or effective_type(session.node) == &"chest" or ChestPlacer.is_elite(session.node):
 		session.leave()     # 154：宝箱只开一次，关屏就是拿完走人（不过「再搜 / 走」）
 		return true
 	var def := _search_event(session.node, session, "done" if session.is_exhausted() else "again")
@@ -1277,6 +1277,34 @@ func open_chest(node: MapNode) -> bool:
 		search_shown.emit(node, session)
 	return true
 #endregion
+
+
+## 大地之神【发掘】：在 [param node] 当场搜一次 —— 只搜一次、不会遇敌，只出 [param only] 那一系（空 = 普通搜索）。
+## 照常走搜索屏；不算这个点搜过的次数，关屏就是拿完走人（不过「再搜 / 走」）。规则没配、或别的会话开着返回 false
+func open_dig(node: MapNode, only: Array, rng: RandomNumberGenerator) -> SearchSession:
+	if rules == null or rules.search == null or items == null or current_search != null:
+		return null
+	var sr := rules.search.duplicate() as SearchRules
+	sr.max_searches = 1
+	sr.encounter_curve = [0.0] as Array[float]
+	var session := SearchSession.new(node, sr, items, rng, _depth_of(node) if node != null else 0.0)
+	session.detached = true
+	session.searches_done = 0
+	session.only_tags = only.duplicate()
+	session.produce = node.produce if node != null else {}
+	var bless_rng := RandomNumberGenerator.new()
+	bless_rng.seed = hash([rng.seed, "bless_dig"])
+	var base := rules.search
+	session.substitute = func(ids: Array[StringName]) -> Array[StringName]:
+		return hooks.bless_substitute(ids, base.bless_chance, base.bless_chance_active, bless_rng)     # 095：赐福版照换
+	var wr: WeakRef = weakref(session)     # 237：不让会话绑住自己
+	session.ended.connect(func(reason: StringName): _finish_search(node, wr.get_ref() as SearchSession, reason))
+	current_search = session
+	search_opened.emit(node, session)
+	session.search()
+	if session.active:
+		search_shown.emit(node, session)
+	return session
 
 
 ## 商店：开一个会话，玩家买、刷新、走；走了才算用过

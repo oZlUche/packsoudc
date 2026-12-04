@@ -92,6 +92,7 @@ func _after_open() -> void:
 	if flow.rules_card_pending():
 		show_rules(true)     # 091：第一次进这一章：本图规则卡
 	_maybe_level_pick.call_deferred()     # 372：欠着选牌就弹（388：开局那次质变先选，选完再讲地图）
+	_maybe_dig.call_deferred()     # 大地之神【发掘】：读档回来还欠着的那次搜索
 	_maybe_coach.call_deferred()     # 166：开场没有事件压着就直接放
 
 
@@ -1583,7 +1584,17 @@ func _drop_level_pick() -> void:
 	_level_pick = null
 	_level_pick_panel = null
 	_refresh_hud()
+	_maybe_dig.call_deferred()     # 大地之神【发掘】：选完牌当场搜一次
 	_maybe_coach.call_deferred()     # 388：选完（或收起）才轮到地图讲解
+
+
+## 大地之神【发掘】欠着搜索：地图上空下来（没有选牌窗、讲解、弹窗压着）就开搜索屏
+func _maybe_dig() -> void:
+	if _level_pick != null or _coach != null or _rules != null or _ask != null or _pause != null or _confirm != null or revealing():
+		return
+	if flow.screen != GameFlow.Screen.MAP or not is_visible_in_tree() or (_view != null and _view.settling()):
+		return
+	flow.start_due_dig()
 
 
 func level_pick_open() -> bool:
