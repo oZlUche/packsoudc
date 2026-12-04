@@ -28,7 +28,10 @@ static func run_roles(t: TestCase) -> void:
 	var roles := EarthHeavenPerk.board_roles(run)
 	t.eq(roles.get((items[0] as ItemInstance).uid), EarthHeaven.GROUND, "长剑贴边：大地")
 	t.eq(roles.get((items[1] as ItemInstance).uid), EarthHeaven.DOME, "圆盾在正中：穹顶")
-	t.eq(roles.get((items[2] as ItemInstance).uid), EarthHeaven.PILLAR, "匕首夹在中间：支柱")
+	t.check(not roles.has((items[2] as ItemInstance).uid), "没拿【支柱】牌：匕首不标支柱（作者 12-04）")
+	LevelModule.of(run).taken["god_earth_pillar"] = 1
+	roles = EarthHeavenPerk.board_roles(run)
+	t.eq(roles.get((items[2] as ItemInstance).uid), EarthHeaven.PILLAR, "拿了【支柱】牌：匕首夹在中间是支柱")
 	(items[2] as ItemInstance).set_benched(true)
 	t.check(not EarthHeavenPerk.board_roles(run).has((items[2] as ItemInstance).uid), "标了不参战的不标")
 	var other: RunState = _run(&"brute")[0]
