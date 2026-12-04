@@ -134,17 +134,24 @@ func _shrine(fid: StringName) -> Control:
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(nm)
 	if mode == PICK:
-		var b := UiTheme.make_stone_button(UiText.t("pantheon.choose") if open else UiText.t("pantheon.unknown"),
+		var b := UiTheme.make_stone_button(_choose_text(fid, false) if open else UiText.t("pantheon.unknown"),
 			func(): choose(fid), true, Vector2(110, 34), 16)
 		b.name = "Choose_" + (String(fid) if fid != &"" else "none")
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		var chosen := open and fid == Pantheon.choice(flow.meta)     # 383：这一局奉着的那位（默认沿用上回）
 		if chosen:
-			b.text = UiText.t("pantheon.chosen")
+			b.text = _choose_text(fid, true)
 			p.theme_type_variation = UiTheme.PANEL_HOME_PLAQUE_SMALL
 		b.disabled = not open or chosen or (flow.meta.visiting != &"" and fid != flow.meta.visiting)     # 396 第十节：拜访着的那一局锁定奉祂
 		col.add_child(b)
 	return p
+
+
+## 无信者不奉神：键写【选择】/【已选】，别的神写【奉祂】/【奉着】
+static func _choose_text(fid: StringName, chosen: bool) -> String:
+	if fid == &"":
+		return UiText.t("pantheon.chosen_none" if chosen else "pantheon.choose_none")
+	return UiText.t("pantheon.chosen" if chosen else "pantheon.choose")
 
 
 ## 396 定稿（作者 11-25 23:08，UI设计 s396 规格）：营地页的一座神殿。解锁了 = 亮的石殿、山墙嵌神徽、写名字；
