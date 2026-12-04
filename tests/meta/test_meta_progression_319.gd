@@ -207,6 +207,7 @@ static func run_result_panel(t: TestCase) -> void:
 	var bar := box.find_child("ScoreRule", true, false) as ResultScoreRule
 	t.not_null(bar, "有分数尺")
 	t.eq(bar.reached() if bar != null else -1, 2, "1000、2000 到了，5000 没到")
+	t.check(box.find_child("Balance", true, false).get_parent() is HFlowContainer, "测试 v10.68：标题行放不下时余额折行（不撑宽凹槽）")
 	box.free()
 	r.score = 6000
 	var full := ResultScreenScript.insight_panel(r, rules, 7)
