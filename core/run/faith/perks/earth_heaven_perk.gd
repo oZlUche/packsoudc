@@ -600,11 +600,17 @@ static func jade_target(board: GridInventory, got: Dictionary) -> ItemInstance:
 	return best
 
 
-## 419：棋盘上要标的分层（uid → 大地 / 穹顶 / 支柱，参战的非包道具）；没奉大地之神给空
+## 419：棋盘上要标的分层（uid → 大地 / 穹顶 / 支柱，参战的非包道具）；没奉大地之神给空。
+## 大地、穹顶是核心【天地】给的，一奉神就标；【支柱】是拿了【支柱】牌才有的（牌面「……成为【支柱】」），没拿不标（遮罩、悬浮窗字样都不出）
 static func board_roles(run: RunState) -> Dictionary:
 	if run == null or run.board == null or run.active_faith_id() != &"earth":
 		return {}
-	return EarthHeaven.roles(run.board, true)
+	var got := EarthHeaven.roles(run.board, true)
+	var lv := LevelModule.of(run)
+	if lv == null or not lv.has_card(PILLAR):
+		for uid in EarthHeaven.uids_of(got, EarthHeaven.PILLAR):
+			got.erase(uid)
+	return got
 
 
 ## 拿了玉石俱焚时这一场会消耗的那件的 uid（开战界面标出来）；没拿 / 没有 -1
