@@ -2,13 +2,12 @@
 ##
 ## 每个会弹事件屏的事件对一个「画面键」，图放在 `assets/events/<键>.png`（1280×1344，见 docs/plans/2026-12-05-event-dialog-illustrations.md）。
 ## 教程的各页、同一件事的几种说法共用一张；表里没写的事件，键 = id 去掉 `event_` 前缀。
-## 猎手的遭遇是现编的事件（[constant HunterSystem.ENCOUNTER_PREFIX] + 猎手 id），各种猎手共用 [constant HUNTER_KEY] 一张。
+## 猎手的遭遇是现编的事件（[constant HunterSystem.ENCOUNTER_PREFIX] + 猎手 id），按猎手 id 找。
 ## 找图的先后：画面键的图 → 事件自己配的 `image` → 都没有就画占位（左页照样留给插图）
 class_name EventArt
 extends RefCounted
 
 const DIR := "res://assets/events/"
-const HUNTER_KEY := &"hunter"
 
 ## 事件 id（或猎手 id）→ 画面键；没写的按 [method key_for] 的默认规则
 const KEYS := {
@@ -28,6 +27,7 @@ const KEYS := {
 	&"extract_default": &"extract", &"tut_extract": &"extract", &"tut2_extract": &"extract",
 	&"tut2_shop": &"crossroads",     # 作者 12-05：商店点直接开商店，不弹事件；只剩序章二的教学页，跟序章二其余几页共用
 	&"event_refugee_weaver_slice": &"refugee_weaver",
+	&"hunter_1": &"hunter_stalker", &"hunter_2": &"hunter_warden",
 }
 
 
@@ -35,7 +35,7 @@ const KEYS := {
 static func key_for(event_id: StringName) -> StringName:
 	var id := String(event_id)
 	if id.begins_with(HunterSystem.ENCOUNTER_PREFIX):
-		return HUNTER_KEY     # 作者 12-05：打起来的敌人从猎手池随机抽，所以各种猎手共用一张不露具体敌人的图
+		id = id.substr(HunterSystem.ENCOUNTER_PREFIX.length()).get_slice("/", 0)
 	if KEYS.has(StringName(id)):
 		return KEYS[StringName(id)]
 	return StringName(id.trim_prefix("event_"))
