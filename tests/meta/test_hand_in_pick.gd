@@ -59,7 +59,7 @@ static func frame_window(t: TestCase, root: Window) -> void:
 	f.sync_commissions()
 	var a := T110._add(f.meta, f.items, &"iron_ore")
 	var b := T110._add(f.meta, f.items, &"copper_ingot")
-	var g := T110._add(f.meta, f.items, &"nail_keg")
+	var g := T110._add(f.meta, f.items, &"silver_ingot")     # 433：铁钉桶是零件了，不算金属素材
 	var m := T110._add(f.meta, f.items, &"mithril_ingot")
 	var s: Control = W178._screen(f, root)
 	s.show_tab("commissions")

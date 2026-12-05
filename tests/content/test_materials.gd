@@ -4,7 +4,7 @@ extends RefCounted
 const NATURE := [&"copper_ore", &"iron_ore", &"silver_ore", &"flint", &"raw_salt", &"oak_log", &"ironwood_branch",
 	&"beast_hide", &"fine_fur", &"antler", &"dried_herbs", &"beeswax"]
 const CRAFTED := [&"clay_pot", &"glazed_vase", &"linen_bolt", &"wool_cloth", &"silk_bolt", &"rope_coil", &"copper_ingot",
-	&"silver_ingot", &"nail_keg", &"tanned_leather", &"brass_gear", &"oil_lamp", &"gilded_goblet", &"tapestry"]
+	&"silver_ingot", &"tanned_leather", &"oil_lamp", &"gilded_goblet", &"tapestry"]
 
 
 static func _db() -> ItemDatabase:
@@ -35,6 +35,19 @@ static func run(t: TestCase) -> void:
 	t.eq(ItemValue.of(db.get_def(&"tapestry")), 450, "挂毯 6 格 × 75 = 450")
 	t.check(db.get_def(&"antler").tags.has(&"beast_part"), "鹿角是兽材（250：战利品并进兽材，狩猎之神 ×10）")
 	t.eq(db.get_def(&"iron_ore").material, "metal", "矿石的材质是金属（250：材质是字段）")
+
+	t.begin("433 · 加工好的零件不算素材：带【零件】类别不带素材，顶不了按材质收的格（铁匠铺、委托），点名要它的配方照收")
+	for id in [&"brass_gear", &"gear_arm", &"mainspring", &"steam_vent", &"condenser_tube", &"arc_coil_core", &"rivet_box", &"nail_keg"]:
+		var d := db.get_def(id)
+		t.not_null(d, "%s 在库里" % id)
+		if d == null:
+			continue
+		t.check(d.tags.has(&"component") and not d.tags.has(&"material") and d.tags.has(&"crafted"), "%s：零件、工艺，不是素材" % id)
+		t.check(not SmithRecipeDef.slot_fits({"material": "metal", "min": 0}, d), "%s：不顶金属格" % id)
+		t.check(pool.has(id), "%s：材料点照样搜得到" % id)
+	for id in [&"iron_ore", &"copper_ingot", &"silver_ingot", &"steel_ingot", &"mithril_ingot"]:
+		t.check(SmithRecipeDef.slot_fits({"material": "metal", "min": 0}, db.get_def(id)), "%s：矿石、锭还是金属素材" % id)
+	t.eq(TagRegistry.category_of(&"component"), TagRegistry.KIND, "零件是类别")
 
 	t.begin("122 · 每件材料都恰好带【工艺】/【自然】/【魔法】之一；硬木板算工艺，魔晶石算魔法（作者补正）")
 	var materials := 0

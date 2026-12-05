@@ -5,13 +5,13 @@
 [resource]
 script = ExtResource("1_a3ejl")
 id = &"part"
-display_name = "零件"
+display_name = "构件"
 display_names = {
-"en": "Part"
+"en": "Fitting"
 }
-description = "零件、构件。"
+description = "（内部）构件：敌人配装、敌人池按它圈东西（晶石、护符、机关零件都有）。玩家看到的「零件」类别是 component。"
 descriptions = {
-"en": "A part or component."
+"en": "(Internal) Fitting: enemy kits and pools pick items by it (crystals, charms, machine parts). The player-facing Part kind is component."
 }
 tip = false
 category = "internal"

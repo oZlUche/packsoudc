@@ -223,7 +223,7 @@ static func run_hand_in(t: TestCase) -> void:
 	t.check(not Commissions.can_report(book, d, f.meta), "仓库里没有金属：不能办理")
 	var a := T110._add(f.meta, c.items, &"iron_ore")
 	var b := T110._add(f.meta, c.items, &"iron_ore")
-	var locked := T110._add(f.meta, c.items, &"nail_keg")
+	var locked := T110._add(f.meta, c.items, &"copper_ingot")     # 433：铁钉桶是零件了，换成铜锭
 	locked.set_locked(true)
 	T110._add(f.meta, c.items, &"bandage")
 	t.check(Commissions.can_report(book, d, f.meta), "有两件金属：能办理")
