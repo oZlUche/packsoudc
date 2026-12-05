@@ -1,1 +1,1 @@
-{"id": "ruins", "display_name": "遗迹", "tone": "light", "size": [1920, 1200], "stretch": "cover", "chest_foot_y": 712, "note": "宝箱居中叠在上面；中心留空，地面接触线约 y=712"}
+{"id": "ruins", "display_name": "遗迹", "tone": "light", "size": [1920, 1200], "stretch": "cover", "chest_foot_y": 1000, "note": "宝箱居中叠在上面；落地线 y=1000（作者 12-05：原来 712 透视上太远太大，往下挪）"}
