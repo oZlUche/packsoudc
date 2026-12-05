@@ -4,7 +4,7 @@
 ## 层数填进 [member CompileInput.axes]，编译器写进 [member CombatantSpec.axes]，运行时种进**系统层**：
 ## 这一场的常驻加成，对手的净化洗不掉（105 作者定）。
 ##
-## buff 栏不另画一格：层数本来就按 103 的规矩画成轴格（「灵巧 ×5」），所以 [method battle_note] 返回空
+## buff 栏不另画一格：层数由 [BattlePassives] 按编译入参画成常驻轴格（「灵巧 ×5」），所以 [method battle_note] 返回空
 class_name AxisBoostPerk
 extends FaithPerk
 
