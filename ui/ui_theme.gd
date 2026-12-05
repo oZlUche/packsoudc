@@ -1252,6 +1252,44 @@ static func well_close_key(side: float, tip: String, on_press: Callable) -> Butt
 	return b
 
 
+## 作者 2026-12-05（「做成一个×型的按钮（浅描边）」）：局内叠层的关闭键 —— 按钮本身就是一枚粗叉：墨色叉身 + 一圈浅色描边，
+## 不垫方格底。边长 [param side]；悬停叉身转铜色，按下往下压 1。点得着的是整块方形
+const CROSS_FILL := Color("3a2c22")
+const CROSS_FILL_HOT := Color("8a5a2b")
+const CROSS_RIM := Color("efe4cc")
+
+
+static func cross_key(side: float, tip: String, on_press: Callable) -> Button:
+	var b := Button.new()
+	b.name = "Close"
+	b.focus_mode = Control.FOCUS_NONE
+	b.tooltip_text = tip
+	b.custom_minimum_size = Vector2(side, side)
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	for st in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	b.draw.connect(func():
+		var state := UiDraw.button_state(b)
+		var c := b.size * 0.5 + (Vector2(0, 1) if state == "pressed" else Vector2.ZERO)
+		var half := side * 0.36     # 叉臂从中心到末端
+		var w := side * 0.17     # 叉身粗
+		var rim := maxf(2.0, side * 0.06)     # 浅描边宽
+		var fill := CROSS_FILL_HOT if state != "normal" else CROSS_FILL
+		for pass_ in 2:
+			var grow := rim if pass_ == 0 else 0.0
+			var col := CROSS_RIM if pass_ == 0 else fill
+			for dir in [Vector2(1, 1), Vector2(1, -1)]:
+				b.draw_colored_polygon(_bar(c, (dir as Vector2).normalized(), half * sqrt(2.0) + grow, w * 0.5 + grow), col))
+	b.pressed.connect(on_press)
+	return b
+
+
+## 一根叉臂（中心 [param c]、方向 [param d]、半长 [param hl]、半宽 [param hw]）的四个角
+static func _bar(c: Vector2, d: Vector2, hl: float, hw: float) -> PackedVector2Array:
+	var n := Vector2(-d.y, d.x)
+	return PackedVector2Array([c - d * hl - n * hw, c + d * hl - n * hw, c + d * hl + n * hw, c - d * hl + n * hw])
+
+
 ## 306：面板换一块现成的底（纸条这类按摆法换图的，九宫格参数由调用方从 json 读好）；null 不动
 static func box_panel(p: PanelContainer, box: StyleBox) -> void:
 	if box != null:
