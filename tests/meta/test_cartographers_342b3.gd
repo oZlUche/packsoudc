@@ -328,6 +328,9 @@ static func frame_prep_page(t: TestCase, root: Window) -> void:
 	setup._preview_key = ""     # 同一张图重算（倾向刚开）
 	setup._sync_preview()
 	t.check(setup.bias_offers().is_empty() and not box.visible, "456：倾向开了出征页也不给（改在资源点上选）")
+	var entries: Array = setup.preview().entry_ids()
+	if not entries.is_empty():
+		setup.pick_spawn(int(entries[0]))
 	t.check(Support.depart(setup), "出发")
 	t.check(flow.run != null and flow.run.resource_pick and flow.run.material_bias == MaterialBias.NONE, "这一局资源点上自己选、没有出征倾向")
 	game.queue_free()
