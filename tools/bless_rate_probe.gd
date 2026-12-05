@@ -53,22 +53,22 @@ func _is_mine(def: ItemDef) -> bool:
 func _one(c, kit: LoadoutDef, seed_: int, max_steps: int, subst: float) -> void:
 	var f: GameFlow = Support.flow(c, "blessprobe")
 	Support.pass_tutorials(f)
-	var run := f.begin(c.chapter, kit, seed_)
-	if run == null:
+	var rs := f.begin(c.chapter, kit, seed_)
+	if rs == null:
 		return
 	if subst >= 0.0:
-		run.events.drop_rule = run.events.drop_rule.duplicate()
-		run.events.drop_rule.bless_chance_active = subst
-		run.events.rules = run.events.rules.duplicate(true)
-		run.events.rules.search.bless_chance_active = subst
-	f.pick_spawn(run.map.entry_ids[0])
-	run.choose_starting_faith(_god)
-	Support.skip_opening_pick(null, run)
+		rs.events.drop_rule = rs.events.drop_rule.duplicate()
+		rs.events.drop_rule.bless_chance_active = subst
+		rs.events.rules = rs.events.rules.duplicate(true)
+		rs.events.rules.search.bless_chance_active = subst
+	f.pick_spawn(rs.map.entry_ids[0])
+	rs.choose_starting_faith(_god)
+	Support.skip_opening_pick(null, rs)
 	stats["runs"] += 1
-	var db := run.items
+	var db := rs.items
 	var here := {"n": 0}
-	AltarModule.of(run).item_blessed.connect(func(_i, _f): stats["convert"] += 1; here["n"] += 1)
-	run.events.loot_ready.connect(func(_n, corpse: GridInventory):
+	AltarModule.of(rs).item_blessed.connect(func(_i, _f): stats["convert"] += 1; here["n"] += 1)
+	rs.events.loot_ready.connect(func(_n, corpse: GridInventory):
 		for inst in corpse.items():
 			var d := (inst as ItemInstance).def
 			stats["loot_items"] += 1
@@ -81,15 +81,15 @@ func _one(c, kit: LoadoutDef, seed_: int, max_steps: int, subst: float) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_
 	for step in max_steps:
-		if run.is_over() or f.run != run:
+		if rs.is_over() or f.rs != rs:
 			break
-		var moves := run.travel.available_moves()
+		var moves := rs.travel.available_moves()
 		if moves.is_empty():
 			break
-		var fresh := moves.filter(func(m): return not run.map.get_node(m).is_visited())
+		var fresh := moves.filter(func(m): return not rs.map.get_node(m).is_visited())
 		var pool := fresh if not fresh.is_empty() else moves
 		var elig := 0
-		for inst in run.board.items():
+		for inst in rs.board.items():
 			if _elig((inst as ItemInstance).def, db):
 				elig += 1
 		stats["board_elig_sum"] += elig
@@ -99,10 +99,10 @@ func _one(c, kit: LoadoutDef, seed_: int, max_steps: int, subst: float) -> void:
 			break
 		stats["steps"] += 1
 		var g := 0
-		while f.run == run and GameFlow.is_overlay(f.screen) and g < 30:
+		while f.rs == rs and GameFlow.is_overlay(f.screen) and g < 30:
 			g += 1
-			if f.screen == GameFlow.Screen.SEARCH and run.events.current_search != null:
-				var ses: SearchSession = run.events.current_search
+			if f.screen == GameFlow.Screen.SEARCH and rs.events.current_search != null:
+				var ses: SearchSession = rs.events.current_search
 				while ses.can_search() and int(here.get("searches", 0)) < 3:
 					here["searches"] = int(here.get("searches", 0)) + 1
 					var r := ses.search()
@@ -120,13 +120,13 @@ func _one(c, kit: LoadoutDef, seed_: int, max_steps: int, subst: float) -> void:
 				if ses.active:
 					ses.leave()
 				continue
-			if f.screen == GameFlow.Screen.EVENT and run.events.pending_event() != null:
+			if f.screen == GameFlow.Screen.EVENT and rs.events.pending_event() != null:
 				# 撤离点的第 0 项是撤离：走满步数前不撤，选最后一项；搜过 3 次的搜索点也选最后一项（离开）
-				var ev = run.events.pending_event()
+				var ev = rs.events.pending_event()
 				var n_opts := 1
 				if ev != null and ev.get("options") != null:
 					n_opts = maxi(1, (ev.get("options") as Array).size())
-				var t := run.current_node().type
+				var t := rs.current_node().type
 				var leave := t == &"extract" or int(here.get("searches", 0)) >= 3
 				f.choose_event(n_opts - 1 if leave else 0)
 				continue
