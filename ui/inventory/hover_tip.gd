@@ -676,10 +676,11 @@ func show_item(full: Dictionary, at: Vector2, anchor: Rect2 = Rect2(), def: Item
 	_panel.terms = full.get("terms", {})
 	_fav_def = def
 	_panel.set_fav(fav_state_of(def))
+	set_actions([])     # 作者 12-05：没有别的按钮的窗也有【收藏】
 	_open_main(at)
 
 
-## 265：一种道具（不是哪一件）的窗 —— 图鉴格、铁匠铺材料格：按种类组说明（没有充能 / 磨损那几行），只有收藏丝带、没有按钮
+## 265：一种道具（不是哪一件）的窗 —— 图鉴格、铁匠铺材料格：按种类组说明（没有充能 / 磨损那几行），只有收藏丝带和【收藏】按钮
 func show_kind(def: ItemDef, at: Vector2, anchor: Rect2 = Rect2(), read_only: bool = false) -> void:
 	if def == null or (_panel.visible and _panel.pinned):
 		return
@@ -689,10 +690,10 @@ func show_kind(def: ItemDef, at: Vector2, anchor: Rect2 = Rect2(), read_only: bo
 	if read_only:
 		full["head"] = String(full["head"]) + "\n" + UiText.t("tip.definition_only")
 	show_item(full, at, anchor, def)
-	_panel.clear_actions()
 	if read_only:
 		_fav_def = null
 		_panel.set_fav(-1)
+		_panel.clear_actions()
 
 
 ## 丝带该是什么样：-1 不画（不是道具 / 没有局外状态）、0 没收藏、1 收藏了
@@ -710,6 +711,16 @@ func _on_fav_clicked() -> void:
 	_panel.set_fav(1 if on else 0, true)
 	if _for_view != null and is_instance_valid(_for_view) and _shown_item(_for_view, _uid) != null:
 		set_actions(_actions_of(_for_view, _uid))     # 「出售同类」跟着灰 / 亮
+	else:
+		set_actions([])     # 种类窗：【收藏】⇄【取消收藏】
+
+
+## 作者 12-05：按钮区的【收藏】/【取消收藏】—— 画着丝带的窗都有，点它 = 点丝带（丝带保留，两种都能点）；
+## 排在最后，不当右键 / 双击的快捷动作；随身之物也不灰（不过 [method ItemActions.pinned_guard]）
+func fav_action() -> ItemActions.Action:
+	if _fav_def == null or _panel.fav < 0:
+		return null
+	return ItemActions.make(&"favorite", UiText.t("act.unfavorite" if _panel.fav == 1 else "act.favorite"), _on_fav_clicked)
 
 
 ## 测试看 / 点：主窗丝带的状态、点一下丝带
@@ -725,6 +736,10 @@ func click_fav() -> void:
 ## 主窗脚注下面的按钮（[ItemActions] 排行：两两并排、成对不拆、放不下半宽拆行）；空 = 不画
 func set_actions(actions: Array) -> void:
 	_panel.clear_actions()
+	var fav := fav_action()
+	if fav != null:
+		actions = actions.duplicate()
+		actions.append(fav)
 	if actions.is_empty():
 		return
 	for row in ItemActions.rows(actions, TipButton.fits_half):
@@ -771,6 +786,8 @@ func _actions_of(view: ContainerView, uid: int) -> Array:
 func _on_action(a: ItemActions.Action) -> void:
 	if a.run.is_valid():
 		a.run.call()
+	if a.id == &"favorite":     # 收藏只改标记：窗留着，按钮已在 _on_fav_clicked 里换字
+		return
 	if not is_instance_valid(self) or not _panel.visible:
 		return
 	if _panel.pinned and _for_view != null and is_instance_valid(_for_view) and _shown_item(_for_view, _uid) != null:
