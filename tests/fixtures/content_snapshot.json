@@ -1,6 +1,6 @@
 {
   "chapters": ["clockwork_hourglass","free_mode","prologue","prologue_2","slice_ruins"],
-  "enemies": ["adept_mage","apothecary","apprentice_mage","arc_coil","assassin","berserker","bruiser","brute","butcher","cave_bear","centurion","clock_keeper","clockwork_sentry","condenser_automaton","core_guardian","executioner","flame_wolf","frost_mane","frost_toad","gear_golem","grand_magus","great_clock","magus","marksman","miasma_spider","molten_lizard","pendulum_warden","pit_viper","ragpicker","raider","shield_wall","shieldbearer","shock_eel","skirmisher","smuggler","steam_turret","thunder_vulture","tinker_apprentice","tracker","tusk_boar","warden","witch_doctor"],
+  "enemies": ["adept_mage","apothecary","apprentice_mage","arc_coil","assassin","berserker","blaze_spirit","bruiser","brute","butcher","cave_bear","centurion","clock_keeper","clockwork_sentry","condenser_automaton","core_guardian","ember_wisp","executioner","flame_wolf","frost_mane","frost_toad","frost_wisp","gear_golem","giant_ooze","glacier_giant","grand_magus","great_clock","ice_spirit","inferno_giant","lightning_spirit","magus","marksman","miasma_spider","molten_lizard","ooze","pendulum_warden","pit_viper","ragpicker","raider","shield_wall","shieldbearer","shock_eel","skirmisher","small_ooze","smuggler","static_wisp","steam_turret","storm_giant","thunder_vulture","tinker_apprentice","tracker","tusk_boar","warden","witch_doctor"],
   "faiths": ["brute","church","earth","hunt","nature","skill","sun"],
   "items": {
     "amethyst_pillar": {"bag":false,"cells":2,"shape":[[0,0],[0,1]],"size":[1,2]},
@@ -515,6 +515,8 @@
     "oathkeeper_sword_brute": {"bag":false,"cells":4,"shape":[[0,0],[0,1],[0,2],[0,3]],"size":[1,4]},
     "oathkeeper_sword_sun": {"bag":false,"cells":4,"shape":[[0,0],[0,1],[0,2],[0,3]],"size":[1,4]},
     "oil_lamp": {"bag":false,"cells":2,"shape":[[0,0],[0,1]],"size":[1,2]},
+    "ooze_sludge": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
+    "ooze_sludge_nature": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
     "pale_shard": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
     "panacea": {"bag":false,"cells":2,"shape":[[0,0],[0,1]],"size":[1,2]},
     "pendulum_blade": {"bag":false,"cells":3,"shape":[[0,0],[0,1],[0,2]],"size":[1,3]},
@@ -796,5 +798,5 @@
     "zhuixing": {"bag":false,"cells":4,"shape":[[0,0],[0,1],[0,2],[0,3]],"size":[1,4]},
     "zhuixing_lesser": {"bag":false,"cells":4,"shape":[[0,0],[0,1],[0,2],[0,3]],"size":[1,4]}
   },
-  "tags": ["ammo","armor","barbarian","beast_part","bleed","blood_flesh","bullion","burst","clockwork","commission","crafted","crystal","dagger","dual","extreme","fire","food","heavy","ice","imperial","ingredient","keepsake","lesser","lightning","magic","material","melee","mineral","nature","no_random_source","one_hand","part","plant","plantable","poison","polearm","ranged","rapid","reagent","remedy","sealed","seed","shield","signature","staff","supply","ticket","token","treasure","trinket","two_hand","unique","valuable","weapon"]
+  "tags": ["ammo","armor","barbarian","beast_part","bleed","blood_flesh","bullion","burst","clockwork","commission","component","crafted","crystal","dagger","dual","extreme","fire","food","heavy","ice","imperial","ingredient","keepsake","lesser","lightning","magic","material","melee","mineral","nature","no_random_source","one_hand","part","plant","plantable","poison","polearm","ranged","rapid","reagent","remedy","sealed","seed","shield","signature","staff","supply","ticket","token","treasure","trinket","two_hand","unique","valuable","weapon"]
 }

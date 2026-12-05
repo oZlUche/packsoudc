@@ -21,8 +21,8 @@ static func slots(recipes: Array) -> Array:
 		var rd := r as SmithRecipeDef
 		if rd == null:
 			continue
-		for mat in rd.material_inputs:
-			seen["%s|%d" % [String(mat), int(rd.material_inputs[mat])]] = true
+		for slot in rd.slots():     # 436：连 material_slots 一起数（原来只看 material_inputs，表是空的）
+			seen["%s|%d" % [String(slot["material"]), int(slot["min"])]] = true
 	var out: Array = []
 	for k in seen:
 		out.append({"material": String(k).get_slice("|", 0), "min": String(k).get_slice("|", 1).to_int()})

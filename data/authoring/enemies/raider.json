@@ -14,7 +14,8 @@
     "rapid",
     "melee",
     "remedy",
-    "material"
+    "material",
+    "component"
   ],
   "builds": [
     {

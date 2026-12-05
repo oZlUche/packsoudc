@@ -6,3 +6,4 @@
 script = ExtResource("1_qfjok")
 id = &"standard"
 display_name = "标准携带（占位）"
+tags = Array[StringName]([&"material", &"component"])
