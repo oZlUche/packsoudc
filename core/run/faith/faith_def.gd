@@ -32,8 +32,8 @@ enum Camp { GODS, CHURCH }
 @export var perks: Array[FaithPerk] = []
 ## 095（作者定）：赐福模板 —— 哪些道具能被这位神赐福、赐福版长什么样（加载时派生成真实道具 `<id>_<神>`）
 @export var blessings: Array[Blessing] = []
-## 095：激活这个信仰时每走一步，包里每件能被赐福的道具独立掷一次变成赐福版的概率；0 = 不转化
-@export var convert_chance: float = 0.03
+## 095：激活这个信仰时每走一步掷一次的概率，中了从包里能被赐福的道具里随机挑 1 件变成赐福版（作者 2026-12-05，报告 446：8%）；0 = 不转化
+@export var convert_chance: float = 0.08
 
 
 ## 这个信仰的道具带的标签
