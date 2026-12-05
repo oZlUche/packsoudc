@@ -948,6 +948,19 @@ func _sync_gift_dot() -> void:
 		RedDot.attach(_tab_btns["commissions"] as Button, Commissions.gifts_due_total(flow.meta))
 	if _comm_sub_btns.has("commission_reputation"):     # 左列「阵营」小键同一个数
 		RedDot.attach(_comm_sub_btns["commission_reputation"] as Button, Commissions.gifts_due_total(flow.meta))
+	_sync_done_mark()
+
+
+## 作者 2026-12-05：有委托能点【完成】—— 跟苗圃一样，「委托」导航键（26）和装着它的那个子键（剧情 / 告示栏，20）挂「可完成」小图
+func _sync_done_mark() -> void:
+	var story := Commissions.finishable_count(flow.meta.commissions, 1)
+	var regular := Commissions.finishable_count(flow.meta.commissions, 0)
+	var tip := UiText.t("commission.done_mark")
+	if _tab_btns.has("commissions"):
+		ReadyMark.attach(_tab_btns["commissions"] as Button, story + regular > 0, 26.0, ReadyMark.DONE_ART, tip)
+	for pair in [["commission_story", story], ["commission_regular", regular]]:
+		if _comm_sub_btns.has(pair[0]):
+			ReadyMark.attach(_comm_sub_btns[pair[0]] as Button, int(pair[1]) > 0, 20.0, ReadyMark.DONE_ART, tip)
 
 
 ## 396：手里有解锁神殿的机会没用、而且有落成了能解锁的 —— 「后勤」导航和「万神院」子页签挂红点（份数）
@@ -1448,32 +1461,9 @@ func _sync_ripe_mark() -> void:
 		_pantheon.refresh()     # 377
 
 
-## 键上挂（或摘掉）「可收获」小图：贴在字后面，竖直居中
+## 键上挂（或摘掉）「可收获」小图：贴在字后面，竖直居中（[ReadyMark]，委托能【完成】也用它）
 func _ripe_mark(b: Button, ripe: bool, side: float) -> void:
-	var m := b.get_node_or_null("RipeMark") as TextureRect
-	if m == null:
-		m = TextureRect.new()
-		m.name = "RipeMark"
-		m.texture = UiTheme.art("nursery/ripe_mark")
-		m.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		m.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		m.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(m)
-	m.visible = ripe
-	b.tooltip_text = UiText.t("nursery.ripe") if ripe else ""
-	var place := func() -> void:
-		var bf := b.get_theme_font("font")
-		var fs := b.get_theme_font_size("font_size")
-		var tw := bf.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x if bf != null else 0.0
-		var x := minf(b.size.x * 0.5 + tw * 0.5 + 6.0, b.size.x - side - 2.0)
-		if b.icon != null:     # 带图标的页签：字在图标右边那块的正中，挂在键的右沿里
-			x = b.size.x - side - 10.0
-		m.position = Vector2(x, (b.size.y - side) * 0.5)
-		m.size = Vector2(side, side)
-	if not b.has_meta(&"ripe_mark_hooked"):
-		b.set_meta(&"ripe_mark_hooked", true)
-		b.resized.connect(place)
-	place.call()
+	ReadyMark.attach(b, ripe, side, "nursery/ripe_mark", UiText.t("nursery.ripe"), "RipeMark")
 
 
 ## 342 B3：垦户社到营地了没有
