@@ -35,20 +35,44 @@ static func frame_book(t: TestCase, root: Window) -> void:
 	var ir: Array = meta["image_rect"]
 	var tr_: Array = meta["text_rect"]
 	t.check(page != null, "有一列正文")
-	if image != null and page != null:     # 有插图：插图左页、右页一列
+	# 433（作者 12-05）：不管有没有图，都是插图在左页、文字全在右页；还没画的左页画占位
+	t.check(image != null, "左页总有插图位（没图画占位）")
+	if image != null and page != null:
 		t.eq(Rect2(image.position, image.size), Rect2(ir[0], ir[1], ir[2], ir[3]), "插图在 image_rect")
 		t.eq(page.position, Vector2(tr_[0], tr_[1]), "右页在 text_rect")
 		t.check(frame.title_label.get_parent() == page and page.get_child(0) == frame.title_label, "标题在右页最上面")
 		var options := page.find_child("Options", false, false)
 		t.check(options != null and options.get_child_count() > 0, "选项在右页")
-	elif page != null:     # 局内界面布局方案 §9.3：没插图 —— 正文在左页、选项在右页
-		t.check(screen.compact(), "没插图：紧凑版式")
-		t.eq(page.position, Vector2(ir[0], ir[1]), "标题和正文在左页（image_rect）")
-		t.check(frame.title_label.get_parent() == page and page.get_child(0) == frame.title_label, "标题在左页最上面")
-		var options := frame.find_child("Options", true, false) as Control
-		t.check(options != null and options.get_child_count() > 0 and options.get_parent() != page, "选项单独一列")
-		if options != null:
-			t.eq(options.position.x, float(tr_[0]), "选项在右页")
+		var curl := frame.find_child("Curl", true, false) as CanvasGroup
+		t.check(curl != null and curl.material is ShaderMaterial and image.get_parent() == curl and page.get_parent() == curl, "433 插图和文字在弯曲组里（顺书页弧度弯）")
+		t.check(curl != null and curl.find_child("PageFrame", false, false) != null, "左页双线框跟着一起弯")
+		t.eq(page.theme, UiTheme.text_theme(UiTheme.TONE_LIGHT), "隔着弯曲组照样是浅底墨字")
+		t.eq(screen.art_missing(), EventImage.load_texture(EventArt.file_for(screen._def.id)) == null, "占位与否跟着画面键的图在不在")
 	t.check(frame.title() != "", "有标题")
 	screen.free()
 	Support.cleanup(PREFIX)
+
+
+## 433：每个会弹事件屏的事件都有画面键，且键都在给 GPT 的画面单里（休息点走营地屏，不算）
+static func run_art_keys(t: TestCase) -> void:
+	t.begin("433 · 对话插画：每个事件都对上画面单里的一个键")
+	var brief := FileAccess.get_file_as_string("res://docs/plans/2026-12-05-event-dialog-illustrations.md")
+	t.check(brief != "", "画面单在")
+	var dir := DirAccess.open("res://data/authoring/events")
+	var ids: Array[StringName] = []
+	for f in dir.get_files():
+		if f.ends_with(".json"):
+			ids.append(StringName(f.get_basename()))
+	for h in ["hunter_1", "hunter_2"]:
+		ids.append(StringName(HunterSystem.ENCOUNTER_PREFIX + h + "/repel"))
+	var missing: Array[String] = []
+	for id in ids:
+		if id in [&"rest_default", &"tut_rest"]:
+			continue
+		var key := String(EventArt.key_for(id))
+		if not brief.contains("`%s`" % key):
+			missing.append("%s → %s" % [id, key])
+	t.eq(missing, [] as Array[String], "画面单里都有")
+	t.eq(EventArt.key_for(&"event_altar"), &"altar", "默认去掉 event_ 前缀")
+	t.eq(EventArt.key_for(StringName(HunterSystem.ENCOUNTER_PREFIX + "hunter_2")), &"hunter_warden", "猎手按猎手 id")
+	t.eq(EventArt.file_for(&"tut2_shop"), "res://assets/events/shop.png", "教程共用一张")
