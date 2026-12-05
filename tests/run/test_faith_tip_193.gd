@@ -49,6 +49,6 @@ static func run_item_tiers(t: TestCase) -> void:
 				if String(l).begins_with("伤害 +10%"):
 					blessed += 1
 		t.eq(blessed, 1, "十几件赐福版同一句只列一行")
-		t.check(text.contains("每走一步") and text.contains("包里的道具各 3% 转为赐福版"), "转化一句（3%；257 起两列：事 / 所得）")
-		t.eq(FaithTooltip.convert_parts(brute)[1], "包里的道具各 3% 转为赐福版", "转化百分数 3（不再按阶加）")
+		t.check(text.contains("每走一步") and text.contains("8% 随机一件道具转为赐福版"), "转化一句（8%，446 起每步一次随机一件；257 起两列：事 / 所得）")
+		t.eq(FaithTooltip.convert_parts(brute)[1], "8% 随机一件道具转为赐福版", "转化百分数 8（报告 446）")
 	t.check(FaithTooltip.convert_parts(hunt).is_empty(), "狩猎之神没有赐福模板：不写转化")
