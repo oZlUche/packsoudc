@@ -18,7 +18,7 @@ static func _put(board: GridInventory, db: ItemDatabase, id: StringName, at: Vec
 
 
 static func run_catalog(t: TestCase) -> void:
-	t.begin("209 · ① 包的目录：十个新包都是包、稀有度按表；老包补了稀有度，药水带补了急速；只收标签对得上")
+	t.begin("209 · ① 包的目录：十个新包都是包、稀有度按表；老包补了稀有度，药水带多用次数；只收标签对得上")
 	var db := _db()
 	var want := {"bag_small": 0, "bag_long": 0, "bag_leather": 0, "sack": 0, "belt_potion": 1, "fanny_pack": 1, "quiver": 1,
 		"tool_roll": 1, "herb_pouch": 1, "studded_satchel": 2, "rune_pouch": 4, "etched_rune_bag": 2, "hunting_bag": 2, "treasure_satchel": 3, "war_pack": 4}
@@ -27,7 +27,7 @@ static func run_catalog(t: TestCase) -> void:
 		t.check(d != null and d.is_bag, "%s 是包" % id)
 		if d != null:
 			t.eq(d.rarity, int(want[id]), "%s 稀有度 %d" % [id, want[id]])
-	t.eq(db.get_def(&"belt_potion").bag_mods.size(), 1, "药水带：里面的东西急速")
+	t.eq(db.get_def(&"belt_potion").bag_extra_uses, 1, "药水带：里面限次的药多用 1 次（443，原来急速）")
 	t.eq(db.get_def(&"quiver").bag_accept_tags, [&"ammo", &"ranged"] as Array[StringName], "箭囊只收箭与远程武器（250：bow 标签删了）")
 	t.check(db.get_def(&"rune_pouch").bag_wear_free, "符文囊：不耗耐久")
 	t.eq([db.get_def(&"treasure_satchel").bag_value_mult, db.get_def(&"treasure_satchel").bag_weight_mult], [1.25, 0.5], "百宝囊：卖价 ×1.25、负重减半")

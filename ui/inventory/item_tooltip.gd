@@ -116,6 +116,8 @@ static func bag_effect_line(def: ItemDef) -> String:
 		parts.append(UiText.t("tip.bag_amount") % _pct_parts(def.bag_amount_mult))
 	if def.bag_give_mult != 1.0:
 		parts.append(UiText.t("tip.bag_give") % _pct_parts(def.bag_give_mult))
+	if def.bag_extra_uses > 0:
+		parts.append(UiText.t("tip.bag_extra_uses") % def.bag_extra_uses)
 	if parts.is_empty():
 		return ""
 	var what := UiText.t("tip.clause_sep").join(parts)
