@@ -274,30 +274,61 @@ func _assign_material_kinds() -> void:
 		if wanted.is_empty():
 			continue
 		wanted = MapRng.shuffled(wanted, krng)     # 放不下时，哪一种溢出也随机，不总是排在后面的那种
-		var off_route: Array[int] = []
-		var on_search: Array[int] = []
-		for id in _ring_ids(r):
-			if _fixed.has(id):
-				continue
-			var cls := _material_spot(id)
-			if cls == 0:
-				off_route.append(id)
-			elif cls == 1:
-				on_search.append(id)
-		var placed := 0
-		for group in [off_route, on_search]:
-			for id in _search_first(MapRng.shuffled(group, krng)):
-				if placed >= wanted.size():
-					break
-				var n := _g.get_node(int(id))
-				if n.type != &"search":
-					if not (n.type == &"battle" or TOP_UP_TYPES.has(n.type)) or not _can_become(int(id), &"search"):
-						continue
-					_put_type(int(id), &"search", false)
-				n.content["search_kind"] = wanted[placed]
-				_fixed[int(id)] = true
-				placed += 1
+		var placed := _place_materials(r, wanted, krng)
 		carry = wanted.slice(placed)
+	_place_lean_extras(krng)
+
+
+## 在第 [param r] 环按次序放 [param wanted] 里的种类（路线外 → 搜索路线；现成搜索点 → 战斗点 → 别的自由类型），返回放下了几个
+func _place_materials(r: int, wanted: Array, krng: RandomNumberGenerator) -> int:
+	var off_route: Array[int] = []
+	var on_search: Array[int] = []
+	for id in _ring_ids(r):
+		if _fixed.has(id):
+			continue
+		var cls := _material_spot(id)
+		if cls == 0:
+			off_route.append(id)
+		elif cls == 1:
+			on_search.append(id)
+	var placed := 0
+	for group in [off_route, on_search]:
+		for id in _search_first(MapRng.shuffled(group, krng)):
+			if placed >= wanted.size():
+				break
+			var n := _g.get_node(int(id))
+			if n.type != &"search":
+				if not (n.type == &"battle" or TOP_UP_TYPES.has(n.type)) or not _can_become(int(id), &"search"):
+					continue
+				_put_type(int(id), &"search", false)
+			n.content["search_kind"] = wanted[placed]
+			_fixed[int(id)] = true
+			placed += 1
+	return placed
+
+
+## 作者 12-05（材料倾向）：配置的材料点都放完以后，再放 [member RingMapConfig.extra_material_nodes] 多要的那几个 ——
+## 不挤掉章节本来的材料点。先放在配了这一种的环（从外往里轮流），放不下就往离它最近的环挪（同距外环先）；整张图都放不下才少给
+func _place_lean_extras(krng: RandomNumberGenerator) -> void:
+	var extra: Dictionary = _cfg.extra_material_nodes if "extra_material_nodes" in _cfg else {}
+	for kind in _sorted_keys(extra):
+		var home: Array[int] = []
+		for r in range(_cfg.ring_count(), 0, -1):
+			var spec := _cfg.spec_for_ring(r)
+			if spec != null and int(spec.material_nodes.get(kind, spec.material_nodes.get(StringName(String(kind)), 0))) > 0:
+				home.append(r)
+		if home.is_empty():
+			continue
+		for i in int(extra[kind]):
+			var first := home[i % home.size()]
+			var order: Array = range(1, _cfg.ring_count() + 1)
+			order.sort_custom(func(a: int, b: int) -> bool:
+				var da := absi(a - first)
+				var db := absi(b - first)
+				return da < db if da != db else a > b)
+			for r in order:
+				if _place_materials(int(r), [String(kind)], krng) > 0:
+					break
 
 
 ## 材料节点能不能落在这个点：0 = 路线外，1 = 只在搜索路线上，-1 = 不动（在混合 / 战斗路线上，
