@@ -178,6 +178,7 @@ func _reap(ctx: RuleContext) -> void:
 		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": SkillMomentum.MECHANIC, "key": "nature_reap"})
 		var p := DamagePacket.create(DamageTypes.PHYSICAL, hp, foe, ctx.owner.side, 0, DamagePacket.Route.EFFECT)
 		p.pure = true
+		p.origin = "card:god_nature_harvest"     # 435
 		DamageResolver.resolve(ctx.battle, p)
 
 

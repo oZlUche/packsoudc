@@ -40,7 +40,7 @@ func apply(ctx: RuleContext) -> void:
 		return
 
 	var attacker := ctx.battle.sides[p.source_side]
-	DamageResolver.deal(ctx.battle, attacker, amount, damage_type, ctx.owner.side, ctx.source_uid(), DamagePacket.Route.ATTACK if direct_override == 1 else DamagePacket.Route.EFFECT)
+	DamageResolver.deal(ctx.battle, attacker, amount, damage_type, ctx.owner.side, ctx.source_uid(), DamagePacket.Route.ATTACK if direct_override == 1 else DamagePacket.Route.EFFECT, origin_of(ctx))
 
 
 func describe() -> String:
