@@ -1,0 +1,23 @@
+{
+  "id": "gilded_bust",
+  "display_name": "鎏金胸像",
+  "display_names": {
+    "en": "Gilded Bust"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "010",
+    "111"
+  ],
+  "rarity": 4,
+  "value": 1300,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}
