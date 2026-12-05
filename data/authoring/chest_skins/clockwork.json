@@ -4,19 +4,19 @@
   "background": "res://assets/chest/bg/clockwork.png",
   "closed": [
     "res://assets/chest/chests/closed_0.png",
-    "res://assets/chest/chests/closed_0.png",
-    "res://assets/chest/chests/closed_0.png",
-    "res://assets/chest/chests/closed_0.png",
+    "res://assets/chest/chests/closed_1.png",
+    "res://assets/chest/chests/closed_2.png",
+    "res://assets/chest/chests/closed_3.png",
     "res://assets/chest/chests/closed_4.png",
-    "res://assets/chest/chests/closed_4.png"
+    "res://assets/chest/chests/closed_5.png"
   ],
   "open": [
     "res://assets/chest/chests/open_0.png",
-    "res://assets/chest/chests/open_0.png",
-    "res://assets/chest/chests/open_0.png",
-    "res://assets/chest/chests/open_0.png",
+    "res://assets/chest/chests/open_1.png",
+    "res://assets/chest/chests/open_2.png",
+    "res://assets/chest/chests/open_3.png",
     "res://assets/chest/chests/open_4.png",
-    "res://assets/chest/chests/open_4.png"
+    "res://assets/chest/chests/open_5.png"
   ],
   "lock_offset": [
     400,
