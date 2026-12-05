@@ -29,6 +29,10 @@ var item_mods: Dictionary = {}
 ## 标准轴（4.3）→ 开战时的层数。种进**系统层**：这一场的常驻加成，对手的净化洗不掉
 var axes: Dictionary = {}
 
+## 2026-12-04：神的牌开战给的属性（自强不息、生机、食补……）→ buff 栏的常驻格（[PassiveNote]），
+## 只给玩家这一方看（[method RunState.compile_player] 交给 [BattlePassives]），不进编译
+var notes: Array = []
+
 ## 结算旗子（093 蛮神 4 级）：生命归零后还能坚持几秒。多个来源取最大
 var undying_sec: float = 0.0
 ## 395：受到的伤害另加百分之几（器官的特性）

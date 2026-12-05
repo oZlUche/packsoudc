@@ -380,3 +380,38 @@ static func run_jade(t: TestCase) -> void:
 	EarthHeavenPerk.consume_jade(run)
 	t.check(not run.board.has_item(cheap.uid), "普通道具整件消耗")
 	run.dispose()
+
+
+static func run_start_boons_on_bar(t: TestCase) -> void:
+	t.begin("大地之神 · 脚踏实地（作者 12-04）：每件大地 1 层随机增益，全部进 buff 栏（同种并一格，层数合计 = 大地件数）；自强不息等开战属性牌各一格")
+	var run := G._start(78, &"earth")
+	var lv := LevelModule.of(run)
+	if lv == null or run.active_faith_id() != &"earth":
+		t.check(false, "开局奉大地之神")
+		return
+	lv.taken["god_earth_grounded"] = 1
+	for id in ["bandage", "bandage", "bandage", "bandage", "bandage", "bandage", "bandage", "bandage", "antler", "antler", "beeswax", "beeswax"]:
+		_put(run, StringName(id))
+	var grounds := EarthHeaven.count_of(EarthHeaven.roles(run.board, true), EarthHeaven.GROUND)
+	t.check(grounds >= 4, "摆出几件大地（%d 件）" % grounds)
+	var spec := run.compile_player()
+	var axis_total := 0
+	for a in spec.axes:
+		axis_total += absi(int(spec.axes[a]))
+	t.eq(axis_total, grounds, "随机增益层数 = 大地件数")
+	var bar_total := 0
+	for p in spec.passives:
+		var n := p as PassiveNote
+		if String(n.id).begins_with("axis:"):
+			bar_total += n.stacks
+	t.eq(bar_total, grounds, "buff 栏里轴格的层数合计 = 大地件数（生命上限、回复也画）")
+	lv.taken["god_earth_strive"] = 1
+	lv.taken["god_earth_vital"] = 1
+	spec = run.compile_player()
+	var ids: Array = []
+	for p in spec.passives:
+		ids.append(String((p as PassiveNote).id))
+	t.check(ids.has("card:god_earth_vital"), "生机进栏：%s" % str(ids))
+	var domes := EarthHeaven.count_of(EarthHeaven.roles(run.board, true), EarthHeaven.DOME)
+	t.eq(ids.has("card:god_earth_strive"), domes > 0, "自强不息：有穹顶才进栏（穹顶 %d 件）" % domes)
+	run.dispose()

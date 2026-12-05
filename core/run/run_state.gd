@@ -696,7 +696,7 @@ func compile_player() -> CombatantSpec:
 	var spec := BattleCompiler.compile(board, input)
 	if active_faith_id() == &"skill":
 		SkillMomentumPerk.graft_fist(self, spec, input)     # 396 技巧之神【徒手大师】：没有武器就有【拳头】
-	spec.passives = BattlePassives.of(self)     # 103：常驻加成也进 buff 栏
+	spec.passives = BattlePassives.of(self, input)     # 103：常驻加成也进 buff 栏（编译带的轴层数一起）
 	var meal := MealModule.of(self)     # 355：水果的每秒回血 —— 独立一项，不进别的算式
 	if meal != null:
 		var hp := meal.regen_hp()
