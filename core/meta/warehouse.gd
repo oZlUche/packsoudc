@@ -96,6 +96,16 @@ func can_admit(def: ItemDef) -> bool:
 	return false
 
 
+## 集市按数量买：按页序一件件放，还放得下几件 [param def]（最多数到 [param limit]）；仓库不动
+func room_for(def: ItemDef, limit: int) -> int:
+	var n := 0
+	for p in pages:
+		if n >= limit:
+			break
+		n += p.room_for(def, limit - n)
+	return n
+
+
 ## 按页序找第一页放得下的。放不下返回 false，实例保持游离态
 func try_add(inst: ItemInstance, allow_rotate: bool = true) -> bool:
 	if inst == null:

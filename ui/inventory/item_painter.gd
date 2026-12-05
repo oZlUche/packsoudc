@@ -421,6 +421,32 @@ static func draw_favorite_badge(canvas: CanvasItem, r: Rect2, modulate: Color = 
 	canvas.draw_colored_polygon(star_points(c, rad * 0.8), Color("d4a84f") * modulate)
 
 
+## 集市（作者 2026-12-05 选 A）：追踪的科技还缺这种材料 —— 左上角一枚追踪标记（深圆片 + 金圈 + 金点，代码画，等美术出图）；
+## 左上角已经有小锁就往右让一个角标宽 + 2
+static func tracked_rect(def: ItemDef, rot: int, anchor: Vector2, cell: float, beside_lock: bool = false) -> Rect2:
+	if def == null or def.shape == null:
+		return Rect2()
+	var best := corner_cell(def.shape, rot, false, false)
+	var side := LOCK_SIDE * cell / InventoryView.CELL
+	var r := Rect2(anchor + Vector2(best) * cell + Vector2.ONE * cell * LOCK_INSET, Vector2(side, side))
+	if beside_lock:
+		r.position.x += side + 2.0
+	return r
+
+
+static func draw_tracked_badge(canvas: CanvasItem, r: Rect2, modulate: Color = Color.WHITE) -> void:
+	var tex := UiTheme.art_cached("tip/track_badge_2x" if r.size.x > LOCK_SIDE else "tip/track_badge")
+	if tex != null:
+		canvas.draw_texture_rect(tex, r, false, modulate)
+		return
+	var c := r.get_center()
+	var rad := minf(r.size.x, r.size.y) * 0.5
+	var gold := Color("d4a84f") * modulate
+	canvas.draw_circle(c, rad, Color("2a1d12") * modulate)
+	canvas.draw_arc(c, rad * 0.62, 0.0, TAU, 24, gold, maxf(1.5, rad * 0.2), true)
+	canvas.draw_circle(c, rad * 0.22, gold)
+
+
 ## 五角星的十个顶点（尖朝上）
 static func star_points(c: Vector2, outer: float) -> PackedVector2Array:
 	var pts := PackedVector2Array()
