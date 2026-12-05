@@ -117,13 +117,7 @@
       "value": "pantheon_temple_150"
     }
   ],
-  "gift_every": 25,
   "note_rep": 3,
-  "gift_pool": [
-    {
-      "funds": 30
-    }
-  ],
   "temples": [
     {
       "god": "brute",
