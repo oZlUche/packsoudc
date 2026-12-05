@@ -1055,7 +1055,8 @@ static func _names_of(ids: Array[StringName]) -> Array:
 
 
 ## 413（作者 11-28）：删掉的科技 → 每一级花的洞察。点过的读档时自动退，从已学里拿掉（不弹窗）
-const RETIRED_TECHS := {"elite_bounty": [2], "boss_bounty": [3]}
+## 433（作者 12-05 选 A）：【重选】只归万神院，科技 level_reroll 删掉、退洞察
+const RETIRED_TECHS := {"elite_bounty": [2], "boss_bounty": [3], "level_reroll": [1, 2, 3]}
 
 
 static func _refund_retired_techs(m: MetaState) -> void:

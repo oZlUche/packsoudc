@@ -1566,7 +1566,8 @@ func _show_level_coach() -> void:
 	if _level_pick_panel == null or _coach != null or not CoachOverlay.due(flow, LEVEL_COACH):
 		return
 	var panel := _level_pick_panel
-	_coach = CoachOverlay.run_on(self, LEVEL_COACH, flow, font, func(id: StringName) -> Rect2: return panel.coach_rect(id) if is_instance_valid(panel) else Rect2())
+	var steps := CoachOverlay.load_steps(LEVEL_COACH).filter(func(st: Dictionary) -> bool: return panel.coach_shown(StringName(String(st.get("target", "")))))     # 433：没摆的键不讲
+	_coach = CoachOverlay.run_steps(self, LEVEL_COACH, steps, flow, font, func(id: StringName) -> Rect2: return panel.coach_rect(id) if is_instance_valid(panel) else Rect2())
 	if _coach != null:
 		_coach.closed.connect(func(): _coach = null)
 
