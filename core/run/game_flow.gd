@@ -946,6 +946,14 @@ func buy_listed(stall: StringName, id: StringName) -> String:
 	return why
 
 
+## 按数量买固定摊的一件：一次买 [param n] 件；返回买到几件（0 = 一件没买成）。买到了存一次档
+func buy_listed_n(stall: StringName, id: StringName, n: int) -> int:
+	var got := Market.buy_listed_n(meta, market(), items, Market.stall(stall), id, n)
+	if got > 0:
+		save_meta()
+	return got
+
+
 ## 老档、开发区：有集市却没货就上一次
 func ensure_market() -> void:
 	if Market.ensure(meta, market(), items, BagPool.standard()):

@@ -18,6 +18,8 @@ extends ItemContainer
 const EMPTY_UID := 0
 ## 120：读档时放不下的东西最多临时加几行来放（比最高的道具还高就够）
 const RESCUE_ROWS := 8
+## [method room_for] 试放用的号段（局内外真号远到不了）
+const ROOM_UID_BASE := 1 << 30
 
 var size: Vector2i = Vector2i(8, 6)
 
@@ -976,6 +978,29 @@ func admit(inst: ItemInstance) -> bool:
 
 func can_admit(def: ItemDef) -> bool:
 	return def != null and find_first_fit(def)["found"]
+
+
+## 集市按数量买：照 [method try_add] 的找位顺序一件件试放 [param def]，数还放得下几件（最多数到 [param limit]）；
+## 在一份格子副本上试，本容器一格不动、不发信号
+func room_for(def: ItemDef, limit: int) -> int:
+	if def == null or limit <= 0 or not accepts(def):
+		return 0
+	var copy := GridInventory.new(size, id, requires_bag)
+	copy.accept_filter = accept_filter
+	copy.only_tags = only_tags.duplicate()
+	copy.reject_tags = reject_tags.duplicate()
+	copy._occ = _occ.duplicate()
+	copy._bag_owner = _bag_owner.duplicate()
+	copy._blocked = _blocked.duplicate()
+	copy._items = _items.duplicate()
+	var n := 0
+	while n < limit:
+		var inst := ItemInstance.create(def, 0)
+		inst.uid = ROOM_UID_BASE + n     # 试算用的号，不会和真号撞
+		if not copy.try_add(inst):
+			break
+		n += 1
+	return n
 
 
 ## 自动找位置放入。放不下返回 false，实例保持游离态。
