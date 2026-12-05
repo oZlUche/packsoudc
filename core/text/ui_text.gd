@@ -620,7 +620,7 @@ const TEXT := {
 	"faith.items": {"zh": "赐福之物", "en": "Blessed items"},
 	"faith.offer_mult": {"zh": "×%s", "en": "×%s"},
 	"faith.convert_when": {"zh": "每走一步", "en": "Each step"},
-	"faith.convert_gain": {"zh": "包里的道具各 %s%% 转为赐福版", "en": "each item in your pack: %s%% to turn blessed"},
+	"faith.convert_gain": {"zh": "%s%% 随机一件道具转为赐福版", "en": "%s%%: a random item in your pack turns blessed"},
 	# core/battle/stat_axes.gd（轴名不在这里：TABLE 的 pos_en / neg_en）
 	"axis.per_stack": {"zh": "%s：每层 %s%s%s", "en": "%s: %s%s%s per stack"},
 	"axis.now": {"zh": "现在 %+d 层 → %s%s%s", "en": "Now %+d stacks → %s%s%s"},
