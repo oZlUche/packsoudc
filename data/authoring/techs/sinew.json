@@ -31,7 +31,8 @@
     {
       "funds": 1200,
       "items": {
-        "copper_ingot": 2
+        "copper_ingot": 2,
+        "bonesplit_claw": 1
       }
     }
   ]

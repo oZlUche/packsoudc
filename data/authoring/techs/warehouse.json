@@ -40,7 +40,8 @@
       "items": {
         "hardwood_plank": 3,
         "rivet_box": 2,
-        "steel_ingot": 4
+        "steel_ingot": 4,
+        "mithril_ingot": 2
       }
     }
   ]
