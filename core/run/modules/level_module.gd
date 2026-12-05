@@ -9,7 +9,7 @@
 ## - **普通选牌**奉神时从通用牌 + 这位神的基础牌一个池子里加权抽，至少一张是神的（作者 11-22）；无信者全是通用牌。
 ## - **选牌**：回到地图时界面按 [method pending] 弹出，三张一起出（[method offer]），挑一张（[method pick]）。同一张可以重复拿，拿几次就叠几层；
 ##   「拿过就不再出」的（元素回响本体）拿过就换成两张后续牌。**刷新**（三张一起换）、**删除**（这一局不再出，空位当场补一张）的次数
-##   由局外科技给（[member RunContext.level_rerolls] / [member RunContext.level_removals]），一局用完为止。
+##   一局用完为止：重选只由万神院给（[member RunState.faith_rerolls]，434 删了科技那条），禁用由局外科技给（[member RunContext.level_removals]）。
 ## - 出牌用这一局的种子派生（第几次抽 = [member draws]），抽出来的那三张进存档：读档回来还是这三张，刷新出的下一批也由种子定，读档刷不了牌。
 ## - 拿到的牌是一局的 buff（[method defs]，[method RunState.active_buff_defs] 并进去）：战斗属性、按件修饰、负重、休息都走原来那条路。
 ##   体力上限当场加（开局才算一次的那个数）；「下一次搜索多翻一件」攒着、下一个搜索点用掉；元素回响按拿过几张现拼一条战斗规则。
@@ -340,9 +340,14 @@ func _choices_for(qual: bool) -> int:
 	return n
 
 
-func rerolls_left() -> int:
+## 434：这一局一共能【重选】几次（作者 12-05：只由万神院开放，科技那条删了；0 = 没开，界面不摆这个键）
+func rerolls_total() -> int:
 	var ctx := _run.buff_context() if _run != null else RunContext.new()
-	return maxi(0, ctx.level_rerolls + (_run.faith_rerolls if _run != null else 0) - rerolls_used)
+	return ctx.level_rerolls + (_run.faith_rerolls if _run != null else 0)
+
+
+func rerolls_left() -> int:
+	return maxi(0, rerolls_total() - rerolls_used)
 
 
 ## 396：这一局一共能【跳过】几次（万神院给的；0 = 没开，界面不摆这个键）
@@ -354,9 +359,14 @@ func skips_left() -> int:
 	return maxi(0, skips_total() - skips_used)
 
 
-func removals_left() -> int:
+## 434：这一局一共能【禁用】几次（局外科技给的；0 = 没点，界面不摆这个键）
+func removals_total() -> int:
 	var ctx := _run.buff_context() if _run != null else RunContext.new()
-	return maxi(0, ctx.level_removals - removals_used)
+	return ctx.level_removals
+
+
+func removals_left() -> int:
+	return maxi(0, removals_total() - removals_used)
 
 
 ## 现在摆着的三张（欠着选牌又还没抽就现抽）。不欠 = 空
