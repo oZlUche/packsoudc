@@ -1,0 +1,24 @@
+{
+  "id": "gilded_relief",
+  "display_name": "鎏金浮雕",
+  "display_names": {
+    "en": "Gilded Relief"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11",
+    "11"
+  ],
+  "rarity": 4,
+  "value": 1600,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}

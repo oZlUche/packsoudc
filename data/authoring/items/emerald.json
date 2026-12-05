@@ -1,0 +1,22 @@
+{
+  "id": "emerald",
+  "display_name": "祖母绿",
+  "display_names": {
+    "en": "Emerald"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 4,
+  "value": 480,
+  "tags": [
+    "valuable",
+    "treasure",
+    "nature"
+  ],
+  "material": "gem"
+}

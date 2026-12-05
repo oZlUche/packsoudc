@@ -1,0 +1,23 @@
+{
+  "id": "silver_oil_lamp",
+  "display_name": "银油灯",
+  "display_names": {
+    "en": "Silver Oil Lamp"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "01",
+    "11"
+  ],
+  "rarity": 3,
+  "value": 460,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}
