@@ -1,5 +1,6 @@
-## 作者 12-05：「【药材感知】选了之后不会获得道具，看看同类效果」—— 道具其实给了，但悄悄进了背包（满了在地上），看不出来。
-## 这里走真的游戏屏：走进各种点时弹的选牌、背包满了、同类给道具的牌（食材感知、培育、甄选、初种采摘、奇迹），每次都要有告示说给了什么、放在哪
+## 作者 12-05：「【药材感知】选了之后不会获得道具，看看同类效果」—— 道具其实给了，但悄悄进了背包，看不出来。
+## 作者 12-05 改：「改成一个弹窗提示获得了什么，然后掉到地上，以后所有这种直接给道具的都这么做」。
+## 这里走真的游戏屏：走进各种点时弹的选牌、同类给道具的牌（食材感知、培育、甄选、初种采摘），每次东西在地上、弹窗写了是什么；奇迹（换素材）告示
 extends RefCounted
 
 const GF := preload("res://tests/run/test_game_flow.gd")
@@ -60,6 +61,16 @@ static func _pick(map: Node, run: RunState, cid: StringName) -> Dictionary:
 	return {}
 
 
+## 弹窗开着、里面有 [param def] 那一行；看完关掉
+static func _popup_shows(map: Node, def: ItemDef) -> bool:
+	var pop: Control = map.gift_popup()
+	if pop == null or def == null:
+		return false
+	var ok := pop.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == Names.of(def))
+	map.close_gifts()
+	return ok
+
+
 static func _fill_bag(run: RunState) -> void:
 	var filler := run.items.get_def(&"dried_herbs")
 	var guard := 0
@@ -68,7 +79,7 @@ static func _fill_bag(run: RunState) -> void:
 
 
 static func frame_herb_sense_on_arrival(t: TestCase, root: Window) -> void:
-	t.begin("药材感知：走进各种点时弹的选牌里拿，药材进背包（满了在地上），告示写名字和位置；点的界面开过、看完还在")
+	t.begin("药材感知：走进各种点时弹的选牌里拿，药材掉在地上（背包有空也一样），弹窗写了是什么；点的界面开过、看完还在")
 	var c := GF._content()
 	var kit := GF._loadout(c, &"standard")
 	var types: Array[StringName] = [&"battle", &"search", &"event", &"shop", &"rest", &"chest"]
@@ -82,7 +93,7 @@ static func frame_herb_sense_on_arrival(t: TestCase, root: Window) -> void:
 		var run := flow.run
 		var map = game.base()
 		Support.follow(run, &"nature")
-		var full := i == 0     # 第一种点顺便看背包满了的那一路
+		var full := i == 0     # 第一种点顺便看背包满了的那一路（一样在地上）
 		if full:
 			_fill_bag(run)
 		var lv := LevelModule.of(run)
@@ -98,9 +109,9 @@ static func frame_herb_sense_on_arrival(t: TestCase, root: Window) -> void:
 		if inst == null:
 			_done(game)
 			continue
-		t.eq(String(got["where"]), "ground" if full else "board", "%s：%s" % [type, "背包满了放地上" if full else "进了背包"])
-		var said: String = map._status.text
-		t.check(said.contains(Names.of(inst.def)) and said.contains("地上" if full else "背包"), "%s：告示写了给的是什么、放在哪（%s）" % [type, said])
+		t.eq(String(got["where"]), "ground", "%s：掉在地上%s" % [type, "（背包满了）" if full else "（背包有空也不进）"])
+		map._show_gifts()
+		t.check(_popup_shows(map, inst.def), "%s：弹窗写了给的是什么" % type)
 		game._try_release()
 		Support.settle(flow)
 		t.check(_uids(run).has(inst.uid), "%s：点的界面看完，那件还在" % type)
@@ -108,7 +119,7 @@ static func frame_herb_sense_on_arrival(t: TestCase, root: Window) -> void:
 
 
 static func frame_same_kind_cards(t: TestCase, root: Window) -> void:
-	t.begin("同类给道具的牌：食材感知、培育、甄选、初种采摘、奇迹 —— 在真的选牌窗里拿，都给了，都有告示")
+	t.begin("同类给道具的牌：食材感知、培育、甄选、初种采摘 —— 在真的选牌窗里拿，都掉在地上、都弹窗；奇迹（换背包里的素材）告示")
 	var c := GF._content()
 	var kit := GF._loadout(c, &"standard")
 	var found := GF._seed_with(c, &"battle", kit.items)
@@ -126,8 +137,9 @@ static func frame_same_kind_cards(t: TestCase, root: Window) -> void:
 		map.show_level_pick()
 		var got := _pick(map, run, cs[0])
 		var inst: ItemInstance = got.get("inst", null)
-		t.check(inst != null and inst.def.has_tag(cs[1]), "%s：给了一件 %s" % [cs[0], cs[1]])
-		t.check(inst != null and String(map._status.text).contains(Names.of(inst.def)), "%s：告示（%s）" % [cs[0], map._status.text])
+		t.check(inst != null and inst.def.has_tag(cs[1]) and got["where"] == "ground", "%s：给了一件 %s，在地上" % [cs[0], cs[1]])
+		map._show_gifts()
+		t.check(inst != null and _popup_shows(map, inst.def), "%s：弹窗" % cs[0])
 		map.close_level_pick()
 	# 初种长到一阶：选「采摘」给一件自然系道具
 	lv.taken[String(NatureCyclePerk.SEED)] = 1
@@ -143,7 +155,8 @@ static func frame_same_kind_cards(t: TestCase, root: Window) -> void:
 	(map.level_pick_panel() as LevelPickPanel).choose(at)
 	var fresh := _uids(run).keys().filter(func(u: int) -> bool: return not before.has(u))
 	t.eq(fresh.size(), 1, "初种采摘：给了一件")
-	t.check(String(map._status.text).begins_with("获得"), "初种采摘：告示（%s）" % map._status.text)
+	map._show_gifts()
+	t.check(not fresh.is_empty() and run.storage.has_item(fresh[0]) and _popup_shows(map, run.storage.get_item(fresh[0]).def), "初种采摘：在地上，弹窗")
 	map.close_level_pick()
 	# 大地之神【甄选】：三件材料挑一件
 	run.selected_faith = &"earth"
@@ -157,7 +170,8 @@ static func frame_same_kind_cards(t: TestCase, root: Window) -> void:
 	(map.level_pick_panel() as LevelPickPanel).choose(0)
 	fresh = _uids(run).keys().filter(func(u: int) -> bool: return not before.has(u))
 	t.eq(fresh.size(), 1, "甄选：给了一件")
-	t.check(String(map._status.text).contains("铁矿") or String(map._status.text).begins_with("获得"), "甄选：告示（%s）" % map._status.text)
+	map._show_gifts()
+	t.check(not fresh.is_empty() and run.storage.has_item(fresh[0]) and _popup_shows(map, run.storage.get_item(fresh[0]).def), "甄选：在地上，弹窗")
 	map.close_level_pick()
 	# 日神【奇迹】：背包里一件素材换成高一档的
 	run.selected_faith = &"sun"

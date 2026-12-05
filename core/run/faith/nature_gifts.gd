@@ -111,21 +111,18 @@ static func rng_for(run: RunState, key: String) -> RandomNumberGenerator:
 	return rng
 
 
-## 放进背包，放不下放地上（[param ground] 真 = 直接放地上）。返回放下的实例（哪都放不下 null）
-static func give(run: RunState, def: ItemDef, ground: bool = false) -> ItemInstance:
-	if run == null or def == null:
+## 作者 12-05：直接给的道具一律掉到地上（界面弹窗说给了什么）。[param _ground] 旧参数，留着不改调用。返回放下的实例（放不下 null）
+static func give(run: RunState, def: ItemDef, _ground: bool = true) -> ItemInstance:
+	if run == null or def == null or run.storage == null:
 		return null
 	var inst := ItemInstance.create(def)
-	if not ground and run.board != null and run.board.try_add(inst):
-		_announce(run, inst, false)
-		return inst
-	if run.storage != null and run.storage.insert(inst):
-		_announce(run, inst, true)
-		return inst
-	return null
+	if not run.storage.insert(inst):
+		return null
+	_announce(run, inst, true)
+	return inst
 
 
-## 作者 12-05（「药材感知选了不给道具」）：给的那一件悄悄进了背包，玩家看不出来 —— 告诉界面给了什么、放在哪
+## 作者 12-05（「药材感知选了不给道具」）：以前悄悄塞进背包看不出来 —— 告诉界面给了什么（地图弹窗）
 static func _announce(run: RunState, inst: ItemInstance, on_ground: bool) -> void:
 	var lv := LevelModule.of(run)
 	if lv != null:

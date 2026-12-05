@@ -42,7 +42,7 @@ signal leveled(level: int)
 signal picked(card_id: StringName)
 ## 神的牌记在 [member god_state] 里的数变了（众星的星辰等，顶端栏读数跟着刷新）
 signal god_state_changed()
-## 神的牌当场给了一件道具（药材 / 食材感知、培育、初种采摘、甄选、动物交谈、收获）：[param on_ground] 真 = 背包放不下，在地上
+## 神的牌当场给了一件道具（药材 / 食材感知、培育、初种采摘、甄选、动物交谈、收获）：作者 12-05 起一律在地上，地图弹窗说给了什么
 signal gifted(inst: ItemInstance, on_ground: bool)
 
 ## 累计经验值（乘过难度系数；小数照留，界面取整）

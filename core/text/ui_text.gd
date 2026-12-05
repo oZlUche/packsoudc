@@ -55,8 +55,8 @@ const TEXT := {
 	"notice.erosion_total": {"zh": "全图都被侵蚀了，快撤", "en": "The whole map has eroded. Get out"},
 	"notice.hunter_sensed": {"zh": "附近有动静……", "en": "Something stirs nearby..."},
 	"notice.expelled": {"zh": "被赶了回来", "en": "You were driven back"},
-	"notice.card_gift": {"zh": "获得【%s】，放进了背包", "en": "Got %s: it's in your Pack"},     # 作者 12-05：神的牌给的道具
-	"notice.card_gift_ground": {"zh": "获得【%s】：背包放不下，放在地上", "en": "Got %s: no room in your Pack, it's on the Ground"},
+	"card_gift.title": {"zh": "获得", "en": "Received"},     # 作者 12-05：神的牌直接给的道具（弹窗，东西在地上）
+	"card_gift.on_ground": {"zh": "已放在地上", "en": "Left on the Ground"},
 	"notice.miracle": {"zh": "【%s】变成了【%s】", "en": "%s became %s"},     # 日神【奇迹】
 	"notice.miracle_none": {"zh": "背包里没有能变的素材", "en": "No material in your Pack could change"},
 	"notice.safe_closed": {"zh": "托付出去了：%s", "en": "Entrusted: %s"},
