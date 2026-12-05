@@ -94,7 +94,6 @@ static func run_shop_revisit(t: TestCase) -> void:
 	if not run.board.try_add(ware, true):
 		run.storage.admit(ware)
 	s1.sync()
-	s1.toggle_my_coins()
 	t.check(s1.deal(), "买一件")
 	var left := s1.board.items().size()
 	var purse := s1.purse

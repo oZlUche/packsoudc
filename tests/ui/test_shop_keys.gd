@@ -51,7 +51,7 @@ static func frame_scroll_keys(t: TestCase, root: Window) -> void:
 		t.check(close.tooltip_text != "", "有说明")
 	t.check(screen.find_children("*", "Button", true, false).all(func(b): return (b as Button).text not in ["刷新", "收起", "回购"]), "刷新、收起、回购都没了")
 	for p: CoinPouch in screen.pouches():
-		t.check(p.clickable and p.mouse_filter == Control.MOUSE_FILTER_STOP and p.tooltip_text != "", "钱袋点得着、有说明")
+		t.check(not p.clickable, "452：钱袋只显示，点不着（差价自动补）")
 	var belt: Array = screen._belt_btns
 	t.check(belt.size() > 0, "有随身格")
 	if belt.is_empty():
@@ -71,9 +71,10 @@ static func frame_scroll_keys(t: TestCase, root: Window) -> void:
 	t.eq(screen.toggle_belt(0), "", "点一下：上秤")
 	t.check(b0.on_table and not b0.sold, "上秤：描金")
 	t.eq(screen.scale_widget().left, int(session.belt_offers[0]["price"]), "左盘写它的价")
-	t.check(deal.disabled, "右盘轻：成交灰")
-	t.eq(screen.pay_gap(), int(session.belt_offers[0]["price"]), "点自己的钱袋：补上差价")
+	t.eq(session.my_coins, int(session.belt_offers[0]["price"]), "452：自己的钱自动补上差价")
+	t.eq(screen.scale_widget().right_coins, session.my_coins, "右盘画上钱")
 	t.check(not deal.disabled, "够了：成交亮")
+	t.eq(deal.self_modulate, Color.WHITE, "不缺钱：成交不染红")
 	t.check(screen.deal(), "成交")
 	b0 = screen._belt_btns[0]
 	tag = screen._belt_row.get_child(0).get_node_or_null("BeltPrice0") as PriceTag
@@ -95,7 +96,6 @@ static func frame_scroll_keys_fallback(t: TestCase, root: Window) -> void:
 	t.not_null(screen.scale_widget(), "天秤照画（占位）")
 	if not screen._belt_btns.is_empty():
 		screen.toggle_belt(0)
-		screen.pay_gap()
 		screen.deal()
 		var tag := screen._belt_row.get_child(0).get_node_or_null("BeltPrice0") as PriceTag
 		t.check(screen._belt_btns[0].sold and tag != null and tag.sold, "随身格卖掉：格变灰、价签写「已售」")
@@ -127,14 +127,12 @@ static func frame_buyback(t: TestCase, root: Window) -> void:
 	t.check(screen.pending(inst.uid), "染待成交色")
 	var gain := session.right_total()
 	t.check(gain > 0, "右盘写收购价")
-	screen.ask_change()
 	t.check(screen.deal(), "成交")
 	t.eq(run.wallet.balance, before + gain, "进账")
 	t.check(not screen.pending(inst.uid), "色褪了")
 	t.eq(session.tag_price(session.board.get_item(inst.uid)), gain, "挂你拿到的价")
 	t.check(screen.take(inst.uid), "拿回来")
 	t.eq(session.left_total(), gain, "左盘 = 原价")
-	screen.pay_gap()
 	t.check(screen.deal(), "成交")
 	t.eq(run.wallet.balance, before, "原价买回：钱回到卖之前")
 	t.check(run.board.has_item(inst.uid) or run.storage.has_item(inst.uid), "那件回来了（包里或地上）")
@@ -209,9 +207,9 @@ static func frame_scale_art(t: TestCase, root: Window) -> void:
 	UiTheme.asset_root = keep
 
 
-## 309（v5.85 体验 E05）：头一回进店说一句怎么买，第二回不说；点钱袋补差：不差钱说不用补，钱不够说还差多少
+## 309（v5.85 体验 E05）：头一回进店说一句怎么买，第二回不说。452：钱不够时「成交」变红按不下、店主说一句
 static func frame_first_visit_hint(t: TestCase, root: Window) -> void:
-	t.begin("309 · 商店首访提示只说一次；点钱袋时不差钱 / 钱不够各说一句")
+	t.begin("309 · 商店首访提示只说一次；452 钱不够：成交变红、店主说一句（换一方才再说）")
 	var o := _open(root)
 	var screen = o["screen"]
 	var session: ShopSession = o["session"]
@@ -237,8 +235,21 @@ static func frame_first_visit_hint(t: TestCase, root: Window) -> void:
 	var price := int(session.belt_offers[0]["price"])
 	var w := flow_wallet(again)
 	w.spend(w.balance - (price - 1), &"test")
-	again.pay_gap()
-	t.eq(again.notice_layer().current_text(), UiText.t("shop.gap_short") + CoinShort.coin(1), "钱不够：说还差 1")
+	session.sync()     # 屏是等下一帧再重算，测试直接叫
+	var key: Button = again.deal_key()
+	t.eq(session.my_coins, price - 1, "钱不够：能放的全放上")
+	t.eq(again.scale_widget().plate, UiText.t("shop.gap_short") + CoinShort.coin(1), "差额牌：还差 1")
+	t.check(key.disabled, "成交按不下")
+	t.eq(key.self_modulate, again.SHORT_TINT, "成交变红")
+	var shop_npc: NpcBadge = again.npc
+	if shop_npc != null:
+		t.check(shop_npc.is_open() and String(shop_npc.last.get("remark", "")).begins_with("short_mine"), "店主说一句「你的钱不够」")
+		shop_npc.close()
+		session.sync()
+		t.check(not shop_npc.is_open(), "同一种不够：不再说")
+	w.earn(1, &"test")
+	session.sync()
+	t.check(not key.disabled and key.self_modulate == Color.WHITE, "钱够了：成交亮、不红")
 	again.free()
 	Support.cleanup(PREFIX)
 
