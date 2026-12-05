@@ -285,7 +285,7 @@ static func frame_result_defeat(t: TestCase, root: Window) -> void:
 
 
 static func frame_event_harvest(t: TestCase, root: Window) -> void:
-	t.begin("157 · 事件结果页的收获行：给了两件 → 收获行两件、地上两件、背包自动打开；双击一件进棋盘 → 收获行一件、地上一件；从收获行拿起来能拖（背后是地上）")
+	t.begin("157 · 事件结果页的收获行：给了两件 → 收获行两件、地上两件、背包不自动打开（441）；双击一件直接进棋盘、背包仍不开 → 收获行一件、地上一件；从收获行拿起来能拖（背后是地上）")
 	var c = NodeScreens._content()
 	var kit: LoadoutDef = NodeScreens._kit(c)
 	var f := Support.flow(c, "s157d")
@@ -313,7 +313,7 @@ static func frame_event_harvest(t: TestCase, root: Window) -> void:
 	screen.open({"detail": detail, "outcome": "测试"})
 	var row: HarvestRow = screen.harvest_row()
 	t.check(row != null and row.shown().size() == 2, "收获行两件")
-	t.check(screen.bag_open(), "背包自动打开了")
+	t.check(not screen.bag_open(), "441：有收获也不自动打开背包")
 	var rich: Array = screen.find_children("*", "RichTextLabel", true, false)
 	var said := ""
 	for r in rich:
@@ -325,6 +325,8 @@ static func frame_event_harvest(t: TestCase, root: Window) -> void:
 	row = screen.harvest_row()
 	t.eq(row.shown().size(), 1, "双击一件：收获行剩一件")
 	t.check(run.board.get_item(uid) != null and run.storage.item_count() == 1, "那件进了棋盘，地上剩一件")
+	t.check(not screen.bag_open(), "441：放得下就直接进包，不开背包")
+	screen.toggle_bag()     # 拖进棋盘那段要背包开着
 	var other: int = row.shown()[0]
 	screen._drag._on_grab_requested(row, other, Vector2.ZERO)
 	t.check(screen._drag.is_dragging() and run.storage.get_item(other) == null, "从收获行拿起来了（离开了地上）")

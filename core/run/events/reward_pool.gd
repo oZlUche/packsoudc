@@ -4,6 +4,9 @@
 ## 「一个事件只结算一次」是事件实例的事（结果冻结在节点内容里，见 [EventRewards]），和池子能不能再抽无关。
 ##
 ## 权重 = 基础权重 × 深度倍率（深度 0 为 1，到深度 1 线性过渡到 [member RewardPoolEntry.deep_mult]）× [member RewardPoolEntry.hard_mult] ^ 难度档。
+## 441（作者 12-05「高难度的地图这种随机道具池子掉落应该更高级」）：再乘一道按难度偏高稀有度的倍率
+## (1 + [member level_rarity_gain] × 难度档 × 稀有度)，和搜索点的危险偏移同一个样子；最浅深度也随难度放宽 [member level_depth_relax] × 难度档。
+## 普通（0 档）不变；低稀有度的照样抽得到（有上限的随机）。
 ## 候选先按章节、最浅深度、道具库里有没有筛，再归一化抽。
 ## 作者数据，走内容管线：`data/authoring/reward_pools/*.json` → `data/reward_pools/*.tres`，事件的 [GivePoolItem] 按 id 引用。
 class_name RewardPool
@@ -12,6 +15,10 @@ extends Resource
 @export var id: StringName = &""
 @export var display_name: String = ""
 @export var entries: Array[RewardPoolEntry] = []
+## 441：难度每高一档，稀有度每高一阶的权重多乘这么多（权重 × (1 + 它 × 难度档 × 稀有度)）；0 = 不随难度偏
+@export var level_rarity_gain: float = 0.1
+## 441：难度每高一档，各行的最浅深度放宽这么多（进阶十二放宽 0.3：深处才有的东西在浅处也抽得到）
+@export var level_depth_relax: float = 0.025
 
 static var _all: Dictionary = {}
 
@@ -34,9 +41,14 @@ func weight_of(e: RewardPoolEntry, items: ItemDatabase, chapter: StringName, dep
 	if not e.chapters.is_empty() and not e.chapters.has(chapter):
 		return 0.0
 	var d := clampf(depth, 0.0, 1.0)
-	if d < e.min_depth:
+	var lv := maxi(0, level)
+	if d + level_depth_relax * float(lv) < e.min_depth - 0.000001:
 		return 0.0
-	return e.weight * lerpf(1.0, e.deep_mult, d) * pow(e.hard_mult, maxi(0, level))
+	var tilt := 1.0
+	if items != null and level_rarity_gain > 0.0:
+		var def := items.get_def(e.item)
+		tilt = 1.0 + level_rarity_gain * float(lv) * float(maxi(0, def.rarity))
+	return e.weight * lerpf(1.0, e.deep_mult, d) * pow(e.hard_mult, lv) * tilt
 
 
 ## 归一化的理论概率：道具 id → 概率（同一道具写了几行的合起来）。没有合格候选返回空
