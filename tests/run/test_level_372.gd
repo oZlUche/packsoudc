@@ -1,5 +1,5 @@
 ## 372 第一批：局内成长 —— 经验值（原信力）只涨不花、8 + n 的等级表、难度系数、打赢 / 更深一环 / 神坛祷告 / 献祭封顶、
-## 每级三选一（同一局同一种子抽到的一样）、刷新 / 删除的次数来自局外科技、388 质变位（开局、6 / 12 / … 级；无信者多选一张通用牌）、存档往返、点数里的成长分。
+## 每级三选一（同一局同一种子抽到的一样）、重选次数来自万神院 / 禁用次数来自局外科技（434）、388 质变位（开局、6 / 12 / … 级；无信者多选一张通用牌）、存档往返、点数里的成长分。
 ## 期望从数据推：等级表、来源点数都读 `base_rules/level`
 extends RefCounted
 
@@ -147,13 +147,16 @@ static func run_picks(t: TestCase) -> void:
 
 
 static func run_reroll_remove(t: TestCase) -> void:
-	t.begin("372 · 局外科技给刷新 / 删除次数：刷新三张一起换，删了的这一局不再出")
-	var meta: Array[StringName] = [&"tech_level_reroll_1", &"tech_level_remove_1"]
+	t.begin("372 / 434 · 重选次数只来自万神院、禁用次数来自局外科技：重选三张一起换，禁用的这一局不再出")
+	var meta: Array[StringName] = [&"tech_level_remove_1"]
 	var run := _start(3, meta)
 	var lv := LevelModule.of(run)
 	if lv == null:
 		t.check(false, "开局")
 		return
+	t.eq(lv.rerolls_left(), 0, "434：万神院没给，就没有重选")
+	t.check(not lv.reroll(), "没次数重选不了")
+	run.faith_rerolls = 1     # 万神院 40 声望给的
 	t.eq(lv.rerolls_left(), 1, "刷新 1 次")
 	t.eq(lv.removals_left(), 1, "删除 1 次")
 	lv.gain(float(lv.rules().total_for(3)), LevelModule.SRC_BATTLE)
@@ -293,3 +296,22 @@ static func run_crit_cards(t: TestCase) -> void:
 	t.check(is_equal_approx(StatMath.to_float(w.stats.total_of(BattleStats.CRIT_DAMAGE)), d0 + 0.1), "一张狠辣：暴击伤害 +10%")
 	t.check(is_equal_approx(float(CharacterCard.stat_row(run, &"crit_chance").get("flat", 0.0)), 0.04), "状态界面暴击率 +4%")
 	run.dispose()
+
+
+static func run_retired_reroll_tech(t: TestCase) -> void:
+	t.begin("434 · 科技【重选】删了：定义没了，点过的老档读档退洞察，【禁用】没有前置")
+	t.check(ContentPaths.load_asset("techs", "level_reroll") == null, "科技 level_reroll 删了")
+	var ban: TechDef = ContentPaths.load_asset("techs", "level_remove")
+	t.check(ban != null and ban.requires.is_empty(), "【禁用】不再要求先点【重选】")
+	var items := ItemDatabase.new()
+	items.load_dir()
+	var m := MetaState.new()
+	m.tech_levels = {"level_reroll": 2, "level_remove": 1}
+	m.insight = 0
+	m.insight_spent = 5
+	var back := MetaState.from_dict(m.to_dict(), items)
+	t.check(back != null, "老档读得回来")
+	if back != null:
+		t.eq([back.insight, back.insight_spent], [3, 2], "两级退 1 + 2 点洞察")
+		t.check(not back.tech_levels.has("level_reroll"), "从已学里拿掉")
+		t.eq(int(back.tech_levels.get("level_remove", 0)), 1, "【禁用】照旧")

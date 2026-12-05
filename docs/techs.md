@@ -24,8 +24,7 @@
 | mithril_smelting | 秘银冶炼 | Mithril Smelting | 机制 | 2 | 0 | 0 | smithy | 学会炼秘银：银锭加钱炼成秘银锭，再用它打更好的刀剑。 | Learn to smelt mithril: turn Silver Ingots and coins into Mithril Ingots, then forge better blades with them. | tech_recipes | {"tech": "mithril_smelting"} |  |
 | staffcraft | 法杖工艺 | Staffcraft | 机制 | 2 | 0 | 1 | smithy | 学会做法杖：级数越高，做得出的杖越好。 | Learn to make staves: higher levels make better staves. | tech_recipes | {"tech": "staffcraft"} |  |
 | shop_refresh | 换货 | Restock | 机制 | 1 | 0 | 1 | bargain | 每家局内商店可以付钱让商人换一批货，一家一次。 | Pay a shop to restock its goods, once per shop. | tech_run_buff | {"effect": "shop_refresh"} | 每家商店可付钱换货 {shop_refresh_times} 次 |
-| level_reroll | 重选 | Reroll | 机制 | 3 | 0 | 0 |  | 升级选牌时可以把三张牌一起换一批，级数越高一局能换越多次。 | When you level up, swap all three cards for a new set; higher levels allow more swaps per run. | tech_run_buff | {"effect": "level_rerolls"} | 升级选牌可重选 {level_rerolls_times} 次 |
-| level_remove | 禁用 | Ban | 机制 | 3 | 0 | 0 | level_reroll | 升级选牌时可以禁用一张，这一局不再出现，空位当场补一张。 | When you level up, ban one card: it won't show again this run, and the slot is refilled. | tech_run_buff | {"effect": "level_removals"} | 升级选牌可禁用 {level_removals_times} 次 |
+| level_remove | 禁用 | Ban | 机制 | 3 | 0 | 0 |  | 升级选牌时可以禁用一张，这一局不再出现，空位当场补一张。 | When you level up, ban one card: it won't show again this run, and the slot is refilled. | tech_run_buff | {"effect": "level_removals"} | 升级选牌可禁用 {level_removals_times} 次 |
 
 ## 等级
 
@@ -68,8 +67,5 @@
 | staffcraft | 2 | 0 | 2 |  |  |
 | staffcraft | 3 | 0 | 3 |  |  |
 | shop_refresh | 1 | 0 | 2 |  | {"times": 1} |
-| level_reroll | 1 | 0 | 1 |  | {"times": 1} |
-| level_reroll | 2 | 0 | 2 |  | {"times": 2} |
-| level_reroll | 3 | 0 | 3 |  | {"times": 3} |
 | level_remove | 1 | 0 | 2 |  | {"times": 1} |
 | level_remove | 2 | 0 | 3 |  | {"times": 2} |
