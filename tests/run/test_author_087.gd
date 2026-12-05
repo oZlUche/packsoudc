@@ -308,7 +308,6 @@ static func run_shop_logic(t: TestCase) -> void:
 	session.sync()
 	t.check(screen.pending(ware.uid), "染待成交色")
 	t.eq(run.wallet.balance, before, "放手不扣钱（成交才扣）")
-	screen.pay_gap()
 	screen.notice_layer().step(NoticeLayer.HURRY_SEC)     # 11-30 逐条：前一句已经挂了一会儿（每句至少挂 1 秒）
 	t.check(screen.deal(), "成交")
 	t.eq(run.wallet.balance, before - price, "成交扣售价")
@@ -321,18 +320,16 @@ static func run_shop_logic(t: TestCase) -> void:
 		t.check(screen.take(next.uid), "双击：拿上秤（进包或地上）")
 		t.check(run.board.has_item(next.uid) or run.storage.has_item(next.uid), "东西进了包或地上")
 		screen.notice_layer().step(NoticeLayer.HURRY_SEC)
-		screen.pay_gap()
 		t.check(screen.deal_key().disabled and not screen.deal(), "钱不够：成交灰")
 		t.check(screen.line_text().contains(UiText.t("shop.gap_short")), "提示还差")
 		t.check(screen.withdraw(next.uid), "拿回去")
 		t.check(session.board.has_item(next.uid), "回到他棋盘上")
 		run.wallet.earn(1000, &"test")
-	# 卖：把自己的东西放上他的棋盘，点他钱袋找钱
+	# 卖：把自己的东西放上他的棋盘，457 他自动找钱
 	var sell_me := ItemInstance.create(c.items.get_def(&"knife"))
 	run.storage.admit(sell_me)
 	var b3 := run.wallet.balance
 	t.check(screen.offer(sell_me.uid), "放上他的棋盘")
-	screen.ask_change()
 	t.check(screen.deal(), "成交")
 	t.eq(run.wallet.balance, b3 + session.sell_price_of(sell_me.def, sell_me), "卖了：回收购价")
 	t.check(session.is_merchants(sell_me.uid), "归他了")

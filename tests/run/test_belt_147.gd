@@ -213,7 +213,6 @@ static func run_shop(t: TestCase) -> void:
 	var board_n := s.board.item_count()
 	t.eq(shop.toggle_belt(0), "", "放上秤")
 	t.eq(BeltModule.of(s).count_of(sid), 0, "没成交：还没进腰带")
-	shop.toggle_my_coins()
 	t.check(shop.deal(), "成交")
 	t.eq(BeltModule.of(s).count_of(sid), 1, "进了腰带")
 	t.eq(s.wallet.balance, money - price, "扣了 %d" % price)
@@ -225,7 +224,6 @@ static func run_shop(t: TestCase) -> void:
 	poor.belt_grant = s.hooks.belt_grant
 	if poor.belt_offers.size() > 1:
 		poor.toggle_belt(1)
-		poor.toggle_my_coins()
 		t.check(not poor.can_deal() and not poor.deal(), "没钱：成交不了")
 	t.check(ShopSession.new(node, economy, c.items, s.wallet).toggle_belt(1) != "", "没接腰带的店：放不上")
 
