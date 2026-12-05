@@ -1,0 +1,23 @@
+{
+  "id": "silver_goblet",
+  "display_name": "银酒杯",
+  "display_names": {
+    "en": "Silver Goblet"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 3,
+  "value": 400,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "silver_harness",
+  "display_name": "镶银马具",
+  "display_names": {
+    "en": "Silver-Inlaid Harness"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "010"
+  ],
+  "rarity": 3,
+  "value": 640,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "leather"
+}

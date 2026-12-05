@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_do20x"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_ooybp"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_03yjm"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_rfkib"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_s2cfb"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_0x8r8"]
+
+[sub_resource type="Resource" id="Resource_7j3y1"]
+script = ExtResource("6_0x8r8")
+
+[resource]
+script = ExtResource("5_s2cfb")
+id = &"golden_cicada"
+display_name = "金蝉"
+display_names = {
+"en": "Golden Cicada"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_7j3y1")
+rarity = 4
+value = 460
+tags = Array[StringName]([&"valuable", &"crafted", &"treasure"])
+material = "metal"

@@ -1,0 +1,22 @@
+{
+  "id": "silver_brooch",
+  "display_name": "银质胸针",
+  "display_names": {
+    "en": "Silver Brooch"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 3,
+  "value": 280,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}
