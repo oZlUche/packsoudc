@@ -51,7 +51,7 @@ static func frame_scroll_keys(t: TestCase, root: Window) -> void:
 		t.check(close.tooltip_text != "", "有说明")
 	t.check(screen.find_children("*", "Button", true, false).all(func(b): return (b as Button).text not in ["刷新", "收起", "回购"]), "刷新、收起、回购都没了")
 	for p: CoinPouch in screen.pouches():
-		t.check(not p.clickable, "452：钱袋只显示，点不着（差价自动补）")
+		t.check(not p.clickable, "453：钱袋只显示，点不着（差价自动补）")
 	var belt: Array = screen._belt_btns
 	t.check(belt.size() > 0, "有随身格")
 	if belt.is_empty():
@@ -71,7 +71,7 @@ static func frame_scroll_keys(t: TestCase, root: Window) -> void:
 	t.eq(screen.toggle_belt(0), "", "点一下：上秤")
 	t.check(b0.on_table and not b0.sold, "上秤：描金")
 	t.eq(screen.scale_widget().left, int(session.belt_offers[0]["price"]), "左盘写它的价")
-	t.eq(session.my_coins, int(session.belt_offers[0]["price"]), "452：自己的钱自动补上差价")
+	t.eq(session.my_coins, int(session.belt_offers[0]["price"]), "453：自己的钱自动补上差价")
 	t.eq(screen.scale_widget().right_coins, session.my_coins, "右盘画上钱")
 	t.check(not deal.disabled, "够了：成交亮")
 	t.eq(deal.self_modulate, Color.WHITE, "不缺钱：成交不染红")
@@ -207,9 +207,9 @@ static func frame_scale_art(t: TestCase, root: Window) -> void:
 	UiTheme.asset_root = keep
 
 
-## 309（v5.85 体验 E05）：头一回进店说一句怎么买，第二回不说。452：钱不够时「成交」变红按不下、店主说一句
+## 309（v5.85 体验 E05）：头一回进店说一句怎么买，第二回不说。453：钱不够时「成交」变红按不下、店主说一句
 static func frame_first_visit_hint(t: TestCase, root: Window) -> void:
-	t.begin("309 · 商店首访提示只说一次；452 钱不够：成交变红、店主说一句（换一方才再说）")
+	t.begin("309 · 商店首访提示只说一次；453 钱不够：成交变红、店主说一句（换一方才再说）")
 	var o := _open(root)
 	var screen = o["screen"]
 	var session: ShopSession = o["session"]

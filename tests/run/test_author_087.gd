@@ -325,7 +325,7 @@ static func run_shop_logic(t: TestCase) -> void:
 		t.check(screen.withdraw(next.uid), "拿回去")
 		t.check(session.board.has_item(next.uid), "回到他棋盘上")
 		run.wallet.earn(1000, &"test")
-	# 卖：把自己的东西放上他的棋盘，452 他自动找钱
+	# 卖：把自己的东西放上他的棋盘，453 他自动找钱
 	var sell_me := ItemInstance.create(c.items.get_def(&"knife"))
 	run.storage.admit(sell_me)
 	var b3 := run.wallet.balance

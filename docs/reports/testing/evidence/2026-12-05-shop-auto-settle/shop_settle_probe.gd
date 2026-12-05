@@ -1,4 +1,4 @@
-## 452 探针：局内商店自动补差价的截图（临时 user:// 档）。
+## 453 探针：局内商店自动补差价的截图（临时 user:// 档）。
 ##     xvfb-run godot --path . --script res://docs/reports/testing/evidence/2026-12-05-shop-auto-settle/shop_settle_probe.gd -- <输出目录>
 ## 三张：buy.png 拿一件、钱自动放上；poor.png 钱不够、成交变红、店主说话；broke.png 商人钱不够
 extends CliTool

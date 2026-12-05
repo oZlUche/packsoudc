@@ -49,7 +49,7 @@ static func frame_shop_tags(t: TestCase, root: Window) -> void:
 	t.check(hr.position.y >= board_r.end.y - 0.5 and mr.position.y >= board_r.end.y - 0.5, "两只钱袋都在棋盘下面")
 	var ware := session.board.items()[0] as ItemInstance
 	t.check(screen.take(ware.uid), "拿一件上秤")
-	var paid: int = session.my_coins     # 452：自动补上
+	var paid: int = session.my_coins     # 453：自动补上
 	t.eq(mine.amount, screen.flow.run.wallet.balance - paid, "放上秤的钱从钱袋里扣着写")
 	t.check(screen.deal(), "成交")
 	t.eq(mine.amount, screen.flow.run.wallet.balance, "成交了：钱袋跟着变")

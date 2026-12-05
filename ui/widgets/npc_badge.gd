@@ -140,7 +140,7 @@ func greet() -> bool:
 	return true
 
 
-## 452：按场合说一句（[param kind] 见 [constant NpcLine.SITUATIONAL]），纸条停 [constant GREET_SEC] 秒自己收；
+## 453：按场合说一句（[param kind] 见 [constant NpcLine.SITUATIONAL]），纸条停 [constant GREET_SEC] 秒自己收；
 ## 不看指针进没进棋盘（说的时候玩家正拖着东西在棋盘上）。这位没有这种句子返回 false
 func remark(kind: StringName) -> bool:
 	var line := NpcChatter.pick_kind(NpcChatter.get_def(npc), kind, _rng)

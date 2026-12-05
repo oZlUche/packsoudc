@@ -632,7 +632,7 @@ const TEXT := {
 	"faith.items": {"zh": "赐福之物", "en": "Blessed items"},
 	"faith.offer_mult": {"zh": "×%s", "en": "×%s"},
 	"faith.convert_when": {"zh": "每走一步", "en": "Each step"},
-	"faith.convert_gain": {"zh": "包里的道具各 %s%% 转为赐福版", "en": "each item in your pack: %s%% to turn blessed"},
+	"faith.convert_gain": {"zh": "%s%% 随机一件道具转为赐福版", "en": "%s%%: a random item in your pack turns blessed"},
 	# core/battle/stat_axes.gd（轴名不在这里：TABLE 的 pos_en / neg_en）
 	"axis.per_stack": {"zh": "%s：每层 %s%s%s", "en": "%s: %s%s%s per stack"},
 	"axis.now": {"zh": "现在 %+d 层 → %s%s%s", "en": "Now %+d stacks → %s%s%s"},
@@ -1627,7 +1627,7 @@ const TEXT := {
 	"shop.dealt": {"zh": "成交了：%s", "en": "Deal done: %s"},
 	"shop.dealt_plain": {"zh": "成交了", "en": "Deal done"},
 	"shop.gap_short": {"zh": "还差", "en": "Short by"},
-	"shop.first_visit": {"zh": "双击挑选商品；秤会自动补差价；按成交确认", "en": "Double-click goods to pick them; the scale covers the difference; press Deal to confirm"},     # 309 E05；452 自动补差
+	"shop.first_visit": {"zh": "双击挑选商品；秤会自动补差价；按成交确认", "en": "Double-click goods to pick them; the scale covers the difference; press Deal to confirm"},     # 309 E05；453 自动补差
 	"shop.gap_even": {"zh": "够了", "en": "Even"},
 	"shop.gap_change": {"zh": "找你", "en": "Change"},
 	"shop.gap_cant_pay": {"zh": "他只付得起", "en": "He only has"},
