@@ -199,7 +199,6 @@ static func run_loot_and_shop(t: TestCase) -> void:
 			if not s.board.try_add(ware, true):
 				s.storage.admit(ware)
 			session.sync()
-			session.toggle_my_coins()
 			t.check(session.deal(), "买一件")
 			t.eq(s.storage.item_count() + s.board.item_count(), before + 1, "买的东西进了包（放不下到地上，087）")
 			s.close_sessions()

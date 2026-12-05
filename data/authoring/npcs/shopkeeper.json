@@ -93,6 +93,54 @@
       "texts": {
         "en": "Friend, perfect timing. I've only just laid out the stall."
       }
+    },
+    {
+      "id": "short_mine_1",
+      "kind": "short_mine",
+      "text": "钱不够啊朋友，我这儿概不欠账",
+      "texts": {
+        "en": "Not enough coin, friend. I don't sell on credit."
+      }
+    },
+    {
+      "id": "short_mine_2",
+      "kind": "short_mine",
+      "text": "这点钱可不够，少拿点，或者添点东西上来，嘿嘿",
+      "texts": {
+        "en": "That won't cover it. Take less, or put something more on the scale. Heh."
+      }
+    },
+    {
+      "id": "short_mine_3",
+      "kind": "short_mine",
+      "text": "钱袋都倒空了还差一截，拿点别的来换？",
+      "texts": {
+        "en": "Purse emptied and still short. Got something else to trade?"
+      }
+    },
+    {
+      "id": "short_his_1",
+      "kind": "short_his",
+      "text": "好东西，可我的钱袋没装这么满啊",
+      "texts": {
+        "en": "Fine goods, but my purse isn't that fat."
+      }
+    },
+    {
+      "id": "short_his_2",
+      "kind": "short_his",
+      "text": "我付不起这么多，少放两件吧，嘿嘿",
+      "texts": {
+        "en": "I can't pay that much. Put a couple back. Heh."
+      }
+    },
+    {
+      "id": "short_his_3",
+      "kind": "short_his",
+      "text": "这单太大了，我这儿的钱见底了",
+      "texts": {
+        "en": "This deal's too big. My coffers are scraped dry."
+      }
     }
   ]
 }
