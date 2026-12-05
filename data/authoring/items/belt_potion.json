@@ -20,11 +20,8 @@
     "remedy",
     "food"
   ],
-  "bag_mods": [
-    {
-      "stat": "haste",
-      "mode": "MULT",
-      "amount": 10.0
-    }
-  ]
+  "bag_target_tags": [
+    "remedy"
+  ],
+  "bag_extra_uses": 1
 }

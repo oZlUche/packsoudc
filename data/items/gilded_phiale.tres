@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_jerqq"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_xt33d"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_pbhqg"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_evp8q"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_6d350"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_wgqk2"]
+
+[sub_resource type="Resource" id="Resource_nwgas"]
+script = ExtResource("6_wgqk2")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0)])
+
+[resource]
+script = ExtResource("5_6d350")
+id = &"gilded_phiale"
+display_name = "鎏金祭碗"
+display_names = {
+"en": "Gilded Offering Bowl"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_nwgas")
+rarity = 4
+value = 750
+tags = Array[StringName]([&"valuable", &"crafted", &"treasure"])
+material = "metal"
