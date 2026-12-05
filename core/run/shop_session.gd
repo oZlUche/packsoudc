@@ -6,7 +6,8 @@
 ## **桌上的买卖**（以物易物）：拖过去就是放上桌 —— 商人的货拖进自己的棋盘 / 地上（[member taken]），自己的东西拖进商人的棋盘
 ## （[member given]）。东西真的挪过去，拖拽层挪、这里只认账：[method sync] 按「谁原来是谁的、现在在哪」算两份清单。
 ## 天秤：左盘 = 你拿的货的售价 + 放上桌的随身格 + 商人放上的钱；右盘 = 你给的东西的收购价 + 你放上的钱。
-## **右 ≥ 左才能成交**（[method can_deal] / [method deal]）；点自己的钱袋补差（[method toggle_my_coins]），点商人的钱袋让他找钱（[method toggle_his_coins]）。
+## **右 ≥ 左才能成交**（[method can_deal] / [method deal]）。457（作者 2026-12-05）：差价自动补 —— 桌上每变一次（[method settle]），
+## 货轻的那一方把差价放上秤、另一方的钱是 0；哪一方的钱袋不够（[method short_side]），能放的全放上、成交键变红按不下。
 ## 不成交就离开（[method leave]）：桌上的东西各回各家（[method cancel_table]）。
 ##
 ## 回购（277 第 4 条）自然成立：卖给他的东西摆在他棋盘上，这次进店内挂的价 = 你拿到的收购价（[member resale]）；离开再来按正常售价。
@@ -182,10 +183,34 @@ func sync() -> void:
 		var it := inst as ItemInstance
 		if not _owned.has(it.uid):
 			given[it.uid] = sell_price_of(it.def, it)
-	if table_empty():
-		my_coins = 0
-		his_coins = 0
+	settle()
 	table_changed.emit()
+
+
+## 457：自动补差价 —— 你拿的货重：你的钱放上右盘（钱袋不够就全放上）；你给的东西重：商人的钱放上左盘（同理）；另一方始终是 0。
+## 桌上空了两边都是 0。只改两份钱数，不发信号（叫它的人自己发）
+func settle() -> void:
+	my_coins = 0
+	his_coins = 0
+	if not active or table_empty():
+		return
+	var d := goods_left() - goods_right()
+	if d > 0:
+		my_coins = clampi(d, 0, wallet.balance if wallet != null else 0)
+	elif d < 0:
+		his_coins = clampi(-d, 0, purse)
+
+
+## 457：哪一方的钱不够补差价：&"mine" 你 / &"his" 商人 / &"" 都够（桌上空也是 &""）
+func short_side() -> StringName:
+	if table_empty():
+		return &""
+	var d := goods_left() - goods_right()
+	if d > 0 and (wallet == null or wallet.balance < d):
+		return &"mine"
+	if d < 0 and purse < -d:
+		return &"his"
+	return &""
 
 
 func table_empty() -> bool:
@@ -218,39 +243,20 @@ func right_total() -> int:
 	return goods_right() + my_coins
 
 
-## 差额牌：{"kind": "short" 还差 / "even" 够了 / "change" 找你 / "cant_pay" 他只付得起, "n": 数}
+## 差额牌：{"kind": "short" 还差（你的钱不够）/ "even" 两盘的货一样重 / "change" 找你 / "cant_pay" 他只付得起（他袋里的全部）, "n": 数}。
+## 457：钱是自动补的，差额牌按两盘的货算
 func status() -> Dictionary:
-	var d := left_total() - right_total()
+	var d := goods_left() - goods_right()
 	if d > 0:
-		return {"kind": "short", "n": d}
+		return {"kind": "short", "n": d - my_coins} if my_coins < d else {"kind": "even", "n": 0}
 	if d == 0:
 		return {"kind": "even", "n": 0}
-	var room := maxi(0, purse - his_coins)
-	return {"kind": "change", "n": -d} if room >= -d else {"kind": "cant_pay", "n": room}
+	return {"kind": "change", "n": -d} if purse >= -d else {"kind": "cant_pay", "n": purse}
 
 
+## 457：双方都付得起差价才能成交（钱已经由 [method settle] 放好）
 func can_deal() -> bool:
-	return active and not table_empty() and right_total() >= left_total() and wallet != null and wallet.can_afford(my_coins)
-
-
-## 点自己的钱袋：没放钱就把还差的那么多放上右盘（不够就放全部）；放过了再点 = 收回。返回现在放着多少
-func toggle_my_coins() -> int:
-	if my_coins > 0:
-		my_coins = 0
-	elif active and wallet != null and not table_empty():
-		my_coins = clampi(left_total() - goods_right(), 0, wallet.balance)
-	table_changed.emit()
-	return my_coins
-
-
-## 点商人的钱袋：右盘重时，他把多出来的放上左盘（不超过他袋里的钱）；放过了再点 = 收回
-func toggle_his_coins() -> int:
-	if his_coins > 0:
-		his_coins = 0
-	elif active and not table_empty():
-		his_coins = clampi(right_total() - goods_left(), 0, purse)
-	table_changed.emit()
-	return his_coins
+	return active and not table_empty() and short_side() == &"" and right_total() >= left_total() and wallet != null and wallet.can_afford(my_coins)
 
 
 ## 160 补一：随身第 i 格放上桌 / 收回。卖掉的、腰带接不上的放不上：返回原因（空串 = 动了）
@@ -263,9 +269,7 @@ func toggle_belt(i: int) -> String:
 		return UiText.t("log.no_belt")
 	else:
 		belt_on.append(i)
-	if table_empty():
-		my_coins = 0
-		his_coins = 0
+	settle()
 	table_changed.emit()
 	return ""
 
@@ -284,7 +288,7 @@ func deal() -> bool:
 			belt_on.erase(i)     # 腰带满了：那格退回，左盘轻了，右 ≥ 左照样成立
 	var paid := mini(my_coins, maxi(0, left_total() - goods_right()))     # 退回的那格不收钱
 	belt_on.clear()
-	var change := mini(his_coins, purse)
+	var change := mini(maxi(his_coins, goods_right() - goods_left()), purse)     # 457：退回的那格让右盘重了，照样找钱
 	if paid > 0 and not wallet.spend(paid, &"shop"):
 		return false
 	purse += paid - change

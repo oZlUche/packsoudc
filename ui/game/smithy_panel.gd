@@ -23,6 +23,8 @@ const KEY_GAP := 6.0
 ## 格子区固定几列几行（多出来的行竖着滚）
 const COLS := 5
 const ROWS := 2
+## 453（作者 12-05）：左列最后一颗【补箭】—— 不是配方大类，格子区列仓库里没满的箭捆（[Fletching]）
+const FLETCH := "fletch"
 
 var flow: GameFlow = null
 var font: Font = null
@@ -35,6 +37,13 @@ var _shelf: PanelContainer = null
 var _grid: GridContainer = null
 var _pane: ScrollContainer = null
 var _empty: PanelContainer = null
+var _empty_label: Label = null
+## 453：补箭时砧的位置换成这块：全部补满要几枚 + 【全部补满】
+var _fletch_bar: PanelContainer = null
+var _fletch_cost: CoinLabel = null
+var _fletch_all: Button = null
+## 453：补箭格 → 箭捆 uid
+var _arrow_uids: Dictionary = {}
 var _scroll: RecipeScroll = null
 ## 大类 → 左列那颗键
 var _group_keys: Dictionary = {}
@@ -74,6 +83,9 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 		var key := CatKey.make(UiText.t("smithy.group_" + g), show_group.bind(g))
 		_keys.add_child(key)
 		_group_keys[g] = key
+	var fk := CatKey.make(UiText.t("smithy.group_" + FLETCH), show_group.bind(FLETCH))     # 453
+	_keys.add_child(fk)
+	_group_keys[FLETCH] = fk
 	_shelf = RecipeCell.shelf()     # 格子区：素框 + 浅内垫（227 规矩）
 	_stage.add_child(_shelf)
 	_pane = ScrollContainer.new()
@@ -85,9 +97,9 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	_pane.add_child(_grid)
 	_empty = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 12, 6, 12, 6)
 	UiTheme.set_tone(_empty, UiTheme.tone_of(UiTheme.PANEL_PARCHMENT))
-	var l := Label.new()
-	l.text = UiText.t("smithy.group_empty")
-	_empty.add_child(l)
+	_empty_label = Label.new()
+	_empty_label.text = UiText.t("smithy.group_empty")
+	_empty.add_child(_empty_label)
 	_stage.add_child(_empty)     # 这一类还没有配方：一块签压在空格子区正中
 	_scroll = RecipeScroll.make(font, func(): request_forge(_open))
 	_scroll.on_dust_toggle = toggle_dust
@@ -102,6 +114,17 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	_dust_have.tooltip_text = UiText.t("alchemy.dust")
 	_stage.add_child(_dust_have)
 	_stage.add_child(_scroll)     # 后加 = 压在格子区上（砧顶小尖盖住格子区下沿）
+	_fletch_bar = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 14, 6, 14, 6)     # 453
+	_fletch_bar.name = "FletchBar"
+	UiTheme.set_tone(_fletch_bar, UiTheme.tone_of(UiTheme.PANEL_PARCHMENT))
+	var fb := UiTheme.hbox(12)
+	_fletch_cost = CoinLabel.make(0, 20)
+	_fletch_cost.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	fb.add_child(_fletch_cost)
+	_fletch_all = UiTheme.make_stone_button(UiText.t("fletch.all"), func(): refill_all(), true)
+	fb.add_child(_fletch_all)
+	_fletch_bar.add_child(fb)
+	_stage.add_child(_fletch_bar)
 	npc = NpcBadge.make(NpcDef.BLACKSMITH, flow.meta, flow.items)     # 282
 	npc.on_given = _say_given
 	_stage.add_child(npc)
@@ -164,9 +187,12 @@ func rebuild() -> void:
 		if rd.group == _group:
 			mine.append(rd)
 			whys[rd.id] = why
+	var fletching := _group == FLETCH
+	var arrows := Fletching.bundles(flow.meta)
 	UiTheme.clear_children(_grid)
 	_cells.clear()
-	var shown := mine.size()
+	_arrow_uids.clear()
+	var shown := arrows.size() if fletching else mine.size()
 	var slots := maxi(COLS * ROWS, ceili(shown / float(COLS)) * COLS)
 	@warning_ignore("integer_division")
 	var rows := slots / COLS
@@ -174,7 +200,9 @@ func rebuild() -> void:
 	var open_recipe_def: SmithRecipeDef = null
 	for i in slots:
 		var cell_: RecipeCell = null
-		if i < shown:
+		if i < shown and fletching:
+			cell_ = _arrow_cell(arrows[i], i)
+		elif i < shown:
 			var rd := mine[i]
 			var why: String = whys[rd.id]
 			var def := flow.items.get_def(rd.output)
@@ -198,11 +226,19 @@ func rebuild() -> void:
 	for g in _group_keys:
 		var key := _group_keys[g] as Button
 		key.set_pressed_no_signal(g == _group)
-		key.disabled = not any.has(g) and g != _group
+		key.disabled = not any.has(g) and g != _group and g != FLETCH     # 453：补箭键一直能点（没箭可补就压灰）
 		if key is CatKey:
-			(key as CatKey).dim = not ready_.has(g)
+			(key as CatKey).dim = arrows.is_empty() if g == FLETCH else not ready_.has(g)
 		key.queue_redraw()
 	_empty.visible = shown == 0
+	_empty_label.text = UiText.t("fletch.empty" if fletching else "smithy.group_empty")
+	_fletch_bar.visible = fletching and not arrows.is_empty()
+	if _fletch_bar.visible:
+		var total := Fletching.total_cost(flow.meta, flow.market())
+		_fletch_cost.amount = total
+		_fletch_all.disabled = flow.meta.funds < Fletching.cost_of(flow.market(), arrows[0])
+		_fletch_bar.reset_size()
+		_place_fletch_bar()
 	if open_recipe_def == null:
 		_open = &""
 		_dust.clear()
@@ -250,6 +286,7 @@ func _place() -> void:
 	_empty.reset_size()
 	_empty.position = (gr.get_center() - _empty.size * 0.5).floor()
 	var sr := _stage.to_local_rect(lay.get("scroll", {}))
+	_place_fletch_bar()
 	_scroll.fit(k)
 	_scroll.position = sr.position
 	_scroll.size = sr.size
@@ -257,6 +294,60 @@ func _place() -> void:
 		rebuild()
 	else:
 		_aim_pointer.call_deferred()
+
+
+## 453：补箭条放在砧的位置上沿居中
+func _place_fletch_bar() -> void:
+	if _fletch_bar == null or _stage == null or _stage.size.x <= 0.0:
+		return
+	var sr := _stage.to_local_rect(_stage.layout().get("scroll", {}))
+	_fletch_bar.reset_size()
+	_fletch_bar.position = Vector2(sr.get_center().x - _fletch_bar.size.x * 0.5, sr.position.y + 8.0).floor()
+
+
+## 453：一捆没满的箭一格：画箭的图，名字带前缀（半捆木箭），悬浮窗写剩几支、补满要几枚
+func _arrow_cell(inst: ItemInstance, i: int) -> RecipeCell:
+	var key := StringName("arrow_%d" % i)
+	var name_ := Names.of_item(inst)
+	var cost := Fletching.cost_of(flow.market(), inst)
+	var c := RecipeCell.make(key, inst.def, name_, _cell_px, _cell_k)
+	c.lit = flow.meta.funds >= cost
+	c.tooltip_text = name_ + "\n" + UiText.t("fletch.tip") % [inst.charges(), inst.def.wear.max_charges, cost]
+	c.clicked.connect(func(_c: RecipeCell): refill_arrow(inst.uid))
+	_cells[key] = c
+	_arrow_uids[key] = inst.uid
+	return c
+
+
+## 453：点一格补满那一捆；返回空串 = 补了，否则是原因（都说一句）
+func refill_arrow(uid: int) -> String:
+	var inst := flow.meta.warehouse.get_item(uid)
+	var name_ := Names.of(inst.def) if inst != null and inst.def != null else ""
+	var why := flow.refill_arrows(uid)
+	NoticeLayer.post(self, UiText.t("fletch.done") % name_ if why == "" else UiText.t("fletch.cant") % [name_, why])
+	changed.emit()
+	return why
+
+
+## 453：【全部补满】—— 钱不够那捆起停，说补了几捆
+func refill_all() -> Dictionary:
+	var out := flow.refill_all_arrows()
+	var n := int(out["count"])
+	if n > 0:
+		NoticeLayer.post(self, UiText.t("fletch.done_all") % n if int(out["left"]) == 0 else UiText.t("fletch.done_some") % [n, int(out["left"])])
+	else:
+		NoticeLayer.post(self, UiText.t("fletch.cant_all"))
+	changed.emit()
+	return out
+
+
+## 测试看：补箭格的第 i 格（没有 null）
+func arrow_cell(i: int) -> RecipeCell:
+	return _cells.get(StringName("arrow_%d" % i), null)
+
+
+func fletch_all_button() -> Button:
+	return _fletch_all
 
 
 ## 一格多大：格子区框里面按 5 × 2 平分（多于 10 张时让出竖滚动条的宽）
