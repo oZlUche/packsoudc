@@ -93,11 +93,13 @@ static func frame_tip_ribbon(t: TestCase, root: Window) -> void:
 	var w: HoverTip.TipWindow = tip._panel
 	t.eq(tip.fav_state(), 0, "没收藏")
 	t.check(w.fav_len == HoverTip.FAV_LEN_OFF and w.fav_dim == 1.0 and w.fav_star_k == 0.0, "丝带收着 15、压暗、没星")
-	t.eq(w.head.custom_minimum_size.x, w.full_width - HoverTip.FAV_MARGIN, "名字行右边让 48")
+	t.check(w.title_inset.visible and w.headline.visible and w.header_tags.visible, "名字独占铭牌，伤害读数与标签排在其下")
 	t.eq(tip.action_rows(), [["lock", "sell_same"]], "按钮排里没有「收藏」")
 	t.check(tip.action_buttons()[1].action.enabled, "没收藏：出售同类亮着")
 	var hit := w.fav_rect()
-	t.check(hit.size.x == 44.0 and hit.size.y >= 24.0 and is_equal_approx(hit.position.x, w.size.x - 58.0), "点击区 44 宽、至少 24 高、在铜杆下（%s）" % hit)
+	t.check(hit.size.x == 44.0 and hit.size.y >= 24.0 and is_equal_approx(hit.end.x, w.frame.flag_seat.x), "点击区 44 宽、至少 24 高、在旗面处（%s）" % hit)
+	t.check(not w._has_point(Vector2.ZERO), "透明框角不接收点击")
+	t.check(w._has_point(hit.get_center()) and is_equal_approx(hit.position.y, w.frame.flag_seat.y), "收藏旗贴合框内挂点")
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true

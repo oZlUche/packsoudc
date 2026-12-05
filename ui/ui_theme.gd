@@ -48,6 +48,8 @@ const LABEL_TENT_SIGN := &"LabelTentSign"
 const LABEL_BOLD := &"LabelBold"
 const TENT_SIGN_SIZE := 22
 const TENT_SIGN_INK := Color("f2e7cb")
+const PANEL_HONOR := &"PanelHonor"
+const BAR_HONOR := &"BarHonor"
 const PANEL_TOOLTIP := &"PanelTooltip"
 ## 157 补充二：名牌底（战前 / 回放两屏的名牌）
 const PANEL_NAMEPLATE := &"PanelNameplate"
@@ -1368,6 +1370,16 @@ static func _fill(t: Theme, bg: Color) -> void:
 	# 385：悬浮窗换深石板黄铜边（一张九宫格）；没图退回 170 的两层皮革
 	var stone_tip: StyleBox = _art_box(ART_STONE_TIP, false, TOOLTIP_MARGIN + 4)
 	_panel_variation(t, PANEL_TOOLTIP, stone_tip if stone_tip != null else layered_box(ART_TOOLTIP, ART_TOOLTIP_BODY))
+	var leather := _box(Color("#282428"), Color("#53443c"), 4)
+	leather.set_corner_radius_all(4)
+	leather.content_margin_left = 7
+	leather.content_margin_right = 9
+	_panel_variation(t, PANEL_HONOR, leather)
+	t.set_type_variation(BAR_HONOR, "ProgressBar")
+	for key in ["background", "fill"]:
+		var paint := StyleBoxFlat.new()
+		paint.bg_color = Color("#514543") if key == "background" else Color("#bc895e")
+		t.set_stylebox(key, BAR_HONOR, paint)
 	# 悬停小提示 B（作者 10-31 16:05）：控件自带的 tooltip_text（火漆、负重小牌、钱牌、按钮）= 木框小牌（同图例小签 home/plaque_chip）、墨字 18 粗；
 	# 道具 / 节点悬浮窗（[constant PANEL_TOOLTIP]）还是上面那块深皮，不动。摆在哪见 [TipAnchor]
 	var tip_box: StyleBox = _art_box(ART_HOME_CHIP)
