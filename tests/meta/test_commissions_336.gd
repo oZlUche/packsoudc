@@ -162,6 +162,54 @@ static func run_gifts(t: TestCase) -> void:
 	t.eq(Commissions.gifts_due(m3, nogift), 0, "gift_every = 0：这一方没有赠礼")
 
 
+static func run_tag_gifts_443(t: TestCase) -> void:
+	t.begin("443：垦户社赠礼 = 随机可播种的种苗（按成熟局数分档，声望越高慢熟的越容易出），灰灯互助会 = 随机多种食材；不封顶，按声望抽到的只是更偏，不是定死")
+	var db := ItemDatabase.new()
+	db.load_dir()
+	var gr := Commissions.faction(&"growers")
+	var gl := Commissions.faction(&"greylamp")
+	var gg: Dictionary = gr.gift_pool[0]
+	var lg: Dictionary = gl.gift_pool[0]
+	t.check(gr.gift_pool.size() == 1 and Commissions.is_tag_gift(gg) and String(gg["tag"]) == "plantable", "垦户社：一样，按【可播种】标签抽")
+	t.check(gl.gift_pool.size() == 1 and Commissions.is_tag_gift(lg) and String(lg["tag"]) == "ingredient", "灰灯：一样，按食材标签抽")
+	var cands := Commissions.gift_candidates(gg, db)
+	t.check(cands.size() >= 10 and cands.keys().all(func(id: StringName) -> bool: return db.get_def(id).tags.has(Nursery.PLANTABLE)), "候选都是能种的（%d 种）" % cands.size())
+	t.eq(int(cands.get(&"bitter_endive", -1)), 0, "两局熟的苦苣 = 第 0 档")
+	t.eq(int(cands.get(&"turnip", -1)), 1, "四局熟的大头菜 = 第 1 档")
+	t.eq(int(cands.get(&"honey_pomelo", -1)), 2, "六局熟的蜜柚 = 第 2 档")
+	var low := Commissions.gift_odds(gg, 25, db)
+	var mid := Commissions.gift_odds(gg, 100, db)
+	var high := Commissions.gift_odds(gg, 400, db)
+	t.check(low[2] < mid[2] and mid[2] < high[2] and low[0] > high[0], "声望越高，慢熟档越容易出（25：%.2f → 100：%.2f → 400：%.2f）" % [low[2], mid[2], high[2]])
+	t.check(high[0] > 0.0, "再高也还有快熟的（随机有界、不定死）")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for _i in 30:
+		var roll := Commissions.gift_roll(gg, 50, db, rng)
+		var kinds := {}
+		for d in roll:
+			kinds[d.id] = int(kinds.get(d.id, 0)) + 1
+		if kinds.size() < 1 or kinds.size() > 2 or kinds.values().any(func(n: int) -> bool: return n < 2 or n > 3) or roll.any(func(d: ItemDef) -> bool: return not d.tags.has(Nursery.PLANTABLE)):
+			t.check(false, "种苗一份 1–2 种、每种 2–3 件：%s" % str(kinds))
+			return
+	t.check(true, "种苗一份 1–2 种、每种 2–3 件（抽 30 份）")
+	var total := 0
+	for _i in 30:
+		var roll := Commissions.gift_roll(lg, 0, db, rng)
+		total += roll.size()
+		if roll.any(func(d: ItemDef) -> bool: return not Canteen.is_ingredient(d)):
+			t.check(false, "灰灯只给食材")
+			return
+	t.check(total >= 30 * 3, "灰灯一份件数多（30 份共 %d 件）" % total)
+	var m := _meta()
+	m.commissions.rep["growers"] = 50
+	var got := Commissions.claim_gift(m, gr, db, rng)
+	var n := 0
+	for k in got["got"]:
+		n += int(got["got"][k])
+	t.check(bool(got["ok"]) and n >= 2 and int(got["items"]) == n and int(got["funds"]) == 0, "领一份：种苗进仓库（%s）" % str(got["got"]))
+
+
 static func run_take_rules(t: TestCase) -> void:
 	t.begin("336 W0 / 342 B2：接取 —— 常规（模板）同时三份（342 B2：手头 3）；档位不够、前置没做、互斥组被结、做完的具名单、没选配方都不能接；暂缓不占位，放弃清进度")
 	var book := CommissionBook.new()

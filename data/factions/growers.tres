@@ -40,7 +40,12 @@ nodes = Array[Dictionary]([{
 gift_every = 25
 note_rep = 3
 gift_pool = Array[Dictionary]([{
-"funds": 30
+"count": [2, 3],
+"kinds": [1, 2],
+"tag": "plantable",
+"tier": "crop",
+"tilt": [0, 0.5, 3],
+"weights": [60, 15, 4]
 }])
 facilities = {
 "nursery": "growers_first_bed"

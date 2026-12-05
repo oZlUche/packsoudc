@@ -42,7 +42,26 @@
   "note_rep": 3,
   "gift_pool": [
     {
-      "funds": 30
+      "tag": "plantable",
+      "kinds": [
+        1,
+        2
+      ],
+      "count": [
+        2,
+        3
+      ],
+      "weights": [
+        60,
+        15,
+        4
+      ],
+      "tilt": [
+        0,
+        0.5,
+        3
+      ],
+      "tier": "crop"
     }
   ],
   "facilities": {

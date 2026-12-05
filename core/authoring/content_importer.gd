@@ -1081,8 +1081,15 @@ static func import_faction(data: Dictionary, ctx: Context, report: ImportReport)
 	for i in def.gift_pool.size():     # 389 第七节：赠礼一样 = 金币或一种道具
 		var g := def.gift_pool[i]
 		var gid := StringName(String(g.get("item", "")))
-		if int(g.get("funds", 0)) <= 0 and gid == &"":
-			report.error("gift_pool[%d]" % i, "要写 funds 或 item")
+		if Commissions.is_tag_gift(g):     # 443：按标签随机 —— 几种、几件、权重都要是数
+			for key in ["kinds", "count", "weights", "tilt"]:
+				var v: Variant = g.get(key, null)
+				if v != null and not (v is Array and (v as Array).all(func(x: Variant) -> bool: return (x is int or x is float) and float(x) >= 0.0)):
+					report.error("gift_pool[%d].%s" % [i, key], "要写一组非负的数")
+			if not ["rarity", "crop"].has(String(g.get("tier", "rarity"))):
+				report.error("gift_pool[%d].tier" % i, "只认 rarity / crop")
+		elif int(g.get("funds", 0)) <= 0 and gid == &"":
+			report.error("gift_pool[%d]" % i, "要写 funds、item 或 tag")
 		elif gid != &"" and not ctx.items.is_empty() and not ctx.items.has(gid):
 			report.error("gift_pool[%d].item" % i, "找不到道具 '%s'" % gid)
 	for k in def.facilities:
