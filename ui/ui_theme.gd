@@ -135,6 +135,11 @@ const LABEL_DISPLAY := &"LabelDisplay"
 ## 197 补充三 §14：主菜单左下角那几行字（思源宋体 Bold 描边字，悬停 / 焦点行前一枚铜菱形）与最底下一行小字链接（语言、开发工具、退出）
 const BUTTON_MENU_LINE := &"ButtonMenuLine"
 const BUTTON_MENU_FOOT := &"ButtonMenuFoot"
+## 433（作者 12-05 选 C1）：事件屏的选项 = 羊皮纸上的墨线条目（[InkOption]）：左边圆圈编号、字下一道手绘墨线，悬停 / 焦点 / 按下变朱红
+const BUTTON_INK_OPTION := &"ButtonInkOption"
+const INK_OPTION_INDENT := 46
+const INK_OPTION_SIZE := 22
+const INK_CRIMSON := Color("8e2a22")
 
 ## 全部变体（测试看齐全）
 const VARIATIONS := [BUTTON_PRIMARY, BUTTON_SECONDARY, BUTTON_DIM, LABEL_TITLE, LABEL_DIM, LABEL_WARN,
@@ -145,7 +150,7 @@ const VARIATIONS := [BUTTON_PRIMARY, BUTTON_SECONDARY, BUTTON_DIM, LABEL_TITLE, 
 	LABEL_SKILL_NAME, LABEL_SKILL_TEXT, PANEL_FLIP_COUNTER, LABEL_FLIP_NUM, PANEL_PARCHMENT, BUTTON_STEP, BUTTON_DIFF_PLATE,
 	PANEL_DIFF_TITLE, LABEL_DIFF_TITLE, PANEL_PACK_LEATHER, PANEL_SUMMARY_NOTE, BUTTON_SETUP_TAB, BUTTON_PRESET_TAG,
 	BUTTON_MAP_ENTRY, BUTTON_MAP_SUB, BUTTON_SETUP_BACK, BUTTON_SETUP_GO, BUTTON_SETUP_CHAR, BUTTON_DIFF_MINUS, BUTTON_DIFF_PLUS, PANEL_BARE, PANEL_NODE_HINT,
-	BUTTON_MENU_LINE, BUTTON_MENU_FOOT, LABEL_NOTE_TITLE, LABEL_FLAW_NAME]
+	BUTTON_MENU_LINE, BUTTON_MENU_FOOT, LABEL_NOTE_TITLE, LABEL_FLAW_NAME, BUTTON_INK_OPTION]
 
 const TITLE_SIZE := 18
 ## 168：大标题字号
@@ -1402,6 +1407,7 @@ static func _fill(t: Theme, bg: Color) -> void:
 	_home_buttons(t)
 	_stone_buttons(t)
 	_menu_styles(t)
+	_ink_option_styles(t)
 	# 150：读数组件（原来地图屏那条 HUD 的无边窄底，搬成变体）
 	_panel_variation(t, PANEL_HUD, _art_box(ART_INSET, false, HUD_MARGIN))     # 157 补充三：读数是刻在板里的凹槽
 	_panel_variation(t, PANEL_HUD_WELL, _art_box(ART_HUD_WELL, false, HUD_MARGIN))
@@ -1592,6 +1598,25 @@ static func _stone_buttons(t: Theme) -> void:
 		for state in ["font_pressed_color", "font_hover_pressed_color"]:
 			t.set_color(state, name, STONE_GOLD)
 		t.set_color("font_disabled_color", name, Color(STONE_GOLD, 0.5) if primary else INK_SOFT)
+
+
+## 433：事件屏的墨线条目（编号圈与墨线由 [InkOption] 自己画；这里只给字色和留白）
+static func _ink_option_styles(t: Theme) -> void:
+	t.set_type_variation(BUTTON_INK_OPTION, "Button")
+	var still := StyleBoxEmpty.new()
+	still.content_margin_left = INK_OPTION_INDENT
+	still.content_margin_right = 8
+	still.content_margin_top = 8
+	still.content_margin_bottom = 10
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		t.set_stylebox(state, BUTTON_INK_OPTION, still)
+	t.set_font("font", BUTTON_INK_OPTION, _font_bold)
+	t.set_font_size("font_size", BUTTON_INK_OPTION, sz(INK_OPTION_SIZE))
+	t.set_color("font_color", BUTTON_INK_OPTION, INK)
+	for state in ["font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		t.set_color(state, BUTTON_INK_OPTION, INK_CRIMSON)
+	t.set_color("font_disabled_color", BUTTON_INK_OPTION, Color(INK, 0.4))
+	t.set_constant("h_separation", BUTTON_INK_OPTION, 6)
 
 
 ## 197 补充一 / 三：游戏名与主菜单的几行字、小字链接

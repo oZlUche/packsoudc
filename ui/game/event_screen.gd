@@ -6,8 +6,6 @@ extends GameScreen
 
 ## 整块框的大小（视口 1600×1000）：占大半个屏幕，左栏是图
 const PANEL_SIZE := Vector2(1320, 760)
-## 纸卷选项的字离左头卷轴
-const OPTION_INDENT := 40.0
 ## 433（作者 12-05 选 C）：插图「印」在书页上 —— 正片叠底，纸纹和书脊阴影透进图里，四边淡进纸里
 const PRINT_SHADER := preload("res://ui/game/book_print.gdshader")
 
@@ -60,7 +58,7 @@ func _open_options() -> void:
 		var octx := TextTemplate.option_context(ctx, opt, _node)
 		if not is_briefing():
 			octx.merge(flow.run.events.option_params(i), true)     # 303：{lose_name}
-		var b := _option_button(TextTemplate.plain(opt.label_for(), octx), func(): choose(idx))
+		var b := _option_button(TextTemplate.plain(opt.label_for(), octx), func(): choose(idx), str(_option_btns.size() + 1))     # 433：圈里的数 = 按哪个数字键选它
 		b.disabled = not ok
 		EventCostIcons.attach(b, opt)     # 157：选项前一排代价图标（只画会花掉什么）
 		_fit_option(b)
@@ -72,7 +70,7 @@ func _open_options() -> void:
 		col.add_child(_wrapped(line, 13, UiPalette.DIM, 420))
 	# 083：事件屏上也能整理背包（教程的「先整理再开打」要在这里做；15 节第 7 项的尾巴）
 	if flow.run != null and not is_briefing():     # 218 补充一：交代时局还没开
-		var sort := ScrollKey.short(UiText.t("event.sort_pack"), toggle_bag)     # 乙 石刻：矮纸卷
+		var sort := InkOption.make(UiText.t("event.sort_pack"), toggle_bag)     # 433：和选项同一种墨线条目（不编号，画小菱形）
 		sort.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		col.add_child(sort)
 
@@ -250,12 +248,10 @@ func intro_heading() -> String:
 	return Names.of(ch) if ch.display_name != "" else String(ch.id)
 
 
-## 一个选项：整行宽、左对齐（乙 石刻：商店纸卷键拉满整行）
-func _option_button(text: String, handler: Callable) -> Button:
-	var b := ScrollKey.make(text, handler)
+## 一个选项：整行宽、左对齐。433（作者 12-05 选 C1）：羊皮纸上的墨线条目（[InkOption]），[param mark] 是圈里的编号（空 = 小菱形）
+func _option_button(text: String, handler: Callable, mark: String = "") -> Button:
+	var b := InkOption.make(text, handler, mark)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	if b is ScrollKey:
-		(b as ScrollKey).indent(OPTION_INDENT)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return b
 

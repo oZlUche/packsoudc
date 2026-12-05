@@ -1,0 +1,29 @@
+{
+ "size": [
+  1400,
+  874
+ ],
+ "tone": "light",
+ "panel_size": [
+  1320,
+  760
+ ],
+ "panel_at": [
+  40,
+  34
+ ],
+ "image_rect": [
+  14,
+  44,
+  640,
+  672
+ ],
+ "text_rect": [
+  704,
+  44,
+  560,
+  672
+ ],
+ "title_h": 52,
+ "note": "433（作者 12-05）：事件屏是一张平摊的羊皮纸，不拉伸：图的左上角放在面板左上角往外 (-40, -34)，比面板宽 80、高 114（四周留给纸边和投影）。image_rect / text_rect 是面板坐标：左边插图印在纸上（正片叠底、四边淡进纸里），右栏顶上 title_h 高写标题（serif_bold 26 墨色居中），花饰线在它下面，正文从 title_h + 22 开始。纸是浅底（tone light），字用墨色。现在这张是 Claude 拿旧书页的纸纹拼的粗样（/mnt/project-files/ui-replace/gen_sheet.py），正式材质由 GPT 画。"
+}
