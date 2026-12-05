@@ -283,11 +283,14 @@ func link(id: String) -> String:
 ## 正文里认得的词画成链接（不链自己；已经在 BBCode 标签里的不动）。长的词先认、占位挡住免得短词把长词切开 —— [method Glossary.wrap_terms]
 func link_words(text: String, self_id: String = "") -> String:
 	var words: Array[String] = []
+	var own: Array[String] = []     # 自己的名字：不链，但也别让短词切开
 	for w in _links:
-		if String(w).length() >= 2 and String(_links[w]) != self_id:
+		if String(_links[w]) == self_id:
+			own.append(String(w))
+		elif String(w).length() >= 2:
 			words.append(String(w))
 	return Glossary.wrap_terms(text, words, func(w: String) -> String:
-		return "[url=%s]%s[/url]" % [String(_links[w]), w])
+		return "[url=%s]%s[/url]" % [String(_links[w]), w], own)
 
 
 ## 140：配方一行一条「甲 + 乙 → 产物：说明」。三件里有图鉴没点亮的：名字遮成「？」、不写说明（说明里有道具名）
