@@ -34,26 +34,26 @@
 | pack | 2 | 0 | 2 |  | {"percent": 30} |
 | pack | 3 | 0 | 3 |  | {"percent": 50} |
 | safe_box | 1 | 300 |  |  |  |
-| safe_box | 2 | 600 |  | nail_keg: 1；steel_ingot: 1 |  |
+| safe_box | 2 | 600 |  | nail_keg: 1；steel_ingot: 1；silk_bolt: 1 |  |
 | warehouse | 1 | 100 |  |  |  |
 | warehouse | 2 | 200 |  |  |  |
 | warehouse | 3 | 400 |  |  |  |
 | warehouse | 4 | 600 |  | steel_ingot: 2 |  |
 | warehouse | 5 | 900 |  | hardwood_plank: 2；steel_ingot: 3；nail_keg: 1 |  |
-| warehouse | 6 | 1300 |  | hardwood_plank: 3；rivet_box: 2；steel_ingot: 4 |  |
+| warehouse | 6 | 1300 |  | hardwood_plank: 3；rivet_box: 2；steel_ingot: 4；mithril_ingot: 2 |  |
 | endurance | 1 | 200 |  |  | {"percent": 0, "amount": 1} |
 | endurance | 2 | 500 |  |  | {"percent": 0, "amount": 2} |
-| undaunted | 1 | 800 |  | hardwood_plank: 2；steel_ingot: 2 |  |
+| undaunted | 1 | 800 |  | hardwood_plank: 2；steel_ingot: 2；bone_dice: 1 |  |
 | sinew | 1 | 300 |  |  | {"mode": "MULT", "amount": 10} |
 | sinew | 2 | 700 |  |  | {"mode": "MULT", "amount": 20} |
-| sinew | 3 | 1200 |  | copper_ingot: 2 | {"mode": "MULT", "amount": 30} |
+| sinew | 3 | 1200 |  | copper_ingot: 2；bonesplit_claw: 1 | {"mode": "MULT", "amount": 30} |
 | hauling | 1 | 300 |  |  | {"percent": 15, "amount": 0} |
 | hauling | 2 | 700 |  | beast_hide: 1；rope_coil: 2 | {"percent": 30, "amount": 0} |
-| hauling | 3 | 1200 |  | tanned_leather: 2；hardwood_plank: 1 | {"percent": 50, "amount": 0} |
-| board_rows | 1 | 1500 |  | tanned_leather: 2；rope_coil: 2 |  |
-| board_rows | 2 | 3000 |  | tanned_leather: 3；hardwood_plank: 2；rivet_box: 2 |  |
-| board_cols | 1 | 1500 |  | tanned_leather: 2；rope_coil: 2 |  |
-| board_cols | 2 | 3000 |  | tanned_leather: 3；hardwood_plank: 2；rivet_box: 2 |  |
+| hauling | 3 | 1200 |  | tanned_leather: 2；hardwood_plank: 1；thunder_plume: 2 | {"percent": 50, "amount": 0} |
+| board_rows | 1 | 1500 |  | tanned_leather: 2；rope_coil: 2；molten_scale: 1 |  |
+| board_rows | 2 | 3000 |  | tanned_leather: 3；hardwood_plank: 2；rivet_box: 2；tapestry: 1；unclotting_blood: 1 |  |
+| board_cols | 1 | 1500 |  | tanned_leather: 2；rope_coil: 2；permafrost_marrow: 1 |  |
+| board_cols | 2 | 3000 |  | tanned_leather: 3；hardwood_plank: 2；rivet_box: 2；tapestry: 1；miasma_source: 1 |  |
 | scouting | 1 | 0 | 2 |  | {"range": 3} |
 | thorough_search | 1 | 0 | 1 |  |  |
 | thorough_search | 2 | 0 | 2 |  | {"amount": 2} |
