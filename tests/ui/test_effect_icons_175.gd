@@ -107,7 +107,11 @@ static func run_passive_icons(t: TestCase) -> void:
 	t.check(EffectIcons.of_passive(haste) != EffectIcons.of_passive(slow), "增益 / 减益两张不同")
 	t.check(not EffectIcons.passive_is_bad(haste) and EffectIcons.passive_is_bad(slow) and not EffectIcons.passive_is_bad(hardy), "符号定增益 / 减益（坚韧是增益）")
 	t.check(EffectIcons.of_passive(faith) != null and EffectIcons.passive_full_color(faith), "信仰格用神的徽记，不着色")
-	t.eq(EffectIcons.of_passive(base), null, "基础属性没图，照旧首字")
+	t.check(EffectIcons.of_passive(base) != null, "基础属性用 passive_base_bonus")
+	t.check(EffectIcons.of_passive(PassiveNote.make(&"encumbrance", "负重", 2)) != null, "负重用 passive_encumbrance")
+	t.eq(EffectIcons.of_passive(PassiveNote.make(&"set:x", "套装", 1)), null, "没图的常驻格照旧首字")
+	for cid in ["god_earth_strive", "god_earth_vital", "god_earth_train_up", "god_earth_sisyphus", "god_earth_stone_up", "god_nature_food", "god_nature_herb", "god_nature_near_up"]:
+		t.check(EffectIcons.of_passive(PassiveNote.make(StringName("card:" + cid), cid, 1)) != null, "神的牌有图：%s" % cid)
 	t.check(not EffectIcons.passive_full_color(haste), "轴图照旧着色")
 	t.check(EffectIcons.of_passive(PassiveNote.make(&"card:god_brute_exert", "竭力", 1)) != null, "神的牌有牌面图标就用")
 	t.check(EffectIcons.of_passive(PassiveNote.make(&"run_buff:card_vitality", "x", 1)) != null, "一局 buff 有牌面图标就用")
@@ -117,7 +121,7 @@ static func run_passive_icons(t: TestCase) -> void:
 	panel.buff_defs = ContentLibrary.buffs()
 	panel.passives = [faith, haste, slow, base]
 	t.check(panel.icon_texture("passive:0") != null and panel.icon_texture("passive:1") != null, "面板：信仰格、轴格有图")
-	t.eq(panel.icon_texture("passive:3"), null, "面板：基础属性格首字")
+	t.check(panel.icon_texture("passive:3") != null, "面板：基础属性格有图")
 	t.eq(panel.chip_count("passive:1"), "6", "层数照旧写在右下角")
 	t.eq(panel._group_of("passive:2"), 1, "减速常驻格按减益着色")
 	t.eq(panel._group_of("passive:1"), 2, "加速常驻格按增益着色")
