@@ -147,8 +147,8 @@ func is_empty() -> bool:
 	return total <= 0
 
 
-## 写进文件 / 给人看的一份：每类每行带名字、绝对值（取一位小数）、百分比（一位小数）。[param label] = func(kind, key) -> String
-func to_dict(label: Callable) -> Dictionary:
+## 写进文件 / 给人看的一份：每类每行带名字、绝对值（取一位小数）、百分比（一位小数）。[param labeler] = func(kind, key) -> String
+func to_dict(labeler: Callable) -> Dictionary:
 	var out := {
 		"total": snappedf(StatMath.to_float(total), 0.1),
 		"seconds": snappedf(StatMath.to_float(last_time), 0.1),
@@ -157,7 +157,7 @@ func to_dict(label: Callable) -> Dictionary:
 	for kind in KINDS:
 		var list: Array = []
 		for r in rows(kind):
-			list.append({"name": String(label.call(kind, r["key"])), "amount": snappedf(StatMath.to_float(int(r["amount"])), 0.1),
+			list.append({"name": String(labeler.call(kind, r["key"])), "amount": snappedf(StatMath.to_float(int(r["amount"])), 0.1),
 				"percent": snappedf(percent(int(r["amount"])), 0.1)})
 		out[String(kind)] = {"amount": snappedf(StatMath.to_float(kind_total(kind)), 0.1), "percent": snappedf(percent(kind_total(kind)), 0.1), "rows": list}
 	return out

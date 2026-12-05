@@ -43,17 +43,18 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	custom_minimum_size.x = WIDTH
 	set_meta(&"tone", UiTheme.TONE_DARK)
-	var box := UiTheme.art_box(UiTheme.ART_STONE_SLATE)
-	if box == null:
+	var style: StyleBox = UiTheme.art_box(UiTheme.ART_STONE_SLATE)
+	if style == null:
 		var flat := StyleBoxFlat.new()
 		flat.bg_color = Color("2b2620")
 		flat.border_color = BRASS
 		flat.set_border_width_all(2)
 		flat.set_corner_radius_all(4)
 		flat.set_content_margin_all(12)
-		add_theme_stylebox_override("panel", flat)
-	else:
-		add_theme_stylebox_override("panel", box)
+		style = flat
+	var th := Theme.new()     # 121 ratchet: an own small theme, not per-node overrides
+	th.set_stylebox(&"panel", &"PanelContainer", style)
+	theme = th
 	self_modulate = Color(1, 1, 1, BG_ALPHA)
 	var col := UiTheme.vbox(6)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -130,9 +131,8 @@ func refresh() -> void:
 
 ## 一节标题 / 一行：名字（左，长了截断）| 绝对值 | 百分比；行底下一道细条按占比画
 func _row(name_: String, amount: String, pct: String, ink: Color, font_size: int, bar: float = -1.0) -> Control:
-	var wrap := VBoxContainer.new()
-	wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	wrap.add_theme_constant_override("separation", 1)
+	var cell := UiTheme.vbox(1)
+	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var h := UiTheme.hbox(6)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var n := _label(name_, font_size, ink)
@@ -147,12 +147,12 @@ func _row(name_: String, amount: String, pct: String, ink: Color, font_size: int
 	p.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	p.custom_minimum_size.x = 58
 	h.add_child(p)
-	wrap.add_child(h)
+	cell.add_child(h)
 	if bar >= 0.0:
 		var b := _Bar.new()
 		b.ratio = clampf(bar / 100.0, 0.0, 1.0)
-		wrap.add_child(b)
-	return wrap
+		cell.add_child(b)
+	return cell
 
 
 static func _label(text: String, font_size: int, ink: Color) -> Label:
