@@ -12,7 +12,8 @@
 [sub_resource type="Resource" id="Resource_a73qx"]
 script = ExtResource("4_7861x")
 base_stats = {
-"max_stamina": 20
+"max_stamina": 80,
+"regen_stamina": 8
 }
 
 [sub_resource type="Resource" id="Resource_g7axs"]
