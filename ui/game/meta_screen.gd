@@ -645,15 +645,28 @@ func show_gift(faction_id: StringName) -> Control:
 	var f := Commissions.faction(faction_id)
 	if f == null:
 		return null
-	var lines: PackedStringArray = [UiText.t("gift.head")]
-	for g in Commissions.gift_contents(f):
+	var pool := Commissions.gift_contents(f)
+	var lines: PackedStringArray = [UiText.t("gift.head")] if pool.size() > 1 else []
+	for g in pool:
+		if Commissions.is_tag_gift(g):     # 450：按标签随机 —— 几种、几件，和现在这点声望下各档的概率
+			var k := Commissions.gift_kinds(g)
+			var c := Commissions.gift_count(g)
+			lines.append(UiText.t("gift.tag") % [UiText.t("gift.tag_" + String(g["tag"])), _span(k), _span(c)])
+			var odds := Commissions.gift_odds(g, flow.meta.commissions.rep_of(f.id), flow.items)
+			var bits: PackedStringArray = []
+			for i in odds.size():
+				if odds[i] > 0.0:
+					bits.append(UiText.t("gift.odds") % [UiText.t("tip.rarity_%d" % i), roundi(odds[i] * 100.0)])
+			if not bits.is_empty():
+				lines.append(UiText.t("gift.odds_join").join(bits))
+			continue
 		if int(g.get("funds", 0)) > 0:
 			lines.append(UiText.t("gift.funds") % int(g["funds"]))
 		var id := StringName(String(g.get("item", "")))
 		if id != &"":
 			var d := flow.items.get_def(id) if flow.items != null else null
 			lines.append(UiText.t("gift.item") % [Names.of(d) if d != null else String(id), maxi(1, int(g.get("count", 1)))])
-	if lines.size() == 1:
+	if pool.is_empty():
 		lines.append(UiText.t("gift.empty"))
 	lines.append(UiText.t("gift.left") % Commissions.gifts_due(flow.meta, f))
 	var keys: Array = [[UiText.t("gift.claim"), func(): claim_gift(faction_id), true], [UiText.t("gift.close"), close_gift, false]]
@@ -663,6 +676,11 @@ func show_gift(faction_id: StringName) -> Control:
 	if claim != null:
 		claim.disabled = Commissions.gifts_due(flow.meta, f) <= 0
 	return _arrival
+
+
+## 450：「1–2」/「3」
+static func _span(r: Vector2i) -> String:
+	return str(r.x) if r.x == r.y else "%d–%d" % [r.x, r.y]
 
 
 ## 点【领取】：领一份（存档、刷新红点）。返回 [method Commissions.claim_gift] 的结果

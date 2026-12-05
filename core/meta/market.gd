@@ -12,6 +12,8 @@ extends RefCounted
 const ID := &"market"
 ## 散货摊的摊位 id
 const LOOSE := &"loose"
+## 按数量买：白送又不占仓库时数量条最多拉到这么多
+const QTY_OPEN := 99
 
 static var _rules: MarketRules = null
 static var _stalls: Array[StallDef] = []
@@ -275,6 +277,48 @@ static func buy_listed(meta: MetaState, rules: MarketRules, items: ItemDatabase,
 	if can_buy_listed(meta, rules, items, st, id) != "":
 		return null
 	return _take(meta, rules, items.get_def(id))
+
+
+## 固定摊按数量买的两道上限：`room` = 仓库还放得下几件（包进包架、不占仓库：-1 = 不限），`afford` = 钱够买几件（白送的 -1 = 不限）；
+## `most` = 两者取小（都不限时按 [constant QTY_OPEN] 算）
+static func qty_limits(meta: MetaState, rules: MarketRules, def: ItemDef) -> Dictionary:
+	if def == null:
+		return {"room": 0, "afford": 0, "most": 0}
+	var price := price_of(rules, def)
+	var afford := -1 if price <= 0 else floori(float(meta.funds) / price)
+	var cap := afford if afford >= 0 else QTY_OPEN
+	var free := 0
+	for p in meta.warehouse.pages:
+		free += p.free_cell_count()     # 一件至少占一格：数到空格数就够
+	var room := -1 if BagRack.holds(def) else meta.warehouse.room_for(def, free)
+	var most := cap if room < 0 else mini(room, cap)
+	return {"room": room, "afford": afford, "most": most}
+
+
+## 270 + 按数量买：固定摊这一件一次买 [param n] 件 —— 能放几件放几件（钱按放进去的件数扣，一次存一次变）。返回买到的件数
+static func buy_listed_n(meta: MetaState, rules: MarketRules, items: ItemDatabase, st: StallDef, id: StringName, n: int) -> int:
+	if n <= 0 or can_buy_listed(meta, rules, items, st, id) != "":
+		return 0
+	var def := items.get_def(id)
+	var price := price_of(rules, def)
+	var got := 0
+	var boxes: Array[ItemContainer] = [meta.warehouse]
+	boxes.append_array(meta.warehouse.pages)
+	for b in boxes:
+		b.begin_batch()     # 一次买一摞：格子只刷一次
+	while got < n and meta.funds >= price * (got + 1):
+		var inst := ItemInstance.create(def, 0)
+		inst.uid = meta.allocate_uid()
+		if not (meta.rack.insert(inst) if BagRack.holds(def) else meta.warehouse.try_add(inst, true)):
+			break
+		got += 1
+	for b in boxes:
+		b.end_batch()
+	if got > 0 and price > 0:
+		meta.spend_funds(price * got)     # 扣钱会发 changed
+	elif got > 0:
+		meta.changed.emit()
+	return got
 
 
 static func _can_take(meta: MetaState, rules: MarketRules, def: ItemDef) -> String:
