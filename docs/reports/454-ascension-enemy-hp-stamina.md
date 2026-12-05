@@ -25,6 +25,12 @@
 
 只列总数，不在每一级重复写。〇级不列。
 
+![Ⅵ](454-shots/affix_6.png)
+
+![Ⅻ](454-shots/affix_12.png)
+
+截图脚本：`tools/ascension_affix_shot.gd`。
+
 ## 代码
 
 - `DifficultyDef.enemy_stamina_percent` / `enemy_stamina_mult()`；`RunState.enemy_stamina_mult()`；`NodeEvents.enemy_stamina_mult`。
