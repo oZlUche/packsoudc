@@ -1,0 +1,22 @@
+{
+  "id": "blood_ruby",
+  "display_name": "血色红宝石",
+  "display_names": {
+    "en": "Blood Ruby"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 5,
+  "value": 1100,
+  "tags": [
+    "valuable",
+    "treasure",
+    "nature"
+  ],
+  "material": "gem"
+}

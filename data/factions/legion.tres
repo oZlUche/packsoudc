@@ -49,6 +49,7 @@ regular = Array[Dictionary]([{
 },
 "u": 10
 }, {
+"cap": 3,
 "goal": "hand_in",
 "name": "收金属",
 "names": {
@@ -63,6 +64,7 @@ regular = Array[Dictionary]([{
 },
 "u": 8
 }, {
+"cap": 2,
 "goal": "hand_in",
 "name": "收木料",
 "names": {

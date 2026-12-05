@@ -74,6 +74,7 @@
       "params": {
         "material": "herb"
       },
+      "cap": 2,
       "u": 8,
       "name": "收草药",
       "names": {
@@ -89,6 +90,7 @@
       "params": {
         "material": "wood"
       },
+      "cap": 2,
       "u": 8,
       "name": "收篱木",
       "names": {

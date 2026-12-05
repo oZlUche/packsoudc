@@ -111,6 +111,7 @@
       "params": {
         "material": "cloth"
       },
+      "cap": 3,
       "u": 8,
       "name": "收布料",
       "names": {

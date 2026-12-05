@@ -158,6 +158,8 @@ const TEXT := {
 	"commission.band_0": {"zh": "短单", "en": "Short"},
 	"commission.band_1": {"zh": "常规单", "en": "Standard"},
 	"commission.band_2": {"zh": "长单", "en": "Long"},
+	"commission.min_rarity": {"zh": "（%s或更好）", "en": " (%s or better)"},
+	"commission.min_a": {"zh": "（难度不低于%s）", "en": " (difficulty %s or higher)"},
 	"commission.left": {"zh": "还剩 %d 局", "en": "%d runs left"},
 	"commission.hand": {"zh": "手头 %d / %d", "en": "In hand %d / %d"},
 	"commission.pick_for": {"zh": "照配方：%s", "en": "Recipe: %s"},

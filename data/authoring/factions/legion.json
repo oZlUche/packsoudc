@@ -71,6 +71,7 @@
       "params": {
         "material": "metal"
       },
+      "cap": 3,
       "u": 8,
       "name": "收金属",
       "names": {
@@ -86,6 +87,7 @@
       "params": {
         "material": "wood"
       },
+      "cap": 2,
       "u": 8,
       "name": "收木料",
       "names": {

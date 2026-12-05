@@ -74,6 +74,7 @@
       "params": {
         "material": "gem"
       },
+      "cap": 2,
       "u": 20,
       "name": "收晶石",
       "names": {
@@ -104,6 +105,7 @@
       "params": {
         "material": "herb"
       },
+      "cap": 2,
       "u": 8,
       "name": "收草药",
       "names": {

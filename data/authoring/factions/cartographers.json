@@ -70,6 +70,7 @@
       "params": {
         "material": "stone"
       },
+      "cap": 1,
       "u": 8,
       "name": "收石料",
       "names": {
