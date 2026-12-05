@@ -632,6 +632,8 @@ func _gui_input(event: InputEvent) -> void:
 	if inventory == null:
 		return
 	if event is InputEventMouseMotion:
+		if _box_from.x >= 0.0 and not ((event as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT):
+			box_cancel()     # 402 补：左键早松了、松开那一下没到这里（被别处吃掉）—— 框作废，不跟着鼠标走
 		if _box_from.x >= 0.0:
 			box_motion((event as InputEventMouseMotion).position)     # 402：框着
 			accept_event()

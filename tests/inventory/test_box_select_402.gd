@@ -162,3 +162,89 @@ static func run(t: TestCase) -> void:
 	for v in [va, vb, vp]:
 		v.free()
 	drag.free()
+
+
+static func _press(p: Vector2, pressed: bool) -> InputEventMouseButton:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = pressed
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+	e.position = p
+	e.global_position = p
+	return e
+
+
+static func _move(p: Vector2, held: bool) -> InputEventMouseMotion:
+	var e := InputEventMouseMotion.new()
+	e.position = p
+	e.global_position = p
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT if held else 0
+	return e
+
+
+## 作者 12-05：拖着道具放下后框选框冒出来、跟着鼠标走。
+## 顶出来的那件拿在手上（没按着左键），点一下放下：按下那一下漏给了棋盘（空格起框），松开那一下被拖拽层吃掉 —— 框就一直挂着。
+## 走真的输入派发（放在 SubViewport 里，鼠标位置跟着送进去的事件走）
+static func frame_drop_never_boxes(t: TestCase, root: Window) -> void:
+	t.begin("402 补：放下道具不会起框选框")
+	var sv := SubViewport.new()
+	sv.size = Vector2i(1200, 800)
+	root.add_child(sv)
+	var holder := Control.new()
+	holder.size = Vector2(1200, 800)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sv.add_child(holder)
+	var dot := _def("dot", ["1"])
+	var src := GridInventory.new(Vector2i(5, 4), 1)
+	var dst := GridInventory.new(Vector2i(5, 4), 2)
+	var va := _view(src, Vector2.ZERO)
+	var vb := _view(dst, Vector2(500, 0))
+	va.auto_tooltip = false
+	vb.auto_tooltip = false
+	holder.add_child(va)
+	holder.add_child(vb)
+	var drag := DragLayer.new()
+	drag.stash = ItemStash.new()
+	holder.add_child(drag)
+	drag.size = Vector2(1200, 800)
+	drag.register_view(va)
+	drag.register_view(vb)
+	var a := ItemInstance.create(dot)
+	var b := ItemInstance.create(dot)
+	src.place(a, Vector2i(0, 0), 0)
+	dst.place(b, Vector2i(3, 3), 0)
+
+	# 1）按着把 a 拖到 b 上松开：b 被顶出来拿在手上（没按着左键）
+	var pa := _center(va, Vector2i(0, 0))
+	var pb := _center(vb, Vector2i(3, 3))
+	sv.push_input(_move(pa, false), true)
+	sv.push_input(_press(pa, true), true)
+	t.check(drag.is_dragging(), "按在道具上 = 拿起")
+	sv.push_input(_move(pa + Vector2(20, 0), true), true)
+	sv.push_input(_move(pb, true), true)
+	sv.push_input(_press(pb, false), true)
+	t.check(dst.get_item(a.uid) != null, "a 放进了右边的棋盘")
+	t.check(drag.is_dragging() and drag._inst == b, "b 被顶出来拿在手上")
+	t.check(va._box_from.x < 0.0 and vb._box_from.x < 0.0, "按着拖过去放下：两块棋盘都没在框")
+
+	# 2）点一下空格把 b 放下：这一按不漏给棋盘，之后挪鼠标也不出框
+	var pe := _center(vb, Vector2i(0, 3))
+	sv.push_input(_move(pe, false), true)
+	sv.push_input(_press(pe, true), true)
+	t.check(vb._box_from.x < 0.0, "手上拿着时按下：不在棋盘上起框")
+	sv.push_input(_press(pe, false), true)
+	t.check(not drag.is_dragging(), "松开 = 放下")
+	t.eq(dst.get_item(b.uid).origin if dst.get_item(b.uid) != null else Vector2i(-1, -1), Vector2i(0, 3), "b 落在点的那一格")
+	sv.push_input(_move(pe + Vector2(60, -60), false), true)
+	t.check(not vb.is_boxing() and not va.is_boxing(), "放下之后挪鼠标：没有框跟着走")
+
+	# 3）兜底：框着时松开那一下被别处吃掉，下一下不按左键的挪动 = 框作废
+	vb.box_press(_local(Vector2i(1, 0)))
+	vb._gui_input(_move(_local(Vector2i(3, 2)), true))
+	t.check(vb.is_boxing(), "按着左键拖开 = 在框")
+	vb._gui_input(_move(_local(Vector2i(4, 2)), false))
+	t.check(not vb.is_boxing() and vb._box_from.x < 0.0, "左键已松（挪动不带左键）= 框作废")
+
+	drag.unregister_view(va)
+	drag.unregister_view(vb)
+	sv.queue_free()

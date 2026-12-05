@@ -152,6 +152,7 @@ const TEXT := {
 	"commission.go_facility": {"zh": "去看看", "en": "Go there"},
 	"commission.go_story": {"zh": "去办", "en": "Take it on"},
 	"commission.finish": {"zh": "完成", "en": "Complete"},
+	"commission.done_mark": {"zh": "可完成", "en": "Ready to complete"},
 	"commission.hand_over": {"zh": "交货", "en": "Hand in"},
 	"commission.go": {"zh": "前往", "en": "Go"},
 	"commission.band_0": {"zh": "短单", "en": "Short"},
