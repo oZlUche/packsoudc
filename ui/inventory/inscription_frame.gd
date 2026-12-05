@@ -30,19 +30,21 @@ const FLAG_SEATS := [Vector2(7, 24), Vector2(9, 24), Vector2(9, 28),
 	Vector2(13, 29), Vector2(13, 33), Vector2(12, 25)]
 # Matching start/end cross-sections on the side rails, measured in source texels.
 const SIDE_REPEAT := [Vector2(160,15), Vector2(100,24.5), Vector2(274,29),
-	Vector2(176,28), Vector2(146,29), Vector2(108,84)]
+	Vector2(176,28), Vector2(146,29), Vector2(120,4)]
 # Horizontal repeats, measured in full-resolution texels. The top rail between
 # the corner and the shoulder and the bottom rail between the corners are
-# drawn by repeating whole periods, never by widening the art. 0 = no repeat
-# (the ribbon's top run is one crossing; its slack goes to the title plate).
-const TOP_PERIOD := [60.0, 45.0, 30.0, 28.0, 31.0, 0.0]
-const FOOT_PERIOD := [20.0, 70.0 / 3.0, 24.0, 24.0, 30.0, 142.0]
+# drawn by repeating whole periods, never by widening the art. 0 = no repeat.
+# Plain runs (copper bar, the ribbon's straight bands) take any short period.
+const TOP_PERIOD := [60.0, 45.0, 30.0, 28.0, 31.0, 4.0]
+const FOOT_PERIOD := [20.0, 70.0 / 3.0, 24.0, 24.0, 30.0, 4.0]
 # First repeatable texel of each rail, past the painted corner piece, in source
 # units; 0 = the corner cut itself.
-const TOP_START := [15.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-const FOOT_START := [15.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+const TOP_START := [15.0, 0.0, 0.0, 0.0, 0.0, 43.0]
+# Last repeatable texel of the top rail in source units; 0 = the rail end cut.
+const TOP_END := [0.0, 0.0, 0.0, 0.0, 0.0, 82.5]
+const FOOT_START := [15.0, 0.0, 0.0, 0.0, 0.0, 25.5]
 # Half-width of the motif in the middle of the bottom rail that is never repeated.
-const FOOT_KEEP := [0.0, 10.0, 12.0, 20.0, 20.0, 20.0]
+const FOOT_KEEP := [0.0, 10.0, 12.0, 20.0, 20.0, 41.0]
 var side_sampling := Vector4.ZERO
 # Source start, source end, period and drawn count, all in full-resolution texels.
 var top_fold := Vector4.ZERO
@@ -88,7 +90,8 @@ func layout(tier: int, size: Vector2, title_width: float, title_bottom: float) -
 	# corner, rail and shoulder is drawn at one uniform scale.
 	var top_period: float = TOP_PERIOD[tier] / 2.0
 	_rail_fold_start = maxf(cuts.x, TOP_START[tier])
-	var fold_len := floorf((cuts.y - _rail_fold_start) / top_period) * top_period if top_period > 0 else 0.0
+	var top_end: float = TOP_END[tier] if TOP_END[tier] > 0 else cuts.y
+	var fold_len := floorf((top_end - _rail_fold_start) / top_period) * top_period if top_period > 0 else 0.0
 	var fixed_len := cuts.z - fold_len
 	# One uniform scale for the whole frame, chosen so the bottom rail holds a
 	# whole number of periods between the corners: nothing is widened. The art
