@@ -197,7 +197,9 @@ func _ground_spot(inst: ItemInstance) -> Vector2:
 	var w := maxf(span.x * vp.x, span.y * vp.y)     # 落地会翻到重心最低的朝向（长条躺平），按长边留位
 	var lo := _scale.get_global_rect().end.x + 16.0
 	var hi := lo + w
-	var right_key: Control = _refresh_btn if _refresh_btn != null else _pouch
+	var right_key: Control = _pouch
+	if _refresh_btn != null:
+		right_key = _refresh_btn
 	if right_key != null and right_key.is_inside_tree():
 		hi = right_key.get_global_rect().position.x - 16.0
 	var x := (lo + hi - w) * 0.5 if hi - lo >= w else lo     # 空地够宽就放正中，不够就贴天秤右边
