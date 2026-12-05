@@ -25,7 +25,8 @@ script = ExtResource("3_labor")
 funds = 1200
 items = {
 "hardwood_plank": 1,
-"tanned_leather": 2
+"tanned_leather": 2,
+"thunder_plume": 2
 }
 
 [resource]
