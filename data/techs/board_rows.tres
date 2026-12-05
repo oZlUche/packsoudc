@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/techs/tech_board_size.gd" id="1_o0hrp"]
+[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="2_8clma"]
+[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="3_7agmm"]
+
+[sub_resource type="Resource" id="Resource_3gh3d"]
+script = ExtResource("1_o0hrp")
+rows = 1
+
+[sub_resource type="Resource" id="Resource_ham3k"]
+script = ExtResource("3_7agmm")
+funds = 1500
+items = {
+"rope_coil": 2,
+"tanned_leather": 2
+}
+
+[sub_resource type="Resource" id="Resource_p8hmp"]
+script = ExtResource("3_7agmm")
+funds = 3000
+items = {
+"hardwood_plank": 2,
+"rivet_box": 2,
+"tanned_leather": 3
+}
+
+[resource]
+script = ExtResource("2_8clma")
+id = &"board_rows"
+display_name = "加高背架"
+display_names = {
+"en": "Taller Pack Frame"
+}
+requires = Array[StringName]([&"safe_box"])
+description = "背架加高：角色的背包每级多一行，加在最下面；背包越宽，一行多出的格子越多。"
+descriptions = {
+"en": "A taller pack frame: each level adds a row to your character's pack, at the bottom; the wider the pack, the more cells a row adds."
+}
+effect = SubResource("Resource_3gh3d")
+tiers = Array[ExtResource("3_7agmm")]([SubResource("Resource_ham3k"), SubResource("Resource_p8hmp")])
