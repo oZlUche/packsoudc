@@ -508,7 +508,7 @@ const TEXT := {
 	"tip.lock_bag": {"zh": "，连包扎根", "en": ", roots its bag"},
 	"tip.lock_item": {"zh": "，扎根", "en": ", takes root"},
 	"tip.stage_line": {"zh": "%s：%s%s", "en": "%s: %s%s"},
-	"tip.bonus_pool": {"zh": "　另有 %d 种额外效果，长到时随机得 %d 种", "en": "  %d possible extra effects; gains %d at random on reaching it"},
+	"tip.bonus_pool": {"zh": "　另有 %d 种额外效果，到时随机得 %d 种", "en": "  %d possible extra effects; gains %d at random on reaching it"},
 	"tip.bonus_extra": {"zh": "额外：%s", "en": "Extra: %s"},
 	"tip.none": {"zh": "无", "en": "None"},
 	# ui/widgets/stats_strip.gd

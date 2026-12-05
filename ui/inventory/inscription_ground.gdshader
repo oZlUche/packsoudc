@@ -54,7 +54,7 @@ void fragment() {
 	vec2 local = (point - panel_size + vec2(12., 13. + motif_lift)) / extent + 1.;
 	vec2 edge = smoothstep(vec2(0.), vec2(.15), local) * (1. - smoothstep(vec2(.95), vec2(1.), local));
 	float motif = texture(marks, (tile + clamp(local, vec2(.004), vec2(.996))) / 4.).r * edge.x * edge.y;
-	vec3 ground = mix(paper.rgb, vec3(.73,.65,.52), motif * .28);
+	vec3 ground = mix(paper.rgb, vec3(.73,.65,.52), motif * .2);
 	// Group the painted values into broad, warm pigment bands.
 	float light = dot(art.rgb, vec3(.299, .587, .114));
 	float band = floor(light * 12. + .5) / 12.;
