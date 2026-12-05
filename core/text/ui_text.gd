@@ -402,7 +402,7 @@ const TEXT := {
 	"tip.effect": {"zh": "效果：%s", "en": "Effect: %s"},
 	"tip.broken_feed": {"zh": "（破碎：不再供给）", "en": " (broken: no longer feeds)"},
 	"tip.benched": {"zh": "不参战：这一场不算它（右键可改回）", "en": "Sitting this one out: not counted in this fight (right-click to undo)"},
-	"tip.foot": {"zh": "%s %d　%s %d", "en": "%s %d   %s %d"},
+	"tip.foot": {"zh": "%s %d　%s %d", "en": "%s %d   %s %d"},
 	"tip.set": {"zh": "　套装：%s", "en": "   Set: %s"},
 	"tip.weapon": {"zh": "每 [b]%s[/b] 秒造成 [b]%s[/b] 点%s", "en": "Every [b]%s[/b]s, deals [b]%s[/b] %s"},
 	"tip.weapon_multi": {"zh": "每 [b]%s[/b] 秒攻击 [b]%d[/b] 次，每次造成 [b]%s[/b] 点%s", "en": "Every [b]%s[/b]s, strikes [b]%d[/b] times, each dealing [b]%s[/b] %s"},
@@ -508,7 +508,7 @@ const TEXT := {
 	"tip.lock_bag": {"zh": "，连包扎根", "en": ", roots its bag"},
 	"tip.lock_item": {"zh": "，扎根", "en": ", takes root"},
 	"tip.stage_line": {"zh": "%s：%s%s", "en": "%s: %s%s"},
-	"tip.bonus_pool": {"zh": "　另有 %d 种额外效果，长到时随机得 %d 种", "en": "  %d possible extra effects; gains %d at random on reaching it"},
+	"tip.bonus_pool": {"zh": "　另有 %d 种额外效果，到时随机得 %d 种", "en": "  %d possible extra effects; gains %d at random on reaching it"},
 	"tip.bonus_extra": {"zh": "额外：%s", "en": "Extra: %s"},
 	"tip.none": {"zh": "无", "en": "None"},
 	# ui/widgets/stats_strip.gd
