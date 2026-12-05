@@ -117,10 +117,19 @@ static func give(run: RunState, def: ItemDef, ground: bool = false) -> ItemInsta
 		return null
 	var inst := ItemInstance.create(def)
 	if not ground and run.board != null and run.board.try_add(inst):
+		_announce(run, inst, false)
 		return inst
 	if run.storage != null and run.storage.insert(inst):
+		_announce(run, inst, true)
 		return inst
 	return null
+
+
+## 作者 12-05（「药材感知选了不给道具」）：给的那一件悄悄进了背包，玩家看不出来 —— 告诉界面给了什么、放在哪
+static func _announce(run: RunState, inst: ItemInstance, on_ground: bool) -> void:
+	var lv := LevelModule.of(run)
+	if lv != null:
+		lv.note_gift(inst, on_ground)
 
 
 ## 牌数据里的权重（w0..w4，没写用 [param fallback]）

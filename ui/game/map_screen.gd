@@ -741,6 +741,8 @@ func _adopt() -> void:
 	var lvm := LevelModule.of(_run)
 	if lvm != null:
 		lvm.leveled.connect(func(_lv: int): _maybe_level_pick.call_deferred())     # 372：在地图上升了级（走进更深一环）
+		lvm.gifted.connect(_on_card_gift)     # 作者 12-05：牌给的道具说一声（放进背包 / 放在地上）
+		lvm.picked.connect(_on_card_picked)     # 日神【奇迹】：换了哪件说一声
 	var belt := BeltModule.of(_run)
 	if belt != null:
 		belt.used.connect(func(sid: StringName):     # 大地之神【穿行】：备好了就把 3 个点距离之内的点标出来
@@ -1589,6 +1591,28 @@ func _drop_level_pick() -> void:
 	_refresh_hud()
 	_maybe_dig.call_deferred()     # 大地之神【发掘】：选完牌当场搜一次
 	_maybe_coach.call_deferred()     # 388：选完（或收起）才轮到地图讲解
+
+
+## 神的牌当场给的一件道具：告示卷写名字和放在哪（背包放不下在地上）
+func _on_card_gift(inst: ItemInstance, on_ground: bool) -> void:
+	if inst == null or inst.def == null:
+		return
+	var text := UiText.t("notice.card_gift_ground" if on_ground else "notice.card_gift") % Names.of(inst.def)
+	_say(text)
+	_hud_host.notice(text, false)
+
+
+## 日神【奇迹】把背包里一件素材换成了高一档的：告示卷写换成了什么
+func _on_card_picked(cid: StringName) -> void:
+	var lv := LevelModule.of(_run)
+	if lv == null or String(lv.rules().card(cid).get("oneshot", "")) != String(LevelRules.ONESHOT_MIRACLE):
+		return
+	var m: Dictionary = lv.god_state.get("miracle_last", {})
+	var a := _run.items.get_def(StringName(String(m.get("from", ""))))
+	var b := _run.items.get_def(StringName(String(m.get("to", ""))))
+	var text := UiText.t("notice.miracle_none") if a == null or b == null else UiText.t("notice.miracle") % [Names.of(a), Names.of(b)]
+	_say(text)
+	_hud_host.notice(text, false)
 
 
 ## 大地之神【发掘】欠着搜索：地图上空下来（没有选牌窗、讲解、弹窗压着）就开搜索屏
