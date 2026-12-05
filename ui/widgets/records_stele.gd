@@ -57,9 +57,9 @@ const ROWS := [["escape", "extractions", "records.medal_extract"], ["core", "bos
 const TIERS := ["bronze", "silver", "gold", "gilded", "laurel"]
 
 var _funds: CoinLabel
-## 碑额：仓库总价值（整数）；写法跟设置（[member GameSettings.stele_roman]），没设置时默认罗马
+## 碑额：仓库总价值（整数）；写法跟设置（[member GameSettings.stele_roman]），没设置时默认阿拉伯（作者 12-05）
 var _worth := 0
-var _roman := true
+var _roman := false
 var _flow: GameFlow = null
 ## 每行 {count, tier（0 = 还没到铜）, next（下一阶门槛，-1 = 到顶或不分阶）, kind, label}
 var _rows: Array[Dictionary] = []
@@ -74,7 +74,7 @@ func setup(flow: GameFlow) -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS     # 圆牌那几行悬停说下一阶还差几次
 	_worth = m.warehouse_value()
 	_flow = flow
-	_roman = flow.settings.stele_roman if flow.settings != null else true
+	_roman = flow.settings.stele_roman if flow.settings != null else false
 	var tiers: Dictionary = m.rules.medal_tiers if m.rules != null else {}
 	_rows.clear()
 	for spec in ROWS:
@@ -152,6 +152,7 @@ func toggle_numerals() -> void:
 	_roman = not _roman
 	if _flow != null and _flow.settings != null:
 		_flow.settings.stele_roman = _roman
+		_flow.settings.stele_numeral_picked = true
 		_flow.save_settings()
 	queue_redraw()
 
