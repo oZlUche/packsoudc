@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_4gxl0"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_qw4fj"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_7uwvi"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_nhubl"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_h3ji6"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_v2t16"]
+
+[sub_resource type="Resource" id="Resource_a3sg5"]
+script = ExtResource("6_v2t16")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 1), Vector2i(2, 1)])
+
+[resource]
+script = ExtResource("5_h3ji6")
+id = &"golden_laurel"
+display_name = "黄金桂冠"
+display_names = {
+"en": "Golden Laurel"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_a3sg5")
+rarity = 4
+value = 1600
+tags = Array[StringName]([&"valuable", &"crafted", &"treasure"])
+material = "metal"
