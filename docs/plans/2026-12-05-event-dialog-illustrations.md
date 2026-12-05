@@ -159,3 +159,8 @@ GPT 每次推送后在这个分支的 PR 下面留一条评论，写清楚交了
 | 2026-12-05 | 本行所在提交 | search 第三版 | 保留第二版镜头，补回条石接缝、缺角、草簇与硬边投影，三枚铜币错落散放。 |
 | 2026-12-05 | 本行所在提交 | search 第四版 | 依 §0b 局部改绘两堆塌落方石与后墙错缝条石，按 640×672 检查。 |
 | 2026-12-05 | 本行所在提交 | search_done、search_encounter、search_destroyed、extract、shop、hunter_stalker、hunter_warden、briefing | 批次 1 八张，1280×1344 不透明 sRGB PNG，待实机叠印复核。 |
+| 2026-12-05 | 本行所在提交 | search_destroyed | 蛮兵 brute，战锤，干涸方池。 |
+| 2026-12-05 | 本行所在提交 | hunter_stalker | 刺客 assassin，蒙面兜帽、双短刀，塌顶柱廊街。 |
+| 2026-12-05 | 本行所在提交 | hunter_warden | 看守 warden，护颊铜盔、圆盾与短剑，墓道与伞松。 |
+| 2026-12-05 | 本行所在提交 | extract | 军团接应员，保留人物与小车，塌口外改成田野、土路与远处车队。 |
+| 2026-12-05 | 本行所在提交 | briefing | 军团百夫长 centurion，帐外改为营帐、军旗与木栅栏。 |
