@@ -31,9 +31,15 @@ const TERM_SEC := 0.25
 const RECIPE_BRIDGE_PX := 16.0
 const AWAY_SEC := 0.4
 const MAX_DEPTH := 3
-## 钉住进度线：2 px 黄铜色
-const RING_WIDTH := 2.0
-const RING_COLOR := Color("d4a84f")
+## 钉住进度线（作者 12-05 选 A：2 px 黄铜线压在铜框、金框上看不出）：米白亮芯 + 外面一圈暗边 + 线头一个光点
+const RING_WIDTH := 3.5
+const RING_COLOR := Color("fff2c8")
+const RING_HALO_WIDTH := 8.0
+const RING_HALO_COLOR := Color(0.08, 0.05, 0.03, 0.8)
+const RING_HEAD_RADIUS := 5.0
+const RING_HEAD_COLOR := Color("fffbe8")
+const RING_GLOW_RADIUS := 9.0
+const RING_GLOW_COLOR := Color(1.0, 0.85, 0.45, 0.35)
 ## 收藏丝带以铭牌下缘为纵向原点，旗面与点击区共用边框挂点。
 ## 放下的长度：没收藏 15、停上去 19、收藏了 46（拉下时过头到 50 弹回）；金星 22，中心在丝带底往上 21；名字行右边让 48
 const FAV_HIT_WIDTH := 44.0
@@ -610,8 +616,7 @@ class TipWindow extends PanelContainer:
 			var p := HoverTip.pin_progress(dwell)
 			if p > 0.0:
 				var points := HoverTip.path_progress(frame.outline, p) if shaped else HoverTip.ring_points(r, p)
-				if points.size() > 1:
-					draw_polyline(points, HoverTip.RING_COLOR, HoverTip.RING_WIDTH)
+				HoverTip.draw_pin_line(self, points)
 		if fav >= 0:
 			_draw_fav()
 
@@ -1553,6 +1558,17 @@ func _place_child(w: TipWindow, parent: TipWindow) -> void:
 
 
 ## 钉住进度线：从左上角起沿 [param r] 的外框顺时针走 [param p]（0..1）那么长 —— 上边、右边、下边、左边依次
+## 画钉住进度线：先暗边再亮芯，线头加光点；任何边框、背景上都看得清
+static func draw_pin_line(ci: CanvasItem, points: PackedVector2Array) -> void:
+	if points.size() < 2:
+		return
+	ci.draw_polyline(points, RING_HALO_COLOR, RING_HALO_WIDTH)
+	ci.draw_polyline(points, RING_COLOR, RING_WIDTH)
+	var head: Vector2 = points[points.size() - 1]
+	ci.draw_circle(head, RING_GLOW_RADIUS, RING_GLOW_COLOR)
+	ci.draw_circle(head, RING_HEAD_RADIUS, RING_HEAD_COLOR)
+
+
 static func ring_points(r: Rect2, p: float) -> PackedVector2Array:
 	var corners := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position])
 	return path_progress(corners, p)
