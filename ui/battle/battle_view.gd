@@ -30,6 +30,8 @@ signal log_toggled(open: bool)
 ## 平衡检测方案 §8.1：玩家跳到底 / 拖了时间轴（观看记录用；[method seek] 里重放那一遍不算播放）
 signal skipped
 signal seeked(t: float)
+## 433：伤害统计变了（喂进一条我方造成的伤害、或者从头重放清零了）
+signal meter_changed
 
 const SPEEDS := GameSettings.BATTLE_SPEEDS
 ## 167：倍速的罗马数字（悬浮窗写它；不写阿拉伯数字）
@@ -121,6 +123,8 @@ var ended_by_jump := false
 var _resume_after_hold := false
 ## 166 补充二：宿主登记的教程目标（id → 控件）
 var _coach_extra: Dictionary = {}
+## 433：我方造成的伤害按道具 / 反应 / 技能效果记账，跟着回放走（跳转 = 从头重放，账也从头记）
+var meter: DamageMeter = DamageMeter.create(0)
 
 
 func _ready() -> void:
@@ -140,6 +144,8 @@ func play(result: BattleResult, names: Array = []) -> void:
 		_names = [str(names[0]), str(names[1])]
 	_cursor = 0
 	_now = 0.0
+	meter.reset()
+	meter_changed.emit()
 	ended_by_jump = false
 	_playing = not _held
 	if _held:
@@ -720,6 +726,8 @@ func _popup_scale() -> float:
 
 #region 事件 → 画面
 func _apply(e: BattleEvent) -> void:
+	if meter.feed(e):
+		meter_changed.emit()
 	match e.name:
 		BattleEvent.BATTLE_START:
 			_sfx(&"battle.start")     # 206 补一：开场号角

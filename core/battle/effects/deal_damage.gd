@@ -97,6 +97,7 @@ func deal(ctx: RuleContext, type: StringName, extra_raw: int, mult: int = StatMa
 		var packet := DamagePacket.create(type, dmg, victim, ctx.owner.side, ctx.source_uid(), route_of(ctx, direct_override), penetration)
 		packet.crit = crit
 		packet.pure = pure
+		packet.origin = origin_of(ctx)     # 433
 		DamageResolver.resolve(ctx.battle, packet)
 		if not packet.cancelled:
 			landed = true

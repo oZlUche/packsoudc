@@ -677,6 +677,16 @@ const TEXT := {
 	# ui/game/battle_screen.gd
 	"battle.me": {"zh": "我", "en": "You"},
 	"battle.immune": {"zh": "免疫", "en": "Immune"},     # 426：元素之躯免疫的那一下飘的字
+	# 433：局内伤害统计悬浮窗
+	"meter.title": {"zh": "伤害统计", "en": "Damage"},
+	"meter.dps": {"zh": "每秒 %s", "en": "%s/s"},
+	"meter.item": {"zh": "道具", "en": "Items"},
+	"meter.reaction": {"zh": "元素反应", "en": "Reactions"},
+	"meter.effect": {"zh": "技能效果", "en": "Effects"},
+	"meter.empty": {"zh": "还没有造成伤害", "en": "No damage yet"},
+	"meter.fx_other": {"zh": "其他效果", "en": "Other effects"},
+	"meter.fx.ReflectDamage": {"zh": "反伤", "en": "Reflect"},
+	"meter.fold": {"zh": "收起 / 展开；拖动标题挪位置", "en": "Fold / unfold; drag the title to move"},
 	"battle.continue": {"zh": "继续", "en": "Continue"},
 	# core/battle/battle_narrator.gd（272 战记；%s 处是已上色的名字 / 数字）
 	"log.time": {"zh": "%.1fs", "en": "%.1fs"},

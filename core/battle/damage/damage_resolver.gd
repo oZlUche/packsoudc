@@ -249,6 +249,8 @@ static func _notify(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef)
 		payload["penetration"] = true     # 309：穿透（跳过了护甲），战记照写
 	if packet.cancelled:
 		payload["cancelled"] = true     # 175 补充五：被取消的一下（「造成伤害后施加」不认它，[member DamageTrigger.landed_only]）
+	if packet.origin != "":
+		payload["origin"] = packet.origin     # 433：伤害统计按它分到状态 / 神牌 / 其他效果
 	if packet.element_immune:
 		payload["immune"] = true     # 426：元素之躯免疫的（战斗画面飘「免疫」）
 	ctx.emit(BattleEvent.DAMAGE, packet.victim_side(), payload)
@@ -258,6 +260,8 @@ static func _notify(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef)
 static func deal(
 	ctx: BattleContext, victim: CombatantRuntime, raw: int,
 	type: StringName = DamageTypes.PHYSICAL,
-	source_side: int = -1, source_uid: int = 0, route: int = DamagePacket.Route.EFFECT
+	source_side: int = -1, source_uid: int = 0, route: int = DamagePacket.Route.EFFECT, origin: String = ""
 ) -> int:
-	return resolve(ctx, DamagePacket.create(type, raw, victim, source_side, source_uid, route))
+	var p := DamagePacket.create(type, raw, victim, source_side, source_uid, route)
+	p.origin = origin
+	return resolve(ctx, p)

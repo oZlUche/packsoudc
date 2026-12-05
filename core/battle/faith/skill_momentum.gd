@@ -266,6 +266,7 @@ func _on_reset(ctx: RuleContext, n: int, uid: int) -> void:
 		if foe != null and not foe.dead and raw > 0:
 			var p := DamagePacket.create(DamageTypes.PHYSICAL, raw, foe, me.side, 0, DamagePacket.Route.EFFECT)
 			p.pure = true
+			p.origin = "card:god_skill_clumsy"     # 433
 			DamageResolver.resolve(ctx.battle, p)
 		if clumsy_refire:
 			_refire(ctx, uid)
@@ -382,7 +383,7 @@ func _after(ctx: RuleContext, e: BattleEvent) -> void:
 			var raw := StatMath.mul(e.get_int(&"raw"), StatMath.from_float(soft_pct / 100.0))
 			if foe2 != null and not foe2.dead and raw > 0:
 				ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": MECHANIC, "key": "skill_soft", "count": 1})
-				DamageResolver.deal(ctx.battle, foe2, raw, DamageTypes.PHYSICAL, me.side, 0, DamagePacket.Route.EFFECT)     # 作者 11-28 / 411：途径是效果，不吃格挡
+				DamageResolver.deal(ctx.battle, foe2, raw, DamageTypes.PHYSICAL, me.side, 0, DamagePacket.Route.EFFECT, "card:god_skill_soft")     # 作者 11-28 / 411：途径是效果，不吃格挡
 #endregion
 
 
