@@ -7,14 +7,31 @@ uniform sampler2D interiors : filter_linear, repeat_disable;
 uniform vec2 mask_origin;
 uniform vec4 side_sampling;
 uniform float repeat_length;
+// Horizontal repeats: source start, source end, period, drawn count (texels).
+uniform vec4 top_fold;
+uniform vec4 foot_fold;
 varying vec2 point;
 
 void vertex() {
 	point = VERTEX;
 }
 
+float fold(float p, vec4 s) {
+	if (s.w > 0. && p > s.x && p < s.y) {
+		return s.x + mod((p - s.x) / (s.y - s.x) * s.w * s.z, s.z);
+	}
+	return p;
+}
+
 void fragment() {
 	vec2 pixel = UV / TEXTURE_PIXEL_SIZE;
+	// Rails repeat whole periods sideways; each side folds its own art.
+	vec4 rails = pixel.y < side_sampling.x ? top_fold : (pixel.y >= side_sampling.y ? foot_fold : vec4(0.));
+	if (rails.w > 0.) {
+		float width = 1. / TEXTURE_PIXEL_SIZE.x;
+		pixel.x = fold(pixel.x, rails);
+		pixel.x = width - fold(width - pixel.x, rails);
+	}
 	float first = side_sampling.x;
 	float last = side_sampling.y;
 	float added = side_sampling.w;

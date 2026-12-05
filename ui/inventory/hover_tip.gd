@@ -635,6 +635,8 @@ class TipWindow extends PanelContainer:
 		ground_material.set_shader_parameter("panel_size", size)
 		ground_material.set_shader_parameter("side_sampling", frame.side_sampling)
 		ground_material.set_shader_parameter("repeat_length", frame.SIDE_REPEAT[frame_rarity].y)
+		ground_material.set_shader_parameter("top_fold", frame.top_fold)
+		ground_material.set_shader_parameter("foot_fold", frame.foot_fold)
 		ground_material.set_shader_parameter("mask_origin", Vector2(frame_rarity % 3 * 724, floori(frame_rarity / 3.0) * 486))
 		frame.draw(painting)
 
@@ -646,6 +648,23 @@ class TipWindow extends PanelContainer:
 			_frame_layout_key = key
 			_frame_title_bottom = bottom
 			frame.layout(frame_rarity, size, title_width, bottom)
+
+	## Grow the window by less than one side-rail period so the rails end on a
+	## whole period instead of being stretched to fit.
+	func snap_frame_height() -> void:
+		var h := 0.0
+		if item_mode and frame_rarity >= 0:
+			var base := get_minimum_size()
+			var title_width := float(nameplate.get_content_width()) if title_inset.visible else 0.0
+			var bottom := col.position.y + title_inset.position.y + title_inset.size.y
+			frame.layout(frame_rarity, Vector2(maxf(size.x, base.x), base.y), title_width, bottom)
+			_frame_layout_key = Vector4(-1, -1, -1, -1)
+			h = base.y + frame.height_slack
+		if absf(custom_minimum_size.y - h) > 0.01:
+			custom_minimum_size.y = h
+			reset_size()
+		# The measuring layout above replaced the mesh: draw again at the real size.
+		queue_redraw()
 
 	func _has_point(point: Vector2) -> bool:
 		if not Rect2(Vector2.ZERO, size).has_point(point):
@@ -1073,6 +1092,7 @@ func _refit() -> void:
 	var at := _panel.position
 	_shrink_to_text()
 	_panel.reset_size()
+	_panel.snap_frame_height()
 	if _panel.pinned:
 		_panel.position = at
 		if _panel.honor_box.visible:
@@ -1083,6 +1103,7 @@ func _refit() -> void:
 				_panel.body.scroll_active = true
 				_panel.body.custom_minimum_size.y = available
 				_panel.reset_size()
+				_panel.snap_frame_height()
 			var top := -global_position.y
 			_panel.position.y = clampf(at.y, top, maxf(top, top + get_viewport_rect().size.y - _panel.size.y))
 	else:

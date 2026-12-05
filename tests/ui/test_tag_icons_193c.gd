@@ -16,7 +16,8 @@ static func run_icon_row(t: TestCase) -> void:
 	var full := ItemTooltip.describe_full(blade)
 	var head := String(full["head"])
 	var lines := head.split("\n")
-	t.check(lines.size() == 3 and lines[1].contains(ItemTooltip.rarity_name(blade.rarity())) and lines[2].contains("[img=%d]" % ItemTooltip.TAG_ICON_SIZE), "名字、稀有度、标签依次分行")
+	# 作者 12-04 选 B：稀有度缩回副行小字，和标签同一行
+	t.check(lines.size() == 2 and lines[1].contains(ItemTooltip.rarity_name(blade.rarity())) and lines[1].contains("[img=%d]" % ItemTooltip.TAG_ICON_SIZE), "名字一行，稀有度和标签同在副行")
 	t.check(not head.contains(" · "), "不再用「 · 」隔开")
 	var terms: Dictionary = full["terms"]
 	t.check(terms.has("tag:weapon") and terms.has("tag:bleed"), "图标各有一条词条")

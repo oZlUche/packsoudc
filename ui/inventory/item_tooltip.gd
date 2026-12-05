@@ -14,7 +14,6 @@ extends RefCounted
 const RARITY_NAMES := ["普通", "优良", "稀有", "史诗", "传说", "神话"]
 ## 物品提示的基础字号：标题、分类、背景说明、效果与辅助读数。
 const NAME_SIZE := 24
-const RARITY_SIZE := 24
 const SUB_SIZE := 18
 const DESC_SIZE := 16
 const BODY_SIZE := 20
@@ -158,7 +157,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		name_line += " " + quality_marks(inst.quality())
 	# 250（作者定）：类别 → 属性 → 本源 → 归属，每轴最多列一个（按道具里写的先后取第一个），内部标签不列（107 后续）
 	var listed: Array = TagRegistry.first_per_category(def.tags)
-	var sub := UiTheme.outline("[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [RARITY_SIZE, rarity_style, rarity_name(rarity)])
+	var sub := UiTheme.outline("[b][color=%s]%s[/color][/b]" % [rarity_style, rarity_name(rarity)])     # 作者 12-05 选 B：稀有度缩回副行字号，和标签同一行
 	if inst != null and inst.is_locked_by_player() and not inst.is_stone():     # 419：基石不写「已锁定」，写「基石」字样
 		sub += " · " + UiText.t("tip.locked")     # 230：副行末尾「· 已锁定」
 	if role != &"":
@@ -167,7 +166,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		sub += "  " + role_chip(EarthHeaven.STONE)
 	var rank_line := "[font_size=%d]%s[/font_size]" % [SUB_SIZE, sub]
 	var tags_line := "[font_size=%d]%s[/font_size]" % [SUB_SIZE, tag_icons(listed)] if not listed.is_empty() else ""
-	var metadata_line := rank_line + ("\n" + tags_line if not tags_line.is_empty() else "")
+	var metadata_line := rank_line + ("  " + tags_line if not tags_line.is_empty() else "")
 	var text_tags := listed.filter(func(t): return TagRegistry.icon_path(StringName(String(t))) == "")
 	var desc := Names.description_of(def)     # 104：说明里的 {字段} 按这件道具自己的字段填
 	# --- 正文
@@ -407,7 +406,9 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		recipe_title = "[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [SUB_SIZE, POT_TITLE, UiText.t("tip.fuses_to")]
 	var headline := ""
 	if fight_values.has("dps"):
-		var color := "@%s%s" % [TextTemplate.DAMAGE_STYLE, String(fight_values.get("type", DamageTypes.PHYSICAL))]
+		# 作者 12-05 选 A：右上大字跟伤害类型走 —— 元素用元素色，物理用中性亮字（物理色偏红，像负面读数）
+		var dtype := String(fight_values.get("type", DamageTypes.PHYSICAL))
+		var color := "@tip_fg" if dtype == String(DamageTypes.PHYSICAL) else "@%s%s" % [TextTemplate.DAMAGE_STYLE, dtype]
 		headline = "[right][font_size=38]%s[/font_size]\n[font_size=%d][color=@tip_meta]%s[/color][/font_size][/right]" % [_fight_val(String.num(float(fight_values.dps), 1), "", color), SUB_SIZE - 2, UiText.t("tip.f_dps")]
 	var text := head + ("\n" + headline if headline != "" else "") + "\n" + (String(honor.heading) + "\n" if not honor.is_empty() else "") + (fight_head + "\n" + fight_bb + "\n" if fight_bb != "" else "") + (pot_head + "\n" + pot + "\n" if pot != "" else "") + (body + "\n" if body != "" else "") + (faith_title + "\n" + faith + "\n" if faith != "" else "") + (recipe_title + "\n" + recipes + "\n" if recipes != "" else "") + (source + "\n" if source != "" else "") + foot + (UiText.t("tip.set") % set_name if set_name != "" else "")
 	return {"ground": preload("res://ui/inventory/tooltip_ground.gd").category(def), "rarity": rarity, "nameplate": name_line, "headline": headline, "rank_line": rank_line, "tags_line": Glossary.mark_rich(tags_line, found), "source": source, "head": head, "honor": honor, "fight_title": fight_head, "fight": fight_bb, "pinned_fight": pinned_fight, "pot_title": pot_head, "pot": pot, "body": body, "faith_title": faith_title, "faith": faith, "recipe_title": recipe_title, "recipes": recipes, "foot": foot, "set": set_name, "text": text, "terms": terms}
@@ -635,9 +636,7 @@ static func fight_rows(fs: Dictionary, base: Dictionary = {}) -> Array:
 	if fs.has("crit"):
 		var crit := float(fs.crit)
 		rows.append([_fight_key("res://assets/ui/effects/axis_crit_damage_pos.png", "axis.what_crit_damage"), _fight_val(_num(crit) + "%") + _split_value(crit, float(base.get("crit", crit)), 1, "%")])
-	if base.has("dps") and not _split_value(float(fs.get("dps", 0)), float(base.dps)).is_empty():
-		var dps := float(fs.dps)
-		rows.append([_fight_key(FIGHT_ICONS["dps"], "tip.f_dps"), "[font_size=%d]%s[/font_size]" % [BODY_SIZE + 2, _fight_val(String.num(dps, 1), "", dcol)] + _split_value(dps, float(base.get("dps", dps)))])
+	# 作者 12-05 选 A：每秒伤害只在右上角写一次，战斗表里不再重复
 	return rows
 
 

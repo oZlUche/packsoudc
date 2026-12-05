@@ -29,10 +29,33 @@ const FOOT_HEIGHT := [15, 18, 25, 19, 26, 27]
 const FLAG_SEATS := [Vector2(7, 24), Vector2(9, 24), Vector2(9, 28),
 	Vector2(13, 29), Vector2(13, 33), Vector2(12, 25)]
 # Matching start/end cross-sections on the side rails, measured in source texels.
-const SIDE_REPEAT := [Vector2(160,15), Vector2(100,73), Vector2(274,29),
+const SIDE_REPEAT := [Vector2(160,15), Vector2(100,24.5), Vector2(274,29),
 	Vector2(176,28), Vector2(146,29), Vector2(108,84)]
+# Horizontal repeats, measured in full-resolution texels. The top rail between
+# the corner and the shoulder and the bottom rail between the corners are
+# drawn by repeating whole periods, never by widening the art. 0 = no repeat
+# (the ribbon's top run is one crossing; its slack goes to the title plate).
+const TOP_PERIOD := [60.0, 45.0, 30.0, 28.0, 31.0, 0.0]
+const FOOT_PERIOD := [20.0, 70.0 / 3.0, 24.0, 24.0, 30.0, 142.0]
+# First repeatable texel of each rail, past the painted corner piece, in source
+# units; 0 = the corner cut itself.
+const TOP_START := [15.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+const FOOT_START := [15.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+# Half-width of the motif in the middle of the bottom rail that is never repeated.
+const FOOT_KEEP := [0.0, 10.0, 12.0, 20.0, 20.0, 20.0]
 var side_sampling := Vector4.ZERO
+# Source start, source end, period and drawn count, all in full-resolution texels.
+var top_fold := Vector4.ZERO
+var foot_fold := Vector4.ZERO
+var _rail_fold_start := 0.0
+var _rail_fold_end := 0.0
+var _foot_fold_start := 0.0
+var _foot_fold_end := 0.0
+var _rail_start_target := 0.0
+var _foot_start_target := 0.0
 var flag_seat := Vector2.ZERO
+## Extra window height (px) that makes the side rails a whole number of periods.
+var height_slack := 0.0
 static var silhouettes := {}
 var texture: Texture2D
 var source_x: PackedFloat32Array
@@ -47,6 +70,8 @@ var _uv_columns := PackedFloat32Array()
 var _vertices := PackedVector2Array()
 var _uvs := PackedVector2Array()
 var _indices := PackedInt32Array()
+var _rail_target := 0.0
+var _foot_target := 0.0
 
 
 func layout(tier: int, size: Vector2, title_width: float, title_bottom: float) -> void:
@@ -59,22 +84,59 @@ func layout(tier: int, size: Vector2, title_width: float, title_bottom: float) -
 	var face := clampf(title_width / 2 + TITLE_PADDING, 6, size.x / 2 - 12)
 	var free := size.x / 2 - face
 	var bend := minf(12 + header * 0.32, free * 0.38)
-	var scale := minf(1.0, (free - bend - 2) / (cuts.x + cuts.z - cuts.y))
+	# Whole top-rail periods that may be repeated or dropped; the rest of the
+	# corner, rail and shoulder is drawn at one uniform scale.
+	var top_period: float = TOP_PERIOD[tier] / 2.0
+	_rail_fold_start = maxf(cuts.x, TOP_START[tier])
+	var fold_len := floorf((cuts.y - _rail_fold_start) / top_period) * top_period if top_period > 0 else 0.0
+	var fixed_len := cuts.z - fold_len
+	# One uniform scale for the whole frame, chosen so the bottom rail holds a
+	# whole number of periods between the corners: nothing is widened. The art
+	# is never drawn larger than painted, and shrinks by less than one period.
+	var fit := (free - bend - 2) / fixed_len
+	var foot_period: float = FOOT_PERIOD[tier] / 2.0
+	var half_src := extent.x / 2
+	_foot_fold_start = maxf(cuts.x, FOOT_START[tier])
+	var foot_len := floorf((half_src - _foot_fold_start - FOOT_KEEP[tier] / 2.0) / foot_period) * foot_period
+	_foot_fold_end = _foot_fold_start + foot_len
+	var fixed_foot := _foot_fold_start + half_src - _foot_fold_end
+	var scale := minf(1.0, fit)
+	var foot_count := 0
+	if foot_len > 0:
+		foot_count = maxi(1, ceili((size.x / 2 / scale - fixed_foot) / foot_period - 0.001))
+		while size.x / 2 / (fixed_foot + foot_count * foot_period) > fit and foot_count < 1000:
+			foot_count += 1
+		scale = size.x / 2 / (fixed_foot + foot_count * foot_period)
+	var spare := maxf(0.0, free - bend - fixed_len * scale)
+	var repeats := floori(spare / (top_period * scale)) if top_period > 0 else 0
 	var seat: Vector2 = FLAG_SEATS[tier]
 	var corner := cuts.x * scale
+	_rail_start_target = _rail_fold_start * scale
+	var rail_end := _rail_start_target + repeats * top_period * scale
+	var join := rail_end + (cuts.y - _rail_fold_start - fold_len) * scale
 	var shoulder := (cuts.z - cuts.y) * scale
-	var join := size.x / 2 - face - bend - shoulder
+	_rail_fold_end = _rail_fold_start + fold_len
+	top_fold = Vector4(_rail_fold_start * 2, _rail_fold_end * 2, TOP_PERIOD[tier], repeats if fold_len > 0 else 0)
 	source_x = _mirrored(extent.x, cuts.x, cuts.y, cuts.z)
+	# Whatever whole periods cannot fill widens the plain title plate instead.
 	target_x = _mirrored(size.x, corner, join, join + shoulder + bend)
+	_rail_target = rail_end
 	var clear: Vector2 = FACE_Y[tier]
 	source_y = PackedFloat32Array([0, clear.x, clear.y, cuts.w, extent.y - FOOT_HEIGHT[tier], extent.y])
-	target_y = PackedFloat32Array([0, RAIL_HEIGHT, header - RAIL_HEIGHT, header, size.y - FOOT_HEIGHT[tier], size.y])
+	target_y = PackedFloat32Array([0, clear.x * scale, header - (cuts.w - clear.y) * scale, header, size.y - FOOT_HEIGHT[tier] * scale, size.y])
+	# Bottom rail: repeat whole periods between the corners, keep the middle motif.
+	_foot_start_target = _foot_fold_start * scale
+	_foot_target = size.x / 2 - (half_src - _foot_fold_end) * scale
+	foot_fold = Vector4(_foot_fold_start * 2, _foot_fold_end * 2, FOOT_PERIOD[tier], foot_count if foot_len > 0 else 0)
 	var outer_top := (header - cuts.w * scale) * 0.5
 	var repeat: Vector2 = SIDE_REPEAT[tier]
 	var body_start := source_y[3] * 2
 	var body_end := source_y[4] * 2
-	var drawn_span := (target_y[4] - outer_top - cuts.w * scale) * 2
-	var count := roundi((drawn_span - (body_end - body_start)) / repeat.y)
+	var drawn_span := (target_y[4] - outer_top - cuts.w * scale) * 2 / scale
+	var exact := (drawn_span - (body_end - body_start)) / repeat.y
+	var count := roundi(exact)
+	# Height the window still needs so the side rails end on a whole period.
+	height_slack = (ceilf(exact - 0.001) - exact) * repeat.y * scale / 2
 	count = maxi(count, -floori((body_end - body_start - 1) / repeat.y))
 	side_sampling = Vector4(body_start, body_end, repeat.x, repeat.y * count)
 	flag_seat = Vector2(size.x - seat.x * scale, outer_top + seat.y * scale)
@@ -124,12 +186,28 @@ func _build_mesh(extent: Vector2, outer_top: float, scale: float, bend: float) -
 	var steps := maxi(4, ceili(bend / 2))
 	for step in range(1, steps + 1):
 		half_columns.append(lerpf(source_x[3], bend_uv_end, float(step) / steps))
+	# The ends of the repeated rails need their own columns.
+	for extra in [_rail_fold_start, _rail_fold_end, _foot_fold_start, _foot_fold_end]:
+		if extra > source_x[1] and extra < half_uv and not half_columns.has(extra):
+			half_columns.append(extra)
+	half_columns.sort()
 	_uv_columns.append_array(half_columns)
 	for i in range(half_columns.size() - 1, -1, -1):
 		_uv_columns.append(extent.x - half_columns[i])
 
 	var left_src := PackedFloat32Array([0, source_x[1], source_x[2], source_x[3], bend_uv_end, half_uv])
 	var left_dst := PackedFloat32Array([0, target_x[1], target_x[2], shoulder_end, target_x[3], target_x[7] / 2])
+	if _rail_fold_end > _rail_fold_start:
+		left_src.insert(2, _rail_fold_end)
+		left_dst.insert(2, _rail_target)
+		if _rail_fold_start > source_x[1]:
+			left_src.insert(2, _rail_fold_start)
+			left_dst.insert(2, _rail_start_target)
+	var foot_src := PackedFloat32Array([0, source_x[1], _foot_fold_start, _foot_fold_end, half_uv])
+	var foot_dst := PackedFloat32Array([0, target_x[1], _foot_start_target, _foot_target, target_x[7] / 2])
+	if _foot_fold_start <= source_x[1]:
+		foot_src.remove_at(2)
+		foot_dst.remove_at(2)
 	for column in _uv_columns.size():
 		var u := _uv_columns[column]
 		var left := minf(u, extent.x - u)
@@ -138,7 +216,7 @@ func _build_mesh(extent: Vector2, outer_top: float, scale: float, bend: float) -
 		# Cubic Hermite curve with horizontal tangents at both ends.
 		var blend := t * t * (3 - 2 * t)
 		var slope := 6 * t * (1 - t) / bend
-		var body_x := remap(left, source_x[1], half_uv, target_x[1], left_dst[-1]) if left > source_x[1] else x
+		var body_x := _map(left, foot_src, foot_dst) if left > source_x[1] else x
 		if u > half_uv:
 			x = target_x[7] - x
 			body_x = target_x[7] - body_x
@@ -148,8 +226,8 @@ func _build_mesh(extent: Vector2, outer_top: float, scale: float, bend: float) -
 		var lower := lerpf(lower_inner, target_y[2], blend)
 		# Correct the vertical cross section for the tangent so a sloping
 		# strip keeps its apparent thickness measured across the curve.
-		var top_depth := lerpf(source_y[1] * scale, RAIL_HEIGHT, blend) * Vector2(1, slope * (target_y[1] - top_inner)).length()
-		var lower_depth := lerpf((source_y[3] - source_y[2]) * scale, RAIL_HEIGHT, blend) * Vector2(1, slope * (target_y[2] - lower_inner)).length()
+		var top_depth := source_y[1] * scale * Vector2(1, slope * (target_y[1] - top_inner)).length()
+		var lower_depth := (source_y[3] - source_y[2]) * scale * Vector2(1, slope * (target_y[2] - lower_inner)).length()
 		var heights := PackedFloat32Array([top - top_depth, top, lower, lower + lower_depth, target_y[4], target_y[5]])
 		for row in source_y.size():
 			_vertices.append(Vector2(x if row <= HEADER_END else body_x, heights[row]))
