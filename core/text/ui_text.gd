@@ -1595,6 +1595,7 @@ const TEXT := {
 	# —— 221 F5a：shop ——
 	"shop.sell_hint": {"zh": "这里只收%s；带回基地能卖%s", "en": "Only %s here; take it back to base to get %s"},
 	"shop.leave": {"zh": "离开", "en": "Leave"},
+	"shop.leave_tip": {"zh": "离开；桌上没成交的各回各家（Esc）", "en": "Leave; anything on the table that wasn't traded goes back where it came from (Esc)"},
 	"shop.deal": {"zh": "成交", "en": "Deal"},     # 290 天秤座
 	"shop.take": {"zh": "拿上秤", "en": "Take"},
 	"shop.offer": {"zh": "放上秤", "en": "Offer"},
