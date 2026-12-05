@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_o6753"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_bgko2"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_2155e"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_rrqsp"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_xuao3"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_bky8d"]
+
+[sub_resource type="Resource" id="Resource_61w81"]
+script = ExtResource("6_bky8d")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("5_xuao3")
+id = &"star_astrolabe"
+display_name = "星盘"
+display_names = {
+"en": "Star Astrolabe"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_61w81")
+rarity = 5
+value = 2800
+tags = Array[StringName]([&"valuable", &"crafted", &"treasure"])
+material = "metal"

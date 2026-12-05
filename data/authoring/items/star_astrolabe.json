@@ -1,0 +1,23 @@
+{
+  "id": "star_astrolabe",
+  "display_name": "星盘",
+  "display_names": {
+    "en": "Star Astrolabe"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 5,
+  "value": 2800,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}
