@@ -404,6 +404,11 @@ func has_pending_arrival() -> bool:
 	return travel != null and travel.is_holding()
 
 
+## 作者 12-05：猎手打完还有挂着没做的事吗 —— 挂起的进点，或被猎手打断的那个选项剩下的事（[member NodeEvents.held_option]）
+func has_held_after_hunter() -> bool:
+	return has_pending_arrival() or (events != null and not events.held_option.is_empty())
+
+
 ## 134：猎手那一场了结了（赢了、逃掉了、输了但是击退档）：接着进挂起的那个点 —— 这个点的事现在发生。
 ## 还有等着选的事件 / 等着开打的一场时不接（先处理那些）。返回接没接
 func resume_arrival() -> bool:
@@ -435,6 +440,8 @@ func relocate(intent: MoveIntent) -> bool:
 func poke_hunters() -> bool:
 	if hunters != null and hunters.check_engagement():
 		return true
+	if events != null and phase == Phase.ON_MAP and not is_over() and events.resume_held_option():
+		return true     # 作者 12-05：选项耗时时被猎手追上 —— 打完接着做那个选项剩下的事（开搜索屏…）
 	return resume_arrival()
 
 
@@ -587,6 +594,7 @@ func fail(reason: StringName) -> bool:
 		events.pending_battle = {}
 		events.pending = {}
 		events.pending_ransom = {}
+		events.held_option = {}
 	_set_phase(Phase.DEFEATED, reason)
 	return true
 
@@ -1598,6 +1606,7 @@ func to_dict() -> Dictionary:
 		"events": {"searches_closed": events.searches_closed, "last_handled": events.last_handled_id, "pending": events.pending.duplicate(), "losses_forgiven": events.losses_forgiven,
 			"pending_battle": events.pending_battle.duplicate(true),
 			"pending_ransom": events.pending_ransom.duplicate(true),     # 256：读档回来还在天平上
+			"held_option": events.held_option.duplicate(true),     # 作者 12-05：被猎手打断的那个选项剩下的事
 			"search_haul": search_haul},
 		"skills": skills.to_dict(),
 		"faith_selection": {"selected_id": String(selected_faith)},     # 信仰重构 A：只存选择，有效信仰读档后由棋盘重建
@@ -1767,6 +1776,12 @@ static func from_dict(
 				s.events.pending[flag] = true
 		if pending.get("encounter", null) is Dictionary and not (pending["encounter"] as Dictionary).is_empty():
 			s.events.pending["encounter"] = (pending["encounter"] as Dictionary).duplicate(true)
+	var ho = ev.get("held_option", {})
+	if ho is Dictionary and not (ho as Dictionary).is_empty() and ho.has("node"):
+		s.events.held_option = (ho as Dictionary).duplicate(true)
+		s.events.held_option["node"] = int(ho["node"])     # JSON 读回来是浮点
+		s.events.held_option["teleport_to"] = int(ho.get("teleport_to", -1))
+		s.events.held_option["teleport_cost"] = int(ho.get("teleport_cost", 0))
 	# 084：读档回来还停在战前准备屏（开着的搜索会话不存，遭遇那一场打完只标点用过）
 	var pb = ev.get("pending_battle", {})
 	if pb is Dictionary and not (pb as Dictionary).is_empty() and pb.has("node"):
