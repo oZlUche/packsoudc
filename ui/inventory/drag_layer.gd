@@ -333,6 +333,10 @@ func _input(event: InputEvent) -> void:
 		if mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed:
 			drop_at(get_global_mouse_position())
 			get_viewport().set_input_as_handled()
+		elif mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+			# 402 补：手上拿着却没按着左键（被顶出来的那件 [method grab_free]）—— 这一按是「点一下放下」的前半下，
+			# 不能漏给下面的棋盘：漏下去会在空格起一个框，而后半下（松开）被上面吃掉，框就一直跟着鼠标
+			get_viewport().set_input_as_handled()
 		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
 			cancel()
 			get_viewport().set_input_as_handled()     # 099：取消就是取消，别再被容器视图读成「右键奉为主信仰」
