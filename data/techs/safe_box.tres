@@ -17,6 +17,7 @@ script = ExtResource("3_tmqee")
 funds = 600
 items = {
 "nail_keg": 1,
+"silk_bolt": 1,
 "steel_ingot": 1
 }
 

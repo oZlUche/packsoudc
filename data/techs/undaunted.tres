@@ -12,6 +12,7 @@ buffs = Array[StringName]([&"tech_undaunted_1"])
 script = ExtResource("3_xleoc")
 funds = 800
 items = {
+"bone_dice": 1,
 "hardwood_plank": 2,
 "steel_ingot": 2
 }
