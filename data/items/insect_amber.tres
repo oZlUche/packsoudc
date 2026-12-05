@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_a8qun"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_frsv1"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_tgkty"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_4c4qx"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_krqhs"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_pjn63"]
+
+[sub_resource type="Resource" id="Resource_qiuko"]
+script = ExtResource("6_pjn63")
+
+[resource]
+script = ExtResource("5_krqhs")
+id = &"insect_amber"
+display_name = "虫珀"
+display_names = {
+"en": "Insect Amber"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_qiuko")
+rarity = 4
+value = 420
+tags = Array[StringName]([&"valuable", &"treasure", &"nature"])
+material = "gem"

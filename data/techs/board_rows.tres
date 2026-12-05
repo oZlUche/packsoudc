@@ -12,6 +12,7 @@ rows = 1
 script = ExtResource("3_7agmm")
 funds = 1500
 items = {
+"molten_scale": 1,
 "rope_coil": 2,
 "tanned_leather": 2
 }
@@ -22,7 +23,9 @@ funds = 3000
 items = {
 "hardwood_plank": 2,
 "rivet_box": 2,
-"tanned_leather": 3
+"tanned_leather": 3,
+"tapestry": 1,
+"unclotting_blood": 1
 }
 
 [resource]

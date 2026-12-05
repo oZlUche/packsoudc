@@ -579,6 +579,10 @@ func taken_by_type_percent(type: StringName) -> float:
 	return pct
 
 
+## 435：治疗被身上的状态截走（实际少回的量）时发的 effect_resolved 的 effect 名 {buff, amount}；伤害统计记成「阻止治疗」
+const HEAL_CUT_EFFECT := "heal_cut"
+
+
 ## 175：恢复生命**唯一的入口** —— 治疗效果、反转成治疗的伤害都走这里。先按身上的 [member BuffDef.heal_cut] 截走
 ## （逐个 buff、按登记顺序，每个截剩下的那部分），然后补血；补完按身上的 [member BuffDef.heal_echo] 叠状态
 ## （175 补充一，菌血：实际回了几点就叠几层中毒，施加方是对手）。返回实际回了多少（定点）。[param reason] 照旧写进 resource_changed
@@ -586,12 +590,21 @@ func taken_by_type_percent(type: StringName) -> float:
 func heal(ctx: BattleContext, amount: int, reason: StringName = BattleEvent.REASON_HEAL, source_tags: Array[StringName] = []) -> int:
 	if amount <= 0 or dead:
 		return 0
+	var room := maxi(0, resources.maximum(BattleStats.RES_HP) - resources.current(BattleStats.RES_HP))
+	var cuts: Array = []     # 435：[[状态 id, 截走的量], …]，伤害统计按「实际生效」记
 	for b in buffs:
 		if b.def.heal_cut <= 0 or amount <= 0:
 			continue
 		if not b.def.heal_cut_tags.is_empty() and not b.def.heal_cut_tags.any(func(t: StringName) -> bool: return source_tags.has(t)):
 			continue     # 255：只截某几类道具的治疗
-		amount -= mini(amount, StatMath.mul(amount, StatMath.from_percent(clampi(b.def.heal_cut, 0, 100))))
+		var cut := mini(amount, StatMath.mul(amount, StatMath.from_percent(clampi(b.def.heal_cut, 0, 100))))
+		var lost := mini(amount, room) - mini(amount - cut, room)     # 截走的部分里本来真能回上的那些（满血时截了也不算）
+		if lost > 0:
+			cuts.append([String(b.def.id), lost])
+		amount -= cut
+	if ctx != null:
+		for c in cuts:
+			ctx.emit(BattleEvent.EFFECT_RESOLVED, side, {"effect": HEAL_CUT_EFFECT, "uid": 0, "buff": c[0], "amount": c[1]})
 	var actual := resources.change(BattleStats.RES_HP, amount, reason) if amount > 0 else 0
 	if ctx != null and actual > 0:
 		var echoes: Array = []     # [[状态, 层数], …] —— 先记下再施加：施加可能引发反应、改动 buffs
