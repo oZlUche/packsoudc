@@ -349,21 +349,23 @@ static func gift_contents(f: FactionDef) -> Array[Dictionary]:
 
 
 ## 点【领取】领一份：从 [method gift_contents] 里随机给一样 —— 金币直接加，道具进仓库（放不下进待入库）。
-## 返回 {"ok", "funds", "item": 道具 id, "items": 进了几件}
+## 450：一样也可以是「按标签随机」（[method gift_roll]）：随机抽几种、每种几件。
+## 返回 {"ok", "funds", "item": 最后一种道具 id, "items": 进了几件, "got": {道具 id: 件数}}
 static func claim_gift(meta: MetaState, f: FactionDef, items: ItemDatabase = null, rng: RandomNumberGenerator = null) -> Dictionary:
-	var out := {"ok": false, "funds": 0, "item": "", "items": 0}
+	var out := {"ok": false, "funds": 0, "item": "", "items": 0, "got": {}}
 	if gifts_due(meta, f) <= 0:
 		return out
+	var rep := meta.commissions.rep_of(f.id)
 	meta.commissions.gifts_claimed[String(f.id)] = int(meta.commissions.gifts_claimed.get(String(f.id), 0)) + 1
 	out["ok"] = true
 	var gave: Array = []
 	var pool := gift_contents(f)
+	var r := rng
+	if r == null:
+		r = RandomNumberGenerator.new()
+		r.randomize()
 	var picked: Array[Dictionary] = []
 	if not pool.is_empty():
-		var r := rng
-		if r == null:
-			r = RandomNumberGenerator.new()
-			r.randomize()
 		picked.append(pool[r.randi_range(0, pool.size() - 1)])
 	for g in picked:
 		var funds := maxi(0, int(g.get("funds", 0)))
@@ -374,10 +376,140 @@ static func claim_gift(meta: MetaState, f: FactionDef, items: ItemDatabase = nul
 			for _i in maxi(1, int(g.get("count", 1))):
 				gave.append(items.get_def(id))
 			out["item"] = String(id)
+		if is_tag_gift(g):
+			gave.append_array(gift_roll(g, rep, items, r))
+	var got: Dictionary = out["got"]
+	for d in gave:
+		var k := String((d as ItemDef).id)
+		got[k] = int(got.get(k, 0)) + 1
+		out["item"] = k
 	if not gave.is_empty():
 		out["items"] = int(meta.grant_lossless(gave)["stored"])
 	meta.changed.emit()
 	return out
+
+
+#region 450：按标签随机的赠礼
+## 赠礼里的一样写成 `{"tag": 道具标签, "kinds": [最少, 最多] 种, "count": [最少, 最多] 件/种,
+## "weights": [各档基础权重], "tilt": [各档每 100 声望权重多几倍], "tier": "rarity" | "crop"}`：
+## 领的时候从带这个标签、能随机出现的道具里（[method ItemDatabase.ids]）按档位权重抽几种（不重样，抽空了为止），每种随机几件。
+## 档位权重 = weights[档] ×（1 + tilt[档] × 声望 / 100），不封顶（核心原则 2）；档位超出表 = 用最后一档。
+## `tier` = "rarity"（默认）按道具稀有度分档；"crop" 按作物成熟局数分档（[method crop_tier]），和稀有度取大的
+static func is_tag_gift(g: Dictionary) -> bool:
+	return String(g.get("tag", "")) != ""
+
+
+static func _range(g: Dictionary, key: String) -> Vector2i:
+	var v: Variant = g.get(key, null)
+	if v is Array and (v as Array).size() >= 2:
+		var lo := maxi(1, int(v[0]))
+		return Vector2i(lo, maxi(lo, int(v[1])))
+	if v is int or v is float:
+		return Vector2i(maxi(1, int(v)), maxi(1, int(v)))
+	return Vector2i(1, 1)
+
+
+## 几种（[min, max]）
+static func gift_kinds(g: Dictionary) -> Vector2i:
+	return _range(g, "kinds")
+
+
+## 每种几件（[min, max]）
+static func gift_count(g: Dictionary) -> Vector2i:
+	return _range(g, "count")
+
+
+## 作物分档：两局内熟 = 0，三到四局 = 1，五局以上 = 2（不是作物 = 0）
+static func crop_tier(id: StringName) -> int:
+	for c in Nursery.CROPS:
+		var row: Dictionary = Nursery.CROPS[c]
+		if StringName(row.get("product", &"")) == id:
+			var runs := int(row.get("runs", 1))
+			return 0 if runs <= 2 else (1 if runs <= 4 else 2)
+	return 0
+
+
+## 这一件在这一样里算第几档
+static func gift_tier(g: Dictionary, d: ItemDef) -> int:
+	if d == null:
+		return 0
+	var t := maxi(0, d.rarity)
+	if String(g.get("tier", "rarity")) == "crop":
+		t = maxi(t, crop_tier(d.id))
+	return t
+
+
+static func _tier_weight(g: Dictionary, tier: int, rep: int) -> float:
+	var ws: Array = g.get("weights", []) if g.get("weights", null) is Array else []
+	var ts: Array = g.get("tilt", []) if g.get("tilt", null) is Array else []
+	var base := 1.0 if ws.is_empty() else float(ws[mini(tier, ws.size() - 1)])
+	var tilt := 0.0 if ts.is_empty() else float(ts[mini(tier, ts.size() - 1)])
+	return maxf(0.0, base * (1.0 + tilt * float(maxi(0, rep)) / 100.0))
+
+
+## 能抽到的：{道具 id: 档位}
+static func gift_candidates(g: Dictionary, items: ItemDatabase) -> Dictionary:
+	var out := {}
+	if items == null or not is_tag_gift(g):
+		return out
+	var tag := StringName(String(g["tag"]))
+	var ids := items.ids()
+	Ids.sort(ids)
+	for id in ids:
+		var d := items.get_def(id)
+		if d != null and d.tags.has(tag):
+			out[id] = gift_tier(g, d)
+	return out
+
+
+## 现在这点声望下，抽一种落在各档的概率（0..1，下标 = 档位；只列有道具的档，没道具的档是 0）
+static func gift_odds(g: Dictionary, rep: int, items: ItemDatabase) -> Array[float]:
+	var cands := gift_candidates(g, items)
+	var top := 0
+	for id in cands:
+		top = maxi(top, int(cands[id]))
+	var per: Array[float] = []
+	per.resize(top + 1)
+	per.fill(0.0)
+	var total := 0.0
+	for id in cands:
+		var w := _tier_weight(g, int(cands[id]), rep)
+		per[int(cands[id])] += w
+		total += w
+	if total > 0.0:
+		for i in per.size():
+			per[i] /= total
+	return per
+
+
+## 抽一份：几种不重样，每种随机几件。返回道具（一件一个 [ItemDef]）
+static func gift_roll(g: Dictionary, rep: int, items: ItemDatabase, rng: RandomNumberGenerator) -> Array[ItemDef]:
+	var out: Array[ItemDef] = []
+	var cands := gift_candidates(g, items)
+	var left: Array = cands.keys()
+	var k := gift_kinds(g)
+	var c := gift_count(g)
+	for _i in rng.randi_range(k.x, k.y):
+		if left.is_empty():
+			break
+		var total := 0.0
+		for id in left:
+			total += _tier_weight(g, int(cands[id]), rep)
+		var at := left.size() - 1
+		if total > 0.0:
+			var roll := rng.randf() * total
+			for j in left.size():
+				roll -= _tier_weight(g, int(cands[left[j]]), rep)
+				if roll < 0.0:
+					at = j
+					break
+		var id: StringName = left[at]
+		left.remove_at(at)
+		var d := items.get_def(id)
+		for _n in rng.randi_range(c.x, c.y):
+			out.append(d)
+	return out
+#endregion
 
 
 ## 342 B2：剧情委托（不是模板）

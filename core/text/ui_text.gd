@@ -182,6 +182,11 @@ const TEXT := {
 	"gift.funds": {"zh": "%d 金币", "en": "%d coins"},
 	"gift.item": {"zh": "%s ×%d", "en": "%s ×%d"},
 	"gift.empty": {"zh": "（还没定）", "en": "(not set yet)"},
+	"gift.tag": {"zh": "随机%s %s 种，每种 ×%s", "en": "Random %s: %s kinds, ×%s each"},     # 450：按标签随机的赠礼
+	"gift.tag_plantable": {"zh": "种苗", "en": "seeds"},
+	"gift.tag_ingredient": {"zh": "食材", "en": "ingredients"},
+	"gift.odds": {"zh": "%s %d%%", "en": "%s %d%%"},
+	"gift.odds_join": {"zh": " · ", "en": " · "},
 	"gift.left": {"zh": "还可领 %d 份", "en": "%d left to claim"},
 	"gift.claim": {"zh": "领取", "en": "Claim"},
 	"gift.close": {"zh": "关闭", "en": "Close"},
