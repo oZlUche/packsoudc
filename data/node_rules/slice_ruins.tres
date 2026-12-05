@@ -43,8 +43,5 @@ events_by_type = {
 },
 "search": {
 "search_default": 1
-},
-"shop": {
-"shop_default": 1
 }
 }

@@ -25,7 +25,7 @@ const KEYS := {
 	&"tut2_battle_cure": &"foe_apothecary", &"tut2_battle_heavy": &"foe_bruiser",
 	&"tut2_battle_swarm": &"foe_skirmisher", &"tut2_battle_ward": &"foe_shieldbearer",
 	&"extract_default": &"extract", &"tut_extract": &"extract", &"tut2_extract": &"extract",
-	&"shop_default": &"shop", &"tut2_shop": &"shop",
+	&"tut2_shop": &"crossroads",     # 作者 12-05：商店点直接开商店，不弹事件；只剩序章二的教学页，跟序章二其余几页共用
 	&"event_refugee_weaver_slice": &"refugee_weaver",
 	&"hunter_1": &"hunter_stalker", &"hunter_2": &"hunter_warden",
 }

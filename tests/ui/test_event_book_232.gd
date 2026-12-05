@@ -75,4 +75,5 @@ static func run_art_keys(t: TestCase) -> void:
 	t.eq(missing, [] as Array[String], "画面单里都有")
 	t.eq(EventArt.key_for(&"event_altar"), &"altar", "默认去掉 event_ 前缀")
 	t.eq(EventArt.key_for(StringName(HunterSystem.ENCOUNTER_PREFIX + "hunter_2")), &"hunter_warden", "猎手按猎手 id")
-	t.eq(EventArt.file_for(&"tut2_shop"), "res://assets/events/shop.png", "教程共用一张")
+	t.eq(EventArt.file_for(&"tut2_shop"), "res://assets/events/crossroads.png", "序章二教学商店页和序章二其余几页共用一张")
+	t.eq(EventArt.file_for(&"extract_default"), "res://assets/events/extract.png", "撤离页共用一张")

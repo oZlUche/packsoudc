@@ -453,9 +453,9 @@ static func run_type_proceed_wait_lose(t: TestCase) -> void:
 
 
 static func run_pipeline(t: TestCase) -> void:
-	t.begin("事件构件 · 休息 / 商店的默认事件、裂隙、祭坛走管线；节点规则把休息 / 商店点挂上事件；描述文字不带两个冒号")
+	t.begin("事件构件 · 休息的默认事件、裂隙、祭坛走管线；节点规则把休息点挂上事件、商店点不挂；描述文字不带两个冒号")
 	var events := EventPlacer.load_all()
-	for id in [&"rest_default", &"shop_default", &"event_rift", &"event_altar"]:
+	for id in [&"rest_default", &"event_rift", &"event_altar"]:
 		t.check(events.has(id), "装回了 %s" % id)
 	var rest: EventDef = events.get(&"rest_default", null)
 	if rest != null:
@@ -471,7 +471,8 @@ static func run_pipeline(t: TestCase) -> void:
 		t.check(altar.options[0].requires[0] is HasItem and (altar.options[0].requires[0] as HasItem).where == HasItem.Where.BOARD, "祭坛：要棋盘上有东西")
 		t.check(altar.options[2].outcomes[0] is ChangeNodeType, "砸了它：改类型")
 	var rules: NodeRules = load(ContentPaths.asset_file("node_rules", "standard"))
-	t.check(rules != null and rules.events_by_type.has(&"rest") and rules.events_by_type.has(&"shop"), "节点规则里休息 / 商店点挂了事件")
+	t.check(rules != null and rules.events_by_type.has(&"rest"), "节点规则里休息点挂了事件")
+	t.check(rules != null and not rules.events_by_type.has(&"shop") and not events.has(&"shop_default"), "作者 12-05：商店点不弹事件，踩上去直接开商店")
 	for def in events.values():
 		for opt in (def as EventDef).options:
 			for o in (opt as EventOption).outcomes:

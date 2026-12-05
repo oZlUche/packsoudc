@@ -125,9 +125,6 @@
     "rest": {
       "rest_default": 1
     },
-    "shop": {
-      "shop_default": 1
-    },
     "extract": {
       "extract_default": 1
     }
