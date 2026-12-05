@@ -1,0 +1,22 @@
+{
+  "id": "imperial_seal",
+  "display_name": "帝国金印",
+  "display_names": {
+    "en": "Imperial Gold Seal"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 5,
+  "value": 1200,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}
