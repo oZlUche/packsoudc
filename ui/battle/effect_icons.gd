@@ -65,6 +65,8 @@ static func passive_full_color(note: PassiveNote) -> bool:
 
 ## 常驻轴格是不是减益（规矩同 [method CombatantPanel.is_bad_axis]：受到伤害轴正层是易伤，别的轴负层是减益）
 static func passive_is_bad(note: PassiveNote) -> bool:
+	if note != null and note.id == &"encumbrance":     # 负重是减益，按减益红着色
+		return true
 	if note == null or not String(note.id).begins_with(CombatantPanel.AXIS_PREFIX):
 		return false
 	var axis := CombatantPanel.axis_of(String(note.id))

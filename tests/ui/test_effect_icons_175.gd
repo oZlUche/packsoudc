@@ -109,6 +109,7 @@ static func run_passive_icons(t: TestCase) -> void:
 	t.check(EffectIcons.of_passive(faith) != null and EffectIcons.passive_full_color(faith), "信仰格用神的徽记，不着色")
 	t.check(EffectIcons.of_passive(base) != null, "基础属性用 passive_base_bonus")
 	t.check(EffectIcons.of_passive(PassiveNote.make(&"encumbrance", "负重", 2)) != null, "负重用 passive_encumbrance")
+	t.check(EffectIcons.passive_is_bad(PassiveNote.make(&"encumbrance", "负重", 2)), "负重按减益着色")
 	t.eq(EffectIcons.of_passive(PassiveNote.make(&"set:x", "套装", 1)), null, "没图的常驻格照旧首字")
 	for cid in ["god_earth_strive", "god_earth_vital", "god_earth_train_up", "god_earth_sisyphus", "god_earth_stone_up", "god_nature_food", "god_nature_herb", "god_nature_near_up"]:
 		t.check(EffectIcons.of_passive(PassiveNote.make(StringName("card:" + cid), cid, 1)) != null, "神的牌有图：%s" % cid)
