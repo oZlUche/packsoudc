@@ -1,0 +1,22 @@
+{
+  "id": "lacquer_box",
+  "display_name": "漆盒",
+  "display_names": {
+    "en": "Lacquer Box"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "rarity": 3,
+  "value": 380,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "wood"
+}

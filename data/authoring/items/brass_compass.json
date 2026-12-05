@@ -1,0 +1,22 @@
+{
+  "id": "brass_compass",
+  "display_name": "罗盘",
+  "display_names": {
+    "en": "Compass"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 3,
+  "value": 270,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}

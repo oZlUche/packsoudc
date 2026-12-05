@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_dlhog"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_rp8od"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_a7hww"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_c40q0"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_qfdnj"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_87xnj"]
+
+[sub_resource type="Resource" id="Resource_hbxav"]
+script = ExtResource("6_87xnj")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0)])
+
+[resource]
+script = ExtResource("5_qfdnj")
+id = &"lacquer_box"
+display_name = "漆盒"
+display_names = {
+"en": "Lacquer Box"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_hbxav")
+rarity = 3
+value = 380
+tags = Array[StringName]([&"valuable", &"crafted", &"treasure"])
+material = "wood"
