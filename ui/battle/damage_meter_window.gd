@@ -117,6 +117,8 @@ func refresh() -> void:
 		return
 	if m.is_empty():
 		_body.add_child(_label(UiText.t("meter.empty"), ROW_SIZE, INK_DIM))
+	elif m.total > 0:
+		_body.add_child(_legend(m))
 	for kind in DamageMeter.KINDS:
 		var rows := m.rows(kind)
 		if rows.is_empty():
@@ -125,12 +127,57 @@ func refresh() -> void:
 		_body.add_child(_row(UiText.t("meter." + String(kind)), _num(sub), _pct(m.percent(sub)), GOLD, HEAD_SIZE - 1))
 		for r in rows:
 			var amt := int(r["amount"])
-			_body.add_child(_row(DamageMeter.label(kind, r["key"], item_names, buff_defs), _num(amt), _pct(m.percent(amt)), INK_LIGHT, ROW_SIZE, m.percent(amt)))
+			_body.add_child(_row(DamageMeter.label(kind, r["key"], item_names, buff_defs), _num(amt), _pct(m.percent(amt)), INK_LIGHT, ROW_SIZE, m.percent(amt), r["types"]))
+	var silent := m.silent_reactions()
+	if not silent.is_empty():
+		_body.add_child(_row(UiText.t("meter.silent"), "", "", GOLD, HEAD_SIZE - 1))
+		var flow := UiTheme.hflow(12)
+		flow.name = "Silent"
+		flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for r in silent:
+			flow.add_child(_label(UiText.t("meter.times") % [DamageMeter.label(DamageMeter.REACTION, r["key"]), int(r["count"])], ROW_SIZE, INK_LIGHT))
+		_body.add_child(flow)
 	reset_size()
+	if is_inside_tree():
+		place.call_deferred(position)     # 变高了也别伸出屏幕底下
+
+
+## 435 补充：图例 —— 这一场出现过的伤害类型，色块 + 名字 + 占比，多的在前
+func _legend(m: DamageMeter) -> Control:
+	var flow := UiTheme.hflow(10)
+	flow.name = "Legend"
+	flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ks := m.by_type.keys()
+	ks.sort_custom(func(a: Variant, b: Variant) -> bool: return int(m.by_type[a]) > int(m.by_type[b]))
+	for ty in ks:
+		var h := UiTheme.hbox(4)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var chip := ColorRect.new()
+		chip.color = UiPalette.damage_color(StringName(str(ty)))
+		chip.custom_minimum_size = Vector2(10, 10)
+		chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(chip)
+		h.add_child(_label("%s %s" % [Names.of(DamageTypes.get_def(StringName(str(ty)))), _pct(m.percent(int(m.by_type[ty])))], ROW_SIZE - 2, INK_DIM))
+		flow.add_child(h)
+	return flow
+
+
+## 435 补充：细条按伤害类型分段 —— [[占这一行的比例, 跳字的伤害色]…]，多的在前；没有类型的整条黄铜
+static func bar_segments(types: Dictionary) -> Array:
+	var sum := 0
+	for ty in types:
+		sum += int(types[ty])
+	var out: Array = []
+	if sum <= 0:
+		return out
+	for ty in types:
+		out.append([float(types[ty]) / float(sum), UiPalette.damage_color(StringName(str(ty)))])
+	return out
 
 
 ## 一节标题 / 一行：名字（左，长了截断）| 绝对值 | 百分比；行底下一道细条按占比画
-func _row(name_: String, amount: String, pct: String, ink: Color, font_size: int, bar: float = -1.0) -> Control:
+func _row(name_: String, amount: String, pct: String, ink: Color, font_size: int, bar: float = -1.0, types: Dictionary = {}) -> Control:
 	var cell := UiTheme.vbox(1)
 	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var h := UiTheme.hbox(6)
@@ -151,6 +198,7 @@ func _row(name_: String, amount: String, pct: String, ink: Color, font_size: int
 	if bar >= 0.0:
 		var b := _Bar.new()
 		b.ratio = clampf(bar / 100.0, 0.0, 1.0)
+		b.segments = bar_segments(types)
 		cell.add_child(b)
 	return cell
 
@@ -232,15 +280,24 @@ class _Knob:
 		draw_colored_polygon(tri, BRASS)
 
 
-## 行底下的占比细条（黄铜，底是一道暗槽）
+## 行底下的占比细条（底是一道暗槽）：长度 = 占总伤害的比例，里面按伤害类型分段上跳字的伤害色（没分段的黄铜）
 class _Bar:
 	extends Control
 	var ratio := 0.0
+	var segments: Array = []
 
 	func _init() -> void:
-		custom_minimum_size = Vector2(0, 3)
+		custom_minimum_size = Vector2(0, 4)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.35))
-		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x * ratio, size.y)), BRASS)
+		var full := size.x * ratio
+		if segments.is_empty():
+			draw_rect(Rect2(Vector2.ZERO, Vector2(full, size.y)), BRASS)
+			return
+		var x := 0.0
+		for seg in segments:
+			var w := full * float(seg[0])
+			draw_rect(Rect2(Vector2(x, 0), Vector2(w, size.y)), seg[1])
+			x += w
