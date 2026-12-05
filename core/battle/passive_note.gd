@@ -15,6 +15,8 @@ var stacks: int = 1
 var mods: Array[StatModifier] = []
 ## 补一句（规则类加成没有 mods，写在这里）
 var note: String = ""
+## 轴格（id `axis:<轴>`）的带符号层数：栏里按它取轴的增益 / 减益图标（[member stacks] 只记绝对值）；别的格 0
+var axis_stacks: int = 0
 
 
 static func make(p_id: StringName, p_name: String, p_stacks: int = 1, p_mods: Array = [], p_note: String = "") -> PassiveNote:
