@@ -23,6 +23,7 @@ static func load_texture(path: String) -> Texture2D:
 	var img := Image.load_from_file(absolute)
 	if img == null or img.is_empty():
 		return null
+	img.generate_mipmaps()     # 433：插图 2 倍画，缩到 1 倍以下要靠 mipmap 才不起锯齿
 	return ImageTexture.create_from_image(img)
 
 
@@ -44,6 +45,7 @@ static func area(path: String, title: String, size: Vector2, big_size: int = 22,
 		tex.texture = loaded
 		tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tex.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS     # 433：2 倍图缩小时不起锯齿（.import 开 mipmaps/generate）
 		tex.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		area_.add_child(tex)
 		return area_

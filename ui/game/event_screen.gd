@@ -43,7 +43,7 @@ func _open_options() -> void:
 	var title := TextTemplate.plain(_def.title_for() if _def.title_for() != "" else String(_def.id), ctx)
 	# 101 第 5 刀：文本层只产出带颜色名的样式码；169：颜色名由富文本块按所在的底换（浅石板暗字）
 	var body := CoinLabel.inline_bbcode(TextTemplate.render(_def.text_for(), ctx), UiTheme.sz(UiTheme.RICH_BODY_SIZE))     # 336 修：正文里的钱画金币（撤离费）
-	var col := _frame(_def.image, title, body)
+	var col := _frame(EventArt.path_for(_def), title, body)     # 433：画面键的图 → 事件自己配的图 → 占位
 	for i in _def.options.size():
 		var opt := _def.options[i] as EventOption
 		var state := {"ok": true, "why": ""} if is_briefing() else flow.run.events.option_state(i)
@@ -123,8 +123,7 @@ func _open_result(payload: Dictionary) -> void:
 	var image := ""
 	if _node != null and flow.event_defs != null:
 		var def: EventDef = flow.event_defs.get(StringName(String(_node.content.get("event", ""))), null)
-		if def != null:
-			image = def.image
+		image = EventArt.path_for(def)
 	var col := _frame(image, String(payload.get("outcome", UiText.t("event.default_title"))), "\n".join(lines))
 	_harvest = null
 	if not harvest.is_empty():
@@ -170,8 +169,8 @@ func _frame(image_path: String, title: String, body: String) -> VBoxContainer:
 
 
 ## 232（作者 19:23 选 1）：书皮 —— 插图摆在左页 `image_rect`，右页 `text_rect` 里一列：标题（`title_h` 高，墨色居中）→ 章节名 → 正文 → 选项。
-## 局内界面布局方案 §9.3：没有插图的事件（大多数）不留一整页空白 —— 标题、章节名、正文摆在左页，右页只放选项（从正文起始那一行开始），
-## 不编文字补空；有图照旧
+## 433（作者 12-05）：所有事件都是这一种版式 —— 文字全在右页，左页只放插图；还没画的画一块淡墨占位（取代 §9.3 的「没图就把文字挪到左页」）。
+## 图按 `image_rect` 的比例画（1280×1344 = 640×672 的两倍），铺满不拉伸
 func _book_page(panel: Container, image_path: String, title: String, body: String) -> VBoxContainer:
 	var meta := OverlayFrame.book_meta()
 	var page := Control.new()
@@ -182,19 +181,19 @@ func _book_page(panel: Container, image_path: String, title: String, body: Strin
 	var ir := _rect(meta.get("image_rect", [14, 44, 640, 672]))
 	var tr_ := _rect(meta.get("text_rect", [704, 44, 560, 672]))
 	var has_art := EventImage.load_texture(image_path) != null
-	if has_art:
-		var image := EventImage.area(image_path, "", ir.size, 22, 12, "", 6, true)     # 226 批二：缺图不写占位标题
-		image.name = "Image"
-		image.position = ir.position
-		image.size = ir.size
-		page.add_child(image)
-	var text_rect := tr_ if has_art else ir
+	var image := EventImage.area(image_path if has_art else "", "", ir.size, 22, 12, "", 6, true)     # 226 批二：缺图不写占位标题
+	image.name = "Image"
+	image.set_meta(&"placeholder", not has_art)
+	image.position = ir.position
+	image.size = ir.size
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.add_child(image)
 	_page_w = tr_.size.x
 	var col := _vbox(14)
 	col.name = "Page"
-	col.position = text_rect.position
-	col.size = text_rect.size
-	col.custom_minimum_size = text_rect.size
+	col.position = tr_.position
+	col.size = tr_.size
+	col.custom_minimum_size = tr_.size
 	page.add_child(col)
 	var head := _frame_title(title)
 	head.custom_minimum_size.y = float(meta.get("title_h", 52))
@@ -204,30 +203,23 @@ func _book_page(panel: Container, image_path: String, title: String, body: Strin
 	col.add_child(under)
 	var heading := intro_heading()
 	if heading != "":
-		col.add_child(_heading_label(heading, text_rect.size.x))
+		col.add_child(_heading_label(heading, tr_.size.x))
 	var scroll := UiTheme.vscroll()
 	col.add_child(scroll)
 	if body != "":
-		var text := UiTheme.rich_block(text_rect.size.x, UiTheme.RICH_BODY_SIZE, body)
+		var text := UiTheme.rich_block(tr_.size.x, UiTheme.RICH_BODY_SIZE, body)
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		scroll.add_child(text)
 	var options := _vbox(8)
 	options.name = "Options"
-	if has_art:
-		col.add_child(options)
-		return options
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL     # §9.3：左页整页给正文（长了在页里滚）
-	var top := float(meta.get("title_h", 52)) + 22.0
-	options.position = tr_.position + Vector2(0.0, top)
-	options.size = Vector2(tr_.size.x, tr_.size.y - top)
-	options.custom_minimum_size = Vector2(tr_.size.x, 0.0)
-	page.add_child(options)
+	col.add_child(options)
 	return options
 
 
-## §9.3：这一页是不是没插图的紧凑版式（测试读）
-func compact() -> bool:
-	return overlay_frame() != null and overlay_frame().find_child("Image", true, false) == null
+## 433：左页还没画插图（画的是占位）—— 测试读
+func art_missing() -> bool:
+	var image := overlay_frame().find_child("Image", true, false) if overlay_frame() != null else null
+	return image == null or bool(image.get_meta(&"placeholder", true))
 
 
 ## 章节名一行：258 字号放大后英文（「Prologue: Edge of the Ruins」）比书页宽 —— 缩回小档为止，不撑宽右页
