@@ -1,0 +1,23 @@
+{
+  "id": "silver_mask",
+  "display_name": "银面具",
+  "display_names": {
+    "en": "Silver Mask"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 3,
+  "value": 580,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}

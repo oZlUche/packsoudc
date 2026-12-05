@@ -1,0 +1,23 @@
+{
+  "id": "marble_head",
+  "display_name": "大理石头像",
+  "display_names": {
+    "en": "Marble Head"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 3,
+  "value": 420,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "stone"
+}

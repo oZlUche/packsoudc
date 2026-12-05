@@ -1,0 +1,22 @@
+{
+  "id": "pearl_string",
+  "display_name": "珍珠串",
+  "display_names": {
+    "en": "String of Pearls"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111"
+  ],
+  "rarity": 3,
+  "value": 450,
+  "tags": [
+    "valuable",
+    "treasure",
+    "nature"
+  ],
+  "material": "gem"
+}

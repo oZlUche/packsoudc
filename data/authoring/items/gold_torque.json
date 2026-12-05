@@ -1,0 +1,22 @@
+{
+  "id": "gold_torque",
+  "display_name": "金项圈",
+  "display_names": {
+    "en": "Gold Torque"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "rarity": 4,
+  "value": 780,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}
