@@ -91,11 +91,7 @@ func open(payload: Dictionary) -> void:
 	view.custom_minimum_size = _closed_tex.get_size() if _closed_tex != null else PLACEHOLDER_SIZE
 	center.add_child(view)
 
-	var back := ScrollKey.short(UiText.t("chest.back"), leave)     # 乙 石刻：矮纸卷
-	back.focus_mode = Control.FOCUS_NONE     # 确认键是开锁键，别让按钮抢走
-	back.tooltip_text = UiText.t("chest.back_tip")
-	add_child(back)
-	back.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 24)
+	_close_corner(UiText.t("chest.back_tip"), leave)     # 作者 12-05：右上角 ×（不抢焦点：确认键是开锁键），左下的「回地图」删了
 	resized.connect(place_chest)
 	place_chest()
 	say(UiText.t(TEXT_IDLE))

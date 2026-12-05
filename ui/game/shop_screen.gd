@@ -1,5 +1,5 @@
 ## 商店（087；290 重做，作者 2026-11-07 15:11 定）：**左边商人的大棋盘，右边自己的背包**（棋盘 + 地上，[InventoryPanel]），
-## 同一层拖拽盖着全部；中下一座天秤（[ShopScale]），秤座就是「成交」键，「离开」在它右边。
+## 同一层拖拽盖着全部；中下一座天秤（[ShopScale]），秤座就是「成交」键；关闭是右上角的 ×（作者 2026-12-05）。
 ##
 ## **放上桌 = 拖过去**：商人的货拖进自己的包 / 地上，自己的东西拖进商人的棋盘；挪过去的东西染「待成交」色（半透明金底 + 金色虚线边，
 ## UI设计 15:38 定）。拖回去、悬浮窗里的「收回」、双击都能撤。天秤：左盘 = 你拿的货的售价，右盘 = 你给的东西的收购价 + 你放上的钱；
@@ -22,7 +22,6 @@ var _belt_row: HBoxContainer = null
 var _belt_btns: Array[Control] = []
 var _scale: ShopScale = null
 var _deal_btn: Button = null
-var _leave_btn: Button = null
 ## 319：「换一批货」币座键（点了「局内商店刷新」科技才有）
 var _refresh_btn: Button = null
 ## 右下角自己的钱袋、左下角商人的钱袋
@@ -42,6 +41,7 @@ func open(payload: Dictionary) -> void:
 	var col := _vbox(0)
 	panel.add_child(col)
 	_frame_title(UiText.t("node.label.shop"))     # 157：标题在框的标题条上
+	_close_corner(UiText.t("shop.leave_tip"), leave)     # 作者 12-05：右上角 ×，右下角的「离开」删了
 	var row := _hbox(24)
 	col.add_child(row)
 	# 左：头像 + 随身格（一竖条），商人的棋盘
@@ -78,7 +78,7 @@ func open(payload: Dictionary) -> void:
 	if ground != null:
 		_ground_marks = _mark(ground)     # UI设计 11-07：地上的待成交道具也描金
 
-	# 底：商人钱袋 | 天秤（站在「成交」上）| 离开 + 自己钱袋
+	# 底：商人钱袋 | 天秤（站在「成交」上）| 自己钱袋
 	var bottom := _hbox(14)
 	col.add_child(bottom)
 	var lsec := _hbox(14)
@@ -108,10 +108,6 @@ func open(payload: Dictionary) -> void:
 		_refresh_btn.size_flags_vertical = Control.SIZE_SHRINK_END
 		_refresh_btn.tooltip_text = UiText.t("shop.refresh_tip")
 		rsec.add_child(_refresh_btn)
-	var lv := ScrollKey.make(UiText.t("shop.leave"), leave)
-	lv.size_flags_vertical = Control.SIZE_SHRINK_END
-	rsec.add_child(lv)
-	_leave_btn = lv
 	_pouch = CoinPouch.new()
 	_pouch.clickable = true
 	_pouch.tooltip_text = UiText.t("shop.my_pouch_tip")
@@ -192,7 +188,7 @@ func take(uid: int) -> bool:
 	return true
 
 
-## 包里放不下、落到地上的那件放在自己这边（UI设计 11-07）：天秤右边、「离开」左边那条空地的底上，别压住天秤、离开键和钱袋
+## 包里放不下、落到地上的那件放在自己这边（UI设计 11-07）：天秤右边、钱袋（有「换一批货」就是它）左边那条空地的底上，别压住天秤和钱袋
 func _ground_spot(inst: ItemInstance) -> Vector2:
 	var vp := get_viewport_rect().size if is_inside_tree() else Vector2.ZERO
 	if vp.x <= 0.0 or vp.y <= 0.0 or _scale == null or not _scale.is_inside_tree():
@@ -201,8 +197,9 @@ func _ground_spot(inst: ItemInstance) -> Vector2:
 	var w := maxf(span.x * vp.x, span.y * vp.y)     # 落地会翻到重心最低的朝向（长条躺平），按长边留位
 	var lo := _scale.get_global_rect().end.x + 16.0
 	var hi := lo + w
-	if _leave_btn != null and _leave_btn.is_inside_tree():
-		hi = _leave_btn.get_global_rect().position.x - 16.0
+	var right_key: Control = _refresh_btn if _refresh_btn != null else _pouch
+	if right_key != null and right_key.is_inside_tree():
+		hi = right_key.get_global_rect().position.x - 16.0
 	var x := (lo + hi - w) * 0.5 if hi - lo >= w else lo     # 空地够宽就放正中，不够就贴天秤右边
 	return Vector2(x / vp.x, 1.0 - ItemStash.SPOT_MARGIN - span.y)
 

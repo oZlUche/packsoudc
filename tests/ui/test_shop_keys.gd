@@ -33,7 +33,7 @@ static func flow_wallet(screen) -> Wallet:
 
 
 static func frame_scroll_keys(t: TestCase, root: Window) -> void:
-	t.begin("商店纸卷键（290）：成交站在秤座上、空桌灰；离开普通纸卷键；随身格带图标和价签，点了上秤描金、成交后压戳；两只钱袋点得着")
+	t.begin("商店纸卷键（290）：成交站在秤座上、空桌灰；离开是右上角 ×；随身格带图标和价签，点了上秤描金、成交后压戳；两只钱袋点得着")
 	var o := _open(root)
 	var screen = o["screen"]
 	var session: ShopSession = o["session"]
@@ -42,13 +42,13 @@ static func frame_scroll_keys(t: TestCase, root: Window) -> void:
 	t.eq(deal.text, "成交", "字写「成交」")
 	t.check(deal.get_parent() == screen.scale_widget(), "站在天秤上")
 	t.check(deal.disabled, "空桌：成交灰")
-	var leave: Array = screen.find_children("*", "Button", true, false).filter(func(b): return (b as Button).text == UiText.t("shop.leave"))
-	t.eq(leave.size(), 1, "一枚离开键")
-	if not leave.is_empty():
-		var k: Button = leave[0]
-		t.check(k is ScrollKey and not k.coin, "离开是普通纸卷键")
-		t.check(k.get_combined_minimum_size().x >= 116.0, "最窄 116")
-		t.eq(k.get_combined_minimum_size().y, 56.0, "高 56")
+	t.eq(screen.find_children("*", "Button", true, false).filter(func(b): return (b as Button).text == UiText.t("shop.leave")).size(), 0, "作者 12-05：右下角的「离开」删了")
+	var close: Button = screen.close_key
+	t.not_null(close, "右上角一颗关闭键")
+	if close != null:
+		t.check(close.get_parent() == screen.overlay_frame().slots, "关闭键在帐篷标题条右头的槽里")
+		t.eq(close.custom_minimum_size, Vector2(GameScreen.CLOSE_SIDE, GameScreen.CLOSE_SIDE), "浅石小格")
+		t.check(close.tooltip_text != "", "有说明")
 	t.check(screen.find_children("*", "Button", true, false).all(func(b): return (b as Button).text not in ["刷新", "收起", "回购"]), "刷新、收起、回购都没了")
 	for p: CoinPouch in screen.pouches():
 		t.check(p.clickable and p.mouse_filter == Control.MOUSE_FILTER_STOP and p.tooltip_text != "", "钱袋点得着、有说明")
