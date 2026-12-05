@@ -58,10 +58,16 @@ func apply(ctx: RuleContext) -> void:
 				BattleEvent.REASON_HEAL if value > 0 else BattleEvent.REASON_COST
 			)
 		if actual != 0:
-			ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {
+			var payload := {
 				"effect": "change_resource", "uid": ctx.source_uid(),
 				"target_side": who.side, "key": String(resource_key), "amount": actual,
-			})
+			}
+			if ctx.battle.reacting > 0 and ctx.battle.reaction != &"":
+				payload["reaction"] = String(ctx.battle.reaction)     # 435：伤害统计把淬裂削掉的护甲记到反应上
+			var origin := origin_of(ctx)
+			if origin != "":
+				payload["origin"] = origin
+			ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, payload)
 		who.settle_death(ctx.battle)
 
 

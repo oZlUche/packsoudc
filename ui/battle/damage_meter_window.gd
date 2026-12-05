@@ -153,14 +153,23 @@ func _legend(m: DamageMeter) -> Control:
 		var h := UiTheme.hbox(4)
 		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var chip := ColorRect.new()
-		chip.color = UiPalette.damage_color(StringName(str(ty)))
+		chip.color = type_color(StringName(str(ty)))
 		chip.custom_minimum_size = Vector2(10, 10)
 		chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		h.add_child(chip)
-		h.add_child(_label("%s %s" % [Names.of(DamageTypes.get_def(StringName(str(ty)))), _pct(m.percent(int(m.by_type[ty])))], ROW_SIZE - 2, INK_DIM))
+		h.add_child(_label("%s %s" % [DamageMeter.type_label(StringName(str(ty))), _pct(m.percent(int(m.by_type[ty])))], ROW_SIZE - 2, INK_DIM))
 		flow.add_child(h)
 	return flow
+
+
+## 一种类型的颜色：伤害类型用跳字的伤害色；削掉的护甲用字色模板里护甲的颜色，阻止的治疗用治疗色
+static func type_color(dtype: StringName) -> Color:
+	if dtype == DamageMeter.ARMOR_TYPE:
+		return UiPalette.style_color("armor", &"dark")     # 字色模板里护甲的颜色
+	if dtype == DamageMeter.HEAL_CUT_TYPE:
+		return UiPalette.HEAL
+	return UiPalette.damage_color(dtype)
 
 
 ## 435 补充：细条按伤害类型分段 —— [[占这一行的比例, 跳字的伤害色]…]，多的在前；没有类型的整条黄铜
@@ -172,7 +181,7 @@ static func bar_segments(types: Dictionary) -> Array:
 	if sum <= 0:
 		return out
 	for ty in types:
-		out.append([float(types[ty]) / float(sum), UiPalette.damage_color(StringName(str(ty)))])
+		out.append([float(types[ty]) / float(sum), type_color(StringName(str(ty)))])
 	return out
 
 

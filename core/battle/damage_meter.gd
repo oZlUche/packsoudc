@@ -16,6 +16,9 @@ const ITEM := &"item"
 const REACTION := &"reaction"
 const EFFECT := &"effect"
 const KINDS: Array[StringName] = [ITEM, REACTION, EFFECT]
+## 435 补充：不是伤害类型、但也记进统计的两种量（图例与色条用）：削掉的护甲、阻止的治疗
+const ARMOR_TYPE := &"armor"
+const HEAL_CUT_TYPE := &"heal_cut"
 
 ## 记的是哪一方造成的伤害（0 = 我方）
 var side: int = 0
@@ -63,23 +66,54 @@ func feed(e: BattleEvent) -> bool:
 	if e == null:
 		return false
 	last_time = maxi(last_time, e.time)
-	if e.name == BattleEvent.EFFECT_RESOLVED and String(e.payload.get("effect", "")) == ReactionResolver.EFFECT:
-		if e.get_int(&"source_side", -1) == side:
-			var rid := String(e.payload.get("reaction", ""))
-			reaction_counts[rid] = int(reaction_counts.get(rid, 0)) + 1
-			return true
-		return false
+	if e.name == BattleEvent.EFFECT_RESOLVED:
+		return _feed_effect(e)
 	if e.name != BattleEvent.DAMAGE:
 		return false
 	var key := classify(e, side)
 	if key.is_empty():
 		return false
 	var amount := maxi(0, e.get_int(&"amount")) + maxi(0, e.get_int(&"absorbed"))
+	return _add(key, String(e.get_name(&"type")), amount)
+
+
+## 435 补充（作者 12-05 13:55「对护甲的伤害和治疗阻止也纳入统计，只计入实际生效的部分」）：
+## 反应计次；我方的效果削掉对手的护甲（淬裂这类，按实际削掉的）记成「护甲」；对手身上的状态截走它的治疗（菌血这类，按真少回的）记成「阻止治疗」
+func _feed_effect(e: BattleEvent) -> bool:
+	var effect := String(e.payload.get("effect", ""))
+	if effect == ReactionResolver.EFFECT:
+		if e.get_int(&"source_side", -1) != side:
+			return false
+		var rid := String(e.payload.get("reaction", ""))
+		reaction_counts[rid] = int(reaction_counts.get(rid, 0)) + 1
+		return true
+	if effect == "change_resource":
+		if e.side != side or e.get_int(&"target_side", side) == side or String(e.payload.get("key", "")) != String(BattleStats.RES_ARMOR):
+			return false
+		var amount := -e.get_int(&"amount")
+		var key: Array
+		if e.payload.has("reaction"):
+			key = [REACTION, String(e.payload["reaction"])]
+		elif e.get_int(&"uid") != 0:
+			key = [ITEM, e.get_int(&"uid")]
+		else:
+			key = [EFFECT, String(e.payload.get("origin", "fx:"))]
+		return _add(key, String(ARMOR_TYPE), amount)
+	if effect == CombatantRuntime.HEAL_CUT_EFFECT:
+		if e.side < 0 or e.side == side:
+			return false
+		var buff := StringName(String(e.payload.get("buff", "")))
+		var rx := reaction_of_buff(buff)
+		var key2: Array = [REACTION, String(rx)] if rx != &"" else [EFFECT, "buff:" + String(buff)]
+		return _add(key2, String(HEAL_CUT_TYPE), e.get_int(&"amount"))
+	return false
+
+
+func _add(key: Array, dtype: String, amount: int) -> bool:
 	if amount <= 0:
 		return false
 	var bucket: Dictionary = _rows[key[0]]
 	bucket[key[1]] = int(bucket.get(key[1], 0)) + amount
-	var dtype := String(e.get_name(&"type"))
 	var split: Dictionary = (_types[key[0]] as Dictionary).get(key[1], {})
 	split[dtype] = int(split.get(dtype, 0)) + amount
 	(_types[key[0]] as Dictionary)[key[1]] = split
@@ -220,6 +254,15 @@ func to_dict(labeler: Callable) -> Dictionary:
 				"percent": snappedf(percent(int(r["amount"])), 0.1), "types": split})
 		out[String(kind)] = {"amount": snappedf(StatMath.to_float(kind_total(kind)), 0.1), "percent": snappedf(percent(kind_total(kind)), 0.1), "rows": list}
 	return out
+
+
+## 一种「伤害类型」给人看的名字（含 [constant ARMOR_TYPE] / [constant HEAL_CUT_TYPE]）
+static func type_label(dtype: StringName) -> String:
+	if dtype == ARMOR_TYPE:
+		return UiText.t("meter.type_armor")
+	if dtype == HEAL_CUT_TYPE:
+		return UiText.t("meter.type_heal_cut")
+	return Names.of(DamageTypes.get_def(dtype))
 
 
 ## 一行的名字。[param item_names] = uid → 名字（[method CombatantSpec.item_names]）；[param buff_defs] = 状态 id → [BuffDef]（[member BattleResult.buffs]）
