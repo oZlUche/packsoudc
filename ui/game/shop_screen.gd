@@ -3,7 +3,7 @@
 ##
 ## **放上桌 = 拖过去**：商人的货拖进自己的包 / 地上，自己的东西拖进商人的棋盘；挪过去的东西染「待成交」色（半透明金底 + 金色虚线边，
 ## UI设计 15:38 定）。拖回去、悬浮窗里的「收回」、双击都能撤。天秤：左盘 = 你拿的货的售价，右盘 = 你给的东西的收购价 + 你放上的钱；
-## **右 ≥ 左「成交」才亮**。454（作者 2026-12-05）：差价自动补（[method ShopSession.settle]），两个钱袋只显示不能点；
+## **右 ≥ 左「成交」才亮**。457（作者 2026-12-05）：差价自动补（[method ShopSession.settle]），两个钱袋只显示不能点；
 ## 哪一方的钱不够，「成交」变红按不下，店主说一句（[method NpcBadge.remark]）。离开（Esc 同）= 桌上的各回各家。
 ## 账全在 [ShopSession]：这里挪东西、挪完叫 [method ShopSession.sync]，画天秤与标色。
 ## 160 补一：「随身」两格（头像下面那条空地）：点一格放上桌，成交才进腰带
@@ -34,7 +34,7 @@ var npc: NpcBadge = null
 var _sync_queued := false
 ## 盖在地上那一层的待成交标记（地上那一层不归这一屏，走的时候摘掉）
 var _ground_marks: Control = null
-## 454：钱不够时「成交」染的红；上一次是哪一方不够（换了一方才再说一句）
+## 457：钱不够时「成交」染的红；上一次是哪一方不够（换了一方才再说一句）
 const SHORT_TINT := Color(1.0, 0.45, 0.4)
 var _short_said: StringName = &""
 
@@ -117,7 +117,7 @@ func open(payload: Dictionary) -> void:
 		_session.dealt.connect(_on_dealt)
 		for c in [_session.board, flow.run.board, flow.run.storage]:
 			(c as ItemContainer).changed.connect(_queue_sync)
-		flow.run.wallet.changed.connect(func(_b: int, _d: int, _r: StringName): _queue_sync())     # 454：钱变了秤上的钱跟着重放
+		flow.run.wallet.changed.connect(func(_b: int, _d: int, _r: StringName): _queue_sync())     # 457：钱变了秤上的钱跟着重放
 	_rebuild_belt()
 	_refresh()
 	_first_visit_hint()
@@ -550,7 +550,7 @@ func _refresh() -> void:
 	_scale.plate = plate_text(st)
 	_deal_btn.disabled = not _session.can_deal()
 	var short := _session.short_side()
-	_deal_btn.self_modulate = SHORT_TINT if short != &"" else Color.WHITE     # 454：哪一方钱不够，「成交」变红
+	_deal_btn.self_modulate = SHORT_TINT if short != &"" else Color.WHITE     # 457：哪一方钱不够，「成交」变红
 	if short != _short_said:
 		_short_said = short
 		if short != &"" and npc != null:

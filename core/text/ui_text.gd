@@ -1627,7 +1627,7 @@ const TEXT := {
 	"shop.dealt": {"zh": "成交了：%s", "en": "Deal done: %s"},
 	"shop.dealt_plain": {"zh": "成交了", "en": "Deal done"},
 	"shop.gap_short": {"zh": "还差", "en": "Short by"},
-	"shop.first_visit": {"zh": "双击挑选商品；秤会自动补差价；按成交确认", "en": "Double-click goods to pick them; the scale covers the difference; press Deal to confirm"},     # 309 E05；454 自动补差
+	"shop.first_visit": {"zh": "双击挑选商品；秤会自动补差价；按成交确认", "en": "Double-click goods to pick them; the scale covers the difference; press Deal to confirm"},     # 309 E05；457 自动补差
 	"shop.gap_even": {"zh": "够了", "en": "Even"},
 	"shop.gap_change": {"zh": "找你", "en": "Change"},
 	"shop.gap_cant_pay": {"zh": "他只付得起", "en": "He only has"},

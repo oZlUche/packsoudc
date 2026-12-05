@@ -6,7 +6,7 @@
 ## **桌上的买卖**（以物易物）：拖过去就是放上桌 —— 商人的货拖进自己的棋盘 / 地上（[member taken]），自己的东西拖进商人的棋盘
 ## （[member given]）。东西真的挪过去，拖拽层挪、这里只认账：[method sync] 按「谁原来是谁的、现在在哪」算两份清单。
 ## 天秤：左盘 = 你拿的货的售价 + 放上桌的随身格 + 商人放上的钱；右盘 = 你给的东西的收购价 + 你放上的钱。
-## **右 ≥ 左才能成交**（[method can_deal] / [method deal]）。454（作者 2026-12-05）：差价自动补 —— 桌上每变一次（[method settle]），
+## **右 ≥ 左才能成交**（[method can_deal] / [method deal]）。457（作者 2026-12-05）：差价自动补 —— 桌上每变一次（[method settle]），
 ## 货轻的那一方把差价放上秤、另一方的钱是 0；哪一方的钱袋不够（[method short_side]），能放的全放上、成交键变红按不下。
 ## 不成交就离开（[method leave]）：桌上的东西各回各家（[method cancel_table]）。
 ##
@@ -187,7 +187,7 @@ func sync() -> void:
 	table_changed.emit()
 
 
-## 454：自动补差价 —— 你拿的货重：你的钱放上右盘（钱袋不够就全放上）；你给的东西重：商人的钱放上左盘（同理）；另一方始终是 0。
+## 457：自动补差价 —— 你拿的货重：你的钱放上右盘（钱袋不够就全放上）；你给的东西重：商人的钱放上左盘（同理）；另一方始终是 0。
 ## 桌上空了两边都是 0。只改两份钱数，不发信号（叫它的人自己发）
 func settle() -> void:
 	my_coins = 0
@@ -201,7 +201,7 @@ func settle() -> void:
 		his_coins = clampi(-d, 0, purse)
 
 
-## 454：哪一方的钱不够补差价：&"mine" 你 / &"his" 商人 / &"" 都够（桌上空也是 &""）
+## 457：哪一方的钱不够补差价：&"mine" 你 / &"his" 商人 / &"" 都够（桌上空也是 &""）
 func short_side() -> StringName:
 	if table_empty():
 		return &""
@@ -244,7 +244,7 @@ func right_total() -> int:
 
 
 ## 差额牌：{"kind": "short" 还差（你的钱不够）/ "even" 两盘的货一样重 / "change" 找你 / "cant_pay" 他只付得起（他袋里的全部）, "n": 数}。
-## 454：钱是自动补的，差额牌按两盘的货算
+## 457：钱是自动补的，差额牌按两盘的货算
 func status() -> Dictionary:
 	var d := goods_left() - goods_right()
 	if d > 0:
@@ -254,7 +254,7 @@ func status() -> Dictionary:
 	return {"kind": "change", "n": -d} if purse >= -d else {"kind": "cant_pay", "n": purse}
 
 
-## 454：双方都付得起差价才能成交（钱已经由 [method settle] 放好）
+## 457：双方都付得起差价才能成交（钱已经由 [method settle] 放好）
 func can_deal() -> bool:
 	return active and not table_empty() and short_side() == &"" and right_total() >= left_total() and wallet != null and wallet.can_afford(my_coins)
 
@@ -288,7 +288,7 @@ func deal() -> bool:
 			belt_on.erase(i)     # 腰带满了：那格退回，左盘轻了，右 ≥ 左照样成立
 	var paid := mini(my_coins, maxi(0, left_total() - goods_right()))     # 退回的那格不收钱
 	belt_on.clear()
-	var change := mini(maxi(his_coins, goods_right() - goods_left()), purse)     # 454：退回的那格让右盘重了，照样找钱
+	var change := mini(maxi(his_coins, goods_right() - goods_left()), purse)     # 457：退回的那格让右盘重了，照样找钱
 	if paid > 0 and not wallet.spend(paid, &"shop"):
 		return false
 	purse += paid - change

@@ -234,7 +234,7 @@ static func frame_shop_buttons(t: TestCase, _root: Window) -> void:
 	var price := session.sell_price_of(mine.def, mine)
 	t.check(screen.offer(mine.uid), "解锁：放上秤")
 	t.eq(session.right_total(), price, "右盘 = 收购价")
-	t.eq(session.his_coins, price, "454：商人自动放上找的钱")
+	t.eq(session.his_coins, price, "457：商人自动放上找的钱")
 	screen.notice_layer().clear()     # 11-30 逐条：前面几句（头一回的提示、锁着）都看过了，只看成交这一句
 	t.check(screen.deal(), "成交")
 	t.eq(run.wallet.balance, before + price, "进了 %d" % price)
