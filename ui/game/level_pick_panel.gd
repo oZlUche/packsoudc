@@ -33,7 +33,7 @@ var removing := false
 var _title: Label
 var _cards: HBoxContainer
 var _reroll: Button
-var _keys: HBoxContainer     # 433：三个键都没摆时整行藏起来
+var _keys: HBoxContainer     # 434：三个键都没摆时整行藏起来
 var _remove: Button
 var _skip: Button
 var _note: Label
@@ -111,11 +111,11 @@ func rebuild() -> void:
 	var ids := level.offer()
 	for i in ids.size():
 		_cards.add_child(_card(i, ids[i]))
-	_reroll.visible = level.rerolls_total() > 0     # 433：万神院没开【重选】就不摆
+	_reroll.visible = level.rerolls_total() > 0     # 434：万神院没开【重选】就不摆
 	_reroll.text = UiText.t("level.reroll") % level.rerolls_left()
 	_reroll.disabled = level.rerolls_left() <= 0 or seed_pick
 	_reroll.tooltip_text = UiText.t("level.reroll_tip") if level.rerolls_left() > 0 else UiText.t("level.none_left")
-	_remove.visible = level.removals_total() > 0     # 433：没点科技【禁用】就不摆
+	_remove.visible = level.removals_total() > 0     # 434：没点科技【禁用】就不摆
 	_remove.text = UiText.t("level.remove") % level.removals_left()
 	_remove.disabled = level.removals_left() <= 0 or seed_pick
 	_remove.tooltip_text = UiText.t("level.remove_tip") if level.removals_left() > 0 else UiText.t("level.none_left")
@@ -351,7 +351,7 @@ func coach_rect(id: StringName) -> Rect2:
 	return Rect2()
 
 
-## 433：键没摆出来（没次数）的讲解步骤不讲
+## 434：键没摆出来（没次数）的讲解步骤不讲
 func coach_shown(id: StringName) -> bool:
 	match id:
 		&"reroll":

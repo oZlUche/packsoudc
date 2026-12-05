@@ -1,5 +1,5 @@
 ## 372 第一批：局内成长 —— 经验值（原信力）只涨不花、8 + n 的等级表、难度系数、打赢 / 更深一环 / 神坛祷告 / 献祭封顶、
-## 每级三选一（同一局同一种子抽到的一样）、重选次数来自万神院 / 禁用次数来自局外科技（433）、388 质变位（开局、6 / 12 / … 级；无信者多选一张通用牌）、存档往返、点数里的成长分。
+## 每级三选一（同一局同一种子抽到的一样）、重选次数来自万神院 / 禁用次数来自局外科技（434）、388 质变位（开局、6 / 12 / … 级；无信者多选一张通用牌）、存档往返、点数里的成长分。
 ## 期望从数据推：等级表、来源点数都读 `base_rules/level`
 extends RefCounted
 
@@ -147,14 +147,14 @@ static func run_picks(t: TestCase) -> void:
 
 
 static func run_reroll_remove(t: TestCase) -> void:
-	t.begin("372 / 433 · 重选次数只来自万神院、禁用次数来自局外科技：重选三张一起换，禁用的这一局不再出")
+	t.begin("372 / 434 · 重选次数只来自万神院、禁用次数来自局外科技：重选三张一起换，禁用的这一局不再出")
 	var meta: Array[StringName] = [&"tech_level_remove_1"]
 	var run := _start(3, meta)
 	var lv := LevelModule.of(run)
 	if lv == null:
 		t.check(false, "开局")
 		return
-	t.eq(lv.rerolls_left(), 0, "433：万神院没给，就没有重选")
+	t.eq(lv.rerolls_left(), 0, "434：万神院没给，就没有重选")
 	t.check(not lv.reroll(), "没次数重选不了")
 	run.faith_rerolls = 1     # 万神院 40 声望给的
 	t.eq(lv.rerolls_left(), 1, "刷新 1 次")
@@ -299,7 +299,7 @@ static func run_crit_cards(t: TestCase) -> void:
 
 
 static func run_retired_reroll_tech(t: TestCase) -> void:
-	t.begin("433 · 科技【重选】删了：定义没了，点过的老档读档退洞察，【禁用】没有前置")
+	t.begin("434 · 科技【重选】删了：定义没了，点过的老档读档退洞察，【禁用】没有前置")
 	t.check(ContentPaths.load_asset("techs", "level_reroll") == null, "科技 level_reroll 删了")
 	var ban: TechDef = ContentPaths.load_asset("techs", "level_remove")
 	t.check(ban != null and ban.requires.is_empty(), "【禁用】不再要求先点【重选】")
