@@ -158,8 +158,15 @@ var reach_teleport: Dictionary = {}:
 var animate_moves: bool = true
 const PAWN_H := 60.0
 const PAWN_SHADOW := Vector2(26.0, 8.0)
-const HOP_SEC := 0.4     # 作者 11-28：进点前先看清棋子走过去（原 0.25）
-const HOP_LIFT := 24.0
+const HOP_SEC := 0.4     # 作者 11-28：进点前先看清棋子走过去（原 0.25）；12-05 起只当传送以外「没有路线」时的兜底
+## 作者 12-05「小人移动的路没有沿着路线，而且速度过快」：棋子沿地图上画出来的那条线（[method trail_step_points]）匀速走过去，
+## 速度按画布像素算（随缩放一起放大，看起来步幅不变）；一步的时长夹在上下限之间，短边不至于一闪而过、长边不至于拖太久
+const WALK_SPEED := 260.0     # 画布像素 / 秒
+const WALK_MIN_SEC := 0.6
+const WALK_MAX_SEC := 1.6
+## 走路时脚下的小起伏（代替原来一整步的大弧跳）：每一小步抬多高、一秒几小步
+const WALK_BOB := 5.0
+const WALK_STRIDE_HZ := 3.0
 const LAND_SEC := 0.12
 const LAND_SQUASH := 0.92
 const TELEPORT_FADE := 0.15
@@ -1085,12 +1092,53 @@ func hop_from(from_id: int, teleport: bool = false) -> void:
 	if not animate_moves or from_id < 0 or from_id == current_id or not pos.has(from_id) or not pos.has(current_id) or not is_inside_tree():
 		return
 	_hop = {"from": pos[from_id], "to": pos[current_id], "t": 0.0, "teleport": teleport}
+	if teleport:
+		return
+	# 作者 12-05：沿画出来的路线走（路口里的边绕过中心小点、弯边照布局的折线），按路长定时长
+	var pts := trail_step_points(from_id, current_id, pos, canvas_rect())
+	if pts.size() < 2:
+		pts = PackedVector2Array([pos[from_id], pos[current_id]])
+	var cum := PackedFloat32Array([0.0])
+	for i in range(1, pts.size()):
+		cum.append(cum[i - 1] + pts[i - 1].distance_to(pts[i]))
+	_hop["path"] = pts
+	_hop["cum"] = cum
+	_hop["sec"] = walk_sec(cum[cum.size() - 1])
 
 
-## 跳的途中棋子在画布上的位置（不算抬起的弧）
+## 作者 12-05：一步走多久（路长 [param length] 画布像素）
+static func walk_sec(length: float) -> float:
+	return clampf(length / WALK_SPEED, WALK_MIN_SEC, WALK_MAX_SEC)
+
+
+## 这一步走到几成（0..1，按时间匀速）
+func _hop_k() -> float:
+	return clampf(float(_hop["t"]) / _hop_total(), 0.0, 1.0)
+
+
+## 跳的途中棋子在画布上的位置（不算脚下的小起伏）：沿路线折线按路长取点
 func _hop_canvas() -> Vector2:
-	var k := clampf(float(_hop["t"]) / HOP_SEC, 0.0, 1.0)
-	return (_hop["from"] as Vector2).lerp(_hop["to"] as Vector2, k)
+	var k := _hop_k()
+	if not _hop.has("path"):
+		return (_hop["from"] as Vector2).lerp(_hop["to"] as Vector2, k)
+	var pts: PackedVector2Array = _hop["path"]
+	var cum: PackedFloat32Array = _hop["cum"]
+	var d := k * cum[cum.size() - 1]
+	for i in range(1, pts.size()):
+		if d <= cum[i] or i == pts.size() - 1:
+			var seg := cum[i] - cum[i - 1]
+			return pts[i - 1] if seg <= 0.0 else pts[i - 1].lerp(pts[i], clampf((d - cum[i - 1]) / seg, 0.0, 1.0))
+	return pts[pts.size() - 1]
+
+
+## 正在走的这一步还剩几秒才站定（含落地那一下；连走按它排下一步）
+func settle_left() -> float:
+	var left := 0.0
+	if not _hop.is_empty():
+		left = maxf(0.0, _hop_total() - float(_hop["t"])) + (0.0 if bool(_hop.get("teleport", false)) else LAND_SEC)
+	elif _land_t >= 0.0:
+		left = maxf(0.0, LAND_SEC - _land_t)
+	return left
 
 
 func hopping() -> bool:
@@ -1125,7 +1173,9 @@ func finish_hop() -> void:
 
 
 func _hop_total() -> float:
-	return TELEPORT_FADE * 2.0 if bool(_hop.get("teleport", false)) else HOP_SEC
+	if bool(_hop.get("teleport", false)):
+		return TELEPORT_FADE * 2.0
+	return float(_hop.get("sec", HOP_SEC))
 
 
 ## 棋子现在立在哪（屏幕坐标，脚底中心）与透明度；没人 = 空
@@ -1142,8 +1192,8 @@ func pawn_at() -> Dictionary:
 		if t < TELEPORT_FADE:
 			return {"at": a, "alpha": 1.0 - t / TELEPORT_FADE}
 		return {"at": b, "alpha": clampf((t - TELEPORT_FADE) / TELEPORT_FADE, 0.0, 1.0)}
-	var k := clampf(t / HOP_SEC, 0.0, 1.0)
-	return {"at": a.lerp(b, k) + Vector2(0.0, -HOP_LIFT * 4.0 * k * (1.0 - k)), "alpha": 1.0}
+	var bob := absf(sin(t * PI * WALK_STRIDE_HZ)) * WALK_BOB * (1.0 if _hop_k() < 1.0 else 0.0)
+	return {"at": to_screen(_hop_canvas()) + Vector2(0.0, -bob), "alpha": 1.0}
 
 
 ## 作者 10-27：按住空格时镜头锁在自己身上（[method _process] 每帧摆正；松开就放）
