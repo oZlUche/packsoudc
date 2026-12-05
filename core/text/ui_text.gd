@@ -395,6 +395,7 @@ const TEXT := {
 	"tip.bag_contents": {"zh": "　包里每件东西：%s", "en": "  Each item inside: %s"},
 	"tip.bag_target": {"zh": "　包里的%s：%s", "en": "  %s inside: %s"},
 	"tip.bag_amount": {"zh": "数值 %s%d%%", "en": "Values %s%d%%"},
+	"tip.bag_extra_uses": {"zh": "每场多用 %d 次", "en": "+%d use per battle"},
 	"tip.bag_give": {"zh": "给别的道具的加成 %s%d%%", "en": "Bonuses they give %s%d%%"},
 	"tip.and_sep": {"zh": "和", "en": " and "},
 	"tip.clause_sep": {"zh": "，", "en": ", "},
