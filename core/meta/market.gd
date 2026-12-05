@@ -3,7 +3,7 @@
 ## - 五个**固定摊**（[StallDef]）：货单 = 库里带该摊标签、稀有度到本级上限的全部道具（[method catalogue]），买了不减；
 ## - **散货摊**（原来的木凉棚）：货位按级 4 / 6 / 8，只进战斗道具（[member MarketRules.battle_tags]），绿起按递减权重抽；
 ##   每局回来免费换一批，在家能花钱【换货】（[method refresh]），锁着的格（[method toggle_lock]）换货不动，买走就解锁。
-## 447：散货摊也卖材料 —— 每格按 [member MarketRules.loose_material_chance] 先定出材料还是战斗道具（[method loose_material_candidates]）。
+## 447（作者 2026-12-05）：散货摊还进材料、零件、珍宝（[member MarketRules.loose_extra_tags]），红色不进；每格先抽稀有度，再在这一档所有道具里等权抽。
 ## 散货摊的货存在 [member MetaState.market_stock]（每格 {"id", "sold", "locked"}）与 [member MetaState.market_seed]，级数是派生值（120）。
 ## 买：钱走 [method MetaState.spend_funds]，东西进仓库按页序第一处空位（包进包架）；仓库满了不卖。纯逻辑，存盘由 [GameFlow] 做
 class_name Market
@@ -61,6 +61,17 @@ static func _sellable(rules: MarketRules, d: ItemDef) -> bool:
 	return not d.tags.any(func(t: StringName) -> bool: return rules.excluded_tags.has(t)) and not rules.excluded_ids.has(d.id)
 
 
+## 447：散货摊的上架判断 —— 带 [member MarketRules.loose_bypass_tags]（珍宝）的不看排除标签和贵重品，其余同 [method _sellable]
+static func _loose_sellable(rules: MarketRules, d: ItemDef) -> bool:
+	if d == null:
+		return false
+	if not d.tags.any(func(t: StringName) -> bool: return rules.loose_bypass_tags.has(t)):
+		return _sellable(rules, d)
+	if d.is_bag or d.is_bullion() or d.is_token() or d.is_sealed() or d.has_faith() or rules.excluded_ids.has(d.id):
+		return false
+	return rules.allowed_ids.is_empty() or rules.allowed_ids.has(d.id)
+
+
 ## 270：固定摊 [param st] 在 [param lv] 级的货单 —— 带它的标签、稀有度 ≤ 本级上限（常备货 [member StallDef.staple_ids] 不看上限），按稀有度、价钱、id 排；
 ## 不到 [member MarketRules.stall_min_listed] 件从更高档按同样的顺序补到那么多件（待定 1 过渡规则）。散货摊 / 没有集市给空
 static func catalogue(rules: MarketRules, items: ItemDatabase, st: StallDef, lv: int) -> Array[StringName]:
@@ -95,33 +106,17 @@ static func catalogue(rules: MarketRules, items: ItemDatabase, st: StallDef, lv:
 	return out
 
 
-## 270：散货摊能进的货，按 id 升序（抽出来才可复现）：战斗道具、稀有度有权重（绿起，不受级数上限）
+## 270：散货摊能进的货，按 id 升序（抽出来才可复现）：战斗道具、稀有度有权重（绿起，不受级数上限）；447 起还有材料 / 零件 / 珍宝
 static func loose_candidates(rules: MarketRules, items: ItemDatabase) -> Array[StringName]:
 	var out: Array[StringName] = []
 	if rules == null or items == null:
 		return out
+	var tags := rules.loose_tags()
 	for id in items.ids():
 		var d := items.get_def(id)
-		if _sellable(rules, d) and rules.loose_weight(d.rarity) > 0.0 and d.tags.any(func(t: StringName) -> bool: return rules.battle_tags.has(t)):
+		if _loose_sellable(rules, d) and rules.loose_weight(d.rarity) > 0.0 and d.tags.any(func(t: StringName) -> bool: return tags.has(t)):
 			out.append(id)
 	Ids.sort(out)     # 按文本排，不是 StringName 的指针序（见 [Ids]）
-	return out
-
-
-## 447：散货摊能进的材料，按 id 升序：带 [member MarketRules.loose_material_tags] 之一、不是战斗道具（那些已在 [method loose_candidates]）、稀有度有权重
-static func loose_material_candidates(rules: MarketRules, items: ItemDatabase) -> Array[StringName]:
-	var out: Array[StringName] = []
-	if rules == null or items == null or rules.loose_material_tags.is_empty():
-		return out
-	for id in items.ids():
-		var d := items.get_def(id)
-		if not _sellable(rules, d) or rules.loose_weight(d.rarity) <= 0.0:
-			continue
-		if d.tags.any(func(t: StringName) -> bool: return rules.battle_tags.has(t)):
-			continue
-		if d.tags.any(func(t: StringName) -> bool: return rules.loose_material_tags.has(t)):
-			out.append(id)
-	Ids.sort(out)
 	return out
 
 
@@ -145,16 +140,14 @@ static func restock(meta: MetaState, rules: MarketRules, items: ItemDatabase, po
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("market:%d" % meta.market_seed)
 	var cands := loose_candidates(rules, items)
-	var mats := loose_material_candidates(rules, items)
 	for i in kept:
 		cands.erase(StringName(String(kept[i]["id"])))
-		mats.erase(StringName(String(kept[i]["id"])))
 	var bag := _draw_bag(rules, items, pool, lv, rng) if not kept.has(n - 1) else &""
 	for i in n:
 		if kept.has(i):
 			meta.market_stock.append(kept[i])
 			continue
-		var id: StringName = bag if i == n - 1 and bag != &"" else _draw_slot(cands, mats, rules, items, rng)
+		var id: StringName = bag if i == n - 1 and bag != &"" else _draw(cands, rules, items, rng)
 		if id != &"":
 			meta.market_stock.append({"id": String(id), "sold": false, "locked": false})
 	meta.changed.emit()
@@ -166,14 +159,6 @@ static func ensure(meta: MetaState, rules: MarketRules, items: ItemDatabase, poo
 		return false
 	restock(meta, rules, items, pool)
 	return true
-
-
-## 447：一格货 —— 先按 [member MarketRules.loose_material_chance] 定出材料还是战斗道具，再 [method _draw]；抽中的那边没货就用另一边
-static func _draw_slot(battle: Array, mats: Array, rules: MarketRules, items: ItemDatabase, rng: RandomNumberGenerator) -> StringName:
-	var want_mat := rng.randf() < rules.loose_material_chance
-	var first: Array = mats if want_mat else battle
-	var second: Array = battle if want_mat else mats
-	return _draw(first if not first.is_empty() else second, rules, items, rng)
 
 
 ## 270：先按 [member MarketRules.loose_rarity_weights] 抽一档稀有度（这一档还有货的才算），再在这一档里等概率抽一件并拿掉；抽空了给空

@@ -6,5 +6,7 @@
 script = ExtResource("1_s6fo6")
 id = &"market"
 display_name = "集市（占位）"
-loose_material_chance = 0.35
+loose_extra_tags = Array[StringName]([&"material", &"component", &"treasure"])
+loose_bypass_tags = Array[StringName]([&"treasure"])
+loose_rarity_weights = Array[float]([50.0, 30.0, 14.0, 5.0, 0.0])
 excluded_ids = Array[StringName]([&"mithril_ingot"])

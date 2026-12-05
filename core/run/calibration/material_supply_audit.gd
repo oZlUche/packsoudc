@@ -107,7 +107,7 @@ static func external_sources(items: ItemDatabase, enemies: EnemyDatabase, chapte
 		if st.fixed:
 			for id in Market.catalogue(rules, items, st, rules.rarity_cap_per_level.size()):
 				_add(out, id, "market:" + String(st.id), "base", -1.0)
-	for id in Market.loose_candidates(rules, items) + Market.loose_material_candidates(rules, items):
+	for id in Market.loose_candidates(rules, items):
 		_add(out, id, "market:loose", "base", -1.0)
 	return out
 

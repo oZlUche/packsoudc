@@ -1033,8 +1033,6 @@ static func import_market_rules(data: Dictionary, ctx: Context, report: ImportRe
 		report.error("refresh_cost", "换货价不能是负数")
 	if rules.battle_tags.is_empty():
 		report.error("battle_tags", "散货摊至少卖一类")
-	if rules.loose_material_chance < 0.0 or rules.loose_material_chance > 1.0:
-		report.error("loose_material_chance", "得在 0～1 之间")
 	return rules
 
 

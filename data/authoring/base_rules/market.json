@@ -19,16 +19,20 @@
     "ammo",
     "remedy"
   ],
-  "loose_material_tags": [
-    "material"
+  "loose_extra_tags": [
+    "material",
+    "component",
+    "treasure"
   ],
-  "loose_material_chance": 0.35,
+  "loose_bypass_tags": [
+    "treasure"
+  ],
   "loose_rarity_weights": [
     50.0,
     30.0,
     14.0,
     5.0,
-    1.0
+    0.0
   ],
   "excluded_tags": [
     "treasure",
