@@ -2,7 +2,8 @@
 ##
 ## 作者定的准则：栏里只放**通用 buff —— 作用对象是角色本身**。所以收：作用于角色本身的信仰级效果（[method FaithPerk.battle_note]）、
 ## 已激活的套装档位（施加到全部参战道具）、局外 / 一局 buff 的战斗加成、技能 / 难度 / 神坛改的基础属性。
-## 105 也收：神坛攒的标准轴层数（祈祷的「炽烈」）—— 它种在系统层，战斗里不发 AXIS_SHIFTED，来源只能在这里说。
+## 105 也收：开战编译带进来的标准轴层数（神坛祈祷的「炽烈」、大地【脚踏实地】/【支柱】的随机增益、自然【枯荣】、开战带 n 层……）——
+## 它们种在系统层，战斗里不发 AXIS_SHIFTED，不在这里画就哪儿都看不见（2026-12-04 作者：随机到生命上限、回复也得在栏里）。
 ## 不收：信物自己的按阶加成（faith_bonuses 只作用于那一件）、包体与邻接（只作用于被圈住的几件，画在棋盘格子上）、
 ## 只作用于某类道具的信仰效果（附魔几把武器、食物翻倍）。
 ## 只读 RunState，不改任何东西
@@ -10,7 +11,9 @@ class_name BattlePassives
 extends RefCounted
 
 
-static func of(run: RunState) -> Array[PassiveNote]:
+## [param input]：这场的编译入参（[method RunState.compile_player] 传）—— 轴层数看 [member CompileInput.axes]（不传只看神坛攒的），
+## 再加上神的牌开战给的属性格（[member CompileInput.notes]）
+static func of(run: RunState, input: CompileInput = null) -> Array[PassiveNote]:
 	var out: Array[PassiveNote] = []
 	if run == null:
 		return out
@@ -79,18 +82,36 @@ static func of(run: RunState) -> Array[PassiveNote]:
 			mods2.append(m)
 		if not mods2.is_empty():
 			out.append(PassiveNote.make(&"base_bonus", UiText.t("log.base_bonus"), 1, mods2, UiText.t("log.base_bonus_desc")))
-	# --- 105：神坛攒的标准轴层数（祈祷的「炽烈」）。层数种在系统层，战斗里不会发 AXIS_SHIFTED，
-	# 所以来源靠这一格说清楚；轴格本身按 103 的规矩由面板画 ---
-	var axes: Dictionary = AltarModule.of(run).axes() if AltarModule.of(run) != null else {}
+	# --- 105：开战带进来的标准轴层数。层数种在系统层，战斗里不会发 AXIS_SHIFTED，面板也不画，
+	# 只有这一格；同一条轴不管几个来源都并成一格（×层数）---
+	var axes: Dictionary = {}
+	if input != null:
+		axes = input.axes
+	elif AltarModule.of(run) != null:
+		axes = AltarModule.of(run).axes()
 	for axis in StatAxes.ORDER:
 		var stacks := int(axes.get(axis, 0))
 		if stacks == 0:
 			continue
 		out.append(PassiveNote.make(StringName("axis:" + String(axis)), StatAxes.name_of(axis, stacks), absi(stacks), [],
 			StatAxes.describe(axis, 0, stacks)))
+	# --- 神的牌开战给的属性（每张一格）---
+	if input != null:
+		for n in input.notes:
+			if n is PassiveNote:
+				out.append(n as PassiveNote)
 	# --- 129：负重减益（层数 = 级数）。说清楚为什么出手慢了、耐力少了 ---
 	var enc_level := run.encumbrance_level()
 	if run.encumbrance != null and enc_level > 0:
 		out.append(PassiveNote.make(&"encumbrance", UiText.t("log.load_passive") % run.encumbrance.name_of(enc_level), enc_level, [],
 			UiText.t("log.load_passive_desc") % [run.carry_weight(), run.carry_capacity(), run.encumbrance.effect_text(enc_level)]))
 	return out
+
+
+## 神的牌开战给的属性记一格：名字是牌名，悬浮窗写 [param mods]（空就不记）
+static func card_note(input: CompileInput, lv: LevelModule, card_id: StringName, mods: Array) -> void:
+	if input == null or lv == null or mods.is_empty():
+		return
+	var def := lv.card_def(card_id)
+	var name := Names.of(def) if def != null and Names.of(def) != "" else String(card_id)
+	input.notes.append(PassiveNote.make(StringName("card:" + String(card_id)), name, 1, mods))

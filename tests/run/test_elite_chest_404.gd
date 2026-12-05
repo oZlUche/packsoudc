@@ -137,6 +137,35 @@ static func run_flow(t: TestCase) -> void:
 	Support.cleanup("elite404")
 
 
+## 作者 12-04 报：精英战利品没拿完就点关闭（收起），宝箱屏没弹，要走开再回来才出现
+static func run_minimize_loot_then_chest(t: TestCase) -> void:
+	t.begin("404 补 · 精英战利品没拿完就收起：照样接宝箱屏；剩下的战利品还留在这个点上")
+	var c = NodeScreens._content()
+	var kit: LoadoutDef = NodeScreens._kit(c)
+	var f := Support.flow(c, "elite404c")
+	var node := _elite_next_to_spawn(f, c, kit)
+	if node == null:
+		t.check(false, "出生点旁边有精英点")
+		Support.cleanup("elite404c")
+		return
+	t.check(f.step_to(node.id), "走上精英点")
+	var guard := 0
+	while GameFlow.is_overlay(f.screen) and f.screen != GameFlow.Screen.LOOT and f.screen != GameFlow.Screen.CHEST and guard < 30:
+		guard += 1
+		Support.settle_one(f)
+	t.eq(f.screen, GameFlow.Screen.LOOT, "先是战利品屏")
+	var run := f.run
+	t.check(run.pending_loot != null and run.pending_loot.item_count() > 0, "战利品里有东西")
+	var left := run.pending_loot.item_count() if run.pending_loot != null else 0
+	t.check(f.hide_overlay(), "不拿，直接收起")
+	t.eq(f.screen, GameFlow.Screen.CHEST, "收起之后 → 宝箱屏（不用走开再回来）")
+	t.check(run.pending_loot != null and run.pending_loot.item_count() == left, "剩下的战利品还在（%d 件）" % left)
+	t.check(f.leave_chest(), "不开就走")
+	t.eq(f.screen, GameFlow.Screen.MAP, "→ 地图")
+	t.check(ChestPlacer.waiting(node) and f.can_reopen(), "宝箱还等着、站着能再开")
+	Support.cleanup("elite404c")
+
+
 static func run_no_chest_without_rarity(t: TestCase) -> void:
 	t.begin("404 · 没有精英稀有度（规则与难度都没写）：不留宝箱；普通战不留")
 	var c = NodeScreens._content()

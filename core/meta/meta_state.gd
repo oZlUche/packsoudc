@@ -82,6 +82,8 @@ var tech_deposits: Dictionary = {}
 var tech_buffs: Array[StringName] = []
 ## 118：科技给保险箱加的列 / 行（[TechSafeSize]），开局 `GameFlow.safe_size()` 加上
 var safe_bonus: Vector2i = Vector2i.ZERO
+## 432：科技给局内角色棋盘加的列 / 行（[TechBoardSize]），开局 `GameFlow.character_board_size()` 加上。由科技等级推算，不入档
+var board_bonus: Vector2i = Vector2i.ZERO
 ## 160 补一：科技每局开局往腰带里发的随身技能（id → 几个，[TechBeltGrant]），开局交给 [BeltModule]。由科技等级推算，不入档
 var belt_grants: Dictionary = {}
 ## 251：基地铺子的级数（铺子 id → 级，[TechFacility]）。由科技等级推算，不入档

@@ -130,6 +130,8 @@ var faith_temples: Array[StringName] = []
 var faith_converted := false
 ## 报告 377：开局模块输入里信仰开关那一格的键（`{"enabled", "bless", "xp_bonus"}`）
 const FAITH_INPUT := &"faith_access"
+## 432：开局模块输入里科技给角色棋盘加的列、行（{"bonus": [列, 行]}，[method GameFlow.character_board_size]）
+const BOARD_INPUT := &"board_bonus"
 ## 上一次通知时的 [选择, 有效信仰]（只为判断要不要发 [signal faith_changed]）
 var _faith_seen: Array = [&"", &""]
 ## 局内技能的账（082）：定义在角色上，这里记次数、冷却、旗子；没角色也有一份空的
@@ -265,6 +267,7 @@ static func start(
 		board_size = p_character.board_size
 		if p_layout.is_empty():
 			full_kit = p_character.starting_bags + kit
+	board_size += board_bonus_of(p_module_inputs)     # 432：科技加宽 / 加高背架（新列在右、新行在下）
 	full_kit.append_array(supply_left(p_chapter, p_layout))     # 章节发的（序章二：一把匕首）；开局屏已经摆上棋盘的不再发（切片 v6.14 U02）
 	var ctx := s.buff_context()     # 角色定了再算：技能的被动（体力上限、开局钱）也在里面（082）
 	# 149：体力上限、开局钱按角色的基数乘科技的百分比再加加算；章节的体力加成在最后加
@@ -290,6 +293,17 @@ static func start(
 	if p_chapter.auto_spawn and not s.map.entry_ids.is_empty():
 		s.pick_spawn(s.map.entry_ids[0])
 	return s
+
+
+## 432：模块输入里科技给棋盘加的列、行（没给 = 不加；负数当 0）
+static func board_bonus_of(inputs: Dictionary) -> Vector2i:
+	var d: Variant = inputs.get(BOARD_INPUT, null)
+	if not (d is Dictionary):
+		return Vector2i.ZERO
+	var raw: Variant = (d as Dictionary).get("bonus", [])
+	if not (raw is Array) or (raw as Array).size() < 2:
+		return Vector2i.ZERO
+	return Vector2i(maxi(0, int((raw as Array)[0])), maxi(0, int((raw as Array)[1])))
 
 
 ## 360 A5：只剩一个半途关闭的撤离点 —— 别的撤离点变成路口（有档案的章、没开这一条不动）
@@ -696,7 +710,7 @@ func compile_player() -> CombatantSpec:
 	var spec := BattleCompiler.compile(board, input)
 	if active_faith_id() == &"skill":
 		SkillMomentumPerk.graft_fist(self, spec, input)     # 396 技巧之神【徒手大师】：没有武器就有【拳头】
-	spec.passives = BattlePassives.of(self)     # 103：常驻加成也进 buff 栏
+	spec.passives = BattlePassives.of(self, input)     # 103：常驻加成也进 buff 栏（编译带的轴层数一起）
 	var meal := MealModule.of(self)     # 355：水果的每秒回血 —— 独立一项，不进别的算式
 	if meal != null:
 		var hp := meal.regen_hp()

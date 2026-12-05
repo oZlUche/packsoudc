@@ -13,8 +13,8 @@
 script = ExtResource("4_4lgso")
 base_stats = {
 "max_hp": 20,
-"max_stamina": 180,
-"regen_stamina": 8
+"max_stamina": 260,
+"regen_stamina": 13
 }
 
 [sub_resource type="Resource" id="Resource_mvxqd"]
