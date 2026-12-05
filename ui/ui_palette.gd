@@ -405,6 +405,11 @@ static func display_font() -> Font:
 ## 224：结算账单的数字（Cinzel Bold）；一串里的汉字（「27 件 · 保险箱 2 件」）落到思源宋体
 static func numeral_font() -> Font:
 	return _font_for("numeral", func() -> Font: return _wrap(FONT_NUMERAL, cjk_font()))
+
+
+## 数值签的大字：数字走 Cinzel Bold，汉字（「低」「中」）落到思源宋体粗体
+static func numeral_font_bold() -> Font:
+	return _font_for("numeral_bold", func() -> Font: return _wrap(FONT_NUMERAL, cjk_font_bold()))
 #endregion
 
 
