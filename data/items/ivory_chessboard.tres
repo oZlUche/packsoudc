@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_du8b7"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_hotcf"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_oxays"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_hc0xg"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_gyusg"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_3dy8f"]
+
+[sub_resource type="Resource" id="Resource_yr2nd"]
+script = ExtResource("6_3dy8f")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2)])
+
+[resource]
+script = ExtResource("5_gyusg")
+id = &"ivory_chessboard"
+display_name = "象牙棋盘"
+display_names = {
+"en": "Ivory Chessboard"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_yr2nd")
+rarity = 3
+value = 1050
+tags = Array[StringName]([&"valuable", &"crafted", &"treasure"])
+material = "bone"

@@ -1,0 +1,22 @@
+{
+  "id": "bronze_official_seal",
+  "display_name": "青铜官印",
+  "display_names": {
+    "en": "Bronze Official Seal"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 3,
+  "value": 260,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}

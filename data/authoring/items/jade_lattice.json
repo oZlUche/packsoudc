@@ -1,0 +1,24 @@
+{
+  "id": "jade_lattice",
+  "display_name": "玉雕花窗",
+  "display_names": {
+    "en": "Jade Lattice Window"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "010",
+    "111",
+    "010"
+  ],
+  "rarity": 3,
+  "value": 720,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "stone"
+}

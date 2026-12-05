@@ -1,0 +1,23 @@
+{
+  "id": "bronze_censer",
+  "display_name": "青铜香炉",
+  "display_names": {
+    "en": "Bronze Censer"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "101",
+    "111"
+  ],
+  "rarity": 3,
+  "value": 760,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}

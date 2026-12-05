@@ -53,7 +53,13 @@ static func run_own_art_wins(t: TestCase) -> void:
 	var all := _blessed(c)
 	if all.is_empty() or not ItemPainter.art_available():
 		return
-	var d: ItemDef = all[0]
+	var d: ItemDef = null
+	for b in all:     # 原件得有图，才回得去（新加的道具可能还没画）
+		if ItemPainter.art_ids().has((b as ItemDef).blessed_of):
+			d = b
+			break
+	if d == null:
+		return
 	ItemPainter.art_ids()[d.id] = true     # 临时清单：假装美术单画了这一件
 	t.eq(ItemPainter.art_id_of(d), d.id, "%s 自己在清单里：用自己的" % d.id)
 	ItemPainter.clear_art_cache()
