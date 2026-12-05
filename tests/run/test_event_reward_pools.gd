@@ -10,6 +10,8 @@ static func _content() -> TestSupport.Content:
 static func _pool(rows: Array) -> RewardPool:
 	var p := RewardPool.new()
 	p.id = &"t_pool"
+	p.level_rarity_gain = 0.0     # 441 的难度偏移另有一组用例单独测，这里只看作者写的倍率
+	p.level_depth_relax = 0.0
 	for r in rows:
 		var e := RewardPoolEntry.new()
 		e.item = StringName(String(r[0]))
@@ -52,6 +54,34 @@ static func run_draw_rules(t: TestCase) -> void:
 	r2.seed = 99
 	t.eq(p.draw(c.items, &"free_mode", 0.6, 2, r1, 2000), p.draw(c.items, &"free_mode", 0.6, 2, r2, 2000), "同种子同结果")
 	t.eq(JSON.stringify(p.probabilities(c.items, &"free_mode", 0.6, 2)), before, "抽 2000 次后池子的概率一点没变（不记库存）")
+
+
+static func run_difficulty_tilt(t: TestCase) -> void:
+	t.begin("441 奖励池 · 难度偏高稀有度：权重再乘 (1 + 0.1 × 难度档 × 稀有度)，最浅深度每档放宽 0.025；普通难度不变、低稀有度仍抽得到")
+	var c := _content()
+	var p := _pool([["ration", 4.0], ["salve", 1.0], ["steel_ingot", 1.0, {"min_depth": 0.3}]])
+	p.level_rarity_gain = 0.1
+	p.level_depth_relax = 0.025
+	var r_ration: int = c.items.get_def(&"ration").rarity
+	var r_salve: int = c.items.get_def(&"salve").rarity
+	var r_steel: int = c.items.get_def(&"steel_ingot").rarity
+	var a0 := p.probabilities(c.items, &"free_mode", 0.0, 0)
+	t.check(not a0.has(&"steel_ingot") and absf(float(a0[&"ration"]) - 0.8) < 0.0001, "普通难度：和以前一样（4 : 1，太深的那件不进）")
+	var a4 := p.probabilities(c.items, &"free_mode", 0.0, 4)
+	t.check(not a4.has(&"steel_ingot"), "进阶四在深度 0：放宽 0.1，还够不着 0.3")
+	var a12 := p.probabilities(c.items, &"free_mode", 0.0, 12)
+	t.check(a12.has(&"steel_ingot"), "进阶十二：放宽 0.3，深度 0 就抽得到深处的东西")
+	var w_ration := 4.0 * (1.0 + 1.2 * r_ration)
+	var w_salve := 1.0 * (1.0 + 1.2 * r_salve)
+	var w_steel := 1.0 * (1.0 + 1.2 * r_steel)
+	var total := w_ration + w_salve + w_steel
+	t.check(absf(float(a12[&"steel_ingot"]) - w_steel / total) < 0.0001, "权重按 (1 + 0.1 × 12 × 稀有度) 偏")
+	t.check(float(a12[&"ration"]) > 0.0 and float(a12[&"ration"]) < float(a0[&"ration"]), "低稀有度的少了但还抽得到")
+	var ctx := ContentImporter.Context.new()
+	ctx.register_item(c.items.get_def(&"ration"))
+	var rep := ImportReport.new()
+	ContentImporter.import_reward_pool({"id": "t_bad", "level_rarity_gain": -1.0, "level_depth_relax": -0.1, "entries": [{"item": "ration", "weight": 1.0}]}, ctx, rep)
+	t.eq(rep.errors.size(), 2, "导入器：两个难度偏移都不能为负")
 
 
 static func run_sampling(t: TestCase) -> void:
