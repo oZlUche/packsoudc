@@ -1,5 +1,27 @@
 {
   "id": "clockwork",
   "display_name": "机关沙漏",
-  "background": "res://assets/chest/bg/clockwork.png"
+  "background": "res://assets/chest/bg/clockwork.png",
+  "closed": [
+    "res://assets/chest/chests/closed_0.png",
+    "res://assets/chest/chests/closed_0.png",
+    "res://assets/chest/chests/closed_0.png",
+    "res://assets/chest/chests/closed_0.png",
+    "res://assets/chest/chests/closed_4.png",
+    "res://assets/chest/chests/closed_4.png"
+  ],
+  "open": [
+    "res://assets/chest/chests/open_0.png",
+    "res://assets/chest/chests/open_0.png",
+    "res://assets/chest/chests/open_0.png",
+    "res://assets/chest/chests/open_0.png",
+    "res://assets/chest/chests/open_4.png",
+    "res://assets/chest/chests/open_4.png"
+  ],
+  "lock_offset": [
+    400,
+    400
+  ],
+  "ring_radius": 60.0,
+  "ring_width": 4.0
 }
