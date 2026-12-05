@@ -687,6 +687,8 @@ const TEXT := {
 	"meter.empty": {"zh": "还没有造成伤害", "en": "No damage yet"},
 	"meter.fx_other": {"zh": "其他效果", "en": "Other effects"},
 	"meter.silent": {"zh": "不扣血的反应", "en": "Reactions without damage"},
+	"meter.type_armor": {"zh": "护甲", "en": "Armor"},
+	"meter.type_heal_cut": {"zh": "阻止治疗", "en": "Healing denied"},
 	"meter.times": {"zh": "%s ×%d", "en": "%s ×%d"},
 	"meter.fx.ReflectDamage": {"zh": "反伤", "en": "Reflect"},
 	"meter.fold": {"zh": "收起 / 展开；拖动标题挪位置", "en": "Fold / unfold; drag the title to move"},
