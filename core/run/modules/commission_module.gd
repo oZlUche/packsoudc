@@ -125,7 +125,7 @@ func waiting(goal: StringName) -> Array:
 	return out
 
 
-## 443：这一步要求的最低难度（`params.min_a`，告示栏按声望抬的）这一局够不够；没要求 = 够
+## 449：这一步要求的最低难度（`params.min_a`，告示栏按声望抬的）这一局够不够；没要求 = 够
 func difficulty_ok(stage: CommissionStage) -> bool:
 	var need := int(stage.params.get("min_a", 0))
 	return need <= 0 or (_run != null and _run.difficulty != null and _run.difficulty.level >= need)

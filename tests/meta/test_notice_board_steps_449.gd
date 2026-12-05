@@ -1,4 +1,4 @@
-## 443：告示栏纸条的门槛随这一方声望提高 —— 每满 25 升一阶（这一阶或低一阶掷一个）；交货单抬稀有度下限（到模板 cap 为止），
+## 449：告示栏纸条的门槛随这一方声望提高 —— 每满 25 升一阶（这一阶或低一阶掷一个）；交货单抬稀有度下限（到模板 cap 为止），
 ## 局里办的单抬最低难度（到已开放的最高进阶为止）；门槛到顶后多出的阶每阶 +1 件；酬金跟着涨；难度不够的局不记进度
 extends RefCounted
 
@@ -6,7 +6,7 @@ const R342 := preload("res://tests/meta/test_reputation_342.gd")
 
 
 static func run_apply_step(t: TestCase) -> void:
-	t.begin("443 · 按阶写门槛：交货单抬稀有度到 cap、局里的单抬最低难度到已开放的进阶；到顶后多出的阶 +1 件")
+	t.begin("449 · 按阶写门槛：交货单抬稀有度到 cap、局里的单抬最低难度到已开放的进阶；到顶后多出的阶 +1 件")
 	var p := {"material": "metal"}
 	t.eq(NoticeBoard.apply_step(&"hand_in", p, 0, 3, 5), 0, "0 阶：不加件数")
 	t.check(not p.has("min"), "0 阶：没有稀有度门槛")
@@ -29,7 +29,7 @@ static func run_apply_step(t: TestCase) -> void:
 
 
 static func run_board_rises(t: TestCase) -> void:
-	t.begin("443 · 告示栏：声望高的那方贴出来的纸条带门槛、酬金更高；说明写出门槛；开放后不满 25 的照旧")
+	t.begin("449 · 告示栏：声望高的那方贴出来的纸条带门槛、酬金更高；说明写出门槛；开放后不满 25 的照旧")
 	var m := MetaState.new(GameFlow.load_meta_rules())
 	m.market_seed = 7
 	var book := m.commissions
@@ -74,7 +74,7 @@ static func run_board_rises(t: TestCase) -> void:
 
 
 static func run_min_a_gate(t: TestCase) -> void:
-	t.begin("443 · 最低难度：这一局难度不够，击败不记；够了就记")
+	t.begin("449 · 最低难度：这一局难度不够，击败不记；够了就记")
 	var st := CommissionStage.new()
 	st.goal = &"defeat_enemies"
 	st.params = {"kind": "normal", "min_a": 2}

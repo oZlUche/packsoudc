@@ -6,7 +6,7 @@
 ## - 396 第九节（作者 11-26 00:08 选 A）：每次贴完，开放了常规的每一方栏上至少有一张自己的（没接的）纸条；钉位满了就顶掉一方多出来的那张里最快到期的（[method _floor_each]）。
 ## - 抽什么：开放了常规的几方轮着来（优先栏上还没有的那方）；目标取自这一方的 [member FactionDef.regular]，
 ##   再掷短 / 常规 / 长单（[constant BANDS]），数量在那一档里掷。酬金 = 件数 × 单份酬值 × 档系数（[constant BAND_MULT]），声望按这一方的 [member FactionDef.note_rep]（389 第八节）。
-## - 443（作者 12-05「随着阵营等级提高，刷出来的委托要求的道具和最低难度要求也要增加」）：这一方声望从开放常规委托那一点起每满 [constant STEP_REP] 升一阶（[method step_of]），
+## - 449（作者 12-05「随着阵营等级提高，刷出来的委托要求的道具和最低难度要求也要增加」）：这一方声望从开放常规委托那一点起每满 [constant STEP_REP] 升一阶（[method step_of]），
 ##   每张纸条在「这一阶」和「低一阶」里掷一个（[method _roll_step]）。交货单按阶抬稀有度下限（`params.min`，到模板的 `cap` 为止）；
 ##   局里办的单按阶抬最低难度（`params.min_a`，到玩家已开放的最高进阶为止）。门槛到顶后，多出的阶每阶 +1 件。酬金跟着门槛涨（[method _funds_mult]）。
 ## - 全用「市场种子 + 第几局」定死：读档重进刷不出别的。
@@ -28,13 +28,13 @@ const BANDS := {
 	&"faith_levels": [[3, 4], [5, 7], [8, 10]],
 }
 const BAND_MULT := [1.0, 1.05, 1.10]
-## 443：声望每满这么多升一阶
+## 449：声望每满这么多升一阶
 const STEP_REP := 25
-## 443：交货单稀有度下限 → 酬金系数（普通 / 优良 / 稀有 / 史诗 / 传说）
+## 449：交货单稀有度下限 → 酬金系数（普通 / 优良 / 稀有 / 史诗 / 传说）
 const RARITY_MULT := [1.0, 1.6, 2.5, 4.0, 6.0]
-## 443：局里办的单每高一级最低难度，酬金 +20%
+## 449：局里办的单每高一级最低难度，酬金 +20%
 const MIN_A_MULT := 0.2
-## 443：最高进阶（ascension_1..12）
+## 449：最高进阶（ascension_1..12）
 const MAX_A := 12
 ## 纸条 id 的前缀
 const PREFIX := "note_"
@@ -205,7 +205,7 @@ static func _post(book: CommissionBook, rng: RandomNumberGenerator, only: Factio
 		var span: Array = BANDS[goal][band]
 		var count := rng.randi_range(int(span[0]), int(span[1]))
 		var params := (tpl.get("params", {}) as Dictionary).duplicate(true)
-		count += apply_step(goal, params, _roll_step(step_of(book, f), rng), int(tpl.get("cap", 0)), open_a)     # 443
+		count += apply_step(goal, params, _roll_step(step_of(book, f), rng), int(tpl.get("cap", 0)), open_a)     # 449
 		var note := {"faction": String(f.id), "goal": String(goal), "params": params,
 			"count": count, "band": band, "left": LIFE, "name": String(tpl.get("name", "")), "text": String(tpl.get("text", "")),
 			"names": (tpl.get("names", {}) as Dictionary).duplicate(), "texts": (tpl.get("texts", {}) as Dictionary).duplicate(),
@@ -220,7 +220,7 @@ static func _post(book: CommissionBook, rng: RandomNumberGenerator, only: Factio
 	return false
 
 
-## 443：这一方现在第几阶：从开放常规委托那一点声望算起，每满 [constant STEP_REP] 一阶（刚开放 = 0 阶）
+## 449：这一方现在第几阶：从开放常规委托那一点声望算起，每满 [constant STEP_REP] 一阶（刚开放 = 0 阶）
 static func step_of(book: CommissionBook, f: FactionDef) -> int:
 	if f == null:
 		return 0
@@ -229,12 +229,12 @@ static func step_of(book: CommissionBook, f: FactionDef) -> int:
 	return maxi(0, book.rep_of(f.id) - maxi(0, base)) / STEP_REP
 
 
-## 443：这张纸条按第几阶出：这一阶或低一阶，各一半（0 阶不掷，不动原来的随机序列）
+## 449：这张纸条按第几阶出：这一阶或低一阶，各一半（0 阶不掷，不动原来的随机序列）
 static func _roll_step(step: int, rng: RandomNumberGenerator) -> int:
 	return 0 if step <= 0 else step - rng.randi_range(0, 1)
 
 
-## 443：玩家已开放的最高进阶（没开 = 0）
+## 449：玩家已开放的最高进阶（没开 = 0）
 static func max_open_a(meta: MetaState) -> int:
 	var best := 0
 	if meta == null:
@@ -245,7 +245,7 @@ static func max_open_a(meta: MetaState) -> int:
 	return best
 
 
-## 443：按阶把门槛写进 [param params]，返回门槛到顶后多出的阶数（每阶 +1 件）。[param cap] = 模板的稀有度上限（交货单）
+## 449：按阶把门槛写进 [param params]，返回门槛到顶后多出的阶数（每阶 +1 件）。[param cap] = 模板的稀有度上限（交货单）
 static func apply_step(goal: StringName, params: Dictionary, k: int, cap: int, open_a: int) -> int:
 	if k <= 0:
 		return 0
@@ -261,13 +261,13 @@ static func apply_step(goal: StringName, params: Dictionary, k: int, cap: int, o
 	return k - a
 
 
-## 443：门槛对应的酬金系数
+## 449：门槛对应的酬金系数
 static func _funds_mult(params: Dictionary) -> float:
 	var r := clampi(int(params.get("min", 0)), 0, RARITY_MULT.size() - 1)
 	return float(RARITY_MULT[r]) * (1.0 + MIN_A_MULT * maxi(0, int(params.get("min_a", 0))))
 
 
-## 443：任务说明后面补的门槛（稀有度下限 / 最低难度）；没有门槛 = 空
+## 449：任务说明后面补的门槛（稀有度下限 / 最低难度）；没有门槛 = 空
 static func _gate_text(params: Dictionary) -> String:
 	var out := ""
 	var r := int(params.get("min", 0))
@@ -279,7 +279,7 @@ static func _gate_text(params: Dictionary) -> String:
 	return out
 
 
-## 443：第 [param a] 级进阶的名字（「进阶三」）；找不到定义就写 A[param a]
+## 449：第 [param a] 级进阶的名字（「进阶三」）；找不到定义就写 A[param a]
 static func a_name(a: int) -> String:
 	var d := ContentPaths.load_asset("difficulties", "ascension_%d" % a) as DifficultyDef
 	return Names.of(d) if d != null else "A%d" % a
