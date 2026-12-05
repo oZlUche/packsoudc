@@ -43,6 +43,8 @@ static func frame_book(t: TestCase, root: Window) -> void:
 		t.check(frame.title_label.get_parent() == page and page.get_child(0) == frame.title_label, "标题在右页最上面")
 		var options := page.find_child("Options", false, false)
 		t.check(options != null and options.get_child_count() > 0, "选项在右页")
+		var printed := image.find_children("*", "TextureRect", true, false)
+		t.check(screen.art_missing() or (not printed.is_empty() and (printed[0] as TextureRect).material is ShaderMaterial), "433 有图就印在纸上（正片叠底）")
 		t.eq(screen.art_missing(), EventImage.load_texture(EventArt.file_for(screen._def.id)) == null, "占位与否跟着画面键的图在不在")
 	t.check(frame.title() != "", "有标题")
 	screen.free()

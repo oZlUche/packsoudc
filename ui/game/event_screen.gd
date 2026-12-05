@@ -8,8 +8,7 @@ extends GameScreen
 const PANEL_SIZE := Vector2(1320, 760)
 ## 纸卷选项的字离左头卷轴
 const OPTION_INDENT := 40.0
-## 433 试样：插图怎么放进书页（plain 平放 / plate 贴上去的插页 / print 印在纸上）
-const ART_STYLE := &"print"
+## 433（作者 12-05 选 C）：插图「印」在书页上 —— 正片叠底，纸纹和书脊阴影透进图里，四边淡进纸里
 const PRINT_SHADER := preload("res://ui/game/book_print.gdshader")
 
 var _def: EventDef = null
@@ -190,20 +189,7 @@ func _book_page(panel: Container, image_path: String, title: String, body: Strin
 	image.position = ir.position
 	image.size = ir.size
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if has_art and ART_STYLE == &"plate":
-		var mount := Panel.new()
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color("f4ebd5")
-		sb.set_expand_margin_all(7.0)
-		sb.shadow_color = Color(0.24, 0.16, 0.08, 0.35)
-		sb.shadow_size = 7
-		sb.shadow_offset = Vector2(3, 4)
-		mount.add_theme_stylebox_override("panel", sb)
-		mount.position = ir.position
-		mount.size = ir.size
-		mount.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		page.add_child(mount)
-	if has_art and ART_STYLE == &"print":
+	if has_art:
 		var m := ShaderMaterial.new()
 		m.shader = PRINT_SHADER
 		for c in image.get_children():
