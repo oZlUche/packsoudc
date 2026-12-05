@@ -32,8 +32,22 @@ static func frame_durations(t: TestCase, root: Window) -> void:
 		var r := panel.popup_text("爆燃", Color.RED)
 		var c := r.position + r.size * 0.5
 		spots[Vector2i(c.round())] = true
-		t.check(absf(c.x - panel.size.x * 0.5) <= CombatantPanel.REACTION_JITTER.x + 1.0 and absf(r.position.y - panel.size.y * 0.3) <= CombatantPanel.REACTION_JITTER.y + 0.5, "反应名在中线一带（%s）" % c)
+		t.check(r.position.x >= CombatantPanel.PAD - 0.5 and r.position.x + r.size.x <= panel.size.x - CombatantPanel.PAD + 0.5 and absf(r.position.y - panel.size.y * 0.3) <= CombatantPanel.REACTION_JITTER.y + 0.5, "反应名在面板里、三成高处一带（%s）" % c)
 	t.check(spots.size() > 1, "反应名不总在同一处（%d 处）" % spots.size())
+	panel.free()
+	# 作者 12-05：同时冒出的几条尽量不叠 —— 三条一起出，两两不重合
+	panel = CombatantPanel.new()
+	root.add_child(panel)
+	panel.size = Vector2(420, 260)
+	var labs: Array[Label] = []
+	for i in 3:
+		labs.append(panel.popup_text("激荡", Color.RED))
+	var apart := true
+	for i in 3:
+		for j in range(i + 1, 3):
+			if Rect2(labs[i].position, labs[i].size).intersects(Rect2(labs[j].position, labs[j].size)):
+				apart = false
+	t.check(apart, "同时三条反应名互不重叠")
 	panel.free()
 
 	var view := BattleView.new()

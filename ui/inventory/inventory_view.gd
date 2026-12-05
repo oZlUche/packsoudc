@@ -42,7 +42,7 @@ const COLOR_VICTIM := Color(0.98, 0.62, 0.25)
 const FOOTPRINT_INSET := 0.0
 const FOOTPRINT_FILL := 0.26
 const FOOTPRINT_BAG_FILL := 0.12
-const FOOTPRINT_IDLE_FILL := 0.12     # 299：平时每格垫的稀有度淡底（画在图下面）
+const FOOTPRINT_IDLE_FILL := 0.45     # 299：平时每格垫的稀有度底色（画在图下面）；作者 12-05 嫌暗分不清，12% → 45%
 ## 白档（普通）的占格层用带点灰的白 —— 纯白铺在浅色棋盘上看不出来（作者 10-27）
 const FOOTPRINT_WHITE := Color("b3afa6")
 ## 所有棋盘视图都在这一组里（点中一件时整组重画）
@@ -718,8 +718,8 @@ func _draw() -> void:
 			self, bag_cells, bag_anchor, cell_px, Names.of(b.def), font, 11, Color("79839a")
 		)
 
-	if idle_tint and not footprints:
-		_draw_idle_tints()     # 299：平时每格垫一层淡的稀有度色，压在图下面；拿起时换 239 那层
+	if idle_tint:
+		_draw_idle_tints()     # 299：平时每格垫一层稀有度底色，压在图下面；拿起时也留着，239 那层再叠在图上（作者 12-05 调亮后，拿起不能反而变淡）
 	# 物品。休眠的信仰道具（8-4：不是激活的那个信仰）画灰、标「休眠」
 	var active_faith := FaithState.board_tag(inventory) if show_adjacency else &""
 	var linked: Dictionary = link_marks()["uids"] if view_mode == VIEW_LINKS else {}     # §6 联动：连上了的道具
