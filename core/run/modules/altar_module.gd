@@ -211,8 +211,8 @@ func bless_substitute(ids: Array[StringName], chance_idle: float, chance_active:
 	return Blessings.substitute(ids, _run.items, _run.active_faith_id(), _run.faith_defs.keys(), chance_idle, chance_active, rng)
 
 
-## 095：走一步之后：激活了信仰，棋盘上每件能被赐福的道具独立掷一次
-## （convert_chance）变成那位神的赐福版
+## 095：走一步之后：激活了信仰，这一步掷一次（convert_chance），中了从棋盘上能被这位神赐福的道具里随机挑 1 件变成赐福版。
+## 作者 2026-12-05（报告 446）：原来每件各掷一次，包里能赐福的越多越频繁（自然之神约每 3 个点一件）；改成每步最多 1 件、概率和件数无关
 func bless_step() -> void:
 	var def := _run.active_faith() if _run != null else null
 	var board: GridInventory = _run.board if _run != null else null
@@ -221,20 +221,26 @@ func bless_step() -> void:
 	var chance := def.convert_chance
 	if chance <= 0.0:
 		return
-	var steps := _run.travel.clock.total if _run.travel != null and _run.travel.clock != null else 0
-	for raw in board.items().duplicate():
+	var cands: Array[ItemInstance] = []
+	for raw in board.items():
 		var inst := raw as ItemInstance
-		if inst == null or Blessings.variant_of(_run.items, inst.def.id, def.id) == null:
-			continue
-		var rng := RandomNumberGenerator.new()
-		rng.seed = hash("%d:bless:%d:%d" % [_run.run_seed, steps, inst.uid])
-		if rng.randf() < chance:
-			var was := Names.of(inst.def)
-			var v := Blessings.bless_instance(inst, _run.items, def.id)
-			if v != null:
-				board.changed.emit()
-				item_blessed.emit(inst, def.id)
-				noted.emit(UiText.t("log.blessed") % [Names.of(def), was, Names.of(v)])
+		if inst != null and Blessings.variant_of(_run.items, inst.def.id, def.id) != null:
+			cands.append(inst)
+	if cands.is_empty():
+		return
+	cands.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.uid < b.uid)
+	var steps := _run.travel.clock.total if _run.travel != null and _run.travel.clock != null else 0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:bless:%d" % [_run.run_seed, steps])
+	if rng.randf() >= chance:
+		return
+	var pick := cands[rng.randi_range(0, cands.size() - 1)]
+	var was := Names.of(pick.def)
+	var v := Blessings.bless_instance(pick, _run.items, def.id)
+	if v != null:
+		board.changed.emit()
+		item_blessed.emit(pick, def.id)
+		noted.emit(UiText.t("log.blessed") % [Names.of(def), was, Names.of(v)])
 #endregion
 
 
