@@ -124,7 +124,8 @@ static func run_origin(t: TestCase) -> void:
 	r.duration = StatMath.from_float(2.0)
 	r.log = [
 		_ev(BattleEvent.BATTLE_START, 0.0, -1),
-		_hit(1.0, 1, 0, 0, 96, 96, {"pure": true, "direct": false, "origin": "card:god_nature_reap"}),
+		_hit(0.5, 1, 0, 0, 96, 96, {"pure": true, "direct": false, "origin": "card:god_nature_reap"}),
+		_hit(1.0, 1, 0, 0, 7, 7, {"direct": false, "origin": "card:god_skill_soft"}),
 		_hit(1.5, 1, 0, 0, 5, 5, {"direct": false, "origin": "buff:poison"}),
 		_hit(1.8, 1, 0, 0, 3, 3, {"direct": false}),
 		_ev(BattleEvent.BATTLE_END, 2.0, -1, {"winner": -1}),
@@ -136,7 +137,8 @@ static func run_origin(t: TestCase) -> void:
 	t.check(p.size() >= 3, "三行伤害：%s" % "\n".join(p))
 	if p.size() < 3:
 		return
-	t.eq(p[0], "1.0s  阿丽使用收割造成了 96 真实伤害", "神牌：写牌名（截图里的那一下）")
+	t.check(not "\n".join(p).contains("96"), "收割斩杀那一下不写伤害（作者 12-05：已有「收割了对手」）")
+	t.check(p[0].begins_with("1.0s  阿丽使用") and p[0].ends_with("造成了 7 物理伤害") and not p[0].contains("天生"), "神牌：写牌名（%s）" % p[0])
 	t.eq(p[1], "1.5s  阿丽使用【中毒】造成了 5 物理伤害", "状态：写状态名，另起一行不缩进")
 	t.eq(p[2], "1.8s  阿丽使用天生造成了 3 物理伤害", "什么出处都没有的才写天生")
 
