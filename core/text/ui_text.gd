@@ -152,6 +152,7 @@ const TEXT := {
 	"commission.go_facility": {"zh": "去看看", "en": "Go there"},
 	"commission.go_story": {"zh": "去办", "en": "Take it on"},
 	"commission.finish": {"zh": "完成", "en": "Complete"},
+	"commission.done_mark": {"zh": "可完成", "en": "Ready to complete"},
 	"commission.hand_over": {"zh": "交货", "en": "Hand in"},
 	"commission.go": {"zh": "前往", "en": "Go"},
 	"commission.band_0": {"zh": "短单", "en": "Short"},
@@ -1584,6 +1585,7 @@ const TEXT := {
 	# —— 221 F5a：shop ——
 	"shop.sell_hint": {"zh": "这里只收%s；带回基地能卖%s", "en": "Only %s here; take it back to base to get %s"},
 	"shop.leave": {"zh": "离开", "en": "Leave"},
+	"shop.leave_tip": {"zh": "离开；桌上没成交的各回各家（Esc）", "en": "Leave; anything on the table that wasn't traded goes back where it came from (Esc)"},
 	"shop.deal": {"zh": "成交", "en": "Deal"},     # 290 天秤座
 	"shop.take": {"zh": "拿上秤", "en": "Take"},
 	"shop.offer": {"zh": "放上秤", "en": "Offer"},

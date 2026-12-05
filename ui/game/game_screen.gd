@@ -508,6 +508,50 @@ func _frame_title(text: String) -> Label:
 	return _overlay_frame.set_title(text)
 
 
+## 作者 2026-12-05：局内叠层的关闭键一律放右上角 —— 385 浅石小格 + 墨色叉（背包窗收起键那一颗），原来各屏底下的「离开 / 返回」删了
+const CLOSE_SIDE := 40.0
+## 关闭键离整屏右沿 / 顶端栏下沿多远（整屏画的屏：宝箱、铸炉）
+const CLOSE_MARGIN := 16.0
+## 右上角那颗关闭键（[method _close_corner] 造；测试看）
+var close_key: Button = null
+
+
+## 右上角关闭键：有石板框标题条就放进标题条右头的槽（帐篷的招牌居中：左头垫一块一样宽的空位），
+## 没有框（整屏一幅画）就钉在屏右上角、顶端栏下面；[param pin] 假 = 只挂上，位置由屏自己摆（铸炉摆在挂板右上角）。Esc / 右键取消照旧各走各的
+func _close_corner(tip: String, on_press: Callable, pin: bool = true) -> Button:
+	var b := UiTheme.well_close_key(CLOSE_SIDE, tip, func() -> void: on_press.call())
+	b.size = b.custom_minimum_size
+	b.size_flags_horizontal = Control.SIZE_SHRINK_END
+	close_key = b
+	if _overlay_frame != null and _overlay_frame.title_bar.visible:
+		b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN if _overlay_frame.tent else Control.SIZE_SHRINK_CENTER
+		_overlay_frame.add_slot(b)
+		if _overlay_frame.tent:
+			var pad := Control.new()
+			pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			pad.custom_minimum_size.x = CLOSE_SIDE
+			_overlay_frame.title_bar.add_child(pad)
+			_overlay_frame.title_bar.move_child(pad, 0)
+		return b
+	add_child(b)
+	if not pin:
+		return b
+	b.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_pin_close_corner()
+	resized.connect(_pin_close_corner)     # 顶端栏的高跟着窗口变
+	return b
+
+
+func _pin_close_corner() -> void:
+	if close_key == null or not is_instance_valid(close_key):
+		return
+	var top := (HudHost.bar_height_in(get_tree()) if is_inside_tree() else 0.0) + CLOSE_MARGIN
+	close_key.offset_left = -CLOSE_MARGIN - CLOSE_SIDE
+	close_key.offset_right = -CLOSE_MARGIN
+	close_key.offset_top = top
+	close_key.offset_bottom = top + CLOSE_SIDE
+
+
 ## 157：石板框（测试看）；底屏 null
 func overlay_frame() -> OverlayFrame:
 	return _overlay_frame
