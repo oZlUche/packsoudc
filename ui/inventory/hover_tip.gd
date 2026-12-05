@@ -637,6 +637,12 @@ class TipWindow extends PanelContainer:
 		ground_material.set_shader_parameter("repeat_length", frame.SIDE_REPEAT[frame_rarity].y)
 		ground_material.set_shader_parameter("top_fold", frame.top_fold)
 		ground_material.set_shader_parameter("foot_fold", frame.foot_fold)
+		# The category watermark sits above the action buttons, never under them.
+		var lift := 0.0
+		if actions_box.visible and actions_box.get_child_count() > 0:
+			var top := (get_global_transform().affine_inverse() * actions_box.global_position).y
+			lift = maxf(0.0, size.y - top - 13.0 + 4.0)
+		ground_material.set_shader_parameter("motif_lift", lift)
 		ground_material.set_shader_parameter("mask_origin", Vector2(frame_rarity % 3 * 724, floori(frame_rarity / 3.0) * 486))
 		frame.draw(painting)
 
