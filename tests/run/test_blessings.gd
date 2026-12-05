@@ -61,7 +61,7 @@ static func run_variants_and_modes(t: TestCase) -> void:
 
 
 static func run_blessing_paths(t: TestCase) -> void:
-	t.begin("095 · 赐福从哪来：战利品 / 搜索替代（激活只换那位神的、没激活随机一位）、包内每步转化（位置不动、发信号）、神坛「祈求赐福」（372 起不花东西，神坛二选一）、事件后果赐福一件")
+	t.begin("095 · 赐福从哪来：战利品 / 搜索替代（激活只换那位神的、没激活随机一位）、包内每步转化（每步掷一次、中了随机 1 件，位置不动、发信号）、神坛「祈求赐福」（372 起不花东西，神坛二选一）、事件后果赐福一件")
 	var c = NodeScreens._content()
 	var f: GameFlow = Support.flow(c, "095")
 	f.faith_defs = FaithDef.load_all()
@@ -99,10 +99,17 @@ static func run_blessing_paths(t: TestCase) -> void:
 	var moves := run.travel.available_moves()
 	t.check(not moves.is_empty() and f.step_to(moves[0]), "走一步")
 	NodeScreens._settle(f)
+	# 作者 2026-12-05（报告 446）：每步掷一次，中了只随机挑 1 件
+	var turned := 0
 	for w in weapons:
 		var inst: ItemInstance = w[0]
-		t.check(inst.def.id == Blessings.variant_id(w[1], &"brute") and inst.origin == w[2] and run.board.has_item(inst.uid), "「%s」原地变成蛮神赐福版" % w[1])
-	t.eq(blessed.size(), weapons.size(), "每件发了一次 item_blessed")
+		if inst.def.id == Blessings.variant_id(w[1], &"brute"):
+			turned += 1
+			t.check(inst.origin == w[2] and run.board.has_item(inst.uid), "「%s」原地变成蛮神赐福版" % w[1])
+		else:
+			t.eq(inst.def.id, w[1], "没挑中的「%s」不变" % w[1])
+	t.eq(turned, 1, "概率 1：这一步只转化 1 件（棋盘上有 %d 件普通武器）" % weapons.size())
+	t.eq(blessed.size(), 1, "发了一次 item_blessed")
 	t.check(run.compile_player() != null, "编译照常")
 	# 神坛：祈求赐福
 	brute.convert_chance = 0.0
