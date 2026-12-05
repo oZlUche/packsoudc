@@ -1,0 +1,22 @@
+{
+  "id": "gilded_ring",
+  "display_name": "鎏金指环",
+  "display_names": {
+    "en": "Gilded Ring"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 4,
+  "value": 450,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}
