@@ -65,27 +65,27 @@ static func frame_stele(t: TestCase, root: Window) -> void:
 	var worth := f.meta.warehouse_value()
 	t.check(worth > 0, "仓库有三件：总价值 %d" % worth)
 	t.eq(stele.worth(), worth, "碑额是仓库总价值")
-	t.check(stele.roman_on() and f.settings.stele_roman, "补充六：默认罗马写法")
-	t.eq(stele.parts(), RecordsStele.roman_parts(worth), "碑额写罗马两段")
+	t.check(not stele.roman_on() and not f.settings.stele_roman, "作者 12-05：默认阿拉伯写法")
+	t.eq(stele.worth_text(), RecordsStele.compact(worth), "阿拉伯写法写 K / M / B 两位小数")
 	t.eq(stele._get_tooltip(stele.tablet_rect().get_center()), UiText.t("records.vault_worth") % worth + "\n" + UiText.t("records.numeral_toggle"), "悬停碑额：准数 + 点击切换的提示")
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
 	click.position = stele.tablet_rect().get_center()
 	stele._gui_input(click)
-	t.check(not stele.roman_on() and not f.settings.stele_roman, "点碑额：换阿拉伯写法、记进设置")
-	t.eq(stele.worth_text(), RecordsStele.compact(worth), "阿拉伯写法写 K / M / B 两位小数")
-	t.check(not GameSettings.load_from(SETTINGS).stele_roman, "存盘了")
+	t.check(stele.roman_on() and f.settings.stele_roman and f.settings.stele_numeral_picked, "点碑额：换罗马写法、记进设置")
+	t.eq(stele.parts(), RecordsStele.roman_parts(worth), "碑额写罗马两段")
+	t.check(GameSettings.load_from(SETTINGS).stele_roman, "存盘了")
 	var reopened := RecordsStele.new()
 	reopened.setup(f)
-	t.check(not reopened.roman_on(), "再开家页照上次的写法")
+	t.check(reopened.roman_on(), "再开家页照上次的写法")
 	reopened.free()
 	click.position = stele.row_rect(0).get_center()
 	stele._gui_input(click)
-	t.check(not stele.roman_on(), "点圆牌那几行不换")
+	t.check(stele.roman_on(), "点圆牌那几行不换")
 	click.position = stele.tablet_rect().get_center()
 	stele._gui_input(click)
-	t.check(stele.roman_on() and GameSettings.load_from(SETTINGS).stele_roman, "再点一下：回罗马")
+	t.check(not stele.roman_on() and not GameSettings.load_from(SETTINGS).stele_roman, "再点一下：回阿拉伯")
 	t.eq(stele._funds.amount, 357, "碑脚金币")
 	t.eq(stele.ledger(), UiText.t("records.ledger") % [4, 5414, f.meta.codex.size(), f.items.ids(true).size()], "碑脚账：局数 · 总分 · 图鉴")
 	var tiers: Dictionary = f.meta.rules.medal_tiers
@@ -187,7 +187,8 @@ static func run_roman_parts(t: TestCase) -> void:
 	t.eq(RecordsStele.roman_parts(9223372036854775807), [["IX", 6], ["CCXX", 5]], "int 上限不溢出")
 	var st := RecordsStele.new()
 	st._worth = 5414
-	t.check(st.roman_on(), "没设置也默认罗马")
+	t.check(not st.roman_on(), "没设置也默认阿拉伯（作者 12-05）")
+	st._roman = true
 	t.eq(st.worth_text(), "V\u0305 CDX", "worth_text：横线道数个组合上横线，段间空格")
 	var fb := UiPalette.cjk_font_bold()
 	var segs := st.parts()
@@ -224,10 +225,13 @@ static func run_roman_parts(t: TestCase) -> void:
 	t.eq(RecordsStele.overline_stack(50, 2), 5.0 + 2 * 3.0 + 2.5, "两道：缝 5 + 两道 3 粗 + 道间 2.5")
 	st.free()
 	var gs := GameSettings.new()
-	t.check(gs.stele_roman, "设置默认罗马")
-	gs.stele_roman = false
-	t.check(not GameSettings.from_dict(gs.to_dict()).stele_roman, "存读一致")
-	t.check(GameSettings.from_dict({"version": GameSettings.SAVE_VERSION}).stele_roman, "老设置文件没这项：罗马")
+	t.check(not gs.stele_roman, "设置默认阿拉伯（作者 12-05）")
+	t.check(not GameSettings.from_dict(gs.to_dict()).stele_roman, "存读一致：阿拉伯")
+	gs.stele_roman = true
+	gs.stele_numeral_picked = true
+	t.check(GameSettings.from_dict(gs.to_dict()).stele_roman, "存读一致：点过之后选的罗马")
+	t.check(not GameSettings.from_dict({"version": GameSettings.SAVE_VERSION}).stele_roman, "老设置文件没这项：阿拉伯")
+	t.check(not GameSettings.from_dict({"version": GameSettings.SAVE_VERSION, "stele_roman": true}).stele_roman, "老设置文件存着默认的罗马、没点过碑额：按新默认阿拉伯")
 
 
 static func run_warehouse_value(t: TestCase) -> void:
