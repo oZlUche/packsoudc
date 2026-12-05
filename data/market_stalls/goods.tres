@@ -10,5 +10,5 @@ display_names = {
 "en": "General Goods"
 }
 order = 4
-tags = Array[StringName]([&"material"])
+tags = Array[StringName]([&"material", &"component"])
 staple_ids = Array[StringName]([&"iron_ore", &"copper_ingot", &"hardwood_plank", &"seasoned_timber", &"tanned_leather", &"beast_tail"])

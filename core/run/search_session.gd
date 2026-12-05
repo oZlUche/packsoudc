@@ -332,7 +332,7 @@ static func _from_kind(kind_c: Array[StringName], share: float, p_rng: RandomNum
 
 
 ## 267：材料类 —— 材料节点只出这些（武器防具带了「工艺」也不算）
-const MATERIAL_CLASS: Array[StringName] = [&"material", &"crystal", &"reagent", &"bullion"]
+const MATERIAL_CLASS: Array[StringName] = [&"material", &"component", &"crystal", &"reagent", &"bullion"]     # 436：零件不算素材了，材料点照样出
 
 
 static func is_material(d: ItemDef) -> bool:

@@ -43,7 +43,7 @@ func rule_at() -> AbilityRule:
 func modify_loot(ctx: LootContext, _node_type: StringName) -> void:
 	if part != 3 or int(ctx.battle_notes.get("hunt_stage2", 0)) <= 0:
 		return
-	for tag in [&"beast_part", &"material"]:
+	for tag in [&"beast_part", &"material", &"component"]:     # 436：零件不再带素材标签，照旧一起偏
 		ctx.category_bias[tag] = int(ctx.category_bias.get(tag, 0)) + loot_bias
 
 
