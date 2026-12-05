@@ -206,10 +206,10 @@ static func run_batch_two(t: TestCase) -> void:
 		lv.pick(1)
 		t.check(not EarthHeavenPerk.select_due(lv), "选完了")
 		t.eq(run.board.item_count() + (run.storage.items().size() if run.storage != null else 0), n0 + 1, "拿到一件")
-	# 发掘
-	var n1 := run.board.item_count() + (run.storage.items().size() if run.storage != null else 0)
+	# 发掘（作者 12-04：拿了要真的搜一次，见 run_dig）
 	EarthHeavenPerk.on_pick(lv, &"god_earth_dig")
-	t.check(run.board.item_count() + (run.storage.items().size() if run.storage != null else 0) > n1, "发掘：当场给了东西（%s）" % lv.god_state.get("earth_dig_last", ""))
+	t.eq(EarthHeavenPerk.dig_due(lv), 1, "发掘：拿牌那一下欠一次搜索")
+	lv.god_state.erase(EarthHeavenPerk.DIG_KEY)
 	# 大地共鸣
 	var sn := _node(run, &"search")
 	var session := SearchSession.new(sn, run.events.rules.search, run.items, RandomNumberGenerator.new(), 0.5)
@@ -224,6 +224,61 @@ static func run_batch_two(t: TestCase) -> void:
 	var xp0 := lv.xp
 	session.bonus_cb.call(extra)
 	t.check(lv.xp > xp0, "按稀有度给了经验值")
+	run.dispose()
+
+
+## 作者 12-04 反馈「拿了【发掘】后没有触发搜查」：以前是悄悄塞一件进背包。现在开一次真的搜索（搜索屏），只搜一次、不遇敌，
+## 只出材料倾向那一系；不算这个点搜过的次数、不吃攒着的「下一次搜索」；关屏才算还掉
+static func run_dig(t: TestCase) -> void:
+	t.begin("大地之神 · 发掘：拿牌后当场开一次搜索（不遇敌、一次、按材料倾向），关屏还掉；不算这个点的搜索次数")
+	var run := G._start(74, &"earth")
+	var lv := LevelModule.of(run)
+	if lv == null or run.active_faith_id() != &"earth":
+		t.check(false, "开局奉大地之神")
+		return
+	var here := run.current_node()
+	var before := int(here.content.get("searches", 0)) if here != null else 0
+	lv.pending_searches = 1
+	t.check(not EarthHeavenPerk.start_dig(lv), "没欠着：不开")
+	EarthHeavenPerk.on_pick(lv, &"god_earth_dig")
+	EarthHeavenPerk.on_pick(lv, &"god_earth_dig")
+	t.eq(EarthHeavenPerk.dig_due(lv), 2, "拿两次欠两次")
+	var opened: Array = []
+	run.events.search_shown.connect(func(_n: MapNode, s: SearchSession): opened.append(s))
+	t.check(EarthHeavenPerk.start_dig(lv), "开了")
+	var session := run.events.current_search
+	t.check(session != null and session.detached, "当前会话是发掘那一次")
+	t.eq(opened.size(), 1, "给玩家看了搜索屏")
+	if session == null:
+		run.dispose()
+		return
+	t.eq(session.searches_done, 1, "当场搜了一次")
+	t.check(session.encounter.is_empty() and session.active, "没遇敌，屏开着等拖")
+	t.check(session.haul().item_count() > 0, "翻到了东西（%d 件）" % session.haul().item_count())
+	t.check(not session.can_search(), "只能搜这一次")
+	t.eq(lv.pending_searches, 1, "攒着的「下一次搜索」没被吃掉")
+	t.eq(int(here.content.get("searches", 0)) if here != null else 0, before, "这个点搜过的次数不变")
+	t.check(not EarthHeavenPerk.start_dig(lv), "开着的时候不再开第二次")
+	t.check(run.events.pause_search(), "关屏")
+	t.check(run.events.current_search == null, "会话收了，不进「再搜 / 走」")
+	t.check(run.events.pending_event() == null, "没有挂着的事件")
+	t.eq(EarthHeavenPerk.dig_due(lv), 1, "还掉一次")
+	t.check(String(lv.god_state.get("earth_dig_last", "")) != "", "记下翻到的（%s）" % lv.god_state.get("earth_dig_last", ""))
+	# 有材料倾向：只出那一系
+	run.material_bias = &"mineral"
+	var only := MaterialBias.tags_of(run.material_bias)
+	t.check(EarthHeavenPerk.start_dig(lv), "第二次开了")
+	var s2 := run.events.current_search
+	if s2 != null and not only.is_empty():
+		t.eq(s2.only_tags, only, "按这一局的材料倾向只出那一系（%s）" % str(only))
+		var ok := true
+		for inst in s2.haul().items():
+			var d := (inst as ItemInstance).def
+			if not SearchSession.in_kind(d, only) and not d.has_tag(&"blessed"):
+				ok = false
+		t.check(ok, "翻到的都是那一系")
+	run.events.pause_search()
+	t.eq(EarthHeavenPerk.dig_due(lv), 0, "都还掉了")
 	run.dispose()
 
 

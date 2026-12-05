@@ -2224,6 +2224,17 @@ func resume() -> void:
 	_flush()
 
 
+## 大地之神【发掘】欠着的那次搜索：在地图上空下来时（地图屏选完牌）开搜索屏；开了返回 true
+func start_due_dig() -> bool:
+	if run == null or screen != Screen.MAP or run.is_over():
+		return false
+	var lv := LevelModule.of(run)
+	if lv == null or not EarthHeavenPerk.start_dig(lv):
+		return false
+	_flush()
+	return true
+
+
 ## 084：玩家关闭了搜索屏：回到事件屏（再搜 / 走）。没有开着的搜索返回 false
 func close_search() -> bool:
 	if run == null or run.events.current_search == null or not run.events.current_search.active:

@@ -78,7 +78,7 @@ func open(payload: Dictionary) -> void:
 	panel.add_child(_stage)
 
 	_boss = _session == null and flow.run != null and flow.run.boss_cleared
-	var chest := _session != null and (NodeEvents.effective_type(_session.node) == &"chest" or ChestPlacer.is_elite(_session.node))     # 154：宝箱开锁后的那一次搜索（404：精英宝箱也是）
+	var chest := _session != null and not _session.detached and (NodeEvents.effective_type(_session.node) == &"chest" or ChestPlacer.is_elite(_session.node))     # 154：宝箱开锁后的那一次搜索（404：精英宝箱也是）
 	_kind = frame_kind_of(_session != null, chest, ChestPlacer.rarity_of(_session.node) if chest else 0, _boss)
 	_loot_frame = _nine(_kind)
 	_stage.add_child(_loot_frame)
@@ -288,7 +288,7 @@ func _place_extras(outer: Vector2, outer_size: Vector2) -> void:
 				var cx: float = outer.x + outer_size.x * fx
 				_extra(band, Vector2(cx - band.get_width() * 0.5, outer.y - 4.0))
 				_extra(band, Vector2(cx - band.get_width() * 0.5, outer.y + outer_size.y - band.get_height() + 4.0))
-	elif _kind == "search" and _session != null and MapNodeStyle.kind_key(_session.node) != &"":
+	elif _kind == "search" and _session != null and not _session.detached and MapNodeStyle.kind_key(_session.node) != &"":     # 发掘那一次不挂这个点的种类
 		if kind_tag == null:
 			kind_tag = HeaderTag.new(NodeText.label_of(MapNodeStyle.kind_key(_session.node)))
 			_stage.add_child(kind_tag)

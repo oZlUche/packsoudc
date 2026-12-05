@@ -30,6 +30,8 @@ const GROUNDED := &"god_earth_grounded"
 const VITAL := &"god_earth_vital"
 const STRIVE := &"god_earth_strive"
 const DIG := &"god_earth_dig"
+const DIG_KEY := "earth_dig_due"
+const DIG_DONE_KEY := "earth_dig_done"
 const SELECT := &"god_earth_select"
 const GEM := &"god_earth_gem"
 ## 甄选摆出来的三张（不进牌池，牌面写那件道具）
@@ -494,22 +496,43 @@ static func _gem(lv: LevelModule, run: RunState) -> void:
 	run.refresh_encumbrance()
 
 
-## 发掘：当场搜一次（不会遇敌）：按这一局的材料倾向只出那一系的材料（没有倾向就是普通搜索），放进背包，放不下放地上
-static func _dig(lv: LevelModule, run: RunState) -> void:
-	var ev := run.events
-	if ev == null or ev.rules == null or ev.rules.search == null or run.items == null:
-		return
+## 发掘：拿牌那一下记一次「欠着的搜索」；地图屏选完牌就开（[method start_dig]）。读档回来没搜完的照样欠着
+static func _dig(lv: LevelModule, _run: RunState) -> void:
+	lv.god_state[DIG_KEY] = int(lv.god_state.get(DIG_KEY, 0)) + 1
+
+
+## 还欠着几次发掘
+static func dig_due(lv: LevelModule) -> int:
+	return int(lv.god_state.get(DIG_KEY, 0)) if lv != null else 0
+
+
+## 开一次欠着的发掘：在当前所在的点当场搜一次（不会遇敌）—— 按这一局的材料倾向只出那一系的材料（没有倾向就是普通搜索）。
+## 走搜索屏，搜完（关屏）才算还掉一次。开了返回 true
+static func start_dig(lv: LevelModule) -> bool:
+	var run := lv.run_state() if lv != null else null
+	if run == null or dig_due(lv) <= 0 or run.events == null or run.items == null:
+		return false
 	var node := run.current_node() if run.map != null and run.travel != null else null
-	var rng := NatureGifts.rng_for(run, "earth_dig")
-	var only := MaterialBias.tags_of(run.material_bias)
-	var ids := SearchSession.draw_items(ev.rules.search, run.items, ev._depth_of(node) if node != null else 0.0,
-		node.danger if node != null else 0, rng, -1, [], node.produce if node != null else {}, only, 0.0)
-	var names: PackedStringArray = []
-	for id in ids:
-		var d := run.items.get_def(id)
-		if NatureGifts.give(run, d) != null:
-			names.append(Names.of(d))
-	lv.god_state["earth_dig_last"] = ", ".join(names)
+	var rng := NatureGifts.rng_for(run, "earth_dig:%d" % int(lv.god_state.get(DIG_DONE_KEY, 0)))
+	var session := run.events.open_dig(node, MaterialBias.tags_of(run.material_bias), rng)
+	if session == null:
+		return false
+	var wr: WeakRef = weakref(session)     # 237：闭包不抓会话本身
+	var done := func(_why: StringName) -> void:
+		lv.god_state[DIG_KEY] = maxi(0, dig_due(lv) - 1)
+		lv.god_state[DIG_DONE_KEY] = int(lv.god_state.get(DIG_DONE_KEY, 0)) + 1
+		var names: PackedStringArray = []
+		var live := wr.get_ref() as SearchSession
+		for id in (live.found if live != null else [] as Array[StringName]):
+			var d := run.items.get_def(id)
+			if d != null:
+				names.append(Names.of(d))
+		lv.god_state["earth_dig_last"] = ", ".join(names)
+	if session.active:
+		session.ended.connect(done)
+	else:
+		done.call(&"exhausted")
+	return true
 
 
 ## 甄选：抽三件稀有度至少【稀有】的材料（不重样），等着三选一

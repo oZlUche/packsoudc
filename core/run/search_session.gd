@@ -51,6 +51,8 @@ var bonus_items: int = 0
 var bonus_cb: Callable = Callable()
 ## 404：第一次搜必出的这几件（精英宝箱的保底），排在抽到的后面，不换赐福版
 var fixed_finds: Array[StringName] = []
+## 大地之神【发掘】开的那一次：借这个点的深度、危险、产物表抽，但不算这个点搜过的次数、不读节点内容里的教程设置
+var detached: bool = false
 
 
 func _init(p_node: MapNode, p_rules: SearchRules, p_items: ItemDatabase, p_rng: RandomNumberGenerator, p_depth: float = 0.0) -> void:
@@ -71,14 +73,14 @@ var extra_searches: int = 0
 ## 一共能搜几次：规则的上限 + buff 给的；节点内容里的 `search_max` 覆盖规则（083 序章的教程点）
 func max_total() -> int:
 	var base := rules.max_searches if rules != null else 0
-	if node != null and node.content.has("search_max"):
+	if node != null and not detached and node.content.has("search_max"):
 		base = int(node.content["search_max"])
 	return base + maxi(0, extra_searches)
 
 
 ## 至少得搜几次才能走（节点内容 `search_min`，083）；0 = 随时可以走
 func min_searches() -> int:
-	return int(node.content.get("search_min", 0)) if node != null else 0
+	return int(node.content.get("search_min", 0)) if node != null and not detached else 0
 
 
 func can_leave() -> bool:
@@ -87,7 +89,7 @@ func can_leave() -> bool:
 
 ## 第 k 次搜的遭遇概率：节点内容 `search_curve` 覆盖规则的曲线（超出的按最后一项）
 func encounter_chance_at(k: int) -> float:
-	if node != null and node.content.has("search_curve"):
+	if node != null and not detached and node.content.has("search_curve"):
 		var curve: Array = node.content["search_curve"]
 		if curve.is_empty():
 			return 0.0
@@ -142,7 +144,7 @@ func search() -> Dictionary:
 		if crng != null:
 			CrystalRoll.roll_charges_of(haul_box.items().filter(func(i: ItemInstance) -> bool: return not before.has(i.uid)), crng)
 	searches_done += 1
-	if node != null:
+	if node != null and not detached:
 		node.content["searches"] = searches_done
 	encounter = met
 	searched.emit(got, met)
@@ -179,7 +181,7 @@ func leave() -> void:
 ## 节点内容 `search_finds`（083）：第 k 次搜固定找到什么（id 列表的列表）；没写、或超出的返回空 = 照规则抽
 func _scripted_finds(k: int) -> Array[StringName]:
 	var out: Array[StringName] = []
-	if node == null or items == null or not node.content.has("search_finds"):
+	if node == null or detached or items == null or not node.content.has("search_finds"):
 		return out
 	var finds: Array = node.content["search_finds"]
 	if k >= finds.size() or not (finds[k] is Array):
