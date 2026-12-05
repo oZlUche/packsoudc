@@ -189,7 +189,7 @@ static func run_tag_gifts_443(t: TestCase) -> void:
 		var kinds := {}
 		for d in roll:
 			kinds[d.id] = int(kinds.get(d.id, 0)) + 1
-		if kinds.size() < 1 or kinds.size() > 2 or kinds.values().any(func(n: int) -> bool: return n < 2 or n > 3) or roll.any(func(d: ItemDef) -> bool: return not d.tags.has(Nursery.PLANTABLE)):
+		if kinds.size() < 1 or kinds.size() > 2 or kinds.values().any(func(cnt: int) -> bool: return cnt < 2 or cnt > 3) or roll.any(func(d: ItemDef) -> bool: return not d.tags.has(Nursery.PLANTABLE)):
 			t.check(false, "种苗一份 1–2 种、每种 2–3 件：%s" % str(kinds))
 			return
 	t.check(true, "种苗一份 1–2 种、每种 2–3 件（抽 30 份）")
