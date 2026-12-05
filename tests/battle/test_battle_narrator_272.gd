@@ -117,7 +117,7 @@ static func run_groups(t: TestCase) -> void:
 
 
 static func run_origin(t: TestCase) -> void:
-	t.begin("439：没有道具的那一下按出处写（神牌、状态），不再写「天生」")
+	t.begin("443：没有道具的那一下按出处写（神牌、状态），不再写「天生」")
 	UiText.lang = "zh"
 	var r := BattleResult.new()
 	r.buffs = {&"poison": _poison()}
@@ -174,7 +174,7 @@ static func frame_view(t: TestCase, root: Window) -> void:
 		if float(l["time"]) <= StatMath.from_float(2.5):
 			want += 1
 	t.eq(view.log_shown(), want, "拖到 2.5 秒：%d 行" % want)
-	t.eq(view.ticker().get_paragraph_count(), want, "栏里也是这么多行（439：末尾不再多一空行）")
+	t.eq(view.ticker().get_paragraph_count(), want, "栏里也是这么多行（443：末尾不再多一空行）")
 	view.skip_to_end()
 	t.eq(view.log_shown(), view.log_lines().size(), "跳过：全文（含末行战报）")
 	view.seek(1.0)
@@ -195,7 +195,7 @@ static func frame_followups(t: TestCase, root: Window) -> void:
 	view.play(_result(), ["阿丽", "坑蝰"])
 	view._fit_ticker_rows()
 	var rows := view.ticker_rows()
-	t.check(rows >= 3 and rows <= 4, "放得下 %d 整行（439：作者要三到四行）" % rows)
+	t.check(rows >= 3 and rows <= 4, "放得下 %d 整行（443：作者要三到四行）" % rows)
 	t.eq(view.ticker().custom_minimum_size.y, rows * view._ticker_line_height() + view._ticker_pad(), "栏高按整行取")
 	t.eq(view.log_button().icon_id, "log_open", "开着：摊开的手卷")
 	view.toggle_log()

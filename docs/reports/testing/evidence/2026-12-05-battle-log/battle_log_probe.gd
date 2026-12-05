@@ -1,5 +1,5 @@
 extends SceneTree
-## 439: battle log panel rows. Args: <outdir>
+## 443: battle log panel rows. Args: <outdir>
 ## Walks a fresh run to the first fight, shoots the log panel mid-fight and at the end.
 const GF := preload("res://tests/run/test_game_flow.gd")
 const Support := preload("res://tests/run/flow_support.gd")
