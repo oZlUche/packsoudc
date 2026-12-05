@@ -1582,6 +1582,10 @@ static func import_reward_pool(data: Dictionary, ctx: Context, report: ImportRep
 	_require_id(pool.id, "奖励池", report)
 	if pool.entries.is_empty():
 		report.error("entries", "奖励池是空的")
+	for f in ["level_rarity_gain", "level_depth_relax"]:     # 441
+		var v := float(pool.get(f))
+		if v < 0.0 or is_nan(v) or is_inf(v):
+			report.error(f, "得是有限的、不为负")
 	var shallow := false
 	for i in pool.entries.size():
 		var e := pool.entries[i]
