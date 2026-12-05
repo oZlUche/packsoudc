@@ -2905,10 +2905,12 @@ static func _validate_item(def: ItemDef, report: ImportReport) -> void:
 			report.warn("bag_accept_tags", "不是包，准入标签不会生效")
 		if not def.bag_mods.is_empty():
 			report.warn("bag_mods", "不是包，包体效果不会生效")
-		if def.bag_wear_free or def.bag_wear_save_chance > 0.0 or def.bag_value_mult != 1.0 or def.bag_weight_mult != 1.0 or def.bag_amount_mult != 1.0 or def.bag_give_mult != 1.0 or not def.bag_target_tags.is_empty():
+		if def.bag_wear_free or def.bag_wear_save_chance > 0.0 or def.bag_value_mult != 1.0 or def.bag_weight_mult != 1.0 or def.bag_amount_mult != 1.0 or def.bag_give_mult != 1.0 or def.bag_extra_uses != 0 or not def.bag_target_tags.is_empty():
 			report.warn("bag_wear_free", "不是包，包体效果不会生效")     # 209：三个包体字段同一句
 	elif def.bag_value_mult < 0.0 or def.bag_weight_mult < 0.0 or def.bag_amount_mult < 0.0 or def.bag_give_mult < 0.0:
 		report.error("bag_value_mult", "倍率不能为负")
+	if def.bag_extra_uses < 0:
+		report.error("bag_extra_uses", "多用次数不能为负")
 	if def.bag_wear_save_chance < 0.0 or def.bag_wear_save_chance > 1.0:
 		report.error("bag_wear_save_chance", "概率要在 0 到 1 之间")
 
