@@ -4,7 +4,7 @@
   "display_names": {
     "en": "Toxin"
   },
-  "description": "持续伤害，无视护甲，不招致反应。",
+  "description": "持续伤害，无视护甲，不引发反应。",
   "descriptions": {
     "en": "Damage over time; ignores armor, provokes nothing."
   },

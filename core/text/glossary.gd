@@ -195,9 +195,9 @@ static func faith_terms(def: ItemDef) -> Dictionary:
 const STAT_NAMES := {
 	"damage": {"zh": "伤害", "en": "Damage"}, "block": {"zh": "格挡", "en": "Block"}, "aegis": {"zh": "庇护", "en": "Aegis"}, "max_hp": {"zh": "生命", "en": "Health"},
 	"max_stamina": {"zh": "耐力上限", "en": "Max stamina"}, "haste": {"zh": "急速", "en": "Haste"}, "cooldown": {"zh": "冷却", "en": "Cooldown"},
-	"regen_stamina": {"zh": "每秒回耐力", "en": "Stamina regen"}, "regen_hp": {"zh": "每秒回血", "en": "Health regen"}, "max_armor": {"zh": "护甲", "en": "Armor"},
-	"max_mana": {"zh": "法力上限", "en": "Max mana"}, "regen_mana": {"zh": "每秒回法力", "en": "Mana regen"},
-	"stamina_cost": {"zh": "耗耐力", "en": "Stamina cost"}, "mana_cost": {"zh": "耗法力", "en": "Mana cost"},
+	"regen_stamina": {"zh": "耐力回复", "en": "Stamina regen"}, "regen_hp": {"zh": "生命回复", "en": "Health regen"}, "max_armor": {"zh": "护甲", "en": "Armor"},
+	"max_mana": {"zh": "法力上限", "en": "Max mana"}, "regen_mana": {"zh": "法力回复", "en": "Mana regen"},
+	"stamina_cost": {"zh": "耐力消耗", "en": "Stamina cost"}, "mana_cost": {"zh": "法力消耗", "en": "Mana cost"},
 	"crit_chance": {"zh": "暴击率", "en": "Crit chance"}, "crit_damage": {"zh": "暴击伤害", "en": "Crit damage"},
 	"true_damage": {"zh": "真实伤害", "en": "True damage"}, "step_cooldown": {"zh": "单次冷却", "en": "Step cooldown"}, "load_steps": {"zh": "一轮几颗", "en": "Loaded crystals"},     # 175
 }
@@ -211,7 +211,7 @@ static func stat_name(key: StringName) -> String:
 ## 伤害的乘算叫「增伤」，加算还是「伤害 +N」
 const SENTENCE_NAMES := {
 	"damage": {"zh": "增伤", "en": "damage"}, "haste": {"zh": "加速", "en": "haste"}, "max_armor": {"zh": "护甲", "en": "Armor"},
-	"regen_stamina": {"zh": "回耐力", "en": "stamina regen"}, "regen_hp": {"zh": "回血", "en": "health regen"},
+	"regen_stamina": {"zh": "耐力回复", "en": "stamina regen"}, "regen_hp": {"zh": "生命回复", "en": "health regen"},
 }
 
 
@@ -667,7 +667,7 @@ const TRIGGER_NAMES := {"on_schedule": {"zh": "自发", "en": "Automatic"}, "on_
 	"on_item_fired": {"zh": "出手时", "en": "On attack"}, "on_damage": {"zh": "受伤时", "en": "When hit"},
 	"on_before_damage": {"zh": "受伤前", "en": "Before damage"}, "on_stacks_at_least": {"zh": "层数够时", "en": "At enough stacks"},
 	"on_resource_below": {"zh": "资源低于时", "en": "When a resource runs low"},
-	"on_status_applied": {"zh": "施加时", "en": "On apply"}, "on_status_removed": {"zh": "状态掉光时", "en": "When a status runs out"},
+	"on_status_applied": {"zh": "施加时", "en": "On apply"}, "on_status_removed": {"zh": "层数归零时", "en": "When a status runs out"},
 	"on_overtime": {"zh": "加时开始时", "en": "When overtime starts"}}
 
 

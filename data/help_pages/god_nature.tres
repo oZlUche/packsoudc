@@ -13,7 +13,7 @@ category = &"faith"
 order = 6
 text = "{faith:nature}管回归与容纳，和生命密切相关，信徒极广。奉祂时，一场里新生、枯萎各积到一成生命，经验值各再多给。献祭爱自然之物、食物与防具。自然之神赐福盾牌、防具和自然道具，赐福版保留原物品的全部效果，奉祂时再加生命：盾牌还加格挡，别的还加护甲。
 
-奉了祂就有【枯萎】和【新生】：敌人每失去一点生命，身上多一层枯萎；你每恢复一点生命，身上多一层新生，持续伤害、持续恢复都算。进入对局和 {level:qual} 级各选一张自然之神的质变牌（凋零、生长、护佑、收割、丰饶、轮回……），升级时还会出自然之神的基础牌。奉祂时在神坛上献祭食物还能顺带恢复体力。"
+奉了祂就有【枯萎】和【新生】：敌人每失去一点生命，身上多一层枯萎；你每恢复一点生命，身上多一层新生，持续伤害、持续恢复都算。开局和 {level:qual} 级各选一张自然之神的质变牌（凋零、生长、护佑、收割、丰饶、轮回……），升级时还会出自然之神的基础牌。奉祂时在神坛上献祭食物还能顺带恢复体力。"
 texts = {
 "en": "{faith:nature} governs return and containment, is closely bound to life, and has followers almost everywhere. While you follow this god, you gain extra XP when your Rebirth and the enemy's Wither each reach a tenth of Health in a battle. Offerings favor natural things, food and armor. The God of Nature blesses shields, armor and natural items: a Blessed version keeps every effect of the original item and, while you follow this god, adds Health, plus Block on shields and Armor on everything else.
 
