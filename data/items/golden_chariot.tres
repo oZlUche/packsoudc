@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_ohrxt"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_7j32h"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_nl50q"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_pg2xo"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_5t1ec"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_evntf"]
+
+[sub_resource type="Resource" id="Resource_x6pb5"]
+script = ExtResource("6_evntf")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1)])
+
+[resource]
+script = ExtResource("5_5t1ec")
+id = &"golden_chariot"
+display_name = "黄金战车"
+display_names = {
+"en": "Golden Chariot"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_x6pb5")
+rarity = 5
+value = 4000
+tags = Array[StringName]([&"valuable", &"crafted", &"treasure"])
+material = "metal"

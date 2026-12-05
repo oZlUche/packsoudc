@@ -17,6 +17,8 @@ var _screen: Node = null
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
 	if a.size() > 0: out = a[0]
+	if a.size() > 1 and a[1] == "3":
+		KIT.assign([&"bag_leather", &"bag_leather", &"bag_leather", &"flame_fang", &"permafrost_marrow", &"festering_blade", &"poisoned_knife", &"shortsword"])
 	if a.size() > 1 and a[1] == "2":
 		KIT.assign([&"bag_leather", &"bag_leather", &"bag_leather", &"poisoned_knife", &"poisoned_knife", &"thunder_plume", &"steel_twin_blades", &"bonefang_dagger"])
 	DirAccess.make_dir_recursive_absolute(out)
@@ -55,6 +57,16 @@ func _process(_d: float) -> bool:
 		print("step ", _flow.step_to(int(found["next"])))
 	if _f == 30:
 		var pre = _game.overlay()
+		if OS.get_environment("ENEMY") != "":
+			(_flow.run.events.pending_battle["content"] as Dictionary)["enemy"] = OS.get_environment("ENEMY")
+		if OS.get_environment("EITEMS") != "":
+			var c2 := _flow.run.events.pending_battle["content"] as Dictionary
+			var list: Array = []
+			for id in OS.get_environment("EITEMS").split(","):
+				list.append({"id": id})
+			c2["items"] = list
+			c2.erase("groups")
+			c2["board"] = [6, 5]
 		print("start ", pre.start_battle())
 	if _f == 40:
 		_screen = _game.overlay()

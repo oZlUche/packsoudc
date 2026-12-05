@@ -1,0 +1,23 @@
+{
+  "id": "golden_laurel",
+  "display_name": "黄金桂冠",
+  "display_names": {
+    "en": "Golden Laurel"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "101"
+  ],
+  "rarity": 4,
+  "value": 1600,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}
