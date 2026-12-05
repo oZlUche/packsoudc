@@ -1,4 +1,4 @@
-## 433（作者 12-05）：局内伤害统计 —— 我方造成的伤害按道具 / 元素反应 / 技能效果分，绝对值 + 百分比；每场追加进这一局的文件
+## 435（作者 12-05）：局内伤害统计 —— 我方造成的伤害按道具 / 元素反应 / 技能效果分，绝对值 + 百分比；每场追加进这一局的文件
 extends RefCounted
 
 const H := preload("res://tests/battle/test_effect_system.gd")
@@ -14,7 +14,7 @@ static func _meter_of(ctx: BattleContext) -> DamageMeter:
 
 
 static func run_classify(t: TestCase) -> void:
-	t.begin("433 · 伤害统计：武器 = 道具（按 uid）；对手身上跳的持续伤害 = 技能效果（按状态）；反应 = 元素反应；挨打的不算")
+	t.begin("435 · 伤害统计：武器 = 道具（按 uid）；对手身上跳的持续伤害 = 技能效果（按状态）；反应 = 元素反应；挨打的不算")
 	var ctx := H._battle(Pipe._attacker(10.0), Pipe._defender())
 	Pipe._run(ctx)
 	var m := _meter_of(ctx)
@@ -66,13 +66,13 @@ static func run_classify(t: TestCase) -> void:
 
 
 static func run_file(t: TestCase) -> void:
-	t.begin("433 · 每场追加进这一局的文件：一局一个 JSON，battles 按先后排，行带名字、绝对值、百分比")
+	t.begin("435 · 每场追加进这一局的文件：一局一个 JSON，battles 按先后排，行带名字、绝对值、百分比")
 	var ctx := H._battle(Pipe._attacker(10.0), Pipe._defender())
 	Pipe._run(ctx)
 	var r := BattleResult.new()
 	r.log.assign(ctx.log)
 	r.winner = 0
-	var dir := "user://test_433"
+	var dir := "user://test_435"
 	var path := DamageStatsLog.path_of(dir, "run_x")
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -93,7 +93,7 @@ static func run_file(t: TestCase) -> void:
 
 
 static func run_settings(t: TestCase) -> void:
-	t.begin("433 · 悬浮窗默认展开；拖到的位置和收起与否存进设置")
+	t.begin("435 · 悬浮窗默认展开；拖到的位置和收起与否存进设置")
 	var s := GameSettings.new()
 	t.check(s.damage_meter_open, "默认展开")
 	t.eq(s.damage_meter_pos, Vector2(-1, -1), "默认没拖过")
@@ -105,7 +105,7 @@ static func run_settings(t: TestCase) -> void:
 
 
 static func run_window(t: TestCase) -> void:
-	t.begin("433 · 悬浮窗：标题写合计与每秒，三节按类、每行名字 | 绝对值 | 百分比；收起只剩标题")
+	t.begin("435 · 悬浮窗：标题写合计与每秒，三节按类、每行名字 | 绝对值 | 百分比；收起只剩标题")
 	var ctx := H._battle(Pipe._attacker(10.0), Pipe._defender())
 	Pipe._run(ctx)
 	var view := BattleView.new()

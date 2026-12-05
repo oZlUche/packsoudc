@@ -33,6 +33,7 @@ var removing := false
 var _title: Label
 var _cards: HBoxContainer
 var _reroll: Button
+var _keys: HBoxContainer     # 434：三个键都没摆时整行藏起来
 var _remove: Button
 var _skip: Button
 var _note: Label
@@ -50,18 +51,18 @@ func _init(p_level: LevelModule) -> void:
 	_cards = UiTheme.hbox(16)
 	_cards.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(_cards)
-	var keys := UiTheme.hbox(16)
-	keys.alignment = BoxContainer.ALIGNMENT_CENTER
-	add_child(keys)
+	_keys = UiTheme.hbox(16)
+	_keys.alignment = BoxContainer.ALIGNMENT_CENTER
+	add_child(_keys)
 	_reroll = _key(reroll)
 	_reroll.name = "Reroll"
-	keys.add_child(_reroll)
+	_keys.add_child(_reroll)
 	_remove = _key(toggle_remove)
 	_remove.name = "Remove"
-	keys.add_child(_remove)
+	_keys.add_child(_remove)
 	_skip = _key(skip)     # 396：万神院 60 起才有
 	_skip.name = "Skip"
-	keys.add_child(_skip)
+	_keys.add_child(_skip)
 	rebuild()
 
 
@@ -110,9 +111,11 @@ func rebuild() -> void:
 	var ids := level.offer()
 	for i in ids.size():
 		_cards.add_child(_card(i, ids[i]))
+	_reroll.visible = level.rerolls_total() > 0     # 434：万神院没开【重选】就不摆
 	_reroll.text = UiText.t("level.reroll") % level.rerolls_left()
 	_reroll.disabled = level.rerolls_left() <= 0 or seed_pick
 	_reroll.tooltip_text = UiText.t("level.reroll_tip") if level.rerolls_left() > 0 else UiText.t("level.none_left")
+	_remove.visible = level.removals_total() > 0     # 434：没点科技【禁用】就不摆
 	_remove.text = UiText.t("level.remove") % level.removals_left()
 	_remove.disabled = level.removals_left() <= 0 or seed_pick
 	_remove.tooltip_text = UiText.t("level.remove_tip") if level.removals_left() > 0 else UiText.t("level.none_left")
@@ -121,6 +124,7 @@ func rebuild() -> void:
 	_skip.text = UiText.t("level.skip") % level.skips_left()
 	_skip.disabled = level.skips_left() <= 0 or seed_pick
 	_skip.tooltip_text = UiText.t("level.skip_tip") if level.skips_left() > 0 else UiText.t("level.none_left")
+	_keys.visible = _reroll.visible or _remove.visible or _skip.visible
 
 
 ## 说明放不下（英文、大字号）就一号一号缩小，直到不压到下沿的层数那一行；缩到最小还不够就把卡片加高（测试报告 v8.73）
@@ -341,10 +345,20 @@ func coach_rect(id: StringName) -> Rect2:
 		&"cards":
 			return _cards.get_global_rect()
 		&"reroll":
-			return _reroll.get_global_rect()
+			return _reroll.get_global_rect() if _reroll.visible else Rect2()
 		&"remove":
-			return _remove.get_global_rect()
+			return _remove.get_global_rect() if _remove.visible else Rect2()
 	return Rect2()
+
+
+## 434：键没摆出来（没次数）的讲解步骤不讲
+func coach_shown(id: StringName) -> bool:
+	match id:
+		&"reroll":
+			return _reroll.visible
+		&"remove":
+			return _remove.visible
+	return true
 
 
 func offered() -> Array[StringName]:

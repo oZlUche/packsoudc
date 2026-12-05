@@ -66,7 +66,7 @@ static func route_of(ctx: RuleContext, override: int = -1) -> int:
 	return DamagePacket.Route.ATTACK if ctx.source_uid() != 0 else DamagePacket.Route.EFFECT
 
 
-## 433：这一包伤害的出处（伤害统计用，见 [member DamagePacket.origin]）：来自 buff = `buff:<id>`；
+## 435：这一包伤害的出处（伤害统计用，见 [member DamagePacket.origin]）：来自 buff = `buff:<id>`；
 ## 来自道具 = 空（统计按 uid 认道具）；其余（套装、角色、神的机制）= `fx:<效果类名>`
 func origin_of(ctx: RuleContext) -> String:
 	var buff := ctx.source_buff()

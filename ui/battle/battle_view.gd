@@ -30,7 +30,7 @@ signal log_toggled(open: bool)
 ## 平衡检测方案 §8.1：玩家跳到底 / 拖了时间轴（观看记录用；[method seek] 里重放那一遍不算播放）
 signal skipped
 signal seeked(t: float)
-## 433：伤害统计变了（喂进一条我方造成的伤害、或者从头重放清零了）
+## 435：伤害统计变了（喂进一条我方造成的伤害、或者从头重放清零了）
 signal meter_changed
 
 const SPEEDS := GameSettings.BATTLE_SPEEDS
@@ -123,7 +123,7 @@ var ended_by_jump := false
 var _resume_after_hold := false
 ## 166 补充二：宿主登记的教程目标（id → 控件）
 var _coach_extra: Dictionary = {}
-## 433：我方造成的伤害按道具 / 反应 / 技能效果记账，跟着回放走（跳转 = 从头重放，账也从头记）
+## 435：我方造成的伤害按道具 / 反应 / 技能效果记账，跟着回放走（跳转 = 从头重放，账也从头记）
 var meter: DamageMeter = DamageMeter.create(0)
 
 

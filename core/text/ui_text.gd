@@ -152,6 +152,7 @@ const TEXT := {
 	"commission.go_facility": {"zh": "去看看", "en": "Go there"},
 	"commission.go_story": {"zh": "去办", "en": "Take it on"},
 	"commission.finish": {"zh": "完成", "en": "Complete"},
+	"commission.done_mark": {"zh": "可完成", "en": "Ready to complete"},
 	"commission.hand_over": {"zh": "交货", "en": "Hand in"},
 	"commission.go": {"zh": "前往", "en": "Go"},
 	"commission.band_0": {"zh": "短单", "en": "Short"},
@@ -677,7 +678,7 @@ const TEXT := {
 	# ui/game/battle_screen.gd
 	"battle.me": {"zh": "我", "en": "You"},
 	"battle.immune": {"zh": "免疫", "en": "Immune"},     # 426：元素之躯免疫的那一下飘的字
-	# 433：局内伤害统计悬浮窗
+	# 435：局内伤害统计悬浮窗
 	"meter.title": {"zh": "伤害统计", "en": "Damage"},
 	"meter.dps": {"zh": "每秒 %s", "en": "%s/s"},
 	"meter.item": {"zh": "道具", "en": "Items"},

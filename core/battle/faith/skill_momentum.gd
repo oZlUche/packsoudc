@@ -266,7 +266,7 @@ func _on_reset(ctx: RuleContext, n: int, uid: int) -> void:
 		if foe != null and not foe.dead and raw > 0:
 			var p := DamagePacket.create(DamageTypes.PHYSICAL, raw, foe, me.side, 0, DamagePacket.Route.EFFECT)
 			p.pure = true
-			p.origin = "card:god_skill_clumsy"     # 433
+			p.origin = "card:god_skill_clumsy"     # 435
 			DamageResolver.resolve(ctx.battle, p)
 		if clumsy_refire:
 			_refire(ctx, uid)

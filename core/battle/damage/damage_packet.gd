@@ -46,7 +46,7 @@ var ignore_flat: int = 0
 var defer_percent: int = 0
 ## 411：正在跑「出手方改类型」那一遍受伤前派发（[DamageResolver] 第 1a 步）。[OnBeforeDamage] 据此只放行改类型的规则
 var converting: bool = false
-## 433：伤害统计用的出处（道具出手的那一下空着，靠 [member source_uid] 认）：`buff:<状态 id>`（持续伤害）、
+## 435：伤害统计用的出处（道具出手的那一下空着，靠 [member source_uid] 认）：`buff:<状态 id>`（持续伤害）、
 ## `card:<神牌 id>`（神的牌直接打的）、`fx:<效果类名>`（其余没有来源道具的）。只进伤害事件，不参与任何结算
 var origin: String = ""
 #endregion

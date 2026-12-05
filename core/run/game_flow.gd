@@ -2266,7 +2266,7 @@ func hide_overlay() -> bool:
 		return true
 	if run.events.pending_event() != null or not run.events.pending_battle.is_empty() or not run.events.pending_ransom.is_empty():
 		return false     # 256：天平上收不起来（关窗 = 不求饶，[method refuse_ransom]）
-	if screen == Screen.LOOT and run.has_pending_arrival():
+	if screen == Screen.LOOT and run.has_held_after_hunter():
 		# 134：猎手战的战利品收起来了，这个点的事还挂着：接着进点（剩下的战利品留在这个点上），有事就看，没事回地图
 		run.poke_hunters()
 		if not _queue.is_empty() or run.events.pending_event() != null or not run.events.pending_battle.is_empty():
@@ -2448,7 +2448,7 @@ func _drop_run(next: RunState) -> void:
 		(func() -> void: old.dispose()).call_deferred()
 
 
-## 433（作者 12-05）：这一场我方的伤害统计追加进存档位目录下这一局的文件（[DamageStatsLog]）。没有存档位（测试、沙盒）不写
+## 435（作者 12-05）：这一场我方的伤害统计追加进存档位目录下这一局的文件（[DamageStatsLog]）。没有存档位（测试、沙盒）不写
 func _record_damage(state: RunState, node: MapNode, r: BattleResult, won: bool) -> void:
 	if slots == null or state == null or r == null:
 		return
@@ -2543,7 +2543,7 @@ func _adopt(state: RunState) -> void:
 		var bark_before: Dictionary = (meta.bark_memory.get(String(speaker), {}) as Dictionary).duplicate() if meta != null and speaker != &"" and BarkDef.remembers(b_type) else {}
 		if meta != null and r != null and speaker != &"" and BarkDef.remembers(b_type):
 			meta.note_bark(speaker, BarkScript.remember(r.log, won, r.buffs))
-		_record_damage(state, node, r, won)     # 433：伤害统计写进这一局的文件（跳过回放也写）
+		_record_damage(state, node, r, won)     # 435：伤害统计写进这一局的文件（跳过回放也写）
 		_push({"screen": Screen.BATTLE, "node": node, "result": r, "won": won, "new_reactions": fresh,
 			"speaker": speaker, "bark_memory": bark_before, "bark_mid": BarkDef.mid_lines(b_type),
 			"player": ev.last_battle.get("player", null), "enemy": ev.last_battle.get("enemy", null),

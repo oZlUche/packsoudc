@@ -106,6 +106,8 @@ var trace_info: Dictionary = {}
 var event_defs: Dictionary = {}
 ## 正在等玩家选的事件：{"node": id, "event": id, "type": 这个点算什么类型}。跟着存档走，读档回来还在这一屏
 var pending: Dictionary = {}
+## 作者 12-05：选项耗时那几步里猎手追上来了，这个选项剩下的事挂在这里（[method resume_held_option]）；跟着存档走
+var held_option: Dictionary = {}
 ## 运行时合成的事件（猎手开打前的那一屏，071）：id → EventDef，和 event_defs 一起查。持有方装机制时登记
 var extra_defs: Dictionary = {}
 ## 8-3：事件的条件与后果看得见的容器（有某道具 / 失去道具）。持有方给；null = 没有
@@ -441,6 +443,16 @@ func choose(i: int) -> bool:
 		_defeat(&"vitality_depleted")
 		_visited(node)
 		return true
+	# 作者 12-05：原地耗时的那几步里猎手追上来了（搜索点的「搜索」要花倒计时）：先打猎手，这个选项剩下的事（开搜索…）挂起，
+	# 那一场了结、玩家还站在这个点上时由 [method resume_held_option] 接着做
+	if int(pending.get("hunter", -1)) >= 0:
+		held_option = _hold_of(node, type, ctx, fled, search_stage, saved_encounter)
+		return true
+	return _after_option(node, type, ctx, fled, search_stage, saved_encounter)
+
+
+## 选项在耗时之后要做的事（开搜索 / 开店 / 开战 / 照常发生 / 传送……）。[method choose] 直接走，或猎手打完后 [method resume_held_option] 接着走
+func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: bool, search_stage: bool, saved_encounter: Dictionary) -> bool:
 	# 248：逃掉了：和「脱身」同一条路 —— 点用过、没有战利品；搜索遭遇的会话按 slipped 收（收获照交，不弹「被赶跑」）
 	if fled:
 		if current_search != null:
@@ -519,6 +531,46 @@ func choose(i: int) -> bool:
 		else:
 			travel.apply(intent)     # 没人接就自己走（沙盒 / 测试）
 	return true
+
+
+## 挂起时要记的：之后那段读得到的旗子（只存值，跟着存档走）
+const HELD_FLAGS := ["open_search", "open_shop", "start_battle", "proceed", "revisit", "open_safe", "extract", "jimie_ascend",
+	"open_altar", "open_forge"]
+
+
+func _hold_of(node: MapNode, type: StringName, ctx: EventContext, fled: bool, search_stage: bool, saved_encounter: Dictionary) -> Dictionary:
+	var d := {"node": node.id, "type": String(type), "fled": fled, "search_stage": search_stage,
+		"next_event": String(ctx.next_event), "teleport_to": ctx.teleport_to, "teleport_cost": ctx.teleport_cost}
+	for f in HELD_FLAGS:
+		if bool(ctx.get(f)):
+			d[f] = true
+	if not saved_encounter.is_empty():
+		d["encounter"] = saved_encounter.duplicate(true)
+	return d
+
+
+## 作者 12-05：猎手那一场了结了（打赢、逃掉、击退），玩家还在这个点上：把挂起的那个选项剩下的事做完（比如开搜索屏）。
+## 还有等着选的事件 / 等着开打的一场 / 天平时不接；人被赶走了、这一局结束了就丢掉。返回接没接
+func resume_held_option() -> bool:
+	if held_option.is_empty():
+		return false
+	if not pending.is_empty() or not pending_battle.is_empty() or not pending_ransom.is_empty():
+		return false
+	var held := held_option
+	held_option = {}
+	var nid := int(held.get("node", -1))
+	if over or graph == null or not graph.has_node(nid) or (travel != null and travel.current_id != nid):
+		return false     # 输给驱逐档被赶走了：这个点的事没发生（回来再踩照常）
+	var node := graph.get_node(nid)
+	var ctx := _event_ctx(node)
+	for f in HELD_FLAGS:
+		ctx.set(f, bool(held.get(f, false)))
+	ctx.next_event = StringName(String(held.get("next_event", "")))
+	ctx.teleport_to = int(held.get("teleport_to", -1))
+	ctx.teleport_cost = int(held.get("teleport_cost", 0))
+	var enc: Dictionary = held.get("encounter", {}) if held.get("encounter", {}) is Dictionary else {}
+	return _after_option(node, StringName(String(held.get("type", ""))), ctx, bool(held.get("fled", false)),
+		bool(held.get("search_stage", false)), enc)
 
 
 func _event_ctx(node: MapNode) -> EventContext:

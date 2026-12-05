@@ -1,15 +1,15 @@
-# 433　局内伤害统计悬浮窗与每局伤害记录
+# 435　局内伤害统计悬浮窗与每局伤害记录
 
 > 作者 2026-12-05：「添加一个局内 dps 统计器，半透明的悬浮窗，默认打开但可以拖动，分别计算我方造成的伤害里不同道具、和元素反应以及各种技能效果的伤害（要求同时记录绝对值和百分比），同时每场战斗结束后都记录下来并生成在存档目录里，每局一个文件，格式不限」。
 > 作者直接下的需求，按下面的默认做完了；分类口径、默认位置、文件格式都可以改。
 
 ## 一、悬浮窗
 
-![](433-shots/img/meter_end.jpg)
+![](435-shots/img/meter_end.jpg)
 
 展开 / 收起（左 / 右）：
 
-![](433-shots/img/open_folded.jpg)
+![](435-shots/img/open_folded.jpg)
 
 - 战斗回放屏上一块半透明深石板（局内石刻，同地图左上那块状态石板的字色和圆钮）。**默认展开**；拖标题行挪位置，标题右边圆钮收成一条。位置和收起与否记进设置，下一场照旧。
 - 默认位置：贴屏幕左边、上沿在屏高 42% 处（避开我方名牌和血条）。1600 宽时会压住我方棋盘左边一点，拖开即可。
@@ -58,7 +58,7 @@
 - `core/run/damage_stats_log.gd`：追加写文件；`GameFlow._record_damage` 在每场结束时调。
 - `ui/battle/damage_meter_window.gd`：悬浮窗；`BattleView.meter` 跟着回放喂，`battle_screen.gd` 挂窗、存位置。
 - 设置：`damage_meter_open`（默认 true）、`damage_meter_pos`。
-- 测试 `tests/battle/test_damage_meter_433.gd`；截图脚本 [433-shots/meter_shot.gd](433-shots/meter_shot.gd)。
+- 测试 `tests/battle/test_damage_meter_435.gd`；截图脚本 [435-shots/meter_shot.gd](435-shots/meter_shot.gd)。
 
 ## 五、等作者看
 

@@ -56,9 +56,9 @@ const FLAG_RAISE := 18.0
 var _barks: Array[Dictionary] = []
 var _bark_at := -1
 var _bubble: BarkBubble = null
-## 433：伤害统计悬浮窗（叠在整屏上，拖得到哪都行）
+## 435：伤害统计悬浮窗（叠在整屏上，拖得到哪都行）
 var _meter: DamageMeterWindow = null
-## 433：悬浮窗没拖过时的默认位置：贴屏左边 [constant METER_MARGIN]，上沿在屏高的 [constant METER_TOP] 处（避开我方名牌和血条）
+## 435：悬浮窗没拖过时的默认位置：贴屏左边 [constant METER_MARGIN]，上沿在屏高的 [constant METER_TOP] 处（避开我方名牌和血条）
 const METER_MARGIN := 16.0
 const METER_TOP := 0.42
 
@@ -142,7 +142,7 @@ func open(payload: Dictionary) -> void:
 		_maybe_coach.call_deferred()
 
 
-## 433（作者 12-05）：伤害统计悬浮窗 —— 默认展开，位置和收起与否跟着设置走
+## 435（作者 12-05）：伤害统计悬浮窗 —— 默认展开，位置和收起与否跟着设置走
 func _add_meter(payload: Dictionary) -> void:
 	_meter = DamageMeterWindow.new()
 	_meter.item_names = CombatantSpec.item_names(payload.get("player", null), flow.items)
@@ -173,7 +173,7 @@ func _place_meter() -> void:
 		_meter.place(Vector2(METER_MARGIN, high * METER_TOP))
 
 
-## 433：伤害统计悬浮窗（测试、截图用）
+## 435：伤害统计悬浮窗（测试、截图用）
 func damage_meter() -> DamageMeterWindow:
 	return _meter
 

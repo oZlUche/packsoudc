@@ -1,6 +1,6 @@
 extends SceneTree
-## 433: battle replay with the damage meter window; real game screen, free_mode content.
-## xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --script res://docs/reports/433-shots/meter_shot.gd -- <outdir>
+## 435: battle replay with the damage meter window; real game screen, free_mode content.
+## xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --script res://docs/reports/435-shots/meter_shot.gd -- <outdir>
 const NodeScreens := preload("res://tests/ui/test_node_screens.gd")
 const Support := preload("res://tests/run/flow_support.gd")
 const EXTRA := ["flame_fang", "festering_blade"]
@@ -22,7 +22,7 @@ func _initialize() -> void:
 
 func shot(n: String) -> void:
 	_shots += 1
-	root.get_texture().get_image().save_png("%s/m433_%02d_%s.png" % [out, _shots, n])
+	root.get_texture().get_image().save_png("%s/m435_%02d_%s.png" % [out, _shots, n])
 	print("SHOT ", n)
 
 
@@ -31,11 +31,11 @@ func _process(_d: float) -> bool:
 	if _f == 5:
 		var c = NodeScreens._content()
 		var kit: LoadoutDef = NodeScreens._kit(c)
-		Support.cleanup("shot433")
+		Support.cleanup("shot435")
 		_game = (load("res://ui/game/game.tscn") as PackedScene).instantiate()
-		_game.save_path = String(Support.paths("shot433")["run"])
-		_game.meta_path = String(Support.paths("shot433")["meta"])
-		_game.settings_path = String(Support.paths("shot433")["settings"])
+		_game.save_path = String(Support.paths("shot435")["run"])
+		_game.meta_path = String(Support.paths("shot435")["meta"])
+		_game.settings_path = String(Support.paths("shot435")["settings"])
 		root.add_child(_game)
 		_flow = _game.flow
 		_flow.chapters = [c.chapter] as Array[ChapterDef]
@@ -44,7 +44,7 @@ func _process(_d: float) -> bool:
 		kit.items = [&"bag_leather", &"bag_leather", &"bag_leather", &"shortsword", &"flame_fang", &"festering_blade"] as Array[StringName]
 		var found: Dictionary = NodeScreens._seed_with(c, &"battle", kit.items)
 		var run := _flow.begin(c.chapter, kit, int(found.get("seed", 1)))
-		_flow.slots = SaveSlots.new("user://shot433_slots")
+		_flow.slots = SaveSlots.new("user://shot435_slots")
 		_flow.slot = 1
 		_flow.meta.note_reactions(["fire_bleed"])     # skip the first-reaction explainer so the shot is not dimmed
 		_flow.pick_spawn(int(found.get("entry", run.map.entry_ids[0])))
@@ -67,11 +67,11 @@ func _process(_d: float) -> bool:
 		m.set_open(false, true)
 	if _f == 40 + 60 * 9 + 40:
 		shot("folded")
-		var dir := "user://shot433_slots/1/damage_stats"
+		var dir := "user://shot435_slots/1/damage_stats"
 		for fn in DirAccess.get_files_at(dir):
 			print("FILE ", ProjectSettings.globalize_path(dir + "/" + fn))
 			print(FileAccess.get_file_as_string(dir + "/" + fn).left(3000))
-		Support.cleanup("shot433")
+		Support.cleanup("shot435")
 		quit(0)
 		return true
 	return false

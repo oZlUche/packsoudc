@@ -983,6 +983,7 @@ func _after_move() -> void:
 	_refresh_hud()
 	_refresh_hunter_marks()
 	_maybe_level_pick()     # 372：走进更深一环升了级
+	_maybe_dig.call_deferred()     # 大地之神【发掘】还欠着（叠层收掉回到地图）
 	_reopen_btn.disabled = not flow.can_reopen()
 	_reopen_btn.tooltip_text = UiText.t("map.lens_tip") % UiText.t("map.reopen_hint" if flow.can_reopen() else "map.reopen_none")
 
@@ -1301,6 +1302,7 @@ func _build() -> void:
 		if s != GameFlow.Screen.MAP and _tip != null:
 			_tip.hide_tip()     # 193 §3.2：换屏（进点开事件屏……）那一刻收掉浮窗，不等鼠标事件
 		if s == GameFlow.Screen.MAP:
+			_maybe_dig.call_deferred()     # 作者 12-05：走进点时弹的选牌里拿了【发掘】，那一刻是点的界面；回到地图再开
 			_maybe_coach.call_deferred())
 
 
@@ -1566,7 +1568,8 @@ func _show_level_coach() -> void:
 	if _level_pick_panel == null or _coach != null or not CoachOverlay.due(flow, LEVEL_COACH):
 		return
 	var panel := _level_pick_panel
-	_coach = CoachOverlay.run_on(self, LEVEL_COACH, flow, font, func(id: StringName) -> Rect2: return panel.coach_rect(id) if is_instance_valid(panel) else Rect2())
+	var steps := CoachOverlay.load_steps(LEVEL_COACH).filter(func(st: Dictionary) -> bool: return panel.coach_shown(StringName(String(st.get("target", "")))))     # 434：没摆的键不讲
+	_coach = CoachOverlay.run_steps(self, LEVEL_COACH, steps, flow, font, func(id: StringName) -> Rect2: return panel.coach_rect(id) if is_instance_valid(panel) else Rect2())
 	if _coach != null:
 		_coach.closed.connect(func(): _coach = null)
 
