@@ -111,7 +111,7 @@ static func run_weights(t: TestCase) -> void:
 	for id in cands:
 		base.append(rules.rarity_weight(items.get_def(id).rarity, 0.5, 0))
 	var w: Array[float] = base.duplicate()
-	MaterialBias.apply(cands, w, items, MaterialBias.tags_of(&"mineral"), MaterialBias.MULT)
+	MaterialBias.apply(cands, w, items, MaterialBias.tags_of(&"mine"), MaterialBias.MULT)
 	var a := _material_sums(cands, base, items)
 	var b := _material_sums(cands, w, items)
 	var same := true
@@ -127,9 +127,9 @@ static func run_weights(t: TestCase) -> void:
 		if not SearchSession.is_material(d):
 			non_mat_ok = non_mat_ok and is_equal_approx(base[j], w[j])
 		elif d.rarity == 1:
-			if MaterialBias.is_target(d, &"mineral") and hit < 0:
+			if MaterialBias.is_target(d, &"mine") and hit < 0:
 				hit = j
-			elif not MaterialBias.is_target(d, &"mineral") and miss < 0:
+			elif not MaterialBias.is_target(d, &"mine") and miss < 0:
 				miss = j
 	t.check(non_mat_ok, "非材料不动")
 	t.check(hit >= 0 and miss >= 0, "同一档里有矿物也有别的材料")
@@ -138,13 +138,13 @@ static func run_weights(t: TestCase) -> void:
 	t.check(ratio_ok, "矿物相对别的材料 ×%.1f" % MaterialBias.MULT)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var r1 := SearchSession.draw_items(rules, items, 0.5, 0, rng, -1, [] as Array[int], {}, [&"plant"], 0.25, MaterialBias.tags_of(&"mineral"), 1.5)
+	var r1 := SearchSession.draw_items(rules, items, 0.5, 0, rng, -1, [] as Array[int], {}, [&"plant"], 0.25, MaterialBias.tags_of(&"mine"), 1.5)
 	rng.seed = 5
 	var r2 := SearchSession.draw_items(rules, items, 0.5, 0, rng, -1, [] as Array[int], {}, [&"plant"], 0.25)
 	t.eq(r1, r2, "材料点（只出一类）：权重不受倾向影响")
-	t.eq(MaterialBias.why_not(&"mineral", rules, items), "", "自由模式：矿物能选")
-	t.eq(MaterialBias.why_not(&"magic", rules, items), "", "晶石能选（魔晶石 + 碎晶 + 新晶石）")
-	t.eq(MaterialBias.why_not(&"mineral", null, items), MaterialBias.WHY_EMPTY, "没有规则：不能选")
+	t.eq(MaterialBias.why_not(&"mine", rules, items), "", "自由模式：矿脉能选")
+	t.eq(MaterialBias.why_not(&"runes", rules, items), "", "符文堆能选（魔晶石 + 碎晶 + 新晶石）")
+	t.eq(MaterialBias.why_not(&"mine", null, items), MaterialBias.WHY_EMPTY, "没有规则：不能选")
 
 
 ## 作者 11-28：对口的材料点每搜一次多一件这一系的材料；不对口的、普通点不多给
@@ -155,8 +155,8 @@ static func run_node_extra(t: TestCase) -> void:
 	var c := TestSupport.load_content("free_mode")
 	var nr := ContentPaths.load_asset("node_rules", String(c.chapter.node_rules)) as NodeRules
 	var rules: SearchRules = nr.search
-	t.check(MaterialBias.matches_kind(nr.search_kinds["grove"]["tags"], MaterialBias.tags_of(&"beast")), "兽材对口林地")
-	t.check(not MaterialBias.matches_kind(nr.search_kinds["mine"]["tags"], MaterialBias.tags_of(&"plant")), "草木不对口矿脉")
+	t.check(MaterialBias.matches_kind(nr.search_kinds["grove"]["tags"], MaterialBias.tags_of(&"grove")), "林地倾向对口林地")
+	t.check(not MaterialBias.matches_kind(nr.search_kinds["mine"]["tags"], MaterialBias.tags_of(&"grove")), "林地倾向不对口矿脉")
 	var counts := {}
 	for mode in ["none", "match", "miss"]:
 		var node := MapNode.new()
@@ -168,14 +168,62 @@ static func run_node_extra(t: TestCase) -> void:
 		ss.other_share = 0.25
 		ss.bias_mult = MaterialBias.MULT
 		ss.bias_extra = MaterialBias.NODE_EXTRA
-		ss.bias_tags = MaterialBias.tags_of(&"mineral") if mode == "match" else (MaterialBias.tags_of(&"plant") if mode == "miss" else [])
+		ss.bias_tags = MaterialBias.tags_of(&"mine") if mode == "match" else (MaterialBias.tags_of(&"grove") if mode == "miss" else [])
 		var res := ss.search()
 		counts[mode] = (res.get("found", []) as Array).size()
 		if mode == "match":
 			var last := items.get_def(StringName(String((res["found"] as Array)[-1]))) if not (res.get("found", []) as Array).is_empty() else null
-			t.check(last != null and MaterialBias.is_target(last, &"mineral"), "多给的那件是矿物")
+			t.check(last != null and MaterialBias.is_target(last, &"mine"), "多给的那件是矿物")
 	t.eq(int(counts["match"]), int(counts["none"]) + MaterialBias.NODE_EXTRA, "对口：多 %d 件" % MaterialBias.NODE_EXTRA)
 	t.eq(counts["miss"], counts["none"], "不对口：件数不变")
+
+
+## 作者 12-05：挑了的那种材料点，生成地图时多放 EXTRA_NODES 处；别的种类不动；两章、几个种子都查
+static func _kinds_of(g: MapGraph) -> Dictionary:
+	var out := {}
+	for id in g.node_ids():
+		var k := String(g.get_node(id).content.get("search_kind", ""))
+		if k != "":
+			out[k] = int(out.get(k, 0)) + 1
+	return out
+
+
+static func run_lean_nodes(t: TestCase) -> void:
+	t.begin("作者 12-05 · 材料倾向挑材料点种类：生成地图时这一种多放 EXTRA_NODES 处，别的种类不动，章节资产不改")
+	var items := ItemDatabase.new()
+	items.load_dir()
+	var enemies := EnemyDatabase.new()
+	enemies.load_all()
+	var f := GameFlow.new()
+	for ch_id in ["free_mode", "clockwork_hourglass"]:
+		var ch := ContentPaths.load_asset("chapters", ch_id) as ChapterDef
+		var kinds: Array = f.material_kinds(ch).keys()
+		t.check(not kinds.is_empty(), "%s：说得出有哪几种材料点（%s）" % [ch_id, str(kinds)])
+		var short := []
+		for kind in kinds:
+			for sd in [3, 7, 11, 19]:
+				var plain := RunState.start(ch, sd, items, enemies)
+				var leaned := RunState.start(ch, sd, items, enemies, null, [] as Array[StringName], {}, [] as Array[StringName], null, [], null, {}, &"", {}, 0, StringName(kind))
+				if plain == null or leaned == null:
+					short.append("%s 种子 %d 开不了" % [kind, sd])
+					continue
+				var a := _kinds_of(plain.map)
+				var b := _kinds_of(leaned.map)
+				for k in MaterialBias.DIRECTIONS:
+					var want := int(a.get(String(k), 0)) + (MaterialBias.EXTRA_NODES if String(k) == String(kind) else 0)
+					if int(b.get(String(k), 0)) != want:
+						short.append("%s 种子 %d：%s → %s" % [kind, sd, str(a), str(b)])
+						break
+				plain.dispose()
+				leaned.dispose()
+		t.eq(short, [], "%s：每种挑了都多 %d 处、别的不动" % [ch_id, MaterialBias.EXTRA_NODES])
+		var again := RunState.start(ch, 3, items, enemies)
+		var first := RunState.start(ch, 3, items, enemies)
+		t.eq(_kinds_of(again.map), _kinds_of(first.map), "%s：挑过以后章节资产没被改（不挑的图照旧）" % ch_id)
+		again.dispose()
+		first.dispose()
+	t.eq(MaterialBias.normalize(&"magic"), &"runes", "老的晶石倾向 = 符文堆")
+	t.eq(MaterialBias.normalize(&"nope"), MaterialBias.NONE, "不认识 = 无倾向")
 
 
 static func run_run_save(t: TestCase) -> void:
@@ -185,7 +233,7 @@ static func run_run_save(t: TestCase) -> void:
 	var f := Support.flow(c, PREFIX)
 	var ch := f.characters_for(c.chapter)
 	t.check(f.bias_offers(c.chapter, 4).is_empty(), "倾向没开：不给")
-	var s := f.begin(c.chapter, null, 3, [] as Array[int], ch[0] if not ch.is_empty() else null, [], null, &"", 0, -1, 0, 0, &"", null, &"", &"mineral")
+	var s := f.begin(c.chapter, null, 3, [] as Array[int], ch[0] if not ch.is_empty() else null, [], null, &"", 0, -1, 0, 0, &"", null, &"", &"mine")
 	t.check(s != null and s.material_bias == MaterialBias.NONE, "倾向没开：硬传也是无倾向")
 	f.run = null
 	f.meta.commissions.grants["bias"] = true
@@ -201,15 +249,15 @@ static func run_run_save(t: TestCase) -> void:
 	for k in range(5, 30):
 		differ = differ or f.bias_offers(c.chapter, k) != offers
 	t.check(differ, "换种子会换")
-	t.eq(MaterialBias.offers([&"mineral"], 1), [&"mineral"] as Array[StringName], "能选的不够三种：全给")
+	t.eq(MaterialBias.offers([&"mine"], 1), [&"mine"] as Array[StringName], "能选的不够三种：全给")
 	var hg := ContentPaths.load_asset("chapters", "clockwork_hourglass") as ChapterDef
 	if hg != null:
 		var hk := f.material_kinds(hg)
 		t.eq(hk.keys().map(func(k) -> String: return String(k)).filter(func(k: String) -> bool: return k == "grove"), [], "机关沙漏没有林地")
 		var hd := f.bias_dirs(hg)
-		t.check(not hd.has(&"plant") and not hd.has(&"beast"), "作者 11-28（确认台 168 A）：没有对口材料点的方向不给（沙漏：%s）" % str(hd))
-		t.check(hd.has(&"mineral"), "有矿脉：矿物照给")
-	t.eq(f.bias_dirs(c.chapter).size(), 5, "自由模式四种材料点都有：五个方向都能给")
+		t.check(not hd.has(&"grove"), "作者 12-05：只给这张图有的材料点种类（沙漏没有林地：%s）" % str(hd))
+		t.check(hd.has(&"mine"), "有矿脉：矿脉照给")
+	t.eq(f.bias_dirs(c.chapter).size(), 4, "自由模式四种材料点都有：四种都能给")
 	var missing: StringName = &""
 	for d in f.bias_dirs(c.chapter):
 		if not offers.has(d):
@@ -228,6 +276,11 @@ static func run_run_save(t: TestCase) -> void:
 		Support.cleanup(PREFIX)
 		return
 	t.eq(s.material_bias, want, "挑了哪种就偏哪种")
+	# 作者 12-05：出征时挑的那种，图上比同一种子不挑的多 EXTRA_NODES 处
+	var plain := RunState.start(c.chapter, s.run_seed, c.items, c.enemies)
+	if plain != null:
+		t.eq(int(_kinds_of(s.map).get(String(want), 0)), int(_kinds_of(plain.map).get(String(want), 0)) + MaterialBias.EXTRA_NODES, "出征挑了%s：图上多 %d 处" % [want, MaterialBias.EXTRA_NODES])
+		plain.dispose()
 	t.eq(s.events.material_bias, s.material_bias, "交给了节点事件")
 	if not s.map.entry_ids.is_empty() and s.phase == RunState.Phase.PICK_SPAWN:
 		s.pick_spawn(s.map.entry_ids[0])
@@ -240,6 +293,10 @@ static func run_run_save(t: TestCase) -> void:
 	old.erase("material_bias")
 	var up := RunMigrations.upgrade(old)
 	t.eq([int(up["version"]), String(up["material_bias"])], [RunState.SAVE_VERSION, ""], "v6 → v7：无倾向")
+	var legacy := s.to_dict()
+	legacy["material_bias"] = "plant"
+	var lb := RunState.from_dict(legacy, c.chapter, c.items, c.enemies)
+	t.check(lb != null and lb.material_bias == &"grove" and lb.events.material_bias == &"grove", "12-05 前的局内存档：草木倾向读成林地")
 	Support.cleanup(PREFIX)
 
 
@@ -326,7 +383,7 @@ static func frame_prep_page(t: TestCase, root: Window) -> void:
 	t.eq((setup.bias_buttons()[MaterialBias.NONE] as Control).get_index(), 0, "无倾向在第一张")
 	t.check(box.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == "材料倾向"), "标题「材料倾向」")
 	(setup.bias_buttons()[want] as Button).mouse_entered.emit()
-	t.eq(setup.bias_tip_text(), "这一局搜索更容易出" + UiText.t("bias.dir_" + String(want)), "停上去：出悬浮窗")
+	t.eq(setup.bias_tip_text(), "这一局多出 %d 处%s，搜索也更容易出这一类材料" % [MaterialBias.EXTRA_NODES, UiText.t("bias.dir_" + String(want))], "停上去：出悬浮窗")
 	var tag_r := (setup.bias_buttons()[want] as Control).get_global_rect()
 	t.check(setup.bias_tip().get_global_rect().position.x >= tag_r.end.x, "悬浮窗在签右边")
 	(setup.bias_buttons()[want] as Button).mouse_exited.emit()

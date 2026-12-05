@@ -210,7 +210,7 @@ static func start(
 	p_sets: SetDatabase = null, kit: Array[StringName] = [] as Array[StringName],
 	p_buff_defs: Dictionary = {}, p_meta_buffs: Array[StringName] = [] as Array[StringName],
 	p_character: CharacterDef = null, p_layout: Array = [], p_difficulty: DifficultyDef = null, p_hunter_defs: Dictionary = {},
-	p_scale: StringName = &"", p_module_inputs: Dictionary = {}, p_carry_funds: int = 0
+	p_scale: StringName = &"", p_module_inputs: Dictionary = {}, p_carry_funds: int = 0, p_lean: StringName = &""
 ) -> RunState:
 	if p_chapter == null or p_chapter.map_source == null:
 		return null
@@ -225,10 +225,11 @@ static func start(
 	s.module_inputs = p_module_inputs.duplicate(true)
 	s._read_faith_access(p_module_inputs.get(FAITH_INPUT, {}))
 	s._resolve_rules()
-	s.map = p_chapter.map_source.resolve(p_seed, p_scale)
+	var lean_extra := MaterialBias.extra_nodes(p_lean, s.node_rules)     # 作者 12-05：材料倾向挑的那种材料点多出几处
+	s.map = p_chapter.map_source.resolve(p_seed, p_scale, lean_extra["map"])
 	if s.map == null:
 		return null
-	RareNodes.roll(s.map, s.node_rules, p_difficulty.level if p_difficulty != null else 0, p_seed)     # 414：符文堆按难度掷名额
+	RareNodes.roll(s.map, s.node_rules, p_difficulty.level if p_difficulty != null else 0, p_seed, lean_extra["rare"])     # 414：符文堆按难度掷名额
 	ItemInstance.reset_uid_counter()
 	if s.pool != null:
 		EnemyPlacer.fill(s.map, s.pool, p_enemies, p_items, p_chapter.difficulty, s.scale_id(), s.carry_rule, s.bag_pool,
@@ -1717,7 +1718,7 @@ static func from_dict(
 	s.chapter = p_chapter
 	s.character_id = StringName(String(d.get("character", "")))
 	s.map_scale = StringName(String(d.get("map_scale", "")))
-	s.material_bias = StringName(String(d.get("material_bias", "")))     # 342 B3：老档没有 = 无倾向
+	s.material_bias = MaterialBias.normalize(StringName(String(d.get("material_bias", ""))))     # 342 B3：老档没有 = 无倾向；12-05 前的材料系换成对口的材料点种类
 	# 作者 11-28：383 的出生点偏向（`spawn_bias`）删了，老档里有就忽略（已经挑过出生点的，倾向在 material_bias 里）
 	s.difficulty_id = StringName(String(d.get("difficulty", "")))
 	s.difficulty_rules = String(d.get("difficulty_rules", ""))
