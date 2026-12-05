@@ -38,7 +38,7 @@ static func run_content(t: TestCase) -> void:
 
 
 static func run_restock(t: TestCase) -> void:
-	t.begin("251 §二 / 270：散货摊上货 —— 0 级（只有手改）没货；1 级 4 格、只进战斗道具、绿起、不卖珍宝 / 贵重品 / 包；3 级 8 格、最后一格是包")
+	t.begin("251 §二 / 270 / 447：散货摊上货 —— 0 级（只有手改）没货；1 级 4 格、只进战斗道具或材料、绿起、不卖珍宝 / 贵重品 / 包；3 级 8 格、最后一格是包")
 	var db := T110._db()
 	var rules := Market.load_rules()
 	var m0 := _meta(0)
@@ -50,9 +50,9 @@ static func run_restock(t: TestCase) -> void:
 	var ok := true
 	for i in m1.market_stock.size():
 		var d := Market.def_at(m1, db, i)
-		ok = ok and d.rarity >= 1 and d.tags.any(func(tg: StringName) -> bool: return rules.battle_tags.has(tg))
-		ok = ok and not d.is_valuable() and not d.is_bullion() and not d.tags.has(&"treasure") and not d.is_bag and not d.tags.has(&"material")
-	t.check(ok, "都是绿起的战斗道具、没有素材 / 珍宝 / 贵重品 / 包")
+		ok = ok and d.rarity >= 1 and d.tags.any(func(tg: StringName) -> bool: return rules.battle_tags.has(tg) or rules.loose_material_tags.has(tg))
+		ok = ok and not d.is_valuable() and not d.is_bullion() and not d.tags.has(&"treasure") and not d.is_bag
+	t.check(ok, "都是绿起的战斗道具或材料、没有珍宝 / 贵重品 / 包")
 	var m3 := _meta(3)
 	Market.restock(m3, rules, db, BagPool.standard())
 	t.eq(m3.market_stock.size(), 8, "3 级：8 格")

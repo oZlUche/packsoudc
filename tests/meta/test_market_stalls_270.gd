@@ -95,7 +95,7 @@ static func run_loose_draw(t: TestCase) -> void:
 	var cands := Market.loose_candidates(rules, db)
 	t.check(not cands.is_empty(), "有候选")
 	t.check(cands.all(func(id: StringName) -> bool: var d := db.get_def(id); return d.rarity >= 1 and d.tags.any(func(tg: StringName) -> bool: return rules.battle_tags.has(tg))), "都是绿起的战斗道具")
-	t.check(not cands.any(func(id: StringName) -> bool: return db.get_def(id).tags.has(&"material") and not db.get_def(id).tags.any(func(tg: StringName) -> bool: return rules.battle_tags.has(tg))), "素材不在散货摊")
+	t.check(not cands.any(func(id: StringName) -> bool: return db.get_def(id).tags.has(&"material") and not db.get_def(id).tags.any(func(tg: StringName) -> bool: return rules.battle_tags.has(tg))), "战斗道具候选里没有纯材料（材料另一份，447）")
 	var tiers := {}
 	for id in cands:
 		tiers[db.get_def(id).rarity] = true

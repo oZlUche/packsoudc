@@ -18,6 +18,10 @@ extends Resource
 @export var price_mult: float = 1.0
 ## 270：散货摊只进带其中一个标签的（战斗道具）
 @export var battle_tags: Array[StringName] = [&"weapon", &"armor", &"shield", &"trinket", &"ammo", &"remedy"]
+## 447（作者 2026-12-05「散货摊刷新的道具应该包括材料」）：散货摊也进带其中一个标签的材料（稀有度同样按 [member loose_rarity_weights]）
+@export var loose_material_tags: Array[StringName] = [&"material"]
+## 447：散货摊每个货位先按它抽「这格出材料」（0～1），抽中就从材料里抽、没抽中从战斗道具里抽；哪边没货就用另一边。默认 0（不出），数在 json 里
+@export var loose_material_chance: float = 0.0
 ## 270：散货摊最低稀有度（1 = 绿）
 @export var loose_rarity_min: int = 1
 ## 270：散货摊稀有度抽签权重，下标 0 = [member loose_rarity_min] 那一档（绿 / 蓝 / 紫 / 金 / 红）；不受级数上限；某档没货就不抽它

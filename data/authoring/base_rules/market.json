@@ -19,6 +19,10 @@
     "ammo",
     "remedy"
   ],
+  "loose_material_tags": [
+    "material"
+  ],
+  "loose_material_chance": 0.35,
   "loose_rarity_weights": [
     50.0,
     30.0,
