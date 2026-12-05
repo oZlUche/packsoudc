@@ -18,9 +18,14 @@ extends Resource
 @export var price_mult: float = 1.0
 ## 270：散货摊只进带其中一个标签的（战斗道具）
 @export var battle_tags: Array[StringName] = [&"weapon", &"armor", &"shield", &"trinket", &"ammo", &"remedy"]
+## 447（作者 2026-12-05）：散货摊除战斗道具外还进这几类（材料、零件、珍宝），和战斗道具一起先抽稀有度、同档等权
+@export var loose_extra_tags: Array[StringName] = []
+## 447：带其中一个标签的，散货摊不看 [member excluded_tags]（珍宝也带「贵重品」，散货摊照卖）；金银、信物、铸牌、封存件、包照旧不进
+@export var loose_bypass_tags: Array[StringName] = []
 ## 270：散货摊最低稀有度（1 = 绿）
 @export var loose_rarity_min: int = 1
-## 270：散货摊稀有度抽签权重，下标 0 = [member loose_rarity_min] 那一档（绿 / 蓝 / 紫 / 金 / 红）；不受级数上限；某档没货就不抽它
+## 270：散货摊稀有度抽签权重，下标 0 = [member loose_rarity_min] 那一档（绿 / 蓝 / 紫 / 金 / 红）；不受级数上限；某档没货就不抽它。
+## 447（作者 2026-12-05）：红色不进散货摊，红那档写 0
 @export var loose_rarity_weights: Array[float] = [50.0, 30.0, 14.0, 5.0, 1.0]
 ## 270：散货摊换货价 = 它 + [member refresh_step] × 这次在家已换的次数（回一局归零）
 @export var refresh_cost: int = 40
@@ -46,6 +51,15 @@ func rarity_cap_at(level: int) -> int:
 
 
 ## 散货摊这一档稀有度的权重（不在表里 = 0，抽不到）
+## 447：散货摊进的分类 = 战斗道具 + [member loose_extra_tags]
+func loose_tags() -> Array[StringName]:
+	var out: Array[StringName] = battle_tags.duplicate()
+	for t in loose_extra_tags:
+		if not out.has(t):
+			out.append(t)
+	return out
+
+
 func loose_weight(rarity: int) -> float:
 	var k := rarity - loose_rarity_min
 	if k < 0 or k >= loose_rarity_weights.size():

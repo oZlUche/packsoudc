@@ -24,8 +24,9 @@ static func run_content(t: TestCase) -> void:
 	t.eq(Market.stall(&"armor").tags, [&"armor", &"shield"] as Array[StringName], "甲胄铺 = 护甲 + 盾")
 	t.check(stalls.all(func(st: StallDef) -> bool: return Names.of(st, "en") != st.display_name), "摊名都有英文")
 	var rules := Market.load_rules()
-	t.eq(rules.battle_tags, [&"weapon", &"armor", &"shield", &"trinket", &"ammo", &"remedy"] as Array[StringName], "散货摊只进战斗道具（药算）")
-	t.eq(rules.loose_rarity_weights, [50.0, 30.0, 14.0, 5.0, 1.0] as Array[float], "绿到红权重 50 / 30 / 14 / 5 / 1")
+	t.eq(rules.battle_tags, [&"weapon", &"armor", &"shield", &"trinket", &"ammo", &"remedy"] as Array[StringName], "散货摊的战斗道具（药算）")
+	t.eq(rules.loose_extra_tags, [&"material", &"component", &"treasure"] as Array[StringName], "447：还进材料、零件、珍宝")
+	t.eq(rules.loose_rarity_weights, [50.0, 30.0, 14.0, 5.0, 0.0] as Array[float], "绿到金权重 50 / 30 / 14 / 5，红不进（447）")
 	t.eq([rules.loose_rarity_min, rules.refresh_cost, rules.refresh_step, rules.stall_min_listed], [1, 40, 20, 3], "绿起、换货 40 + 20 × 次、不足 3 件补")
 	t.check(GameFlow.load_help_pages().any(func(h: HelpPageDef) -> bool: return h.id == &"market"), "百科有「集市」页")
 
@@ -89,13 +90,13 @@ static func run_buy_listed(t: TestCase) -> void:
 
 
 static func run_loose_draw(t: TestCase) -> void:
-	t.begin("270 §四.5：散货摊只进战斗道具、稀有度 ≥ 绿；一万次抽签各档占比和权重差不到 2%")
+	t.begin("270 §四.5 / 447：散货摊进战斗道具、材料、零件、珍宝，绿到金；一万次抽签各档占比和权重差不到 2%")
 	var db := T110._db()
 	var rules := Market.load_rules()
 	var cands := Market.loose_candidates(rules, db)
 	t.check(not cands.is_empty(), "有候选")
-	t.check(cands.all(func(id: StringName) -> bool: var d := db.get_def(id); return d.rarity >= 1 and d.tags.any(func(tg: StringName) -> bool: return rules.battle_tags.has(tg))), "都是绿起的战斗道具")
-	t.check(not cands.any(func(id: StringName) -> bool: return db.get_def(id).tags.has(&"material") and not db.get_def(id).tags.any(func(tg: StringName) -> bool: return rules.battle_tags.has(tg))), "素材不在散货摊")
+	var lt := rules.loose_tags()
+	t.check(cands.all(func(id: StringName) -> bool: var d := db.get_def(id); return d.rarity >= 1 and d.rarity <= 4 and d.tags.any(func(tg: StringName) -> bool: return lt.has(tg))), "都是绿到金的战斗道具 / 材料 / 零件 / 珍宝（447）")
 	var tiers := {}
 	for id in cands:
 		tiers[db.get_def(id).rarity] = true
