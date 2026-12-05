@@ -46,7 +46,7 @@ static func run_content(t: TestCase) -> void:
 		if item == null:
 			continue
 		t.eq(item.rarity, 2, "%s 是蓝色（稀有度 2）" % id)
-		t.check(item.tags.has(&"supply") and item.tags.has(&"material"), "%s 带建材标签" % id)
+		t.check(item.tags.has(&"supply") and (item.tags.has(&"material") or item.tags.has(&"component")), "%s 带建材标签" % id)     # 433：铆钉盒是零件
 		t.check(item.combat == null or item.combat.rules.is_empty(), "%s 没有战斗规则" % id)
 	for eco in ["standard", "prologue"]:
 		var rules := load(ContentPaths.asset_file("economy_rules", eco)) as EconomyRules
