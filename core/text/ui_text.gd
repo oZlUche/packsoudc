@@ -1627,7 +1627,7 @@ const TEXT := {
 	"shop.dealt": {"zh": "成交了：%s", "en": "Deal done: %s"},
 	"shop.dealt_plain": {"zh": "成交了", "en": "Deal done"},
 	"shop.gap_short": {"zh": "还差", "en": "Short by"},
-	"shop.first_visit": {"zh": "双击挑选商品；秤会自动补差价；按成交确认", "en": "Double-click goods to pick them; the scale covers the difference; press Deal to confirm"},     # 309 E05；453 自动补差
+	"shop.first_visit": {"zh": "双击挑选商品；秤会自动补差价；按成交确认", "en": "Double-click goods to pick them; the scale covers the difference; press Deal to confirm"},     # 309 E05；454 自动补差
 	"shop.gap_even": {"zh": "够了", "en": "Even"},
 	"shop.gap_change": {"zh": "找你", "en": "Change"},
 	"shop.gap_cant_pay": {"zh": "他只付得起", "en": "He only has"},
@@ -2074,6 +2074,16 @@ const TEXT := {
 	"smithy.group_shield": {"zh": "盾", "en": "Shields"},
 	"smithy.group_armor": {"zh": "护甲", "en": "Armour"},
 	"smithy.group_smelt": {"zh": "冶炼", "en": "Smelting"},
+	"smithy.group_fletch": {"zh": "补箭", "en": "Arrows"},     # 453
+	"fletch.empty": {"zh": "仓库里的箭都是满的", "en": "Every quiver in the warehouse is full"},
+	"fletch.full": {"zh": "这捆是满的", "en": "Already full"},
+	"fletch.tip": {"zh": "%d / %d 支，补满要 %d 金币", "en": "%d / %d arrows; %d coins to refill"},
+	"fletch.all": {"zh": "全部补满", "en": "Refill all"},
+	"fletch.done": {"zh": "「%s」补满了", "en": "Refilled \"%s\""},
+	"fletch.cant": {"zh": "「%s」补不了：%s", "en": "Can't refill \"%s\": %s"},
+	"fletch.done_all": {"zh": "补满了 %d 捆箭", "en": "Refilled %d bundles"},
+	"fletch.done_some": {"zh": "补满了 %d 捆，钱不够，还剩 %d 捆", "en": "Refilled %d bundles; not enough coins for the other %d"},
+	"fletch.cant_all": {"zh": "钱不够，一捆也补不了", "en": "Not enough coins to refill any"},
 	"smithy.group_empty": {"zh": "这一类还没有配方", "en": "No recipes here yet"},
 	"smithy.materials": {"zh": "需要材料", "en": "Materials"},
 	"smithy.wage": {"zh": "工钱", "en": "Fee"},

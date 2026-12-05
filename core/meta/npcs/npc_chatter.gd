@@ -78,7 +78,7 @@ static func greet(def: NpcDef, rng: RandomNumberGenerator) -> NpcLine:
 	return pick_kind(def, NpcLine.GREET, rng)
 
 
-## 这位自己的 [param kind] 句里掷一句（问候、453 商店钱不够）；没有 null
+## 这位自己的 [param kind] 句里掷一句（问候、454 商店钱不够）；没有 null
 static func pick_kind(def: NpcDef, kind: StringName, rng: RandomNumberGenerator) -> NpcLine:
 	if def == null:
 		return null
