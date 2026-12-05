@@ -23,7 +23,27 @@
   "note_rep": 3,
   "gift_pool": [
     {
-      "funds": 30
+      "tag": "supply",
+      "kinds": [
+        2,
+        3
+      ],
+      "count": [
+        1,
+        2
+      ],
+      "weights": [
+        10,
+        8,
+        4,
+        1
+      ],
+      "tilt": [
+        0,
+        0,
+        0.5,
+        2
+      ]
     }
   ],
   "facilities": {

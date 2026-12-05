@@ -124,7 +124,7 @@ static func run_gifts(t: TestCase) -> void:
 	var m := _meta()
 	var f := Commissions.faction(&"legion")
 	t.eq(Commissions.gift_every(f), 25, "后勤部队每 25 一份")
-	t.check(Commissions.factions().all(func(x: FactionDef) -> bool: return x.gift_every == 25), "各方都写 25")
+	t.check(Commissions.factions().all(func(x: FactionDef) -> bool: return x.gift_every == (0 if x.id == &"pantheon" else 25)), "各方都写 25（443：万神院 0，先不设赠礼）")
 	t.eq(Commissions.gifts_due(m, f), 0, "0 声望：没有")
 	m.commissions.rep["legion"] = 60
 	t.eq(Commissions.gifts_due(m, f), 2, "60：两份")
@@ -201,6 +201,17 @@ static func run_tag_gifts_443(t: TestCase) -> void:
 			t.check(false, "灰灯只给食材")
 			return
 	t.check(total >= 30 * 3, "灰灯一份件数多（30 份共 %d 件）" % total)
+	var want := {&"legion": "supply", &"society": "crystal", &"envoy": "valuable", &"hunters": "beast_part", &"cartographers": "mineral"}
+	for fid in want:
+		var pf := Commissions.faction(fid)
+		var pg: Dictionary = pf.gift_pool[0] if pf.gift_pool.size() == 1 else {}
+		var roll := Commissions.gift_roll(pg, 25, db, rng) if Commissions.is_tag_gift(pg) else ([] as Array[ItemDef])
+		t.check(String(pg.get("tag", "")) == want[fid] and not roll.is_empty() and roll.all(func(d: ItemDef) -> bool: return d.tags.has(StringName(want[fid]))),
+			"%s 赠礼 = 随机【%s】（作者 12-05 选全按推荐）" % [fid, want[fid]])
+	var sp: Dictionary = Commissions.faction(&"society").gift_pool[0]
+	t.check(Commissions.gift_odds(sp, 25, db)[4] < Commissions.gift_odds(sp, 200, db)[4], "协会：声望越高魔晶核越容易出")
+	var pan := Commissions.faction(&"pantheon")
+	t.check(Commissions.gift_every(pan) == 0 and pan.gift_pool.is_empty(), "万神院先不设赠礼")
 	var m := _meta()
 	m.commissions.rep["growers"] = 50
 	var got := Commissions.claim_gift(m, gr, db, rng)
