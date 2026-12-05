@@ -152,7 +152,7 @@ func _start(ctx: RuleContext) -> void:
 	if dome > 0:
 		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": SkillMomentum.MECHANIC, "key": "earth_dome", "count": dome})
 	if armor_gain > 0:
-		# 上限加多少当前值同量加；走 add_max 记进 max_bonus，属性重算（加减 buff、轴变）也留着（451：以前直接改上限，开战约 0.6 秒第一次重算就被冲掉）
+		# 上限加多少当前值同量加；走 add_max 记进 max_bonus，属性重算（加减 buff、轴变）也留着（452：以前直接改上限，开战约 0.6 秒第一次重算就被冲掉）
 		me.add_max(BattleStats.RES_ARMOR, StatMath.from_float(float(armor_gain)))
 	if thick > 0:
 		me.set_block_layer(THICK_LAYER, StatMath.from_float(float(thick)))     # 是一个格挡来源：和盾取最高、只挡直接的非真实伤害

@@ -104,7 +104,7 @@ static func run_opening(t: TestCase) -> void:
 		if ev.name == BattleEvent.RESOURCE_CHANGED and ev.side == 0 and ev.get_name(&"key") == BattleStats.RES_ARMOR and ev.get_int(&"delta") < 0:
 			absorbed += -ev.get_int(&"delta")
 	t.check(absorbed > 0, "磐石：护甲吸收了伤害（%s）" % StatMath.to_float(absorbed))
-	# 451：磐石的护甲在属性重算（加减 buff、轴变）后还在（以前直接改上限，开战约 0.6 秒第一次重算就被冲掉）
+	# 452：磐石的护甲在属性重算（加减 buff、轴变）后还在（以前直接改上限，开战约 0.6 秒第一次重算就被冲掉）
 	var keep := BattleContext.create(CombatantRuntime.from_spec(_me({"armor_gain": 16}, false, 40.0), 0), CombatantRuntime.from_spec(FX._spec(5000.0, []), 1), _rng(1))
 	BattleSim.run_context(keep, 0.0)
 	var me := keep.sides[0] as CombatantRuntime
