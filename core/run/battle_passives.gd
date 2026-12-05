@@ -93,8 +93,10 @@ static func of(run: RunState, input: CompileInput = null) -> Array[PassiveNote]:
 		var stacks := int(axes.get(axis, 0))
 		if stacks == 0:
 			continue
-		out.append(PassiveNote.make(StringName("axis:" + String(axis)), StatAxes.name_of(axis, stacks), absi(stacks), [],
-			StatAxes.describe(axis, 0, stacks)))
+		var axis_note := PassiveNote.make(StringName("axis:" + String(axis)), StatAxes.name_of(axis, stacks), absi(stacks), [],
+			StatAxes.describe(axis, 0, stacks))
+		axis_note.axis_stacks = stacks     # 栏里按符号取轴图标（加速 / 减速）
+		out.append(axis_note)
 	# --- 神的牌开战给的属性（每张一格）---
 	if input != null:
 		for n in input.notes:
