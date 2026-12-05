@@ -1,0 +1,23 @@
+{
+  "id": "serpent_armlet",
+  "display_name": "蛇形银环",
+  "display_names": {
+    "en": "Serpent Armlet"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "011",
+    "110"
+  ],
+  "rarity": 3,
+  "value": 640,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}

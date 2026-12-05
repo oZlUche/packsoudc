@@ -1,0 +1,24 @@
+{
+  "id": "silver_cane",
+  "display_name": "银手杖",
+  "display_names": {
+    "en": "Silver Cane"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 3,
+  "value": 480,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}

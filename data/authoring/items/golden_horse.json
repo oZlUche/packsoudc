@@ -1,0 +1,23 @@
+{
+  "id": "golden_horse",
+  "display_name": "金马像",
+  "display_names": {
+    "en": "Golden Horse"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "10",
+    "11"
+  ],
+  "rarity": 4,
+  "value": 1050,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}

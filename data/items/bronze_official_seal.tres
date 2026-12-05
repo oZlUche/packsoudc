@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_b5fi1"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_37hci"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_xcyps"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_m6crx"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_45mtk"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_u11av"]
+
+[sub_resource type="Resource" id="Resource_v5f6x"]
+script = ExtResource("6_u11av")
+
+[resource]
+script = ExtResource("5_45mtk")
+id = &"bronze_official_seal"
+display_name = "青铜官印"
+display_names = {
+"en": "Bronze Official Seal"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_v5f6x")
+rarity = 3
+value = 260
+tags = Array[StringName]([&"valuable", &"crafted", &"treasure"])
+material = "metal"
