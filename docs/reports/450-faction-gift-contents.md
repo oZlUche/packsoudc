@@ -1,4 +1,4 @@
-# 443 阵营【赠礼】内容重做
+# 450 阵营【赠礼】内容重做
 
 > 作者 2026-12-05：「阵营声望奖励（每多少重复获得的），垦户改成随机赠送可用于种植的作物，稀有度根据声望值变化权重，灰灯赠送随机食材（数量多一些），其余你给建议」
 
@@ -116,4 +116,4 @@
 - `ui/game/meta_screen.gd`、`core/text/ui_text.gd`：弹窗显示几种、几件、各档概率；奖池只有一样时不写「从下面随机给一样」
 - `data/authoring/factions/*.json` 八方全改（+ 导出的 `.tres`）
 - `ui/game/commission_panel.gd`：没有赠礼的一方不放【赠礼】键
-- `tests/meta/test_commissions_336.gd`：新用例 `run_tag_gifts_443`；`test_reputation_342.gd`：后勤部队领到的是材料不是钱
+- `tests/meta/test_commissions_336.gd`：新用例 `run_tag_gifts_450`；`test_reputation_342.gd`：后勤部队领到的是材料不是钱

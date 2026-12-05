@@ -529,7 +529,7 @@ func rep_row(f: FactionDef) -> PanelContainer:
 	row.add_child(scale_)
 	var gk := gift_key(f)
 	gk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	if Commissions.gift_every(f) <= 0:     # 443：没有赠礼的一方（万神院）不放键，留同样宽的空位，各行刻度对齐
+	if Commissions.gift_every(f) <= 0:     # 450：没有赠礼的一方（万神院）不放键，留同样宽的空位，各行刻度对齐
 		var hole := Control.new()
 		hole.name = "GiftHole"
 		hole.custom_minimum_size = gk.get_combined_minimum_size()

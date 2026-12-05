@@ -1081,7 +1081,7 @@ static func import_faction(data: Dictionary, ctx: Context, report: ImportReport)
 	for i in def.gift_pool.size():     # 389 第七节：赠礼一样 = 金币或一种道具
 		var g := def.gift_pool[i]
 		var gid := StringName(String(g.get("item", "")))
-		if Commissions.is_tag_gift(g):     # 443：按标签随机 —— 几种、几件、权重都要是数
+		if Commissions.is_tag_gift(g):     # 450：按标签随机 —— 几种、几件、权重都要是数
 			for key in ["kinds", "count", "weights", "tilt"]:
 				var v: Variant = g.get(key, null)
 				if v != null and not (v is Array and (v as Array).all(func(x: Variant) -> bool: return (x is int or x is float) and float(x) >= 0.0)):

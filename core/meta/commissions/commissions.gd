@@ -349,7 +349,7 @@ static func gift_contents(f: FactionDef) -> Array[Dictionary]:
 
 
 ## 点【领取】领一份：从 [method gift_contents] 里随机给一样 —— 金币直接加，道具进仓库（放不下进待入库）。
-## 443：一样也可以是「按标签随机」（[method gift_roll]）：随机抽几种、每种几件。
+## 450：一样也可以是「按标签随机」（[method gift_roll]）：随机抽几种、每种几件。
 ## 返回 {"ok", "funds", "item": 最后一种道具 id, "items": 进了几件, "got": {道具 id: 件数}}
 static func claim_gift(meta: MetaState, f: FactionDef, items: ItemDatabase = null, rng: RandomNumberGenerator = null) -> Dictionary:
 	var out := {"ok": false, "funds": 0, "item": "", "items": 0, "got": {}}
@@ -389,7 +389,7 @@ static func claim_gift(meta: MetaState, f: FactionDef, items: ItemDatabase = nul
 	return out
 
 
-#region 443：按标签随机的赠礼
+#region 450：按标签随机的赠礼
 ## 赠礼里的一样写成 `{"tag": 道具标签, "kinds": [最少, 最多] 种, "count": [最少, 最多] 件/种,
 ## "weights": [各档基础权重], "tilt": [各档每 100 声望权重多几倍], "tier": "rarity" | "crop"}`：
 ## 领的时候从带这个标签、能随机出现的道具里（[method ItemDatabase.ids]）按档位权重抽几种（不重样，抽空了为止），每种随机几件。

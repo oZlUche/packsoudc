@@ -648,7 +648,7 @@ func show_gift(faction_id: StringName) -> Control:
 	var pool := Commissions.gift_contents(f)
 	var lines: PackedStringArray = [UiText.t("gift.head")] if pool.size() > 1 else []
 	for g in pool:
-		if Commissions.is_tag_gift(g):     # 443：按标签随机 —— 几种、几件，和现在这点声望下各档的概率
+		if Commissions.is_tag_gift(g):     # 450：按标签随机 —— 几种、几件，和现在这点声望下各档的概率
 			var k := Commissions.gift_kinds(g)
 			var c := Commissions.gift_count(g)
 			lines.append(UiText.t("gift.tag") % [UiText.t("gift.tag_" + String(g["tag"])), _span(k), _span(c)])
@@ -678,7 +678,7 @@ func show_gift(faction_id: StringName) -> Control:
 	return _arrival
 
 
-## 443：「1–2」/「3」
+## 450：「1–2」/「3」
 static func _span(r: Vector2i) -> String:
 	return str(r.x) if r.x == r.y else "%d–%d" % [r.x, r.y]
 

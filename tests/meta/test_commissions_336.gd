@@ -124,7 +124,7 @@ static func run_gifts(t: TestCase) -> void:
 	var m := _meta()
 	var f := Commissions.faction(&"legion")
 	t.eq(Commissions.gift_every(f), 25, "后勤部队每 25 一份")
-	t.check(Commissions.factions().all(func(x: FactionDef) -> bool: return x.gift_every == (0 if x.id == &"pantheon" else 25)), "各方都写 25（443：万神院 0，先不设赠礼）")
+	t.check(Commissions.factions().all(func(x: FactionDef) -> bool: return x.gift_every == (0 if x.id == &"pantheon" else 25)), "各方都写 25（450：万神院 0，先不设赠礼）")
 	t.eq(Commissions.gifts_due(m, f), 0, "0 声望：没有")
 	m.commissions.rep["legion"] = 60
 	t.eq(Commissions.gifts_due(m, f), 2, "60：两份")
@@ -162,8 +162,8 @@ static func run_gifts(t: TestCase) -> void:
 	t.eq(Commissions.gifts_due(m3, nogift), 0, "gift_every = 0：这一方没有赠礼")
 
 
-static func run_tag_gifts_443(t: TestCase) -> void:
-	t.begin("443：垦户社赠礼 = 随机可播种的种苗（按成熟局数分档，声望越高慢熟的越容易出），灰灯互助会 = 随机多种食材；不封顶，按声望抽到的只是更偏，不是定死")
+static func run_tag_gifts_450(t: TestCase) -> void:
+	t.begin("450：垦户社赠礼 = 随机可播种的种苗（按成熟局数分档，声望越高慢熟的越容易出），灰灯互助会 = 随机多种食材；不封顶，按声望抽到的只是更偏，不是定死")
 	var db := ItemDatabase.new()
 	db.load_dir()
 	var gr := Commissions.faction(&"growers")
