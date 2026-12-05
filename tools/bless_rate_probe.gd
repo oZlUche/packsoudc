@@ -81,7 +81,7 @@ func _one(c, kit: LoadoutDef, seed_: int, max_steps: int, subst: float) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_
 	for step in max_steps:
-		if rs.is_over() or f.rs != rs:
+		if rs.is_over() or f.run != rs:
 			break
 		var moves := rs.travel.available_moves()
 		if moves.is_empty():
@@ -99,7 +99,7 @@ func _one(c, kit: LoadoutDef, seed_: int, max_steps: int, subst: float) -> void:
 			break
 		stats["steps"] += 1
 		var g := 0
-		while f.rs == rs and GameFlow.is_overlay(f.screen) and g < 30:
+		while f.run == rs and GameFlow.is_overlay(f.screen) and g < 30:
 			g += 1
 			if f.screen == GameFlow.Screen.SEARCH and rs.events.current_search != null:
 				var ses: SearchSession = rs.events.current_search
