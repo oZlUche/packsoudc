@@ -18,8 +18,6 @@ func _initialize() -> void:
 		DisplayServer.window_set_size(Vector2i(int(wh[0]), int(wh[1])))
 	DirAccess.make_dir_recursive_absolute(out)
 	GameDirector.fades_allowed = false
-	if OS.get_environment("CROSS") != "":
-		CrossKey.default_style = StringName(OS.get_environment("CROSS"))
 	_game = (load("res://ui/game/game.tscn") as PackedScene).instantiate()
 	root.add_child(_game)
 	current_scene = _game
@@ -406,7 +404,7 @@ func _process(_d: float) -> bool:
 			else:
 				_st = 13
 		12:
-			shot(SCREENS[_which] + "_hover_" + String(CrossKey.default_style))
+			shot(SCREENS[_which] + "_hover")
 			var top = _game.overlay() if _game.overlay() != null else _game.base()
 			var ck: Button = top.get("close_key")
 			_click(ck); _wait = 30; _st = 13
