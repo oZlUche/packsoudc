@@ -40,6 +40,7 @@ script = ExtResource("3_kfasi")
 funds = 1300
 items = {
 "hardwood_plank": 3,
+"mithril_ingot": 2,
 "rivet_box": 2,
 "steel_ingot": 4
 }

@@ -44,7 +44,7 @@ static func run(t: TestCase) -> void:
 	t.eq(f["scouting"]["tiers"][0]["insight"], 2, "319：侦察花两点见识")
 	t.eq(f["scouting"]["tiers"][0]["funds"], 0, "319：机制树不花钱")
 	t.eq(f["warehouse"]["tree"], "数值", "仓库在数值树")
-	t.eq(f["safe_box"]["tiers"][1]["items"], {"nail_keg": 1, "steel_ingot": 1}, "材料按「；」拆成道具 → 件数（122 改成铁钉桶）")
+	t.eq(f["safe_box"]["tiers"][1]["items"], {"nail_keg": 1, "steel_ingot": 1, "silk_bolt": 1}, "材料按「；」拆成道具 → 件数（122 改成铁钉桶）")
 	var out := TechsTable.build(_sheets(), problems)
 	t.eq(out.size(), 37, "生成 18 份科技 + 19 份 run_buff")
 	var same := 0

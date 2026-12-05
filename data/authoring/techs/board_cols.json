@@ -22,7 +22,8 @@
       "funds": 1500,
       "items": {
         "tanned_leather": 2,
-        "rope_coil": 2
+        "rope_coil": 2,
+        "permafrost_marrow": 1
       }
     },
     {
@@ -30,7 +31,9 @@
       "items": {
         "tanned_leather": 3,
         "hardwood_plank": 2,
-        "rivet_box": 2
+        "rivet_box": 2,
+        "tapestry": 1,
+        "miasma_source": 1
       }
     }
   ]
