@@ -42,6 +42,8 @@ signal leveled(level: int)
 signal picked(card_id: StringName)
 ## 神的牌记在 [member god_state] 里的数变了（众星的星辰等，顶端栏读数跟着刷新）
 signal god_state_changed()
+## 神的牌当场给了一件道具（药材 / 食材感知、培育、初种采摘、甄选、动物交谈、收获）：作者 12-05 起一律在地上，地图弹窗说给了什么
+signal gifted(inst: ItemInstance, on_ground: bool)
 
 ## 累计经验值（乘过难度系数；小数照留，界面取整）
 var xp: float = 0.0
@@ -668,6 +670,11 @@ func _weighted(left: Array[String], rng: RandomNumberGenerator) -> int:
 		if roll < 0.0:
 			return j
 	return left.size() - 1
+
+
+## 神的牌给了一件道具（[NatureGifts]）：发 [signal gifted]，界面说一声
+func note_gift(inst: ItemInstance, on_ground: bool) -> void:
+	gifted.emit(inst, on_ground)
 
 
 ## 拿牌那一下就要算的：体力上限（开局算一次的数）、攒「下一次搜索」

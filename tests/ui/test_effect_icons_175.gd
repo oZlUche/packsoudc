@@ -89,3 +89,54 @@ static func frame_icon_chips(t: TestCase, root: Window) -> void:
 	t.eq(sizes.get("scorch"), Vector2(28, 28), "灼伤格 28×28")
 	t.check(sizes.has("passive:0") and (sizes["passive:0"] as Vector2).x > 28.0, "被动条目是首字格（%s）" % [sizes.get("passive:0")])
 	panel.queue_free()
+
+
+static func run_passive_icons(t: TestCase) -> void:
+	t.begin("常驻格的图标（作者 12-05：开战带进来的加速 / 强攻……只写首字）：轴格按符号用轴的图、信仰格用神的徽记，别的常驻格照旧首字")
+	EffectIcons.clear_cache()
+	var haste := PassiveNote.make(&"axis:attack_speed", "加速", 6)
+	haste.axis_stacks = 6
+	var slow := PassiveNote.make(&"axis:attack_speed", "减速", 2)
+	slow.axis_stacks = -2
+	var hardy := PassiveNote.make(&"axis:damage_taken", "坚韧", 5)
+	hardy.axis_stacks = -5
+	var faith := PassiveNote.make(&"faith:earth", "信仰：大地之神", 1)
+	var base := PassiveNote.make(&"base_bonus", "基础属性", 1)
+	t.eq(EffectIcons.of_passive(haste), EffectIcons.of("axis:attack_speed", 6), "加速 ×6 用加速的增益图")
+	t.eq(EffectIcons.of_passive(slow), EffectIcons.of("axis:attack_speed", -2), "减速用减益图")
+	t.check(EffectIcons.of_passive(haste) != EffectIcons.of_passive(slow), "增益 / 减益两张不同")
+	t.check(not EffectIcons.passive_is_bad(haste) and EffectIcons.passive_is_bad(slow) and not EffectIcons.passive_is_bad(hardy), "符号定增益 / 减益（坚韧是增益）")
+	t.check(EffectIcons.of_passive(faith) != null and EffectIcons.passive_full_color(faith), "信仰格用神的徽记，不着色")
+	t.check(EffectIcons.of_passive(base) != null, "基础属性用 passive_base_bonus")
+	t.check(EffectIcons.of_passive(PassiveNote.make(&"encumbrance", "负重", 2)) != null, "负重用 passive_encumbrance")
+	t.check(EffectIcons.passive_is_bad(PassiveNote.make(&"encumbrance", "负重", 2)), "负重按减益着色")
+	t.eq(EffectIcons.of_passive(PassiveNote.make(&"set:x", "套装", 1)), null, "没图的常驻格照旧首字")
+	for cid in ["god_earth_strive", "god_earth_vital", "god_earth_train_up", "god_earth_sisyphus", "god_earth_stone_up", "god_nature_food", "god_nature_herb", "god_nature_near_up"]:
+		t.check(EffectIcons.of_passive(PassiveNote.make(StringName("card:" + cid), cid, 1)) != null, "神的牌有图：%s" % cid)
+	t.check(not EffectIcons.passive_full_color(haste), "轴图照旧着色")
+	t.check(EffectIcons.of_passive(PassiveNote.make(&"card:god_brute_exert", "竭力", 1)) != null, "神的牌有牌面图标就用")
+	t.check(EffectIcons.of_passive(PassiveNote.make(&"run_buff:card_vitality", "x", 1)) != null, "一局 buff 有牌面图标就用")
+	t.eq(EffectIcons.of_passive(PassiveNote.make(&"card:no_such_card", "x", 1)), null, "没有牌面图标照旧首字")
+
+	var panel := CombatantPanel.new()
+	panel.buff_defs = ContentLibrary.buffs()
+	panel.passives = [faith, haste, slow, base]
+	t.check(panel.icon_texture("passive:0") != null and panel.icon_texture("passive:1") != null, "面板：信仰格、轴格有图")
+	t.check(panel.icon_texture("passive:3") != null, "面板：基础属性格有图")
+	t.eq(panel.chip_count("passive:1"), "6", "层数照旧写在右下角")
+	t.eq(panel._group_of("passive:2"), 1, "减速常驻格按减益着色")
+	t.eq(panel._group_of("passive:1"), 2, "加速常驻格按增益着色")
+	panel.free()
+
+
+static func run_passive_axis_sign(t: TestCase) -> void:
+	t.begin("常驻轴格记下带符号的层数（栏里按它取增益 / 减益图）")
+	var run := RunState.new()
+	var input := CompileInput.new()
+	input.axes = {StatAxes.ATTACK_SPEED: 3, StatAxes.DAMAGE_DEALT: -2}
+	var found := {}
+	for n in BattlePassives.of(run, input):
+		if String(n.id).begins_with("axis:"):
+			found[String(n.id)] = n.axis_stacks
+	t.eq(found.get("axis:attack_speed"), 3, "加速 +3")
+	t.eq(found.get("axis:damage_dealt"), -2, "虚弱 -2")
