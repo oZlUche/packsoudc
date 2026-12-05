@@ -84,6 +84,39 @@ static func run_classify(t: TestCase) -> void:
 	t.eq(roundi(sum), 100, "三类占比加起来 100%")
 
 
+static func run_armor_and_heal_cut(t: TestCase) -> void:
+	t.begin("435 补充 · 削掉的护甲、阻止的治疗也记进统计，只记实际生效的部分")
+	var m := DamageMeter.create(0)
+	m.feed(BattleEvent.make(BattleEvent.EFFECT_RESOLVED, 0, 0, {"effect": "change_resource", "uid": 0, "target_side": 1, "key": "armor", "amount": -StatMath.from_float(15.0), "reaction": "fire_ice"}))
+	m.feed(BattleEvent.make(BattleEvent.EFFECT_RESOLVED, 0, 0, {"effect": "change_resource", "uid": 0, "target_side": 0, "key": "stamina", "amount": -StatMath.from_float(5.0)}))
+	m.feed(BattleEvent.make(BattleEvent.EFFECT_RESOLVED, 0, 1, {"effect": "change_resource", "uid": 0, "target_side": 0, "key": "armor", "amount": -StatMath.from_float(9.0)}))
+	t.eq(StatMath.to_int(m.kind_total(DamageMeter.REACTION)), 15, "淬裂削掉的护甲记到反应上；自己扣耐力、对手削我的护甲都不算")
+	t.eq(String(m.types_of(DamageMeter.REACTION, "fire_ice").keys()[0]), "armor", "类型 = 护甲")
+
+	var ctx := H._battle(Pipe._attacker(10.0), Pipe._defender())
+	Pipe._start(ctx)
+	var foe := ctx.sides[1]
+	var cut := BuffDef.new()
+	cut.id = &"heal_cut_test"
+	cut.is_debuff = true
+	cut.heal_cut = 50
+	foe.apply_buff(cut, 1, ctx.now)
+	foe.resources.change(BattleStats.RES_HP, -StatMath.from_float(6.0), BattleEvent.REASON_DAMAGE)
+	t.eq(StatMath.to_int(foe.heal(ctx, StatMath.from_float(20.0))), 6, "截一半剩 10，缺 6 点只回 6")
+	var m2 := DamageMeter.create(0)
+	for e in ctx.log:
+		m2.feed(e as BattleEvent)
+	t.eq(StatMath.to_int(m2.kind_total(DamageMeter.EFFECT)), 0, "满了的那部分截不截都回不上：不算")
+	foe.resources.change(BattleStats.RES_HP, -StatMath.from_float(30.0), BattleEvent.REASON_DAMAGE)
+	foe.heal(ctx, StatMath.from_float(20.0))
+	var m3 := DamageMeter.create(0)
+	for e in ctx.log:
+		m3.feed(e as BattleEvent)
+	t.eq(StatMath.to_int(m3.kind_total(DamageMeter.EFFECT)), 10, "缺 30 时治疗 20 截一半：阻止了 10")
+	t.eq(String(m3.rows(DamageMeter.EFFECT)[0]["key"]), "buff:heal_cut_test", "按截治疗的状态分")
+	t.eq(DamageMeter.type_label(DamageMeter.HEAL_CUT_TYPE), UiText.t("meter.type_heal_cut"), "图例写「阻止治疗」")
+
+
 static func run_file(t: TestCase) -> void:
 	t.begin("435 · 每场追加进这一局的文件：一局一个 JSON，battles 按先后排，行带名字、绝对值、百分比")
 	var ctx := H._battle(Pipe._attacker(10.0), Pipe._defender())
