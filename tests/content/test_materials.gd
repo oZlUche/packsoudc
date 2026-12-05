@@ -36,7 +36,7 @@ static func run(t: TestCase) -> void:
 	t.check(db.get_def(&"antler").tags.has(&"beast_part"), "鹿角是兽材（250：战利品并进兽材，狩猎之神 ×10）")
 	t.eq(db.get_def(&"iron_ore").material, "metal", "矿石的材质是金属（250：材质是字段）")
 
-	t.begin("433 · 加工好的零件不算素材：带【零件】类别不带素材，顶不了按材质收的格（铁匠铺、委托），点名要它的配方照收")
+	t.begin("436 · 加工好的零件不算素材：带【零件】类别不带素材，顶不了按材质收的格（铁匠铺、委托），点名要它的配方照收")
 	for id in [&"brass_gear", &"gear_arm", &"mainspring", &"steam_vent", &"condenser_tube", &"arc_coil_core", &"rivet_box", &"nail_keg"]:
 		var d := db.get_def(id)
 		t.not_null(d, "%s 在库里" % id)

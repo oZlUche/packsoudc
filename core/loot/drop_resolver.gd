@@ -244,7 +244,7 @@ static func bounty_candidates(rule: DropRule, items: ItemDatabase, rarity: int) 
 		var d := items.get_def(id)
 		if d == null or d.rarity != rarity or d.is_bag or d.is_bullion() or (d.has_faith() and not d.is_blessed()):     # 归神的手写道具（原来的信物）不进
 			continue
-		if (d.tags.has(MATERIAL_TAG) or d.tags.has(COMPONENT_TAG)) and not rule.bounty_materials.has(id):     # 433：零件跟素材一样不进
+		if (d.tags.has(MATERIAL_TAG) or d.tags.has(COMPONENT_TAG)) and not rule.bounty_materials.has(id):     # 436：零件跟素材一样不进
 			continue
 		out.append(id)
 	Ids.sort(out)
