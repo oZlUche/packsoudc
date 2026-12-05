@@ -57,6 +57,8 @@ var _stall_keys: Dictionary = {}
 var _stall: StallView = null
 var _body: Control = null
 var _stall_id: StringName = &""
+## 开着的「按数量买」小窗（测试看）
+var qty_modal: QtyBuyModal = null
 
 
 func setup(p_flow: GameFlow, p_font: Font) -> void:
@@ -92,7 +94,7 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	_stall = StallView.new()
 	_stall.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_stall.font = font
-	_stall.on_buy = func(id: StringName): buy_listed(id)
+	_stall.on_buy = func(id: StringName): ask_qty(id)     # 作者 12-05：双击 / 右键弹「按数量买」
 	_stall.actions_for = func(id: StringName) -> Array: return [_listed_action(id)]
 	_body.add_child(_stall)
 	_funds = CoinLabel.make(0, 18)
@@ -348,10 +350,36 @@ func refresh() -> String:
 
 ## 270：固定摊这一件的「买下」（金币 + 价钱）
 func _listed_action(id: StringName) -> ItemActions.Action:
-	var a := ItemActions.make(&"buy", UiText.t("act.buy_coin"), func(): buy_listed(id))
+	var a := ItemActions.make(&"buy", UiText.t("act.buy_coin"), func(): ask_qty(id))
 	a.coin = Market.price_of(flow.market(), flow.items.get_def(id))
 	var why := Market.can_buy_listed(flow.meta, flow.market(), flow.items, Market.stall(_stall_id), id)
 	return a if why == "" else ItemActions.disable(a, why)
+
+
+## 作者 2026-12-05：固定摊的货右键 / 双击 / 悬浮窗【买下】—— 弹「按数量买」小窗（上限 = 仓库还放得下几件、金币够买几件，取小）；
+## 一件也买不了就照旧说一句原因。返回开出来的窗（没开 null）
+func ask_qty(id: StringName) -> QtyBuyModal:
+	var why := Market.can_buy_listed(flow.meta, flow.market(), flow.items, Market.stall(_stall_id), id)
+	if why != "":
+		_say_bought(flow.items.get_def(id), why)
+		return null
+	var def := flow.items.get_def(id)
+	qty_modal = QtyBuyModal.open(self, def, Market.price_of(flow.market(), def), Market.qty_limits(flow.meta, flow.market(), def), font,
+		func(n: int) -> void: buy_listed_n(id, n))
+	return qty_modal
+
+
+## 一次买 [param n] 件；返回买到几件（0 = 没买成，说原因）
+func buy_listed_n(id: StringName, n: int) -> int:
+	var def := flow.items.get_def(id)
+	var got := flow.buy_listed_n(_stall_id, id, n)
+	if got <= 0:
+		var why := Market.can_buy_listed(flow.meta, flow.market(), flow.items, Market.stall(_stall_id), id)
+		_say_bought(def, why if why != "" else UiText.t("market.full"))
+	else:
+		NoticeLayer.post(self, UiText.t("market.bought_n") % [Names.of(def), got, Market.price_of(flow.market(), def) * got, flow.meta.funds])
+	changed.emit()
+	return got
 
 
 ## 270：买固定摊的一件（货单不减）；返回空串 = 买了，否则是原因（说一句）
