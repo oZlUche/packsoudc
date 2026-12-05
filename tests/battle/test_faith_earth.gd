@@ -21,14 +21,17 @@ static func _board() -> GridInventory:
 	return b
 
 
-static func _me(tune: Dictionary = {}, ranges_pure: bool = false) -> CombatantSpec:
+static func _me(tune: Dictionary = {}, ranges_pure: bool = false, base_armor: float = 0.0) -> CombatantSpec:
 	var b := _board()
 	var rule := EarthHeavenPerk.new().rule_for(null, b)
 	(rule.trigger as FaithMechanicTrigger).sees_pure = ranges_pure
 	var e := rule.effects[0] as EarthHeaven
 	for k in tune:
 		e.set(k, tune[k])
-	return BattleCompiler.compile_board(b, CombatantBaseline.with_hp(1000.0), [] as Array[StatModifier], [rule] as Array[AbilityRule])
+	var base := CombatantBaseline.with_hp(1000.0)
+	if base_armor > 0.0:
+		base.base_stats[String(BattleStats.MAX_ARMOR)] = base_armor     # 自带护甲：护甲上限由属性派生，重算会按属性重写上限
+	return BattleCompiler.compile_board(b, base, [] as Array[StatModifier], [rule] as Array[AbilityRule])
 
 
 static func _hitter(dmg: float, cd: float = 1.0) -> CombatantSpec:
@@ -101,6 +104,14 @@ static func run_opening(t: TestCase) -> void:
 		if ev.name == BattleEvent.RESOURCE_CHANGED and ev.side == 0 and ev.get_name(&"key") == BattleStats.RES_ARMOR and ev.get_int(&"delta") < 0:
 			absorbed += -ev.get_int(&"delta")
 	t.check(absorbed > 0, "磐石：护甲吸收了伤害（%s）" % StatMath.to_float(absorbed))
+	# 451：磐石的护甲在属性重算（加减 buff、轴变）后还在（以前直接改上限，开战约 0.6 秒第一次重算就被冲掉）
+	var keep := BattleContext.create(CombatantRuntime.from_spec(_me({"armor_gain": 16}, false, 40.0), 0), CombatantRuntime.from_spec(FX._spec(5000.0, []), 1), _rng(1))
+	BattleSim.run_context(keep, 0.0)
+	var me := keep.sides[0] as CombatantRuntime
+	var before := me.resources.maximum(BattleStats.RES_ARMOR)
+	me.mark_dirty()
+	me.stat(BattleStats.BLOCK)     # 触发一次整表重算
+	t.check(before == StatMath.from_float(56.0) and me.resources.maximum(BattleStats.RES_ARMOR) == before, "磐石：属性重算后护甲上限还在（%s → %s）" % [StatMath.to_float(before), StatMath.to_float(me.resources.maximum(BattleStats.RES_ARMOR))])
 	var el := BattleSim.run(_me({"elements": 3}), FX._spec(5000.0, []), _rng(1), 0.1)
 	var stacks := 0
 	for raw in el.log:
