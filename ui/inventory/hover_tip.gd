@@ -441,7 +441,7 @@ class TipWindow extends PanelContainer:
 		if title_inset.visible:
 			UiTheme.set_rich(nameplate, "[center]" + title + "[/center]")
 			heading = heading.substr(title.length() + 1)
-		header_tags.visible = headline.visible and title_inset.visible and not String(full.get("tags_line", "")).is_empty()
+		header_tags.visible = headline.visible and title_inset.visible and not String(full.get("tags_line", "")).is_empty() and not String(full.get("rank_line", "")).is_empty()
 		if header_tags.visible:
 			heading = String(full.rank_line)
 			UiTheme.set_rich(header_tags, String(full.tags_line))

@@ -157,16 +157,17 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		name_line += " " + quality_marks(inst.quality())
 	# 250（作者定）：类别 → 属性 → 本源 → 归属，每轴最多列一个（按道具里写的先后取第一个），内部标签不列（107 后续）
 	var listed: Array = TagRegistry.first_per_category(def.tags)
-	var sub := UiTheme.outline("[b][color=%s]%s[/color][/b]" % [rarity_style, rarity_name(rarity)])     # 作者 12-05 选 B：稀有度缩回副行字号，和标签同一行
+	# 作者 12-05：稀有度不写字（边框和名字颜色已经说明），副行只剩标签和状态
+	var extras: Array[String] = []
 	if inst != null and inst.is_locked_by_player() and not inst.is_stone():     # 419：基石不写「已锁定」，写「基石」字样
-		sub += " · " + UiText.t("tip.locked")     # 230：副行末尾「· 已锁定」
+		extras.append(UiText.t("tip.locked"))     # 230：副行末尾「已锁定」
 	if role != &"":
-		sub += "  " + role_chip(role)     # 419
+		extras.append(role_chip(role))     # 419
 	if inst != null and inst.is_stone():
-		sub += "  " + role_chip(EarthHeaven.STONE)
-	var rank_line := "[font_size=%d]%s[/font_size]" % [SUB_SIZE, sub]
+		extras.append(role_chip(EarthHeaven.STONE))
+	var rank_line := "[font_size=%d]%s[/font_size]" % [SUB_SIZE, UiTheme.outline("  ".join(extras))] if not extras.is_empty() else ""
 	var tags_line := "[font_size=%d]%s[/font_size]" % [SUB_SIZE, tag_icons(listed)] if not listed.is_empty() else ""
-	var metadata_line := rank_line + ("  " + tags_line if not tags_line.is_empty() else "")
+	var metadata_line := "  ".join([tags_line, rank_line].filter(func(x: String) -> bool: return not x.is_empty()))
 	var text_tags := listed.filter(func(t): return TagRegistry.icon_path(StringName(String(t))) == "")
 	var desc := Names.description_of(def)     # 104：说明里的 {字段} 按这件道具自己的字段填
 	# --- 正文

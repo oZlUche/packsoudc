@@ -22,8 +22,7 @@ static func run_item_layout(t: TestCase) -> void:
 	t.eq([ItemTooltip.NAME_SIZE, ItemTooltip.SUB_SIZE, ItemTooltip.DESC_SIZE, ItemTooltip.BODY_SIZE, ItemTooltip.FOOT_SIZE], [24, 18, 16, 20, 18], "字号层级：名字、分类、背景、正文、脚注")
 	t.eq(HoverTip.MAX_WIDTH, 360.0, "定稿宽 360")
 	var name_at := head.find(Names.of_item(knife))
-	var rarity_at := head.find(ItemTooltip.rarity_name(knife.def.rarity))
-	t.check(name_at >= 0 and rarity_at > name_at, "名字 → 副行（稀有度）")
+	t.check(name_at >= 0 and not head.contains(ItemTooltip.rarity_name(knife.def.rarity)), "名字在最前；不写稀有度（作者 12-05：边框和名字颜色已经说明）")
 	# 417（作者 11-28 选 B）：武器句换成「战斗」小节 —— 伤害 / 攻击速度 / 耐力（每次）/ 每秒伤害，两列
 	var fight := Glossary.strip_bbcode(String(full.get("fight", "")))
 	t.check(fight.contains("暴击伤害") and fight.contains("160%") and not body.contains("暴击伤害"), "匕首的固有暴击倍率在战斗表内展示一次")
@@ -42,7 +41,7 @@ static func run_item_layout(t: TestCase) -> void:
 		t.check(not all.contains(word), "不写「%s」" % word.strip_edges())
 	t.eq(foot.count("[img="), 2, "脚注两个图标（金币、秤砣）")
 	t.check(foot.contains("coin.png") and foot.contains("weight.png"), "金币与秤砣")
-	t.eq(head.count("[outline_size=%d]" % UiTheme.OUTLINE_SIZE), 2, "头里只有名字和稀有度名两处描边")
+	t.eq(head.count("[outline_size=%d]" % UiTheme.OUTLINE_SIZE), 1, "头里只有名字描边")
 	t.check(not body.contains("[outline_size=") and not foot.contains("[outline_size="), "正文、脚注不描边")
 	t.check(body == "" or body.begins_with("[font_size=%d][color=@tip_fg]" % ItemTooltip.BODY_SIZE), "正文白（tip_fg）")
 	t.check(foot.contains("[color=@tip_meta]"), "脚注 tip_meta")
