@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_737kp"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_tjwp2"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_ghvkl"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_858w0"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_75jwa"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_ds060"]
+
+[sub_resource type="Resource" id="Resource_mpod1"]
+script = ExtResource("6_ds060")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(2, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1)])
+
+[resource]
+script = ExtResource("5_75jwa")
+id = &"bronze_censer"
+display_name = "青铜香炉"
+display_names = {
+"en": "Bronze Censer"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_mpod1")
+rarity = 3
+value = 760
+tags = Array[StringName]([&"valuable", &"crafted", &"treasure"])
+material = "metal"

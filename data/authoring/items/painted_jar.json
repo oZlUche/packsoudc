@@ -1,0 +1,24 @@
+{
+  "id": "painted_jar",
+  "display_name": "彩绘陶罐",
+  "display_names": {
+    "en": "Painted Jar"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "010",
+    "111",
+    "111"
+  ],
+  "rarity": 3,
+  "value": 900,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "clay"
+}

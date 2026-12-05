@@ -1,0 +1,22 @@
+{
+  "id": "golden_horn",
+  "display_name": "黄金号角",
+  "display_names": {
+    "en": "Golden Horn"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111"
+  ],
+  "rarity": 4,
+  "value": 1000,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}

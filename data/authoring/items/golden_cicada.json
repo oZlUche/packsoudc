@@ -1,0 +1,22 @@
+{
+  "id": "golden_cicada",
+  "display_name": "金蝉",
+  "display_names": {
+    "en": "Golden Cicada"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 4,
+  "value": 460,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}

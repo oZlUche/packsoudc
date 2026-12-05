@@ -1,0 +1,23 @@
+{
+  "id": "jeweled_crown",
+  "display_name": "宝石王冠",
+  "display_names": {
+    "en": "Jeweled Crown"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 4,
+  "value": 1300,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}
