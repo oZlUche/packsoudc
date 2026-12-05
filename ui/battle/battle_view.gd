@@ -61,9 +61,8 @@ const BOARD_SCALE := 1.0
 const LOG_BOARD_SCALE := 2.0 / 3.0
 ## 272：铜面板里战记栏的高（面板仍放得进 1000 高）
 const LOG_HEIGHT := 106.0
-## 439（作者 12-05「上下两行被遮蔽了，字调到容纳三到四行」）：战记的字号（再按字号档放大）、行距、栏的上下内边距
+## 443（作者 12-05「上下两行被遮蔽了，字调到容纳三到四行」）：战记的字号（再按字号档放大）、栏的上下内边距
 const LOG_FONT_SIZE := 16
-const LOG_LINE_GAP := 0
 const LOG_PAD_Y := 4
 var _cursor: int = 0
 var _now: float = 0.0
@@ -998,9 +997,8 @@ func _build() -> void:
 	_ticker.bbcode_enabled = true
 	_ticker.scroll_following = true
 	_ticker.selection_enabled = false
-	_ticker.theme_type_variation = UiTheme.RICH_BODY
+	_ticker.theme_type_variation = UiTheme.RICH_SMALL     # 443：小字变体不加行距（正文变体行距 8），字号另给
 	UiTheme.rich_size(_ticker, LOG_FONT_SIZE)
-	_ticker.add_theme_constant_override("line_separation", LOG_LINE_GAP)
 	_ticker.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	UiTheme.set_tone(_ticker, UiTheme.TONE_DARK)
 	_log_box.add_child(_ticker)
