@@ -741,6 +741,8 @@ func _adopt() -> void:
 	var lvm := LevelModule.of(_run)
 	if lvm != null:
 		lvm.leveled.connect(func(_lv: int): _maybe_level_pick.call_deferred())     # 372：在地图上升了级（走进更深一环）
+		lvm.gifted.connect(_on_card_gift)     # 作者 12-05：牌直接给的道具：弹窗，东西在地上
+		lvm.picked.connect(_on_card_picked)     # 日神【奇迹】：换了哪件说一声
 	var belt := BeltModule.of(_run)
 	if belt != null:
 		belt.used.connect(func(sid: StringName):     # 大地之神【穿行】：备好了就把 3 个点距离之内的点标出来
@@ -1589,6 +1591,76 @@ func _drop_level_pick() -> void:
 	_refresh_hud()
 	_maybe_dig.call_deferred()     # 大地之神【发掘】：选完牌当场搜一次
 	_maybe_coach.call_deferred()     # 388：选完（或收起）才轮到地图讲解
+
+
+## 作者 12-05：直接给道具（神的牌）= 弹窗写给了什么，东西在地上。同一下给了好几件（收获）攒进一个弹窗
+var _gift_popup: Control = null
+var _gift_queue: Array[ItemInstance] = []
+
+
+func _on_card_gift(inst: ItemInstance, _on_ground: bool) -> void:
+	if inst == null or inst.def == null:
+		return
+	_gift_queue.append(inst)
+	if _gift_queue.size() == 1:
+		_show_gifts.call_deferred()
+
+
+func _show_gifts() -> void:
+	if _gift_queue.is_empty():
+		return
+	if _gift_popup != null:
+		_gift_popup.queue_free()
+	_gift_popup = _shade(0.6, true)
+	_gift_popup.name = "GiftPopup"
+	var panel := _modal_panel(UiText.t("card_gift.title"), 20)
+	panel.custom_minimum_size.x = 360
+	_gift_popup.get_child(0).add_child(panel)
+	var col := _vbox(10)
+	panel.content.add_child(col)
+	for inst in _gift_queue:
+		var row := _hbox(12)
+		row.name = "Gift"
+		var icon := TextureRect.new()
+		icon.texture = ItemPainter.art_of(inst.def, 56.0, ItemPainter.variant_of(inst))
+		icon.custom_minimum_size = Vector2(56, 56)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(icon)
+		var name_l := _label(Names.of(inst.def), 18, UiPalette.rarity_color(inst.def.rarity))
+		name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(name_l)
+		col.add_child(row)
+	var note := _label(UiText.t("card_gift.on_ground"), 14, UiPalette.DIM)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(note)
+	var ok := _button(UiText.t("arrive.ok"), close_gifts, 14)
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(ok)
+	_gift_queue.clear()
+
+
+func close_gifts() -> void:
+	if _gift_popup != null:
+		_gift_popup.queue_free()
+		_gift_popup = null
+
+
+func gift_popup() -> Control:
+	return _gift_popup
+
+
+## 日神【奇迹】把背包里一件素材换成了高一档的：告示卷写换成了什么
+func _on_card_picked(cid: StringName) -> void:
+	var lv := LevelModule.of(_run)
+	if lv == null or String(lv.rules().card(cid).get("oneshot", "")) != String(LevelRules.ONESHOT_MIRACLE):
+		return
+	var m: Dictionary = lv.god_state.get("miracle_last", {})
+	var a := _run.items.get_def(StringName(String(m.get("from", ""))))
+	var b := _run.items.get_def(StringName(String(m.get("to", ""))))
+	var text := UiText.t("notice.miracle_none") if a == null or b == null else UiText.t("notice.miracle") % [Names.of(a), Names.of(b)]
+	_say(text)
+	_hud_host.notice(text, false)
 
 
 ## 大地之神【发掘】欠着搜索：地图上空下来（没有选牌窗、讲解、弹窗压着）就开搜索屏
