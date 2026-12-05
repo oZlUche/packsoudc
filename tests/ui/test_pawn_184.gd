@@ -182,7 +182,7 @@ static func frame_follow_and_offscreen(t: TestCase, root: Window) -> void:
 		var plen := 0.0
 		for i in range(1, route.size()):
 			plen += route[i - 1].distance_to(route[i])
-		t.eq(view._hop_total(), MapView.walk_sec(plen), "一步的时长按路长算")
+		t.check(absf(view._hop_total() - MapView.walk_sec(plen)) < 0.0001, "一步的时长按路长算（%f vs %f，浮点精度内）" % [view._hop_total(), MapView.walk_sec(plen)])
 		t.check(view._hop_total() >= MapView.WALK_MIN_SEC and view._hop_total() <= MapView.WALK_MAX_SEC, "时长夹在上下限之间")
 		for k in [0.25, 0.5, 0.75]:
 			view._hop["t"] = view._hop_total() * k

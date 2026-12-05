@@ -400,6 +400,38 @@ func view_at(global_pos: Vector2) -> ContainerView:
 	return _view_under_footprint(global_pos)
 
 
+## 作者 12-05「拖到没有包的格子 = 直接掉到地上」（尽量不把操作限死在某块区域）：
+## 光标所在那一格在要包的作战棋盘里、却没被包盖着（棋盘内、不是钉住随身之物的格），而这一下又能落地 —— 当成棋盘外松手。
+## 拖的是包（或整组里有包）不算：包本来就是往空格上放的
+func bagless_cell_at(global_pos: Vector2) -> bool:
+	var view := view_at(global_pos)
+	if not (view is InventoryView) or _inst == null:
+		return false
+	var inv := (view as InventoryView).inventory
+	if inv == null or not inv.requires_bag:
+		return false
+	var c := (view as InventoryView).cell_at_global(global_pos)
+	if not inv.in_bounds(c) or inv.is_covered(c):
+		return false
+	if not _drops_outside_to_stash() or not _drop_allowed(stash):
+		return false
+	if is_group_drag():
+		for it in group_items():
+			if inv.acts_as_bag(it.def):
+				return false
+		return _group_ground(null) != null
+	if not _payload.is_empty() or inv.acts_as_bag(_inst.def):
+		return false
+	return _stash_accepts(stash, _inst)
+
+
+## 落点视图：同 [method view_at]，但没包的格子算棋盘外（地上）
+func drop_view_at(global_pos: Vector2) -> ContainerView:
+	if bagless_cell_at(global_pos):
+		return null
+	return view_at(global_pos)
+
+
 ## 视图真的露在外面：自己显示、而且（在场景树里时）祖先也都显示。
 ## 反馈（开局屏：包或道具放在棋盘左半边吸附不上）：地上那一栏的外框藏起来了，可地上视图自己的 visible 还是 true，
 ## 停在原处的矩形盖着棋盘左半边，落点全被它截走（地上又不收仓库来的）—— 只看自己的 visible 不够
@@ -475,7 +507,7 @@ func target_origin(view: InventoryView, global_pos: Vector2) -> Vector2i:
 ## 光标靠近格子边缘时残影与落点相差近半格，看起来就是没对准。不在任何格子视图上方（地上 / 棋盘外）仍然跟手。
 ## 本控件不在场景树里（测试）时 global_position 就是 position，换算照样成立
 func ghost_anchor(global_pos: Vector2) -> Vector2:
-	var view := view_at(global_pos)
+	var view := drop_view_at(global_pos)
 	if view is InventoryView and (view as InventoryView).inventory != null:
 		var grid_view := view as InventoryView
 		return grid_view.global_position - global_position + Vector2(target_origin(grid_view, global_pos)) * grid_view.cell_px
@@ -485,7 +517,7 @@ func ghost_anchor(global_pos: Vector2) -> Vector2:
 
 ## 139：残影按多大的格子画 —— 吸附在某块格子视图上就按那块的，否则按起拖那块的
 func ghost_cell(global_pos: Vector2) -> float:
-	var view := view_at(global_pos)
+	var view := drop_view_at(global_pos)
 	if view is InventoryView and (view as InventoryView).inventory != null:
 		return (view as InventoryView).cell_px
 	return _cell
@@ -504,7 +536,7 @@ func update_preview(global_pos: Vector2) -> void:
 
 ## 157：在这里松手算不算放下了（不是弹回原处）：棋盘外看会不会到地上（249：也看 [member drop_filter] 许不许），格子看预览是不是绿 / 黄的
 func drop_ok_at(global_pos: Vector2) -> bool:
-	var target := view_at(global_pos)
+	var target := drop_view_at(global_pos)
 	if is_group_drag():
 		if target is InventoryView:
 			return (target as InventoryView).preview_ok()
@@ -527,7 +559,7 @@ func _update_preview(global_pos: Vector2) -> void:
 	if not is_dragging():
 		return
 	_set_drop_hint("")
-	var target := view_at(global_pos)
+	var target := drop_view_at(global_pos)
 	for view in _views:
 		if view != target:
 			view.clear_preview()
@@ -656,7 +688,7 @@ func _group_ground(target: ContainerView) -> ItemStash:
 ## 402：整组松手。格子：全放得进空位才放（不顶替、不合成、不附魔）；棋盘外 / 地上：整组落地；别处或放不下：整组弹回
 func _drop_group(global_pos: Vector2) -> bool:
 	var lead := _inst
-	var target := view_at(global_pos)
+	var target := drop_view_at(global_pos)
 	var dropped := false
 	var landed: InventoryView = null
 	if target is InventoryView and (target as InventoryView).inventory != null:
@@ -883,7 +915,7 @@ func drop_at(global_pos: Vector2) -> bool:
 		return _drop_group(global_pos)
 	var inst := _inst
 	var dropped := false
-	var target := view_at(global_pos)
+	var target := drop_view_at(global_pos)
 	# 256：可以挪的随身之物往棋盘外放 —— 弹回原处之后借 [signal grab_refused] 让宿主说一句「不能离开棋盘」
 	var pin_out := inst.is_pinned() and (target == null or target.container() != _source)
 
