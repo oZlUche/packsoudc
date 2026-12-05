@@ -43,10 +43,6 @@ static func frame_book(t: TestCase, root: Window) -> void:
 		t.check(frame.title_label.get_parent() == page and page.get_child(0) == frame.title_label, "标题在右页最上面")
 		var options := page.find_child("Options", false, false)
 		t.check(options != null and options.get_child_count() > 0, "选项在右页")
-		var curl := frame.find_child("Curl", true, false) as CanvasGroup
-		t.check(curl != null and curl.material is ShaderMaterial and image.get_parent() == curl and page.get_parent() == curl, "433 插图和文字在弯曲组里（顺书页弧度弯）")
-		t.check(curl != null and curl.find_child("PageFrame", false, false) != null, "左页双线框跟着一起弯")
-		t.eq(page.theme, UiTheme.text_theme(UiTheme.TONE_LIGHT), "隔着弯曲组照样是浅底墨字")
 		t.eq(screen.art_missing(), EventImage.load_texture(EventArt.file_for(screen._def.id)) == null, "占位与否跟着画面键的图在不在")
 	t.check(frame.title() != "", "有标题")
 	screen.free()

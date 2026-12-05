@@ -8,10 +8,6 @@ extends GameScreen
 const PANEL_SIZE := Vector2(1320, 760)
 ## 纸卷选项的字离左头卷轴
 const OPTION_INDENT := 40.0
-## 433：插图和文字顺着书页弯（CanvasGroup 上的着色器，弧度量自书页图）
-const CURL_SHADER := preload("res://ui/game/book_curl.gdshader")
-## 433：左页插图外那圈版画双线（原来压在书页图里，不会弯；挪出来画在弯曲组里，跟插图一起弯）—— 面板坐标、线宽 2
-const PAGE_FRAME_LINES := [[Rect2(5, 35, 658, 690), Color8(113, 100, 84)], [Rect2(10, 40, 648, 680), Color8(175, 163, 141)]]
 
 var _def: EventDef = null
 var _node: MapNode = null
@@ -185,25 +181,20 @@ func _book_page(panel: Container, image_path: String, title: String, body: Strin
 	var ir := _rect(meta.get("image_rect", [14, 44, 640, 672]))
 	var tr_ := _rect(meta.get("text_rect", [704, 44, 560, 672]))
 	var has_art := EventImage.load_texture(image_path) != null
-	var curl := _curl_group(meta)
-	page.add_child(curl)
-	curl.add_child(_page_frame())
 	var image := EventImage.area(image_path if has_art else "", "", ir.size, 22, 12, "", 6, true)     # 226 批二：缺图不写占位标题
 	image.name = "Image"
 	image.set_meta(&"placeholder", not has_art)
 	image.position = ir.position
 	image.size = ir.size
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	curl.add_child(image)
+	page.add_child(image)
 	_page_w = tr_.size.x
 	var col := _vbox(14)
 	col.name = "Page"
 	col.position = tr_.position
 	col.size = tr_.size
 	col.custom_minimum_size = tr_.size
-	curl.add_child(col)
-	for c in curl.get_children():
-		UiTheme.set_tone(c as Control, UiTheme.tone_at(page))     # 主题隔着 CanvasGroup（Node2D）传不下来：浅底墨字的主题直接挂上
+	page.add_child(col)
 	var head := _frame_title(title)
 	head.custom_minimum_size.y = float(meta.get("title_h", 52))
 	col.add_child(head)
@@ -223,32 +214,6 @@ func _book_page(panel: Container, image_path: String, title: String, body: Strin
 	options.name = "Options"
 	col.add_child(options)
 	return options
-
-
-## 433（作者 12-05「图片和文字做成书页一样的略微弯曲」）：插图和右页一列装进一个 CanvasGroup，整组按书页弧度往页中线收；
-## 书页底图不在组里、不动。点击区还是没弯的位置（最多差十几像素，只在书脊边上）
-static func _curl_group(meta: Dictionary) -> CanvasGroup:
-	var g := CanvasGroup.new()
-	g.name = "Curl"
-	g.fit_margin = 0.0
-	g.clear_margin = 0.0
-	var m := ShaderMaterial.new()
-	m.shader = CURL_SHADER
-	m.set_shader_parameter(&"spine_x", float(meta.get("spine_x", 680)))
-	g.material = m
-	return g
-
-
-## 433：左页插图外的双线框（跟插图一起在弯曲组里）
-static func _page_frame() -> Control:
-	var c := Control.new()
-	c.name = "PageFrame"
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.size = PANEL_SIZE
-	c.draw.connect(func() -> void:
-		for line in PAGE_FRAME_LINES:
-			c.draw_rect(line[0], line[1], false, 2.0))
-	return c
 
 
 ## 433：左页还没画插图（画的是占位）—— 测试读
