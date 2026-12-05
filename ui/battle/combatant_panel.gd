@@ -221,6 +221,9 @@ func _group_of(id: String) -> int:
 		return 1 if block_value() < 0 else 2
 	if id.begins_with(AXIS_PREFIX):
 		return 1 if is_bad_axis(id) else 2
+	var note := passive_of(id)
+	if note != null:     # 常驻的轴格（开战带进来的层数）跟轴格一样按符号分增益 / 减益着色
+		return 1 if EffectIcons.passive_is_bad(note) else 2
 	var def: BuffDef = buff_defs.get(StringName(id), null)
 	if def == null:
 		return 2
@@ -259,6 +262,9 @@ func chip_count(id: String) -> String:
 
 ## 175 补 5.5：这一格的图标（保底的中毒 / 流血换彩色成品）；没有 null
 func icon_texture(id: String) -> Texture2D:
+	var note := passive_of(id)
+	if note != null:     # 常驻格：轴格用轴的图、信仰格用神的徽记，别的照旧首字
+		return EffectIcons.of_passive(note)
 	return EffectIcons.of(id, int(_stacks.get(id, 0)), int(guards.get(id, 0)))
 
 
@@ -728,7 +734,7 @@ func _draw_icon_chip(id: String, def: BuffDef, group: int, tex: Texture2D, drawn
 	var tint := EffectIcons.tint_of(id, def, group)
 	if id == _hover_id:
 		draw_rect(drawn, Color(tint, 0.22))
-	var guard_art := EffectIcons.is_guard_art(id, stacks_, int(guards.get(id, 0)))
+	var guard_art := EffectIcons.is_guard_art(id, stacks_, int(guards.get(id, 0))) or EffectIcons.passive_full_color(passive_of(id))
 	draw_texture_rect(tex, drawn, false, Color.WHITE if guard_art else tint)
 	var n := chip_count(id)
 	if n == "":

@@ -92,6 +92,32 @@ static func frame_walk_through_visited(t: TestCase, root: Window) -> void:
 			straight_ok = false
 	t.check(not (junctions["tris"] as Array).is_empty() or not (junctions["quads"] as Array).is_empty(), "这张图有路口（不然下面一条测不到）")
 	t.check(bent > 0 and straight_ok, "路线每一步和地图上画的线同形：路口里的边拐过中心小点（%d 条），其余和布局的连线一致" % bent)
+	# 作者 12-05：走一步的棋子也沿这条线走 —— 路口里的边走到一半处正好路过中心小点
+	var bend_hit := false
+	for clique in (junctions["quads"] as Array) + (junctions["tris"] as Array):
+		if bend_hit:
+			break
+		var u := int(clique[0])
+		var w := int(clique[1])
+		if MapNavigator.edge_for_step(run.map, u, w) == null:
+			continue
+		var vp := view.positions()
+		var route := view.trail_step_points(u, w, vp, rect)
+		if route.size() != 3:
+			continue
+		var keep := view.current_id
+		var keep_anim := view.animate_moves
+		view.animate_moves = true
+		view.current_id = w
+		view.hop_from(u)
+		var l1 := route[0].distance_to(route[1])
+		view._hop["t"] = view._hop_total() * l1 / (l1 + route[1].distance_to(route[2]))
+		t.check(view._hop_canvas().distance_to(route[1]) < 0.5, "走路口里的边：棋子路过中心小点（不是两点直线）")
+		view._hop = {}
+		view.current_id = keep
+		view.animate_moves = keep_anim
+		bend_hit = true
+	t.check(bend_hit, "测到了一条路口里的边")
 	var clock := run.travel.clock.total
 	t.check(map.walk_to(b), "动身了")
 	t.check(run.travel.current_id == b or flow.screen != GameFlow.Screen.MAP, "走到了，或路上弹出事停下")
