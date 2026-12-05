@@ -56,6 +56,11 @@ const FLAG_RAISE := 18.0
 var _barks: Array[Dictionary] = []
 var _bark_at := -1
 var _bubble: BarkBubble = null
+## 435：伤害统计悬浮窗（叠在整屏上，拖得到哪都行）
+var _meter: DamageMeterWindow = null
+## 435：悬浮窗没拖过时的默认位置：贴屏左边 [constant METER_MARGIN]，上沿在屏高的 [constant METER_TOP] 处（避开我方名牌和血条）
+const METER_MARGIN := 16.0
+const METER_TOP := 0.42
 
 
 func open(payload: Dictionary) -> void:
@@ -123,6 +128,8 @@ func open(payload: Dictionary) -> void:
 			if spec != null and spec.board != null:
 				_view.set_board(side, spec.board)
 	_fit_duel_panel()     # 作者 10-21：和战前那块一样大
+	if result != null:
+		_add_meter(payload)
 	if result != null and BattleDiagnostics.on():
 		_viewing = ViewingSession.new()
 		_viewing.start(String(payload.get("battle_id", "")), result.duration_sec(), _view.speed(), Time.get_ticks_msec(), _view.is_playing(),
@@ -133,6 +140,42 @@ func open(payload: Dictionary) -> void:
 	if coach_due():
 		_view.hold()     # 166 补充二：教程要放 —— 一开场就停住，一帧都不偷跑
 		_maybe_coach.call_deferred()
+
+
+## 435（作者 12-05）：伤害统计悬浮窗 —— 默认展开，位置和收起与否跟着设置走
+func _add_meter(payload: Dictionary) -> void:
+	_meter = DamageMeterWindow.new()
+	_meter.item_names = CombatantSpec.item_names(payload.get("player", null), flow.items)
+	_meter.buff_defs = _result.buffs
+	_meter.open = flow.settings == null or flow.settings.damage_meter_open
+	add_child(_meter)
+	_meter.attach(_view)
+	_meter.refresh()
+	_meter.moved.connect(func(p: Vector2) -> void:
+		if flow.settings != null:
+			flow.settings.damage_meter_pos = p
+			flow.save_settings())
+	_meter.toggled.connect(func(is_open: bool) -> void:
+		if flow.settings != null:
+			flow.settings.damage_meter_open = is_open
+			flow.save_settings())
+	_place_meter.call_deferred()
+
+
+func _place_meter() -> void:
+	if _meter == null or not is_instance_valid(_meter):
+		return
+	var saved := flow.settings.damage_meter_pos if flow.settings != null else Vector2(-1, -1)
+	if saved.x >= 0.0 and saved.y >= 0.0:
+		_meter.place(saved)
+	else:
+		var high := size.y if size.y > 0.0 else get_viewport_rect().size.y
+		_meter.place(Vector2(METER_MARGIN, high * METER_TOP))
+
+
+## 435：伤害统计悬浮窗（测试、截图用）
+func damage_meter() -> DamageMeterWindow:
+	return _meter
 
 
 ## 「继续」用哪张图（作者 19:09：沿用战前的旗 —— 赢了一面完整的红旗 `continue_win`，输了一面破口的旧旗 `continue_lose`）。

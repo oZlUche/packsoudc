@@ -2450,6 +2450,18 @@ func _drop_run(next: RunState) -> void:
 		(func() -> void: old.dispose()).call_deferred()
 
 
+## 435（作者 12-05）：这一场我方的伤害统计追加进存档位目录下这一局的文件（[DamageStatsLog]）。没有存档位（测试、沙盒）不写
+func _record_damage(state: RunState, node: MapNode, r: BattleResult, won: bool) -> void:
+	if slots == null or state == null or r == null:
+		return
+	var ev := state.events
+	var info := {"when": Time.get_datetime_string_from_system(false, true), "node": str(node.id) if node != null else "",
+		"type": String(ev.last_battle.get("type", "")), "enemy": String((ev.last_battle.get("content", {}) as Dictionary).get("enemy", "")),
+		"won": won, "chapter": String(state.chapter.id) if state.chapter != null else ""}
+	var path := DamageStatsLog.path_of("%s/%d" % [slots.root, slot], state.run_id)
+	DamageStatsLog.append_battle(path, state.run_id, r, info, CombatantSpec.item_names(ev.last_battle.get("player", null), items))
+
+
 ## 117：按设置给这一局开 / 关战斗的内部日志与回放存档（设置屏切换时也调，当场生效）
 func apply_battle_trace() -> void:
 	if run == null or run.events == null:
@@ -2533,6 +2545,7 @@ func _adopt(state: RunState) -> void:
 		var bark_before: Dictionary = (meta.bark_memory.get(String(speaker), {}) as Dictionary).duplicate() if meta != null and speaker != &"" and BarkDef.remembers(b_type) else {}
 		if meta != null and r != null and speaker != &"" and BarkDef.remembers(b_type):
 			meta.note_bark(speaker, BarkScript.remember(r.log, won, r.buffs))
+		_record_damage(state, node, r, won)     # 435：伤害统计写进这一局的文件（跳过回放也写）
 		_push({"screen": Screen.BATTLE, "node": node, "result": r, "won": won, "new_reactions": fresh,
 			"speaker": speaker, "bark_memory": bark_before, "bark_mid": BarkDef.mid_lines(b_type),
 			"player": ev.last_battle.get("player", null), "enemy": ev.last_battle.get("enemy", null),
