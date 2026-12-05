@@ -1004,6 +1004,22 @@ func forge(id: StringName, dust: Dictionary = {}, picks: Dictionary = {}) -> Str
 		_credit_forge(id, made)     # 336：配方实验
 		save_meta()
 	return why
+
+
+## 453：铁匠铺【补箭】—— 补满仓库里的一捆箭（[param uid]）；返回空串 = 补了（存盘），否则是原因
+func refill_arrows(uid: int) -> String:
+	var why := Fletching.refill(meta, market(), uid)
+	if why == "":
+		save_meta()
+	return why
+
+
+## 453：全部补满（钱不够那捆起停）；见 [method Fletching.refill_all]
+func refill_all_arrows() -> Dictionary:
+	var out := Fletching.refill_all(meta, market())
+	if int(out["count"]) > 0:
+		save_meta()
+	return out
 #endregion
 
 
