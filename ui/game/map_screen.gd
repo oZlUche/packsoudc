@@ -73,7 +73,7 @@ var _floating: Array[Control] = []
 ## 277 第 3 条：连走还剩的点（第一个是下一步）；空 = 没在连走
 var _walk: Array[int] = []
 ## 277 第 3 条：连走两步之间等多久（棋子跳完落地；动画关着不等）
-const WALK_GAP_SEC := MapView.HOP_SEC + MapView.LAND_SEC + 0.05
+const WALK_PAUSE_SEC := 0.05
 
 
 func open(payload: Dictionary) -> void:
@@ -236,7 +236,7 @@ func _walk_next() -> void:
 	if _walk.is_empty():
 		return
 	if _animate_moves():
-		get_tree().create_timer(WALK_GAP_SEC).timeout.connect(_walk_next)
+		get_tree().create_timer(_view.settle_left() + WALK_PAUSE_SEC).timeout.connect(_walk_next)     # 作者 12-05：一步的时长按路长定，等这一步站定再走下一步
 	else:
 		_walk_next()
 
