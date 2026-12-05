@@ -1,0 +1,23 @@
+{
+  "id": "bronze_mirror",
+  "display_name": "青铜镜",
+  "display_names": {
+    "en": "Bronze Mirror"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 3,
+  "value": 560,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}

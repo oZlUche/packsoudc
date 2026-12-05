@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_y2ute"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_miu48"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_b8t0n"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_jouil"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_koisl"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_spymc"]
+
+[sub_resource type="Resource" id="Resource_ct8el"]
+script = ExtResource("6_spymc")
+
+[resource]
+script = ExtResource("5_koisl")
+id = &"jade_cicada"
+display_name = "玉蝉"
+display_names = {
+"en": "Jade Cicada"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_ct8el")
+rarity = 3
+value = 300
+tags = Array[StringName]([&"valuable", &"crafted", &"treasure"])
+material = "gem"

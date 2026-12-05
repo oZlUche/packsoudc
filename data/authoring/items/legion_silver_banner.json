@@ -1,0 +1,25 @@
+{
+  "id": "legion_silver_banner",
+  "display_name": "军团银旗",
+  "display_names": {
+    "en": "Legion Silver Banner"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111",
+    "100",
+    "100"
+  ],
+  "rarity": 3,
+  "value": 1000,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}

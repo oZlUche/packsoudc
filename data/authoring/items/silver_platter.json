@@ -1,0 +1,23 @@
+{
+  "id": "silver_platter",
+  "display_name": "银盘",
+  "display_names": {
+    "en": "Silver Platter"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111"
+  ],
+  "rarity": 3,
+  "value": 780,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}

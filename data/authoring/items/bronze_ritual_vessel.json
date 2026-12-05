@@ -1,0 +1,23 @@
+{
+  "id": "bronze_ritual_vessel",
+  "display_name": "青铜祭器",
+  "display_names": {
+    "en": "Bronze Ritual Vessel"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "101"
+  ],
+  "rarity": 3,
+  "value": 760,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}

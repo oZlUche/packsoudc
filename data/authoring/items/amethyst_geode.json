@@ -1,0 +1,23 @@
+{
+  "id": "amethyst_geode",
+  "display_name": "紫晶洞",
+  "display_names": {
+    "en": "Amethyst Geode"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 3,
+  "value": 600,
+  "tags": [
+    "valuable",
+    "treasure",
+    "nature"
+  ],
+  "material": "gem"
+}
