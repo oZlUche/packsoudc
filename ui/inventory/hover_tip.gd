@@ -149,10 +149,7 @@ class TipWindow extends PanelContainer:
 		add_child(col)
 		title_inset = MarginContainer.new()
 		title_inset.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		for side in ["margin_left", "margin_right"]:
-			title_inset.add_theme_constant_override(side, 46)
-		for side in ["margin_top", "margin_bottom"]:
-			title_inset.add_theme_constant_override(side, frame.RAIL_HEIGHT + frame.TITLE_PADDING)
+		title_inset.theme_type_variation = UiTheme.MARGIN_TIP_TITLE
 		title_inset.custom_minimum_size.y = frame.MIN_HEADER_HEIGHT
 		col.add_child(title_inset)
 		nameplate = _rich(0)
@@ -364,7 +361,7 @@ class TipWindow extends PanelContainer:
 	func set_status(head_bb: String, body_bb: String) -> void:
 		item_mode = false
 		painting.hide()
-		remove_theme_stylebox_override("panel")
+		theme_type_variation = UiTheme.PANEL_TOOLTIP
 		title_inset.hide()
 		set_fav(-1)
 		clear_actions()
@@ -381,7 +378,7 @@ class TipWindow extends PanelContainer:
 	func set_text(bbcode: String) -> void:
 		item_mode = false
 		painting.hide()
-		remove_theme_stylebox_override("panel")
+		theme_type_variation = UiTheme.PANEL_TOOLTIP
 		title_inset.hide()
 		has_recipe = false
 		set_fav(-1)
@@ -406,17 +403,10 @@ class TipWindow extends PanelContainer:
 			ground_material.set_shader_parameter("tile", Vector2(category % 4, floori(category / 4.0)))
 			painting.queue_redraw()
 		if frame_rarity >= 0:
-			var clear := StyleBoxEmpty.new()
-			clear.set_content_margin_all(20)
-			clear.content_margin_bottom = 24
-			clear.content_margin_top = 0
-			if frame_rarity == 0:
-				clear.content_margin_left = 26
-				clear.content_margin_right = 26
-			add_theme_stylebox_override("panel", clear)
+			theme_type_variation = UiTheme.PANEL_TIP_FRAMED_WIDE if frame_rarity == 0 else UiTheme.PANEL_TIP_FRAMED
 			nameplate.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		else:
-			remove_theme_stylebox_override("panel")
+			theme_type_variation = UiTheme.PANEL_TOOLTIP
 		queue_redraw()
 		var body_bb := String(full.get("body", ""))
 		plain_body = body_bb

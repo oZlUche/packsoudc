@@ -221,6 +221,9 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			var v := StatMath.to_float(own.ensure(StringName(String(key))).base)
 			if key == BattleStats.CRIT_DAMAGE:
 				continue
+			if weapon and key == BattleStats.CRIT_CHANCE:
+				fight_values["crit_chance"] = v * 100.0     # 武器自带的暴击率和暴击伤害一起进「战斗」表
+				continue
 			lines.append("%s [b]%s[/b]" % [Glossary.stat_name(StringName(String(key))), base_stat_text(StringName(String(key)), v)])
 		if not is_equal_approx(profile.power_mult, 1.0) and not weapon:
 			lines.append("%s [b]×%s[/b]" % [UiText.t("tip.power"), str(profile.power_mult)])     # 273：说明留给作者，威力系数写成生成行（417：武器的进「战斗」小节）
@@ -266,7 +269,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			if st > 0.0:
 				line += UiText.t("tip.costs_stamina") % _num(st)
 			lines.append(line)
-		if fight.is_empty() and fight_values.has("crit"):
+		if fight.is_empty() and (fight_values.has("crit") or fight_values.has("crit_chance")):
 			fight = fight_rows(fight_values)
 	# 108（作者定）：别人挂到我身上的规则（邻居的增益规则、信仰附魔、晶石的供给）—— 只在棋盘上才有，来源名放句尾
 	var attached_buffs := {}
@@ -612,7 +615,10 @@ static func fight_rows(fs: Dictionary, base: Dictionary = {}) -> Array:
 	if float(fs.get("damage", 0.0)) > 0.0:
 		var hit := float(fs.damage) / n
 		var hits := " × %d" % n if n >= 2 else ""
-		rows.append([_fight_key(FIGHT_ICONS["damage"], "tip.f_damage"), _fight_val(_num(hit) + hits, "", dcol) + _split_value(hit, float(base.get("damage", hit * bn)) / bn)])
+		# 元素伤害在数后注明类型（物理是默认，不写）：不能只靠颜色区分
+		var dtype := StringName(fs.get("type", DamageTypes.PHYSICAL))
+		var unit := "" if dtype == DamageTypes.PHYSICAL else Glossary.damage_type_name(dtype)
+		rows.append([_fight_key(FIGHT_ICONS["damage"], "tip.f_damage"), _fight_val(_num(hit) + hits, unit, dcol) + _split_value(hit, float(base.get("damage", hit * bn)) / bn)])
 		if float(fs["true"]) > 0.0:
 			var pure := float(fs["true"]) / n
 			rows.append(["　" + UiText.t("tip.f_true"), _fight_val(_num(pure), "", "@dmg_true") + _split_value(pure, float(base.get("true", pure * bn)) / bn)])
@@ -633,6 +639,8 @@ static func fight_rows(fs: Dictionary, base: Dictionary = {}) -> Array:
 	for a in fs.get("applies", []):
 		var bd := (a as Array)[0] as BuffDef
 		rows.append([_fight_key(_status_icon(bd), "tip.f_apply"), (UiText.t("tip.status") % ["", maxi(1, int((a as Array)[1])), bd.sentence_text()]).strip_edges()])
+	if fs.has("crit_chance"):
+		rows.append([_fight_key("res://assets/ui/effects/axis_crit_chance_pos.png", "axis.what_crit_chance"), _fight_val(_num(float(fs.crit_chance)) + "%")])
 	if fs.has("crit"):
 		var crit := float(fs.crit)
 		rows.append([_fight_key("res://assets/ui/effects/axis_crit_damage_pos.png", "axis.what_crit_damage"), _fight_val(_num(crit) + "%") + _split_value(crit, float(base.get("crit", crit)), 1, "%")])

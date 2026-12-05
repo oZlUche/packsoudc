@@ -49,6 +49,10 @@ const LABEL_BOLD := &"LabelBold"
 const TENT_SIGN_SIZE := 22
 const TENT_SIGN_INK := Color("f2e7cb")
 const PANEL_HONOR := &"PanelHonor"
+## 道具悬浮窗画了铭文边框时：底透明，只留内边距（普通档铜框窄，左右多留）；名字牌的内边距
+const PANEL_TIP_FRAMED := &"PanelTipFramed"
+const PANEL_TIP_FRAMED_WIDE := &"PanelTipFramedWide"
+const MARGIN_TIP_TITLE := &"MarginTipTitle"
 const BAR_HONOR := &"BarHonor"
 const PANEL_TOOLTIP := &"PanelTooltip"
 ## 157 补充二：名牌底（战前 / 回放两屏的名牌）
@@ -139,7 +143,7 @@ const BUTTON_MENU_LINE := &"ButtonMenuLine"
 const BUTTON_MENU_FOOT := &"ButtonMenuFoot"
 
 ## 全部变体（测试看齐全）
-const VARIATIONS := [BUTTON_PRIMARY, BUTTON_SECONDARY, BUTTON_DIM, LABEL_TITLE, LABEL_DIM, LABEL_WARN,
+const VARIATIONS := [PANEL_TIP_FRAMED, PANEL_TIP_FRAMED_WIDE, MARGIN_TIP_TITLE, BUTTON_PRIMARY, BUTTON_SECONDARY, BUTTON_DIM, LABEL_TITLE, LABEL_DIM, LABEL_WARN,
 	PANEL_DARK, PANEL_LINE, RICH_BODY, RICH_SMALL, PANEL_HUD, PANEL_HUD_WELL, LABEL_HUD, LABEL_HUD_LARGE, LABEL_HUD_DOUBLE,
 	PANEL_OVERLAY, LABEL_OVERLAY_TITLE, LABEL_TENT_SIGN, LABEL_BOLD, PANEL_TOOLTIP, PANEL_NAMEPLATE, BUTTON_HOME, BUTTON_HOME_PRIMARY, BUTTON_STONE, BUTTON_STONE_PRIMARY, PANEL_HOME_BOX, PANEL_SHELF,
 	PANEL_HOME_PLAQUE, PANEL_HOME_PLAQUE_SMALL, PANEL_HOME_CHIP,
@@ -1375,6 +1379,18 @@ static func _fill(t: Theme, bg: Color) -> void:
 	leather.content_margin_left = 7
 	leather.content_margin_right = 9
 	_panel_variation(t, PANEL_HONOR, leather)
+	for wide in [false, true]:
+		var framed := StyleBoxEmpty.new()
+		framed.set_content_margin_all(26 if wide else 20)
+		framed.content_margin_top = 0
+		framed.content_margin_bottom = 24
+		_panel_variation(t, PANEL_TIP_FRAMED_WIDE if wide else PANEL_TIP_FRAMED, framed)
+	t.set_type_variation(MARGIN_TIP_TITLE, "MarginContainer")
+	var frame_art := preload("res://ui/inventory/inscription_frame.gd")
+	for side in ["margin_left", "margin_right"]:
+		t.set_constant(side, MARGIN_TIP_TITLE, 46)
+	for side in ["margin_top", "margin_bottom"]:
+		t.set_constant(side, MARGIN_TIP_TITLE, frame_art.RAIL_HEIGHT + frame_art.TITLE_PADDING)
 	t.set_type_variation(BAR_HONOR, "ProgressBar")
 	for key in ["background", "fill"]:
 		var paint := StyleBoxFlat.new()
