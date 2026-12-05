@@ -100,5 +100,7 @@
       "item": "perpetual_pendulum"
     }
   },
-  "countdown_percent": 10
+  "countdown_percent": 10,
+  "enemy_hp_percent": 100,
+  "enemy_stamina_percent": 100
 }

@@ -1141,6 +1141,8 @@ const TEXT := {
 	"diff.locked": {"zh": "通关一次后开放", "en": "Unlocks once you've cleared it"},
 	# ui/game/challenge_scroll.gd
 	"diff.level_zero": {"zh": "〇", "en": "0"},
+	"diff.affix_hp": {"zh": "+%d%% 敌人生命", "en": "+%d%% Enemy Life"},
+	"diff.affix_stamina": {"zh": "+%d%% 敌人耐力", "en": "+%d%% Enemy Stamina"},
 	# —— 221 F1：log ——
 	# core/run/run_hooks.gd
 	"log.no_skill": {"zh": "没有技能", "en": "No skill"},

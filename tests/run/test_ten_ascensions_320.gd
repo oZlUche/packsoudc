@@ -167,6 +167,43 @@ static func run_enemy_hp_in_run(t: TestCase) -> void:
 	t.check(absf(sliced.enemy_hp_mult() - (1.0)) <= 0.0001, "有档案的章不吃倍率")
 
 
+static func run_enemy_stamina_in_run(t: TestCase) -> void:
+	t.begin("454 · 一局里：敌人耐力上限与回复都乘倍率，猎手也吃生命和耐力；有档案的章不吃")
+	var c = NodeScreens._content()
+	var six := _by_id(&"ascension_6")
+	if six == null:
+		t.check(false, "进阶六在")
+		return
+	var k := six.enemy_stamina_mult()
+	t.check(absf(k - 1.6) <= 0.0001, "进阶六：耐力 ×1.6")
+	var run := RunState.start(c.chapter, 5, c.items, c.enemies, c.sets, [] as Array[StringName], {}, [] as Array[StringName], null, [], six)
+	var plain := RunState.start(c.chapter, 5, c.items, c.enemies, c.sets)
+	t.check(absf(run.events.enemy_stamina_mult - k) <= 0.0001, "节点事件也拿到耐力倍率")
+	var any_id := -1
+	for id in run.map.node_ids():
+		if EnemyKit.has_enemy(run.map.get_node(id).content) and run.map.get_node(id).type != &"core":     # 首领另有加速，也乘耐力回复
+			any_id = id
+			t.check(is_equal_approx(float(run.map.get_node(id).content.get(EnemyKit.STAMINA_MULT, 1.0)), k), "图上的敌人写了耐力倍率")
+			break
+	if any_id >= 0:
+		var a := EnemyKit.spec_of(run.map.get_node(any_id).content, c.enemies, run.pool, c.items)
+		var b := EnemyKit.spec_of(plain.map.get_node(any_id).content, c.enemies, plain.pool, c.items)
+		for stat in [BattleStats.MAX_STAMINA, BattleStats.REGEN_STAMINA]:
+			var va := float(a.baseline.total_of(stat))
+			var vb := float(b.baseline.total_of(stat))
+			t.check(vb > 0.0 and absf(va - vb * k) <= 0.01 * vb, "%s：%.2f = %.2f × %.1f" % [stat, va, vb, k])
+	if run.hunters != null:
+		t.check(absf(run.hunters.hp_mult() - plain_hunter_ramp(run) * six.hunter_hp_mult() * six.enemy_hp_mult()) <= 0.0001, "猎手生命也乘敌人生命倍率")
+	var slice := c.chapter.duplicate() as ChapterDef
+	slice.profile = &"test_profile"
+	var sliced := RunState.start(slice, 5, c.items, c.enemies, c.sets, [] as Array[StringName], {}, [] as Array[StringName], null, [], six)
+	t.check(absf(sliced.enemy_stamina_mult() - 1.0) <= 0.0001, "有档案的章不吃耐力倍率")
+
+
+static func plain_hunter_ramp(run: RunState) -> float:
+	return run.hunters.config.hp_for_steps(run.hunters.step_count()) if run.hunters.config != null else 1.0
+
+
 static func run_countdown_percent(t: TestCase) -> void:
 	t.begin("320 A7 · 倒计时多扣：按累计行动点算、向下取整 —— 基础 1 点走 10 次扣 11，9 次扣 9")
 	var c = NodeScreens._content()
@@ -260,7 +297,7 @@ static func run_flow_c(t: TestCase) -> void:
 	var r5 := f5.begin(c.chapter, kit, 5, [] as Array[int], null, [], five)
 	if r5 != null and r5.hunters != null:
 		var ramp := r5.hunters.config.hp_for_steps(r5.hunters.step_count())
-		t.check(absf(r5.hunters.hp_mult() - ramp * 1.1) <= 0.0001, "猎手生命 = 渐变 × 1.1（%.3f）" % r5.hunters.hp_mult())
+		t.check(absf(r5.hunters.hp_mult() - ramp * 1.1 * five.enemy_hp_mult()) <= 0.0001, "猎手生命 = 渐变 × 1.1 × 敌人生命（454）（%.3f）" % r5.hunters.hp_mult())
 	else:
 		t.check(false, "进阶五开局、有猎手")
 	Support.cleanup("asc320c5")
@@ -411,8 +448,8 @@ static func run_ladder_e(t: TestCase) -> void:
 	t.eq(ten.hunter_chase_percent, 10, "追击 +10%")
 	t.eq(nine.hunter_chase_percent, 0, "进阶九不追击")
 	var changed: Array[String] = []
-	for key in ["enemy_hp_percent", "advanced_percent", "advanced_skip_first", "hunter_hp_percent", "hunter_damage_percent",
-			"countdown_percent", "hunter_chase_percent"]:
+	for key in ["advanced_percent", "advanced_skip_first", "hunter_hp_percent", "hunter_damage_percent",
+			"countdown_percent", "hunter_chase_percent"]:     # 454：敌人生命 / 耐力每档都涨，不在这里比
 		if ten.get(key) != nine.get(key):
 			changed.append(key)
 	t.eq(changed, ["hunter_chase_percent"] as Array[String], "只多了追击")
