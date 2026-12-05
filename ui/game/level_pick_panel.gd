@@ -20,6 +20,8 @@ const ICON := 50.0
 ## 说明的字号；放不下时最小缩到 [constant BODY_MIN]，再放不下卡片往下长
 const BODY_SIZE := 15
 const BODY_MIN := 12
+## 437：折行时每行比说明栏窄这么多，量出来的宽和排出来的宽差一点也不会被自动折行再拆一次
+const WRAP_SLACK := 4.0
 const LAYER_BOTTOM := 12.0
 const LAYER_INK := Color("7a5a30")
 const KEY_SIZE := Vector2(120, 40)
@@ -127,15 +129,38 @@ func rebuild() -> void:
 	_keys.visible = _reroll.visible or _remove.visible or _skip.visible
 
 
+## 牌面说明的富文本：居中，数字上色
+static func body_bbcode(text: String) -> String:
+	return "[center]%s[/center]" % Glossary.bonus_numbers(text)
+
+
+## 437：按这块富文本现在的字体字号，把说明按分句折好（「，」「；」后断，数和单位不拆，几行长短接近）
+static func wrap_body(body: RichTextLabel, text: String) -> String:
+	if text.contains("["):
+		return text     # 自带标签的（图标等）不量，交给自动折行
+	var font := body.get_theme_font(&"normal_font")
+	var px := body.get_theme_font_size(&"normal_font_size")
+	if font == null:
+		return text
+	var measure := func(s: String) -> float: return font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	return ClauseWrap.wrap(text, body.size.x - WRAP_SLACK if body.size.x > 0.0 else CARD_W - 28 - WRAP_SLACK, measure)
+
+
 ## 说明放不下（英文、大字号）就一号一号缩小，直到不压到下沿的层数那一行；缩到最小还不够就把卡片加高（测试报告 v8.73）
+## 437：每换一个字号都按分句重折一遍
 func _fit_body(body: RichTextLabel, title: Control) -> void:
 	if not is_instance_valid(body) or not body.is_inside_tree():
 		return
 	var room := CARD_H - LAYER_BOTTOM - 18.0 - (MEDALLION_TOP + MEDALLION + 8.0) - title.size.y - 6.0
+	var raw := String(body.get_meta(&"card_text", ""))
 	var n := BODY_SIZE
+	if raw != "":
+		UiTheme.set_rich(body, body_bbcode(wrap_body(body, raw)))
 	while n > BODY_MIN and body.get_content_height() > room:
 		n -= 1
 		UiTheme.rich_size(body, n)
+		if raw != "":
+			UiTheme.set_rich(body, body_bbcode(wrap_body(body, raw)))
 	var extra := ceilf(body.get_content_height() - room)
 	var btn := body.get_parent().get_parent() as Control
 	if extra > 0.0 and btn != null:
@@ -194,8 +219,10 @@ func _card(i: int, cid: StringName) -> Control:
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART     # 测试报告 v8.87：英文大字号的长牌名折行，不把这一栏撑出卡边
 	title.custom_minimum_size.x = CARD_W - 28
 	col.add_child(title)
-	var body := UiTheme.rich_block(CARD_W - 28, BODY_SIZE, "[center]%s[/center]" % Glossary.bonus_numbers(level.card_text(cid)))
+	var raw := level.card_text(cid)
+	var body := UiTheme.rich_block(CARD_W - 28, BODY_SIZE, body_bbcode(raw))
 	body.name = "Body"
+	body.set_meta(&"card_text", raw)     # 437：进树量得到字宽后按分句重折（[method _fit_body]）
 	col.add_child(body)
 	_fit_body.call_deferred(body, title)
 	# 底部：拿了是第几层（388：质变牌只能拿一次，升级版写「升级」，原牌不写）

@@ -16,11 +16,20 @@ const ITEM := &"item"
 const REACTION := &"reaction"
 const EFFECT := &"effect"
 const KINDS: Array[StringName] = [ITEM, REACTION, EFFECT]
+## 435 补充：不是伤害类型、但也记进统计的两种量（图例与色条用）：削掉的护甲、阻止的治疗
+const ARMOR_TYPE := &"armor"
+const HEAL_CUT_TYPE := &"heal_cut"
 
 ## 记的是哪一方造成的伤害（0 = 我方）
 var side: int = 0
 ## 类别 → { 键 → 定点伤害 }。道具的键是 uid（int），其余是字符串
 var _rows: Dictionary = {ITEM: {}, REACTION: {}, EFFECT: {}}
+## 435 补充（作者 12-05「不同类型的伤害用不同颜色」）：类别 → { 键 → { 伤害类型 → 定点伤害 } }
+var _types: Dictionary = {ITEM: {}, REACTION: {}, EFFECT: {}}
+## 整场按伤害类型的合计：伤害类型 → 定点伤害
+var by_type: Dictionary = {}
+## 435 补充（作者 12-05「不扣血的反应放在另一排，写触发次数」）：这一方引发的每种反应触发了几次（反应 id → 次数）
+var reaction_counts: Dictionary = {}
 var total: int = 0
 ## 最后一条喂进来的事件的时刻（定点秒）：秒伤按它除
 var last_time: int = 0
@@ -45,6 +54,9 @@ static func of_result(result: BattleResult, p_side: int = 0) -> DamageMeter:
 
 func reset() -> void:
 	_rows = {ITEM: {}, REACTION: {}, EFFECT: {}}
+	_types = {ITEM: {}, REACTION: {}, EFFECT: {}}
+	by_type = {}
+	reaction_counts = {}
 	total = 0
 	last_time = 0
 
@@ -54,16 +66,58 @@ func feed(e: BattleEvent) -> bool:
 	if e == null:
 		return false
 	last_time = maxi(last_time, e.time)
+	if e.name == BattleEvent.EFFECT_RESOLVED:
+		return _feed_effect(e)
 	if e.name != BattleEvent.DAMAGE:
 		return false
 	var key := classify(e, side)
 	if key.is_empty():
 		return false
 	var amount := maxi(0, e.get_int(&"amount")) + maxi(0, e.get_int(&"absorbed"))
+	return _add(key, String(e.get_name(&"type")), amount)
+
+
+## 435 补充（作者 12-05 13:55「对护甲的伤害和治疗阻止也纳入统计，只计入实际生效的部分」）：
+## 反应计次；我方的效果削掉对手的护甲（淬裂这类，按实际削掉的）记成「护甲」；对手身上的状态截走它的治疗（菌血这类，按真少回的）记成「阻止治疗」
+func _feed_effect(e: BattleEvent) -> bool:
+	var effect := String(e.payload.get("effect", ""))
+	if effect == ReactionResolver.EFFECT:
+		if e.get_int(&"source_side", -1) != side:
+			return false
+		var rid := String(e.payload.get("reaction", ""))
+		reaction_counts[rid] = int(reaction_counts.get(rid, 0)) + 1
+		return true
+	if effect == "change_resource":
+		if e.side != side or e.get_int(&"target_side", side) == side or String(e.payload.get("key", "")) != String(BattleStats.RES_ARMOR):
+			return false
+		var amount := -e.get_int(&"amount")
+		var key: Array
+		if e.payload.has("reaction"):
+			key = [REACTION, String(e.payload["reaction"])]
+		elif e.get_int(&"uid") != 0:
+			key = [ITEM, e.get_int(&"uid")]
+		else:
+			key = [EFFECT, String(e.payload.get("origin", "fx:"))]
+		return _add(key, String(ARMOR_TYPE), amount)
+	if effect == CombatantRuntime.HEAL_CUT_EFFECT:
+		if e.side < 0 or e.side == side:
+			return false
+		var buff := StringName(String(e.payload.get("buff", "")))
+		var rx := reaction_of_buff(buff)
+		var key2: Array = [REACTION, String(rx)] if rx != &"" else [EFFECT, "buff:" + String(buff)]
+		return _add(key2, String(HEAL_CUT_TYPE), e.get_int(&"amount"))
+	return false
+
+
+func _add(key: Array, dtype: String, amount: int) -> bool:
 	if amount <= 0:
 		return false
 	var bucket: Dictionary = _rows[key[0]]
 	bucket[key[1]] = int(bucket.get(key[1], 0)) + amount
+	var split: Dictionary = (_types[key[0]] as Dictionary).get(key[1], {})
+	split[dtype] = int(split.get(dtype, 0)) + amount
+	(_types[key[0]] as Dictionary)[key[1]] = split
+	by_type[dtype] = int(by_type.get(dtype, 0)) + amount
 	total += amount
 	return true
 
@@ -119,9 +173,33 @@ func rows(kind: StringName) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var bucket: Dictionary = _rows.get(kind, {})
 	for k in bucket:
-		out.append({"key": k, "amount": int(bucket[k])})
+		out.append({"key": k, "amount": int(bucket[k]), "types": types_of(kind, k)})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return int(a["amount"]) > int(b["amount"]) or (int(a["amount"]) == int(b["amount"]) and str(a["key"]) < str(b["key"])))
+	return out
+
+
+## 一行按伤害类型分的量：伤害类型 → 定点伤害，多的在前（键序即画色条的顺序）
+func types_of(kind: StringName, key: Variant) -> Dictionary:
+	var raw: Dictionary = (_types.get(kind, {}) as Dictionary).get(key, {})
+	var ks := raw.keys()
+	ks.sort_custom(func(a: Variant, b: Variant) -> bool:
+		return int(raw[a]) > int(raw[b]) or (int(raw[a]) == int(raw[b]) and str(a) < str(b)))
+	var out := {}
+	for k in ks:
+		out[k] = int(raw[k])
+	return out
+
+
+## 不扣血的反应：这一方引发过、却没有记下任何伤害的反应，[{key, count}]，次数多的在前
+func silent_reactions() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var hurt: Dictionary = _rows[REACTION]
+	for rid in reaction_counts:
+		if not hurt.has(rid):
+			out.append({"key": rid, "count": int(reaction_counts[rid])})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a["count"]) > int(b["count"]) or (int(a["count"]) == int(b["count"]) and str(a["key"]) < str(b["key"])))
 	return out
 
 
@@ -144,7 +222,7 @@ func dps() -> float:
 
 
 func is_empty() -> bool:
-	return total <= 0
+	return total <= 0 and reaction_counts.is_empty()
 
 
 ## 写进文件 / 给人看的一份：每类每行带名字、绝对值（取一位小数）、百分比（一位小数）。[param labeler] = func(kind, key) -> String
@@ -154,13 +232,37 @@ func to_dict(labeler: Callable) -> Dictionary:
 		"seconds": snappedf(StatMath.to_float(last_time), 0.1),
 		"dps": snappedf(dps(), 0.1),
 	}
+	var bt := {}
+	for ty in by_type:
+		bt[ty] = {"amount": snappedf(StatMath.to_float(int(by_type[ty])), 0.1), "percent": snappedf(percent(int(by_type[ty])), 0.1)}
+	out["by_type"] = bt
+	var silent: Array = []
+	for r in silent_reactions():
+		silent.append({"name": String(labeler.call(REACTION, r["key"])), "count": int(r["count"])})
+	out["reactions_no_damage"] = silent
+	var counts := {}
+	for rid in reaction_counts:
+		counts[String(labeler.call(REACTION, rid))] = int(reaction_counts[rid])
+	out["reaction_counts"] = counts
 	for kind in KINDS:
 		var list: Array = []
 		for r in rows(kind):
+			var split := {}
+			for ty in (r["types"] as Dictionary):
+				split[ty] = snappedf(StatMath.to_float(int(r["types"][ty])), 0.1)
 			list.append({"name": String(labeler.call(kind, r["key"])), "amount": snappedf(StatMath.to_float(int(r["amount"])), 0.1),
-				"percent": snappedf(percent(int(r["amount"])), 0.1)})
+				"percent": snappedf(percent(int(r["amount"])), 0.1), "types": split})
 		out[String(kind)] = {"amount": snappedf(StatMath.to_float(kind_total(kind)), 0.1), "percent": snappedf(percent(kind_total(kind)), 0.1), "rows": list}
 	return out
+
+
+## 一种「伤害类型」给人看的名字（含 [constant ARMOR_TYPE] / [constant HEAL_CUT_TYPE]）
+static func type_label(dtype: StringName) -> String:
+	if dtype == ARMOR_TYPE:
+		return UiText.t("meter.type_armor")
+	if dtype == HEAL_CUT_TYPE:
+		return UiText.t("meter.type_heal_cut")
+	return Names.of(DamageTypes.get_def(dtype))
 
 
 ## 一行的名字。[param item_names] = uid → 名字（[method CombatantSpec.item_names]）；[param buff_defs] = 状态 id → [BuffDef]（[member BattleResult.buffs]）

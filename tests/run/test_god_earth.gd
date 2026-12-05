@@ -265,7 +265,7 @@ static func run_dig(t: TestCase) -> void:
 	t.eq(EarthHeavenPerk.dig_due(lv), 1, "还掉一次")
 	t.check(String(lv.god_state.get("earth_dig_last", "")) != "", "记下翻到的（%s）" % lv.god_state.get("earth_dig_last", ""))
 	# 有材料倾向：只出那一系
-	run.material_bias = &"mineral"
+	run.material_bias = &"mine"
 	var only := MaterialBias.tags_of(run.material_bias)
 	t.check(EarthHeavenPerk.start_dig(lv), "第二次开了")
 	var s2 := run.events.current_search

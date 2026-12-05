@@ -47,7 +47,7 @@ static func frame_scroll_keys(t: TestCase, root: Window) -> void:
 	t.not_null(close, "右上角一颗关闭键")
 	if close != null:
 		t.check(close.get_parent() == screen.overlay_frame().slots, "关闭键在帐篷标题条右头的槽里")
-		t.eq(close.custom_minimum_size, Vector2(GameScreen.CLOSE_SIDE, GameScreen.CLOSE_SIDE), "浅石小格")
+		t.eq(close.custom_minimum_size, Vector2(GameScreen.CLOSE_SIDE, GameScreen.CLOSE_SIDE), "叉形键")
 		t.check(close.tooltip_text != "", "有说明")
 	t.check(screen.find_children("*", "Button", true, false).all(func(b): return (b as Button).text not in ["刷新", "收起", "回购"]), "刷新、收起、回购都没了")
 	for p: CoinPouch in screen.pouches():

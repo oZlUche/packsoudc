@@ -1252,6 +1252,11 @@ static func well_close_key(side: float, tip: String, on_press: Callable) -> Butt
 	return b
 
 
+## 作者 2026-12-05：局内叠层的关闭键 —— 按钮本身就是一枚手写感的叉（[CrossKey]，墨色叉身 + 浅描边，不垫方格）
+static func cross_key(side: float, tip: String, on_press: Callable) -> Button:
+	return CrossKey.make(side, tip, on_press)
+
+
 ## 306：面板换一块现成的底（纸条这类按摆法换图的，九宫格参数由调用方从 json 读好）；null 不动
 static func box_panel(p: PanelContainer, box: StyleBox) -> void:
 	if box != null:

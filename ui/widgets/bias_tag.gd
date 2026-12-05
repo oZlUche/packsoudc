@@ -13,8 +13,8 @@ const EDGE := Color("b9a37a")
 const BRASS := Color("c9a04e")
 const GLOW := Color("ffd776")
 const TICK := Color("a8322a")
-## 方向 → 现成的材料标签图（assets/ui/tags/）；无倾向 = 空串（画虚线空圈）
-const TAG_ART := {&"mineral": "stone", &"plant": "herb", &"crafted": "crafted", &"beast": "beast_part", &"magic": "crystal"}
+## 材料点种类 → 现成的材料标签图（assets/ui/tags/）；无倾向 = 空串（画虚线空圈）
+const TAG_ART := {&"mine": "stone", &"grove": "herb", &"remains": "crafted", &"runes": "crystal"}
 
 ## 这张签是哪个方向（[constant MaterialBias.NONE] = 无倾向）
 var dir: StringName = &""

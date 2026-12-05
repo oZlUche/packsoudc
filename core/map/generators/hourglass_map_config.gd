@@ -93,6 +93,27 @@ func material_kinds() -> Array[StringName]:
 	return out
 
 
+## 作者 12-05（材料倾向）：[param kind] 多放 [param n] 个 —— 颈部配了就加在颈部；两半配了就每半加一半（两半对称，向上取整）。
+## 只在副本上调（[method MapSource.resolve] 先复制）
+func add_material_nodes(kind: StringName, n: int) -> void:
+	if n <= 0:
+		return
+	var neck_has := int(neck_material_nodes.get(String(kind), neck_material_nodes.get(kind, 0))) > 0
+	var side_has := int(side_material_nodes.get(String(kind), side_material_nodes.get(kind, 0))) > 0
+	if neck_has:
+		neck_material_nodes = neck_material_nodes.duplicate(true)
+		var key: Variant = kind
+		if not neck_material_nodes.has(kind):
+			key = String(kind)
+		neck_material_nodes[key] = int(neck_material_nodes[key]) + n
+	elif side_has:
+		side_material_nodes = side_material_nodes.duplicate(true)
+		var key: Variant = kind
+		if not side_material_nodes.has(kind):
+			key = String(kind)
+		side_material_nodes[key] = int(side_material_nodes[key]) + ceili(n / 2.0)
+
+
 ## 283：三段（左半、颈部、右半）的层号范围与产物 / 材料节点，交给格阵形状
 func segments() -> Array[Dictionary]:
 	var last := row_count() - 1

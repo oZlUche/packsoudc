@@ -1,0 +1,22 @@
+{
+  "id": "insect_amber",
+  "display_name": "虫珀",
+  "display_names": {
+    "en": "Insect Amber"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 4,
+  "value": 420,
+  "tags": [
+    "valuable",
+    "treasure",
+    "nature"
+  ],
+  "material": "gem"
+}
