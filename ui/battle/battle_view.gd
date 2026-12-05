@@ -61,7 +61,7 @@ const BOARD_SCALE := 1.0
 const LOG_BOARD_SCALE := 2.0 / 3.0
 ## 272：铜面板里战记栏的高（面板仍放得进 1000 高）
 const LOG_HEIGHT := 106.0
-## 443（作者 12-05「上下两行被遮蔽了，字调到容纳三到四行」）：战记的字号（再按字号档放大）、栏的上下内边距
+## 451（作者 12-05「上下两行被遮蔽了，字调到容纳三到四行」）：战记的字号（再按字号档放大）、栏的上下内边距
 const LOG_FONT_SIZE := 16
 const LOG_PAD_Y := 4
 var _cursor: int = 0
@@ -670,7 +670,7 @@ func _flush_log(upto: int) -> void:
 	var tone := UiTheme.tone_at(_ticker)
 	var added := false
 	while _line_next < all.size() and int(all[_line_next]["at"]) <= upto:
-		# 443：换行写在行前 —— 行尾的换行会在最底下多出一空行，滚到底时整栏往上错半行，上下两行都被切
+		# 451：换行写在行前 —— 行尾的换行会在最底下多出一空行，滚到底时整栏往上错半行，上下两行都被切
 		_ticker.append_text(("\n" if _line_next > 0 else "") + UiTheme.ink_bbcode(String(all[_line_next]["text"]), tone))
 		_line_next += 1
 		added = true
@@ -984,7 +984,7 @@ func _build() -> void:
 
 	# 272 战记：棋盘下方、控制条上方一栏深底卷栏（铜面板定高 [constant LOG_HEIGHT]；开发工具里撑满剩下的高）
 	_log_box = PanelContainer.new()
-	# 实底深色（和悬浮窗同一块底）：压在沙地上也读得清。443：上下内边距收窄，栏里多放几行
+	# 实底深色（和悬浮窗同一块底）：压在沙地上也读得清。451：上下内边距收窄，栏里多放几行
 	UiTheme.panel_margins(_log_box, UiTheme.PANEL_TOOLTIP, UiTheme.TOOLTIP_MARGIN + 4, LOG_PAD_Y, UiTheme.TOOLTIP_MARGIN, LOG_PAD_Y)
 	_log_box.clip_contents = true
 	if bronze:
@@ -997,7 +997,7 @@ func _build() -> void:
 	_ticker.bbcode_enabled = true
 	_ticker.scroll_following = true
 	_ticker.selection_enabled = false
-	_ticker.theme_type_variation = UiTheme.RICH_SMALL     # 443：小字变体不加行距（正文变体行距 8），字号另给
+	_ticker.theme_type_variation = UiTheme.RICH_SMALL     # 451：小字变体不加行距（正文变体行距 8），字号另给
 	UiTheme.rich_size(_ticker, LOG_FONT_SIZE)
 	_ticker.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	UiTheme.set_tone(_ticker, UiTheme.TONE_DARK)

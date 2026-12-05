@@ -14,7 +14,7 @@ const MAX_LINES := 400
 
 
 ## [param names]：两方的名字；[param item_names]：两方的 uid → 道具名；[param loads]：两方的法杖 uid → 轮读的晶石 uid（按顺序）
-## 443：这些出处的伤害不进战记（前面已有一行机制说明），伤害统计照记
+## 451：这些出处的伤害不进战记（前面已有一行机制说明），伤害统计照记
 const SILENT_ORIGINS: Array[String] = ["card:god_nature_reap"]
 
 
@@ -191,8 +191,8 @@ class _Narration:
 		var reacted := e.payload.has("reaction") and not _react.is_empty()     # 301：反应打的 —— 写在反应那一行下面
 		var origin := String(e.payload.get("origin", ""))
 		if SILENT_ORIGINS.has(origin):
-			return     # 443（作者 12-05）：上一行已经写了「收割了对手」，斩杀那一下不再写伤害（伤害统计照记）
-		var fx := uid <= 0 and origin != "" and not reacted     # 443：神牌、状态、其他效果打的 —— 写出处，不写「天生」；一下自成一组
+			return     # 451（作者 12-05）：上一行已经写了「收割了对手」，斩杀那一下不再写伤害（伤害统计照记）
+		var fx := uid <= 0 and origin != "" and not reacted     # 451：神牌、状态、其他效果打的 —— 写出处，不写「天生」；一下自成一组
 		var g := _react if reacted else (_open(src, uid) if fx else _group_of(src, uid))
 		var actor := _who(src)
 		var item := _origin_name(origin) if fx else _item(src, uid, int(g["step"]))
@@ -299,7 +299,7 @@ class _Narration:
 	func _who(side: int) -> String:
 		return String(names[side]) if side >= 0 and side < names.size() else "?"
 
-	## 443：伤害出处（[member DamagePacket.origin]）的名字，和伤害统计同一套叫法（神牌名、状态名、效果名）
+	## 451：伤害出处（[member DamagePacket.origin]）的名字，和伤害统计同一套叫法（神牌名、状态名、效果名）
 	func _origin_name(origin: String) -> String:
 		if origin.begins_with("buff:"):
 			return "【%s】" % _buff(StringName(origin.substr(5)))

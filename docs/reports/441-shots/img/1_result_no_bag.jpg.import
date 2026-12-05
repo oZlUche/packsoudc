@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dd1gjrabdh6wr"
-path="res://.godot/imported/log_three_sizes.png-2619fb06ffe919ff28ea18e1ace5eea1.ctex"
+uid="uid://clx8tmpwqwn1p"
+path="res://.godot/imported/1_result_no_bag.jpg-c67530516e29d0b2578b2b37bfab15b6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/reports/443-shots/log_three_sizes.png"
-dest_files=["res://.godot/imported/log_three_sizes.png-2619fb06ffe919ff28ea18e1ace5eea1.ctex"]
+source_file="res://docs/reports/441-shots/img/1_result_no_bag.jpg"
+dest_files=["res://.godot/imported/1_result_no_bag.jpg-c67530516e29d0b2578b2b37bfab15b6.ctex"]
 
 [params]
 

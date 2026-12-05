@@ -178,7 +178,7 @@ func _reap(ctx: RuleContext) -> void:
 		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": SkillMomentum.MECHANIC, "key": "nature_reap"})
 		var p := DamagePacket.create(DamageTypes.PHYSICAL, hp, foe, ctx.owner.side, 0, DamagePacket.Route.EFFECT)
 		p.pure = true
-		p.origin = "card:god_nature_reap"     # 435；443：收割（之前误写成收获）
+		p.origin = "card:god_nature_reap"     # 435；451：收割（之前误写成收获）
 		DamageResolver.resolve(ctx.battle, p)
 
 
