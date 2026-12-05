@@ -1310,7 +1310,7 @@ func _show_bias_tip(tag: BiasTag) -> void:
 	if tag == null or tag.dir == MaterialBias.NONE:
 		hide_bias_tip()
 		return
-	_show_side_tip(tag, UiText.t("bias.spawn_line") % UiText.t("bias.dir_" + String(tag.dir)))
+	_show_side_tip(tag, UiText.t("bias.spawn_line") % [MaterialBias.EXTRA_NODES, UiText.t("bias.dir_" + String(tag.dir))])
 
 
 ## 左栏小悬浮窗（倾向签、规模章共用）：摆在 [param ctrl] 右边、竖着居中

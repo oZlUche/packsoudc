@@ -1,28 +1,32 @@
 ## 342 B3：地图协会的材料倾向 —— 这一局那一系的材料更容易出。
-## 作者 2026-11-28（替换 383 第七节「跟着出生点走」）：每局随机给 [constant OFFERS] 种倾向（[method offers]，按这一局的种子定），
-## 玩家在出征第三屏挑一种生效，或者都不选。
+## 作者 2026-11-28：每局随机给 [constant OFFERS] 种倾向（[method offers]，按这一局的种子定），玩家在出征第三屏挑一种生效，或者都不选。
+## 作者 2026-12-05：倾向改成**这张图已有的材料点种类**（矿脉 / 林地 / 遗骸 / 符文堆）里挑，挑了之后图上这种材料点多出 [constant EXTRA_NODES] 处（[method extra_nodes]）。
 ##
-## 生效后两处变化：
-## 1. 普通搜索：只在材料类之内重分权重（[method apply]）：目标系乘 [constant MULT]，其他保持 1，
+## 生效后三处变化：
+## 1. 图上：这种材料点多出 [constant EXTRA_NODES] 处（[method extra_nodes]：生成器在这一章配置了这一种的环 / 段里多放）。
+## 2. 普通搜索：只在材料类之内重分权重（[method apply]）：这种材料点的那几系乘 [constant MULT]，其他保持 1，
 ##    再按稀有度逐档缩放回原来的总权重 —— 材料总出现率、每档稀有度的份额、件数都不变。
-## 2. 对口的材料点（这一类的标签和倾向有交集，见 [method matches_kind]）：每搜一次多给 [constant NODE_EXTRA] 件这一系的材料。
+## 3. 对口的材料点（这一类的标签和倾向有交集，见 [method matches_kind]）：每搜一次多给 [constant NODE_EXTRA] 件这一系的材料。
 ## 敌人、首领保底、宝箱、商店、事件奖励不走这条路。
-## 初值 ×3 / +1（配对试验 [MaterialBiasTrial] 的数在 PR 里；作者可再调）
+## 初值 ×3 / +1 / +2 处（作者可再调）
 class_name MaterialBias
 extends RefCounted
 
 const NONE := &""
-## 方向 → 认哪些标签（[method SearchSession.in_kind]）
+## 倾向 = 材料点种类（节点的 `content.search_kind`）→ 认哪些标签（[method SearchSession.in_kind]；同节点规则 `search_kinds` 的标签）
 const DIRECTIONS := {
-	&"mineral": [&"mineral"],
-	&"plant": [&"plant"],
-	&"crafted": [&"crafted"],
-	&"beast": [&"beast_part"],
-	&"magic": [&"crystal", &"magic"],
+	&"mine": [&"mineral"],
+	&"grove": [&"plant", &"beast_part"],
+	&"remains": [&"crafted"],
+	&"runes": [&"crystal", &"magic"],
 }
+## 作者 12-05 以前的倾向是材料系，老局内存档里读到就换成对口的材料点种类
+const LEGACY := {&"mineral": &"mine", &"plant": &"grove", &"beast": &"grove", &"crafted": &"remains", &"magic": &"runes"}
 ## 选项的先后（无倾向在最前）
-const ORDER: Array[StringName] = [NONE, &"mineral", &"plant", &"crafted", &"beast", &"magic"]
+const ORDER: Array[StringName] = [NONE, &"mine", &"grove", &"remains", &"runes"]
 const MULT := 3.0
+## 作者 12-05：挑了的那种材料点，图上多出几处
+const EXTRA_NODES := 2
 ## 对口材料点每搜一次多给几件倾向那一系的材料
 const NODE_EXTRA := 1
 ## 每局给几种倾向可挑
@@ -30,6 +34,13 @@ const OFFERS := 3
 ## 不能选的原因（字表键 `bias.why_<原因>`）
 const WHY_EMPTY := "empty"
 const WHY_ALL := "all"
+
+
+## 认得的倾向原样返回；12-05 以前的材料系换成对口的种类；别的 = 无倾向
+static func normalize(dir: StringName) -> StringName:
+	if DIRECTIONS.has(dir):
+		return dir
+	return LEGACY.get(dir, NONE)
 
 
 static func tags_of(dir: StringName) -> Array:
@@ -108,4 +119,18 @@ static func offers(dirs: Array, p_seed: int) -> Array[StringName]:
 	for dir in ORDER:
 		if pool.slice(0, OFFERS).has(dir):
 			out.append(dir)
+	return out
+
+
+
+## 作者 12-05：挑了 [param kind] 这一局多出的材料点 —— 返回 `{"map": {种类: 个数}, "rare": {种类: 个数}}`：
+## 都交给地图生成器（[method MapSource.resolve] 的 extra_nodes：在这一章配置了这一种的环 / 段里多放，照生成器的落点规矩）；
+## 稀有类（414 符文堆，按难度掷名额）另外在掷完名额后多留这么多（[method RareNodes.roll] 的 bonus），多放的候选就是给它留的
+static func extra_nodes(kind: StringName, rules: NodeRules, count: int = EXTRA_NODES) -> Dictionary:
+	var out := {"map": {}, "rare": {}}
+	if not DIRECTIONS.has(kind) or count <= 0:
+		return out
+	(out["map"] as Dictionary)[String(kind)] = count
+	if rules != null and RareNodes.rare_kinds(rules).has(String(kind)):
+		(out["rare"] as Dictionary)[String(kind)] = count
 	return out

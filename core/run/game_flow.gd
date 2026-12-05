@@ -1351,8 +1351,8 @@ func bias_options(chapter: ChapterDef) -> Array[Dictionary]:
 	return out
 
 
-## 这一章能给的倾向 —— 能选的方向（不含无倾向）；倾向没开、教程章 = 空。
-## 作者 11-28（确认台 168 选 A）：只给这一章有对口材料点的方向（[method material_kinds]；章节说不出有哪些材料点就不筛）
+## 这一章能给的倾向 —— 能选的材料点种类（不含无倾向）；倾向没开、教程章 = 空。
+## 作者 12-05：只从这张图已有的材料点种类里给（[method material_kinds]；章节说不出有哪些材料点就不筛）
 func bias_dirs(chapter: ChapterDef) -> Array[StringName]:
 	var out: Array[StringName] = []
 	if chapter == null or tutorial_chapters().has(chapter):
@@ -1362,7 +1362,7 @@ func bias_dirs(chapter: ChapterDef) -> Array[StringName]:
 		var dir := StringName(o["id"])
 		if dir == MaterialBias.NONE or String(o["why"]) != "":
 			continue
-		if kinds.is_empty() or kinds.values().any(func(tags) -> bool: return MaterialBias.matches_kind(tags, MaterialBias.tags_of(dir))):
+		if kinds.is_empty() or kinds.has(dir):
 			out.append(dir)
 	return out
 
@@ -1721,7 +1721,9 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if ticket_used and (meta == null or meta.ticket_count(preset_ticket) <= 0):
 		return null
 	var cash := clampi(carry_funds, 0, (meta.funds - cost) if meta != null else 0)
-	var state := RunState.start(chapter, p_seed, items, enemies, sets, kit, buff_defs, meta_buffs(), character, layout, difficulty, hunter_defs, scale, inputs, cash)
+	# 作者 12-05：挑的那种材料点图上多出几处 —— 生成地图时就要知道（不在给的里面 = 无倾向）
+	var lean := bias if bias != MaterialBias.NONE and bias_offers(chapter, p_seed).has(bias) else MaterialBias.NONE
+	var state := RunState.start(chapter, p_seed, items, enemies, sets, kit, buff_defs, meta_buffs(), character, layout, difficulty, hunter_defs, scale, inputs, cash, lean)
 	if state == null:
 		return null
 	# 182：开局第三页挑好了出生点 —— 直接站上去（和章节的 auto_spawn 同一条路），新的一局不再进挑出生点阶段
@@ -1758,8 +1760,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	seen_loot.clear()     # 237：新的一局 uid 从 1 重排（RunState.start 清了计数器），上一局记的「亮过」不能算到这一局的东西头上
 	_adopt(state)
 	# 作者 11-28：材料倾向 = 玩家在这一局给的几种里挑的那一种（[param bias]；不在给的里面 = 无倾向）
-	if bias != MaterialBias.NONE and bias_offers(chapter, state.run_seed).has(bias):
-		state.set_material_bias(bias)
+	if lean != MaterialBias.NONE:
+		state.set_material_bias(lean)
 	state.choose_starting_faith(faith)     # 信仰重构 A：开局屏显式选的神（没选 = 不奉神；不按载入顺序猜）；377：万神院里选的
 	if state.selected_faith != &"" and Pantheon.arrived(meta):
 		Pantheon.note_worship(meta, state.selected_faith)
