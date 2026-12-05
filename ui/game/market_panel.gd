@@ -59,6 +59,7 @@ var _body: Control = null
 var _stall_id: StringName = &""
 ## 开着的「按数量买」小窗（测试看）
 var qty_modal: QtyBuyModal = null
+var _tracked: Dictionary = {}
 
 
 func setup(p_flow: GameFlow, p_font: Font) -> void:
@@ -167,6 +168,7 @@ func rebuild(keep_page: bool = true) -> void:
 		for id in Market.catalogue(flow.market(), flow.items, st, Market.level(flow.meta)):
 			defs.append(flow.items.get_def(id))
 		_stall.tooltip_text = UiText.t("market.stall_tip")
+		_stall.tracked = tracked_ids()
 		_stall.show_stall(defs, func(d: ItemDef) -> int: return Market.price_of(flow.market(), d), flow.meta.funds, keep_page)
 	for f in _frames:
 		f.queue_free()
@@ -183,6 +185,7 @@ func rebuild(keep_page: bool = true) -> void:
 	_refresh.price = Market.refresh_cost(flow.meta, flow.market())
 	_refresh.poor = Market.can_refresh(flow.meta, flow.market()) != ""
 	_refresh.tooltip_text = UiText.t("market.locked")     # 钱不够：键压灰、价钱写红就是了，悬停照旧说换什么
+	_tracked = tracked_ids()
 	if flow.meta.market_stock.is_empty():
 		_note = _make_note(UiText.t("market.empty"))
 	else:
@@ -212,6 +215,8 @@ func _add_spot(i: int) -> void:
 	BoardFrame.mark(view, _stage, CLEAR_SEAMS)     # 作者 10-31：格子透明 —— 屏自己的桌面就是底（227 守门认它）
 	var frame: Control = view
 	var price := PriceTag.coins(Market.price_of(flow.market(), def))
+	price.title = Names.of(def) if def != null else ""     # 作者 2026-12-05：价签上写货名
+	view.tracked_ids = _tracked
 	price.sold = sold
 	price.poor = not sold and flow.meta.funds < price.coin
 	_stage.add_child(price)
@@ -219,6 +224,17 @@ func _add_spot(i: int) -> void:
 	_frames.append(frame)
 	_prices.append(price)
 	_tip.watch(view)
+
+
+## 作者 2026-12-05（选 A）：科技页追踪着的那项科技还缺的材料（道具 id → true）；没追踪 / 不缺 = 空
+func tracked_ids() -> Dictionary:
+	var out := {}
+	if flow.meta.tracked_tech == &"":
+		return out
+	var short := TechTarget.shortfall(flow.meta, TechService.find(flow.tech_defs, flow.meta.tracked_tech))
+	for key in short.get("items", {}):
+		out[StringName(String(key))] = true
+	return out
 
 
 ## 作者 10-31 14:56：武器横放在桌上 —— 竖着长的（行比列多）转 90°，长边贴桌面；别的货不转
@@ -289,6 +305,7 @@ func _place() -> void:
 		frame.size = frame.get_combined_minimum_size()
 		frame.position = Vector2(foot.x - frame.size.x * 0.5, foot.y - frame.size.y)
 		var price := _prices[i]
+		price.max_w = floorf(LIE_MAX_W * _stage.scale_factor())
 		price.position = Vector2(foot.x - price.size.x * 0.5, foot.y + TAG_GAP)
 		order.append([foot.y, i])
 	order.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])

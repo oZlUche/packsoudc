@@ -86,3 +86,43 @@ static func frame_qty_modal(t: TestCase, root: Window) -> void:
 	t.eq(p.ask_qty(id), null, "钱不够一件：不弹，照旧说原因")
 	W178._cleanup()
 	s.queue_free()
+
+
+static func frame_names_and_marks(t: TestCase, root: Window) -> void:
+	t.begin("作者 12-05：集市价签上写货名；追踪的科技还缺的材料打追踪标记（选 A），收藏照旧右上角星")
+	ItemInstance.reset_uid_counter()
+	var f := W178._flow()
+	f.meta.tech_levels = {"bargain": 1, "warehouse": 1, "safe_box": 1, "pack": 1, "market": 2, "smithy": 0}
+	f.derive_techs()
+	f.ensure_market()
+	var s: Control = W178._screen(f, root)
+	s.show_tab("market")
+	var p = s.market_panel()
+	p.show_stall(&"goods")
+	var sv: StallView = p.stall_view()
+	var named := true
+	for j in sv.ids().size():
+		named = named and sv.prices()[j].title == Names.of(f.items.get_def(sv.ids()[j]))
+	t.check(named, "固定摊：每张价签写货名")
+	t.check(sv.prices().all(func(pt: PriceTag) -> bool: return pt.size.y > PriceTag.HEIGHT), "写名字的价签高一行")
+	p.show_stall(Market.LOOSE)
+	var loose_named := true
+	for i in p.prices().size():
+		loose_named = loose_named and p.prices()[i].title == Names.of(Market.def_at(f.meta, f.items, i))
+	t.check(loose_named, "散货摊：价签也写货名")
+	t.eq(p.tracked_ids(), {}, "没追踪科技：没有追踪标记")
+	var picked: StringName = &""
+	var need: StringName = &""
+	for d in f.tech_defs:
+		var short := TechTarget.shortfall(f.meta, d)
+		if not (short.get("items", {}) as Dictionary).is_empty():
+			picked = d.id
+			need = StringName(String((short["items"] as Dictionary).keys()[0]))
+			break
+	t.check(picked != &"", "有缺材料的科技可追踪")
+	f.track_tech(picked)
+	t.check(p.tracked_ids().has(need), "追踪后：缺的材料在追踪表里")
+	p.show_stall(&"goods")
+	t.check(sv.views().all(func(v: InventoryView) -> bool: return v.tracked_ids.has(need) == true), "货格都拿到追踪表")
+	W178._cleanup()
+	s.queue_free()

@@ -272,7 +272,7 @@ static func qty_limits(meta: MetaState, rules: MarketRules, def: ItemDef) -> Dic
 	if def == null:
 		return {"room": 0, "afford": 0, "most": 0}
 	var price := price_of(rules, def)
-	var afford := -1 if price <= 0 else int(meta.funds / price)
+	var afford := -1 if price <= 0 else floori(float(meta.funds) / price)
 	var cap := afford if afford >= 0 else QTY_OPEN
 	var free := 0
 	for p in meta.warehouse.pages:
