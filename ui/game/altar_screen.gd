@@ -36,6 +36,7 @@ func open(payload: Dictionary) -> void:
 	var col := _vbox(10)
 	panel.add_child(col)
 	_head = _frame_title("")     # 157：标题在石板框的标题条上
+	_close_corner(UiText.t("altar.back_tip"), to_map)     # 作者 12-05：右上角 ×，原来献祭键旁的「返回」删了
 	# 226 批二：顶上的说明删了，献祭品与规矩进「献祭」的悬浮窗
 	var row := _hbox(24)
 	col.add_child(row)
@@ -59,9 +60,6 @@ func open(payload: Dictionary) -> void:
 		_compress_btn = ScrollKey.make(UiText.t("altar.compress"), compress)
 		_compress_btn.tooltip_text = UiText.t("altar.compress_tip") % EarthHeavenPerk.CRYSTAL_VALUE
 		buttons.add_child(_compress_btn)
-	var back := ScrollKey.make(UiText.t("setup.back"), to_map)
-	back.tooltip_text = UiText.t("altar.back_tip")
-	buttons.add_child(back)
 	left.add_child(buttons)
 	# 特殊操作（按等级刷；献祭升了级当场多出来）
 	_actions_box = _vbox(6)
