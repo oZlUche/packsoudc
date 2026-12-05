@@ -43,6 +43,7 @@ facilities = {
 }
 permit = &"society_permit"
 regular = Array[Dictionary]([{
+"cap": 2,
 "goal": "hand_in",
 "name": "收晶石",
 "names": {
@@ -71,6 +72,7 @@ regular = Array[Dictionary]([{
 },
 "u": 15
 }, {
+"cap": 2,
 "goal": "hand_in",
 "name": "收草药",
 "names": {

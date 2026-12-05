@@ -1,0 +1,23 @@
+{
+  "id": "golden_chariot",
+  "display_name": "黄金战车",
+  "display_names": {
+    "en": "Golden Chariot"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "110",
+    "111"
+  ],
+  "rarity": 5,
+  "value": 4000,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}
