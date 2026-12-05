@@ -2266,7 +2266,7 @@ func hide_overlay() -> bool:
 		return true
 	if run.events.pending_event() != null or not run.events.pending_battle.is_empty() or not run.events.pending_ransom.is_empty():
 		return false     # 256：天平上收不起来（关窗 = 不求饶，[method refuse_ransom]）
-	if screen == Screen.LOOT and run.has_pending_arrival():
+	if screen == Screen.LOOT and run.has_held_after_hunter():
 		# 134：猎手战的战利品收起来了，这个点的事还挂着：接着进点（剩下的战利品留在这个点上），有事就看，没事回地图
 		run.poke_hunters()
 		if not _queue.is_empty() or run.events.pending_event() != null or not run.events.pending_battle.is_empty():
