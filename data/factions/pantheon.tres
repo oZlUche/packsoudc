@@ -95,11 +95,7 @@ nodes = Array[Dictionary]([{
 "rep": 150,
 "value": "pantheon_temple_150"
 }])
-gift_every = 25
 note_rep = 3
-gift_pool = Array[Dictionary]([{
-"funds": 30
-}])
 temples = Array[Dictionary]([{
 "blurb": "热衷战斗、牺牲与鲜血之神",
 "blurbs": {

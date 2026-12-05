@@ -24,7 +24,27 @@
   "note_rep": 3,
   "gift_pool": [
     {
-      "funds": 30
+      "tag": "valuable",
+      "kinds": [
+        1,
+        2
+      ],
+      "count": [
+        1,
+        1
+      ],
+      "weights": [
+        0,
+        10,
+        4,
+        2
+      ],
+      "tilt": [
+        0,
+        0,
+        0.5,
+        1.5
+      ]
     }
   ]
 }

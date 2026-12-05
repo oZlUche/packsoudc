@@ -3,6 +3,7 @@
 ## - 五个**固定摊**（[StallDef]）：货单 = 库里带该摊标签、稀有度到本级上限的全部道具（[method catalogue]），买了不减；
 ## - **散货摊**（原来的木凉棚）：货位按级 4 / 6 / 8，只进战斗道具（[member MarketRules.battle_tags]），绿起按递减权重抽；
 ##   每局回来免费换一批，在家能花钱【换货】（[method refresh]），锁着的格（[method toggle_lock]）换货不动，买走就解锁。
+## 447（作者 2026-12-05）：散货摊还进材料、零件、珍宝（[member MarketRules.loose_extra_tags]），红色不进；每格先抽稀有度，再在这一档所有道具里等权抽。
 ## 散货摊的货存在 [member MetaState.market_stock]（每格 {"id", "sold", "locked"}）与 [member MetaState.market_seed]，级数是派生值（120）。
 ## 买：钱走 [method MetaState.spend_funds]，东西进仓库按页序第一处空位（包进包架）；仓库满了不卖。纯逻辑，存盘由 [GameFlow] 做
 class_name Market
@@ -11,6 +12,8 @@ extends RefCounted
 const ID := &"market"
 ## 散货摊的摊位 id
 const LOOSE := &"loose"
+## 按数量买：白送又不占仓库时数量条最多拉到这么多
+const QTY_OPEN := 99
 
 static var _rules: MarketRules = null
 static var _stalls: Array[StallDef] = []
@@ -60,6 +63,17 @@ static func _sellable(rules: MarketRules, d: ItemDef) -> bool:
 	return not d.tags.any(func(t: StringName) -> bool: return rules.excluded_tags.has(t)) and not rules.excluded_ids.has(d.id)
 
 
+## 447：散货摊的上架判断 —— 带 [member MarketRules.loose_bypass_tags]（珍宝）的不看排除标签和贵重品，其余同 [method _sellable]
+static func _loose_sellable(rules: MarketRules, d: ItemDef) -> bool:
+	if d == null:
+		return false
+	if not d.tags.any(func(t: StringName) -> bool: return rules.loose_bypass_tags.has(t)):
+		return _sellable(rules, d)
+	if d.is_bag or d.is_bullion() or d.is_token() or d.is_sealed() or d.has_faith() or rules.excluded_ids.has(d.id):
+		return false
+	return rules.allowed_ids.is_empty() or rules.allowed_ids.has(d.id)
+
+
 ## 270：固定摊 [param st] 在 [param lv] 级的货单 —— 带它的标签、稀有度 ≤ 本级上限（常备货 [member StallDef.staple_ids] 不看上限），按稀有度、价钱、id 排；
 ## 不到 [member MarketRules.stall_min_listed] 件从更高档按同样的顺序补到那么多件（待定 1 过渡规则）。散货摊 / 没有集市给空
 static func catalogue(rules: MarketRules, items: ItemDatabase, st: StallDef, lv: int) -> Array[StringName]:
@@ -94,14 +108,15 @@ static func catalogue(rules: MarketRules, items: ItemDatabase, st: StallDef, lv:
 	return out
 
 
-## 270：散货摊能进的货，按 id 升序（抽出来才可复现）：战斗道具、稀有度有权重（绿起，不受级数上限）
+## 270：散货摊能进的货，按 id 升序（抽出来才可复现）：战斗道具、稀有度有权重（绿起，不受级数上限）；447 起还有材料 / 零件 / 珍宝
 static func loose_candidates(rules: MarketRules, items: ItemDatabase) -> Array[StringName]:
 	var out: Array[StringName] = []
 	if rules == null or items == null:
 		return out
+	var tags := rules.loose_tags()
 	for id in items.ids():
 		var d := items.get_def(id)
-		if _sellable(rules, d) and rules.loose_weight(d.rarity) > 0.0 and d.tags.any(func(t: StringName) -> bool: return rules.battle_tags.has(t)):
+		if _loose_sellable(rules, d) and rules.loose_weight(d.rarity) > 0.0 and d.tags.any(func(t: StringName) -> bool: return tags.has(t)):
 			out.append(id)
 	Ids.sort(out)     # 按文本排，不是 StringName 的指针序（见 [Ids]）
 	return out
@@ -262,6 +277,48 @@ static func buy_listed(meta: MetaState, rules: MarketRules, items: ItemDatabase,
 	if can_buy_listed(meta, rules, items, st, id) != "":
 		return null
 	return _take(meta, rules, items.get_def(id))
+
+
+## 固定摊按数量买的两道上限：`room` = 仓库还放得下几件（包进包架、不占仓库：-1 = 不限），`afford` = 钱够买几件（白送的 -1 = 不限）；
+## `most` = 两者取小（都不限时按 [constant QTY_OPEN] 算）
+static func qty_limits(meta: MetaState, rules: MarketRules, def: ItemDef) -> Dictionary:
+	if def == null:
+		return {"room": 0, "afford": 0, "most": 0}
+	var price := price_of(rules, def)
+	var afford := -1 if price <= 0 else floori(float(meta.funds) / price)
+	var cap := afford if afford >= 0 else QTY_OPEN
+	var free := 0
+	for p in meta.warehouse.pages:
+		free += p.free_cell_count()     # 一件至少占一格：数到空格数就够
+	var room := -1 if BagRack.holds(def) else meta.warehouse.room_for(def, free)
+	var most := cap if room < 0 else mini(room, cap)
+	return {"room": room, "afford": afford, "most": most}
+
+
+## 270 + 按数量买：固定摊这一件一次买 [param n] 件 —— 能放几件放几件（钱按放进去的件数扣，一次存一次变）。返回买到的件数
+static func buy_listed_n(meta: MetaState, rules: MarketRules, items: ItemDatabase, st: StallDef, id: StringName, n: int) -> int:
+	if n <= 0 or can_buy_listed(meta, rules, items, st, id) != "":
+		return 0
+	var def := items.get_def(id)
+	var price := price_of(rules, def)
+	var got := 0
+	var boxes: Array[ItemContainer] = [meta.warehouse]
+	boxes.append_array(meta.warehouse.pages)
+	for b in boxes:
+		b.begin_batch()     # 一次买一摞：格子只刷一次
+	while got < n and meta.funds >= price * (got + 1):
+		var inst := ItemInstance.create(def, 0)
+		inst.uid = meta.allocate_uid()
+		if not (meta.rack.insert(inst) if BagRack.holds(def) else meta.warehouse.try_add(inst, true)):
+			break
+		got += 1
+	for b in boxes:
+		b.end_batch()
+	if got > 0 and price > 0:
+		meta.spend_funds(price * got)     # 扣钱会发 changed
+	elif got > 0:
+		meta.changed.emit()
+	return got
 
 
 static func _can_take(meta: MetaState, rules: MarketRules, def: ItemDef) -> String:
