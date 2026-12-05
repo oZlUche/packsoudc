@@ -218,6 +218,7 @@ var _occ: PackedInt32Array         # 该格被哪件非包物品占据，0 = 空
 - `bag_target_tags`（410）：包的战斗效果（`bag_mods`、下面两个倍率）只给带这些标签之一的东西，空 = 都给。不对口的放得进，只是没有加成。规则是「包里的某类道具：它本来做的事更强」，不按件数白给属性；
 - `bag_amount_mult`（410）：包内数值倍率，对口的东西自己的资源数（基础属性里正的 `max_*` / `regen_*`、规则里写死的 `ChangeResource` 获得量）乘它，取整（药草囊 ×1.25）；
 - `bag_give_mult`（410）：对口的东西给出去的加成（增益格的 `grant_mods`、供给的 `feed_mods`，含弓和法杖轮读的那一下）乘它（箭囊 ×1.5、工具卷 ×1.3）；
+- `bag_extra_uses`（443）：对口的东西里「每场限 N 次」的规则（`UsesCost`）改成 N + 它，编译时改副本（药水带 +1：伤药 1 → 2、治愈药剂 3 → 4）；
 - `bag_wear_free`：包里的魔晶石不耗耐久（`WearModule` 跳过）；
 - `bag_value_mult`：包里的东西撤离时的价值乘它（`ItemValue.of_in(inst, board)`，结算 `RunResult` 用它）。商店卖出走卖货箱、没有包，不吃这一项；
 - `bag_weight_mult`：包里的东西负重乘它（`ItemWeight.of_in` / `total`）。
