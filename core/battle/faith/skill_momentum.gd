@@ -342,7 +342,12 @@ func _before(ctx: RuleContext) -> void:
 	var n := stacks(ctx)
 	if p.source_side == me.side and p.victim != me and p.is_attack() and is_weapon(me, p.source_uid):
 		if press_pct > 0.0 and n > 0:
-			p.raw += StatMath.from_float(n * press_pct / 100.0)
+			# 456（作者 12-05 选 A）：固定伤害照吃类型乘区，和冲撞、万钧一样 —— 这里已过了乘区那一步，补乘一次
+			var extra := StatMath.from_float(n * press_pct / 100.0)
+			var axis: StringName = StatAxes.TYPE_AXIS.get(p.type, &"")
+			if axis != &"":
+				extra = maxi(0, StatMath.mul(extra, me.axis_factor(axis)))
+			p.raw += extra
 		if see_per > 0.0 and n > 0:
 			p.ignore_flat += StatMath.from_float(n * see_per)
 		if bool(st.get("gap_armed", false)):

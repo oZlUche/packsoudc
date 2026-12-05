@@ -4,8 +4,8 @@
   "display_names": {
     "en": "Ice"
   },
-  "description": "冰霜伤害。只是伤害，不附带元素（【寒冷】要另外施加）。",
+  "description": "类型乘区：凛冽 / 回暖。攻击时格挡不减它，庇护减；会被护甲吸收。只是伤害，不附带元素（【寒冷】要另外施加）。",
   "descriptions": {
-    "en": "Ice damage. Damage only: it applies no element (Chill is applied separately)."
+    "en": "Type multiplier: Bitter Cold / Thaw. On an attack, Block doesn't reduce it but Aegis does; Armor absorbs it. Damage only: it applies no element (Chill is applied separately)."
   }
 }
