@@ -25,6 +25,12 @@ static func run_classify(t: TestCase) -> void:
 	t.check(m.total > 0, "打出了伤害")
 	t.eq(roundi(m.percent(m.total)), 100, "占比 100%")
 	t.eq(DamageMeter.label(DamageMeter.ITEM, 1, {1: "火枪"}), "火枪", "道具名按 uid 查")
+	t.eq((items[0]["types"] as Dictionary).keys(), ["physical"], "435 补充：每行按伤害类型分（这把只打物理）")
+	t.eq(int(m.by_type.get("physical", 0)), m.total, "整场按类型的合计")
+	var segs := DamageMeterWindow.bar_segments({"poison": 30, "physical": 10})
+	t.eq(segs.size(), 2, "细条两段")
+	t.eq(float(segs[0][0]), 0.75, "按量分比例")
+	t.eq(segs[0][1], UiPalette.damage_color(&"poison"), "颜色 = 跳字的伤害色")
 
 	var ctx2 := H._battle(Route._dot_attacker(5.0, DamageTypes.POISON), Pipe._defender())
 	Pipe._start(ctx2)
@@ -52,6 +58,19 @@ static func run_classify(t: TestCase) -> void:
 	t.eq(String(rx[0]["key"]), "test_reaction", "按反应 id 分")
 	t.eq(StatMath.to_int(m3.kind_total(DamageMeter.REACTION)), 4, "反应那一下的量")
 
+	var rx_ev := BattleEvent.make(BattleEvent.EFFECT_RESOLVED, 0, 1, {"effect": ReactionResolver.EFFECT, "reaction": "quiet_reaction", "source_side": 0})
+	var m5 := DamageMeter.create(0)
+	m5.feed(rx_ev)
+	m5.feed(rx_ev)
+	m5.feed(BattleEvent.make(BattleEvent.EFFECT_RESOLVED, 0, 0, {"effect": ReactionResolver.EFFECT, "reaction": "enemy_one", "source_side": 1}))
+	var silent := m5.silent_reactions()
+	t.eq(silent.size(), 1, "435 补充：不扣血的反应单列（对手引发的不算）")
+	t.eq(int(silent[0]["count"]), 2, "写触发次数")
+	t.check(not m5.is_empty(), "只有不扣血的反应也不算空")
+	for e in ctx3.log:
+		m5.feed(e as BattleEvent)
+	m5.feed(BattleEvent.make(BattleEvent.EFFECT_RESOLVED, 0, 1, {"effect": ReactionResolver.EFFECT, "reaction": "test_reaction", "source_side": 0}))
+	t.eq(m5.silent_reactions().size(), 1, "打出了伤害的反应不进这一排")
 	var p := DamagePacket.create(DamageTypes.PHYSICAL, StatMath.from_float(3.0), ctx3.sides[1], 0, 0)
 	p.origin = "card:god_skill_soft"
 	DamageResolver.resolve(ctx3, p)
@@ -88,6 +107,8 @@ static func run_file(t: TestCase) -> void:
 	t.eq(String(row["name"]), "火枪", "道具行写名字")
 	t.eq(float(row["percent"]), 100.0, "百分比")
 	t.check(float(row["amount"]) > 0.0, "绝对值")
+	t.check((row["types"] as Dictionary).has("physical"), "435 补充：行里写按伤害类型分的量")
+	t.check((battles[0]["by_type"] as Dictionary).has("physical"), "整场按伤害类型的合计")
 	t.eq(String(battles[0]["node"]), "n1", "这场的信息也写上")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 

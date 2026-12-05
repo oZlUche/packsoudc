@@ -4,6 +4,8 @@ extends SceneTree
 const NodeScreens := preload("res://tests/ui/test_node_screens.gd")
 const Support := preload("res://tests/run/flow_support.gd")
 const EXTRA := ["flame_fang", "festering_blade"]
+## 435 follow-up: KIT=2 = the author's poison + lightning daggers (reactions that do no damage)
+var KIT: Array[StringName] = [&"bag_leather", &"bag_leather", &"bag_leather", &"shortsword", &"flame_fang", &"festering_blade"]
 var out := ""
 var _f := 0
 var _game: Node
@@ -15,6 +17,8 @@ var _screen: Node = null
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
 	if a.size() > 0: out = a[0]
+	if a.size() > 1 and a[1] == "2":
+		KIT.assign([&"bag_leather", &"bag_leather", &"bag_leather", &"poisoned_knife", &"poisoned_knife", &"thunder_plume", &"steel_twin_blades", &"bonefang_dagger"])
 	DirAccess.make_dir_recursive_absolute(out)
 	DisplayServer.window_set_size(Vector2i(1600, 1000))
 	GameDirector.fades_allowed = false
@@ -41,7 +45,7 @@ func _process(_d: float) -> bool:
 		_flow.chapters = [c.chapter] as Array[ChapterDef]
 		_flow.player_baseline = CombatantBaseline.with_hp(400.0)
 		kit = kit.duplicate()
-		kit.items = [&"bag_leather", &"bag_leather", &"bag_leather", &"shortsword", &"flame_fang", &"festering_blade"] as Array[StringName]
+		kit.items = KIT as Array[StringName]
 		var found: Dictionary = NodeScreens._seed_with(c, &"battle", kit.items)
 		var run := _flow.begin(c.chapter, kit, int(found.get("seed", 1)))
 		_flow.slots = SaveSlots.new("user://shot435_slots")
