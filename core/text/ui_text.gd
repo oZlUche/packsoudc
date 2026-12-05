@@ -55,6 +55,10 @@ const TEXT := {
 	"notice.erosion_total": {"zh": "全图都被侵蚀了，快撤", "en": "The whole map has eroded. Get out"},
 	"notice.hunter_sensed": {"zh": "附近有动静……", "en": "Something stirs nearby..."},
 	"notice.expelled": {"zh": "被赶了回来", "en": "You were driven back"},
+	"card_gift.title": {"zh": "获得", "en": "Received"},     # 作者 12-05：神的牌直接给的道具（弹窗，东西在地上）
+	"card_gift.on_ground": {"zh": "已放在地上", "en": "Left on the Ground"},
+	"notice.miracle": {"zh": "【%s】变成了【%s】", "en": "%s became %s"},     # 日神【奇迹】
+	"notice.miracle_none": {"zh": "背包里没有能变的素材", "en": "No material in your Pack could change"},
 	"notice.safe_closed": {"zh": "托付出去了：%s", "en": "Entrusted: %s"},
 	"notice.at_extract": {"zh": "到了撤离点：按「撤离」结束这一局", "en": "Extraction point reached: press Extract to end the run"},
 	"notice.at_extract_paid": {"zh": "到了撤离点：按「撤离」结束这一局，要 %d 币", "en": "Extraction point reached: press Extract to end the run (costs %d)"},
@@ -158,6 +162,8 @@ const TEXT := {
 	"commission.band_0": {"zh": "短单", "en": "Short"},
 	"commission.band_1": {"zh": "常规单", "en": "Standard"},
 	"commission.band_2": {"zh": "长单", "en": "Long"},
+	"commission.min_rarity": {"zh": "（%s或更好）", "en": " (%s or better)"},
+	"commission.min_a": {"zh": "（难度不低于%s）", "en": " (difficulty %s or higher)"},
 	"commission.left": {"zh": "还剩 %d 局", "en": "%d runs left"},
 	"commission.hand": {"zh": "手头 %d / %d", "en": "In hand %d / %d"},
 	"commission.pick_for": {"zh": "照配方：%s", "en": "Recipe: %s"},
@@ -389,6 +395,7 @@ const TEXT := {
 	"tip.bag_contents": {"zh": "　包里每件东西：%s", "en": "  Each item inside: %s"},
 	"tip.bag_target": {"zh": "　包里的%s：%s", "en": "  %s inside: %s"},
 	"tip.bag_amount": {"zh": "数值 %s%d%%", "en": "Values %s%d%%"},
+	"tip.bag_extra_uses": {"zh": "每场多用 %d 次", "en": "+%d use per battle"},
 	"tip.bag_give": {"zh": "给别的道具的加成 %s%d%%", "en": "Bonuses they give %s%d%%"},
 	"tip.and_sep": {"zh": "和", "en": " and "},
 	"tip.clause_sep": {"zh": "，", "en": ", "},
