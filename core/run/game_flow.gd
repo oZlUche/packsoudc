@@ -1392,8 +1392,9 @@ func material_kinds(chapter: ChapterDef) -> Dictionary:
 
 
 ## 作者 11-28：这一局给哪几种倾向可挑（[method MaterialBias.offers]；开局屏和 [method begin] 用同一个种子，算出来一样）
-func bias_offers(chapter: ChapterDef, p_seed: int) -> Array[StringName]:
-	return MaterialBias.offers(bias_dirs(chapter), p_seed)
+## 456（作者 12-05 00:30）：出征不再挑倾向 —— 倾向开了以后改在资源点上自己选搜哪一种（[member RunState.resource_pick]），这里不再给
+func bias_offers(_chapter: ChapterDef, _p_seed: int) -> Array[StringName]:
+	return [] as Array[StringName]
 
 
 ## 342 B3：[param dir] 这一章能不能选（无倾向总能选）
@@ -1770,6 +1771,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	# 作者 11-28：材料倾向 = 玩家在这一局给的几种里挑的那一种（[param bias]；不在给的里面 = 无倾向）
 	if lean != MaterialBias.NONE:
 		state.set_material_bias(lean)
+	state.set_resource_pick(bias_open() and not tutorial_chapters().has(chapter))     # 456：倾向开了，资源点上自己选
 	state.choose_starting_faith(faith)     # 信仰重构 A：开局屏显式选的神（没选 = 不奉神；不按载入顺序猜）；377：万神院里选的
 	if state.selected_faith != &"" and Pantheon.arrived(meta):
 		Pantheon.note_worship(meta, state.selected_faith)
