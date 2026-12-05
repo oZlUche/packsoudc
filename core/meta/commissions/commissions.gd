@@ -471,6 +471,34 @@ static func is_ready(book: CommissionBook, id: StringName) -> bool:
 	return book != null and book.state_of(id) == CommissionBook.READY
 
 
+## 现在就能点【完成】：办成了等点的，或接着、停在营地报到那一步的（委托页卡上的【完成】键同一个判断）
+static func finishable(book: CommissionBook, d: CommissionDef) -> bool:
+	if book == null or d == null:
+		return false
+	if is_ready(book, d.id):
+		return true
+	var s := current_stage(book, d.id)
+	return s >= 0 and s < d.stages.size() and d.stages[s].goal == &"camp_report"
+
+
+## 作者 2026-12-05：能点【完成】的有几份 —— [param story] 1 = 只数剧情，0 = 只数剧情以外（告示栏），-1 = 全数
+static func finishable_count(book: CommissionBook, story: int = -1) -> int:
+	var n := 0
+	if book == null:
+		return 0
+	for id in book.entries:
+		var d: CommissionDef = null
+		if NoticeBoard.is_note(StringName(id)):     # 告示栏的纸条不在 [method defs] 里
+			d = NoticeBoard.def_of(String(id), book.notes[String(id)]) if book.notes.has(String(id)) else null
+		else:
+			d = def(StringName(id))
+		if d == null or (story >= 0 and is_story(d) != (story == 1)):
+			continue
+		if finishable(book, d):
+			n += 1
+	return n
+
+
 ## 342 B2：现在停在营地能办的那一步（交货要仓库里至少有一件合格的，所以要 [param meta]）
 static func can_report(book: CommissionBook, d: CommissionDef, meta: MetaState = null) -> bool:
 	var s := current_stage(book, d.id) if d != null else -1
