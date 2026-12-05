@@ -17,7 +17,7 @@ WARNING: All audio drivers failed, falling back to the dummy driver.
 
 CX1205 难度：ascension_3
 CX1205 （升级选牌窗：选第 1 张）
-CX1205 shop：屏 6，关闭键 有 [P: (1530.0, 178.0), S: (40.0, 40.0)] 说明「离开；桌上没成交的各回各家（Esc）」；按钮文字 商店 / 哈基姆 / 这种地方还能碰上活人，真是缘分。看看货？ / [……] / [成交]
+CX1205 shop：屏 6，关闭键 有 [P: (1530.0, 186.0), S: (40.0, 40.0)] 说明「离开；桌上没成交的各回各家（Esc）」；按钮文字 商店 / 哈基姆 / 这种地方还能碰上活人，真是缘分。看看货？ / [……] / [成交]
 CX1205 shop：点 × 之后屏 6（地图 2）
 CX1205 altar：屏 14，关闭键 有 [P: (1318.0, 208.0), S: (40.0, 40.0)] 说明「回到地图；没用过神坛还能再来（Esc）」；按钮文字 神坛　没有激活的信仰 / [献祭]
 CX1205 altar：点 × 之后屏 2（地图 2）
@@ -314,11 +314,9 @@ ERROR: Texture with GL ID of 188: leaked 29452 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 189: leaked 5460 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 197: leaked 87380 bytes.
+ERROR: Texture with GL ID of 198: leaked 87380 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 205: leaked 21672 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 206: leaked 63252 bytes.
+ERROR: Texture with GL ID of 206: leaked 21672 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 207: leaked 63252 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
@@ -328,7 +326,7 @@ ERROR: Texture with GL ID of 209: leaked 63252 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 210: leaked 63252 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 211: leaked 49832 bytes.
+ERROR: Texture with GL ID of 211: leaked 63252 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 212: leaked 49832 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
@@ -336,27 +334,29 @@ ERROR: Texture with GL ID of 213: leaked 49832 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 214: leaked 49832 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 217: leaked 74476 bytes.
+ERROR: Texture with GL ID of 215: leaked 49832 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 218: leaked 6584792 bytes.
+ERROR: Texture with GL ID of 218: leaked 74476 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 219: leaked 76736 bytes.
+ERROR: Texture with GL ID of 219: leaked 6584792 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 225: leaked 2278256 bytes.
+ERROR: Texture with GL ID of 220: leaked 76736 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 227: leaked 6584792 bytes.
+ERROR: Texture with GL ID of 226: leaked 2278256 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 230: leaked 131072 bytes.
+ERROR: Texture with GL ID of 228: leaked 6584792 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 231: leaked 174762 bytes.
+ERROR: Texture with GL ID of 231: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 232: leaked 131072 bytes.
+ERROR: Texture with GL ID of 232: leaked 174762 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 233: leaked 174762 bytes.
+ERROR: Texture with GL ID of 233: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 234: leaked 131072 bytes.
+ERROR: Texture with GL ID of 234: leaked 174762 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 235: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 236: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 129: leaked 172828 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
@@ -380,31 +380,29 @@ ERROR: Texture with GL ID of 141: leaked 144996 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 142: leaked 22484 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 228: leaked 6888 bytes.
+ERROR: Texture with GL ID of 229: leaked 6888 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 236: leaked 18308 bytes.
+ERROR: Texture with GL ID of 237: leaked 18308 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 237: leaked 524288 bytes.
+ERROR: Texture with GL ID of 238: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 238: leaked 174762 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 239: leaked 131072 bytes.
+ERROR: Texture with GL ID of 239: leaked 174762 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 240: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 241: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 243: leaked 19136 bytes.
+ERROR: Texture with GL ID of 242: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 244: leaked 19136 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 245: leaked 2120 bytes.
+ERROR: Texture with GL ID of 245: leaked 19136 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 246: leaked 54244 bytes.
+ERROR: Texture with GL ID of 246: leaked 2120 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 247: leaked 54244 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 248: leaked 36544 bytes.
+ERROR: Texture with GL ID of 248: leaked 54244 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 249: leaked 36544 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
@@ -414,7 +412,7 @@ ERROR: Texture with GL ID of 251: leaked 36544 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 252: leaked 36544 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 259: leaked 16700 bytes.
+ERROR: Texture with GL ID of 253: leaked 36544 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 260: leaked 16700 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
@@ -422,75 +420,77 @@ ERROR: Texture with GL ID of 261: leaked 16700 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 262: leaked 16700 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 267: leaked 65632 bytes.
+ERROR: Texture with GL ID of 263: leaked 16700 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 268: leaked 729680 bytes.
+ERROR: Texture with GL ID of 268: leaked 65632 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 269: leaked 524288 bytes.
+ERROR: Texture with GL ID of 269: leaked 729680 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 270: leaked 87381 bytes.
+ERROR: Texture with GL ID of 270: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 253: leaked 524288 bytes.
+ERROR: Texture with GL ID of 271: leaked 87381 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 271: leaked 131072 bytes.
+ERROR: Texture with GL ID of 254: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 272: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 196: leaked 172640 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 198: leaked 131072 bytes.
+ERROR: Texture with GL ID of 197: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 199: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 200: leaked 43160 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 201: leaked 39072 bytes.
+ERROR: Texture with GL ID of 201: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 202: leaked 239520 bytes.
+ERROR: Texture with GL ID of 202: leaked 39072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 203: leaked 131072 bytes.
+ERROR: Texture with GL ID of 203: leaked 239520 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 204: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 215: leaked 131072 bytes.
+ERROR: Texture with GL ID of 205: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 220: leaked 57480 bytes.
+ERROR: Texture with GL ID of 216: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 221: leaked 19136 bytes.
+ERROR: Texture with GL ID of 221: leaked 57480 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 222: leaked 19136 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 223: leaked 19136 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 224: leaked 38320 bytes.
+ERROR: Texture with GL ID of 224: leaked 19136 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 226: leaked 38320 bytes.
+ERROR: Texture with GL ID of 225: leaked 38320 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 229: leaked 131072 bytes.
+ERROR: Texture with GL ID of 227: leaked 38320 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 242: leaked 21672 bytes.
+ERROR: Texture with GL ID of 230: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 272: leaked 5132 bytes.
+ERROR: Texture with GL ID of 243: leaked 21672 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 274: leaked 131072 bytes.
+ERROR: Texture with GL ID of 273: leaked 5132 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 275: leaked 2796202 bytes.
+ERROR: Texture with GL ID of 275: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 273: leaked 8520 bytes.
+ERROR: Texture with GL ID of 276: leaked 2796202 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 277: leaked 8520 bytes.
+ERROR: Texture with GL ID of 274: leaked 8520 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 288: leaked 281428 bytes.
+ERROR: Texture with GL ID of 278: leaked 8520 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 289: leaked 27624 bytes.
+ERROR: Texture with GL ID of 289: leaked 281428 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 290: leaked 16700 bytes.
+ERROR: Texture with GL ID of 290: leaked 27624 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 291: leaked 9208 bytes.
+ERROR: Texture with GL ID of 291: leaked 16700 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 292: leaked 16700 bytes.
+ERROR: Texture with GL ID of 292: leaked 9208 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 293: leaked 9208 bytes.
+ERROR: Texture with GL ID of 293: leaked 16700 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 294: leaked 16700 bytes.
+ERROR: Texture with GL ID of 294: leaked 9208 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 295: leaked 21844 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
@@ -502,9 +502,9 @@ ERROR: Texture with GL ID of 298: leaked 21844 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 299: leaked 21844 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 300: leaked 21844 bytes.
+ERROR: Texture with GL ID of 302: leaked 6812 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 303: leaked 6812 bytes.
+ERROR: Texture with GL ID of 303: leaked 28792 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 304: leaked 28792 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
@@ -514,21 +514,17 @@ ERROR: Texture with GL ID of 306: leaked 28792 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 307: leaked 28792 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 308: leaked 28792 bytes.
+ERROR: Texture with GL ID of 308: leaked 11996 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 309: leaked 11996 bytes.
+ERROR: Texture with GL ID of 309: leaked 4156 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 310: leaked 4156 bytes.
+ERROR: Texture with GL ID of 310: leaked 59372 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 311: leaked 59372 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 312: leaked 131072 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 216: leaked 131072 bytes.
+ERROR: Texture with GL ID of 311: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 195: leaked 7010212 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 254: leaked 108676 bytes.
+ERROR: Texture with GL ID of 217: leaked 108676 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 255: leaked 129540 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
@@ -538,47 +534,51 @@ ERROR: Texture with GL ID of 265: leaked 59156 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 266: leaked 19136 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 278: leaked 19136 bytes.
+ERROR: Texture with GL ID of 267: leaked 19136 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 313: leaked 172640 bytes.
+ERROR: Texture with GL ID of 279: leaked 172640 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 314: leaked 153520 bytes.
+ERROR: Texture with GL ID of 312: leaked 153520 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 315: leaked 76736 bytes.
+ERROR: Texture with GL ID of 313: leaked 76736 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 316: leaked 57480 bytes.
+ERROR: Texture with GL ID of 314: leaked 57480 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 317: leaked 38320 bytes.
+ERROR: Texture with GL ID of 315: leaked 38320 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 318: leaked 38320 bytes.
+ERROR: Texture with GL ID of 316: leaked 38320 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 317: leaked 19136 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 318: leaked 19136 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 319: leaked 19136 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 320: leaked 19136 bytes.
+ERROR: Texture with GL ID of 320: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 321: leaked 19136 bytes.
+ERROR: Texture with GL ID of 321: leaked 16700 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 322: leaked 16700 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 323: leaked 16700 bytes.
+ERROR: Texture with GL ID of 323: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 324: leaked 131072 bytes.
+ERROR: Texture with GL ID of 324: leaked 1827548 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 325: leaked 1827548 bytes.
+ERROR: Texture with GL ID of 325: leaked 332668 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 326: leaked 332668 bytes.
+ERROR: Texture with GL ID of 326: leaked 270300 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 327: leaked 270300 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 328: leaked 270300 bytes.
+ERROR: Texture with GL ID of 328: leaked 2060 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 329: leaked 2060 bytes.
+ERROR: Texture with GL ID of 329: leaked 25572 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 330: leaked 25572 bytes.
+ERROR: Texture with GL ID of 330: leaked 349524 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 331: leaked 349524 bytes.
+ERROR: Texture with GL ID of 332: leaked 803080 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 333: leaked 803080 bytes.
+ERROR: Texture with GL ID of 333: leaked 62288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 334: leaked 62288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
@@ -586,19 +586,17 @@ ERROR: Texture with GL ID of 335: leaked 62288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Texture with GL ID of 336: leaked 62288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 337: leaked 62288 bytes.
+ERROR: Texture with GL ID of 337: leaked 59372 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 338: leaked 59372 bytes.
+ERROR: Texture with GL ID of 338: leaked 182280 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 339: leaked 182280 bytes.
+ERROR: Texture with GL ID of 339: leaked 439140 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 340: leaked 439140 bytes.
+ERROR: Texture with GL ID of 340: leaked 27312 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 341: leaked 27312 bytes.
+ERROR: Texture with GL ID of 259: leaked 139648 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 263: leaked 139648 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
-ERROR: Texture with GL ID of 332: leaked 139648 bytes.
+ERROR: Texture with GL ID of 331: leaked 139648 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)
@@ -606,13 +604,13 @@ ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)
-WARNING: 11127 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+WARNING: 11125 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)
-ERROR: 5466 resources still in use at exit (run with --verbose for details).
+ERROR: 5460 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:822)
 ERROR: 2 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
-ERROR: 286 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
-ERROR: 135 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 285 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 140 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
 ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
 ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
