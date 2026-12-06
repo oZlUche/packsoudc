@@ -329,7 +329,10 @@ func open(payload: Dictionary) -> void:
 		_commissions.reported.connect(_on_reported)
 		_commissions.gift_requested.connect(func(fid: StringName): show_gift(fid))     # 389 第七节
 		_commissions.hand_in_requested.connect(func(id: StringName): show_hand_in(id))     # 作者 2026-11-27：交货自己挑
-		_commissions.sub_changed.connect(func(_k: String): _sync_comm_sub())
+		_commissions.sub_changed.connect(func(_k: String):
+			close_guide()
+			_sync_comm_sub()
+			_commission_guide.call_deferred())
 		cm_page.add_child(_commissions)
 		_pages["commissions"] = cm_page
 	# 图鉴页、成就页（091）
@@ -2162,6 +2165,7 @@ func show_tab(p_name: String) -> void:
 	if shown == "tech":
 		_ensure_tech()
 	if _tab != "" and shown != was:
+		close_guide()
 		notice_layer().clear()     # 游戏测试 v4.34：上一页的告示（「买不了：钱不够」）不跟到下一页
 	_expanded_group = p_name if SUB_TABS.has(p_name) else ""
 	_tab = p_name
@@ -2184,7 +2188,23 @@ func show_tab(p_name: String) -> void:
 		_comm_sub_box.get_parent().visible = _expanded_group == "commissions"
 		_sync_comm_sub()
 	_sync_group_arrows()
+	if shown == "commissions" and _commissions != null:
+		_commission_guide.call_deferred()
+	elif shown in ["nursery", "alchemy", "canteen"]:
+		var key := "guide." + shown
+		say_once(StringName(key), UiText.t(key), "camp_facilities")
 	layout.call_deferred()     # 中列换了页，最窄宽度可能变了
+
+
+func _commission_guide() -> void:
+	if page() != "commissions" or not flow.commissions_visible():
+		return
+	match _commissions.sub():
+		"story":
+			say_once(&"guide_commission_story", UiText.t("guide.story"), "commissions")
+		"regular":
+			if not NoticeBoard.posted(flow.meta.commissions).is_empty():
+				say_once(&"guide_commission_regular", UiText.t("guide.regular"), "commissions")
 
 
 ## 164：点左列一个页签。264：页签单选 —— 再点选中的不动（没有「家」了），只把按下态补回来

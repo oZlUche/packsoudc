@@ -28,8 +28,13 @@ static func make(title: String, price: int = 0, ticket: Texture2D = null, has_ti
 
 func _build(title: String, price: int, ticket: Texture2D, has_ticket: bool, is_advanced: bool) -> void:
 	theme_type_variation = UiTheme.BUTTON_PRESET_TAG
+	var ring := StyleBoxFlat.new()
+	ring.draw_center = false
+	ring.border_color = UiTheme.INK
+	ring.set_border_width_all(2)
+	add_theme_stylebox_override("focus", ring)
 	toggle_mode = true
-	focus_mode = Control.FOCUS_NONE
+	focus_mode = Control.FOCUS_NONE if is_advanced and not has_ticket else Control.FOCUS_ALL
 	custom_minimum_size = Vector2(W, H)
 	disabled = is_advanced and not has_ticket
 	var ink := UiTheme.SETUP_TAB_LOCKED_INK if disabled else UiTheme.INK
