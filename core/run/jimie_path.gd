@@ -57,6 +57,7 @@ static func plant(run: RunState) -> int:
 	for key in built:
 		node.content[key] = built[key]
 	EnemyKit.stamp_hp(node.content, run.enemy_hp_mult())     # 320 A1
+	EnemyKit.stamp_stamina(node.content, run.enemy_stamina_mult())     # 454
 	node.content["event"] = String(EVENT)
 	node.content["loss_cost"] = 0
 	node.content[ONLY_KEY] = String(element)

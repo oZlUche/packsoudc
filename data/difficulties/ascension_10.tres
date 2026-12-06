@@ -85,4 +85,6 @@ boss_upgrades = {
 }
 }
 }
+enemy_hp_percent = 100
+enemy_stamina_percent = 100
 countdown_percent = 10
