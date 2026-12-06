@@ -40,7 +40,7 @@ static func run_triggers_from_fields(t: TestCase) -> void:
 	t.eq(a.describe(), "对手被施加中毒时", "对手身上、不认施加者")
 	var r := OnStatusRemoved.new()
 	r.buff_id = &"bleed"
-	t.eq(r.describe(), "你的流血掉光时", "掉光：默认自己")
+	t.eq(r.describe(), "你的流血层数归零时", "层数归零：默认自己")
 	var s := OnStacksAtLeast.new()
 	s.buff_id = &"bleed"
 	s.stacks = 4
@@ -62,7 +62,7 @@ static func run_triggers_from_fields(t: TestCase) -> void:
 	t.eq(low.describe(), "你的生命低于 30% 时", "资源低于")
 	low.full = true
 	low.direction = OnResourceBelow.Direction.ABOVE
-	t.eq(low.describe(), "你的生命回满时", "回满")
+	t.eq(low.describe(), "你的生命达到上限时", "达到上限")
 	var f := OnItemFired.new()
 	t.eq(f.describe(), "你的其他道具出手时", "出手：默认自己这边的其他道具")
 	f.same_side = false

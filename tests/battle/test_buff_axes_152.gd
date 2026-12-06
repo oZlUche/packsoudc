@@ -68,7 +68,7 @@ static func run_content(t: TestCase) -> void:
 		t.eq(rage.axis_stacks_per(StatAxes.DAMAGE_DEALT), 5, "五层强攻")
 		t.eq(rage.axis_stacks_per(StatAxes.ATTACK_SPEED), 5, "五层加速")
 		var text := Glossary.strip_bbcode(Glossary.describe_buff(rage))
-		t.check(text.contains("造成的伤害 +15%") and text.contains("攻速 +15%") and text.contains("持续 10 秒"), "词条：%s" % text)
+		t.check(text.contains("造成的伤害 +15%") and text.contains("急速 +15%") and text.contains("持续 10 秒"), "词条：%s" % text)
 	var mark := BuffDef.new()
 	mark.id = &"t_mark"
 	mark.axes.append(BuffAxis.make(StatAxes.BLOCK, -3))
@@ -142,7 +142,7 @@ static func frame_editor(t: TestCase, root: Window) -> void:
 	d.axes.append(BuffAxis.make(StatAxes.ATTACK_SPEED, 1))
 	ed._rebuild_form()
 	ed._refresh()
-	t.check(ed.summary_text().contains("造成的伤害 +3%") and ed.summary_text().contains("攻速 +3%"), "摘要：%s" % ed.summary_text())
+	t.check(ed.summary_text().contains("造成的伤害 +3%") and ed.summary_text().contains("急速 +3%"), "摘要：%s" % ed.summary_text())
 	t.check(ed._json.text.contains("\"axes\"") and ed._json.text.contains("attack_speed"), "JSON 预览写着 axes")
 	t.check(ed._validate().ok(), "导入器放行")
 	var labels := _texts(ed._form_host)
@@ -152,7 +152,7 @@ static func frame_editor(t: TestCase, root: Window) -> void:
 		if String(s).begins_with("强攻 / 虚弱"):
 			picked = true
 	t.check(picked, "轴字段是下拉，显示正名 / 反名")
-	t.check(BuffAxis.make(StatAxes.ATTACK_SPEED, 1).editor_hint().contains("攻速"), "灰字：%s" % BuffAxis.make(StatAxes.ATTACK_SPEED, 1).editor_hint())
+	t.check(BuffAxis.make(StatAxes.ATTACK_SPEED, 1).editor_hint().contains("急速"), "灰字：%s" % BuffAxis.make(StatAxes.ATTACK_SPEED, 1).editor_hint())
 	t.eq(PropertyForm.axis_label("block"), "加固 / 破绽 (block)", "下拉的显示名")
 	ed.queue_free()
 	UiText.lang = before

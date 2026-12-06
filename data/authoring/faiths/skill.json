@@ -61,7 +61,7 @@
       "type": "skill_momentum"
     }
   ],
-  "core_line": "连击：攻击一次叠 1 层，每层急速 +1%；有一次攻击因为耐力不够没打出来，清零",
+  "core_line": "连击：每攻击一次获得 1 层，每层急速 +1%；有一次攻击因耐力不足未能出手，连击清零",
   "core_lines": {
     "en": "Combo: each attack builds one stack, +1% Haste per stack; an attack that fails for lack of Stamina resets it"
   }
