@@ -27,7 +27,7 @@ func run() -> void:
 		var host := HoverTip.new()
 		host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		bg.add_child(host)
-		host.show_item(ItemTooltip.describe_full(inst), Vector2(20 + (i % 2) * 470, 20 + (i / 2) * 470), Rect2(), def)
+		host.show_item(ItemTooltip.describe_full(inst), Vector2(20 + (i % 2) * 470, 20 + floori(i / 2.0) * 470), Rect2(), def)
 		host.set_process(false)
 		var acts: Array = [ItemActions.make(&"quick", UiText.t("act.drop"), none, true), ItemActions.lock(inst, board)]
 		if FoodModule.is_edible(def):
