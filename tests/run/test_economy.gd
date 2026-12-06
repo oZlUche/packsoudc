@@ -276,7 +276,6 @@ static func run_events(t: TestCase) -> void:
 			s.board.remove(cheapest.uid)
 			bag.try_add(cheapest, true)
 			s.sync()
-			s.toggle_my_coins()
 			t.check(s.deal(), "买最便宜的那件")
 			t.eq(wallet.balance, cash - price, "钱包扣了售价")
 		s.leave()

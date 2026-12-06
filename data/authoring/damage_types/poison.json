@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Toxin"
   },
-  "description": "持续伤害，无视护甲，不招致反应。",
+  "description": "类型乘区：烈毒 / 稀释。格挡、庇护都不减它，也无视护甲，直接造成生命损失；剧毒让目标受到的毒素伤害更多。中毒每秒跳的就是毒素伤害。只是伤害，不附带元素（【中毒】要另外施加）。",
   "descriptions": {
-    "en": "Damage over time; ignores armor, provokes nothing."
+    "en": "Type multiplier: Venom / Diluted. Block and Aegis don't reduce it, and it ignores Armor, going straight to Health; Virulent Poison makes the target take more of it. Poison ticks deal Toxin damage. Damage only: it applies no element (Poison is applied separately)."
   },
   "armor_absorbable": false,
   "provokes": false

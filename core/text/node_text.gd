@@ -33,6 +33,7 @@ const KIND_LABELS := {
 	&"search_grove": "林地",
 	&"search_remains": "遗骸",
 	&"search_runes": "符文堆",
+	&"search_resource": "资源点",     # 456
 }
 
 

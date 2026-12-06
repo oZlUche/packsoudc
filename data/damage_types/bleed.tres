@@ -9,9 +9,9 @@ display_name = "流血"
 display_names = {
 "en": "Bleed"
 }
-description = "持续伤害：无视护甲、格挡与一切增减，不招致反应。"
+description = "流血每秒跳的伤害：不受任何增减影响，无视护甲、格挡与庇护。"
 descriptions = {
-"en": "Damage over time: ignores armor, block and every modifier, provokes nothing."
+"en": "What Bleed deals every second: no modifier applies, and it ignores Armor, Block and Aegis."
 }
 armor_absorbable = false
 provokes = false
