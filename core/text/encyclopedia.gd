@@ -87,6 +87,8 @@ func _add(id: String, title: String, group: String, text: String, related: Array
 func _generate_terms() -> void:
 	for name in Glossary.TERMS:
 		_add("term:" + String(name), Glossary.term_name(String(name)), "term", Glossary.term_text(String(name)))     # 221 F4：页 id 用中文键，标题按语言
+	for id in CardTerms.MECHANICS:     # 作者 12-05：神的机制词（怒气、连击、白昼……）效果牌上能开说明，百科也有一页
+		_add(CardTerms.MECH_PREFIX + String(id), CardTerms.mechanic_name(String(id)), "term", CardTerms.mechanic_text(String(id)))
 	for t in TagRegistry.ids():
 		var tag := StringName(String(t))
 		if TagRegistry.is_internal(tag) or FaithTags.id_of_tag(tag) != &"":
