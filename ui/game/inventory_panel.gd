@@ -311,6 +311,8 @@ func board_actions(uid: int) -> Array:
 
 ## 2026-10-22（作者）：哪些能给「不参战」—— 会参与战斗的那几件（有战斗定义：武器、护甲、会出手的器官）。
 static func can_bench(inst: ItemInstance) -> bool:
+	if inst != null and inst.def != null and inst.def.eat_steps > 0:
+		return false     # 458：食物吃了才算，带着不参战，没有「不参战」可标
 	return inst != null and inst.def != null and inst.def.combat != null and not inst.is_pinned()     # 255：随身之物不能标
 
 
