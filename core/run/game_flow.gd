@@ -2355,9 +2355,6 @@ func _reopen_entry() -> Dictionary:
 		return {"screen": Screen.EVENT, "node": here, "rest": true}     # 作者 10-22：「先回地图」的点，点节点 / 放大镜就再弹
 	if exit_here and not exit_closed:
 		return {"screen": Screen.EVENT, "node": here, "rest": true}     # 作者 11-21：没撤的撤离点，只要没关就能再打开
-	var safe := SafeModule.of(run)
-	if here != null and NodeEvents.effective_type(here) == &"safe" and safe != null and safe.is_open():
-		return {"screen": Screen.SAFE, "node": here}     # 092：站在没锁的保险箱上随时能再开
 	if ChestPlacer.waiting(here):
 		return {"screen": Screen.CHEST, "node": here}     # 154：没开锁的宝箱，站着随时能再开（404：精英留下的也算）
 	var altar := AltarModule.of(run)
