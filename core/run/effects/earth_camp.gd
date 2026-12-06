@@ -21,7 +21,7 @@ func blocked_reason(run: RunState) -> String:
 
 func apply(run: RunState) -> void:
 	var node := run.current_node()
-	for k in ["used_rest", "used_altar", "used_forge", "revisit_event"]:
+	for k in ["used_rest", "used_altar", "used_forge", "used_fletch", "revisit_event"]:
 		node.content.erase(k)
 	run.events.retype(node, &"rest")
 	run.events.handle(node)
