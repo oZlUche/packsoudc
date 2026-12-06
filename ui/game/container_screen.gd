@@ -120,7 +120,7 @@ func open(payload: Dictionary) -> void:
 	# 084：容器里双击 → 试着放进背包（没空间就到地上）；没亮的不动。
 	# 玩家自己的东西放回容器不会变成「未知」：LootView 把绑定之后才出现的都当亮过
 	_loot.item_double_clicked.connect(func(_v: ContainerView, uid: int): quick_take(uid))
-	_tip_double(_loot, "act.take")     # 230
+	_loot.actions_for = _loot_actions
 	_tip.can_show = func(_v: ContainerView, uid: int) -> bool: return not _loot.is_locked(uid)     # 没亮的不说是什么
 	# 没亮的只能在容器里挪位（换「下一个」是谁），拖出去要等亮了 —— 作者定的。
 	# 只锁容器里没亮的那几件：自己棋盘上的包与道具随便挪（084 修：原来按 is_revealed 判，把玩家自己的东西也卡住了）
@@ -434,6 +434,13 @@ func _refresh() -> void:
 	_sync_pickup_fuse()
 
 
+func _loot_actions(uid: int) -> Array:
+	var actions := [ItemActions.make(&"quick", UiText.t("act.take"), func(): _loot.item_double_clicked.emit(_loot, uid))]
+	if _loot.pickup_fuse.has(uid) and HoverTip.open_codex.is_valid():
+		actions.append(ItemActions.make(&"crafting_help", UiText.t("guide.crafting_page"), HoverTip.open_codex.bind("crafting")))
+	return actions
+
+
 ## 报告 428 第 3 条（作者 12-03 选 A）：容器里已经亮出来的、拾取后能和背包棋盘上某件合成的 —— 右上角淡色小锤，悬浮窗写「拾取后可与 X 合成」。
 ## 没亮的不扫（不泄露）；首次合成教学（[InventoryPanel]）照旧等真拾取了才说
 func _sync_pickup_fuse() -> void:
@@ -454,6 +461,12 @@ func _sync_pickup_fuse() -> void:
 					out[it.uid] = UiText.t("fuse.pickup_hint") % Names.of_item(b)
 					break
 	_loot.pickup_fuse = out
+	if out.is_empty():
+		close_guide()
+		return
+	if _inv != null and _inv._fuse_hint_due() and not _drag.is_dragging():
+		var uid := int(out.keys()[0])
+		say_once(&"guide_pickup_fuse", UiText.t("guide.material") % [Names.of_item(_container.get_item(uid)), out[uid]], "crafting")
 
 
 ## 拾取后能合的那几件（uid → 悬浮那一行；测试看）

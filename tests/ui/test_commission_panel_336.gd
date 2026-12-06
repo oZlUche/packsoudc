@@ -26,6 +26,8 @@ static func frame_commission_tab(t: TestCase, root: Window) -> void:
 	var s: Control = W178._screen(f, root)
 	t.check((s._tab_btns as Dictionary).has("commissions"), "有「委托」页签")
 	s.show_tab("commissions")
+	s._commission_guide()
+	t.eq(f.meta.flag(&"guide_commission_story"), 1, "剧情委托首次打开标记说明")
 	var p = s.commission_panel()
 	t.not_null(p, "委托页建好了")
 	if p == null:

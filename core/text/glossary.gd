@@ -495,8 +495,10 @@ static func _self_damage_text(rule: AbilityRule, n: int) -> String:
 	if d == null or d.target != CombatEffect.Target.SELF or not d.per_stack or d.percent_of != &"":
 		return ""
 	var secs := (rule.cadence as CooldownCadence).seconds
-	var key := "gloss.self_damage_per_sec" if is_equal_approx(secs, 1.0) else "gloss.self_damage_every"
-	return UiText.t(key).format({"s": TextTemplate.num(secs), "n": TextTemplate.num(d.amount * n), "t": damage_type_name(d.damage_type)})
+	var each := "per_sec" if is_equal_approx(secs, 1.0) else "every"
+	# 作者 12-06：写出每层的基础伤害 —— 1 层（战斗外）「每层每秒受到 1 点」，N 层「每秒受到 N 点（每层 1 点）」
+	var key := "gloss.self_damage_%s_%s" % [each, "stacked" if n > 1 else "per_stack"]
+	return UiText.t(key).format({"s": TextTemplate.num(secs), "n": TextTemplate.num(d.amount * n), "b": TextTemplate.num(d.amount), "t": damage_type_name(d.damage_type)})
 
 
 ## 时间那一行：[param time_left] ≥ 0（战斗里，回放时刻）写「还剩 N 秒」；< 0 写定义里的时长；永续的没有
@@ -513,6 +515,9 @@ static func buff_time_line(def: BuffDef, time_left: float = -1.0) -> String:
 ## 效果段（BBCode）：效果行 + 时间行，数值上色；[param marked] 时同时标关键词（菌血句里的「中毒」）与伤害色
 static func buff_body(def: BuffDef, stacks: int = 1, time_left: float = -1.0) -> String:
 	var lines := buff_effect_lines(def, stacks)
+	var desc := Names.description_of(def).strip_edges() if def != null else ""
+	if desc != "":
+		lines.push_front(desc)     # 作者 12-06：说明在效果前面
 	var time := buff_time_line(def, time_left)
 	if time != "":
 		lines.append(time)

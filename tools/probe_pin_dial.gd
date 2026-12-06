@@ -36,7 +36,10 @@ func tick(_d: float) -> bool:
 	_f += 1
 	for h in _tips:
 		var w: HoverTip.TipWindow = h.windows()[0]
-		w.dwell = HoverTip.PIN_DELAY_SEC + HoverTip.PIN_SEC * 0.62
+		if OS.get_environment("DIAL_PINNED") != "":
+			w.pinned = true
+		else:
+			w.dwell = HoverTip.PIN_DELAY_SEC + HoverTip.PIN_SEC * 0.62
 		w.queue_redraw()
 	if _f == 10:
 		root.get_viewport().get_texture().get_image().save_png(_out)

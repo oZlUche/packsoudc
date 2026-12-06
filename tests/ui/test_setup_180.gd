@@ -118,6 +118,7 @@ static func frame_difficulty_and_memory(t: TestCase, root: Window) -> void:
 	setup.show_page(2)
 	var ladder := flow.available_difficulties()
 	t.check(ladder.size() >= 2, "解锁后至少两档")
+	t.eq(flow.meta.flag(&"guide_challenge_seen"), 1, "可选进阶的地图页触发首次挑战说明")
 	t.eq(setup._diff_block.flipper.label.text, "", "首局默认 0 级：空白卡（补四「全空更好」）")
 	t.eq(setup._diff_block.flipper.label.get_theme_font_size("font_size"), UiTheme.sz(72), "数字 72 号（258：按字号档）")
 	t.eq(setup._diff_block.counter.theme_type_variation, UiTheme.PANEL_FLIP_COUNTER, "翻页计数器牌面")
