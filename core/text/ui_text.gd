@@ -650,7 +650,7 @@ const TEXT := {
 	"axis.what_fire_damage": {"zh": "造成的火焰伤害", "en": "Fire damage dealt"},
 	"axis.what_physical_damage": {"zh": "造成的物理伤害", "en": "Physical damage dealt"},
 	"axis.what_ice_damage": {"zh": "造成的冰霜伤害", "en": "Ice damage dealt"},
-	"axis.what_lightning_damage": {"zh": "造成的闪电伤害", "en": "Lightning damage dealt"},
+	"axis.what_lightning_damage": {"zh": "造成的雷电伤害", "en": "Lightning damage dealt"},
 	"axis.what_poison_damage": {"zh": "造成的毒素伤害", "en": "Poison damage dealt"},
 	"axis.what_block": {"zh": "格挡", "en": "Block"},
 	"axis.what_max_hp": {"zh": "生命上限", "en": "Max health"},

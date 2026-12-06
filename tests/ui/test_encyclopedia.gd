@@ -63,6 +63,20 @@ static func run_pages(t: TestCase) -> void:
 	t.eq(book.page_for("合成"), "crafting", "「合成」先跳机制页（压过同名词条）")
 
 
+static func run_damage_groups_460(t: TestCase) -> void:
+	t.begin("460 · 伤害词条：生效方式一组（直接 / 持续 / 固定），伤害类型一组按 真实 → 物理 → 火焰 → 冰霜 → 雷电 → 毒素 排")
+	var book := _book()
+	var groups := {}
+	for cat in book.toc():
+		for g in cat["groups"]:
+			groups[String(g["group"])] = g["ids"]
+	t.eq(Array(groups.get("route", [])).slice(0, 3), ["term:直接伤害", "term:持续伤害", "term:固定伤害"], "生效方式三页")
+	t.eq(Array(groups.get("dtype", [])).slice(0, 6), ["term:真实伤害", "dtype:physical", "dtype:fire", "dtype:ice", "dtype:lightning", "dtype:poison"], "伤害类型的先后")
+	t.eq(DamageTypes.name_of(DamageTypes.LIGHTNING, "zh"), "雷电", "闪电改叫雷电")
+	t.check(Glossary.strip_bbcode(book.render("term:固定伤害", {})).contains("真实伤害"), "固定伤害那页链到真实伤害")
+	t.check(not DamageTypes.describe(DamageTypes.PHYSICAL, "zh").contains("招致反应"), "物理的说明不再写旧的「招致反应」")
+
+
 static func run_recipe_notes(t: TestCase) -> void:
 	t.begin("140 · 百科「合成」页列出全部配方，带作者写的 note；图鉴没点亮的遮名字、不写 note；别的页不列")
 	var db := ItemDatabase.new()
