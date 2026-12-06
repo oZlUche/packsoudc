@@ -78,5 +78,7 @@
   "no_paid_extract": true,
   "boss_hp_percent": 25,
   "boss_speed_percent": 20,
+  "enemy_hp_percent": 70,
+  "enemy_stamina_percent": 70,
   "countdown_percent": 10
 }

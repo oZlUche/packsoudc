@@ -1312,6 +1312,13 @@ func enemy_hp_mult() -> float:
 	return difficulty.enemy_hp_mult()
 
 
+## 454：这一局敌人的耐力倍率（有档案的章不吃）
+func enemy_stamina_mult() -> float:
+	if difficulty == null or (chapter != null and chapter.profile != &""):
+		return 1.0
+	return difficulty.enemy_stamina_mult()
+
+
 ## 360 A6：首领（核心点）的生命倍率与速度倍率（有档案的章不吃）
 func boss_hp_mult() -> float:
 	if difficulty == null or (chapter != null and chapter.profile != &""):
@@ -1328,15 +1335,27 @@ func boss_speed_mult() -> float:
 ## 图上已经放好的敌人都写上倍率（开局一次；之后现造的由 [NodeEvents] 写）。核心点再乘首领的（360 A6）
 func stamp_enemy_hp() -> void:
 	var k := enemy_hp_mult()
+	var st := enemy_stamina_mult()
 	if map == null:
 		return
 	for id in map.node_ids():
 		var n := map.get_node(id)
+		EnemyKit.stamp_stamina(n.content, st)     # 454
 		if n.type == &"core":
 			EnemyKit.stamp_hp(n.content, k * boss_hp_mult())
 			EnemyKit.stamp_speed(n.content, boss_speed_mult())
 		elif k != 1.0:
 			EnemyKit.stamp_hp(n.content, k)
+
+
+## 456（作者 12-06 卡片 A）：保险箱节点类型删了（托付在撤离点上）—— 老档图上的保险箱点读进来改成岔路，托付出去的东西照旧算带出
+static func _drop_safe_nodes(graph: MapGraph) -> void:
+	if graph == null:
+		return
+	for id in graph.node_ids():
+		var n := graph.get_node(id)
+		if String(n.type) == "safe":
+			n.type = &"junction"
 
 
 ## 456：资源点能不能自己选（出征那一刻）
@@ -1384,6 +1403,7 @@ func _wire_events() -> void:
 	events.boss_ticket = chapter.boss_ticket if chapter != null else &""     # 285
 	events.difficulty_def = difficulty
 	events.enemy_hp_mult = enemy_hp_mult()
+	events.enemy_stamina_mult = enemy_stamina_mult()     # 454
 	events.boss_hp_mult = boss_hp_mult()     # 360 A6
 	events.boss_speed_mult = boss_speed_mult()
 	events.gear_difficulty = difficulty if chapter == null or chapter.profile == &"" else null     # 360 第二批：现造的敌人配装
@@ -1745,6 +1765,7 @@ static func from_dict(
 	s.sets = p_sets
 	s._resolve_rules()
 	s.map = MapGraph.from_dict(d.get("map", {}))
+	_drop_safe_nodes(s.map)     # 456：保险箱点删了，老档里的改成岔路
 	if int(d.get("battle_scale", 0)) < BATTLE_SCALE:
 		_rescale_battle_numbers(s.map)
 	_reserve_shop_uids(s.map)     # 290：开过的店，棋盘上的道具存在节点里 —— 之后新建的 uid 别和它们撞号

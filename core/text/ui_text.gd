@@ -310,7 +310,6 @@ const TEXT := {
 	"node.label.junction": {"zh": "岔路", "en": "Fork"},
 	"node.label.core": {"zh": "核心", "en": "Core"},
 	"node.label.spawn": {"zh": "出生点", "en": "Starting point"},
-	"node.label.safe": {"zh": "保险箱", "en": "Safe"},
 	"node.label.chest": {"zh": "宝箱", "en": "Chest"},
 	"node.label.search_mine": {"zh": "矿脉", "en": "Mine"},
 	"node.label.search_grove": {"zh": "林地", "en": "Grove"},
@@ -329,7 +328,6 @@ const TEXT := {
 	"node.short.extract": {"zh": "撤离", "en": "Extract"},
 	"node.short.core": {"zh": "核心", "en": "Core"},
 	"node.short.spawn": {"zh": "出生", "en": "Start"},
-	"node.short.safe": {"zh": "保险箱", "en": "Safe"},
 	"node.short.chest": {"zh": "宝箱", "en": "Chest"},
 	"node.short.search_mine": {"zh": "矿脉", "en": "Mine"},
 	"node.short.search_grove": {"zh": "林地", "en": "Grove"},
@@ -348,7 +346,6 @@ const TEXT := {
 	"node.hint.junction": {"zh": "几条路在这里交汇。", "en": "Several paths meet here."},
 	"node.hint.core": {"zh": "这张图的核心，最强的守卫在这里。", "en": "The heart of this map. Its strongest guard waits here."},
 	"node.hint.spawn": {"zh": "从这里进图。挑一个入口，这一局就从它开始走。", "en": "Your way in. Pick an entrance and the run starts there."},
-	"node.hint.safe": {"zh": "保险箱：放进去的东西就算带出去了。", "en": "Safe: whatever you put inside counts as carried out."},
 	"node.hint.chest": {"zh": "上锁的宝箱，长按开锁。", "en": "A locked chest. Hold to pick the lock."},
 	"node.hint.search_mine": {"zh": "这里的矿脉还没挖净，翻出来的多半是矿石和金属。", "en": "This vein isn't worked out yet. Most of what you dig up is ore and metal."},
 	"node.hint.search_grove": {"zh": "一片没人打理的林地，翻出来的多半是木料、草药和兽材。", "en": "An untended grove. Most of what you find is wood, herbs and beast parts."},
@@ -372,7 +369,6 @@ const TEXT := {
 	"node.tip.extract": {"zh": "撤离点：站上去按「撤离」结束这一局。", "en": "Extraction point: step on it and press Extract to end the run."},
 	"node.tip.random": {"zh": "{c:dim}看不透的地方，踩上去才知道是什么。{/c}", "en": "{c:dim}You can't tell what's here. Step on it to find out.{/c}"},
 	"node.tip.spawn": {"zh": "出发的地方。", "en": "Where you set out."},
-	"node.tip.safe": {"zh": "保险箱：把背包里的东西放进去就算带出去了 —— 就算行动失败也带得出。关上（或走开）就送回基地，不能再改。", "en": "Safe: anything you put in from your Pack counts as carried out, even if the run fails. Close it (or walk away) and it's sent home; no more changes."},
 	"node.tip.chest": {"zh": "上锁的宝箱：长按开锁，越好的箱子越费时。", "en": "Locked chest: hold to pick the lock. Better chests take longer."},
 	"node.tip.other": {"zh": "{node_type}", "en": "{node_type}"},
 	"node.advanced_search": {"zh": "进阶搜索点", "en": "Advanced search spot"},
@@ -1146,6 +1142,8 @@ const TEXT := {
 	"diff.locked": {"zh": "通关一次后开放", "en": "Unlocks once you've cleared it"},
 	# ui/game/challenge_scroll.gd
 	"diff.level_zero": {"zh": "〇", "en": "0"},
+	"diff.affix_hp": {"zh": "+%d%% 敌人生命", "en": "+%d%% Enemy Life"},
+	"diff.affix_stamina": {"zh": "+%d%% 敌人耐力", "en": "+%d%% Enemy Stamina"},
 	# —— 221 F1：log ——
 	# core/run/run_hooks.gd
 	"log.no_skill": {"zh": "没有技能", "en": "No skill"},
