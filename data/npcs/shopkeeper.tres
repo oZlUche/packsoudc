@@ -135,9 +135,9 @@ texts = {
 script = ExtResource("1_a6um5")
 id = &"short_his_1"
 kind = &"short_his"
-text = "好东西，可我的钱袋没装这么满啊"
+text = "好东西，可我没那么多钱啊"
 texts = {
-"en": "Fine goods, but my purse isn't that fat."
+"en": "Fine goods, but I don't have that much coin."
 }
 
 [sub_resource type="Resource" id="Resource_pia8d"]

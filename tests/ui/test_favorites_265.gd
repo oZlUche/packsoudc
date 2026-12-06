@@ -1,4 +1,4 @@
-## 265（作者 2026-10-29 16:43；丝带定稿 17:20）：道具收藏 —— 按种类存局外、存读往返；悬浮窗右上角丝带就是按钮（点一下切、按钮排里没有「收藏」）；
+## 265（作者 2026-10-29 16:43；丝带定稿 17:20）：道具收藏 —— 按种类存局外、存读往返；悬浮窗右上角丝带就是按钮（点一下切）；作者 12-05：按钮排末尾再加一颗【收藏】，和丝带同时存在；
 ## 收藏了的道具右上角一枚星（和随身之物小钉同角时往左让）；铁匠铺材料格也有种类窗；一键出售 / 出售同类跳过收藏；仓库「只看收藏」、图鉴「收藏」档
 extends RefCounted
 
@@ -64,7 +64,7 @@ static func run_sell_skips_favorites(t: TestCase) -> void:
 
 
 static func frame_tip_ribbon(t: TestCase, root: Window) -> void:
-	t.begin("265 · 悬浮窗右上角丝带：没收藏短而暗、点一下拉下来变亮带星、按钮排里没有「收藏」；名字行让出 48；角标画在右上，和小钉同角时往左让；钉子不画了")
+	t.begin("265 · 悬浮窗右上角丝带：没收藏短而暗、点一下拉下来变亮带星、按钮排末尾【收藏】和丝带同一件事；名字行让出 48；角标画在右上，和小钉同角时往左让；钉子不画了")
 	var db := _db()
 	var m := MetaState.new(GameFlow.load_meta_rules())
 	var host := Control.new()
@@ -94,7 +94,8 @@ static func frame_tip_ribbon(t: TestCase, root: Window) -> void:
 	t.eq(tip.fav_state(), 0, "没收藏")
 	t.check(w.fav_len == HoverTip.FAV_LEN_OFF and w.fav_dim == 1.0 and w.fav_star_k == 0.0, "丝带收着 15、压暗、没星")
 	t.eq(w.head.custom_minimum_size.x, w.full_width - HoverTip.FAV_MARGIN, "名字行右边让 48")
-	t.eq(tip.action_rows(), [["lock", "sell_same"]], "按钮排里没有「收藏」")
+	t.eq(tip.action_rows(), [["lock", "sell_same"], ["favorite"]], "作者 12-05：按钮排末尾一颗【收藏】")
+	t.eq(tip.action_buttons()[2].action.label, UiText.t("act.favorite"), "没收藏：写「收藏」")
 	t.check(tip.action_buttons()[1].action.enabled, "没收藏：出售同类亮着")
 	var hit := w.fav_rect()
 	t.check(hit.size.x == 44.0 and hit.size.y >= 24.0 and is_equal_approx(hit.position.x, w.size.x - 58.0), "点击区 44 宽、至少 24 高、在铜杆下（%s）" % hit)
@@ -115,8 +116,16 @@ static func frame_tip_ribbon(t: TestCase, root: Window) -> void:
 	t.check(not r.intersects(ItemPainter.lock_rect(sword, 0, Vector2.ZERO, InventoryView.CELL)), "锁（左上）+ 星（右上）不重叠")
 	var beside := ItemPainter.favorite_rect(sword.def, 0, Vector2.ZERO, InventoryView.CELL, true)
 	t.eq(beside.position.x, r.position.x - ItemPainter.LOCK_SIDE - 2.0, "有小钉：往左让一个角标宽 + 2")
+	t.eq(tip.action_buttons()[2].action.label, UiText.t("act.unfavorite"), "收藏了：按钮换成「取消收藏」")
 	tip.click_fav()
 	t.check(not m.is_favorite(&"longsword") and tip.fav_state() == 0, "再点：取消")
+	tip._on_action(tip.action_buttons()[2].action)
+	t.check(m.is_favorite(&"longsword") and tip.fav_state() == 1, "点【收藏】按钮 = 点丝带：收藏了、丝带亮")
+	t.check(tip.is_pinned() and tip.is_showing(), "点按钮后窗还钉着")
+	t.eq(tip.action_buttons()[2].action.label, UiText.t("act.unfavorite"), "按钮换成「取消收藏」")
+	t.check(not tip.action_buttons()[1].action.enabled, "出售同类跟着灰")
+	tip._on_action(tip.action_buttons()[2].action)
+	t.check(not m.is_favorite(&"longsword") and tip.fav_state() == 0, "再点按钮：取消收藏")
 	t.eq(ItemPainter.favorite_rect(sword.def, 0, Vector2.ZERO, InventoryView.CELL), Rect2(), "没收藏不画星")
 	tip.show_text("地图点", Vector2(100, 100))
 	tip.hide_tip()
@@ -127,7 +136,7 @@ static func frame_tip_ribbon(t: TestCase, root: Window) -> void:
 
 
 static func frame_material_slot(t: TestCase, root: Window) -> void:
-	t.begin("265 §2.4 · 铁匠铺材料格：停上去出这一种的道具窗（有丝带、没有按钮），点丝带收藏，格子图右上角画星")
+	t.begin("265 §2.4 · 铁匠铺材料格：停上去出这一种的道具窗（有丝带、只有【收藏】按钮），点丝带收藏，格子图右上角画星")
 	var db := _db()
 	var m := MetaState.new(GameFlow.load_meta_rules())
 	ItemFavorites.attach(m)
@@ -144,9 +153,10 @@ static func frame_material_slot(t: TestCase, root: Window) -> void:
 	slot.hover()
 	t.check(tip.is_showing() and tip.text().contains(Names.of(slot.def)), "出了木板的窗")
 	t.eq(tip.fav_state(), 0, "有丝带、没收藏")
-	t.eq(tip.action_buttons().size(), 0, "没有按钮")
+	t.eq(tip.action_rows(), [["favorite"]], "作者 12-05：只有一颗【收藏】")
 	tip.click_fav()
 	t.check(m.is_favorite(&"hardwood_plank"), "收藏了木板")
+	t.eq(tip.action_buttons()[0].action.label, UiText.t("act.unfavorite"), "点丝带后按钮换成「取消收藏」")
 	slot.unhover()
 	t.check(not tip.is_showing(), "离开就收（没钉住）")
 	host.free()

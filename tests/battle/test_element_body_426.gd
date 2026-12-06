@@ -113,8 +113,8 @@ static func run_compile_and_codec(t: TestCase) -> void:
 	t.eq(lines.size(), 1, "特殊能力签多一条")
 	if lines.size() == 1:
 		t.check(lines[0].contains("冰霜之躯") and lines[0].contains("1.5"), "写名字和倍率：%s" % lines[0])
-	t.eq(StatsStrip.element_body_line(&"fire", 1.5), "【火焰之躯】：始终带火元素（只引发反应），免疫火焰伤害，受到冰霜、闪电、毒素伤害 ×1.5", "火焰之躯那一行")
-	t.eq(StatsStrip.element_body_line(&"poison", 1.5), "【毒素之躯】：始终带毒元素（只引发反应），免疫毒素伤害，受到火焰、冰霜、闪电伤害 ×1.5", "毒素之躯那一行")
+	t.eq(StatsStrip.element_body_line(&"fire", 1.5), "【火焰之躯】：始终带火元素（只引发反应），免疫火焰伤害，受到冰霜、雷电、毒素伤害 ×1.5", "火焰之躯那一行")
+	t.eq(StatsStrip.element_body_line(&"poison", 1.5), "【毒素之躯】：始终带毒元素（只引发反应），免疫毒素伤害，受到火焰、冰霜、雷电伤害 ×1.5", "毒素之躯那一行")
 	var def := EnemyDef.new()
 	t.eq(def.element_body, &"", "敌人默认没有")
 	t.eq(def.element_body_taken, 1.5, "默认倍率 1.5")

@@ -316,6 +316,7 @@ const TEXT := {
 	"node.label.search_grove": {"zh": "林地", "en": "Grove"},
 	"node.label.search_remains": {"zh": "遗骸", "en": "Remains"},
 	"node.label.search_runes": {"zh": "符文堆", "en": "Rune Pile"},
+	"node.label.search_resource": {"zh": "资源点", "en": "Resource Spot"},
 	"node.label.unknown": {"zh": "未知", "en": "Unknown"},
 	# ui/map/map_node_style.gd：图例短名
 	"node.short.battle": {"zh": "战斗", "en": "Battle"},
@@ -334,6 +335,7 @@ const TEXT := {
 	"node.short.search_grove": {"zh": "林地", "en": "Grove"},
 	"node.short.search_remains": {"zh": "遗骸", "en": "Remains"},
 	"node.short.search_runes": {"zh": "符文堆", "en": "Rune Pile"},
+	"node.short.search_resource": {"zh": "资源点", "en": "Resources"},
 	# core/map/map_node_types.gd：挑出生点时的一句说明
 	"node.hint.battle": {"zh": "有人守着，过去就得打一场。", "en": "Someone guards this place. Go there and you'll have to fight."},
 	"node.hint.elite": {"zh": "守着这里的是狠角色，打赢了收获也大。", "en": "Something tough guards this place. Win, and the haul is bigger."},
@@ -352,6 +354,9 @@ const TEXT := {
 	"node.hint.search_grove": {"zh": "一片没人打理的林地，翻出来的多半是木料、草药和兽材。", "en": "An untended grove. Most of what you find is wood, herbs and beast parts."},
 	"node.hint.search_remains": {"zh": "断柱和碎石底下压着前人留下的东西，翻出来的多半是工艺材料。", "en": "Broken pillars with old leavings beneath. Most of what you find is crafted material."},
 	"node.hint.search_runes": {"zh": "几块立着的符文石，附近翻出来的多半是魔晶和魔法材料。", "en": "A few standing rune stones. Most of what turns up nearby is crystal and magic material."},
+	"node.hint.search_resource": {"zh": "能翻出材料的地方，进去以后选这一次搜哪一种：%s。", "en": "A spot rich in materials. Inside, choose what to dig for each time: %s."},
+	"node.search_kind_option": {"zh": "搜%s", "en": "Search %s"},
+	"node.kind_sep": {"zh": "、", "en": ", "},
 	"node.hint.produce": {"zh": "这一带多翻出【%s】。", "en": "This area turns up more %s."},
 	# core/run/node_tooltip.gd：节点浮窗的内置模板（BBCode + 占位符，见 docs/text-placeholders.md）
 	"node.tip.unknown_enemy": {"zh": "{c:danger}敌情不明{/c}", "en": "{c:danger}Unknown foe{/c}"},
@@ -650,7 +655,7 @@ const TEXT := {
 	"axis.what_fire_damage": {"zh": "造成的火焰伤害", "en": "Fire damage dealt"},
 	"axis.what_physical_damage": {"zh": "造成的物理伤害", "en": "Physical damage dealt"},
 	"axis.what_ice_damage": {"zh": "造成的冰霜伤害", "en": "Ice damage dealt"},
-	"axis.what_lightning_damage": {"zh": "造成的闪电伤害", "en": "Lightning damage dealt"},
+	"axis.what_lightning_damage": {"zh": "造成的雷电伤害", "en": "Lightning damage dealt"},
 	"axis.what_poison_damage": {"zh": "造成的毒素伤害", "en": "Poison damage dealt"},
 	"axis.what_block": {"zh": "格挡", "en": "Block"},
 	"axis.what_max_hp": {"zh": "生命上限", "en": "Max health"},
@@ -1684,6 +1689,22 @@ const TEXT := {
 	"forge.sum_size": {"zh": "档：×%s（稀有度 %d）", "en": "Size: ×%s (rarity %d)"},
 	"forge.sum_mults": {"zh": "材质 ×%s · 用途 ×%s", "en": "Material ×%s · use ×%s"},
 	"forge.sum_total": {"zh": "合计 ×%s", "en": "Total ×%s"},
+	# 作者 12-05：「铸炉」百科页下面的三张对照表（Forge.codex_lines）
+	"forge.codex_slot": {"zh": "[b]【%s】槽[/b]", "en": "[b]%s slot[/b]"},
+	"forge.codex_col_material": {"zh": "按材质：", "en": "By material:"},
+	"forge.codex_col_purpose": {"zh": "按用途：", "en": "By use:"},
+	"forge.codex_col_rarity": {"zh": "按稀有度：", "en": "By rarity:"},
+	"forge.codex_row": {"zh": "　· %s：%s", "en": "　· %s: %s"},
+	"forge.codex_default": {"zh": "其它", "en": "Other"},
+	"forge.codex_fixed": {"zh": "（不看稀有度）", "en": " (rarity doesn't change it)"},
+	"forge.codex_any": {"zh": "不分方向", "en": "either way"},
+	"forge.codex_dir": {"zh": "%s，冷却 ×%s", "en": "%s, cooldown ×%s"},
+	"forge.codex_attack": {"zh": "攻式", "en": "Attack"},
+	"forge.codex_guard": {"zh": "守式", "en": "Guard"},
+	"forge.codex_stance": {"zh": "%s：%s%s", "en": "%s: %s%s"},
+	"forge.codex_sep": {"zh": "；", "en": "; "},
+	"forge.codex_element": {"zh": "（伤害类型随道具的元素）", "en": " (damage type follows the item's element)"},
+	"forge.codex_intro": {"zh": "[b]三个槽的对照表[/b]（道具先认材质，认不出按本源；用途认标签）", "en": "[b]Slot tables[/b] (an item is matched by material first, then by origin; use is matched by tag)"},
 	# —— 221 F5a：event_conditions ——
 	"cond.bracket_min": {"zh": "需要段位 ≥ %d", "en": "Needs bracket ≥ %d"},
 	"cond.bracket_max": {"zh": "需要段位 ≤ %d", "en": "Needs bracket ≤ %d"},
@@ -2332,6 +2353,8 @@ const TEXT := {
 	"rack.granted": {"zh": "军需官发的：%s。", "en": "Issued by the quartermaster: %s. "},
 	"act.lock": {"zh": "锁定", "en": "Lock"},
 	"act.unlock": {"zh": "解锁", "en": "Unlock"},
+	"act.favorite": {"zh": "收藏", "en": "Favorite"},     # 作者 12-05：悬浮窗按钮，和右上角丝带同一件事
+	"act.unfavorite": {"zh": "取消收藏", "en": "Unfavorite"},
 	"act.lock_same": {"zh": "锁定同类 ×%d", "en": "Lock all ×%d"},
 	"act.unlock_same": {"zh": "解锁同类 ×%d", "en": "Unlock all ×%d"},
 	"act.sell": {"zh": "出售", "en": "Sell"},     # 268 复测：卖价是金币小图 + 数字（[member ItemActions.Action.coin]），不写「币」

@@ -108,7 +108,7 @@ static func run_session_kind(t: TestCase) -> void:
 		return
 	s.events._open_search(kind_node)
 	var session := s.events.current_search
-	var kind := String(kind_node.content["search_kind"])
+	var kind := ResourceNodes.kind_of(kind_node)     # 456：资源点按选的那一种（没选 = 第一种）
 	t.eq(session.only_tags, KIND_TAGS[kind], "会话只出 %s 那一类" % kind)
 	t.eq(session.other_share, 0.25, "四分之一从普通池")
 	t.eq(session.produce, kind_node.produce, "带着这一环的产物表")
@@ -126,8 +126,8 @@ static func run_tooltip(t: TestCase) -> void:
 			continue
 		seen[kind] = true
 		var text := NodeTooltip.text_for(s, s.chapter, n_)
-		t.check(text.contains(UiText.t("node.hint.search_" + kind)), "%s：说它出什么（%s）" % [kind, text])
-		t.check(NodeTooltip.produce_line(n_) != "" and not text.contains(NodeTooltip.produce_line(n_)), "%s：不再接环的产物句（复测 v4.77：前后矛盾）" % kind)
+		t.check(text.contains(UiText.t("node.hint.search_resource") % NodeTooltip.kind_names(n_)), "%s：456 资源点说能搜哪几种（%s）" % [kind, text])
+		t.check(NodeTooltip.produce_line(n_) == "" or text.contains(NodeTooltip.produce_line(n_)), "%s：456 种类自己选了，环的产物句接回来" % kind)
 	for id in s.map.node_ids():
 		var plain := s.map.get_node(id)
 		if plain.type == &"search" and not plain.content.has("search_kind") and NodeTooltip.produce_line(plain) != "" and not plain.is_visited():
