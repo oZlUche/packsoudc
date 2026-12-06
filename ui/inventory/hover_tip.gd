@@ -1150,7 +1150,7 @@ static func term_parts(terms: Dictionary, id: String) -> Dictionary:
 	var entry: Dictionary = terms[id]
 	var extra := {}
 	for k in terms:
-		if k != id:
+		if k != id and not String(k).begins_with("tag:"):     # 作者 12-06：标签只是副行的图标，不在别的窗的字里标成关键词（「毒属性」里的「毒」）
 			extra[String(terms[k]["name"])] = {"id": k, "text": terms[k]["text"], "style": String((terms[k] as Dictionary).get("style", "term"))}
 	var found := Glossary.terms_in(String(entry["text"]), extra).filter(func(f): return String(f["id"]) != id and String(f["name"]) != String(entry["name"]))
 	var known := {}
