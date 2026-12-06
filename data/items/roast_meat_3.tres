@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_hui6w"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_xst7p"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_2knan"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="4_7rb0m"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_ynbpn"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_b5fia"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="7_wkfm6"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="8_1r2nq"]
+
+[sub_resource type="Resource" id="Resource_vi16m"]
+script = ExtResource("4_7rb0m")
+base_stats = {
+"max_hp": 80,
+"max_stamina": 160
+}
+
+[sub_resource type="Resource" id="Resource_a8urb"]
+script = ExtResource("8_1r2nq")
+
+[resource]
+script = ExtResource("7_wkfm6")
+id = &"roast_meat_3"
+display_name = "秘制烤肉"
+display_names = {
+"en": "Secret-Recipe Roast"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_a8urb")
+rarity = 3
+tags = Array[StringName]([&"food", &"nature", &"no_random_source"])
+material = "flesh"
+combat = SubResource("Resource_vi16m")
+eat_steps = 9

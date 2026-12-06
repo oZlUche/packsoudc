@@ -29,6 +29,7 @@ var pot_view: InventoryView = null
 var _store: GridInventory = null
 var _pot: GridInventory = null
 var _store_box: VBoxContainer = null
+var _roast_note: Label = null
 var _pot_box: VBoxContainer = null
 var _lines: VBoxContainer = null
 var _satiety: Label = null
@@ -131,6 +132,14 @@ func _rebuild(c: Canteen) -> void:
 	_store = c.store
 	_pot = c.pot
 	store_view = _board(_store_box, _store, "canteen.store", "StoreView")
+	var roast_btn := UiTheme.make_stone_button(UiText.t("canteen.roast"), func(): roast(), false, KEY_SIZE, 18)     # 458 补充：生肉烤成烤肉
+	roast_btn.name = "Roast"
+	roast_btn.tooltip_text = UiText.t("canteen.roast_tip")
+	roast_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_store_box.add_child(roast_btn)
+	_roast_note = UiTheme.make_label("", 15, StoneKit.DIM)
+	_roast_note.name = "RoastNote"
+	_store_box.add_child(_roast_note)
 	pot_view = _board(_pot_box, _pot, "canteen.pot", "PotView")
 	_gap_layer = Control.new()     # 缺料那几格画在锅上面，不挡拖放
 	_gap_layer.name = "Gaps"
@@ -140,6 +149,20 @@ func _rebuild(c: Canteen) -> void:
 	pot_view.add_child(_gap_layer)
 	for g in [_store, _pot]:
 		(g as GridInventory).changed.connect(_on_grid_changed)
+
+
+## 458 补充：食材仓库里的生肉全烤了（烤肉进仓库），底下写一行烤了什么。返回 {烤肉 id: 件数}
+func roast() -> Dictionary:
+	var got := Roast.roast_pantry(flow.meta, flow.items)
+	var parts: Array[String] = []
+	for id in got:
+		parts.append("%s ×%d" % [Names.of(flow.items.get_def(id)), int(got[id])])
+	if _roast_note != null:
+		_roast_note.text = UiText.t("canteen.roast_none") if parts.is_empty() else UiText.t("tip.list_sep").join(parts)
+	if not got.is_empty():
+		_dirty = true
+		_save_if_dirty()
+	return got
 
 
 func _board(box: VBoxContainer, grid: GridInventory, head: String, view_name: String) -> InventoryView:

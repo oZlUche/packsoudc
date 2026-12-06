@@ -89,6 +89,9 @@ func watch() -> Array[Signal]:
 	var cm := CommissionModule.of(run)
 	if cm != null:
 		out.append(cm.progressed)
+	var fm := FoodModule.of(run)     # 458：吃下的食物
+	if fm != null:
+		out.append(fm.food_changed)
 	return out
 
 
@@ -105,6 +108,13 @@ func status_rows() -> Array[Dictionary]:
 	for entry in BuffModule.entries_of(run):
 		var id_ := String(entry["id"])
 		out.append(_status_row(run.buff_defs.get(StringName(id_), null), id_, int(entry["left"])))
+	var fm := FoodModule.of(run)     # 458：吃下的食物，同一种一行（几份写在名字后），悬浮写合计
+	if fm != null:
+		for row in fm.rows():
+			var nm := UiText.t("food.note_name") % Names.of(row["def"])
+			if int(row["count"]) > 1:
+				nm += " ×%d" % int(row["count"])
+			out.append({"name": nm, "side": UiText.t("hud.slate_left") % int(row["left"]), "def": "\n".join([nm, Glossary.mods_text(row["mods"])] + (row["lines"] as Array)).strip_edges()})
 	return out
 
 
