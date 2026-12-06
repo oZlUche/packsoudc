@@ -112,7 +112,7 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 	# buff 造成的灼烧 / 中毒 / 流血不吃格挡 —— 按来源判，不再按伤害类型的护甲列。
 	# 格挡为负（破绽）时倒贴：10 点打成 13（作者定），所以负值不走 min。
 	# 153：这里读到的已经是「最高那面盾 + 加固 / 破绽」（[CombatantRuntime]），几面盾不相加
-	# 411（作者 11-28）：格挡**只减物理** —— 火 / 冰 / 闪电的攻击绕过格挡；【庇护】减物理和火冰闪电。
+	# 411（作者 11-28）：格挡**只减物理** —— 火 / 冰 / 雷电的攻击绕过格挡；【庇护】减物理和火冰雷。
 	# 两个都有时取较高的一个（131. A），一样高算格挡（「被格挡后」的触发认得到）。无视格挡的效果对庇护同样有效
 	if amount > 0 and packet.is_attack() and not pure:
 		var block := victim.stat(BattleStats.BLOCK, 0) if packet.type == DamageTypes.PHYSICAL else 0
