@@ -47,6 +47,8 @@ var _note: PanelContainer = null
 var _restock: PanelContainer = null
 var _views: Array[InventoryView] = []
 var _frames: Array[Control] = []
+## 作者 2026-12-05：每件货摆在哪个货位（[method spot_order]）
+var _slot_spot: Array[int] = []
 var _prices: Array[PriceTag] = []
 var _tip: HoverTip = null
 var _refresh: RefreshKey = null
@@ -211,7 +213,7 @@ func _add_spot(i: int) -> void:
 	if sold:
 		view.modulate = SOLD_TINT
 	_stage.add_child(view)
-	view.idle_tint = false     # 299：货格透明，不铺稀有度淡底
+	view.idle_tint = true     # 作者 2026-12-05：货下面铺稀有度底色（只铺货占的格，格缝照旧不画）
 	BoardFrame.mark(view, _stage, CLEAR_SEAMS)     # 作者 10-31：格子透明 —— 屏自己的桌面就是底（227 守门认它）
 	var frame: Control = view
 	var price := PriceTag.coins(Market.price_of(flow.market(), def))
@@ -235,6 +237,71 @@ func tracked_ids() -> Dictionary:
 	for key in short.get("items", {}):
 		out[StringName(String(key))] = true
 	return out
+
+
+## 作者 2026-12-05：货摆到哪个货位 —— 只用前 N 个货位，高的（行多的）先占后排（foot.y 小的），矮的放前排，免得前排高个挡住后排；
+## 一样高的按上货顺序。返回每件货（按上货下标）对应的货位下标
+static func spot_order(sizes: Array, spots: Array) -> Array[int]:
+	var n := mini(sizes.size(), spots.size())
+	var spot_ids: Array = range(n)
+	spot_ids.sort_custom(func(a: int, b: int) -> bool:
+		var ya := float((spots[a].get("foot", [0, 0]) as Array)[1])
+		var yb := float((spots[b].get("foot", [0, 0]) as Array)[1])
+		return ya < yb if ya != yb else a < b)
+	var items: Array = range(n)
+	items.sort_custom(func(a: int, b: int) -> bool:
+		var ha := (sizes[a] as Vector2i).y
+		var hb := (sizes[b] as Vector2i).y
+		return ha > hb if ha != hb else a < b)
+	var out: Array[int] = []
+	out.resize(n)
+	for k in n:
+		out[items[k]] = spot_ids[k]
+	return out
+
+
+## 作者 2026-12-05「摊上的道具全部等比缩小，保证不重叠」：所有货的格子乘同一个系数（≤ 1，后排小前排大的透视照旧），
+## 取两两外框都不重叠（贴边算不重叠）的最大系数。[param feet] 货底中点，[param sizes] 格数，[param cells] 不缩时的格子边长
+static func fit_scale(feet: Array, sizes: Array, cells: Array) -> float:
+	if _clear(feet, sizes, cells, 1.0):
+		return 1.0
+	var lo := 0.0
+	var hi := 1.0
+	for _i in 20:
+		var mid := (lo + hi) * 0.5
+		if _clear(feet, sizes, cells, mid):
+			lo = mid
+		else:
+			hi = mid
+	return lo
+
+
+static func _clear(feet: Array, sizes: Array, cells: Array, k: float) -> bool:
+	for i in feet.size():
+		for j in range(i + 1, feet.size()):
+			if overlap_share(rect_at(feet[i], sizes[i], cells[i] * k), rect_at(feet[j], sizes[j], cells[j] * k)) > 0.001:
+				return false
+	return true
+
+
+## 一件货摆在桌上的外框：底中点 [param foot]、[param cells] 格、每格 [param cell] 像素
+static func rect_at(foot: Vector2, cells: Vector2i, cell: float) -> Rect2:
+	var w := cells.x * cell
+	var h := cells.y * cell
+	return Rect2(foot.x - w * 0.5, foot.y - h, w, h)
+
+
+## 两个外框的重叠面积占小的那个的多少（0～1）
+static func overlap_share(a: Rect2, b: Rect2) -> float:
+	var small := minf(a.get_area(), b.get_area())
+	if small <= 0.0:
+		return 0.0
+	return a.intersection(b).get_area() / small
+
+
+## 第 [param i] 件货摆在哪个货位
+func spot_of(i: int) -> int:
+	return _slot_spot[i] if i < _slot_spot.size() else i
 
 
 ## 作者 10-31 14:56：武器横放在桌上 —— 竖着长的（行比列多）转 90°，长边贴桌面；别的货不转
@@ -291,16 +358,19 @@ func _place() -> void:
 		_note.size = ns
 		_note.position = Vector2((_stage.size.x - ns.x) * 0.5, _stage.size.y * 0.4)
 	var spots := _stage.spots()
+	_slot_spot = spot_order(_views.map(func(v: InventoryView) -> Vector2i: return v.inventory.size), spots)
+	var cells: Array[float] = []
+	var feet: Array[Vector2] = []
+	for i in _views.size():
+		cells.append(_stage.cell_of(spots[_slot_spot[i]]))
+		feet.append(_stage.foot_of(spots[_slot_spot[i]]))
+	var k := fit_scale(feet, _views.map(func(v: InventoryView) -> Vector2i: return v.inventory.size), cells)
+	for i in cells.size():
+		cells[i] = maxf(CELL_MIN, floorf(cells[i] * k))
 	var order: Array = []
 	for i in _views.size():
-		var spot: Dictionary = spots[i]
-		var foot := _stage.foot_of(spot)
-		var cell := maxf(CELL_MIN, floorf(_stage.cell_of(spot)))
-		var cols := maxi(1, _views[i].inventory.size.x)
-		var cap := LIE_MAX_W * _stage.scale_factor()
-		if cols * cell > cap:     # 横放的长家伙别压到隔壁货位
-			cell = maxf(CELL_MIN, floorf(cap / cols))
-		_views[i].cell_px = cell
+		var foot := feet[i]
+		_views[i].cell_px = cells[i]
 		var frame := _frames[i]
 		frame.size = frame.get_combined_minimum_size()
 		frame.position = Vector2(foot.x - frame.size.x * 0.5, foot.y - frame.size.y)

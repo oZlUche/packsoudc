@@ -162,6 +162,8 @@ var bag_pool: BagPool = null
 var node_rules: NodeRules = null
 ## 342 B3：这一局的材料倾向（[MaterialBias]，空 = 无倾向）。出征时定（[method set_material_bias]；作者 11-28：玩家在这一局给的几种里挑），到本局结束不变
 var material_bias: StringName = &""
+## 456（作者 12-05）：资源点上能不能自己选搜哪一种 —— 地图协会的「倾向」开了（出征那一刻定）才能选；没开 = 每次随机一种，不弹选项
+var resource_pick: bool = false
 var economy: EconomyRules = null
 ## 129：负重规则（章节引用；空 = 这一章不算负重）
 var encumbrance: EncumbranceRules = null
@@ -230,6 +232,7 @@ static func start(
 	if s.map == null:
 		return null
 	RareNodes.roll(s.map, s.node_rules, p_difficulty.level if p_difficulty != null else 0, p_seed, lean_extra["rare"])     # 414：符文堆按难度掷名额
+	ResourceNodes.unify(s.map, s.node_rules)     # 456：材料点合成「资源点」，写能搜的种类
 	ItemInstance.reset_uid_counter()
 	if s.pool != null:
 		EnemyPlacer.fill(s.map, s.pool, p_enemies, p_items, p_chapter.difficulty, s.scale_id(), s.carry_rule, s.bag_pool,
@@ -1317,6 +1320,13 @@ func enemy_hp_mult() -> float:
 	return difficulty.enemy_hp_mult()
 
 
+## 454：这一局敌人的耐力倍率（有档案的章不吃）
+func enemy_stamina_mult() -> float:
+	if difficulty == null or (chapter != null and chapter.profile != &""):
+		return 1.0
+	return difficulty.enemy_stamina_mult()
+
+
 ## 360 A6：首领（核心点）的生命倍率与速度倍率（有档案的章不吃）
 func boss_hp_mult() -> float:
 	if difficulty == null or (chapter != null and chapter.profile != &""):
@@ -1333,15 +1343,34 @@ func boss_speed_mult() -> float:
 ## 图上已经放好的敌人都写上倍率（开局一次；之后现造的由 [NodeEvents] 写）。核心点再乘首领的（360 A6）
 func stamp_enemy_hp() -> void:
 	var k := enemy_hp_mult()
+	var st := enemy_stamina_mult()
 	if map == null:
 		return
 	for id in map.node_ids():
 		var n := map.get_node(id)
+		EnemyKit.stamp_stamina(n.content, st)     # 454
 		if n.type == &"core":
 			EnemyKit.stamp_hp(n.content, k * boss_hp_mult())
 			EnemyKit.stamp_speed(n.content, boss_speed_mult())
 		elif k != 1.0:
 			EnemyKit.stamp_hp(n.content, k)
+
+
+## 456（作者 12-06 卡片 A）：保险箱节点类型删了（托付在撤离点上）—— 老档图上的保险箱点读进来改成岔路，托付出去的东西照旧算带出
+static func _drop_safe_nodes(graph: MapGraph) -> void:
+	if graph == null:
+		return
+	for id in graph.node_ids():
+		var n := graph.get_node(id)
+		if String(n.type) == "safe":
+			n.type = &"junction"
+
+
+## 456：资源点能不能自己选（出征那一刻）
+func set_resource_pick(on: bool) -> void:
+	resource_pick = on
+	if events != null:
+		events.resource_pick = on
 
 
 ## 342 B3：定这一局的材料倾向（出征那一刻；不认识的方向当无倾向）
@@ -1382,10 +1411,12 @@ func _wire_events() -> void:
 	events.boss_ticket = chapter.boss_ticket if chapter != null else &""     # 285
 	events.difficulty_def = difficulty
 	events.enemy_hp_mult = enemy_hp_mult()
+	events.enemy_stamina_mult = enemy_stamina_mult()     # 454
 	events.boss_hp_mult = boss_hp_mult()     # 360 A6
 	events.boss_speed_mult = boss_speed_mult()
 	events.gear_difficulty = difficulty if chapter == null or chapter.profile == &"" else null     # 360 第二批：现造的敌人配装
 	events.material_bias = material_bias     # 342 B3
+	events.resource_pick = resource_pick     # 456
 	events.chapter_id = chapter.id if chapter != null else &""     # 事件方案 2026-11-11：主题奖励池按章节筛
 	events.wallet = wallet
 	events.economy = economy
@@ -1598,6 +1629,7 @@ func to_dict() -> Dictionary:
 		"character": String(character_id),
 		"map_scale": String(map_scale),
 		"material_bias": String(material_bias),
+		"resource_pick": resource_pick,
 		"difficulty": String(difficulty_id),
 		"difficulty_rules": difficulty_rules,
 		"intel_seen": intel_seen.keys(),
@@ -1726,6 +1758,7 @@ static func from_dict(
 	s.chapter = p_chapter
 	s.character_id = StringName(String(d.get("character", "")))
 	s.map_scale = StringName(String(d.get("map_scale", "")))
+	s.resource_pick = bool(d.get("resource_pick", false))     # 456：老档没有 = 随机
 	s.material_bias = MaterialBias.normalize(StringName(String(d.get("material_bias", ""))))     # 342 B3：老档没有 = 无倾向；12-05 前的材料系换成对口的材料点种类
 	# 作者 11-28：383 的出生点偏向（`spawn_bias`）删了，老档里有就忽略（已经挑过出生点的，倾向在 material_bias 里）
 	s.difficulty_id = StringName(String(d.get("difficulty", "")))
@@ -1740,6 +1773,7 @@ static func from_dict(
 	s.sets = p_sets
 	s._resolve_rules()
 	s.map = MapGraph.from_dict(d.get("map", {}))
+	_drop_safe_nodes(s.map)     # 456：保险箱点删了，老档里的改成岔路
 	if int(d.get("battle_scale", 0)) < BATTLE_SCALE:
 		_rescale_battle_numbers(s.map)
 	_reserve_shop_uids(s.map)     # 290：开过的店，棋盘上的道具存在节点里 —— 之后新建的 uid 别和它们撞号

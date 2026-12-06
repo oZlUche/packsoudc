@@ -21,7 +21,6 @@ const LABELS := {
 	&"junction": "岔路",
 	&"core": "核心",
 	&"spawn": "出生点",
-	&"safe": "保险箱",
 	&"chest": "宝箱",
 }
 
@@ -33,6 +32,7 @@ const KIND_LABELS := {
 	&"search_grove": "林地",
 	&"search_remains": "遗骸",
 	&"search_runes": "符文堆",
+	&"search_resource": "资源点",     # 456
 }
 
 

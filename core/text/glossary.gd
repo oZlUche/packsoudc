@@ -43,14 +43,17 @@ const TERMS := {
 	"急速": {"text": "出手速度的倍率，越高冷却越短。", "en": {"name": "Haste", "text": "A multiplier on attack speed. The higher it is, the shorter the cooldown."}},
 	# 153（作者定）：防护改名格挡，几面盾只算最高的一面；作者 11-26 17:03：固定减伤，只对直接、非真实伤害生效，不同来源只取最高
 	"星辰": {"text": "日神【众星】点亮的。整局结算时每颗换成金钱，无论胜负。", "en": {"name": "Star", "text": "Lit by the Sun god's Myriad Stars. When the run is settled each one turns into money, win or lose."}},
-	"格挡": {"text": "固定减伤：每次受到物理攻击（武器打的、非真实的物理伤害）固定减少这个数，减到零为止；火焰、冰霜、闪电的攻击不吃格挡。不同来源的格挡只有最高的一个生效（带几面盾只算最高的一面），加固 / 破绽在它之上加减，破绽为负时反而多挨。和庇护同时有时只算较高的一个。灼烧、中毒、流血这类持续伤害、反伤、真实伤害都不吃格挡。", "en": {"name": "Block", "text": "Flat damage reduction: every physical attack (non-true physical damage from a weapon) is reduced by this amount, down to zero. Fire, Ice and Lightning attacks ignore Block. When Block comes from several sources only the highest counts (with several shields, only the best one); Fortified / Exposed add to or subtract from it, and if Exposed takes it below zero you take extra. If you also have Aegis, only the higher of the two counts. Damage over time (Burn, Poison, Bleed), reflected damage and true damage all ignore Block."}},
-	# 411（作者 11-28）：庇护减攻击里的非真实物理和火冰闪电伤害；固定值、只取最高，和格挡取较高的一个
-	"庇护": {"text": "固定减伤：每次受到攻击（武器打的、非真实的物理、火焰、冰霜、闪电伤害）固定减少这个数，减到零为止。不叠加：不同来源只有最高的一个生效，和格挡同时有时只算较高的一个。持续伤害、反伤、真实伤害不吃庇护。", "en": {"name": "Aegis", "text": "Flat damage reduction: every attack (non-true Physical, Fire, Ice or Lightning damage from a weapon) is reduced by this amount, down to zero. It doesn't add up: only the highest source counts, and if you also have Block only the higher of the two counts. Damage over time, reflected damage and true damage ignore Aegis."}},
+	"格挡": {"text": "固定减伤：每次受到物理攻击（武器打的、非真实的物理伤害）固定减少这个数，减到零为止；火焰、冰霜、雷电的攻击不吃格挡。不同来源的格挡只有最高的一个生效（带几面盾只算最高的一面），加固 / 破绽在它之上加减，破绽为负时反而多挨。和庇护同时有时只算较高的一个。灼烧、中毒、流血这类持续伤害、反伤、真实伤害都不吃格挡。", "en": {"name": "Block", "text": "Flat damage reduction: every physical attack (non-true physical damage from a weapon) is reduced by this amount, down to zero. Fire, Ice and Lightning attacks ignore Block. When Block comes from several sources only the highest counts (with several shields, only the best one); Fortified / Exposed add to or subtract from it, and if Exposed takes it below zero you take extra. If you also have Aegis, only the higher of the two counts. Damage over time (Burn, Poison, Bleed), reflected damage and true damage all ignore Block."}},
+	# 411（作者 11-28）：庇护减攻击里的非真实物理和火冰雷伤害；固定值、只取最高，和格挡取较高的一个
+	"庇护": {"text": "固定减伤：每次受到攻击（武器打的、非真实的物理、火焰、冰霜、雷电伤害）固定减少这个数，减到零为止。不叠加：不同来源只有最高的一个生效，和格挡同时有时只算较高的一个。持续伤害、反伤、真实伤害不吃庇护。", "en": {"name": "Aegis", "text": "Flat damage reduction: every attack (non-true Physical, Fire, Ice or Lightning damage from a weapon) is reduced by this amount, down to zero. It doesn't add up: only the highest source counts, and if you also have Block only the higher of the two counts. Damage over time, reflected damage and true damage ignore Aegis."}},
 	"护甲": {"text": "先于生命被扣的一层。开战时充满，之后不自己回复。中毒、流血无视护甲。", "en": {"name": "Armor", "text": "A layer lost before Health. It fills up at the start of a battle and doesn't recover on its own. Poison and Bleed ignore Armor."}},
 	"直接伤害": {"text": "途径是攻击的伤害：武器出手打的那一下（含附魔追加的）。格挡、庇护只减它；持续伤害（灼烧、中毒、流血）、元素反应、反伤和神恩直接打的都不是直接伤害。", "en": {"name": "Direct damage", "text": "Damage whose source is an attack: the hit a weapon lands (including enchantment add-ons). Block and Aegis only reduce this. Damage over time (Burn, Poison, Bleed), elemental reactions, reflected damage and god-card hits are not direct damage."}},
+	"持续伤害": {"text": "身上的状态每秒跳一次的伤害：灼伤跳火焰伤害，中毒跳毒素伤害，流血跳真实伤害。不算任何一方造成的，类型乘区按挨打者的对手算；不是攻击，所以格挡、庇护不减它，也不触发没写途径的「受伤时」。吃不吃护甲看它的伤害类型。", "en": {"name": "Damage over time", "text": "Damage a status deals once every second: Burn deals Fire damage, Poison deals Toxin damage, Bleed deals true damage. It isn't credited to either side, and the type multiplier comes from the victim's opponent. It isn't an attack, so Block and Aegis don't reduce it and \"When hit\" rules that name no source don't fire. Whether Armor absorbs it depends on its damage type."}},
+	"固定伤害": {"text": "写明数值的伤害：从写着的数起算，不随道具的伤害属性成长。之后照常结算：受类型乘区、增伤减伤和易伤影响，会被护甲吸收。和真实伤害不同：真实伤害不受任何增减影响，也无视护甲。", "en": {"name": "Fixed damage", "text": "Damage with a stated amount: it starts from the written number and doesn't grow with an item's damage stats. After that it resolves as usual: type multipliers, damage bonuses and reductions and Vulnerable all apply, and Armor absorbs it. Unlike true damage, which ignores every modifier and Armor."}},
+	"真实伤害": {"text": "写多少就失去多少生命：不受任何增幅与衰减影响（类型乘区、增伤减伤、易伤、暴击都不算），无视护甲、格挡和庇护。只有免疫伤害的效果能挡住它；它若是一次攻击，抵挡攻击的效果也能让这一下不算数。流血跳的就是真实伤害。", "en": {"name": "True damage", "text": "Exactly what's written: no increase or decrease applies (no type multiplier, damage bonus or reduction, Vulnerable or crit), and it ignores Armor, Block and Aegis, going straight to Health. Only effects that make you immune to damage stop it; if it is an attack, effects that negate an attack also cancel it. Bleed deals true damage."}},
 	# 426（作者 11-30）：元素属性的敌人 —— 同属性免疫，另外两种元素自己一个乘区
-	"元素之躯": {"text": "元素灵身体的特性，有火焰、冰霜、闪电三种：受到同属性的伤害一律免疫；受到另外两种元素和毒素的伤害会被放大（倍率写在它的特殊能力里），单独一个乘区，和易伤、剧毒相乘。物理和真实伤害照常。身上始终带着本属性的元素：同属性的状态挂不上、也不起作用，但别的元素打上来每次都会和它引发元素反应，而且不会把它耗掉。", "en": {"name": "Elemental Body", "text": "A trait of an elemental's body, Fire, Ice or Lightning: immune to damage of its own element; takes amplified damage from the other two elements and from Poison (the multiplier is listed in its special abilities), as a separate multiplier that multiplies with Vulnerable and Virulent. Physical and true damage work as usual. It always carries its own element: statuses of that element never stick and have no effect, but every other element applied to it triggers an elemental reaction with it, without using it up."}},
-	"毒素之躯": {"text": "软泥怪身体的特性，和元素之躯一样，只是属性是毒素：受到毒素伤害一律免疫；受到火焰、冰霜、闪电的伤害会被放大（倍率写在它的特殊能力里），单独一个乘区。物理和真实伤害照常。身上始终带着毒元素：中毒挂不上、也不起作用，但别的元素打上来每次都会和它引发元素反应，而且不会把它耗掉。", "en": {"name": "Toxic Body", "text": "A trait of an ooze's body, working like an Elemental Body with Poison as its element: immune to Poison damage; takes amplified damage from Fire, Ice and Lightning (the multiplier is listed in its special abilities), as a separate multiplier. Physical and true damage work as usual. It always carries Toxin: Poison never sticks and has no effect, but every other element applied to it triggers an elemental reaction with it, without using it up."}},
+	"元素之躯": {"text": "元素灵身体的特性，有火焰、冰霜、雷电三种：受到同属性的伤害一律免疫；受到另外两种元素和毒素的伤害会被放大（倍率写在它的特殊能力里），单独一个乘区，和易伤、剧毒相乘。物理和真实伤害照常。身上始终带着本属性的元素：同属性的状态挂不上、也不起作用，但别的元素打上来每次都会和它引发元素反应，而且不会把它耗掉。", "en": {"name": "Elemental Body", "text": "A trait of an elemental's body, Fire, Ice or Lightning: immune to damage of its own element; takes amplified damage from the other two elements and from Poison (the multiplier is listed in its special abilities), as a separate multiplier that multiplies with Vulnerable and Virulent. Physical and true damage work as usual. It always carries its own element: statuses of that element never stick and have no effect, but every other element applied to it triggers an elemental reaction with it, without using it up."}},
+	"毒素之躯": {"text": "软泥怪身体的特性，和元素之躯一样，只是属性是毒素：受到毒素伤害一律免疫；受到火焰、冰霜、雷电的伤害会被放大（倍率写在它的特殊能力里），单独一个乘区。物理和真实伤害照常。身上始终带着毒元素：中毒挂不上、也不起作用，但别的元素打上来每次都会和它引发元素反应，而且不会把它耗掉。", "en": {"name": "Toxic Body", "text": "A trait of an ooze's body, working like an Elemental Body with Poison as its element: immune to Poison damage; takes amplified damage from Fire, Ice and Lightning (the multiplier is listed in its special abilities), as a separate multiplier. Physical and true damage work as usual. It always carries Toxin: Poison never sticks and has no effect, but every other element applied to it triggers an elemental reaction with it, without using it up."}},
 	"永续": {"text": "不会过期，一直到战斗结束（除非被清除）。", "en": {"name": "Permanent", "text": "Never expires; lasts until the end of the battle (unless removed)."}},
 	"叠层": {"text": "同一个状态可以叠多层，效果按层数累加；没写上限就不限层。", "en": {"name": "Stacking", "text": "A status can stack many times, and its effect adds up per stack. If no cap is written, there is none."}},
 	"合成": {"text": "拿起一件，能和它合成的道具身上标着小锤；拖到其中一件上、确认，两件合成一件新的。", "en": {"name": "Crafting", "text": "Pick up an item and those it can combine with are marked with a hammer. Drop it on one and confirm, and the two craft into a new item."}},
@@ -153,7 +156,7 @@ static func damage_words(type: StringName) -> String:
 
 ## 标关键词，同时把文字里的「X伤害」染成伤害类型色。先挡住伤害字再标关键词 ——
 ## 不然「流血伤害」里的「流血」会被当成流血状态的关键词（伤害类型和状态同名）
-static func mark_rich(text: String, terms: Array) -> String:
+static func mark_rich(text: String, terms: Array, keep: Array[String] = [], keep_wrap: Callable = Callable()) -> String:
 	var holders: Array = []
 	var out := text
 	var types: Array = DAMAGE_STYLES.keys()
@@ -165,7 +168,7 @@ static func mark_rich(text: String, terms: Array) -> String:
 		var token := "\u0003%d\u0003" % holders.size()
 		holders.append([token, damage_words(type)])
 		out = out.replace(words, token)
-	out = mark(out, terms)
+	out = mark(out, terms, keep, keep_wrap)
 	for h in holders:
 		out = out.replace(String(h[0]), String(h[1]))
 	return out
@@ -801,7 +804,9 @@ static func terms_in(text: String, extra: Dictionary = {}) -> Array:
 
 
 ## 把词条在文字里标出来：170 起是**关键词** —— `[url=term:<id>]` 包着词条色 + 下划线；悬浮窗钉住后停上去开子窗（[HoverTip]）
-static func mark(text: String, terms: Array) -> String:
+## [param keep]：只挡住、不标关键词的词（窗自己的名字）—— 免得更短的词把它切开（作者 12-05：「中毒」里的「毒」标签）；
+## [param keep_wrap] 给了就用它包（作者 12-05：子窗自己的名字点了直接去百科，不带下划线），否则原样
+static func mark(text: String, terms: Array, keep: Array[String] = [], keep_wrap: Callable = Callable()) -> String:
 	var names: Array[String] = []
 	var ids := {}
 	var styles := {}
@@ -811,14 +816,25 @@ static func mark(text: String, terms: Array) -> String:
 		ids[String(d["name"])] = String(d.get("id", d["name"]))
 		styles[String(d["name"])] = String(d.get("style", "term"))     # 175 补 5.4：元素状态用它自己的关键词色
 	return wrap_terms(text, names, func(name: String) -> String:
-		return "[url=term:%s][color=%s%s][u]%s[/u][/color][/url]" % [ids[name], TextTemplate.STYLE_PREFIX, styles[name], name])
+		return "[url=term:%s][color=%s%s][u]%s[/u][/color][/url]" % [ids[name], TextTemplate.STYLE_PREFIX, styles[name], name], keep, keep_wrap)
 
 
 ## 把一串词在文字里各包一层（[param p_wrap]：词 → 包好的 BBCode）。长的词先替，替进去的先用占位符挡住，免得短词把长词切开。
 ## 170：BBCode 标签里面（`[url=term:增益槽]` 这种参数）不替。词条标色（[method mark]）与百科画链接（[method Encyclopedia.link_words]）同一套，只差包的是什么
-static func wrap_terms(text: String, names: Array[String], p_wrap: Callable) -> String:
+## [param keep]：跟着一起按长短挡住、但不按 [param p_wrap] 包的词（不链自己时，自己的名字也别让短词切开）：
+## [param keep_wrap] 给了用它包，否则原样放回
+static func wrap_terms(text: String, names: Array[String], p_wrap: Callable, keep: Array[String] = [], keep_wrap: Callable = Callable()) -> String:
 	var sorted: Array[String] = []
 	sorted.assign(names)
+	for k in keep:
+		if k != "" and not sorted.has(k):
+			sorted.append(k)
+	if keep.size() > 0:
+		var inner := p_wrap
+		p_wrap = func(w: String) -> String:
+			if not keep.has(w) or names.has(w):
+				return String(inner.call(w))
+			return String(keep_wrap.call(w)) if keep_wrap.is_valid() else w
 	sorted.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
 	if sorted.is_empty():
 		return text

@@ -310,12 +310,12 @@ const TEXT := {
 	"node.label.junction": {"zh": "岔路", "en": "Fork"},
 	"node.label.core": {"zh": "核心", "en": "Core"},
 	"node.label.spawn": {"zh": "出生点", "en": "Starting point"},
-	"node.label.safe": {"zh": "保险箱", "en": "Safe"},
 	"node.label.chest": {"zh": "宝箱", "en": "Chest"},
 	"node.label.search_mine": {"zh": "矿脉", "en": "Mine"},
 	"node.label.search_grove": {"zh": "林地", "en": "Grove"},
 	"node.label.search_remains": {"zh": "遗骸", "en": "Remains"},
 	"node.label.search_runes": {"zh": "符文堆", "en": "Rune Pile"},
+	"node.label.search_resource": {"zh": "资源点", "en": "Resource Spot"},
 	"node.label.unknown": {"zh": "未知", "en": "Unknown"},
 	# ui/map/map_node_style.gd：图例短名
 	"node.short.battle": {"zh": "战斗", "en": "Battle"},
@@ -328,12 +328,12 @@ const TEXT := {
 	"node.short.extract": {"zh": "撤离", "en": "Extract"},
 	"node.short.core": {"zh": "核心", "en": "Core"},
 	"node.short.spawn": {"zh": "出生", "en": "Start"},
-	"node.short.safe": {"zh": "保险箱", "en": "Safe"},
 	"node.short.chest": {"zh": "宝箱", "en": "Chest"},
 	"node.short.search_mine": {"zh": "矿脉", "en": "Mine"},
 	"node.short.search_grove": {"zh": "林地", "en": "Grove"},
 	"node.short.search_remains": {"zh": "遗骸", "en": "Remains"},
 	"node.short.search_runes": {"zh": "符文堆", "en": "Rune Pile"},
+	"node.short.search_resource": {"zh": "资源点", "en": "Resources"},
 	# core/map/map_node_types.gd：挑出生点时的一句说明
 	"node.hint.battle": {"zh": "有人守着，过去就得打一场。", "en": "Someone guards this place. Go there and you'll have to fight."},
 	"node.hint.elite": {"zh": "守着这里的是狠角色，打赢了收获也大。", "en": "Something tough guards this place. Win, and the haul is bigger."},
@@ -346,12 +346,14 @@ const TEXT := {
 	"node.hint.junction": {"zh": "几条路在这里交汇。", "en": "Several paths meet here."},
 	"node.hint.core": {"zh": "这张图的核心，最强的守卫在这里。", "en": "The heart of this map. Its strongest guard waits here."},
 	"node.hint.spawn": {"zh": "从这里进图。挑一个入口，这一局就从它开始走。", "en": "Your way in. Pick an entrance and the run starts there."},
-	"node.hint.safe": {"zh": "保险箱：放进去的东西就算带出去了。", "en": "Safe: whatever you put inside counts as carried out."},
 	"node.hint.chest": {"zh": "上锁的宝箱，长按开锁。", "en": "A locked chest. Hold to pick the lock."},
 	"node.hint.search_mine": {"zh": "这里的矿脉还没挖净，翻出来的多半是矿石和金属。", "en": "This vein isn't worked out yet. Most of what you dig up is ore and metal."},
 	"node.hint.search_grove": {"zh": "一片没人打理的林地，翻出来的多半是木料、草药和兽材。", "en": "An untended grove. Most of what you find is wood, herbs and beast parts."},
 	"node.hint.search_remains": {"zh": "断柱和碎石底下压着前人留下的东西，翻出来的多半是工艺材料。", "en": "Broken pillars with old leavings beneath. Most of what you find is crafted material."},
 	"node.hint.search_runes": {"zh": "几块立着的符文石，附近翻出来的多半是魔晶和魔法材料。", "en": "A few standing rune stones. Most of what turns up nearby is crystal and magic material."},
+	"node.hint.search_resource": {"zh": "能翻出材料的地方，进去以后选这一次搜哪一种：%s。", "en": "A spot rich in materials. Inside, choose what to dig for each time: %s."},
+	"node.search_kind_option": {"zh": "搜%s", "en": "Search %s"},
+	"node.kind_sep": {"zh": "、", "en": ", "},
 	"node.hint.produce": {"zh": "这一带多翻出【%s】。", "en": "This area turns up more %s."},
 	# core/run/node_tooltip.gd：节点浮窗的内置模板（BBCode + 占位符，见 docs/text-placeholders.md）
 	"node.tip.unknown_enemy": {"zh": "{c:danger}敌情不明{/c}", "en": "{c:danger}Unknown foe{/c}"},
@@ -367,7 +369,6 @@ const TEXT := {
 	"node.tip.extract": {"zh": "撤离点：站上去按「撤离」结束这一局。", "en": "Extraction point: step on it and press Extract to end the run."},
 	"node.tip.random": {"zh": "{c:dim}看不透的地方，踩上去才知道是什么。{/c}", "en": "{c:dim}You can't tell what's here. Step on it to find out.{/c}"},
 	"node.tip.spawn": {"zh": "出发的地方。", "en": "Where you set out."},
-	"node.tip.safe": {"zh": "保险箱：把背包里的东西放进去就算带出去了 —— 就算行动失败也带得出。关上（或走开）就送回基地，不能再改。", "en": "Safe: anything you put in from your Pack counts as carried out, even if the run fails. Close it (or walk away) and it's sent home; no more changes."},
 	"node.tip.chest": {"zh": "上锁的宝箱：长按开锁，越好的箱子越费时。", "en": "Locked chest: hold to pick the lock. Better chests take longer."},
 	"node.tip.other": {"zh": "{node_type}", "en": "{node_type}"},
 	"node.advanced_search": {"zh": "进阶搜索点", "en": "Advanced search spot"},
@@ -650,7 +651,7 @@ const TEXT := {
 	"axis.what_fire_damage": {"zh": "造成的火焰伤害", "en": "Fire damage dealt"},
 	"axis.what_physical_damage": {"zh": "造成的物理伤害", "en": "Physical damage dealt"},
 	"axis.what_ice_damage": {"zh": "造成的冰霜伤害", "en": "Ice damage dealt"},
-	"axis.what_lightning_damage": {"zh": "造成的闪电伤害", "en": "Lightning damage dealt"},
+	"axis.what_lightning_damage": {"zh": "造成的雷电伤害", "en": "Lightning damage dealt"},
 	"axis.what_poison_damage": {"zh": "造成的毒素伤害", "en": "Poison damage dealt"},
 	"axis.what_block": {"zh": "格挡", "en": "Block"},
 	"axis.what_max_hp": {"zh": "生命上限", "en": "Max health"},
@@ -1141,6 +1142,8 @@ const TEXT := {
 	"diff.locked": {"zh": "通关一次后开放", "en": "Unlocks once you've cleared it"},
 	# ui/game/challenge_scroll.gd
 	"diff.level_zero": {"zh": "〇", "en": "0"},
+	"diff.affix_hp": {"zh": "+%d%% 敌人生命", "en": "+%d%% Enemy Life"},
+	"diff.affix_stamina": {"zh": "+%d%% 敌人耐力", "en": "+%d%% Enemy Stamina"},
 	# —— 221 F1：log ——
 	# core/run/run_hooks.gd
 	"log.no_skill": {"zh": "没有技能", "en": "No skill"},
@@ -1615,8 +1618,6 @@ const TEXT := {
 	"shop.take": {"zh": "拿上秤", "en": "Take"},
 	"shop.offer": {"zh": "放上秤", "en": "Offer"},
 	"shop.withdraw": {"zh": "拿回来", "en": "Take back"},
-	"shop.my_pouch_tip": {"zh": "点一下：把差的钱补上秤 / 收回", "en": "Click: put the missing coins on the scale / take them back"},
-	"shop.his_pouch_tip": {"zh": "点一下：让商人把找的钱放上秤 / 收回", "en": "Click: have the merchant put your change on the scale / take it back"},
 	"shop.board_full": {"zh": "商人的摊子放不下了", "en": "The merchant's stall has no room for it"},
 	"shop.no_table": {"zh": "秤上还没东西", "en": "Nothing on the scale yet"},
 	"shop.refresh": {"zh": "换一批货", "en": "Restock"},     # 319
@@ -1629,8 +1630,7 @@ const TEXT := {
 	"shop.dealt": {"zh": "成交了：%s", "en": "Deal done: %s"},
 	"shop.dealt_plain": {"zh": "成交了", "en": "Deal done"},
 	"shop.gap_short": {"zh": "还差", "en": "Short by"},
-	"shop.gap_none": {"zh": "不用补钱，按成交就行", "en": "Nothing to add. Press Deal"},     # 309 E05
-	"shop.first_visit": {"zh": "双击挑选商品；点自己的钱袋补差价；按成交确认", "en": "Double-click goods to pick them; click your pouch to cover the difference; press Deal to confirm"},     # 309 E05
+	"shop.first_visit": {"zh": "双击挑选商品；秤会自动补差价；按成交确认", "en": "Double-click goods to pick them; the scale covers the difference; press Deal to confirm"},     # 309 E05；457 自动补差
 	"shop.gap_even": {"zh": "够了", "en": "Even"},
 	"shop.gap_change": {"zh": "找你", "en": "Change"},
 	"shop.gap_cant_pay": {"zh": "他只付得起", "en": "He only has"},
@@ -1687,6 +1687,22 @@ const TEXT := {
 	"forge.sum_size": {"zh": "档：×%s（稀有度 %d）", "en": "Size: ×%s (rarity %d)"},
 	"forge.sum_mults": {"zh": "材质 ×%s · 用途 ×%s", "en": "Material ×%s · use ×%s"},
 	"forge.sum_total": {"zh": "合计 ×%s", "en": "Total ×%s"},
+	# 作者 12-05：「铸炉」百科页下面的三张对照表（Forge.codex_lines）
+	"forge.codex_slot": {"zh": "[b]【%s】槽[/b]", "en": "[b]%s slot[/b]"},
+	"forge.codex_col_material": {"zh": "按材质：", "en": "By material:"},
+	"forge.codex_col_purpose": {"zh": "按用途：", "en": "By use:"},
+	"forge.codex_col_rarity": {"zh": "按稀有度：", "en": "By rarity:"},
+	"forge.codex_row": {"zh": "　· %s：%s", "en": "　· %s: %s"},
+	"forge.codex_default": {"zh": "其它", "en": "Other"},
+	"forge.codex_fixed": {"zh": "（不看稀有度）", "en": " (rarity doesn't change it)"},
+	"forge.codex_any": {"zh": "不分方向", "en": "either way"},
+	"forge.codex_dir": {"zh": "%s，冷却 ×%s", "en": "%s, cooldown ×%s"},
+	"forge.codex_attack": {"zh": "攻式", "en": "Attack"},
+	"forge.codex_guard": {"zh": "守式", "en": "Guard"},
+	"forge.codex_stance": {"zh": "%s：%s%s", "en": "%s: %s%s"},
+	"forge.codex_sep": {"zh": "；", "en": "; "},
+	"forge.codex_element": {"zh": "（伤害类型随道具的元素）", "en": " (damage type follows the item's element)"},
+	"forge.codex_intro": {"zh": "[b]三个槽的对照表[/b]（道具先认材质，认不出按本源；用途认标签）", "en": "[b]Slot tables[/b] (an item is matched by material first, then by origin; use is matched by tag)"},
 	# —— 221 F5a：event_conditions ——
 	"cond.bracket_min": {"zh": "需要段位 ≥ %d", "en": "Needs bracket ≥ %d"},
 	"cond.bracket_max": {"zh": "需要段位 ≤ %d", "en": "Needs bracket ≤ %d"},
@@ -2335,6 +2351,8 @@ const TEXT := {
 	"rack.granted": {"zh": "军需官发的：%s。", "en": "Issued by the quartermaster: %s. "},
 	"act.lock": {"zh": "锁定", "en": "Lock"},
 	"act.unlock": {"zh": "解锁", "en": "Unlock"},
+	"act.favorite": {"zh": "收藏", "en": "Favorite"},     # 作者 12-05：悬浮窗按钮，和右上角丝带同一件事
+	"act.unfavorite": {"zh": "取消收藏", "en": "Unfavorite"},
 	"act.lock_same": {"zh": "锁定同类 ×%d", "en": "Lock all ×%d"},
 	"act.unlock_same": {"zh": "解锁同类 ×%d", "en": "Unlock all ×%d"},
 	"act.sell": {"zh": "出售", "en": "Sell"},     # 268 复测：卖价是金币小图 + 数字（[member ItemActions.Action.coin]），不写「币」

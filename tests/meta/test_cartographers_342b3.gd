@@ -227,7 +227,7 @@ static func run_lean_nodes(t: TestCase) -> void:
 
 
 static func run_run_save(t: TestCase) -> void:
-	t.begin("作者 11-28 · 出征：倾向没开不给；开了每局按种子给三种（各不相同），挑哪种这一局就偏哪种，不在给的里面 = 无倾向；存档往返，v6 档迁上来 = 无倾向")
+	t.begin("456（作者 12-05）· 出征不再挑倾向：开没开都不给；倾向没开 = 资源点随机，开了 = 资源点上自己选；存档往返，v6 档迁上来 = 无倾向")
 	ItemInstance.reset_uid_counter()
 	var c := TestSupport.load_content("free_mode")
 	var f := Support.flow(c, PREFIX)
@@ -235,58 +235,25 @@ static func run_run_save(t: TestCase) -> void:
 	t.check(f.bias_offers(c.chapter, 4).is_empty(), "倾向没开：不给")
 	var s := f.begin(c.chapter, null, 3, [] as Array[int], ch[0] if not ch.is_empty() else null, [], null, &"", 0, -1, 0, 0, &"", null, &"", &"mine")
 	t.check(s != null and s.material_bias == MaterialBias.NONE, "倾向没开：硬传也是无倾向")
+	t.check(s != null and not s.resource_pick and not s.events.resource_pick, "倾向没开：资源点随机")
 	f.run = null
 	f.meta.commissions.grants["bias"] = true
-	var offers := f.bias_offers(c.chapter, 4)
-	t.eq(offers.size(), mini(MaterialBias.OFFERS, f.bias_dirs(c.chapter).size()), "给三种（能选的够）")
-	var uniq := {}
-	for d in offers:
-		uniq[d] = true
-	t.eq(uniq.size(), offers.size(), "各不相同")
-	t.check(offers.all(func(d) -> bool: return f.bias_dirs(c.chapter).has(d)), "只从这一章能选的方向里出")
-	t.eq(f.bias_offers(c.chapter, 4), offers, "同一个种子给的一样")
-	var differ := false
-	for k in range(5, 30):
-		differ = differ or f.bias_offers(c.chapter, k) != offers
-	t.check(differ, "换种子会换")
-	t.eq(MaterialBias.offers([&"mine"], 1), [&"mine"] as Array[StringName], "能选的不够三种：全给")
+	t.check(f.bias_offers(c.chapter, 4).is_empty(), "456：开了出征也不给")
 	var hg := ContentPaths.load_asset("chapters", "clockwork_hourglass") as ChapterDef
 	if hg != null:
 		var hk := f.material_kinds(hg)
 		t.eq(hk.keys().map(func(k) -> String: return String(k)).filter(func(k: String) -> bool: return k == "grove"), [], "机关沙漏没有林地")
-		var hd := f.bias_dirs(hg)
-		t.check(not hd.has(&"grove"), "作者 12-05：只给这张图有的材料点种类（沙漏没有林地：%s）" % str(hd))
-		t.check(hd.has(&"mine"), "有矿脉：矿脉照给")
-	t.eq(f.bias_dirs(c.chapter).size(), 4, "自由模式四种材料点都有：四种都能给")
-	var missing: StringName = &""
-	for d in f.bias_dirs(c.chapter):
-		if not offers.has(d):
-			missing = d
-	if missing != &"":
-		s = f.begin(c.chapter, null, 4, [] as Array[int], ch[0] if not ch.is_empty() else null, [], null, &"", 0, -1, 0, 0, &"", null, &"", missing)
-		t.check(s != null and s.material_bias == MaterialBias.NONE, "挑了没给的：无倾向")
-		f.run = null
-	s = f.begin(c.chapter, null, 4, [] as Array[int], ch[0] if not ch.is_empty() else null, [], null, &"", 0, -1, 0, 0, &"", null, &"", &"")
-	t.check(s != null and s.material_bias == MaterialBias.NONE, "都不选：无倾向")
-	f.run = null
-	var want: StringName = offers[0] if not offers.is_empty() else &""
-	s = f.begin(c.chapter, null, 4, [] as Array[int], ch[0] if not ch.is_empty() else null, [], null, &"", 0, -1, 0, 0, &"", null, &"", want)
+	s = f.begin(c.chapter, null, 4, [] as Array[int], ch[0] if not ch.is_empty() else null, [], null, &"", 0, -1, 0, 0, &"", null, &"", &"mine")
 	if s == null:
 		t.check(false, "开得了局")
 		Support.cleanup(PREFIX)
 		return
-	t.eq(s.material_bias, want, "挑了哪种就偏哪种")
-	# 作者 12-05：出征时挑的那种，图上比同一种子不挑的多 EXTRA_NODES 处
-	var plain := RunState.start(c.chapter, s.run_seed, c.items, c.enemies)
-	if plain != null:
-		t.eq(int(_kinds_of(s.map).get(String(want), 0)), int(_kinds_of(plain.map).get(String(want), 0)) + MaterialBias.EXTRA_NODES, "出征挑了%s：图上多 %d 处" % [want, MaterialBias.EXTRA_NODES])
-		plain.dispose()
-	t.eq(s.events.material_bias, s.material_bias, "交给了节点事件")
+	t.eq(s.material_bias, MaterialBias.NONE, "456：硬传也是无倾向")
+	t.check(s.resource_pick and s.events.resource_pick, "倾向开了：资源点上自己选")
 	if not s.map.entry_ids.is_empty() and s.phase == RunState.Phase.PICK_SPAWN:
 		s.pick_spawn(s.map.entry_ids[0])
-		t.eq(s.material_bias, want, "挑出生点不改倾向")
 	var back := RunState.from_dict(s.to_dict(), c.chapter, c.items, c.enemies)
-	t.check(back != null and back.material_bias == s.material_bias and back.events.material_bias == s.material_bias, "存档往返")
+	t.check(back != null and back.material_bias == s.material_bias and back.events.material_bias == s.material_bias and back.resource_pick, "存档往返")
 	t.check(not s.to_dict().has("spawn_bias"), "不再存出生点偏向")
 	var old := s.to_dict()
 	old["version"] = 6
@@ -328,7 +295,7 @@ static func run_vein_goal(t: TestCase) -> void:
 
 
 static func frame_prep_page(t: TestCase, root: Window) -> void:
-	t.begin("作者 11-28 · 第三屏：倾向没开没有那一列；开了地图列表下面列「无倾向」+ 这一局给的三种，挑一种出征就偏它，默认都不选")
+	t.begin("456（作者 12-05）· 第三屏不再列材料倾向：开没开都不给；开了的那一局资源点上自己选")
 	Support.cleanup("char")
 	var game = load(CS.GAME).instantiate()
 	game.save_path = CS.SAVE
@@ -360,42 +327,11 @@ static func frame_prep_page(t: TestCase, root: Window) -> void:
 	flow.meta.commissions.grants["bias"] = true
 	setup._preview_key = ""     # 同一张图重算（倾向刚开）
 	setup._sync_preview()
-	var offers: Array = setup.bias_offers()
-	t.eq(offers, Array(flow.bias_offers(setup.chapter(), setup.run_seed)), "和开局算的一样（同一个种子）")
-	t.eq(offers.size(), MaterialBias.OFFERS, "给三种")
-	t.check(box != null and box.is_visible_in_tree(), "那一列露出来")
-	t.eq(setup.bias_buttons().size(), offers.size() + 1, "「无倾向」+ 三种")
-	t.eq(setup.chosen_bias(), MaterialBias.NONE, "默认都不选")
-	t.check(setup.preview().biases.is_empty(), "出生点不带偏向")
-	if offers.is_empty():
-		game.queue_free()
-		Support.cleanup("char")
-		return
-	var want: StringName = offers[-1]
-	(setup.bias_buttons()[want] as Button).pressed.emit()
-	t.eq(setup.chosen_bias(), want, "点键 = 挑它")
-	t.check((setup.bias_buttons()[want] as Button).button_pressed and not (setup.bias_buttons()[MaterialBias.NONE] as Button).button_pressed, "按下态跟着")
-	t.check(not setup.choose_bias(&"nope"), "没给的挑不了")
-	# 作者 11-28 选 A：单独一块，标题 + 2×2 四张小签，停上去出悬浮窗
-	t.check(setup.bias_buttons().values().all(func(b) -> bool: return b is BiasTag), "四张都是小签")
-	var grid := (setup.bias_buttons()[want] as Control).get_parent() as GridContainer
-	t.check(grid != null and grid.columns == 2, "2×2 排")
-	t.eq((setup.bias_buttons()[MaterialBias.NONE] as Control).get_index(), 0, "无倾向在第一张")
-	t.check(box.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == "材料倾向"), "标题「材料倾向」")
-	(setup.bias_buttons()[want] as Button).mouse_entered.emit()
-	t.eq(setup.bias_tip_text(), "这一局多出 %d 处%s，搜索也更容易出这一类材料" % [MaterialBias.EXTRA_NODES, UiText.t("bias.dir_" + String(want))], "停上去：出悬浮窗")
-	var tag_r := (setup.bias_buttons()[want] as Control).get_global_rect()
-	t.check(setup.bias_tip().get_global_rect().position.x >= tag_r.end.x, "悬浮窗在签右边")
-	(setup.bias_buttons()[want] as Button).mouse_exited.emit()
-	t.eq(setup.bias_tip_text(), "", "移开：收")
-	(setup.bias_buttons()[MaterialBias.NONE] as Button).mouse_entered.emit()
-	t.eq(setup.bias_tip_text(), "", "无倾向不出悬浮窗")
+	t.check(setup.bias_offers().is_empty() and not box.visible, "456：倾向开了出征页也不给（改在资源点上选）")
 	var entries: Array = setup.preview().entry_ids()
 	if not entries.is_empty():
 		setup.pick_spawn(int(entries[0]))
-	t.eq(setup.chosen_bias(), want, "挑出生点不改倾向")
 	t.check(Support.depart(setup), "出发")
-	t.eq(flow.run.material_bias if flow.run != null else &"?", want, "这一局就是这个方向")
-	t.eq(flow.meta.flag(&"last_bias"), 0, "「上回的选择」不记材料倾向")
+	t.check(flow.run != null and flow.run.resource_pick and flow.run.material_bias == MaterialBias.NONE, "这一局资源点上自己选、没有出征倾向")
 	game.queue_free()
 	Support.cleanup("char")

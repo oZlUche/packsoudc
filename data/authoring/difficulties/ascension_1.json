@@ -28,5 +28,7 @@
   },
   "held_floor_percent": 25,
   "elite_rarity": 1,
-  "gear_cap_battle": 1
+  "gear_cap_battle": 1,
+  "enemy_hp_percent": 10,
+  "enemy_stamina_percent": 10
 }
