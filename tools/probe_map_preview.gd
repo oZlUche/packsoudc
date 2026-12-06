@@ -67,7 +67,7 @@ func _process(_dt: float) -> bool:
 		var sh: Array = shots[k]
 		if sh[2] != "":
 			MapPreview.end_mark_art = "setup/end_mark_" + sh[2]
-			MapPreview.end_mark_size = 72.0 if String(sh[2]).begins_with("m") else 48.0
+			MapPreview.end_mark_size = 72.0 if String(sh[2]).begins_with("m") else 48.0     # 第一、二轮样张画 48
 			st.preview()._redraw_marks()
 		st.choose_chapter(sh[0])
 		if st.scale_options().has(sh[1]):

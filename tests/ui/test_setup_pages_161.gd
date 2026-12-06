@@ -42,7 +42,7 @@ static func frame_three_pages(t: TestCase, root: Window) -> void:
 			setup.choose_chapter(gi)
 	t.eq(setup.page(), 0, "第一页")
 	t.check(setup._title.text.contains("出征准备"), "标题：%s" % setup._title.text)
-	t.eq(setup._back_btn.text, "返回", "264 §五：第一页也写「返回」（回基地）")
+	t.eq(setup._back_btn.tooltip_text, "返回", "264 §五：第一页也是「返回」（回基地；作者 12-06 R1 键上只画左三角，字在悬浮窗）")
 	t.check(not setup._warehouse_view.is_visible_in_tree(), "第一页看不到仓库")
 
 	# 角色卡：选人页 B 起面板在铭牌里（生命 / 耐力 / 耐力回复 / 体力，各一枚火漆），按这个角色的底子写
@@ -77,7 +77,7 @@ static func frame_three_pages(t: TestCase, root: Window) -> void:
 	t.check(setup.next_page(), "继续")
 	t.eq(setup.page(), 1, "第二页")
 	t.check(setup._warehouse_view.is_visible_in_tree(), "第二页看得到仓库")
-	t.eq(setup._back_btn.text, "返回", "第二页的返回 = 回上一页")
+	t.eq(setup._back_btn.tooltip_text, "返回", "第二页的返回 = 回上一页")
 	var first := flow.meta.warehouse.items()[0] as ItemInstance
 	t.check(setup.carry_in(first.uid), "带上一件")
 

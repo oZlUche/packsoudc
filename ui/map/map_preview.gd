@@ -82,7 +82,7 @@ const ZOOM_SEC := 0.25
 const MARK_PAPER := Color("efe6cf")
 ## 作者 12-05 (4)：终点标记的图与屏上大小
 static var end_mark_art := "setup/end_mark"     # 探针换样张用
-static var end_mark_size := 48.0     # 探针换样张用
+static var end_mark_size := 72.0     # 探针换样张用
 ## 作者 12-05 (2)：底图上的薄纱多浓（底图的 json 写 `veil` 颜色；没写按深浅给一个）
 const VEIL_ALPHA := 0.6
 const VEIL_DARK := Color("3f4a51")
