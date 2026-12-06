@@ -1761,6 +1761,14 @@ func begin_reveal(reveal: Dictionary) -> void:
 	_reveal = {"zoom0": zoom0, "pan0": center - _view.canvas_rect().get_center() * zoom0,
 		"r0": maxf(0.0, float(reveal.get("radius", 0.0))), "r1": far * 1.3 + MapPreview.SOFTNESS * 2.0, "center": center, "hole": hole}
 	_paper = _make_paper(hole)
+	var half: Vector2 = reveal.get("rect_half", Vector2.ZERO)
+	if half.x > 0.0 and half.y > 0.0 and float(_reveal["r0"]) > 0.0:
+		# 作者 12-05 (3)：矩形框的图 —— 洞从同一块圆角矩形起，按比例放大到短边也盖过全屏
+		var m := _paper.material as ShaderMaterial
+		m.set_shader_parameter(&"rect_half", half)
+		m.set_shader_parameter(&"rect_ref", _reveal["r0"])
+		m.set_shader_parameter(&"rect_corner", MapPreview.FRAME_CORNER)
+		_reveal["r1"] = float(_reveal["r0"]) * (far * 1.3 + MapPreview.SOFTNESS * 2.0) / minf(half.x, half.y)
 	var area := _view.get_parent()
 	area.add_child(_paper)
 	area.move_child(_paper, _view.get_index() + 1)

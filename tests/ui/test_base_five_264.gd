@@ -27,7 +27,7 @@ static func frame_expedition_page(t: TestCase, root: Window) -> void:
 	t.check(page is HBoxContainer and screen._stele.get_parent().get_index() < board.get_parent().get_index(), "碑在左、木牌在右（一行）")
 	t.eq(board.start_btn.text, "开始探索", "【开始探索】")
 	t.eq(board.start_btn.theme_type_variation, UiTheme.BUTTON_STONE_PRIMARY, "主档（石刻深石板）")
-	t.check(board.start_btn.custom_minimum_size == ExpeditionBoard.START, "作者 11-28：和开局屏【继续】一样大 280 × 84")
+	t.check(board.start_btn.custom_minimum_size == ExpeditionBoard.START, "作者 11-28：和开局屏【继续】一样大（12-06 放大到 290 × 150）")
 	t.check(board.last_plate.custom_minimum_size == Vector2(560, ExpeditionBoard.LAST_H), "上回出征框 560 宽")
 	var view_end: Vector2 = root.get_visible_rect().end
 	t.check(board.start_btn.get_global_rect().end.distance_to(view_end - Vector2.ONE * ExpeditionBoard.START_INSET) < 1.0, "作者 11-28：钉在屏幕右下角，和开局屏【继续】同一个位置")

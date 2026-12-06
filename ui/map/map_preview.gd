@@ -7,6 +7,10 @@
 ## 点印记 / 点空白发信号（选不选、开不开提示窗是开局屏的事）；挑中的入口以它为偏移中心微放大（底图、圈、印记一起动，墨化的那片不动）
 ## 213：不再以「环」为中心，记的是这张图的布局 + 画布 + 预览缩放（[method preview_zoom]）。格阵（沙漏、塔）同样对准底图、
 ## 每层画一条虚线（横置沙漏是蝴蝶结）、第 0 层画入口；同心环的数值照旧（圈距 = 缩放 × [constant RingLayoutBase.RING_STEP]）
+## 作者 12-05：(1)格阵把图上每一条路都画成虚线（不画点的类型），像同心环的圈一样看得出整张路网；
+## (2)底图上盖一层同色调的薄纱，齿轮、房子、山树这些无功能的点缀退到背景（进图不受影响）；
+## (3)预览框跟着这张图的路线框架走（[method MapLayout.preview_shape]）：格阵与以后的方框架形态化开圆角矩形、按画布撑满，同心环照旧圆；
+## (4)所有图在终点（核心点，首领在那里）上盖一枚终点标记（[member end_mark_art]）
 class_name MapPreview
 extends Control
 
@@ -43,6 +47,11 @@ var levels: int = 0
 var layout: MapLayout = null
 var graph: MapGraph = null
 var canvas: Rect2 = Rect2()
+## 作者 12-05 (3)：这张图化开成圆角矩形（路线框架是方的）；假 = 圆
+var rect_frame: bool = false
+## 作者 12-05 (4)：终点（核心点）离画布中心几个环距（和入口的 rel 一样，和尺寸无关）
+var ends: Array[Vector2] = []
+var _veil: Color = Color(0, 0, 0, 0)
 ## 目标半径与现在的半径（都是 × 较短边一半）
 var target_frac: float = 0.0
 var radius_frac: float = 0.0:
@@ -71,6 +80,19 @@ const ZOOM_SHIFT := 0.4
 const ZOOM_SEC := 0.25
 ## 纸色（深底图上的圈 / 层线）
 const MARK_PAPER := Color("efe6cf")
+## 作者 12-05 (4)：终点标记的图与屏上大小
+static var end_mark_art := "setup/end_mark"     # 探针换样张用
+static var end_mark_size := 72.0     # 探针换样张用
+## 作者 12-05 (2)：底图上的薄纱多浓（底图的 json 写 `veil` 颜色；没写按深浅给一个）
+const VEIL_ALPHA := 0.6
+const VEIL_DARK := Color("3f4a51")
+const VEIL_LIGHT := Color("d9c9a4")
+## 作者 12-05 (3)：矩形框比画布每边多出几像素、离预览四边至少留多少（墨边要在框外化开）、圆角
+const FRAME_PAD := 6.0
+const FRAME_MARGIN := SOFTNESS + 12.0
+const FRAME_CORNER := 18.0
+## 格阵的路上每个点画一个小圆点（只标出路口，不分类型）
+const PATH_DOT := 2.5
 
 ## 383 第七节：出生点的材料偏向 {出生点 id: 方向}（开局屏填）；旗子右边挂这一系的标签图，选中的加一圈黄铜边（UI设计 v2-5）
 var biases: Dictionary = {}:
@@ -159,6 +181,13 @@ func show_graph(skin_id: StringName, p_graph: MapGraph, scale_id: StringName, an
 	else:
 		levels = 0
 	canvas = Rect2(Vector2.ZERO, layout.canvas_size(p_graph)) if levels > 0 else Rect2()
+	rect_frame = levels > 0 and layout.preview_shape() == &"rect"
+	ends.clear()
+	if levels > 0:
+		var pos := layout.positions(p_graph, canvas)
+		for id in p_graph.node_ids():
+			if p_graph.get_node(id).type == &"core" and pos.has(id):
+				ends.append(((pos[id] as Vector2) - canvas.get_center()) / RingLayoutBase.RING_STEP)
 	_open(skin_id, scale_id, animate)
 
 
@@ -166,6 +195,7 @@ func _open(skin_id: StringName, scale_id: StringName, animate: bool) -> void:
 	var was_open := radius_frac > 0.0
 	skin = skin_id
 	_skin_tex = MapSkin.texture(skin_id)
+	_veil = veil_color(skin_id)
 	target_frac = float(RADIUS_BY_SCALE.get(scale_id, RADIUS_DEFAULT))
 	_ring_style = ring_style(scale_id)
 	zoom_reset(false)
@@ -194,6 +224,8 @@ func clear() -> void:
 	layout = null
 	graph = null
 	canvas = Rect2()
+	rect_frame = false
+	ends.clear()
 	target_frac = 0.0
 	radius_frac = 0.0
 	set_entries(null)
@@ -227,12 +259,42 @@ func target_radius() -> float:
 
 
 ## 213：预览像素 ÷ 画布像素（入局转场的 zoom0 就是它）。同心环 = 化开半径 ÷ 环数 ÷ 环距；格阵 = 画布长边占化开直径 [constant LATTICE_FIT]
+## 作者 12-05 (3)：矩形框 = 画布按预览四边各留 [constant FRAME_MARGIN] 撑满（宽的图横向撑满）
 func preview_zoom() -> float:
 	if levels <= 0 or not canvas.has_area():
 		return 0.0
+	if rect_frame:
+		var room := size - Vector2(FRAME_MARGIN + FRAME_PAD, FRAME_MARGIN + FRAME_PAD) * 2.0
+		if room.x <= 0.0 or room.y <= 0.0:
+			return 0.0
+		return minf(room.x / canvas.size.x, room.y / canvas.size.y)
 	if layout is LatticeMapLayout:
 		return LATTICE_FIT * 2.0 * target_radius() / maxf(canvas.size.x, canvas.size.y)
 	return target_radius() / float(levels) / RingLayoutBase.RING_STEP
+
+
+## 作者 12-05 (3)：化开到头时矩形框的半宽高（本地像素；圆框 = 零）
+func frame_half() -> Vector2:
+	if not rect_frame:
+		return Vector2.ZERO
+	var z := preview_zoom()
+	if z <= 0.0:
+		return Vector2.ZERO
+	return canvas.size * z * 0.5 + Vector2(FRAME_PAD, FRAME_PAD)
+
+
+## 此刻化开的矩形半宽高（随化开动画缩放）
+func frame_half_now() -> Vector2:
+	return frame_half() * (radius_frac / target_frac) if target_frac > 0.0 else Vector2.ZERO
+
+
+## 作者 12-05 (2)：底图上薄纱的颜色（底图 json 的 `veil`；没写按深浅）
+static func veil_color(skin_id: StringName) -> Color:
+	if String(skin_id) == "":
+		return Color(0, 0, 0, 0)
+	var m := MapSkin.meta(skin_id)
+	var base := Color(String(m["veil"])) if m.has("veil") else (VEIL_LIGHT if MapSkin.tone(skin_id) == UiTheme.TONE_LIGHT else VEIL_DARK)
+	return Color(base, VEIL_ALPHA)
 
 
 ## 预览里一层多少像素（= 缩放 × 环距；格阵的行距和环距一样宽，所以入局转场按它算两种形态都对）
@@ -339,9 +401,26 @@ func marks_alpha() -> float:
 
 ## 一个入口印记的透明度：再乘上「在不在墨化那片里」—— 微放大后被推出那片的入口淡掉（纸上那片以外没有图）
 func mark_alpha(id: int) -> float:
-	var edge := radius_frac * half_extent()     # 最外一圈就在这里：没放大时入口正好压在上面
-	var d := entry_point(id).distance_to(center())
-	return marks_alpha() * (1.0 - smoothstep(edge + 4.0, edge + 16.0, d))
+	return alpha_at(entry_point(id))
+
+
+## 屏上本地点 [param p] 上的印记该多不透明：印记浮出来的程度 × 离墨化那片的边多远（圆 = 半径；矩形 = 框外多远）
+func alpha_at(p: Vector2) -> float:
+	var out := 0.0
+	if rect_frame:
+		var q := (p - center()).abs() - frame_half_now()
+		out = maxf(q.x, q.y)
+	else:
+		out = p.distance_to(center()) - radius_frac * half_extent()     # 最外一圈就在这里：没放大时入口正好压在上面
+	return marks_alpha() * (1.0 - smoothstep(4.0, 16.0, out))
+
+
+## 作者 12-05 (4)：终点现在画在哪（本地像素，含微放大）
+func end_points() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for rel in ends:
+		out.append(to_view(center() + rel * ring_gap()))
+	return out
 
 
 ## 以入口 [param id] 及周围为偏移中心微放大（视中心往它挪 [constant ZOOM_SHIFT]、放大到 [constant ZOOM_IN]）；已经放大在它上面就不动
@@ -436,8 +515,9 @@ func _redraw_marks() -> void:
 
 ## 印记：美术图（小旗 `setup/spawn_flag_normal` / `_hover` / `_sel`，选中的红圈画在图里）
 func _draw_marks() -> void:
-	if marks_alpha() <= 0.0 or entries.is_empty():
+	if marks_alpha() <= 0.0:
 		return
+	_draw_ends()
 	for e in entries:
 		var id := int(e["id"])
 		var p := entry_point(id)
@@ -457,6 +537,18 @@ func _draw_marks() -> void:
 			var half := Vector2(MARK_SIZE, MARK_SIZE) * 0.5
 			_marks.draw_texture_rect(tex, Rect2(p - half, half * 2.0), false, Color(1, 1, 1, a))
 		_draw_bias(id, p, a)
+
+
+## 作者 12-05 (4)：终点标记（入口旗下面一层）
+func _draw_ends() -> void:
+	var tex := UiTheme.art_cached(end_mark_art)
+	if tex == null:
+		return
+	var half := Vector2(end_mark_size, end_mark_size) * 0.5
+	for p in end_points():
+		var a := alpha_at(p)
+		if a > 0.0:
+			_marks.draw_texture_rect(tex, Rect2(p - half, half * 2.0), false, Color(1, 1, 1, a))
 
 
 ## 出生点悬浮窗：旗外一圈由里往外渐淡的光（[param width] 像素宽）
@@ -491,6 +583,9 @@ func _sync_material() -> void:
 		return
 	m.set_shader_parameter(&"center", center())
 	m.set_shader_parameter(&"radius", radius_frac * half_extent())
+	m.set_shader_parameter(&"rect_half", frame_half())     # 作者 12-05 (3)：零 = 圆
+	m.set_shader_parameter(&"rect_ref", target_frac * half_extent())
+	m.set_shader_parameter(&"rect_corner", FRAME_CORNER)
 
 
 func _draw() -> void:
@@ -504,18 +599,22 @@ func _draw() -> void:
 			if not _paper_covers(shown):
 				_draw_desk(shown)     # 213：宽图（横置沙漏）的纸上下盖不满化开那片：和局内第一帧一样，纸外是桌面、纸带影子
 			draw_texture_rect(_skin_tex, shown, false)
+			if _veil.a > 0.0:
+				draw_rect(shown, _veil)     # 作者 12-05 (2)：无功能的点缀淡下去
 		else:
 			# 还没有圈距：按整个窗口铺，本地坐标里窗口左上是 -global_position
 			var vp := get_viewport_rect().size
 			var area := Rect2(-get_global_rect().position, vp)
 			draw_texture_rect_region(_skin_tex, Rect2(to_view(area.position), area.size * view_zoom), MapSkin.cover_region(_skin_tex.get_size(), vp))
+			if _veil.a > 0.0:
+				draw_rect(Rect2(to_view(area.position), area.size * view_zoom), _veil)
 	var gap := ring_gap()
 	if gap <= 0.0:
 		return
 	var ink := line_color()
 	var width := ring_width()
 	if layout is LatticeMapLayout:
-		_draw_rows(ink, width)
+		_draw_paths(ink, width)
 		return
 	var at := to_view(center())
 	for lv in range(1, levels + 1):
@@ -530,17 +629,16 @@ func line_color() -> Color:
 	return ink
 
 
-## 213：格阵每层一条虚线（从这层最左到最右的格子、两端各放 0.4 列，和局内衬底同一根线）；直行的层不画
-func _draw_rows(ink: Color, width: float) -> void:
-	var lat := layout as LatticeMapLayout
-	var straight: Array = graph.layout_meta.get("straight_rows", [])
-	for r in LatticeMapLayout.rows_of(graph):
-		if straight.has(r):
+## 作者 12-05 (1)：格阵把图上每一条路画成虚线（和局内同一个位置），每个点一个小圆点标出路口；不分类型、不画传送门
+func _draw_paths(ink: Color, width: float) -> void:
+	var pos := layout.positions(graph, canvas)
+	for e in graph.edges:
+		if e.is_portal() or not pos.has(e.from_id) or not pos.has(e.to_id):
 			continue
-		var seg := lat.row_segment(graph, canvas, r)
-		if seg.is_empty():
-			continue
-		_dashed_line(canvas_to_view(seg[0]), canvas_to_view(seg[1]), ink, width)
+		_dashed_line(canvas_to_view(pos[e.from_id]), canvas_to_view(pos[e.to_id]), ink, width)
+	var dot := maxf(PATH_DOT, width) * view_zoom
+	for id in pos:
+		draw_circle(canvas_to_view(pos[id]), dot, ink)
 
 
 ## 画布上一点 → 预览上画在哪（本地像素，含微放大）
@@ -548,8 +646,11 @@ func canvas_to_view(p: Vector2) -> Vector2:
 	return to_view(center() + (p - canvas.get_center()) * preview_zoom())
 
 
-## 213：纸盖没盖住化开那片（外接方形）
+## 213：纸盖没盖住化开那片（外接方形；作者 12-05 (3)：矩形框就是框本身）
 func _paper_covers(shown: Rect2) -> bool:
+	if rect_frame:
+		var h := frame_half_now() + Vector2(SOFTNESS, SOFTNESS)
+		return shown.encloses(Rect2(center() - h, h * 2.0))
 	var r := radius_frac * half_extent() + SOFTNESS
 	return shown.encloses(Rect2(center() - Vector2(r, r), Vector2(r, r) * 2.0))
 
