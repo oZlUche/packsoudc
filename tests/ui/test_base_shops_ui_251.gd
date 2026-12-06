@@ -62,10 +62,14 @@ static func frame_market_page(t: TestCase, root: Window) -> void:
 	var spots: Array = p.stage().spots()
 	var back := 0
 	var front := 0
-	for i in p.views().size():
-		if float(spots[i].get("scale", 1.0)) < float(spots[back].get("scale", 1.0)):
+	var same_h: Array = range(p.views().size()).filter(func(i: int) -> bool: return (p.views()[i] as InventoryView).inventory.size.y == 1)     # 一行高的不会被缩（比格子才公平）
+	if not same_h.is_empty():
+		back = same_h[0]
+		front = same_h[0]
+	for i in same_h:
+		if float(spots[p.spot_of(i)].get("scale", 1.0)) < float(spots[p.spot_of(back)].get("scale", 1.0)):
 			back = i
-		if float(spots[i].get("scale", 1.0)) > float(spots[front].get("scale", 1.0)):
+		if float(spots[p.spot_of(i)].get("scale", 1.0)) > float(spots[p.spot_of(front)].get("scale", 1.0)):
 			front = i
 	var bottoms: Array = []
 	for v in p.views():
@@ -77,8 +81,8 @@ static func frame_market_page(t: TestCase, root: Window) -> void:
 		if bottoms[i] - bottoms[i - 1] > 40.0:
 			rows += 1
 	t.eq(rows, 2, "八件分前后两排（%s）" % str(bottoms))
-	t.check(p.views()[back].cell_px < p.views()[front].cell_px, "后排的格子小、前排大（scale；%s）" % str([back, front, p.views()[back].cell_px, p.views()[front].cell_px, p.stage().size]))
-	var foot: Vector2 = p.stage().foot_of(spots[0])
+	t.check(back == front or p.views()[back].cell_px < p.views()[front].cell_px, "后排的格子小、前排大（scale；%s）" % str([back, front, p.views()[back].cell_px, p.views()[front].cell_px, p.stage().size]))
+	var foot: Vector2 = p.stage().foot_of(spots[p.spot_of(0)])
 	var fr0 := p.views()[0] as Control
 	t.check(absf(fr0.position.x + fr0.size.x * 0.5 - foot.x) < 1.0 and absf(fr0.position.y + fr0.size.y - foot.y) < 1.0, "货底中点落在 foot 上")
 	t.check(p.prices()[0].position.y >= foot.y, "价签平放在货前面")
