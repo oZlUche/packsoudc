@@ -150,7 +150,7 @@ static func run_tooltip(t: TestCase) -> void:
 	t.begin("410 · ⑥ 悬浮窗：「包里的某类：效果」一行")
 	var db := _db()
 	var want := {
-		"fanny_pack": "　包里的武器：耗耐力 -20%",
+		"fanny_pack": "　包里的武器：耐力消耗 -20%",
 		"herb_pouch": "　包里的药剂和食物：数值 +25%",
 		"belt_potion": "　包里的药剂：每场多用 1 次",
 		"studded_satchel": "　包里的防具和盾：护甲 +25%，格挡 +2",

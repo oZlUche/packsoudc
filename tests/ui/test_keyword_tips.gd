@@ -7,7 +7,7 @@ extends RefCounted
 const NS := preload("res://tests/ui/test_node_screens.gd")
 
 ## 作者点名不弹的固定词条
-const QUIET_TERMS: Array[String] = ["自发", "开战时", "出手时", "受伤时", "层数够时", "资源低于时", "冷却", "耐力", "耗耐力", "经验值"]     # 372：信力改名经验值
+const QUIET_TERMS: Array[String] = ["自发", "开战时", "出手时", "受伤时", "层数够时", "资源低于时", "冷却", "耐力", "耐力消耗", "经验值"]     # 372：信力改名经验值
 ## 带规则、照弹的固定词条
 const LOUD_TERMS: Array[String] = ["急速", "格挡", "护甲", "直接伤害", "永续", "叠层", "合成", "增益槽", "受益槽", "中毒", "流血"]
 ## 作者点名不弹的标签
@@ -73,7 +73,7 @@ static func run_longbow_sidebar(t: TestCase) -> void:
 	t.check(Glossary.describe_buff(Glossary.buffs_in_item(bow).get(&"marked", null)).contains("格挡"), "标记的说明仍按定义生成（破绽 3 层 → 格挡 −3）")
 	# 不弹的词在主文字里也不标色
 	var text := String(full["text"])
-	for quiet in ["自发", "耗耐力", "冷却", "信力"]:
+	for quiet in ["自发", "耐力消耗", "冷却", "信力"]:
 		t.check(not text.contains("[u]%s[/u]" % quiet), "「%s」在主文字里不标色" % quiet)
 	t.check(text.contains("term:tag:weapon"), "副行的标签照旧（193 补充三起画成图标）")
 	ItemTooltip.faith_probe = saved

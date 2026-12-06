@@ -136,6 +136,7 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 	inp.faith = FaithState.assembled_tag(board)     # 信仰重构 A：敌人信谁由组装结果定（一个敌人只信一个神），不看置入先后
 	var spec := BattleCompiler.compile(board, inp)
 	scale_hp(spec, content)
+	scale_stamina(spec, content)
 	scale_damage(spec, content)
 	scale_speed(spec, content)
 	apply_reinforce(spec, content)
@@ -171,6 +172,27 @@ const HP_MULT := "hp_mult"
 static func stamp_hp(content: Dictionary, k: float) -> void:
 	if k > 0.0 and k != 1.0 and has_enemy(content):
 		content[HP_MULT] = k
+
+
+## 454：进阶难度的敌人耐力倍率 —— 耐力上限与耐力回复一起乘（报告 390：只加生命不加耐力，敌人先把耐力打空）。写的是最终值，重复写不叠
+const STAMINA_MULT := "stamina_mult"
+
+
+static func stamp_stamina(content: Dictionary, k: float) -> void:
+	if k > 0.0 and k != 1.0 and has_enemy(content):
+		content[STAMINA_MULT] = k
+
+
+static func scale_stamina(spec: CombatantSpec, content: Dictionary) -> void:
+	var k := float(content.get(STAMINA_MULT, 1.0))
+	if spec == null or spec.baseline == null or k <= 0.0 or k == 1.0:
+		return
+	var f := StatMath.from_float(k)
+	for stat in [BattleStats.MAX_STAMINA, BattleStats.REGEN_STAMINA]:
+		if spec.baseline.has(stat):
+			var v := spec.baseline.ensure(stat)
+			v.base = StatMath.mul(v.base, f)
+			v.flat = StatMath.mul(v.flat, f)
 
 
 ## 320 A8：直接攻击伤害倍率（只有猎手用）

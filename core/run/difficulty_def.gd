@@ -72,6 +72,8 @@ extends Resource
 ## 320 A1：普通敌人（猎手以外，精英、核心也算）最大生命多几成（百分数，10 = ×1.10）—— 绝对值，不随档位连乘；0 = 不改。
 ## 有档案的章（切片、教程）不吃。写成百分数是为了说明文本能写 {enemy_hp_percent}
 @export var enemy_hp_percent: int = 0
+## 454：敌人耐力（上限与回复）多几成（百分数）—— 绝对值，和 [member enemy_hp_percent] 一样每档写累计值；猎手也吃（生命同理）
+@export var enemy_stamina_percent: int = 0
 ## 320 A4：普通战斗点里换成更强一种敌人的份额（百分数，[AdvancedPool]，按配额取整）；0 = 不换
 @export var advanced_percent: int = 0
 ## 离入口最近的几场普通战斗不换
@@ -145,6 +147,11 @@ func boss_speed_mult() -> float:
 ## 320 A1：普通敌人生命的最终倍率
 func enemy_hp_mult() -> float:
 	return 1.0 + float(enemy_hp_percent) / 100.0
+
+
+## 454：敌人耐力的最终倍率
+func enemy_stamina_mult() -> float:
+	return 1.0 + float(enemy_stamina_percent) / 100.0
 
 
 ## 320 A4：换成更强一种敌人的份额（0～1）

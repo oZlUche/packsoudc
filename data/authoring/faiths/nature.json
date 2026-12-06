@@ -101,7 +101,7 @@
       ]
     }
   ],
-  "core_line": "枯萎 / 新生：敌人每失去 1 点生命积 1 层枯萎，你每恢复 1 点生命积 1 层新生，持续伤害、持续恢复也算",
+  "core_line": "枯萎 / 新生：对手每失去 1 点生命获得 1 层枯萎，你每恢复 1 点生命获得 1 层新生，持续伤害、持续恢复也算",
   "core_lines": {
     "en": "Wither / Rebirth: each point of Health the enemy loses builds 1 Wither, each point you restore builds 1 Rebirth; damage and healing over time count"
   }
