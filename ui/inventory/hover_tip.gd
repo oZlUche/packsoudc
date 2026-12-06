@@ -448,7 +448,7 @@ class TipWindow extends PanelContainer:
 		if fav >= 0:
 			_draw_fav()
 
-	## 462：左上角的空心小环（作者 12-06：白色环形、中间镂空，不要白底）—— 12 点起顺时针走 [param p]（与外框那圈同一份进度）；
+	## 462：左上角的空心小环（作者 12-06：白色环形、中间空的，不要白底）—— 12 点起顺时针走 [param p]（与外框那圈同一份进度）；
 	## 深色细描边垫在里外两侧，压在框角的纹样上也看得清
 	func _draw_dial(p: float) -> void:
 		var c := HoverTip.dial_center(size, HoverTip.dial_corner, fav >= 0)
