@@ -31,7 +31,7 @@
       "display_names": {
         "en": "Ambush"
       },
-      "description": "开战时敌人先失去三成生命。能用 {uses} 次，每到休息点补 {rest_recharge} 次。",
+      "description": "开战时对手先失去三成生命。能用 {uses} 次，每到休息点补 {rest_recharge} 次。",
       "descriptions": {
         "en": "The enemy starts three tenths down on Health. {uses} uses, +{rest_recharge} per rest spot."
       },

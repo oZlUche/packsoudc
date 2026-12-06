@@ -34,6 +34,17 @@ const MAX_DEPTH := 3
 ## 钉住进度线：2 px 黄铜色
 const RING_WIDTH := 2.0
 const RING_COLOR := Color("d4a84f")
+## 462（作者 12-06）：外框那圈之外，窗里一角再画一个白底小环，同一份钉住进度。半径 / 环宽 / 圆心离窗边多远
+const DIAL_R := 11.0
+const DIAL_WIDTH := 3.5
+const DIAL_INSET := 18.0
+const DIAL_CORNER_INSET := 8.0
+## 小环走过的弧（白）、没走的槽（暗半透明）、里外两侧的深色描边
+const DIAL_ARC := Color("f4efe4")
+const DIAL_TRACK := Color(0.1, 0.08, 0.06, 0.55)
+const DIAL_EDGE := Color("2a1e12")
+## 小环放哪个角：0 左上 / 1 右上 / 2 右下 / 3 左下。作者 12-06 选 A 左上；探针 `tools/probe_pin_dial.gd` 改它出样品
+static var dial_corner := 0
 ## 265 收藏丝带（UI替换美术 final2，作者 17:20 定稿；设计像素、窗坐标）：铜杆 44 × 10 在 (宽 − 58, −3)；丝带宽 30、中线 宽 − 36、从 y 2 往下；
 ## 放下的长度：没收藏 15、停上去 19、收藏了 46（拉下时过头到 50 弹回）；金星 22，中心在丝带底往上 21；名字行右边让 48
 const FAV_ROD := Vector2(44, 10)
@@ -433,8 +444,20 @@ class TipWindow extends PanelContainer:
 			var p := HoverTip.pin_progress(dwell)
 			if p > 0.0:
 				draw_polyline(HoverTip.ring_points(r, p), HoverTip.RING_COLOR, HoverTip.RING_WIDTH)
+				_draw_dial(p)
 		if fav >= 0:
 			_draw_fav()
+
+	## 462：左上角的空心小环（作者 12-06：白色环形、中间空的，不要白底）—— 12 点起顺时针走 [param p]（与外框那圈同一份进度）；
+	## 深色细描边垫在里外两侧，压在框角的纹样上也看得清
+	func _draw_dial(p: float) -> void:
+		var c := HoverTip.dial_center(size, HoverTip.dial_corner, fav >= 0)
+		if HoverTip.dial_corner == 2 and actions_box.visible:     # 底下有按钮：右下的环上移到脚注行（价钱那行）右端，不压按钮
+			c.y = col.position.y + foot_row.position.y + foot_row.size.y * 0.5
+		var ar := HoverTip.DIAL_R - HoverTip.DIAL_WIDTH * 0.5
+		draw_arc(c, ar, 0.0, TAU, 40, HoverTip.DIAL_EDGE, HoverTip.DIAL_WIDTH + 2.0, true)
+		draw_arc(c, ar, 0.0, TAU, 40, HoverTip.DIAL_TRACK, HoverTip.DIAL_WIDTH, true)
+		draw_arc(c, ar, -PI * 0.5, -PI * 0.5 + TAU * p, maxi(4, int(40 * p)), HoverTip.DIAL_ARC, HoverTip.DIAL_WIDTH, true)
 
 	# 固定四角，沿每条边平铺完整的纹样，中央留给正文。
 	const FRAME_TILES := [
@@ -510,6 +533,9 @@ const CURSOR_AHEAD := 16.0
 var _goes_right := true
 var _goes_down := true
 var _refit_queued := false
+## [method show_term] 开的是哪个词、主窗当时写的字（换了别的内容就不算）
+var _term_id := ""
+var _term_bb := ""
 
 
 ## 258：窗宽随字号档放大（360 → 405 / 450；词条小窗同理）—— [constant MAX_WIDTH] / [constant MIN_WIDTH] / [constant CHILD_WIDTH] 是小档的宽
@@ -597,6 +623,36 @@ func show_text(bbcode: String, at: Vector2, extra: Control = null, terms: Dictio
 		_extra.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_panel.col.add_child(_extra)
 	_open_main(at)
+
+
+## 效果牌关键词（作者 12-05）：牌面本身就是「主窗」，停在牌面一个关键词上时这扇窗写那个词条（字同子窗，[method term_parts]），
+## 贴着 [param anchor]（整张牌的全局外框）摆；钉住、往下开子窗、点名字去百科都同道具窗。[param mouse] 定往哪半屏出。钉住的窗不换
+func show_term(terms: Dictionary, id: String, anchor: Rect2, mouse: Vector2) -> void:
+	if _panel.visible and _panel.pinned:
+		return
+	if not terms.has(id):
+		return
+	_close_from(1)
+	_uid = -1
+	_for_view = null
+	_panel.reset_state()
+	var parts := term_parts(terms, id)
+	_panel.set_text(String(parts["bb"]))
+	_panel.set_codex(codex_for(String(parts["name"])))
+	_panel.terms = parts["terms"]
+	_term_id = id
+	_term_bb = String(parts["bb"])
+	_drop_extra()
+	_anchor = anchor
+	_last_at = mouse
+	_open_main(mouse)
+
+
+## 主窗现在写的是哪个关键词（[method show_term] 开的；别的窗给空）
+func showing_term() -> String:
+	if not _panel.visible or _panel.item_mode or String(_panel.body.get_meta(&"raw", "")) != _term_bb:
+		return ""
+	return _term_id
 
 
 ## 185：显示一个状态的说明（名字行 / 分隔线 / 效果，[method Glossary.buff_tip_parts]）；钉住的窗不换
@@ -1331,6 +1387,19 @@ func _place_child(w: TipWindow, parent: TipWindow) -> void:
 	p.x = clampf(p.x, lo.x, maxf(lo.x, hi.x - s.x))
 	p.y = clampf(p.y, lo.y, maxf(lo.y, hi.y - s.y))
 	w.position = p
+
+
+## 462：小环圆心（窗坐标）—— [param corner] 0 左上 / 1 右上 / 2 右下 / 3 左下。
+## 左边两角正文贴着边（名字、价钱），小环压在框角上（[constant DIAL_CORNER_INSET]）；右边两角是空的，收进窗里 [constant DIAL_INSET]；
+## 右上有收藏丝带时（[param fav]）让到铜杆左边
+static func dial_center(win: Vector2, corner: int, fav: bool = false) -> Vector2:
+	var right := corner == 1 or corner == 2
+	var inset := DIAL_INSET if right else DIAL_CORNER_INSET
+	var x := win.x - inset if right else inset
+	var y := win.y - inset if corner >= 2 else inset
+	if corner == 1 and fav:
+		x = win.x - FAV_ROD_RIGHT - DIAL_R - 4.0
+	return Vector2(x, y)
 
 
 ## 钉住进度线：从左上角起沿 [param r] 的外框顺时针走 [param p]（0..1）那么长 —— 上边、右边、下边、左边依次

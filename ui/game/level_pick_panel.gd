@@ -39,6 +39,12 @@ var _keys: HBoxContainer     # 434：三个键都没摆时整行藏起来
 var _remove: Button
 var _skip: Button
 var _note: Label
+## 作者 12-05：牌面上的关键词停一会儿开说明窗（[method HoverTip.show_term]）。地图屏开选牌时给一扇压在遮罩上的；没给就沿祖先找 / 造一扇
+var tip: HoverTip = null
+## 鼠标停着的牌面关键词（词条 id）、哪张牌、停了多久
+var _hover_term := ""
+var _hover_card: Control = null
+var _hover_t := 0.0
 
 
 func _init(p_level: LevelModule) -> void:
@@ -81,6 +87,10 @@ static func _plate(label: Label) -> PanelContainer:
 
 
 func rebuild() -> void:
+	_hover_term = ""
+	_hover_card = null
+	if tip != null and is_instance_valid(tip):
+		tip.hide_tip()
 	for c in _cards.get_children():
 		_cards.remove_child(c)
 		c.queue_free()
@@ -130,8 +140,8 @@ func rebuild() -> void:
 
 
 ## 牌面说明的富文本：居中，数字上色
-static func body_bbcode(text: String) -> String:
-	return "[center]%s[/center]" % Glossary.bonus_numbers(text)
+static func body_bbcode(text: String, terms: Array = []) -> String:
+	return "[center]%s[/center]" % Glossary.mark_rich(Glossary.bonus_numbers(text), terms)     # 作者 12-05：关键词标出来（下划线 + 词条色）
 
 
 ## 437：按这块富文本现在的字体字号，把说明按分句折好（「，」「；」后断，数和单位不拆，几行长短接近）
@@ -153,14 +163,15 @@ func _fit_body(body: RichTextLabel, title: Control) -> void:
 		return
 	var room := CARD_H - LAYER_BOTTOM - 18.0 - (MEDALLION_TOP + MEDALLION + 8.0) - title.size.y - 6.0
 	var raw := String(body.get_meta(&"card_text", ""))
+	var found: Array = body.get_meta(&"card_terms", [])
 	var n := BODY_SIZE
 	if raw != "":
-		UiTheme.set_rich(body, body_bbcode(wrap_body(body, raw)))
+		UiTheme.set_rich(body, body_bbcode(wrap_body(body, raw), found))
 	while n > BODY_MIN and body.get_content_height() > room:
 		n -= 1
 		UiTheme.rich_size(body, n)
 		if raw != "":
-			UiTheme.set_rich(body, body_bbcode(wrap_body(body, raw)))
+			UiTheme.set_rich(body, body_bbcode(wrap_body(body, raw), found))
 	var extra := ceilf(body.get_content_height() - room)
 	var btn := body.get_parent().get_parent() as Control
 	if extra > 0.0 and btn != null:
@@ -220,9 +231,14 @@ func _card(i: int, cid: StringName) -> Control:
 	title.custom_minimum_size.x = CARD_W - 28
 	col.add_child(title)
 	var raw := level.card_text(cid)
-	var body := UiTheme.rich_block(CARD_W - 28, BODY_SIZE, body_bbcode(raw))
+	var found := CardTerms.found_in(raw, level, cid)
+	var body := UiTheme.rich_block(CARD_W - 28, BODY_SIZE, body_bbcode(raw, found))
 	body.name = "Body"
 	body.set_meta(&"card_text", raw)     # 437：进树量得到字宽后按分句重折（[method _fit_body]）
+	body.set_meta(&"card_terms", found)
+	body.meta_underlined = false     # 下划线由 BBCode 自己写（[u]）
+	body.meta_hover_started.connect(func(meta): _term_entered(String(meta), btn))
+	body.meta_hover_ended.connect(func(_meta): _term_left())
 	col.add_child(body)
 	_fit_body.call_deferred(body, title)
 	# 底部：拿了是第几层（388：质变牌只能拿一次，升级版写「升级」，原牌不写）
@@ -252,9 +268,56 @@ func _card(i: int, cid: StringName) -> Control:
 	ribbon.add_child(tag)
 	btn.add_child(ribbon)
 	ribbon.resized.connect(func(): ribbon.position.x = (CARD_W - ribbon.size.x) / 2.0)     # 复测 v7.90：英文大字号的字比 72 宽，条撑宽后仍居中
-	for c in [medal, col, layer, ribbon, tag, title, body]:
+	for c in [medal, col, layer, ribbon, tag, title]:
 		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.mouse_filter = Control.MOUSE_FILTER_PASS     # 作者 12-05：说明要认得鼠标停在哪个关键词上；点击照样传给牌（选牌）
 	return btn
+
+
+#region 作者 12-05：牌面关键词的说明窗
+## 这张牌牌面上认得的关键词（`{id: {"name", "text"}}`，给说明窗）
+static func card_terms(card: Control) -> Dictionary:
+	var body := card.find_child("Body", true, false) as RichTextLabel if card != null else null
+	return CardTerms.dict(body.get_meta(&"card_terms", [])) if body != null else {}
+
+
+func _term_entered(meta: String, card: Control) -> void:
+	if not meta.begins_with("term:"):
+		return
+	_hover_term = meta.trim_prefix("term:")
+	_hover_card = card
+	_hover_t = 0.0
+
+
+func _term_left() -> void:
+	_hover_term = ""
+	_hover_card = null
+	_hover_t = 0.0
+	var t := _tip()
+	if t != null and t.showing_term() != "":
+		t.release()
+
+
+func _tip() -> HoverTip:
+	if tip == null or not is_instance_valid(tip):
+		tip = HoverTip.host_for(self)
+	return tip
+
+
+func _process(delta: float) -> void:
+	hover_tick(delta, get_global_mouse_position())
+
+
+## 停在关键词上满 [constant HoverTip.TERM_SEC] 秒开说明窗（测试直接喂时间）
+func hover_tick(delta: float, mouse: Vector2) -> void:
+	if _hover_term == "" or not is_instance_valid(_hover_card):
+		return
+	_hover_t += delta
+	var t := _tip()
+	if t == null or _hover_t < HoverTip.TERM_SEC or t.showing_term() == _hover_term or t.is_pinned():
+		return
+	t.show_term(card_terms(_hover_card), _hover_term, _hover_card.get_global_rect(), mouse)
+#endregion
 
 
 ## 类别条上的字：通用牌写类别；388 神的基础牌写神名，质变牌写「质变」
