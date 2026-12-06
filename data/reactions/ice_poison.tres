@@ -42,6 +42,9 @@ display_names = {
 }
 is_debuff = true
 description = "毒属性持续伤害，可以叠加"
+descriptions = {
+"en": "Toxin damage over time. Stacks."
+}
 rules = Array[ExtResource("4_jocjw")]([SubResource("Resource_56y6x")])
 element = &"poison"
 
