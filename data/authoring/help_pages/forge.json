@@ -11,6 +11,7 @@
     "en": "The iron forge at a rest spot can melt three items into one {b}Forge Token{/b}. Its three slots are Timing, Effect and Value, and any item can go in any slot; each slot reads the material, use and Rarity of the item placed in it. The Timing slot sets when it triggers, whether on dealing or on taking hits, and how often. The Effect slot sets what it does, whether it attacks or defends (shields and armor count as defense), and how strong a tier it reaches. The Value slot sets how big it is: Rarity sets the base, and material and use each multiply it. The Forge screen previews the result live as you place items.\n\nThe three melted items are gone for good. A Forge Token takes up only one cell, and it can be carried out and stored in the Warehouse. Pick it up and drop it onto a {b}weapon{/b} to enchant it: the token is used up and the effect stays with that weapon forever. Enchanting a weapon that is already enchanted overwrites the old enchantment. Like the Altar, the Forge doesn't use up your rest, but each Forge can be used only once."
   },
   "related": [
+    "enchanting",
     "rest_point",
     "crafting",
     "altar_offering"
