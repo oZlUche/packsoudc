@@ -158,7 +158,6 @@ class TipWindow extends PanelContainer:
 		col.add_child(foot_row)
 		foot = _rich(0)
 		foot.autowrap_mode = TextServer.AUTOWRAP_OFF
-		foot.meta_clicked.connect(func(meta): HoverTip.follow_codex(self, String(meta)))     # 220 E
 		foot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		foot_row.add_child(foot)
 		set_label = UiTheme.make_label("", 12, UiPalette.DIM)
@@ -214,6 +213,7 @@ class TipWindow extends PanelContainer:
 		r.meta_underlined = false     # 下划线由 BBCode 自己写（[u]），url 不再额外画
 		r.meta_hover_started.connect(func(meta): hover(String(meta)))
 		r.meta_hover_ended.connect(func(_meta): hover(""))
+		r.meta_clicked.connect(func(meta): HoverTip.follow_codex(self, String(meta)))     # 作者 12-05：子窗名字点了去百科（别的 meta 不管）
 		return r
 
 	## 鼠标停到 / 离开一个关键词（`term:<id>`；空 = 离开）
@@ -676,10 +676,11 @@ func show_item(full: Dictionary, at: Vector2, anchor: Rect2 = Rect2(), def: Item
 	_panel.terms = full.get("terms", {})
 	_fav_def = def
 	_panel.set_fav(fav_state_of(def))
+	set_actions([])     # 作者 12-05：没有别的按钮的窗也有【收藏】
 	_open_main(at)
 
 
-## 265：一种道具（不是哪一件）的窗 —— 图鉴格、铁匠铺材料格：按种类组说明（没有充能 / 磨损那几行），只有收藏丝带、没有按钮
+## 265：一种道具（不是哪一件）的窗 —— 图鉴格、铁匠铺材料格：按种类组说明（没有充能 / 磨损那几行），只有收藏丝带和【收藏】按钮
 func show_kind(def: ItemDef, at: Vector2, anchor: Rect2 = Rect2(), read_only: bool = false) -> void:
 	if def == null or (_panel.visible and _panel.pinned):
 		return
@@ -689,10 +690,10 @@ func show_kind(def: ItemDef, at: Vector2, anchor: Rect2 = Rect2(), read_only: bo
 	if read_only:
 		full["head"] = String(full["head"]) + "\n" + UiText.t("tip.definition_only")
 	show_item(full, at, anchor, def)
-	_panel.clear_actions()
 	if read_only:
 		_fav_def = null
 		_panel.set_fav(-1)
+		_panel.clear_actions()
 
 
 ## 丝带该是什么样：-1 不画（不是道具 / 没有局外状态）、0 没收藏、1 收藏了
@@ -710,6 +711,16 @@ func _on_fav_clicked() -> void:
 	_panel.set_fav(1 if on else 0, true)
 	if _for_view != null and is_instance_valid(_for_view) and _shown_item(_for_view, _uid) != null:
 		set_actions(_actions_of(_for_view, _uid))     # 「出售同类」跟着灰 / 亮
+	else:
+		set_actions([])     # 种类窗：【收藏】⇄【取消收藏】
+
+
+## 作者 12-05：按钮区的【收藏】/【取消收藏】—— 画着丝带的窗都有，点它 = 点丝带（丝带保留，两种都能点）；
+## 排在最后，不当右键 / 双击的快捷动作；随身之物也不灰（不过 [method ItemActions.pinned_guard]）
+func fav_action() -> ItemActions.Action:
+	if _fav_def == null or _panel.fav < 0:
+		return null
+	return ItemActions.make(&"favorite", UiText.t("act.unfavorite" if _panel.fav == 1 else "act.favorite"), _on_fav_clicked)
 
 
 ## 测试看 / 点：主窗丝带的状态、点一下丝带
@@ -725,6 +736,10 @@ func click_fav() -> void:
 ## 主窗脚注下面的按钮（[ItemActions] 排行：两两并排、成对不拆、放不下半宽拆行）；空 = 不画
 func set_actions(actions: Array) -> void:
 	_panel.clear_actions()
+	var fav := fav_action()
+	if fav != null:
+		actions = actions.duplicate()
+		actions.append(fav)
 	if actions.is_empty():
 		return
 	for row in ItemActions.rows(actions, TipButton.fits_half):
@@ -771,6 +786,8 @@ func _actions_of(view: ContainerView, uid: int) -> Array:
 func _on_action(a: ItemActions.Action) -> void:
 	if a.run.is_valid():
 		a.run.call()
+	if a.id == &"favorite":     # 收藏只改标记：窗留着，按钮已在 _on_fav_clicked 里换字
+		return
 	if not is_instance_valid(self) or not _panel.visible:
 		return
 	if _panel.pinned and _for_view != null and is_instance_valid(_for_view) and _shown_item(_for_view, _uid) != null:
@@ -1085,10 +1102,14 @@ static func term_parts(terms: Dictionary, id: String) -> Dictionary:
 		known[k] = terms[k]
 	for f in found:
 		known[String(f["id"])] = {"name": f["name"], "text": f["text"], "style": String(f.get("style", "term"))}
-	var title := UiTheme.outline("[b][color=@%s]%s[/color][/b]" % [String(entry.get("style", "term")), String(entry["name"])])
+	var own := String(entry["name"])
+	var page := codex_for(own)
+	# 作者 12-05：子窗自己的名字不再被短词切出下划线；有百科页的点了直接去百科（不带下划线）
+	var to_codex := func(w: String) -> String: return w if page == "" else "[url=%s%s]%s[/url]" % [CODEX_META, page, w]
+	var title := UiTheme.outline("[b][color=@%s]%s[/color][/b]" % [String(entry.get("style", "term")), to_codex.call(own)])
 	var only_name := String(entry["text"]) == ""
 	return {
-		"bb": title if only_name else "%s\n[color=@tip_fg]%s[/color]" % [title, Glossary.mark_rich(String(entry["text"]), found)],     # 170 定稿：只有名字描边；175 补 5.4：伤害字带色
+		"bb": title if only_name else "%s\n[color=@tip_fg]%s[/color]" % [title, Glossary.mark_rich(String(entry["text"]), found, [own] as Array[String], to_codex)],     # 170 定稿：只有名字描边；175 补 5.4：伤害字带色
 		"terms": known, "only_name": only_name, "name": String(entry["name"]),
 	}
 
