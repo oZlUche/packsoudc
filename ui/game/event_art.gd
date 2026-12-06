@@ -20,7 +20,7 @@ const KEYS := {
 	&"tut2_search_1": &"search", &"tut2_search_1_again": &"search",
 	&"tut2_search_2": &"search", &"tut2_search_2_again_1": &"search", &"tut2_search_2_again_2": &"search",
 	&"tut_search_1_done": &"search_done", &"tut2_search_1_done": &"search_done", &"tut2_search_2_done": &"search_done",
-	&"tut_search_2_encounter": &"search_encounter",
+	&"tut_search_2_encounter": &"tut_encounter",     # 序章写死的是蛮兵拿剁肉刀，和随机遭遇那张（拾荒者）对不上，单画一张
 	&"tut_battle": &"guarded_path", &"tut_elite": &"elite_gate",
 	&"tut2_battle_cure": &"foe_apothecary", &"tut2_battle_heavy": &"foe_bruiser",
 	&"tut2_battle_swarm": &"foe_skirmisher", &"tut2_battle_ward": &"foe_shieldbearer",
