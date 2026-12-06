@@ -316,6 +316,7 @@ const TEXT := {
 	"node.label.search_grove": {"zh": "林地", "en": "Grove"},
 	"node.label.search_remains": {"zh": "遗骸", "en": "Remains"},
 	"node.label.search_runes": {"zh": "符文堆", "en": "Rune Pile"},
+	"node.label.search_resource": {"zh": "资源点", "en": "Resource Spot"},
 	"node.label.unknown": {"zh": "未知", "en": "Unknown"},
 	# ui/map/map_node_style.gd：图例短名
 	"node.short.battle": {"zh": "战斗", "en": "Battle"},
@@ -334,6 +335,7 @@ const TEXT := {
 	"node.short.search_grove": {"zh": "林地", "en": "Grove"},
 	"node.short.search_remains": {"zh": "遗骸", "en": "Remains"},
 	"node.short.search_runes": {"zh": "符文堆", "en": "Rune Pile"},
+	"node.short.search_resource": {"zh": "资源点", "en": "Resources"},
 	# core/map/map_node_types.gd：挑出生点时的一句说明
 	"node.hint.battle": {"zh": "有人守着，过去就得打一场。", "en": "Someone guards this place. Go there and you'll have to fight."},
 	"node.hint.elite": {"zh": "守着这里的是狠角色，打赢了收获也大。", "en": "Something tough guards this place. Win, and the haul is bigger."},
@@ -352,6 +354,9 @@ const TEXT := {
 	"node.hint.search_grove": {"zh": "一片没人打理的林地，翻出来的多半是木料、草药和兽材。", "en": "An untended grove. Most of what you find is wood, herbs and beast parts."},
 	"node.hint.search_remains": {"zh": "断柱和碎石底下压着前人留下的东西，翻出来的多半是工艺材料。", "en": "Broken pillars with old leavings beneath. Most of what you find is crafted material."},
 	"node.hint.search_runes": {"zh": "几块立着的符文石，附近翻出来的多半是魔晶和魔法材料。", "en": "A few standing rune stones. Most of what turns up nearby is crystal and magic material."},
+	"node.hint.search_resource": {"zh": "能翻出材料的地方，进去以后选这一次搜哪一种：%s。", "en": "A spot rich in materials. Inside, choose what to dig for each time: %s."},
+	"node.search_kind_option": {"zh": "搜%s", "en": "Search %s"},
+	"node.kind_sep": {"zh": "、", "en": ", "},
 	"node.hint.produce": {"zh": "这一带多翻出【%s】。", "en": "This area turns up more %s."},
 	# core/run/node_tooltip.gd：节点浮窗的内置模板（BBCode + 占位符，见 docs/text-placeholders.md）
 	"node.tip.unknown_enemy": {"zh": "{c:danger}敌情不明{/c}", "en": "{c:danger}Unknown foe{/c}"},

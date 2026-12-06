@@ -162,6 +162,8 @@ var bag_pool: BagPool = null
 var node_rules: NodeRules = null
 ## 342 B3：这一局的材料倾向（[MaterialBias]，空 = 无倾向）。出征时定（[method set_material_bias]；作者 11-28：玩家在这一局给的几种里挑），到本局结束不变
 var material_bias: StringName = &""
+## 456（作者 12-05）：资源点上能不能自己选搜哪一种 —— 地图协会的「倾向」开了（出征那一刻定）才能选；没开 = 每次随机一种，不弹选项
+var resource_pick: bool = false
 var economy: EconomyRules = null
 ## 129：负重规则（章节引用；空 = 这一章不算负重）
 var encumbrance: EncumbranceRules = null
@@ -230,6 +232,7 @@ static func start(
 	if s.map == null:
 		return null
 	RareNodes.roll(s.map, s.node_rules, p_difficulty.level if p_difficulty != null else 0, p_seed, lean_extra["rare"])     # 414：符文堆按难度掷名额
+	ResourceNodes.unify(s.map, s.node_rules)     # 456：材料点合成「资源点」，写能搜的种类
 	ItemInstance.reset_uid_counter()
 	if s.pool != null:
 		EnemyPlacer.fill(s.map, s.pool, p_enemies, p_items, p_chapter.difficulty, s.scale_id(), s.carry_rule, s.bag_pool,
@@ -1345,6 +1348,13 @@ func stamp_enemy_hp() -> void:
 			EnemyKit.stamp_hp(n.content, k)
 
 
+## 456：资源点能不能自己选（出征那一刻）
+func set_resource_pick(on: bool) -> void:
+	resource_pick = on
+	if events != null:
+		events.resource_pick = on
+
+
 ## 342 B3：定这一局的材料倾向（出征那一刻；不认识的方向当无倾向）
 func set_material_bias(dir: StringName) -> void:
 	material_bias = dir if MaterialBias.DIRECTIONS.has(dir) else MaterialBias.NONE
@@ -1388,6 +1398,7 @@ func _wire_events() -> void:
 	events.boss_speed_mult = boss_speed_mult()
 	events.gear_difficulty = difficulty if chapter == null or chapter.profile == &"" else null     # 360 第二批：现造的敌人配装
 	events.material_bias = material_bias     # 342 B3
+	events.resource_pick = resource_pick     # 456
 	events.chapter_id = chapter.id if chapter != null else &""     # 事件方案 2026-11-11：主题奖励池按章节筛
 	events.wallet = wallet
 	events.economy = economy
@@ -1600,6 +1611,7 @@ func to_dict() -> Dictionary:
 		"character": String(character_id),
 		"map_scale": String(map_scale),
 		"material_bias": String(material_bias),
+		"resource_pick": resource_pick,
 		"difficulty": String(difficulty_id),
 		"difficulty_rules": difficulty_rules,
 		"intel_seen": intel_seen.keys(),
@@ -1728,6 +1740,7 @@ static func from_dict(
 	s.chapter = p_chapter
 	s.character_id = StringName(String(d.get("character", "")))
 	s.map_scale = StringName(String(d.get("map_scale", "")))
+	s.resource_pick = bool(d.get("resource_pick", false))     # 456：老档没有 = 随机
 	s.material_bias = MaterialBias.normalize(StringName(String(d.get("material_bias", ""))))     # 342 B3：老档没有 = 无倾向；12-05 前的材料系换成对口的材料点种类
 	# 作者 11-28：383 的出生点偏向（`spawn_bias`）删了，老档里有就忽略（已经挑过出生点的，倾向在 material_bias 里）
 	s.difficulty_id = StringName(String(d.get("difficulty", "")))

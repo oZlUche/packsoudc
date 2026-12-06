@@ -90,6 +90,8 @@ var difficulty: int = 0
 var chapter_id: StringName = &""
 ## 342 B3：这一局的材料倾向（[MaterialBias]，空 = 无倾向），开搜索会话时交给它
 var material_bias: StringName = &""
+## 456：资源点上能不能自己选搜哪一种（[member RunState.resource_pick]）；不能 = 每次随机一种
+var resource_pick: bool = false
 var reward_pools: Dictionary = {}
 var scale_id: StringName = &""
 ## 285：这一章核心 BOSS 必掉的券（[member ChapterDef.boss_ticket]）；空 = 不掉
@@ -347,6 +349,7 @@ func _event_for(node: MapNode, type: StringName) -> EventDef:
 ## 把一个事件挂起等玩家选、发 [signal event_pending]。[member pending] 的形状只在这里定：{"node", "event", "type"} + [param extra]
 ## （搜索循环的 `search_stage` / `search_encounter` / `encounter`、猎手的 `hunter`，跟着存档走）。持有方（开场事件、猎手）也走这里
 func set_pending(node: MapNode, def: EventDef, type: StringName, extra: Dictionary = {}) -> void:
+	def = resource_variant(node, def)     # 456
 	pending = {"node": node.id, "event": String(def.id), "type": String(type)}
 	pending.merge(extra)
 	EventRewards.freeze_all(_event_ctx(node), def)     # 事件方案 2026-11-11：池奖励这时就抽好、冻结，预览和结算读同一份
@@ -360,6 +363,8 @@ func pending_event() -> EventDef:
 ## 内容里的或运行时合成的
 func def_by_id(id: StringName) -> EventDef:
 	var def: EventDef = event_defs.get(id, null)
+	if def == null and not extra_defs.has(id) and String(id).contains(RESOURCE_SUFFIX):
+		_resource_def(id)     # 456：资源点拆过选项的那份，读档回来按 id 现合成
 	return def if def != null else extra_defs.get(id, null)
 
 
@@ -497,6 +502,7 @@ func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: boo
 			set_pending(node, next, type)
 			return true
 	if ctx.open_search:
+		_pick_kind(node, ctx.search_kind)     # 456：这一次搜哪一种
 		_open_search(node, true)
 	elif ctx.open_shop:
 		_open_shop(node)
@@ -1170,9 +1176,7 @@ func _open_search(node: MapNode, auto: bool = false) -> void:
 		session.extra_searches = hooks.run_context().extra_searches
 		session.search_floor = SearchSession.floor_for(node, rules.search, difficulty_def)     # 127
 		session.produce = node.produce     # 267 B
-		var kind := search_kind_of(node)     # 267 C
-		session.only_tags = kind.get("tags", [])
-		session.other_share = float(kind.get("other_share", 0.0))
+		_apply_kind(session, node)     # 267 C
 		session.bias_tags = MaterialBias.tags_of(material_bias)     # 342 B3
 		session.bias_mult = MaterialBias.MULT
 		session.bias_extra = MaterialBias.NODE_EXTRA     # 作者 11-28
@@ -1197,6 +1201,7 @@ func _open_search(node: MapNode, auto: bool = false) -> void:
 		return
 	if not session.can_search():
 		return
+	_apply_kind(session, node)     # 456：资源点每次按选的那一种搜
 	session.search()
 	if session.active:
 		search_shown.emit(node, session)
@@ -1441,12 +1446,112 @@ func _event(node: MapNode) -> void:
 	event_resolved.emit(node, outcome, detail)
 
 
-## 267 C：材料节点那一种的规则 `{tags, other_share}`（[member NodeRules.search_kinds]）；普通搜索点 / 本章没配 = 空
+## 267 C：材料节点那一种的规则 `{tags, other_share}`（[member NodeRules.search_kinds]）；普通搜索点 / 本章没配 = 空。
+## 456：资源点按这一次选的那一种（[method ResourceNodes.kind_of]）
 func search_kind_of(node: MapNode) -> Dictionary:
-	var kind := String(node.content.get("search_kind", "")) if node != null else ""
+	var kind := ResourceNodes.kind_of(node) if node != null and node.type == &"search" else ""
+	if kind == "" and node != null:
+		kind = String(node.content.get("search_kind", ""))
 	if kind == "" or rules == null:
 		return {}
 	return rules.search_kinds.get(kind, {})
+
+
+## 456：会话按这个点现在的种类设标签（资源点每搜一次前都设一遍：玩家可能换了一种）
+func _apply_kind(session: SearchSession, node: MapNode) -> void:
+	var kind := search_kind_of(node)
+	session.only_tags = kind.get("tags", [])
+	session.other_share = float(kind.get("other_share", 0.0))
+
+
+#region 资源点（456）
+## 合成事件 id 的后缀：`<原事件 id>@res:<种类>,<种类>`
+const RESOURCE_SUFFIX := "@res:"
+
+
+## 资源点上的搜索类事件：把「开搜索」那一项按能搜的种类拆成每种一项（【搜矿脉】【搜林地】…），别的选项照旧。
+## 不是资源点、只有一种、事件里没有开搜索的项 = 原样返回
+func resource_variant(node: MapNode, def: EventDef) -> EventDef:
+	if def == null or String(def.id).contains(RESOURCE_SUFFIX) or not ResourceNodes.is_resource(node):
+		return def
+	var kinds := ResourceNodes.kinds_of(node)
+	if not resource_pick or kinds.size() < 2 or not _has_plain_search(def):
+		return def
+	var id := StringName(String(def.id) + RESOURCE_SUFFIX + ",".join(kinds))
+	var made := def_by_id(id)
+	return made if made != null else def
+
+
+## 这一次搜哪一种：选了的（能搜）照选的；没选、又不让选（倾向没开）= 随机一种（按这个点、第几次搜定，读档重来一样）
+func _pick_kind(node: MapNode, chosen: String) -> void:
+	if not ResourceNodes.is_resource(node):
+		return
+	if chosen != "" and ResourceNodes.offers(node, chosen):
+		node.content[ResourceNodes.PICK] = chosen
+		return
+	var kinds := ResourceNodes.kinds_of(node)
+	if resource_pick or kinds.size() < 2:
+		return
+	var rng := _rng_for(node, "resource_kind:%d" % int(node.content.get("searches", 0)))
+	node.content[ResourceNodes.PICK] = String(kinds[rng.randi_range(0, kinds.size() - 1)])
+
+
+func _has_plain_search(def: EventDef) -> bool:
+	for opt in def.options:
+		for o in (opt as EventOption).outcomes:
+			if o is OpenSearch and (o as OpenSearch).kind == "":
+				return true
+	return false
+
+
+## 按 id 合成并登记进 [member extra_defs]；原事件找不到 = 不合成
+func _resource_def(id: StringName) -> void:
+	var parts := String(id).split(RESOURCE_SUFFIX)
+	var base: EventDef = event_defs.get(StringName(parts[0]), null)
+	if base == null or parts.size() < 2:
+		return
+	var ev := base.duplicate() as EventDef
+	ev.id = id
+	var opts: Array[EventOption] = []
+	for opt in base.options:
+		var o := opt as EventOption
+		var search_at := -1
+		for j in o.outcomes.size():
+			if o.outcomes[j] is OpenSearch and (o.outcomes[j] as OpenSearch).kind == "":
+				search_at = j
+		if search_at < 0:
+			opts.append(o)
+			continue
+		for kind in parts[1].split(",", false):
+			var c := o.duplicate() as EventOption
+			c.outcomes = o.outcomes.duplicate()
+			var pick := OpenSearch.new()
+			pick.kind = kind
+			c.outcomes[search_at] = pick
+			c.label = _kind_label(o.label, "zh", kind)
+			var labels := {}
+			for lang in o.labels:
+				labels[lang] = _kind_label(String(o.labels[lang]), String(lang), kind)
+			c.labels = labels
+			opts.append(c)
+	ev.options = opts
+	extra_defs[id] = ev
+
+
+## 「搜索（倒计时 −N）」→「搜矿脉（倒计时 −N）」：原文括号里的（代价）留着，前面换成【搜 + 种类名】（[param lang] 那种语言）
+static func _kind_label(original: String, lang: String, kind: String) -> String:
+	var key := "search_" + kind
+	var name_row: Variant = UiText.TEXT.get("node.label." + key, null)
+	var kind_name := String(NodeText.KIND_LABELS.get(StringName(key), kind))
+	if name_row is Dictionary:
+		kind_name = String((name_row as Dictionary).get(lang, (name_row as Dictionary).get("zh", kind_name)))
+	var tpl_row: Dictionary = UiText.TEXT["node.search_kind_option"]
+	var tpl := String(tpl_row.get(lang, tpl_row["zh"]))
+	var cut := original.find("（")
+	if cut < 0:
+		cut = original.find(" (")
+	return (tpl % kind_name) + (original.substr(cut) if cut >= 0 else "")
+#endregion
 
 
 ## 现造一个敌人：把这个点当 [param as_type] 看（随机点揭成战斗、搜索点遭遇）
