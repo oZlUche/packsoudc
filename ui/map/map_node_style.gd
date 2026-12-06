@@ -19,7 +19,6 @@ const STYLES := {
 	&"junction": {"glyph": "·", "color": Color("5a6270")},
 	&"core": {"glyph": "核", "color": Color("ff4a3d")},   # 红，始终可见：玩家的方向锚点（5.9）
 	&"spawn": {"glyph": "生", "color": Color("5cb85c")},
-	&"safe": {"glyph": "箱", "color": Color("c8a2ff")},   # 092：放进去的就算带出去了
 	&"chest": {"glyph": "宝", "color": Color("c98a3c")},   # 154：金棕，和搜索的黄分开（终值等美术）
 }
 
@@ -44,7 +43,7 @@ const KIND_NAMES := {
 ## 221 F1：值是中文原文，界面按语言取用 [method name_of]；表本身还管「图例列不列」
 const NAMES := {
 	&"battle": "战斗", &"elite": "精英", &"event": "事件", &"random": "未知", &"search": "搜索", &"shop": "商店",
-	&"rest": "休息", &"extract": "撤离", &"core": "核心", &"spawn": "出生", &"safe": "保险箱", &"chest": "宝箱",
+	&"rest": "休息", &"extract": "撤离", &"core": "核心", &"spawn": "出生", &"chest": "宝箱",
 }
 
 ## 155：节点图标的目录（文件名 = 类型）
