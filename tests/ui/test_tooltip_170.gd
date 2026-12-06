@@ -90,7 +90,7 @@ static func run_ring(t: TestCase) -> void:
 
 
 static func run_dial(t: TestCase) -> void:
-	t.begin("462 · 白底小环：四个角各在哪；右上有收藏丝带让到铜杆左边；左边两角压在框角、右边两角收进窗里")
+	t.begin("464 · 小环：四个角各在哪；右上有收藏丝带让到铜杆左边；左边两角压在框角、右边两角收进窗里")
 	var w := Vector2(400, 300)
 	t.eq(HoverTip.dial_center(w, 0), Vector2.ONE * HoverTip.DIAL_CORNER_INSET, "左上压框角")
 	t.eq(HoverTip.dial_center(w, 1), Vector2(w.x - HoverTip.DIAL_INSET, HoverTip.DIAL_INSET), "右上（没丝带）")
