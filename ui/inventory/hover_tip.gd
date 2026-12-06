@@ -158,7 +158,6 @@ class TipWindow extends PanelContainer:
 		col.add_child(foot_row)
 		foot = _rich(0)
 		foot.autowrap_mode = TextServer.AUTOWRAP_OFF
-		foot.meta_clicked.connect(func(meta): HoverTip.follow_codex(self, String(meta)))     # 220 E
 		foot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		foot_row.add_child(foot)
 		set_label = UiTheme.make_label("", 12, UiPalette.DIM)
@@ -214,6 +213,7 @@ class TipWindow extends PanelContainer:
 		r.meta_underlined = false     # 下划线由 BBCode 自己写（[u]），url 不再额外画
 		r.meta_hover_started.connect(func(meta): hover(String(meta)))
 		r.meta_hover_ended.connect(func(_meta): hover(""))
+		r.meta_clicked.connect(func(meta): HoverTip.follow_codex(self, String(meta)))     # 作者 12-05：子窗名字点了去百科（别的 meta 不管）
 		return r
 
 	## 鼠标停到 / 离开一个关键词（`term:<id>`；空 = 离开）
@@ -1085,10 +1085,14 @@ static func term_parts(terms: Dictionary, id: String) -> Dictionary:
 		known[k] = terms[k]
 	for f in found:
 		known[String(f["id"])] = {"name": f["name"], "text": f["text"], "style": String(f.get("style", "term"))}
-	var title := UiTheme.outline("[b][color=@%s]%s[/color][/b]" % [String(entry.get("style", "term")), String(entry["name"])])
+	var own := String(entry["name"])
+	var page := codex_for(own)
+	# 作者 12-05：子窗自己的名字不再被短词切出下划线；有百科页的点了直接去百科（不带下划线）
+	var to_codex := func(w: String) -> String: return w if page == "" else "[url=%s%s]%s[/url]" % [CODEX_META, page, w]
+	var title := UiTheme.outline("[b][color=@%s]%s[/color][/b]" % [String(entry.get("style", "term")), to_codex.call(own)])
 	var only_name := String(entry["text"]) == ""
 	return {
-		"bb": title if only_name else "%s\n[color=@tip_fg]%s[/color]" % [title, Glossary.mark_rich(String(entry["text"]), found)],     # 170 定稿：只有名字描边；175 补 5.4：伤害字带色
+		"bb": title if only_name else "%s\n[color=@tip_fg]%s[/color]" % [title, Glossary.mark_rich(String(entry["text"]), found, [own] as Array[String], to_codex)],     # 170 定稿：只有名字描边；175 补 5.4：伤害字带色
 		"terms": known, "only_name": only_name, "name": String(entry["name"]),
 	}
 
