@@ -510,6 +510,9 @@ const CURSOR_AHEAD := 16.0
 var _goes_right := true
 var _goes_down := true
 var _refit_queued := false
+## [method show_term] 开的是哪个词、主窗当时写的字（换了别的内容就不算）
+var _term_id := ""
+var _term_bb := ""
 
 
 ## 258：窗宽随字号档放大（360 → 405 / 450；词条小窗同理）—— [constant MAX_WIDTH] / [constant MIN_WIDTH] / [constant CHILD_WIDTH] 是小档的宽
@@ -597,6 +600,36 @@ func show_text(bbcode: String, at: Vector2, extra: Control = null, terms: Dictio
 		_extra.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_panel.col.add_child(_extra)
 	_open_main(at)
+
+
+## 效果牌关键词（作者 12-05）：牌面本身就是「主窗」，停在牌面一个关键词上时这扇窗写那个词条（字同子窗，[method term_parts]），
+## 贴着 [param anchor]（整张牌的全局外框）摆；钉住、往下开子窗、点名字去百科都同道具窗。[param mouse] 定往哪半屏出。钉住的窗不换
+func show_term(terms: Dictionary, id: String, anchor: Rect2, mouse: Vector2) -> void:
+	if _panel.visible and _panel.pinned:
+		return
+	if not terms.has(id):
+		return
+	_close_from(1)
+	_uid = -1
+	_for_view = null
+	_panel.reset_state()
+	var parts := term_parts(terms, id)
+	_panel.set_text(String(parts["bb"]))
+	_panel.set_codex(codex_for(String(parts["name"])))
+	_panel.terms = parts["terms"]
+	_term_id = id
+	_term_bb = String(parts["bb"])
+	_drop_extra()
+	_anchor = anchor
+	_last_at = mouse
+	_open_main(mouse)
+
+
+## 主窗现在写的是哪个关键词（[method show_term] 开的；别的窗给空）
+func showing_term() -> String:
+	if not _panel.visible or _panel.item_mode or String(_panel.body.get_meta(&"raw", "")) != _term_bb:
+		return ""
+	return _term_id
 
 
 ## 185：显示一个状态的说明（名字行 / 分隔线 / 效果，[method Glossary.buff_tip_parts]）；钉住的窗不换
