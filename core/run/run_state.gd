@@ -1339,6 +1339,16 @@ func stamp_enemy_hp() -> void:
 			EnemyKit.stamp_hp(n.content, k)
 
 
+## 456（作者 12-06 卡片 A）：保险箱节点类型删了（托付在撤离点上）—— 老档图上的保险箱点读进来改成岔路，托付出去的东西照旧算带出
+static func _drop_safe_nodes(graph: MapGraph) -> void:
+	if graph == null:
+		return
+	for id in graph.node_ids():
+		var n := graph.get_node(id)
+		if String(n.type) == "safe":
+			n.type = &"junction"
+
+
 ## 456：资源点能不能自己选（出征那一刻）
 func set_resource_pick(on: bool) -> void:
 	resource_pick = on
@@ -1745,6 +1755,7 @@ static func from_dict(
 	s.sets = p_sets
 	s._resolve_rules()
 	s.map = MapGraph.from_dict(d.get("map", {}))
+	_drop_safe_nodes(s.map)     # 456：保险箱点删了，老档里的改成岔路
 	if int(d.get("battle_scale", 0)) < BATTLE_SCALE:
 		_rescale_battle_numbers(s.map)
 	_reserve_shop_uids(s.map)     # 290：开过的店，棋盘上的道具存在节点里 —— 之后新建的 uid 别和它们撞号

@@ -220,13 +220,6 @@ func _proceed(node: MapNode, type: StringName) -> void:
 			_visited(node)
 		&"chest":
 			_arrive_chest(node)
-		&"safe":
-			# 092：没锁的保险箱不算用过 —— 空着走开再回来还能开；关上（里面有东西）就锁了、点灰了
-			if not hooks.safe_open():
-				_visited(node)
-				return
-			last_handled_id = node.id
-			safe_opened.emit(node)
 		_:
 			_visited(node)
 
