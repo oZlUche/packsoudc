@@ -765,6 +765,9 @@ func _adopt() -> void:
 	var buff_mod := BuffModule.of(_run)     # 101：一局里拿到的 buff 在模块里
 	if buff_mod != null:
 		buff_mod.buffs_changed.connect(_refresh_hud)
+	var food_mod := FoodModule.of(_run)     # 458：吃下 / 过期的食物，顶栏状态牌跟着刷
+	if food_mod != null:
+		food_mod.food_changed.connect(_refresh_hud)
 	# 082：技能按钮与信力
 	_run.skills.changed.connect(func():
 		_refresh_skills()

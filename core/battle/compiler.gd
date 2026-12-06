@@ -74,6 +74,8 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 		# 2026-10-22（作者）：标了「不参战」的不进 fighters —— 东西还在棋盘上（占格、能拖），只是这一场不算它
 		if item.is_benched():
 			continue
+		if not inp.skip_tags.is_empty() and item.def.has_any_tag(inp.skip_tags):     # 458：食物吃了才算
+			continue
 		if not inp.wild and FaithState.is_dormant(item.def, active_faith):
 			if FaithState.keeps_base_layer(item.def):
 				unblessed[item.uid] = true

@@ -1,0 +1,23 @@
+{
+  "id": "dried_fruit",
+  "display_name": "果干",
+  "display_names": {
+    "en": "Dried Fruit"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "tags": [
+    "food",
+    "nature"
+  ],
+  "material": "herb",
+  "eat_steps": 6,
+  "eat_axes": {
+    "regen_hp": 2
+  }
+}

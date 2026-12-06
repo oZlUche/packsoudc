@@ -7,19 +7,28 @@ extends FaithPerk
 @export var per_rarity: float = 2.0
 
 
-func compile_into(input: CompileInput, board: GridInventory, _run: RunState) -> void:
-	if board == null:
-		return
+func compile_into(input: CompileInput, board: GridInventory, run: RunState) -> void:
 	var total := 0.0
-	for inst in board.items():
-		var it := inst as ItemInstance
-		if it.def != null and it.def.tags.has(food_tag) and not board.acts_as_bag(it.def):
-			total += base + per_rarity * float(it.def.rarity)
+	var food := FoodModule.of(run)     # 458：食物吃了才算 —— 按生效中的每份饱食给
+	if food != null:
+		for d in food.active_defs():
+			total += base + per_rarity * float(d.rarity)
+	elif board != null:
+		total = _on_board(board)
 	if total > 0.0:
 		var m := StatModifier.new()
 		m.stat = BattleStats.MAX_ARMOR
 		m.amount = total
 		input.baseline_mods.append(m)
+
+
+func _on_board(board: GridInventory) -> float:
+	var total := 0.0
+	for inst in board.items():
+		var it := inst as ItemInstance
+		if it.def != null and it.def.tags.has(food_tag) and not board.acts_as_bag(it.def):
+			total += base + per_rarity * float(it.def.rarity)
+	return total
 
 
 func _summary() -> String:

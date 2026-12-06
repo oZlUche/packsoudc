@@ -1,0 +1,17 @@
+{
+  "id": "dried_fruit",
+  "display_name": "果干",
+  "display_names": {
+    "en": "Dried Fruit"
+  },
+  "inputs": [
+    "mountain_pear",
+    "raw_salt"
+  ],
+  "output": "dried_fruit",
+  "adjacent": true,
+  "note": "粗盐块拖到山梨上：晾成果干。",
+  "notes": {
+    "en": "Drop the Rock Salt onto the Mountain Pear: it dries into Dried Fruit."
+  }
+}

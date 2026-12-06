@@ -1,0 +1,24 @@
+{
+  "id": "ale",
+  "display_name": "麦酒",
+  "display_names": {
+    "en": "Ale"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "tags": [
+    "food",
+    "crafted"
+  ],
+  "material": "clay",
+  "eat_steps": 4,
+  "eat_axes": {
+    "attack_speed": 3,
+    "damage_taken": 1
+  }
+}
