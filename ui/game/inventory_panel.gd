@@ -294,6 +294,10 @@ func board_actions(uid: int) -> Array:
 		var eat_act := ItemActions.make(&"eat", UiText.t("act.eat"), func(): eat(inst))     # 388 啖肉吮血：没拿这张牌就没有这一项
 		eat_act.reason = BruteRagePerk.eat_tip(_run, inst.def)     # 395：悬浮提示写吃了给什么（器官好处在前）
 		out.append(eat_act)
+	if FoodModule.can_eat(_run, inst):
+		var food_act := ItemActions.make(&"eat_food", UiText.t("act.eat_food"), func(): eat_food(inst))     # 458：食物吃了才算，持续几步
+		food_act.reason = UiText.t("food.eat_tip") % inst.def.eat_steps
+		out.append(food_act)
 	if can_bench(inst):
 		out.append(ItemActions.bench(inst, _run.board))     # 2026-10-22：不参战（战前整备用）
 	if extra_actions.is_valid():
@@ -318,6 +322,22 @@ func eat(inst: ItemInstance) -> bool:
 		_hint_text(UiText.t("bag.ate_stamina") % [Names.of(inst.def), hp, TextTemplate.num(float(got["stamina"]))])
 	else:
 		_hint_text(UiText.t("bag.ate") % [Names.of(inst.def), hp])
+	if board_view != null:
+		board_view.queue_redraw()
+	return true
+
+
+## 458：吃下一件食物，提示加了什么、持续几步
+func eat_food(inst: ItemInstance) -> bool:
+	var fm := FoodModule.of(_run)
+	var food_name := Names.of(inst.def)
+	var got := fm.eat(inst) if fm != null else {}
+	if got.is_empty():
+		return false
+	var mods: Array = []
+	for s in got["stats"]:
+		mods.append(StatModifier.make(s, StatModifier.Mode.ADD, float(got["stats"][s])))
+	_hint_text(UiText.t("food.ate") % [food_name, int(got["steps"]), Glossary.mods_text(mods)])
 	if board_view != null:
 		board_view.queue_redraw()
 	return true

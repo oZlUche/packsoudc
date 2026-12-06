@@ -245,6 +245,9 @@ func bag_targets(item: ItemDef) -> bool:
 ## 395：器官进食给的特性（拿了蛮神【啖肉吮血】才能吃）—— 不加生命上限，改给这几条整局有效的数，每吃一件叠一次、不设上限。
 ## 键：damage（造成的伤害 %）/ haste（急速 %）/ taken（受到的伤害 %）/ max_hp（生命上限）/ regen_hp（战斗中每秒回复生命）。空 = 不是器官（吃了加生命上限）
 @export var eat_trait: Dictionary = {}
+## 458：食物能【吃】—— 吃下去这件就没了，它 [member combat] 的基础属性变成一份持续这么多步（地图步数，±1 随机）的饱食，
+## 带在包里不再给战斗属性（[FoodModule]）。0 = 不能这样吃（敌人带着的照旧按基础属性参战）
+@export var eat_steps: int = 0
 
 @export_group("魔兽持有")
 ## 212：**一件道具两套逻辑** —— 魔兽（[member EnemyDef.species] 不是 human）自己持有这件时用它代替 [member combat]；

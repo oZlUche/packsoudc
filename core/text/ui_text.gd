@@ -1303,7 +1303,7 @@ const TEXT := {
 	"perk.enchant_some": {"zh": "随机 %d 把武器", "en": "%d random weapons"},
 	"perk.enchant_applies": {"zh": "，并施加 %d 层%s", "en": ", and apply %d stacks of %s"},
 	"perk.extra_drop": {"zh": "敌人必掉额外一件：普通紫 / 精英金 / BOSS 红", "en": "Enemies always drop one extra item: normal purple / elite gold / boss red"},
-	"perk.food_armor": {"zh": "开战时每件食物给 %.0f 点护甲，越稀有越多（每档 +%.0f）", "en": "At battle start, each food gives %.0f Armor, more for rarer food (+%.0f per rarity)"},
+	"perk.food_armor": {"zh": "开战时每份吃下仍在生效的食物给 %.0f 点护甲，越稀有越多（每档 +%.0f）", "en": "At battle start, each active eaten food gives %.0f Armor, more for rarer food (+%.0f per rarity)"},
 	"perk.food_double": {"zh": "食物给的所有效果 ×%.0f（含献祭食物回体力）", "en": "All food effects ×%.0f (including Vitality from offering food)"},
 	"perk.gift_done": {"zh": "大地之神赐下「%s」（到了地上）", "en": "The Earth God grants \"%s\" (it's on the Ground)"},
 	"perk.gift_summary": {"zh": "头一回踩上一个点就得一件对应类型的道具（%s）", "en": "The first time you step on a spot, get a matching item (%s)"},
@@ -1333,7 +1333,7 @@ const TEXT := {
 	"perk.nature_cycle": {"zh": "敌人每失去 1 点生命，敌人获得 1 层【枯萎】；你每恢复 1 点生命，获得 1 层【新生】（持续伤害、持续恢复也算）", "en": "Each point of Health the enemy loses gives it 1 Wither; each point of Health you restore gives you 1 Rebirth (damage and healing over time count)"},     # 388
 	"perk.nature_regrowth": {"zh": "每 %s 秒恢复最大生命 %d%%；实际回上来的生命 %d%% 存进【生息】，最多存最大生命的 %d%%", "en": "Every %s seconds restore %d%% of max Health; %d%% of Health actually restored is stored as Regrowth, up to %d%% of max Health"},
 	"perk.nature_regrowth_1": {"zh": "生命值低于 %d%% 时放出生息治疗，至少隔 %s 秒", "en": "While Health is below %d%%, release Regrowth as healing, at most once every %s seconds"},
-	"perk.nature_regrowth_2": {"zh": "棋盘上每件食物让生息容量 +%d%%，最多算 %d 件", "en": "Each food on the board raises Regrowth capacity by %d%%, counting up to %d"},
+	"perk.nature_regrowth_2": {"zh": "每份吃下仍在生效的食物让生息容量 +%d%%，最多算 %d 份", "en": "Each active eaten food raises Regrowth capacity by %d%%, counting up to %d"},
 	"perk.nature_regrowth_3": {"zh": "进入加时时获得 %s 秒【守护】，受到的伤害降低", "en": "When Overtime starts, gain Guard for %s seconds, taking less damage"},
 	"deed.mech_nature_heal": {"zh": "有效治疗达到门槛", "en": "heal enough"},
 	"deed.mech_nature_release": {"zh": "放出生息", "en": "release Regrowth"},
@@ -1472,7 +1472,7 @@ const TEXT := {
 	"gcard.god_nature_cycle_up": {"zh": "自身每获得 {every} 层新生，使敌人获得 {stacks} 层枯萎；敌人每获得 {every} 层枯萎，使自身获得 {stacks} 层新生", "en": "For every {every} Rebirth you gain, the enemy gains {stacks} Wither; for every {every} Wither the enemy gains, you gain {stacks} Rebirth"},
 	"gcard.god_nature_rejuv": {"zh": "战斗中，每 2 秒对自身施加 {stacks} 层回春；背包里每 {cells} 格药品或药材再多 1 层", "en": "In battle, apply {stacks} Rejuvenation to yourself every 2s, plus 1 more for every {cells} cells of Remedy or Herb in your pack"},
 	"gcard.god_nature_poison": {"zh": "战斗中，每 2 秒对敌人施加 {stacks} 层中毒", "en": "In battle, apply {stacks} Poison to the enemy every 2s"},
-	"gcard.god_nature_food": {"zh": "进入战斗时，每格食物或食材提供 {hp} 点生命上限", "en": "At the start of battle, each cell of Food or Ingredient gives {hp} Max Health"},
+	"gcard.god_nature_food": {"zh": "进入战斗时，棋盘上每格食材、吃下仍在生效的食物每格提供 {hp} 点生命上限", "en": "At the start of battle, each cell of Ingredient on the board, and of active eaten Food, gives {hp} Max Health"},
 	"gcard.god_nature_herb": {"zh": "进入战斗时，每格药品或药材提供 {stamina} 点耐力上限", "en": "At the start of battle, each cell of Remedy or Herb gives {stamina} Max Stamina"},
 	"gcard.god_nature_survive": {"zh": "首次生命值低于生命上限 50% 时，立即恢复生命上限 {pct}% 的生命值", "en": "The first time your Health drops below 50%, restore {pct}% of Max Health"},
 	"gcard.god_nature_wane": {"zh": "战斗结束时，获得敌人枯萎层数 {pct}% 的随机增益（每 {per} 点 1 层，至少 1 层；整局有效）", "en": "After battle, gain random boons worth {pct}% of the enemy's Wither (1 stack per {per}, at least 1; lasts the run)"},
@@ -2350,6 +2350,12 @@ const TEXT := {
 	"act.confirm": {"zh": "再点一次", "en": "Click again"},
 	"act.drop": {"zh": "放到地上", "en": "Drop"},
 	"act.eat": {"zh": "进食", "en": "Eat"},     # 388 啖肉吮血
+	"act.eat_food": {"zh": "吃", "en": "Eat"},     # 458 食物吃了才算
+	"food.eat_tip": {"zh": "吃下：效果持续约 %d 步，带着不算", "en": "Eat: lasts about %d steps; carrying it does nothing"},
+	"food.ate": {"zh": "吃下%s：%d 步内 %s", "en": "Ate %s: for %d steps, %s"},
+	"food.note_name": {"zh": "饱食·%s", "en": "Fed: %s"},
+	"food.note_left": {"zh": "最短的一份还剩 %d 步", "en": "Shortest serving: %d steps left"},
+	"tip.eat_title": {"zh": "吃下 · 约 %d 步", "en": "Eaten · about %d steps"},
 	"bag.ate": {"zh": "吃下%s：生命上限 +%s", "en": "Ate %s: Max Health +%s"},
 	"bag.ate_stamina": {"zh": "吃下%s：生命上限 +%s，耐力上限 +%s", "en": "Ate %s: Max Health +%s, Max Stamina +%s"},
 	"bag.ate_organ": {"zh": "吃下%s：%s", "en": "Ate %s: %s"},     # 395 器官

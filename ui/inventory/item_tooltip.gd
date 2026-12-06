@@ -203,6 +203,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	var own_gives := applies_phrases(def.wild_applies if wild else def.applies)
 	var gives_used := false
 	var fight: Array = []     # 417：「战斗」小节的行（[左, 右]）
+	if FoodModule.is_edible(def) and not wild:     # 458：食物吃下才给，下面的属性是吃下后持续约几步的
+		lines.append("[b][color=%s]%s[/color][/b]" % [POT_TITLE, UiText.t("tip.eat_title") % def.eat_steps])
 	# 087（作者定）：没有「主武器」—— 包里每一件武器都各自出手，这里每件都按自己的规则写
 	if profile != null:
 		var own := StatSet.new()     # 279 补充二：自带属性按品质算完再写（品质 0 = 定义原值）

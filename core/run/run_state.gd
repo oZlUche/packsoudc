@@ -714,6 +714,10 @@ func compile_player() -> CombatantSpec:
 			input.shift_axis(axis, int(bonus[axis]))
 		for p in altar.perks():
 			(p as FaithPerk).compile_into(input, board, self)
+	var food := FoodModule.of(self)     # 458：食物吃了才给属性（带在包里不算），每份饱食加到基线上
+	if food != null:
+		input.skip_tags.append(FoodModule.TAG)
+		food.compile_into(input)
 	OrganTraits.apply(input, self)     # 395：吃下的器官（蛮神直接吃的 + 那顿饭里的）
 	input.faith = FaithTags.tag_of(active_faith_id())     # 信仰重构 A：有效信仰显式进编译输入
 	var spec := BattleCompiler.compile(board, input)

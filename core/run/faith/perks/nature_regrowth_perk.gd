@@ -19,10 +19,11 @@ extends FaithPerk
 @export var guard_sec: float = 3.0
 
 
-func compile_into(input: CompileInput, board: GridInventory, _run: RunState) -> void:
+func compile_into(input: CompileInput, board: GridInventory, run: RunState) -> void:
 	if part != 0:
 		return
-	input.rules.append(rule_at(food_on(board)))
+	var food := FoodModule.of(run)     # 458：食物吃了才算 —— 数生效中的饱食
+	input.rules.append(rule_at(food.count() if food != null else food_on(board)))
 
 
 ## 棋盘上有效的食物几件（包、不参战、整件休眠的不算）

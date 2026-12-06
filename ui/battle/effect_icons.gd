@@ -45,6 +45,8 @@ static func of_passive(note: PassiveNote) -> Texture2D:
 		return of(pid, note.axis_stacks)
 	if pid.begins_with(FAITH_PREFIX):
 		return _load_path(FAITH_DIR.path_join(pid.substr(FAITH_PREFIX.length()) + ".png"))
+	if note.item != null:     # 458：饱食格画那件食物
+		return ItemPainter.art_of(note.item)
 	if pid == "base_bonus" or pid == "encumbrance":     # 基础属性加成、负重：`effects/passive_<id>.png`（美术出了就显示）
 		return _load("passive_" + pid)
 	for prefix in CARD_PREFIXES:     # 局内成长牌 / 神的牌：有自己的牌面图标（`level/<id>.png`，升级选牌那套）就用
