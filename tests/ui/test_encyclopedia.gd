@@ -77,6 +77,20 @@ static func run_damage_groups_460(t: TestCase) -> void:
 	t.check(not DamageTypes.describe(DamageTypes.PHYSICAL, "zh").contains("招致反应"), "物理的说明不再写旧的「招致反应」")
 
 
+static func run_stats_table_461(t: TestCase) -> void:
+	t.begin("461 · 基础属性一页：四列表格，每行有名字和说明，状态名都找得到；名称列只链整词")
+	var book := _book()
+	t.check(book.has_page(Encyclopedia.STATS_PAGE), "有这一页")
+	t.eq(book.toc()[-1]["groups"][0]["ids"][0], Encyclopedia.STATS_PAGE, "词条第一页")
+	for row in StatTable.ROWS:
+		t.check(StatTable.row_name(row) != "" and UiText.pick(row["text"], "") != "", "%s 有名字和说明" % StatTable.row_name(row))
+		for r in row["good"] + row["bad"]:
+			t.check(StatTable.ref_name(String(r)) != "", "状态 %s 找得到名字" % r)
+	var shown := book.render(Encyclopedia.STATS_PAGE, {})
+	t.check(shown.contains("[table=4]"), "是表格")
+	t.check(not shown.contains("[url=term:耐力]耐力[/url]上限"), "耐力上限不被切开")
+
+
 static func run_recipe_notes(t: TestCase) -> void:
 	t.begin("140 · 百科「合成」页列出全部配方，带作者写的 note；图鉴没点亮的遮名字、不写 note；别的页不列")
 	var db := ItemDatabase.new()

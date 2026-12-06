@@ -23,6 +23,8 @@ const GROUPS := {
 	"route": {"zh": "生效方式", "en": "Damage delivery"},
 }
 const GROUP_ORDER := ["term", "route", "dtype", "tag", "reaction", "buff", "stat", "trigger"]
+## 461（作者 12-06）：「基础属性」一页（[StatTable]）的页 id
+const STATS_PAGE := "stats:all"
 ## 460（作者 12-05）：伤害的词条页单独成组 —— 词条键 → 组；没列的固定词条在「词条」组
 const TERM_GROUPS := {"直接伤害": "route", "持续伤害": "route", "固定伤害": "route", "真实伤害": "dtype"}
 ## 460：伤害类型页的先后（真实伤害那一页排最前，由 [constant TERM_GROUPS] 放进来）；没列的按 id 排在后面
@@ -103,6 +105,7 @@ func _add(id: String, title: String, group: String, text: String, related: Array
 
 
 func _generate_terms() -> void:
+	_add(STATS_PAGE, UiText.pick(StatTable.TITLE, ""), "term", StatTable.page_text(), ["multipliers", "buffs_and_stacks"])     # 461：词条最前面一页
 	for name in Glossary.TERMS:
 		var key := String(name)
 		_add("term:" + key, Glossary.term_name(key), String(TERM_GROUPS.get(key, "term")), Glossary.term_text(key), _related_of(key))     # 221 F4：页 id 用中文键，标题按语言
@@ -293,6 +296,11 @@ func render(id: String, ctx: Dictionary = {}) -> String:
 		var def := ReactionResolver.by_id(StringName(id.trim_prefix("reaction:")))     # 175：没引发过 —— 只写两种元素
 		text = (pair_line(def) if def != null else "") + "\n" + UiText.t("codex.not_triggered")
 	var body := link_words(TextTemplate.render(text, ctx), id)
+	if id == STATS_PAGE:     # 461：表格里名称、状态只链整词
+		body = StatTable.page_text(func(w: String) -> String:
+			var to := page_for(w)
+			return "[url=%s]%s[/url]" % [to, w] if to != "" and to != id else w,
+			func(w: String) -> String: return link_words(w, id))
 	var tail: Array[String] = []
 	var rel: Array[String] = []
 	for r in p.get("related", []):
