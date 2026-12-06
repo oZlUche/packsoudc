@@ -77,8 +77,8 @@ static func run_damage_groups_460(t: TestCase) -> void:
 	t.check(not DamageTypes.describe(DamageTypes.PHYSICAL, "zh").contains("招致反应"), "物理的说明不再写旧的「招致反应」")
 
 
-static func run_stats_table_461(t: TestCase) -> void:
-	t.begin("461 · 基础属性一页：四列表格，每行有名字和说明，状态名都找得到；名称列只链整词")
+static func run_stats_table_462(t: TestCase) -> void:
+	t.begin("462 · 基础属性一页：四列表格，每行有名字和说明，状态名都找得到；名称列只链整词")
 	var book := _book()
 	t.check(book.has_page(Encyclopedia.STATS_PAGE), "有这一页")
 	t.eq(book.toc()[-1]["groups"][0]["ids"][0], Encyclopedia.STATS_PAGE, "词条第一页")
