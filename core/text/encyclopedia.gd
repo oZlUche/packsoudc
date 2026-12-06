@@ -42,6 +42,8 @@ const DAMAGE_RELATED := {
 }
 ## 140：「合成」这一页的正文下面列全部配方（两件 → 产物，配上作者写的那句 `note`）
 const RECIPE_PAGE := "crafting"
+## 作者 12-05：「铸炉」这一页的正文下面列三个槽的对照表（[method Forge.codex_lines]）
+const FORGE_PAGE := "forge"
 
 ## 页 id → 页：`{id, title, category, group, order, text, related: Array[String], items: Array[StringName]}`
 var _pages: Dictionary = {}
@@ -308,6 +310,11 @@ func render(id: String, ctx: Dictionary = {}) -> String:
 		tail.append(UiText.t("codex.from" if String(p["group"]) == "buff" else "codex.items") % UiText.t("hud.buff_sep").join(names))
 	if id == RECIPE_PAGE:
 		tail.append_array(recipe_lines())
+	if id == FORGE_PAGE:
+		var rows := Forge.codex_lines()
+		if not rows.is_empty():
+			tail.append(UiText.t("forge.codex_intro"))
+			tail.append_array(rows)
 	if tail.is_empty():
 		return body
 	return body + "\n\n" + "\n".join(tail)

@@ -31,10 +31,13 @@ const KINDS := {
 	&"search_grove": {"glyph": "林", "color": Color("9aa63c")},
 	&"search_remains": {"glyph": "遗", "color": Color("a8906a")},
 	&"search_runes": {"glyph": "符", "color": Color("b58ad0")},
+	&"search_resource": {"glyph": "资", "color": Color("c48a3a")},     # 456：四种合成一种「资源点」（图标先借矿脉的，等美术）
 }
+## 456：还没有自己图标的长相借哪张图
+const ICON_ALIAS := {&"search_resource": &"search_mine"}
 ## 图例短名（同 [constant NAMES]，界面按语言取 `node.short.<键>`）
 const KIND_NAMES := {
-	&"search_mine": "矿脉", &"search_grove": "林地", &"search_remains": "遗骸", &"search_runes": "符文堆",
+	&"search_mine": "矿脉", &"search_grove": "林地", &"search_remains": "遗骸", &"search_runes": "符文堆", &"search_resource": "资源点",
 }
 
 ## 166（作者定）：左下角图例用的短名（地图上一眼看的那种；岔路口不列）。长名（事件文本、日志）照旧在 [NodeText]。
@@ -66,7 +69,7 @@ static func of(type: StringName) -> Dictionary:
 ## 155：这种点的图标（白色线稿，画的时候按 [code]color[/code] 着色）；没有图返回 null，调用方画 glyph
 static func icon(type: StringName) -> Texture2D:
 	if not _icons.has(type):
-		_icons[type] = EventImage.load_texture("%s/%s.png" % [ICON_DIR, type])
+		_icons[type] = EventImage.load_texture("%s/%s.png" % [ICON_DIR, ICON_ALIAS.get(type, type)])
 	return _icons[type]
 
 
@@ -80,8 +83,9 @@ static func key_of(n: MapNode) -> StringName:
 static func kind_key(n: MapNode) -> StringName:
 	if n == null or n.type != &"search":
 		return &""
-	var key := StringName("search_" + String(n.content.get("search_kind", "")))
-	return key if KINDS.has(key) else &""
+	if ResourceNodes.is_resource(n):
+		return &"search_resource"     # 456：材料点都画成资源点
+	return &""
 
 
 static func route_color(index: int) -> Color:

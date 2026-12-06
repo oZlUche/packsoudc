@@ -1893,6 +1893,8 @@ static func import_difficulty(data: Dictionary, ctx: Context, report: ImportRepo
 		report.error("held_floor_percent", "持有物下限在 0～100（-1 = 沿用掉落规则），精英额外稀有度在 0～5（-1 = 沿用）")
 	if def.enemy_hp_percent <= -100 or def.advanced_percent < 0 or def.advanced_percent > 100 or def.advanced_skip_first < 0:
 		report.error("enemy_hp_percent", "生命多几成得大于 -100，强敌份额在 0～100，开头几场不能为负")
+	if def.enemy_stamina_percent <= -100:     # 454
+		report.error("enemy_stamina_percent", "耐力多几成得大于 -100")
 	for key in ["gear_cap_battle", "gear_cap_elite", "elite_extra_items", "enemy_weapon_quality", "boss_hp_percent", "hunter_loss_extra"]:     # 360 第二批
 		if int(def.get(key)) < 0:
 			report.error(key, "进阶只加不减：不能是负数")
