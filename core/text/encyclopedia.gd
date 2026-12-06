@@ -23,11 +23,11 @@ const GROUPS := {
 	"route": {"zh": "生效方式", "en": "Damage delivery"},
 }
 const GROUP_ORDER := ["term", "route", "dtype", "tag", "reaction", "buff", "stat", "trigger"]
-## 456（作者 12-05）：伤害的词条页单独成组 —— 词条键 → 组；没列的固定词条在「词条」组
+## 460（作者 12-05）：伤害的词条页单独成组 —— 词条键 → 组；没列的固定词条在「词条」组
 const TERM_GROUPS := {"直接伤害": "route", "持续伤害": "route", "固定伤害": "route", "真实伤害": "dtype"}
-## 456：伤害类型页的先后（真实伤害那一页排最前，由 [constant TERM_GROUPS] 放进来）；没列的按 id 排在后面
+## 460：伤害类型页的先后（真实伤害那一页排最前，由 [constant TERM_GROUPS] 放进来）；没列的按 id 排在后面
 const DTYPE_ORDER := [&"physical", &"fire", &"ice", &"lightning", &"poison", &"bleed", &"reflect", &"drain"]
-## 456：伤害词条页的「相关」（页 id 或词条 / 页标题）
+## 460：伤害词条页的「相关」（页 id 或词条 / 页标题）
 const DAMAGE_RELATED := {
 	"直接伤害": ["direct_damage_and_block", "持续伤害", "固定伤害", "格挡", "庇护"],
 	"持续伤害": ["direct_damage_and_block", "直接伤害", "中毒", "流血", "elements_and_reactions"],
@@ -129,7 +129,7 @@ func _generate_terms() -> void:
 		_add_named("trigger:" + String(key), Glossary.trigger_key_name(String(key)), "trigger")
 
 
-## 456：伤害类型按 [constant DTYPE_ORDER] 排，别的跟在后面
+## 460：伤害类型按 [constant DTYPE_ORDER] 排，别的跟在后面
 static func _dtype_ids() -> Array:
 	var out: Array = []
 	var all_ids := DamageTypes.ids()

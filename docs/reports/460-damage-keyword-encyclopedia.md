@@ -1,7 +1,7 @@
-# 456 · 伤害关键词的百科页：生效方式与伤害类型
+# 460 · 伤害关键词的百科页：生效方式与伤害类型
 
 > 作者 12-05：「对游戏内的关键词建立百科页面并规范，包括但不限于：伤害生效方式（直接伤害、持续伤害、固定伤害），元素类型（真实、物理、雷电、火焰、冰霜、毒素）。」
-> 说明用词的整体规范在另一份报告（455，PR #1226），这里的释义按它的草案用词（失去生命、受……影响 / 无视、生命）。
+> 说明用词的整体规范在另一份报告（455），这里的释义按它的草案用词（失去生命、受……影响 / 无视、生命）。
 
 ## 一、改之前
 
@@ -56,7 +56,7 @@
 - `data/authoring/damage_types/*.json` + `data/damage_types/*.tres`：八种类型的说明按上表重写；lightning 改名雷电。
 - 机制页「直接伤害、格挡与庇护」「乘区」、`ui_text` 的乘区说明、`stats_strip` 注释：闪电 → 雷电。
 - `core/battle/faith/skill_momentum.gd`：破势的固定伤害补乘类型乘区。
-- 测试 `tests/ui/test_encyclopedia.gd::run_damage_groups_456`；`test_element_body_426` 期望文字改雷电。
+- 测试 `tests/ui/test_encyclopedia.gd::run_damage_groups_460`；`test_element_body_426` 期望文字改雷电。
 
 ## 五、遗留（没动，等作者）
 

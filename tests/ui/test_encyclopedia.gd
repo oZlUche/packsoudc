@@ -63,8 +63,8 @@ static func run_pages(t: TestCase) -> void:
 	t.eq(book.page_for("合成"), "crafting", "「合成」先跳机制页（压过同名词条）")
 
 
-static func run_damage_groups_456(t: TestCase) -> void:
-	t.begin("456 · 伤害词条：生效方式一组（直接 / 持续 / 固定），伤害类型一组按 真实 → 物理 → 火焰 → 冰霜 → 雷电 → 毒素 排")
+static func run_damage_groups_460(t: TestCase) -> void:
+	t.begin("460 · 伤害词条：生效方式一组（直接 / 持续 / 固定），伤害类型一组按 真实 → 物理 → 火焰 → 冰霜 → 雷电 → 毒素 排")
 	var book := _book()
 	var groups := {}
 	for cat in book.toc():
