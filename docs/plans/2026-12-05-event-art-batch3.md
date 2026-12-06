@@ -110,3 +110,16 @@
 **不用改**：`search_destroyed`、`hunter_stalker`、`hunter_warden`、`extract`、`briefing`、`stranger`、`marked_reward`、`herbalist`、`stuck_cart`、`refugee_weaver`、`pantheon_envoy`、`field_stretcher`（已经看着镜头，或在忙事件里写的事）。
 
 **范围**：只改**头的朝向和眼睛**（需要时连脖子、肩膀），场景、身体姿势、武器、光线不动；§5 的头部画法保持。交付时在总画面单 §7 加一行「八张视线返工」，在 PR #1191 留言。
+
+## 7. 收尾：换头留下的残影（2026-12-06）
+
+§6 视线返工（91706d0b）八张都看镜头了，通过。只剩换头时留下的残影要擦掉：
+
+![残影位置](images/2026-12-06-head-seams.jpg)
+
+- `foe_bruiser`：头左边天空里一块发暗的旧轮廓（原来侧脸和发髻的位置），头右边一道小黑点。
+- `foe_skirmisher`：头盔左上方天空一块颜色不匀的旧轮廓，右脸旁一道细痕。
+- `foe_apothecary`：脸两侧帽檐下各有几粒深色碎点。
+- `foe_shieldbearer`：辫子旁、右脸旁各有几粒深色碎点。
+
+只擦残影，把天空、墙面接平，别的不动。另外四张也顺手查一遍同样的问题。
