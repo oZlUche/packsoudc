@@ -521,6 +521,7 @@ display_names = {
 "en": "Poison"
 }
 is_debuff = true
+description = "毒属性持续伤害，可以叠加"
 rules = Array[ExtResource("7_4q2pq")]([SubResource("Resource_56y6x")])
 element = &"poison"
 

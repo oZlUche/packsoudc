@@ -1573,9 +1573,12 @@ const TEXT := {
 	"gloss.next_stamina_cost": {"zh": "下一次付耐力多付 %s%%", "en": "Next Stamina payment costs %s%% more"},
 	"gloss.on_apply": {"zh": "上身时：%s", "en": "On apply: %s"},
 	"gloss.on_expire": {"zh": "到期时：%s", "en": "On expiry: %s"},
-	"gloss.self_damage_per_sec": {"zh": "每秒受到 {n} 点{t}伤害", "en": "Take {n} {t} damage every second"},     # String.format
+	# String.format；作者 12-06：per_stack = 1 层（战斗外）写每层的基础伤害，stacked = N 层写合计 +（每层 b）
+	"gloss.self_damage_per_sec_per_stack": {"zh": "每层每秒受到 {n} 点{t}伤害", "en": "Take {n} {t} damage per stack every second"},
+	"gloss.self_damage_per_sec_stacked": {"zh": "每秒受到 {n} 点{t}伤害（每层 {b} 点）", "en": "Take {n} {t} damage every second ({b} per stack)"},
 	"gloss.then_halve": {"zh": "，然后减半", "en": ", then halves"},
-	"gloss.self_damage_every": {"zh": "每 {s} 秒受到 {n} 点{t}伤害", "en": "Take {n} {t} damage every {s} seconds"},
+	"gloss.self_damage_every_per_stack": {"zh": "每层每 {s} 秒受到 {n} 点{t}伤害", "en": "Take {n} {t} damage per stack every {s} seconds"},
+	"gloss.self_damage_every_stacked": {"zh": "每 {s} 秒受到 {n} 点{t}伤害（每层 {b} 点）", "en": "Take {n} {t} damage every {s} seconds ({b} per stack)"},
 	"gloss.time_left": {"zh": "还剩 %d 秒", "en": "%ds left"},
 	"gloss.time_per_stack": {"zh": "持续（层数 × %d）秒，层数不掉", "en": "Lasts (stacks × %d)s; stacks don't drop"},
 	"gloss.time_lasts": {"zh": "持续 %s 秒", "en": "Lasts %ss"},

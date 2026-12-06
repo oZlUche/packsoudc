@@ -8,11 +8,12 @@ static func _plain(def: BuffDef, n: int = 0) -> String:
 
 
 static func run_effect_totals(t: TestCase) -> void:
-	t.begin("185 · 效果只写现在的合计：中毒 ×5、血怒、坚韧 ×2、菌血、燃血；不写每层 / 当前 / 元素印 / 不可叠层")
+	t.begin("185 · 效果只写现在的合计：中毒 ×5、血怒、坚韧 ×2、菌血、燃血；合计后写每层基础伤害（作者 12-06）；不写当前 / 元素印 / 不可叠层")
 	var lib := ContentLibrary.buffs()
 	var poison: String = _plain(lib[&"poison"], 5)
 	t.check(poison.contains("中毒 ×5") and poison.contains("每秒受到 5 点毒素伤害"), "中毒 ×5（%s）" % poison)
-	for word in ["每层", "当前", "元素印", "元素的印"]:
+	t.check(poison.contains("（每层 1 点）"), "作者 12-06：合计后面写每层的基础伤害（%s）" % poison)
+	for word in ["当前", "元素印", "元素的印"]:
 		t.check(not poison.contains(word), "中毒不写「%s」" % word)
 	var rage: String = _plain(lib[&"blood_rage"])
 	t.check(rage.contains("造成的伤害 +15%") and rage.contains("攻速 +15%"), "血怒 +15%% / +15%%（%s）" % rage)
@@ -24,7 +25,7 @@ static func run_effect_totals(t: TestCase) -> void:
 	t.check(_plain(lib[&"marked"]).contains("格挡 −3"), "标记：格挡 −3")
 	# 作者 11-07：流血说明按机制写 ——「每秒造成 N 点流血伤害，然后减半」（不是永续叠层）
 	var bleed: String = _plain(lib[&"bleed"], 4)
-	t.check(bleed.contains("每秒受到 4 点流血伤害，然后减半"), "流血写然后减半（%s）" % bleed)
+	t.check(bleed.contains("每秒受到 4 点流血伤害（每层 1 点），然后减半"), "流血写然后减半（%s）" % bleed)
 	t.check(Glossary.term_text("流血").contains("然后减半") and not Glossary.term_text("流血").contains("永续"), "流血词条：然后减半、不写永续")
 	t.check(Glossary.strip_bbcode(Glossary.buff_body(lib[&"poison"])).contains("每秒受到 1 点"), "图鉴 / 子窗按 1 层")
 	t.check(Glossary.buff_rule_lines(lib[&"scorched_blood"]).has("每层持续 1 秒"), "作者工具仍看得到按层计时")
