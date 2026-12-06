@@ -284,10 +284,10 @@ static func _clear(feet: Array, sizes: Array, cells: Array, k: float) -> bool:
 	return true
 
 
-## 一件货摆在桌上的外框：底中点 [param foot]、[param size] 格、每格 [param cell] 像素
-static func rect_at(foot: Vector2, size: Vector2i, cell: float) -> Rect2:
-	var w := size.x * cell
-	var h := size.y * cell
+## 一件货摆在桌上的外框：底中点 [param foot]、[param cells] 格、每格 [param cell] 像素
+static func rect_at(foot: Vector2, cells: Vector2i, cell: float) -> Rect2:
+	var w := cells.x * cell
+	var h := cells.y * cell
 	return Rect2(foot.x - w * 0.5, foot.y - h, w, h)
 
 
