@@ -650,7 +650,7 @@ const TEXT := {
 	"axis.what_fire_damage": {"zh": "造成的火焰伤害", "en": "Fire damage dealt"},
 	"axis.what_physical_damage": {"zh": "造成的物理伤害", "en": "Physical damage dealt"},
 	"axis.what_ice_damage": {"zh": "造成的冰霜伤害", "en": "Ice damage dealt"},
-	"axis.what_lightning_damage": {"zh": "造成的闪电伤害", "en": "Lightning damage dealt"},
+	"axis.what_lightning_damage": {"zh": "造成的雷电伤害", "en": "Lightning damage dealt"},
 	"axis.what_poison_damage": {"zh": "造成的毒素伤害", "en": "Poison damage dealt"},
 	"axis.what_block": {"zh": "格挡", "en": "Block"},
 	"axis.what_max_hp": {"zh": "生命上限", "en": "Max health"},
@@ -1615,8 +1615,6 @@ const TEXT := {
 	"shop.take": {"zh": "拿上秤", "en": "Take"},
 	"shop.offer": {"zh": "放上秤", "en": "Offer"},
 	"shop.withdraw": {"zh": "拿回来", "en": "Take back"},
-	"shop.my_pouch_tip": {"zh": "点一下：把差的钱补上秤 / 收回", "en": "Click: put the missing coins on the scale / take them back"},
-	"shop.his_pouch_tip": {"zh": "点一下：让商人把找的钱放上秤 / 收回", "en": "Click: have the merchant put your change on the scale / take it back"},
 	"shop.board_full": {"zh": "商人的摊子放不下了", "en": "The merchant's stall has no room for it"},
 	"shop.no_table": {"zh": "秤上还没东西", "en": "Nothing on the scale yet"},
 	"shop.refresh": {"zh": "换一批货", "en": "Restock"},     # 319
@@ -1629,8 +1627,7 @@ const TEXT := {
 	"shop.dealt": {"zh": "成交了：%s", "en": "Deal done: %s"},
 	"shop.dealt_plain": {"zh": "成交了", "en": "Deal done"},
 	"shop.gap_short": {"zh": "还差", "en": "Short by"},
-	"shop.gap_none": {"zh": "不用补钱，按成交就行", "en": "Nothing to add. Press Deal"},     # 309 E05
-	"shop.first_visit": {"zh": "双击挑选商品；点自己的钱袋补差价；按成交确认", "en": "Double-click goods to pick them; click your pouch to cover the difference; press Deal to confirm"},     # 309 E05
+	"shop.first_visit": {"zh": "双击挑选商品；秤会自动补差价；按成交确认", "en": "Double-click goods to pick them; the scale covers the difference; press Deal to confirm"},     # 309 E05；457 自动补差
 	"shop.gap_even": {"zh": "够了", "en": "Even"},
 	"shop.gap_change": {"zh": "找你", "en": "Change"},
 	"shop.gap_cant_pay": {"zh": "他只付得起", "en": "He only has"},
@@ -2077,6 +2074,16 @@ const TEXT := {
 	"smithy.group_shield": {"zh": "盾", "en": "Shields"},
 	"smithy.group_armor": {"zh": "护甲", "en": "Armour"},
 	"smithy.group_smelt": {"zh": "冶炼", "en": "Smelting"},
+	"smithy.group_fletch": {"zh": "补箭", "en": "Arrows"},     # 453
+	"fletch.empty": {"zh": "仓库里的箭都是满的", "en": "Every quiver in the warehouse is full"},
+	"fletch.full": {"zh": "这捆是满的", "en": "Already full"},
+	"fletch.tip": {"zh": "%d / %d 支，补满要 %d 金币", "en": "%d / %d arrows; %d coins to refill"},
+	"fletch.all": {"zh": "全部补满", "en": "Refill all"},
+	"fletch.done": {"zh": "「%s」补满了", "en": "Refilled \"%s\""},
+	"fletch.cant": {"zh": "「%s」补不了：%s", "en": "Can't refill \"%s\": %s"},
+	"fletch.done_all": {"zh": "补满了 %d 捆箭", "en": "Refilled %d bundles"},
+	"fletch.done_some": {"zh": "补满了 %d 捆，钱不够，还剩 %d 捆", "en": "Refilled %d bundles; not enough coins for the other %d"},
+	"fletch.cant_all": {"zh": "钱不够，一捆也补不了", "en": "Not enough coins to refill any"},
 	"smithy.group_empty": {"zh": "这一类还没有配方", "en": "No recipes here yet"},
 	"smithy.materials": {"zh": "需要材料", "en": "Materials"},
 	"smithy.wage": {"zh": "工钱", "en": "Fee"},
@@ -2325,6 +2332,8 @@ const TEXT := {
 	"rack.granted": {"zh": "军需官发的：%s。", "en": "Issued by the quartermaster: %s. "},
 	"act.lock": {"zh": "锁定", "en": "Lock"},
 	"act.unlock": {"zh": "解锁", "en": "Unlock"},
+	"act.favorite": {"zh": "收藏", "en": "Favorite"},     # 作者 12-05：悬浮窗按钮，和右上角丝带同一件事
+	"act.unfavorite": {"zh": "取消收藏", "en": "Unfavorite"},
 	"act.lock_same": {"zh": "锁定同类 ×%d", "en": "Lock all ×%d"},
 	"act.unlock_same": {"zh": "解锁同类 ×%d", "en": "Unlock all ×%d"},
 	"act.sell": {"zh": "出售", "en": "Sell"},     # 268 复测：卖价是金币小图 + 数字（[member ItemActions.Action.coin]），不写「币」

@@ -9,7 +9,7 @@ display_name = "物理"
 display_names = {
 "en": "Physical"
 }
-description = "常规伤害：受护甲与格挡影响，可引发反应。"
+description = "类型乘区：锋锐 / 卷刃。攻击时格挡、庇护都减它（两个都有只算较高的）；会被护甲吸收。"
 descriptions = {
-"en": "Ordinary damage: absorbed by shield, reduced by block, provokes reactions."
+"en": "Type multiplier: Honed / Dulled. On an attack, both Block and Aegis reduce it (only the higher one if you have both); Armor absorbs it."
 }

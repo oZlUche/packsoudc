@@ -4,8 +4,8 @@
   "display_names": {
     "en": "Fire"
   },
-  "description": "火焰伤害：受攻击方的火焰伤害加成影响。只是伤害，不附带元素（【灼伤】要另外施加）。",
+  "description": "类型乘区：炽烈 / 熄火。攻击时格挡不减它，庇护减；会被护甲吸收。灼伤每秒跳的就是火焰伤害。只是伤害，不附带元素（【灼伤】要另外施加）。",
   "descriptions": {
-    "en": "Fire damage; scales with the attacker's fire bonus. Damage only: it applies no element (Scorch is applied separately)."
+    "en": "Type multiplier: Blaze / Doused. On an attack, Block doesn't reduce it but Aegis does; Armor absorbs it. Burn ticks deal Fire damage. Damage only: it applies no element (Burn is applied separately)."
   }
 }

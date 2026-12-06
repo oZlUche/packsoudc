@@ -68,18 +68,23 @@ static func open_lines(def: NpcDef, meta: MetaState, run: RunState = null, items
 	if common != null and NpcDef.IDS.has(def.id):
 		pool.append_array(common.lines)
 	for l in pool:
-		if l != null and l.kind != NpcLine.GREET and _open(l.requires, ctx):     # 300：问候不进点头像的池子
+		if l != null and not NpcLine.SITUATIONAL.has(l.kind) and _open(l.requires, ctx):     # 300：问候不进点头像的池子
 			out.append(l)
 	return out
 
 
 ## 300 §2.2：进屏的问候 —— 这位自己的 `greet` 句里掷一句；没有 null
 static func greet(def: NpcDef, rng: RandomNumberGenerator) -> NpcLine:
+	return pick_kind(def, NpcLine.GREET, rng)
+
+
+## 这位自己的 [param kind] 句里掷一句（问候、457 商店钱不够）；没有 null
+static func pick_kind(def: NpcDef, kind: StringName, rng: RandomNumberGenerator) -> NpcLine:
 	if def == null:
 		return null
 	var pool: Array[NpcLine] = []
 	for l in def.lines:
-		if l != null and l.kind == NpcLine.GREET:
+		if l != null and l.kind == kind:
 			pool.append(l)
 	return pool[rng.randi_range(0, pool.size() - 1)] if not pool.is_empty() else null
 
