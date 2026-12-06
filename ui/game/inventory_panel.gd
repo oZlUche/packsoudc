@@ -296,8 +296,12 @@ func board_actions(uid: int) -> Array:
 		out.append(eat_act)
 	if FoodModule.can_eat(_run, inst):
 		var food_act := ItemActions.make(&"eat_food", UiText.t("act.eat_food"), func(): eat_food(inst))     # 458：食物吃了才算，持续几步
-		food_act.reason = UiText.t("food.eat_tip") % inst.def.eat_steps
+		food_act.reason = UiText.t("food.eat_tip") % FoodModule.steps_of(inst.def)
 		out.append(food_act)
+	if Roast.at_fire(_run) and Roast.is_raw_meat(inst.def):     # 458 补充：篝火边烤生肉
+		out.append(ItemActions.make(&"roast", UiText.t("act.roast"), func(): roast(inst)))
+		if Roast.raw_on_board(_run) > 1:
+			out.append(ItemActions.make(&"roast_all", UiText.t("act.roast_all"), func(): roast_all()))
 	if can_bench(inst):
 		out.append(ItemActions.bench(inst, _run.board))     # 2026-10-22：不参战（战前整备用）
 	if extra_actions.is_valid():
@@ -341,6 +345,28 @@ func eat_food(inst: ItemInstance) -> bool:
 	if board_view != null:
 		board_view.queue_redraw()
 	return true
+
+
+## 458 补充：篝火边把一件生肉烤了
+func roast(inst: ItemInstance) -> bool:
+	var raw_name := Names.of(inst.def)
+	var got := Roast.roast_on_board(_run, inst)
+	if got == null:
+		return false
+	_hint_text(UiText.t("roast.done") % [raw_name, Names.of(got.def)])
+	if board_view != null:
+		board_view.queue_redraw()
+	return true
+
+
+## 458 补充：篝火边把棋盘上的生肉全烤了
+func roast_all() -> int:
+	var n := Roast.roast_all_on_board(_run)
+	if n > 0:
+		_hint_text(UiText.t("roast.done_all") % n)
+		if board_view != null:
+			board_view.queue_redraw()
+	return n
 
 
 ## 信仰重构 A：奉 [param faith_id] 为主信仰（空 = 不再奉神），走 [method RunState.select_faith]。返回改没改

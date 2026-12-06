@@ -45,7 +45,7 @@ static func run_eat_once(t: TestCase) -> void:
 	t.eq(_stamina(run), base, "带着口粮不再给耐力上限")
 	t.check(FoodModule.can_eat(run, ration), "口粮能吃")
 	t.check(not FoodModule.is_edible(run.items.get_def(&"sealed_wine_jar")), "封泥酒坛不能吃（没有效果）")
-	t.check(not FoodModule.is_edible(run.items.get_def(&"wild_berry")), "水果（食材）局内不能生吃")
+	t.check(FoodModule.is_edible(run.items.get_def(&"wild_berry")), "水果能生吃（作者 12-06）")
 	var got := fm.eat(ration)
 	t.check(not got.is_empty(), "吃下了")
 	t.check(not run.board.has_item(ration.uid), "吃下就从棋盘上拿走")
@@ -101,3 +101,88 @@ static func run_eat_once(t: TestCase) -> void:
 		est += StatMath.to_float((it as CompiledItem).stats.total_of(BattleStats.MAX_STAMINA))
 	t.eq(est, 80.0, "敌人带着的口粮照旧给 80")
 	Support.cleanup(PREFIX)
+
+
+static func run_fruit_drinks_roast(t: TestCase) -> void:
+	t.begin("458 补充（作者 12-06）：水果生吃给下锅那一行的回血 / 酒水开战带轴 / 篝火与食堂烤肉只看生肉稀有度")
+	var c = NodeScreens._content()
+	var f := Support.flow(c, PREFIX + "_b")
+	var run := f.begin(c.chapter, NodeScreens._kit(c), 4)
+	if run == null:
+		t.check(false, "开局")
+		Support.cleanup(PREFIX + "_b")
+		return
+	f.pick_spawn(run.map.entry_ids[0])
+	var fm := FoodModule.of(run)
+	# 水果
+	var berry_def := run.items.get_def(&"wild_berry")
+	t.check(FoodModule.is_fruit(berry_def), "野莓是水果")
+	t.check(FoodModule.is_edible(berry_def), "水果能生吃")
+	t.check(not FoodModule.is_edible(run.items.get_def(&"game_meat")), "生肉不能直接吃")
+	var berry := _add(run, &"wild_berry")
+	var base_regen := run.compile_player().meal_regen_hp
+	var got := fm.eat(berry)
+	t.check(int(got.get("steps", 0)) >= 2 and int(got.get("steps", 0)) <= 4, "水果 3 步 ±1")
+	var flat := float(Canteen.entry_of(berry_def).get("flat", 0.0))
+	t.check(flat > 0.0, "野莓下锅是固定回血")
+	t.check(is_equal_approx(run.compile_player().meal_regen_hp - base_regen, flat), "生吃野莓：战斗中每秒回血 +%s（同下锅那一行）" % flat)
+	# 酒水：开战带轴
+	var ale := _add(run, &"ale")
+	t.check(FoodModule.can_eat(run, ale), "麦酒能喝")
+	fm.eat(ale)
+	var input := CompileInput.of(run.effective_baseline())
+	fm.compile_into(input)
+	t.eq(int(input.axes.get(StatAxes.ATTACK_SPEED, 0)), 3, "麦酒：开战加速 3 层")
+	t.eq(int(input.axes.get(StatAxes.DAMAGE_TAKEN, 0)), 1, "麦酒：易伤 1 层（取舍）")
+	var food_note := false
+	for p in BattlePassives.of(run):
+		if String((p as PassiveNote).id) == "food:ale":
+			food_note = true
+	t.check(food_note, "buff 栏有一格饱食·麦酒")
+	# 新食物都能吃、说明留空
+	for id in [&"vegetable_soup", &"meat_stew", &"dried_fruit", &"candied_fruit", &"ale", &"mead", &"fruit_wine", &"strong_spirits"] + Roast.TIERS:
+		var d := run.items.get_def(id)
+		t.not_null(d, "%s 在内容库里" % id)
+		if d != null:
+			t.check(FoodModule.is_edible(d), "%s 能吃" % id)
+			t.eq(Names.description_of(d), "", "%s 说明留空（作者写）" % id)
+	for i in Roast.TIERS.size():
+		t.eq(run.items.get_def(Roast.TIERS[i]).rarity, i, "烤肉第 %d 档稀有度 = %d" % [i, i])
+	t.check(not run.items.ids().has(&"roast_meat_0"), "烤肉不进随机来源（只能烤）")
+	# 篝火烤肉
+	t.check(Roast.is_raw_meat(run.items.get_def(&"game_meat")), "兽肉是生肉")
+	t.check(Roast.is_raw_meat(run.items.get_def(&"whole_fowl")), "整禽也是生肉")
+	t.check(not Roast.is_raw_meat(run.items.get_def(&"wolf_heart")), "器官不算生肉")
+	t.eq(Roast.roast_id(run.items.get_def(&"game_meat")), &"roast_meat_0", "白档生肉 → 烤肉块")
+	t.eq(Roast.roast_id(run.items.get_def(&"prime_game_meat")), &"roast_meat_1", "绿档生肉 → 烤肉排")
+	t.eq(Roast.roast_id(run.items.get_def(&"vulture_breast")), &"roast_meat_2", "蓝档生肉 → 香烤肉排")
+	var meat := _add(run, &"prime_game_meat")
+	t.check(not Roast.at_fire(run), "出生点不是篝火")
+	t.check(Roast.roast_on_board(run, meat) == null, "不在篝火边烤不了")
+	var rest := -1
+	for id in run.map.node_ids():
+		if NodeEvents.effective_type(run.map.get_node(id)) == &"rest":
+			rest = id
+			break
+	if rest >= 0:
+		run.travel.current_id = rest
+		t.check(Roast.at_fire(run), "站在休息点上 = 篝火边")
+		var roast := Roast.roast_on_board(run, meat)
+		t.not_null(roast, "烤成了")
+		if roast != null:
+			t.eq(roast.def.id, &"roast_meat_1", "上等兽肉（绿）→ 烤肉排（绿）")
+			t.check(not run.board.has_item(meat.uid), "生肉没了")
+			t.check(run.board.has_item(roast.uid) or run.storage.get_item(roast.uid) != null, "烤肉在棋盘上（放不下落地）")
+		_add(run, &"game_meat")
+		_add(run, &"meat_scrap")
+		t.eq(Roast.roast_all_on_board(run), 2, "全部烤：两件")
+	# 食堂烤肉
+	var meta := f.meta
+	if meta.canteen != null and meta.canteen.store != null:
+		var raw := ItemInstance.create(run.items.get_def(&"game_meat"))
+		raw.uid = meta.allocate_uid()
+		meta.canteen.store.try_add(raw, true)
+		var made := Roast.roast_pantry(meta, run.items)
+		t.eq(int(made.get(&"roast_meat_0", 0)), 1, "食堂：仓库里的兽肉烤成一件烤肉块")
+		t.check(meta.canteen.store.get_item(raw.uid) == null, "食堂：生肉离开食材仓库")
+	Support.cleanup(PREFIX + "_b")

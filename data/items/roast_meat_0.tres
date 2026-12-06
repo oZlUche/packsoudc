@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_18ge7"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_5yrw1"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_n3afa"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="4_uhdef"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_wrbjp"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_visse"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="7_nhucb"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="8_4i34t"]
+
+[sub_resource type="Resource" id="Resource_qftje"]
+script = ExtResource("4_uhdef")
+base_stats = {
+"max_hp": 15,
+"max_stamina": 40
+}
+
+[sub_resource type="Resource" id="Resource_7ktxr"]
+script = ExtResource("8_4i34t")
+
+[resource]
+script = ExtResource("7_nhucb")
+id = &"roast_meat_0"
+display_name = "烤肉块"
+display_names = {
+"en": "Roast Morsel"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_7ktxr")
+tags = Array[StringName]([&"food", &"nature", &"no_random_source"])
+material = "flesh"
+combat = SubResource("Resource_qftje")
+eat_steps = 6

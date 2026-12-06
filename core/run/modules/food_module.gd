@@ -1,6 +1,8 @@
 ## 458（作者 2026-12-05，单位选 A 地图步数）：食物【吃】一次、持续 N 步。
 ##
-## - 能吃的是 [member ItemDef.eat_steps] > 0 的道具（口粮、腌肉干、熏鱼、行军军粮）。吃下去这件就从棋盘上拿走，
+## - 能吃的是 [member ItemDef.eat_steps] > 0 的道具（口粮、腌肉干、熏鱼、行军军粮……），还有水果（作者 12-06「让水果可以生吃」：
+##   食堂表里归「水果」的食材，生吃给它下锅那一行的每秒回血，持续 [constant FRUIT_STEPS] 步；回血走 [member CombatantSpec.meal_regen_hp] 那条独立的路）。
+## - 酒水这类另有 [member ItemDef.eat_axes]：每份每场开战带几层标准轴。吃下去这件就从棋盘上拿走，
 ##   它 [member ItemDef.combat] 的基础属性变成一份「饱食」，走 N 步（每花一个行动点 −1，和地图 buff 同一个计时）后没了。
 ## - N = eat_steps ± [constant SPREAD]（随机，至少 1）；同一种吃几次就叠几份，各自倒数，不封顶。
 ## - 吃的时候这件在对口的包里（药草囊），数值 × 包的 [member ItemDef.bag_amount_mult]（药草囊 = 量更多）。
@@ -14,11 +16,13 @@ const ID := &"food"
 const TAG := &"food"
 ## 时长随机的幅度（±几步）
 const SPREAD := 1
+## 水果生吃持续几步（±SPREAD）
+const FRUIT_STEPS := 3
 
 ## 吃了 / 到期了
 signal food_changed()
 
-## 每条 `{"id": 道具 id, "left": 还剩几步, "steps": 吃下时给的步数, "mult": 吃下时的数值倍率}`
+## 每条 `{"id": 道具 id, "left": 还剩几步, "steps": 吃下时给的步数, "mult": 吃下时的数值倍率, "fruit": 生吃的水果}`
 var entries: Array[Dictionary] = []
 ## 一局吃过几次（随机种子用，读档接着数）
 var eaten_total: int = 0
@@ -52,7 +56,25 @@ static func can_eat(run: RunState, inst: ItemInstance) -> bool:
 
 ## 这种道具吃不吃得了（看定义）
 static func is_edible(def: ItemDef) -> bool:
-	return def != null and def.eat_steps > 0 and def.combat != null and not def.combat.base_stats.is_empty()
+	if def == null:
+		return false
+	if is_fruit(def):
+		return true
+	return def.eat_steps > 0 and ((def.combat != null and not def.combat.base_stats.is_empty()) or not def.eat_axes.is_empty())
+
+
+## 食堂表里归「水果」的食材（生吃给回血）
+static func is_fruit(def: ItemDef) -> bool:
+	if def == null or not Canteen.is_ingredient(def):
+		return false
+	return String(Canteen.table_entry(def, Canteen.load_rules()).get("category", "")) == "fruit"
+
+
+## 这种吃下去持续几步（随机前的基数）
+static func steps_of(def: ItemDef) -> int:
+	if def == null:
+		return 0
+	return FRUIT_STEPS if is_fruit(def) else def.eat_steps
 
 
 ## 吃下 [param inst]：拿走这件、挂一份饱食。返回 `{"steps": 几步, "stats": {属性: 量}}`；吃不了 = 空
@@ -67,7 +89,7 @@ func eat(inst: ItemInstance) -> Dictionary:
 	eaten_total += 1
 	var steps := roll_steps(def, hash("%d:food:%d" % [_run.run_seed, eaten_total]))
 	_run.board.remove(inst.uid)
-	var entry := {"id": String(def.id), "left": steps, "steps": steps, "mult": mult}
+	var entry := {"id": String(def.id), "left": steps, "steps": steps, "mult": mult, "fruit": is_fruit(def)}
 	entries.append(entry)
 	food_changed.emit()
 	_run.refresh_encumbrance()
@@ -78,14 +100,14 @@ func eat(inst: ItemInstance) -> Dictionary:
 static func roll_steps(def: ItemDef, seed_: int) -> int:
 	var r := RandomNumberGenerator.new()
 	r.seed = seed_
-	return maxi(1, def.eat_steps + r.randi_range(-SPREAD, SPREAD))
+	return maxi(1, steps_of(def) + r.randi_range(-SPREAD, SPREAD))
 
 
 ## 一份饱食给的属性 {属性: 量}（翻倍、包的倍率都算进去）
 func stats_of(entry: Dictionary) -> Dictionary:
 	var def := def_of(entry)
 	var out := {}
-	if def == null or def.combat == null:
+	if def == null or def.combat == null or bool(entry.get("fruit", false)):
 		return out
 	var mult := float(entry.get("mult", 1.0))
 	var double := _double_factor()
@@ -102,6 +124,31 @@ func def_of(entry: Dictionary) -> ItemDef:
 	if _run == null or _run.items == null:
 		return null
 	return _run.items.get_def(StringName(String(entry.get("id", ""))))
+
+
+## 一份生吃水果的每秒回血 [固定, 百分数]（下锅那一行 × 包的倍率 × 翻倍）；不是水果 = 0
+func fruit_regen_of(entry: Dictionary) -> Vector2:
+	if not bool(entry.get("fruit", false)):
+		return Vector2.ZERO
+	var e := Canteen.entry_of(def_of(entry))
+	if e.is_empty() or StringName(e["stat"]) != BattleStats.REGEN_HP:
+		return Vector2.ZERO
+	var k := float(entry.get("mult", 1.0)) * _double_factor()
+	return Vector2(float(e.get("flat", 0.0)) * k, float(e.get("pct", 0.0)) * k)
+
+
+## 生效中的水果合计每秒回血 [固定, 百分数]（[method RunState.compile_player] 加到那顿饭的回血上）
+func regen_hp() -> Vector2:
+	var out := Vector2.ZERO
+	for e in entries:
+		out += fruit_regen_of(e)
+	return out
+
+
+## 一份带的轴层数 {轴: 层}（酒水等；不随翻倍、药草囊变）
+func axes_of(entry: Dictionary) -> Dictionary:
+	var def := def_of(entry)
+	return def.eat_axes if def != null and not bool(entry.get("fruit", false)) else {}
 
 
 ## 自然【食物翻倍】在不在（不在 = 1）
@@ -135,13 +182,17 @@ func rows() -> Array[Dictionary]:
 			continue
 		var key := String(d.id)
 		if not by.has(key):
-			by[key] = {"id": key, "def": d, "count": 0, "left": int(e["left"]), "sum": {}}
+			by[key] = {"id": key, "def": d, "count": 0, "left": int(e["left"]), "sum": {}, "axes": {}, "regen": Vector2.ZERO}
 		var row: Dictionary = by[key]
 		row["count"] = int(row["count"]) + 1
 		row["left"] = mini(int(row["left"]), int(e["left"]))
 		var stats := stats_of(e)
 		for s in stats:
 			row["sum"][s] = float(row["sum"].get(s, 0.0)) + float(stats[s])
+		var ax := axes_of(e)
+		for a in ax:
+			row["axes"][a] = int(row["axes"].get(a, 0)) + int(ax[a])
+		row["regen"] = (row["regen"] as Vector2) + fruit_regen_of(e)
 	var keys := by.keys()
 	keys.sort()
 	var out: Array[Dictionary] = []
@@ -152,6 +203,15 @@ func rows() -> Array[Dictionary]:
 			mods.append(StatModifier.make(s, StatModifier.Mode.ADD, float(row["sum"][s])))
 		row["mods"] = mods
 		row.erase("sum")
+		var lines: Array[String] = []
+		for a in row["axes"]:
+			lines.append("%s %+d" % [StatAxes.name_of(StringName(String(a)), int(row["axes"][a])), int(row["axes"][a])])
+		var rg: Vector2 = row["regen"]
+		if rg.x > 0.0:
+			lines.append(UiText.t("food.regen_flat") % TextTemplate.num(rg.x))
+		if rg.y > 0.0:
+			lines.append(UiText.t("food.regen_pct") % TextTemplate.num(rg.y))
+		row["lines"] = lines
 		out.append(row)
 	return out
 
@@ -162,6 +222,9 @@ func compile_into(input: CompileInput) -> void:
 		var stats := stats_of(e)
 		for stat in stats:
 			input.baseline_mods.append(StatModifier.make(stat, StatModifier.Mode.ADD, float(stats[stat])))
+		var ax := axes_of(e)
+		for a in ax:
+			input.shift_axis(StringName(String(a)), int(ax[a]))
 
 
 ## 花掉一个行动点：每份少一步，到 0 就没了
@@ -194,5 +257,5 @@ func restore(d: Dictionary) -> void:
 	for e in d.get("entries", []):
 		if e is Dictionary:
 			var ed := e as Dictionary
-			entries.append({"id": String(ed.get("id", "")), "left": int(ed.get("left", 1)), "steps": int(ed.get("steps", 1)), "mult": float(ed.get("mult", 1.0))})
+			entries.append({"id": String(ed.get("id", "")), "left": int(ed.get("left", 1)), "steps": int(ed.get("steps", 1)), "mult": float(ed.get("mult", 1.0)), "fruit": bool(ed.get("fruit", false))})
 	eaten_total = int(d.get("eaten", 0))

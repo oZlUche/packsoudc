@@ -729,6 +729,10 @@ func compile_player() -> CombatantSpec:
 		var hp := meal.regen_hp()
 		spec.meal_regen_hp = hp.x
 		spec.meal_regen_hp_pct = hp.y
+	if food != null:     # 458 补充：生吃的水果，回血和那顿饭走同一条独立的路
+		var fr := food.regen_hp()
+		spec.meal_regen_hp += fr.x
+		spec.meal_regen_hp_pct += fr.y
 	return spec
 
 

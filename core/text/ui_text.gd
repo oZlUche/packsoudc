@@ -2350,11 +2350,21 @@ const TEXT := {
 	"act.confirm": {"zh": "再点一次", "en": "Click again"},
 	"act.drop": {"zh": "放到地上", "en": "Drop"},
 	"act.eat": {"zh": "进食", "en": "Eat"},     # 388 啖肉吮血
+	"act.roast": {"zh": "烤", "en": "Roast"},     # 458 补充：篝火边烤生肉
+	"act.roast_all": {"zh": "全部烤", "en": "Roast All"},
+	"roast.done": {"zh": "%s烤成了%s", "en": "%s roasted into %s"},
+	"roast.done_all": {"zh": "烤好了 %d 件", "en": "Roasted %d"},
+	"canteen.roast": {"zh": "烤肉", "en": "Roast"},
+	"canteen.roast_tip": {"zh": "把食材仓库里的生肉全烤了，烤肉进仓库；成品只看生肉的稀有度", "en": "Roast all raw meat in the pantry; the roasts go to the warehouse. The result depends only on the meat's rarity"},
+	"canteen.roast_none": {"zh": "食材仓库里没有生肉", "en": "No raw meat in the pantry"},
 	"act.eat_food": {"zh": "吃", "en": "Eat"},     # 458 食物吃了才算
 	"food.eat_tip": {"zh": "吃下：效果持续约 %d 步，带着不算", "en": "Eat: lasts about %d steps; carrying it does nothing"},
 	"food.ate": {"zh": "吃下%s：%d 步内 %s", "en": "Ate %s: for %d steps, %s"},
 	"food.note_name": {"zh": "饱食·%s", "en": "Fed: %s"},
 	"food.note_left": {"zh": "最短的一份还剩 %d 步", "en": "Shortest serving: %d steps left"},
+	"tip.eat_raw": {"zh": "能生吃：下锅那一行，约 %d 步", "en": "Can be eaten raw: the pot line, about %d steps"},
+	"food.regen_flat": {"zh": "战斗中每秒回复生命 %s", "en": "Restore %s Health per second in battle"},
+	"food.regen_pct": {"zh": "战斗中每秒回复生命上限的 %s%%", "en": "Restore %s%% of Max Health per second in battle"},
 	"tip.eat_title": {"zh": "吃下 · 约 %d 步", "en": "Eaten · about %d steps"},
 	"bag.ate": {"zh": "吃下%s：生命上限 +%s", "en": "Ate %s: Max Health +%s"},
 	"bag.ate_stamina": {"zh": "吃下%s：生命上限 +%s，耐力上限 +%s", "en": "Ate %s: Max Health +%s, Max Stamina +%s"},

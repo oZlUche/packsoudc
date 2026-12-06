@@ -15,5 +15,12 @@
     "fowl_wing",
     "wild_scallion",
     "wild_berry"
+  ],
+  "excluded_ids": [
+    "roast_meat_0",
+    "roast_meat_1",
+    "roast_meat_2",
+    "roast_meat_3",
+    "roast_meat_4"
   ]
 }

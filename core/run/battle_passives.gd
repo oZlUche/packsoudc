@@ -60,7 +60,7 @@ static func of(run: RunState, input: CompileInput = null) -> Array[PassiveNote]:
 	if food != null:
 		for row in food.rows():
 			var fn := PassiveNote.make(StringName("food:" + String(row["id"])), UiText.t("food.note_name") % Names.of(row["def"]),
-				int(row["count"]), row["mods"], UiText.t("food.note_left") % int(row["left"]))
+				int(row["count"]), row["mods"], "\n".join((row["lines"] as Array) + [UiText.t("food.note_left") % int(row["left"])]))
 			fn.item = row["def"]
 			out.append(fn)
 	# --- 技能 / 难度 / 神坛改的基础属性 ---

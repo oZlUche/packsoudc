@@ -1,0 +1,27 @@
+{
+  "id": "roast_meat_0",
+  "display_name": "烤肉块",
+  "display_names": {
+    "en": "Roast Morsel"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "tags": [
+    "food",
+    "nature",
+    "no_random_source"
+  ],
+  "material": "flesh",
+  "combat": {
+    "base_stats": {
+      "max_hp": 15,
+      "max_stamina": 40
+    }
+  },
+  "eat_steps": 6
+}

@@ -248,6 +248,8 @@ func bag_targets(item: ItemDef) -> bool:
 ## 458：食物能【吃】—— 吃下去这件就没了，它 [member combat] 的基础属性变成一份持续这么多步（地图步数，±1 随机）的饱食，
 ## 带在包里不再给战斗属性（[FoodModule]）。0 = 不能这样吃（敌人带着的照旧按基础属性参战）
 @export var eat_steps: int = 0
+## 458 补充（作者 12-06，酒水等）：吃下后每场开战带的标准轴层数 {轴: 层}（[StatAxes]，可正可负：酒是加攻也易伤）
+@export var eat_axes: Dictionary = {}
 
 @export_group("魔兽持有")
 ## 212：**一件道具两套逻辑** —— 魔兽（[member EnemyDef.species] 不是 human）自己持有这件时用它代替 [member combat]；
