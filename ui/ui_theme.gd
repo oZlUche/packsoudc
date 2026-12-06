@@ -216,7 +216,7 @@ const ART_HOME_BG := "home/bg_home"
 const ART_HOME_BTN := "home/btn_wood"
 const ART_HOME_BTN_PRIMARY := "home/btn_wood_primary"
 ## 作者 12-06：没有左右椭圆钉的木牌键（开局屏右下两颗用）
-const ART_HOME_BTN_PLAIN := "home/btn_wood_plain"
+const ART_HOME_BTN_PLAIN := "setup/btn_wood_plain"
 const ART_HOME_BOX := "stone/frame"     # 作者 11-23 选 B：基地中列的底换浅石框（原粗布 home/panel_cloth）
 const ART_HOME_PLAQUE := "home/plaque"
 const ART_HOME_PLAQUE_SMALL := "home/plaque_small"
@@ -1549,18 +1549,18 @@ static func _home_buttons(t: Theme) -> void:
 		t.set_constant("h_separation", name, 6)     # 基地页签字左边的图标与字隔 6
 
 
-## 木牌键的五态底图挂到 [param name] 上（[param art] = 常态图名，`_primary` / `_hover` / `_pressed` / `_disabled` 同前缀）；常态图缺 = false
-static func _wood_states(t: Theme, name: StringName, primary: bool, art: String, font_px: int) -> bool:
-	var normal := _art_box(art + "_primary" if primary else art)
+## 木牌键的五态底图挂到 [param name] 上（[param art_base] = 常态图名，`_primary` / `_hover` / `_pressed` / `_disabled` 同前缀）；常态图缺 = false
+static func _wood_states(t: Theme, name: StringName, primary: bool, art_base: String, font_px: int) -> bool:
+	var normal := _art_box(art_base + "_primary" if primary else art_base)
 	if normal == null:
 		return false
 	var pad := Vector2i(int(round(font_px * 0.9)), int(round(font_px * 0.4)))
-	var states := {"normal": normal, "hover": _art_box(art + "_hover"), "pressed": _art_box(art + "_pressed"),
-		"hover_pressed": _art_box(art + "_pressed"), "disabled": _art_box(art + "_disabled")}
+	var states := {"normal": normal, "hover": _art_box(art_base + "_hover"), "pressed": _art_box(art_base + "_pressed"),
+		"hover_pressed": _art_box(art_base + "_pressed"), "disabled": _art_box(art_base + "_disabled")}
 	for state in states:
 		var box: StyleBoxTexture = states[state]
 		if primary and state == "hover":
-			box = _art_box(art + "_primary")
+			box = _art_box(art_base + "_primary")
 			box.modulate_color = Color(1.08, 1.08, 1.08)
 		if box == null:
 			continue

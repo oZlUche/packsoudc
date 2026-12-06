@@ -56,6 +56,7 @@ func _process(_dt: float) -> bool:
 	if f == 100:
 		st.pick_spawn(st.preview().entry_ids()[0])
 	if f >= 120 and (f - 120) % 20 == 0:
+		@warning_ignore("integer_division")
 		var k := (f - 120) / 20
 		if k > 0:
 			root.get_texture().get_image().save_png("%s/%s.png" % [out, BACKS[k - 1][0]])

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ckm4qctjemphm"
-path="res://.godot/imported/btn_wood_plain_disabled.png-e1ab387b9b67b02e5ca484b49d358a9b.ctex"
+uid="uid://wsdhp4ew47ew"
+path="res://.godot/imported/btn_wood_plain_hover.png-22f6051d832198bfa6d8a75025985cbb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/home/btn_wood_plain_disabled.png"
-dest_files=["res://.godot/imported/btn_wood_plain_disabled.png-e1ab387b9b67b02e5ca484b49d358a9b.ctex"]
+source_file="res://assets/ui/setup/btn_wood_plain_hover.png"
+dest_files=["res://.godot/imported/btn_wood_plain_hover.png-22f6051d832198bfa6d8a75025985cbb.ctex"]
 
 [params]
 

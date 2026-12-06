@@ -50,12 +50,15 @@ func _process(_dt: float) -> bool:
 				st = n
 				break
 		st.show_page(2)
-		var variants: Array = OS.get_environment("END_MARKS").split(",", false) if OS.get_environment("END_MARKS") != "" else [""]
+		var variants: Array = [""]
+		if OS.get_environment("END_MARKS") != "":
+			variants = Array(OS.get_environment("END_MARKS").split(",", false))
 		for v in variants:
 			for i in st._chapters.size():
 				for sc in ([&"medium"] if v != "" else [&"small", &"medium", &"large"]):
 					shots.append([i, sc, v])
 	if f >= 100 and (f - 100) % 30 == 0:
+		@warning_ignore("integer_division")
 		var k := (f - 100) / 30
 		if k > 0:
 			var prev: Array = shots[k - 1]

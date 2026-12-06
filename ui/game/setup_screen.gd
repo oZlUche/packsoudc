@@ -230,7 +230,7 @@ const NAV_BTN_H := 150.0
 const GO_BTN_W := 290.0
 ## 作者 12-06（样图 R1）：「返回」= 同高的竖框，框里只有一个左三角
 const BACK_BTN_W := 96.0
-const BACK_ARROW_R := 22.0
+const BACK_ARROW_R := 22
 ## 第三页的左右两列离屏边再让多少（地图纸的毛边）
 const PAPER_INSET := 36
 var _pages: Array[Control] = []
@@ -2435,7 +2435,7 @@ func _back_arrow() -> Control:
 	tri.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tri.draw.connect(func() -> void:
 		var c := tri.size * 0.5
-		var r := UiTheme.sz(BACK_ARROW_R)
+		var r := float(UiTheme.sz(BACK_ARROW_R))
 		tri.draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.9, 0.0), c + Vector2(r * 0.6, -r), c + Vector2(r * 0.6, r)]), UiTheme.INK))
 	return tri
 
