@@ -58,3 +58,5 @@ gear_cap_battle = 2
 gear_cap_elite = 1
 elite_extra_items = 1
 allow_true_damage = true
+enemy_hp_percent = 40
+enemy_stamina_percent = 40

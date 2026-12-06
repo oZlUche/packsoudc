@@ -48,3 +48,5 @@ search_floors = {
 held_floor_percent = 30
 elite_rarity = 1
 gear_cap_battle = 1
+enemy_hp_percent = 20
+enemy_stamina_percent = 20
