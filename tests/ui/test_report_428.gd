@@ -35,9 +35,11 @@ static func frame_search_corner_and_pickup_fuse(t: TestCase, root: Window) -> vo
 	t.check(not screen.search_done(), "前提：还在揭示")
 	t.eq(screen.corner_button(), "close", "揭示中只有【结束搜索】")
 	t.check(not screen.pickup_fuse().has(other.uid), "没亮的不标小锤")
+	t.eq(rig["run"].meta.flag(&"guide_pickup_fuse"), 0, "未揭示不消耗拾取提示")
 	var at: Vector2 = screen._close_btn.position
 	screen.skip_reveal()
 	t.check(screen.search_done(), "揭示完了")
+	t.eq(rig["run"].meta.flag(&"guide_pickup_fuse"), 1, "首次可配对时提示拾取")
 	t.eq(screen.corner_button(), "minimize", "换成【收起】")
 	t.eq(screen._minimize_btn.position, at, "同一个位置")
 	t.check(screen.pickup_fuse().has(other.uid), "亮出来能合：标了")
@@ -62,6 +64,7 @@ static func frame_loot_corner_unchanged(t: TestCase, root: Window) -> void:
 	t.eq(screen.corner_button(), "minimize", "只有收起")
 	screen.skip_reveal()
 	t.check(screen.pickup_fuse().has((rig["other"] as ItemInstance).uid), "亮了：标小锤")
+	t.eq(rig["run"].meta.flag(&"guide_pickup_fuse"), 1, "战利品也使用同一份拾取标记")
 	screen.free()
 	(rig["run"] as RunState).dispose()
 
@@ -110,6 +113,19 @@ static func frame_setup_lock_badges_hint(t: TestCase, root: Window) -> void:
 		t.check(absf(hint.global_position.x + setup.PRESET_HINT_ARROW + 14.0 - col.get_center().x) <= 1.0, "箭头对着预设那一列")
 		setup.choose_preset(0)
 		t.check(not hint.visible, "选了预设就收")
+	var tag := setup._preset_btns[1] as PresetTag
+	tag.grab_focus()
+	t.eq(root.gui_get_focus_owner(), tag, "配装牌可获焦")
+	t.eq(setup.bias_tip_text(), tag.tooltip_text, "聚焦可读到当前预设的装备清单")
+	for key in [KEY_ENTER, KEY_SPACE]:
+		setup.choose_preset(-1)
+		for down in [true, false]:
+			var press := InputEventKey.new()
+			press.keycode = key
+			press.pressed = down
+			root.push_input(press, true)
+		t.eq(setup.preset_index, 0, "按确认选中第一套")
+		t.eq(setup.page(), 1, "键盘选装备不意外翻页")
 	game.queue_free()
 
 
