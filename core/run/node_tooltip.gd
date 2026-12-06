@@ -61,12 +61,15 @@ static func text_for(run: RunState, chapter: ChapterDef, node: MapNode) -> Strin
 	if hides_enemy(run, node):     # 360 A11：远处只说是什么点，不说是谁
 		return _countdown_line(run, node, _guard_line(run, node, TextTemplate.render(UiText.t("node.tip.unknown_enemy"), TextTemplate.context_for(run, null))))
 	var template := template_for(chapter, node)
+	var resource := ResourceNodes.is_resource(node)
 	var kind_key := "node.hint.search_%s" % String(node.content.get("search_kind", "")) if node != null and node.type == &"search" else ""
+	if resource:
+		kind_key = "node.hint.search_resource"
 	if category_of(node) == "search" and UiText.TEXT.has(kind_key) and template == default_for("search"):
-		template = UiText.t(kind_key)     # 267 C：材料节点说它出什么（这个点 / 本章自己写了浮窗字就照写的）
+		template = UiText.t(kind_key) % kind_names(node) if resource else UiText.t(kind_key)     # 267 C：材料节点说它出什么；456 资源点说能搜哪几种
 	var text := TextTemplate.render(template, TextTemplate.context_for(run, node))
 	var cat := category_of(node)
-	if (cat == "search" or cat == "chest") and not UiText.TEXT.has(kind_key):     # 复测 v4.77：材料节点自己说了出什么，不再接一句环的产物（外环矿脉会读成「多半是矿石…多翻出草木」）
+	if (cat == "search" or cat == "chest") and (resource or not UiText.TEXT.has(kind_key)):     # 456：资源点种类自己选，环的产物表又有用了     # 复测 v4.77：材料节点自己说了出什么，不再接一句环的产物（外环矿脉会读成「多半是矿石…多翻出草木」）
 		var line := produce_line(node)
 		if line != "":
 			text += "\n" + line
@@ -78,6 +81,14 @@ static func text_for(run: RunState, chapter: ChapterDef, node: MapNode) -> Strin
 		if not p_floor.is_empty():
 			text += "\n" + TextTemplate.render(UiText.t("node.search_floor_line"), {"search_floor_count": p_floor.size(), "search_floor_text": SearchSession.floor_text(p_floor)})
 	return _countdown_line(run, node, _guard_line(run, node, text))
+
+
+## 456：资源点能搜的种类，按当前语言连起来（「矿脉、林地、遗骸」）
+static func kind_names(node: MapNode) -> String:
+	var names: Array[String] = []
+	for k in ResourceNodes.kinds_of(node):
+		names.append(NodeText.label_of(StringName("search_" + String(k))))
+	return UiText.t("node.kind_sep").join(names)
 
 
 ## 360 A12：守卫那一点说它带着哪件联动道具；首领那一点在守卫还活着时说带着增援（敌情看不见也说：守卫在哪是要让人看见的）

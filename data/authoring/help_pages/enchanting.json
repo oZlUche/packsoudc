@@ -1,0 +1,17 @@
+{
+  "id": "enchanting",
+  "display_name": "铸牌与附魔",
+  "display_names": {
+    "en": "Forge Tokens and Enchanting"
+  },
+  "category": "bag",
+  "order": 11,
+  "text": "{b}铸牌{/b}是铸炉熔铸出的附魔牌，只占一格，能带出、能存仓库；不会从战斗或搜索里掉出来，也不进图鉴。\n\n拿起铸牌压到一把{b}武器{/b}上，残影下面会写「附魔：……」，放手就附上：铸牌用掉，效果永远跟着这把武器。已经附过魔的再附一次，新的覆盖旧的。红色武器和劣化版不能附魔。\n\n附过魔的武器名字前多一个前缀（比如「嗜血的长剑」），悬浮窗里单列一行附魔。有些道具本身就带附魔，规则一样，也能被铸牌覆盖。",
+  "texts": {
+    "en": "A {b}Forge Token{/b} is an enchantment the Forge melts together. It takes up one cell and can be carried out and kept in the Warehouse; it never drops from battles or searches, and it isn't listed in the Codex.\n\nPick up a token and hold it over a {b}weapon{/b}: the line under the dragged token reads \"Enchant: ...\". Let go to apply it. The token is used up and the effect stays with that weapon for good. Enchanting an already enchanted weapon replaces the old enchantment with the new one. Red weapons and lesser versions can't be enchanted.\n\nAn enchanted weapon gets a prefix before its name (such as \"Bloodthirsty Longsword\"), and its tooltip shows the enchantment on a line of its own. Some items come with an enchantment already; it works the same way and can be replaced by a token."
+  },
+  "related": [
+    "forge",
+    "rest_point"
+  ]
+}

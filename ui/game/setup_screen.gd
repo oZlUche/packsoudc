@@ -2102,6 +2102,7 @@ func _sync_difficulty() -> void:
 	_diff_block.set_locked(avail.size() <= 1)
 	# 只在玩家点了加减 / 按钮时播（读上次的难度直接是展开态）
 	var animate := _animations_on() and _step_dir != 0
+	_diff_block.scroll.set_affixes(affix_lines())     # 454
 	_diff_block.show_state(difficulty_numeral(d.level if d != null else 0), challenge_lines(), difficulty_index > 0, _step_dir, animate)
 	_fit_challenge.call_deferred()
 
@@ -2136,6 +2137,19 @@ func challenge_lines() -> Array:
 		var c := Names.pick(avail[i].challenges, avail[i].challenge).strip_edges()
 		if c != "":
 			out.append([avail[i].level, c])
+	return out
+
+
+## 454（作者 12-05，仿暗黑的词缀）：这一级累计的数值加成，一条一行「+22% 敌人生命」；没有加成的不列
+func affix_lines() -> Array[String]:
+	var out: Array[String] = []
+	var d := difficulty()
+	if d == null or difficulty_index <= 0:
+		return out
+	if d.enemy_hp_percent != 0:
+		out.append(UiText.t("diff.affix_hp") % d.enemy_hp_percent)
+	if d.enemy_stamina_percent != 0:
+		out.append(UiText.t("diff.affix_stamina") % d.enemy_stamina_percent)
 	return out
 
 
