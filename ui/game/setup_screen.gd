@@ -333,6 +333,8 @@ func open(_payload: Dictionary) -> void:
 	_restore_last()
 	_sync_bars()
 	show_page(0)
+	if not (bar_shown(BAR_FAITH) and CoachOverlay.due(flow, GOD_COACH)):
+		_role_hint()
 	if bar_shown(BAR_FAITH) and CoachOverlay.due(flow, GOD_COACH):
 		open_bar(BAR_FAITH)     # 383 §5：万神院刚到来后的第一次出征，信仰横条自己展开一次
 
@@ -1324,11 +1326,21 @@ func _show_side_tip(ctrl: Control, text: String) -> void:
 		hide_bias_tip()
 		return
 	var tag := ctrl
+	if tag is PresetTag:
+		_bias_tip_label.custom_minimum_size.x = minf(340.0, get_viewport_rect().size.x * 0.4)
+		_bias_tip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	else:
+		_bias_tip_label.custom_minimum_size.x = 0.0
+		_bias_tip_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_bias_tip_label.text = text
 	_bias_tip.visible = true
 	_bias_tip.reset_size()
 	var r := tag.get_global_rect()
-	_bias_tip.global_position = Vector2(r.end.x + 12.0, r.get_center().y - _bias_tip.size.y * 0.5).round()
+	var limit := get_viewport_rect().size - _bias_tip.size
+	var pos := Vector2(r.end.x + 12.0, r.get_center().y - _bias_tip.size.y * 0.5)
+	if pos.x > limit.x:
+		pos.x = r.position.x - 12.0 - _bias_tip.size.x
+	_bias_tip.global_position = pos.clamp(Vector2.ZERO, limit.max(Vector2.ZERO)).round()
 
 
 func hide_bias_tip() -> void:
@@ -1460,6 +1472,8 @@ func preset_hint_box() -> Control:
 func show_page(i: int) -> void:
 	var was := _page
 	_page = clampi(i, 0, last_page())
+	if was != _page:
+		close_guide()
 	if _page == PAGE_MAP and was != PAGE_MAP:
 		_reroll_seed()     # 180：种子玩家看不见，每次进这一页随机取（调试台指定了就用那个）
 	if _page != PAGE_MAP:
@@ -1473,7 +1487,11 @@ func show_page(i: int) -> void:
 		_pages[k].visible = k == _page
 	if _page == 0:
 		_sync_bar_heads()     # 383：换过角色，这一锅的终值、头上的名字跟着变
+	if _page == PAGE_MAP and flow.available_difficulties().size() > 1:
+		say_once(&"guide_challenge_seen", UiText.t("guide.challenge"), "challenge_tiers")
 	if _page == 1:
+		if chapter() != null and chapter().allow_carry_in and flow.meta.warehouse.item_count() > 0:
+			say_once(&"guide_stash_seen", UiText.t("guide.stash"), "warehouse")
 		_fit_warehouse()     # 作者 10-31 木架：框的边距要等进了树、主题生效才算得出来，翻到这页再量一次
 		_preset_hint()
 	_repaint(PAGE_ART[_page])
@@ -1538,6 +1556,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if _god_book != null or _god_coach != null or _notice_up():
 		return     # 383：翻着书、讲着教练层、弹着窗时回车不翻页
+	var focused := get_viewport().gui_get_focus_owner()
+	if _page == 1 and focused is PresetTag and key.is_action_pressed(InputKeys.CONFIRM):
+		var slot := _preset_btns.find(focused)
+		if slot >= 0 and not (focused as PresetTag).disabled:
+			choose_preset(slot - 1)
+			get_viewport().set_input_as_handled()
+			return
 	if key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER:
 		next_page()
 		get_viewport().set_input_as_handled()
@@ -1907,7 +1932,10 @@ func _rebuild_presets() -> void:
 		_preset_btns.append(tag)
 	for k in _preset_btns.size():
 		_preset_btns[k].pressed.connect(choose_preset.bind(k - 1))     # 第 0 个是「不带」
-		_preset_box.add_child(_preset_btns[k])
+		var tag := _preset_btns[k] as PresetTag
+		tag.focus_entered.connect(func(): _show_side_tip(tag, tag.tooltip_text))
+		tag.focus_exited.connect(hide_bias_tip)
+		_preset_box.add_child(tag)
 	var rows := mini(_preset_btns.size(), PRESET_ROWS)
 	var scroll_w := 12.0 if _preset_btns.size() > PRESET_ROWS else 0.0     # 多了竖着滚：给滚动条留位，不缩牌
 	_preset_scroll.custom_minimum_size = Vector2(PresetTag.W + scroll_w, rows * PresetTag.H + (rows - 1) * PRESET_TAG_GAP)
@@ -2064,7 +2092,22 @@ func preset_items() -> Array[ItemInstance]:
 
 
 ## 换角色：带上的先放回仓库，按新角色的棋盘尺寸与初始包重摆
+func _role_hint() -> void:
+	if character() == null:
+		return
+	var key := "guide.role_" + String(character().id)
+	if UiText.TEXT.has(key):
+		say_once(StringName(key), Names.of(character()) + " · " + UiText.t(key), "characters")
+		_place_role_hint.call_deferred(_guide)
+
+
+func _place_role_hint(paper: PanelContainer) -> void:
+	if is_instance_valid(paper) and paper == _guide:
+		paper.position.y = bar(BAR_CHARACTER).head.get_global_rect().end.y - global_position.y + 8.0
+
+
 func choose_character(i: int) -> void:
+	var previous := character()
 	_hold_refresh += 1     # 同上：收包、重摆的中途不算
 	_return_bags()
 	if not _characters.is_empty():
@@ -2073,6 +2116,9 @@ func choose_character(i: int) -> void:
 	_rebuild_board()
 	_hold_refresh -= 1
 	_rebuild_card()
+	if character() != previous and bar(BAR_CHARACTER) != null and bar(BAR_CHARACTER).open:
+		close_guide()
+		_role_hint()
 	Canteen.viewer = character()     # 355：食材提示窗按选着的这位算
 	_sync_bar_heads()     # 383：角色那条头上的名字、这一锅的终值
 	_refresh()
