@@ -4,7 +4,8 @@ extends RefCounted
 const NodeScreens := preload("res://tests/ui/test_node_screens.gd")
 
 ## 拿掉的六条旧机制（代码开关留着，数据里不再有）
-const RETIRED := ["enemy_hp_percent", "advanced_percent", "hunter_hp_percent", "hunter_damage_percent", "hunter_chase_percent"]
+## 454（作者 12-05）：敌人生命重新启用（每档 +10%），不在这里
+const RETIRED := ["advanced_percent", "hunter_hp_percent", "hunter_damage_percent", "hunter_chase_percent"]
 
 
 static func _by_level() -> Dictionary:
@@ -27,6 +28,8 @@ static func _want(lv: int) -> Dictionary:
 		"countdown_percent": 10 if lv >= 7 else 0,
 		"hunter_loss_extra": 1 if lv >= 8 else 0,
 		"enemy_weapon_quality": 1 if lv >= 8 else 0,
+		"enemy_hp_percent": 10 * lv,     # 454
+		"enemy_stamina_percent": 10 * lv,
 	}
 
 
@@ -174,7 +177,7 @@ static func run_in_run(t: TestCase) -> void:
 		var n := r10.map.get_node(id)
 		if n.type != &"core" or not EnemyKit.has_enemy(n.content):
 			continue
-		t.eq(float(n.content.get(EnemyKit.HP_MULT, 1.0)), 1.25, "A10（含 A6）：首领生命 ×1.25")
+		t.check(is_equal_approx(float(n.content.get(EnemyKit.HP_MULT, 1.0)), 1.25 * ten.enemy_hp_mult()), "A10（含 A6）：首领生命 ×1.25，再乘 454 的敌人生命")
 		t.check(float(n.content.get(EnemyKit.SPEED_MULT, 1.0)) > 1.2, "首领加速")
 		var eid := String(n.content.get("enemy", ""))
 		if ten.boss_upgrades.has(eid):

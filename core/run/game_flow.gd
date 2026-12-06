@@ -2538,6 +2538,7 @@ func _adopt(state: RunState) -> void:
 	if state.events != null:
 		state.events.difficulty_def = state.difficulty     # 127：搜索保底按难度等级
 		state.events.enemy_hp_mult = state.enemy_hp_mult()     # 320 A1
+		state.events.enemy_stamina_mult = state.enemy_stamina_mult()     # 454
 	if state.difficulty != null:
 		state.faith_defs = faith_defs     # 320 A6：这一局的信仰表（门槛按档改过），界面和结算读同一份
 	var ch := character_of(state.character_id)

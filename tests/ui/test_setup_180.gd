@@ -153,6 +153,9 @@ static func frame_difficulty_and_memory(t: TestCase, root: Window) -> void:
 	t.eq(setup._diff_block.scroll.rows().size(), ladder.size() - 1, "320：纸上一级一行")
 	for row in setup._diff_block.scroll.rows():
 		t.eq(float(row["h"]), ChallengeScroll.ROW_MIN_H, "241：%s 一行高" % row["text"])
+	var top: DifficultyDef = ladder[ladder.size() - 1]
+	t.eq(setup._diff_block.scroll.affixes(), ["+%d%% 敌人生命" % top.enemy_hp_percent, "+%d%% 敌人耐力" % top.enemy_stamina_percent] as Array[String], "454：纸最上面列这一级累计的词缀（暗黑格式）")
+	t.check(setup._diff_block.scroll.content_height() >= setup._diff_block.scroll.affix_height() + ChallengeScroll.ROW_MIN_H * (ladder.size() - 1), "454：词缀占纸的高度")
 	setup.choose_scale(&"medium")
 	flow.next_run_seed = 4242
 	setup.show_page(1)
@@ -374,7 +377,7 @@ static func frame_supplement_three_four(t: TestCase, root: Window) -> void:
 	click.pressed = true
 	block._on_shield_input(click)
 	t.check(not block.transitioning() and setup._diff_block.open_btn.visible and setup._diff_block.counter.modulate.a == 0.0, "过渡中点一下：直接收好")
-	t.check(absf(block.rods_y - closed_y) < 0.5 and setup._diff_block.scroll.rows().is_empty(), "卷轴回到按钮背后，纸空")
+	t.check(absf(block.rods_y - closed_y) < 0.5 and setup._diff_block.scroll.rows().is_empty() and setup._diff_block.scroll.affixes().is_empty(), "卷轴回到按钮背后，纸空（454 词缀也收走）")
 	t.eq(setup._diff_block.flipper.label.text, "", "计数器翻成空白")
 	# 到头的灰态和平常不一样
 	var off: StyleBox = setup._diff_block.plus_btn.get_theme_stylebox("disabled")
