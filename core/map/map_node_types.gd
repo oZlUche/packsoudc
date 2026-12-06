@@ -8,7 +8,6 @@ extends RefCounted
 const ALL: Array[StringName] = [
 	&"battle", &"elite", &"event", &"random", &"search",
 	&"shop", &"rest", &"extract", &"junction", &"core", &"spawn",
-	&"safe",     # 092（作者定）：保险箱 —— 放进去的道具视为已带出
 	&"chest",     # 154（作者定）：宝箱 —— 长按开锁，开了就是一次搜索
 ]
 
@@ -31,7 +30,6 @@ const HINTS := {
 	&"junction": "几条路在这里交汇。",
 	&"core": "这张图的核心，最强的守卫在这里。",
 	&"spawn": "从这里进图。挑一个入口，这一局就从它开始走。",
-	&"safe": "保险箱：放进去的东西就算带出去了。",
 	&"chest": "上锁的宝箱，长按开锁。",
 }
 

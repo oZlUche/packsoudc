@@ -98,7 +98,16 @@ func tip_text(i: int) -> String:
 	var head := Names.of(def) if def != null else String(cid)
 	if int(_slots[i]["count"]) > 1:
 		head += "  ×%d" % int(_slots[i]["count"])
-	return head + "\n" + Glossary.bonus_numbers(level.card_text(cid))
+	var raw := level.card_text(cid)
+	return head + "\n" + Glossary.mark_rich(Glossary.bonus_numbers(raw), CardTerms.found_in(raw, level, cid))     # 作者 12-05：关键词标出来，钉住后停上去开说明
+
+
+## 第 i 格悬浮窗里认得的关键词（`{id: {"name", "text"}}`）
+func tip_terms(i: int) -> Dictionary:
+	if i < 0 or i >= _slots.size() or level == null:
+		return {}
+	var cid := StringName(_slots[i]["id"])
+	return CardTerms.dict(CardTerms.found_in(level.card_text(cid), level, cid))
 
 
 func slot_at(local: Vector2) -> int:
@@ -185,7 +194,7 @@ func _gui_input(event: InputEvent) -> void:
 	if at < 0:
 		tip.release()
 	else:
-		tip.show_text(tip_text(at), global_position + Vector2(size.x + 8.0, mm.position.y))
+		tip.show_text(tip_text(at), global_position + Vector2(size.x + 8.0, mm.position.y), null, tip_terms(at))
 
 
 func _unhover() -> void:
