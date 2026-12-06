@@ -1,4 +1,4 @@
-# 462 · 百科「基础属性」总表
+# 463 · 百科「基础属性」总表
 
 > 作者 12-06：「也给基础属性加个页面，所有属性都放在一页，在列表里，第一列显示名称，第二列大致说明，第三列相关正面buff，第四列相关负面buff」
 
@@ -31,7 +31,7 @@
 
 ## 验证
 
-`tests/ui/test_encyclopedia.gd::run_stats_table_462`：页在、是词条第一页、每行有名字和说明、每个状态都找得到名字、名称不被切开。实机截图在 `/mnt/project-files/screenshots/462-stats/`。
+`tests/ui/test_encyclopedia.gd::run_stats_table_463`：页在、是词条第一页、每行有名字和说明、每个状态都找得到名字、名称不被切开。实机截图在 `/mnt/project-files/screenshots/463-stats/`。
 
 ## 遗留
 
