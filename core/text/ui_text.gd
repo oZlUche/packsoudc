@@ -650,7 +650,7 @@ const TEXT := {
 	"axis.what_fire_damage": {"zh": "造成的火焰伤害", "en": "Fire damage dealt"},
 	"axis.what_physical_damage": {"zh": "造成的物理伤害", "en": "Physical damage dealt"},
 	"axis.what_ice_damage": {"zh": "造成的冰霜伤害", "en": "Ice damage dealt"},
-	"axis.what_lightning_damage": {"zh": "造成的闪电伤害", "en": "Lightning damage dealt"},
+	"axis.what_lightning_damage": {"zh": "造成的雷电伤害", "en": "Lightning damage dealt"},
 	"axis.what_poison_damage": {"zh": "造成的毒素伤害", "en": "Poison damage dealt"},
 	"axis.what_block": {"zh": "格挡", "en": "Block"},
 	"axis.what_max_hp": {"zh": "生命上限", "en": "Max health"},
@@ -2335,6 +2335,8 @@ const TEXT := {
 	"rack.granted": {"zh": "军需官发的：%s。", "en": "Issued by the quartermaster: %s. "},
 	"act.lock": {"zh": "锁定", "en": "Lock"},
 	"act.unlock": {"zh": "解锁", "en": "Unlock"},
+	"act.favorite": {"zh": "收藏", "en": "Favorite"},     # 作者 12-05：悬浮窗按钮，和右上角丝带同一件事
+	"act.unfavorite": {"zh": "取消收藏", "en": "Unfavorite"},
 	"act.lock_same": {"zh": "锁定同类 ×%d", "en": "Lock all ×%d"},
 	"act.unlock_same": {"zh": "解锁同类 ×%d", "en": "Unlock all ×%d"},
 	"act.sell": {"zh": "出售", "en": "Sell"},     # 268 复测：卖价是金币小图 + 数字（[member ItemActions.Action.coin]），不写「币」

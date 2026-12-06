@@ -210,7 +210,7 @@ static func specials_of(spec: CombatantSpec) -> Array[String]:
 	return out
 
 
-## 426：元素之躯那一行 ——「【火焰之躯】：始终带火元素（只引发反应），免疫火焰伤害，受到冰霜、闪电、毒素伤害 ×1.5」（名牌徽记的悬浮说明也用它）
+## 426：元素之躯那一行 ——「【火焰之躯】：始终带火元素（只引发反应），免疫火焰伤害，受到冰霜、雷电、毒素伤害 ×1.5」（名牌徽记的悬浮说明也用它）
 static func element_body_line(body: StringName, taken: float) -> String:
 	var others: Array[String] = []
 	for e in EnemyDef.ELEMENT_BODIES:
