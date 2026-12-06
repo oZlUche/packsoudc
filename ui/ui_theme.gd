@@ -1700,8 +1700,8 @@ static func _setup_art(t: Theme) -> void:
 		var m: Array = art_meta(spec[1]).get("margin", [16, 8, 16, 8])
 		if _art_button(t, spec[0], spec[1], m, {"normal": "normal", "hover": "hover", "pressed": "on", "hover_pressed": "on", "disabled": "normal"}):
 			_button_ink(t, spec[0], INK)
-	# 选人页 B：右下两颗、角色名单都是基地木键（[constant BUTTON_HOME] / [constant BUTTON_HOME_PRIMARY]），只换字号
-	for spec in [[BUTTON_SETUP_BACK, BUTTON_HOME, 30], [BUTTON_SETUP_GO, BUTTON_HOME_PRIMARY, 40], [BUTTON_SETUP_CHAR, BUTTON_HOME, 20]]:
+	# 选人页 B：右下两颗、角色名单都是基地木键（[constant BUTTON_HOME] / [constant BUTTON_HOME_PRIMARY]），只换字号；作者 12-06：「继续 / 出发」放大到 64 号
+	for spec in [[BUTTON_SETUP_BACK, BUTTON_HOME, 30], [BUTTON_SETUP_GO, BUTTON_HOME_PRIMARY, 64], [BUTTON_SETUP_CHAR, BUTTON_HOME, 20]]:
 		t.set_type_variation(spec[0], spec[1])
 		t.set_font_size("font_size", spec[0], spec[2])
 	# 作者 10-31 17:48：右下两颗（返回 / 继续 / 出发）的字换粗体

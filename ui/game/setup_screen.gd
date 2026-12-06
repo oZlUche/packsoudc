@@ -225,7 +225,9 @@ const PRESET_TAG_GAP := 6
 ## 285：第二页一行三块（行囊板 | 预设挂牌 | 仓库框）的间距（两块时是 36；中间多了一列挂牌，收窄免得仓库框出屏）
 const KIT_ROW_GAP := 20
 const MAP_SUB_H := 44.0
-const NAV_BTN_H := 84.0
+## 作者 12-06（样图 C2）：「继续 / 出发」窄而高、更醒目 290 × 150
+const NAV_BTN_H := 150.0
+const GO_BTN_W := 290.0
 ## 第三页的左右两列离屏边再让多少（地图纸的毛边）
 const PAPER_INSET := 36
 var _pages: Array[Control] = []
@@ -2401,7 +2403,7 @@ func _build_nav() -> void:
 	_back_btn.custom_minimum_size = Vector2(240, 76)
 	row.add_child(_back_btn)
 	_enter_btn = UiTheme.make_button(UiText.t("menu.continue"), func(): next_page(), UiTheme.TIER_PLAIN)
-	_enter_btn.custom_minimum_size = Vector2(280, 76)
+	_enter_btn.custom_minimum_size = Vector2(GO_BTN_W, 76)
 	row.add_child(_enter_btn)
 	# 选人页 B（作者 11:56「右下角跟着更新」）：三页都用基地木键 ——「返回」浅木、「继续 / 出发」橙色主键（同基地【开始探索】）
 	_back_btn.theme_type_variation = UiTheme.BUTTON_SETUP_BACK
@@ -2492,6 +2494,8 @@ func reveal_payload() -> Dictionary:
 	var out := {"center": to_global * _preview.to_view(_preview.center()), "mask_center": to_global * _preview.center(),
 		"radius": _preview.radius_frac * _preview.half_extent(), "ring_gap": _preview.ring_gap() * _preview.view_zoom, "levels": _preview.levels,
 		"view_zoom": _preview.view_zoom, "view_center": to_global * (_preview.center() + _preview.view_shift), "spawn_id": spawn_id}
+	if _preview.rect_frame:     # 作者 12-05 (3)：矩形框的图，转场的纸上开的是同一块矩形洞
+		out["rect_half"] = _preview.frame_half_now() * to_global.get_scale()
 	if spawn_id >= 0:
 		out["spawn_at"] = to_global * _preview.entry_point(spawn_id)
 	return out
