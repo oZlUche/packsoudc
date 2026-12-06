@@ -94,7 +94,7 @@ static func run_organs(t: TestCase) -> void:
 	lv.taken[BruteRagePerk.EAT_UP] = 1
 	var heart := run.items.get_def(&"wolf_heart")
 	t.check(BruteRagePerk.is_organ(heart) and not BruteRagePerk.is_organ(run.items.get_def(&"wolf_shank")), "狼心是器官，狼腿肉不是")
-	t.eq(BruteRagePerk.eat_tip(run, run.items.get_def(&"bear_liver")), "战斗中每秒回复生命 +5.4，急速 -4%", "进食提示：好处在前、坏处在后")
+	t.eq(BruteRagePerk.eat_tip(run, run.items.get_def(&"bear_liver")), "生命回复 +5.4，急速 -4%", "进食提示：好处在前、坏处在后")
 	t.eq(BruteRagePerk.eat_tip(run, run.items.get_def(&"toad_leg")), "生命上限 +8", "肉的提示写生命上限")
 	var hp0 := float(run.effective_baseline().base_stats.get(&"max_hp", 0.0))
 	var st0 := float(run.effective_baseline().base_stats.get(&"max_stamina", 0.0))
@@ -134,7 +134,7 @@ static func run_glands_and_pot(t: TestCase) -> void:
 		var d := db.get_def(pair[0])
 		t.check(d != null and d.has_tag(&"ingredient") and d.has_tag(BruteRagePerk.FLESH_TAG) and d.has_tag(&"reagent") and OrganTraits.is_organ(d), "%s 是器官，还是试剂" % pair[0])
 		t.check(d != null and d.eat_trait.size() == 1 and int(d.eat_trait.get(String(pair[1]), 0)) == 1, "%s 只有一条：敌我各 1 层 %s" % pair)
-	t.eq(OrganTraits.line(db.get_def(&"fire_gland").eat_trait), "每次攻击，敌我各加 1 层灼伤", "火焰腺的提示")
+	t.eq(OrganTraits.line(db.get_def(&"fire_gland").eat_trait), "每次攻击，对双方各施加 1 层灼伤", "火焰腺的提示")
 	var pot: Array = []
 	for id in [&"wolf_heart", &"wolf_heart", &"fire_gland", &"wolf_shank"]:
 		pot.append(ItemInstance.create(db.get_def(id)))

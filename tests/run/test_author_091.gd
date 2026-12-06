@@ -463,7 +463,7 @@ static func run_search_loss_text_135(t: TestCase) -> void:
 	t.eq(destroyed.title, "被赶跑了", "打输那一屏的标题")
 	t.check(not destroyed.text.contains("对方留下"), "不再像打赢了：%s" % destroyed.text)
 	var tut: EventDef = load("res://data/events/tut_search_2.tres")
-	t.check(not tut.text.contains("会扣体力") and tut.text.contains("不扣体力"), "教程不再说搜索遭遇扣体力")
+	t.check(not tut.text.contains("会扣体力") and tut.text.contains("不失去体力"), "教程不再说搜索遭遇扣体力")
 	for path in ["res://data/node_rules/standard.tres", "res://data/node_rules/prologue.tres"]:
 		var rules: NodeRules = load(path)
 		t.check(not rules.loss_cost.has("search"), "%s：没有 search 的扣体力表项" % path.get_file())

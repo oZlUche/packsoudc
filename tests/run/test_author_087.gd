@@ -76,7 +76,7 @@ static func run_glossary(t: TestCase) -> void:
 			blood = String(term["text"])
 	t.check(names.has("血怒"), "词条里有血怒：%s" % str(names))
 	blood = Glossary.strip_bbcode(blood)
-	t.check(blood.contains("造成的伤害 +15%") and blood.contains("攻速 +15%") and blood.contains("持续 10 秒"),
+	t.check(blood.contains("造成的伤害 +15%") and blood.contains("急速 +15%") and blood.contains("持续 10 秒"),
 		"血怒的词条写着合计（185：+15%% / +15%%）、持续 10 秒：%s" % blood)
 	# 107（作者定）：「开战时」「信力」这类直白的词不再弹词条（说明文字仍在表里）
 	t.check(not names.has("开战时") and not names.has("信力"), "直白的固定词条不再进侧窗：%s" % str(names))
@@ -93,7 +93,7 @@ static func run_glossary(t: TestCase) -> void:
 	for term in (kf["terms"] as Dictionary).values():
 		knames.append(String(term["name"]))
 	# 107：自发、耗耐力、冷却、近战、武器、金属… 全不弹；匕首因此一个词条都不剩
-	t.check(not knames.has("自发") and not knames.has("耗耐力") and not knames.has("冷却") and not knames.has("耐力"), "匕首的直白词条都不弹了：%s" % str(knames))
+	t.check(not knames.has("自发") and not knames.has("耐力消耗") and not knames.has("冷却") and not knames.has("耐力"), "匕首的直白词条都不弹了：%s" % str(knames))
 	t.check(not ktext.contains("[u]耐力[/u]"), "不弹的词在主文字里也不标色（标了色玩家会去找解释）")
 	# 涂毒匕首：中毒是 buff 词条，说明按定义生成
 	var pk := ItemInstance.create(c.items.get_def(&"poisoned_knife"))
