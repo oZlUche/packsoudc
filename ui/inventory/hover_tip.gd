@@ -34,7 +34,7 @@ const MAX_DEPTH := 3
 ## 钉住进度线：2 px 黄铜色
 const RING_WIDTH := 2.0
 const RING_COLOR := Color("d4a84f")
-## 462（作者 12-06）：外框那圈之外，窗里一角再画一个白底小环，同一份钉住进度。半径 / 环宽 / 圆心离窗边多远
+## 464（作者 12-06）：外框那圈之外，窗里一角再画一个白底小环，同一份钉住进度。半径 / 环宽 / 圆心离窗边多远
 const DIAL_R := 11.0
 const DIAL_WIDTH := 3.5
 const DIAL_INSET := 18.0
@@ -448,7 +448,7 @@ class TipWindow extends PanelContainer:
 		if fav >= 0:
 			_draw_fav()
 
-	## 462：左上角的空心小环（作者 12-06：白色环形、中间空的，不要白底）—— 12 点起顺时针走 [param p]（与外框那圈同一份进度）；
+	## 464：左上角的空心小环（作者 12-06：白色环形、中间空的，不要白底）—— 12 点起顺时针走 [param p]（与外框那圈同一份进度）；
 	## 深色细描边垫在里外两侧，压在框角的纹样上也看得清
 	func _draw_dial(p: float) -> void:
 		var c := HoverTip.dial_center(size, HoverTip.dial_corner, fav >= 0)
@@ -1389,7 +1389,7 @@ func _place_child(w: TipWindow, parent: TipWindow) -> void:
 	w.position = p
 
 
-## 462：小环圆心（窗坐标）—— [param corner] 0 左上 / 1 右上 / 2 右下 / 3 左下。
+## 464：小环圆心（窗坐标）—— [param corner] 0 左上 / 1 右上 / 2 右下 / 3 左下。
 ## 左边两角正文贴着边（名字、价钱），小环压在框角上（[constant DIAL_CORNER_INSET]）；右边两角是空的，收进窗里 [constant DIAL_INSET]；
 ## 右上有收藏丝带时（[param fav]）让到铜杆左边
 static func dial_center(win: Vector2, corner: int, fav: bool = false) -> Vector2:

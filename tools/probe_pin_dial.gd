@@ -1,4 +1,4 @@
-## 462 探针：真的 HoverTip 开两扇道具窗（进度停在六成），小环放在第 <角> 个角，截全屏。
+## 464 探针：真的 HoverTip 开两扇道具窗（进度停在六成），小环放在第 <角> 个角，截全屏。
 ##     xvfb-run -a godot --rendering-driver opengl3 --script res://tools/probe_pin_dial.gd -- <输出.png> <角 0-3> <道具 id...>
 extends CliTool
 var _f := 0
