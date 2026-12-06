@@ -225,7 +225,12 @@ const PRESET_TAG_GAP := 6
 ## 285：第二页一行三块（行囊板 | 预设挂牌 | 仓库框）的间距（两块时是 36；中间多了一列挂牌，收窄免得仓库框出屏）
 const KIT_ROW_GAP := 20
 const MAP_SUB_H := 44.0
-const NAV_BTN_H := 84.0
+## 作者 12-06（样图 C2）：「继续 / 出发」窄而高、更醒目 290 × 150
+const NAV_BTN_H := 150.0
+const GO_BTN_W := 290.0
+## 作者 12-06（样图 R1）：「返回」= 同高的竖框，框里只有一个左三角
+const BACK_BTN_W := 96.0
+const BACK_ARROW_R := 22
 ## 第三页的左右两列离屏边再让多少（地图纸的毛边）
 const PAPER_INSET := 36
 var _pages: Array[Control] = []
@@ -1479,9 +1484,8 @@ func show_page(i: int) -> void:
 	if _enter_btn != null:
 		_enter_btn.text = UiText.t("setup.depart") if _page == last_page() else UiText.t("menu.continue")
 	if _back_btn != null:
-		_back_btn.text = UiText.t("setup.back")     # 264 §五（作者 10-29 16:20）：三页都写「返回」，第一页回基地
-	for b in [_enter_btn, _back_btn]:
-		TextFit.shrink_button(b)     # 255 补充一：右下两颗定宽（英文缩字），不往左伸到角色卡上
+		_back_btn.tooltip_text = UiText.t("setup.back")     # 264 §五（作者 10-29 16:20）：三页都是「返回」，第一页回基地；作者 12-06 R1：键上只画左三角，字进悬浮窗
+	TextFit.shrink_button(_enter_btn)     # 255 补充一：右下定宽（英文缩字），不往左伸到角色卡上
 	_sync_preview()
 	_refresh()
 	_fit_challenge.call_deferred()     # 180 补三：排好版才知道纸能长多长
@@ -2412,10 +2416,12 @@ func _build_nav() -> void:
 	var row := _hbox(16)
 	row.alignment = BoxContainer.ALIGNMENT_END
 	_back_btn = UiTheme.make_button(UiText.t("setup.back"), prev_page, UiTheme.TIER_PLAIN)     # 选人页 B：字号在变体里（30，仍比「出发」小）
-	_back_btn.custom_minimum_size = Vector2(240, 76)
+	_back_btn.custom_minimum_size = Vector2(BACK_BTN_W, 76)
+	_back_btn.text = ""
+	_back_btn.add_child(_back_arrow())
 	row.add_child(_back_btn)
 	_enter_btn = UiTheme.make_button(UiText.t("menu.continue"), func(): next_page(), UiTheme.TIER_PLAIN)
-	_enter_btn.custom_minimum_size = Vector2(280, 76)
+	_enter_btn.custom_minimum_size = Vector2(GO_BTN_W, 76)
 	row.add_child(_enter_btn)
 	# 选人页 B（作者 11:56「右下角跟着更新」）：三页都用基地木键 ——「返回」浅木、「继续 / 出发」橙色主键（同基地【开始探索】）
 	_back_btn.theme_type_variation = UiTheme.BUTTON_SETUP_BACK
@@ -2433,6 +2439,19 @@ func _build_nav() -> void:
 	box.add_child(_why)
 	box.add_child(row)
 	_area.add_child(box)
+
+
+## 作者 12-06 R1：「返回」框里的左三角（墨色，按键大小居中）
+func _back_arrow() -> Control:
+	var tri := Control.new()
+	tri.name = "BackArrow"
+	tri.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tri.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tri.draw.connect(func() -> void:
+		var c := tri.size * 0.5
+		var r := float(UiTheme.sz(BACK_ARROW_R))
+		tri.draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.9, 0.0), c + Vector2(r * 0.6, -r), c + Vector2(r * 0.6, r)]), UiTheme.INK))
+	return tri
 
 
 ## 222（作者定「出发前有提示，空手也可以进战斗」）：棋盘上一件会出手的东西都没有 —— 「出发」上面常显一句接应者的话，不拦
@@ -2506,6 +2525,8 @@ func reveal_payload() -> Dictionary:
 	var out := {"center": to_global * _preview.to_view(_preview.center()), "mask_center": to_global * _preview.center(),
 		"radius": _preview.radius_frac * _preview.half_extent(), "ring_gap": _preview.ring_gap() * _preview.view_zoom, "levels": _preview.levels,
 		"view_zoom": _preview.view_zoom, "view_center": to_global * (_preview.center() + _preview.view_shift), "spawn_id": spawn_id}
+	if _preview.rect_frame:     # 作者 12-05 (3)：矩形框的图，转场的纸上开的是同一块矩形洞
+		out["rect_half"] = _preview.frame_half_now() * to_global.get_scale()
 	if spawn_id >= 0:
 		out["spawn_at"] = to_global * _preview.entry_point(spawn_id)
 	return out

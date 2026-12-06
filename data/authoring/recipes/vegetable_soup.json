@@ -1,0 +1,17 @@
+{
+  "id": "vegetable_soup",
+  "display_name": "野菜汤",
+  "display_names": {
+    "en": "Wild Greens Soup"
+  },
+  "inputs": [
+    "wild_scallion",
+    "mint_bundle"
+  ],
+  "output": "vegetable_soup",
+  "adjacent": true,
+  "note": "薄荷叶束拖到野葱上：煮成野菜汤。",
+  "notes": {
+    "en": "Drop the Mint onto the Wild Scallion: it simmers into Wild Greens Soup."
+  }
+}

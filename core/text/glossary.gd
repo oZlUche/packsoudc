@@ -29,8 +29,8 @@ const TERMS := {
 	"施加时": {"text": "某个状态被施加、层数增加的那一瞬触发；叠满后只刷新时长的那一下不算。默认只认自己施加的。", "tip": false, "en": {"name": "On apply", "text": "Triggers the moment a status is applied and its stacks go up. Refreshing the duration of a capped status doesn't count. By default only counts statuses you applied."}},
 	"资源低于时": {"text": "生命 / 耐力等降到阈值以下时触发。", "tip": false, "en": {"name": "Below threshold", "text": "Triggers when Health, Stamina or similar drops below the threshold."}},
 	"冷却": {"text": "两次出手之间的间隔（秒），急速会缩短它。", "tip": false, "en": {"name": "Cooldown", "text": "The time between two uses, in seconds. Haste shortens it."}},
-	"耐力": {"text": "出手要花的资源，每秒按回复速度补回；冷却到点时不够就跳过这一次，冷却重走。", "tip": false, "en": {"name": "Stamina", "text": "What using an item costs. It refills every second at your regen rate. If you don't have enough when the cooldown ends, that use is skipped and the cooldown starts over."}},
-	"耗耐力": {"text": "这一下出手要花的耐力。", "tip": false, "en": {"name": "Stamina cost", "text": "How much Stamina this use costs."}},
+	"耐力": {"text": "出手要消耗的资源，每秒按耐力回复补回；冷却结束时不足就跳过这一次，冷却重新开始。", "tip": false, "en": {"name": "Stamina", "text": "What using an item costs. It refills every second at your regen rate. If you don't have enough when the cooldown ends, that use is skipped and the cooldown starts over."}},
+	"耐力消耗": {"text": "这次出手要消耗的耐力。", "tip": false, "en": {"name": "Stamina cost", "text": "How much Stamina this use costs."}},
 	# 372：信力改名经验值（作者 2026-11-21），一局一池
 	"经验值": {"text": "这一局的成长：打赢战斗、走进更深一环、神坛献祭与祷告都涨，奉了神做祂喜欢的事再多给；够数升一级，每级挑一张牌。奉神时也按它算阶。撤离或阵亡后清零。", "tip": false, "en": {"name": "XP", "text": "This run's growth: winning battles, reaching a deeper ring and offering or praying at Altars all add to it, and following a god adds more for what that god likes. Enough of it gains a level and a card pick, and a followed god's Rank reads it too. It resets when the run ends."}},
 	# 129：负重
@@ -38,19 +38,19 @@ const TERMS := {
 	"吃力": {"text": "负重超过上限的 {load:1} 倍：急速 −10%、耐力回复 −10%。", "en": {"name": "Burdened", "text": "Load over {load:1} times the limit: Haste −10%, Stamina regen −10%."}},
 	"超重": {"text": "负重超过上限的 {load:2} 倍：急速 −25%、耐力回复 −25%、耐力上限 −20%。", "en": {"name": "Overloaded", "text": "Load over {load:2} times the limit: Haste −25%, Stamina regen −25%, Max stamina −20%."}},
 	"寸步难行": {"text": "负重超过上限的 {load:3} 倍：超重的减益照旧，地图上每走一步（传送也算）" + COUNTDOWN_WORD + "扣 ×{load:step}；原地等待不翻倍。", "en": {"name": "Immobile", "text": "Load over {load:3} times the limit: the Overloaded penalties still apply, and every step on the map (teleports too) costs ×{load:step} Countdown. Waiting in place is not multiplied."}},
-	"地上": {"text": "棋盘之外的整块屏幕：拖出棋盘放哪就落在哪。不参战、不吃邻接、不算套装、撤离不带走；留在这个点上，回来还在原处。", "tip": false, "en": {"name": "Ground", "text": "The whole screen outside the Board: drop something off the Board and it lands where you let go. It doesn't fight, doesn't count for adjacency or sets, and isn't taken when you extract. It stays at this spot, right where you left it."}},
+	"地上": {"text": "棋盘之外的整块屏幕：拖出棋盘放哪就落在哪。不参战、不受邻接影响、不算套装、撤离不带走；留在这个点上，回来还在原处。", "tip": false, "en": {"name": "Ground", "text": "The whole screen outside the Board: drop something off the Board and it lands where you let go. It doesn't fight, doesn't count for adjacency or sets, and isn't taken when you extract. It stays at this spot, right where you left it."}},
 	# 以下都带玩家猜不到的规则（换算、结算顺序、叠层方式），照弹
-	"急速": {"text": "出手速度的倍率，越高冷却越短。", "en": {"name": "Haste", "text": "A multiplier on attack speed. The higher it is, the shorter the cooldown."}},
+	"急速": {"text": "出手快慢的倍率，越高冷却越短。", "en": {"name": "Haste", "text": "A multiplier on attack speed. The higher it is, the shorter the cooldown."}},
 	# 153（作者定）：防护改名格挡，几面盾只算最高的一面；作者 11-26 17:03：固定减伤，只对直接、非真实伤害生效，不同来源只取最高
 	"星辰": {"text": "日神【众星】点亮的。整局结算时每颗换成金钱，无论胜负。", "en": {"name": "Star", "text": "Lit by the Sun god's Myriad Stars. When the run is settled each one turns into money, win or lose."}},
-	"格挡": {"text": "固定减伤：每次受到物理攻击（武器打的、非真实的物理伤害）固定减少这个数，减到零为止；火焰、冰霜、雷电的攻击不吃格挡。不同来源的格挡只有最高的一个生效（带几面盾只算最高的一面），加固 / 破绽在它之上加减，破绽为负时反而多挨。和庇护同时有时只算较高的一个。灼烧、中毒、流血这类持续伤害、反伤、真实伤害都不吃格挡。", "en": {"name": "Block", "text": "Flat damage reduction: every physical attack (non-true physical damage from a weapon) is reduced by this amount, down to zero. Fire, Ice and Lightning attacks ignore Block. When Block comes from several sources only the highest counts (with several shields, only the best one); Fortified / Exposed add to or subtract from it, and if Exposed takes it below zero you take extra. If you also have Aegis, only the higher of the two counts. Damage over time (Burn, Poison, Bleed), reflected damage and true damage all ignore Block."}},
+	"格挡": {"text": "固定减伤：每次受到物理攻击（武器打的、非真实的物理伤害）固定减少这个数，减到零为止；火焰、冰霜、雷电的攻击不受格挡影响。不同来源的格挡只有最高的一个生效（带几面盾只算最高的一面），加固 / 破绽在它之上加减，破绽为负时反而受到更多伤害。和庇护同时有时只算较高的一个。灼伤、中毒、流血这类持续伤害、反伤、真实伤害都不受格挡影响。", "en": {"name": "Block", "text": "Flat damage reduction: every physical attack (non-true physical damage from a weapon) is reduced by this amount, down to zero. Fire, Ice and Lightning attacks ignore Block. When Block comes from several sources only the highest counts (with several shields, only the best one); Fortified / Exposed add to or subtract from it, and if Exposed takes it below zero you take extra. If you also have Aegis, only the higher of the two counts. Damage over time (Burn, Poison, Bleed), reflected damage and true damage all ignore Block."}},
 	# 411（作者 11-28）：庇护减攻击里的非真实物理和火冰雷伤害；固定值、只取最高，和格挡取较高的一个
-	"庇护": {"text": "固定减伤：每次受到攻击（武器打的、非真实的物理、火焰、冰霜、雷电伤害）固定减少这个数，减到零为止。不叠加：不同来源只有最高的一个生效，和格挡同时有时只算较高的一个。持续伤害、反伤、真实伤害不吃庇护。", "en": {"name": "Aegis", "text": "Flat damage reduction: every attack (non-true Physical, Fire, Ice or Lightning damage from a weapon) is reduced by this amount, down to zero. It doesn't add up: only the highest source counts, and if you also have Block only the higher of the two counts. Damage over time, reflected damage and true damage ignore Aegis."}},
-	"护甲": {"text": "先于生命被扣的一层。开战时充满，之后不自己回复。中毒、流血无视护甲。", "en": {"name": "Armor", "text": "A layer lost before Health. It fills up at the start of a battle and doesn't recover on its own. Poison and Bleed ignore Armor."}},
-	"直接伤害": {"text": "途径是攻击的伤害：武器出手打的那一下（含附魔追加的）。格挡、庇护只减它；持续伤害（灼烧、中毒、流血）、元素反应、反伤和神恩直接打的都不是直接伤害。", "en": {"name": "Direct damage", "text": "Damage whose source is an attack: the hit a weapon lands (including enchantment add-ons). Block and Aegis only reduce this. Damage over time (Burn, Poison, Bleed), elemental reactions, reflected damage and god-card hits are not direct damage."}},
-	"持续伤害": {"text": "身上的状态每秒跳一次的伤害：灼伤跳火焰伤害，中毒跳毒素伤害，流血跳真实伤害。不算任何一方造成的，类型乘区按挨打者的对手算；不是攻击，所以格挡、庇护不减它，也不触发没写途径的「受伤时」。吃不吃护甲看它的伤害类型。", "en": {"name": "Damage over time", "text": "Damage a status deals once every second: Burn deals Fire damage, Poison deals Toxin damage, Bleed deals true damage. It isn't credited to either side, and the type multiplier comes from the victim's opponent. It isn't an attack, so Block and Aegis don't reduce it and \"When hit\" rules that name no source don't fire. Whether Armor absorbs it depends on its damage type."}},
+	"庇护": {"text": "固定减伤：每次受到攻击（武器打的、非真实的物理、火焰、冰霜、雷电伤害）固定减少这个数，减到零为止。不叠加：不同来源只有最高的一个生效，和格挡同时有时只算较高的一个。持续伤害、反伤、真实伤害不受庇护影响。", "en": {"name": "Aegis", "text": "Flat damage reduction: every attack (non-true Physical, Fire, Ice or Lightning damage from a weapon) is reduced by this amount, down to zero. It doesn't add up: only the highest source counts, and if you also have Block only the higher of the two counts. Damage over time, reflected damage and true damage ignore Aegis."}},
+	"护甲": {"text": "先于生命承受伤害的一层。开战时充满，之后不自己回复。中毒、流血无视护甲。", "en": {"name": "Armor", "text": "A layer lost before Health. It fills up at the start of a battle and doesn't recover on its own. Poison and Bleed ignore Armor."}},
+	"直接伤害": {"text": "途径是攻击的伤害：武器出手的那次攻击（含附魔追加的）。格挡、庇护只减它；持续伤害（灼伤、中毒、流血）、元素反应、反伤和神恩直接打的都不是直接伤害。", "en": {"name": "Direct damage", "text": "Damage whose source is an attack: the hit a weapon lands (including enchantment add-ons). Block and Aegis only reduce this. Damage over time (Burn, Poison, Bleed), elemental reactions, reflected damage and god-card hits are not direct damage."}},
+	"持续伤害": {"text": "身上的状态每秒结算一次的伤害：灼伤造成火焰伤害，中毒造成毒素伤害，流血造成真实伤害。不算任何一方造成的，类型乘区按受到伤害一方的对手算；不是攻击，所以格挡、庇护不减它，也不触发没写途径的「受伤时」。受不受护甲影响看它的伤害类型。", "en": {"name": "Damage over time", "text": "Damage a status deals once every second: Burn deals Fire damage, Poison deals Toxin damage, Bleed deals true damage. It isn't credited to either side, and the type multiplier comes from the victim's opponent. It isn't an attack, so Block and Aegis don't reduce it and \"When hit\" rules that name no source don't fire. Whether Armor absorbs it depends on its damage type."}},
 	"固定伤害": {"text": "写明数值的伤害：从写着的数起算，不随道具的伤害属性成长。之后照常结算：受类型乘区、增伤减伤和易伤影响，会被护甲吸收。和真实伤害不同：真实伤害不受任何增减影响，也无视护甲。", "en": {"name": "Fixed damage", "text": "Damage with a stated amount: it starts from the written number and doesn't grow with an item's damage stats. After that it resolves as usual: type multipliers, damage bonuses and reductions and Vulnerable all apply, and Armor absorbs it. Unlike true damage, which ignores every modifier and Armor."}},
-	"真实伤害": {"text": "写多少就失去多少生命：不受任何增幅与衰减影响（类型乘区、增伤减伤、易伤、暴击都不算），无视护甲、格挡和庇护。只有免疫伤害的效果能挡住它；它若是一次攻击，抵挡攻击的效果也能让这一下不算数。流血跳的就是真实伤害。", "en": {"name": "True damage", "text": "Exactly what's written: no increase or decrease applies (no type multiplier, damage bonus or reduction, Vulnerable or crit), and it ignores Armor, Block and Aegis, going straight to Health. Only effects that make you immune to damage stop it; if it is an attack, effects that negate an attack also cancel it. Bleed deals true damage."}},
+	"真实伤害": {"text": "写多少就失去多少生命：不受任何增幅与衰减影响（类型乘区、增伤减伤、易伤、暴击都不算），无视护甲、格挡和庇护。只有免疫伤害的效果能挡住它；它若是一次攻击，抵挡攻击的效果也能让这次攻击不算数。流血每秒结算的就是真实伤害。", "en": {"name": "True damage", "text": "Exactly what's written: no increase or decrease applies (no type multiplier, damage bonus or reduction, Vulnerable or crit), and it ignores Armor, Block and Aegis, going straight to Health. Only effects that make you immune to damage stop it; if it is an attack, effects that negate an attack also cancel it. Bleed deals true damage."}},
 	# 426（作者 11-30）：元素属性的敌人 —— 同属性免疫，另外两种元素自己一个乘区
 	"元素之躯": {"text": "元素灵身体的特性，有火焰、冰霜、雷电三种：受到同属性的伤害一律免疫；受到另外两种元素和毒素的伤害会被放大（倍率写在它的特殊能力里），单独一个乘区，和易伤、剧毒相乘。物理和真实伤害照常。身上始终带着本属性的元素：同属性的状态挂不上、也不起作用，但别的元素打上来每次都会和它引发元素反应，而且不会把它耗掉。", "en": {"name": "Elemental Body", "text": "A trait of an elemental's body, Fire, Ice or Lightning: immune to damage of its own element; takes amplified damage from the other two elements and from Poison (the multiplier is listed in its special abilities), as a separate multiplier that multiplies with Vulnerable and Virulent. Physical and true damage work as usual. It always carries its own element: statuses of that element never stick and have no effect, but every other element applied to it triggers an elemental reaction with it, without using it up."}},
 	"毒素之躯": {"text": "软泥怪身体的特性，和元素之躯一样，只是属性是毒素：受到毒素伤害一律免疫；受到火焰、冰霜、雷电的伤害会被放大（倍率写在它的特殊能力里），单独一个乘区。物理和真实伤害照常。身上始终带着毒元素：中毒挂不上、也不起作用，但别的元素打上来每次都会和它引发元素反应，而且不会把它耗掉。", "en": {"name": "Toxic Body", "text": "A trait of an ooze's body, working like an Elemental Body with Poison as its element: immune to Poison damage; takes amplified damage from Fire, Ice and Lightning (the multiplier is listed in its special abilities), as a separate multiplier. Physical and true damage work as usual. It always carries Toxin: Poison never sticks and has no effect, but every other element applied to it triggers an elemental reaction with it, without using it up."}},
@@ -62,7 +62,7 @@ const TERMS := {
 	"装载槽": {"text": "法杖的晶石座：放上去的魔晶石把它带的供给交给法杖。一颗晶石只给一把法杖（压着两把的给后放的那把），占了同一把的几个装载槽也只算一份。", "en": {"name": "Load slot", "text": "A staff's crystal socket: a Crystal placed on it hands its supply to the staff. One Crystal feeds only one staff (if it covers two, the one placed later), and several load slots of the same staff count once."}},
 	# 107（作者定）：这两条写的是**buff**（每层每秒掉血、无视格挡与护甲），不是武器的伤害类型 —— 同名的标签
 	# 「中毒」「流血」指类型，那边 tip 为 false。两边文字都保留
-	"中毒": {"text": "每层每秒造成毒伤，无视格挡与护甲，永续叠层。", "en": {"name": "Poison", "text": "Deals poison damage every second per stack, ignores Block and Armor, permanent, stacks."}},
+	"中毒": {"text": "每层每秒造成毒素伤害，无视格挡与护甲，永续叠层。", "en": {"name": "Poison", "text": "Deals poison damage every second per stack, ignores Block and Armor, permanent, stacks."}},
 	"流血": {"text": "每秒造成 N 点流血伤害（N = 层数），然后减半；无视格挡与护甲。", "en": {"name": "Bleed", "text": "Deals N bleed damage every second (N = stacks), then halves; ignores Block and Armor."}},
 }
 
@@ -198,9 +198,9 @@ static func faith_terms(def: ItemDef) -> Dictionary:
 const STAT_NAMES := {
 	"damage": {"zh": "伤害", "en": "Damage"}, "block": {"zh": "格挡", "en": "Block"}, "aegis": {"zh": "庇护", "en": "Aegis"}, "max_hp": {"zh": "生命", "en": "Health"},
 	"max_stamina": {"zh": "耐力上限", "en": "Max stamina"}, "haste": {"zh": "急速", "en": "Haste"}, "cooldown": {"zh": "冷却", "en": "Cooldown"},
-	"regen_stamina": {"zh": "每秒回耐力", "en": "Stamina regen"}, "regen_hp": {"zh": "每秒回血", "en": "Health regen"}, "max_armor": {"zh": "护甲", "en": "Armor"},
-	"max_mana": {"zh": "法力上限", "en": "Max mana"}, "regen_mana": {"zh": "每秒回法力", "en": "Mana regen"},
-	"stamina_cost": {"zh": "耗耐力", "en": "Stamina cost"}, "mana_cost": {"zh": "耗法力", "en": "Mana cost"},
+	"regen_stamina": {"zh": "耐力回复", "en": "Stamina regen"}, "regen_hp": {"zh": "生命回复", "en": "Health regen"}, "max_armor": {"zh": "护甲", "en": "Armor"},
+	"max_mana": {"zh": "法力上限", "en": "Max mana"}, "regen_mana": {"zh": "法力回复", "en": "Mana regen"},
+	"stamina_cost": {"zh": "耐力消耗", "en": "Stamina cost"}, "mana_cost": {"zh": "法力消耗", "en": "Mana cost"},
 	"crit_chance": {"zh": "暴击率", "en": "Crit chance"}, "crit_damage": {"zh": "暴击伤害", "en": "Crit damage"},
 	"true_damage": {"zh": "真实伤害", "en": "True damage"}, "step_cooldown": {"zh": "单次冷却", "en": "Step cooldown"}, "load_steps": {"zh": "一轮几颗", "en": "Loaded crystals"},     # 175
 }
@@ -214,7 +214,7 @@ static func stat_name(key: StringName) -> String:
 ## 伤害的乘算叫「增伤」，加算还是「伤害 +N」
 const SENTENCE_NAMES := {
 	"damage": {"zh": "增伤", "en": "damage"}, "haste": {"zh": "加速", "en": "haste"}, "max_armor": {"zh": "护甲", "en": "Armor"},
-	"regen_stamina": {"zh": "回耐力", "en": "stamina regen"}, "regen_hp": {"zh": "回血", "en": "health regen"},
+	"regen_stamina": {"zh": "耐力回复", "en": "stamina regen"}, "regen_hp": {"zh": "生命回复", "en": "health regen"},
 }
 
 
@@ -675,7 +675,7 @@ const TRIGGER_NAMES := {"on_schedule": {"zh": "自发", "en": "Automatic"}, "on_
 	"on_item_fired": {"zh": "出手时", "en": "On attack"}, "on_damage": {"zh": "受伤时", "en": "When hit"},
 	"on_before_damage": {"zh": "受伤前", "en": "Before damage"}, "on_stacks_at_least": {"zh": "层数够时", "en": "At enough stacks"},
 	"on_resource_below": {"zh": "资源低于时", "en": "When a resource runs low"},
-	"on_status_applied": {"zh": "施加时", "en": "On apply"}, "on_status_removed": {"zh": "状态掉光时", "en": "When a status runs out"},
+	"on_status_applied": {"zh": "施加时", "en": "On apply"}, "on_status_removed": {"zh": "层数归零时", "en": "When a status runs out"},
 	"on_overtime": {"zh": "加时开始时", "en": "When overtime starts"}}
 
 

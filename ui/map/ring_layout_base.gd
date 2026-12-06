@@ -28,6 +28,11 @@ var _warnings: Array[String] = []
 @abstract func level_count(graph: MapGraph) -> int
 
 
+## 作者 12-05：同心环的预览框是圆
+func preview_shape() -> StringName:
+	return &"ring"
+
+
 ## 213：[MapLayout] 的通用层号 = 环号
 func level_of(graph: MapGraph) -> Dictionary:
 	return levels_of(graph)

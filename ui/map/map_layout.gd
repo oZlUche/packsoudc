@@ -56,6 +56,12 @@ func edge_kind(_graph: MapGraph, _a: int, _b: int) -> StringName:
 	return &""
 
 
+## 作者 12-05：开局预览的框跟着这张图的路线框架走 —— 方框架（格阵、以后新加的形态默认）化开一块圆角矩形 &"rect"，
+## 同心环这一族化开圆 &"ring"（[RingLayoutBase] 覆盖）
+func preview_shape() -> StringName:
+	return &"rect"
+
+
 ## 213：每个点在第几层（入局转场从出生那层起一层层长出来）：id → int。没有层的形态返回空（不长，一步画全）
 func level_of(_graph: MapGraph) -> Dictionary:
 	return {}

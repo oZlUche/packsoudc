@@ -22,7 +22,7 @@ static func frame_card(t: TestCase, root: Window) -> void:
 	t.eq(String(card.row_of(&"max_hp")["value"]), str(roundi(float(eff.base_stats.get(BattleStats.MAX_HP, 0.0)))), "生命上限 = 有效基线")
 	t.eq(String(card.row_of(&"max_stamina")["value"]), str(roundi(float(eff.base_stats.get(BattleStats.MAX_STAMINA, BattleStats.default_value(BattleStats.MAX_STAMINA))))), "耐力上限 = 有效基线")
 	t.eq(String(card.row_of(&"regen_stamina")["value"]), "%.1f" % float(eff.base_stats.get(BattleStats.REGEN_STAMINA, BattleStats.default_value(BattleStats.REGEN_STAMINA))), "耐力回复一位小数")
-	t.eq(String(card.row_of(&"regen_stamina")["label"]), "耐力恢复/秒", "作者 10-25：叫「耐力恢复/秒」")
+	t.eq(String(card.row_of(&"regen_stamina")["label"]), "耐力回复/秒", "作者 10-25：叫「耐力恢复/秒」；455 按 10-26 的「耐力回复」改成「耐力回复/秒」")
 	t.eq(String(card.row_of(&"crit_chance")["value"]), "%d%%" % roundi(float(eff.base_stats.get(BattleStats.CRIT_CHANCE, BattleStats.default_value(BattleStats.CRIT_CHANCE))) * 100.0), "暴击率按百分数")
 	t.eq(String(card.row_of(&"weapon_damage")["value"]), "+0%", "没加成的武器伤害也列：+0%")
 	t.check(card.row_count() >= 10, "属性行都在（%d 行）" % card.row_count())

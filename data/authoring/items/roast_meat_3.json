@@ -1,0 +1,28 @@
+{
+  "id": "roast_meat_3",
+  "display_name": "秘制烤肉",
+  "display_names": {
+    "en": "Secret-Recipe Roast"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 3,
+  "tags": [
+    "food",
+    "nature",
+    "no_random_source"
+  ],
+  "material": "flesh",
+  "combat": {
+    "base_stats": {
+      "max_hp": 80,
+      "max_stamina": 160
+    }
+  },
+  "eat_steps": 9
+}

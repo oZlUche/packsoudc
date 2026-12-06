@@ -16,7 +16,7 @@ static func run_effect_totals(t: TestCase) -> void:
 	for word in ["当前", "元素印", "元素的印"]:
 		t.check(not poison.contains(word), "中毒不写「%s」" % word)
 	var rage: String = _plain(lib[&"blood_rage"])
-	t.check(rage.contains("造成的伤害 +15%") and rage.contains("攻速 +15%"), "血怒 +15%% / +15%%（%s）" % rage)
+	t.check(rage.contains("造成的伤害 +15%") and rage.contains("急速 +15%"), "血怒 +15%% / +15%%（%s）" % rage)
 	t.check(not rage.contains("不可叠层") and not rage.contains("×"), "血怒：不写不可叠层、不写 ×N")
 	t.check(rage.contains("持续 10 秒"), "限时的写时长（作者 16:24）")
 	t.check(_plain(lib[&"hardy_guard"], 2).contains("护甲 +30"), "坚韧 ×2：护甲 +30")

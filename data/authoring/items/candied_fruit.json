@@ -1,0 +1,25 @@
+{
+  "id": "candied_fruit",
+  "display_name": "蜜饯",
+  "display_names": {
+    "en": "Candied Fruit"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "tags": [
+    "food",
+    "nature"
+  ],
+  "material": "herb",
+  "eat_steps": 8,
+  "eat_axes": {
+    "regen_hp": 3,
+    "regen_stamina": 2
+  }
+}
