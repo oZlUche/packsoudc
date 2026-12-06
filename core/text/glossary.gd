@@ -156,7 +156,7 @@ static func damage_words(type: StringName) -> String:
 
 ## 标关键词，同时把文字里的「X伤害」染成伤害类型色。先挡住伤害字再标关键词 ——
 ## 不然「流血伤害」里的「流血」会被当成流血状态的关键词（伤害类型和状态同名）
-static func mark_rich(text: String, terms: Array) -> String:
+static func mark_rich(text: String, terms: Array, keep: Array[String] = [], keep_wrap: Callable = Callable()) -> String:
 	var holders: Array = []
 	var out := text
 	var types: Array = DAMAGE_STYLES.keys()
@@ -168,7 +168,7 @@ static func mark_rich(text: String, terms: Array) -> String:
 		var token := "\u0003%d\u0003" % holders.size()
 		holders.append([token, damage_words(type)])
 		out = out.replace(words, token)
-	out = mark(out, terms)
+	out = mark(out, terms, keep, keep_wrap)
 	for h in holders:
 		out = out.replace(String(h[0]), String(h[1]))
 	return out
@@ -804,7 +804,9 @@ static func terms_in(text: String, extra: Dictionary = {}) -> Array:
 
 
 ## 把词条在文字里标出来：170 起是**关键词** —— `[url=term:<id>]` 包着词条色 + 下划线；悬浮窗钉住后停上去开子窗（[HoverTip]）
-static func mark(text: String, terms: Array) -> String:
+## [param keep]：只挡住、不标关键词的词（窗自己的名字）—— 免得更短的词把它切开（作者 12-05：「中毒」里的「毒」标签）；
+## [param keep_wrap] 给了就用它包（作者 12-05：子窗自己的名字点了直接去百科，不带下划线），否则原样
+static func mark(text: String, terms: Array, keep: Array[String] = [], keep_wrap: Callable = Callable()) -> String:
 	var names: Array[String] = []
 	var ids := {}
 	var styles := {}
@@ -814,14 +816,25 @@ static func mark(text: String, terms: Array) -> String:
 		ids[String(d["name"])] = String(d.get("id", d["name"]))
 		styles[String(d["name"])] = String(d.get("style", "term"))     # 175 补 5.4：元素状态用它自己的关键词色
 	return wrap_terms(text, names, func(name: String) -> String:
-		return "[url=term:%s][color=%s%s][u]%s[/u][/color][/url]" % [ids[name], TextTemplate.STYLE_PREFIX, styles[name], name])
+		return "[url=term:%s][color=%s%s][u]%s[/u][/color][/url]" % [ids[name], TextTemplate.STYLE_PREFIX, styles[name], name], keep, keep_wrap)
 
 
 ## 把一串词在文字里各包一层（[param p_wrap]：词 → 包好的 BBCode）。长的词先替，替进去的先用占位符挡住，免得短词把长词切开。
 ## 170：BBCode 标签里面（`[url=term:增益槽]` 这种参数）不替。词条标色（[method mark]）与百科画链接（[method Encyclopedia.link_words]）同一套，只差包的是什么
-static func wrap_terms(text: String, names: Array[String], p_wrap: Callable) -> String:
+## [param keep]：跟着一起按长短挡住、但不按 [param p_wrap] 包的词（不链自己时，自己的名字也别让短词切开）：
+## [param keep_wrap] 给了用它包，否则原样放回
+static func wrap_terms(text: String, names: Array[String], p_wrap: Callable, keep: Array[String] = [], keep_wrap: Callable = Callable()) -> String:
 	var sorted: Array[String] = []
 	sorted.assign(names)
+	for k in keep:
+		if k != "" and not sorted.has(k):
+			sorted.append(k)
+	if keep.size() > 0:
+		var inner := p_wrap
+		p_wrap = func(w: String) -> String:
+			if not keep.has(w) or names.has(w):
+				return String(inner.call(w))
+			return String(keep_wrap.call(w)) if keep_wrap.is_valid() else w
 	sorted.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
 	if sorted.is_empty():
 		return text
