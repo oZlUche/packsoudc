@@ -49,6 +49,9 @@ const ROWS := [
 		"good": [], "bad": []},
 ]
 
+## 作者 12-06：表格要有线条方框 —— 每格一圈细线（黄铜色，和页标题下那道线同色系），表头一层深底
+const BORDER := "#9c8350"
+const HEAD_BG := "#3a342b"
 const TITLE := {"zh": "基础属性", "en": "Basic stats"}
 const HEAD := {"zh": ["属性", "说明", "正面状态", "负面状态"], "en": ["Stat", "What it does", "Boosted by", "Hindered by"]}
 
@@ -93,7 +96,7 @@ static func page_text(whole: Callable = Callable(), body: Callable = Callable())
 	var ratios := [2, 4, 3, 3]
 	var s := "[font_size=17][table=4]"
 	for i in 4:
-		s += "[cell expand=%d padding=4,6,10,6][b]%s[/b][/cell]" % [ratios[i], head[i]]
+		s += "[cell expand=%d padding=6,6,8,6 border=%s bg=%s][b]%s[/b][/cell]" % [ratios[i], BORDER, HEAD_BG, head[i]]
 	for row in ROWS:
 		var name := row_name(row)
 		var desc := UiText.pick(row["text"], "")
@@ -101,5 +104,5 @@ static func page_text(whole: Callable = Callable(), body: Callable = Callable())
 			refs_text(row["good"], whole), refs_text(row["bad"], whole)]
 		for i in 4:
 			var c := String(cells[i])
-			s += "[cell expand=%d padding=4,6,10,6]%s[/cell]" % [ratios[i], c if c != "" else "—"]
+			s += "[cell expand=%d padding=6,6,8,6 border=%s]%s[/cell]" % [ratios[i], BORDER, c if c != "" else "—"]
 	return s + "[/table][/font_size]"
