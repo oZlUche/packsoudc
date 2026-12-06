@@ -89,6 +89,17 @@ static func run_ring(t: TestCase) -> void:
 	t.check(full[full.size() - 1].distance_to(Vector2.ZERO) < 0.01, "走满回到左上角")
 
 
+static func run_dial(t: TestCase) -> void:
+	t.begin("462 · 白底小环：四个角各在哪；右上有收藏丝带让到铜杆左边；左边两角压在框角、右边两角收进窗里")
+	var w := Vector2(400, 300)
+	t.eq(HoverTip.dial_center(w, 0), Vector2.ONE * HoverTip.DIAL_CORNER_INSET, "左上压框角")
+	t.eq(HoverTip.dial_center(w, 1), Vector2(w.x - HoverTip.DIAL_INSET, HoverTip.DIAL_INSET), "右上（没丝带）")
+	t.check(HoverTip.dial_center(w, 1, true).x + HoverTip.DIAL_R <= w.x - HoverTip.FAV_ROD_RIGHT, "右上有丝带：整个环在铜杆左边")
+	t.eq(HoverTip.dial_center(w, 2), w - Vector2.ONE * HoverTip.DIAL_INSET, "右下收进窗里")
+	t.eq(HoverTip.dial_center(w, 3), Vector2(HoverTip.DIAL_CORNER_INSET, w.y - HoverTip.DIAL_CORNER_INSET), "左下压框角")
+	t.check(HoverTip.dial_corner >= 0 and HoverTip.dial_corner <= 3, "定下的角是四角之一")
+
+
 static func frame_pin(t: TestCase, root: Window) -> void:
 	t.begin("170 · 固定式悬浮窗：离开道具当场收、移进窗也收（作者 10-27）；停在道具上 0.5 + 0.6 秒钉住、中途移开归零；钉住后关键词停 0.25 秒开子窗（封顶 3 层）；Esc / 点外面 / 离开当场收（作者 11-27）")
 	var db := _db()
