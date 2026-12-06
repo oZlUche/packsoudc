@@ -13,7 +13,7 @@ const PHYSICAL := &"physical"
 
 ## 火焰。目前与物理同性质，留作元素线的起点。
 const FIRE := &"fire"
-## 148：冰霜、闪电（魔晶石打出来的）。和火一样目前与物理同性质，只是类型标签（抗性 / 元素反应以后再说）
+## 148：冰霜、雷电（魔晶石打出来的）。和火一样目前与物理同性质，只是类型标签（抗性 / 元素反应以后再说）
 const ICE := &"ice"
 const LIGHTNING := &"lightning"
 
@@ -93,7 +93,7 @@ static func _define_builtins() -> void:
 	_define(PHYSICAL, "物理", true, true)
 	_define(FIRE, "火焰", true, true)
 	_define(ICE, "冰霜", true, true)
-	_define(LIGHTNING, "闪电", true, true)
+	_define(LIGHTNING, "雷电", true, true)
 	_define(POISON, "毒素", false, false)
 	_define(BLEED, "流血", false, false)
 	(_defs[BLEED] as DamageTypeDef).pure = true     # 175 补充四：流血是真实伤害
