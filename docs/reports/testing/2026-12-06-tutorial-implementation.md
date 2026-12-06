@@ -14,7 +14,7 @@
 
 ## 云端验证
 
-Godot 4.7.1，独立用户目录。定向运行 `help_pages`、`report_428`、`skip_prologue_221`、`setup_180`、`commission_panel_336`、`focus_and_alt_1021`、`nursery`、`alchemy`、`canteen`。覆盖配对揭示前后、委托与难度触发、帮助页可检索及原玩法回归。
+Godot 4.7.1，独立用户目录。定向运行 `help_pages`、`report_428`、`skip_prologue_221`、`setup_180`、`commission_panel_336`、`focus_and_alt_1021`、`nursery`、`alchemy`、`canteen`。九个筛选项合计十个套件、1,499 项断言通过；脚本静态警告为零，内容一致性检查通过。调试进程退出时仍有仓库已登记的资源释放日志。覆盖配对揭示前后、委托与难度触发、帮助页可检索及原玩法回归。
 
 切片新档通过真实视口输入验证。先由角色纸签打开百科、合书返回同一出征界面；只用 Tab 定位，依次用 Enter、空格选强攻、坚守和不带预设，三次均留在配装页。另用英文大字号、1280 × 800 图形运行核对首问及出征流程。原始测试日志和截图在本次云工作区 `/workspace/teach1206`。
 
