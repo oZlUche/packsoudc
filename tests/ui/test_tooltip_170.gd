@@ -98,6 +98,11 @@ static func run_dial(t: TestCase) -> void:
 	t.eq(HoverTip.dial_center(w, 2), w - Vector2.ONE * HoverTip.DIAL_INSET, "右下收进窗里")
 	t.eq(HoverTip.dial_center(w, 3), Vector2(HoverTip.DIAL_CORNER_INSET, w.y - HoverTip.DIAL_CORNER_INSET), "左下压框角")
 	t.check(HoverTip.dial_corner >= 0 and HoverTip.dial_corner <= 3, "定下的角是四角之一")
+	var tw := HoverTip.TipWindow.new(HoverTip.MAX_WIDTH)
+	tw.pin_pop = 0.2
+	tw.pop_pin()
+	t.eq(tw.pin_pop, 1.0, "不在树里钉住：小图钉直接到位")
+	tw.free()
 
 
 static func frame_pin(t: TestCase, root: Window) -> void:

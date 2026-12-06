@@ -100,6 +100,12 @@ class TipWindow extends PanelContainer:
 	## 词条 id → {"name", "text"}（停在关键词上开子窗时查）
 	var terms: Dictionary = {}
 	var pinned := false
+	## 464 补充（作者 12-06）：钉住那一下小图钉的弹出比例（1 = 到位）
+	var pin_pop := 1.0:
+		set(v):
+			pin_pop = v
+			queue_redraw()
+	var _pin_tween: Tween = null
 	## 鼠标在窗里停了多久（钉住进度 = [method HoverTip.pin_progress]）
 	var dwell := 0.0
 	## 鼠标正停在哪个关键词上（`term:<id>`）、停了多久
@@ -445,6 +451,8 @@ class TipWindow extends PanelContainer:
 			if p > 0.0:
 				draw_polyline(HoverTip.ring_points(r, p), HoverTip.RING_COLOR, HoverTip.RING_WIDTH)
 				_draw_dial(p)
+		else:
+			_draw_pin_icon()
 		if fav >= 0:
 			_draw_fav()
 
@@ -458,6 +466,39 @@ class TipWindow extends PanelContainer:
 		draw_arc(c, ar, 0.0, TAU, 40, HoverTip.DIAL_EDGE, HoverTip.DIAL_WIDTH + 2.0, true)
 		draw_arc(c, ar, 0.0, TAU, 40, HoverTip.DIAL_TRACK, HoverTip.DIAL_WIDTH, true)
 		draw_arc(c, ar, -PI * 0.5, -PI * 0.5 + TAU * p, maxi(4, int(40 * p)), HoverTip.DIAL_ARC, HoverTip.DIAL_WIDTH, true)
+
+	## 464 补充（作者 12-06「空心环走满后变成一个小图钉」）：钉住时在环的位置弹出一颗白色小图钉（0.18 秒，稍大一点再落回）
+	func pop_pin() -> void:
+		if _pin_tween != null:
+			_pin_tween.kill()
+			_pin_tween = null
+		pin_pop = 1.0
+		if not is_inside_tree():
+			return
+		_pin_tween = create_tween()
+		_pin_tween.tween_property(self, "pin_pop", 1.3, 0.08).from(0.4).set_ease(Tween.EASE_OUT)
+		_pin_tween.tween_property(self, "pin_pop", 1.0, 0.1).set_ease(Tween.EASE_IN_OUT)
+
+	## 小图钉：圆头、细颈、托盘、针尖，往右下斜着扎；白色，外面一圈深色描边（同小环）
+	func _draw_pin_icon() -> void:
+		var c := HoverTip.dial_center(size, HoverTip.dial_corner, fav >= 0)
+		var k := HoverTip.DIAL_R / 9.0 * pin_pop
+		draw_set_transform(c, deg_to_rad(-35.0), Vector2.ONE * k)
+		var edge := HoverTip.DIAL_EDGE
+		var white := HoverTip.DIAL_ARC
+		var needle := [Vector2(0, 2), Vector2(0, 10)]
+		draw_line(needle[0], needle[1], edge, 3.5, true)
+		draw_line(needle[0], needle[1], Color("c8c2b6"), 1.5, true)
+		var plate := PackedVector2Array([Vector2(-6, 0), Vector2(6, 0), Vector2(5, 3), Vector2(-5, 3)])
+		var neck := PackedVector2Array([Vector2(-2.5, -5), Vector2(2.5, -5), Vector2(2, 0), Vector2(-2, 0)])
+		for poly in [plate, neck]:
+			draw_polyline(poly + PackedVector2Array([poly[0]]), edge, 2.5, true)
+		draw_circle(Vector2(0, -7), 5.5, edge)
+		draw_colored_polygon(plate, white)
+		draw_colored_polygon(neck, white)
+		draw_circle(Vector2(0, -7), 4.3, white)
+		draw_circle(Vector2(-1.4, -8.4), 1.3, Color(1, 1, 1, 0.9))
+		draw_set_transform(Vector2.ZERO)
 
 	# 固定四角，沿每条边平铺完整的纹样，中央留给正文。
 	const FRAME_TILES := [
@@ -1115,6 +1156,7 @@ func pin(w: TipWindow) -> void:
 	w.pinned = true
 	w.dwell = PIN_DELAY_SEC + PIN_SEC
 	_away = 0.0
+	w.pop_pin()
 	w.queue_redraw()
 
 
