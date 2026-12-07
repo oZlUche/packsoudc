@@ -3,7 +3,11 @@
 extends Node
 
 const HttpServer := preload("res://tools/editor_app/http_server.gd")
-const CodexApi := preload("res://tools/editor_app/codex_api.gd")
+## 每个编辑器一份接口（`/api/<名>/...`），用到才建（读道具库、事件这些要一两秒，只开百科时不用等事件的）
+const API_SCRIPTS := {
+	"codex": "res://tools/editor_app/codex_api.gd",
+	"events": "res://tools/editor_app/events_api.gd",
+}
 const WEB_DIR := "res://tools/editor_app/web/"
 ## 启动脚本读它找端口和 token（.godot/ 不进仓库）
 const LOCK_FILE := "res://.godot/editor_app.json"
@@ -53,7 +57,6 @@ func _ready() -> void:
 	if lock != null:
 		lock.store_string(JSON.stringify({"port": port, "token": token, "pid": OS.get_process_id()}))
 		lock.close()
-	_apis["codex"] = CodexApi.new(self)
 	print("editor_app: http://127.0.0.1:%d/" % port)
 
 
@@ -141,11 +144,18 @@ func _api(method: String, route: String, data: Dictionary) -> Dictionary:
 		"sync":
 			return _sync(String(data.get("message", "")))
 	var slash := route.find("/")
-	if slash > 0 and _apis.has(route.left(slash)):
-		var r = _apis[route.left(slash)].call("handle", method, route.substr(slash + 1), data)
+	var api := _api_for(route.left(slash)) if slash > 0 else null
+	if api != null:
+		var r = api.call("handle", method, route.substr(slash + 1), data)
 		if r is Dictionary:
 			return r
 	return reply({"error": "没有这个接口：" + route}, 404)
+
+
+func _api_for(api_name: String) -> Object:
+	if not _apis.has(api_name) and API_SCRIPTS.has(api_name):
+		_apis[api_name] = (load(API_SCRIPTS[api_name]) as GDScript).new(self)
+	return _apis.get(api_name, null)
 
 
 func _sync(message: String) -> Dictionary:

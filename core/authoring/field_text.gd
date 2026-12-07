@@ -13,7 +13,7 @@ extends RefCounted
 ## 字段名 → 中文。`类名.字段` 优先（同名字段在别的类里意思不同时用）
 const LABELS := {
 	"id": "id", "display_name": "名字", "display_names": "别的语言的名字", "description": "说明", "descriptions": "别的语言的说明",
-	"title": "标题", "titles": "别的语言的标题", "text": "正文", "texts": "别的语言的正文", "label": "选项文字", "labels": "别的语言的选项文字",
+	"title": "标题", "titles": "别的语言的标题", "text": "正文", "texts": "别的语言的正文", "label": "选项文字", "labels": "别的语言的选项文字", "hint_when_hidden": "没过时说一句", "hints_when_hidden": "没过时说一句（别的语言）",
 	"image": "配图", "tags": "标签", "tag": "标签", "order": "先后", "hidden": "隐藏", "note": "备注", "tip": "弹词条", "internal": "内部标签", "icon": "图标", "category": "大类", "has_blurb": "有专属解说", "blurb": "解说", "blurbs": "解说（别的语言）",
 	"amount": "数量", "value": "数值", "count": "件数", "percent": "百分比", "flat": "固定值", "mult": "倍率", "StatModifier.mode": "乘算 / 加算", "StatBonus.mode": "乘算 / 加算",
 	"chance": "概率", "seconds": "秒", "step_seconds": "单次冷却（秒）", "steps": "步数", "min_steps": "最少步数", "max_steps": "最多步数", "min_value": "最少", "flag": "旗标",

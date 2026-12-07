@@ -11,16 +11,15 @@
 ## 3. **挂进节点规则**：选一份节点规则、一种点、一个权重，写进 `events_by_type`。这一步也走导入器
 ##    （引用不存在的事件会被拦下），所以先保存再挂。
 ##
-## 为什么不做成 Godot 之外的独立程序：构件的种类、字段、校验、道具与 buff 的 id 全在注册表与导入器里，
-## 独立程序要么复制一份（迟早对不上），要么不校验；这里一行都不用复制。
-## 真要单独发给作者，用导出预设把项目导出成 exe，启动选择器就是入口。列表 / 草稿 / 存盘在 [AuthoringEditor]（141）。
+## 468 起另有独立程序版（`tools/editor_app/`，网页界面 + 看不见的 Godot 后台）：字段表、校验、挂规则、事件链
+## 都问同一套注册表、导入器和 [code]event_links.gd[/code]，两边不会对不上。列表 / 草稿 / 存盘在 [AuthoringEditor]（141）。
 extends AuthoringEditor
 
 const KIND := "events"
 const EVENT_DIR := ContentPaths.AUTHORING_EVENTS
 ## 配图落在这里；路径写进事件的 `image`
 const IMAGE_DIR := "res://assets/events"
-const RULES_KIND := "node_rules"
+const EventLinks := preload("res://ui/event_editor/event_links.gd")
 
 var _title_edit: LineEdit
 var _text_edit: TextEdit
@@ -415,48 +414,20 @@ func _clear_image() -> void:
 #endregion
 
 
-#region 挂进节点规则
+#region 挂进节点规则（读写在 EventLinks，独立程序版共用）
 static func _rules_ids() -> Array[String]:
-	var out: Array[String] = []
-	var d := DirAccess.open(ContentPaths.AUTHORING_NODE_RULES)
-	if d == null:
-		return out
-	var files := d.get_files()
-	files.sort()
-	for f in files:
-		if f.ends_with(".json"):
-			out.append(f.get_basename())
-	return out
+	return EventLinks.rules_ids()
 
 
-## 这个事件现在挂在哪些规则的哪些点下：从作者数据里读，不是记在事件里的
+## 这个事件现在挂在哪些规则的哪些点下
 func _placement_text() -> String:
 	if _def == null:
 		return ""
-	var id := String(_def.id)
-	var found: Array[String] = []
-	for rid in _rules_ids():
-		var parsed = JSON.parse_string(FileAccess.get_file_as_string(ContentPaths.authoring_file(RULES_KIND, rid)))
-		if not (parsed is Dictionary):
-			continue
-		var ebt = (parsed as Dictionary).get("events_by_type", {})
-		if not (ebt is Dictionary):
-			continue
-		for type in ebt:
-			var table = ebt[type]
-			if table is Dictionary and (table as Dictionary).has(id):
-				var w := float(table[id])
-				found.append("%s · %s（权重 %s）" % [rid, type, str(int(w)) if w == floorf(w) else str(w)])
-		var groups = (parsed as Dictionary).get("event_groups", {})
-		if groups is Dictionary:
-			for gname in groups:
-				var g = groups[gname]
-				if g is Dictionary and (g as Dictionary).get("events", {}) is Dictionary and ((g as Dictionary)["events"] as Dictionary).has(id):
-					found.append("%s · 组「%s」（每图最多 %d）" % [rid, gname, int((g as Dictionary).get("max_per_map", 1))])
+	var found := EventLinks.placement(String(_def.id))
 	return "现在挂在：" + ("、".join(found) if not found.is_empty() else "（没有）")
 
 
-## 把当前事件按权重写进某份节点规则的某种点；权重 0 = 摘下。走导入器校验，写 JSON 与 .tres
+## 把当前事件按权重写进某份节点规则的某种点；权重 0 = 摘下
 func _attach(rules_id: String, type: String, weight: float) -> ImportReport:
 	var report := ImportReport.new()
 	report.source = rules_id
@@ -467,44 +438,7 @@ func _attach(rules_id: String, type: String, weight: float) -> ImportReport:
 	if not _ids.has(id):
 		report.error("id", "先保存事件 '%s' 再挂：节点规则只能引用盘上有的事件" % id)
 		return report
-	var path := ContentPaths.authoring_file(RULES_KIND, rules_id)
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not (parsed is Dictionary):
-		report.error("", "读不出 %s.json" % rules_id)
-		return report
-	var data := parsed as Dictionary
-	var ebt: Dictionary = data.get("events_by_type", {}) if data.get("events_by_type", {}) is Dictionary else {}
-	var table: Dictionary = ebt.get(type, {}) if ebt.get(type, {}) is Dictionary else {}
-	if weight > 0.0:
-		if weight == floorf(weight):
-			table[id] = int(weight)
-		else:
-			table[id] = weight
-		ebt[type] = table
-	else:
-		table.erase(id)
-		if table.is_empty():
-			ebt.erase(type)
-		else:
-			ebt[type] = table
-	if ebt.is_empty():
-		data.erase("events_by_type")
-	else:
-		data["events_by_type"] = ebt
-	# 和保存事件一样：导入回来校验（引用不存在的事件、负权重都会被拦下），再按导出器的格式写
-	var built := ContentImporter.import_node_rules(data, _ctx, report)
-	if not report.ok():
-		return report
-	var out := ContentExporter.dump(built)
-	if ContentExporter.save(out, path) != OK:
-		report.error("", "写入失败")
-		return report
-	_touched[path] = true     # 467：挂进节点规则也一起同步
-	if ResourceSaver.save(built, ContentPaths.asset_file(RULES_KIND, rules_id)) != OK:
-		report.warn("", "JSON 存了，但资产写入失败 —— 跑一次 import_content")
-	else:
-		_touched[ContentPaths.asset_file(RULES_KIND, rules_id)] = true
-	return report
+	return EventLinks.attach(_ctx, id, rules_id, type, weight, _touched)
 
 
 func _on_attach() -> void:
@@ -610,89 +544,14 @@ func _on_refreshed() -> void:
 
 
 #region 事件链（091）
-## 事件链的行：[{depth, text, id}]。先是从这个事件出去的（选项 → next_event，递归、防环、最深 6 层），再是「被引用」——
-## 别的事件的 next_event、节点规则的表、预设图的节点、章节的开场。id 空 = 不能跳
+## 事件链的行：[{depth, text, id}]（见 [method EventLinks.chain_lines]）
 func chain_lines() -> Array:
-	var out: Array = []
-	if _def == null:
-		return out
-	out.append({"depth": 0, "text": "%s（%s）" % [_def.title if _def.title != "" else "（无题）", _def.id], "id": String(_def.id)})
-	_walk_chain(_def, 1, [String(_def.id)], out)
-	var refs := referrers(String(_def.id))
-	out.append({"depth": 0, "text": "被引用" + ("：（没有）" if refs.is_empty() else "（%d 处）" % refs.size()), "id": ""})
-	for r in refs:
-		out.append({"depth": 1, "text": String(r["text"]), "id": String(r.get("id", ""))})
-	return out
-
-
-func _walk_chain(def: EventDef, depth: int, seen: Array, out: Array) -> void:
-	if depth > 6:
-		return
-	for i in def.options.size():
-		var opt := def.options[i] as EventOption
-		if opt == null:
-			continue
-		for o in opt.outcomes:
-			if not (o is NextEvent):
-				continue
-			var nid := String((o as NextEvent).event)
-			var target: EventDef = _def if nid == String(_def.id) else _ctx.events.get(StringName(nid), null)
-			var label := opt.label if opt.label != "" else "选项 %d" % (i + 1)
-			var line := "「%s」→ %s" % [label, nid]
-			if target == null:
-				line += "（找不到）"
-			elif seen.has(nid):
-				line += "（回到前面：环）"
-			out.append({"depth": depth, "text": line, "id": nid})
-			if target != null and not seen.has(nid):
-				var next_seen := seen.duplicate()
-				next_seen.append(nid)
-				_walk_chain(target, depth + 1, next_seen, out)
+	return EventLinks.chain_lines(_ctx, _def)
 
 
 ## 谁引用了这个事件：[{text, id?}]
 func referrers(id: String) -> Array:
-	var out: Array = []
-	for eid in _ctx.events:
-		if String(eid) == id:
-			continue
-		var e := _ctx.events[eid] as EventDef
-		for opt in e.options:
-			for o in (opt as EventOption).outcomes:
-				if o is NextEvent and String((o as NextEvent).event) == id:
-					out.append({"text": "事件 %s 的「%s」" % [eid, (opt as EventOption).label], "id": String(eid)})
-	for rid in _rules_ids():
-		var parsed = JSON.parse_string(FileAccess.get_file_as_string(ContentPaths.authoring_file(RULES_KIND, rid)))
-		if not (parsed is Dictionary):
-			continue
-		var ebt = (parsed as Dictionary).get("events_by_type", {})
-		if ebt is Dictionary:
-			for type in ebt:
-				var table = ebt[type]
-				if table is Dictionary and (table as Dictionary).has(id):
-					out.append({"text": "节点规则 %s · %s（权重 %s）" % [rid, type, str(table[id])]})
-	var maps := DirAccess.open(MapPreset.DIR)
-	if maps != null:
-		for f in maps.get_files():
-			if not f.ends_with(".json"):
-				continue
-			var parsed = JSON.parse_string(FileAccess.get_file_as_string(MapPreset.DIR + "/" + f))
-			if not (parsed is Dictionary):
-				continue
-			var nodes = (parsed as Dictionary).get("nodes", [])
-			var rows: Array = nodes if nodes is Array else ((nodes as Dictionary).values() if nodes is Dictionary else [])
-			for n in rows:
-				if n is Dictionary and String(((n as Dictionary).get("content", {}) as Dictionary).get("event", "")) == id:
-					out.append({"text": "预设图 %s 的节点 %s" % [f.get_basename(), str((n as Dictionary).get("id", "?"))]})
-	var chapters := DirAccess.open(ContentPaths.AUTHORING_CHAPTERS)
-	if chapters != null:
-		for f in chapters.get_files():
-			if not f.ends_with(".json"):
-				continue
-			var parsed = JSON.parse_string(FileAccess.get_file_as_string(ContentPaths.AUTHORING_CHAPTERS + "/" + f))
-			if parsed is Dictionary and String((parsed as Dictionary).get("intro_event", "")) == id:
-				out.append({"text": "章节 %s 的开场" % f.get_basename()})
-	return out
+	return EventLinks.referrers(_ctx, id)
 
 
 func _rebuild_chain() -> void:

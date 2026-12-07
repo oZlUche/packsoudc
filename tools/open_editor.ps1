@@ -21,7 +21,7 @@ $scenes = @{
     'events' = 'res://ui/event_editor/event_editor.tscn'
 }
 # Editors that already have the standalone (web) version
-$webPages = @{ 'codex' = 'codex.html' }
+$webPages = @{ 'codex' = 'codex.html'; 'events' = 'events.html' }
 $lockFile = Join-Path $projectRoot '.godot\editor_app.json'
 $logFile = Join-Path $projectRoot '.godot\editor_app.log'
 $profileDir = Join-Path $env:LOCALAPPDATA 'PackSdcEditor\edge-profile'

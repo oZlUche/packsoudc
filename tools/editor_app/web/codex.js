@@ -1,6 +1,7 @@
 // 468：百科编辑器（独立程序版）。左：页面列表；中：和游戏一样的那张纸，直接在上面改；右：页面属性；下：状态栏
 import { api, startSession, h, esc, ICONS, tbButton, tbSep, tbSpace, menubar, dialog, confirmBox, pick, toast, popover, chooseImages, readDataUrl } from "./app.js";
 import { textToHtml, htmlToText, figure, itemChip, linkChip, colorOf, visibleLength } from "./format.js";
+import { RichText, colorItems, colorMenu } from "./richtext.js";
 
 const $ = (id) => document.getElementById(id);
 const S = {
@@ -13,6 +14,7 @@ const S = {
   query: "",
 };
 const BACKUP_KEY = "codex-drafts";
+let rt = null;     // 正文框（richtext.js）
 
 // ---------- 数据 ----------
 const page = (key) => S.drafts[key] || S.saved[key];
@@ -155,9 +157,7 @@ function renderPage() {
   $("title").value = titleOf(p, S.lang);
   $("title").placeholder = S.lang === "en" ? "英文标题（空着 = 游戏里用中文）" : "页标题";
   const body = $("body");
-  const text = textOf(p, S.lang);
-  body.replaceChildren(...(text === "" ? [] : textToHtml(text, S.ctx)));
-  body.classList.toggle("is-empty", text === "");
+  rt.text = textOf(p, S.lang);
   body.dataset.placeholder = S.lang === "en" ? "英文正文空着 = 游戏里用中文。直接在这里写英文。" : "在这里写正文……";
   decorateFigures();
   renderShots();
@@ -191,15 +191,14 @@ function decorateFigures() {
     if (f.querySelector(".fig-del")) continue;
     const b = h("button", { class: "fig-del", type: "button", contenteditable: "false" }, "删除这张图");
     b.addEventListener("mousedown", (e) => e.preventDefault());
-    b.addEventListener("click", () => { f.remove(); bodyChanged(); });
+    b.addEventListener("click", () => { f.remove(); rt.changed(); });
     f.append(b);
   }
 }
 
 // ---------- 改正文 / 标题 ----------
-function bodyChanged() {
-  const text = htmlToText($("body"), S.ctx);
-  $("body").classList.toggle("is-empty", text === "");
+function bodyChanged(text) {
+  decorateFigures();
   edit(S.cur, (p) => setLangField(p, "body", S.lang, text));
 }
 
@@ -249,19 +248,9 @@ function offerRestore() {
 
 // ---------- 版面编辑 ----------
 function bindEditor() {
-  document.execCommand("defaultParagraphSeparator", false, "p");
-  document.execCommand("styleWithCSS", false, false);
   const body = $("body");
-  body.addEventListener("focus", ensureParagraph);
-  body.addEventListener("beforeinput", ensureParagraph);
-  body.addEventListener("input", () => { decorateFigures(); bodyChanged(); });
-  body.addEventListener("paste", async (e) => {
-    const files = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith("image/"));
-    e.preventDefault();
-    if (files.length) { for (const f of files) await insertImage(await readDataUrl(f)); return; }
-    const text = e.clipboardData.getData("text/plain");
-    if (text) document.execCommand("insertText", false, text);
-  });
+  rt = new RichText(body, { ctx: S.ctx, defaultColor: S.meta.page.text, onChange: bodyChanged,
+    onPasteImages: async (files) => { for (const f of files) await insertImage(await readDataUrl(f)); } });
   addEventListener("dragover", (e) => e.preventDefault());
   addEventListener("drop", async (e) => {
     e.preventDefault();
@@ -280,145 +269,13 @@ function bindEditor() {
   addEventListener("beforeunload", (e) => { if (Object.keys(S.drafts).length) { e.preventDefault(); e.returnValue = ""; } });
 }
 
-let lastRange = null;
-document.addEventListener("selectionchange", () => {
-  const sel = getSelection();
-  if (sel.rangeCount && $("body").contains(sel.getRangeAt(0).startContainer)) lastRange = sel.getRangeAt(0).cloneRange();
-});
-function restoreRange() {
-  const body = $("body");
-  const sel = getSelection();
-  // 光标本来就在正文里（点工具栏不抢焦点）：别动它
-  if (document.activeElement === body && sel.rangeCount && body.contains(sel.getRangeAt(0).startContainer)) return;
-  body.focus();
-  if (lastRange && body.contains(lastRange.startContainer)) { sel.removeAllRanges(); sel.addRange(lastRange); }
-  else { const r = document.createRange(); r.selectNodeContents(body); r.collapse(false); sel.removeAllRanges(); sel.addRange(r); }
-}
-
-// 空的正文先放一个空段落再打字（不然 Chrome 把第一行打成光秃秃的字，不在段落里）
-function ensureParagraph() {
-  const body = $("body");
-  const bare = !body.firstChild || [...body.childNodes].every((n) => n.nodeName === "BR" || (n.nodeType === Node.TEXT_NODE && n.textContent === ""));
-  if (!bare) return;
-  const p = document.createElement("p");
-  p.append(document.createElement("br"));
-  body.replaceChildren(p);
-  const r = document.createRange();
-  r.setStart(p, 0);
-  r.collapse(true);
-  getSelection().removeAllRanges();
-  getSelection().addRange(r);
-}
-
-// 列表自己做（Chrome 的 insertUnorderedList 会在 <p> 里套 <ul>，回车后光标乱跑）：选中的每一行进 / 出列表
-function toggleList() {
-  restoreRange();
-  const body = $("body");
-  const sel = getSelection();
-  if (!sel.rangeCount) return;
-  const range = sel.getRangeAt(0);
-  const lines = [];
-  for (const b of [...body.children]) {
-    if (!range.intersectsNode(b) && !b.contains(range.startContainer)) continue;
-    if (b.tagName === "UL" || b.tagName === "OL") { for (const li of b.children) if (range.intersectsNode(li)) lines.push(li); }
-    else if (!b.dataset.img) lines.push(b);
-  }
-  if (!lines.length) return;
-  const allList = lines.every((l) => l.tagName === "LI");
-  let last = null;
-  if (allList) {
-    for (const li of lines) {
-      const ul = li.parentNode;
-      const p = document.createElement("p");
-      p.append(...li.childNodes);
-      if (!p.firstChild) p.append(document.createElement("br"));
-      // 把列表从这一项断开：前面的留在原列表，后面的挪进新列表
-      const rest = [];
-      for (let n = li.nextSibling; n; n = n.nextSibling) rest.push(n);
-      li.remove();
-      ul.after(p);
-      if (rest.length) { const tail = document.createElement(ul.tagName); tail.append(...rest); p.after(tail); }
-      if (!ul.children.length) ul.remove();
-      last = p;
-    }
-  } else {
-    for (const b of lines) {
-      if (b.tagName === "LI") { last = b; continue; }
-      const li = document.createElement("li");
-      li.append(...b.childNodes);
-      if (!li.firstChild) li.append(document.createElement("br"));
-      const prev = b.previousElementSibling;
-      if (prev && prev.tagName === "UL") { prev.append(li); b.remove(); }
-      else { const ul = document.createElement("ul"); ul.append(li); b.replaceWith(ul); }
-      const next = li.parentNode.nextElementSibling;
-      if (next && next.tagName === "UL") { li.parentNode.append(...next.children); next.remove(); }
-      last = li;
-    }
-  }
-  if (last) {
-    const r = document.createRange();
-    r.selectNodeContents(last);
-    r.collapse(false);
-    sel.removeAllRanges();
-    sel.addRange(r);
-    lastRange = r.cloneRange();
-  }
-  bodyChanged();
-  updateToolbarState();
-}
-
-function cmd(name, arg) {
-  restoreRange();
-  document.execCommand(name, false, arg);
-  decorateFigures();
-  bodyChanged();
-  updateToolbarState();
-}
-
-function currentBlock() {
-  const sel = getSelection();
-  if (!sel.rangeCount) return null;
-  let n = sel.getRangeAt(0).startContainer;
-  const body = $("body");
-  while (n && n.parentNode !== body) n = n.parentNode;
-  return n && n.parentNode === body ? n : null;
-}
-
-function toggleHeading() {
-  restoreRange();
-  const b = currentBlock();
-  cmd("formatBlock", b && b.tagName === "H3" ? "<p>" : "<h3>");
-}
-
-function applyColor(name) {
-  restoreRange();
-  if (name === null) { document.execCommand("foreColor", false, S.meta.page.text); }
-  else document.execCommand("foreColor", false, S.meta.styles[name]);
-  // foreColor 出来的是 <font color>：换成带颜色名的（同色的名字不止一个时，记住作者挑的那个）
-  for (const f of [...$("body").querySelectorAll("font[color]")]) {
-    const span = document.createElement("span");
-    if (name !== null) { span.dataset.c = name; span.style.color = S.meta.styles[name]; }
-    span.append(...f.childNodes);
-    f.replaceWith(span);
-  }
-  bodyChanged();
-}
-
-// 在光标处放一个不可拆的小块（道具名、页链接）
-function insertNodeAtCaret(node) {
-  restoreRange();
-  const sel = getSelection();
-  const r = sel.getRangeAt(0);
-  r.deleteContents();
-  r.insertNode(node);
-  const after = document.createRange();
-  after.setStartAfter(node);
-  after.collapse(true);
-  sel.removeAllRanges();
-  sel.addRange(after);
-  lastRange = after.cloneRange();
-  bodyChanged();
-}
+// 正文框的动作（实现在 richtext.js）
+const restoreRange = () => rt.restoreRange();
+const currentBlock = () => rt.currentBlock();
+function toggleList() { rt.toggleList(); updateToolbarState(); }
+function cmd(name, arg) { rt.cmd(name, arg); decorateFigures(); updateToolbarState(); }
+const applyColor = (name) => rt.applyColor(name, S.meta.styles);
+const insertNodeAtCaret = (node) => rt.insertNode(node);
 
 // 图单独一行：插在光标那一行下面（那一行是空的就换掉它）
 async function insertImage(dataUrl, forWhat = "inline") {
@@ -433,8 +290,7 @@ async function insertImage(dataUrl, forWhat = "inline") {
   else if (block) block.after(fig);
   else body.append(fig);
   if (!fig.nextSibling) { const p = document.createElement("p"); p.append(document.createElement("br")); fig.after(p); }
-  decorateFigures();
-  bodyChanged();
+  rt.changed();
   toast(`已插入图 ${r.name}（${r.width}×${r.height}）`);
 }
 
@@ -673,20 +529,7 @@ function setLang(lang) { S.lang = lang; renderPage(); buildToolbar(); }
 function togglePanel(cls) { $("main").classList.toggle(cls); localStorage.setItem("codex-" + cls, $("main").classList.contains(cls) ? "1" : ""); }
 for (const cls of ["no-left", "no-right"]) if (localStorage.getItem("codex-" + cls)) document.getElementById("main")?.classList.add(cls);
 
-// 颜色按游戏里的顺序：常用色 / 伤害类型 / 元素状态，各一组
-function colorItems() {
-  const out = [{ label: "默认颜色", action: () => applyColor(null) }, "-"];
-  for (const name of S.meta.style_order) {
-    if (!S.meta.styles[name]) continue;
-    out.push({ label: COLOR_NAMES[name] || name, swatch: S.meta.styles[name], action: () => applyColor(name) });
-    if (name === "faith" || name === "true") out.push("-");
-  }
-  return out;
-}
 let openColorMenu = () => {};
-const COLOR_NAMES = { fg: "正文", dim: "暗", hp: "生命", armor: "护甲", stamina: "耐力", mana: "法力", heal: "治疗", grant: "增益", receive: "受益",
-  warn: "警告", danger: "危险", good: "好", faith: "信仰", fire: "火焰", frost: "冰霜", thunder: "雷电", toxin: "毒素", true: "真实",
-  scorch: "灼烧", chill: "冰冷", shock: "感电", poison: "中毒", bleed: "流血" };
 
 function buildMenus() {
   const main = () => $("main").classList;
@@ -733,20 +576,7 @@ function buildToolbar() {
   const tb = $("toolbar");
   const fmt = (glyph, title, action, style) => tbButton({ glyph, title, action, glyphStyle: style });
   const colorBtn = tbButton({ glyph: "A", title: "颜色", glyphStyle: { borderBottom: "3px solid #c0392b", lineHeight: "16px" }, action: () => openColorMenu() });
-  openColorMenu = () => {
-    document.querySelector(".dropdown.colors")?.remove();
-    const r = colorBtn.getBoundingClientRect();
-    const drop = h("div", { class: "dropdown colors", style: { left: r.left + "px", top: r.bottom + 2 + "px" } });
-    for (const it of colorItems()) {
-      if (it === "-") { drop.append(h("div", { class: "sep" })); continue; }
-      const row = h("div", { class: "item" }, it.swatch ? h("span", { class: "swatch", style: { background: it.swatch } }) : null, h("span", {}, it.label));
-      row.addEventListener("mousedown", (e) => e.preventDefault());
-      row.addEventListener("click", () => { drop.remove(); it.action(); });
-      drop.append(row);
-    }
-    document.body.append(drop);
-    setTimeout(() => document.addEventListener("mousedown", function off(e) { if (!drop.contains(e.target)) { drop.remove(); document.removeEventListener("mousedown", off); } }), 0);
-  };
+  openColorMenu = () => colorMenu(colorBtn, colorItems(S.meta, applyColor));
   const para = h("select", { class: "tb-select", title: "段落样式" }, h("option", { value: "p" }, "正文"), h("option", { value: "h3" }, "小标题"));
   para.addEventListener("change", () => cmd("formatBlock", `<${para.value}>`));
   tbState = {
@@ -782,12 +612,11 @@ function buildToolbar() {
 }
 
 function updateToolbarState() {
-  if (!tbState.bold) return;
-  const inBody = $("body").contains(getSelection().anchorNode);
-  for (const k of ["bold", "italic", "underline", "strikeThrough"]) tbState[k].classList.toggle("on", inBody && document.queryCommandState(k));
-  const b = inBody ? currentBlock() : null;
-  tbState.insertUnorderedList.classList.toggle("on", !!b && b.tagName === "UL");
-  tbState.para.value = b && b.tagName === "H3" ? "h3" : "p";
+  if (!tbState.bold || !rt) return;
+  const st = rt.state();
+  for (const k of ["bold", "italic", "underline", "strikeThrough"]) tbState[k].classList.toggle("on", st[k]);
+  tbState.insertUnorderedList.classList.toggle("on", st.list);
+  tbState.para.value = st.heading ? "h3" : "p";
 }
 
 function onKey(e) {
