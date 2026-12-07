@@ -175,6 +175,12 @@ static func relaunch_args(root: String, user_args: PackedStringArray, scene: Str
 	return out
 
 
+## 468：这一份是不是 `--script` 跑的主循环（独立编辑器后台、测试）
+static func script_mode() -> bool:
+	var args := OS.get_cmdline_args()
+	return args.has("--script") or args.has("-s")
+
+
 ## 115：这一份是不是自救重开的（用户参数里有 [constant REBUILT_FLAG]）
 static func already_rebuilt(user_args: PackedStringArray) -> bool:
 	return user_args.has(REBUILT_FLAG)
@@ -183,6 +189,8 @@ static func already_rebuilt(user_args: PackedStringArray) -> bool:
 func _check_class_cache() -> void:
 	if OS.has_feature("template"):
 		return     # 导出包里的缓存永远是对的
+	if script_mode():
+		return     # 468：--script 跑的（独立编辑器后台、测试）自己管缓存；这里重开会丢掉 --script、开成游戏
 	if Engine.is_editor_hint():
 		return     # 102 B1：编辑器本身打开项目时自己就重建了缓存。115：注意不能拿 OS.has_feature("editor") 当门 ——
 		# 用编辑器版的 Godot（作者的 Godot_console.exe）直接跑游戏时它也是 true，那样这条自检就永远不跑了
