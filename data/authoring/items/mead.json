@@ -1,0 +1,25 @@
+{
+  "id": "mead",
+  "display_name": "蜜酒",
+  "display_names": {
+    "en": "Mead"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "tags": [
+    "food",
+    "crafted"
+  ],
+  "material": "clay",
+  "eat_steps": 5,
+  "eat_axes": {
+    "damage_dealt": 3,
+    "crit_chance": 2
+  }
+}

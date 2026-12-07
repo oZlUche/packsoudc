@@ -1,6 +1,6 @@
 ## 保险箱（092 的规则；101 之后它是一局的模块 [SafeModule]）：放进去的东西视为已带出，战败也带得出。
 ## 287（作者 11-07 选 C）：图上不再单放保险箱点，并进免费撤离点叫「托付」—— 关上 / 走开只把新放的交出去（拿不回来），空格留着下回再托；
-## 付费出口不接、免费出口关门了托付也关。老档图上的 `safe` 点照旧能开。
+## 付费出口不接、免费出口关门了托付也关。456：保险箱节点类型删了，老档图上的 `safe` 点读成岔路。
 extends RefCounted
 
 const GAME := "res://ui/game/game.tscn"
@@ -30,7 +30,7 @@ static func stand_on(run: RunState, node: MapNode) -> void:
 
 
 static func run_no_safe_nodes(t: TestCase) -> void:
-	t.begin("287 · 图上不再有保险箱点；托付格子照旧是一局一块（3×3）；老档的类型、样式、地图文字 K 还认得")
+	t.begin("287 / 456 · 图上没有保险箱点、类型删了；托付格子照旧是一局一块（3×3）；老档的保险箱点读成岔路")
 	var c = NodeScreens._content()
 	var kit: LoadoutDef = NodeScreens._kit(c)
 	var seen := 0
@@ -47,8 +47,22 @@ static func run_no_safe_nodes(t: TestCase) -> void:
 		t.check(sm != null and sm.inventory != null and sm.inventory.size == Vector2i(3, 3), "种子 %d：托付格子 3×3" % seed_)
 		t.not_null(extract_node(s, true), "种子 %d：有免费撤离点" % seed_)
 	t.check(seen >= 4, "至少四个种子开得出局（%d）" % seen)
-	t.check(MapNodeTypes.has(&"safe") and MapNodeStyle.of(&"safe")["label"] != "", "老档：类型表与样式还认得")
-	t.eq(MapGridText.SYMBOL_TYPES.get("K", &""), &"safe", "地图文字里 K 照旧")
+	t.check(not MapNodeTypes.has(&"safe") and not MapNodeStyle.NAMES.has(&"safe"), "456：保险箱节点类型删了，图例也不列")
+	t.check(not MapGridText.SYMBOL_TYPES.has("K"), "456：地图文字不再认 K")
+	# 456：老档图上的保险箱点读进来改成岔路
+	var s0 := RunState.start(c.chapter, 3, c.items, c.enemies, c.sets, kit.items)
+	if s0 != null:
+		var d := s0.to_dict()
+		var nodes: Array = (d["map"] as Dictionary)["nodes"]
+		var at := -1
+		for i in nodes.size():
+			if String((nodes[i] as Dictionary).get("type", "")) == "battle":
+				at = i
+				break
+		if at >= 0:
+			(nodes[at] as Dictionary)["type"] = "safe"
+			var back := RunState.from_dict(JSON.parse_string(JSON.stringify(d)), c.chapter, c.items, c.enemies, c.sets)
+			t.check(back != null and back.map.get_node(int((nodes[at] as Dictionary)["id"])).type == &"junction", "456：老档的保险箱点读成岔路")
 
 
 static func run_seal_rules(t: TestCase) -> void:

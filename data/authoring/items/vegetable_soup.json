@@ -1,0 +1,26 @@
+{
+  "id": "vegetable_soup",
+  "display_name": "野菜汤",
+  "display_names": {
+    "en": "Wild Greens Soup"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "tags": [
+    "food",
+    "nature"
+  ],
+  "material": "herb",
+  "combat": {
+    "base_stats": {
+      "max_stamina": 30,
+      "regen_stamina": 8
+    }
+  },
+  "eat_steps": 6
+}

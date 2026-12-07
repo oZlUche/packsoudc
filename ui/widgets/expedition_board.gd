@@ -8,10 +8,11 @@ extends VBoxContainer
 
 const WIDTH := 560.0
 const LAST_H := 340.0
-## 作者 11-28：和开局屏右下那颗【继续】一样大（宽 280、高 SetupScreen.NAV_BTN_H），离屏右、屏底各 [constant START_INSET]
-const START := Vector2(280, 84)
+## 作者 11-28：和开局屏右下那颗【继续】一样大（宽 SetupScreen.GO_BTN_W、高 SetupScreen.NAV_BTN_H），离屏右、屏底各 [constant START_INSET]；
+## 作者 12-06 放大（样图 C2）
+const START := Vector2(290, 150)
 const START_INSET := 36.0
-const START_FONT := 30
+const START_FONT := 52
 const PORTRAIT := 72
 const NAME_FONT := 22
 const LINE_FONT := 17

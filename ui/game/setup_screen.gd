@@ -225,7 +225,12 @@ const PRESET_TAG_GAP := 6
 ## 285：第二页一行三块（行囊板 | 预设挂牌 | 仓库框）的间距（两块时是 36；中间多了一列挂牌，收窄免得仓库框出屏）
 const KIT_ROW_GAP := 20
 const MAP_SUB_H := 44.0
-const NAV_BTN_H := 84.0
+## 作者 12-06（样图 C2）：「继续 / 出发」窄而高、更醒目 290 × 150
+const NAV_BTN_H := 150.0
+const GO_BTN_W := 290.0
+## 作者 12-06（样图 R1）：「返回」= 同高的竖框，框里只有一个左三角
+const BACK_BTN_W := 96.0
+const BACK_ARROW_R := 22
 ## 第三页的左右两列离屏边再让多少（地图纸的毛边）
 const PAPER_INSET := 36
 var _pages: Array[Control] = []
@@ -328,6 +333,8 @@ func open(_payload: Dictionary) -> void:
 	_restore_last()
 	_sync_bars()
 	show_page(0)
+	if not (bar_shown(BAR_FAITH) and CoachOverlay.due(flow, GOD_COACH)):
+		_role_hint()
 	if bar_shown(BAR_FAITH) and CoachOverlay.due(flow, GOD_COACH):
 		open_bar(BAR_FAITH)     # 383 §5：万神院刚到来后的第一次出征，信仰横条自己展开一次
 
@@ -1319,11 +1326,21 @@ func _show_side_tip(ctrl: Control, text: String) -> void:
 		hide_bias_tip()
 		return
 	var tag := ctrl
+	if tag is PresetTag:
+		_bias_tip_label.custom_minimum_size.x = minf(340.0, get_viewport_rect().size.x * 0.4)
+		_bias_tip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	else:
+		_bias_tip_label.custom_minimum_size.x = 0.0
+		_bias_tip_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_bias_tip_label.text = text
 	_bias_tip.visible = true
 	_bias_tip.reset_size()
 	var r := tag.get_global_rect()
-	_bias_tip.global_position = Vector2(r.end.x + 12.0, r.get_center().y - _bias_tip.size.y * 0.5).round()
+	var limit := get_viewport_rect().size - _bias_tip.size
+	var pos := Vector2(r.end.x + 12.0, r.get_center().y - _bias_tip.size.y * 0.5)
+	if pos.x > limit.x:
+		pos.x = r.position.x - 12.0 - _bias_tip.size.x
+	_bias_tip.global_position = pos.clamp(Vector2.ZERO, limit.max(Vector2.ZERO)).round()
 
 
 func hide_bias_tip() -> void:
@@ -1455,6 +1472,8 @@ func preset_hint_box() -> Control:
 func show_page(i: int) -> void:
 	var was := _page
 	_page = clampi(i, 0, last_page())
+	if was != _page:
+		close_guide()
 	if _page == PAGE_MAP and was != PAGE_MAP:
 		_reroll_seed()     # 180：种子玩家看不见，每次进这一页随机取（调试台指定了就用那个）
 	if _page != PAGE_MAP:
@@ -1468,7 +1487,11 @@ func show_page(i: int) -> void:
 		_pages[k].visible = k == _page
 	if _page == 0:
 		_sync_bar_heads()     # 383：换过角色，这一锅的终值、头上的名字跟着变
+	if _page == PAGE_MAP and flow.available_difficulties().size() > 1:
+		say_once(&"guide_challenge_seen", UiText.t("guide.challenge"), "challenge_tiers")
 	if _page == 1:
+		if chapter() != null and chapter().allow_carry_in and flow.meta.warehouse.item_count() > 0:
+			say_once(&"guide_stash_seen", UiText.t("guide.stash"), "warehouse")
 		_fit_warehouse()     # 作者 10-31 木架：框的边距要等进了树、主题生效才算得出来，翻到这页再量一次
 		_preset_hint()
 	_repaint(PAGE_ART[_page])
@@ -1479,9 +1502,8 @@ func show_page(i: int) -> void:
 	if _enter_btn != null:
 		_enter_btn.text = UiText.t("setup.depart") if _page == last_page() else UiText.t("menu.continue")
 	if _back_btn != null:
-		_back_btn.text = UiText.t("setup.back")     # 264 §五（作者 10-29 16:20）：三页都写「返回」，第一页回基地
-	for b in [_enter_btn, _back_btn]:
-		TextFit.shrink_button(b)     # 255 补充一：右下两颗定宽（英文缩字），不往左伸到角色卡上
+		_back_btn.tooltip_text = UiText.t("setup.back")     # 264 §五（作者 10-29 16:20）：三页都是「返回」，第一页回基地；作者 12-06 R1：键上只画左三角，字进悬浮窗
+	TextFit.shrink_button(_enter_btn)     # 255 补充一：右下定宽（英文缩字），不往左伸到角色卡上
 	_sync_preview()
 	_refresh()
 	_fit_challenge.call_deferred()     # 180 补三：排好版才知道纸能长多长
@@ -1534,6 +1556,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if _god_book != null or _god_coach != null or _notice_up():
 		return     # 383：翻着书、讲着教练层、弹着窗时回车不翻页
+	var focused := get_viewport().gui_get_focus_owner()
+	if _page == 1 and focused is PresetTag and key.is_action_pressed(InputKeys.CONFIRM):
+		var slot := _preset_btns.find(focused)
+		if slot >= 0 and not (focused as PresetTag).disabled:
+			choose_preset(slot - 1)
+			get_viewport().set_input_as_handled()
+			return
 	if key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER:
 		next_page()
 		get_viewport().set_input_as_handled()
@@ -1903,7 +1932,10 @@ func _rebuild_presets() -> void:
 		_preset_btns.append(tag)
 	for k in _preset_btns.size():
 		_preset_btns[k].pressed.connect(choose_preset.bind(k - 1))     # 第 0 个是「不带」
-		_preset_box.add_child(_preset_btns[k])
+		var tag := _preset_btns[k] as PresetTag
+		tag.focus_entered.connect(func(): _show_side_tip(tag, tag.tooltip_text))
+		tag.focus_exited.connect(hide_bias_tip)
+		_preset_box.add_child(tag)
 	var rows := mini(_preset_btns.size(), PRESET_ROWS)
 	var scroll_w := 12.0 if _preset_btns.size() > PRESET_ROWS else 0.0     # 多了竖着滚：给滚动条留位，不缩牌
 	_preset_scroll.custom_minimum_size = Vector2(PresetTag.W + scroll_w, rows * PresetTag.H + (rows - 1) * PRESET_TAG_GAP)
@@ -2060,7 +2092,22 @@ func preset_items() -> Array[ItemInstance]:
 
 
 ## 换角色：带上的先放回仓库，按新角色的棋盘尺寸与初始包重摆
+func _role_hint() -> void:
+	if character() == null:
+		return
+	var key := "guide.role_" + String(character().id)
+	if UiText.TEXT.has(key):
+		say_once(StringName(key), Names.of(character()) + " · " + UiText.t(key), "characters")
+		_place_role_hint.call_deferred(_guide)
+
+
+func _place_role_hint(paper: PanelContainer) -> void:
+	if is_instance_valid(paper) and paper == _guide:
+		paper.position.y = bar(BAR_CHARACTER).head.get_global_rect().end.y - global_position.y + 8.0
+
+
 func choose_character(i: int) -> void:
+	var previous := character()
 	_hold_refresh += 1     # 同上：收包、重摆的中途不算
 	_return_bags()
 	if not _characters.is_empty():
@@ -2069,6 +2116,9 @@ func choose_character(i: int) -> void:
 	_rebuild_board()
 	_hold_refresh -= 1
 	_rebuild_card()
+	if character() != previous and bar(BAR_CHARACTER) != null and bar(BAR_CHARACTER).open:
+		close_guide()
+		_role_hint()
 	Canteen.viewer = character()     # 355：食材提示窗按选着的这位算
 	_sync_bar_heads()     # 383：角色那条头上的名字、这一锅的终值
 	_refresh()
@@ -2412,10 +2462,12 @@ func _build_nav() -> void:
 	var row := _hbox(16)
 	row.alignment = BoxContainer.ALIGNMENT_END
 	_back_btn = UiTheme.make_button(UiText.t("setup.back"), prev_page, UiTheme.TIER_PLAIN)     # 选人页 B：字号在变体里（30，仍比「出发」小）
-	_back_btn.custom_minimum_size = Vector2(240, 76)
+	_back_btn.custom_minimum_size = Vector2(BACK_BTN_W, 76)
+	_back_btn.text = ""
+	_back_btn.add_child(_back_arrow())
 	row.add_child(_back_btn)
 	_enter_btn = UiTheme.make_button(UiText.t("menu.continue"), func(): next_page(), UiTheme.TIER_PLAIN)
-	_enter_btn.custom_minimum_size = Vector2(280, 76)
+	_enter_btn.custom_minimum_size = Vector2(GO_BTN_W, 76)
 	row.add_child(_enter_btn)
 	# 选人页 B（作者 11:56「右下角跟着更新」）：三页都用基地木键 ——「返回」浅木、「继续 / 出发」橙色主键（同基地【开始探索】）
 	_back_btn.theme_type_variation = UiTheme.BUTTON_SETUP_BACK
@@ -2433,6 +2485,19 @@ func _build_nav() -> void:
 	box.add_child(_why)
 	box.add_child(row)
 	_area.add_child(box)
+
+
+## 作者 12-06 R1：「返回」框里的左三角（墨色，按键大小居中）
+func _back_arrow() -> Control:
+	var tri := Control.new()
+	tri.name = "BackArrow"
+	tri.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tri.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tri.draw.connect(func() -> void:
+		var c := tri.size * 0.5
+		var r := float(UiTheme.sz(BACK_ARROW_R))
+		tri.draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.9, 0.0), c + Vector2(r * 0.6, -r), c + Vector2(r * 0.6, r)]), UiTheme.INK))
+	return tri
 
 
 ## 222（作者定「出发前有提示，空手也可以进战斗」）：棋盘上一件会出手的东西都没有 —— 「出发」上面常显一句接应者的话，不拦
@@ -2506,6 +2571,8 @@ func reveal_payload() -> Dictionary:
 	var out := {"center": to_global * _preview.to_view(_preview.center()), "mask_center": to_global * _preview.center(),
 		"radius": _preview.radius_frac * _preview.half_extent(), "ring_gap": _preview.ring_gap() * _preview.view_zoom, "levels": _preview.levels,
 		"view_zoom": _preview.view_zoom, "view_center": to_global * (_preview.center() + _preview.view_shift), "spawn_id": spawn_id}
+	if _preview.rect_frame:     # 作者 12-05 (3)：矩形框的图，转场的纸上开的是同一块矩形洞
+		out["rect_half"] = _preview.frame_half_now() * to_global.get_scale()
 	if spawn_id >= 0:
 		out["spawn_at"] = to_global * _preview.entry_point(spawn_id)
 	return out

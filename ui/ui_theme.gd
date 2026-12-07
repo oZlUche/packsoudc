@@ -215,6 +215,8 @@ const ART_PORTRAIT_EMPTY := "portrait_empty"
 const ART_HOME_BG := "home/bg_home"
 const ART_HOME_BTN := "home/btn_wood"
 const ART_HOME_BTN_PRIMARY := "home/btn_wood_primary"
+## 作者 12-06：没有左右椭圆钉的木牌键（开局屏右下两颗用）
+const ART_HOME_BTN_PLAIN := "setup/btn_wood_plain"
 const ART_HOME_BOX := "stone/frame"     # 作者 11-23 选 B：基地中列的底换浅石框（原粗布 home/panel_cloth）
 const ART_HOME_PLAQUE := "home/plaque"
 const ART_HOME_PLAQUE_SMALL := "home/plaque_small"
@@ -1537,30 +1539,37 @@ static func _home_buttons(t: Theme) -> void:
 		t.set_type_variation(name, "Button")
 		t.set_stylebox("focus", name, StyleBoxEmpty.new())
 		t.set_font_size("font_size", name, pair[1])
-		var normal := _art_box(ART_HOME_BTN_PRIMARY if name == BUTTON_HOME_PRIMARY else ART_HOME_BTN)
-		if normal == null:
+		if not _wood_states(t, name, name == BUTTON_HOME_PRIMARY, ART_HOME_BTN, pair[1]):
 			continue
-		var pad := Vector2i(int(round(pair[1] * 0.9)), int(round(pair[1] * 0.4)))
-		var states := {"normal": normal, "hover": _art_box(ART_HOME_BTN + "_hover"), "pressed": _art_box(ART_HOME_BTN + "_pressed"),
-			"hover_pressed": _art_box(ART_HOME_BTN + "_pressed"), "disabled": _art_box(ART_HOME_BTN + "_disabled")}
-		for state in states:
-			var box: StyleBoxTexture = states[state]
-			if name == BUTTON_HOME_PRIMARY and state == "hover":
-				box = _art_box(ART_HOME_BTN_PRIMARY)
-				box.modulate_color = Color(1.08, 1.08, 1.08)
-			if box == null:
-				continue
-			box.content_margin_left = pad.x
-			box.content_margin_right = pad.x
-			box.content_margin_top = pad.y
-			box.content_margin_bottom = pad.y
-			t.set_stylebox(state, name, box)
 		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 			t.set_color(state, name, INK)
 		for state in ["font_pressed_color", "font_hover_pressed_color"]:
 			t.set_color(state, name, HOME_PRESSED_INK)     # 按下 A（作者 10-30 18:07）：深色木底，字改浅
 		t.set_color("font_disabled_color", name, INK_SOFT)
 		t.set_constant("h_separation", name, 6)     # 基地页签字左边的图标与字隔 6
+
+
+## 木牌键的五态底图挂到 [param name] 上（[param art_base] = 常态图名，`_primary` / `_hover` / `_pressed` / `_disabled` 同前缀）；常态图缺 = false
+static func _wood_states(t: Theme, name: StringName, primary: bool, art_base: String, font_px: int) -> bool:
+	var normal := _art_box(art_base + "_primary" if primary else art_base)
+	if normal == null:
+		return false
+	var pad := Vector2i(int(round(font_px * 0.9)), int(round(font_px * 0.4)))
+	var states := {"normal": normal, "hover": _art_box(art_base + "_hover"), "pressed": _art_box(art_base + "_pressed"),
+		"hover_pressed": _art_box(art_base + "_pressed"), "disabled": _art_box(art_base + "_disabled")}
+	for state in states:
+		var box: StyleBoxTexture = states[state]
+		if primary and state == "hover":
+			box = _art_box(art_base + "_primary")
+			box.modulate_color = Color(1.08, 1.08, 1.08)
+		if box == null:
+			continue
+		box.content_margin_left = pad.x
+		box.content_margin_right = pad.x
+		box.content_margin_top = pad.y
+		box.content_margin_bottom = pad.y
+		t.set_stylebox(state, name, box)
+	return true
 
 
 ## 作者 2026-11-23 18:02 选 B：基地的键 —— 常态浅石签（stone/tab），按下 / 主档深石板（stone/slate，黄铜边）金字；字号同家的木牌
@@ -1700,10 +1709,13 @@ static func _setup_art(t: Theme) -> void:
 		var m: Array = art_meta(spec[1]).get("margin", [16, 8, 16, 8])
 		if _art_button(t, spec[0], spec[1], m, {"normal": "normal", "hover": "hover", "pressed": "on", "hover_pressed": "on", "disabled": "normal"}):
 			_button_ink(t, spec[0], INK)
-	# 选人页 B：右下两颗、角色名单都是基地木键（[constant BUTTON_HOME] / [constant BUTTON_HOME_PRIMARY]），只换字号
-	for spec in [[BUTTON_SETUP_BACK, BUTTON_HOME, 30], [BUTTON_SETUP_GO, BUTTON_HOME_PRIMARY, 40], [BUTTON_SETUP_CHAR, BUTTON_HOME, 20]]:
+	# 选人页 B：右下两颗、角色名单都是基地木键（[constant BUTTON_HOME] / [constant BUTTON_HOME_PRIMARY]），只换字号；作者 12-06：「继续 / 出发」放大到 64 号
+	for spec in [[BUTTON_SETUP_BACK, BUTTON_HOME, 30], [BUTTON_SETUP_GO, BUTTON_HOME_PRIMARY, 64], [BUTTON_SETUP_CHAR, BUTTON_HOME, 20]]:
 		t.set_type_variation(spec[0], spec[1])
 		t.set_font_size("font_size", spec[0], spec[2])
+	# 作者 12-06：右下「返回 / 出发」两颗去掉左右两侧的椭圆钉（同一套木牌图，钉抹掉了）
+	_wood_states(t, BUTTON_SETUP_BACK, false, ART_HOME_BTN_PLAIN, 30)
+	_wood_states(t, BUTTON_SETUP_GO, true, ART_HOME_BTN_PLAIN, 64)
 	# 作者 10-31 17:48：右下两颗（返回 / 继续 / 出发）的字换粗体
 	for v in [BUTTON_SETUP_BACK, BUTTON_SETUP_GO]:
 		t.set_font("font", v, _font_bold)

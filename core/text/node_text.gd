@@ -21,7 +21,6 @@ const LABELS := {
 	&"junction": "岔路",
 	&"core": "核心",
 	&"spawn": "出生点",
-	&"safe": "保险箱",
 	&"chest": "宝箱",
 }
 

@@ -717,6 +717,10 @@ func compile_player() -> CombatantSpec:
 			input.shift_axis(axis, int(bonus[axis]))
 		for p in altar.perks():
 			(p as FaithPerk).compile_into(input, board, self)
+	var food := FoodModule.of(self)     # 458：食物吃了才给属性（带在包里不算），每份饱食加到基线上
+	if food != null:
+		input.skip_tags.append(FoodModule.TAG)
+		food.compile_into(input)
 	OrganTraits.apply(input, self)     # 395：吃下的器官（蛮神直接吃的 + 那顿饭里的）
 	input.faith = FaithTags.tag_of(active_faith_id())     # 信仰重构 A：有效信仰显式进编译输入
 	var spec := BattleCompiler.compile(board, input)
@@ -728,6 +732,10 @@ func compile_player() -> CombatantSpec:
 		var hp := meal.regen_hp()
 		spec.meal_regen_hp = hp.x
 		spec.meal_regen_hp_pct = hp.y
+	if food != null:     # 458 补充：生吃的水果，回血和那顿饭走同一条独立的路
+		var fr := food.regen_hp()
+		spec.meal_regen_hp += fr.x
+		spec.meal_regen_hp_pct += fr.y
 	return spec
 
 
@@ -1348,6 +1356,16 @@ func stamp_enemy_hp() -> void:
 			EnemyKit.stamp_hp(n.content, k)
 
 
+## 456（作者 12-06 卡片 A）：保险箱节点类型删了（托付在撤离点上）—— 老档图上的保险箱点读进来改成岔路，托付出去的东西照旧算带出
+static func _drop_safe_nodes(graph: MapGraph) -> void:
+	if graph == null:
+		return
+	for id in graph.node_ids():
+		var n := graph.get_node(id)
+		if String(n.type) == "safe":
+			n.type = &"junction"
+
+
 ## 456：资源点能不能自己选（出征那一刻）
 func set_resource_pick(on: bool) -> void:
 	resource_pick = on
@@ -1755,6 +1773,7 @@ static func from_dict(
 	s.sets = p_sets
 	s._resolve_rules()
 	s.map = MapGraph.from_dict(d.get("map", {}))
+	_drop_safe_nodes(s.map)     # 456：保险箱点删了，老档里的改成岔路
 	if int(d.get("battle_scale", 0)) < BATTLE_SCALE:
 		_rescale_battle_numbers(s.map)
 	_reserve_shop_uids(s.map)     # 290：开过的店，棋盘上的道具存在节点里 —— 之后新建的 uid 别和它们撞号

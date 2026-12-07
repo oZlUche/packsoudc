@@ -20,6 +20,44 @@
       "deep_mult": 3.0,
       "hard_mult": 1.2,
       "min_depth": 0.3
+    },
+    {
+      "item": "vegetable_soup",
+      "weight": 3.0
+    },
+    {
+      "item": "dried_fruit",
+      "weight": 3.0
+    },
+    {
+      "item": "ale",
+      "weight": 2.0
+    },
+    {
+      "item": "candied_fruit",
+      "weight": 1.5,
+      "deep_mult": 2.0
+    },
+    {
+      "item": "mead",
+      "weight": 1.5,
+      "deep_mult": 2.0
+    },
+    {
+      "item": "meat_stew",
+      "weight": 1.5,
+      "deep_mult": 2.0
+    },
+    {
+      "item": "fruit_wine",
+      "deep_mult": 3.0,
+      "min_depth": 0.3
+    },
+    {
+      "item": "strong_spirits",
+      "weight": 0.5,
+      "deep_mult": 3.0,
+      "min_depth": 0.5
     }
   ]
 }

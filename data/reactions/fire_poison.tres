@@ -61,7 +61,7 @@ display_name = "爆燃"
 display_names = {
 "en": "Combustion"
 }
-description = "按反应的层数造成一下火焰伤害，再叠一半层数（向下取整）的【灼伤】。"
+description = "按反应的层数造成一次火焰伤害，再施加一半层数（向下取整）的【灼伤】。"
 descriptions = {
 "en": "Deals one burst of Fire damage based on the reaction stacks, then applies half that many stacks of Burn (rounded down)."
 }

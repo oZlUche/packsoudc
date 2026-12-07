@@ -45,7 +45,7 @@ static func run_sacrifice_and_smite(t: TestCase) -> void:
 		Support.cleanup("188b")
 		return
 	t.eq(hp_perk.altar_options(), [AltarSacrificeHpPerk.FAITH, AltarSacrificeHpPerk.BUFF] as Array[StringName], "两个选项")
-	t.check(hp_perk.altar_option_label(AltarSacrificeHpPerk.FAITH).contains("经验值 +20") and hp_perk.altar_option_label(AltarSacrificeHpPerk.BUFF).contains("造成伤害 +5%、急速 +5%"), "选项写清楚换什么")
+	t.check(hp_perk.altar_option_label(AltarSacrificeHpPerk.FAITH).contains("经验值 +20") and hp_perk.altar_option_label(AltarSacrificeHpPerk.BUFF).contains("造成的伤害 +5%、急速 +5%"), "选项写清楚换什么")
 	var p0 := run.faith_power.points_of(&"brute")
 	hp_perk.altar_apply(run, null, AltarSacrificeHpPerk.FAITH)
 	t.eq(run.faith_power.points_of(&"brute"), p0 + 20, "换经验值 +20")

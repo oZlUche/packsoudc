@@ -1,0 +1,28 @@
+{
+  "id": "roast_meat_1",
+  "display_name": "烤肉排",
+  "display_names": {
+    "en": "Roast Chop"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "tags": [
+    "food",
+    "nature",
+    "no_random_source"
+  ],
+  "material": "flesh",
+  "combat": {
+    "base_stats": {
+      "max_hp": 30,
+      "max_stamina": 70
+    }
+  },
+  "eat_steps": 7
+}
