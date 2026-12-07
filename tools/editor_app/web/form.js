@@ -2,7 +2,9 @@
 // 加一种条件 / 后果 / 效果，游戏里登记一行，这里的「添加」列表和表单自动多一项，不用改这个文件。
 //
 // renderForm(schema, cls, obj, onChange, opts) → 元素。obj 是 JSON 里的那个对象，原地改；改完叫 onChange()。
-// 和导出器一样：等于默认值的字段从 JSON 里拿掉。opts.notes = {字段名: [每一项的说明]}（后果 / 条件那一行灰字）
+// 和导出器一样：等于默认值的字段从 JSON 里拿掉。opts.notes = {字段名: [每一项的说明]}（后果 / 条件那一行灰字）；
+// opts.fields = 只画这几个字段（分段用）；opts.custom = {字段名: (f, obj, set) => 控件}（这一层的某个字段换成页面自己的控件）。
+// 库里现成的规则构件 / 增益（schema.lib）在 JSON 里只写引用（"@id" / id）：卡片上写「来自库」，可以「断开」改成这件自己的一份
 import { h, ICONS, pick } from "./app.js";
 
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
@@ -14,6 +16,26 @@ export function kindOf(schema, base, obj) {
   if (!isObj(obj)) return [null, null];
   const e = list.find((x) => x.type && x.type === obj.type) || (list.length === 1 && !list[0].type ? list[0] : null);
   return [e, e ? e.cls : null];
+}
+
+// 和导出器一样：等于默认值的字段不写 —— 按字段表比，不按「是不是空」比（DealDamage.damage_stat 默认是 damage，写 "" 是「只用固定值」，不能当空的扔掉）。
+// 字段表里没有的键（type、页面上专门改的 id / shape 这些）原样留着
+export function canon(schema, cls, o) {
+  const entry = schema.classes[cls];
+  if (!entry || !isObj(o)) return o;
+  const out = {};
+  for (const [k, v] of Object.entries(o)) {
+    if (v === undefined) continue;
+    const f = entry.fields.find((x) => x.name === k);
+    if (!f) { out[k] = v; continue; }
+    let val = v;
+    const sub = (x) => { if (!isObj(x)) return x; const [, c] = kindOf(schema, f.base, x); return c ? canon(schema, c, x) : x; };
+    if (f.kind === "obj") val = sub(v);
+    else if (f.kind === "objs" && Array.isArray(v)) val = v.map(sub);
+    if (same(val, f.default)) continue;
+    out[k] = val;
+  }
+  return out;
 }
 
 // 字段现在的值（JSON 里没写 = 默认）
@@ -41,7 +63,8 @@ export function renderForm(schema, cls, obj, onChange, opts = {}) {
   const entry = schema.classes[cls];
   const box = h("div", { class: "form" });
   if (!entry) { box.append(h("div", { class: "hint" }, `（不认得的类型 ${cls}）`)); return box; }
-  const shownNow = () => entry.fields.filter((f) => visible(entry, obj, f)).map((f) => f.name).join(",");
+  const fields = opts.fields ? entry.fields.filter((f) => opts.fields.includes(f.name)) : entry.fields;
+  const shownNow = () => fields.filter((f) => visible(entry, obj, f)).map((f) => f.name).join(",");
   let shown = shownNow();
   // 改了某个字段：有别的字段因此藏起来就拿掉它的值（JSON 里不留看不见的旧值）；显示的字段变了才整块重画（不然打字时焦点会丢）
   const changed = () => {
@@ -49,14 +72,19 @@ export function renderForm(schema, cls, obj, onChange, opts = {}) {
     onChange();
     if (entry.when && shownNow() !== shown) { shown = shownNow(); box.replaceWith(renderForm(schema, cls, obj, onChange, opts)); }
   };
-  for (const f of entry.fields) {
+  for (const f of fields) {
     if (!visible(entry, obj, f)) continue;
-    const row = fieldRow(schema, f, obj, changed, opts);
+    const custom = opts.custom && opts.custom[f.name];
+    const row = custom ? line(f, custom(f, obj, (x) => put(obj, f, x, changed))) : fieldRow(schema, f, obj, changed, opts);
     if (row) box.append(row);
   }
-  if (!entry.fields.length) box.append(h("div", { class: "hint" }, "（没有要填的）"));
+  if (!fields.length) box.append(h("div", { class: "hint" }, "（没有要填的）"));
   return box;
 }
+
+// 库里的那一件（按引用找）
+const libOf = (schema, base, ref) => (schema.lib && schema.lib[base] || []).find((r) => r.ref === ref) || null;
+const clone = (o) => JSON.parse(JSON.stringify(o));
 
 function labelEl(f) { return h("label", { title: f.tip || f.name }, f.label || f.name); }
 const line = (f, ...ctl) => h("div", { class: "frow" }, labelEl(f), h("div", { class: "ctl" }, ...ctl));
@@ -207,12 +235,32 @@ function listRow(schema, f, obj, changed) {
   return line(f, el);
 }
 
-// 选一种类型（只有一种就直接用它）
+// 选一种类型（只有一种、库里也没有现成的就直接用它）；库里现成的排在后面，名字前写「库：」，选了返回 {ref}
 async function chooseType(schema, base, title) {
   const list = schema.bases[base] || [];
-  if (list.length === 1) return list[0];
-  const id = await pick(title, list.map((e) => ({ id: e.type || e.cls, name: e.label, sub: e.type || e.cls })));
-  return list.find((e) => (e.type || e.cls) === id) || null;
+  const lib = (schema.lib && schema.lib[base]) || [];
+  if (list.length === 1 && !lib.length) return list[0];
+  const rows = [...list.map((e) => ({ id: "t:" + (e.type || e.cls), name: (lib.length ? "新建：" : "") + e.label, sub: e.type || e.cls })),
+    ...lib.map((r) => ({ id: "r:" + r.ref, name: "库：" + r.label, sub: r.ref }))];
+  const id = await pick(title, rows);
+  if (!id) return null;
+  if (id.startsWith("r:")) return { ref: id.slice(2) };
+  return list.find((e) => "t:" + (e.type || e.cls) === id) || null;
+}
+
+const sub = (opts) => ({ ...opts, notes: null, fields: null, custom: null });
+
+// 引用库里现成的一件：只读的一张卡（名字、说明），「断开」= 复制一份进这件道具、之后自己改
+function libCard(schema, base, ref, note, unlink, extra = []) {
+  const r = libOf(schema, base, ref);
+  const card = h("div", { class: "card lib" }, h("div", { class: "card-head" },
+    h("span", { class: "card-title", title: ref }, r ? "来自库：" + r.label : "库里没有：" + ref),
+    h("span", { class: "space" }),
+    r ? h("button", { class: "btn small", type: "button", title: "复制一份进这件道具，之后改它不影响库里那一件", onclick: unlink }, "断开") : null,
+    ...extra));
+  if (note) card.append(h("div", { class: "card-note" }, note));
+  else if (r && r.help && r.help !== r.label) card.append(h("div", { class: "card-note" }, r.help));
+  return card;
 }
 const fresh = (e) => (e.type ? { type: e.type } : {});
 
@@ -224,23 +272,25 @@ function objsBlock(schema, f, obj, changed, opts) {
   const commit = () => { put(obj, f, arr.length ? arr : undefined, changed); };
   const draw = () => {
     const cards = arr.map((item, i) => {
+      const moves = [
+        h("button", { class: "btn small icon", type: "button", title: "往前挪", html: ICONS.up, onclick: () => { if (i > 0) { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; commit(); draw(); } } }),
+        h("button", { class: "btn small icon", type: "button", title: "往后挪", html: ICONS.down, onclick: () => { if (i < arr.length - 1) { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; commit(); draw(); } } }),
+        h("button", { class: "btn small icon", type: "button", title: "删掉这一项", html: ICONS.trash, onclick: () => { arr.splice(i, 1); commit(); draw(); } })];
+      if (typeof item === "string") return libCard(schema, f.base, item, notes[i], () => { arr[i] = clone(libOf(schema, f.base, item).data); commit(); draw(); }, moves);
       const [e, cls] = kindOf(schema, f.base, item);
       const head = h("div", { class: "card-head" },
         h("span", { class: "card-title", title: e ? e.help : "" }, e ? e.label : (isObj(item) ? item.type || "？" : String(item))),
-        h("span", { class: "space" }),
-        h("button", { class: "btn small icon", type: "button", title: "往前挪", html: ICONS.up, onclick: () => { if (i > 0) { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; commit(); draw(); } } }),
-        h("button", { class: "btn small icon", type: "button", title: "往后挪", html: ICONS.down, onclick: () => { if (i < arr.length - 1) { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; commit(); draw(); } } }),
-        h("button", { class: "btn small icon", type: "button", title: "删掉这一项", html: ICONS.trash, onclick: () => { arr.splice(i, 1); commit(); draw(); } }));
+        h("span", { class: "space" }), ...moves);
       const card = h("div", { class: "card" }, head);
       if (notes[i]) card.append(h("div", { class: "card-note" }, notes[i]));
-      if (cls) card.append(renderForm(schema, cls, item, () => { commit(); }, { ...opts, notes: null }));
+      if (cls) card.append(renderForm(schema, cls, item, () => { commit(); }, sub(opts)));
       else card.append(h("div", { class: "hint" }, "（这一项界面里改不了：" + JSON.stringify(item) + "）"));
       return card;
     });
     const add = h("button", { class: "btn small add", type: "button", onclick: async () => {
       const e = await chooseType(schema, f.base, "添加：" + (f.label || f.name));
       if (!e) return;
-      arr.push(fresh(e));
+      arr.push(e.ref ? e.ref : fresh(e));
       if (!Array.isArray(obj[f.name])) obj[f.name] = arr;
       commit(); draw();
     } }, "＋ 添加" + (f.label || ""));
@@ -253,15 +303,22 @@ function objsBlock(schema, f, obj, changed, opts) {
 // 单个对象字段：没有 = 一个「设置」按钮；有 = 一张卡片（可换类型、可去掉）
 function objBlock(schema, f, obj, changed, opts) {
   const box = h("div", { class: "objs" });
+  const choose = async () => {
+    const e = await chooseType(schema, f.base, "设置：" + (f.label || f.name));
+    if (e) { obj[f.name] = e.ref ? e.ref : fresh(e); changed(); draw(); }
+  };
   const draw = () => {
     const item = obj[f.name];
+    if (typeof item === "string") {
+      box.replaceChildren(h("div", { class: "objs-head", title: f.tip || "" }, f.label || f.name),
+        libCard(schema, f.base, item, null, () => { obj[f.name] = clone(libOf(schema, f.base, item).data); changed(); draw(); }, [
+          h("button", { class: "btn small", type: "button", onclick: choose }, "换…"),
+          h("button", { class: "btn small icon", type: "button", title: "去掉", html: ICONS.trash, onclick: () => { delete obj[f.name]; changed(); draw(); } })]));
+      return;
+    }
     if (!isObj(item)) {
       box.replaceChildren(h("div", { class: "objs-head", title: f.tip || "" }, f.label || f.name),
-        typeof item === "string" ? h("div", { class: "hint" }, "引用：" + item) : null,
-        h("button", { class: "btn small add", type: "button", onclick: async () => {
-          const e = await chooseType(schema, f.base, "设置：" + (f.label || f.name));
-          if (e) { obj[f.name] = fresh(e); changed(); draw(); }
-        } }, item ? "换成新建的…" : "＋ 设置"));
+        h("button", { class: "btn small add", type: "button", onclick: choose }, "＋ 设置"));
       return;
     }
     const [e, cls] = kindOf(schema, f.base, item);
@@ -269,7 +326,7 @@ function objBlock(schema, f, obj, changed, opts) {
       h("span", { class: "card-title", title: e ? e.help : "" }, (f.label || f.name) + "：" + (e ? e.label : item.type || "？")),
       h("span", { class: "space" }),
       h("button", { class: "btn small icon", type: "button", title: "去掉", html: ICONS.trash, onclick: () => { delete obj[f.name]; changed(); draw(); } })));
-    if (cls) card.append(renderForm(schema, cls, item, changed, { ...opts, notes: null }));
+    if (cls) card.append(renderForm(schema, cls, item, changed, sub(opts)));
     box.replaceChildren(card);
   };
   draw();

@@ -7,6 +7,7 @@ const HttpServer := preload("res://tools/editor_app/http_server.gd")
 const API_SCRIPTS := {
 	"codex": "res://tools/editor_app/codex_api.gd",
 	"events": "res://tools/editor_app/events_api.gd",
+	"items": "res://tools/editor_app/items_api.gd",
 }
 const WEB_DIR := "res://tools/editor_app/web/"
 ## 启动脚本读它找端口和 token（.godot/ 不进仓库）
@@ -158,6 +159,13 @@ func _api_for(api_name: String) -> Object:
 	return _apis.get(api_name, null)
 
 
+## 道具存了 / 删了：别的接口读过的道具库作废，下次用到时重建
+func forget_others(keep: String) -> void:
+	for k in _apis.keys():
+		if k != keep:
+			_apis.erase(k)
+
+
 func _sync(message: String) -> Dictionary:
 	if importing():
 		OS.delay_msec(100)
@@ -176,7 +184,7 @@ func _sync(message: String) -> Dictionary:
 
 
 static func reply(data: Variant, status: int = 200) -> Dictionary:
-	return {"status": status, "type": TYPES["json"], "body": JSON.stringify(data).to_utf8_buffer()}
+	return {"status": status, "type": TYPES["json"], "body": JSON.stringify(data, "", false).to_utf8_buffer()}     # 不排键：JSON 里字典的先后要原样回到盘上
 
 
 static func _file(res_path: String) -> Dictionary:

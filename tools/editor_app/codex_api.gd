@@ -41,7 +41,7 @@ func handle(_method: String, route: String, data: Dictionary) -> Variant:
 
 
 func _reply(d: Dictionary) -> Dictionary:
-	return {"status": 200, "type": "application/json; charset=utf-8", "body": JSON.stringify(d).to_utf8_buffer()}
+	return {"status": 200, "type": "application/json; charset=utf-8", "body": JSON.stringify(d, "", false).to_utf8_buffer()}     # 不排键：字典的先后原样回到盘上
 
 
 #region 读

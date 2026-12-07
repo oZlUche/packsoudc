@@ -6,6 +6,7 @@
 ## - `classes[类名] = {label, help, fields: [字段…], when: {字段: {别的字段: [允许的值]}}}`
 ## - `bases[声明的类] = [{type, cls, label, help}]`：这个位置能放哪些具体类型；`type` 非空 = JSON 里要写 `"type"`
 ## - `keysets[名] = [[键, 显示名]…]`：属性键、标签、buff、伤害类型、轴、道具、事件……下拉用
+## - `lib[声明的类] = [{ref, label, help, data}]`：库里现成的（146 规则构件写 `"@id"`、增益写 id），JSON 里就写 `ref`；`data` = 断开引用时复制出来的那一份
 ##
 ## 字段：`{name, label, tip, kind, default, …}`，kind 是 bool / int / float / enum / senum / string / text / key / pair / dict / list / objs / obj。
 ## 值一律是 JSON 里的写法（枚举写名字、格子写 [x, y]），网页直接改 JSON，存盘前后台再走导入器校验、导出器写成规范格式
@@ -21,11 +22,13 @@ const ID_FIELDS := {
 	"event": "event", "next_event": "event", "NextEventRandom.events": "event",
 	"GrantMapBuff.buff": "map_buff", "HasMapBuff.buff": "map_buff", "RemoveMapBuff.buff": "map_buff",
 	"node_type": "node_type", "types": "node_type", "node_types": "node_type",
+	"ItemDef.blessed_of": "item",
 }
 
 var classes := {}
 var bases := {}
 var keysets := {}
+var lib := {}
 ## 由页面上专门的控件编辑、表单里跳过的字段：`类名 -> [字段]`
 var skip := {}
 ## 额外的键表来源：`名 -> Callable() -> [[键, 显示名]…]`（道具、事件这类要读数据库的，由调用方给）
@@ -36,7 +39,7 @@ func collect(root: StringName) -> Dictionary:
 	var inst := ContentSchema.make(root, root)
 	if inst != null:
 		_walk(root, inst)
-	return {"root": String(root), "classes": classes, "bases": bases, "keysets": keysets, "skip": skip}
+	return {"root": String(root), "classes": classes, "bases": bases, "keysets": keysets, "lib": lib, "skip": skip}
 
 
 func _walk(cls: StringName, inst: Object) -> void:
@@ -89,6 +92,25 @@ func _walk_base(declared: StringName) -> void:
 			continue
 		list.append({"type": String(t) if abstract else "", "cls": String(cls), "label": FieldText.type_label(t), "help": FieldText.type_help(inst)})
 		_walk(cls, inst)
+	_library(declared)
+
+
+## 库里现成的东西（规则构件、增益）：这个位置可以直接引用
+func _library(declared: StringName) -> void:
+	var rows: Array = []
+	var abstract := ContentSchema.ABSTRACT_ROOTS.has(declared)
+	if RulePartDef.SLOTS.values().has(declared):
+		for def in ContentLibrary.parts_for(declared):
+			var src := def.part()
+			if src != null:
+				rows.append({"ref": "@" + String(def.id), "label": PropertyFormScript.part_label(def), "help": def.preview(), "data": ContentExporter.dump(src, abstract)})
+	elif declared == &"BuffDef":
+		for id in PropertyFormScript.known_buff_ids():
+			var b: BuffDef = ContentLibrary.buffs().get(StringName(id), null)
+			if b != null:
+				rows.append({"ref": id, "label": PropertyFormScript.buff_id_label(id), "help": "", "data": ContentExporter.dump(b, abstract)})
+	if not rows.is_empty():
+		lib[String(declared)] = rows
 
 
 func _field(inst: Object, prop: Dictionary) -> Dictionary:

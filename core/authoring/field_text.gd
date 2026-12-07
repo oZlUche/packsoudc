@@ -149,6 +149,15 @@ const ENUM_LABELS := {
 	"kind": "类别", "element": "属性", "source": "本源", "affiliation": "归属", "internal": "内部",     # 171 / 250：标签大类
 	"metal": "金属", "wood": "木", "leather": "皮革", "cloth": "织物", "bone": "骨", "stone": "石", "gem": "晶体", "clay": "陶", "flesh": "血肉", "herb": "草药",     # 250：材质
 	"blade": "刀剑", "hammer": "斧锤", "bow": "弓", "staff": "法杖", "shield": "盾", "armor": "护甲",     # 251 补充一：铁匠铺配方的大类
+	# 468：独立道具编辑器里还显示成英文字段名的
+	"bag_wear_free": "里面晶石不耗耐久", "bag_value_mult": "包内卖价倍率", "bag_weight_mult": "包内负重倍率",
+	"eat_trait": "器官特性", "eat_steps": "吃下后持续步数", "eat_axes": "吃下后带的轴层数",
+	"wild": "魔兽持有时的战斗", "wild_applies": "魔兽持有时打中后施加", "enchant": "预置附魔",
+	"free_when_loaded": "装着东西时不付消耗", "grant_filter_all": "只给（全要带上的标签）", "load_cells": "装载格", "load_filter": "能装上来的",
+	"power_mult": "威力系数", "penetration": "穿透（跳过护甲）", "hp_percent": "生命百分比", "source_uids": "来源实例（制作内容用不上）", "broken_into": "归零换成",
+	"BuffDef.system": "系统效果（不可解除）", "ChargeCost.n": "次数", "ExtraRolls.rolls": "多抽几次", "FaithBonus.notes": "补充一句", "GodCard.values": "数值表",
+	"EnchantDef.rate": "时机稀有度", "EnchantDef.tier": "效果稀有度", "EnchantDef.magnitude": "数值", "ModifyDamage.cancel": "完全取消这一次",
+	"OnAxisAtLeast.layer": "谁身上", "ScoutRange.range": "范围", "ShiftAxis.delta": "层数（带符号）",
 }
 
 ## 类名 → 中文
@@ -164,6 +173,7 @@ const CLASS_LABELS := {
 	"ChestRules": "宝箱规则", "ChestSkinDef": "宝箱皮肤",     # 154
 	"BeltSkillDef": "随身技能", "BeltStock": "随身那一排的一种",     # 160 补一
 	"FixedItem": "随身之物",     # 255
+	"ElementApply": "施加元素", "EnchantDef": "附魔",     # 468
 }
 
 ## 脚本路径 → {字段名 → 说明}；"" 键 = 类的说明

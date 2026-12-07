@@ -1,0 +1,112 @@
+/* 468：道具编辑器的版面 —— 中间是游戏里看到的样子：包里的格子和道具图（形状、增益格、受益格就在上面画）、悬浮说明（同一套贴图、字体、配色）、战斗力 */
+@font-face { font-family: "TipSerif"; src: url("/res/assets/fonts/serif_regular.otf"); font-weight: 400; }
+@font-face { font-family: "TipSerif"; src: url("/res/assets/fonts/serif_bold.otf"); font-weight: 700; }
+.main { --left-w: 300px; --right-w: 430px; }
+
+/* 左栏 */
+.side-head { display: flex; flex-direction: column; gap: 8px; }
+.groups { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; }
+.groups button { border: 0; background: var(--surface); padding: 6px 0; font-size: 13px; white-space: nowrap; }
+.groups button + button { border-left: 1px solid var(--line-strong); }
+.groups button.on { background: var(--accent); color: #fff; }
+.groups button .n { font-size: 11px; opacity: .75; margin-left: 3px; }
+.tag-filter { width: 100%; }
+.tree .row { padding: 4px 10px 4px 26px; align-items: center; }
+.tree .row .thumb-art { width: 28px; height: 28px; flex: none; object-fit: contain; background: #2a2d33; border-radius: 3px; }
+.tree .row .thumb-art.none { display: inline-block; }
+.tree .row .name { font-weight: 600; }
+.tree .row .dot { top: 15px; }
+.side-foot .btn { flex: 1; padding: 0 6px; }
+
+/* 中间 */
+.canvas { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #2b2722; color: #e8e2d8; }
+.canvas-scroll { flex: 1; overflow: auto; padding: 22px 22px 60px; }
+.stage { display: grid; grid-template-columns: auto auto; grid-template-areas: "shape tip" "power tip"; gap: 18px 26px; justify-content: center; align-items: start; }
+.pane { background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.07); border-radius: 8px; padding: 12px 14px 14px; }
+.shape-pane { grid-area: shape; min-width: 480px; }
+.tip-pane { grid-area: tip; background: none; border: 0; padding: 0; }
+.power-pane { grid-area: power; max-width: 520px; }
+.pane-title { font-size: 12px; color: #b9b0a3; margin: 0 0 8px 2px; }
+.pane-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.pane-head .space { flex: 1; }
+.pane-head .check { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #d6cfc4; white-space: nowrap; }
+.pane-head .tb-select { background: #3a352f; color: #eee; border-color: #57504a; }
+.layers { height: 32px; border-color: #57504a; flex: 1 1 100%; display: flex; }
+.layers button { flex: 1; }
+.layers button { background: #3a352f; color: #e8e2d8; padding: 0 12px; white-space: nowrap; }
+.layers button + button { border-left-color: #57504a; }
+.layers button.on { background: #0f6cbd; color: #fff; }
+.layers button .sw { width: 18px; height: 18px; margin-right: 5px; vertical-align: -4px; }
+.grid-wrap { display: flex; justify-content: center; padding: 4px 0; }
+.grid-info { font-size: 13px; color: #d6cfc4; margin-top: 10px; }
+.grid-hint { font-size: 12px; color: #9a9184; margin-top: 4px; }
+
+/* 形状画板：同游戏的包，格子是暗底细线；包围盒里亮一档；道具图按游戏里的大小叠在占格上 */
+.shape-grid { position: relative; user-select: none; background: var(--sg-pad, #171a20); }
+.sg-cell { position: absolute; width: var(--cell); height: var(--cell); background: #171a20; box-shadow: inset 0 0 0 1px #2a2f38; cursor: crosshair; }
+.sg-cell.box { background: #101216; box-shadow: inset 0 0 0 1px #343a45; }
+.sg-cell.on { background: #59606c; box-shadow: inset 0 0 0 1px #7c8494; }
+.sg-cell.origin::before { content: ""; position: absolute; left: 0; top: 0; width: 30%; height: 30%; border-left: 2px solid var(--receive); border-top: 2px solid var(--receive); pointer-events: none; z-index: 3; }
+.sg-cell.hover { box-shadow: inset 0 0 0 2px #dfe3ea; z-index: 2; }
+.sg-mark { position: absolute; z-index: 3; pointer-events: none; }
+.sg-art { position: absolute; pointer-events: none; z-index: 1; image-rendering: auto; }
+.sg-art.dim { opacity: .55; }
+
+/* 悬浮说明：照游戏的道具悬浮窗 —— 石板九宫格打底、里面一块稳定的深底、外面按稀有度换的花边框（平铺）；字是思源宋体，配色是深底那一版 */
+.tip { position: relative; font-family: "TipSerif", "Noto Serif SC", "Songti SC", "SimSun", serif; color: #f2eee6; line-height: 1.42;
+  padding: var(--tip-pad, 14px); width: calc(var(--tip-w, 405px) + 2 * var(--tip-pad, 14px)); }
+.tip::before { content: ""; position: absolute; inset: 0; border: calc(var(--stone-slice, 10) * 1px) solid transparent;
+  border-image: var(--tip-stone) var(--stone-slice, 10) fill / calc(var(--stone-slice, 10) * 1px); pointer-events: none; }
+.tip > .fill { position: absolute; inset: var(--fill-inset, 4px); background: var(--tip-fill, #171a20); }
+.tip.framed::after { content: ""; position: absolute; inset: 1px; border: 14px solid transparent; border-image: var(--tip-frame) 14 / 14px round; pointer-events: none; z-index: 1; }
+.tip .col { display: flex; flex-direction: column; gap: var(--tip-gap, 6px); font-size: var(--tip-size, 16px); position: relative; z-index: 2; }
+.tip .sep { height: 1px; background: var(--tip-line); }
+.tip .dash { display: flex; align-items: center; gap: 6px; }
+.tip .dash .l { flex: 1; height: 0; border-top: 1px dashed var(--tip-line); }
+.tip .dashline { height: 0; border-top: 1px dashed var(--tip-line); margin: 1px 0; }
+.tip .foot { display: flex; align-items: center; gap: 8px; }
+.tip .foot .set { margin-left: auto; font-size: 12px; color: var(--tip-dim); }
+.tip .empty { color: var(--tip-dim); font-size: 14px; padding: 10px 2px; }
+.bb-img { vertical-align: middle; }
+.bb-table { display: grid; column-gap: 0; row-gap: 4px; align-items: center; }
+.bb-cell { min-width: 0; }
+.bb-spacer { display: block; height: 0; max-width: 100%; }
+.bb-outline { -webkit-text-stroke: var(--ol, 2px) var(--olc, #000); paint-order: stroke fill; }
+.bb-term { cursor: help; }
+.bb-hint { cursor: help; border-bottom: 1px dotted rgba(255,255,255,.35); }
+
+/* 战斗力 */
+.power-pane .p-head { font-size: 15px; font-weight: 600; color: #f0ebe3; }
+.power-pane .p-body { font-size: 13px; line-height: 1.6; color: #d6cfc4; margin: 6px 0 8px; }
+.power-pane .p-foot { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #f3c969; }
+.power-pane .p-foot .space { flex: 1; }
+.power-pane .btn { background: #3a352f; color: #eee; border-color: #57504a; }
+.power-pane .btn:hover { background: #4a443c; }
+.power-pane .btn[disabled] { opacity: .45; pointer-events: none; }
+.paper-note { max-width: 960px; margin: 14px auto 0; color: #a69d90; font-size: 12px; text-align: center; }
+
+/* 右栏 */
+.tabs { display: flex; gap: 2px; padding: 10px 12px 0; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--chrome); z-index: 2; }
+.tabs button { border: 0; background: none; padding: 8px 12px 9px; border-bottom: 2px solid transparent; color: var(--text2); cursor: default; }
+.tabs button.on { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+.sec { border-top: 1px solid var(--line); }
+.sec:first-of-type { border-top: 0; }
+.sec-head { display: flex; align-items: center; gap: 8px; padding: 10px 2px; cursor: default; user-select: none; font-weight: 600; font-size: 13px; color: var(--text); }
+.sec-head:hover { color: var(--accent); }
+.sec-head .chev { width: 10px; transition: transform .12s; }
+.sec.closed .sec-head .chev { transform: rotate(-90deg); }
+.sec-head .sum { font-weight: 400; color: var(--text3); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.sec-body { padding: 0 0 14px; }
+.sec.closed .sec-body { display: none; }
+.props .idrow { display: grid; grid-template-columns: 92px 1fr; gap: 8px; align-items: center; }
+.props .idrow label { color: var(--text2); font-size: 13px; text-align: right; }
+.props .idrow input { font-family: Consolas, "Cascadia Mono", monospace; }
+.json-box { display: flex; flex-direction: column; gap: 8px; }
+.json-box textarea { width: 100%; height: calc(100vh - 260px); font: 12px/1.45 Consolas, "Cascadia Mono", monospace; resize: none; }
+.json-box textarea.bad { border-color: var(--danger); }
+.card.lib { background: #f4f8fd; border-color: #cfe0f3; }
+.card.lib .card-title { color: #0f548c; font-weight: 600; }
+.refs { font-size: 12px; max-height: 240px; overflow: auto; border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; font-family: Consolas, monospace; }
+.auto-num { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.auto-num input { width: 110px; flex: none; }
+.auto-num .auto { color: var(--text3); font-size: 12px; white-space: nowrap; }

@@ -3,7 +3,7 @@
 import { api, startSession, h, ICONS, tbButton, tbSep, tbSpace, menubar, confirmBox, pick, toast, popover, chooseImages, readDataUrl } from "./app.js";
 import { textToHtml, htmlToText, itemChip, visibleLength } from "./format.js";
 import { RichText, colorItems, colorMenu } from "./richtext.js";
-import { renderForm } from "./form.js";
+import { renderForm, canon } from "./form.js";
 
 const $ = (id) => document.getElementById(id);
 const S = {
@@ -26,16 +26,14 @@ const titleOf = (e, lang = "zh") => (lang === "zh" ? e.title : e.titles?.[lang])
 const textOf = (e, lang = "zh") => (lang === "zh" ? e.text : e.texts?.[lang]) || "";
 const labelOf = (o, lang = "zh") => (lang === "zh" ? o.label : o.labels?.[lang]) || "";
 
-// 和导出器一样：默认值不写（比较「改没改」、发给后台都用它）
-function norm(o) {
-  if (Array.isArray(o)) return o.map(norm);
-  if (!o || typeof o !== "object") return o;
+// 和导出器一样：默认值不写（比较「改没改」、发给后台都用它）。事件自己的字段默认都是空的；选项按字段表比（空字符串不一定是默认）
+function norm(e) {
   const out = {};
-  for (const [k, v] of Object.entries(o)) {
+  for (const [k, v] of Object.entries(e || {})) {
     if (v === "" || v === null || v === undefined) continue;
-    if (Array.isArray(v) && v.length === 0) continue;
-    if (typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 0) continue;
-    out[k] = norm(v);
+    if (Array.isArray(v) && !v.length) continue;
+    if (typeof v === "object" && !Array.isArray(v) && !Object.keys(v).length) continue;
+    out[k] = k === "options" && Array.isArray(v) ? v.map((o) => canon(S.schema, "EventOption", o)) : v;
   }
   return out;
 }
