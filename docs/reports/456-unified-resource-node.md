@@ -93,3 +93,14 @@
 - 撤离点上的【托付】（报告 287）不动：托付屏就是原来的保险箱屏，`SafeModule` 照旧。
 - 老局内存档图上的保险箱点：读进来改成岔路（`RunState._drop_safe_nodes`），托付出去的东西照旧算带出。
 - 删完图例 12 种（资源点合并后 13 种 → 12 种）；剩下两条候选（「未知」并进「事件」、普通搜索并进资源点）没动。
+
+## 六、删掉出征倾向的代码（作者 12-07：「出征倾向这个删掉」）
+
+v11.32 起出征第 3 屏已经不给倾向，这次把留下的代码一起删了：
+
+- `MaterialBias`（×3 重分权重、多 2 处资源点、对口多 1 件）、`BiasTag` 小签、第 3 屏「材料倾向」那一列、`GameFlow.bias_options / bias_dirs / bias_offers / bias_allowed / material_kinds`、`GameFlow.begin` 的 `bias` 参数；
+- 地图生成的 `extra_material_nodes / add_material_nodes / _place_lean_extras`，`RareNodes.roll` 的 `bonus`，`MapSource.resolve` 的 `extra_nodes`；
+- `RunState.material_bias`（不再存，老档里有就忽略）、`SearchSession` 的 `bias_*`、配对试验工具 `material_bias_trial`；
+- 大地之神【发掘】原来按出征倾向只出那一系，现在就是普通搜索（v11.32 起本来就没有倾向，行为不变）。
+
+留着的：地图协会的「倾向」解锁（《把路画回来》），开了 = 资源点上自己选搜哪一种（`RunState.resource_pick`）。

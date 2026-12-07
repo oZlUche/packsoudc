@@ -159,7 +159,6 @@ const PAGE_TITLES: Array[String] = ["setup.page_1", "setup.page_2", "setup.page_
 const PAGE_MAP := 2
 ## 出生点悬浮窗 §2（作者 11-28）：「出发」上面那行原因的颜色（深黄铜）
 const WHY_COLOR := Color("6d4a1c")
-## 383：上回选的材料倾向（[constant MaterialBias.ORDER] 里第几个 + 1；0 = 没记）
 ## 383：第一屏的三条折叠横条（id → [FoldBar]）与它们所在的那一列
 const BAR_CHARACTER := &"character"
 const BAR_MEAL := &"meal"
@@ -175,20 +174,10 @@ var _faith_panel = null
 var _belt_row: HBoxContainer = null
 const PantheonPanelScript := preload("res://ui/game/pantheon_panel.gd")
 const HEAD_PORTRAIT := 56
-## 342 B3：这一局的材料倾向（[MaterialBias]），每次换图 / 重取种子都是无倾向
-## 作者 11-28：这一局给的几种（[method GameFlow.bias_offers]，同一个种子开局算出来一样）、挑了哪一种（空 = 都不选）
-var _bias_offers: Array[StringName] = []
-var _bias_pick: StringName = &""
-## 第三屏左列地图底下那一块「材料倾向」（作者 11-28 选 A：标题 + 黄铜线 + 2×2 小签 [BiasTag]）：方向（不选 = 空串）→ 签
-var _bias_box: VBoxContainer = null
-var _bias_grid: GridContainer = null
-var _bias_btns: Dictionary = {}
-## 停在一张倾向签上时签右边那张小悬浮窗（「这一局搜索更容易出X」）
+## 左栏小悬浮窗（规模章、预设等停上去时摆在右边那张；456 前也给材料倾向签用，变量名沿用）
 var _bias_tip: PanelContainer = null
 var _bias_tip_label: Label = null
-const BIAS_TITLE_INK := Color("5a3d22")
 const BIAS_TIP_INK := Color("8a5a1c")
-const BIAS_GAP_TOP := 24
 ## 355 第二批：第四页「这一锅」那一块与收藏菜单的按钮
 var _meal_box: VBoxContainer = null
 var _meal_btns: Array[Button] = []
@@ -770,8 +759,7 @@ func _build_map_page() -> Control:
 	push.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	push.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	left.add_child(push)
-	_bias_box = _build_bias_box()     # 作者 11-28：这一局的三种材料倾向挑一种（样张 A）
-	left.add_child(_bias_box)
+	_build_side_tip()
 
 	_preview = MapPreview.new()
 	_preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1247,57 +1235,8 @@ func _hand_meal() -> void:
 			flow.meal_mode = GameFlow.MEAL_NONE if flow.canteen_open() else GameFlow.MEAL_POT
 
 
-## 作者 11-28：这一局的材料倾向 = 第三屏给的几种里挑的那一种（没挑、倾向没开 = 无倾向）
-func chosen_bias() -> StringName:
-	return _bias_pick if _bias_offers.has(_bias_pick) else MaterialBias.NONE
-
-
-## 这一局给的几种倾向（倾向没开、教程章 = 空）
-func bias_offers() -> Array[StringName]:
-	return _bias_offers
-
-
-## 挑倾向 [param dir]（[constant MaterialBias.NONE] = 都不选）；不在给的里面返回 false
-func choose_bias(dir: StringName) -> bool:
-	if dir != MaterialBias.NONE and not _bias_offers.has(dir):
-		return false
-	_bias_pick = dir
-	for k in _bias_btns:
-		(_bias_btns[k] as Button).set_pressed_no_signal(StringName(k) == _bias_pick)     # 再点选中的那张也还是它（一次只选一张）
-		(_bias_btns[k] as Button).queue_redraw()
-	return true
-
-
-func bias_buttons() -> Dictionary:
-	return _bias_btns
-
-
-## 「材料倾向」那一块：和地图列表隔开 [constant BIAS_GAP_TOP]，标题（粗体深棕）+ 一道往右渐淡的黄铜线 + 2×2 小签
-func _build_bias_box() -> VBoxContainer:
-	var box := _vbox(8)
-	box.name = "BiasPicker"
-	box.visible = false
-	var gap := Control.new()
-	gap.custom_minimum_size.y = BIAS_GAP_TOP - 8
-	box.add_child(gap)
-	var head := _vbox(4)
-	head.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	var title := UiTheme.make_label(UiText.t("bias.title"), 18, BIAS_TITLE_INK)
-	title.theme_type_variation = UiTheme.LABEL_BOLD
-	title.set_meta(&"exempt_bare_text", "ink")     # 226 守门：规格就是墨字写在纸上的小标题，下面一道黄铜线（作者 11-28 选 A）
-	head.add_child(title)
-	var line := Control.new()
-	line.custom_minimum_size.y = 2
-	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	line.draw.connect(func():
-		var w := line.size.x
-		var steps := 12
-		for i in steps:
-			line.draw_rect(Rect2(w * i / steps, 0, w / steps + 0.5, 2), Color(BiasTag.BRASS, 1.0 - 0.8 * float(i) / steps)))
-	head.add_child(line)
-	box.add_child(head)
-	_bias_grid = BiasTag.grid()
-	box.add_child(_bias_grid)
+## 左栏小悬浮窗（[method _show_side_tip]）：建一次，挂在屏上（top_level）
+func _build_side_tip() -> void:
 	_bias_tip = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_NODE_HINT, 14, 8, 14, 8)
 	_bias_tip.name = "BiasTip"
 	_bias_tip.top_level = true
@@ -1309,18 +1248,9 @@ func _build_bias_box() -> VBoxContainer:
 	_bias_tip_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bias_tip.add_child(_bias_tip_label)
 	add_child(_bias_tip)
-	return box
 
 
-## 停到 / 焦点到一张倾向签：签右边出小悬浮窗；无倾向不出
-func _show_bias_tip(tag: BiasTag) -> void:
-	if tag == null or tag.dir == MaterialBias.NONE:
-		hide_bias_tip()
-		return
-	_show_side_tip(tag, UiText.t("bias.spawn_line") % [MaterialBias.EXTRA_NODES, UiText.t("bias.dir_" + String(tag.dir))])
-
-
-## 左栏小悬浮窗（倾向签、规模章共用）：摆在 [param ctrl] 右边、竖着居中
+## 左栏小悬浮窗（规模章等共用）：摆在 [param ctrl] 右边、竖着居中
 func _show_side_tip(ctrl: Control, text: String) -> void:
 	if _bias_tip == null or ctrl == null or text == "" or not ctrl.is_visible_in_tree():
 		hide_bias_tip()
@@ -1355,35 +1285,6 @@ func bias_tip() -> PanelContainer:
 
 func bias_tip_text() -> String:
 	return _bias_tip_label.text if _bias_tip != null and _bias_tip.visible else ""
-
-
-## 换了图 / 种子：重算给的几种、挑的清回不选、重排那四张签
-func _sync_bias_offers(c: ChapterDef) -> void:
-	_bias_offers.clear()
-	if c != null and not c.auto_spawn:
-		_bias_offers = flow.bias_offers(c, run_seed)
-	_bias_pick = MaterialBias.NONE
-	_bias_btns.clear()
-	if _bias_box == null or _bias_grid == null:
-		return
-	hide_bias_tip()
-	UiTheme.clear_children(_bias_grid)
-	_bias_box.visible = not _bias_offers.is_empty()
-	if _bias_offers.is_empty():
-		return
-	var dirs: Array[StringName] = [MaterialBias.NONE]
-	dirs.append_array(_bias_offers)
-	for dir in dirs:
-		var d := dir
-		var tag := BiasTag.new(d, UiText.t("bias.dir_" + (String(d) if d != MaterialBias.NONE else "none")))
-		tag.set_pressed_no_signal(d == _bias_pick)
-		tag.pressed.connect(func(): choose_bias(d))
-		tag.mouse_entered.connect(func(): _show_bias_tip(tag))
-		tag.focus_entered.connect(func(): _show_bias_tip(tag))
-		tag.mouse_exited.connect(hide_bias_tip)
-		tag.focus_exited.connect(hide_bias_tip)
-		_bias_grid.add_child(tag)
-		_bias_btns[d] = tag
 
 
 ## 配道具页的随身技能圆槽（测试看）
@@ -1822,7 +1723,6 @@ func _sync_preview() -> void:
 	if c == null:
 		_preview.clear()
 		_forget_spawn()
-		_sync_bias_offers(null)
 		return
 	var animate := _animations_on()
 	var key := _graph_key(c, scale_id)
@@ -1834,7 +1734,6 @@ func _sync_preview() -> void:
 	_forget_spawn()
 	var g := preview_graph(c, scale_id)
 	_preview.set_entries(g if not c.auto_spawn else null)
-	_sync_bias_offers(c)     # 作者 11-28：和开局算出来的一样（同一个种子）
 
 
 func preview() -> MapPreview:
@@ -2548,7 +2447,7 @@ func _go_now() -> bool:
 	_record_carry()
 	_hand_meal()     # 383
 	var run := flow.begin(c, null, run_seed, [] as Array[int], ch, RunState.layout_of(board, _supply_uids), difficulty(), scale_id, carry_value(), spawn_id, carry_funds,
-			flow.preset_price(preset()), preset().ticket if preset() != null and preset().is_advanced() else &"", preset(), chosen_faith(), chosen_bias())
+			flow.preset_price(preset()), preset().ticket if preset() != null and preset().is_advanced() else &"", preset(), chosen_faith())
 	flow.map_reveal = {}
 	if run == null:
 		warn(UiText.t("setup.no_map") % (c.map_source.last_error if c.map_source != null else UiText.t("setup.no_map_source")))
