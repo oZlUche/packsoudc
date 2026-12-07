@@ -36,6 +36,7 @@ var _shots_host: HFlowContainer
 var _preview_title: Label
 var _preview_shots: VBoxContainer
 var _preview_body: RichTextLabel
+var _preview_scroll: ScrollContainer
 var _glyph_note: Label
 var _file_dialog: FileDialog = null
 ## 文件选好之后干什么：插进正文（"inline"）还是加到页头（"shot"）
@@ -111,9 +112,12 @@ func _build_ui() -> void:
 	meta.add_child(_needs_faith)
 	body.add_child(meta)
 
+	# 467：编辑栏照网页百科 —— 撤销、小标题、加粗、斜体、下划线、删除线、颜色、列表、引用道具、链接到页；下面一行插图
+	var fmt := FormatBar.create(func() -> TextEdit: return _last_text, item_rows, page_rows)
+	fmt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(fmt)
 	var tools := HBoxContainer.new()
 	tools.add_child(UiTheme.make_button("插入图片", func(): _pick_image("inline"), UiTheme.TIER_PLAIN, 13))
-	tools.add_child(UiTheme.make_button("加粗", _wrap_bold, UiTheme.TIER_PLAIN, 13))
 	tools.add_child(UiTheme.make_label("　图插在光标那一行；正文里 {img:名字} 那一行就是图", 12, UiPalette.DIM))
 	body.add_child(tools)
 	body.add_child(UiTheme.make_label("正文（中文）", 13, UiPalette.DIM))
@@ -158,6 +162,7 @@ func _build_ui() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	paper.add_child(scroll)
+	_preview_scroll = scroll
 	var col := UiTheme.vbox(8)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(col)
@@ -281,6 +286,11 @@ func _validate() -> ImportReport:
 		var r := String(_def.related[i])
 		if r != String(_def.id) and not _ctx.help_pages.has(StringName(r)) and not Glossary.TERMS.has(r):
 			report.error("related[%d]" % i, "「%s」既不是百科页 id 也不是词条名" % r)
+	for body in [_def.text] + Array(_def.texts.values()):     # 467：正文里的页链接
+		for m in TextTemplate.cached_regex(HelpPageDef.LINK_PATTERN).search_all(String(body)):
+			var target := m.get_string(1)
+			if target != String(_def.id) and not _ctx.help_pages.has(StringName(target)):
+				report.error("text", "链接指到的页 %s 不存在" % target)
 	for i in _def.see_items.size():
 		if _items.get_def(_def.see_items[i]) == null:
 			report.error("see_items[%d]" % i, "道具库里没有 %s" % _def.see_items[i])
@@ -332,6 +342,10 @@ func _paint_preview() -> void:
 	if body == "":
 		body = _def.text
 	var ctx := {"_items": _items}
+	# 467：页链接画成那一页的标题（金色下划线，和百科里一样）
+	for m in TextTemplate.cached_regex(HelpPageDef.LINK_PATTERN).search_all(body):
+		var t := _title_of(m.get_string(1))
+		body = body.replace(m.get_string(0), "[u][color=#%s]%s[/color][/u]" % [CodexPage.LINK.to_html(false), t if t != "" else m.get_string(1)])
 	var re := TextTemplate.cached_regex(HelpPageDef.IMG_PATTERN)
 	_preview_body.clear()
 	var at := 0
@@ -361,7 +375,7 @@ static func _picture(tex: Texture2D, w: float) -> TextureRect:
 #endregion
 
 
-#region 相关 / 道具 / 加粗
+#region 相关 / 道具
 func _add_related() -> void:
 	var r := _related_edit.text.strip_edges()
 	if r == "" or _def.related.has(r):
@@ -378,17 +392,6 @@ func _add_item() -> void:
 	_def.see_items.append(r)
 	_items_edit.text = ""
 	_refresh()
-
-
-## 选中的字前后包上 {b}{/b}（没选中就插一对，光标在中间）
-func _wrap_bold() -> void:
-	var box := _last_text
-	if box.has_selection():
-		var sel := box.get_selected_text()
-		box.insert_text_at_caret("{b}%s{/b}" % sel)
-	else:
-		box.insert_text_at_caret("{b}{/b}")
-		box.set_caret_column(box.get_caret_column() - 4)
 #endregion
 
 
@@ -606,6 +609,24 @@ func delete_page(id: String) -> bool:
 
 
 #region 公开（测试直接调）
+## 「引用道具」的候选：[[id, 名字] …]
+func item_rows() -> Array:
+	var out: Array = []
+	var ids := _items.all_ids()
+	ids.sort()
+	for id in ids:
+		out.append([String(id), Names.of(_items.get_def(id))])
+	return out
+
+
+## 「链接到页」的候选：[[id, 标题] …]
+func page_rows() -> Array:
+	var out: Array = []
+	for id in ContentPaths.ids_in(ContentPaths.dirs_of(KIND)[0]):
+		out.append([id, _title_of(id)])
+	return out
+
+
 ## 截图用（tools/capture_scene.gd）：打开一页带页头图的，在第一段后面插一张图（只在内存里，不存盘）
 func demo_fill() -> void:
 	if not _ids.has("altar_offering"):
@@ -613,8 +634,10 @@ func demo_fill() -> void:
 	_open("altar_offering")
 	var text := String(_def.text)
 	var cut := text.find("\n\n")
-	_text_zh.text = (text.left(cut) + "\n{img:pantheon_pick}" + text.substr(cut)) if cut > 0 else text + "\n{img:pantheon_pick}"
+	var extra := "\n{img:pantheon_pick}\n{h}小标题{/h}\n· {u}下划线{/u}、{s}删除线{/s}、{c:fire}颜色{/c}\n· 引用道具 {item:bone_dice}，链接到页 {link:armor}"
+	_text_zh.text = (text.left(cut) + extra + text.substr(cut)) if cut > 0 else text + extra
 	_text_zh.text_changed.emit()
+	get_tree().create_timer(0.0).timeout.connect(func(): _preview_scroll.scroll_vertical = 520)     # 截图看得到插图和格式那几行
 
 
 func def() -> HelpPageDef:

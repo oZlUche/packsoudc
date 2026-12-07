@@ -17,6 +17,8 @@ const STYLE_NAMES := ["fg", "dim", "hp", "armor", "stamina", "mana", "heal", "gr
 	# 175 补 5.4（作者定）：伤害类型字（更沉、不是关键词）与元素状态关键词（亮）各五个，色值美术设计定（[Glossary.DAMAGE_STYLES] / [Glossary.ELEMENT_STYLES]）
 	"fire", "frost", "thunder", "toxin", "true",
 	"scorch", "chill", "shock", "poison", "bleed"]
+## 467：`{h}…{/h}` 小标题的字号（百科正文是 20）
+const HEADING_SIZE := 26
 ## 颜色名在 BBCode 里的前缀：`[color=@hp]`。界面查表换掉；没换的话 Godot 当成无效颜色，不会崩
 const STYLE_PREFIX := "@"
 ## 112：道具名按稀有度上色用的颜色名前缀（`@rarity0`～`@rarity5`），界面按 [ItemPainter] 的稀有度色换
@@ -79,6 +81,18 @@ static func _expand(token: String, ctx: Dictionary) -> Variant:
 			return "[i]"
 		"/i":
 			return "[/i]"
+		"h":     # 467：小标题（编辑器的格式按钮）：大一号、加粗
+			return "[font_size=%d][b]" % HEADING_SIZE
+		"/h":
+			return "[/b][/font_size]"
+		"u":     # 467：下划线、删除线（编辑器的格式按钮）
+			return "[u]"
+		"/u":
+			return "[/u]"
+		"s":
+			return "[s]"
+		"/s":
+			return "[/s]"
 		"/c":
 			return "[/color]"
 	if token.begins_with("c:"):
@@ -370,7 +384,7 @@ static func option_context(ctx: Dictionary, opt: Object, node: MapNode = null) -
 
 ## 把 `{…}` 全剥掉的纯文字（Label、日志用）：占位符照替，样式码去掉
 static func plain(text: String, ctx: Dictionary = {}) -> String:
-	return cached_regex("\\[/?(color|b|i)(=[^\\]]*)?\\]").sub(render(text, ctx), "", true)
+	return cached_regex("\\[/?(color|b|i|u|s|font_size)(=[^\\]]*)?\\]").sub(render(text, ctx), "", true)
 
 
 ## 一局现在的状态 → 占位符表。[param node] 是这段文字说的那个点（事件所在、鼠标停着的），可为 null；

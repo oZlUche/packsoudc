@@ -52,6 +52,16 @@ func _ready() -> void:
 	StandaloneEditor.setup(self, "事件编辑器")     # 467：双击「事件编辑器.bat」直接打开时
 
 
+## 467：「引用道具」的候选：[[id, 名字] …]
+func _item_rows() -> Array:
+	var out: Array = []
+	var ids := _ctx.items.keys()
+	ids.sort()
+	for id in ids:
+		out.append([String(id), Names.of(_ctx.items[id])])
+	return out
+
+
 ## 道具从资产装（`ItemDatabase`），buff 走 `RunBuffs.load_all`，事件从作者数据读 —— 都是现成的路
 static func _build_context() -> ContentImporter.Context:
 	var ctx := AuthoringContext.context()     # 146：带上库里的 buff 与构件
@@ -109,6 +119,7 @@ func _build_ui() -> void:
 	body.add_child(title_row)
 
 	body.add_child(UiTheme.make_label("正文", 13, UiPalette.DIM))
+	body.add_child(FormatBar.create(func() -> TextEdit: return _text_edit, _item_rows))     # 467：撤销、小标题、加粗、斜体、下划线、删除线、颜色、列表、引用道具
 	_text_edit = TextEdit.new()
 	_text_edit.custom_minimum_size.y = 120
 	_text_edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY

@@ -89,6 +89,17 @@ static func strip_images(body: String) -> String:
 	return TextTemplate.cached_regex(IMG_PATTERN).sub(body, "", true)
 
 
+## 467：`{link:页 id}` 指名链到另一页（编辑器的「链接到页」按钮；[method Encyclopedia.expand_links] 换成那页标题的链接）
+const LINK_PATTERN := "\\{link:([A-Za-z0-9_:\\-]+)\\}"
+## 插图与页链接两种记号（百科渲染时先拿出来、再放回去）
+const MARK_PATTERN := "\\{(?:img|link):[A-Za-z0-9_:\\-]+\\}"
+
+
+## 去掉插图记号；页链接只留 id（搜索用）
+static func strip_marks(body: String) -> String:
+	return TextTemplate.cached_regex(LINK_PATTERN).sub(strip_images(body), "$1", true)
+
+
 func text_for(lang: String = "") -> String:
 	var l := lang if lang != "" else UiText.lang
 	var v := String(texts.get(l, ""))

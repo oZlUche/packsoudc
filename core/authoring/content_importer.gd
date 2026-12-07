@@ -2112,6 +2112,11 @@ static func validate_help_pages(ctx: Context, report: ImportReport) -> void:
 			var r := def.related[i]
 			if not ctx.help_pages.has(StringName(r)) and not Glossary.TERMS.has(r):
 				report.error("related[%d]" % i, "「%s」既不是百科页 id 也不是词条名" % r)
+		# 467：正文里 `{link:页 id}` 指到的页得在
+		for body in [def.text] + Array(def.texts.values()):
+			for m in TextTemplate.cached_regex(HelpPageDef.LINK_PATTERN).search_all(String(body)):
+				if not ctx.help_pages.has(StringName(m.get_string(1))):
+					report.error("text", "链接指到的页 %s 不存在" % m.get_string(1))
 
 
 ## 猎手（069 / 071）：数全得合理；行动逻辑可空（= 不动）；战败后果不能是空的；指定的敌人池得存在（批量导入时）
