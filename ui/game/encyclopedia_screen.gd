@@ -76,7 +76,7 @@ func open(payload: Dictionary) -> void:
 	head.add_child(CodexPage.BrassRule.new())
 	var page_scroll := UiTheme.vscroll()
 	sheet.add_child(page_scroll)
-	page_scroll.get_v_scroll_bar().theme_type_variation = UiTheme.SCROLLBAR_RAIL     # 作者 12-07：词条正文用 B（细铜轨 + 深木把手），别处用 A
+	page_scroll.get_v_scroll_bar().theme_type_variation = UiTheme.SCROLLBAR_RAIL     # 作者 12-07：词条正文用 B（铜线槽 + 深木把手），别处用 A
 	var page_col := _vbox(10)
 	page_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	page_scroll.add_child(_right_inset(page_col, CodexPage.INSET_BODY))

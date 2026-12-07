@@ -1473,7 +1473,7 @@ static func _label_variation(t: Theme, name: StringName, size: int, color: Color
 
 
 ## 滚动条（作者 12-07）：全局用 A（细石槽 + 黄铜把手，`kit/sb_groove(_h)` + `sb_grab_<态>(_h)`）；
-## 百科右页正文用 B（细铜轨 + 深木把手，`kit/sb_rail_*`），主题变体 [constant SCROLLBAR_RAIL]。
+## 百科右页正文用 B（铜线槽 + 深木把手，`kit/sb_rail_*`），主题变体 [constant SCROLLBAR_RAIL]。
 ## 总宽 [constant SCROLLBAR_W]，图不外扩；槽沿长向两头各 6 不拉、把手两头各 19 不拉，中段拉伸。缺图用引擎默认
 const SCROLLBAR_W := 8.0
 const SCROLLBAR_RAIL := &"VScrollBarRail"
