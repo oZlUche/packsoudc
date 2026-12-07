@@ -28,6 +28,14 @@ static func _apply(editor: Control, title: String) -> void:
 	var w := editor.get_window()
 	w.title = title
 	w.unresizable = false
+	editor.set_meta(&"standalone_title", title)
+	# 467 补充三：关窗口先问（有没存的改动时）；编辑器自己接 NOTIFICATION_WM_CLOSE_REQUEST
+	editor.get_tree().auto_accept_quit = false
+
+
+## 单独打开的才有：窗口标题的底（「百科编辑器」）；不是单独打开的返回空串
+static func title_of(editor: Control) -> String:
+	return String(editor.get_meta(&"standalone_title", ""))
 
 
 ## 仓库根（本机路径）

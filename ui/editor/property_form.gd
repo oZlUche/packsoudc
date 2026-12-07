@@ -212,6 +212,8 @@ func _row_for(p_owner: Object, prop: Dictionary) -> Control:
 			le.text = String(value)
 			le.custom_minimum_size.x = 180
 			_compact(le)
+			if type == TYPE_STRING:
+				le.size_flags_horizontal = Control.SIZE_EXPAND_FILL     # 467 补充三：文字（选项文字之类）占满整行，长了也看得全
 			le.text_changed.connect(func(t: String):
 				if type == TYPE_STRING_NAME:
 					p_owner.set(key, StringName(t))

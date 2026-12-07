@@ -24,11 +24,7 @@ var target: Callable
 ## 「引用道具」「链接到页」的候选：返回 [[id, 名字] …]；无效 = 没有这颗按钮
 var items_source: Callable
 var pages_source: Callable
-var _picker: ConfirmationDialog = null
-var _picker_search: LineEdit
-var _picker_list: ItemList
-var _picker_rows: Array = []
-var _picker_kind := ""
+var _picker: SearchPicker = null
 
 
 static func create(get_target: Callable, items: Callable = Callable(), pages: Callable = Callable()) -> FormatBar:
@@ -112,46 +108,11 @@ func toggle_list() -> void:
 
 #region 挑道具 / 挑页
 func _open_picker(kind: String) -> void:
-	_picker_kind = kind
 	if _picker == null:
-		_picker = ConfirmationDialog.new()
-		_picker.min_size = Vector2i(420, 480)
-		var col := VBoxContainer.new()
-		_picker_search = LineEdit.new()
-		_picker_search.placeholder_text = "搜索 id / 名字"
-		_picker_search.text_changed.connect(func(_q: String): _fill_picker())
-		col.add_child(_picker_search)
-		_picker_list = ItemList.new()
-		_picker_list.custom_minimum_size = Vector2(400, 400)
-		_picker_list.item_activated.connect(func(_i: int):
-			_pick()
-			_picker.hide())
-		col.add_child(_picker_list)
-		_picker.add_child(col)
-		_picker.confirmed.connect(_pick)
+		_picker = SearchPicker.new()
 		add_child(_picker)
-	_picker.title = "挑一件道具" if kind == "item" else "挑一页"
-	_picker_rows = (items_source if kind == "item" else pages_source).call()
-	_picker_search.text = ""
-	_fill_picker()
-	_picker.popup_centered()
-	_picker_search.grab_focus()
-
-
-func _fill_picker() -> void:
-	_picker_list.clear()
-	var q := _picker_search.text.strip_edges().to_lower()
-	for row in _picker_rows:
-		var line := "%s　%s" % [String(row[0]), String(row[1])]
-		if q == "" or line.to_lower().contains(q):
-			_picker_list.add_item(line)
-			_picker_list.set_item_metadata(_picker_list.item_count - 1, String(row[0]))
-
-
-func _pick() -> void:
-	var sel := _picker_list.get_selected_items()
-	if sel.is_empty():
-		return
-	var id := String(_picker_list.get_item_metadata(sel[0]))
-	insert("{item:%s}" % id if _picker_kind == "item" else "{link:%s}" % id)
+	if kind == "item":
+		_picker.open("挑一件道具", items_source.call(), func(id: String): insert("{item:%s}" % id))
+	else:
+		_picker.open("挑一页", pages_source.call(), func(id: String): insert("{link:%s}" % id))
 #endregion

@@ -28,6 +28,9 @@ var _text_zh: TextEdit
 var _text_en: TextEdit
 ## 最近一次有焦点的正文框（插图插到它的光标处）
 var _last_text: TextEdit = null
+var _texts_box: BoxContainer
+## 预览用的百科（和游戏同一套渲染：词条链接、页链接）；存盘后重建
+var _book: Encyclopedia = null
 var _related_host: HFlowContainer
 var _related_edit: LineEdit
 var _items_host: HFlowContainer
@@ -42,6 +45,7 @@ var _file_dialog: FileDialog = null
 ## 文件选好之后干什么：插进正文（"inline"）还是加到页头（"shot"）
 var _pick_for := "inline"
 var _confirm_delete: ConfirmationDialog = null
+var _search_picker: SearchPicker = null
 ## 存盘时新图没导入就起一次导入（测试关掉：导入要一两分钟）
 var auto_import := true
 
@@ -54,6 +58,55 @@ func _init() -> void:
 func _ready() -> void:
 	super._ready()
 	StandaloneEditor.setup(self, "百科编辑器")
+	# 467 补充三：把图片文件拖进窗口 = 插在光标处
+	get_window().files_dropped.connect(_on_files_dropped)
+
+
+func _exit_tree() -> void:
+	if get_window().files_dropped.is_connected(_on_files_dropped):
+		get_window().files_dropped.disconnect(_on_files_dropped)
+
+
+func _on_files_dropped(files: PackedStringArray) -> void:
+	for f in files:
+		if f.get_extension().to_lower() in ["png", "jpg", "jpeg", "webp"]:
+			add_image_file(f, "inline")
+
+
+## 467 补充三：剪贴板里是图（截图）时 Ctrl+V = 插图
+func _input(event: InputEvent) -> void:
+	var k := event as InputEventKey
+	if k == null or not k.pressed or k.echo or not k.is_command_or_control_pressed() or k.keycode != KEY_V:
+		return
+	if not DisplayServer.clipboard_has_image() or DisplayServer.clipboard_has():
+		return
+	if paste_image(DisplayServer.clipboard_get_image()) != "":
+		get_viewport().set_input_as_handled()
+
+
+## 把一张内存里的图（剪贴板）插进正文（测试直接调）
+func paste_image(img: Image) -> String:
+	if img == null or img.is_empty():
+		return ""
+	var tmp := ProjectSettings.globalize_path("user://editor_paste.png")
+	if img.save_png(tmp) != OK:
+		return ""
+	var img_name := add_image_file(tmp, "inline")
+	DirAccess.remove_absolute(tmp)
+	return img_name
+
+
+## 上移 / 下移一位（[param step] -1 / +1）并存盘
+func move_page(step: int) -> void:
+	if _def == null:
+		return
+	var to := maxi(0, _def.order + step)
+	if to == _def.order:
+		return
+	_def.order = to
+	_sync_fields()
+	_refresh()
+	_save()
 
 
 func _before_build() -> void:
@@ -73,6 +126,7 @@ func _build_ui() -> void:
 	var mid := _mid_column(left)
 	var id_row := _id_row()
 	id_row.add_child(UiTheme.make_button("删除这一页", _ask_delete, UiTheme.TIER_PLAIN, 13))
+	id_row.add_child(UiTheme.make_button("全部页查找替换", _open_replace, UiTheme.TIER_PLAIN, 13))     # 467 补充三
 	mid.add_child(id_row)
 	var body := _scroll_body(mid)
 
@@ -102,6 +156,9 @@ func _build_ui() -> void:
 		_def.order = int(v)
 		_refresh())
 	meta.add_child(_order)
+	# 467 补充三：上移 / 下移一位并马上存（同分类别的页跟着挪）
+	meta.add_child(UiTheme.make_button("上移", func(): move_page(-1), UiTheme.TIER_PLAIN, 13))
+	meta.add_child(UiTheme.make_button("下移", func(): move_page(1), UiTheme.TIER_PLAIN, 13))
 	_needs_faith = CheckBox.new()
 	_needs_faith.text = "奉神之后才列出"
 	_needs_faith.toggled.connect(func(on: bool):
@@ -119,22 +176,36 @@ func _build_ui() -> void:
 	var tools := HBoxContainer.new()
 	tools.add_child(UiTheme.make_button("插入图片", func(): _pick_image("inline"), UiTheme.TIER_PLAIN, 13))
 	tools.add_child(UiTheme.make_label("　图插在光标那一行；正文里 {img:名字} 那一行就是图", 12, UiPalette.DIM))
+	# 467 补充三：中英并排对照（勾上左右放，不勾上下放）
+	var side_by_side := CheckBox.new()
+	side_by_side.text = "中英并排"
+	tools.add_child(side_by_side)
 	body.add_child(tools)
-	body.add_child(UiTheme.make_label("正文（中文）", 13, UiPalette.DIM))
-	_text_zh = _text_box(body, 280, func(text: String): _def.text = text)
-	body.add_child(UiTheme.make_label("正文（英文，空 = 用中文）", 13, UiPalette.DIM))
-	_text_en = _text_box(body, 200, func(text: String):
+	_texts_box = BoxContainer.new()
+	_texts_box.vertical = true
+	body.add_child(_texts_box)
+	side_by_side.toggled.connect(func(on: bool): _texts_box.vertical = not on)
+	var zh_col := VBoxContainer.new()
+	zh_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_texts_box.add_child(zh_col)
+	zh_col.add_child(UiTheme.make_label("正文（中文）", 13, UiPalette.DIM))
+	_text_zh = _text_box(zh_col, 280, func(text: String): _def.text = text)
+	var en_col := VBoxContainer.new()
+	en_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_texts_box.add_child(en_col)
+	en_col.add_child(UiTheme.make_label("正文（英文，空 = 用中文）", 13, UiPalette.DIM))
+	_text_en = _text_box(en_col, 200, func(text: String):
 		_def.texts = _with_lang(_def.texts, "en", text))
 	_last_text = _text_zh
 
 	body.add_child(UiTheme.make_label("相关（别的页的 id，或词条名）", 13, UiPalette.DIM))
 	_related_host = HFlowContainer.new()
 	body.add_child(_related_host)
-	_related_edit = _add_row(body, "页 id / 词条名", _add_related)
+	_related_edit = _add_row(body, "页 id / 词条名", _add_related, related_rows, "挑一页或一个词条")
 	body.add_child(UiTheme.make_label("相关道具（道具 id）", 13, UiPalette.DIM))
 	_items_host = HFlowContainer.new()
 	body.add_child(_items_host)
-	_items_edit = _add_row(body, "道具 id", _add_item)
+	_items_edit = _add_row(body, "道具 id", _add_item, item_rows, "挑一件道具")
 	body.add_child(UiTheme.make_label("页头截图", 13, UiPalette.DIM))
 	_shots_host = HFlowContainer.new()
 	body.add_child(_shots_host)
@@ -200,7 +271,7 @@ func _line_row(body: VBoxContainer, label: String, apply: Callable) -> LineEdit:
 	return edit
 
 
-func _text_box(body: VBoxContainer, h: float, apply: Callable) -> TextEdit:
+func _text_box(body: Container, h: float, apply: Callable) -> TextEdit:
 	var box := TextEdit.new()
 	box.custom_minimum_size.y = h
 	box.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
@@ -216,7 +287,8 @@ func _text_box(body: VBoxContainer, h: float, apply: Callable) -> TextEdit:
 	return box
 
 
-func _add_row(body: VBoxContainer, hint: String, add: Callable) -> LineEdit:
+## 一行：手打 id + 「添加」，旁边「挑…」开搜索框挑（467 补充三：不用记 id）
+func _add_row(body: VBoxContainer, hint: String, add: Callable, rows: Callable = Callable(), pick_title: String = "") -> LineEdit:
 	var row := HBoxContainer.new()
 	var edit := LineEdit.new()
 	edit.placeholder_text = hint
@@ -224,6 +296,11 @@ func _add_row(body: VBoxContainer, hint: String, add: Callable) -> LineEdit:
 	edit.text_submitted.connect(func(_submitted: String): add.call())
 	row.add_child(edit)
 	row.add_child(UiTheme.make_button("添加", add, UiTheme.TIER_PLAIN, 13))
+	if rows.is_valid():
+		row.add_child(UiTheme.make_button("挑…", func():
+			_picker().open(pick_title, rows.call(), func(id: String):
+				edit.text = id
+				add.call()), UiTheme.TIER_PLAIN, 13))
 	body.add_child(row)
 	return edit
 
@@ -312,10 +389,42 @@ func _on_refreshed() -> void:
 	_paint_preview()
 
 
-func _repaint_list() -> void:
-	_list.clear()
+## 467 补充三：按分类分组（分类名一行、下面按先后排），id 后面带标题，英文正文空着的标「缺英文」；搜索框按 id / 标题筛
+func _list_entries() -> Array:
+	var by_cat := {}
 	for id in _ids:
-		_list.add_item(("● " if _drafts.has(id) else "") + id + "　" + _title_of(id))
+		var d := _page_data(id)
+		var cat := String(d.get("category", "flow"))
+		if not by_cat.has(cat):
+			by_cat[cat] = []
+		(by_cat[cat] as Array).append([int(d.get("order", 0)), id, d])
+	var out: Array = []
+	for cat in HelpPageDef.CATEGORIES:
+		var rows: Array = by_cat.get(cat, [])
+		rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] if a[0] != b[0] else String(a[1]) < String(b[1]))
+		var lines: Array = []
+		for r in rows:
+			var id := String(r[1])
+			var d: Dictionary = r[2]
+			var title := String(d.get("display_name", ""))
+			if not _list_hit(id, title):
+				continue
+			var no_en := String((d.get("texts", {}) as Dictionary).get("en", "")).strip_edges() == ""
+			lines.append([id, "%s%s　%s%s" % ["● " if _drafts.has(id) else "", id, title, "　缺英文" if no_en else ""]])
+		if not lines.is_empty():
+			out.append(["", "—— %s ——" % String(HelpPageDef.CATEGORY_NAMES[cat]["zh"])])
+			out.append_array(lines)
+	return out
+
+
+## 列表用：一页现在的样子（有草稿用草稿，没有读盘）
+func _page_data(id: String) -> Dictionary:
+	if _drafts.has(id):
+		return _export(_drafts[id])
+	if not FileAccess.file_exists(_file_of(id)):
+		return {}
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(_file_of(id)))
+	return parsed if parsed is Dictionary else {}
 
 
 ## 列表里 id 后面带上标题（盘上那份）
@@ -342,23 +451,28 @@ func _paint_preview() -> void:
 	if body == "":
 		body = _def.text
 	var ctx := {"_items": _items}
-	# 467：页链接画成那一页的标题（金色下划线，和百科里一样）
-	for m in TextTemplate.cached_regex(HelpPageDef.LINK_PATTERN).search_all(body):
-		var t := _title_of(m.get_string(1))
-		body = body.replace(m.get_string(0), "[u][color=#%s]%s[/color][/u]" % [CodexPage.LINK.to_html(false), t if t != "" else m.get_string(1)])
+	# 467 补充三：和游戏里百科同一套渲染（词条词自动链接、{link:} 页链接），链接画成金色下划线
+	body = _codex().render_body(body, String(_def.id), ctx)
+	body = TextTemplate.cached_regex("\\[url=([^\\]]*)\\](.*?)\\[/url\\]").sub(body, "[u][color=#%s]$2[/color][/u]" % CodexPage.LINK.to_html(false), true)
 	var re := TextTemplate.cached_regex(HelpPageDef.IMG_PATTERN)
 	_preview_body.clear()
 	var at := 0
 	var tone := UiTheme.tone_at(_preview_body)
 	for m in re.search_all(body):
-		_preview_body.append_text(UiPalette.toned(TextTemplate.render(body.substr(at, m.get_start() - at), ctx), tone))
+		_preview_body.append_text(UiPalette.toned(body.substr(at, m.get_start() - at), tone))
 		var tex := StandaloneEditor.texture_from_file(HelpPageDef.image_path(m.get_string(1), _preview_lang, _file_exists))
 		if tex != null:
 			_preview_body.add_image(tex, int(w), int(w * tex.get_height() / maxf(1.0, tex.get_width())))
 		else:
 			_preview_body.append_text("[color=#d9534f]（缺图 %s）[/color]" % m.get_string(1))
 		at = m.get_end()
-	_preview_body.append_text(UiPalette.toned(TextTemplate.render(body.substr(at), ctx), tone))
+	_preview_body.append_text(UiPalette.toned(body.substr(at), tone))
+
+
+func _codex() -> Encyclopedia:
+	if _book == null:
+		_book = Encyclopedia.build(GameFlow.load_help_pages(), _items)
+	return _book
 
 
 static func _file_exists(p: String) -> bool:
@@ -474,6 +588,7 @@ static func images_of(data: Dictionary) -> Array[String]:
 func _save() -> bool:
 	if not super._save():
 		return false
+	_book = null     # 标题、页变了：预览的百科重建
 	var report := ImportReport.new()
 	_renumber(String(_def.id), report)
 	_ensure_imported()
@@ -549,6 +664,117 @@ func _ensure_imported() -> void:
 #endregion
 
 
+#region 467 补充三：全部页查找替换
+var _replace_dialog: AcceptDialog = null
+var _find_edit: LineEdit
+var _replace_edit: LineEdit
+var _hits_list: ItemList
+
+
+func _open_replace() -> void:
+	if _replace_dialog == null:
+		_replace_dialog = AcceptDialog.new()
+		_replace_dialog.title = "全部页查找替换"
+		_replace_dialog.ok_button_text = "关闭"
+		_replace_dialog.min_size = Vector2i(640, 520)
+		var col := VBoxContainer.new()
+		_find_edit = LineEdit.new()
+		_find_edit.placeholder_text = "找什么（标题、中英正文都找）"
+		_find_edit.text_changed.connect(func(_q: String): _fill_hits())
+		col.add_child(_find_edit)
+		_replace_edit = LineEdit.new()
+		_replace_edit.placeholder_text = "换成什么"
+		col.add_child(_replace_edit)
+		_hits_list = ItemList.new()
+		_hits_list.custom_minimum_size = Vector2(620, 380)
+		_hits_list.item_activated.connect(func(i: int):
+			_open(String(_hits_list.get_item_metadata(i)))
+			_replace_dialog.hide())
+		col.add_child(_hits_list)
+		var row := HBoxContainer.new()
+		row.add_child(UiTheme.make_button("全部替换并保存", func():
+			var n := replace_in_pages(_find_edit.text, _replace_edit.text)
+			_fill_hits()
+			if n >= 0:
+				_status.text = "[color=#5cb85c]换了 %d 页，已保存[/color]" % n, UiTheme.TIER_PLAIN, 13))
+		col.add_child(row)
+		_replace_dialog.add_child(col)
+		add_child(_replace_dialog)
+	_replace_dialog.popup_centered()
+	_find_edit.grab_focus()
+
+
+func _fill_hits() -> void:
+	_hits_list.clear()
+	for h in find_in_pages(_find_edit.text):
+		_hits_list.add_item("%s（%s）　%s" % [h[0], h[1], h[2]])
+		_hits_list.set_item_metadata(_hits_list.item_count - 1, h[0])
+
+
+## 全部页里找 [param q]：[[页 id, 哪一栏, 前后一小段] …]（测试直接调）
+func find_in_pages(q: String) -> Array:
+	var out: Array = []
+	if q == "":
+		return out
+	for id in ContentPaths.ids_in(ContentPaths.dirs_of(KIND)[0]):
+		var d := _page_data(id)
+		for field in _text_fields(d):
+			var body := String(field[1])
+			var at := body.find(q)
+			if at >= 0:
+				var from := maxi(0, at - 12)
+				out.append([id, field[0], body.substr(from, q.length() + 24).replace("\n", " ")])
+	return out
+
+
+## 一页里能替换的栏：[[栏名, 文字] …]
+static func _text_fields(d: Dictionary) -> Array:
+	var out: Array = [["标题", String(d.get("display_name", ""))], ["正文", String(d.get("text", ""))]]
+	for lang in (d.get("display_names", {}) as Dictionary):
+		out.append(["标题 " + String(lang), String(d["display_names"][lang])])
+	for lang in (d.get("texts", {}) as Dictionary):
+		out.append(["正文 " + String(lang), String(d["texts"][lang])])
+	return out
+
+
+## 全部页里把 [param q] 换成 [param r] 并存盘（JSON + .tres），返回改了几页。有没存的改动时不做（返回 -1，状态栏说为什么）
+func replace_in_pages(q: String, r: String) -> int:
+	if q == "":
+		return 0
+	_stash_current()
+	if not _drafts.is_empty():
+		_status.text = "[color=#d9534f]先保存或放弃没存的改动（%s），再全部替换[/color]" % "、".join(_drafts.keys())
+		return -1
+	var n := 0
+	var report := ImportReport.new()
+	for id in ContentPaths.ids_in(ContentPaths.dirs_of(KIND)[0]):
+		var d := _page_data(id)
+		var before := JSON.stringify(d)
+		d["display_name"] = String(d.get("display_name", "")).replace(q, r)
+		d["text"] = String(d.get("text", "")).replace(q, r)
+		for key in ["display_names", "texts"]:
+			var table: Dictionary = (d.get(key, {}) as Dictionary).duplicate()
+			for lang in table:
+				table[lang] = String(table[lang]).replace(q, r)
+			if not table.is_empty():
+				d[key] = table
+		if JSON.stringify(d) != before:
+			_write_page(d, report)
+			n += 1
+	# 当前这页从盘上重读
+	var current := _current_id
+	_baseline.clear()
+	_def = null
+	_current_id = ""
+	_reload_list()
+	if current != "" and _ids.has(current):
+		_open(current)
+	elif not _ids.is_empty():
+		_open(_ids[0])
+	return n
+#endregion
+
+
 #region 删页
 func _ask_delete() -> void:
 	if _def == null or _current_id == "":
@@ -616,6 +842,23 @@ func item_rows() -> Array:
 	ids.sort()
 	for id in ids:
 		out.append([String(id), Names.of(_items.get_def(id))])
+	return out
+
+
+func _picker() -> SearchPicker:
+	if _search_picker == null:
+		_search_picker = SearchPicker.new()
+		add_child(_search_picker)
+	return _search_picker
+
+
+## 「相关」的候选：别的页 + 词条名
+func related_rows() -> Array:
+	var out := page_rows()
+	var terms := Glossary.TERMS.keys()
+	terms.sort()
+	for term in terms:
+		out.append([String(term), "词条"])
 	return out
 
 

@@ -62,6 +62,10 @@ var _ctx: ContentImporter.Context = null
 var _syncing: bool = false
 
 var _list: ItemList
+## 467 补充三：列表每一行对应的 id（分组标题是空串）、搜索框
+var _rows: Array[String] = []
+var _list_search: LineEdit = null
+var _list_query := ""
 var _id_edit: LineEdit
 ## 名字框（铸炉 / 道具 / 事件没有）
 var _name_edit: LineEdit
@@ -71,6 +75,11 @@ var _status: RichTextLabel
 var _json: TextEdit
 ## 467：这一次打开编辑器以来写过 / 删过的文件（`res://` 路径 → 真），【保存并同步】推的就是这些
 var _touched: Dictionary = {}
+## 467 补充三：没存的草稿每隔这么多秒写一份到本机（崩溃、断电不丢），下次打开问要不要恢复
+const DRAFT_BACKUP_SECONDS := 30.0
+const DRAFT_BACKUP_DIR := "user://editor_drafts/"
+var _backup_timer: Timer = null
+var _close_dialog: ConfirmationDialog = null
 ## 145：铺满编辑器的弹窗层（规则浮窗挂在这里）。平时不挡鼠标，浮窗开着时接住「点外面」
 var _popup_layer: Control = null
 
@@ -193,9 +202,20 @@ func _side_column(mid: VBoxContainer, width: float) -> VBoxContainer:
 ## 左栏的标题、列表与列表下面那排按钮（[param can_create] 假 = 没有「新建」：铸炉的三张表是固定的）
 func _list_block(left: VBoxContainer, title: String, can_create: bool = true) -> void:
 	left.add_child(UiTheme.make_label(title, 16, UiPalette.FG))
+	# 467 补充三：列表上面一个搜索框（id 或名字）
+	_list_search = LineEdit.new()
+	_list_search.placeholder_text = "搜索"
+	_list_search.clear_button_enabled = true
+	_list_search.text_changed.connect(func(q: String):
+		_list_query = q.strip_edges().to_lower()
+		_repaint_list())
+	left.add_child(_list_search)
 	_list = ItemList.new()
 	_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_list.item_selected.connect(func(i: int): _open(_ids[i]))
+	_list.item_selected.connect(func(i: int):
+		var id := String(_rows[i]) if i < _rows.size() else ""
+		if id != "":
+			_open(id))
 	left.add_child(_list)
 	var lb := HBoxContainer.new()
 	if can_create:
@@ -293,9 +313,140 @@ func _rebuild_form() -> void:
 #endregion
 
 
+#region 467 补充三：快捷键、关窗提醒、草稿留底、标题栏
+## Ctrl+S 保存，Ctrl+Shift+S 保存并同步
+func _shortcut_input(event: InputEvent) -> void:
+	var k := event as InputEventKey
+	if k == null or not k.pressed or k.echo or not k.is_command_or_control_pressed() or k.keycode != KEY_S:
+		return
+	if k.shift_pressed:
+		_save_and_sync()
+	else:
+		_save()
+	get_viewport().set_input_as_handled()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and StandaloneEditor.title_of(self) != "":
+		_ask_close()
+
+
+## 单独打开时点关窗口：没有没存的就直接关；有就问「全部保存 / 不存，关掉 / 取消」
+func _ask_close() -> void:
+	if not has_unsaved_changes():
+		_backup_drafts()
+		get_tree().quit()
+		return
+	if _close_dialog == null:
+		_close_dialog = ConfirmationDialog.new()
+		_close_dialog.ok_button_text = "全部保存再关"
+		_close_dialog.cancel_button_text = "取消"
+		_close_dialog.add_button("不存，关掉", true, "discard")
+		_close_dialog.confirmed.connect(func():
+			if save_all_drafts():
+				get_tree().quit())
+		_close_dialog.custom_action.connect(func(action: StringName):
+			if action == &"discard":
+				_drafts.clear()
+				_backup_drafts()
+				get_tree().quit())
+		add_child(_close_dialog)
+	_close_dialog.dialog_text = "还有 %d 处没存：%s" % [_drafts.size(), "、".join(_drafts.keys())]
+	_close_dialog.popup_centered()
+
+
+## 把所有草稿挨个存盘（有一份存不上就停在它那里、返回 false，让作者看校验）
+func save_all_drafts() -> bool:
+	_stash_current()
+	for key in _drafts.keys():
+		_bind(_drafts[key], key)
+		if not _save():
+			return false
+	return true
+
+
+func _start_backup() -> void:
+	_offer_restore()
+	if _backup_timer != null:
+		return
+	_backup_timer = Timer.new()
+	_backup_timer.wait_time = DRAFT_BACKUP_SECONDS
+	_backup_timer.timeout.connect(_backup_drafts)
+	add_child(_backup_timer)
+	_backup_timer.start()
+
+
+func _backup_file() -> String:
+	return DRAFT_BACKUP_DIR + _kind + ".json"
+
+
+## 草稿写一份到本机（没有草稿就删掉那份）
+func _backup_drafts() -> void:
+	_stash_current()
+	var path := _backup_file()
+	if _drafts.is_empty():
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
+		return
+	var out := {}
+	for key in _drafts:
+		out[key] = _export(_drafts[key])
+	DirAccess.make_dir_recursive_absolute(DRAFT_BACKUP_DIR)
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(out, "  "))
+
+
+## 上次有没存的草稿（备份文件还在）→ 问要不要恢复
+func _offer_restore() -> void:
+	var path := _backup_file()
+	if not FileAccess.file_exists(path):
+		return
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (parsed is Dictionary) or (parsed as Dictionary).is_empty():
+		return
+	var dlg := ConfirmationDialog.new()
+	dlg.dialog_text = "上次有 %d 处没存的改动：%s\n恢复吗？（不恢复就丢掉）" % [parsed.size(), "、".join(parsed.keys())]
+	dlg.ok_button_text = "恢复"
+	dlg.cancel_button_text = "丢掉"
+	dlg.confirmed.connect(func(): restore_drafts(parsed))
+	dlg.canceled.connect(func(): DirAccess.remove_absolute(path))
+	add_child(dlg)
+	dlg.popup_centered.call_deferred()
+
+
+## 把备份里的草稿装回来（测试直接调）
+func restore_drafts(saved: Dictionary) -> void:
+	for key in saved:
+		var report := ImportReport.new()
+		var def = _import(saved[key], report)
+		if def != null:
+			_drafts[String(key)] = def
+	_reload_list()
+	if not _drafts.is_empty():
+		var first: String = _drafts.keys()[0]
+		_bind(_drafts[first], first)
+
+
+## 窗口标题：编辑器名 —— 当前这件（* = 没存）· 几处没存 · 待同步几个文件。只在单独打开时改
+func _update_title() -> void:
+	var base := StandaloneEditor.title_of(self)
+	if base == "" or _def == null:
+		return
+	var key := _draft_key()
+	var parts: Array[String] = ["%s — %s%s" % [base, String(_def.id), " *" if _drafts.has(key) else ""]]
+	if not _drafts.is_empty():
+		parts.append("%d 处没存" % _drafts.size())
+	if not _touched.is_empty():
+		parts.append("待同步 %d 个文件" % _touched.size())
+	get_window().title = "　·　".join(parts)
+#endregion
+
+
 #region 列表与草稿
 ## 开场：读列表，打开第一件；一件都没有就新建一件
 func _start() -> void:
+	_start_backup()
 	_reload_list()
 	# 146：从别的编辑器「去库里改」过来的，直接打开那一份
 	var focus := PropertyFormScript.library_focus
@@ -324,15 +475,36 @@ func _on_list_reloaded() -> void:
 	pass
 
 
-## 有未保存改动的条目前面加一个点
+## 有未保存改动的条目前面加一个点。467 补充三：按搜索框筛；子类给 [method _list_entries] 就能加分组标题、名字
 func _repaint_list() -> void:
 	_list.clear()
+	_rows.clear()
+	for entry in _list_entries():
+		var id := String(entry[0])
+		_list.add_item(String(entry[1]))
+		_rows.append(id)
+		if id == "":     # 分组标题：不能选
+			_list.set_item_selectable(_list.item_count - 1, false)
+			_list.set_item_custom_fg_color(_list.item_count - 1, UiPalette.DIM)
+	_select_in_list(_draft_key())
+
+
+## 列表的行：[[id, 显示的字] …]，id 空 = 分组标题。默认：按 id 排、草稿前面一个点、按搜索框筛
+func _list_entries() -> Array:
+	var out: Array = []
 	for id in _ids:
-		_list.add_item(("● " if _drafts.has(id) else "") + id)
+		if _list_hit(id, ""):
+			out.append([id, ("● " if _drafts.has(id) else "") + id])
+	return out
+
+
+## 这一行合不合搜索框（[param extra] 是名字之类，一起比）
+func _list_hit(id: String, extra: String) -> bool:
+	return _list_query == "" or id.to_lower().contains(_list_query) or extra.to_lower().contains(_list_query)
 
 
 func _select_in_list(id: String) -> void:
-	var i := _ids.find(id)
+	var i := _rows.find(id)
 	if i >= 0 and i < _list.item_count:
 		_list.select(i)
 
@@ -495,6 +667,7 @@ func _refresh() -> void:
 	_json.text = _dump()
 	_status.text = _status_text(_validate())
 	_on_refreshed()
+	_update_title()
 
 
 ## 校验走的就是导入器本身（不另写一份规则，界面和命令行才不会给出不同的答案）
@@ -550,6 +723,8 @@ func _save() -> bool:
 	_select_in_list(id)
 	_refresh()
 	_status.text = "[color=#5cb85c]%s[/color]\n" % _saved_text(id) + _status_text(report)
+	if _backup_timer != null:
+		_backup_drafts()     # 467 补充三：留底跟着更新（刚存的不再算草稿）
 	return true
 
 
@@ -559,6 +734,9 @@ func _save_and_sync() -> void:
 		return
 	var saved := _status.text
 	var res := StandaloneEditor.sync(_touched.keys(), "编辑器同步：%s/%s" % [_kind, String(_def.id)])
+	if bool(res["ok"]):
+		_touched.clear()     # 推上去了：标题栏的「待同步」清零
+		_update_title()
 	_status.text = "[color=%s]%s[/color]\n" % ["#5cb85c" if bool(res["ok"]) else "#d9534f", String(res["text"])] + saved
 
 

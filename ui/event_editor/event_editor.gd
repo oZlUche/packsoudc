@@ -50,6 +50,19 @@ func _ready() -> void:
 	_build_ui()
 	_start()
 	StandaloneEditor.setup(self, "事件编辑器")     # 467：双击「事件编辑器.bat」直接打开时
+	get_window().files_dropped.connect(_on_files_dropped)     # 467 补充三：图片拖进窗口 = 导入配图
+
+
+func _exit_tree() -> void:
+	if get_window().files_dropped.is_connected(_on_files_dropped):
+		get_window().files_dropped.disconnect(_on_files_dropped)
+
+
+func _on_files_dropped(files: PackedStringArray) -> void:
+	for f in files:
+		if f.get_extension().to_lower() in ["png", "jpg", "jpeg", "webp"]:
+			_import_image(f)
+			return
 
 
 ## 467：「引用道具」的候选：[[id, 名字] …]
@@ -522,13 +535,15 @@ func _rebuild_preview() -> void:
 	col.add_child(UiTheme.make_label(title, 17, UiPalette.FG))
 	col.add_child(HSeparator.new())
 	if _def.text != "":
-		col.add_child(UiTheme.make_wrapped(TextTemplate.plain(_def.text), 12, UiPalette.FG, 190))
+		col.add_child(UiTheme.make_wrapped(TextTemplate.plain(_def.text, {"_items": _items_db()}), 12, UiPalette.FG, 190))
 	for i in _def.options.size():
 		var opt := _def.options[i] as EventOption
 		if opt == null:
 			continue
 		var b := Button.new()
-		b.text = opt.label if opt.label != "" else "（没有字）"
+		# 467 补充三：选项里的数（{change_money_amount|abs} 这类）照事件屏的算法取这个选项自己的字段；道具名照填
+		var ctx := {"_items": _items_db()}
+		b.text = TextTemplate.plain(opt.label, TextTemplate.option_context(ctx, opt)) if opt.label != "" else "（没有字）"
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.add_theme_font_size_override("font_size", 13)
 		b.set_meta("option", i)
@@ -547,6 +562,17 @@ func _rebuild_preview() -> void:
 		if notes.is_empty():
 			notes.append("（什么也不做，点了就走）")
 		col.add_child(UiTheme.make_wrapped("　".join(notes), 11, UiPalette.DIM, 190))
+
+
+## 预览填道具名用的道具库（只读一次）
+var _items_cache: ItemDatabase = null
+
+
+func _items_db() -> ItemDatabase:
+	if _items_cache == null:
+		_items_cache = ItemDatabase.new()
+		_items_cache.load_dir()
+	return _items_cache
 
 
 static func _describe(construct: Object) -> String:
