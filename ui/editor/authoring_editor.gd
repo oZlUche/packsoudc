@@ -174,26 +174,24 @@ var _last_edit: Control = null
 func _build_top_bar(root: VBoxContainer) -> void:
 	_menu_bar = MenuBar.new()
 	_menu_bar.flat = true
+	_menu_bar.theme = Theme.new()
+	_menu_bar.theme.default_font_size = 14     # 菜单栏和弹出的菜单一起用 14 号
 	root.add_child(_menu_bar)
 	for title in MENU_ORDER:
 		var pm := PopupMenu.new()
 		pm.name = title
-		pm.add_theme_font_size_override("font_size", 14)
 		pm.id_pressed.connect(func(id: int): _on_menu(pm, id))
 		_menu_bar.add_child(pm)
 		_menus[title] = pm
 		_menu_calls[pm.get_instance_id()] = {}
-	var bar := HBoxContainer.new()
-	bar.add_theme_constant_override("separation", 8)
+	var bar := UiTheme.hbox(8)
 	root.add_child(bar)
-	_toolbar = HBoxContainer.new()
-	_toolbar.add_theme_constant_override("separation", 6)
+	_toolbar = UiTheme.hbox(6)
 	bar.add_child(_toolbar)
 	_toolbar_mid = HBoxContainer.new()
 	_toolbar_mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(_toolbar_mid)
-	_toolbar_end = HBoxContainer.new()
-	_toolbar_end.add_theme_constant_override("separation", 6)
+	_toolbar_end = UiTheme.hbox(6)
 	bar.add_child(_toolbar_end)
 	root.add_child(HSeparator.new())
 	get_viewport().gui_focus_changed.connect(_on_focus_changed)
@@ -343,7 +341,7 @@ func _left_column(width: float) -> VBoxContainer:
 	margin.add_child(root)
 	_build_top_bar(root)
 	var columns := HSplitContainer.new()
-	columns.add_theme_constant_override("separation", 18)
+	UiTheme.spacing(columns, 18)
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(columns)
 	var left := UiTheme.vbox(10)
@@ -356,7 +354,7 @@ func _left_column(width: float) -> VBoxContainer:
 func _mid_column(left: VBoxContainer) -> VBoxContainer:
 	var right_split := HSplitContainer.new()
 	right_split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_split.add_theme_constant_override("separation", 18)
+	UiTheme.spacing(right_split, 18)
 	left.get_parent().add_child(right_split)
 	var mid := UiTheme.vbox(12)
 	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -416,7 +414,7 @@ func _list_block(left: VBoxContainer, title: String, can_create: bool = true) ->
 	left.add_child(_list_search)
 	_list = ItemList.new()
 	_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_list.add_theme_constant_override("v_separation", 8)
+	UiTheme.spacing(_list, 8)
 	_list.item_selected.connect(func(i: int):
 		var id := String(_rows[i]) if i < _rows.size() else ""
 		if id != "":
@@ -427,8 +425,7 @@ func _list_block(left: VBoxContainer, title: String, can_create: bool = true) ->
 
 ## id 行：id 框、保存、另存
 func _id_row() -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	var row := UiTheme.hbox(8)
 	row.add_child(UiTheme.make_label(_t("id"), 13, UiPalette.DIM))
 	_id_edit = LineEdit.new()
 	_id_edit.custom_minimum_size.x = 160
@@ -438,8 +435,7 @@ func _id_row() -> HBoxContainer:
 
 
 func _name_row() -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
+	var row := UiTheme.hbox(10)
 	row.add_child(UiTheme.make_label(_t("name"), 13, UiPalette.DIM))
 	_name_edit = LineEdit.new()
 	_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL

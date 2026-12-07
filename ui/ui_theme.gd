@@ -712,6 +712,18 @@ static func hflow(gap: int) -> HFlowContainer:
 	return f
 
 
+## 已经造好的容器（分栏、列表、自己有类名的折行排）补上间距：布局常量，同 [method vbox]
+static func spacing(c: Control, gap: int) -> Control:
+	if c is BoxContainer or c is SplitContainer:
+		c.add_theme_constant_override("separation", gap)
+	elif c is ItemList:
+		c.add_theme_constant_override("v_separation", gap)
+	else:
+		c.add_theme_constant_override("h_separation", gap)
+		c.add_theme_constant_override("v_separation", gap)
+	return c
+
+
 ## 外边距容器的四边（布局常量，和 [method vbox] 的间距一样不算样式）
 static func margins(m: MarginContainer, left: int, top: int, right: int, bottom: int) -> MarginContainer:
 	m.add_theme_constant_override("margin_left", left)
