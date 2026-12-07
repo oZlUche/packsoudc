@@ -123,29 +123,6 @@ func material_node_count(skip: Array = []) -> int:
 	return n
 
 
-## 作者 12-05：材料倾向这一局多要的材料点 {种类: 个数}（不存进资产，生成前由 [method add_material_nodes] 填）
-var extra_material_nodes: Dictionary = {}
-
-
-## 作者 11-28：这张图会有哪几种材料节点（材料倾向只给对得上的方向）
-func material_kinds() -> Array[StringName]:
-	var out: Array[StringName] = []
-	for spec in rings:
-		if spec != null:
-			for k in spec.material_nodes:
-				if int(spec.material_nodes[k]) > 0 and not out.has(StringName(k)):
-					out.append(StringName(k))
-	return out
-
-
-## 作者 12-05（材料倾向）：[param kind] 多放 [param n] 个 —— 记进 [member extra_material_nodes]，
-## 生成器放完章节配置的材料点以后再放（[method RingTypeAssigner._place_lean_extras]）。只在副本上调（[method MapSource.resolve] 先复制）
-func add_material_nodes(kind: StringName, n: int) -> void:
-	if n > 0:
-		extra_material_nodes = extra_material_nodes.duplicate()
-		extra_material_nodes[String(kind)] = int(extra_material_nodes.get(String(kind), 0)) + n
-
-
 ## 第 r 环（1 = 最内环）的配置。越界返回 null。
 func spec_for_ring(r: int) -> RingSpec:
 	var i := ring_count() - r
