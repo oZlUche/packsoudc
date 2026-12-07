@@ -47,7 +47,9 @@ func _process(_d: float) -> bool:
 	if scr != null:
 		scr.open_page(PAGES[_i], false)
 		if _i >= 1:
-			var ps := scr._body.get_parent().get_parent() as ScrollContainer
+			var ps: Node = scr._body
+			while not (ps is ScrollContainer):
+				ps = ps.get_parent()
 			ps.scroll_vertical = 330 * _i
 		var toc: Control = scr._toc
 		for b in toc.get_children():

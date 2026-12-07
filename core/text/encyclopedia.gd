@@ -107,7 +107,7 @@ func _add(id: String, title: String, group: String, text: String, related: Array
 
 
 func _generate_terms() -> void:
-	_add(STATS_PAGE, UiText.pick(StatTable.TITLE, ""), "term", StatTable.page_text(), ["multipliers", "buffs_and_stacks"])     # 463：词条最前面一页
+	_add(STATS_PAGE, UiText.pick(StatTable.TITLE, ""), "term", StatTable.page_text())     # 463：词条最前面一页
 	for name in Glossary.TERMS:
 		var key := String(name)
 		_add("term:" + key, Glossary.term_name(key), String(TERM_GROUPS.get(key, "term")), Glossary.term_text(key), _related_of(key))     # 221 F4：页 id 用中文键，标题按语言
