@@ -673,10 +673,17 @@ function setLang(lang) { S.lang = lang; renderPage(); buildToolbar(); }
 function togglePanel(cls) { $("main").classList.toggle(cls); localStorage.setItem("codex-" + cls, $("main").classList.contains(cls) ? "1" : ""); }
 for (const cls of ["no-left", "no-right"]) if (localStorage.getItem("codex-" + cls)) document.getElementById("main")?.classList.add(cls);
 
+// 颜色按游戏里的顺序：常用色 / 伤害类型 / 元素状态，各一组
 function colorItems() {
-  return [{ label: "默认颜色", action: () => applyColor(null) }, "-",
-    ...Object.entries(S.meta.styles).map(([name, hexv]) => ({ label: COLOR_NAMES[name] || name, swatch: hexv, action: () => applyColor(name) }))];
+  const out = [{ label: "默认颜色", action: () => applyColor(null) }, "-"];
+  for (const name of S.meta.style_order) {
+    if (!S.meta.styles[name]) continue;
+    out.push({ label: COLOR_NAMES[name] || name, swatch: S.meta.styles[name], action: () => applyColor(name) });
+    if (name === "faith" || name === "true") out.push("-");
+  }
+  return out;
 }
+let openColorMenu = () => {};
 const COLOR_NAMES = { fg: "正文", dim: "暗", hp: "生命", armor: "护甲", stamina: "耐力", mana: "法力", heal: "治疗", grant: "增益", receive: "受益",
   warn: "警告", danger: "危险", good: "好", faith: "信仰", fire: "火焰", frost: "冰霜", thunder: "雷电", toxin: "毒素", true: "真实",
   scorch: "灼烧", chill: "冰冷", shock: "感电", poison: "中毒", bleed: "流血" };
@@ -712,7 +719,7 @@ function buildMenus() {
       { label: "删除线", action: () => cmd("strikeThrough") }, "-",
       { label: "列表", action: () => toggleList() },
       { label: "清除格式", action: () => cmd("removeFormat") }, "-",
-      ...colorItems()] },
+      { label: "颜色…", action: () => openColorMenu() }] },
     { title: "视图", items: () => [
       { label: "页面列表", checked: !main().contains("no-left"), action: () => togglePanel("no-left") },
       { label: "页面属性", checked: !main().contains("no-right"), action: () => togglePanel("no-right") }, "-",
@@ -725,9 +732,11 @@ let tbState = {};
 function buildToolbar() {
   const tb = $("toolbar");
   const fmt = (glyph, title, action, style) => tbButton({ glyph, title, action, glyphStyle: style });
-  const colorBtn = tbButton({ glyph: "A", title: "颜色", glyphStyle: { borderBottom: "3px solid #c0392b", lineHeight: "16px" }, action: () => {
+  const colorBtn = tbButton({ glyph: "A", title: "颜色", glyphStyle: { borderBottom: "3px solid #c0392b", lineHeight: "16px" }, action: () => openColorMenu() });
+  openColorMenu = () => {
+    document.querySelector(".dropdown.colors")?.remove();
     const r = colorBtn.getBoundingClientRect();
-    const drop = h("div", { class: "dropdown", style: { left: r.left + "px", top: r.bottom + 2 + "px" } });
+    const drop = h("div", { class: "dropdown colors", style: { left: r.left + "px", top: r.bottom + 2 + "px" } });
     for (const it of colorItems()) {
       if (it === "-") { drop.append(h("div", { class: "sep" })); continue; }
       const row = h("div", { class: "item" }, it.swatch ? h("span", { class: "swatch", style: { background: it.swatch } }) : null, h("span", {}, it.label));
@@ -737,7 +746,7 @@ function buildToolbar() {
     }
     document.body.append(drop);
     setTimeout(() => document.addEventListener("mousedown", function off(e) { if (!drop.contains(e.target)) { drop.remove(); document.removeEventListener("mousedown", off); } }), 0);
-  } });
+  };
   const para = h("select", { class: "tb-select", title: "段落样式" }, h("option", { value: "p" }, "正文"), h("option", { value: "h3" }, "小标题"));
   para.addEventListener("change", () => cmd("formatBlock", `<${para.value}>`));
   tbState = {

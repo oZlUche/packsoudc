@@ -28,6 +28,9 @@ button { font: inherit; color: inherit; }
   border-left: 2px solid var(--text); border-bottom: 2px solid var(--text); transform: rotate(-45deg); }
 .dropdown .item .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,.15); position: absolute; left: 9px; }
 .dropdown .sep { height: 1px; background: var(--line); margin: 4px 6px; }
+.dropdown.colors { display: grid; grid-template-columns: repeat(2, minmax(110px, 1fr)); min-width: 260px; }
+.dropdown.colors .sep { grid-column: 1 / -1; }
+.dropdown.colors .item:first-child { grid-column: 1 / -1; }
 
 /* 工具栏 */
 .toolbar { display: flex; align-items: center; gap: 2px; padding: 6px 10px; background: var(--chrome); border-bottom: 1px solid var(--line); min-height: 46px; flex-wrap: wrap; }

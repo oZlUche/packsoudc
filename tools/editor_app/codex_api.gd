@@ -67,7 +67,7 @@ func meta() -> Dictionary:
 	items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a["id"]) < String(b["id"]))
 	var terms: Array = Glossary.TERMS.keys()
 	return {
-		"categories": cats, "styles": styles, "rarity": rarity, "items": items, "terms": terms,
+		"categories": cats, "styles": styles, "style_order": TextTemplate.STYLE_NAMES, "rarity": rarity, "items": items, "terms": terms,
 		"page": {"bg": "#" + CodexPage.TOP.to_html(false), "text": "#" + CodexPage.TEXT.to_html(false),
 			"link": "#" + CodexPage.LINK.to_html(false), "edge": "#" + CodexPage.EDGE.to_html(false),
 			"width": EncyclopediaScreenScript.PAGE_WIDTH, "pad": EncyclopediaScreenScript.PAPER_PAD,
