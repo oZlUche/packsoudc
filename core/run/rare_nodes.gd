@@ -34,8 +34,7 @@ static func rare_kinds(rules: NodeRules) -> Array[String]:
 
 
 ## 掷名额、留点。返回 {种类: 留下几个}
-## [param bonus]（作者 12-05，材料倾向挑了这一种）：`{种类: 几个}`，掷完再多留这么多（候选不够就少留）
-static func roll(graph: MapGraph, rules: NodeRules, level: int, p_seed: int, bonus: Dictionary = {}) -> Dictionary:
+static func roll(graph: MapGraph, rules: NodeRules, level: int, p_seed: int) -> Dictionary:
 	var out := {}
 	if graph == null:
 		return out
@@ -47,7 +46,6 @@ static func roll(graph: MapGraph, rules: NodeRules, level: int, p_seed: int, bon
 		for i in int(tier.get("slots", 0)):
 			if rng.randf() < float(tier.get("chance", 0.0)):
 				hits += 1
-		hits += int(bonus.get(kind, 0))
 		var cands: Array[int] = []
 		for id in graph.node_ids():
 			if String(graph.get_node(id).content.get("search_kind", "")) == kind:

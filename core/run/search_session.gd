@@ -41,11 +41,6 @@ var produce: Dictionary = {}
 ## 267：材料节点只出带这些标签的材料（`NodeRules.search_kinds`）；每件有 [member other_share] 的机会从普通池抽。空 = 普通搜索点
 var only_tags: Array = []
 var other_share: float = 0.0
-## 342 B3：这一局的材料倾向（[MaterialBias]）—— 普通搜索点（[member only_tags] 空）重分材料的权重；
-## 作者 11-28：对口的材料点（[method MaterialBias.matches_kind]）每搜一次多给 [member bias_extra] 件这一系的材料
-var bias_tags: Array = []
-var bias_mult: float = 1.0
-var bias_extra: int = 0
 ## 大地之神【大地共鸣】：材料节点每搜一次多翻几件（只从这个点那一类里抽），翻到的交给 [member bonus_cb]（`func(ids: Array[StringName])`，给经验值）
 var bonus_items: int = 0
 var bonus_cb: Callable = Callable()
@@ -117,15 +112,12 @@ func search() -> Dictionary:
 		# 246 补充二：抽来的魔晶石换品、抽次数 —— 随机数另起一条（由主随机数派生、不消耗它），剧本给的不动
 		var crng: RandomNumberGenerator = null
 		if got.is_empty():
-			got = draw_items(rules, items, depth, node.danger if node != null else 0, rng, -1, search_floor, produce, only_tags, other_share,
-					bias_tags, bias_mult)
+			got = draw_items(rules, items, depth, node.danger if node != null else 0, rng, -1, search_floor, produce, only_tags, other_share)
 			if bonus_items > 0 and not only_tags.is_empty():
 				var extra := _bonus_draw(bonus_items)
 				got.append_array(extra)
 				if bonus_cb.is_valid() and not extra.is_empty():
 					bonus_cb.call(extra)
-			if bias_extra > 0 and not only_tags.is_empty() and MaterialBias.matches_kind(only_tags, bias_tags):
-				got.append_array(_bonus_draw(bias_extra, bias_tags))     # 作者 11-28：倾向对口的材料点
 			if substitute.is_valid():
 				got = substitute.call(got)
 			if k == 0:
@@ -154,13 +146,13 @@ func search() -> Dictionary:
 	return {"found": got, "encounter": met}
 
 
-## 大地共鸣：从这个点那一类里多抽 [param n] 件；[param tags] 给了就只从带这些标签的里抽（材料倾向）
-func _bonus_draw(n: int, tags: Array = []) -> Array[StringName]:
+## 大地共鸣：从这个点那一类里多抽 [param n] 件
+func _bonus_draw(n: int) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for _i in 4:
 		if out.size() >= n:
 			break
-		for id in draw_items(rules, items, depth, node.danger if node != null else 0, rng, -1, [], produce, only_tags if tags.is_empty() else tags, 0.0):
+		for id in draw_items(rules, items, depth, node.danger if node != null else 0, rng, -1, [], produce, only_tags, 0.0):
 			if out.size() < n:
 				out.append(id)
 	return out
@@ -276,7 +268,7 @@ static func floor_text(p_floor: Array[int]) -> String:
 static func draw_items(
 	p_rules: SearchRules, p_items: ItemDatabase, p_depth: float, danger: int, p_rng: RandomNumberGenerator,
 	rarity_cap: int = -1, p_floor: Array[int] = [], p_produce: Dictionary = {},
-	p_only: Array = [], p_other_share: float = 0.0, p_bias: Array = [], p_bias_mult: float = 1.0
+	p_only: Array = [], p_other_share: float = 0.0
 ) -> Array[StringName]:
 	var out: Array[StringName] = []
 	if p_rules == null or p_items == null:
@@ -288,8 +280,6 @@ static func draw_items(
 	for id in cands:
 		var d := p_items.get_def(id)
 		weights.append(p_rules.rarity_weight(d.rarity, p_depth, danger) * weight_mult(d, p_produce))
-	if p_only.is_empty():
-		MaterialBias.apply(cands, weights, p_items, p_bias, p_bias_mult)     # 342 B3
 	# 267 C：材料节点的那一类（过滤后空了就当普通点，别让节点空手）
 	var kind_c: Array[StringName] = []
 	var kind_w: Array[float] = []

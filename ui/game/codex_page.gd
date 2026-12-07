@@ -21,8 +21,15 @@ var motif: String = ""
 var _tex: Texture2D = null
 
 
-func _init(pad_x: int = 0, pad_y: int = 0) -> void:
-	theme = page_theme(pad_x, pad_y)
+## 右缩进那一层的主题变体（MarginContainer）
+const INSET := &"CodexInset"
+## 外面一圈框的正文变体（富文本正文）
+const FRAMED_BODY := &"CodexFramedBody"
+const FRAME_W := 2
+
+
+func _init(pad_x: int = 0, pad_y: int = 0, pad_right: int = -1) -> void:
+	theme = page_theme(pad_x, pad_y, pad_right)
 	theme_type_variation = &"CodexPage"
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	set_meta(&"tone", UiTheme.TONE_DARK)
@@ -31,18 +38,30 @@ func _init(pad_x: int = 0, pad_y: int = 0) -> void:
 
 ## 这一页的小主题：外框是浅石头、挂着墨字小主题，这里在全局浅色字（[method UiTheme.bright_text_theme]）上
 ## 再把正文定成 [constant TEXT]，页底的边距写进这一页自己的空底（底是 [method _draw] 自己画的）
-static func page_theme(pad_x: int, pad_y: int) -> Theme:
+## [param pad_right] 小于 0 = 和左边一样（作者 12-07：百科页的滚动条贴右边，右边距单独给）
+static func page_theme(pad_x: int, pad_y: int, pad_right: int = -1) -> Theme:
 	var t := Theme.new()
 	t.merge_with(UiTheme.bright_text_theme())
 	var box := StyleBoxEmpty.new()
 	box.content_margin_left = pad_x
-	box.content_margin_right = pad_x
+	box.content_margin_right = pad_x if pad_right < 0 else pad_right
 	box.content_margin_top = pad_y
 	box.content_margin_bottom = pad_y
 	t.set_type_variation(&"CodexPage", &"PanelContainer")
 	t.set_stylebox("panel", &"CodexPage", box)
 	t.set_color("default_color", "RichTextLabel", TEXT)
 	t.set_color("default_color", UiTheme.RICH_BODY, TEXT)
+	# 作者 12-07：滚动条贴右缘后，标题与正文往里退回原来的右边距（[constant INSET]）
+	t.set_type_variation(INSET, &"MarginContainer")
+	t.set_constant("margin_right", INSET, maxi(0, pad_x - pad_right) if pad_right >= 0 else 0)
+	# 作者 12-07「表格也要有外框线条」：带表的那一页正文外面一圈（[constant FRAMED_BODY]）
+	t.set_type_variation(FRAMED_BODY, UiTheme.RICH_BODY)
+	var frame := StyleBoxFlat.new()
+	frame.draw_center = false
+	frame.border_color = Color(StatTable.BORDER)
+	frame.set_border_width_all(FRAME_W)
+	frame.set_content_margin_all(FRAME_W)
+	t.set_stylebox("normal", FRAMED_BODY, frame)
 	return t
 
 
