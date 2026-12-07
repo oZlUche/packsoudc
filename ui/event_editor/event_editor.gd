@@ -49,6 +49,7 @@ func _ready() -> void:
 	_ctx = _build_context()     # 校验用的上下文：道具、buff、盘上的事件（导入器「对着别的东西查」的校验只在上下文非空时生效）
 	_build_ui()
 	_start()
+	StandaloneEditor.setup(self, "事件编辑器")     # 467：双击「事件编辑器.bat」直接打开时
 
 
 ## 道具从资产装（`ItemDatabase`），buff 走 `RunBuffs.load_all`，事件从作者数据读 —— 都是现成的路
@@ -87,6 +88,7 @@ func _build_ui() -> void:
 	id_row.add_child(_id_edit)
 	id_row.add_child(UiTheme.make_button("保存", _save, UiTheme.TIER_PLAIN, 13))
 	id_row.add_child(UiTheme.make_button("另存为新 id", _save_as, UiTheme.TIER_PLAIN, 13))
+	id_row.add_child(UiTheme.make_button(_t("save_sync"), _save_and_sync, UiTheme.TIER_PLAIN, 13))     # 467
 	# 091：语言切换 —— 标题 / 正文按这个语言编辑；中文是原文，别的语言写进 titles / texts（空 = 用中文）
 	id_row.add_child(UiTheme.make_label("语言", 13, UiPalette.DIM))
 	_lang_pick = OptionButton.new()
@@ -357,6 +359,8 @@ func _import_image(src: String) -> String:
 			_status.text = "[color=#d9534f]复制图片失败（%s）[/color]" % error_string(err)
 			return ""
 	_def.image = dest
+	_touched[dest] = true     # 467：【保存并同步】带上配图和它的导入文件
+	_touched[dest + ".import"] = true
 	_syncing = true
 	_image_edit.text = dest
 	_syncing = false
@@ -459,8 +463,11 @@ func _attach(rules_id: String, type: String, weight: float) -> ImportReport:
 	if ContentExporter.save(out, path) != OK:
 		report.error("", "写入失败")
 		return report
+	_touched[path] = true     # 467：挂进节点规则也一起同步
 	if ResourceSaver.save(built, ContentPaths.asset_file(RULES_KIND, rules_id)) != OK:
 		report.warn("", "JSON 存了，但资产写入失败 —— 跑一次 import_content")
+	else:
+		_touched[ContentPaths.asset_file(RULES_KIND, rules_id)] = true
 	return report
 
 

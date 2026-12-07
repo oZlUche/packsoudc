@@ -1,10 +1,10 @@
 #Requires -Version 5.1
 # 467: open one content editor (codex / items) as its own window, without starting the game.
-# Usage: tools\open_editor.ps1 -Editor codex|items [-Godot C:\path\Godot.exe]
+# Usage: tools\open_editor.ps1 -Editor codex|items|events [-Godot C:\path\Godot.exe]
 # The double-click launchers in the project root call this.
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true)][ValidateSet('codex', 'items')][string]$Editor,
+    [Parameter(Mandatory = $true)][ValidateSet('codex', 'items', 'events')][string]$Editor,
     [string]$Godot = $env:GODOT
 )
 $ErrorActionPreference = 'Stop'
@@ -12,6 +12,7 @@ $projectRoot = Split-Path -Parent $PSScriptRoot
 $scenes = @{
     'codex' = 'res://ui/help_editor/help_editor.tscn'
     'items' = 'res://ui/editor/content_editor.tscn'
+    'events' = 'res://ui/event_editor/event_editor.tscn'
 }
 
 function Resolve-Godot {
