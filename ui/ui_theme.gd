@@ -1472,18 +1472,22 @@ static func _label_variation(t: Theme, name: StringName, size: int, color: Color
 	t.set_color("font_color", name, color)
 
 
-## 乙 石刻滚动条（kit `sb_groove(_h)` + `sb_grab_<态>(_h)`）：宽 14，图四周多 6；槽沿长向两头各 14 不拉、把手各 16。缺图用引擎默认
+## 滚动条（作者 12-07 选 B：细铜轨 + 深木把手，`kit/sb_groove(_h)` + `sb_grab_<态>(_h)`）：总宽 [constant SCROLLBAR_W]，图不外扩；
+## 槽沿长向两头各 6 不拉、把手两头各 19 不拉，中段拉伸。缺图用引擎默认
+const SCROLLBAR_W := 8.0
+
+
 static func _kit_scrollbars(t: Theme) -> void:
 	for horizontal in [false, true]:
 		var suffix := "_h" if horizontal else ""
 		var type := "HScrollBar" if horizontal else "VScrollBar"
-		var groove := _kit_bar_box("kit/sb_groove" + suffix, horizontal, 14.0)
+		var groove := _kit_bar_box("kit/sb_groove" + suffix, horizontal, 6.0)
 		if groove == null:
 			continue
 		t.set_stylebox("scroll", type, groove)
 		t.set_stylebox("scroll_focus", type, groove)
 		for pair in [["grabber", "normal"], ["grabber_highlight", "hover"], ["grabber_pressed", "pressed"]]:
-			var g := _kit_bar_box("kit/sb_grab_%s%s" % [pair[1], suffix], horizontal, 16.0)
+			var g := _kit_bar_box("kit/sb_grab_%s%s" % [pair[1], suffix], horizontal, 19.0)
 			if g != null:
 				t.set_stylebox(String(pair[0]), type, g)
 
@@ -1492,11 +1496,11 @@ static func _kit_bar_box(name: String, horizontal: bool, along: float) -> StyleB
 	var tex := art_cached(name)
 	if tex == null:
 		return null
-	var across := 12.0
-	# 横着量宽 14（竖条左右各 7）；沿长向的内边距给把手留最短
+	var across := 3.0
+	var pad := SCROLLBAR_W / 2.0     # 横着量：两边各 4，合起来就是总宽
 	if horizontal:
-		return nine_box(tex, [along, across, along, across], [10.0, 7.0, 10.0, 7.0], 6.0)
-	return nine_box(tex, [across, along, across, along], [7.0, 10.0, 7.0, 10.0], 6.0)
+		return nine_box(tex, [along, across, along, across], [0.0, pad, 0.0, pad])
+	return nine_box(tex, [across, along, across, along], [pad, 0.0, pad, 0.0])
 
 
 ## 按钮三档各自的 底 / 悬停的底 / 边 / 字（没登记的档按次档）

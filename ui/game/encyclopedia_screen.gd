@@ -78,11 +78,11 @@ func open(payload: Dictionary) -> void:
 	sheet.add_child(page_scroll)
 	var page_col := _vbox(10)
 	page_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	page_scroll.add_child(_right_inset(page_col))
+	page_scroll.add_child(_right_inset(page_col, CodexPage.INSET_BODY))
 	_shots = _vbox(8)     # 377：页头截图（这一页写了 shots 才有）
 	_shots.name = "Shots"
 	page_col.add_child(_shots)
-	_body = UiTheme.rich_block(PAGE_WIDTH - 20 - 2 * PAPER_PAD, UiTheme.RICH_BODY_SIZE)     # 121：正文档（现 20 号、行距 8）
+	_body = UiTheme.rich_block(PAGE_WIDTH - 20 - 2 * PAPER_PAD - CodexPage.BODY_GAP, UiTheme.RICH_BODY_SIZE)     # 121：正文档（现 20 号、行距 8）
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.meta_underlined = true
 	_body.meta_clicked.connect(func(meta: Variant): open_page(String(meta)))
@@ -116,9 +116,9 @@ func open_page(id: String, remember: bool = true) -> bool:
 
 
 ## 右边缩进一层（滚动条贴边，内容退回原来的位置；缩多少在 [method CodexPage.page_theme]）
-static func _right_inset(c: Control) -> MarginContainer:
+static func _right_inset(c: Control, variation: StringName = CodexPage.INSET) -> MarginContainer:
 	var m := MarginContainer.new()
-	m.theme_type_variation = CodexPage.INSET
+	m.theme_type_variation = variation
 	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	m.add_child(c)
 	return m
@@ -139,7 +139,7 @@ func _fill_shots(id: String) -> void:
 	if def == null:
 		_shots.visible = false
 		return
-	var w := PAGE_WIDTH - 20 - 2 * PAPER_PAD
+	var w := PAGE_WIDTH - 20 - 2 * PAPER_PAD - CodexPage.BODY_GAP
 	for p in def.shot_paths():
 		var tex := load(p) as Texture2D if ResourceLoader.exists(p) else null
 		if tex == null:
