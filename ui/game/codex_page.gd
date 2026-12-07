@@ -21,6 +21,13 @@ var motif: String = ""
 var _tex: Texture2D = null
 
 
+## 右缩进那一层的主题变体（MarginContainer）
+const INSET := &"CodexInset"
+## 外面一圈框的正文变体（富文本正文）
+const FRAMED_BODY := &"CodexFramedBody"
+const FRAME_W := 2
+
+
 func _init(pad_x: int = 0, pad_y: int = 0, pad_right: int = -1) -> void:
 	theme = page_theme(pad_x, pad_y, pad_right)
 	theme_type_variation = &"CodexPage"
@@ -44,6 +51,17 @@ static func page_theme(pad_x: int, pad_y: int, pad_right: int = -1) -> Theme:
 	t.set_stylebox("panel", &"CodexPage", box)
 	t.set_color("default_color", "RichTextLabel", TEXT)
 	t.set_color("default_color", UiTheme.RICH_BODY, TEXT)
+	# 作者 12-07：滚动条贴右缘后，标题与正文往里退回原来的右边距（[constant INSET]）
+	t.set_type_variation(INSET, &"MarginContainer")
+	t.set_constant("margin_right", INSET, maxi(0, pad_x - pad_right) if pad_right >= 0 else 0)
+	# 作者 12-07「表格也要有外框线条」：带表的那一页正文外面一圈（[constant FRAMED_BODY]）
+	t.set_type_variation(FRAMED_BODY, UiTheme.RICH_BODY)
+	var frame := StyleBoxFlat.new()
+	frame.draw_center = false
+	frame.border_color = Color(StatTable.BORDER)
+	frame.set_border_width_all(FRAME_W)
+	frame.set_content_margin_all(FRAME_W)
+	t.set_stylebox("normal", FRAMED_BODY, frame)
 	return t
 
 
