@@ -125,8 +125,6 @@ func _build_ui() -> void:
 
 	var mid := _mid_column(left)
 	var id_row := _id_row()
-	id_row.add_child(UiTheme.make_button("删除这一页", _ask_delete, UiTheme.TIER_PLAIN, 13))
-	id_row.add_child(UiTheme.make_button("全部页查找替换", _open_replace, UiTheme.TIER_PLAIN, 13))     # 467 补充三
 	mid.add_child(id_row)
 	var body := _scroll_body(mid, 12)
 
@@ -171,24 +169,12 @@ func _build_ui() -> void:
 	body.add_child(meta)
 
 	_section(body, "正文")
-	# 467：编辑栏照网页百科 —— 撤销、小标题、加粗、斜体、下划线、删除线、颜色、列表、引用道具、链接到页；下面一行插图
-	var fmt := FormatBar.create(func() -> TextEdit: return _last_text, item_rows, page_rows)
-	fmt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_child(fmt)
-	var tools := HBoxContainer.new()
-	tools.add_theme_constant_override("separation", 10)
-	tools.add_child(UiTheme.make_button("插入图片", func(): _pick_image("inline"), UiTheme.TIER_PLAIN, 13))
-	tools.add_child(UiTheme.make_label("　图插在光标那一行；正文里 {img:名字} 那一行就是图", 12, UiPalette.DIM))
-	# 467 补充三：中英并排对照（勾上左右放，不勾上下放）
-	var side_by_side := CheckBox.new()
-	side_by_side.text = "中英并排"
-	tools.add_child(side_by_side)
-	body.add_child(tools)
+	# 467：格式按钮（小标题、加粗……）在最上面的工具栏；插图也在那里和「插入」菜单里（作者 12-07：Windows 那样的布局）
+	body.add_child(UiTheme.make_label("图插在光标那一行；正文里 {img:名字} 那一行就是图。也可以把图片拖进窗口，或 Ctrl+V 贴上截图", 12, UiPalette.DIM))
 	_texts_box = BoxContainer.new()
 	_texts_box.vertical = true
 	_texts_box.add_theme_constant_override("separation", 14)
 	body.add_child(_texts_box)
-	side_by_side.toggled.connect(func(on: bool): _texts_box.vertical = not on)
 	var zh_col := VBoxContainer.new()
 	zh_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_texts_box.add_child(zh_col)
@@ -265,6 +251,42 @@ func _build_ui() -> void:
 	side.add_child(_glyph_note)
 	_status_block(side, 50)
 	_json_block(side, 220, true)     # 预览占大头，JSON 收起来
+
+
+#region 菜单栏与工具栏（作者 12-07）
+var _format_bar: FormatBar = null
+
+
+func _extra_new_items() -> void:
+	pass
+
+
+func _extra_menus() -> void:
+	menu_sep("文件")
+	menu_item("文件", "删除这一页…", _ask_delete)
+	menu_sep("编辑")
+	menu_item("编辑", "在全部页里查找替换…", _open_replace)
+	menu_sep("编辑")
+	menu_item("编辑", "上移一位", func(): move_page(-1))
+	menu_item("编辑", "下移一位", func(): move_page(1))
+	menu_item("插入", "图片…", func(): _pick_image("inline"), "也可拖进窗口 / Ctrl+V")
+	menu_item("插入", "页头图…", func(): _pick_image("shot"))
+	menu_sep("插入")
+	menu_item("插入", "引用道具…", func(): _format_bar.pick("item"))
+	menu_item("插入", "链接到页…", func(): _format_bar.pick("link"))
+	# 467 补充三：中英并排对照（勾上左右放，不勾上下放）
+	menu_check("视图", "中英并排", false, func(on: bool): _texts_box.vertical = not on)
+	menu_check("视图", "JSON", false, func(on: bool): _json_toggle.button_pressed = on)
+
+
+func _extra_tools() -> void:
+	add_tool("插入图片", func(): _pick_image("inline"), "图插在光标那一行（也可拖进窗口 / Ctrl+V 贴上截图）")
+	add_tool_sep()
+	# 467：编辑栏照网页百科 —— 小标题、加粗、斜体、下划线、删除线、颜色、列表、引用道具、链接到页
+	_format_bar = FormatBar.create(func() -> TextEdit: return _last_text, item_rows, page_rows, false)
+	_format_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_toolbar_mid.add_child(_format_bar)
+#endregion
 
 
 ## 一段的标题：上面空一截 + 标题 + 分隔线（作者 12-07：「太紧凑了」）

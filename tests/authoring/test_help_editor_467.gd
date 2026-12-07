@@ -113,6 +113,15 @@ static func frame_help_editor(t: TestCase, root: Window) -> void:
 	picker._search.text = "护"
 	picker._search.text_changed.emit("护")
 	t.eq(picker.shown_count(), 1, "挑选框按名字筛")
+	# 作者 12-07：Windows 那样的菜单栏 + 工具栏；预览能收起
+	var file_menu: PopupMenu = ed._menus["文件"]
+	t.check(file_menu.item_count >= 6, "文件菜单有新建、保存、另存、保存并同步……")
+	t.check((ed._menus["插入"] as PopupMenu).item_count >= 4, "插入菜单：图片、页头图、引用道具、链接到页")
+	t.check(ed._toolbar.get_child_count() >= 5 and ed._format_bar != null, "工具栏有常用按钮和格式按钮")
+	ed.set_side_folded(true, false)
+	t.check(ed.side_folded(), "预览收起来")
+	ed.set_side_folded(false, false)
+	t.check(not ed.side_folded(), "再展开")
 	picker.queue_free()
 	t.check(ed.preview_text().contains("替换后正文"), "预览走百科的渲染")
 	# 删页：JSON、.tres、只有它用的图一起删；别的页的先后回到原样

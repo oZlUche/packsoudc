@@ -154,6 +154,173 @@ func _after_save(_built: Resource) -> void:
 #endregion
 
 
+#region 菜单栏与工具栏（作者 12-07：「不能做成工具栏吗？常见的类似 windows 那样的布局」）
+## 最上面：菜单栏（文件 / 编辑 / 插入 / 视图）+ 一排工具按钮；按钮都在这里，表单里只留要填的内容。
+## 子类用 [method _extra_menus] 往菜单里加项、用 [method _extra_tools] 往工具栏里加按钮
+const MENU_ORDER := ["文件", "编辑", "插入", "视图"]
+var _menu_bar: MenuBar
+var _menus: Dictionary = {}          # 菜单名 → PopupMenu
+var _menu_calls: Dictionary = {}     # PopupMenu 的 instance id → {项 id: Callable}
+var _toolbar: HBoxContainer          # 左边一排常用按钮
+var _toolbar_mid: HBoxContainer      # 子类的（格式栏等），撑开
+var _toolbar_end: HBoxContainer      # 右端：收起预览
+var _view_preview_index := -1
+var _can_create := true
+var _menus_built := false
+## 最近有焦点的输入框（「撤销 / 重做」改它）
+var _last_edit: Control = null
+
+
+func _build_top_bar(root: VBoxContainer) -> void:
+	_menu_bar = MenuBar.new()
+	_menu_bar.flat = true
+	root.add_child(_menu_bar)
+	for title in MENU_ORDER:
+		var pm := PopupMenu.new()
+		pm.name = title
+		pm.add_theme_font_size_override("font_size", 14)
+		pm.id_pressed.connect(func(id: int): _on_menu(pm, id))
+		_menu_bar.add_child(pm)
+		_menus[title] = pm
+		_menu_calls[pm.get_instance_id()] = {}
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 8)
+	root.add_child(bar)
+	_toolbar = HBoxContainer.new()
+	_toolbar.add_theme_constant_override("separation", 6)
+	bar.add_child(_toolbar)
+	_toolbar_mid = HBoxContainer.new()
+	_toolbar_mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(_toolbar_mid)
+	_toolbar_end = HBoxContainer.new()
+	_toolbar_end.add_theme_constant_override("separation", 6)
+	bar.add_child(_toolbar_end)
+	root.add_child(HSeparator.new())
+	get_viewport().gui_focus_changed.connect(_on_focus_changed)
+
+
+func _on_focus_changed(c: Control) -> void:
+	if c is TextEdit or c is LineEdit:
+		_last_edit = c
+
+
+## 菜单加一项；[param tip] 是写在后面的快捷键
+func menu_item(menu: String, label: String, action: Callable, tip: String = "") -> int:
+	var pm: PopupMenu = _menus[menu]
+	var id := pm.item_count
+	pm.add_item(label + ("　" + tip if tip != "" else ""), id)
+	(_menu_calls[pm.get_instance_id()] as Dictionary)[id] = action
+	return pm.get_item_index(id)
+
+
+func menu_check(menu: String, label: String, on: bool, action: Callable) -> int:
+	var pm: PopupMenu = _menus[menu]
+	var id := pm.item_count
+	pm.add_check_item(label, id)
+	pm.set_item_checked(pm.get_item_index(id), on)
+	(_menu_calls[pm.get_instance_id()] as Dictionary)[id] = action
+	return pm.get_item_index(id)
+
+
+func menu_sep(menu: String) -> void:
+	(_menus[menu] as PopupMenu).add_separator()
+
+
+func _on_menu(pm: PopupMenu, id: int) -> void:
+	var idx := pm.get_item_index(id)
+	if pm.is_item_checkable(idx):
+		pm.set_item_checked(idx, not pm.is_item_checked(idx))
+		(_menu_calls[pm.get_instance_id()][id] as Callable).call(pm.is_item_checked(idx))
+	else:
+		(_menu_calls[pm.get_instance_id()][id] as Callable).call()
+
+
+## 工具栏加一颗按钮
+func add_tool(label: String, action: Callable, tip: String = "") -> Button:
+	var b := UiTheme.make_button(label, action, UiTheme.TIER_PLAIN, 13)
+	b.tooltip_text = tip
+	_toolbar.add_child(b)
+	return b
+
+
+func add_tool_sep() -> void:
+	var sep := VSeparator.new()
+	sep.custom_minimum_size.x = 10
+	_toolbar.add_child(sep)
+
+
+## 文件 / 编辑 / 视图的公共项 + 工具栏常用按钮；子类的在中间补上
+func _build_menus() -> void:
+	if _menus_built or _menu_bar == null:
+		return
+	_menus_built = true
+	if _can_create:
+		menu_item("文件", _t("new"), _menu_new)
+	_extra_new_items()
+	menu_item("文件", _t("save"), func(): _save(), "Ctrl+S")
+	menu_item("文件", _t("save_as"), _save_as)
+	menu_item("文件", _t("save_sync"), _save_and_sync, "Ctrl+Shift+S")
+	menu_sep("文件")
+	menu_item("文件", _t("rescan"), _on_rescan)
+	menu_item("文件", _t("discard"), _on_discard)
+	menu_item("编辑", "撤销", func(): edit_call("undo"), "Ctrl+Z")
+	menu_item("编辑", "重做", func(): edit_call("redo"), "Ctrl+Y")
+	if _side != null:
+		_view_preview_index = menu_check("视图", "预览", _side.visible, func(on: bool): set_side_folded(not on))
+	if _can_create:
+		add_tool(_t("new"), _menu_new)
+	add_tool(_t("save"), func(): _save(), "Ctrl+S")
+	add_tool(_t("save_sync"), _save_and_sync, "保存，再把这次存过的文件推到仓库分支 editor-sync（Ctrl+Shift+S）")
+	add_tool_sep()
+	add_tool("撤销", func(): edit_call("undo"), "Ctrl+Z")
+	add_tool("重做", func(): edit_call("redo"), "Ctrl+Y")
+	_extra_menus()
+	_extra_tools()
+	if _toolbar_mid.get_child_count() == 0:
+		_toolbar_mid.add_child(Control.new())
+	for title in MENU_ORDER:
+		var pm: PopupMenu = _menus[title]
+		_menu_bar.set_menu_hidden(MENU_ORDER.find(title), pm.item_count == 0)
+
+
+func _sync_view_menu() -> void:
+	if _view_preview_index >= 0 and _menus.has("视图") and _side != null:
+		(_menus["视图"] as PopupMenu).set_item_checked(_view_preview_index, _side.visible)
+
+
+## 撤销 / 重做最近有焦点的输入框
+func edit_call(method: String) -> void:
+	var box := _last_edit
+	if box == null or not is_instance_valid(box):
+		return
+	box.call(method)
+	if box is TextEdit:
+		(box as TextEdit).text_changed.emit()
+	elif box is LineEdit:
+		(box as LineEdit).text_changed.emit((box as LineEdit).text)
+
+
+## 「文件 → 新建」（道具编辑器换成自己的，选中列表里那一行）
+func _menu_new() -> void:
+	_new_entry()
+
+
+## 子类：「文件」里「新建」下面再加的（道具编辑器的「新建武器」）
+func _extra_new_items() -> void:
+	pass
+
+
+## 子类：往菜单里加项（编辑 / 插入 / 视图）
+func _extra_menus() -> void:
+	pass
+
+
+## 子类：往工具栏中间加按钮（格式栏等）
+func _extra_tools() -> void:
+	pass
+#endregion
+
+
 #region 开场与界面
 ## 标签 / 套装 / buff / 铸炉 / 构件编辑器的开场（道具与事件编辑器各有自己的 `_ready`）
 func _ready() -> void:
@@ -172,9 +339,13 @@ func _left_column(width: float) -> VBoxContainer:
 	var margin := UiTheme.margins(MarginContainer.new(), 20, 20, 20, 20)
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(margin)
+	var root := UiTheme.vbox(10)
+	margin.add_child(root)
+	_build_top_bar(root)
 	var columns := HSplitContainer.new()
 	columns.add_theme_constant_override("separation", 18)
-	margin.add_child(columns)
+	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root.add_child(columns)
 	var left := UiTheme.vbox(10)
 	left.custom_minimum_size.x = width
 	columns.add_child(left)
@@ -193,12 +364,43 @@ func _mid_column(left: VBoxContainer) -> VBoxContainer:
 	return mid
 
 
-## 右栏
+## 右栏（作者 12-07：预览能收起来，编辑区铺满）。收没收记在本机，下次打开照旧
 func _side_column(mid: VBoxContainer, width: float) -> VBoxContainer:
 	var side := UiTheme.vbox(12)
 	side.custom_minimum_size.x = width
 	mid.get_parent().add_child(side)
+	_side = side
+	_side_toggle = UiTheme.make_button("", func(): set_side_folded(side.visible), UiTheme.TIER_PLAIN, 13)
+	_side_toggle.tooltip_text = "收起 / 展开右边的预览、校验和 JSON"
+	_toolbar_end.add_child(_side_toggle)
+	var cfg := ConfigFile.new()
+	cfg.load(LAYOUT_FILE)
+	set_side_folded(bool(cfg.get_value("side_folded", String(_kind), false)), false)
 	return side
+
+
+const LAYOUT_FILE := "user://editor_layout.cfg"
+var _side: Control
+var _side_toggle: Button
+
+
+## 收起 / 展开右栏（预览、校验、JSON）
+func set_side_folded(folded: bool, remember: bool = true) -> void:
+	if _side == null:
+		return
+	_side.visible = not folded
+	if _side_toggle != null:
+		_side_toggle.text = "展开预览" if folded else "收起预览"
+	_sync_view_menu()
+	if remember:
+		var cfg := ConfigFile.new()
+		cfg.load(LAYOUT_FILE)
+		cfg.set_value("side_folded", String(_kind), folded)
+		cfg.save(LAYOUT_FILE)
+
+
+func side_folded() -> bool:
+	return _side != null and not _side.visible
 
 
 ## 左栏的标题、列表与列表下面那排按钮（[param can_create] 假 = 没有「新建」：铸炉的三张表是固定的）
@@ -220,13 +422,7 @@ func _list_block(left: VBoxContainer, title: String, can_create: bool = true) ->
 		if id != "":
 			_open(id))
 	left.add_child(_list)
-	var lb := HBoxContainer.new()
-	lb.add_theme_constant_override("separation", 8)
-	if can_create:
-		lb.add_child(UiTheme.make_button(_t("new"), _new_entry, UiTheme.TIER_PLAIN, 13))
-	lb.add_child(UiTheme.make_button(_t("rescan"), _on_rescan, UiTheme.TIER_PLAIN, 13))
-	lb.add_child(UiTheme.make_button(_t("discard"), _on_discard, UiTheme.TIER_PLAIN, 13))
-	left.add_child(lb)
+	_can_create = can_create     # 新建、刷新、放弃改动在「文件」菜单和工具栏里（作者 12-07：Windows 那样的布局）
 
 
 ## id 行：id 框、保存、另存
@@ -235,13 +431,10 @@ func _id_row() -> HBoxContainer:
 	row.add_theme_constant_override("separation", 8)
 	row.add_child(UiTheme.make_label(_t("id"), 13, UiPalette.DIM))
 	_id_edit = LineEdit.new()
-	_id_edit.custom_minimum_size.x = 180
+	_id_edit.custom_minimum_size.x = 160
 	_id_edit.text_changed.connect(_on_id_edited)
 	row.add_child(_id_edit)
-	row.add_child(UiTheme.make_button(_t("save"), _save, UiTheme.TIER_PLAIN, 13))
-	row.add_child(UiTheme.make_button(_t("save_as"), _save_as, UiTheme.TIER_PLAIN, 13))
-	row.add_child(UiTheme.make_button(_t("save_sync"), _save_and_sync, UiTheme.TIER_PLAIN, 13))
-	return row
+	return row     # 保存、另存、保存并同步在「文件」菜单和工具栏里
 
 
 func _name_row() -> HBoxContainer:
@@ -277,6 +470,9 @@ func _status_block(side: VBoxContainer, min_h: float = 90.0) -> void:
 	side.add_child(_status)
 
 
+var _json_toggle: CheckButton = null
+
+
 ## [param folded] 真 = 先收起来，点「显示 JSON」才展开（百科编辑器：右栏留给预览）
 func _json_block(side: VBoxContainer, min_h: float = 0.0, folded: bool = false) -> void:
 	var box := UiTheme.vbox(8)
@@ -287,6 +483,7 @@ func _json_block(side: VBoxContainer, min_h: float = 0.0, folded: bool = false) 
 	_json.add_theme_font_size_override("font_size", 12)
 	if folded:
 		var toggle := CheckButton.new()
+		_json_toggle = toggle
 		toggle.text = "显示 JSON"
 		toggle.toggled.connect(func(on: bool): box.visible = on)
 		side.add_child(toggle)
@@ -464,6 +661,7 @@ func _update_title() -> void:
 #region 列表与草稿
 ## 开场：读列表，打开第一件；一件都没有就新建一件
 func _start() -> void:
+	_build_menus()
 	_start_backup()
 	_reload_list()
 	# 146：从别的编辑器「去库里改」过来的，直接打开那一份

@@ -38,8 +38,7 @@ func _build_ui() -> void:
 	_id_edit = LineEdit.new()
 	_id_edit.editable = false     # 三张表是固定的
 	_id_edit.custom_minimum_size.x = 140
-	id_row.add_child(_id_edit)
-	id_row.add_child(UiTheme.make_button("保存", _save, UiTheme.TIER_PLAIN, 13))
+	id_row.add_child(_id_edit)     # 保存在菜单栏 / 工具栏（作者 12-07）
 	mid.add_child(id_row)
 	mid.add_child(UiTheme.make_wrapped("每一行的 key：材质列写材质类标签（metal、bone……），用途列写用途类标签（weapon、shield……），稀有度列写 0–4；都要有一行 default。时机表读「扳机 / 方向 / 节奏」，效果表读「效果 / 给谁 / 几阶」与前缀，数值表读「系数 / 几档」。", 12, UiPalette.DIM, 520))
 	_form_host = _scroll_body(mid, -1)

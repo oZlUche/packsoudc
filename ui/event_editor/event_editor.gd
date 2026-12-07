@@ -66,6 +66,22 @@ func _on_files_dropped(files: PackedStringArray) -> void:
 
 
 ## 467：「引用道具」的候选：[[id, 名字] …]
+## 作者 12-07 菜单栏：格式栏挪进最上面的工具栏；「插入」菜单放引用道具和配图
+var _format_bar: FormatBar = null
+
+
+func _extra_tools() -> void:
+	add_tool_sep()
+	_format_bar = FormatBar.create(func() -> TextEdit: return _text_edit, _item_rows, Callable(), false)
+	_format_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_toolbar_mid.add_child(_format_bar)
+
+
+func _extra_menus() -> void:
+	menu_item("插入", "引用道具…", func(): _format_bar.pick("item"))
+	menu_item("插入", "配图…", _pick_image)
+
+
 func _item_rows() -> Array:
 	var out: Array = []
 	var ids := _ctx.items.keys()
@@ -108,10 +124,7 @@ func _build_ui() -> void:
 	_id_edit = LineEdit.new()
 	_id_edit.custom_minimum_size.x = 180
 	_id_edit.text_changed.connect(_on_id_changed)
-	id_row.add_child(_id_edit)
-	id_row.add_child(UiTheme.make_button("保存", _save, UiTheme.TIER_PLAIN, 13))
-	id_row.add_child(UiTheme.make_button("另存为新 id", _save_as, UiTheme.TIER_PLAIN, 13))
-	id_row.add_child(UiTheme.make_button(_t("save_sync"), _save_and_sync, UiTheme.TIER_PLAIN, 13))     # 467
+	id_row.add_child(_id_edit)     # 保存等在菜单栏 / 工具栏（作者 12-07）
 	# 091：语言切换 —— 标题 / 正文按这个语言编辑；中文是原文，别的语言写进 titles / texts（空 = 用中文）
 	id_row.add_child(UiTheme.make_label("语言", 13, UiPalette.DIM))
 	_lang_pick = OptionButton.new()
@@ -132,7 +145,6 @@ func _build_ui() -> void:
 	body.add_child(title_row)
 
 	body.add_child(UiTheme.make_label("正文", 13, UiPalette.DIM))
-	body.add_child(FormatBar.create(func() -> TextEdit: return _text_edit, _item_rows))     # 467：撤销、小标题、加粗、斜体、下划线、删除线、颜色、列表、引用道具
 	_text_edit = TextEdit.new()
 	_text_edit.custom_minimum_size.y = 120
 	_text_edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY

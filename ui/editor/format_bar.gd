@@ -27,15 +27,17 @@ var pages_source: Callable
 var _picker: SearchPicker = null
 
 
-static func create(get_target: Callable, items: Callable = Callable(), pages: Callable = Callable()) -> FormatBar:
+## [param undo] 假 = 不要撤销 / 重做（编辑器工具栏前面已经有了）
+static func create(get_target: Callable, items: Callable = Callable(), pages: Callable = Callable(), undo: bool = true) -> FormatBar:
 	var bar := FormatBar.new()
 	bar.add_theme_constant_override("h_separation", 8)
 	bar.add_theme_constant_override("v_separation", 8)
 	bar.target = get_target
 	bar.items_source = items
 	bar.pages_source = pages
-	bar.add_child(UiTheme.make_button("撤销", func(): bar._box_call("undo"), UiTheme.TIER_PLAIN, 13))
-	bar.add_child(UiTheme.make_button("重做", func(): bar._box_call("redo"), UiTheme.TIER_PLAIN, 13))
+	if undo:
+		bar.add_child(UiTheme.make_button("撤销", func(): bar._box_call("undo"), UiTheme.TIER_PLAIN, 13))
+		bar.add_child(UiTheme.make_button("重做", func(): bar._box_call("redo"), UiTheme.TIER_PLAIN, 13))
 	for pair in STYLES:
 		var tag: String = pair[1]
 		bar.add_child(UiTheme.make_button(String(pair[0]), func(): bar.wrap("{%s}" % tag, "{/%s}" % tag), UiTheme.TIER_PLAIN, 13))
@@ -109,6 +111,11 @@ func toggle_list() -> void:
 
 
 #region 挑道具 / 挑页
+## 「插入」菜单用：开搜索框挑一件道具（"item"）或一页（"link"）
+func pick(kind: String) -> void:
+	_open_picker(kind)
+
+
 func _open_picker(kind: String) -> void:
 	if _picker == null:
 		_picker = SearchPicker.new()

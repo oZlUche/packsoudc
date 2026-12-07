@@ -131,12 +131,6 @@ func _build_ui() -> void:
 		if i < _shown.size():
 			_open(_shown[i]))
 	list_col.add_child(_list)
-	var list_buttons := HBoxContainer.new()
-	list_buttons.add_child(UiTheme.make_button("新建", _new_item, UiTheme.TIER_PLAIN, 13))
-	list_buttons.add_child(UiTheme.make_button("新建武器", new_weapon, UiTheme.TIER_PLAIN, 13))
-	list_buttons.add_child(UiTheme.make_button("刷新列表", _on_rescan, UiTheme.TIER_PLAIN, 13))
-	list_buttons.add_child(UiTheme.make_button("放弃改动", _on_discard, UiTheme.TIER_PLAIN, 13))
-	left.add_child(list_buttons)
 
 	# --- 中：表单 ---
 	var mid := _mid_column(left)
@@ -146,10 +140,7 @@ func _build_ui() -> void:
 	_id_edit = LineEdit.new()
 	_id_edit.custom_minimum_size.x = 150
 	_id_edit.text_changed.connect(_on_id_changed)
-	id_row.add_child(_id_edit)
-	id_row.add_child(UiTheme.make_button("保存", _save, UiTheme.TIER_PLAIN, 13))
-	id_row.add_child(UiTheme.make_button("另存为新 id", _save_as, UiTheme.TIER_PLAIN, 13))
-	id_row.add_child(UiTheme.make_button(_t("save_sync"), _save_and_sync, UiTheme.TIER_PLAIN, 13))     # 467
+	id_row.add_child(_id_edit)     # 保存等在菜单栏 / 工具栏（作者 12-07）
 	mid.add_child(id_row)
 
 	_form_host = _scroll_body(mid, -1)
@@ -501,6 +492,20 @@ func _new_def() -> Resource:
 func _new_item() -> void:
 	_new_entry()
 	_select_in_list(_draft_key())
+
+
+## 作者 12-07 菜单栏：「文件 → 新建」选中列表里新那一行；「新建武器」跟在后面，工具栏也有
+func _menu_new() -> void:
+	_new_item()
+
+
+func _extra_new_items() -> void:
+	menu_item("文件", "新建武器", new_weapon)
+
+
+func _extra_tools() -> void:
+	add_tool_sep()
+	add_tool("新建武器", new_weapon, "带 weapon 标签，先画形状")
 
 
 ## 151：新建一件武器 —— 带 weapon 标签、先画形状；第一次改形状时预填默认那一套（[method PowerEstimate.default_weapon]）
