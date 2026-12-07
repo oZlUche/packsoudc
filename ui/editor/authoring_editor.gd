@@ -169,12 +169,13 @@ func _ready() -> void:
 
 ## 三栏一栏一栏要，上一栏填完再要下一栏。左栏：铺满的外边距 + 分栏 + 左边那一列
 func _left_column(width: float) -> VBoxContainer:
-	var margin := UiTheme.margins(MarginContainer.new(), 14, 14, 14, 14)
+	var margin := UiTheme.margins(MarginContainer.new(), 20, 20, 20, 20)
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(margin)
 	var columns := HSplitContainer.new()
+	columns.add_theme_constant_override("separation", 18)
 	margin.add_child(columns)
-	var left := UiTheme.vbox(6)
+	var left := UiTheme.vbox(10)
 	left.custom_minimum_size.x = width
 	columns.add_child(left)
 	return left
@@ -184,8 +185,9 @@ func _left_column(width: float) -> VBoxContainer:
 func _mid_column(left: VBoxContainer) -> VBoxContainer:
 	var right_split := HSplitContainer.new()
 	right_split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_split.add_theme_constant_override("separation", 18)
 	left.get_parent().add_child(right_split)
-	var mid := UiTheme.vbox(8)
+	var mid := UiTheme.vbox(12)
 	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right_split.add_child(mid)
 	return mid
@@ -193,7 +195,7 @@ func _mid_column(left: VBoxContainer) -> VBoxContainer:
 
 ## 右栏
 func _side_column(mid: VBoxContainer, width: float) -> VBoxContainer:
-	var side := UiTheme.vbox(8)
+	var side := UiTheme.vbox(12)
 	side.custom_minimum_size.x = width
 	mid.get_parent().add_child(side)
 	return side
@@ -212,12 +214,14 @@ func _list_block(left: VBoxContainer, title: String, can_create: bool = true) ->
 	left.add_child(_list_search)
 	_list = ItemList.new()
 	_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_list.add_theme_constant_override("v_separation", 8)
 	_list.item_selected.connect(func(i: int):
 		var id := String(_rows[i]) if i < _rows.size() else ""
 		if id != "":
 			_open(id))
 	left.add_child(_list)
 	var lb := HBoxContainer.new()
+	lb.add_theme_constant_override("separation", 8)
 	if can_create:
 		lb.add_child(UiTheme.make_button(_t("new"), _new_entry, UiTheme.TIER_PLAIN, 13))
 	lb.add_child(UiTheme.make_button(_t("rescan"), _on_rescan, UiTheme.TIER_PLAIN, 13))
@@ -228,6 +232,7 @@ func _list_block(left: VBoxContainer, title: String, can_create: bool = true) ->
 ## id 行：id 框、保存、另存
 func _id_row() -> HBoxContainer:
 	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
 	row.add_child(UiTheme.make_label(_t("id"), 13, UiPalette.DIM))
 	_id_edit = LineEdit.new()
 	_id_edit.custom_minimum_size.x = 180
@@ -241,6 +246,7 @@ func _id_row() -> HBoxContainer:
 
 func _name_row() -> HBoxContainer:
 	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
 	row.add_child(UiTheme.make_label(_t("name"), 13, UiPalette.DIM))
 	_name_edit = LineEdit.new()
 	_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -250,7 +256,7 @@ func _name_row() -> HBoxContainer:
 
 
 ## 中栏里能滚的那一块，返回里面那一列（[param gap] 是它的间距，负数 = 不设）
-func _scroll_body(mid: VBoxContainer, gap: int = 8) -> VBoxContainer:
+func _scroll_body(mid: VBoxContainer, gap: int = 12) -> VBoxContainer:
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -271,14 +277,26 @@ func _status_block(side: VBoxContainer, min_h: float = 90.0) -> void:
 	side.add_child(_status)
 
 
-func _json_block(side: VBoxContainer, min_h: float = 0.0) -> void:
-	side.add_child(UiTheme.make_label(_t("code"), 12, UiPalette.DIM))
+## [param folded] 真 = 先收起来，点「显示 JSON」才展开（百科编辑器：右栏留给预览）
+func _json_block(side: VBoxContainer, min_h: float = 0.0, folded: bool = false) -> void:
+	var box := UiTheme.vbox(8)
+	box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_json = TextEdit.new()
 	_json.custom_minimum_size.y = min_h
 	_json.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_json.add_theme_font_size_override("font_size", 12)
-	side.add_child(_json)
-	side.add_child(UiTheme.make_button(_t("apply_code"), _apply_json, UiTheme.TIER_PLAIN, 13))
+	if folded:
+		var toggle := CheckButton.new()
+		toggle.text = "显示 JSON"
+		toggle.toggled.connect(func(on: bool): box.visible = on)
+		side.add_child(toggle)
+		box.visible = false
+		box.size_flags_vertical = Control.SIZE_FILL
+	else:
+		box.add_child(UiTheme.make_label(_t("code"), 12, UiPalette.DIM))
+	box.add_child(_json)
+	box.add_child(UiTheme.make_button(_t("apply_code"), _apply_json, UiTheme.TIER_PLAIN, 13))
+	side.add_child(box)
 
 
 func _on_id_edited(text: String) -> void:

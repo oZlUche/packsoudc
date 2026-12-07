@@ -29,6 +29,8 @@ var _picker: SearchPicker = null
 
 static func create(get_target: Callable, items: Callable = Callable(), pages: Callable = Callable()) -> FormatBar:
 	var bar := FormatBar.new()
+	bar.add_theme_constant_override("h_separation", 8)
+	bar.add_theme_constant_override("v_separation", 8)
 	bar.target = get_target
 	bar.items_source = items
 	bar.pages_source = pages

@@ -14,7 +14,7 @@ const KIND := "help_pages"
 ## 插进来的图最宽多少（百科正文宽的两倍，高分屏够用，仓库不至于塞大图）
 const MAX_IMAGE_WIDTH := 1360
 ## 预览里正文的宽：和百科屏一样（`encyclopedia_screen.gd` 的 body_width：页宽 760 − 20 − 两边 40）
-const PREVIEW_WIDTH := 660
+const PREVIEW_WIDTH := 580
 
 var _items: ItemDatabase = null
 ## 预览用的语言
@@ -128,14 +128,15 @@ func _build_ui() -> void:
 	id_row.add_child(UiTheme.make_button("删除这一页", _ask_delete, UiTheme.TIER_PLAIN, 13))
 	id_row.add_child(UiTheme.make_button("全部页查找替换", _open_replace, UiTheme.TIER_PLAIN, 13))     # 467 补充三
 	mid.add_child(id_row)
-	var body := _scroll_body(mid)
+	var body := _scroll_body(mid, 12)
 
+	_section(body, "基本信息", false)
 	body.add_child(_name_row())
 	_title_en = _line_row(body, "英文标题", func(text: String):
 		_def.display_names = _with_lang(_def.display_names, "en", text))
 
 	var meta := HBoxContainer.new()
-	meta.add_theme_constant_override("separation", 10)
+	meta.add_theme_constant_override("separation", 12)
 	meta.add_child(UiTheme.make_label("分类", 13, UiPalette.DIM))
 	_category = OptionButton.new()
 	for cat in HelpPageDef.CATEGORIES:
@@ -169,11 +170,13 @@ func _build_ui() -> void:
 	meta.add_child(_needs_faith)
 	body.add_child(meta)
 
+	_section(body, "正文")
 	# 467：编辑栏照网页百科 —— 撤销、小标题、加粗、斜体、下划线、删除线、颜色、列表、引用道具、链接到页；下面一行插图
 	var fmt := FormatBar.create(func() -> TextEdit: return _last_text, item_rows, page_rows)
 	fmt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(fmt)
 	var tools := HBoxContainer.new()
+	tools.add_theme_constant_override("separation", 10)
 	tools.add_child(UiTheme.make_button("插入图片", func(): _pick_image("inline"), UiTheme.TIER_PLAIN, 13))
 	tools.add_child(UiTheme.make_label("　图插在光标那一行；正文里 {img:名字} 那一行就是图", 12, UiPalette.DIM))
 	# 467 补充三：中英并排对照（勾上左右放，不勾上下放）
@@ -183,6 +186,7 @@ func _build_ui() -> void:
 	body.add_child(tools)
 	_texts_box = BoxContainer.new()
 	_texts_box.vertical = true
+	_texts_box.add_theme_constant_override("separation", 14)
 	body.add_child(_texts_box)
 	side_by_side.toggled.connect(func(on: bool): _texts_box.vertical = not on)
 	var zh_col := VBoxContainer.new()
@@ -198,22 +202,30 @@ func _build_ui() -> void:
 		_def.texts = _with_lang(_def.texts, "en", text))
 	_last_text = _text_zh
 
+	_section(body, "相关")
 	body.add_child(UiTheme.make_label("相关（别的页的 id，或词条名）", 13, UiPalette.DIM))
 	_related_host = HFlowContainer.new()
+	_related_host.add_theme_constant_override("h_separation", 8)
+	_related_host.add_theme_constant_override("v_separation", 8)
 	body.add_child(_related_host)
 	_related_edit = _add_row(body, "页 id / 词条名", _add_related, related_rows, "挑一页或一个词条")
 	body.add_child(UiTheme.make_label("相关道具（道具 id）", 13, UiPalette.DIM))
 	_items_host = HFlowContainer.new()
+	_items_host.add_theme_constant_override("h_separation", 8)
+	_items_host.add_theme_constant_override("v_separation", 8)
 	body.add_child(_items_host)
 	_items_edit = _add_row(body, "道具 id", _add_item, item_rows, "挑一件道具")
-	body.add_child(UiTheme.make_label("页头截图", 13, UiPalette.DIM))
+	_section(body, "页头截图")
 	_shots_host = HFlowContainer.new()
+	_shots_host.add_theme_constant_override("h_separation", 8)
+	_shots_host.add_theme_constant_override("v_separation", 8)
 	body.add_child(_shots_host)
 	body.add_child(UiTheme.make_button("加一张页头图", func(): _pick_image("shot"), UiTheme.TIER_PLAIN, 13))
 
 	# 右：预览 / 校验 / JSON
-	var side := _side_column(mid, PREVIEW_WIDTH + 40)
+	var side := _side_column(mid, PREVIEW_WIDTH + 50)
 	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
 	head.add_child(UiTheme.make_label("预览", 14, UiPalette.FG))
 	var lang_btn := OptionButton.new()
 	lang_btn.add_item("中文")
@@ -226,7 +238,7 @@ func _build_ui() -> void:
 	var paper := PanelContainer.new()
 	var paper_style := StyleBoxFlat.new()
 	paper_style.bg_color = CodexPage.TOP
-	paper_style.set_content_margin_all(16)
+	paper_style.set_content_margin_all(22)
 	paper.add_theme_stylebox_override("panel", paper_style)
 	paper.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	side.add_child(paper)
@@ -234,7 +246,7 @@ func _build_ui() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	paper.add_child(scroll)
 	_preview_scroll = scroll
-	var col := UiTheme.vbox(8)
+	var col := UiTheme.vbox(12)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(col)
 	_preview_title = UiTheme.fixed_color(UiTheme.make_label("", 22, CodexPage.TEXT), CodexPage.TEXT)
@@ -252,12 +264,22 @@ func _build_ui() -> void:
 	_glyph_note = UiTheme.make_wrapped("", 12, UiPalette.STAMINA, PREVIEW_WIDTH)
 	side.add_child(_glyph_note)
 	_status_block(side, 50)
-	_json_block(side, 150)
-	_json.size_flags_vertical = Control.SIZE_FILL     # 预览占大头，JSON 固定高
+	_json_block(side, 220, true)     # 预览占大头，JSON 收起来
+
+
+## 一段的标题：上面空一截 + 标题 + 分隔线（作者 12-07：「太紧凑了」）
+func _section(body: VBoxContainer, title: String, gap_above: bool = true) -> void:
+	if gap_above:
+		var gap := Control.new()
+		gap.custom_minimum_size.y = 10
+		body.add_child(gap)
+	body.add_child(UiTheme.make_label(title, 16, UiPalette.FG))
+	body.add_child(HSeparator.new())
 
 
 func _line_row(body: VBoxContainer, label: String, apply: Callable) -> LineEdit:
 	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
 	row.add_child(UiTheme.make_label(label, 13, UiPalette.DIM))
 	var edit := LineEdit.new()
 	edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -277,6 +299,7 @@ func _text_box(body: Container, h: float, apply: Callable) -> TextEdit:
 	box.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	box.add_theme_font_override("font", _font)
 	box.add_theme_font_size_override("font_size", 14)
+	box.add_theme_constant_override("line_spacing", 8)
 	box.text_changed.connect(func():
 		if _syncing or _def == null:
 			return
@@ -290,6 +313,7 @@ func _text_box(body: Container, h: float, apply: Callable) -> TextEdit:
 ## 一行：手打 id + 「添加」，旁边「挑…」开搜索框挑（467 补充三：不用记 id）
 func _add_row(body: VBoxContainer, hint: String, add: Callable, rows: Callable = Callable(), pick_title: String = "") -> LineEdit:
 	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
 	var edit := LineEdit.new()
 	edit.placeholder_text = hint
 	edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
