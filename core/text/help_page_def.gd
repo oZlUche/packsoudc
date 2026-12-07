@@ -49,6 +49,46 @@ func shot_paths(lang: String = "") -> Array[String]:
 	return out
 
 
+## 467（作者 12-07 选 A）：正文里任意位置插图 —— 单独一行写 `{img:名字}`，图和页头截图同一个目录（[constant SHOT_DIR]`<语言>/<名字>.png`，
+## 没有那一语言的图就用中文的）。[TextTemplate] 不认识这个记号、原样留着，百科屏画页时（[method expand_images]）换成图
+const IMG_PATTERN := "\\{img:([A-Za-z0-9_\\-]+)\\}"
+
+
+## 正文里插了哪些图（名字，按出现先后，不去重）
+static func image_names(body: String) -> Array[String]:
+	var out: Array[String] = []
+	for m in TextTemplate.cached_regex(IMG_PATTERN).search_all(body):
+		out.append(m.get_string(1))
+	return out
+
+
+## 一张图在某语言下的路径（那一语言没有就用中文的）。[param exists] 换成别的判断（编辑器里刚插进来、还没导入的图用文件在不在）
+static func image_path(img: String, lang: String = "", exists: Callable = Callable()) -> String:
+	var l := lang if lang != "" else UiText.lang
+	var p := "%s%s/%s.png" % [SHOT_DIR, l, img]
+	var has: bool = bool(exists.call(p)) if exists.is_valid() else ResourceLoader.exists(p)
+	return p if has else "%szh/%s.png" % [SHOT_DIR, img]
+
+
+## 把 `{img:名字}` 换成 BBCode 的图（宽 [param width]，高按比例）。找不到的图整行去掉，不给玩家看记号
+static func expand_images(bbcode: String, width: int, lang: String = "") -> String:
+	var re := TextTemplate.cached_regex(IMG_PATTERN)
+	var out := ""
+	var at := 0
+	for m in re.search_all(bbcode):
+		out += bbcode.substr(at, m.get_start() - at)
+		var p := image_path(m.get_string(1), lang)
+		if ResourceLoader.exists(p):
+			out += "[img width=%d]%s[/img]" % [width, p]
+		at = m.get_end()
+	return out + bbcode.substr(at)
+
+
+## 去掉正文里的插图记号（搜索、比对纯文字用）
+static func strip_images(body: String) -> String:
+	return TextTemplate.cached_regex(IMG_PATTERN).sub(body, "", true)
+
+
 func text_for(lang: String = "") -> String:
 	var l := lang if lang != "" else UiText.lang
 	var v := String(texts.get(l, ""))

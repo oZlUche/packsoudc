@@ -36,7 +36,7 @@ const LIBRARY_TEXTS := {
 }
 ## 界面上那几个固定的字（[member _texts] 里没有的键到这里找）
 const LABELS := {
-	"new": "新建", "rescan": "刷新列表", "discard": "放弃改动", "id": "id", "save": "保存", "save_as": "另存为新 id",
+	"new": "新建", "rescan": "刷新列表", "discard": "放弃改动", "id": "id", "save": "保存", "save_as": "另存为新 id", "save_sync": "保存并同步",
 	"name": "名字", "validation": "校验", "code": "JSON（可直接改）", "apply_code": "套用上面的 JSON",
 }
 
@@ -69,6 +69,8 @@ var _form_host: VBoxContainer
 var _status: RichTextLabel
 ## JSON 预览（能直接改了套用）
 var _json: TextEdit
+## 467：这一次打开编辑器以来写过 / 删过的文件（`res://` 路径 → 真），【保存并同步】推的就是这些
+var _touched: Dictionary = {}
 ## 145：铺满编辑器的弹窗层（规则浮窗挂在这里）。平时不挡鼠标，浮窗开着时接住「点外面」
 var _popup_layer: Control = null
 
@@ -213,6 +215,7 @@ func _id_row() -> HBoxContainer:
 	row.add_child(_id_edit)
 	row.add_child(UiTheme.make_button(_t("save"), _save, UiTheme.TIER_PLAIN, 13))
 	row.add_child(UiTheme.make_button(_t("save_as"), _save_as, UiTheme.TIER_PLAIN, 13))
+	row.add_child(UiTheme.make_button(_t("save_sync"), _save_and_sync, UiTheme.TIER_PLAIN, 13))
 	return row
 
 
@@ -507,13 +510,13 @@ func _status_text(report: ImportReport) -> String:
 	return report.bbcode(_t("ok"))
 
 
-func _save() -> void:
+func _save() -> bool:
 	if _def == null:
-		return
+		return false
 	var id := String(_def.id).strip_edges()
 	if id == "":
 		_status.text = "[color=#d9534f]%s[/color]" % _t("err_id")
-		return
+		return false
 	# 校验顺带把资产也建出来：导出成 JSON 再导入回来，和命令行导入器完全一致
 	var data := _export(_def)
 	var report := ImportReport.new()
@@ -522,17 +525,19 @@ func _save() -> void:
 	if not report.ok():
 		# 有错就不写盘：半套内容比没内容更难查
 		_status.text = "[color=#d9534f]%s[/color]\n" % _t("err_save") + _status_text(report)
-		return
+		return false
 	var dirs := ContentPaths.dirs_of(_kind)
 	DirAccess.make_dir_recursive_absolute(dirs[0])
 	if ContentExporter.save(data, _file_of(id)) != OK:
 		_status.text = "[color=#d9534f]%s[/color]" % _t("err_write")
-		return
+		return false
+	_touched[_file_of(id)] = true
 	# 顺手产出引擎资产，省掉「改完还要记得跑一次导入」（忘了跑的表现是改了没生效）
 	DirAccess.make_dir_recursive_absolute(dirs[1])
 	if ResourceSaver.save(built, ContentPaths.asset_file(_kind, id)) != OK:
 		_status.text = "[color=#f0ad4e]%s[/color]" % _t("warn_asset")
-		return
+		return false
+	_touched[ContentPaths.asset_file(_kind, id)] = true
 	# 146：库（buff / 规则构件）变了，下拉和导出器下次重读
 	ContentLibrary.reset()
 	_after_save(built)
@@ -545,6 +550,16 @@ func _save() -> void:
 	_select_in_list(id)
 	_refresh()
 	_status.text = "[color=#5cb85c]%s[/color]\n" % _saved_text(id) + _status_text(report)
+	return true
+
+
+## 467：保存，再把这次打开编辑器以来存过 / 删过的文件推到仓库（[StandaloneEditor]，推到专用分支，不碰 main）
+func _save_and_sync() -> void:
+	if not _save():
+		return
+	var saved := _status.text
+	var res := StandaloneEditor.sync(_touched.keys(), "编辑器同步：%s/%s" % [_kind, String(_def.id)])
+	_status.text = "[color=%s]%s[/color]\n" % ["#5cb85c" if bool(res["ok"]) else "#d9534f", String(res["text"])] + saved
 
 
 ## 改了 id 再保存就是另一个文件；旧的留着，删不删由作者决定

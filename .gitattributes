@@ -1,2 +1,4 @@
 # Normalize EOL for all files that Git considers text files.
 * text=auto eol=lf
+# 466: double-click launchers need CRLF on Windows
+*.bat text eol=crlf

@@ -161,9 +161,13 @@ static func import_args(root: String) -> PackedStringArray:
 	return PackedStringArray(["--headless", "--path", root, "--import"])
 
 
-## 115：导完后重开一份游戏的参数：原来的用户参数照带（`--` 之后），末尾加 [constant REBUILT_FLAG]
-static func relaunch_args(root: String, user_args: PackedStringArray) -> PackedStringArray:
-	var out := PackedStringArray(["--path", root, "--"])
+## 115：导完后重开一份游戏的参数：原来的用户参数照带（`--` 之后），末尾加 [constant REBUILT_FLAG]。
+## 467：[param scene] 非空 = 原来是直接打开某个场景的（双击 .bat 打开的独立编辑器），重开时还开它，不回主场景
+static func relaunch_args(root: String, user_args: PackedStringArray, scene: String = "") -> PackedStringArray:
+	var out := PackedStringArray(["--path", root])
+	if scene != "":
+		out.append(scene)
+	out.append("--")
 	for a in user_args:
 		if a != REBUILT_FLAG:
 			out.append(a)
@@ -261,7 +265,11 @@ func rebuilding() -> bool:
 ## 115 / 158：缓存修好了：带着原参数重开一份，自己退出
 func _finish_rebuild() -> void:
 	var root := ProjectSettings.globalize_path("res://")
-	if OS.create_process(OS.get_executable_path(), relaunch_args(root, OS.get_cmdline_user_args())) <= 0:
+	var scene := ""
+	var current := get_tree().current_scene
+	if current != null and current.scene_file_path != "" and current.scene_file_path != String(ProjectSettings.get_setting("application/run/main_scene", "")):
+		scene = current.scene_file_path
+	if OS.create_process(OS.get_executable_path(), relaunch_args(root, OS.get_cmdline_user_args(), scene)) <= 0:
 		push_error("DevNav: 重建完了但重开不了，请手动重新启动")
 		if _rebuild_cover != null:
 			_rebuild_cover.queue_free()

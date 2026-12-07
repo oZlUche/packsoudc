@@ -278,7 +278,7 @@ func search(query: String, ctx: Dictionary = {}) -> Array[String]:
 		var p: Dictionary = _pages[id]
 		if String(p["title"]).to_lower().contains(q):
 			by_title.append(id)
-		elif TextTemplate.strip_bbcode(TextTemplate.plain(String(p["text"]), ctx)).to_lower().contains(q):
+		elif TextTemplate.strip_bbcode(TextTemplate.plain(HelpPageDef.strip_images(String(p["text"])), ctx)).to_lower().contains(q):
 			by_text.append(id)
 	by_title.append_array(by_text)
 	return by_title
@@ -296,7 +296,14 @@ func render(id: String, ctx: Dictionary = {}) -> String:
 	if String(p["group"]) == "reaction" and reaction_lit.is_valid() and not bool(reaction_lit.call(StringName(id.trim_prefix("reaction:")))):
 		var def := ReactionResolver.by_id(StringName(id.trim_prefix("reaction:")))     # 175：没引发过 —— 只写两种元素
 		text = (pair_line(def) if def != null else "") + "\n" + UiText.t("codex.not_triggered")
-	var body := link_words(TextTemplate.render(text, ctx), id)
+	# 467：插图记号先拿出来，免得图名里的英文词被链接切开（英文界面下 armor_xxx 会撞上「Armor」）
+	var imgs := HelpPageDef.image_names(text)
+	var body := TextTemplate.cached_regex(HelpPageDef.IMG_PATTERN).sub(TextTemplate.render(text, ctx), "\u0001", true)
+	body = link_words(body, id)
+	for img in imgs:
+		var at := body.find("\u0001")
+		if at >= 0:
+			body = body.left(at) + "{img:%s}" % img + body.substr(at + 1)
 	var tail: Array[String] = []
 	var rel: Array[String] = []
 	for r in p.get("related", []):

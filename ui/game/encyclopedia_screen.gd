@@ -78,7 +78,7 @@ func open(payload: Dictionary) -> void:
 	_shots = _vbox(8)     # 377：页头截图（这一页写了 shots 才有）
 	_shots.name = "Shots"
 	page_col.add_child(_shots)
-	_body = UiTheme.rich_block(PAGE_WIDTH - 20 - 2 * PAPER_PAD, UiTheme.RICH_BODY_SIZE)     # 121：正文档（现 20 号、行距 8）
+	_body = UiTheme.rich_block(body_width(), UiTheme.RICH_BODY_SIZE)     # 121：正文档（现 20 号、行距 8）
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.meta_underlined = true
 	_body.meta_clicked.connect(func(meta: Variant): open_page(String(meta)))
@@ -100,7 +100,8 @@ func open_page(id: String, remember: bool = true) -> bool:
 		_history.append(_current)
 	_current = id
 	_title.text = String(book.page(id)["title"])
-	UiTheme.set_rich(_body, _gold_links(book.render(id, _ctx)))     # 169：颜色名按所在的底取版
+	# 169：颜色名按所在的底取版；467：正文里的插图按正文宽画
+	UiTheme.set_rich(_body, HelpPageDef.expand_images(_gold_links(book.render(id, _ctx)), int(body_width())))
 	_paper.set_motif(String(book.page(id).get("category", Encyclopedia.TERMS_CATEGORY)))
 	_fill_shots(id)
 	_prev_btn.disabled = _history.is_empty()
@@ -108,6 +109,11 @@ func open_page(id: String, remember: bool = true) -> bool:
 		if c is Button and c.has_meta("page"):
 			(c as Button).set_pressed_no_signal(String(c.get_meta("page")) == id)
 	return true
+
+
+## 正文那一栏的宽（插图按它缩）
+static func body_width() -> float:
+	return PAGE_WIDTH - 20 - 2 * PAPER_PAD
 
 
 ## 链接写成金色（下划线是富文本自带的）
@@ -125,7 +131,7 @@ func _fill_shots(id: String) -> void:
 	if def == null:
 		_shots.visible = false
 		return
-	var w := PAGE_WIDTH - 20 - 2 * PAPER_PAD
+	var w := body_width()
 	for p in def.shot_paths():
 		var tex := load(p) as Texture2D if ResourceLoader.exists(p) else null
 		if tex == null:

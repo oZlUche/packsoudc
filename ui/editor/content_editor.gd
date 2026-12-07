@@ -79,6 +79,7 @@ func _ready() -> void:
 	_font = UiPalette.cjk_font()
 	_build_ui()
 	_start()
+	StandaloneEditor.setup(self, "道具编辑器")     # 467：双击「道具编辑器.bat」直接打开时
 
 
 #region 界面
@@ -148,6 +149,7 @@ func _build_ui() -> void:
 	id_row.add_child(_id_edit)
 	id_row.add_child(UiTheme.make_button("保存", _save, UiTheme.TIER_PLAIN, 13))
 	id_row.add_child(UiTheme.make_button("另存为新 id", _save_as, UiTheme.TIER_PLAIN, 13))
+	id_row.add_child(UiTheme.make_button(_t("save_sync"), _save_and_sync, UiTheme.TIER_PLAIN, 13))     # 467
 	mid.add_child(id_row)
 
 	_form_host = _scroll_body(mid, -1)
