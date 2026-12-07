@@ -23,6 +23,9 @@ var _tex: Texture2D = null
 
 ## 右缩进那一层的主题变体（MarginContainer）
 const INSET := &"CodexInset"
+## 正文那栏的右缩进：比 [constant INSET] 多 [constant BODY_GAP]
+const INSET_BODY := &"CodexInsetBody"
+const BODY_GAP := 20
 ## 外面一圈框的正文变体（富文本正文）
 const FRAMED_BODY := &"CodexFramedBody"
 const FRAME_W := 2
@@ -54,6 +57,9 @@ static func page_theme(pad_x: int, pad_y: int, pad_right: int = -1) -> Theme:
 	# 作者 12-07：滚动条贴右缘后，标题与正文往里退回原来的右边距（[constant INSET]）
 	t.set_type_variation(INSET, &"MarginContainer")
 	t.set_constant("margin_right", INSET, maxi(0, pad_x - pad_right) if pad_right >= 0 else 0)
+	# 作者 12-07（滚动条重绘选 B 时）：正文和滚动条之间再多留 [constant BODY_GAP]
+	t.set_type_variation(INSET_BODY, &"MarginContainer")
+	t.set_constant("margin_right", INSET_BODY, (maxi(0, pad_x - pad_right) if pad_right >= 0 else 0) + BODY_GAP)
 	# 作者 12-07「表格也要有外框线条」：带表的那一页正文外面一圈（[constant FRAMED_BODY]）
 	t.set_type_variation(FRAMED_BODY, UiTheme.RICH_BODY)
 	var frame := StyleBoxFlat.new()
