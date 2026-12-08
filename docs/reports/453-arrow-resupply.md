@@ -69,3 +69,16 @@
 - 只补仓库里的箭，带进局里的不动（【取舍】：要出发前回来补）。
 
 代码：`core/meta/fletching.gd`（`Fletching`）、`GameFlow.refill_arrows / refill_all_arrows`、`ui/game/smithy_panel.gd`。测试 `tests/meta/test_fletching_453.gd`；截图探针 `tools/probe_fletching.gd`。
+
+## 五、局内：休息点【削箭】（作者 2026-12-06 选 A，已落实）
+
+![休息点下方多一颗削箭](453-shots/rest_fletch_option.png)
+
+![削过以后](453-shots/rest_fletch_result.png)
+
+- 休息点下方多一颗按钮「倒计时 −1，削箭：没满的箭补回 25%～50%」。包里（棋盘上）没有没满的箭时不露；
+- 选了：倒计时 −1，包里**每一捆**没满的箭各掷一次，补回满捆的 25%～50%（向上取整，至少 1 支，不超过满捆）。木箭补 8～15 支，破甲箭补 4～8 支；结果页逐捆写「补回几支」；
+- 一座休息点削一次（`used_fletch`），和篝火 / 帐篷、神坛各算各的，不影响休息点变灰；大地之神【扎营】重置休息点时一起清掉；
+- 地上的箭不补，要放进包里才算（【棋盘】：位置有意义）。
+
+数据：`rest_default` 第 3 个选项，条件 `ammo_to_refill`（`AmmoToRefill`）+ `rest_part_unused` 的 `fletch` 份，后果 `refill_ammo`（`RefillAmmo`，`min_percent` / `max_percent` 默认 25 / 50，可在 JSON 里改）。测试 `tests/run/test_rest_fletch_453.gd`；截图探针 `tools/probe_rest_fletch.gd`。
