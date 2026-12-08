@@ -10,6 +10,8 @@ const PAGE_WIDTH := 760.0
 ## 226 批四：页纸的内边距（左右让开纸的毛边）
 const PAPER_PAD := 40
 const PAPER_PAD_Y := 26
+## 作者 12-07「滚动条的位置靠右一些」：页底右边只留这么宽，滚动条贴着它；正文自己再往里缩回原来的右边距
+const SCROLL_PAD_R := 12
 
 ## 嵌在暂停菜单里时的「返回」；空 = 独立的一屏，回主菜单
 var back: Callable = Callable()
@@ -62,23 +64,26 @@ func open(payload: Dictionary) -> void:
 	_prev_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	right.add_child(_prev_btn)
 	# v4（作者 11-28）：页底是调浅的深石板，正中一枚这一页所属大类的淡底纹，浅字
-	_paper = CodexPage.new(PAPER_PAD, PAPER_PAD_Y)
+	_paper = CodexPage.new(PAPER_PAD, PAPER_PAD_Y, SCROLL_PAD_R)
 	_paper.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(_paper)
 	var sheet := _vbox(10)
 	_paper.add_child(sheet)
+	var head := _vbox(10)
+	sheet.add_child(_right_inset(head))
 	_title = UiTheme.fixed_color(_label("", 24, CodexPage.TEXT), CodexPage.TEXT)
-	sheet.add_child(_title)
-	sheet.add_child(CodexPage.BrassRule.new())
+	head.add_child(_title)
+	head.add_child(CodexPage.BrassRule.new())
 	var page_scroll := UiTheme.vscroll()
 	sheet.add_child(page_scroll)
+	page_scroll.get_v_scroll_bar().theme_type_variation = UiTheme.SCROLLBAR_RAIL     # 作者 12-07：词条正文用 B（铜线槽 + 深木把手），别处用 A
 	var page_col := _vbox(10)
 	page_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	page_scroll.add_child(page_col)
+	page_scroll.add_child(_right_inset(page_col, CodexPage.INSET_BODY))
 	_shots = _vbox(8)     # 377：页头截图（这一页写了 shots 才有）
 	_shots.name = "Shots"
 	page_col.add_child(_shots)
-	_body = UiTheme.rich_block(PAGE_WIDTH - 20 - 2 * PAPER_PAD, UiTheme.RICH_BODY_SIZE)     # 121：正文档（现 20 号、行距 8）
+	_body = UiTheme.rich_block(PAGE_WIDTH - 20 - 2 * PAPER_PAD - CodexPage.BODY_GAP, UiTheme.RICH_BODY_SIZE)     # 121：正文档（现 20 号、行距 8）
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.meta_underlined = true
 	_body.meta_clicked.connect(func(meta: Variant): open_page(String(meta)))
@@ -101,6 +106,7 @@ func open_page(id: String, remember: bool = true) -> bool:
 	_current = id
 	_title.text = String(book.page(id)["title"])
 	UiTheme.set_rich(_body, _gold_links(book.render(id, _ctx)))     # 169：颜色名按所在的底取版
+	_body.theme_type_variation = CodexPage.FRAMED_BODY if id == Encyclopedia.STATS_PAGE else UiTheme.RICH_BODY
 	_paper.set_motif(String(book.page(id).get("category", Encyclopedia.TERMS_CATEGORY)))
 	_fill_shots(id)
 	_prev_btn.disabled = _history.is_empty()
@@ -108,6 +114,15 @@ func open_page(id: String, remember: bool = true) -> bool:
 		if c is Button and c.has_meta("page"):
 			(c as Button).set_pressed_no_signal(String(c.get_meta("page")) == id)
 	return true
+
+
+## 右边缩进一层（滚动条贴边，内容退回原来的位置；缩多少在 [method CodexPage.page_theme]）
+static func _right_inset(c: Control, variation: StringName = CodexPage.INSET) -> MarginContainer:
+	var m := MarginContainer.new()
+	m.theme_type_variation = variation
+	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	m.add_child(c)
+	return m
 
 
 ## 链接写成金色（下划线是富文本自带的）
@@ -125,7 +140,7 @@ func _fill_shots(id: String) -> void:
 	if def == null:
 		_shots.visible = false
 		return
-	var w := PAGE_WIDTH - 20 - 2 * PAPER_PAD
+	var w := PAGE_WIDTH - 20 - 2 * PAPER_PAD - CodexPage.BODY_GAP
 	for p in def.shot_paths():
 		var tex := load(p) as Texture2D if ResourceLoader.exists(p) else null
 		if tex == null:
