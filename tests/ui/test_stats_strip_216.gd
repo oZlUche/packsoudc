@@ -94,14 +94,14 @@ static func frame_bag_window(t: TestCase, root: Window) -> void:
 		t.eq(inv.board_view.cell_px, cell, "一格 %d" % int(cell))
 		var extra := (Vector2(win.board_slot()) - BagWindow._vec(spec["board"])) * cell     # 255 补充一：棋盘的位子永远九格宽
 		t.eq(win.board_slot().x, CharacterDef.BOARD_MAX_W, "棋盘位子九格宽（棋盘 %s 居中）" % str(inv.board_view.inventory.size))
-		t.eq(win.window_size(), BagWindow._vec(spec["window_size"]) + extra, "窗按精修稿 + 九格位子")
+		t.eq(win.window_size(), BagWindow._vec(spec["window_size"]) + extra + Vector2(win.body_width(), 0.0), "窗按精修稿 + 九格位子 + 465 身体棋盘一栏")
 		t.eq(inv.position, BagWindow._vec(spec["board_cells_topleft_rel_window"]), "棋盘格子左上在窗 (42,82)")
 		var off := float(spec["board_frame"]["cells_offset"])
 		var shift := Vector2(BoardNine.offset_for(inv.board_view.inventory.size.x, cell), 0.0)
 		t.eq(win.frame.position, inv.position + shift - Vector2(off, off), "外框比格子外扩 %d（棋盘在九格位子里居中）" % int(off))
 		t.eq(win.frame.size, Vector2(inv.board_view.inventory.size) * cell + Vector2(off, off) * 2.0, "外框包住整块棋盘")
 		t.not_null(win.frame.texture, "外框切图在")
-		t.eq(win.close_button.position, BagWindow._vec(spec["minimize"]["topleft_rel_window"]) + Vector2(extra.x, 0.0), "收起键在右上（385：石框里）")
+		t.eq(win.close_button.position, BagWindow._vec(spec["minimize"]["topleft_rel_window"]) + Vector2(extra.x + win.body_width(), 0.0), "收起键在右上（385：石框里）")
 		t.check(not inv.board_view.seams.is_empty(), "格缝按棋盘美术画")
 		# 223：窗加宽 984，竖线在原窗右沿 660，右栏名牌 + 角色卡（都跟着棋盘右移）
 		t.eq(BagWindow._vec(spec["window_size"]), Vector2(984, 620), "223：窗 984×620")

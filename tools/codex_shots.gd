@@ -1,6 +1,6 @@
 ## 460 / 463：百科页实机截图（基础属性表上中下三段）。xvfb-run -a -s "-screen 0 1600x1000x24" godot --path . --rendering-driver opengl3 --script res://tools/codex_shots.gd
 extends SceneTree
-const PAGES := ["stats:all", "stats:all", "stats:all"]
+const PAGES := ["direct_damage_and_block", "stats:all", "stats:all"]
 var _game: Node
 var _flow: GameFlow
 var _f := 0

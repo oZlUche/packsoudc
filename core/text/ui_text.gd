@@ -610,6 +610,13 @@ const TEXT := {
 	"belt.tip": {"zh": "%s ×%d\n%s\n%s\n双击使用", "en": "%s ×%d\n%s\n%s\nDouble-click to use"},
 	# ui/game/bag_window.gd
 	"bag.minimize": {"zh": "收起（B）", "en": "Close (B)"},
+	"body.head": {"zh": "头部", "en": "Head"},
+	"body.thorax": {"zh": "胸部", "en": "Thorax"},
+	"body.stomach": {"zh": "腹部", "en": "Stomach"},
+	"body.arm_l": {"zh": "左臂", "en": "Left Arm"},
+	"body.arm_r": {"zh": "右臂", "en": "Right Arm"},
+	"body.leg_l": {"zh": "左腿", "en": "Left Leg"},
+	"body.leg_r": {"zh": "右腿", "en": "Right Leg"},
 	# ui/game/floating_window.gd
 	"bag.collapse": {"zh": "收起", "en": "Close"},
 	"bag.drag_hint": {"zh": "按住标题拖动", "en": "Drag the title to move"},
@@ -2102,6 +2109,9 @@ const TEXT := {
 	"smithy.group_armor": {"zh": "护甲", "en": "Armour"},
 	"smithy.group_smelt": {"zh": "冶炼", "en": "Smelting"},
 	"smithy.group_fletch": {"zh": "补箭", "en": "Arrows"},     # 453
+	"outcome.fletched": {"zh": "「%s」补回 %d 支", "en": "%s: %d arrows restored"},
+	"outcome.fletch": {"zh": "包里没满的箭各补回 %d%%～%d%%", "en": "Each unfilled arrow bundle in the pack regains %d%%–%d%%"},
+	"cond.no_ammo_to_refill": {"zh": "包里没有没满的箭", "en": "No unfilled arrows in the pack"},
 	"fletch.empty": {"zh": "仓库里的箭都是满的", "en": "Every quiver in the warehouse is full"},
 	"fletch.full": {"zh": "这捆是满的", "en": "Already full"},
 	"fletch.tip": {"zh": "%d / %d 支，补满要 %d 金币", "en": "%d / %d arrows; %d coins to refill"},

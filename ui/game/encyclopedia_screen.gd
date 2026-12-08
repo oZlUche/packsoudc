@@ -76,9 +76,10 @@ func open(payload: Dictionary) -> void:
 	head.add_child(CodexPage.BrassRule.new())
 	var page_scroll := UiTheme.vscroll()
 	sheet.add_child(page_scroll)
+	page_scroll.get_v_scroll_bar().theme_type_variation = UiTheme.SCROLLBAR_RAIL     # 作者 12-07：词条正文用 B（铜线槽 + 深木把手），别处用 A
 	var page_col := _vbox(10)
 	page_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	page_scroll.add_child(_right_inset(page_col))
+	page_scroll.add_child(_right_inset(page_col, CodexPage.INSET_BODY))
 	_shots = _vbox(8)     # 377：页头截图（这一页写了 shots 才有）
 	_shots.name = "Shots"
 	page_col.add_child(_shots)
@@ -118,13 +119,13 @@ func open_page(id: String, remember: bool = true) -> bool:
 
 ## 正文那一栏的宽（插图按它缩）
 static func body_width() -> float:
-	return PAGE_WIDTH - 20 - 2 * PAPER_PAD
+	return PAGE_WIDTH - 20 - 2 * PAPER_PAD - CodexPage.BODY_GAP
 
 
 ## 右边缩进一层（滚动条贴边，内容退回原来的位置；缩多少在 [method CodexPage.page_theme]）
-static func _right_inset(c: Control) -> MarginContainer:
+static func _right_inset(c: Control, variation: StringName = CodexPage.INSET) -> MarginContainer:
 	var m := MarginContainer.new()
-	m.theme_type_variation = CodexPage.INSET
+	m.theme_type_variation = variation
 	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	m.add_child(c)
 	return m
