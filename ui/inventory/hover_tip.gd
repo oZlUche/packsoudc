@@ -31,9 +31,15 @@ const TERM_SEC := 0.25
 const RECIPE_BRIDGE_PX := 16.0
 const AWAY_SEC := 0.4
 const MAX_DEPTH := 3
-## 钉住进度线：2 px 黄铜色
-const RING_WIDTH := 2.0
-const RING_COLOR := Color("d4a84f")
+## 钉住进度线（作者 12-05 选 A：2 px 黄铜线压在铜框、金框上看不出）：米白亮芯 + 外面一圈暗边 + 线头一个光点
+const RING_WIDTH := 3.5
+const RING_COLOR := Color("fff2c8")
+const RING_HALO_WIDTH := 8.0
+const RING_HALO_COLOR := Color(0.08, 0.05, 0.03, 0.8)
+const RING_HEAD_RADIUS := 5.0
+const RING_HEAD_COLOR := Color("fffbe8")
+const RING_GLOW_RADIUS := 9.0
+const RING_GLOW_COLOR := Color(1.0, 0.85, 0.45, 0.35)
 ## 收藏丝带以铭牌下缘为纵向原点，旗面与点击区共用边框挂点。
 ## 放下的长度：没收藏 15、停上去 19、收藏了 46（拉下时过头到 50 弹回）；金星 22，中心在丝带底往上 21；名字行右边让 48
 const FAV_HIT_WIDTH := 44.0
@@ -149,10 +155,7 @@ class TipWindow extends PanelContainer:
 		add_child(col)
 		title_inset = MarginContainer.new()
 		title_inset.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		for side in ["margin_left", "margin_right"]:
-			title_inset.add_theme_constant_override(side, 46)
-		for side in ["margin_top", "margin_bottom"]:
-			title_inset.add_theme_constant_override(side, frame.RAIL_HEIGHT + frame.TITLE_PADDING)
+		title_inset.theme_type_variation = UiTheme.MARGIN_TIP_TITLE
 		title_inset.custom_minimum_size.y = frame.MIN_HEADER_HEIGHT
 		col.add_child(title_inset)
 		nameplate = _rich(0)
@@ -320,7 +323,7 @@ class TipWindow extends PanelContainer:
 	var full_width := 0.0
 
 	func set_width(w: float) -> void:
-		head.custom_minimum_size.x = 0 if headline.visible else w - (HoverTip.FAV_MARGIN if fav >= 0 else 0.0)     # 265：名字行右边给丝带让 48
+		head.custom_minimum_size.x = 0.0 if headline.visible else w - (HoverTip.FAV_MARGIN if fav >= 0 else 0.0)     # 265：名字行右边给丝带让 48
 		fight_dash.custom_minimum_size.x = w
 		fight_body.custom_minimum_size.x = w
 		body.custom_minimum_size.x = w
@@ -364,7 +367,7 @@ class TipWindow extends PanelContainer:
 	func set_status(head_bb: String, body_bb: String) -> void:
 		item_mode = false
 		painting.hide()
-		remove_theme_stylebox_override("panel")
+		theme_type_variation = UiTheme.PANEL_TOOLTIP
 		title_inset.hide()
 		set_fav(-1)
 		clear_actions()
@@ -381,7 +384,7 @@ class TipWindow extends PanelContainer:
 	func set_text(bbcode: String) -> void:
 		item_mode = false
 		painting.hide()
-		remove_theme_stylebox_override("panel")
+		theme_type_variation = UiTheme.PANEL_TOOLTIP
 		title_inset.hide()
 		has_recipe = false
 		set_fav(-1)
@@ -406,17 +409,10 @@ class TipWindow extends PanelContainer:
 			ground_material.set_shader_parameter("tile", Vector2(category % 4, floori(category / 4.0)))
 			painting.queue_redraw()
 		if frame_rarity >= 0:
-			var clear := StyleBoxEmpty.new()
-			clear.set_content_margin_all(20)
-			clear.content_margin_bottom = 24
-			clear.content_margin_top = 0
-			if frame_rarity == 0:
-				clear.content_margin_left = 26
-				clear.content_margin_right = 26
-			add_theme_stylebox_override("panel", clear)
+			theme_type_variation = UiTheme.PANEL_TIP_FRAMED_WIDE if frame_rarity == 0 else UiTheme.PANEL_TIP_FRAMED
 			nameplate.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		else:
-			remove_theme_stylebox_override("panel")
+			theme_type_variation = UiTheme.PANEL_TOOLTIP
 		queue_redraw()
 		var body_bb := String(full.get("body", ""))
 		plain_body = body_bb
@@ -451,7 +447,7 @@ class TipWindow extends PanelContainer:
 		if title_inset.visible:
 			UiTheme.set_rich(nameplate, "[center]" + title + "[/center]")
 			heading = heading.substr(title.length() + 1)
-		header_tags.visible = headline.visible and title_inset.visible and not String(full.get("tags_line", "")).is_empty()
+		header_tags.visible = headline.visible and title_inset.visible and not String(full.get("tags_line", "")).is_empty() and not String(full.get("rank_line", "")).is_empty()
 		if header_tags.visible:
 			heading = String(full.rank_line)
 			UiTheme.set_rich(header_tags, String(full.tags_line))
@@ -620,8 +616,7 @@ class TipWindow extends PanelContainer:
 			var p := HoverTip.pin_progress(dwell)
 			if p > 0.0:
 				var points := HoverTip.path_progress(frame.outline, p) if shaped else HoverTip.ring_points(r, p)
-				if points.size() > 1:
-					draw_polyline(points, HoverTip.RING_COLOR, HoverTip.RING_WIDTH)
+				HoverTip.draw_pin_line(self, points)
 		if fav >= 0:
 			_draw_fav()
 
@@ -635,6 +630,14 @@ class TipWindow extends PanelContainer:
 		ground_material.set_shader_parameter("panel_size", size)
 		ground_material.set_shader_parameter("side_sampling", frame.side_sampling)
 		ground_material.set_shader_parameter("repeat_length", frame.SIDE_REPEAT[frame_rarity].y)
+		ground_material.set_shader_parameter("top_fold", frame.top_fold)
+		ground_material.set_shader_parameter("foot_fold", frame.foot_fold)
+		# The category watermark sits above the action buttons, never under them.
+		var lift := 0.0
+		if actions_box.visible and actions_box.get_child_count() > 0:
+			var top := (get_global_transform().affine_inverse() * actions_box.global_position).y
+			lift = maxf(0.0, size.y - top - 13.0 + 4.0)
+		ground_material.set_shader_parameter("motif_lift", lift)
 		ground_material.set_shader_parameter("mask_origin", Vector2(frame_rarity % 3 * 724, floori(frame_rarity / 3.0) * 486))
 		frame.draw(painting)
 
@@ -646,6 +649,23 @@ class TipWindow extends PanelContainer:
 			_frame_layout_key = key
 			_frame_title_bottom = bottom
 			frame.layout(frame_rarity, size, title_width, bottom)
+
+	## Grow the window by less than one side-rail period so the rails end on a
+	## whole period instead of being stretched to fit.
+	func snap_frame_height() -> void:
+		var h := 0.0
+		if item_mode and frame_rarity >= 0:
+			var base := get_minimum_size()
+			var title_width := float(nameplate.get_content_width()) if title_inset.visible else 0.0
+			var bottom := col.position.y + title_inset.position.y + title_inset.size.y
+			frame.layout(frame_rarity, Vector2(maxf(size.x, base.x), base.y), title_width, bottom)
+			_frame_layout_key = Vector4(-1, -1, -1, -1)
+			h = base.y + frame.height_slack
+		if absf(custom_minimum_size.y - h) > 0.01:
+			custom_minimum_size.y = h
+			reset_size()
+		# The measuring layout above replaced the mesh: draw again at the real size.
+		queue_redraw()
 
 	func _has_point(point: Vector2) -> bool:
 		if not Rect2(Vector2.ZERO, size).has_point(point):
@@ -941,6 +961,7 @@ func set_actions(actions: Array) -> void:
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		for a in row:
 			var b := TipButton.make(a, TipButton.HALF if (row as Array).size() == 2 else TipButton.FULL)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL     # 窗比按钮宽时撑满这一行，右边不留空
 			b.chosen.connect(_on_action)
 			line.add_child(b)
 		_panel.actions_box.add_child(line)
@@ -1072,6 +1093,7 @@ func _refit() -> void:
 	var at := _panel.position
 	_shrink_to_text()
 	_panel.reset_size()
+	_panel.snap_frame_height()
 	if _panel.pinned:
 		_panel.position = at
 		if _panel.honor_box.visible:
@@ -1082,6 +1104,7 @@ func _refit() -> void:
 				_panel.body.scroll_active = true
 				_panel.body.custom_minimum_size.y = available
 				_panel.reset_size()
+				_panel.snap_frame_height()
 			var top := -global_position.y
 			_panel.position.y = clampf(at.y, top, maxf(top, top + get_viewport_rect().size.y - _panel.size.y))
 	else:
@@ -1535,6 +1558,17 @@ func _place_child(w: TipWindow, parent: TipWindow) -> void:
 
 
 ## 钉住进度线：从左上角起沿 [param r] 的外框顺时针走 [param p]（0..1）那么长 —— 上边、右边、下边、左边依次
+## 画钉住进度线：先暗边再亮芯，线头加光点；任何边框、背景上都看得清
+static func draw_pin_line(ci: CanvasItem, points: PackedVector2Array) -> void:
+	if points.size() < 2:
+		return
+	ci.draw_polyline(points, RING_HALO_COLOR, RING_HALO_WIDTH)
+	ci.draw_polyline(points, RING_COLOR, RING_WIDTH)
+	var head: Vector2 = points[points.size() - 1]
+	ci.draw_circle(head, RING_GLOW_RADIUS, RING_GLOW_COLOR)
+	ci.draw_circle(head, RING_HEAD_RADIUS, RING_HEAD_COLOR)
+
+
 static func ring_points(r: Rect2, p: float) -> PackedVector2Array:
 	var corners := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position])
 	return path_progress(corners, p)

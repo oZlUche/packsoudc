@@ -44,6 +44,14 @@ static func run_pin_delay(t: TestCase) -> void:
 	t.eq(HoverTip.pin_progress(HoverTip.PIN_DELAY_SEC + HoverTip.PIN_SEC), 1.0, "走满")
 
 
+static func run_pin_line_style(t: TestCase) -> void:
+	t.begin("193 §3.1 · 钉住进度线（作者 12-05 选 A）：米白亮芯比黄铜边框亮得多，外面一圈更宽的暗边，线头光点比线粗")
+	t.check(HoverTip.RING_COLOR.get_luminance() > Color("d4a84f").get_luminance() + 0.2, "亮芯明显亮过黄铜色")
+	t.check(HoverTip.RING_HALO_COLOR.get_luminance() < 0.15 and HoverTip.RING_HALO_COLOR.a >= 0.6, "暗边够暗、够实")
+	t.check(HoverTip.RING_HALO_WIDTH >= HoverTip.RING_WIDTH + 4.0, "暗边两侧各露出 2 px 以上")
+	t.check(HoverTip.RING_HEAD_RADIUS * 2.0 > HoverTip.RING_WIDTH and HoverTip.RING_GLOW_RADIUS > HoverTip.RING_HEAD_RADIUS, "线头光点比线粗，外面有光晕")
+
+
 static func frame_pin_delay_window(t: TestCase, root: Window) -> void:
 	t.begin("193 §3.1 · 窗上：停在源上 0.4 秒没线、1.1 秒钉住；子窗一样")
 	var host := Control.new()

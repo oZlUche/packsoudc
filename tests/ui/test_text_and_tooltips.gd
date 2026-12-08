@@ -91,7 +91,7 @@ static func run_item_tooltip(t: TestCase) -> void:
 	var knife := ItemInstance.create(c.items.get_def(&"knife"))
 	var text := ItemTooltip.describe(knife)
 	t.check(text.contains("[color=@rarity%d]匕首" % knife.def.rarity), "名字按稀有度上色（颜色名，按底取版）")
-	t.check(text.contains(ItemTooltip.rarity_name(knife.def.rarity)), "写了稀有度")
+	t.check(not text.contains(ItemTooltip.rarity_name(knife.def.rarity)), "不写稀有度（作者 12-05：边框和名字颜色已经说明）")
 	var full := ItemTooltip.describe_full(knife)
 	t.check(text.contains("[img=%d]res://assets/ui/tags/weapon.png" % ItemTooltip.TAG_ICON_SIZE), "193 补充三：标签画成图标")
 	t.eq(String(((full["terms"] as Dictionary).get("tag:weapon", {}) as Dictionary).get("name", "")), "武器", "图标的词条按数据里的名字（096），不是原词")

@@ -22,8 +22,7 @@ static func run_item_layout(t: TestCase) -> void:
 	t.eq([ItemTooltip.NAME_SIZE, ItemTooltip.SUB_SIZE, ItemTooltip.DESC_SIZE, ItemTooltip.BODY_SIZE, ItemTooltip.FOOT_SIZE], [24, 18, 16, 20, 18], "字号层级：名字、分类、背景、正文、脚注")
 	t.eq(HoverTip.MAX_WIDTH, 360.0, "定稿宽 360")
 	var name_at := head.find(Names.of_item(knife))
-	var rarity_at := head.find(ItemTooltip.rarity_name(knife.def.rarity))
-	t.check(name_at >= 0 and rarity_at > name_at, "名字 → 副行（稀有度）")
+	t.check(name_at >= 0 and not head.contains(ItemTooltip.rarity_name(knife.def.rarity)), "名字在最前；不写稀有度（作者 12-05：边框和名字颜色已经说明）")
 	# 417（作者 11-28 选 B）：武器句换成「战斗」小节 —— 伤害 / 攻击速度 / 耐力（每次）/ 每秒伤害，两列
 	var fight := Glossary.strip_bbcode(String(full.get("fight", "")))
 	t.check(fight.contains("暴击伤害") and fight.contains("160%") and not body.contains("暴击伤害"), "匕首的固有暴击倍率在战斗表内展示一次")
@@ -42,7 +41,7 @@ static func run_item_layout(t: TestCase) -> void:
 		t.check(not all.contains(word), "不写「%s」" % word.strip_edges())
 	t.eq(foot.count("[img="), 2, "脚注两个图标（金币、秤砣）")
 	t.check(foot.contains("coin.png") and foot.contains("weight.png"), "金币与秤砣")
-	t.eq(head.count("[outline_size=%d]" % UiTheme.OUTLINE_SIZE), 2, "头里只有名字和稀有度名两处描边")
+	t.eq(head.count("[outline_size=%d]" % UiTheme.OUTLINE_SIZE), 1, "头里只有名字描边")
 	t.check(not body.contains("[outline_size=") and not foot.contains("[outline_size="), "正文、脚注不描边")
 	t.check(body == "" or body.begins_with("[font_size=%d][color=@tip_fg]" % ItemTooltip.BODY_SIZE), "正文白（tip_fg）")
 	t.check(foot.contains("[color=@tip_meta]"), "脚注 tip_meta")
@@ -117,12 +116,12 @@ static func frame_pin(t: TestCase, root: Window) -> void:
 	view.gui_input.emit(mm)
 	t.check(tip.is_showing(), "停在道具上：出现")
 	t.eq(tip._panel.frame_rarity, arrows.rarity(), "实际浮窗按道具实例的稀有度取边框")
-	var seed := ItemInstance.create(db.get_def(&"moonherb_seed"))
+	var seed_item := ItemInstance.create(db.get_def(&"moonherb_seed"))
 	var spring := ItemInstance.create(db.get_def(&"spare_mainspring"))
-	t.check(seed.def.tags != spring.def.tags and seed.rarity() == spring.rarity(), "同档跨标签样本")
-	for sample in [seed, spring]:
+	t.check(seed_item.def.tags != spring.def.tags and seed_item.rarity() == spring.rarity(), "同档跨标签样本")
+	for sample in [seed_item, spring]:
 		tip._panel.set_item(ItemTooltip.describe_full(sample))
-		t.eq(tip._panel.frame_rarity, seed.rarity(), "同档共用边框")
+		t.eq(tip._panel.frame_rarity, seed_item.rarity(), "同档共用边框")
 		var name := Names.of_item(sample)
 		t.check(tip._panel.title_inset.visible and tip._panel.nameplate.get_parsed_text().contains(name), "铭牌显示当前道具名")
 		t.check(not tip._panel.head.get_parsed_text().contains(name), "副行不重复道具名")
@@ -315,24 +314,32 @@ static func frame_flush_hand_off(t: TestCase, root: Window) -> void:
 
 
 static func run_nameplate_width(t: TestCase) -> void:
-	t.begin("六档铭牌随名字增长，两端纹饰等比且居中")
+	t.begin("六档铭牌随名字增长，花边整段重复、不拉伸、居中")
 	var frame := preload("res://ui/inventory/inscription_frame.gd").new()
 	for tier in frame.ART.size():
-		var size := Vector2(440, 220)
-		frame.layout(tier, size, 45, 40)
-		var short_span := frame.target_x[5] - frame.target_x[2]
-		var shoulder := frame.target_x[3] - frame.target_x[2]
-		frame.layout(tier, size, 145, 40)
-		t.check(is_equal_approx(frame.target_x[5] - frame.target_x[2], short_span + 100), "第 %d 档跟随文字宽度" % tier)
-		t.check(is_equal_approx(frame.target_x[3] - frame.target_x[2], shoulder), "第 %d 档端饰宽度稳定" % tier)
-		t.check(is_equal_approx(frame.target_x[2] + frame.target_x[5], size.x), "第 %d 档水平居中" % tier)
-		frame.layout(tier, size, 240, 76)
+		for width in [424.0, 435.0, 470.0]:
+			var size := Vector2(width, 220)
+			frame.layout(tier, size, 45, 40)
+			var short_scale := frame.target_x[1] / frame.source_x[1]
+			frame.layout(tier, size, 100, 40)
+			var scale := frame.target_x[1] / frame.source_x[1]
+			t.check(is_equal_approx(scale, short_scale), "第 %d 档名字变长不改变花边比例" % tier)
+			t.check(frame.target_x[4] - frame.target_x[3] >= 100 + 2 * frame.TITLE_PADDING - 0.01, "第 %d 档铭牌让出名字" % tier)
+			t.check(is_equal_approx(frame.target_x[2] + frame.target_x[5], size.x), "第 %d 档水平居中" % tier)
+			# 顶边、底边：画出来的长度 = 整数段 × 原画周期 × 同一比例
+			if frame.top_fold.w > 0:
+				t.check(is_equal_approx(frame._rail_target - frame._rail_start_target, frame.top_fold.w * frame.top_fold.z / 2 * scale), "第 %d 档顶边整段重复" % tier)
+			t.check(frame.foot_fold.w >= 1 and is_equal_approx(frame._foot_target - frame._foot_start_target, frame.foot_fold.w * frame.foot_fold.z / 2 * scale), "第 %d 档底边整段重复" % tier)
+			t.check(is_equal_approx(frame._foot_target + (frame.source_x[7] / 2 - frame._foot_fold_end) * scale, size.x / 2), "第 %d 档底边两半正好拼满" % tier)
+		var wide := Vector2(440, 220)
+		frame.layout(tier, wide, 240, 76)
 		t.check(frame.target_x[2] > frame.target_x[1], "第 %d 档换行后保留连续横边" % tier)
 		t.check(frame.target_x[4] - frame.target_x[3] >= 249.9, "第 %d 档端饰让出最长一行及内边距" % tier)
 		for header_height in [48.0, 76.0, 108.0]:
-			frame.layout(tier, size, 240, header_height)
-			t.eq(frame.target_y[1], 8.0, "六档上内沿等高")
-			t.eq(frame.target_y[2], header_height - 8.0, "增加行数只扩展文字区")
+			frame.layout(tier, wide, 240, header_height)
+			var scale := frame.target_x[1] / frame.source_x[1]
+			t.check(is_equal_approx(frame.target_y[1], frame.source_y[1] * scale), "铭牌上沿保持原画厚度")
+			t.check(is_equal_approx(frame.target_y[2], header_height - (frame.source_y[3] - frame.source_y[2]) * scale), "增加行数只扩展文字区")
 			var start := Vector2(frame.source_x[2], frame.source_y[1])
 			var end := Vector2(frame.source_x[3], frame.source_y[2])
 			var diagonal := frame._project(end) - frame._project(start)
@@ -345,6 +352,11 @@ static func run_nameplate_width(t: TestCase) -> void:
 			if rise > 1:
 				var progress := (frame._project(Vector2(end.x, start.y)).y - frame._project(quarter).y) / rise
 				t.check(progress > 0.10 and progress < 0.20, "第 %d 档曲线在接头处平缓起弯" % tier)
+		# 侧边：窗高补上 height_slack 后，竖向正好整段重复
+		for height in [240.0, 313.0, 655.0]:
+			frame.layout(tier, Vector2(424, height), 120, 48)
+			frame.layout(tier, Vector2(424, height + frame.height_slack), 120, 48)
+			t.check(frame.height_slack < 0.01 or frame.height_slack > frame.SIDE_REPEAT[tier].y * frame.target_x[1] / frame.source_x[1] / 2 - 0.01, "第 %d 档补高后侧边整段重复" % tier)
 
 
 static func frame_pinned_stats(t: TestCase, root: Window) -> void:
@@ -362,8 +374,8 @@ static func frame_pinned_stats(t: TestCase, root: Window) -> void:
 	tip.pin(tip._panel)
 	var detail := tip._panel.fight_body.text
 	t.check(detail.contains("[color=#ffffff]4.2[/color] [color=#aaca91]+1.1[/color]"), "伤害拆成基础 4.2、加成 +1.1")
-	t.check(detail.contains("[color=#ffffff]7.1[/color] [color=#aaca91]+1.7[/color]"), "每秒伤害拆成基础 7.1、加成 +1.7")
-	t.eq(detail.count("#aaca91"), 2, "只有变化的两行有括号")
+	t.check(not detail.contains("7.1"), "每秒伤害只在标题大字里显示，战表不再重复")
+	t.eq(detail.count("#aaca91"), 1, "只有变化的伤害一行有加成")
 	tip.show_item(full, Vector2(30, 30))
 	t.check(not tip._panel.fight_body.text.contains("#aaca91"), "重新悬浮收回明细")
 	tip.free()

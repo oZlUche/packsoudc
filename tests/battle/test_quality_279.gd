@@ -101,7 +101,7 @@ static func run_tooltip(t: TestCase) -> void:
 	t.check(text.contains("其中真实伤害8"), "2 档：其中 8 点（%s）" % text.replace("\n", " | "))
 	var fang := ItemInstance.create(db.get_def(&"bonefang_dagger"), 0)
 	fang.set_quality(1)
-	t.check(Glossary.strip_bbcode(ItemTooltip.describe(fang)).contains("暴击率 20%"), "骨牙匕首 1 档：暴击率 20%")
+	t.check(Glossary.strip_bbcode(ItemTooltip.describe(fang)).contains("暴击率20%"), "骨牙匕首 1 档：暴击率 20%（武器的暴击率在战斗表里）")
 
 
 static func run_tooltip_numbers(t: TestCase) -> void:

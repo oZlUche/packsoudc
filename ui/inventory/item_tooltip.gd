@@ -14,7 +14,6 @@ extends RefCounted
 const RARITY_NAMES := ["普通", "优良", "稀有", "史诗", "传说", "神话"]
 ## 物品提示的基础字号：标题、分类、背景说明、效果与辅助读数。
 const NAME_SIZE := 24
-const RARITY_SIZE := 24
 const SUB_SIZE := 18
 const DESC_SIZE := 16
 const BODY_SIZE := 20
@@ -158,16 +157,17 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		name_line += " " + quality_marks(inst.quality())
 	# 250（作者定）：类别 → 属性 → 本源 → 归属，每轴最多列一个（按道具里写的先后取第一个），内部标签不列（107 后续）
 	var listed: Array = TagRegistry.first_per_category(def.tags)
-	var sub := UiTheme.outline("[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [RARITY_SIZE, rarity_style, rarity_name(rarity)])
+	# 作者 12-05：稀有度不写字（边框和名字颜色已经说明），副行只剩标签和状态
+	var extras: Array[String] = []
 	if inst != null and inst.is_locked_by_player() and not inst.is_stone():     # 419：基石不写「已锁定」，写「基石」字样
-		sub += " · " + UiText.t("tip.locked")     # 230：副行末尾「· 已锁定」
+		extras.append(UiText.t("tip.locked"))     # 230：副行末尾「已锁定」
 	if role != &"":
-		sub += "  " + role_chip(role)     # 419
+		extras.append(role_chip(role))     # 419
 	if inst != null and inst.is_stone():
-		sub += "  " + role_chip(EarthHeaven.STONE)
-	var rank_line := "[font_size=%d]%s[/font_size]" % [SUB_SIZE, sub]
+		extras.append(role_chip(EarthHeaven.STONE))
+	var rank_line := "[font_size=%d]%s[/font_size]" % [SUB_SIZE, UiTheme.outline("  ".join(extras))] if not extras.is_empty() else ""
 	var tags_line := "[font_size=%d]%s[/font_size]" % [SUB_SIZE, tag_icons(listed)] if not listed.is_empty() else ""
-	var metadata_line := rank_line + ("\n" + tags_line if not tags_line.is_empty() else "")
+	var metadata_line := "  ".join([tags_line, rank_line].filter(func(x: String) -> bool: return not x.is_empty()))
 	var text_tags := listed.filter(func(t): return TagRegistry.icon_path(StringName(String(t))) == "")
 	var desc := Names.description_of(def)     # 104：说明里的 {字段} 按这件道具自己的字段填
 	# --- 正文
@@ -222,6 +222,9 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			var v := StatMath.to_float(own.ensure(StringName(String(key))).base)
 			if key == BattleStats.CRIT_DAMAGE:
 				continue
+			if weapon and key == BattleStats.CRIT_CHANCE:
+				fight_values["crit_chance"] = v * 100.0     # 武器自带的暴击率和暴击伤害一起进「战斗」表
+				continue
 			lines.append("%s [b]%s[/b]" % [Glossary.stat_name(StringName(String(key))), base_stat_text(StringName(String(key)), v)])
 		if not is_equal_approx(profile.power_mult, 1.0) and not weapon:
 			lines.append("%s [b]×%s[/b]" % [UiText.t("tip.power"), str(profile.power_mult)])     # 273：说明留给作者，威力系数写成生成行（417：武器的进「战斗」小节）
@@ -267,7 +270,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			if st > 0.0:
 				line += UiText.t("tip.costs_stamina") % _num(st)
 			lines.append(line)
-		if fight.is_empty() and fight_values.has("crit"):
+		if fight.is_empty() and (fight_values.has("crit") or fight_values.has("crit_chance")):
 			fight = fight_rows(fight_values)
 	# 108（作者定）：别人挂到我身上的规则（邻居的增益规则、信仰附魔、晶石的供给）—— 只在棋盘上才有，来源名放句尾
 	var attached_buffs := {}
@@ -407,7 +410,9 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		recipe_title = "[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [SUB_SIZE, POT_TITLE, UiText.t("tip.fuses_to")]
 	var headline := ""
 	if fight_values.has("dps"):
-		var color := "@%s%s" % [TextTemplate.DAMAGE_STYLE, String(fight_values.get("type", DamageTypes.PHYSICAL))]
+		# 作者 12-05 选 A：右上大字跟伤害类型走 —— 元素用元素色，物理用中性亮字（物理色偏红，像负面读数）
+		var dtype := String(fight_values.get("type", DamageTypes.PHYSICAL))
+		var color := "@tip_fg" if dtype == String(DamageTypes.PHYSICAL) else "@%s%s" % [TextTemplate.DAMAGE_STYLE, dtype]
 		headline = "[right][font_size=38]%s[/font_size]\n[font_size=%d][color=@tip_meta]%s[/color][/font_size][/right]" % [_fight_val(String.num(float(fight_values.dps), 1), "", color), SUB_SIZE - 2, UiText.t("tip.f_dps")]
 	var text := head + ("\n" + headline if headline != "" else "") + "\n" + (String(honor.heading) + "\n" if not honor.is_empty() else "") + (fight_head + "\n" + fight_bb + "\n" if fight_bb != "" else "") + (pot_head + "\n" + pot + "\n" if pot != "" else "") + (body + "\n" if body != "" else "") + (faith_title + "\n" + faith + "\n" if faith != "" else "") + (recipe_title + "\n" + recipes + "\n" if recipes != "" else "") + (source + "\n" if source != "" else "") + foot + (UiText.t("tip.set") % set_name if set_name != "" else "")
 	return {"ground": preload("res://ui/inventory/tooltip_ground.gd").category(def), "rarity": rarity, "nameplate": name_line, "headline": headline, "rank_line": rank_line, "tags_line": Glossary.mark_rich(tags_line, found), "source": source, "head": head, "honor": honor, "fight_title": fight_head, "fight": fight_bb, "pinned_fight": pinned_fight, "pot_title": pot_head, "pot": pot, "body": body, "faith_title": faith_title, "faith": faith, "recipe_title": recipe_title, "recipes": recipes, "foot": foot, "set": set_name, "text": text, "terms": terms}
@@ -427,9 +432,17 @@ static func faith_section(def: ItemDef, status: Dictionary) -> String:
 			rows.append([Glossary.faith(b.gate_text()), Glossary.val(b.effect_text().strip_edges())])
 		else:
 			rows.append(["[color=#%s]%s[/color]" % [DIM_HEX, b.gate_text()], "[color=#%s]%s[/color]" % [DIM_HEX, b.effect_text().strip_edges()]])
+	if rows.is_empty():
+		return ""
+	# 两列放得下就左条件、右加成；放不下（长句、英文）就条件一行、加成另起一行靠左，不再右对齐折行、也不撑出窗
+	var avail := Glossary.TIP_WIDTH - Glossary.COL_SLACK
+	var fits := rows.all(func(r: Array) -> bool: return Glossary.est_width(String(r[0]), BODY_SIZE) + Glossary.est_width(String(r[1]), BODY_SIZE) <= avail)
+	if fits:
+		return Glossary.columns(rows, Glossary.two_widths(rows, BODY_SIZE))
 	var out: Array[String] = []
-	if not rows.is_empty():
-		out.append(Glossary.columns(rows, Glossary.two_widths(rows)))
+	for r in rows:
+		out.append(String(r[0]))
+		out.append(String(r[1]))
 	return "\n".join(out)
 
 
@@ -603,7 +616,10 @@ static func fight_rows(fs: Dictionary, base: Dictionary = {}) -> Array:
 	if float(fs.get("damage", 0.0)) > 0.0:
 		var hit := float(fs.damage) / n
 		var hits := " × %d" % n if n >= 2 else ""
-		rows.append([_fight_key(FIGHT_ICONS["damage"], "tip.f_damage"), _fight_val(_num(hit) + hits, "", dcol) + _split_value(hit, float(base.get("damage", hit * bn)) / bn)])
+		# 元素伤害在数后注明类型（物理是默认，不写）：不能只靠颜色区分
+		var dtype := StringName(fs.get("type", DamageTypes.PHYSICAL))
+		var unit := "" if dtype == DamageTypes.PHYSICAL else Glossary.damage_type_name(dtype)
+		rows.append([_fight_key(FIGHT_ICONS["damage"], "tip.f_damage"), _fight_val(_num(hit) + hits, unit, dcol) + _split_value(hit, float(base.get("damage", hit * bn)) / bn)])
 		if float(fs["true"]) > 0.0:
 			var pure := float(fs["true"]) / n
 			rows.append(["　" + UiText.t("tip.f_true"), _fight_val(_num(pure), "", "@dmg_true") + _split_value(pure, float(base.get("true", pure * bn)) / bn)])
@@ -624,12 +640,12 @@ static func fight_rows(fs: Dictionary, base: Dictionary = {}) -> Array:
 	for a in fs.get("applies", []):
 		var bd := (a as Array)[0] as BuffDef
 		rows.append([_fight_key(_status_icon(bd), "tip.f_apply"), (UiText.t("tip.status") % ["", maxi(1, int((a as Array)[1])), bd.sentence_text()]).strip_edges()])
+	if fs.has("crit_chance"):
+		rows.append([_fight_key("res://assets/ui/effects/axis_crit_chance_pos.png", "axis.what_crit_chance"), _fight_val(_num(float(fs.crit_chance)) + "%")])
 	if fs.has("crit"):
 		var crit := float(fs.crit)
 		rows.append([_fight_key("res://assets/ui/effects/axis_crit_damage_pos.png", "axis.what_crit_damage"), _fight_val(_num(crit) + "%") + _split_value(crit, float(base.get("crit", crit)), 1, "%")])
-	if base.has("dps") and not _split_value(float(fs.get("dps", 0)), float(base.dps)).is_empty():
-		var dps := float(fs.dps)
-		rows.append([_fight_key(FIGHT_ICONS["dps"], "tip.f_dps"), "[font_size=%d]%s[/font_size]" % [BODY_SIZE + 2, _fight_val(String.num(dps, 1), "", dcol)] + _split_value(dps, float(base.get("dps", dps)))])
+	# 作者 12-05 选 A：每秒伤害只在右上角写一次，战斗表里不再重复
 	return rows
 
 
@@ -1265,7 +1281,7 @@ static func honor_card(inst: ItemInstance) -> Dictionary:
 					break
 		rows.append([label, "[color=#aaca91]%s[/color]" % value])
 	var title := UiText.t("tip.honor_upcoming") % next.name_in() if next != null else UiText.t("tip.honor_final")
-	var benefit_widths: Array[int] = [150, Glossary.TIP_WIDTH - Glossary.COL_SLACK - 150]
+	var benefit_widths: Array[int] = [150, HONOR_AVAIL - 150]
 	var summary := "[center][color=%s]%s[/color][/center]%s" % [POT_TITLE, title, Glossary.columns(rows, benefit_widths)]
 	summary += "\n" + honor_rewards(growth)
 	var route_rows := [[UiText.t("tip.honor_rank"), UiText.t("tip.honor_threshold"), UiText.t("tip.honor_range")]]
@@ -1277,11 +1293,28 @@ static func honor_card(inst: ItemInstance) -> Dictionary:
 			rank_name += " · " + UiText.t("tip.honor_current")
 		route_rows.append([honor_badge(inst, i, 19) + rank_name, str(st.after if st != null else 0), UiText.t("tip.honor_cells") % adj.grant_cells.size()])
 	var route := "[center][font_size=%d][color=%s]%s[/color][/font_size][/center]" % [SUB_SIZE, POT_TITLE, UiText.t("tip.honor_route")]
-	var widths: Array[int] = [135, 80, Glossary.TIP_WIDTH - Glossary.COL_SLACK - 215]
+	var widths := _route_widths(route_rows)
 	route += "[font_size=%d]%s[/font_size]" % [SUB_SIZE, Glossary.columns(route_rows, widths)]
 	return {"heading": "[font_size=%d][b]%s[/b][/font_size]" % [SUB_SIZE, heading], "badge": honor_badge(inst, rank, 62), "summary": summary, "route": route,
 		"progress": clampf(float(points - start) / maxi(1, next.after - start), 0.0, 1.0) if next != null else 1.0,
 		"remaining": UiText.t("tip.honor_remaining") % [maxi(0, next.after - points), next.name_in()] if next != null else ""}
+
+
+## 军功牌正文两张表可用的宽：固定浮窗正文超高会出竖滚动条，表要给它让出这一条，否则整表被挤出左右两边
+const HONOR_AVAIL := Glossary.TIP_WIDTH - Glossary.COL_SLACK - 16
+
+
+## 升阶路线三列的宽：按字估（副行字号），右两列刚好放下，剩下给阶名；英文长词也不撑出窗
+static func _route_widths(rows: Array) -> Array[int]:
+	var avail := HONOR_AVAIL
+	var mid := 0.0
+	var right := 0.0
+	for row in rows:
+		mid = maxf(mid, Glossary.est_width(String(row[1]), SUB_SIZE))
+		right = maxf(right, Glossary.est_width(String(row[2]), SUB_SIZE))
+	var b := ceili(mid) + 8
+	var c := ceili(right)
+	return [maxi(80, avail - b - c), b, c] as Array[int]
 
 
 ## 三种遭遇共用地图标记；军功跟随成长配置。
