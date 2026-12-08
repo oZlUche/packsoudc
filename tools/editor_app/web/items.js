@@ -1,9 +1,10 @@
 // 468：道具编辑器（独立程序版）。左：道具列表（分组、标签、搜索）；中：游戏里看到的样子 —— 包里的格子和道具图（形状、增益格、受益格直接在上面画）、
-// 悬浮说明（后台用游戏的 ItemTooltip 生成）、战斗力（PowerEstimate，「采用」写回稀有度和价值）；右：属性（字段表从 ItemDef 反射，见 form.js）和 JSON；下：状态栏
+// 悬浮说明（后台用游戏的 ItemTooltip 生成）、战斗力（PowerEstimate，「采用」写回稀有度和价值）；右：属性（字段表从 ItemDef 反射，见 form.js）、合成（recipes.js）和 JSON；下：状态栏
 import { api, startSession, h, ICONS, tbButton, tbSep, tbSpace, menubar, confirmBox, toast, popover, dialog } from "./app.js";
 import { renderForm, canon } from "./form.js";
 import { ShapeGrid, MARKS } from "./shape.js";
 import { bbcodeToHtml } from "./bbcode.js";
+import { R, initRecipes, loadRecipes, recipesPanel, recipeCount, dirtyRecipes, saveRecipes, recipeBackup, restoreRecipes } from "./recipes.js";
 
 const $ = (id) => document.getElementById(id);
 const S = {
@@ -68,7 +69,7 @@ const tagName = (t) => S.tagNames[t] || t;
 
 // ---------- 启动 ----------
 async function boot() {
-  const [meta, list] = await Promise.all([api("items/meta"), api("items/list")]);
+  const [meta, list] = await Promise.all([api("items/meta"), api("items/list"), loadRecipes()]);
   S.meta = meta;
   S.schema = meta.schema;
   S.tagNames = Object.fromEntries((S.schema.keysets.tag || []).map(([k, n]) => [k, n.replace(/\s*\([^)]*\)$/, "")]));
@@ -87,6 +88,11 @@ async function boot() {
   root.setProperty("--tip-size", t.base_size + "px");
   root.setProperty("--tip-gap", t.gap + "px");
   grid = new ShapeGrid($("grid"), { colors: meta.board, onChange: onShape, onHover: renderGridInfo });
+  initRecipes({
+    items: () => S.saved, info: (id) => S.info[id] || { art: "" }, rarity: meta.rarity, rarityColor, open: (id) => { reveal(id); open(id); },
+    onChange: () => { renderTitle(); renderStatus(); renderRecipeTab(); backupSoon(); },
+    onSaved: (touched) => { S.touched = touched; renderStatus(); renderRecipeTab(); checkSoon(0); },
+  });
   buildMenus(); buildToolbar(); bindEditor();
   const want = new URLSearchParams(location.search).get("item");
   open(want && S.saved[want] ? want : visibleKeys()[0]);
@@ -317,8 +323,8 @@ let backupTimer = 0;
 function backupSoon() {
   clearTimeout(backupTimer);
   backupTimer = setTimeout(() => {
-    const keys = dirtyKeys();
-    if (keys.length) localStorage.setItem(BACKUP_KEY, JSON.stringify({ at: Date.now(), drafts: Object.fromEntries(keys.map((k) => [k, S.drafts[k]])) }));
+    const keys = dirtyKeys(), recipes = recipeBackup();
+    if (keys.length || Object.keys(recipes).length) localStorage.setItem(BACKUP_KEY, JSON.stringify({ at: Date.now(), drafts: Object.fromEntries(keys.map((k) => [k, S.drafts[k]])), recipes }));
     else localStorage.removeItem(BACKUP_KEY);
   }, 800);
 }
@@ -328,13 +334,19 @@ function offerRestore() {
   try { saved = JSON.parse(localStorage.getItem(BACKUP_KEY) || "null"); } catch (e) { saved = null; }
   if (!saved || !saved.drafts) return;
   const keys = Object.keys(saved.drafts).filter((k) => isNew(k) || !S.saved[k] || !same(saved.drafts[k], S.saved[k]));
-  if (!keys.length) { localStorage.removeItem(BACKUP_KEY); return; }
+  const nRec = Object.keys(saved.recipes || {}).length;
+  if (!keys.length && !nRec) { localStorage.removeItem(BACKUP_KEY); return; }
   const when = new Date(saved.at).toLocaleString("zh-CN", { hour12: false });
+  const what = [keys.length ? `${keys.length} 件道具` : "", nRec ? `${nRec} 条配方` : ""].filter(Boolean).join("、");
   const banner = $("banner");
-  banner.replaceChildren(h("span", {}, `上次（${when}）有 ${keys.length} 件道具没存的改动。`), h("span", { class: "space" }),
+  banner.replaceChildren(h("span", {}, `上次（${when}）有 ${what}没存的改动。`), h("span", { class: "space" }),
     h("button", { class: "btn primary small", type: "button", onclick: () => {
       for (const k of keys) { S.drafts[k] = saved.drafts[k]; if (isNew(k)) S.newCount = Math.max(S.newCount, Number(k.slice(4)) || 0); }
-      banner.hidden = true; reveal(keys[0]); open(keys[0]); changed(); toast("已恢复，记得保存");
+      restoreRecipes(saved.recipes);
+      banner.hidden = true;
+      if (keys.length) { reveal(keys[0]); open(keys[0]); }
+      if (!keys.length) { S.tab = "recipes"; renderProps(); }
+      changed(); toast("已恢复，记得保存");
     } }, "恢复"),
     h("button", { class: "btn small", type: "button", onclick: () => { localStorage.removeItem(BACKUP_KEY); banner.hidden = true; } }, "丢掉"));
   banner.hidden = false;
@@ -371,13 +383,18 @@ let propsTimer = 0;
 function renderPropsSoon() { clearTimeout(propsTimer); propsTimer = setTimeout(renderProps, 200); }
 
 function renderProps() {
-  const tabs = h("div", { class: "tabs" },
-    h("button", { type: "button", class: S.tab === "props" ? "on" : "", onclick: () => { S.tab = "props"; renderProps(); } }, "属性"),
-    h("button", { type: "button", class: S.tab === "json" ? "on" : "", onclick: () => { S.tab = "json"; renderProps(); } }, "JSON"));
+  const tab = (id, label, cls = "") => h("button", { type: "button", class: (S.tab === id ? "on " : "") + cls, onclick: () => { S.tab = id; renderProps(); } }, label);
+  const tabs = h("div", { class: "tabs" }, tab("props", "属性"), tab("recipes", recipeTabLabel(), "rtab"), tab("json", "JSON"));
   const scroll = $("props").scrollTop;
-  $("props").replaceChildren(tabs, S.tab === "json" ? jsonPanel() : propsPanel());
+  $("props").replaceChildren(tabs, S.tab === "json" ? jsonPanel() : S.tab === "recipes" ? recipesPanel(isNew(S.cur) ? null : S.cur, isNew(S.cur)) : propsPanel());
   $("props").scrollTop = scroll;
 }
+// 「合成 3 ●」：这件有几条配方，有没存的配方打点
+function recipeTabLabel() {
+  const n = isNew(S.cur) ? 0 : recipeCount(S.cur);
+  return (n ? `合成 ${n}` : "合成") + (dirtyRecipes().length ? " ●" : "");
+}
+function renderRecipeTab() { const t = document.querySelector("#props .tabs .rtab"); if (t) t.textContent = recipeTabLabel(); }
 
 // 表单改了：画板上的标记格可能跟着变（去掉了邻接）
 function formChanged() {
@@ -487,12 +504,21 @@ async function save(key = S.cur, quiet = false) {
 
 async function saveAll() {
   for (const key of dirtyKeys()) if (!(await save(key, true))) { reveal(key); open(key); return false; }
+  if (!(await saveRecipes(true))) { S.tab = "recipes"; renderProps(); return false; }
   toast("全部已保存");
   return true;
 }
 
+// Ctrl+S、工具栏「保存」：这件道具 + 没存的配方
+async function saveNow() {
+  const item = isDirty(S.cur), rec = dirtyRecipes().length;
+  if (!item && !rec) { await save(); return; }
+  if (item && !(await save(S.cur, rec > 0))) return;
+  if (rec && (await saveRecipes(true))) toast(item ? `这件和 ${rec} 条配方都已保存` : `${rec} 条配方已保存`);
+}
+
 async function sync() {
-  if (dirtyKeys().length && !(await saveAll())) return;
+  if ((dirtyKeys().length || dirtyRecipes().length) && !(await saveAll())) return;
   toast("正在推到仓库……", 8000);
   const r = await api("sync", { message: "道具编辑器同步" });
   S.touched = r.ok ? 0 : S.touched;
@@ -558,7 +584,7 @@ function renderNote() {
 
 function renderTitle() {
   const d = it(S.cur);
-  document.title = `${d.display_name || d.id}${isDirty(S.cur) ? " *" : ""} — 道具编辑器`;
+  document.title = `${d.display_name || d.id}${isDirty(S.cur) || dirtyRecipes().length ? " *" : ""} — 道具编辑器`;
 }
 
 function missingGlyphs() {
@@ -586,7 +612,9 @@ function renderStatus() {
   const dirty = dirtyKeys().length;
   const cells = [];
   const cell = (cls, text, title, onclick) => { const c = h("span", { class: "cell " + cls + (onclick ? " click" : ""), title: title || "" }, h("span", { class: "led" }), text); if (onclick) c.addEventListener("click", onclick); return c; };
-  cells.push(dirty ? cell("warn", isDirty(S.cur) ? `这件没存 · 共 ${dirty} 件没存` : `${dirty} 件道具没存`, "Ctrl+S 保存这件", () => save()) : cell("", "已保存"));
+  const rec = dirtyRecipes().length;
+  cells.push(dirty ? cell("warn", isDirty(S.cur) ? `这件没存 · 共 ${dirty} 件没存` : `${dirty} 件道具没存`, "Ctrl+S 保存这件", () => save()) : rec ? null : cell("", "已保存"));
+  if (rec) cells.push(cell("warn", `${rec} 条配方没存`, "点了存（Ctrl+S 也会一起存）", () => saveRecipes(false)));
   const nErr = S.check.errors.length, nWarn = S.check.warnings.length;
   cells.push(nErr ? cell("bad problems", `${nErr} 个问题` + (nWarn ? `，${nWarn} 个提醒` : ""), "点开看", showProblems)
     : nWarn ? cell("warn problems", `校验没问题，${nWarn} 个提醒`, "点开看", showProblems) : cell("", "校验没问题"));
@@ -596,7 +624,7 @@ function renderStatus() {
   cells.push(h("span", { class: "space" }));
   cells.push(h("span", { class: "cell" }, `${grid.cellCount()} 格`));
   cells.push(S.online ? cell("", "后台已连接") : cell("bad", "后台断开了：关掉窗口重新双击打开"));
-  $("statusbar").replaceChildren(...cells);
+  $("statusbar").replaceChildren(...cells.filter(Boolean));
 }
 
 // ---------- 菜单、工具栏、按键 ----------
@@ -614,7 +642,7 @@ function bindEditor() {
   $("boardSize").addEventListener("change", () => growTo($("boardSize").value));
   $("showArt").addEventListener("change", toggleArt);
   addEventListener("keydown", onKey);
-  addEventListener("beforeunload", (e) => { if (dirtyKeys().length) { e.preventDefault(); e.returnValue = ""; } });
+  addEventListener("beforeunload", (e) => { if (dirtyKeys().length || dirtyRecipes().length) { e.preventDefault(); e.returnValue = ""; } });
 }
 
 function buildMenus() {
@@ -624,8 +652,8 @@ function buildMenus() {
       { label: "新建道具", action: () => newItem() },
       { label: "新建武器", action: () => newItem(null, true) },
       { label: "复制这件", action: () => newItem(clone(it(S.cur))) },
-      { label: "保存", key: "Ctrl+S", action: () => save() },
-      { label: "全部保存", action: saveAll, disabled: !dirtyKeys().length },
+      { label: "保存", key: "Ctrl+S", action: saveNow },
+      { label: "全部保存", action: saveAll, disabled: !dirtyKeys().length && !dirtyRecipes().length },
       { label: "保存并同步", key: "Ctrl+Shift+S", action: sync }, "-",
       { label: "放弃这件的改动", action: discard, disabled: !isDirty(S.cur) },
       { label: "删除这件道具…", action: deleteItem }, "-",
@@ -643,6 +671,7 @@ function buildMenus() {
       { label: "属性栏", checked: !main().contains("no-right"), action: () => togglePanel("no-right") }, "-",
       { label: "叠上道具图", checked: grid.showArt, action: toggleArt }, "-",
       { label: "属性", checked: S.tab === "props", action: () => { S.tab = "props"; renderProps(); } },
+      { label: "合成", checked: S.tab === "recipes", action: () => { S.tab = "recipes"; renderProps(); } },
       { label: "JSON", checked: S.tab === "json", action: () => { S.tab = "json"; renderProps(); } }] },
   ]);
 }
@@ -651,7 +680,7 @@ function buildToolbar() {
   $("toolbar").replaceChildren(
     tbButton({ icon: "newpage", label: "新建道具", action: () => newItem() }),
     tbButton({ icon: "plus", label: "新建武器", title: "带 weapon 标签；伤害、冷却、耐力按格数自动填一套默认的，画形状时跟着变", action: () => newItem(null, true) }),
-    tbButton({ icon: "save", label: "保存", title: "保存这件（Ctrl+S）", action: () => save() }),
+    tbButton({ icon: "save", label: "保存", title: "保存这件和没存的配方（Ctrl+S）", action: saveNow }),
     tbButton({ icon: "sync", label: "保存并同步", title: "保存，再把这次存过的文件推到仓库分支 editor-sync（Ctrl+Shift+S）", action: sync }),
     tbSep(),
     tbButton({ icon: "undo", title: "撤销（Ctrl+Z）", action: () => undo(-1) }),
@@ -668,11 +697,11 @@ function buildToolbar() {
 const typing = () => { const a = document.activeElement; return a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT" || a.isContentEditable); };
 function onKey(e) {
   const k = e.key.toLowerCase();
-  if ((e.ctrlKey || e.metaKey) && k === "s") { e.preventDefault(); e.shiftKey ? sync() : save(); }
+  if ((e.ctrlKey || e.metaKey) && k === "s") { e.preventDefault(); e.shiftKey ? sync() : saveNow(); }
   else if ((e.ctrlKey || e.metaKey) && (k === "z" || k === "y") && !typing()) { e.preventDefault(); undo(k === "y" || e.shiftKey ? 1 : -1); }
   else if (!e.ctrlKey && !e.metaKey && !e.altKey && ["1", "2", "3", "4"].includes(k) && !typing()) setLayer(LAYERS[Number(k) - 1][0]);
 }
 
 // 测试用
-window.__items = { S, it, norm, save, open, grid: () => grid, newItem, undo };
+window.__items = { S, R, it, norm, save, saveNow, open, grid: () => grid, newItem, undo };
 boot().catch((e) => { document.body.prepend(h("div", { class: "banner" }, "打不开：" + e.message)); console.error(e); });

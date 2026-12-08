@@ -92,7 +92,7 @@ const TOKEN = process.env.EDITOR_TOKEN || 'abc';
   ok((await page.locator('#tree .row').count()) === 1, 'search finds it');
   await page.fill('#search', '');
   // 9. JSON 页签：改了套用
-  await page.click('.tabs button:nth-child(2)');
+  await page.click('.tabs button:has-text("JSON")');
   const ta = page.locator('.json-box textarea');
   const j = JSON.parse(await ta.inputValue()); j.weight = 7;
   await ta.fill(JSON.stringify(j, null, 2));

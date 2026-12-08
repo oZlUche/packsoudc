@@ -151,7 +151,8 @@ export function pick(title, rows) {
       shown = rows.filter((r) => !q || (r.name + " " + r.id + " " + (r.sub || "")).toLowerCase().includes(q)).slice(0, 400);
       sel = 0;
       list.replaceChildren(...shown.map((r, i) => {
-        const o = h("div", { class: "opt" + (i === sel ? " sel" : "") }, h("span", { style: r.color ? { color: r.color } : {} }, r.name), h("span", { class: "sub" }, r.sub || r.id));
+        const o = h("div", { class: "opt" + (i === sel ? " sel" : "") }, r.img !== undefined ? h("img", { class: "pick-img", src: r.img || "data:," }) : null,
+          h("span", { style: r.color ? { color: r.color } : {} }, r.name), h("span", { class: "sub" }, r.sub || r.id));
         o.addEventListener("click", () => finish(r.id));
         return o;
       }));

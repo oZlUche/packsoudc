@@ -110,3 +110,48 @@
 .auto-num { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
 .auto-num input { width: 110px; flex: none; }
 .auto-num .auto { color: var(--text3); font-size: 12px; white-space: nowrap; }
+
+/* 合成页（recipes.js）：一条配方一张卡片 */
+.recipes .rsec { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.recipes .rsec-head { display: flex; align-items: baseline; gap: 8px; font-weight: 600; font-size: 13px; }
+.recipes .rsec-head .sum { color: var(--text3); font-weight: 400; font-size: 12px; }
+.recipes .rempty { color: var(--text3); font-size: 12px; }
+.recipes .radd { align-self: flex-start; }
+.rcard { border: 1px solid var(--line-strong); border-radius: 6px; padding: 10px; background: var(--surface); display: flex; flex-direction: column; gap: 8px; }
+.rcard.dirty { border-color: #e0a36f; box-shadow: inset 3px 0 0 var(--warn); }
+.req { display: flex; align-items: center; gap: 5px; }
+.req .rslot { flex: 1 1 0; }
+.rcard .op { color: var(--text3); font-weight: 600; flex: none; }
+.rslot { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 8px 0 3px; min-width: 0; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--chrome); font: inherit; cursor: default; text-align: left; }
+.rslot:hover { border-color: var(--accent); background: var(--accent-soft); }
+.rslot img, .rslot .noart { width: 26px; height: 26px; object-fit: contain; background: #2a2d33; border-radius: 3px; flex: none; }
+.rslot .nm { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rslot.empty { padding-left: 10px; border-style: dashed; }
+.rslot.empty .nm { color: var(--text3); font-weight: 400; }
+.rslot.self { background: var(--accent-soft); border-color: var(--accent-line); }
+.rslot.bad { border-color: var(--danger); }
+.rrow { display: grid; grid-template-columns: 48px 1fr; gap: 8px; align-items: start; }
+.rrow .rl { font-size: 12px; color: var(--text2); line-height: 32px; text-align: right; }
+.rrow .rv { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+.rrow .rv > select, .rrow .rv > .rslot { flex: 1 1 140px; min-width: 0; }
+.rlist { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.rlist > .btn { align-self: flex-start; }
+.rline { display: flex; align-items: center; gap: 6px; }
+.rline .rslot, .rline select { flex: 1 1 0; min-width: 0; }
+.rnum { font: inherit; height: 32px; width: 96px; padding: 0 8px; border: 1px solid var(--line-strong); border-bottom-color: #8a8a8a; border-radius: var(--radius); }
+.rnum.short { width: 58px; }
+.rid-row { display: flex; align-items: center; gap: 8px; }
+.rid-row .rl { font-size: 12px; color: var(--text2); width: 48px; text-align: right; flex: none; }
+.rid { flex: 1; min-width: 0; font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; height: 28px !important; }
+.rdot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); visibility: hidden; flex: none; }
+.rcard.dirty .rdot { visibility: visible; }
+.rmore summary { font-size: 12px; color: var(--text2); cursor: default; user-select: none; }
+.rmore[open] { display: flex; flex-direction: column; gap: 6px; }
+.rmore input, .rmore textarea { width: 100%; }
+.rerrs { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.rerrs:empty { display: none; }
+.rerrs .bad { color: var(--danger); }
+.rerrs .warn { color: var(--warn); }
+.rbtns { display: flex; gap: 6px; align-items: center; }
+.rbtns .space { flex: 1; }
+.rcard:not(.dirty) .rsave, .rcard:not(.dirty) .rdiscard { display: none; }

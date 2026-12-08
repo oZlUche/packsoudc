@@ -754,6 +754,11 @@ static func item_known(id: StringName) -> bool:
 	return not item_probe.is_valid() or bool(item_probe.call(id))
 
 
+## 468：编辑器改了配方，下次用时重读
+static func forget_recipes() -> void:
+	_fuse_all.clear()
+
+
 ## 298：全部拼接配方（`adjacent`，第一次用时读，按 id 排）
 static func fuse_recipes() -> Array[RecipeDef]:
 	if _fuse_all.is_empty():

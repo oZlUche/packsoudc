@@ -14,11 +14,15 @@ const MARK_KINDS := {"grant": "grant_cells", "receive": "receive_cells", "load":
 const TIP_PARTS := ["head", "fight_title", "fight", "pot_title", "pot", "body", "faith_title", "faith", "foot", "set"]
 ## 删除前查谁在用它：数据和代码
 const REF_DIRS := ["res://data/authoring", "res://core", "res://ui"]
+## 「合成」页的两种配方：局内两件合一件（[RecipeDef]）、铁匠铺打造（[SmithRecipeDef]）→ 内容种类
+const RECIPE_KINDS := {"fuse": "recipes", "smith": "smith_recipes"}
 
 var _app: Node
 var _weights: PowerWeights
 ## id → {effect, bag, art}：列表的分组和小图（导入一遍才知道有没有效果）
 var _info: Dictionary = {}
+## id → 导进来的 [ItemDef]：校验配方时查道具在不在、是不是素材
+var _defs: Dictionary = {}
 
 
 func _init(app: Node) -> void:
@@ -28,6 +32,8 @@ func _init(app: Node) -> void:
 	for data in items():
 		var def := ContentImporter.import_item(data, ctx, ImportReport.new())
 		_info[String(data.get("id", ""))] = _info_of(def)
+		if def != null and def.id != &"":
+			_defs[def.id] = def
 
 
 func handle(_method: String, route: String, data: Dictionary) -> Variant:
@@ -46,6 +52,14 @@ func handle(_method: String, route: String, data: Dictionary) -> Variant:
 			return _reply({"refs": refs(String(data.get("id", "")))})
 		"default_weapon":
 			return _reply({"combat": default_weapon(int(data.get("cells", 1)))})
+		"recipes":
+			return _reply(recipes())
+		"recipe_check":
+			return _reply(recipe_check(String(data.get("kind", "")), data.get("recipe", {}), String(data.get("old_id", ""))))
+		"recipe_save":
+			return _reply(recipe_save(String(data.get("kind", "")), data.get("recipe", {}), String(data.get("old_id", ""))))
+		"recipe_delete":
+			return _reply(recipe_delete(String(data.get("kind", "")), String(data.get("id", ""))))
 	return null
 
 
@@ -212,6 +226,7 @@ func save(data: Dictionary) -> Dictionary:
 	ContentLibrary.reset()
 	_app.call("forget_others", "items")     # 事件、百科里读的道具库下次重读
 	_info[id] = _info_of(built)
+	_defs[built.id] = built
 	var saved = JSON.parse_string(FileAccess.get_file_as_string(file))
 	return {"ok": true, "item": saved, "info": _info[id], "touched": _touched().size()}
 
@@ -228,6 +243,7 @@ func delete(id: String) -> Dictionary:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(asset))
 		_touched()[asset] = true
 	_info.erase(id)
+	_defs.erase(StringName(id))
 	_app.call("forget_others", "items")
 	return {"ok": true, "touched": _touched().size()}
 
@@ -257,4 +273,144 @@ static func _scan(dir: String, needles: Array, own: Array, out: Array) -> void:
 			n += text.count(needle)
 		if n > 0:
 			out.append({"path": path.trim_prefix("res://"), "count": n})
+#endregion
+
+
+#region 合成（局内两件合一件、铁匠铺打造）
+## 盘上的两种配方（JSON 原样）、各字段的默认值（页面比「改没改」、存之前去掉默认值），铁匠铺那几张选单
+func recipes() -> Dictionary:
+	return {
+		"fuse": _recipe_rows("recipes"), "smith": _recipe_rows("smith_recipes"),
+		"defaults": {"fuse": _defaults(RecipeDef.new()), "smith": _defaults(SmithRecipeDef.new())},
+		"smith_meta": _smith_meta(),
+	}
+
+
+static func _recipe_rows(kind: String) -> Array:
+	var out: Array = []
+	for id in ContentPaths.ids_in(ContentPaths.dirs_of(kind)[0]):
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(ContentPaths.authoring_file(kind, id)))
+		if parsed is Dictionary:
+			out.append(parsed)
+	return out
+
+
+## 一个新建的定义上每个脚本字段的值 = 导出器眼里的默认值
+static func _defaults(inst: Resource) -> Dictionary:
+	var out := {}
+	for p in inst.get_property_list():
+		if int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE and int(p["usage"]) & PROPERTY_USAGE_STORAGE:
+			out[String(p["name"])] = inst.get(p["name"])
+	return out
+
+
+## 铁匠铺：大类（左列的名字）、材质格能填的类（材质 + 各族魔晶石）、科技（几级）
+func _smith_meta() -> Dictionary:
+	var groups: Array = []
+	for g in SmithRecipeDef.GROUPS:
+		groups.append([g, UiText.t("smithy.group_" + g)])
+	var materials: Array = []
+	for m in ItemMaterials.IDS:
+		materials.append([String(m), ItemMaterials.name_of(m, "zh")])
+	var families := {}     # 族 → 那一族最低档那颗（名字去掉「晶石」就是族名：火焰、冰霜、闪电）
+	for def in _defs.values():
+		var d := def as ItemDef
+		if d.tags.has(&"crystal") and d.crystal_family != &"":
+			var low: ItemDef = families.get(String(d.crystal_family), null)
+			if low == null or d.rarity < low.rarity:
+				families[String(d.crystal_family)] = d
+	var keys := families.keys()
+	keys.sort()
+	for f in keys:
+		var stem := (families[f] as ItemDef).display_name.trim_suffix("晶石")
+		materials.append([SmithRecipeDef.CRYSTAL_PREFIX + String(f), "魔晶石（%s）" % stem])
+	var techs: Array = []
+	for t in ContentPaths.load_typed(ContentPaths.TECHS, TechDef):
+		var td := t as TechDef
+		techs.append([String(td.id), td.display_name, td.max_level()])
+	techs.sort_custom(func(a: Array, b: Array) -> bool: return String(a[0]) < String(b[0]))
+	return {"groups": groups, "materials": materials, "techs": techs, "smelt": SmithRecipeDef.SMELT, "output_tags": ContentImporter.SMITH_OUTPUT_TAGS}
+
+
+## 配方校验用的上下文：带着整个道具库（导入器查道具在不在、冶炼产物是不是素材）和科技（查级数）
+func _recipe_ctx() -> ContentImporter.Context:
+	var ctx := AuthoringContextScript.context()
+	for def in _defs.values():
+		ctx.register_item(def)
+	for t in ContentPaths.load_typed(ContentPaths.TECHS, TechDef):
+		ctx.register_tech(t)
+	return ctx
+
+
+## 导入器的错与提醒，外加两条导入器管不到的：id 撞了别的配方、同样两件已经有别的拼法
+func recipe_check(kind: String, data: Dictionary, old_id: String) -> Dictionary:
+	var report := ImportReport.new()
+	var built := _import_recipe(kind, data, report)
+	var out := {"errors": [], "warnings": []}
+	if not RECIPE_KINDS.has(kind):
+		(out["errors"] as Array).append({"path": "kind", "message": "不认识的配方种类 " + kind})
+		return out
+	var id := String(data.get("id", ""))
+	if id != "" and id != old_id and FileAccess.file_exists(ContentPaths.authoring_file(RECIPE_KINDS[kind], id)):
+		report.error("id", "已经有叫 %s 的配方了" % id)
+	if kind == "fuse" and built is RecipeDef and (built as RecipeDef).inputs.size() == 2:
+		var r := built as RecipeDef
+		for other in RecipeDef.load_all():
+			if String(other.id) != old_id and other.id != r.id and other.matches(r.inputs[0], r.inputs[1]):
+				report.error("inputs", "这两件已经有配方 %s 了（拼成 %s）" % [other.id, other.output])
+	for e in report.errors:
+		(out["errors"] as Array).append({"path": String(e["path"]), "message": String(e["message"])})
+	for w in report.warnings:
+		(out["warnings"] as Array).append({"path": String(w["path"]), "message": String(w["message"])})
+	return out
+
+
+func _import_recipe(kind: String, data: Dictionary, report: ImportReport) -> Resource:
+	var ctx := _recipe_ctx()
+	match kind:
+		"fuse":
+			return ContentImporter.import_recipe(data, ctx, report)
+		"smith":
+			var def := ContentImporter.import_smith_recipe(data, ctx, report)
+			ContentImporter.validate_smith_recipe_techs(ctx, report)
+			return def
+	return null
+
+
+## 有错不存；JSON 存导出器的规范格式、写 `.tres`。改了 id = 换文件名（旧的两份删掉）。游戏的悬浮说明下次重读配方
+func recipe_save(kind: String, data: Dictionary, old_id: String) -> Dictionary:
+	var checked := recipe_check(kind, data, old_id)
+	if not (checked["errors"] as Array).is_empty():
+		return {"ok": false, "errors": checked["errors"]}
+	var built := _import_recipe(kind, data, ImportReport.new())
+	var content := String(RECIPE_KINDS[kind])
+	var id := String(built.get("id"))
+	var file := ContentPaths.authoring_file(content, id)
+	if ContentExporter.save(ContentExporter.dump(built), file) != OK:
+		return {"ok": false, "errors": [{"path": "", "message": "写不进 " + file}]}
+	_touched()[file] = true
+	var asset := ContentPaths.asset_file(content, id)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(asset.get_base_dir()))
+	if ResourceSaver.save(built, asset) == OK:
+		_touched()[asset] = true
+	if old_id != "" and old_id != id:
+		_remove_recipe(content, old_id)
+	ItemTooltip.forget_recipes()
+	var saved = JSON.parse_string(FileAccess.get_file_as_string(file))
+	return {"ok": true, "recipe": saved, "touched": _touched().size()}
+
+
+func recipe_delete(kind: String, id: String) -> Dictionary:
+	if not RECIPE_KINDS.has(kind) or id == "" or not FileAccess.file_exists(ContentPaths.authoring_file(RECIPE_KINDS[kind], id)):
+		return {"ok": false, "text": "没有这条配方"}
+	_remove_recipe(String(RECIPE_KINDS[kind]), id)
+	ItemTooltip.forget_recipes()
+	return {"ok": true, "touched": _touched().size()}
+
+
+func _remove_recipe(content: String, id: String) -> void:
+	for f in [ContentPaths.authoring_file(content, id), ContentPaths.asset_file(content, id)]:
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+			_touched()[f] = true
 #endregion
