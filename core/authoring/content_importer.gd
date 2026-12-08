@@ -2090,6 +2090,13 @@ static func import_help_page(data: Dictionary, ctx: Context, report: ImportRepor
 		for lang in ["zh", "en"]:
 			if not ResourceLoader.exists(def.shot_paths(lang)[i]) or not def.shot_paths(lang)[i].contains("/%s/" % lang):
 				report.error("shots[%d]" % i, "缺 %s 的截图 %s%s/%s.png（跑 tools/help_shots.gd）" % [lang, HelpPageDef.SHOT_DIR, lang, def.shots[i]])
+	# 467：正文里插的图得在（中文那张必须有，英文没有就用中文的）。看的是文件在不在：编辑器里刚插进来的图还没导入
+	for body_key in ["text"] + Array(def.texts.keys()):
+		var body := def.text if body_key == "text" else String(def.texts[body_key])
+		for img in HelpPageDef.image_names(body):
+			var zh := "%szh/%s.png" % [HelpPageDef.SHOT_DIR, img]
+			if not FileAccess.file_exists(zh):
+				report.error("text" if body_key == "text" else "texts.%s" % body_key, "插图 %s 不在（应放在 %s）" % [img, zh])
 	ctx.register_help_page(def)
 	return def
 
@@ -2105,6 +2112,11 @@ static func validate_help_pages(ctx: Context, report: ImportReport) -> void:
 			var r := def.related[i]
 			if not ctx.help_pages.has(StringName(r)) and not Glossary.TERMS.has(r):
 				report.error("related[%d]" % i, "「%s」既不是百科页 id 也不是词条名" % r)
+		# 467：正文里 `{link:页 id}` 指到的页得在
+		for body in [def.text] + Array(def.texts.values()):
+			for m in TextTemplate.cached_regex(HelpPageDef.LINK_PATTERN).search_all(String(body)):
+				if not ctx.help_pages.has(StringName(m.get_string(1))):
+					report.error("text", "链接指到的页 %s 不存在" % m.get_string(1))
 
 
 ## 猎手（069 / 071）：数全得合理；行动逻辑可空（= 不动）；战败后果不能是空的；指定的敌人池得存在（批量导入时）

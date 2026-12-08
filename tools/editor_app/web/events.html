@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>事件编辑器</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="form.css">
+<link rel="stylesheet" href="events.css">
+</head>
+<body>
+<div id="app">
+  <nav class="menubar" id="menubar"></nav>
+  <div class="toolbar" id="toolbar"></div>
+  <div class="main" id="main">
+    <aside class="side left">
+      <div class="side-head"><input class="search" id="search" placeholder="搜索事件名或 id"></div>
+      <div class="tree" id="tree"></div>
+      <div class="side-foot"><button class="btn" id="newEvent" type="button">＋ 新建事件</button></div>
+    </aside>
+    <section class="canvas" id="canvas">
+      <div class="banner" id="banner" hidden></div>
+      <div class="canvas-scroll" id="canvasScroll">
+        <div class="book-wrap" id="bookWrap">
+          <div class="book" id="book">
+            <div class="panel" id="panel">
+              <div class="art" id="art"></div>
+              <div class="col" id="textCol">
+                <input class="ev-title" id="title" placeholder="事件标题" spellcheck="false">
+                <div class="flourish"></div>
+                <div class="body" id="body" contenteditable="true" spellcheck="false"></div>
+              </div>
+              <div class="col options" id="options"></div>
+            </div>
+          </div>
+        </div>
+        <div class="paper-note" id="paperNote"></div>
+      </div>
+    </section>
+    <aside class="side right" id="props"></aside>
+  </div>
+  <footer class="statusbar" id="statusbar"></footer>
+</div>
+<script type="module" src="events.js"></script>
+</body>
+</html>

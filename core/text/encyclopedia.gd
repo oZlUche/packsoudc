@@ -281,7 +281,7 @@ func search(query: String, ctx: Dictionary = {}) -> Array[String]:
 		var p: Dictionary = _pages[id]
 		if String(p["title"]).to_lower().contains(q):
 			by_title.append(id)
-		elif TextTemplate.strip_bbcode(TextTemplate.plain(String(p["text"]), ctx)).to_lower().contains(q):
+		elif TextTemplate.strip_bbcode(TextTemplate.plain(HelpPageDef.strip_marks(String(p["text"])), ctx)).to_lower().contains(q):
 			by_text.append(id)
 	by_title.append_array(by_text)
 	return by_title
@@ -299,7 +299,7 @@ func render(id: String, ctx: Dictionary = {}) -> String:
 	if String(p["group"]) == "reaction" and reaction_lit.is_valid() and not bool(reaction_lit.call(StringName(id.trim_prefix("reaction:")))):
 		var def := ReactionResolver.by_id(StringName(id.trim_prefix("reaction:")))     # 175：没引发过 —— 只写两种元素
 		text = (pair_line(def) if def != null else "") + "\n" + UiText.t("codex.not_triggered")
-	var body := link_words(TextTemplate.render(text, ctx), id)
+	var body := render_body(text, id, ctx)
 	if id == STATS_PAGE:     # 463：表格里名称、状态只链整词
 		body = StatTable.page_text(func(w: String) -> String:
 			var to := page_for(w)
@@ -337,6 +337,36 @@ func link(id: String) -> String:
 
 
 ## 正文里认得的词画成链接（不链自己；已经在 BBCode 标签里的不动）。长的词先认、占位挡住免得短词把长词切开 —— [method Glossary.wrap_terms]
+## 467：一段正文 → BBCode（占位符、词条链接、`{link:}` 页链接；`{img:}` 原样留着给画的那边）。百科编辑器的预览也用它
+func render_body(text: String, id: String, ctx: Dictionary = {}) -> String:
+	# 467：插图、页链接记号先拿出来，免得名字里的英文词被词条链接切开（英文界面下 armor_xxx 会撞上「Armor」）
+	var marks: Array[String] = []
+	var body := TextTemplate.render(text, ctx)
+	for m in TextTemplate.cached_regex(HelpPageDef.MARK_PATTERN).search_all(body):
+		marks.append(m.get_string(0))
+	body = TextTemplate.cached_regex(HelpPageDef.MARK_PATTERN).sub(body, "\u0001", true)
+	body = link_words(body, id)
+	for mark in marks:
+		var at := body.find("\u0001")
+		if at >= 0:
+			body = body.left(at) + mark + body.substr(at + 1)
+	body = expand_links(body)     # `{link:页 id}` 指名链到某一页
+	return body
+
+
+## 467：`{link:页 id}` → 那一页标题的链接（BBCode `[url]`）。页不存在写 id 本身、不链
+func expand_links(text: String) -> String:
+	var re := TextTemplate.cached_regex(HelpPageDef.LINK_PATTERN)
+	var out := ""
+	var at := 0
+	for m in re.search_all(text):
+		out += text.substr(at, m.get_start() - at)
+		var target := m.get_string(1)
+		out += "[url=%s]%s[/url]" % [target, String(_pages[target]["title"])] if _pages.has(target) else target
+		at = m.get_end()
+	return out + text.substr(at)
+
+
 func link_words(text: String, self_id: String = "") -> String:
 	var words: Array[String] = []
 	var own: Array[String] = []     # 自己的名字：不链，但也别让短词切开
