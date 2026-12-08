@@ -7,6 +7,8 @@ const PROBE := "zz_items_probe_468"
 ## 原样再存一遍要逐字节不变：字典先后（armor_piercer 的 base_stats）、写明的空串（bloodbone_spike 的 damage_stat：默认是 damage）、
 ## 库里构件的引用（arc_coil_core）、装载格（grand_magus_staff）、增益格（whetstone）
 const SAMPLES := ["armor_piercer", "bloodbone_spike", "arc_coil_core", "grand_magus_staff", "whetstone"]
+## 老文件把 material_slots 写在了最后：存一次挪到导出器的位置（内容不变），所以只比内容
+const RECIPES_REORDERED := ["smith_mage_staff", "smith_magus_staff"]
 
 
 ## 后台（backend.gd）给接口的那几样：存过的文件、让别的接口重读、导入新图
@@ -126,6 +128,89 @@ static func run_items_save(t: TestCase) -> void:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 	ContentLibrary.reset()
+	app.free()
+
+
+## 作者 12-08「关于道具的合成，是否也可以编辑？」：「合成」页的两种配方（局内合成、铁匠铺）
+static func run_items_recipes(t: TestCase) -> void:
+	t.begin("468 道具接口 · 合成配方：列出、校验、原样再存逐字节不变、存改删探针")
+	var app := FakeApp.new()
+	var api := _api(app)
+	var all: Dictionary = api.call("recipes")
+	t.eq((all["fuse"] as Array).size(), ContentPaths.ids_in(ContentPaths.dirs_of("recipes")[0]).size(), "局内合成配方全列出来")
+	t.eq((all["smith"] as Array).size(), ContentPaths.ids_in(ContentPaths.dirs_of("smith_recipes")[0]).size(), "铁匠铺配方全列出来")
+	t.eq(int(all["defaults"]["smith"]["level"]), 1, "默认值从类里读（铁匠铺等级默认 1）")
+	var meta: Dictionary = all["smith_meta"]
+	t.eq((meta["groups"] as Array).map(func(g: Array) -> String: return g[0]), Array(SmithRecipeDef.GROUPS), "大类和铁匠铺左列同一张表")
+	var mats: Array = (meta["materials"] as Array).map(func(m: Array) -> String: return m[0])
+	t.check(mats.has("metal") and mats.has("crystal:fire"), "材质格能选材质，也能选一族魔晶石")
+	t.check((meta["techs"] as Array).any(func(x: Array) -> bool: return x[0] == "smithy" and int(x[2]) >= 1), "科技带级数上限")
+
+	var unclean: Array[String] = []
+	var changed: Array[String] = []
+	var reordered: Array[String] = []
+	for kind in ["fuse", "smith"]:
+		var content := "recipes" if kind == "fuse" else "smith_recipes"
+		for raw in all[kind]:
+			var rid := String((raw as Dictionary)["id"])
+			var c: Dictionary = api.call("recipe_check", kind, raw, rid)
+			if not (c["errors"] as Array).is_empty():
+				unclean.append(rid)
+			var rfile := ContentPaths.authoring_file(content, rid)
+			var rasset := ContentPaths.asset_file(content, rid)
+			var text := FileAccess.get_file_as_string(rfile)
+			var tres := FileAccess.get_file_as_bytes(rasset)
+			api.call("recipe_save", kind, JSON.parse_string(text), rid)
+			var after := FileAccess.get_file_as_string(rfile)
+			if JSON.parse_string(after) != JSON.parse_string(text):
+				changed.append(rid)
+			elif after != text and not RECIPES_REORDERED.has(rid):
+				reordered.append(rid)
+			_write(rfile, text.to_utf8_buffer())
+			_write(rasset, tres)
+	t.eq(unclean, [] as Array[String], "现有配方全部校验干净")
+	t.eq(changed, [] as Array[String], "现有配方原样再存，内容不变")
+	t.eq(reordered, [] as Array[String], "除了两份老文件，原样再存逐字节不变")
+
+	var dup: Dictionary = api.call("recipe_check", "fuse", {"id": "zz_dup", "inputs": ["hand_axe", "whetstone"], "output": "knife", "adjacent": true}, "")
+	t.check((dup["errors"] as Array).any(func(e: Dictionary) -> bool: return String(e["message"]).contains("fuse_battle_axe")), "同样两件已经有拼法：报出是哪条")
+	var clash: Dictionary = api.call("recipe_check", "fuse", {"id": "fuse_battle_axe", "inputs": ["knife", "zz_no_such"], "output": "knife", "adjacent": true}, "")
+	var paths: Array = (clash["errors"] as Array).map(func(e: Dictionary) -> String: return e["path"])
+	t.check(paths.has("id") and paths.has("inputs[1]"), "id 撞了别的配方、道具库里没有：都报")
+	var tech: Dictionary = api.call("recipe_check", "smith", {"id": "zz_t", "output": "longsword", "inputs": {"steel_ingot": 1}, "group": "blade", "tech": "smithy", "tech_level": 99}, "")
+	t.check((tech["errors"] as Array).any(func(e: Dictionary) -> bool: return String(e["path"]).ends_with("tech_level")), "科技级数超了：照导入器报")
+
+	var beeswax := load(ContentPaths.asset_file("items", "beeswax")) as ItemDef
+	var pumpkin := load(ContentPaths.asset_file("items", "big_pumpkin")) as ItemDef
+	var fuse := {"id": "zz_probe_fuse", "inputs": ["beeswax", "turnip"], "output": "big_pumpkin", "adjacent": true}
+	var r: Dictionary = api.call("recipe_save", "fuse", fuse, "")
+	var f1 := ContentPaths.authoring_file("recipes", "zz_probe_fuse")
+	var a1 := ContentPaths.asset_file("recipes", "zz_probe_fuse")
+	t.check(bool(r["ok"]) and FileAccess.file_exists(f1) and FileAccess.file_exists(a1), "新配方存出 JSON 和 .tres")
+	t.check(app.touched.has(f1) and app.touched.has(a1), "存过的配方记进待同步")
+	t.check(ItemTooltip.fusions_line(beeswax).contains(Names.of(pumpkin)), "存完游戏的悬浮说明马上认这条（可拼为）")
+	fuse["id"] = "zz_probe_fuse2"
+	r = api.call("recipe_save", "fuse", fuse, "zz_probe_fuse")
+	var f2 := ContentPaths.authoring_file("recipes", "zz_probe_fuse2")
+	t.check(bool(r["ok"]) and FileAccess.file_exists(f2) and not FileAccess.file_exists(f1) and not FileAccess.file_exists(a1), "改 id：换文件名，旧的两份删掉")
+	r = api.call("recipe_delete", "fuse", "zz_probe_fuse2")
+	t.check(bool(r["ok"]) and not FileAccess.file_exists(f2), "删配方")
+	t.check(not ItemTooltip.fusions_line(beeswax).contains(Names.of(pumpkin)), "删完悬浮说明里也没了")
+
+	var smith := {"id": "zz_probe_smith", "output": "longsword", "inputs": {"steel_ingot": 2}, "material_slots": [{"material": "crystal:fire", "min": 2, "count": 1}],
+		"funds": 10, "group": "blade", "tech": "smithy", "tech_level": 2}
+	r = api.call("recipe_save", "smith", smith, "")
+	var fs := ContentPaths.authoring_file("smith_recipes", "zz_probe_smith")
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(fs)) if FileAccess.file_exists(fs) else {}
+	t.check(bool(r["ok"]), "铁匠铺配方存得下（素材、魔晶石格、科技）")
+	t.eq(saved.keys(), ["id", "output", "inputs", "material_slots", "funds", "group", "tech", "tech_level"], "照导出器的先后写，默认的等级不写")
+	r = api.call("recipe_delete", "smith", "zz_probe_smith")
+	t.check(bool(r["ok"]) and not FileAccess.file_exists(fs), "删铁匠铺配方")
+	t.check(not bool((api.call("recipe_delete", "smith", "zz_probe_smith") as Dictionary)["ok"]), "删没有的配方：说没有，不动盘")
+	for p in [f1, a1, f2, ContentPaths.asset_file("recipes", "zz_probe_fuse2"), fs, ContentPaths.asset_file("smith_recipes", "zz_probe_smith")]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	ItemTooltip.forget_recipes()
 	app.free()
 
 
