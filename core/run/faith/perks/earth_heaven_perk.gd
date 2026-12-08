@@ -506,7 +506,7 @@ static func dig_due(lv: LevelModule) -> int:
 	return int(lv.god_state.get(DIG_KEY, 0)) if lv != null else 0
 
 
-## 开一次欠着的发掘：在当前所在的点当场搜一次（不会遇敌）—— 按这一局的材料倾向只出那一系的材料（没有倾向就是普通搜索）。
+## 开一次欠着的发掘：在当前所在的点当场搜一次（不会遇敌）—— 普通搜索的池子（456 起没有出征倾向了）。
 ## 走搜索屏，搜完（关屏）才算还掉一次。开了返回 true
 static func start_dig(lv: LevelModule) -> bool:
 	var run := lv.run_state() if lv != null else null
@@ -514,7 +514,7 @@ static func start_dig(lv: LevelModule) -> bool:
 		return false
 	var node := run.current_node() if run.map != null and run.travel != null else null
 	var rng := NatureGifts.rng_for(run, "earth_dig:%d" % int(lv.god_state.get(DIG_DONE_KEY, 0)))
-	var session := run.events.open_dig(node, MaterialBias.tags_of(run.material_bias), rng)
+	var session := run.events.open_dig(node, [], rng)     # 456：出征倾向删了，就是普通搜索
 	if session == null:
 		return false
 	var wr: WeakRef = weakref(session)     # 237：闭包不抓会话本身

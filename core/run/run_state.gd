@@ -160,8 +160,6 @@ var carry_rule: CarryRule = null
 ## 209：这一章的包池（[member ChapterDef.bag_pool]）；null = 不掷包
 var bag_pool: BagPool = null
 var node_rules: NodeRules = null
-## 342 B3：这一局的材料倾向（[MaterialBias]，空 = 无倾向）。出征时定（[method set_material_bias]；作者 11-28：玩家在这一局给的几种里挑），到本局结束不变
-var material_bias: StringName = &""
 ## 456（作者 12-05）：资源点上能不能自己选搜哪一种 —— 地图协会的「倾向」开了（出征那一刻定）才能选；没开 = 每次随机一种，不弹选项
 var resource_pick: bool = false
 var economy: EconomyRules = null
@@ -212,7 +210,7 @@ static func start(
 	p_sets: SetDatabase = null, kit: Array[StringName] = [] as Array[StringName],
 	p_buff_defs: Dictionary = {}, p_meta_buffs: Array[StringName] = [] as Array[StringName],
 	p_character: CharacterDef = null, p_layout: Array = [], p_difficulty: DifficultyDef = null, p_hunter_defs: Dictionary = {},
-	p_scale: StringName = &"", p_module_inputs: Dictionary = {}, p_carry_funds: int = 0, p_lean: StringName = &""
+	p_scale: StringName = &"", p_module_inputs: Dictionary = {}, p_carry_funds: int = 0
 ) -> RunState:
 	if p_chapter == null or p_chapter.map_source == null:
 		return null
@@ -227,11 +225,10 @@ static func start(
 	s.module_inputs = p_module_inputs.duplicate(true)
 	s._read_faith_access(p_module_inputs.get(FAITH_INPUT, {}))
 	s._resolve_rules()
-	var lean_extra := MaterialBias.extra_nodes(p_lean, s.node_rules)     # 作者 12-05：材料倾向挑的那种材料点多出几处
-	s.map = p_chapter.map_source.resolve(p_seed, p_scale, lean_extra["map"])
+	s.map = p_chapter.map_source.resolve(p_seed, p_scale)
 	if s.map == null:
 		return null
-	RareNodes.roll(s.map, s.node_rules, p_difficulty.level if p_difficulty != null else 0, p_seed, lean_extra["rare"])     # 414：符文堆按难度掷名额
+	RareNodes.roll(s.map, s.node_rules, p_difficulty.level if p_difficulty != null else 0, p_seed)     # 414：符文堆按难度掷名额
 	ResourceNodes.unify(s.map, s.node_rules)     # 456：材料点合成「资源点」，写能搜的种类
 	ItemInstance.reset_uid_counter()
 	if s.pool != null:
@@ -1373,13 +1370,6 @@ func set_resource_pick(on: bool) -> void:
 		events.resource_pick = on
 
 
-## 342 B3：定这一局的材料倾向（出征那一刻；不认识的方向当无倾向）
-func set_material_bias(dir: StringName) -> void:
-	material_bias = dir if MaterialBias.DIRECTIONS.has(dir) else MaterialBias.NONE
-	if events != null:
-		events.material_bias = material_bias
-
-
 ## 377：信仰开关（开局输入、存档同一个形状；缺的键按老规矩：有信仰、有赐福、不加经验）
 func _read_faith_access(raw: Variant) -> void:
 	var fa: Dictionary = raw if raw is Dictionary else {}
@@ -1415,7 +1405,6 @@ func _wire_events() -> void:
 	events.boss_hp_mult = boss_hp_mult()     # 360 A6
 	events.boss_speed_mult = boss_speed_mult()
 	events.gear_difficulty = difficulty if chapter == null or chapter.profile == &"" else null     # 360 第二批：现造的敌人配装
-	events.material_bias = material_bias     # 342 B3
 	events.resource_pick = resource_pick     # 456
 	events.chapter_id = chapter.id if chapter != null else &""     # 事件方案 2026-11-11：主题奖励池按章节筛
 	events.wallet = wallet
@@ -1628,7 +1617,6 @@ func to_dict() -> Dictionary:
 		"chapter": String(chapter.id),
 		"character": String(character_id),
 		"map_scale": String(map_scale),
-		"material_bias": String(material_bias),
 		"resource_pick": resource_pick,
 		"difficulty": String(difficulty_id),
 		"difficulty_rules": difficulty_rules,
@@ -1759,8 +1747,7 @@ static func from_dict(
 	s.character_id = StringName(String(d.get("character", "")))
 	s.map_scale = StringName(String(d.get("map_scale", "")))
 	s.resource_pick = bool(d.get("resource_pick", false))     # 456：老档没有 = 随机
-	s.material_bias = MaterialBias.normalize(StringName(String(d.get("material_bias", ""))))     # 342 B3：老档没有 = 无倾向；12-05 前的材料系换成对口的材料点种类
-	# 作者 11-28：383 的出生点偏向（`spawn_bias`）删了，老档里有就忽略（已经挑过出生点的，倾向在 material_bias 里）
+	# 作者 11-28：383 的出生点偏向（`spawn_bias`）删了，老档里有就忽略。456：出征倾向也删了，老档的 `material_bias` 读到就忽略
 	s.difficulty_id = StringName(String(d.get("difficulty", "")))
 	s.difficulty_rules = String(d.get("difficulty_rules", ""))
 	s._read_faith_access(d.get("faith_access", {}))     # 377：老档没有 = 照旧有信仰、有赐福

@@ -30,10 +30,10 @@ const KINDS := {
 	&"search_grove": {"glyph": "林", "color": Color("9aa63c")},
 	&"search_remains": {"glyph": "遗", "color": Color("a8906a")},
 	&"search_runes": {"glyph": "符", "color": Color("b58ad0")},
-	&"search_resource": {"glyph": "资", "color": Color("c48a3a")},     # 456：四种合成一种「资源点」（图标先借矿脉的，等美术）
+	&"search_resource": {"glyph": "资", "color": Color("c48a3a")},     # 456
 }
 ## 456：还没有自己图标的长相借哪张图
-const ICON_ALIAS := {&"search_resource": &"search_mine"}
+const ICON_ALIAS := {}
 ## 图例短名（同 [constant NAMES]，界面按语言取 `node.short.<键>`）
 const KIND_NAMES := {
 	&"search_mine": "矿脉", &"search_grove": "林地", &"search_remains": "遗骸", &"search_runes": "符文堆", &"search_resource": "资源点",

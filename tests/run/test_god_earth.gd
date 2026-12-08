@@ -264,19 +264,10 @@ static func run_dig(t: TestCase) -> void:
 	t.check(run.events.pending_event() == null, "没有挂着的事件")
 	t.eq(EarthHeavenPerk.dig_due(lv), 1, "还掉一次")
 	t.check(String(lv.god_state.get("earth_dig_last", "")) != "", "记下翻到的（%s）" % lv.god_state.get("earth_dig_last", ""))
-	# 有材料倾向：只出那一系
-	run.material_bias = &"mine"
-	var only := MaterialBias.tags_of(run.material_bias)
+	# 456：出征倾向删了，发掘就是普通搜索
 	t.check(EarthHeavenPerk.start_dig(lv), "第二次开了")
 	var s2 := run.events.current_search
-	if s2 != null and not only.is_empty():
-		t.eq(s2.only_tags, only, "按这一局的材料倾向只出那一系（%s）" % str(only))
-		var ok := true
-		for inst in s2.haul().items():
-			var d := (inst as ItemInstance).def
-			if not SearchSession.in_kind(d, only) and not d.has_tag(&"blessed"):
-				ok = false
-		t.check(ok, "翻到的都是那一系")
+	t.check(s2 != null and s2.only_tags.is_empty(), "普通搜索的池子")
 	run.events.pause_search()
 	t.eq(EarthHeavenPerk.dig_due(lv), 0, "都还掉了")
 	run.dispose()

@@ -89,6 +89,7 @@ const EVENT_CONDITIONS := {
 	&"skill_ready": "res://core/run/events/conditions/skill_ready.gd",     # 136
 	&"vitality_not_full": "res://core/run/events/conditions/vitality_not_full.gd",     # 事件方案 2026-11-11
 	&"recipe_ready": "res://core/run/events/conditions/recipe_ready.gd",     # 309：v5.85 体验 E01
+	&"ammo_to_refill": "res://core/run/events/conditions/ammo_to_refill.gd",     # 453
 }
 
 const EVENT_OUTCOMES := {
@@ -127,6 +128,7 @@ const EVENT_OUTCOMES := {
 	&"jimie_sacrifice": "res://core/run/events/outcomes/jimie_sacrifice.gd",     # 281
 	&"jimie_ascend": "res://core/run/events/outcomes/jimie_ascend.gd",     # 281
 	&"give_pool_item": "res://core/run/events/outcomes/give_pool_item.gd",     # 事件方案 2026-11-11 §8.4
+	&"refill_ammo": "res://core/run/events/outcomes/refill_ammo.gd",     # 453：休息点削箭
 }
 
 ## 局内技能（082）：被动常驻 + 可选的主动一击
