@@ -55,31 +55,6 @@
 					"DealDamage"
 				]
 			]
-		},
-		{
-			"uid": 3,
-			"def_id": "ration",
-			"stats": {
-				"haste": {
-					"total": 10000,
-					"base": 10000,
-					"flat": 0,
-					"percent": 0
-				},
-				"max_stamina": {
-					"total": 800000,
-					"base": 800000,
-					"flat": 0,
-					"percent": 0
-				},
-				"regen_stamina": {
-					"total": 40000,
-					"base": 40000,
-					"flat": 0,
-					"percent": 0
-				}
-			},
-			"rules": []
 		}
 	]
 }

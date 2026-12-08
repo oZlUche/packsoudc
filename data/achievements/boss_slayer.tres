@@ -9,7 +9,7 @@ display_name = "直捣核心"
 display_names = {
 "en": "Core Breaker"
 }
-description = "击败一次核心（BOSS）。"
+description = "击败一次核心首领。"
 descriptions = {
 "en": "Defeat the core boss once."
 }

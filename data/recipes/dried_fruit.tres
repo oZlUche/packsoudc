@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/inventory/recipe_def.gd" id="1_1ivfe"]
+
+[resource]
+script = ExtResource("1_1ivfe")
+id = &"dried_fruit"
+display_name = "果干"
+display_names = {
+"en": "Dried Fruit"
+}
+inputs = Array[StringName]([&"mountain_pear", &"raw_salt"])
+output = &"dried_fruit"
+adjacent = true
+note = "粗盐块拖到山梨上：晾成果干。"
+notes = {
+"en": "Drop the Rock Salt onto the Mountain Pear: it dries into Dried Fruit."
+}

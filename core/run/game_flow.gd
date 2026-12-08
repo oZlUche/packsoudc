@@ -1358,69 +1358,9 @@ func meal_snapshot(chapter: ChapterDef) -> Dictionary:
 	return meal if int(meal.get("count", 0)) > 0 else {}
 
 
-## 342 B3：材料倾向开了没有（办成地图协会的《把路画回来》）
+## 342 B3：材料倾向开了没有（办成地图协会的《把路画回来》）。456：开了 = 资源点上自己选搜哪一种
 func bias_open() -> bool:
 	return facility_open(&"bias")
-
-
-## 342 B3：这一章的材料倾向选项 [{"id", "why": 不能选的原因（空 = 能选）}]，无倾向在最前；倾向没开 = 空
-func bias_options(chapter: ChapterDef) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	if not bias_open() or chapter == null:
-		return out
-	var nr := ContentPaths.load_asset("node_rules", String(chapter.node_rules)) as NodeRules if chapter.node_rules != &"" else null
-	var sr: SearchRules = nr.search if nr != null else null
-	for dir in MaterialBias.ORDER:
-		out.append({"id": dir, "why": MaterialBias.why_not(dir, sr, items)})
-	return out
-
-
-## 这一章能给的倾向 —— 能选的材料点种类（不含无倾向）；倾向没开、教程章 = 空。
-## 作者 12-05：只从这张图已有的材料点种类里给（[method material_kinds]；章节说不出有哪些材料点就不筛）
-func bias_dirs(chapter: ChapterDef) -> Array[StringName]:
-	var out: Array[StringName] = []
-	if chapter == null or tutorial_chapters().has(chapter):
-		return out
-	var kinds := material_kinds(chapter)
-	for o in bias_options(chapter):
-		var dir := StringName(o["id"])
-		if dir == MaterialBias.NONE or String(o["why"]) != "":
-			continue
-		if kinds.is_empty() or kinds.has(dir):
-			out.append(dir)
-	return out
-
-
-## 这一章的图会有哪几种材料节点 {种类: 标签}（地图配置有 `material_kinds()` 才说得出；说不出 = 空）
-func material_kinds(chapter: ChapterDef) -> Dictionary:
-	var out := {}
-	if chapter == null or chapter.map_source == null or chapter.node_rules == &"":
-		return out
-	var cfg := chapter.map_source.generator_config
-	var nr := ContentPaths.load_asset("node_rules", String(chapter.node_rules)) as NodeRules
-	if cfg == null or nr == null or not cfg.has_method("material_kinds"):
-		return out
-	var want: Array = (cfg.call("material_kinds") as Array).map(func(k) -> String: return String(k))
-	for k in nr.search_kinds:
-		if want.has(String(k)):
-			out[StringName(String(k))] = (nr.search_kinds[k] as Dictionary).get("tags", [])
-	return out
-
-
-## 作者 11-28：这一局给哪几种倾向可挑（[method MaterialBias.offers]；开局屏和 [method begin] 用同一个种子，算出来一样）
-## 456（作者 12-05 00:30）：出征不再挑倾向 —— 倾向开了以后改在资源点上自己选搜哪一种（[member RunState.resource_pick]），这里不再给
-func bias_offers(_chapter: ChapterDef, _p_seed: int) -> Array[StringName]:
-	return [] as Array[StringName]
-
-
-## 342 B3：[param dir] 这一章能不能选（无倾向总能选）
-func bias_allowed(chapter: ChapterDef, dir: StringName) -> bool:
-	if dir == MaterialBias.NONE:
-		return true
-	for o in bias_options(chapter):
-		if StringName(o["id"]) == dir:
-			return String(o["why"]) == ""
-	return false
 
 
 ## 342 B2：够格的剧情自动接上（进基地时调）。接上了存档
@@ -1697,7 +1637,7 @@ func save_settings() -> bool:
 func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse: Array[int] = [] as Array[int],
 		character: CharacterDef = null, layout: Array = [], difficulty: DifficultyDef = null, scale: StringName = &"", carry_value: int = 0,
 		spawn_id: int = -1, carry_funds: int = 0, preset_cost: int = 0, preset_ticket: StringName = &"", preset: LoadoutDef = null,
-		faith: StringName = &"", bias: StringName = &"") -> RunState:
+		faith: StringName = &"") -> RunState:
 	var refused := start_refusal(chapter, layout, preset)
 	if refused != "":
 		push_warning("GameFlow.begin：%s" % refused)
@@ -1746,9 +1686,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if ticket_used and (meta == null or meta.ticket_count(preset_ticket) <= 0):
 		return null
 	var cash := clampi(carry_funds, 0, (meta.funds - cost) if meta != null else 0)
-	# 作者 12-05：挑的那种材料点图上多出几处 —— 生成地图时就要知道（不在给的里面 = 无倾向）
-	var lean := bias if bias != MaterialBias.NONE and bias_offers(chapter, p_seed).has(bias) else MaterialBias.NONE
-	var state := RunState.start(chapter, p_seed, items, enemies, sets, kit, buff_defs, meta_buffs(), character, layout, difficulty, hunter_defs, scale, inputs, cash, lean)
+	var state := RunState.start(chapter, p_seed, items, enemies, sets, kit, buff_defs, meta_buffs(), character, layout, difficulty, hunter_defs, scale, inputs, cash)
 	if state == null:
 		return null
 	# 182：开局第三页挑好了出生点 —— 直接站上去（和章节的 auto_spawn 同一条路），新的一局不再进挑出生点阶段
@@ -1784,9 +1722,6 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		meta.discard_board()     # 搬空了的空棋盘（一键置入后留着显示的）一并丢
 	seen_loot.clear()     # 237：新的一局 uid 从 1 重排（RunState.start 清了计数器），上一局记的「亮过」不能算到这一局的东西头上
 	_adopt(state)
-	# 作者 11-28：材料倾向 = 玩家在这一局给的几种里挑的那一种（[param bias]；不在给的里面 = 无倾向）
-	if lean != MaterialBias.NONE:
-		state.set_material_bias(lean)
 	state.set_resource_pick(bias_open() and not tutorial_chapters().has(chapter))     # 456：倾向开了，资源点上自己选
 	state.choose_starting_faith(faith)     # 信仰重构 A：开局屏显式选的神（没选 = 不奉神；不按载入顺序猜）；377：万神院里选的
 	if state.selected_faith != &"" and Pantheon.arrived(meta):
@@ -2355,9 +2290,6 @@ func _reopen_entry() -> Dictionary:
 		return {"screen": Screen.EVENT, "node": here, "rest": true}     # 作者 10-22：「先回地图」的点，点节点 / 放大镜就再弹
 	if exit_here and not exit_closed:
 		return {"screen": Screen.EVENT, "node": here, "rest": true}     # 作者 11-21：没撤的撤离点，只要没关就能再打开
-	var safe := SafeModule.of(run)
-	if here != null and NodeEvents.effective_type(here) == &"safe" and safe != null and safe.is_open():
-		return {"screen": Screen.SAFE, "node": here}     # 092：站在没锁的保险箱上随时能再开
 	if ChestPlacer.waiting(here):
 		return {"screen": Screen.CHEST, "node": here}     # 154：没开锁的宝箱，站着随时能再开（404：精英留下的也算）
 	var altar := AltarModule.of(run)

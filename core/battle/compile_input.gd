@@ -21,6 +21,8 @@ var mods: Array[StatModifier] = []
 var rules: Array[AbilityRule] = []
 ## 施加到基线（食物护甲、`stat_mod(baseline)`）。第 9 步才算 `max_hp`，所以改基线生命不用再手工补账
 var baseline_mods: Array[StatModifier] = []
+## 458：带这些标签的道具不参战（玩家的食物吃了才算，带着不给属性；敌人不填）
+var skip_tags: Array[StringName] = []
 ## 按件（3.2）：按下标顺序施加
 var scoped: Array[ScopedMod] = []
 ## 信仰重构 C：按 uid 给某几件的修饰（大地的承托按摆放算出来，[ScopedMod] 按标签筛不出）：uid → Array[StatModifier]。第 7 步和按件修饰一起并

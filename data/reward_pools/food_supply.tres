@@ -26,8 +26,54 @@ deep_mult = 3.0
 hard_mult = 1.2
 min_depth = 0.3
 
+[sub_resource type="Resource" id="Resource_qdh1n"]
+script = ExtResource("1_7067r")
+item = &"vegetable_soup"
+weight = 3.0
+
+[sub_resource type="Resource" id="Resource_uynit"]
+script = ExtResource("1_7067r")
+item = &"dried_fruit"
+weight = 3.0
+
+[sub_resource type="Resource" id="Resource_gjwjq"]
+script = ExtResource("1_7067r")
+item = &"ale"
+weight = 2.0
+
+[sub_resource type="Resource" id="Resource_3apxd"]
+script = ExtResource("1_7067r")
+item = &"candied_fruit"
+weight = 1.5
+deep_mult = 2.0
+
+[sub_resource type="Resource" id="Resource_b1fwn"]
+script = ExtResource("1_7067r")
+item = &"mead"
+weight = 1.5
+deep_mult = 2.0
+
+[sub_resource type="Resource" id="Resource_52s86"]
+script = ExtResource("1_7067r")
+item = &"meat_stew"
+weight = 1.5
+deep_mult = 2.0
+
+[sub_resource type="Resource" id="Resource_2krs8"]
+script = ExtResource("1_7067r")
+item = &"fruit_wine"
+deep_mult = 3.0
+min_depth = 0.3
+
+[sub_resource type="Resource" id="Resource_3mgva"]
+script = ExtResource("1_7067r")
+item = &"strong_spirits"
+weight = 0.5
+deep_mult = 3.0
+min_depth = 0.5
+
 [resource]
 script = ExtResource("2_ncout")
 id = &"food_supply"
 display_name = "食物补给"
-entries = Array[ExtResource("1_7067r")]([SubResource("Resource_ldij5"), SubResource("Resource_4hoth"), SubResource("Resource_il6s8"), SubResource("Resource_pkn7a")])
+entries = Array[ExtResource("1_7067r")]([SubResource("Resource_ldij5"), SubResource("Resource_4hoth"), SubResource("Resource_il6s8"), SubResource("Resource_pkn7a"), SubResource("Resource_qdh1n"), SubResource("Resource_uynit"), SubResource("Resource_gjwjq"), SubResource("Resource_3apxd"), SubResource("Resource_b1fwn"), SubResource("Resource_52s86"), SubResource("Resource_2krs8"), SubResource("Resource_3mgva")])

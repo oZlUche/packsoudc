@@ -88,8 +88,6 @@ var economy: EconomyRules = null
 var difficulty: int = 0
 ## 事件方案 2026-11-11 §8.4：这一章的 id（主题奖励池按章节筛候选）；池本身第一次用时读盘（[method RewardPool.load_all]）
 var chapter_id: StringName = &""
-## 342 B3：这一局的材料倾向（[MaterialBias]，空 = 无倾向），开搜索会话时交给它
-var material_bias: StringName = &""
 ## 456：资源点上能不能自己选搜哪一种（[member RunState.resource_pick]）；不能 = 每次随机一种
 var resource_pick: bool = false
 var reward_pools: Dictionary = {}
@@ -222,13 +220,6 @@ func _proceed(node: MapNode, type: StringName) -> void:
 			_visited(node)
 		&"chest":
 			_arrive_chest(node)
-		&"safe":
-			# 092：没锁的保险箱不算用过 —— 空着走开再回来还能开；关上（里面有东西）就锁了、点灰了
-			if not hooks.safe_open():
-				_visited(node)
-				return
-			last_handled_id = node.id
-			safe_opened.emit(node)
 		_:
 			_visited(node)
 
@@ -1177,9 +1168,6 @@ func _open_search(node: MapNode, auto: bool = false) -> void:
 		session.search_floor = SearchSession.floor_for(node, rules.search, difficulty_def)     # 127
 		session.produce = node.produce     # 267 B
 		_apply_kind(session, node)     # 267 C
-		session.bias_tags = MaterialBias.tags_of(material_bias)     # 342 B3
-		session.bias_mult = MaterialBias.MULT
-		session.bias_extra = MaterialBias.NODE_EXTRA     # 作者 11-28
 		# 237：闭包里只拿会话的弱引用 —— 会话自己的信号回调 / encounter_builder 抓着自己就成了环，一局里每个搜索点的会话都放不掉
 		var wr: WeakRef = weakref(session)
 		var sr := rules.search

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/inventory/recipe_def.gd" id="1_28w8d"]
+
+[resource]
+script = ExtResource("1_28w8d")
+id = &"vegetable_soup"
+display_name = "野菜汤"
+display_names = {
+"en": "Wild Greens Soup"
+}
+inputs = Array[StringName]([&"wild_scallion", &"mint_bundle"])
+output = &"vegetable_soup"
+adjacent = true
+note = "薄荷叶束拖到野葱上：煮成野菜汤。"
+notes = {
+"en": "Drop the Mint onto the Wild Scallion: it simmers into Wild Greens Soup."
+}

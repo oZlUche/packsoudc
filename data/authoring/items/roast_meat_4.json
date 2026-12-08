@@ -1,0 +1,28 @@
+{
+  "id": "roast_meat_4",
+  "display_name": "御膳烤肉",
+  "display_names": {
+    "en": "Royal Roast"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 4,
+  "tags": [
+    "food",
+    "nature",
+    "no_random_source"
+  ],
+  "material": "flesh",
+  "combat": {
+    "base_stats": {
+      "max_hp": 120,
+      "max_stamina": 230
+    }
+  },
+  "eat_steps": 10
+}

@@ -7,10 +7,12 @@ class_name ResourceNodes
 extends RefCounted
 
 const KEY := "resource_kinds"
+## 种类的先后（选项、浮窗都按这个排）
+const ORDER: Array[String] = ["mine", "grove", "remains", "runes"]
 const PICK := "search_pick"
 
 
-## 开局：给图上每个材料点写能搜的种类（按 [constant MaterialBias.ORDER] 排）
+## 开局：给图上每个材料点写能搜的种类（按 [constant ORDER] 排）
 static func unify(graph: MapGraph, rules: NodeRules) -> void:
 	if graph == null or rules == null or rules.search_kinds.is_empty():
 		return
@@ -30,12 +32,12 @@ static func unify(graph: MapGraph, rules: NodeRules) -> void:
 		n.content[KEY] = ordered(want.keys())
 
 
-## 按 [constant MaterialBias.ORDER] 排好的种类 id
+## 按 [constant ORDER] 排好的种类 id
 static func ordered(kinds: Array) -> Array:
 	var out: Array = []
-	for k in MaterialBias.ORDER:
-		if k != MaterialBias.NONE and kinds.has(String(k)):
-			out.append(String(k))
+	for k in ORDER:
+		if kinds.has(k):
+			out.append(k)
 	for k in kinds:
 		if not out.has(String(k)):
 			out.append(String(k))

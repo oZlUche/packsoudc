@@ -765,6 +765,9 @@ func _adopt() -> void:
 	var buff_mod := BuffModule.of(_run)     # 101：一局里拿到的 buff 在模块里
 	if buff_mod != null:
 		buff_mod.buffs_changed.connect(_refresh_hud)
+	var food_mod := FoodModule.of(_run)     # 458：吃下 / 过期的食物，顶栏状态牌跟着刷
+	if food_mod != null:
+		food_mod.food_changed.connect(_refresh_hud)
 	# 082：技能按钮与信力
 	_run.skills.changed.connect(func():
 		_refresh_skills()
@@ -1554,6 +1557,8 @@ func show_level_pick() -> bool:
 	var panel := LevelPickPanel.new(lv)
 	_level_pick_panel = panel
 	frame.content.add_child(panel)
+	panel.tip = HoverTip.new()     # 作者 12-05：牌面关键词的说明窗，压在遮罩上（地图自己那扇在遮罩底下）
+	_level_pick.add_child(panel.tip)
 	panel.done.connect(func():
 		_level_pick_dismissed = 0
 		_drop_level_pick())
@@ -1756,6 +1761,14 @@ func begin_reveal(reveal: Dictionary) -> void:
 	_reveal = {"zoom0": zoom0, "pan0": center - _view.canvas_rect().get_center() * zoom0,
 		"r0": maxf(0.0, float(reveal.get("radius", 0.0))), "r1": far * 1.3 + MapPreview.SOFTNESS * 2.0, "center": center, "hole": hole}
 	_paper = _make_paper(hole)
+	var half: Vector2 = reveal.get("rect_half", Vector2.ZERO)
+	if half.x > 0.0 and half.y > 0.0 and float(_reveal["r0"]) > 0.0:
+		# 作者 12-05 (3)：矩形框的图 —— 洞从同一块圆角矩形起，按比例放大到短边也盖过全屏
+		var m := _paper.material as ShaderMaterial
+		m.set_shader_parameter(&"rect_half", half)
+		m.set_shader_parameter(&"rect_ref", _reveal["r0"])
+		m.set_shader_parameter(&"rect_corner", MapPreview.FRAME_CORNER)
+		_reveal["r1"] = float(_reveal["r0"]) * (far * 1.3 + MapPreview.SOFTNESS * 2.0) / minf(half.x, half.y)
 	var area := _view.get_parent()
 	area.add_child(_paper)
 	area.move_child(_paper, _view.get_index() + 1)
