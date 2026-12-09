@@ -156,6 +156,8 @@ static func frame_overlays(t: TestCase, root: Window) -> void:
 	flow.meta.briefing_seen.append(&"briefing_legion")     # 218 补充一：交代是叠层（开 / 关各一声），这里只验底屏换底屏
 	_fresh(audio)
 	t.check(setup.depart(), "出发")
+	t.check((audio.recent as Array).has(&"depart"), "出征号角响了（%s）" % [audio.recent])
+	t.check(ResourceLoader.exists(CueTable.ASSET_ROOT + "sfx/depart.ogg"), "号角文件在")
 	game.base().pick_spawn(flow.run.map.entry_ids[0])
 	t.eq(_window_cues(audio), [], "底屏换底屏（开局 → 地图）不响")
 	var steps := [

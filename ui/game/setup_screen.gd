@@ -1402,6 +1402,7 @@ func show_page(i: int) -> void:
 		_title.text = UiText.t(PAGE_TITLES[_page])
 	if _enter_btn != null:
 		_enter_btn.text = UiText.t("setup.depart") if _page == last_page() else UiText.t("menu.continue")
+		_enter_btn.set_meta(AudioHub.META_KEY, &"" if _page == last_page() else AudioHub.PRESS)     # 出征那一下由号角接管，按钮不再叠点击声
 	if _back_btn != null:
 		_back_btn.tooltip_text = UiText.t("setup.back")     # 264 §五（作者 10-29 16:20）：三页都是「返回」，第一页回基地；作者 12-06 R1：键上只画左三角，字进悬浮窗
 	TextFit.shrink_button(_enter_btn)     # 255 补充一：右下定宽（英文缩字），不往左伸到角色卡上
@@ -2428,10 +2429,12 @@ func _set_status(text: String) -> void:
 func depart() -> bool:
 	var why := can_depart()
 	if why != "":
+		AudioHub.play(AudioHub.PRESS)     # 出征键不带点击声（号角接管）；走不了 / 先看简报时补回点击声
 		warn(why)
 		return false
 	var brief := flow.departure_briefing(chapter())
 	if brief != null:
+		AudioHub.play(AudioHub.PRESS)
 		flow.show_briefing(brief, func(): _go_now())
 		return true
 	return _go_now()
@@ -2452,6 +2455,7 @@ func _go_now() -> bool:
 	if run == null:
 		warn(UiText.t("setup.no_map") % (c.map_source.last_error if c.map_source != null else UiText.t("setup.no_map_source")))
 		return false
+	AudioHub.play(&"depart")     # 作者 12-09：出征号角（直号起头、大弯号应和）
 	flow.next_run_seed = -1     # 180：调试台指定的种子只管一局
 	_remember_last(c)
 	# 090：进了游戏，留在地上的就没了（带回来的棋盘 begin 里已经清掉）
