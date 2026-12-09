@@ -81,6 +81,8 @@ func open(payload: Dictionary) -> void:
 	_build()
 	_adopt()
 	notice_layer().set_top(notice_top())     # 235：上一屏留下的告示卷（开局屏的「先挑出生点」）也让开日晷
+	if payload.get("depart", false):
+		AudioHub.play(&"depart")     # 作者 12-09：出征号角是这件事的声，不是按钮声 —— 新开一局进图时和入局转场 / 淡入一起起
 	var reveal: Dictionary = payload.get("reveal", {})
 	if reveal_allowed(reveal):
 		begin_reveal(reveal)     # 180：规则卡、教程等转场完再放

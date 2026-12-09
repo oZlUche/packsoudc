@@ -1747,7 +1747,10 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	meal_menu = ""
 	var reveal := map_reveal
 	map_reveal = {}
-	_go(Screen.MAP, {"reveal": reveal} if not reveal.is_empty() else {})
+	var to_map := {"depart": true}     # 作者 12-09：开局进图 = 出征，地图屏放号角
+	if not reveal.is_empty():
+		to_map["reveal"] = reveal
+	_go(Screen.MAP, to_map)
 	return state
 
 
