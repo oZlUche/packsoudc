@@ -129,6 +129,56 @@ EOMM 论文（Chen 等，WWW 2017，用的是 EA 的对战数据）研究了玩�
 
 **推断**：搜打撤里「失败」= 丢东西，比单纯肉鸽的「重来」多了一层损失。新人流失点集中在「**带进去的东西丢了，又说不清怎么死的**」。
 
+## 补充一：搜打撤怎么处理「死后重进一局」（作者 12-09 追问）
+
+> 作者：「从肉鸽的角度讲加速重开的流程，减轻失败的挫折感和仪式感是一个重点。那么搜打撤游戏呢？」
+
+搜打撤里，死一次有两份代价：**丢东西**（带进去的和捡到的）和**重进的麻烦**（结算、重新配装、排队加载）。看了塔科夫、Arc Raiders、Marathon、Hunt: Showdown、Dark and Darker、三角洲行动，各家的做法可以归成五类。
+
+### 1. 留一点死了也不丢的东西（保底）
+
+- **三角洲行动**：放进安全箱的东西阵亡后百分之百保留，但安全箱格子有限，武器和护甲这类大件放不进去。测评把这条概括为搜打撤的核心：带进局的装备不安全，只有进了安全箱才稳。[S12 掉落规则](https://www.dailiantong.com/news/content_435851.html)、[腾讯新闻测评](https://view.inews.qq.com/a/20250930A07E5W00)
+- **塔科夫**：除了安全箱，还有**保险**：投保的装备没被别人捡走，过 12～36 小时会还回来。[Steam 问答](https://steamcommunity.com/app/3932890/discussions/1/686363730790038705/)
+- **Hunt: Showdown**：过了新手段位后，角色死了就永久死亡、身上全丢；但「血脉」经验和已解锁的武器都保留，新猎人很便宜，好好撤离两次就能练满。[MeinMMO](https://mein-mmo.de/en/hunt-showdown-what-happens-when-you-die,850013)
+
+### 2. 一条零成本的路，但要付出别的代价（取舍）
+
+| 游戏 | 零成本出发 | 换来的代价 |
+|---|---|---|
+| 塔科夫 | Scav：系统给一套随机装备 | 有冷却；不能做主线任务，不涨主角经验 |
+| Arc Raiders | 免费配装：随机基础武器、轻护盾 | **没有安全口袋**，背包更小；撤离成功后可以拿免费增强件换一件更好的 |
+| Marathon | 赞助配装（每天轮换）；Rook 角色 | 全是基础装备；Rook 只能单排，而且**总是中途才入场** |
+| Dark and Darker | 侍从商人送的基础装备，死了也一直有 | 只有普通品质，要靠商人好感慢慢扩充 |
+
+出处：[Arc Raiders 免费配装（PC Gamer）](https://www.pcgamer.com/games/third-person-shooter/arc-raiders-free-loadout)、[Marathon 免费配装的限制（PC Gamer）](https://www.pcgamer.com/games/fps/marathons-free-loadout-option-will-have-limitations-that-some-arc-raiders-fans-keep-asking-embark-for)、[Dark and Darker 侍从（Steam 讨论）](https://steamcommunity.com/app/2016590/discussions/0/4344366233047590472)、[塔科夫 Scav 说明](https://estnn.com/escape-from-tarkov-scav)
+
+**推断**：每一家都给了零成本的路，也都在这条路上加了一个痛点。这正是作者的【取舍】原则：不靠封顶，而是让别的地方疼。
+
+### 3. 把新人和老手分开
+
+- **Marathon**（2026-04 更新）：新手图在 12 级之前只能单排，碰到其他玩家的频率也调低了。Kotaku 的评价是：新人也许能在气到退游之前先尝到搜刮的乐趣。之后又试了一种只准带免费配装进的专门图，让大家装备差不多。[Kotaku](https://kotaku.com/marathons-biggest-update-yet-tries-to-make-it-less-mean-2000687520)
+- **Hunt**：永久死亡只在过了新手段位后才开启。
+- **三角洲行动**：攻略普遍建议新人先去不掉装备的「全面战场」练枪，再进搜打撤模式。[知乎攻略](https://zhuanlan.zhihu.com/p/2061241358283706408)
+
+### 4. 缩短重进的流程（减少仪式感）
+
+- **Arc Raiders 设计负责人 Virgil Watkins（2026-01）**：工作室「非常清楚」玩家嫌两局之间整理配装太麻烦；他自己也常常懒得配，直接拿免费配装进图。他说匹配已经尽量做快了，下一步是「**让你更快走完局外的界面**……有些时候摩擦是好的，花时间是好的，逼你专注是好的；**翻一堆菜单不是**」。他设想的存档配装是：按你选的配装尽量从仓库凑齐，缺什么就告诉你缺什么。[PC Gamer](https://www.pcgamer.com/games/action/arc-raiders-lead-admits-putting-together-new-loadouts-is-a-pain-when-you-want-to-just-get-in-there-and-do-stuff-says-the-game-got-a-lot-right-but-looking-through-a-bunch-of-menus-isnt-necessarily-it/)
+- **塔科夫** 0.13.5 加了配装预设（最多 50 套）；而某次赛季重置后进图加载从 7 分钟涨到 15 分钟，玩家抱怨很多。[配装预设（TechRadar）](https://www.techradar.com/gaming/escape-from-tarkov-launches-135-patch-with-streets-expansion-and-wipe)、[加载时间（TechRadar）](https://www.techradar.com/gaming/pc-gaming/escape-from-tarkov-players-complain-of-long-loading-times-after-recent-wipe)
+
+### 5. 争议：保护太多也会伤到游戏
+
+- Arc Raiders 的老玩家抱怨，免费配装几乎让人不用担心丢装备，把风险拿掉了。Embark 已经在部分地图条件下试着关掉免费配装。[OpenCritic 转 GameRant](https://opencritic.com/news/33083/arc-raiders-update-makes-long-awaited-change-to-free-loadouts)
+- Hunt 的评测说，有人怕死怕到干脆不去打，人人求稳，对局变得又长又无聊；一位新人在 Steam 说「怕丢进度让我不想玩」，另一位回复「所有的刺激都来自怕丢猎人」。（同上 MeinMMO；Steam 讨论见搜索结果，未能逐帖核对原文）
+- Dark and Darker 的玩家说，很多人舍不得把贵重装备带进普通局，希望有不丢装备的模式。[Steam 讨论](https://steamcommunity.com/app/2016590/discussions/0/6765052826995717497)
+- Arc Raiders 三个半月在线人数掉了约 80%，Forbes 认为主要原因是赛季重置清空进度，以及死在外挂手里白丢东西，而不是丢装备这条规则本身。（见上文）
+
+### 搜打撤的结论（推断）
+
+1. 丢东西是这类游戏乐趣的来源，大家都没取消，只是加了**保底**（一小块不丢的格子、保险）和**零成本的路**（换一个痛点）。
+2. 新人的保护靠**分开**（新手图、新手段位），不靠给所有人降难度。
+3. 跟肉鸽一样，**重进越快越好**，而且现在的重点已经从匹配速度转到了**局外界面**：配装、整理、卖东西。
+4. 真正让人退游的，是死得不明不白（外挂、看不见的人）和长期积累被清空（赛季重置），不是单局丢装备。
+
 ## 三、什么样的失败不挫败（综合）
 
 | 条件 | 失败不挫败 | 失败劝退 | 依据 |
@@ -159,6 +209,12 @@ EOMM 论文（Chen 等，WWW 2017，用的是 EA 的对战数据）研究了玩�
 8. **难度的「门」留给进阶。** 466 的契约式进阶难度已经把「更难」交给玩家自己选，方向正确。基础难度应当做到「靠理解和运气，第一次就有可能撤离」（FTL 式），把「必须很懂才能过」放在契约里。
 
 9. **死后重开的前几步不能变成重复劳动。**（Reddit 补充）前几步要短，开局就给有分量的路线选择，熟练后能快速走完。这与【减负】一致，比如已经很熟的前期节点能一键快速结算。具体做不做、怎么做，另起报告。
+
+以下三条来自补充一（搜打撤），同样只是方向：
+
+10. **按上次的配装一键出发。** 照 Arc Raiders 设计负责人的思路：记住上一次的配装，出发前自动从仓库凑齐，缺的那几格标出来。重开最费事的就是重新配装，这是最直接的【减负】。
+11. **一条零成本的出发方式，配一个痛点。** 比如系统给一套随机的基础装备（【随机】），代价是这一局的某种收益更低或某个格子不可用，具体是什么按【取舍】另定。这样死光了的玩家永远能马上再进一局，不会因为仓库空了而卡住。本项目目前死亡就是全部丢失（见架构文档开头），所以这条比肉鸽更重要。
+12. **新人的保护用「分开」，不用「降难度」。** 头几局用专门的新手地图或新手段（短、敌人少、没有猎手），而不是改主线数值。这条跟建议 3、9 可以合在一起做。
 
 如果作者认可方向，建议先做 2、7（成本最低、证据最强），再根据试玩数据决定 3、4、6，最后考虑 5。
 
