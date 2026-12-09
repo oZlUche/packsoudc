@@ -49,6 +49,26 @@ static func frame_book(t: TestCase, root: Window) -> void:
 		t.check(screen.art_missing() or (not printed.is_empty() and (printed[0] as TextureRect).material is ShaderMaterial), "433 有图就印在纸上（正片叠底）")
 		t.eq(screen.art_missing(), EventImage.load_texture(EventArt.file_for(screen._def.id)) == null, "占位与否跟着画面键的图在不在")
 	t.check(frame.title() != "", "有标题")
+	# 433（作者 12-09 改回书页）：书脊居中；翻页用的纸面与书脊是面板坐标换到全局
+	t.eq(float(meta["spine_x"]), float(ir[0]) + float(ir[2]) + 10.0, "书脊在插图右边 10")
+	t.eq(float(meta["spine_x"]) * 2.0, float((meta["page_rect"] as Array)[2]), "书脊在纸面正中")
+	var pr: Array = meta["page_rect"]
+	t.eq(screen.book_rect(), Rect2(frame.global_position + Vector2(pr[0], pr[1]), Vector2(pr[2], pr[3])), "纸面 = 面板 + page_rect")
+	t.eq(screen.book_spine(), frame.global_position.x + float(meta["spine_x"]), "书脊 = 面板 + spine_x")
+	# 翻页层：开翻、走到一半、走完都画得出来；走完自己撤
+	var img := Image.create(16, 10, false, Image.FORMAT_RGBA8)
+	var leaf := PageTurn.new()
+	root.add_child(leaf)
+	leaf.start(img, screen.book_rect(), screen.book_spine())
+	for p in [0.0, 0.25, 0.5, 0.75, 1.0]:
+		leaf.set_progress(p)
+		t.eq(leaf.progress, p, "翻到 %.2f" % p)
+	t.eq(leaf.mouse_filter, Control.MOUSE_FILTER_STOP, "翻的时候点不穿")
+	var done := [false]
+	leaf.finished.connect(func() -> void: done[0] = true)
+	leaf._process(PageTurn.SEC + 0.01)
+	t.check(done[0] and leaf.is_queued_for_deletion(), "翻完发 finished 并撤掉")
+	t.check(PageTurn.SEC <= 0.6, "一倍速单步不过 0.6 s")
 	screen.free()
 	Support.cleanup(PREFIX)
 

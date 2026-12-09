@@ -178,8 +178,8 @@ func _book_page(panel: Container, image_path: String, title: String, body: Strin
 	page.custom_minimum_size = PANEL_SIZE
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(page)
-	var ir := _rect(meta.get("image_rect", [14, 44, 640, 672]))
-	var tr_ := _rect(meta.get("text_rect", [704, 44, 560, 672]))
+	var ir := _rect(meta.get("image_rect", [10, 44, 640, 672]))
+	var tr_ := _rect(meta.get("text_rect", [690, 44, 600, 672]))
 	var has_art := EventImage.load_texture(image_path) != null
 	var image := EventImage.area(image_path if has_art else "", "", ir.size, 22, 12, "", 6, true)     # 226 批二：缺图不写占位标题
 	image.name = "Image"
@@ -220,6 +220,18 @@ func _book_page(panel: Container, image_path: String, title: String, body: Strin
 	options.name = "Options"
 	col.add_child(options)
 	return options
+
+
+## 433（作者 12-09）：翻页用 —— 书的纸面（`page_rect`）与书脊（`spine_x`）从面板坐标换到全局坐标（面板 = 框的左上角）；没有框返回空
+func book_rect() -> Rect2:
+	if overlay_frame() == null:
+		return Rect2()
+	var r := _rect(OverlayFrame.book_meta().get("page_rect", [0, 10, 1320, 762]))
+	return Rect2(overlay_frame().global_position + r.position, r.size)
+
+
+func book_spine() -> float:
+	return overlay_frame().global_position.x + float(OverlayFrame.book_meta().get("spine_x", 660)) if overlay_frame() != null else 0.0
 
 
 ## 433：左页还没画插图（画的是占位）—— 测试读

@@ -1,0 +1,36 @@
+{
+ "size": [
+  1400,
+  874
+ ],
+ "tone": "light",
+ "panel_size": [
+  1320,
+  760
+ ],
+ "panel_at": [
+  40,
+  34
+ ],
+ "image_rect": [
+  10,
+  44,
+  640,
+  672
+ ],
+ "text_rect": [
+  690,
+  44,
+  600,
+  672
+ ],
+ "title_h": 52,
+ "note": "433（作者 12-09 改回书页）：事件屏是一本平摊的厚书（不弯），书脊在面板 x 660 正中。图不拉伸：图的左上角放在面板左上角往外 (-40, -34)。image_rect / text_rect 是面板坐标：左页印插图（正片叠底、四边淡进纸里），右页顶上 title_h 高写标题（serif_bold 26 墨色居中），花饰线在它下面，正文从 title_h + 22 开始。纸是浅底（tone light），字用墨色。翻到下一页（选项 → 结果）时播翻页动画（ui/widgets/page_turn.gd）。现在这张是 Claude 的粗样（/mnt/project-files/ui-replace/gen_book.py），正式材质由 GPT 画。",
+ "spine_x": 660,
+ "page_rect": [
+  0,
+  10,
+  1320,
+  762
+ ]
+}
