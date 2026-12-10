@@ -322,6 +322,35 @@ static func run_backgrounds(t: TestCase) -> void:
 		t.check(def != null and def.chest_skin == by_chapter[ch], "%s 的宝箱用 %s" % [ch, by_chapter[ch]])
 
 
+## 438：五张地图共用一套六档宝箱立绘（作者 12-05：背景按地图、宝箱按稀有度）；每张 800×640、半尺寸显示，锁孔在 (400, 400)
+static func run_chest_art(t: TestCase) -> void:
+	t.begin("438 宝箱立绘：五套皮肤都指到同一套六档闭箱 / 开箱图，图都在、800×640，锁孔 (400, 400)，显示一半大")
+	var first: ChestSkinDef = null
+	for id in [&"ruins", &"imperial_camp", &"cursed_depths", &"north_woods", &"clockwork"]:
+		var skin := ContentPaths.load_asset("chest_skins", String(id)) as ChestSkinDef
+		if skin == null:
+			t.check(false, "皮肤 %s" % id)
+			continue
+		t.eq(skin.closed.size(), 6, "%s：六张闭箱" % id)
+		t.eq(skin.open.size(), 6, "%s：六张开箱" % id)
+		t.eq(skin.lock_offset, Vector2(400, 400), "%s：锁孔" % id)
+		if first == null:
+			first = skin
+		else:
+			t.check(skin.closed == first.closed and skin.open == first.open, "%s 和 %s 用同一套" % [id, first.id])
+	if first == null:
+		return
+	var paths: Dictionary = {}
+	for r in 6:
+		for path in [first.closed_for(r), first.open_for(r)]:
+			var tex := EventImage.load_texture(path)
+			t.check(tex != null and tex.get_size() == Vector2(800, 640), "%s 在、800×640" % path)
+			paths[path] = true
+	t.eq(paths.size(), 12, "六档各不相同")
+	var screen = load("res://ui/game/chest_screen.gd")
+	t.eq(screen.ART_SCALE, 0.5, "按一半大显示")
+
+
 static func frame_chest_on_ground(t: TestCase, root: Window) -> void:
 	t.begin("宝箱 · 背景：箱底落在背景图的落地线上（cover 铺，换窗口大小跟着挪）；浅图上的字是墨色")
 	var c = NodeScreens._content()

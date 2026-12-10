@@ -13,6 +13,16 @@ extends GameScreen
 const OPEN_PAUSE_SECONDS := 0.45
 ## 没有闭箱图时占位宝箱的大小
 const PLACEHOLDER_SIZE := Vector2(280, 220)
+## 438：宝箱立绘按 2 倍画（800×640），显示一半；皮肤里的锁孔坐标也按原图像素写
+const ART_SCALE := 0.5
+## 438：进度环和悬浮窗钉住线同一套画法：暗底一整圈 + 走过的那段暗边、米白亮芯 + 线头光点
+const RING_TRACK := Color(0.05, 0.03, 0.02, 0.45)
+const RING_HALO := Color(0.08, 0.05, 0.03, 0.85)
+const RING_CORE := Color("fff2c8")
+const RING_GLOW := Color(1.0, 0.85, 0.45, 0.35)
+## 438：开箱那一下箱子先放大一点再落回（秒、放大多少）
+const OPEN_POP_SECONDS := 0.16
+const OPEN_POP_SCALE := 0.05
 ## 宝箱图里「落地」那条线在图高的几成（占位宝箱地上影子的中心）：对着背景图的 `chest_foot_y` 摆
 const FOOT_SHARE := 0.9
 ## 一进来告示卷轴说的那句（226 批二：箱子上下两行字删了，环形进度 + 抖动够说明；221 F1：用时按当前语言取）
@@ -88,7 +98,7 @@ func open(payload: Dictionary) -> void:
 	# 226 批二：「稀有宝箱」标题（箱子按稀有度换图换色）与「点击宝箱开锁 / 尝试开锁」那行字删了；进来时告示卷轴说一次
 	view = ChestView.new()
 	view.screen = self
-	view.custom_minimum_size = _closed_tex.get_size() if _closed_tex != null else PLACEHOLDER_SIZE
+	view.custom_minimum_size = _closed_tex.get_size() * ART_SCALE if _closed_tex != null else PLACEHOLDER_SIZE
 	center.add_child(view)
 
 	_close_corner(UiText.t("chest.back_tip"), leave)     # 作者 12-05：右上角 ×（不抢焦点：确认键是开锁键），左下的「回地图」删了
@@ -239,7 +249,7 @@ class ChestView extends Control:
 	func lock_point() -> Vector2:
 		var s: ChestSkinDef = screen.skin
 		if screen._closed_tex != null and s != null and s.lock_offset != Vector2.ZERO:
-			return s.lock_offset
+			return s.lock_offset * screen.ART_SCALE
 		return Vector2(size.x * 0.5, size.y * 0.58)
 
 	func _gui_input(event: InputEvent) -> void:
@@ -259,6 +269,9 @@ class ChestView extends Control:
 			# 「尝试开锁」占位：箱子轻轻抖
 			var t := Time.get_ticks_msec() / 1000.0
 			shake = Vector2(sin(t * 38.0), cos(t * 31.0)) * 1.6
+		var art: Texture2D = screen._open_tex if opened else screen._closed_tex
+		if art != null and (not opened or screen._open_strip.is_empty()):
+			_draw_shadow()     # 438：立绘不带地上影子，影子程序画（不跟着抖）
 		draw_set_transform(shake)
 		if opened:
 			_draw_opened()
@@ -282,7 +295,19 @@ class ChestView extends Control:
 					# 「开锁」占位：锁孔里一根拨片来回转
 					var a := sin(Time.get_ticks_msec() / 1000.0 * 9.0) * 0.6 - PI * 0.5
 					draw_line(lock, lock + Vector2.from_angle(a) * 18.0, Color("e8e2d0"), 2.0)
-			UiDraw.ring(self, lock, s.ring_radius, hold.progress, Color(0, 0, 0, 0.55), Color("ffd23f"), s.ring_width, s.ring_width + 2.0, 64)
+			_draw_ring(lock, s.ring_radius, s.ring_width, hold.progress)
+
+	## 438：开锁进度环（和悬浮窗钉住线同一套：任何背景、任何箱子上都看得清）
+	func _draw_ring(at: Vector2, radius: float, width: float, progress: float) -> void:
+		draw_arc(at, radius, 0.0, TAU, 64, RING_TRACK, width + 4.0, true)
+		if progress <= 0.0:
+			return
+		var end := -PI * 0.5 + TAU * clampf(progress, 0.0, 1.0)
+		draw_arc(at, radius, -PI * 0.5, end, 64, RING_HALO, width + 4.0, true)
+		draw_arc(at, radius, -PI * 0.5, end, 64, RING_CORE, width, true)
+		var head := at + Vector2.from_angle(end) * radius
+		draw_circle(head, width * 2.4, RING_GLOW)
+		draw_circle(head, width * 1.3, RING_CORE)
 
 	func _draw_centered(tex: Texture2D, at: Vector2) -> void:
 		if tex != null:
@@ -325,7 +350,12 @@ class ChestView extends Control:
 			draw_texture_rect(strip.frame(), chest_rect(), false)
 			return
 		if screen._open_tex != null:
+			# 438：先放大一点再落回，以箱底中点为准（落地线不动）
+			var k := clampf(1.0 - screen._open_time / OPEN_POP_SECONDS, 0.0, 1.0)
+			var foot := Vector2(size.x * 0.5, size.y * FOOT_SHARE)
+			draw_set_transform(foot * (-OPEN_POP_SCALE * k), 0.0, Vector2.ONE * (1.0 + OPEN_POP_SCALE * k))
 			draw_texture_rect(screen._open_tex, chest_rect(), false)
+			draw_set_transform(Vector2.ZERO)
 			return
 		var r: int = screen.rarity
 		var trim: Color = ItemPainter.RARITY_COLORS[r]
