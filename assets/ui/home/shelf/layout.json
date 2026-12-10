@@ -99,8 +99,15 @@
     400,
     400
    ],
-   "key": "",
-   "still_life": "backpack"
+   "key": "encyclopedia",
+   "file": "encyclopedia",
+   "note": "作者 2026-12-10「把百科加到书架里」：原旧背包静物格改成百科，点开 = 百科（同系统菜单那本）；图是占位（裁自 codex_t4 左边那摞），等美术出正式图",
+   "opens": "encyclopedia",
+   "tag_center": [
+    654.0,
+    913
+   ],
+   "tag_sample": "百科"
   },
   {
    "rect": [
@@ -113,7 +120,7 @@
    "still_life": "lamp"
   }
  ],
- "cell_button": "前四格整格是按钮（rect），点开各自的窗（1100 × 820）；第五格旧背包、第六格油灯两件静物，都不可点、不亮",
+ "cell_button": "前五格整格是按钮（rect）：前四格点开各自的窗（1100 × 820），第五格百科点开百科；第六格油灯静物，不可点、不亮",
  "objects": {
   "size": [
    400,
