@@ -451,7 +451,6 @@ static func _corpse_on_bags(
 	for id in bags:
 		remaining.erase(id)
 	var board := GridInventory.new(size, 0, true)
-	board.loose_cells = true     # 12-10：空格也能放 —— 包上的东西挪到空格，包就能单独拿走
 	# 包先按原位（同名的包一个原位只给一个）
 	for e in entries:
 		var id := StringName(String((e as Dictionary).get("id", "")))
@@ -486,4 +485,6 @@ static func _corpse_on_bags(
 			continue
 		if not board.try_add(ItemInstance.create(def, 0), true):
 			return null     # 摆不下：走自由容器的老路（会加高）
+	# 12-10：摆完再开「空格也能放」—— 掉的东西照旧都摆在包上；之后玩家把包上的东西挪到空格，包就能单独拿走
+	board.loose_cells = true
 	return board
