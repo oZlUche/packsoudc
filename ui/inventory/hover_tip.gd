@@ -31,9 +31,15 @@ const TERM_SEC := 0.25
 const RECIPE_BRIDGE_PX := 16.0
 const AWAY_SEC := 0.4
 const MAX_DEPTH := 3
-## 钉住进度线：2 px 黄铜色
-const RING_WIDTH := 2.0
-const RING_COLOR := Color("d4a84f")
+## 钉住进度线（作者 12-05 选 A：2 px 黄铜线压在铜框、金框上看不出）：米白亮芯 + 外面一圈暗边 + 线头一个光点
+const RING_WIDTH := 3.5
+const RING_COLOR := Color("fff2c8")
+const RING_HALO_WIDTH := 8.0
+const RING_HALO_COLOR := Color(0.08, 0.05, 0.03, 0.8)
+const RING_HEAD_RADIUS := 5.0
+const RING_HEAD_COLOR := Color("fffbe8")
+const RING_GLOW_RADIUS := 9.0
+const RING_GLOW_COLOR := Color(1.0, 0.85, 0.45, 0.35)
 ## 464（作者 12-06）：外框那圈之外，窗里一角再画一个白底小环，同一份钉住进度。半径 / 环宽 / 圆心离窗边多远
 const DIAL_R := 11.0
 const DIAL_WIDTH := 3.5
@@ -45,14 +51,11 @@ const DIAL_TRACK := Color(0.1, 0.08, 0.06, 0.55)
 const DIAL_EDGE := Color("2a1e12")
 ## 小环放哪个角：0 左上 / 1 右上 / 2 右下 / 3 左下。作者 12-06 选 A 左上；探针 `tools/probe_pin_dial.gd` 改它出样品
 static var dial_corner := 0
-## 265 收藏丝带（UI替换美术 final2，作者 17:20 定稿；设计像素、窗坐标）：铜杆 44 × 10 在 (宽 − 58, −3)；丝带宽 30、中线 宽 − 36、从 y 2 往下；
+## 收藏丝带以铭牌下缘为纵向原点，旗面与点击区共用边框挂点。
 ## 放下的长度：没收藏 15、停上去 19、收藏了 46（拉下时过头到 50 弹回）；金星 22，中心在丝带底往上 21；名字行右边让 48
-const FAV_ROD := Vector2(44, 10)
-const FAV_ROD_RIGHT := 58.0
-const FAV_ROD_Y := -3.0
+const FAV_HIT_WIDTH := 44.0
+const FAV_HIT_RIGHT := 68.0
 const FAV_W := 30.0
-const FAV_CX := 36.0
-const FAV_TOP := 2.0
 const FAV_RIBBON_LEN := 50.0
 const FAV_LEN_OFF := 15.0
 const FAV_LEN_HOVER := 19.0
@@ -74,6 +77,8 @@ static var open_codex: Callable = Callable()
 ## 一扇悬浮窗（主窗或子窗）：头 / 分隔线 / 正文 / 虚线 / 脚注（只写文字时只有正文），外框上画钉住进度与钉子
 class TipWindow extends PanelContainer:
 	var depth := 0
+	var nameplate: RichTextLabel
+	var title_inset: MarginContainer
 	var head: RichTextLabel
 	var sep: ColorRect
 	var body: RichTextLabel
@@ -81,6 +86,18 @@ class TipWindow extends PanelContainer:
 	var fight_dash: HBoxContainer
 	var fight_title: RichTextLabel
 	var fight_body: RichTextLabel
+	var honor_box: PanelContainer
+	var honor_icon: RichTextLabel
+	var honor_heading: RichTextLabel
+	var honor_progress: ProgressBar
+	var honor_remaining: RichTextLabel
+	var honor_route := ""
+	var plain_body := ""
+	var pinned_fight: Callable
+	var header_tags: RichTextLabel
+	var headline: RichTextLabel
+	var source_dash: HBoxContainer
+	var source_body: RichTextLabel
 	var head_row: HBoxContainer
 	## 作者 11-27（71）：食材的「下锅」小节 —— 和赐福小节同样的带字虚线 + 两列行，在正文前面；没有就藏
 	var pot_dash: HBoxContainer
@@ -90,6 +107,9 @@ class TipWindow extends PanelContainer:
 	var faith_dash: HBoxContainer
 	var faith_title: RichTextLabel
 	var faith_body: RichTextLabel
+	var recipe_dash: HBoxContainer
+	var recipe_title: RichTextLabel
+	var recipe_body: RichTextLabel
 	var foot_sep: Control
 	var foot_row: HBoxContainer
 	var foot: RichTextLabel
@@ -115,6 +135,8 @@ class TipWindow extends PanelContainer:
 	var origin_term := ""
 	var item_mode := false
 	var frame_rarity := -1
+	var painting := Node2D.new()
+	var ground_material := ShaderMaterial.new()
 	## 286：正文里有配方词 / 道具词（「可拼为」那一行）—— 没钉住时鼠标从源挪进窗里不收、接着走钉住进度
 	var has_recipe := false
 	## 265：右上角收藏丝带 —— -1 = 不画（不是道具窗 / 没有局外状态），0 = 没收藏，1 = 收藏了（[method set_fav]）
@@ -133,18 +155,45 @@ class TipWindow extends PanelContainer:
 		# 185：皮革窗是深底，挂亮字 —— 嵌在浅石板（战斗屏）里也不继承墨字（名牌同款）
 		theme = UiTheme.bright_text_theme()
 		full_width = width
-		for art in ["tip/fav_ribbon", "tip/fav_rod", "tip/fav_star"]:
+		ground_material.shader = preload("res://ui/inventory/inscription_ground.gdshader")
+		ground_material.set_shader_parameter("interiors", preload("res://assets/ui/tip/inscriptions/interiors.png"))
+		ground_material.set_shader_parameter("marks", preload("res://assets/ui/tip/category_marks.webp"))
+		painting.material = ground_material
+		painting.show_behind_parent = true
+		add_child(painting)
+		painting.draw.connect(_paint_frame)
+		resized.connect(painting.queue_redraw)
+		for art in ["tip/fav_ribbon", "tip/fav_star"]:
 			UiTheme.art_cached(art)     # 先读好：兼容渲染器下第一次在 `_draw` 里才读的贴图会画成白块
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		visible = false
 		col = UiTheme.vbox(6)
 		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(col)
+		title_inset = MarginContainer.new()
+		title_inset.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		title_inset.theme_type_variation = UiTheme.MARGIN_TIP_TITLE
+		title_inset.custom_minimum_size.y = frame.MIN_HEADER_HEIGHT
+		col.add_child(title_inset)
+		nameplate = _rich(0)
+		title_inset.add_child(nameplate)
+		title_inset.hide()
+		nameplate.resized.connect(queue_redraw)
 		head_row = UiTheme.hbox(10)
 		head_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(head_row)
+		var metadata := UiTheme.vbox(0)
+		metadata.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head_row.add_child(metadata)
 		head = _rich(width)
-		head_row.add_child(head)
+		head.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		metadata.add_child(head)
+		header_tags = _rich(0)
+		metadata.add_child(header_tags)
+		headline = _rich(0)
+		headline.autowrap_mode = TextServer.AUTOWRAP_OFF
+		headline.size_flags_horizontal = Control.SIZE_SHRINK_END
+		head_row.add_child(headline)
 		sep = ColorRect.new()
 		sep.color = UiPalette.LINE.lightened(0.3)     # 170：分隔线比底色提亮一档
 		sep.custom_minimum_size = Vector2(width, 1)
@@ -160,6 +209,30 @@ class TipWindow extends PanelContainer:
 		col.add_child(pot_dash)
 		pot_body = _rich(width)
 		col.add_child(pot_body)
+		honor_box = PanelContainer.new()
+		honor_box.theme_type_variation = UiTheme.PANEL_HONOR
+		col.add_child(honor_box)
+		var honor_row := UiTheme.hbox(6)
+		honor_box.add_child(honor_row)
+		honor_icon = _rich(HoverTip.scaled(66))
+		honor_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		honor_row.add_child(honor_icon)
+		var progress_column := UiTheme.vbox(3)
+		progress_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		progress_column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		honor_row.add_child(progress_column)
+		honor_heading = _rich(0)
+		progress_column.add_child(honor_heading)
+		honor_progress = ProgressBar.new()
+		honor_progress.show_percentage = false
+		honor_progress.max_value = 1.0
+		honor_progress.step = 0.001
+		honor_progress.custom_minimum_size.y = 5
+		honor_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		honor_progress.theme_type_variation = UiTheme.BAR_HONOR
+		progress_column.add_child(honor_progress)
+		honor_remaining = _rich(0)
+		progress_column.add_child(honor_remaining)
 		body = _rich(width)
 		col.add_child(body)
 		faith_dash = titled_dash(width)
@@ -167,6 +240,16 @@ class TipWindow extends PanelContainer:
 		col.add_child(faith_dash)
 		faith_body = _rich(width)
 		col.add_child(faith_body)
+		recipe_dash = titled_dash(width)
+		recipe_title = recipe_dash.get_child(1) as RichTextLabel
+		col.add_child(recipe_dash)
+		recipe_body = _rich(width)
+		col.add_child(recipe_body)
+		source_dash = titled_dash(width)
+
+		col.add_child(source_dash)
+		source_body = _rich(width)
+		col.add_child(source_body)
 		_hide_faith()
 		foot_sep = dashed(width)
 		col.add_child(foot_sep)
@@ -187,12 +270,12 @@ class TipWindow extends PanelContainer:
 		col.add_child(actions_box)
 
 	## 一条虚线（脚注上面那条；188 信仰窗的分段也用）
-	func dashed(width: float) -> Control:
+	func dashed(width: float, thickness: float = 1.0) -> Control:
 		var c := Control.new()
 		c.custom_minimum_size = Vector2(width, 3)
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		c.draw.connect(func():
-			c.draw_dashed_line(Vector2(0, 1), Vector2(c.size.x, 1), UiPalette.LINE.lightened(0.3), 1.0, 4.0))
+			c.draw_dashed_line(Vector2(0, 1), Vector2(c.size.x, 1), UiPalette.LINE.lightened(0.3), thickness, 4.0))
 		return c
 
 	## 257：带字的虚线 —— 虚线 / 居中的字（富文本，小节名）/ 虚线；字用 [method set_rich] 填（这里只搭架子）
@@ -200,7 +283,7 @@ class TipWindow extends PanelContainer:
 		var row := HBoxContainer.new()
 		row.custom_minimum_size = Vector2(width, 0)
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var left := dashed(0)
+		var left := dashed(0, 2.0)
 		left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		left.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(left)
@@ -210,17 +293,31 @@ class TipWindow extends PanelContainer:
 		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(title)
-		var right := dashed(0)
+		var right := dashed(0, 2.0)
 		right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		right.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(right)
 		return row
 
+	func restore_body_height() -> void:
+		body.fit_content = true
+		body.scroll_active = false
+		body.custom_minimum_size.y = 0
+
 	func _hide_faith() -> void:
+		restore_body_height()
+		header_tags.hide()
+		headline.hide()
+		source_dash.hide()
+		source_body.hide()
+		honor_box.hide()
+		honor_route = ""
 		faith_dash.visible = false
 		faith_body.visible = false
 		pot_dash.visible = false
 		pot_body.visible = false
+		recipe_dash.visible = false
+		recipe_body.visible = false
 		fight_dash.visible = false
 		fight_body.visible = false
 
@@ -243,7 +340,7 @@ class TipWindow extends PanelContainer:
 	var full_width := 0.0
 
 	func set_width(w: float) -> void:
-		head.custom_minimum_size.x = w - (HoverTip.FAV_MARGIN if fav >= 0 else 0.0)     # 265：名字行右边给丝带让 48
+		head.custom_minimum_size.x = 0.0 if headline.visible else w - (HoverTip.FAV_MARGIN if fav >= 0 else 0.0)     # 265：名字行右边给丝带让 48
 		fight_dash.custom_minimum_size.x = w
 		fight_body.custom_minimum_size.x = w
 		body.custom_minimum_size.x = w
@@ -252,6 +349,10 @@ class TipWindow extends PanelContainer:
 		pot_body.custom_minimum_size.x = w
 		faith_body.custom_minimum_size.x = w
 		sep.custom_minimum_size.x = w
+		recipe_dash.custom_minimum_size.x = w
+		recipe_body.custom_minimum_size.x = w
+		source_body.custom_minimum_size.x = w
+		source_dash.custom_minimum_size.x = w
 		foot_sep.custom_minimum_size.x = w
 
 	func content_width() -> float:
@@ -282,6 +383,9 @@ class TipWindow extends PanelContainer:
 	## 185：状态说明 —— 名字行 / 分隔线 / 效果（[method Glossary.buff_tip_parts]）
 	func set_status(head_bb: String, body_bb: String) -> void:
 		item_mode = false
+		painting.hide()
+		theme_type_variation = UiTheme.PANEL_TOOLTIP
+		title_inset.hide()
 		set_fav(-1)
 		clear_actions()
 		set_width(full_width)
@@ -296,6 +400,9 @@ class TipWindow extends PanelContainer:
 	## 只写一段文字（地图上的点、子窗）
 	func set_text(bbcode: String) -> void:
 		item_mode = false
+		painting.hide()
+		theme_type_variation = UiTheme.PANEL_TOOLTIP
+		title_inset.hide()
 		has_recipe = false
 		set_fav(-1)
 		clear_actions()
@@ -309,17 +416,59 @@ class TipWindow extends PanelContainer:
 
 	## 170：道具说明分块
 	func set_item(full: Dictionary) -> void:
+		restore_body_height()
 		item_mode = true
 		frame_rarity = clampi(int(full.get("rarity", -1)), -1, ItemTooltip.RARITY_NAMES.size() - 1)
+		painting.visible = frame_rarity >= 0
+		if painting.visible:
+			var category := int(full.get("ground", 7))
+			ground_material.set_shader_parameter("paper", Color(preload("res://ui/inventory/tooltip_ground.gd").TONES[category]))
+			ground_material.set_shader_parameter("tile", Vector2(category % 4, floori(category / 4.0)))
+			painting.queue_redraw()
+		if frame_rarity >= 0:
+			theme_type_variation = UiTheme.PANEL_TIP_FRAMED_WIDE if frame_rarity == 0 else UiTheme.PANEL_TIP_FRAMED
+			nameplate.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		else:
+			theme_type_variation = UiTheme.PANEL_TOOLTIP
 		queue_redraw()
 		var body_bb := String(full.get("body", ""))
-		has_recipe = body_bb.contains("[url=" + ItemTooltip.RECIPE_META) or body_bb.contains("[url=" + ItemTooltip.ITEM_META)     # 298：道具词也算
+		plain_body = body_bb
+		var honor: Dictionary = full.get("honor", {})
+		honor_box.visible = not honor.is_empty()
+		honor_route = honor.get("route", "")
+		if honor_box.visible:
+			UiTheme.set_rich(honor_heading, honor.heading)
+			UiTheme.set_rich(honor_icon, honor.badge.strip_edges())
+			honor_progress.value = honor.progress
+			honor_remaining.visible = not String(honor.remaining).is_empty()
+			UiTheme.set_rich(honor_remaining, "[font_size=%d][color=@tip_meta]%s[/color][/font_size]" % [ItemTooltip.SUB_SIZE, honor.remaining])
+		var dps := String(full.get("headline", ""))
+		headline.visible = not dps.is_empty()
+		UiTheme.set_rich(headline, dps)
+		var source := String(full.get("source", ""))
+		source_dash.visible = not source.is_empty()
+		if source_dash.visible:
+			UiTheme.set_rich(source_dash.get_child(1), "[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [ItemTooltip.SUB_SIZE, ItemTooltip.POT_TITLE, UiText.t("tip.recipe_source")])
+		source_body.visible = source_dash.visible
+		UiTheme.set_rich(source_body, source)
+		var recipes := String(full.get("recipes", ""))
+		has_recipe = not source.is_empty() or not recipes.is_empty() or body_bb.contains("[url=" + ItemTooltip.RECIPE_META) or body_bb.contains("[url=" + ItemTooltip.ITEM_META)     # 298：道具词也算
 		set_width(full_width)
 		head.visible = true
 		sep.visible = true
 		foot_sep.visible = true
 		foot_row.visible = true
-		UiTheme.set_rich(head, String(full.get("head", "")))
+		var heading := String(full.get("head", ""))
+		var title := String(full.get("nameplate", ""))
+		title_inset.visible = frame_rarity >= 0 and not title.is_empty() and heading.begins_with(title + "\n")
+		if title_inset.visible:
+			UiTheme.set_rich(nameplate, "[center]" + title + "[/center]")
+			heading = heading.substr(title.length() + 1)
+		header_tags.visible = headline.visible and title_inset.visible and not String(full.get("tags_line", "")).is_empty() and not String(full.get("rank_line", "")).is_empty()
+		if header_tags.visible:
+			heading = String(full.rank_line)
+			UiTheme.set_rich(header_tags, String(full.tags_line))
+		UiTheme.set_rich(head, heading)
 		UiTheme.set_rich(body, String(full.get("body", "")))
 		UiTheme.set_rich(foot, String(full.get("foot", "")))
 		# 193：没有正文（只有价值与重量）→ 分隔线与正文都藏，只剩 头 / 虚线 / 脚注
@@ -328,7 +477,10 @@ class TipWindow extends PanelContainer:
 		fight_dash.visible = fight != ""
 		fight_body.visible = fight != ""
 		UiTheme.set_rich(fight_title, String(full.get("fight_title", "")))
+		pinned_fight = full.get("pinned_fight", Callable())
 		UiTheme.set_rich(fight_body, fight)
+		if pinned:
+			show_pinned_details()
 		var pot := String(full.get("pot", ""))     # 作者 11-27（71）：「下锅」小节在正文前面
 		pot_dash.visible = pot != ""
 		pot_body.visible = pot != ""
@@ -341,7 +493,19 @@ class TipWindow extends PanelContainer:
 		faith_body.visible = faith != ""
 		UiTheme.set_rich(faith_title, String(full.get("faith_title", "")))
 		UiTheme.set_rich(faith_body, faith)
+		recipe_dash.visible = not recipes.is_empty()
+		recipe_body.visible = recipe_dash.visible
+		UiTheme.set_rich(recipe_title, String(full.get("recipe_title", "")))
+		UiTheme.set_rich(recipe_body, recipes)
 		set_label.text = String(full.get("set", ""))
+
+	func show_pinned_details() -> void:
+		if item_mode and not honor_route.is_empty():
+			UiTheme.set_rich(body, plain_body + "\n" + honor_route)
+		if item_mode and pinned_fight.is_valid():
+			var detail := String(pinned_fight.call())
+			if not detail.is_empty():
+				UiTheme.set_rich(fight_body, detail)
 
 	## 230：按钮行清空藏起
 	func clear_actions() -> void:
@@ -354,14 +518,30 @@ class TipWindow extends PanelContainer:
 		if not item_mode:
 			return (head.text + "\n" + body.text) if head.visible else body.text
 		var parts: Array[String] = [head.text]
+		if header_tags.visible:
+			parts.append(header_tags.text)
+		if title_inset.visible:
+			parts.push_front(nameplate.text)
+		if fight_body.visible:
+			parts.append(fight_title.text)
+			parts.append(fight_body.text)
 		if pot_body.visible:
 			parts.append(pot_title.text)
 			parts.append(pot_body.text)
+		if honor_box.visible:
+			parts.append(honor_heading.text)
 		if body.visible:
 			parts.append(body.text)
 		if faith_body.visible:
 			parts.append(faith_title.text)
 			parts.append(faith_body.text)
+		if recipe_body.visible:
+			parts.append(recipe_title.text)
+			parts.append(recipe_body.text)
+		if headline.visible:
+			parts.insert(1, headline.text)
+		if source_body.visible:
+			parts.append(source_body.text)
 		parts.append(foot.text + (UiText.t("tip.gap") + set_label.text if set_label.text != "" else ""))
 		return "\n".join(parts)
 
@@ -411,9 +591,9 @@ class TipWindow extends PanelContainer:
 		fav_star_k = 1.0 if fav == 1 else 0.0
 		queue_redraw()
 
-	## 点得着丝带的地方（窗坐标）：杆下面 44 宽、丝带长 + 6 高，至少 24
+	## 点得着丝带的地方（窗坐标）：旗面周围 44 宽、随丝带伸长，至少 24
 	func fav_rect() -> Rect2:
-		return Rect2(size.x - HoverTip.FAV_ROD_RIGHT, 0.0, HoverTip.FAV_ROD.x, maxf(fav_len + 6.0, HoverTip.FAV_HIT_MIN_H))
+		return Rect2(_favorite_hit_origin(), Vector2(HoverTip.FAV_HIT_WIDTH, maxf(fav_len + 9.0, HoverTip.FAV_HIT_MIN_H)))
 
 	func _gui_input(event: InputEvent) -> void:
 		if fav < 0:
@@ -442,14 +622,18 @@ class TipWindow extends PanelContainer:
 	## 钉住进度（顺时针沿外框）与收藏丝带（作者 17:18：钉住后的小钉不是按钮，不画了）
 	func _draw() -> void:
 		# UI 审查：石纹底的实测亮度使稀有蓝/绿正文不足 4.5:1。保留外框，正文用稳定深底。
-		draw_rect(Rect2(Vector2.ONE * 4.0, size - Vector2.ONE * 8.0), UiPalette.PANEL)
 		var r := Rect2(Vector2.ONE, size - Vector2.ONE * 2.0)
-		if item_mode and frame_rarity >= 0:
-			_draw_rarity_frame(r)
+		var shaped := item_mode and frame_rarity >= 0
+		if shaped:
+			_update_frame()
+			painting.queue_redraw()
+		else:
+			draw_rect(r.grow(-3), UiPalette.PANEL)
 		if not pinned:
 			var p := HoverTip.pin_progress(dwell)
 			if p > 0.0:
-				draw_polyline(HoverTip.ring_points(r, p), HoverTip.RING_COLOR, HoverTip.RING_WIDTH)
+				var points := HoverTip.path_progress(frame.outline, p) if shaped else HoverTip.ring_points(r, p)
+				HoverTip.draw_pin_line(self, points)
 				_draw_dial(p)
 		else:
 			_draw_pin_icon()
@@ -459,7 +643,7 @@ class TipWindow extends PanelContainer:
 	## 464：左上角的空心小环（作者 12-06：白色环形、中间空的，不要白底）—— 12 点起顺时针走 [param p]（与外框那圈同一份进度）；
 	## 深色细描边垫在里外两侧，压在框角的纹样上也看得清
 	func _draw_dial(p: float) -> void:
-		var c := HoverTip.dial_center(size, HoverTip.dial_corner, fav >= 0)
+		var c := _dial_at()
 		if HoverTip.dial_corner == 2 and actions_box.visible:     # 底下有按钮：右下的环上移到脚注行（价钱那行）右端，不压按钮
 			c.y = col.position.y + foot_row.position.y + foot_row.size.y * 0.5
 		var ar := HoverTip.DIAL_R - HoverTip.DIAL_WIDTH * 0.5
@@ -479,9 +663,22 @@ class TipWindow extends PanelContainer:
 		_pin_tween.tween_property(self, "pin_pop", 1.3, 0.08).from(0.4).set_ease(Tween.EASE_OUT)
 		_pin_tween.tween_property(self, "pin_pop", 1.0, 0.1).set_ease(Tween.EASE_IN_OUT)
 
+	## 小环的圆心：铭牌框（形状框）的窗角是透明的，左上的环改压在框身左上角（左边那条竖边的顶端）上；别的情况照 [method HoverTip.dial_center]
+	func _dial_at() -> Vector2:
+		if HoverTip.dial_corner == 0 and item_mode and frame_rarity >= 0 and frame.outline.size() > 2:
+			var minx := INF
+			for pt in frame.outline:
+				minx = minf(minx, pt.x)
+			var top := INF
+			for pt in frame.outline:
+				if pt.x <= minx + 2.0:
+					top = minf(top, pt.y)
+			return Vector2(minx, top) + Vector2.ONE * HoverTip.DIAL_CORNER_INSET
+		return HoverTip.dial_center(size, HoverTip.dial_corner, fav >= 0)
+
 	## 小图钉：圆头、细颈、托盘、针尖，往右下斜着扎；白色，外面一圈深色描边（同小环）
 	func _draw_pin_icon() -> void:
-		var c := HoverTip.dial_center(size, HoverTip.dial_corner, fav >= 0)
+		var c := _dial_at()
 		var k := HoverTip.DIAL_R / 9.0 * pin_pop
 		draw_set_transform(c, deg_to_rad(-35.0), Vector2.ONE * k)
 		var edge := HoverTip.DIAL_EDGE
@@ -500,42 +697,87 @@ class TipWindow extends PanelContainer:
 		draw_circle(Vector2(-1.4, -8.4), 1.3, Color(1, 1, 1, 0.9))
 		draw_set_transform(Vector2.ZERO)
 
-	# 固定四角，沿每条边平铺完整的纹样，中央留给正文。
-	const FRAME_TILES := [
-		preload("res://assets/ui/tip/frame_iron.png"),
-		preload("res://assets/ui/tip/frame_leather.png"),
-		preload("res://assets/ui/tip/frame_tessera.png"),
-		preload("res://assets/ui/tip/frame_meander.png"),
-		preload("res://assets/ui/tip/frame_laurel.png"),
-		preload("res://assets/ui/tip/frame_solar.png"),
-	]
+	var frame := preload("res://ui/inventory/inscription_frame.gd").new()
+	var _frame_layout_key := Vector4(-1, -1, -1, -1)
+	var _frame_title_bottom := -1.0
 
-	func _draw_rarity_frame(rect: Rect2) -> void:
-		var texture: Texture2D = FRAME_TILES[frame_rarity]
-		var margin := Vector2(14, 14)
-		RenderingServer.canvas_item_add_nine_patch(
-			get_canvas_item(), rect, Rect2(Vector2.ZERO, texture.get_size()), texture.get_rid(),
-			margin, margin, RenderingServer.NINE_PATCH_TILE_FIT, RenderingServer.NINE_PATCH_TILE_FIT, false)
+	func _paint_frame() -> void:
+		if frame_rarity < 0: return
+		_update_frame()
+		ground_material.set_shader_parameter("panel_size", size)
+		ground_material.set_shader_parameter("side_sampling", frame.side_sampling)
+		ground_material.set_shader_parameter("repeat_length", frame.SIDE_REPEAT[frame_rarity].y)
+		ground_material.set_shader_parameter("top_fold", frame.top_fold)
+		ground_material.set_shader_parameter("foot_fold", frame.foot_fold)
+		# The category watermark sits above the action buttons, never under them.
+		var lift := 0.0
+		if actions_box.visible and actions_box.get_child_count() > 0:
+			var top := (get_global_transform().affine_inverse() * actions_box.global_position).y
+			lift = maxf(0.0, size.y - top - 13.0 + 4.0)
+		ground_material.set_shader_parameter("motif_lift", lift)
+		ground_material.set_shader_parameter("mask_origin", Vector2(frame_rarity % 3 * 724, floori(frame_rarity / 3.0) * 486))
+		frame.draw(painting)
 
-	## 265（UI替换美术 定稿 final2）：丝带只画贴图底部 L 长那一截（像从杆后面放下来），乘暗色；收藏了钉一颗金星；最后画压在上框上的铜杆
+	func _update_frame() -> void:
+		var title_width := float(nameplate.get_content_width()) if title_inset.visible else 0.0
+		var bottom := col.position.y + title_inset.position.y + title_inset.size.y
+		var key := Vector4(size.x, size.y, title_width, frame_rarity)
+		if key != _frame_layout_key or bottom != _frame_title_bottom:
+			_frame_layout_key = key
+			_frame_title_bottom = bottom
+			frame.layout(frame_rarity, size, title_width, bottom)
+
+	## Grow the window by less than one side-rail period so the rails end on a
+	## whole period instead of being stretched to fit.
+	func snap_frame_height() -> void:
+		var h := 0.0
+		if item_mode and frame_rarity >= 0:
+			var base := get_minimum_size()
+			var title_width := float(nameplate.get_content_width()) if title_inset.visible else 0.0
+			var bottom := col.position.y + title_inset.position.y + title_inset.size.y
+			frame.layout(frame_rarity, Vector2(maxf(size.x, base.x), base.y), title_width, bottom)
+			_frame_layout_key = Vector4(-1, -1, -1, -1)
+			h = base.y + frame.height_slack
+		if absf(custom_minimum_size.y - h) > 0.01:
+			custom_minimum_size.y = h
+			reset_size()
+		# The measuring layout above replaced the mesh: draw again at the real size.
+		queue_redraw()
+
+	func _has_point(point: Vector2) -> bool:
+		if not Rect2(Vector2.ZERO, size).has_point(point):
+			return false
+		if not item_mode or frame_rarity < 0:
+			return true
+		_update_frame()
+		return Geometry2D.is_point_in_polygon(point, frame.outline)
+
+	func contains_global(point: Vector2) -> bool:
+		return _has_point(get_global_transform().affine_inverse() * point)
+
+	func _favorite_hit_origin() -> Vector2:
+		if item_mode and frame_rarity >= 0:
+			_update_frame()
+			return frame.flag_seat - Vector2(HoverTip.FAV_HIT_WIDTH, 0)
+		return Vector2(size.x - HoverTip.FAV_HIT_RIGHT, 0.0)
+
+	## 旗面从框内沿向下展开。只显示底部带燕尾的一段，收藏后显示金星。
 	func _draw_fav() -> void:
-		var cx := size.x - HoverTip.FAV_CX
+		var anchor := _favorite_hit_origin()
+		var cx := anchor.x + HoverTip.FAV_HIT_WIDTH * 0.5
+		var ribbon_top := anchor.y - 1.0
 		var tint := Color.WHITE.lerp(HoverTip.FAV_DIM, fav_dim)
-		var dest := Rect2(cx - HoverTip.FAV_W * 0.5, HoverTip.FAV_TOP, HoverTip.FAV_W, fav_len)
+		var dest := Rect2(cx - HoverTip.FAV_W * 0.5, ribbon_top, HoverTip.FAV_W, fav_len)
 		var ribbon := UiTheme.art_cached("tip/fav_ribbon")
 		if ribbon != null:
 			var k := float(ribbon.get_height()) / HoverTip.FAV_RIBBON_LEN
 			draw_texture_rect_region(ribbon, dest, Rect2(0, ribbon.get_height() - fav_len * k, ribbon.get_width(), fav_len * k), tint)
 		if fav_star_k > 0.0:
 			var side := HoverTip.FAV_STAR * fav_star_k
-			var at := Vector2(cx, HoverTip.FAV_TOP + fav_len - HoverTip.FAV_STAR_UP)
+			var at := Vector2(cx, ribbon_top + fav_len - HoverTip.FAV_STAR_UP)
 			var star := UiTheme.art_cached("tip/fav_star")
 			if star != null:
 				draw_texture_rect(star, Rect2(at - Vector2.ONE * side * 0.5, Vector2.ONE * side), false)
-		var rod_r := Rect2(Vector2(size.x - HoverTip.FAV_ROD_RIGHT, HoverTip.FAV_ROD_Y), HoverTip.FAV_ROD)
-		var rod := UiTheme.art_cached("tip/fav_rod")
-		if rod != null:
-			draw_texture_rect(rod, rod_r, false)
 
 
 var _windows: Array[TipWindow] = []
@@ -844,6 +1086,7 @@ func set_actions(actions: Array) -> void:
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		for a in row:
 			var b := TipButton.make(a, TipButton.HALF if (row as Array).size() == 2 else TipButton.FULL)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL     # 窗比按钮宽时撑满这一行，右边不留空
 			b.chosen.connect(_on_action)
 			line.add_child(b)
 		_panel.actions_box.add_child(line)
@@ -977,8 +1220,20 @@ func _refit() -> void:
 	var at := _panel.position
 	_shrink_to_text()
 	_panel.reset_size()
+	_panel.snap_frame_height()
 	if _panel.pinned:
 		_panel.position = at
+		if _panel.honor_box.visible:
+			var height := get_viewport_rect().size.y
+			if _panel.size.y > height and _panel.body.fit_content:
+				var available := maxf(32.0, _panel.body.size.y - (_panel.size.y - height) - 4.0)
+				_panel.body.fit_content = false
+				_panel.body.scroll_active = true
+				_panel.body.custom_minimum_size.y = available
+				_panel.reset_size()
+				_panel.snap_frame_height()
+			var top := -global_position.y
+			_panel.position.y = clampf(at.y, top, maxf(top, top + get_viewport_rect().size.y - _panel.size.y))
 	else:
 		_place(_last_at)
 
@@ -1092,6 +1347,7 @@ func tick(delta: float, mouse: Vector2) -> void:
 	var open := windows()
 	var inside := _on_source or (_anchor.has_area() and _anchor.has_point(mouse))     # 外框也算：异形道具凹进去那块不落空
 	for w in open:
+		# Keep the short passage from the source item to its pinned window.
 		if w.global_rect().has_point(mouse):
 			inside = true
 	if inside:
@@ -1153,6 +1409,8 @@ func _source_alive(mouse: Vector2) -> bool:
 
 ## 钉住一扇窗：进度走满，右上角画钉子；主窗不再跟鼠标
 func pin(w: TipWindow) -> void:
+	if not w.pinned:
+		w.show_pinned_details()
 	w.pinned = true
 	w.dwell = PIN_DELAY_SEC + PIN_SEC
 	_away = 0.0
@@ -1301,7 +1559,7 @@ func click_at(global_at: Vector2) -> void:
 	if not _panel.pinned:
 		return
 	for w in windows():
-		if w.global_rect().has_point(global_at):
+		if w.contains_global(global_at):
 			return
 	hide_tip()
 
@@ -1440,17 +1698,36 @@ static func dial_center(win: Vector2, corner: int, fav: bool = false) -> Vector2
 	var x := win.x - inset if right else inset
 	var y := win.y - inset if corner >= 2 else inset
 	if corner == 1 and fav:
-		x = win.x - FAV_ROD_RIGHT - DIAL_R - 4.0
+		x = win.x - FAV_HIT_RIGHT - DIAL_R - 4.0
 	return Vector2(x, y)
 
 
 ## 钉住进度线：从左上角起沿 [param r] 的外框顺时针走 [param p]（0..1）那么长 —— 上边、右边、下边、左边依次
+## 画钉住进度线：先暗边再亮芯，线头加光点；任何边框、背景上都看得清
+static func draw_pin_line(ci: CanvasItem, points: PackedVector2Array) -> void:
+	if points.size() < 2:
+		return
+	ci.draw_polyline(points, RING_HALO_COLOR, RING_HALO_WIDTH)
+	ci.draw_polyline(points, RING_COLOR, RING_WIDTH)
+	var head: Vector2 = points[points.size() - 1]
+	ci.draw_circle(head, RING_GLOW_RADIUS, RING_GLOW_COLOR)
+	ci.draw_circle(head, RING_HEAD_RADIUS, RING_HEAD_COLOR)
+
+
 static func ring_points(r: Rect2, p: float) -> PackedVector2Array:
-	var corners := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position]
-	var total := 2.0 * (r.size.x + r.size.y)
+	var corners := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position])
+	return path_progress(corners, p)
+
+
+static func path_progress(corners: PackedVector2Array, p: float) -> PackedVector2Array:
+	if corners.is_empty():
+		return PackedVector2Array()
+	var total := 0.0
+	for i in corners.size() - 1:
+		total += corners[i].distance_to(corners[i + 1])
 	var left := clampf(p, 0.0, 1.0) * total
 	var pts := PackedVector2Array([corners[0]])
-	for i in 4:
+	for i in corners.size() - 1:
 		var a: Vector2 = corners[i]
 		var b: Vector2 = corners[i + 1]
 		var seg := a.distance_to(b)

@@ -35,17 +35,17 @@
   },
   "rarity": [
     {"dark": "#d8dce3", "light": "#525862"},
-    {"dark": "#5fa85f", "light": "#186521"},
-    {"dark": "#5598e6", "light": "#1b56a4"},
-    {"dark": "#bd7bde", "light": "#842ca7"},
+    {"dark": "#63aa63", "light": "#186521"},
+    {"dark": "#5e9ee7", "light": "#1b56a4"},
+    {"dark": "#c081e0", "light": "#842ca7"},
     {"dark": "#e0b040", "light": "#7c4d00"},
-    {"dark": "#ee6253", "light": "#a8221b"}
+    {"dark": "#f07568", "light": "#a8221b"}
   ],
   "damage": {
     "physical": {"dark": "#ff8a7a", "light": "#8c2b22"},
     "fire": {"dark": "#ff9d4d", "light": "#8a4a10"},
     "poison": {"dark": "#8ed36b", "light": "#2f6b2f"},
-    "bleed": {"dark": "#e05c7a", "light": "#8c2b4a"},
+    "bleed": {"dark": "#e67a92", "light": "#8c2b4a"},
     "reflect": {"dark": "#c9a0ff", "light": "#5c3a8a"},
     "drain": {"dark": "#9aa3b2", "light": "#4a4433"},
     "ice": {"dark": "#7fd0ff", "light": "#1f5f8a"},

@@ -104,7 +104,9 @@ static func frame_names_and_marks(t: TestCase, root: Window) -> void:
 	for j in sv.ids().size():
 		named = named and sv.prices()[j].title == Names.of(f.items.get_def(sv.ids()[j]))
 	t.check(named, "固定摊：每张价签写货名")
-	t.check(sv.prices().all(func(pt: PriceTag) -> bool: return pt.size.y > PriceTag.HEIGHT), "写名字的价签高一行")
+	var plain := PriceTag.coins(1)
+	t.check(sv.prices().all(func(pt: PriceTag) -> bool: return pt.size.y > plain.size.y), "写名字的价签高一行")
+	plain.free()
 	p.show_stall(Market.LOOSE)
 	var loose_named := true
 	for i in p.prices().size():
