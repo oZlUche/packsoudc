@@ -451,6 +451,7 @@ static func _corpse_on_bags(
 	for id in bags:
 		remaining.erase(id)
 	var board := GridInventory.new(size, 0, true)
+	board.loose_cells = true     # 12-10：空格也能放 —— 包上的东西挪到空格，包就能单独拿走
 	# 包先按原位（同名的包一个原位只给一个）
 	for e in entries:
 		var id := StringName(String((e as Dictionary).get("id", "")))
