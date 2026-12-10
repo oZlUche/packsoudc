@@ -48,7 +48,7 @@ const TABS := [["expedition", "meta.tab_expedition"], ["warehouse", "meta.tab_wa
 const SUB_TABS := {
 	"logistics": [["market", "market.title"], ["smithy", "smithy.title"], ["nursery", "nursery.title"], ["alchemy", "alchemy.title"], ["canteen", "canteen.title"], ["pantheon", "pantheon.title"]],
 	"commissions": [["commission_story", "commission.sub_story"], ["commission_regular", "commission.sub_regular"], ["commission_reputation", "commission.sub_reputation"]],     # 作者 2026-11-28：委托页的三个子页也挂到左列
-	"shelf": [["codex", "meta.sub_codex"], ["records", "meta.sub_records"], ["keepsakes", "meta.sub_keepsakes"], ["achievements", "meta.sub_achievements"]],
+	"shelf": [["codex", "meta.sub_codex"], ["records", "meta.sub_records"], ["keepsakes", "meta.sub_keepsakes"], ["achievements", "meta.sub_achievements"], ["encyclopedia", "menu.encyclopedia"]],
 }
 const SUB_TAB_SIZE := Vector2(170, 44)
 const SUB_TAB_FONT := 17
@@ -56,8 +56,10 @@ const SUB_TAB_INDENT := 28
 ## 178：这几页不显示右半边的仓库，中列吃满。264：出征页也收起 —— 碑 + 560 宽的两块木牌要 1308 宽的中列（露着仓库中列只剩 508）
 const NO_SHELF_TABS := ["shelf", "expedition", "commissions", "tech", "locked"]
 ## 261（作者 14:13）：「图鉴」页签改「书架」—— 两层三格，点开各一扇窗；补充一（作者 16:37）：上 图鉴 / 对局记录 / 特殊道具，
-## 下 成就 / 旧背包静物（342 B1：科技搬回一级页签）/ 油灯静物（墨水瓶去掉）
-const SHELF_CELLS := ["codex", "records", "keepsakes", "achievements", "", ""]
+## 下 成就 / 旧背包静物（342 B1：科技搬回一级页签）/ 油灯静物（墨水瓶去掉）。
+## 作者 2026-12-10「把百科加到书架里」：旧背包那格改成百科 —— 点开不是书架窗，是整本百科（同系统菜单那本，[method open_shelf]）
+const SHELF_CELLS := ["codex", "records", "keepsakes", "achievements", "encyclopedia", ""]
+const SHELF_BOOK := "encyclopedia"
 const SHELF_WIN := Vector2(1100, 820)
 ## 251 补充二 §12.1（作者 10-25 14:20「集市里不需要显示仓库，铁匠铺里也不需要」）：整页的两页 —— 右列（仓库木架 + 挂牌）收起、中列吃满。
 ## 只是藏：仓库视图照旧在，买下 / 打好的照样进仓库
@@ -111,6 +113,8 @@ var _shelf_windows: Dictionary = {}
 ## 图鉴几百格、科技树、成就列表加起来一百多毫秒，每次回基地都提前建好不值
 var _shelf_pending: Dictionary = {}
 var _shelf_open: String = ""
+## 书架百科格开着的那本（作者 2026-12-10）
+var _shelf_book: GameScreen = null
 var _records: RunRecordsWindow = null
 ## 图鉴页的缩略图与它的悬浮窗
 var _codex_tiles: Array[CodexTile] = []
@@ -1952,10 +1956,12 @@ func _fit_shelf_view() -> void:
 	_shelf_view.position = ((holder.size - body * k) * 0.5).floor()
 
 
-## 格上小牌写什么：图鉴 40 / 153、对局记录 N 场、特殊道具 N / N、成就 N / N
+## 格上小牌写什么：图鉴 40 / 153、对局记录 N 场、特殊道具 N / N、成就 N / N、百科（不计数）
 func shelf_label(key: String) -> String:
 	var p := shelf_progress(key)
 	match key:
+		SHELF_BOOK:
+			return UiText.t("menu.encyclopedia")
 		"records":
 			return UiText.t("shelf.records") % p[0]
 		"codex", "keepsakes", "achievements":
@@ -2061,15 +2067,29 @@ func records_window() -> RunRecordsWindow:
 	return _records
 
 
-## 开书架上一格的窗（"codex" / "records" / "keepsakes" / "achievements"）；不在书架页就先切过去
+## 开书架上一格的窗（"codex" / "records" / "keepsakes" / "achievements"）；不在书架页就先切过去。
+## "encyclopedia"（作者 2026-12-10）：开整本百科，盖在基地上，「返回」/ Esc 关掉回书架
 func open_shelf(key: String) -> void:
-	if not _shelf_windows.has(key):
+	if not _shelf_windows.has(key) and key != SHELF_BOOK:
 		return
 	if _tab != "shelf":
 		show_tab("shelf")
 	close_shelf()
-	_fill_shelf(key)
 	_shelf_open = key
+	if key == SHELF_BOOK:
+		var book = EncyclopediaScreenScript.new()
+		book.screen = GameFlow.Screen.ENCYCLOPEDIA
+		book.flow = flow
+		book.font = font
+		book.back = close_shelf
+		book.z_index = 10
+		_shelf_book = book
+		add_child(book)
+		book.open({})
+		_sync_shelf_sub()
+		ModalFocus.open(_shelf_book)
+		return
+	_fill_shelf(key)
 	(_shelf_windows[key] as Control).visible = true
 	if key == "records" and _records != null:
 		_records.show_list()
@@ -2078,7 +2098,11 @@ func open_shelf(key: String) -> void:
 
 
 func close_shelf() -> void:
-	if _shelf_open != "":
+	if _shelf_book != null:
+		ModalFocus.close(_shelf_book)
+		_shelf_book.queue_free()
+		_shelf_book = null
+	elif _shelf_open != "":
 		ModalFocus.close(_shelf_windows[_shelf_open])
 	close_variants()
 	if _codex_tip != null:
@@ -2091,6 +2115,11 @@ func close_shelf() -> void:
 
 func shelf_open() -> String:
 	return _shelf_open
+
+
+## 书架上开着的那本百科（没开 null；测试看）
+func shelf_book() -> GameScreen:
+	return _shelf_book
 
 
 func shelf_window(key: String) -> Control:
@@ -2136,7 +2165,7 @@ func backdrop_name() -> String:
 
 
 func show_tab(p_name: String) -> void:
-	if _shelf_windows.has(p_name):
+	if _shelf_windows.has(p_name) or p_name == SHELF_BOOK:
 		show_tab("shelf")
 		open_shelf(p_name)
 		return
