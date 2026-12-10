@@ -643,7 +643,7 @@ class TipWindow extends PanelContainer:
 	## 464：左上角的空心小环（作者 12-06：白色环形、中间空的，不要白底）—— 12 点起顺时针走 [param p]（与外框那圈同一份进度）；
 	## 深色细描边垫在里外两侧，压在框角的纹样上也看得清
 	func _draw_dial(p: float) -> void:
-		var c := HoverTip.dial_center(size, HoverTip.dial_corner, fav >= 0)
+		var c := _dial_at()
 		if HoverTip.dial_corner == 2 and actions_box.visible:     # 底下有按钮：右下的环上移到脚注行（价钱那行）右端，不压按钮
 			c.y = col.position.y + foot_row.position.y + foot_row.size.y * 0.5
 		var ar := HoverTip.DIAL_R - HoverTip.DIAL_WIDTH * 0.5
@@ -663,9 +663,22 @@ class TipWindow extends PanelContainer:
 		_pin_tween.tween_property(self, "pin_pop", 1.3, 0.08).from(0.4).set_ease(Tween.EASE_OUT)
 		_pin_tween.tween_property(self, "pin_pop", 1.0, 0.1).set_ease(Tween.EASE_IN_OUT)
 
+	## 小环的圆心：铭牌框（形状框）的窗角是透明的，左上的环改压在框身左上角（左边那条竖边的顶端）上；别的情况照 [method HoverTip.dial_center]
+	func _dial_at() -> Vector2:
+		if HoverTip.dial_corner == 0 and item_mode and frame_rarity >= 0 and frame.outline.size() > 2:
+			var minx := INF
+			for pt in frame.outline:
+				minx = minf(minx, pt.x)
+			var top := INF
+			for pt in frame.outline:
+				if pt.x <= minx + 2.0:
+					top = minf(top, pt.y)
+			return Vector2(minx, top) + Vector2.ONE * HoverTip.DIAL_CORNER_INSET
+		return HoverTip.dial_center(size, HoverTip.dial_corner, fav >= 0)
+
 	## 小图钉：圆头、细颈、托盘、针尖，往右下斜着扎；白色，外面一圈深色描边（同小环）
 	func _draw_pin_icon() -> void:
-		var c := HoverTip.dial_center(size, HoverTip.dial_corner, fav >= 0)
+		var c := _dial_at()
 		var k := HoverTip.DIAL_R / 9.0 * pin_pop
 		draw_set_transform(c, deg_to_rad(-35.0), Vector2.ONE * k)
 		var edge := HoverTip.DIAL_EDGE
