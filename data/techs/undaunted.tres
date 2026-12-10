@@ -12,6 +12,7 @@ buffs = Array[StringName]([&"tech_undaunted_1"])
 script = ExtResource("3_xleoc")
 funds = 800
 items = {
+"bone_dice": 1,
 "hardwood_plank": 2,
 "steel_ingot": 2
 }
@@ -25,7 +26,7 @@ display_names = {
 }
 requires = Array[StringName]([&"sinew"])
 column = 1
-description = "打输了少扣体力，最少还是扣一点。"
+description = "打输了少失去体力，最少还是失去一点。"
 descriptions = {
 "en": "Lose less Vitality when you lose a battle, but always at least one point."
 }

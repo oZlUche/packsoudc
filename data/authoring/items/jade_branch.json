@@ -1,0 +1,23 @@
+{
+  "id": "jade_branch",
+  "display_name": "玉雕树枝",
+  "display_names": {
+    "en": "Jade Branch"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "10",
+    "11"
+  ],
+  "rarity": 3,
+  "value": 460,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "gem"
+}

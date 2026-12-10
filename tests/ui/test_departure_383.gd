@@ -80,13 +80,26 @@ static func frame_all_bars_fit(t: TestCase, root: Window) -> void:
 	t.eq(setup.meal_head_text(), UiText.t("canteen.empty_chip"), "锅空：食物横条写空锅")
 	t.eq(setup.faith_head_text(), "无信者", "没选过神：无信者")
 	var design_h := float(ProjectSettings.get_setting("display/window/size/viewport_height", 1000))
-	var room: float = design_h - setup.PAGE_MARGIN - setup.NAV_ROOM - setup._title.get_parent().get_combined_minimum_size().y - setup.PAGE_SEP
+	var top: float = setup.PAGE_MARGIN + setup._title.get_parent().get_combined_minimum_size().y + setup.PAGE_SEP
+	var nav_top: float = design_h - 36.0 - setup.NAV_BTN_H - setup.BAR_GAP
 	for id in [setup.BAR_CHARACTER, setup.BAR_MEAL, setup.BAR_FAITH]:
 		setup.open_bar(id)
+		setup._fit_bars_beside_nav()
 		var opened: Array = [setup.BAR_CHARACTER, setup.BAR_MEAL, setup.BAR_FAITH].filter(func(k): return setup.bar(k).open)
 		t.eq(opened, [id], "只展开 %s" % id)
 		var h: float = (setup._bar_col as Control).get_combined_minimum_size().y
-		t.check(h <= room, "%s 展开：放得进页面、不压右下角的按钮（%.0f ≤ %.0f）" % [id, h, room])
+		t.check(top + h <= design_h - 36.0, "%s 展开：不越出屏（%.0f ≤ %.0f）" % [id, top + h, design_h - 36.0])
+		# 作者 12-10 横条加高到 96：落到右下大键那么低的横条右端让开键，没落到的满宽
+		var y: float = top
+		for k in [setup.BAR_CHARACTER, setup.BAR_MEAL, setup.BAR_FAITH]:
+			var b: FoldBar = setup.bar(k)
+			var bh: float = b.get_combined_minimum_size().y
+			var want := int(setup.NAV_SIDE) if y + bh > nav_top else 0
+			t.eq(b.right_room(), want, "%s 展开时 %s：%s" % [id, k, "让开右下的键" if want > 0 else "满宽"])
+			y += bh + setup.BAR_GAP
+		if id == setup.BAR_CHARACTER:
+			t.check(setup.bar(setup.BAR_FAITH).right_room() > 0, "展开角色那条：最下面的信仰横条落到键那么低，右端让开")
+	t.eq(setup.bar(setup.BAR_FAITH).right_room(), 0, "信仰展开时它在最下、头在上面：满宽")
 	game.queue_free()
 	Support.cleanup("char")
 

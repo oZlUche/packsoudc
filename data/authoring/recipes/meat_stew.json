@@ -1,0 +1,17 @@
+{
+  "id": "meat_stew",
+  "display_name": "炖肉",
+  "display_names": {
+    "en": "Meat Stew"
+  },
+  "inputs": [
+    "vegetable_soup",
+    "game_meat"
+  ],
+  "output": "meat_stew",
+  "adjacent": true,
+  "note": "兽肉拖到野菜汤上：炖成炖肉。",
+  "notes": {
+    "en": "Drop the Game Meat onto the Wild Greens Soup: it stews into Meat Stew."
+  }
+}

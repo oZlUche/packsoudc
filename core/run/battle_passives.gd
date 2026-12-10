@@ -55,6 +55,14 @@ static func of(run: RunState, input: CompileInput = null) -> Array[PassiveNote]:
 			rules2.append(Glossary.rule_text(r as AbilityRule))
 		out.append(PassiveNote.make(StringName("run_buff:" + String(buff.id)), Names.of(buff) if Names.of(buff) != "" else String(buff.id),
 			1, buff.mods, "\n".join(rules2)))
+	# --- 458：吃下的食物（同一种一格，层数 = 几份，悬浮窗写合计与最短还剩几步）---
+	var food := FoodModule.of(run)
+	if food != null:
+		for row in food.rows():
+			var fn := PassiveNote.make(StringName("food:" + String(row["id"])), UiText.t("food.note_name") % Names.of(row["def"]),
+				int(row["count"]), row["mods"], "\n".join((row["lines"] as Array) + [UiText.t("food.note_left") % int(row["left"])]))
+			fn.item = row["def"]
+			out.append(fn)
 	# --- 技能 / 难度 / 神坛改的基础属性 ---
 	var bonus := run.buff_context().stat_bonus.duplicate()
 	var mult: Dictionary = run.buff_context().stat_mult     # 149：科技的百分比
@@ -93,8 +101,10 @@ static func of(run: RunState, input: CompileInput = null) -> Array[PassiveNote]:
 		var stacks := int(axes.get(axis, 0))
 		if stacks == 0:
 			continue
-		out.append(PassiveNote.make(StringName("axis:" + String(axis)), StatAxes.name_of(axis, stacks), absi(stacks), [],
-			StatAxes.describe(axis, 0, stacks)))
+		var axis_note := PassiveNote.make(StringName("axis:" + String(axis)), StatAxes.name_of(axis, stacks), absi(stacks), [],
+			StatAxes.describe(axis, 0, stacks))
+		axis_note.axis_stacks = stacks     # 栏里按符号取轴图标（加速 / 减速）
+		out.append(axis_note)
 	# --- 神的牌开战给的属性（每张一格）---
 	if input != null:
 		for n in input.notes:

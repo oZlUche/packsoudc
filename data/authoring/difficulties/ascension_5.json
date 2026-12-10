@@ -75,5 +75,7 @@
   "elite_extra_items": 1,
   "allow_true_damage": true,
   "rest_keep_percent": 50,
-  "no_paid_extract": true
+  "no_paid_extract": true,
+  "enemy_hp_percent": 50,
+  "enemy_stamina_percent": 50
 }

@@ -33,3 +33,4 @@ shape = SubResource("Resource_fcws5")
 tags = Array[StringName]([&"food", &"nature"])
 material = "flesh"
 combat = SubResource("Resource_bv338")
+eat_steps = 6

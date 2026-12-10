@@ -946,6 +946,14 @@ func buy_listed(stall: StringName, id: StringName) -> String:
 	return why
 
 
+## 按数量买固定摊的一件：一次买 [param n] 件；返回买到几件（0 = 一件没买成）。买到了存一次档
+func buy_listed_n(stall: StringName, id: StringName, n: int) -> int:
+	var got := Market.buy_listed_n(meta, market(), items, Market.stall(stall), id, n)
+	if got > 0:
+		save_meta()
+	return got
+
+
 ## 老档、开发区：有集市却没货就上一次
 func ensure_market() -> void:
 	if Market.ensure(meta, market(), items, BagPool.standard()):
@@ -996,6 +1004,22 @@ func forge(id: StringName, dust: Dictionary = {}, picks: Dictionary = {}) -> Str
 		_credit_forge(id, made)     # 336：配方实验
 		save_meta()
 	return why
+
+
+## 453：铁匠铺【补箭】—— 补满仓库里的一捆箭（[param uid]）；返回空串 = 补了（存盘），否则是原因
+func refill_arrows(uid: int) -> String:
+	var why := Fletching.refill(meta, market(), uid)
+	if why == "":
+		save_meta()
+	return why
+
+
+## 453：全部补满（钱不够那捆起停）；见 [method Fletching.refill_all]
+func refill_all_arrows() -> Dictionary:
+	var out := Fletching.refill_all(meta, market())
+	if int(out["count"]) > 0:
+		save_meta()
+	return out
 #endregion
 
 
@@ -1334,68 +1358,9 @@ func meal_snapshot(chapter: ChapterDef) -> Dictionary:
 	return meal if int(meal.get("count", 0)) > 0 else {}
 
 
-## 342 B3：材料倾向开了没有（办成地图协会的《把路画回来》）
+## 342 B3：材料倾向开了没有（办成地图协会的《把路画回来》）。456：开了 = 资源点上自己选搜哪一种
 func bias_open() -> bool:
 	return facility_open(&"bias")
-
-
-## 342 B3：这一章的材料倾向选项 [{"id", "why": 不能选的原因（空 = 能选）}]，无倾向在最前；倾向没开 = 空
-func bias_options(chapter: ChapterDef) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	if not bias_open() or chapter == null:
-		return out
-	var nr := ContentPaths.load_asset("node_rules", String(chapter.node_rules)) as NodeRules if chapter.node_rules != &"" else null
-	var sr: SearchRules = nr.search if nr != null else null
-	for dir in MaterialBias.ORDER:
-		out.append({"id": dir, "why": MaterialBias.why_not(dir, sr, items)})
-	return out
-
-
-## 这一章能给的倾向 —— 能选的方向（不含无倾向）；倾向没开、教程章 = 空。
-## 作者 11-28（确认台 168 选 A）：只给这一章有对口材料点的方向（[method material_kinds]；章节说不出有哪些材料点就不筛）
-func bias_dirs(chapter: ChapterDef) -> Array[StringName]:
-	var out: Array[StringName] = []
-	if chapter == null or tutorial_chapters().has(chapter):
-		return out
-	var kinds := material_kinds(chapter)
-	for o in bias_options(chapter):
-		var dir := StringName(o["id"])
-		if dir == MaterialBias.NONE or String(o["why"]) != "":
-			continue
-		if kinds.is_empty() or kinds.values().any(func(tags) -> bool: return MaterialBias.matches_kind(tags, MaterialBias.tags_of(dir))):
-			out.append(dir)
-	return out
-
-
-## 这一章的图会有哪几种材料节点 {种类: 标签}（地图配置有 `material_kinds()` 才说得出；说不出 = 空）
-func material_kinds(chapter: ChapterDef) -> Dictionary:
-	var out := {}
-	if chapter == null or chapter.map_source == null or chapter.node_rules == &"":
-		return out
-	var cfg := chapter.map_source.generator_config
-	var nr := ContentPaths.load_asset("node_rules", String(chapter.node_rules)) as NodeRules
-	if cfg == null or nr == null or not cfg.has_method("material_kinds"):
-		return out
-	var want: Array = (cfg.call("material_kinds") as Array).map(func(k) -> String: return String(k))
-	for k in nr.search_kinds:
-		if want.has(String(k)):
-			out[StringName(String(k))] = (nr.search_kinds[k] as Dictionary).get("tags", [])
-	return out
-
-
-## 作者 11-28：这一局给哪几种倾向可挑（[method MaterialBias.offers]；开局屏和 [method begin] 用同一个种子，算出来一样）
-func bias_offers(chapter: ChapterDef, p_seed: int) -> Array[StringName]:
-	return MaterialBias.offers(bias_dirs(chapter), p_seed)
-
-
-## 342 B3：[param dir] 这一章能不能选（无倾向总能选）
-func bias_allowed(chapter: ChapterDef, dir: StringName) -> bool:
-	if dir == MaterialBias.NONE:
-		return true
-	for o in bias_options(chapter):
-		if StringName(o["id"]) == dir:
-			return String(o["why"]) == ""
-	return false
 
 
 ## 342 B2：够格的剧情自动接上（进基地时调）。接上了存档
@@ -1672,7 +1637,7 @@ func save_settings() -> bool:
 func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse: Array[int] = [] as Array[int],
 		character: CharacterDef = null, layout: Array = [], difficulty: DifficultyDef = null, scale: StringName = &"", carry_value: int = 0,
 		spawn_id: int = -1, carry_funds: int = 0, preset_cost: int = 0, preset_ticket: StringName = &"", preset: LoadoutDef = null,
-		faith: StringName = &"", bias: StringName = &"") -> RunState:
+		faith: StringName = &"") -> RunState:
 	var refused := start_refusal(chapter, layout, preset)
 	if refused != "":
 		push_warning("GameFlow.begin：%s" % refused)
@@ -1757,9 +1722,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		meta.discard_board()     # 搬空了的空棋盘（一键置入后留着显示的）一并丢
 	seen_loot.clear()     # 237：新的一局 uid 从 1 重排（RunState.start 清了计数器），上一局记的「亮过」不能算到这一局的东西头上
 	_adopt(state)
-	# 作者 11-28：材料倾向 = 玩家在这一局给的几种里挑的那一种（[param bias]；不在给的里面 = 无倾向）
-	if bias != MaterialBias.NONE and bias_offers(chapter, state.run_seed).has(bias):
-		state.set_material_bias(bias)
+	state.set_resource_pick(bias_open() and not tutorial_chapters().has(chapter))     # 456：倾向开了，资源点上自己选
 	state.choose_starting_faith(faith)     # 信仰重构 A：开局屏显式选的神（没选 = 不奉神；不按载入顺序猜）；377：万神院里选的
 	if state.selected_faith != &"" and Pantheon.arrived(meta):
 		Pantheon.note_worship(meta, state.selected_faith)
@@ -2266,7 +2229,7 @@ func hide_overlay() -> bool:
 		return true
 	if run.events.pending_event() != null or not run.events.pending_battle.is_empty() or not run.events.pending_ransom.is_empty():
 		return false     # 256：天平上收不起来（关窗 = 不求饶，[method refuse_ransom]）
-	if screen == Screen.LOOT and run.has_pending_arrival():
+	if screen == Screen.LOOT and run.has_held_after_hunter():
 		# 134：猎手战的战利品收起来了，这个点的事还挂着：接着进点（剩下的战利品留在这个点上），有事就看，没事回地图
 		run.poke_hunters()
 		if not _queue.is_empty() or run.events.pending_event() != null or not run.events.pending_battle.is_empty():
@@ -2327,9 +2290,6 @@ func _reopen_entry() -> Dictionary:
 		return {"screen": Screen.EVENT, "node": here, "rest": true}     # 作者 10-22：「先回地图」的点，点节点 / 放大镜就再弹
 	if exit_here and not exit_closed:
 		return {"screen": Screen.EVENT, "node": here, "rest": true}     # 作者 11-21：没撤的撤离点，只要没关就能再打开
-	var safe := SafeModule.of(run)
-	if here != null and NodeEvents.effective_type(here) == &"safe" and safe != null and safe.is_open():
-		return {"screen": Screen.SAFE, "node": here}     # 092：站在没锁的保险箱上随时能再开
 	if ChestPlacer.waiting(here):
 		return {"screen": Screen.CHEST, "node": here}     # 154：没开锁的宝箱，站着随时能再开（404：精英留下的也算）
 	var altar := AltarModule.of(run)
@@ -2448,6 +2408,18 @@ func _drop_run(next: RunState) -> void:
 		(func() -> void: old.dispose()).call_deferred()
 
 
+## 435（作者 12-05）：这一场我方的伤害统计追加进存档位目录下这一局的文件（[DamageStatsLog]）。没有存档位（测试、沙盒）不写
+func _record_damage(state: RunState, node: MapNode, r: BattleResult, won: bool) -> void:
+	if slots == null or state == null or r == null:
+		return
+	var ev := state.events
+	var info := {"when": Time.get_datetime_string_from_system(false, true), "node": str(node.id) if node != null else "",
+		"type": String(ev.last_battle.get("type", "")), "enemy": String((ev.last_battle.get("content", {}) as Dictionary).get("enemy", "")),
+		"won": won, "chapter": String(state.chapter.id) if state.chapter != null else ""}
+	var path := DamageStatsLog.path_of("%s/%d" % [slots.root, slot], state.run_id)
+	DamageStatsLog.append_battle(path, state.run_id, r, info, CombatantSpec.item_names(ev.last_battle.get("player", null), items))
+
+
 ## 117：按设置给这一局开 / 关战斗的内部日志与回放存档（设置屏切换时也调，当场生效）
 func apply_battle_trace() -> void:
 	if run == null or run.events == null:
@@ -2501,6 +2473,7 @@ func _adopt(state: RunState) -> void:
 	if state.events != null:
 		state.events.difficulty_def = state.difficulty     # 127：搜索保底按难度等级
 		state.events.enemy_hp_mult = state.enemy_hp_mult()     # 320 A1
+		state.events.enemy_stamina_mult = state.enemy_stamina_mult()     # 454
 	if state.difficulty != null:
 		state.faith_defs = faith_defs     # 320 A6：这一局的信仰表（门槛按档改过），界面和结算读同一份
 	var ch := character_of(state.character_id)
@@ -2531,6 +2504,7 @@ func _adopt(state: RunState) -> void:
 		var bark_before: Dictionary = (meta.bark_memory.get(String(speaker), {}) as Dictionary).duplicate() if meta != null and speaker != &"" and BarkDef.remembers(b_type) else {}
 		if meta != null and r != null and speaker != &"" and BarkDef.remembers(b_type):
 			meta.note_bark(speaker, BarkScript.remember(r.log, won, r.buffs))
+		_record_damage(state, node, r, won)     # 435：伤害统计写进这一局的文件（跳过回放也写）
 		_push({"screen": Screen.BATTLE, "node": node, "result": r, "won": won, "new_reactions": fresh,
 			"speaker": speaker, "bark_memory": bark_before, "bark_mid": BarkDef.mid_lines(b_type),
 			"player": ev.last_battle.get("player", null), "enemy": ev.last_battle.get("enemy", null),

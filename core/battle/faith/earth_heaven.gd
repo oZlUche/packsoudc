@@ -167,13 +167,14 @@ func _start(ctx: RuleContext) -> void:
 	if sky_true > 0:
 		var p := DamagePacket.create(DamageTypes.PHYSICAL, StatMath.from_float(float(sky_true)), foe, me.side, 0, DamagePacket.Route.EFFECT)
 		p.pure = true
+		p.origin = "card:god_earth_sky"     # 435
 		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": SkillMomentum.MECHANIC, "key": "earth_sky", "count": dome})
 		DamageResolver.resolve(ctx.battle, p)
 	for pair in [["earth_ram", ram], ["earth_heavy", heavy], ["earth_jade", jade]]:
 		var n := int(pair[1])
 		if n > 0 and not foe.dead:
 			ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": SkillMomentum.MECHANIC, "key": String(pair[0]), "count": 1})
-			DamageResolver.deal(ctx.battle, foe, StatMath.from_float(float(n)), DamageTypes.PHYSICAL, me.side, 0, DamagePacket.Route.EFFECT)
+			DamageResolver.deal(ctx.battle, foe, StatMath.from_float(float(n)), DamageTypes.PHYSICAL, me.side, 0, DamagePacket.Route.EFFECT, "card:god_" + String(pair[0]))
 	for i in elements:
 		if foe.dead:
 			break
@@ -216,6 +217,7 @@ func _after(ctx: RuleContext, e: BattleEvent) -> void:
 	st["quake_at"] = now + StatMath.from_float(quake_cd)
 	var p := DamagePacket.create(DamageTypes.PHYSICAL, StatMath.from_float(float(quake)), foe, me.side, 0, DamagePacket.Route.EFFECT)
 	p.pure = true
+	p.origin = "card:god_earth_quake"     # 435
 	ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": SkillMomentum.MECHANIC, "key": "earth_quake", "count": 1})
 	DamageResolver.resolve(ctx.battle, p)
 

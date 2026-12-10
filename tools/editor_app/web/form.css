@@ -1,0 +1,36 @@
+/* 468：按字段表画出来的表单（form.js）—— 条件、后果、效果的卡片 */
+.form { display: flex; flex-direction: column; gap: 8px; }
+.frow { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 8px; }
+.frow > label { color: var(--text2); font-size: 13px; text-align: right; line-height: 1.25; overflow-wrap: anywhere; }
+.frow > .ctl { min-width: 0; display: flex; gap: 6px; align-items: center; }
+.frow > .ctl > input, .frow > .ctl > select, .frow > .ctl > textarea { flex: 1; min-width: 0; width: 100%; }
+.frow label.check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); }
+.frow input[type=number] { font: inherit; height: 32px; border: 1px solid var(--line-strong); border-bottom-color: #8a8a8a; border-radius: var(--radius); padding: 0 8px; background: var(--surface); }
+.frow input[type=number]:focus { outline: none; border-bottom: 2px solid var(--accent); }
+.frow textarea { resize: vertical; min-height: 56px; }
+.frow textarea.mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; }
+.frow textarea.bad { border-color: var(--danger); }
+.key-input { display: flex; gap: 4px; align-items: center; flex: 1; min-width: 0; flex-wrap: wrap; }
+.key-input input { flex: 1; min-width: 90px; font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px; }
+.key-input .btn svg { width: 16px; height: 16px; }
+.key-input .btn { display: inline-flex; align-items: center; padding: 0 7px; }
+.key-input .key-name { flex-basis: 100%; font-size: 12px; color: var(--text2); padding-left: 2px; }
+.key-input .key-name:empty { display: none; }
+.key-input .key-name.bad { color: var(--danger); }
+.pair { display: flex; gap: 6px; flex: 1; } .pair input { width: 50%; }
+.dict { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+.dict .drow { display: flex; gap: 6px; align-items: flex-start; }
+.dict .drow .lang { width: 26px; color: var(--text3); font-size: 12px; padding-top: 8px; }
+.dict .drow input:not([type=number]) { flex: 1; min-width: 0; }
+.dict .drow .num { width: 72px; }
+.btn.icon { width: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.btn.icon svg { width: 15px; height: 15px; }
+.objs { display: flex; flex-direction: column; gap: 8px; }
+.objs-head { font-size: 13px; font-weight: 600; color: var(--text2); margin-top: 6px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 8px; }
+.card .card { background: #fafafa; }
+.card-head { display: flex; align-items: center; gap: 4px; }
+.card-head .card-title { font-weight: 600; font-size: 13px; }
+.card-head .space { flex: 1; }
+.card-note { font-size: 12px; color: var(--text2); background: #f5f5f5; border-radius: 4px; padding: 4px 8px; }
+.objs .btn.add { align-self: flex-start; }

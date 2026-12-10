@@ -1,0 +1,22 @@
+{
+  "id": "jade_cicada",
+  "display_name": "玉蝉",
+  "display_names": {
+    "en": "Jade Cicada"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 3,
+  "value": 300,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "gem"
+}

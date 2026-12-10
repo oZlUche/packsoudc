@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_e5ktn"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_a5dvv"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_anhy6"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_5gvap"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_y1csd"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_e8md1"]
+
+[sub_resource type="Resource" id="Resource_r8gav"]
+script = ExtResource("6_e8md1")
+
+[resource]
+script = ExtResource("5_y1csd")
+id = &"ale"
+display_name = "麦酒"
+display_names = {
+"en": "Ale"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_r8gav")
+tags = Array[StringName]([&"food", &"crafted"])
+material = "clay"
+eat_steps = 4
+eat_axes = {
+"attack_speed": 3,
+"damage_taken": 1
+}

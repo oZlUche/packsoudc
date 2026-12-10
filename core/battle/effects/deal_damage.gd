@@ -97,6 +97,7 @@ func deal(ctx: RuleContext, type: StringName, extra_raw: int, mult: int = StatMa
 		var packet := DamagePacket.create(type, dmg, victim, ctx.owner.side, ctx.source_uid(), route_of(ctx, direct_override), penetration)
 		packet.crit = crit
 		packet.pure = pure
+		packet.origin = origin_of(ctx)     # 435
 		DamageResolver.resolve(ctx.battle, packet)
 		if not packet.cancelled:
 			landed = true
@@ -204,5 +205,5 @@ func describe() -> String:
 	return line
 
 
-const PERCENT_OF_NAMES := {"max_hp": {"zh": "最大生命", "en": "max Health"}, "current_hp": {"zh": "当前生命", "en": "current Health"},
-	"missing_hp": {"zh": "已损失生命", "en": "missing Health"}}
+const PERCENT_OF_NAMES := {"max_hp": {"zh": "生命上限", "en": "max Health"}, "current_hp": {"zh": "当前生命", "en": "current Health"},
+	"missing_hp": {"zh": "已失去的生命", "en": "missing Health"}}

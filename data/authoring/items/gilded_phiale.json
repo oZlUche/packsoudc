@@ -1,0 +1,22 @@
+{
+  "id": "gilded_phiale",
+  "display_name": "鎏金祭碗",
+  "display_names": {
+    "en": "Gilded Offering Bowl"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "rarity": 4,
+  "value": 750,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}

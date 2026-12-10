@@ -18,11 +18,16 @@ extends ItemContainer
 const EMPTY_UID := 0
 ## 120：读档时放不下的东西最多临时加几行来放（比最高的道具还高就够）
 const RESCUE_ROWS := 8
+## [method room_for] 试放用的号段（局内外真号远到不了）
+const ROOM_UID_BASE := 1 << 30
 
 var size: Vector2i = Vector2i(8, 6)
 
 ## true = 棋盘模式，普通物品必须落在包内
 var requires_bag: bool = false
+## 战利品容器（作者 12-10「拾取不能把东西扔在空格子里单独拿包」）：棋盘模式照旧（包当背景、包上的算包里的），
+## 但没包盖着的格子也能直接摆普通物品 —— 把包上的东西挪到空格，包就能单独拿走。只给尸体容器开，跟着存档走
+var loose_cells: bool = false
 
 ## 容器级准入回调（140：容器级准入标签删了，生产从来不设；包体自身的准入见 [member ItemDef.bag_accept_tags]）：`func(def: ItemDef) -> bool`，无效 = 不限。仓库用它接 [MetaState.keeps]（包进不了局外），规则只写在那一处
 var accept_filter: Callable = Callable()
@@ -81,7 +86,7 @@ func bag_at(c: Vector2i) -> int:
 func is_covered(c: Vector2i) -> bool:
 	if not in_bounds(c) or is_blocked(c):
 		return false
-	if not requires_bag:
+	if not requires_bag or loose_cells:
 		return true
 	return _bag_owner[_idx(c)] != EMPTY_UID or _pinned_cell(_idx(c))
 
@@ -186,7 +191,7 @@ func _bag_accepts(bag_def: ItemDef, def: ItemDef) -> bool:
 func _terrain_ok(cells: Array[Vector2i], origin: Vector2i) -> bool:
 	if not _cells_in_board(cells, origin):
 		return false
-	if requires_bag:
+	if requires_bag and not loose_cells:
 		for c in cells:
 			if _bag_owner[_idx(origin + c)] == EMPTY_UID:
 				return false          # 未被任何包覆盖
@@ -978,6 +983,30 @@ func can_admit(def: ItemDef) -> bool:
 	return def != null and find_first_fit(def)["found"]
 
 
+## 集市按数量买：照 [method try_add] 的找位顺序一件件试放 [param def]，数还放得下几件（最多数到 [param limit]）；
+## 在一份格子副本上试，本容器一格不动、不发信号
+func room_for(def: ItemDef, limit: int) -> int:
+	if def == null or limit <= 0 or not accepts(def):
+		return 0
+	var copy := GridInventory.new(size, id, requires_bag)
+	copy.loose_cells = loose_cells
+	copy.accept_filter = accept_filter
+	copy.only_tags = only_tags.duplicate()
+	copy.reject_tags = reject_tags.duplicate()
+	copy._occ = _occ.duplicate()
+	copy._bag_owner = _bag_owner.duplicate()
+	copy._blocked = _blocked.duplicate()
+	copy._items = _items.duplicate()
+	var n := 0
+	while n < limit:
+		var inst := ItemInstance.create(def, 0)
+		inst.uid = ROOM_UID_BASE + n     # 试算用的号，不会和真号撞
+		if not copy.try_add(inst):
+			break
+		n += 1
+	return n
+
+
 ## 自动找位置放入。放不下返回 false，实例保持游离态。
 func try_add(inst: ItemInstance, allow_rotate: bool = true) -> bool:
 	if inst == null:
@@ -1026,6 +1055,8 @@ func to_dict() -> Dictionary:
 		"items": item_dicts,
 		"place_seq": place_seq,
 	}
+	if loose_cells:
+		out["loose_cells"] = true     # 12-10：开着才写（别的容器字节不变）
 	# 147：有标签准入才写（老存档与别的容器字节不变）
 	if not only_tags.is_empty():
 		out["only_tags"] = Array(only_tags).map(func(t): return String(t))
@@ -1046,6 +1077,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase, size_override: Vector2i =
 		size_override if overridden else Vector2i(int(s[0]), int(s[1])), int(d.get("id", 0)), bool(d.get("requires_bag", false))
 	)
 
+	inv.loose_cells = bool(d.get("loose_cells", false))     # 12-10：摆东西之前读 —— 空格上的东西要放得回原位
 	# 140：老存档里的 accept_tags（恒为空）不读了
 	for t in d.get("only_tags", []):
 		inv.only_tags.append(StringName(String(t)))

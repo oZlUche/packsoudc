@@ -19,6 +19,10 @@ const SLATE_INSET := Vector2(28, 36)
 const PREVIEW_SIZE := 15
 ## 便条钉在哪（底图像素）：layout 的 text 区（工作台正面）让背包下的数值栏占了，便条钉在挂板下沿（上沿压住下框 16），同挂板一样宽；高随行数
 const NOTE_RECT := Rect2(1316, 330, 560, 0)
+## 作者 12-05：关闭 × 嵌在说明挂板板面的右上角（底图坐标；挂板 1316..1876）。16:9 窗底图上下各裁 60，y 取 100 才看得见；
+## 板面的字右边让出 [constant CLOSE_ROOM]，不被 × 压住
+const CLOSE_RECT := Rect2(1812, 100, 40, 40)
+const CLOSE_ROOM := 52.0
 ## 槽下便条：上沿（底图像素，槽框下 8）与左右内边距
 const SLOT_NOTE_TOP := 980.0
 const NOTE_PAD := 12
@@ -38,7 +42,6 @@ var _slot_notes: Array[PanelContainer] = []
 ## 194 §2：两槽满时按空槽 default 行试算的那一句
 ## 「铸牌」键（三张图跟着状态换）
 var _forge_btn: TextureButton
-var _back_btn: TextureButton
 var _inv: InventoryPanelScript = null
 var _layout: Dictionary = {}
 var _bg: TextureRect
@@ -109,8 +112,8 @@ func open(payload: Dictionary) -> void:
 
 	_forge_btn = _piece_button("forge_btn", UiText.t("forge.forge_btn"), forge)     # 作者 2026-10-27：右下铜盾「铸牌」键（原左上风箱把手）
 	_forge_btn.disabled = true
-	_back_btn = _piece_button("sign", UiText.t("setup.back"), to_map)
-	_back_btn.tooltip_text = UiText.t("forge.back_tip")
+	_close_corner(UiText.t("forge.back_tip"), to_map, false)     # 作者 12-05：右上角 ×（右上角是说明挂板：× 嵌在板面右上角），左下的「返回」路标删了
+	_spots[close_key] = CLOSE_RECT
 
 	_bag_host = _host(_rect(_layout.get("bag", {})))
 	_inv = _mount_bag(_bag_host, _slot_views[0], null, "player", true)     # 227：夜里的炉台用深色皮带框     # 棋盘上双击 → 第一个空槽（见 put_in）
@@ -148,6 +151,36 @@ func open(payload: Dictionary) -> void:
 		resized.connect(_place)
 	_refresh()
 	_place()
+	_show_coach.call_deferred()
+
+
+## 作者 12-05：第一次进铸炉放一段讲解（看完记进 coach_seen，不再放）；炉熄了不放
+const COACH := &"forge"
+var _coach: CoachOverlay = null
+
+
+func _show_coach() -> void:
+	if not is_inside_tree() or _coach != null or not _forge_open() or not CoachOverlay.due(flow, COACH):
+		return
+	_coach = CoachOverlay.run_on(self, COACH, flow, font, coach_rect)
+	if _coach != null:
+		_coach.closed.connect(func(): _coach = null)
+
+
+func coach() -> CoachOverlay:
+	return _coach
+
+
+## 讲解指的地方（全局坐标）：`slots` 三槽合起来，别的同 [method spot_rect]
+func coach_rect(id: StringName) -> Rect2:
+	var which := String(id)
+	if which == "slots":
+		var r := _slot_hosts[0].get_global_rect()
+		for h in _slot_hosts:
+			r = r.merge(h.get_global_rect())
+		return r
+	var local := spot_rect(which)
+	return Rect2(get_global_transform() * local.position, local.size) if local.has_area() else Rect2()
 
 
 ## 300 §2.4：包里这件双击 / 右键去哪：铸炉第一个空槽（铸炉用过 / 不收这件 = null）
@@ -178,11 +211,7 @@ func _align_slot_notes() -> void:
 		if frame == null:
 			continue
 		var r := frame.get_global_rect()
-		# 左下「返回」路标伸进了时机槽便条的左下角：便条照样贴齐槽框，字往右让开路标（v4.06 复测：英文第三、四行被盖住）
 		var left := float(NOTE_PAD)
-		var sign_ := _back_btn.get_global_rect() if _back_btn != null else Rect2()
-		if sign_.has_area() and sign_.position.x < r.position.x and sign_.end.x > r.position.x and sign_.position.y > r.end.y:
-			left = sign_.end.x - r.position.x + NOTE_PAD * 0.5
 		var box := note.get_theme_stylebox("panel")
 		if box != null:
 			box.content_margin_left = left
@@ -216,8 +245,6 @@ func _piece_button(which: String, text: String, handler: Callable) -> TextureBut
 	b.mouse_entered.connect(func(): b.modulate = Color(HOVER_LIFT, HOVER_LIFT, HOVER_LIFT) if not b.disabled else Color.WHITE)     # 悬停提亮一点
 	b.mouse_exited.connect(func(): b.modulate = Color.WHITE)
 	b.set_meta(&"piece", which)
-	if which == "sign":
-		b.texture_normal = UiTheme.art_cached(UiTheme.lang_art("forge/sign_back"))     # 221：英文版 BACK
 	add_child(b)
 	return b
 
@@ -247,7 +274,7 @@ func _place() -> void:
 		_slot_views[i].position = ((_slot_hosts[i].size - _slot_views[i].size) * 0.5).floor()     # 格子 60 像素不缩放，在槽口里居中
 	_out_view.position = ((_out_host.size - _out_view.size) * 0.5).floor()
 	_slate.position += SLATE_INSET * s     # 板面在框里面
-	_slate.custom_minimum_size.x = maxf(0.0, _slate.custom_minimum_size.x - SLATE_INSET.x * 2.0 * s)
+	_slate.custom_minimum_size.x = maxf(0.0, _slate.custom_minimum_size.x - (SLATE_INSET.x * 2.0 + CLOSE_ROOM) * s)
 	_slate.size.x = _slate.custom_minimum_size.x
 	# 测试 v4.60：英文说明比中文长，中号字最后一行压到下面的便条 —— 板面到便条上沿放不下就缩字
 	TextFit.fit_wrapped_height(_slate, slate_room() * s, UiTheme.sz(SLATE_SIZE), SLATE_SIZE - 3)
@@ -255,7 +282,6 @@ func _place() -> void:
 	_text_note.reset_size.call_deferred()
 	_align_slot_notes.call_deferred()
 	_place_piece(_forge_btn, "forge_btn", s, offset)
-	_place_piece(_back_btn, "sign", s, offset)
 
 
 ## 说明板的字能占多高（设计坐标）：板面上沿到便条上沿，留一点缝
@@ -266,7 +292,7 @@ func slate_room() -> float:
 
 func _place_piece(b: TextureButton, which: String, s: float, offset: Vector2) -> void:
 	var at: Array = (_layout.get(which, {}) as Dictionary).get("pos", [0, 0])
-	var key := "sign_back" if which == "sign" else "forge_btn_ready"
+	var key := "forge_btn_ready"
 	var meta: Dictionary = (_layout.get("pieces", {}) as Dictionary).get(key, {})
 	var sz: Array = meta.get("size", [0, 0])
 	var org: Array = meta.get("origin", [0, 0])
@@ -462,7 +488,7 @@ func backdrop_state() -> StringName:
 	return &"lit" if _forge_open() else &"cold"
 
 
-## 摆在底图上的一块现在在屏上的矩形（测试看）：slot0..2 / output / bag / text / slate / forge_btn / sign
+## 摆在底图上的一块现在在屏上的矩形（测试看）：slot0..2 / output / bag / text / slate / forge_btn
 func spot_rect(which: String) -> Rect2:
 	match which:
 		"output":
@@ -475,8 +501,6 @@ func spot_rect(which: String) -> Rect2:
 			return _slate.get_rect()
 		"forge_btn":
 			return _forge_btn.get_rect()
-		"sign":
-			return _back_btn.get_rect()
 	if which.begins_with("slot"):
 		return _slot_hosts[int(which.substr(4))].get_rect()
 	return Rect2()

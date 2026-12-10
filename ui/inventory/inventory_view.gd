@@ -42,7 +42,7 @@ const COLOR_VICTIM := Color(0.98, 0.62, 0.25)
 const FOOTPRINT_INSET := 0.0
 const FOOTPRINT_FILL := 0.26
 const FOOTPRINT_BAG_FILL := 0.12
-const FOOTPRINT_IDLE_FILL := 0.12     # 299：平时每格垫的稀有度淡底（画在图下面）
+const FOOTPRINT_IDLE_FILL := 0.45     # 299：平时每格垫的稀有度底色（画在图下面）；作者 12-05 嫌暗分不清，12% → 45%
 ## 白档（普通）的占格层用带点灰的白 —— 纯白铺在浅色棋盘上看不出来（作者 10-27）
 const FOOTPRINT_WHITE := Color("b3afa6")
 ## 所有棋盘视图都在这一组里（点中一件时整组重画）
@@ -103,6 +103,8 @@ const GROUND_WAREHOUSE := {
 @export var show_adjacency: bool = true
 ## 085：物品右上角的小记号（uid → 文字），比如配了对等着合成的「合」。持有方设，改了 queue_redraw
 var badges: Dictionary = {}
+## 集市（作者 2026-12-05）：追踪的科技还缺的材料（道具 id → true），左上角画追踪标记
+var tracked_ids: Dictionary = {}
 ## 281：先不画的物品（uid → true）—— 寂灭的黑洞动画自己画那件，演完再交回来。持有方设，改了 queue_redraw
 var veiled: Dictionary = {}
 ## 264 §六：筛选（`func(item: ItemInstance) -> bool`）—— 给了就把不匹配的压灰（不挪位）；不给 = 都不压。持有方设，改了 queue_redraw
@@ -632,6 +634,8 @@ func _gui_input(event: InputEvent) -> void:
 	if inventory == null:
 		return
 	if event is InputEventMouseMotion:
+		if _box_from.x >= 0.0 and not ((event as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT):
+			box_cancel()     # 402 补：左键早松了、松开那一下没到这里（被别处吃掉）—— 框作废，不跟着鼠标走
 		if _box_from.x >= 0.0:
 			box_motion((event as InputEventMouseMotion).position)     # 402：框着
 			accept_event()
@@ -718,8 +722,8 @@ func _draw() -> void:
 			self, bag_cells, bag_anchor, cell_px, Names.of(b.def), font, 11, Color("79839a")
 		)
 
-	if idle_tint and not footprints:
-		_draw_idle_tints()     # 299：平时每格垫一层淡的稀有度色，压在图下面；拿起时换 239 那层
+	if idle_tint:
+		_draw_idle_tints()     # 299：平时每格垫一层稀有度底色，压在图下面；拿起时也留着，239 那层再叠在图上（作者 12-05 调亮后，拿起不能反而变淡）
 	# 物品。休眠的信仰道具（8-4：不是激活的那个信仰）画灰、标「休眠」
 	var active_faith := FaithState.board_tag(inventory) if show_adjacency else &""
 	var linked: Dictionary = link_marks()["uids"] if view_mode == VIEW_LINKS else {}     # §6 联动：连上了的道具
@@ -778,6 +782,8 @@ func _draw() -> void:
 		if not picked:     # 268：勾了的左下角让给金勾（美术设计 15:57：和耐久点同一角）
 			ItemPainter.draw_charges(self, item, item.rotation, anchor, cell_px, tint)     # 208：耐久没满、又没这一档的图：左下角次数点
 		ItemPainter.draw_lock(self, item, item.rotation, anchor, cell_px, tint)     # 230：玩家锁住的：左上角小锁
+		if tracked_ids.has(item.def.id):
+			ItemPainter.draw_tracked_badge(self, ItemPainter.tracked_rect(item.def, item.rotation, anchor, cell_px, item.is_locked_by_player()), tint)
 		ItemPainter.draw_pin(self, item, item.rotation, anchor, cell_px, tint)     # 255：随身之物：右上角小钉
 		ItemPainter.draw_favorite(self, item, item.rotation, anchor, cell_px, tint)     # 265：收藏：右上角星（有钉往左让）
 		ItemPainter.draw_honor(self, item, item.rotation, anchor, cell_px, tint)     # 256：军功牌：右下角「军功 N」

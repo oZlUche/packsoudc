@@ -17,6 +17,10 @@ extends Resource
 ## 由 [OvertimeRules] 在代码里造，不是内容
 @export var system: bool = false
 
+## 作者 12-06：说明 —— 悬浮窗效果段的第一行（子窗、战斗状态栏、百科同一段），空 = 不写；内容由作者填。`descriptions` 是别的语言
+@export_multiline var description: String = ""
+@export var descriptions: Dictionary = {}
+
 ## 171（作者定）：是否有专属解说 —— 悬浮窗的增益 / 受益句提到这个 buff 时，有解说写解说、没有只写名字（基础轴的 buff 直接用名字）
 @export var has_blurb: bool = false
 ## 171：解说文本（`has_blurb` 真才显示、才写进 JSON）；`blurbs` 是别的语言，`{"en": "…"}`（和 display_names 同款）

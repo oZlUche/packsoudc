@@ -20,6 +20,8 @@ const ICON := 50.0
 ## 说明的字号；放不下时最小缩到 [constant BODY_MIN]，再放不下卡片往下长
 const BODY_SIZE := 15
 const BODY_MIN := 12
+## 437：折行时每行比说明栏窄这么多，量出来的宽和排出来的宽差一点也不会被自动折行再拆一次
+const WRAP_SLACK := 4.0
 const LAYER_BOTTOM := 12.0
 const LAYER_INK := Color("7a5a30")
 const KEY_SIZE := Vector2(120, 40)
@@ -33,9 +35,16 @@ var removing := false
 var _title: Label
 var _cards: HBoxContainer
 var _reroll: Button
+var _keys: HBoxContainer     # 434：三个键都没摆时整行藏起来
 var _remove: Button
 var _skip: Button
 var _note: Label
+## 作者 12-05：牌面上的关键词停一会儿开说明窗（[method HoverTip.show_term]）。地图屏开选牌时给一扇压在遮罩上的；没给就沿祖先找 / 造一扇
+var tip: HoverTip = null
+## 鼠标停着的牌面关键词（词条 id）、哪张牌、停了多久
+var _hover_term := ""
+var _hover_card: Control = null
+var _hover_t := 0.0
 
 
 func _init(p_level: LevelModule) -> void:
@@ -50,18 +59,18 @@ func _init(p_level: LevelModule) -> void:
 	_cards = UiTheme.hbox(16)
 	_cards.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(_cards)
-	var keys := UiTheme.hbox(16)
-	keys.alignment = BoxContainer.ALIGNMENT_CENTER
-	add_child(keys)
+	_keys = UiTheme.hbox(16)
+	_keys.alignment = BoxContainer.ALIGNMENT_CENTER
+	add_child(_keys)
 	_reroll = _key(reroll)
 	_reroll.name = "Reroll"
-	keys.add_child(_reroll)
+	_keys.add_child(_reroll)
 	_remove = _key(toggle_remove)
 	_remove.name = "Remove"
-	keys.add_child(_remove)
+	_keys.add_child(_remove)
 	_skip = _key(skip)     # 396：万神院 60 起才有
 	_skip.name = "Skip"
-	keys.add_child(_skip)
+	_keys.add_child(_skip)
 	rebuild()
 
 
@@ -78,6 +87,10 @@ static func _plate(label: Label) -> PanelContainer:
 
 
 func rebuild() -> void:
+	_hover_term = ""
+	_hover_card = null
+	if tip != null and is_instance_valid(tip):
+		tip.hide_tip()
 	for c in _cards.get_children():
 		_cards.remove_child(c)
 		c.queue_free()
@@ -110,9 +123,11 @@ func rebuild() -> void:
 	var ids := level.offer()
 	for i in ids.size():
 		_cards.add_child(_card(i, ids[i]))
+	_reroll.visible = level.rerolls_total() > 0     # 434：万神院没开【重选】就不摆
 	_reroll.text = UiText.t("level.reroll") % level.rerolls_left()
 	_reroll.disabled = level.rerolls_left() <= 0 or seed_pick
 	_reroll.tooltip_text = UiText.t("level.reroll_tip") if level.rerolls_left() > 0 else UiText.t("level.none_left")
+	_remove.visible = level.removals_total() > 0     # 434：没点科技【禁用】就不摆
 	_remove.text = UiText.t("level.remove") % level.removals_left()
 	_remove.disabled = level.removals_left() <= 0 or seed_pick
 	_remove.tooltip_text = UiText.t("level.remove_tip") if level.removals_left() > 0 else UiText.t("level.none_left")
@@ -121,17 +136,42 @@ func rebuild() -> void:
 	_skip.text = UiText.t("level.skip") % level.skips_left()
 	_skip.disabled = level.skips_left() <= 0 or seed_pick
 	_skip.tooltip_text = UiText.t("level.skip_tip") if level.skips_left() > 0 else UiText.t("level.none_left")
+	_keys.visible = _reroll.visible or _remove.visible or _skip.visible
+
+
+## 牌面说明的富文本：居中，数字上色
+static func body_bbcode(text: String, terms: Array = []) -> String:
+	return "[center]%s[/center]" % Glossary.mark_rich(Glossary.bonus_numbers(text), terms)     # 作者 12-05：关键词标出来（下划线 + 词条色）
+
+
+## 437：按这块富文本现在的字体字号，把说明按分句折好（「，」「；」后断，数和单位不拆，几行长短接近）
+static func wrap_body(body: RichTextLabel, text: String) -> String:
+	if text.contains("["):
+		return text     # 自带标签的（图标等）不量，交给自动折行
+	var font := body.get_theme_font(&"normal_font")
+	var px := body.get_theme_font_size(&"normal_font_size")
+	if font == null:
+		return text
+	var measure := func(s: String) -> float: return font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	return ClauseWrap.wrap(text, body.size.x - WRAP_SLACK if body.size.x > 0.0 else CARD_W - 28 - WRAP_SLACK, measure)
 
 
 ## 说明放不下（英文、大字号）就一号一号缩小，直到不压到下沿的层数那一行；缩到最小还不够就把卡片加高（测试报告 v8.73）
+## 437：每换一个字号都按分句重折一遍
 func _fit_body(body: RichTextLabel, title: Control) -> void:
 	if not is_instance_valid(body) or not body.is_inside_tree():
 		return
 	var room := CARD_H - LAYER_BOTTOM - 18.0 - (MEDALLION_TOP + MEDALLION + 8.0) - title.size.y - 6.0
+	var raw := String(body.get_meta(&"card_text", ""))
+	var found: Array = body.get_meta(&"card_terms", [])
 	var n := BODY_SIZE
+	if raw != "":
+		UiTheme.set_rich(body, body_bbcode(wrap_body(body, raw), found))
 	while n > BODY_MIN and body.get_content_height() > room:
 		n -= 1
 		UiTheme.rich_size(body, n)
+		if raw != "":
+			UiTheme.set_rich(body, body_bbcode(wrap_body(body, raw), found))
 	var extra := ceilf(body.get_content_height() - room)
 	var btn := body.get_parent().get_parent() as Control
 	if extra > 0.0 and btn != null:
@@ -190,8 +230,15 @@ func _card(i: int, cid: StringName) -> Control:
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART     # 测试报告 v8.87：英文大字号的长牌名折行，不把这一栏撑出卡边
 	title.custom_minimum_size.x = CARD_W - 28
 	col.add_child(title)
-	var body := UiTheme.rich_block(CARD_W - 28, BODY_SIZE, "[center]%s[/center]" % Glossary.bonus_numbers(level.card_text(cid)))
+	var raw := level.card_text(cid)
+	var found := CardTerms.found_in(raw, level, cid)
+	var body := UiTheme.rich_block(CARD_W - 28, BODY_SIZE, body_bbcode(raw, found))
 	body.name = "Body"
+	body.set_meta(&"card_text", raw)     # 437：进树量得到字宽后按分句重折（[method _fit_body]）
+	body.set_meta(&"card_terms", found)
+	body.meta_underlined = false     # 下划线由 BBCode 自己写（[u]）
+	body.meta_hover_started.connect(func(meta): _term_entered(String(meta), btn))
+	body.meta_hover_ended.connect(func(_meta): _term_left())
 	col.add_child(body)
 	_fit_body.call_deferred(body, title)
 	# 底部：拿了是第几层（388：质变牌只能拿一次，升级版写「升级」，原牌不写）
@@ -221,9 +268,56 @@ func _card(i: int, cid: StringName) -> Control:
 	ribbon.add_child(tag)
 	btn.add_child(ribbon)
 	ribbon.resized.connect(func(): ribbon.position.x = (CARD_W - ribbon.size.x) / 2.0)     # 复测 v7.90：英文大字号的字比 72 宽，条撑宽后仍居中
-	for c in [medal, col, layer, ribbon, tag, title, body]:
+	for c in [medal, col, layer, ribbon, tag, title]:
 		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.mouse_filter = Control.MOUSE_FILTER_PASS     # 作者 12-05：说明要认得鼠标停在哪个关键词上；点击照样传给牌（选牌）
 	return btn
+
+
+#region 作者 12-05：牌面关键词的说明窗
+## 这张牌牌面上认得的关键词（`{id: {"name", "text"}}`，给说明窗）
+static func card_terms(card: Control) -> Dictionary:
+	var body := card.find_child("Body", true, false) as RichTextLabel if card != null else null
+	return CardTerms.dict(body.get_meta(&"card_terms", [])) if body != null else {}
+
+
+func _term_entered(meta: String, card: Control) -> void:
+	if not meta.begins_with("term:"):
+		return
+	_hover_term = meta.trim_prefix("term:")
+	_hover_card = card
+	_hover_t = 0.0
+
+
+func _term_left() -> void:
+	_hover_term = ""
+	_hover_card = null
+	_hover_t = 0.0
+	var t := _tip()
+	if t != null and t.showing_term() != "":
+		t.release()
+
+
+func _tip() -> HoverTip:
+	if tip == null or not is_instance_valid(tip):
+		tip = HoverTip.host_for(self)
+	return tip
+
+
+func _process(delta: float) -> void:
+	hover_tick(delta, get_global_mouse_position())
+
+
+## 停在关键词上满 [constant HoverTip.TERM_SEC] 秒开说明窗（测试直接喂时间）
+func hover_tick(delta: float, mouse: Vector2) -> void:
+	if _hover_term == "" or not is_instance_valid(_hover_card):
+		return
+	_hover_t += delta
+	var t := _tip()
+	if t == null or _hover_t < HoverTip.TERM_SEC or t.showing_term() == _hover_term or t.is_pinned():
+		return
+	t.show_term(card_terms(_hover_card), _hover_term, _hover_card.get_global_rect(), mouse)
+#endregion
 
 
 ## 类别条上的字：通用牌写类别；388 神的基础牌写神名，质变牌写「质变」
@@ -341,10 +435,20 @@ func coach_rect(id: StringName) -> Rect2:
 		&"cards":
 			return _cards.get_global_rect()
 		&"reroll":
-			return _reroll.get_global_rect()
+			return _reroll.get_global_rect() if _reroll.visible else Rect2()
 		&"remove":
-			return _remove.get_global_rect()
+			return _remove.get_global_rect() if _remove.visible else Rect2()
 	return Rect2()
+
+
+## 434：键没摆出来（没次数）的讲解步骤不讲
+func coach_shown(id: StringName) -> bool:
+	match id:
+		&"reroll":
+			return _reroll.visible
+		&"remove":
+			return _remove.visible
+	return true
 
 
 func offered() -> Array[StringName]:

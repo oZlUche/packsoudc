@@ -1,6 +1,6 @@
 ## 报告 428（v10.46 云测的改进建议，作者 2026-12-03 逐条选定）：
 ## 1 不许带入的章名牌上锁、悬浮列固定补给；3 容器里亮出来的、拾取后能合的标淡色小锤；4 角色横条头上一排特性徽记；
-## 5 首次预设提示挂在预设牌旁边；6 搜索屏揭示没完只有【结束搜索】，完了换成【收起】
+## 5 首次预设提示挂在预设牌旁边；6 搜索屏揭示没完只有【结束搜索】，完了换成【收起】—— 作者 12-10 反复搜索反馈：揭示完也只留【关闭】（回「再搜 / 走」）
 extends RefCounted
 
 const Slice := preload("res://tests/ui/test_slice_v614.gd")
@@ -28,18 +28,21 @@ static func _container_rig(root: Window, search: bool) -> Dictionary:
 
 
 static func frame_search_corner_and_pickup_fuse(t: TestCase, root: Window) -> void:
-	t.begin("428 第 3、6 条 · 搜索屏：揭示没完只有【结束搜索】、完了换【收起】同一位置；亮出来的匕首能和背包里那把合 → 淡色小锤 + 悬浮一行；没亮的不标")
+	t.begin("428 第 3、6 条 · 搜索屏：右上角只有【关闭】（揭示中、揭示完都是，作者 12-10：不然点不到「再搜一次」）；亮出来的匕首能和背包里那把合 → 淡色小锤 + 悬浮一行；没亮的不标")
 	var rig := _container_rig(root, true)
 	var screen = rig["screen"]
 	var other: ItemInstance = rig["other"]
 	t.check(not screen.search_done(), "前提：还在揭示")
 	t.eq(screen.corner_button(), "close", "揭示中只有【结束搜索】")
 	t.check(not screen.pickup_fuse().has(other.uid), "没亮的不标小锤")
+	t.eq(rig["run"].meta.flag(&"guide_pickup_fuse"), 0, "未揭示不消耗拾取提示")
 	var at: Vector2 = screen._close_btn.position
 	screen.skip_reveal()
 	t.check(screen.search_done(), "揭示完了")
-	t.eq(screen.corner_button(), "minimize", "换成【收起】")
-	t.eq(screen._minimize_btn.position, at, "同一个位置")
+	t.eq(rig["run"].meta.flag(&"guide_pickup_fuse"), 1, "首次可配对时提示拾取")
+	t.eq(screen.corner_button(), "close", "揭示完还是【关闭】，不换成回地图的【收起】")
+	t.is_null(screen._minimize_btn, "搜索屏没有【收起】")
+	t.eq(screen._close_btn.position, at, "同一个位置")
 	t.check(screen.pickup_fuse().has(other.uid), "亮出来能合：标了")
 	t.check(String(screen.pickup_fuse().get(other.uid, "")).contains(Names.of_item(other)), "悬浮那一行写搭档的名字：%s" % str(screen.pickup_fuse()))
 	var tip := ItemTooltip.describe_full(other, null, &"", "", String(screen.pickup_fuse()[other.uid]))
@@ -62,6 +65,7 @@ static func frame_loot_corner_unchanged(t: TestCase, root: Window) -> void:
 	t.eq(screen.corner_button(), "minimize", "只有收起")
 	screen.skip_reveal()
 	t.check(screen.pickup_fuse().has((rig["other"] as ItemInstance).uid), "亮了：标小锤")
+	t.eq(rig["run"].meta.flag(&"guide_pickup_fuse"), 1, "战利品也使用同一份拾取标记")
 	screen.free()
 	(rig["run"] as RunState).dispose()
 
@@ -110,6 +114,19 @@ static func frame_setup_lock_badges_hint(t: TestCase, root: Window) -> void:
 		t.check(absf(hint.global_position.x + setup.PRESET_HINT_ARROW + 14.0 - col.get_center().x) <= 1.0, "箭头对着预设那一列")
 		setup.choose_preset(0)
 		t.check(not hint.visible, "选了预设就收")
+	var tag := setup._preset_btns[1] as PresetTag
+	tag.grab_focus()
+	t.eq(root.gui_get_focus_owner(), tag, "配装牌可获焦")
+	t.eq(setup.bias_tip_text(), tag.tooltip_text, "聚焦可读到当前预设的装备清单")
+	for key in [KEY_ENTER, KEY_SPACE]:
+		setup.choose_preset(-1)
+		for down in [true, false]:
+			var press := InputEventKey.new()
+			press.keycode = key
+			press.pressed = down
+			root.push_input(press, true)
+		t.eq(setup.preset_index, 0, "按确认选中第一套")
+		t.eq(setup.page(), 1, "键盘选装备不意外翻页")
 	game.queue_free()
 
 

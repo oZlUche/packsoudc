@@ -43,10 +43,20 @@ static func frame_lattice_preview(t: TestCase, root: Window) -> void:
 	ends.sort()
 	t.eq(ends, [0, last], "入口一个在第 0 层、一个在最后一层（%s）" % [ends])
 	t.check(g.entry_ids.all(func(id: int) -> bool: return pv.mark_alpha(id) > 0.5), "入口印记都在墨化那片里")
-	var far := 0.0
+	# 作者 12-05 (3)：格阵化开矩形框，整张图都在框里、框不出预览
+	t.check(pv.rect_frame, "格阵的预览框是矩形")
+	var half := pv.frame_half()
+	t.check(half.x > half.y, "横置沙漏的框横着长（%s）" % half)
+	t.check(Rect2(pv.center() - half, half * 2.0).grow(MapPreview.SOFTNESS).size.x <= pv.size.x + 0.5, "框加墨边不出预览")
+	var out := 0
 	for id in g.node_ids():
-		far = maxf(far, pv.canvas_to_view(LatticeMapLayout.new().positions(g, pv.canvas)[id]).distance_to(pv.center()))
-	t.check(far <= pv.target_radius() + 1.0, "整张图都落在化开那片里（最远 %.0f ≤ 半径 %.0f）" % [far, pv.target_radius()])
+		var q := (pv.canvas_to_view(LatticeMapLayout.new().positions(g, pv.canvas)[id]) - pv.center()).abs() - half
+		if maxf(q.x, q.y) > 0.0:
+			out += 1
+	t.eq(out, 0, "整张图都落在矩形框里")
+	t.eq(pv.ends.size(), g.node_ids().filter(func(id: int) -> bool: return g.get_node(id).type == &"core").size(), "作者 12-05 (4)：每个核心点一枚终点标记")
+	t.check(pv.end_points().all(func(p: Vector2) -> bool: return pv.alpha_at(p) > 0.5), "终点标记在框里、看得见")
+	t.check(pv._veil.a > 0.0, "作者 12-05 (2)：底图盖了薄纱")
 	t.check(setup.needs_spawn(), "没挑出生点")
 	t.check(setup.can_depart() != "", "出发灰着（%s）" % setup.can_depart())
 	var lat := pv.layout as LatticeMapLayout
@@ -57,7 +67,7 @@ static func frame_lattice_preview(t: TestCase, root: Window) -> void:
 			drawn += 1
 	t.check(drawn > 0, "有 %d 条层线" % drawn)
 	t.check(pv.line_color().get_luminance() > 0.5, "深底的图：层线用纸色（墨色压在深底上看不见）")
-	t.check(not pv._paper_covers(pv.paper_on_screen()), "宽图的纸上下盖不满化开那片：纸外画桌面")
+	t.check(pv._paper_covers(pv.paper_on_screen()), "作者 12-05 (3)：矩形框按画布撑满，纸盖满框（不再露桌面）")
 	# 215 起第二章逐层收窄：层线中间短、两头长
 	t.check(LatticeMapLayout.is_horizontal(g), "横置沙漏")
 	var len_of := func(r: int) -> float:
@@ -157,6 +167,10 @@ static func frame_ring_unchanged(t: TestCase, root: Window) -> void:
 	t.eq(pv.canvas.size, Vector2.ONE * RingLayoutBase.canvas_side(pv.levels), "画布 = 环数算的方形")
 	t.check(pv.line_color().get_luminance() < 0.5, "浅底：圈照旧是墨色")
 	t.check(pv._paper_covers(pv.paper_on_screen()), "同心环的纸盖满化开那片（不画桌面）")
+	t.check(not pv.rect_frame and pv.frame_half() == Vector2.ZERO, "作者 12-05 (3)：同心环的预览框照旧是圆")
+	t.eq(pv.ends.size(), 1, "作者 12-05 (4)：一枚终点标记")
+	if pv.ends.size() == 1:
+		t.check(pv.end_points()[0].distance_to(pv.center()) < 1.0, "终点在圆心（核心点）")
 	var g: MapGraph = setup.preview_graph(c, setup.scale_id)
 	var ring := MapLayout.for_graph(g) as RingLayoutBase
 	var area := Rect2(Vector2.ZERO, ring.canvas_size(g))

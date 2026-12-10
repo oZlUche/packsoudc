@@ -37,7 +37,7 @@ descriptions = {
 }
 shape = SubResource("Resource_g7axs")
 rarity = 2
-tags = Array[StringName]([&"material", &"crafted", &"part", &"clockwork"])
+tags = Array[StringName]([&"component", &"crafted", &"part", &"clockwork"])
 material = "metal"
 combat = SubResource("Resource_a73qx")
 wild = SubResource("Resource_7go1y")

@@ -54,7 +54,10 @@ nodes = Array[Dictionary]([{
 gift_every = 25
 note_rep = 3
 gift_pool = Array[Dictionary]([{
-"funds": 30
+"count": [1, 3],
+"kinds": [3, 4],
+"tag": "ingredient",
+"weights": [10, 8, 3]
 }])
 facilities = {
 "market": "greylamp_check_scale"
@@ -75,6 +78,7 @@ regular = Array[Dictionary]([{
 },
 "u": 15
 }, {
+"cap": 3,
 "goal": "hand_in",
 "name": "收布料",
 "names": {

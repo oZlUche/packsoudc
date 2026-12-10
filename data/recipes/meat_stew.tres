@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/inventory/recipe_def.gd" id="1_faj6a"]
+
+[resource]
+script = ExtResource("1_faj6a")
+id = &"meat_stew"
+display_name = "炖肉"
+display_names = {
+"en": "Meat Stew"
+}
+inputs = Array[StringName]([&"vegetable_soup", &"game_meat"])
+output = &"meat_stew"
+adjacent = true
+note = "兽肉拖到野菜汤上：炖成炖肉。"
+notes = {
+"en": "Drop the Game Meat onto the Wild Greens Soup: it stews into Meat Stew."
+}

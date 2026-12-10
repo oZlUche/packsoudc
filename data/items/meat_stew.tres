@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_m0eg8"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_1ldgx"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_wdtt0"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="4_4cglh"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_bjhmi"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_n6rgr"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="7_ydkyu"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="8_sah64"]
+
+[sub_resource type="Resource" id="Resource_3qqjf"]
+script = ExtResource("4_4cglh")
+base_stats = {
+"max_hp": 30,
+"max_stamina": 120,
+"regen_stamina": 6
+}
+
+[sub_resource type="Resource" id="Resource_g32t2"]
+script = ExtResource("8_sah64")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0)])
+
+[resource]
+script = ExtResource("7_ydkyu")
+id = &"meat_stew"
+display_name = "炖肉"
+display_names = {
+"en": "Meat Stew"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_g32t2")
+rarity = 1
+tags = Array[StringName]([&"food", &"nature"])
+material = "flesh"
+combat = SubResource("Resource_3qqjf")
+eat_steps = 8

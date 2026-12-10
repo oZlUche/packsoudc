@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_4rni6"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_c8i0d"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_4o3il"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_8yuva"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_1tmx8"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_0t78m"]
+
+[sub_resource type="Resource" id="Resource_2lexj"]
+script = ExtResource("6_0t78m")
+cells = Array[Vector2i]([Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2)])
+
+[resource]
+script = ExtResource("5_1tmx8")
+id = &"painted_jar"
+display_name = "彩绘陶罐"
+display_names = {
+"en": "Painted Jar"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_2lexj")
+rarity = 3
+value = 900
+tags = Array[StringName]([&"valuable", &"crafted", &"treasure"])
+material = "clay"

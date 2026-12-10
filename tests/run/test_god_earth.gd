@@ -264,19 +264,10 @@ static func run_dig(t: TestCase) -> void:
 	t.check(run.events.pending_event() == null, "没有挂着的事件")
 	t.eq(EarthHeavenPerk.dig_due(lv), 1, "还掉一次")
 	t.check(String(lv.god_state.get("earth_dig_last", "")) != "", "记下翻到的（%s）" % lv.god_state.get("earth_dig_last", ""))
-	# 有材料倾向：只出那一系
-	run.material_bias = &"mineral"
-	var only := MaterialBias.tags_of(run.material_bias)
+	# 456：出征倾向删了，发掘就是普通搜索
 	t.check(EarthHeavenPerk.start_dig(lv), "第二次开了")
 	var s2 := run.events.current_search
-	if s2 != null and not only.is_empty():
-		t.eq(s2.only_tags, only, "按这一局的材料倾向只出那一系（%s）" % str(only))
-		var ok := true
-		for inst in s2.haul().items():
-			var d := (inst as ItemInstance).def
-			if not SearchSession.in_kind(d, only) and not d.has_tag(&"blessed"):
-				ok = false
-		t.check(ok, "翻到的都是那一系")
+	t.check(s2 != null and s2.only_tags.is_empty(), "普通搜索的池子")
 	run.events.pause_search()
 	t.eq(EarthHeavenPerk.dig_due(lv), 0, "都还掉了")
 	run.dispose()
@@ -470,3 +461,60 @@ static func run_start_boons_on_bar(t: TestCase) -> void:
 	var domes := EarthHeaven.count_of(EarthHeaven.roles(run.board, true), EarthHeaven.DOME)
 	t.eq(ids.has("card:god_earth_strive"), domes > 0, "自强不息：有穹顶才进栏（穹顶 %d 件）" % domes)
 	run.dispose()
+
+
+## 作者 12-05「发掘拿完还是不触发」：升级多半是走进一个点时升的，选牌窗叠在那个点的界面上弹（流程已经换到那一屏），
+## 选完那一刻不在地图上，开不了；以前回到地图也不再试。走真的地图屏：在点的界面上拿了，不开；回到地图就开搜索屏
+static func frame_dig_from_map(t: TestCase, root: Window) -> void:
+	t.begin("大地之神 · 发掘：走进点时弹的选牌里拿了，回到地图就进搜索屏；在地图上拿了，关窗就进")
+	var NodeScreens: GDScript = load("res://tests/ui/test_node_screens.gd")
+	var c = NodeScreens._content()
+	var kit: LoadoutDef = NodeScreens._kit(c)
+	var game = (load("res://ui/game/game.tscn") as PackedScene).instantiate()
+	game.save_path = "user://test_dig_run.json"
+	game.meta_path = "user://test_dig_meta.json"
+	game.settings_path = "user://test_dig_settings.json"
+	root.add_child(game)
+	var flow: GameFlow = game.flow
+	flow.chapters = [c.chapter] as Array[ChapterDef]
+	var run := flow.begin(c.chapter, kit, 5)
+	if run == null:
+		t.check(false, "开局")
+		game.queue_free()
+		return
+	if run.phase == RunState.Phase.PICK_SPAWN:
+		flow.pick_spawn(run.map.entry_ids[0])
+	run.selected_faith = &"earth"
+	var lv := LevelModule.of(run)
+	lv.gain(500.0, &"test")
+	var map = game.base()
+	if not map.level_pick_open():
+		map.show_level_pick()
+	var panel: LevelPickPanel = map.level_pick_panel()
+	t.check(panel != null and lv.pending() > 0, "选牌窗开着")
+	# 走进点时弹的：流程已经在那个点的界面上
+	flow.screen = GameFlow.Screen.EVENT
+	var guard := 0
+	while panel != null and lv.pending() > 0 and guard < 60:
+		guard += 1
+		var at := lv.offer().find(&"god_earth_dig")
+		if at < 0 and not lv.offer_ids.is_empty():
+			lv.offer_ids[0] = &"god_earth_dig"
+			at = 0
+		panel.choose(maxi(at, 0))
+	t.check(not map.level_pick_open(), "选完关窗")
+	t.check(EarthHeavenPerk.dig_due(lv) > 0, "欠着发掘")
+	map._maybe_dig()
+	t.check(run.events.current_search == null, "在点的界面上：先不开")
+	# 回到地图
+	flow.screen = GameFlow.Screen.MAP
+	var src := FileAccess.get_file_as_string("res://ui/game/map_screen.gd")
+	t.check(src.contains("if s == GameFlow.Screen.MAP:\n\t\t\t_maybe_dig.call_deferred()"), "回到地图那一下接着试发掘")
+	map._maybe_dig()
+	t.eq(flow.screen, GameFlow.Screen.SEARCH, "回到地图：进了搜索屏")
+	var s := run.events.current_search
+	t.check(s != null and s.detached and s.haul().item_count() > 0, "是发掘那一次，翻到了东西")
+	game.queue_free()
+	for f in ["user://test_dig_run.json", "user://test_dig_meta.json", "user://test_dig_settings.json"]:
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))

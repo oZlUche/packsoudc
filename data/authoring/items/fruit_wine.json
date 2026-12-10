@@ -1,0 +1,26 @@
+{
+  "id": "fruit_wine",
+  "display_name": "果酒",
+  "display_names": {
+    "en": "Fruit Wine"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 2,
+  "tags": [
+    "food",
+    "crafted"
+  ],
+  "material": "clay",
+  "eat_steps": 6,
+  "eat_axes": {
+    "crit_chance": 5,
+    "crit_damage": 4
+  }
+}

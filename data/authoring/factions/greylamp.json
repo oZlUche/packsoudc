@@ -70,7 +70,20 @@
   "note_rep": 3,
   "gift_pool": [
     {
-      "funds": 30
+      "tag": "ingredient",
+      "kinds": [
+        3,
+        4
+      ],
+      "count": [
+        1,
+        3
+      ],
+      "weights": [
+        10,
+        8,
+        3
+      ]
     }
   ],
   "facilities": {
@@ -98,6 +111,7 @@
       "params": {
         "material": "cloth"
       },
+      "cap": 3,
       "u": 8,
       "name": "收布料",
       "names": {

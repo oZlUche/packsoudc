@@ -21,5 +21,6 @@
       "max_stamina": 80,
       "regen_stamina": 4
     }
-  }
+  },
+  "eat_steps": 6
 }

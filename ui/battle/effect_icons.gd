@@ -11,6 +11,13 @@ const SIZE := 28.0
 ## 反应产物没有自己的元素，按美术定的色系：燃血跟灼伤，菌血、剧毒跟中毒
 const PRODUCT_STYLES := {&"scorched_blood": "scorch", &"fungal_blood": "poison", &"virulent": "poison"}
 
+## 信仰徽记（常驻的信仰格用；和顶栏信仰挂件同一套 32 px 彩色图）
+const FAITH_DIR := "res://assets/ui/faith/"
+const FAITH_PREFIX := "faith:"
+## 牌的图标（升级选牌的圆章里那张，白色线稿）：一局 buff 格、神的牌格有就用
+const CARD_DIR := "res://assets/ui/level/"
+const CARD_PREFIXES := ["run_buff:", "card:"]
+
 static var _cache: Dictionary = {}
 
 
@@ -25,6 +32,47 @@ static func of(chip_id: String, stacks: int = 0, guard: int = 0) -> Texture2D:
 		if g != null:
 			return g
 	return _load(name)
+
+
+## 常驻格（[PassiveNote]）的图：开战带进来的轴层数（`axis:<轴>`）用那条轴的增益 / 减益图，
+## 信仰格（`faith:<神>`）用那位神的徽记（`assets/ui/faith/<神>.png`，彩色，不着色），
+## 一局 buff / 神的牌有牌面图标（`assets/ui/level/<id>.png`）就用；别的常驻格没有图，画首字
+static func of_passive(note: PassiveNote) -> Texture2D:
+	if note == null:
+		return null
+	var pid := String(note.id)
+	if pid.begins_with(CombatantPanel.AXIS_PREFIX):
+		return of(pid, note.axis_stacks)
+	if pid.begins_with(FAITH_PREFIX):
+		return _load_path(FAITH_DIR.path_join(pid.substr(FAITH_PREFIX.length()) + ".png"))
+	if note.item != null:     # 458：饱食格画那件食物
+		return ItemPainter.art_of(note.item)
+	if pid == "base_bonus" or pid == "encumbrance":     # 基础属性加成、负重：`effects/passive_<id>.png`（美术出了就显示）
+		return _load("passive_" + pid)
+	for prefix in CARD_PREFIXES:     # 局内成长牌 / 神的牌：有自己的牌面图标（`level/<id>.png`，升级选牌那套）就用
+		if pid.begins_with(prefix):
+			var cid := pid.substr(String(prefix).length())
+			for file: String in [cid, cid.trim_suffix("_up")]:     # 升级牌（`_up`）没单画就用原牌的图
+				var own := CARD_DIR.path_join(file + ".png")
+				if ResourceLoader.exists(own):
+					return _load_path(own)
+			return null
+	return null
+
+
+## 常驻格的图是不是彩色成品（信仰徽记，不着色）
+static func passive_full_color(note: PassiveNote) -> bool:
+	return note != null and String(note.id).begins_with(FAITH_PREFIX) and of_passive(note) != null
+
+
+## 常驻轴格是不是减益（规矩同 [method CombatantPanel.is_bad_axis]：受到伤害轴正层是易伤，别的轴负层是减益）
+static func passive_is_bad(note: PassiveNote) -> bool:
+	if note != null and note.id == &"encumbrance":     # 负重是减益，按减益红着色
+		return true
+	if note == null or not String(note.id).begins_with(CombatantPanel.AXIS_PREFIX):
+		return false
+	var axis := CombatantPanel.axis_of(String(note.id))
+	return note.axis_stacks > 0 if axis == StatAxes.DAMAGE_TAKEN else note.axis_stacks < 0
 
 
 ## 这一格有保底时用不用彩色成品（成品不着色）
@@ -63,7 +111,10 @@ static func tint_of(chip_id: String, def: BuffDef, group: int) -> Color:
 
 
 static func _load(name: String) -> Texture2D:
-	var path := art_dir.path_join(name + ".png")
+	return _load_path(art_dir.path_join(name + ".png"))
+
+
+static func _load_path(path: String) -> Texture2D:
 	if not _cache.has(path):
 		_cache[path] = HudIcon.load_art(path)
 	return _cache[path]

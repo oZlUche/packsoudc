@@ -21,8 +21,6 @@ var _hints: Array[String] = []
 var _payload: Dictionary = {}
 ## 157：结果页的「收获」行（这次给的、还在地上的那几件，能直接拖进棋盘）与它用的那层拖拽
 var _harvest: HarvestRow = null
-## 157：结果页有收获时自动开过一次背包（关了背包重画这一页时不再自动开）
-var _bag_auto_opened := false
 
 
 func open(payload: Dictionary) -> void:
@@ -131,7 +129,7 @@ func _open_result(payload: Dictionary) -> void:
 		_harvest = HarvestRow.new()
 		_harvest.label_font = font
 		_harvest.setup(flow.run.storage, harvest)
-		_harvest.item_double_clicked.connect(func(_v: ContainerView, uid: int): _ground_to_bag(uid))     # 双击 = 进包（背包开着也进）
+		_harvest.item_double_clicked.connect(func(_v: ContainerView, uid: int): _harvest_to_bag(uid))     # 双击 = 进包（背包开着也进；441：放得下不开背包）
 		_tip_double(_harvest, "act.take")     # 230
 		col.add_child(_harvest)
 		_drag = DragLayer.new()
@@ -142,9 +140,19 @@ func _open_result(payload: Dictionary) -> void:
 		add_child(_drag)
 		_drag.register_view(_harvest)
 	col.add_child(_option_button(UiText.t("menu.continue"), proceed))
-	if _harvest != null and not _bag_auto_opened:
-		_bag_auto_opened = true
-		toggle_bag()     # 157：有收获就把背包打开，拖过去就进棋盘
+	# 441（作者 12-05）：有收获不再自动打开背包 —— 东西在收获行（地上），双击进包、想摆位置再自己开背包
+
+
+## 441：收获行双击 —— 放得下就直接进包、不开背包；放不下才开背包（在面板里提示没地方，好让玩家腾位置）
+func _harvest_to_bag(uid: int) -> bool:
+	if _bag != null:
+		return _ground_to_bag(uid)
+	var run := flow.run if flow != null else null
+	if run == null or run.storage == null or run.board == null or run.storage.get_item(uid) == null:
+		return false
+	if InventoryService.transfer_auto(run.storage, uid, run.board):
+		return true
+	return _ground_to_bag(uid)
 
 
 ## 157：这次给的东西里还在地上的那几件（[RunState] 收到地上时把 uid 记进了 detail）

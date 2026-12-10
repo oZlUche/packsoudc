@@ -74,6 +74,8 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 		# 2026-10-22（作者）：标了「不参战」的不进 fighters —— 东西还在棋盘上（占格、能拖），只是这一场不算它
 		if item.is_benched():
 			continue
+		if not inp.skip_tags.is_empty() and item.def.has_any_tag(inp.skip_tags):     # 458：食物吃了才算
+			continue
 		if not inp.wild and FaithState.is_dormant(item.def, active_faith):
 			if FaithState.keeps_base_layer(item.def):
 				unblessed[item.uid] = true
@@ -171,6 +173,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			var in_bag := bag_fx_of(board, uid)
 			if in_bag != null:
 				item.rules = amount_scaled_rules(item.rules, in_bag.bag_amount_mult)     # 410：药草囊里的药回得多
+				item.rules = extra_uses_rules(item.rules, in_bag.bag_extra_uses)     # 443：药水带里的药多喝一次
 			item.power_mult = StatMath.from_float(profile.power_mult)     # 273：法杖威力系数
 		if bonus_rules.has(uid):
 			item.rules.append_array(bonus_rules[uid])
@@ -404,6 +407,33 @@ static func amount_scaled_rules(rules: Array[AbilityRule], mult: float) -> Array
 				fx.append(e)
 		copy.effects = fx
 		out.append(copy)
+	return out
+
+
+## 443：[param rules] 里带「每场限 N 次」耗费的规则改成限 N + [param extra] 次（改副本；extra ≤ 0 原样返回）
+static func extra_uses_rules(rules: Array[AbilityRule], extra: int) -> Array[AbilityRule]:
+	if extra <= 0:
+		return rules
+	var out: Array[AbilityRule] = []
+	for r in rules:
+		var rule := r as AbilityRule
+		var costs: Array[Cost] = []
+		var changed := false
+		for c in rule.costs:
+			var uc := c as UsesCost
+			if uc != null:
+				uc = uc.duplicate(false) as UsesCost
+				uc.max_uses = maxi(1, uc.max_uses) + extra
+				costs.append(uc)
+				changed = true
+			else:
+				costs.append(c)
+		if changed:
+			var copy := rule.duplicate(false) as AbilityRule
+			copy.costs = costs
+			out.append(copy)
+		else:
+			out.append(rule)
 	return out
 
 

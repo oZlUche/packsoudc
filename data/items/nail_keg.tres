@@ -23,5 +23,5 @@ descriptions = {
 }
 shape = SubResource("Resource_hvtv8")
 rarity = 1
-tags = Array[StringName]([&"material", &"crafted", &"supply"])
+tags = Array[StringName]([&"component", &"crafted", &"supply"])
 material = "metal"

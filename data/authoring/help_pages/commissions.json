@@ -1,0 +1,17 @@
+{
+  "id": "commissions",
+  "display_name": "委托与阵营",
+  "display_names": {
+    "en": "Commissions and Factions"
+  },
+  "category": "meta",
+  "order": 6,
+  "text": "正式模式完成序章后，在基地打开【委托】。【剧情】里符合条件的委托自动接下，卡片写着目标和办理地点。【告示栏】可接常规纸条，已接的移到手头托盘，出征时带着目标。\n\n回基地后看手头纸条。需要交货时点【交货】，挑出要上交的具体道具，再确认；达标的其他委托按卡上的【完成】结算。到【阵营】看声望、下一节点及开放设施，已有赠礼时可在这里领取。",
+  "texts": {
+    "en": "After the prologue in the full game, open Commissions at base. Eligible Story commissions are taken automatically. Read the goal and location on the card. Take regular notes from the Notice Board; your tray holds the goals you bring on a run.\n\nAfter returning, check the note in your tray. For a delivery, choose Hand in, select the exact items and confirm. Use Finish on other completed notes. Open Factions to see Standing, upcoming milestones and facilities, and claim any available gifts."
+  },
+  "related": [
+    "settlement_and_warehouse",
+    "warehouse"
+  ]
+}

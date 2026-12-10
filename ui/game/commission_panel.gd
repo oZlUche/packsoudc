@@ -239,6 +239,9 @@ func rebuild() -> void:
 		c.queue_free()
 	if _sub_btns.has("reputation"):     # 389 定稿：「声望」页签右上红点 = 各方可领赠礼合计
 		RedDot.attach(_sub_btns["reputation"] as Button, Commissions.gifts_due_total(flow.meta))
+	for pair in [["story", 1], ["regular", 0]]:     # 作者 2026-12-05：页里的「剧情」「告示栏」页签也挂「可完成」小图
+		if _sub_btns.has(pair[0]):
+			ReadyMark.attach(_sub_btns[pair[0]] as Button, Commissions.finishable_count(flow.meta.commissions, int(pair[1])) > 0, 20.0, ReadyMark.DONE_ART, UiText.t("commission.done_mark"))
 	match _sub:
 		"regular":
 			_build_regular()
@@ -526,7 +529,14 @@ func rep_row(f: FactionDef) -> PanelContainer:
 	row.add_child(scale_)
 	var gk := gift_key(f)
 	gk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(gk)
+	if Commissions.gift_every(f) <= 0:     # 450：没有赠礼的一方（万神院）不放键，留同样宽的空位，各行刻度对齐
+		var hole := Control.new()
+		hole.name = "GiftHole"
+		hole.custom_minimum_size = gk.get_combined_minimum_size()
+		gk.free()
+		row.add_child(hole)
+	else:
+		row.add_child(gk)
 	row.add_child(_gap(Vector2(8, 0)))
 	return p
 
@@ -691,11 +701,7 @@ const GO_TO := {&"smith_forge": &"smithy", &"nursery_plant": &"nursery", &"nurse
 
 ## 当场就能【完成】：办成了等点的，或停在营地报到那一步的
 func _finish_now(d: CommissionDef) -> bool:
-	var book := flow.meta.commissions
-	if Commissions.is_ready(book, d.id):
-		return true
-	var s := Commissions.current_stage(book, d.id)
-	return s >= 0 and s < d.stages.size() and d.stages[s].goal == &"camp_report"
+	return Commissions.finishable(flow.meta.commissions, d)
 
 
 ## 作者 2026-11-21：卡上的那颗键 —— 办成了 / 营地报到：【完成】（发酬金，开了设施就跳过去）；交货：【交货】（交够直接结案）；

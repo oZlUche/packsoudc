@@ -83,16 +83,6 @@ func material_node_count(skip: Array = []) -> int:
 	return n
 
 
-## 作者 11-28：这张图会有哪几种材料节点（材料倾向只给对得上的方向）
-func material_kinds() -> Array[StringName]:
-	var out: Array[StringName] = []
-	for d in [side_material_nodes, neck_material_nodes]:
-		for k in d:
-			if int(d[k]) > 0 and not out.has(StringName(k)):
-				out.append(StringName(k))
-	return out
-
-
 ## 283：三段（左半、颈部、右半）的层号范围与产物 / 材料节点，交给格阵形状
 func segments() -> Array[Dictionary]:
 	var last := row_count() - 1
