@@ -118,6 +118,8 @@ static func bag_effect_line(def: ItemDef) -> String:
 		parts.append(UiText.t("tip.bag_amount") % _pct_parts(def.bag_amount_mult))
 	if def.bag_give_mult != 1.0:
 		parts.append(UiText.t("tip.bag_give") % _pct_parts(def.bag_give_mult))
+	if def.bag_extra_uses > 0:
+		parts.append(UiText.t("tip.bag_extra_uses") % def.bag_extra_uses)
 	if parts.is_empty():
 		return ""
 	var what := UiText.t("tip.clause_sep").join(parts)
@@ -204,6 +206,10 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	var fight_values := {}
 	var fight_rule_index := -1
 	var fight: Array = []     # 417：「战斗」小节的行（[左, 右]）
+	if FoodModule.is_edible(def) and not wild:     # 458：食物吃下才给，下面的属性是吃下后持续约几步的
+		lines.append("[b][color=%s]%s[/color][/b]" % [POT_TITLE, UiText.t("tip.eat_title" if not FoodModule.is_fruit(def) else "tip.eat_raw") % FoodModule.steps_of(def)])
+		for a in def.eat_axes:     # 酒水：吃下后开战带的轴
+			lines.append("%s [b]%+d[/b]" % [StatAxes.name_of(StringName(String(a)), int(def.eat_axes[a])), int(def.eat_axes[a])])
 	# 087（作者定）：没有「主武器」—— 包里每一件武器都各自出手，这里每件都按自己的规则写
 	if profile != null:
 		var own := StatSet.new()     # 279 补充二：自带属性按品质算完再写（品质 0 = 定义原值）
@@ -833,6 +839,11 @@ static func recipe_known(id: StringName) -> bool:
 
 static func item_known(id: StringName) -> bool:
 	return not item_probe.is_valid() or bool(item_probe.call(id))
+
+
+## 468：编辑器改了配方，下次用时重读
+static func forget_recipes() -> void:
+	_fuse_all.clear()
 
 
 ## 298：全部拼接配方（`adjacent`，第一次用时读，按 id 排）

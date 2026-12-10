@@ -154,12 +154,14 @@ static func run_perks_and_altar_logic(t: TestCase) -> void:
 	# 信仰重构 D：自然换成「生息」，回血、食物护甲、翻倍、加时回春不再挂在自然身上；构件本身照旧验
 	t.check(nature.active_perks().any(func(p): return p is NatureCyclePerk), "自然奉神即有枯萎与新生（388）")
 	t.check(not nature.perks.any(func(p): return p is OvertimeRegenPerk or p is FoodArmorPerk or p is FoodDoublePerk), "旧的加时回春、食物护甲、翻倍摘掉了")
+	if FoodModule.of(run) != null and FoodModule.can_eat(run, ration):
+		FoodModule.of(run).eat(ration)     # 458：食物吃了才算，食物护甲按生效中的饱食给
 	var input4 := CompileInput.of(run.effective_baseline())
 	FoodArmorPerk.new().compile_into(input4, run.board, run)
 	var spec4 := BattleCompiler.compile(run.board, input4)
 	t.eq(spec4.baseline.total_of(BattleStats.REGEN_HP), regen0, "食物护甲不碰回血")
-	if run.board.has_item(ration.uid):
-		t.check(spec4.baseline.total_of(BattleStats.MAX_ARMOR) > shield0, "食物护甲构件：棋盘上有口粮就有护甲")
+	if FoodModule.of(run) != null and FoodModule.of(run).count() > 0:
+		t.check(spec4.baseline.total_of(BattleStats.MAX_ARMOR) > shield0, "食物护甲构件：吃下口粮就有护甲（458）")
 	var regen_perk := OvertimeRegenPerk.new()
 	t.check(regen_perk.stacks > 0, "加时回春构件（103）：层数可调")
 	# 两边都不出手、我方先掉一半血，打到第 40 秒：没有自然 5 级就停在一半，有就在加时开始后回满

@@ -30,6 +30,8 @@ const GROUNDED := &"god_earth_grounded"
 const VITAL := &"god_earth_vital"
 const STRIVE := &"god_earth_strive"
 const DIG := &"god_earth_dig"
+const DIG_KEY := "earth_dig_due"
+const DIG_DONE_KEY := "earth_dig_done"
 const SELECT := &"god_earth_select"
 const GEM := &"god_earth_gem"
 ## 甄选摆出来的三张（不进牌池，牌面写那件道具）
@@ -99,32 +101,50 @@ func compile_into(input: CompileInput, board: GridInventory, run: RunState) -> v
 	# 生机：大地件数几成的每秒生命恢复
 	var vital := lv.god_value(VITAL, "pct")
 	if vital > 0.0 and grounds > 0:
-		input.baseline_mods.append(StatModifier.make(BattleStats.REGEN_HP, StatModifier.Mode.ADD, grounds * vital / 100.0))
+		var vm := StatModifier.make(BattleStats.REGEN_HP, StatModifier.Mode.ADD, grounds * vital / 100.0)
+		input.baseline_mods.append(vm)
+		BattlePassives.card_note(input, lv, VITAL, [vm])
 	# 自强不息：每件穹顶增伤
 	var strive := lv.god_value(STRIVE, "pct")
 	if strive > 0.0 and domes > 0:
-		input.mods.append(StatModifier.make(BattleStats.DAMAGE, StatModifier.Mode.MULT, strive * domes))
+		var sm := StatModifier.make(BattleStats.DAMAGE, StatModifier.Mode.MULT, strive * domes)
+		input.mods.append(sm)
+		BattlePassives.card_note(input, lv, STRIVE, [sm])
 	# 锻炼：一局攒下的耐力 / 生命上限
 	var hp := floorf(float(lv.god_state.get(TRAIN_HP, 0.0)))
 	var st := floorf(float(lv.god_state.get(TRAIN_STAMINA, 0.0)))
+	var train: Array = []
 	if hp > 0.0:
-		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_HP, StatModifier.Mode.ADD, hp))
+		train.append(StatModifier.make(BattleStats.MAX_HP, StatModifier.Mode.ADD, hp))
 	if st > 0.0:
-		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_STAMINA, StatModifier.Mode.ADD, st))
+		train.append(StatModifier.make(BattleStats.MAX_STAMINA, StatModifier.Mode.ADD, st))
+	for m in train:
+		input.baseline_mods.append(m as StatModifier)
+	BattlePassives.card_note(input, lv, TRAIN_UP if lv.has_card(TRAIN_UP) else TRAIN, train)
 	# 西西弗斯：进旧节点攒下的所有属性
 	var old := int(lv.god_state.get(OLD_KEY, 0))
 	if lv.has_card(SISYPHUS) and old > 0:
-		_all_stats(input, lv.god_value(SISYPHUS, "pct", 1.0) * old)
+		BattlePassives.card_note(input, lv, SISYPHUS, _all_stats(input, lv.god_value(SISYPHUS, "pct", 1.0) * old))
 	# 基石：按种类与稀有度的增益（防具的护甲在 [method effect_for]，魔法材料的经验在 [method xp_pct]）
 	var sb := stone_bonus(lv, board)
+	var stone: Array = []
 	if float(sb["damage"]) > 0.0:
-		input.mods.append(StatModifier.make(BattleStats.DAMAGE, StatModifier.Mode.MULT, float(sb["damage"])))
+		var dm := StatModifier.make(BattleStats.DAMAGE, StatModifier.Mode.MULT, float(sb["damage"]))
+		input.mods.append(dm)
+		stone.append(dm)
 	if float(sb["haste"]) > 0.0:
-		input.mods.append(StatModifier.make(BattleStats.HASTE, StatModifier.Mode.MULT, float(sb["haste"])))
+		var hm := StatModifier.make(BattleStats.HASTE, StatModifier.Mode.MULT, float(sb["haste"]))
+		input.mods.append(hm)
+		stone.append(hm)
 	if float(sb["hp"]) > 0.0:
-		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_HP, StatModifier.Mode.ADD, float(sb["hp"])))
+		var pm := StatModifier.make(BattleStats.MAX_HP, StatModifier.Mode.ADD, float(sb["hp"]))
+		input.baseline_mods.append(pm)
+		stone.append(pm)
 	if float(sb["stamina"]) > 0.0:
-		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_STAMINA, StatModifier.Mode.ADD, float(sb["stamina"])))
+		var tm := StatModifier.make(BattleStats.MAX_STAMINA, StatModifier.Mode.ADD, float(sb["stamina"]))
+		input.baseline_mods.append(tm)
+		stone.append(tm)
+	BattlePassives.card_note(input, lv, STONE_UP if lv.has_card(STONE_UP) else STONE, stone)
 	# 举重若轻：武器越重耐力消耗越低（升级另加急速）
 	if lv.has_card(LIGHT):
 		var up := lv.has_card(LIGHT_UP)
@@ -158,13 +178,16 @@ static func _boon(input: CompileInput, rng: RandomNumberGenerator, stacks: int) 
 	input.shift_axis(k, int(NatureCyclePerk.BENEFIT[k]) * stacks)
 
 
-## 所有属性 +[param pct]%（伤害、急速、暴击给每件道具；生命、耐力上限与回复给基线）
-static func _all_stats(input: CompileInput, pct: float) -> void:
+## 所有属性 +[param pct]%（伤害、急速、暴击给每件道具；生命、耐力上限与回复给基线）；返回加上去的那些
+static func _all_stats(input: CompileInput, pct: float) -> Array:
+	var out: Array = []
 	for m in BattleStats.all_stats_mods(pct):
+		out.append(m)
 		if m.stat in [BattleStats.DAMAGE, BattleStats.HASTE, BattleStats.CRIT_CHANCE, BattleStats.CRIT_DAMAGE]:
 			input.mods.append(m)
 		else:
 			input.baseline_mods.append(m)
+	return out
 
 
 ## 拿着 [param lv] 里这些牌、棋盘这样摆的那条规则（[param lv] 空 = 只有核心；测试与台架直接拿）
@@ -473,22 +496,43 @@ static func _gem(lv: LevelModule, run: RunState) -> void:
 	run.refresh_encumbrance()
 
 
-## 发掘：当场搜一次（不会遇敌）：按这一局的材料倾向只出那一系的材料（没有倾向就是普通搜索），放进背包，放不下放地上
-static func _dig(lv: LevelModule, run: RunState) -> void:
-	var ev := run.events
-	if ev == null or ev.rules == null or ev.rules.search == null or run.items == null:
-		return
+## 发掘：拿牌那一下记一次「欠着的搜索」；地图屏选完牌就开（[method start_dig]）。读档回来没搜完的照样欠着
+static func _dig(lv: LevelModule, _run: RunState) -> void:
+	lv.god_state[DIG_KEY] = int(lv.god_state.get(DIG_KEY, 0)) + 1
+
+
+## 还欠着几次发掘
+static func dig_due(lv: LevelModule) -> int:
+	return int(lv.god_state.get(DIG_KEY, 0)) if lv != null else 0
+
+
+## 开一次欠着的发掘：在当前所在的点当场搜一次（不会遇敌）—— 普通搜索的池子（456 起没有出征倾向了）。
+## 走搜索屏，搜完（关屏）才算还掉一次。开了返回 true
+static func start_dig(lv: LevelModule) -> bool:
+	var run := lv.run_state() if lv != null else null
+	if run == null or dig_due(lv) <= 0 or run.events == null or run.items == null:
+		return false
 	var node := run.current_node() if run.map != null and run.travel != null else null
-	var rng := NatureGifts.rng_for(run, "earth_dig")
-	var only := MaterialBias.tags_of(run.material_bias)
-	var ids := SearchSession.draw_items(ev.rules.search, run.items, ev._depth_of(node) if node != null else 0.0,
-		node.danger if node != null else 0, rng, -1, [], node.produce if node != null else {}, only, 0.0)
-	var names: PackedStringArray = []
-	for id in ids:
-		var d := run.items.get_def(id)
-		if NatureGifts.give(run, d) != null:
-			names.append(Names.of(d))
-	lv.god_state["earth_dig_last"] = ", ".join(names)
+	var rng := NatureGifts.rng_for(run, "earth_dig:%d" % int(lv.god_state.get(DIG_DONE_KEY, 0)))
+	var session := run.events.open_dig(node, [], rng)     # 456：出征倾向删了，就是普通搜索
+	if session == null:
+		return false
+	var wr: WeakRef = weakref(session)     # 237：闭包不抓会话本身
+	var done := func(_why: StringName) -> void:
+		lv.god_state[DIG_KEY] = maxi(0, dig_due(lv) - 1)
+		lv.god_state[DIG_DONE_KEY] = int(lv.god_state.get(DIG_DONE_KEY, 0)) + 1
+		var names: PackedStringArray = []
+		var live := wr.get_ref() as SearchSession
+		for id in (live.found if live != null else [] as Array[StringName]):
+			var d := run.items.get_def(id)
+			if d != null:
+				names.append(Names.of(d))
+		lv.god_state["earth_dig_last"] = ", ".join(names)
+	if session.active:
+		session.ended.connect(done)
+	else:
+		done.call(&"exhausted")
+	return true
 
 
 ## 甄选：抽三件稀有度至少【稀有】的材料（不重样），等着三选一
@@ -600,11 +644,17 @@ static func jade_target(board: GridInventory, got: Dictionary) -> ItemInstance:
 	return best
 
 
-## 419：棋盘上要标的分层（uid → 大地 / 穹顶 / 支柱，参战的非包道具）；没奉大地之神给空
+## 419：棋盘上要标的分层（uid → 大地 / 穹顶 / 支柱，参战的非包道具）；没奉大地之神给空。
+## 大地、穹顶是核心【天地】给的，一奉神就标；【支柱】是拿了【支柱】牌才有的（牌面「……成为【支柱】」），没拿不标（遮罩、悬浮窗字样都不出）
 static func board_roles(run: RunState) -> Dictionary:
 	if run == null or run.board == null or run.active_faith_id() != &"earth":
 		return {}
-	return EarthHeaven.roles(run.board, true)
+	var got := EarthHeaven.roles(run.board, true)
+	var lv := LevelModule.of(run)
+	if lv == null or not lv.has_card(PILLAR):
+		for uid in EarthHeaven.uids_of(got, EarthHeaven.PILLAR):
+			got.erase(uid)
+	return got
 
 
 ## 拿了玉石俱焚时这一场会消耗的那件的 uid（开战界面标出来）；没拿 / 没有 -1

@@ -73,7 +73,7 @@ var _floating: Array[Control] = []
 ## 277 第 3 条：连走还剩的点（第一个是下一步）；空 = 没在连走
 var _walk: Array[int] = []
 ## 277 第 3 条：连走两步之间等多久（棋子跳完落地；动画关着不等）
-const WALK_GAP_SEC := MapView.HOP_SEC + MapView.LAND_SEC + 0.05
+const WALK_PAUSE_SEC := 0.05
 
 
 func open(payload: Dictionary) -> void:
@@ -92,6 +92,7 @@ func _after_open() -> void:
 	if flow.rules_card_pending():
 		show_rules(true)     # 091：第一次进这一章：本图规则卡
 	_maybe_level_pick.call_deferred()     # 372：欠着选牌就弹（388：开局那次质变先选，选完再讲地图）
+	_maybe_dig.call_deferred()     # 大地之神【发掘】：读档回来还欠着的那次搜索
 	_maybe_coach.call_deferred()     # 166：开场没有事件压着就直接放
 
 
@@ -235,7 +236,7 @@ func _walk_next() -> void:
 	if _walk.is_empty():
 		return
 	if _animate_moves():
-		get_tree().create_timer(WALK_GAP_SEC).timeout.connect(_walk_next)
+		get_tree().create_timer(_view.settle_left() + WALK_PAUSE_SEC).timeout.connect(_walk_next)     # 作者 12-05：一步的时长按路长定，等这一步站定再走下一步
 	else:
 		_walk_next()
 
@@ -740,6 +741,8 @@ func _adopt() -> void:
 	var lvm := LevelModule.of(_run)
 	if lvm != null:
 		lvm.leveled.connect(func(_lv: int): _maybe_level_pick.call_deferred())     # 372：在地图上升了级（走进更深一环）
+		lvm.gifted.connect(_on_card_gift)     # 作者 12-05：牌直接给的道具：弹窗，东西在地上
+		lvm.picked.connect(_on_card_picked)     # 日神【奇迹】：换了哪件说一声
 	var belt := BeltModule.of(_run)
 	if belt != null:
 		belt.used.connect(func(sid: StringName):     # 大地之神【穿行】：备好了就把 3 个点距离之内的点标出来
@@ -762,6 +765,9 @@ func _adopt() -> void:
 	var buff_mod := BuffModule.of(_run)     # 101：一局里拿到的 buff 在模块里
 	if buff_mod != null:
 		buff_mod.buffs_changed.connect(_refresh_hud)
+	var food_mod := FoodModule.of(_run)     # 458：吃下 / 过期的食物，顶栏状态牌跟着刷
+	if food_mod != null:
+		food_mod.food_changed.connect(_refresh_hud)
 	# 082：技能按钮与信力
 	_run.skills.changed.connect(func():
 		_refresh_skills()
@@ -982,6 +988,7 @@ func _after_move() -> void:
 	_refresh_hud()
 	_refresh_hunter_marks()
 	_maybe_level_pick()     # 372：走进更深一环升了级
+	_maybe_dig.call_deferred()     # 大地之神【发掘】还欠着（叠层收掉回到地图）
 	_reopen_btn.disabled = not flow.can_reopen()
 	_reopen_btn.tooltip_text = UiText.t("map.lens_tip") % UiText.t("map.reopen_hint" if flow.can_reopen() else "map.reopen_none")
 
@@ -1300,6 +1307,7 @@ func _build() -> void:
 		if s != GameFlow.Screen.MAP and _tip != null:
 			_tip.hide_tip()     # 193 §3.2：换屏（进点开事件屏……）那一刻收掉浮窗，不等鼠标事件
 		if s == GameFlow.Screen.MAP:
+			_maybe_dig.call_deferred()     # 作者 12-05：走进点时弹的选牌里拿了【发掘】，那一刻是点的界面；回到地图再开
 			_maybe_coach.call_deferred())
 
 
@@ -1549,6 +1557,8 @@ func show_level_pick() -> bool:
 	var panel := LevelPickPanel.new(lv)
 	_level_pick_panel = panel
 	frame.content.add_child(panel)
+	panel.tip = HoverTip.new()     # 作者 12-05：牌面关键词的说明窗，压在遮罩上（地图自己那扇在遮罩底下）
+	_level_pick.add_child(panel.tip)
 	panel.done.connect(func():
 		_level_pick_dismissed = 0
 		_drop_level_pick())
@@ -1565,7 +1575,8 @@ func _show_level_coach() -> void:
 	if _level_pick_panel == null or _coach != null or not CoachOverlay.due(flow, LEVEL_COACH):
 		return
 	var panel := _level_pick_panel
-	_coach = CoachOverlay.run_on(self, LEVEL_COACH, flow, font, func(id: StringName) -> Rect2: return panel.coach_rect(id) if is_instance_valid(panel) else Rect2())
+	var steps := CoachOverlay.load_steps(LEVEL_COACH).filter(func(st: Dictionary) -> bool: return panel.coach_shown(StringName(String(st.get("target", "")))))     # 434：没摆的键不讲
+	_coach = CoachOverlay.run_steps(self, LEVEL_COACH, steps, flow, font, func(id: StringName) -> Rect2: return panel.coach_rect(id) if is_instance_valid(panel) else Rect2())
 	if _coach != null:
 		_coach.closed.connect(func(): _coach = null)
 
@@ -1583,7 +1594,87 @@ func _drop_level_pick() -> void:
 	_level_pick = null
 	_level_pick_panel = null
 	_refresh_hud()
+	_maybe_dig.call_deferred()     # 大地之神【发掘】：选完牌当场搜一次
 	_maybe_coach.call_deferred()     # 388：选完（或收起）才轮到地图讲解
+
+
+## 作者 12-05：直接给道具（神的牌）= 弹窗写给了什么，东西在地上。同一下给了好几件（收获）攒进一个弹窗
+var _gift_popup: Control = null
+var _gift_queue: Array[ItemInstance] = []
+
+
+func _on_card_gift(inst: ItemInstance, _on_ground: bool) -> void:
+	if inst == null or inst.def == null:
+		return
+	_gift_queue.append(inst)
+	if _gift_queue.size() == 1:
+		_show_gifts.call_deferred()
+
+
+func _show_gifts() -> void:
+	if _gift_queue.is_empty():
+		return
+	if _gift_popup != null:
+		_gift_popup.queue_free()
+	_gift_popup = _shade(0.6, true)
+	_gift_popup.name = "GiftPopup"
+	var panel := _modal_panel(UiText.t("card_gift.title"), 20)
+	panel.custom_minimum_size.x = 360
+	_gift_popup.get_child(0).add_child(panel)
+	var col := _vbox(10)
+	panel.content.add_child(col)
+	for inst in _gift_queue:
+		var row := _hbox(12)
+		row.name = "Gift"
+		var icon := TextureRect.new()
+		icon.texture = ItemPainter.art_of(inst.def, 56.0, ItemPainter.variant_of(inst))
+		icon.custom_minimum_size = Vector2(56, 56)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(icon)
+		var name_l := _label(Names.of(inst.def), 18, UiPalette.rarity_color(inst.def.rarity))
+		name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(name_l)
+		col.add_child(row)
+	var note := _label(UiText.t("card_gift.on_ground"), 14, UiPalette.DIM)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(note)
+	var ok := _button(UiText.t("arrive.ok"), close_gifts, 14)
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(ok)
+	_gift_queue.clear()
+
+
+func close_gifts() -> void:
+	if _gift_popup != null:
+		_gift_popup.queue_free()
+		_gift_popup = null
+
+
+func gift_popup() -> Control:
+	return _gift_popup
+
+
+## 日神【奇迹】把背包里一件素材换成了高一档的：告示卷写换成了什么
+func _on_card_picked(cid: StringName) -> void:
+	var lv := LevelModule.of(_run)
+	if lv == null or String(lv.rules().card(cid).get("oneshot", "")) != String(LevelRules.ONESHOT_MIRACLE):
+		return
+	var m: Dictionary = lv.god_state.get("miracle_last", {})
+	var a := _run.items.get_def(StringName(String(m.get("from", ""))))
+	var b := _run.items.get_def(StringName(String(m.get("to", ""))))
+	var text := UiText.t("notice.miracle_none") if a == null or b == null else UiText.t("notice.miracle") % [Names.of(a), Names.of(b)]
+	_say(text)
+	_hud_host.notice(text, false)
+
+
+## 大地之神【发掘】欠着搜索：地图上空下来（没有选牌窗、讲解、弹窗压着）就开搜索屏
+func _maybe_dig() -> void:
+	if _level_pick != null or _coach != null or _rules != null or _ask != null or _pause != null or _confirm != null or revealing():
+		return
+	if flow.screen != GameFlow.Screen.MAP or not is_visible_in_tree() or (_view != null and _view.settling()):
+		return
+	flow.start_due_dig()
 
 
 func level_pick_open() -> bool:
@@ -1670,6 +1761,14 @@ func begin_reveal(reveal: Dictionary) -> void:
 	_reveal = {"zoom0": zoom0, "pan0": center - _view.canvas_rect().get_center() * zoom0,
 		"r0": maxf(0.0, float(reveal.get("radius", 0.0))), "r1": far * 1.3 + MapPreview.SOFTNESS * 2.0, "center": center, "hole": hole}
 	_paper = _make_paper(hole)
+	var half: Vector2 = reveal.get("rect_half", Vector2.ZERO)
+	if half.x > 0.0 and half.y > 0.0 and float(_reveal["r0"]) > 0.0:
+		# 作者 12-05 (3)：矩形框的图 —— 洞从同一块圆角矩形起，按比例放大到短边也盖过全屏
+		var m := _paper.material as ShaderMaterial
+		m.set_shader_parameter(&"rect_half", half)
+		m.set_shader_parameter(&"rect_ref", _reveal["r0"])
+		m.set_shader_parameter(&"rect_corner", MapPreview.FRAME_CORNER)
+		_reveal["r1"] = float(_reveal["r0"]) * (far * 1.3 + MapPreview.SOFTNESS * 2.0) / minf(half.x, half.y)
 	var area := _view.get_parent()
 	area.add_child(_paper)
 	area.move_child(_paper, _view.get_index() + 1)

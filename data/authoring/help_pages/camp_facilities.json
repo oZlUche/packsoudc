@@ -1,0 +1,17 @@
+{
+  "id": "camp_facilities",
+  "display_name": "苗圃、炼金和食堂",
+  "display_names": {
+    "en": "Nursery, Alchemy and Canteen"
+  },
+  "category": "meta",
+  "order": 7,
+  "text": "苗圃：选一片地，再看作物要哪种种苗、几局成熟。种下后照常出征，成熟时回来收获；仓库放不下的先留在地里。\n\n炼金：从仓库挑材料，比较卖价、折损与炼成的万物之尘。炼化会消耗选中的物品。一键炼金先选标签，并跳过收藏、锁定和受保护的物品。\n\n食堂：从食材仓库配锅，查看饱食度和效果。菜单可记住配方；应用时若缺料，只放入现有的部分，开饭前再看一眼。确认开饭后，下次出征吃这一锅。",
+  "texts": {
+    "en": "Nursery: choose a field and check the seedlings needed and runs to maturity. Sow, go on expeditions, then return to harvest. If the warehouse is full, the crop stays in the field.\n\nAlchemy: select warehouse materials and compare sale value, loss and Omnires yield. Dissolving consumes the selected items. For auto-dissolve, choose a tag first. Favorites, locked and protected items are skipped.\n\nCanteen: fill the pot from your pantry and check satiety and effects. Save a recipe to your menus to use it again. If ingredients run short, only available ingredients go in. Check the pot before confirming the meal for your next expedition."
+  },
+  "related": [
+    "commissions",
+    "warehouse"
+  ]
+}

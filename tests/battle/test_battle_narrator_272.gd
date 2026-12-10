@@ -83,7 +83,7 @@ static func run_lines(t: TestCase) -> void:
 	t.eq(p[4], "3.0s  阿丽因【中毒】受到 2 毒素伤害", "持续伤害：按身上最近叠的状态推断")
 	t.check(p[5].contains("因【持续效果】受到 1 "), "推断不出：持续效果（%s）" % p[5])
 	t.eq(p[6], "4.0s  阿丽使用伤药恢复了 5 生命", "治疗；耐力消耗不写")
-	t.eq(p[7], "4.5s  坑蝰使用毒牙的一下反而治疗了 4", "反转成治疗：只写一行")
+	t.eq(p[7], "4.5s  坑蝰使用毒牙的这次攻击反而恢复了 4 生命", "反转成治疗：只写一行")
 	t.eq(p[8], "5.0s  阿丽使用魔法杖·冰晶石造成了 9 火焰伤害", "法杖写成「法杖·这一下读的晶石」")
 	t.eq(p[9], "5.5s  阿丽身上的【中毒】消失了", "状态消失")
 	t.eq(p[10], "6.0s  坑蝰倒下了", "倒下")
@@ -114,6 +114,33 @@ static func run_groups(t: TestCase) -> void:
 	t.check(String(ls[6]["text"]).contains("[color=@heal]5[/color]"), "治疗数字用治疗色")
 	var dark := UiPalette.resolve_styles(String(ls[0]["text"]), UiTheme.TONE_DARK)
 	t.check(not dark.contains("@"), "界面换色后不剩颜色名：%s" % dark)
+
+
+static func run_origin(t: TestCase) -> void:
+	t.begin("451：没有道具的那一下按出处写（神牌、状态），不再写「天生」")
+	UiText.lang = "zh"
+	var r := BattleResult.new()
+	r.buffs = {&"poison": _poison()}
+	r.duration = StatMath.from_float(2.0)
+	r.log = [
+		_ev(BattleEvent.BATTLE_START, 0.0, -1),
+		_hit(0.5, 1, 0, 0, 96, 96, {"pure": true, "direct": false, "origin": "card:god_nature_reap"}),
+		_hit(1.0, 1, 0, 0, 7, 7, {"direct": false, "origin": "card:god_skill_soft"}),
+		_hit(1.5, 1, 0, 0, 5, 5, {"direct": false, "origin": "buff:poison"}),
+		_hit(1.8, 1, 0, 0, 3, 3, {"direct": false}),
+		_ev(BattleEvent.BATTLE_END, 2.0, -1, {"winner": -1}),
+	] as Array[BattleEvent]
+	var ls := _lines(r)
+	var p: Array[String] = []
+	for l in ls:
+		p.append(BattleNarrator.plain(l))
+	t.check(p.size() >= 3, "三行伤害：%s" % "\n".join(p))
+	if p.size() < 3:
+		return
+	t.check(not "\n".join(p).contains("96"), "收割斩杀那一下不写伤害（作者 12-05：已有「收割了对手」）")
+	t.check(p[0].begins_with("1.0s  阿丽使用") and p[0].ends_with("造成了 7 物理伤害") and not p[0].contains("天生"), "神牌：写牌名（%s）" % p[0])
+	t.eq(p[1], "1.5s  阿丽使用【中毒】造成了 5 物理伤害", "状态：写状态名，另起一行不缩进")
+	t.eq(p[2], "1.8s  阿丽使用天生造成了 3 物理伤害", "什么出处都没有的才写天生")
 
 
 static func run_english(t: TestCase) -> void:
@@ -149,7 +176,7 @@ static func frame_view(t: TestCase, root: Window) -> void:
 		if float(l["time"]) <= StatMath.from_float(2.5):
 			want += 1
 	t.eq(view.log_shown(), want, "拖到 2.5 秒：%d 行" % want)
-	t.eq(view.ticker().get_paragraph_count() - 1, want, "栏里也是这么多行")
+	t.eq(view.ticker().get_paragraph_count(), want, "栏里也是这么多行（451：末尾不再多一空行）")
 	view.skip_to_end()
 	t.eq(view.log_shown(), view.log_lines().size(), "跳过：全文（含末行战报）")
 	view.seek(1.0)
@@ -170,7 +197,7 @@ static func frame_followups(t: TestCase, root: Window) -> void:
 	view.play(_result(), ["阿丽", "坑蝰"])
 	view._fit_ticker_rows()
 	var rows := view.ticker_rows()
-	t.check(rows >= 1, "放得下 %d 整行" % rows)
+	t.check(rows >= 3 and rows <= 4, "放得下 %d 整行（451：作者要三到四行）" % rows)
 	t.eq(view.ticker().custom_minimum_size.y, rows * view._ticker_line_height() + view._ticker_pad(), "栏高按整行取")
 	t.eq(view.log_button().icon_id, "log_open", "开着：摊开的手卷")
 	view.toggle_log()

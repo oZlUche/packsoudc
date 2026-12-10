@@ -130,9 +130,14 @@ var _warehouse_view: InventoryView = null
 var _warehouse_pages: WarehousePages = null
 ## 作者 10-31：仓库下面的【整理】
 var _tidy_btn: Button = null
+## 430：整理旁的三枚排法键
+var _sort_bar: TidySortBar = null
 ## 277 第 2 条：仓库下面的【照上回带】
 var _repeat_btn: Button = null
 const TIDY_SIZE := Vector2(120, 52)
+## 430：排法键的宽高（三枚一行，放在整理 / 照上回带下面靠右）
+const SORT_W := 56.0
+const SORT_H := 40.0
 ## 277 第 2 条：【照上回带】宽（四个字）
 const REPEAT_W := 150.0
 var _readout: RichTextLabel = null
@@ -154,12 +159,11 @@ const PAGE_TITLES: Array[String] = ["setup.page_1", "setup.page_2", "setup.page_
 const PAGE_MAP := 2
 ## 出生点悬浮窗 §2（作者 11-28）：「出发」上面那行原因的颜色（深黄铜）
 const WHY_COLOR := Color("6d4a1c")
-## 383：上回选的材料倾向（[constant MaterialBias.ORDER] 里第几个 + 1；0 = 没记）
 ## 383：第一屏的三条折叠横条（id → [FoldBar]）与它们所在的那一列
 const BAR_CHARACTER := &"character"
 const BAR_MEAL := &"meal"
 const BAR_FAITH := &"faith"
-const BAR_GAP := 10
+const BAR_GAP := 6     # 作者 12-03 横条加高：条间距收一点，三条都在、展开角色那条时不压右下按钮
 var _bars: Dictionary = {}
 var _bar_col: VBoxContainer = null
 ## 角色那条展开后的三栏（原第一页）
@@ -169,21 +173,11 @@ var _faith_panel = null
 ## 配道具页棋盘板里那一行随身技能
 var _belt_row: HBoxContainer = null
 const PantheonPanelScript := preload("res://ui/game/pantheon_panel.gd")
-const HEAD_PORTRAIT := 48
-## 342 B3：这一局的材料倾向（[MaterialBias]），每次换图 / 重取种子都是无倾向
-## 作者 11-28：这一局给的几种（[method GameFlow.bias_offers]，同一个种子开局算出来一样）、挑了哪一种（空 = 都不选）
-var _bias_offers: Array[StringName] = []
-var _bias_pick: StringName = &""
-## 第三屏左列地图底下那一块「材料倾向」（作者 11-28 选 A：标题 + 黄铜线 + 2×2 小签 [BiasTag]）：方向（不选 = 空串）→ 签
-var _bias_box: VBoxContainer = null
-var _bias_grid: GridContainer = null
-var _bias_btns: Dictionary = {}
-## 停在一张倾向签上时签右边那张小悬浮窗（「这一局搜索更容易出X」）
+const HEAD_PORTRAIT := 64     # 作者 12-10 横条加高到 96：头像 56 → 64
+## 左栏小悬浮窗（规模章、预设等停上去时摆在右边那张；456 前也给材料倾向签用，变量名沿用）
 var _bias_tip: PanelContainer = null
 var _bias_tip_label: Label = null
-const BIAS_TITLE_INK := Color("5a3d22")
 const BIAS_TIP_INK := Color("8a5a1c")
-const BIAS_GAP_TOP := 24
 ## 355 第二批：第四页「这一锅」那一块与收藏菜单的按钮
 var _meal_box: VBoxContainer = null
 var _meal_btns: Array[Button] = []
@@ -220,7 +214,14 @@ const PRESET_TAG_GAP := 6
 ## 285：第二页一行三块（行囊板 | 预设挂牌 | 仓库框）的间距（两块时是 36；中间多了一列挂牌，收窄免得仓库框出屏）
 const KIT_ROW_GAP := 20
 const MAP_SUB_H := 44.0
-const NAV_BTN_H := 84.0
+## 作者 12-06（样图 C2）：「继续 / 出发」窄而高、更醒目 290 × 150
+const NAV_BTN_H := 150.0
+const GO_BTN_W := 290.0
+## 作者 12-06（样图 R1）：「返回」= 同高的竖框，框里只有一个左三角
+const BACK_BTN_W := 96.0
+## 右下两颗大键连键距、再空一道：落到键那么低的横条右端让出这么宽（作者 12-10 横条加高）
+const NAV_SIDE := BACK_BTN_W + 16.0 + GO_BTN_W + 16.0
+const BACK_ARROW_R := 22
 ## 第三页的左右两列离屏边再让多少（地图纸的毛边）
 const PAPER_INSET := 36
 var _pages: Array[Control] = []
@@ -276,13 +277,13 @@ const STAT_GAP := 10
 const TILE_MAX_W := 180.0
 const ENTRY_GAP := 6
 ## 255：角色卡几行之间（原 14；卡多了两行，收一点才装得进三样全有的角色）
-const CARD_SEP := 10
+const CARD_SEP := 6
 const ENTRY_TAIL_SIZE := 12
 ## 选人页 B：名单木键高（字号在 [constant UiTheme.BUTTON_SETUP_CHAR]）
 const CHAR_KEY_H := 56.0
 ## 选人页 B：生命 / 耐力 / 耐力回复 / 体力的火漆
 ## 报告 428 第 4 条：角色横条头上特性徽记的边长
-const HEAD_BADGE := 20.0
+const HEAD_BADGE := 24.0
 const STAT_SEALS: Array[String] = ["seal_hp", "seal_vigor", "seal_stamina", "seal_vitality"]
 ## 255：没解锁的角色在左栏压到 60%
 const LOCKED_ALPHA := 0.6
@@ -323,6 +324,8 @@ func open(_payload: Dictionary) -> void:
 	_restore_last()
 	_sync_bars()
 	show_page(0)
+	if not (bar_shown(BAR_FAITH) and CoachOverlay.due(flow, GOD_COACH)):
+		_role_hint()
 	if bar_shown(BAR_FAITH) and CoachOverlay.due(flow, GOD_COACH):
 		open_bar(BAR_FAITH)     # 383 §5：万神院刚到来后的第一次出征，信仰横条自己展开一次
 
@@ -330,6 +333,13 @@ func open(_payload: Dictionary) -> void:
 ## 180 定稿：第三页的东西直接摆在地图纸上（没有板，左右让开纸的毛边 [constant PAPER_INSET]）
 func _on_paper(left: int, right: int) -> PanelContainer:
 	return UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_BARE, left, 0, right, 0)
+
+
+## 432：[param cols] 列的棋盘放进九格宽的位子，每格多大（不超过九格的照旧 [constant InventoryView.CELL]）
+static func fit_cell(cols: int) -> float:
+	if cols <= BOARD_MAX_W:
+		return InventoryView.CELL
+	return floorf(BOARD_MAX_W * InventoryView.CELL / float(cols))
 
 
 ## 255：右栏宽 = 九格棋盘 + 皮带框两边的缩进 + 凹槽内边距（作者 10:51：最宽九格定死，窄的棋盘居中）
@@ -497,15 +507,25 @@ func _build_kit_page() -> Control:
 	_warehouse_view = _warehouse_pages.view
 	var tools := _hbox(12)
 	right.add_child(tools)
+	var keys := _vbox(6)     # 430：整理 / 照上回带一行，排法键另起一行靠右（横着挤不下现金便条，左边让给预设提示纸条）
+	keys.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	tools.add_child(keys)
+	var key_row := _hbox(12)
+	keys.add_child(key_row)
 	_tidy_btn = UiTheme.make_home_button(UiText.t("wh.tidy"), tidy_warehouse, false, TIDY_SIZE, 18)     # 作者 10-31「需要有整理按钮」：同基地仓库（302：整个仓库）
 	_tidy_btn.name = "TidyButton"
 	_tidy_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	tools.add_child(_tidy_btn)
+	key_row.add_child(_tidy_btn)
 	_repeat_btn = UiTheme.make_home_button(UiText.t("setup.repeat_last"), repeat_last, false, Vector2(REPEAT_W, TIDY_SIZE.y), 18)     # 277 第 2 条
 	_repeat_btn.name = "RepeatLastButton"
 	_repeat_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_repeat_btn.disabled = flow.meta.last_carry.is_empty() and flow.meta.last_carry_funds <= 0
-	tools.add_child(_repeat_btn)
+	key_row.add_child(_repeat_btn)
+	_sort_bar = TidySortBar.build(func(text: String, handler: Callable) -> Button:
+		return UiTheme.make_home_button(text, handler, false, Vector2(SORT_W, SORT_H), 16), flow.meta.tidy_sort)     # 430
+	_sort_bar.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_sort_bar.chosen.connect(choose_sort)
+	keys.add_child(_sort_bar)
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tools.add_child(gap)
@@ -533,10 +553,20 @@ func tidy_warehouse() -> bool:
 	var wh := flow.meta.warehouse if flow != null and flow.meta != null else null
 	if wh == null:
 		return false
-	var ok := GridTidy.tidy_all(wh.pages)
+	var ok := GridTidy.tidy_all(wh.pages, flow.meta.tidy_sort)     # 430：按记住的排法
 	if wh.item_count() > 1:
 		warn(UiText.t("wh.tidied") if ok else UiText.t("wh.tidy_failed"))
 	return ok
+
+
+## 430：换排法 —— 记下（存档里），马上按新排法整理一遍
+func choose_sort(mode: int) -> void:
+	if flow == null or flow.meta == null:
+		return
+	flow.meta.tidy_sort = clampi(mode, 0, GridTidy.SORT_COUNT - 1)
+	if _sort_bar != null:
+		_sort_bar.show_mode(flow.meta.tidy_sort)
+	tidy_warehouse()
 
 
 ## 277 第 2 条：照上回带 —— 上回出发时从仓库带的道具，仓库里还有同名的就按原位摆回棋盘（原位放不下自动找位，再不行跳过），
@@ -731,8 +761,7 @@ func _build_map_page() -> Control:
 	push.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	push.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	left.add_child(push)
-	_bias_box = _build_bias_box()     # 作者 11-28：这一局的三种材料倾向挑一种（样张 A）
-	left.add_child(_bias_box)
+	_build_side_tip()
 
 	_preview = MapPreview.new()
 	_preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -816,6 +845,24 @@ func _on_bar_toggled(id: StringName, on: bool) -> void:
 				_sync_faith()
 				if CoachOverlay.due(flow, GOD_COACH):
 					_open_god_book()     # 377 / 383：第一次展开信仰横条 —— 先翻开「万神院与选神」那页，合上再用教练层指一遍
+	_fit_bars_beside_nav.call_deferred()
+
+
+## 作者 12-10 横条加高到 96：展开一条后，排在它下面的横条会落到右下两颗大键那么低 ——
+## 落到那儿的横条右端收到键的左边（不压键），没落到的照旧满宽
+func _fit_bars_beside_nav() -> void:
+	if _back_btn == null or _bar_col == null or _title == null or _title.get_parent() == null:
+		return
+	var design_h := float(ProjectSettings.get_setting("display/window/size/viewport_height", 1000))
+	var nav_top := design_h - 36.0 - maxf(NAV_BTN_H, _back_btn.size.y) - BAR_GAP     # 两颗键贴屏右下、离边 36
+	var y: float = PAGE_MARGIN + _title.get_parent().get_combined_minimum_size().y + PAGE_SEP     # 同 [method body_room]：不等排版，按设计量
+	for c in _bar_col.get_children():
+		var b := c as FoldBar
+		if b == null or not b.visible:
+			continue
+		var h := b.get_combined_minimum_size().y
+		b.set_right_room(NAV_SIDE if y + h > nav_top else 0.0)
+		y += h + BAR_GAP
 
 
 ## 三条的显隐与头上的大致信息
@@ -826,6 +873,7 @@ func _sync_bars() -> void:
 		if not b.visible:
 			b.set_open(false)
 	_sync_bar_heads()
+	_fit_bars_beside_nav.call_deferred()
 
 
 func _sync_bar_heads() -> void:
@@ -853,12 +901,12 @@ func _fill_character_head() -> void:
 	if ch == null:
 		return
 	s.add_child(PortraitSlot.new(HEAD_PORTRAIT, Nameplate.character_face(ch.id)))
-	var col := _vbox(-6)     # 字行自带上下留白：收紧，横条头不比原来高
+	var col := _vbox(-4)     # 字行自带上下留白：收紧，横条头正好 HEAD_H
 	col.name = "HeadCol"
 	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	s.add_child(col)
-	var n := UiTheme.make_label(Names.of(ch), 20, UiTheme.INK)
+	var n := UiTheme.make_label(Names.of(ch), 22, UiTheme.INK)
 	n.name = "HeadText"
 	col.add_child(n)
 	# 报告 428 第 4 条（作者 12-03 选 A）：名字下面一排特性徽记（技能图标），停上去出效果；不写句子
@@ -1208,57 +1256,8 @@ func _hand_meal() -> void:
 			flow.meal_mode = GameFlow.MEAL_NONE if flow.canteen_open() else GameFlow.MEAL_POT
 
 
-## 作者 11-28：这一局的材料倾向 = 第三屏给的几种里挑的那一种（没挑、倾向没开 = 无倾向）
-func chosen_bias() -> StringName:
-	return _bias_pick if _bias_offers.has(_bias_pick) else MaterialBias.NONE
-
-
-## 这一局给的几种倾向（倾向没开、教程章 = 空）
-func bias_offers() -> Array[StringName]:
-	return _bias_offers
-
-
-## 挑倾向 [param dir]（[constant MaterialBias.NONE] = 都不选）；不在给的里面返回 false
-func choose_bias(dir: StringName) -> bool:
-	if dir != MaterialBias.NONE and not _bias_offers.has(dir):
-		return false
-	_bias_pick = dir
-	for k in _bias_btns:
-		(_bias_btns[k] as Button).set_pressed_no_signal(StringName(k) == _bias_pick)     # 再点选中的那张也还是它（一次只选一张）
-		(_bias_btns[k] as Button).queue_redraw()
-	return true
-
-
-func bias_buttons() -> Dictionary:
-	return _bias_btns
-
-
-## 「材料倾向」那一块：和地图列表隔开 [constant BIAS_GAP_TOP]，标题（粗体深棕）+ 一道往右渐淡的黄铜线 + 2×2 小签
-func _build_bias_box() -> VBoxContainer:
-	var box := _vbox(8)
-	box.name = "BiasPicker"
-	box.visible = false
-	var gap := Control.new()
-	gap.custom_minimum_size.y = BIAS_GAP_TOP - 8
-	box.add_child(gap)
-	var head := _vbox(4)
-	head.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	var title := UiTheme.make_label(UiText.t("bias.title"), 18, BIAS_TITLE_INK)
-	title.theme_type_variation = UiTheme.LABEL_BOLD
-	title.set_meta(&"exempt_bare_text", "ink")     # 226 守门：规格就是墨字写在纸上的小标题，下面一道黄铜线（作者 11-28 选 A）
-	head.add_child(title)
-	var line := Control.new()
-	line.custom_minimum_size.y = 2
-	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	line.draw.connect(func():
-		var w := line.size.x
-		var steps := 12
-		for i in steps:
-			line.draw_rect(Rect2(w * i / steps, 0, w / steps + 0.5, 2), Color(BiasTag.BRASS, 1.0 - 0.8 * float(i) / steps)))
-	head.add_child(line)
-	box.add_child(head)
-	_bias_grid = BiasTag.grid()
-	box.add_child(_bias_grid)
+## 左栏小悬浮窗（[method _show_side_tip]）：建一次，挂在屏上（top_level）
+func _build_side_tip() -> void:
 	_bias_tip = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_NODE_HINT, 14, 8, 14, 8)
 	_bias_tip.name = "BiasTip"
 	_bias_tip.top_level = true
@@ -1270,28 +1269,29 @@ func _build_bias_box() -> VBoxContainer:
 	_bias_tip_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bias_tip.add_child(_bias_tip_label)
 	add_child(_bias_tip)
-	return box
 
 
-## 停到 / 焦点到一张倾向签：签右边出小悬浮窗；无倾向不出
-func _show_bias_tip(tag: BiasTag) -> void:
-	if tag == null or tag.dir == MaterialBias.NONE:
-		hide_bias_tip()
-		return
-	_show_side_tip(tag, UiText.t("bias.spawn_line") % UiText.t("bias.dir_" + String(tag.dir)))
-
-
-## 左栏小悬浮窗（倾向签、规模章共用）：摆在 [param ctrl] 右边、竖着居中
+## 左栏小悬浮窗（规模章等共用）：摆在 [param ctrl] 右边、竖着居中
 func _show_side_tip(ctrl: Control, text: String) -> void:
 	if _bias_tip == null or ctrl == null or text == "" or not ctrl.is_visible_in_tree():
 		hide_bias_tip()
 		return
 	var tag := ctrl
+	if tag is PresetTag:
+		_bias_tip_label.custom_minimum_size.x = minf(340.0, get_viewport_rect().size.x * 0.4)
+		_bias_tip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	else:
+		_bias_tip_label.custom_minimum_size.x = 0.0
+		_bias_tip_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_bias_tip_label.text = text
 	_bias_tip.visible = true
 	_bias_tip.reset_size()
 	var r := tag.get_global_rect()
-	_bias_tip.global_position = Vector2(r.end.x + 12.0, r.get_center().y - _bias_tip.size.y * 0.5).round()
+	var limit := get_viewport_rect().size - _bias_tip.size
+	var pos := Vector2(r.end.x + 12.0, r.get_center().y - _bias_tip.size.y * 0.5)
+	if pos.x > limit.x:
+		pos.x = r.position.x - 12.0 - _bias_tip.size.x
+	_bias_tip.global_position = pos.clamp(Vector2.ZERO, limit.max(Vector2.ZERO)).round()
 
 
 func hide_bias_tip() -> void:
@@ -1306,35 +1306,6 @@ func bias_tip() -> PanelContainer:
 
 func bias_tip_text() -> String:
 	return _bias_tip_label.text if _bias_tip != null and _bias_tip.visible else ""
-
-
-## 换了图 / 种子：重算给的几种、挑的清回不选、重排那四张签
-func _sync_bias_offers(c: ChapterDef) -> void:
-	_bias_offers.clear()
-	if c != null and not c.auto_spawn:
-		_bias_offers = flow.bias_offers(c, run_seed)
-	_bias_pick = MaterialBias.NONE
-	_bias_btns.clear()
-	if _bias_box == null or _bias_grid == null:
-		return
-	hide_bias_tip()
-	UiTheme.clear_children(_bias_grid)
-	_bias_box.visible = not _bias_offers.is_empty()
-	if _bias_offers.is_empty():
-		return
-	var dirs: Array[StringName] = [MaterialBias.NONE]
-	dirs.append_array(_bias_offers)
-	for dir in dirs:
-		var d := dir
-		var tag := BiasTag.new(d, UiText.t("bias.dir_" + (String(d) if d != MaterialBias.NONE else "none")))
-		tag.set_pressed_no_signal(d == _bias_pick)
-		tag.pressed.connect(func(): choose_bias(d))
-		tag.mouse_entered.connect(func(): _show_bias_tip(tag))
-		tag.focus_entered.connect(func(): _show_bias_tip(tag))
-		tag.mouse_exited.connect(hide_bias_tip)
-		tag.focus_exited.connect(hide_bias_tip)
-		_bias_grid.add_child(tag)
-		_bias_btns[d] = tag
 
 
 ## 配道具页的随身技能圆槽（测试看）
@@ -1423,6 +1394,8 @@ func preset_hint_box() -> Control:
 func show_page(i: int) -> void:
 	var was := _page
 	_page = clampi(i, 0, last_page())
+	if was != _page:
+		close_guide()
 	if _page == PAGE_MAP and was != PAGE_MAP:
 		_reroll_seed()     # 180：种子玩家看不见，每次进这一页随机取（调试台指定了就用那个）
 	if _page != PAGE_MAP:
@@ -1436,7 +1409,11 @@ func show_page(i: int) -> void:
 		_pages[k].visible = k == _page
 	if _page == 0:
 		_sync_bar_heads()     # 383：换过角色，这一锅的终值、头上的名字跟着变
+	if _page == PAGE_MAP and flow.available_difficulties().size() > 1:
+		say_once(&"guide_challenge_seen", UiText.t("guide.challenge"), "challenge_tiers")
 	if _page == 1:
+		if chapter() != null and chapter().allow_carry_in and flow.meta.warehouse.item_count() > 0:
+			say_once(&"guide_stash_seen", UiText.t("guide.stash"), "warehouse")
 		_fit_warehouse()     # 作者 10-31 木架：框的边距要等进了树、主题生效才算得出来，翻到这页再量一次
 		_preset_hint()
 	_repaint(PAGE_ART[_page])
@@ -1447,9 +1424,8 @@ func show_page(i: int) -> void:
 	if _enter_btn != null:
 		_enter_btn.text = UiText.t("setup.depart") if _page == last_page() else UiText.t("menu.continue")
 	if _back_btn != null:
-		_back_btn.text = UiText.t("setup.back")     # 264 §五（作者 10-29 16:20）：三页都写「返回」，第一页回基地
-	for b in [_enter_btn, _back_btn]:
-		TextFit.shrink_button(b)     # 255 补充一：右下两颗定宽（英文缩字），不往左伸到角色卡上
+		_back_btn.tooltip_text = UiText.t("setup.back")     # 264 §五（作者 10-29 16:20）：三页都是「返回」，第一页回基地；作者 12-06 R1：键上只画左三角，字进悬浮窗
+	TextFit.shrink_button(_enter_btn)     # 255 补充一：右下定宽（英文缩字），不往左伸到角色卡上
 	_sync_preview()
 	_refresh()
 	_fit_challenge.call_deferred()     # 180 补三：排好版才知道纸能长多长
@@ -1502,6 +1478,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if _god_book != null or _god_coach != null or _notice_up():
 		return     # 383：翻着书、讲着教练层、弹着窗时回车不翻页
+	var focused := get_viewport().gui_get_focus_owner()
+	if _page == 1 and focused is PresetTag and key.is_action_pressed(InputKeys.CONFIRM):
+		var slot := _preset_btns.find(focused)
+		if slot >= 0 and not (focused as PresetTag).disabled:
+			choose_preset(slot - 1)
+			get_viewport().set_input_as_handled()
+			return
 	if key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER:
 		next_page()
 		get_viewport().set_input_as_handled()
@@ -1761,7 +1744,6 @@ func _sync_preview() -> void:
 	if c == null:
 		_preview.clear()
 		_forget_spawn()
-		_sync_bias_offers(null)
 		return
 	var animate := _animations_on()
 	var key := _graph_key(c, scale_id)
@@ -1773,7 +1755,6 @@ func _sync_preview() -> void:
 	_forget_spawn()
 	var g := preview_graph(c, scale_id)
 	_preview.set_entries(g if not c.auto_spawn else null)
-	_sync_bias_offers(c)     # 作者 11-28：和开局算出来的一样（同一个种子）
 
 
 func preview() -> MapPreview:
@@ -1871,7 +1852,10 @@ func _rebuild_presets() -> void:
 		_preset_btns.append(tag)
 	for k in _preset_btns.size():
 		_preset_btns[k].pressed.connect(choose_preset.bind(k - 1))     # 第 0 个是「不带」
-		_preset_box.add_child(_preset_btns[k])
+		var tag := _preset_btns[k] as PresetTag
+		tag.focus_entered.connect(func(): _show_side_tip(tag, tag.tooltip_text))
+		tag.focus_exited.connect(hide_bias_tip)
+		_preset_box.add_child(tag)
 	var rows := mini(_preset_btns.size(), PRESET_ROWS)
 	var scroll_w := 12.0 if _preset_btns.size() > PRESET_ROWS else 0.0     # 多了竖着滚：给滚动条留位，不缩牌
 	_preset_scroll.custom_minimum_size = Vector2(PresetTag.W + scroll_w, rows * PresetTag.H + (rows - 1) * PRESET_TAG_GAP)
@@ -2028,7 +2012,22 @@ func preset_items() -> Array[ItemInstance]:
 
 
 ## 换角色：带上的先放回仓库，按新角色的棋盘尺寸与初始包重摆
+func _role_hint() -> void:
+	if character() == null:
+		return
+	var key := "guide.role_" + String(character().id)
+	if UiText.TEXT.has(key):
+		say_once(StringName(key), Names.of(character()) + " · " + UiText.t(key), "characters")
+		_place_role_hint.call_deferred(_guide)
+
+
+func _place_role_hint(paper: PanelContainer) -> void:
+	if is_instance_valid(paper) and paper == _guide:
+		paper.position.y = bar(BAR_CHARACTER).head.get_global_rect().end.y - global_position.y + 8.0
+
+
 func choose_character(i: int) -> void:
+	var previous := character()
 	_hold_refresh += 1     # 同上：收包、重摆的中途不算
 	_return_bags()
 	if not _characters.is_empty():
@@ -2037,6 +2036,9 @@ func choose_character(i: int) -> void:
 	_rebuild_board()
 	_hold_refresh -= 1
 	_rebuild_card()
+	if character() != previous and bar(BAR_CHARACTER) != null and bar(BAR_CHARACTER).open:
+		close_guide()
+		_role_hint()
 	Canteen.viewer = character()     # 355：食材提示窗按选着的这位算
 	_sync_bar_heads()     # 383：角色那条头上的名字、这一锅的终值
 	_refresh()
@@ -2070,6 +2072,7 @@ func _sync_difficulty() -> void:
 	_diff_block.set_locked(avail.size() <= 1)
 	# 只在玩家点了加减 / 按钮时播（读上次的难度直接是展开态）
 	var animate := _animations_on() and _step_dir != 0
+	_diff_block.scroll.set_affixes(affix_lines())     # 454
 	_diff_block.show_state(difficulty_numeral(d.level if d != null else 0), challenge_lines(), difficulty_index > 0, _step_dir, animate)
 	_fit_challenge.call_deferred()
 
@@ -2104,6 +2107,19 @@ func challenge_lines() -> Array:
 		var c := Names.pick(avail[i].challenges, avail[i].challenge).strip_edges()
 		if c != "":
 			out.append([avail[i].level, c])
+	return out
+
+
+## 454（作者 12-05，仿暗黑的词缀）：这一级累计的数值加成，一条一行「+22% 敌人生命」；没有加成的不列
+func affix_lines() -> Array[String]:
+	var out: Array[String] = []
+	var d := difficulty()
+	if d == null or difficulty_index <= 0:
+		return out
+	if d.enemy_hp_percent != 0:
+		out.append(UiText.t("diff.affix_hp") % d.enemy_hp_percent)
+	if d.enemy_stamina_percent != 0:
+		out.append(UiText.t("diff.affix_stamina") % d.enemy_stamina_percent)
 	return out
 
 
@@ -2366,10 +2382,12 @@ func _build_nav() -> void:
 	var row := _hbox(16)
 	row.alignment = BoxContainer.ALIGNMENT_END
 	_back_btn = UiTheme.make_button(UiText.t("setup.back"), prev_page, UiTheme.TIER_PLAIN)     # 选人页 B：字号在变体里（30，仍比「出发」小）
-	_back_btn.custom_minimum_size = Vector2(240, 76)
+	_back_btn.custom_minimum_size = Vector2(BACK_BTN_W, 76)
+	_back_btn.text = ""
+	_back_btn.add_child(_back_arrow())
 	row.add_child(_back_btn)
 	_enter_btn = UiTheme.make_button(UiText.t("menu.continue"), func(): next_page(), UiTheme.TIER_PLAIN)
-	_enter_btn.custom_minimum_size = Vector2(280, 76)
+	_enter_btn.custom_minimum_size = Vector2(GO_BTN_W, 76)
 	row.add_child(_enter_btn)
 	# 选人页 B（作者 11:56「右下角跟着更新」）：三页都用基地木键 ——「返回」浅木、「继续 / 出发」橙色主键（同基地【开始探索】）
 	_back_btn.theme_type_variation = UiTheme.BUTTON_SETUP_BACK
@@ -2387,6 +2405,19 @@ func _build_nav() -> void:
 	box.add_child(_why)
 	box.add_child(row)
 	_area.add_child(box)
+
+
+## 作者 12-06 R1：「返回」框里的左三角（墨色，按键大小居中）
+func _back_arrow() -> Control:
+	var tri := Control.new()
+	tri.name = "BackArrow"
+	tri.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tri.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tri.draw.connect(func() -> void:
+		var c := tri.size * 0.5
+		var r := float(UiTheme.sz(BACK_ARROW_R))
+		tri.draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.9, 0.0), c + Vector2(r * 0.6, -r), c + Vector2(r * 0.6, r)]), UiTheme.INK))
+	return tri
 
 
 ## 222（作者定「出发前有提示，空手也可以进战斗」）：棋盘上一件会出手的东西都没有 —— 「出发」上面常显一句接应者的话，不拦
@@ -2437,7 +2468,7 @@ func _go_now() -> bool:
 	_record_carry()
 	_hand_meal()     # 383
 	var run := flow.begin(c, null, run_seed, [] as Array[int], ch, RunState.layout_of(board, _supply_uids), difficulty(), scale_id, carry_value(), spawn_id, carry_funds,
-			flow.preset_price(preset()), preset().ticket if preset() != null and preset().is_advanced() else &"", preset(), chosen_faith(), chosen_bias())
+			flow.preset_price(preset()), preset().ticket if preset() != null and preset().is_advanced() else &"", preset(), chosen_faith())
 	flow.map_reveal = {}
 	if run == null:
 		warn(UiText.t("setup.no_map") % (c.map_source.last_error if c.map_source != null else UiText.t("setup.no_map_source")))
@@ -2460,6 +2491,8 @@ func reveal_payload() -> Dictionary:
 	var out := {"center": to_global * _preview.to_view(_preview.center()), "mask_center": to_global * _preview.center(),
 		"radius": _preview.radius_frac * _preview.half_extent(), "ring_gap": _preview.ring_gap() * _preview.view_zoom, "levels": _preview.levels,
 		"view_zoom": _preview.view_zoom, "view_center": to_global * (_preview.center() + _preview.view_shift), "spawn_id": spawn_id}
+	if _preview.rect_frame:     # 作者 12-05 (3)：矩形框的图，转场的纸上开的是同一块矩形洞
+		out["rect_half"] = _preview.frame_half_now() * to_global.get_scale()
 	if spawn_id >= 0:
 		out["spawn_at"] = to_global * _preview.entry_point(spawn_id)
 	return out
@@ -2629,7 +2662,7 @@ func _rebuild_board() -> void:
 		return
 	if flow.meta.grant_starting_bags(ch, flow.items) > 0:
 		_gifted[ch.id] = true     # 255：这一回是第一次选他 —— 右栏的「首次赠包」小签亮着
-	board = GridInventory.new(ch.board_size, RunState.BOARD_ID, true)
+	board = GridInventory.new(flow.character_board_size(ch), RunState.BOARD_ID, true)     # 432：科技加宽 / 加高背架
 	board.select_faith(&"")     # 信仰重构 A：开局默认不奉神；记上空选择，界面读的是选择而不是组装结果
 	ch.shape_board(board, flow.items, flow.meta.allocate_uid, false)     # 255：缺格挖掉、随身之物先钉上（包绕开它们）
 	board.begin_batch()
@@ -2649,6 +2682,7 @@ func _rebuild_board() -> void:
 	var frame := BoardFrame.wrap(_board_view)     # 227：皮带框 + 格缝（同背包窗），外面那块皮面板照旧
 	BoardFrame.brown(_board_view)     # 作者 10-31：开局的棋盘底统一成局内背包那块棕
 	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER     # 255（作者 10:51）：板按九格定宽，窄的棋盘居中
+	_board_view.cell_px = fit_cell(board.size.x)     # 432：科技加宽后超过九格的，格子缩到九格的位子里
 	var room := BOARD_MAX_W * InventoryView.CELL + 2.0 * frame.inset()
 	_board_host.custom_minimum_size.x = room
 	var under := _hbox(8)
@@ -2734,11 +2768,11 @@ func _rebuild_card() -> void:
 	# 179：图标牌；255：带入上限也并成牌，每块 ≤ 180
 	var tiles := _hbox(STAT_GAP)
 	_card.add_child(tiles)
-	var caps := cap_tiles(ch, meta_context())
+	var caps := cap_tiles(ch, meta_context(), flow.board_bonus())
 	var tw := minf(TILE_MAX_W, floorf((inner - STAT_GAP * (caps.size() - 1)) / maxf(1.0, caps.size())))
 	for cap in caps:
 		var tile := CapTile.new().setup(cap[0], cap[1], cap[2])
-		UiTheme.panel_margins(tile, UiTheme.PANEL_HOME_PLAQUE_SMALL, 16, 12, 16, 16)     # 选人页 B：小木牌底；补充一：说明行不显示，放整块悬停
+		UiTheme.panel_margins(tile, UiTheme.PANEL_HOME_PLAQUE_SMALL, 16, 10, 16, 14)     # 选人页 B：小木牌底；补充一：说明行不显示，放整块悬停
 		tile.caption_label.visible = false
 		tile.tooltip_text = String(cap[2])
 		tile.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -2795,7 +2829,7 @@ func _fit_card() -> void:
 func _entry_row(icon: EntryIcon, title: String, text: String, tail: String, iron: bool) -> HBoxContainer:
 	var row := _hbox(12)
 	row.add_child(icon)
-	var col := _vbox(2)
+	var col := _vbox(-4)     # 字行自带上下留白：收紧，横条头正好 HEAD_H
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(col)
 	var name_ := UiTheme.make_variant_label(title, UiTheme.LABEL_FLAW_NAME if iron else UiTheme.LABEL_SKILL_NAME)
@@ -2819,13 +2853,14 @@ func _entry_row(icon: EntryIcon, title: String, text: String, tail: String, iron
 func _build_preview(ch: CharacterDef) -> void:
 	_grooves[2].custom_minimum_size.x = right_width()
 	_grooves[2].custom_minimum_size.y = minf(PREVIEW_H, body_room())     # 383：第一屏条数多了跟着收
-	_preview_board = GridInventory.new(ch.board_size, RunState.BOARD_ID, true)
+	_preview_board = GridInventory.new(flow.character_board_size(ch), RunState.BOARD_ID, true)     # 432：含科技加的行列
 	ch.shape_board(_preview_board, flow.items, Callable(), false)
 	_preview_view = InventoryView.make(_preview_board, font)
+	_preview_view.cell_px = fit_cell(_preview_board.size.x)
 	_preview_host.add_child(_preview_view)     # 179：底下不再列有哪些背包
 	var frame := BoardFrame.wrap(_preview_view)     # 227：皮带框 + 格缝；255：有缺格时框沿轮廓走
 	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER     # 255：不足九格居中，差额是左右内距
-	var counts := ch.board_counts(flow.items)
+	var counts := ch.board_counts(flow.items, flow.board_bonus())
 	# 作者 10-31（能画出来的就不写字）：棋盘画出来了，「棋盘 N × M 格」那行字删了
 	var legend := _hbox(10)
 	legend.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -2929,13 +2964,14 @@ func meta_context() -> RunContext:
 ## 179：图标牌 [id, 数字, 说明]：负重上限（有才有）、棋盘；255：缺格写进棋盘那块的说明，带入件数 / 稀有度上限有才有
 ## 2026-10-22（作者定）：**开局金币那块不再显示** —— 钱改成玩家自己从仓库带了，角色身上这个数不再有任何作用。
 ## 383：负重上限并进局外加成（科技「扛重」），说明后面接来源
-static func cap_tiles(ch: CharacterDef, ctx: RunContext = null) -> Array:
+static func cap_tiles(ch: CharacterDef, ctx: RunContext = null, bonus: Vector2i = Vector2i.ZERO) -> Array:
 	var out: Array = []
 	if ch.weight_capacity > 0:
 		var cap := ctx.carry_capacity_of(ch.weight_capacity) if ctx != null else ch.weight_capacity
 		var src := _source(ch.weight_capacity, cap)
 		out.append([&"weight", str(cap), UiText.t("setup.cap_load") + ("\n" + src if src != "" else "")])
-	out.append([&"board", "%d × %d" % [ch.board_size.x, ch.board_size.y],
+	var dims := ch.board_size + bonus     # 432：含科技加的行列
+	out.append([&"board", "%d × %d" % [dims.x, dims.y],
 		UiText.t("setup.cap_board_missing") % ch.board_mask.size() if not ch.board_mask.is_empty() else UiText.t("setup.cap_board")])
 	if ch.carry_max_items >= 0:
 		out.append([&"carry", str(ch.carry_max_items), UiText.t("setup.cap_carry")])

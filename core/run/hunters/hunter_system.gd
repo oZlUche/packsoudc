@@ -479,14 +479,17 @@ func build_content(h: Hunter, node: MapNode) -> Dictionary:
 	var built := EnemyPlacer.build_content(run.enemies.enemy(entry.enemy), pool, run.items, wanted, r, null, null, boost)
 	var content: Dictionary = built.get("content", {})     # build_content 的回报是 {content, dropped}，和 NodeEvents._enemy_for 一样只取内容
 	EnemyKit.stamp_hp(content, hp_mult())
+	EnemyKit.stamp_stamina(content, run.enemy_stamina_mult())     # 454
 	EnemyKit.stamp_damage(content, run.difficulty.hunter_damage_mult() if run.difficulty != null else 1.0)     # 320 A8
 	return content
 
 
-## 320：猎手这会儿的生命倍率 —— 段内渐变（A3）× 这一档的猎手生命（A5）
+## 320：猎手这会儿的生命倍率 —— 段内渐变（A3）× 这一档的猎手生命（A5）× 454 进阶难度的敌人生命
 func hp_mult() -> float:
 	var ramp := config.hp_for_steps(step_count()) if config != null else 1.0
-	return ramp * (run.difficulty.hunter_hp_mult() if run != null and run.difficulty != null else 1.0)
+	if run == null or run.difficulty == null:
+		return ramp
+	return ramp * run.difficulty.hunter_hp_mult() * run.enemy_hp_mult()
 
 
 func spend_vitality(amount: int) -> void:

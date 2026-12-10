@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/inventory/recipe_def.gd" id="1_ds3fc"]
+
+[resource]
+script = ExtResource("1_ds3fc")
+id = &"candied_fruit"
+display_name = "蜜饯"
+display_names = {
+"en": "Candied Fruit"
+}
+inputs = Array[StringName]([&"wild_berry", &"honey_jar"])
+output = &"candied_fruit"
+adjacent = true
+note = "蜂蜜罐拖到野莓上：腌成蜜饯。"
+notes = {
+"en": "Drop the Honey Jar onto the Wild Berries: they candy into Candied Fruit."
+}

@@ -1,0 +1,23 @@
+{
+  "id": "ivory_casket",
+  "display_name": "象牙雕匣",
+  "display_names": {
+    "en": "Ivory Casket"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 4,
+  "value": 1100,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "bone"
+}

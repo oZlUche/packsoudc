@@ -196,28 +196,24 @@ static func run_basis_score(t: TestCase) -> void:
 
 
 static func run_result_panel(t: TestCase) -> void:
-	t.begin("319 · 结算屏见识小纸：领了几点、三档打勾、还差几分（满档写已完成）、余额")
+	t.begin("319 · 结算屏见识段（作者 12-03 选 C）：领了几点、余额在标题右边、分数尺上到了的档填红")
 	var rules := ScoreRules.load_rules()
 	var r := _result(2340)
 	r.score = 2340
 	r.insight = 2
 	var box := ResultScreenScript.insight_panel(r, rules, 7)
-	var texts: Array[String] = []
-	for l in box.find_children("*", "Label", true, false):
-		texts.append((l as Label).text)
-	t.eq(texts[0], UiText.t("result.insight_gain") % 2, "头一行：见识 +2")
-	t.check(texts[1].ends_with("✓") and texts[2].ends_with("✓") and not texts[3].ends_with("✓"), "1000、2000 打勾，5000 没有：%s" % [texts])
-	t.eq(texts[4], UiText.t("result.insight_gap") % 2660, "还差 2660")
-	t.eq(texts[5], UiText.t("result.insight_balance") % 7, "余额 7")
-	var sb := box.get_theme_stylebox("panel")
-	t.check(sb.content_margin_left >= 20.0 and sb.content_margin_right >= 20.0, "字离开纸的毛边（左右内边距 %.0f / %.0f）" % [sb.content_margin_left, sb.content_margin_right])
+	t.eq((box.find_child("Gain", true, false) as Label).text, UiText.t("result.insight_gain") % 2, "头一行：见识 +2")
+	t.eq((box.find_child("Balance", true, false) as Label).text, UiText.t("result.insight_left") % 7, "余额 7")
+	var bar := box.find_child("ScoreRule", true, false) as ResultScoreRule
+	t.not_null(bar, "有分数尺")
+	t.eq(bar.reached() if bar != null else -1, 2, "1000、2000 到了，5000 没到")
+	t.check(box.find_child("Balance", true, false).get_parent() is HFlowContainer, "测试 v10.68：标题行放不下时余额折行（不撑宽凹槽）")
 	box.free()
 	r.score = 6000
 	var full := ResultScreenScript.insight_panel(r, rules, 7)
-	var last: Array[String] = []
-	for l in full.find_children("*", "Label", true, false):
-		last.append((l as Label).text)
-	t.eq(last[4], UiText.t("result.insight_all"), "满档：已完成所有档位")
+	var fb := full.find_child("ScoreRule", true, false) as ResultScoreRule
+	t.eq(fb.reached() if fb != null else -1, rules.insight_ladder.size(), "满档：每档都到")
+	t.eq(full.find_children("*", "Label", true, false).size(), 2, "满档只剩标题和余额两行字（不写「已完成所有档位」）")
 	full.free()
 
 

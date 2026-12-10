@@ -180,7 +180,7 @@ func faith_tag() -> StringName:
 ## 仅 is_bag 为真时有效：施加给包内每件物品的效果。
 ## 「包内物品触发快 10%」这类语义放这里。
 @export var bag_mods: Array[StatModifier] = []
-## 410：仅 is_bag 为真时有效：包的战斗效果（[member bag_mods]、[member bag_amount_mult]、[member bag_give_mult]）只给带这些标签之一的东西（OR）。
+## 410：仅 is_bag 为真时有效：包的战斗效果（[member bag_mods]、[member bag_amount_mult]、[member bag_give_mult]、[member bag_extra_uses]）只给带这些标签之一的东西（OR）。
 ## 为空 = 包里的所有东西。不对口的照样放得进（准入看 [member bag_accept_tags]），只是没有加成
 @export var bag_target_tags: Array[StringName] = []
 ## 410：仅 is_bag 为真时有效：包内数值倍率 —— 对口的东西自己的资源数（基础属性里的 max_* / regen_*、规则里写死的获得量）× 它。
@@ -189,6 +189,8 @@ func faith_tag() -> StringName:
 ## 410：仅 is_bag 为真时有效：对口的东西**给出去**的数值加成（增益格给邻居的、供给给宿主的）× 它。
 ## 箭囊：箭给弓的伤害 +50%；工具卷：晶石和配件给别的道具的加成 +30%
 @export var bag_give_mult: float = 1.0
+## 443：仅 is_bag 为真时有效：对口的东西里「每场限 N 次」的规则，每场多用这么多次（药水带 1）
+@export var bag_extra_uses: int = 0
 ## 209：仅 is_bag 为真时有效：里面的魔晶石供给一场不扣耐久（[WearModule]）
 @export var bag_wear_free: bool = false
 ## 仅 is_bag 为真时有效：里面的魔晶石供给一场，有这个概率不扣耐久（0 = 照扣；刻符布袋 0.5）
@@ -243,6 +245,11 @@ func bag_targets(item: ItemDef) -> bool:
 ## 395：器官进食给的特性（拿了蛮神【啖肉吮血】才能吃）—— 不加生命上限，改给这几条整局有效的数，每吃一件叠一次、不设上限。
 ## 键：damage（造成的伤害 %）/ haste（急速 %）/ taken（受到的伤害 %）/ max_hp（生命上限）/ regen_hp（战斗中每秒回复生命）。空 = 不是器官（吃了加生命上限）
 @export var eat_trait: Dictionary = {}
+## 458：食物能【吃】—— 吃下去这件就没了，它 [member combat] 的基础属性变成一份持续这么多步（地图步数，±1 随机）的饱食，
+## 带在包里不再给战斗属性（[FoodModule]）。0 = 不能这样吃（敌人带着的照旧按基础属性参战）
+@export var eat_steps: int = 0
+## 458 补充（作者 12-06，酒水等）：吃下后每场开战带的标准轴层数 {轴: 层}（[StatAxes]，可正可负：酒是加攻也易伤）
+@export var eat_axes: Dictionary = {}
 
 @export_group("魔兽持有")
 ## 212：**一件道具两套逻辑** —— 魔兽（[member EnemyDef.species] 不是 human）自己持有这件时用它代替 [member combat]；

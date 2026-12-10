@@ -1,0 +1,70 @@
+/* 468：事件编辑器的版面 —— 中间就是游戏里的事件书（同一张书页图、同样的位置、字体、字号、墨色），直接在上面改 */
+@font-face { font-family: "BookSerif"; src: url("/res/assets/fonts/serif_regular.otf"); font-weight: 400; }
+@font-face { font-family: "BookSerif"; src: url("/res/assets/fonts/serif_bold.otf"); font-weight: 700; }
+.main { --left-w: 250px; --right-w: 400px; }
+.canvas { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #d9d5cf; }
+.canvas-scroll { flex: 1; overflow: auto; padding: 24px 16px 60px; }
+.book-wrap { margin: 0 auto; position: relative; }
+.book { position: absolute; left: 0; top: 0; width: 1400px; height: 874px; transform-origin: 0 0; background: no-repeat 0 0 / 1400px 874px;
+  font-family: "BookSerif", "Noto Serif SC", "Songti SC", "SimSun", serif; color: var(--ink, #2e2219); }
+.panel { position: absolute; left: 40px; top: 34px; width: 1320px; height: 760px; }
+.art { position: absolute; overflow: hidden; border-radius: 2px; }
+.art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.art .art-tools { position: absolute; right: 10px; top: 10px; display: none; gap: 6px; }
+.art:hover .art-tools { display: flex; }
+.art-tools button, .add-art { border: 0; border-radius: 4px; background: rgba(0,0,0,.62); color: #fff; font: 13px "Segoe UI", "Microsoft YaHei UI", sans-serif; padding: 5px 10px; }
+.add-art { position: absolute; left: 14px; top: 8px; background: rgba(46,34,25,.12); color: rgba(46,34,25,.75); border: 1px dashed rgba(46,34,25,.35); opacity: 0; transition: opacity .12s; }
+.book:hover .add-art { opacity: 1; }
+.book.drop-on { outline: 4px dashed var(--accent); outline-offset: -8px; }
+.col { position: absolute; display: flex; flex-direction: column; min-height: 0; gap: 14px; }     /* 和事件屏一样：一列的间距 14，标题 52 高，花饰线占 8 */
+.book input.ev-title { height: 52px; flex: none; background: transparent; border: 0; border-radius: 0; text-align: center; padding: 0; width: 100%;
+  font-family: inherit; font-size: 26px; font-weight: 700; color: var(--ink, #2e2219); }
+.book input.ev-title:focus { border: 0; outline: none; background: rgba(46,34,25,.05); }
+.ev-title::placeholder { color: rgba(46,34,25,.35); }
+.flourish { height: 8px; flex: none; }
+.col > .body { flex: 0 1 auto; overflow: auto; min-height: 60px; }
+.col.no-art > .body { flex: 1; }
+.body { outline: none; font-size: var(--body-size, 20px); line-height: 1.5; white-space: pre-wrap; word-break: break-word; position: relative; caret-color: #8a3b12; }
+.body:focus { background: rgba(46,34,25,.04); }
+.body.is-empty::before { content: attr(data-placeholder); color: rgba(46,34,25,.38); position: absolute; pointer-events: none; }
+.body p { margin: 0; }
+.body h3 { margin: 0; font-size: 26px; font-weight: 700; }
+.body ul { margin: 0; padding: 0; list-style: none; }
+.body li::before { content: "· "; }
+.body b, .body strong { font-weight: 700; }
+.body i, .body em { font-style: italic; }
+.tok { border-radius: 3px; padding: 0 1px; cursor: default; }
+.tok.raw { background: rgba(46,34,25,.08); outline: 1px dashed rgba(46,34,25,.3); padding: 0 4px; }
+.tok:hover { background: rgba(46,34,25,.12); }
+.col.options { gap: 8px; }
+.col .options-inline { display: flex; flex-direction: column; gap: 8px; flex: none; }
+.opt { position: relative; }
+.opt .key { position: relative; height: var(--key-h, 56px); display: flex; align-items: center; padding-left: var(--key-indent, 40px); cursor: text; }
+.opt .key::before { content: ""; position: absolute; inset: -6px; border: 20px solid transparent; border-image: var(--key-art) 20 fill / 20px; pointer-events: none; }
+.opt .key:hover::before { border-image-source: var(--key-hover-art); }
+.book .opt .key input { position: relative; flex: 1; min-width: 0; height: 40px; border: 0; border-radius: 0; background: transparent; padding: 0 16px 0 0;
+  font-family: inherit; font-size: var(--key-size, 22px); font-weight: 700; color: var(--key-ink, #2e2219); }
+.book .opt .key input:focus { border: 0; outline: none; }
+.opt.sel .key::before { filter: drop-shadow(0 0 2px #0f6cbd) drop-shadow(0 0 4px rgba(15,108,189,.8)); }
+.opt .notes { font: 16px/1.45 "Segoe UI", "Microsoft YaHei UI", sans-serif; color: #5b5149; padding: 3px 4px 0 20px; cursor: pointer; }
+.opt .notes .shown { color: #0f6cbd; }
+.opt .notes .cond { color: #8a5300; }
+.opt .notes .bad { color: var(--danger); }
+.opt-add { align-self: flex-start; margin-top: 8px; border: 1px dashed rgba(46,34,25,.4); background: rgba(255,255,255,.25); color: rgba(46,34,25,.8);
+  border-radius: 6px; padding: 8px 18px; font: 18px "Segoe UI", "Microsoft YaHei UI", sans-serif; }
+.opt-add:hover { background: rgba(255,255,255,.55); }
+.paper-note { max-width: 1400px; margin: 10px auto 0; color: #6f6a63; font-size: 12px; }
+/* 右栏 */
+.tabs { display: flex; gap: 2px; padding: 10px 12px 0; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--chrome); z-index: 2; }
+.tabs button { border: 0; background: none; padding: 8px 12px 9px; border-bottom: 2px solid transparent; color: var(--text2); cursor: default; }
+.tabs button.on { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+.chain { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.chain .cl { padding: 3px 6px; border-radius: 4px; }
+.chain .cl.jump { color: var(--accent); cursor: pointer; }
+.chain .cl.jump:hover { background: var(--hover); }
+.place { font-size: 13px; display: flex; flex-direction: column; gap: 3px; }
+.attach { display: grid; grid-template-columns: 1fr 1fr 64px; gap: 6px; }
+.attach input { width: 100%; }
+.row-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.opt-head { display: flex; align-items: center; gap: 6px; }
+.opt-head .t { font-weight: 600; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

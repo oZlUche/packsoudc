@@ -26,6 +26,8 @@ static func frame_commission_tab(t: TestCase, root: Window) -> void:
 	var s: Control = W178._screen(f, root)
 	t.check((s._tab_btns as Dictionary).has("commissions"), "有「委托」页签")
 	s.show_tab("commissions")
+	s._commission_guide()
+	t.eq(f.meta.flag(&"guide_commission_story"), 1, "剧情委托首次打开标记说明")
 	var p = s.commission_panel()
 	t.not_null(p, "委托页建好了")
 	if p == null:
@@ -65,11 +67,40 @@ static func frame_result_section(t: TestCase, _root: Window) -> void:
 	var m := MetaState.new()
 	t.is_null(ResultScreenScript.commission_panel({}, m), "没动静：不加段落")
 	m.commissions.entries["greylamp_unsigned_letter"] = {"state": CommissionBook.DONE, "times": 1}
+	var done_got := {"tracked": [{"id": "greylamp_unsigned_letter", "stage": 0}], "rows": [{"id": "greylamp_unsigned_letter", "stage": 0, "key": "1/uid:3"}]}
+	t.eq(ResultScreenScript.commission_rows(done_got, m).size(), 0, "作者 12-04：已结案的不另写「办成」")
+	var idle := {"tracked": [{"id": "greylamp_unsigned_letter", "stage": 0}], "rows": []}
+	m.commissions.entries["greylamp_unsigned_letter"] = {"state": CommissionBook.TAKEN, "stage": 0, "progress": 0, "keys": []}
+	t.eq(ResultScreenScript.commission_rows(idle, m).size(), 0, "作者 12-04：这一局没进展的不列")
+	m.commissions.entries["greylamp_unsigned_letter"] = {"state": CommissionBook.READY, "times": 0}
 	var got := {"tracked": [{"id": "greylamp_unsigned_letter", "stage": 0}], "rows": [{"id": "greylamp_unsigned_letter", "stage": 0, "key": "1/uid:3"}]}
-	var lines: Array[String] = ResultScreenScript.commission_lines(got, m)
-	t.eq(lines, [UiText.t("commission.rcpt_done") % Names.of(Commissions.def(&"greylamp_unsigned_letter"))] as Array[String], "写「……办成了」")
-	var box: PanelContainer = ResultScreenScript.commission_panel(got, m)
+	var rows: Array[Dictionary] = ResultScreenScript.commission_rows(got, m)
+	t.eq(rows.size(), 1, "一单一条")
+	t.eq(String(rows[0]["state"]) if not rows.is_empty() else "", "ready", "办成了等点【完成】")
+	var box: VBoxContainer = ResultScreenScript.commission_panel(got, m)
 	t.not_null(box, "有段落")
 	if box != null:
-		t.eq(Bare.audit(box, "result336"), [] as Array[String], "字不裸")
+		t.not_null(box.find_child("Row_greylamp_unsigned_letter", true, false), "一单一行")
+		var nm := box.find_child("Row_greylamp_unsigned_letter", true, false).get_child(1) as Label
+		t.check(nm.autowrap_mode != TextServer.AUTOWRAP_OFF and nm.tooltip_text == "", "测试 v10.72：长名字折行写全，不截省略号、不用引擎自带提示")
+		var sheet := ResultScreenScript.side_sheet(null, ScoreRules.load_rules(), 0, "", got, m)
+		t.eq(Bare.audit(sheet, "result336"), [] as Array[String], "字不裸")
+		var sb := sheet.get_theme_stylebox("panel") as StyleBoxTexture
+		t.check(sb != null and sb.texture == UiTheme.art_cached("inset"), "作者 12-04 选 D：底是刻进石板的凹槽")
+		var stamp := sheet.find_child("Stamp", true, false)
+		t.check(stamp != null and (stamp.get_child(0) as Label).text == UiText.t("result.com_ready"), "盖「已完成」章")
+		sheet.free()
 		box.free()
+
+
+static func run_single_stage(t: TestCase) -> void:
+	t.begin("作者 12-04：每份委托只有一件事 —— 写好的委托都只有一步（要多步就拆成连环委托）")
+	var multi: Array[String] = []
+	var dir := "res://data/authoring/commissions/"
+	for f in DirAccess.get_files_at(dir):
+		if not f.ends_with(".json"):
+			continue
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(dir + f))
+		if d is Dictionary and ((d as Dictionary).get("stages", []) as Array).size() != 1:
+			multi.append(f)
+	t.eq(multi, [] as Array[String], "都只有一步")

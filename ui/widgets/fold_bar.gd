@@ -6,10 +6,10 @@ extends MarginContainer
 
 signal toggled(open: bool)
 
-const HEAD_H := 64.0
+const HEAD_H := 96.0     # 作者 12-03：折叠横条加高（原 64 → 76）；12-10 再加高到 96，上下多留些地方
 const ARROW := 22.0
 ## 木牌头与展开内容之间
-const BODY_GAP := 6
+const BODY_GAP := 4
 
 var id: StringName = &""
 var head: PanelContainer = null
@@ -98,3 +98,12 @@ class Chevron extends Control:
 		else:
 			pts = PackedVector2Array([Vector2(s.x * 0.3, s.y * 0.15), Vector2(s.x * 0.75, s.y * 0.5), Vector2(s.x * 0.3, s.y * 0.85)])
 		draw_colored_polygon(pts, ink)
+
+
+## 作者 12-10：右端让出 [param px]（落到右下大键那么低时，让开键）；0 = 满宽
+func set_right_room(px: float) -> void:
+	add_theme_constant_override("margin_right", int(px))
+
+
+func right_room() -> int:
+	return get_theme_constant("margin_right")

@@ -1,0 +1,24 @@
+{
+  "id": "bronze_lamp_stand",
+  "display_name": "青铜灯架",
+  "display_names": {
+    "en": "Bronze Lamp Stand"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "010",
+    "010",
+    "111"
+  ],
+  "rarity": 3,
+  "value": 700,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "metal"
+}

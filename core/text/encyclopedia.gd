@@ -20,10 +20,32 @@ const GROUPS := {
 	"term": {"zh": "词条", "en": "Terms"}, "tag": {"zh": "标签", "en": "Tags"}, "dtype": {"zh": "伤害类型", "en": "Damage types"},
 	"buff": {"zh": "状态", "en": "Statuses"}, "stat": {"zh": "属性", "en": "Stats"},
 	"trigger": {"zh": "时机", "en": "Timings"}, "reaction": {"zh": "反应", "en": "Reactions"},
+	"route": {"zh": "生效方式", "en": "Damage delivery"},
 }
-const GROUP_ORDER := ["term", "tag", "dtype", "reaction", "buff", "stat", "trigger"]
+const GROUP_ORDER := ["term", "route", "dtype", "tag", "reaction", "buff", "stat", "trigger"]
+## 463（作者 12-06）：「基础属性」一页（[StatTable]）的页 id
+const STATS_PAGE := "stats:all"
+## 460（作者 12-05）：伤害的词条页单独成组 —— 词条键 → 组；没列的固定词条在「词条」组
+const TERM_GROUPS := {"直接伤害": "route", "持续伤害": "route", "固定伤害": "route", "真实伤害": "dtype"}
+## 460：伤害类型页的先后（真实伤害那一页排最前，由 [constant TERM_GROUPS] 放进来）；没列的按 id 排在后面
+const DTYPE_ORDER := [&"physical", &"fire", &"ice", &"lightning", &"poison", &"bleed", &"reflect", &"drain"]
+## 460：伤害词条页的「相关」（页 id 或词条 / 页标题）
+const DAMAGE_RELATED := {
+	"直接伤害": ["direct_damage_and_block", "持续伤害", "固定伤害", "格挡", "庇护"],
+	"持续伤害": ["direct_damage_and_block", "直接伤害", "中毒", "流血", "elements_and_reactions"],
+	"固定伤害": ["direct_damage_and_block", "真实伤害", "multipliers", "护甲"],
+	"真实伤害": ["direct_damage_and_block", "固定伤害", "dtype:bleed"],
+	"physical": ["格挡", "庇护", "护甲", "multipliers"],
+	"fire": ["庇护", "护甲", "elements_and_reactions", "multipliers"],
+	"ice": ["庇护", "护甲", "elements_and_reactions", "multipliers"],
+	"lightning": ["庇护", "护甲", "elements_and_reactions", "multipliers"],
+	"poison": ["持续伤害", "护甲", "elements_and_reactions", "multipliers"],
+	"bleed": ["真实伤害", "持续伤害", "elements_and_reactions"],
+}
 ## 140：「合成」这一页的正文下面列全部配方（两件 → 产物，配上作者写的那句 `note`）
 const RECIPE_PAGE := "crafting"
+## 作者 12-05：「铸炉」这一页的正文下面列三个槽的对照表（[method Forge.codex_lines]）
+const FORGE_PAGE := "forge"
 
 ## 页 id → 页：`{id, title, category, group, order, text, related: Array[String], items: Array[StringName]}`
 var _pages: Dictionary = {}
@@ -85,15 +107,19 @@ func _add(id: String, title: String, group: String, text: String, related: Array
 
 
 func _generate_terms() -> void:
+	_add(STATS_PAGE, UiText.pick(StatTable.TITLE, ""), "term", StatTable.page_text())     # 463：词条最前面一页
 	for name in Glossary.TERMS:
-		_add("term:" + String(name), Glossary.term_name(String(name)), "term", Glossary.term_text(String(name)))     # 221 F4：页 id 用中文键，标题按语言
+		var key := String(name)
+		_add("term:" + key, Glossary.term_name(key), String(TERM_GROUPS.get(key, "term")), Glossary.term_text(key), _related_of(key))     # 221 F4：页 id 用中文键，标题按语言
+	for id in CardTerms.MECHANICS:     # 作者 12-05：神的机制词（怒气、连击、白昼……）效果牌上能开说明，百科也有一页
+		_add(CardTerms.MECH_PREFIX + String(id), CardTerms.mechanic_name(String(id)), "term", CardTerms.mechanic_text(String(id)))
 	for t in TagRegistry.ids():
 		var tag := StringName(String(t))
 		if TagRegistry.is_internal(tag) or FaithTags.id_of_tag(tag) != &"":
 			continue
 		_add("tag:" + String(tag), TagRegistry.name_of(tag), "tag", TagRegistry.describe(tag), [], _items_with_tag(tag))
-	for d in DamageTypes.ids():
-		_add("dtype:" + String(d), DamageTypes.name_of(d), "dtype", DamageTypes.describe(d))
+	for d in _dtype_ids():
+		_add("dtype:" + String(d), DamageTypes.name_of(d), "dtype", DamageTypes.describe(d), _related_of(String(d)))
 	for def in ReactionResolver.all():     # 175：一种反应一页
 		_add("reaction:" + String(def.id), Names.of(def), "reaction", reaction_text(def))
 	var buffs := _all_buffs()
@@ -108,6 +134,26 @@ func _generate_terms() -> void:
 		_add_named("stat:" + String(key), Glossary.stat_name(StringName(key)), "stat")
 	for key in Glossary.TRIGGER_NAMES:
 		_add_named("trigger:" + String(key), Glossary.trigger_key_name(String(key)), "trigger")
+
+
+## 460：伤害类型按 [constant DTYPE_ORDER] 排，别的跟在后面
+static func _dtype_ids() -> Array:
+	var out: Array = []
+	var all_ids := DamageTypes.ids()
+	for d in DTYPE_ORDER:
+		if all_ids.has(d):
+			out.append(d)
+	for d in all_ids:
+		if not out.has(d):
+			out.append(d)
+	return out
+
+
+static func _related_of(key: String) -> Array[String]:
+	var out: Array[String] = []
+	for r in DAMAGE_RELATED.get(key, []):
+		out.append(String(r))
+	return out
 
 
 func _add_named(id: String, title: String, group: String) -> void:
@@ -235,7 +281,7 @@ func search(query: String, ctx: Dictionary = {}) -> Array[String]:
 		var p: Dictionary = _pages[id]
 		if String(p["title"]).to_lower().contains(q):
 			by_title.append(id)
-		elif TextTemplate.strip_bbcode(TextTemplate.plain(String(p["text"]), ctx)).to_lower().contains(q):
+		elif TextTemplate.strip_bbcode(TextTemplate.plain(HelpPageDef.strip_marks(String(p["text"])), ctx)).to_lower().contains(q):
 			by_text.append(id)
 	by_title.append_array(by_text)
 	return by_title
@@ -253,7 +299,12 @@ func render(id: String, ctx: Dictionary = {}) -> String:
 	if String(p["group"]) == "reaction" and reaction_lit.is_valid() and not bool(reaction_lit.call(StringName(id.trim_prefix("reaction:")))):
 		var def := ReactionResolver.by_id(StringName(id.trim_prefix("reaction:")))     # 175：没引发过 —— 只写两种元素
 		text = (pair_line(def) if def != null else "") + "\n" + UiText.t("codex.not_triggered")
-	var body := link_words(TextTemplate.render(text, ctx), id)
+	var body := render_body(text, id, ctx)
+	if id == STATS_PAGE:     # 463：表格里名称、状态只链整词
+		body = StatTable.page_text(func(w: String) -> String:
+			var to := page_for(w)
+			return "[url=%s]%s[/url]" % [to, w] if to != "" and to != id else w,
+			func(w: String) -> String: return link_words(w, id))
 	var tail: Array[String] = []
 	var rel: Array[String] = []
 	for r in p.get("related", []):
@@ -269,6 +320,11 @@ func render(id: String, ctx: Dictionary = {}) -> String:
 		tail.append(UiText.t("codex.from" if String(p["group"]) == "buff" else "codex.items") % UiText.t("hud.buff_sep").join(names))
 	if id == RECIPE_PAGE:
 		tail.append_array(recipe_lines())
+	if id == FORGE_PAGE:
+		var rows := Forge.codex_lines()
+		if not rows.is_empty():
+			tail.append(UiText.t("forge.codex_intro"))
+			tail.append_array(rows)
 	if tail.is_empty():
 		return body
 	return body + "\n\n" + "\n".join(tail)
@@ -281,13 +337,46 @@ func link(id: String) -> String:
 
 
 ## 正文里认得的词画成链接（不链自己；已经在 BBCode 标签里的不动）。长的词先认、占位挡住免得短词把长词切开 —— [method Glossary.wrap_terms]
+## 467：一段正文 → BBCode（占位符、词条链接、`{link:}` 页链接；`{img:}` 原样留着给画的那边）。百科编辑器的预览也用它
+func render_body(text: String, id: String, ctx: Dictionary = {}) -> String:
+	# 467：插图、页链接记号先拿出来，免得名字里的英文词被词条链接切开（英文界面下 armor_xxx 会撞上「Armor」）
+	var marks: Array[String] = []
+	var body := TextTemplate.render(text, ctx)
+	for m in TextTemplate.cached_regex(HelpPageDef.MARK_PATTERN).search_all(body):
+		marks.append(m.get_string(0))
+	body = TextTemplate.cached_regex(HelpPageDef.MARK_PATTERN).sub(body, "\u0001", true)
+	body = link_words(body, id)
+	for mark in marks:
+		var at := body.find("\u0001")
+		if at >= 0:
+			body = body.left(at) + mark + body.substr(at + 1)
+	body = expand_links(body)     # `{link:页 id}` 指名链到某一页
+	return body
+
+
+## 467：`{link:页 id}` → 那一页标题的链接（BBCode `[url]`）。页不存在写 id 本身、不链
+func expand_links(text: String) -> String:
+	var re := TextTemplate.cached_regex(HelpPageDef.LINK_PATTERN)
+	var out := ""
+	var at := 0
+	for m in re.search_all(text):
+		out += text.substr(at, m.get_start() - at)
+		var target := m.get_string(1)
+		out += "[url=%s]%s[/url]" % [target, String(_pages[target]["title"])] if _pages.has(target) else target
+		at = m.get_end()
+	return out + text.substr(at)
+
+
 func link_words(text: String, self_id: String = "") -> String:
 	var words: Array[String] = []
+	var own: Array[String] = []     # 自己的名字：不链，但也别让短词切开
 	for w in _links:
-		if String(w).length() >= 2 and String(_links[w]) != self_id:
+		if String(_links[w]) == self_id:
+			own.append(String(w))
+		elif String(w).length() >= 2:
 			words.append(String(w))
 	return Glossary.wrap_terms(text, words, func(w: String) -> String:
-		return "[url=%s]%s[/url]" % [String(_links[w]), w])
+		return "[url=%s]%s[/url]" % [String(_links[w]), w], own)
 
 
 ## 140：配方一行一条「甲 + 乙 → 产物：说明」。三件里有图鉴没点亮的：名字遮成「？」、不写说明（说明里有道具名）

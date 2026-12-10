@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_fxqec"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_op3wa"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_vyg60"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_3y17r"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_l4012"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_c7v3o"]
+
+[sub_resource type="Resource" id="Resource_6syrp"]
+script = ExtResource("6_c7v3o")
+
+[resource]
+script = ExtResource("5_l4012")
+id = &"pearl_pendant"
+display_name = "珍珠坠子"
+display_names = {
+"en": "Pearl Pendant"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_6syrp")
+rarity = 3
+value = 290
+tags = Array[StringName]([&"valuable", &"treasure", &"nature"])
+material = "gem"

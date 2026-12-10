@@ -1,0 +1,22 @@
+{
+  "id": "pearl_pendant",
+  "display_name": "珍珠坠子",
+  "display_names": {
+    "en": "Pearl Pendant"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 3,
+  "value": 290,
+  "tags": [
+    "valuable",
+    "treasure",
+    "nature"
+  ],
+  "material": "gem"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "malachite_mosaic",
+  "display_name": "孔雀石镶嵌板",
+  "display_names": {
+    "en": "Malachite Mosaic"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111"
+  ],
+  "rarity": 4,
+  "value": 1500,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "stone"
+}

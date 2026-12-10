@@ -126,6 +126,8 @@ static func frame_self_heal(t: TestCase, root: Window) -> void:
 	t.eq(script.relaunch_args("/p/", PackedStringArray()), PackedStringArray(["--path", "/p/", "--", "cache-rebuilt"]), "没有用户参数：只加标记")
 	t.eq(script.relaunch_args("/p/", PackedStringArray(["seed=3"])), PackedStringArray(["--path", "/p/", "--", "seed=3", "cache-rebuilt"]), "原用户参数照带")
 	t.eq(script.relaunch_args("/p/", PackedStringArray(["cache-rebuilt"])), PackedStringArray(["--path", "/p/", "--", "cache-rebuilt"]), "标记不重复")
+	t.eq(script.relaunch_args("/p/", PackedStringArray(), "res://ui/help_editor/help_editor.tscn"),
+		PackedStringArray(["--path", "/p/", "res://ui/help_editor/help_editor.tscn", "--", "cache-rebuilt"]), "467：直接打开的场景重开时还开它")
 	t.check(script.already_rebuilt(PackedStringArray(["a", "cache-rebuilt"])), "带标记 = 自救过一次")
 	t.check(not script.already_rebuilt(PackedStringArray(["a"])), "不带 = 第一次")
 	var nav = _nav(root)

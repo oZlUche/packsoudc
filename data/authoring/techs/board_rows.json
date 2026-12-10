@@ -1,0 +1,38 @@
+{
+  "id": "board_rows",
+  "display_name": "加高背架",
+  "display_names": {
+    "en": "Taller Pack Frame"
+  },
+  "requires": [
+    "safe_box"
+  ],
+  "description": "背架加高：角色的背包每级多一行，加在最下面；背包越宽，一行多出的格子越多。",
+  "descriptions": {
+    "en": "A taller pack frame: each level adds a row to your character's pack, at the bottom; the wider the pack, the more cells a row adds."
+  },
+  "effect": {
+    "type": "tech_board_size",
+    "rows": 1
+  },
+  "tiers": [
+    {
+      "funds": 1500,
+      "items": {
+        "tanned_leather": 2,
+        "rope_coil": 2,
+        "molten_scale": 1
+      }
+    },
+    {
+      "funds": 3000,
+      "items": {
+        "tanned_leather": 3,
+        "hardwood_plank": 2,
+        "rivet_box": 2,
+        "tapestry": 1,
+        "unclotting_blood": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "strong_spirits",
+  "display_name": "烈酒",
+  "display_names": {
+    "en": "Strong Spirits"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 3,
+  "tags": [
+    "food",
+    "crafted"
+  ],
+  "material": "clay",
+  "eat_steps": 5,
+  "eat_axes": {
+    "damage_dealt": 6,
+    "damage_taken": 2
+  }
+}

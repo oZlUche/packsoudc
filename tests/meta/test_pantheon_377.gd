@@ -261,7 +261,7 @@ static func run_tiers(t: TestCase) -> void:
 	var lv := LevelModule.of(s)
 	var base := lv.rules().mult(s.difficulty.level if s.difficulty != null else 0)
 	t.check(s.active_faith_id() == &"nature" and is_equal_approx(lv.mult(), base), "奉神：经验系数不再加")
-	t.eq([s.faith_rerolls, s.faith_skips, lv.rerolls_left() - s.buff_context().level_rerolls, lv.skips_left()], [4, 4, 4, 4], "这一局带着重选 4（和科技的相加）、跳过 4")
+	t.eq([s.faith_rerolls, s.faith_skips, lv.rerolls_left(), lv.skips_left()], [4, 4, 4, 4], "这一局带着重选 4（434：只来自万神院）、跳过 4")
 	s.faith_bless = false
 	s.selected_faith = &"nature"
 	var altar := AltarModule.of(s)
@@ -311,6 +311,8 @@ static func run_visit(t: TestCase) -> void:
 	pick.setup(f, PP.PICK)
 	var none_key: Button = pick.find_child("Choose_none", true, false)
 	t.check(none_key != null and none_key.disabled, "选神页：无信者灰着")
+	var sun_key: Button = pick.find_child("Choose_sun", true, false)
+	t.check(none_key != null and none_key.text == UiText.t("pantheon.choose_none") and sun_key != null and sun_key.text == UiText.t("pantheon.chosen"), "无信者的键写【选择】，日神奉着写【奉着】")
 	pick.free()
 	var view = PP.new()
 	view.setup(f)
@@ -612,7 +614,7 @@ static func frame_first_god_pick(t: TestCase, root: Window) -> void:
 
 ## 第二批：第一次升级弹牌时讲一遍三选一（三张、换牌、禁用），看完记住
 static func frame_first_level_pick(t: TestCase, root: Window) -> void:
-	t.begin("377 第二批 · 第一次升级：选牌窗上放教练层（三张牌、换牌、禁用），看完记住，再升级不放")
+	t.begin("377 第二批 · 第一次升级：选牌窗上放教练层（三张牌、重选；434：没次数的键不摆、不讲），看完记住，再升级不放")
 	var NodeScreens: GDScript = load("res://tests/ui/test_node_screens.gd")
 	var c = NodeScreens._content()
 	var kit: LoadoutDef = NodeScreens._kit(c)
@@ -638,14 +640,17 @@ static func frame_first_level_pick(t: TestCase, root: Window) -> void:
 	t.check(lv.pending() > 0 and map.has_method("show_level_pick"), "欠着选牌（%d）" % lv.pending())
 	if not map.level_pick_open():
 		map.show_level_pick()
+	run.faith_rerolls = 1     # 434：万神院给了重选；没点科技【禁用】
+	map.level_pick_panel().rebuild()
 	t.check(CoachOverlay.due(flow, &"level_pick"), "还没讲过")
 	map._show_level_coach()
 	var coach: CoachOverlay = map.coach()
-	t.check(coach != null and coach.steps.size() == 3, "教练层三步")
+	t.check(coach != null and coach.steps.size() == 2, "教练层两步：三张牌、重选（434：没摆的【禁用】键不讲）")
 	var panel: LevelPickPanel = map.level_pick_panel()
 	t.check(panel != null and panel.coach_rect(&"nothing") == Rect2(), "不认得的目标给空矩形")
+	t.check(panel != null and panel.coach_rect(&"remove") == Rect2() and panel.coach_rect(&"reroll") != Rect2(), "没摆的键给空矩形")
 	if coach != null:
-		for i in 3:
+		for i in coach.steps.size():
 			coach.next()
 	t.check(flow.meta.coach_seen.has("level_pick") and map.coach() == null, "看完记住、收掉")
 	t.check(map.level_pick_open(), "选牌窗还开着")

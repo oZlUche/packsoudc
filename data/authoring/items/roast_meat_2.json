@@ -1,0 +1,28 @@
+{
+  "id": "roast_meat_2",
+  "display_name": "香烤肉排",
+  "display_names": {
+    "en": "Herb-Roast Chop"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 2,
+  "tags": [
+    "food",
+    "nature",
+    "no_random_source"
+  ],
+  "material": "flesh",
+  "combat": {
+    "base_stats": {
+      "max_hp": 50,
+      "max_stamina": 110
+    }
+  },
+  "eat_steps": 8
+}

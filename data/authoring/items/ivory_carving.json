@@ -1,0 +1,22 @@
+{
+  "id": "ivory_carving",
+  "display_name": "象牙骨雕",
+  "display_names": {
+    "en": "Ivory Carving"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "rarity": 3,
+  "value": 380,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "bone"
+}

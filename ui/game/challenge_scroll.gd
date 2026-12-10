@@ -26,6 +26,10 @@ const FONT_SIZE := 16
 const ROW_MIN_H := 32.0
 ## 卷轴最少多粗
 const ROD_H := 18.0
+## 454：词缀一条多高、和下面各行之间空多少、用哪档稀有度的颜色（暗黑的魔法词缀蓝 = 稀有）
+const AFFIX_ROW_H := 24.0
+const AFFIX_GAP := 8.0
+const AFFIX_RARITY := 2
 
 ## 纸最长多长（像素，不含卷轴）；≤ 0 = 不限
 var max_paper: float = 0.0:
@@ -59,6 +63,9 @@ var bottom_rod: Control = null
 var paper: Panel = null
 ## 纸里那一列行（最上面是最高级）
 var _list: VBoxContainer = null
+## 454（作者 12-05「参照暗黑破坏神的格式」）：纸最上面、各行之上的数值词缀（「+22% 敌人生命」），蓝字，跟着行一起滚
+var _affix: VBoxContainer = null
+var _affix_texts: Array[String] = []
 ## 每行：{level, text, box: 外面那层裁边的 Control, line: 里面那排, body: 正文, h: 行高}；顺序同 [member _list] 的子节点（从上到下 = 从高级到低级）
 var _rows: Array[Dictionary] = []
 var _tween: Tween = null
@@ -83,6 +90,9 @@ func _init(width: float = 308.0) -> void:
 	_list = UiTheme.vbox(int(ROW_GAP))
 	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	paper.add_child(_list)
+	_affix = UiTheme.vbox(0)
+	_affix.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	paper.add_child(_affix)
 	top_rod = make_rod(UiTheme.ART_SCROLL_ROD_TOP)
 	add_child(top_rod)
 	var bottom := make_rod(UiTheme.ART_SCROLL_ROD_BOTTOM)
@@ -131,6 +141,32 @@ func _place() -> void:
 	bottom_rod.position = Vector2(0.0, top + shown_h)
 	bottom_rod.size = Vector2(_width, bottom_rod.custom_minimum_size.y)
 	update_minimum_size()
+
+
+## 454：换成这几条数值词缀（空 = 不列）。数变了直接换字，条数不变时纸不伸缩
+func set_affixes(texts: Array[String]) -> void:
+	if texts == _affix_texts:
+		return
+	_affix_texts = texts.duplicate()
+	for c in _affix.get_children():
+		c.free()
+	for t in _affix_texts:
+		var label := UiTheme.make_label(t, FONT_SIZE, UiPalette.rarity_color(AFFIX_RARITY, UiTheme.TONE_LIGHT))
+		label.custom_minimum_size = Vector2(_paper_w - PAD_X * 2.0, AFFIX_ROW_H)
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_affix.add_child(label)
+	_relayout()
+
+
+## 现在的数值词缀（测试看）
+func affixes() -> Array[String]:
+	return _affix_texts
+
+
+## 词缀那一块多高（含和下面各行之间空的那一截）；没有词缀 = 0
+func affix_height() -> float:
+	return 0.0 if _affix_texts.is_empty() else AFFIX_ROW_H * _affix_texts.size() + AFFIX_GAP
 
 
 ## 换成这几行（[[级, 文字], ...]，从低级到高级）。和现在比只多了最高一级 / 只少了最高一级时播伸缩，别的情况直接换
@@ -274,8 +310,8 @@ func _finish() -> void:
 ## 所有行加起来多高
 func content_height() -> float:
 	if _rows.is_empty():
-		return ROW_MIN_H + PAD_Y * 2.0     # 一行都没有：留一行高的空纸
-	var h := 0.0
+		return ROW_MIN_H + PAD_Y * 2.0 + affix_height()     # 一行都没有：留一行高的空纸
+	var h := affix_height()
 	for r in _rows:
 		h += float(r["h"])
 	return h + ROW_GAP * maxf(0.0, _rows.size() - 1) + PAD_Y * 2.0
@@ -312,8 +348,11 @@ func _relayout() -> void:
 
 func _sync_scroll() -> void:
 	if _list != null:
-		_list.position = Vector2(PAD_X, PAD_Y - scroll_y)
+		_list.position = Vector2(PAD_X, PAD_Y + affix_height() - scroll_y)
 		_list.size.x = _paper_w - PAD_X * 2.0
+	if _affix != null:
+		_affix.position = Vector2(PAD_X, PAD_Y - scroll_y)
+		_affix.size.x = _paper_w - PAD_X * 2.0
 
 
 ## 滚 [param p_rows] 行（正 = 往下看更早的级）

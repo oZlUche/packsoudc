@@ -1,0 +1,23 @@
+{
+  "id": "jade_ring_disc",
+  "display_name": "玉环",
+  "display_names": {
+    "en": "Jade Ring"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 3,
+  "value": 620,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "gem"
+}

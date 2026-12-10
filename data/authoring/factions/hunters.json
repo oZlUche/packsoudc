@@ -24,7 +24,29 @@
   "note_rep": 3,
   "gift_pool": [
     {
-      "funds": 30
+      "tag": "beast_part",
+      "kinds": [
+        2,
+        3
+      ],
+      "count": [
+        1,
+        2
+      ],
+      "weights": [
+        10,
+        8,
+        3,
+        1,
+        0.2
+      ],
+      "tilt": [
+        0,
+        0,
+        0.5,
+        1.5,
+        3
+      ]
     }
   ]
 }

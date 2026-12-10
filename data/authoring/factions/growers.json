@@ -42,7 +42,26 @@
   "note_rep": 3,
   "gift_pool": [
     {
-      "funds": 30
+      "tag": "plantable",
+      "kinds": [
+        1,
+        2
+      ],
+      "count": [
+        2,
+        3
+      ],
+      "weights": [
+        60,
+        15,
+        4
+      ],
+      "tilt": [
+        0,
+        0.5,
+        3
+      ],
+      "tier": "crop"
     }
   ],
   "facilities": {
@@ -55,6 +74,7 @@
       "params": {
         "material": "herb"
       },
+      "cap": 2,
       "u": 8,
       "name": "收草药",
       "names": {
@@ -70,6 +90,7 @@
       "params": {
         "material": "wood"
       },
+      "cap": 2,
       "u": 8,
       "name": "收篱木",
       "names": {

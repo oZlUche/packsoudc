@@ -2,7 +2,8 @@
   "id": "standard",
   "display_name": "标准携带（占位）",
   "tags": [
-    "material"
+    "material",
+    "component"
   ],
   "count_by_strength": [
     [

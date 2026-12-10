@@ -19,7 +19,7 @@ const KIND_ORDER: Array = [
 	[&"trinket", &"keepsake", &"ticket"],                         # 饰物（信物多在这儿）/ 特殊道具
 	[&"remedy", &"food"],                              # 药剂 / 食物
 	[&"ammo", &"reagent"],                             # 弹药 / 试剂
-	[&"crystal", &"material", &"part"],                # 魔晶石 / 素材 / 零件
+	[&"crystal", &"material", &"component", &"part"],  # 魔晶石 / 素材 / 零件（436）/ 构件
 	[&"valuable"],                                     # 贵重品 / 其他
 ]
 
@@ -34,8 +34,16 @@ static func kind_of(def: ItemDef) -> int:
 	return KIND_ORDER.size() - 1
 
 
+## 430（作者 2026-12-04）：整理的三种排法。存档记住玩家上回选的（[member MetaState.tidy_sort]），默认按类型（110 起的老排法）。
+## 三种都是「先按主键分组，组内先大后小」—— 大件先放、小件填缝，棋盘照样摆得紧
+const SORT_KIND := 0     # 按类型：同类 → 占格多 → 稀有度高
+const SORT_SIZE := 1     # 按大小：占格多 → 同类 → 稀有度高
+const SORT_RARITY := 2   # 按稀有度：稀有度高 → 同类 → 占格多
+const SORT_COUNT := 3
+
+
 ## 整理 [param grid]。真的重排了返回 true；放不下（已回滚）、棋盘模式、空的返回 false
-static func tidy(grid: GridInventory) -> bool:
+static func tidy(grid: GridInventory, mode: int = SORT_KIND) -> bool:
 	if grid == null or grid.requires_bag or grid.item_count() == 0:
 		return false
 	var items: Array[ItemInstance] = []
@@ -44,7 +52,7 @@ static func tidy(grid: GridInventory) -> bool:
 		var item := inst as ItemInstance
 		items.append(item)
 		homes[item.uid] = [item.origin, item.rotation]
-	items.sort_custom(_before)
+	items.sort_custom(sorter(mode))
 	grid.begin_batch()
 	for item in items:
 		grid.remove(item.uid)
@@ -71,7 +79,7 @@ static func tidy(grid: GridInventory) -> bool:
 ## 302（作者 2026-11-11：整理要跨页）：仓库的几页当一个整体整理 —— 全部取下、同一套顺序（[method _before]），
 ## 每件从第一页起找第一个放得下的位置（后面的小件会回头填前面页的缝）。任何一件放不下就整批回原位、返回 false。
 ## 每页只发一次 changed；跨页挪也不算置入（不盖 placed_seq）。棋盘模式的页、没东西返回 false
-static func tidy_all(pages: Array[GridInventory]) -> bool:
+static func tidy_all(pages: Array[GridInventory], mode: int = SORT_KIND) -> bool:
 	var items: Array[ItemInstance] = []
 	var homes := {}     # uid -> [页, origin, rot]
 	for p in pages:
@@ -83,7 +91,7 @@ static func tidy_all(pages: Array[GridInventory]) -> bool:
 			homes[item.uid] = [p, item.origin, item.rotation]
 	if items.is_empty():
 		return false
-	items.sort_custom(_before)
+	items.sort_custom(sorter(mode))
 	for p in pages:
 		p.begin_batch()
 	for item in items:
@@ -117,7 +125,33 @@ static func tidy_all(pages: Array[GridInventory]) -> bool:
 	return ok
 
 
-## 排序：同类 → 占格多 → 稀有度高 → def id → uid
+## 430：这一种排法的比较函数（不认识的 mode 当按类型）
+static func sorter(mode: int) -> Callable:
+	match mode:
+		SORT_SIZE:
+			return _before_size
+		SORT_RARITY:
+			return _before_rarity
+	return _before
+
+
+## 按大小：占格多 → 同类 → 稀有度高 → id → uid
+static func _before_size(a: ItemInstance, b: ItemInstance) -> bool:
+	var ca := a.def.cell_count()
+	var cb := b.def.cell_count()
+	if ca != cb:
+		return ca > cb
+	return _before(a, b)
+
+
+## 按稀有度：稀有度高 → 同类 → 占格多 → id → uid
+static func _before_rarity(a: ItemInstance, b: ItemInstance) -> bool:
+	if a.def.rarity != b.def.rarity:
+		return a.def.rarity > b.def.rarity
+	return _before(a, b)
+
+
+## 按类型（默认）：同类 → 占格多 → 稀有度高 → def id → uid
 static func _before(a: ItemInstance, b: ItemInstance) -> bool:
 	var ka := kind_of(a.def)
 	var kb := kind_of(b.def)

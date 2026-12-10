@@ -20,6 +20,7 @@ funds = 700
 script = ExtResource("3_s3t8l")
 funds = 1200
 items = {
+"bonesplit_claw": 1,
 "copper_ingot": 2
 }
 

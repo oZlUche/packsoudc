@@ -38,6 +38,8 @@ const LIGHT := Color("f1e3c2")
 ## 钉子：图 18×22，钉子中心落在纸上沿往下 PIN_DIP 处，盖住纸边
 const PIN_SIZE := Vector2(18, 22)
 const PIN_DIP := 8.0
+## 作者 2026-12-03 选 A：直边纸卡之间留缝
+const CARD_GAP := 16
 ## 报告 350 C 托盘：告示栏三列；空钉位格子高；托盘高、间距、九宫格边（左、上、右、下，下沿是托盘口）
 const BOARD_COLS := 3
 const EMPTY_PIN_H := 120.0
@@ -118,6 +120,17 @@ func setup(p_flow: GameFlow) -> void:
 	_sub = last_sub if _sub_btns.has(last_sub) else "story"
 	flow.meta.changed.connect(rebuild)
 	rebuild()
+
+
+## 作者 2026-12-03 选 A：委托纸换成直边纸卡（羊皮纸 + 细墨双线框），配网格排布；图不在就留旧的毛边纸
+static func card_paper(p: PanelContainer, pad_x: int, pad_y: int) -> void:
+	if not UiTheme.stone(p, ART + "paper_card"):
+		return
+	var sb := p.get_theme_stylebox("panel")
+	sb.content_margin_left = pad_x
+	sb.content_margin_right = pad_x
+	sb.content_margin_top = pad_y
+	sb.content_margin_bottom = pad_y
 
 
 static func _gap(sz: Vector2) -> Control:
@@ -226,6 +239,9 @@ func rebuild() -> void:
 		c.queue_free()
 	if _sub_btns.has("reputation"):     # 389 定稿：「声望」页签右上红点 = 各方可领赠礼合计
 		RedDot.attach(_sub_btns["reputation"] as Button, Commissions.gifts_due_total(flow.meta))
+	for pair in [["story", 1], ["regular", 0]]:     # 作者 2026-12-05：页里的「剧情」「告示栏」页签也挂「可完成」小图
+		if _sub_btns.has(pair[0]):
+			ReadyMark.attach(_sub_btns[pair[0]] as Button, Commissions.finishable_count(flow.meta.commissions, int(pair[1])) > 0, 20.0, ReadyMark.DONE_ART, UiText.t("commission.done_mark"))
 	match _sub:
 		"regular":
 			_build_regular()
@@ -236,9 +252,8 @@ func rebuild() -> void:
 
 
 func _build_story() -> void:
-	var grid := GridContainer.new()     # 三方的剧情单一起钉在板上，一排三张
+	var grid := UiTheme.grid(3, CARD_GAP)     # 三方的剧情单一起钉在板上，一排三张
 	grid.name = "StoryGrid"
-	grid.columns = 3
 	_cards.add_child(grid)
 	var ds: Array = []
 	for f in Commissions.story_factions():     # 396 第九节：还没来的万神院，接应它的剧情委托也钉在这里
@@ -306,9 +321,8 @@ func shown(d: CommissionDef) -> bool:
 ## 下面一块浅木牌「手头 n / 3」，牌下横排三只木托盘，手头的纸条放进托盘
 func _build_regular() -> void:
 	var book := flow.meta.commissions
-	var pins := GridContainer.new()
+	var pins := UiTheme.grid(BOARD_COLS, CARD_GAP)
 	pins.name = "BoardRow"
-	pins.columns = BOARD_COLS
 	_cards.add_child(pins)
 	for f in Commissions.listed_factions():
 		if Commissions.regular_open(book, f):
@@ -402,6 +416,7 @@ func _slip(d: CommissionDef, w: float) -> PanelContainer:
 	var book := flow.meta.commissions
 	var p := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 16, 10, 16, 10)
 	UiTheme.set_tone(p, UiTheme.tone_of(UiTheme.PANEL_PARCHMENT))
+	card_paper(p, 16, 10)
 	p.name = "Card_" + String(d.id)
 	tint(p, status_of(d))
 	var col := UiTheme.vbox(4)
@@ -514,7 +529,14 @@ func rep_row(f: FactionDef) -> PanelContainer:
 	row.add_child(scale_)
 	var gk := gift_key(f)
 	gk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(gk)
+	if Commissions.gift_every(f) <= 0:     # 450：没有赠礼的一方（万神院）不放键，留同样宽的空位，各行刻度对齐
+		var hole := Control.new()
+		hole.name = "GiftHole"
+		hole.custom_minimum_size = gk.get_combined_minimum_size()
+		gk.free()
+		row.add_child(hole)
+	else:
+		row.add_child(gk)
 	row.add_child(_gap(Vector2(8, 0)))
 	return p
 
@@ -536,6 +558,7 @@ func gift_key(f: FactionDef) -> Button:
 func _paper(w: float = CARD_W) -> PanelContainer:
 	var p := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, PAD_X, PAD_Y, PAD_X, PAD_Y)
 	UiTheme.set_tone(p, UiTheme.tone_of(UiTheme.PANEL_PARCHMENT))
+	card_paper(p, PAD_X, PAD_Y)
 	p.custom_minimum_size.x = w
 	p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	return p
@@ -678,11 +701,7 @@ const GO_TO := {&"smith_forge": &"smithy", &"nursery_plant": &"nursery", &"nurse
 
 ## 当场就能【完成】：办成了等点的，或停在营地报到那一步的
 func _finish_now(d: CommissionDef) -> bool:
-	var book := flow.meta.commissions
-	if Commissions.is_ready(book, d.id):
-		return true
-	var s := Commissions.current_stage(book, d.id)
-	return s >= 0 and s < d.stages.size() and d.stages[s].goal == &"camp_report"
+	return Commissions.finishable(flow.meta.commissions, d)
 
 
 ## 作者 2026-11-21：卡上的那颗键 —— 办成了 / 营地报到：【完成】（发酬金，开了设施就跳过去）；交货：【交货】（交够直接结案）；

@@ -66,6 +66,46 @@ func say(text: String) -> void:
 	notice_layer().push(text, false, notice_cap(), notice_beside(), notice_top())
 
 
+## 首次操作纸签。固定阅读宽度，允许玩家继续操作或自行合上。
+var _guide: PanelContainer = null
+
+
+func say_once(flag: StringName, text: String, help_page: String = "") -> void:
+	if flow.meta == null or flow.meta.flag(flag) != 0 or not is_visible_in_tree():
+		return
+	close_guide()
+	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 16, 8, 16, 8)
+	_guide = paper
+	paper.name = "FirstUseGuide"
+	paper.z_index = 25
+	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(paper)
+	paper.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	paper.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	paper.offset_top = 82
+	var col := UiTheme.vbox(4)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	paper.add_child(col)
+	var line := UiTheme.make_wrapped(text, 16, UiTheme.INK, minf(520.0, get_viewport_rect().size.x * 0.62))
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(line)
+	var keys := UiTheme.hbox(8)
+	keys.alignment = BoxContainer.ALIGNMENT_END
+	keys.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(keys)
+	if help_page != "" and HoverTip.open_codex.is_valid():
+		keys.add_child(ScrollKey.short(UiText.t("guide.read"), HoverTip.open_codex.bind(help_page)))
+	keys.add_child(ScrollKey.short(UiText.t("coach.ok"), close_guide))
+	flow.meta.set_flag(flag, 1)
+
+
+func close_guide() -> void:
+	if _guide != null:
+		_guide.hide()
+		_guide.queue_free()
+		_guide = null
+
+
 ## 要紧的一句（朱红卷、停得久）
 func warn(text: String) -> void:
 	notice_layer().push(text, true, notice_cap(), notice_beside(), notice_top())
@@ -506,6 +546,50 @@ func _pin_duel_top() -> void:
 func _frame_title(text: String) -> Label:
 	assert(_overlay_frame != null, "_frame_title 要先 _centered_panel")
 	return _overlay_frame.set_title(text)
+
+
+## 作者 2026-12-05：局内叠层的关闭键一律放右上角 —— 一枚叉形键：墨色叉身 + 浅描边（作者 12-05 第二版，[method UiTheme.cross_key]），原来各屏底下的「离开 / 返回」删了
+const CLOSE_SIDE := 40.0
+## 关闭键离整屏右沿 / 顶端栏下沿多远（整屏画的屏：宝箱、铸炉）
+const CLOSE_MARGIN := 16.0
+## 右上角那颗关闭键（[method _close_corner] 造；测试看）
+var close_key: Button = null
+
+
+## 右上角关闭键：有石板框标题条就放进标题条右头的槽（帐篷的招牌居中：左头垫一块一样宽的空位），
+## 没有框（整屏一幅画）就钉在屏右上角、顶端栏下面；[param pin] 假 = 只挂上，位置由屏自己摆（铸炉摆在挂板右上角）。Esc / 右键取消照旧各走各的
+func _close_corner(tip: String, on_press: Callable, pin: bool = true) -> Button:
+	var b := UiTheme.cross_key(CLOSE_SIDE, tip, func() -> void: on_press.call())
+	b.size = b.custom_minimum_size
+	b.size_flags_horizontal = Control.SIZE_SHRINK_END
+	close_key = b
+	if _overlay_frame != null and _overlay_frame.title_bar.visible:
+		b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN if _overlay_frame.tent else Control.SIZE_SHRINK_CENTER
+		_overlay_frame.add_slot(b)
+		if _overlay_frame.tent:
+			var pad := Control.new()
+			pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			pad.custom_minimum_size.x = CLOSE_SIDE
+			_overlay_frame.title_bar.add_child(pad)
+			_overlay_frame.title_bar.move_child(pad, 0)
+		return b
+	add_child(b)
+	if not pin:
+		return b
+	b.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_pin_close_corner()
+	resized.connect(_pin_close_corner)     # 顶端栏的高跟着窗口变
+	return b
+
+
+func _pin_close_corner() -> void:
+	if close_key == null or not is_instance_valid(close_key):
+		return
+	var top := (HudHost.bar_height_in(get_tree()) if is_inside_tree() else 0.0) + CLOSE_MARGIN
+	close_key.offset_left = -CLOSE_MARGIN - CLOSE_SIDE
+	close_key.offset_right = -CLOSE_MARGIN
+	close_key.offset_top = top
+	close_key.offset_bottom = top + CLOSE_SIDE
 
 
 ## 157：石板框（测试看）；底屏 null

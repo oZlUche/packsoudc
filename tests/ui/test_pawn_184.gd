@@ -177,11 +177,23 @@ static func frame_follow_and_offscreen(t: TestCase, root: Window) -> void:
 		view.current_id = moves[0]
 		view.hop_from(from)
 		t.check(view.hopping(), "开着动画：在跳")
-		view._hop["t"] = MapView.HOP_SEC * 0.5
-		var mid: Vector2 = view.pawn_at()["at"]
-		var a := view.to_screen(view.positions()[from])
-		var b := view.to_screen(view.positions()[moves[0]])
-		t.check(mid.y < (a.y + b.y) * 0.5 - MapView.HOP_LIFT * 0.9, "半程抬起来（上凸的弧）")
+		# 作者 12-05：沿画出来的路线匀速走，按路长定时长（夹在上下限之间）
+		var route := view.trail_step_points(from, moves[0], view.positions(), view.canvas_rect())
+		var plen := 0.0
+		for i in range(1, route.size()):
+			plen += route[i - 1].distance_to(route[i])
+		t.check(is_equal_approx(view._hop_total(), MapView.walk_sec(plen)), "一步的时长按路长算（%f / %f；浮点按近似比，450：全量里差在第 8 位）" % [view._hop_total(), MapView.walk_sec(plen)])
+		t.check(view._hop_total() >= MapView.WALK_MIN_SEC and view._hop_total() <= MapView.WALK_MAX_SEC, "时长夹在上下限之间")
+		for k in [0.25, 0.5, 0.75]:
+			view._hop["t"] = view._hop_total() * k
+			var on: Vector2 = view._hop_canvas()
+			var best := INF
+			for i in range(1, route.size()):
+				best = minf(best, Geometry2D.get_closest_point_to_segment(on, route[i - 1], route[i]).distance_to(on))
+			t.check(best < 0.5, "走到 %d%% 时棋子在路线上（离线 %.2f）" % [int(k * 100), best])
+			var at: Vector2 = view.pawn_at()["at"]
+			t.check(at.y <= view.to_screen(on).y + 0.01 and at.y >= view.to_screen(on).y - MapView.WALK_BOB - 0.01, "脚下只有小起伏")
+		view._hop["t"] = view._hop_total() * 0.5
 		t.eq(view.tags_text(), [] as Array[String], "跳的时候墨路与签先不画")
 		# 作者 11-28：进点的界面等棋子落地再开
 		t.check(GameFlow.is_overlay(GameFlow.Screen.EVENT), "事件屏是叠层")
@@ -199,7 +211,7 @@ static func frame_follow_and_offscreen(t: TestCase, root: Window) -> void:
 		view.settled.connect(func(): settled[0] = true, CONNECT_ONE_SHOT)
 		view.finish_land()
 		t.check(settled[0] and not view.settling(), "弹完发 settled：站定")
-		t.check(not view.hopping() and (view.pawn_at()["at"] as Vector2).distance_to(b) < 0.01, "落在新节点正中")
+		t.check(not view.hopping() and (view.pawn_at()["at"] as Vector2).distance_to(view.to_screen(view.positions()[moves[0]])) < 0.01, "落在新节点正中")
 		view.current_id = from
 		view.animate_moves = false
 		view.hop_from(moves[0])

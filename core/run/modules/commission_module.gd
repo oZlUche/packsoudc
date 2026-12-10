@@ -120,9 +120,15 @@ func waiting(goal: StringName) -> Array:
 		var cid := StringName(String(t["id"]))
 		var d := Commissions.def(cid)
 		var s := stage_of(cid)
-		if d != null and s >= 0 and s < d.stages.size() and d.stages[s].goal == goal:
+		if d != null and s >= 0 and s < d.stages.size() and d.stages[s].goal == goal and difficulty_ok(d.stages[s]):
 			out.append([d, s])
 	return out
+
+
+## 449：这一步要求的最低难度（`params.min_a`，告示栏按声望抬的）这一局够不够；没要求 = 够
+func difficulty_ok(stage: CommissionStage) -> bool:
+	var need := int(stage.params.get("min_a", 0))
+	return need <= 0 or (_run != null and _run.difficulty != null and _run.difficulty.level >= need)
 
 
 static func _is_free(node: MapNode) -> bool:
@@ -249,7 +255,7 @@ func on_visit(node: MapNode) -> Array:
 		if want != "" and String(NodeEvents.effective_type(node)) != want and String(node.type) != want:
 			continue
 		var kind := String(d.stages[s].params.get("search_kind", ""))     # 342 B3：材料点（矿点、林地……）
-		if kind != "" and String(node.content.get("search_kind", "")) != kind:
+		if kind != "" and not ResourceNodes.offers(node, kind):     # 456：能搜这一种的资源点就算
 			continue
 		if not _has_row(d.id, s, "%s/%s" % [_run.run_id, key]):
 			out.append(_add(d, s, key, "self"))

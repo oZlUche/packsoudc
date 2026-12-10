@@ -161,14 +161,24 @@ static func import_args(root: String) -> PackedStringArray:
 	return PackedStringArray(["--headless", "--path", root, "--import"])
 
 
-## 115：导完后重开一份游戏的参数：原来的用户参数照带（`--` 之后），末尾加 [constant REBUILT_FLAG]
-static func relaunch_args(root: String, user_args: PackedStringArray) -> PackedStringArray:
-	var out := PackedStringArray(["--path", root, "--"])
+## 115：导完后重开一份游戏的参数：原来的用户参数照带（`--` 之后），末尾加 [constant REBUILT_FLAG]。
+## 467：[param scene] 非空 = 原来是直接打开某个场景的（双击 .bat 打开的独立编辑器），重开时还开它，不回主场景
+static func relaunch_args(root: String, user_args: PackedStringArray, scene: String = "") -> PackedStringArray:
+	var out := PackedStringArray(["--path", root])
+	if scene != "":
+		out.append(scene)
+	out.append("--")
 	for a in user_args:
 		if a != REBUILT_FLAG:
 			out.append(a)
 	out.append(REBUILT_FLAG)
 	return out
+
+
+## 468：这一份是不是 `--script` 跑的主循环（独立编辑器后台、测试）
+static func script_mode() -> bool:
+	var args := OS.get_cmdline_args()
+	return args.has("--script") or args.has("-s")
 
 
 ## 115：这一份是不是自救重开的（用户参数里有 [constant REBUILT_FLAG]）
@@ -179,6 +189,8 @@ static func already_rebuilt(user_args: PackedStringArray) -> bool:
 func _check_class_cache() -> void:
 	if OS.has_feature("template"):
 		return     # 导出包里的缓存永远是对的
+	if script_mode():
+		return     # 468：--script 跑的（独立编辑器后台、测试）自己管缓存；这里重开会丢掉 --script、开成游戏
 	if Engine.is_editor_hint():
 		return     # 102 B1：编辑器本身打开项目时自己就重建了缓存。115：注意不能拿 OS.has_feature("editor") 当门 ——
 		# 用编辑器版的 Godot（作者的 Godot_console.exe）直接跑游戏时它也是 true，那样这条自检就永远不跑了
@@ -261,7 +273,11 @@ func rebuilding() -> bool:
 ## 115 / 158：缓存修好了：带着原参数重开一份，自己退出
 func _finish_rebuild() -> void:
 	var root := ProjectSettings.globalize_path("res://")
-	if OS.create_process(OS.get_executable_path(), relaunch_args(root, OS.get_cmdline_user_args())) <= 0:
+	var scene := ""
+	var current := get_tree().current_scene
+	if current != null and current.scene_file_path != "" and current.scene_file_path != String(ProjectSettings.get_setting("application/run/main_scene", "")):
+		scene = current.scene_file_path
+	if OS.create_process(OS.get_executable_path(), relaunch_args(root, OS.get_cmdline_user_args(), scene)) <= 0:
 		push_error("DevNav: 重建完了但重开不了，请手动重新启动")
 		if _rebuild_cover != null:
 			_rebuild_cover.queue_free()

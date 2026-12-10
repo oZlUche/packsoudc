@@ -1,0 +1,22 @@
+{
+  "id": "inlaid_slab",
+  "display_name": "镶嵌石板",
+  "display_names": {
+    "en": "Inlaid Slab"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "rarity": 3,
+  "value": 360,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "stone"
+}

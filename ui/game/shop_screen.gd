@@ -1,9 +1,10 @@
 ## 商店（087；290 重做，作者 2026-11-07 15:11 定）：**左边商人的大棋盘，右边自己的背包**（棋盘 + 地上，[InventoryPanel]），
-## 同一层拖拽盖着全部；中下一座天秤（[ShopScale]），秤座就是「成交」键，「离开」在它右边。
+## 同一层拖拽盖着全部；中下一座天秤（[ShopScale]），秤座就是「成交」键；关闭是右上角的 ×（作者 2026-12-05）。
 ##
 ## **放上桌 = 拖过去**：商人的货拖进自己的包 / 地上，自己的东西拖进商人的棋盘；挪过去的东西染「待成交」色（半透明金底 + 金色虚线边，
 ## UI设计 15:38 定）。拖回去、悬浮窗里的「收回」、双击都能撤。天秤：左盘 = 你拿的货的售价，右盘 = 你给的东西的收购价 + 你放上的钱；
-## **右 ≥ 左「成交」才亮**。点右下角自己的钱袋 = 差多少补多少，点左下角商人的钱袋 = 他把多出来的找给你。离开（Esc 同）= 桌上的各回各家。
+## **右 ≥ 左「成交」才亮**。457（作者 2026-12-05）：差价自动补（[method ShopSession.settle]），两个钱袋只显示不能点；
+## 哪一方的钱不够，「成交」变红按不下，店主说一句（[method NpcBadge.remark]）。离开（Esc 同）= 桌上的各回各家。
 ## 账全在 [ShopSession]：这里挪东西、挪完叫 [method ShopSession.sync]，画天秤与标色。
 ## 160 补一：「随身」两格（头像下面那条空地）：点一格放上桌，成交才进腰带
 extends GameScreen
@@ -22,7 +23,6 @@ var _belt_row: HBoxContainer = null
 var _belt_btns: Array[Control] = []
 var _scale: ShopScale = null
 var _deal_btn: Button = null
-var _leave_btn: Button = null
 ## 319：「换一批货」币座键（点了「局内商店刷新」科技才有）
 var _refresh_btn: Button = null
 ## 右下角自己的钱袋、左下角商人的钱袋
@@ -34,6 +34,9 @@ var npc: NpcBadge = null
 var _sync_queued := false
 ## 盖在地上那一层的待成交标记（地上那一层不归这一屏，走的时候摘掉）
 var _ground_marks: Control = null
+## 457：钱不够时「成交」染的红；上一次是哪一方不够（换了一方才再说一句）
+const SHORT_TINT := Color(1.0, 0.45, 0.4)
+var _short_said: StringName = &""
 
 
 func open(payload: Dictionary) -> void:
@@ -42,6 +45,7 @@ func open(payload: Dictionary) -> void:
 	var col := _vbox(0)
 	panel.add_child(col)
 	_frame_title(UiText.t("node.label.shop"))     # 157：标题在框的标题条上
+	_close_corner(UiText.t("shop.leave_tip"), leave)     # 作者 12-05：右上角 ×，右下角的「离开」删了
 	var row := _hbox(24)
 	col.add_child(row)
 	# 左：头像 + 随身格（一竖条），商人的棋盘
@@ -78,16 +82,13 @@ func open(payload: Dictionary) -> void:
 	if ground != null:
 		_ground_marks = _mark(ground)     # UI设计 11-07：地上的待成交道具也描金
 
-	# 底：商人钱袋 | 天秤（站在「成交」上）| 离开 + 自己钱袋
+	# 底：商人钱袋 | 天秤（站在「成交」上）| 自己钱袋
 	var bottom := _hbox(14)
 	col.add_child(bottom)
 	var lsec := _hbox(14)
 	lsec.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom.add_child(lsec)
 	_his_pouch = CoinPouch.new()
-	_his_pouch.clickable = true
-	_his_pouch.tooltip_text = UiText.t("shop.his_pouch_tip")
-	_his_pouch.pressed.connect(ask_change)
 	lsec.add_child(_bottom_hold(_his_pouch))
 	_scale = ShopScale.new()
 	bottom.add_child(_scale)
@@ -108,14 +109,7 @@ func open(payload: Dictionary) -> void:
 		_refresh_btn.size_flags_vertical = Control.SIZE_SHRINK_END
 		_refresh_btn.tooltip_text = UiText.t("shop.refresh_tip")
 		rsec.add_child(_refresh_btn)
-	var lv := ScrollKey.make(UiText.t("shop.leave"), leave)
-	lv.size_flags_vertical = Control.SIZE_SHRINK_END
-	rsec.add_child(lv)
-	_leave_btn = lv
 	_pouch = CoinPouch.new()
-	_pouch.clickable = true
-	_pouch.tooltip_text = UiText.t("shop.my_pouch_tip")
-	_pouch.pressed.connect(pay_gap)
 	rsec.add_child(_bottom_hold(_pouch))
 
 	if _session != null:
@@ -123,7 +117,7 @@ func open(payload: Dictionary) -> void:
 		_session.dealt.connect(_on_dealt)
 		for c in [_session.board, flow.run.board, flow.run.storage]:
 			(c as ItemContainer).changed.connect(_queue_sync)
-		flow.run.wallet.changed.connect(func(_b: int, _d: int, _r: StringName): _refresh())
+		flow.run.wallet.changed.connect(func(_b: int, _d: int, _r: StringName): _queue_sync())     # 457：钱变了秤上的钱跟着重放
 	_rebuild_belt()
 	_refresh()
 	_first_visit_hint()
@@ -192,7 +186,7 @@ func take(uid: int) -> bool:
 	return true
 
 
-## 包里放不下、落到地上的那件放在自己这边（UI设计 11-07）：天秤右边、「离开」左边那条空地的底上，别压住天秤、离开键和钱袋
+## 包里放不下、落到地上的那件放在自己这边（UI设计 11-07）：天秤右边、钱袋（有「换一批货」就是它）左边那条空地的底上，别压住天秤和钱袋
 func _ground_spot(inst: ItemInstance) -> Vector2:
 	var vp := get_viewport_rect().size if is_inside_tree() else Vector2.ZERO
 	if vp.x <= 0.0 or vp.y <= 0.0 or _scale == null or not _scale.is_inside_tree():
@@ -201,8 +195,11 @@ func _ground_spot(inst: ItemInstance) -> Vector2:
 	var w := maxf(span.x * vp.x, span.y * vp.y)     # 落地会翻到重心最低的朝向（长条躺平），按长边留位
 	var lo := _scale.get_global_rect().end.x + 16.0
 	var hi := lo + w
-	if _leave_btn != null and _leave_btn.is_inside_tree():
-		hi = _leave_btn.get_global_rect().position.x - 16.0
+	var right_key: Control = _pouch
+	if _refresh_btn != null:
+		right_key = _refresh_btn
+	if right_key != null and right_key.is_inside_tree():
+		hi = right_key.get_global_rect().position.x - 16.0
 	var x := (lo + hi - w) * 0.5 if hi - lo >= w else lo     # 空地够宽就放正中，不够就贴天秤右边
 	return Vector2(x / vp.x, 1.0 - ItemStash.SPOT_MARGIN - span.y)
 
@@ -249,27 +246,6 @@ func withdraw(uid: int) -> bool:
 		return false
 	_session.sync()
 	return true
-
-
-## 点自己的钱袋：把还差的钱放上右盘 / 收回
-func pay_gap() -> int:
-	if _session == null:
-		return 0
-	var was := _session.my_coins
-	var n := _session.toggle_my_coins()
-	# 309（E05）：补差时说清楚 —— 不差钱就说不用补；钱不够就说还差多少（钱照样全放上去，和以前一样）
-	if was == 0 and not _session.table_empty():
-		var gap := _session.left_total() - _session.goods_right()
-		if gap <= 0:
-			say(UiText.t("shop.gap_none"))
-		elif gap > n:
-			say(UiText.t("shop.gap_short") + CoinShort.coin(gap - n))
-	return n
-
-
-## 点商人的钱袋：让他把多出来的放上左盘 / 收回
-func ask_change() -> int:
-	return _session.toggle_his_coins() if _session != null else 0
 
 
 ## 160 补一：随身第 i 格放上桌 / 撤下。返回原因（空串 = 动了）
@@ -573,6 +549,12 @@ func _refresh() -> void:
 	var st := _session.status()
 	_scale.plate = plate_text(st)
 	_deal_btn.disabled = not _session.can_deal()
+	var short := _session.short_side()
+	_deal_btn.self_modulate = SHORT_TINT if short != &"" else Color.WHITE     # 457：哪一方钱不够，「成交」变红
+	if short != _short_said:
+		_short_said = short
+		if short != &"" and npc != null:
+			npc.remark(NpcLine.SHORT_MINE if short == &"mine" else NpcLine.SHORT_HIS)
 	if _refresh_btn != null:
 		_refresh_btn.disabled = _session.refresh_reason() != ""
 	_pouch.amount = flow.run.wallet.balance - _session.my_coins

@@ -25,5 +25,9 @@ nodes = Array[Dictionary]([{
 gift_every = 25
 note_rep = 3
 gift_pool = Array[Dictionary]([{
-"funds": 30
+"count": [1, 1],
+"kinds": [1, 2],
+"tag": "valuable",
+"tilt": [0, 0, 0.5, 1.5],
+"weights": [0, 10, 4, 2]
 }])

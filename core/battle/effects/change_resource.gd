@@ -47,7 +47,7 @@ func apply(ctx: RuleContext) -> void:
 		if value < 0 and resource_key == BattleStats.RES_HP:
 			# 106 第八节：以血为代价（超频、献祭）不是武器打出来的，所以**不是直接伤害** ——
 			# 格挡不该把自己割的那一刀挡掉。这正是作者说的「另行说明」那一类
-			DamageResolver.deal(ctx.battle, who, -value, loss_type, ctx.owner.side, ctx.source_uid(), DamagePacket.Route.EFFECT)
+			DamageResolver.deal(ctx.battle, who, -value, loss_type, ctx.owner.side, ctx.source_uid(), DamagePacket.Route.EFFECT, origin_of(ctx))
 			continue
 		var actual := 0
 		if value > 0 and resource_key == BattleStats.RES_HP:
@@ -58,10 +58,16 @@ func apply(ctx: RuleContext) -> void:
 				BattleEvent.REASON_HEAL if value > 0 else BattleEvent.REASON_COST
 			)
 		if actual != 0:
-			ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {
+			var payload := {
 				"effect": "change_resource", "uid": ctx.source_uid(),
 				"target_side": who.side, "key": String(resource_key), "amount": actual,
-			})
+			}
+			if ctx.battle.reacting > 0 and ctx.battle.reaction != &"":
+				payload["reaction"] = String(ctx.battle.reaction)     # 435：伤害统计把淬裂削掉的护甲记到反应上
+			var origin := origin_of(ctx)
+			if origin != "":
+				payload["origin"] = origin
+			ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, payload)
 		who.settle_death(ctx.battle)
 
 

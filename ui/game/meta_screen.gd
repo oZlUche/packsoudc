@@ -48,7 +48,7 @@ const TABS := [["expedition", "meta.tab_expedition"], ["warehouse", "meta.tab_wa
 const SUB_TABS := {
 	"logistics": [["market", "market.title"], ["smithy", "smithy.title"], ["nursery", "nursery.title"], ["alchemy", "alchemy.title"], ["canteen", "canteen.title"], ["pantheon", "pantheon.title"]],
 	"commissions": [["commission_story", "commission.sub_story"], ["commission_regular", "commission.sub_regular"], ["commission_reputation", "commission.sub_reputation"]],     # 作者 2026-11-28：委托页的三个子页也挂到左列
-	"shelf": [["codex", "meta.sub_codex"], ["records", "meta.sub_records"], ["keepsakes", "meta.sub_keepsakes"], ["achievements", "meta.sub_achievements"]],
+	"shelf": [["codex", "meta.sub_codex"], ["records", "meta.sub_records"], ["keepsakes", "meta.sub_keepsakes"], ["achievements", "meta.sub_achievements"], ["encyclopedia", "menu.encyclopedia"]],
 }
 const SUB_TAB_SIZE := Vector2(170, 44)
 const SUB_TAB_FONT := 17
@@ -56,8 +56,10 @@ const SUB_TAB_INDENT := 28
 ## 178：这几页不显示右半边的仓库，中列吃满。264：出征页也收起 —— 碑 + 560 宽的两块木牌要 1308 宽的中列（露着仓库中列只剩 508）
 const NO_SHELF_TABS := ["shelf", "expedition", "commissions", "tech", "locked"]
 ## 261（作者 14:13）：「图鉴」页签改「书架」—— 两层三格，点开各一扇窗；补充一（作者 16:37）：上 图鉴 / 对局记录 / 特殊道具，
-## 下 成就 / 旧背包静物（342 B1：科技搬回一级页签）/ 油灯静物（墨水瓶去掉）
-const SHELF_CELLS := ["codex", "records", "keepsakes", "achievements", "", ""]
+## 下 成就 / 旧背包静物（342 B1：科技搬回一级页签）/ 油灯静物（墨水瓶去掉）。
+## 作者 2026-12-10「把百科加到书架里」：旧背包那格改成百科 —— 点开不是书架窗，是整本百科（同系统菜单那本，[method open_shelf]）
+const SHELF_CELLS := ["codex", "records", "keepsakes", "achievements", "encyclopedia", ""]
+const SHELF_BOOK := "encyclopedia"
 const SHELF_WIN := Vector2(1100, 820)
 ## 251 补充二 §12.1（作者 10-25 14:20「集市里不需要显示仓库，铁匠铺里也不需要」）：整页的两页 —— 右列（仓库木架 + 挂牌）收起、中列吃满。
 ## 只是藏：仓库视图照旧在，买下 / 打好的照样进仓库
@@ -111,6 +113,8 @@ var _shelf_windows: Dictionary = {}
 ## 图鉴几百格、科技树、成就列表加起来一百多毫秒，每次回基地都提前建好不值
 var _shelf_pending: Dictionary = {}
 var _shelf_open: String = ""
+## 书架百科格开着的那本（作者 2026-12-10）
+var _shelf_book: GameScreen = null
 var _records: RunRecordsWindow = null
 ## 图鉴页的缩略图与它的悬浮窗
 var _codex_tiles: Array[CodexTile] = []
@@ -329,7 +333,10 @@ func open(payload: Dictionary) -> void:
 		_commissions.reported.connect(_on_reported)
 		_commissions.gift_requested.connect(func(fid: StringName): show_gift(fid))     # 389 第七节
 		_commissions.hand_in_requested.connect(func(id: StringName): show_hand_in(id))     # 作者 2026-11-27：交货自己挑
-		_commissions.sub_changed.connect(func(_k: String): _sync_comm_sub())
+		_commissions.sub_changed.connect(func(_k: String):
+			close_guide()
+			_sync_comm_sub()
+			_commission_guide.call_deferred())
 		cm_page.add_child(_commissions)
 		_pages["commissions"] = cm_page
 	# 图鉴页、成就页（091）
@@ -645,15 +652,28 @@ func show_gift(faction_id: StringName) -> Control:
 	var f := Commissions.faction(faction_id)
 	if f == null:
 		return null
-	var lines: PackedStringArray = [UiText.t("gift.head")]
-	for g in Commissions.gift_contents(f):
+	var pool := Commissions.gift_contents(f)
+	var lines: PackedStringArray = [UiText.t("gift.head")] if pool.size() > 1 else []
+	for g in pool:
+		if Commissions.is_tag_gift(g):     # 450：按标签随机 —— 几种、几件，和现在这点声望下各档的概率
+			var k := Commissions.gift_kinds(g)
+			var c := Commissions.gift_count(g)
+			lines.append(UiText.t("gift.tag") % [UiText.t("gift.tag_" + String(g["tag"])), _span(k), _span(c)])
+			var odds := Commissions.gift_odds(g, flow.meta.commissions.rep_of(f.id), flow.items)
+			var bits: PackedStringArray = []
+			for i in odds.size():
+				if odds[i] > 0.0:
+					bits.append(UiText.t("gift.odds") % [UiText.t("tip.rarity_%d" % i), roundi(odds[i] * 100.0)])
+			if not bits.is_empty():
+				lines.append(UiText.t("gift.odds_join").join(bits))
+			continue
 		if int(g.get("funds", 0)) > 0:
 			lines.append(UiText.t("gift.funds") % int(g["funds"]))
 		var id := StringName(String(g.get("item", "")))
 		if id != &"":
 			var d := flow.items.get_def(id) if flow.items != null else null
 			lines.append(UiText.t("gift.item") % [Names.of(d) if d != null else String(id), maxi(1, int(g.get("count", 1)))])
-	if lines.size() == 1:
+	if pool.is_empty():
 		lines.append(UiText.t("gift.empty"))
 	lines.append(UiText.t("gift.left") % Commissions.gifts_due(flow.meta, f))
 	var keys: Array = [[UiText.t("gift.claim"), func(): claim_gift(faction_id), true], [UiText.t("gift.close"), close_gift, false]]
@@ -663,6 +683,11 @@ func show_gift(faction_id: StringName) -> Control:
 	if claim != null:
 		claim.disabled = Commissions.gifts_due(flow.meta, f) <= 0
 	return _arrival
+
+
+## 450：「1–2」/「3」
+static func _span(r: Vector2i) -> String:
+	return str(r.x) if r.x == r.y else "%d–%d" % [r.x, r.y]
 
 
 ## 点【领取】：领一份（存档、刷新红点）。返回 [method Commissions.claim_gift] 的结果
@@ -948,6 +973,19 @@ func _sync_gift_dot() -> void:
 		RedDot.attach(_tab_btns["commissions"] as Button, Commissions.gifts_due_total(flow.meta))
 	if _comm_sub_btns.has("commission_reputation"):     # 左列「阵营」小键同一个数
 		RedDot.attach(_comm_sub_btns["commission_reputation"] as Button, Commissions.gifts_due_total(flow.meta))
+	_sync_done_mark()
+
+
+## 作者 2026-12-05：有委托能点【完成】—— 跟苗圃一样，「委托」导航键（26）和装着它的那个子键（剧情 / 告示栏，20）挂「可完成」小图
+func _sync_done_mark() -> void:
+	var story := Commissions.finishable_count(flow.meta.commissions, 1)
+	var regular := Commissions.finishable_count(flow.meta.commissions, 0)
+	var tip := UiText.t("commission.done_mark")
+	if _tab_btns.has("commissions"):
+		ReadyMark.attach(_tab_btns["commissions"] as Button, story + regular > 0, 26.0, ReadyMark.DONE_ART, tip)
+	for pair in [["commission_story", story], ["commission_regular", regular]]:
+		if _comm_sub_btns.has(pair[0]):
+			ReadyMark.attach(_comm_sub_btns[pair[0]] as Button, int(pair[1]) > 0, 20.0, ReadyMark.DONE_ART, tip)
 
 
 ## 396：手里有解锁神殿的机会没用、而且有落成了能解锁的 —— 「后勤」导航和「万神院」子页签挂红点（份数）
@@ -1448,32 +1486,9 @@ func _sync_ripe_mark() -> void:
 		_pantheon.refresh()     # 377
 
 
-## 键上挂（或摘掉）「可收获」小图：贴在字后面，竖直居中
+## 键上挂（或摘掉）「可收获」小图：贴在字后面，竖直居中（[ReadyMark]，委托能【完成】也用它）
 func _ripe_mark(b: Button, ripe: bool, side: float) -> void:
-	var m := b.get_node_or_null("RipeMark") as TextureRect
-	if m == null:
-		m = TextureRect.new()
-		m.name = "RipeMark"
-		m.texture = UiTheme.art("nursery/ripe_mark")
-		m.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		m.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		m.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(m)
-	m.visible = ripe
-	b.tooltip_text = UiText.t("nursery.ripe") if ripe else ""
-	var place := func() -> void:
-		var bf := b.get_theme_font("font")
-		var fs := b.get_theme_font_size("font_size")
-		var tw := bf.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x if bf != null else 0.0
-		var x := minf(b.size.x * 0.5 + tw * 0.5 + 6.0, b.size.x - side - 2.0)
-		if b.icon != null:     # 带图标的页签：字在图标右边那块的正中，挂在键的右沿里
-			x = b.size.x - side - 10.0
-		m.position = Vector2(x, (b.size.y - side) * 0.5)
-		m.size = Vector2(side, side)
-	if not b.has_meta(&"ripe_mark_hooked"):
-		b.set_meta(&"ripe_mark_hooked", true)
-		b.resized.connect(place)
-	place.call()
+	ReadyMark.attach(b, ripe, side, "nursery/ripe_mark", UiText.t("nursery.ripe"), "RipeMark")
 
 
 ## 342 B3：垦户社到营地了没有
@@ -1941,10 +1956,12 @@ func _fit_shelf_view() -> void:
 	_shelf_view.position = ((holder.size - body * k) * 0.5).floor()
 
 
-## 格上小牌写什么：图鉴 40 / 153、对局记录 N 场、特殊道具 N / N、成就 N / N
+## 格上小牌写什么：图鉴 40 / 153、对局记录 N 场、特殊道具 N / N、成就 N / N、百科（不计数）
 func shelf_label(key: String) -> String:
 	var p := shelf_progress(key)
 	match key:
+		SHELF_BOOK:
+			return UiText.t("menu.encyclopedia")
 		"records":
 			return UiText.t("shelf.records") % p[0]
 		"codex", "keepsakes", "achievements":
@@ -2050,15 +2067,29 @@ func records_window() -> RunRecordsWindow:
 	return _records
 
 
-## 开书架上一格的窗（"codex" / "records" / "keepsakes" / "achievements"）；不在书架页就先切过去
+## 开书架上一格的窗（"codex" / "records" / "keepsakes" / "achievements"）；不在书架页就先切过去。
+## "encyclopedia"（作者 2026-12-10）：开整本百科，盖在基地上，「返回」/ Esc 关掉回书架
 func open_shelf(key: String) -> void:
-	if not _shelf_windows.has(key):
+	if not _shelf_windows.has(key) and key != SHELF_BOOK:
 		return
 	if _tab != "shelf":
 		show_tab("shelf")
 	close_shelf()
-	_fill_shelf(key)
 	_shelf_open = key
+	if key == SHELF_BOOK:
+		var book = EncyclopediaScreenScript.new()
+		book.screen = GameFlow.Screen.ENCYCLOPEDIA
+		book.flow = flow
+		book.font = font
+		book.back = close_shelf
+		book.z_index = 10
+		_shelf_book = book
+		add_child(book)
+		book.open({})
+		_sync_shelf_sub()
+		ModalFocus.open(_shelf_book)
+		return
+	_fill_shelf(key)
 	(_shelf_windows[key] as Control).visible = true
 	if key == "records" and _records != null:
 		_records.show_list()
@@ -2067,7 +2098,11 @@ func open_shelf(key: String) -> void:
 
 
 func close_shelf() -> void:
-	if _shelf_open != "":
+	if _shelf_book != null:
+		ModalFocus.close(_shelf_book)
+		_shelf_book.queue_free()
+		_shelf_book = null
+	elif _shelf_open != "":
 		ModalFocus.close(_shelf_windows[_shelf_open])
 	close_variants()
 	if _codex_tip != null:
@@ -2080,6 +2115,11 @@ func close_shelf() -> void:
 
 func shelf_open() -> String:
 	return _shelf_open
+
+
+## 书架上开着的那本百科（没开 null；测试看）
+func shelf_book() -> GameScreen:
+	return _shelf_book
 
 
 func shelf_window(key: String) -> Control:
@@ -2125,7 +2165,7 @@ func backdrop_name() -> String:
 
 
 func show_tab(p_name: String) -> void:
-	if _shelf_windows.has(p_name):
+	if _shelf_windows.has(p_name) or p_name == SHELF_BOOK:
 		show_tab("shelf")
 		open_shelf(p_name)
 		return
@@ -2154,6 +2194,7 @@ func show_tab(p_name: String) -> void:
 	if shown == "tech":
 		_ensure_tech()
 	if _tab != "" and shown != was:
+		close_guide()
 		notice_layer().clear()     # 游戏测试 v4.34：上一页的告示（「买不了：钱不够」）不跟到下一页
 	_expanded_group = p_name if SUB_TABS.has(p_name) else ""
 	_tab = p_name
@@ -2176,7 +2217,23 @@ func show_tab(p_name: String) -> void:
 		_comm_sub_box.get_parent().visible = _expanded_group == "commissions"
 		_sync_comm_sub()
 	_sync_group_arrows()
+	if shown == "commissions" and _commissions != null:
+		_commission_guide.call_deferred()
+	elif shown in ["nursery", "alchemy", "canteen"]:
+		var key := "guide." + shown
+		say_once(StringName(key), UiText.t(key), "camp_facilities")
 	layout.call_deferred()     # 中列换了页，最窄宽度可能变了
+
+
+func _commission_guide() -> void:
+	if page() != "commissions" or not flow.commissions_visible():
+		return
+	match _commissions.sub():
+		"story":
+			say_once(&"guide_commission_story", UiText.t("guide.story"), "commissions")
+		"regular":
+			if not NoticeBoard.posted(flow.meta.commissions).is_empty():
+				say_once(&"guide_commission_regular", UiText.t("guide.regular"), "commissions")
 
 
 ## 164：点左列一个页签。264：页签单选 —— 再点选中的不动（没有「家」了），只把按下态补回来

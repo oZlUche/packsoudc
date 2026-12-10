@@ -30,6 +30,8 @@ signal log_toggled(open: bool)
 ## 平衡检测方案 §8.1：玩家跳到底 / 拖了时间轴（观看记录用；[method seek] 里重放那一遍不算播放）
 signal skipped
 signal seeked(t: float)
+## 435：伤害统计变了（喂进一条我方造成的伤害、或者从头重放清零了）
+signal meter_changed
 
 const SPEEDS := GameSettings.BATTLE_SPEEDS
 ## 167：倍速的罗马数字（悬浮窗写它；不写阿拉伯数字）
@@ -57,8 +59,11 @@ var _board_slots: Array[Control] = []
 const BOARD_SCALE := 1.0
 ## 272（卡上推荐 B）：铜面板里棋盘缩到 2/3（格子 40 像素）给战记栏腾出栏位；作者 11-07：收起战记棋盘也不变
 const LOG_BOARD_SCALE := 2.0 / 3.0
-## 272：铜面板里战记栏的高（六行左右；面板仍放得进 1000 高）
+## 272：铜面板里战记栏的高（面板仍放得进 1000 高）
 const LOG_HEIGHT := 106.0
+## 451（作者 12-05「上下两行被遮蔽了，字调到容纳三到四行」）：战记的字号（再按字号档放大）、栏的上下内边距
+const LOG_FONT_SIZE := 16
+const LOG_PAD_Y := 4
 var _cursor: int = 0
 var _now: float = 0.0
 var _playing: bool = false
@@ -121,6 +126,8 @@ var ended_by_jump := false
 var _resume_after_hold := false
 ## 166 补充二：宿主登记的教程目标（id → 控件）
 var _coach_extra: Dictionary = {}
+## 435：我方造成的伤害按道具 / 反应 / 技能效果记账，跟着回放走（跳转 = 从头重放，账也从头记）
+var meter: DamageMeter = DamageMeter.create(0)
 
 
 func _ready() -> void:
@@ -140,6 +147,8 @@ func play(result: BattleResult, names: Array = []) -> void:
 		_names = [str(names[0]), str(names[1])]
 	_cursor = 0
 	_now = 0.0
+	meter.reset()
+	meter_changed.emit()
 	ended_by_jump = false
 	_playing = not _held
 	if _held:
@@ -661,10 +670,11 @@ func _flush_log(upto: int) -> void:
 	var tone := UiTheme.tone_at(_ticker)
 	var added := false
 	while _line_next < all.size() and int(all[_line_next]["at"]) <= upto:
-		_ticker.append_text(UiTheme.ink_bbcode(String(all[_line_next]["text"]), tone) + "\n")
+		# 451：换行写在行前 —— 行尾的换行会在最底下多出一空行，滚到底时整栏往上错半行，上下两行都被切
+		_ticker.append_text(("\n" if _line_next > 0 else "") + UiTheme.ink_bbcode(String(all[_line_next]["text"]), tone))
 		_line_next += 1
 		added = true
-	while added and _ticker.get_paragraph_count() > BattleNarrator.MAX_LINES + 1:
+	while added and _ticker.get_paragraph_count() > BattleNarrator.MAX_LINES:
 		_ticker.remove_paragraph(0)
 
 
@@ -720,6 +730,8 @@ func _popup_scale() -> float:
 
 #region 事件 → 画面
 func _apply(e: BattleEvent) -> void:
+	if meter.feed(e):
+		meter_changed.emit()
 	match e.name:
 		BattleEvent.BATTLE_START:
 			_sfx(&"battle.start")     # 206 补一：开场号角
@@ -972,8 +984,9 @@ func _build() -> void:
 
 	# 272 战记：棋盘下方、控制条上方一栏深底卷栏（铜面板定高 [constant LOG_HEIGHT]；开发工具里撑满剩下的高）
 	_log_box = PanelContainer.new()
-	_log_box.theme_type_variation = UiTheme.PANEL_TOOLTIP     # 实底深色（和悬浮窗同一块底）：压在沙地上也读得清
-	UiTheme.apply_tone(_log_box, UiTheme.PANEL_TOOLTIP)
+	# 实底深色（和悬浮窗同一块底）：压在沙地上也读得清。451：上下内边距收窄，栏里多放几行
+	UiTheme.panel_margins(_log_box, UiTheme.PANEL_TOOLTIP, UiTheme.TOOLTIP_MARGIN + 4, LOG_PAD_Y, UiTheme.TOOLTIP_MARGIN, LOG_PAD_Y)
+	_log_box.clip_contents = true
 	if bronze:
 		_log_box.custom_minimum_size = Vector2(0, LOG_HEIGHT)
 	else:
@@ -984,7 +997,8 @@ func _build() -> void:
 	_ticker.bbcode_enabled = true
 	_ticker.scroll_following = true
 	_ticker.selection_enabled = false
-	_ticker.theme_type_variation = UiTheme.RICH_BODY
+	_ticker.theme_type_variation = UiTheme.RICH_SMALL     # 451：小字变体不加行距（正文变体行距 8），字号另给
+	UiTheme.rich_size(_ticker, LOG_FONT_SIZE)
 	_ticker.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	UiTheme.set_tone(_ticker, UiTheme.TONE_DARK)
 	_log_box.add_child(_ticker)

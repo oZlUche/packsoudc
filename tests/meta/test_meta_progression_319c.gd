@@ -81,9 +81,7 @@ static func run_bounty_pick(t: TestCase) -> void:
 static func _sell_in(s: ShopSession, inst: ItemInstance) -> void:
 	s.home_board.try_add(inst)
 	Shop._give(s, inst)
-	if s.his_coins == 0:
-		s.toggle_his_coins()
-	s.deal()
+	s.deal()     # 457：找的钱自动放上
 
 
 static func run_shop_refresh(t: TestCase) -> void:

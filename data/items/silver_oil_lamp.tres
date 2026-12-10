@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_46gx1"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_ufhgb"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_3s5ls"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_lqhcg"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_verx0"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_veq5e"]
+
+[sub_resource type="Resource" id="Resource_wr4gw"]
+script = ExtResource("6_veq5e")
+cells = Array[Vector2i]([Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("5_verx0")
+id = &"silver_oil_lamp"
+display_name = "银油灯"
+display_names = {
+"en": "Silver Oil Lamp"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_wr4gw")
+rarity = 3
+value = 460
+tags = Array[StringName]([&"valuable", &"crafted", &"treasure"])
+material = "metal"

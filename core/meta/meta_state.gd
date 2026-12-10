@@ -82,6 +82,8 @@ var tech_deposits: Dictionary = {}
 var tech_buffs: Array[StringName] = []
 ## 118：科技给保险箱加的列 / 行（[TechSafeSize]），开局 `GameFlow.safe_size()` 加上
 var safe_bonus: Vector2i = Vector2i.ZERO
+## 432：科技给局内角色棋盘加的列 / 行（[TechBoardSize]），开局 `GameFlow.character_board_size()` 加上。由科技等级推算，不入档
+var board_bonus: Vector2i = Vector2i.ZERO
 ## 160 补一：科技每局开局往腰带里发的随身技能（id → 几个，[TechBeltGrant]），开局交给 [BeltModule]。由科技等级推算，不入档
 var belt_grants: Dictionary = {}
 ## 251：基地铺子的级数（铺子 id → 级，[TechFacility]）。由科技等级推算，不入档
@@ -120,6 +122,8 @@ var visiting: StringName = &""
 ## 277 第 2 条：上回出发时从仓库带进去的道具 [{id, origin: [x, y], rot}] 与带入的现金（开局屏「照上回带」读它）；没出发过 = 空 / 0
 var last_carry: Array = []
 var last_carry_funds: int = 0
+## 430（作者 2026-12-04）：仓库「整理」上回选的排法（[constant GridTidy.SORT_KIND] / SIZE / RARITY），默认按类型
+var tidy_sort: int = 0
 ## 265（作者 2026-10-29 16:43）：收藏的道具种类（id）。只做标记与筛选 —— 一键出售 / 出售同类跳过，仓库「只看收藏」、图鉴「收藏」档（[ItemFavorites]）
 var favorites: Array[StringName] = []
 ## 最近几局的 [RunResult.to_dict]，新的在前
@@ -1005,6 +1009,7 @@ func to_dict() -> Dictionary:
 		"best_run": best_run.duplicate(true),
 		"last_character": String(last_character),
 		"last_carry": last_carry.duplicate(true), "last_carry_funds": last_carry_funds,     # 277
+		"tidy_sort": tidy_sort,     # 430
 		"history": history.duplicate(true),
 		"achievements": achievements.duplicate(),
 		"chapter_extractions": chapter_extractions.duplicate(),
@@ -1050,7 +1055,8 @@ static func _names_of(ids: Array[StringName]) -> Array:
 
 
 ## 413（作者 11-28）：删掉的科技 → 每一级花的洞察。点过的读档时自动退，从已学里拿掉（不弹窗）
-const RETIRED_TECHS := {"elite_bounty": [2], "boss_bounty": [3]}
+## 434（作者 12-05 选 A）：【重选】只归万神院，科技 level_reroll 删掉、退洞察
+const RETIRED_TECHS := {"elite_bounty": [2], "boss_bounty": [3], "level_reroll": [1, 2, 3]}
 
 
 static func _refund_retired_techs(m: MetaState) -> void:
@@ -1161,6 +1167,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 			var o: Array = (e as Dictionary).get("origin", [0, 0])
 			m.last_carry.append({"id": String(e["id"]), "origin": [int(o[0]), int(o[1])] if o.size() >= 2 else [0, 0], "rot": int((e as Dictionary).get("rot", 0))})
 	m.last_carry_funds = maxi(0, int(d.get("last_carry_funds", 0)))
+	m.tidy_sort = clampi(int(d.get("tidy_sort", 0)), 0, 2)     # 430
 	for id in d.get("coach_seen", []):
 		m.coach_seen.append(String(id))
 	for id in d.get("coach_done", []):

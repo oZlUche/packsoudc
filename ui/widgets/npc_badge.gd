@@ -130,6 +130,7 @@ func _ready() -> void:
 ## 300 §2.2：说一句问候（纸条同 [method talk]）；这位没有问候句返回 false
 func greet() -> bool:
 	_greeted = true
+	_remark_up = false
 	var line := NpcChatter.greet(NpcChatter.get_def(npc), _rng)
 	if line == null:
 		return false
@@ -137,6 +138,23 @@ func greet() -> bool:
 	_show_line(String(last["text"]))
 	greet_left = GREET_SEC
 	return true
+
+
+## 457：按场合说一句（[param kind] 见 [constant NpcLine.SITUATIONAL]），纸条停 [constant GREET_SEC] 秒自己收；
+## 不看指针进没进棋盘（说的时候玩家正拖着东西在棋盘上）。这位没有这种句子返回 false
+func remark(kind: StringName) -> bool:
+	var line := NpcChatter.pick_kind(NpcChatter.get_def(npc), kind, _rng)
+	if line == null:
+		return false
+	last = {"text": Names.pick(line.texts, line.text), "special": &"", "given": &"", "remark": line.id}
+	_show_line(String(last["text"]))
+	greet_left = GREET_SEC
+	_remark_up = true
+	return true
+
+
+## 纸条是 [method remark] 说的：计时到了才收，指针进棋盘不收
+var _remark_up := false
 
 
 func _process(delta: float) -> void:
@@ -150,7 +168,7 @@ func greet_tick(delta: float, at: Vector2) -> void:
 		return
 	greet_left -= delta
 	var quiet := greet_left <= 0.0
-	if not quiet and greet_quiet.is_valid():
+	if not quiet and not _remark_up and greet_quiet.is_valid():
 		for c in greet_quiet.call():
 			var ctl := c as Control
 			if ctl != null and is_instance_valid(ctl) and ctl.is_visible_in_tree() and ctl.get_global_rect().has_point(at):
@@ -163,6 +181,7 @@ func greet_tick(delta: float, at: Vector2) -> void:
 ## 说一句：专属对话优先，否则掷一句闲话；纸条贴在头像旁边（右边放不下就放左边）
 func talk() -> void:
 	greet_left = 0.0
+	_remark_up = false
 	last = NpcChatter.talk(npc, meta, items, _rng, run)
 	if last.is_empty():
 		close()
@@ -184,6 +203,7 @@ func fit(r: Rect2) -> void:
 
 func close() -> void:
 	greet_left = 0.0
+	_remark_up = false
 	if note != null:
 		note.visible = false
 

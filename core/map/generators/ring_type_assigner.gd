@@ -274,30 +274,36 @@ func _assign_material_kinds() -> void:
 		if wanted.is_empty():
 			continue
 		wanted = MapRng.shuffled(wanted, krng)     # 放不下时，哪一种溢出也随机，不总是排在后面的那种
-		var off_route: Array[int] = []
-		var on_search: Array[int] = []
-		for id in _ring_ids(r):
-			if _fixed.has(id):
-				continue
-			var cls := _material_spot(id)
-			if cls == 0:
-				off_route.append(id)
-			elif cls == 1:
-				on_search.append(id)
-		var placed := 0
-		for group in [off_route, on_search]:
-			for id in _search_first(MapRng.shuffled(group, krng)):
-				if placed >= wanted.size():
-					break
-				var n := _g.get_node(int(id))
-				if n.type != &"search":
-					if not (n.type == &"battle" or TOP_UP_TYPES.has(n.type)) or not _can_become(int(id), &"search"):
-						continue
-					_put_type(int(id), &"search", false)
-				n.content["search_kind"] = wanted[placed]
-				_fixed[int(id)] = true
-				placed += 1
+		var placed := _place_materials(r, wanted, krng)
 		carry = wanted.slice(placed)
+
+
+## 在第 [param r] 环按次序放 [param wanted] 里的种类（路线外 → 搜索路线；现成搜索点 → 战斗点 → 别的自由类型），返回放下了几个
+func _place_materials(r: int, wanted: Array, krng: RandomNumberGenerator) -> int:
+	var off_route: Array[int] = []
+	var on_search: Array[int] = []
+	for id in _ring_ids(r):
+		if _fixed.has(id):
+			continue
+		var cls := _material_spot(id)
+		if cls == 0:
+			off_route.append(id)
+		elif cls == 1:
+			on_search.append(id)
+	var placed := 0
+	for group in [off_route, on_search]:
+		for id in _search_first(MapRng.shuffled(group, krng)):
+			if placed >= wanted.size():
+				break
+			var n := _g.get_node(int(id))
+			if n.type != &"search":
+				if not (n.type == &"battle" or TOP_UP_TYPES.has(n.type)) or not _can_become(int(id), &"search"):
+					continue
+				_put_type(int(id), &"search", false)
+			n.content["search_kind"] = wanted[placed]
+			_fixed[int(id)] = true
+			placed += 1
+	return placed
 
 
 ## 材料节点能不能落在这个点：0 = 路线外，1 = 只在搜索路线上，-1 = 不动（在混合 / 战斗路线上，

@@ -221,6 +221,8 @@ const ART_PORTRAIT_EMPTY := "portrait_empty"
 const ART_HOME_BG := "home/bg_home"
 const ART_HOME_BTN := "home/btn_wood"
 const ART_HOME_BTN_PRIMARY := "home/btn_wood_primary"
+## 作者 12-06：没有左右椭圆钉的木牌键（开局屏右下两颗用）
+const ART_HOME_BTN_PLAIN := "setup/btn_wood_plain"
 const ART_HOME_BOX := "stone/frame"     # 作者 11-23 选 B：基地中列的底换浅石框（原粗布 home/panel_cloth）
 const ART_HOME_PLAQUE := "home/plaque"
 const ART_HOME_PLAQUE_SMALL := "home/plaque_small"
@@ -714,6 +716,18 @@ static func hflow(gap: int) -> HFlowContainer:
 	f.add_theme_constant_override("h_separation", gap)
 	f.add_theme_constant_override("v_separation", gap)
 	return f
+
+
+## 已经造好的容器（分栏、列表、自己有类名的折行排）补上间距：布局常量，同 [method vbox]
+static func spacing(c: Control, gap: int) -> Control:
+	if c is BoxContainer or c is SplitContainer:
+		c.add_theme_constant_override("separation", gap)
+	elif c is ItemList:
+		c.add_theme_constant_override("v_separation", gap)
+	else:
+		c.add_theme_constant_override("h_separation", gap)
+		c.add_theme_constant_override("v_separation", gap)
+	return c
 
 
 ## 外边距容器的四边（布局常量，和 [method vbox] 的间距一样不算样式）
@@ -1258,6 +1272,11 @@ static func well_close_key(side: float, tip: String, on_press: Callable) -> Butt
 	return b
 
 
+## 作者 2026-12-05：局内叠层的关闭键 —— 按钮本身就是一枚手写感的叉（[CrossKey]，墨色叉身 + 浅描边，不垫方格）
+static func cross_key(side: float, tip: String, on_press: Callable) -> Button:
+	return CrossKey.make(side, tip, on_press)
+
+
 ## 306：面板换一块现成的底（纸条这类按摆法换图的，九宫格参数由调用方从 json 读好）；null 不动
 static func box_panel(p: PanelContainer, box: StyleBox) -> void:
 	if box != null:
@@ -1493,31 +1512,43 @@ static func _label_variation(t: Theme, name: StringName, size: int, color: Color
 	t.set_color("font_color", name, color)
 
 
-## 乙 石刻滚动条（kit `sb_groove(_h)` + `sb_grab_<态>(_h)`）：宽 14，图四周多 6；槽沿长向两头各 14 不拉、把手各 16。缺图用引擎默认
+## 滚动条（作者 12-07）：全局用 A（细石槽 + 黄铜把手，`kit/sb_groove(_h)` + `sb_grab_<态>(_h)`）；
+## 百科右页正文用 B（铜线槽 + 深木把手，`kit/sb_rail_*`），主题变体 [constant SCROLLBAR_RAIL]。
+## 总宽 [constant SCROLLBAR_W]，图不外扩；槽沿长向两头各 6 不拉、把手两头各 19 不拉，中段拉伸。缺图用引擎默认
+const SCROLLBAR_W := 8.0
+const SCROLLBAR_RAIL := &"VScrollBarRail"
+
+
 static func _kit_scrollbars(t: Theme) -> void:
 	for horizontal in [false, true]:
-		var suffix := "_h" if horizontal else ""
 		var type := "HScrollBar" if horizontal else "VScrollBar"
-		var groove := _kit_bar_box("kit/sb_groove" + suffix, horizontal, 14.0)
-		if groove == null:
-			continue
-		t.set_stylebox("scroll", type, groove)
-		t.set_stylebox("scroll_focus", type, groove)
-		for pair in [["grabber", "normal"], ["grabber_highlight", "hover"], ["grabber_pressed", "pressed"]]:
-			var g := _kit_bar_box("kit/sb_grab_%s%s" % [pair[1], suffix], horizontal, 16.0)
-			if g != null:
-				t.set_stylebox(String(pair[0]), type, g)
+		_kit_scrollbar_set(t, type, "kit/sb_", horizontal)
+	t.set_type_variation(SCROLLBAR_RAIL, "VScrollBar")
+	_kit_scrollbar_set(t, String(SCROLLBAR_RAIL), "kit/sb_rail_", false)
+
+
+static func _kit_scrollbar_set(t: Theme, type: String, prefix: String, horizontal: bool) -> void:
+	var suffix := "_h" if horizontal else ""
+	var groove := _kit_bar_box(prefix + "groove" + suffix, horizontal, 6.0)
+	if groove == null:
+		return
+	t.set_stylebox("scroll", type, groove)
+	t.set_stylebox("scroll_focus", type, groove)
+	for pair in [["grabber", "normal"], ["grabber_highlight", "hover"], ["grabber_pressed", "pressed"]]:
+		var g := _kit_bar_box("%sgrab_%s%s" % [prefix, pair[1], suffix], horizontal, 19.0)
+		if g != null:
+			t.set_stylebox(String(pair[0]), type, g)
 
 
 static func _kit_bar_box(name: String, horizontal: bool, along: float) -> StyleBoxTexture:
 	var tex := art_cached(name)
 	if tex == null:
 		return null
-	var across := 12.0
-	# 横着量宽 14（竖条左右各 7）；沿长向的内边距给把手留最短
+	var across := 3.0
+	var pad := SCROLLBAR_W / 2.0     # 横着量：两边各 4，合起来就是总宽
 	if horizontal:
-		return nine_box(tex, [along, across, along, across], [10.0, 7.0, 10.0, 7.0], 6.0)
-	return nine_box(tex, [across, along, across, along], [7.0, 10.0, 7.0, 10.0], 6.0)
+		return nine_box(tex, [along, across, along, across], [0.0, pad, 0.0, pad])
+	return nine_box(tex, [across, along, across, along], [pad, 0.0, pad, 0.0])
 
 
 ## 按钮三档各自的 底 / 悬停的底 / 边 / 字（没登记的档按次档）
@@ -1560,30 +1591,37 @@ static func _home_buttons(t: Theme) -> void:
 		t.set_type_variation(name, "Button")
 		t.set_stylebox("focus", name, StyleBoxEmpty.new())
 		t.set_font_size("font_size", name, pair[1])
-		var normal := _art_box(ART_HOME_BTN_PRIMARY if name == BUTTON_HOME_PRIMARY else ART_HOME_BTN)
-		if normal == null:
+		if not _wood_states(t, name, name == BUTTON_HOME_PRIMARY, ART_HOME_BTN, pair[1]):
 			continue
-		var pad := Vector2i(int(round(pair[1] * 0.9)), int(round(pair[1] * 0.4)))
-		var states := {"normal": normal, "hover": _art_box(ART_HOME_BTN + "_hover"), "pressed": _art_box(ART_HOME_BTN + "_pressed"),
-			"hover_pressed": _art_box(ART_HOME_BTN + "_pressed"), "disabled": _art_box(ART_HOME_BTN + "_disabled")}
-		for state in states:
-			var box: StyleBoxTexture = states[state]
-			if name == BUTTON_HOME_PRIMARY and state == "hover":
-				box = _art_box(ART_HOME_BTN_PRIMARY)
-				box.modulate_color = Color(1.08, 1.08, 1.08)
-			if box == null:
-				continue
-			box.content_margin_left = pad.x
-			box.content_margin_right = pad.x
-			box.content_margin_top = pad.y
-			box.content_margin_bottom = pad.y
-			t.set_stylebox(state, name, box)
 		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 			t.set_color(state, name, INK)
 		for state in ["font_pressed_color", "font_hover_pressed_color"]:
 			t.set_color(state, name, HOME_PRESSED_INK)     # 按下 A（作者 10-30 18:07）：深色木底，字改浅
 		t.set_color("font_disabled_color", name, INK_SOFT)
 		t.set_constant("h_separation", name, 6)     # 基地页签字左边的图标与字隔 6
+
+
+## 木牌键的五态底图挂到 [param name] 上（[param art_base] = 常态图名，`_primary` / `_hover` / `_pressed` / `_disabled` 同前缀）；常态图缺 = false
+static func _wood_states(t: Theme, name: StringName, primary: bool, art_base: String, font_px: int) -> bool:
+	var normal := _art_box(art_base + "_primary" if primary else art_base)
+	if normal == null:
+		return false
+	var pad := Vector2i(int(round(font_px * 0.9)), int(round(font_px * 0.4)))
+	var states := {"normal": normal, "hover": _art_box(art_base + "_hover"), "pressed": _art_box(art_base + "_pressed"),
+		"hover_pressed": _art_box(art_base + "_pressed"), "disabled": _art_box(art_base + "_disabled")}
+	for state in states:
+		var box: StyleBoxTexture = states[state]
+		if primary and state == "hover":
+			box = _art_box(art_base + "_primary")
+			box.modulate_color = Color(1.08, 1.08, 1.08)
+		if box == null:
+			continue
+		box.content_margin_left = pad.x
+		box.content_margin_right = pad.x
+		box.content_margin_top = pad.y
+		box.content_margin_bottom = pad.y
+		t.set_stylebox(state, name, box)
+	return true
 
 
 ## 作者 2026-11-23 18:02 选 B：基地的键 —— 常态浅石签（stone/tab），按下 / 主档深石板（stone/slate，黄铜边）金字；字号同家的木牌
@@ -1723,10 +1761,13 @@ static func _setup_art(t: Theme) -> void:
 		var m: Array = art_meta(spec[1]).get("margin", [16, 8, 16, 8])
 		if _art_button(t, spec[0], spec[1], m, {"normal": "normal", "hover": "hover", "pressed": "on", "hover_pressed": "on", "disabled": "normal"}):
 			_button_ink(t, spec[0], INK)
-	# 选人页 B：右下两颗、角色名单都是基地木键（[constant BUTTON_HOME] / [constant BUTTON_HOME_PRIMARY]），只换字号
-	for spec in [[BUTTON_SETUP_BACK, BUTTON_HOME, 30], [BUTTON_SETUP_GO, BUTTON_HOME_PRIMARY, 40], [BUTTON_SETUP_CHAR, BUTTON_HOME, 20]]:
+	# 选人页 B：右下两颗、角色名单都是基地木键（[constant BUTTON_HOME] / [constant BUTTON_HOME_PRIMARY]），只换字号；作者 12-06：「继续 / 出发」放大到 64 号
+	for spec in [[BUTTON_SETUP_BACK, BUTTON_HOME, 30], [BUTTON_SETUP_GO, BUTTON_HOME_PRIMARY, 64], [BUTTON_SETUP_CHAR, BUTTON_HOME, 20]]:
 		t.set_type_variation(spec[0], spec[1])
 		t.set_font_size("font_size", spec[0], spec[2])
+	# 作者 12-06：右下「返回 / 出发」两颗去掉左右两侧的椭圆钉（同一套木牌图，钉抹掉了）
+	_wood_states(t, BUTTON_SETUP_BACK, false, ART_HOME_BTN_PLAIN, 30)
+	_wood_states(t, BUTTON_SETUP_GO, true, ART_HOME_BTN_PLAIN, 64)
 	# 作者 10-31 17:48：右下两颗（返回 / 继续 / 出发）的字换粗体
 	for v in [BUTTON_SETUP_BACK, BUTTON_SETUP_GO]:
 		t.set_font("font", v, _font_bold)

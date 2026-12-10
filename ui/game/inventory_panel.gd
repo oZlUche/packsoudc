@@ -61,6 +61,9 @@ func setup(run: RunState, font: Font, drag: DragLayer = null) -> void:
 	_drag = drag
 	_build()
 	_run.board.changed.connect(_refresh_readout)
+	var lv := LevelModule.of(_run)
+	if lv != null:
+		lv.level_changed.connect(_refresh_earth)     # 支柱要拿了牌才标：拿牌那一下遮罩跟着出
 	if _fuse_hint_due():
 		_run.board.changed.connect(_queue_fuse_hint)
 		if _run.storage != null:
@@ -291,6 +294,14 @@ func board_actions(uid: int) -> Array:
 		var eat_act := ItemActions.make(&"eat", UiText.t("act.eat"), func(): eat(inst))     # 388 啖肉吮血：没拿这张牌就没有这一项
 		eat_act.reason = BruteRagePerk.eat_tip(_run, inst.def)     # 395：悬浮提示写吃了给什么（器官好处在前）
 		out.append(eat_act)
+	if FoodModule.can_eat(_run, inst):
+		var food_act := ItemActions.make(&"eat_food", UiText.t("act.eat_food"), func(): eat_food(inst))     # 458：食物吃了才算，持续几步
+		food_act.reason = UiText.t("food.eat_tip") % FoodModule.steps_of(inst.def)
+		out.append(food_act)
+	if Roast.at_fire(_run) and Roast.is_raw_meat(inst.def):     # 458 补充：篝火边烤生肉
+		out.append(ItemActions.make(&"roast", UiText.t("act.roast"), func(): roast(inst)))
+		if Roast.raw_on_board(_run) > 1:
+			out.append(ItemActions.make(&"roast_all", UiText.t("act.roast_all"), func(): roast_all()))
 	if can_bench(inst):
 		out.append(ItemActions.bench(inst, _run.board))     # 2026-10-22：不参战（战前整备用）
 	if extra_actions.is_valid():
@@ -300,6 +311,8 @@ func board_actions(uid: int) -> Array:
 
 ## 2026-10-22（作者）：哪些能给「不参战」—— 会参与战斗的那几件（有战斗定义：武器、护甲、会出手的器官）。
 static func can_bench(inst: ItemInstance) -> bool:
+	if inst != null and inst.def != null and inst.def.eat_steps > 0:
+		return false     # 458：食物吃了才算，带着不参战，没有「不参战」可标
 	return inst != null and inst.def != null and inst.def.combat != null and not inst.is_pinned()     # 255：随身之物不能标
 
 
@@ -318,6 +331,44 @@ func eat(inst: ItemInstance) -> bool:
 	if board_view != null:
 		board_view.queue_redraw()
 	return true
+
+
+## 458：吃下一件食物，提示加了什么、持续几步
+func eat_food(inst: ItemInstance) -> bool:
+	var fm := FoodModule.of(_run)
+	var food_name := Names.of(inst.def)
+	var got := fm.eat(inst) if fm != null else {}
+	if got.is_empty():
+		return false
+	var mods: Array = []
+	for s in got["stats"]:
+		mods.append(StatModifier.make(s, StatModifier.Mode.ADD, float(got["stats"][s])))
+	_hint_text(UiText.t("food.ate") % [food_name, int(got["steps"]), Glossary.mods_text(mods)])
+	if board_view != null:
+		board_view.queue_redraw()
+	return true
+
+
+## 458 补充：篝火边把一件生肉烤了
+func roast(inst: ItemInstance) -> bool:
+	var raw_name := Names.of(inst.def)
+	var got := Roast.roast_on_board(_run, inst)
+	if got == null:
+		return false
+	_hint_text(UiText.t("roast.done") % [raw_name, Names.of(got.def)])
+	if board_view != null:
+		board_view.queue_redraw()
+	return true
+
+
+## 458 补充：篝火边把棋盘上的生肉全烤了
+func roast_all() -> int:
+	var n := Roast.roast_all_on_board(_run)
+	if n > 0:
+		_hint_text(UiText.t("roast.done_all") % n)
+		if board_view != null:
+			board_view.queue_redraw()
+	return n
 
 
 ## 信仰重构 A：奉 [param faith_id] 为主信仰（空 = 不再奉神），走 [method RunState.select_faith]。返回改没改
@@ -540,11 +591,16 @@ func strip_width() -> float:
 
 
 func _refresh_readout() -> void:
-	board_view.earth_roles = EarthHeavenPerk.board_roles(_run)     # 419：奉大地之神时描出大地 / 穹顶 / 支柱
-	board_view.earth_stones = EarthHeavenPerk.stone_lines(_run)
+	_refresh_earth()
 	if strip != null:
 		strip.set_width(strip_width())
 		strip.refresh(_run.compile_player(), _run)     # 129：超重那张的档名变色由数值栏管
+
+
+## 419：奉大地之神时描出大地 / 穹顶 / 支柱（支柱拿了【支柱】牌才有）、基石的加成行
+func _refresh_earth() -> void:
+	board_view.earth_roles = EarthHeavenPerk.board_roles(_run)
+	board_view.earth_stones = EarthHeavenPerk.stone_lines(_run)
 
 
 func _on_displaced(instances: Array, grabbed: bool) -> void:

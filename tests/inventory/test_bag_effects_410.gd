@@ -59,6 +59,45 @@ static func run_herb_pouch(t: TestCase) -> void:
 	t.eq(_heal_of_def(db.get_def(&"healing_draught")), 108.0, "定义没被改")
 
 
+static func _uses_of(item: CompiledItem) -> int:
+	for r in item.rules:
+		for c in (r as AbilityRule).costs:
+			if c is UsesCost:
+				return (c as UsesCost).max_uses
+	return 0
+
+
+static func run_potion_belt(t: TestCase) -> void:
+	t.begin("443 · 药水带：包里限次的药每场多用 1 次；不限次的、食物、包外的照旧；定义不改")
+	var db := _db()
+	var board := _board()
+	_put(board, db, &"belt_potion", Vector2i(0, 0))
+	var salve := _put(board, db, &"salve", Vector2i(0, 0))
+	var draught := _put(board, db, &"healing_draught", Vector2i(0, 1))
+	_put(board, db, &"belt_potion", Vector2i(1, 0))
+	var strong := _put(board, db, &"strong_salve", Vector2i(1, 0))
+	var bandage := _put(board, db, &"bandage", Vector2i(1, 1))
+	var ration := _put(board, db, &"ration", Vector2i(1, 2))
+	_put(board, db, &"bag_small", Vector2i(4, 0))
+	var outside := _put(board, db, &"salve", Vector2i(4, 0))
+	t.check(board.has_item(draught.uid) and board.has_item(ration.uid), "摆上了")
+	var spec := BattleCompiler.compile(board, CompileInput.new())
+	t.eq(_uses_of(spec.item_of(salve.uid)), 2, "伤药：1 → 2 次")
+	t.eq(_uses_of(spec.item_of(strong.uid)), 3, "浓缩伤药：2 → 3 次")
+	t.eq(_uses_of(spec.item_of(draught.uid)), 4, "治愈药剂：3 → 4 次")
+	t.eq(_uses_of(spec.item_of(outside.uid)), 1, "小包里的伤药：照旧 1 次")
+	t.eq(_uses_of(spec.item_of(bandage.uid)), 0, "纱布不限次：没有次数可加")
+	t.eq(spec.item_of(ration.uid).stats.total_of(BattleStats.REGEN_STAMINA), StatMath.from_float(4.0), "口粮：照旧（不对口）")
+	t.eq(_heal_of(spec.item_of(salve.uid)), 45.0, "回复量不变")
+	t.eq(spec.item_of(salve.uid).stats.percent_factor(BattleStats.HASTE), StatMath.ONE, "不再加速")
+	var def_uses := 0
+	for r in db.get_def(&"salve").combat.rules:
+		for c in (r as AbilityRule).costs:
+			if c is UsesCost:
+				def_uses = (c as UsesCost).max_uses
+	t.eq(def_uses, 1, "定义没被改")
+
+
 static func _heal_of_def(def: ItemDef) -> float:
 	for r in def.combat.rules:
 		for e in (r as AbilityRule).effects:
@@ -111,8 +150,9 @@ static func run_tooltip(t: TestCase) -> void:
 	t.begin("410 · ⑥ 悬浮窗：「包里的某类：效果」一行")
 	var db := _db()
 	var want := {
-		"fanny_pack": "　包里的武器：耗耐力 -20%",
+		"fanny_pack": "　包里的武器：耐力消耗 -20%",
 		"herb_pouch": "　包里的药剂和食物：数值 +25%",
+		"belt_potion": "　包里的药剂：每场多用 1 次",
 		"studded_satchel": "　包里的防具和盾：护甲 +25%，格挡 +2",
 		"quiver": "　包里的弹药：给别的道具的加成 +50%",
 		"tool_roll": "　包里的晶石和零件：给别的道具的加成 +30%",

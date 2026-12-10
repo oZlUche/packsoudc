@@ -21,6 +21,8 @@ var mods: Array[StatModifier] = []
 var rules: Array[AbilityRule] = []
 ## 施加到基线（食物护甲、`stat_mod(baseline)`）。第 9 步才算 `max_hp`，所以改基线生命不用再手工补账
 var baseline_mods: Array[StatModifier] = []
+## 458：带这些标签的道具不参战（玩家的食物吃了才算，带着不给属性；敌人不填）
+var skip_tags: Array[StringName] = []
 ## 按件（3.2）：按下标顺序施加
 var scoped: Array[ScopedMod] = []
 ## 信仰重构 C：按 uid 给某几件的修饰（大地的承托按摆放算出来，[ScopedMod] 按标签筛不出）：uid → Array[StatModifier]。第 7 步和按件修饰一起并
@@ -28,6 +30,10 @@ var item_mods: Dictionary = {}
 
 ## 标准轴（4.3）→ 开战时的层数。种进**系统层**：这一场的常驻加成，对手的净化洗不掉
 var axes: Dictionary = {}
+
+## 2026-12-04：神的牌开战给的属性（自强不息、生机、食补……）→ buff 栏的常驻格（[PassiveNote]），
+## 只给玩家这一方看（[method RunState.compile_player] 交给 [BattlePassives]），不进编译
+var notes: Array = []
 
 ## 结算旗子（093 蛮神 4 级）：生命归零后还能坚持几秒。多个来源取最大
 var undying_sec: float = 0.0

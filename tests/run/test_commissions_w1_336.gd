@@ -102,13 +102,16 @@ static func run_loop(t: TestCase) -> void:
 	t.eq(book.rep_of(&"greylamp"), 10, "作者 2026-11-21：没点【完成】先不给声望")
 	t.eq(book.state_of(TWO), CommissionBook.TAKEN, "军团：还接着")
 	t.eq(int(book.entry(TWO)["progress"]), 1, "军团：记了一处")
-	var lines: Array[String] = ResultScreenScript.commission_lines(f.last_commissions, f.meta)
-	t.eq(lines.size(), 2, "结算两句")
-	t.check(lines.has(UiText.t("commission.rcpt_ready") % Names.of(Commissions.def(LETTER))), "写「无人署名的信：办成了，回委托页点【完成】」")
+	var states := {}
+	for row: Dictionary in ResultScreenScript.commission_rows(f.last_commissions, f.meta):
+		states[StringName(row["id"])] = row
+	t.eq(states.size(), 2, "结算两条")
+	t.eq(String((states.get(LETTER, {}) as Dictionary).get("state", "")), "ready", "无人署名的信：办成了（盖「已完成」章）")
 	t.check(bool(f.claim_commission(LETTER)["done"]), "点【完成】")
 	t.check(book.is_done(LETTER), "灰灯：结案")
 	t.eq(book.rep_of(&"greylamp"), 15, "灰灯声望 +5（342 B2：后续剧情）")
-	t.check(lines.has(UiText.t("commission.res_left") % [Names.of(Commissions.def(TWO)), 1]), "写「两条回路：还差 1 处」")
+	var two: Dictionary = states.get(TWO, {})
+	t.check(String(two.get("state", "")) == "progress" and int(two.get("done", 0)) == 1 and int(two.get("need", 0)) == 2, "两条回路：1/2（作者 12-04：写 N/M）")
 	f._settle_run()
 	t.eq(int(book.entry(TWO)["progress"]), 1, "重复结算不重复记账")
 	# 第二局：换一处出口查完

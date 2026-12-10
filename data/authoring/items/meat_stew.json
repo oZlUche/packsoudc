@@ -1,0 +1,28 @@
+{
+  "id": "meat_stew",
+  "display_name": "炖肉",
+  "display_names": {
+    "en": "Meat Stew"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "rarity": 1,
+  "tags": [
+    "food",
+    "nature"
+  ],
+  "material": "flesh",
+  "combat": {
+    "base_stats": {
+      "max_hp": 30,
+      "max_stamina": 120,
+      "regen_stamina": 6
+    }
+  },
+  "eat_steps": 8
+}

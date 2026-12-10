@@ -19,8 +19,9 @@
   "material": "flesh",
   "combat": {
     "base_stats": {
-      "max_stamina": 80,
-      "regen_stamina": 4
+      "max_stamina": 140,
+      "regen_stamina": 10
     }
-  }
+  },
+  "eat_steps": 10
 }

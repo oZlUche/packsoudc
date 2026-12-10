@@ -94,14 +94,14 @@ static func frame_bag_window(t: TestCase, root: Window) -> void:
 		t.eq(inv.board_view.cell_px, cell, "一格 %d" % int(cell))
 		var extra := (Vector2(win.board_slot()) - BagWindow._vec(spec["board"])) * cell     # 255 补充一：棋盘的位子永远九格宽
 		t.eq(win.board_slot().x, CharacterDef.BOARD_MAX_W, "棋盘位子九格宽（棋盘 %s 居中）" % str(inv.board_view.inventory.size))
-		t.eq(win.window_size(), BagWindow._vec(spec["window_size"]) + extra, "窗按精修稿 + 九格位子")
+		t.eq(win.window_size(), BagWindow._vec(spec["window_size"]) + extra + Vector2(win.body_width(), 0.0), "窗按精修稿 + 九格位子 + 465 身体棋盘一栏")
 		t.eq(inv.position, BagWindow._vec(spec["board_cells_topleft_rel_window"]), "棋盘格子左上在窗 (42,82)")
 		var off := float(spec["board_frame"]["cells_offset"])
 		var shift := Vector2(BoardNine.offset_for(inv.board_view.inventory.size.x, cell), 0.0)
 		t.eq(win.frame.position, inv.position + shift - Vector2(off, off), "外框比格子外扩 %d（棋盘在九格位子里居中）" % int(off))
 		t.eq(win.frame.size, Vector2(inv.board_view.inventory.size) * cell + Vector2(off, off) * 2.0, "外框包住整块棋盘")
 		t.not_null(win.frame.texture, "外框切图在")
-		t.eq(win.close_button.position, BagWindow._vec(spec["minimize"]["topleft_rel_window"]) + Vector2(extra.x, 0.0), "收起键在右上（385：石框里）")
+		t.eq(win.close_button.position, BagWindow._vec(spec["minimize"]["topleft_rel_window"]) + Vector2(extra.x + win.body_width(), 0.0), "收起键在右上（385：石框里）")
 		t.check(not inv.board_view.seams.is_empty(), "格缝按棋盘美术画")
 		# 223：窗加宽 984，竖线在原窗右沿 660，右栏名牌 + 角色卡（都跟着棋盘右移）
 		t.eq(BagWindow._vec(spec["window_size"]), Vector2(984, 620), "223：窗 984×620")
@@ -230,3 +230,24 @@ static func run_squeeze(t: TestCase) -> void:
 	UiText.lang = "en"
 	t.eq(UiText.t("run.load_light"), "Light", "轻装英文换短词")
 	UiText.lang = was
+
+
+static func frame_paper_fit(t: TestCase, root: Window) -> void:
+	t.begin("216 · 纸签（作者 12-05）：大字的字头不出纸面上沿、小字不出下沿；没有英文字母的数字用 Cinzel，有英文字母的照旧思源宋体")
+	var f := _flow("strip216paper")
+	var strip := StatsStrip.new()
+	root.add_child(strip)
+	strip.set_kinds([StatsStrip.STAMINA] as Array[StringName])
+	strip.set_width(0.0)
+	strip.refresh(f.run.compile_player(), f.run)
+	var main_px := UiTheme.sz(20)
+	var top := strip._paper_main_y() - UiPalette.cjk_font_bold().get_ascent(main_px)
+	t.check(top >= StatsStrip.PAPER_PAD_TOP - 0.5, "大字头在纸面里：%.1f" % top)
+	var lines := strip.sub_lines(StatsStrip.STAMINA).size()
+	var bottom := strip._paper_sub_y() + strip._paper_line_h() * (lines - 1) + UiPalette.cjk_font().get_descent(UiTheme.sz(StatsStrip.PAPER_SUB_SIZE))
+	t.check(bottom <= strip.tag_rect(StatsStrip.STAMINA).size.y, "小字在纸面里：%.1f / %.1f" % [bottom, strip.tag_rect(StatsStrip.STAMINA).size.y])
+	t.eq(StatsStrip.text_font("耗 0.0 · 回 8.0", false), UiPalette.numeral_font(), "数字走 Cinzel")
+	t.eq(StatsStrip.text_font("37 / 40", true), UiPalette.numeral_font_bold(), "大字数字走 Cinzel 粗")
+	t.eq(StatsStrip.text_font("DPS", false), UiPalette.cjk_font(), "有英文字母：思源宋体")
+	strip.queue_free()
+	Support.cleanup("strip216paper")

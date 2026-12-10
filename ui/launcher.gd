@@ -30,6 +30,12 @@ const ENTRIES := [
 		"keys": "存盘直接产出资产，不必再手动导入",
 	},
 	{
+		"scene": "res://ui/help_editor/help_editor.tscn",
+		"title": "百科编辑器",
+		"desc": "467：百科里手写的机制页 —— 新建、修改、删除、排先后，正文里任意位置插图；右边按百科的样子预览",
+		"keys": "保存 = JSON + .tres　也能双击项目根的「百科编辑器.bat」单独打开",
+	},
+	{
 		"scene": "res://ui/event_editor/event_editor.tscn",
 		"title": "事件编辑器",
 		"desc": "给作者写事件：标题、正文、导入配图、选项与它们的条件 / 后果（构件下拉来自注册表），实时校验、右边看它在事件屏上的样子，存盘直接产出资产，顺手挂进节点规则",

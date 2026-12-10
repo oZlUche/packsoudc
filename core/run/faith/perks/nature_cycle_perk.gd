@@ -82,9 +82,15 @@ func compile_into(input: CompileInput, board: GridInventory, run: RunState) -> v
 	var food := lv.god_value(FOOD, "hp")
 	var herb := lv.god_value(HERB, "stamina")
 	if food > 0.0:
-		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_HP, StatModifier.Mode.ADD, food * cells_of(board, [&"food", &"ingredient"])))
+		var fm := StatModifier.make(BattleStats.MAX_HP, StatModifier.Mode.ADD, food * food_cells(board, run))
+		input.baseline_mods.append(fm)
+		if fm.amount > 0.0:
+			BattlePassives.card_note(input, lv, FOOD, [fm])
 	if herb > 0.0:
-		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_STAMINA, StatModifier.Mode.ADD, herb * cells_of(board, [&"remedy"], true)))
+		var hm := StatModifier.make(BattleStats.MAX_STAMINA, StatModifier.Mode.ADD, herb * cells_of(board, [&"remedy"], true))
+		input.baseline_mods.append(hm)
+		if hm.amount > 0.0:
+			BattlePassives.card_note(input, lv, HERB, [hm])
 	# 枯荣：攒下的标准轴开战就有
 	var axes: Variant = lv.god_state.get(AXES_KEY, {})
 	if axes is Dictionary:
@@ -93,7 +99,9 @@ func compile_into(input: CompileInput, board: GridInventory, run: RunState) -> v
 	# 亲近自然：下一场的临时生命上限
 	var near := float(lv.god_state.get(NEAR_KEY, 0.0))
 	if near > 0.0:
-		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_HP, StatModifier.Mode.ADD, near))
+		var nm := StatModifier.make(BattleStats.MAX_HP, StatModifier.Mode.ADD, near)
+		input.baseline_mods.append(nm)
+		BattlePassives.card_note(input, lv, NEAR_UP if lv.has_card(NEAR_UP) else NEAR, [nm])
 	# 育种（升级）：长过一阶的种子出手快
 	var haste := lv.god_value(BREED_UP, "haste") if lv.has_card(BREED_UP) else 0.0
 	if haste > 0.0 and board != null:
@@ -110,6 +118,17 @@ func compile_into(input: CompileInput, board: GridInventory, run: RunState) -> v
 
 
 ## 棋盘上带这些标签的道具一共几格（包、不参战、休眠的不算；食材、药材这类没有战斗那一面的也算）；[param herbs] 真 = 药材（草药素材）也算
+## 食补数的格子：棋盘上的食材 + 食物（458：装了 [FoodModule] 的局，食物数生效中的饱食，一份按那件的格数）
+static func food_cells(board: GridInventory, run: RunState) -> int:
+	var food := FoodModule.of(run)
+	if food == null:
+		return cells_of(board, [&"food", &"ingredient"])
+	var n := cells_of(board, [&"ingredient"])
+	for d in food.active_defs():
+		n += d.cell_count()
+	return n
+
+
 static func cells_of(board: GridInventory, tags: Array[StringName], herbs: bool = false) -> int:
 	if board == null:
 		return 0

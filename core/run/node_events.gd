@@ -73,6 +73,8 @@ var bag_pool: BagPool = null
 var difficulty_def: DifficultyDef = null
 ## 320 A1：普通敌人的生命倍率（[method RunState.enemy_hp_mult]）；现造的、开打的都写上，写的是最终值，重复写不叠
 var enemy_hp_mult := 1.0
+## 454：敌人耐力倍率（[method RunState.enemy_stamina_mult]），写法同上
+var enemy_stamina_mult := 1.0
 ## 360 A6：核心点首领的生命倍率（乘在 [member enemy_hp_mult] 上）与速度倍率
 var boss_hp_mult := 1.0
 var boss_speed_mult := 1.0
@@ -86,8 +88,8 @@ var economy: EconomyRules = null
 var difficulty: int = 0
 ## 事件方案 2026-11-11 §8.4：这一章的 id（主题奖励池按章节筛候选）；池本身第一次用时读盘（[method RewardPool.load_all]）
 var chapter_id: StringName = &""
-## 342 B3：这一局的材料倾向（[MaterialBias]，空 = 无倾向），开搜索会话时交给它
-var material_bias: StringName = &""
+## 456：资源点上能不能自己选搜哪一种（[member RunState.resource_pick]）；不能 = 每次随机一种
+var resource_pick: bool = false
 var reward_pools: Dictionary = {}
 var scale_id: StringName = &""
 ## 285：这一章核心 BOSS 必掉的券（[member ChapterDef.boss_ticket]）；空 = 不掉
@@ -106,6 +108,8 @@ var trace_info: Dictionary = {}
 var event_defs: Dictionary = {}
 ## 正在等玩家选的事件：{"node": id, "event": id, "type": 这个点算什么类型}。跟着存档走，读档回来还在这一屏
 var pending: Dictionary = {}
+## 作者 12-05：选项耗时那几步里猎手追上来了，这个选项剩下的事挂在这里（[method resume_held_option]）；跟着存档走
+var held_option: Dictionary = {}
 ## 运行时合成的事件（猎手开打前的那一屏，071）：id → EventDef，和 event_defs 一起查。持有方装机制时登记
 var extra_defs: Dictionary = {}
 ## 8-3：事件的条件与后果看得见的容器（有某道具 / 失去道具）。持有方给；null = 没有
@@ -216,13 +220,6 @@ func _proceed(node: MapNode, type: StringName) -> void:
 			_visited(node)
 		&"chest":
 			_arrive_chest(node)
-		&"safe":
-			# 092：没锁的保险箱不算用过 —— 空着走开再回来还能开；关上（里面有东西）就锁了、点灰了
-			if not hooks.safe_open():
-				_visited(node)
-				return
-			last_handled_id = node.id
-			safe_opened.emit(node)
 		_:
 			_visited(node)
 
@@ -343,6 +340,7 @@ func _event_for(node: MapNode, type: StringName) -> EventDef:
 ## 把一个事件挂起等玩家选、发 [signal event_pending]。[member pending] 的形状只在这里定：{"node", "event", "type"} + [param extra]
 ## （搜索循环的 `search_stage` / `search_encounter` / `encounter`、猎手的 `hunter`，跟着存档走）。持有方（开场事件、猎手）也走这里
 func set_pending(node: MapNode, def: EventDef, type: StringName, extra: Dictionary = {}) -> void:
+	def = resource_variant(node, def)     # 456
 	pending = {"node": node.id, "event": String(def.id), "type": String(type)}
 	pending.merge(extra)
 	EventRewards.freeze_all(_event_ctx(node), def)     # 事件方案 2026-11-11：池奖励这时就抽好、冻结，预览和结算读同一份
@@ -356,6 +354,8 @@ func pending_event() -> EventDef:
 ## 内容里的或运行时合成的
 func def_by_id(id: StringName) -> EventDef:
 	var def: EventDef = event_defs.get(id, null)
+	if def == null and not extra_defs.has(id) and String(id).contains(RESOURCE_SUFFIX):
+		_resource_def(id)     # 456：资源点拆过选项的那份，读档回来按 id 现合成
 	return def if def != null else extra_defs.get(id, null)
 
 
@@ -441,6 +441,16 @@ func choose(i: int) -> bool:
 		_defeat(&"vitality_depleted")
 		_visited(node)
 		return true
+	# 作者 12-05：原地耗时的那几步里猎手追上来了（搜索点的「搜索」要花倒计时）：先打猎手，这个选项剩下的事（开搜索…）挂起，
+	# 那一场了结、玩家还站在这个点上时由 [method resume_held_option] 接着做
+	if int(pending.get("hunter", -1)) >= 0:
+		held_option = _hold_of(node, type, ctx, fled, search_stage, saved_encounter)
+		return true
+	return _after_option(node, type, ctx, fled, search_stage, saved_encounter)
+
+
+## 选项在耗时之后要做的事（开搜索 / 开店 / 开战 / 照常发生 / 传送……）。[method choose] 直接走，或猎手打完后 [method resume_held_option] 接着走
+func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: bool, search_stage: bool, saved_encounter: Dictionary) -> bool:
 	# 248：逃掉了：和「脱身」同一条路 —— 点用过、没有战利品；搜索遭遇的会话按 slipped 收（收获照交，不弹「被赶跑」）
 	if fled:
 		if current_search != null:
@@ -483,6 +493,7 @@ func choose(i: int) -> bool:
 			set_pending(node, next, type)
 			return true
 	if ctx.open_search:
+		_pick_kind(node, ctx.search_kind)     # 456：这一次搜哪一种
 		_open_search(node, true)
 	elif ctx.open_shop:
 		_open_shop(node)
@@ -519,6 +530,46 @@ func choose(i: int) -> bool:
 		else:
 			travel.apply(intent)     # 没人接就自己走（沙盒 / 测试）
 	return true
+
+
+## 挂起时要记的：之后那段读得到的旗子（只存值，跟着存档走）
+const HELD_FLAGS := ["open_search", "open_shop", "start_battle", "proceed", "revisit", "open_safe", "extract", "jimie_ascend",
+	"open_altar", "open_forge"]
+
+
+func _hold_of(node: MapNode, type: StringName, ctx: EventContext, fled: bool, search_stage: bool, saved_encounter: Dictionary) -> Dictionary:
+	var d := {"node": node.id, "type": String(type), "fled": fled, "search_stage": search_stage,
+		"next_event": String(ctx.next_event), "teleport_to": ctx.teleport_to, "teleport_cost": ctx.teleport_cost}
+	for f in HELD_FLAGS:
+		if bool(ctx.get(f)):
+			d[f] = true
+	if not saved_encounter.is_empty():
+		d["encounter"] = saved_encounter.duplicate(true)
+	return d
+
+
+## 作者 12-05：猎手那一场了结了（打赢、逃掉、击退），玩家还在这个点上：把挂起的那个选项剩下的事做完（比如开搜索屏）。
+## 还有等着选的事件 / 等着开打的一场 / 天平时不接；人被赶走了、这一局结束了就丢掉。返回接没接
+func resume_held_option() -> bool:
+	if held_option.is_empty():
+		return false
+	if not pending.is_empty() or not pending_battle.is_empty() or not pending_ransom.is_empty():
+		return false
+	var held := held_option
+	held_option = {}
+	var nid := int(held.get("node", -1))
+	if over or graph == null or not graph.has_node(nid) or (travel != null and travel.current_id != nid):
+		return false     # 输给驱逐档被赶走了：这个点的事没发生（回来再踩照常）
+	var node := graph.get_node(nid)
+	var ctx := _event_ctx(node)
+	for f in HELD_FLAGS:
+		ctx.set(f, bool(held.get(f, false)))
+	ctx.next_event = StringName(String(held.get("next_event", "")))
+	ctx.teleport_to = int(held.get("teleport_to", -1))
+	ctx.teleport_cost = int(held.get("teleport_cost", 0))
+	var enc: Dictionary = held.get("encounter", {}) if held.get("encounter", {}) is Dictionary else {}
+	return _after_option(node, StringName(String(held.get("type", ""))), ctx, bool(held.get("fled", false)),
+		bool(held.get("search_stage", false)), enc)
 
 
 func _event_ctx(node: MapNode) -> EventContext:
@@ -571,6 +622,7 @@ static func effective_type(node: MapNode) -> StringName:
 ## 节点上的一场：开着 [member pause_before_battle] 就先停下等玩家，否则立刻打。打完（或根本没有敌人）按 [param kind] 收尾
 func _battle_at(node: MapNode, type: StringName, content: Dictionary, kind: String, loss_cost: int = LOSS_DEFAULT) -> void:
 	EnemyKit.stamp_hp(content, enemy_hp_mult * (boss_hp_mult if type == &"core" else 1.0))
+	EnemyKit.stamp_stamina(content, enemy_stamina_mult)     # 454
 	if type == &"core":
 		EnemyKit.stamp_speed(content, boss_speed_mult)     # 360 A6
 	if type == &"core":
@@ -1115,12 +1167,7 @@ func _open_search(node: MapNode, auto: bool = false) -> void:
 		session.extra_searches = hooks.run_context().extra_searches
 		session.search_floor = SearchSession.floor_for(node, rules.search, difficulty_def)     # 127
 		session.produce = node.produce     # 267 B
-		var kind := search_kind_of(node)     # 267 C
-		session.only_tags = kind.get("tags", [])
-		session.other_share = float(kind.get("other_share", 0.0))
-		session.bias_tags = MaterialBias.tags_of(material_bias)     # 342 B3
-		session.bias_mult = MaterialBias.MULT
-		session.bias_extra = MaterialBias.NODE_EXTRA     # 作者 11-28
+		_apply_kind(session, node)     # 267 C
 		# 237：闭包里只拿会话的弱引用 —— 会话自己的信号回调 / encounter_builder 抓着自己就成了环，一局里每个搜索点的会话都放不掉
 		var wr: WeakRef = weakref(session)
 		var sr := rules.search
@@ -1142,6 +1189,7 @@ func _open_search(node: MapNode, auto: bool = false) -> void:
 		return
 	if not session.can_search():
 		return
+	_apply_kind(session, node)     # 456：资源点每次按选的那一种搜
 	session.search()
 	if session.active:
 		search_shown.emit(node, session)
@@ -1153,7 +1201,7 @@ func pause_search() -> bool:
 	var session := current_search
 	if session == null or not session.active:
 		return false
-	if effective_type(session.node) == &"chest" or ChestPlacer.is_elite(session.node):
+	if session.detached or effective_type(session.node) == &"chest" or ChestPlacer.is_elite(session.node):
 		session.leave()     # 154：宝箱只开一次，关屏就是拿完走人（不过「再搜 / 走」）
 		return true
 	var def := _search_event(session.node, session, "done" if session.is_exhausted() else "again")
@@ -1279,6 +1327,34 @@ func open_chest(node: MapNode) -> bool:
 #endregion
 
 
+## 大地之神【发掘】：在 [param node] 当场搜一次 —— 只搜一次、不会遇敌，只出 [param only] 那一系（空 = 普通搜索）。
+## 照常走搜索屏；不算这个点搜过的次数，关屏就是拿完走人（不过「再搜 / 走」）。规则没配、或别的会话开着返回 false
+func open_dig(node: MapNode, only: Array, rng: RandomNumberGenerator) -> SearchSession:
+	if rules == null or rules.search == null or items == null or current_search != null:
+		return null
+	var sr := rules.search.duplicate() as SearchRules
+	sr.max_searches = 1
+	sr.encounter_curve = [0.0] as Array[float]
+	var session := SearchSession.new(node, sr, items, rng, _depth_of(node) if node != null else 0.0)
+	session.detached = true
+	session.searches_done = 0
+	session.only_tags = only.duplicate()
+	session.produce = node.produce if node != null else {}
+	var bless_rng := RandomNumberGenerator.new()
+	bless_rng.seed = hash([rng.seed, "bless_dig"])
+	var base := rules.search
+	session.substitute = func(ids: Array[StringName]) -> Array[StringName]:
+		return hooks.bless_substitute(ids, base.bless_chance, base.bless_chance_active, bless_rng)     # 095：赐福版照换
+	var wr: WeakRef = weakref(session)     # 237：不让会话绑住自己
+	session.ended.connect(func(reason: StringName): _finish_search(node, wr.get_ref() as SearchSession, reason))
+	current_search = session
+	search_opened.emit(node, session)
+	session.search()
+	if session.active:
+		search_shown.emit(node, session)
+	return session
+
+
 ## 商店：开一个会话，玩家买、刷新、走；走了才算用过
 func _open_shop(node: MapNode) -> void:
 	if economy == null or wallet == null or items == null:
@@ -1358,12 +1434,112 @@ func _event(node: MapNode) -> void:
 	event_resolved.emit(node, outcome, detail)
 
 
-## 267 C：材料节点那一种的规则 `{tags, other_share}`（[member NodeRules.search_kinds]）；普通搜索点 / 本章没配 = 空
+## 267 C：材料节点那一种的规则 `{tags, other_share}`（[member NodeRules.search_kinds]）；普通搜索点 / 本章没配 = 空。
+## 456：资源点按这一次选的那一种（[method ResourceNodes.kind_of]）
 func search_kind_of(node: MapNode) -> Dictionary:
-	var kind := String(node.content.get("search_kind", "")) if node != null else ""
+	var kind := ResourceNodes.kind_of(node) if node != null and node.type == &"search" else ""
+	if kind == "" and node != null:
+		kind = String(node.content.get("search_kind", ""))
 	if kind == "" or rules == null:
 		return {}
 	return rules.search_kinds.get(kind, {})
+
+
+## 456：会话按这个点现在的种类设标签（资源点每搜一次前都设一遍：玩家可能换了一种）
+func _apply_kind(session: SearchSession, node: MapNode) -> void:
+	var kind := search_kind_of(node)
+	session.only_tags = kind.get("tags", [])
+	session.other_share = float(kind.get("other_share", 0.0))
+
+
+#region 资源点（456）
+## 合成事件 id 的后缀：`<原事件 id>@res:<种类>,<种类>`
+const RESOURCE_SUFFIX := "@res:"
+
+
+## 资源点上的搜索类事件：把「开搜索」那一项按能搜的种类拆成每种一项（【搜矿脉】【搜林地】…），别的选项照旧。
+## 不是资源点、只有一种、事件里没有开搜索的项 = 原样返回
+func resource_variant(node: MapNode, def: EventDef) -> EventDef:
+	if def == null or String(def.id).contains(RESOURCE_SUFFIX) or not ResourceNodes.is_resource(node):
+		return def
+	var kinds := ResourceNodes.kinds_of(node)
+	if not resource_pick or kinds.size() < 2 or not _has_plain_search(def):
+		return def
+	var id := StringName(String(def.id) + RESOURCE_SUFFIX + ",".join(kinds))
+	var made := def_by_id(id)
+	return made if made != null else def
+
+
+## 这一次搜哪一种：选了的（能搜）照选的；没选、又不让选（倾向没开）= 随机一种（按这个点、第几次搜定，读档重来一样）
+func _pick_kind(node: MapNode, chosen: String) -> void:
+	if not ResourceNodes.is_resource(node):
+		return
+	if chosen != "" and ResourceNodes.offers(node, chosen):
+		node.content[ResourceNodes.PICK] = chosen
+		return
+	var kinds := ResourceNodes.kinds_of(node)
+	if resource_pick or kinds.size() < 2:
+		return
+	var rng := _rng_for(node, "resource_kind:%d" % int(node.content.get("searches", 0)))
+	node.content[ResourceNodes.PICK] = String(kinds[rng.randi_range(0, kinds.size() - 1)])
+
+
+func _has_plain_search(def: EventDef) -> bool:
+	for opt in def.options:
+		for o in (opt as EventOption).outcomes:
+			if o is OpenSearch and (o as OpenSearch).kind == "":
+				return true
+	return false
+
+
+## 按 id 合成并登记进 [member extra_defs]；原事件找不到 = 不合成
+func _resource_def(id: StringName) -> void:
+	var parts := String(id).split(RESOURCE_SUFFIX)
+	var base: EventDef = event_defs.get(StringName(parts[0]), null)
+	if base == null or parts.size() < 2:
+		return
+	var ev := base.duplicate() as EventDef
+	ev.id = id
+	var opts: Array[EventOption] = []
+	for opt in base.options:
+		var o := opt as EventOption
+		var search_at := -1
+		for j in o.outcomes.size():
+			if o.outcomes[j] is OpenSearch and (o.outcomes[j] as OpenSearch).kind == "":
+				search_at = j
+		if search_at < 0:
+			opts.append(o)
+			continue
+		for kind in parts[1].split(",", false):
+			var c := o.duplicate() as EventOption
+			c.outcomes = o.outcomes.duplicate()
+			var pick := OpenSearch.new()
+			pick.kind = kind
+			c.outcomes[search_at] = pick
+			c.label = _kind_label(o.label, "zh", kind)
+			var labels := {}
+			for lang in o.labels:
+				labels[lang] = _kind_label(String(o.labels[lang]), String(lang), kind)
+			c.labels = labels
+			opts.append(c)
+	ev.options = opts
+	extra_defs[id] = ev
+
+
+## 「搜索（倒计时 −N）」→「搜矿脉（倒计时 −N）」：原文括号里的（代价）留着，前面换成【搜 + 种类名】（[param lang] 那种语言）
+static func _kind_label(original: String, lang: String, kind: String) -> String:
+	var key := "search_" + kind
+	var name_row: Variant = UiText.TEXT.get("node.label." + key, null)
+	var kind_name := String(NodeText.KIND_LABELS.get(StringName(key), kind))
+	if name_row is Dictionary:
+		kind_name = String((name_row as Dictionary).get(lang, (name_row as Dictionary).get("zh", kind_name)))
+	var tpl_row: Dictionary = UiText.TEXT["node.search_kind_option"]
+	var tpl := String(tpl_row.get(lang, tpl_row["zh"]))
+	var cut := original.find("（")
+	if cut < 0:
+		cut = original.find(" (")
+	return (tpl % kind_name) + (original.substr(cut) if cut >= 0 else "")
+#endregion
 
 
 ## 现造一个敌人：把这个点当 [param as_type] 看（随机点揭成战斗、搜索点遭遇）
@@ -1376,6 +1552,7 @@ func _enemy_for(node: MapNode, as_type: StringName, rng: RandomNumberGenerator) 
 	var built := EnemyPlacer.place_one(view, pool, enemies, items, _depth_of(node), difficulty, scale_id, rng, exploration(), carry_rule, bag_pool, gear_difficulty)
 	var content: Dictionary = built.get("content", {})
 	EnemyKit.stamp_hp(content, enemy_hp_mult)
+	EnemyKit.stamp_stamina(content, enemy_stamina_mult)     # 454
 	return content
 
 
