@@ -1845,6 +1845,7 @@ static func from_dict(
 	if loot is Dictionary:
 		var lost_loot: Array = []
 		s.pending_loot = GridInventory.from_dict(loot, p_items, Vector2i.ZERO, lost_loot)
+		s.pending_loot.loose_cells = s.pending_loot.requires_bag     # 12-10：老档里的尸体容器也按新规则（空格能放）
 		for inst in lost_loot:
 			s.rehome(inst, s.pending_loot, "pending_loot")
 	var haul = ev.get("search_haul", null)

@@ -375,6 +375,15 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		if Names.of(bd) != "":
 			extra[Names.of(bd)] = {"id": String(id), "text": Glossary.describe_buff(bd), "style": Glossary.status_style(bd)}
 	var pot := "" if wild else canteen_line(def)     # 作者 11-27（71）：食材的「下锅」小节在正文开头
+	# 455：负数用数学减号「−」，不用连字符（说明是作者写的，不动）
+	pot = minus_sign(pot)
+	faith = minus_sign(faith)
+	for i in lines.size():
+		lines[i] = minus_sign(lines[i])
+	for row in fight:
+		for j in (row as Array).size():
+			if (row as Array)[j] is String:
+				(row as Array)[j] = minus_sign(String((row as Array)[j]))
 	var fight_plain := ""
 	for row in fight:
 		fight_plain += String((row as Array)[0]) + " " + String((row as Array)[1]) + "\n"
@@ -524,7 +533,7 @@ static func fight_stats(rule: AbilityRule, stats: StatSet, loaded: Array[Diction
 			var k := (e as ShiftAxis).describe()
 			counts[k] = int(counts.get(k, 0)) + 1
 	var others: Array[String] = []
-	var once: Array[String] = []     # 双持：一轮只出一次的（「每轮还」）
+	var once: Array[String] = []     # 双持：一轮只出一次的（并进「出手时」）
 	for e in rule.effects:
 		var phrase := ""
 		var key: Variant = null
@@ -561,10 +570,12 @@ static func fight_stats(rule: AbilityRule, stats: StatSet, loaded: Array[Diction
 	out["stamina"] = st
 	out["dps"] = dmg / maxf(0.01, period)
 	out["applies"] = applies
+	# 455（作者 2026-12-10）：双持一轮只出一次的不另写「每轮还」—— 每下都有的已在「每次」那格，剩下的本来就是每次出手一次，并进「出手时」
+	for p in once:
+		if not others.has(p):
+			others.append(p)
 	if not others.is_empty():
 		out["lines"].append(UiText.t("tip.f_on_hit") % UiText.t("tip.sep").join(others))
-	if not once.is_empty():
-		out["lines"].append(UiText.t("tip.f_once") % UiText.t("tip.sep").join(once))
 	if not extras.is_empty():
 		out["lines"].append(UiText.t("tip.f_with") % bracketed(extras))
 	return out
@@ -735,7 +746,7 @@ static func weapon_sentence(rule: AbilityRule, stats: StatSet, more_gives: Array
 		counts[phrase] = int(counts.get(phrase, 0)) + 1
 		if not gives.has(phrase):     # 279：双持一次两下，同一句只写一遍
 			gives.append(phrase)
-	# 双持（作者 2026-11-28）：一次出手打几下就写「攻击 N 次，每次造成 X 点」；每下都有的附带跟在「每次」后面，只出一次的另起「每轮还」
+	# 双持（作者 2026-11-28）：一次出手打几下就写「攻击 N 次，每次造成 X 点」；每下都有的附带跟在「每次」后面，只出一次的另起「每次出手」
 	var once: Array[String] = []
 	if strikes >= 2:
 		once.assign(gives.filter(func(g): return int(counts[g]) < strikes))
@@ -766,6 +777,16 @@ static func weapon_sentence(rule: AbilityRule, stats: StatSet, more_gives: Array
 	if not extras.is_empty():
 		line += UiText.t("tip.with") % bracketed(extras)
 	return line
+
+
+static var _minus_re: RegEx = null
+
+
+## 455：正文里的负数「-10%」改成「−10%」；只换紧挨数字、前面不是字母数字和 bbcode 符号的连字符
+static func minus_sign(s: String) -> String:
+	if _minus_re == null:
+		_minus_re = RegEx.create_from_string("(?<![0-9A-Za-z_.=#\\-])-(?=[0-9])")
+	return _minus_re.sub(s, "−", true)
 
 
 ## 双持：一次出手按武器自己的伤害打几下（`@deal_damage` 的个数；法杖轮读那一下不算）

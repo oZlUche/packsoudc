@@ -485,4 +485,6 @@ static func _corpse_on_bags(
 			continue
 		if not board.try_add(ItemInstance.create(def, 0), true):
 			return null     # 摆不下：走自由容器的老路（会加高）
+	# 12-10：摆完再开「空格也能放」—— 掉的东西照旧都摆在包上；之后玩家把包上的东西挪到空格，包就能单独拿走
+	board.loose_cells = true
 	return board
