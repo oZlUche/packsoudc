@@ -63,7 +63,7 @@ func describe() -> String:
 	if not StatAxes.has(axis):
 		return UiText.t("fx.axis_unknown") % axis
 	var key := "fx.axis_opp" if target == Target.OPPONENT else ("fx.axis_both" if target == Target.BOTH else "fx.axis_self")
-	var head := UiText.t(key) % [StatAxes.name_of(axis, delta), absi(delta)]
+	var head := UiText.t(key) % [absi(delta), StatAxes.name_of(axis, delta)]
 	if overflow_to != &"" and StatAxes.has(overflow_to):
 		head += UiText.t("fx.axis_overflow") % [StatAxes.what_of(axis), StatAxes.name_of(overflow_to, 1)]
 	return UiText.t("fx.per_stack") % head if per_stack else head     # 288
