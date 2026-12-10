@@ -60,7 +60,8 @@ static func frame_run_smoke(t: TestCase, root: Window) -> void:
 		_collect_buttons(ed._preview_host, buttons)
 		var labels: Array[String] = []
 		for o in ed._def.options:
-			labels.append((o as EventOption).label)
+			var opt := o as EventOption
+			labels.append(TextTemplate.plain(opt.label, TextTemplate.option_context({"_items": ed._items_db()}, opt)) if opt.label != "" else "（没有字）")
 		t.eq(buttons, labels, "%s 的预览里每个选项一个按钮" % id)
 	t.eq(ed._json.text, ContentExporter.to_json(ContentExporter.dump(ed._def)), "JSON 预览与导出器一致")
 	t.check(ed._placement.text.begins_with("现在挂在："), "写着现在挂在哪")

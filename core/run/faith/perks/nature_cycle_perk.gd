@@ -82,7 +82,7 @@ func compile_into(input: CompileInput, board: GridInventory, run: RunState) -> v
 	var food := lv.god_value(FOOD, "hp")
 	var herb := lv.god_value(HERB, "stamina")
 	if food > 0.0:
-		var fm := StatModifier.make(BattleStats.MAX_HP, StatModifier.Mode.ADD, food * cells_of(board, [&"food", &"ingredient"]))
+		var fm := StatModifier.make(BattleStats.MAX_HP, StatModifier.Mode.ADD, food * food_cells(board, run))
 		input.baseline_mods.append(fm)
 		if fm.amount > 0.0:
 			BattlePassives.card_note(input, lv, FOOD, [fm])
@@ -118,6 +118,17 @@ func compile_into(input: CompileInput, board: GridInventory, run: RunState) -> v
 
 
 ## 棋盘上带这些标签的道具一共几格（包、不参战、休眠的不算；食材、药材这类没有战斗那一面的也算）；[param herbs] 真 = 药材（草药素材）也算
+## 食补数的格子：棋盘上的食材 + 食物（458：装了 [FoodModule] 的局，食物数生效中的饱食，一份按那件的格数）
+static func food_cells(board: GridInventory, run: RunState) -> int:
+	var food := FoodModule.of(run)
+	if food == null:
+		return cells_of(board, [&"food", &"ingredient"])
+	var n := cells_of(board, [&"ingredient"])
+	for d in food.active_defs():
+		n += d.cell_count()
+	return n
+
+
 static func cells_of(board: GridInventory, tags: Array[StringName], herbs: bool = false) -> int:
 	if board == null:
 		return 0

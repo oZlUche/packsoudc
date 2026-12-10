@@ -40,6 +40,10 @@ var frame: NinePatchRect = null
 var nameplate: Nameplate = null
 ## 388：神恩栏（奉神时才有，窗跟着加宽）
 var favor: FavorPanel = null
+## 465 试做：右栏再右边一块人形身体棋盘（头、胸、腹、双臂、双腿）
+var body_board: BodyPanel = null
+## 465：身体棋盘离角色卡那一栏多远
+const BODY_GAP := 24.0
 var card: CharacterCard = null
 ## 局内界面布局方案 §6：查看方式（普通 / 联动 / 侵蚀）。381（作者 21:27）：管的是棋盘，所以贴在棋盘框左上角当三个小页签
 var views: HBoxContainer = null
@@ -108,6 +112,8 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 	_canvas.add_child(card)
 	card.refresh(run)
 	run.board.changed.connect(card.refresh.bind(run))     # 局外 / 一局里的加成跟包无关，但开着窗时便宜地跟一下
+	body_board = BodyPanel.new().setup(font)     # 465 试做
+	_canvas.add_child(body_board)
 	favor = FavorPanel.new()     # 388：奉神时右边加一栏神恩
 	favor.name = "Favor"
 	favor.tip = panel.tip
@@ -217,9 +223,15 @@ func window_size() -> Vector2:
 	var cell := float(_spec["cell"])
 	var drawn: Vector2 = _vec(_spec["board"]) * cell
 	var w := _vec(_spec["window_size"]) + (Vector2(board_slot()) * cell - drawn)
+	w.x += body_width()
 	if favor != null and favor.visible:
 		w.x += FavorPanel.W + FAVOR_GAP
 	return w
+
+
+## 465：身体棋盘那一栏加的窗宽（含间距；没有 = 0）
+func body_width() -> float:
+	return body_board.custom_minimum_size.x + BODY_GAP if body_board != null else 0.0
 
 
 ## 388：神恩栏重算；出现 / 藏起来时窗宽跟着变
@@ -263,6 +275,7 @@ func _layout() -> void:
 	var grow := want - _vec(_spec["window_size"])     # 棋盘比精修稿大多出来的
 	if favor != null and favor.visible:
 		grow.x -= FavorPanel.W + FAVOR_GAP     # 神恩栏加的宽不挪右栏，只挪收起键
+	grow.x -= body_width()     # 465：身体棋盘加的宽也不挪右栏
 	var col: Dictionary = _spec["col"]
 	var col_x := float(col.get("x", 686)) + grow.x
 	var plate: Dictionary = col.get("nameplate", {})
@@ -274,8 +287,13 @@ func _layout() -> void:
 	nameplate.custom_minimum_size = Vector2(want_plate.x / k, 0.0)
 	nameplate.size = Vector2(want_plate.x / k, want_plate.y / k)
 	card.position = Vector2(col_x, float(plate.get("y", 78)) + want_plate.y + CARD_GAP)
+	var right_x := col_x + float(col.get("width", 272))
+	if body_board != null:
+		body_board.position = Vector2(right_x + BODY_GAP, float(plate.get("y", 78)) - 18.0)
+		body_board.size = body_board.custom_minimum_size
+		right_x += body_width()
 	if favor != null:
-		favor.position = Vector2(col_x + float(col.get("width", 272)) + FAVOR_GAP, float(plate.get("y", 78)))
+		favor.position = Vector2(right_x + FAVOR_GAP, float(plate.get("y", 78)))
 		favor.size = Vector2(FavorPanel.W, maxf(favor.custom_minimum_size.y, want.y - favor.position.y - 30.0))
 	if views != null:
 		views.reset_size()
@@ -340,6 +358,7 @@ func divider_v() -> Array[Vector2]:
 	var grow := window_size() - _vec(_spec["window_size"])
 	if favor != null and favor.visible:
 		grow.x -= FavorPanel.W + FAVOR_GAP     # 388：神恩栏加的宽不挪竖线
+	grow.x -= body_width()     # 465
 	var x := float(dv.get("x", 660)) + grow.x
 	return [Vector2(x, float(dv.get("y0", 66))), Vector2(x, float(dv.get("y1", 606)) + grow.y)] as Array[Vector2]
 

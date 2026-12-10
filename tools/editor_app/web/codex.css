@@ -1,0 +1,36 @@
+/* 468：百科编辑器的版面 —— 中间是一张和游戏百科页一样的纸（底色、字体、字号、颜色都从游戏读），直接在上面改 */
+@font-face { font-family: "CodexSerif"; src: url("/res/assets/fonts/serif_regular.otf"); font-weight: 400; }
+@font-face { font-family: "CodexSerif"; src: url("/res/assets/fonts/serif_bold.otf"); font-weight: 700; }
+.canvas { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #e6e3de; }
+.canvas-scroll { flex: 1; overflow: auto; padding: 32px 24px 80px; }
+.paper { width: var(--page-w, 760px); max-width: 100%; margin: 0 auto; background: var(--page-bg, #5c554b); color: var(--page-text, #f1e9d8);
+  border: 1px solid var(--page-edge, #8f8470); border-radius: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.18), 0 2px 6px rgba(0,0,0,.12);
+  padding: 26px var(--page-pad, 40px) 40px; font-family: "CodexSerif", "Noto Serif SC", "Songti SC", "SimSun", serif; }
+.paper input.page-title { width: 100%; height: auto; background: transparent; border: 0; border-bottom: 1px solid rgba(241,233,216,.22); border-radius: 0;
+  color: var(--page-text); font-family: inherit; font-size: 30px; font-weight: 700; padding: 4px 0 12px; margin-bottom: 16px; }
+.paper input.page-title:focus { border-bottom: 1px solid var(--page-link, #ffd776); }
+.paper input.page-title::placeholder { color: rgba(241,233,216,.35); }
+.shots { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.shots:empty { display: none; }
+.shots img { width: 100%; display: block; border-radius: 3px; }
+.body { outline: none; font-size: var(--body-size, 20px); line-height: 1.7; white-space: pre-wrap; word-break: break-word; min-height: 240px; caret-color: var(--page-link); }
+.body { position: relative; }
+.body.is-empty::before { content: attr(data-placeholder); color: rgba(241,233,216,.35); position: absolute; pointer-events: none; }
+.body p { margin: 0; }
+.body h3 { margin: 0; font-size: var(--heading-size, 26px); font-weight: 700; line-height: 1.5; }
+.body [data-h] { font-size: var(--heading-size, 26px); font-weight: 700; }
+.body ul { margin: 0; padding: 0; list-style: none; }
+.body li::before { content: "· "; }
+.body b, .body strong { font-weight: 700; }
+.body i, .body em { font-style: italic; }
+.body figure { margin: 6px 0; position: relative; user-select: none; }
+.body figure img { display: block; max-width: 100%; border-radius: 3px; }
+.body figure .fig-del { position: absolute; top: 8px; right: 8px; display: none; border: 0; border-radius: 4px; background: rgba(0,0,0,.65); color: #fff; font: 13px "Segoe UI", sans-serif; padding: 4px 10px; }
+.body figure:hover .fig-del { display: block; }
+.body figure:hover img { outline: 2px solid var(--page-link); }
+.tok { border-radius: 3px; padding: 0 1px; cursor: default; }
+.tok.link { color: var(--page-link, #ffd776); text-decoration: underline; text-underline-offset: 3px; }
+.tok.item { font-weight: 400; }
+.tok.raw { background: rgba(255,255,255,.12); outline: 1px dashed rgba(255,255,255,.3); padding: 0 4px; }
+.tok:hover { background: rgba(255,255,255,.16); }
+.paper-note { width: var(--page-w, 760px); max-width: 100%; margin: 10px auto 0; color: #7a756d; font-size: 12px; }

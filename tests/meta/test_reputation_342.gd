@@ -165,11 +165,10 @@ static func frame_rep_notices(t: TestCase, root: Window) -> void:
 	var nav := s._tab_btns.get("commissions", null) as Button
 	var dot := nav.get_node_or_null("RedDot") as Control if nav != null else null
 	t.check(dot != null and dot.visible and int(dot.get("count")) == 2, "「委托」导航红点：后勤部队 55 声望两份")
-	var funds := f.meta.funds
 	var g: Control = s.show_gift(&"legion")
 	t.check(g != null and g.name == "GiftNotice" and (g.find_child("Key_0", true, false) as Button) != null, "点【赠礼】：弹窗有【领取】")
-	s.claim_gift(&"legion")
-	t.check(f.meta.funds > funds and Commissions.gifts_due(f.meta, Commissions.faction(&"legion")) == 1, "领一份")
+	var got: Dictionary = s.claim_gift(&"legion")
+	t.check(int(got["items"]) >= 2 and Commissions.gifts_due(f.meta, Commissions.faction(&"legion")) == 1, "领一份（450：后勤部队给锻造材料 %s）" % str(got["got"]))
 	t.check(s.arrival() != null, "还有一份：窗留着")
 	s.claim_gift(&"legion")
 	t.check(s.arrival() == null and not (nav.get_node("RedDot") as Control).visible, "领完关窗，红点灭")

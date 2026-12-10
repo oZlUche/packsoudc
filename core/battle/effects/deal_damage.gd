@@ -205,5 +205,5 @@ func describe() -> String:
 	return line
 
 
-const PERCENT_OF_NAMES := {"max_hp": {"zh": "最大生命", "en": "max Health"}, "current_hp": {"zh": "当前生命", "en": "current Health"},
-	"missing_hp": {"zh": "已损失生命", "en": "missing Health"}}
+const PERCENT_OF_NAMES := {"max_hp": {"zh": "生命上限", "en": "max Health"}, "current_hp": {"zh": "当前生命", "en": "current Health"},
+	"missing_hp": {"zh": "已失去的生命", "en": "missing Health"}}

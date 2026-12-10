@@ -35,6 +35,8 @@ var difficulty_level: int = 0
 
 ## 后果立的旗子，NodeEvents 看着走
 var open_search: bool = false
+## 456：资源点上选了搜哪一种（[OpenSearch] 写）
+var search_kind: String = ""
 var open_shop: bool = false
 var start_battle: bool = false
 var next_event: StringName = &""

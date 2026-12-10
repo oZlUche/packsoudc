@@ -23,6 +23,8 @@ var funds: CoinLabel = null
 var tabs: VBoxContainer = null
 ## 当前页
 var page := 0
+## 作者 2026-12-05：追踪的科技还缺的材料（道具 id → true），货上画追踪标记；持有方在 [method show_stall] 前设
+var tracked: Dictionary = {}
 
 var _defs: Array[ItemDef] = []
 var _price_of: Callable = Callable()
@@ -113,11 +115,13 @@ func _build_page() -> void:
 		view.item_double_clicked.connect(func(_v: ContainerView, _uid: int): if on_buy.is_valid(): on_buy.call(id))
 		view.actions_for = func(_uid: int) -> Array: return actions_for.call(id) if actions_for.is_valid() else []
 		stage.add_child(view)
-		view.idle_tint = false     # 299：货格透明，不铺稀有度淡底
+		view.idle_tint = true     # 作者 2026-12-05：货下面铺稀有度底色（只铺货占的格，格缝照旧不画）
 		BoardFrame.mark(view, stage, CLEAR_SEAMS)     # 格子透明：底图的格子柜就是底（227 守门认它）
 		var price_n: int = _price_of.call(def) if _price_of.is_valid() else 0
 		var price := PriceTag.coins(price_n)
+		price.title = Names.of(def)     # 作者 2026-12-05：价签上写货名
 		price.poor = funds.amount < price_n
+		view.tracked_ids = tracked
 		stage.add_child(price)
 		_views.append(view)
 		_prices.append(price)
@@ -163,6 +167,7 @@ func _place() -> void:
 		view.size = view.get_combined_minimum_size()
 		view.position = Vector2(box.get_center().x - view.size.x * 0.5, box.end.y - view.size.y)
 		var price := _prices[j]
+		price.max_w = floorf(float((lay.get("grid", {}) as Dictionary).get("w", 1020)) / maxf(1.0, float((lay.get("grid", {}) as Dictionary).get("cols", 7))) * k) - 4.0
 		price.position = Vector2(box.get_center().x - price.size.x * 0.5, box.end.y + gap)
 	for p in _prices:
 		stage.move_child(p, -1)     # 价签压在货上（大件不挡价签）

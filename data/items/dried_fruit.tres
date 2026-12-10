@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_p6jwe"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_7033x"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_r55a5"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_ybnd2"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_aaeos"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_oqvcb"]
+
+[sub_resource type="Resource" id="Resource_qv7p5"]
+script = ExtResource("6_oqvcb")
+
+[resource]
+script = ExtResource("5_aaeos")
+id = &"dried_fruit"
+display_name = "果干"
+display_names = {
+"en": "Dried Fruit"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_qv7p5")
+tags = Array[StringName]([&"food", &"nature"])
+material = "herb"
+eat_steps = 6
+eat_axes = {
+"regen_hp": 2
+}

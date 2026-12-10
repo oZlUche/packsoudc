@@ -120,7 +120,7 @@ static func run_stock(t: TestCase) -> void:
 
 
 static func run_buy(t: TestCase) -> void:
-	t.begin("290 · 买：拿上秤 → 左盘 = 售价；点钱袋补差；钱不够补不齐不能成交；成交钱进商人钱袋、东西归你")
+	t.begin("290 · 买：拿上秤 → 左盘 = 售价；457 差价自动补上；钱不够补不齐不能成交；成交钱进商人钱袋、东西归你")
 	var items := _items()
 	var wallet := Wallet.new(100000)
 	var s := _shop(items, wallet)
@@ -131,13 +131,11 @@ static func run_buy(t: TestCase) -> void:
 	t.check(_take(s, ware), "拖进自己的棋盘")
 	t.eq(s.taken.get(ware.uid, -1), price, "左盘记上这件的售价")
 	t.eq(s.left_total(), price, "左盘总价")
-	t.eq(s.status(), {"kind": "short", "n": price}, "牌：还差 N")
-	t.check(not s.can_deal(), "右盘轻：不能成交")
-	t.eq(s.toggle_my_coins(), price, "点自己的钱袋：放上还差的那么多")
+	t.eq(s.my_coins, price, "457：你的钱自动放上右盘，正好补齐")
+	t.eq(s.his_coins, 0, "商人那边是 0")
 	t.eq(s.status()["kind"], "even", "牌：够了")
+	t.eq(s.short_side(), &"", "谁都不缺钱")
 	t.check(s.can_deal(), "能成交")
-	t.eq(s.toggle_my_coins(), 0, "再点一下：收回")
-	s.toggle_my_coins()
 	var log_: Array = []
 	s.dealt.connect(func(got: Array, gave: Array, paid: int, change: int): log_.append([got.size(), gave.size(), paid, change]))
 	t.check(s.deal(), "成交")
@@ -161,14 +159,17 @@ static func run_buy(t: TestCase) -> void:
 			break
 	if pricey != null:
 		_take(sp, pricey)
-		t.eq(sp.toggle_my_coins(), 1, "钱不够：把能放的全放上")
-		t.eq(sp.status()["kind"], "short", "牌仍写还差")
+		t.eq(sp.my_coins, 1, "钱不够：把能放的全放上")
+		t.eq(sp.status(), {"kind": "short", "n": sp.tag_price(pricey) - 1}, "牌仍写还差")
+		t.eq(sp.short_side(), &"mine", "你的钱不够")
 		t.check(not sp.can_deal() and not sp.deal(), "成交不了")
 		t.eq(poor.balance, 1, "一分不动")
+		sp.cancel_table()
+		t.check(sp.table_empty() and sp.my_coins == 0 and sp.short_side() == &"", "拿回去：桌上空了、钱收回")
 
 
 static func run_barter(t: TestCase) -> void:
-	t.begin("290 · 以物易物：给的东西按收购价进右盘；右盘重 = 找你 N，不点商人钱袋就是白送；点了他找钱；付不起写「他只付得起」")
+	t.begin("290 · 以物易物：给的东西按收购价进右盘；457 右盘重 = 商人自动把找的钱放上左盘；他付不起写「他只付得起」、成交不了")
 	var items := _items()
 	var wallet := Wallet.new(0)
 	var s := _shop(items, wallet)
@@ -183,24 +184,25 @@ static func run_barter(t: TestCase) -> void:
 	var d := sell - s.tag_price(ware)
 	if d > 0:
 		t.eq(s.status(), {"kind": "change", "n": d}, "右盘重：牌写找你 N")
+		t.eq(s.his_coins, d, "457：商人自动放上多出来的")
+		t.eq(s.my_coins, 0, "你那边是 0")
 		t.check(s.can_deal(), "右 ≥ 左：能成交")
 		var purse0 := s.purse
-		t.eq(s.toggle_his_coins(), d, "点商人的钱袋：他放上多出来的")
-		t.eq(s.status()["kind"], "even", "牌：够了")
 		t.check(s.deal(), "成交")
 		t.eq(wallet.balance, d, "找的钱进了钱包")
 		t.eq(s.purse, purse0 - d, "商人钱袋少了")
 		t.check(s.is_merchants(mine.uid) and s.home_board.has_item(ware.uid), "两件换了主人")
-	# 白送：不点他的钱袋
+	# 只卖不买：他自动付钱
 	var w2 := Wallet.new(0)
 	var s2 := _shop(items, w2, _node(7))
 	var m2 := _own(s2, items, &"longsword")
 	_give(s2, m2)
 	var purse2 := s2.purse
+	var sell2: int = s2.given[m2.uid]
 	t.eq(s2.status()["kind"], "change", "只卖不买：找你 N")
-	t.check(s2.deal(), "不点钱袋也能成交")
-	t.eq(w2.balance, 0, "不点就是白送")
-	t.eq(s2.purse, purse2, "他一分没出")
+	t.check(s2.deal(), "成交")
+	t.eq(w2.balance, sell2, "钱自动到手")
+	t.eq(s2.purse, purse2 - sell2, "他付了收购价")
 	# 付不起
 	var w3 := Wallet.new(0)
 	var r3 := _rules()
@@ -211,10 +213,11 @@ static func run_barter(t: TestCase) -> void:
 	_give(s3, m3)
 	if s3.given.get(m3.uid, 0) > 1:
 		t.eq(s3.status(), {"kind": "cant_pay", "n": 1}, "他钱袋只有 1：他只付得起 1")
-		t.eq(s3.toggle_his_coins(), 1, "点他的钱袋：只放得出 1")
-		t.check(s3.deal(), "你认了就照样成交")
-		t.eq(w3.balance, 1, "拿到 1")
-		t.eq(s3.purse, 0, "他钱袋空了")
+		t.eq(s3.his_coins, 1, "他袋里的全放上")
+		t.eq(s3.short_side(), &"his", "457：商人的钱不够")
+		t.check(not s3.can_deal() and not s3.deal(), "成交不了")
+		t.eq(w3.balance, 0, "一分不动")
+		t.eq(s3.purse, 1, "他的钱也没动")
 
 
 static func run_leave(t: TestCase) -> void:
@@ -227,7 +230,6 @@ static func run_leave(t: TestCase) -> void:
 	var mine := _own(s, items, &"longsword")
 	_take(s, ware)
 	_give(s, mine)
-	s.toggle_my_coins()
 	var closed: Array = []
 	s.closed.connect(func(): closed.append(1))
 	s.leave()
@@ -288,8 +290,8 @@ static func run_belt(t: TestCase) -> void:
 		return n
 	t.eq(s.toggle_belt(0), "", "放上桌")
 	var price := int(s.belt_offers[0]["price"])
-	t.eq(s.left_total(), price, "价进左盘")
-	s.toggle_my_coins()
+	t.eq(s.goods_left(), price, "价进左盘")
+	t.eq(s.my_coins, price, "457：钱自动放上")
 	t.check(s.deal(), "成交")
 	t.eq(granted, [StringName(String(s.belt_offers[0]["id"]))], "进了腰带")
 	t.eq(wallet.balance, 100000 - price, "付了钱")
@@ -301,11 +303,11 @@ static func run_belt(t: TestCase) -> void:
 	s2.toggle_belt(0)
 	var mine := _own(s2, items, &"knife")
 	t.check(_give(s2, mine), "再给他一件")
-	s2.toggle_my_coins()
-	t.check(s2.my_coins > 0, "点钱袋补了差")
+	var knife_sell: int = s2.given[mine.uid]
+	var purse_before := s2.purse
 	t.check(s2.deal(), "成交")
 	t.check(not s2.belt_sold.has(0) and s2.belt_on.is_empty(), "腰带满了：那格退回、没卖掉")
-	t.eq(w2.balance, 100000, "那格不算钱")
+	t.eq(w2.balance, 100000 + mini(knife_sell, purse_before), "那格不算钱；457：给他的那件照样找钱")
 
 
 static func run_resale(t: TestCase) -> void:

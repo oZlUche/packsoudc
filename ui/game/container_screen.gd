@@ -105,8 +105,9 @@ func open(payload: Dictionary) -> void:
 	_take_btn.set_meta(AudioHub.META_KEY, &"")     # 206：响 loot.take_all（搬走了才响），不叠按钮声
 	_stage.add_child(_take_btn)
 	if _session != null:
+		# 作者 12-10（反复搜索修复）：搜索屏右上角只有【关闭】—— 揭示中、揭示完都回「再搜 / 走」。
+		# v10.57 揭示完换成【收起】（回地图）后，鼠标再也点不到「再搜一次」
 		_close_btn = _corner("btn_close", "×", UiText.t("loot.close_tip"), close_search)
-		_minimize_btn = _corner("btn_minimize", "－", UiText.t("loot.to_map_tip"), to_map)
 	else:
 		_minimize_btn = _corner("btn_minimize", "－", UiText.t("camp.fold") + "\n" + (UiText.t("loot.extract_results") if _boss else UiText.t("loot.leave_rest")), to_map)
 
@@ -120,7 +121,7 @@ func open(payload: Dictionary) -> void:
 	# 084：容器里双击 → 试着放进背包（没空间就到地上）；没亮的不动。
 	# 玩家自己的东西放回容器不会变成「未知」：LootView 把绑定之后才出现的都当亮过
 	_loot.item_double_clicked.connect(func(_v: ContainerView, uid: int): quick_take(uid))
-	_tip_double(_loot, "act.take")     # 230
+	_loot.actions_for = _loot_actions
 	_tip.can_show = func(_v: ContainerView, uid: int) -> bool: return not _loot.is_locked(uid)     # 没亮的不说是什么
 	# 没亮的只能在容器里挪位（换「下一个」是谁），拖出去要等亮了 —— 作者定的。
 	# 只锁容器里没亮的那几件：自己棋盘上的包与道具随便挪（084 修：原来按 is_revealed 判，把玩家自己的东西也卡住了）
@@ -260,14 +261,10 @@ func _layout() -> void:
 		var span := _strip.span_for(slot.x)     # 比位子宽：右沿对齐位子外框右沿，往左伸
 		var x := slot_cells.x if span <= slot.x else slot_cells.x + slot.x + pp - span
 		_strip.position = Vector2(x, want.y - take_mid() - _strip.strip_height() * 0.5 - off.y).floor()
-	# 最右那个位置给关闭；没有关闭（战利品屏）就给最小化。报告 428 第 6 条（作者 12-03）：搜索屏两颗同一时刻只出一颗，都在最右那个位置
-	var right := _close_btn if _close_btn != null and _close_btn.visible else _minimize_btn
+	# 最右那个位置：搜索屏是【关闭】，战利品屏是【收起】（一屏只有一颗）
+	var right := _close_btn if _close_btn != null else _minimize_btn
 	var side := right.custom_minimum_size
 	right.position = Vector2(want.x, 0.0) + CLOSE_AT - side * 0.5 - off
-	if _session != null:
-		var other := _minimize_btn if right == _close_btn else _close_btn
-		if other != null:
-			other.position = right.position
 
 
 func _place_frame(n: NinePatchRect, cells: Vector2, cells_size: Vector2, pad: float) -> void:
@@ -430,8 +427,14 @@ func _on_container_changed() -> void:
 func _refresh() -> void:
 	if _loot != null and _container != null and _loot.inventory != _container:
 		_loot.inventory = _container
-	_sync_corner_buttons()
 	_sync_pickup_fuse()
+
+
+func _loot_actions(uid: int) -> Array:
+	var actions := [ItemActions.make(&"quick", UiText.t("act.take"), func(): _loot.item_double_clicked.emit(_loot, uid))]
+	if _loot.pickup_fuse.has(uid) and HoverTip.open_codex.is_valid():
+		actions.append(ItemActions.make(&"crafting_help", UiText.t("guide.crafting_page"), HoverTip.open_codex.bind("crafting")))
+	return actions
 
 
 ## 报告 428 第 3 条（作者 12-03 选 A）：容器里已经亮出来的、拾取后能和背包棋盘上某件合成的 —— 右上角淡色小锤，悬浮窗写「拾取后可与 X 合成」。
@@ -454,24 +457,17 @@ func _sync_pickup_fuse() -> void:
 					out[it.uid] = UiText.t("fuse.pickup_hint") % Names.of_item(b)
 					break
 	_loot.pickup_fuse = out
+	if out.is_empty():
+		close_guide()
+		return
+	if _inv != null and _inv._fuse_hint_due() and not _drag.is_dragging():
+		var uid := int(out.keys()[0])
+		say_once(&"guide_pickup_fuse", UiText.t("guide.material") % [Names.of_item(_container.get_item(uid)), out[uid]], "crafting")
 
 
 ## 拾取后能合的那几件（uid → 悬浮那一行；测试看）
 func pickup_fuse() -> Dictionary:
 	return _loot.pickup_fuse if _loot != null else {}
-
-
-## 报告 428 第 6 条（作者 12-03 改的方案）：搜索屏还在一件件揭示时只有【结束搜索】（关闭），揭示完换成【收起】（回地图）
-func _sync_corner_buttons() -> void:
-	if _session == null or _close_btn == null or _minimize_btn == null or _loot == null:
-		return
-	var done := search_done()
-	if _close_btn.visible == (not done) and _minimize_btn.visible == done:
-		return
-	_close_btn.visible = not done
-	_minimize_btn.visible = done
-	if _stage != null:
-		_layout()
 
 
 ## 搜索屏这一轮揭示完了（没有在搜的、也没有没亮的）

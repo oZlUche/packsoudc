@@ -91,11 +91,11 @@ static func run_draw_items(t: TestCase) -> void:
 
 
 static func run_session_kind(t: TestCase) -> void:
-	t.begin("267 §2.4 / 283 · 搜索会话拿到产物与种类；342 B3：倾向回来了，存档写着（没选 = 空串），读得回来")
+	t.begin("267 §2.4 / 283 · 搜索会话拿到产物与种类；456：出征倾向删了，存档不再写，老档带着也读得回来")
 	var c := TestSupport.load_content("free_mode")
 	var s := RunState.start(c.chapter, 5, c.items, c.enemies, c.sets)
 	var d := s.to_dict()
-	t.eq(String(d.get("material_bias", "?")), "", "342 B3：没选倾向 = 空串")
+	t.check(not d.has("material_bias"), "456：不再写出征倾向")
 	d["material_bias"] = "magic"
 	t.not_null(RunState.from_dict(JSON.parse_string(JSON.stringify(d)), c.chapter, c.items, c.enemies, c.sets), "老档带着倾向：读得回来")
 	var kind_node: MapNode = null
@@ -108,7 +108,7 @@ static func run_session_kind(t: TestCase) -> void:
 		return
 	s.events._open_search(kind_node)
 	var session := s.events.current_search
-	var kind := String(kind_node.content["search_kind"])
+	var kind := ResourceNodes.kind_of(kind_node)     # 456：资源点按选的那一种（没选 = 第一种）
 	t.eq(session.only_tags, KIND_TAGS[kind], "会话只出 %s 那一类" % kind)
 	t.eq(session.other_share, 0.25, "四分之一从普通池")
 	t.eq(session.produce, kind_node.produce, "带着这一环的产物表")
@@ -126,8 +126,8 @@ static func run_tooltip(t: TestCase) -> void:
 			continue
 		seen[kind] = true
 		var text := NodeTooltip.text_for(s, s.chapter, n_)
-		t.check(text.contains(UiText.t("node.hint.search_" + kind)), "%s：说它出什么（%s）" % [kind, text])
-		t.check(NodeTooltip.produce_line(n_) != "" and not text.contains(NodeTooltip.produce_line(n_)), "%s：不再接环的产物句（复测 v4.77：前后矛盾）" % kind)
+		t.check(text.contains(UiText.t("node.hint.search_resource") % NodeTooltip.kind_names(n_)), "%s：456 资源点说能搜哪几种（%s）" % [kind, text])
+		t.check(NodeTooltip.produce_line(n_) == "" or text.contains(NodeTooltip.produce_line(n_)), "%s：456 种类自己选了，环的产物句接回来" % kind)
 	for id in s.map.node_ids():
 		var plain := s.map.get_node(id)
 		if plain.type == &"search" and not plain.content.has("search_kind") and NodeTooltip.produce_line(plain) != "" and not plain.is_visited():

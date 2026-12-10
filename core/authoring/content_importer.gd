@@ -1081,8 +1081,15 @@ static func import_faction(data: Dictionary, ctx: Context, report: ImportReport)
 	for i in def.gift_pool.size():     # 389 第七节：赠礼一样 = 金币或一种道具
 		var g := def.gift_pool[i]
 		var gid := StringName(String(g.get("item", "")))
-		if int(g.get("funds", 0)) <= 0 and gid == &"":
-			report.error("gift_pool[%d]" % i, "要写 funds 或 item")
+		if Commissions.is_tag_gift(g):     # 450：按标签随机 —— 几种、几件、权重都要是数
+			for key in ["kinds", "count", "weights", "tilt"]:
+				var v: Variant = g.get(key, null)
+				if v != null and not (v is Array and (v as Array).all(func(x: Variant) -> bool: return (x is int or x is float) and float(x) >= 0.0)):
+					report.error("gift_pool[%d].%s" % [i, key], "要写一组非负的数")
+			if not ["rarity", "crop"].has(String(g.get("tier", "rarity"))):
+				report.error("gift_pool[%d].tier" % i, "只认 rarity / crop")
+		elif int(g.get("funds", 0)) <= 0 and gid == &"":
+			report.error("gift_pool[%d]" % i, "要写 funds、item 或 tag")
 		elif gid != &"" and not ctx.items.is_empty() and not ctx.items.has(gid):
 			report.error("gift_pool[%d].item" % i, "找不到道具 '%s'" % gid)
 	for k in def.facilities:
@@ -1886,6 +1893,8 @@ static func import_difficulty(data: Dictionary, ctx: Context, report: ImportRepo
 		report.error("held_floor_percent", "持有物下限在 0～100（-1 = 沿用掉落规则），精英额外稀有度在 0～5（-1 = 沿用）")
 	if def.enemy_hp_percent <= -100 or def.advanced_percent < 0 or def.advanced_percent > 100 or def.advanced_skip_first < 0:
 		report.error("enemy_hp_percent", "生命多几成得大于 -100，强敌份额在 0～100，开头几场不能为负")
+	if def.enemy_stamina_percent <= -100:     # 454
+		report.error("enemy_stamina_percent", "耐力多几成得大于 -100")
 	for key in ["gear_cap_battle", "gear_cap_elite", "elite_extra_items", "enemy_weapon_quality", "boss_hp_percent", "hunter_loss_extra"]:     # 360 第二批
 		if int(def.get(key)) < 0:
 			report.error(key, "进阶只加不减：不能是负数")
@@ -2081,6 +2090,13 @@ static func import_help_page(data: Dictionary, ctx: Context, report: ImportRepor
 		for lang in ["zh", "en"]:
 			if not ResourceLoader.exists(def.shot_paths(lang)[i]) or not def.shot_paths(lang)[i].contains("/%s/" % lang):
 				report.error("shots[%d]" % i, "缺 %s 的截图 %s%s/%s.png（跑 tools/help_shots.gd）" % [lang, HelpPageDef.SHOT_DIR, lang, def.shots[i]])
+	# 467：正文里插的图得在（中文那张必须有，英文没有就用中文的）。看的是文件在不在：编辑器里刚插进来的图还没导入
+	for body_key in ["text"] + Array(def.texts.keys()):
+		var body := def.text if body_key == "text" else String(def.texts[body_key])
+		for img in HelpPageDef.image_names(body):
+			var zh := "%szh/%s.png" % [HelpPageDef.SHOT_DIR, img]
+			if not FileAccess.file_exists(zh):
+				report.error("text" if body_key == "text" else "texts.%s" % body_key, "插图 %s 不在（应放在 %s）" % [img, zh])
 	ctx.register_help_page(def)
 	return def
 
@@ -2096,6 +2112,11 @@ static func validate_help_pages(ctx: Context, report: ImportReport) -> void:
 			var r := def.related[i]
 			if not ctx.help_pages.has(StringName(r)) and not Glossary.TERMS.has(r):
 				report.error("related[%d]" % i, "「%s」既不是百科页 id 也不是词条名" % r)
+		# 467：正文里 `{link:页 id}` 指到的页得在
+		for body in [def.text] + Array(def.texts.values()):
+			for m in TextTemplate.cached_regex(HelpPageDef.LINK_PATTERN).search_all(String(body)):
+				if not ctx.help_pages.has(StringName(m.get_string(1))):
+					report.error("text", "链接指到的页 %s 不存在" % m.get_string(1))
 
 
 ## 猎手（069 / 071）：数全得合理；行动逻辑可空（= 不动）；战败后果不能是空的；指定的敌人池得存在（批量导入时）

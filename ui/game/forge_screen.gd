@@ -151,6 +151,36 @@ func open(payload: Dictionary) -> void:
 		resized.connect(_place)
 	_refresh()
 	_place()
+	_show_coach.call_deferred()
+
+
+## 作者 12-05：第一次进铸炉放一段讲解（看完记进 coach_seen，不再放）；炉熄了不放
+const COACH := &"forge"
+var _coach: CoachOverlay = null
+
+
+func _show_coach() -> void:
+	if not is_inside_tree() or _coach != null or not _forge_open() or not CoachOverlay.due(flow, COACH):
+		return
+	_coach = CoachOverlay.run_on(self, COACH, flow, font, coach_rect)
+	if _coach != null:
+		_coach.closed.connect(func(): _coach = null)
+
+
+func coach() -> CoachOverlay:
+	return _coach
+
+
+## 讲解指的地方（全局坐标）：`slots` 三槽合起来，别的同 [method spot_rect]
+func coach_rect(id: StringName) -> Rect2:
+	var which := String(id)
+	if which == "slots":
+		var r := _slot_hosts[0].get_global_rect()
+		for h in _slot_hosts:
+			r = r.merge(h.get_global_rect())
+		return r
+	var local := spot_rect(which)
+	return Rect2(get_global_transform() * local.position, local.size) if local.has_area() else Rect2()
 
 
 ## 300 §2.4：包里这件双击 / 右键去哪：铸炉第一个空槽（铸炉用过 / 不收这件 = null）

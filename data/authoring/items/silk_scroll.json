@@ -1,0 +1,22 @@
+{
+  "id": "silk_scroll",
+  "display_name": "丝绸画卷",
+  "display_names": {
+    "en": "Silk Scroll"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1111"
+  ],
+  "rarity": 3,
+  "value": 520,
+  "tags": [
+    "valuable",
+    "crafted",
+    "treasure"
+  ],
+  "material": "cloth"
+}

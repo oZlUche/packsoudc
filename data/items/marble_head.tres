@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_f3658"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_wr25t"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_dgd6n"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_35h1k"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_nd2xp"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_fld4p"]
+
+[sub_resource type="Resource" id="Resource_vdrd6"]
+script = ExtResource("6_fld4p")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
+
+[resource]
+script = ExtResource("5_nd2xp")
+id = &"marble_head"
+display_name = "大理石头像"
+display_names = {
+"en": "Marble Head"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_vdrd6")
+rarity = 3
+value = 420
+tags = Array[StringName]([&"valuable", &"crafted", &"treasure"])
+material = "stone"

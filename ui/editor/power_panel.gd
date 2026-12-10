@@ -35,7 +35,15 @@ func _init() -> void:
 
 func show_estimate(b: PowerEstimate.Breakdown) -> void:
 	estimate = b
-	_head.text = "战斗力 %.1f　（默认 %.1f，占 %d 格 + 把手）" % [b.power, b.default_power, b.cells]
+	var t := texts(b)
+	_head.text = t["head"]
+	_body.text = t["body"]
+	_rec.text = t["rec"]
+	_adopt.disabled = not bool(t["can_adopt"])
+
+
+## 面板上的几段字（468：独立程序版的道具编辑器也用这一份）：head 总分、body 逐项（BBCode）、rec 推荐、can_adopt 能不能「采用」
+static func texts(b: PowerEstimate.Breakdown) -> Dictionary:
 	var lines: Array[String] = []
 	lines.append("基础（直接伤害）%s　%.1f 次/秒%s" % [_signed(b.base), b.hz, "　耐力只撑得住 %d%%" % roundi(b.sustain * 100.0) if b.sustain < 0.999 else ""])
 	if b.defense != 0.0:
@@ -53,13 +61,13 @@ func show_estimate(b: PowerEstimate.Breakdown) -> void:
 			tip, int(r["index"]) + 1, what, _signed(float(r["value"])), UiPalette.DIM.to_html(false), "，".join(parts), tip])
 	lines.append("负重 %d：× %.2f" % [b.weight, b.weight_factor])
 	lines.append("预算比 %.2f（战斗力 ÷ 默认）" % b.ratio)
-	_body.text = "\n".join(lines)
-	if b.rarity >= 0:
-		_rec.text = "推荐：%s　价值 %d" % [ItemTooltip.rarity_name(b.rarity), b.value]
-		_adopt.disabled = false
-	else:
-		_rec.text = "不是武器或护具：只看分数"
-		_adopt.disabled = true
+	var adopt := b.rarity >= 0
+	return {
+		"head": "战斗力 %.1f　（默认 %.1f，占 %d 格 + 把手）" % [b.power, b.default_power, b.cells],
+		"body": "\n".join(lines),
+		"rec": "推荐：%s　价值 %d" % [ItemTooltip.rarity_name(b.rarity), b.value] if adopt else "不是武器或护具：只看分数",
+		"can_adopt": adopt, "rarity": b.rarity, "value": b.value,
+	}
 
 
 ## 正绿负红的一个数

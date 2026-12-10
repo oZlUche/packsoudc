@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_ggmkn"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_dq6tr"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_0kqe3"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_4ct7r"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_wpt1n"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_vabdc"]
+
+[sub_resource type="Resource" id="Resource_3btv1"]
+script = ExtResource("6_vabdc")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("5_wpt1n")
+id = &"golden_horse"
+display_name = "金马像"
+display_names = {
+"en": "Golden Horse"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_3btv1")
+rarity = 4
+value = 1050
+tags = Array[StringName]([&"valuable", &"crafted", &"treasure"])
+material = "metal"

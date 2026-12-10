@@ -13,7 +13,7 @@ extends RefCounted
 ## 字段名 → 中文。`类名.字段` 优先（同名字段在别的类里意思不同时用）
 const LABELS := {
 	"id": "id", "display_name": "名字", "display_names": "别的语言的名字", "description": "说明", "descriptions": "别的语言的说明",
-	"title": "标题", "titles": "别的语言的标题", "text": "正文", "texts": "别的语言的正文", "label": "选项文字", "labels": "别的语言的选项文字",
+	"title": "标题", "titles": "别的语言的标题", "text": "正文", "texts": "别的语言的正文", "label": "选项文字", "labels": "别的语言的选项文字", "hint_when_hidden": "没过时说一句", "hints_when_hidden": "没过时说一句（别的语言）",
 	"image": "配图", "tags": "标签", "tag": "标签", "order": "先后", "hidden": "隐藏", "note": "备注", "tip": "弹词条", "internal": "内部标签", "icon": "图标", "category": "大类", "has_blurb": "有专属解说", "blurb": "解说", "blurbs": "解说（别的语言）",
 	"amount": "数量", "value": "数值", "count": "件数", "percent": "百分比", "flat": "固定值", "mult": "倍率", "StatModifier.mode": "乘算 / 加算", "StatBonus.mode": "乘算 / 加算",
 	"chance": "概率", "seconds": "秒", "step_seconds": "单次冷却（秒）", "steps": "步数", "min_steps": "最少步数", "max_steps": "最多步数", "min_value": "最少", "flag": "旗标",
@@ -68,7 +68,7 @@ const LABELS := {
 	# 规则表
 	"random_weights": "随机点权重", "event_weights": "事件权重", "events_by_type": "各类点的事件表", "event_restore": "事件回体力", "event_item_rarity_cap": "事件道具稀有度上限",
 	"loss_cost": "战败代价", "rest_restore": "休息回体力", "search": "搜索", "reveal_seconds": "揭示秒数", "items_per_search": "每次搜几件", "max_searches": "最多搜几次",
-	"boss_extracts": "打完核心直接撤离", "fail_vitality": "失败扣体力", "fail_buff": "失败背的 buff", "boss_rarity": "核心保底稀有度", "elite_rarity": "精英宝箱稀有度", "elite_random_items": "精英宝箱随机几件", "elite_include_treasure": "精英宝箱能出珍宝", "held_floor_percent": "持有物最低掉落占比（百分数）", "gear_cap_battle": "普通战配装上限抬几档", "gear_cap_elite": "精英战配装上限抬几档", "elite_extra_items": "精英多带几件", "allow_true_damage": "低档敌人也拿真实伤害武器", "enemy_weapon_quality": "敌人武器品质", "rest_keep_percent": "休息点留几成（百分数）", "no_paid_extract": "不设付费撤离点", "boss_hp_percent": "首领生命多几成（百分数）", "boss_speed_percent": "首领加速（百分数）", "hunter_loss_extra": "输给猎手多扣体力", "boss_upgrades": "首领强化版", "guard_core": "守卫核心", "enemy_hp_percent": "敌人生命多几成（百分数）", "difficulty_mults": "各档难度系数", "advanced_percent": "换成强敌的份额（百分数）", "advanced_skip_first": "开头几场不换", "hunter_hp_percent": "猎手生命多几成（百分数）", "hunter_damage_percent": "猎手攻击多几成（百分数）", "faith_threshold_percent": "信仰门槛多几成（百分数）", "countdown_percent": "倒计时多扣几成（百分数）", "hunter_chase_percent": "猎手追击加速（百分数）", "hunter_chase_window": "追击安全窗口（步）", "guarantee_pool": "保底从这些里挑", "bounty_weights": "科技额外奖励（稀有度权重）", "bounty_materials": "额外奖励收的素材", "shop_refresh_price": "商店刷新价", "base_chance": "基础概率", "treasure_chance": "珍宝概率", "min_drops": "至少掉几件",
+	"boss_extracts": "打完核心直接撤离", "fail_vitality": "失败扣体力", "fail_buff": "失败背的 buff", "boss_rarity": "核心保底稀有度", "elite_rarity": "精英宝箱稀有度", "elite_random_items": "精英宝箱随机几件", "elite_include_treasure": "精英宝箱能出珍宝", "held_floor_percent": "持有物最低掉落占比（百分数）", "gear_cap_battle": "普通战配装上限抬几档", "gear_cap_elite": "精英战配装上限抬几档", "elite_extra_items": "精英多带几件", "allow_true_damage": "低档敌人也拿真实伤害武器", "enemy_weapon_quality": "敌人武器品质", "rest_keep_percent": "休息点留几成（百分数）", "no_paid_extract": "不设付费撤离点", "boss_hp_percent": "首领生命多几成（百分数）", "boss_speed_percent": "首领加速（百分数）", "hunter_loss_extra": "输给猎手多扣体力", "boss_upgrades": "首领强化版", "guard_core": "守卫核心", "enemy_hp_percent": "敌人生命多几成（百分数）", "enemy_stamina_percent": "敌人耐力多几成（百分数）", "difficulty_mults": "各档难度系数", "advanced_percent": "换成强敌的份额（百分数）", "advanced_skip_first": "开头几场不换", "hunter_hp_percent": "猎手生命多几成（百分数）", "hunter_damage_percent": "猎手攻击多几成（百分数）", "faith_threshold_percent": "信仰门槛多几成（百分数）", "countdown_percent": "倒计时多扣几成（百分数）", "hunter_chase_percent": "猎手追击加速（百分数）", "hunter_chase_window": "追击安全窗口（步）", "guarantee_pool": "保底从这些里挑", "bounty_weights": "科技额外奖励（稀有度权重）", "bounty_materials": "额外奖励收的素材", "shop_refresh_price": "商店刷新价", "base_chance": "基础概率", "treasure_chance": "珍宝概率", "min_drops": "至少掉几件",
 	"bags_always_drop": "包必掉", "rarity_weights": "稀有度权重", "shop_stock": "商店货量", "shop_purse_base": "商人钱袋", "shop_purse_depth": "商人钱袋随深度", "shop_sell_ratio": "出售折价", "shop_price_mult": "商店价格倍率", "times": "次数",
 	"extract_fee": "撤离费", "reward_base": "打赢基础进账", "warehouse_size": "仓库大小", "first_kit": "第一套",
 	# 角色 / 敌人 / 猎手 / 信仰
@@ -117,7 +117,7 @@ const TYPE_LABELS := {
 	# 093 信仰流派
 	"damage": "造成 / 受到伤害", "vitality_lost": "失去体力", "item_cycle": "道具成功循环", "heal": "战斗内回血", "item_triggered": "触发某类道具", "enter_node": "进入空白节点",
 	"item_acquired": "获得道具", "distinct_items_fired": "不同名字的道具出手", "first_place": "每局首次置入一种道具",
-	"faith_active": "激活了信仰", "rest_part_unused": "休息点这一份没用过", "open_altar": "打开神坛", "open_forge": "打开铸炉", "forge_unused": "铸炉没用过", "next_event_random": "随机接一个事件", "revisit_later": "先回地图（回来再弹）", "jimie_ready": "寂灭的献祭备齐了", "jimie_sacrifice": "献祭换寂灭", "jimie_ascend": "结算回基地", "vitality_not_full": "体力没满", "recipe_ready": "凑得齐配方原料", "recipe": "局内配方", "give_pool_item": "从奖励池给", "takeable": "只算拿得走的", "family": "赐福版也算", "reward_key": "按哪份奖励定价", "reward_price_mult": "定价倍率", "deep_mult": "最深处倍率", "hard_mult": "每档难度倍率", "min_depth": "最浅深度", "level_rarity_gain": "每档难度偏高稀有度", "level_depth_relax": "每档难度放宽最浅深度", "event_max_per_map": "每张图最多几处", "chapter_events": "本章另加的事件", "low_hp_empower": "低血增伤", "prime_next_hit": "下一下加伤", "fire_enchant": "火焰附魔",
+	"faith_active": "激活了信仰", "rest_part_unused": "休息点这一份没用过", "ammo_to_refill": "包里有没满的箭", "refill_ammo": "削箭补回一部分", "open_altar": "打开神坛", "open_forge": "打开铸炉", "forge_unused": "铸炉没用过", "next_event_random": "随机接一个事件", "revisit_later": "先回地图（回来再弹）", "jimie_ready": "寂灭的献祭备齐了", "jimie_sacrifice": "献祭换寂灭", "jimie_ascend": "结算回基地", "vitality_not_full": "体力没满", "recipe_ready": "凑得齐配方原料", "recipe": "局内配方", "give_pool_item": "从奖励池给", "takeable": "只算拿得走的", "family": "赐福版也算", "reward_key": "按哪份奖励定价", "reward_price_mult": "定价倍率", "deep_mult": "最深处倍率", "hard_mult": "每档难度倍率", "min_depth": "最浅深度", "level_rarity_gain": "每档难度偏高稀有度", "level_depth_relax": "每档难度放宽最浅深度", "event_max_per_map": "每张图最多几处", "chapter_events": "本章另加的事件", "low_hp_empower": "低血增伤", "prime_next_hit": "下一下加伤", "fire_enchant": "火焰附魔",
 	"stat_mod": "属性修饰（信仰级）", "enchant_weapons": "武器火焰附魔", "food_armor": "按食物给护甲", "food_double": "食物效果翻倍",
 	"altar_sacrifice_hp": "神坛：献祭生命上限", "altar_pray_fire": "神坛：祈祷火焰", "altar_food_vitality": "献祭食物回体力", "altar_train_board": "神坛：锻炼（棋盘 +1 行）",
 	"altar_reshape_node": "神坛：改造此点", "smite": "秒杀（耗体力）", "extra_drop_by_node": "按点类型必掉额外一件", "gift_on_enter": "踩上点给对应道具", "overtime_regen": "加时阶段回春", "on_axis_at_least": "标准轴到 N 层时", "shift_axis": "改标准轴层数", "axis_boost": "开战带几层标准轴", "undying": "血归零后坚持几秒", "altar_bless": "神坛：祈求赐福", "bless_item": "赐福一件", "mechanic": "战斗机制真发生了几次", "skill_momentum": "技巧：巧劲", "hunt_dismantle": "狩猎：拆解", "earth_heaven": "大地：天地", "brute_rage": "蛮神：怒气", "sun_cycle": "日神：烈日", "nature_regrowth": "自然：生息", "nature_cycle": "自然：枯萎与新生",
@@ -149,6 +149,15 @@ const ENUM_LABELS := {
 	"kind": "类别", "element": "属性", "source": "本源", "affiliation": "归属", "internal": "内部",     # 171 / 250：标签大类
 	"metal": "金属", "wood": "木", "leather": "皮革", "cloth": "织物", "bone": "骨", "stone": "石", "gem": "晶体", "clay": "陶", "flesh": "血肉", "herb": "草药",     # 250：材质
 	"blade": "刀剑", "hammer": "斧锤", "bow": "弓", "staff": "法杖", "shield": "盾", "armor": "护甲",     # 251 补充一：铁匠铺配方的大类
+	# 468：独立道具编辑器里还显示成英文字段名的
+	"bag_wear_free": "里面晶石不耗耐久", "bag_value_mult": "包内卖价倍率", "bag_weight_mult": "包内负重倍率",
+	"eat_trait": "器官特性", "eat_steps": "吃下后持续步数", "eat_axes": "吃下后带的轴层数",
+	"wild": "魔兽持有时的战斗", "wild_applies": "魔兽持有时打中后施加", "enchant": "预置附魔",
+	"free_when_loaded": "装着东西时不付消耗", "grant_filter_all": "只给（全要带上的标签）", "load_cells": "装载格", "load_filter": "能装上来的",
+	"power_mult": "威力系数", "penetration": "穿透（跳过护甲）", "hp_percent": "生命百分比", "source_uids": "来源实例（制作内容用不上）", "broken_into": "归零换成",
+	"BuffDef.system": "系统效果（不可解除）", "ChargeCost.n": "次数", "ExtraRolls.rolls": "多抽几次", "FaithBonus.notes": "补充一句", "GodCard.values": "数值表",
+	"EnchantDef.rate": "时机稀有度", "EnchantDef.tier": "效果稀有度", "EnchantDef.magnitude": "数值", "ModifyDamage.cancel": "完全取消这一次",
+	"OnAxisAtLeast.layer": "谁身上", "ScoutRange.range": "范围", "ShiftAxis.delta": "层数（带符号）",
 }
 
 ## 类名 → 中文
@@ -164,6 +173,7 @@ const CLASS_LABELS := {
 	"ChestRules": "宝箱规则", "ChestSkinDef": "宝箱皮肤",     # 154
 	"BeltSkillDef": "随身技能", "BeltStock": "随身那一排的一种",     # 160 补一
 	"FixedItem": "随身之物",     # 255
+	"ElementApply": "施加元素", "EnchantDef": "附魔",     # 468
 }
 
 ## 脚本路径 → {字段名 → 说明}；"" 键 = 类的说明

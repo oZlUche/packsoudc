@@ -1,0 +1,17 @@
+{
+  "id": "candied_fruit",
+  "display_name": "蜜饯",
+  "display_names": {
+    "en": "Candied Fruit"
+  },
+  "inputs": [
+    "wild_berry",
+    "honey_jar"
+  ],
+  "output": "candied_fruit",
+  "adjacent": true,
+  "note": "蜂蜜罐拖到野莓上：腌成蜜饯。",
+  "notes": {
+    "en": "Drop the Honey Jar onto the Wild Berries: they candy into Candied Fruit."
+  }
+}

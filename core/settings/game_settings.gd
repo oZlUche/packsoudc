@@ -59,8 +59,12 @@ var music_volume: float = 0.6
 ## 258（作者 2026-10-27 定）：界面字号三档 small / medium / large（×1.0 / 1.125 / 1.25，主菜单不跟）；默认中，老设置文件没这项也按中。
 ## 设置层只存认得的档名，倍率怎么套是界面的事（`UiTheme.set_text_size`）
 var text_size: StringName = &"medium"
-## 260 补充六（作者 2026-10-29 16:11）：家页军功碑碑额的写法 —— true 罗马数字（默认）、false 阿拉伯数字带 K / M / B；点碑额切换
-var stele_roman: bool = true
+## 260 补充六（作者 2026-10-29 16:11）：家页军功碑碑额的写法 —— true 罗马数字、false 阿拉伯数字带 K / M / B；点碑额切换。
+## 作者 2026-12-05：默认改成阿拉伯数字。老设置文件每次存盘都写了 stele_roman，分不清是不是玩家自己点的，
+## 所以只在 [member stele_numeral_picked]（点过碑额）为真时才读它，否则一律按默认
+var stele_roman: bool = false
+## 作者 2026-12-05：玩家点过碑额换过写法没有（点过之后照玩家选的记住）
+var stele_numeral_picked: bool = false
 ## 272（作者 2026-11-04）：战斗屏的战记栏开着没有（默认开；控制条上的「战记」键收合，下一场照这个）
 var battle_log_open: bool = true
 ## 局内界面布局方案 §4.1：日晷上一直刻着剩余数（默认关 = 剩得少时才刻，平时停上去看悬浮窗）
@@ -78,7 +82,7 @@ var damage_meter_open: bool = true
 var damage_meter_pos: Vector2 = Vector2(-1, -1)
 
 ## 读回来只转成布尔的开关（字段名 = 文件里的键；文件里没有 = 字段的默认值）
-const BOOLS: Array[String] = ["loot_auto_close", "node_tooltips_preview", "unlock_all", "reveal_names", "battle_trace", "debug_mode", "faith_pace_shown", "ui_fades", "stele_roman", "battle_log_open", "dial_number_always", "legend_open", "leave_ground_warn", "status_open", "commissions_open", "damage_meter_open"]
+const BOOLS: Array[String] = ["loot_auto_close", "node_tooltips_preview", "unlock_all", "reveal_names", "battle_trace", "debug_mode", "faith_pace_shown", "ui_fades", "stele_roman", "stele_numeral_picked", "battle_log_open", "dial_number_always", "legend_open", "leave_ground_warn", "status_open", "commissions_open", "damage_meter_open"]
 const TEXT_SIZES: Array[StringName] = [&"small", &"medium", &"large"]
 
 ## 172：认得的窗口模式；全屏 = 无边框铺满桌面（待定 4 A）
@@ -125,6 +129,7 @@ func to_dict() -> Dictionary:
 		"music_volume": music_volume,
 		"text_size": String(text_size),
 		"stele_roman": stele_roman,
+		"stele_numeral_picked": stele_numeral_picked,
 		"battle_log_open": battle_log_open,
 		"dial_number_always": dial_number_always,
 		"legend_open": legend_open,
@@ -142,6 +147,8 @@ static func from_dict(d: Dictionary) -> GameSettings:
 		return s
 	for k in BOOLS:
 		s.set(k, bool(d.get(k, s.get(k))))
+	if not s.stele_numeral_picked:
+		s.stele_roman = false     # 作者 12-05：没点过碑额的老文件，按新默认（阿拉伯）
 	var lang := String(d.get("language", "zh"))
 	s.language = lang if UiText.LANGS.has(lang) else "zh"
 	s.save_slot = clampi(int(d.get("save_slot", 1)), 1, SaveSlots.COUNT)

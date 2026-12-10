@@ -24,5 +24,6 @@
       "regen_stamina": 13,
       "max_hp": 20
     }
-  }
+  },
+  "eat_steps": 12
 }

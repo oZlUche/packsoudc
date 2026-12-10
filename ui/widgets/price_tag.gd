@@ -15,6 +15,10 @@ const RIGHT := 12.0
 const FONT_SIZE := 14
 const STAMP := 56.0
 const INK := Color("2a1d0c")
+const TITLE_FONT := 13
+const TITLE_MIN := 10
+## 货名那一行多高
+const TITLE_H := 18.0
 
 var text := "":
 	set(v):
@@ -31,6 +35,18 @@ var coin := -1:
 var suffix := "":
 	set(v):
 		suffix = v
+		_fit()
+		queue_redraw()
+## 集市（作者 2026-12-05）：签身上头一行写货名，价钱在下一行；空 = 只写价钱
+var title := "":
+	set(v):
+		title = v
+		_fit()
+		queue_redraw()
+## 价签最宽多少（0 = 不限）：货名太长按这个缩字号（最小 [constant TITLE_MIN]）
+var max_w := 0.0:
+	set(v):
+		max_w = v
 		_fit()
 		queue_redraw()
 ## 卖掉了：盖已售戳
@@ -71,8 +87,29 @@ func _fit() -> void:
 	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	if coin >= 0:
 		w = _coin_side() + CoinLabel.GAP + f.get_string_size("%d" % coin + suffix, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	custom_minimum_size = Vector2(ceilf(w + LEFT + RIGHT), HEIGHT)
+	var h := HEIGHT
+	var tw := 0.0
+	if title != "":
+		tw = _title_w(_title_size())
+		h += TITLE_H
+		if max_w > 0.0:
+			tw = minf(tw, max_w - LEFT - RIGHT)     # 缩到最小还长：签不再加宽，字压在签里
+	custom_minimum_size = Vector2(ceilf(maxf(w, tw) + LEFT + RIGHT), h)
 	size = custom_minimum_size
+
+
+func _title_w(fs: int) -> float:
+	return UiPalette.cjk_font().get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+
+
+## 货名的字号：放得下用 [constant TITLE_FONT]，放不下往小缩到 [constant TITLE_MIN]
+func _title_size() -> int:
+	var fs := UiTheme.sz(TITLE_FONT)
+	if max_w <= 0.0:
+		return fs
+	while fs > TITLE_MIN and _title_w(fs) > max_w - LEFT - RIGHT:
+		fs -= 1
+	return fs
 
 
 ## 戳的矩形（价签坐标）
@@ -88,7 +125,14 @@ func _draw() -> void:
 	if box != null:
 		draw_style_box(box, Rect2(Vector2.ZERO, size))
 	var f := UiPalette.cjk_font_bold()
-	var mid := BODY_TOP + (size.y - BODY_TOP) * 0.5
+	var top := BODY_TOP
+	if title != "":
+		var ts := _title_size()
+		var tf := UiPalette.cjk_font()
+		var ty := BODY_TOP + 4.0 + (TITLE_H + tf.get_ascent(ts) - tf.get_descent(ts)) * 0.5
+		draw_string(tf, Vector2(LEFT, ty), title, HORIZONTAL_ALIGNMENT_CENTER, size.x - LEFT - RIGHT, ts, INK)
+		top += TITLE_H
+	var mid := top + (size.y - top) * 0.5
 	var y := mid + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5
 	if coin >= 0:
 		var side := _coin_side()

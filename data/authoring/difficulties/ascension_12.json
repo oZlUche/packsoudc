@@ -117,5 +117,7 @@
       }
     }
   },
+  "enemy_hp_percent": 120,
+  "enemy_stamina_percent": 120,
   "countdown_percent": 10
 }

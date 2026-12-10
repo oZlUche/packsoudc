@@ -14,8 +14,8 @@ static func run_six_items(t: TestCase) -> void:
 	t.begin("142 · 六件流血 / 中毒道具：谁施加、施加给谁、几层、方向、条件都写出来")
 	var c := TestSupport.load_content()
 	var want := {
-		&"bloodhound_sigil": "[你给对手施加流血时] 强攻 1 层",
-		&"bloodlust_bracer": "[你给对手施加流血时] 加速 1 层",
+		&"bloodhound_sigil": "[你给对手施加流血时] 获得 1 层【强攻】",
+		&"bloodlust_bracer": "[你给对手施加流血时] 获得 1 层【加速】",
 		&"festering_blade": "[每 1.4 秒] 造成物理伤害，并施加 1 层流血",
 		&"bloodletter": "[每 1.1 秒] 造成物理伤害，并施加 1 层流血 / [出手时] 若对手流血至少 6 层，对手每层流血造成 4 点物理伤害",
 		&"wound_salt": "[造成物理伤害前] 若对手有流血，伤害 +20%",
@@ -40,7 +40,7 @@ static func run_triggers_from_fields(t: TestCase) -> void:
 	t.eq(a.describe(), "对手被施加中毒时", "对手身上、不认施加者")
 	var r := OnStatusRemoved.new()
 	r.buff_id = &"bleed"
-	t.eq(r.describe(), "你的流血掉光时", "掉光：默认自己")
+	t.eq(r.describe(), "你的流血层数归零时", "层数归零：默认自己")
 	var s := OnStacksAtLeast.new()
 	s.buff_id = &"bleed"
 	s.stacks = 4
@@ -62,7 +62,7 @@ static func run_triggers_from_fields(t: TestCase) -> void:
 	t.eq(low.describe(), "你的生命低于 30% 时", "资源低于")
 	low.full = true
 	low.direction = OnResourceBelow.Direction.ABOVE
-	t.eq(low.describe(), "你的生命回满时", "回满")
+	t.eq(low.describe(), "你的生命达到上限时", "达到上限")
 	var f := OnItemFired.new()
 	t.eq(f.describe(), "你的其他道具出手时", "出手：默认自己这边的其他道具")
 	f.same_side = false

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_r1nn8"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_0arqd"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_ppaxx"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_qki1c"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_scskq"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_fgv3o"]
+
+[sub_resource type="Resource" id="Resource_k1ru5"]
+script = ExtResource("6_fgv3o")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("5_scskq")
+id = &"silver_mask"
+display_name = "银面具"
+display_names = {
+"en": "Silver Mask"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_k1ru5")
+rarity = 3
+value = 580
+tags = Array[StringName]([&"valuable", &"crafted", &"treasure"])
+material = "metal"

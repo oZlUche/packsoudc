@@ -433,3 +433,84 @@ static func _value_summary(t: ForgeTable, def: ItemDef, out: Array[String]) -> v
 	out.append(UiText.t("forge.sum_mults") % [TextTemplate.num(m), TextTemplate.num(p)])
 	out.append(UiText.t("forge.sum_total") % TextTemplate.num(size * m * p))
 #endregion
+
+
+#region 百科对照表（作者 12-05「也要列表」）
+## 「铸炉」百科页正文下面的三张对照表：每个槽按材质 / 用途 / 稀有度各一组，一行一条「名字：查到什么」。
+## 全按表算，改 data/authoring/forge 跟着变；表缺了返回空
+static func codex_lines() -> Array[String]:
+	var out: Array[String] = []
+	for slot in ForgeTable.SLOTS:
+		var t := table(slot)
+		if t == null:
+			continue
+		out.append("")
+		out.append(UiText.t("forge.codex_slot") % slot_name(slot))
+		for col in ["material", "purpose", "rarity"]:
+			var rows: Array[String] = []
+			for e in t.get(col) as Array[ForgeEntry]:
+				if col == "rarity" and e != null and e.key == ForgeTable.DEFAULT:     # 稀有度只有 0..5，兜底行不给人看
+					continue
+				var said := _codex_cell(slot, col, e)
+				if said != "":
+					rows.append(UiText.t("forge.codex_row") % [_codex_key(col, e.key), said])
+			if not rows.is_empty():
+				out.append(UiText.t("forge.codex_col_" + col))
+				out.append_array(rows)
+	return out
+
+
+## 一行的名字：材质（本源三行是标签）、用途标签、稀有度；default = 「其它」
+static func _codex_key(col: String, key: StringName) -> String:
+	if key == ForgeTable.DEFAULT:
+		return UiText.t("forge.codex_default")
+	if col == "rarity":
+		return UiText.t("tip.rarity_%s" % key)
+	var n := ItemMaterials.name_of(key)
+	return n if n != "" else TagRegistry.name_of(key)
+
+
+static func _codex_cell(slot: StringName, col: String, e: ForgeEntry) -> String:
+	if e == null:
+		return ""
+	match [String(slot), col]:
+		["timing", "material"]:
+			if e.trigger == null:
+				return ""
+			var s := Glossary.trigger_text(_timing_rule(e, null, null).trigger)
+			return s + (UiText.t("forge.codex_fixed") if e.fixed_cadence != null else "")
+		["timing", "purpose"]:
+			var d := String(e.trigger_props.get("direction", ""))
+			var way := {"DEALT": UiText.t("forge.dir_dealt"), "TAKEN": UiText.t("forge.dir_taken")}.get(d, UiText.t("forge.codex_any")) as String
+			return UiText.t("forge.codex_dir") % [way, TextTemplate.num(e.cadence_mult)]
+		["timing", "rarity"]:
+			if e.cadence is CooldownCadence:
+				return UiText.t("forge.cooldown") % TextTemplate.num((e.cadence as CooldownCadence).seconds)
+			return UiText.t("forge.every_time") if e.cadence != null else ""
+		["effect", "material"]:
+			var parts: Array[String] = []
+			for guard in [false, true]:
+				if _stance_effect(e, guard, 0) == null:
+					continue
+				var ench := {"effect": String(e.key), "magnitude": maxi(1, roundi(_base(e, guard)))}
+				var main := _stance_effect(e, guard, 0).duplicate(true) as CombatEffect
+				_shape_effect(main, e, null, ench, guard)
+				var pre := Names.pick(e.guard_prefixes, e.guard_prefix) if guard else Names.pick(e.prefixes, e.prefix)
+				parts.append(UiText.t("forge.codex_stance") % [UiText.t("forge.codex_guard" if guard else "forge.codex_attack"),
+					Glossary.strip_bbcode(Glossary.effects_text([main])), UiText.t("forge.prefix_note") % pre if pre != "" else ""])
+			return UiText.t("forge.codex_sep").join(parts) + (UiText.t("forge.codex_element") if not e.by_element.is_empty() else "")
+		["effect", "purpose"]:
+			return UiText.t("forge.codex_guard" if e.stance == &"guard" else "forge.codex_attack")
+		["effect", "rarity"]:
+			var steps: Array[String] = [UiText.t("forge.base")]
+			if e.tier >= 1:
+				steps.append(UiText.t("forge.tier_up"))
+			if e.tier >= 2:
+				steps.append(UiText.t("forge.tier_bonus"))
+			return "+".join(steps) + (UiText.t("forge.base_mult") % TextTemplate.num(e.main_mult) if e.main_mult != 1.0 else "")
+		["value", "material"], ["value", "purpose"]:
+			return "×" + TextTemplate.num(e.mult)
+		["value", "rarity"]:
+			return "×" + TextTemplate.num(e.size)
+	return ""
+#endregion

@@ -30,14 +30,13 @@ var last_error: String = ""
 
 ## 拿到这一局的地图。失败返回 null，原因在 [member last_error]。
 ## [param scale_id]（085）：随机图按这个规模生成（配置里 `scales` 的 id，环数取那一档的最少环 —— 作者要更多可再给一个环数参数）；空 = 配置里现成的
-## [param extra_nodes]（作者 12-05，材料倾向）：`{材料点种类: 多放几个}`，交给配置的 `add_material_nodes`（配置不认 / 预设图 = 不加）
-func resolve(run_seed: int, scale_id: StringName = &"", extra_nodes: Dictionary = {}) -> MapGraph:
+func resolve(run_seed: int, scale_id: StringName = &"") -> MapGraph:
 	last_error = ""
 	match mode:
 		Mode.PRESET:
 			return _resolve_preset(run_seed)
 		_:
-			return _resolve_random(run_seed, scale_id, extra_nodes)
+			return _resolve_random(run_seed, scale_id)
 
 
 ## 配置里有哪些规模可选（给开局屏）：[{id, display_name, step_limit, rings}]；不是环形生成器 / 没配就空
@@ -52,7 +51,7 @@ func scale_options() -> Array[Dictionary]:
 	return out
 
 
-func _resolve_random(run_seed: int, scale_id: StringName = &"", extra_nodes: Dictionary = {}) -> MapGraph:
+func _resolve_random(run_seed: int, scale_id: StringName = &"") -> MapGraph:
 	var gen := MapGeneratorRegistry.create(generator_id)
 	if gen == null:
 		last_error = "没有登记过的生成器 '%s'" % generator_id
@@ -63,11 +62,6 @@ func _resolve_random(run_seed: int, scale_id: StringName = &"", extra_nodes: Dic
 		if p != null:
 			cfg = cfg.duplicate(true)     # 别改章节资产本身
 			cfg.call("apply_scale", scale_id, int(p.rings.x) if "rings" in p else 0)     # 281：沙漏的规模没有环数
-	if not extra_nodes.is_empty() and cfg != null and cfg.has_method("add_material_nodes"):
-		if cfg == generator_config:
-			cfg = cfg.duplicate(true)     # 别改章节资产本身
-		for kind in extra_nodes:
-			cfg.call("add_material_nodes", StringName(String(kind)), int(extra_nodes[kind]))
 	var graph := gen.generate(cfg, run_seed)
 	if graph == null:
 		last_error = "生成器 '%s' 连试 %d 次都没生成出合法地图" % [generator_id, gen.attempts_used]
