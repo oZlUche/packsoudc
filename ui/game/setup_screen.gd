@@ -173,7 +173,7 @@ var _faith_panel = null
 ## 配道具页棋盘板里那一行随身技能
 var _belt_row: HBoxContainer = null
 const PantheonPanelScript := preload("res://ui/game/pantheon_panel.gd")
-const HEAD_PORTRAIT := 56
+const HEAD_PORTRAIT := 64     # 作者 12-10 横条加高到 96：头像 56 → 64
 ## 左栏小悬浮窗（规模章、预设等停上去时摆在右边那张；456 前也给材料倾向签用，变量名沿用）
 var _bias_tip: PanelContainer = null
 var _bias_tip_label: Label = null
@@ -219,6 +219,8 @@ const NAV_BTN_H := 150.0
 const GO_BTN_W := 290.0
 ## 作者 12-06（样图 R1）：「返回」= 同高的竖框，框里只有一个左三角
 const BACK_BTN_W := 96.0
+## 右下两颗大键连键距、再空一道：落到键那么低的横条右端让出这么宽（作者 12-10 横条加高）
+const NAV_SIDE := BACK_BTN_W + 16.0 + GO_BTN_W + 16.0
 const BACK_ARROW_R := 22
 ## 第三页的左右两列离屏边再让多少（地图纸的毛边）
 const PAPER_INSET := 36
@@ -843,6 +845,24 @@ func _on_bar_toggled(id: StringName, on: bool) -> void:
 				_sync_faith()
 				if CoachOverlay.due(flow, GOD_COACH):
 					_open_god_book()     # 377 / 383：第一次展开信仰横条 —— 先翻开「万神院与选神」那页，合上再用教练层指一遍
+	_fit_bars_beside_nav.call_deferred()
+
+
+## 作者 12-10 横条加高到 96：展开一条后，排在它下面的横条会落到右下两颗大键那么低 ——
+## 落到那儿的横条右端收到键的左边（不压键），没落到的照旧满宽
+func _fit_bars_beside_nav() -> void:
+	if _back_btn == null or _bar_col == null or _title == null or _title.get_parent() == null:
+		return
+	var design_h := float(ProjectSettings.get_setting("display/window/size/viewport_height", 1000))
+	var nav_top := design_h - 36.0 - maxf(NAV_BTN_H, _back_btn.size.y) - BAR_GAP     # 两颗键贴屏右下、离边 36
+	var y: float = PAGE_MARGIN + _title.get_parent().get_combined_minimum_size().y + PAGE_SEP     # 同 [method body_room]：不等排版，按设计量
+	for c in _bar_col.get_children():
+		var b := c as FoldBar
+		if b == null or not b.visible:
+			continue
+		var h := b.get_combined_minimum_size().y
+		b.set_right_room(NAV_SIDE if y + h > nav_top else 0.0)
+		y += h + BAR_GAP
 
 
 ## 三条的显隐与头上的大致信息
@@ -853,6 +873,7 @@ func _sync_bars() -> void:
 		if not b.visible:
 			b.set_open(false)
 	_sync_bar_heads()
+	_fit_bars_beside_nav.call_deferred()
 
 
 func _sync_bar_heads() -> void:
