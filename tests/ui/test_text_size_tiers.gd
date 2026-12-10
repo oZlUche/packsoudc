@@ -77,7 +77,7 @@ static func run_fixed_boxes(t: TestCase) -> void:
 	var pinned := UiTheme.pinned_text_size
 	UiTheme.pinned_text_size = &""
 	var event_screen: GDScript = load("res://ui/game/event_screen.gd")
-	var page_w := float((OverlayFrame.book_meta().get("text_rect", [704, 44, 560, 672]) as Array)[2])
+	var page_w := float((OverlayFrame.book_meta().get("text_rect", [690, 44, 600, 672]) as Array)[2])
 	for tier in GameSettings.TEXT_SIZES:
 		UiTheme.set_text_size(tier)
 		UiTheme.refresh(GameSettings.new())
@@ -94,7 +94,7 @@ static func run_event_option_fits(t: TestCase) -> void:
 	var saved := UiTheme.text_size
 	var pinned := UiTheme.pinned_text_size
 	UiTheme.pinned_text_size = &""
-	var page_w := float((OverlayFrame.book_meta().get("text_rect", [704, 44, 560, 672]) as Array)[2])
+	var page_w := float((OverlayFrame.book_meta().get("text_rect", [690, 44, 600, 672]) as Array)[2])
 	var screen: Object = load("res://ui/game/event_screen.gd").new()
 	screen.set("_page_w", page_w)
 	for tier in GameSettings.TEXT_SIZES:

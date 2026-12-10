@@ -48,6 +48,12 @@ const LABEL_TENT_SIGN := &"LabelTentSign"
 const LABEL_BOLD := &"LabelBold"
 const TENT_SIGN_SIZE := 22
 const TENT_SIGN_INK := Color("f2e7cb")
+const PANEL_HONOR := &"PanelHonor"
+## 道具悬浮窗画了铭文边框时：底透明，只留内边距（普通档铜框窄，左右多留）；名字牌的内边距
+const PANEL_TIP_FRAMED := &"PanelTipFramed"
+const PANEL_TIP_FRAMED_WIDE := &"PanelTipFramedWide"
+const MARGIN_TIP_TITLE := &"MarginTipTitle"
+const BAR_HONOR := &"BarHonor"
 const PANEL_TOOLTIP := &"PanelTooltip"
 ## 157 补充二：名牌底（战前 / 回放两屏的名牌）
 const PANEL_NAMEPLATE := &"PanelNameplate"
@@ -135,9 +141,14 @@ const LABEL_DISPLAY := &"LabelDisplay"
 ## 197 补充三 §14：主菜单左下角那几行字（思源宋体 Bold 描边字，悬停 / 焦点行前一枚铜菱形）与最底下一行小字链接（语言、开发工具、退出）
 const BUTTON_MENU_LINE := &"ButtonMenuLine"
 const BUTTON_MENU_FOOT := &"ButtonMenuFoot"
+## 433（作者 12-05 选 C1）：事件屏的选项 = 羊皮纸上的墨线条目（[InkOption]）：左边圆圈编号、字下一道手绘墨线，悬停 / 焦点 / 按下变朱红
+const BUTTON_INK_OPTION := &"ButtonInkOption"
+const INK_OPTION_INDENT := 46
+const INK_OPTION_SIZE := 22
+const INK_CRIMSON := Color("8e2a22")
 
 ## 全部变体（测试看齐全）
-const VARIATIONS := [BUTTON_PRIMARY, BUTTON_SECONDARY, BUTTON_DIM, LABEL_TITLE, LABEL_DIM, LABEL_WARN,
+const VARIATIONS := [PANEL_TIP_FRAMED, PANEL_TIP_FRAMED_WIDE, MARGIN_TIP_TITLE, BUTTON_PRIMARY, BUTTON_SECONDARY, BUTTON_DIM, LABEL_TITLE, LABEL_DIM, LABEL_WARN,
 	PANEL_DARK, PANEL_LINE, RICH_BODY, RICH_SMALL, PANEL_HUD, PANEL_HUD_WELL, LABEL_HUD, LABEL_HUD_LARGE, LABEL_HUD_DOUBLE,
 	PANEL_OVERLAY, LABEL_OVERLAY_TITLE, LABEL_TENT_SIGN, LABEL_BOLD, PANEL_TOOLTIP, PANEL_NAMEPLATE, BUTTON_HOME, BUTTON_HOME_PRIMARY, BUTTON_STONE, BUTTON_STONE_PRIMARY, PANEL_HOME_BOX, PANEL_SHELF,
 	PANEL_HOME_PLAQUE, PANEL_HOME_PLAQUE_SMALL, PANEL_HOME_CHIP,
@@ -145,7 +156,7 @@ const VARIATIONS := [BUTTON_PRIMARY, BUTTON_SECONDARY, BUTTON_DIM, LABEL_TITLE, 
 	LABEL_SKILL_NAME, LABEL_SKILL_TEXT, PANEL_FLIP_COUNTER, LABEL_FLIP_NUM, PANEL_PARCHMENT, BUTTON_STEP, BUTTON_DIFF_PLATE,
 	PANEL_DIFF_TITLE, LABEL_DIFF_TITLE, PANEL_PACK_LEATHER, PANEL_SUMMARY_NOTE, BUTTON_SETUP_TAB, BUTTON_PRESET_TAG,
 	BUTTON_MAP_ENTRY, BUTTON_MAP_SUB, BUTTON_SETUP_BACK, BUTTON_SETUP_GO, BUTTON_SETUP_CHAR, BUTTON_DIFF_MINUS, BUTTON_DIFF_PLUS, PANEL_BARE, PANEL_NODE_HINT,
-	BUTTON_MENU_LINE, BUTTON_MENU_FOOT, LABEL_NOTE_TITLE, LABEL_FLAW_NAME]
+	BUTTON_MENU_LINE, BUTTON_MENU_FOOT, LABEL_NOTE_TITLE, LABEL_FLAW_NAME, BUTTON_INK_OPTION]
 
 const TITLE_SIZE := 18
 ## 168：大标题字号
@@ -870,7 +881,7 @@ const TONE_LIGHT := &"light"
 ## 每块底（面板变体）的深浅：没用美术图时按这张表；用了图按图旁 json 的 `tone`（美术交图时必须写，测试看）。
 ## **新加面板变体必须登记在这里**（测试看全）
 const PANEL_TONES := {
-	PANEL_DARK: TONE_DARK, PANEL_LINE: TONE_DARK, PANEL_HUD: TONE_DARK, PANEL_OVERLAY: TONE_DARK, PANEL_TOOLTIP: TONE_DARK,
+	PANEL_DARK: TONE_DARK, PANEL_LINE: TONE_DARK, PANEL_HUD: TONE_DARK, PANEL_OVERLAY: TONE_DARK, PANEL_TOOLTIP: TONE_DARK, PANEL_TIP_FRAMED: TONE_DARK, PANEL_TIP_FRAMED_WIDE: TONE_DARK,
 	PANEL_NAMEPLATE: TONE_DARK, PANEL_HOME_BOX: TONE_LIGHT, PANEL_SHELF: TONE_DARK, PANEL_HUD_BAR: TONE_DARK,
 	PANEL_WINDOW: TONE_DARK, PANEL_CAP_TILE: TONE_DARK, PANEL_FLIP_COUNTER: TONE_DARK,
 	PANEL_PARCHMENT: TONE_LIGHT, PANEL_DIFF_TITLE: TONE_LIGHT, PANEL_PACK_LEATHER: TONE_DARK,
@@ -1387,6 +1398,28 @@ static func _fill(t: Theme, bg: Color) -> void:
 	# 385：悬浮窗换深石板黄铜边（一张九宫格）；没图退回 170 的两层皮革
 	var stone_tip: StyleBox = _art_box(ART_STONE_TIP, false, TOOLTIP_MARGIN + 4)
 	_panel_variation(t, PANEL_TOOLTIP, stone_tip if stone_tip != null else layered_box(ART_TOOLTIP, ART_TOOLTIP_BODY))
+	var leather := _box(Color("#282428"), Color("#53443c"), 4)
+	leather.set_corner_radius_all(4)
+	leather.content_margin_left = 7
+	leather.content_margin_right = 9
+	_panel_variation(t, PANEL_HONOR, leather)
+	for wide in [false, true]:
+		var framed := StyleBoxEmpty.new()
+		framed.set_content_margin_all(26 if wide else 20)
+		framed.content_margin_top = 0
+		framed.content_margin_bottom = 24
+		_panel_variation(t, PANEL_TIP_FRAMED_WIDE if wide else PANEL_TIP_FRAMED, framed)
+	t.set_type_variation(MARGIN_TIP_TITLE, "MarginContainer")
+	var frame_art := preload("res://ui/inventory/inscription_frame.gd")
+	for side in ["margin_left", "margin_right"]:
+		t.set_constant(side, MARGIN_TIP_TITLE, 46)
+	for side in ["margin_top", "margin_bottom"]:
+		t.set_constant(side, MARGIN_TIP_TITLE, frame_art.RAIL_HEIGHT + frame_art.TITLE_PADDING)
+	t.set_type_variation(BAR_HONOR, "ProgressBar")
+	for key in ["background", "fill"]:
+		var paint := StyleBoxFlat.new()
+		paint.bg_color = Color("#514543") if key == "background" else Color("#bc895e")
+		t.set_stylebox(key, BAR_HONOR, paint)
 	# 悬停小提示 B（作者 10-31 16:05）：控件自带的 tooltip_text（火漆、负重小牌、钱牌、按钮）= 木框小牌（同图例小签 home/plaque_chip）、墨字 18 粗；
 	# 道具 / 节点悬浮窗（[constant PANEL_TOOLTIP]）还是上面那块深皮，不动。摆在哪见 [TipAnchor]
 	var tip_box: StyleBox = _art_box(ART_HOME_CHIP)
@@ -1421,6 +1454,7 @@ static func _fill(t: Theme, bg: Color) -> void:
 	_home_buttons(t)
 	_stone_buttons(t)
 	_menu_styles(t)
+	_ink_option_styles(t)
 	# 150：读数组件（原来地图屏那条 HUD 的无边窄底，搬成变体）
 	_panel_variation(t, PANEL_HUD, _art_box(ART_INSET, false, HUD_MARGIN))     # 157 补充三：读数是刻在板里的凹槽
 	_panel_variation(t, PANEL_HUD_WELL, _art_box(ART_HUD_WELL, false, HUD_MARGIN))
@@ -1630,6 +1664,25 @@ static func _stone_buttons(t: Theme) -> void:
 		for state in ["font_pressed_color", "font_hover_pressed_color"]:
 			t.set_color(state, name, STONE_GOLD)
 		t.set_color("font_disabled_color", name, Color(STONE_GOLD, 0.5) if primary else INK_SOFT)
+
+
+## 433：事件屏的墨线条目（编号圈与墨线由 [InkOption] 自己画；这里只给字色和留白）
+static func _ink_option_styles(t: Theme) -> void:
+	t.set_type_variation(BUTTON_INK_OPTION, "Button")
+	var still := StyleBoxEmpty.new()
+	still.content_margin_left = INK_OPTION_INDENT
+	still.content_margin_right = 8
+	still.content_margin_top = 8
+	still.content_margin_bottom = 10
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		t.set_stylebox(state, BUTTON_INK_OPTION, still)
+	t.set_font("font", BUTTON_INK_OPTION, _font_bold)
+	t.set_font_size("font_size", BUTTON_INK_OPTION, sz(INK_OPTION_SIZE))
+	t.set_color("font_color", BUTTON_INK_OPTION, INK)
+	for state in ["font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		t.set_color(state, BUTTON_INK_OPTION, INK_CRIMSON)
+	t.set_color("font_disabled_color", BUTTON_INK_OPTION, Color(INK, 0.4))
+	t.set_constant("h_separation", BUTTON_INK_OPTION, 6)
 
 
 ## 197 补充一 / 三：游戏名与主菜单的几行字、小字链接
