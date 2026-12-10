@@ -108,7 +108,7 @@ func meta() -> Dictionary:
 			"body_size": UiTheme.RICH_BODY_SIZE, "title_size": 26,
 			"key_art": "/res/assets/ui/shop/key_normal.png", "key_hover_art": "/res/assets/ui/shop/key_hover.png",
 			"key": keys.get("key", {}), "key_label": keys.get("label", {}), "key_height": keys.get("height", 56),
-			"option_indent": EventScreenScript.OPTION_INDENT,
+			"option_indent": 0.0,  # 433: options are ink rows flush with the text column (no key indent)
 		},
 		"max_image_width": MAX_IMAGE_WIDTH,
 		"charset": FileAccess.get_file_as_string(StandaloneEditor.CHARSET),
