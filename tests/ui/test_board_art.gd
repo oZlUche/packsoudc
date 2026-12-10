@@ -127,7 +127,7 @@ static func frame_boss_screen(t: TestCase, root: Window) -> void:
 
 
 static func frame_search_screen(t: TestCase, root: Window) -> void:
-	t.begin("棋盘美术 · 搜索屏：藤编外框；右上角关闭（回到事件），揭示完换成最小化（回到地图）")
+	t.begin("棋盘美术 · 搜索屏：藤编外框；右上角只有关闭（回到事件），揭示完也不换（作者 12-10 反复搜索修复）")
 	var c = NodeScreens._content()
 	var kit: LoadoutDef = NodeScreens._kit(c)
 	var found: Dictionary = NodeScreens._seed_with(c, &"search", kit.items)
@@ -156,17 +156,15 @@ static func frame_search_screen(t: TestCase, root: Window) -> void:
 		t.check(true, "（这个种子没开出搜索屏：%s）" % str(flow.screen))
 	else:
 		t.eq(ov.frame_kind(), "search", "搜索：藤编")
-		t.check(ov._minimize_btn != null and ov._minimize_btn.has_art() and ov._minimize_btn.tooltip_text.begins_with("回到地图"), "最小化钮 = 原「回到地图」")
-		t.check(ov._close_btn.tooltip_text.begins_with("关闭"), "关闭钮 = 原「关闭」")
-		# 报告 428 第 6 条（作者 12-03）：揭示没完只有关闭（结束搜索），完了换成最小化（收起），同一个位置
-		var at: Vector2 = ov._close_btn.position if ov._close_btn.visible else ov._minimize_btn.position
+		t.is_null(ov._minimize_btn, "搜索屏没有最小化钮")
+		t.check(ov._close_btn.has_art() and ov._close_btn.tooltip_text.begins_with("关闭"), "关闭钮 = 原「关闭」")
+		var at: Vector2 = ov._close_btn.position
 		ov.skip_reveal()
-		t.check(ov._minimize_btn.visible and not ov._close_btn.visible, "揭示完：只剩最小化")
-		t.eq(ov._minimize_btn.position, at, "和关闭同一个位置（最右）")
+		t.check(ov._close_btn.visible, "揭示完：还是关闭")
+		t.eq(ov._close_btn.position, at, "同一个位置（最右）")
 		t.check(is_equal_approx(ov._close_btn.size.x, 52.0), "铜圆钮原大 52")
-		ov._minimize_btn.pressed.emit()
-		t.is_null(game.overlay(), "最小化 = 回到地图（叠层藏起来）")
-		t.check(game.minimized() == ov, "藏着没销毁")
+		ov._close_btn.pressed.emit()
+		t.check(game.overlay() != null and game.overlay().screen == GameFlow.Screen.EVENT, "关闭 = 回到「再搜 / 走」")
 	flow.to_main_menu()
 	game.queue_free()
 	Support.cleanup("boardart3")
