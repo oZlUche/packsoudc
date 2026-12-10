@@ -1,4 +1,5 @@
-## 作者 10-27（带入现金）：乙 石刻拖条 —— 横向滚动条那道石槽（kit `sb_groove_h`）+ 把手（`sb_grab_<态>_h`），槽里已拖过的一段铺一层金。
+## 作者 10-27（带入现金）：乙 石刻拖条 —— 石槽（kit `slider_groove_h`）+ 把手（`slider_grab_<态>_h`），槽里已拖过的一段铺一层金。
+## 作者 12-10：拖条用自己的图（滚动条换皮前那一套），不跟滚动条共用 `sb_*`
 ## 按住把手或槽上任一处拖，值按左右比例走（[member Range.min_value] … [member Range.max_value]）
 class_name StoneSlider
 extends Range
@@ -101,7 +102,7 @@ func _box(p_name: String, along: float) -> StyleBoxTexture:
 func _draw() -> void:
 	var y := (size.y - GROOVE_H) * 0.5
 	var groove := Rect2(0.0, y, size.x, GROOVE_H)
-	var gb := _box("kit/sb_groove_h", 14.0)
+	var gb := _box("kit/slider_groove_h", 14.0)
 	if gb != null:
 		draw_style_box(gb, groove)
 	var gx := _grab_x()
@@ -111,7 +112,7 @@ func _draw() -> void:
 	if not enabled:
 		state = "normal"
 	var grab := Rect2(gx - GRAB_W * 0.5, (size.y - GRAB_H) * 0.5, GRAB_W, GRAB_H)
-	var kb := _box("kit/sb_grab_%s_h" % state, 12.0)
+	var kb := _box("kit/slider_grab_%s_h" % state, 12.0)
 	if kb != null:
 		draw_style_box(kb, grab)
 	if not enabled:
