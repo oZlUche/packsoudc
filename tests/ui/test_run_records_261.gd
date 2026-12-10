@@ -99,9 +99,9 @@ static func frame_shelf(t: TestCase, root: Window) -> void:
 	t.eq(screen.tab(), "shelf", "书架页")
 	t.eq(screen._shelf_pending.size(), 4, "四扇窗只有外壳：内容等第一次打开才建（每次回基地都全建一遍要一百多毫秒）")
 	var btns: Dictionary = screen.shelf_buttons()
-	t.eq(screen.SHELF_CELLS, ["codex", "records", "keepsakes", "achievements", "", ""], "六格顺序（342 B1：第五格科技搬走，空着）")
+	t.eq(screen.SHELF_CELLS, ["codex", "records", "keepsakes", "achievements", "encyclopedia", ""], "六格顺序（作者 12-10：第五格旧背包改百科）")
 	var view: ShelfView = screen.shelf_view()
-	t.eq(btns.keys(), ["codex", "records", "keepsakes", "achievements"], "前四格能点（空格、静物不可点）")
+	t.eq(btns.keys(), ["codex", "records", "keepsakes", "achievements", "encyclopedia"], "前五格能点（油灯静物不可点）")
 	var page: Control = screen._pages["shelf"]
 	var need: Vector2 = page.get_combined_minimum_size()
 	t.check(need.x <= MIDDLE.x and need.y <= MIDDLE.y, "书架 %s 放得进中列 %s" % [need, MIDDLE])
@@ -110,6 +110,8 @@ static func frame_shelf(t: TestCase, root: Window) -> void:
 	for k in ["shelf.codex", "shelf.records", "shelf.keepsakes", "shelf.achievements"]:
 		t.check(not String(UiText.TEXT[k]["en"]).contains(":"), "英文书架小牌写法统一、不带冒号（%s）" % k)     # 复测：「Run records: 0」
 	for key in btns:
+		if key == "encyclopedia":
+			continue     # 不是书架窗，下面单测
 		(btns[key] as Button).pressed.emit()
 		t.eq(screen.shelf_open(), key, "点 %s：开那扇窗" % key)
 		var win: Control = screen.shelf_window(key)
@@ -122,6 +124,17 @@ static func frame_shelf(t: TestCase, root: Window) -> void:
 	screen.open_shelf("codex")
 	t.eq(screen.codex_tiles().size(), tiles_n, "再开一次不重建")
 	t.check(screen.escape() and screen.shelf_open() == "" and screen.tab() == "shelf", "Esc 先关窗")
+	(btns["encyclopedia"] as Button).pressed.emit()
+	var book: GameScreen = screen.shelf_book()
+	t.check(screen.shelf_open() == "encyclopedia" and book != null and book.is_visible_in_tree(), "点百科格：开整本百科")
+	t.eq(book.get_script(), screen.EncyclopediaScreenScript, "是百科屏（同系统菜单那本）")
+	t.eq(view.tag_text("encyclopedia"), UiText.t("menu.encyclopedia"), "百科格的小牌只写「百科」")
+	t.check(screen.escape() and screen.shelf_book() == null and screen.shelf_open() == "" and screen.tab() == "shelf", "Esc 关百科回书架")
+	screen.show_tab("warehouse")
+	screen.show_tab("encyclopedia")
+	t.check(screen.tab() == "shelf" and screen.shelf_book() != null, "show_tab(encyclopedia) = 书架 + 开百科")
+	screen.shelf_book().call("go_back")
+	t.check(screen.shelf_book() == null and screen.shelf_open() == "", "百科的「返回」关掉回书架")
 	screen.show_tab("achievements")
 	t.check(screen.tab() == "shelf" and screen.shelf_open() == "achievements", "老名字 achievements → 书架 + 成就窗")
 	screen.show_tab("tech")
@@ -146,12 +159,14 @@ static func frame_shelf_art(t: TestCase, root: Window) -> void:
 	t.not_null(UiTheme.art_cached("home/shelf/shelf_body"), "壁龛底图在")
 	t.not_null(UiTheme.art_cached("home/tabs/tab_shelf"), "书架页签图标在")
 	t.eq(view.cell_rect("codex"), Rect2(30, 60, 400, 400), "图鉴格照 layout")
-	for key in ["codex", "records", "keepsakes", "achievements"]:
+	for key in ["codex", "records", "keepsakes", "achievements", "encyclopedia"]:
 		t.eq((view.buttons()[key] as Button).get_rect(), view.cell_rect(key), "%s 整格是按钮" % key)
 	t.eq(view.piece_name("codex"), "codex_t0", "图鉴没亮：t0")
 	t.eq(view.piece_name("codex", true), "codex_t0_hover", "悬停换提亮图")
 	t.eq(view.piece_name("records"), "records", "对局记录不分档：一张")
-	t.eq(view._piece_of(view._cells[4], false), "backpack", "344：第五格旧背包静物")
+	t.eq(view.piece_name("encyclopedia"), "encyclopedia", "作者 12-10：第五格百科（一张，不分档）")
+	t.eq(view.piece_name("encyclopedia", true), "encyclopedia_hover", "百科悬停换提亮图")
+	t.not_null(UiTheme.art_cached("home/shelf/encyclopedia"), "百科格的图在")
 	t.eq(view._piece_of(view._cells[5], false), "lamp", "第六格油灯")
 	var ids := f.items.ids(true)
 	@warning_ignore("integer_division")
@@ -193,7 +208,7 @@ static func frame_shelf_art(t: TestCase, root: Window) -> void:
 			UiTheme.with_text_size(tier, func():
 				screen._refresh()
 				var font := UiPalette.cjk_font_bold()
-				for key in ["codex", "records", "keepsakes", "achievements"]:
+				for key in ["codex", "records", "keepsakes", "achievements", "encyclopedia"]:
 					var w := font.get_string_size(view.tag_text(key), HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.sz(ShelfView.TAG_SIZE)).x + ShelfView.TAG_PAD
 					t.check(w <= view.cell_rect(key).size.x, "%s %s：%s 的纸签 %.0f 宽不出格" % [lang, tier, key, w]))
 	UiText.lang = "zh"
