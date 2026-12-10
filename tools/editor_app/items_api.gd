@@ -101,10 +101,16 @@ func meta() -> Dictionary:
 
 
 ## 道具悬浮窗的样子（[HoverTip]）：石板九宫格打底、里面一块稳定的深底、外面按稀有度换的花边框（边 14、平铺）；内容宽 = 小字号档放大后的窗宽
+const EDITOR_FRAMES := [
+	"res://assets/ui/tip/frame_iron.png", "res://assets/ui/tip/frame_leather.png", "res://assets/ui/tip/frame_tessera.png",
+	"res://assets/ui/tip/frame_meander.png", "res://assets/ui/tip/frame_laurel.png", "res://assets/ui/tip/frame_solar.png",
+]
+
+
 static func _tip_look() -> Dictionary:
 	var frames: Array = []
-	for tex in HoverTip.TipWindow.FRAME_TILES:
-		frames.append("/res/" + String((tex as Texture2D).resource_path).trim_prefix("res://"))
+	for path in EDITOR_FRAMES:     # 游戏里的浮窗边框是按稀有度的铭牌框（inscription_frame.gd）；编辑器网页仍用平铺边框近似
+		frames.append("/res/" + String(path).trim_prefix("res://"))
 	var stone := UiTheme.ART_STONE_TIP if UiTheme.art_cached(UiTheme.ART_STONE_TIP) != null else UiTheme.ART_TOOLTIP
 	return {
 		"stone": "/res/assets/ui/" + stone + ".png", "stone_margin": UiTheme.art_meta(stone).get("margin", [10, 10, 10, 10]),
