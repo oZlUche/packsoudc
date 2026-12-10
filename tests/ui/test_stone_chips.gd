@@ -40,6 +40,10 @@ static func frame_settings_stone(t: TestCase, root: Window) -> void:
 		t.eq(sfx.minus.custom_minimum_size, Vector2(36, 36), "钮 36 × 36")
 	var sb := ThemeDB.get_default_theme().get_stylebox("grabber", "VScrollBar") as StyleBoxTexture
 	t.check(sb != null and sb.texture == UiTheme.art_cached("kit/sb_grab_normal"), "竖滚动条把手是石刻")
+	var slider := StoneSlider.new()
+	var groove := slider._box("kit/slider_groove_h", 14.0)
+	t.check(groove != null and groove.texture != UiTheme.art_cached("kit/sb_groove_h"), "作者 12-10：带入现金拖条用自己的石槽，不跟滚动条共用")
+	slider.free()
 	screen.free()
 	Support.cleanup(PREFIX)
 

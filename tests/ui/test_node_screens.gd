@@ -455,3 +455,49 @@ static func run_search_encounter_loot_drops(t: TestCase) -> void:
 		break
 	t.check(done, "找到了一局：搜索里遇敌、打赢、尸体有包也有道具")
 	Support.cleanup("084")
+
+
+static func frame_search_again_after_reveal(t: TestCase, root: Window) -> void:
+	t.begin("作者 12-10 · 反复搜索：揭示播完以后，搜索屏右上角还是【关闭】，点它回「再搜 / 走」，再点「再搜一次」真的再搜（v10.57 换成【收起】后鼠标点不回去）")
+	var c := _content()
+	var kit := _kit(c)
+	var found := _seed_with(c, &"search", kit.items)
+	if found.is_empty():
+		t.check(false, "找不到种子")
+		return
+	var game = (load(GAME) as PackedScene).instantiate()
+	game.save_path = SAVE
+	game.meta_path = META
+	game.settings_path = SETTINGS
+	Support.cleanup("084")
+	root.add_child(game)
+	var flow: GameFlow = game.flow
+	flow.chapters = [c.chapter] as Array[ChapterDef]
+	flow.player_baseline = CombatantBaseline.with_hp(10000.0)
+	flow.begin(c.chapter, kit, int(found["seed"]))
+	var map = game.base()
+	if map.rules_open():
+		map.close_rules()
+	map.pick_spawn(int(found["entry"]))
+	flow.run.map.get_node(int(found["next"])).content["search_curve"] = [0.0]     # 不遭遇，专看再搜
+	t.check(map.step(int(found["next"])), "走上搜索点")
+	for round_ in [1, 2]:
+		if round_ == 1:
+			game.overlay().proceed()     # 「搜索」
+		var ov = game.overlay()
+		t.check(ov != null and ov.screen == GameFlow.Screen.SEARCH, "第 %d 次：搜索屏" % round_)
+		if ov == null or ov.screen != GameFlow.Screen.SEARCH:
+			break
+		ov.skip_reveal()
+		t.check(ov.search_done(), "第 %d 次：揭示播完" % round_)
+		t.eq(ov.corner_button(), "close", "第 %d 次：揭示完右上角还是【关闭】" % round_)
+		ov._close_btn.pressed.emit()     # 玩家点右上角
+		var ev = game.overlay()
+		t.check(ev != null and ev.screen == GameFlow.Screen.EVENT and ev._def != null and ev._def.id == &"search_again", "第 %d 次：回到「再搜 / 走」" % round_)
+		if ev == null or ev.screen != GameFlow.Screen.EVENT:
+			break
+		t.check(ev.choose(0), "第 %d 次：点「再搜一次」" % round_)
+		t.eq(flow.run.events.current_search.searches_done, round_ + 1, "又搜了一次")
+	flow.to_main_menu()
+	game.queue_free()
+	Support.cleanup("084")
