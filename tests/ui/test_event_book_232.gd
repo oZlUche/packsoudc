@@ -35,20 +35,65 @@ static func frame_book(t: TestCase, root: Window) -> void:
 	var ir: Array = meta["image_rect"]
 	var tr_: Array = meta["text_rect"]
 	t.check(page != null, "有一列正文")
-	if image != null and page != null:     # 有插图：插图左页、右页一列
+	# 433（作者 12-05）：不管有没有图，都是插图在左页、文字全在右页；还没画的左页画占位
+	t.check(image != null, "左页总有插图位（没图画占位）")
+	if image != null and page != null:
 		t.eq(Rect2(image.position, image.size), Rect2(ir[0], ir[1], ir[2], ir[3]), "插图在 image_rect")
 		t.eq(page.position, Vector2(tr_[0], tr_[1]), "右页在 text_rect")
 		t.check(frame.title_label.get_parent() == page and page.get_child(0) == frame.title_label, "标题在右页最上面")
 		var options := page.find_child("Options", false, false)
 		t.check(options != null and options.get_child_count() > 0, "选项在右页")
-	elif page != null:     # 局内界面布局方案 §9.3：没插图 —— 正文在左页、选项在右页
-		t.check(screen.compact(), "没插图：紧凑版式")
-		t.eq(page.position, Vector2(ir[0], ir[1]), "标题和正文在左页（image_rect）")
-		t.check(frame.title_label.get_parent() == page and page.get_child(0) == frame.title_label, "标题在左页最上面")
-		var options := frame.find_child("Options", true, false) as Control
-		t.check(options != null and options.get_child_count() > 0 and options.get_parent() != page, "选项单独一列")
-		if options != null:
-			t.eq(options.position.x, float(tr_[0]), "选项在右页")
+		var first := options.get_child(0) if options != null and options.get_child_count() > 0 else null
+		t.check(first is InkOption and (first as InkOption).mark == "1" and first.theme_type_variation == UiTheme.BUTTON_INK_OPTION, "433（作者选 C1）：选项是墨线条目，圈里写数字键的编号")
+		var printed := image.find_children("*", "TextureRect", true, false)
+		t.check(screen.art_missing() or (not printed.is_empty() and (printed[0] as TextureRect).material is ShaderMaterial), "433 有图就印在纸上（正片叠底）")
+		t.eq(screen.art_missing(), EventImage.load_texture(EventArt.file_for(screen._def.id)) == null, "占位与否跟着画面键的图在不在")
 	t.check(frame.title() != "", "有标题")
+	# 433（作者 12-09 改回书页）：书脊居中；翻页用的纸面与书脊是面板坐标换到全局
+	t.eq(float(meta["spine_x"]), float(ir[0]) + float(ir[2]) + 10.0, "书脊在插图右边 10")
+	t.eq(float(meta["spine_x"]) * 2.0, float((meta["page_rect"] as Array)[2]), "书脊在纸面正中")
+	var pr: Array = meta["page_rect"]
+	t.eq(screen.book_rect(), Rect2(frame.global_position + Vector2(pr[0], pr[1]), Vector2(pr[2], pr[3])), "纸面 = 面板 + page_rect")
+	t.eq(screen.book_spine(), frame.global_position.x + float(meta["spine_x"]), "书脊 = 面板 + spine_x")
+	# 翻页层：开翻、走到一半、走完都画得出来；走完自己撤
+	var img := Image.create(16, 10, false, Image.FORMAT_RGBA8)
+	var leaf := PageTurn.new()
+	root.add_child(leaf)
+	leaf.start(img, screen.book_rect(), screen.book_spine())
+	for p in [0.0, 0.25, 0.5, 0.75, 1.0]:
+		leaf.set_progress(p)
+		t.eq(leaf.progress, p, "翻到 %.2f" % p)
+	t.eq(leaf.mouse_filter, Control.MOUSE_FILTER_STOP, "翻的时候点不穿")
+	var done := [false]
+	leaf.finished.connect(func() -> void: done[0] = true)
+	leaf._process(PageTurn.SEC + 0.01)
+	t.check(done[0] and leaf.is_queued_for_deletion(), "翻完发 finished 并撤掉")
+	t.check(PageTurn.SEC <= 0.6, "一倍速单步不过 0.6 s")
 	screen.free()
 	Support.cleanup(PREFIX)
+
+
+## 433：每个会弹事件屏的事件都有画面键，且键都在给 GPT 的画面单里（休息点走营地屏，不算）
+static func run_art_keys(t: TestCase) -> void:
+	t.begin("433 · 对话插画：每个事件都对上画面单里的一个键")
+	var brief := FileAccess.get_file_as_string("res://docs/plans/2026-12-05-event-dialog-illustrations.md")
+	t.check(brief != "", "画面单在")
+	var dir := DirAccess.open("res://data/authoring/events")
+	var ids: Array[StringName] = []
+	for f in dir.get_files():
+		if f.ends_with(".json"):
+			ids.append(StringName(f.get_basename()))
+	for h in ["hunter_1", "hunter_2"]:
+		ids.append(StringName(HunterSystem.ENCOUNTER_PREFIX + h + "/repel"))
+	var missing: Array[String] = []
+	for id in ids:
+		if id in [&"rest_default", &"tut_rest"]:
+			continue
+		var key := String(EventArt.key_for(id))
+		if not brief.contains("`%s`" % key):
+			missing.append("%s → %s" % [id, key])
+	t.eq(missing, [] as Array[String], "画面单里都有")
+	t.eq(EventArt.key_for(&"event_altar"), &"altar", "默认去掉 event_ 前缀")
+	t.eq(EventArt.key_for(StringName(HunterSystem.ENCOUNTER_PREFIX + "hunter_2")), &"hunter_warden", "猎手按猎手 id")
+	t.eq(EventArt.file_for(&"tut2_shop"), "res://assets/events/crossroads.png", "序章二教学商店页和序章二其余几页共用一张")
+	t.eq(EventArt.file_for(&"extract_default"), "res://assets/events/extract.png", "撤离页共用一张")

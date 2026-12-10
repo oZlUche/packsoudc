@@ -515,6 +515,7 @@ func _switch_screen(screen: int, payload: Dictionary) -> void:
 		var prev: GameScreen = _overlay if _intro_pair(screen) else null
 		if prev != null:
 			_overlay = null
+		var turn := _page_turn_snapshot(screen, payload)     # 433（作者 12-09）：事件换事件 = 翻页
 		_drop_overlay(true)     # 204：叠层换叠层只响「开」
 		AudioHub.play(&"ui.open")
 		if bool(payload.get("restore", false)) and _minimized != null and _minimized.screen == screen:
@@ -533,6 +534,8 @@ func _switch_screen(screen: int, payload: Dictionary) -> void:
 		var tw: Tween = null
 		if prev != null:
 			_overlay.call("intro_from", prev)
+		elif not turn.is_empty() and _overlay.has_method("book_rect"):
+			_turn_page(turn)
 		else:
 			tw = _fade_in(_overlay, OVERLAY_FADE)     # 157：撤叠层直接撤，不等
 		if tw != null:
@@ -587,6 +590,29 @@ func _ensure_map_base() -> void:
 func _intro_pair(screen: int) -> bool:
 	return screen == GameFlow.Screen.BATTLE and _overlay != null and _overlay.screen == GameFlow.Screen.PREBATTLE \
 		and UiMotion.enabled(flow.settings)
+
+
+## 433（作者 12-09）：事件书翻到下一页 —— 旧的一页是事件书、新的一页也是事件、动效开着：换屏前先截下最后一帧与书的位置。
+## 不翻（别的屏、营地、恢复最小化、截不到图）返回空
+func _page_turn_snapshot(screen: int, payload: Dictionary) -> Dictionary:
+	if screen != GameFlow.Screen.EVENT or _overlay == null or _overlay.screen != GameFlow.Screen.EVENT \
+			or not _overlay.has_method("book_rect") or bool(payload.get("restore", false)) \
+			or not UiMotion.enabled(flow.settings) or DisplayServer.get_name() == "headless":
+		return {}
+	var book: Rect2 = _overlay.call("book_rect")
+	var img := get_viewport().get_texture().get_image() if book.has_area() else null
+	if img == null or img.is_empty():
+		return {}
+	return {"img": img, "book": book, "spine": float(_overlay.call("book_spine"))}
+
+
+## 433（作者 12-09）：新页已经开好（活的）；翻页层盖在它上面，正面贴旧页截图、背面从屏幕上取新左页（[PageTurn]）
+func _turn_page(turn: Dictionary) -> void:
+	var leaf := PageTurn.new()
+	leaf.name = "PageTurn"
+	leaf.z_index = OVERLAY_Z + 1
+	add_child(leaf)
+	leaf.start(turn["img"], turn["book"], turn["spine"])
 
 
 ## 157：新上来的一屏从透明淡到不透明（墨水扫过那种 shader 等美术方案）。关着就什么也不造；返回造的那个 Tween（测试看）

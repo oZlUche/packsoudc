@@ -23,7 +23,7 @@ var bronze := false
 const BRONZE_ART := "bronze/panel_bronze"
 const BRONZE_MARGIN := 83
 const BRONZE_INSET := 40
-## 232（作者 19:23 选 1）：事件屏是一本摊开的书 —— 一整张图（`event/event_book`）不拉伸，图左上 = 框左上 − `panel_at`；
+## 232（作者 19:23 选 1）：事件屏是一本摊开的书 —— 一整张图（`event/event_book`，433 / 12-09 起是平摊的厚书，书脊居中）不拉伸，图左上 = 框左上 − `panel_at`；
 ## 没有标题条，标题标签（[member title_label]）由事件屏摆进右页；书页浅底墨字
 const BOOK_ART := "event/event_book"
 const BOOK_TITLE_SIZE := 26
@@ -341,7 +341,7 @@ func _draw_stele() -> void:
 		draw_style_box(_base_box, stele_base_rect())
 
 
-## 书的摆位（`event_book.json`：panel_at、image_rect、text_rect、title_h，面板坐标）
+## 书的摆位（12-09 起是平摊的厚书 `event_book.json`：panel_at、image_rect、text_rect、title_h，面板坐标）
 static func book_meta() -> Dictionary:
 	return UiTheme.art_meta(BOOK_ART)
 

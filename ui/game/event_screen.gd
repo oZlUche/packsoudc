@@ -6,8 +6,8 @@ extends GameScreen
 
 ## 整块框的大小（视口 1600×1000）：占大半个屏幕，左栏是图
 const PANEL_SIZE := Vector2(1320, 760)
-## 纸卷选项的字离左头卷轴
-const OPTION_INDENT := 40.0
+## 433（作者 12-05 选 C）：插图「印」在书页上 —— 正片叠底，纸纹和书脊阴影透进图里，四边淡进纸里
+const PRINT_SHADER := preload("res://ui/game/book_print.gdshader")
 
 var _def: EventDef = null
 var _node: MapNode = null
@@ -41,7 +41,7 @@ func _open_options() -> void:
 	var title := TextTemplate.plain(_def.title_for() if _def.title_for() != "" else String(_def.id), ctx)
 	# 101 第 5 刀：文本层只产出带颜色名的样式码；169：颜色名由富文本块按所在的底换（浅石板暗字）
 	var body := CoinLabel.inline_bbcode(TextTemplate.render(_def.text_for(), ctx), UiTheme.sz(UiTheme.RICH_BODY_SIZE))     # 336 修：正文里的钱画金币（撤离费）
-	var col := _frame(_def.image, title, body)
+	var col := _frame(EventArt.path_for(_def), title, body)     # 433：画面键的图 → 事件自己配的图 → 占位
 	for i in _def.options.size():
 		var opt := _def.options[i] as EventOption
 		var state := {"ok": true, "why": ""} if is_briefing() else flow.run.events.option_state(i)
@@ -56,7 +56,7 @@ func _open_options() -> void:
 		var octx := TextTemplate.option_context(ctx, opt, _node)
 		if not is_briefing():
 			octx.merge(flow.run.events.option_params(i), true)     # 303：{lose_name}
-		var b := _option_button(TextTemplate.plain(opt.label_for(), octx), func(): choose(idx))
+		var b := _option_button(TextTemplate.plain(opt.label_for(), octx), func(): choose(idx), str(_option_btns.size() + 1))     # 433：圈里的数 = 按哪个数字键选它
 		b.disabled = not ok
 		EventCostIcons.attach(b, opt)     # 157：选项前一排代价图标（只画会花掉什么）
 		_fit_option(b)
@@ -68,7 +68,7 @@ func _open_options() -> void:
 		col.add_child(_wrapped(line, 13, UiPalette.DIM, 420))
 	# 083：事件屏上也能整理背包（教程的「先整理再开打」要在这里做；15 节第 7 项的尾巴）
 	if flow.run != null and not is_briefing():     # 218 补充一：交代时局还没开
-		var sort := ScrollKey.short(UiText.t("event.sort_pack"), toggle_bag)     # 乙 石刻：矮纸卷
+		var sort := InkOption.make(UiText.t("event.sort_pack"), toggle_bag)     # 433：和选项同一种墨线条目（不编号，画小菱形）
 		sort.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		col.add_child(sort)
 
@@ -121,8 +121,7 @@ func _open_result(payload: Dictionary) -> void:
 	var image := ""
 	if _node != null and flow.event_defs != null:
 		var def: EventDef = flow.event_defs.get(StringName(String(_node.content.get("event", ""))), null)
-		if def != null:
-			image = def.image
+		image = EventArt.path_for(def)
 	var col := _frame(image, String(payload.get("outcome", UiText.t("event.default_title"))), "\n".join(lines))
 	_harvest = null
 	if not harvest.is_empty():
@@ -178,8 +177,8 @@ func _frame(image_path: String, title: String, body: String) -> VBoxContainer:
 
 
 ## 232（作者 19:23 选 1）：书皮 —— 插图摆在左页 `image_rect`，右页 `text_rect` 里一列：标题（`title_h` 高，墨色居中）→ 章节名 → 正文 → 选项。
-## 局内界面布局方案 §9.3：没有插图的事件（大多数）不留一整页空白 —— 标题、章节名、正文摆在左页，右页只放选项（从正文起始那一行开始），
-## 不编文字补空；有图照旧
+## 433（作者 12-05）：所有事件都是这一种版式 —— 文字全在右页，左页只放插图；还没画的画一块淡墨占位（取代 §9.3 的「没图就把文字挪到左页」）。
+## 图按 `image_rect` 的比例画（1280×1344 = 640×672 的两倍），铺满不拉伸
 func _book_page(panel: Container, image_path: String, title: String, body: String) -> VBoxContainer:
 	var meta := OverlayFrame.book_meta()
 	var page := Control.new()
@@ -187,22 +186,28 @@ func _book_page(panel: Container, image_path: String, title: String, body: Strin
 	page.custom_minimum_size = PANEL_SIZE
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(page)
-	var ir := _rect(meta.get("image_rect", [14, 44, 640, 672]))
-	var tr_ := _rect(meta.get("text_rect", [704, 44, 560, 672]))
+	var ir := _rect(meta.get("image_rect", [10, 44, 640, 672]))
+	var tr_ := _rect(meta.get("text_rect", [690, 44, 600, 672]))
 	var has_art := EventImage.load_texture(image_path) != null
+	var image := EventImage.area(image_path if has_art else "", "", ir.size, 22, 12, "", 6, true)     # 226 批二：缺图不写占位标题
+	image.name = "Image"
+	image.set_meta(&"placeholder", not has_art)
+	image.position = ir.position
+	image.size = ir.size
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if has_art:
-		var image := EventImage.area(image_path, "", ir.size, 22, 12, "", 6, true)     # 226 批二：缺图不写占位标题
-		image.name = "Image"
-		image.position = ir.position
-		image.size = ir.size
-		page.add_child(image)
-	var text_rect := tr_ if has_art else ir
+		var m := ShaderMaterial.new()
+		m.shader = PRINT_SHADER
+		for c in image.get_children():
+			if c is TextureRect:
+				c.material = m
+	page.add_child(image)
 	_page_w = tr_.size.x
 	var col := _vbox(14)
 	col.name = "Page"
-	col.position = text_rect.position
-	col.size = text_rect.size
-	col.custom_minimum_size = text_rect.size
+	col.position = tr_.position
+	col.size = tr_.size
+	col.custom_minimum_size = tr_.size
 	page.add_child(col)
 	var head := _frame_title(title)
 	head.custom_minimum_size.y = float(meta.get("title_h", 52))
@@ -212,30 +217,35 @@ func _book_page(panel: Container, image_path: String, title: String, body: Strin
 	col.add_child(under)
 	var heading := intro_heading()
 	if heading != "":
-		col.add_child(_heading_label(heading, text_rect.size.x))
+		col.add_child(_heading_label(heading, tr_.size.x))
 	var scroll := UiTheme.vscroll()
 	col.add_child(scroll)
 	if body != "":
-		var text := UiTheme.rich_block(text_rect.size.x, UiTheme.RICH_BODY_SIZE, body)
+		var text := UiTheme.rich_block(tr_.size.x, UiTheme.RICH_BODY_SIZE, body)
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		scroll.add_child(text)
 	var options := _vbox(8)
 	options.name = "Options"
-	if has_art:
-		col.add_child(options)
-		return options
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL     # §9.3：左页整页给正文（长了在页里滚）
-	var top := float(meta.get("title_h", 52)) + 22.0
-	options.position = tr_.position + Vector2(0.0, top)
-	options.size = Vector2(tr_.size.x, tr_.size.y - top)
-	options.custom_minimum_size = Vector2(tr_.size.x, 0.0)
-	page.add_child(options)
+	col.add_child(options)
 	return options
 
 
-## §9.3：这一页是不是没插图的紧凑版式（测试读）
-func compact() -> bool:
-	return overlay_frame() != null and overlay_frame().find_child("Image", true, false) == null
+## 433（作者 12-09）：翻页用 —— 书的纸面（`page_rect`）与书脊（`spine_x`）从面板坐标换到全局坐标（面板 = 框的左上角）；没有框返回空
+func book_rect() -> Rect2:
+	if overlay_frame() == null:
+		return Rect2()
+	var r := _rect(OverlayFrame.book_meta().get("page_rect", [0, 10, 1320, 762]))
+	return Rect2(overlay_frame().global_position + r.position, r.size)
+
+
+func book_spine() -> float:
+	return overlay_frame().global_position.x + float(OverlayFrame.book_meta().get("spine_x", 660)) if overlay_frame() != null else 0.0
+
+
+## 433：左页还没画插图（画的是占位）—— 测试读
+func art_missing() -> bool:
+	var image := overlay_frame().find_child("Image", true, false) if overlay_frame() != null else null
+	return image == null or bool(image.get_meta(&"placeholder", true))
 
 
 ## 章节名一行：258 字号放大后英文（「Prologue: Edge of the Ruins」）比书页宽 —— 缩回小档为止，不撑宽右页
@@ -258,12 +268,10 @@ func intro_heading() -> String:
 	return Names.of(ch) if ch.display_name != "" else String(ch.id)
 
 
-## 一个选项：整行宽、左对齐（乙 石刻：商店纸卷键拉满整行）
-func _option_button(text: String, handler: Callable) -> Button:
-	var b := ScrollKey.make(text, handler)
+## 一个选项：整行宽、左对齐。433（作者 12-05 选 C1）：羊皮纸上的墨线条目（[InkOption]），[param mark] 是圈里的编号（空 = 小菱形）
+func _option_button(text: String, handler: Callable, mark: String = "") -> Button:
+	var b := InkOption.make(text, handler, mark)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	if b is ScrollKey:
-		(b as ScrollKey).indent(OPTION_INDENT)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return b
 

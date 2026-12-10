@@ -1,0 +1,75 @@
+## 433（作者 12-05 选 C1）：羊皮纸上的一条墨线条目 —— 事件屏的选项。
+## 左边一个墨线圆圈写编号（= 按数字键选它的那个数；没有编号画一枚小墨菱形），字下面一道手绘的墨线；
+## 悬停 / 焦点 / 按下时圈、字、线一起变朱红，线也加粗；不能选的整条淡下去。
+## 字色、留白在主题变体 [constant UiTheme.BUTTON_INK_OPTION] 里，这里只画圈和线。宽度随容器，线按宽画、不拉伸贴图
+class_name InkOption
+extends Button
+
+const RING_R := 14.0
+const RING_X := 18.0
+const MARK_SIZE := 17
+const RULE_GAP := 4.0
+
+## 圈里写的字（"1"…"9"）；空 = 画小菱形
+var mark := ""
+
+
+static func make(p_text: String, handler: Callable, p_mark: String = "") -> InkOption:
+	var b := InkOption.new()
+	b.text = p_text
+	b.mark = p_mark
+	b.theme_type_variation = UiTheme.BUTTON_INK_OPTION
+	b.focus_mode = Control.FOCUS_ALL
+	b.pressed.connect(handler)
+	return b
+
+
+func _ready() -> void:
+	mouse_entered.connect(queue_redraw)
+	mouse_exited.connect(queue_redraw)
+	focus_entered.connect(queue_redraw)
+	focus_exited.connect(queue_redraw)
+
+
+func lit() -> bool:
+	var m := get_draw_mode()
+	return not disabled and (m == DRAW_HOVER or m == DRAW_PRESSED or m == DRAW_HOVER_PRESSED or has_focus())
+
+
+func _ink() -> Color:
+	if disabled:
+		return Color(UiTheme.INK, 0.4)
+	return UiTheme.INK_CRIMSON if lit() else UiTheme.INK
+
+
+func _draw() -> void:
+	var col := _ink()
+	var mid := Vector2(RING_X, size.y * 0.5 - 1.0)
+	if mark != "":
+		draw_arc(mid, RING_R, 0.0, TAU, 40, col, 1.6, true)
+		var f := UiPalette.cjk_font()
+		var fs := UiTheme.sz(MARK_SIZE)
+		var w := f.get_string_size(mark, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		draw_string(f, Vector2(mid.x - w * 0.5, mid.y + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+	else:
+		var r := 5.0
+		draw_colored_polygon(PackedVector2Array([mid + Vector2(0, -r), mid + Vector2(r, 0), mid + Vector2(0, r), mid + Vector2(-r, 0)]), col)
+	var x0 := float(UiTheme.INK_OPTION_INDENT)
+	var y := size.y - RULE_GAP
+	var line_col := col if lit() else Color(col, 0.35 if not disabled else 0.2)
+	_rule(Vector2(x0, y), Vector2(size.x - 6.0, y), line_col, 2.0 if lit() else 1.2)
+
+
+## 一道手绘墨线：沿线轻轻起伏（按条目的位置取相位，几条线不一样），宽度变了只是多画几段，不拉伸
+func _rule(a: Vector2, b: Vector2, col: Color, w: float) -> void:
+	var length := b.x - a.x
+	if length <= 0.0:
+		return
+	var seed_ := float(get_index()) * 1.7 + 0.4
+	var steps := maxi(8, int(length / 12.0))
+	var pts := PackedVector2Array()
+	for i in steps + 1:
+		var t := float(i) / steps
+		var x := a.x + length * t
+		pts.append(Vector2(x, a.y + 0.8 * sin(x * 0.045 + seed_) + 0.5 * sin(x * 0.11 + seed_ * 2.0)))
+	draw_polyline(pts, col, w, true)

@@ -57,9 +57,6 @@ events_by_type = {
 },
 "search": {
 "search_default": 1
-},
-"shop": {
-"shop_default": 1
 }
 }
 event_max_per_map = {
