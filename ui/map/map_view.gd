@@ -161,9 +161,10 @@ const PAWN_SHADOW := Vector2(26.0, 8.0)
 const HOP_SEC := 0.4     # 作者 11-28：进点前先看清棋子走过去（原 0.25）；12-05 起只当传送以外「没有路线」时的兜底
 ## 作者 12-05「小人移动的路没有沿着路线，而且速度过快」：棋子沿地图上画出来的那条线（[method trail_step_points]）匀速走过去，
 ## 速度按画布像素算（随缩放一起放大，看起来步幅不变）；一步的时长夹在上下限之间，短边不至于一闪而过、长边不至于拖太久
-const WALK_SPEED := 260.0     # 画布像素 / 秒
-const WALK_MIN_SEC := 0.6
-const WALK_MAX_SEC := 1.6
+## 作者 12-11「加快小人的地图上移动速度」：整体 2 倍（260 → 520，上下限 0.6–1.6 → 0.3–0.8）
+const WALK_SPEED := 520.0     # 画布像素 / 秒
+const WALK_MIN_SEC := 0.3
+const WALK_MAX_SEC := 0.8
 ## 走路时脚下的小起伏（代替原来一整步的大弧跳）：每一小步抬多高、一秒几小步
 const WALK_BOB := 5.0
 const WALK_STRIDE_HZ := 3.0
