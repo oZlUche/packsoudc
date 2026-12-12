@@ -82,7 +82,8 @@
 
 | 命令 | 做什么 |
 |---|---|
-| `bash tools/test.sh` | 先 `--import` 重建类缓存 → 全部套件 → `check_scripts.gd` 全项目加载 → `check_content.gd` 内容一致；日志里有 `SCRIPT ERROR`、或有没登记在 `tools/expected_errors.txt` 的 `ERROR:` 都判失败（后者 v5.47 起）；末行 `EXIT=…` |
+| `bash tools/test.sh` | **快档**（470）：先 `--import` 重建类缓存 → 除 `tests/slow_suites.txt` 外的全部套件 → `check_scripts.gd` 全项目加载 → `check_content.gd` 内容一致；日志里有 `SCRIPT ERROR`、或有没登记在 `tools/expected_errors.txt` 的 `ERROR:` 都判失败（后者 v5.47 起）；末行 `EXIT=…` |
+| `bash tools/test.sh --full` | 全量：连慢档一起跑。**合并前、每日巡检必须用它** |
 | `bash tools/test.sh <词>` | 只跑路径或用例标题含这个词的套件（如 `safe`、`shop_barter`、`presets_285`） |
 | `bash tools/warnings.sh [out.jsonl]` | 收全项目 GDScript 静态警告 |
 | `bash tools/check_saves.sh [目录]` | 只读检查存档（读档 + 内容对账），不写文件 |

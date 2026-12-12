@@ -13,7 +13,7 @@
 >
 > 证据位置：
 > - 全套截图和日志在共享文件夹 `testing/2026-11-19-v650/` 和 `testing/2026-11-19-v651/`。
-> - 走查脚本在 [evidence/2026-11-19-faith-ui/](evidence/2026-11-19-faith-ui/)。
+> - 走查脚本在 [evidence/2026-11-19-faith-ui/](https://github.com/oZlUche/packsoudc/tree/d5a61481e1bdaa9a67ee386c099c47af3ad7aa7d/docs/reports/testing/evidence/2026-11-19-faith-ui)。
 
 ## 一、结论
 
@@ -184,7 +184,7 @@ v6.44 做的 v4 档（先放蛮神再放日神，给日神 60）在 v6.50 上：
 
 ## 七、复现
 
-脚本都在 [evidence/2026-11-19-faith-ui/](evidence/2026-11-19-faith-ui/)。
+脚本都在 [evidence/2026-11-19-faith-ui/](https://github.com/oZlUche/packsoudc/tree/d5a61481e1bdaa9a67ee386c099c47af3ad7aa7d/docs/reports/testing/evidence/2026-11-19-faith-ui)。
 
 - `faith_ui_walk.gd`：
   - 用法 `--script faith_ui_walk.gd -- <输出目录> <模式>`，模式有 setup / ui / gods / layout / old。

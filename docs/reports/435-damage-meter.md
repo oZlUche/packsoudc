@@ -58,7 +58,7 @@
 - `core/run/damage_stats_log.gd`：追加写文件；`GameFlow._record_damage` 在每场结束时调。
 - `ui/battle/damage_meter_window.gd`：悬浮窗；`BattleView.meter` 跟着回放喂，`battle_screen.gd` 挂窗、存位置。
 - 设置：`damage_meter_open`（默认 true）、`damage_meter_pos`。
-- 测试 `tests/battle/test_damage_meter_435.gd`；截图脚本 [435-shots/meter_shot.gd](435-shots/meter_shot.gd)。
+- 测试 `tests/battle/test_damage_meter_435.gd`；截图脚本 [435-shots/meter_shot.gd](https://github.com/oZlUche/packsoudc/blob/d5a61481e1bdaa9a67ee386c099c47af3ad7aa7d/docs/reports/435-shots/meter_shot.gd)。
 
 ## 五、补充（作者 12-05 13:09 反馈后）
 

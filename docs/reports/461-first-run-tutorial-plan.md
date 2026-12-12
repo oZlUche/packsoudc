@@ -29,8 +29,8 @@
 
 | 场景 | 建议的验收方法 |
 |---|---|
-| 键盘与鼠标出征 | 复用云测输入探针，在游戏视口发送真实按键。分别选【强攻】、【坚守】、撤销、返回及继续。中文中字号、英文大字号下，牌面、焦点和说明都可看全。[键盘探针](testing/evidence/2026-12-06-ux/keyboard_walk.gd) · [鼠标探针](testing/evidence/2026-12-06-ux/setup_walk.gd) |
-| 两种容器的首次机会 | 两个独立新档分别从搜索和战利品开始，背包与容器各放一把匕首。按「揭示 → 查看教程 → 返回 → 拾取 → 取消合成 → 再次确认」走完。检查两个标记的触发时刻及材料数量；再进另一类容器、读档重开，首次卡均不重复。[拾取探针](testing/evidence/2026-12-02-cloud/container_hint.gd) |
+| 键盘与鼠标出征 | 复用云测输入探针，在游戏视口发送真实按键。分别选【强攻】、【坚守】、撤销、返回及继续。中文中字号、英文大字号下，牌面、焦点和说明都可看全。[键盘探针](https://github.com/oZlUche/packsoudc/blob/d5a61481e1bdaa9a67ee386c099c47af3ad7aa7d/docs/reports/testing/evidence/2026-12-06-ux/keyboard_walk.gd) · [鼠标探针](https://github.com/oZlUche/packsoudc/blob/d5a61481e1bdaa9a67ee386c099c47af3ad7aa7d/docs/reports/testing/evidence/2026-12-06-ux/setup_walk.gd) |
+| 两种容器的首次机会 | 两个独立新档分别从搜索和战利品开始，背包与容器各放一把匕首。按「揭示 → 查看教程 → 返回 → 拾取 → 取消合成 → 再次确认」走完。检查两个标记的触发时刻及材料数量；再进另一类容器、读档重开，首次卡均不重复。[拾取探针](https://github.com/oZlUche/packsoudc/blob/d5a61481e1bdaa9a67ee386c099c47af3ad7aa7d/docs/reports/testing/evidence/2026-12-02-cloud/container_hint.gd) |
 | 玩家能否理解 | 请首次体验者在无人提示下完成三个任务：选择偏防御的套装、解释本章能否带仓库物品、从容器选出能与背包合成的物品。记录是否独立完成、在哪里停下及是否误触翻页，供下一版决定是否调整纸签位置。 |
 | 搜索按钮与新增资源点 | 先观察玩家能否解释揭示中的【结束搜索】与揭示后的【收起】，以及解锁资源倾向后能否在资源点选到想搜的类型。当前没有误操作率数据；出现重复困惑时，再在对应按钮旁补一句说明。[资源点规则](456-unified-resource-node.md) |
 

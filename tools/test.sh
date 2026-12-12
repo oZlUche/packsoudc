@@ -8,9 +8,18 @@
 #
 #   bash tools/test.sh safe
 #
-# 全量跑（不带词）的末尾还查一遍 GDScript 静态警告（tools/warnings.sh，约半分钟），不是 0 就判失败。
+# 不带词时（快档、全量都算）末尾还查一遍 GDScript 静态警告（tools/warnings.sh，约半分钟），不是 0 就判失败。
 # 这台机器上收不了警告时先用 SKIP_WARNINGS=1 跳过，并把原因报给「代码审阅精简」。
+# 470（作者 2026-12-12）：不带词时默认跑快档，跳过 tests/slow_suites.txt 里的慢套件（约省四成时间）；
+# 合并前、每日巡检必须跑全量：
+#
+#   bash tools/test.sh --full
 set -u
+TIER="fast"
+if [ "${1:-}" = "--full" ]; then
+  TIER="full"
+  shift
+fi
 PATTERN="${1:-}"
 . "$(dirname "${BASH_SOURCE[0]}")/_godot.sh"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -30,7 +39,7 @@ TIMEOUT=""
 if command -v timeout >/dev/null 2>&1; then
   TIMEOUT="timeout 1800"
 fi
-$TIMEOUT "$GODOT" --headless --path "$ROOT" --script res://tests/run_tests.gd -- "$PATTERN" >"$LOG" 2>&1
+PACKSDC_TEST_TIER="$TIER" $TIMEOUT "$GODOT" --headless --path "$ROOT" --script res://tests/run_tests.gd -- "$PATTERN" >"$LOG" 2>&1
 code=$?
 
 # 过滤引擎与插件的噪声，只留测试输出和脚本错误
@@ -98,5 +107,8 @@ if [ -z "$PATTERN" ] && [ -z "${SKIP_WARNINGS:-}" ]; then
   fi
 fi
 
+if [ -z "$PATTERN" ] && [ "$TIER" = "fast" ]; then
+  echo "（快档：跳过了 tests/slow_suites.txt 里的慢套件；合并前跑 bash tools/test.sh --full）"
+fi
 echo "EXIT=$code"
 exit $code

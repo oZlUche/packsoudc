@@ -13,7 +13,7 @@
 
 ## 二、口径
 
-- **数据**：道具与配方读 `data/authoring/`；出处用 `MaterialSupplyAudit.external_sources`（生产代码算的，不是按标签猜）跑魔法废墟（自由模式）、机关沙漏、切片三章各 6 个种子。脚本：[probe_sources.gd.txt](343-noncombat-items/probe_sources.gd.txt)（出处探针）和 [build_table.py](343-noncombat-items/build_table.py)；人工判断都在 [recs.py](343-noncombat-items/recs.py)。
+- **数据**：道具与配方读 `data/authoring/`；出处用 `MaterialSupplyAudit.external_sources`（生产代码算的，不是按标签猜）跑魔法废墟（自由模式）、机关沙漏、切片三章各 6 个种子。脚本：[probe_sources.gd.txt](343-noncombat-items/probe_sources.gd.txt)（出处探针）和 [build_table.py](https://github.com/oZlUche/packsoudc/blob/d5a61481e1bdaa9a67ee386c099c47af3ad7aa7d/docs/reports/343-noncombat-items/build_table.py)；人工判断都在 [recs.py](https://github.com/oZlUche/packsoudc/blob/d5a61481e1bdaa9a67ee386c099c47af3ad7aa7d/docs/reports/343-noncombat-items/recs.py)。
 - **稀有度**：普通 / 优良 / 稀有 / 史诗 / 传说 / 神话（字段 `rarity` 0～5，没填按普通）。
 - **基础价**：`ItemValue.of`（填了 `value` 用它，否则按稀有度每格价 × 格数）。基地出售回五成，局内商店回三成，贵重品与金银在基地按面值全额。
 - **人人都有的用途不写进格子**：任何道具都能**出售**、进休息点**铸炉**的三个槽（铸牌只能附在武器上）、在神坛**献祭**（「可献给」一栏列出会多给信力的神）。所以「仅可出售」= 除了这三样没有别的用处。

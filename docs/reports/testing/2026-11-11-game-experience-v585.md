@@ -62,7 +62,7 @@
 
 **实测：**第一战取得 `knife_brute`（蛮神赐福的匕首）；第二次搜索取得毒药瓶。按教学把毒药拖向匕首不会合成，发生物品挤出。守卫教学仍提示“先把毒药瓶拖到匕首上面合成涂毒匕首”，主选项不可用，却提供“手里没有匕首，就这么上”。背包里实际有异体匕首。最后通过备用选项打完守卫，结算合成 0。
 
-**根因证据：**[RecipeDef.matches](../../../core/inventory/recipe_def.gd) 精确匹配输入 ID；普通 `knife + poison_vial` 查得到配方，`knife_brute + poison_vial` 在直接拖拽与相邻拼接两种查询下都为 false。教学事件也只检查普通匕首与涂毒匕首。见[探针输出](evidence/2026-11-11-game-experience/recipe-probe.log)、[探针脚本](evidence/2026-11-11-game-experience/probe_recipe.gd)和[现场截图](images/2026-11-11-eval-09-crafting-gate.webp)。
+**根因证据：**[RecipeDef.matches](../../../core/inventory/recipe_def.gd) 精确匹配输入 ID；普通 `knife + poison_vial` 查得到配方，`knife_brute + poison_vial` 在直接拖拽与相邻拼接两种查询下都为 false。教学事件也只检查普通匕首与涂毒匕首。见[探针输出](evidence/2026-11-11-game-experience/recipe-probe.log)、[探针脚本](https://github.com/oZlUche/packsoudc/blob/d5a61481e1bdaa9a67ee386c099c47af3ad7aa7d/docs/reports/testing/evidence/2026-11-11-game-experience/probe_recipe.gd)和[现场截图](images/2026-11-11-eval-09-crafting-gate.webp)。
 
 **复现：**使用本报告版本和[合成前存档](evidence/2026-11-11-game-experience/tutorial-before-craft.json)，在隔离测试槽中恢复为 `run.json`，继续第二次搜索取得毒药瓶；确认棋盘已有 `knife_brute`，按教学尝试合成，再进入守卫事件。该文件保留种子及第一战后的棋盘；应在相同版本、隔离用户目录复核，不覆盖正常存档。
 

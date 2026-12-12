@@ -52,4 +52,4 @@
 
 ![暴击飘字](340-shots/crits.webp)
 
-截图脚本：[340-shots/crit_shot.gd](340-shots/crit_shot.gd)（`xvfb-run godot --path . --rendering-driver opengl3 --script res://docs/reports/340-shots/crit_shot.gd`，`SHOT_OUT` 指定输出）。
+截图脚本：[340-shots/crit_shot.gd](https://github.com/oZlUche/packsoudc/blob/d5a61481e1bdaa9a67ee386c099c47af3ad7aa7d/docs/reports/340-shots/crit_shot.gd)（`xvfb-run godot --path . --rendering-driver opengl3 --script res://docs/reports/340-shots/crit_shot.gd`，`SHOT_OUT` 指定输出）。
