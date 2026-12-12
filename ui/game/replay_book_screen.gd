@@ -63,8 +63,6 @@ func open(payload: Dictionary) -> void:
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_list)
 	_filters = HFlowContainer.new()
-	_filters.add_theme_constant_override("h_separation", 6)
-	_filters.add_theme_constant_override("v_separation", 4)
 	left.add_child(_filters)
 	var box := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_TOOLTIP, UiTheme.TOOLTIP_MARGIN + 4, 6, UiTheme.TOOLTIP_MARGIN, 6)
 	box.size_flags_vertical = Control.SIZE_EXPAND_FILL
