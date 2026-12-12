@@ -120,12 +120,16 @@ static func run_fruit_drinks_roast(t: TestCase) -> void:
 	t.check(FoodModule.is_edible(berry_def), "水果能生吃")
 	t.check(not FoodModule.is_edible(run.items.get_def(&"game_meat")), "生肉不能直接吃")
 	var berry := _add(run, &"wild_berry")
-	var base_regen := run.compile_player().meal_regen_hp
+	var base_regen := int(run.compile_player().axes.get(StatAxes.REGEN_HP, 0))
 	var got := fm.eat(berry)
 	t.check(int(got.get("steps", 0)) >= 2 and int(got.get("steps", 0)) <= 4, "水果 3 步 ±1")
 	var flat := float(Canteen.entry_of(berry_def).get("flat", 0.0))
 	t.check(flat > 0.0, "野莓下锅是固定回血")
-	t.check(is_equal_approx(run.compile_player().meal_regen_hp - base_regen, flat), "生吃野莓：战斗中每秒回血 +%s（同下锅那一行）" % flat)
+	t.eq(int(run.compile_player().axes.get(StatAxes.REGEN_HP, 0)) - base_regen, roundi(flat), "生吃野莓：开战【回春】+%d 层（作者 12-12）" % roundi(flat))
+	# 作者 12-12：百分比的水果给【再生】（每层每秒恢复生命上限的 1%），开战挂上
+	var pomelo := _add(run, &"honey_pomelo")
+	fm.eat(pomelo)
+	t.eq(int(run.compile_player().axes.get(StatAxes.REGEN_HP_PCT, 0)), 5, "生吃蜜柚：开战【再生】5 层")
 	# 酒水：开战带轴
 	var ale := _add(run, &"ale")
 	t.check(FoodModule.can_eat(run, ale), "麦酒能喝")

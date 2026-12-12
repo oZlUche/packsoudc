@@ -4,7 +4,7 @@
 ## - 食材仓库（[member store]）和锅（[member pot]）都是格子盘，只收食材；大小按灰灯的声望节点（[method sizes]），只长不缩。
 ## - 一锅的效果（[method meal_of]）：四类各管一种属性，同一属性固定值相加、百分比相加；主食另外给饱腹。
 ##   负重上限、耐力上限、耐力回复和科技同一条算式（[method RunContext.scaled]：基数 ×（1 + Σ%）+ Σ固定）；
-##   战斗中每秒回血是独立的一项，只在水果之间相加，不吃别的治疗、回复加成（[member CombatantSpec.meal_regen_hp]）。
+##   水果（作者 12-12）：固定值给【回春】层数、百分比给【再生】层数（[method RunState.compile_player] 开战时挂上）。
 ## - 一局里的饱腹与效果在 [MealModule]。纯逻辑，存盘由 [GameFlow] 做
 class_name Canteen
 extends RefCounted
@@ -231,11 +231,18 @@ static func line_of(meal: Dictionary, stat: StringName) -> String:
 	var p := float((meal.get("pct", {}) as Dictionary).get(String(stat), 0.0))
 	if f == 0.0 and p == 0.0:
 		return ""
+	if stat == BattleStats.REGEN_HP:     # 作者 12-12：水果给 buff 层数 ——「[开战时] 【回春】×2 · 【再生】×5」
+		var buffs: Array[String] = []
+		if f != 0.0:
+			buffs.append("%s×%s" % [UiText.t("tip.bracket") % StatAxes.name_of(StatAxes.REGEN_HP, 1), num(f)])
+		if p != 0.0:
+			buffs.append("%s×%s" % [UiText.t("tip.bracket") % StatAxes.name_of(StatAxes.REGEN_HP_PCT, 1), num(p)])
+		return "[%s] " % UiText.t("trig.battle_start") + UiText.t("tip.list_sep").join(buffs)
 	var parts: Array[String] = []
 	if f != 0.0:
 		parts.append("+" + num(f))
 	if p != 0.0:
-		parts.append((UiText.t("canteen.hp_pct") if stat == BattleStats.REGEN_HP else "+%s%%") % num(p))
+		parts.append("+%s%%" % num(p))
 	return UiText.t("canteen.line") % [UiText.t("canteen.stat_" + String(stat)), UiText.t("tip.list_sep").join(parts)]
 
 
@@ -278,6 +285,9 @@ static func final_lines(ch: CharacterDef, meal: Dictionary) -> Array[String]:
 		return out
 	for stat in STATS:
 		if line_of(meal, stat) == "" or (stat == CARRY and ch.weight_capacity <= 0):
+			continue
+		if stat == BattleStats.REGEN_HP:
+			out.append(line_of(meal, stat))     # 作者 12-12：buff 层数对谁都一样
 			continue
 		var b := base_of(ch, stat)
 		out.append(UiText.t("canteen.final") % [UiText.t("canteen.stat_" + String(stat)), num(b), num(b + gain_for(ch, meal, stat))])
