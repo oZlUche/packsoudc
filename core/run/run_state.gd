@@ -718,21 +718,24 @@ func compile_player() -> CombatantSpec:
 	if food != null:
 		input.skip_tags.append(FoodModule.TAG)
 		food.compile_into(input)
+	# 作者 12-12：水果的回血统一成 buff 层数 —— 固定值 = 【回春】（生命回复轴，每层每秒 +1），百分比 = 【再生】（每层每秒恢复生命上限的 1%）。
+	# 那顿饭和生吃的水果先相加再取整
+	var fruit_hp := Vector2.ZERO
+	var meal := MealModule.of(self)
+	if meal != null:
+		fruit_hp += meal.regen_hp()
+	if food != null:
+		fruit_hp += food.regen_hp()
+	if roundi(fruit_hp.x) > 0:
+		input.shift_axis(StatAxes.REGEN_HP, roundi(fruit_hp.x))
+	if roundi(fruit_hp.y) > 0:
+		input.shift_axis(StatAxes.REGEN_HP_PCT, roundi(fruit_hp.y))
 	OrganTraits.apply(input, self)     # 395：吃下的器官（蛮神直接吃的 + 那顿饭里的）
 	input.faith = FaithTags.tag_of(active_faith_id())     # 信仰重构 A：有效信仰显式进编译输入
 	var spec := BattleCompiler.compile(board, input)
 	if active_faith_id() == &"skill":
 		SkillMomentumPerk.graft_fist(self, spec, input)     # 396 技巧之神【徒手大师】：没有武器就有【拳头】
 	spec.passives = BattlePassives.of(self, input)     # 103：常驻加成也进 buff 栏（编译带的轴层数一起）
-	var meal := MealModule.of(self)     # 355：水果的每秒回血 —— 独立一项，不进别的算式
-	if meal != null:
-		var hp := meal.regen_hp()
-		spec.meal_regen_hp = hp.x
-		spec.meal_regen_hp_pct = hp.y
-	if food != null:     # 458 补充：生吃的水果，回血和那顿饭走同一条独立的路
-		var fr := food.regen_hp()
-		spec.meal_regen_hp += fr.x
-		spec.meal_regen_hp_pct += fr.y
 	return spec
 
 

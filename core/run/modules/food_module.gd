@@ -1,7 +1,7 @@
 ## 458（作者 2026-12-05，单位选 A 地图步数）：食物【吃】一次、持续 N 步。
 ##
 ## - 能吃的是 [member ItemDef.eat_steps] > 0 的道具（口粮、腌肉干、熏鱼、行军军粮……），还有水果（作者 12-06「让水果可以生吃」：
-##   食堂表里归「水果」的食材，生吃给它下锅那一行的每秒回血，持续 [constant FRUIT_STEPS] 步；回血走 [member CombatantSpec.meal_regen_hp] 那条独立的路）。
+##   食堂表里归「水果」的食材，生吃给它下锅那一行的每秒回血，持续 [constant FRUIT_STEPS] 步；作者 12-12 起换成【回春】/【再生】层数，和那顿饭相加）。
 ## - 酒水这类另有 [member ItemDef.eat_axes]：每份每场开战带几层标准轴。吃下去这件就从棋盘上拿走，
 ##   它 [member ItemDef.combat] 的基础属性变成一份「饱食」，走 N 步（每花一个行动点 −1，和地图 buff 同一个计时）后没了。
 ## - N = eat_steps ± [constant SPREAD]（随机，至少 1）；同一种吃几次就叠几份，各自倒数，不封顶。
@@ -158,6 +158,16 @@ func _double_factor() -> float:
 	return float(perk.get("factor")) if perk != null else 1.0
 
 
+## 一种水果生吃给几层 [回春, 再生]（下锅那一行四舍五入，至少 1）；不是水果 = 0
+static func fruit_stacks(def: ItemDef) -> Vector2i:
+	if not is_fruit(def):
+		return Vector2i.ZERO
+	var e := Canteen.entry_of(def)
+	if e.is_empty():
+		return Vector2i.ZERO
+	return Vector2i(maxi(1, roundi(float(e["flat"]))) if e.has("flat") else 0, maxi(1, roundi(float(e["pct"]))) if e.has("pct") else 0)
+
+
 ## 生效中的饱食有几份
 func count() -> int:
 	return entries.size()
@@ -206,11 +216,11 @@ func rows() -> Array[Dictionary]:
 		var lines: Array[String] = []
 		for a in row["axes"]:
 			lines.append("%s %+d" % [StatAxes.name_of(StringName(String(a)), int(row["axes"][a])), int(row["axes"][a])])
-		var rg: Vector2 = row["regen"]
-		if rg.x > 0.0:
-			lines.append(UiText.t("food.regen_flat") % TextTemplate.num(rg.x))
-		if rg.y > 0.0:
-			lines.append(UiText.t("food.regen_pct") % TextTemplate.num(rg.y))
+		var rg: Vector2 = row["regen"]     # 作者 12-12：水果写成【回春】/【再生】层数
+		if roundi(rg.x) > 0:
+			lines.append(UiText.t("tip.eat_axis") % [StatAxes.name_of(StatAxes.REGEN_HP, roundi(rg.x)), roundi(rg.x)])
+		if roundi(rg.y) > 0:
+			lines.append(UiText.t("tip.eat_axis") % [StatAxes.name_of(StatAxes.REGEN_HP_PCT, roundi(rg.y)), roundi(rg.y)])
 		row["lines"] = lines
 		out.append(row)
 	return out
