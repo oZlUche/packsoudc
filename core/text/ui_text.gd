@@ -2406,10 +2406,11 @@ const TEXT := {
 	"food.ate": {"zh": "吃下%s：%d 步内 %s", "en": "Ate %s: for %d steps, %s"},
 	"food.note_name": {"zh": "饱食·%s", "en": "Fed: %s"},
 	"food.note_left": {"zh": "最短的一份还剩 %d 步", "en": "Shortest serving: %d steps left"},
-	"tip.eat_raw": {"zh": "能生吃：下锅那一行，约 %d 步", "en": "Can be eaten raw: the pot line, about %d steps"},
 	"food.regen_flat": {"zh": "战斗中每秒回复生命 %s", "en": "Restore %s Health per second in battle"},
 	"food.regen_pct": {"zh": "战斗中每秒回复生命上限的 %s%%", "en": "Restore %s%% of Max Health per second in battle"},
-	"tip.eat_title": {"zh": "吃下 · 约 %d 步", "en": "Eaten · about %d steps"},
+	"tip.eat_head": {"zh": "可食用", "en": "Edible"},     # 作者 12-11
+	"tip.eat_line": {"zh": "%s：%s 持续%d步", "en": "%s: %s for %d steps"},
+	"tip.eat_sep": {"zh": "，", "en": ", "},
 	"bag.ate": {"zh": "吃下%s：生命上限 +%s", "en": "Ate %s: Max Health +%s"},
 	"bag.ate_stamina": {"zh": "吃下%s：生命上限 +%s，耐力上限 +%s", "en": "Ate %s: Max Health +%s, Max Stamina +%s"},
 	"bag.ate_organ": {"zh": "吃下%s：%s", "en": "Ate %s: %s"},     # 395 器官

@@ -206,10 +206,11 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	var fight_values := {}
 	var fight_rule_index := -1
 	var fight: Array = []     # 417：「战斗」小节的行（[左, 右]）
-	if FoodModule.is_edible(def) and not wild:     # 458：食物吃下才给，下面的属性是吃下后持续约几步的
-		lines.append("[b][color=%s]%s[/color][/b]" % [POT_TITLE, UiText.t("tip.eat_title" if not FoodModule.is_fruit(def) else "tip.eat_raw") % FoodModule.steps_of(def)])
-		for a in def.eat_axes:     # 酒水：吃下后开战带的轴
-			lines.append("%s [b]%+d[/b]" % [StatAxes.name_of(StringName(String(a)), int(def.eat_axes[a])), int(def.eat_axes[a])])
+	# 作者 12-11：「下锅」小节只在食堂（食材仓库 / 锅）里直接显示，那里也不写「可食用」；别处固定悬浮窗后才展开
+	var in_canteen := board != null and (board.id == Canteen.STORE_ID or board.id == Canteen.POT_ID)
+	var edible := FoodModule.is_edible(def) and not wild
+	if edible and not in_canteen:     # 458 + 作者 12-11：能直接吃的只写一行「可食用：A，B 持续N步」
+		lines.append(eat_line(def))
 	# 087（作者定）：没有「主武器」—— 包里每一件武器都各自出手，这里每件都按自己的规则写
 	if profile != null:
 		var own := StatSet.new()     # 279 补充二：自带属性按品质算完再写（品质 0 = 定义原值）
@@ -231,6 +232,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			if weapon and key == BattleStats.CRIT_CHANCE:
 				fight_values["crit_chance"] = v * 100.0     # 武器自带的暴击率和暴击伤害一起进「战斗」表
 				continue
+			if edible:
+				continue     # 作者 12-11：食物的属性已经写进「可食用」那一行（带着不给）
 			lines.append("%s [b]%s[/b]" % [Glossary.stat_name(StringName(String(key))), base_stat_text(StringName(String(key)), v)])
 		if not is_equal_approx(profile.power_mult, 1.0) and not weapon:
 			lines.append("%s [b]×%s[/b]" % [UiText.t("tip.power"), str(profile.power_mult)])     # 273：说明留给作者，威力系数写成生成行（417：武器的进「战斗」小节）
@@ -418,6 +421,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if not fight.is_empty() and board != null and board.has_item(inst.uid):
 		pinned_fight = _pinned_fight.bind(inst, wild, fight_rule_index, fight_values, found)
 	var pot_head := "" if pot == "" else pot_title()
+	var pot_on_pin := pot != "" and not in_canteen     # 作者 12-11：食堂外「下锅」小节等固定悬浮窗后才展开
 	if pot != "":
 		pot = "[font_size=%d][color=@tip_fg]%s[/color][/font_size]" % [BODY_SIZE, Glossary.mark_rich(pot, found)]
 	var recipe_title := ""
@@ -429,8 +433,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		var dtype := String(fight_values.get("type", DamageTypes.PHYSICAL))
 		var color := "@tip_fg" if dtype == String(DamageTypes.PHYSICAL) else "@%s%s" % [TextTemplate.DAMAGE_STYLE, dtype]
 		headline = "[right][font_size=38]%s[/font_size]\n[font_size=%d][color=@tip_meta]%s[/color][/font_size][/right]" % [_fight_val(String.num(float(fight_values.dps), 1), "", color), SUB_SIZE - 2, UiText.t("tip.f_dps")]
-	var text := head + ("\n" + headline if headline != "" else "") + "\n" + (String(honor.heading) + "\n" if not honor.is_empty() else "") + (fight_head + "\n" + fight_bb + "\n" if fight_bb != "" else "") + (pot_head + "\n" + pot + "\n" if pot != "" else "") + (body + "\n" if body != "" else "") + (faith_title + "\n" + faith + "\n" if faith != "" else "") + (recipe_title + "\n" + recipes + "\n" if recipes != "" else "") + (source + "\n" if source != "" else "") + foot + (UiText.t("tip.set") % set_name if set_name != "" else "")
-	return {"ground": preload("res://ui/inventory/tooltip_ground.gd").category(def), "rarity": rarity, "nameplate": name_line, "headline": headline, "rank_line": rank_line, "tags_line": Glossary.mark_rich(tags_line, found), "source": source, "head": head, "honor": honor, "fight_title": fight_head, "fight": fight_bb, "pinned_fight": pinned_fight, "pot_title": pot_head, "pot": pot, "body": body, "faith_title": faith_title, "faith": faith, "recipe_title": recipe_title, "recipes": recipes, "foot": foot, "set": set_name, "text": text, "terms": terms}
+	var text := head + ("\n" + headline if headline != "" else "") + "\n" + (String(honor.heading) + "\n" if not honor.is_empty() else "") + (fight_head + "\n" + fight_bb + "\n" if fight_bb != "" else "") + (pot_head + "\n" + pot + "\n" if pot != "" and not pot_on_pin else "") + (body + "\n" if body != "" else "") + (faith_title + "\n" + faith + "\n" if faith != "" else "") + (recipe_title + "\n" + recipes + "\n" if recipes != "" else "") + (source + "\n" if source != "" else "") + foot + (UiText.t("tip.set") % set_name if set_name != "" else "")
+	return {"ground": preload("res://ui/inventory/tooltip_ground.gd").category(def), "rarity": rarity, "nameplate": name_line, "headline": headline, "rank_line": rank_line, "tags_line": Glossary.mark_rich(tags_line, found), "source": source, "head": head, "honor": honor, "fight_title": fight_head, "fight": fight_bb, "pinned_fight": pinned_fight, "pot_title": pot_head, "pot": pot, "pot_on_pin": pot_on_pin, "body": body, "faith_title": faith_title, "faith": faith, "recipe_title": recipe_title, "recipes": recipes, "foot": foot, "set": set_name, "text": text, "terms": terms}
 
 
 ## 257：赐福小节 —— 每条加成一行两列（左：生效条件 `@faith`；右：加成 `@val`）（作者 2026-11-30 删了信物，信物脚注随之删掉）。
@@ -1228,6 +1232,29 @@ static func canteen_line(def: ItemDef) -> String:
 	if rows.is_empty():
 		return ""
 	return Glossary.columns(rows, Glossary.two_widths(rows))
+
+
+## 作者 12-11：能直接吃的道具一行写完 ——「可食用：耐力上限 +80，耐力回复 +4 持续6步」。
+## 普通食物写吃下后的属性，酒水写开战带的层数，水果写下锅那一行的每秒回复；步数是基数（实际吃下 ±1）
+static func eat_line(def: ItemDef) -> String:
+	var parts: Array[String] = []
+	if FoodModule.is_fruit(def):
+		var e := Canteen.entry_of(def)
+		if not e.is_empty():
+			var amount := "+" + Canteen.num(float(e["flat"])) if e.has("flat") else UiText.t("canteen.hp_pct") % Canteen.num(float(e["pct"]))
+			parts.append("%s [b]%s[/b]" % [UiText.t("canteen.stat_" + String(e["stat"])), amount])
+	else:
+		if def.combat != null:
+			for key in def.combat.base_stats:
+				var stat := StringName(String(key))
+				var v := float(def.combat.base_stats[key])
+				var name := UiText.t("card.stat_max_hp") if stat == BattleStats.MAX_HP else Glossary.stat_name(stat)     # 455：生命上限
+				var axis := StatAxes.axis_for_stat(stat)
+				var num := "%s%%" % StatAxes._num(v * 100.0) if axis != &"" and bool(StatAxes.info(axis).get("pct", false)) else Canteen.num(v)
+				parts.append("%s [b]%s%s[/b]" % [name, "+" if v >= 0.0 else "", num])
+		for a in def.eat_axes:     # 酒水：吃下后开战带的轴
+			parts.append("%s [b]%+d[/b]" % [StatAxes.name_of(StringName(String(a)), int(def.eat_axes[a])), int(def.eat_axes[a])])
+	return UiText.t("tip.eat_line") % ["[b][color=%s]%s[/color][/b]" % [POT_TITLE, UiText.t("tip.eat_head")], UiText.t("tip.eat_sep").join(parts), FoodModule.steps_of(def)]
 
 
 ## 「下锅」小节的标题（黄铜色粗体）
