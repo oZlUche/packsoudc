@@ -86,8 +86,12 @@ title = "墙根的药摊"
 titles = {
 "en": "The Wall-side Remedy Stall"
 }
-text = "一名药贩把封好的药品摆在墙影里，摊布上压着半截帝国路税木牌。“想便宜些，就拿干草药来换。”他指向其中一份，包装仍然完整。"
+text = "墙根的阴影里，半截帝国路税木牌压着摊布。药贩挑出一包药，翻过来给你看完好的封口。
+
+「想省点钱？拿干草药来换。」"
 texts = {
-"en": "A remedy seller has laid out sealed medicines in the shade of the wall, half an Imperial road-toll tag weighing down the cloth. \"Want it cheaper? Trade me dried herbs.\" He points at one parcel, its wrapping still intact."
+"en": "In the shade of the wall, half an Imperial toll tag holds down a stall cloth. The seller picks out a packet of medicine and turns it over to show you the seal, still intact.
+
+“Want to save your coin? I'll take dried herbs.”"
 }
 options = Array[ExtResource("1_pmprw")]([SubResource("Resource_vwu1g"), SubResource("Resource_qvf47"), SubResource("Resource_ouo0n")])

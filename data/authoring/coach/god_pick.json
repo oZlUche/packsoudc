@@ -1,8 +1,8 @@
 {
   "id": "god_pick",
   "steps": [
-    {"target": "shrines", "text": "万神院里的神。没解锁的写着？？？？，声望到了那个节点才开。", "texts": {"en": "The gods of the Senatus Panthei. Locked ones show ????; they open once your Standing reaches their milestone."}},
-    {"target": "none", "text": "不想奉神就选无信者，升级只出通用牌。", "texts": {"en": "Choose Faithless to follow no god; level-ups then offer only general cards."}},
-    {"target": "choose", "text": "点【奉祂】定下这一局奉谁。", "texts": {"en": "Click Follow to choose this run's god."}}
+    {"target": "shrines", "text": "「？？？？」表示尚未解锁。拜访一座神殿，再奉这位神出征一局，胜负都算。", "texts": {"en": "Visit a temple and complete a run following its god to unlock them, win or lose. Locked gods appear as ????."}},
+    {"target": "none", "text": "选择【无信者】就不奉神，升级时只会出现通用牌。", "texts": {"en": "Choose Faithless to follow no god. You'll only see general cards when you level up."}},
+    {"target": "choose", "text": "点【奉祂】，本局就跟随这位神。", "texts": {"en": "Select Follow to devote this run to the chosen god."}}
   ]
 }

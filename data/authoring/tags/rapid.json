@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Rapid"
   },
-  "description": "出手快、单下轻的打法。",
+  "description": "每一击都较轻，胜在出手快。",
   "descriptions": {
-    "en": "Fast, light hits."
+    "en": "Quick attacks that deal light damage per hit."
   },
   "tip": false,
   "category": "internal",

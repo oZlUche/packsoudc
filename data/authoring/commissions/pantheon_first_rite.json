@@ -9,9 +9,9 @@
   "stages": [
     {
       "goal": "faith_runs",
-      "text": "在万神院选一位神，奉着祂出征一次，战败也算",
+      "text": "选一位神，奉祂出征一次。战败也算。",
       "texts": {
-        "en": "Choose a god at the Senatus and follow that god on a run; a defeat counts too"
+        "en": "Follow a god for one run. Defeat counts too."
       }
     }
   ],

@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Superconduct"
   },
-  "description": "对手获得反应层数那么多层【易伤】。",
+  "description": "每层反应使对手获得一层【易伤】。",
   "descriptions": {
-    "en": "The opponent gains Vulnerable equal to the reaction stacks."
+    "en": "Inflict one stack of Vulnerable per reaction stack."
   },
   "elements": [
     "ice",

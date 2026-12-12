@@ -100,9 +100,9 @@ god = "自然之神（回归、容纳、变化）"
 gods = {
 "en": "God of Nature (return, containment, change)"
 }
-description = "和生命密切相关，帝国诸神之一，信徒分布极为宽广，祭祀繁多，影响力很大"
+description = "祂与生命息息相关。帝国境内信徒遍布各地，祭仪繁多，在诸神中影响深远。"
 descriptions = {
-"en": "Closely bound to life. One of the Empire's gods, with followers almost everywhere, many rites and great influence."
+"en": "Closely bound to life, this god has followers across the Empire. The many rites held in their honor speak to their influence."
 }
 core_line = "枯萎 / 新生：对手每失去 1 点生命获得 1 层枯萎，你每恢复 1 点生命获得 1 层新生，持续伤害、持续恢复也算"
 core_lines = {

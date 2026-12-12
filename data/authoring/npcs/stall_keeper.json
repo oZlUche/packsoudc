@@ -9,17 +9,17 @@
     {
       "id": "guide_1",
       "kind": "guide",
-      "text": "相中了又没钱？先给它拴上，下回来还在",
+      "text": "看中了，钱没带够？先拴上。下回来，我还给你留着。",
       "texts": {
-        "en": "Fancy it but short on coin? Tie it down and it'll still be here next time."
+        "en": "Short on coin? Tie it down. I'll keep it here for your next visit."
       }
     },
     {
       "id": "guide_2",
       "kind": "guide",
-      "text": "嫌货不好？花点钱我给你换一批，不过越换越贵哦",
+      "text": "没看上眼的？花点钱，给你换一摊。先说好，越换越贵啊。",
       "texts": {
-        "en": "Don't like the lot? Pay a little and I'll bring out another. It gets dearer each time, mind."
+        "en": "Nothing catch your eye? A little coin buys a fresh selection. Mind you, the price goes up each time."
       }
     },
     {
@@ -41,17 +41,17 @@
     {
       "id": "guide_5",
       "kind": "guide",
-      "text": "等你家底厚了，我的货色也跟着上档次",
+      "text": "想看更好的货？把高级货物升一升，我这摊子也能多摆几样。",
       "texts": {
-        "en": "Once your house is better off, my wares go up a notch too."
+        "en": "Want a wider choice? Upgrade Finer Goods and I'll make room for more."
       }
     },
     {
       "id": "guide_6",
       "kind": "guide",
-      "text": "拴上的和打了星的我一件不收，袋子也不收",
+      "text": "用快速出售时，拴了绳的、打了星的，都会给你留着。想卖包，得去包架上单独卖。",
       "texts": {
-        "en": "I won't take anything tied down or starred, and no bags."
+        "en": "Quick sell leaves locked and starred goods alone. Bags? Sell those separately from the Bag Rack."
       }
     }
   ]

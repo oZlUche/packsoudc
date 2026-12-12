@@ -9,9 +9,9 @@
     "endurance"
   ],
   "column": 1,
-  "description": "背得更多再开始吃力：按角色自己的负重上限加百分比。",
+  "description": "按比例提高角色的负重上限，能多背些东西才会吃力。",
   "descriptions": {
-    "en": "Carry more before it gets heavy: a percentage of the character's own Load limit."
+    "en": "Increase your character's Load limit by a percentage so you can carry more before slowing down."
   },
   "effect": {
     "type": "tech_run_buff",

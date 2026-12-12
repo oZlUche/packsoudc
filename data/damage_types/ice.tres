@@ -9,7 +9,7 @@ display_name = "冰霜"
 display_names = {
 "en": "Ice"
 }
-description = "类型乘区：凛冽 / 回暖。攻击时格挡不减它，庇护减；会被护甲吸收。只是伤害，不附带元素（【寒冷】要另外施加）。"
+description = "冰霜攻击绕过格挡，但庇护能减免，护甲能吸收。凛冽和回暖影响冰霜伤害。单纯的冰霜伤害不会施加【寒冷】。"
 descriptions = {
-"en": "Type multiplier: Bitter Cold / Thaw. On an attack, Block doesn't reduce it but Aegis does; Armor absorbs it. Damage only: it applies no element (Chill is applied separately)."
+"en": "Ice attacks bypass Block. Aegis reduces them and Armor absorbs them. Bitter Cold and Thaw modify Ice damage. The damage alone does not inflict Chill."
 }

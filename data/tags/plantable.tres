@@ -9,9 +9,9 @@ display_name = "可播种"
 display_names = {
 "en": "Plantable"
 }
-description = "苗圃里能当种苗：从仓库拖进地里就种上。"
+description = "可在苗圃用作种苗。从仓库拖到空地上即可种下。"
 descriptions = {
-"en": "Can be planted in the nursery: drag it from the warehouse onto a field."
+"en": "Use as a seedling in the Nursery. Drag it from the Warehouse to an empty plot."
 }
 tip = false
 category = "internal"

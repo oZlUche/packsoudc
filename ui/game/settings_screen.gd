@@ -116,7 +116,7 @@ func open(_payload: Dictionary) -> void:
 		dev.add_child(_wrapped("节点浮窗按章节开放（第二章才开），这里能强制打开先看效果。", 12, UiPalette.DIM, 500))
 		_tooltip_btn = StoneChip.toggle("节点浮窗预览", _flip.bind(&"node_tooltips_preview"))
 		dev.add_child(_tooltip_btn)
-		dev.add_child(_wrapped("战斗日志：每场战斗的内部日志（逐条、带时间）与回放存档写进 user://battle_logs，只留最近 %d 场。回放在开发工具的「战斗回放」里翻。" % BattleArchive.KEEP, 12, UiPalette.DIM, 500))
+		dev.add_child(_wrapped("战斗日志：每场战斗的内部日志（逐条、带时间）与战斗记录写进 user://battle_logs，只留最近 %d 场。可在开发工具的「战斗播放」中查看。" % BattleArchive.KEEP, 12, UiPalette.DIM, 500))
 		var row := _hbox(8)
 		_trace_btn = StoneChip.toggle("战斗日志", toggle_battle_trace)
 		row.add_child(_trace_btn)

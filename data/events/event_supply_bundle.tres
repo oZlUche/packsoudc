@@ -26,7 +26,7 @@ texts = {
 script = ExtResource("1_vukap")
 label = "拆开内层（倒计时 −{pass_time_actions}，食物补给 ×{give_pool_item_count}）"
 labels = {
-"en": "Open the inner pack (Countdown −{pass_time_actions}, food ×{give_pool_item_count})"
+"en": "Open the pack (Countdown −{pass_time_actions}, food ×{give_pool_item_count})"
 }
 outcomes = Array[ExtResource("2_hd8nn")]([SubResource("Resource_1g3vj"), SubResource("Resource_i5eow"), SubResource("Resource_b3fum")])
 
@@ -45,7 +45,7 @@ texts = {
 script = ExtResource("1_vukap")
 label = "回收外层（绳布材料 ×{give_pool_item_count}）"
 labels = {
-"en": "Salvage the outer wrapping (rope or cloth ×{give_pool_item_count})"
+"en": "Keep the wrapping (rope or cloth ×{give_pool_item_count})"
 }
 outcomes = Array[ExtResource("2_hd8nn")]([SubResource("Resource_22ivb"), SubResource("Resource_xx4yp")])
 
@@ -71,8 +71,12 @@ title = "油布下的补给"
 titles = {
 "en": "Supplies Under Oilcloth"
 }
-text = "断墙下压着一捆军团的油布，木牌上还刻着领用人的姓名。外层缠着可以回收的绳布，里面是防潮包好的食物。要保住内层的包装，得慢慢拆开。"
+text = "断墙下压着一捆军团的油布，木牌上还刻着领用人的名字。外头的绳布能回收，里头裹着防潮的干粮。
+
+想保住里面的封装，就得耐着性子慢慢拆。"
 texts = {
-"en": "A bundle of Legion oilcloth is pinned under a broken wall, a wooden tag still carved with the name of whoever signed for it. The outer wrapping is rope and cloth worth saving; inside, food packed against the damp. Keeping the inner wrapping whole means opening it slowly."
+"en": "A bundle of Legion oilcloth lies pinned beneath a broken wall. The wooden tag still bears the name of the soldier it was issued to. You can salvage the bindings or unwrap the food inside.
+
+Keeping the food sealed against damp will take time."
 }
 options = Array[ExtResource("1_vukap")]([SubResource("Resource_gc2cq"), SubResource("Resource_yqdlg"), SubResource("Resource_2a650")])

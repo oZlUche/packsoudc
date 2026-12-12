@@ -9,9 +9,9 @@ goal = &"visit_nodes"
 params = {
 "search_kind": "mine"
 }
-text = "走到一处矿点"
+text = "到访一处能采矿的地点"
 texts = {
-"en": "Reach a mine"
+"en": "Visit a site where you can mine ore"
 }
 
 [resource]

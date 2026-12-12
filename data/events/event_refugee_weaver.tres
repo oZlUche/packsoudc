@@ -19,9 +19,9 @@ amount = 16
 
 [sub_resource type="Resource" id="Resource_knw77"]
 script = ExtResource("5_jd1au")
-text = "她先试了试皮子的韧性，才数钱给你。针线随后穿过了第一道接缝。"
+text = "她拽了拽皮子，点点头，把钱数给你。转眼，针尖已经穿过了第一道接缝。"
 texts = {
-"en": "She tests how tough the leather is before counting out the coins. Then the needle goes through the first seam."
+"en": "She tugs at the leather, nods and counts out your coins. A moment later the needle slips through the first seam."
 }
 
 [sub_resource type="Resource" id="Resource_qjr6d"]
@@ -47,9 +47,9 @@ script = ExtResource("4_otk5v")
 
 [sub_resource type="Resource" id="Resource_5svyg"]
 script = ExtResource("5_jd1au")
-text = "她展开布边，看过没有霉斑的部分，把钱放进你手中。"
+text = "她展开布卷，沿着布边细细看了一遍。没见霉斑，这才把零钱数进你手里。"
 texts = {
-"en": "She unrolls the edge, checks the part free of mildew and puts the coins in your hand."
+"en": "She unrolls a length of linen and checks the edges for mildew. Satisfied, she counts the coins into your palm."
 }
 
 [sub_resource type="Resource" id="Resource_vmx4q"]
@@ -68,9 +68,9 @@ outcomes = Array[ExtResource("2_nxb5m")]([SubResource("Resource_5613c"), SubReso
 
 [sub_resource type="Resource" id="Resource_be03d"]
 script = ExtResource("5_jd1au")
-text = "你收好材料，她低头继续缝补那条旧腰带。"
+text = "你收好材料。她也收起钱袋，低下头继续摆弄那条旧腰带。"
 texts = {
-"en": "You put your materials away, and she bends back over the old belt."
+"en": "You put your supplies away. She tucks her purse out of sight and bends over the old belt again."
 }
 
 [sub_resource type="Resource" id="Resource_a7ixp"]
@@ -88,8 +88,16 @@ title = "补衣人的针"
 titles = {
 "en": "The Mender's Needle"
 }
-text = "避风处挂着几件补过许多次的外衣。补衣人指了指断开的腰带：“皮子或者布都行。我不缺针，缺的是能缝上去的东西。”她打开钱袋，让你看见里面确实还有零钱。"
+text = "避风的角落里挂着几件外衣，旧补丁上又摞着新补丁。补衣人指了指手里那条断成两截的腰带。
+
+「皮子也好，亚麻布也好，匀我一点吧。我这儿针倒是有的是，就是没东西往上缝了。」
+
+她解开钱袋，往你面前递了递。袋底还躺着几枚零钱。"
 texts = {
-"en": "A few coats, patched many times over, hang in the lee of the wind. The mender points at a broken belt. \"Leather or cloth, either will do. I've needles enough; what I lack is something to sew on.\" She opens her purse to show you there really are coins in it."
+"en": "A few coats hang in a sheltered corner, fresh patches sewn over old ones. The mender holds up a belt snapped in two.
+
+“Got any leather or linen to spare? Plenty of needles here. Just nothing left to sew on.”
+
+She opens her purse and tips it toward you. A few coins lie at the bottom."
 }
 options = Array[ExtResource("1_rxeqs")]([SubResource("Resource_k27k1"), SubResource("Resource_5ki4b"), SubResource("Resource_a7ixp")])

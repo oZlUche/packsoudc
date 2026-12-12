@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Brutus"
   },
-  "description": "擅长生存的奴隶探索者。生命 {max_hp}、体力 {vitality_max}、棋盘最宽、背得最多，扛得住、缓得过来。",
+  "description": "布鲁图斯是个命硬的奴隶探索者。生命 {max_hp}、体力 {vitality_max}，棋盘最宽，负重上限也最高。别人扛不住的，他还能再撑一阵。",
   "descriptions": {
-    "en": "A slave explorer who is good at surviving. Health {max_hp}, Vitality {vitality_max}, the widest board and the heaviest load: he takes the hits and recovers."
+    "en": "Brutus is an enslaved explorer with a knack for survival. With {max_hp} Health, {vitality_max} Vitality, the widest Board and the highest Load limit, he can take a beating and keep going."
   },
   "base_stats": {
     "max_hp": 300,

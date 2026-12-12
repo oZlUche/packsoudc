@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Marcus"
   },
-  "description": "擅长战斗的军团士兵。胸前的军功牌记着每一场胜仗，牌边的武器越打越狠；耐力 {max_stamina}、耐力回复最快。",
+  "description": "军团士兵马库斯胸前的军功牌记着每一场胜仗。军功越高，牌边的武器就越强。他有 {max_stamina} 点耐力，耐力回复也最快。",
   "descriptions": {
-    "en": "A legion soldier who is good at fighting. The phalera on his chest counts every win, and the weapons beside it hit harder and harder. Stamina {max_stamina} and the fastest Stamina Regen."
+    "en": "Marcus wears his Legion service record on his chest. Each victory earns Honor for his Phalera, empowering nearby weapons as it rises in rank. He has {max_stamina} Stamina and the fastest Stamina recovery."
   },
   "base_stats": {
     "max_hp": 195,

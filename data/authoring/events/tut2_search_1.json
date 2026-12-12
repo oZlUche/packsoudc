@@ -4,9 +4,9 @@
   "titles": {
     "en": "Two Pieces of Gear"
   },
-  "text": "这里埋着两件护具。搜两次，两件都拿到手 —— 但包里装不下两件，得选一件带上。\n\n先搜。",
+  "text": "这里埋着两件护具，搜两次就能找齐。包里只装得下一件，待会儿得做个取舍。",
   "texts": {
-    "en": "Two pieces of protective gear are buried here. Search twice and you'll have both, but your bag won't hold both. You'll have to pick one.\n\nSearch first."
+    "en": "Two pieces of gear lie buried here. Search twice to find both. You've only got room for one, so choose carefully."
   },
   "options": [
     {

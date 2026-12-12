@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Extreme"
   },
-  "description": "一下打普通武器四五下的量、一下也吃掉大半管耐力；敌人不带。",
+  "description": "单次伤害极高，出手时也会消耗大量耐力。敌人不会携带。",
   "descriptions": {
-    "en": "One hit worth four or five normal ones, and most of a stamina bar; enemies never carry it."
+    "en": "Hits exceptionally hard at a high Stamina cost. Enemies don't carry these."
   },
   "tip": false,
   "category": "internal",

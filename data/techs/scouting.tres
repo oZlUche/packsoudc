@@ -20,9 +20,9 @@ display_names = {
 "en": "Scouting"
 }
 requires = Array[StringName]([&"thorough_search"])
-description = "隐形的猎手走近到一定距离就看得见。"
+description = "隐形的猎手进入侦察范围时，你就能看见他们。"
 descriptions = {
-"en": "Hidden hunters become visible once they come close enough."
+"en": "Spot hidden Hunters when they enter scouting range."
 }
 tree = &"mechanism"
 effect = SubResource("Resource_jek2h")

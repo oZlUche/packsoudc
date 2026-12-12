@@ -36,9 +36,9 @@ display_name = "进阶七"
 display_names = {
 "en": "Ascension VII"
 }
-description = "进阶六的一切，再加：侵蚀蔓延更快（倒计时多扣 {countdown_percent}%，按走过的总步数算，向下取整）。在进阶六撤离一次后解锁。"
+description = "倒计时额外消耗 {countdown_percent}%，侵蚀更早来临。额外消耗按累计步数计算，向下取整。在进阶六成功撤离后解锁，保留此前的挑战规则。"
 descriptions = {
-"en": "Everything in Ascension VI, and erosion spreads faster (the countdown runs {countdown_percent}% faster, counted over all actions, rounded down). Unlocked by extracting once on Ascension VI."
+"en": "The Countdown drains {countdown_percent}% faster, bringing Erosion sooner. Extra time spent is based on total steps, rounded down. Extract on Ascension VI to unlock. Earlier challenges still apply."
 }
 challenge = "侵蚀蔓延更快"
 challenges = {

@@ -7,9 +7,9 @@
 script = ExtResource("2_i0ept")
 goal = &"camp_report"
 where = &"camp"
-text = "和摊主核对样货，签收"
+text = "和摊主核对样货，确认后签收"
 texts = {
-"en": "Check the sample goods with the stallholder and sign for them"
+"en": "Check the samples with the stallholder and sign for them"
 }
 
 [resource]

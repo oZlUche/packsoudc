@@ -9,8 +9,9 @@ display_name = "血肉"
 display_names = {
 "en": "Raw Flesh"
 }
+description = "兽肉和内脏等生料，可在食堂下锅。"
 descriptions = {
-"en": ""
+"en": "Raw cuts and organs for the Canteen."
 }
 tip = false
 category = "affiliation"

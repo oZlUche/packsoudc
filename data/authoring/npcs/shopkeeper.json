@@ -17,9 +17,9 @@
     {
       "id": "guide_2",
       "kind": "guide",
-      "text": "越往里走，我摆出来的货越好，嘿嘿",
+      "text": "往里走走，好货都在后头呢，嘿嘿。",
       "texts": {
-        "en": "The deeper you go, the finer the wares I lay out. Heh."
+        "en": "Further in, finer goods. Heh. You'll see."
       }
     },
     {
@@ -33,25 +33,25 @@
     {
       "id": "guide_4",
       "kind": "guide",
-      "text": "待得越久，就越出不去",
+      "text": "日晷可不等人。再不走，当心回不去了。",
       "texts": {
-        "en": "The longer you linger, the harder it is to leave."
+        "en": "That sundial won't wait for you. Dally too long and you'll miss your way out."
       }
     },
     {
       "id": "guide_5",
       "kind": "guide",
-      "text": "拿不动的先托付给出口那儿接应的人，他们比你先到家",
+      "text": "拿不动的，先托付给免费出口的接应员。他们比你先到家。",
       "texts": {
-        "en": "Hand what you can't carry to the crew waiting at the exit. They'll be home before you."
+        "en": "Leave what you can't carry with the crew at a free exit. They'll be home before you."
       }
     },
     {
       "id": "guide_6",
       "kind": "guide",
-      "text": "别太贪心，拿的东西越多，就越走不动路",
+      "text": "别光挑值钱的，也看看分量。背得太沉，可就走不动了。",
       "texts": {
-        "en": "Don't be greedy. The more you carry, the slower you walk."
+        "en": "Check the weight as well as the price. A heavy pack will slow you down."
       }
     },
     {
@@ -65,9 +65,9 @@
     {
       "id": "greet_2",
       "kind": "greet",
-      "text": "又是你？活着就好，活着才能照顾我生意",
+      "text": "哟，又是你！活着就好。活着，才好照顾我的生意。",
       "texts": {
-        "en": "You again? Good, you're alive. The living make better customers."
+        "en": "You again! Good to see you breathing. Can't have my regulars dying on me."
       }
     },
     {
@@ -89,41 +89,41 @@
     {
       "id": "greet_5",
       "kind": "greet",
-      "text": "朋友，你来得正好，我刚把摊子摆好",
+      "text": "朋友，来得正好。摊子才摆上，头一眼让你挑。",
       "texts": {
-        "en": "Friend, perfect timing. I've only just laid out the stall."
+        "en": "Just in time, friend. I've barely set up. You get first pick."
       }
     },
     {
       "id": "short_mine_1",
       "kind": "short_mine",
-      "text": "钱不够啊朋友，我这儿概不欠账",
+      "text": "还差点钱，朋友。我这儿概不欠账。",
       "texts": {
-        "en": "Not enough coin, friend. I don't sell on credit."
+        "en": "You're a few coins short, friend. No credit here."
       }
     },
     {
       "id": "short_mine_2",
       "kind": "short_mine",
-      "text": "这点钱可不够，少拿点，或者添点东西上来，嘿嘿",
+      "text": "秤还偏着呢。少拿点，或是再添件东西？嘿嘿。",
       "texts": {
-        "en": "That won't cover it. Take less, or put something more on the scale. Heh."
+        "en": "Scales are still tipping my way. Put something back or sweeten the deal, eh?"
       }
     },
     {
       "id": "short_mine_3",
       "kind": "short_mine",
-      "text": "钱袋都倒空了还差一截，拿点别的来换？",
+      "text": "钱袋倒空了也还差点。要不，拿件东西来抵？",
       "texts": {
-        "en": "Purse emptied and still short. Got something else to trade?"
+        "en": "Even the last coin won't cover it. Got anything to trade?"
       }
     },
     {
       "id": "short_his_1",
       "kind": "short_his",
-      "text": "好东西，可我没那么多钱啊",
+      "text": "好东西！可我把钱袋翻个底朝天也付不起啊。",
       "texts": {
-        "en": "Fine goods, but I don't have that much coin."
+        "en": "Fine goods! Shame I couldn't cover that even if I shook out every last coin."
       }
     },
     {
@@ -137,9 +137,9 @@
     {
       "id": "short_his_3",
       "kind": "short_his",
-      "text": "这单太大了，我这儿的钱见底了",
+      "text": "这笔买卖太大，我这点家底可吃不下。",
       "texts": {
-        "en": "This deal's too big. My coffers are scraped dry."
+        "en": "Too rich for my purse, that lot."
       }
     }
   ]

@@ -12,7 +12,7 @@ display_names = {
 inputs = Array[StringName]([&"antidote_satchel", &"styptic_dressing"])
 output = &"panacea"
 adjacent = true
-note = "止血敷料拖到解毒药囊上：合成万灵药。"
+note = "把止血敷料拖到解毒药囊上。"
 notes = {
-"en": "Drop the Styptic Dressing onto the Antidote Satchel: they make a Panacea."
+"en": "Drag Styptic Dressing onto Antidote Satchel."
 }

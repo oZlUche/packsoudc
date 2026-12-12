@@ -10,9 +10,9 @@
     {
       "goal": "camp_report",
       "where": "camp",
-      "text": "到河滩领一包试种种苗，划出一片地",
+      "text": "领一包试种的种苗，在河滩上划出一块地",
       "texts": {
-        "en": "Collect a packet of trial seedlings at the riverbank and mark out a bed"
+        "en": "Collect a packet of seedlings and mark out a plot on the riverbank"
       }
     }
   ],

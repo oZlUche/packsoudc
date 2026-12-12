@@ -11,13 +11,21 @@ display_names = {
 }
 category = &"faith"
 order = 8
-text = "{faith:skill}管尺度、变形与结构，锻造、战斗技巧和各种手艺都归祂，矮人、盗贼与工匠信祂。奉祂时，一场里叠起连击，经验值再多给；每局头一回得到一种工艺道具也给。献祭爱武器、防具、工艺品，带暴击属性的道具倍率最高。
+text = "{faith:skill}掌管尺度、变形与结构。锻造、战技和百般手艺都归祂管。矮人、盗贼和工匠都信奉祂。
 
-奉了祂就有【连击】：武器每攻击一次叠一层，额外攻击也算，每层急速提高 {faith_perk:skill:skill_momentum:haste_per}%，不设上限；有一次攻击因耐力不足未能出手，连击清零。开局和 {level:qual} 级各选一张技巧之神的质变牌（寻隙、架势、残心、破势、以攻待守、锋芒、一气呵成、大巧若拙……），有的让层数越堆越有用，有的在清零时给回报；升级时还会出技巧之神的基础牌。"
+武器每攻击一次，获得一层【连击】，额外攻击也算。每层提高 {faith_perk:skill:skill_momentum:haste_per}% 急速，层数不限。若有一次攻击因耐力不足而落空，连击就会清零。
+
+开局和 {level:qual} 级时选择质变牌。有些奖励高连击，有些在连击清零时生效。
+
+累积连击、每局首次获得一种工艺道具都能带来额外经验值。神坛偏爱武器、防具和工艺品，带暴击属性的祭品倍率最高。"
 texts = {
-"en": "{faith:skill} governs measure, transformation and structure. Forging, combat technique and every craft belong to this god, worshipped by dwarves, thieves and artisans. While you follow this god, you gain extra XP when you build Combo, and when you obtain a kind of Crafted item for the first time in a run. Offerings favor weapons, armor and crafted goods, and items with Crit stats earn the highest multiplier.
+"en": "{faith:skill} governs measure, transformation and structure. Smithing, combat techniques and every craft fall within this god's domain. Dwarves, thieves and artisans are among the faithful.
 
-Following this god grants Combo: each weapon attack, extra attacks included, builds one stack, and each stack raises your Haste by {faith_perk:skill:skill_momentum:haste_per}%, with no cap; when an attack fails for lack of Stamina, Combo resets to zero. At the start of a run and at levels {level:qual} you pick one of this god's Transformations (Find the Gap, Stance, Zanshin, Break Momentum, Offense as Defense, Cutting Edge, In One Breath, Artless Art and more): some make a high Combo pay off, others reward the reset. Level-ups also offer this god's base cards."
+Each weapon attack, including extra attacks, adds a Combo stack. Each stack grants {faith_perk:skill:skill_momentum:haste_per}% Haste with no cap. Miss an attack for lack of Stamina and the Combo resets.
+
+Choose Transformation cards at the start and at levels {level:qual}. Some reward long Combos. Others trigger when the Combo breaks.
+
+Building Combo and finding each kind of Crafted item for the first time in a run earn bonus XP. Offer weapons, armor or crafted goods. Items with Crit stats earn the highest multiplier."
 }
 related = Array[String](["faith_power_and_tiers", "altar_offering"])
 needs_faith = true

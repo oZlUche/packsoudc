@@ -65,17 +65,17 @@ title = "休息点"
 titles = {
 "en": "Rest Spot"
 }
-text = "一处能歇脚的地方。
+text = "总算有个歇脚的地方。
 
-这里恢复的是{b}体力{/b}：战斗输了失去体力，体力耗尽这一趟就算失败。你现在有 {vitality} 点。歇脚要让倒计时往前走，每个休息点只能歇一次。
+你还剩 {vitality} 点{b}体力{/b}。体力耗尽，这一趟就算失败。每个休息点只能歇一次，歇脚会消耗倒计时。
 
-生命和耐力不用歇，每场战斗开打都是满的。体力满着就接着走。"
+生命和耐力开战时都会恢复到上限。体力还满着，就接着走吧。"
 texts = {
-"en": "A place to catch your breath.
+"en": "A place to catch your breath at last.
 
-Resting restores {b}Vitality{/b}: you lose Vitality when you lose a fight, and at zero the run fails. You have {vitality} now. Resting moves the countdown forward, and each rest spot works once.
+You have {vitality} {b}Vitality{/b} left. Run out and you lose the run. Resting costs time, and you can only rest once at each spot.
 
-Health and Stamina don't need rest: every fight starts with them full. If your Vitality is full, keep going."
+Health and Stamina refill at the start of each battle. If your Vitality is full, keep moving."
 }
 options = Array[ExtResource("1_me00x")]([SubResource("Resource_21fqe"), SubResource("Resource_1jtu5"), SubResource("Resource_qvuvw")])
 scene = &"rest_camp"

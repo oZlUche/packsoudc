@@ -10,9 +10,9 @@
     {
       "goal": "camp_report",
       "where": "camp",
-      "text": "把这一趟到过的一处地形登记到协会的图上",
+      "text": "在协会的地图上标出一处走过的地方",
       "texts": {
-        "en": "Register one stretch of ground you walked this trip on the Society's map"
+        "en": "Mark a place you've visited on the Society's map"
       }
     }
   ],

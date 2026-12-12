@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Staff"
   },
-  "description": "法杖：自己只是根棍子，装载槽上放了魔晶石才打出元素伤害。",
+  "description": "把魔晶石放进法杖的装载槽，才能发挥晶石的元素效果。",
   "descriptions": {
-    "en": "Staff: just a stick on its own; deals elemental damage once a crystal sits in its load slot."
+    "en": "Place Crystals in a staff's loading slots to unleash their elemental effects."
   },
   "category": "internal",
   "internal": true

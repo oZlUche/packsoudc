@@ -10,8 +10,8 @@
   ],
   "output": "strong_salve",
   "adjacent": true,
-  "note": "蜂蜡块拖到伤药上：熬成浓缩伤药。",
+  "note": "把蜂蜡块拖到伤药上。",
   "notes": {
-    "en": "Drop the Beeswax onto the Salve: it boils down into a Strong Salve."
+    "en": "Drag Beeswax onto Salve."
   }
 }

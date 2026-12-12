@@ -141,7 +141,7 @@ regular = Array[Dictionary]([{
 },
 "text": "在 {n} 座神坛献祭",
 "texts": {
-"en": "Make an Offering at altars: {n}"
+"en": "Make offerings at {n} Altars"
 },
 "u": 12
 }, {
@@ -150,9 +150,9 @@ regular = Array[Dictionary]([{
 "names": {
 "en": "Devotion"
 },
-"text": "奉着神升 {n} 级（要撤离）",
+"text": "奉神出征，升 {n} 级并成功撤离",
 "texts": {
-"en": "Gain levels while following a god: {n} (extract to count)"
+"en": "Gain {n} levels while following a god and extract successfully"
 },
 "u": 6
 }, {
@@ -164,9 +164,9 @@ regular = Array[Dictionary]([{
 "params": {
 "kind": "normal"
 },
-"text": "打赢 {n} 场普通的仗",
+"text": "赢得 {n} 场普通战斗",
 "texts": {
-"en": "Win battles against ordinary enemies: {n}"
+"en": "Win {n} normal battles"
 },
 "u": 10
 }])

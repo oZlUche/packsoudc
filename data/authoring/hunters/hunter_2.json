@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Road Warden"
   },
-  "description": "它在这一带巡逻，见了你就追。输了它可能把你打退，也可能把你赶回去，甚至守在原地不让你过。",
+  "description": "它沿路巡逻，发现你就追。若你战败，会损失体力，还可能被击退或驱逐。它有时会留下来守住去路。",
   "descriptions": {
-    "en": "It patrols this stretch and gives chase on sight. If you lose, it may beat you back, drive you back the way you came, or even stand its ground and bar your way."
+    "en": "It patrols the road and gives chase on sight. Lose the fight and you lose Vitality. It may force you back or drive you away, then stay to guard the road."
   },
   "level": 2,
   "visibility": "VISIBLE",

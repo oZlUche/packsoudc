@@ -12,7 +12,7 @@ display_names = {
 inputs = Array[StringName]([&"mountain_pear", &"raw_salt"])
 output = &"dried_fruit"
 adjacent = true
-note = "粗盐块拖到山梨上：晾成果干。"
+note = "把粗盐块拖到山梨上。"
 notes = {
-"en": "Drop the Rock Salt onto the Mountain Pear: it dries into Dried Fruit."
+"en": "Drag Rock Salt onto Mountain Pear."
 }

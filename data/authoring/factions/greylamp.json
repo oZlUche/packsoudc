@@ -101,9 +101,9 @@
       "names": {
         "en": "Check-in"
       },
-      "text": "到访 {n} 处休息点",
+      "text": "到访 {n} 处不同的休息点",
       "texts": {
-        "en": "Visit rest points: {n}"
+        "en": "Visit {n} different rest spots"
       }
     },
     {
@@ -132,9 +132,9 @@
       "names": {
         "en": "Escort"
       },
-      "text": "打赢 {n} 场普通的仗",
+      "text": "赢得 {n} 场普通战斗",
       "texts": {
-        "en": "Win battles against ordinary enemies: {n}"
+        "en": "Win {n} normal battles"
       }
     }
   ]

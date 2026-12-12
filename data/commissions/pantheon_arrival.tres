@@ -7,9 +7,9 @@
 script = ExtResource("2_nqxes")
 goal = &"envoy_talk"
 where = &"carry"
-text = "在撤离点和万神院的代表碰面（要撤离）"
+text = "在撤离点与万神院代表交谈，并成功撤离"
 texts = {
-"en": "Meet the envoy of the Senatus at an extraction point (extract to count)"
+"en": "Speak to the envoy of the Senatus Panthei at an extraction point and extract successfully"
 }
 
 [resource]

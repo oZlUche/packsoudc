@@ -5,9 +5,9 @@
     "en": "Travel Pack"
   },
   "lift": 2,
-  "description": "死里逃生：战败时保住身上一部分钱，级数越高留得越多。",
+  "description": "战败时保留一部分剩余金币。等级越高，保留的比例越大。",
   "descriptions": {
-    "en": "Keep part of the coins you're carrying if you die; higher levels keep more."
+    "en": "Keep a share of your remaining coins on defeat. Each level saves a larger share."
   },
   "tree": "mechanism",
   "effect": {

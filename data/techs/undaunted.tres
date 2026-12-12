@@ -26,9 +26,9 @@ display_names = {
 }
 requires = Array[StringName]([&"sinew"])
 column = 1
-description = "打输了少失去体力，最少还是失去一点。"
+description = "减少战斗失利时损失的体力，最低仍扣一点。"
 descriptions = {
-"en": "Lose less Vitality when you lose a battle, but always at least one point."
+"en": "Reduce Vitality lost in defeat, down to a minimum of one."
 }
 effect = SubResource("Resource_2cdqy")
 tiers = Array[ExtResource("3_xleoc")]([SubResource("Resource_vnxmu")])

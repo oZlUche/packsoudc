@@ -1,9 +1,9 @@
 {
   "id": "prologue_battle",
   "steps": [
-    {"target": "timeline", "text": "这是时间轴。结果在开打那一瞬就定了，这里只是回放：朝上的刻度是我方打出的，朝下的是受到的，长刻度是有人倒下。拖它可以来回看。", "texts": {"en": "This is the timeline. The outcome was decided the moment the fight began; this is just the replay. Ticks pointing up are hits you dealt, ticks pointing down are hits you took, and a long tick means someone fell. Drag it to scrub back and forth."}},
-    {"target": "play_button", "text": "播放、倍速、跳过：播完再按是重播，倍速一二四倍循环，跳过直接看结尾，结果都不会变。", "texts": {"en": "Play, Speed, Skip. Press play after it ends to replay; Speed cycles through normal, double and quadruple; Skip jumps to the end. None of it changes the result."}},
-    {"target": "buffs_mine", "text": "这一排是上身的增益和减益，鼠标停在图标上看效果。", "texts": {"en": "This row shows the buffs and debuffs on you. Hover over an icon to see what it does."}},
-    {"target": "next_button", "text": "看完这里会出现「继续」，按它接着赶路。", "texts": {"en": "When the replay ends, Continue appears here. Press it to move on."}}
+    {"target": "timeline", "text": "战斗随时间推进，时间轴会记录交战细节。向上的刻度表示你造成的伤害，向下的表示你受到的伤害。长刻度表示有人倒下。拖动时间轴可查看交战过程。", "texts": {"en": "The timeline records each exchange as the battle unfolds. Upward ticks show damage you deal, downward ticks show damage you take, and long ticks mark a fallen fighter. Drag the timeline to review the action."}},
+    {"target": "play_button", "text": "用【倍速】切换一倍、两倍或四倍速度。点【跳过】直达结尾，播放结束后可以重播。", "texts": {"en": "Use Speed to switch between normal, double and quadruple speed. Skip jumps to the end. Once the battle ends, you can watch it again."}},
+    {"target": "buffs_mine", "text": "这里列着你的增益和减益。把鼠标停在图标上查看效果。", "texts": {"en": "Your buffs and debuffs appear here. Hover over an icon to see its effects."}},
+    {"target": "next_button", "text": "战斗结束后，点这里的【继续】接着赶路。", "texts": {"en": "When the battle ends, select Continue to move on."}}
   ]
 }

@@ -4,9 +4,9 @@
   "titles": {
     "en": "Right Tool"
   },
-  "text": "两次岔路走下来该看出来了：这里没有一套万能的装备。\n\n出手快的怕固定减伤，出手重的怕一次性护甲；护甲厚的怕毒，带解药的怕硬砍。每到一个岔路口，先把鼠标停在点上看对手带了什么，再决定带什么、合成什么、走哪边。带错了会输，输了失去体力，一场失去 {loss_cost} 点，你现在还有 {vitality} 点 —— 学会看对手，比一场战斗的胜负重要。\n\n前面就是撤离点。",
+  "text": "走过两次岔路，你也见识过了。没有哪套装备能应付所有对手。\n\n快刀怕格挡，重锤怕厚甲。遇上厚甲可以下毒，碰到带解药的就换把好剑。先看对手，再决定合成什么、带什么、往哪走。\n\n你还有 {vitality} 点体力。这里输一场普通战斗要扣 {loss_cost} 点。前面就是撤离点。",
   "texts": {
-    "en": "Two forks in, you should see it by now: there's no gear that wins everything here.\n\nFast hitters hate flat Block. Heavy hitters hate one-time Armor. Thick-Armor foes hate poison. Antidote-carriers hate brute force. At every fork, hover over the spot first, see what the enemy carries, then decide what to bring, what to craft and which way to go. Bring the wrong thing and you lose. Lose and it costs Vitality: {loss_cost} a fight, and you have {vitality} left. Learning to read the enemy matters more than any single fight.\n\nThe extraction point is just ahead."
+    "en": "Two forks in the road, two lessons learned. No single loadout beats every foe.\n\nBlock stops quick cuts. Armor absorbs heavy blows. Poison slips past Armor, and a good sword beats an antidote. Scout first, then choose what to craft, what to carry and which way to go.\n\nYou have {vitality} Vitality left. Losing a normal battle here costs {loss_cost}. The exit is just ahead."
   },
   "options": [
     {

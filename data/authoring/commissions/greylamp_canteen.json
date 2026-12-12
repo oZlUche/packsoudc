@@ -15,9 +15,9 @@
     {
       "goal": "camp_report",
       "where": "camp",
-      "text": "到灰灯的伙房，帮掌勺的把灶生起来",
+      "text": "帮灰灯的掌勺生起灶火，让伙房开张",
       "texts": {
-        "en": "Visit the Grey Lamp kitchen and help the cook light the stove"
+        "en": "Help the Grey Lamp cook light the stove and get the kitchen running"
       }
     }
   ],

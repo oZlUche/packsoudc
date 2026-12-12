@@ -37,7 +37,7 @@ takeable = true
 script = ExtResource("1_iddjc")
 label = "献上棋盘上最值钱的一件（{lose_name}）"
 labels = {
-"en": "Offer the most valuable item on your board ({lose_name})"
+"en": "Offer your most valuable item ({lose_name})"
 }
 tags = Array[StringName]([&"offering"])
 requires = Array[ExtResource("6_p34rm")]([SubResource("Resource_re61q")])
@@ -66,7 +66,7 @@ takeable = true
 script = ExtResource("1_iddjc")
 label = "用{item:knife}撬开石缝（{item:knife}会断）"
 labels = {
-"en": "Pry the crack open with your {item:knife} (it will break)"
+"en": "Pry it open (breaks your {item:knife})"
 }
 requires = Array[ExtResource("6_p34rm")]([SubResource("Resource_3jcw6")])
 outcomes = Array[ExtResource("2_nmtw7")]([SubResource("Resource_4jjh3"), SubResource("Resource_ntmko"), SubResource("Resource_8lbh3")])
@@ -106,8 +106,8 @@ title = "祭坛"
 titles = {
 "en": "The Altar"
 }
-text = "一座石台，上面刻着手掌的印子。"
+text = "石台中央刻着一枚掌印。指缝里积满了灰，掌心却磨得发亮。"
 texts = {
-"en": "A stone slab with the print of a hand carved into it."
+"en": "A handprint is carved into the stone altar. Dust fills the spaces between the fingers, but the palm is worn smooth."
 }
 options = Array[ExtResource("1_iddjc")]([SubResource("Resource_kdbt3"), SubResource("Resource_008v4"), SubResource("Resource_g64cf"), SubResource("Resource_21gwu")])

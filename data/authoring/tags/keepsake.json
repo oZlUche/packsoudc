@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Keepsake"
   },
-  "description": "不进背包，代表一种能力。",
+  "description": "获得后赋予特殊能力，不占背包空间。",
   "descriptions": {
-    "en": "Does not enter the bag; stands for an ability."
+    "en": "Grants an ability without taking up space in your Pack."
   },
   "tip": false,
   "category": "kind"

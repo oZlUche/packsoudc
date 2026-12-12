@@ -9,9 +9,9 @@ display_name = "短兵"
 display_names = {
 "en": "Dagger"
 }
-description = "一两格长的小刀，出手最快。"
+description = "只占一两格，出手迅捷的短刀。"
 descriptions = {
-"en": "Small blades, the fastest hands."
+"en": "A quick blade that takes up one or two cells."
 }
 tip = false
 category = "internal"

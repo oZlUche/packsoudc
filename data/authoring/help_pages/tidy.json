@@ -6,9 +6,9 @@
   },
   "category": "bag",
   "order": 3,
-  "text": "{zone:仓库}的「整理」把格子里的东西重排一遍：占用的聚到左上，空格聚到右下。顺序是先同类再大小：武器，盾与防具，饰物与特殊道具，药剂与食物，弹药与试剂，魔晶石与素材，最后是贵重品与其他；同类里占格多的先放、小件去填缝，同大小稀有度高的在前。\n\n整理永远不丢东西：有一件放不下就整批放回原位，什么都不变。它只认不要求包的自由容器，棋盘上摆的是阵，不归它管。",
+  "text": "在{zone:仓库}点【整理】，把当前页的道具往左上角排，右下角留空。整理不会改变战斗棋盘。\n\n同类道具放在一起。先摆大件，再用小件填空。大小相同时，稀有度高的优先。\n\n如果有任何一件放不下，所有道具都会回到原位。",
   "texts": {
-    "en": "Sort in the {zone:仓库} rearranges everything in the grid: occupied cells gather at the top left and empty cells at the bottom right. Items are ordered by kind first, then by size: weapons; shields and armor; trinkets and keepsakes; potions and food; ammo and reagents; mana crystals and materials; and finally valuables and everything else. Within a kind, items that take more cells go first and small ones fill the gaps; among items of the same size, higher Rarity comes first.\n\nSorting never loses anything: if even one item won't fit, the whole batch goes back where it was and nothing changes. It only works on free containers that need no bag; what is laid out on the board is your formation, and Sort leaves it alone."
+    "en": "Sort the current page of the {zone:仓库} to gather items in the upper left and free space in the lower right. Sorting leaves your combat Board alone.\n\nItems are grouped by kind. Large pieces go first, then smaller ones fill the gaps. Rarer items take priority among pieces of equal size.\n\nIf even one item won't fit, everything returns to its original position."
   },
   "related": [
     "warehouse",

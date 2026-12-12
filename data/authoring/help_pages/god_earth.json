@@ -6,9 +6,9 @@
   },
   "category": "faith",
   "order": 7,
-  "text": "{faith:earth}管结构、秩序、体积与空间，信徒不多。奉祂时，一场里有【大地】、有【穹顶】，经验值再多给。献祭只收大块的东西，换的经验值还要乘格子数。大地之神赐福中体积以上的道具，赐福版保留原物品的全部效果，奉祂时再加耐力上限：盾牌还加格挡，别的还加护甲。\n\n奉了祂就有【天地】：边缘贴近棋盘边界的道具成为【大地】，不是大地、又落在棋盘中央那一圈的道具成为【穹顶】，夹在中间的是【支柱】。东西怎么摆就是哪一种。开局和 {level:qual} 级各选一张大地之神的质变牌（磐石、天光、支柱、苦劳、修行、万象……），有的看大地和穹顶各有几件，有的看负重；升级时还会出大地之神的基础牌。",
+  "text": "{faith:earth}掌管结构、秩序、体积与空间，信徒很少。\n\n【天地】随摆放而变。贴着棋盘边界的道具属于【大地】。其余道具中，靠近中央的属于【穹顶】，夹在两者之间的属于【支柱】。\n\n大地和穹顶能带来额外经验值。开局和 {level:qual} 级时选择质变牌，有些看道具的位置和数量，有些看负重。\n\n神坛只收大件祭品，经验值还会乘以占格数。中等或更大的道具可获赐福。奉祂时，赐福道具提高耐力上限，盾牌还加格挡，其他道具加护甲。",
   "texts": {
-    "en": "{faith:earth} governs structure, order, volume and space, and has few followers. While you follow this god, you gain extra XP in a battle when you have Earth and Dome items. This god accepts only large items as Offerings, and the XP they give is multiplied by their cell count. The God of the Earth blesses medium-size and larger items: a Blessed version keeps every effect of the original item and, while you follow this god, raises max Stamina, plus Block on shields and Armor on everything else.\n\nFollowing this god gives you Heaven and Earth: items whose edge touches the Board's border become Earth; items that are not Earth and sit in the Board's central ring become Dome; the ones in between are Pillars. Where you place an item decides which it is. At the start of a run and at levels {level:qual} you pick one of the god's Qualitative cards (Bedrock, Skylight, Pillars, Toil, Discipline, All Things...): some count your Earth and Dome items, some look at your Load. Level-ups also offer the god's base cards."
+    "en": "{faith:earth} governs structure, order, volume and space. Few worship this god.\n\nHeaven and Earth depends on placement. Items touching the Board's edge become Earth. Of the rest, those near the center become Dome. Items in between become Pillars.\n\nEarth and Dome items can earn extra XP. Choose Transformation cards at the start and at levels {level:qual}. Some reward placement and item counts, others reward Load.\n\nOnly large offerings qualify. Their cell count multiplies the XP earned. Medium and larger items can receive Blessings. While you follow this god, they raise maximum Stamina. Shields also grant Block, other items grant Armor."
   },
   "related": [
     "special_rites",

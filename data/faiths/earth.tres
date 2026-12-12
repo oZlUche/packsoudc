@@ -92,9 +92,9 @@ god = "大地之神（体积、空间）"
 gods = {
 "en": "God of the Earth (volume, space)"
 }
-description = "帝国祭祀的主神之一，但信徒很少，对应种族也极为低调"
+description = "帝国祭祀的主神之一。祂的信徒却少得很，祂的族人也鲜少抛头露面。"
 descriptions = {
-"en": "One of the chief gods in the Empire's rites, but with very few followers; its people keep a very low profile."
+"en": "One of the chief gods in the Empire's rites, yet few worship this god, and their people keep to themselves."
 }
 core_line = "天地：边缘贴近棋盘边界的道具成为【大地】，非【大地】道具中贴近棋盘中央的道具成为【穹顶】"
 core_lines = {

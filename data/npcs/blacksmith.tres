@@ -11,27 +11,27 @@
 script = ExtResource("1_80sgd")
 id = &"guide_1"
 kind = &"guide"
-text = "不同地区会产出不同材料"
+text = "缺料？换个地方找找。各地出的料可不一样。"
 texts = {
-"en": "Different lands yield different materials."
+"en": "Short on supplies? Try another region. Each has its own materials."
 }
 
 [sub_resource type="Resource" id="Resource_b3of4"]
 script = ExtResource("1_80sgd")
 id = &"guide_2"
 kind = &"guide"
-text = "两件一样的家伙，拿起一件往另一件上一压，就成一件好的"
+text = "有两件一样的家伙？试着把一件往另一件上拖。能合的，合起来就更趁手。"
 texts = {
-"en": "Take two of the same and press one onto the other. They become one better piece."
+"en": "Two of a kind? Drag one onto the other. If they can fuse, you'll get something better."
 }
 
 [sub_resource type="Resource" id="Resource_ngnbp"]
 script = ExtResource("1_80sgd")
 id = &"guide_3"
 kind = &"guide"
-text = "旧家伙我不回炉了，料凑齐了拿来，给你打把新的"
+text = "旧家伙我就不回炉了。料凑齐了拿来，给你打件新的。"
 texts = {
-"en": "I don't rework old blades anymore. Bring the right stock and I'll forge you a new one."
+"en": "I don't melt down old gear. Bring me the materials and I'll make you something new."
 }
 
 [sub_resource type="Resource" id="Resource_ur10e"]
@@ -47,18 +47,18 @@ texts = {
 script = ExtResource("1_80sgd")
 id = &"guide_5"
 kind = &"guide"
-text = "矿石先炼成锭，再谈打东西"
+text = "看这矿石，得先炼成锭，才好上砧。"
 texts = {
-"en": "Ore gets smelted into ingots first. Then we talk."
+"en": "See this ore? Smelt it into ingots before it goes anywhere near my anvil."
 }
 
 [sub_resource type="Resource" id="Resource_atoxq"]
 script = ExtResource("1_80sgd")
 id = &"guide_6"
 kind = &"guide"
-text = "我只动你库里的料，上了锁的不碰；打好的也放回库里"
+text = "料从你仓库拿，锁上的我不碰。打好了，照样给你放回仓库。"
 texts = {
-"en": "I only use stock from your storehouse, never anything locked. The work goes back there too."
+"en": "I take materials from your Warehouse. Locked goods stay put. That's where I'll leave the finished work, too."
 }
 
 [sub_resource type="Resource" id="Resource_1inul"]
