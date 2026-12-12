@@ -45,6 +45,15 @@ static func frame_book(t: TestCase, root: Window) -> void:
 		t.check(options != null and options.get_child_count() > 0, "选项在右页")
 		var first := options.get_child(0) if options != null and options.get_child_count() > 0 else null
 		t.check(first is InkOption and (first as InkOption).mark == "1" and first.theme_type_variation == UiTheme.BUTTON_INK_OPTION, "433（作者选 C1）：选项是墨线条目，圈里写数字键的编号")
+		# 首次进游戏反馈（12-12）：选项先挂进界面再量字号 —— 以前挂进去之前量，拿到默认 16 号锁死，「出发」比「整理背包」小一大截像小标题
+		var sort: InkOption = null
+		for n in options.get_children():
+			if n is InkOption and (n as InkOption).mark == "":
+				sort = n
+		if first is InkOption and sort != null:
+			t.eq((first as InkOption).get_theme_font_size("font_size"), sort.get_theme_font_size("font_size"), "短选项和「整理背包」同一个字号（主题字号，没被锁成默认 16）")
+		else:
+			t.check(false, "右页有编号选项和「整理背包」")
 		var printed := image.find_children("*", "TextureRect", true, false)
 		t.check(screen.art_missing() or (not printed.is_empty() and (printed[0] as TextureRect).material is ShaderMaterial), "433 有图就印在纸上（正片叠底）")
 		t.eq(screen.art_missing(), EventImage.load_texture(EventArt.file_for(screen._def.id)) == null, "占位与否跟着画面键的图在不在")
