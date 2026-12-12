@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d3cm70f35pq7g"
-path="res://.godot/imported/icon_lens.png-088b9f7e172dcc513072a56df896ee98.ctex"
+uid="uid://bdl3cj2wlvqua"
+path="res://.godot/imported/book.png-23a8e42b0ba337298fb8ce352e3274cb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/hud/icon_lens.png"
-dest_files=["res://.godot/imported/icon_lens.png-088b9f7e172dcc513072a56df896ee98.ctex"]
+source_file="res://docs/reports/472-shots/book.png"
+dest_files=["res://.godot/imported/book.png-23a8e42b0ba337298fb8ce352e3274cb.ctex"]
 
 [params]
 

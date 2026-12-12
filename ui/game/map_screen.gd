@@ -5,7 +5,7 @@
 ## 所有动作都是公开方法，鼠标只是调它们；测试直接调。
 ## 150 补 1：原来的右栏没了 —— 按钮、技能、路线、调试台箭头都是这一屏的「部件」（[method hud_part]），装进读数层的组件里按布局摆。
 ## 166（作者定）：地图铺满整屏，读数浮在上面（顶端栏、左下图例与路线、右下腰带；地图按 [method HudHost.content_inset] 躲开它们）；
-## 背包 / 放大镜 / 主动技能是顶端栏右槽的图标按钮；撤离按钮删了（撤离点的事件屏里有「撤离」），「存档并回主菜单」删了（进点自动存档，
+## 背包 / 本局回放（472，放大镜删了）/ 主动技能是顶端栏右槽的图标按钮；撤离按钮删了（撤离点的事件屏里有「撤离」），「存档并回主菜单」删了（进点自动存档，
 ## 暂停菜单「回主菜单」前静默存一次）；日志与「地上 N 件」挪进调试台，调试台盖在地图上、顶缘在顶端栏下面；序章开头的静态教程（[CoachOverlay]）
 extends GameScreen
 
@@ -38,7 +38,8 @@ var _routes_box: VBoxContainer
 var _log: RichTextLabel
 ## 166：调试台里的「地上 N 件」
 var _ground_line: Label
-var _reopen_btn: IconButton
+## 472：顶端栏「本局回放」
+var _replays_btn: IconButton
 var _skills_box: HBoxContainer
 ## 166：序章开头的静态教程（开着时盖在最上面）
 var _coach: CoachOverlay = null
@@ -989,8 +990,6 @@ func _after_move() -> void:
 	_refresh_hunter_marks()
 	_maybe_level_pick()     # 372：走进更深一环升了级
 	_maybe_dig.call_deferred()     # 大地之神【发掘】还欠着（叠层收掉回到地图）
-	_reopen_btn.disabled = not flow.can_reopen()
-	_reopen_btn.tooltip_text = UiText.t("map.lens_tip") % UiText.t("map.reopen_hint" if flow.can_reopen() else "map.reopen_none")
 
 
 func _on_node_pressed(id: int, button: int, _shift: bool) -> void:
@@ -1326,9 +1325,12 @@ func _build_parts() -> void:
 	_status = _wrapped("", 12, UiPalette.DIM, PART_WIDTH)
 	# 090（作者定）：三个互动按键放大到 300%
 	# 166（作者定）：「回到这个点」是顶端栏里的图标按钮（放大镜），快捷键照旧。235：背包是栏的右头（[method hud_end]）
-	_reopen_btn = IconButton.make("lens", UiText.t("map.lens"), UiText.t("map.lens"), UiText.t("map.reopen_hint"), func(): reopen(), "N")
-	_reopen_btn.disabled = true
-	_part(&"reopen_button", _reopen_btn)
+	# 472（作者 12-12）：放大镜删了（作者：「已经没有意义」；N 键、点脚下的点照旧重开），原位是「本局回放」—— 开回放簿
+	_replays_btn = IconButton.make("replay_book", UiText.t("replays.open"), UiText.t("replays.title"), UiText.t("replays.open_tip"),
+		func() -> void:
+			if ReplayBookScreen.opener.is_valid():
+				ReplayBookScreen.opener.call(""))
+	_part(&"replays_button", _replays_btn)
 	_skills_box = _hbox(4)
 	_part(&"skills", _skills_box)
 	_routes_box = _vbox(6)

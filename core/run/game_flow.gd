@@ -2420,6 +2420,28 @@ func _record_damage(state: RunState, node: MapNode, r: BattleResult, won: bool) 
 	DamageStatsLog.append_battle(path, state.run_id, r, info, CombatantSpec.item_names(ev.last_battle.get("player", null), items))
 
 
+## 472（作者 12-12）：这一场的回放存进这一局的回放簿（[RunReplays]；跳过回放也写）。这一局的头一场顺手清掉这个存档位上别的局
+func _record_replay(state: RunState, node: MapNode, r: BattleResult, won: bool) -> String:
+	if slots == null or state == null or r == null:
+		return ""
+	var slot_dir := "%s/%d" % [slots.root, slot]
+	var dir := RunReplays.dir_of(slot_dir, state.run_id)
+	if RunReplays.count(dir) == 0:
+		RunReplays.keep_only(slot_dir, dir.get_file())
+	var ev := state.events
+	var info := {"step": state.travel.history.size() if state.travel != null else 0, "node": node.id if node != null else -1,
+		"type": String(ev.last_battle.get("type", "")), "won": won, "character": String(state.character_id),
+		"enemy_content": (ev.last_battle.get("content", {}) as Dictionary).duplicate(true)}
+	return RunReplays.append(dir, r, info, ev.last_battle.get("player", null), ev.last_battle.get("enemy", null), items)
+
+
+## 472：这一局的回放簿目录（没有存档位时空）
+func replays_dir() -> String:
+	if slots == null or run == null:
+		return ""
+	return RunReplays.dir_of("%s/%d" % [slots.root, slot], run.run_id)
+
+
 ## 117：按设置给这一局开 / 关战斗的内部日志与回放存档（设置屏切换时也调，当场生效）
 func apply_battle_trace() -> void:
 	if run == null or run.events == null:
@@ -2505,11 +2527,12 @@ func _adopt(state: RunState) -> void:
 		if meta != null and r != null and speaker != &"" and BarkDef.remembers(b_type):
 			meta.note_bark(speaker, BarkScript.remember(r.log, won, r.buffs))
 		_record_damage(state, node, r, won)     # 435：伤害统计写进这一局的文件（跳过回放也写）
+		var replay_path := _record_replay(state, node, r, won)     # 472：本局回放簿
 		_push({"screen": Screen.BATTLE, "node": node, "result": r, "won": won, "new_reactions": fresh,
 			"speaker": speaker, "bark_memory": bark_before, "bark_mid": BarkDef.mid_lines(b_type),
 			"player": ev.last_battle.get("player", null), "enemy": ev.last_battle.get("enemy", null),
 			"enemy_content": ev.last_battle.get("content", {}), "battle_id": ev.last_battle.get("battle_id", ""),
-			"before": ev.last_battle.get("before", {})}))
+			"before": ev.last_battle.get("before", {}), "replay_path": replay_path}))
 	# 合成在整理面板里拖放后确认（314），提示就在面板上，不再排结果屏
 	state.loot_pending.connect(func(container: GridInventory):
 		# 一步之内可能来两份（打赢的尸体 + 搜索收获），RunState 已经并成一份，队里留一个就够

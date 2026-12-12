@@ -4,7 +4,6 @@
     {"target": "screen", "text": "按住鼠标左键或中键拖动地图，滚动滚轮缩放。单击地点即可选中。", "texts": {"en": "Drag with the left or middle mouse button to move the map. Scroll to zoom. Click a location to select it."}},
     {"target": "vitality", "text": "这是体力。战斗中受伤会失去生命，打输了才可能损失体力。体力耗尽，这一趟就结束了。", "texts": {"en": "This is Vitality. Taking a hit costs Health. Losing a battle can cost Vitality. Run out of Vitality and your run ends."}},
     {"target": "wallet", "text": "这是你随身带的钱。买东西和从收费的撤离点离开都要花钱。", "texts": {"en": "These are your coins. Spend them at shops or save some for a paid extraction point."}},
-    {"target": "bag_end", "text": "按 B 打开背包。开战前，记得把要用的道具摆到棋盘上。", "texts": {"en": "Press B to open your Pack. Arrange your gear on the Board before a fight."}},
-    {"target": "reopen_button", "text": "点放大镜或按 N，再看看脚下这个地点还剩什么。", "texts": {"en": "Click the magnifier or press N to check what’s left at your current location."}}
+    {"target": "bag_end", "text": "按 B 打开背包。开战前，记得把要用的道具摆到棋盘上。", "texts": {"en": "Press B to open your Pack. Arrange your gear on the Board before a fight."}}
   ]
 }
