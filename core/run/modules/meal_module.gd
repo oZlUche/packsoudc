@@ -5,7 +5,7 @@
 ## - 剩 [member CanteenRules.warn_at] 时提醒一次（[signal warned]）；到 0 这锅的加成全部失效，直到这一局结束。
 ##   负重上限的那份在归零那一步走完之后才失效（下一回走到新节点时卸掉），免得半路突然超载。
 ## - 负重上限、耐力上限、耐力回复并进 [RunContext]（[method modify]，和科技同一条算式）；战斗中每秒回血是独立的一项
-##   （[method regen_hp]，[method RunState.compile_player] 写进 [member CombatantSpec.meal_regen_hp]）。
+##   （[method regen_hp]，[method RunState.compile_player] 换成【回春】/【再生】层数，作者 12-12）。
 ## 进度跟这一局的存档走（`modules.meal`），读档不重算、不重扣。取它用 [method of]
 class_name MealModule
 extends RunModule

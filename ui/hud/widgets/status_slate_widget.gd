@@ -114,7 +114,7 @@ func status_rows() -> Array[Dictionary]:
 			var nm := UiText.t("food.note_name") % Names.of(row["def"])
 			if int(row["count"]) > 1:
 				nm += " ×%d" % int(row["count"])
-			out.append({"name": nm, "side": UiText.t("hud.slate_left") % int(row["left"]), "def": "\n".join([nm, Glossary.mods_text(row["mods"])] + (row["lines"] as Array)).strip_edges()})
+			out.append({"name": nm, "side": UiText.t("hud.slate_satiety") % int(row["left"]), "def": "\n".join([nm, Glossary.mods_text(row["mods"])] + (row["lines"] as Array)).strip_edges()})
 	return out
 
 

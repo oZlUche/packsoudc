@@ -1220,12 +1220,19 @@ static func canteen_line(def: ItemDef) -> String:
 		var stat := StringName(e["stat"])
 		var meal := Canteen.single_meal(def)
 		var name := UiText.t("canteen.stat_" + String(stat))
-		var amount := "+" + Canteen.num(float(e["flat"])) if e.has("flat") else (UiText.t("canteen.hp_pct") if stat == BattleStats.REGEN_HP else "+%s%%") % Canteen.num(float(e["pct"]))
+		var amount := "+" + Canteen.num(float(e["flat"])) if e.has("flat") else "+%s%%" % Canteen.num(float(e["pct"]))
+		if stat == BattleStats.REGEN_HP:     # 作者 12-12：水果给 buff 层数（固定值 =【回春】，百分比 =【再生】）
+			var v := float(e.get("flat", e.get("pct", 0.0)))
+			name = "[%s] " % UiText.t("trig.battle_start") + UiText.t("tip.bracket") % StatAxes.name_of(StatAxes.REGEN_HP if e.has("flat") else StatAxes.REGEN_HP_PCT, 1)
+			amount = "×" + Canteen.num(v)
+			rows.append([name + "[b][color=%s]%s[/color][/b]" % [POT_VAL, amount], ""])     # 一整句放左栏（右栏窄，「×5」会折行）
+			name = ""
 		var ch := Canteen.viewer     # 355：对当前角色实际加多少，玩家不用自己算固定值和百分比哪个划算
 		# 11-27：只有百分比才要折算；固定值对谁都一样，再写一遍带角色名的同数会被看成「直接吃的效果」（食材局里不能吃）
-		if ch != null and e.has("pct") and not (stat == Canteen.CARRY and ch.weight_capacity <= 0):
+		if ch != null and e.has("pct") and stat != BattleStats.REGEN_HP and not (stat == Canteen.CARRY and ch.weight_capacity <= 0):
 			name += "　[font_size=%d][color=%s]%s[/color][/font_size] [font_size=%d][b][color=%s]+%s[/color][/b][/font_size]" % [FOOT_SIZE, POT_WHO, Names.of(ch), FOOT_SIZE + 1, POT_WHO_VAL, Canteen.num(Canteen.gain_for(ch, meal, stat))]
-		rows.append([name, "[b][color=%s]%s[/color][/b]" % [POT_VAL, amount]])
+		if name != "":
+			rows.append([name, "[b][color=%s]%s[/color][/b]" % [POT_VAL, amount]])
 	var sat := int(Canteen.entry_of(def).get("satiety", 0))
 	if sat > 0:
 		rows.append([UiText.t("canteen.satiety_name"), "[b][color=%s]+%d[/color][/b]" % [POT_VAL, sat]])
@@ -1234,15 +1241,16 @@ static func canteen_line(def: ItemDef) -> String:
 	return Glossary.columns(rows, Glossary.two_widths(rows))
 
 
-## 作者 12-11：能直接吃的道具一行写完 ——「可食用：耐力上限 +80，耐力回复 +4 持续6步」。
+## 作者 12-11 / 12-12：能直接吃的道具写两行 ——「可食用：耐力上限 +80，耐力回复 +4」+「饱腹度 6」。
 ## 普通食物写吃下后的属性，酒水写开战带的层数，水果写下锅那一行的每秒回复；步数是基数（实际吃下 ±1）
 static func eat_line(def: ItemDef) -> String:
 	var parts: Array[String] = []
-	if FoodModule.is_fruit(def):
-		var e := Canteen.entry_of(def)
-		if not e.is_empty():
-			var amount := "+" + Canteen.num(float(e["flat"])) if e.has("flat") else UiText.t("canteen.hp_pct") % Canteen.num(float(e["pct"]))
-			parts.append("%s [b]%s[/b]" % [UiText.t("canteen.stat_" + String(e["stat"])), amount])
+	if FoodModule.is_fruit(def):     # 作者 12-12：水果给 buff 层数（固定值 =【回春】，百分比 =【再生】）
+		var st := FoodModule.fruit_stacks(def)
+		if st.x > 0:     # 作者 12-12：战斗内的基础轴写「[开战时] 【回春】×1」
+			parts.append(eat_axis(StatAxes.REGEN_HP, st.x))
+		if st.y > 0:
+			parts.append(eat_axis(StatAxes.REGEN_HP_PCT, st.y))
 	else:
 		if def.combat != null:
 			for key in def.combat.base_stats:
@@ -1254,10 +1262,16 @@ static func eat_line(def: ItemDef) -> String:
 				parts.append("%s [b]%s%s[/b]" % [name, "+" if v >= 0.0 else "", num])
 		var ax: Array[String] = []
 		for a in def.eat_axes:     # 酒水：吃下后开战带的轴
-			ax.append(UiText.t("fx.axis_self") % [StatAxes.name_of(StringName(String(a)), int(def.eat_axes[a])), absi(int(def.eat_axes[a]))])
+			ax.append(UiText.t("tip.eat_axis") % [StatAxes.name_of(StringName(String(a)), int(def.eat_axes[a])), absi(int(def.eat_axes[a]))])
 		if not ax.is_empty():
-			parts.append("[%s] %s" % [UiText.t("trig.battle_start"), "".join(ax)])     # 作者 12-12：战斗内的轴统一前缀 [开战时]
-	return UiText.t("tip.eat_line") % ["[b][color=%s]%s[/color][/b]" % [POT_TITLE, UiText.t("tip.eat_head")], UiText.t("tip.eat_sep").join(parts), FoodModule.steps_of(def)]
+			parts.append("[%s] %s" % [UiText.t("trig.battle_start"), "".join(ax)])     # 作者 12-12：战斗内的轴统一前缀 [开战时]，几条共用一个
+	# 作者 12-12：持续时间叫「饱腹度」，和效果分成两行
+	return UiText.t("tip.eat_line") % ["[b][color=%s]%s[/color][/b]" % [POT_TITLE, UiText.t("tip.eat_head")], UiText.t("tip.eat_sep").join(parts)] + "\n" + UiText.t("tip.eat_satiety") % FoodModule.steps_of(def)
+
+
+## 作者 12-12：可食用一行里战斗内的基础轴 ——「[开战时] 【回春】×2」
+static func eat_axis(axis: StringName, stacks: int) -> String:
+	return "[%s] " % UiText.t("trig.battle_start") + UiText.t("tip.eat_axis") % [StatAxes.name_of(axis, stacks), absi(stacks)]
 
 
 ## 「下锅」小节的标题（黄铜色粗体）

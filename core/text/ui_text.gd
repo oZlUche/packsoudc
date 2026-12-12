@@ -865,7 +865,6 @@ const TEXT := {
 	"canteen.store": {"zh": "食材仓库", "en": "Pantry"},
 	"canteen.pot": {"zh": "锅", "en": "Pot"},
 	"canteen.line": {"zh": "%s %s", "en": "%s %s"},
-	"canteen.hp_pct": {"zh": "生命上限的 %s%%", "en": "%s%% of max health"},
 	"canteen.stat_carry": {"zh": "负重上限", "en": "Max Load"},
 	"canteen.stat_max_stamina": {"zh": "耐力上限", "en": "Max Stamina"},
 	"canteen.stat_regen_stamina": {"zh": "耐力回复", "en": "Stamina Regen"},
@@ -1241,6 +1240,7 @@ const TEXT := {
 	"hud.slate_status": {"zh": "状态", "en": "Status"},     # 作者 11-27（85 A）：左上石板的两节
 	"hud.slate_commissions": {"zh": "委托", "en": "Commissions"},
 	"hud.slate_left": {"zh": "剩 %d 步", "en": "%d steps left"},
+	"hud.slate_satiety": {"zh": "饱腹度 %d", "en": "Satiety %d"},     # 作者 12-12：吃下的食物
 	"hud.belt_used": {"zh": "用了「%s」", "en": "Used %s"},
 	"hud.you": {"zh": "你", "en": "You"},
 	"hud.legend": {"zh": "图例", "en": "Legend"},
@@ -2402,14 +2402,14 @@ const TEXT := {
 	"canteen.roast_tip": {"zh": "把食材仓库里的生肉全烤了，烤肉进仓库；成品只看生肉的稀有度", "en": "Roast all raw meat in the pantry; the roasts go to the warehouse. The result depends only on the meat's rarity"},
 	"canteen.roast_none": {"zh": "食材仓库里没有生肉", "en": "No raw meat in the pantry"},
 	"act.eat_food": {"zh": "吃", "en": "Eat"},     # 458 食物吃了才算
-	"food.eat_tip": {"zh": "吃下：效果持续约 %d 步，带着不算", "en": "Eat: lasts about %d steps; carrying it does nothing"},
-	"food.ate": {"zh": "吃下%s：%d 步内 %s", "en": "Ate %s: for %d steps, %s"},
+	"food.eat_tip": {"zh": "吃下：饱腹度约 %d，带着不算", "en": "Eat: satiety about %d; carrying it does nothing"},
+	"food.ate": {"zh": "吃下%s：饱腹度 %d，%s", "en": "Ate %s: satiety %d, %s"},
 	"food.note_name": {"zh": "饱食·%s", "en": "Fed: %s"},
-	"food.note_left": {"zh": "最短的一份还剩 %d 步", "en": "Shortest serving: %d steps left"},
-	"food.regen_flat": {"zh": "战斗中每秒回复生命 %s", "en": "Restore %s Health per second in battle"},
-	"food.regen_pct": {"zh": "战斗中每秒回复生命上限的 %s%%", "en": "Restore %s%% of Max Health per second in battle"},
+	"food.note_left": {"zh": "最短的一份饱腹度还剩 %d", "en": "Shortest serving: satiety %d left"},
 	"tip.eat_head": {"zh": "可食用", "en": "Edible"},     # 作者 12-11
-	"tip.eat_line": {"zh": "%s：%s 持续%d步", "en": "%s: %s for %d steps"},
+	"tip.eat_line": {"zh": "%s：%s", "en": "%s: %s"},
+	"tip.eat_axis": {"zh": "【%s】×%d", "en": "%s ×%d"},     # 作者 12-12：轴层数写「【加速】×3」
+	"tip.eat_satiety": {"zh": "饱腹度 %d", "en": "Satiety %d"},     # 作者 12-12：持续时间叫饱腹度，单独一行
 	"tip.eat_sep": {"zh": "，", "en": ", "},
 	"bag.ate": {"zh": "吃下%s：生命上限 +%s", "en": "Ate %s: Max Health +%s"},
 	"bag.ate_stamina": {"zh": "吃下%s：生命上限 +%s，耐力上限 +%s", "en": "Ate %s: Max Health +%s, Max Stamina +%s"},
