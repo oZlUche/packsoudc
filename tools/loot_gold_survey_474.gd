@@ -1,9 +1,9 @@
-## 473：搜索掉落「先抽档、再档内抽」改法前后的每局出货。几张图 × 几档难度，每档 N 个种子照正式开局生成地图，
+## 474：搜索掉落「先抽档、再档内抽」改法前后的每局出货。几张图 × 几档难度，每档 N 个种子照正式开局生成地图，
 ## 把生成时就是搜索点的点都按正式搜索会话搜满（[method MaterialSupplySurvey.haul_of] 的做法），数每局各档稀有度几件、金（传说）几件、
 ## 金里多少是魔晶石 / 出自符文堆。是地图机会层的上限（每个搜索点都去、都搜满、不遭遇）；宝箱、掉落、商店、事件、首领保底不在内。
 ## 另打一张「搜索候选池各档几件」的表。只打印，不改数。
 ##
-##     godot --headless --path . --script res://tools/loot_gold_survey_473.gd -- [--n=60] [--out=路径.md]
+##     godot --headless --path . --script res://tools/loot_gold_survey_474.gd -- [--n=60] [--out=路径.md]
 extends CliTool
 
 const LEVELS: Array[String] = ["normal", "ascension_4", "ascension_8", "ascension_12"]
@@ -30,7 +30,7 @@ func run() -> void:
 	var enemies := EnemyDatabase.new()
 	enemies.load_all()
 	var started := Time.get_ticks_msec()
-	var md := "# 473 搜索出货复测（每格 %d 个种子，搜满上限）\n\n" % n
+	var md := "# 474 搜索出货复测（每格 %d 个种子，搜满上限）\n\n" % n
 	md += _pool_table(items)
 	for v in VARIANTS:
 		if only != "" and not String(v[0]).contains(only):

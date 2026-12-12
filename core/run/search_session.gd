@@ -305,7 +305,7 @@ static func draw_items(
 
 
 ## 每件的抽取权重。老办法：那一档的权重 × 产物加权。
-## 473 [member SearchRules.tier_first]：那一档的权重按档内产物加权摊开（档内合计 = 那一档的权重），
+## 474 [member SearchRules.tier_first]：那一档的权重按档内产物加权摊开（档内合计 = 那一档的权重），
 ## 于是一次单步加权抽取就等于「先抽档、再在档内抽件」，档里件数多少不再影响出这一档的机会
 static func item_weights(ids: Array[StringName], p_rules: SearchRules, p_items: ItemDatabase, p_depth: float, danger: int, p_produce: Dictionary) -> Array[float]:
 	var out: Array[float] = []

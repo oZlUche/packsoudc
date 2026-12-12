@@ -1,9 +1,9 @@
-## 473：弓弩与同档近战的「每格伤害」对照。用 151 的战斗力估算（[PowerEstimate]）取每件武器的基础每秒伤害 B（含暴击期望、耐力可持续系数）
+## 474：弓弩与同档近战的「每格伤害」对照。用 151 的战斗力估算（[PowerEstimate]）取每件武器的基础每秒伤害 B（含暴击期望、耐力可持续系数）
 ## 与总战斗力 P（再加上附带规则的估值）；弓弩另算「装上每种箭」时的 B —— 每一箭 = 弓自身伤害 + 箭的伤害 + 箭的真实伤害
 ## （[method BattleCompiler.loaded_entry_of]），箭的附带状态（灼烧 / 中毒 / 流血）不进数，表里单列。
 ## 格数两种口径：弓身格（弓自己占的格），弓身 + 装箭格（箭压在弓的缺口里，整块占地）。只打印，不改数。
 ##
-##     godot --headless --path . --script res://tools/bow_cell_survey_473.gd -- [--out=路径.md]
+##     godot --headless --path . --script res://tools/bow_cell_survey_474.gd -- [--out=路径.md]
 extends CliTool
 
 const TARGET := 0.85
@@ -16,7 +16,7 @@ func run() -> void:
 	items.load_dir()
 	var w := PowerWeights.load_from()
 	var arrow_rows := {}
-	var md := "# 473 弓弩每格伤害对照\n\n## 箭（一箭加多少）\n\n| 箭 | 稀有度 | 伤害 | 真实伤害 | 打中附带 |\n|---|---|---|---|---|\n"
+	var md := "# 474 弓弩每格伤害对照\n\n## 箭（一箭加多少）\n\n| 箭 | 稀有度 | 伤害 | 真实伤害 | 打中附带 |\n|---|---|---|---|---|\n"
 	for a in ARROWS:
 		var d := items.get_def(a)
 		if d == null:
