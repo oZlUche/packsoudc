@@ -11,13 +11,17 @@ display_names = {
 }
 category = &"faith"
 order = 4
-text = "{faith:brute}是暴力与杀戮本身，石头砸下来也是暴力，北境蛮族信祂。奉祂时，一场里受到伤害积累怒气、生命危急时获胜，经验值各再多给。献祭爱兽材、武器和大块的东西，兽材的倍率尤其高。蛮神赐福武器：赐福版保留原武器的全部效果，奉祂时再增伤、加攻击。
+text = "{faith:brute}是暴力与杀戮本身。连石头砸落也是祂的力量。北境蛮族信奉祂。
 
-奉了祂就有【怒气】：受到对手的伤害按掉的血积怒气，每一笔各自持续 {faith_perk:brute:brute_rage:duration_sec} 秒，不设上限。怒气本身不加属性；开局和 {level:qual} 级各选一张蛮神的质变牌（破甲、困兽、死斗、神罚、怒火中烧、痛觉残留、以血还血、恨意、血甲……），决定怒气怎么用，升级时还会出蛮神的基础牌，让怒气更长、更多、更凶。奉祂时还可以在神坛上献祭生命上限，换经验值或这局的造成伤害与急速。"
+对手打掉你的生命时，你会积累【怒气】。每批怒气各自持续 {faith_perk:brute:brute_rage:duration_sec} 秒，层数没有上限。怒气本身不提高属性。开局和 {level:qual} 级时，用质变牌决定如何运用它。
+
+积累怒气或在生命危急时获胜，可额外获得经验值。蛮神偏爱兽材、武器和大件祭品。祂赐福的武器在你奉祂时造成更多伤害。也可以在神坛献出生命上限，换取经验值或本局的伤害与急速加成。"
 texts = {
-"en": "{faith:brute} is violence and slaughter itself; even a falling stone is violence. The northern barbarians worship this god. While you follow this god, building Rage from the hits you take and winning at low Health each give extra XP. The Brute favors Offerings of beast parts, weapons and large things, with beast parts earning especially high multipliers. The Brute blesses weapons: a Blessed version keeps every effect of the original weapon and, while you follow this god, deals extra damage and gains attack.
+"en": "{faith:brute} embodies violence and slaughter. Even a falling stone carries that force. The northern barbarians worship this god.
 
-Following this god grants Rage: damage from the foe builds Rage by the Health you lose; each batch lasts {faith_perk:brute:brute_rage:duration_sec} seconds on its own, and Rage has no cap. Rage itself grants no stats; at the start of a run and at levels {level:qual} you pick one of the Brute's Transformations (Sunder, Cornered Beast, Last Stand, Divine Wrath, Seething Fury, Lingering Pain, Blood for Blood, Spite, Blood Armor and more) to decide how Rage is spent, and level-ups also offer the Brute's base cards that make Rage last longer, stack higher and hit harder. While you follow this god you can also offer up max Health at an Altar for XP or for extra damage and Haste this run."
+Losing Health to an enemy builds Rage. Each batch lasts {faith_perk:brute:brute_rage:duration_sec} seconds independently. Rage has no cap or inherent stat bonus. Choose Transformation cards at the start and at levels {level:qual} to put it to work.
+
+Gain bonus XP for building Rage or winning at low Health. The Brute favors beast parts, weapons and large offerings. Blessed weapons deal more damage while you follow the Brute. At an Altar, trade maximum Health for XP or for damage and Haste this run."
 }
 related = Array[String](["special_rites", "faith_power_and_tiers", "altar_offering"])
 see_items = Array[StringName]([&"tibia_violence"])

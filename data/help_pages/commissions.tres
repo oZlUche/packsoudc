@@ -11,12 +11,16 @@ display_names = {
 }
 category = &"meta"
 order = 6
-text = "正式模式完成序章后，在基地打开【委托】。【剧情】里符合条件的委托自动接下，卡片写着目标和办理地点。【告示栏】可接常规纸条，已接的移到手头托盘，出征时带着目标。
+text = "完成序章后，在基地打开【委托】。符合条件的剧情委托会自动接下。常规委托可从【告示栏】领取，接下的纸条会放到手头。
 
-回基地后看手头纸条。需要交货时点【交货】，挑出要上交的具体道具，再确认；达标的其他委托按卡上的【完成】结算。到【阵营】看声望、下一节点及开放设施，已有赠礼时可在这里领取。"
+卡片上列有目标和办理地点。交货时，选好要交的道具再确认。其他委托达成目标后，点【完成】结算。
+
+打开【阵营】可查看声望、下一阶段的奖励和已开放的设施，也可以领取赠礼。"
 texts = {
-"en": "After the prologue in the full game, open Commissions at base. Eligible Story commissions are taken automatically. Read the goal and location on the card. Take regular notes from the Notice Board; your tray holds the goals you bring on a run.
+"en": "After the prologue, open Commissions at base. You automatically accept Story commissions as you qualify for them. Take regular commissions from the Notice Board. Your notices go into your tray.
 
-After returning, check the note in your tray. For a delivery, choose Hand in, select the exact items and confirm. Use Finish on other completed notes. Open Factions to see Standing, upcoming milestones and facilities, and claim any available gifts."
+Each card shows your goal and where to go. For deliveries, select Hand in, choose the items and confirm. For other commissions, select Complete once you meet the goal.
+
+Open Factions to check your Standing, see upcoming rewards and unlocked facilities, or claim gifts."
 }
 related = Array[String](["settlement_and_warehouse", "warehouse"])

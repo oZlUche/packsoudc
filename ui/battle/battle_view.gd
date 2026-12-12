@@ -37,8 +37,6 @@ const SPEEDS := GameSettings.BATTLE_SPEEDS
 ## 167：倍速的罗马数字（悬浮窗写它；不写阿拉伯数字）
 const SPEED_NUMERALS := {1: "Ⅰ", 2: "Ⅱ", 4: "Ⅳ"}
 ## 167：原来底下那行常驻说明，挪进播放键的悬浮窗
-const PLAY_HINT := "结果在开打那一瞬就已定，这里只是回放；停在 buff 图标上看效果"
-## 221 F1：[constant PLAY_HINT] 按当前语言（中文就是它）
 static func play_hint() -> String:
 	return UiText.t("battle.play_hint")
 ## 167（作者定 D 版）：回放控件的符石按键图（`<id>.png` / `_hover` / `_pressed`）

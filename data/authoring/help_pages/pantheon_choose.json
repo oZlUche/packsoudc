@@ -6,9 +6,9 @@
   },
   "category": "faith",
   "order": 10,
-  "text": "万神院到了营地以后，出征第一屏多一条信仰横条：点开它选一位神，这一局就奉祂；不想奉神就选【无信者】。不改就沿用上一局奉的神。没解锁的神写着？？？？，万神院的声望到了祂那个节点才开。\n\n选了就是奉着，不用带任何东西。这一局的地图上会有神的低语和神坛：在休息点的神坛上献祭道具换经验值，升级时也会出这位神的牌。",
+  "text": "万神院在营地落脚后，前往后勤的万神院，选一座神殿并点【确认拜访】。下一局会自动奉这位神出征。无论撤离还是战败，本局结束后都能永久解锁祂。\n\n提升万神院声望可以获得更多拜访机会。每次只能拜访一座神殿。没有拜访安排时，出征前可以选择已解锁的神，也可以选【无信者】。\n\n奉神无需携带信物。升级时可能抽到祂的牌，也能在休息点的神坛献祭。",
   "texts": {
-    "en": "Once the Senatus Panthei has come to camp, the first expedition screen gets a Faith bar: open it and pick a god to follow for this run, or pick Faithless to follow none. Leave it alone and you keep last run's god. Locked gods show ????; each opens when your Standing with the Senatus Panthei reaches their milestone.\n\nPicking a god is all it takes; you don't need to carry anything. That run's map has the god's Whispers and Altars: offer items at a rest point's Altar for XP, and level-ups also offer that god's cards."
+    "en": "Once the Senatus Panthei arrives at camp, find it under Logistics. Choose a temple and select Visit. You'll automatically follow that god on your next run. Finish the run, win or lose, to unlock the god permanently.\n\nRaise your Standing to earn more visits. You can visit one temple at a time. When no visit is pending, choose an unlocked god before setting out or select Faithless.\n\nYou need no token. Following a god adds their cards to your level-up choices and lets you make offerings at Altars."
   },
   "related": [
     "altar_offering",

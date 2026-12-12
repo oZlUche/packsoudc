@@ -24,9 +24,9 @@ display_names = {
 "en": "Ban"
 }
 column = 3
-description = "升级选牌时可以禁用一张，这一局不再出现，空位当场补一张。"
+description = "升级选牌时可禁用一张牌，本局不再出现。有其他牌可选时会立即补位。禁用后仍可照常选牌。"
 descriptions = {
-"en": "When you level up, ban one card: it won't show again this run, and the slot is refilled."
+"en": "Ban a card for the rest of the run when you level up. Another takes its place if available. You still get to pick a card."
 }
 tree = &"mechanism"
 effect = SubResource("Resource_m3blx")

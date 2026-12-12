@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Crystal"
   },
-  "description": "魔晶石：放在法杖的装载槽上给它供给，用几场就会碎。",
+  "description": "放进法杖的装载槽即可供能。耐久耗尽后会碎裂。",
   "descriptions": {
-    "en": "Mana crystal: fuels a staff from its load slot and shatters after a few battles."
+    "en": "Power a staff by placing a Crystal in a loading slot. It shatters when its Durability runs out."
   },
   "category": "kind"
 }

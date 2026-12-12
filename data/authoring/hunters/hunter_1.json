@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Stalker"
   },
-  "description": "有人在跟着你。它的脚步声停在了不远处。",
+  "description": "有人在跟着你。你一停，那脚步声又响了两下，才在不远处停住。",
   "descriptions": {
-    "en": "Someone is following you. Their footsteps have stopped not far away."
+    "en": "Someone is following you. When you stop, you hear two more footfalls. Then silence, close behind."
   },
   "behavior": {
     "type": "approach"

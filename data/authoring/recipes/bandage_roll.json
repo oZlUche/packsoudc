@@ -10,8 +10,8 @@
   ],
   "output": "bandage_roll",
   "adjacent": true,
-  "note": "亚麻布卷拖到纱布上：卷成绷带。",
+  "note": "把亚麻布卷拖到纱布上。",
   "notes": {
-    "en": "Drop the Linen Bolt onto the Bandage: it rolls into a Bandage Roll."
+    "en": "Drag Linen Bolt onto Bandage."
   }
 }

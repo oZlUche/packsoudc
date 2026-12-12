@@ -19,16 +19,16 @@ title = "岔路"
 titles = {
 "en": "The Fork"
 }
-text = "{char}又被送进来了，这一次更深一点，手里只有一把{item:knife}。
+text = "这回军团把{char}送到了废墟更深处，手里只有一把{item:knife}。
 
-这片废墟的路会分岔。临走前军团的人塞给你一支{item:spyglass} —— 它不占背包，是你的一种本事：{b}把鼠标移到地图上的点上{/b}，会浮出那个点的情报：战斗点写着对手带了什么、多少血、大概多少输出，用过的点写着已经空了。看清楚再选往哪边走 —— 岔路上的两个对手性子完全不同，带错东西会很难受。
+临走前，军团的人塞给你一支{item:spyglass}。它不占背包。{b}把鼠标停在地图上的地点{/b}，就能查看情报。战斗点会显示对手的装备、生命和预估输出。
 
-先往前走到搜索点。"
+岔路两头的对手各有各的打法。先去搜索点备些装备，再挑路走。"
 texts = {
-"en": "{char} is sent in again, a little deeper this time, with nothing but a {item:knife}.
+"en": "This time the Legion has sent {char} deeper into the ruins with only a {item:knife}.
 
-The paths in these ruins fork. Before you left, someone from the Legion pressed a {item:spyglass} into your hand. It takes no room in your Pack; it's a skill. {b}Hover over a spot on the map{/b} and its intel pops up: a battle shows what the enemy carries, its Health and rough damage; a spot you've used shows it's empty. Look before you pick a direction. The two enemies at the fork are nothing alike, and the wrong gear will hurt.
+Before you left, a legionary slipped you a {item:spyglass}. It takes up no space in your Pack. {b}Hover over a location on the map{/b} to scout it. Battle nodes show enemy gear, Health and estimated damage.
 
-First, head on to the search spot."
+Different foes guard each fork. Visit the search spot first, then choose your route."
 }
 options = Array[ExtResource("1_uahu2")]([SubResource("Resource_68jy8")])

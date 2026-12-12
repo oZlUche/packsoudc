@@ -4,8 +4,9 @@
   "display_names": {
     "en": "Seed"
   },
+  "description": "可生长的种子。生长条件见道具说明。",
   "descriptions": {
-    "en": ""
+    "en": "A seed that can grow. Check the item for growing conditions."
   },
   "tip": false,
   "category": "affiliation"

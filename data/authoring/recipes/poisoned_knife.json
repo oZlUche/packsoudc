@@ -10,8 +10,8 @@
   ],
   "output": "poisoned_knife",
   "adjacent": true,
-  "note": "毒药瓶拖到匕首上：中毒无视格挡与护甲。",
+  "note": "把毒药瓶拖到匕首上。中毒伤害无视格挡和护甲。",
   "notes": {
-    "en": "Drop the Poison Vial onto the Knife: its poison ignores Block and Armor."
+    "en": "Drag Poison Vial onto Knife. Poison damage over time bypasses Block and Armor."
   }
 }

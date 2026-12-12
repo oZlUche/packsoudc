@@ -6,9 +6,9 @@
   },
   "category": "faith",
   "order": 3,
-  "text": "奉哪位神在出征前的万神院选好，一局里只有神坛的【改信】能换（万神院解锁后才有，每局一次）。别的神的道具在这一局休眠：赐福道具保留原物品的全部效果，只停赐福那一层；只靠信仰起作用的东西（比如自然之神的种子）休眠就彻底失效，战斗里不出手、不给也不受邻接加成、不算套装。\n\n休眠的道具在棋盘上画灰、标着「休眠」。经验值是这一局一池，改信不清零。",
+  "text": "在万神院解锁【改信】后，每局可在神坛改信一次。等级、经验值和通用牌保留。原来那位神的牌会移除，再从新神的牌里重选相同数量。改信不占用神坛的献祭机会。\n\n不再奉原来的神时，祂赐福的道具仍保留原有效果，只有额外的赐福暂时失效。\n\n完全依赖信仰的道具会休眠，例如自然之神的种子。休眠时，道具变灰，不能出手，不提供也不接受邻接加成，且不计入套装。",
   "texts": {
-    "en": "Pick your god at the Senatus Panthei before you set out; during a run only an Altar's Convert can change it (unlocked through the Senatus Panthei, once per run). Other gods' items go dormant for that run: a blessed item keeps every effect of the original item and loses only its Blessing layer, while anything that works only through Faith (such as the Nature god's seeds) stops working entirely: in battle it doesn't attack, neither gives nor receives Adjacency bonuses, and doesn't count toward sets.\n\nDormant items are greyed out on the board and marked Dormant. XP is one pool for the whole run: converting doesn't reset it."
+    "en": "Unlock Convert at the Senatus Panthei to change gods at an Altar once per run. Keep your level, XP and general cards. Replace your old god’s cards with the same number of picks from the new god. Converting leaves the Altar available for an offering.\n\nItems blessed by your former god keep their original effects. Only the extra Blessing becomes inactive.\n\nItems that rely entirely on that faith, such as the God of Nature's seeds, go dormant. They turn gray, stop activating, give and receive no adjacency bonuses and no longer count toward sets."
   },
   "related": [
     "pantheon_choose",

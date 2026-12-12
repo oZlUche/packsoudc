@@ -11,12 +11,16 @@ display_names = {
 }
 category = &"combat"
 order = 4
-text = "武器出手要消耗耐力，耐力按耐力回复每秒自动补回，回复按时间线性结算。冷却结束时看当前耐力够不够实际消耗：不够就跳过这一次出手，冷却照常重新开始，等于实打实丢掉一次机会。带几把消耗耐力的武器就是这样被耐力管着。
+text = "战斗开始时，道具从完整的冷却周期开始计时。冷却结束时，如果耐力不够，道具就会跳过这次出手，重新开始冷却。
 
-积累次数、每场限次、按概率这些门和耐力一样都在消耗层，不过就跳过、冷却照走。开战时每件道具从头起算一个完整冷却。耐力消耗有一条连乘轴：每层灵巧把当前消耗再省掉一小截，层数之间相乘而不是相加。"
+耐力随时间自动恢复。多把武器共用耐力，出手快的武器可能让其他武器错过出手机会。每层灵巧都会在当前消耗的基础上再降低一些耐力消耗。
+
+蓄力次数不够、用完本场次数或未通过概率判定时，也会跳过本次出手，照常重新冷却。"
 texts = {
-"en": "Weapons spend Stamina to attack. Stamina refills automatically at its per-second regen rate, steadily over time. When a cooldown finishes, the game checks whether your current Stamina covers the actual cost: if it doesn't, that attack is skipped and the cooldown resets and runs again as usual, so you genuinely lose a chance to attack. That is how Stamina keeps a build with several Stamina-hungry weapons in check.
+"en": "Items start each battle with a full cooldown. If you lack Stamina when an item's cooldown ends, it skips that activation and starts a fresh cooldown.
 
-Gates such as charge counts, per-battle limits and chance rolls sit in the same cost layer as Stamina: fail one and the attack is skipped while the cooldown keeps running. When a battle starts, every item begins a full cooldown from zero. Stamina cost has a multiplicative axis: each stack of Nimble trims a little more off the current cost, and stacks multiply rather than add."
+Stamina recovers steadily. Weapons share the same supply, so a fast weapon can leave others short. Each stack of Nimble reduces the remaining Stamina cost a little further.
+
+A missed chance roll, insufficient charges or a battle use limit can also cause an item to skip an activation. Its cooldown still restarts."
 }
 related = Array[String](["haste", "auto_battle", "耐力", "耐力消耗", "冷却"])

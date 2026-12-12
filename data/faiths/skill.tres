@@ -60,9 +60,9 @@ god = "技巧之神（尺度、变形、结构）"
 gods = {
 "en": "God of Skill (measure, transformation, structure)"
 }
-description = "锻造、战斗技巧和各种手艺，是矮人族和盗贼以及工匠信奉的神明，帝国祭祀的诸神之一"
+description = "帝国祭祀的诸神之一，掌管锻造、战技和百般手艺。矮人、盗贼和工匠都信奉祂。"
 descriptions = {
-"en": "Forging, combat technique and every craft. The god of dwarves, thieves and artisans; one of the gods in the Empire's rites."
+"en": "One of the gods honored by the Empire, patron of smithing, combat techniques and every craft. Dwarves, thieves and artisans worship this god."
 }
 core_line = "连击：每攻击一次获得 1 层，每层急速 +1%；有一次攻击因耐力不足未能出手，连击清零"
 core_lines = {

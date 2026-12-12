@@ -47,9 +47,9 @@ display_name = "安德烈乌斯"
 display_names = {
 "en": "Andreus"
 }
-description = "擅长避战的奴隶探索者。先手偷袭，输了就用钱买命。生命 {max_hp}、体力 {vitality_max} 都是最低的。"
+description = "安德烈乌斯是个懂得避战的奴隶探索者。能偷袭就抢占先机，打输了还可以拿钱物换命。生命 {max_hp}、体力 {vitality_max}，两项都是最低的。"
 descriptions = {
-"en": "A slave explorer who avoids fights. He strikes first from hiding and buys his life back when he loses. Lowest Health {max_hp} and Vitality {vitality_max}."
+"en": "Andreus is an enslaved explorer who knows when to avoid a fight. He can strike from ambush or bargain for his life after a loss. He starts with the lowest Health ({max_hp}) and Vitality ({vitality_max})."
 }
 base_stats = {
 "max_hp": 160,

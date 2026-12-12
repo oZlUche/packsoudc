@@ -9,9 +9,9 @@ display_name = "重击"
 display_names = {
 "en": "Burst"
 }
-description = "出手慢、单下重的打法。"
+description = "出手较慢，但每一击都很重。"
 descriptions = {
-"en": "Slow, heavy hits."
+"en": "Slow attacks that hit hard."
 }
 tip = false
 category = "internal"

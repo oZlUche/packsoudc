@@ -6,9 +6,9 @@
   },
   "category": "faith",
   "order": 9,
-  "text": "{faith:hunt}管比较、差异与拆解，帝国不祭祀祂，民间猎人信祂。奉祂时，把对手拆到第一档，经验值再多给；每局头一回把一种兽材置入背包也给，越稀有给得越多。献祭爱兽材与食物，兽材的倍率最高。\n\n奉了祂就会【拆解】：开战盯上对手最拿手的一项，护甲、恢复、攻击节奏，都没有就让它「暴露」；武器命中使对手积累拆解，积累到一定点数就削弱那一项，只在这一场。积累够拆完第一档，继续积累还能拆到第二档；拆完第二档再打赢，掉落偏向兽材与素材。",
+  "text": "{faith:hunt}掌管比较、差异与拆解。帝国不祭祀祂，民间猎人却信奉祂。\n\n开战时，【拆解】会盯上对手的长处，可能是护甲、恢复或攻击节奏。若都不突出，对手就会暴露。武器命中会累积拆解，达到门槛后削弱这项长处，持续到战斗结束。\n\n完成第一阶段可额外获得经验值。完成第二阶段再获胜，更容易得到兽材和素材。每局首次把一种兽材放进背包也能获得经验值，越稀有越多。神坛偏爱兽材和食物，尤以兽材为贵。",
   "texts": {
-    "en": "{faith:hunt} governs comparison, difference and dissection. The Empire does not worship this god, but common hunters do. While you follow this god, you gain extra XP when you take the foe down to the first Dismantle stage, and from placing a kind of beast part into your pack for the first time in a run, more for rarer kinds. This god favors Offerings of beast parts and food, with beast parts earning the highest multiplier.\n\nFollowing this god lets you Dismantle: at the start of battle you mark the foe's best strength, Armor, recovery or attack tempo, or leave it Exposed if it has none; weapon hits build Dismantle on the foe, and enough of it weakens that strength for this battle. Build enough to finish the first stage, then keep going for a second; winning after the second stage makes the loot lean toward beast parts and materials."
+    "en": "{faith:hunt} governs comparison, difference and dissection. The Empire offers no worship, but hunters do.\n\nDismantle targets a strength at the start of battle, such as Armor, recovery or attack speed. A foe with no clear strength becomes Exposed. Weapon hits build Dismantle. Reaching a threshold weakens that strength for the rest of the fight.\n\nThe first stage grants bonus XP. Win after the second for a better chance of beast parts and materials. The first of each kind of beast part you pack per run also grants XP, with rarer parts worth more. Offer food or, better yet, beast parts."
   },
   "related": [
     "faith_power_and_tiers",

@@ -24,9 +24,9 @@ display_names = {
 "en": "Endurance"
 }
 column = 1
-description = "体力上限更高，在图上走得更远。"
+description = "提高体力上限，让你在废墟里多撑一阵。"
 descriptions = {
-"en": "Higher max Vitality, so you travel further on the map."
+"en": "Raise your maximum Vitality to last longer in the ruins."
 }
 effect = SubResource("Resource_2ojyd")
 tiers = Array[ExtResource("3_qqmiq")]([SubResource("Resource_jxqi0"), SubResource("Resource_boy6c")])

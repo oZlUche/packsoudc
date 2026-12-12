@@ -11,9 +11,9 @@ params = {
 "material": "gem"
 }
 where = &"camp"
-text = "把两块晶石交给协会辨认"
+text = "交给协会两块晶石鉴定"
 texts = {
-"en": "Hand two crystals to the Society for identification"
+"en": "Hand in two crystals for the Society to identify"
 }
 
 [resource]

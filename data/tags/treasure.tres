@@ -9,9 +9,9 @@ display_name = "珍宝"
 display_names = {
 "en": "Treasure"
 }
-description = "（内部）不从搜索、商店、敌人背负里随机出的珍品：工艺摆件、果果之心……只从掉落与宝箱来。"
+description = "工艺摆件、果果之心等珍品。可从宝箱和战利品中获得，散货摊也可能有售。"
 descriptions = {
-"en": "(Internal) A rare find that never comes from searches, shops or what enemies carry: ornaments, the Heart of Guoguo. Only from drops and chests."
+"en": "Rare finds such as ornaments and the Heart of Guoguo. Look in chests, loot and the Bazaar."
 }
 tip = false
 category = "internal"

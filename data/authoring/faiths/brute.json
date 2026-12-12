@@ -8,9 +8,13 @@
   "gods": {
     "en": "The Brute (violence and slaughter: force / impact)"
   },
-  "description": "自然的概念（石头砸下也是暴力）；北境蛮族信祂，帝国边缘行省大多也信，帝国诸神之一，但地位不高",
+  "description": "暴力本就存在于自然之中，连石头砸落也是暴力。北境蛮族和帝国大多数边境行省都信奉祂。帝国也祭祀祂，只是祂在诸神中地位不高。",
   "descriptions": {
-    "en": "A concept of nature (a falling stone is violence too). Worshipped by the northern barbarians and by most of the Empire's border provinces; one of the Empire's gods, but of low standing."
+    "en": "Violence is part of nature. Even a falling stone strikes with force. The northern barbarians and most of the Empire's border provinces worship the Brute, though the god ranks low in Imperial rites."
+  },
+  "core_line": "怒气：受到伤害时按失去的生命获得层数，每一笔各自持续 4 秒，不设上限",
+  "core_lines": {
+    "en": "Rage: taking damage builds stacks by the Health you lose; each batch lasts 4 seconds on its own, with no cap"
   },
   "deeds": [
     {
@@ -84,9 +88,5 @@
         }
       ]
     }
-  ],
-  "core_line": "怒气：受到伤害时按失去的生命获得层数，每一笔各自持续 4 秒，不设上限",
-  "core_lines": {
-    "en": "Rage: taking damage builds stacks by the Health you lose; each batch lasts 4 seconds on its own, with no cap"
-  }
+  ]
 }

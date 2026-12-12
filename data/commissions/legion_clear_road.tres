@@ -10,9 +10,9 @@ count = 3
 params = {
 "kind": "normal"
 }
-text = "打赢三场普通的仗"
+text = "赢得三场普通战斗"
 texts = {
-"en": "Win three battles against ordinary enemies"
+"en": "Win three normal battles"
 }
 
 [resource]

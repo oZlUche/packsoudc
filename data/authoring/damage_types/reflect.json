@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Reflect"
   },
-  "description": "反弹回去的伤害：会被护甲吸收，不触发没写类型的受伤时效果，所以两件反伤道具不会互相反弹。",
+  "description": "反弹给攻击者的伤害。护甲可以吸收反伤。反伤不会触发默认的「受伤时」效果，两件反伤道具也不会互相反弹。",
   "descriptions": {
-    "en": "Damage bounced back: Armor absorbs it, and it doesn't fire When hit rules that name no type, so two Reflect items never bounce damage back and forth."
+    "en": "Damage returned to the attacker. Armor can absorb it. It doesn't trigger default When hit effects, so two items can't reflect damage back and forth."
   },
   "provokes": false
 }

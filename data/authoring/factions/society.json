@@ -95,9 +95,9 @@
       "names": {
         "en": "Survey"
       },
-      "text": "到访 {n} 处搜索点",
+      "text": "到访 {n} 处不同的搜索点",
       "texts": {
-        "en": "Visit search points: {n}"
+        "en": "Visit {n} different search spots"
       }
     },
     {

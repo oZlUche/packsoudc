@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Ascension XI"
   },
-  "description": "进阶十的一切，再加：只看得清 {intel_range} 步以内的敌人是谁，远处只知道是什么点；走近看过的一直看得清。在进阶十撤离一次后解锁。",
+  "description": "只能辨认 {intel_range} 步以内的敌人。更远处只显示地点类型。已看清的敌人不会再次隐藏。在进阶十成功撤离后解锁，保留此前的挑战规则。",
   "descriptions": {
-    "en": "Everything in Ascension X, and you only see who the enemies are within {intel_range} steps; farther spots show only what kind of spot they are. Once seen, they stay seen. Unlocked by extracting once on Ascension X."
+    "en": "Identify enemies within {intel_range} steps. Farther away, you see only the node type. Identified enemies stay visible. Extract on Ascension X to unlock. Earlier challenges still apply."
   },
   "challenge": "远处敌情不明",
   "challenges": {

@@ -14,9 +14,9 @@ display_name = "烟雾弹"
 display_names = {
 "en": "Smoke Bomb"
 }
-description = "开战前丢出去，趁乱溜走。"
+description = "战前放出烟雾，趁乱溜走。不会获得战利品，也不损失体力。核心战斗不能使用。"
 descriptions = {
-"en": "Throw it before a battle starts and slip away in the confusion."
+"en": "Slip away before battle without losing Vitality or gaining loot. Can't be used at the Core."
 }
 price = 30
 when = 1

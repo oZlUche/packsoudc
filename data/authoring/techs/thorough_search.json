@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Thorough Search"
   },
-  "description": "每个搜索点能多搜几次。",
+  "description": "增加每个搜索点的可搜索次数。",
   "descriptions": {
-    "en": "Search each search spot a few more times."
+    "en": "Search more times at each search spot."
   },
   "tree": "mechanism",
   "effect": {

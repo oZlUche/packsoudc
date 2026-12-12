@@ -24,6 +24,19 @@ static func _result() -> BattleResult:
 	return result
 
 
+static func run_playback_copy(t: TestCase) -> void:
+	t.begin("战斗播放的中英文提示说明时间轴如何记录交战，不提前透露结果")
+	var previous := UiText.lang
+	for lang in ["zh", "en"]:
+		UiText.lang = lang
+		t.eq(UiText.t("battle.playback"), "战斗播放" if lang == "zh" else "Battle Playback", lang)
+		var hint := BattleView.play_hint().to_lower()
+		t.check(hint.contains("时间轴" if lang == "zh" else "timeline"), lang + " 时间轴")
+		for phrase in ["胜负已定", "已经决定", "已算好", "already decided", "predetermined"]:
+			t.check(not hint.contains(phrase), lang + " 不剧透")
+	UiText.lang = previous
+
+
 static func frame_art_buttons(t: TestCase, root: Window) -> void:
 	t.begin("167 · 回放三键是符石图：播放 / 暂停 / 重播随状态换图，倍速 Ⅰ → Ⅱ → Ⅳ 循环，悬停与按下换那一态；说明进了播放键悬浮窗")
 	var result := _result()
@@ -40,7 +53,7 @@ static func frame_art_buttons(t: TestCase, root: Window) -> void:
 		t.check(b.has_art() and b.theme_type_variation == UiTheme.BUTTON_ART and b.text == "", "%s：有图、整图变体、不写字" % b.icon_id)
 		t.eq(b.custom_minimum_size, Vector2(44, 44), "%s：按图的大小 44" % b.icon_id)
 	t.eq(play.icon_id, "pause", "在放：暂停键")
-	t.check(play.tooltip_text.begins_with("暂停") and play.tooltip_text.contains(BattleView.PLAY_HINT), "悬浮窗写名字和「结果已定」那句")
+	t.check(play.tooltip_text.begins_with("暂停") and play.tooltip_text.contains(BattleView.play_hint()), "悬浮窗写名字和「时间轴」那句")
 	view.toggle_play()
 	t.eq(play.icon_id, "play", "暂停了：播放键")
 	play._set_hover(true)

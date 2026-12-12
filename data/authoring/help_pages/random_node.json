@@ -6,9 +6,9 @@
   },
   "category": "map",
   "order": 1,
-  "text": "随机点生成时是空的，踩上去才按权重揭成一种：战斗、搜索、商店、休息或事件，不会变成精英或核心。揭成什么由这个点自己的种子决定，同一局同一个点每次揭开都一样，只是事先看不见。\n\n揭成战斗时敌人是当场造的，按探索度抬档：走得越远、搜得越多，这里的对手越强。揭开之后它就是那种点，浮窗与规则都照那种点走。",
+  "text": "抵达随机点时，你可能遇到战斗、搜索点、商店、休息点、宝箱或事件。具体有哪些可能、各有多大机会，取决于地图规则。随机点不会直接变成精英点或核心点。\n\n揭晓后，鼠标悬停即可查看地点详情。再次经过不会重新抽取。\n\n如果遇上战斗，对手在你抵达时才确定。除了所在区域的危险程度，走过的步数和搜索次数也可能让你遇上更强的对手。",
   "texts": {
-    "en": "A random node is empty when the map is generated and is revealed only when you step on it, rolled by weight as one type: battle, search, shop, rest or event, never elite or core. What it becomes is decided by the node's own seed, so the same node in the same run always reveals the same thing; you just can't see it in advance.\n\nIf it turns out to be a battle, the enemy is built on the spot and scaled up by how much you have explored: the farther you have walked and the more you have searched, the stronger the opponents here. Once revealed, it is that type of node, and its tooltip and rules follow that type."
+    "en": "A random node may reveal a battle, a search spot, a shop, a rest spot, a chest or an event. The map determines the possibilities and their odds. A random node never reveals an elite battle or the Core directly.\n\nOnce you arrive, hover over the node to see its details. Returning won't reroll it.\n\nIf a fight breaks out, your opponent is chosen when you arrive. Local danger, steps taken and searches made can all influence how tough a foe you face."
   },
   "related": [
     "node_types",

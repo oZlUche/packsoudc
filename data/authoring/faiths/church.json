@@ -9,9 +9,9 @@
   "gods": {
     "en": "The New Church (the one God)"
   },
-  "description": "皇帝暗中扶持的一神教，在无信的贫民、奴隶与行商之间传。概念暂不引入，只占位",
+  "description": "皇帝暗中扶持的一神教，在无信的贫民、奴隶和行商之间流传。",
   "descriptions": {
-    "en": "A one-god faith quietly backed by the Emperor, spreading among the faithless poor, slaves and traveling merchants. The concept isn't introduced yet; placeholder only."
+    "en": "Quietly backed by the Emperor, this faith in a single god spreads among the faithless poor, enslaved people and traveling merchants."
   },
   "deeds": [
     {

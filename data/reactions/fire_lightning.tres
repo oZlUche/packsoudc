@@ -15,9 +15,9 @@ display_name = "过载"
 display_names = {
 "en": "Overload"
 }
-description = "你获得反应层数那么多层【加速】。"
+description = "每层反应使你获得一层【加速】。"
 descriptions = {
-"en": "You gain Haste equal to the reaction stacks."
+"en": "Gain one stack of Haste per reaction stack."
 }
 elements = Array[StringName]([&"fire", &"lightning"])
 effects = Array[ExtResource("1_f3puj")]([SubResource("Resource_hefih")])

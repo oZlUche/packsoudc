@@ -26,7 +26,7 @@ texts = {
 script = ExtResource("1_vg8e0")
 label = "撬出金属余料（倒计时 −{pass_time_actions}，金属材料 ×{give_pool_item_count}）"
 labels = {
-"en": "Pry out the metal scraps (Countdown −{pass_time_actions}, metal ×{give_pool_item_count})"
+"en": "Pry out scraps (Countdown −{pass_time_actions}, metal ×{give_pool_item_count})"
 }
 outcomes = Array[ExtResource("2_rt24a")]([SubResource("Resource_yxra5"), SubResource("Resource_chmtq"), SubResource("Resource_oopux")])
 
@@ -48,7 +48,7 @@ texts = {
 script = ExtResource("1_vg8e0")
 label = "拆取结实木料（倒计时 −{pass_time_actions}，木材料 ×{give_pool_item_count}）"
 labels = {
-"en": "Take apart the sound timber (Countdown −{pass_time_actions}, wood ×{give_pool_item_count})"
+"en": "Salvage timber (Countdown −{pass_time_actions}, wood ×{give_pool_item_count})"
 }
 outcomes = Array[ExtResource("2_rt24a")]([SubResource("Resource_rfdea"), SubResource("Resource_8op4q"), SubResource("Resource_lugre")])
 
@@ -66,8 +66,12 @@ title = "冷却的铸槽"
 titles = {
 "en": "The Cold Casting Trough"
 }
-text = "旧王国的铸槽已经冷透，炉渣间还露着金属余料。旁边堆着旧支架和工具柄，有些木料仍然结实。你可以花些时间拆出其中一类。"
+text = "旧王国的铸槽早就冷透了。炉渣里露出几点金属的光，旁边堆着旧支架和工具柄，敲一敲，木头还挺结实。
+
+时间只够拆走一样。"
 texts = {
-"en": "The old kingdom's casting trough has long gone cold, scraps of metal still showing through the slag. Beside it lie old supports and tool handles, some of the wood still sound. You could spend some time prying out one or the other."
+"en": "The old kingdom's casting trough is cold. Metal glints in the slag. Beside it lies a heap of struts and tool handles. A tap tells you the wood is still sound.
+
+There's time to salvage one or the other."
 }
 options = Array[ExtResource("1_vg8e0")]([SubResource("Resource_veqcp"), SubResource("Resource_4su73"), SubResource("Resource_twxpt")])

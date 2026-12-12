@@ -19,16 +19,16 @@ title = "废墟边缘"
 titles = {
 "en": "Edge of the Ruins"
 }
-text = "{char}被军团送进了废墟的边缘，三天后来接。
+text = "军团把{char}送到了废墟边缘，约好三天后来接。
 
-这是一片没人愿意久留的地方：能翻出好东西，也随时会惊动住在里面的人。带出去的东西归你，死在里面就什么都没了。
+这地方没人愿意久留。运气好，能翻出些好东西。动静大了，也会惊动住在里头的人。能带出去的都归你。
 
-你现在站在出发点上。地图上那枚小棋子是你，点相邻的点就是走一步；每走到一个点，那里的事就会发生。先往前走到第一个搜索点看看。"
+地图上那枚小棋子就是你。点击相邻地点前进，抵达后就会触发那里的事。先去前面的搜索点看看。"
 texts = {
-"en": "The Legion dropped {char} at the edge of the ruins. Pickup is in three days.
+"en": "The Legion left {char} at the edge of the ruins. They'll be back in three days.
 
-Nobody stays here longer than they have to. There are good things to dig up, and whatever lives inside can wake at any moment. What you carry out is yours. Die in here and you lose everything.
+Nobody lingers here. With luck, you'll turn up something worth keeping. Make too much noise and the locals will turn up instead. Whatever you bring out is yours.
 
-You're standing at the starting point. The little piece on the map is you; click an adjacent node to take one step. Whatever waits at a node happens when you arrive. Walk to the first search spot and have a look."
+The little pawn on the map is you. Click a neighboring location to move there and see what happens. Start with the search spot ahead."
 }
 options = Array[ExtResource("1_dsyc1")]([SubResource("Resource_7airh")])

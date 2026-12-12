@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Ascension IX"
   },
-  "description": "进阶八的一切，再加：走进侵蚀了 {erosion_item_layer_from_depth} 层以上的点，随机侵蚀一件随身道具，到 {erosion_item_layer_limit} 层永久损毁；正常撤离后，未损毁道具的侵蚀清零。在进阶八撤离一次后解锁。",
+  "description": "进入侵蚀深度达到 {erosion_item_layer_from_depth} 层的地点会随机侵蚀一件随身道具。道具累积 {erosion_item_layer_limit} 层后永久损毁。正常撤离会清除其余道具的侵蚀。在进阶八成功撤离后解锁，保留此前的挑战规则。",
   "descriptions": {
-    "en": "Everything in Ascension VIII, and stepping into spots eroded {erosion_item_layer_from_depth}+ layers deep erodes a random carried item; at {erosion_item_layer_limit} layers it is destroyed for good. Extracting normally clears erosion on surviving items. Unlocked by extracting once on Ascension VIII."
+    "en": "Entering a location with at least {erosion_item_layer_from_depth} layers of Erosion erodes a random carried item. At {erosion_item_layer_limit} layers the item is destroyed. Normal extraction clears Erosion from surviving items. Extract on Ascension VIII to unlock. Earlier challenges still apply."
   },
   "challenge": "深处侵蚀道具",
   "challenges": {

@@ -10,9 +10,9 @@ count = 2
 params = {
 "type": "search"
 }
-text = "替协会登记两处搜索点"
+text = "到访两处不同的搜索点，替协会登记"
 texts = {
-"en": "Register two search points for the Society"
+"en": "Visit two different search spots for the Society's records"
 }
 
 [resource]
