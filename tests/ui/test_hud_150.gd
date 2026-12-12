@@ -177,6 +177,21 @@ static func frame_host(t: TestCase, root: Window) -> void:
 	# 补 4：画成心 —— 上限几点几颗、前「当前」颗红；上限变了颗数跟着变；一行放不下折行；大档大心
 	t.eq(vit.call("hearts"), Vector2i(run.vitality.maximum, run.vitality.current), "心：%s 颗，红 %s 颗" % [run.vitality.maximum, run.vitality.current])
 	var max0 := run.vitality.maximum
+	var fixed := vit.size
+	var wallet_x := host.widget(&"wallet").position.x
+	for n in [1, 4, 5, 6, 7, 12, 13, 24, 100, 6]:
+		run.vitality.set_max(n)
+		host.arrange()
+		t.eq(vit.size, fixed, "%d 点：体力区固定" % n)
+		t.eq(host.widget(&"wallet").position.x, wallet_x, "%d 点：货币不移动" % n)
+		var expected := Vector2i.ONE if n > 12 else Vector2i(mini(n, 6), 2 if n > 6 else 1)
+		t.eq(vit.call("grid"), expected, "%d 点：顶栏心排版" % n)
+		var target: Rect2 = vit.call("heart_rect", n - 1)
+		t.check(vit.get_global_rect().encloses(target), "%d 点：末颗心在框内" % n)
+		if n > 12:
+			t.eq(target, vit.call("heart_rect", 0), "数字模式共用动画落点")
+	# 离开顶栏后仍可切档和自由换行。
+	vit.set_in_bar(false)
 	run.vitality.set_max(11)
 	t.eq(vit.call("hearts").x, 11, "上限变成 11：11 颗")
 	t.eq(vit.call("grid"), Vector2i(10, 2), "十一颗：折成两行")

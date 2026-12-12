@@ -33,6 +33,9 @@ func _sync_skin() -> void:
 		if theme_type_variation != UiTheme.PANEL_BARE:
 			theme_type_variation = UiTheme.PANEL_BARE
 			UiTheme.stone(self, UiTheme.ART_STONE_SLATE)
+			var tex := UiTheme.art_cached("hud/topbar2/basalt")
+			if tex != null:
+				add_theme_stylebox_override("panel", UiTheme.nine_box(tex, [22, 22, 22, 22], [15, 15, 15, 15]))
 		return
 	var bent := slots != null and slots.curved()
 	if bent and theme_type_variation != UiTheme.PANEL_BARE:

@@ -98,3 +98,15 @@ static func name_of(type: StringName) -> String:
 	if not NAMES.has(type):
 		return NodeText.label_of(type)
 	return UiText.pick(UiText.TEXT.get("node.short.%s" % type), String(NAMES[type]))
+
+
+## 地图与图例共用彩釉徽章。磨损状态由调用方先把类型色转灰。
+static func draw_seal(canvas: CanvasItem, at: Vector2, radius: float, color: Color, tex: Texture2D) -> void:
+	var rim := Color("503523")
+	canvas.draw_circle(at, radius, rim, true, -1, true)
+	canvas.draw_circle(at, radius * 0.94, color.lerp(Color("ffe9bd"), 0.46), true, -1, true)
+	canvas.draw_circle(at, radius * 0.84, color.darkened(0.52), true, -1, true)
+	canvas.draw_arc(at, radius * 0.78, PI, TAU, 28, Color(0.1, 0.06, 0.04, 0.38), radius * 0.08, true)
+	if tex != null:
+		var half := Vector2.ONE * radius * 0.73
+		canvas.draw_texture_rect(tex, Rect2(at - half, half * 2.0), false, color.lightened(0.43))

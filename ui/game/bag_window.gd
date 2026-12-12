@@ -7,7 +7,7 @@
 ## 223（作者 16:07 选蜡板、甲 角色卡）：窗加宽到 984，原来整扇 660 一字不动；x 660 一条竖分隔线，右栏（`col`）放名牌和 [CharacterCard]，
 ## 棋盘变宽时竖线和右栏整体右移同样的量。
 ## 232（作者 19:23 选 2）：石板窗换成一只背包 —— 四件皮料（包身九宫格、翻盖、提手徽、两只侧环，`assets/ui/bag/layout.json`）
-## 垫在画布底下（[member _back]）。385（作者定局内石刻）：背包皮换成一整块浅石框（`assets/ui/stone/frame`，里面浅石底），
+## 垫在画布底下（[member _back]）。385（作者定局内石刻）：背包皮换成一整块浅石框（`assets/ui/hud/topbar2/ivory`，里面浅石底），
 ## 窗顶标题行是拖动把手，不再凸出窗外；名牌、角色卡换深石板，查看方式换石页签，收起键是浅石小格 + 墨色叉
 class_name BagWindow
 extends FloatingWindow
@@ -187,10 +187,10 @@ func control_rect(id: StringName) -> Rect2:
 
 ## 385（作者定局内石刻）：窗框换浅石框（里面浅石底），跟窗一样大、画在 [member _canvas] 底下；没图不画
 func _build_back() -> void:
-	var tex := UiTheme.art_cached(UiTheme.ART_STONE_FRAME)
+	var tex := UiTheme.art_cached("hud/topbar2/ivory")
 	if tex == null:
 		return
-	_back = UiTheme.nine_rect(tex, UiTheme.art_meta(UiTheme.ART_STONE_FRAME).get("margin", [24, 24, 24, 24]))
+	_back = UiTheme.nine_rect(tex, [40, 40, 40, 40])
 	_back.name = "Stone"
 	add_child(_back)
 	UiTheme.set_tone(self, UiTheme.art_tone(UiTheme.ART_STONE_FRAME))
@@ -350,6 +350,8 @@ func view_mode() -> StringName:
 func _draw_divider() -> void:
 	var v := divider_v()
 	_canvas.draw_line(v[0], v[1], DIVIDER_COLOR, DIVIDER_W)
+	for tip in v:
+		_canvas.draw_colored_polygon(PackedVector2Array([tip + Vector2.UP * 8, tip + Vector2.RIGHT * 4, tip + Vector2.DOWN * 8, tip + Vector2.LEFT * 4]), DIVIDER_COLOR)
 
 
 ## 223：竖分隔线的两端（窗里的设计像素）
