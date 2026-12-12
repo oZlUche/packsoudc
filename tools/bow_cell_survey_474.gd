@@ -34,8 +34,8 @@ func run() -> void:
 		var est := PowerEstimate.estimate(d, w)
 		var cells := maxi(1, d.cell_count())
 		if d.tags.has(&"ranged"):
-			var load := d.adjacency.load_cells.size() if d.adjacency != null else 0
-			var row := {"name": d.display_name, "id": String(id), "rarity": d.rarity, "cells": cells, "load": load, "b": est.base, "p": est.power, "hz": est.hz, "sustain": est.sustain, "wf": est.weight_factor, "with": {}}
+			var load_n := d.adjacency.load_cells.size() if d.adjacency != null else 0
+			var row := {"name": d.display_name, "id": String(id), "rarity": d.rarity, "cells": cells, "load": load_n, "b": est.base, "p": est.power, "hz": est.hz, "sustain": est.sustain, "wf": est.weight_factor, "with": {}}
 			for a in arrow_rows:
 				var e: Dictionary = arrow_rows[a]
 				row["with"][a] = est.base + est.hz * est.sustain * (StatMath.to_float(e["damage"]) + StatMath.to_float(e["true"]))
