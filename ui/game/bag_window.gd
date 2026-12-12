@@ -1,21 +1,21 @@
 ## 背包浮窗（216 补充，作者 2026-10-20 选乙：一格 72）：地图 / 事件 / 休息屏按 B 开的那一块。
 ##
 ## 定尺寸的石板窗，全按 `assets/ui/stats_strip/layout.json` 的 `bag_window`（窗左上起的设计像素）摆：
-## 标题行不写字、整行是拖动把手，右上一枚圆钮收起；标题行下一条分隔线（左右各缩 `gap`）；
+## 标题行不写字、整行是拖动把手，右上用毛笔叉收起；标题行下一条分隔线（左右各缩 `gap`）；
 ## 皮带外框（九宫格）里 72 一格的棋盘，道具图取 @2x 缩到 72；棋盘下居中一条数值栏（[StatsStrip]）。
 ## 包把棋盘撑大时窗跟着长（左、右、下边距不变）。
 ## 223（作者 16:07 选蜡板、甲 角色卡）：窗加宽到 984，原来整扇 660 一字不动；x 660 一条竖分隔线，右栏（`col`）放名牌和 [CharacterCard]，
 ## 棋盘变宽时竖线和右栏整体右移同样的量。
 ## 232（作者 19:23 选 2）：石板窗换成一只背包 —— 四件皮料（包身九宫格、翻盖、提手徽、两只侧环，`assets/ui/bag/layout.json`）
-## 垫在画布底下（[member _back]）。385（作者定局内石刻）：背包皮换成一整块浅石框（`assets/ui/stone/frame`，里面浅石底），
-## 窗顶标题行是拖动把手，不再凸出窗外；名牌、角色卡换深石板，查看方式换石页签，收起键是浅石小格 + 墨色叉
+## 垫在画布底下（[member _back]）。385（作者定局内石刻）：背包皮换成一整块浅石框（`assets/ui/hud/topbar2/ivory`，里面浅石底），
+## 窗顶标题行是拖动把手，不再凸出窗外；名牌、角色卡换深石板，查看方式换石页签，收起键与其他局内叠层共用毛笔叉
 class_name BagWindow
 extends FloatingWindow
 
 const InventoryPanelScript := preload("res://ui/game/inventory_panel.gd")
 const ART_DIR := "res://assets/ui/stats_strip/"
 const LAYOUT := ART_DIR + "layout.json"
-## 收起钮用战利品屏那枚（56 的切图按 `minimize.scale` 画）
+## 收起键的点击范围沿用原布局，按 `minimize.scale` 缩放
 const MINIMIZE_SIDE := 56.0
 ## 232：背包皮的图与摆位
 const DIVIDER_COLOR := Color("786e64")
@@ -137,7 +137,7 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 
 	var ms: Dictionary = _spec["minimize"]
 	var side := MINIMIZE_SIDE * float(ms.get("scale", 0.72))
-	var b := UiTheme.well_close_key(side, String(ms.get("tooltip", UiText.t("bag.minimize"))) if UiText.lang == "zh" else UiText.t("bag.minimize"), on_close)     # 385：浅石小格 + 墨色叉
+	var b := UiTheme.cross_key(side, String(ms.get("tooltip", UiText.t("bag.minimize"))) if UiText.lang == "zh" else UiText.t("bag.minimize"), on_close)
 	b.size = b.custom_minimum_size
 	close_button = b
 	_canvas.add_child(b)
@@ -187,10 +187,10 @@ func control_rect(id: StringName) -> Rect2:
 
 ## 385（作者定局内石刻）：窗框换浅石框（里面浅石底），跟窗一样大、画在 [member _canvas] 底下；没图不画
 func _build_back() -> void:
-	var tex := UiTheme.art_cached(UiTheme.ART_STONE_FRAME)
+	var tex := UiTheme.art_cached("hud/topbar2/ivory")
 	if tex == null:
 		return
-	_back = UiTheme.nine_rect(tex, UiTheme.art_meta(UiTheme.ART_STONE_FRAME).get("margin", [24, 24, 24, 24]))
+	_back = UiTheme.nine_rect(tex, [40, 40, 40, 40])
 	_back.name = "Stone"
 	add_child(_back)
 	UiTheme.set_tone(self, UiTheme.art_tone(UiTheme.ART_STONE_FRAME))
@@ -350,6 +350,8 @@ func view_mode() -> StringName:
 func _draw_divider() -> void:
 	var v := divider_v()
 	_canvas.draw_line(v[0], v[1], DIVIDER_COLOR, DIVIDER_W)
+	for tip in v:
+		_canvas.draw_colored_polygon(PackedVector2Array([tip + Vector2.UP * 8, tip + Vector2.RIGHT * 4, tip + Vector2.DOWN * 8, tip + Vector2.LEFT * 4]), DIVIDER_COLOR)
 
 
 ## 223：竖分隔线的两端（窗里的设计像素）

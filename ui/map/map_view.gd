@@ -26,8 +26,6 @@ signal hop_done
 signal settled
 
 const NODE_RADIUS := 21.0     # 155：13 → 16，图标放大（作者：图案再大一点），外圈与命中都跟着它；作者 2026-11-22：地图整体放大，16 → 21
-## 155：图标的边长 = 节点半径 × 它（圆里留一圈边）
-const ICON_SCALE := 1.6
 const SLOT_RADIUS := 5.0
 const EDGE_PICK := 6.0
 ## 作者 2026-11-22：地图整体放大，连线 1.5 → 2.4（路线 ×2、加粗 ×4）
@@ -770,6 +768,11 @@ func _draw() -> void:
 				continue     # 传送点的虚线自己定色，长全了再画
 			MapLayout.draw_portal(self, pos[e.from_id], pos[e.to_id], width)     # 传送点（8-1）：虚线紫，哪种布局都一样
 		else:
+			# 石道两侧留深色细边。传送线、路线强调色不参与铺底。
+			if not route_of_edge.has(key):
+				_layout.draw_edge(self, graph, e, pos[e.from_id], pos[e.to_id], Color(color, 0.82 * f), width + 1.6, rect)
+				color = Color("f5d399" if _skin_light else "967655", 0.94 * f)
+				width = 1.5
 			_layout.draw_edge(self, graph, e, pos[e.from_id], pos[e.to_id], color, width, rect)
 
 	for clique in (junctions["quads"] as Array) + (junctions["tris"] as Array):
@@ -946,7 +949,8 @@ func _draw_junction(clique: Array, pos: Dictionary, route_of_edge: Dictionary, f
 			draw_line(center_, pos[int(id)], Color(MapNodeStyle.route_color(route), 0.85 * fade), EDGE_W * 2.0, true)
 		else:
 			var c := _ink(UiPalette.DIM).darkened(0.25)
-			draw_line(center_, pos[int(id)], Color(c, c.a * fade), EDGE_W, true)
+			draw_line(center_, pos[int(id)], Color(c, 0.82 * fade), EDGE_W + 1.6, true)
+			draw_line(center_, pos[int(id)], Color("f5d399" if _skin_light else "967655", 0.94 * fade), 1.5, true)
 	var dot := _ink(UiPalette.DIM)
 	draw_circle(center_, EDGE_W * 2.0, Color(dot, dot.a * fade))
 
@@ -1026,8 +1030,8 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 	if n.is_visited() and n.type != &"core":
 		var grey := color.get_luminance()
 		color = Color(grey, grey, grey).lerp(_ink(UiPalette.DIM), 0.5)
-	draw_circle(p, NODE_RADIUS, color.darkened(0.55))
-	draw_arc(p, NODE_RADIUS, 0.0, TAU, 32, color, 2.0, true)
+	var tex := MapNodeStyle.icon(key)
+	MapNodeStyle.draw_seal(self, p, NODE_RADIUS, color, tex)
 	if graph.entry_ids.has(n.id):
 		draw_arc(p, NODE_RADIUS + 4.0, 0.0, TAU, 32, UiPalette.GOOD, 2.0, true)
 	if graph.goal_ids.has(n.id):
@@ -1037,12 +1041,7 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 		draw_arc(p, NODE_RADIUS + 7.5, 0.0, TAU, 32, _ink(UiPalette.FG), 2.0, true)
 	elif n.id == _hover_id:
 		draw_arc(p, NODE_RADIUS + 7.5, 0.0, TAU, 32, Color(_ink(UiPalette.FG), 0.35), 1.0, true)
-	# 155：有图标画图标（白线稿按节点色着色，圆底是同色压暗的深色，图标不会融进去）；没图退回写字
-	var tex := MapNodeStyle.icon(key)
-	if tex != null:
-		var side := NODE_RADIUS * ICON_SCALE
-		draw_texture_rect(tex, Rect2(p - Vector2(side, side) * 0.5, Vector2(side, side)), false, color)
-	else:
+	if tex == null:
 		var glyph: String = style["glyph"]
 		var w := _font.get_string_size(glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 		draw_string(_font, p + Vector2(-w / 2.0, 5.5), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, color)
