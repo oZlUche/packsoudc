@@ -1,7 +1,11 @@
-## verify-packsoudc 的走查模板。复制到 docs/reports/testing/evidence/<日期>-<主题>/ 再改 exercise()，用 run.sh 跑。
+## verify-packsoudc 各专项走查的公共底座：启动、等待、点击、截图、断言。
+## 专项脚本写 `extends "res://.claude/skills/verify-packsoudc/walks/_base.gd"`，覆写 exercise()。
 ## 存档全写进 user://verify-*，run.sh 给了一次性的 XDG_DATA_HOME，不碰作者存档。
-## 截图放在环境变量 VERIFY_SHOTS 指的目录；最后一行打印 VERIFY_OK，退出码 0 = 走通。
+## 截图放在环境变量 VERIFY_SHOTS 指的目录；走通时打印 VERIFY_OK，退出码 0。
 extends SceneTree
+
+const GF := preload("res://tests/run/test_game_flow.gd")
+const Support := preload("res://tests/run/flow_support.gd")
 
 var game: Node = null
 var flow: GameFlow = null
@@ -70,23 +74,43 @@ func boot(language: String = "zh") -> void:
 	flow = game.flow
 
 
-## 默认示例：新游戏 → 跳过教程 → 出征准备三页。改这里做别的功能。
+## 专项脚本覆写这里
 func exercise() -> void:
-	boot()
-	flow.start_new_game()
-	flow.choose_event(0)
-	await capture("01-tutorial-ask")
-	if not expect(game.base().tutorial_ask_open(), "新游戏后弹出教程询问"):
-		return
-	game.base().decline_tutorial()
-	flow.new_run()
-	var setup = game.base()
-	await capture("02-character")
-	if not expect(setup.next_page(), "角色页 → 装备页"):
-		return
-	await capture("03-kit")
-	if not expect(setup.next_page(), "装备页 → 地图页"):
-		return
-	await capture("04-map")
+	print("VERIFY_CHECK FAIL 没有覆写 exercise()")
+	quit(1)
+
+
+func done() -> void:
 	print("VERIFY_OK")
 	quit(0)
+
+
+## 跳过新游戏开头：直接用自由模式内容和固定种子开一局，出生点旁边就有 node_type 类型的点（测试用的同一套助手）。
+## 返回 {seed, entry, next}；地图屏已打开、出生点已选好。这是「出征准备」之后的捷径，出征准备本身见 setup.gd。
+func boot_run(node_type: StringName = &"battle", hp: float = 0.0) -> Dictionary:
+	GameDirector.fades_allowed = false
+	GameDirector.preloads_allowed = false
+	boot()
+	var c := GF._content()
+	var kit := GF._loadout(c, &"standard")
+	var found := GF._seed_with(c, node_type, kit.items)
+	if found.is_empty():
+		expect(false, "找到出生点旁边有 %s 的种子" % node_type)
+		return {}
+	if hp > 0.0:
+		flow.player_baseline = CombatantBaseline.with_hp(hp)
+	flow.chapters = [c.chapter] as Array[ChapterDef]
+	Support.pass_tutorials(flow)
+	flow.begin(c.chapter, kit, int(found["seed"]), [] as Array[int], null)
+	await settle(20)
+	var map = game.base()
+	map.pick_spawn(int(found["entry"]))
+	await settle()
+	print("VERIFY_INFO seed=", found["seed"], " entry=", found["entry"], " next=", found["next"])
+	return found
+
+
+## 当前叠在最上面的屏（战前、战斗、战利品……），没有就 null
+func overlay_screen() -> int:
+	var ov = game.overlay()
+	return ov.screen if ov != null else -1

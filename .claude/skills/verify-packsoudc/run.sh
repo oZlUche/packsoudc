@@ -2,7 +2,8 @@
 # verify-packsoudc 的启动器：体检 → 一次性存档目录 → 有图形地跑一个走查脚本 → 收尾（保留截图）。
 #
 #   bash .claude/skills/verify-packsoudc/run.sh doctor
-#   bash .claude/skills/verify-packsoudc/run.sh <走查脚本，仓库相对路径> <截图目录> [-- 传给脚本的参数，如 --profile=slice]
+#   bash .claude/skills/verify-packsoudc/run.sh <专项名或走查脚本路径> <截图目录> [-- 传给脚本的参数，如 --profile=slice]
+#   专项名：setup map battle loot camp（walks/ 下同名脚本）
 #
 # 退出码：走查脚本自己的退出码（0 = 走通）；3 = 体检没过；124 = 超时（默认 600 秒，VERIFY_TIMEOUT 可改）。
 set -u
@@ -25,8 +26,10 @@ doctor() {
 }
 
 if [ "${1:-}" = "doctor" ]; then doctor; exit $?; fi
-if [ $# -lt 2 ]; then sed -n '4,6p' "${BASH_SOURCE[0]}" >&2; exit 2; fi
+if [ $# -lt 2 ]; then sed -n '4,7p' "${BASH_SOURCE[0]}" >&2; exit 2; fi
 SCRIPT="${1#res://}"; SHOTS="$2"; shift 2
+# 只给专项名（setup / map / battle / loot / camp）就跑 walks/ 里对应的脚本
+case "$SCRIPT" in */*|*.gd) ;; *) SCRIPT=".claude/skills/verify-packsoudc/walks/$SCRIPT.gd";; esac
 [ "${1:-}" = "--" ] && shift
 doctor || exit 3
 mkdir -p "$SHOTS"

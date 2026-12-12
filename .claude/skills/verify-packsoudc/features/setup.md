@@ -1,6 +1,6 @@
 # 新游戏 → 出征准备
 
-就是 `walk_template.gd` 默认的 `exercise()`。
+脚本 `walks/setup.gd`，`run.sh setup <截图目录>`。截图 4 张。
 
 1. `boot()`，`flow.start_new_game()`，`flow.choose_event(0)` → 弹出教程询问，`game.base().tutorial_ask_open()` 为真。截 `01-tutorial-ask`。
 2. `game.base().decline_tutorial()`，`flow.new_run()` → 角色页。截 `02-character`。
