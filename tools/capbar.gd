@@ -106,4 +106,7 @@ func _walk() -> void:
 		(w as HudWidget).refresh()
 		if (w as HudWidget).id == &"dev_drawer":
 			(w as HudWidget).visible = false     # 开发版才有的调试台箭头，给作者看的图里藏掉
+	for n in root.get_children():
+		if n is CanvasLayer and n.get_script() != null and str(n.get_script().resource_path).ends_with("dev_nav.gd"):
+			(n as CanvasLayer).visible = false     # 开发版右上角那个回主界面的键也藏掉
 	shot = f

@@ -11,6 +11,7 @@ extends GameScreen
 
 ## 227：悬浮窗里敌人棋盘的格子（正常 60，框又占两边各 40 —— 缩一档放得进纸签）
 ## §4.2 行动预览里金币图的边长（浮窗正文字号上下）
+const HudBar := preload("res://ui/hud/widgets/hud_bar.gd")
 const PREVIEW_COIN_PX := 16
 const SettingsScreenScript := preload("res://ui/game/settings_screen.gd")
 const EncyclopediaScreenScript := preload("res://ui/game/encyclopedia_screen.gd")
@@ -1326,10 +1327,16 @@ func _build_parts() -> void:
 	# 090（作者定）：三个互动按键放大到 300%
 	# 166（作者定）：「回到这个点」是顶端栏里的图标按钮（放大镜），快捷键照旧。235：背包是栏的右头（[method hud_end]）
 	# 472（作者 12-12）：放大镜删了（作者：「已经没有意义」；N 键、点脚下的点照旧重开），原位是「本局回放」—— 开回放簿
-	_replays_btn = IconButton.make("replay_book", UiText.t("replays.open"), UiText.t("replays.title"), UiText.t("replays.open_tip"),
-		func() -> void:
-			if ReplayBookScreen.opener.is_valid():
-				ReplayBookScreen.opener.call(""))
+	var open_book := func() -> void:
+		if ReplayBookScreen.opener.is_valid():
+			ReplayBookScreen.opener.call("")
+	# 473：顶端栏新皮有回放圆钮的图就用圆钮（三态，2 倍图画一半），没有照旧 48 的图标
+	if UiTheme.has_art(HudBar.SKIN + "knob_replay"):
+		_replays_btn = IconButton.make_art(UiTheme.asset_root + HudBar.SKIN, "knob_replay", UiText.t("replays.open"),
+			UiText.t("replays.title") + "\n" + UiText.t("replays.open_tip"), open_book)
+		_replays_btn.art_scale = HudBar.art_scale()
+	else:
+		_replays_btn = IconButton.make("replay_book", UiText.t("replays.open"), UiText.t("replays.title"), UiText.t("replays.open_tip"), open_book)
 	_part(&"replays_button", _replays_btn)
 	_skills_box = _hbox(4)
 	_part(&"skills", _skills_box)
