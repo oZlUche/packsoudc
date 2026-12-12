@@ -205,8 +205,7 @@ static func frame_escape_and_reopen(t: TestCase, root: Window) -> void:
 	t.check(not map.rules_open(), "没有规则：show_rules 不弹")
 	map.toggle_pause()
 	# 166（作者定）：「回到这个点」换成顶端栏的放大镜图标按钮（缺图写字），快捷键与说明进悬浮提示；撤离按钮删了
-	t.check(map._reopen_btn is IconButton and map._reopen_btn.hotkey == "N", "「回到这个点」是放大镜图标按钮，角上标 N")
-	t.check(map._reopen_btn.tooltip_text.begins_with("放大镜（N）"), "悬浮提示写名字与快捷键")
+	t.check(not ("_reopen_btn" in map), "472（作者 12-12）：放大镜删了（N 键、点脚下的点照旧重开）")
 	t.check(not ("_extract_btn" in map), "撤离按钮删了（撤离点的事件屏里撤）")
 
 	# 地图上的 Esc：开着什么就关什么，什么都没开着就呼出暂停菜单；暂停菜单里的设置返回回暂停菜单、一局还在
