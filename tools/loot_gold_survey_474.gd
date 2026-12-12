@@ -8,16 +8,11 @@ extends CliTool
 
 const LEVELS: Array[String] = ["normal", "ascension_4", "ascension_8", "ascension_12"]
 const CASES: Array = [["free_mode", "small"], ["free_mode", "medium"], ["clockwork_hourglass", ""]]
-## 变体：名字 → {tier_first, weights}（weights 空 = 用章节规则原值）
+## 变体：名字 → 金档权重（空 = 用规则原值）。抽法都是先抽档（474 已落地，旧的单步抽不再保留；改前的数见报告 474 的 evidence）
 const VARIANTS: Array = [
-	["现状（单步抽）", false, []],
-	["先抽档 金 1（只改抽法）", true, []],
-	["先抽档 金 0.7", true, [50.0, 30.0, 15.0, 4.0, 0.7]],
-	["先抽档 金 0.5", true, [50.0, 30.0, 15.0, 4.0, 0.5]],
-	["先抽档 金 0.3", true, [50.0, 30.0, 15.0, 4.0, 0.3]],
-	["先抽档 金 0.2", true, [50.0, 30.0, 15.0, 4.0, 0.2]],
-	["先抽档 金 0.15", true, [50.0, 30.0, 15.0, 4.0, 0.15]],
-	["先抽档 金 0.1", true, [50.0, 30.0, 15.0, 4.0, 0.1]],
+	["现行（金 0.7）", []],
+	["金 1", [50.0, 30.0, 15.0, 4.0, 1.0]],
+	["金 0.5", [50.0, 30.0, 15.0, 4.0, 0.5]],
 ]
 
 
@@ -70,8 +65,7 @@ func _apply_variant(s: RunState, v: Array) -> void:
 		return
 	var nr := ev.rules.duplicate() as NodeRules
 	var sr := ev.rules.search.duplicate() as SearchRules
-	sr.tier_first = bool(v[1])
-	var w: Array = v[2]
+	var w: Array = v[1]
 	if not w.is_empty():
 		var arr: Array[float] = []
 		for x in w:

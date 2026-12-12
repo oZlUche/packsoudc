@@ -262,7 +262,7 @@ static func floor_text(p_floor: Array[int]) -> String:
 	return UiText.t("log.list_sep").join(parts)
 
 
-## 找几件：候选是不带排除标签、（默认）不是包的道具，按稀有度权重抽；权重随深度与危险上偏。
+## 找几件：候选是不带排除标签、（默认）不是包的道具，先按稀有度权重抽档、再档内抽（474）；权重随深度与危险上偏。
 ## 127：[param p_floor] 是逐件稀有度下限 —— 件数至少是它的长度，第 i 个保底位只在稀有度 ≥ p_floor[i] 的候选里抽
 ## （那一档以上没有就逐级往下放宽；先夹到 rarity_cap），其余照旧全池抽；有保底时打乱顺序再返回
 static func draw_items(
@@ -304,9 +304,9 @@ static func draw_items(
 	return out
 
 
-## 每件的抽取权重。老办法：那一档的权重 × 产物加权。
-## 474 [member SearchRules.tier_first]：那一档的权重按档内产物加权摊开（档内合计 = 那一档的权重），
-## 于是一次单步加权抽取就等于「先抽档、再在档内抽件」，档里件数多少不再影响出这一档的机会
+## 每件的抽取权重（474，作者 12-12 定：先抽档、再档内抽）：那一档的权重（[method SearchRules.rarity_weight]，含深度与危险上偏）
+## 按档内产物加权摊开，档内合计 = 那一档的权重。于是一次单步加权抽取就等于「先抽档、再在档内按产物加权抽件」，
+## 保底抽（只看高于下限的那几档）、材料节点那一类也照样成立
 static func item_weights(ids: Array[StringName], p_rules: SearchRules, p_items: ItemDatabase, p_depth: float, danger: int, p_produce: Dictionary) -> Array[float]:
 	var out: Array[float] = []
 	var tier_sum := {}
@@ -317,12 +317,8 @@ static func item_weights(ids: Array[StringName], p_rules: SearchRules, p_items: 
 		tier_sum[d.rarity] = float(tier_sum.get(d.rarity, 0.0)) + m
 	for j in ids.size():
 		var r := p_items.get_def(ids[j]).rarity
-		var tw := p_rules.rarity_weight(r, p_depth, danger)
-		if p_rules.tier_first:
-			var sum := float(tier_sum[r])
-			out[j] = tw * out[j] / sum if sum > 0.0 else 0.0
-		else:
-			out[j] = tw * out[j]
+		var sum := float(tier_sum[r])
+		out[j] = p_rules.rarity_weight(r, p_depth, danger) * out[j] / sum if sum > 0.0 else 0.0
 	return out
 
 
