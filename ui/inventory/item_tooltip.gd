@@ -39,6 +39,8 @@ static var faith_probe: Callable = Callable()
 static var player_spec_probe: Callable = Callable()
 ## 256：这一局按标签打折的重量（[member RunContext.weight_pct]）；没接 = 不打折
 static var weight_probe: Callable = Callable()
+## 408（作者 12-12）：拿了蛮神【啖肉吮血】时一件【血肉】的三样 —— `{"eat": 吃了给什么, "sell": 带回基地卖多少}`；吃不了 / 没接 = 空
+static var flesh_probe: Callable = Callable()
 const DIM_HEX := "8b93a1"
 ## 作者 11-27 定稿（71）：「下锅」小节的颜色 —— 标题黄铜、数金色、角色名灰、角色实得浅、器官好处绿 / 代价红
 const POT_TITLE := "#C9A04E"
@@ -91,6 +93,16 @@ static func icon(id: String) -> String:
 ## `{"head": 名字 / 副行 / 说明, "body": 正文, "faith_title" / "faith": 257 的赐福小节（神名、两列加成）, "foot": 脚注左边（金币、秤砣）, "set": 套装名, "text": 三块连起来, "terms": {id: {"name", "text"}}}`。
 ## 词条在文字里是 `[url=term:<id>]` 包着的下划线词（[method Glossary.mark]），悬浮窗钉住后停上去按 id 查 `terms` 开子窗。
 ## 词条 = 固定词条（[Glossary.TERMS]）+ 这件道具会施加的 buff（说明按定义生成）+ 弹词条的标签
+## 408（作者 12-12）：能吃的【血肉】并排写吃了给什么、带回卖多少、占几格（好处在前）；吃不了是空串
+static func flesh_line(inst: ItemInstance) -> String:
+	if not flesh_probe.is_valid() or inst == null or inst.def == null:
+		return ""
+	var got: Variant = flesh_probe.call(inst)
+	if not got is Dictionary or (got as Dictionary).is_empty():
+		return ""
+	return UiText.t("tip.flesh_row") % [String(got["eat"]), icon("coin"), int(got["sell"]), inst.def.cell_count()]
+
+
 ## 209：包的三个局内字段写成句子（不耗耐久 / 卖价 / 负重）；不是包或没写返回空
 static func bag_field_lines(def: ItemDef) -> Array[String]:
 	var out: Array[String] = []
@@ -182,6 +194,9 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			lines.append(fx)
 		for s in bag_field_lines(def):
 			lines.append(UiText.t("tip.gap") + s)
+	var flesh := flesh_line(inst)
+	if flesh != "":
+		lines.append(flesh)
 	if stone_line != "":     # 419（作者 11-30）：基石给的那份加成写在正文第一行，基石的颜色
 		lines.append("[color=#%s]%s[/color]" % [EarthHeaven.ROLE_COLORS[EarthHeaven.STONE].lightened(0.45).to_html(false), stone_line])
 	if note != "":     # 报告 428 第 3 条：容器里「拾取后可与 X 合成」

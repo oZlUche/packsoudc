@@ -24,6 +24,9 @@ const BODY_MIN := 12
 const WRAP_SLACK := 4.0
 const LAYER_BOTTOM := 12.0
 const LAYER_INK := Color("7a5a30")
+## 408（作者 12-12）：磐石牌面底部按现在的背包算出的那一行（开场护甲、负重）
+const PREVIEW_H := 20.0
+const PREVIEW_SIZE := 14
 const KEY_SIZE := Vector2(120, 40)
 const KEY_LINE := Color("b89a6a")
 const KEY_HOVER := Color("7a5a30")
@@ -71,7 +74,14 @@ func _init(p_level: LevelModule) -> void:
 	_skip = _key(skip)     # 396：万神院 60 起才有
 	_skip.name = "Skip"
 	_keys.add_child(_skip)
+	var board := _board()
+	if board != null:
+		board.changed.connect(refresh_previews)     # 408：背包里挪了东西，磐石那一行跟着变
 	rebuild()
+
+
+func _board() -> GridInventory:
+	return level.run_state().board if level != null and level.run_state() != null else null
 
 
 ## 388：标题和提示坐在浅石小格上（不是裸字，报告 385 的石刻）；字藏了格跟着藏
@@ -161,7 +171,9 @@ static func wrap_body(body: RichTextLabel, text: String) -> String:
 func _fit_body(body: RichTextLabel, title: Control) -> void:
 	if not is_instance_valid(body) or not body.is_inside_tree():
 		return
-	var room := CARD_H - LAYER_BOTTOM - 18.0 - (MEDALLION_TOP + MEDALLION + 8.0) - title.size.y - 6.0
+	var btn := body.get_parent().get_parent() as Control
+	var preview := btn.get_node_or_null("Preview") as Control if btn != null else null
+	var room := CARD_H - LAYER_BOTTOM - 18.0 - (MEDALLION_TOP + MEDALLION + 8.0) - title.size.y - 6.0 - (PREVIEW_H if preview != null else 0.0)
 	var raw := String(body.get_meta(&"card_text", ""))
 	var found: Array = body.get_meta(&"card_terms", [])
 	var n := BODY_SIZE
@@ -173,13 +185,14 @@ func _fit_body(body: RichTextLabel, title: Control) -> void:
 		if raw != "":
 			UiTheme.set_rich(body, body_bbcode(wrap_body(body, raw), found))
 	var extra := ceilf(body.get_content_height() - room)
-	var btn := body.get_parent().get_parent() as Control
 	if extra > 0.0 and btn != null:
 		# 缩到最小还放不下：卡片往下长（一排三张跟着一样高），层数那行跟着挪，不压到下面的键
 		btn.custom_minimum_size.y = CARD_H + extra
 		var layer := btn.get_node_or_null("Layer") as Control
 		if layer != null:
 			layer.position.y = CARD_H + extra - LAYER_BOTTOM - 18.0
+		if preview != null:
+			preview.position.y = CARD_H + extra - LAYER_BOTTOM - 18.0 - PREVIEW_H
 
 
 func _card(i: int, cid: StringName) -> Control:
@@ -251,6 +264,15 @@ func _card(i: int, cid: StringName) -> Control:
 	layer.position = Vector2(0, CARD_H - LAYER_BOTTOM - 18)
 	layer.size = Vector2(CARD_W, 18)
 	btn.add_child(layer)
+	var pv_text := preview_text(level, cid)
+	if pv_text != "":
+		var pv := UiTheme.rich_block(CARD_W - 28, PREVIEW_SIZE, body_bbcode(pv_text))
+		pv.name = "Preview"
+		pv.set_meta(&"card", cid)
+		pv.position = Vector2(14, CARD_H - LAYER_BOTTOM - 18 - PREVIEW_H)
+		pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		UiTheme.set_tone(pv, UiTheme.TONE_LIGHT)
+		btn.add_child(pv)
 	# 类别条：压在上沿正中，往上探出
 	var kind := String(level.rules().kind_of(cid))
 	var ribbon := PanelContainer.new()
@@ -272,6 +294,24 @@ func _card(i: int, cid: StringName) -> Control:
 		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.mouse_filter = Control.MOUSE_FILTER_PASS     # 作者 12-05：说明要认得鼠标停在哪个关键词上；点击照样传给牌（选牌）
 	return btn
+
+
+#region 408（作者 12-12）：磐石按现在的背包预览
+## 牌面底部那一行；不是磐石返回空
+static func preview_text(p_level: LevelModule, cid: StringName) -> String:
+	if p_level == null or not EarthHeavenPerk.is_rock(cid):
+		return ""
+	var got := EarthHeavenPerk.rock_preview(p_level, cid)
+	return UiText.t("level.rock_preview") % [int(got["armor"]), int(got["weight"])]
+
+
+## 背包变了：只换磐石那一行的字，不重排三张牌
+func refresh_previews() -> void:
+	for card in _cards.get_children():
+		var pv := (card as Node).get_node_or_null("Preview") as RichTextLabel
+		if pv != null:
+			UiTheme.set_rich(pv, body_bbcode(preview_text(level, StringName(pv.get_meta(&"card", &"")))))
+#endregion
 
 
 #region 作者 12-05：牌面关键词的说明窗
