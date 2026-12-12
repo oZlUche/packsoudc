@@ -19,5 +19,5 @@
 
 - 这一轮没有界面改动，没有截图。
 - 日志在 [evidence/2026-11-26-v919/](evidence/2026-11-26-v919/)：
-  - `tx990.log`：重名检查。脚本和上一轮一样，见 [evidence/2026-11-26-v917/tx990.gd](evidence/2026-11-26-v917/tx990.gd)。
+  - `tx990.log`：重名检查。脚本和上一轮一样，见 [evidence/2026-11-26-v917/tx990.gd](https://github.com/oZlUche/packsoudc/blob/d5a61481e1bdaa9a67ee386c099c47af3ad7aa7d/docs/reports/testing/evidence/2026-11-26-v917/tx990.gd)。
   - `suite-26899cb-tail.log`、`balance-26899cb.log`、`warnings-26899cb.log`。

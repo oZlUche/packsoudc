@@ -1,6 +1,6 @@
 # 2026-11-30 UI 修复证据
 
-运行引擎为官方 Godot 4.7.1（`a13da4feb`），原生操作使用云桌面 Sky。运行目录均隔离，未使用普通玩家存档。成熟样本沿用 [首轮样本生成器](../2026-11-28-ui-audit/prepare_fixture.py)，包含解锁设施、历史记录与末列物品；样本不证明正常解锁流程。
+运行引擎为官方 Godot 4.7.1（`a13da4feb`），原生操作使用云桌面 Sky。运行目录均隔离，未使用普通玩家存档。成熟样本沿用 [首轮样本生成器](https://github.com/oZlUche/packsoudc/blob/d5a61481e1bdaa9a67ee386c099c47af3ad7aa7d/docs/reports/testing/evidence/2026-11-28-ui-audit/prepare_fixture.py)，包含解锁设施、历史记录与末列物品；样本不证明正常解锁流程。
 
 本环境没有 `/mnt/project-files`。截图、原始走查日志保存在 `/workspace/ui-fix-evidence/2026-11-30/`，归档为 `/workspace/ui-fix-evidence/2026-11-30-ui-fixes.zip`。按报告 387 约定，图片和原始走查日志不提交 Git；这里保存脚本、摘要与 SHA-256。工作区路径不是永久外部共享链接。
 

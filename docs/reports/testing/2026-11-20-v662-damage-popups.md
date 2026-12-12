@@ -10,7 +10,7 @@
 > - 全量测试在 v6.62（`8a848de3`）和 v6.64（`7898f7df`）上各跑一遍。
 > - 走查在两个版本上各跑一遍，本文的截图来自 v6.64。
 >
-> 证据位置：全套截图和日志在共享文件夹 `testing/2026-11-20-v662/`、`testing/2026-11-20-v664/`、`testing/2026-11-20-v664b/`；走查脚本在 [evidence/2026-11-20-damage-popups/](evidence/2026-11-20-damage-popups/)。
+> 证据位置：全套截图和日志在共享文件夹 `testing/2026-11-20-v662/`、`testing/2026-11-20-v664/`、`testing/2026-11-20-v664b/`；走查脚本在 [evidence/2026-11-20-damage-popups/](https://github.com/oZlUche/packsoudc/tree/d5a61481e1bdaa9a67ee386c099c47af3ad7aa7d/docs/reports/testing/evidence/2026-11-20-damage-popups)。
 
 ## 一、结论
 

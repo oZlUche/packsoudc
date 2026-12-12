@@ -1,0 +1,26 @@
+# 慢档套件（报告 470，作者 2026-12-12 选 A）：每个 ≥10 秒，2026-12-07 计时合计约 433 秒，占全量 43%。
+# bash tools/test.sh 默认跳过这些（快档）；bash tools/test.sh --full 全跑。合并前、每日巡检必须跑 --full。
+# 一行一个路径；# 开头是注释。套件变快到 10 秒以下就从这里删掉。
+res://tests/enemies/test_builds_211.gd    # 51 秒
+res://tests/meta/test_cartographers_342b3.gd    # 34 秒
+res://tests/run/test_events_303.gd    # 30 秒
+res://tests/map/test_ring_map_generator.gd    # 26 秒
+res://tests/run/test_chest_154.gd    # 23 秒
+res://tests/battle/test_balance_statistics.gd    # 22 秒
+res://tests/run/test_rare_nodes_414.gd    # 20 秒
+res://tests/run/test_game_flow.gd    # 20 秒
+res://tests/inventory/test_ground_tilt_198.gd    # 20 秒
+res://tests/run/test_author_087.gd    # 18 秒
+res://tests/enemies/test_staff_mages_247.gd    # 17 秒
+res://tests/run/test_ten_ascensions_320.gd    # 16 秒
+res://tests/battle/test_balance_242.gd    # 15 秒
+res://tests/map/test_ring_type_assigner.gd    # 14 秒
+res://tests/run/test_node_events.gd    # 12 秒
+res://tests/run/test_card_gifts.gd    # 12 秒
+res://tests/run/test_search_session.gd    # 11 秒
+res://tests/meta/test_pantheon_377.gd    # 11 秒
+res://tests/run/test_unified_resource_node_456.gd    # 10 秒
+res://tests/run/test_event_layer.gd    # 10 秒
+res://tests/run/test_characters_256.gd    # 10 秒
+res://tests/enemies/test_carry.gd    # 10 秒
+res://tests/battle/test_battle_trace.gd    # 10 秒

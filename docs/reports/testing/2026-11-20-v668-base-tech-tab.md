@@ -6,7 +6,7 @@
 >
 > 测试版本：`ddd5a791`。
 >
-> 证据位置：全套截图和日志在共享文件夹 `testing/2026-11-20-v668/`；走查脚本在 [evidence/2026-11-20-base-tech-tab/](evidence/2026-11-20-base-tech-tab/)。
+> 证据位置：全套截图和日志在共享文件夹 `testing/2026-11-20-v668/`；走查脚本在 [evidence/2026-11-20-base-tech-tab/](https://github.com/oZlUche/packsoudc/tree/d5a61481e1bdaa9a67ee386c099c47af3ad7aa7d/docs/reports/testing/evidence/2026-11-20-base-tech-tab)。
 
 ## 一、结论
 

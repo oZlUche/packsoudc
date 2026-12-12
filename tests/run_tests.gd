@@ -69,9 +69,25 @@ static func pattern_of_args() -> String:
 	return String(args[0]).strip_edges() if not args.is_empty() else ""
 
 
+## 470：慢档套件（tests/slow_suites.txt）。环境变量 PACKSDC_TEST_TIER=fast 且没给过滤词时跳过它们
+static func slow_suites() -> Dictionary:
+	var out := {}
+	for line in FileAccess.get_file_as_string("res://tests/slow_suites.txt").split("\n"):
+		var path := line.get_slice("#", 0).strip_edges()
+		if path != "":
+			out[path] = true
+	return out
+
+
 func _load_suites() -> void:
 	var pattern := pattern_of_args()
+	var skip := {}
+	if pattern == "" and OS.get_environment("PACKSDC_TEST_TIER") == "fast":
+		skip = slow_suites()
+		print("快档：跳过 %d 个慢套件（tests/slow_suites.txt）；合并前用 bash tools/test.sh --full" % skip.size())
 	for path in discover():
+		if skip.has(path):
+			continue
 		if matches(path, pattern):
 			var script: Resource = load(path)
 			if script != null:
