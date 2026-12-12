@@ -8,18 +8,23 @@
 ## 两头不进 150 的布局（不能拖、不能藏）
 ## 作者 10-22 13:31「两头的浮雕和下方边缘重合了，扩张顶端栏的下缘」：石面 86 → 100，回纹带挪到 y 87～95 整条贯通；
 ## 两头石块与读数仍在 y 8～78（[method band_margins] 按石块上下沿算，不按石面居中）
+## 473（作者 2026-12-12：排版 A + 浅色石刻，GPT 画分件）：新皮在 `hud/topbar2/`，2 倍图按 `art_scale` 0.5 画 —— 石面 64 + 线脚 8，
+## 横栏从 x 0 起整条平铺；日晷底座的托座嵌进石面（`dial.top`），下半圆挂在栏下；两头不再是石块，是两颗圆钮（左菜单、右背包）；
+## 组与组之间一道竖刻槽（`divider`，位置由 [HudHost] 摆完后给 [method set_dividers]）
 extends HudWidget
 
 ## 两头按下：[constant LEFT] / [constant RIGHT]
 signal end_pressed(side: StringName)
 
-const SKIN := "hud/topbar/"
+const SKIN := "hud/topbar2/"
 const LEFT := &"left"
 const RIGHT := &"right"
 
 ## side → 那一头的按钮
 var _ends: Dictionary = {}
 var _meta: Dictionary = {}
+## 473：竖刻槽的横坐标（栏的坐标，槽的中线）
+var _dividers: Array[float] = []
 
 
 func _init() -> void:
@@ -36,13 +41,14 @@ func _init() -> void:
 	resized.connect(_place_ends)     # 按栏宽摆（底空着，那块底和栏一样大；不等容器排）
 	var bag := UiText.t("map.bag") + UiText.t("ui.hotkey") % "B" + "\n" + UiText.t("map.bag_hint")
 	var menu := UiText.t("map.menu_end") + UiText.t("ui.hotkey") % "Esc" + "\n" + UiText.t("map.menu_end_hint")
+	var files: Dictionary = (_meta.get("ends", {}) as Dictionary).get("files", {})
 	for side in [LEFT, RIGHT]:
-		var b := IconButton.make_art(UiTheme.asset_root + SKIN, "end_" + String(side), UiText.t("map.menu_end" if side == LEFT else "map.bag"),
-			menu if side == LEFT else bag, func(): end_pressed.emit(side))
+		var b := IconButton.make_art(UiTheme.asset_root + SKIN, String(files.get(String(side), "knob_" + String(side))),
+			UiText.t("map.menu_end" if side == LEFT else "map.bag"), menu if side == LEFT else bag, func(): end_pressed.emit(side))
 		b.name = "End_" + String(side)
-		var hit: Array = (_meta.get("ends", {}) as Dictionary).get("hit_" + String(side), [])
-		if hit.size() == 4:
-			b.hit_rect = Rect2(float(hit[0]), float(hit[1]), float(hit[2]) - float(hit[0]), float(hit[3]) - float(hit[1]))
+		b.art_scale = art_scale()
+		if not b.has_art():
+			b.custom_minimum_size = Vector2.ONE * end_size()
 		box.add_child(b)
 		_ends[side] = b
 
@@ -77,43 +83,72 @@ static func skin() -> Dictionary:
 	return UiTheme.art_meta(SKIN + "topbar")
 
 
-## 石面多高（栏在布局里占的高；投影与日晷下凸不算）
+## 473：图按几倍画（2 倍图 = 0.5）
+static func art_scale() -> float:
+	return float(skin().get("art_scale", 1.0))
+
+
+## 石面 + 线脚多高（栏在布局里占的高；投影与日晷下凸不算）
 static func design_height() -> float:
-	return float(skin().get("design_height", 100))
+	return float(skin().get("design_height", 72))
 
 
-## 栏里的组左右各让多宽：石块外沿 + 间隙（左 88 + 12，右 104 − 16 + 12）
+## 圆钮多大（设计像素）
+static func end_size() -> float:
+	return float((skin().get("ends", {}) as Dictionary).get("size", 56))
+
+
+## 圆钮中心离屏边多远
+static func _end_center() -> Vector2:
+	var e: Dictionary = skin().get("ends", {})
+	return Vector2(float(e.get("center_x", 36)), float(e.get("center_y", 32)))
+
+
+## 栏里的组左右各让多宽：圆钮外沿 + 间隙
 static func side_inset() -> float:
-	var m := skin()
-	var ends: Dictionary = m.get("ends", {})
-	var w := float(ends.get("width", 104))
-	var gap := float(m.get("gap", 12))
-	var hl: Array = ends.get("hit_left", [8, 8, 88, 78])
-	var hr: Array = ends.get("hit_right", [16, 8, 96, 78])
-	return maxf(float(hl[2]) + gap, w - float(hr[0]) + gap)
+	return _end_center().x + end_size() * 0.5 + float(skin().get("gap", 12))
 
 
-## 栏里的组竖向居中的那一段的上、下留白（石块的上下沿）
+## 栏里的组竖向居中的那一段的上、下留白（圆钮的上下沿：组跟圆钮一条中线）
 static func band_margins() -> Vector2:
-	var hl: Array = (skin().get("ends", {}) as Dictionary).get("hit_left", [8, 8, 88, 78])
-	return Vector2(float(hl[1]), design_height() - float(hl[3]))
+	var c := _end_center()
+	var top := c.y - end_size() * 0.5
+	return Vector2(top, design_height() - (c.y + end_size() * 0.5))
+
+
+## 473：组与组之间的竖刻槽要让多宽（没有槽图 = 0，照普通间距排）
+static func divider_gap() -> float:
+	var d: Dictionary = skin().get("divider", {})
+	return float(d.get("gap", 0.0)) if not d.is_empty() and UiTheme.has_art(SKIN + String(d.get("file", "divider"))) else 0.0
 
 
 ## 日晷底座下凸的石面下沿（栏的坐标；下面还有一截投影）。告示卷排在它下面
 static func dial_bottom() -> float:
-	return float((skin().get("dial", {}) as Dictionary).get("bottom", 124))
+	return float((skin().get("dial", {}) as Dictionary).get("bottom", 172))
 
 
 ## 日晷轴心（栏的坐标）
 func dial_pivot() -> Vector2:
 	var d: Dictionary = _meta.get("dial", {})
-	var p: Array = d.get("pivot", [151, 6])
-	return Vector2(roundf(size.x * 0.5) - float(d.get("center_x", 151)) + float(p[0]), float(p[1]))
+	var p: Array = d.get("pivot", [122, 16])
+	return Vector2(roundf(size.x * 0.5) - float(d.get("center_x", 122)) + float(p[0]), float(d.get("top", 0)) + float(p[1]))
 
 
 ## 日晷的数（`topbar.json` 的 `dial`）
 func dial_meta() -> Dictionary:
 	return _meta.get("dial", {})
+
+
+## 473：宿主摆完组以后给竖刻槽的位置（栏的坐标）
+func set_dividers(xs: Array[float]) -> void:
+	if xs == _dividers:
+		return
+	_dividers = xs.duplicate()
+	queue_redraw()
+
+
+func dividers() -> Array[float]:
+	return _dividers
 #endregion
 
 
@@ -127,36 +162,39 @@ func end_rect(side: StringName) -> Rect2:
 	var b := end_button(side)
 	if b == null or not b.is_visible_in_tree():
 		return Rect2()
-	var r := b.get_global_rect()
-	return Rect2(r.position + b.hit_rect.position, b.hit_rect.size) if b.hit_rect.has_area() else r
+	return b.get_global_rect()
 
 
 func _place_ends() -> void:
 	var w := size.x
+	var c := _end_center()
 	for side in _ends:
 		var b := _ends[side] as IconButton
 		b.size = b.get_combined_minimum_size()
-		b.position = Vector2(0.0 if side == LEFT else w - b.size.x, 0.0)
+		var cx := c.x if side == LEFT else w - c.x
+		b.position = (Vector2(cx, c.y) - b.size * 0.5).round()
 
 
-## 平铺段（从日晷两边往外、只铺在两头之间）→ 日晷底座；两头是子节点，画在上面
+## 横栏整条平铺 → 竖刻槽 → 日晷底座（2 倍图按 [method art_scale] 缩着画）；两头是子节点，画在上面
 func _draw() -> void:
+	var k := art_scale()
 	var tile := UiTheme.art_cached(SKIN + "bar_tile")
-	var dial := UiTheme.art_cached(SKIN + "dial_base")
-	if tile != null and dial != null:
-		var ew := float((_meta.get("ends", {}) as Dictionary).get("width", 104))
-		var tw := tile.get_width()
-		var th := tile.get_height()
-		var dx := roundf(size.x * 0.5) - float(dial_meta().get("center_x", 151))
-		var x := dx + dial.get_width()
-		while x < size.x - ew:
-			var w := minf(tw, size.x - ew - x)
-			draw_texture_rect_region(tile, Rect2(x, 0, w, th), Rect2(0, 0, w, th))
+	if tile != null:
+		var tw := tile.get_width() * k
+		var th := tile.get_height() * k
+		var x := 0.0
+		while x < size.x:
+			var w := minf(tw, size.x - x)
+			draw_texture_rect_region(tile, Rect2(x, 0, w, th), Rect2(0, 0, w / k, tile.get_height()))
 			x += tw
-		x = dx
-		while x > ew:
-			var w := minf(tw, x - ew)
-			draw_texture_rect_region(tile, Rect2(x - w, 0, w, th), Rect2(tw - w, 0, w, th))
-			x -= tw
-		draw_texture(dial, Vector2(dx, 0))
+	var dm: Dictionary = _meta.get("divider", {})
+	var div := UiTheme.art_cached(SKIN + String(dm.get("file", "divider"))) if not dm.is_empty() else null
+	if div != null:
+		var ds := div.get_size() * k
+		for dx in _dividers:
+			draw_texture_rect(div, Rect2(Vector2(dx - ds.x * 0.5, float(dm.get("center_y", 32)) - ds.y * 0.5).round(), ds), false)
+	var dial := UiTheme.art_cached(SKIN + String(dial_meta().get("file", "dial_base")))
+	if dial != null:
+		var x0 := roundf(size.x * 0.5) - float(dial_meta().get("center_x", 122))
+		draw_texture_rect(dial, Rect2(x0, float(dial_meta().get("top", 0)), dial.get_width() * k, dial.get_height() * k), false)
 	super()

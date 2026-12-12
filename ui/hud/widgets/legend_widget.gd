@@ -15,7 +15,7 @@ const TEXT_GAP := 8.0
 ## 232（作者 19:23 选 10）：图例的底是一面双尾旗（`hud/legend_pennant` 九宫格，钉子、绳、横杆都在图里），白字；最窄这么宽，英文长名往宽撑
 const PENNANT := "hud/legend_pennant"
 ## 385：深石板底的内边距
-const SLATE_PAD := 16.0
+const SLATE_PAD := 21.0
 const MIN_WIDTH := 158.0
 ## 卷起 / 放下的时长
 const SCROLL_SEC := 0.2
@@ -274,7 +274,8 @@ static func _legend_theme() -> Theme:
 
 ## 旗的九宫格（边距读 `legend_pennant.json`）。385（作者定局内石刻）：有深石板就换深石板
 static func pennant_box() -> StyleBox:
-	var slate := UiTheme.art_box(UiTheme.ART_STONE_SLATE)
+	var tex := UiTheme.art_cached("hud/topbar2/basalt")
+	var slate := UiTheme.nine_box(tex, [22, 22, 22, 22]) if tex != null else UiTheme.art_box(UiTheme.ART_STONE_SLATE)
 	if slate != null:
 		slate.set_content_margin_all(SLATE_PAD)
 		return slate
@@ -305,7 +306,7 @@ class _Mark:
 		var col: Color = style["color"]
 		var tex := MapNodeStyle.icon(type)
 		if tex != null:
-			draw_texture_rect(tex, Rect2(Vector2.ZERO, size), false, col)
+			MapNodeStyle.draw_seal(self, size * 0.5, ICON * 0.5, col, tex)
 			return
 		draw_circle(size * 0.5, ICON * 0.5, Color(col, 0.25))
 		draw_arc(size * 0.5, ICON * 0.5 - 1.0, 0.0, TAU, 24, col, 1.5)

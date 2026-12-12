@@ -1,10 +1,11 @@
-## 150：体力。补 4（作者定）：画成 N 颗心 —— 上限几点就几颗，前「当前」颗红、其余黑（掉一点体力就黑一颗）。
-## 上限变了（科技、章节加成、149 的百分比）颗数跟着变；一行放不下（[constant PER_ROW]）折行，行数不限。
-## 作者 11-24「体力上限够多时换成两排甚至多排」：两行照原大；三行起心变小，叠起来不高过两行（[constant FULL_ROWS]，顶端栏的石格装得下）
-## 大档大心、小档小心；停上去的提示仍写「体力 当前 / 上限」（[method text_of]，测试也读它）
+## 顶栏固定宽度，按上限切换单排、双排、数字。栏外保留自由排版。
 extends HudWidget
 
-## 一行最多几颗
+const BAR_SIZE := Vector2(130, 42)
+const BAR_COLS := 6
+const BAR_GAP := 2.0
+
+## 栏外一行最多几颗
 const PER_ROW := 10
 ## 一颗心多大（小档 / 大档）与心之间的空
 const HEART_SMALL := 14.0
@@ -52,8 +53,21 @@ func heart_size() -> float:
 	return HEART_SMALL
 
 
-## 这一刻每颗心画多大：[constant FULL_ROWS] 行以内照档位的大小，再多就缩到总高不变
+func _bar_changed() -> void:
+	_update_size()
+	queue_redraw()
+
+
+func _numeric() -> bool:
+	return in_bar and _hearts.x > BAR_COLS * 2
+
+
+## 栏外每颗心的尺寸：[constant FULL_ROWS] 行以内照档位的大小，再多就缩到总高不变
 func cell_size() -> float:
+	if in_bar:
+		if _numeric() or _hearts.x <= 4:
+			return HEART_LARGE
+		return 20.0 if _hearts.x <= BAR_COLS else 19.0
 	var s := heart_size()
 	var rows := grid().y
 	if rows <= FULL_ROWS:
@@ -64,13 +78,23 @@ func cell_size() -> float:
 ## 心排成几行几列
 func grid() -> Vector2i:
 	var n := hearts().x
-	return Vector2i(mini(n, PER_ROW), ceili(float(n) / PER_ROW)) if n > 0 else Vector2i.ZERO
+	if _numeric():
+		return Vector2i.ONE
+	var cols := BAR_COLS if in_bar else PER_ROW
+	return Vector2i(mini(n, cols), ceili(float(n) / cols)) if n > 0 else Vector2i.ZERO
 
 
 func _paint() -> void:
 	# 作者 11-12：打输扣的那几颗等劈心动画落下来才变黑（[member HeartBreak.owed]）
 	_hearts = Vector2i(run.vitality.maximum, mini(run.vitality.maximum, run.vitality.current + HeartBreak.owed)) if run != null else Vector2i.ZERO
 	tooltip_text = _text.text
+	_update_size()
+
+
+func _update_size() -> void:
+	if in_bar:
+		custom_minimum_size = BAR_SIZE
+		return
 	var g := grid()
 	var s := cell_size()
 	var box := get_theme_stylebox("panel") if has_theme_stylebox("panel") else null
@@ -86,14 +110,43 @@ func heart_rect(i: int) -> Rect2:
 
 
 func _heart_at(i: int) -> Vector2:
+	if in_bar:
+		var s := cell_size()
+		if _numeric():
+			return Vector2(0, (size.y - s) * 0.5)
+		var g := grid()
+		var step := s + BAR_GAP
+		var extent := Vector2(g) * step - Vector2.ONE * BAR_GAP
+		return ((size - extent) * 0.5).round() + Vector2(i % BAR_COLS, floori(float(i) / BAR_COLS)) * step
 	var margin := get_theme_stylebox("panel").get_offset() if has_theme_stylebox("panel") else Vector2.ZERO
 	return margin + Vector2(i % PER_ROW, floori(float(i) / PER_ROW)) * (cell_size() + HEART_GAP)
+
+
+func _draw_cell(at: Vector2, side: float, full: bool) -> void:
+	if in_bar:
+		var texture := UiTheme.art_cached("hud/topbar2/heart_full" if full else "hud/topbar2/heart_empty")
+		if texture != null:
+			draw_texture_rect(texture, Rect2(at, Vector2.ONE * side), false)
+			return
+	UiPalette.draw_heart(self, at, side, UiPalette.HP if full else UiPalette.HEART_LOST)
 
 
 func _draw() -> void:
 	super()
 	var h := hearts()
 	var s := cell_size()
+	if _numeric():
+		# 与劈心动画共用缓存读数，所有落点都指向唯一的心。
+		_draw_cell(_heart_at(0), s, h.y > 0)
+		var label := "%d/%d" % [h.y, h.x]
+		var font := UiPalette.cjk_font()
+		var x := s + 6.0
+		var width := size.x - x
+		var px := 26
+		while px > 10 and font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
+			px -= 1
+		var baseline := (size.y + font.get_ascent(px) - font.get_descent(px)) * 0.5
+		draw_string(font, Vector2(x, roundf(baseline)), label, HORIZONTAL_ALIGNMENT_LEFT, width, px, _text.get_theme_color("font_color"))
+		return
 	for i in h.x:
-		var at := _heart_at(i)
-		UiPalette.draw_heart(self, at, s, UiPalette.HP if i < h.y else UiPalette.HEART_LOST)     # 161：和开局屏角色卡同一颗心
+		_draw_cell(_heart_at(i), s, i < h.y)

@@ -298,10 +298,19 @@ func arrange() -> void:
 		bar.position = Vector2.ZERO
 		bar.size = Vector2(size.x, _bar_h)
 		var center_right := -1.0
+		var cut_gap := HudBarScript.divider_gap()     # 473：左槽的件之间、右槽前面各一道竖刻槽
+		var cuts: Array[float] = []
 		for key in order:
 			var a := String(groups[key]["anchor"])
 			if HudLayout.in_bar(a) and a != HudLayout.BAR_GROWTH:
-				_place_group(groups[key], _bar_frame(), HudLayout.BAR_ANCHORS[a])
+				_place_group(groups[key], _bar_frame(), HudLayout.BAR_ANCHORS[a], cut_gap if a == "bar_left" else 0.0, cuts)
+				if a == "bar_right" and cut_gap > 0.0:
+					var left_x := INF
+					for ln in groups[key]["lines"]:
+						for w in groups[key]["lines"][ln]:
+							left_x = minf(left_x, (w as HudWidget).position.x)
+					if left_x < INF:
+						cuts.append(roundf(left_x - cut_gap * 0.5))
 				if a == "bar_center":
 					for ln in groups[key]["lines"]:
 						for w in groups[key]["lines"][ln]:
@@ -313,6 +322,8 @@ func arrange() -> void:
 		for key in order:
 			if String(groups[key]["anchor"]) == HudLayout.BAR_GROWTH:
 				_place_group(groups[key], growth, HudLayout.BAR_ANCHORS[HudLayout.BAR_GROWTH])
+		if bar.has_method("set_dividers"):
+			bar.call("set_dividers", cuts)
 	_place_xp_bar()
 	_apply_lift()
 	# 再摆右边那一条，量出它占多宽；其余的在剩下那块里摆
@@ -371,7 +382,7 @@ func _place_xp_bar() -> void:
 
 
 ## 一组的行（按 line 排好）与整组多大
-func _rows(g: Dictionary) -> Array:
+func _rows(g: Dictionary, gap: float = 0.0) -> Array:
 	var line_keys: Array = (g["lines"] as Dictionary).keys()
 	line_keys.sort()
 	var rows: Array = []
@@ -383,7 +394,7 @@ func _rows(g: Dictionary) -> Array:
 			var s := (w as HudWidget).get_combined_minimum_size()
 			row_size.x += s.x
 			row_size.y = maxf(row_size.y, s.y)
-		row_size.x += GAP * maxi(0, ws.size() - 1)
+		row_size.x += (gap if gap > 0.0 else float(GAP)) * maxi(0, ws.size() - 1)
 		rows.append({"ws": ws, "size": row_size})
 		group_size.x = maxf(group_size.x, row_size.x)
 		group_size.y += row_size.y
@@ -392,8 +403,9 @@ func _rows(g: Dictionary) -> Array:
 
 
 ## 把一组按 [param pivot] 对齐摆进 [param frame]（锚点的那块，或者顶端栏的一个槽）
-func _place_group(g: Dictionary, frame: Rect2, pivot: Vector2) -> void:
-	var got := _rows(g)
+## 473：[param gap] 大于 0 时同一行的件按这个间距排，间缝中线记进 [param cuts]（顶端栏的竖刻槽）
+func _place_group(g: Dictionary, frame: Rect2, pivot: Vector2, gap: float = 0.0, cuts: Array[float] = []) -> void:
+	var got := _rows(g, gap)
 	var rows: Array = got[0]
 	var group_size: Vector2 = got[1]
 	var origin: Vector2 = frame.position + pivot * frame.size + (g["offset"] as Vector2) - pivot * group_size
@@ -405,9 +417,11 @@ func _place_group(g: Dictionary, frame: Rect2, pivot: Vector2) -> void:
 		for w in row["ws"]:
 			var hw := w as HudWidget
 			var s := hw.get_combined_minimum_size()
+			if gap > 0.0 and x > origin.x + pivot.x * (group_size.x - row_size.x):
+				cuts.append(roundf(x - gap * 0.5))
 			hw.position = Vector2(x, y + pivot.y * (row_size.y - s.y))
 			hw.size = s
-			x += s.x + GAP
+			x += s.x + (gap if gap > 0.0 else float(GAP))
 		y += row_size.y + LINE_GAP
 #endregion
 

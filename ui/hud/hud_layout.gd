@@ -27,8 +27,9 @@ const TIERS := {"large": HudWidget.Tier.LARGE, "small": HudWidget.Tier.SMALL, "d
 ## 3 = 160：腰带挪到右下角；4 = 166：顶端栏三个槽、右列取消（撤离 / 回主菜单删掉，日志与地上件数进调试台）、左下图例；
 ## 6 = 179：「行动点」读数删掉（玩家面前只说步，倒计时就是它）；7 = 186：顶端栏正下方居中的提示行；
 ## 8 = 382 A：饱腹收进栏左槽第一行，等级与信仰挪到日晷右边（`bar_growth`），栏下沿一根全屏宽的经验值条；
-## 9 = 作者 11-27（85 A）：buff 挪出栏、和委托小牌合成左上一块可收起的石板（`status_slate`）
-const VERSION := 9
+## 9 = 作者 11-27（85 A）：buff 挪出栏、和委托小牌合成左上一块可收起的石板（`status_slate`）；
+## 10 = 473（作者 12-12 排版 A）：栏左槽按「生存（体力、饱腹）| 钱（货币、星辰）」排
+const VERSION := 10
 ## 「摆读数」松手时吸附的网格
 const GRID := 8
 const DEV_DIR := "res://data/authoring/ui_layouts"
@@ -48,7 +49,7 @@ static func default_for(p_screen: String) -> HudLayout:
 	l.screen = p_screen
 	if p_screen == "map":
 		l.entries.append(entry(&"hud_bar", "top", Vector2.ZERO))
-		for id in [&"vitality", &"wallet", &"stars", &"meal"]:     # 382：饱腹收进栏里（没吃饭不显示）；星辰挨着货币（没拿众星不显示）
+		for id in [&"vitality", &"meal", &"wallet", &"stars"]:     # 473：生存一组在前，钱一组在后     # 382：饱腹收进栏里（没吃饭不显示）；星辰挨着货币（没拿众星不显示）
 			l.entries.append(entry(id, "bar_left", Vector2.ZERO, 0, "double"))
 		l.entries.append(entry(&"countdown", "bar_center", Vector2.ZERO, 0, "large"))
 		for id in [&"level", &"faith"]:     # 382 A：成长一组紧挨日晷右边
