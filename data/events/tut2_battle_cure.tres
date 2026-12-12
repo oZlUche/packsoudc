@@ -24,12 +24,12 @@ title = "{enemy:apothecary}"
 titles = {
 "en": "{enemy:apothecary}"
 }
-text = "它随身带着解毒的东西，中毒一冒头就被清掉。
+text = "对手带了解药，刚中毒就能解掉。
 
-毒对它没用；{item:longsword}硬砍反而最快。"
+这回用{item:longsword}正面迎战更省事。"
 texts = {
-"en": "It carries its own antidotes. Poison gets cleared the moment it shows up.
+"en": "Your foe carries an antidote and clears Poison almost immediately.
 
-Poison is wasted on it. Hacking away with the {item:longsword} is the fastest way through."
+This time, let the {item:longsword} do the work."
 }
 options = Array[ExtResource("1_tky82")]([SubResource("Resource_2o1ax")])

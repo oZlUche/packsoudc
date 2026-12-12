@@ -25,8 +25,12 @@ title = "万神院的代表"
 titles = {
 "en": "Envoy of the Senatus"
 }
-text = "「我们是万神院的人，从很远的地方来。诸神的祭司想在这一带找个落脚的地方，听说你的营地守得住。你回营地以后，我们就跟过去，在那儿搭起神殿。」"
+text = "「我们从远方来，替万神院的祭司们寻个落脚处。听说你的营地守得住？」
+
+「等你平安回营，我们就跟过去，把神殿建在那里。」"
 texts = {
-"en": "\"We are of the Senatus Panthei, and we have come a long way. The priests of the gods seek a foothold in these lands, and word is that your camp holds firm. When you return to camp, we will follow and raise a temple there.\""
+"en": "“We've come a long way to find a home for the priests of the Senatus Panthei. They say your camp can hold its own.”
+
+“Make it back safely and we'll follow you there to raise our temples.”"
 }
 options = Array[ExtResource("1_6q14n")]([SubResource("Resource_7t21d")])

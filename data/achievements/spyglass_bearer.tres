@@ -9,9 +9,9 @@ display_name = "看得更远"
 display_names = {
 "en": "Far Sight"
 }
-description = "拿到望远镜（走过序章二）。"
+description = "获得望远镜。"
 descriptions = {
-"en": "Get the Spyglass (finish Prologue II)."
+"en": "Obtain the Spyglass."
 }
 order = 6
 kind = &"keepsake"

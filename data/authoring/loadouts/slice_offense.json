@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Assault"
   },
-  "description": "偏输出：多一把匕首和一块磨刀石，能合出双刀或淬火匕首",
+  "description": "匕首和磨刀石能合成淬火匕首。再找一把匕首，也能合成双刀。另带一份伤药。",
   "descriptions": {
-    "en": "Offense: an extra knife and a whetstone, enough to fuse twin blades or a quenched dagger."
+    "en": "Combine the knife with the whetstone for a Quenched Dagger or with a second knife for Twin Blades. Includes a salve."
   },
   "preset": true,
   "items": [

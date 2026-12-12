@@ -36,12 +36,12 @@ title = "撤离"
 titles = {
 "en": "Extract"
 }
-text = "到撤离点了。撤了这一局就结束：棋盘上的东西带回{zone:仓库}、包回包架，{zone:地上}的留在这儿。死在里面的话，带着的东西就都没了。
+text = "到撤离点了。撤离后，道具可以存进{zone:仓库}，包放回包架。留在{zone:地上}的东西带不走。
 
-序章到此为止，撤出去直接进下一张：路会分岔。"
+接下来是序章第二段。前面的路要分岔了。"
 texts = {
-"en": "You've reached the extraction point. Extract and this run ends: what's on your board goes back to the {zone:仓库} and your bags to the Bag Rack, and what's on the {zone:地上} stays here. Die in a run and everything you carried is gone.
+"en": "You've reached an extraction point. After extraction, items can go into the {zone:仓库} and bags onto the Bag Rack. Anything on the {zone:地上} stays behind.
 
-That's the end of the Prologue. Extract and you go straight to the next map: the road forks."
+Next comes the second part of the prologue. The road ahead forks."
 }
 options = Array[ExtResource("1_3mbgs")]([SubResource("Resource_cyxng"), SubResource("Resource_kcrpa")])

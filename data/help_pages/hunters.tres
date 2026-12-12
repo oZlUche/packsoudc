@@ -11,12 +11,16 @@ display_names = {
 }
 category = &"map"
 order = 6
-text = "猎手是进阶难度才有的机制：地图上会动的单位，不和节点互动，只找你。你每走一步它们动一回合，各在自己的领地里按自己的性子走，靠近、远离、游荡、埋伏或巡逻，互不进对方的领地。有的一直看得见，有的靠近才看见，有的隐形，侦察能让隐形的提前显形。
+text = "部分进阶难度会出现猎手。你每走一步，猎手就行动一次。它们会在各自的领地里追踪、游荡、埋伏或巡逻。侦察能让你更早发现隐形的猎手。
 
-进了感知范围地图日志会说一句；够得着就先弹一屏「迎战 / 逃跑」。逃跑按成功率掷，没逃掉失去体力照打。迎战的对手按你当时的段位现造，打赢它死、掉落更多；打输按它的定义失去体力，它可能退走、消失，或把你赶回上一个点并驻守。"
+进入感知范围时，留意地图日志。被追上后，可以迎战或尝试逃跑。逃跑失败会损失体力，还得迎战。
+
+打赢可以消灭猎手并获得战利品。打输后，猎手可能退走、消失，或把你赶回上一个地点，自己留在原地。体力损失取决于猎手。"
 texts = {
-"en": "Hunters appear only on higher difficulties. They are units that move on the map, never interact with nodes, and come only for you. Each step you take, they move one turn, each in its own territory and by its own temperament: approaching, retreating, wandering, lying in ambush or patrolling, and none enters another's territory. Some are always visible, some show up only when you are close, and some are invisible; scouting can reveal invisible ones early.
+"en": "Hunters appear on certain Ascension tiers. Each step you take gives them a turn to pursue, roam, ambush or patrol within their own territories. Scouting reveals hidden Hunters sooner.
 
-When you come within one's sensing range, the map Log says so; when it can reach you, a Fight / Flee screen pops up first. Fleeing rolls against a success chance; if you fail, you lose Vitality and fight anyway. If you fight, the opponent is built on the spot for your current tier. Win and it dies, dropping more loot; lose and you lose Vitality as its definition says, and it may withdraw, vanish, or drive you back to the previous node and stand guard there."
+Watch the map log for signs that a Hunter has detected you. If caught, fight or try to flee. A failed escape costs Vitality and forces you to fight.
+
+Win to eliminate the Hunter and claim loot. If you lose, the Hunter may retreat, vanish or drive you back to the previous node and stand guard. Vitality loss depends on the Hunter."
 }
 related = Array[String](["vitality", "battle_and_prebattle", "erosion"])

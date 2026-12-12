@@ -10,8 +10,8 @@
   ],
   "output": "candied_fruit",
   "adjacent": true,
-  "note": "蜂蜜罐拖到野莓上：腌成蜜饯。",
+  "note": "把蜂蜜罐拖到野莓上。",
   "notes": {
-    "en": "Drop the Honey Jar onto the Wild Berries: they candy into Candied Fruit."
+    "en": "Drag Honey Jar onto Wild Berries."
   }
 }

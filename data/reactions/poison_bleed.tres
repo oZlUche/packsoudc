@@ -31,9 +31,9 @@ display_name = "菌血"
 display_names = {
 "en": "Fungal Blood"
 }
-description = "对手获得反应层数那么多层【菌血】：每次恢复的生命减半，实际恢复几点就获得几层【中毒】；N 层持续 N 秒（层数不掉），再反应就加层加秒。"
+description = "每层反应施加一层【菌血】，并增加一秒持续时间。治疗量减半，每实际恢复一点生命就增加一层【中毒】。层数不会自行减少，再次反应会叠层并延长时间。"
 descriptions = {
-"en": "The opponent gains Fungal Blood equal to the reaction stacks: every heal is halved, and they gain one stack of Poison per point actually healed. N stacks last N seconds (stacks don't drop); reacting again adds stacks and seconds."
+"en": "Each reaction stack adds one stack and one second of Fungal Blood. Healing is halved. Each point of Health restored adds a stack of Poison. Stacks persist for the full duration. Another reaction adds stacks and time."
 }
 elements = Array[StringName]([&"poison", &"bleed"])
 effects = Array[ExtResource("1_4wj52")]([SubResource("Resource_2yimr")])

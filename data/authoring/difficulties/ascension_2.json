@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Ascension II"
   },
-  "description": "进阶一的一切，再加：侵蚀开启（越深扣的体力越多）。在进阶一撤离一次后解锁。",
+  "description": "侵蚀开始蔓延。进入侵蚀越深的地点，损失的体力越多。在进阶一成功撤离后解锁，保留此前的挑战规则。",
   "descriptions": {
-    "en": "Everything in Ascension I, and erosion is on (deeper spots cost more Vitality). Unlocked by extracting once on Ascension I."
+    "en": "Erosion spreads across the map. Deeper Erosion costs more Vitality. Extract on Ascension I to unlock. Earlier challenges still apply."
   },
   "challenge": "越深侵蚀越重",
   "challenges": {

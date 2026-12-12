@@ -6,9 +6,9 @@
   },
   "category": "combat",
   "order": 2,
-  "text": "护甲是先于生命被扣的一层资源。开战时充满，之后不自己回复；身上给护甲的道具越多，开战时这一层越厚，也有道具在战斗中往上叠。能被护甲吸收的伤害先扣护甲，护甲归零后才失去生命。\n\n中毒和流血无视护甲，直接伤在里面；反伤与火焰照样被护甲吸收。受伤前效果看到的是护甲吸收之后剩下的那部分。战斗结束护甲清零，下一场开战重新充满。",
+  "text": "护甲能替你承受伤害。开战时护甲全满。战斗中护甲不会自行恢复，但有些道具能增加护甲。\n\n先结算「受伤前」的效果，再由护甲吸收伤害。护甲挡不住的部分会扣除生命。火焰伤害和反伤通常会消耗护甲，中毒和流血则无视护甲，直接扣除生命。\n\n剩余护甲不会带到下一场战斗。",
   "texts": {
-    "en": "Armor is a layer of resource that is used up before Health. It fills up when a battle starts and doesn't regenerate afterward; the more gear that gives Armor you carry, the thicker this layer is at the start, and some items add more during battle. Damage that Armor can absorb comes off Armor first, and only then off Health.\n\nPoison and Bleed ignore Armor and hurt you directly; Reflect and Fire are absorbed by Armor as usual. Effects that trigger before you take damage see only what is left after Armor absorbs its share. Armor drops to zero when a battle ends and refills at the start of the next one."
+    "en": "You start each battle with full Armor. It absorbs damage before you lose Health. Armor doesn't regenerate on its own, but some items grant more during battle.\n\nBefore damage effects trigger before Armor absorbs a hit. Any damage left over reduces Health. Fire and reflected damage normally deplete Armor. Poison and Bleed bypass it and damage Health directly.\n\nUnused Armor doesn't carry over to the next battle."
   },
   "related": [
     "direct_damage_and_block",

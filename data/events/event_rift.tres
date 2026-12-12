@@ -46,7 +46,7 @@ min_steps = 4
 script = ExtResource("1_hwmmi")
 label = "顺着风走到最远处（体力 −{spend_vitality_amount}，倒计时 −{teleport_action_cost}）"
 labels = {
-"en": "Follow the wind to the far end (Vitality −{spend_vitality_amount}, Countdown −{teleport_action_cost})"
+"en": "Ride the wind across (Vitality −{spend_vitality_amount}, Countdown −{teleport_action_cost})"
 }
 requires = Array[ExtResource("5_0r53o")]([SubResource("Resource_cfrg2")])
 outcomes = Array[ExtResource("2_qt4ii")]([SubResource("Resource_w281a"), SubResource("Resource_t4lpr")])
@@ -65,8 +65,8 @@ title = "裂隙"
 titles = {
 "en": "The Rift"
 }
-text = "地面裂开一道缝，底下有风。跳进去会落到别处，落在哪儿说不准。"
+text = "脚下裂开一道深缝，底下有风往上钻。跳下去就能离开这里，至于落在哪儿，谁也说不准。"
 texts = {
-"en": "The ground splits open, and wind rises from below. Jump in and you land somewhere else. No telling where."
+"en": "Wind rushes up through a crack in the ground. Jump in and you'll end up somewhere else. Where, exactly, is anyone's guess."
 }
 options = Array[ExtResource("1_hwmmi")]([SubResource("Resource_teja8"), SubResource("Resource_3y3x1"), SubResource("Resource_rja7p")])

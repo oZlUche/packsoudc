@@ -30,9 +30,9 @@ display_names = {
 requires = Array[StringName]([&"smithy"])
 column = 2
 lift = 1
-description = "学会做法杖：级数越高，做得出的杖越好。"
+description = "学会打造法杖。等级越高，能打造的法杖越好。"
 descriptions = {
-"en": "Learn to make staves: higher levels make better staves."
+"en": "Learn to craft staves. Higher levels unlock better staves."
 }
 tree = &"mechanism"
 effect = SubResource("Resource_iu68j")

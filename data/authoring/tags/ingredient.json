@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Ingredient"
   },
-  "description": "灰灯食堂下锅用的生料，局里不能直接吃。",
+  "description": "灰灯食堂用的食材。水果也能在探索途中生吃，开战时获得【回春】或【再生】。",
   "descriptions": {
-    "en": "Raw fare for the Grey Lamp canteen pot; can't be eaten on an expedition."
+    "en": "Used in the Grey Lamp Canteen. You can also eat fruit raw during a run to gain Renewal or Regeneration at the start of battle."
   },
   "tip": false,
   "category": "kind",

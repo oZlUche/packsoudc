@@ -6,9 +6,9 @@
   },
   "category": "faith",
   "order": 1,
-  "text": "神坛只在休息点出现，而且只在奉了神时才有献祭这个选项。献祭是把道具毁掉换经验值：祭品台只收满足这位神规矩的道具，每位神爱的东西不同，有按标签的，有按体积的，也有看带不带某条属性的。一件道具满足几条规矩就结算几次，换多少看它的稀有度乘上倍率；每座神坛能换的经验值有上限，超出的照献不再涨。\n\n台上有东西时「献祭」亮起，先预览能加多少经验值、会不会升级。献祭和特殊操作共享这个休息点上的一次机会：做过一样，这个神坛就关了。「返回」把台上的东西退回背包。神坛和歇脚是两份独立的机会，走开再回来还能用没用过的那份。不奉神也能在神坛前祷告，得一点经验值。",
+  "text": "在休息点的神坛上，你可以献出道具换取经验值。每位神对祭品的标签、大小或属性各有偏好。无信者不能献祭，但可以祷告获得少量经验值。\n\n一件祭品满足多项条件时，每项都会贡献经验值。收益取决于稀有度和对应倍率。确认前先看预览，查看能获得多少经验值、能否升级。每座神坛都有经验值上限，超出的祭品仍会消耗。\n\n点【返回】可取回尚未献出的道具。献祭和特殊操作共用一次机会，不影响歇脚。",
   "texts": {
-    "en": "The Altar appears only at rest points, and the Offering option only while you follow a god. An Offering destroys items in exchange for XP: the offering table accepts only items that meet this god's rules. Each god favors different things: some rules go by Tag, some by size, and some check whether an item carries a certain stat. An item counts once for each rule it meets, and what it earns is its Rarity times a multiplier; each Altar gives only so much XP, and offering past that gives nothing more.\n\nWhen something is on the table, \"Offer\" lights up and first previews how much XP you will gain and whether you will level up. Offerings share this rest point's single chance with special rites: do either one and this Altar closes. \"Back\" returns everything on the table to your pack. The Altar and resting are two separate chances; walk away and come back, and you can still use whichever one you haven't used. Even without a god you can pray at the Altar for a little XP."
+    "en": "Offer items at an Altar at a rest spot to earn XP. Each god favors certain tags, sizes or stats. The Faithless can pray for a little XP instead.\n\nEach matching condition contributes XP based on Rarity and its multiplier. Check the preview for XP and possible level-ups before confirming. Each Altar has an XP cap. Excess offerings are still consumed.\n\nSelect Back to reclaim unoffered items. An offering and a special rite use the same opportunity. You can still rest separately."
   },
   "related": [
     "special_rites",

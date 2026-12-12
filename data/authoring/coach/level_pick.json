@@ -1,8 +1,8 @@
 {
   "id": "level_pick",
   "steps": [
-    {"target": "cards", "text": "升级了：三张牌挑一张。同一张以后还会再出，拿几次就叠几层。", "texts": {"en": "Level up: pick one of three cards. The same card can show up again later; each pick adds another stack."}},
-    {"target": "reroll", "text": "都不想要就重选：三张一起换一批，次数有限。", "texts": {"en": "Don't like any of them? Reroll swaps all three for a new set. Rerolls are limited."}},
-    {"target": "remove", "text": "禁用：点它再点一张牌，这一局那张不再出，空位补一张。", "texts": {"en": "Ban: click it, then click a card. That card won't show again this run, and the slot is refilled."}}
+    {"target": "cards", "text": "升级了！从眼前的牌里挑一张。有些牌还会出现，每多选一次，效果就多叠一层。", "texts": {"en": "You've leveled up! Choose a card. Some cards can appear again. Each repeat pick adds a stack."}},
+    {"target": "reroll", "text": "都不合心意？点【重选】换一批牌。重选次数有限。", "texts": {"en": "Nothing you like? Select Reroll for a new hand. Rerolls are limited."}},
+    {"target": "remove", "text": "点【禁用】，再选一张牌。它本局不再出现，有其他牌可选时会立即补位。", "texts": {"en": "Select Ban, then choose a card to exclude for this run. Another card takes its place if available."}}
   ]
 }

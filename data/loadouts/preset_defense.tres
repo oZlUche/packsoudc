@@ -9,9 +9,9 @@ display_name = "坚守"
 display_names = {
 "en": "Bulwark"
 }
-description = "防御高：圆盾加皮甲把伤害压下去，剁刀慢慢磨，纱布和伤药各一"
+description = "圆盾和皮甲挡下伤害，剁刀让对手流血。另带纱布和伤药各一份。"
 descriptions = {
-"en": "High defense: round shield and leather armor soak hits, a cleaver grinds, bandage and salve."
+"en": "A round shield and leather armor absorb hits while your cleaver causes Bleed. Includes a bandage and a salve."
 }
 preset = true
 items = Array[StringName]([&"round_shield", &"leather_armor", &"cleaver", &"bandage", &"salve"])

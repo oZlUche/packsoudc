@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Material"
   },
-  "description": "素材：建材、试剂、兽材都归它；不出手、不穿、不吃，拿去造东西或卖钱。",
+  "description": "建材、试剂和兽材等制作原料。可用于制作或出售。",
   "descriptions": {
-    "en": "Material: building supplies, reagents and beast parts. Not wielded, worn or eaten; used for crafting or sold."
+    "en": "Supplies, reagents and beast parts used in crafting or sold for coins."
   },
   "tip": false,
   "category": "kind"

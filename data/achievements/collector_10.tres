@@ -9,9 +9,9 @@ display_name = "收藏家"
 display_names = {
 "en": "Collector"
 }
-description = "图鉴点亮 {amount} 种道具（撤离成功时背包里的会点亮）。"
+description = "在图鉴中点亮 {amount} 种不同的道具。"
 descriptions = {
-"en": "Light up {amount} items in the Collection (what is in your pack when you extract gets lit)."
+"en": "Unlock {amount} different item entries in the Collection."
 }
 order = 5
 kind = &"codex_count"

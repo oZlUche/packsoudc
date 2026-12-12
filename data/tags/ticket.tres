@@ -9,9 +9,9 @@ display_name = "券"
 display_names = {
 "en": "Voucher"
 }
-description = "开局拿它换一套高级预设；不能卖。"
+description = "开局时可兑换高级预设，不能出售。"
 descriptions = {
-"en": "Trade it for an advanced preset at the start of a run. Cannot be sold."
+"en": "Redeem at Setup for an advanced loadout. Cannot be sold."
 }
 tip = false
 category = "kind"

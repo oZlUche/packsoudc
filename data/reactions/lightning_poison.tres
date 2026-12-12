@@ -31,9 +31,9 @@ display_name = "电解"
 display_names = {
 "en": "Electrolysis"
 }
-description = "对手获得反应层数那么多层【剧毒】：受到的毒素伤害提高。"
+description = "每层反应使对手获得一层【剧毒】，受到的毒素伤害随之增加。"
 descriptions = {
-"en": "The opponent gains Virulent Poison equal to the reaction stacks: they take more toxin damage."
+"en": "Inflict one stack of Virulent Poison per reaction stack, increasing Toxin damage taken."
 }
 elements = Array[StringName]([&"lightning", &"poison"])
 effects = Array[ExtResource("1_f808r")]([SubResource("Resource_opfnf")])

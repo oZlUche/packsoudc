@@ -6,9 +6,9 @@
   },
   "category": "meta",
   "order": 5,
-  "text": "「后勤」里的集市分摊位。药铺、粮铺、兵器铺、甲胄铺、杂货铺五个固定摊按分类卖货：货单固定，买了不少，开始只卖白色货，科技「高级货物」升级后进绿色、蓝色货；哪个摊的白货太少，先从高一档补上几件。杂货铺另外常备几样铁匠铺基础配方用的料，开局就能买齐。\n\n散货摊是那座木凉棚，什么都进：武器装备、药、材料、零件、珍宝，从绿色到金色；每格先定稀有度，越稀有越难碰到，同一档里每件机会一样。每局回来换一批；在家也能花金币【换货】，每换一次更贵，回一局再从头算。货的悬浮窗能锁定，锁着的换货时留着不动，买走就解锁。买到的东西进仓库，包进包架。",
+  "text": "在后勤的集市里，药铺、粮铺、兵器铺、甲胄铺和杂货铺常备固定货品，买走后仍有库存。升级【高级货物】能买到更多绿色和蓝色货品。杂货铺还出售基础打造材料。\n\n木棚下的散货摊每局回来都会换货。这里能买到装备、药品、材料、零件和珍宝。稀有度越高，越难遇到。也可以花金币换货，费用逐次上涨，出征回来后重置。\n\n在道具说明里锁定想买的货，换货时就会保留。买下后自动解锁。道具送入仓库，包放上包架。",
   "texts": {
-    "en": "The Market under Logistics is split into stalls. Five fixed stalls sell by kind: the Apothecary, Grocer, Arms Dealer, Armourer and General Goods. Their lists are fixed and never run out. At first they sell only white goods; levelling the Finer Goods tech brings in green and blue ones. When a stall has too few white goods, a few from the next tier up fill the gap. General Goods also always stocks the materials for the Smithy's basic recipes, so you can buy them from the start.\n\nThe Bazaar is the wooden pergola. It stocks a bit of everything: gear, remedies, materials, parts and treasures, from green to gold. Each slot rolls a rarity first, rarer ones less often, and every item of that rarity is equally likely. It restocks after every run, and at the base you can pay coins to Restock, which costs more each time and resets after a run. A ware's tooltip can lock it: locked wares stay put when you restock, and buying one unlocks the slot. Purchases go to the Warehouse, and bags go to the Bag Rack."
+    "en": "The Market under Logistics has five stalls with permanent stock. The Apothecary, Grocer, Arms Dealer, Armourer and General Goods never run out. Upgrade Finer Goods for more green and blue stock. General Goods also sells basic smithing materials.\n\nThe Bazaar under the wooden canopy changes stock after each run. Look for gear, medicines, materials, parts and treasures. Rarer finds appear less often. Pay to Restock at any time. The price rises with each refresh and resets after a run.\n\nLock goods in their tooltips to keep them through a refresh. Buying unlocks the slot. Purchases go to the Warehouse and bags to the Bag Rack."
   },
   "related": [
     "warehouse",

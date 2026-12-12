@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Combustion"
   },
-  "description": "按反应的层数造成一次火焰伤害，再施加一半层数（向下取整）的【灼伤】。",
+  "description": "按反应层数造成一次火焰伤害，再施加相当于反应层数一半的【灼伤】，向下取整。",
   "descriptions": {
-    "en": "Deals one burst of Fire damage based on the reaction stacks, then applies half that many stacks of Burn (rounded down)."
+    "en": "Deal a burst of Fire damage based on reaction stacks, then inflict half as many stacks of Burn, rounded down."
   },
   "elements": [
     "fire",

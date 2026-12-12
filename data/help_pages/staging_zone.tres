@@ -10,12 +10,16 @@ display_names = {
 "en": "Ground"
 }
 order = 3
-text = "{zone:地上}就是棋盘之外的整块屏幕：拖出棋盘，放手在哪就落在哪，不用找框、不限件数。东西在地上的位置只是个样子，不占格、不碰撞、可以叠着放，后放的在上；被面板挡住的会自己让到旁边。地上的东西对任何系统都不存在：不参战、不受邻接影响、不算套装、撤离时也不带出去。
+text = "把道具拖出棋盘，松手就能放到{zone:地上}。地上的道具可以重叠，不占格子，不参战，也不提供邻接或套装加成。
 
-每个点有自己的一片地。在一个点里打开背包、战利品、战前准备、搜索，看到的都是同一片地、同一些东西在同一个位置。走出这个点时，地上的东西留在那个点上，回来还在原处；地图上标得出哪些点存着东西。撤离时地上没背出来的那几件就没了：不进仓库，也不换钱。"
+每个地点都有自己的地面。在同一地点打开背包、战利品、战前准备或搜索界面，都能找到之前放下的道具。离开后，道具仍留在原地。地图会标出存放道具的地点。
+
+撤离前记得装包。地上的东西不会送回仓库，也不会折成金币。"
 texts = {
-"en": "The {zone:地上} is the whole screen outside the board: drag something off the board and it lands wherever you let go. There is no frame to aim for and no limit on how many things it holds. Where an item sits on the Ground is only for show: it takes up no cells, doesn't collide, and can be stacked, with the last one placed on top; anything hidden behind a panel moves aside on its own. To every game system, items on the Ground don't exist: they don't fight, get no Adjacency, don't count toward sets, and aren't carried out when you extract.
+"en": "Drag an item off the Board to leave it on the {zone:地上}. Items there can overlap and take up no cells. They don't fight or count toward adjacency or set bonuses.
 
-Each spot has its own patch of Ground. Within one spot, the pack, Loot, Pre-battle and search screens all show the same Ground, with the same items in the same places. When you leave a spot, whatever is on its Ground stays at that spot, right where it was when you come back; the map marks which spots have things left on them. When you extract, anything still on the Ground is simply gone: it doesn't go to the Warehouse and isn't sold."
+Each location has its own Ground. You see the same items in your Pack, Loot, Pre-battle and Search screens at that location. Leave and they'll wait there. Check the map for places where you left items.
+
+Pack up before extracting. Items left on the Ground won't go to the Warehouse or earn you coins."
 }
 related = Array[String](["drag_and_rotate", "quick_place", "settlement_and_warehouse"])

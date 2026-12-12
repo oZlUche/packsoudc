@@ -10,12 +10,20 @@ display_names = {
 "en": "Vitality"
 }
 order = 5
-text = "体力是这一局「还剩几条命」，和战斗里的生命、耐力不是一回事：那两样每场重置，体力跨战斗保留。输一场普通战斗失去体力，输给精英失去得更多，输给猎手也会失去；归零就是战败。核心那一场是例外，输了不论剩多少体力都直接战败。
+text = "体力耗尽，本局就会战败。生命和耐力每场战斗都会重置，体力则一直保留到本局结束。{char}的剩余体力显示在地图上。
 
-休息点能恢复体力，扎营多扣一些倒计时、多恢复一些；安德烈乌斯打输了能用金币和道具求饶、这一回不失去体力（核心点不能），科技「不屈」让每次败仗少扣一点（最少还是扣一点）；侵蚀区里走路、某些事件也会扣。上限由角色定，章节与局外加成能加。{char}的体力在地图屏上一直看得见。"
+输给普通敌人或猎手会损失体力，输给精英损失更多。输掉核心战斗则直接战败。侵蚀区和某些事件也可能消耗体力。
+
+休息能恢复体力，扎营会用更多倒计时换取更多体力。角色、章节和局外加成会影响体力上限。
+
+安德烈乌斯可在允许求饶时用钱物抵消体力损失。科技【不屈】能减少败仗造成的体力损失，最低仍扣一点。"
 texts = {
-"en": "Vitality is how many lives you have left in this run. It is not the same as Health or Stamina in battle: those reset every battle, while Vitality carries over from one battle to the next. Losing an ordinary battle costs Vitality, losing to an elite costs more, and losing to a Hunter costs some too; at zero, you are defeated. The core battle is the exception: lose it and you are defeated no matter how much Vitality you have left.
+"en": "Run out of Vitality and your run ends in defeat. Health and Stamina reset each battle. Vitality carries over. Check {char}'s remaining Vitality on the map.
 
-Rest spots restore Vitality; making camp costs more Countdown and restores more. Andreus can Beg for Mercy with coins and items when he loses, so that loss costs no Vitality (not at the core), and the Undaunted tech makes each lost battle cost a little less (it still costs at least one). Walking in Erosion zones and some events also cost Vitality. Your maximum is set by your character, and chapters and between-run bonuses can raise it. {char} can always check Vitality on the map screen."
+Losing to a regular enemy or Hunter costs Vitality. Elites cost more. Losing at the Core ends your run outright. Erosion and certain events can also drain Vitality.
+
+Rest to recover Vitality. Camping restores more but costs more time. Your character, chapter and permanent bonuses determine your maximum.
+
+When Beg for Mercy is available, Andreus can pay in coins and items to avoid losing Vitality. Undaunted reduces the cost of a lost battle to a minimum of one."
 }
 related = Array[String](["battle_and_prebattle", "rest_point", "erosion", "hunters"])

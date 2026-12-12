@@ -11,9 +11,9 @@ display_name = "进阶一"
 display_names = {
 "en": "Ascension I"
 }
-description = "普通敌人带的道具和武器高一档。局外解锁后可选。"
+description = "普通敌人的装备档次上限提高一档。"
 descriptions = {
-"en": "Regular enemies carry items and weapons one tier better. Selectable once unlocked outside of runs."
+"en": "Regular enemies can carry gear one tier higher."
 }
 challenge = "敌人装备更好"
 challenges = {

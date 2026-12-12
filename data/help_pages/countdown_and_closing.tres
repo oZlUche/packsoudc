@@ -11,12 +11,16 @@ display_names = {
 }
 category = &"map"
 order = 5
-text = "有倒计时的图，倒计时就是这一局能花的全部：走一条路按它写的步数扣倒计时，原地等待也扣；归零就是行动失败，当场按战败结算，只有托付出去的带得出。上限和地图规模正相关，地图屏顶上一直写着剩多少，剩得少时变色提醒。
+text = "倒计时归零就会战败。走一条路通常会扣掉路上标明的步数，原地等待也会消耗倒计时。地图上方显示剩余时间，快用完时会变色提醒。
 
-倒计时过半时，离出生点最近的免费撤离点关闭。从开局起它下面就挂着「倒计时剩几时关闭」的牌子，关了画红叉，站在上面也撤不了，托付也跟着关。从仓库带进来的东西有价值预算，超出的部分按比例换掉倒计时，开局屏上写着。"
+倒计时过半，离出生点最近的免费撤离点就会关闭。地图上标着关闭时间。出现红叉后，即使站在那里也无法撤离或托付。
+
+地图越大，初始倒计时通常越长。带入道具的总价值超出预算会缩短倒计时，开局时可以查看扣减量。"
 texts = {
-"en": "On maps with a Countdown, the Countdown is everything you can spend this run: taking a path costs the number of steps written on it, and waiting in place costs too. When it hits zero, the run fails and is settled on the spot as a defeat; only what you entrusted makes it out. Its maximum scales with the size of the map. The top of the map screen always shows how much is left, and it changes color as a warning when little remains.
+"en": "Extract before the Countdown reaches zero or you lose the run. Travel normally costs the number of steps marked on a path. Waiting also costs time. The Countdown at the top of the map changes color when time runs low.
 
-When the Countdown is half gone, the free extraction point closest to the starting point closes. From the start of the run it carries a sign showing the Countdown at which it closes; once closed it is marked with a red cross, and you can't extract there even standing on it, and entrusting there closes too. Items you bring in from the Warehouse have a value budget; anything over it is traded for Countdown in proportion, as shown on the Setup screen."
+Halfway through, the free exit nearest your starting point closes. Check the map for its closing time. Once the red cross appears, you can no longer extract or entrust items there, even if you're standing on it.
+
+Larger maps generally give you more time. Exceeding your carry budget shortens the starting Countdown. Check the penalty at Setup."
 }
 related = Array[String](["map_and_steps", "extraction_and_defeat", "safe_box"])

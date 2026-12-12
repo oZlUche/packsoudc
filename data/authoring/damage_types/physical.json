@@ -4,8 +4,8 @@
   "display_names": {
     "en": "Physical"
   },
-  "description": "类型乘区：锋锐 / 卷刃。攻击时格挡、庇护都减它（两个都有只算较高的）；会被护甲吸收。",
+  "description": "物理攻击受格挡和庇护影响，两者只取较高值。剩余伤害可由护甲吸收。类型乘区为锋锐和卷刃。",
   "descriptions": {
-    "en": "Type multiplier: Honed / Dulled. On an attack, both Block and Aegis reduce it (only the higher one if you have both); Armor absorbs it."
+    "en": "Physical attacks use the higher of Block and Aegis. Armor can absorb the remaining damage. Honed and Dulled modify Physical damage."
   }
 }

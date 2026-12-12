@@ -36,9 +36,9 @@ display_name = "进阶四"
 display_names = {
 "en": "Ascension IV"
 }
-description = "进阶三的一切，再加：普通敌人的装备再高一档；精英的装备高一档、多带一件；低档敌人也会拿真实伤害武器。在进阶三撤离一次后解锁。"
+description = "普通敌人的装备上限再提高一档。精英装备上限提高一档，额外携带一件道具。低档敌人也可能使用真实伤害武器。在进阶三成功撤离后解锁，保留此前的挑战规则。"
 descriptions = {
-"en": "Everything in Ascension III, and regular enemies gear up one more tier; elites gear up one tier and carry one more item; low-tier enemies may carry true-damage weapons. Unlocked by extracting once on Ascension III."
+"en": "Regular enemies gain another gear tier. Elites gain one gear tier and an extra item. Even low-tier enemies can wield weapons that deal true damage. Extract on Ascension III to unlock. Earlier challenges still apply."
 }
 challenge = "精英装备更好"
 challenges = {

@@ -11,12 +11,24 @@ display_names = {
 }
 category = &"bag"
 order = 7
-text = "每件道具都有重量，和它占几格是两回事：一卷丝绸占三格却轻飘飘，一块铁锭只占一格却压手。大致按材质：重型的最沉，金属其次，石头、晶体和盐块再次，木、骨、皮、布按格算，药、食物和小玩意最轻。负重只算{zone:棋盘}上的东西，包本身不算重；{zone:地上}、托付出去的和仓库里的都不算。背包窗底下的负重签写着当前 / 上限，道具的悬浮窗上写着它有多重。
+text = "负重只计算{zone:棋盘}上的道具，包本身不计重量。{zone:地上}、仓库里和已托付的东西都不算。悬停查看单件重量，背包下方的火漆签显示总负重和上限。
 
-每个角色的负重上限不一样，擅长生存的最能扛；局外科技「扛重」能把上限往上推。负重超过上限的 {load:1} 倍就进入{b}吃力{/b}：出手变慢、耐力回得慢。超过 {load:2} 倍是{b}超重{/b}：更慢、耐力回得更慢、耐力上限也降。超过 {load:3} 倍就{b}寸步难行{/b}：超重的减益照旧，地图上每走一步（传送也算）倒计时扣 ×{load:step}，原地等待不翻倍。负重从不直接降低伤害，砍下去还是那一刀。"
+角色的负重上限各不相同，科技【扛重】可以提高上限。负重不直接降低单次伤害。
+
+超过上限的 {load:1} 倍进入{b}吃力{/b}，出手和耐力回复变慢。
+
+超过 {load:2} 倍进入{b}超重{/b}，出手和回复更慢，耐力上限也会下降。
+
+超过 {load:3} 倍进入{b}寸步难行{/b}。除超重惩罚外，每步倒计时消耗 ×{load:step}。传送也算，原地等待不受影响。"
 texts = {
-"en": "Every item has a Weight, and that is separate from how many cells it takes up: a roll of silk fills three cells yet weighs next to nothing, while an iron ingot fills just one cell and is heavy. Roughly by material: heavy items weigh the most, then metal, then stone, crystal and salt; wood, bone, leather and cloth are counted per cell; medicine, food and trinkets are the lightest. Load counts only what is on the {zone:棋盘}; Bags themselves weigh nothing, and anything on the {zone:地上}, entrusted or in the Warehouse doesn't count. The Load wax seal at the bottom of the pack window shows current / limit, and each item's tooltip shows its Weight.
+"en": "Load counts items on your {zone:棋盘}. Bags, items on the {zone:地上}, stored goods and entrusted items add no weight. Hover for an item's weight. The seal below your Pack shows total Load and your limit.
 
-Each character has a different Load limit: the survivor carries the most. The Hauling upgrade, earned outside runs, raises the limit. Go over {load:1} times the limit and you are {b}Burdened{/b}: you act more slowly and Stamina recovers more slowly. Over {load:2} times and you are {b}Overloaded{/b}: you are even slower, Stamina recovers even more slowly, and your max Stamina drops. Over {load:3} times and you are {b}Immobile{/b}: the Overloaded debuffs still apply, and every step on the map (teleporting included) costs ×{load:step} Countdown, while waiting in place is not multiplied. Load never lowers your damage directly; a swing still hits just as hard."
+Each character has a different limit. Hauling raises it. Load doesn't directly reduce damage per hit.
+
+Above {load:1} times your limit, you become {b}Burdened{/b}. Attacks and Stamina recovery slow down.
+
+Above {load:2} times your limit, you're {b}Overloaded{/b}. Both slow further and maximum Stamina drops.
+
+Above {load:3} times your limit, you're {b}Immobile{/b}. All Overloaded penalties apply. Countdown cost per step: ×{load:step}, including teleports. Waiting costs the usual amount."
 }
 related = Array[String](["bags", "staging_zone", "stamina_and_cooldown", "haste", "tech_tree"])

@@ -83,9 +83,9 @@ god = "日神（太阳、火、周期性重复）"
 gods = {
 "en": "The Sun God (the sun, fire, cyclical repetition)"
 }
-description = "恒常（周期循环）被人类推向太阳、又夺了火；帝国诸神之一，日神一族地位崇高"
+description = "祂原是掌管周期循环的恒常之神。世人把祂与太阳相连，后来祂在与元素之神交战时，无意间夺得了火。帝国祭祀日神，日神一族地位崇高。"
 descriptions = {
-"en": "Constancy (the recurring cycle), which humans pushed onto the sun before stealing its fire; one of the Empire's gods, and the Sun God's people hold high standing."
+"en": "Once the God of Constancy, the Sun God presided over recurring cycles. People came to see the sun as a symbol of the god, who later unwittingly claimed fire in battle with the God of Elements. The Empire worships the Sun God and holds the god’s people in high esteem."
 }
 core_line = "日月：开战时为白昼，6 秒后换成黑夜，之后每 6 秒一换；白昼造成的伤害 +15%，黑夜急速 +15%"
 core_lines = {

@@ -9,9 +9,9 @@
     "endurance"
   ],
   "column": 1,
-  "description": "开局生命上限更高：按角色自己的生命加百分比。",
+  "description": "按角色的基础生命上限，额外增加一定比例的生命上限。",
   "descriptions": {
-    "en": "Higher max Health at the start: a percentage of the character's own Health."
+    "en": "Gain bonus maximum Health based on a percentage of your character's base Health."
   },
   "effect": {
     "type": "tech_run_buff",

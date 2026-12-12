@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Part"
   },
-  "description": "加工好的零件：齿轮、发条、铆钉……不算素材：不顶铁匠铺按材质收的格子，也不算委托要的「某某材料」；点名要它的配方照样收。",
+  "description": "齿轮、发条和铆钉等加工好的零件。不能当作原材料交给铁匠或用于材料委托。配方指定的零件仍可使用。",
   "descriptions": {
-    "en": "A finished part: gears, springs, rivets. Not a material: it does not fill the smithy's by-material slots or count as a commission's material; recipes that name it still take it."
+    "en": "Finished parts such as gears, springs and rivets. They count for recipes that name them, but can't replace raw materials in smithing slots or commissions."
   },
   "tip": false,
   "category": "kind",

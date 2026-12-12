@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Supply"
   },
-  "description": "拿回基地用来扩建的东西。",
+  "description": "带回基地，用于设施扩建和升级。",
   "descriptions": {
-    "en": "Brought back to base to build with."
+    "en": "Bring these materials back to expand and upgrade your base."
   },
   "tip": false,
   "category": "internal",

@@ -21,9 +21,9 @@ display_names = {
 }
 requires = Array[StringName]([&"smithy"])
 column = 2
-description = "学会炼秘银：银锭加钱炼成秘银锭，再用它打更好的刀剑。"
+description = "花费金币把银锭炼成秘银锭，用来打造更好的刀剑。"
 descriptions = {
-"en": "Learn to smelt mithril: turn Silver Ingots and coins into Mithril Ingots, then forge better blades with them."
+"en": "Spend coins to refine silver ingots into mithril ingots for better blades."
 }
 tree = &"mechanism"
 effect = SubResource("Resource_r78r0")

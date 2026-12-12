@@ -24,8 +24,8 @@ title = "惊动了"
 titles = {
 "en": "Something Stirs"
 }
-text = "翻动的声响引来了一个{enemy:brute}。这一次什么都没来得及拿，先过{ui:战前准备}：把包整理好再开战。"
+text = "动静太大，引来了{enemy:brute}！东西还没来得及拿。先去{ui:战前准备}整理背包，迎战吧。"
 texts = {
-"en": "The noise drew a {enemy:brute}. No time to grab anything this round. Go through {ui:战前准备} first: sort your bag, then fight."
+"en": "The noise drew a {enemy:brute} before you could grab anything! Arrange your Pack in {ui:战前准备} and get ready to fight."
 }
 options = Array[ExtResource("1_mf2o3")]([SubResource("Resource_rpyl3")])

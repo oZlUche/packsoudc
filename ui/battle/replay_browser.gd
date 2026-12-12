@@ -1,4 +1,4 @@
-## 战斗回放（117，作者定）：开发工具里翻 `user://battle_logs/*.replay.json`。左边列场次（新的在上：时间、章节、点、对手、胜负、时长），
+## 战斗播放（117，作者定）：开发工具里翻 `user://battle_logs/*.replay.json`。左边列场次（新的在上：时间、章节、点、对手、胜负、时长），
 ## 点一场右边用 [BattleView] 照真打时一样重演（倍速 / 拖动 / 跳过、双方棋盘与冷却遮罩）。底下「打开日志文件夹」「打开这场的 .txt」。
 ##
 ## **游戏里没有入口**（作者定：不给玩家看），只从启动选择器进来。存档与列目录是 [BattleArchive] 的事，这里只画
@@ -52,7 +52,7 @@ func _build() -> void:
 	var left := UiTheme.vbox(8)
 	left.custom_minimum_size.x = 340
 	columns.add_child(left)
-	left.add_child(_label("战斗回放", 22, UiPalette.FG))
+	left.add_child(_label(UiText.t("battle.playback"), 22, UiPalette.FG))
 	left.add_child(_label("最近 %d 场（新的在上）" % BattleArchive.KEEP, 12, UiPalette.DIM))
 	left.add_child(UiTheme.make_button("刷新", refresh, UiTheme.TIER_PLAIN, 13))
 	var scroll := ScrollContainer.new()

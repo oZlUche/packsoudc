@@ -6,9 +6,9 @@
   },
   "category": "map",
   "order": 10,
-  "text": "选好角色与装备后，在地图页点【开启挑战】。用加减选择已解锁的档位，减回普通即可关闭挑战。卷轴显示这一档累计生效的规则；先看敌人生命和耐力的总加成，再看新增危险。\n\n在当前最高已解锁的挑战档成功撤离，可开启下一档，直至最后一档。猎手与侵蚀的具体行为可从相关页查看。",
+  "text": "选好角色与装备后，在地图页点【开启挑战】。用加减切换已解锁的档位，调回普通即可关闭挑战。\n\n卷轴列出当前档位累计生效的规则，包括敌人生命和耐力的总加成。以当前最高档成功撤离，即可解锁下一档，直到最后一档。",
   "texts": {
-    "en": "After choosing your character and gear, open Start challenge on the map selection page. Use plus and minus to choose an unlocked tier; step back down to Normal to turn challenges off. The scroll shows cumulative rules. Check total enemy Health and Stamina bonuses, then the added dangers.\n\nExtract successfully at your highest unlocked challenge tier to unlock the next, up to the final tier. See the related pages for Hunters and Erosion."
+    "en": "After choosing your character and gear, select Start challenge on the map selection page. Use plus and minus to change tiers. Return to Normal to turn challenges off.\n\nThe scroll lists all active rules, including total enemy Health and Stamina bonuses. Extract at your highest unlocked tier to unlock the next one, up to the final tier."
   },
   "related": [
     "hunters",

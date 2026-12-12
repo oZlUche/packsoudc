@@ -9,9 +9,9 @@ display_name = "铸牌"
 display_names = {
 "en": "Forge token"
 }
-description = "铸炉熔铸的附魔牌：不进图鉴、不会掉落，能带出、能存仓库。"
+description = "在铸炉制成，用于给武器附魔。可带回仓库，不会掉落，也不计入图鉴。"
 descriptions = {
-"en": "An enchantment token from the forge: not in the codex, never dropped; can be extracted and stored."
+"en": "Made at a Forge to enchant a weapon. You can store it in the Warehouse. Tokens don't drop as loot or count toward the Collection."
 }
 tip = false
 category = "internal"

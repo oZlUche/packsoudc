@@ -10,12 +10,16 @@ display_names = {
 "en": "Search Spots"
 }
 order = 1
-text = "踩上搜索点先过一屏事件，选「搜索」就开始搜一次，这一次的收获在搜索屏里一件件亮出来，亮了的直接拖进包或{zone:地上}。揭示中按【结束搜索】回到事件屏；揭示完同一位置变为【收起】，只把面板收回地图。回到搜索事件后，可以再搜，也可以走；每个点能搜的次数有上限，搜满了只能离开。
+text = "到达搜索点后，选【搜索】。道具会逐件显现。看清一件就能拖进包里，也可以先放到{zone:地上}。每个地点的搜索次数有限。
 
-每多搜一次，撞上敌人的概率就更高。掷中遭遇的那一次什么都翻不到，直接迎战，先过战前准备；打赢了先拿对方的战利品，没拿完的落到地上，然后接着搜；打输了不失去体力，但这个点不能再搜，之前翻到的还能带走。走得越远、搜得越多，遭遇的敌人越强。"
+继续搜索可能引来敌人。遭遇敌人的那次搜索没有收获，直接进入战前准备。打赢后可领取战利品，若还有次数就能继续搜。打输不失去体力，但这里不能再搜。之前找到的东西仍能带走。
+
+在废墟里走得越远、搜得越多，遭遇的敌人可能越强。"
 texts = {
-"en": "Stepping onto a search spot opens an event screen first. Choose Search to search once; what you find is revealed piece by piece on the search screen, and anything revealed can be dragged straight into a bag or onto the {zone:地上}. During the reveal, End search returns to the event. After the reveal, the same button becomes Minimize and returns to the map. Back at the event, you can search again or leave. Each spot can only be searched a limited number of times; once that is used up, all you can do is leave.
+"en": "Select Search when you arrive. As each find appears, drag it into your bag or leave it on the {zone:地上}. Each spot allows a limited number of searches.
 
-Every extra search raises the chance of running into an enemy. A search that rolls an encounter turns up nothing and goes straight to a fight, starting with Pre-battle. Win, and you take the enemy's Loot first; whatever you leave behind is added to the spot's find box, and you keep searching. Lose, and it costs no Vitality, but the spot can't be searched again; you can still take what you already found. The farther you go and the more you search, the stronger the enemies you meet."
+Further searches can draw enemies. An encounter takes you to Pre-battle instead of yielding items. Win to claim loot and keep searching if you have searches left. A loss costs no Vitality but ends your search here. You can still take earlier finds.
+
+More steps and searches can bring tougher opponents."
 }
 related = Array[String](["battle_and_prebattle", "staging_zone", "node_types"])

@@ -24,12 +24,16 @@ title = "包装不下了"
 titles = {
 "en": "Bag's Full"
 }
-text = "{item:bandage}、{item:ration}和一面{item:round_shield}翻出来了，可包已经快满了 —— 放不进包里的东西只能留在{zone:地上}，走了会留在这个点的地上（回来还能拿，撤离不带走）。
+text = "又找到了{item:bandage}、{item:ration}和一面{item:round_shield}。包快满了，挑最有用的带上。留在{zone:地上}的东西可以回来拿，撤离时带不走。
 
-取舍一下：把最有用的放进包里，用不上的就别带了。{item:ration}放在包里，耐力上限加 {item_stat:ration:max_stamina} —— 武器每出一次手都要消耗耐力，出手快的刀最费耐力。再翻一次一定会惊动什么，惊动了就打，打赢了对方身上的东西归你。"
+出手越快，耐力往往耗得越快。吃下{item:ration}，耐力上限加 {item_stat:ration:max_stamina}。
+
+再搜一次准会引来敌人。准备好再动手。"
 texts = {
-"en": "Out come a {item:bandage}, a {item:ration} and a {item:round_shield}, but your bag is nearly full. Whatever doesn't fit has to stay on the {zone:地上}. When you leave, it stays behind at this spot (you can come back for it, but it doesn't leave with you when you extract).
+"en": "You find a {item:bandage}, a {item:ration} and a {item:round_shield}. Your bag is nearly full. Pack what matters. You can return for items on the {zone:地上}, but they won't come with you when you extract.
 
-Choose. Put the most useful things in your bag and leave what you won't use. A {item:ration} in your bag raises max Stamina by {item_stat:ration:max_stamina}. Every weapon strike costs Stamina, and fast blades burn the most. One more search will wake something for sure. If it does, fight. Win, and whatever it carries is yours."
+Fast attacks can drain Stamina quickly. Eat the {item:ration} for {item_stat:ration:max_stamina} extra maximum Stamina.
+
+The next search will draw an enemy. Get ready first."
 }
 options = Array[ExtResource("1_yxexq")]([SubResource("Resource_acvxe")])

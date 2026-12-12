@@ -6,9 +6,9 @@
   },
   "category": "map",
   "order": 4,
-  "text": "免费撤离点上有接应的人。踩上去按「撤离」，确认框里除了撤离还有【托付】：开一块小格子，放进去的东西交给他们，视为已带出 —— 不管这一局最后撤离还是失败，结算时都回仓库，结算屏单独一格画着它们。拖着放或棋盘上双击进格子，没交出去之前格子里双击回棋盘；包放不进去。\n\n关上格子或走开，新放的就交出去了，拿不回来；空格留着，出口还开着就能回来再托一次，一局共用这一块。付费出口不接托付；免费出口过半关门，托付也跟着关。格子的大小由局外规则定，科技能扩格。",
+  "text": "在免费撤离点选择【撤离】，再点【托付】。把要送回仓库的道具拖进格子，或双击棋盘上的道具。包不能托付。交出前，双击格子里的道具还能取回。\n\n{b}关上托付区或离开，就不能取回已交出的道具。{/b} 即使战败，它们也会送回仓库，并在结算时单独列出。\n\n一局共用一块托付区。有空格时，可在仍开放的免费撤离点继续托付。升级【接应队的背囊】能增加空间。收费撤离点不提供托付。",
   "texts": {
-    "en": "Free extraction points have people waiting for you. Step on one and press Extract: besides Extract, the confirm box offers Entrust. It opens a small grid, and whatever you put in is handed to them and counts as carried out: whether you extract or fail this run, it goes to the Warehouse at Results, where it gets its own section. Drag items in or double-click them on the Board; until they are handed over, double-click them in the grid to bring them back. Bags don't fit.\n\nClose the grid or walk away and what you just put in is handed over for good; empty cells stay, so while the exit is open you can come back and entrust more. One grid is shared for the whole run. Paid exits don't take entrusted items, and when the free exit closes halfway through, entrusting closes with it. The grid's size is set by out-of-run rules, and tech can add cells."
+    "en": "At a free exit, select Extract, then Entrust. Drag items into the grid or double-click them on the Board. Bags can't be entrusted. Double-click an item in the grid to take it back before handing it over.\n\n{b}Closing the grid or leaving makes the handover final.{/b} Even if you lose, entrusted items reach your Warehouse and appear separately in Results.\n\nAll free exits share one grid per run. Use any open free exit to fill spare cells. Upgrade Rescue Team's Pack for more room. Paid exits don't accept items."
   },
   "related": [
     "extraction_and_defeat",

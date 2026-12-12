@@ -60,9 +60,9 @@
       "names": {
         "en": "Survey"
       },
-      "text": "到访 {n} 处搜索点",
+      "text": "到访 {n} 处不同的搜索点",
       "texts": {
-        "en": "Visit search points: {n}"
+        "en": "Visit {n} different search spots"
       }
     },
     {
@@ -91,9 +91,9 @@
       "names": {
         "en": "Clear the Way"
       },
-      "text": "打赢 {n} 场普通的仗",
+      "text": "赢得 {n} 场普通战斗",
       "texts": {
-        "en": "Win battles against ordinary enemies: {n}"
+        "en": "Win {n} normal battles"
       }
     }
   ]

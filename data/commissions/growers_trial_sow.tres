@@ -7,9 +7,9 @@
 script = ExtResource("2_dtequ")
 goal = &"nursery_plant"
 where = &"camp"
-text = "在苗圃种下一株"
+text = "在苗圃种下一株作物"
 texts = {
-"en": "Sow a bed in the nursery"
+"en": "Plant a crop in the Nursery"
 }
 
 [resource]

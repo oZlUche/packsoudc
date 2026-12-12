@@ -576,14 +576,14 @@ static func where_text(d: CommissionDef) -> String:
 		var t := UiText.t("commission.where_" + String(s.where))
 		if not parts.has(t):
 			parts.append(t)
-	return "；".join(parts)
+	return ("；" if UiText.lang == "zh" else ". ").join(parts)
 
 
 static func task_text(d: CommissionDef) -> String:
 	var parts: PackedStringArray = []
 	for s in d.stages:
 		parts.append(Names.pick(s.texts, s.text))
-	return "；".join(parts)
+	return ("；" if UiText.lang == "zh" else ". ").join(parts)
 
 
 ## 一张任务卡（钉着这一方颜色的钉子）

@@ -36,9 +36,9 @@ display_name = "进阶六"
 display_names = {
 "en": "Ascension VI"
 }
-description = "进阶五的一切，再加：首领生命上限 +{boss_hp_percent}%，冷却缩短 {boss_speed_percent}%。在进阶五撤离一次后解锁。"
+description = "首领生命上限提高 {boss_hp_percent}%，冷却缩短 {boss_speed_percent}%。在进阶五成功撤离后解锁，保留此前的挑战规则。"
 descriptions = {
-"en": "Everything in Ascension V, and bosses have +{boss_hp_percent}% max HP and act {boss_speed_percent}% sooner. Unlocked by extracting once on Ascension V."
+"en": "Bosses gain {boss_hp_percent}% maximum Health and their cooldowns shorten by {boss_speed_percent}%. Extract on Ascension V to unlock. Earlier challenges still apply."
 }
 challenge = "首领更强"
 challenges = {

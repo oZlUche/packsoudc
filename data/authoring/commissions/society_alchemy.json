@@ -15,9 +15,9 @@
     {
       "goal": "camp_report",
       "where": "camp",
-      "text": "到协会的炼金室，看研究员把一块矿石化成尘",
+      "text": "看协会的研究员如何把矿石炼成尘",
       "texts": {
-        "en": "Visit the Society's alchemy room and watch a researcher turn ore into dust"
+        "en": "Watch a Society researcher turn ore into dust"
       }
     }
   ],

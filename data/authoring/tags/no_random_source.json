@@ -4,9 +4,9 @@
   "display_names": {
     "en": "No random source"
   },
-  "description": "只从合成或打造来：搜索、掉落、商店、集市、敌人、事件都不出；图鉴照列。",
+  "description": "只能通过合成或打造获得。图鉴会收录这类道具。",
   "descriptions": {
-    "en": "Only comes from fusing or forging: never found, dropped, sold, offered at the market, carried by enemies or given by events. Listed in the codex."
+    "en": "Only available through crafting or smithing. These items appear in the Collection."
   },
   "tip": false,
   "category": "internal",

@@ -19,8 +19,8 @@ title = "翻遍了"
 titles = {
 "en": "Picked Clean"
 }
-text = "能翻的地方都翻过了，这里没有别的东西了。"
+text = "里里外外都翻遍了，这里没别的东西了。"
 texts = {
-"en": "You've searched every place you can. There's nothing else here."
+"en": "You've searched every nook and cranny. Nothing left here."
 }
 options = Array[ExtResource("1_ryvpa")]([SubResource("Resource_ra0eq")])

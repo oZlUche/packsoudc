@@ -19,9 +19,9 @@
       "params": {
         "material": "metal"
       },
-      "text": "把三件金属材料交给军需员查验",
+      "text": "交给军需员三件金属材料查验",
       "texts": {
-        "en": "Hand three metal materials to the quartermaster for checking"
+        "en": "Hand in three metal materials for the quartermaster to inspect"
       }
     }
   ],

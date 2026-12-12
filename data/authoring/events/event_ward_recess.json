@@ -4,15 +4,15 @@
   "titles": {
     "en": "The Recess Beneath the Bronze Lamp"
   },
-  "text": "凹龛的铜灯早已熄灭。墙边散着工匠留下的磨料和小工具，底座后还压着几件金属旧物。要搬出后面的东西，得先清开碎石。",
+  "text": "壁龛里的铜灯早就灭了。墙边散着工匠留下的磨料和小工具。灯座后露出几件旧金属器物，想够着它们，得先搬开碎石。",
   "texts": {
-    "en": "The bronze lamp in the recess went out long ago. Abrasives and small tools left by some craftsman lie along the wall, and a few old metal pieces are wedged behind the base. Getting at those means clearing the rubble first."
+    "en": "The bronze lamp in the alcove went out long ago. A craftsman's tools and abrasives lie by the wall. A few old metal objects peek out behind the base. You'll have to clear the rubble to reach them."
   },
   "options": [
     {
       "label": "收起工匠材料（加工材料 ×{give_pool_item_count}）",
       "labels": {
-        "en": "Take the craftsman's supplies (crafting material ×{give_pool_item_count})"
+        "en": "Take supplies (crafting material ×{give_pool_item_count})"
       },
       "outcomes": [
         {
@@ -31,7 +31,7 @@
     {
       "label": "清开底座（倒计时 −{pass_time_actions}，金属旧物 ×{give_pool_item_count}）",
       "labels": {
-        "en": "Clear the base (Countdown −{pass_time_actions}, old metalwork ×{give_pool_item_count})"
+        "en": "Clear debris (Countdown −{pass_time_actions}, old metalwork ×{give_pool_item_count})"
       },
       "outcomes": [
         {

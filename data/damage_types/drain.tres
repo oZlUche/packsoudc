@@ -9,9 +9,9 @@ display_name = "流失"
 display_names = {
 "en": "Drain"
 }
-description = "以生命为代价时失去的生命：无视护甲，不触发受伤时的效果。"
+description = "支付生命代价时直接扣除生命，无视护甲，也不会触发「受伤时」效果。"
 descriptions = {
-"en": "Health paid as a cost: ignores Armor and does not trigger When hit effects."
+"en": "Paying Health as a cost bypasses Armor and doesn't trigger When hit effects."
 }
 armor_absorbable = false
 provokes = false

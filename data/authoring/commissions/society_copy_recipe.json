@@ -10,9 +10,9 @@
     {
       "goal": "smith_forge",
       "where": "camp",
-      "text": "在铁匠铺照选定的配方打造一次",
+      "text": "按选定的配方打造一件道具",
       "texts": {
-        "en": "Forge the chosen recipe once at the smithy."
+        "en": "Craft an item using the selected smithing recipe"
       }
     }
   ],
