@@ -262,7 +262,7 @@ static func floor_text(p_floor: Array[int]) -> String:
 	return UiText.t("log.list_sep").join(parts)
 
 
-## 找几件：候选是不带排除标签、（默认）不是包的道具，按稀有度权重抽；权重随深度与危险上偏。
+## 找几件：候选是不带排除标签、（默认）不是包的道具，先按稀有度权重抽档、再档内抽（474）；权重随深度与危险上偏。
 ## 127：[param p_floor] 是逐件稀有度下限 —— 件数至少是它的长度，第 i 个保底位只在稀有度 ≥ p_floor[i] 的候选里抽
 ## （那一档以上没有就逐级往下放宽；先夹到 rarity_cap），其余照旧全池抽；有保底时打乱顺序再返回
 static func draw_items(
@@ -276,18 +276,14 @@ static func draw_items(
 	var cands := candidates(p_rules, p_items, rarity_cap)
 	if cands.is_empty():
 		return out
-	var weights: Array[float] = []
-	for id in cands:
-		var d := p_items.get_def(id)
-		weights.append(p_rules.rarity_weight(d.rarity, p_depth, danger) * weight_mult(d, p_produce))
+	var weights := item_weights(cands, p_rules, p_items, p_depth, danger, p_produce)
 	# 267 C：材料节点的那一类（过滤后空了就当普通点，别让节点空手）
 	var kind_c: Array[StringName] = []
-	var kind_w: Array[float] = []
 	if not p_only.is_empty():
 		for j in cands.size():
 			if in_kind(p_items.get_def(cands[j]), p_only):
 				kind_c.append(cands[j])
-				kind_w.append(weights[j])
+	var kind_w := item_weights(kind_c, p_rules, p_items, p_depth, danger, p_produce)
 	var n := p_rng.randi_range(p_rules.items_per_search.x, p_rules.items_per_search.y)
 	if not p_floor.is_empty():
 		n = maxi(n, p_floor.size())
@@ -305,6 +301,24 @@ static func draw_items(
 			out.append(_pick(cands, weights, p_rng))
 	if not p_floor.is_empty():
 		out.assign(MapRng.shuffled(out, p_rng))     # 别让玩家从揭示顺序猜哪件是保底
+	return out
+
+
+## 每件的抽取权重（474，作者 12-12 定：先抽档、再档内抽）：那一档的权重（[method SearchRules.rarity_weight]，含深度与危险上偏）
+## 按档内产物加权摊开，档内合计 = 那一档的权重。于是一次单步加权抽取就等于「先抽档、再在档内按产物加权抽件」，
+## 保底抽（只看高于下限的那几档）、材料节点那一类也照样成立
+static func item_weights(ids: Array[StringName], p_rules: SearchRules, p_items: ItemDatabase, p_depth: float, danger: int, p_produce: Dictionary) -> Array[float]:
+	var out: Array[float] = []
+	var tier_sum := {}
+	for id in ids:
+		var d := p_items.get_def(id)
+		var m := weight_mult(d, p_produce)
+		out.append(m)
+		tier_sum[d.rarity] = float(tier_sum.get(d.rarity, 0.0)) + m
+	for j in ids.size():
+		var r := p_items.get_def(ids[j]).rarity
+		var sum := float(tier_sum[r])
+		out[j] = p_rules.rarity_weight(r, p_depth, danger) * out[j] / sum if sum > 0.0 else 0.0
 	return out
 
 

@@ -2424,6 +2424,8 @@ static func _validate_chest_rules(c: ChestRules, report: ImportReport) -> void:
 			report.error("chest.floor_by_rarity[%d]" % i, "下限是稀有度 0～5")
 	if c.elite_random_items.x < 0 or c.elite_random_items.y < c.elite_random_items.x:     # 404
 		report.error("chest.elite_random_items", "精英宝箱随机件数 [min, max] 不能为负、min ≤ max")
+	if c.item_rarity_weights.any(func(w: float) -> bool: return w < 0.0):
+		report.error("chest.item_rarity_weights", "权重不能为负")
 	if c.haul_board.x < 1 or c.haul_board.y < 1:
 		report.error("chest.haul_board", "收获容器至少 1×1")
 

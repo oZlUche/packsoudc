@@ -1290,6 +1290,8 @@ func open_chest(node: MapNode) -> bool:
 	sr.max_searches = 1
 	sr.encounter_curve = [0.0] as Array[float]
 	sr.items_per_search = Vector2i(n, n)
+	if not cr.item_rarity_weights.is_empty():
+		sr.rarity_weights = cr.item_rarity_weights.duplicate()     # 474：宝箱自己的档权重
 	var excl: Array[StringName] = sr.exclude_tags.duplicate()
 	if (cr.elite_include_treasure if elite else cr.include_treasure):
 		excl.erase(&"treasure")
