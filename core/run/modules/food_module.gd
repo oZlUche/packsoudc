@@ -16,6 +16,8 @@ const ID := &"food"
 const TAG := &"food"
 ## 时长随机的幅度（±几步）
 const SPREAD := 1
+## 吃翻倍、药草囊的轴（原来是食物的属性，作者 12-12 改成层数）
+const SCALED_AXES: Array[StringName] = [StatAxes.REGEN_STAMINA, StatAxes.REGEN_HP]
 ## 水果生吃持续几步（±SPREAD）
 const FRUIT_STEPS := 3
 
@@ -145,10 +147,22 @@ func regen_hp() -> Vector2:
 	return out
 
 
-## 一份带的轴层数 {轴: 层}（酒水等；不随翻倍、药草囊变）
+## 一份带的轴层数 {轴: 层}（酒水等不随翻倍、药草囊变）。
+## 作者 12-12 把食物的耐力 / 生命回复改成了轴层数：这两条照旧吃翻倍和药草囊（和原来的属性一样，四舍五入、至少 1 层）
 func axes_of(entry: Dictionary) -> Dictionary:
 	var def := def_of(entry)
-	return def.eat_axes if def != null and not bool(entry.get("fruit", false)) else {}
+	if def == null or bool(entry.get("fruit", false)):
+		return {}
+	var k := float(entry.get("mult", 1.0)) * _double_factor()
+	if is_equal_approx(k, 1.0):
+		return def.eat_axes
+	var out := {}
+	for a in def.eat_axes:
+		var n := int(def.eat_axes[a])
+		if SCALED_AXES.has(StringName(String(a))):
+			n = OrganTraits.layers(n * k)
+		out[a] = n
+	return out
 
 
 ## 自然【食物翻倍】在不在（不在 = 1）

@@ -128,7 +128,22 @@ static func lines(values: Dictionary) -> Array[String]:
 			good.append(one)
 		else:
 			bad.append(one)
-	return good + bad
+	var all: Array[String] = []
+	all.append_array(good)
+	all.append_array(bad)
+	return _merge_axes(all)
+
+
+## 挨着的几条轴共用一个 [开战时]：「[开战时] 【回春】×5【减速】×1」
+static func _merge_axes(items: Array[String]) -> Array[String]:
+	var head := "[%s] " % UiText.t("trig.battle_start")
+	var out: Array[String] = []
+	for one in items:
+		if one.begins_with(head) and not out.is_empty() and out[-1].begins_with(head):
+			out[-1] += one.substr(head.length())
+		else:
+			out.append(one)
+	return out
 
 
 ## 作者 11-27（71）：拆成两列的行 [[名字, 数, 是不是好处]]，好处在前（「下锅」小节用）

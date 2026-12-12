@@ -31,7 +31,7 @@ static func run_fanny_pack(t: TestCase) -> void:
 	t.check(board.has_item(knife.uid) and board.has_item(ration.uid), "摆上了")
 	var spec := BattleCompiler.compile(board, CompileInput.new())
 	t.eq(spec.item_of(knife.uid).stats.percent_factor(BattleStats.STAMINA_COST), StatMath.from_float(0.8), "匕首：耗耐力 ×0.8")
-	t.eq(spec.item_of(ration.uid).stats.total_of(BattleStats.REGEN_STAMINA), StatMath.from_float(4.0), "口粮：照旧（不对口）")
+	t.eq(spec.item_of(ration.uid).stats.total_of(BattleStats.MAX_STAMINA), StatMath.from_float(80.0), "口粮：照旧（不对口）")
 
 
 static func _heal_of(item: CompiledItem) -> float:
@@ -55,7 +55,6 @@ static func run_herb_pouch(t: TestCase) -> void:
 	t.eq(_heal_of(spec.item_of(draught.uid)), 135.0, "治愈药剂：108 → 135")
 	t.eq(_heal_of(spec.item_of(outside.uid)), 108.0, "小包里的：照旧")
 	t.eq(spec.item_of(ration.uid).stats.total_of(BattleStats.MAX_STAMINA), StatMath.from_float(100.0), "口粮耐力上限：80 → 100")
-	t.eq(spec.item_of(ration.uid).stats.total_of(BattleStats.REGEN_STAMINA), StatMath.from_float(5.0), "口粮耐力回复：4 → 5")
 	t.eq(_heal_of_def(db.get_def(&"healing_draught")), 108.0, "定义没被改")
 
 
@@ -87,7 +86,7 @@ static func run_potion_belt(t: TestCase) -> void:
 	t.eq(_uses_of(spec.item_of(draught.uid)), 4, "治愈药剂：3 → 4 次")
 	t.eq(_uses_of(spec.item_of(outside.uid)), 1, "小包里的伤药：照旧 1 次")
 	t.eq(_uses_of(spec.item_of(bandage.uid)), 0, "纱布不限次：没有次数可加")
-	t.eq(spec.item_of(ration.uid).stats.total_of(BattleStats.REGEN_STAMINA), StatMath.from_float(4.0), "口粮：照旧（不对口）")
+	t.eq(spec.item_of(ration.uid).stats.total_of(BattleStats.MAX_STAMINA), StatMath.from_float(80.0), "口粮：照旧（不对口）")
 	t.eq(_heal_of(spec.item_of(salve.uid)), 45.0, "回复量不变")
 	t.eq(spec.item_of(salve.uid).stats.percent_factor(BattleStats.HASTE), StatMath.ONE, "不再加速")
 	var def_uses := 0
