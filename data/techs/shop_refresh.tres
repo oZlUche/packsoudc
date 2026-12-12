@@ -22,9 +22,9 @@ display_names = {
 requires = Array[StringName]([&"bargain"])
 column = 1
 lift = 1
-description = "每家局内商店可以付钱让商人换一批货，一家一次。"
+description = "每家商店都可以付费换一次货。"
 descriptions = {
-"en": "Pay a shop to restock its goods, once per shop."
+"en": "Pay to restock each shop once per run."
 }
 tree = &"mechanism"
 effect = SubResource("Resource_2ba6p")

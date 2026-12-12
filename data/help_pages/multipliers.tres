@@ -11,20 +11,20 @@ display_names = {
 }
 category = &"combat"
 order = 6
-text = "每件道具的属性终值这样算：基础值乘上（一加所有乘算之和），再加上所有加算之和。只有一个乘区：不管加成来自包体、邻接、信仰还是 buff，所有乘算先相加，再乘一次；加算在乘完之后相加，不受任何百分比放大影响。
+text = "每项道具属性只有一个乘区。包、邻接、信仰和状态提供的百分比加成先相加，再用基础值乘以（一加加成之和）。若倍率低于零，按零算。最后加上固定值。
 
-所以两份同样的乘算合起来是加成翻倍，而不是彼此连乘；加算前期强，后期随乘算堆叠自然贬值。乘算之和低于负一（把倍率压到零以下）时按零算，终值只剩加算部分。单位级的标准轴是公式之外的最后一步，乘在道具级终值之上。中途不取整，只在落到生命或显示时才取整。
+固定加成不受这些百分比影响。角色身上的属性倍率在道具属性算完后生效。中间步骤保留精度，到扣除生命或显示数值时才取整。
 
-伤害类型还各有一条单位级乘区：物理【锋锐】、火焰【炽烈】、冰霜【凛冽】、雷电【雷鸣】、毒素【烈毒】（负面依次是卷刃、熄火、回暖、绝缘、稀释），一次伤害只受自己类型的那一条影响。持续伤害按受到伤害一方的对手的乘区算；流血是真实伤害，不受乘区影响。
+伤害类型还各有一条单位级乘区：物理【锋锐】、火焰【炽烈】、冰霜【凛冽】、雷电【雷鸣】、毒素【烈毒】（负面依次是卷刃、熄火、回暖、绝缘、稀释），一次伤害只受自己类型的那一条影响。持续伤害使用受伤者对手的乘区；流血是真实伤害，不受乘区影响。
 
-【元素之躯】是受到伤害一方的乘区：另外两种元素的伤害再放大一次，排在易伤和剧毒之后，和它们相乘而不是相加。"
+有【元素之躯】时，受到另外两种元素的伤害会加重。先算易伤和剧毒，再乘以元素之躯的倍率。"
 texts = {
-"en": "An item's final stat value is calculated like this: the base value times (one plus the sum of all multipliers), plus the sum of all flat bonuses. There is only one multiplier bucket: whether a bonus comes from bags, adjacency, Faith or buffs, all multipliers are added together and applied once; flat bonuses are added after the multiplication and are not boosted by any percentage.
+"en": "Each item stat has a single multiplier. Add percentage bonuses from bags, adjacency, faith and statuses. Multiply the base stat by one plus that sum, with a minimum multiplier of zero. Then add flat bonuses.
 
-So two identical multipliers together double the bonus instead of compounding; flat bonuses are strong early and naturally lose value later as multipliers stack up. If the multipliers sum to less than minus one (pushing the multiplier below zero), the multiplied part counts as zero and the final value is just the flat bonuses. Unit-level standard axes are a final step outside the formula, multiplied on top of the item-level final value. Nothing is rounded along the way; values are rounded only when they land on Health or are displayed.
+These percentages don't affect flat bonuses. Character multipliers apply to the resulting item stat. Rounding happens only when applying Health changes or displaying values.
 
 Each damage type also has its own unit-level multiplier: Physical Honed, Fire Blaze, Ice Bitter Cold, Lightning Thunder, Poison Venom (the negatives are Dulled, Doused, Thaw, Grounded and Diluted). A hit only uses the one for its own type. Damage over time uses the multiplier of the victim's opponent; Bleed is true damage and takes no multiplier.
 
-Elemental Body is a multiplier on the side being hit: damage from the other two elements is amplified once more, after Vulnerable and Virulent and multiplied with them rather than added."
+With Elemental Body, you take extra damage from the other two elements. Apply the Elemental Body multiplier after Vulnerable and Virulent."
 }
 related = Array[String](["haste", "buffs_and_stacks", "direct_damage_and_block"])

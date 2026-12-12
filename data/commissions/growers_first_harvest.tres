@@ -7,9 +7,9 @@
 script = ExtResource("2_iyipx")
 goal = &"nursery_harvest"
 where = &"camp"
-text = "从苗圃收一次"
+text = "在苗圃收获一次作物"
 texts = {
-"en": "Harvest a bed in the nursery"
+"en": "Harvest a crop in the Nursery"
 }
 
 [resource]

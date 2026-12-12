@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Bulwark"
   },
-  "description": "偏防御：一件皮甲和一块磨刀石，挨得住打",
+  "description": "皮甲能吸收伤害，另带一块磨刀石和一份伤药。",
   "descriptions": {
-    "en": "Defense: leather armor and a whetstone. Takes hits well."
+    "en": "Leather armor absorbs damage. You also start with a whetstone and a salve."
   },
   "preset": true,
   "items": [

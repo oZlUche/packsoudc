@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Assault"
   },
-  "description": "伤害高：长剑重击、剁刀放血、匕首补刀，一瓶伤药。甲薄，打得快就赢",
+  "description": "长剑、剁刀和匕首适合速战速决。只有一份伤药，没有护甲。",
   "descriptions": {
-    "en": "High damage: longsword, cleaver and knife, one salve. Thin armor: win fast."
+    "en": "Strike fast with a longsword, cleaver and knife. You have one salve and no armor."
   },
   "preset": true,
   "items": [

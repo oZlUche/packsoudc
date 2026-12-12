@@ -11,12 +11,16 @@ display_names = {
 }
 category = &"bag"
 order = 4
-text = "拿起一件道具，能和它合成的道具身上会标一枚小锤。拖到其中一件上松手，先看一眼要用掉哪两件、合出什么（没合成过也没见过的成品是问号），按「合成」才合：两件消失，成品落在被压的那件的位置，放不下自动找位。取消就放回原处。棋盘和{zone:地上}的都能合。
+text = "拿起道具，小锤会标出能与它合成的道具。把两件拖到一起，先看要消耗的材料和产物。没见过也没合成过的产物显示为问号。
 
-锁着的、随身之物不会被合掉。合成只在一局里发生。"
+点【合成】会消耗两件材料。成品优先放在下方道具原来的位置，放不下时自动找空位。取消则放回原处。
+
+只有出征时才能合成。棋盘和{zone:地上}的道具都能用，但锁定的道具和随身之物不会被消耗。"
 texts = {
-"en": "Pick up an item and every item it can combine with is marked with a small hammer. Drop it on one of them to see which two items will be used and what they make (a result you have never made or seen shows as a question mark), then press Fuse. Both items disappear and the result lands where the item underneath was; if it doesn't fit, it finds a spot automatically. Cancel puts it back. Items on the board and on the {zone:地上} both count.
+"en": "Pick up an item and look for the small hammer marking a match. Drag one onto the other to preview the ingredients and result. A question mark hides a result you've never seen or made.
 
-Locked and pinned items are never used up. Crafting only happens during a run."
+Select Fuse to consume both items. The result takes the lower item's place if it fits. Otherwise it moves to a free spot. Cancel to put the item back.
+
+Crafting is only available during a run. Items on the Board and the {zone:地上} can be used. Locked and pinned items are protected."
 }
 see_items = Array[StringName]([&"knife", &"poison_vial", &"poisoned_knife", &"salted_meat", &"bandage_roll"])

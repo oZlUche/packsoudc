@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Ascension V"
   },
-  "description": "进阶四的一切，再加：休息点减半，只剩一个会在半途关闭的撤离点。在进阶四撤离一次后解锁。",
+  "description": "休息点减半，不再有付费撤离点。留意免费撤离点的关闭时间。在进阶四成功撤离后解锁，保留此前的挑战规则。",
   "descriptions": {
-    "en": "Everything in Ascension IV, and half the rest spots are gone; only one exit remains, and it closes partway through. Unlocked by extracting once on Ascension IV."
+    "en": "Rest spots are halved and paid exits disappear. Watch the closing time of the free exit. Extract on Ascension IV to unlock. Earlier challenges still apply."
   },
   "challenge": "撤离更难",
   "challenges": {

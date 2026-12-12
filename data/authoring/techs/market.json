@@ -8,9 +8,9 @@
     "bargain"
   ],
   "column": 1,
-  "description": "集市进更好的货：固定摊位进绿色、蓝色货，散货摊货位更多。",
+  "description": "让固定摊位进绿、蓝品质的货，并增加散货摊的货位。",
   "descriptions": {
-    "en": "The market stocks finer goods: fixed stalls carry green and blue wares, and the Bazaar gets more slots."
+    "en": "Unlock green and blue goods at regular stalls and more slots at the Bazaar."
   },
   "tree": "mechanism",
   "effect": {

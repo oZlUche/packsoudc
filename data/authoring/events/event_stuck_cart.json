@@ -4,9 +4,9 @@
   "titles": {
     "en": "The Stuck Cart"
   },
-  "text": "货车斜陷在碎石里，车主正收拢散落的货物。“帮我抬起轮轴，金属货里分你一件。”他指向车底卡住的货箱，路旁另堆着已经顾不上收的绳布杂物。",
+  "text": "货车歪在碎石堆里，车主正弯腰捡拾散落的货物。\n\n「搭把手，帮我把轮轴抬起来。底下那箱金属货，分你一件。」\n\n他指了指车底。路旁还散着些绳子和布料，他一时顾不上收。",
   "texts": {
-    "en": "A cart lies tilted in the rubble while its owner gathers the spilled load. \"Help me lift the axle and you can have one piece of the metal goods.\" He points at the crate wedged under the cart. Rope and cloth scraps he hasn't bothered with lie piled by the road."
+    "en": "A cart lists in the rubble. Its owner stoops to gather the scattered goods.\n\n“Give me a hand lifting the axle. You can have a piece of metal from the crate underneath.”\n\nHe points under the cart. There's rope and cloth by the road that he hasn't had time to gather."
   },
   "options": [
     {
@@ -39,7 +39,7 @@
     {
       "label": "收拢路旁杂物（轻便材料 ×{give_pool_item_count}）",
       "labels": {
-        "en": "Gather the roadside scraps (light material ×{give_pool_item_count})"
+        "en": "Gather scraps (light material ×{give_pool_item_count})"
       },
       "outcomes": [
         {

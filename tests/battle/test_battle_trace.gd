@@ -252,7 +252,7 @@ static func run_replay_log_tool(t: TestCase) -> void:
 
 
 static func frame_replay_browser(t: TestCase, root: Window) -> void:
-	t.begin("117 · 开发工具的「战斗回放」：列出存档（新的在上），点一场交给 BattleView 从头播、双方名字与棋盘接上，跳过后游标在末尾；启动选择器里有入口")
+	t.begin("117 · 开发工具的「战斗播放」：列出存档（新的在上），点一场交给 BattleView 从头播、双方名字与棋盘接上，跳过后游标在末尾；启动选择器里有入口")
 	_cleanup()
 	var db := _items()
 	var pair := _pair(db)
@@ -282,6 +282,6 @@ static func frame_replay_browser(t: TestCase, root: Window) -> void:
 	for e in load("res://ui/launcher.gd").ENTRIES:
 		if String(e["scene"]) == BROWSER:
 			has_entry = true
-	t.check(has_entry, "启动选择器里有「战斗回放」")
+	t.check(has_entry, "启动选择器里有「战斗播放」")
 	browser.queue_free()
 	_cleanup()

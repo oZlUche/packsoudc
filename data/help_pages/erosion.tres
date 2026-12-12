@@ -11,12 +11,16 @@ display_names = {
 }
 category = &"map"
 order = 7
-text = "侵蚀是进阶难度才有的机制：从某一步起，地图从最外一圈开始逐层向内被侵蚀，每隔一段再进一层。推进前几步会预警，快被侵蚀的那一圈闪红环，地图上写着下一档还有几步。
+text = "部分进阶难度下，侵蚀会从地图最外圈逐层向内推进。地图显示距离下次推进还有几步，即将被侵蚀的区域会闪红光。
 
-被侵蚀的点永远能走，只是有代价：走进去失去体力，越深失去越多；进阶九起，走进侵蚀得深的点还会随机侵蚀一件随身道具，侵蚀满了永久损毁；正常撤离后，未损毁道具的侵蚀清零。最内一圈也被侵蚀后进入终局，更重的效果从此生效。出口在外面、宝藏在里面、外面正在烂掉，每一步都在问值不值得再深入。"
+仍能进入受侵蚀的地点，但会损失体力。侵蚀越深，代价越高。最内圈也受到侵蚀后，惩罚会加重。
+
+从进阶九起，进入侵蚀较深的地点还可能随机侵蚀一件随身道具。侵蚀满时道具永久损毁。正常撤离后，幸存道具的侵蚀清零。"
 texts = {
-"en": "Erosion appears only at higher difficulties. From a certain step onward, the map is eroded from the outermost ring inward, one ring at a time, advancing another ring after each interval. A warning comes a few steps before each advance: the ring about to be eroded flashes red, and the map shows how many steps remain until the next stage.
+"en": "On certain Ascension tiers, Erosion spreads inward from the outer ring. The map shows how many steps remain before it advances. Threatened areas flash red.
 
-Eroded spots can always be entered, but at a cost: stepping into one costs Vitality, and the deeper the Erosion, the more it costs. From Ascension IX, stepping into deeply eroded spots also erodes a random carried item; a fully eroded item is destroyed for good, and extracting normally clears erosion on surviving items. Once the innermost ring is eroded as well, the endgame begins and heavier effects apply from then on. The exits are on the outside, the treasure is on the inside, and the outside is rotting away: every step asks whether going deeper is worth it."
+You can enter eroded locations at the cost of Vitality. Deeper Erosion costs more. Penalties worsen once it reaches the innermost ring.
+
+From Ascension IX onward, entering a heavily eroded location can also erode a random item you carry. Fully eroded items are destroyed permanently. A normal extraction clears Erosion from surviving items."
 }
 related = Array[String](["vitality", "countdown_and_closing", "extraction_and_defeat"])

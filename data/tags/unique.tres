@@ -9,9 +9,9 @@ display_name = "独一"
 display_names = {
 "en": "Unique"
 }
-description = "全局只存在一件：仓库、本局任一处有了，就不会再出；不可出售。"
+description = "仓库或本局中已有一件时，不会再出现第二件。不能出售。"
 descriptions = {
-"en": "Only one can exist: if it is in the warehouse or anywhere in this run, no other appears. Cannot be sold."
+"en": "No duplicates appear while one exists in your Warehouse or anywhere in the current run. Cannot be sold."
 }
 tip = false
 category = "internal"

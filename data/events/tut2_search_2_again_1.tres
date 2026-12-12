@@ -24,11 +24,11 @@ title = "{item:poison_vial}"
 titles = {
 "en": "{item:poison_vial}"
 }
-text = "一个{item:poison_vial}。上一张合过一次：拖到{item:knife}上、确认就是{item:poisoned_knife}，毒不看护甲。
+text = "还记得这瓶{item:poison_vial}吗？把它拖到{item:knife}上，确认合成{item:poisoned_knife}。毒能穿透护甲。
 
 再搜一次。"
 texts = {
-"en": "A {item:poison_vial}. You crafted with one last time: drag it onto the {item:knife}, confirm, and you get a {item:poisoned_knife}. Poison ignores Armor.
+"en": "Remember the {item:poison_vial}? Drag it onto your {item:knife} and confirm to make a {item:poisoned_knife}. Poison bypasses Armor.
 
 Search again."
 }

@@ -24,11 +24,11 @@ title = "{item:tower_shield}"
 titles = {
 "en": "{item:tower_shield}"
 }
-text = "翻出一面{item:tower_shield}：每挨一下固定减 {item_stat:tower_shield:block} 点伤害。对付出手快、每次攻击轻的对手，几乎伤不到你；对付一锤子 {item_stat:warhammer:damage} 点的，减那 {item_stat:tower_shield:block} 点等于没减。
+text = "这面{item:tower_shield}能格挡每次物理攻击的 {item_stat:tower_shield:block} 点伤害。对方出手越快，盾就越管用。可要是迎面一锤砸来 {item_stat:warhammer:damage} 点伤害，挡掉 {item_stat:tower_shield:block} 点就不太够了。
 
 再搜一次。"
 texts = {
-"en": "You dig up a {item:tower_shield}: every hit you take is cut by a flat {item_stat:tower_shield:block}. Against a fast enemy with light hits, it barely hurts you. Against one that lands {item_stat:warhammer:damage} a swing, taking {item_stat:tower_shield:block} off is as good as nothing.
+"en": "This {item:tower_shield} blocks {item_stat:tower_shield:block} damage from each physical attack. It's good against a flurry of light blows. Against a hammer that hits for {item_stat:warhammer:damage}, blocking {item_stat:tower_shield:block} won't do much.
 
 Search again."
 }

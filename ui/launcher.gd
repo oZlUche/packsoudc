@@ -1,6 +1,6 @@
 ## 启动选择器 —— 开发期的入口。
 ##
-## 有好几个能单独跑的场景（战斗回放、编辑器），命令行还得记住路径。这里列出来，点一下就行。
+## 有好几个能单独跑的场景（战斗播放、编辑器），命令行还得记住路径。这里列出来，点一下就行。
 ## M6 之后项目的主场景是正式游戏（`ui/game/game.tscn`），这里退化成调试入口：
 ## 从主菜单的「开发工具」进来，F1 回去。
 ##
@@ -19,7 +19,7 @@ const ENTRIES := [
 	},
 	{
 		"scene": "res://ui/battle/replay_browser.tscn",
-		"title": "战斗回放",
+		"title_key": "battle.playback",
 		"desc": "117：翻最近打过的战斗（user://battle_logs，设置里「战斗日志」开着时每场都存），照真打时一样重演；旁边能打开这场的逐条内部日志",
 		"keys": "左边挑一场　播放 / 倍速 / 拖动　游戏里没有这个入口",
 	},
@@ -131,7 +131,7 @@ func _card(entry: Dictionary) -> Control:
 	panel.add_child(box)
 
 	var go := Button.new()
-	go.text = entry["title"]
+	go.text = UiText.t(entry["title_key"]) if entry.has("title_key") else entry["title"]
 	go.add_theme_font_size_override("font_size", 16)
 	var scene: String = entry["scene"]
 	go.pressed.connect(func(): _open(scene))

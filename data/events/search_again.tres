@@ -35,8 +35,8 @@ title = "翻过一遍"
 titles = {
 "en": "Searched Once"
 }
-text = "翻出来的东西已经拿了。还可以再翻一遍，但翻得越久，越可能惊动附近的人。"
+text = "搜出来的东西已经收好了。还可以再翻翻，只是动静越大，越容易招来人。"
 texts = {
-"en": "You've taken what turned up. You can search again, but the longer you dig, the likelier you are to wake someone nearby."
+"en": "You've gathered your finds. You can keep looking, but the longer you search, the more likely someone is to hear you."
 }
 options = Array[ExtResource("1_scupj")]([SubResource("Resource_lpdtw"), SubResource("Resource_byoaf")])

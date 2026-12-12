@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Food"
   },
-  "description": "吃的。",
+  "description": "吃下才生效。每走一步，饱腹度减一，降到零时效果结束。多份食物各自计时。",
   "descriptions": {
-    "en": "Something to eat."
+    "en": "Eat food to gain its effects. Each step costs one Satiety. Each serving wears off when its own Satiety reaches zero."
   },
   "tip": false,
   "category": "kind"

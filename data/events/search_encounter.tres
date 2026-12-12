@@ -36,8 +36,8 @@ title = "有人来了"
 titles = {
 "en": "Someone's Coming"
 }
-text = "翻动的声响惊动了附近的人。什么都没来得及拿，对方已经到了跟前。"
+text = "翻东西的声响惊动了附近的人。你还没来得及拿东西，对方已经到了跟前。"
 texts = {
-"en": "The noise woke someone nearby. Before you could grab anything, they were on you."
+"en": "Someone heard you rummaging. Before you can grab a thing, they're upon you."
 }
 options = Array[ExtResource("1_saroh")]([SubResource("Resource_mop00"), SubResource("Resource_jejf3")])

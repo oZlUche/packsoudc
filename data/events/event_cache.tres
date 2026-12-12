@@ -49,8 +49,8 @@ title = "上锁的箱子"
 titles = {
 "en": "A Locked Chest"
 }
-text = "角落里有一只上了锁的铁箱。锁已经锈死了，钥匙是找不到的，只能使劲撬。"
+text = "角落里放着一只铁箱，锁眼里全是红锈。就算找着钥匙也拧不动了。想开箱，得费点力气。"
 texts = {
-"en": "An iron chest sits locked in the corner. The lock has rusted solid and there's no key to be found; the only way in is to force it."
+"en": "An iron chest sits in the corner. Rust has swallowed the keyhole. Even with the key, you'd have to pry it open."
 }
 options = Array[ExtResource("1_35w1q")]([SubResource("Resource_safsw"), SubResource("Resource_ukd1x")])

@@ -32,7 +32,7 @@ script = ExtResource("7_rfe3y")
 script = ExtResource("1_n1tug")
 label = "坐下处理伤处（倒计时 −{pass_time_actions}，体力 +{restore_vitality_amount}）"
 labels = {
-"en": "Sit and get treated (Countdown −{pass_time_actions}, Vitality +{restore_vitality_amount})"
+"en": "Get treated (Countdown −{pass_time_actions}, Vitality +{restore_vitality_amount})"
 }
 requires = Array[ExtResource("6_i2jei")]([SubResource("Resource_x4coy")])
 outcomes = Array[ExtResource("2_30ml4")]([SubResource("Resource_eaupi"), SubResource("Resource_hruvq"), SubResource("Resource_u4jib")])
@@ -62,7 +62,7 @@ amount = 15
 script = ExtResource("1_n1tug")
 label = "付钱快速处理（{change_money_amount|abs}，体力 +{restore_vitality_amount}）"
 labels = {
-"en": "Pay for a quick dressing ({change_money_amount|abs}, Vitality +{restore_vitality_amount})"
+"en": "Pay for treatment ({change_money_amount|abs}, Vitality +{restore_vitality_amount})"
 }
 requires = Array[ExtResource("6_i2jei")]([SubResource("Resource_o452j"), SubResource("Resource_m2dvl")])
 outcomes = Array[ExtResource("2_30ml4")]([SubResource("Resource_m6ytd"), SubResource("Resource_2s0yq"), SubResource("Resource_yq0uy")])
@@ -81,8 +81,12 @@ title = "倒墙后的担架"
 titles = {
 "en": "Stretchers Behind the Fallen Wall"
 }
-text = "两名随军医工把担架架在倒墙后。水壶在小炉上冒着热气，绷带按干净和用过分成两堆。“坐下就慢慢处理；若赶时间，我们还有一份现成的。”"
+text = "倒墙后，两个随军医工架起了担架。炉上的水壶嘶嘶冒着热气，用过的绷带另堆在一旁。
+
+「坐吧，慢慢给你收拾。赶时间？还有一份现成的，得收点钱。」"
 texts = {
-"en": "Two Legion orderlies have set their stretchers up behind a fallen wall. A kettle steams on a small stove; the bandages are sorted into clean and used. \"Sit down and we'll do it properly. If you're in a hurry, we have one dressing ready.\""
+"en": "Two army medics have set up a stretcher behind a fallen wall. A kettle hisses on the stove. Used bandages lie in a separate pile.
+
+“Sit down. We'll take care of you. In a hurry? We've got one dressing ready, if you've got the coin.”"
 }
 options = Array[ExtResource("1_n1tug")]([SubResource("Resource_kcooo"), SubResource("Resource_mouje"), SubResource("Resource_5tw1s")])

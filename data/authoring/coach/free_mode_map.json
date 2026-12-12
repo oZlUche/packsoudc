@@ -1,8 +1,8 @@
 {
   "id": "free_mode_map",
   "steps": [
-    {"target": "countdown", "text": "这是日晷，就是倒计时：每走一步走一格，走完这一趟就算失败。停上去看还剩几步、最近的免费出口几步后关。", "texts": {"en": "This is the sundial, your Countdown. Every step moves it one notch; when it runs out, the run has failed. Hover over it to see how many steps are left and when the nearest free exit closes."}},
-    {"target": "bag_end", "text": "这一趟开始算负重。棋盘上的东西压过你的上限就吃力：出手慢、耐力回得慢。背包窗底下的负重签一直写着当前 / 上限。", "texts": {"en": "From this run on, Load counts. If what's on the Board weighs more than your limit, you struggle: slower attacks, slower Stamina recovery. The Load seal under the pack window always shows current / limit."}},
-    {"target": "belt", "text": "腰带：随身技能放这儿，双击用一个。商店里买得到。", "texts": {"en": "The Belt: your carried skills go here. Double-click one to use it. You can buy more in shops."}}
+    {"target": "countdown", "text": "日晷显示倒计时。每走一步都会消耗时间，归零就会战败。停在日晷上，看看还剩几步、离出生点最近的免费撤离点何时关闭。", "texts": {"en": "The sundial tracks your Countdown. Every step costs time. Reach zero and you lose. Hover here to check steps left and when the free exit nearest your starting point closes."}},
+    {"target": "bag_end", "text": "从这一趟起，负重会影响战斗。进入吃力状态后，出手和耐力回复都会变慢。背包下方的火漆签显示当前负重和上限。", "texts": {"en": "Load now matters. Becoming Burdened slows attacks and Stamina recovery. The seal below your Pack shows your current Load and limit."}},
+    {"target": "belt", "text": "随身技能放在腰带上，双击即可使用。商店里还能买到更多。", "texts": {"en": "Double-click a skill on your Belt to use it. Shops sell more skills."}}
   ]
 }

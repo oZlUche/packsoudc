@@ -6,9 +6,9 @@
   },
   "category": "combat",
   "order": 5,
-  "text": "急速是出手快慢的倍率，基准是一倍：冷却的实际时长等于周期除以急速，急速越高冷却越短；冷却有下限，快到一定程度不再变快。它是一条属性，所以包体、邻接、信仰加成、急速药都能改它，这些加成和其它属性一样：乘算先相加再乘一次，加算在最后加上。\n\n冷却是快照语义：出手那一刻按当时的速率算死下一次时刻，之后不再重算，所以战斗中新来的急速只影响再下一次出手，正在走的这一轮不变快。作用于角色本身的加速与减速走标准轴，层数相抵之后再乘到急速的终值上。",
+  "text": "急速越高，冷却越短。实际冷却时间等于基础周期除以急速，最低不能短于冷却下限。\n\n每轮冷却开始时就确定了时长。途中获得急速，要从下一轮冷却才开始受益。\n\n包、相邻道具、信仰和药剂都能影响急速。先合计乘算加成，乘上基础值后再加固定值。角色的加速与减速层数相抵后，再作用于急速。",
   "texts": {
-    "en": "Haste is a multiplier on attack speed, with a base of one: the actual length of a Cooldown is the cycle divided by Haste, so the higher your Haste, the shorter your Cooldowns. Cooldowns have a floor; past a certain speed they get no faster. Haste is a stat, so bags, adjacency, Faith bonuses and haste potions can all change it, and those bonuses work like any other stat's: multipliers are added together and applied once, and flat bonuses are added at the end.\n\nCooldowns are snapshots: the moment an item attacks, the time of its next attack is locked in at the current rate and never recalculated. Haste gained mid-battle therefore affects only the attack after next; the cycle already running doesn't speed up. Haste and Slow on the character itself follow the standard axis: stacks cancel each other out first, then the result multiplies the final Haste value."
+    "en": "Higher Haste shortens cooldowns. Divide the base interval by Haste to find the cooldown, subject to a minimum duration.\n\nEach cooldown keeps the duration it started with. Haste gained partway through applies to the next cooldown.\n\nBags, adjacent items, faith and potions can modify Haste. Add percentage bonuses together, apply them to the base, then add flat bonuses. Opposing speed bonuses and penalties cancel stack for stack before modifying the result."
   },
   "related": [
     "stamina_and_cooldown",

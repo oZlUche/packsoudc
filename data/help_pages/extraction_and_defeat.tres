@@ -10,12 +10,16 @@ display_names = {
 "en": "Extraction and Defeat"
 }
 order = 4
-text = "中途撤离点在地图中段，核心打赢了也算撤离。踩上撤离点先过一段对话，选项里撤；有些撤离点收费，付不起撤不了；倒计时过半时离出生点最近的免费撤离点会关闭，地图上提前标着倒计时剩几时关闭。撤离带走的是棋盘上的全部，含包；{zone:地上}的不算。
+text = "在撤离点选择撤离，或打赢核心战斗，即可带走棋盘上的所有道具和包。留在{zone:地上}的东西带不走。
 
-失败有三种：体力归零、核心那一场打输、倒计时归零。失败什么都带不出去，钱也没了，只有托付出去的东西照样回仓库。从仓库带进来的东西，撤了就回来，死了就是真没了，这就是这个循环。"
+收费撤离点需要付钱。倒计时过半时，离出生点最近的免费撤离点会关闭。出发前看好地图上标明的关闭时间。
+
+体力耗尽、输掉核心战斗或倒计时归零，都会导致战败。已托付的道具仍会送回仓库。其余随身物品会丢失，包括从仓库带进来的装备。通常也会失去剩余金币，科技【行囊】能保住其中一部分。"
 texts = {
-"en": "Midway extraction points sit in the middle of the map, and winning at the Core also counts as extracting. Stepping onto an extraction point opens a short dialogue; choose the option to Extract. Some extraction points charge a fee, and if you can't pay, you can't leave. Once the Countdown is past the halfway mark, the free extraction point closest to the starting point closes; the map marks in advance how much Countdown will be left when it closes. Extracting takes everything on the Board with you, Bags included; items on the {zone:地上} don't count.
+"en": "Choose Extract at an extraction point or win at the Core to bring home everything on your Board, including bags. Items on the {zone:地上} stay behind.
 
-There are three ways to lose: your Vitality hits zero, you lose the battle at the Core, or the Countdown runs out. On a defeat you bring nothing out and your coins are gone too; only what you entrusted still makes it back to the Warehouse. Whatever you brought in from the Warehouse comes back if you extract and is truly lost if you die. That is the loop."
+Paid exits charge a fee. Halfway through the Countdown, the free exit nearest your starting point closes. Check its closing time on the map before planning your route.
+
+You lose the run if you run out of Vitality, lose at the Core or let the Countdown reach zero. Entrusted items still reach your Warehouse. You lose everything else you carried, including gear from the Warehouse. You normally lose all remaining coins, but the Travel Pack tech saves a share."
 }
 related = Array[String](["vitality", "safe_box", "countdown_and_closing", "settlement_and_warehouse"])

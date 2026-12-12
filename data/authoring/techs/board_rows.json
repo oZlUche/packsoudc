@@ -7,9 +7,9 @@
   "requires": [
     "safe_box"
   ],
-  "description": "背架加高：角色的背包每级多一行，加在最下面；背包越宽，一行多出的格子越多。",
+  "description": "每级在棋盘底部增加一行。棋盘越宽，新增的格子越多。",
   "descriptions": {
-    "en": "A taller pack frame: each level adds a row to your character's pack, at the bottom; the wider the pack, the more cells a row adds."
+    "en": "Each level adds a row to the bottom of your Board. Wider boards gain more cells."
   },
   "effect": {
     "type": "tech_board_size",

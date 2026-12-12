@@ -12,7 +12,7 @@ display_names = {
 inputs = Array[StringName]([&"salted_meat", &"beeswax"])
 output = &"field_rations"
 adjacent = true
-note = "蜂蜡块拖到腌肉干上：封成军粮。"
+note = "把蜂蜡块拖到腌肉干上。"
 notes = {
-"en": "Drop the Beeswax onto the Salted Meat: it seals into Field Rations."
+"en": "Drag Beeswax onto Salted Meat."
 }

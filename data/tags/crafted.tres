@@ -9,8 +9,8 @@ display_name = "工艺"
 display_names = {
 "en": "Crafted"
 }
-description = "人手做出来的东西：陶、布、器具、锭。技巧之神看重它。"
+description = "由人制成的陶器、布料、器具和金属锭等。技巧之神偏爱这类道具。"
 descriptions = {
-"en": "Made by hand: pottery, cloth, tools, ingots. Favoured by the god of skill."
+"en": "Handmade goods such as pottery, cloth, tools and ingots. Favored by the God of Skill."
 }
 category = "source"

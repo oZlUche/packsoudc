@@ -9,12 +9,16 @@ display_name = "地图与走步"
 display_names = {
 "en": "Map and Steps"
 }
-text = "地图是一张点和路组成的图。每次只能走到相邻的一个点，路是双向的，走回头路没有限制；走一条路计它写着的步数，通常是一步。走过的点可以再经过、再停留，但那里的事不会再发生第二次。点一个不相邻的点，会沿走过的点一步一步走过去（终点可以是没去过的点），每一步照常计步，路上有事就停下；途中再点一下也停。
+text = "点击相邻地点即可前进。每条路都标着步数，可以原路返回。再次经过已用完的地点不会重复触发事件。
 
-地图屏按住左键或中键拖动地图、滚轮缩放，按 {key:B} 开背包，鼠标停在点上能看浮窗。踩上一个没用过的点，它的事立刻发生：战斗先进战前准备，搜索与商店开会话，事件给选项。有倒计时的图按走过的步数扣倒计时，猎手与侵蚀也按步推进。"
+点击远处的地点，可沿已走过的地点自动前进，终点可以是新地点。途中遇事会停下，再点一下也能停。每一步照常消耗倒计时，猎手和侵蚀也会随之推进。
+
+按住鼠标左键或中键拖动地图，滚动滚轮缩放。按 {key:B} 打开背包。拿到望远镜后，悬停在地点上可查看情报。"
 texts = {
-"en": "The map is a graph of nodes and paths. You move to one adjacent node at a time; paths go both ways, and you can backtrack freely. Each path costs the number of steps written on it, usually one. You can pass through or stop at a visited node again, but what happened there won't happen a second time. Click a node that isn't adjacent and you walk there step by step through nodes you've visited (the last one can be new); every step counts as usual, the walk stops as soon as something happens, and clicking again stops it too.
+"en": "Click a neighboring location to travel. Paths show their cost in steps and can be retraced. Passing through a spent node won't repeat its event.
 
-On the map screen, hold the left or middle mouse button to drag the map and scroll to zoom; press {key:B} to open your Pack, and hover over a node to see its tooltip. Step onto an unused node and its event happens at once: battles go to Pre-battle first, search spots and shops open a session, and events offer choices. On maps with a Countdown, each step you walk takes from the Countdown, and hunters and Erosion also advance step by step."
+Click a distant destination to travel via places you've visited. Your destination can be new. Events stop you along the way. Click again to stop manually. Each step advances the Countdown, Hunters and Erosion where active.
+
+Drag with the left or middle mouse button to pan. Scroll to zoom. Press {key:B} to open your Pack. Once you have the Spyglass, hover over locations to scout them."
 }
 related = Array[String](["node_types", "countdown_and_closing", "staging_zone", "teleport"])

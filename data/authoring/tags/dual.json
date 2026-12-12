@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Dual"
   },
-  "description": "一手一把，一次出手打两下。",
+  "description": "左右手各持一把，每次出手攻击两次。",
   "descriptions": {
-    "en": "One in each hand: every swing hits twice."
+    "en": "A matched pair that strikes twice per activation."
   },
   "tip": false,
   "category": "internal",

@@ -4,9 +4,9 @@
   "display_names": {
     "en": "First Extraction"
   },
-  "description": "从诅咒之地撤离一次。",
+  "description": "成功撤离一次。",
   "descriptions": {
-    "en": "Extract from the Cursed Lands once."
+    "en": "Extract successfully for the first time."
   },
   "order": 1,
   "grants": [

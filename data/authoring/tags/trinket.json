@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Trinket"
   },
-  "description": "摆在包里就生效的小件：不出手、不穿、不吃，符号、种子都是。",
+  "description": "放进包里即可发挥效果的小件，例如符号和种子。",
   "descriptions": {
-    "en": "A small piece that works just by sitting in your pack: not wielded, worn or eaten. Sigils and seeds."
+    "en": "Small items such as symbols and seeds that grant effects while packed."
   },
   "category": "kind"
 }

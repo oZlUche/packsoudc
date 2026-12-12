@@ -111,9 +111,9 @@
       "names": {
         "en": "Guard the Fields"
       },
-      "text": "打赢 {n} 场普通的仗",
+      "text": "赢得 {n} 场普通战斗",
       "texts": {
-        "en": "Win battles against ordinary enemies: {n}"
+        "en": "Win {n} normal battles"
       }
     }
   ]

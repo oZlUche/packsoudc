@@ -5,9 +5,9 @@
     "en": "Advanced Recipes"
   },
   "column": 2,
-  "description": "铁匠铺接更难的活：级数越高，打得出的配方档次越高。",
+  "description": "提升铁匠铺等级，解锁更高阶的打造配方。",
   "descriptions": {
-    "en": "The smithy takes on harder work: higher levels unlock better recipes."
+    "en": "Upgrade the Smithy to unlock higher-tier recipes."
   },
   "tree": "mechanism",
   "effect": {

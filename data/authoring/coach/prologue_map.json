@@ -1,10 +1,10 @@
 {
   "id": "prologue_map",
   "steps": [
-    {"target": "screen", "text": "按住左键或中键拖动地图，滚轮缩放；轻点一下才是点地图上的东西。", "texts": {"en": "Hold the left or middle mouse button to drag the map, and scroll to zoom. A quick click is what picks something on the map."}},
-    {"target": "vitality", "text": "这是体力。走路、受伤都会用掉它；用光了，这一趟就结束了。", "texts": {"en": "This is Vitality. Walking and getting hurt both use it up; when it's gone, the run is over."}},
-    {"target": "wallet", "text": "这是货币。商店买东西、付费撤离点放行，都要它。", "texts": {"en": "These are your coins. Shops want them, and so do paid extraction points."}},
-    {"target": "bag_end", "text": "背包：整理棋盘上的东西，打架之前先排好。快捷键 B。", "texts": {"en": "Pack: arrange what's on your Board. Sort it before a fight. Hotkey B."}},
-    {"target": "reopen_button", "text": "放大镜：再看一眼脚下这个点里还有什么。快捷键 N。", "texts": {"en": "Magnifier: take another look at what's left in the spot you're standing on. Hotkey N."}}
+    {"target": "screen", "text": "按住鼠标左键或中键拖动地图，滚动滚轮缩放。单击地点即可选中。", "texts": {"en": "Drag with the left or middle mouse button to move the map. Scroll to zoom. Click a location to select it."}},
+    {"target": "vitality", "text": "这是体力。战斗中受伤会失去生命，打输了才可能损失体力。体力耗尽，这一趟就结束了。", "texts": {"en": "This is Vitality. Taking a hit costs Health. Losing a battle can cost Vitality. Run out of Vitality and your run ends."}},
+    {"target": "wallet", "text": "这是你随身带的钱。买东西和从收费的撤离点离开都要花钱。", "texts": {"en": "These are your coins. Spend them at shops or save some for a paid extraction point."}},
+    {"target": "bag_end", "text": "按 B 打开背包。开战前，记得把要用的道具摆到棋盘上。", "texts": {"en": "Press B to open your Pack. Arrange your gear on the Board before a fight."}},
+    {"target": "reopen_button", "text": "点放大镜或按 N，再看看脚下这个地点还剩什么。", "texts": {"en": "Click the magnifier or press N to check what’s left at your current location."}}
   ]
 }

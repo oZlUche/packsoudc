@@ -10,9 +10,9 @@ count = 2
 params = {
 "type": "rest"
 }
-text = "探望沿途两处休息点"
+text = "沿途到访两处不同的休息点"
 texts = {
-"en": "Look in on two rest points along the way"
+"en": "Visit two different rest spots"
 }
 
 [resource]

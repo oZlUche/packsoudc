@@ -56,9 +56,9 @@ god = "狩猎之神（比较、差异、拆解）"
 gods = {
 "en": "God of the Hunt (comparison, difference, dissection)"
 }
-description = "不被帝国祭祀，但在民间被猎人信奉"
+description = "帝国从不祭祀祂，民间的猎人却信奉祂。"
 descriptions = {
-"en": "Not worshipped in the Empire's rites, but common hunters follow this god."
+"en": "The Empire has no place for this god in its rites, but hunters keep the faith."
 }
 deeds = Array[ExtResource("2_t1q52")]([SubResource("Resource_xpuyb"), SubResource("Resource_8obof")])
 offerings = Array[ExtResource("5_ijxoi")]([SubResource("Resource_otlgf"), SubResource("Resource_8q245")])

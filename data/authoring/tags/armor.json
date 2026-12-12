@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Armor"
   },
-  "description": "盔甲类：穿上给护甲。",
+  "description": "放入包里，开战时提供护甲。",
   "descriptions": {
-    "en": "Body armor."
+    "en": "Pack this gear to gain Armor at the start of battle."
   },
   "tip": false,
   "category": "kind"

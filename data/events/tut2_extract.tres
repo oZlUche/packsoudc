@@ -36,12 +36,12 @@ title = "撤离"
 titles = {
 "en": "Extract"
 }
-text = "到撤离点了。撤了这一局就结束：包里的东西带回{zone:仓库}。
+text = "到撤离点了。撤离后，包里的道具可以存入{zone:仓库}。
 
-撤出去直接进最后一张序章：祭坛。"
+下一站是序章的最后一段，祭坛。"
 texts = {
-"en": "You've reached the extraction point. Extract and this run is over: what's in your bags goes back to the {zone:仓库}.
+"en": "You've reached the exit. Extract to bring your gear back to the {zone:仓库}.
 
-Out there, the last prologue is waiting: the Altar."
+Next comes the final part of the prologue, the Altar."
 }
 options = Array[ExtResource("1_mcgcr")]([SubResource("Resource_c3620"), SubResource("Resource_ufpg8")])

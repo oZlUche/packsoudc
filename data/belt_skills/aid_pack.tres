@@ -14,8 +14,8 @@ display_name = "急救包"
 display_names = {
 "en": "Aid Pack"
 }
-description = "路上包扎一下，缓口气。"
+description = "在地图上包扎伤口，恢复体力。体力已满时不能使用。"
 descriptions = {
-"en": "Patch yourself up on the road and catch your breath."
+"en": "Patch yourself up on the map to restore Vitality. Can't be used at full Vitality."
 }
 effects = Array[ExtResource("1_myimd")]([SubResource("Resource_n1log")])

@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Commission item"
   },
-  "description": "委托要用的东西：不能卖、不能献祭、不受赐福、不参与合成，只在委托里发。",
+  "description": "只能通过委托获得。不能出售、献祭、赐福或用于合成。",
   "descriptions": {
-    "en": "Needed for a commission: cannot be sold, sacrificed, blessed or fused, and only comes from commissions."
+    "en": "Available only through commissions. Can't be sold, offered, blessed or fused."
   },
   "tip": false,
   "category": "kind"

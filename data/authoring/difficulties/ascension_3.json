@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Ascension III"
   },
-  "description": "进阶二的一切，再加：猎手循着脚步追来，走得越久越强。在进阶二撤离一次后解锁。",
+  "description": "猎手会循迹追来。走得越久，遇到的猎手可能越强。在进阶二成功撤离后解锁，保留此前的挑战规则。",
   "descriptions": {
-    "en": "Everything in Ascension II, and hunters follow your footsteps, growing stronger the longer you walk. Unlocked by extracting once on Ascension II."
+    "en": "Hunters follow your trail. The farther you travel, the stronger they can be. Extract on Ascension II to unlock. Earlier challenges still apply."
   },
   "challenge": "猎手循迹追来",
   "challenges": {

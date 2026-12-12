@@ -7,9 +7,9 @@
 script = ExtResource("2_r6oyw")
 goal = &"inspect_extracts"
 count = 2
-text = "在两处不同的撤离点各查验一次"
+text = "查验两处不同的撤离点"
 texts = {
-"en": "Inspect two different extraction points."
+"en": "Inspect two different extraction points"
 }
 
 [resource]

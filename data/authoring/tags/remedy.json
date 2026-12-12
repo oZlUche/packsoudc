@@ -4,9 +4,9 @@
   "display_names": {
     "en": "Remedy"
   },
-  "description": "涂的、吃的、打的，能救命的东西。",
+  "description": "受了伤，用得上这些药膏、药剂和针剂。",
   "descriptions": {
-    "en": "Rubbed on, swallowed or injected — things that keep you alive."
+    "en": "Salves, potions and injections for when you're hurt."
   },
   "tip": false,
   "category": "kind"
