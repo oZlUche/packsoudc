@@ -59,9 +59,9 @@ func _open_options() -> void:
 		var b := _option_button(TextTemplate.plain(opt.label_for(), octx), func(): choose(idx), str(_option_btns.size() + 1))     # 433：圈里的数 = 按哪个数字键选它
 		b.disabled = not ok
 		EventCostIcons.attach(b, opt)     # 157：选项前一排代价图标（只画会花掉什么）
-		_fit_option(b)
 		_option_btns.append(b)
-		col.add_child(b)
+		col.add_child(b)     # 先挂进界面再量字号：挂进去之前读不到主题字号，只拿到默认 16 号并被锁死（首次进游戏「出发」看着像小标题）
+		_fit_option(b)
 		if not ok:
 			col.add_child(_label("　" + (hint if hint != "" else String(state["why"])), 13, UiPalette.DIM))
 	for line in _hints:
