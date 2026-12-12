@@ -4,7 +4,7 @@
 
 本报告先在当前 main（v11.73，`d5a61481`）上重测，再给方案。
 
-**进度**：作者 12-12 选金档 **0.7**（一·1.4 的 A）→ 已落进分支：`draw_items` 改先抽档（`SearchSession.item_weights`），三份节点规则金档 1 → 0.7，复测数和方案表一致（[search-gold-landed.md](evidence/474/search-gold-landed.md)）。弓（二）等作者选。
+**进度**：作者 12-12 选金档 **0.7**（一·1.4 的 A）→ 已落进分支：`draw_items` 改先抽档（`SearchSession.item_weights`），三份节点规则金档 1 → 0.7，复测数和方案表一致（[search-gold-landed.md](evidence/474/search-gold-landed.md)）。宝箱保持原样（作者选 A，见一·1.4 末）。弓按二·2.2 改（作者选 A），复测见 [bow-per-cell-landed.md](evidence/474/bow-per-cell-landed.md)：弓 + 木箭每弓身格 0.79–0.86（B 口径），铁 / 火箭 0.85–1.03，破甲箭 0.94–1.20。
 
 ## 一、搜索出金：重测结果
 
