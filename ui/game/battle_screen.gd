@@ -58,6 +58,9 @@ var _bark_at := -1
 var _bubble: BarkBubble = null
 ## 435：伤害统计悬浮窗（叠在整屏上，拖得到哪都行）
 var _meter: DamageMeterWindow = null
+## 472：这一场存在本局回放簿里的文件（空 = 没存）与战后的「回放」键
+var _replay_path := ""
+var _book: IconButton = null
 ## 435：悬浮窗没拖过时的默认位置：贴屏左边 [constant METER_MARGIN]，上沿在屏高的 [constant METER_TOP] 处（避开我方名牌和血条）
 const METER_MARGIN := 16.0
 const METER_TOP := 0.42
@@ -72,6 +75,7 @@ func open(payload: Dictionary) -> void:
 	_result = result
 	_motion = UiMotion.enabled(flow.settings)
 	_won = bool(payload.get("won", false))
+	_replay_path = String(payload.get("replay_path", ""))
 	for id in payload.get("new_reactions", []):
 		_fresh_reactions.append(StringName(String(id)))
 	var enemy_name := _enemy_name(payload.get("enemy_content", {}))
@@ -260,7 +264,38 @@ func _on_finished() -> void:
 		_next_slot.add_child(_next)
 		_center_slot()
 		_settle_medal()
+	_add_book_button()
 	_seen_end = true     # 157：拖时间轴拖到头会再「看完」一次
+
+
+## 472（作者 12-12）：打完了，控制条右头出一颗「回放」—— 按了开本局回放簿、选中这一场（不自动弹）
+func _add_book_button() -> void:
+	if _book != null or _replay_path == "" or not ReplayBookScreen.opener.is_valid():
+		return
+	_book = IconButton.make("replay_book", UiText.t("replays.open"), UiText.t("replays.title"), UiText.t("replays.open_tip"), open_book)     # 同顶端栏入口那枚图标
+	_view.add_bar_button(_book)
+
+
+## 472：开回放簿；伤害统计悬浮窗压在最上面，回放簿开着时先收起来，关了再露
+func open_book() -> void:
+	if not ReplayBookScreen.opener.is_valid():
+		return
+	_view.hold(&"replays")
+	ReplayBookScreen.opener.call(_replay_path)
+	var book = ReplayBookScreen.current
+	if _meter != null:
+		_meter.visible = false
+	if book != null:
+		book.tree_exited.connect(func() -> void:
+			if is_instance_valid(self) and _meter != null and is_instance_valid(_meter):
+				_meter.visible = true
+			if is_instance_valid(self) and _view != null:
+				_view.release(&"replays"))
+
+
+## 472：战后的「回放」键（测试看；没出来 null）
+func book_button() -> IconButton:
+	return _book
 
 
 ## 231：格子里的东西（铜章、继续旗）按自己的大小居中摆、略往下

@@ -81,6 +81,8 @@ var _verdict: Label
 var _ticker: RichTextLabel = null
 var _log_box: PanelContainer = null
 var _log_btn: IconButton = null
+## 472：控制条（[method add_bar_button] 往右头加键）
+var _bar: HBoxContainer = null
 ## 战记栏开着没有（进树之前设 = 开场的样子；之后改走 [method set_log_open]）
 var log_open: bool = true
 ## 这一场的战记行（[method BattleNarrator.lines]，名字变了重算）与贴到了第几行
@@ -307,6 +309,12 @@ func ticker() -> RichTextLabel:
 ## 272：战记栏（深底卷栏）
 func log_box() -> PanelContainer:
 	return _log_box
+
+
+## 472：控制条右头加一颗键（战斗屏的「回放」）
+func add_bar_button(c: Control) -> void:
+	if _bar != null:
+		_bar.add_child(c)
 
 
 func log_button() -> IconButton:
@@ -1012,6 +1020,7 @@ func _build() -> void:
 	# 167：三个键是符石图（[method IconButton.make_art]）；原来那行说明挪进播放键的悬浮窗
 	var bar := UiTheme.hbox(8)
 	root.add_child(bar)
+	_bar = bar
 	_play_btn = IconButton.make_art(ART_DIR, "", "", "", toggle_play)     # 图与悬浮窗由 _sync_buttons 按状态给
 	bar.add_child(_play_btn)
 	_timeline = ReplayTimeline.new()
