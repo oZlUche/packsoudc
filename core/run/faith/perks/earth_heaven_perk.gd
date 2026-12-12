@@ -241,6 +241,27 @@ static func effect_for(lv: LevelModule, board: GridInventory, run: RunState = nu
 
 
 #region 负重（磐石）
+## 408（作者 12-12）：选牌窗里磐石按现在的背包算一遍 —— {armor 开场护甲, weight 多出的负重}；[param card_id] 是摆出来的那张（原牌 / 升级）
+static func rock_preview(lv: LevelModule, card_id: StringName) -> Dictionary:
+	var run := lv.run_state() if lv != null else null
+	var board := run.board if run != null else null
+	if board == null:
+		return {"armor": 0, "weight": 0}
+	var per := lv.card_value(card_id, "armor", 8.0)
+	var pct := lv.card_value(card_id, "weight", 50.0)
+	var armor := 0
+	for uid in EarthHeaven.uids_of(EarthHeaven.roles(board, true), EarthHeaven.GROUND):
+		armor += roundi(per * board.get_item(uid).def.cell_count())
+	var sum := 0.0
+	for uid in EarthHeaven.uids_of(EarthHeaven.roles(board), EarthHeaven.GROUND):
+		sum += ItemWeight.of_in(board.get_item(uid), board) * pct / 100.0
+	return {"armor": armor, "weight": roundi(sum)}
+
+
+static func is_rock(card_id: StringName) -> bool:
+	return card_id == ROCK or card_id == ROCK_UP
+
+
 ## 磐石：大地的重量多算几成（[method RunState.carry_weight] 加上它）。没奉大地、没拿 = 0
 static func extra_weight(run: RunState) -> int:
 	if run == null or run.active_faith_id() != &"earth" or run.board == null:

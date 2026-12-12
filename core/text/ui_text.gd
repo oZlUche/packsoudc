@@ -415,6 +415,7 @@ const TEXT := {
 	"tip.broken_feed": {"zh": "（破碎：不再供给）", "en": " (broken: no longer feeds)"},
 	"tip.benched": {"zh": "不参战：这一场不算它（右键可改回）", "en": "Sitting this one out: not counted in this fight (right-click to undo)"},
 	"tip.foot": {"zh": "%s %d　%s %d", "en": "%s %d   %s %d"},
+	"tip.flesh_row": {"zh": "吃：%s　卖：%s %d　占 %d 格", "en": "Eat: %s   Sell: %s %d   %d cells"},     # 408（作者 12-12）：能吃的血肉三样并排
 	"tip.set": {"zh": "　套装：%s", "en": "   Set: %s"},
 	"tip.weapon": {"zh": "每 [b]%s[/b] 秒造成 [b]%s[/b] 点%s", "en": "Every [b]%s[/b]s, deals [b]%s[/b] %s"},
 	"tip.weapon_multi": {"zh": "每 [b]%s[/b] 秒攻击 [b]%d[/b] 次，每次造成 [b]%s[/b] 点%s", "en": "Every [b]%s[/b]s, strikes [b]%d[/b] times, each dealing [b]%s[/b] %s"},
@@ -755,6 +756,7 @@ const TEXT := {
 	"log.reaction": {"zh": "%s身上引发了【%s】", "en": "%s: %s triggered"},
 	"log.down": {"zh": "%s倒下了", "en": "%s fell"},
 	"log.skill_combo": {"zh": "%s打出了连携", "en": "%s landed a combo"},
+	"log.finish": {"zh": "【收式】", "en": "Closing Form! "},     # 408（作者 12-12）：收式触发的那一击，行首标出来
 	"log.hunt_mark": {"zh": "%s盯上了对手的%s", "en": "%s marked the foe's %s"},
 	"log.hunt_stage1": {"zh": "%s拆掉了对手的一截%s", "en": "%s took apart some of the foe's %s"},
 	"log.hunt_stage2": {"zh": "%s把对手的%s拆到了第二档", "en": "%s broke the foe's %s down to the second stage"},
@@ -1524,6 +1526,7 @@ const TEXT := {
 	"gcard.god_earth_train_up": {"zh": "每进入一个新节点，耐力或生命上限增加等同于【大地】数量{pct}%的数值", "en": "Each time you enter a new node, max Stamina or max Health rises by {pct}% of your Earth count"},
 	"gcard.god_earth_rock": {"zh": "每件【大地】开战时提供 格子数 × {armor} 的护甲，同时重量 +{weight}%", "en": "Each Earth item grants Armor equal to its cells × {armor} at the start of battle; its weight +{weight}%"},
 	"gcard.god_earth_rock_up": {"zh": "每件【大地】开战时提供 格子数 × {armor} 的护甲，同时重量 +{weight}%", "en": "Each Earth item grants Armor equal to its cells × {armor} at the start of battle; its weight +{weight}%"},
+	"level.rock_preview": {"zh": "开场护甲 +%d、负重 +%d", "en": "Opening Armor +%d, Weight +%d"},     # 408（作者 12-12）：选牌窗按现在的背包算
 	"gcard.god_earth_sky": {"zh": "每件【穹顶】开战时造成 格子数 × {damage} 的真实伤害", "en": "At the start of battle, each Dome item deals True Damage equal to its cells × {damage}"},
 	"gcard.god_earth_sky_up": {"zh": "每件【穹顶】开战时造成 格子数 × {damage} 的真实伤害", "en": "At the start of battle, each Dome item deals True Damage equal to its cells × {damage}"},
 	"gcard.god_earth_pillar": {"zh": "每件非【穹顶】且非【大地】道具成为【支柱】，每件【支柱】在开战时提供 {stacks} 层随机增益", "en": "Items that are neither Dome nor Earth become Pillars; at the start of battle each Pillar gives {stacks} stacks of a random boon"},

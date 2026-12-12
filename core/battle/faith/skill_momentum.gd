@@ -81,6 +81,8 @@ const ELEMENTS: Array[StringName] = [&"scorch", &"chill", &"poison", &"numb"]
 @export var fist_extra_pct: float = 0.0
 ## 收式（作者 11-26 专属牌）：每过几秒，下一次攻击视为清零了连击（0 = 没拿）
 @export var finish_sec: float = 0.0
+## 收式按清零结算的那一下（战记标在这把武器的那一行前面）
+const FINISH_KEY := "skill_finish"
 
 var _def: BuffDef = null
 var _flow_def: BuffDef = null
@@ -183,6 +185,8 @@ func _attacked(ctx: RuleContext, e: BattleEvent) -> void:
 		return
 	if bool(st.get("finish_armed", false)):
 		st["finish_armed"] = false
+		if stacks(ctx) > 0:     # 408（作者 12-12）：战记把这一击标出来
+			ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": MECHANIC, "key": FINISH_KEY, "uid": uid})
 		_on_reset(ctx, stacks(ctx), uid)
 	if qigong_every > 0:
 		var hits := int(st.get("qigong_n", 0)) + 1
