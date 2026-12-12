@@ -4,10 +4,19 @@
 ## 没有出手事件的行（持续伤害、消失、倒下、反应……）各自成组。相邻两组的正文交替用 `log_a` / `log_b` 两种墨，
 ## 组内的数字与属性词仍用属性色。同一组第二行起缩进；472（作者 12-12）：每行都写全「谁使用什么」，不写「又」。
 ##
-## 每行 `{time, group, side, at, text}`：`at` = 引出这一行的事件在日志里的下标（末行战报是日志长度），
-## 回放放过那条事件就把这一行贴上去；`text` 是 bbcode，颜色写成颜色名（`[color=@log_a]`、`@dmg_fire`……），界面按底色深浅换（[method UiPalette.resolve_styles]）。
+## 每行 `{time, group, side, at, text, kind, uid}`：`at` = 引出这一行的事件在日志里的下标（末行战报是日志长度），
+## 回放放过那条事件就把这一行贴上去；472：`kind` 是这行的类型（[constant KINDS]，回放簿按它筛），`uid` 是出手的道具（没有为 0）；`text` 是 bbcode，颜色写成颜色名（`[color=@log_a]`、`@dmg_fire`……），界面按底色深浅换（[method UiPalette.resolve_styles]）。
 class_name BattleNarrator
 extends RefCounted
+
+## 472：行的类型（回放簿的筛选键）。damage 出手 / 效果打的伤害，status 施加或获得状态，dot 状态跳伤，fade 状态消失，
+## reaction 反应，heal 治疗，down 倒下，mech 其余机制（信仰机制、加时、轴……），report 末行战报
+const KINDS: Array[String] = ["damage", "status", "dot", "fade", "reaction", "heal", "down", "mech", "report"]
+## 472：事件名 → 行的类型（不在表里的写 mech）
+const KIND_OF := {
+	BattleEvent.DAMAGE: "damage", BattleEvent.RESOURCE_CHANGED: "heal", BattleEvent.STATUS_STACKED: "status",
+	BattleEvent.STATUS_UNSTACKED: "fade", BattleEvent.DIED: "down",
+}
 
 ## 战记最多留几行（超了丢最早的）
 const MAX_LINES := 400
@@ -29,6 +38,7 @@ static func lines(result: BattleResult, names: Array, item_names: Array = [], lo
 	n.loads = loads
 	n.run()
 	out = n.out
+	n.kind = "report"
 	out.append(n.line(result.log.size(), result.duration, -1, null, report(result, names), false))     # 测试反馈：战报自己有秒数，行首不再写一遍
 	return out
 
@@ -83,6 +93,8 @@ class _Narration:
 	var _skip := {}
 	## 301：这一刻刚引发的反应那一组（它打的伤害缩进写在下面）
 	var _react: Dictionary = {}
+	## 472：正在写的这一行是什么类型（[method _event] 按事件先定，跳伤等再改）
+	var kind := "mech"
 
 	func run() -> void:
 		_pair_inverted()
@@ -112,6 +124,9 @@ class _Narration:
 					break
 
 	func _event(i: int, e: BattleEvent) -> void:
+		kind = String(KIND_OF.get(e.name, "mech"))
+		if e.name == BattleEvent.EFFECT_RESOLVED and String(e.payload.get("effect", "")) == ReactionResolver.EFFECT:
+			kind = "reaction"
 		match e.name:
 			BattleEvent.ITEM_FIRED:
 				_open(e.side, e.get_int(&"uid"), e.payload.get("step", -1))
@@ -182,6 +197,7 @@ class _Narration:
 		var tint := _dmg(type)
 		var type_word := _paint(UiText.t("log.true_word") if e.get_bool(&"pure") else DamageTypes.name_of(type), tint)
 		if uid == 0 and (src == e.side or src < 0):     # 持续伤害（身上状态自己跳的）、环境伤害
+			kind = "dot"
 			if cancelled:     # 281：被化解的一跳（单元素试炼）和直击同一个说法，不写 0 伤害
 				_alone(i, e, UiText.t("log.dot_cancelled") % [_who(e.side), _dot_name(e.side, type)])
 				return
@@ -337,4 +353,4 @@ class _Narration:
 		var text := _paint(body, "log_a" if gid % 2 == 0 else "log_b")
 		if stamped:
 			text = "%s  %s" % [_paint(UiText.t("log.time") % StatMath.to_float(time), "dim"), text]
-		return {"time": time, "group": gid, "side": side, "at": i, "text": text}
+		return {"time": time, "group": gid, "side": side, "at": i, "text": text, "kind": kind, "uid": int(g["uid"]) if g is Dictionary else 0}

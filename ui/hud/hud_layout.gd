@@ -63,12 +63,12 @@ static func default_for(p_screen: String) -> HudLayout:
 	return l
 
 
-## 166：顶端栏右槽（自左向右）
-const BAR_RIGHT: Array[StringName] = [&"reopen_button", &"skills", &"dev_drawer"]
+## 166：顶端栏右槽（自左向右）；472：放大镜删了（作者 12-12），原位换成「本局回放」
+const BAR_RIGHT: Array[StringName] = [&"replays_button", &"skills", &"dev_drawer"]
 ## 退役的组件：旧布局文件里读到就静默丢掉（不算坏文件、不整份回默认）。235：右槽小背包钮并进顶端栏右头；
 ## v5.62：默认藏着的「距离」「负重」两件读数删了（负重看背包界面里的「负重 X / Y」那一行，[InventoryPanel]）
 ## 作者 11-27（85 A）：buff 一行与委托小牌合进左上的石板（`status_slate`）；作者 11-30（A）：侵蚀那行字刻进日晷（[code]countdown[/code]）
-const RETIRED: Array[StringName] = [&"bag_button", &"distances", &"encumbrance", &"buffs", &"commissions", &"erosion"]
+const RETIRED: Array[StringName] = [&"bag_button", &"distances", &"encumbrance", &"buffs", &"commissions", &"erosion", &"reopen_button"]
 
 
 ## 默认藏不藏：主动技能藏着（166 补充一，[constant RunSkills.ACTIVE_HIDDEN]）时的技能按钮
@@ -79,7 +79,7 @@ const BELT_OFFSET := Vector2(-8, -8)
 ## 作者 11-27（85 A）：状态 / 委托石板在左上（顶端栏下面，1600×900 下约 left 14、top 110）
 const SLATE_OFFSET := Vector2(14, 12)
 ## 336：后来才加的件 —— 旧布局文件里没有就按默认补上（不升 [constant VERSION]，玩家摆过的别的件照旧）
-const ADDED_LATER: Array[StringName] = [&"status_slate", &"meal", &"level", &"xp_bar", &"stars"]
+const ADDED_LATER: Array[StringName] = [&"status_slate", &"meal", &"level", &"xp_bar", &"stars", &"replays_button"]
 ## 浮在地图上面的件：不算进地图要躲开的上边（[method HudHost.top_inset]）。382：经验值条贴着栏下沿，宿主自己摆（不进组）
 const FLOATS: Array[StringName] = [&"xp_bar"]
 const XP_BAR := &"xp_bar"

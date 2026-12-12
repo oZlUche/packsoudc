@@ -84,7 +84,26 @@ func _process(_d: float) -> bool:
 		var v: BattleView = _screen._view
 		for l in v.log_lines():
 			print("LINE side=%d t=%.1f g=%d | %s" % [int(l.get("side", -1)), float(l.get("time", 0)) / 10.0, int(l.get("group", 0)), BattleNarrator.plain(l)])
-	if _f == 40 + 60 * 9 + 40:
+	if _f == 40 + 60 * 9 + 30:
+		var key: IconButton = _screen.book_button()
+		print("BOOK KEY ", key != null)
+		if key != null:
+			key.pressed.emit()
+	if _f == 40 + 60 * 9 + 45:
+		shot("book")
+		var book: ReplayBookScreen = _game.replays()
+		if book != null:
+			for l in book.view.log_lines():
+				if int(l["side"]) == 0 and int(l["uid"]) > 0:
+					book.set_item(0, int(l["uid"]))
+					break
+			book.jump_to_shown(2)
+	if _f == 40 + 60 * 9 + 60:
+		shot("book_item")
+		_game.close_replays()
+		_screen.proceed()
+	if _f == 40 + 60 * 9 + 90:
+		shot("map_topbar")
 		Support.cleanup("shot472")
 		quit(0)
 		return true

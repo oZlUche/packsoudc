@@ -61,6 +61,8 @@ var _overlay: GameScreen = null
 var _minimized: GameScreen = null
 ## 220 E：从词条小窗「百科 >」开的那本百科（盖在整个屏栈和地上之上；关了回原处，底下哪一屏都不动）
 var _codex: GameScreen = null
+## 472：开着的本局回放簿（没开 null）
+var _replays: ReplayBookScreen = null
 const CODEX_Z := 200
 ## 226 批一：告示层盖在所有屏、地上之上，百科之下
 const NOTICE_Z := 150
@@ -138,6 +140,7 @@ func _ready() -> void:
 	ground.actions_for = ground_actions     # 230
 	HoverTip.codex_page = func(name_: String) -> String: return flow.encyclopedia().page_for(name_)     # 220 E
 	HoverTip.open_codex = open_codex
+	ReplayBookScreen.opener = open_replays     # 472：战斗屏的「回放」键、顶端栏入口
 	# 089：存档位 —— 用默认路径（正式游戏）时按位存：老的单文件存档先搬进第 1 位，再切到设置里记的那一位。
 	# 测试 / 演示改了路径的走单文件模式
 	if save_path == RunSave.DEFAULT_PATH and meta_path == MetaSave.DEFAULT_PATH:
@@ -481,6 +484,8 @@ func _exit_tree() -> void:
 		GroundLayer.set_current(null)
 	if NoticeLayer.current() == notices:
 		NoticeLayer.set_current(null)
+	if ReplayBookScreen.opener == Callable(self, &"open_replays"):
+		ReplayBookScreen.opener = Callable()
 	if HoverTip.open_codex == open_codex:
 		HoverTip.codex_page = Callable()
 		HoverTip.open_codex = Callable()
@@ -501,6 +506,29 @@ func close_codex() -> void:
 	if _codex != null:
 		_codex.queue_free()
 		_codex = null
+
+
+## 472：本局回放簿（同百科：一层盖在最上面，叉 / Esc 关）；[param path] = 选中哪一场（空 = 最近一场）
+func open_replays(path: String = "") -> void:
+	close_replays()
+	_replays = ReplayBookScreen.new()
+	_replays.screen = -1
+	_replays.flow = flow
+	_replays.font = _font
+	_replays.back = close_replays
+	_replays.z_index = CODEX_Z - 1     # 词条小窗里点开的百科压在它上面
+	add_child(_replays)
+	_replays.open({"path": path})
+
+
+func close_replays() -> void:
+	if _replays != null:
+		_replays.queue_free()
+		_replays = null
+
+
+func replays() -> ReplayBookScreen:
+	return _replays
 
 
 ## 开着的那本（测试看）
@@ -667,7 +695,7 @@ func _shortcut_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo or not key.is_action_pressed(InputKeys.CONFIRM):
 		return
-	if _codex != null or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+	if _codex != null or _replays != null or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		return
 	var top := _overlay if _overlay != null else _base
 	if top != null and top.visible and top.confirm_key(key.keycode == KEY_SPACE):
@@ -702,6 +730,8 @@ const DISPLAY_GROUP := &"display_settings"
 func escape() -> bool:
 	if _codex != null:
 		return _codex.escape()
+	if _replays != null:
+		return _replays.escape()
 	if _overlay != null:
 		return _overlay.escape()
 	return _base != null and _base.escape()
