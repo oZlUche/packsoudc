@@ -276,18 +276,14 @@ static func draw_items(
 	var cands := candidates(p_rules, p_items, rarity_cap)
 	if cands.is_empty():
 		return out
-	var weights: Array[float] = []
-	for id in cands:
-		var d := p_items.get_def(id)
-		weights.append(p_rules.rarity_weight(d.rarity, p_depth, danger) * weight_mult(d, p_produce))
+	var weights := item_weights(cands, p_rules, p_items, p_depth, danger, p_produce)
 	# 267 C：材料节点的那一类（过滤后空了就当普通点，别让节点空手）
 	var kind_c: Array[StringName] = []
-	var kind_w: Array[float] = []
 	if not p_only.is_empty():
 		for j in cands.size():
 			if in_kind(p_items.get_def(cands[j]), p_only):
 				kind_c.append(cands[j])
-				kind_w.append(weights[j])
+	var kind_w := item_weights(kind_c, p_rules, p_items, p_depth, danger, p_produce)
 	var n := p_rng.randi_range(p_rules.items_per_search.x, p_rules.items_per_search.y)
 	if not p_floor.is_empty():
 		n = maxi(n, p_floor.size())
@@ -305,6 +301,28 @@ static func draw_items(
 			out.append(_pick(cands, weights, p_rng))
 	if not p_floor.is_empty():
 		out.assign(MapRng.shuffled(out, p_rng))     # 别让玩家从揭示顺序猜哪件是保底
+	return out
+
+
+## 每件的抽取权重。老办法：那一档的权重 × 产物加权。
+## 473 [member SearchRules.tier_first]：那一档的权重按档内产物加权摊开（档内合计 = 那一档的权重），
+## 于是一次单步加权抽取就等于「先抽档、再在档内抽件」，档里件数多少不再影响出这一档的机会
+static func item_weights(ids: Array[StringName], p_rules: SearchRules, p_items: ItemDatabase, p_depth: float, danger: int, p_produce: Dictionary) -> Array[float]:
+	var out: Array[float] = []
+	var tier_sum := {}
+	for id in ids:
+		var d := p_items.get_def(id)
+		var m := weight_mult(d, p_produce)
+		out.append(m)
+		tier_sum[d.rarity] = float(tier_sum.get(d.rarity, 0.0)) + m
+	for j in ids.size():
+		var r := p_items.get_def(ids[j]).rarity
+		var tw := p_rules.rarity_weight(r, p_depth, danger)
+		if p_rules.tier_first:
+			var sum := float(tier_sum[r])
+			out[j] = tw * out[j] / sum if sum > 0.0 else 0.0
+		else:
+			out[j] = tw * out[j]
 	return out
 
 

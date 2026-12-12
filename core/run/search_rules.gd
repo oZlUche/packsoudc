@@ -18,6 +18,10 @@ extends Resource
 ## 稀有度 → 基础权重，下标即稀有度；超出表长按最后一档
 @export var rarity_weights: Array[float] = [50.0, 30.0, 15.0, 4.0, 1.0]
 
+## 473：先按稀有度权重抽一档（这一档池里有货才算），再在档内按产物加权等概率抽一件（和散货摊、珍宝掉落同一个思路）。
+## 关着 = 老办法：每件各按自己那一档的权重一起抽，档里件数越多那一档越容易出
+@export var tier_first: bool = false
+
 ## 深度（0 最外 ～ 1 最内）把权重往高稀有度偏多少：权重 × (1 + depth_gain × depth × 稀有度)
 @export var depth_gain: float = 1.0
 
