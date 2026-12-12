@@ -37,7 +37,6 @@
             "effects": [
               {
                 "type": "shift_axis",
-                "target": "SELF",
                 "axis": "regen_hp",
                 "delta": 2
               }
@@ -76,7 +75,6 @@
             "effects": [
               {
                 "type": "shift_axis",
-                "target": "SELF",
                 "axis": "regen_hp",
                 "delta": 4
               }
@@ -100,9 +98,7 @@
                 "effects": [
                   {
                     "type": "shift_axis",
-                    "target": "SELF",
-                    "axis": "regen_stamina",
-                    "delta": 1
+                    "axis": "regen_stamina"
                   }
                 ]
               }

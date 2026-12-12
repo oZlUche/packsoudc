@@ -31,7 +31,6 @@
         "effects": [
           {
             "type": "shift_axis",
-            "target": "SELF",
             "axis": "regen_stamina",
             "delta": -2
           }

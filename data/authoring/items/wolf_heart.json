@@ -29,7 +29,6 @@
         "effects": [
           {
             "type": "shift_axis",
-            "target": "SELF",
             "axis": "regen_hp",
             "delta": 2
           }

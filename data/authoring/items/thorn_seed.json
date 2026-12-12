@@ -97,9 +97,7 @@
                 "effects": [
                   {
                     "type": "shift_axis",
-                    "target": "SELF",
-                    "axis": "regen_stamina",
-                    "delta": 1
+                    "axis": "regen_stamina"
                   }
                 ]
               }

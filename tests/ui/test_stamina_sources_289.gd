@@ -21,7 +21,7 @@ static func _board(db: ItemDatabase, ids: Array) -> Dictionary:
 static func run_breakdown(t: TestCase) -> void:
 	t.begin("289 · 拆账：消耗一件一行、加起来 = 总数，大到小；回复 = 基线 + 口粮，加起来 = 总回复；装着晶石的法杖不列")
 	var db := C148._db()
-	var b := _board(db, ["knife", "knife", "ration"])
+	var b := _board(db, ["knife", "knife", "mainspring"])
 	var spec := BattleCompiler.compile_board(b["board"])
 	var e := StaminaEstimate.breakdown(spec)
 	var costs: Array = e["costs"]
@@ -35,10 +35,10 @@ static func run_breakdown(t: TestCase) -> void:
 		sorted = sorted and float(costs[i - 1]["per_sec"]) >= float(costs[i]["per_sec"])
 	t.check(sorted, "大到小")
 	var regens: Array = e["regen_rows"]
-	var ration_regen := float(db.get_def(&"ration").combat.base_stats.get("regen_stamina", 0))
-	t.check(regens.size() == 2 and int(regens[0]["uid"]) == 0 and StringName(regens[1]["def_id"]) == &"ration", "回复：基线一行、口粮一行")
-	t.check(absf(float(regens[1]["per_sec"]) - ration_regen) < 0.0001, "口粮那行 = 它的回复（%.1f）" % ration_regen)
-	t.check(absf(float(regens[0]["per_sec"]) + float(regens[1]["per_sec"]) - float(e["regen"])) < 0.0001, "基线 = 总回复 − 口粮")
+	var ration_regen := 8.0     # 主发条：开战时【耐力回复】×8（作者 12-12 改成轴层数）
+	t.check(regens.size() == 2 and int(regens[0]["uid"]) == 0 and StringName(regens[1]["def_id"]) == &"mainspring", "回复：基线一行、主发条一行")
+	t.check(absf(float(regens[1]["per_sec"]) - ration_regen) < 0.0001, "主发条那行 = 它的回复（%.1f）" % ration_regen)
+	t.check(absf(float(regens[0]["per_sec"]) + float(regens[1]["per_sec"]) - float(e["regen"])) < 0.0001, "基线 = 总回复 − 主发条")
 	var staff := BattleCompiler.compile_board(C148._staff_board(db, &"fire_crystal", &"")["board"])
 	t.eq((StaminaEstimate.breakdown(staff)["costs"] as Array).size(), 0, "装着晶石的法杖：不列")
 	var empty_staff := BattleCompiler.compile_board(C148._staff_board(db, &"", &"")["board"])
@@ -48,13 +48,13 @@ static func run_breakdown(t: TestCase) -> void:
 static func run_tip_text(t: TestCase) -> void:
 	t.begin("289 · 悬浮窗：头两行照旧，下面「消耗来源」「回复来源」两段；没有消耗写一行；超过 8 件合成「其余 N 件」")
 	var db := C148._db()
-	var b := _board(db, ["knife", "ration"])
+	var b := _board(db, ["knife", "mainspring"])
 	var text := TextTemplate.strip_bbcode(StaminaEstimate.describe(BattleCompiler.compile_board(b["board"])))
 	var knife_name := Names.of(db.get_def(&"knife"))
 	t.check(text.contains("每秒平均消耗") and text.contains("耐力上限"), "头两行照旧")
 	t.check(text.contains(UiText.t("stamina.costs_head")) and text.contains(UiText.t("stamina.regen_head")), "两段标题")
 	t.check(text.contains(knife_name + "　") and text.contains(UiText.t("stamina.baseline") + "　"), "刀一行、基线一行（%s）" % text)
-	t.check(text.contains(Names.of(db.get_def(&"ration")) + "　+"), "口粮带加号")
+	t.check(text.contains(Names.of(db.get_def(&"mainspring")) + "　+"), "主发条带加号")
 	t.check(text.find(UiText.t("stamina.costs_head")) < text.find(knife_name) and text.find(knife_name) < text.find(UiText.t("stamina.regen_head")), "刀在消耗段")
 	var none := TextTemplate.strip_bbcode(StaminaEstimate.describe(BattleCompiler.compile_board(_board(db, ["ration"])["board"])))
 	t.check(none.contains(UiText.t("stamina.no_cost")), "没有消耗：写「没有消耗」")
