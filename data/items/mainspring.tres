@@ -1,32 +1,73 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
-[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_sve4e"]
-[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_smdlm"]
-[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_0y7n7"]
-[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="4_7861x"]
-[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_yk6kp"]
-[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_tvd1c"]
-[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="7_mxb8b"]
-[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="8_g8owe"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_tvd1c"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_mxb8b"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_g8owe"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_a73qx"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_g7axs"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_7go1y"]
+[ext_resource type="Script" path="res://core/battle/effects/shift_axis.gd" id="7_ho0ip"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_battle_start.gd" id="8_y50x5"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="9_8ecgg"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="10_w5xrr"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="11_fyrex"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="12_hth2q"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="13_cdenj"]
 
-[sub_resource type="Resource" id="Resource_a73qx"]
-script = ExtResource("4_7861x")
+[sub_resource type="Resource" id="Resource_faiuq"]
+script = ExtResource("4_a73qx")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_25vap"]
+script = ExtResource("7_ho0ip")
+axis = &"regen_stamina"
+delta = 8
+
+[sub_resource type="Resource" id="Resource_tdsyp"]
+script = ExtResource("8_y50x5")
+metadata/part_ref = &"on_battle_start"
+
+[sub_resource type="Resource" id="Resource_yqv1h"]
+script = ExtResource("3_g8owe")
+trigger = SubResource("Resource_tdsyp")
+cadence = SubResource("Resource_faiuq")
+effects = Array[ExtResource("6_7go1y")]([SubResource("Resource_25vap")])
+
+[sub_resource type="Resource" id="Resource_fjwqb"]
+script = ExtResource("9_8ecgg")
 base_stats = {
-"max_stamina": 80,
-"regen_stamina": 8
+"max_stamina": 80
 }
+rules = Array[ExtResource("3_g8owe")]([SubResource("Resource_yqv1h")])
 
-[sub_resource type="Resource" id="Resource_g7axs"]
-script = ExtResource("8_g8owe")
+[sub_resource type="Resource" id="Resource_qylh6"]
+script = ExtResource("13_cdenj")
 
-[sub_resource type="Resource" id="Resource_7go1y"]
-script = ExtResource("4_7861x")
-base_stats = {
-"regen_stamina": 4
-}
+[sub_resource type="Resource" id="Resource_dv3bo"]
+script = ExtResource("4_a73qx")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_2hraa"]
+script = ExtResource("7_ho0ip")
+axis = &"regen_stamina"
+delta = 4
+
+[sub_resource type="Resource" id="Resource_4ghmt"]
+script = ExtResource("8_y50x5")
+metadata/part_ref = &"on_battle_start"
+
+[sub_resource type="Resource" id="Resource_bltuc"]
+script = ExtResource("3_g8owe")
+trigger = SubResource("Resource_4ghmt")
+cadence = SubResource("Resource_dv3bo")
+effects = Array[ExtResource("6_7go1y")]([SubResource("Resource_2hraa")])
+
+[sub_resource type="Resource" id="Resource_v5hml"]
+script = ExtResource("9_8ecgg")
+rules = Array[ExtResource("3_g8owe")]([SubResource("Resource_bltuc")])
 
 [resource]
-script = ExtResource("7_mxb8b")
+script = ExtResource("12_hth2q")
 id = &"mainspring"
 display_name = "主发条"
 display_names = {
@@ -35,9 +76,9 @@ display_names = {
 descriptions = {
 "en": ""
 }
-shape = SubResource("Resource_g7axs")
+shape = SubResource("Resource_qylh6")
 rarity = 2
 tags = Array[StringName]([&"component", &"crafted", &"part", &"clockwork"])
 material = "metal"
-combat = SubResource("Resource_a73qx")
-wild = SubResource("Resource_7go1y")
+combat = SubResource("Resource_fjwqb")
+wild = SubResource("Resource_v5hml")

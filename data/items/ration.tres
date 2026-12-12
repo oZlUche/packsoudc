@@ -12,8 +12,7 @@
 [sub_resource type="Resource" id="Resource_bv338"]
 script = ExtResource("4_7f24v")
 base_stats = {
-"max_stamina": 80,
-"regen_stamina": 4
+"max_stamina": 80
 }
 
 [sub_resource type="Resource" id="Resource_fcws5"]
@@ -34,3 +33,6 @@ tags = Array[StringName]([&"food", &"nature"])
 material = "flesh"
 combat = SubResource("Resource_bv338")
 eat_steps = 6
+eat_axes = {
+"regen_stamina": 4
+}

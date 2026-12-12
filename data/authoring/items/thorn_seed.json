@@ -90,10 +90,18 @@
         ],
         "bonus_pool": [
           {
-            "mods": [
+            "rules": [
               {
-                "stat": "regen_stamina",
-                "amount": 0.5
+                "trigger": "@on_battle_start",
+                "cadence": "@always",
+                "effects": [
+                  {
+                    "type": "shift_axis",
+                    "target": "SELF",
+                    "axis": "regen_stamina",
+                    "delta": 1
+                  }
+                ]
               }
             ]
           },

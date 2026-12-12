@@ -69,10 +69,18 @@
             ]
           },
           {
-            "mods": [
+            "rules": [
               {
-                "stat": "regen_hp",
-                "amount": 1.8
+                "trigger": "@on_battle_start",
+                "cadence": "@always",
+                "effects": [
+                  {
+                    "type": "shift_axis",
+                    "target": "SELF",
+                    "axis": "regen_hp",
+                    "delta": 2
+                  }
+                ]
               }
             ]
           }

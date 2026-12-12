@@ -1252,8 +1252,11 @@ static func eat_line(def: ItemDef) -> String:
 				var axis := StatAxes.axis_for_stat(stat)
 				var num := "%s%%" % StatAxes._num(v * 100.0) if axis != &"" and bool(StatAxes.info(axis).get("pct", false)) else Canteen.num(v)
 				parts.append("%s [b]%s%s[/b]" % [name, "+" if v >= 0.0 else "", num])
+		var ax: Array[String] = []
 		for a in def.eat_axes:     # 酒水：吃下后开战带的轴
-			parts.append("%s [b]%+d[/b]" % [StatAxes.name_of(StringName(String(a)), int(def.eat_axes[a])), int(def.eat_axes[a])])
+			ax.append(UiText.t("fx.axis_self") % [StatAxes.name_of(StringName(String(a)), int(def.eat_axes[a])), absi(int(def.eat_axes[a]))])
+		if not ax.is_empty():
+			parts.append("[%s] %s" % [UiText.t("trig.battle_start"), "".join(ax)])     # 作者 12-12：战斗内的轴统一前缀 [开战时]
 	return UiText.t("tip.eat_line") % ["[b][color=%s]%s[/color][/b]" % [POT_TITLE, UiText.t("tip.eat_head")], UiText.t("tip.eat_sep").join(parts), FoodModule.steps_of(def)]
 
 

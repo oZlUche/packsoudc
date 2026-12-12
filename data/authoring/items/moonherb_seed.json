@@ -30,10 +30,18 @@
         "prefixes_by_lang": {
           "en": "Sprouting "
         },
-        "mods": [
+        "rules": [
           {
-            "stat": "regen_hp",
-            "amount": 1.8
+            "trigger": "@on_battle_start",
+            "cadence": "@always",
+            "effects": [
+              {
+                "type": "shift_axis",
+                "target": "SELF",
+                "axis": "regen_hp",
+                "delta": 2
+              }
+            ]
           }
         ]
       },
@@ -48,12 +56,6 @@
         },
         "after": 6,
         "lock": "bag",
-        "mods": [
-          {
-            "stat": "regen_hp",
-            "amount": 3.6
-          }
-        ],
         "rules": [
           {
             "trigger": "@on_schedule",
@@ -65,6 +67,18 @@
               {
                 "type": "remove_status",
                 "all_debuffs": true
+              }
+            ]
+          },
+          {
+            "trigger": "@on_battle_start",
+            "cadence": "@always",
+            "effects": [
+              {
+                "type": "shift_axis",
+                "target": "SELF",
+                "axis": "regen_hp",
+                "delta": 4
               }
             ]
           }
@@ -79,10 +93,18 @@
             ]
           },
           {
-            "mods": [
+            "rules": [
               {
-                "stat": "regen_stamina",
-                "amount": 0.5
+                "trigger": "@on_battle_start",
+                "cadence": "@always",
+                "effects": [
+                  {
+                    "type": "shift_axis",
+                    "target": "SELF",
+                    "axis": "regen_stamina",
+                    "delta": 1
+                  }
+                ]
               }
             ]
           }

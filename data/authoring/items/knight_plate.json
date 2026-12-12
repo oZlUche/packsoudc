@@ -22,8 +22,21 @@
   "material": "metal",
   "combat": {
     "base_stats": {
-      "max_armor": 265,
-      "regen_stamina": -2
-    }
+      "max_armor": 265
+    },
+    "rules": [
+      {
+        "trigger": "@on_battle_start",
+        "cadence": "@always",
+        "effects": [
+          {
+            "type": "shift_axis",
+            "target": "SELF",
+            "axis": "regen_stamina",
+            "delta": -2
+          }
+        ]
+      }
+    ]
   }
 }

@@ -1,23 +1,28 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
-[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_orx86"]
-[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_x8wwh"]
-[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_1uhlx"]
-[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_vc27p"]
-[ext_resource type="Script" path="res://core/inventory/growth_profile.gd" id="5_ptg7x"]
-[ext_resource type="Script" path="res://core/inventory/growth_stage.gd" id="6_lqyik"]
-[ext_resource type="Script" path="res://core/inventory/growth_bonus.gd" id="7_20hx8"]
-[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="8_if3xu"]
-[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="9_6aeoh"]
-[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="10_kf28g"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_lqyik"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_20hx8"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_if3xu"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_6aeoh"]
+[ext_resource type="Script" path="res://core/inventory/growth_profile.gd" id="5_kf28g"]
+[ext_resource type="Script" path="res://core/inventory/growth_stage.gd" id="6_fo63h"]
+[ext_resource type="Script" path="res://core/inventory/growth_bonus.gd" id="7_6ak2m"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="8_r6mgn"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="9_l3ikt"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="10_3bkie"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="11_6ln58"]
+[ext_resource type="Script" path="res://core/battle/effects/shift_axis.gd" id="12_riti0"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_battle_start.gd" id="13_7x0tm"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="14_tiiwb"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="15_4tu4i"]
 
-[sub_resource type="Resource" id="Resource_fo63h"]
-script = ExtResource("2_x8wwh")
+[sub_resource type="Resource" id="Resource_x651y"]
+script = ExtResource("2_20hx8")
 stat = &"max_armor"
 amount = 8.0
 
-[sub_resource type="Resource" id="Resource_6ak2m"]
-script = ExtResource("6_lqyik")
+[sub_resource type="Resource" id="Resource_8ec8d"]
+script = ExtResource("6_fo63h")
 name = "小树"
 names_by_lang = {
 "en": "Young Tree"
@@ -26,38 +31,52 @@ prefix = "抽枝的"
 prefixes_by_lang = {
 "en": "Branching "
 }
-mods = Array[ExtResource("2_x8wwh")]([SubResource("Resource_fo63h")])
+mods = Array[ExtResource("2_20hx8")]([SubResource("Resource_x651y")])
 
-[sub_resource type="Resource" id="Resource_r6mgn"]
-script = ExtResource("2_x8wwh")
+[sub_resource type="Resource" id="Resource_j2dqt"]
+script = ExtResource("2_20hx8")
 stat = &"max_armor"
 amount = 8.0
 
-[sub_resource type="Resource" id="Resource_l3ikt"]
-script = ExtResource("7_20hx8")
-mods = Array[ExtResource("2_x8wwh")]([SubResource("Resource_r6mgn")])
+[sub_resource type="Resource" id="Resource_ha82f"]
+script = ExtResource("7_6ak2m")
+mods = Array[ExtResource("2_20hx8")]([SubResource("Resource_j2dqt")])
 
-[sub_resource type="Resource" id="Resource_3bkie"]
-script = ExtResource("2_x8wwh")
-stat = &"regen_hp"
-amount = 1.8
+[sub_resource type="Resource" id="Resource_l4ac2"]
+script = ExtResource("9_l3ikt")
+metadata/part_ref = &"always"
 
-[sub_resource type="Resource" id="Resource_6ln58"]
-script = ExtResource("7_20hx8")
-mods = Array[ExtResource("2_x8wwh")]([SubResource("Resource_3bkie")])
+[sub_resource type="Resource" id="Resource_2yfiy"]
+script = ExtResource("12_riti0")
+axis = &"regen_hp"
+delta = 2
 
-[sub_resource type="Resource" id="Resource_riti0"]
-script = ExtResource("2_x8wwh")
+[sub_resource type="Resource" id="Resource_rbod7"]
+script = ExtResource("13_7x0tm")
+metadata/part_ref = &"on_battle_start"
+
+[sub_resource type="Resource" id="Resource_tc7qe"]
+script = ExtResource("8_r6mgn")
+trigger = SubResource("Resource_rbod7")
+cadence = SubResource("Resource_l4ac2")
+effects = Array[ExtResource("11_6ln58")]([SubResource("Resource_2yfiy")])
+
+[sub_resource type="Resource" id="Resource_3kfve"]
+script = ExtResource("7_6ak2m")
+rules = Array[ExtResource("8_r6mgn")]([SubResource("Resource_tc7qe")])
+
+[sub_resource type="Resource" id="Resource_5xboe"]
+script = ExtResource("2_20hx8")
 stat = &"max_armor"
 amount = 18.0
 
-[sub_resource type="Resource" id="Resource_7x0tm"]
-script = ExtResource("2_x8wwh")
+[sub_resource type="Resource" id="Resource_pgwdn"]
+script = ExtResource("2_20hx8")
 stat = &"max_hp"
 amount = 10.0
 
-[sub_resource type="Resource" id="Resource_tiiwb"]
-script = ExtResource("6_lqyik")
+[sub_resource type="Resource" id="Resource_cgr0c"]
+script = ExtResource("6_fo63h")
 name = "大树"
 names_by_lang = {
 "en": "Old Tree"
@@ -68,24 +87,24 @@ prefixes_by_lang = {
 }
 after = 6
 lock = "bag"
-mods = Array[ExtResource("2_x8wwh")]([SubResource("Resource_riti0"), SubResource("Resource_7x0tm")])
-bonus_pool = Array[ExtResource("7_20hx8")]([SubResource("Resource_l3ikt"), SubResource("Resource_6ln58")])
+mods = Array[ExtResource("2_20hx8")]([SubResource("Resource_5xboe"), SubResource("Resource_pgwdn")])
+bonus_pool = Array[ExtResource("7_6ak2m")]([SubResource("Resource_ha82f"), SubResource("Resource_3kfve")])
 bonus_count = 1
 
-[sub_resource type="Resource" id="Resource_4tu4i"]
-script = ExtResource("5_ptg7x")
-stages = Array[ExtResource("6_lqyik")]([SubResource("Resource_6ak2m"), SubResource("Resource_tiiwb")])
+[sub_resource type="Resource" id="Resource_vbjra"]
+script = ExtResource("5_kf28g")
+stages = Array[ExtResource("6_fo63h")]([SubResource("Resource_8ec8d"), SubResource("Resource_cgr0c")])
 stage0_name = "树苗"
 stage0_names = {
 "en": "Sapling"
 }
 
-[sub_resource type="Resource" id="Resource_x651y"]
-script = ExtResource("10_kf28g")
+[sub_resource type="Resource" id="Resource_tysqh"]
+script = ExtResource("15_4tu4i")
 cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
 
 [resource]
-script = ExtResource("9_6aeoh")
+script = ExtResource("14_tiiwb")
 id = &"ironwood_sapling"
 display_name = "铁木苗"
 display_names = {
@@ -94,8 +113,8 @@ display_names = {
 descriptions = {
 "en": ""
 }
-shape = SubResource("Resource_x651y")
+shape = SubResource("Resource_tysqh")
 rarity = 2
 tags = Array[StringName]([&"trinket", &"faith:nature", &"nature", &"seed"])
 material = "wood"
-growth = SubResource("Resource_4tu4i")
+growth = SubResource("Resource_vbjra")

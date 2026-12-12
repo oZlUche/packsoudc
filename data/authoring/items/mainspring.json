@@ -21,13 +21,37 @@
   "material": "metal",
   "combat": {
     "base_stats": {
-      "max_stamina": 80,
-      "regen_stamina": 8
-    }
+      "max_stamina": 80
+    },
+    "rules": [
+      {
+        "trigger": "@on_battle_start",
+        "cadence": "@always",
+        "effects": [
+          {
+            "type": "shift_axis",
+            "target": "SELF",
+            "axis": "regen_stamina",
+            "delta": 8
+          }
+        ]
+      }
+    ]
   },
   "wild": {
-    "base_stats": {
-      "regen_stamina": 4
-    }
+    "rules": [
+      {
+        "trigger": "@on_battle_start",
+        "cadence": "@always",
+        "effects": [
+          {
+            "type": "shift_axis",
+            "target": "SELF",
+            "axis": "regen_stamina",
+            "delta": 4
+          }
+        ]
+      }
+    ]
   }
 }

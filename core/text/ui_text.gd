@@ -1320,7 +1320,7 @@ const TEXT := {
 	"perk.train_capped": {"zh": "锻炼已到上限", "en": "Training limit reached"},
 	"perk.train_done": {"zh": "向大地之神锻炼：棋盘多了 %d 行（现在 %d × %d）", "en": "Trained with The Earth God: the Board gained %d rows (now %d × %d)"},
 	"perk.train_summary": {"zh": "神坛：锻炼，棋盘 +%d 行（局内）", "en": "Altar: train, Board +%d rows (for this run)"},
-	"perk.axis_boost": {"zh": "开战时获得 %d 层「%s」（%s）", "en": "Start each battle with %d stacks of \"%s\" (%s)"},
+	"perk.axis_boost": {"zh": "[开战时]【%s】×%d（%s）", "en": "[At battle start] %s ×%d (%s)"},
 	"perk.enchant": {"zh": "开战时%s火焰附魔（每击附带火焰伤害：武器伤害的 %d%%，至少 %.0f 点）", "en": "At battle start, %s get a Fire enchant (each hit adds Fire damage: %d%% of the weapon's damage, at least %.0f)"},
 	"perk.enchant_all": {"zh": "全部武器", "en": "all weapons"},
 	"perk.enchant_some": {"zh": "随机 %d 把武器", "en": "%d random weapons"},
@@ -1961,9 +1961,9 @@ const TEXT := {
 	"fx.strip_all": {"zh": "清掉%s全部%s", "en": "strip %s of all %s"},     # who, status
 	"fx.strip": {"zh": "移除%s %d 层%s", "en": "strip %s of %d %s"},
 	"fx.axis_unknown": {"zh": "改 %s ?", "en": "change %s ?"},
-	"fx.axis_opp": {"zh": "施加 %d 层【%s】", "en": "give the opponent %d %s"},
-	"fx.axis_both": {"zh": "对双方各施加 %d 层【%s】", "en": "give both sides %d %s"},
-	"fx.axis_self": {"zh": "获得 %d 层【%s】", "en": "gain %d %s"},
+	"fx.axis_opp": {"zh": "施加【%s】×%d", "en": "give the opponent %s ×%d"},
+	"fx.axis_both": {"zh": "对双方施加【%s】×%d", "en": "give both sides %s ×%d"},
+	"fx.axis_self": {"zh": "【%s】×%d", "en": "%s ×%d"},
 	"fx.axis_overflow": {"zh": "（%s满了多出的层数改为%s）", "en": " (stacks past the %s cap become %s)"},
 	"fx.decay": {"zh": "倒数一秒", "en": "tick down one second"},
 	# —— 221 F5a：reactions ——

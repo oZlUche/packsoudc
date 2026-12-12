@@ -26,6 +26,6 @@ rarity = 2
 tags = Array[StringName]([&"material", &"ingredient", &"nature", &"beast_part", &"blood_flesh"])
 material = "flesh"
 eat_trait = {
-"haste": -4,
-"regen_hp": 5.4
+"haste": -1,
+"regen_hp": 5
 }

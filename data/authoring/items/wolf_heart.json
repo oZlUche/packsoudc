@@ -22,12 +22,23 @@
   ],
   "material": "flesh",
   "wild": {
-    "base_stats": {
-      "regen_hp": 1.8
-    }
+    "rules": [
+      {
+        "trigger": "@on_battle_start",
+        "cadence": "@always",
+        "effects": [
+          {
+            "type": "shift_axis",
+            "target": "SELF",
+            "axis": "regen_hp",
+            "delta": 2
+          }
+        ]
+      }
+    ]
   },
   "eat_trait": {
-    "damage": 8,
-    "taken": 4
+    "damage": 3,
+    "taken": 1
   }
 }

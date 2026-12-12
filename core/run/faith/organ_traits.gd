@@ -10,8 +10,9 @@ const KEYS: Array[StringName] = [&"damage", &"haste", &"max_hp", &"regen_hp", &"
 ## 395 第六节（作者 11-25 19:02「三种腺体改成每次攻击对自己和敌人额外附加一层对应元素」）：这几个键是元素印的状态 id，
 ## 数 = 己方武器每出手一次给敌我各叠几层
 const MARKS: Array[StringName] = [&"scorch", &"chill", &"poison"]
-## 写成百分数的键（[method rows]）
-const PCT_KEYS: Array[StringName] = [&"damage", &"haste", &"taken"]
+## 作者 12-12（统一成轴层数）：这几个键的数是**标准轴的层数**，开战时进那条轴（[method apply_values]）。
+## 合计可能带小数（赐福 ×1.5），按 [method layers] 四舍五入、至少 1 层
+const AXIS_KEYS := {&"damage": StatAxes.DAMAGE_DEALT, &"haste": StatAxes.ATTACK_SPEED, &"taken": StatAxes.DAMAGE_TAKEN, &"regen_hp": StatAxes.REGEN_HP}
 ## 1 = 越大越好，-1 = 越小越好（受到的伤害）
 const GOOD := {&"damage": 1, &"haste": 1, &"max_hp": 1, &"regen_hp": 1, &"scorch": 1, &"chill": 1, &"poison": 1, &"taken": -1}
 
@@ -50,14 +51,12 @@ static func totals(run: RunState) -> Dictionary:
 	return out
 
 
-## 生命上限、每秒回复（并进 [method RunState.god_stat_bonus]，基线加算）
+## 生命上限（并进 [method RunState.god_stat_bonus]，基线加算）
 static func stat_bonus(run: RunState) -> Dictionary:
 	var t := totals(run)
 	var out := {}
 	if float(t.get(&"max_hp", 0.0)) != 0.0:
 		out[BattleStats.MAX_HP] = float(t[&"max_hp"])
-	if float(t.get(&"regen_hp", 0.0)) != 0.0:
-		out[BattleStats.REGEN_HP] = float(t[&"regen_hp"])
 	return out
 
 
@@ -70,11 +69,10 @@ static func apply(input: CompileInput, run: RunState) -> void:
 static func apply_values(input: CompileInput, t: Dictionary) -> void:
 	if t.is_empty():
 		return
-	if float(t.get(&"damage", 0.0)) != 0.0:
-		input.mods.append(StatModifier.make(BattleStats.DAMAGE, StatModifier.Mode.MULT, float(t[&"damage"])))
-	if float(t.get(&"haste", 0.0)) != 0.0:
-		input.mods.append(StatModifier.make(BattleStats.HASTE, StatModifier.Mode.MULT, float(t[&"haste"])))
-	input.taken_pct += float(t.get(&"taken", 0.0))
+	for k in AXIS_KEYS:
+		var n := layers(float(t.get(k, 0.0)))
+		if n != 0:
+			input.shift_axis(AXIS_KEYS[k], n)
 	for id in MARKS:
 		var n := roundi(float(t.get(id, 0.0)))
 		var mark: BuffDef = ContentLibrary.buffs().get(id, null)
@@ -100,6 +98,19 @@ static func _on_attack(effects: Array[CombatEffect]) -> AbilityRule:
 	return r
 
 
+## 合计折成层数：四舍五入，不是 0 就至少 1 层（带符号）
+static func layers(v: float) -> int:
+	if v == 0.0:
+		return 0
+	return int(signf(v)) * maxi(1, floori(absf(v) + 0.5))
+
+
+## 轴那几项的写法「【强攻】×3」（负数取反名：「【减速】×1」）
+static func _axis_text(k: StringName, v: float) -> String:
+	var n := layers(v)
+	return UiText.t("fx.axis_self") % [StatAxes.name_of(AXIS_KEYS[k], n), absi(n)]
+
+
 ## 一组特性写成一条一条，好处在前、坏处在后（[param values] 是 {键: 数}）
 static func lines(values: Dictionary) -> Array[String]:
 	var good: Array[String] = []
@@ -108,8 +119,11 @@ static func lines(values: Dictionary) -> Array[String]:
 		var v := float(values.get(k, values.get(String(k), 0.0)))
 		if v == 0.0:
 			continue
-		var signed := ("+" if v > 0.0 and not MARKS.has(k) else "") + TextTemplate.num(v)     # 元素印写层数，不带号
-		var one := UiText.t("trait." + String(k)) % signed
+		var one := ""
+		if AXIS_KEYS.has(k):
+			one = "[%s] %s" % [UiText.t("trig.battle_start"), _axis_text(k, v)]     # 作者 12-12：战斗内的轴写「[开战时]【强攻】×3」
+		else:
+			one = UiText.t("trait." + String(k)) % (("+" if v > 0.0 and not MARKS.has(k) else "") + TextTemplate.num(v))     # 元素印写层数，不带号
 		if v * float(GOOD[k]) > 0.0:
 			good.append(one)
 		else:
@@ -125,8 +139,17 @@ static func rows(values: Dictionary) -> Array:
 		var v := float(values.get(k, values.get(String(k), 0.0)))
 		if v == 0.0:
 			continue
-		var amount := UiText.t("trait_name.stacks") % TextTemplate.num(v) if MARKS.has(k) else ("+" if v > 0.0 else "") + TextTemplate.num(v) + ("%" if PCT_KEYS.has(k) else "")
-		var row := [UiText.t("trait_name." + String(k)), amount, v * float(GOOD[k]) > 0.0]
+		var name := UiText.t("trait_name." + String(k))
+		var amount := ""
+		if AXIS_KEYS.has(k):
+			var n := layers(v)
+			name = "[%s]【%s】" % [UiText.t("trig.battle_start"), StatAxes.name_of(AXIS_KEYS[k], n)]
+			amount = "×%d" % absi(n)
+		elif MARKS.has(k):
+			amount = UiText.t("trait_name.stacks") % TextTemplate.num(v)
+		else:
+			amount = ("+" if v > 0.0 else "") + TextTemplate.num(v)
+		var row := [name, amount, v * float(GOOD[k]) > 0.0]
 		(good if row[2] else bad).append(row)
 	return good + bad
 
