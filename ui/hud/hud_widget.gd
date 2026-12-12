@@ -182,8 +182,8 @@ func set_editing(on: bool) -> void:
 ## 190：宿主排完一遍告诉这件在不在栏里。235：石刻栏里带凹槽的件换浅色凹槽
 ## （[constant UiTheme.PANEL_HUD_WELL]），拖出栏回通用凹槽；自有底的件（倒计时的晷面、弯皮带）不动。没变就不动
 func set_in_bar(on: bool) -> void:
-	if theme_type_variation == UiTheme.PANEL_HUD or theme_type_variation == UiTheme.PANEL_HUD_WELL:
-		var want := UiTheme.PANEL_HUD_WELL if on else UiTheme.PANEL_HUD
+	if theme_type_variation in [UiTheme.PANEL_HUD, UiTheme.PANEL_HUD_WELL, UiTheme.PANEL_HUD_CARVED]:
+		var want := UiTheme.PANEL_HUD_CARVED if on else UiTheme.PANEL_HUD     # 473：栏里不套方格
 		if theme_type_variation != want:
 			theme_type_variation = want
 			UiTheme.apply_tone(self, want)
