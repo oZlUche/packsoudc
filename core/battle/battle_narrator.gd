@@ -2,7 +2,7 @@
 ##
 ## 一次出手 = 一组：从一条 item_fired 起，同一刻里同一方同一件引出的伤害、治疗、施加都归这一组；
 ## 没有出手事件的行（持续伤害、消失、倒下、反应……）各自成组。相邻两组的正文交替用 `log_a` / `log_b` 两种墨，
-## 组内的数字与属性词仍用属性色。同一组第二行起缩进、省掉「谁使用什么」。
+## 组内的数字与属性词仍用属性色。同一组第二行起缩进；472（作者 12-12）：每行都写全「谁使用什么」，不写「又」。
 ##
 ## 每行 `{time, group, side, at, text}`：`at` = 引出这一行的事件在日志里的下标（末行战报是日志长度），
 ## 回放放过那条事件就把这一行贴上去；`text` 是 bbcode，颜色写成颜色名（`[color=@log_a]`、`@dmg_fire`……），界面按底色深浅换（[method UiPalette.resolve_styles]）。
@@ -208,7 +208,7 @@ class _Narration:
 			if reacted:
 				body = UiText.t("log.reaction_hit") % [dealt, type_word]
 			else:
-				body = (UiText.t("log.hit_more") % [dealt, type_word]) if int(g["lines"]) > 0 else (UiText.t("log.hit") % [actor, item, dealt, type_word])
+				body = UiText.t("log.hit") % [actor, item, dealt, type_word]     # 472（作者 12-12）：同一下的第二种伤害也写全「谁使用什么」，不用「又」
 			if crit:
 				body = _paint(UiText.t("log.crit"), num_c) + body
 			# 309（E02，对齐 305）：格挡、护甲各写各的 —— 格挡在易伤前抵掉，护甲在最后当血的延伸吸收；
@@ -229,8 +229,7 @@ class _Narration:
 		var n := _paint(str(StatMath.to_int(e.get_int(&"delta"))), "heal")
 		if not _last.is_empty() and int(_last["side"]) == e.side and int(_last["uid"]) > 0:
 			var g := _last
-			var body: String = (UiText.t("log.heal_more") % n) if int(g["lines"]) > 0 \
-				else (UiText.t("log.heal") % [_who(e.side), _item(e.side, int(g["uid"]), int(g["step"])), n])
+			var body: String = UiText.t("log.heal") % [_who(e.side), _item(e.side, int(g["uid"]), int(g["step"])), n]
 			_put(i, e, g, body)
 			return
 		_alone(i, e, UiText.t("log.heal_bare") % [_who(e.side), n])
@@ -248,14 +247,11 @@ class _Narration:
 			return
 		var g := _last
 		var actor := int(g["side"])
-		var more := int(g["lines"]) > 0
 		var body := ""
 		if actor == e.side:
-			body = (UiText.t("log.gain_more") % [delta, buff, total]) if more \
-				else (UiText.t("log.gain") % [_who(actor), _item(actor, int(g["uid"]), int(g["step"])), delta, buff, total])
+			body = UiText.t("log.gain") % [_who(actor), _item(actor, int(g["uid"]), int(g["step"])), delta, buff, total]
 		else:
-			body = (UiText.t("log.apply_more") % [_who(e.side), delta, buff, total]) if more \
-				else (UiText.t("log.apply") % [_who(actor), _item(actor, int(g["uid"]), int(g["step"])), _who(e.side), delta, buff, total])
+			body = UiText.t("log.apply") % [_who(actor), _item(actor, int(g["uid"]), int(g["step"])), _who(e.side), delta, buff, total]
 		_put(i, e, g, body)
 
 	## 记两方身上现在的层数（推断持续伤害来源用）
