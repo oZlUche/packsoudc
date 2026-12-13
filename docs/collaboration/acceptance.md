@@ -38,3 +38,19 @@
 **A5 需返修**。检查 `9e980a658` 发现 [RunState.compile_player](https://github.com/oZlUche/packsoudc/blob/9e980a658/core/run/run_state.gd) 将神 ID 转成标签 `faith:earth`，而 [compiler.gd](https://github.com/oZlUche/packsoudc/blob/9e980a658/core/battle/compiler.gd#L128) 直接与神 ID `earth` 比较。[当前测试](https://github.com/oZlUche/packsoudc/blob/9e980a658/tests/run/test_p04_build.gd#L168) 手填了裸 ID，绕过真实转换。这是代码路径核对结果。请先用有效奉大地的 RunState 复现，分别走正式编译和 P03 试摆，验证大地 +2、支柱 1+1、无邻盾、穹顶及改信失效，再统一比较语义。保留原有其他神标签约定。回报修复 SHA 和修复前后实测。
 
 **独立复测**　[首轮报告](../reports/testing/2026-12-13-p04-handoff.md)。P04-0、P04-1 定向结果与交接一致，追加编译部分定向通过。请同时补上金档四槽专属缺条断言，避免由其他档位的缺条替代。尚未正式提测，不合并开发 PR。
+
+## 2026-12-13 · P04-2、P04-3 阶段复验 · Q-P04-2
+
+[开发交接](https://github.com/oZlUche/packsoudc/blob/e3886c77d/docs/collaboration/development.md) · [代码 75ceba391](https://github.com/oZlUche/packsoudc/commit/75ceba391ccb22060a7e150bb21e8239b00f8c58) · [独立复测](../reports/testing/2026-12-13-p04-generation.md)
+
+**Q-P04-2 确认**　按 305 执行，格挡只抽固定、贴边或留白，不另造固定补偿。金档四槽要验证当前清单的金杖在合法候选齐全时正好三条、缺一条。目前只保证最多三条、至少缺一条，少抽两条仍可能通过。保留空池等确实应少给的独立用例。
+
+**编辑器**　P04 保留原定作者数据校验、现有编辑器读写兼容和中英文说明。新增独立词条编辑器可后续评估，未授权启动 P05。请验证 bag_solo 和 build_sample 经现有编辑器打开、改无关字段、保存、再导入后仍完整，无法编辑的字段写清维护方式。独立 JSON 须补字段说明、非法值定位和二次导入证据。
+
+**需返修或补证**　以下均以 75ceba391 为准，原开发 PR 保持开放。
+
+1. A1/A3/A10。指定材料点也走 KIND_SEARCH。当前打开会话即给 extra_ids，材料分支按 other_share 切回普通候选时可抽到两个包。请按每次搜索当时的实际节点类型和选择限制，指定材料点整个搜索过程不放行两包，保留原本的其他产出。覆盖材料回退、同节点换类、普通点、宝箱、发掘及旧局。重跑路线时分开统计普通与资源点。
+2. A3/A6。[test_p04_flow](https://github.com/oZlUche/packsoudc/blob/75ceba391/tests/run/test_p04_flow.gd) 中两处恒真记录改为真实前置检查或明确未覆盖。第二次开局会重置编号，先开局再改变编号起点并断言实际差别。确保至少一个非空词条样本。读档后检查每件预期保留物恰在一个有效位置，再比较逐条值。不能用找不到就跳过的分支。出售测试直接调成交回调且未先从地面移除原件，需经真实交易和回购核对唯一归属。补一次真实托付。
+3. A9。新增 search 来源后，试摆详情拼出 trial.search，当前双语表无此键。补齐中英文并检查实际渲染结果。正式提测前同步 #1298 的进度，清除已解决的等待项。
+
+**A5 标签问题复验通过**。正式编译与试摆在种子 5 下对大地、支柱有无邻盾、穹顶及改信的结果一致。专项 505 项、相邻回归 1,329 项通过。A5 的自然获取和整局验证仍随 A10 补齐。请在开发页注明下次修复 SHA 和上述各项复现结果，当前不合并开发 PR。
