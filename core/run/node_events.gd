@@ -1316,6 +1316,7 @@ func open_chest(node: MapNode) -> bool:
 		return hooks.bless_substitute(ids, base.bless_chance, base.bless_chance_active, bless_rng)     # 095：赐福版照换
 	var wr: WeakRef = weakref(session)     # 237：同上，不让会话绑住自己
 	session.ended.connect(func(reason: StringName): _close_search(node, wr.get_ref() as SearchSession, reason))
+	session.kind = SearchSession.KIND_CHEST     # P04：宝箱不是普通搜索
 	var chest := ChestPlacer.chest_of(node).duplicate()
 	chest["opened"] = true
 	node.content[ChestPlacer.KEY] = chest
@@ -1339,6 +1340,7 @@ func open_dig(node: MapNode, only: Array, rng: RandomNumberGenerator) -> SearchS
 	sr.encounter_curve = [0.0] as Array[float]
 	var session := SearchSession.new(node, sr, items, rng, _depth_of(node) if node != null else 0.0)
 	session.detached = true
+	session.kind = SearchSession.KIND_DIG     # P04：发掘不是普通搜索
 	session.searches_done = 0
 	session.only_tags = only.duplicate()
 	session.produce = node.produce if node != null else {}

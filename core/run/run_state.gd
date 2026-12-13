@@ -149,6 +149,10 @@ var item_sources: Dictionary = {}
 var trades: Array = []
 ## P04：局内临时赐福层这次远征发过的（种类 → {uid, def}）。发过就不再发，摘掉不退。没有不写键
 var temp_issued: Dictionary = {}
+## P04：这一局开局时章节开着构筑小样（[member ChapterDef.build_sample]）。读档按存档里的，不看现在的章节。没开不写键
+var build_sample: bool = false
+## P04：正常战利品已经提交过几次（词条种子的「提交次数」）。没有不写键
+var loot_commits: int = 0
 ## 104：这一局获得过 / 置入过棋盘的道具种类（定义 id → true），给载荷的 first_in_run。跟着存档
 var acquired_ids: Dictionary = {}
 var placed_ids: Dictionary = {}
@@ -224,6 +228,7 @@ static func start(
 	s.run_seed = p_seed
 	s.run_id = ExperimentManifest.new_id("run")
 	s.chapter = p_chapter
+	s.build_sample = p_chapter.build_sample
 	s.items = p_items
 	s.enemies = p_enemies
 	s.sets = p_sets
@@ -1002,6 +1007,7 @@ func _check_faith_changed() -> void:
 	var now := [selected_faith, active_faith_id()]
 	if now != _faith_seen:
 		_faith_seen = now
+		_drop_temp_on_convert()
 		faith_changed.emit()
 
 
@@ -1109,11 +1115,39 @@ func holder_of(uid: int) -> ItemContainer:
 	return null
 
 
-func _offer_loot(container: GridInventory) -> void:
+## P04：一次普通搜索刚翻出来的实物。宝箱、发掘不算普通搜索（[member SearchSession.kind]）
+func _search_found(_found: Array[StringName], _met: Dictionary, node: MapNode) -> void:
+	var session := events.current_search if events != null else null
+	if session == null or session.kind != SearchSession.KIND_SEARCH:
+		return
+	for inst in session.last_new:
+		record_source(inst, "search")
+	_stamp_new(session.last_new, "search", node.id if node != null else -1, session.searches_done - 1)
+
+
+## P04：给这次提交的新实物各生成一次词条（只在构筑小样的新局里）。序号按摆放位置和定义排，不看编号
+func _stamp_new(fresh: Array, source: String, node_id: int, commit: int) -> void:
+	if not build_sample or items == null:
+		return
+	var rows: Array = fresh.duplicate()
+	rows.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool:
+		if a.origin.y != b.origin.y:
+			return a.origin.y < b.origin.y
+		if a.origin.x != b.origin.x:
+			return a.origin.x < b.origin.x
+		return String(a.def.id) < String(b.def.id))
+	for i in rows.size():
+		ItemAffixes.stamp(rows[i] as ItemInstance, ItemAffixes.seed_of(run_seed, source, node_id, commit, i), source, items)
+
+
+func _offer_loot(container: GridInventory, fresh: bool = true) -> void:
 	if container == null or container.item_count() == 0:
 		return
 	for item in container.items():
 		record_source(item, "loot")
+	if fresh:
+		_stamp_new(container.items(), "loot", travel.current_id if travel != null else -1, loot_commits)
+		loot_commits += 1
 	if pending_loot != null:
 		# 上一份还没处理就来了新的（搜索收获 + 遭遇的尸体）：并成一份，一件都不丢。
 		# 087：尸体容器可能是棋盘模式（包当背景），两边都往一块够大的自由容器里搬，放不下就加高
@@ -1468,6 +1502,8 @@ func _wire_events() -> void:
 	events.battle_finished.connect(func(_n: MapNode, _r: BattleResult, won: bool): _tally_battle(won))
 	events.rested.connect(func(_n: MapNode, _got: int): skills.on_rest())     # 256：偷袭在休息点补一次
 	events.search_opened.connect(func(n: MapNode, s: SearchSession):
+		if s != null:
+			s.searched.connect(_search_found.bind(n))     # P04：普通搜索的新实物记来源、生成词条
 		if s == null or not s.detached:
 			_tally_search(n))     # 发掘那一次不算搜过这个点
 	events.loot_ready.connect(func(_n: MapNode, corpse: GridInventory): _offer_loot(corpse))
@@ -1557,11 +1593,28 @@ func _placed(inst: ItemInstance) -> void:
 	var shop := events.current_shop if events != null else null
 	if shop != null and shop.returning:
 		return
+	_grant_temp(inst)
 	var first := not placed_ids.has(String(inst.def.id))
 	placed_ids[String(inst.def.id)] = true
 	lore.meet(inst.def.id)
 	faith_power.credit(&"place_item", {"value": ItemValue.of(inst.def), "id": String(inst.def.id), "tags": _tag_strings(inst.def),
 		"rarity": inst.def.rarity, "first_in_run": first})
+
+
+## P04：构筑小样的新局里，奉大地时首件经普通搜索或正常战利品取得、正式入包的清单盾挂上「大地守护」（每次远征一次）
+func _grant_temp(inst: ItemInstance) -> void:
+	if not build_sample or board == null or not board.has_item(inst.uid) or board.bag_of(inst.uid) == GridInventory.EMPTY_UID:
+		return
+	var source := String((item_sources.get(str(inst.uid), {}) as Dictionary).get("source", ""))
+	TempLayers.grant(inst, TempLayers.EARTH_GUARD, source, active_faith_id(), temp_issued)
+
+
+## P04：改信脱离大地，挂着的大地守护清掉，次数不退（有效信仰一时断开只是休眠，编译时不算，不清）
+func _drop_temp_on_convert() -> void:
+	if temp_issued.is_empty() or selected_faith == TempLayers.EARTH:
+		return
+	for inst in _owned_now():
+		TempLayers.clear(inst as ItemInstance)
 
 
 func _merchant_owns(uid: int) -> bool:
@@ -1590,6 +1643,7 @@ func _trade_committed(got: Array, gave: Array, paid: int, change: int, node_id: 
 			_placed(item)
 	for item: ItemInstance in gave:
 		record_source(item, "found")
+		TempLayers.clear(item)     # P04：出售成交清除临时层；回购不重发（次数记在 temp_issued）
 		sold.append(item.uid)
 	trades.append({"index": trades.size() + 1, "node": node_id, "bought": bought, "sold": sold, "paid": paid, "change": change})
 
@@ -1728,6 +1782,10 @@ func to_dict() -> Dictionary:
 	}
 	if not temp_issued.is_empty():
 		out["temp_issued"] = temp_issued.duplicate(true)     # P04：没有不写键，旧档逐字节不变
+	if build_sample:
+		out["build_sample"] = true
+	if loot_commits > 0:
+		out["loot_commits"] = loot_commits
 	return out
 
 
@@ -1927,7 +1985,7 @@ static func from_dict(
 		var haul_grid := GridInventory.from_dict(haul, p_items, Vector2i.ZERO, lost_haul)
 		for inst in lost_haul:
 			s.rehome(inst, haul_grid, "search_haul")
-		s._offer_loot(haul_grid)     # 审查 B1：存档时开着的搜索的收获 → 待拾取（和离开搜索一样）
+		s._offer_loot(haul_grid, false)     # 审查 B1：存档时开着的搜索的收获 → 待拾取（和离开搜索一样）
 	s.phase = int(d.get("phase", Phase.PICK_SPAWN))
 	s.end_reason = StringName(String(d.get("end_reason", "")))
 	s.boss_cleared = bool(d.get("boss_cleared", false))
@@ -1944,6 +2002,8 @@ static func from_dict(
 	s.item_sources = d.get("item_sources", {}).duplicate(true)
 	s.trades = d.get("trades", []).duplicate(true)
 	s.temp_issued = (d.get("temp_issued", {}) as Dictionary).duplicate(true)
+	s.build_sample = bool(d.get("build_sample", false))
+	s.loot_commits = int(d.get("loot_commits", 0))
 	for inst in s._owned_now():
 		var why := TempLayers.sanitize(inst as ItemInstance)
 		if not why.is_empty():

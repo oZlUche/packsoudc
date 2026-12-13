@@ -30,6 +30,13 @@ var searches_done: int = 0
 var found: Array[StringName] = []
 ## 收获容器（6.1 的做法）：每搜一次找到的摆进来，亮出来的可以直接从这里拿走；会话结束时剩下的就是 [method haul]
 var haul_box: GridInventory = null
+## P04：普通搜索 / 宝箱 / 发掘（只有普通搜索的新实物生成词条）
+const KIND_SEARCH := &"search"
+const KIND_CHEST := &"chest"
+const KIND_DIG := &"dig"
+var kind: StringName = KIND_SEARCH
+## P04：最近一次 [method search] 新放进收获箱的实例（遭遇了就是空的）
+var last_new: Array[ItemInstance] = []
 var encounter: Dictionary = {}
 var active: bool = true
 ## 095：翻到的东西按概率换成赐福版 `func(ids) -> ids`（NodeEvents 接）
@@ -107,6 +114,7 @@ func search() -> Dictionary:
 		if built is Dictionary and not (built as Dictionary).is_empty():
 			met = built
 	var got: Array[StringName] = []
+	last_new.clear()
 	if met.is_empty():
 		got = _scripted_finds(k)
 		# 246 补充二：抽来的魔晶石换品、抽次数 —— 随机数另起一条（由主随机数派生、不消耗它），剧本给的不动
@@ -133,6 +141,9 @@ func search() -> Dictionary:
 		if packed["board"] != haul_box:
 			haul_box = packed["board"]
 			haul_changed.emit(haul_box)
+		for inst in haul_box.items():
+			if not before.has((inst as ItemInstance).uid):
+				last_new.append(inst)
 		if crng != null:
 			CrystalRoll.roll_charges_of(haul_box.items().filter(func(i: ItemInstance) -> bool: return not before.has(i.uid)), crng)
 	searches_done += 1
