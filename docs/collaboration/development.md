@@ -112,7 +112,7 @@
 | 规则表 | [balance/affix_rules.json](../../data/authoring/balance/affix_rules.json) | 槽数白 0、绿 1、蓝 1～2、紫 2～3、金 3～4；复杂上限白 0、其余 1（可改 2）；类别 40∶25；候选 flat、pct、edge、room 的首测数值；20 件清单与主属性。运行时直接读，同 power_weights.json，不进 .tres 导入 |
 | 校验器与生成 | [item_affixes.gd](../../core/inventory/item_affixes.gd) | `exclusion` 给出不能有词条的理由；`candidates` 先过滤（主属性必须在基础属性里、留白须有可取得的包能整件装下再空 2 格）；`roll` 先按类别权重抽类别再类内等权，每种最多一次，贴边与留白互斥，空池停下并记 `miss`；`seed_of(局种, 来源, 节点, 提交次数, 物品序号)`，不用编号和时钟 |
 | 实例存储 | `ItemInstance.state.affixes = {v, src, slots, rolls:[{id, value}], miss?}` | 没词条不写键。读档只拿掉读不懂的（非表、版本不认识、缺 id 或值），物品保留、其他未知字段原样保留；已抽值照存，作者改规则表不追改 |
-| 临时层 | [temp_layers.gd](../../core/run/faith/temp_layers.gd) | 「大地守护」：须有效奉大地、来源为 search/loot、清单里的盾、非旧派生、非固有信仰物、本次远征未发过。挂上后 `Blessings.bless_instance` / `best_candidate` 跳过它（互斥）。读档遇到与旧派生双标的，摘掉新层、保留旧路径并告警 |
+| 临时层 | [temp_layers.gd](../../core/inventory/temp_layers.gd) | 「大地守护」：须有效奉大地、来源为 search/loot、清单里的盾、非旧派生、非固有信仰物、本次远征未发过。挂上后 `Blessings.bless_instance` / `best_candidate` 跳过它（互斥）。读档遇到与旧派生双标的，摘掉新层、保留旧路径并告警 |
 | 存读 | [run_state.gd](../../core/run/run_state.gd) | `RunState.temp_issued`，没有不写键，局内存档不升版 |
 | 导入校验 | [content_importer.gd](../../core/authoring/content_importer.gd) `validate_affix_rules`，[import_content.gd](../../tools/import_content.gd) | 清单点名的道具须存在且合法，否则导入失败并点名 |
 
