@@ -57,19 +57,19 @@ static func run_route(t: TestCase) -> void:
 	var s := Preview._run(c, 5, &"ascension_7")
 	var start := s.map.entry_ids[0]
 	t.check(s.pick_spawn(start), "出生")
-	var tr := s.travel
-	var to := tr.available_moves()[0]
-	tr.clock.total = 9
+	var travel := s.travel
+	var to := travel.available_moves()[0]
+	travel.clock.total = 9
 	var cd := CountdownModule.of(s)
 	var old := cd.spent()
 	var wait := ActionPreview.waiting(s, 1)
 	_bill(t, wait, 1, 0, 0, 0)
-	tr.wait(1)
+	travel.wait(1)
 	t.eq(cd.spent() - old, wait[ActionPreview.COUNTDOWN], "进阶取整")
-	t.eq(tr.distance, 0, "等待不移动")
-	t.eq(tr.arrivals.keys(), [start], "只到过出生点")
-	tr.action_cost_mult = 2
-	tr.free_step_every = 1
+	t.eq(travel.distance, 0, "等待不移动")
+	t.eq(travel.arrivals.keys(), [start], "只到过出生点")
+	travel.action_cost_mult = 2
+	travel.free_step_every = 1
 	var before := RunSave.to_text(s)
 	var path: Array[int] = [to, start, to]
 	var p := ActionPreview.of(s, path)
@@ -77,29 +77,29 @@ static func run_route(t: TestCase) -> void:
 	t.eq(ActionPreview.of(s, path), p, "重复悬停预览一致")
 	t.eq(RunSave.to_text(s), before, "预览不写入、不动随机流")
 	# 隔离节点事件，保留真实移动、行动时钟和倒计时。
-	tr.arrival_gate = Callable()
-	tr.on_node_event = Callable()
+	travel.arrival_gate = Callable()
+	travel.on_node_event = Callable()
 	old = cd.spent()
-	t.check(tr.step_to(to), "超重首步")
-	t.eq(tr.last_cost, 2, "超重扣两点")
+	t.check(travel.step_to(to), "超重首步")
+	t.eq(travel.last_cost, 2, "超重扣两点")
 	_bill(t, ActionPreview.of(s, [start]), 0, 1, 0, 0)
-	t.check(tr.step_to(start), "免费折返")
-	t.eq(tr.last_cost, 0, "免费仍走了一格")
-	t.check(tr.step_to(to), "再走同一条边")
+	t.check(travel.step_to(start), "免费折返")
+	t.eq(travel.last_cost, 0, "免费仍走了一格")
+	t.check(travel.step_to(to), "再走同一条边")
 	t.eq(cd.spent() - old, p[ActionPreview.COUNTDOWN], "整条路线与实扣一致")
-	t.eq(tr.distance, 3, "实际三段")
-	t.eq(tr.exploration, 1, "重复边不增加探索")
-	var remote := s.map.node_ids().filter(func(id): return not tr.arrivals.has(id) and not tr.available_moves().has(id))
+	t.eq(travel.distance, 3, "实际三段")
+	t.eq(travel.exploration, 1, "重复边不增加探索")
+	var remote := s.map.node_ids().filter(func(id): return not travel.arrivals.has(id) and not travel.available_moves().has(id))
 	t.check(not remote.is_empty(), "有远处落点")
 	if remote.is_empty():
 		return
 	var jump := MoveIntent.teleport(to, remote[0], 3)
 	_bill(t, ActionPreview.relocation(s, jump), 0, 1, 1, 0)
-	t.check(tr.apply(jump), "免费传送")
-	t.eq(tr.last_cost, 0, "没有按地图间隔多扣")
+	t.check(travel.apply(jump), "免费传送")
+	t.eq(travel.last_cost, 0, "没有按地图间隔多扣")
 	var back := _reload(s)
 	t.eq(back.run_id, s.run_id, "远征标识不变")
-	t.eq(back.travel.to_dict(), tr.to_dict(), "重载不添账")
+	t.eq(back.travel.to_dict(), travel.to_dict(), "重载不添账")
 	t.eq(back.travel.arrivals.size(), 3, "传送只发现终点")
 	t.eq(back.travel.distance, 4, "四段实际路线")
 	t.eq(back.travel.exploration, 1, "传送不算步行探索")
@@ -110,13 +110,13 @@ static func run_interruption(t: TestCase) -> void:
 	var c := Base._content()
 	var s := Preview._run(c, 5)
 	t.check(s.pick_spawn(s.map.entry_ids[0]), "出生")
-	var tr := s.travel
-	var to := tr.available_moves()[0]
-	tr.arrival_gate = func(_i, _first): return true
-	t.check(tr.step_to(to) and tr.is_holding(), "移动被拦")
-	t.eq(tr.distance, 1, "已走的一段")
-	t.eq(tr.exploration, 0, "未落地")
-	t.check(not tr.step_to(s.map.entry_ids[0]), "拦截中禁止继续路线")
+	var travel := s.travel
+	var to := travel.available_moves()[0]
+	travel.arrival_gate = func(_i, _first): return true
+	t.check(travel.step_to(to) and travel.is_holding(), "移动被拦")
+	t.eq(travel.distance, 1, "已走的一段")
+	t.eq(travel.exploration, 0, "未落地")
+	t.check(not travel.step_to(s.map.entry_ids[0]), "拦截中禁止继续路线")
 	t.check(ActionPreview.of(s, [s.map.entry_ids[0]]).is_empty(), "拦截中不预告下一段")
 	for finish in [false, true]:
 		var restored := _reload(s).travel
@@ -126,7 +126,7 @@ static func run_interruption(t: TestCase) -> void:
 		t.eq(restored.arrivals.has(to), finish, "驱逐不记进入")
 		t.eq(restored.exploration, int(finish), "探索一次")
 		t.eq(restored.distance, 1, "未走的后半段不入账")
-		t.eq(restored.clock.total, tr.clock.total, "不重复扣时")
+		t.eq(restored.clock.total, travel.clock.total, "不重复扣时")
 
 
 static func run_ownership(t: TestCase) -> void:

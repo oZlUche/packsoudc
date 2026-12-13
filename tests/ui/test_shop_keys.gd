@@ -17,7 +17,9 @@ static func _open(root: Window, refreshes: int = 0) -> Dictionary:
 	econ.belt_picks = 2
 	var node := MapNode.new()
 	node.content_seed = 17
-	var session := ShopSession.new(node, econ, c.items, f.run.wallet)
+	f.run.events.economy = econ
+	f.run.events._open_shop(node)
+	var session := f.run.events.current_shop
 	session.belt_grant = func(_sid: StringName, n: int) -> int: return n
 	session.refreshes = refreshes
 	var screen = load("res://ui/game/shop_screen.gd").new()
@@ -135,6 +137,9 @@ static func frame_buyback(t: TestCase, root: Window) -> void:
 	t.eq(session.left_total(), gain, "左盘 = 原价")
 	t.check(screen.deal(), "成交")
 	t.eq(run.wallet.balance, before, "原价买回：钱回到卖之前")
+	t.eq(run.trades.size(), 2, "卖出、回购各记一笔")
+	t.eq(run.trades.front().sold, [inst.uid], "卖出原件")
+	t.eq(run.trades.back().bought, [inst.uid], "买回同一件")
 	t.check(run.board.has_item(inst.uid) or run.storage.has_item(inst.uid), "那件回来了（包里或地上）")
 	screen.offer(inst.uid)
 	screen.deal()
