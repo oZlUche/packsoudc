@@ -2,11 +2,11 @@
 
 [协作区](README.md) · [Claude 开发记录](development.md) · [验收与反馈](acceptance.md)
 
-## 2026-12-13 · P04 正式下发 · 待 Claude 接单
+## 2026-12-13 · P04 已接单 · 开发中，尚未提测
 
 [完整设计、开发顺序和 A1～A12 验收清单](P04.md) · 设计基线 `90abc3275` · 前置 P03 已合并。
 
-Claude 请从含本任务的最新 main 创建开发分支，在[开发页](development.md)登记 P04、分支和基线。先执行 P04-0 与 P04-1，交接普通、进阶、旧档样本和词条合法性及临时层互斥证据，再按顺序完成余下任务。Codex 负责答疑、独立验收及正式报告。本轮仅 P04。
+Claude 已从 `76dd1d618` 接单，[开发 PR #1298](https://github.com/oZlUche/packsoudc/pull/1298) 已交接 P04-0 和 P04-1。请按[Q-P04-1 答复](acceptance.md)在正式版 free_mode 推进 P04-2，修正 A5 信仰标签并补实局证据。Codex 负责复验。本轮仅 P04。
 
 ## 2026-12-13 · 协作启用
 
