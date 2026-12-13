@@ -129,6 +129,10 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 			_refresh_favor(run))
 
 	_build_views()
+	var try_button := StoneChip.make(UiText.t("trial.open"), _open_trial.bind(run)) as StoneChip
+	try_button.toggle_mode = false
+	try_button.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
+	views.add_child(try_button)
 	_refresh_views(run)
 	run.board.changed.connect(_refresh_views.bind(run))
 	visibility_changed.connect(func():
@@ -367,3 +371,11 @@ func divider_v() -> Array[Vector2]:
 
 static func _vec(a) -> Vector2:
 	return Vector2(float(a[0]), float(a[1])) if a is Array and (a as Array).size() >= 2 else Vector2.ZERO
+
+func _open_trial(run: RunState) -> void:
+	if panel.drag_layer().is_dragging() or run.is_over() or run.events.current_shop != null:
+		panel._hint_text(UiText.t("trial.stale"))
+		return
+	var planner := preload("res://ui/game/layout_trial_window.gd").new()
+	add_child(planner)
+	planner.start(run)

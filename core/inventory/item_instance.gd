@@ -318,3 +318,15 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 		inst.state[QUALITY_KEY] = int(inst.state[QUALITY_KEY])
 	reserve_uid_above(inst.uid)
 	return inst
+
+
+func layout_copy() -> ItemInstance:
+	var copy := ItemInstance.new()
+	copy.uid = uid
+	copy.def = def
+	copy.origin = origin
+	copy.rotation = rotation
+	copy.placed_seq = placed_seq
+	copy.container_id = container_id
+	copy.state = state.duplicate(true)
+	return copy

@@ -1,0 +1,306 @@
+## 独立输入窗口隔开正式拖放、快捷出售和合成。悬停只算当前候选，不提交。
+extends Window
+
+const Trial := preload("res://core/run/layout_trial.gd")
+const DESIGN := Vector2i(1180, 740)
+var trial: Trial
+var grid := InventoryView.new()
+var _run: RunState
+var _list := VBoxContainer.new()
+var _tray := ScrollContainer.new()
+var _report: Label
+var _hint := Label.new()
+var _details: Button
+var _expanded := false
+var _uid := 0
+var _offset := Vector2i.ZERO
+var _rotation := 0
+var _members: Array[int] = []
+var _last := []
+var _names := {}
+
+
+func start(run: RunState) -> void:
+	_run = run
+	trial = Trial.new(run)
+	var grouped := {}
+	for inst: ItemInstance in run.board.items() + run.storage.items():
+		grouped.get_or_add(Names.of_item(inst), []).append(inst.uid)
+	for title_text in grouped:
+		var ids: Array = grouped[title_text]
+		for i in ids.size():
+			_names[ids[i]] = title_text if ids.size() == 1 else "%s · %d" % [title_text, i + 1]
+	title = UiText.t("trial.title")
+	transient = true
+	exclusive = true
+	unresizable = true
+	content_scale_size = DESIGN
+	content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+	var bg := Panel.new()
+	bg.add_theme_stylebox_override("panel", UiTheme.art_box(UiTheme.ART_STONE_SLATE))
+	add_child(bg)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_hint = _label(bg, Vector2(26, 12), Vector2(1128, 60), 18)
+	grid.cell_px = minf(66.0, minf(626.0 / run.board.size.x, 399.0 / run.board.size.y))
+	grid.inventory = trial.board
+	grid.view_mode = InventoryView.VIEW_LINKS
+	grid.box_select = true
+	grid.position = Vector2(22, 72) + (Vector2(630, 400) - grid.size) * 0.5
+	grid.grab_requested.connect(_grab)
+	bg.add_child(grid)
+	_label(bg, Vector2(26, 478), Vector2(625, 42), 17).text = UiText.t("trial.bench")
+	_tray.position = Vector2(26, 523)
+	_tray.size = Vector2(620, 116)
+	bg.add_child(_tray)
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tray.add_child(_list)
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(682, 72)
+	scroll.size = Vector2(475, 631)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	bg.add_child(scroll)
+	_report = _label(scroll, Vector2.ZERO, Vector2.ZERO, 18)
+	_report.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var controls := HBoxContainer.new()
+	controls.position = Vector2(26, 646)
+	controls.add_theme_constant_override("separation", 14)
+	bg.add_child(controls)
+	controls.add_child(UiTheme.make_stone_button(UiText.t("trial.undo"), _undo))
+	_details = UiTheme.make_stone_button(UiText.t("trial.details"), _toggle)
+	controls.add_child(_details)
+	controls.add_child(UiTheme.make_stone_button(UiText.t("trial.cancel"), _close))
+	controls.add_child(UiTheme.make_stone_button(UiText.t("trial.apply"), _apply, true))
+	close_requested.connect(_close)
+	window_input.connect(_handle)
+	_refresh()
+	var available := Vector2(get_parent().get_viewport().get_visible_rect().size)
+	popup_centered(Vector2i(Vector2(DESIGN) * minf(1.0, minf(available.x / DESIGN.x, available.y / DESIGN.y) * 0.94)))
+
+
+func _label(parent_node: Node, pos: Vector2, box: Vector2, px: int) -> Label:
+	var label := Label.new()
+	label.position = pos
+	label.size = box
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_override("font", UiPalette.cjk_font())
+	label.add_theme_font_size_override("font_size", UiTheme.sz(px))
+	label.add_theme_color_override("font_color", Color("f6e8cd"))
+	parent_node.add_child(label)
+	return label
+
+
+func _refresh() -> void:
+	grid.inventory = trial.board
+	grid.clear_preview()
+	_hint.text = UiText.t("trial.hint")
+	for child in _list.get_children():
+		_list.remove_child(child)
+		child.queue_free()
+	for uid in trial.bench():
+		var b := UiTheme.make_stone_button(_name(uid), _pick.bind(uid))
+		_list.add_child(b)
+	_report.text = describe(trial.board)
+
+
+func _pick(uid: int) -> void:
+	_begin(uid, Vector2i.ZERO, [])
+
+
+func _grab(_view: ContainerView, uid: int, pos: Vector2) -> void:
+	if _uid != 0 or not trial.board.has_item(uid):
+		return
+	_begin(uid, grid.cell_at_local(pos) - trial.board.get_item(uid).origin, grid.group_for(uid))
+
+
+func _begin(uid: int, offset: Vector2i, members: Array[int]) -> void:
+	if _uid != 0:
+		return
+	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_uid = uid
+	_members = members
+	_offset = offset
+	_rotation = trial.board.get_item(uid).rotation if trial.board.has_item(uid) else trial.item(uid).rotation
+	_last = []
+	_hint.text = _name(uid) + "   " + UiText.t("trial.hint")
+
+
+func _handle(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		if _uid == 0:
+			_close()
+		else:
+			_cancel_drag()
+		set_input_as_handled()
+		return
+	if _uid == 0:
+		return
+	if event is InputEventMouseMotion:
+		_hover(event.position)
+	elif event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			_cancel_drag()
+		elif event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and event.pressed:
+			if not _members.is_empty():
+				_hint.text = UiText.t("trial.group")
+			else:
+				var span := trial.item(_uid).def.shape.size_rotated(_rotation)
+				var cw: bool = event.button_index == MOUSE_BUTTON_WHEEL_UP
+				_offset = Vector2i(span.y - 1 - _offset.y, _offset.x) if cw else Vector2i(_offset.y, span.x - 1 - _offset.x)
+				_rotation = posmod(_rotation + (1 if cw else -1), 4)
+				_hover(event.position)
+		elif event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+			_drop(event.position)
+		set_input_as_handled()
+
+
+func _hover(pos: Vector2) -> void:
+	var at := grid.cell_at_global(pos) - _offset
+	var park := _tray.get_global_rect().has_point(pos)
+	var on_board := grid.get_global_rect().has_point(pos)
+	var key := [at, _rotation, park, on_board]
+	if _last == key:
+		return
+	_last = key
+	var candidate := trial.preview(_uid, at, _rotation, _members, park) if park or on_board else null
+	grid.inventory = candidate if candidate != null else trial.board
+	grid.clear_preview()
+	if candidate == null:
+		if on_board:
+			grid.set_preview(trial.item(_uid).def.cells_rotated(_rotation), at, false)
+		_hint.text = UiText.t(trial.reason if (on_board or park) else "trial.hint")
+	else:
+		_hint.text = _name(_uid) + "   " + UiText.t("trial.note")
+	_report.text = describe(grid.inventory)
+
+
+func _drop(pos: Vector2) -> void:
+	var park := _tray.get_global_rect().has_point(pos)
+	var why := ""
+	if park or grid.get_global_rect().has_point(pos):
+		if not trial.move(_uid, grid.cell_at_global(pos) - _offset, _rotation, _members, park):
+			why = trial.reason
+	_cancel_drag()
+	if why != "":
+		_hint.text = UiText.t(why)
+
+
+func _cancel_drag() -> void:
+	grid.mouse_filter = Control.MOUSE_FILTER_STOP
+	_uid = 0
+	InventoryView.set_focused(null, get_tree())
+	_refresh()
+
+
+func _undo() -> void:
+	trial.undo()
+	_refresh()
+
+
+func _toggle() -> void:
+	_expanded = not _expanded
+	_details.text = UiText.t("trial.less" if _expanded else "trial.details")
+	_report.text = describe(trial.board)
+
+
+func _apply() -> void:
+	if trial.confirm():
+		_close()
+	else:
+		_hint.text = UiText.t(trial.reason)
+
+
+func _close() -> void:
+	InventoryView.set_focused(null, get_tree())
+	hide()
+	queue_free()
+
+
+func _name(uid: int) -> String:
+	return UiText.t("skill.fist") if uid == ItemInstance.NONE else _names.get(uid, "?")
+
+
+func _link(key: Array) -> String:
+	var prefix := UiText.t("trial." + key[0]) + "  "
+	if key[0] == "set":
+		return prefix + Names.of(_run.sets.get_def(key[1])) + " ×" + str(key[2])
+	return prefix + _name(key[1]) + " ↔ " + _name(key[2])
+
+
+static func arrow(a: float, b: float, suffix := "") -> String:
+	var direction := "↑" if b > a else ("↓" if b < a else "=")
+	return "%s%s  %s  %s%s" % [String.num(a, 4).trim_suffix(".0"), suffix, direction, String.num(b, 4).trim_suffix(".0"), suffix]
+
+
+func _stats(lines: Array[String], heading: String, a: Dictionary, b: Dictionary, show_all: bool) -> void:
+	var keys := a.duplicate()
+	keys.merge(b)
+	var rows: Array[String] = []
+	for key in keys:
+		var old := int(a.get(key, 0))
+		var now := int(b.get(key, 0))
+		if old == now and not show_all:
+			continue
+		var percent := BattleStats.is_percent(key)
+		var scale := (100.0 if percent else 1.0) / StatMath.ONE
+		rows.append(Glossary.stat_name(key) + "   " + arrow(old * scale, now * scale, "%" if percent else ""))
+	if not rows.is_empty():
+		lines.append("\n" + heading)
+		lines.append_array(rows)
+
+
+func describe(target: GridInventory) -> String:
+	var a := trial.original
+	var b := trial.measure(target)
+	var lines: Array[String] = []
+	for key in a.totals:
+		lines.append(UiText.t("trial." + key) + "   " + arrow(a.totals[key], b.totals[key], "%" if key == "fill" else ""))
+	var removed := trial.outgoing(target)
+	var added := []
+	for inst: ItemInstance in target.items():
+		if not _run.board.has_item(inst.uid):
+			added.append(inst.uid)
+	for uid in removed:
+		lines.append("− " + UiText.t("trial.out") + "  " + _name(uid))
+	for uid in added:
+		lines.append("+ " + UiText.t("trial.in") + "  " + _name(uid))
+	for key in a.links:
+		if not b.links.has(key):
+			lines.append("− " + UiText.t("trial.lost") + "  " + _link(key))
+	for key in b.links:
+		if not a.links.has(key):
+			lines.append("+ " + UiText.t("trial.new") + "  " + _link(key))
+		elif _expanded:
+			lines.append("= " + _link(key))
+	_stats(lines, UiText.t("trial.unit"), a.unit, b.unit, _expanded)
+	for uid in a.conditions:
+		for line in a.conditions[uid]:
+			if not b.conditions.get(uid, []).has(line):
+				lines.append("− " + _name(uid) + "  " + line)
+	for uid in b.conditions:
+		for line in b.conditions[uid]:
+			if not a.conditions.get(uid, []).has(line):
+				lines.append("+ " + _name(uid) + "  " + line)
+	var pair := removed.size() == 1 and added.size() == 1
+	var all: Dictionary = a.values.duplicate()
+	all.merge(b.values)
+	for uid in all:
+		if pair and uid == added[0]:
+			continue
+		var replacement: int = added[0] if pair and uid == removed[0] else uid
+		var heading := _name(uid) if replacement == uid else _name(uid) + " → " + _name(replacement)
+		_stats(lines, heading, a.values.get(uid, {}), b.values.get(replacement, {}), _expanded or uid != replacement)
+	lines.append("\n" + UiText.t("trial.note"))
+	if _expanded:
+		for inst: ItemInstance in target.items():
+			var source: String = _run.item_sources.get(str(inst.uid), {}).get("source", "found")
+			lines.append("\n%s · %s %s" % [_name(inst.uid), UiText.t("trial.source"), UiText.t("trial." + source)])
+			for line in b.conditions.get(inst.uid, []):
+				if a.conditions.get(inst.uid, []).has(line):
+					lines.append(line)
+			var enchant := Forge.enchant_of(inst)
+			if not enchant.is_empty():
+				lines.append(Forge.sentence(enchant))
+			if inst.def.growth != null:
+				lines.append(ItemTooltip.growth_lines(inst, target)[0])
+	return "\n".join(lines)
