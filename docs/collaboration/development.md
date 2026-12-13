@@ -232,3 +232,67 @@
 **规则表、编辑器和双语说明的覆盖范围（提测前会再列一次）**　规则表由导入校验和 `ItemAffixes.problems` 两层检查。`bag_solo` 和 `build_sample` 字段已在 `field_text` 里加了中文标签，但独立编辑器能不能编辑这类字典字段，我还没核对，提测前补上。`affix_rules.json` 目前只能手改，编辑器不支持，我建议留到 P05 加工经济时再做。玩家可见的词条、孤王、守护提示文字（中英）和帮助页随 P04-4 一起做。
 
 **下一步**　P04-4。
+
+### 2026-12-13 · 复验反馈返修（对应 acceptance.md「P04-2、P04-3 阶段复验 · Q-P04-2」，未提测）
+
+**提交**　代码 `d3e8bff9e`（基于 `75ceba391`，已并入 main `1f3b36609`）。
+
+**1 · 资源点不放行两只包（A1/A3/A10）**
+
+- 两道闸，判断依据是每次搜索时的实际节点类型和所选种类：
+  - 开会话时，资源点（`ResourceNodes.is_resource`）整个会话都不带放行名单。
+  - `SearchSession.search()` 里，只要这一次的 `only_tags` 非空（选了材料类，包括同一节点换类），就不把名单传给 `draw_items`。材料回落到普通候选（`other_share`）时也拿不到那两只包。
+  - 其他产出照旧。
+- 用例（[test_p04_flow](../../tests/run/test_p04_flow.gd) `run_search_bags`）：
+  - 普通点的会话带名单，资源点的会话不带。
+  - 直接造会话测第二道闸：会话带着名单、选了 mineral、`other_share = 1`（每件都回落普通候选），200 次 0 只包。对照组同一点不选材料类，200 次能出包。
+  - 发掘不放行；开关关着的局不放行。
+  - 宝箱会话的 kind 是 chest，不进放行分支（代码路径同发掘）。
+- 重跑路线，分开统计：种子 1～60 的普通搜索点共 1,919 次搜索，孤王行囊 8 次、铆钉挎包 8 次。资源点共 707 次搜索，两只包 0 次（断言为 0）。首次出现的位置和上一轮一样：孤王「种子 4 · 节点 33 · 第 1 次」，铆钉「种子 1 · 节点 40 · 第 1 次」，带词条清单盾「种子 1 · 节点 21 · 第 3 次（brass_plating，1 条）」。
+
+**2 · 流程测试补真实前置（A3/A6）**
+
+- 两处恒真记录：
+  - 「这次搜到合格装备 N 件」改为断言大于 0。
+  - 「没有保险箱模块」的分支删掉，改为断言这一局装了托付。
+- 种子不再写死：从原种子往后找第一个「第一个普通搜索点搜三次就有带词条新实物」的种子，并断言找到。`_dig` 也改为只挑普通搜索点，原来会挑到资源点，只出材料。
+- 编号起点：两局都开完以后，在第二局搜之前推后编号起点。断言两局同序物品的编号确实不同、定义和词条逐件相同，且至少有一件非空词条。
+- 读档：对每件预期保留物，统计它在棋盘、地面、托付格子、待拾取里出现了几处，断言恰好 1 处，再逐条比较词条。不再有「找不到就跳过」的分支。
+- 出售和回购走真实商店：
+  - `_open_shop` 后把盾挪进商人棋盘，`deal()` 成交。断言守护已清除，且物品只在商人那里。
+  - 再挪回自己这边，`deal()` 回购。断言商人那里已没有、自己这边恰好 1 处，放回包里后不重发守护，次数不退。
+  - 同时修了原测试的问题：原件先放到地面再捡回时，没有先从地面移除。
+- 托付走真实路径：站到免费撤离点，断言 `entrust_open` 为真，放进托付格子后 `lock()`（与 `GameFlow.close_safe` 是同一个调用）。断言守护已清除、恰好 1 处。
+
+**3 · 试摆来源文字（A9）**
+
+- `ui_text` 补上 `trial.search`（搜索 / Search）。会记录的来源有 search、loot、shop、craft、departure、found、warehouse，旧档另有 legacy，都有中英文，用例逐项检查。
+- 新增界面用例 `frame_trial_sources`：分别在中文和英文下打开试摆窗口、展开详情，断言来源行显示「来源 搜索」/「Source Search」，并且没有露出键名。
+
+**4 · 金档四槽（Q-P04-2 确认）**
+
+- 所有档位改为「不许少抽」：实际条数必须等于 min(槽数, 合法候选能凑出的最多条数)。最多条数 = 数值类合法候选数 + 空间类至多 1 条（贴边与留白互斥，且受复杂上限限制）。
+- 金杖的合法候选齐全（固定、比例、贴边、留白都在），断言四槽时正好三条、缺一条，金档四槽每次恰好缺一条。
+- 空池全记缺的用例单独保留。
+
+**5 · 编辑器和规则表**
+
+- 发现并修复：`bag_solo`、`build_sample` 的中文标签被我写进了 `ENUM_LABELS`，编辑器里显示的是英文字段名。现已移到 `LABELS`；道具编辑器「包」分组也加上了 `bag_solo`。
+- 同一行里，468 留下的 `bag_wear_free`、`bag_value_mult`、`bag_weight_mult`、`eat_*`、`wild*` 等标签也放在 `ENUM_LABELS`，编辑器里同样显示英文。这些不属于 P04 范围，我没动，请决定是否另行处理。
+- 编辑器往返：
+  - 新脚本 [p04_fields_roundtrip.js](../../tools/editor_app/web_tests/p04_fields_roundtrip.js)。起后台 `server.gd` 后，用 Playwright 打开孤王行囊，确认表单里显示「独占时每个空格的加成」，在页面上改名字（无关字段），再通过页面的保存按钮存盘。
+  - 结果：JSON 里 `bag_solo` 完整，说明仍为空，页面无报错。再导入一次后，`.tres` 也只有名字那一行变了，`bag_solo` 还在。验证完已 `git checkout` 放回。
+- `build_sample`：章节没有独立编辑器，按手改 JSON 维护。导入器的规范格式检查要求它写在导出器的位置，本轮第一次提交时就因位置不对被拦下，可以作为证据。
+- [affix_rules.json](../../data/authoring/balance/affix_rules.json) 新增 `field_notes`，逐项说明每个字段。导入校验新增结构检查，出错时报出位置，例如 `slots_by_rarity[2]`、`complex_cap_by_rarity[1]`、`category_weights.space`、`candidates.flat.values.block`、`candidates.pct.percent`、`candidates.edge.excludes`、`items.knife`。用例里注入了这 7 种错误，逐个断言报告能点名到位置。
+- 二次导入：连续导入两次，都是 1234 份资产，工作区无差异。
+
+**结果**
+
+- P04 四个套件 562 项通过，其中 `frame_trial_sources` 14 项。
+- 相邻 `--related test_p0 search node_events loot chest safe shop faith blessings altar earth compiler bag_effects layering save content game_flow run_state chapter import ui_text field_text editor authoring bare_text resource`：98 个套件 18,667 项，0 失败。另有 2 项「未覆盖」，是过滤词 ui_text、field_text 没有对应的套件名，不是用例缺失。
+- 0 SCRIPT ERROR，0 非预期 ERROR，静态警告 0。
+- 全量测试留到提测前跑。
+
+**未测**　网页编辑器只用 Playwright 驱动做了往返，没有真人点击。
+
+**下一步**　P04-4。
