@@ -104,6 +104,7 @@ func mark_run_in() -> void:
 ## 回了基地：带进去过的算一次完整进出
 func close_run() -> void:
 	state.erase(STONE_KEY)     # 基石只在一局里
+	state.erase(TempLayers.MARK_KEY)     # P04：临时赐福层只在一局里
 	if state.has(RUN_IN_KEY):
 		state.erase(RUN_IN_KEY)
 		state[RUNS_KEY] = runs() + 1
@@ -316,8 +317,24 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 	GrowthProfile.normalize_state(inst.state)     # 207：生长计数同理
 	if inst.state.has(QUALITY_KEY):     # 279：品质同理
 		inst.state[QUALITY_KEY] = int(inst.state[QUALITY_KEY])
+	_normalize_affixes(inst)     # P04：永久词条读不懂的整份拿掉、值还原成整数
 	reserve_uid_above(inst.uid)
 	return inst
+
+
+static func _normalize_affixes(inst: ItemInstance) -> void:
+	var why := ItemAffixes.sanitize(inst)
+	if not why.is_empty():
+		push_warning("ItemInstance.from_dict: %s 的词条读不懂（%s），已拿掉（物品保留）" % [inst.def.id, why])
+		return
+	var data := ItemAffixes.of(inst)
+	if data.is_empty():
+		return
+	for key in ["v", "slots", "miss"]:
+		if data.has(key):
+			data[key] = int(data[key])
+	for row in data.get("rolls", []):
+		(row as Dictionary)["value"] = int((row as Dictionary)["value"])
 
 
 func layout_copy() -> ItemInstance:

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "note": "P04 永久词条首测方案（docs/collaboration/P04.md §1）。数值和名单是可执行的首测值，尚无平衡结论",
+  "slots_by_rarity": [[0, 0], [1, 1], [1, 2], [2, 3], [3, 4]],
+  "complex_cap_by_rarity": [0, 1, 1, 1, 1],
+  "category_weights": {"numeric": 40, "space": 25},
+  "items": {
+    "knife": "damage",
+    "shortsword": "damage",
+    "scimitar": "damage",
+    "cleaver": "damage",
+    "twin_blades": "damage",
+    "quenched_dagger": "damage",
+    "broadsword": "damage",
+    "battle_axe": "damage",
+    "bone_spear": "damage",
+    "bone_broadsword": "damage",
+    "grand_magus_staff": "damage",
+    "round_shield": "block",
+    "tower_shield": "block",
+    "kite_shield": "block",
+    "steel_round_shield": "block",
+    "riposte_buckler": "block",
+    "brass_plating": "block",
+    "leather_armor": "max_armor",
+    "chain_mail": "max_armor",
+    "knight_plate": "max_armor"
+  },
+  "candidates": {
+    "flat": {"category": "numeric", "values": {"damage": 1, "block": 1, "max_armor": 8}},
+    "pct": {"category": "numeric", "percent": 5},
+    "edge": {"category": "space", "complex": true, "values": {"damage": 2, "block": 1, "max_armor": 12}, "excludes": ["room"]},
+    "room": {"category": "space", "complex": true, "min_free": 2, "values": {"damage": 2, "block": 2, "max_armor": 16}, "excludes": ["edge"]}
+  }
+}

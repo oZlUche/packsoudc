@@ -1407,6 +1407,22 @@ static func validate_wear_targets(ctx: Context, report: ImportReport) -> void:
 
 ## 305（作者 2026-11-11 17:13「格挡值我要整数，不能用乘法，考虑改成加法」）：格挡只许加减、只许整数 ——
 ## 道具 / 敌人的基础格挡、任何一条改格挡的 [StatModifier]（包体、插槽、buff、套装…）都查。乘算或带小数报错
+## P04：永久词条规则表（`balance/affix_rules.json`）里点名的道具得存在、主属性真被消费、不是包 / 独有 / 红装
+static func validate_affix_rules(ctx: Context, report: ImportReport, r: Dictionary = ItemAffixes.rules()) -> void:
+	if r.is_empty():
+		report.error("affix_rules", "读不到 %s" % ItemAffixes.PATH)
+		return
+	for raw in r.get("items", {}):
+		var id := StringName(String(raw))
+		var def := ctx.items.get(id) as ItemDef
+		if def == null:
+			report.error("affix_rules", "词条清单里的 '%s' 不是已导入的道具" % id)
+			continue
+		var why := ItemAffixes.exclusion(def, r)
+		if not why.is_empty():
+			report.error("affix_rules", "'%s' 不能有词条：%s" % [id, why])
+
+
 static func validate_block_integer(ctx: Context, report: ImportReport) -> void:
 	for table in [ctx.items, ctx.buffs, ctx.enemies]:
 		for id in table:

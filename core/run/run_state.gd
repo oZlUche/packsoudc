@@ -147,6 +147,8 @@ var owned_uids: Dictionary = {}
 ## 一次远征仍由 run_id 标识。来源按局内 uid 记，不写到物品 state，避免快照和下次出发继承旧账。
 var item_sources: Dictionary = {}
 var trades: Array = []
+## P04：局内临时赐福层这次远征发过的（种类 → {uid, def}）。发过就不再发，摘掉不退。没有不写键
+var temp_issued: Dictionary = {}
 ## 104：这一局获得过 / 置入过棋盘的道具种类（定义 id → true），给载荷的 first_in_run。跟着存档
 var acquired_ids: Dictionary = {}
 var placed_ids: Dictionary = {}
@@ -1184,6 +1186,7 @@ static func layout_of(board_: GridInventory, supply: Dictionary = {}, departure:
 			row[SUPPLY_KEY] = true
 		var st := it.state.duplicate(true)
 		st.erase(ItemInstance.BASIS_KEY)     # 319：本金是一局里的账，开局时重记
+		st.erase(TempLayers.MARK_KEY)     # P04：临时赐福层不进快照
 		if not st.is_empty():
 			row["state"] = st     # 148：魔晶石剩几次跟着带进来
 		out.append(row)
@@ -1674,7 +1677,7 @@ func to_dict() -> Dictionary:
 	var loot_dict: Variant = null
 	if pending_loot != null:
 		loot_dict = pending_loot.to_dict()
-	return {
+	var out := {
 		"version": SAVE_VERSION,
 		"seed": run_seed,
 		"run_id": run_id,
@@ -1723,6 +1726,9 @@ func to_dict() -> Dictionary:
 		"battle_scale": BATTLE_SCALE,     # 388：战斗时长拉长那一版的数值；老档没有这个键 = 写死的敌人数值还是旧的
 		"modules": _modules_to_dict(),     # 101：每个模块自己的状态；加模块 = 新键、带默认值，不升版
 	}
+	if not temp_issued.is_empty():
+		out["temp_issued"] = temp_issued.duplicate(true)     # P04：没有不写键，旧档逐字节不变
+	return out
 
 
 ## 173 §3.2.2：读档时原位放不回的一件（形状 / 尺寸改了）—— 先在原容器 [param home] 里找个空位，再落到地上（暂存区 = 当前点的地，159），
@@ -1937,6 +1943,11 @@ static func from_dict(
 	s.lore = Lore.from_dict(d.get("lore", null))
 	s.item_sources = d.get("item_sources", {}).duplicate(true)
 	s.trades = d.get("trades", []).duplicate(true)
+	s.temp_issued = (d.get("temp_issued", {}) as Dictionary).duplicate(true)
+	for inst in s._owned_now():
+		var why := TempLayers.sanitize(inst as ItemInstance)
+		if not why.is_empty():
+			push_warning("RunState.from_dict: %s 的临时层%s" % [(inst as ItemInstance).def.id, why])
 	for key in s.item_sources:
 		ItemInstance.reserve_uid_above(int(key))
 	if d.has("owned_uids"):
