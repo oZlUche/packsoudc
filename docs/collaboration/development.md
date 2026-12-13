@@ -138,3 +138,23 @@
 - 词条在编译里的生效（固定、比例、贴边、留白）属于 P04-3，本步只有生成与合法性。
 
 **阻塞**　P04-2（生成入口、孤王行囊进包池）等 [Q-P04-1](#2026-12-13--p04-疑问-q-p04-1阻塞-p04-2-起的生成入口p04-0p04-1-照常推进) 答复。答复前我可以先做 P04-3 中与章节无关的部分（孤王行囊定义与编译、大地守护分层、词条编译生效、试摆共用规则）。
+
+### 2026-12-13 · P04-3 编译部分（进行中，未提测）
+
+**提交**　`9e980a658`、`95204be98`。
+
+| 内容 | 文件 | 说明 |
+|---|---|---|
+| 孤王行囊 | [lone_king_pack.json](../../data/authoring/items/lone_king_pack.json)、新字段 `ItemDef.bag_solo` | 3×2、蓝档（rarity 2）、皮革、可旋转（项目里所有物品都能转）。「说明」留空。重量与价值和铆钉挎包一样不写死，按现有算法从稀有度、格数、材质算；实值在 P04-5 提测时列出 |
+| 编译三层 | [build_layers.gd](../../core/battle/build_layers.gd)，[compiler.gd](../../core/battle/compiler.gd) 第 3b、4c 步 | 词条：固定、比例走既有 `StatModifier` 和定点舍入；贴边用 `EarthHeaven.depths` 的 0 圈判定；留白要整件在一个包里且该包空 ≥2 格。孤王：碰到包的物品（整件在内 + 跨包 + 停用）去重后恰好一件、整件在内、参战、在清单里，按空格给 +1 伤害 / +1 格挡 / +5 护甲。大地守护：只在有效奉大地时，大地 +2；支柱自身 +1，再给四邻接触的另一面参战清单盾 +1（行、列、编号取第一件，多格接触不重复）；穹顶 0 |
+| 临时层位置 | `core/inventory/temp_layers.gd` | 从 core/run 挪到 core/inventory，遵守 [test_layering](../../tests/test_layering.gd)「战斗与背包不认识一局」 |
+
+**自测**
+
+- [test_p04_build](../../tests/run/test_p04_build.gd) 63 项：A4 手算 4→8→4→8、铆钉挎包 6→6；跨包、停用物占位、清单外、零空格、多格只算一件；词条四种生效与休眠；A5 大地 4（2+2）、支柱合计 2、穹顶 0、不奉大地 0、邻盾按行列编号、停用后顺延、多格接触只 +1；试摆预览与正式编译同值。
+- 相邻回归 `--related test_p0 test_bag_effects test_faith_earth test_faith test_compiler test_blessings test_altar test_sets test_displacement test_board_bags test_save test_content`：5,009 项通过。
+- 全量 `bash tools/test.sh --full`（9e980a658）：57,939 项中 1 项失败，即上面的依赖方向检查，挪目录后 `--related test_layering test_p04` 359 项通过。0 SCRIPT ERROR、0 非预期 ERROR；静态警告 0（`tools/warnings.sh`）。修完后的全量留到提测前统一再跑。较 P03 的 57,585 项多 354 项，均为新增 P04 用例，无既有方法减少。
+
+**新增设计疑问 Q-P04-2（不阻塞，已按建议实现）**　P04.md 的比例词条写「+5%」，对格挡也适用。但作者 2026-11-11 规定格挡只许整数加减（305，导入校验 `validate_block_integer` 也拦乘算），且盾的基础格挡 2～9，5% 取整后全是 0，会成无效词条。我让格挡组不出比例词条（候选表里排除，理由写 305），格挡组只从固定、贴边、留白里抽。如要改成别的（例如格挡的比例词条换成固定 +1），请在验收页答复。
+
+**Q-P04-1 补充**　孤王行囊「与铆钉挎包同档同相对权重」：正式废墟 free_mode 的普通搜索规则 `include_bags: false`，包只从敌人尸体的 `standard` 包池出（铆钉挎包权重 1），而这个包池与沙漏共用。若选 free_mode，孤王加进 `standard` 会同时影响沙漏；我建议给 free_mode 单独一份包池（复制 standard 再加孤王，权重同铆钉挎包）。请一并答复。
