@@ -57,6 +57,8 @@ static func run_bounds(t: TestCase) -> void:
 	var hit_low := {}
 	var hit_high := {}
 	var miss_seen := 0
+	var gold_four := 0
+	var gold_four_miss := 0
 	for id in _all_ids():
 		var d := db.get_def(id)
 		var span := ItemAffixes.slot_range(d.rarity)
@@ -91,12 +93,19 @@ static func run_bounds(t: TestCase) -> void:
 			if rolls.size() + int(got.get("miss", 0)) != slots:
 				t.check(false, "%s 缺条没记" % id)
 			miss_seen += int(got.get("miss", 0))
+			if d.rarity == 4 and slots == 4:
+				gold_four += 1
+				gold_four_miss += int(got.get("miss", 0))
+				if rolls.size() > 3 or int(got.get("miss", 0)) < 1:
+					t.check(false, "%s 金档四槽：最多三条、至少缺一条（实际 %d 条、缺 %d）" % [id, rolls.size(), int(got.get("miss", 0))])
 			var why := ItemAffixes.problems(d, got, db)
 			if not why.is_empty():
 				t.check(false, "%s 抽出的不合法：%s" % [id, why])
 	for rarity in [1, 2, 3, 4]:
 		t.check(hit_low.has(rarity) and hit_high.has(rarity), "稀有度 %d 抽到过上下界" % rarity)
-	t.check(miss_seen > 0, "金档抽到四槽时如实记缺（当前最多三条）")
+	t.check(miss_seen > 0, "抽不满时如实记缺")
+	t.check(gold_four > 0, "金档抽到过四槽（%d 次）" % gold_four)
+	t.check(gold_four_miss >= gold_four, "金档四槽每次都记缺（缺 %d / %d 次）" % [gold_four_miss, gold_four])
 	t.eq(ItemAffixes.complex_cap(4, r), 1, "金档首测至多 1 条复杂")
 
 
@@ -130,6 +139,13 @@ static func run_illegal_config(t: TestCase) -> void:
 	var text := report.to_text()
 	for word in ["round_shield", "studded_satchel", "no_such_item"]:
 		t.check(text.contains(word), "导入校验点名 %s" % word)
+	var bad_bags := good.duplicate(true)
+	bad_bags["search_bags"] = ["lone_king_pack", "bag_small", "knife", "no_such_bag"]
+	report = ImportReport.new()
+	ContentImporter.validate_affix_rules(ctx, report, bad_bags)
+	text = report.to_text()
+	for word in ["'bag_small'", "'knife'", "no_such_bag"]:
+		t.check(text.contains(word), "放行包名单校验点名 %s（不同档 / 不是包 / 不存在）" % word)
 	var forged := {"v": 1, "src": "search", "slots": 2, "rolls": [{"id": "flat", "value": 1}, {"id": "flat", "value": 1}, {"id": "edge", "value": 1}, {"id": "room", "value": 2}]}
 	var why := ItemAffixes.problems(db.get_def(&"riposte_buckler"), forged, db)
 	for word in ["重复", "互斥", "超过"]:

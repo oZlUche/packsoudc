@@ -151,6 +151,8 @@ var trades: Array = []
 var temp_issued: Dictionary = {}
 ## P04：这一局开局时章节开着构筑小样（[member ChapterDef.build_sample]）。读档按存档里的，不看现在的章节。没开不写键
 var build_sample: bool = false
+## P04：开局写入的生成版本（[constant ItemAffixes.RULES_VERSION]）；0 = 旧局，存档缺键也是 0
+var build_sample_version: int = 0
 ## P04：正常战利品已经提交过几次（词条种子的「提交次数」）。没有不写键
 var loot_commits: int = 0
 ## 104：这一局获得过 / 置入过棋盘的道具种类（定义 id → true），给载荷的 first_in_run。跟着存档
@@ -229,6 +231,7 @@ static func start(
 	s.run_id = ExperimentManifest.new_id("run")
 	s.chapter = p_chapter
 	s.build_sample = p_chapter.build_sample
+	s.build_sample_version = ItemAffixes.RULES_VERSION if s.build_sample else 0
 	s.items = p_items
 	s.enemies = p_enemies
 	s.sets = p_sets
@@ -1504,6 +1507,8 @@ func _wire_events() -> void:
 	events.search_opened.connect(func(n: MapNode, s: SearchSession):
 		if s != null:
 			s.searched.connect(_search_found.bind(n))     # P04：普通搜索的新实物记来源、生成词条
+			if build_sample and s.kind == SearchSession.KIND_SEARCH and not s.detached:
+				s.extra_ids = ItemAffixes.search_bags()     # Q-P04-1：正式废墟新局普通搜索蓝档放行孤王行囊与铆钉挎包
 		if s == null or not s.detached:
 			_tally_search(n))     # 发掘那一次不算搜过这个点
 	events.loot_ready.connect(func(_n: MapNode, corpse: GridInventory): _offer_loot(corpse))
@@ -1783,7 +1788,7 @@ func to_dict() -> Dictionary:
 	if not temp_issued.is_empty():
 		out["temp_issued"] = temp_issued.duplicate(true)     # P04：没有不写键，旧档逐字节不变
 	if build_sample:
-		out["build_sample"] = true
+		out["build_sample"] = build_sample_version
 	if loot_commits > 0:
 		out["loot_commits"] = loot_commits
 	return out
@@ -2002,7 +2007,8 @@ static func from_dict(
 	s.item_sources = d.get("item_sources", {}).duplicate(true)
 	s.trades = d.get("trades", []).duplicate(true)
 	s.temp_issued = (d.get("temp_issued", {}) as Dictionary).duplicate(true)
-	s.build_sample = bool(d.get("build_sample", false))
+	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1
+	s.build_sample = s.build_sample_version > 0
 	s.loot_commits = int(d.get("loot_commits", 0))
 	for inst in s._owned_now():
 		var why := TempLayers.sanitize(inst as ItemInstance)

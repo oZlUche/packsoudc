@@ -1421,6 +1421,19 @@ static func validate_affix_rules(ctx: Context, report: ImportReport, r: Dictiona
 		var why := ItemAffixes.exclusion(def, r)
 		if not why.is_empty():
 			report.error("affix_rules", "'%s' 不能有词条：%s" % [id, why])
+	var tier := -1
+	for id in ItemAffixes.search_bags(r):
+		var bag := ctx.items.get(id) as ItemDef
+		if bag == null:
+			report.error("affix_rules", "search_bags 里的 '%s' 不是已导入的道具" % id)
+			continue
+		if not bag.is_bag:
+			report.error("affix_rules", "search_bags 里的 '%s' 不是包" % id)
+		if bag.has_tag(&"unique"):
+			report.error("affix_rules", "search_bags 里的 '%s' 是专属物，不进普通搜索" % id)
+		if tier >= 0 and bag.rarity != tier:
+			report.error("affix_rules", "search_bags 要同一档（'%s' 是 %d，前面是 %d）" % [id, bag.rarity, tier])
+		tier = bag.rarity
 
 
 static func validate_block_integer(ctx: Context, report: ImportReport) -> void:

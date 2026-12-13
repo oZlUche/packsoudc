@@ -4,6 +4,7 @@
   "slots_by_rarity": [[0, 0], [1, 1], [1, 2], [2, 3], [3, 4]],
   "complex_cap_by_rarity": [0, 1, 1, 1, 1],
   "category_weights": {"numeric": 40, "space": 25},
+  "search_bags": ["lone_king_pack", "studded_satchel"],
   "items": {
     "knife": "damage",
     "shortsword": "damage",

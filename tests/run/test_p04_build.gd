@@ -13,7 +13,7 @@ static func _board(size: Vector2i = Vector2i(6, 4)) -> GridInventory:
 
 static func _block(board: GridInventory, uid: int, faith: StringName = &"") -> int:
 	var inp := CompileInput.new()
-	inp.faith = faith
+	inp.faith = FaithTags.tag_of(faith)     # 与 RunState.compile_player 一致：编译输入里是对象标签
 	var it := BattleCompiler.compile(board, inp).item_of(uid)
 	return roundi(StatMath.to_float(it.stats.total_of(BattleStats.BLOCK))) if it != null else -999
 

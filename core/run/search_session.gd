@@ -55,6 +55,9 @@ var bonus_cb: Callable = Callable()
 var fixed_finds: Array[StringName] = []
 ## 大地之神【发掘】开的那一次：借这个点的深度、危险、产物表抽，但不算这个点搜过的次数、不读节点内容里的教程设置
 var detached: bool = false
+## P04（Q-P04-1 答复）：这次普通搜索额外放行的包（规则默认不出包）。只进主抽，档内各取基础权重 1，不吃产物表；
+## 档的总权重不变（[method item_weights] 档内摊开）。由 [RunState] 在构筑小样新局开会话时设
+var extra_ids: Array[StringName] = []
 
 
 func _init(p_node: MapNode, p_rules: SearchRules, p_items: ItemDatabase, p_rng: RandomNumberGenerator, p_depth: float = 0.0) -> void:
@@ -120,7 +123,7 @@ func search() -> Dictionary:
 		# 246 补充二：抽来的魔晶石换品、抽次数 —— 随机数另起一条（由主随机数派生、不消耗它），剧本给的不动
 		var crng: RandomNumberGenerator = null
 		if got.is_empty():
-			got = draw_items(rules, items, depth, node.danger if node != null else 0, rng, -1, search_floor, produce, only_tags, other_share)
+			got = draw_items(rules, items, depth, node.danger if node != null else 0, rng, -1, search_floor, produce, only_tags, other_share, extra_ids)
 			if bonus_items > 0 and not only_tags.is_empty():
 				var extra := _bonus_draw(bonus_items)
 				got.append_array(extra)
@@ -279,15 +282,15 @@ static func floor_text(p_floor: Array[int]) -> String:
 static func draw_items(
 	p_rules: SearchRules, p_items: ItemDatabase, p_depth: float, danger: int, p_rng: RandomNumberGenerator,
 	rarity_cap: int = -1, p_floor: Array[int] = [], p_produce: Dictionary = {},
-	p_only: Array = [], p_other_share: float = 0.0
+	p_only: Array = [], p_other_share: float = 0.0, p_extra: Array[StringName] = []
 ) -> Array[StringName]:
 	var out: Array[StringName] = []
 	if p_rules == null or p_items == null:
 		return out
-	var cands := candidates(p_rules, p_items, rarity_cap)
+	var cands := candidates(p_rules, p_items, rarity_cap, p_extra)
 	if cands.is_empty():
 		return out
-	var weights := item_weights(cands, p_rules, p_items, p_depth, danger, p_produce)
+	var weights := item_weights(cands, p_rules, p_items, p_depth, danger, p_produce, p_extra)
 	# 267 C：材料节点的那一类（过滤后空了就当普通点，别让节点空手）
 	var kind_c: Array[StringName] = []
 	if not p_only.is_empty():
@@ -318,12 +321,13 @@ static func draw_items(
 ## 每件的抽取权重（474，作者 12-12 定：先抽档、再档内抽）：那一档的权重（[method SearchRules.rarity_weight]，含深度与危险上偏）
 ## 按档内产物加权摊开，档内合计 = 那一档的权重。于是一次单步加权抽取就等于「先抽档、再在档内按产物加权抽件」，
 ## 保底抽（只看高于下限的那几档）、材料节点那一类也照样成立
-static func item_weights(ids: Array[StringName], p_rules: SearchRules, p_items: ItemDatabase, p_depth: float, danger: int, p_produce: Dictionary) -> Array[float]:
+## [param p_flat]：这些 id 不吃产物表，基础权重 1（P04 额外放行的包，同档等权）
+static func item_weights(ids: Array[StringName], p_rules: SearchRules, p_items: ItemDatabase, p_depth: float, danger: int, p_produce: Dictionary, p_flat: Array[StringName] = []) -> Array[float]:
 	var out: Array[float] = []
 	var tier_sum := {}
 	for id in ids:
 		var d := p_items.get_def(id)
-		var m := weight_mult(d, p_produce)
+		var m := 1.0 if p_flat.has(id) else weight_mult(d, p_produce)
 		out.append(m)
 		tier_sum[d.rarity] = float(tier_sum.get(d.rarity, 0.0)) + m
 	for j in ids.size():
@@ -394,12 +398,12 @@ static func _draw_at_least(cands: Array[StringName], weights: Array[float], p_it
 	return cands[p_rng.randi_range(0, cands.size() - 1)]
 
 
-## 能搜出来的道具，id 升序
-static func candidates(p_rules: SearchRules, p_items: ItemDatabase, rarity_cap: int = -1) -> Array[StringName]:
+## 能搜出来的道具，id 升序。[param p_extra] 里的包即使规则不出包也放行（P04），其余条件照旧
+static func candidates(p_rules: SearchRules, p_items: ItemDatabase, rarity_cap: int = -1, p_extra: Array[StringName] = []) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for id in p_items.ids():
 		var d := p_items.get_def(id)
-		if d == null or (d.is_bag and not p_rules.include_bags) or d.is_bullion():     # 244：金银只有商店出
+		if d == null or (d.is_bag and not p_rules.include_bags and not p_extra.has(id)) or d.is_bullion():     # 244：金银只有商店出
 			continue
 		if rarity_cap >= 0 and d.rarity > rarity_cap:
 			continue

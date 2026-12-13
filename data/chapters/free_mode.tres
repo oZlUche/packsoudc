@@ -374,4 +374,5 @@ coaches = {
 }
 departure_event = &"briefing_legion"
 step_limit = 36
+build_sample = true
 chest_skin = &"imperial_camp"

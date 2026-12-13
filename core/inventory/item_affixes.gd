@@ -54,11 +54,23 @@ static func load_rules(path: String) -> Dictionary:
 	return parsed if parsed is Dictionary else {}
 
 
+## P04（Q-P04-1 答复）：构筑小样新局的普通搜索额外放行的包，同档、各取基础权重 1（[method SearchSession.candidates]）
+static func search_bags(r: Dictionary = rules()) -> Array[StringName]:
+	var out: Array[StringName] = []
+	var raw: Variant = r.get("search_bags", [])
+	if raw is Array:
+		for id in raw:
+			out.append(StringName(String(id)))
+	return out
+
+
 ## 这件用哪项主属性；不在清单里返回空
+## 旧赐福派生（`<id>_<faith>`）按本体查：已有词条的实物后来被赐福，原值照用，不静默丢（Q-P04-1 答复 3）；能不能新抽仍由 [method exclusion] 拦
 static func stat_of(def: ItemDef, r: Dictionary = rules()) -> StringName:
 	if def == null:
 		return &""
-	return StringName(String((r.get("items", {}) as Dictionary).get(String(def.id), "")))
+	var id := def.blessed_of if def.is_blessed() else def.id
+	return StringName(String((r.get("items", {}) as Dictionary).get(String(id), "")))
 
 
 ## 这个稀有度的总槽数区间 [下, 上]
