@@ -30,12 +30,10 @@ func setup(p_run: RunState, p_screen: Control) -> void:
 ## 385：有深石板就一直是石板框（不跟着进出栏换凹槽）
 func _sync_skin() -> void:
 	if slots != null and slots.flat:
-		if theme_type_variation != UiTheme.PANEL_BARE:
-			theme_type_variation = UiTheme.PANEL_BARE
-			UiTheme.stone(self, UiTheme.ART_STONE_SLATE)
-			var tex := UiTheme.art_cached("hud/topbar2/basalt")
-			if tex != null:
-				add_theme_stylebox_override("panel", UiTheme.nine_box(tex, [22, 22, 22, 22], [15, 15, 15, 15]))
+		if theme_type_variation != UiTheme.PANEL_HUD_BASALT:
+			theme_type_variation = UiTheme.PANEL_HUD_BASALT     # #1285：玄武岩九宫格底走主题变体（121 棘轮）
+			UiTheme.set_tone(self, UiTheme.TONE_DARK)
+			theme = UiTheme.bright_text_theme()     # 深底：不继承外面的墨字（同 [method UiTheme.stone]）
 		return
 	var bent := slots != null and slots.curved()
 	if bent and theme_type_variation != UiTheme.PANEL_BARE:
