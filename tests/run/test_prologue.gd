@@ -212,6 +212,10 @@ static func _walk(t: TestCase, p_seed: int) -> void:
 	t.not_null(s, "按布鲁图斯开局")
 	if s == null:
 		return
+	walk_from_spawn(t, c, s)
+
+
+static func walk_from_spawn(t: TestCase, c: TestSupport.Content, s: RunState) -> void:
 	var path := _path(s.map)
 	t.eq(s.board.item_count(), _brutus(c).starting_bags.size(), "开局只有包")
 	# 搜索点 1

@@ -1,0 +1,531 @@
+{
+  "version": 8,
+  "seed": 1301,
+  "run_id": "run-1a26fc12bf5-abc19a10",
+  "departed": true,
+  "chapter": "prologue",
+  "character": "brutus",
+  "map_scale": "",
+  "resource_pick": false,
+  "difficulty": "",
+  "difficulty_rules": "",
+  "intel_seen": [],
+  "hunters": {},
+  "erosion": {},
+  "phase": 1,
+  "end_reason": "",
+  "map": {
+    "version": 1,
+    "layout_kind": "line",
+    "layout_meta": {},
+    "nodes": [
+      {
+        "id": 0,
+        "type": "spawn",
+        "danger": 0,
+        "zone": 0,
+        "tier": 0,
+        "erosion_band": 0,
+        "content_seed": 2111952788,
+        "content": {},
+        "state": 1,
+        "layout": {
+          "col": 0
+        }
+      },
+      {
+        "id": 1,
+        "type": "search",
+        "danger": 0,
+        "zone": 0,
+        "tier": 1,
+        "erosion_band": 0,
+        "content_seed": 2111952789,
+        "content": {
+          "event": "tut_search_1",
+          "search_max": 2,
+          "search_curve": [
+            0,
+            0
+          ],
+          "search_finds": [
+            [
+              "shortsword",
+              "salve"
+            ],
+            [
+              "leather_armor"
+            ]
+          ],
+          "search_again_events": [
+            "tut_search_1_again"
+          ],
+          "search_done_event": "tut_search_1_done"
+        },
+        "state": 0,
+        "layout": {
+          "col": 1
+        }
+      },
+      {
+        "id": 2,
+        "type": "battle",
+        "danger": 0,
+        "zone": 0,
+        "tier": 2,
+        "erosion_band": 0,
+        "content_seed": 2111952790,
+        "content": {
+          "event": "tut_battle",
+          "enemy": "raider",
+          "strength": 0,
+          "board": [
+            4,
+            3
+          ],
+          "items": [
+            {
+              "id": "bag_small",
+              "at": [
+                0,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "knife",
+              "at": [
+                0,
+                0
+              ],
+              "rot": 0
+            }
+          ],
+          "guaranteed_drops": [
+            "knife"
+          ],
+          "base_stats": {
+            "max_hp": 70
+          }
+        },
+        "state": 0,
+        "layout": {
+          "col": 2
+        }
+      },
+      {
+        "id": 3,
+        "type": "search",
+        "danger": 1,
+        "zone": 0,
+        "tier": 4,
+        "erosion_band": 0,
+        "content_seed": 2111952791,
+        "content": {
+          "event": "tut_search_2",
+          "search_max": 3,
+          "search_curve": [
+            0,
+            0,
+            1
+          ],
+          "search_finds": [
+            [
+              "scimitar",
+              "poison_vial"
+            ],
+            [
+              "bandage",
+              "ration",
+              "round_shield"
+            ]
+          ],
+          "encounter": {
+            "enemy": "brute",
+            "strength": 0,
+            "board": [
+              4,
+              3
+            ],
+            "items": [
+              {
+                "id": "bag_small",
+                "at": [
+                  0,
+                  0
+                ],
+                "rot": 0
+              },
+              {
+                "id": "cleaver",
+                "at": [
+                  0,
+                  0
+                ],
+                "rot": 0
+              }
+            ],
+            "guaranteed_drops": [
+              "bag_small"
+            ],
+            "base_stats": {
+              "max_hp": 125,
+              "block": 2
+            }
+          },
+          "search_again_events": [
+            "tut_search_2_again_1",
+            "tut_search_2_again_2"
+          ],
+          "search_encounter_event": "tut_search_2_encounter"
+        },
+        "state": 0,
+        "layout": {
+          "col": 4
+        }
+      },
+      {
+        "id": 4,
+        "type": "elite",
+        "danger": 1,
+        "zone": 0,
+        "tier": 5,
+        "erosion_band": 0,
+        "content_seed": 2111952792,
+        "content": {
+          "event": "tut_elite",
+          "enemy": "warden",
+          "strength": 1,
+          "board": [
+            6,
+            3
+          ],
+          "items": [
+            {
+              "id": "bag_leather",
+              "at": [
+                0,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "bag_leather",
+              "at": [
+                3,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "round_shield",
+              "at": [
+                0,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "shortsword",
+              "at": [
+                3,
+                0
+              ],
+              "rot": 0
+            }
+          ],
+          "base_stats": {
+            "max_hp": 125,
+            "block": 3
+          }
+        },
+        "state": 0,
+        "layout": {
+          "col": 5
+        }
+      },
+      {
+        "id": 5,
+        "type": "extract",
+        "danger": 0,
+        "zone": 0,
+        "tier": 6,
+        "erosion_band": 0,
+        "content_seed": 2111952793,
+        "content": {
+          "event": "tut_extract"
+        },
+        "state": 0,
+        "layout": {
+          "col": 6
+        }
+      },
+      {
+        "id": 6,
+        "type": "rest",
+        "danger": 0,
+        "zone": 0,
+        "tier": 3,
+        "erosion_band": 0,
+        "content_seed": 2111952794,
+        "content": {
+          "event": "tut_rest"
+        },
+        "state": 0,
+        "layout": {
+          "col": 3
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": 0,
+        "to": 1,
+        "directed": false,
+        "kind": "",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "directed": false,
+        "kind": "",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 2,
+        "to": 6,
+        "directed": false,
+        "kind": "",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 6,
+        "to": 3,
+        "directed": false,
+        "kind": "",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 3,
+        "to": 4,
+        "directed": false,
+        "kind": "",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 4,
+        "to": 5,
+        "directed": false,
+        "kind": "",
+        "action_cost": 1,
+        "layout": {}
+      }
+    ],
+    "entry_ids": [
+      0
+    ],
+    "goal_ids": [
+      5
+    ],
+    "zones": [],
+    "routes": []
+  },
+  "travel": {
+    "current": 0,
+    "history": [
+      0
+    ],
+    "clock": {
+      "total": 0
+    }
+  },
+  "vitality": {
+    "current": 8,
+    "max": 8
+  },
+  "wallet": {
+    "balance": 0
+  },
+  "board": {
+    "id": 1,
+    "size": [
+      9,
+      6
+    ],
+    "requires_bag": true,
+    "blocked": [],
+    "items": [
+      {
+        "uid": 1,
+        "def": "bag_leather",
+        "rot": 0,
+        "origin": [
+          0,
+          0
+        ],
+        "seq": 1,
+        "state": {
+          "basis": 45
+        }
+      },
+      {
+        "uid": 2,
+        "def": "bag_leather",
+        "rot": 0,
+        "origin": [
+          3,
+          0
+        ],
+        "seq": 2,
+        "state": {
+          "basis": 45
+        }
+      }
+    ],
+    "place_seq": 2
+  },
+  "storage": {
+    "id": 2,
+    "capacity": 0,
+    "items": [],
+    "spots": []
+  },
+  "rng": {
+    "seed": 1301,
+    "counters": {}
+  },
+  "events": {
+    "searches_closed": 0,
+    "last_handled": -1,
+    "pending": {
+      "node": 0,
+      "event": "tut_intro",
+      "type": "spawn"
+    },
+    "losses_forgiven": 0,
+    "pending_battle": {},
+    "pending_ransom": {},
+    "held_option": {},
+    "search_haul": null
+  },
+  "skills": {
+    "uses": {},
+    "cooldowns": {},
+    "armed": [],
+    "evade_left": 0
+  },
+  "faith_selection": {
+    "selected_id": ""
+  },
+  "faith_access": {
+    "enabled": true,
+    "bless": true,
+    "xp_bonus": 0.0,
+    "opening_extra": false,
+    "rerolls": 0,
+    "skips": 0,
+    "convert": false,
+    "temples": [],
+    "converted": false
+  },
+  "faith_power": {},
+  "faith_history": [],
+  "owned_uids": [
+    1,
+    2
+  ],
+  "acquired_ids": [
+    "bag_leather"
+  ],
+  "placed_ids": [],
+  "lore": {
+    "recipes": [],
+    "items": []
+  },
+  "pending_loot": null,
+  "boss_cleared": false,
+  "tally": {
+    "battles_won": 0,
+    "battles_lost": 0,
+    "elite_won": 0,
+    "boss_won": 0,
+    "searches": 0,
+    "crafts": 0
+  },
+  "searched_nodes": [],
+  "buffs": {
+    "meta": []
+  },
+  "battle_scale": 388,
+  "modules": {
+    "safe": {
+      "inventory": {
+        "id": 3,
+        "size": [
+          3,
+          3
+        ],
+        "requires_bag": false,
+        "blocked": [],
+        "items": [],
+        "place_seq": 0
+      },
+      "locked": false,
+      "sealed": []
+    },
+    "node_storage": {
+      "nodes": {},
+      "spots": {}
+    },
+    "crafting": {},
+    "buff": {
+      "map": []
+    },
+    "altar": {
+      "rituals": {},
+      "stat_bonus": {},
+      "axis_bonus": {},
+      "used": []
+    },
+    "countdown": {
+      "carry_value": 0
+    },
+    "belt": {
+      "stacks": {}
+    },
+    "wear": {},
+    "growth": {},
+    "honor": {},
+    "commission": {
+      "tracked": [],
+      "rows": []
+    },
+    "meal": {},
+    "level": {
+      "xp": 0.0,
+      "picks_done": 0,
+      "qual_done": 0,
+      "level_seen": 1,
+      "taken": {},
+      "removed": [],
+      "offer": [],
+      "offer_qual": false,
+      "draws": 0,
+      "rerolls_used": 0,
+      "removals_used": 0,
+      "skips_used": 0,
+      "depth_reached": 0,
+      "pending_searches": 0,
+      "history": [],
+      "god_state": {}
+    },
+    "food": {}
+  },
+  "content_stamp": "9640dbec0a24"
+}
