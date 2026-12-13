@@ -165,6 +165,9 @@ static func frame_window(t: TestCase, root: Window) -> void:
 		var win := preload("res://ui/game/layout_trial_window.gd").new()
 		root.add_child(win)
 		win.start(s)
+		t.check(BoardFrame.framed(win.grid), "试摆使用标准棋盘外框")
+		var frame_rect := (win.grid.get_parent() as Control).get_global_rect()
+		t.check(frame_rect.end.y <= win._tray.global_position.y and frame_rect.end.x <= win._report.get_parent().global_position.x, "外框未挤入暂存和比较区")
 		var old := RunSave.to_text(s)
 		var point := win.grid.global_position + Vector2.ONE * win.grid.cell_px * 0.5
 		win._pick(fresh.uid)

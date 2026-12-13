@@ -37,18 +37,25 @@ func start(run: RunState) -> void:
 	content_scale_size = DESIGN
 	content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
-	var bg := Panel.new()
-	bg.add_theme_stylebox_override("panel", UiTheme.art_box(UiTheme.ART_STONE_SLATE))
-	add_child(bg)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var stone := PanelContainer.new()
+	UiTheme.stone(stone, UiTheme.ART_STONE_SLATE, 0)
+	add_child(stone)
+	stone.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var bg := Control.new()
+	stone.add_child(bg)
 	_hint = _label(bg, Vector2(26, 12), Vector2(1128, 60), 18)
-	grid.cell_px = minf(66.0, minf(626.0 / run.board.size.x, 399.0 / run.board.size.y))
+	var area := Vector2(630, 400)
+	var inside := area - Vector2.ONE * BoardFrame.box("player", false).content_margin_left * 2
+	grid.cell_px = minf(66.0, minf(inside.x / run.board.size.x, inside.y / run.board.size.y))
 	grid.inventory = trial.board
 	grid.view_mode = InventoryView.VIEW_LINKS
 	grid.box_select = true
-	grid.position = Vector2(22, 72) + (Vector2(630, 400) - grid.size) * 0.5
+	var frame := BoardFrame.wrap(grid, "player")
+	bg.add_child(frame)
+	frame.size = grid.size + Vector2.ONE * frame.inset() * 2
+	frame.position = Vector2(22, 72) + (area - frame.size) * 0.5
 	grid.grab_requested.connect(_grab)
-	bg.add_child(grid)
+
 	_label(bg, Vector2(26, 478), Vector2(625, 42), 17).text = UiText.t("trial.bench")
 	_tray.position = Vector2(26, 523)
 	_tray.size = Vector2(620, 116)
@@ -62,9 +69,8 @@ func start(run: RunState) -> void:
 	bg.add_child(scroll)
 	_report = _label(scroll, Vector2.ZERO, Vector2.ZERO, 18)
 	_report.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var controls := HBoxContainer.new()
+	var controls := UiTheme.hbox(14)
 	controls.position = Vector2(26, 646)
-	controls.add_theme_constant_override("separation", 14)
 	bg.add_child(controls)
 	controls.add_child(UiTheme.make_stone_button(UiText.t("trial.undo"), _undo))
 	_details = UiTheme.make_stone_button(UiText.t("trial.details"), _toggle)
@@ -83,9 +89,7 @@ func _label(parent_node: Node, pos: Vector2, box: Vector2, px: int) -> Label:
 	label.position = pos
 	label.size = box
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_override("font", UiPalette.cjk_font())
-	label.add_theme_font_size_override("font_size", UiTheme.sz(px))
-	label.add_theme_color_override("font_color", Color("f6e8cd"))
+	UiTheme.label(label, px, Color("f6e8cd"))
 	parent_node.add_child(label)
 	return label
 
