@@ -31,6 +31,7 @@ const NOT_SUITES := ["test_case.gd"]
 
 var _suites: Array = []
 ## 383：frame_ 用例跑到第几个套件（一帧一个）
+var _stats := {}
 var _frame_at := 0
 
 
@@ -63,22 +64,78 @@ static func matches(path: String, pattern: String) -> bool:
 	return false
 
 
-## 命令行里 `--` 之后的第一个词就是过滤模式
-static func pattern_of_args() -> String:
-	var args := OS.get_cmdline_user_args()
-	return String(args[0]).strip_edges() if not args.is_empty() else ""
-
-
+## 多个词取并集，每个词都必须命中，套件只执行一次。
 func _load_suites() -> void:
-	var pattern := pattern_of_args()
+	var hits := {}
+	for arg in OS.get_cmdline_user_args():
+		hits[arg.strip_edges()] = false
 	for path in discover():
-		if matches(path, pattern):
-			var script: Resource = load(path)
-			if script != null:
-				_suites.append(script)
-	if pattern != "":
-		print("只跑含「%s」的套件：%d 个" % [pattern, _suites.size()])
+		var selected := hits.is_empty()
+		for pattern in hits:
+			if pattern != "" and matches(path, pattern):
+				hits[pattern] = true
+				selected = true
+		if selected:
+			var script := load(path) as Script
+			if script == null or not script.can_instantiate():
+				_case.uncovered("加载失败 " + path)
+				continue
+			_suites.append(script)
+			_stats[path] = {"path": path, "usec": 0, "checks": 0, "methods": {}}
+	for pattern in hits:
+		if not hits[pattern]:
+			_case.uncovered("过滤词未命中「%s」" % pattern)
+	if not hits.is_empty():
+		print("只跑含「%s」的套件：%d 个" % ["、".join(hits.keys()), _suites.size()])
 
+
+func _invoke(suite: Script, method: String, frame: bool) -> void:
+	ItemFavorites.attach(null)
+	var label := "%s::%s" % [suite.resource_path, method]
+	_case.begin(label)
+	var before := _case.checks
+	var skipped := _case.skips.size()
+	var gaps := _case.gaps.size()
+	var start := Time.get_ticks_usec()
+	if frame:
+		suite.call(method, _case, root)
+	else:
+		suite.call(method, _case)
+	var elapsed := Time.get_ticks_usec() - start
+	var count := _case.checks - before
+	if count == 0 and skipped == _case.skips.size() and gaps == _case.gaps.size():
+		_case.uncovered(label + " 未执行断言")
+	var row: Dictionary = _stats[suite.resource_path]
+	row.methods[method] = count
+	row.checks += count
+	row.usec += elapsed
+
+
+func _summary(elapsed: int) -> void:
+	var rows := _stats.values()
+	rows.sort_custom(func(a, b): return a.usec > b.usec)
+	for row in rows:
+		if row.methods.is_empty():
+			_case.uncovered("没有可运行的方法 " + row.path)
+	if _case.checks == 0:
+		_case.uncovered("本次没有执行任何断言")
+	var path := OS.get_environment("PACKSDC_TEST_STATS")
+	if path != "":
+		var file := FileAccess.open(path, FileAccess.WRITE)
+		if file == null:
+			_case.uncovered("统计写入失败 " + path)
+		else:
+			file.store_string(JSON.stringify({"elapsed_ms": elapsed, "checks": _case.checks,
+				"failures": _case.failures, "skips": _case.skips, "gaps": _case.gaps, "suites": rows}, "\t"))
+			file.close()
+	print("最慢套件（仅计方法执行时间）")
+	for row in rows.slice(0, 5):
+		print("  %.1f ms  %d 项  %s" % [row.usec / 1000.0, row.checks, row.path])
+	print("跳过 %d，未覆盖 %d" % [_case.skips.size(), _case.gaps.size()])
+	for reason in _case.skips:
+		print("  跳过 " + reason)
+	for gap in _case.gaps:
+		print("  未覆盖 " + gap)
 
 
 func _initialize() -> void:
@@ -106,8 +163,7 @@ func _initialize() -> void:
 		for m in suite.get_script_method_list():
 			var n: String = m["name"]
 			if (n == "run" or n.begins_with("run_")) and m["args"].size() == 1:
-				ItemFavorites.attach(null)     # 265：收藏的来源是静态的，每个用例从「没有」开始（用 GameFlow 的会自己挂上）
-				suite.call(n, _case)
+				_invoke(suite, n, false)
 
 	_phase1_ok = true
 
@@ -135,8 +191,7 @@ func _process(_delta: float) -> bool:
 		for m in suite.get_script_method_list():
 			var n: String = m["name"]
 			if n.begins_with("frame_") and m["args"].size() == 2:
-				ItemFavorites.attach(null)
-				suite.call(n, _case, root)
+				_invoke(suite, n, true)
 		return false
 
 	_report()
@@ -145,6 +200,7 @@ func _process(_delta: float) -> bool:
 
 func _report() -> void:
 	var elapsed := Time.get_ticks_msec() - _started
+	_summary(elapsed)
 	print("")
 	print("======================================================")
 	if _case.passed():
@@ -154,7 +210,7 @@ func _report() -> void:
 		quit(0)
 		return
 
-	print("失败  %d / %d 项断言未通过：" % [_case.failures.size(), _case.checks])
+	print("失败  %d / %d 项断言未通过，另有 %d 项未覆盖" % [_case.failures.size(), _case.checks, _case.gaps.size()])
 	print("------------------------------------------------------")
 	for f in _case.failures:
 		print("  ✗ " + f)

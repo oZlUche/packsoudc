@@ -222,7 +222,7 @@ static func run_search_encounter_won_sees_loot(t: TestCase) -> void:
 		# 作者 2026-11-30：没拿的不再挂成待拾取，全落到地上（tests/ui/test_node_screens.gd 细查）
 		t.check(run.pending_loot == null, "没拿的落到了地上，不再单挂一份待拾取")
 	else:
-		t.check(true, "（这一场没掉东西，直接看下一屏）")
+		t.is_null(run.pending_loot, "回放结束不凭空生成掉落")
 	t.check(f.screen == GameFlow.Screen.EVENT or f.screen == GameFlow.Screen.SEARCH, "然后回到搜索的事件屏 / 搜索屏（%d）" % f.screen)
 	t.check(run.events.current_search == session and session.active, "会话还开着，能再搜")
 	Support.cleanup("096")
@@ -449,7 +449,7 @@ static func run_search_encounter_save_roundtrip(t: TestCase) -> void:
 	if haul_n > 0:
 		t.check(back.pending_loot != null and back.pending_loot.item_count() == haul_n, "搜到的 %d 件进了待拾取" % haul_n)
 	else:
-		t.check(true, "（这次没搜到东西）")
+		t.is_null(back.pending_loot, "空收获读档后不产生待拾取")
 	# 战前准备屏：搜索遇敌是无代价（0），读档不能变回默认
 	back.events.pending_battle = {"node": back.events.pending_node().id if back.events.pending_node() != null else 0, "type": "search",
 		"content": enc, "kind": "search", "loss_cost": 0}

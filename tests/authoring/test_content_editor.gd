@@ -125,7 +125,7 @@ static func frame_run_shape_painter(t: TestCase, root: Window) -> void:
 
 	var id := _first_with_adjacency(ed)
 	if id == "":
-		t.check(true, "（现有内容里没有带邻接标记的道具，跳过）")
+		t.uncovered("（现有内容里没有带邻接标记的道具，跳过）")
 		ed.queue_free()
 		return
 
@@ -175,7 +175,7 @@ static func frame_run_tag_tabs(t: TestCase, root: Window) -> void:
 
 	var tags := _tags_on_disk(ed)
 	if tags.is_empty():
-		t.check(true, "（现有内容一个标签都没有，跳过）")
+		t.uncovered("（现有内容一个标签都没有，跳过）")
 		ed.queue_free()
 		return
 

@@ -346,7 +346,7 @@ static func frame_minimize_and_window(t: TestCase, root: Window) -> void:
 		game.overlay().proceed()     # 「搜索」
 	var ov = game.overlay()
 	if ov == null or ov.screen != GameFlow.Screen.SEARCH:
-		t.check(true, "（这个种子没开出搜索屏：%s）" % str(flow.screen))
+		t.uncovered("（这个种子没开出搜索屏：%s）" % str(flow.screen))
 		flow.to_main_menu()
 		game.queue_free()
 		Support.cleanup("084")

@@ -278,7 +278,7 @@ static func run_belt(t: TestCase) -> void:
 	var std: EconomyRules = load(ContentPaths.asset_file("economy_rules", "standard"))
 	r.belt_stock = std.belt_stock.duplicate()
 	if r.belt_stock.is_empty():
-		t.check(true, "没有随身技能：跳过")
+		t.uncovered("没有随身技能：跳过")
 		return
 	var wallet := Wallet.new(100000)
 	var s := _shop(items, wallet, _node(), r)

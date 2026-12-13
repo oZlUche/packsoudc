@@ -140,18 +140,26 @@ static func run_spawn_territory_turn(t: TestCase) -> void:
 	# 回合：走几步，猎手只在领地里
 	var sensed: Array = []
 	s.hunters.sensed.connect(func(_h: Hunter): sensed.append(true))
-	var moved := 0
+	var turns := 0
 	for i in 6:
 		if s.is_over() or not s.events.pending.is_empty():
 			break
-		var before := h.node_id
+		var was_sensed := h.sensed
+		var signals_before := sensed.size()
 		if not _step_once(s):
 			break
-		if h.node_id != before:
-			moved += 1
+		turns += 1
 		t.check(h.territory.is_empty() or h.territory.has(h.node_id), "第 %d 步：猎手在自己领地里" % (i + 1))
-	t.check(moved >= 0, "走了 %d 次（靠近 / 游荡随机数决定）" % moved)
-	t.check(sensed.size() <= 1 or true, "感知提示只在进入那一刻发（发了 %d 次）" % sensed.size())
+		t.eq(sensed.size() - signals_before, int(h.sensed and not was_sensed), "第 %d 步：仅新感知发一次提示" % (i + 1))
+	t.check(turns > 0, "至少实际走过一个猎手回合")
+	# 强制一次进入、停留，避免随机路线全程在感知范围外。
+	h.node_id = s.travel.current_id
+	h.sensed = false
+	sensed.clear()
+	s.hunters._update_sense()
+	t.eq(sensed.size(), 1, "进入范围触发提示")
+	s.hunters._update_sense()
+	t.eq(sensed.size(), 1, "留在范围内不重复提示")
 
 	# 两个猎手：数量按规模表；出生点不同；不进别人的领地
 	var m := _difficulty([def.id] as Array[StringName], 1, 0.0)
@@ -199,6 +207,7 @@ static func run_engage_fight_flee(t: TestCase) -> void:
 	var faith_before := s.faith_power.points_of(&"hunt")
 	var vit_before := s.vitality.current
 	var node_before := s.travel.current_id
+	var visited := s.map.get_node(node_before).is_visited()
 	t.check(s.events.choose(0), "选迎战")
 	t.eq(fights.size(), 1, "打了一场")
 	t.eq(String(s.events.last_battle.get("type", "")), "hunter", "这一场记作猎手战")
@@ -208,7 +217,7 @@ static func run_engage_fight_flee(t: TestCase) -> void:
 	else:
 		t.check(gained >= 0, "狩猎之神：输了不给胜利分（%d）" % gained)
 	t.eq(s.events.last_handled_id, node_before, "这个点算发生过事（离开时地上会清）")
-	t.check(not s.map.get_node(node_before).is_visited() or s.map.get_node(node_before).id == s.map.entry_ids[0] or true, "点没被猎手用掉（不和节点互动）")
+	t.eq(s.map.get_node(node_before).is_visited(), visited, "猎手战不改变脚下节点的访问状态")
 	if fights[0]:
 		t.check(not h.alive, "赢了它死")
 	else:
@@ -399,7 +408,7 @@ static func run_save_and_flow(t: TestCase) -> void:
 			_:
 				f.resume()
 	if run.is_over() or run.hunters.alive().is_empty():
-		t.check(true, "（这一步就结束了，流程部分跳过）")
+		t.uncovered("（这一步就结束了，流程部分跳过）")
 		Support.cleanup("hunters")
 		return
 	var hh: Hunter = run.hunters.alive()[0]

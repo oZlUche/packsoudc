@@ -19,11 +19,13 @@ static func run_text_order(t: TestCase) -> void:
 	var items := ItemDatabase.new()
 	items.load_dir()
 	var faiths: Array = [&"sun", &"nature", &"hunt", &"earth", &"brute", &"skill"]
+	var multiple := 0
 	for base in items.ids():
 		var got := Blessings.faiths_with_variant(items, base, faiths)
-		var want := got.duplicate()
+		var want := faiths.filter(func(fid): return Blessings.variant_of(items, base, fid) != null)
+		if want.size() > 1:
+			multiple += 1
 		want.sort_custom(func(a, b): return String(a) < String(b))
-		if got != want:
-			t.check(false, "%s 的赐福候选没按字典序：%s" % [base, got])
-			return
-	t.check(true, "赐福候选信仰都是字典序")
+		if not want.is_empty() or not got.is_empty():
+			t.eq(got, want, "%s 的赐福候选完整且按字典序" % base)
+	t.check(multiple > 0, "至少一组多信仰候选参与排序")
