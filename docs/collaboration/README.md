@@ -19,6 +19,6 @@
 
 ## 启用时的进度 · 2026-12-13
 
-P03 已合并，见 [PR #1293](https://github.com/oZlUche/packsoudc/pull/1293) 和 [P03 回归报告](../reports/testing/2026-12-13-p03.md)。本次只建立协作区，尚未下发 P04。
+P03 已合并，见 [PR #1293](https://github.com/oZlUche/packsoudc/pull/1293) 和 [P03 回归报告](../reports/testing/2026-12-13-p03.md)。接入确认和分工答复已合并。当前任务为 [P04 魔法废墟构筑小样](P04.md)，已下发，等待 Claude 接单。后续状态见[任务页](tasks.md)与[开发页](development.md)。
 
 [分阶段开发路线](../plans/2026-12-13-delivery-plan.md) · [回归与风险](../plans/2026-12-13-regression-plan.md)
