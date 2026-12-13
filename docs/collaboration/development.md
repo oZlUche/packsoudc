@@ -79,7 +79,7 @@
 | 局内 → 仓库（撤离、托付、保险箱） | [MetaState._adopt](../../core/meta/meta_state.gd) | 改用局外计数器重新编号 | 局外不记局内编号；P02 的来源表只在局内存档 |
 | 局内读档 | `ItemInstance.from_dict` | 保留局内编号，`reserve_uid_above` 防撞号 | 不变 |
 
-结论：永久词条必须存进实例 `state`（两次换编号都会整份复制）；临时层不能存进 `state`，要按局内编号挂在 `RunState` 上，且只在本局有效（同 P02 `item_sources` 的做法）。
+结论：永久词条必须存进实例 `state`（两次换编号都会整份复制）。临时层只在本局有效：P04-1 最终采用「实例上的局内键 + `RunState` 发放记录」，同【基石】`earth_stone` 的做法，回营 `close_run` 摘掉、快照 `layout_of` 不带，见下方 P04-1。
 
 **跨容器字段表（`ItemInstance.state`）**
 
@@ -89,7 +89,7 @@
 | `benched` 不参战、`basis` 本金、`earth_stone` 基石、`run_in` 进局记号 | `_adopt` 摘掉 | 只属于一局 |
 | 旧赐福 | 不在 `state`，而是把 `def` 换成派生定义 `<本体>_<神>`（`blessed_of` 记本体） | 随定义走，永久 |
 | P04 新增：永久词条 | 计划存 `state.affixes`，保留 | P04-1 |
-| P04 新增：大地守护 | 计划存 `RunState`，按局内编号，不进 `state` | P04-1 |
+| P04 新增：大地守护 | `state.temp_layer` 局内键，回营摘掉；发放次数在 `RunState.temp_issued` | P04-1 |
 
 **现有行为记录**
 
@@ -100,3 +100,41 @@
 - 手算基准：反击小盾（2 格，格挡 4）在普通小包里 4，铆钉挎包里 6，挎包加纱布仍 6，与 P04.md 一致。
 
 **回退办法**　P04 新增字段全部「没有就不写键」，旧档逐字节不变；新增入口都挂在一个开关后，关掉即回到本基线。局内存档若升版，迁移前按 P02 的做法先留 `.v<旧版本>.bak`。
+
+### 2026-12-13 · P04-1 数据与兼容 · 首个交接点（P04-0 + P04-1），尚未提测
+
+**提交**　`21415ba30`（分支 `claude/project-thread-3vgitf`，[PR #1298](https://github.com/oZlUche/packsoudc/pull/1298) 保持开放、不合并）。P04-0 在 `e3a8365df`。
+
+**做了什么**
+
+| 内容 | 文件 | 说明 |
+|---|---|---|
+| 规则表 | [balance/affix_rules.json](../../data/authoring/balance/affix_rules.json) | 槽数白 0、绿 1、蓝 1～2、紫 2～3、金 3～4；复杂上限白 0、其余 1（可改 2）；类别 40∶25；候选 flat、pct、edge、room 的首测数值；20 件清单与主属性。运行时直接读，同 power_weights.json，不进 .tres 导入 |
+| 校验器与生成 | [item_affixes.gd](../../core/inventory/item_affixes.gd) | `exclusion` 给出不能有词条的理由；`candidates` 先过滤（主属性必须在基础属性里、留白须有可取得的包能整件装下再空 2 格）；`roll` 先按类别权重抽类别再类内等权，每种最多一次，贴边与留白互斥，空池停下并记 `miss`；`seed_of(局种, 来源, 节点, 提交次数, 物品序号)`，不用编号和时钟 |
+| 实例存储 | `ItemInstance.state.affixes = {v, src, slots, rolls:[{id, value}], miss?}` | 没词条不写键。读档只拿掉读不懂的（非表、版本不认识、缺 id 或值），物品保留、其他未知字段原样保留；已抽值照存，作者改规则表不追改 |
+| 临时层 | [temp_layers.gd](../../core/run/faith/temp_layers.gd) | 「大地守护」：须有效奉大地、来源为 search/loot、清单里的盾、非旧派生、非固有信仰物、本次远征未发过。挂上后 `Blessings.bless_instance` / `best_candidate` 跳过它（互斥）。读档遇到与旧派生双标的，摘掉新层、保留旧路径并告警 |
+| 存读 | [run_state.gd](../../core/run/run_state.gd) | `RunState.temp_issued`，没有不写键，局内存档不升版 |
+| 导入校验 | [content_importer.gd](../../core/authoring/content_importer.gd) `validate_affix_rules`，[import_content.gd](../../tools/import_content.gd) | 清单点名的道具须存在且合法，否则导入失败并点名 |
+
+**自测**（云端 Linux，Godot 4.7.1.stable.official.a13da4feb，隔离 XDG 目录）
+
+| 命令 | 结果 |
+|---|---|
+| `bash tools/test.sh --focus test_p04` | 2 套件 265 项通过（baseline 128、rules 137），0 SCRIPT ERROR、0 非预期 ERROR |
+| `bash tools/test.sh --related test_p00 test_p01 test_p02 test_p03 test_p04 test_blessings test_altar test_blessed_fusion test_faith_earth test_save_migration test_save_reliability test_save_interrupt` | 13 套件 2,265 项通过（另两个过滤词 test_layout、test_import 未命中，非失败） |
+| `bash tools/warnings.sh` | 0 条（修了 1 条 CONFUSABLE_LOCAL_DECLARATION 后） |
+| 隔离 worktree 两次 `tools/import_content.gd` | 两次都「导入成功 1233 份资产」，生成差异 0、幂等 |
+
+**对应验收**
+
+- A2：[test_p04_rules](../../tests/run/test_p04_rules.gd) 逐件列候选与排除理由（塔盾 12 格无包可留白，单独报原因）；20 件 × 400 种子遍历上下界、复杂上限、互斥、无重复、缺条记录；注入非法配置（主属性不被消费、包、未知类别、不存在的道具）都报出物品与原因；空池终止；白装无条；红装、包、独有、赐福版不入池。
+- A3（数据层）：同种子同词条、与实例编号无关；已有词条不重掷；两个实例互不影响；来源与局种进种子。生成挂到搜索与掉落后的整链确定性在 P04-2 补。
+- A6（数据层）：词条 JSON 往返逐字节一致；未知版本、坏数据安全回退；临时层回营摘掉、快照不带、局内存读保留、与旧派生互斥。经济去向（出售、托付、改信、合成清除）在 P04-3 接线时补。
+
+**与设计的差异和未做项**
+
+- 旧赐福派生版（`<本体>_<神>`）不在 20 件清单的 id 里，所以不会生成词条。这是按「同件已有旧派生时只走旧路径」理解的，如果派生版也要有永久词条，请在验收页指出。
+- 「编辑器和双语帮助」本步未做：目前还没有玩家可见的文字。规则表是手改 JSON；帮助页和界面文字随 P04-4 一起做。
+- 词条在编译里的生效（固定、比例、贴边、留白）属于 P04-3，本步只有生成与合法性。
+
+**阻塞**　P04-2（生成入口、孤王行囊进包池）等 [Q-P04-1](#2026-12-13--p04-疑问-q-p04-1阻塞-p04-2-起的生成入口p04-0p04-1-照常推进) 答复。答复前我可以先做 P04-3 中与章节无关的部分（孤王行囊定义与编译、大地守护分层、词条编译生效、试摆共用规则）。
