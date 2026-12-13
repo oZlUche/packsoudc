@@ -131,6 +131,8 @@ static func _candidate_problem(id: StringName, row: Dictionary, def: ItemDef, st
 	if id == PCT:
 		if int(row.get("percent", 0)) <= 0:
 			return "比例增量不是正数"
+		if STATS[stat] == BattleStats.BLOCK or BattleStats.additive_only(STATS[stat]):
+			return "%s 只许整数加减（305），不能按比例" % stat
 		return ""
 	var values: Dictionary = row.get("values", {})
 	if int(values.get(String(stat), 0)) <= 0:
@@ -149,6 +151,8 @@ static func room_possible(def: ItemDef, db: ItemDatabase, min_free: int) -> bool
 		var bag := db.get_def(id)
 		if bag == null or not bag.is_bag or bag.shape == null or bag.is_unique() or bag.is_sealed():
 			continue
+		if not bag.bag_accept_tags.is_empty() and not def.has_any_tag(bag.bag_accept_tags):
+			continue     # 只收别的东西的包（箭囊、药水带）装不进它
 		if bag.shape.cell_count() < need:
 			continue
 		var room := bag.shape.size_rotated(0)

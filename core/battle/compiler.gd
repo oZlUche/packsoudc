@@ -98,6 +98,9 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 
 	# --- 3. 包体效果施加给内容物 ---
 	_apply_bag_effects(board, fighters, stats)
+	# --- 3b. P04：永久词条、孤王行囊（[BuildLayers]，试摆与提示共用）---
+	BuildLayers.apply_affixes(board, fighters, stats)
+	BuildLayers.apply_solo_bags(board, fighters, stats)
 
 	# --- 4. 整单位的修饰：套装与一局 buff 给每一件参战道具（规则在第 8 步收）---
 	for uid in fighters:
@@ -120,6 +123,10 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			extra.append_array(bonus.rules)
 		if not extra.is_empty():
 			bonus_rules[uid] = extra
+
+	# --- 4c. P04：局内临时赐福层「大地守护」（只在有效奉大地时）---
+	if not inp.wild and active_faith == TempLayers.EARTH:
+		BuildLayers.apply_earth_guard(board, fighters, stats, dormant)
 
 	# --- 4b'. 生长（207）：长到第几阶记在实例上，取当前阶那一份（不累加）+ 抽中的额外效果；休眠的不算 ---
 	for uid in fighters:

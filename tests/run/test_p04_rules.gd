@@ -28,7 +28,11 @@ static func run_catalog(t: TestCase) -> void:
 		t.eq(ItemAffixes.exclusion(d), "", "%s 可以有词条" % id)
 		var c := ItemAffixes.candidates(d, db)
 		var ok: Array = c["ok"]
-		t.check(ok.has(ItemAffixes.FLAT) and ok.has(ItemAffixes.PCT) and ok.has(ItemAffixes.EDGE), "%s 固定、比例、贴边都合法" % id)
+		t.check(ok.has(ItemAffixes.FLAT) and ok.has(ItemAffixes.EDGE), "%s 固定、贴边合法" % id)
+		if Baseline.AFFIX_ITEMS[&"block"].has(id):
+			t.check(String((c["excluded"] as Dictionary).get(ItemAffixes.PCT, "")).contains("305"), "%s 格挡不出比例（305 只许整数加减）" % id)
+		else:
+			t.check(ok.has(ItemAffixes.PCT), "%s 比例合法" % id)
 		if id == &"tower_shield":
 			t.check(not ok.has(ItemAffixes.ROOM), "塔盾 12 格，没有包能留两格空")
 			t.check(String((c["excluded"] as Dictionary).get(ItemAffixes.ROOM, "")).contains("包"), "说明原因")

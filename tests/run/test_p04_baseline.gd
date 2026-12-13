@@ -71,7 +71,6 @@ static func run_affix_items(t: TestCase) -> void:
 				&"max_armor":
 					t.check(int(stats.get("max_armor", 0)) > 0, "%s 有护甲" % id)
 	t.eq(seen, 20, "清单 20 件")
-	t.is_null(db.get_def(&"lone_king_pack"), "孤王行囊尚不存在")
 
 
 static func run_buckler_math(t: TestCase) -> void:
