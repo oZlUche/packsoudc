@@ -74,6 +74,7 @@ static func run_switch_and_sources(t: TestCase) -> void:
 		return
 	t.check(not off.to_dict().has("build_sample"), "关着不写键")
 	t.eq(int(on.to_dict().get("build_sample", 0)), ItemAffixes.RULES_VERSION, "开着把生成版本记进局")
+	t.not_null(_search_node(off), "关着的局找到普通搜索点")
 	var got_off := _dig(off)
 	var got_on := _dig(on)
 	t.check(not got_off.is_empty(), "关着也搜到东西")
@@ -127,6 +128,7 @@ static func run_determinism(t: TestCase) -> void:
 	a.events.current_search.leave()
 	var back := RunSave.from_text(RunSave.to_text(a), a.items, a.enemies, a.sets)
 	t.not_null(back, "读回")
+	t.check(not before.is_empty(), "有要核对的实物")
 	if back != null:
 		for uid in before:
 			var hits: Array = []
@@ -159,11 +161,17 @@ static func run_loot_stamp(t: TestCase) -> void:
 	t.eq(s.loot_commits, 1, "提交一次")
 	var kept := ItemAffixes.of(staff).duplicate(true)
 	var again := GridInventory.new(Vector2i(6, 4), 0, false)
-	var moved := s.pending_loot.remove(staff.uid) if s.pending_loot != null and s.pending_loot.has_item(staff.uid) else staff
+	t.check(s.pending_loot != null and s.pending_loot.has_item(staff.uid), "原件在待拾取里")
+	if s.pending_loot == null or not s.pending_loot.has_item(staff.uid):
+		s.dispose()
+		return
+	var moved := s.pending_loot.remove(staff.uid)
+	t.check(moved == staff, "拿出来的就是原件")
 	t.check(again.try_add(moved, true), "同一件再进一个容器")
 	s._offer_loot(again)
 	t.eq(ItemAffixes.of(staff), kept, "搬运不重掷")
 	var back := RunSave.from_text(RunSave.to_text(s), s.items, s.enemies, s.sets)
+	t.not_null(back, "读得回")
 	if back != null:
 		t.eq(back.loot_commits, 2, "提交次数存读")
 		back.dispose()
@@ -411,12 +419,16 @@ static func run_search_bags(t: TestCase) -> void:
 		t.eq(_bags_in(s, res, bags, [&"mineral"], 1.0), 0, "选了材料类、每件都回落普通候选：200 次不出两只包")
 		t.check(_bags_in(s, res, bags, [], 0.0) > 0, "对照：同一点不选材料类、带名单 200 次能出两只包")
 	var off := _start(c, 52, false)
-	if off != null:
-		var n2 := _search_node(off)
-		if n2 != null:
-			off.events._open_search(n2)
+	t.not_null(off, "关入口对照开得了局")
+	var n2 := _search_node(off) if off != null else null
+	t.not_null(n2, "关入口对照找到普通搜索点")
+	if n2 != null:
+		off.events._open_search(n2)
+		t.not_null(off.events.current_search, "关入口对照开了会话")
+		if off.events.current_search != null:
 			t.check(off.events.current_search.extra_ids.is_empty(), "开关关着的局不放行")
 			off.events.current_search.leave()
+	if off != null:
 		off.dispose()
 	# 发掘：不是普通搜索
 	if node != null:
@@ -457,10 +469,12 @@ static func run_natural_route(t: TestCase) -> void:
 	var at_res := 0
 	var res_searches := 0
 	var plain_searches := 0
+	var runs := 0
 	for seed_value in range(1, 61):
 		var s := RunState.start(c.chapter, seed_value, c.items, c.enemies, c.sets)
 		if s == null:
 			continue
+		runs += 1
 		if s.phase == RunState.Phase.PICK_SPAWN:
 			s.pick_spawn(s.map.entry_ids[0])
 		for id in s.map.node_ids():
@@ -497,7 +511,10 @@ static func run_natural_route(t: TestCase) -> void:
 	for key in want:
 		t.check(not String(want[key]).is_empty(), "%s 首次：%s" % [key, want[key]])
 		print("P04 路线 · %s · %s" % [key, want[key]])     # 提测要列出路线，通过时也打出来
+	t.eq(runs, 60, "60 个种子全部开局并跑完")
+	t.check(plain_searches > 0 and res_searches > 0, "普通点和资源点都实际搜过")
 	t.eq(at_res, 0, "资源点 %d 次搜索不出两只包" % res_searches)
+	print("P04 路线 · 实际跑完 %d 局" % runs)
 	print("P04 路线 · 60 局普通搜索点 %d 次搜索：孤王行囊 %d 次、铆钉挎包 %d 次；资源点 %d 次搜索：两只包 %d 次" % [
 		plain_searches, stats[&"lone_king_pack"], stats[&"studded_satchel"], res_searches, at_res])
 
@@ -538,6 +555,7 @@ static func run_bless_priority(t: TestCase) -> void:
 	t.check(TempLayers.held(plain), "普通盾领到守护")
 	t.check(Blessings.bless_instance(plain, c.items, &"earth") == null, "已发守护的不能再旧派生")
 	var back := RunSave.from_text(RunSave.to_text(s), s.items, s.enemies, s.sets)
+	t.not_null(back, "存退读得回")
 	if back != null:
 		var again: ItemInstance = null
 		for raw in back._owned_now():
@@ -609,3 +627,63 @@ static func frame_trial_sources(t: TestCase, root: Window) -> void:
 		win._close()
 		s.dispose()
 	UiText.lang = lang
+
+
+
+## 复验 P04-2：同一资源点上真实地换材料类（事件屏选项 → 搜 → 关屏 → 再选另一种），每一次都不出两只包；
+## 会话即使被硬塞了名单，选了材料类的那几次也不放行
+static func run_resource_switch(t: TestCase) -> void:
+	t.begin("P04 · 资源点：事件屏真实换材料类，整个搜索过程不出孤王行囊和铆钉挎包")
+	var c := TestSupport.load_content("free_mode", PackedStringArray(["events"]))
+	var s := RunState.start(c.chapter, 3, c.items, c.enemies, c.sets)
+	t.not_null(s, "开局")
+	if s == null:
+		return
+	s.event_defs = c.events.duplicate()
+	t.check(s.build_sample, "构筑小样新局")
+	s.set_resource_pick(true)
+	var n: MapNode = null
+	for id in s.map.node_ids():
+		if ResourceNodes.is_resource(s.map.get_node(id)) and ResourceNodes.kinds_of(s.map.get_node(id)).size() >= 2:
+			n = s.map.get_node(id)
+			break
+	t.not_null(n, "有能换类的资源点")
+	if n == null:
+		s.dispose()
+		return
+	n.content["search_curve"] = [0.0]
+	var bags := ItemAffixes.search_bags()
+	var kinds := ResourceNodes.kinds_of(n)
+	s.events.set_pending(n, s.events.def_by_id(&"search_default"), &"search")
+	var picks: Array[String] = []
+	var hits := 0
+	var forced := false
+	for round_i in 12:
+		var ev := s.events.pending_event()
+		if ev == null or not String(ev.id).contains(NodeEvents.RESOURCE_SUFFIX):
+			break
+		var want := round_i % kinds.size()
+		t.check(s.events.choose(want), "第 %d 回选 %s" % [round_i + 1, kinds[want]])
+		var session := s.events.current_search
+		if session == null:
+			break
+		picks.append(String(n.content.get(ResourceNodes.PICK, "")))
+		t.check(not session.only_tags.is_empty(), "第 %d 回按材料类抽" % [round_i + 1])
+		if not forced:
+			t.check(session.extra_ids.is_empty(), "资源点的会话不带名单")
+			session.extra_ids = bags     # 第二道闸：硬塞名单也不放行
+			session.extra_searches = 40
+			forced = true
+		for id in session.found:
+			hits += 1 if bags.has(StringName(id)) else 0
+		if not s.events.pause_search():
+			break
+	t.check(picks.size() >= 4, "真实换了几回（%s）" % [picks])
+	t.check(picks.has(String(kinds[0])) and picks.has(String(kinds[1])), "两种都选过")
+	var total := 0
+	if s.events.current_search != null:
+		for id in s.events.current_search.found:
+			total += 1
+			hits += 1 if bags.has(StringName(id)) else 0
+	t.eq(hits, 0, "整个过程两只包 0 次（共翻出 %d 件）" % total)
+	s.dispose()
