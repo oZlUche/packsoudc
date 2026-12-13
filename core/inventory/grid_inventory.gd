@@ -1171,3 +1171,23 @@ func _reset_cells() -> void:
 	_blocked.fill(0)
 	_items.clear()
 #endregion
+
+
+## 试摆只复制实例和格表，不分配新 UID，也不触发 placed 或 changed。
+func layout_copy() -> GridInventory:
+	var grid := GridInventory.new(size, id, requires_bag)
+	grid.loose_cells = loose_cells
+	grid.accept_filter = accept_filter
+	grid.only_tags = only_tags.duplicate()
+	grid.reject_tags = reject_tags.duplicate()
+	grid.growth_locks = growth_locks
+	grid.lock_all = lock_all
+	grid._blocked = _blocked.duplicate()
+	grid._occ = _occ.duplicate()
+	grid._bag_owner = _bag_owner.duplicate()
+	grid.place_seq = place_seq
+	if has_meta(FaithState.SELECTED_META):
+		grid.set_meta(FaithState.SELECTED_META, get_meta(FaithState.SELECTED_META))
+	for inst: ItemInstance in items():
+		grid._items[inst.uid] = inst.layout_copy()
+	return grid

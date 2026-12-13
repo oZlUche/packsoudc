@@ -186,11 +186,19 @@ static func fist_def(lv: LevelModule) -> ItemDef:
 
 
 ## 编完以后把【拳头】补进参战道具（按同一份编译输入单独编它，整单位的修饰照样吃；不占背包格子、界面上不画）
-static func graft_fist(run: RunState, spec: CombatantSpec, input: CompileInput) -> void:
+static func graft_fist(run: RunState, spec: CombatantSpec, input: CompileInput, preview := false) -> void:
 	if not fist_due(run, spec):
 		return
 	var board := GridInventory.new(Vector2i(1, 1), -1, false)
-	var inst := ItemInstance.create(fist_def(LevelModule.of(run)))
+	var def := fist_def(LevelModule.of(run))
+	var inst: ItemInstance
+	if preview:
+		# 独立编译的临时物品只借用下一个编号，不推进真实序列。
+		inst = ItemInstance.new()
+		inst.def = def
+		inst.uid = ItemInstance._next_uid
+	else:
+		inst = ItemInstance.create(def)
 	if not board.place(inst, Vector2i.ZERO, 0):
 		return
 	var solo := BattleCompiler.compile(board, input)
