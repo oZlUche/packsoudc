@@ -34,6 +34,8 @@ func run() -> void:
 			if res != null:
 				built[ContentPaths.asset_file(kind, id)] = res
 
+	report.source = "chapters"
+	ContentImporter.validate_main_route(ctx.chapters, report)
 	report.source = "faiths"
 	ContentImporter.validate_wear_targets(ctx, report)     # 208：碎晶得是 1 格的道具
 	ContentImporter.validate_block_integer(ctx, report)     # 305：格挡只许整数加减

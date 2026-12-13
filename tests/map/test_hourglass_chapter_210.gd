@@ -193,6 +193,7 @@ static func frame_setup_and_depart(t: TestCase, root: Window) -> void:
 	for gch in flow.chapters:
 		if gch.grants_unlock != &"":
 			flow.meta.grant_unlock(gch.grants_unlock)
+	flow.meta.grant_unlock(&"main:clockwork_hourglass")     # 双图已开放的选图夹具
 	flow.new_run()
 	var setup = game.base()
 	var at := -1

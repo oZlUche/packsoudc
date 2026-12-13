@@ -17,6 +17,7 @@ extends RefCounted
 ## 导入过程中的共享上下文：先导入的东西，后面的可以按 id 引用。
 class Context:
 	extends RefCounted
+	var chapters: Dictionary = {}
 	## id -> BuffDef
 	var buffs: Dictionary = {}
 	## id -> ItemDef。敌人的招牌道具与流派标签对着它查
@@ -2812,12 +2813,41 @@ static func _warn_build_caps(def: EnemyDef, pool: EnemyPool, at: String, ctx: Co
 					report.warn(at + ".enemy", "%s 的套路 %s 在档位 %d 带了 '%s'（稀有度 %d > 上限 %d）：照样带" % [def.id, b.id, st, bid, d.rarity, cap])
 
 
+## 批量导入完才能查跨文件引用。只从明确的首图沿后继走，孤立环也不能漏。
+static func validate_main_route(chapters: Dictionary, report: ImportReport) -> void:
+	var route := {}
+	var start := &""
+	for ch: ChapterDef in chapters.values():
+		if ch.main_role == &"" and ch.main_successor == &"":
+			continue
+		if ch.profile != &"" or ch.hidden_by_unlock != &"" or ch.main_role not in [&"entry", &"stage"]:
+			report.error("main_role", "%s 不是合法的正式主图" % ch.id)
+			continue
+		route[ch.id] = ch.main_successor
+		if ch.main_role == &"entry":
+			if start != &"":
+				report.error("main_role", "正式主图只能有一个入口")
+			start = ch.id
+	if route.is_empty():
+		return
+	var seen := {}
+	while start != &"":
+		if seen.has(start) or not route.has(start):
+			report.error("main_successor", "主图后继成环或不存在：%s" % start)
+			return
+		seen[start] = true
+		start = route[start]
+	if seen.size() != route.size():
+		report.error("main_role", "存在没有入口的正式主图")
+
+
 ## 章节（M3-5）。结构和道具完全不同，走的却是同一条 _fill ——
 ## 这是「导入器不认识具体类型」的第一次真实检验。
 static func import_chapter(data: Dictionary, ctx: Context, report: ImportReport) -> ChapterDef:
 	var def := ChapterDef.new()
 	_fill(def, data, "", ctx, report)
 	_validate_chapter(def, ctx, report)
+	ctx.chapters[def.id] = def
 	for type in def.chapter_events:     # 303：章节另加的事件
 		var table = def.chapter_events[type]
 		if not (table is Dictionary):

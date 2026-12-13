@@ -282,6 +282,12 @@ func _notification(what: int) -> void:
 
 ## 271：鼠标任一键按下 / 松开 → 光标换「手指下压」那帧（这里比控件先看到，被按钮吃掉的也看得到；不吃事件）
 func _input(event: InputEvent) -> void:
+	var top := _overlay if _overlay != null else _base
+	if event is InputEventKey and top != null and is_instance_valid(top.map_notice) and top.map_notice.is_visible_in_tree():
+		if event.is_action_pressed(InputKeys.CONFIRM):
+			top.map_notice.keys[0].pressed.emit()
+		get_viewport().set_input_as_handled()
+		return
 	var mb := event as InputEventMouseButton
 	if mb != null and mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
 		UiCursor.press(Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE) or mb.pressed)

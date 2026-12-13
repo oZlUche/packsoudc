@@ -77,6 +77,10 @@ const SHARED := &"shared"
 @export var tutorial_items_carried: bool = false
 ## 教程的先后（085；统一教程起结算后一律回基地，不再直接开它）。空 = 最后一段
 @export var next_chapter: StringName = &""
+## 正式主图链。空值保留教程、切片和支线自己的入口。
+@export var main_role: StringName = &"" # entry / stage
+@export var main_successor: StringName = &""
+
 ## 开局能不能从仓库带东西进来（序章不能：教程从空包开始）
 @export var allow_carry_in: bool = true
 ## 切片 v6.14 B02：这一章能挑的预设套（loadout id，按列的顺序）。空 = 照旧（全部能列的，见 [method GameFlow.presets]）；

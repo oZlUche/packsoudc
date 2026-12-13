@@ -18,6 +18,8 @@ const TEXT_X := 62.0
 const NAIL := 7.0
 const RADIUS := 6
 
+var cleared := false
+
 ## 报告 428 第 1 条（作者 12-03 选 A）：这一章不许带入（只带固定补给）—— 名牌右头刻一只上锁的小箱子，悬浮由屏列出补给
 const LOCK_W := 22.0
 var locked := false:
@@ -110,6 +112,10 @@ func _draw() -> void:
 		draw_polyline(PackedVector2Array([c + Vector2(-8, 0), c + Vector2(-2, 7), c + Vector2(9, -8)]), INK, 3.0, true)
 	else:
 		draw_arc(c, 7.0, 0.0, TAU, 32, BRASS, 2.0, true)
+	if cleared:     # 名牌下缘的金色菱章独立于选中态，长地图名也不用缩字
+		var mark := Vector2(size.x * 0.5, size.y - 6.0)
+		draw_colored_polygon(PackedVector2Array([mark + Vector2(-12, 0), mark + Vector2(0, -6), mark + Vector2(12, 0), mark + Vector2(0, 6)]), GLOW)
+		draw_polyline(PackedVector2Array([mark + Vector2(-4, 0), mark + Vector2(-1, 3), mark + Vector2(4, -3)]), EDGE, 2.0, true)
 	var font := get_theme_font("font")
 	var fs := get_theme_font_size("font_size")
 	if font != null and text != "":

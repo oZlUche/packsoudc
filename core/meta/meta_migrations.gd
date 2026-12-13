@@ -33,6 +33,8 @@ static func upgrade(src: Dictionary) -> Dictionary:
 				d = _v7_to_v8(d)
 			8:
 				d = _v8_to_v9(d)
+			9:
+				d = _v9_to_v10(d)
 			_:
 				push_warning("MetaMigrations: 没有 v%d → v%d 的迁移，停在 v%d" % [v, v + 1, v])
 				return d
@@ -201,4 +203,12 @@ static func _v8_to_v9(d: Dictionary) -> Dictionary:
 		if int(codex.get(String(r.output), 0)) > 0 and not forged.has(String(r.id)):
 			forged.append(String(r.id))
 	d["forged_recipes"] = forged
+	return d
+
+
+## v9 的两张正式图共用序章门槛。只继承当时已开的沙漏，不猜首杀、不补券。
+static func _v9_to_v10(d: Dictionary) -> Dictionary:
+	var ids: Array = d.get("unlocks", [])
+	if ids.has("prologue2_done") and not ids.has("main:clockwork_hourglass"):
+		ids.append("main:clockwork_hourglass")
 	return d
