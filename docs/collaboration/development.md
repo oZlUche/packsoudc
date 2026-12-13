@@ -64,3 +64,39 @@
 
 - 孤王行囊目前不存在，需新建定义（id 暂定 `lone_king_pack`）。按项目规矩「说明」字段留空，由作者填写。
 - 玩家可见文字里护甲上限显示为「护甲」（作者 11-27 规定），内部仍用 `max_armor`。
+
+### 2026-12-13 · P04-0 基线
+
+**用例**　[test_p04_baseline.gd](../../tests/run/test_p04_baseline.gd)，6 个方法 128 项断言，`bash tools/test.sh --focus test_p04` 通过（云端 Linux，Godot 4.7.1.stable.official.a13da4feb，隔离 XDG 目录）。
+
+**输入样本**　沿用 [P00 冻结样本](../../tests/fixtures/saves/README.md)：普通用 `packed`（含品质 2 短剑、大地赐福药膏）与 `unlocked`；进阶用 [test_action_preview](../../tests/run/test_action_preview.gd) 的 `ascension_9` 开局（种子 5、7），A1、A12 在 P04-5 对照时另跑；旧档用 `ruins`、`sealed`、`loot`、`returned`。本步未新增存档样本，也未改任何存档版本。
+
+**实物编号（已核实会重建）**
+
+| 环节 | 代码 | 编号 | 承接关系 |
+|---|---|---|---|
+| 仓库 → 局内 | [RunState.start](../../core/run/run_state.gd) 用 `ItemInstance.create` 新建副本，复制 `state` | 新的局内编号（每局从 1 起） | `item_sources[局内uid] = {source: "warehouse", source_uid: 仓库uid}` |
+| 局内 → 仓库（撤离、托付、保险箱） | [MetaState._adopt](../../core/meta/meta_state.gd) | 改用局外计数器重新编号 | 局外不记局内编号；P02 的来源表只在局内存档 |
+| 局内读档 | `ItemInstance.from_dict` | 保留局内编号，`reserve_uid_above` 防撞号 | 不变 |
+
+结论：永久词条必须存进实例 `state`（两次换编号都会整份复制）；临时层不能存进 `state`，要按局内编号挂在 `RunState` 上，且只在本局有效（同 P02 `item_sources` 的做法）。
+
+**跨容器字段表（`ItemInstance.state`）**
+
+| 字段 | 局内 → 仓库 | 说明 |
+|---|---|---|
+| `quality` 品质、`charges` 耐久、`runs` 进出次数、`locked` 玩家锁定、`stack` 压缩摞数、`weight_add` 提炼重量、`growth_*` 生长、晶石装载等 | 保留 | 本体权益 |
+| `benched` 不参战、`basis` 本金、`earth_stone` 基石、`run_in` 进局记号 | `_adopt` 摘掉 | 只属于一局 |
+| 旧赐福 | 不在 `state`，而是把 `def` 换成派生定义 `<本体>_<神>`（`blessed_of` 记本体） | 随定义走，永久 |
+| P04 新增：永久词条 | 计划存 `state.affixes`，保留 | P04-1 |
+| P04 新增：大地守护 | 计划存 `RunState`，按局内编号，不进 `state` | P04-1 |
+
+**现有行为记录**
+
+- 搜索：`slice_ruins` 搜索不出包（`include_bags: false`、包池为空），搜索与战利品的赐福替代概率都是 0；`free_mode` 用 `standard` 规则，赐福概率非零，标准包池含铆钉挎包（权重 1）。
+- 旧赐福：清单 20 件现在都能走派生（`Blessings.eligible`）。大地的模板只认 ≥5 格的盾甲，派生只换 `def`，编号和实例字段不变，派生后的定义不再派生。
+- 额外行动：[RuleEngine](../../core/battle/rule_engine.gd) 现有两条特例。`fire_free`（蛮神以血还血）不付消耗、不动冷却、照发出手事件；292 的连带出手串里每件只出手一次（`_claim`），靠这个阻止两把阔剑 A→B→A。普通出手的冷却先提交、再查消耗（付不起也走冷却），这是既定设计，P04 的「调用」需要单独的原子扣费，不改这条。
+- 回放：[RunReplays](../../core/run/run_replays.gd) 存每场的战斗结果日志和双方编译棋盘快照，回看不重跑战斗。
+- 手算基准：反击小盾（2 格，格挡 4）在普通小包里 4，铆钉挎包里 6，挎包加纱布仍 6，与 P04.md 一致。
+
+**回退办法**　P04 新增字段全部「没有就不写键」，旧档逐字节不变；新增入口都挂在一个开关后，关掉即回到本基线。局内存档若升版，迁移前按 P02 的做法先留 `.v<旧版本>.bak`。
