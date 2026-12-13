@@ -174,3 +174,61 @@
 - P04 四个套件共 418 项通过；相邻 `--related test_p0 test_search test_node_events test_shop test_safe test_chest test_faith test_game_flow test_altar test_blessings test_layering test_run_buffs test_save` 37 套件 6,459 项通过；静态警告 0。
 
 **下一步**　P04-4：测试配置里的一对驱动与被调用物（调用、根事件与父链、原子扣费、回环阻断），战后最多两条可核实事实，「试试留空」演示与获取线索，词条和孤王的提示文字（中英），帮助页。
+
+### 2026-12-13 · Q-P04-1 答复落实与 A5 返修（未提测）
+
+**提交**　代码 `75ceba391`，并入 main `4428f3860` 的合并 `58a31ac51`。
+
+**A5 返修：原因与修复**　编译输入里的有效信仰由 `RunState.compile_player` 写成标签（`FaithTags.tag_of` 得到 `faith:earth`），[compiler.gd](../../core/battle/compiler.gd) 第 4c 步却拿它和裸 ID `earth` 比较。结果是真实对局里大地守护从不生效；旧测试手填 `&"earth"`，绕开了转换。现在先用 `FaithTags.id_of_tag` 换回神 ID 再比，其他神的标签约定不变。[test_p04_build](../../tests/run/test_p04_build.gd) 的编译辅助也改为传标签，和真实路径一致。
+
+| 用例 [run_earth_guard_real](../../tests/run/test_p04_flow.gd)（真实 RunState，`choose_starting_faith(earth)`，护板来源 search，入包时真实发放） | 修复前 `69a0abf86` | 修复后 |
+|---|---|---|
+| 大地：正式编译 / 试摆 | 2 / 2 ✗ | 4 / 4 |
+| 支柱无邻盾：正式编译 / 试摆 | 2 / 2 ✗ | 3 / 3 |
+| 支柱 + 右邻出发小盾：自身 / 邻盾（正式编译），邻盾（试摆） | 2 / 4 / 4 ✗ | 3 / 5 / 5 |
+| 穹顶：正式编译 / 试摆 | 2 / 2 | 2 / 2 |
+| 放回大地 | 2 ✗ | 4 |
+| 改信太阳后：标记清除，正式编译 / 试摆 | 2 / 2 | 2 / 2 |
+
+修复前这一组有 8 项断言失败，修复后全部通过。
+
+**Q-P04-1 落实**
+
+1. **入口**：[free_mode.json](../../data/authoring/chapters/free_mode.json) 加上 `"build_sample": true`，已重新导入。新开的一局记 `RunState.build_sample_version = ItemAffixes.RULES_VERSION`（当前为 1），存档键 `build_sample` 存的是这个版本号。缺键的旧局为 0，走旧路径，读档时不看当前章节。本分支早期存的 `true` 读作版本 1。slice_ruins、clockwork_hourglass、prologue 和 prologue_2 都不开。
+2. **搜索放行**：[affix_rules.json](../../data/authoring/balance/affix_rules.json) 新增 `search_bags: ["lone_king_pack", "studded_satchel"]`。只有开着构筑小样的局，在普通搜索（不含宝箱、发掘）开会话时，才把这份名单放进 `SearchSession.extra_ids`。
+   - 名单只进主抽，档内两只包各取基础权重 1，不吃产物表修正。
+   - 档内权重按既有做法摊开，所以每一档的总权重不变。保底、件数、遭遇规则都照旧。
+   - 共享的 `standard` 包池和 `include_bags` 都没改，所以商店、敌人、其他章节、宝箱和发掘不会多出新包。
+   - 导入校验 `validate_affix_rules` 会检查名单：必须存在、必须是包、不能是专属物、必须同一档。
+   - 注意：开着的局里，同一个随机数落到的件可能和关着时不同，因为候选列表多了两项，但件数一致。旧测试「开关不改搜索结果」相应改为「开关不改件数」。
+3. **旧赐福优先**：搜索和掉落先走原来的 `bless_substitute`。派生出来的实物（定义带 `blessed_of`）被词条排除，也拿不到守护（`TempLayers.refusal`）。已发守护的实物不能再做旧派生（`bless_instance` 返回 null）。已有永久词条的实物之后被赐福时：`ItemAffixes.stat_of` 按 `blessed_of` 的本体查主属性，原值照存照用，不会静默丢失。305 照旧：格挡不出比例候选。
+
+**自然取得路线（A10）**　[run_natural_route](../../tests/run/test_p04_flow.gd)：正式 free_mode 新局，遭遇曲线不动，对每个普通搜索点直接开会话，一直搜到搜满或遇敌。搜索随机数由节点自己的 `content_seed` 派生，和走到该点的路径无关，所以按「种子 · 节点 · 第几次搜」就能复现。
+
+| 目标 | 首次出现 |
+|---|---|
+| 孤王行囊 | 种子 4 · 节点 33 · 第 1 次搜 |
+| 铆钉挎包 | 种子 1 · 节点 40 · 第 1 次搜 |
+| 带词条的清单盾 | 种子 1 · 节点 21 · 第 3 次搜（brass_plating，1 条） |
+
+种子 1～60 的全部普通搜索点里，孤王行囊出现 8 次，铆钉挎包出现 9 次。
+
+**补测**
+
+- `run_chapter_gate`：入口按章节开关和版本标记判断，覆盖旧局缺键和早期 `true` 的情况。
+- `run_search_bags`：放行名单只多两项；产物表命中时两包仍等权；稀有度 0～5 每档总权重前后一致；关着的局和发掘会话不放行。
+- `run_bless_priority`：大地派生盾先入包时不抽词条、不领守护、不占名额；同批的普通盾后入包时照常生成词条并领到守护。已发守护的不能再派生；存退后守护和名额记录都还在。另一面有词条的盾被赐福后，词条原值保留，编译出的格挡高于同派生、无词条的盾。
+- `run_bounds`：新增金档四槽专属断言：金档抽到四槽时最多三条、每次至少缺一条，并统计出现次数，不再借用其他档的缺条。
+- `run_illegal`：新增放行包名单的非法配置，校验会点名不同档、不是包、不存在。
+- 修了测试辅助 `_dig`：它会改共享的搜索规则资源（遭遇曲线），现在用完还原，避免同一进程里后面的用例受影响。
+
+**结果**
+
+- P04 四个套件共 505 项通过。
+- 相邻 `--related test_p0 search node_events loot chest faith blessings altar earth compiler bag_effects layering save content game_flow run_state chapter import`：75 个套件 13,857 项通过。
+- 0 SCRIPT ERROR，0 非预期 ERROR，静态警告 0。导入 1234 份资产，重跑无差异。
+- 全量测试留到提测前统一跑。
+
+**规则表、编辑器和双语说明的覆盖范围（提测前会再列一次）**　规则表由导入校验和 `ItemAffixes.problems` 两层检查。独立物品编辑器能编辑 `bag_solo` 字段（`field_text` 有中文标签）。`affix_rules.json` 目前只能手改，编辑器不支持，我建议留到 P05 加工经济时再做。玩家可见的词条、孤王、守护提示文字（中英）和帮助页随 P04-4 一起做。
+
+**下一步**　P04-4。
