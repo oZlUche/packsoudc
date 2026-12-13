@@ -1132,6 +1132,9 @@ const TEXT := {
 	"loot.take_all_tip": {"zh": "全部拾取\n先进背包，放不下的到地上", "en": "Take all\nInto your pack first; whatever doesn't fit goes to the Ground"},
 	"loot.took_partial": {"zh": "装进背包 %d 件；%d 件背包放不下，落在地上", "en": "%d into the bag; %d didn't fit and landed on the ground"},
 	"loot.close_tip": {"zh": "关闭\n回到事件：再搜 / 走", "en": "Close\nBack to the event: search again / leave"},
+	"loot.map_open": {"zh": "已开放 · %s", "en": "Unlocked · %s"},
+	"loot.map_choice": {"zh": "下次出征时，可以选择新地图，也可以回到原来的地图。", "en": "Choose the new map on your next expedition, or revisit a previous map."},
+	"setup.core_clear": {"zh": "已击败核心", "en": "Core defeated"},
 	"loot.extract_results": {"zh": "撤离结算", "en": "Extract and see the results"},
 	"loot.leave_rest": {"zh": "剩下的留在这里；走了会落到这个点的地上（Esc）", "en": "What's left stays here; once you go, it drops to this spot's Ground (Esc)"},
 	# ui/game/loot_view.gd

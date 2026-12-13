@@ -19,7 +19,8 @@ extends RefCounted
 ## 319：v5 科技分成数值树与机制树、机制树只花见识；幸运科技删了（退钱退材料）、讨价并成一级，见 [MetaMigrations]
 ## 342 B2：v6 委托声望改五档（旧值折算），老档的铁匠铺、科技、集市一直开着
 ## 342 B3：v7 苗圃；354：v8 万物之尘与「打造过的配方」（[method MetaMigrations._v7_to_v8]）
-const SAVE_VERSION := 9
+## P01：v10 继承旧地图入口并单独记录核心首胜。
+const SAVE_VERSION := 10
 ## 319：记住最近结算过的几局（[member settled_runs]），重复结算不再发东西
 const SETTLED_MAX := 64
 ## 262（作者 14:19）：集市、铁匠铺默认就有 —— 没点科技也是 1 级，科技每点一级铺子再升一级
@@ -61,6 +62,9 @@ var achievements: Dictionary = {}
 ## 091：成就的条件顺手多记的数：按章节的撤离次数（章节 id 字符串 → 次）、击败核心的次数、打赢的场数
 var chapter_extractions: Dictionary = {}
 var boss_kills: int = 0
+## P01：按章实证首胜与待确认的开图提示。旧档可以有入口而没有首胜。
+var core_clears: Array[StringName] = []
+var pending_maps: Array[StringName] = []
 var battles_won: int = 0
 ## 091：看过「本图规则」卡的章节 id（第一次进图弹，之后不弹）
 var seen_rules: Array[StringName] = []
@@ -999,6 +1003,8 @@ func to_dict() -> Dictionary:
 		"seen_item_ids": lore.to_dict()["items"],
 		"active_buffs": _names_of(active_buffs),
 		"unlocks": _names_of(unlocks),
+		"core_clears": _names_of(core_clears),
+		"pending_maps": _names_of(pending_maps),
 		"keepsakes": _names_of(keepsakes),
 		"bags": rack.to_save(),     # 225：包架只记包 id 与 uid
 		"bag_grants": _names_of(bag_grants),
@@ -1126,7 +1132,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		if m.board.item_count() == 0:
 			m.board = null
 	# 原样读回的字段（存档的键 = 字段名）：id 列表、字符串 → 数的表、单个数
-	for key in ["active_buffs", "unlocks", "keepsakes", "bag_grants", "seen_rules", "briefing_seen", "reactions_seen", "forged_recipes", "gods_worshipped", "temples"]:
+	for key in ["active_buffs", "unlocks", "core_clears", "pending_maps", "keepsakes", "bag_grants", "seen_rules", "briefing_seen", "reactions_seen", "forged_recipes", "gods_worshipped", "temples"]:
 		for id in d.get(key, []):
 			(m.get(key) as Array).append(StringName(String(id)))
 	for key in ["codex", "achievements", "chapter_extractions", "flags"]:

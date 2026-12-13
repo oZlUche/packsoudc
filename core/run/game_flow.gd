@@ -803,7 +803,12 @@ func available_difficulties() -> Array[DifficultyDef]:
 	return out
 
 
-## 开局屏能列的章节（083）：没有解锁要求的和已解锁的，按 order 再按 id 排。一章都列不出来就全列（解锁 id 写错了不该把游戏锁死）。
+## 老手的「全部解锁」仍可临时直达，不写入永久入口。
+func main_map_open(chapter: ChapterDef) -> bool:
+	return chapter.main_role != &"stage" or unlocked(StringName("main:" + String(chapter.id)))
+
+
+## 开局屏按 order 再按 id 排。兜底时仍检查正式主图的开图条件。
 ## 统一教程（方案 §8.1）：教程没全通时只列最早没通的那一段，「全列」的兜底也不绕过它
 func available_chapters() -> Array[ChapterDef]:
 	var nxt := tutorial_gate()
@@ -813,10 +818,10 @@ func available_chapters() -> Array[ChapterDef]:
 	for c in chapters:
 		if c.hidden_by_unlock != &"" and meta != null and meta.has_unlock(c.hidden_by_unlock):
 			continue     # 084：通关了的教程收起（只看真解锁：「全部解锁」不该把教程藏掉）
-		if unlocked(c.requires_unlock):
+		if unlocked(c.requires_unlock) and main_map_open(c):
 			out.append(c)
 	if out.is_empty():
-		out = chapters.duplicate()
+		out.assign(chapters.filter(main_map_open))
 	out.sort_custom(_by_order)
 	return out
 
@@ -1768,6 +1773,8 @@ func start_refusal(chapter: ChapterDef, layout: Array, preset: LoadoutDef) -> St
 		return ""
 	if not tutorial_allows(chapter):
 		return "章节 %s 还没开：先完成或跳过教程（下一段 %s）" % [chapter.id, tutorial_gate().id]
+	if not main_map_open(chapter):
+		return "章节 %s 还没开：先击败前一张主图的核心" % chapter.id
 	if preset != null and not presets(chapter).has(preset):
 		return "预设 %s 不属于章节 %s" % [preset.id, chapter.id]
 	if chapter.allow_carry_in or layout.is_empty() or items == null:
@@ -2125,6 +2132,7 @@ func _settle_run() -> void:
 			if writable():
 				RunSave.remove(save_path)
 			return
+		_record_core_clear()     # 无战利品或中途写盘失败时，与结算同一次提交
 		_merge_commissions()     # 336：委托进度和这一局同一次结算
 		if formal_run():
 			if result.is_extracted():
@@ -2603,12 +2611,62 @@ func faith_status() -> Dictionary:
 	return {"active": id}
 
 
+## P01 每次出征只有一张图、一次核心。局内档先冻结胜利、掉落和券，读档仍走 _flush。
+## 分章首胜防止重开提示，原有 run_id 结算防重单独负责累计击杀与券。
+func _needs_core_clear() -> bool:
+	return run != null and run.boss_cleared and run.chapter != null and run.chapter.main_role != &"" \
+			and meta != null and not meta.core_clears.has(run.chapter.id)
+
+
+func _record_core_clear() -> void:
+	if not _needs_core_clear():
+		return
+	meta.core_clears.append(run.chapter.id)
+	var next := run.chapter.main_successor
+	if next != &"" and meta.grant_unlock(StringName("main:" + String(next))):
+		meta.pending_maps.append(next)
+
+
+func _checkpoint_core_clear() -> void:
+	if not _needs_core_clear() or run.is_over() or meta.settled_runs.has(run.run_id) or not save():
+		return
+	var before := meta.unlocks.size()
+	var pending := meta.pending_maps.size()
+	_record_core_clear()
+	if not save_meta():
+		meta.core_clears.pop_back()
+		meta.unlocks.resize(before)
+		meta.pending_maps.resize(pending)
+		push_warning("首胜局外写入失败，保留局内胜利档等待重试")
+
+
+func pending_map() -> ChapterDef:
+	if meta != null:
+		for id in meta.pending_maps:
+			var ch := chapter_of(id)
+			if ch != null:
+				return ch
+	return null
+
+
+func acknowledge_map(id: StringName) -> bool:
+	var index := meta.pending_maps.find(id)
+	if index < 0:
+		return false
+	meta.pending_maps.remove_at(index)
+	if save_meta():
+		return true
+	meta.pending_maps.insert(index, id)
+	return false
+
+
 func _push(entry: Dictionary) -> void:
 	_queue.append(entry)
 
 
 ## 队里下一个该看的；队空了回地图；一局结束了进结算（结束之后只有那一场的回放还值得看）
 func _flush() -> void:
+	_checkpoint_core_clear()
 	while not _queue.is_empty():
 		var next: Dictionary = _queue.pop_front()
 		if _skippable(next):

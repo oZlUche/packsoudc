@@ -326,6 +326,7 @@ func open(_payload: Dictionary) -> void:
 	show_page(0)
 	if not (bar_shown(BAR_FAITH) and CoachOverlay.due(flow, GOD_COACH)):
 		_role_hint()
+	show_map_notice()
 	if bar_shown(BAR_FAITH) and CoachOverlay.due(flow, GOD_COACH):
 		open_bar(BAR_FAITH)     # 383 §5：万神院刚到来后的第一次出征，信仰横条自己展开一次
 
@@ -1646,6 +1647,9 @@ func _rebuild_map_list() -> void:
 		var c := _chapters[i]
 		var idx := i
 		var b := MapPlaque.new(Names.of(c) if c.display_name != "" else String(c.id))
+		b.cleared = flow.meta.core_clears.has(c.id)
+		if b.cleared:
+			b.tooltip_text = UiText.t("setup.core_clear")
 		b.set_pressed_no_signal(i == chapter_index)
 		b.pressed.connect(func(): choose_chapter(idx))
 		var supply := fixed_supply_tip(c)

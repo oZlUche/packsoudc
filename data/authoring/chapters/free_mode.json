@@ -506,6 +506,8 @@
   "economy_rules": "standard",
   "order": 3,
   "requires_unlock": "prologue2_done",
+  "main_role": "entry",
+  "main_successor": "clockwork_hourglass",
   "boss_ticket": "ticket_standard",
   "coaches": {
     "map": "free_mode_map"

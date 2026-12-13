@@ -61,6 +61,7 @@ func open(payload: Dictionary) -> void:
 	_r = payload.get("result", flow.result)
 	_step = 1
 	_build()
+	show_map_notice()
 
 
 ## 177：撤离时第 1 步的「继续」—— 屏内重建成第 2 步（不加屏、不改 GameFlow）

@@ -157,6 +157,8 @@ func open(payload: Dictionary) -> void:
 	_inv.board_view.resized.connect(_layout)
 	_layout()
 	_refresh()
+	if _boss:
+		show_map_notice()
 
 
 #region 棋盘美术
