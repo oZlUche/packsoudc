@@ -63,6 +63,11 @@ static func run_bounds(t: TestCase) -> void:
 		var d := db.get_def(id)
 		var span := ItemAffixes.slot_range(d.rarity)
 		var cap := ItemAffixes.complex_cap(d.rarity)
+		# 合法候选能凑出的最多条数：数值类各一条 + 空间类（贴边、留白互斥）至多 1 条且不超过复杂上限
+		var ok: Array = ItemAffixes.candidates(d, db).get("ok", [])
+		var numeric_n := int(ok.has(ItemAffixes.FLAT)) + int(ok.has(ItemAffixes.PCT))
+		var space_n := mini(cap, 1 if (ok.has(ItemAffixes.EDGE) or ok.has(ItemAffixes.ROOM)) else 0)
+		var most := numeric_n + space_n
 		for s in SEEDS:
 			var got := ItemAffixes.roll(d, s, "search", db)
 			if span.y == 0:
@@ -93,11 +98,13 @@ static func run_bounds(t: TestCase) -> void:
 			if rolls.size() + int(got.get("miss", 0)) != slots:
 				t.check(false, "%s 缺条没记" % id)
 			miss_seen += int(got.get("miss", 0))
+			if rolls.size() != mini(slots, most):
+				t.check(false, "%s %d 槽：合法候选能给 %d 条，实际给了 %d 条（不许少抽）" % [id, slots, most, rolls.size()])
 			if d.rarity == 4 and slots == 4:
 				gold_four += 1
 				gold_four_miss += int(got.get("miss", 0))
-				if rolls.size() > 3 or int(got.get("miss", 0)) < 1:
-					t.check(false, "%s 金档四槽：最多三条、至少缺一条（实际 %d 条、缺 %d）" % [id, rolls.size(), int(got.get("miss", 0))])
+				if id == &"grand_magus_staff" and most == 3 and (rolls.size() != 3 or int(got.get("miss", 0)) != 1):
+					t.check(false, "金杖四槽、候选齐全：应正好三条缺一条（实际 %d 条、缺 %d）" % [rolls.size(), int(got.get("miss", 0))])
 			var why := ItemAffixes.problems(d, got, db)
 			if not why.is_empty():
 				t.check(false, "%s 抽出的不合法：%s" % [id, why])
@@ -105,7 +112,10 @@ static func run_bounds(t: TestCase) -> void:
 		t.check(hit_low.has(rarity) and hit_high.has(rarity), "稀有度 %d 抽到过上下界" % rarity)
 	t.check(miss_seen > 0, "抽不满时如实记缺")
 	t.check(gold_four > 0, "金档抽到过四槽（%d 次）" % gold_four)
-	t.check(gold_four_miss >= gold_four, "金档四槽每次都记缺（缺 %d / %d 次）" % [gold_four_miss, gold_four])
+	t.eq(gold_four_miss, gold_four, "金档四槽每次正好缺一条（缺 %d / %d 次）" % [gold_four_miss, gold_four])
+	var staff_ok: Array = ItemAffixes.candidates(db.get_def(&"grand_magus_staff"), db).get("ok", [])
+	for want in [ItemAffixes.FLAT, ItemAffixes.PCT, ItemAffixes.EDGE, ItemAffixes.ROOM]:
+		t.check(staff_ok.has(want), "金杖合法候选齐全：有 %s" % want)
 	t.eq(ItemAffixes.complex_cap(4, r), 1, "金档首测至多 1 条复杂")
 
 
@@ -146,6 +156,20 @@ static func run_illegal_config(t: TestCase) -> void:
 	text = report.to_text()
 	for word in ["'bag_small'", "'knife'", "no_such_bag"]:
 		t.check(text.contains(word), "放行包名单校验点名 %s（不同档 / 不是包 / 不存在）" % word)
+	var broken := good.duplicate(true)
+	broken["slots_by_rarity"][2] = [3, 1]
+	broken["complex_cap_by_rarity"][1] = -1
+	broken["category_weights"]["space"] = -5
+	broken["candidates"]["flat"]["values"]["block"] = 1.5
+	broken["candidates"]["pct"]["percent"] = 0
+	broken["candidates"]["edge"]["excludes"] = ["nothing_here"]
+	broken["items"]["knife"] = "speed"
+	report = ImportReport.new()
+	ContentImporter.validate_affix_rules(ctx, report, broken)
+	text = report.to_text()
+	for where in ["slots_by_rarity[2]", "complex_cap_by_rarity[1]", "category_weights.space", "candidates.flat.values.block",
+			"candidates.pct.percent", "candidates.edge.excludes", "items.knife"]:
+		t.check(text.contains(where), "结构错误定位到 %s" % where)
 	var forged := {"v": 1, "src": "search", "slots": 2, "rolls": [{"id": "flat", "value": 1}, {"id": "flat", "value": 1}, {"id": "edge", "value": 1}, {"id": "room", "value": 2}]}
 	var why := ItemAffixes.problems(db.get_def(&"riposte_buckler"), forged, db)
 	for word in ["重复", "互斥", "超过"]:

@@ -7,6 +7,7 @@ const Bags := preload("res://tests/inventory/test_bag_effects_209.gd")
 const Preview := preload("res://tests/run/test_action_preview.gd")
 const Trial := preload("res://core/run/layout_trial.gd")
 const Baseline := preload("res://tests/run/test_p04_baseline.gd")
+const SafeTest := preload("res://tests/run/test_safe.gd")
 
 
 static func _start(c: TestSupport.Content, run_seed: int, on: bool) -> RunState:
@@ -21,7 +22,7 @@ static func _start(c: TestSupport.Content, run_seed: int, on: bool) -> RunState:
 static func _search_node(s: RunState) -> MapNode:
 	for id in s.map.node_ids():
 		var n := s.map.get_node(id)
-		if n.type == &"search" and not n.is_visited():
+		if n.type == &"search" and not n.is_visited() and not ResourceNodes.is_resource(n):     # 普通搜索点（资源点主要出材料）
 			return n
 	return null
 
@@ -47,11 +48,26 @@ static func _dig(s: RunState) -> Array:
 	return out
 
 
+## 第一个「开着的局在第一个普通搜索点搜三次就有带词条的新实物」的种子（从 [param from] 起找，最多 40 个）；找不到 -1
+static func _seed_with_affix(c: TestSupport.Content, from: int) -> int:
+	for seed_value in range(from, from + 40):
+		var s := _start(c, seed_value, true)
+		if s == null:
+			continue
+		var hit := _dig(s).any(func(i: ItemInstance) -> bool: return not ItemAffixes.of(i).is_empty())
+		s.dispose()
+		if hit:
+			return seed_value
+	return -1
+
+
 static func run_switch_and_sources(t: TestCase) -> void:
 	t.begin("P04 · 开关关着：搜索照旧、只多记来源；开着：同种同操作，新实物生成词条")
 	var c := Base._content()
-	var off := _start(c, 1202, false)
-	var on := _start(c, 1202, true)
+	var seed_value := _seed_with_affix(c, 1202)
+	t.check(seed_value > 0, "找到能搜出带词条实物的种子（%d）" % seed_value)
+	var off := _start(c, seed_value, false)
+	var on := _start(c, seed_value, true)
 	t.not_null(off, "关")
 	t.not_null(on, "开")
 	if off == null or on == null:
@@ -74,26 +90,37 @@ static func run_switch_and_sources(t: TestCase) -> void:
 			t.check(inst.state.has(ItemAffixes.KEY), "%s 生成了词条" % inst.def.id)
 		else:
 			t.check(not inst.state.has(ItemAffixes.KEY), "%s 不合格不写" % inst.def.id)
-	t.check(true, "这次搜到合格装备 %d 件（记录）" % eligible)
+	t.check(eligible > 0, "开着的局这次搜到合格装备并生成了词条（%d 件）" % eligible)
 	off.dispose()
 	on.dispose()
 
 
 static func run_determinism(t: TestCase) -> void:
-	t.begin("P04 · A3：同种同操作两次词条一致；不同编号起点不影响；读档不重掷")
+	t.begin("P04 · A3：同种同操作两次词条一致；开局后推后编号起点不影响；读档每件恰在一处、逐条不变")
 	var c := Base._content()
-	var a := _start(c, 777, true)
-	ItemInstance.reserve_uid_above(ItemInstance._next_uid + 500)
-	var b := _start(c, 777, true)
+	var seed_value := _seed_with_affix(c, 777)
+	t.check(seed_value > 0, "找到能搜出带词条实物的种子（%d）" % seed_value)
+	var a := _start(c, seed_value, true)
+	var b := _start(c, seed_value, true)     # 开局会重置编号：推后要放在开局之后
 	if a == null or b == null:
 		t.check(false, "开局")
 		return
 	var ga := _dig(a)
+	ItemInstance.reserve_uid_above(ItemInstance._next_uid + 500)
 	var gb := _dig(b)
+	t.check(not ga.is_empty(), "搜到东西")
 	t.eq(ga.size(), gb.size(), "件数一致")
+	var stamped := 0
+	var uid_differs := false
 	for i in mini(ga.size(), gb.size()):
-		t.eq((ga[i] as ItemInstance).def.id, (gb[i] as ItemInstance).def.id, "同一件")
-		t.eq(ItemAffixes.of(ga[i]), ItemAffixes.of(gb[i]), "同一组词条（编号 %d / %d）" % [(ga[i] as ItemInstance).uid, (gb[i] as ItemInstance).uid])
+		var x := ga[i] as ItemInstance
+		var y := gb[i] as ItemInstance
+		t.eq(x.def.id, y.def.id, "同一件")
+		t.eq(ItemAffixes.of(x), ItemAffixes.of(y), "同一组词条（编号 %d / %d）" % [x.uid, y.uid])
+		uid_differs = uid_differs or x.uid != y.uid
+		stamped += 0 if ItemAffixes.of(x).is_empty() else 1
+	t.check(uid_differs, "两局的编号确实不同")
+	t.check(stamped > 0, "至少一件非空词条样本（%d 件）" % stamped)
 	var before := {}
 	for inst in ga:
 		before[(inst as ItemInstance).uid] = ItemAffixes.of(inst).duplicate(true)
@@ -102,14 +129,15 @@ static func run_determinism(t: TestCase) -> void:
 	t.not_null(back, "读回")
 	if back != null:
 		for uid in before:
-			var inst: ItemInstance = null
+			var hits: Array = []
 			for raw in back._owned_now():
 				if (raw as ItemInstance).uid == uid:
-					inst = raw
-			if inst == null and back.pending_loot != null:
-				inst = back.pending_loot.get_item(uid)
-			if inst != null:
-				t.eq(ItemAffixes.of(inst), before[uid], "读档后词条不变")
+					hits.append(raw)
+			if back.pending_loot != null and back.pending_loot.has_item(uid):
+				hits.append(back.pending_loot.get_item(uid))
+			t.eq(hits.size(), 1, "编号 %d 读档后恰在一处" % uid)
+			if hits.size() == 1:
+				t.eq(ItemAffixes.of(hits[0]), before[uid], "编号 %d 读档后词条逐条不变" % uid)
 		back.dispose()
 	a.dispose()
 	b.dispose()
@@ -143,7 +171,7 @@ static func run_loot_stamp(t: TestCase) -> void:
 
 
 static func run_earth_guard_flow(t: TestCase) -> void:
-	t.begin("P04 · A5/A6：奉大地首件搜到的盾入包得大地守护；第二面不发；出售、改信、托付清除且不退次数")
+	t.begin("P04 · A5/A6：奉大地首件搜到的盾入包得大地守护；第二面不发；真实出售、回购、托付、改信；每件归属唯一")
 	var c := TestSupport.load_content("free_mode", ["faiths"])
 	var s := _start(c, 5, true)
 	if s == null:
@@ -169,30 +197,65 @@ static func run_earth_guard_flow(t: TestCase) -> void:
 	s.board.remove(first.uid)
 	t.check(s.storage.admit(first), "暂存到地面")
 	t.check(TempLayers.held(first), "暂存停效但不清（编译不算地面）")
+	t.check(s.storage.remove(first.uid) != null, "从地面拿起")
 	t.check(s.board.place(first, Vector2i.ZERO), "捡回")
 	t.check(TempLayers.held(first), "捡回恢复")
-	s._trade_committed([], [first], 0, 0, 0)
-	t.check(not TempLayers.held(first), "出售成交清除")
+	t.eq(_holders(s, first.uid), 1, "捡回后只在一处")
+	# 真实交易：卖给商人、成交，再原价买回
+	s.wallet.earn(100000, &"test")
+	s.events._open_shop(s.current_node())
+	var shop := s.events.current_shop
+	t.not_null(shop, "开店")
+	if shop == null:
+		s.dispose()
+		return
 	s.board.remove(first.uid)
-	t.check(s.board.place(first, Vector2i.ZERO), "回购放回")
+	t.check(shop.board.try_add(first, true), "小盾拖进商人的棋盘")
+	shop.sync()
+	t.check(shop.deal(), "卖出成交")
+	t.check(not TempLayers.held(first), "出售成交清除")
+	t.check(s.holder_of(first.uid) == null and shop.board.has_item(first.uid), "卖出后只在商人那里")
+	shop.board.remove(first.uid)
+	t.check(s.storage.admit(first), "从商人那里拿回到自己这边")
+	shop.sync()
+	t.check(shop.deal(), "回购成交")
+	t.check(not shop.board.has_item(first.uid), "商人那里没了")
+	t.eq(_holders(s, first.uid), 1, "回购后只在一处")
+	t.check(s.storage.remove(first.uid) != null and s.board.place(first, Vector2i.ZERO), "回购放回包里")
 	t.check(not TempLayers.held(first), "回购不重发")
 	t.check(s.temp_issued.has("earth_guard"), "次数不退")
-	# 托付与改信（直接挂标记，只验清除路径）
-	second.state[TempLayers.MARK_KEY] = {"kind": "earth_guard", "faith": "earth"}
+	shop.leave()
+	# 真实托付：站到免费撤离点，托付开着，放进格子，确认（与 GameFlow.close_safe 同一调用）
 	var safe := SafeModule.of(s)
-	if safe != null and safe.inventory != null:
-		s.board.remove(second.uid)
-		t.check(safe.inventory.try_add(second, true), "放进保险箱")
-		t.check(TempLayers.held(second), "放进去还没确认")
-		t.check(safe.lock(), "确认托付")
-		t.check(not TempLayers.held(second), "确认托付清除")
-	else:
-		t.check(true, "这张图没有保险箱模块（记录）")
+	t.check(safe != null and safe.inventory != null, "这一局装了托付")
+	var exit := SafeTest.extract_node(s, true)
+	t.not_null(exit, "有免费撤离点")
+	if safe == null or safe.inventory == null or exit == null:
+		s.dispose()
+		return
+	second.state[TempLayers.MARK_KEY] = {"kind": "earth_guard", "faith": "earth"}     # 只验托付的清除路径
+	SafeTest.stand_on(s, exit)
+	t.check(s.hooks.entrust_open(exit), "站在免费撤离点上能托付")
+	s.board.remove(second.uid)
+	t.check(safe.inventory.try_add(second, true), "放进托付格子")
+	t.check(TempLayers.held(second), "放进去还没确认")
+	t.check(safe.lock(), "确认托付")
+	t.check(not TempLayers.held(second), "确认托付清除")
+	t.eq(_holders(s, second.uid), 1, "托付后只在一处")
 	carried.state[TempLayers.MARK_KEY] = {"kind": "earth_guard", "faith": "earth"}
-	s.select_faith(&"sun")
+	t.eq(s.select_faith(&"sun"), "", "改信太阳")
 	t.check(not TempLayers.held(carried), "改信脱离大地清除")
 	s.dispose()
 
+
+## 这件在这一局里出现几处（棋盘、地面、托付格子、待拾取）
+static func _holders(s: RunState, uid: int) -> int:
+	var n := 0
+	for raw in s._owned_now():
+		n += 1 if (raw as ItemInstance).uid == uid else 0
+	if s.pending_loot != null and s.pending_loot.has_item(uid):
+		n += 1
+	return n
 
 static func _blk(s: RunState, uid: int) -> int:
 	var it := s.compile_player().item_of(uid)
@@ -324,11 +387,29 @@ static func run_search_bags(t: TestCase) -> void:
 	var a := ww[with.find(bags[0])]
 	var b := ww[with.find(bags[1])]
 	t.check(a > 0.0 and absf(a - b) < 0.000001, "两只包等权（产物表命中也不偏）")
-	var node := _search_node(s)
+	var node: MapNode = null
+	var res: MapNode = null
+	for id in s.map.node_ids():
+		var n := s.map.get_node(id)
+		if n.type != &"search":
+			continue
+		if ResourceNodes.is_resource(n):
+			res = n if res == null else res
+		elif node == null:
+			node = n
+	t.not_null(node, "图上有普通搜索点")
+	t.not_null(res, "图上有资源点")
 	if node != null:
 		s.events._open_search(node)
 		t.eq(s.events.current_search.extra_ids, bags, "普通搜索会话带上放行名单")
 		s.events.current_search.leave()
+	if res != null:
+		s.events._open_search(res)
+		t.check(s.events.current_search.extra_ids.is_empty(), "资源点整个会话不放行")
+		s.events.current_search.leave()
+		# 搜索层的第二道闸：就算会话带着名单，选了材料类的那一次、回落到普通候选也不出两只包
+		t.eq(_bags_in(s, res, bags, [&"mineral"], 1.0), 0, "选了材料类、每件都回落普通候选：200 次不出两只包")
+		t.check(_bags_in(s, res, bags, [], 0.0) > 0, "对照：同一点不选材料类、带名单 200 次能出两只包")
 	var off := _start(c, 52, false)
 	if off != null:
 		var n2 := _search_node(off)
@@ -348,12 +429,34 @@ static func run_search_bags(t: TestCase) -> void:
 	s.dispose()
 
 
+## 直接造一个会话在 [param node] 上搜 200 次（不遇敌），数两只包出现几次。[param tags] 模拟这一次选的材料类
+static func _bags_in(s: RunState, node: MapNode, bags: Array[StringName], tags: Array, share: float) -> int:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 99
+	var session := SearchSession.new(node, s.node_rules.search, s.items, rng, 0.5)
+	session.extra_ids = bags
+	session.extra_searches = 400
+	session.only_tags = tags
+	session.other_share = share
+	var hits := 0
+	for _i in 200:
+		if not session.can_search():
+			break
+		for id in session.search().get("found", []):
+			hits += 1 if bags.has(StringName(id)) else 0
+	session.leave()
+	return hits
+
+
 ## Q-P04-1：自然取得两只包和合格盾的可复现路线（种子 + 节点 + 第几次搜；直接按节点开，不靠调试发物）
 static func run_natural_route(t: TestCase) -> void:
 	t.begin("P04 · A10 路线：正式废墟新局普通搜索自然搜到孤王行囊、铆钉挎包和带词条的清单盾")
 	var c := Base._content()
 	var want := {&"lone_king_pack": "", &"studded_satchel": "", &"shield": ""}
 	var stats := {&"lone_king_pack": 0, &"studded_satchel": 0}
+	var at_res := 0
+	var res_searches := 0
+	var plain_searches := 0
 	for seed_value in range(1, 61):
 		var s := RunState.start(c.chapter, seed_value, c.items, c.enemies, c.sets)
 		if s == null:
@@ -367,12 +470,20 @@ static func run_natural_route(t: TestCase) -> void:
 			s.events._open_search(node)
 			var session := s.events.current_search
 			var k := 0
+			var is_res := ResourceNodes.is_resource(node)
 			while session != null and session.active and session.can_search():
 				session.search()
 				k += 1
+				if is_res:
+					res_searches += 1
+				else:
+					plain_searches += 1
 				for raw in session.last_new:
 					var inst := raw as ItemInstance
 					var where := "种子 %d · 节点 %d · 第 %d 次搜" % [seed_value, id, k]
+					if is_res and stats.has(inst.def.id):
+						at_res += 1
+						continue
 					if stats.has(inst.def.id):
 						stats[inst.def.id] += 1
 						if String(want[inst.def.id]).is_empty():
@@ -386,7 +497,9 @@ static func run_natural_route(t: TestCase) -> void:
 	for key in want:
 		t.check(not String(want[key]).is_empty(), "%s 首次：%s" % [key, want[key]])
 		print("P04 路线 · %s · %s" % [key, want[key]])     # 提测要列出路线，通过时也打出来
-	print("P04 路线 · 60 局全部普通搜索点：孤王行囊 %d 次、铆钉挎包 %d 次" % [stats[&"lone_king_pack"], stats[&"studded_satchel"]])
+	t.eq(at_res, 0, "资源点 %d 次搜索不出两只包" % res_searches)
+	print("P04 路线 · 60 局普通搜索点 %d 次搜索：孤王行囊 %d 次、铆钉挎包 %d 次；资源点 %d 次搜索：两只包 %d 次" % [
+		plain_searches, stats[&"lone_king_pack"], stats[&"studded_satchel"], res_searches, at_res])
 
 
 ## Q-P04-1 答复 3：旧赐福先判；旧派生不抽新词条、不领守护；同批普通盾照常；已有词条的后来被赐福不丢值
@@ -467,3 +580,32 @@ static func run_bless_priority(t: TestCase) -> void:
 	var after := roundi(StatMath.to_float(after_it.stats.total_of(BattleStats.BLOCK))) if after_it != null else -999
 	t.check(after > ref, "赐福后词条仍进编译（有词条 %d > 同派生无词条 %d；赐福前 %d）" % [after, ref, before])
 	s.dispose()
+
+
+## Codex 复验 3（A9）：试摆详情的来源行按 `trial.<来源>` 取字；每种会记的来源都要有中英文，实际渲染不露键名
+static func frame_trial_sources(t: TestCase, root: Window) -> void:
+	t.begin("P04 · A9：试摆详情的来源行中英文齐全，普通搜索显示为「搜索」/ Search")
+	for src in ["search", "loot", "shop", "craft", "departure", "found", "warehouse", "legacy"]:
+		var row: Variant = UiText.TEXT.get("trial." + src, null)
+		t.check(row is Dictionary and not String((row as Dictionary).get("zh", "")).is_empty() and not String((row as Dictionary).get("en", "")).is_empty(),
+			"trial.%s 中英文都有" % src)
+	var c := Base._content()
+	var lang := UiText.lang
+	for code in ["zh", "en"]:
+		UiText.lang = code
+		var s := _start(c, 7, true)
+		s.board.clear()
+		Bags._put(s.board, c.items, &"bag_small", Vector2i.ZERO)
+		var found := ItemInstance.create(c.items.get_def(&"riposte_buckler"))
+		s.record_source(found, "search")
+		t.check(s.board.place(found, Vector2i.ZERO), "搜到的小盾在包里")
+		var win := preload("res://ui/game/layout_trial_window.gd").new()
+		root.add_child(win)
+		win.start(s)
+		win._toggle()
+		var text := win._report.text
+		t.check(text.contains(UiText.t("trial.source") + " " + UiText.t("trial.search")), "%s：来源行显示「%s」" % [code, UiText.t("trial.search")])
+		t.check(not text.contains("trial."), "%s：没有露出键名" % code)
+		win._close()
+		s.dispose()
+	UiText.lang = lang

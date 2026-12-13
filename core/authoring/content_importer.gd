@@ -1412,6 +1412,7 @@ static func validate_affix_rules(ctx: Context, report: ImportReport, r: Dictiona
 	if r.is_empty():
 		report.error("affix_rules", "读不到 %s" % ItemAffixes.PATH)
 		return
+	_validate_affix_shape(report, r)
 	for raw in r.get("items", {}):
 		var id := StringName(String(raw))
 		var def := ctx.items.get(id) as ItemDef
@@ -1434,6 +1435,74 @@ static func validate_affix_rules(ctx: Context, report: ImportReport, r: Dictiona
 		if tier >= 0 and bag.rarity != tier:
 			report.error("affix_rules", "search_bags 要同一档（'%s' 是 %d，前面是 %d）" % [id, bag.rarity, tier])
 		tier = bag.rarity
+
+
+## 规则表结构：每个出错的值报出它在表里的位置（`键[下标]` / `candidates.<id>.<键>`），字段说明见表里的 `field_notes`
+static func _validate_affix_shape(report: ImportReport, r: Dictionary) -> void:
+	var at := "affix_rules"
+	if not (r.get("version", null) is float or r.get("version", null) is int) or int(r["version"]) != ItemAffixes.RULES_VERSION:
+		report.error(at, "version 应是 %d（现在 %s）" % [ItemAffixes.RULES_VERSION, r.get("version", null)])
+	var slots: Variant = r.get("slots_by_rarity", null)
+	if not (slots is Array) or (slots as Array).size() != ItemAffixes.RED:
+		report.error(at, "slots_by_rarity 要 %d 行（稀有度 0～4）" % ItemAffixes.RED)
+	else:
+		for i in (slots as Array).size():
+			var row: Variant = slots[i]
+			if not (row is Array) or (row as Array).size() != 2 or not _nonneg_int(row[0]) or not _nonneg_int(row[1]) or float(row[0]) > float(row[1]):
+				report.error(at, "slots_by_rarity[%d] 要 [下限, 上限] 两个非负整数、下限 ≤ 上限（现在 %s）" % [i, row])
+	var caps: Variant = r.get("complex_cap_by_rarity", null)
+	if not (caps is Array) or (caps as Array).size() != ItemAffixes.RED:
+		report.error(at, "complex_cap_by_rarity 要 %d 个（稀有度 0～4）" % ItemAffixes.RED)
+	else:
+		for i in (caps as Array).size():
+			if not _nonneg_int(caps[i]):
+				report.error(at, "complex_cap_by_rarity[%d] 要非负整数（现在 %s）" % [i, caps[i]])
+	var weights: Variant = r.get("category_weights", null)
+	if not (weights is Dictionary):
+		report.error(at, "category_weights 要是表")
+		weights = {}
+	for k in weights:
+		var w: Variant = weights[k]
+		if not (w is float or w is int) or float(w) < 0.0:
+			report.error(at, "category_weights.%s 要非负数（现在 %s）" % [k, w])
+	for k in r.get("items", {}):
+		var stat := String(r["items"][k])
+		if not ItemAffixes.STATS.has(StringName(stat)):
+			report.error(at, "items.%s 的主属性 '%s' 不认识（damage / block / max_armor）" % [k, stat])
+	var cands: Variant = r.get("candidates", null)
+	if not (cands is Dictionary):
+		report.error(at, "candidates 要是表")
+		return
+	for id in cands:
+		var row: Variant = cands[id]
+		var path := "candidates.%s" % id
+		if not (row is Dictionary):
+			report.error(at, "%s 要是表" % path)
+			continue
+		if not (weights as Dictionary).has(String((row as Dictionary).get("category", ""))):
+			report.error(at, "%s.category '%s' 不在 category_weights 里" % [path, (row as Dictionary).get("category", "")])
+		var values: Variant = (row as Dictionary).get("values", {})
+		if values is Dictionary:
+			for stat in values:
+				if not ItemAffixes.STATS.has(StringName(String(stat))):
+					report.error(at, "%s.values.%s 主属性不认识" % [path, stat])
+				elif not _nonneg_int(values[stat]):
+					report.error(at, "%s.values.%s 要非负整数（现在 %s；格挡只许整数加减，305）" % [path, stat, values[stat]])
+		else:
+			report.error(at, "%s.values 要是表" % path)
+		if (row as Dictionary).has("percent"):
+			var pct: Variant = row["percent"]
+			if not (pct is float or pct is int) or float(pct) <= 0.0:
+				report.error(at, "%s.percent 要正数（现在 %s）" % [path, pct])
+		if (row as Dictionary).has("min_free") and not _nonneg_int(row["min_free"]):
+			report.error(at, "%s.min_free 要非负整数（现在 %s）" % [path, row["min_free"]])
+		for other in (row as Dictionary).get("excludes", []):
+			if not (cands as Dictionary).has(String(other)):
+				report.error(at, "%s.excludes 里的 '%s' 不是候选" % [path, other])
+
+
+static func _nonneg_int(v: Variant) -> bool:
+	return (v is int or v is float) and float(v) >= 0.0 and float(v) == floorf(float(v))
 
 
 static func validate_block_integer(ctx: Context, report: ImportReport) -> void:

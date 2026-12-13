@@ -55,6 +55,7 @@ const TEXT := {
 	"trial.craft": {"zh": "合成", "en": "Crafting"},
 	"trial.legacy": {"zh": "旧档", "en": "Legacy save"},
 	"trial.found": {"zh": "局内获得", "en": "Found"},
+	"trial.search": {"zh": "搜索", "en": "Search"},     # P04：普通搜索翻出的新实物
 	# 主菜单
 	"game.title": {"zh": "背包搜打撤", "en": "Pack & Extract"},     # author 2026-10-21 15:40
 	"menu.new_run": {"zh": "新的游戏", "en": "New game"},

@@ -1507,7 +1507,7 @@ func _wire_events() -> void:
 	events.search_opened.connect(func(n: MapNode, s: SearchSession):
 		if s != null:
 			s.searched.connect(_search_found.bind(n))     # P04：普通搜索的新实物记来源、生成词条
-			if build_sample and s.kind == SearchSession.KIND_SEARCH and not s.detached:
+			if build_sample and s.kind == SearchSession.KIND_SEARCH and not s.detached and not ResourceNodes.is_resource(n):
 				s.extra_ids = ItemAffixes.search_bags()     # Q-P04-1：正式废墟新局普通搜索蓝档放行孤王行囊与铆钉挎包
 		if s == null or not s.detached:
 			_tally_search(n))     # 发掘那一次不算搜过这个点

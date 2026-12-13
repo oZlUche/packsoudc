@@ -55,7 +55,7 @@ var bonus_cb: Callable = Callable()
 var fixed_finds: Array[StringName] = []
 ## 大地之神【发掘】开的那一次：借这个点的深度、危险、产物表抽，但不算这个点搜过的次数、不读节点内容里的教程设置
 var detached: bool = false
-## P04（Q-P04-1 答复）：这次普通搜索额外放行的包（规则默认不出包）。只进主抽，档内各取基础权重 1，不吃产物表；
+## P04（Q-P04-1 答复）：这次普通搜索额外放行的包（规则默认不出包；资源点、选了材料类的那一次不放行）。只进主抽，档内各取基础权重 1，不吃产物表；
 ## 档的总权重不变（[method item_weights] 档内摊开）。由 [RunState] 在构筑小样新局开会话时设
 var extra_ids: Array[StringName] = []
 
@@ -123,7 +123,9 @@ func search() -> Dictionary:
 		# 246 补充二：抽来的魔晶石换品、抽次数 —— 随机数另起一条（由主随机数派生、不消耗它），剧本给的不动
 		var crng: RandomNumberGenerator = null
 		if got.is_empty():
-			got = draw_items(rules, items, depth, node.danger if node != null else 0, rng, -1, search_floor, produce, only_tags, other_share, extra_ids)
+			# P04：选了材料类的这一次（资源点）不放行，回落到普通候选时也不出（Codex 复验 1）
+			var allow: Array[StringName] = extra_ids if only_tags.is_empty() else ([] as Array[StringName])
+			got = draw_items(rules, items, depth, node.danger if node != null else 0, rng, -1, search_floor, produce, only_tags, other_share, allow)
 			if bonus_items > 0 and not only_tags.is_empty():
 				var extra := _bonus_draw(bonus_items)
 				got.append_array(extra)
