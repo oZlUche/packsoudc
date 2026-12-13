@@ -35,6 +35,8 @@ static func upgrade(src: Dictionary) -> Dictionary:
 				d = _v6_to_v7(d)
 			7:
 				d = _v7_to_v8(d)
+			8:
+				d = _v8_to_v9(d)
 			_:
 				break     # 没有这一步的迁移：停在这一版，下面照实报
 		v += 1
@@ -189,4 +191,25 @@ static func _v7_to_v8(d: Dictionary) -> Dictionary:
 	var level_row := {"xp": xp, "backfill_bonus": true}
 	mods["level"] = level_row
 	d["modules"] = mods
+	return d
+
+
+## P02：旧档只知道路径，不推断历史交易、探索奖励或传送方式。
+static func _v8_to_v9(d: Dictionary) -> Dictionary:
+	var travel: Dictionary = d.get("travel", {})
+	var path: Array = travel.get("history", [])
+	var seen := {}
+	var count := path.size()
+	if not travel.get("held", {}).is_empty():
+		count -= 1
+	for i in count:
+		seen[int(path[i])] = true
+	travel["arrivals"] = seen.keys()
+	travel["distance"] = maxi(0, path.size() - 1)
+	travel["exploration"] = 0
+	d["travel"] = travel
+	d["item_sources"] = {}
+	for uid in d.get("owned_uids", []):
+		d["item_sources"][str(int(uid))] = {"source": "legacy"}
+	d["trades"] = []
 	return d

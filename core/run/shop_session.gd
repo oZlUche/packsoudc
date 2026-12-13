@@ -46,6 +46,7 @@ var home_board: GridInventory = null
 var home_ground: ItemStash = null
 
 var active: bool = true
+var returning := false
 ## 商人的棋盘
 var board: GridInventory = GridInventory.new(BOARD_SIZE, 0, false)
 ## 商人钱袋里的钱
@@ -256,6 +257,14 @@ func status() -> Dictionary:
 
 ## 457：双方都付得起差价才能成交（钱已经由 [method settle] 放好）
 func can_deal() -> bool:
+	# 只按实物成交。刷新或拖放中途货物已离开双方容器时，不得扣款。
+	for uid in taken:
+		var inst := _find_home(uid)
+		if inst == null or inst.def != _owned[uid][2]:
+			return false
+	for uid in given:
+		if refuse_reason(board.get_item(uid)) != "":
+			return false
 	return active and not table_empty() and short_side() == &"" and right_total() >= left_total() and wallet != null and wallet.can_afford(my_coins)
 
 
@@ -322,6 +331,7 @@ func deal() -> bool:
 
 ## 不成交：你给的东西先回自己的棋盘（放不下到地上），腾出原位；你拿的货再放回他棋盘原位（放不下就找空位）；钱收回、随身格撤下
 func cancel_table() -> void:
+	returning = true
 	for v in board.items():
 		var inst := v as ItemInstance
 		if _owned.has(inst.uid):
@@ -344,6 +354,7 @@ func cancel_table() -> void:
 	belt_on.clear()
 	my_coins = 0
 	his_coins = 0
+	returning = false
 	sync()
 
 

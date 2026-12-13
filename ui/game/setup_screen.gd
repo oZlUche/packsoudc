@@ -2471,7 +2471,15 @@ func _go_now() -> bool:
 	flow.map_reveal = reveal_payload()
 	_record_carry()
 	_hand_meal()     # 383
-	var run := flow.begin(c, null, run_seed, [] as Array[int], ch, RunState.layout_of(board, _supply_uids), difficulty(), scale_id, carry_value(), spawn_id, carry_funds,
+	var sources := {}
+	for item: ItemInstance in board.items():
+		if _preset_uids.has(item.uid):
+			sources[item.uid] = "preset"
+		elif _pending.has(item.uid):
+			sources[item.uid] = "return"
+		else:
+			sources[item.uid] = "warehouse" if MetaState.keeps(item.def) else "character"
+	var run := flow.begin(c, null, run_seed, [] as Array[int], ch, RunState.layout_of(board, _supply_uids, sources), difficulty(), scale_id, carry_value(), spawn_id, carry_funds,
 			flow.preset_price(preset()), preset().ticket if preset() != null and preset().is_advanced() else &"", preset(), chosen_faith())
 	flow.map_reveal = {}
 	if run == null:

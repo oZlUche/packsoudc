@@ -148,6 +148,9 @@ func fuse_items(a: ItemInstance, a_home: ItemContainer, b: ItemInstance, b_home:
 	if where == "":
 		failed["reason"] = "no_room"
 		return failed
+	_run.record_source(a, "found")
+	_run.record_source(b, "found")
+	_run.record_source(out, "craft", [a.uid, b.uid])
 	var lines: Array = [UiText.t("craft.done") % names]
 	if ItemErosion.is_full(out):
 		var home: ItemContainer = _run.board

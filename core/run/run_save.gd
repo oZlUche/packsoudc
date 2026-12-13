@@ -18,6 +18,11 @@ static func exists(path: String = DEFAULT_PATH) -> bool:
 static func write(state: RunState, path: String = DEFAULT_PATH) -> Error:
 	if state == null:
 		return ERR_INVALID_PARAMETER
+	# 直接写入也不能把尚未成交的桌面当成已提交。GameFlow.save 会先撤桌。
+	if state.events != null and state.events.current_shop != null:
+		state.events.current_shop.sync()
+		if not state.events.current_shop.table_empty():
+			return ERR_BUSY
 	PerfMark.begin()
 	var err := AtomicFile.write(path, to_text(state))
 	PerfMark.end(PerfMark.SAVE)
@@ -36,9 +41,11 @@ static func read(items: ItemDatabase, enemies: EnemyDatabase, sets: SetDatabase 
 		report: SaveReport = null) -> RunState:
 	var s: RunState = null
 	if FileAccess.file_exists(path):
+		MetaSave.backup_before_upgrade(path, RunState.SAVE_VERSION)
 		s = from_text(FileAccess.get_file_as_string(path), items, enemies, sets, report)
 	var prev := AtomicFile.prev_path(path)
 	if s == null and FileAccess.file_exists(prev):
+		MetaSave.backup_before_upgrade(prev, RunState.SAVE_VERSION)
 		var fresh := SaveReport.new()
 		var older := from_text(FileAccess.get_file_as_string(prev), items, enemies, sets, fresh)
 		if older != null:

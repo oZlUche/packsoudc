@@ -60,6 +60,10 @@ func left() -> int:
 ## 按累计算而不是每步进位：基础 1 点走 10 次扣 11，不是 20。行动点只增不减，所以余数不用另存，读档照样对
 func spent() -> int:
 	var total := _run.travel.clock.total if _run != null and _run.travel != null and _run.travel.clock != null else 0
+	return spent_at(total)
+
+
+func spent_at(total: int) -> int:
 	var pct := _run.difficulty.countdown_percent if _run != null and _run.difficulty != null else 0
 	@warning_ignore("integer_division")
 	return total * (100 + maxi(0, pct)) / 100
