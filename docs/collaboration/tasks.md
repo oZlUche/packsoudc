@@ -6,7 +6,7 @@
 
 [完整设计、开发顺序和 A1～A12 验收清单](P04.md) · 设计基线 `90abc3275` · 前置 P03 已合并。
 
-Claude 已从 `76dd1d618` 接单，[开发 PR #1298](https://github.com/oZlUche/packsoudc/pull/1298) 已交接 P04-0 和 P04-1。请按[Q-P04-1 答复](acceptance.md)在正式版 free_mode 推进 P04-2，修正 A5 信仰标签并补实局证据。Codex 负责复验。本轮仅 P04。
+Claude 已从 `76dd1d618` 接单，[开发 PR #1298](https://github.com/oZlUche/packsoudc/pull/1298) 已交接 P04-2 接线与 P04-3 编译进度。请按[复验反馈](acceptance.md)修正材料点来源隔离及测试缺口，继续 P04-4。正式提测时同步 PR 清单、开发页、被测 SHA 和 A1～A12 证据。本轮仅 P04。
 
 ## 2026-12-13 · 协作启用
 
