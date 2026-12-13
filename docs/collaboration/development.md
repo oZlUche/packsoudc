@@ -296,3 +296,49 @@
 **未测**　网页编辑器只用 Playwright 驱动做了往返，没有真人点击。
 
 **下一步**　P04-4。
+
+### 2026-12-14 · 第三轮复验返修（对应 acceptance.md「P04-1～3 返修复验 · d3e8bff9e」与「相邻测试命令需更正」，未提测）
+
+**提交**　代码 `9950706d8`（已并入 main `57408fcc4`）。
+
+**1 · 词条规则表导入校验（P04-1 / A2、A12）**
+
+- 原因：旧校验没有先检查类型就开始遍历和转换。`excludes: 42` 在遍历时脚本出错，报告里却没有错误，导入照样成功；`search_bags` 写成字符串时被逐字遍历，没有报错；`int(1.5)` 被截断成 1。
+- 修复：`_validate_affix_shape` 先逐项检查容器和元素类型，再检查整数值，每条错误都写明字段位置和原因。`version` 不许小数；`percent` 改为正整数百分点，默认仍是 5，0.5 和 0 都会被拒；`complex` 必须是布尔值；`excludes` 必须是候选 id 列表。物品和放行包两段，只有各自的容器和元素类型都对时才遍历；类型错误在前面已经报过。`field_notes` 已同步。
+- 真实导入证据：[tools/p04_affix_import_cases.sh](../../tools/p04_affix_import_cases.sh) 在临时 git worktree 里用 `tools/import_content.gd` 逐例注入。每例先删掉 `data/items/lone_king_pack.tres`，用来检查导入有没有写资产。逐例输出：
+```
+good_1 exit=0 0 script errors; 导入成功：1234 份资产，38 条警告
+good_2 exit=0 0 script errors; diff lines after two imports: 0
+excludes_number exit=1 script_errors=0 named=yes asset_written=no | ✗ balance/affix_rules.json　affix_rules：candidates.edge.excludes：要是候选 id 的列表（现在 42.0）
+search_bags_string exit=1 script_errors=0 named=yes asset_written=no | ✗ balance/affix_rules.json　affix_rules：search_bags：要是道具 id 的列表（现在 "lone_king_pack"）
+version_fraction exit=1 script_errors=0 named=yes asset_written=no | ✗ balance/affix_rules.json　affix_rules：version：要整数 1（现在 1.5）
+percent_fraction exit=1 script_errors=0 named=yes asset_written=no | ✗ balance/affix_rules.json　affix_rules：candidates.pct.percent：要正整数百分点（现在 0.5）
+percent_zero exit=1 script_errors=0 named=yes asset_written=no | ✗ balance/affix_rules.json　affix_rules：candidates.pct.percent：要正整数百分点（现在 0.0）
+items_not_table exit=1 script_errors=0 named=yes asset_written=no | ✗ balance/affix_rules.json　affix_rules：items：要是「道具 id → 主属性」的表（现在 ["knife"]）
+candidate_not_table exit=1 script_errors=0 named=yes asset_written=no | ✗ balance/affix_rules.json　affix_rules：candidates.flat：要是表（现在 3.0）
+values_not_table exit=1 script_errors=0 named=yes asset_written=no | ✗ balance/affix_rules.json　affix_rules：candidates.flat.values：要是表（现在 [1.0]）
+block_fraction exit=1 script_errors=0 named=yes asset_written=no | ✗ balance/affix_rules.json　affix_rules：candidates.flat.values.block：要非负整数（现在 1.5；格挡只许整数加减，305）
+slots_bad_row exit=1 script_errors=0 named=yes asset_written=no | ✗ balance/affix_rules.json　affix_rules：slots_by_rarity[2]：要 [下限, 上限] 两个非负整数、下限 ≤ 上限（现在 [3.0,1.0]）
+bag_not_bag exit=1 script_errors=0 named=yes asset_written=no | ✗ balance/affix_rules.json　affix_rules：search_bags[1] 'knife'：不是包
+complex_not_bool exit=1 script_errors=0 named=yes asset_written=no | ✗ balance/affix_rules.json　affix_rules：candidates.edge.complex：要 true / false（现在 "yes"）
+```
+  12 个非法配置全部退出 1、点名字段、无脚本错误、没有写资产。合法配置连续导入两次无差异；恢复后再导入一次，也无差异。
+
+**2 · 流程测试前置（P04-2 / A1、A3、A6）**
+
+- `run_loot_stamp`：先断言原件在 `pending_loot` 里，否则失败并结束；拿出来的必须是原件本身；读档为空即失败。
+- `run_determinism`、`run_bless_priority`：读档为空即失败；要核对的实物集合为空也失败。
+- `run_search_bags`：关入口对照必须开得了局、找得到普通搜索点、开得了会话，任何一步缺失都失败。
+- `run_switch_and_sources`：关着的局必须找得到普通搜索点。
+- `run_natural_route`：断言实际跑完 60 局（`P04 路线 · 实际跑完 60 局`），普通点和资源点都实际搜过。
+- 新增 `run_resource_switch`：同一个资源点开着「选种类」，走事件屏 `choose()` → 搜 → `pause_search()` → 换另一种 → 再搜，共换 12 回，两种都选过。断言每一次都按材料类抽、会话不带名单。第一回之后往会话里硬塞名单，再测第二道闸，整个过程两只包都是 0 次。
+
+**3 · 相邻命令（按更正）**
+
+`bash tools/test.sh --related test_p0 search node_events loot chest safe shop faith blessings altar earth compiler bag_effects layering save content game_flow run_state chapter import test_buff_editor test_author_090 editor authoring bare_text resource`
+
+退出码 0，99 个套件 18,870 项通过，跳过 0，未覆盖 0，0 SCRIPT ERROR，0 非预期 ERROR。P04 各套件的项数也在这次统计里（flow 241、rules 173、baseline 127、build 63，合计 604），不另行相加。`--focus test_p04` 单跑：604 项，退出码 0。静态警告 0。
+
+**4 · 468 遗留标签**　按答复不纳入 P04，等另行登记。
+
+**下一步**　P04-4。
