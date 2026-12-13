@@ -77,7 +77,7 @@ static func frame_editing(t: TestCase, root: Window) -> void:
 	# --- 在空位上加点 ---
 	var slots: Array = MapLayout.for_graph(g).free_slots(g, Rect2(0, 0, 800, 800))
 	if slots.is_empty():
-		t.check(true, "这张图没有空位，跳过加点")
+		t.uncovered("这张图没有空位，跳过加点")
 	else:
 		var count := g.node_count()
 		var new_id: int = ed.add_node_at(slots[0])

@@ -56,7 +56,9 @@ static func run_matrix(t: TestCase) -> void:
 	t.begin("P01 · 所有难度和核心候选走胜利结算，末图无后继")
 	var c := Base._content()
 	var all := GameFlow.load_difficulties()
-	t.eq(all.size(), 13, "普通与十二档进阶")
+	var levels := all.map(func(d: DifficultyDef): return d.level)
+	levels.sort()
+	t.eq(levels, range(13), "普通与十二档进阶，每档恰好一次")
 	for d in all:
 		for id: StringName in [RUINS, CLOCK]:
 			var f := _fresh(c)
@@ -128,8 +130,8 @@ static func _reload(c: TestSupport.Content) -> GameFlow:
 static func run_recovery(t: TestCase) -> void:
 	t.begin("P01 · 战利品前中断、确认、重复胜利和残留档")
 	var c := Base._content()
-	var d := GameFlow.load_difficulties()[0]
 	var f := _fresh(c)
+	var d := f.difficulty_of(&"normal")
 	var n := _start(f, RUINS, d)
 	var path := f.meta_path
 	var run_path := f.save_path
@@ -188,7 +190,7 @@ static func run_legacy_and_slice(t: TestCase) -> void:
 	f = _reload(c)
 	t.check(f.meta.core_clears.is_empty() and f.pending_map() == null, "不推断、不提示")
 	t.eq(_ids(f), [RUINS, CLOCK], "写回后没有锁回")
-	var n := _start(f, RUINS, GameFlow.load_difficulties()[0])
+	var n := _start(f, RUINS, f.difficulty_of(&"normal"))
 	_win(f, n)
 	t.eq(f.meta.core_clears, [RUINS], "旧档实证胜利补记录")
 	t.check(f.pending_map() == null, "已有入口不发提示")
@@ -231,7 +233,7 @@ static func frame_notice(t: TestCase, root: Window) -> void:
 		var f := game.flow
 		f.skip_prologue()
 		UiText.lang = lang
-		var n := _start(f, RUINS, GameFlow.load_difficulties()[0])
+		var n := _start(f, RUINS, f.difficulty_of(&"normal"))
 		_win(f, n)
 		var notice := game.overlay().map_notice
 		t.not_null(notice, "战利品提示")
@@ -250,11 +252,19 @@ static func frame_notice(t: TestCase, root: Window) -> void:
 		f.new_run()
 		var setup = game.base()
 		setup.show_page(2)
-		setup.choose_chapter(1)
-		t.eq(setup.chapter().id, CLOCK, "新图可选")
-		setup.choose_chapter(0)
-		t.eq(setup.chapter().id, RUINS, "可切回")
-		t.check(setup._map_list.get_child(0).cleared, "名牌标记首通")
+		var ids: Array = setup.map_chapters().map(func(ch: ChapterDef): return ch.id)
+		for id in [CLOCK, RUINS]:
+			var index := ids.find(id)
+			t.check(index >= 0, "地图列表包含 %s" % id)
+			if index < 0:
+				continue
+			setup.choose_chapter(index)
+			t.eq(setup.chapter().id, id, "按地图 ID 切换")
+			var selected: Array = setup._map_list.get_children().filter(func(node): return node is MapPlaque and node.button_pressed)
+			t.eq(selected.size(), 1, "只选中当前地图名牌")
+			if selected.size() == 1:
+				t.eq(selected[0].text, Names.of(f.chapter_of(id)), "名牌对应所选地图")
+				t.eq(selected[0].cleared, id == RUINS, "只有废墟标记首通")
 		root.remove_child(game)
 		game.free()
 	UiText.lang = previous

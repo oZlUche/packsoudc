@@ -174,7 +174,7 @@ static func frame_shop_buttons(t: TestCase, _root: Window) -> void:
 			shop_node = run.map.get_node(id)
 			break
 	if shop_node == null:
-		t.check(true, "（这个种子没有商店点）")
+		t.uncovered("（这个种子没有商店点）")
 		Support.cleanup(PREFIX)
 		return
 	run.wallet.earn(1000, &"test")

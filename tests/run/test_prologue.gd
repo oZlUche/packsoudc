@@ -325,12 +325,12 @@ static func walk_from_spawn(t: TestCase, c: TestSupport.Content, s: RunState) ->
 	t.check(got_bag, "战利品里有一个包")
 	if s.pending_loot != null:
 		s.take_all_loot()
-	for inst in s.storage.items().duplicate():
-		s.equip((inst as ItemInstance).uid)
-	if s.storage.item_count() == 0:
-		t.eq(s.storage.item_count(), 0, "新搜到的都放进包里了（放不下的先不管）")
-	else:
-		t.check(true, "（有放不下的，留在地上，走了就没）")
+	var ground := s.storage.items().duplicate()
+	var total_items := s.board.item_count() + ground.size()
+	for inst: ItemInstance in ground:
+		s.equip(inst.uid)
+		t.ne(s.board.has_item(inst.uid), s.storage.has_item(inst.uid), "拾取后只在包或地上一处 %d" % inst.uid)
+	t.eq(s.board.item_count() + s.storage.item_count(), total_items, "装备前后物品总数不变")
 	# 精英（114 / 310）：先把毒药瓶贴着匕首点锤合成涂毒匕首，门才开
 	t.check(s.step_to(path[5].id), "走到精英")
 	ev = s.events.pending_event()

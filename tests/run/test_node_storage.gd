@@ -135,7 +135,7 @@ static func run_clear_on_leave(t: TestCase) -> void:
 		t.check(run.events.pending_event() != null or run.vitality.current >= before_vit, "那个点的事照常发生（休息点：先过事件屏或回体力）")
 		run.events.pending = {}
 	else:
-		t.check(true, "这张图没有没用过的休息点，跳过进入检查的用例")
+		t.uncovered("这张图没有没用过的休息点，跳过进入检查的用例")
 	run.storage.clear()
 
 	# 存档带着「发生过事的点」：走到另一个没用过的点，存、读，读回来的也知道走了要清

@@ -89,14 +89,39 @@ static func run(t: TestCase) -> void:
 	for f in DirAccess.get_files_at("res://ui"):
 		if f.begins_with("launcher") and f.ends_with(".gd"):
 			files.append("res://ui/" + f)
+	var locations: Array[String] = []
 	for path in files:
-		count += FileAccess.get_file_as_string(path).count("add_theme_")
-	t.check(count <= RATCHET, "现在 %d 处（上限 %d）" % [count, RATCHET])
+		var lines := FileAccess.get_file_as_string(path).split("\n")
+		for i in lines.size():
+			var hits := lines[i].count("add_theme_")
+			count += hits
+			if hits > 0:
+				locations.append("%s:%d" % [path, i + 1])
+	t.check(count <= RATCHET, "现在 %d 处（上限 %d）\n%s" % [count, RATCHET, "\n".join(locations)])
 	t.check(files.size() > 20, "扫到了 %d 个脚本" % files.size())
 
 
 static func frame_installed(t: TestCase, root: Window) -> void:
 	t.begin("121 · 主题装进默认主题：进树的控件继承默认字体与变体，不用逐个贴")
+	var belt := preload("res://ui/hud/widgets/belt_widget.gd").new()
+	root.add_child(belt)
+	belt.slots = BeltSlots.new()
+	belt.add_child(belt.slots)
+	belt.slots.flat = true
+	belt._sync_skin()
+	t.check(not belt.has_theme_stylebox_override("panel"), "腰带通过主题继承底图")
+	t.eq(belt.get_meta(&"tone"), UiTheme.TONE_DARK, "腰带使用深底字色")
+	var skin := belt.get_theme_stylebox("panel") as StyleBoxTexture
+	t.not_null(skin, "直槽腰带底图")
+	if skin != null:
+		t.eq(skin.texture, UiTheme.art_cached("hud/topbar2/basalt"), "玄武岩底图")
+		for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			t.eq(skin.get_texture_margin(side), 22.0, "九切边距")
+			t.eq(skin.get_content_margin(side), 15.0, "内容边距")
+	belt.slots.flat = false
+	belt._sync_skin()
+	t.ne(belt.theme_type_variation, UiTheme.PANEL_HUD_BELT, "退出直槽时解除石板")
+	belt.free()
 	t.check(UiTheme.installed(), "装上了")
 	t.eq(ThemeDB.get_default_theme().get_type_variation_base(UiTheme.LABEL_DIM), &"Label", "默认主题里有 LabelDim 变体")
 	var l := Label.new()

@@ -67,7 +67,7 @@ static func run_shop_revisit(t: TestCase) -> void:
 	var kit: LoadoutDef = NodeScreens._kit(c)
 	var found: Dictionary = NodeScreens._seed_with(c, &"shop", kit.items)
 	if found.is_empty():
-		t.check(true, "（种子里出生点旁没有商店，跳过）")
+		t.uncovered("（种子里出生点旁没有商店，跳过）")
 		return
 	var f := Support.flow(c, "091", 10000.0)
 	var run := f.begin(c.chapter, kit, int(found["seed"]))

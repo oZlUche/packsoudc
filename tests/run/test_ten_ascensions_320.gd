@@ -551,11 +551,12 @@ static func run_hunter_chase_turns(t: TestCase) -> void:
 			t.eq(h.chased, 0, "不开：一步不多")
 			total = h.moved
 		else:
+			t.eq(h.moved, total, "追击不占用正常移动次数")
 			extra = h.chased
 			@warning_ignore("integer_division")
 			t.check(h.chased <= opp * pct / 100, "多走 %d 步 ≤ %d 次机会的一成" % [h.chased, opp])
 			t.check(h.chase >= 0 and h.chase <= HunterSystem.CHASE_FULL, "累计在 0～100（%d）" % h.chase)
-	t.check(total >= 0 and extra >= 0, "原有 %d 步，追击多 %d 步" % [total, extra])
+	t.check(total > 0 and extra > 0, "原有 %d 步，追击多 %d 步" % [total, extra])
 
 
 static func run_unlock_backfill(t: TestCase) -> void:

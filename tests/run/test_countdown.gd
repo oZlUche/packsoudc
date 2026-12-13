@@ -92,7 +92,7 @@ static func run_countdown(t: TestCase) -> void:
 		var mc := CountdownModule.of(mid).closing_extract_id()
 		t.check(mc >= 0 and PaidExtracts.closes_at(mid.map.get_node(mc)) == 30, "中型图的撤离点剩 30 时关")
 	else:
-		t.check(true, "（中型图这个种子生成不出，跳过）")
+		t.uncovered("（中型图这个种子生成不出，跳过）")
 	# 序章：没有倒计时、没有保险箱
 	var p := RunState.start(c.prologue, 1, c.items, c.enemies, c.sets, [] as Array[StringName])
 	if p != null:
@@ -130,7 +130,7 @@ static func run_carry_budget(t: TestCase) -> void:
 	# 101：带入价值是倒计时模块的运行时输入
 	var s := RunState.start(c.chapter, 3, c.items, c.enemies, c.sets, kit.items, {}, [] as Array[StringName], null, [], null, {}, &"small", {CountdownModule.ID: {"carry_value": 750}})
 	if s == null:
-		t.check(true, "（这个种子生成不出小图，跳过）")
+		t.uncovered("（这个种子生成不出小图，跳过）")
 	else:
 		var cd := CountdownModule.of(s)
 		t.eq(cd.carry_value, 750, "记着带入 750")
