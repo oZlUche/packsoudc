@@ -26,6 +26,11 @@ var run_level: int = 1
 var cards: Array[Dictionary] = []
 ## 行动点总数、踩过的点数、打赢 / 打输几场
 var steps: int = 0
+var distance := 0
+var discoveries := 0
+var exploration := 0
+## uid → 来源与最终去向，仅作记录，不作为可领取的物品副本。
+var destinations: Dictionary = {}
 var visited: int = 0
 var battles_won: int = 0
 var battles_lost: int = 0
@@ -111,6 +116,10 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 	r.difficulty_level = state.difficulty.level if state.difficulty != null else 0
 	r.ended_at = int(Time.get_unix_time_from_system())
 	r.steps = state.travel.clock.total if state.travel != null and state.travel.clock != null else 0
+	if state.travel != null:
+		r.distance = state.travel.distance
+		r.discoveries = maxi(0, state.travel.arrivals.size() - 1)
+		r.exploration = state.travel.exploration
 	r.visited = arrived_count(state)
 	r.battles_won = int(state.tally.get("battles_won", 0))
 	r.battles_lost = int(state.tally.get("battles_lost", 0))
@@ -141,23 +150,39 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 				r.faith_top = {"id": String(id), "power": int(state.faith_power.points[id])}
 		r.faith_history = state.faith_power.history_to_array()
 		r.faith_pace = FaithPower.pace_line(r.faith_history, state.faith_defs)
+	var safe := SafeModule.of(state)
+	var actual := state._owned_now()
+	var stored := NodeStorageModule.of(state)
+	if stored != null:
+		for contents in stored.nodes.values():
+			actual.append_array(contents)
+	for inst: ItemInstance in actual:
+		if inst.is_pinned() or inst.def.is_commission() or state._merchant_owns(inst.uid):
+			continue
+		var target := "lost"
+		if safe != null and safe.is_sealed(inst.uid) and safe.inventory.has_item(inst.uid):
+			target = "entrusted"
+		elif extracted and state.board.has_item(inst.uid):
+			target = "carried"
+		var record: Dictionary = state.item_sources.get(str(inst.uid), {"source": "found"}).duplicate(true)
+		record["target"] = target
+		r.destinations[inst.uid] = record
 	if r.outcome == &"extracted":
 		r.balance = state.wallet.balance if state.wallet != null else 0
 		for inst in state.board.items():
 			var item := inst as ItemInstance
-			if item.is_pinned() or item.def.is_commission():     # 336：委托物不带回仓库（交没交在委托进度里）
-				continue     # 255：随身之物随角色回营 —— 不带回、不进仓库 / 包架 / 图鉴、不计价值，下一局开局再发
+			if r.destinations.get(item.uid, {}).get("target") != "carried":
+				continue
 			r.carried.append(item)
 			if not item.def.is_bullion():     # 244：金银是花钱买的，不算搜刮成绩（钱照样回仓库）
 				r.value += ItemValue.of_in(item, state.board)     # 209：百宝囊里的按倍率
 				r.loot_net += ItemValue.net_in(item, state.board)     # 319：扣掉本金
-	var safe := SafeModule.of(state)     # 101：保险箱的状态在模块里
 	if safe != null and safe.inventory != null:
 		r.safe_size = safe.inventory.size
 		for inst in safe.inventory.items():
 			var item := inst as ItemInstance
-			if item.def.is_commission():
-				continue     # 336：委托物不带回仓库
+			if r.destinations.get(item.uid, {}).get("target") != "entrusted":
+				continue
 			r.safe_items.append(item)
 			if not item.def.is_bullion():     # 244：同上
 				r.safe_value += ItemValue.of(item.def)
@@ -211,6 +236,7 @@ func to_dict() -> Dictionary:
 		ids.append(String(inst.def.id))
 	var d := {
 		"outcome": String(outcome), "reason": String(reason), "seed": run_seed, "chapter": String(chapter_id),
+		"distance": distance, "discoveries": discoveries, "exploration": exploration,
 		"steps": steps, "visited": visited, "battles_won": battles_won, "battles_lost": battles_lost,
 		"balance": balance, "value": value, "items": ids,
 		"safe": safe_items.size(), "safe_value": safe_value,

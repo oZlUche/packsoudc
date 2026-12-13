@@ -1637,7 +1637,7 @@ func save_settings() -> bool:
 ## - 老路（测试、没有角色）：[param loadout] 的清单 + [param from_warehouse]（仓库里的 uid）当 kit；
 ## - 角色路（开局屏，067）：[param character] 定棋盘、体力、基线、初始包，[param layout] 是开局屏摆好的棋盘
 ##   （仓库里的东西拖上去那一刻已经离开仓库）。
-## 两条路都在开局那一刻存 meta：带进去的从仓库拿走（一局里是新实例，3.1 存档只写 id），撤离了回来，死了就是真没了。
+## 两条路都在开局那一刻存 meta：带进去的从仓库拿走（按 uid 带入时保留来源和实物状态），撤离了回来，死了就是真没了。
 ## 生成不出图返回 null，停在开局屏
 func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse: Array[int] = [] as Array[int],
 		character: CharacterDef = null, layout: Array = [], difficulty: DifficultyDef = null, scale: StringName = &"", carry_value: int = 0,
@@ -1662,9 +1662,9 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	var taken: Array[ItemInstance] = []
 	for uid in from_warehouse:
 		var inst := meta.warehouse.get_item(uid)
-		if inst != null and inst.def != null:
-			kit.append(inst.def.id)
-			taken.append(inst)
+		if inst == null or inst.def == null or taken.has(inst):
+			continue
+		taken.append(inst)
 	if difficulty != null and not unlocked(difficulty.requires_unlock):
 		return null     # 没解锁的难度开不了（界面本来就不列，这里是兜底）
 	apply_item_locks()     # 091：成就还没开的道具这一局不出现
@@ -1691,7 +1691,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if ticket_used and (meta == null or meta.ticket_count(preset_ticket) <= 0):
 		return null
 	var cash := clampi(carry_funds, 0, (meta.funds - cost) if meta != null else 0)
-	var state := RunState.start(chapter, p_seed, items, enemies, sets, kit, buff_defs, meta_buffs(), character, layout, difficulty, hunter_defs, scale, inputs, cash)
+	var state := RunState.start(chapter, p_seed, items, enemies, sets, kit, buff_defs, meta_buffs(), character, layout, difficulty, hunter_defs, scale, inputs, cash, taken)
 	if state == null:
 		return null
 	# 182：开局第三页挑好了出生点 —— 直接站上去（和章节的 auto_spawn 同一条路），新的一局不再进挑出生点阶段

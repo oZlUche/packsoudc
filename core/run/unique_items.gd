@@ -13,6 +13,7 @@ static func owned_ids(meta: MetaState, run: RunState = null, items: ItemDatabase
 	if items == null and run != null:
 		items = run.items
 	if meta != null:
+		_add_insts(out, meta.reward_pending)
 		if meta.warehouse != null:
 			_add_insts(out, meta.warehouse.items())
 		if meta.board != null:

@@ -47,6 +47,10 @@ var last_cost: int = 0
 var current_id: int = -1
 ## 走过的路：每次移动的目的地，按顺序。存档与回放用
 var history: Array[int] = []
+## 节点事件是否用过和人是否真正到过是两件事。出生计入已知地点，不算探索步。
+var arrivals: Dictionary = {}
+var distance := 0
+var exploration := 0
 
 
 func _init(p_graph: MapGraph, p_clock: ActionClock = null, p_start: int = -1) -> void:
@@ -62,6 +66,9 @@ func start_at(id: int) -> bool:
 		return false
 	current_id = id
 	history = [id] as Array[int]
+	arrivals = {id: true}
+	distance = 0
+	exploration = 0
 	var n := graph.get_node(id)
 	if n.state == MapNode.State.UNVISITED:
 		n.state = MapNode.State.VISITED
@@ -95,10 +102,11 @@ func apply(intent: MoveIntent) -> bool:
 	var first_visit := dest.state == MapNode.State.UNVISITED
 
 	# 2. 行动点（129：负重的倍数乘在这里，预览读同一个 cost_of；136：熟门熟路的免费步也在 cost_of 里）
-	var free := next_step_free()
-	last_cost = cost_of(intent)
+	var bill := quote(intent, paid_steps)
+	last_cost = bill.actions
+	paid_steps = bill.paid
+	distance += int(bill.distance)
 	clock.spend(last_cost, intent.kind)
-	paid_steps = 0 if free else paid_steps + 1
 
 	# 3. 侵蚀推进 —— 必须在惩罚结算之前
 	if erosion != null:
@@ -123,6 +131,7 @@ func apply(intent: MoveIntent) -> bool:
 
 ## 5. 节点事件：只在头一回踩上时；然后发 moved
 func _arrive(intent: MoveIntent, dest: MapNode, first_visit: bool) -> void:
+	exploration += register_arrival(intent, arrivals)
 	if first_visit:
 		if on_node_event.is_valid():
 			on_node_event.call(dest)
@@ -163,14 +172,32 @@ func cancel_arrival() -> bool:
 
 ## 129：这一步真正花几点（边上写的 × 负重倍数）。地图屏的预览与日志读它
 func cost_of(intent: MoveIntent) -> int:
-	if next_step_free():
+	return int(quote(intent, paid_steps).actions) if intent != null else 0
+
+
+## 一段实际路线算一条边（含直达传送），不按耗时或两点直线间隔计。
+## 免费步影响时间，不影响移动。探索行为只计步行首次落地，传送只发现终点。
+func quote(intent: MoveIntent, paid: int) -> Dictionary:
+	var free := next_step_free(paid)
+	return {"actions": 0 if free else intent.action_cost * maxi(1, action_cost_mult),
+		"paid": 0 if free else paid + 1, "distance": 1 + intent.passes_through.size()}
+
+
+## 实走与预览共用，后者只传地点表副本。返回本次新增探索步数。
+static func register_arrival(intent: MoveIntent, seen: Dictionary) -> int:
+	if seen.has(intent.to_id):
 		return 0
-	return (intent.action_cost if intent != null else 0) * maxi(1, action_cost_mult)
+	seen[intent.to_id] = true
+	return int(intent.kind == MoveIntent.STEP)
+
+
+func accepts(intent: MoveIntent) -> bool:
+	return _refusal(intent).is_empty()
 
 
 ## 136：下一步是不是免费的（熟门熟路：付过 free_step_every 步之后的那一步）
-func next_step_free() -> bool:
-	return free_step_every > 0 and paid_steps >= free_step_every
+func next_step_free(paid: int = -1) -> bool:
+	return free_step_every > 0 and (paid_steps if paid < 0 else paid) >= free_step_every
 
 
 ## 节点事件结束后由事件系统调：这个点用过了，以后只能穿行。
@@ -188,6 +215,8 @@ const NO_NODE := &"no_node"
 
 ## 这个意图走不了的话：[给开发看的原因, [signal refused] 的 code]；合法返回空
 func _refusal(intent: MoveIntent) -> Array:
+	if is_holding():
+		return ["待处理的进点尚未结束", STALE]
 	if graph == null or intent == null:
 		return ["没有地图", NO_NODE]
 	if intent.kind != MoveIntent.STEP and intent.kind != MoveIntent.TELEPORT:
@@ -225,6 +254,9 @@ func _settle_penalty(node: MapNode, entered: bool = true) -> void:
 #region 存档
 func to_dict() -> Dictionary:
 	var out := {"current": current_id, "history": history.duplicate(), "clock": clock.to_dict()}
+	out["arrivals"] = arrivals.keys()
+	out["distance"] = distance
+	out["exploration"] = exploration
 	if paid_steps > 0:
 		out["paid_steps"] = paid_steps     # 136
 	if not held.is_empty():
@@ -237,6 +269,10 @@ static func from_dict(d: Dictionary, p_graph: MapGraph) -> MapTravel:
 	var t := MapTravel.new(p_graph, ActionClock.from_dict(d.get("clock", {})), int(d.get("current", -1)))
 	for v in d.get("history", []):
 		t.history.append(int(v))
+	for id in d.get("arrivals", t.history):
+		t.arrivals[int(id)] = true
+	t.distance = int(d.get("distance", maxi(0, t.history.size() - 1)))
+	t.exploration = int(d.get("exploration", 0))
 	t.paid_steps = int(d.get("paid_steps", 0))
 	var h = d.get("held", {})
 	if h is Dictionary and not (h as Dictionary).is_empty():

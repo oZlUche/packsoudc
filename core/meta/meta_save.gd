@@ -50,13 +50,13 @@ static func read(items: ItemDatabase, path: String = DEFAULT_PATH, rules: MetaRu
 
 
 ## 319：旧版本的档迁移之前先原样留一份 `<文件>.v<旧版本>.bak`（已经有就不覆盖：那是最早的那份）。返回备份的路径；不用备份返回空
-static func backup_before_upgrade(path: String) -> String:
+static func backup_before_upgrade(path: String, current_version: int = MetaState.SAVE_VERSION) -> String:
 	var text := FileAccess.get_file_as_string(path)
 	var parsed = JSON.parse_string(text)
 	if not (parsed is Dictionary):
 		return ""
 	var v := int((parsed as Dictionary).get("version", -1))
-	if v < 1 or v >= MetaState.SAVE_VERSION:
+	if v < 1 or v >= current_version:
 		return ""
 	var bak := "%s.v%d.bak" % [path, v]
 	if FileAccess.file_exists(bak):

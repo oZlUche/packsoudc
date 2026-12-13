@@ -11,7 +11,7 @@ class_name RunState
 extends RefCounted
 
 ## 存档从第一天就写版本号（7.2）
-const SAVE_VERSION := 8
+const SAVE_VERSION := 9
 ## 388（战斗拉到 10~20 秒）：敌我基础生命 ×3.5、耐力上限与回复 ×2。存档里写死的敌人数值（预设图的 `base_stats`、
 ## 停在战前屏的那一场）是按旧数写的，读老档时照同样的倍数换算（[method _rescale_battle_numbers]）
 const BATTLE_SCALE := 388
@@ -144,6 +144,9 @@ var faith_power: FaithPower = null
 var last_mechanic: Dictionary = {}
 ## 104：对过账的道具实例（uid → true）：一件道具头一回出现在棋盘 / 地上 / 保险箱里发一次 `item_acquired`。只增不减，跟着存档
 var owned_uids: Dictionary = {}
+## 一次远征仍由 run_id 标识。来源按局内 uid 记，不写到物品 state，避免快照和下次出发继承旧账。
+var item_sources: Dictionary = {}
+var trades: Array = []
 ## 104：这一局获得过 / 置入过棋盘的道具种类（定义 id → true），给载荷的 first_in_run。跟着存档
 var acquired_ids: Dictionary = {}
 var placed_ids: Dictionary = {}
@@ -210,7 +213,8 @@ static func start(
 	p_sets: SetDatabase = null, kit: Array[StringName] = [] as Array[StringName],
 	p_buff_defs: Dictionary = {}, p_meta_buffs: Array[StringName] = [] as Array[StringName],
 	p_character: CharacterDef = null, p_layout: Array = [], p_difficulty: DifficultyDef = null, p_hunter_defs: Dictionary = {},
-	p_scale: StringName = &"", p_module_inputs: Dictionary = {}, p_carry_funds: int = 0
+	p_scale: StringName = &"", p_module_inputs: Dictionary = {}, p_carry_funds: int = 0,
+	warehouse_items: Array[ItemInstance] = []
 ) -> RunState:
 	if p_chapter == null or p_chapter.map_source == null:
 		return null
@@ -282,8 +286,15 @@ static func start(
 	s.storage = ItemStash.new(STORAGE_ID, 0)
 	s._bind_faith_watch()     # 信仰重构 A：新局默认不奉神（开局屏选的由 GameFlow.begin 接着奉）
 	s._bind_tracker()
-	place_layout(s.board, p_layout, p_items, s.storage)
+	place_layout(s.board, p_layout, p_items, s.storage, s)
 	give_kit(s.board, full_kit, p_items, s.storage)
+	# 仓库实物用独立副本试放，出发写入失败时原件的状态和坐标不受影响。
+	for inst in warehouse_items:
+		var copy := ItemInstance.create(inst.def, inst.rotation)
+		copy.state = inst.state.duplicate(true)
+		if not s.board.try_add(copy, true) and not s.storage.admit(copy):
+			return null
+		s.record_source(copy, "warehouse", [], inst.uid)
 	s.travel = MapTravel.new(s.map, ActionClock.new())
 	s._wire_events()
 	s.install_modules()     # 模块要接的东西（旅程、节点事件）都造好了才装
@@ -346,7 +357,7 @@ func _remark_extracts() -> void:
 func step_to(id: int) -> bool:
 	if phase != Phase.ON_MAP or not events.pending_battle.is_empty() or not events.pending_ransom.is_empty():
 		return false
-	if not travel.available_moves().has(id):
+	if not travel.accepts(MapNavigator.resolve_step(map, travel.current_id, id)):
 		return travel.step_to(id)     # 让旅程自己拒绝、发 refused；走不成就不该清东西
 	var was_visited := _leave_current(id)
 	# 134：猎手的回合在进点之前（旅程的闸门 _arrival_gate 里）：够得着就先上猎手的事件屏、这个点的事挂起
@@ -427,7 +438,7 @@ func resume_arrival() -> bool:
 
 ## 事件把人挪走（8-3 的传送后果）：不走边，但离开发生过事的点照样清地上、猎手照样得一个回合 —— 和走一步一样的壳，只是意图不同
 func relocate(intent: MoveIntent) -> bool:
-	if phase != Phase.ON_MAP or intent == null:
+	if phase != Phase.ON_MAP or travel == null or not travel.accepts(intent):
 		return false
 	var was_visited := _leave_current(intent.to_id)     # 101：事件把人挪走也算走开
 	var ok := travel.apply(intent)     # 134：猎手的回合在闸门里，先于落地那个点的事
@@ -1099,6 +1110,8 @@ func holder_of(uid: int) -> ItemContainer:
 func _offer_loot(container: GridInventory) -> void:
 	if container == null or container.item_count() == 0:
 		return
+	for item in container.items():
+		record_source(item, "loot")
 	if pending_loot != null:
 		# 上一份还没处理就来了新的（搜索收获 + 遭遇的尸体）：并成一份，一件都不丢。
 		# 087：尸体容器可能是棋盘模式（包当背景），两边都往一块够大的自由容器里搬，放不下就加高
@@ -1147,7 +1160,8 @@ static func supply_left(chapter_: ChapterDef, layout: Array) -> Array[StringName
 
 
 ## [param supply]：开局屏标成章节补给的 uid（uid → true），那几行写 `supply: true`
-static func layout_of(board_: GridInventory, supply: Dictionary = {}) -> Array:
+## 只有实际出发传入来源表。回放、预设和校准快照不会带走仓库身份。
+static func layout_of(board_: GridInventory, supply: Dictionary = {}, departure: Dictionary = {}) -> Array:
 	var out: Array = []
 	if board_ == null:
 		return out
@@ -1163,6 +1177,9 @@ static func layout_of(board_: GridInventory, supply: Dictionary = {}) -> Array:
 	for inst in rows:
 		var it := inst as ItemInstance
 		var row := {"id": String(it.def.id), "origin": [it.origin.x, it.origin.y], "rot": it.rotation}
+		if departure.has(it.uid):
+			row["source_uid"] = it.uid
+			row["source"] = departure[it.uid]
 		if supply.has(it.uid):
 			row[SUPPLY_KEY] = true
 		var st := it.state.duplicate(true)
@@ -1175,7 +1192,7 @@ static func layout_of(board_: GridInventory, supply: Dictionary = {}) -> Array:
 
 ## 按 [method layout_of] 的记录摆上棋盘（开局与校准快照 [CalibrationRecorder] 同一条路）：摆不回去的（棋盘换了、定义没了）先自动找位，
 ## 还放不下的到 [param overflow]（开局是地上；null = 丢掉）
-static func place_layout(board_: GridInventory, layout: Array, items_: ItemDatabase, overflow: ItemContainer = null) -> void:
+static func place_layout(board_: GridInventory, layout: Array, items_: ItemDatabase, overflow: ItemContainer = null, owner: RunState = null) -> void:
 	if items_ == null:
 		return
 	board_.begin_batch()
@@ -1192,6 +1209,9 @@ static func place_layout(board_: GridInventory, layout: Array, items_: ItemDatab
 			inst.state = (saved_state as Dictionary).duplicate(true)
 		if not board_.place(inst, Vector2i(int(at[0]), int(at[1])), int(row.get("rot", 0))) and not board_.try_add(inst, true) and overflow != null:
 			overflow.admit(inst)
+		if owner != null:
+			var source := "supply" if row.has(SUPPLY_KEY) else String(row.get("source", "layout"))
+			owner.record_source(inst, source, [], int(row.get("source_uid", -1)))
 	board_.end_batch()
 
 
@@ -1449,11 +1469,12 @@ func _wire_events() -> void:
 			_tally_search(n))     # 发掘那一次不算搜过这个点
 	events.loot_ready.connect(func(_n: MapNode, corpse: GridInventory): _offer_loot(corpse))
 	events.search_closed.connect(func(_n: MapNode, haul: GridInventory, _why: StringName): drop_seen_haul(haul))     # 作者 2026-10-16：不再弹战利品屏
-	events.shop_opened.connect(func(_n: MapNode, session: ShopSession):
+	events.shop_opened.connect(func(shop_node: MapNode, session: ShopSession):
 		if session != null:
 			# 290：桌上退回的东西回自己的棋盘、放不下到地上
 			session.home_board = board
-			session.home_ground = storage)
+			session.home_ground = storage
+			session.dealt.connect(_trade_committed.bind(shop_node.id)))
 	events.event_resolved.connect(func(_n: MapNode, _outcome: StringName, detail: Dictionary):
 		# 157：收到地上的那几件 uid 记回 detail —— 事件结果页的「收获」行按它把这几件摆出来
 		var uids: Array = []
@@ -1486,13 +1507,7 @@ func _wire_events() -> void:
 
 ## 信力的行为（082）：一局里的事喂给激活信仰的行为构件。哪些事、载荷长什么样见 [FaithDeed]
 func _wire_faith_power() -> void:
-	board.placed.connect(func(inst: ItemInstance):
-		if inst != null and inst.def != null:
-			var first := not placed_ids.has(String(inst.def.id))
-			placed_ids[String(inst.def.id)] = true
-			lore.meet(inst.def.id)
-			faith_power.credit(&"place_item", {"value": ItemValue.of(inst.def), "id": String(inst.def.id), "tags": _tag_strings(inst.def),
-				"rarity": inst.def.rarity, "first_in_run": first}))
+	board.placed.connect(_placed)
 	wallet.changed.connect(func(_b: int, delta: int, _r: StringName):
 		if delta > 0:
 			faith_power.credit(&"earn_money", {"amount": delta})
@@ -1533,6 +1548,49 @@ func _wire_faith_power() -> void:
 		faith_power.credit(&"event_choice", {"tags": tags}))
 
 
+func _placed(inst: ItemInstance) -> void:
+	if inst == null or inst.def == null or _merchant_owns(inst.uid):
+		return
+	var shop := events.current_shop if events != null else null
+	if shop != null and shop.returning:
+		return
+	var first := not placed_ids.has(String(inst.def.id))
+	placed_ids[String(inst.def.id)] = true
+	lore.meet(inst.def.id)
+	faith_power.credit(&"place_item", {"value": ItemValue.of(inst.def), "id": String(inst.def.id), "tags": _tag_strings(inst.def),
+		"rarity": inst.def.rarity, "first_in_run": first})
+
+
+func _merchant_owns(uid: int) -> bool:
+	return events != null and events.current_shop != null and events.current_shop.is_merchants(uid)
+
+
+## 来源不代表所有权。成交前即使已经拖到棋盘，货物也仍属于商人。
+func record_source(item: ItemInstance, source: String, parents: Array = [], source_uid: int = -1) -> void:
+	var key := str(item.uid)
+	if not item_sources.has(key):
+		var row := {"source": source, "def": String(item.def.id)}
+		if source_uid >= 0:
+			row["source_uid"] = source_uid
+		if not parents.is_empty():
+			row["parents"] = parents.duplicate()
+		item_sources[key] = row
+
+
+func _trade_committed(got: Array, gave: Array, paid: int, change: int, node_id: int) -> void:
+	var bought := []
+	var sold := []
+	for item: ItemInstance in got:
+		record_source(item, "shop")
+		bought.append(item.uid)
+		if board.has_item(item.uid):
+			_placed(item)
+	for item: ItemInstance in gave:
+		record_source(item, "found")
+		sold.append(item.uid)
+	trades.append({"index": trades.size() + 1, "node": node_id, "bought": bought, "sold": sold, "paid": paid, "change": change})
+
+
 ## 104：道具获得的对账 —— 棋盘 + 地上 + 保险箱里没对过账的实例各发一次 `item_acquired`（不逐个容器接信号，一处对账）。
 ## 离开一个点（走一步 / 被挪走）时调；测试也可以直接调。返回这次新对上的件数
 func reconcile_owned() -> int:
@@ -1541,6 +1599,9 @@ func reconcile_owned() -> int:
 		var item := inst as ItemInstance
 		if item == null or item.def == null or owned_uids.has(item.uid):
 			continue
+		if _merchant_owns(item.uid):
+			continue
+		record_source(item, "found")
 		owned_uids[item.uid] = true
 		fresh += 1
 		var first := not acquired_ids.has(String(item.def.id))
@@ -1556,6 +1617,7 @@ func _seed_owned() -> void:
 	for inst in _owned_now():
 		var item := inst as ItemInstance
 		if item != null and item.def != null:
+			record_source(item, "departure")
 			owned_uids[item.uid] = true
 			acquired_ids[String(item.def.id)] = true
 			item.mark_run_in()     # 281：带进来的法杖记一笔，带回基地才算一次进出
@@ -1648,6 +1710,8 @@ func to_dict() -> Dictionary:
 		"faith_power": faith_power.to_dict(),     # 372：经验值在局内成长模块里（`modules.level`）；这里只剩没装模块时的后备池
 		"faith_history": faith_power.history_to_array(),     # 104
 		"owned_uids": owned_uids.keys(),
+		"item_sources": item_sources.duplicate(true),
+		"trades": trades.duplicate(true),
 		"acquired_ids": acquired_ids.keys(),
 		"placed_ids": placed_ids.keys(),
 		"lore": lore.to_dict(),
@@ -1871,6 +1935,10 @@ static func from_dict(
 	for k in d.get("placed_ids", []):
 		s.placed_ids[String(k)] = true
 	s.lore = Lore.from_dict(d.get("lore", null))
+	s.item_sources = d.get("item_sources", {}).duplicate(true)
+	s.trades = d.get("trades", []).duplicate(true)
+	for key in s.item_sources:
+		ItemInstance.reserve_uid_above(int(key))
 	if d.has("owned_uids"):
 		for k in d.get("owned_uids", []):
 			s.owned_uids[int(k)] = true
