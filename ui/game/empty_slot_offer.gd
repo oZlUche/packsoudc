@@ -83,7 +83,7 @@ static func open_demo(host: Node, run: RunState, flow: GameFlow, notify: Callabl
 
 
 ## 记处理过（[param did] = 这次成功改变过布局）、存账号、给来源提示。返回记账落盘了没有（没变化也算成）。
-## P04 返修（Codex 7d45d69db）：存不上（只读档不写 / 写入失败）就把这次新加的标记撤回，内存和磁盘一致，下次还会再邀请（保留重试）；
+## P04 返修（Codex 7d45d69db）：存不上（只读档不写 / 写入失败）就把这次新加的标记撤回，内存和磁盘一致，下次还会再给入口卡（保留重试）；
 ## 落盘成功才发 [signal GameFlow.empty_slot_settled]，地图上还开着的入口卡据此收起（背包里先做完的不会再被那张卡处理一次）
 static func settle(flow: GameFlow, run: RunState, did: bool, notify: Callable) -> bool:
 	var ok := true
