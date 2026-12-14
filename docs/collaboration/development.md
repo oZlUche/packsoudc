@@ -1337,3 +1337,7 @@ EXIT=0
 ### 2026-12-14 · P05-3 紫档准备：配方差异与「成功带出」来源证据（只交简报，开关不动）
 
 见 [推进/2026-12-14-claude-P05-3-purple-prep.md](推进/2026-12-14-claude-P05-3-purple-prep.md)。基线 `1624a257b`，无游戏代码改动；探针 tools/p05/purple_sources.gd、tools/p05/extract_evidence.gd。
+
+### 2026-12-14 · P05-3 紫档第一批：溃烂之刃（阶段候选，分支 collab/p05-3-purple）
+
+见 [推进/2026-12-14-claude-P05-3-purple-1.md](推进/2026-12-14-claude-P05-3-purple-1.md)。被测代码 `4db94d94d`，全量 453 套件 61931 项通过，退出 0。
