@@ -171,6 +171,8 @@ static func run_certify(t: TestCase) -> void:
 		"甲发现、只带出同定义乙（读档重挂）": ["swap_rehang", true, false],
 		"仓库带入同定义": ["swap_warehouse", true, false],
 		"局内合成产物同定义": ["swap_craft", true, false],
+		"定义变化（记下时的定义和现在不一致）": ["redef", true, false],
+		"来源记录歧义（来源不是搜索或战利品）": ["resource", true, false],
 	}
 	for k in cases:
 		var spec: Array = cases[k]
@@ -191,6 +193,10 @@ static func run_certify(t: TestCase) -> void:
 					s.dispose()
 					continue
 				t.check(safe.lock() and safe.is_sealed(blade.uid), "%s：确认托付" % k)
+			"redef":
+				s.found_marks[str(blade.uid)] = "bloodletter"
+			"resource":
+				(s.item_sources[str(blade.uid)] as Dictionary)["source"] = "found"
 			"resold":
 				s._trade_committed([], [blade], 0, 0, -1)
 				s._trade_committed([blade], [], 10, 0, -1)
