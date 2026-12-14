@@ -236,7 +236,7 @@ static func run_mage_route(t: TestCase) -> void:
 	t.eq(staffs.size(), 1, "法师杖进了仓库")
 	var mix_staff: ItemInstance = staffs[0] if not staffs.is_empty() else null
 	t.check(mix_staff != null and not mix_staff.state.has(ItemAffixes.KEY), "混料：没有随机词条")
-	# 卖炼价差：这一把卖掉 / 炼掉拿回的，不多于做它花的（工钱 + 尘 + 扣掉的宝石按同一口径）
+	# 卖炼价差（原覆盖保留：报价口径）
 	if mix_staff != null:
 		var ratio := g.meta_rules.sell_ratio if g.meta_rules != null else 0.5
 		var back := Alchemy.preview(g.meta, [mix_staff.uid], ratio, null, items)
@@ -246,8 +246,12 @@ static func run_mage_route(t: TestCase) -> void:
 		for it in used:
 			gem_sell += MetaState.sell_price_of(it, ratio)
 			gem_dust += Alchemy.dust_of_one(it, p_loss, items)
-		t.check(int(back["funds"]) < rec.funds + gem_sell + int(mixed["dust_cost"]), "卖：%d 金 < 工钱 %d + 宝石卖价 %d + 尘 %d" % [int(back["funds"]), rec.funds, gem_sell, int(mixed["dust_cost"])])
-		t.check(int(back["dust"]) < int(mixed["dust_cost"]) + gem_dust, "炼：%d 尘 < 花的尘 %d + 宝石炼得 %d" % [int(back["dust"]), int(mixed["dust_cost"]), gem_dust])
+		t.check(int(back["funds"]) < rec.funds + gem_sell + int(mixed["dust_cost"]), "报价口径 · 卖：%d 金 < 工钱 %d + 宝石卖价 %d + 尘 %d" % [int(back["funds"]), rec.funds, gem_sell, int(mixed["dust_cost"])])
+		t.check(int(back["dust"]) < int(mixed["dust_cost"]) + gem_dust, "报价口径 · 炼：%d 尘 < 花的尘 %d + 宝石炼得 %d" % [int(back["dust"]), int(mixed["dust_cost"]), gem_dust])
+	# QA-Blue-Gem 测试证据：真实卖出、真实炼化两条分支，各从同一起点（两颗宝石在仓）混料造一把再兑现，
+	# 资金、尘、每种实物分开记账，期望独立手算（定义价值、规则表里的折损和回收比例），不用被测报价函数
+	_mage_cycle(t, g, rec, "sell")
+	_mage_cycle(t, g, rec, "dissolve")
 	for id in GEMS:
 		C._add(g.meta, items, id)
 	for id in [&"silver_ingot", &"wooden_stick"]:
@@ -324,3 +328,82 @@ static func run_plate_bloodletter(t: TestCase) -> void:
 			t.eq(_count(g.meta, def_id), 2, "仓库两把放血刀")
 		t.check(g.save_meta(), "%s 存盘" % def_id)
 		S.cleanup(SLOT)
+
+
+## 仓库账：资金、尘、每种实物的件数
+static func _book(m: MetaState) -> Dictionary:
+	var counts := {}
+	for raw in m.warehouse.items():
+		var it := raw as ItemInstance
+		counts[String(it.def.id)] = int(counts.get(String(it.def.id), 0)) + it.stack_count()
+	return {"funds": m.funds, "dust": m.dust, "items": counts}
+
+
+## 两份账的差（后 - 前），资金、尘、每种实物；0 的不列
+static func _delta(a: Dictionary, b: Dictionary) -> Dictionary:
+	var out := {"funds": int(b["funds"]) - int(a["funds"]), "dust": int(b["dust"]) - int(a["dust"]), "items": {}}
+	var ids := {}
+	for k in a["items"]:
+		ids[k] = true
+	for k in b["items"]:
+		ids[k] = true
+	for k in ids:
+		var d := int(b["items"].get(k, 0)) - int(a["items"].get(k, 0))
+		if d != 0:
+			out["items"][k] = d
+	return out
+
+
+## QA-Blue-Gem：一圈「两颗宝石在仓 → 混料造法师杖（尘补银锭木棍）→ 真卖（基地出售）/ 真炼（炼金台）」，逐资源记差额并和手算对照。
+## 没有任何资源增加 = 没有闭环；若出现一增一减，这里直接判失败并写明，须补可重复的反向兑换验证（不按汇率抵销）
+static func _mage_cycle(t: TestCase, g: GameFlow, rec: SmithRecipeDef, branch: String) -> void:
+	var items := g.items
+	for id in GEMS:
+		C._add(g.meta, items, id)
+	var start := _book(g.meta)
+	var had: Array = g.meta.warehouse.items().filter(func(i: ItemInstance) -> bool: return i.def.id == &"mage_staff").map(func(i: ItemInstance) -> int: return i.uid)
+	var plan := StandardCraft.plan(g.meta, rec, StandardCraft.MODE_MIXED, items)
+	t.eq(g.standard_craft(&"smith_mage_staff", StandardCraft.MODE_MIXED, StandardCraft.quote_key(plan)), "", "%s 分支：混料造一把" % branch)
+	var made: ItemInstance = null
+	for raw in g.meta.warehouse.items():
+		var it := raw as ItemInstance
+		if it.def.id == &"mage_staff" and not had.has(it.uid):
+			made = it
+	t.not_null(made, "%s 分支：新造的法师杖进仓" % branch)
+	if made == null:
+		return
+	# 手算：定义价值（ItemValue.of 按定义，不是实例报价）、规则表的出售比例 / 炼金折损
+	var v_staff := ItemValue.of(made.def)
+	t.eq(ItemValue.of_instance(made), v_staff, "%s 分支：混料成品无词条，实例价值 = 定义价值 %d" % [branch, v_staff])
+	var dust_in := ItemValue.of(items.get_def(&"silver_ingot")) + ItemValue.of(items.get_def(&"wooden_stick"))     # 尘补银锭 + 木棍，各按定义价值
+	var fee := rec.funds
+	var want := {"funds": -fee, "dust": -dust_in, "items": {"smoky_crystal": -1, "mist_crystal": -1}}
+	if branch == "sell":
+		var ratio := g.meta_rules.sell_ratio if g.meta_rules != null else 0.5
+		var hand := int(floor(float(v_staff) * ratio))
+		t.eq(g.sell_item(made.uid), hand, "真卖：到手 %d（= 价值 %d × %.2f 向下取整）" % [hand, v_staff, ratio])
+		want["funds"] = hand - fee
+	else:
+		var r := Alchemy.load_rules()
+		var hand := int(floor(float(v_staff) * (1.0 - r.loss) + 0.0001))
+		var inputs_value := dust_in + ItemValue.of(items.get_def(GEMS[0])) + ItemValue.of(items.get_def(GEMS[1]))
+		t.check(hand <= inputs_value, "炼得 %d 不超过料的价值合计 %d（封顶不起作用，手算成立）" % [hand, inputs_value])
+		var got := g.dissolve_items([made.uid]) if g.alchemy_open() else Alchemy.dissolve(g.meta, [made.uid], null, items)
+		t.eq(int(got["dust"]), hand, "真炼：得尘 %d（= 价值 %d × (1 - %.2f) 向下取整）" % [hand, v_staff, r.loss])
+		want["dust"] = hand - dust_in
+	var d := _delta(start, _book(g.meta))
+	t.eq(d, want, "%s 分支：一圈下来资金 %d、尘 %d、宝石各 -1、法师杖 0（手算）" % [branch, int(want["funds"]), int(want["dust"])])
+	var up: Array = []
+	var down: Array = []
+	for k in ["funds", "dust"]:
+		if int(d[k]) > 0:
+			up.append(k)
+		elif int(d[k]) < 0:
+			down.append(k)
+	for k in d["items"]:
+		if int(d["items"][k]) > 0:
+			up.append(k)
+		elif int(d["items"][k]) < 0:
+			down.append(k)
+	t.eq(up, [], "%s 分支：没有任何一种资源增加（%s 减少）—— 不构成闭环；若有一增一减须补反向兑换验证" % [branch, ", ".join(down)])
+	t.check(not down.is_empty(), "%s 分支：至少一种资源减少" % branch)
