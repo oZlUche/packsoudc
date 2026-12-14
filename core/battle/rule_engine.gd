@@ -87,6 +87,7 @@ static func evaluate(
 	rc.kind = KIND_ENCHANT if own_fire else KIND_CHAIN
 	rc.parent = event.seq
 	rc.root = ctx.root_of(event.seq)
+	ctx.note_root(event)
 
 	# 1. 时机
 	if not rule.trigger.matches(rc, event):
@@ -116,7 +117,7 @@ static func _settle(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime
 		if not (cost as Cost).can_pay(rc):
 			if ctx.trace != null:
 				_trace(ctx, rt, rc, BattleTrace.RULE_SKIP, {"reason": "cost", "cost": (cost as Cost).trace_info(rc), "kind": String(rc.kind), "parent": rc.parent})
-			_emit_skipped(ctx, owner, rt, rc)
+			_emit_skipped(ctx, owner, rt, rc, cost as Cost)
 			return false
 	var before := _resources_of(owner) if ctx.trace != null else {}
 	for cost in all_costs:
@@ -155,7 +156,7 @@ static func _emit_fired(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRun
 	payload["root"] = rc.root
 	if rc.parent >= 0:
 		payload["parent"] = rc.parent
-	ctx.event_meta[seq] = {"parent": rc.parent, "root": rc.root, "name": String(BattleEvent.ITEM_FIRED), "kind": String(rc.kind), "uid": rt.source_uid}
+	ctx.event_meta[seq] = {"parent": rc.parent, "root": rc.root, "name": String(BattleEvent.ITEM_FIRED), "kind": String(rc.kind), "uid": rt.source_uid, "side": owner.side}
 	ctx.emit(BattleEvent.ITEM_FIRED, owner.side, payload)
 	rc.fire_seq = seq
 
@@ -300,6 +301,10 @@ static func _record_call(ctx: BattleContext, owner: CombatantRuntime, rec: Dicti
 	return bool(rec["ok"])
 
 
+## P04-4（A9）：跳过事件里「缺哪种资源」的键（stamina / mana…）；条件、次数、充能没过的不带
+const SHORT := &"short"
+
+
 ## 292：连带出手事件带上这一串的根（最先那一下出手事件的 seq）；自发的那一下不带
 const CHAIN := &"chain"
 ## [method _claim] 的返回：这件在这一串里已经出过手了
@@ -358,12 +363,14 @@ static func _cycle_payload(rt: RuleRuntime, rc: RuleContext, out: Dictionary) ->
 
 
 ## 冷却已经走了、耐力不够没出手：也告诉回放「新一轮开始了」，否则遮罩会在这一刻断掉
-static func _emit_skipped(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime, rc: RuleContext) -> void:
+static func _emit_skipped(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime, rc: RuleContext, failed: Cost = null) -> void:
 	if rt.source_uid == 0:
 		return
 	var ready := ready_at_of(rt, rc)
 	if ready >= 0:
 		var d := {"uid": rt.source_uid, "ready_at": ready}
+		if failed is ResourceCost:
+			d[SHORT] = String((failed as ResourceCost).resource_key)     # P04-4（A9）：缺的是哪种资源（战后「耐力不够错过出手」只认它）
 		_cycle_payload(rt, rc, d)
 		ctx.emit(BattleEvent.ITEM_SKIPPED, owner.side, d)
 

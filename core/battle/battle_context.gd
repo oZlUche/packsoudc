@@ -169,6 +169,12 @@ func current_cause() -> Array:
 	return _cause.back() if not _cause.is_empty() else []
 
 
+## 一条不在任何出手因果里的事件（回复、到期、对面打过来的伤害…）被规则听到时补记一笔：它自己是根。父链和「反击」认得出它是什么
+func note_root(e: BattleEvent) -> void:
+	if e != null and e.seq >= 0 and not event_meta.has(e.seq):
+		event_meta[e.seq] = {"parent": -1, "root": e.seq, "name": String(e.name), "side": e.side}
+
+
 ## 这条事件的根（没记 = 它自己就是根）
 func root_of(seq: int) -> int:
 	return int((event_meta.get(seq, {}) as Dictionary).get("root", seq))
@@ -208,7 +214,7 @@ func emit(name: StringName, side: int, payload: Dictionary = {}) -> void:
 	event_seq += 1
 	if not _cause.is_empty() and not event_meta.has(seq):
 		var top: Array = _cause.back()
-		event_meta[seq] = {"parent": int(top[0]), "root": int(top[1]), "name": String(name)}
+		event_meta[seq] = {"parent": int(top[0]), "root": int(top[1]), "name": String(name), "side": side}
 	if trace != null:     # 117：每一条都记，不看回放要不要、有没有人听
 		trace.record(now, side, BattleTrace.EVENT, {"name": String(name), "payload": payload.duplicate(true)})
 	var for_view := BattleEvent.is_view_event(name)

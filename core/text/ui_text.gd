@@ -809,6 +809,7 @@ const TEXT := {
 	"log.stacked": {"zh": "%s获得了 %d 层【%s】（共 %d 层）", "en": "%s gained %d %s (%d total)"},
 	"log.fade": {"zh": "%s身上的【%s】消失了", "en": "%s: %s wore off"},
 	"log.reaction": {"zh": "%s身上引发了【%s】", "en": "%s: %s triggered"},
+	"log.stamina_short": {"zh": "%s的%s耐力不够，没能出手", "en": "%s's %s lacked Stamina and did not act"},     # P04-4（A9）
 	"log.down": {"zh": "%s倒下了", "en": "%s fell"},
 	"log.skill_combo": {"zh": "%s打出了连携", "en": "%s landed a combo"},
 	"log.hunt_mark": {"zh": "%s盯上了对手的%s", "en": "%s marked the foe's %s"},
@@ -1991,6 +1992,14 @@ const TEXT := {
 	"fx.deal_pct": {"zh": "造成 %s的%s伤害", "en": "deal %s as %s damage"},     # amount incl. a percent part, type name
 	"fx.per_target_stack": {"zh": "对手每层%s%s", "en": "for each %s stack on the opponent, %s"},
 	"fx.per_stack": {"zh": "每层%s", "en": "for each stack, %s"},
+	"fact.stamina_miss": {"zh": "%s耐力不够，错过了 %d 次出手", "en": "%s missed %d attacks: not enough Stamina"},     # P04-4（A9）战后事实
+	"fact.stamina_miss_plain": {"zh": "耐力不够，错过了 %d 次出手", "en": "Missed %d attacks: not enough Stamina"},
+	"fact.block": {"zh": "%s的【格挡】实际挡下 %d 点伤害", "en": "%s's Block stopped %d damage"},
+	"fact.block_plain": {"zh": "【格挡】实际挡下 %d 点伤害", "en": "Block stopped %d damage"},
+	"fact.counter": {"zh": "%s反击造成 %d 点伤害", "en": "%s's counterattacks dealt %d damage"},
+	"fact.counter_plain": {"zh": "反击造成 %d 点伤害", "en": "Counterattacks dealt %d damage"},
+	"fact.armor": {"zh": "【护甲】实际吸收 %d 点伤害", "en": "Armor absorbed %d damage"},
+	"fact.tip": {"zh": "点一下，在战记里看这几下", "en": "Click to see these moments in the battle log"},
 	"fx.call_item": {"zh": "出手后调用左边紧挨着的道具一次（它忽略自己的冷却，消耗照付）", "en": "after acting, calls the item directly to its left once (it ignores its own cooldown but still pays its costs)"},
 	"fx.fire_enchant": {"zh": "出手时附带火焰伤害：武器伤害的 %d%%，至少 %.0f 点", "en": "each hit adds Fire damage: %d%% of the weapon's damage, at least %.0f"},
 	"fx.fire_loaded": {"zh": "按顺时针轮流读装载的晶石，打出它的伤害类型、施加它的元素；没装晶石时造成%s伤害", "en": "fire the socketed Crystals in turn, clockwise, each dealing its own damage type and applying its element; with no Crystal, deal %s damage"},
