@@ -355,9 +355,9 @@ func _allow_drop(inst: ItemInstance, target: ItemContainer) -> bool:
 	return target == flow.run.board or target == flow.run.storage
 
 
-## 审查 A1：没成交的东西（他的货、你放上桌的）不能压上去合成
+## 审查 A1：没成交的东西（他的货、你放上桌的）不能压上去合成；QA-Shop-Stack：也不能叠成一摞（拿着没付的、放上秤的都算）
 func _allow_craft(inst: ItemInstance) -> bool:
-	return _session == null or inst == null or not (_session.is_merchants(inst.uid) or _session.board.has_item(inst.uid))
+	return _session == null or inst == null or not (_session.is_merchants(inst.uid) or _session.board.has_item(inst.uid) or pending(inst.uid))
 
 
 ## 拖完、双击完、按钮挪完：等这一帧挪完再重算一次桌上（几个容器的 changed 合成一次）
