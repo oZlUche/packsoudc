@@ -1,0 +1,13 @@
+rules	case	offer_button	quote	received	undo_button	disk_count	return_button	paid	roundtrip_net
+standard	one	1	1	1	1	1	6	6	-5
+standard	compressed	9	9	9	9	5	30	30	-21
+standard	refined	10	10	10	10	5	35	35	-25
+standard	control11	19	19	19	19	11	66	66	-47
+prologue	one	1	1	1	1	1	6	6	-5
+prologue	compressed	9	9	9	9	5	30	30	-21
+prologue	refined	10	10	10	10	5	35	35	-25
+prologue	control11	19	19	19	19	11	66	66	-47
+slice_ruins	one	1	1	1	1	1	6	6	-5
+slice_ruins	compressed	9	9	9	9	5	30	30	-21
+slice_ruins	refined	10	10	10	10	5	35	35	-25
+slice_ruins	control11	19	19	19	19	11	66	66	-47
