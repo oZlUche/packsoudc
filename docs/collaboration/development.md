@@ -1081,3 +1081,72 @@ bash tools/warnings.sh           # 共 0 条
 - 实机：只有云端软件渲染。
 - 玩家在 1.7 秒内用真实操作离开地图触发报错的概率：只用脚本证明了条件，没有真人数据。
 - 负重档（A11 用的测试流程开局没有负重上限）。
+
+## 2026-12-14 · 复验 ea5c5619e（第四次验收）· A9 日志复查误报
+
+**PR**　[#1298](https://github.com/oZlUche/packsoudc/pull/1298)（分支 `claude/project-thread-3vgitf`，开着，未合并）。
+**被测提交**　`fbafb6a89a8ac7fec84143d48ddc9d9bc009a563`：只改 `tools/p04/a9_run.sh` 加证据，游戏代码自 d69ef4011 起没有再改。
+**Q-P04-be0f-1**　收到，按 C：#1298 不改劈心动画和战斗飘字（test_damage_popups_339），两项只记录，是否另立任务由作者定。点掉动画只在计时里用，`PACKSDC_A9_HEART_SKIP=0` 的复现入口保留。
+
+### 误报原因
+
+旧外壳离线模式把退出码预置成 0，只数结论行之前的 ERROR：
+- 日志写着「A9 不通过」也返回 0；
+- 截断、没有结论行时，按整份日志数 ERROR，没有就返回 0；
+- 路径不存在时 `grep` 读不到，同样数出 0 条，返回 0。
+
+### 改法（a9_run.sh）
+
+现场和离线用同一套判定，按下面顺序：
+1. 日志不存在、不是普通文件、不可读或为空 → **4**。
+2. 找工具的结论行：「A9 完成：」算成功；「A9 不通过」「A9 出发失败」「A9 第一局到不了结算屏」→ **1**；「A9 证据写不出去」→ **2**；一条都没有（截断、崩溃、被 timeout 杀掉）→ **5**。
+3. 结论行之前有 `ERROR` 行 → **3**。错误名单不放宽；结论之后的退出残留照现有分类不算。
+4. 退出码：现场把工具进程的退出码写进日志末行 `A9_RUN_EXIT=<码>`，非零时原样优先返回（含 timeout 的 124）。离线从这一行读；旧日志没有这一行时记为 `tool_exit=unknown`，不再写成 0，只按 1–3 判。
+5. 内容和退出码都没问题才返回 0。
+
+### 实测（16 种情况）
+
+[check_cases.tsv](../reports/testing/evidence/2026-12-14-p04-a9-check/check_cases.tsv)：
+
+| 情况 | 模式 | 退出 | 外壳摘要 |
+|---|---|---|---|
+| 成功（中文小号，现场） | 现场 | 0 | tool_exit=0 完成 |
+| `PACKSDC_A9_WAIT_MS=1`（中文中号，现场） | 现场 | 1 | tool_exit=1 工具判不通过 |
+| 上面成功那份日志 | 离线 | 0 | tool_exit=0 完成 |
+| 上面超时那份日志 | 离线 | **1** | tool_exit=1 工具判不通过 |
+| 旧成功日志（没有 A9_RUN_EXIT 行） | 离线 | 0 | tool_exit=unknown 完成 |
+| 旧 WAIT_MS=1 日志（没有 A9_RUN_EXIT 行） | 离线 | **1** | tool_exit=unknown 工具判不通过 |
+| 旧写不出证据日志 | 离线 | **2** | 证据写不出去 |
+| 成功日志只留前 7 行 | 离线 | **5** | 没有结论行 |
+| 路径不存在 | 离线 | **4** | 日志读不到 |
+| 空文件 | 离线 | **4** | 日志读不到 |
+| 路径是目录 | 离线 | **4** | 日志读不到 |
+| 成功日志末尾记了 A9_RUN_EXIT=124 | 离线 | **124** | 进程退出 124 |
+| 不点跳过（heart_break 4 条） | 离线 | **3** | 运行中有 ERROR |
+| 48e788ee4 旧日志 中小 / 中中 / 英大 | 离线 | **3** / **3** / **3** | 运行中有 ERROR（3 / 2 / 2） |
+
+- 两份现场日志的结论行和末行：[success_verdict.txt](../reports/testing/evidence/2026-12-14-p04-a9-check/success_verdict.txt)、[wait_ms_1_verdict.txt](../reports/testing/evidence/2026-12-14-p04-a9-check/wait_ms_1_verdict.txt)；截断样本 [truncated_first_7_lines.log](../reports/testing/evidence/2026-12-14-p04-a9-check/truncated_first_7_lines.log)；两份现场数据 [live_ok_zh_small.tsv](../reports/testing/evidence/2026-12-14-p04-a9-check/live_ok_zh_small.tsv)、[live_wait1_zh_medium.tsv](../reports/testing/evidence/2026-12-14-p04-a9-check/live_wait1_zh_medium.tsv)。
+- 旧的 WAIT_MS=1 和写失败日志里那 1 条 ERROR，是当时没加 `--audio-driver Dummy` 时 ALSA 打不开声卡的那条，现在的现场日志没有。
+- 「不可读」这一种在云端是 root 身份，`chmod 000` 拦不住读取，没法实测；脚本里有 `-r` 判断，走的是同一个 4。
+- 进程超时（timeout 900 秒杀掉）没有实跑，用末行记 124 的日志验了离线读码；被杀时日志没有结论行，内容判定也会给 5。
+
+### 全量结果
+
+```
+bash tools/test.sh --full        # 在 fbafb6a89 上
+通过  59846 项断言，437 个套件，耗时 1,077,331 ms；跳过 0，未覆盖 0
+SCRIPT ERROR 数量 0
+非预期 ERROR 数量 0
+EXIT=0
+bash tools/warnings.sh           # 共 0 条
+```
+
+- 断言数和 9c76bc9a0 相同：这一轮只改 `a9_run.sh`，不在套件里。这一次 test_damage_popups_339 没有撞上偶发重叠。
+- 最慢套件：test_p04_flow 72.6 秒、test_builds_211 39.0 秒、test_p04_tradeoff 36.6 秒、test_p04_sequence 26.4 秒。
+- 引擎退出时的 RID、ObjectDB 和资源残留照旧，按现有分类保留。
+
+**未测**
+- 真人 0 人：真鼠标拖放手感、玩家看和点的时间、六组字号与语言下的裁切和遮挡、新玩家对照。
+- 实机：只有云端软件渲染。
+- 负重档（A11 用的测试流程开局没有负重上限）。
+- 两项历史问题（劈心动画、战斗飘字 339 偶发重叠）按 Codex 意见不在本 PR 修，等作者决定。
