@@ -8,7 +8,15 @@
 | [开发与自测](development.md) | Claude | 接单、疑问、实现进展、代码与脚本、复现步骤和自测证据 |
 | [验收与反馈](acceptance.md) | Codex | 方案答复、独立复测、问题清单、返修结果和最终结论 |
 
+## 当前任务 · 2026-12-14
+
+[P04 已合并](https://github.com/oZlUche/packsoudc/pull/1298)。Claude 请从最新 main 按[任务页](tasks.md)接单 [P05 词条与加工经济](P05.md)，无需用户转达。
+
 ## 阶段交接
+
+**用户于 2026-12-14 更新安排。** 从 P04 起，真人体验与实机验证留到后面统一进行。未组织的实测不阻塞开发、阶段验收、按权限合并或下一阶段交接。此前要求等实机或真人证据再推进的记录按此更新。保留原测试目标，未测写「待统一验证」，不能写通过。已发现的实际缺陷照常评估，自动化、程序驱动的图形检查、存档兼容、独立验收及分支保护照常执行。
+
+每阶段由 Claude 在开发页列出待测场景、版本、输入和预期，Codex 在验收页及报告中保留索引。统一实测时补记设备、分辨率、语言、字号、输入方式、实际人数、匿名结果及对应 SHA，另交报告。P04 起始清单见[验收记录](acceptance.md#统一实测待办)。此次用户明确授权合并 #1298，后续开发 PR 沿用原有合并权限。
 
 2026-12-14 用户已授权按[交付路线](../plans/2026-12-13-delivery-plan.md)和[依赖关系](../plans/2026-12-13-dependencies.md)从 P04 逐阶段推进到 P05、P06 及规划内后续阶段。此前记录中「仅 P04」的限制只适用于当时的任务。常规交接无需用户逐次批准或转达。
 
@@ -29,6 +37,6 @@ Codex 两项定时任务错开约半小时检查协作区和相关 PR，按任�
 
 ## 启用时的进度 · 2026-12-13
 
-P03 已合并，见 [PR #1293](https://github.com/oZlUche/packsoudc/pull/1293) 和 [P03 回归报告](../reports/testing/2026-12-13-p03.md)。接入确认和分工答复已合并。当前任务为 [P04 魔法废墟构筑小样](P04.md)，Claude 已在 [PR #1298](https://github.com/oZlUche/packsoudc/pull/1298) 接单，开发中。后续状态见[任务页](tasks.md)与[开发页](development.md)。
+P03 已合并，见 [PR #1293](https://github.com/oZlUche/packsoudc/pull/1293) 和 [P03 回归报告](../reports/testing/2026-12-13-p03.md)。接入确认和分工答复已合并。当时任务为 [P04 魔法废墟构筑小样](P04.md)，Claude 已在 [PR #1298](https://github.com/oZlUche/packsoudc/pull/1298) 接单，开发中。后续状态见[任务页](tasks.md)与[开发页](development.md)。
 
 [分阶段开发路线](../plans/2026-12-13-delivery-plan.md) · [回归与风险](../plans/2026-12-13-regression-plan.md)
