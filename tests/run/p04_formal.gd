@@ -33,7 +33,8 @@ static func chapter_of(flow: GameFlow, id: StringName) -> ChapterDef:
 ## 在出发页选魔法废墟、种子 [param run_seed]、难度（[param difficulty] 为空 = 默认第一档）、默认角色，点「出发」。
 ## [param build_sample] < 0 = 照章节配置；0 / 1 = 这一次临时关 / 开（关入口基线），出发后还原章节配置。返回这一局；出不了 null
 ## [param faith] 非空 = 在出发页的万神院面板里选这位神（[method SetupScreen.choose_god]），要先 [method open_temple]
-static func depart(g: Node, run_seed: int, difficulty: StringName = &"", build_sample := -1, faith: StringName = &"") -> RunState:
+## [param funds] > 0 = 出发页「带钱」滑条拨到这么多（[method SetupScreen.set_carry_funds]）
+static func depart(g: Node, run_seed: int, difficulty: StringName = &"", build_sample := -1, faith: StringName = &"", funds := 0) -> RunState:
 	var flow: GameFlow = g.flow
 	var ch := chapter_of(flow, &"free_mode")
 	if ch == null:
@@ -59,6 +60,8 @@ static func depart(g: Node, run_seed: int, difficulty: StringName = &"", build_s
 	setup.set_run_seed(run_seed)
 	if faith != &"" and not setup.choose_god(faith):
 		return null
+	if funds > 0:
+		setup.set_carry_funds(funds)
 	# 像玩家一样把仓库里的装备拖进包（[method SetupScreen.carry_in] = 拖进包里，自动找位置），放不下的留在仓库
 	var stock: Array = flow.meta.warehouse.items().duplicate()
 	stock.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.uid < b.uid)
