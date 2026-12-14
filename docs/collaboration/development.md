@@ -821,7 +821,7 @@ EXIT=1
 - `bash tools/warnings.sh`：共 0 条。
 - 其余 434 个套件在 `2d32dd09a` 上已通过，之后只改了上面三处测试和工具文件，游戏代码没动。
 
-- 新增套件：test_p04_formal_loop 103 项、test_p04_sequence 44 项、test_p04_a6_a12 165 项；test_p04_a1 增至 214 项、test_p04_call 增至 187 项、test_p04_tradeoff 仍 186 项（多 3 列）。比首次提测（59,294 项 / 434 套件）多 430 项、3 个套件，没有减少。
+- 新增套件：test_p04_formal_loop 103 项、test_p04_sequence 44 项、test_p04_a6_a12 165 项；test_p04_a1 增至 214 项，test_p04_call 加一个用例（和 test_p04_call_run 合计 187 项），test_p04_tradeoff 仍 186 项（多 3 列）。比首次提测（59,294 项 / 434 套件）多 430 项、3 个套件，没有减少。
 - 最慢套件 `test_p04_flow` 71 秒（337 项）。去掉本轮的搜索随机数修改单跑也是 71 秒，不是这轮带来的。
 - 引擎退出时的 RID、ObjectDB 和资源残留（5,316 resources）照旧，按现有分类保留。
 
