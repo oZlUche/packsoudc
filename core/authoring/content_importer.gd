@@ -1479,6 +1479,12 @@ static func _validate_spread(eco: EconomyCheck.Inputs, built: Dictionary, report
 	if inp.economies.is_empty():
 		inp.economies = SpreadCheck.load_economies()
 	inp.shop_mult = SpreadCheck.best_shop_mult(buffs if not buffs.is_empty() else RunBuffs.load_all().values())
+	for path in built:
+		if built[path] is BagPool and String((built[path] as BagPool).id) == String(inp.market.bag_pool if inp.market != null else &"standard"):
+			inp.bag_pool = built[path]
+	if inp.bag_pool == null:
+		inp.bag_pool = BagPool.standard()
+	inp.shelves = SpreadCheck.load_shelves()
 	var got := SpreadCheck.run(inp)
 	for r in got["errors"]:
 		report.error("spread", SpreadCheck.describe(r))

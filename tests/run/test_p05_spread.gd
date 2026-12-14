@@ -375,3 +375,160 @@ static func run_import_gate(t: TestCase) -> void:
 	ContentImporter._validate_spread(eco2, {"res://t/econ.tres": _economy(0.3), "res://t/buff.tres": buff}, rep2)
 	t.check(rep2.ok(), "讨价 ×0.5 也不让局内贵重品倒挂（买价不吃折扣）")
 	t.eq(rep2.warnings.filter(func(e: Dictionary) -> bool: return String(e.get("message", "")).contains("有限供给")).size(), 1, "局内贵重品 110 → 100 记一条有限供给待验")
+
+
+static func _bag_pool(bag: ItemDef) -> BagPool:
+	var pool := BagPool.new()
+	var e := BagPoolEntry.new()
+	e.bag = bag.id
+	e.weight = 1.0
+	pool.entries = [e]
+	return pool
+
+
+static func run_slot_counterexamples(t: TestCase) -> void:
+	t.begin("P05-3b 价差 · 第二轮（Codex 168a7dc8f）：只在独立货位才出现的等价 / 倒挂 —— 基地散货摊包位、局内包位、地图写死的货架；不比这些货位时漏掉，比了拦下")
+	# 基地散货摊包位：包只从包位上架（普通候选排除包），回收比 1.0 → 等价
+	var bag := _def("t_bag_100", 100, [&"bag"])
+	bag.is_bag = true
+	var w := _world([bag])
+	w.market.slots_per_level = [4, 6, 8]
+	w.market.rarity_cap_per_level = [5, 5, 5]
+	w.market.bag_slot_from_level = 3
+	w.sell_ratio = 1.0
+	var miss := SpreadCheck.run(w)
+	t.check(bool(miss["ok"]) and _row(miss, "t_bag_100", SpreadCheck.BUY_LOOSE, SpreadCheck.SELL_BASE).is_empty(), "（对照）不比包位：这只包根本没进表，判不出")
+	w.bag_pool = _bag_pool(bag)
+	var hit := SpreadCheck.run(w)
+	var r := _row(hit, "t_bag_100", SpreadCheck.BUY_LOOSE + "·" + SpreadCheck.BUY_BAG, SpreadCheck.SELL_BASE)
+	t.eq([r.get("B", -1), r.get("S", -1), r.get("grade", "")], [100, 100, SpreadCheck.EVEN], "比了包位：散货摊包位 100 → 基地 100 等价")
+	t.check(not bool(hit["ok"]), "导入报错")
+	w.market.bag_slot_from_level = 4
+	t.check(bool(SpreadCheck.run(w)["ok"]), "集市级数到不了包位那一级：不上架、不报")
+	# 局内包位：店价倍率 0.4 买包、基地 0.5 收 → 倒挂；包不在普通候选里
+	var w2 := _world([bag])
+	var econ := _economy(0.3)
+	econ.shop_price_mult = 0.4
+	econ.shop_bag_slot_chance = 1.0
+	w2.economies = [econ]
+	t.check(bool(SpreadCheck.run(w2)["ok"]), "（对照）不比包位：判不出")
+	w2.bag_pool = _bag_pool(bag)
+	var hit2 := SpreadCheck.run(w2)
+	var r2 := _row(hit2, "t_bag_100", SpreadCheck.BUY_RUN + "·" + SpreadCheck.BUY_BAG, SpreadCheck.SELL_BASE)
+	t.eq([r2.get("B", -1), r2.get("S", -1), r2.get("grade", "")], [40, 50, SpreadCheck.INVERT], "比了包位：局内包位 40 → 基地 50 倒挂")
+	t.check(not bool(hit2["ok"]), "导入报错")
+	econ.shop_bag_slot_chance = 0.0
+	t.check(_row(SpreadCheck.run(w2), "t_bag_100", SpreadCheck.BUY_RUN + "·" + SpreadCheck.BUY_BAG, SpreadCheck.SELL_BASE).is_empty(), "这套规则不开包位：不比")
+	# 地图写死的货架：珍宝在局内候选里被排除，只有货架上有；手续费 1.0 → 面值买、面值收 = 等价
+	var gem := _def("t_gem_shelf", 100, [&"valuable", &"treasure"], false, 3)
+	var w3 := _world([gem])
+	w3.market.loose_bypass_tags = []
+	w3.market.loose_extra_tags = []
+	var e3 := _economy(0.3)
+	e3.shop_exclude_tags = [&"treasure"]
+	e3.bullion_premium = 1.0
+	w3.economies = [e3]
+	t.check(bool(SpreadCheck.run(w3)["ok"]), "（对照）不比货架：判不出")
+	w3.shelves = [{"where": "t_map#7", "ids": ["t_gem_shelf"]}]
+	var hit3 := SpreadCheck.run(w3)
+	var r3 := _row(hit3, "t_gem_shelf", SpreadCheck.BUY_RUN + "·" + SpreadCheck.BUY_SHELF, SpreadCheck.SELL_BASE)
+	t.eq([r3.get("B", -1), r3.get("S", -1), r3.get("grade", "")], [100, 100, SpreadCheck.EVEN], "比了货架：t_map#7 的货架 100 → 基地 100 等价")
+	t.check(not bool(hit3["ok"]), "导入报错")
+	t.check(String(r3.get("supply", "")).contains("t_map#7"), "供给写明是哪张地图哪个节点")
+	e3.bullion_premium = 1.12
+	t.check(bool(SpreadCheck.run(w3)["ok"]), "手续费 1.12：112 → 100 通过")
+	# 导入层：本批产物里的包池会被拿来比（没有就用标准包池）；等价报错、不产出
+	var w4 := _world([bag])
+	w4.market.slots_per_level = [4, 6, 8]
+	w4.market.rarity_cap_per_level = [5, 5, 5]
+	w4.market.bag_slot_from_level = 3
+	var eco := EconomyCheck.Inputs.new()
+	eco.items = w4.items
+	eco.market = w4.market
+	eco.stalls = w4.stalls
+	eco.sell_ratio = 1.0
+	eco.rho = 0.9
+	var econ4 := _economy(0.3)
+	econ4.shop_exclude_tags = [&"bag"]
+	var rep0 := ImportReport.new()
+	ContentImporter._validate_spread(eco, {"res://t/econ.tres": econ4}, rep0)
+	t.check(rep0.ok(), "（对照）本批没有这只包的包池：标准包池里没它，导入不报")
+	var pool := _bag_pool(bag)
+	pool.id = w4.market.bag_pool
+	var rep := ImportReport.new()
+	ContentImporter._validate_spread(eco, {"res://t/econ.tres": econ4, "res://t/pool.tres": pool}, rep)
+	var errs := rep.errors.filter(func(e: Dictionary) -> bool: return String(e.get("path", "")) == "spread" and String(e.get("message", "")).contains("t_bag_100"))
+	t.check(not rep.ok(), "本批包池里有它：导入报错不产出")
+	var msgs := errs.map(func(e: Dictionary) -> String: return String(e["message"]))
+	t.eq(msgs.filter(func(m: String) -> bool: return m.begins_with("等价") and m.contains("散货摊·包位")).size(), 1, "报了这只包在散货摊包位等价")
+	t.eq(msgs.filter(func(m: String) -> bool: return m.begins_with("倒挂") and m.contains("局内商店·包位")).size(), 1, "同一个包池也进局内包位：店价 0.9 买、基地 1.0 收，倒挂一并报")
+
+
+static func run_quantity_bound(t: TestCase) -> void:
+	t.begin("P05-3b 价差 · 第二轮：只在某个数量才超标的 —— 单价 1、卖比 0.95：10 件 9/10 通过，11 件 10/11 超标；上界那一行（10^6 件）兜住任何合法数量；等价 / 倒挂在 1 件就判出")
+	var m := _def("t_stack_1", 1, [&"material"], true)
+	var w := _world([m])
+	w.sell_ratio = 0.95
+	var got := SpreadCheck.run(w)
+	var ten := _row(got, "t_stack_1", SpreadCheck.BUY_FIXED, SpreadCheck.SELL_BASE, 10)
+	var eleven := _row(got, "t_stack_1", SpreadCheck.BUY_FIXED, SpreadCheck.SELL_BASE, 11)
+	var bound := _row(got, "t_stack_1", SpreadCheck.BUY_FIXED, SpreadCheck.SELL_BASE, SpreadCheck.STACK_BOUND)
+	t.eq([ten.get("S", -1), ten.get("grade", "")], [9, SpreadCheck.PASS], "10 件：到手 9，90% 通过")
+	t.eq([eleven.get("S", -1), eleven.get("grade", "")], [10, SpreadCheck.OVER], "11 件：到手 10，90.9% 超标")
+	t.eq(bound.get("grade", ""), SpreadCheck.OVER, "上界：%.4f 超标" % float(bound.get("ratio", 0.0)))
+	t.check(absf(float(bound.get("ratio", 0.0)) - 0.95) < 0.000002, "上界那一行逼近 V·r/p = 0.95")
+	t.check((got["over"] as Array).size() >= 2, "可重复超标报出（11 件与上界）")
+	# 任何数量都不超标的：卖比 0.9 —— 上界正好 0.9，整数比取等通过
+	w.sell_ratio = 0.9
+	var ok := SpreadCheck.run(w)
+	t.eq((ok["over"] as Array).size(), 0, "卖比 0.9：所有数量（含上界）都不超")
+	# 等价 / 倒挂不会只藏在某个数量：V·r ≥ p 时 1 件就判
+	for ratio in [1.0, 1.3]:
+		w.sell_ratio = ratio
+		var e := SpreadCheck.run(w)
+		var one := _row(e, "t_stack_1", SpreadCheck.BUY_FIXED, SpreadCheck.SELL_BASE, 1)
+		t.check(SpreadCheck.ERRORS.has(String(one.get("grade", ""))), "卖比 %.1f：1 件那一行就是 %s" % [ratio, one.get("grade", "")])
+
+
+static func run_bullion_real_shop(t: TestCase) -> void:
+	t.begin("P05-3b 价差 · 第二轮：金银手续费 1.12 —— 真局内商店的标价 = 实扣 = ceil(面值 × 1.12)，讨价不打折；局内回收 = floor(标价 × 卖比)；基地面值收；回收率 ≤ 90%")
+	var db := ItemDatabase.new()
+	db.load_dir()
+	var base: EconomyRules = load(ContentPaths.asset_file("economy_rules", "standard"))
+	t.eq(base.bullion_premium, 1.12, "正式规则：bullion_premium 1.12")
+	var seen := 0
+	for s_ in 40:
+		var r := base.duplicate() as EconomyRules
+		r.bullion_slot_chance = 1.0
+		r.shop_bag_slot_chance = 0.0
+		r.shop_purse_base = 100000
+		var n := MapNode.new()
+		n.id = 1
+		n.type = &"shop"
+		n.content_seed = 100 + s_
+		var wallet := Wallet.new(100000)
+		var s := ShopSession.new(n, r, db, wallet, 0.5 * (s_ % 3), 0.9)
+		s.home_board = GridInventory.new(Vector2i(10, 10), 1, false)
+		s.home_ground = ItemStash.new(4, 0)
+		var gold: ItemInstance = null
+		for v in s.board.items():
+			if (v as ItemInstance).def.is_bullion():
+				gold = v
+		if gold == null:
+			continue
+		seen += 1
+		var face := ItemValue.of(gold.def)
+		var want := ceili(face * 1.12 - 0.000001)
+		t.eq(s.tag_price(gold), want, "%s 面值 %d：标价 %d（讨价 0.9 不打折）" % [gold.def.id, face, want])
+		var before := wallet.balance
+		s.board.remove(gold.uid)
+		s.home_board.try_add(gold, true)
+		s.sync()
+		t.check(s.deal(), "%s：买下" % gold.def.id)
+		t.eq(before - wallet.balance, want, "%s：实扣 = 标价" % gold.def.id)
+		t.eq(s.sell_price_of(gold.def, gold), floori(want * r.shop_sell_ratio), "%s：局内回收 floor(%d × %.1f)" % [gold.def.id, want, r.shop_sell_ratio])
+		t.eq(MetaState.sell_price_of(gold), face, "%s：基地面值回收 %d" % [gold.def.id, face])
+		t.eq(SpreadCheck.grade(want, face, 0.9), SpreadCheck.PASS, "%s：%d → %d 通过" % [gold.def.id, want, face])
+		if seen >= 6:
+			break
+	t.check(seen >= 3, "抽到 %d 家带金银的店" % seen)

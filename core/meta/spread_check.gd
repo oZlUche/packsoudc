@@ -6,7 +6,9 @@
 ##   有限供给（散货摊、局内商店）超过上限：列出库存、补货和换货代价，不判通过（待验）
 ## 价钱全用游戏里真用的函数：集市 [method Market.price_of]、基地回收 [method MetaState.sell_price_of]、局内商店 [method ShopSession.price_for] / [method ShopSession.sell_price_for]。
 ## 局内商店的买价按能同时叠上的最大折扣算（所有带 [ShopPriceMult] 的局外 buff 连乘，只取 < 1 的）。可叠的东西多了自动纳入，不维护 id 名单。
-## 不覆盖（报告照写）：地图写死的局内货架（同一价目公式，货单在地图里）、随身技能（不是物品）、局内商店回购自己卖掉的那件（原价撤销，另有测试）
+## 第二轮（Codex 168a7dc8f）：补基地散货摊包位（[method Market._draw_bag]，按满级稀有度上限）、局内包位（[method ShopSession._roll_bag]，包池全部）、
+## 地图写死的货架（data/maps/*.json 节点内容的 shop_stock，每套局内规则各算一遍）；可堆叠的除 1、2、3、10、11 件外再比一行「上界」（见 [constant STACK_BOUND]）。
+## 不覆盖（报告照写）：随身技能（不是物品）、局内商店回购自己卖掉的那件（原价撤销，另有测试）
 class_name SpreadCheck
 extends RefCounted
 
@@ -20,10 +22,16 @@ const ERRORS: Array[String] = [EVEN, INVERT, NON_POSITIVE]
 const BUY_FIXED := "固定摊"
 const BUY_LOOSE := "散货摊"
 const BUY_RUN := "局内商店"
+const BUY_BAG := "包位"
+const BUY_SHELF := "货架"
 const SELL_BASE := "基地出售"
 const SELL_RUN := "局内商人"
 
-const STACK_NS: Array[int] = [1, 2, 3, 10]     # 可堆叠的按这几个数量各比一次（整批与拆批取整）
+## 可堆叠的按这几个数量各比一次（整批与拆批取整）；最后一个是数学上界那一行：
+## 一摞 n 件卖 floor(n·V·r)、买 n·p（p 整数单价），比值 ≤ V·r/p 且 n 越大越逼近；取 n = 10^6 时与上界相差不到 10^-6/p，所以超标在任何合法数量出现都会在这一行出现。
+## 等价 / 倒挂不会只在某个数量出现：V·r ≥ p 时 floor(V·r) ≥ p（p 是整数），n = 1 那一行就判出来
+const STACK_BOUND := 1000000
+const STACK_NS: Array[int] = [1, 2, 3, 10, 11, STACK_BOUND]
 
 
 class Inputs:
@@ -34,6 +42,8 @@ class Inputs:
 	var economies: Array = []     # EconomyRules
 	var shop_mult: float = 1.0     # 局内商店能叠到的最低买价倍数
 	var rho: float = 0.9
+	var bag_pool: BagPool = null     # 基地散货摊包位、局内包位抽的包池；null = 不比包位
+	var shelves: Array = []     # 地图写死的货架：{"where": 地图#节点, "ids": [道具 id]}
 
 
 static func from_disk(items: ItemDatabase) -> Inputs:
@@ -45,7 +55,30 @@ static func from_disk(items: ItemDatabase) -> Inputs:
 	inp.economies = load_economies()
 	inp.shop_mult = best_shop_mult(RunBuffs.load_all().values())
 	inp.rho = EconomyCheck.target_of(StandardCraft.rules())
+	inp.bag_pool = BagPool.standard()
+	inp.shelves = load_shelves()
 	return inp
+
+
+## 地图文件里写死的货架（节点内容 shop_stock）
+static func load_shelves(dir_path: String = "res://data/maps") -> Array:
+	var out: Array = []
+	var files := Array(DirAccess.get_files_at(dir_path))
+	files.sort()
+	for f in files:
+		if not String(f).ends_with(".json"):
+			continue
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(dir_path.path_join(f)))
+		if not (parsed is Dictionary):
+			continue
+		for n in (parsed as Dictionary).get("nodes", []):
+			if not (n is Dictionary):
+				continue
+			var content: Variant = (n as Dictionary).get("content", {})
+			if content is Dictionary and (content as Dictionary).has(ShopSession.FIXED_KEY):
+				var nid: Variant = (n as Dictionary).get("id", "?")
+				out.append({"where": "%s#%s" % [String(f).get_basename(), str(int(nid)) if (nid is float or nid is int) else str(nid)], "ids": (content as Dictionary)[ShopSession.FIXED_KEY]})
+	return out
 
 
 static func load_economies(dir_path: String = "res://data/economy_rules") -> Array:
@@ -110,12 +143,13 @@ static func run(inp: Inputs) -> Dictionary:
 		var c := String(buys[k]["channel"])
 		channels[c] = int(channels.get(c, 0)) + 1
 	return {"ok": errors.is_empty(), "errors": errors, "over": over, "limited": limited, "rows": rows, "channels": channels,
-		"uncovered": ["地图写死的局内货架（shop_stock，同一价目公式，货单在地图里）", "随身技能（不是物品）", "局内商店回购自己卖掉的那件（原价撤销，见 test_p05_spread）"]}
+		"uncovered": ["随身技能（不是物品）", "局内商店回购自己卖掉的那件（原价撤销，见 test_p05_spread）"]}
 
 
 ## 一行说明（导入报错、工具、测试共用）
 static func describe(r: Dictionary) -> String:
-	return "%s：%s ×%d 实付 %d → %s 到手 %d（%s，%.3f；%s）" % [r["grade"], r["id"], int(r["n"]), int(r["B"]), r["sell"], int(r["S"]), r["buy"], float(r["ratio"]), r["supply"]]
+	var n := "上界" if int(r["n"]) == STACK_BOUND else "×%d" % int(r["n"])
+	return "%s：%s %s 实付 %d → %s 到手 %d（%s，%.3f；%s）" % [r["grade"], r["id"], n, int(r["B"]), r["sell"], int(r["S"]), r["buy"], float(r["ratio"]), r["supply"]]
 
 
 ## 买得到的：渠道 + id → {def, channel, price（单件实付）, repeatable, supply}
@@ -145,6 +179,25 @@ static func _buys(inp: Inputs) -> Dictionary:
 			var d := inp.items.get_def(StringName(String(id)))
 			out["%s/%s/%s" % [BUY_RUN, er.id, id]] = {"def": d, "channel": "%s·%s" % [BUY_RUN, er.id], "price": ShopSession.price_for(d, er, inp.shop_mult),
 				"repeatable": false, "supply": "局内每家店 %d 件（另有包、金银各一格），换货 %d 金币，买价按最大折扣 ×%.3f" % [er.shop_stock, er.shop_refresh_price, inp.shop_mult]}
+		if inp.bag_pool != null and er.shop_bag_slot_chance > 0.0:
+			for be in inp.bag_pool.candidates(inp.items):
+				var bd := inp.items.get_def((be as BagPoolEntry).bag)
+				if bd != null:
+					out["%s/%s/%s/%s" % [BUY_RUN, BUY_BAG, er.id, bd.id]] = {"def": bd, "channel": "%s·%s·%s" % [BUY_RUN, BUY_BAG, er.id],
+						"price": ShopSession.price_for(bd, er, inp.shop_mult), "repeatable": false,
+						"supply": "局内每家店开张时 %.0f%% 概率一个包位，不随换货重抽" % (er.shop_bag_slot_chance * 100.0)}
+		for sh in inp.shelves:
+			for raw in (sh as Dictionary).get("ids", []):
+				var fd := inp.items.get_def(StringName(String(raw)))
+				if fd != null:
+					out["%s/%s/%s/%s/%s" % [BUY_RUN, BUY_SHELF, sh["where"], er.id, fd.id]] = {"def": fd, "channel": "%s·%s %s·%s" % [BUY_RUN, BUY_SHELF, sh["where"], er.id],
+						"price": ShopSession.price_for(fd, er, inp.shop_mult), "repeatable": false, "supply": "地图 %s 写死的货架，开张摆一次、不刷新" % sh["where"]}
+	if inp.bag_pool != null and inp.market.bag_slot_from_level > 0 and lv >= inp.market.bag_slot_from_level:
+		for be in inp.bag_pool.candidates(inp.items, inp.market.rarity_cap_at(lv)):
+			var bd := inp.items.get_def((be as BagPoolEntry).bag)
+			if bd != null:
+				out["%s/%s/%s" % [BUY_LOOSE, BUY_BAG, bd.id]] = {"def": bd, "channel": "%s·%s" % [BUY_LOOSE, BUY_BAG], "price": Market.price_of(inp.market, bd),
+					"repeatable": false, "supply": "散货摊 %d 级起最后一格是空包，每批一个，换货同散货摊" % inp.market.bag_slot_from_level}
 	return out
 
 
