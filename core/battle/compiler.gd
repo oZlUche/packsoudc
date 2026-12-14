@@ -204,6 +204,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 		if not item.loaded.is_empty():
 			set_.ensure(BattleStats.LOAD_STEPS).base = item.loaded.size() * StatMath.ONE     # 175：一轮几下，[CycleCadence] 读它
 		spec.add(item)
+	resolve_calls(board, spec)     # P04-4
 
 	# --- 7. 按件（105 3.2）---
 	_apply_scoped(spec, board, inp)
@@ -710,3 +711,31 @@ static func _lit_neighbors(
 		found.append(other)
 	found.sort()
 	return found
+
+
+## P04-4（Q66/67，测试配置）：规则里带 [CallItem] 的件，调用占着它原点左边一格的那件参战物（不是它自己）。
+## 被调用的那件停掉自主（[member CompiledItem.stopped]）。一件只调一件；左边没有参战物就不配，出手时记「没有被调用物」
+static func resolve_calls(board: GridInventory, spec: CombatantSpec) -> void:
+	for raw in spec.items:
+		var item := raw as CompiledItem
+		if not _has_call(item.rules):
+			continue
+		var inst := board.get_item(item.source_uid)
+		if inst == null:
+			continue
+		var left := board.cell_uid(inst.origin + Vector2i(-1, 0))
+		var target := spec.item_of(left) if left != GridInventory.EMPTY_UID and left != item.source_uid else null
+		if target == null:
+			continue
+		item.calls = left
+		target.stopped = true
+
+
+static func _has_call(rules: Array[AbilityRule]) -> bool:
+	for rule in rules:
+		if rule == null:
+			continue
+		for e in rule.effects:
+			if e is CallItem:
+				return true
+	return false

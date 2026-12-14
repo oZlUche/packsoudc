@@ -1991,6 +1991,7 @@ const TEXT := {
 	"fx.deal_pct": {"zh": "造成 %s的%s伤害", "en": "deal %s as %s damage"},     # amount incl. a percent part, type name
 	"fx.per_target_stack": {"zh": "对手每层%s%s", "en": "for each %s stack on the opponent, %s"},
 	"fx.per_stack": {"zh": "每层%s", "en": "for each stack, %s"},
+	"fx.call_item": {"zh": "出手后调用左边紧挨着的道具一次（它忽略自己的冷却，消耗照付）", "en": "after acting, calls the item directly to its left once (it ignores its own cooldown but still pays its costs)"},
 	"fx.fire_enchant": {"zh": "出手时附带火焰伤害：武器伤害的 %d%%，至少 %.0f 点", "en": "each hit adds Fire damage: %d%% of the weapon's damage, at least %.0f"},
 	"fx.fire_loaded": {"zh": "按顺时针轮流读装载的晶石，打出它的伤害类型、施加它的元素；没装晶石时造成%s伤害", "en": "fire the socketed Crystals in turn, clockwise, each dealing its own damage type and applying its element; with no Crystal, deal %s damage"},
 	"fx.guard_unknown": {"zh": "锁定 ?", "en": "lock ?"},
