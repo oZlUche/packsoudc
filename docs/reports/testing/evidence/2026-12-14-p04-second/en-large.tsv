@@ -1,0 +1,36 @@
+lang	size	kind	route	i	ok	ms	start	end	reason	detail
+en	large	scene		0	1	0.0				棋盘 42 格，包 ["war_pack", "war_pack", "war_pack", "hunting_bag"] 共 42 格，占用 42 格（100%），东西 16 件；拖的是 barbarian_scimitar（4 格）
+en	large	hover		16	1	0.0				悬停 16 件，悬浮窗当场出来、说的是这一件 16 次，3 帧后还开着 13 次，战斗模拟 0 场
+en	large	drag		1	1	56.9				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 45.3 最慢 56.9 ms
+en	large	drag		2	1	50.5				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 44.3 最慢 50.5 ms
+en	large	drag		3	1	58.3				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 46.5 最慢 58.3 ms
+en	large	drag		4	1	47.4				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 43.9 最慢 47.4 ms
+en	large	drag		5	1	48.9				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 43.8 最慢 48.9 ms
+en	large	drag		6	1	49.2				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 43.8 最慢 49.2 ms
+en	large	drag		7	1	47.4				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 42.7 最慢 47.4 ms
+en	large	drag		8	1	68.5				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 46.3 最慢 68.5 ms
+en	large	drag		9	1	56.6				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 45.8 最慢 56.6 ms
+en	large	drag		10	1	54.5				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 45.2 最慢 54.5 ms
+en	large	frames		430	1	43.8				大背包：拖动前空转 60 帧 中位 41.7 最慢 77.2；拖动中 430 帧 中位 43.8 最慢 68.5；拖动后空转 60 帧 中位 42.1 最慢 54.4（ms，软件渲染）；拖动时战斗模拟 0 场
+en	large	sample	quick	1	1	1032.4	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 17 收进仓库 16 件 带进包 0 件 · 分段 结算→基地 240, 基地→出发页 554, 出发页→地图可操作 238
+en	large	sample	regular	1	1	2861.8	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 18 收进仓库 0 件 带进包 8 件 · 分段 结算→基地 234, 基地→出发页 447, 出发页→地图可操作 2181
+en	large	sample	quick	2	1	886.0	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 19 收进仓库 9 件 带进包 0 件 · 分段 结算→基地 196, 基地→出发页 414, 出发页→地图可操作 276
+en	large	sample	regular	2	1	2746.1	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 20 收进仓库 0 件 带进包 5 件 · 分段 结算→基地 223, 基地→出发页 429, 出发页→地图可操作 2094
+en	large	sample	quick	3	1	961.7	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 21 收进仓库 6 件 带进包 0 件 · 分段 结算→基地 203, 基地→出发页 424, 出发页→地图可操作 335
+en	large	sample	regular	3	1	3109.0	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 22 收进仓库 0 件 带进包 10 件 · 分段 结算→基地 212, 基地→出发页 441, 出发页→地图可操作 2456
+en	large	sample	quick	4	1	906.0	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 23 收进仓库 11 件 带进包 0 件 · 分段 结算→基地 202, 基地→出发页 434, 出发页→地图可操作 270
+en	large	sample	regular	4	1	2882.1	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 24 收进仓库 0 件 带进包 5 件 · 分段 结算→基地 225, 基地→出发页 377, 出发页→地图可操作 2280
+en	large	sample	quick	5	1	1447.4	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 25 收进仓库 14 件 带进包 0 件 · 分段 结算→基地 214, 基地→出发页 568, 出发页→地图可操作 666
+en	large	sample	regular	5	1	4573.3	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 26 收进仓库 0 件 带进包 5 件 · 分段 结算→基地 212, 基地→出发页 414, 出发页→地图可操作 3946
+en	large	sample	quick	6	1	925.0	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 27 收进仓库 5 件 带进包 0 件 · 分段 结算→基地 203, 基地→出发页 492, 出发页→地图可操作 230
+en	large	sample	regular	6	1	4335.1	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 28 收进仓库 0 件 带进包 9 件 · 分段 结算→基地 303, 基地→出发页 433, 出发页→地图可操作 3599
+en	large	sample	quick	7	1	1806.8	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 29 收进仓库 14 件 带进包 0 件 · 分段 结算→基地 209, 基地→出发页 508, 出发页→地图可操作 1090
+en	large	sample	regular	7	1	4744.8	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 30 收进仓库 0 件 带进包 11 件 · 分段 结算→基地 225, 基地→出发页 555, 出发页→地图可操作 3964
+en	large	sample	quick	8	1	1021.6	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 31 收进仓库 12 件 带进包 0 件 · 分段 结算→基地 211, 基地→出发页 434, 出发页→地图可操作 376
+en	large	sample	regular	8	1	5896.8	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 32 收进仓库 2 件 带进包 6 件 · 分段 结算→基地 204, 基地→出发页 412, 出发页→地图可操作 5282
+en	large	sample	quick	9	1	1224.6	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 33 收进仓库 5 件 带进包 0 件 · 分段 结算→基地 200, 基地→出发页 440, 出发页→地图可操作 585
+en	large	sample	regular	9	1	4565.5	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 34 收进仓库 0 件 带进包 9 件 · 分段 结算→基地 215, 基地→出发页 427, 出发页→地图可操作 3923
+en	large	sample	quick	10	1	943.5	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 35 收进仓库 0 件 带进包 0 件 · 分段 结算→基地 219, 基地→出发页 419, 出发页→地图可操作 306
+en	large	sample	regular	10	1	3802.0	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 36 收进仓库 0 件 带进包 4 件 · 分段 结算→基地 224, 基地→出发页 414, 出发页→地图可操作 3164
+en	large	summary	quick	10	1	991.6				快速重开：有效 10 / 试 10；中位 992 ms，最慢 1807 ms，最快 886 ms；规划目标中位 ≤ 20 秒：达标；淡入转场 开
+en	large	summary	regular	10	1	4068.6				常规准备：有效 10 / 试 10；中位 4069 ms，最慢 5897 ms，最快 2746 ms；规划目标中位 ≤ 90 秒：达标；淡入转场 开
