@@ -1455,9 +1455,41 @@ static func validate_economy(ctx: Context, report: ImportReport, built: Dictiona
 		report.error("economy", "无限供给的无风险闭环%s（回收 %.3f）—— %s；建议先调：%s" % [g, float(fixed["max"]), top.get("text", ""), top.get("hint", "")])
 	elif g == EconomyCheck.OVER:
 		report.warn("economy", "无风险闭环超标（回收 %.3f > %.2f），要调或写专项说明 —— %s" % [float(fixed["max"]), inp.rho, top.get("text", "")])
+	_validate_spread(inp, built, report)
 	var loose: Dictionary = got["loose"]
 	if not loose.is_empty() and float(loose["max"]) > inp.rho + EconomyCheck.EPS:
 		report.warn("economy", "散货摊（有限供给）闭环%s（回收 %.3f）—— %s" % [String(loose["grade"]), float(loose["max"]), (loose["loop"] as Dictionary).get("text", "")])
+
+
+## P05-3b 全局买卖价差（[SpreadCheck]）：能买又能直接卖的逐项查。非正买价 / 等价 / 倒挂报错（整批不产出）；可重复的超过上限警告（B10 不过）；有限供给超过上限汇总成一条警告（待验）
+static func _validate_spread(eco: EconomyCheck.Inputs, built: Dictionary, report: ImportReport) -> void:
+	var inp := SpreadCheck.Inputs.new()
+	inp.items = eco.items
+	inp.market = eco.market
+	inp.stalls = eco.stalls
+	inp.sell_ratio = eco.sell_ratio
+	inp.rho = eco.rho
+	var buffs: Array = []
+	for path in built:
+		var res: Resource = built[path]
+		if res is EconomyRules:
+			inp.economies.append(res)
+		elif res is RunBuffDef:
+			buffs.append(res)
+	if inp.economies.is_empty():
+		inp.economies = SpreadCheck.load_economies()
+	inp.shop_mult = SpreadCheck.best_shop_mult(buffs if not buffs.is_empty() else RunBuffs.load_all().values())
+	var got := SpreadCheck.run(inp)
+	for r in got["errors"]:
+		report.error("spread", SpreadCheck.describe(r))
+	for r in got["over"]:
+		report.warn("spread", "可重复转卖" + SpreadCheck.describe(r))
+	var limited: Array = got["limited"]
+	if not limited.is_empty():
+		var ids := {}
+		for r in limited:
+			ids[String(r["id"])] = true
+		report.warn("spread", "有限供给转卖超过 %.2f（%d 行，%d 种：%s），待验库存与刷新代价；例：%s" % [inp.rho, limited.size(), ids.size(), ", ".join(ids.keys().slice(0, 8)), SpreadCheck.describe(limited[0])])
 
 
 ## 305（作者 2026-11-11 17:13「格挡值我要整数，不能用乘法，考虑改成加法」）：格挡只许加减、只许整数 ——

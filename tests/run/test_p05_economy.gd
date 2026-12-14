@@ -97,6 +97,75 @@ static func run_same_price(t: TestCase) -> void:
 			t.check(String(k) != "bought" and String(k) != "recover_cap", "成品状态里没有来源价格 / 回收额度（%s）" % k)
 
 
+static func run_mixed_sources(t: TestCase) -> void:
+	t.begin("P05-3b · 同物同价（#1320）：撤离真带回的料和集市买的料混在一份档里，存档读档后卖价、炼化、制作报价、成品卖价都和全买的那份一样")
+	var items := _items()
+	var rules := Market.load_rules()
+	var rec := _recipe("forge_flame_composite_bow")
+	var metas := {}
+	for k in ["mixed", "bought"]:
+		var m := _unlocked()
+		m.dust = 1000
+		m.funds = 10000
+		var buy_ids: Array[StringName] = [&"fire_gland", &"fire_gland", &"blood_tusk", &"blood_tusk"]
+		if k == "mixed":     # 一半真撤离带回：走 absorb（结算）→ store_all（收进仓库）
+			var res := RunResult.new()
+			res.outcome = &"extracted"
+			res.run_id = "p05_mixed"
+			for id in [&"fire_gland", &"blood_tusk"]:
+				res.carried.append(ItemInstance.create(items.get_def(id)))
+			m.absorb(res)
+			m.store_all()
+			buy_ids = [&"fire_gland", &"blood_tusk"]
+		for id in buy_ids:
+			for st in Market.stalls():
+				if st.fixed and Market.catalogue(rules, items, st, Market.level(m)).has(id):
+					Market.buy_listed(m, rules, items, st, id)
+					break
+		var back := MetaSave.from_text(MetaSave.to_text(m), items, GameFlow.load_meta_rules(), [])
+		t.not_null(back, "%s：存档读档" % k)
+		if back == null:
+			return
+		back.facility_levels = m.facility_levels.duplicate()     # 设施等级不进存档（由科技推出），测试档直接给满
+		metas[k] = back
+	var a: MetaState = metas["mixed"]
+	var b: MetaState = metas["bought"]
+	for id in [&"fire_gland", &"blood_tusk"]:
+		var la := a.warehouse.items().filter(func(i: ItemInstance) -> bool: return i.def.id == id)
+		var lb := b.warehouse.items().filter(func(i: ItemInstance) -> bool: return i.def.id == id)
+		t.eq([la.size(), lb.size()], [2, 2], "%s：两份档里各 2 件" % id)
+		if la.size() < 2 or lb.size() < 2:
+			return
+		for x in la + lb:
+			t.eq(MetaState.sell_price_of(x), MetaState.sell_price_of(lb[0]), "%s uid %d：卖价一样" % [id, (x as ItemInstance).uid])
+			t.eq(Alchemy.dust_of_one(x, Alchemy.loss(a), items), Alchemy.dust_of_one(lb[0], Alchemy.loss(b), items), "%s uid %d：炼化一样" % [id, (x as ItemInstance).uid])
+			t.eq(_bare_state(x), _bare_state(lb[0]), "%s uid %d：读档后实例状态一样（没有来源记号）" % [id, (x as ItemInstance).uid])
+	var dust := {"slot:0": 1}     # 宝石格尘补（焰纹复合弓不在标准制作清单，走铁匠铺原路）
+	t.eq([Smithy.can_forge(a, rec, items, dust), Smithy.can_forge(b, rec, items, dust)], ["", ""], "两份档都能造（宝石格尘补，其余用仓库里的料）")
+	var fa := a.funds
+	var fb := b.funds
+	var da := a.dust
+	var db := b.dust
+	var ia := Smithy.forge(a, rec, items, dust)
+	var ib := Smithy.forge(b, rec, items, dust)
+	t.check(ia != null and ib != null, "两份档都造出焰纹复合弓")
+	if ia == null or ib == null:
+		return
+	t.eq(da - a.dust, db - b.dust, "扣的尘一样（%d）" % (db - b.dust))
+	for id in [&"fire_gland", &"blood_tusk"]:
+		t.eq([a.warehouse.items().filter(func(i: ItemInstance) -> bool: return i.def.id == id).size(), b.warehouse.items().filter(func(i: ItemInstance) -> bool: return i.def.id == id).size()], [0, 0], "%s：两份档的真料都用掉了（带回的和买的不分）" % id)
+	t.eq(fa - a.funds, fb - b.funds, "扣的钱一样")
+	t.eq(MetaState.sell_price_of(ia), MetaState.sell_price_of(ib), "成品卖价一样（%d）" % MetaState.sell_price_of(ib))
+	t.eq(Alchemy.dust_of_one(ia, Alchemy.loss(a), items), Alchemy.dust_of_one(ib, Alchemy.loss(b), items), "成品炼化一样")
+
+
+## 比较实例状态时去掉词条随机结果（同一配方两次掷骰本来就不同），只看有没有多出来源 / 价格类字段
+static func _bare_state(inst: ItemInstance) -> Array:
+	var keys: Array = inst.state.keys().filter(func(k: Variant) -> bool: return String(k) != "affix")
+	keys.sort()
+	return keys
+
+
 static func run_replay(t: TestCase) -> void:
 	t.begin("P05-3b · 重放：最高的几条无限供给闭环，每条路线用真实的集市、铁匠铺、炼化、出售在同一份档里连走两遍，资金和尘的变化与校验器算的一致，库存回到起点")
 	var items := _items()
@@ -178,6 +247,98 @@ static func _play(m: MetaState, items: ItemDatabase, r: Dictionary) -> String:
 	return ""
 
 
+static func run_chain(t: TestCase) -> void:
+	t.begin("P05-3b · 同一份档链式重放（#1320）：尘从 0 起；买 4 把角弓批量炼成尘，其余真料现买，造 3 把焰纹复合弓卖掉，连走两轮；调价前（工钱 300）每轮付 1860 回 1800，调价后（350）付 2010 回 1800；数全按游戏公式现算")
+	var items := _items()
+	var fixed: Dictionary = EconomyCheck.run(_inputs(items))["fixed"]
+	var bow: Dictionary = {}
+	var horn: Dictionary = {}
+	var loops: Array = (fixed["loops"] as Array).duplicate()
+	loops.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["ratio"]) > float(b["ratio"]))
+	for lp in loops:     # 无限供给里最高的那条：造弓卖 + 买角弓炼尘
+		var b: Dictionary = {}
+		var h: Dictionary = {}
+		for r in lp["routes"]:
+			if String(r["id"]) == "flame_composite_bow" and String((r["exit"] as Dictionary)["op"]) == "sell":
+				b = r
+			elif String(r["id"]) == "horn_bow" and String((r["exit"] as Dictionary)["op"]) != "sell":
+				h = r
+		if not b.is_empty() and not h.is_empty():
+			bow = b
+			horn = h
+			break
+	t.check(not bow.is_empty() and not horn.is_empty(), "校验器最高的无限闭环就是这两条路线（造弓卖、买角弓炼尘）")
+	if bow.is_empty() or horn.is_empty():
+		return
+	var rules := Market.load_rules()
+	var horn_op: Dictionary = (horn["ops"] as Array)[0]
+	var horn_stall := Market.stall(StringName(horn_op["stall"]))
+	var rec := _recipe("forge_flame_composite_bow")
+	var dust_per_bow := 0
+	var mats := 0
+	for op in bow["ops"]:
+		if op["op"] == "dust":
+			dust_per_bow += int(op["n"]) * Alchemy.line_cost(rec, String(op["key"]), items, Alchemy.load_rules())
+		elif op["op"] == "buy":
+			mats += Market.price_of(rules, items.get_def(StringName(op["id"])))
+	var horn_price := Market.price_of(rules, items.get_def(&"horn_bow"))
+	var sell := MetaState.sell_price_of(ItemInstance.create(items.get_def(&"flame_composite_bow")), GameFlow.load_meta_rules().sell_ratio)
+	t.eq(dust_per_bow, 150, "每把弓尘补 150")
+	for fee: int in [300, 350]:
+		var r := rec.duplicate() as SmithRecipeDef
+		r.funds = fee
+		var m := _unlocked()
+		m.dust = 0
+		m.funds = 100000
+		var start := Ledger.snapshot(m)
+		var want_spend := 4 * horn_price + 3 * (mats + fee)
+		for round_i in 2:
+			var tag := "工钱 %d 第 %d 轮" % [fee, round_i + 1]
+			var f0 := m.funds
+			var horns: Array = []
+			for i in 4:
+				var h := Market.buy_listed(m, rules, items, horn_stall, &"horn_bow")
+				if h == null:
+					t.check(false, "%s：买不到角弓" % tag)
+					return
+				horns.append(h.uid)
+			var got := Alchemy.dissolve(m, horns, Alchemy.load_rules(), items)
+			t.eq([int(got["count"]), m.dust], [4, 450], "%s：4 把角弓一批炼成 450 尘（尘从 0 起）" % tag)
+			var made: Array = []
+			for k in 3:
+				var dust := {}
+				var last: ItemInstance = null
+				for op in bow["ops"]:
+					if op["op"] == "buy":
+						last = Market.buy_listed(m, rules, items, Market.stall(StringName(op["stall"])), StringName(op["id"]))
+					elif op["op"] == "dust":
+						dust[op["key"]] = int(dust.get(op["key"], 0)) + int(op["n"])
+					elif op["op"] == "craft":
+						var why := Smithy.can_forge(m, r, items, dust)
+						if why != "":
+							t.check(false, "%s：造不了（%s）" % [tag, why])
+							return
+						last = Smithy.forge(m, r, items, dust)
+				if last == null or String(last.def.id) != "flame_composite_bow":
+					t.check(false, "%s：第 %d 把没造出来" % [tag, k + 1])
+					return
+				made.append(last.uid)
+			t.eq(m.dust, 0, "%s：3 把弓正好用完 450 尘，剩 0" % tag)
+			var spent := f0 - m.funds
+			var back := 0
+			for u in made:
+				back += m.sell_item(u)
+			t.eq([spent, back], [want_spend, 3 * sell], "%s：付 %d（角弓 4×%d + 3×(料 %d + 工钱 %d)），回 %d（3×%d）" % [tag, want_spend, horn_price, mats, fee, 3 * sell, sell])
+			t.eq(m.funds - f0, 3 * sell - want_spend, "%s：资金净变化 %+d" % [tag, 3 * sell - want_spend])
+		var end := Ledger.diff(start, Ledger.snapshot(m))
+		t.eq(end["items"], {}, "工钱 %d：两轮后仓库回到起点（没有剩料、没有剩弓）" % fee)
+		t.eq(int(end["dust"]), 0, "工钱 %d：两轮后尘不多不少" % fee)
+	t.eq(4 * horn_price + 3 * (mats + 300), 1860, "调价前每轮付 1860（Codex 预期）")
+	t.eq(4 * horn_price + 3 * (mats + 350), 2010, "调价后每轮付 2010（Codex 预期）")
+	t.eq(3 * sell, 1800, "每轮回 1800")
+	t.eq(rec.funds, 350, "数据里工钱已调到 350")
+
+
 static func run_counterexamples(t: TestCase) -> void:
 	t.begin("P05-3b · 反例：人为改坏参数（卖价 1.05、炼化零折损、集市半价、最高闭环那张配方工钱归零），校验器拦下或升级并给路径")
 	var items := _items()
@@ -194,7 +355,8 @@ static func run_counterexamples(t: TestCase) -> void:
 		inp.loose = false
 		(cases[k] as Callable).call(inp)
 		var got := EconomyCheck.run(inp)
-		t.check(not bool(got["ok"]), "%s：拦下（%.3f %s）" % [k, float(got["max"]), (got["fixed"] as Dictionary)["grade"]])
+		var g := String((got["fixed"] as Dictionary)["grade"])
+		t.check(not bool(got["ok"]) or g != EconomyCheck.OK, "%s：拦下或升级（%.3f %s）" % [k, float(got["max"]), g])
 		t.check(String(got["path"]).contains("→"), "%s：报出路径 %s" % [k, String(got["path"]).left(120)])
 	var base := _inputs(items)
 	base.loose = false

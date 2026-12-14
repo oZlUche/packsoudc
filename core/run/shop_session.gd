@@ -109,8 +109,8 @@ func price_of(def: ItemDef) -> int:
 
 ## 256：不开店也要估价（求饶的天平按局内出售价算道具）—— 和 [method price_of] / [method sell_price_of] 同一套
 static func price_for(def: ItemDef, p_rules: EconomyRules, p_mult: float = 1.0) -> int:
-	if def != null and def.is_bullion():     # 244：面值加手续费，任何倍率都不吃
-		return maxi(1, roundi(float(ItemValue.of(def)) * (p_rules.bullion_premium if p_rules != null else 1.0)))
+	if def != null and (def.is_bullion() or def.is_valuable()):     # 244：面值加手续费，任何倍率都不吃；P05-3b：贵重品（魔晶石等，基地同样面值全收）一样，不然讨价买进、基地卖出就倒挂
+		return maxi(1, ceili(float(ItemValue.of(def)) * (p_rules.bullion_premium if p_rules != null else 1.0) - 0.000001))
 	return maxi(1, roundi(float(ItemValue.of(def)) * (p_rules.shop_price_mult if p_rules != null else 1.0) * p_mult))
 
 
