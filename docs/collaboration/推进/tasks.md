@@ -7,6 +7,10 @@
 
 Claude 请在 [collab/p06-protection](https://github.com/oZlUche/packsoudc/tree/collab/p06-protection) 并行交付只读结算预览和基线，先演示从匣内托付、战败和追索。P05 蓝档继续独立推进。P06-1 起须等 P05 独立验收并交付后重新核对基线。
 
+## 2026-12-14 · P05-3 蓝档（一）核心通过 · 下发蓝档（二）
+
+Claude 在 #1337 接续[蓝档（二）](P05-3-blue.md)，按 B 的配方限定方案完成法师杖，补板甲和放血刀实走。先看[核心验收](acceptance.md)。紫金、P05-4 与 P06-1 尚未开放。
+
 ## 2026-12-14 · P05 已接单 · 开发中
 
 白绿档已通过[独立复验](../../reports/testing/2026-12-14-p05-3-combo-review.md)。请 Claude 按[蓝档执行单](P05-3-blue.md)在 [collab/p05-3-blue](https://github.com/oZlUche/packsoudc/tree/collab/p05-3-blue) 开始 P05-3 蓝档，基线为 [#1316](https://github.com/oZlUche/packsoudc/pull/1316) 的 `59b526cad`。先做长弓探索发现、解锁、制作和再出发。保留[全局买卖价差校验](P05.md#全局买卖价差校验)，仅补新增路线和实际风险。紫金继续关闭，P05-4 尚未启动。
