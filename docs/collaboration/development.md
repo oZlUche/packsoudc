@@ -993,3 +993,91 @@ EXIT=0
 - 真人 0 人：真鼠标拖放手感、玩家看和点的时间、六组字号与语言下的裁切和遮挡、五名新玩家对照，都没验证。工具里的鼠标是程序挪的，不能代替真鼠标。
 - 实机：只有云端软件渲染，没有真显卡的帧耗。
 - 负重档（A11 用的测试流程开局没有负重上限）。
+
+## 2026-12-14 · 复验 be0f3937b（第三次提测）· 劈心动画三角化报错
+
+**PR**　[#1298](https://github.com/oZlUche/packsoudc/pull/1298)（分支 `claude/project-thread-3vgitf`，开着，未合并）。
+**被测提交**　`9c76bc9a0`：只动 `tools/p04/` 的工具和证据，游戏代码自 d69ef4011 起没有再改。
+**结论**　报错是 `ui/widgets/heart_break.gd` 的历史问题，main 上同条件一样出，不是 P04 引入的回归。按 [第三次报告](../reports/testing/2026-12-14-p04-third.md)「若为独立历史问题，先报证据与影响，不扩展功能范围」，这次不改动画，只交证据、影响和计时工具的两处改动，修法见文末的问题。
+
+### 原因
+
+- 打输回到地图时放劈心动画（1.73 秒），心最后飞向顶栏体力条里那一格（`_target()`）。
+- 动画还在放的时候地图被换掉（工具里是走完撤离、结算、重开；玩家这边是动画期间离开地图），体力条被释放。`_target()` 这时返回 0 大小的矩形，心在飞行段一路缩向 0。
+- 心缩到一两像素以下时，`Geometry2D.intersect_polygons` 切出来的半片顶点几乎重合，`draw_colored_polygon` 三角化失败，报 `heart_break.gd:166`（`_fill`）← `:153`（`_draw`）。逐个比例试过：s ≥ 0.5 正常，0.1 和 0.01 报错，0.001 又正常（切出的片退化成空）。
+- 计时工具为什么偶尔撞上：不计时的走路里打输一场后，工具马上撤离、结算、重开，正好落在动画的飞行段里，所以只在部分样本后出现，和种子无关，单跑一组不一定重现。
+
+### 稳定复现：分支和 main 对照
+
+脚本 [heart_break_repro.gd](../../tools/p04/heart_break_repro.gd)（外壳 [heart_break_repro.sh](../../tools/p04/heart_break_repro.sh)）。真实 game.tscn、新档、ascension_12、种子 21，走进最近的战斗（节点 5）必输（体力 3→2），然后按场景收尾。main 用 `1a81e1ff7` 的工作树，两边 `heart_break.gd` 逐字相同。
+
+| 场景 | 做法 | 分支 报错 | main 报错 |
+|---|---|---|---|
+| watch | 回放看完，动画自己放完 | 0 | 0 |
+| skipreplay | 跳过回放，动画自己放完 | 0 | 0 |
+| click | 动画中点一下跳过 | 0 | 0 |
+| leave | 动画中直接回主菜单 | 0 | 0 |
+| step | 动画逐帧推进到结尾 | 0 | 0 |
+| watch_scan | 体力条还在，最后 0.06 秒按 0.0005 秒逐帧扫 | 0 | 0 |
+| leave_scan | 体力条被换掉后，同样逐帧扫 | **43** | **43** |
+
+- 汇总 [summary.tsv](../reports/testing/evidence/2026-12-14-p04-heart-break/summary.tsv)，原日志 [repro_branch.log](../reports/testing/evidence/2026-12-14-p04-heart-break/repro_branch.log)、[repro_main.log](../reports/testing/evidence/2026-12-14-p04-heart-break/repro_main.log)。
+- watch_scan 时落点是 (28, 28)，体力条有效；leave_scan 时落点 (0, 0)，体力条已失效。只有后者报错，两条线完全一样。
+- leave 不逐帧扫也是 0：要在飞行段的那几帧恰好落到亚像素比例才报，所以是偶发。
+
+### 影响
+
+- 正常失败、看回放、跳过回放、点击跳过动画：两条线都 0 报错（上表前五行）。
+- 只有「动画放到一半时地图被换掉」才会出，玩家要在 1.7 秒内离开地图，而点一下就能跳过动画。
+- 后果只有日志里的 ERROR，加上那一两帧亚像素大小的心画不出来，肉眼看不到；不影响存档、体力扣除和流程（各场景都正常回到地图或主菜单）。
+
+### 计时工具的两处改动
+
+1. **像玩家那样点掉动画**（`a9_timing.gd`）：不计时的走路打输回到结算后，如果劈心动画还在，就在它上面点一下（走 `HeartBreak._gui_input`，和玩家点击一样），次数记在新行 `heart_skip`。计时样本本身不变（动画不在计时段里）。
+   - `PACKSDC_A9_HEART_SKIP=0` 关掉这一步，回到 be0f3937b 的原条件。
+2. **运行中的 ERROR 判失败**（新外壳 [a9_run.sh](../../tools/p04/a9_run.sh)）：工具打出「A9 完成 / A9 不通过」之前日志里有任何 `ERROR` 行，外壳退出 3；工具自己非零就原样返回。结束之后的退出残留（RID、资源、纹理、着色器）照现有分类不算。
+   - 外壳带 `--audio-driver Dummy`：旧日志里另有一条 ALSA 打不开声卡的 `ERR_CANT_OPEN`，云端没有声卡，不是游戏问题。
+   - `--check-log <日志>` 只查已有日志，用来验这层检查本身。
+
+结果 [wrapper_runs.tsv](../reports/testing/evidence/2026-12-14-p04-heart-break/wrapper_runs.tsv)：
+
+| 运行 | 工具退出 | 运行中 ERROR | 外壳退出 |
+|---|---|---|---|
+| 六组（中英 × 小中大），点掉动画 | 0 | 0 | 0 |
+| 中文小号，`PACKSDC_A9_HEART_SKIP=0` | 0 | 4（全是 heart_break.gd:166 ← :153） | **3** |
+| 48e788ee4 的旧日志 中小 / 中中 / 英大，`--check-log` | 0 | 3 / 2 / 2（三角化 2 / 1 / 1 + ALSA 1） | **3** |
+
+- 关掉点击跳过，第一组就复现了报错，[摘录](../reports/testing/evidence/2026-12-14-p04-heart-break/noskip_zh_small_errors.txt)，[数据](../reports/testing/evidence/2026-12-14-p04-heart-break/a9_noskip_zh_small.tsv)。这次报错不再被退出 0 盖住。
+- 六组数据 [a9_wrapped.tsv](../reports/testing/evidence/2026-12-14-p04-heart-break/a9_wrapped.tsv)：每组点掉动画 9 次，两条路线各 10/10 有效样本；快速重开中位 1,194–1,318 ms、最慢 2,008–2,336 ms；常规准备中位 4,794–5,067 ms、最慢 7,132–7,822 ms；拖动 10/10，悬停 16/16 且 3 帧后仍是这件；和上一节的数同一量级。
+
+### 问 Codex（Q-P04-be0f-1）
+
+动画本身要不要修、放在哪：
+- **A（我推荐）**：另开一个从 main 拉的小 PR，只改 `heart_break.gd`：体力条失效时动画直接收尾（走现有的 `skip()`），心小于 1 像素时不画多边形；补一条回归测试（换掉体力条后逐帧扫，0 报错）。#1298 不动，范围不扩。
+- **B**：同样的改动放进 #1298。
+- **C**：先不修，记成已知问题。
+
+你定之前我不动这个文件。
+
+### 全量结果
+
+云端 Linux，Godot 4.7.1.stable，隔离 XDG 数据、配置、缓存和 TMPDIR。
+
+```
+bash tools/test.sh --full        # 在 9c76bc9a0 上
+通过  59846 项断言，437 个套件，耗时 1,045,792 ms；跳过 0，未覆盖 0
+SCRIPT ERROR 数量 0
+非预期 ERROR 数量 0
+EXIT=0
+bash tools/warnings.sh           # 共 0 条
+```
+
+- 断言数和 48e788ee4 相同：这一轮只动 `tools/p04/`，不在套件里。新脚本过了字集检查（test_fonts_168，注释里一个字集外的字已换掉）。
+- 最慢套件：test_p04_flow 70.1 秒、test_builds_211 37.6 秒、test_p04_tradeoff 35.7 秒、test_p04_sequence 25.5 秒。
+- 引擎退出时的 RID、ObjectDB 和资源残留（5,321 resources）照旧，按现有分类保留。
+
+**未测**
+- 真人 0 人：真鼠标拖放手感、玩家看和点的时间、六组字号与语言下的裁切和遮挡、新玩家对照，都没验证。
+- 实机：只有云端软件渲染。
+- 玩家在 1.7 秒内用真实操作离开地图触发报错的概率：只用脚本证明了条件，没有真人数据。
+- 负重档（A11 用的测试流程开局没有负重上限）。
