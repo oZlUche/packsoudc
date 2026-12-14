@@ -1,0 +1,61 @@
+lang	size	kind	route	i	ok	ms	start	end	reason	detail
+zh	medium	scene		0	1	0.0				棋盘 42 格，包 ["war_pack", "war_pack", "war_pack", "hunting_bag"] 共 42 格，占用 42 格（100%），东西 16 件；拖的是 barbarian_scimitar（4 格）
+zh	medium	hover_item		44	1	0.0				barbarian_scimitar#44 占 4 格 [(0, 1), (0, 2), (1, 0), (1, 1)] · 外接中心 格(1, 1) 指针下 44 当场对 3帧后 还是这件 · 自己的格 格(0, 1) 指针下 44 当场对 3帧后 还是这件
+zh	medium	hover_item		45	1	0.0				barbarian_scimitar#45 占 4 格 [(2, 1), (2, 2), (3, 0), (3, 1)] · 外接中心 格(3, 1) 指针下 45 当场对 3帧后 还是这件 · 自己的格 格(2, 1) 指针下 45 当场对 3帧后 还是这件
+zh	medium	hover_item		46	1	0.0				barbarian_scimitar#46 占 4 格 [(4, 1), (4, 2), (5, 0), (5, 1)] · 外接中心 格(5, 1) 指针下 46 当场对 3帧后 还是这件 · 自己的格 格(4, 1) 指针下 46 当场对 3帧后 还是这件
+zh	medium	hover_item		47	1	0.0				berserker_twin_axes#47 占 4 格 [(5, 2), (5, 3), (6, 2), (6, 3)] · 外接中心 格(6, 3) 指针下 47 当场对 3帧后 还是这件 · 自己的格 格(5, 2) 指针下 47 当场对 3帧后 还是这件
+zh	medium	hover_item		48	1	0.0				berserker_twin_axes#48 占 4 格 [(0, 3), (0, 4), (1, 3), (1, 4)] · 外接中心 格(1, 4) 指针下 48 当场对 3帧后 还是这件 · 自己的格 格(0, 3) 指针下 48 当场对 3帧后 还是这件
+zh	medium	hover_item		49	1	0.0				berserker_twin_axes#49 占 4 格 [(2, 3), (2, 4), (3, 3), (3, 4)] · 外接中心 格(3, 4) 指针下 49 当场对 3帧后 还是这件 · 自己的格 格(2, 3) 指针下 49 当场对 3帧后 还是这件
+zh	medium	hover_item		50	1	0.0				bloodoath_axe#50 占 4 格 [(0, 5), (1, 5), (2, 5), (3, 5)] · 外接中心 格(2, 5) 指针下 50 当场对 3帧后 还是这件 · 自己的格 格(0, 5) 指针下 50 当场对 3帧后 还是这件
+zh	medium	hover_item		52	1	0.0				bloodthirst_twin_blades#52 占 4 格 [(4, 4), (4, 5), (5, 4), (5, 5)] · 外接中心 格(5, 5) 指针下 52 当场对 3帧后 还是这件 · 自己的格 格(4, 4) 指针下 52 当场对 3帧后 还是这件
+zh	medium	hover_item		110	1	0.0				armor_piercer#110 占 2 格 [(6, 0), (6, 1)] · 外接中心 格(6, 1) 指针下 110 当场对 3帧后 还是这件 · 自己的格 格(6, 0) 指针下 110 当场对 3帧后 还是这件
+zh	medium	hover_item		113	1	0.0				bloodbone_spike#113 占 2 格 [(6, 4), (6, 5)] · 外接中心 格(6, 5) 指针下 113 当场对 3帧后 还是这件 · 自己的格 格(6, 4) 指针下 113 当场对 3帧后 还是这件
+zh	medium	hover_item		135	1	0.0				antidote_kit#135 占 1 格 [(0, 0)] · 外接中心 格(0, 0) 指针下 135 当场对 3帧后 还是这件 · 自己的格 格(0, 0) 指针下 135 当场对 3帧后 还是这件
+zh	medium	hover_item		136	1	0.0				antidote_kit#136 占 1 格 [(2, 0)] · 外接中心 格(2, 0) 指针下 136 当场对 3帧后 还是这件 · 自己的格 格(2, 0) 指针下 136 当场对 3帧后 还是这件
+zh	medium	hover_item		137	1	0.0				antidote_kit#137 占 1 格 [(4, 0)] · 外接中心 格(4, 0) 指针下 137 当场对 3帧后 还是这件 · 自己的格 格(4, 0) 指针下 137 当场对 3帧后 还是这件
+zh	medium	hover_item		138	1	0.0				antidote_satchel#138 占 1 格 [(1, 2)] · 外接中心 格(1, 2) 指针下 138 当场对 3帧后 还是这件 · 自己的格 格(1, 2) 指针下 138 当场对 3帧后 还是这件
+zh	medium	hover_item		139	1	0.0				antidote_satchel#139 占 1 格 [(3, 2)] · 外接中心 格(3, 2) 指针下 139 当场对 3帧后 还是这件 · 自己的格 格(3, 2) 指针下 139 当场对 3帧后 还是这件
+zh	medium	hover_item		140	1	0.0				antidote_satchel#140 占 1 格 [(4, 3)] · 外接中心 格(4, 3) 指针下 140 当场对 3帧后 还是这件 · 自己的格 格(4, 3) 指针下 140 当场对 3帧后 还是这件
+zh	medium	hover		16	1	0.0				指自己的格：悬停 16 件，悬浮窗当场出来、说的是这一件 16 次，3 帧后还是这一件 16 次；对照指外接中心 3 帧后还是这一件 16 次；战斗模拟 0 场
+zh	medium	drag		1	1	91.0				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 71.8 最慢 91.0 ms
+zh	medium	drag		2	1	98.9				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 73.9 最慢 98.9 ms
+zh	medium	drag		3	1	85.2				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 69.8 最慢 85.2 ms
+zh	medium	drag		4	1	100.0				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 73.7 最慢 100.0 ms
+zh	medium	drag		5	1	94.9				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 70.3 最慢 94.9 ms
+zh	medium	drag		6	1	96.5				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 66.1 最慢 96.5 ms
+zh	medium	drag		7	1	128.1				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 59.6 最慢 128.1 ms
+zh	medium	drag		8	1	81.2				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 56.0 最慢 81.2 ms
+zh	medium	drag		9	1	80.4				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 54.7 最慢 80.4 ms
+zh	medium	drag		10	1	69.4				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 54.5 最慢 69.4 ms
+zh	medium	frames		430	1	64.3				大背包：拖动前空转 60 帧 中位 70.5 最慢 91.3；拖动中 430 帧 中位 64.3 最慢 128.1；拖动后空转 60 帧 中位 53.5 最慢 75.2（ms，软件渲染）；拖动时战斗模拟 0 场
+zh	medium	sample	quick	1	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	regular	1	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	quick	2	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	regular	2	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	quick	3	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	regular	3	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	quick	4	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	regular	4	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	quick	5	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	regular	5	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	quick	6	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	regular	6	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	quick	7	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	regular	7	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	quick	8	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	regular	8	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	quick	9	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	regular	9	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	quick	10	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	regular	10	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	quick	11	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	regular	11	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	quick	12	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	regular	12	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	quick	13	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	regular	13	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	quick	14	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	sample	regular	14	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	""
+zh	medium	summary	quick	0	0	-1.0			有效样本 0 < 10	快速重开：有效 0 / 试 14；中位 -1 ms，最慢 -1 ms，最快 -1 ms；规划目标中位 ≤ 20 秒：样本不足不判；淡入转场 开
+zh	medium	summary	regular	0	0	-1.0			有效样本 0 < 10	常规准备：有效 0 / 试 14；中位 -1 ms，最慢 -1 ms，最快 -1 ms；规划目标中位 ≤ 90 秒：样本不足不判；淡入转场 开
+zh	medium	heart_skip		28	1	0.0				不计时的走路里打输后，劈心动画还在放时像玩家那样点击跳过 28 次
