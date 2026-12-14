@@ -56,6 +56,19 @@ const TEXT := {
 	"trial.legacy": {"zh": "旧档", "en": "Legacy save"},
 	"trial.found": {"zh": "局内获得", "en": "Found"},
 	"trial.search": {"zh": "搜索", "en": "Search"},     # P04：普通搜索翻出的新实物
+	# P04「试试留空」演示（[EmptySlotDemo]）
+	"trial.demo_open": {"zh": "试试留空", "en": "Try empty space"},
+	"trial.demo_title": {"zh": "试试留空 · 演示", "en": "Try empty space · Demo"},
+	"trial.demo_hint": {"zh": "%s独自在%s里时，包里每个空格让它多 1 点【格挡】。试着放入%s、换成%s、旋转或撤销，看下面数值的变化。",
+		"en": "While the %s is alone in the %s, each empty cell in that bag gives it +1 Block. Add the %s, swap in the %s, rotate or undo, and watch the numbers below."},
+	"trial.demo_bench": {"zh": "演示副本 · 关掉就收回，不会进你的背包", "en": "Demo copies · Gone when closed, never added to your pack"},
+	"trial.demo_done": {"zh": "完成", "en": "Done"},
+	"trial.demo_copy": {"zh": "演示副本", "en": "Demo copy"},
+	"trial.demo_refuse": {"zh": "演示布局不会放进你的背包", "en": "Demo layouts are never applied to your pack"},
+	"trial.demo_source": {"zh": "%s和%s可在废墟的普通搜索中找到。", "en": "The %s and the %s can be found by searching in the ruins."},
+	"trial.demo_offer": {"zh": "试试留空：用演示副本看看包里的空格怎样变成【格挡】", "en": "Try empty space: use demo copies to see how empty bag cells turn into Block"},
+	"trial.demo_try": {"zh": "试试", "en": "Try it"},
+	"trial.demo_skip": {"zh": "跳过", "en": "Skip"},
 	# 主菜单
 	"game.title": {"zh": "背包搜打撤", "en": "Pack & Extract"},     # author 2026-10-21 15:40
 	"menu.new_run": {"zh": "新的游戏", "en": "New game"},

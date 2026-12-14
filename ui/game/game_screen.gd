@@ -206,6 +206,7 @@ func toggle_bag() -> void:
 func _open_bag(run: RunState, drag: DragLayer = null, hint_sink: Callable = Callable()) -> void:
 	_bag = _shade(0.7)
 	var win := BagWindow.new()
+	win.demo_flow = flow     # P04：「试试留空」重看要记账号
 	_bag.add_child(win)
 	_bag_panel = win.setup_bag(run, font, toggle_bag, drag, hint_sink)
 	win.maybe_coach(flow, _bag)     # 218 补充一：序章一第一次开背包窗放教程

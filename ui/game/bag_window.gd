@@ -60,6 +60,10 @@ const FAVOR_GAP := 20.0
 const PLATE_FRAME := "portrait_frame_gold"
 ## 218 补充一：开着的背包窗教程（没开 null）
 var coach: CoachOverlay = null
+## P04「试试留空」重看入口要记账号（开窗前由宿主设；没设就只看不记）
+var demo_flow: GameFlow = null
+## P04「试试留空」重看入口（构筑小样新局才有）
+var demo_button: StoneChip = null
 var _canvas: Control
 var _font: Font = null
 var _spec: Dictionary = {}
@@ -133,6 +137,11 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 	try_button.toggle_mode = false
 	try_button.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
 	views.add_child(try_button)
+	if run.build_sample and EmptySlotDemo.available(run):     # P04：帮助重看「试试留空」
+		demo_button = StoneChip.make(UiText.t("trial.demo_open"), _open_demo.bind(run)) as StoneChip
+		demo_button.toggle_mode = false
+		demo_button.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
+		views.add_child(demo_button)
 	_refresh_views(run)
 	run.board.changed.connect(_refresh_views.bind(run))
 	visibility_changed.connect(func():
@@ -371,6 +380,12 @@ func divider_v() -> Array[Vector2]:
 
 static func _vec(a) -> Vector2:
 	return Vector2(float(a[0]), float(a[1])) if a is Array and (a as Array).size() >= 2 else Vector2.ZERO
+
+func _open_demo(run: RunState) -> void:
+	if panel.drag_layer().is_dragging():
+		return
+	EmptySlotOffer.open_demo(self, run, demo_flow, func(text: String): panel._hint_text(text))
+
 
 func _open_trial(run: RunState) -> void:
 	if panel.drag_layer().is_dragging() or run.is_over() or run.events.current_shop != null:
