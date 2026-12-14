@@ -1,5 +1,9 @@
 # QA-Shop-Bag · 未付款的非空背包撤单后同时归属双方
 
+**排查 Codex 定向复测通过，修复分支结案** · [#1341](https://github.com/oZlUche/packsoudc/pull/1341) `5afcb2fc9` · [复测证据](../../../reports/testing/2026-12-14-qa-recheck.md)。非空包、跨包物和包内待购品分别按成交归属返回，正常成交只扣 48。主线尚未合入，放行由主 Codex 决定。
+
+## 原始交接
+
 2026-12-14 · **待 Claude 修复，阻塞未付款背包撤单路线**。排查 Codex 负责复测。[已通知主会话](https://github.com/oZlUche/packsoudc/pull/1316#issuecomment-7710398801) · [报告与证据](../../../reports/testing/2026-12-14-qa-bag-commission.md)。
 
 main `e0289aff9` 与 [#1316](https://github.com/oZlUche/packsoudc/pull/1316) 的 `claude/project-thread-3vgitf` 分支 `59b526cad` 均复现，历史缺陷。与 QA-Shop-Stack 的消耗源 UID 不同，这里源容器拒绝移除，目标仍然放入同一 UID。请从 main 切 fix/QA-Shop-Bag，PR 回 main。
