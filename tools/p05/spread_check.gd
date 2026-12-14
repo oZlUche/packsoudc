@@ -19,6 +19,8 @@ func _main() -> void:
 	print("SPREAD ok=%s rows=%d errors=%d over=%d limited=%d shop_mult=%.3f rho=%.2f" % [str(got["ok"]), rows.size(), (got["errors"] as Array).size(),
 		(got["over"] as Array).size(), (got["limited"] as Array).size(), inp.shop_mult, inp.rho])
 	print("SPREAD channels ", got["channels"])
+	for msg in got["inexact"]:
+		print("SPREAD inexact ", msg)
 	for k in ["errors", "over", "limited"]:
 		for r in _dedup(got[k] as Array):
 			print("SPREAD %s %s" % [k, SpreadCheck.describe(r)])
@@ -59,8 +61,14 @@ static func _write_rows(path: String, rows: Array) -> void:
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	f.store_line("等级\t回收率\t道具\t数量\t买渠道\t实付\t卖渠道\t到手\t可重复\t供给")
 	for r in rows:
-		f.store_line("%s\t%.4f\t%s\t%d\t%s\t%d\t%s\t%d\t%s\t%s" % [r["grade"], float(r["ratio"]), r["id"], int(r["n"]), r["buy"], int(r["B"]), r["sell"], int(r["S"]),
+		f.store_line("%s\t%.4f\t%s\t%s\t%s\t%d\t%s\t%d\t%s\t%s" % [r["grade"], float(r["ratio"]), r["id"], _n(r), r["buy"], int(r["B"]), r["sell"], int(r["S"]),
 			"是" if bool(r["repeatable"]) else "否", r["supply"]])
+
+
+static func _n(r: Dictionary) -> String:
+	if int(r["n"]) == SpreadCheck.STACK_BOUND:
+		return "上界"
+	return "×%d%s" % [int(r["n"]), "（见证）" if bool(r.get("witness", false)) else ""]
 
 
 static func _write_summary(path: String, rows: Array, got: Dictionary, inp: SpreadCheck.Inputs) -> void:
@@ -76,7 +84,7 @@ static func _write_summary(path: String, rows: Array, got: Dictionary, inp: Spre
 		a["ids"][r["id"]] = true
 		if float(r["ratio"]) > float(a["max"]):
 			a["max"] = float(r["ratio"])
-			a["top"] = "%s ×%d" % [r["id"], int(r["n"])]
+			a["top"] = "%s %s" % [r["id"], _n(r)]
 		a["g"][r["grade"]] = int(a["g"].get(r["grade"], 0)) + 1
 	var keys := acc.keys()
 	keys.sort()
@@ -88,5 +96,6 @@ static func _write_summary(path: String, rows: Array, got: Dictionary, inp: Spre
 	f.store_line("")
 	f.store_line("上限\t%.2f（craft_rules economy.max_recovery，整数比 1000×S ≤ %d×B）" % [inp.rho, roundi(inp.rho * 1000.0)])
 	f.store_line("局内买价折扣\t×%.3f（所有 ShopPriceMult < 1 连乘）" % inp.shop_mult)
-	f.store_line("堆叠数量\t%s" % str(SpreadCheck.STACK_NS))
+	f.store_line("堆叠数量\t%s，另加一行上界（未取整精确比：B = 单价×分母，S = 每件回收的分子；超标时加一行可证超标的数量并实算）" % str(SpreadCheck.STACK_NS))
+	f.store_line("上界判不了\t%d 条%s" % [(got["inexact"] as Array).size(), "" if (got["inexact"] as Array).is_empty() else "：" + "；".join(got["inexact"])])
 	f.store_line("未覆盖\t%s" % "；".join(got["uncovered"]))

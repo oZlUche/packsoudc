@@ -465,7 +465,7 @@ static func run_slot_counterexamples(t: TestCase) -> void:
 
 
 static func run_quantity_bound(t: TestCase) -> void:
-	t.begin("P05-3b 价差 · 第二轮：只在某个数量才超标的 —— 单价 1、卖比 0.95：10 件 9/10 通过，11 件 10/11 超标；上界那一行（10^6 件）兜住任何合法数量；等价 / 倒挂在 1 件就判出")
+	t.begin("P05-3b 价差 · 批量（Codex 49a9235cb）：只在某个数量才超标的 —— 单价 1、卖比 0.95：10 件 9/10 通过，11 件 10/11 超标；上界行按未取整的 V·r/p 精确判，超标再给一个实算见证；百万件样本会漏的 0.9000005 也判出；等价 / 倒挂在 1 件就判出")
 	var m := _def("t_stack_1", 1, [&"material"], true)
 	var w := _world([m])
 	w.sell_ratio = 0.95
@@ -475,19 +475,52 @@ static func run_quantity_bound(t: TestCase) -> void:
 	var bound := _row(got, "t_stack_1", SpreadCheck.BUY_FIXED, SpreadCheck.SELL_BASE, SpreadCheck.STACK_BOUND)
 	t.eq([ten.get("S", -1), ten.get("grade", "")], [9, SpreadCheck.PASS], "10 件：到手 9，90% 通过")
 	t.eq([eleven.get("S", -1), eleven.get("grade", "")], [10, SpreadCheck.OVER], "11 件：到手 10，90.9% 超标")
-	t.eq(bound.get("grade", ""), SpreadCheck.OVER, "上界：%.4f 超标" % float(bound.get("ratio", 0.0)))
-	t.check(absf(float(bound.get("ratio", 0.0)) - 0.95) < 0.000002, "上界那一行逼近 V·r/p = 0.95")
+	t.eq([bound.get("B", -1), bound.get("S", -1), bound.get("grade", "")], [100, 95, SpreadCheck.OVER], "上界：1×0.95 / 1 = 95/100，精确比超标")
 	t.check((got["over"] as Array).size() >= 2, "可重复超标报出（11 件与上界）")
+	t.eq((got["inexact"] as Array).size(), 0, "0.95 两位小数，判得了")
+	# 只在大数量才超标、百万件样本恰好落在 90% 上的（Codex 的数学反例）：V = p = 1、卖比 0.9000005
+	w.sell_ratio = 0.9000005
+	t.eq(floori(1000000 * 0.9000005), 900000, "（对照）旧做法的百万件样本：到手 900000，正好 90%，判通过 —— 漏")
+	var odd := SpreadCheck.run(w)
+	for n in [1, 2, 3, 10, 11]:
+		t.eq(_row(odd, "t_stack_1", SpreadCheck.BUY_FIXED, SpreadCheck.SELL_BASE, n).get("grade", ""), SpreadCheck.PASS, "%d 件：通过（样本行都不超）" % n)
+	var ob := _row(odd, "t_stack_1", SpreadCheck.BUY_FIXED, SpreadCheck.SELL_BASE, SpreadCheck.STACK_BOUND)
+	t.eq([ob.get("B", -1), ob.get("S", -1), ob.get("grade", "")], [10000000, 9000005, SpreadCheck.OVER], "上界：9000005 / 10^7 精确比超 90%")
+	var wit: Array = (odd["rows"] as Array).filter(func(r: Dictionary) -> bool: return bool(r.get("witness", false)) and r["id"] == "t_stack_1" and r["sell"] == SpreadCheck.SELL_BASE)
+	t.eq(wit.size(), 1, "超标给一行见证")
+	if wit.size() == 1:
+		var wn := int(wit[0]["n"])
+		t.eq(wn, 2000001, "见证数量 floor(1000·10^7 / 5000) + 1 = 2000001")
+		t.eq([wit[0]["B"], wit[0]["S"], wit[0]["grade"]], [2000001, 1800001, SpreadCheck.OVER], "见证那一摞用游戏函数实算：付 2000001 回 1800001，超标")
+	# Codex 举的 200001 件同样超：说明见证不一定是最小的，只要求可证
+	var inst := ItemInstance.create(m)
+	inst.set_stack(200001)
+	t.eq(MetaState.sell_price_of(inst, 0.9000005), 180001, "200001 件：回 180001 > 0.9 × 200001（Codex 手算）")
+	t.check(not (odd["over"] as Array).is_empty(), "可重复超标报出")
 	# 任何数量都不超标的：卖比 0.9 —— 上界正好 0.9，整数比取等通过
 	w.sell_ratio = 0.9
 	var ok := SpreadCheck.run(w)
 	t.eq((ok["over"] as Array).size(), 0, "卖比 0.9：所有数量（含上界）都不超")
+	t.eq(_row(ok, "t_stack_1", SpreadCheck.BUY_FIXED, SpreadCheck.SELL_BASE, SpreadCheck.STACK_BOUND).get("grade", ""), SpreadCheck.PASS, "上界 9/10 取等通过")
+	# 判不了的精度：超过 9 位小数的回收比 → 导入报错，不放行
+	w.sell_ratio = 0.1234567891234
+	var bad := SpreadCheck.run(w)
+	t.check(not bool(bad["ok"]) and (bad["inexact"] as Array).size() == 1, "卖比 13 位小数：上界判不了，记一条，不放行")
+	# 局内商人按单件定价收整摞：回收不随件数涨，没有上界行
+	var w2 := _world([m])
+	w2.economies = [_economy(0.3)]
+	var got2 := SpreadCheck.run(w2)
+	t.check((got2["rows"] as Array).filter(func(r: Dictionary) -> bool: return String(r["sell"]).begins_with(SpreadCheck.SELL_RUN) and int(r["n"]) == SpreadCheck.STACK_BOUND).is_empty(), "局内商人：不出上界行")
+	var one := ItemInstance.create(m)
+	var two := ItemInstance.create(m)
+	two.set_stack(11)
+	t.eq(ShopSession.sell_price_for(m, two, _economy(0.3)), ShopSession.sell_price_for(m, one, _economy(0.3)), "局内商人收 11 件一摞 = 收 1 件（不乘件数），n = 1 已是最大比")
 	# 等价 / 倒挂不会只藏在某个数量：V·r ≥ p 时 1 件就判
 	for ratio in [1.0, 1.3]:
 		w.sell_ratio = ratio
 		var e := SpreadCheck.run(w)
-		var one := _row(e, "t_stack_1", SpreadCheck.BUY_FIXED, SpreadCheck.SELL_BASE, 1)
-		t.check(SpreadCheck.ERRORS.has(String(one.get("grade", ""))), "卖比 %.1f：1 件那一行就是 %s" % [ratio, one.get("grade", "")])
+		var first := _row(e, "t_stack_1", SpreadCheck.BUY_FIXED, SpreadCheck.SELL_BASE, 1)
+		t.check(SpreadCheck.ERRORS.has(String(first.get("grade", ""))), "卖比 %.1f：1 件那一行就是 %s" % [ratio, first.get("grade", "")])
 
 
 static func run_bullion_real_shop(t: TestCase) -> void:

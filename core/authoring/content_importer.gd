@@ -1488,6 +1488,8 @@ static func _validate_spread(eco: EconomyCheck.Inputs, built: Dictionary, report
 	var got := SpreadCheck.run(inp)
 	for r in got["errors"]:
 		report.error("spread", SpreadCheck.describe(r))
+	for msg in got.get("inexact", []):
+		report.error("spread", String(msg))
 	for r in got["over"]:
 		report.warn("spread", "可重复转卖" + SpreadCheck.describe(r))
 	var limited: Array = got["limited"]

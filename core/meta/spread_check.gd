@@ -8,6 +8,7 @@
 ## 局内商店的买价按能同时叠上的最大折扣算（所有带 [ShopPriceMult] 的局外 buff 连乘，只取 < 1 的）。可叠的东西多了自动纳入，不维护 id 名单。
 ## 第二轮（Codex 168a7dc8f）：补基地散货摊包位（[method Market._draw_bag]，按满级稀有度上限）、局内包位（[method ShopSession._roll_bag]，包池全部）、
 ## 地图写死的货架（data/maps/*.json 节点内容的 shop_stock，每套局内规则各算一遍）；可堆叠的除 1、2、3、10、11 件外再比一行「上界」（见 [constant STACK_BOUND]）。
+## 第三轮（Codex 49a9235cb）：上界不再取百万件样本，改为未取整的精确比（见 [method _bound_rows]）；超标时给出一个可证超标的数量并用游戏函数实算核对。
 ## 不覆盖（报告照写）：随身技能（不是物品）、局内商店回购自己卖掉的那件（原价撤销，另有测试）
 class_name SpreadCheck
 extends RefCounted
@@ -27,11 +28,15 @@ const BUY_SHELF := "货架"
 const SELL_BASE := "基地出售"
 const SELL_RUN := "局内商人"
 
-## 可堆叠的按这几个数量各比一次（整批与拆批取整）；最后一个是数学上界那一行：
-## 一摞 n 件卖 floor(n·V·r)、买 n·p（p 整数单价），比值 ≤ V·r/p 且 n 越大越逼近；取 n = 10^6 时与上界相差不到 10^-6/p，所以超标在任何合法数量出现都会在这一行出现。
-## 等价 / 倒挂不会只在某个数量出现：V·r ≥ p 时 floor(V·r) ≥ p（p 是整数），n = 1 那一行就判出来
-const STACK_BOUND := 1000000
-const STACK_NS: Array[int] = [1, 2, 3, 10, 11, STACK_BOUND]
+## 可堆叠的按这几个数量各比一次（整批与拆批取整），再加一行「上界」（n 记作 [constant STACK_BOUND]，不是样本）：
+## 一摞 n 件卖 floor(n·c)（c = 每件未取整的回收，基地是 V·r，贵重品 / 金银是 V），买 n·p（p 整数单价）；比值 ≤ c/p，n 越大越逼近，摞数在代码里没有上限。
+## 所以「有没有哪个合法数量超标」⇔ c/p > ρ，按有理数精确比：c = 分子/分母（r 取能还原同一个浮点数的最短小数，至多 9 位），1000·分子 > 千分比·p·分母。
+## 精度超过 9 位小数的回收比判不了，记进 "inexact"，导入报错。
+## 等价 / 倒挂不会只在某个数量出现：c ≥ p 时 floor(c) ≥ p（p 是整数），n = 1 那一行就判出来
+## 局内商人按单件定价收整摞（[method ShopSession.sell_price_for] 不乘件数），回收不随件数涨，n = 1 就是最大，不需要上界行
+const STACK_BOUND := -1
+const MAX_DECIMALS := 9
+const STACK_NS: Array[int] = [1, 2, 3, 10, 11]
 
 
 class Inputs:
@@ -117,24 +122,25 @@ static func grade(b: int, s: int, rho: float) -> String:
 	return OVER if 1000 * s > permille * b else PASS
 
 
-## 返回 {"ok"（没有错）, "errors", "over"（可重复的超标）, "limited"（有限供给超上限，待验）, "rows", "channels", "uncovered"}
+## 返回 {"ok"（没有错、上界都判得了）, "inexact"（上界判不了的说明）, "errors", "over"（可重复的超标）, "limited"（有限供给超上限，待验）, "rows", "channels", "uncovered"}
 static func run(inp: Inputs) -> Dictionary:
 	var buys := _buys(inp)
 	var rows: Array = []
+	var inexact: Array[String] = []
 	for key in buys:
 		var b: Dictionary = buys[key]
 		var def: ItemDef = b["def"]
 		for sell in _sells(inp, def, String(b["channel"])):
 			for n in (STACK_NS if def.stackable else [1] as Array[int]):
-				var inst := ItemInstance.create(def)
-				if n > 1:
-					inst.set_stack(n)
-				var bb := int(b["price"]) * n
-				var ss := int((sell["price"] as Callable).call(inst))
-				var g := grade(bb, ss, inp.rho)
-				rows.append({"id": String(def.id), "buy": b["channel"], "sell": sell["channel"], "n": n, "B": bb, "S": ss, "grade": g,
-					"repeatable": bool(b["repeatable"]) and bool(sell["repeatable"]), "supply": b["supply"],
-					"ratio": float(ss) / float(bb) if bb > 0 else INF})
+				rows.append(_row(def, b, sell, n, inp.rho))
+			if def.stackable and bool(sell["linear"]):
+				if (sell["unit"] as Array).is_empty():
+					inexact.append("%s：%s → %s 回收比不是至多 %d 位的小数，上界判不了" % [def.id, b["channel"], sell["channel"], MAX_DECIMALS])
+				else:
+					var more := _bound_rows(def, b, sell, inp.rho)
+					rows.append_array(more)
+					if more.size() > 1 and String(more[1]["grade"]) != OVER:
+						inexact.append("%s：%s → %s 上界超标，但 ×%d 实算是 %s（浮点与精确比不符）" % [def.id, b["channel"], sell["channel"], int(more[1]["n"]), more[1]["grade"]])
 	var errors := rows.filter(func(r: Dictionary) -> bool: return ERRORS.has(String(r["grade"])))
 	var over := rows.filter(func(r: Dictionary) -> bool: return r["grade"] == OVER and bool(r["repeatable"]))
 	var limited := rows.filter(func(r: Dictionary) -> bool: return r["grade"] == OVER and not bool(r["repeatable"]))
@@ -142,13 +148,52 @@ static func run(inp: Inputs) -> Dictionary:
 	for k in buys:
 		var c := String(buys[k]["channel"])
 		channels[c] = int(channels.get(c, 0)) + 1
-	return {"ok": errors.is_empty(), "errors": errors, "over": over, "limited": limited, "rows": rows, "channels": channels,
+	return {"ok": errors.is_empty() and inexact.is_empty(), "errors": errors, "over": over, "limited": limited, "rows": rows, "channels": channels, "inexact": inexact,
 		"uncovered": ["随身技能（不是物品）", "局内商店回购自己卖掉的那件（原价撤销，见 test_p05_spread）"]}
+
+
+static func _row(def: ItemDef, b: Dictionary, sell: Dictionary, n: int, rho: float) -> Dictionary:
+	var inst := ItemInstance.create(def)
+	if n > 1:
+		inst.set_stack(n)
+	var bb := int(b["price"]) * n
+	var ss := int((sell["price"] as Callable).call(inst))
+	return {"id": String(def.id), "buy": b["channel"], "sell": sell["channel"], "n": n, "B": bb, "S": ss, "grade": grade(bb, ss, rho),
+		"repeatable": bool(b["repeatable"]) and bool(sell["repeatable"]), "supply": b["supply"], "ratio": float(ss) / float(bb) if bb > 0 else INF}
+
+
+## 上界行：B = p·分母、S = 分子（c/p 的精确比，同一个 [method grade] 判）；超标时再加一行见证：
+## 差 D = 1000·分子 − 千分比·p·分母 > 0，取 n = floor(1000·分母 / D) + 1，则 n·c − 1 > 千分比·n·p / 1000，floor(n·c) 必超；用游戏函数实算这一摞核对
+static func _bound_rows(def: ItemDef, b: Dictionary, sell: Dictionary, rho: float) -> Array:
+	var num := int(sell["unit"][0])
+	var den := int(sell["unit"][1])
+	var p := int(b["price"])
+	var bound := {"id": String(def.id), "buy": b["channel"], "sell": sell["channel"], "n": STACK_BOUND, "B": p * den, "S": num, "grade": grade(p * den, num, rho),
+		"repeatable": bool(b["repeatable"]) and bool(sell["repeatable"]), "supply": b["supply"], "ratio": float(num) / float(p * den) if p > 0 else INF}
+	var out: Array = [bound]
+	if bound["grade"] == OVER:
+		var d := num * 1000 - roundi(rho * 1000.0) * p * den
+		@warning_ignore("integer_division")
+		var w := _row(def, b, sell, (1000 * den) / d + 1, rho)     # 整数除法就是要的 floor
+		w["witness"] = true
+		out.append(w)
+	return out
+
+
+## 回收比 r 写成最短的十进制小数（能还原同一个浮点数，至多 [constant MAX_DECIMALS] 位）乘面值 v：[分子, 分母]；还原不了返回 []
+static func _scaled(v: int, r: float) -> Array:
+	var den := 1
+	for d in MAX_DECIMALS + 1:
+		var num := roundi(r * float(den))
+		if float(num) / float(den) == r:
+			return [v * num, den]
+		den *= 10
+	return []
 
 
 ## 一行说明（导入报错、工具、测试共用）
 static func describe(r: Dictionary) -> String:
-	var n := "上界" if int(r["n"]) == STACK_BOUND else "×%d" % int(r["n"])
+	var n := "上界（未取整精确比）" if int(r["n"]) == STACK_BOUND else ("×%d（上界见证）" % int(r["n"]) if bool(r.get("witness", false)) else "×%d" % int(r["n"]))
 	return "%s：%s %s 实付 %d → %s 到手 %d（%s，%.3f；%s）" % [r["grade"], r["id"], n, int(r["B"]), r["sell"], int(r["S"]), r["buy"], float(r["ratio"]), r["supply"]]
 
 
@@ -206,10 +251,12 @@ static func _sells(inp: Inputs, def: ItemDef, buy_channel: String) -> Array:
 	var out: Array = []
 	if not (def.is_unique() or def.is_ticket() or def.is_commission()):
 		var ratio := inp.sell_ratio
-		out.append({"channel": SELL_BASE, "repeatable": true, "price": func(i: ItemInstance) -> int: return MetaState.sell_price_of(i, ratio)})
+		var v := ItemValue.of(def)
+		var unit: Array = [v, 1] if def.is_valuable() or def.is_bullion() else _scaled(v, ratio)
+		out.append({"channel": SELL_BASE, "repeatable": true, "price": func(i: ItemInstance) -> int: return MetaState.sell_price_of(i, ratio), "unit": unit, "linear": true})
 	for e in inp.economies:
 		var er := e as EconomyRules
 		if buy_channel.begins_with(BUY_RUN) and not buy_channel.ends_with(String(er.id)):
 			continue     # 局内买的只卖回同一种规则的商人（一局一套规则）
-		out.append({"channel": "%s·%s" % [SELL_RUN, er.id], "repeatable": false, "price": func(i: ItemInstance) -> int: return ShopSession.sell_price_for(i.def, i, er)})
+		out.append({"channel": "%s·%s" % [SELL_RUN, er.id], "repeatable": false, "price": func(i: ItemInstance) -> int: return ShopSession.sell_price_for(i.def, i, er), "unit": [], "linear": false})
 	return out
