@@ -1,0 +1,16 @@
+rules	case	base_quote	received_and_undo	disk_count	return_ask	paid	net
+standard	broken	51	17	1	57	57	-40
+standard	broken_first	102	34	1	115	115	-81
+standard	gem_first	102	34	1	115	115	-81
+standard	refine_first	60	21	5	70	70	-49
+standard	refine_after	60	21	5	70	70	-49
+prologue	broken	51	17	1	57	57	-40
+prologue	broken_first	102	34	1	115	115	-81
+prologue	gem_first	102	34	1	115	115	-81
+prologue	refine_first	60	21	5	70	70	-49
+prologue	refine_after	60	21	5	70	70	-49
+slice_ruins	broken	51	17	1	57	57	-40
+slice_ruins	broken_first	102	34	1	115	115	-81
+slice_ruins	gem_first	102	34	1	115	115	-81
+slice_ruins	refine_first	60	21	5	70	70	-49
+slice_ruins	refine_after	60	21	5	70	70	-49

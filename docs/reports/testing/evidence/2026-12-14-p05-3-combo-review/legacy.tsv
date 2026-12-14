@@ -1,0 +1,8 @@
+case	weight	weight_mult	count	broken	new_base_sale	old_sample_base_sale	old_sample_run_quote	value_after_two_reloads	frozen	after_next_gem
+broken	4	1	1	true	51	51	17	51	false	102
+broken_first	8	2.0	1	true	102	102	34	102	false	205
+gem_first	8	2.0	1	true	102	102	34	102	false	205
+refine_first	20	2.0	5	false	60	300	102	300	true	600
+refine_after	20	2.0	5	false	60	30	10	30	true	60
+refine_only	10	1	5	false	30	30	10	30	false	60
+refine_after2	40	4.0	5	false	120	30	10	30	true	60
