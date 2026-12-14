@@ -161,6 +161,9 @@ var placed_ids: Dictionary = {}
 ## P05-3 蓝档（Codex 执行单 P05-3-blue.md）：这一局「实际探索发现」过的定义（id → true）—— 只有普通搜索真翻出来的实物、正常战利品新提交的那一份。
 ## 商店、制作、仓库带入、预览、回放、读档重提交都不算。局终（撤离、战败都算）由 [method MetaState.absorb] 并进 [member MetaState.found_defs]。跟着存档
 var found_ids: Dictionary = {}
+## P05-3 紫档（Codex 成功带出裁决）：按件记的发现 —— 编号（字符串）→ 记下时的定义 id。和 [member found_ids] 同一处记（普通搜索 last_new、正常战利品 fresh），
+## 读档重挂不补记也不抹；卖给商人成交即作废，回购不恢复（[method _trade_committed]）。撤离结算按它认证「同一件随身带出」（[method RunResult.settle]）。跟着存档
+var found_marks: Dictionary = {}
 ## 305：这一局学到的（合成成功的配方、进过背包或自己造出的道具）；局终由 [method MetaState.absorb] 并进局外。跟着存档
 var lore: Lore = Lore.new()
 var hunters_saved: Dictionary = {}
@@ -1637,6 +1640,7 @@ func _merchant_owns(uid: int) -> bool:
 func note_found(item: ItemInstance) -> void:
 	if item != null and item.def != null:
 		found_ids[String(item.def.id)] = true
+		found_marks[str(item.uid)] = String(item.def.id)
 
 
 ## 来源不代表所有权。成交前即使已经拖到棋盘，货物也仍属于商人。
@@ -1661,6 +1665,7 @@ func _trade_committed(got: Array, gave: Array, paid: int, change: int, node_id: 
 			_placed(item)
 	for item: ItemInstance in gave:
 		record_source(item, "found")
+		found_marks.erase(str(item.uid))     # P05-3 紫档：卖出成交，这一件的带出资格作废（回购不恢复）
 		TempLayers.clear(item)     # P04：出售成交清除临时层；回购不重发（次数记在 temp_issued）
 		sold.append(item.uid)
 	trades.append({"index": trades.size() + 1, "node": node_id, "bought": bought, "sold": sold, "paid": paid, "change": change})
@@ -1806,6 +1811,8 @@ func to_dict() -> Dictionary:
 		out["loot_commits"] = loot_commits
 	if not found_ids.is_empty():
 		out["found_ids"] = found_ids.keys()     # P05-3 蓝档：没有不写键
+	if not found_marks.is_empty():
+		out["found_marks"] = found_marks.duplicate()     # P05-3 紫档：没有不写键
 	return out
 
 
@@ -2020,6 +2027,10 @@ static func from_dict(
 		s.placed_ids[String(k)] = true
 	for k in d.get("found_ids", []):     # P05-3 蓝档：老档没有 = 这一局还没记过（不猜）
 		s.found_ids[String(k)] = true
+	var marks: Variant = d.get("found_marks", {})     # P05-3 紫档：老档没有 = 没有按件记过（不猜）
+	if marks is Dictionary:
+		for k in marks:
+			s.found_marks[String(k)] = String(marks[k])
 	s.lore = Lore.from_dict(d.get("lore", null))
 	s.item_sources = d.get("item_sources", {}).duplicate(true)
 	s.trades = d.get("trades", []).duplicate(true)

@@ -52,6 +52,9 @@ var lore: Lore = Lore.new()
 ## P05-3 蓝档（Codex 执行单）：在局里实际探索发现过的定义（id → true）—— 普通搜索翻出、正常战利品。和图鉴、[member lore] 分开：
 ## 图鉴带出才点亮、打造也会点亮，lore 摆进背包、自己造也会记，都证明不了探索过。老档没有这份记录：不猜，按没发现过算（原有铁匠铺那条路不受影响）
 var found_defs: Dictionary = {}
+## P05-3 紫档（Codex 成功带出裁决）：认证过「局里找到并随身撤离带出」的定义（id → true）。只从 [member RunResult.extracted_found] 并进来；
+## 旧档没有 = 没带出过（不按图鉴、发现、首制猜）。紫档门槛 extracted 查它（[method StandardCraft.gate_why]）
+var extracted_defs: Dictionary = {}
 ## 175：引发过的元素反应（id）—— 百科的反应页点亮。打完一场由 [method note_reactions] 记
 var reactions_seen: Array[StringName] = []
 ## 激活的局外 buff（id）。谁来改它不写死：现在是局外屏的开关列表占位，将来是任务系统、局外科技
@@ -404,6 +407,8 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 	for id in result.found:     # P05-3 蓝档：发现也是死了也记得（没带出也算发现过）
 		found_defs[String(id)] = true
 	if result.is_extracted():
+		for id in result.extracted_found:     # P05-3 紫档：只收认证过的
+			extracted_defs[String(id)] = true
 		extractions += 1
 		if result.chapter_id != &"":
 			chapter_extractions[String(result.chapter_id)] = chapter_extractions_of(result.chapter_id) + 1
@@ -1006,6 +1011,15 @@ func found_list() -> Array[String]:
 	return out
 
 
+## P05-3 紫档：认证带出过的定义 id，排好序
+func extracted_list() -> Array[String]:
+	var out: Array[String] = []
+	for k in extracted_defs:
+		out.append(String(k))
+	out.sort()
+	return out
+
+
 func to_dict() -> Dictionary:
 	var board_dict: Variant = null     # 搬空了留着显示的空棋盘不存（读回来也是没有）
 	if has_pending_board():
@@ -1071,6 +1085,8 @@ func to_dict() -> Dictionary:
 		out["craft_ops"] = craft_ops     # P05-3：只加带默认值的字段，不升版
 	if not found_defs.is_empty():
 		out["found_defs"] = found_list()     # P05-3 蓝档：没有不写键（老档逐字节不变）
+	if not extracted_defs.is_empty():
+		out["extracted_defs"] = extracted_list()     # P05-3 紫档：同上
 	return out
 
 
@@ -1221,6 +1237,8 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		m.settled_runs.append(String(id))
 	for id in d.get("found_defs", []):     # P05-3 蓝档：老档没有 = 没记过
 		m.found_defs[String(id)] = true
+	for id in d.get("extracted_defs", []):     # P05-3 紫档：老档没有 = 没带出过（不猜）
+		m.extracted_defs[String(id)] = true
 	for row in d.get("migration_log", []):
 		if row is Dictionary:
 			m.migration_log.append(MapGraph.normalize(row))
