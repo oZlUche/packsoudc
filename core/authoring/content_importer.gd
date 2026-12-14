@@ -1553,6 +1553,8 @@ static func _validate_affix_shape(report: ImportReport, r: Dictionary) -> void:
 ## P05-1：品类推主属性表和来源白名单的形状（两样都可以不写：不写照 P04）
 static func _validate_affix_sources(report: ImportReport, r: Dictionary) -> void:
 	var at := "affix_rules"
+	if r.has("quality_mode") and not (r["quality_mode"] is String and [ItemAffixes.QUALITY_LEGACY, ItemAffixes.QUALITY_P05].has(r["quality_mode"])):
+		report.error(at, "quality_mode：只能是 legacy 或 p05（现在 %s）" % JSON.stringify(r["quality_mode"]))
 	if r.has("categories"):
 		var cats: Variant = r["categories"]
 		if not (cats is Array):

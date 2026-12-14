@@ -251,7 +251,7 @@ static func forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatabase, 
 			meta.warehouse.remove(it.uid)
 			left[key] = int(left[key]) - 1
 			q = maxi(q, it.quality())
-	out.set_quality(q)
+	_stamp_quality(out, q)
 	var placed := meta.warehouse.try_add(out, true)
 	meta.warehouse.end_batch()
 	if not placed:
@@ -284,7 +284,7 @@ static func _forge_picked(meta: MetaState, recipe: SmithRecipeDef, items: ItemDa
 			else:
 				q = maxi(q, it.quality())
 			meta.warehouse.remove(it.uid)
-	out.set_quality(q)
+	_stamp_quality(out, q)
 	var placed := meta.warehouse.try_add(out, true)
 	meta.warehouse.end_batch()
 	if not placed:
@@ -296,6 +296,14 @@ static func _forge_picked(meta: MetaState, recipe: SmithRecipeDef, items: ItemDa
 	meta.mark_forged(recipe.id)
 	meta.changed.emit()
 	return out
+
+
+## P05-2：按品质开关记产物品质 —— legacy 照旧（享倍率）；p05 记新品质（只是打造结果，编译不加数，见 [method ItemInstance.set_new_quality]）
+static func _stamp_quality(out: ItemInstance, q: int) -> void:
+	if ItemAffixes.quality_mode() == ItemAffixes.QUALITY_P05:
+		out.set_new_quality(q)
+	else:
+		out.set_quality(q)
 
 
 ## 279 补充二：旧的一类一件格（[member SmithRecipeDef.material_inputs]，排在 [method SmithRecipeDef.slots] 最前）用的那件比要求高几档；

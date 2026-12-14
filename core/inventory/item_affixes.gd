@@ -78,6 +78,25 @@ static func load_rules(path: String) -> Dictionary:
 
 
 ## P04（Q-P04-1 答复）：构筑小样新局的普通搜索额外放行的包，同档、各取基础权重 1（[method SearchSession.candidates]）
+## P05-2（Q48）品质开关：legacy = 铁匠铺照旧打出享倍率的旧品质；p05 = 打出新品质（只记打造结果，编译不加数）。
+## 规则表不写 = legacy（P04 行为）。可逆：关回 legacy 只影响之后打的，已经打出的新品质照新规则解释
+const QUALITY_LEGACY := "legacy"
+const QUALITY_P05 := "p05"
+
+
+static func quality_mode(r: Dictionary = rules()) -> String:
+	return str(r.get("quality_mode", QUALITY_LEGACY))
+
+
+## P05-2：新加工（刷新、补空槽、转移）对这件的兼容限制：旧品质保留原倍率，不和新加工叠加。能加工返回空串
+static func compat_problem(inst: ItemInstance) -> String:
+	if inst == null:
+		return "没有这件"
+	if inst.legacy_quality():
+		return "旧品质保留原倍率，不能再做新加工（免得原倍率和新加工叠加）"
+	return ""
+
+
 static func search_bags(r: Dictionary = rules()) -> Array[StringName]:
 	var out: Array[StringName] = []
 	var raw: Variant = r.get("search_bags", [])
