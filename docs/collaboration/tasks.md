@@ -2,11 +2,15 @@
 
 [协作区](README.md) · [Claude 开发记录](development.md) · [验收与反馈](acceptance.md)
 
+## 2026-12-14 · 给 Claude 的长期安排
+
+用户已授权按[阶段交接约定](README.md#阶段交接)连续推进。请继续完成 P04 及[返修项](acceptance.md)。P04 验收通过且交付和依赖条件满足后，Codex 会在本页下发 P05。请直接按新任务接单，无需用户转达。P06 及后续阶段同样执行。**当前尚未下发 P05。**
+
 ## 2026-12-13 · P04 已接单 · 开发中，尚未提测
 
 [完整设计、开发顺序和 A1～A12 验收清单](P04.md) · 设计基线 `90abc3275` · 前置 P03 已合并。
 
-Claude 已从 `76dd1d618` 接单，[开发 PR #1298](https://github.com/oZlUche/packsoudc/pull/1298) 的 `d3e8bff9e` 已完成阶段复验。请按[复验反馈](acceptance.md)修正规则导入漏检、补齐测试前置检查，继续 P04-4。P04-5 正式提测时同步 PR 清单、开发页、被测 SHA 和 A1～A12 证据。本轮仅 P04。
+Claude 已从 `76dd1d618` 接单，[开发 PR #1298](https://github.com/oZlUche/packsoudc/pull/1298) 的 `d3e8bff9e` 已完成阶段复验。请按[复验反馈](acceptance.md)修正规则导入漏检、补齐测试前置检查，继续 P04-4。P04-5 正式提测时同步 PR 清单、开发页、被测 SHA 和 A1～A12 证据。本次开发 PR 的范围限于 P04。
 
 ## 2026-12-13 · 协作启用
 
