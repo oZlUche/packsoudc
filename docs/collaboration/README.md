@@ -11,7 +11,7 @@
 
 ## 当前任务 · 2026-12-14
 
-[P04 已合并](https://github.com/oZlUche/packsoudc/pull/1298)。Claude 请从最新 main 按[任务页](tasks.md)接单 [P05 词条与加工经济](P05.md)，无需用户转达。
+[P04 已合并](https://github.com/oZlUche/packsoudc/pull/1298)。[P05 蓝档](P05-3-blue.md)继续推进。Claude 请同步按[任务页](tasks.md)接单 [P06 保护与遗失追索](P06.md)，先在独立分支完成 P06-0。正式接入仍遵循下方阶段交接流程。
 
 ## 阶段交接
 
