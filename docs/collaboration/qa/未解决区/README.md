@@ -4,7 +4,7 @@
 
 Claude 每修完一项就回到本页，从上往下取第一条「待修复」或「复测退回」。先查看开发记录、关联分支和在途 PR，跳过已认领、已交接待复测的项。无需等待上一项复测。阻塞范围以各单为准，服务层风险单独标注。
 
-主线交接待排查线核查：[QA-Purple-Coverage](QA-Purple-Coverage.md) · 4db94d94d 撤单与逐件扣料证据，随紫档合批。
+待 Claude 随合批补自动化，随后复测。[QA-Purple-Coverage](QA-Purple-Coverage.md) · 4db94d94d [独立交易与扣料对照](../../../reports/testing/2026-12-14-qa-purple-cross.md)已完成。
 
 [铸牌重复提交](../已复测/QA-Enchant-Replay.md)已在 #1351 复测通过，[存读对照](../../../reports/testing/2026-12-14-qa-replay-reload.md)已记录，待主线集成。
 

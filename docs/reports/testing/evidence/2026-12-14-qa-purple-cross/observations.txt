@@ -1,0 +1,86 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+QA search 8 true { "source": "search", "def": "festering_blade" } festering_blade node 3
+QA shops [[4, 32], [6, 41], [5, 43]]
+QA walk true 32 true
+QA save true
+QA mode cancel load true
+QA automatic shop false
+QA offer 1000 200 true { 8: 90 } festering_blade
+QA withdraw true
+QA orders {  } {  } false
+QA after true false 1000 200 festering_blade
+QA saved true
+QA continued true
+QA extract 33 walk true true festering_blade true
+QA result { "source": "search", "def": "festering_blade", "target": "carried" } ["festering_blade"] { "festering_blade": true } true
+QA home 11 festering_blade 1
+QA book 10000 10000 [[1, &"shortsword", 1, false], [2, &"salve", 1, false], [3, &"bandage", 1, false], [4, &"ration", 1, false]] original 3498286051
+QA craft dust  { "steel_ingot": [], "viper_gland": [], "wound_salt": [] } 102 submit=
+QA book 9850 9898 [[1, &"shortsword", 1, false], [2, &"salve", 1, false], [3, &"bandage", 1, false], [4, &"ration", 1, false], [12, &"festering_blade", 1, false]] original 3498286051
+QA book 9850 9898 [[1, &"shortsword", 1, false], [2, &"salve", 1, false], [3, &"bandage", 1, false], [4, &"ration", 1, false], [12, &"festering_blade", 1, false], [13, &"steel_ingot", 1, false], [14, &"viper_gland", 1, false], [15, &"wound_salt", 1, false]] original 3498286051
+QA craft real  { "steel_ingot": [13], "viper_gland": [14], "wound_salt": [15] } 0 submit=
+QA book 9700 9898 [[1, &"shortsword", 1, false], [2, &"salve", 1, false], [3, &"bandage", 1, false], [4, &"ration", 1, false], [12, &"festering_blade", 1, false], [16, &"festering_blade", 1, true]] original 3498286051
+QA book 9700 9898 [[1, &"shortsword", 1, false], [2, &"salve", 1, false], [3, &"bandage", 1, false], [4, &"ration", 1, false], [12, &"festering_blade", 1, false], [16, &"festering_blade", 1, true], [17, &"steel_ingot", 1, false]] original 3498286051
+QA craft mixed  { "steel_ingot": [17], "viper_gland": [], "wound_salt": [] } 42 submit=
+QA book 9550 9856 [[1, &"shortsword", 1, false], [2, &"salve", 1, false], [3, &"bandage", 1, false], [4, &"ration", 1, false], [12, &"festering_blade", 1, false], [16, &"festering_blade", 1, true], [18, &"festering_blade", 1, false]] original 3498286051
+QA book 9550 9856 [[1, &"shortsword", 1, false], [2, &"salve", 1, false], [3, &"bandage", 1, false], [4, &"ration", 1, false], [12, &"festering_blade", 1, false], [16, &"festering_blade", 1, true], [18, &"festering_blade", 1, false]] original 3498286051
+QA unchanged 11 true
+QA value 12 festering_blade 300 0.4 0.5
+QA cash sell 12 0 150 9700 9856
+QA cash sell 12 1 -1 9700 9856
+QA value 16 festering_blade 300 0.4 0.5
+QA cash sell 16 0 150 9850 9856
+QA cash sell 16 1 -1 9850 9856
+QA value 18 festering_blade 300 0.4 0.5
+QA cash sell 18 0 150 10000 9856
+QA cash sell 18 1 -1 10000 9856
+QA book 10000 9856 [[1, &"shortsword", 1, false], [2, &"salve", 1, false], [3, &"bandage", 1, false], [4, &"ration", 1, false]] original 3498286051
+QA value 12 festering_blade 300 0.4 0.5
+QA cash dissolve 12 0 { "count": 1, "dust": 150 } 9550 10006
+QA cash dissolve 12 1 { "count": 0, "dust": 0 } 9550 10006
+QA value 16 festering_blade 300 0.4 0.5
+QA cash dissolve 16 0 { "count": 1, "dust": 150 } 9550 10156
+QA cash dissolve 16 1 { "count": 0, "dust": 0 } 9550 10156
+QA value 18 festering_blade 300 0.4 0.5
+QA cash dissolve 18 0 { "count": 1, "dust": 150 } 9550 10306
+QA cash dissolve 18 1 { "count": 0, "dust": 0 } 9550 10306
+QA book 9550 10306 [[1, &"shortsword", 1, false], [2, &"salve", 1, false], [3, &"bandage", 1, false], [4, &"ration", 1, false]] original 3498286051
+QA recycle  9400 10204
+QA resell 19 150 9550 10204
+QA book 9550 10204 [[1, &"shortsword", 1, false], [2, &"salve", 1, false], [3, &"bandage", 1, false], [4, &"ration", 1, false]] original 3498286051
+QA mode buyback load true
+QA automatic shop false
+QA offer 1000 200 true { 8: 90 } festering_blade
+QA sold true 1090 110 <null>
+QA take true { 8: 90 }
+QA pay true
+QA orders {  } {  } false
+QA after true false 1000 200 <null>
+QA saved true
+QA continued true
+QA extract 33 walk true true <null> true
+QA result { "source": "search", "def": "festering_blade", "target": "carried" } [] {  } true
+QA home 11 festering_blade 1
+QA mode autosave load true
+QA automatic shop false
+QA offer 1000 200 true { 8: 90 } festering_blade
+QA auto true
+QA orders {  } {  } false
+QA after true false 1000 200 festering_blade
+QA saved true
+QA continued true
+QA extract 33 walk true true festering_blade true
+QA result { "source": "search", "def": "festering_blade", "target": "carried" } ["festering_blade"] { "festering_blade": true } true
+QA home 11 festering_blade 1
+WARNING: 10352 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4884 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 126 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 19 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+EXIT=0
