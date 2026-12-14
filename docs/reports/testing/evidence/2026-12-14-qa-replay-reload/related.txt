@@ -1,0 +1,17 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_enchant_replay、test_forge_175」的套件：2 个
+最慢套件（仅计方法执行时间）
+  10229.3 ms  131 项  res://tests/run/test_forge_175.gd
+  324.4 ms  26 项  res://tests/run/test_qa_enchant_replay.gd
+跳过 0，未覆盖 0
+======================================================
+通过  157 项断言，2 个套件，耗时 11582 ms
+======================================================
+WARNING: 23682 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5784 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+套件统计 <TMPDIR>/godot_suite_stats.json
+SCRIPT ERROR 数量 0
+非预期 ERROR 数量 0
+EXIT=0
