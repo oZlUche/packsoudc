@@ -665,6 +665,14 @@ static func run_resource_switch(t: TestCase) -> void:
 	var round_searches := [0]
 	var heard := {}
 	var rows: Array[String] = []
+	# 复验 b9d231d9f：选类那一下会先自动搜一次（会话在 choose 里才开）—— 在开会话的信号上就挂好，首搜也收得到
+	s.events.search_opened.connect(func(_node: MapNode, ses: SearchSession) -> void:
+		if heard.has(ses.get_instance_id()):
+			return
+		heard[ses.get_instance_id()] = true
+		ses.searched.connect(func(got: Array[StringName], _met: Dictionary) -> void:
+			round_new.append_array(got)
+			round_searches[0] += 1))
 	for round_i in 12:
 		var ev := s.events.pending_event()
 		if ev == null or not String(ev.id).contains(NodeEvents.RESOURCE_SUFFIX):
@@ -672,17 +680,16 @@ static func run_resource_switch(t: TestCase) -> void:
 			break
 		round_new.clear()
 		round_searches[0] = 0
+		var prev := s.events.current_search
+		var done0 := prev.searches_done if prev != null else int(n.content.get("searches", 0))
+		var found0 := prev.found.size() if prev != null else 0
 		var want := round_i % kinds.size()
 		t.check(s.events.choose(want), "第 %d 回选 %s" % [round_i + 1, kinds[want]])
 		var session := s.events.current_search
 		if session == null:
 			t.check(false, "第 %d 回选完没有搜索会话" % [round_i + 1])
 			break
-		if not heard.has(session.get_instance_id()):
-			heard[session.get_instance_id()] = true
-			session.searched.connect(func(got: Array[StringName], _met: Dictionary) -> void:
-				round_new.append_array(got)
-				round_searches[0] += 1)
+		t.eq(round_searches[0], 1, "第 %d 回选类那一下自动搜了 1 次，信号收到了" % [round_i + 1])
 		picks.append(String(n.content.get(ResourceNodes.PICK, "")))
 		t.eq(picks.back(), String(kinds[want]), "第 %d 回这个点记的是选的那一类" % [round_i + 1])
 		if not forced:
@@ -695,7 +702,9 @@ static func run_resource_switch(t: TestCase) -> void:
 		var want_tags: Array = s.events.search_kind_of(n).get("tags", [])
 		t.check(not want_tags.is_empty(), "第 %d 回这一类配了标签（%s）" % [round_i + 1, want_tags])
 		t.eq(session.only_tags, want_tags, "第 %d 回会话按这一类的标签抽" % [round_i + 1])
-		t.check(round_searches[0] >= 3, "第 %d 回实际搜了 %d 次" % [round_i + 1, round_searches[0]])
+		t.eq(round_searches[0], 4, "第 %d 回实际搜了 4 次（选类自动 1 + 手动 3）" % [round_i + 1])
+		t.eq(round_searches[0], session.searches_done - done0, "第 %d 回信号次数 = 会话计数的增量（%d → %d）" % [round_i + 1, done0, session.searches_done])
+		t.eq(round_new.size(), session.found.size() - found0, "第 %d 回信号收的新增 = 会话累计掉落的增量" % [round_i + 1])
 		t.check(not round_new.is_empty(), "第 %d 回有产出（%d 件）" % [round_i + 1, round_new.size()])
 		var in_kind := round_new.filter(func(id: StringName) -> bool: return SearchSession.in_kind(c.items.get_def(id), want_tags))
 		t.check(not in_kind.is_empty(), "第 %d 回有这一类的东西（%d / %d 件）" % [round_i + 1, in_kind.size(), round_new.size()])

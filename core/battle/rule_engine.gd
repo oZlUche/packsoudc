@@ -195,7 +195,7 @@ static func unpaid(costs: Array, rc: RuleContext) -> Cost:
 	for key in totals:
 		var row: Array = totals[key]
 		if int(row[1]) > 1 and not (row[2] as ResourceCost).can_pay_total(rc, int(row[0])):
-			return row[2] as Cost
+			return (row[2] as ResourceCost).as_total(int(row[0]), int(row[1]))     # 拒绝原因写合计（Codex b9d231d9f）
 	return null
 
 

@@ -10,6 +10,10 @@ extends Cost
 @export var amount: float = 10.0
 ## 从属性表取消耗值，例如 stamina_cost
 @export var amount_stat: StringName = &""
+## P04-4（A7，Codex b9d231d9f）：同一条规则里同种资源几笔合计付不起时，[method RuleEngine.unpaid] 交回的那份「合计」副本：
+## 合计要多少（定点）、几笔。拒绝原因按合计写，不按最后一笔。-1 = 单笔
+var summed := -1
+var parts := 1
 
 
 func _amount_fp(ctx: RuleContext) -> int:
@@ -82,8 +86,19 @@ func pay(ctx: RuleContext) -> void:
 
 
 func trace_info(ctx: RuleContext) -> Dictionary:
-	return {"cost": "ResourceCost", "resource": String(resource_key), "need": _amount_fp(ctx),
+	var out := {"cost": "ResourceCost", "resource": String(resource_key), "need": summed if summed >= 0 else _amount_fp(ctx),
 		"have": ctx.owner.resources.current(resource_key) if ctx.owner.resources.has(resource_key) else 0}
+	if summed >= 0:
+		out["parts"] = parts     # 合计了几笔
+	return out
+
+
+## 合计副本（[member summed]）：同种资源 [param n] 笔加起来要 [param total]
+func as_total(total: int, n: int) -> ResourceCost:
+	var copy := duplicate() as ResourceCost
+	copy.summed = total
+	copy.parts = n
+	return copy
 
 
 ## 142：「消耗 5 耐力」；按属性取的写属性名（数值随加成变，写死反而错）

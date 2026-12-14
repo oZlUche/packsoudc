@@ -475,17 +475,36 @@ static func run_double_call_and_totals(t: TestCase) -> void:
 	t.eq(_cur(out["ctx"]), 10, "耐力 10 一分不扣（不是扣到 0 就停）")
 	t.eq(out["fired"], 0, "效果没放")
 	t.eq(rec.get("spent", {}), {}, "实际扣费为空")
+	var why: Dictionary = rec.get("cost", {})
+	t.eq(int(why.get("need", -1)), 12 * StatMath.ONE, "调用记录的拒绝原因按合计：要 12（%s）" % [why])
+	t.eq(int(why.get("have", -1)), 10 * StatMath.ONE, "可用 10")
+	t.eq(int(why.get("parts", 0)), 2, "合计了 2 笔")
 	var ok12 := _one_call([_stamina(6.0), _stamina(6.0)], func(c, _u): _put(c, BattleStats.RES_STAMINA, 12.0))
 	t.check(bool(ok12["call"]["ok"]), "余额 12：刚好够两笔")
 	t.eq(_cur(ok12["ctx"]), 0, "扣 12，剩 0")
 	t.eq(StatMath.to_int(int((ok12["call"]["spent"] as Dictionary).get("stamina", 0))), 12, "实际扣 12")
 	# 自主出手同样（同一个判定）：两笔各 6、余额 10 的件不出手、不扣
 	var solo := _def(&"p04_double_cost", [_rule(OnSchedule.new(), 1.0, [_hit()], [_stamina(6.0), _stamina(6.0)])])
-	var sctx := _ctx(_row([solo])["board"])
+	var sctx := _ctx(_row([solo])["board"], 7, BattleTrace.new())
 	_put(sctx, BattleStats.RES_STAMINA, 10.0)
 	_run(sctx, 1.05)
 	t.eq(_fires(sctx).size(), 0, "自主：两笔各 6、余额 10 不出手")
 	t.eq(_cur(sctx), 10, "自主：一分不扣")
+	var skips: Array[Dictionary] = []
+	for row in sctx.trace.entries:
+		var data: Dictionary = row["data"]
+		if String(row.get("kind", "")) == BattleTrace.RULE_SKIP and String(data.get("reason", "")) == "cost":
+			skips.append(data.get("cost", {}))
+	t.check(not skips.is_empty(), "自主：内部日志记了拒绝")
+	if not skips.is_empty():
+		t.eq(int(skips[0].get("need", -1)), 12 * StatMath.ONE, "自主日志的拒绝原因按合计：要 12（%s）" % [skips[0]])
+		t.eq(int(skips[0].get("have", -1)), 10 * StatMath.ONE, "自主日志：可用 10")
+		t.eq(int(skips[0].get("parts", 0)), 2, "自主日志：合计 2 笔")
+	# 单笔付不起：照旧按那一笔写，不带「几笔」
+	var single := _one_call([_stamina(6.0)], func(c, _u): _put(c, BattleStats.RES_STAMINA, 4.0))
+	var one: Dictionary = single["call"].get("cost", {})
+	t.eq(int(one.get("need", -1)), 6 * StatMath.ONE, "单笔：要 6")
+	t.check(not one.has("parts"), "单笔：不写几笔")
 	# 充能：机会增长和实际扣费分开记
 	var ch := _one_call([_charge(3)], func(c, u): _rt_of(c, u).state[ChargeCost.KEY] = 1)
 	t.eq(ch["call"].get("opportunity", {}), {"charges": 1}, "拒绝那次：机会 +1")
