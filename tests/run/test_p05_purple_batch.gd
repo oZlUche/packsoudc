@@ -404,3 +404,142 @@ static func run_routes(t: TestCase) -> void:
 	t.begin("紫档同批 · 代表路线（科技 + 宝石必须实物）：魔导杖（代表秘银长剑同一组合）走一次真实搜索 → 随身撤离 → 认证 → 重载 → 全真料制作")
 	for id in ROUTES:
 		_route(t, id, int(ROUTES[id]))
+
+
+## B10（Codex 合批交接 862cf1543）：魔导杖（两颗宝石必须实物）、秘银长剑（一颗宝石 + 金属格尘补）各一圈「在仓真料 → 造一把 → 基地真卖 / 炼金台真炼」，
+## 混料、全真料各一圈；逐资源（金、尘、每种实物）记差额并和手算对照（做法同 test_p05_blue_gem 的 _mage_cycle）。
+## 没有任何一种资源增加 = 没有闭环，不必走反向兑换；出现一增一减直接判失败并写明须补反向兑换
+static func run_b10(t: TestCase) -> void:
+	t.begin("紫档同批 · B10 实卖实炼：魔导杖、秘银长剑 × 混料 / 全真料 × 真卖 / 真炼，金、尘、实物分列，和手算对照；任何一圈都没有资源增加")
+	var c := P00._content()
+	for id in ["smith_magus_staff", "smith_mithril_sword"]:
+		for mode in [StandardCraft.MODE_MIXED, StandardCraft.MODE_REAL]:
+			for branch in ["sell", "dissolve"]:
+				_b10_cycle(t, c, id, String(mode), branch)
+	S.cleanup(SLOT)
+
+
+static func _b10_cycle(t: TestCase, c: TestSupport.Content, id: String, mode: String, branch: String) -> void:
+	var k := "%s %s %s" % [id, "混料" if mode == StandardCraft.MODE_MIXED else "全真料", "真卖" if branch == "sell" else "真炼"]
+	var rec := C._recipe(id)
+	var g := S.flow(c, SLOT, 0.0)
+	g.smith_recipes = SmithRecipeDef.load_all()
+	if g.meta_rules == null:
+		g.meta_rules = GameFlow.load_meta_rules()
+	var items := g.items
+	g.meta = _ready(id)
+	g.meta.funds = 10000
+	g.meta.dust = 10000
+	# 混料：只放必须实物的宝石格；全真料：每一行都放
+	var keys: Array = _real(id) if mode == StandardCraft.MODE_MIXED else Smithy.line_keys(rec)
+	_stock(g.meta, rec, items, keys)
+	var start := Ledger.snapshot(g.meta)
+	var p := StandardCraft.plan(g.meta, rec, mode, items)
+	var hand_dust := 0
+	for key in Smithy.line_keys(rec):
+		if not keys.has(key):
+			hand_dust += _hand_line(rec, String(key), items)
+	t.eq([String(p["why"]), int(p["dust_cost"]), bool(p["roll"])], ["", hand_dust, mode == StandardCraft.MODE_REAL], "%s：报价尘 %d（手算：没放实物的行按尘）、%s初始词条" % [k, hand_dust, "送" if mode == StandardCraft.MODE_REAL else "不送"])
+	var had: Array = g.meta.warehouse.items().map(func(i: ItemInstance) -> int: return i.uid)
+	t.eq(g.standard_craft(StringName(id), mode, StandardCraft.quote_key(p)), "", "%s：造一把" % k)
+	var made: ItemInstance = null
+	for raw in g.meta.warehouse.items():
+		if not had.has((raw as ItemInstance).uid):
+			made = raw
+	t.check(made != null and String(made.def.id) == String(CASES[id]["def"]), "%s：新成品进仓" % k)
+	if made == null:
+		return
+	var value := ItemValue.of_instance(made)
+	var want := _take_of(rec, items, keys)
+	var funds := -rec.funds
+	var dust := -hand_dust
+	if branch == "sell":
+		var ratio := g.sell_ratio()
+		var hand := int(floor(float(value) * ratio))
+		t.eq(g.sell_item(made.uid), hand, "%s：到手 %d 金（= 实例价值 %d × %.2f 向下取整）" % [k, hand, value, ratio])
+		funds += hand
+	else:
+		var r := Alchemy.load_rules()
+		var raw := int(floor(float(value) * (1.0 - r.loss) + 0.0001))
+		var cap := Alchemy.forged_cap(made.def, items)
+		var hand := mini(raw, cap) if cap >= 0 else raw
+		var got := Alchemy.dissolve(g.meta, [made.uid], null, items)
+		t.eq(int(got["dust"]), hand, "%s：得尘 %d（= 实例价值 %d × (1 - %.2f) = %d，成品封顶 %d）" % [k, hand, value, r.loss, raw, cap])
+		dust += hand
+	var d := Ledger.diff(start, Ledger.snapshot(g.meta))
+	var expect := {"funds": funds, "dust": dust, "items": want}
+	t.eq(d, expect, "%s：一圈金 %d、尘 %d、实物 %s、成品 0（手算）" % [k, funds, dust, JSON.stringify(want)])
+	var up: Array = []
+	var down: Array = []
+	for key in ["funds", "dust"]:
+		if int(d[key]) > 0:
+			up.append(key)
+		elif int(d[key]) < 0:
+			down.append(key)
+	for key in d["items"]:
+		if int(d["items"][key]) > 0:
+			up.append(key)
+		elif int(d["items"][key]) < 0:
+			down.append(key)
+	if up.is_empty():
+		t.check(true, "%s：没有任何一种资源增加（%s 减少）—— 不构成闭环" % [k, ", ".join(down)])
+	elif up.size() == 1 and String(up[0]) in ["funds", "dust"]:
+		# 一增一减：补反向兑换 —— 拿增加的那种资源按游戏里最好的无风险兑换率（EconomyCheck 的全部路线）换回减少的那种货币，
+		# 只算货币、不算扣掉的实物（实物只会让缺口更大）；换不回来 = 这一圈净亏
+		var gain_key := String(up[0])
+		var lose_key := "dust" if gain_key == "funds" else "funds"
+		var gain := int(d[gain_key])
+		var lost := -int(d[lose_key])
+		var from := "F" if gain_key == "funds" else "D"
+		var to := "D" if from == "F" else "F"
+		var rate := _best_rate(items, from, to)     # 1 份增加的资源最多换回几份减少的货币
+		# 补回减少的货币 + 补回扣掉的每件实物（按最便宜的无风险拿法，换算成增加的那种资源；拿不到的 = 补不回来）
+		var cost := float(lost) / rate if rate > 0.0 else INF
+		var missing: Array = []
+		for id2 in want:
+			var one := _restore_cost(items, String(id2), from, rate)
+			if one == INF:
+				missing.append(id2)
+			cost += one * float(-int(want[id2]))
+		t.check(float(gain) < cost, "%s：反向兑换：增加 %s %d < 补回所需 %s（%s %d 按最好兑换率 %.4f 换回%s）—— 不构成闭环" % [k, gain_key, gain,
+				"∞" if cost == INF else "%.1f" % cost, lose_key, lost, rate,
+				"；实物 %s 没有无风险的拿法" % JSON.stringify(missing) if not missing.is_empty() else "，实物按最便宜的拿法"])
+	else:
+		t.eq(up, [], "%s：不止一种资源增加，须另补反向兑换" % k)
+	t.check(not down.is_empty(), "%s：至少一种资源减少" % k)
+
+
+static var _rates: Dictionary = {}
+
+
+## 游戏里无风险把 [param from]（"F" 金 / "D" 尘）换成 [param to] 的最好比率：EconomyCheck 路线集合（买 / 尘补 / 造 → 卖 / 炼，多级展开、批量炼化）里
+## 净投入 from、净拿回 to 的路线，to 净得 ÷ from 净投的最大值
+static func _best_rate(items: ItemDatabase, from: String, to: String) -> float:
+	var key := from + to
+	if _rates.has(key):
+		return float(_rates[key])
+	var inp := EconomyCheck.from_disk(items)
+	var best := 0.0
+	for r in EconomyCheck._routes(inp, EconomyCheck._ways(inp, false)):
+		var spend := -EconomyCheck._net(r, from)
+		var got := EconomyCheck._net(r, to)
+		if spend > EconomyCheck.EPS and got > 0.0:
+			best = maxf(best, got / spend)
+	_rates[key] = best
+	return best
+
+
+## 无风险地拿到一件 [param id] 最少要花多少 [param from]（EconomyCheck 的做法：买 / 尘补 / 造；另一种货币按 [param rate] 的反向换算）；没有做法 = INF
+static func _restore_cost(items: ItemDatabase, id: String, from: String, rate: float) -> float:
+	var inp := EconomyCheck.from_disk(items)
+	var ways: Dictionary = EconomyCheck._ways(inp, false)
+	var best := INF
+	for w in ways.get(id, []):
+		var f := float((w as Dictionary).get("f", 0))
+		var dd := float((w as Dictionary).get("d", 0))
+		# 用 from 付自己那份；另一种货币要先用 from 换：1 份 from 换 rate 份另一种
+		var other := dd if from == "F" else f
+		var mine := f if from == "F" else dd
+		var c := mine + (other / rate if rate > 0.0 else (INF if other > 0.0 else 0.0))
+		best = minf(best, c)
+	return best
