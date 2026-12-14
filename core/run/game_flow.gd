@@ -1014,6 +1014,23 @@ func forge(id: StringName, dust: Dictionary = {}, picks: Dictionary = {}) -> Str
 	return why
 
 
+## P05-3 标准制作（清单里开放的白绿配方）：[param mode] = [constant StandardCraft.MODE_DUST] / REAL / MIXED，真料按价值最低补满。
+## 返回空串 = 做了（存盘），否则是原因；报价和提交共用 [method StandardCraft.plan]
+func standard_craft(id: StringName, mode: String) -> String:
+	var r := SmithRecipeDef.find(smith_recipes, id)
+	if r == null:
+		return UiText.t("smithy.no_recipe")
+	var why := String(StandardCraft.plan(meta, r, mode, items)["why"])
+	if why != "":
+		return why
+	var made := StandardCraft.craft(meta, r, mode, items)
+	if made == null:
+		return UiText.t("smithy.full")
+	_credit_forge(id, made)
+	save_meta()
+	return ""
+
+
 ## 453：铁匠铺【补箭】—— 补满仓库里的一捆箭（[param uid]）；返回空串 = 补了（存盘），否则是原因
 func refill_arrows(uid: int) -> String:
 	var why := Fletching.refill(meta, market(), uid)

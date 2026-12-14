@@ -54,6 +54,8 @@ var _group := ""
 var _open: StringName = &""
 ## 354：打开的这张哪几项用尘补：键（同 [method Smithy.have]）→ 件数
 var _dust: Dictionary = {}
+## P05-3：打开的配方在标准制作清单里时选的做法（空 = 补缺，原来的「仅补缺料」，默认）
+var _mode := ""
 ## 354：钱牌下面的现有尘数（炼金开了才露）
 var _dust_have: PanelContainer = null
 var _dust_have_label: Label = null
@@ -103,6 +105,7 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	_stage.add_child(_empty)     # 这一类还没有配方：一块签压在空格子区正中
 	_scroll = RecipeScroll.make(font, func(): request_forge(_open))
 	_scroll.on_dust_toggle = toggle_dust
+	_scroll.mode_picked.connect(pick_mode)
 	_dust_have = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 10, 2, 10, 2)     # 354
 	_dust_have.name = "DustHave"
 	UiTheme.set_tone(_dust_have, UiTheme.tone_of(UiTheme.PANEL_PARCHMENT))
@@ -158,6 +161,7 @@ func open_recipe(id: StringName) -> void:
 		_group = r.group
 	_open = &"" if _open == id else id
 	_dust.clear()
+	_mode = ""
 	rebuild()
 
 
@@ -181,9 +185,12 @@ func rebuild() -> void:
 		if rd == null:
 			continue
 		var why := Smithy.can_forge(flow.meta, rd, flow.items)
+		var lit_ := why == "" or StandardCraft.listed(rd, flow.items) and StandardCraft.MODES.any(
+			func(m: String) -> bool: return String(StandardCraft.plan(flow.meta, rd, m, flow.items)["why"]) == "")     # P05-3：标准制作哪种做法能做也算亮
 		any[rd.group] = true
-		if why == "":
+		if lit_:
 			ready_[rd.group] = true
+			why = ""
 		if rd.group == _group:
 			mine.append(rd)
 			whys[rd.id] = why
@@ -245,7 +252,10 @@ func rebuild() -> void:
 	_dust_have.visible = flow.alchemy_open()
 	_dust_have_label.text = str(flow.meta.dust)
 	_scroll.visible = open_recipe_def != null
-	if open_recipe_def != null:
+	if open_recipe_def != null and _mode != "" and StandardCraft.listed(open_recipe_def, flow.items):
+		_show_standard(open_recipe_def)
+	elif open_recipe_def != null:
+		_scroll.show_standard(StandardCraft.listed(open_recipe_def, flow.items))
 		var mat_defs := {}     # 279：材料格画仓库里会被扣的那件（310：格序号 → ItemDef）
 		var picks := Smithy.slot_picks(flow.meta, open_recipe_def)
 		for i in picks.size():
@@ -368,6 +378,42 @@ func _aim_pointer() -> void:
 	_scroll.pointer_x = c.get_global_rect().get_center().x - _scroll.get_global_rect().position.x
 
 
+## P05-3：清单里的配方按选的做法报价（[method StandardCraft.plan]，预览和提交共用）：材料格画会扣的真料件数和尘补件数，尘、说明、打造键跟着报价
+func _show_standard(r: SmithRecipeDef) -> void:
+	_dust.clear()
+	var p := StandardCraft.plan(flow.meta, r, _mode, flow.items)
+	var used := {}
+	var mat_defs := {}
+	var picks: Dictionary = p["picks"]
+	for key in picks:
+		var uids: Array = picks[key]
+		used[key] = uids.size()
+		if key.begins_with("slot:") and not uids.is_empty():
+			var inst := flow.meta.warehouse.get_item(int(uids[0]))
+			if inst != null:
+				mat_defs[int(key.substr(5))] = inst.def
+	var lines := {}
+	var dust: Dictionary = p["dust"]
+	for key in dust:
+		lines[key] = {"cost": Alchemy.line_cost(r, key, flow.items), "n": int(dust[key])}
+	var why := String(p["why"])
+	if why != "" and _mode != StandardCraft.MODE_DUST:
+		used = Smithy.have(flow.meta, r)     # 做不了：素材格照实写仓库里有几件（看得出缺哪样）
+	_scroll.show_recipe(r, flow.items, used, why, mat_defs, lines, int(p["dust_cost"]))
+	_scroll.show_standard(true, _mode, why if why != "" else String(p["notice"]))
+
+
+## P05-3：选做法（标准制作那一行的键；空 = 补缺）
+func pick_mode(mode: String) -> void:
+	_mode = mode if StandardCraft.MODES.has(mode) else ""
+	_dust.clear()
+	rebuild()
+
+
+func craft_mode() -> String:
+	return _mode
+
+
 ## 354：能用尘补的几项（会打且打造过、这项缺、能补）：键 → {"cost", "n"}；顺手把 [member _dust] 里不再缺的去掉、多的压到缺几件
 func dust_lines(r: SmithRecipeDef, got: Dictionary) -> Dictionary:
 	var out := {}
@@ -397,6 +443,8 @@ func toggle_dust(key: String) -> void:
 	if _open == &"":
 		return
 	var r := SmithRecipeDef.find(flow.smith_recipes, _open)
+	if _mode != "":
+		return     # P05-3：标准制作的尘由做法决定，不逐样点
 	if _dust.has(key):
 		_dust.erase(key)
 	elif r != null:
@@ -414,6 +462,9 @@ func request_forge(id: StringName) -> void:
 	var r := SmithRecipeDef.find(flow.smith_recipes, id)
 	if r == null:
 		return
+	if id == _open and _mode != "" and StandardCraft.listed(r, flow.items):
+		forge(id)     # P05-3：标准制作按价值最低自动配料，不弹选料窗
+		return
 	var dust := _dust if id == _open else {}
 	if Smithy.line_keys(r).any(func(k: String) -> bool: return Smithy.line_need(r, k, dust) > 0):
 		pick_requested.emit(id)
@@ -425,7 +476,8 @@ func request_forge(id: StringName) -> void:
 func forge(id: StringName, picks: Dictionary = {}) -> String:
 	var r := SmithRecipeDef.find(flow.smith_recipes, id)
 	var def := flow.items.get_def(r.output) if r != null else null
-	var why := flow.forge(id, _dust if id == _open else {}, picks)
+	var std := r != null and id == _open and _mode != "" and StandardCraft.listed(r, flow.items)
+	var why := flow.standard_craft(id, _mode) if std else flow.forge(id, _dust if id == _open else {}, picks)
 	if why == "":
 		_dust.clear()
 	var name_ := Names.of(def) if def != null else String(id)
