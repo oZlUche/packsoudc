@@ -8,6 +8,7 @@ const NodeScreens := preload("res://tests/ui/test_node_screens.gd")
 const Support := preload("res://tests/run/flow_support.gd")
 const Loop := preload("res://tests/run/test_p04_loop.gd")
 const Flow := preload("res://tests/run/test_p04_flow.gd")
+const Formal := preload("res://tests/run/p04_formal.gd")
 const PREFIX := "p04a1"
 const STEPS := 10
 const SEED := 21
@@ -39,7 +40,23 @@ static func _play(c: TestSupport.Content, kit: LoadoutDef, on: bool, diff: Diffi
 	var run := f.begin(ch, kit, SEED, [] as Array[int], null, [], diff)
 	if run == null:
 		return {}
-	var out := {"route": [], "finds": [], "affixed": 0, "battles": [], "build_sample": run.build_sample}
+	var out := _walk(f, run)
+	out["outcome"] = String(f.result.outcome) if f.result != null else "none"
+	out["value"] = f.result.value if f.result != null else -1
+	out["carried"] = f.result.carried.map(func(i: ItemInstance) -> String: return String(i.def.id)) if f.result != null else []
+	if f.screen == GameFlow.Screen.RESULT:
+		f.finish_result()
+	var unlocks: Array = Array(f.meta.unlocks).map(func(u: StringName) -> String: return String(u))
+	unlocks.sort()
+	out["unlocks"] = unlocks
+	f.to_main_menu()
+	Support.cleanup(PREFIX)
+	return out
+
+
+## 同一套固定操作走完一局（出生 → [constant STEPS] 步 → 最近的免费撤离点）；记路线、搜索、词条件数、战斗（含玩家终局生命）
+static func _walk(f: GameFlow, run: RunState) -> Dictionary:
+	var out := {"route": [], "finds": [], "affixed": 0, "battles": [], "hp": [], "build_sample": run.build_sample}
 	run.events.search_opened.connect(func(n: MapNode, session: SearchSession):
 		session.searched.connect(func(_found: Array[StringName], encounter: Dictionary):
 			var ids: Array[String] = []
@@ -50,7 +67,9 @@ static func _play(c: TestSupport.Content, kit: LoadoutDef, on: bool, diff: Diffi
 					out["affixed"] = int(out["affixed"]) + 1
 			(out["finds"] as Array).append("%d:%s%s" % [n.id, ",".join(ids), " 遇敌" if not encounter.is_empty() else ""])))
 	run.events.battle_finished.connect(func(n: MapNode, res: BattleResult, won: bool):
-		(out["battles"] as Array).append("%d:%s:%.1f" % [n.id, "胜" if won else "负", res.duration_sec()]))
+		var hp: Array = ((res.final.get("sides", [{}])[0] as Dictionary).get("resources", {}) as Dictionary).get("hp", [-1, -1])
+		(out["battles"] as Array).append("%d:%s:%.1f" % [n.id, "胜" if won else "负", res.duration_sec()])
+		(out["hp"] as Array).append("%d/%d" % [int(hp[0]), int(hp[1])]))
 	f.pick_spawn(run.map.entry_ids[0])
 	for _i in STEPS:
 		if run.is_over():
@@ -77,16 +96,6 @@ static func _play(c: TestSupport.Content, kit: LoadoutDef, on: bool, diff: Diffi
 			Support.settle(f)
 		if f.screen != GameFlow.Screen.RESULT and not run.is_over():
 			f.extract()
-	out["outcome"] = String(f.result.outcome) if f.result != null else "none"
-	out["value"] = f.result.value if f.result != null else -1
-	out["carried"] = f.result.carried.map(func(i: ItemInstance) -> String: return String(i.def.id)) if f.result != null else []
-	if f.screen == GameFlow.Screen.RESULT:
-		f.finish_result()
-	var unlocks: Array = Array(f.meta.unlocks).map(func(u: StringName) -> String: return String(u))
-	unlocks.sort()
-	out["unlocks"] = unlocks
-	f.to_main_menu()
-	Support.cleanup(PREFIX)
 	return out
 
 
@@ -105,28 +114,33 @@ static func run_ruins_off_vs_on(t: TestCase) -> void:
 		t.check(not off.is_empty() and not on.is_empty(), "%s：两局都开得了" % name)
 		if off.is_empty() or on.is_empty():
 			continue
-		t.check(not bool(off["build_sample"]) and bool(on["build_sample"]), "%s：关的不开、开的开" % name)
-		t.eq(off["route"], on["route"], "%s：路线一致（%s）" % [name, off["route"]])
-		t.eq(int(off["affixed"]), 0, "%s：关入口不抽词条" % name)
-		var fo: Array = off["finds"]
-		var fn: Array = on["finds"]
-		t.eq(fo.size(), fn.size(), "%s：搜索次数一致（%d）" % [name, fo.size()])
-		var diffs: Array[String] = []
-		for i in mini(fo.size(), fn.size()):
-			var a := String(fo[i])
-			var b := String(fn[i])
-			t.eq(a.get_slice(":", 0), b.get_slice(":", 0), "%s：第 %d 次搜索在同一个点" % [name, i + 1])
-			t.eq(a.contains("遇敌"), b.contains("遇敌"), "%s：第 %d 次遇敌与否一致" % [name, i + 1])
-			t.eq(a.get_slice(":", 1).split(",", false).size(), b.get_slice(":", 1).split(",", false).size(), "%s：第 %d 次件数一致" % [name, i + 1])
-			if a != b:
-				diffs.append("搜索 %d：关 %s → 开 %s" % [i + 1, a, b])
-		t.eq(off["battles"], on["battles"], "%s：原战斗逐场一致（%s）" % [name, off["battles"]])
-		t.eq(off["outcome"], on["outcome"], "%s：结局一致（%s）" % [name, off["outcome"]])
-		t.eq(off["value"], on["value"], "%s：结算价值一致（%d）" % [name, int(off["value"])])
-		t.eq(off["carried"], on["carried"], "%s：带出的件一致" % name)
-		t.eq(off["unlocks"], on["unlocks"], "%s：解锁一致" % name)
-		print("[p04-a1] %s 种子 %d：路线 %s；战斗 %s；结局 %s 价值 %d；开入口抽到词条 %d 件；搜索差异 %d 处%s" % [name, SEED, off["route"], off["battles"],
-			off["outcome"], int(off["value"]), int(on["affixed"]), diffs.size(), ("：" + "；".join(diffs)) if not diffs.is_empty() else ""])
+		_compare(t, name, off, on, "")
+
+
+## 关入口基线对开入口：逐项比；差异打到日志（[param tag] 区分高生命 / 正式生命两组）
+static func _compare(t: TestCase, name: String, off: Dictionary, on: Dictionary, tag: String) -> void:
+	t.check(not bool(off["build_sample"]) and bool(on["build_sample"]), "%s：关的不开、开的开" % name)
+	t.eq(off["route"], on["route"], "%s：路线一致（%s）" % [name, off["route"]])
+	t.eq(int(off["affixed"]), 0, "%s：关入口不抽词条" % name)
+	var fo: Array = off["finds"]
+	var fn: Array = on["finds"]
+	t.eq(fo.size(), fn.size(), "%s：搜索次数一致（%d）" % [name, fo.size()])
+	var diffs: Array[String] = []
+	for i in mini(fo.size(), fn.size()):
+		var a := String(fo[i])
+		var b := String(fn[i])
+		t.eq(a.get_slice(":", 0), b.get_slice(":", 0), "%s：第 %d 次搜索在同一个点" % [name, i + 1])
+		t.eq(a.contains("遇敌"), b.contains("遇敌"), "%s：第 %d 次遇敌与否一致" % [name, i + 1])
+		t.eq(a.get_slice(":", 1).split(",", false).size(), b.get_slice(":", 1).split(",", false).size(), "%s：第 %d 次件数一致" % [name, i + 1])
+		if a != b:
+			diffs.append("搜索 %d：关 %s → 开 %s" % [i + 1, a, b])
+	t.eq(off["battles"], on["battles"], "%s：原战斗逐场一致（%s）" % [name, off["battles"]])
+	t.eq(off["outcome"], on["outcome"], "%s：结局一致（%s）" % [name, off["outcome"]])
+	t.eq(off["value"], on["value"], "%s：结算价值一致（%d）" % [name, int(off["value"])])
+	t.eq(off["carried"], on["carried"], "%s：带出的件一致" % name)
+	t.eq(off["unlocks"], on["unlocks"], "%s：解锁一致" % name)
+	print("[p04-a1]%s %s 种子 %d：路线 %s；战斗 %s；结局 %s 价值 %d；开入口抽到词条 %d 件；搜索差异 %d 处%s" % [tag, name, SEED, off["route"], off["battles"],
+		off["outcome"], int(off["value"]), int(on["affixed"]), diffs.size(), ("：" + "；".join(diffs)) if not diffs.is_empty() else ""])
 
 
 static func run_closed_chapters(t: TestCase) -> void:
@@ -154,3 +168,46 @@ static func run_closed_chapters(t: TestCase) -> void:
 		t.eq(affixed, 0, "%s：搜到 %d 件，没有词条" % [id, got.size()])
 		print("[p04-a1] %s：搜到 %s" % [id, got.map(func(i: ItemInstance) -> String: return String(i.def.id))])
 		s.dispose()
+
+
+## Codex c3d54b121 第 1 条：上面那组用的是测试流程默认的 10,000 生命；这组走真游戏场景和出发页（[code]p04_formal.gd[/code]）：
+## 默认角色安德鲁斯、正式生命 160、跳过教程领的开局装备，入口关 / 开各跑一遍，同样逐项比，另比每场玩家终局生命
+static func _play_formal(root: Window, level: StringName, on: bool) -> Dictionary:
+	var g := Formal.game(root, PREFIX)
+	var run := Formal.depart(g, SEED, level, 1 if on else 0)
+	if run == null:
+		g.free()
+		Support.cleanup(PREFIX)
+		return {}
+	var f: GameFlow = g.flow
+	var who := Formal.identity(run)
+	var out := _walk(f, run)
+	out["who"] = "%s 生命 %d" % [who["character"], int(who["max_hp"])]
+	out["max_hp"] = int(who["max_hp"])
+	out["outcome"] = String(f.result.outcome) if f.result != null else "none"
+	out["value"] = f.result.value if f.result != null else -1
+	out["carried"] = f.result.carried.map(func(i: ItemInstance) -> String: return String(i.def.id)) if f.result != null else []
+	if f.screen == GameFlow.Screen.RESULT:
+		f.finish_result()
+	var unlocks: Array = Array(f.meta.unlocks).map(func(u: StringName) -> String: return String(u))
+	unlocks.sort()
+	out["unlocks"] = unlocks
+	g.free()
+	Support.cleanup(PREFIX)
+	return out
+
+
+static func frame_formal_off_vs_on(t: TestCase, root: Window) -> void:
+	t.begin("P04-5 返修 · A1 正式角色与生命：出发页默认角色（生命 160）普通 / 进阶 1 / 进阶 12，关入口对开入口，同种子同操作逐项一致，每场玩家终局生命一致")
+	for level in LEVELS:
+		var name := String(level) if level != &"" else "normal"
+		var off := _play_formal(root, level, false)
+		var on := _play_formal(root, level, true)
+		t.check(not off.is_empty() and not on.is_empty(), "%s：两局都从出发页出发了" % name)
+		if off.is_empty() or on.is_empty():
+			continue
+		t.eq(int(off["max_hp"]), 160, "%s：正式生命 160（%s）" % [name, off["who"]])
+		t.eq(off["who"], on["who"], "%s：同一个角色、同样的生命" % name)
+		_compare(t, name, off, on, "[正式]")
+		t.eq(off["hp"], on["hp"], "%s：每场玩家终局生命一致（%s）" % [name, off["hp"]])
+		print("[p04-a1][正式] %s：%s；每场终局生命 %s" % [name, off["who"], off["hp"]])
