@@ -88,6 +88,9 @@ var fuse_partner: Callable = Callable()
 ## 再叫 `func(held: ItemInstance, home: ItemContainer, target: ItemInstance, target_home: ItemContainer, ghost: Rect2) -> void`
 ## （[param ghost] = 松手那一刻残影的全局矩形，确认窗在那儿画半透明的手上那件）。不给 = 压上去照常顶替
 var fuse_drop: Callable = Callable()
+## QA-Shop-Stack：压在正好一件上、持有方说「这两件不许碰」—— `func(held: ItemInstance, other: ItemInstance) -> String`，
+## 非空 = 那句原因：预览标红、松手弹回原处并 [signal fuse_refused] 说出来，不顶替也不合（商店里没成交的同种两摞）
+var fuse_veto: Callable = Callable()
 var _views: Array[ContainerView] = []
 
 var _inst: ItemInstance = null
@@ -617,6 +620,12 @@ func _update_preview(global_pos: Vector2) -> void:
 		grid_view.set_preview(cells, origin, true)     # 314：压在能合的那件上 = 合成（绿的，不算顶替；松手先弹确认窗）
 		return
 
+	var veto := _veto_grid(inv, origin)
+	if veto != "":
+		grid_view.set_preview(cells, origin, false)     # QA-Shop-Stack：红的，不顶替
+		_set_drop_hint(veto)
+		return
+
 	var why := _fuse_blocked(grid_view, origin, global_pos)
 	if why != "":
 		grid_view.set_preview(cells, origin, false)     # 317 U01：光标在搭档上、却还压着别的 —— 红的，不顶替
@@ -936,7 +945,9 @@ func drop_at(global_pos: Vector2) -> bool:
 			var under := _fuse_target_grid(gv.inventory, at0)
 			if under != null:
 				return _begin_fuse(under, gv.inventory, global_pos)
-			var why := _fuse_blocked(gv, at0, global_pos)
+			var why := _veto_grid(gv.inventory, at0)
+			if why == "":
+				why = _fuse_blocked(gv, at0, global_pos)
 			if why != "":
 				_restore()
 				AudioHub.play(&"bag.invalid")
@@ -1119,6 +1130,17 @@ func _fuse_target_grid(inv: GridInventory, origin: Vector2i) -> ItemInstance:
 	return b if b != null and bool(fuse_partner.call(_inst, b)) else null
 
 
+## QA-Shop-Stack：压在正好一件上、持有方不许这两件碰（[member fuse_veto]）。返回原因；没有空串
+func _veto_grid(inv: GridInventory, origin: Vector2i) -> String:
+	if _inst == null or not _payload.is_empty() or not fuse_veto.is_valid() or inv == null:
+		return ""
+	var under := inv.displaced_by(_inst.def, origin, _rot, _inst.uid)
+	if under.size() != 1:
+		return ""
+	var b := inv.get_item(int(under[0]))
+	return String(fuse_veto.call(_inst, b)) if b != null else ""
+
+
 ## 317 U01：光标停在能合的搭档上、拖着的这件却压了不止一件 —— 是想合成，不按顶替处理。
 ## 返回要说的那句（压到两件搭档 / 还压到别的）；不是这种情况返回空
 func _fuse_blocked(gv: InventoryView, origin: Vector2i, global_pos: Vector2) -> String:
@@ -1186,7 +1208,11 @@ func _enchant_target(inv: GridInventory, origin: Vector2i) -> ItemInstance:
 	if under.size() != 1:
 		return null
 	var b := inv.get_item(int(under[0]))
-	return b if Forge.accepts(b) else null
+	if b == null or not Forge.accepts(b):
+		return null
+	if fuse_veto.is_valid() and String(fuse_veto.call(_inst, b)) != "":
+		return null     # QA-Shop-Enchant：持有方不许（没成交）—— 不附魔，交给 [method _veto_grid] 标红、弹回
+	return b
 
 
 ## 175：「附魔：嗜血的长剑」（武器原有的附魔被覆盖时再写一句）

@@ -154,9 +154,23 @@ func _try_fuse_hint() -> bool:
 	return true
 
 
+## QA-Shop-Stack：同种能叠、但有一摞没成交（商店里他的货、你拿着没付的、你放上秤的）—— 不叠也不顶替，弹回去说一句
+func _stack_veto(held: ItemInstance, other: ItemInstance) -> String:
+	if ItemStack.can_merge(held, other) and not (_fusable(held) and _fusable(other)):
+		return UiText.t("shop.no_stack")
+	if Forge.is_token(held) and Forge.accepts(other) and not (_usable(held) and _usable(other)):
+		return UiText.t("shop.no_use")     # QA-Shop-Enchant：没成交的铸牌、武器不能附魔
+	return ""
+
+
+## QA-Shop-Use：这件能不能拿来用（吃、附魔）：商店过滤许、店也说已成交
+func _usable(inst: ItemInstance) -> bool:
+	return _fusable(inst) and not ShopSession.blocks(_run, inst.uid)
+
+
 func _fuse_partner(held: ItemInstance, other: ItemInstance) -> bool:
 	if ItemStack.can_merge(held, other):
-		return true     # 大地结晶：同种的拖到一起叠成一摞
+		return _fusable(held) and _fusable(other)     # 大地结晶：同种的拖到一起叠成一摞（QA-Shop-Stack：没成交的也不许叠）
 	var crafting := CraftingModule.of(_run)
 	return crafting != null and crafting.home_of(other.uid) != null and _fusable(held) and _fusable(other) and crafting.partner_ok(held, other)
 
@@ -195,18 +209,25 @@ func _build() -> void:
 	_drag.items_displaced.connect(_on_displaced)
 	_drag.grab_refused.connect(func(uid: int): _hint_text(DragLayer.refused_notice(_run.board, uid)))     # 207 / 255
 	# 314：合成只有一种 —— 拿起一件、拖到能合的那件上松手、确认（拿起时能合的那几件标小锤）
+	_drag.fuse_refused.connect(_hint_text)     # 317 U01；QA-Shop-Stack / Enchant 的拦截也说在这
+	_drag.fuse_veto = _stack_veto
 	var crafting := CraftingModule.of(_run)     # 101：合成是一局的模块
 	if crafting != null:
 		crafting.done.connect(_on_crafted)
 		_drag.fuse_partner = _fuse_partner
-		_drag.fuse_refused.connect(_hint_text)     # 317 U01
 		_drag.fuse_drop = func(held: ItemInstance, home: ItemContainer, target: ItemInstance, target_home: ItemContainer, ghost: Rect2) -> void:
 			if ItemStack.can_merge(held, target):
-				ItemStack.merge(held, home, target, target_home)     # 叠上就完，不用确认
+				if _fusable(held) and _fusable(target):     # QA-Shop-Stack：松手这一刻再核一遍归属
+					ItemStack.merge(held, home, target, target_home)     # 叠上就完，不用确认
+				else:
+					_hint_text(UiText.t("shop.no_stack"))
 				return
 			ask_fuse_items(held, home, target, target_home, ghost)
 	# 175 第三批：铸牌压到武器上放手 = 附魔（任何格子容器里都行；铸牌已经拿在手上）
 	_drag.enchant_drop = func(token: ItemInstance, grid: GridInventory, weapon_uid: int) -> bool:
+		if not _usable(token) or not _usable(grid.get_item(weapon_uid)):     # QA-Shop-Enchant：松手这一刻再核一遍
+			_hint_text(UiText.t("shop.no_use"))
+			return false
 		return InventoryService.enchant(token, null, grid, weapon_uid)
 	# 084：停在道具上的悬浮说明（名、稀有度、标签、效果、武器的冷却与 DPS、槽）
 	tip = HoverTip.new()

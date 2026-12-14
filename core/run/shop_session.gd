@@ -146,6 +146,18 @@ func belt_price_of(skill_id: StringName) -> int:
 
 
 #region 谁的东西
+## QA-Shop-Use：店开着时这件还没成交（他的货 —— 在他棋盘上或你拿着没付；你放上秤的）—— 不许吃、合成、附魔、叠堆
+func unsettled(uid: int) -> bool:
+	return active and (_owned.has(uid) or board.has_item(uid))
+
+
+## QA-Shop-Use：[param run] 里开着的店说这件还没成交（服务层统一问这一句；没开店 = false）
+static func blocks(run: RunState, uid: int) -> bool:
+	if run == null or run.events == null or run.events.current_shop == null:
+		return false
+	return run.events.current_shop.unsettled(uid)
+
+
 ## 这件是商人的（在他棋盘上没被你放上桌的，或你拿着还没成交的）
 func is_merchants(uid: int) -> bool:
 	return _owned.has(uid)
