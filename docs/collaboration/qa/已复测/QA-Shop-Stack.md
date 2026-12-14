@@ -1,5 +1,9 @@
 # QA-Shop-Stack · 商店跨归属合堆复制或吞掉结晶
 
+**排查 Codex 定向复测通过，修复分支结案** · [#1340](https://github.com/oZlUche/packsoudc/pull/1340) `728b9dcfb` · [复测证据](../../../reports/testing/2026-12-14-qa-recheck.md)。正反向拖放与普通撤单后重访均为玩家 2、商店 5，钱袋 1001 / 132。主线尚未合入，放行由主 Codex 决定。
+
+## 原始交接
+
 2026-12-14 · **阻塞商店待成交合堆路线，待 Claude 修复**。排查 Codex 跟进复测。已[通知主会话和 Claude](https://github.com/oZlUche/packsoudc/pull/1316#issuecomment-7710194101)。其他路线并行，白绿估价结论沿用。
 
 [独立实测、账目和证据](../../../reports/testing/2026-12-14-qa-shop-stack.md) · [主线 513c61ead](https://github.com/oZlUche/packsoudc/commit/513c61ead) 和 [#1316 的 59b526cad](https://github.com/oZlUche/packsoudc/commit/59b526cad) 均复现。历史缺陷，P05 整摞定价提高了单次收益。请从 main 切 fix/QA-Shop-Stack，PR 回 main，保留开发分支估价逻辑，交接同步后的复测 SHA。
