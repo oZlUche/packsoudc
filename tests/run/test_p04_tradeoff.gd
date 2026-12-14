@@ -133,6 +133,9 @@ static func _fight(run: RunState, content: Dictionary, scene: String, made_count
 	var taken := 0
 	var blocked := 0
 	var counters := 0
+	var healed := 0
+	var regen := 0
+	var heal_events := 0
 	var hp_left := StatMath.to_int(me.max_hp)
 	for e in res.log:
 		if e.name == BattleEvent.ITEM_FIRED and e.side == 0:
@@ -144,13 +147,20 @@ static func _fight(run: RunState, content: Dictionary, scene: String, made_count
 				stamina -= delta
 			elif key == String(BattleStats.RES_HP):
 				hp_left = StatMath.to_int(int(e.payload.get("current", 0)))
+				# Codex c3d54b121：回血从哪来要用实际事件核对 —— 治疗（道具、技能）和自然回复分开记
+				if delta > 0 and String(e.payload.get("reason", "")) == String(BattleEvent.REASON_HEAL):
+					healed += delta
+					heal_events += 1
+				elif delta > 0 and String(e.payload.get("reason", "")) == String(BattleEvent.REASON_REGEN):
+					regen += delta
 		elif e.name == BattleEvent.DAMAGE and e.side == 0:
 			taken += int(e.payload.get("amount", 0))
 			blocked += int(e.payload.get("block", 0))
 			if bool(e.payload.get(DamageResolver.COUNTER, false)):
 				counters += 1
 	return {"won": res.winner == 0, "sec": snappedf(res.duration_sec(), 0.1), "hp_left": hp_left, "hp_max": StatMath.to_int(me.max_hp),
-		"acts": acts, "stamina": StatMath.to_int(stamina), "taken": StatMath.to_int(taken), "blocked": StatMath.to_int(blocked), "counters": counters}
+		"acts": acts, "stamina": StatMath.to_int(stamina), "taken": StatMath.to_int(taken), "blocked": StatMath.to_int(blocked), "counters": counters,
+		"healed": StatMath.to_int(healed), "heal_events": heal_events, "regen": StatMath.to_int(regen)}
 
 
 ## 把地上的（同一次搜索翻到的）和地上没有时的小件塞进盾所在的包，直到余格 < 需要的格数。返回塞进去的件数
@@ -200,7 +210,7 @@ static func run_leave_vs_fill(t: TestCase) -> void:
 	t.begin("P04-5 · A11 取舍：同一面留白盾，留空对塞满 · 三条自然路线 × 两档生命 × 六种场面（短 / 长 / 高护甲 / 高回复 / 反击 / 低生命）")
 	var c := NodeScreens._content()
 	var kit := NodeScreens._kit(c)
-	var lines: Array[String] = ["route\tseed\tshield\taffix\tprofile\tvariant\tscene\tenemy\twon\tsec\thp_left\thp_max\tacts\tstamina\ttaken\tblocked\tcounters\tblock_stat\tfree\titems\tvalue\tweight\tcap\tload"]
+	var lines: Array[String] = ["route\tseed\tshield\taffix\tprofile\tvariant\tscene\tenemy\twon\tsec\thp_left\thp_max\tacts\tstamina\ttaken\tblocked\tcounters\tblock_stat\tfree\titems\tvalue\tweight\tcap\tload\thealed\theal_events\tregen"]
 	var tally := {"leave": 0, "fill": 0, "even": 0}
 	var covered := {}
 	var differ := 0
@@ -253,7 +263,7 @@ static func run_leave_vs_fill(t: TestCase) -> void:
 					lines.append("\t".join(PackedStringArray([str(routes), str(route["seed"]), String(shield.def.id), JSON.stringify(ItemAffixes.of(shield).get("rolls", [])),
 						profile, variant, scene, String(row["id"]) + ("+反击" if bool(row.get("made_counter", false)) else ""), str(r["won"]), str(r["sec"]), str(r["hp_left"]), str(r["hp_max"]), str(r["acts"]),
 						str(r["stamina"]), str(r["taken"]), str(r["blocked"]), str(r["counters"]), str(block), str(free), str(carry["items"]),
-						str(carry["value"]), str(carry["weight"]), str(carry["cap"]), str(carry["load"])])))
+						str(carry["value"]), str(carry["weight"]), str(carry["cap"]), str(carry["load"]), str(r["healed"]), str(r["heal_events"]), str(r["regen"])])))
 				(got["flow"] as GameFlow).to_main_menu()
 				Support.cleanup(PREFIX)
 			for scene in SCENES:
