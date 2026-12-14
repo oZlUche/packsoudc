@@ -350,6 +350,8 @@ static func run_import_gate(t: TestCase) -> void:
 		eco.rho = 0.9
 		var econ := _economy(0.3)
 		econ.shop_exclude_tags = [&"material", &"valuable"]     # 局内商店不卖这两件，只看基地两种摊
+		econ.shop_price_mult = 2.0     # 离店买回也贵（导入一直比买回；这里只看基地两种摊）
+		econ.bullion_premium = 1.2
 		var report := ImportReport.new()
 		ContentImporter._validate_spread(eco, {"res://t/econ.tres": econ}, report)
 		var errs := report.errors.filter(func(e: Dictionary) -> bool: return String(e.get("path", "")) == "spread")
@@ -398,6 +400,7 @@ static func run_slot_counterexamples(t: TestCase) -> void:
 	w.sell_ratio = 1.0
 	var miss := SpreadCheck.run(w)
 	t.check(bool(miss["ok"]) and _row(miss, "t_bag_100", SpreadCheck.BUY_LOOSE, SpreadCheck.SELL_BASE).is_empty(), "（对照）不比包位：这只包根本没进表，判不出")
+	w.buy_back = false     # 下面两处对照只看包位、货架本身（离店买回另有一条，见 run_buy_back）
 	w.bag_pool = _bag_pool(bag)
 	var hit := SpreadCheck.run(w)
 	var r := _row(hit, "t_bag_100", SpreadCheck.BUY_LOOSE + "·" + SpreadCheck.BUY_BAG, SpreadCheck.SELL_BASE)
@@ -407,6 +410,7 @@ static func run_slot_counterexamples(t: TestCase) -> void:
 	t.check(bool(SpreadCheck.run(w)["ok"]), "集市级数到不了包位那一级：不上架、不报")
 	# 局内包位：店价倍率 0.4 买包、基地 0.5 收 → 倒挂；包不在普通候选里
 	var w2 := _world([bag])
+	w2.buy_back = false
 	var econ := _economy(0.3)
 	econ.shop_price_mult = 0.4
 	econ.shop_bag_slot_chance = 1.0
@@ -422,6 +426,7 @@ static func run_slot_counterexamples(t: TestCase) -> void:
 	# 地图写死的货架：珍宝在局内候选里被排除，只有货架上有；手续费 1.0 → 面值买、面值收 = 等价
 	var gem := _def("t_gem_shelf", 100, [&"valuable", &"treasure"], false, 3)
 	var w3 := _world([gem])
+	w3.buy_back = false
 	w3.market.loose_bypass_tags = []
 	w3.market.loose_extra_tags = []
 	var e3 := _economy(0.3)
@@ -450,6 +455,7 @@ static func run_slot_counterexamples(t: TestCase) -> void:
 	eco.rho = 0.9
 	var econ4 := _economy(0.3)
 	econ4.shop_exclude_tags = [&"bag"]
+	econ4.shop_price_mult = 2.0     # 局内包位、离店买回都贵，导入这里只看散货摊包位
 	var rep0 := ImportReport.new()
 	ContentImporter._validate_spread(eco, {"res://t/econ.tres": econ4}, rep0)
 	t.check(rep0.ok(), "（对照）本批没有这只包的包池：标准包池里没它，导入不报")
@@ -461,7 +467,7 @@ static func run_slot_counterexamples(t: TestCase) -> void:
 	t.check(not rep.ok(), "本批包池里有它：导入报错不产出")
 	var msgs := errs.map(func(e: Dictionary) -> String: return String(e["message"]))
 	t.eq(msgs.filter(func(m: String) -> bool: return m.begins_with("等价") and m.contains("散货摊·包位")).size(), 1, "报了这只包在散货摊包位等价")
-	t.eq(msgs.filter(func(m: String) -> bool: return m.begins_with("倒挂") and m.contains("局内商店·包位")).size(), 1, "同一个包池也进局内包位：店价 0.9 买、基地 1.0 收，倒挂一并报")
+	t.eq(msgs.size(), 1, "只报这一条（局内包位、离店买回 ×2.0 都不倒挂）")
 
 
 static func run_quantity_bound(t: TestCase) -> void:
@@ -506,15 +512,28 @@ static func run_quantity_bound(t: TestCase) -> void:
 	w.sell_ratio = 0.1234567891234
 	var bad := SpreadCheck.run(w)
 	t.check(not bool(bad["ok"]) and (bad["inexact"] as Array).size() == 1, "卖比 13 位小数：上界判不了，记一条，不放行")
-	# 局内商人按单件定价收整摞：回收不随件数涨，没有上界行
+	# 局内商人收整摞 = floor(一件定价 × 件数 × 出售比例)（Codex 74fd078e8 返修）：样本行按件数涨，也有上界行
 	var w2 := _world([m])
-	w2.economies = [_economy(0.3)]
+	var e2 := _economy(0.3)
+	w2.economies = [e2]
 	var got2 := SpreadCheck.run(w2)
-	t.check((got2["rows"] as Array).filter(func(r: Dictionary) -> bool: return String(r["sell"]).begins_with(SpreadCheck.SELL_RUN) and int(r["n"]) == SpreadCheck.STACK_BOUND).is_empty(), "局内商人：不出上界行")
-	var one := ItemInstance.create(m)
-	var two := ItemInstance.create(m)
-	two.set_stack(11)
-	t.eq(ShopSession.sell_price_for(m, two, _economy(0.3)), ShopSession.sell_price_for(m, one, _economy(0.3)), "局内商人收 11 件一摞 = 收 1 件（不乘件数），n = 1 已是最大比")
+	var p1 := ShopSession.price_for(m, e2)
+	for n in [1, 2, 3, 10, 11]:
+		var r := _row(got2, "t_stack_1", SpreadCheck.BUY_FIXED, SpreadCheck.SELL_RUN, n)
+		t.eq(r.get("S", -1), floori(float(p1 * n) * 0.3), "局内商人收 %d 件：floor(%d × %d × 0.3)" % [n, p1, n])
+	var rb := _row(got2, "t_stack_1", SpreadCheck.BUY_FIXED, SpreadCheck.SELL_RUN, SpreadCheck.STACK_BOUND)
+	t.eq([rb.get("B", -1), rb.get("S", -1)], [10, 3 * p1], "局内上界行：一件定价 × 0.3 = %d×3/10，精确比" % p1)
+	var eleven_run := ItemInstance.create(m)
+	eleven_run.set_stack(11)
+	t.eq(ShopSession.sell_price_for(m, eleven_run, e2), floori(float(p1 * 11) * 0.3), "局内商人收 11 件一摞按 11 件算（不再等于 1 件）")
+	# 局内上界的超标见证：出售比例 0.95、一件定价 1 → 0.95 > 0.9，见证那一摞实算超标
+	var e3 := _economy(0.95)
+	w2.economies = [e3]
+	var got3 := SpreadCheck.run(w2)
+	var wit3: Array = (got3["rows"] as Array).filter(func(r: Dictionary) -> bool: return bool(r.get("witness", false)) and String(r["sell"]).begins_with(SpreadCheck.SELL_RUN) and String(r["buy"]).begins_with(SpreadCheck.BUY_FIXED))
+	t.eq(wit3.size(), 1, "局内出售比例 0.95：上界超标，给一行见证")
+	if wit3.size() == 1:
+		t.eq(wit3[0]["grade"], SpreadCheck.OVER, "见证 ×%d 实算超标" % int(wit3[0]["n"]))
 	# 等价 / 倒挂不会只藏在某个数量：V·r ≥ p 时 1 件就判
 	for ratio in [1.0, 1.3]:
 		w.sell_ratio = ratio
@@ -565,3 +584,26 @@ static func run_bullion_real_shop(t: TestCase) -> void:
 		if seen >= 6:
 			break
 	t.check(seen >= 3, "抽到 %d 家带金银的店" % seen)
+
+
+static func run_buy_back(t: TestCase) -> void:
+	t.begin("P05-3 局内整摞（Codex 74fd078e8）· 离店再来买回：卖给商人的东西留在他棋盘上，离店再来按一件定价 × 件数买回 —— 局内不卖的东西也能这样买到，逐件比；只在这条渠道出现的等价拦下")
+	var m := _def("t_mat_back", 100, [&"material"], true)
+	var w := _world([m])
+	w.stalls = []     # 基地不卖，只能先卖给商人再买回
+	var e := _economy(0.3)
+	e.shop_exclude_tags = [&"material"]     # 局内商店也不卖
+	e.shop_price_mult = 0.5
+	w.economies = [e]
+	w.buy_back = false
+	t.check(bool(SpreadCheck.run(w)["ok"]), "（对照）不比买回：判不出")
+	w.buy_back = true
+	var got := SpreadCheck.run(w)
+	var r := _row(got, "t_mat_back", SpreadCheck.BUY_RUN + "·" + SpreadCheck.BUY_BACK, SpreadCheck.SELL_BASE)
+	t.eq([r.get("B", -1), r.get("S", -1), r.get("grade", "")], [50, 50, SpreadCheck.EVEN], "买回 round(100 × 0.5) = 50 → 基地 50：等价")
+	t.check(not bool(got["ok"]), "导入报错")
+	t.eq(String(r.get("supply", "")).contains("30%"), true, "供给写明要先按 30% 卖给这家店")
+	var ten := _row(got, "t_mat_back", SpreadCheck.BUY_RUN + "·" + SpreadCheck.BUY_BACK, SpreadCheck.SELL_BASE, 10)
+	t.eq([ten.get("B", -1), ten.get("S", -1)], [500, 500], "一摞 10 件：买回 50 × 10、基地 500，整摞同样比")
+	e.shop_price_mult = 1.2
+	t.check(bool(SpreadCheck.run(w)["ok"]), "店价 ×1.2：买回 120 → 50 通过")

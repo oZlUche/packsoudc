@@ -489,7 +489,8 @@ static func _gem(lv: LevelModule, run: RunState) -> void:
 		return
 	var rng := NatureGifts.rng_for(run, "earth_gem")
 	var inst := run.board.get_item(pool[rng.randi_range(0, pool.size() - 1)])
-	inst.state["value"] = ItemValue.of_instance(inst) * 2
+	@warning_ignore("integer_division")
+	inst.state["value"] = ItemValue.of_instance(inst) / inst.stack_count() * 2     # 记的是单价（一摞再按件数乘）；of_instance 已乘过件数，先除回去，不然一摞翻成件数的平方
 	inst.state[ItemWeight.WEIGHT_MULT_KEY] = float(inst.state.get(ItemWeight.WEIGHT_MULT_KEY, 1.0)) * 2.0
 	lv.god_state["earth_gem_last"] = String(inst.def.id)
 	run.board.changed.emit()

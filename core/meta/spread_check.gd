@@ -25,6 +25,7 @@ const BUY_LOOSE := "散货摊"
 const BUY_RUN := "局内商店"
 const BUY_BAG := "包位"
 const BUY_SHELF := "货架"
+const BUY_BACK := "离店再来买回"
 const SELL_BASE := "基地出售"
 const SELL_RUN := "局内商人"
 
@@ -33,7 +34,7 @@ const SELL_RUN := "局内商人"
 ## 所以「有没有哪个合法数量超标」当且仅当 c/p > 上限，按有理数精确比：c = 分子/分母（r 取能还原同一个浮点数的最短小数，至多 9 位），1000·分子 > 千分比·p·分母。
 ## 精度超过 9 位小数的回收比判不了，记进 "inexact"，导入报错。
 ## 等价 / 倒挂不会只在某个数量出现：c ≥ p 时 floor(c) ≥ p（p 是整数），n = 1 那一行就判出来
-## 局内商人按单件定价收整摞（[method ShopSession.sell_price_for] 不乘件数），回收不随件数涨，n = 1 就是最大，不需要上界行
+## 局内商人收整摞 = floor(一件定价 × 件数 × 出售比例)（Codex 74fd078e8 返修后），c = 一件定价 × 出售比例，同样出上界行
 const STACK_BOUND := -1
 const MAX_DECIMALS := 9
 const STACK_NS: Array[int] = [1, 2, 3, 10, 11]
@@ -49,6 +50,7 @@ class Inputs:
 	var rho: float = 0.9
 	var bag_pool: BagPool = null     # 基地散货摊包位、局内包位抽的包池；null = 不比包位
 	var shelves: Array = []     # 地图写死的货架：{"where": 地图#节点, "ids": [道具 id]}
+	var buy_back: bool = true     # 比不比「离店再来买回」（测试隔离别的渠道时关掉；导入和工具一直开）
 
 
 static func from_disk(items: ItemDatabase) -> Inputs:
@@ -237,6 +239,17 @@ static func _buys(inp: Inputs) -> Dictionary:
 				if fd != null:
 					out["%s/%s/%s/%s/%s" % [BUY_RUN, BUY_SHELF, sh["where"], er.id, fd.id]] = {"def": fd, "channel": "%s·%s %s·%s" % [BUY_RUN, BUY_SHELF, sh["where"], er.id],
 						"price": ShopSession.price_for(fd, er, inp.shop_mult), "repeatable": false, "supply": "地图 %s 写死的货架，开张摆一次、不刷新" % sh["where"]}
+	# Codex 74fd078e8：你卖给商人的东西留在他棋盘上，离店再来按他的要价（[method ShopSession.goods_price]，一件定价 × 件数）买回 ——
+	# 任何商人肯收的东西都能这样「买到」（结晶这类买不到的也是），逐件按局内买价和各处卖价比
+	for e in (inp.economies if inp.buy_back else []):
+		var er := e as EconomyRules
+		for id in inp.items.all_ids():
+			var bd := inp.items.get_def(id)
+			if bd == null or bd.is_unique() or bd.is_ticket() or bd.is_commission() or bd.is_keepsake():
+				continue
+			out["%s/%s/%s" % [BUY_BACK, er.id, bd.id]] = {"def": bd, "channel": "%s·%s·%s" % [BUY_RUN, BUY_BACK, er.id],
+				"price": ShopSession.price_for(bd, er, inp.shop_mult), "repeatable": false,
+				"supply": "只能买回自己先前以 %.0f%% 卖给这家店的（离店再来，原单回购价作废）" % (er.shop_sell_ratio * 100.0)}
 	if inp.bag_pool != null and inp.market.bag_slot_from_level > 0 and lv >= inp.market.bag_slot_from_level:
 		for be in inp.bag_pool.candidates(inp.items, inp.market.rarity_cap_at(lv)):
 			var bd := inp.items.get_def((be as BagPoolEntry).bag)
@@ -258,5 +271,6 @@ static func _sells(inp: Inputs, def: ItemDef, buy_channel: String) -> Array:
 		var er := e as EconomyRules
 		if buy_channel.begins_with(BUY_RUN) and not buy_channel.ends_with(String(er.id)):
 			continue     # 局内买的只卖回同一种规则的商人（一局一套规则）
-		out.append({"channel": "%s·%s" % [SELL_RUN, er.id], "repeatable": false, "price": func(i: ItemInstance) -> int: return ShopSession.sell_price_for(i.def, i, er), "unit": [], "linear": false})
+		out.append({"channel": "%s·%s" % [SELL_RUN, er.id], "repeatable": false, "price": func(i: ItemInstance) -> int: return ShopSession.sell_price_for(i.def, i, er),
+			"unit": _scaled(ShopSession.price_for(def, er), er.shop_sell_ratio), "linear": true})
 	return out

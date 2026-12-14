@@ -43,6 +43,16 @@ static func net_in(inst: ItemInstance, board: ItemContainer) -> int:
 	return roundi(float(full) * float(maxi(0, own - inst.basis())) / float(own))
 
 
+## 一件（一摞里的每一个）值多少，不乘件数、不算破损：实例记了价值（提炼过的结晶、宝石化、铸牌）用记的单价，否则用定义。
+## 要按件数算的地方（局内出售、宝石化翻倍）从这里出发，不要拿已经乘过件数的 [method of_instance] 再乘一遍
+static func unit_of(inst: ItemInstance) -> int:
+	if inst == null or inst.def == null:
+		return 0
+	if inst.state.has("value"):
+		return maxi(0, int(inst.state["value"]))
+	return of(inst.def)
+
+
 ## 148：这一件值多少 —— 用坏了（[method ItemInstance.is_broken]）按 [member WearProfile.broken_value_ratio] 打折，至少 1；其余同 [method of]
 static func of_instance(inst: ItemInstance) -> int:
 	if inst == null or inst.def == null:
