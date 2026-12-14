@@ -105,10 +105,17 @@ func preview(uid: int, at: Vector2i, rot: int, group: Array[int] = [], park := f
 	return next
 
 
+## P04 返修（Codex 7d45d69db）：这一次试摆里有没有**成功改变过布局**（撤销不清；放回原样、被拒的拖放不算）。
+## 「试试留空」演示按它判「真摆过」，和用哪种方式关窗无关
+var changed_once := false
+
+
 func move(uid: int, at: Vector2i, rot: int, group: Array[int] = [], park := false) -> bool:
 	var next := preview(uid, at, rot, group, park)
 	if next == null:
 		return false
+	if not changed_once and JSON.stringify(next.to_dict()) != JSON.stringify(board.to_dict()):
+		changed_once = true
 	_history.append(board)
 	board = next
 	return true

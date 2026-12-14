@@ -2,7 +2,7 @@
 ## 再从磁盘重载重试。要的是「完整成功一次或完全未提交」：同一面盾（同种 + 词条逐字段相同）在局内外合计只有 0 或 1 件，
 ## 不重掷、不重复入库、不重复记账、不重结算。
 ## 提交点：① 搜到盾、留空确认后存档退出（局内档写失败）；② 撤离结算时局外档写失败（同会话重试 / 直接重启两条）；
-## ③ 「试试留空」演示完成时局外档写失败（成功提示照出，磁盘上没记；重载后还会再邀请一次，没有实物或收益漏出）
+## ③ 「试试留空」演示完成时局外档写失败（来源提示照出；内存标记撤回、磁盘上没记；重载后还会再邀请一次，没有实物或收益漏出）
 extends RefCounted
 
 const NodeScreens := preload("res://tests/ui/test_node_screens.gd")
@@ -228,9 +228,9 @@ static func run_demo_failure(t: TestCase) -> void:
 	t.check(not EmptySlotDemo.handled(f.meta), "演示还没做过")
 	var notes: Array[String] = []
 	var tmp := _block(t, f.meta_path)
-	EmptySlotOffer.settle(f, run, true, func(s: String): notes.append(s))
+	t.check(not EmptySlotOffer.settle(f, run, true, func(s: String): notes.append(s)), "写入失败：报没存上")
 	t.eq(notes.size(), 1, "提示照出一次（说的是包从哪来，不是「已保存」）")
-	t.check(EmptySlotDemo.done(f.meta), "内存里记成做完")
+	t.check(not EmptySlotDemo.handled(f.meta), "内存里的标记撤回（和磁盘一致，留重试）")
 	var disk := MetaSave.read(c.items, f.meta_path, c.meta_rules)
 	t.check(not EmptySlotDemo.done(disk), "磁盘上没记（完全未提交）")
 	_unblock(t, tmp)

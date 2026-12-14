@@ -18,6 +18,9 @@ signal screen_changed(screen: int, payload: Dictionary)
 signal run_changed(state: RunState)
 ## 240：新存档第一章（序章一）读完开场事件、回到地图那一刻 —— 问一句要不要教程（一份存档只问一次，见 [method accept_tutorial] / [method decline_tutorial]）
 signal tutorial_ask
+## P04「试试留空」演示的体验状态记好并落盘了（[method EmptySlotOffer.settle]）：地图上还开着的入口卡收起
+@warning_ignore("unused_signal")
+signal empty_slot_settled
 
 var items: ItemDatabase = null
 var enemies: EnemyDatabase = null

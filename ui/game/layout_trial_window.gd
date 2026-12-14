@@ -19,7 +19,7 @@ var _members: Array[int] = []
 var _last := []
 var _names := {}
 ## P04「试试留空」：演示模式（开窗前设）—— 草稿局（[EmptySlotDemo]）、没有「确认摆放」，换成「完成」；
-## 关窗时回调 [member on_end]（真 = 按了完成），宿主记体验状态、给来源提示
+## 关窗时回调 [member on_end]（真 = 这次成功改变过布局，[member LayoutTrial.changed_once]；按「完成」还是关窗不影响），宿主记体验状态、给来源提示
 var demo := false
 var on_end := Callable()
 var _ended := false
@@ -224,15 +224,14 @@ func _apply() -> void:
 
 ## 演示：按「完成」
 func _finish() -> void:
-	_end(true)
 	_close()
 
 
-func _end(finished: bool) -> void:
+func _end() -> void:
 	if demo and not _ended:
 		_ended = true
 		if on_end.is_valid():
-			on_end.call(finished)
+			on_end.call(trial != null and trial.changed_once)
 
 
 ## 演示开头那句：条件和差值（名字按当前语言取正式名）
@@ -242,7 +241,7 @@ func demo_hint() -> String:
 
 
 func _close() -> void:
-	_end(false)
+	_end()
 	InventoryView.set_focused(null, get_tree())
 	hide()
 	queue_free()

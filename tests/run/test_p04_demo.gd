@@ -320,3 +320,155 @@ static func frame_bag_review(t: TestCase, root: Window) -> void:
 		t.is_null(bw.demo_button, "旧路径：没有重看入口")
 		bw.queue_free()
 		off.dispose()
+
+
+## 背包窗里开演示窗（重看入口），返回演示窗；开不了 null
+static func _open_from_bag(map) -> Window:
+	if map._bag == null:
+		map.toggle_bag()
+	var bags: Array = map._bag.find_children("*", "", true, false).filter(func(n): return n is BagWindow)
+	if bags.is_empty() or (bags[0] as BagWindow).demo_button == null:
+		return null
+	(bags[0] as BagWindow).demo_button.pressed.emit()
+	var demos := _windows(bags[0])
+	return demos[-1] if not demos.is_empty() else null
+
+
+static func _reset(flow: GameFlow) -> void:
+	flow.meta.coach_seen.erase(EmptySlotDemo.SEEN)
+	flow.meta.coach_done.erase(EmptySlotDemo.DONE)
+	flow.save_meta()
+
+
+static func _disk(flow: GameFlow) -> MetaState:
+	return MetaSave.read(flow.items, flow.meta_path)
+
+
+static func frame_done_by_change(t: TestCase, root: Window) -> void:
+	t.begin("P04-5 返修 A9（Codex 7d45d69db）· 「真摆过」= 这次成功改变过布局，和完成 / 关窗无关：空点完成、无效拖放只记处理过；动过再关、动过撤销再关记真摆过；重看不清历史；读回账号一致")
+	var game := _game(root, 9)
+	var flow: GameFlow = game.flow
+	var map = game.base()
+	var cases := [
+		["空点完成", "finish", [], false],
+		["无效拖放后完成", "finish", ["bad"], false],
+		["放下纱布后关窗", "close", ["move"], true],
+		["放下又撤销后关窗", "close", ["move", "undo"], true],
+		["放下后完成", "finish", ["move"], true],
+	]
+	for row in cases:
+		_reset(flow)
+		var w = _open_from_bag(map)
+		t.not_null(w, "%s：开了演示窗" % row[0])
+		if w == null:
+			continue
+		var ids := EmptySlotDemo.uids(w._run)
+		for step in row[2]:
+			match step:
+				"bad":
+					t.check(not w.trial.move(ids["filler"], Vector2i(99, 99), 0), "%s：拖到棋盘外被拒" % row[0])
+				"move":
+					t.check(w.trial.move(ids["filler"], Vector2i(2, 0), 0), "%s：纱布放进包" % row[0])
+				"undo":
+					t.check(w.trial.undo(), "%s：撤销" % row[0])
+		if row[1] == "finish":
+			w._finish()
+		else:
+			w._close()
+		var want: bool = row[3]
+		t.check(EmptySlotDemo.handled(flow.meta), "%s：记处理过" % row[0])
+		t.eq(EmptySlotDemo.done(flow.meta), want, "%s：真摆过 = %s" % [row[0], want])
+		var back := _disk(flow)
+		t.check(back != null and EmptySlotDemo.handled(back) and EmptySlotDemo.done(back) == want, "%s：读回账号一致" % row[0])
+	# 重看：已经真摆过，这次空点关掉，历史不清
+	var again = _open_from_bag(map)
+	if again != null:
+		again._close()
+	t.check(EmptySlotDemo.done(flow.meta) and EmptySlotDemo.done(_disk(flow)), "重看空点关掉：真摆过仍在")
+	if map._bag != null:
+		map.toggle_bag()
+	flow.to_main_menu()
+	game.queue_free()
+	Support.cleanup("p04demo")
+
+
+static func frame_save_failure(t: TestCase, root: Window) -> void:
+	t.begin("P04-5 返修 A9 · 记体验状态时存不上：可写档写入失败撤回标记、留重试；只读档不写；恢复后落盘；都不挡游玩、不动实盘")
+	var game := _game(root, 9)
+	var flow: GameFlow = game.flow
+	var s := flow.run
+	_reset(flow)
+	var board0 := JSON.stringify(s.board.to_dict())
+	var notes: Array[String] = []
+	var note := func(text: String): notes.append(text)
+	# 可写档，写入失败
+	var tmp := ProjectSettings.globalize_path(AtomicFile.tmp_path(flow.meta_path))
+	t.eq(DirAccess.make_dir_recursive_absolute(tmp), OK, "挡住局外档写入")
+	t.check(not EmptySlotOffer.settle(flow, s, true, note), "写入失败：报没存上")
+	t.check(not EmptySlotDemo.handled(flow.meta) and not EmptySlotDemo.done(flow.meta), "内存里的标记撤回（和磁盘一致）")
+	t.check(not EmptySlotDemo.handled(_disk(flow)), "磁盘上没记")
+	t.eq(notes.size(), 1, "来源提示照出（不挡游玩）")
+	t.eq(DirAccess.remove_absolute(tmp), OK, "撤去故障")
+	t.check(EmptySlotOffer.settle(flow, s, true, note), "重试：存上了")
+	t.check(EmptySlotDemo.done(_disk(flow)), "恢复后落盘：处理过 + 真摆过")
+	# 只读档（更新版本的存档）：不写
+	_reset(flow)
+	var bytes := FileAccess.get_file_as_bytes(flow.meta_path)
+	flow.newer_slot = 1
+	t.check(not EmptySlotOffer.settle(flow, s, false, note), "只读档：不写、报没存上")
+	t.check(not EmptySlotDemo.handled(flow.meta), "内存标记撤回")
+	t.eq(FileAccess.get_file_as_bytes(flow.meta_path), bytes, "只读档一个字节没动")
+	flow.newer_slot = 0
+	t.eq(JSON.stringify(s.board.to_dict()), board0, "实盘背包一格没动")
+	flow.to_main_menu()
+	game.queue_free()
+	Support.cleanup("p04demo")
+
+
+static func frame_two_entries(t: TestCase, root: Window) -> void:
+	t.begin("P04-5 返修 A9 · 地图卡没处理时从背包做完演示：回地图卡已收起、不能再处理一次；再搜、重载不再发卡；背包里仍可重看")
+	var game := _game(root, 7)
+	var flow: GameFlow = game.flow
+	var s := flow.run
+	var map = game.base()
+	_reset(flow)
+	var first := Flow._search_node(s)
+	_search_once(s, first)
+	var card: EmptySlotOffer = map.demo_offer()
+	t.not_null(card, "地图上出了入口卡")
+	var resolved: Array = []
+	if card != null:
+		card.resolved.connect(func(tried: bool): resolved.append(tried))
+	var w = _open_from_bag(map)
+	t.not_null(w, "背包里开演示窗")
+	if w != null:
+		var ids := EmptySlotDemo.uids(w._run)
+		w.trial.move(ids["filler"], Vector2i(2, 0), 0)
+		w._finish()
+	if map._bag != null:
+		map.toggle_bag()
+	t.is_null(map.demo_offer(), "回地图：旧卡已收起")
+	t.eq(resolved, [false], "卡只收起一次，没有再走「跳过」去记一遍")
+	t.check(card == null or not is_instance_valid(card) or card.is_queued_for_deletion(), "卡已经销毁中")
+	t.check(EmptySlotDemo.done(flow.meta), "背包那次的真摆过保留（没被卡改成只处理过）")
+	var second: MapNode = null
+	for id in s.map.node_ids():
+		var n := s.map.get_node(id)
+		if n.type == &"search" and n != first and not n.is_visited() and not ResourceNodes.is_resource(n):
+			second = n
+			break
+	if second != null:
+		_search_once(s, second)
+		t.is_null(map.demo_offer(), "再搜不再发卡")
+	var back := _disk(flow)
+	t.check(back != null and EmptySlotDemo.handled(back) and EmptySlotDemo.done(back), "重载账号：处理过 + 真摆过")
+	t.check(not EmptySlotDemo.should_offer(back, s, true, &"left"), "重载后的账号不会再发卡")
+	var again = _open_from_bag(map)
+	t.not_null(again, "背包里仍可重看")
+	if again != null:
+		again._close()
+	if map._bag != null:
+		map.toggle_bag()
+	flow.to_main_menu()
+	game.queue_free()
+	Support.cleanup("p04demo")

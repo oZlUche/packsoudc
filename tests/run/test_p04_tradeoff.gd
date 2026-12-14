@@ -111,9 +111,9 @@ static func _fight(run: RunState, content: Dictionary, scene: String, made_count
 	var ev := run.events
 	var enemy := EnemyKit.spec_of(content, ev.enemies, ev.pool, ev.items)
 	if made_counter and not enemy.items.is_empty():
-		var taken := OnDamage.new()
-		taken.direction = DamageTrigger.Direction.TAKEN
-		enemy.items[0].rules.append(Call._rule(taken, 0.0, [Call._hit(COUNTER_HIT)]))
+		var when_hit := OnDamage.new()
+		when_hit.direction = DamageTrigger.Direction.TAKEN
+		enemy.items[0].rules.append(Call._rule(when_hit, 0.0, [Call._hit(COUNTER_HIT)]))
 	var keep := run.player_baseline
 	if scene == "low_hp":
 		var base := keep if keep != null else CombatantBaseline.default_baseline()
