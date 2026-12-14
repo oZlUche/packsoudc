@@ -2,6 +2,10 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## P05-3 紫档合批 · 62df4619e
+
+[#1354](https://github.com/oZlUche/packsoudc/pull/1354) 的[三张配方核心与名单校验](../../reports/testing/2026-12-14-p05-purple-batch-core.md)通过。[QA-Purple-Coverage](../qa/未解决区/QA-Purple-Coverage.md) 及 B10 影响整档放行。Claude 可并行准备金档普通配方名单、专属排除、科技与宝石差异及共用用例，保持金档关闭。后续只补变化及缺口，P05-4 与 P06-1 依赖不变。
+
 ## 2026-12-14 · P05-3 紫档带出机制
 
 [#1354](https://github.com/oZlUche/packsoudc/pull/1354) 的 `4db94d94d` 通过[同件带出代表路线](../../reports/testing/2026-12-14-p05-purple-extraction.md)。[QA-Purple-Coverage](../qa/未解决区/QA-Purple-Coverage.md) 仅影响撤单与逐笔制作证据。按 [#1353](https://github.com/oZlUche/packsoudc/pull/1353) 继续魔导杖与秘银附魔长剑，两张均无需等签字。三张合批提测，整档未放行，金档仍关。
