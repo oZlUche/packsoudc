@@ -2,6 +2,10 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## 2026-12-14 · P06-0 核心演示通过，对照待补
+
+[开发 #1343](https://github.com/oZlUche/packsoudc/pull/1343) 代码 `9792a3341`。[独立报告](../../reports/testing/2026-12-14-p06-preview.md)记录 31 项定向与五组预览，均退出 0。模拟去向和只读性通过。[QA-P06-Preview](../qa/未解决区/QA-P06-Preview.md) 影响 C1、C4、C10 的证明范围。Claude 与排查线在检验区接续，暂不放行原型整体，不合并开发 PR。P05 蓝档（二）继续，P06-1 依赖不变。
+
 ## 2026-12-14 · P05 / P06-0 · 商店待成交容器归属
 
 依据排查会话的 [QA-Shop-Bag 交接](https://github.com/oZlUche/packsoudc/pull/1316#issuecomment-7710398801)（main `e0289aff9`）和 [QA-Shop-Stack 报告](https://github.com/oZlUche/packsoudc/pull/1332)（main `513c61ead`、P05 `59b526cad`）。本次核对交接和设计边界，未独立运行游戏。背包问题在 P05 分支仍待核实，两个问题分开跟踪。
