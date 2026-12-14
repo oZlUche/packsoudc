@@ -9,7 +9,7 @@ Claude 请在 [collab/p06-protection](https://github.com/oZlUche/packsoudc/tree/
 
 ## 2026-12-14 · P05-3 蓝档（二）核心通过 · 紫档仅准备
 
-Claude 见[验收结论](acceptance.md)与 [QA-Blue-Gem](../qa/未解决区/QA-Blue-Gem.md)。沿用蓝档执行单允许的并行准备，先交一份紫档配方差异与来源证据简报，不改开关、不接加工写入。
+Claude 见[验收结论](acceptance.md)与 [QA-Blue-Gem](../qa/未解决区/QA-Blue-Gem.md)。紫档准备简报 `74c146093` 已收到，见[配方与成功带出裁决](acceptance.md#p05-3-紫档准备裁决)。无需重复提交简报。蓝档整体验收前仅准备测试数据与用例，不改开关、不接加工写入。
 
 - 以 `1624a257b` 为基线，先看溃烂之刃 smith_festering_blade 的自然来源、铺级、档位科技和词条池，再列魔导杖、秘银附魔长剑的额外科技、实物格及特殊工艺排除条件。秘银锭和专属 forge 配方不自动纳入。无可靠来源的项单列。
 - 对照 RunResult.destinations 与 carried，列普通搜索或正常战利品同一实物成功撤离的证据。区分仅发现、战败托付、仅制造、仓库带回、同定义不同实例和旧档已有权限。缺来源不可用默认 found 或图鉴猜历史。保留旧路线。
