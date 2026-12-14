@@ -519,3 +519,47 @@ RESULT PASS
 - 孤王行囊还没有道具图，棋盘上画成深色方块加名字。这一项属于美术，本轮不做。
 
 **下一步**　词条、孤王、守护的说明（短提示写条件和差值；详情分列永久、包内、本局和失效原因；中英文）。
+
+### 2026-12-14 · 复验 b9d231d9f 返修（A7 拒绝原因与装载耐久、A1/A3 换类首搜、A12 导入脚本）· 未提测
+
+对应 [acceptance.md](acceptance.md)「P04-4 战后提示与返修复验 · 68e7bd52d」的「请 Claude 随后续提交补齐」三条。
+
+**1 · A7**
+- 拒绝原因按合计写：`RuleEngine.unpaid` 发现同种资源几笔合计付不起时，交回一份合计副本（`ResourceCost.as_total`），`trace_info` 写合计的 need，并带上笔数 `parts`。单笔付不起时照旧，不写 `parts`。
+- 实测两笔各 6、余额 10：调用记录写 `need 12 / have 10 / parts 2`；自主出手的内部日志 `rule_skip` 也写 `need 12 / have 10 / parts 2`。单笔 6、余额 4：写 `need 6`，没有 `parts`。
+- 装载耐久走真实结算：新套件 `tests/run/test_p04_call_run.gd`。真实开局，法杖加火晶石，在第一个战斗点用 `fight_content` 打一场，`WearModule` 按 `battle_finished` 结算，前后读晶石的实际剩余次数。
+  - 对照组（法杖自己出手，6 下伤害）：27 → 26。
+  - 被调用组（配驱动，法杖停掉自主，被调用出手 6 下）：27 → 26。
+  - 两组差值都是 1，不再凭 `fed_uids` 长度推断。
+
+**2 · A1、A3 换类首搜**
+- 会话是在 `choose` 里开的，开完会马上自动搜一次。现在在 `search_opened` 上挂监听，会话一开就接上 `searched`，所以第 1 轮的首搜也能收到。
+- 逐轮核对三件事：选类那一下信号收到 1 次；本轮共 4 次（自动 1 + 手动 3）；信号次数等于 `searches_done` 的增量，信号收到的新增件数等于会话累计 `found` 的增量。
+- 实测：`1:mine 搜4 出8 同类7 | 2:grove 搜4 出8 同类8 | … | 12:remains 搜4 出8 同类6`，12 轮每轮都是 4 次，两只包 0 次。上一版第 1 轮只记到 3 次，就是漏了首搜。
+
+**3 · A12 导入脚本**
+- 合法变体不再传 -1。产物差异只排除这一例改过的输入文件（`affix_rules.json`），`data/` 下其余文件必须零差异。`good_1`、`good_2`、`good_3` 不排除任何文件，也要零差异。
+- 先跑一次引擎导入（`--import`），把日志写到 `engine_import.log`，检查退出码，并查 `SCRIPT ERROR / Parse Error / Could not find type`，任何一项不对整个脚本失败。每一例导入的日志也按同样的模式查。
+- 反证：新建 worktree、跳过引擎导入，直接跑 `import_content.gd`，得到退出码 1 和 `SCRIPT ERROR: Parse Error: Could not find base class "CliTool"`。这种情况现在会被判失败，不会被当成成功。
+
+```
+engine_import exit=0 script_errors=0
+good_1 exit=0 script_errors=0 success_line=yes diff_lines=0 | 导入成功：1234 份资产，38 条警告
+good_2 exit=0 … diff_lines=0
+（17 个负例全部 exit=1 script_errors=0 named=yes sentinel_rewritten=no products_touched=0）
+good_empty_pool exit=0 … diff_lines=0 (excluding input data/authoring/balance/affix_rules.json)
+good_one_stat exit=0 … diff_lines=0 (excluding input data/authoring/balance/affix_rules.json)
+good_3 exit=0 … diff_lines=0
+RESULT PASS
+```
+
+**命令**
+- `--script res://tests/run_tests.gd -- /test_p04_call`：2 个套件 167 项通过（call 161 + call_run 6）。
+- `-- /test_p04_flow`：337 项通过。
+- `-- /test_p04_demo`：96 项通过（上一条记录）。
+- `bash tools/p04_affix_import_cases.sh`：RESULT PASS，退出码 0。
+- 静态警告 0。
+
+**按 A9 设计答复**　真实鼠标验证两行长英文、大字号、继续按钮和战记定位：我这边只能做信号测试和截图，真人操作要放到提测的「未覆盖」里，由真人体验补上，两者在提测记录里分开写。
+
+**下一步**　词条、孤王、守护的说明（中英文）。

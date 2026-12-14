@@ -28,7 +28,7 @@ static func _fight(driver: bool) -> Dictionary:
 		return {}
 	var before := crystal.charges()
 	var got := {}
-	s.events.battle_finished.connect(func(_n: MapNode, r: BattleResult, _w: bool): got["result"] = r)
+	s.events.battle_finished.connect(func(_n: MapNode, res: BattleResult, _w: bool): got["result"] = res)
 	var won := s.events.fight_content(node, &"battle", node.content)
 	var spec := s.events.last_battle.get("player", null) as CombatantSpec
 	var it: CompiledItem = spec.item_of(staff.uid) if spec != null else null
