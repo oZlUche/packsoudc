@@ -1,2 +1,2 @@
-A9 完成：/tmp/tmp.VwC8BWJPmU/a9/chk/live_ok.tsv
+A9 完成：/tmp/tmp.VwC8BWJPmU/a9/chk2/live_ok.tsv
 A9_RUN_EXIT=0
