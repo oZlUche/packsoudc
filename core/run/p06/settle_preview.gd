@@ -1,0 +1,182 @@
+## P06-0（docs/collaboration/推进/P06.md）：只读的结算去向预览 —— 原型，不挂正式入口、不写存档、不发奖励、不改共享结算。
+## 拿结算前那一局的只读副本（[method RunState.to_dict] → [method RunState.from_dict]），逐件判去向，原局一个字节都不动。
+##
+## 判的顺序（P06「一件物品如何结算」）：
+##   1. 不结算：商人的（还没成交）、随身之物（钉在角色身上）、委托物 —— 这几样本来就不进结算
+##   2. 已确认托付（[SafeModule] 交出去的）→ 已保住 · 托付待领
+##   3. 撤离：棋盘上的 → 已带出；战败：还在【匣】里的 → 已保住 · 牺牲待领，匣本身消耗
+##   4. 遗失行囊候选：没保住的里面，按配置名单挑一件（价值最高，等价按定义 id、编号排）→ 可追索
+##   5. 其余 → 已损失
+## 【匣】（牺牲）和【遗失行囊】还没有实物，这里用 [param sim] 显式给「模拟输入」，结果里逐条标出来。
+## 容器和内容分开判（包是一件，包里的东西各是一件）；一摞按件数记。
+class_name SettlePreview
+extends RefCounted
+
+const KEPT := "kept"            # 已保住
+const CARRIED := "carried"      # 已带出（撤离）
+const RECOVERABLE := "recoverable"     # 可追索
+const LOST := "lost"            # 已损失
+const SKIPPED := "skipped"      # 不结算
+
+const WHY_MERCHANT := "merchant"
+const WHY_PINNED := "pinned"
+const WHY_COMMISSION := "commission"
+const WHY_ENTRUSTED := "entrusted"
+const WHY_CARRIED := "carried"
+const WHY_SACRIFICE := "sacrifice"
+const WHY_BOX_USED := "box_used"
+const WHY_BOX_IDLE := "box_idle"
+const WHY_LOST_BAG := "lost_bag"
+const WHY_NOT_LISTED := "not_listed"
+const WHY_LEFT := "left"
+
+## 遗失行囊不挑的：金银、消耗品（食物、药、弹药、补给、食材）
+const NOT_EQUIPMENT: Array[StringName] = [&"food", &"remedy", &"ammo", &"supply", &"ingredient", &"seed"]
+
+
+## [param outcome] = &"extracted" / &"defeated"。[param sim]（都可省）：
+##   box_uids     Array[int]  当作【匣】的包（棋盘上的包，里面的东西 = 棋盘上落在这个包里的件）；初试只允许一个生效，取编号最小的那个
+##   lost_pool    Array[String]  遗失行囊的高价值装备名单（定义 id）；没给 = 不生成
+##   old_record   Dictionary  上一份遗失行囊记录 {"uid", "state": "pending" / "retrieved"}：取回过的不能再领（预览只显示，不复活）
+## 返回 {outcome, rows: Array[Dictionary], totals: {类 → 件数}, counts: {定义 id → 件数}, box, lost_bag, sim: Array[String]}
+static func preview(state: RunState, outcome: StringName, sim: Dictionary = {}) -> Dictionary:
+	var out := {"outcome": String(outcome), "rows": [], "totals": {}, "counts": {}, "box": -1, "lost_bag": -1, "sim": []}
+	if state == null:
+		return out
+	var merchant := {}     # 未成交的归属只在开着的店里看得到（副本不带店）：先从原局读出来
+	for raw in state._owned_now():
+		if state._merchant_owns((raw as ItemInstance).uid):
+			merchant[(raw as ItemInstance).uid] = true
+	var copy := RunState.from_dict(state.to_dict(), state.chapter, state.items, state.enemies, state.sets)
+	if copy == null:
+		return out
+	_judge(copy, outcome == &"extracted", sim, merchant, out)
+	copy.dispose()
+	return out
+
+
+static func _judge(s: RunState, extracted: bool, sim: Dictionary, merchant: Dictionary, out: Dictionary) -> void:
+	var safe := SafeModule.of(s)
+	var all: Array = s._owned_now()
+	var stored := NodeStorageModule.of(s)
+	if stored != null:
+		for contents in stored.nodes.values():
+			all.append_array(contents)
+	all.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.uid < b.uid)
+	var rows := {}
+	# 1. 不结算
+	var open: Array[ItemInstance] = []
+	for raw in all:
+		var it := raw as ItemInstance
+		var why := ""
+		if merchant.has(it.uid):
+			why = WHY_MERCHANT
+		elif it.is_pinned():
+			why = WHY_PINNED
+		elif it.def.is_commission():
+			why = WHY_COMMISSION
+		if why != "":
+			rows[it.uid] = _row(s, it, SKIPPED, why)
+		else:
+			open.append(it)
+	# 2. 已确认托付
+	for it in open:
+		if safe != null and safe.is_sealed(it.uid) and safe.inventory.has_item(it.uid):
+			rows[it.uid] = _row(s, it, KEPT, WHY_ENTRUSTED)
+	# 3. 撤离带出 / 战败牺牲
+	var boxes: Array = (sim.get("box_uids", []) as Array).duplicate()
+	boxes.sort()
+	if not boxes.is_empty():
+		(out["sim"] as Array).append("匣 = 编号 %s（模拟输入，初试只认一个：%d）" % [str(boxes), int(boxes[0])])
+	for it in open:
+		if rows.has(it.uid):
+			continue
+		if extracted:
+			if s.board.has_item(it.uid):
+				rows[it.uid] = _row(s, it, CARRIED, WHY_CARRIED)
+			continue
+		if boxes.is_empty() or not s.board.has_item(it.uid):
+			continue
+		var box := int(boxes[0])
+		if it.uid == box:
+			rows[it.uid] = _row(s, it, LOST, WHY_BOX_USED, true)
+			out["box"] = box
+		elif boxes.has(it.uid):
+			rows[it.uid] = _row(s, it, LOST, WHY_BOX_IDLE, true)
+		elif s.board.bag_of(it.uid) == box:
+			rows[it.uid] = _row(s, it, KEPT, WHY_SACRIFICE, true)
+	# 4. 遗失行囊（只从没保住的里挑，撤离没有损失就不挑）
+	var pool: Array = sim.get("lost_pool", [])
+	if not pool.is_empty():
+		(out["sim"] as Array).append("遗失行囊名单（模拟配置）：%s" % ", ".join(pool.map(func(x: Variant) -> String: return String(x))))
+	var best: ItemInstance = null
+	for it in open:
+		if rows.has(it.uid) or not pool.has(String(it.def.id)) or not _equipment(it.def):
+			continue
+		if best == null or _before(it, best):
+			best = it
+	var old: Dictionary = sim.get("old_record", {})
+	if not old.is_empty():
+		(out["sim"] as Array).append("上一份遗失行囊：编号 %d，%s（模拟输入；取回过的不复活）" % [int(old.get("uid", -1)), String(old.get("state", ""))])
+	if best != null:
+		rows[best.uid] = _row(s, best, RECOVERABLE, WHY_LOST_BAG, true)
+		out["lost_bag"] = best.uid
+	# 5. 其余
+	for it in open:
+		if not rows.has(it.uid):
+			var listed := pool.has(String(it.def.id)) and _equipment(it.def)
+			rows[it.uid] = _row(s, it, LOST, WHY_LEFT if listed or pool.is_empty() else WHY_NOT_LISTED)
+	var list: Array = []
+	for raw in all:
+		var r: Dictionary = rows[(raw as ItemInstance).uid]
+		list.append(r)
+		out["totals"][r["cat"]] = int(out["totals"].get(r["cat"], 0)) + int(r["n"])
+		out["counts"][r["def"]] = int(out["counts"].get(r["def"], 0)) + int(r["n"])
+	out["rows"] = list
+
+
+static func _equipment(def: ItemDef) -> bool:
+	return not def.is_bullion() and not def.tags.any(func(t: StringName) -> bool: return NOT_EQUIPMENT.has(t))
+
+
+## 价值高的先；一样按定义 id、编号（稳定身份）
+static func _before(a: ItemInstance, b: ItemInstance) -> bool:
+	var va := ItemValue.of_instance(a)
+	var vb := ItemValue.of_instance(b)
+	if va != vb:
+		return va > vb
+	if a.def.id != b.def.id:
+		return String(a.def.id) < String(b.def.id)
+	return a.uid < b.uid
+
+
+static func _row(s: RunState, it: ItemInstance, cat: String, why: String, simulated: bool = false) -> Dictionary:
+	return {"uid": it.uid, "def": String(it.def.id), "name": Names.of(it.def), "n": it.stack_count(), "where": _where(s, it),
+		"cat": cat, "why": why, "sim": simulated}
+
+
+static func _where(s: RunState, it: ItemInstance) -> String:
+	var safe := SafeModule.of(s)
+	if safe != null and safe.inventory != null and safe.inventory.has_item(it.uid):
+		return "safe"
+	if s.board != null and s.board.has_item(it.uid):
+		var bag := s.board.bag_of(it.uid)
+		return "board" if bag == GridInventory.EMPTY_UID else "board:bag%d" % bag
+	if s.storage != null and s.storage.has_item(it.uid):
+		return "ground"
+	return "elsewhere"
+
+
+## 一行给人看的：「甲 长剑 ×1 · 已保住 · 托付待领」
+static func line(r: Dictionary) -> String:
+	return "%s ×%d · %s · %s%s" % [r["name"], int(r["n"]), cat_text(String(r["cat"])), why_text(String(r["why"])), "（模拟）" if bool(r["sim"]) else ""]
+
+
+static func cat_text(cat: String) -> String:
+	return {KEPT: "已保住", CARRIED: "已带出", RECOVERABLE: "可追索", LOST: "已损失", SKIPPED: "不结算"}.get(cat, cat)
+
+
+static func why_text(why: String) -> String:
+	return {WHY_MERCHANT: "商人的，还没成交", WHY_PINNED: "随身之物", WHY_COMMISSION: "委托物", WHY_ENTRUSTED: "托付待领",
+		WHY_CARRIED: "正常带出", WHY_SACRIFICE: "牺牲待领", WHY_BOX_USED: "匣消耗", WHY_BOX_IDLE: "第二个匣不生效",
+		WHY_LOST_BAG: "遗失行囊", WHY_NOT_LISTED: "不在遗失名单里", WHY_LEFT: "没有保护"}.get(why, why)
