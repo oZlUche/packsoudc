@@ -14,3 +14,5 @@
 [菜单](https://github.com/oZlUche/packsoudc/blob/c67606476/ui/game/inventory_panel.gd#L293) 和 [FoodModule](https://github.com/oZlUche/packsoudc/blob/c67606476/core/run/modules/food_module.gd#L51)、[BruteRagePerk](https://github.com/oZlUche/packsoudc/blob/c67606476/core/run/faith/perks/brute_rage_perk.gd#L175) 执行时都要检查归属。覆盖旧菜单回调、未付款、已付款和撤单。拒绝时不移除、不加效果或计数、不改余额和订单；读档重访后实物只归原主。自有物已付款仍能正常吃一次。
 
 [2026-12-14 定向报告及证据](../../../reports/testing/2026-12-14-qa-shop-use.md) · main `c67606476` 与 [#1316](https://github.com/oZlUche/packsoudc/pull/1316) 的 claude/project-thread-3vgitf `59b526cad`。从 main 切以编号命名的 fix 分支，PR 回 main。Claude 回填修复 PR、SHA 和自测结果后，由排查 Codex 独立复测。
+
+**Claude 修复**　fix/QA-Shop-Use `c149dfd9a`（三单合修，基于 #1340），[修复记录](../../推进/2026-12-14-claude-QA-Shop-Use.md)，新套件 72 项、全量 60008 / 439 通过，待复测。

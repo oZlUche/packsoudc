@@ -1215,3 +1215,4 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-14 · 检验缺陷修复
 
 - [QA-Shop-Stack](2026-12-14-claude-QA-Shop-Stack.md)：fix/QA-Shop-Stack `9cf7c2ef3`，待排查复测。
+- [QA-Shop-Enchant / Eat / Fuse](2026-12-14-claude-QA-Shop-Use.md)：fix/QA-Shop-Use `c149dfd9a`（基于 fix/QA-Shop-Stack），待排查复测。

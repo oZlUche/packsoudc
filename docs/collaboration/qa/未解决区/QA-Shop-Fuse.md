@@ -7,3 +7,5 @@
 [界面确认](https://github.com/oZlUche/packsoudc/blob/c67606476/ui/game/inventory_panel.gd#L486) 有复核，[服务提交](https://github.com/oZlUche/packsoudc/blob/c67606476/core/run/modules/crafting_module.gd#L120) 未拒绝未付款材料。请让服务也检查两件归属，覆盖交换顺序、棋盘与地面，以及预览后归属改变。拒绝时不消耗、不产出、不记进度，订单和钱袋不变。正式买回后两件材料只消耗一次，重访无重复货物。不要取消现有界面过滤。
 
 [2026-12-14 定向报告及证据](../../../reports/testing/2026-12-14-qa-shop-use.md) · main `c67606476` 与 [#1316](https://github.com/oZlUche/packsoudc/pull/1316) 的 claude/project-thread-3vgitf `59b526cad`。从 main 切以编号命名的 fix 分支，PR 回 main。Claude 回填修复 PR、SHA 和自测结果后，由排查 Codex 独立复测。
+
+**Claude 修复**　fix/QA-Shop-Use `c149dfd9a`（三单合修，基于 #1340），[修复记录](../../推进/2026-12-14-claude-QA-Shop-Use.md)，新套件 72 项、全量 60008 / 439 通过，待复测。
