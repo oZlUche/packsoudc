@@ -201,10 +201,15 @@ static func fill_picks(meta: MetaState, recipe: SmithRecipeDef, picks: Dictionar
 
 ## 能不能打：空串 = 行；否则是说给玩家听的那一句（科技没点 / 级不够 / 缺素材 / 钱不够 / 仓库放不下）。
 ## 354：[param dust] = 哪几项用万物之尘补几件（键同 [method have]；[method Alchemy.why_not_dust] 管能不能这样补），不给就是原来的行为
-## P05-3：[param standard] = 标准制作调用（[StandardCraft]）—— 尘补不要求先真料打造过
+## P05-3：[param standard] = 标准制作调用（[StandardCraft]）—— 尘补不要求先真料打造过；
+## 但白绿准入（档开着、在名单里，[method StandardCraft.why_closed]）在这里也查一遍，直接调铁匠铺绕不过（Codex #1319 静查）
 static func can_forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatabase, dust: Dictionary = {}, standard: bool = false) -> String:
 	if meta == null or recipe == null or items == null or items.get_def(recipe.output) == null:
 		return UiText.t("smithy.no_recipe")
+	if standard:
+		var closed := StandardCraft.why_closed(meta, recipe, items)
+		if closed != "":
+			return closed
 	if not knows(meta, recipe):
 		return need_tech_text(recipe)
 	if recipe.level > level(meta):

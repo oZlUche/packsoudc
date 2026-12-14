@@ -267,10 +267,12 @@ static func run_save(t: TestCase) -> void:
 	var m := _meta()
 	t.check(not MetaSave.to_text(m).contains("craft_ops"), "0 次不写键")
 	StandardCraft.craft(m, _recipe("smith_cleaver"), StandardCraft.MODE_DUST, c.items)
-	var text := MetaSave.to_text(m)
-	var back := MetaSave.from_text(text, c.items, c.meta_rules, [])
+	var back := MetaSave.from_text(MetaSave.to_text(m), c.items, c.meta_rules, [])
 	t.eq(back.craft_ops, 1, "读回 1 次")
-	t.eq(MetaSave.to_text(back), text, "往返逐字节相同")
+	var text := MetaSave.to_text(back)     # 新建的局外档第一次读回会补齐默认字段，从读回的那份起比
+	var again := MetaSave.from_text(text, c.items, c.meta_rules, [])
+	t.eq(MetaSave.to_text(again), text, "往返逐字节相同")
+	t.eq(again.craft_ops, 1, "再读回还是 1 次")
 
 
 static func run_loops(t: TestCase) -> void:
@@ -351,3 +353,61 @@ static func run_affix_live(t: TestCase) -> void:
 	var rows: Array[Dictionary] = []
 	BuildTip._affix_rows(sword, null, rows)
 	t.check(not rows.is_empty() and String(rows[0].get("text", "")).contains(Glossary.stat_name(BattleStats.DAMAGE)), "说明行写「%s」" % Glossary.stat_name(BattleStats.DAMAGE))
+
+
+## 一张配方全都能用尘补的「纯尘」请求：挑料表每行一个空数组（非空字典），尘补满每一行
+static func _all_dust(rec: SmithRecipeDef, items: ItemDatabase) -> Dictionary:
+	var picks := {}
+	var dust := {}
+	for key in Smithy.line_keys(rec):
+		if Alchemy.line_cost(rec, key, items) < 0:
+			return {}
+		picks[key] = []
+		dust[key] = Smithy.line_need(rec, key)
+	return {"picks": picks, "dust": dust}
+
+
+## 科技、铁匠铺等级、资金、尘、空间都给够
+static func _ready_for(rec: SmithRecipeDef) -> MetaState:
+	var m := _meta(100000, 100000)
+	if rec.tech != &"":
+		m.tech_levels[String(rec.tech)] = rec.tech_level
+	m.facility_levels[Smithy.ID] = maxi(rec.level, 1)
+	return m
+
+
+static func run_entry_gate(t: TestCase) -> void:
+	t.begin("P05-3a 静查反馈（Codex #1319）· 制作入口：非空挑料表（每行空数组）+ 足额尘补，档关着 / 名单外 / 蓝及以上都提交不了，直接调铁匠铺也不行，资金、尘、库存、次数、首制记录都不变；开放的白绿照常能做")
+	var items := _items()
+	var cases := {}
+	var off := StandardCraft.rules().duplicate(true)
+	(off["tiers"]["1"] as Dictionary)["on"] = false
+	cases["绿档关着：%s" % WHITE_GREEN[1]] = {"rec": _recipe(WHITE_GREEN[1]), "rules": off}
+	for rec in SmithRecipeDef.load_all():
+		var out := items.get_def(rec.output)
+		if out == null or StandardCraft.listed(rec, items) or _all_dust(rec, items).is_empty():
+			continue
+		var kind := "名单外白绿" if out.rarity <= 1 else "蓝及以上"
+		if not cases.keys().any(func(k: String) -> bool: return k.begins_with(kind)):
+			cases["%s：%s" % [kind, rec.id]] = {"rec": rec, "rules": {}}
+	t.check(cases.size() == 3, "三种不合规的都找到了配方（%s）" % ", ".join(cases.keys()))
+	for k in cases:
+		var rec: SmithRecipeDef = cases[k]["rec"]
+		if not (cases[k]["rules"] as Dictionary).is_empty():
+			StandardCraft.set_rules_for_test(cases[k]["rules"])
+		var req := _all_dust(rec, items)
+		var m := _ready_for(rec)
+		t.eq(Smithy.can_forge(m, rec, items, req["dust"], false) == "" or Alchemy.dust_open(m, rec), false, "%s：旧路没首制过也不让全尘补（对照）" % k)
+		var before := _state(m)
+		t.check(String(StandardCraft.plan(m, rec, StandardCraft.MODE_DUST, items, req["picks"])["why"]) != "", "%s：标准入口报价不让做" % k)
+		t.check(StandardCraft.craft(m, rec, StandardCraft.MODE_DUST, items, req["picks"]) == null, "%s：标准入口提交不了" % k)
+		t.check(Smithy.can_forge(m, rec, items, req["dust"], true) != "", "%s：铁匠铺带 standard 也报不能做" % k)
+		t.check(Smithy.forge(m, rec, items, req["dust"], req["picks"], true) == null, "%s：直接调铁匠铺（standard）提交不了" % k)
+		t.eq(_state(m), before, "%s：资金、尘、库存、制作次数、首制记录、图鉴都没动" % k)
+		StandardCraft.set_rules_for_test(StandardCraft.load_rules(StandardCraft.PATH))
+	for id in WHITE_GREEN:
+		var rec := _recipe(id)
+		var req := _all_dust(rec, items)
+		var m := _ready_for(rec)
+		var made := Smithy.forge(m, rec, items, req["dust"], req["picks"], true)
+		t.check(made != null and made.def.id == rec.output, "%s：开放的白绿用同样的请求能做（正对照）" % id)

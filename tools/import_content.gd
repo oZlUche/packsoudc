@@ -41,6 +41,8 @@ func run() -> void:
 	ContentImporter.validate_block_integer(ctx, report)     # 305：格挡只许整数加减
 	report.source = "balance/affix_rules.json"
 	ContentImporter.validate_affix_rules(ctx, report)     # P04：词条清单对着道具查
+	report.source = "balance/craft_rules.json"
+	ContentImporter.validate_economy(ctx, report, built)     # P05-3b：同物同价的无风险闭环校验
 	report.source = "faiths"
 	ContentImporter.validate_event_text_refs(ctx, report)     # 112：事件文本里的 {item:} {enemy:} 得存在
 	ContentImporter.validate_help_pages(ctx, report)     # 114：百科页的「相关」指得到

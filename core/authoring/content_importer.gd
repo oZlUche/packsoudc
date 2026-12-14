@@ -1405,6 +1405,61 @@ static func validate_wear_targets(ctx: Context, report: ImportReport) -> void:
 			report.error("items/%s" % iid, "wear.broken_into：「%s」得是 1 格（换上去占原点那一格）" % to.display_name)
 
 
+## P05-3b（Codex 修订方案，作者 2026-12-14 转）：同物同价的无风险经济闭环 —— 用这一趟导入出来的道具、配方、集市、炼化、出售规则跑 [EconomyCheck]。
+## 无限供给里有无损 / 套利闭环（回收 ≥ 100%）就整批不产出并报路径；超过首测目标（0.9）只警告（要调或写专项说明）；散货摊（有限供给）单独警告。
+## [param built] = 产出路径 → 资源；缺的那几样按盘上的补
+static func validate_economy(ctx: Context, report: ImportReport, built: Dictionary) -> void:
+	var inp := EconomyCheck.Inputs.new()
+	inp.items = ItemDatabase.new()
+	for id in ctx.items:
+		inp.items.register(ctx.items[id] as ItemDef)
+	var recipes: Array = []
+	var stalls: Array = []
+	var factions: Array = []
+	for path in built:
+		var res: Resource = built[path]
+		if res is SmithRecipeDef:
+			recipes.append(res)
+		elif res is StallDef:
+			stalls.append(res)
+		elif res is MarketRules and inp.market == null:
+			inp.market = res
+		elif res is AlchemyRules and inp.alchemy == null:
+			inp.alchemy = res
+		elif res is MetaRules and String(path).get_file().get_basename() == "standard":
+			inp.sell_ratio = (res as MetaRules).sell_ratio
+		elif res is FactionDef:
+			factions.append(res)
+	inp.recipes = recipes if not recipes.is_empty() else SmithRecipeDef.load_all()
+	inp.stalls = stalls if not stalls.is_empty() else Market.stalls()
+	if inp.market == null:
+		inp.market = Market.load_rules()
+	if inp.alchemy == null:
+		inp.alchemy = Alchemy.load_rules()
+	inp.min_loss = inp.alchemy.loss
+	for f in (factions if not factions.is_empty() else Commissions.factions()):
+		if (f as FactionDef).id != inp.alchemy.faction:
+			continue
+		for n in Commissions.nodes_of(f):
+			if String(n.get("effect", "")) == "alchemy_loss":
+				inp.min_loss = minf(inp.min_loss, float(n.get("value", inp.min_loss)))
+	inp.rho = EconomyCheck.target_of(StandardCraft.rules())
+	if inp.rho <= 0.0 or inp.rho >= 1.0:
+		report.error("craft_rules", "economy.max_recovery 要在 (0, 1) 里（首测 0.9）：现在 %s" % inp.rho)
+		return
+	var got := EconomyCheck.run(inp)
+	var fixed: Dictionary = got["fixed"]
+	var g := String(fixed["grade"])
+	var top: Dictionary = fixed["loop"]
+	if g == EconomyCheck.GAIN or g == EconomyCheck.EVEN:
+		report.error("economy", "无限供给的无风险闭环%s（回收 %.3f）—— %s；建议先调：%s" % [g, float(fixed["max"]), top.get("text", ""), top.get("hint", "")])
+	elif g == EconomyCheck.OVER:
+		report.warn("economy", "无风险闭环超标（回收 %.3f > %.2f），要调或写专项说明 —— %s" % [float(fixed["max"]), inp.rho, top.get("text", "")])
+	var loose: Dictionary = got["loose"]
+	if not loose.is_empty() and float(loose["max"]) > inp.rho + EconomyCheck.EPS:
+		report.warn("economy", "散货摊（有限供给）闭环%s（回收 %.3f）—— %s" % [String(loose["grade"]), float(loose["max"]), (loose["loop"] as Dictionary).get("text", "")])
+
+
 ## 305（作者 2026-11-11 17:13「格挡值我要整数，不能用乘法，考虑改成加法」）：格挡只许加减、只许整数 ——
 ## 道具 / 敌人的基础格挡、任何一条改格挡的 [StatModifier]（包体、插槽、buff、套装…）都查。乘算或带小数报错
 ## P04：永久词条规则表（`balance/affix_rules.json`）里点名的道具得存在、主属性真被消费、不是包 / 独有 / 红装
