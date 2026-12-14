@@ -15,8 +15,7 @@ func _init() -> void:
 	UiTheme.panel_margins(self, UiTheme.PANEL_TOOLTIP, UiTheme.TOOLTIP_MARGIN, 4, UiTheme.TOOLTIP_MARGIN, 4)
 	UiTheme.set_tone(self, UiTheme.TONE_DARK)
 	name = "BattleFacts"
-	_rows = VBoxContainer.new()
-	_rows.add_theme_constant_override("separation", 0)
+	_rows = UiTheme.vbox(0)
 	add_child(_rows)
 	visible = false
 

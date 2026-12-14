@@ -309,7 +309,9 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	# 171 §4：装载槽 —— 装了几颗晶石写几行（空槽不写；同一颗占两个槽一行）
 	lines.append_array(load_lines(inst, board, spec, use_stats))
 	# P04：构筑三层（永久词条 / 孤王行囊 / 大地守护）—— 短提示写条件和差值，详情固定后展开
-	var build_rows: Array[Dictionary] = [] if wild else BuildTip.rows(inst, board, _fighters_in(spec, board), _faith_id_of(board))
+	var build_rows: Array[Dictionary] = []
+	if not wild:
+		build_rows = BuildTip.rows(inst, board, _fighters_in(spec, board), _faith_id_of(board))
 	lines.append_array(BuildTip.short_lines(build_rows))
 	var reacts := reactions_line(spec, compiled)     # 175：可引发的反应（按棋盘上别的道具带的元素）
 	if reacts != "":
