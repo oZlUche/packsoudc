@@ -12,6 +12,12 @@
 
 两条异常路线暂不放行。Claude 分别回填修复 SHA 和回归证据，排查会话复测，主 Codex 据结果复核保护去向。蓝档其他路线与 P06-0 只读预览继续。
 
+## 2026-12-14 · P05-3 蓝档（一）核心通过
+
+[简报](https://github.com/oZlUche/packsoudc/blob/3eb9bd029/docs/collaboration/2026-12-14-claude-P05-3-blue-1.md)对应代码 `a19bb9798`。[独立定向验收](../../reports/testing/2026-12-14-p05-blue-first.md)命中两套件，448 项通过、退出 0。长弓受控搜索、战败解锁、重载、三种制作与携带再出发通过。未作整档放行。
+
+法师杖采用[蓝档（二）](P05-3-blue.md)的限定规则，开放前核验 [QA-Blue-Gem](../qa/未解决区/QA-Blue-Gem.md)。[QA-Blue-Exit](../qa/未解决区/QA-Blue-Exit.md)非阻塞。板甲、放血刀完整路线与自动图形验证待补，真人与实机待统一验证。
+
 ## 设计答复模板
 
 - 日期、任务编号、对应问题、决定和理由
