@@ -1,0 +1,28 @@
+项	配方	值
+配方	smith_festering_blade	产物 festering_blade（溃烂之刃）稀有度 3 · 铺 3 级 · 科技  1 · 工钱 150 · 组 blade
+材料	smith_festering_blade	点名 {"steel_ingot":1,"viper_gland":1,"wound_salt":1} · 材料格 []
+尘补	smith_festering_blade	steel_ingot=能补 60、viper_gland=能补 30、wound_salt=能补 12
+词条	smith_festering_blade	排除 无 · 全真料初始词条 1..1 · 标签 weapon,melee,bleed,poison,one_hand
+门槛	smith_festering_blade	科技没点：还没在探索中发现过它：在局里搜到或打下来一件就能做，没带出来也算 · 科技点了、没发现：还没在探索中发现过它：在局里搜到或打下来一件就能做，没带出来也算
+门槛	smith_festering_blade	科技点了、发现了：能做
+配方	smith_magus_staff	产物 magus_staff（魔导杖）稀有度 3 · 铺 3 级 · 科技 staffcraft 3 · 工钱 200 · 组 staff
+材料	smith_magus_staff	点名 {"ironwood_branch":1,"mithril_ingot":1} · 材料格 [{"count":2,"material":"gem","min":2}]
+尘补	smith_magus_staff	ironwood_branch=能补 60、mithril_ingot=能补 150、slot:0=能补 30
+词条	smith_magus_staff	排除 无 · 全真料初始词条 1..1 · 标签 weapon,melee,staff,magic
+门槛	smith_magus_staff	科技没点：要先点出「法杖工艺」3 级 · 科技点了、没发现：还没在探索中发现过它：在局里搜到或打下来一件就能做，没带出来也算
+门槛	smith_magus_staff	科技点了、发现了：能做
+配方	smith_mithril_sword	产物 mithril_sword（秘银附魔长剑）稀有度 3 · 铺 3 级 · 科技 mithril_smelting 1 · 工钱 200 · 组 blade
+材料	smith_mithril_sword	点名 {"fire_gland":1,"mithril_ingot":2} · 材料格 [{"count":1,"material":"gem","min":2},{"count":1,"material":"metal","min":1}]
+尘补	smith_mithril_sword	fire_gland=能补 30、mithril_ingot=能补 150、slot:0=能补 30、slot:1=能补 24
+词条	smith_mithril_sword	排除 无 · 全真料初始词条 1..1 · 标签 weapon,melee,burst,imperial,one_hand
+门槛	smith_mithril_sword	科技没点：要先点出「秘银冶炼」 · 科技点了、没发现：还没在探索中发现过它：在局里搜到或打下来一件就能做，没带出来也算
+门槛	smith_mithril_sword	科技点了、发现了：能做
+敌人构筑	festering_blade	witch_doctor（巫医）构筑 festering 强度 [1.0,3.0] 权重 1.0
+受控搜索	festering_blade	种子 1..800 翻出 2 次（前几个种子 [472, 563]）
+受控搜索	magus_staff	种子 1..800 翻出 2 次（前几个种子 [524, 683]）
+受控搜索	mithril_sword	种子 1..800 翻出 3 次（前几个种子 [167, 238, 443]）
+受控搜索	mithril_ingot	种子 1..800 翻出 3 次（前几个种子 [312, 371, 773]）
+基地集市	festering_blade	散货摊候选 是 · 固定摊（满级）无
+基地集市	magus_staff	散货摊候选 是 · 固定摊（满级）无
+基地集市	mithril_sword	散货摊候选 是 · 固定摊（满级）无
+基地集市	mithril_ingot	散货摊候选 否 · 固定摊（满级）无
