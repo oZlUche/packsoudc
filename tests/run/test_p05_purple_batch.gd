@@ -14,9 +14,14 @@ const Ledger := preload("res://tests/run/p05_ledger.gd")
 const SLOT := "p05_purple_batch"
 ## 配方 id → {def 产物, tech 科技（空 = 不要）, tech_level, real 必须实物的行}
 const CASES := {
-	"smith_festering_blade": {"def": "festering_blade", "tech": "", "tech_level": 0, "real": []},
-	"smith_magus_staff": {"def": "magus_staff", "tech": "staffcraft", "tech_level": 3, "real": ["slot:0"]},
-	"smith_mithril_sword": {"def": "mithril_sword", "tech": "mithril_smelting", "tech_level": 1, "real": ["slot:0"]},
+	"smith_festering_blade": {"def": "festering_blade", "tech": "", "tech_level": 0, "real": [], "bad": [{"slot": "gem"}]},
+	"smith_magus_staff": {"def": "magus_staff", "tech": "staffcraft", "tech_level": 3, "real": ["slot:0"], "bad": [{"slot": "metal"}]},
+	"smith_mithril_sword": {"def": "mithril_sword", "tech": "mithril_smelting", "tech_level": 1, "real": ["slot:0"], "bad": [{"input": "steel_ingot"}]},
+}
+## 金档准备（Codex 62df4619e 验收：准备金档普通配方、专属排除、科技与宝石差异及共用用例，金档保持关闭）：同一组用例的金档行，
+## 只在 test_p05_gold_prep 的提案规则（金档开、宝石格必须实物）下跑；正式配置里金档关着
+const GOLD_CASES := {
+	"smith_grand_magus_staff": {"def": "grand_magus_staff", "tech": "staffcraft", "tech_level": 3, "real": ["slot:1"], "bad": [{"slot": "metal"}]},
 }
 const GEM_OK := &"prism_crystal"        # 稀有度 2：宝石格最低 2，合格
 const GEM_HIGH := &"amethyst_pillar"    # 稀有度 3：合格
@@ -26,9 +31,13 @@ const GEM_LOW := &"smoky_crystal"       # 稀有度 1：品质不够
 const ROUTES := {"smith_magus_staff": 125}
 
 
+static func _case(id: String) -> Dictionary:
+	return CASES[id] if CASES.has(id) else GOLD_CASES[id]
+
+
 static func _real(id: String) -> Array[String]:
 	var out: Array[String] = []
-	for k in CASES[id]["real"]:
+	for k in _case(id)["real"]:
 		out.append(String(k))
 	return out
 
@@ -36,7 +45,7 @@ static func _real(id: String) -> Array[String]:
 ## 科技、铺 3 级、带出过都齐了的局外档
 static func _ready(id: String) -> MetaState:
 	var m := C._ready_for(C._recipe(id))
-	m.extracted_defs[String(CASES[id]["def"])] = true
+	m.extracted_defs[String(_case(id)["def"])] = true
 	return m
 
 
@@ -60,13 +69,10 @@ static func _hand_line(rec: SmithRecipeDef, key: String, items: ItemDatabase) ->
 	return C._hand_value(items.get_def(StringName(key))) * Smithy.line_need(rec, key)
 
 
-## 这一行放进仓库用的定义：点名的就是它；宝石格放 [const GEM_OK]；别的格放最便宜的
+## 这一行放进仓库用的定义：点名的就是它；材料格放能顶格的最便宜那件（最低品质照配方）
 static func _line_def(rec: SmithRecipeDef, key: String, items: ItemDatabase) -> ItemDef:
 	if not key.begins_with("slot:"):
 		return items.get_def(StringName(key))
-	var slot: Dictionary = rec.slots()[int(key.substr(5))]
-	if String(slot.get("material", "")) == "gem":
-		return items.get_def(GEM_OK)
 	return _cheapest(rec, key, items)
 
 
@@ -111,22 +117,27 @@ static func run_library(t: TestCase) -> void:
 
 
 static func run_authorize(t: TestCase) -> void:
-	t.begin("紫档同批 · 授权（逐张）：科技不够 → 要科技；科技够、铺 2 级 → 要 3 级；铺 3 级、没带出 → 还没带出过；发现、图鉴、首制都不顶替；带出 → 能做")
+	check_authorize(t, CASES, "紫档同批")
+
+
+## 共用：[param cases] 逐张跑（紫档 [const CASES]；金档 [const GOLD_CASES] 在 test_p05_gold_prep 的提案规则下）
+static func check_authorize(t: TestCase, cases: Dictionary, tag: String) -> void:
+	t.begin(tag + " · 授权（逐张）：科技不够 → 要科技；科技够、铺 2 级 → 要 3 级；铺 3 级、没带出 → 还没带出过；发现、图鉴、首制都不顶替；带出 → 能做")
 	var items := C._items()
-	for id in CASES:
+	for id in cases:
 		var rec := C._recipe(id)
 		var m := C._ready_for(rec)
-		if String(CASES[id]["tech"]) != "":
-			m.tech_levels[String(CASES[id]["tech"])] = int(CASES[id]["tech_level"]) - 1
+		if String(cases[id]["tech"]) != "":
+			m.tech_levels[String(cases[id]["tech"])] = int(cases[id]["tech_level"]) - 1
 			t.eq(StandardCraft.why_closed(m, rec, items), Smithy.need_tech_text(rec), "%s 科技差一级：要科技" % id)
-			m.tech_levels[String(CASES[id]["tech"])] = int(CASES[id]["tech_level"])
+			m.tech_levels[String(cases[id]["tech"])] = int(cases[id]["tech_level"])
 		else:
 			t.check(Smithy.knows(MetaState.new(), rec), "%s 不要科技" % id)
-		m.facility_levels[Smithy.ID] = 2
-		t.eq(StandardCraft.why_closed(m, rec, items), UiText.t("smithy.need_level") % 3, "%s 铺 2 级：要 3 级" % id)
-		m.facility_levels[Smithy.ID] = 3
+		m.facility_levels[Smithy.ID] = rec.level - 1
+		t.eq(StandardCraft.why_closed(m, rec, items), UiText.t("smithy.need_level") % rec.level, "%s 铺 %d 级：要 %d 级" % [id, rec.level - 1, rec.level])
+		m.facility_levels[Smithy.ID] = rec.level
 		t.eq(StandardCraft.why_closed(m, rec, items), UiText.t("craft.not_extracted"), "%s 没带出：还没带出过" % id)
-		var def := String(CASES[id]["def"])
+		var def := String(cases[id]["def"])
 		m.found_defs[def] = true
 		m.codex[def] = 1
 		m.forged_recipes.append(rec.id)
@@ -140,9 +151,14 @@ static func run_authorize(t: TestCase) -> void:
 
 
 static func run_dust(t: TestCase) -> void:
-	t.begin("紫档同批 · 纯尘（逐张）：没有必须实物的行 → 尘 = 手算、扣工钱、成品无词条、不记首制；有 → 报价给「要宝石实物」，提交、直接调铁匠铺（standard）都不行，零变化")
+	check_dust(t, CASES, "紫档同批")
+
+
+## 共用：[param cases] 逐张跑（紫档 [const CASES]；金档 [const GOLD_CASES] 在 test_p05_gold_prep 的提案规则下）
+static func check_dust(t: TestCase, cases: Dictionary, tag: String) -> void:
+	t.begin(tag + " · 纯尘（逐张）：没有必须实物的行 → 尘 = 手算、扣工钱、成品无词条、不记首制；有 → 报价给「要宝石实物」，提交、直接调铁匠铺（standard）都不行，零变化")
 	var items := C._items()
-	for id in CASES:
+	for id in cases:
 		var rec := C._recipe(id)
 		var m := _ready(id)
 		var p := StandardCraft.plan(m, rec, StandardCraft.MODE_DUST, items)
@@ -175,9 +191,14 @@ static func run_dust(t: TestCase) -> void:
 
 
 static func run_mixed(t: TestCase) -> void:
-	t.begin("紫档同批 · 混料（逐张）：只放必须实物的行（溃烂之刃放钢锭）→ 其余手算补尘；扣那几件、扣工钱；不算全真料、不送词条、不记首制")
+	check_mixed(t, CASES, "紫档同批")
+
+
+## 共用：[param cases] 逐张跑（紫档 [const CASES]；金档 [const GOLD_CASES] 在 test_p05_gold_prep 的提案规则下）
+static func check_mixed(t: TestCase, cases: Dictionary, tag: String) -> void:
+	t.begin(tag + " · 混料（逐张）：只放必须实物的行（溃烂之刃放钢锭）→ 其余手算补尘；扣那几件、扣工钱；不算全真料、不送词条、不记首制")
 	var items := C._items()
-	for id in CASES:
+	for id in cases:
 		var rec := C._recipe(id)
 		var m := _ready(id)
 		var held: Array = _real(id) if not _real(id).is_empty() else ["steel_ingot"]
@@ -201,9 +222,14 @@ static func run_mixed(t: TestCase) -> void:
 
 
 static func run_real(t: TestCase) -> void:
-	t.begin("紫档同批 · 全真料（逐张）：不扣尘、扣全部真料和工钱；送一次初始词条（1 条、来源 real、合法）；记首制、新品质")
+	check_real(t, CASES, "紫档同批")
+
+
+## 共用：[param cases] 逐张跑（紫档 [const CASES]；金档 [const GOLD_CASES] 在 test_p05_gold_prep 的提案规则下）
+static func check_real(t: TestCase, cases: Dictionary, tag: String) -> void:
+	t.begin(tag + " · 全真料（逐张）：不扣尘、扣全部真料和工钱；送一次初始词条（1 条、来源 real、合法）；记首制、新品质")
 	var items := C._items()
-	for id in CASES:
+	for id in cases:
 		var rec := C._recipe(id)
 		var m := _ready(id)
 		var keys := Smithy.line_keys(rec)
@@ -290,37 +316,47 @@ static func run_sword_mix(t: TestCase) -> void:
 
 
 static func run_rollback(t: TestCase) -> void:
-	t.begin("紫档同批 · 回退（逐张）：关掉紫档 → 还没开、零变化、不抹带出记录；必须实物规则写错 → 这张关着不退回尘补；重新载入配置 → 照常能做")
+	check_rollback(t, CASES, "紫档同批")
+
+
+## 共用：[param cases] 逐张跑（紫档 [const CASES]；金档 [const GOLD_CASES] 在 test_p05_gold_prep 的提案规则下）
+static func check_rollback(t: TestCase, cases: Dictionary, tag: String) -> void:
+	t.begin(tag + " · 回退（逐张）：关掉这一档 → 还没开、零变化、不抹带出记录；必须实物规则写错 → 这张关着不退回尘补；重新载入配置 → 照常能做")
 	var items := C._items()
-	var bad := {"smith_festering_blade": [{"slot": "gem"}], "smith_magus_staff": [{"slot": "metal"}], "smith_mithril_sword": [{"input": "steel_ingot"}]}
-	for id in CASES:
+	var base := StandardCraft.rules().duplicate(true)     # 金档准备在提案规则下跑：回退到进来时的规则，不读文件
+	for id in cases:
 		var rec := C._recipe(id)
 		var m := _ready(id)
 		_stock(m, rec, items, Smithy.line_keys(rec))
-		var off := StandardCraft.rules().duplicate(true)
-		(off["tiers"]["3"] as Dictionary)["on"] = false
+		var off := base.duplicate(true)
+		(off["tiers"][str(items.get_def(rec.output).rarity)] as Dictionary)["on"] = false
 		StandardCraft.set_rules_for_test(off)
 		var before := C._state(m)
 		t.eq(StandardCraft.why_closed(m, rec, items), UiText.t("craft.tier_off"), "%s 关档：还没开" % id)
 		for mode in StandardCraft.MODES:
 			t.check(StandardCraft.craft(m, rec, mode, items) == null, "%s 关档 · %s：做不出" % [id, mode])
 		t.eq(C._state(m), before, "%s 关档：零变化" % id)
-		t.check(m.extracted_defs.has(String(CASES[id]["def"])), "%s 关档不抹带出记录" % id)
-		var wrong := StandardCraft.load_rules(StandardCraft.PATH).duplicate(true)
-		(wrong["real_only"] as Dictionary)[id] = bad[id]
+		t.check(m.extracted_defs.has(String(cases[id]["def"])), "%s 关档不抹带出记录" % id)
+		var wrong := base.duplicate(true)
+		(wrong["real_only"] as Dictionary)[id] = cases[id]["bad"]
 		StandardCraft.set_rules_for_test(wrong)
-		t.eq(StandardCraft.why_closed(m, rec, items), UiText.t("craft.rule_bad"), "%s 规则写错（%s）：关着" % [id, JSON.stringify(bad[id])])
+		t.eq(StandardCraft.why_closed(m, rec, items), UiText.t("craft.rule_bad"), "%s 规则写错（%s）：关着" % [id, JSON.stringify(cases[id]["bad"])])
 		for mode in StandardCraft.MODES:
 			t.check(StandardCraft.craft(m, rec, mode, items) == null, "%s 规则写错 · %s：做不出（不退回尘补）" % [id, mode])
 		t.eq(C._state(m), before, "%s 规则写错：零变化" % id)
-		StandardCraft.set_rules_for_test(StandardCraft.load_rules(StandardCraft.PATH))
+		StandardCraft.set_rules_for_test(base)
 		t.eq(StandardCraft.why_closed(m, rec, items), "", "%s 重新载入：能做" % id)
 
 
 static func run_quote_changed(t: TestCase) -> void:
-	t.begin("紫档同批 · 旧报价（逐张，走 GameFlow）：报价后仓库多了一件这张要的料 → 旧报价提交原子拒绝、零变化；按新报价照常做")
+	check_quote_changed(t, CASES, "紫档同批")
+
+
+## 共用：[param cases] 逐张跑（紫档 [const CASES]；金档 [const GOLD_CASES] 在 test_p05_gold_prep 的提案规则下）
+static func check_quote_changed(t: TestCase, cases: Dictionary, tag: String) -> void:
+	t.begin(tag + " · 旧报价（逐张，走 GameFlow）：报价后仓库多了一件这张要的料 → 旧报价提交原子拒绝、零变化；按新报价照常做")
 	var c := P00._content()
-	for id in CASES:
+	for id in cases:
 		var rec := C._recipe(id)
 		var f := S.flow(c, SLOT, 0.0)
 		f.smith_recipes = SmithRecipeDef.load_all()
