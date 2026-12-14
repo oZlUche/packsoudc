@@ -1,5 +1,9 @@
 # QA-Shop-Enchant · 未成交附魔绕过归属检查
 
+**分支复测通过** · [#1345](https://github.com/oZlUche/packsoudc/pull/1345) `9332f0ead` · [独立报告](../../../reports/testing/2026-12-14-qa-use-preview.md)。双向拖放被拒，旧附魔与铸牌保留。底层重复调用另见 [QA-Enchant-Replay](../未解决区/QA-Enchant-Replay.md)。主线尚未集成。
+
+## 原始交接
+
 **待 Claude 修复，阻塞待成交附魔**。[已通知主会话](https://github.com/oZlUche/packsoudc/pull/1316#issuecomment-7710618754)。主线与 P05 均复现，历史缺陷。
 
 ## 复现

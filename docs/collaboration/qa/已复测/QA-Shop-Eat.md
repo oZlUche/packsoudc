@@ -1,5 +1,9 @@
 # QA-Shop-Eat · 未付款商品可以进食
 
+**分支复测通过** · [#1345](https://github.com/oZlUche/packsoudc/pull/1345) `9332f0ead` · [独立报告](../../../reports/testing/2026-12-14-qa-use-preview.md)。旧回调和未付进食均未加效果，正式买回有效。主线尚未集成。
+
+## 原始交接
+
 **待 Claude 修复，阻塞未付款进食**。[已通知主会话](https://github.com/oZlUche/packsoudc/pull/1316#issuecomment-7710618754)。主线与 P05 均复现，历史缺陷。
 
 ## 复现
