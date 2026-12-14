@@ -1489,6 +1489,8 @@ static func _validate_affix_shape(report: ImportReport, r: Dictionary) -> void:
 			var stat: Variant = items[k]
 			if not (stat is String) or not ItemAffixes.STATS.has(StringName(String(stat))):
 				report.error(at, "items.%s：主属性要是 damage / block / max_armor（现在 %s）" % [k, JSON.stringify(stat)])
+	_validate_affix_sources(report, r)
+	var src_table: Variant = r.get("sources", null)
 	var cands: Variant = r.get("candidates", null)
 	if not (cands is Dictionary):
 		report.error(at, "candidates：要是表（现在 %s）" % JSON.stringify(cands))
@@ -1535,6 +1537,54 @@ static func _validate_affix_shape(report: ImportReport, r: Dictionary) -> void:
 				for other in ex:
 					if not (other is String) or not (cands as Dictionary).has(String(other)):
 						report.error(at, "%s.excludes：'%s' 不是候选" % [path, other])
+		# P05-1：候选的来源限制
+		if d.has("sources"):
+			var only: Variant = d["sources"]
+			if not (only is Array) or (only as Array).is_empty():
+				report.error(at, "%s.sources：要是非空的来源名列表（现在 %s）" % [path, JSON.stringify(only)])
+			else:
+				for src in only:
+					if not (src is String) or not (src_table is Dictionary) or not (src_table as Dictionary).has(String(src)):
+						report.error(at, "%s.sources：'%s' 不在 sources 白名单里" % [path, src])
+		if d.has("exclusive") and not (d["exclusive"] is bool):
+			report.error(at, "%s.exclusive：要 true / false（现在 %s）" % [path, JSON.stringify(d["exclusive"])])
+
+
+## P05-1：品类推主属性表和来源白名单的形状（两样都可以不写：不写照 P04）
+static func _validate_affix_sources(report: ImportReport, r: Dictionary) -> void:
+	var at := "affix_rules"
+	if r.has("categories"):
+		var cats: Variant = r["categories"]
+		if not (cats is Array):
+			report.error(at, "categories：要是 [[标签, 主属性], ...] 的列表（现在 %s）" % JSON.stringify(cats))
+		else:
+			for i in (cats as Array).size():
+				var row: Variant = cats[i]
+				if not (row is Array) or (row as Array).size() != 2 or not (row[0] is String) or String(row[0]).is_empty() \
+						or not (row[1] is String) or not ItemAffixes.STATS.has(StringName(String(row[1]))):
+					report.error(at, "categories[%d]：要 [标签, damage / block / max_armor]（现在 %s）" % [i, JSON.stringify(row)])
+	if not r.has("sources"):
+		return
+	var src: Variant = r["sources"]
+	if not (src is Dictionary) or (src as Dictionary).is_empty():
+		report.error(at, "sources：要是非空的「来源 → 设置」表（现在 %s）" % JSON.stringify(src))
+		return
+	for key in src:
+		var row: Variant = src[key]
+		var path := "sources.%s" % key
+		if not (row is Dictionary):
+			report.error(at, "%s：要是表（现在 %s）" % [path, JSON.stringify(row)])
+			continue
+		var scope: Variant = (row as Dictionary).get("scope", null)
+		if not (scope is String) or not [ItemAffixes.SCOPE_LISTED, ItemAffixes.SCOPE_CATEGORY].has(String(scope)):
+			report.error(at, "%s.scope：要 listed / category（现在 %s）" % [path, JSON.stringify(scope)])
+		elif String(scope) == ItemAffixes.SCOPE_CATEGORY and not (r.get("categories", null) is Array):
+			report.error(at, "%s.scope：category 要先写 categories" % path)
+		var initial: Variant = (row as Dictionary).get("initial", null)
+		if not (initial is String) or not [ItemAffixes.INITIAL_RARITY, ItemAffixes.INITIAL_ONE, ItemAffixes.INITIAL_NONE].has(String(initial)):
+			report.error(at, "%s.initial：要 rarity / one / none（现在 %s）" % [path, JSON.stringify(initial)])
+		if (row as Dictionary).has("label") and not ((row as Dictionary)["label"] is String):
+			report.error(at, "%s.label：要是字符串（现在 %s）" % [path, JSON.stringify((row as Dictionary)["label"])])
 
 
 ## P04：运行时认得的候选 id（[ItemAffixes]）

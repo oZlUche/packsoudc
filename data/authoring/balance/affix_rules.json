@@ -8,12 +8,25 @@
     "category_weights": "类别 → 权重（非负数），先在还能抽的类别里按权重抽，再在类内等权抽",
     "search_bags": "构筑小样新局的普通搜索额外放行的包 id 列表（字符串）；必须是包、非专属、同一档；资源点不放行",
     "items": "道具 id → 主属性（damage / block / max_armor），只有这里列的能有词条",
-    "candidates": "候选 id → {category 类别, values 各主属性的值（非负整数）, percent 比例的百分点（正整数，5 = +5%；格挡不出，305）, complex 是否复杂条, min_free 留白要的空格, excludes 互斥候选}"
+    "candidates": "候选 id → {category 类别, values 各主属性的值（非负整数）, percent 比例的百分点（正整数，5 = +5%；格挡不出，305）, complex 是否复杂条, min_free 留白要的空格, excludes 互斥候选, sources 只在这些来源出现（可省）, exclusive 来源独占、普通加工池不出（可省）}",
+    "categories": "P05-1：按品类标签推主属性，[[标签, 主属性], ...]，按顺序第一条命中的算；只给 scope 为 category 的来源用（铁匠成品、旧物），不改 items 清单的掉落范围",
+    "sources": "P05-1：来源白名单。来源 → {label 说明, scope：listed 只认 items 清单 / category 按 categories 推, initial 出生时给几条：rarity 按稀有度槽数 / one 有槽就给一条 / none 不给}。不在这里的来源一条也不生成"
   },
   "slots_by_rarity": [[0, 0], [1, 1], [1, 2], [2, 3], [3, 4]],
   "complex_cap_by_rarity": [0, 1, 1, 1, 1],
   "category_weights": {"numeric": 40, "space": 25},
   "search_bags": ["lone_king_pack", "studded_satchel"],
+  "categories": [["shield", "block"], ["armor", "max_armor"], ["weapon", "damage"]],
+  "sources": {
+    "search": {"label": "普通搜索", "scope": "listed", "initial": "rarity"},
+    "loot": {"label": "战利品", "scope": "listed", "initial": "rarity"},
+    "high_risk": {"label": "高危", "scope": "listed", "initial": "rarity"},
+    "core": {"label": "核心", "scope": "listed", "initial": "rarity"},
+    "event": {"label": "事件", "scope": "listed", "initial": "rarity"},
+    "dust": {"label": "尘制（标准版）", "scope": "category", "initial": "none"},
+    "real": {"label": "全真料打造", "scope": "category", "initial": "one"},
+    "legacy": {"label": "旧物（P05 之前得到的、没有词条的）", "scope": "category", "initial": "none"}
+  },
   "items": {
     "knife": "damage",
     "shortsword": "damage",

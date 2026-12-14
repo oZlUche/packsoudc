@@ -8,6 +8,12 @@
 ##
 ## 生成先过滤再抽：每种候选最多一次，空池就停，宁可少给也不填无效条。抽不满的槽如实记在 `miss` 里。
 ## 随机只用 [method seed_of] 派生的种子：局种、来源、节点、已提交次数、物品序号，不用全局编号、时钟或界面操作
+##
+## P05-1（docs/collaboration/P05.md §1）：来源白名单。规则表的 `sources` 给每种来源一行：
+## - `scope`：`listed` = 只认 `items` 清单里点名的（P04 的掉落范围，照旧）；`category` = 按品类标签推主属性（`categories`，
+##   铁匠成品、旧物用），见 [method main_stat]
+## - `initial`：生成时给几条 —— `rarity` 按稀有度槽数（掉落），`one` = 有槽就给一条（全真料打造的一次免费初始抽取），`none` = 不给（尘制标准版、旧物）
+## 候选可写 `sources`（只在这些来源出现）和 `exclusive`（来源独占：普通加工池不出）。规则表没有 `sources` 时一切照 P04（任何来源都按 listed + rarity）
 class_name ItemAffixes
 extends RefCounted
 
@@ -30,6 +36,23 @@ const STATS := {&"damage": &"damage", &"block": &"block", &"max_armor": &"max_ar
 
 ## 红装：独立，不入池
 const RED := 5
+
+## P05-1：来源（规则表 `sources` 的键）。掉落类按 P04 的点名清单，加工类按品类
+const SRC_SEARCH := "search"
+const SRC_LOOT := "loot"
+const SRC_HIGH_RISK := "high_risk"
+const SRC_CORE := "core"
+const SRC_EVENT := "event"
+const SRC_DUST := "dust"
+const SRC_REAL := "real"
+const SRC_LEGACY := "legacy"
+## 普通加工池（刷新、补空槽、转移）：不出来源独占的候选
+const POOL_PROCESS := "process"
+const SCOPE_LISTED := "listed"
+const SCOPE_CATEGORY := "category"
+const INITIAL_RARITY := "rarity"
+const INITIAL_ONE := "one"
+const INITIAL_NONE := "none"
 
 static var _cached: Dictionary = {}
 
@@ -73,6 +96,21 @@ static func stat_of(def: ItemDef, r: Dictionary = rules()) -> StringName:
 	return StringName(String((r.get("items", {}) as Dictionary).get(String(id), "")))
 
 
+## P05-1：这件的主属性，不限 P04 的点名清单：清单里有就用清单的，否则按规则表 `categories`（`[[标签, 主属性], ...]`，
+## 按顺序第一条命中的标签）推。赐福派生按本体。推不出返回空。只说「这件的词条改哪项」，能不能有词条另由 [method exclusion_for] 判
+static func main_stat(def: ItemDef, r: Dictionary = rules()) -> StringName:
+	var listed := stat_of(def, r)
+	if listed != &"" or def == null:
+		return listed
+	var cats: Variant = r.get("categories", [])
+	if not (cats is Array):
+		return &""
+	for row in cats:     # 赐福派生的标签和本体一样，直接看它自己的
+		if row is Array and (row as Array).size() == 2 and def.tags.has(StringName(String(row[0]))):
+			return StringName(String(row[1]))
+	return &""
+
+
 ## 这个稀有度的总槽数区间 [下, 上]
 static func slot_range(rarity: int, r: Dictionary = rules()) -> Vector2i:
 	var rows: Array = r.get("slots_by_rarity", [])
@@ -96,9 +134,32 @@ static func exclusion(def: ItemDef, r: Dictionary = rules()) -> String:
 		return "没有定义"
 	if r.is_empty():
 		return "没有词条规则表"
-	var stat := stat_of(def, r)
+	return _exclusion_with_stat(def, stat_of(def, r), "不在词条清单里")
+
+
+## P05-1：按来源判这件能不能有词条（白名单外的来源、范围外的品类都给理由）；能有返回空串
+static func exclusion_for(def: ItemDef, source: String, r: Dictionary = rules()) -> String:
+	if def == null:
+		return "没有定义"
+	if r.is_empty():
+		return "没有词条规则表"
+	if not has_sources(r):
+		return exclusion(def, r)
+	var row := source_row(source, r)
+	if row.is_empty():
+		return "来源 %s 不在白名单里" % source
+	if String(row.get("scope", SCOPE_LISTED)) == SCOPE_CATEGORY:
+		if def.is_bag:     # 包和红装先给本来的理由，不说「推不出主属性」
+			return "是包"
+		if def.rarity >= RED:
+			return "红装独立，不入池"
+		return _exclusion_with_stat(def, main_stat(def, r), "品类推不出主属性")
+	return _exclusion_with_stat(def, stat_of(def, r), "不在词条清单里")
+
+
+static func _exclusion_with_stat(def: ItemDef, stat: StringName, missing: String) -> String:
 	if stat == &"":
-		return "不在词条清单里"
+		return missing
 	if not STATS.has(stat):
 		return "主属性 %s 不认识" % stat
 	if def.is_bag:
@@ -132,6 +193,42 @@ static func candidates(def: ItemDef, db: ItemDatabase = null, r: Dictionary = ru
 		else:
 			excluded[id] = bad
 	return {"ok": ok, "excluded": excluded}
+
+
+## P05-1：按来源（或 [constant POOL_PROCESS] 普通加工池）列合法候选。返回 {"ok": [id...], "excluded": {id: 理由}, "empty": 空池原因（有候选时为空串）}
+static func pool(def: ItemDef, source: String, db: ItemDatabase = null, r: Dictionary = rules()) -> Dictionary:
+	var ok: Array[StringName] = []
+	var excluded := {}
+	var why := exclusion_for(def, SRC_REAL if source == POOL_PROCESS else source, r)
+	var table: Dictionary = r.get("candidates", {})
+	var stat := main_stat(def, r) if source == POOL_PROCESS or String(source_row(source, r).get("scope", SCOPE_LISTED)) == SCOPE_CATEGORY else stat_of(def, r)
+	for raw_id in table:
+		var id := StringName(String(raw_id))
+		if not why.is_empty():
+			excluded[id] = why
+			continue
+		var row: Dictionary = table[raw_id] if table[raw_id] is Dictionary else {}
+		var bad := _source_problem(row, source)
+		if bad.is_empty():
+			bad = _candidate_problem(id, row, def, stat, db)
+		if bad.is_empty():
+			ok.append(id)
+		else:
+			excluded[id] = bad
+	var empty := ""
+	if ok.is_empty():
+		empty = why if not why.is_empty() else ("没有候选" if excluded.is_empty() else "候选都被排除")
+	return {"ok": ok, "excluded": excluded, "empty": empty}
+
+
+## 候选的来源限制：写了 `sources` 只在这些来源出现；`exclusive` 的不进普通加工池
+static func _source_problem(row: Dictionary, source: String) -> String:
+	if source == POOL_PROCESS and bool(row.get("exclusive", false)):
+		return "来源独占，普通加工池不出"
+	var only: Variant = row.get("sources", null)
+	if only is Array and (source == POOL_PROCESS or not (only as Array).has(source)):
+		return "只在 %s 出现" % ", ".join(only as Array)
+	return ""
 
 
 static func _candidate_problem(id: StringName, row: Dictionary, def: ItemDef, stat: StringName, db: ItemDatabase) -> String:
@@ -223,6 +320,40 @@ static func value_of(id: StringName, def: ItemDef, r: Dictionary = rules()) -> i
 #endregion
 
 
+#region 来源（P05-1）
+## 规则表有没有来源白名单（没有 = 照 P04：任何来源按点名清单 + 稀有度槽数）
+static func has_sources(r: Dictionary = rules()) -> bool:
+	return r.get("sources", null) is Dictionary
+
+
+## 一种来源的那一行；不在白名单里返回空表
+static func source_row(source: String, r: Dictionary = rules()) -> Dictionary:
+	var src: Variant = r.get("sources", {})
+	if not (src is Dictionary):
+		return {}
+	var row: Variant = (src as Dictionary).get(source, null)
+	return row if row is Dictionary else {}
+
+
+## 这件从这个来源出生时给几条 [下, 上]：rarity = 稀有度槽数，one = 有槽就一条，none = 0。没有白名单时照 P04 用稀有度槽数
+static func initial_span(def: ItemDef, source: String, r: Dictionary = rules()) -> Vector2i:
+	var span := slot_range(def.rarity if def != null else -1, r)
+	if not has_sources(r):
+		return span
+	match String(source_row(source, r).get("initial", INITIAL_RARITY)):
+		INITIAL_NONE:
+			return Vector2i.ZERO
+		INITIAL_ONE:
+			return Vector2i.ONE if span.y > 0 else Vector2i.ZERO
+	return span
+
+
+## 这件加工时最多几条（同档上限：稀有度槽数的上限）
+static func process_cap(def: ItemDef, r: Dictionary = rules()) -> int:
+	return slot_range(def.rarity if def != null else -1, r).y
+#endregion
+
+
 #region 生成
 ## 派生种子：同一局、同一来源、同一节点、同一次提交、同一件序号 → 同一组词条
 static func seed_of(run_seed: int, source: String, node_id: int, commit_index: int, item_index: int) -> int:
@@ -232,9 +363,9 @@ static func seed_of(run_seed: int, source: String, node_id: int, commit_index: i
 ## 抽一份词条。不能有词条、或抽到 0 槽，返回空表（不写键）。
 ## 返回 {"v", "src", "slots", "rolls": [{"id", "value"}...], "miss"?, "why"?}
 static func roll(def: ItemDef, seed_value: int, source: String, db: ItemDatabase = null, r: Dictionary = rules()) -> Dictionary:
-	if not exclusion(def, r).is_empty():
+	if not exclusion_for(def, source, r).is_empty():
 		return {}
-	var span := slot_range(def.rarity, r)
+	var span := initial_span(def, source, r)
 	if span.y <= 0:
 		return {}
 	var rng := RandomNumberGenerator.new()
@@ -244,14 +375,14 @@ static func roll(def: ItemDef, seed_value: int, source: String, db: ItemDatabase
 		return {}
 	var table: Dictionary = r.get("candidates", {})
 	var weights: Dictionary = r.get("category_weights", {})
-	var pool: Array = (candidates(def, db, r)["ok"] as Array).duplicate()
+	var remaining: Array = ((pool(def, source, db, r) if has_sources(r) else candidates(def, db, r))["ok"] as Array).duplicate()
 	var cap := complex_cap(def.rarity, r)
 	var complex := 0
 	var rolls: Array = []
 	while rolls.size() < slots:
 		# 先按类别权重抽类别（只在还有候选的类别里），再在类内等权
 		var by_cat := {}
-		for id in pool:
+		for id in remaining:
 			var cand: Dictionary = table.get(String(id), {})
 			if bool(cand.get("complex", false)) and complex >= cap:
 				continue
@@ -276,12 +407,12 @@ static func roll(def: ItemDef, seed_value: int, source: String, db: ItemDatabase
 		var in_cat: Array = by_cat[chosen]
 		var id := StringName(String(in_cat[rng.randi_range(0, in_cat.size() - 1)]))
 		rolls.append({"id": String(id), "value": value_of(id, def, r)})
-		pool.erase(id)
+		remaining.erase(id)
 		var row: Dictionary = table.get(String(id), {})
 		if bool(row.get("complex", false)):
 			complex += 1
 		for other in row.get("excludes", []):
-			pool.erase(StringName(String(other)))
+			remaining.erase(StringName(String(other)))
 	var out := {"v": RULES_VERSION, "src": source, "slots": slots, "rolls": rolls}
 	if rolls.size() < slots:
 		out["miss"] = slots - rolls.size()
