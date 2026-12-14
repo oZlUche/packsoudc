@@ -6,6 +6,8 @@ extends Control
 
 ## 中央那颗心多大
 const SIZE := 168.0
+## 心小于这么多像素就不画（引擎三角化不了亚像素多边形，会报 ERROR）
+const MIN_DRAW_PX := 1.0
 ## 各段多久（一颗心合计 1.73 s）：弹出、一刀划过、裂开变黑、停一下、飞回去
 const POP_SEC := 0.2
 const SLASH_SEC := 0.15
@@ -60,8 +62,16 @@ func _next() -> void:
 
 
 func _set_t(v: float) -> void:
+	if not target_alive():     # 落点（体力条）没了：比如中途离开地图，直接收尾
+		skip()
+		return
 	_t = v
 	queue_redraw()
+
+
+## 落点还在不在：体力条没被释放、还挂在场景树上
+func target_alive() -> bool:
+	return is_instance_valid(_widget) and _widget.is_inside_tree()
 
 
 ## 落下：体力条那颗变黑，接着演下一颗
@@ -74,11 +84,13 @@ func _land() -> void:
 ## 跳到结尾：欠的全落下，自己摘掉
 func skip() -> void:
 	owed = 0
+	_index = -1     # 收尾后不再画
 	if _tween != null:
 		_tween.kill()
 		_tween = null
 	_refresh_widget()
-	queue_free()
+	if not is_queued_for_deletion():
+		queue_free()
 
 
 func _refresh_widget() -> void:
@@ -122,7 +134,7 @@ func fly() -> float:
 
 ## 落点（本控件坐标）：体力条第 i 颗心的框
 func _target() -> Rect2:
-	if not is_instance_valid(_widget) or _index < 0:
+	if not target_alive() or _index < 0:
 		return Rect2(size * 0.5, Vector2.ZERO)
 	var r: Rect2 = _widget.call("heart_rect", _index)
 	var to_me := get_global_transform().affine_inverse()
@@ -130,11 +142,13 @@ func _target() -> Rect2:
 
 
 func _draw() -> void:
-	if _index < 0:
+	if _index < 0 or not target_alive():
 		return
 	var f := fly()
 	var goal := _target()
 	var s := lerpf(SIZE, goal.size.x, f) * lerpf(0.6, 1.0, pop())
+	if s < MIN_DRAW_PX:
+		return
 	var center := (size * 0.5).lerp(goal.get_center(), f)
 	var k := s / SIZE
 	var cut := CUT.normalized()
@@ -163,6 +177,8 @@ func _draw() -> void:
 
 ## 填色 + 描一圈深边
 func _fill(poly: PackedVector2Array, col: Color, k: float) -> void:
+	if poly.size() < 3:
+		return
 	draw_colored_polygon(poly, col)
 	var ring := poly.duplicate()
 	ring.append(poly[0])
