@@ -2,6 +2,10 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## 2026-12-14 · P05-3 蓝档（二）核心通过，整档待核
+
+[开发 #1337](https://github.com/oZlUche/packsoudc/pull/1337) 的 `1624a257b` 已完成[定向验收](../../reports/testing/2026-12-14-p05-blue-second.md)。571 项通过，退出 0。法师杖限定实物、板甲、放血刀与中文控件路径通过。[QA-Blue-Gem](../qa/未解决区/QA-Blue-Gem.md) 待核经济与候选回归，暂不放行整档。允许紫档资料准备，保持开关关闭。
+
 ## 2026-12-14 · P06-0 核心演示通过，对照待补
 
 [开发 #1343](https://github.com/oZlUche/packsoudc/pull/1343) 代码 `9792a3341`。[独立报告](../../reports/testing/2026-12-14-p06-preview.md)记录 31 项定向与五组预览，均退出 0。模拟去向和只读性通过。[QA-P06-Preview](../qa/未解决区/QA-P06-Preview.md) 影响 C1、C4、C10 的证明范围。Claude 与排查线在检验区接续，暂不放行原型整体，不合并开发 PR。P05 蓝档（二）继续，P06-1 依赖不变。
