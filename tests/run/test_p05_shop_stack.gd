@@ -17,15 +17,19 @@ static func _unit_price(def: ItemDef, unit_v: int, r: EconomyRules, mult: float 
 	return maxi(1, roundi(float(unit_v) * r.shop_price_mult * mult))
 
 
-## 一件的价值（手算）：实例上记了 "value" 就是它，否则定义的
+## 一件的价值（手算，1dedd42dc 三部分）：（实例记的固定价 "value"，否则定义的）+ 提炼加值 "value_add"，再 × 宝石化倍率 "value_mult"
 static func _unit_v(inst: ItemInstance) -> int:
-	return int(inst.state["value"]) if inst.state.has("value") else ItemValue.of(inst.def)
+	var v := int(inst.state["value"]) if inst.state.has("value") else ItemValue.of(inst.def)
+	v += int(inst.state.get("value_add", 0))
+	if inst.state.has("value_mult"):
+		v = roundi(float(v) * float(inst.state["value_mult"]))
+	return v
 
 
 ## 卖给商人到手多少（手算）
 static func _want_sell(inst: ItemInstance, r: EconomyRules) -> int:
 	var p := float(_unit_price(inst.def, _unit_v(inst), r))
-	if inst.is_broken():
+	if inst.is_broken() and not inst.state.has("value"):
 		p = maxf(1.0, roundf(p * inst.def.wear.broken_value_ratio))
 	return floori(p * float(inst.stack_count()) * r.shop_sell_ratio)
 
@@ -74,7 +78,8 @@ static func _crystal(items: ItemDatabase, n: int, refined: int = 0) -> ItemInsta
 	var c := ItemInstance.create(items.get_def(&"earth_crystal"))
 	c.set_stack(n)
 	if refined > 0:
-		c.state["value"] = ItemValue.of(c.def) + refined
+		c.state["value_add"] = refined
+		c.state[ItemInstance.WEIGHT_ADD_KEY] = refined
 	return c
 
 
@@ -103,9 +108,9 @@ static func run_real_crystals(t: TestCase) -> void:
 	var plain_copy := ItemInstance.from_dict(plain.to_dict(), run.items)     # 提炼前的那一摞（提炼会把背包里的结晶都重记）
 	lv.taken["god_earth_refine"] = 1
 	EarthHeavenPerk.on_pick(lv, &"god_earth_refine")
-	t.check(refined != null and refined.state.has("value"), "提炼后实例记了单价 %s" % str(refined.state.get("value", "-") if refined != null else "-"))
-	t.check(not plain.state.has("value") or int(plain.state["value"]) == _unit_v(refined), "两摞都按现在的提炼次数记（restamp）")
-	t.check(not plain_copy.state.has("value"), "提炼前那一摞没记单价")
+	t.check(refined != null and int(refined.state.get("value_add", 0)) == 1 and not refined.state.has("value"), "提炼后实例记了加值 %s、没记死单价" % str(refined.state.get("value_add", "-") if refined != null else "-"))
+	t.eq(_unit_v(plain), _unit_v(refined), "两摞都按现在的提炼次数记（restamp）")
+	t.check(not plain_copy.state.has("value_add") and not plain_copy.state.has("value"), "提炼前那一摞没记加值")
 	var samples := {"单枚": _crystal(run.items, 1), "压缩 %d 枚" % cnt: plain_copy, "提炼 %d 枚" % cnt: refined, "11 枚": _crystal(run.items, 11)}
 	for rid in RULES:
 		var r := _rules(rid)
@@ -259,5 +264,5 @@ static func run_gem_stack(t: TestCase) -> void:
 	var before := ItemValue.of_instance(c)
 	EarthHeavenPerk._gem(lv, run)
 	t.eq(ItemValue.of_instance(c), before * 2, "5 枚一摞宝石化：%d → %d（翻倍）" % [before, before * 2])
-	t.eq(int(c.state.get("value", 0)), ItemValue.of(c.def) * 2, "记的单价 = 一枚的两倍")
+	t.eq([c.state.has("value"), float(c.state.get("value_mult", 0.0))], [false, 2.0], "记的是倍率 ×2，不是记死的单价")
 	run.dispose()

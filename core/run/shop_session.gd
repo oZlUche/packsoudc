@@ -130,7 +130,7 @@ static func sell_price_for(def: ItemDef, inst: ItemInstance, p_rules: EconomyRul
 	if def == null:
 		return 0
 	var price := float(price_for(def, p_rules) if inst == null else price_of_value(def, ItemValue.unit_of(inst), p_rules))
-	if inst != null and inst.is_broken():
+	if ItemValue.damaged(inst):     # 破损只在这里结算一次（单价是没碎时的，见 ItemValue.unit_of）
 		price = maxf(1.0, roundf(price * def.wear.broken_value_ratio))
 	var n := inst.stack_count() if inst != null else 1
 	return maxi(0, floori(price * float(n) * (p_rules.shop_sell_ratio if p_rules != null else 0.5)))
@@ -143,9 +143,13 @@ func tag_price(inst: ItemInstance) -> int:
 	return int(resale.get(inst.uid, goods_price(inst)))
 
 
-## 商人卖一件（一摞）货的价：一件的定价 × 件数（Codex 74fd078e8：你卖给他的一摞，离店再来他也按整摞要价，不能按一件的钱买回整摞）
+## 商人卖一件（一摞）货的价：一件的定价 × 件数（Codex 74fd078e8：你卖给他的一摞，离店再来他也按整摞要价，不能按一件的钱买回整摞）。
+## 碎了的（卖给他的碎魔晶石）单件定价和收的时候一样只打一次折（Codex 1dedd42dc：破损只结算一次）
 func goods_price(inst: ItemInstance) -> int:
-	return price_of_value(inst.def, ItemValue.unit_of(inst), rules, price_mult) * inst.stack_count()
+	var p := price_of_value(inst.def, ItemValue.unit_of(inst), rules, price_mult)
+	if ItemValue.damaged(inst):
+		p = maxi(1, roundi(float(p) * inst.def.wear.broken_value_ratio))
+	return p * inst.stack_count()
 
 
 ## 160 补一：随身技能的售价 = 它的标价 × 规则与 buff 的倍数
