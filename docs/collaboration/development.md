@@ -1211,3 +1211,69 @@ bash tools/warnings.sh           # 共 0 条
 - 实机：只有云端软件渲染。
 - 负重档（A11 用的测试流程开局没有负重上限）。
 - 两项历史问题（劈心动画、战斗飘字 339 偶发重叠）按 C 不在本 PR 修，等作者决定。
+
+## 2026-12-14 · P05 接单
+
+**状态**　已接单，进行中。分支 `claude/project-thread-3vgitf`（#1298 合并后从 main `9204c7220` 重开，含 #1315 的 P05 下发），功能基线 `266dcad74`。
+
+**顺序**　按 [P05.md](P05.md) 的 P05-0 → P05-7 推进，新用例用 `test_p05` 前缀。同一个开发 PR 里分提交交接，PR 保持开放、不合并。
+
+**首个交接点**　P05-0（本节）与 P05-1（来源和分池）完成后在本页交接：品类适用表、来源白名单、上限、互斥、空池诊断，旧物跨容器往返结果。
+
+**待统一验证（真人 / 实机）**　按 README 最新安排后置：空仓尘制、自然掉落加工两条路线上，玩家能否看懂真料优势、刷新留旧也扣费、锁位、来源整件消耗；实机核对价格、材料选择、新旧对比和二次确认的可读性。场景、版本和输入随提测补全。
+
+### 2026-12-14 · P05-0 冻结样本 · 尚未提测
+
+**提交**　见本节下方 PR 记录。云端 Linux，Godot 4.7.1.stable.official.a13da4feb，隔离 XDG 数据、配置、缓存和 TMPDIR。本步只加样本、工具、测试和文档，游戏代码没改。
+
+**样本（8 份，脱敏）**　[tools/p05/freeze_samples.gd](../../tools/p05/freeze_samples.gd) 在当前代码上走真游戏场景、真出发页（新档、跳过序章、魔法废墟），存下 [tests/fixtures/saves/2026-12-14-p05-*](../../tests/fixtures/saves/README.md#p05-冻结样本)。全是合成数据，没有玩家信息；重新生成时只有出征 ID 和结束时间会变。
+
+| 样本 | 内容 |
+|---|---|
+| warehouse | 旧品质 0/1/2（短剑、劈刀、长剑）；P04 永久词条（圆盾、皮甲、弯刀、锁子甲，来源 `search`）；旧赐福 `kite_shield_earth`；铸牌附魔战斧；锁子甲和小刀玩家锁定；资金 981、尘 40 |
+| full | 同一仓库用燧石塞满 |
+| midrun | 局中：带词条的钢圆盾挂大地守护（临时层） |
+| buyback | 局中：卖掉品质 1 劈刀成交后存档，劈刀在商人棋盘上（`node.content.shop`，可回购） |
+| entrust | 局中：钢圆盾放进托付格子并确认交出 |
+| settle_due | 撤离后在结算屏，东西在结算棋盘上待收 |
+| settle_full | 收纳时仓库满，东西留在结算棋盘上 |
+| reentry | settle_full 时退出重开、读回后再存 |
+
+- 每份都进了 [test_save_reliability_173](../../tests/run/test_save_reliability_173.gd) 的存档回归（读回、不丢、不折钱）。
+- 新套件 [test_p05_baseline](../../tests/run/test_p05_baseline.gd)（9 个方法，137 项）逐份钉住上表内容，外加每件实物在局外 / 局内只出现一处、「读回 → 写出 → 再读回 → 再写出」逐字节相同。
+- 生成时的观察：正式开局的包是满的，仓库里带词条的几件没带进局；回购那把劈刀买回后放回地上，撤离时地上的不带走，所以 settle_due 里没有它。这是现有规则，样本照实保留。
+- 「回购」是在当前点上开店（和 test_p04_flow 的真实交易同一调用），不是走到商店点。
+
+**清单（动手前底账）**　[tools/p05/economy_inventory.gd](../../tools/p05/economy_inventory.gd) 导出到 [evidence/2026-12-14-p05-0](../reports/testing/evidence/2026-12-14-p05-0/)：
+- [recipes.tsv](../reports/testing/evidence/2026-12-14-p05-0/recipes.tsv)：35 张铁匠配方的门槛、要料、要钱、产物稀有度和价值、卖价、炼化得尘、成品炼化封顶、尘补料价、补不了尘的项。
+- [techs.tsv](../reports/testing/evidence/2026-12-14-p05-0/techs.tsv)：18 项科技的树、前置、每级费用、效果。
+- [loops.tsv](../reports/testing/evidence/2026-12-14-p05-0/loops.tsv)：每张配方按现有规则走一圈「造 → 卖」「造 → 炼」的净账（真材料按基础价、材料格按尘值近似，只作参考）。
+
+**白绿名单核对**　任务书的白绿名单和现有配方一致：白 `smith_shortsword`（产物稀有度 0）；绿 7 张产物稀有度都是 1，其中 `smith_magic_staff` 要「法杖工艺」1 级（原专属科技保留）。`smith_copper_ingot` 产物稀有度也是 1，但它是冶炼（材料锭），按任务书排除。
+
+**资金、尘和物品的进出口（现有代码）**
+
+| 方向 | 入口 | 代码 |
+|---|---|---|
+| 资金进 | 仓库出售（按 `sell_ratio` 0.5，贵重品和金银全额）、卖包、撤离把局内钱包加回、战败行囊返还、星级奖励、旧档对账折钱、旧科技退款 | `MetaState.sell_item / sell_selected / sell_bag / absorb`、`SaveReconcile`、`_refund_retired_techs` |
+| 资金出 | 科技、铁匠铺打造、集市买货和刷新、制箭、带钱入局、收费预设 | `TechService`、`Smithy.forge`、`Market`、`Fletching`、`GameFlow` 出发 |
+| 尘进 | 炼化（折损 0.4，铁匠成品封顶到料值凑整） | `Alchemy.dissolve` |
+| 尘出 | 铁匠铺补料（只在用真料打造过之后开放，`dust_open`） | `Smithy.forge` |
+| 局内 | 商人收购和回购（回购价 = 刚才的收购价，离店后按正常售价） | `ShopSession` |
+| 没有的 | 拆解取料、尘换钱、词条加工 | P05 新增 |
+
+- 底账里的现状：`forge_` 系列 14 张（火、霜、雷）「造 → 炼」多出 30 尘，`smith_festering_blade` 多出 48 尘，但要另付 300 或 750 金、150 金，现有代码里也没有尘换钱的口子，所以不构成无风险增殖；`forge_flame_composite_bow` 按真料基础价「造 → 卖」净 +30 金，材料格是按尘值近似的，要到 P05-2 用真实买价逐件核。这两条记下来，作为 P05-2 经济检查的首批对照，不在 P05-0 改。
+
+**基线测试**　P05.md 列的相关套件（不含 test_p05）在当前代码上：
+
+```
+bash tools/test.sh --related test_p02 test_p03 test_p04 test_quality_279 test_smithy_251 test_smith_counts_310 test_recipe_techs_252 test_alchemy_354 test_base_market_251 test_market_qty_buy test_warehouse_163 test_tech
+通过  3408 项断言，29 个套件，耗时 249,470 ms
+SCRIPT ERROR 数量 0
+非预期 ERROR 数量 0
+EXIT=0
+```
+
+29 个套件、162 个方法的清单在 [baseline_suites.tsv](../reports/testing/evidence/2026-12-14-p05-0/baseline_suites.tsv)。没有已有失败。已知的历史偶发问题（战斗飘字 339、劈心动画）不在这组里，见 P04 的记录。
+
+**下一步**　P05-1：对照旧物字段、版本和随机序列，出品类适用表、来源白名单、上限、互斥和空池诊断，先测旧物跨容器往返。
