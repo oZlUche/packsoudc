@@ -1,0 +1,50 @@
+1a81e1ff7
+HBR watch BEGIN
+HBR watch END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=2895 screen=MAP
+HBR skipreplay BEGIN
+HBR skipreplay END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=2731 screen=MAP
+HBR click BEGIN
+HBR click END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=3516 screen=MAP
+HBR leave BEGIN
+HBR leave END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=3904 screen=MAIN_MENU
+HBR step BEGIN
+HBR step END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=3130 screen=MAP
+HBR watch_scan BEGIN
+HBR watch_scan SCAN widget_valid=true goal_size=(28.0, 28.0)
+HBR watch_scan END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=22215 screen=MAP
+HBR leave_scan BEGIN
+HBR leave_scan SCAN widget_valid=false goal_size=(0.0, 0.0)
+HBR leave_scan END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=5300 screen=MAIN_MENU
+HBR DONE
+click	0	HBR click END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=3516 screen=MAP
+leave	0	HBR leave END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=3904 screen=MAIN_MENU
+leave_scan	43	HBR leave_scan END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=5300 screen=MAIN_MENU
+skipreplay	0	HBR skipreplay END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=2731 screen=MAP
+step	0	HBR step END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=3130 screen=MAP
+watch	0	HBR watch END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=2895 screen=MAP
+watch_scan	0	HBR watch_scan END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=22215 screen=MAP
+9c76bc9a0
+HBR watch BEGIN
+HBR watch END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=2808 screen=MAP
+HBR skipreplay BEGIN
+HBR skipreplay END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=2889 screen=MAP
+HBR click BEGIN
+HBR click END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=3353 screen=MAP
+HBR leave BEGIN
+HBR leave END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=3913 screen=MAIN_MENU
+HBR step BEGIN
+HBR step END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=3229 screen=MAP
+HBR watch_scan BEGIN
+HBR watch_scan SCAN widget_valid=true goal_size=(28.0, 28.0)
+HBR watch_scan END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=22187 screen=MAP
+HBR leave_scan BEGIN
+HBR leave_scan SCAN widget_valid=false goal_size=(0.0, 0.0)
+HBR leave_scan END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=5186 screen=MAIN_MENU
+HBR DONE
+click	0	HBR click END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=3353 screen=MAP
+leave	0	HBR leave END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=3913 screen=MAIN_MENU
+leave_scan	43	HBR leave_scan END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=5186 screen=MAIN_MENU
+skipreplay	0	HBR skipreplay END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=2889 screen=MAP
+step	0	HBR step END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=3229 screen=MAP
+watch	0	HBR watch END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=2808 screen=MAP
+watch_scan	0	HBR watch_scan END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=22187 screen=MAP
