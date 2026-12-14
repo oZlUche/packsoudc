@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "note": "P05-3 标准制作（docs/collaboration/P05.md §2）。按产物稀有度分档，每档一个开关；白绿按作者表显式列配方，新增配方不自动纳入。蓝及以上暂关，逐档放开时再写门槛",
+  "field_notes": {
+    "version": "规则版本，整数；改结构才加 1",
+    "economy": "P05-3b（Codex 修订方案，作者 2026-12-14 转）：max_recovery = 基地里可无限重复的无风险闭环的首测目标回收率（0.9）。同物同价，不按来源定价；导入时 EconomyCheck 校验：≥ 1 报错，超过它警告",
+    "tiers": "稀有度 → {on 开关（布尔）, recipes 这一档放行的配方 id 列表（白名单，产物稀有度要等于这一档）, gate 放开的前提：none 科技到了就行 / discovered 要先发现 / extracted 要曾成功带出该定义}"
+  },
+  "economy": {"max_recovery": 0.9},
+  "tiers": {
+    "0": {"on": true, "gate": "none", "recipes": ["smith_shortsword"]},
+    "1": {"on": true, "gate": "none", "recipes": ["smith_cleaver", "smith_leather_armor", "smith_longsword", "smith_magic_staff", "smith_round_shield", "smith_shortbow", "smith_warhammer"]},
+    "2": {"on": false, "gate": "discovered", "recipes": []},
+    "3": {"on": false, "gate": "extracted", "recipes": []},
+    "4": {"on": false, "gate": "extracted", "recipes": []}
+  }
+}

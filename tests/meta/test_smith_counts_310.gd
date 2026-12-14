@@ -94,7 +94,7 @@ static func run_import(t: TestCase) -> void:
 
 
 static func run_content(t: TestCase) -> void:
-	t.begin("310 · 15 件金武有 forge_* 打造配方（铁匠铺 3 级、300 或 750、只用材料格、不吃武器）；秘银剑、大魔导杖不再吃上一把")
+	t.begin("310 · 15 件金武有 forge_* 打造配方（铁匠铺 3 级、300 或 750（焰纹复合弓 350）、只用材料格、不吃武器）；秘银剑、大魔导杖不再吃上一把")
 	var db := ItemDatabase.new()
 	db.load_dir()
 	var all := SmithRecipeDef.load_all()
@@ -110,7 +110,8 @@ static func run_content(t: TestCase) -> void:
 			t.check(r.inputs.size() == 1 and int(r.inputs.get(String(gland), 0)) == 2 and r.material_inputs.is_empty() and not r.material_slots.is_empty(), "%s：材料格 + 对应腺体 ×2（359）" % out)
 			t.check(r.slots().any(func(s: Dictionary) -> bool: return s["material"] == "gem" and int(s["min"]) == 3), "%s：晶石素材 ≥史诗一格（359）" % out)
 		t.check(r.slots().all(func(s: Dictionary) -> bool: return not SmithRecipeDef.is_crystal_key(String(s["material"]))), "%s：不要魔晶石（359）" % out)
-		t.check(r.level == 3 and r.funds == (750 if HEAVY.has(out) else 300), "%s：3 级、%d" % [out, r.funds])
+		var fee := 350 if out == &"flame_composite_bow" else (750 if HEAVY.has(out) else 300)     # P05-3b：焰纹复合弓工钱 300 → 350（Codex 审查，无风险闭环 0.968 → 0.896）
+		t.check(r.level == 3 and r.funds == fee, "%s：3 级、%d" % [out, r.funds])
 		for s in r.slots():
 			t.not_null(SmithRecipeDef.slot_sample(s, db), "%s：%s ≥%d 有能顶的" % [out, s["material"], int(s["min"])])
 	for id in [&"smith_mithril_sword", &"smith_grand_magus_staff"]:

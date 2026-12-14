@@ -72,6 +72,31 @@ func set_quality(q: int) -> void:
 		state.erase(QUALITY_KEY)
 
 
+## P05-2（Q48）：新品质的版本标记。写了它的品质只是打造结果和词条范围，编译不再按品质加数；
+## 没写它的品质是 P05 之前的旧品质，照原样享独立倍率（旧物权益不动，补偿另议）
+const QUALITY_V_KEY := "quality_v"
+const QUALITY_V_NEW := 2
+
+
+## 旧品质：有品质、没有新版本标记 —— 编译照旧加数，新加工要拦（不让原倍率和新加工叠加）
+func legacy_quality() -> bool:
+	return quality() > 0 and not state.has(QUALITY_V_KEY)
+
+
+## 编译按几档加数：旧品质 = 品质档数；新品质 = 0
+func quality_power() -> int:
+	return 0 if state.has(QUALITY_V_KEY) else quality()
+
+
+## P05-2：按新体系记品质（打造结果）；0 两个键都不写（存档逐字节不变）
+func set_new_quality(q: int) -> void:
+	set_quality(q)
+	if quality() > 0:
+		state[QUALITY_V_KEY] = QUALITY_V_NEW
+	else:
+		state.erase(QUALITY_V_KEY)
+
+
 ## 281 寂灭（作者 10:47）：法杖记「完整进出局」次数 —— 开局带进去记 [constant RUN_IN_KEY]，回了基地（撤离，或战败时托付出去的
 ## 带回）有这个记号就 [constant RUNS_KEY] +1、记号摘掉。只有法杖记（[method tracks_runs]），任何品级都算；包里任何格子都算带着；
 ## 0 不写键（存档逐字节不变）
@@ -317,7 +342,13 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 	GrowthProfile.normalize_state(inst.state)     # 207：生长计数同理
 	if inst.state.has(QUALITY_KEY):     # 279：品质同理
 		inst.state[QUALITY_KEY] = int(inst.state[QUALITY_KEY])
+	if inst.state.has(QUALITY_V_KEY):     # P05-2：新品质版本同理
+		inst.state[QUALITY_V_KEY] = int(inst.state[QUALITY_V_KEY])
 	_normalize_affixes(inst)     # P04：永久词条读不懂的整份拿掉、值还原成整数
+	for k in [ItemValue.FIXED_KEY, ItemValue.ADD_KEY]:     # 价值的整数部分同理（倍率本来就是小数）
+		if inst.state.has(k):
+			inst.state[k] = int(inst.state[k])
+	ItemValue.normalize(inst)     # Codex 1dedd42dc：旧档写成整数的价值，认得出的读成 基础 + 加值 × 倍率；认不出的原样保留
 	reserve_uid_above(inst.uid)
 	return inst
 

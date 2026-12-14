@@ -1,0 +1,36 @@
+recipe	group	level	tech	tech_level	funds	inputs	slots	output	output_rarity	output_unique	output_value	sell_price	dissolve_dust	forged_cap	recipe_dust_value	dust_fill_cost	undustable_lines
+forge_flame_berserker_twin_axes	hammer	3		1	300	fire_gland×2	gem>=3×1;metal>=2×2	flame_berserker_twin_axes	4	false	800	400	300	300	270	270	
+forge_flame_bonesteel_broadsword	blade	3		1	300	fire_gland×2	gem>=3×1;metal>=2×2	flame_bonesteel_broadsword	4	false	800	400	300	300	270	270	
+forge_flame_bonesteel_spear	blade	3		1	300	fire_gland×2	gem>=3×1;metal>=2×2	flame_bonesteel_spear	4	false	1000	500	300	300	270	270	
+forge_flame_composite_bow	bow	3		1	300	fire_gland×2	gem>=3×1;bone>=2×2	flame_composite_bow	4	false	1200	600	300	300	270	270	
+forge_flame_execution_blade	blade	3		1	750	fire_gland×2	gem>=3×1;metal>=2×2	flame_execution_blade	4	false	1800	900	300	300	270	270	
+forge_flame_executioner_axe	hammer	3		1	750	fire_gland×2	gem>=3×1;metal>=2×2	flame_executioner_axe	4	false	1800	900	300	300	270	270	
+forge_flame_meteor_maul	hammer	3		1	750	fire_gland×2	gem>=3×1;metal>=2×2	flame_meteor_maul	4	false	1800	900	300	300	270	270	
+forge_frost_bloodoath_axe	hammer	3		1	300	frost_gland×2	gem>=3×1;metal>=2×2	frost_bloodoath_axe	4	false	800	400	300	300	270	270	
+forge_frost_bonesteel_greatsword	blade	3		1	750	frost_gland×2	gem>=3×1;metal>=2×2	frost_bonesteel_greatsword	4	false	1800	900	300	300	270	270	
+forge_frost_dragoon_lance	blade	3		1	300	frost_gland×2	gem>=3×1;metal>=2×2	frost_dragoon_lance	4	false	1000	500	300	300	270	270	
+forge_imperial_sword	blade	3		1	300		metal>=4×1;metal>=3×1	imperial_sword	4	false	1200	600	720	900	875	75	slot:0
+forge_thunder_bloodthirst_twin_blades	blade	3		1	300	shock_sac×2	gem>=3×1;bone>=2×2	thunder_bloodthirst_twin_blades	4	false	800	400	300	300	270	270	
+forge_thunder_boneiron_club	hammer	3		1	750	shock_sac×2	gem>=3×1;bone>=2×2	thunder_boneiron_club	4	false	1800	900	300	300	270	270	
+forge_thunder_horse_halberd	hammer	3		1	300	shock_sac×2	gem>=3×1;metal>=2×2	thunder_horse_halberd	4	false	1000	500	300	300	270	270	
+forge_thunder_siege_spear	blade	3		1	300	shock_sac×2	gem>=3×1;metal>=2×2	thunder_siege_spear	4	false	1000	500	300	300	270	270	
+smith_bloodletter	blade	2		1	90	bone_charm_bits×1;steel_ingot×1	stone>=1×1	bloodletter	2	false	150	75	90	150	102	102	
+smith_cleaver	blade	1		1	30	copper_ingot×1;iron_ore×1		cleaver	1	false	36	18	21	50	48	48	
+smith_copper_ingot	smelt	1		1	10	copper_ore×2		copper_ingot	1	false	24	12	10	10	10	10	
+smith_festering_blade	blade	3		1	150	steel_ingot×1;viper_gland×1;wound_salt×1		festering_blade	3	false	300	150	150	150	102	102	
+smith_grand_magus_staff	staff	3	staffcraft	3	400	mithril_ingot×2	wood>=2×2;gem>=3×1	grand_magus_staff	4	false	600	300	360	600	570	570	
+smith_leather_armor	armor	1		1	40	tanned_leather×2	leather>=1×1	leather_armor	1	false	72	36	43	80	72	72	
+smith_longbow	bow	2		1	60	fine_fur×1;ironwood_branch×2;rope_coil×1		longbow	2	false	180	90	108	200	185	185	
+smith_longsword	blade	1		1	60	steel_ingot×1;tanned_leather×1		longsword	1	false	48	24	28	90	84	84	
+smith_mage_staff	staff	2	staffcraft	2	90	silver_ingot×1;wooden_stick×1	gem>=1×2	mage_staff	2	false	90	45	54	100	94	94	
+smith_magic_staff	staff	1	staffcraft	1	30	crystal_shards×2;wooden_stick×1		magic_staff	1	false	36	18	20	20	20	20	
+smith_magus_staff	staff	3	staffcraft	3	200	ironwood_branch×1;mithril_ingot×1	gem>=2×2	magus_staff	3	false	225	112	135	300	270	270	
+smith_mithril_ingot	smelt	2	mithril_smelting	1	150	silver_ingot×3		mithril_ingot	3	false	150	75	90	200	180	180	
+smith_mithril_sword	blade	3	mithril_smelting	1	200	fire_gland×1;mithril_ingot×2	gem>=2×1;metal>=1×1	mithril_sword	3	false	450	225	270	400	384	384	
+smith_pendulum_blade	hammer	2		1	100	brass_gear×1;mainspring×1;steel_ingot×1		pendulum_blade	2	false	90	45	54	150	120	120	
+smith_plate_cuirass	armor	2		1	120	rivet_box×1;steel_ingot×2;tanned_leather×1		plate_cuirass	2	false	40	20	24	200	174	174	
+smith_round_shield	shield	1		1	40	copper_ingot×1	wood>=1×1	round_shield	1	false	48	24	28	50	48	48	
+smith_shortbow	bow	1		1	30	ironwood_branch×1;rope_coil×1		shortbow	1	false	60	30	36	70	65	65	
+smith_shortsword	blade	1		1	40	hardwood_plank×1;iron_ore×2		shortsword	0	false	15	7	9	150	108	108	
+smith_silver_ingot	smelt	1		1	20	silver_ore×2		silver_ingot	2	false	60	30	36	60	60	60	
+smith_warhammer	hammer	1		1	50	iron_ore×2;oak_log×1		warhammer	1	false	30	15	18	70	63	63	

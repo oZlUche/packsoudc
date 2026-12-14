@@ -23,4 +23,5 @@ bullion_deep = {
 "gold_nugget": 1,
 "silver_ingot_large": 1
 }
+bullion_premium = 1.12
 paid_extracts = 0

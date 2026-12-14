@@ -1014,6 +1014,48 @@ func forge(id: StringName, dust: Dictionary = {}, picks: Dictionary = {}) -> Str
 	return why
 
 
+## P05-3 标准制作（清单里开放的白绿配方）：[param mode] = [constant StandardCraft.MODE_DUST] / REAL / MIXED，真料按价值最低补满（[method StandardCraft.auto_picks]）。
+## 返回空串 = 做了（存盘），否则是原因；报价和提交共用 [method StandardCraft.plan]。
+## U2 / U3（Codex 答复）：[param quote] = 玩家看到的那份报价的指纹（[method StandardCraft.quote_key]）。提交时重读，指纹变了（要扣的实物、件数、工钱、尘不一样）
+## 就不提交、返回 craft.quote_changed，界面刷新报价让玩家再看一眼；不给 = 不比（测试、旧调用）。
+## 存盘失败：整份局外回到提交前（钱、尘、仓库原物原位、制作次数、首制记录、委托进度），返回 craft.save_failed
+func standard_craft(id: StringName, mode: String, quote: String = "") -> String:
+	var r := SmithRecipeDef.find(smith_recipes, id)
+	if r == null:
+		return UiText.t("smithy.no_recipe")
+	var p := StandardCraft.plan(meta, r, mode, items)
+	if quote != "" and StandardCraft.quote_key(p) != quote:
+		return UiText.t("craft.quote_changed")
+	var why := String(p["why"])
+	if why != "":
+		return why
+	var before := meta.to_dict()
+	var warehouse := meta.warehouse
+	var kept := {}
+	for inst in warehouse.items():
+		var it := inst as ItemInstance
+		kept[it.uid] = {"inst": it, "origin": it.origin, "rotation": it.rotation, "page": warehouse.page_of(it.uid)}
+	var made := StandardCraft.craft(meta, r, mode, items)
+	if made == null:
+		return UiText.t("smithy.full")
+	_credit_forge(id, made)
+	if save_meta():
+		return ""
+	# 写不进去：回到提交前。仓库对象留着（界面绑着它），把吃掉的原物放回原格、拿走做出来的
+	warehouse.begin_batch()
+	if warehouse.get_item(made.uid) != null:
+		warehouse.remove(made.uid)
+	for uid in kept:
+		var e: Dictionary = kept[uid]
+		if warehouse.get_item(int(uid)) == null:
+			warehouse.place(e["inst"], e["origin"], int(e["rotation"]), int(e["page"]))
+	warehouse.end_batch()
+	meta = MetaState.from_dict(before, items, meta_rules, tech_defs)
+	meta.warehouse = warehouse
+	meta.changed.emit()
+	return UiText.t("craft.save_failed")
+
+
 ## 453：铁匠铺【补箭】—— 补满仓库里的一捆箭（[param uid]）；返回空串 = 补了（存盘），否则是原因
 func refill_arrows(uid: int) -> String:
 	var why := Fletching.refill(meta, market(), uid)

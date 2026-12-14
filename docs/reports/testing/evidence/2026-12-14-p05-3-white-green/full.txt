@@ -1,0 +1,6 @@
+f2d0a134a · bash tools/test.sh --full
+通过  61281 项断言，446 个套件，耗时 1075824 ms
+SCRIPT ERROR 数量 0
+非预期 ERROR 数量 0
+EXIT=0
+EXIT=0

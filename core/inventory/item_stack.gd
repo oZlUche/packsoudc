@@ -10,7 +10,7 @@ static func can_merge(a: ItemInstance, b: ItemInstance) -> bool:
 		return false
 	if a.def.id != b.def.id:
 		return false
-	for k in ["value", ItemInstance.WEIGHT_ADD_KEY, ItemWeight.WEIGHT_MULT_KEY]:
+	for k in [ItemValue.FIXED_KEY, ItemValue.ADD_KEY, ItemValue.MULT_KEY, ItemInstance.WEIGHT_ADD_KEY, ItemWeight.WEIGHT_MULT_KEY]:     # 价值三部分都得一样才叠（Codex 1dedd42dc），不然叠一下就把宝石化摊给别的
 		if a.state.get(k, null) != b.state.get(k, null):
 			return false
 	return true

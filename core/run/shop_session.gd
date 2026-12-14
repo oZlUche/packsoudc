@@ -109,12 +109,18 @@ func price_of(def: ItemDef) -> int:
 
 ## 256：不开店也要估价（求饶的天平按局内出售价算道具）—— 和 [method price_of] / [method sell_price_of] 同一套
 static func price_for(def: ItemDef, p_rules: EconomyRules, p_mult: float = 1.0) -> int:
-	if def != null and def.is_bullion():     # 244：面值加手续费，任何倍率都不吃
-		return maxi(1, roundi(float(ItemValue.of(def)) * (p_rules.bullion_premium if p_rules != null else 1.0)))
-	return maxi(1, roundi(float(ItemValue.of(def)) * (p_rules.shop_price_mult if p_rules != null else 1.0) * p_mult))
+	return price_of_value(def, ItemValue.of(def), p_rules, p_mult)
 
 
-## 卖给店里得多少：定价 × 出售比例。246 补充二：给了 [param inst] 且它碎了，定价按 [member WearProfile.broken_value_ratio] 打折。
+## 单价公式本身：[param v] 是一件的价值（实例记了自己的价值就用它，见 [method ItemValue.unit_of]）
+static func price_of_value(def: ItemDef, v: int, p_rules: EconomyRules, p_mult: float = 1.0) -> int:
+	if def != null and (def.is_bullion() or def.is_valuable()):     # 244：面值加手续费，任何倍率都不吃；P05-3b：贵重品（魔晶石等，基地同样面值全收）一样，不然讨价买进、基地卖出就倒挂
+		return maxi(1, ceili(float(v) * (p_rules.bullion_premium if p_rules != null else 1.0) - 0.000001))
+	return maxi(1, roundi(float(v) * (p_rules.shop_price_mult if p_rules != null else 1.0) * p_mult))
+
+
+## 卖给店里得多少：一件的定价 × 件数 × 出售比例，整批向下取整（Codex 74fd078e8：整摞按件数算，提炼、破损各生效一次）。
+## 246 补充二：给了 [param inst] 且它碎了，单件定价按 [member WearProfile.broken_value_ratio] 打折。
 ## 319：buff 的倍数（讨价）只管买价，卖价按不打折的定价算
 func sell_price_of(def: ItemDef, inst: ItemInstance = null) -> int:
 	return sell_price_for(def, inst, rules)
@@ -123,17 +129,27 @@ func sell_price_of(def: ItemDef, inst: ItemInstance = null) -> int:
 static func sell_price_for(def: ItemDef, inst: ItemInstance, p_rules: EconomyRules) -> int:
 	if def == null:
 		return 0
-	var price := float(price_for(def, p_rules))
-	if inst != null and inst.is_broken():
+	var price := float(price_for(def, p_rules) if inst == null else price_of_value(def, ItemValue.unit_of(inst), p_rules))
+	if ItemValue.damaged(inst):     # 破损只在这里结算一次（单价是没碎时的，见 ItemValue.unit_of）
 		price = maxf(1.0, roundf(price * def.wear.broken_value_ratio))
-	return maxi(0, floori(price * (p_rules.shop_sell_ratio if p_rules != null else 0.5)))
+	var n := inst.stack_count() if inst != null else 1
+	return maxi(0, floori(price * float(n) * (p_rules.shop_sell_ratio if p_rules != null else 0.5)))
 
 
 ## 商人这件货挂多少（这次卖给他的按你拿到的价）
 func tag_price(inst: ItemInstance) -> int:
 	if inst == null:
 		return 0
-	return int(resale.get(inst.uid, price_of(inst.def)))
+	return int(resale.get(inst.uid, goods_price(inst)))
+
+
+## 商人卖一件（一摞）货的价：一件的定价 × 件数（Codex 74fd078e8：你卖给他的一摞，离店再来他也按整摞要价，不能按一件的钱买回整摞）。
+## 碎了的（卖给他的碎魔晶石）单件定价和收的时候一样只打一次折（Codex 1dedd42dc：破损只结算一次）
+func goods_price(inst: ItemInstance) -> int:
+	var p := price_of_value(inst.def, ItemValue.unit_of(inst), rules, price_mult)
+	if ItemValue.damaged(inst):
+		p = maxi(1, roundi(float(p) * inst.def.wear.broken_value_ratio))
+	return p * inst.stack_count()
 
 
 ## 160 补一：随身技能的售价 = 它的标价 × 规则与 buff 的倍数
@@ -179,7 +195,8 @@ func sync() -> void:
 	given.clear()
 	for uid in _owned:
 		if not board.has_item(uid):
-			taken[uid] = int(resale.get(uid, price_of(_owned[uid][2])))
+			var home := _find_home(uid)
+			taken[uid] = int(resale.get(uid, goods_price(home) if home != null else price_of(_owned[uid][2])))
 	for inst in board.items():
 		var it := inst as ItemInstance
 		if not _owned.has(it.uid):

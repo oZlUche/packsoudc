@@ -1,0 +1,9 @@
+要的散货（件数）	闭环回收率（模型最大，有限路线）	每做一次净金币	每做一次净尘	散货摊格数	单品每批出现率（估计边界）	同一批凑齐率	跨批攒齐平均批数（共同库存）	代表路径：每批期望净金币	付费换到单品的期望换货钱（解析，按出现率最低那件）	结论	路径
+amethyst_pillar×1	0.9677	-20.00	0.00	8	amethyst_pillar 0.0102	0.0102	87.6	-0.228	194194.5	亏（有限路线 96.77%，不低于 90%）	以金币计 0.968 · 净变化 金币 -20.00 尘 +0.00 · [×1.000：投 620 金币 + 0 尘，回 600.00 金币 + 0.00 尘] （买 fire_gland @30（固定摊））×2 → 买 amethyst_pillar @150（散货摊） → （买 blood_tusk @30（固定摊））×2 → 造 forge_flame_composite_bow（工钱 350） → 卖 flame_composite_bow → 600 金币
+amethyst_pillar×1, pale_shard×1, gilded_goblet×1	0.9399	-38.33	0.00	8	amethyst_pillar 0.0102；pale_shard 0.0118；gilded_goblet 0.0118	0.0000	161.0	-0.238	194194.5	亏（有限路线 93.99%，不低于 90%）	以金币计 0.940 · 净变化 金币 -38.33 尘 +0.00 · [×1.000：投 560 金币 + 60 尘，回 600.00 金币 + 0.00 尘] 尘补 fire_gland×2 @30 → 买 amethyst_pillar @150（散货摊） → （买 blood_tusk @30（固定摊））×2 → 造 forge_flame_composite_bow（工钱 350） → 卖 flame_composite_bow → 600 金币 ＋ [×0.067：投 1175 金币 + 0 尘，回 0.00 金币 + 900.00 尘] 买 pale_shard @800（散货摊） → 买 gilded_goblet @75（散货摊） → 造 forge_imperial_sword（工钱 300） → 炼 imperial_sword（单件）→ 900 尘
+pale_shard×1, gilded_goblet×1	0.9011	-65.83	0.00	8	pale_shard 0.0118；gilded_goblet 0.0118	0.0002	125.5	-0.525	145331.8	亏（有限路线 90.11%，不低于 90%）	以金币计 0.901 · 净变化 金币 -65.83 尘 +0.00 · [×1.000：投 470 金币 + 150 尘，回 600.00 金币 + 0.00 尘] （买 fire_gland @30（固定摊））×2 → 尘补 slot:0×1 @150 → （买 blood_tusk @30（固定摊））×2 → 造 forge_flame_composite_bow（工钱 350） → 卖 flame_composite_bow → 600 金币 ＋ [×0.167：投 1175 金币 + 0 尘，回 0.00 金币 + 900.00 尘] 买 pale_shard @800（散货摊） → 买 gilded_goblet @75（散货摊） → 造 forge_imperial_sword（工钱 300） → 炼 imperial_sword（单件）→ 900 尘
+
+模拟局数	5000（每局结束免费换一批）
+集市级数	3（8 格，最后一格从 3 级起是空包）
+换货价	40 起每次 +20，局后归零（GameFlow.after_run_market）
+说明	模型最大 = 每次都恰好有货、不计换货钱（EconomyCheck 的数），列为有限路线的回收率；单品出现率只是估计边界；多件组合看同一批凑齐率和跨批攒齐要几批（买到的能留仓库）。代表路径每批期望净金币 = 每做一次净金币 ÷ 攒齐平均批数
