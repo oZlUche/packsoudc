@@ -7,8 +7,8 @@ const F := preload("res://tests/run/test_p04_flow.gd")
 const S := preload("res://tests/run/flow_support.gd")
 const P00 := preload("res://tests/run/test_p00_baseline.gd")
 const SLOT := "p05_blue"
-const BLUE: Array[String] = ["smith_bloodletter", "smith_longbow", "smith_plate_cuirass"]
-const CLOSED := {"smith_mage_staff": "宝石格能用尘补，和执行单对不上，待定", "smith_pendulum_blade": "专属工艺", "smith_silver_ingot": "材料锭"}
+const BLUE: Array[String] = ["smith_bloodletter", "smith_longbow", "smith_mage_staff", "smith_plate_cuirass"]
+const CLOSED := {"smith_pendulum_blade": "专属工艺", "smith_silver_ingot": "材料锭"}
 const ROUTE_SEED := 3     # 普通搜索第一个点搜三次就翻出长弓（scan 1..400：3、35、108）
 
 
@@ -19,7 +19,7 @@ static func _ready_blue(rec: SmithRecipeDef) -> MetaState:
 
 
 static func run_rules(t: TestCase) -> void:
-	t.begin("P05-3 蓝档 · 清单：开 3 张（长弓、板甲、放血刀），门槛是先发现；法师杖、钟摆刃、银锭不进名单；紫金关着；产物稀有度 2、主属性和词条池有效")
+	t.begin("P05-3 蓝档 · 清单：开 4 张（长弓、板甲、放血刀、法师杖），门槛是先发现；钟摆刃、银锭不进名单；紫金关着；产物稀有度 2、主属性和词条池有效；法师杖宝石格必须实物")
 	var items := C._items()
 	var row := StandardCraft.tier_row(2)
 	t.eq([bool(row.get("on", false)), String(row.get("gate", ""))], [true, StandardCraft.GATE_DISCOVERED], "蓝档开着，门槛 discovered")
@@ -29,7 +29,7 @@ static func run_rules(t: TestCase) -> void:
 		if out != null and out.rarity == 2 and StandardCraft.listed(rec, items):
 			listed.append(String(rec.id))
 	listed.sort()
-	t.eq(listed, BLUE, "蓝档放行的正好是这 3 张")
+	t.eq(listed, BLUE, "蓝档放行的正好是这 4 张")
 	for id in BLUE:
 		var out := items.get_def(C._recipe(id).output)
 		t.eq(out.rarity, 2, "%s 产物是蓝色" % id)
@@ -40,7 +40,11 @@ static func run_rules(t: TestCase) -> void:
 	for r in [3, 4]:
 		t.check(not bool(StandardCraft.tier_row(r).get("on", true)), "稀有度 %d 关着" % r)
 	var mage := C._recipe("smith_mage_staff")
-	t.check(Alchemy.line_cost(mage, "slot:0", items) >= 0, "对照：法师杖的宝石格现在能用尘补（所以先关着）")
+	t.check(Alchemy.line_cost(mage, "slot:0", items) >= 0, "对照：全局炼金规则没改，法师杖宝石格在补缺路线上照旧能用尘补")
+	t.eq(StandardCraft.real_keys(mage), ["slot:0"] as Array[String], "蓝档（二）：标准制作里法师杖宝石格必须实物（test_p05_blue_gem）")
+	for id in BLUE:
+		if id != "smith_mage_staff":
+			t.eq(StandardCraft.real_keys(C._recipe(id)), [] as Array[String], "%s 没有必须实物的行" % id)
 
 
 static func run_found_sources(t: TestCase) -> void:
