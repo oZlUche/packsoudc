@@ -123,6 +123,8 @@ func fuse_items(a: ItemInstance, a_home: ItemContainer, b: ItemInstance, b_home:
 		return failed
 	if not a_home.has_item(a.uid) or not b_home.has_item(b.uid) or not partner_ok(a, b):
 		return failed
+	if ShopSession.blocks(_run, a.uid) or ShopSession.blocks(_run, b.uid):     # QA-Shop-Fuse：没成交的材料不能合
+		return failed
 	var res := resolve(a.def, b.def)
 	if String(res["status"]) != FusionResolve.READY:
 		return failed

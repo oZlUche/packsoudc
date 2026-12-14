@@ -1208,7 +1208,11 @@ func _enchant_target(inv: GridInventory, origin: Vector2i) -> ItemInstance:
 	if under.size() != 1:
 		return null
 	var b := inv.get_item(int(under[0]))
-	return b if Forge.accepts(b) else null
+	if b == null or not Forge.accepts(b):
+		return null
+	if fuse_veto.is_valid() and String(fuse_veto.call(_inst, b)) != "":
+		return null     # QA-Shop-Enchant：持有方不许（没成交）—— 不附魔，交给 [method _veto_grid] 标红、弹回
+	return b
 
 
 ## 175：「附魔：嗜血的长剑」（武器原有的附魔被覆盖时再写一句）

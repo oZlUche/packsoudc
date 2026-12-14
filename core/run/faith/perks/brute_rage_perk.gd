@@ -97,6 +97,8 @@ static func sacrifice(lv: LevelModule, cid: StringName) -> void:
 ## 这件能不能吃：拿了啖肉吮血、是【血肉】
 static func can_eat(run: RunState, inst: ItemInstance) -> bool:
 	var lv := LevelModule.of(run)
+	if inst != null and ShopSession.blocks(run, inst.uid):     # QA-Shop-Eat：没付钱的不能吃
+		return false
 	return lv != null and inst != null and inst.def != null and inst.def.has_tag(FLESH_TAG) and lv.has_card(EAT)
 
 
