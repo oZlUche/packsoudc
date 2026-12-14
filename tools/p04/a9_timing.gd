@@ -34,6 +34,11 @@ var flow: GameFlow = null
 var rows: Array[String] = []
 var bad: Array[String] = []
 var seed_next := 16
+## 不计时的走路里打输回到地图时放的劈心动画，像玩家那样点一下跳过的次数（Codex be0f3937b：动画还在飞时地图被换掉会报三角化失败，
+## 见 tools/p04/heart_break_repro.gd；这里不再推着流程从动画底下走过去，跳过的次数照记）
+var heart_skips := 0
+## PACKSDC_A9_HEART_SKIP=0：不点跳过，照旧从动画底下走过去（复现 be0f3937b 的原条件；报错由 tools/p04/a9_run.sh 判失败）
+var heart_skip_on := OS.get_environment("PACKSDC_A9_HEART_SKIP") != "0"
 ## 计时样本里等「可操作」最多多久；PACKSDC_A9_WAIT_MS 可改（注入失败用：设成 1 毫秒，样本全部超时 → 记失败原因、不计入、非零退出）。不计时的准备步骤固定等 30 秒
 var wait_ms := 30000
 
@@ -204,7 +209,23 @@ func _to_result() -> String:
 		FormalLoop._walk_extract(flow, run)
 		Support.settle(flow)
 	var notes: Array = []
-	return await _wait(GameFlow.Screen.RESULT, notes)
+	var why := await _wait(GameFlow.Screen.RESULT, notes)
+	await _skip_heart()
+	return why
+
+
+## 劈心动画还在放：像玩家那样在它上面点一下（[method HeartBreak._gui_input] = 跳到结尾）
+func _skip_heart() -> void:
+	if not heart_skip_on:
+		return
+	var hb = g.get("_heart_break")
+	if hb != null and is_instance_valid(hb):
+		var mb := InputEventMouseButton.new()
+		mb.button_index = MOUSE_BUTTON_LEFT
+		mb.pressed = true
+		hb._gui_input(mb)
+		heart_skips += 1
+		await process_frame
 #endregion
 
 
@@ -517,6 +538,7 @@ func _main() -> void:
 				_median(xs), _max(xs), _min(xs), int(limit / 1000.0), ("达标" if _median(xs) <= limit else "未达标") if ok else "样本不足不判", "开" if fades else "关"])
 		if not ok:
 			bad.append("%s 有效样本 %d < %d" % [ROUTE_NAMES[route], xs.size(), NEED])
+	_row("heart_skip", "", heart_skips, true, 0.0, "", "", "", ("不计时的走路里打输后，劈心动画还在放时像玩家那样点击跳过 %d 次" % heart_skips) if heart_skip_on else "不点跳过（PACKSDC_A9_HEART_SKIP=0）")
 	var wrote := _write()
 	g.free()
 	Support.cleanup(PREFIX)
