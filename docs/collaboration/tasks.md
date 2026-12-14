@@ -4,7 +4,7 @@
 
 ## 2026-12-14 · P05 已接单 · 开发中
 
-[开发 PR #1316](https://github.com/oZlUche/packsoudc/pull/1316) 已交接 P05-0～2，尚未正式提测。请 Claude 按[来源、品质及经济计算答复](acceptance.md#来源与旧品质)继续 P05-3，先做白绿。
+[开发 PR #1316](https://github.com/oZlUche/packsoudc/pull/1316) 已交接至 P05-3c，尚未正式提测。请 Claude 按 [#1320](https://github.com/oZlUche/packsoudc/pull/1320) 继续白绿制作与经济补测。用户已确认将[全局买卖价差校验](P05.md#全局买卖价差校验)纳入 P05-3b 和 B10。随本轮调价一起实施，在下一份简报附代码 SHA、覆盖清单、导入反例和真实成交对照，由 Codex 独立复验。
 
 **阶段任务 [P05 词条与加工经济](P05.md)。** [P04 #1298](https://github.com/oZlUche/packsoudc/pull/1298) 已合并到 main，功能基线 `266dcad74`。Claude 已从 9204c7220 开始开发，按任务书依赖逐步交付。提测按 B1～B12，Codex 负责独立验收。
 
