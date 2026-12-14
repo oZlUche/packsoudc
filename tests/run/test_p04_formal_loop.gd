@@ -166,12 +166,12 @@ static func leave_room(t: TestCase, run: RunState, uid: int, edge := false) -> D
 	t.check(not best.is_empty(), "试摆：挪 %d 件到地上后，盾放进包 %d、包里空 %d 格" % [(best.get("parked", []) as Array).size(), int(best.get("bag", -1)), int(best.get("free", -1))])
 	if best.is_empty():
 		return {}
-	var tr := Trial.new(run)
+	var tri := Trial.new(run)
 	for u in best["parked"]:
 		var p := run.board.get_item(int(u))
-		t.check(tr.move(int(u), p.origin, p.rotation, [] as Array[int], true), "试摆：%s 挪到地上" % p.def.id)
-	t.check(tr.move(uid, best["at"], best["rot"]), "试摆：盾放进包")
-	t.check(tr.confirm(), "确认摆放")
+		t.check(tri.move(int(u), p.origin, p.rotation, [] as Array[int], true), "试摆：%s 挪到地上" % p.def.id)
+	t.check(tri.move(uid, best["at"], best["rot"]), "试摆：盾放进包")
+	t.check(tri.confirm(), "确认摆放")
 	t.check(run.board.has_item(uid) and (best["parked"] as Array).all(func(u) -> bool: return run.storage.has_item(int(u))), "盾在包里，挪走的在地上")
 	return best
 
@@ -317,8 +317,7 @@ static func frame_room_route(t: TestCase, root: Window) -> void:
 		t.check(moved.all(func(u: int) -> bool: return run.storage.has_item(u)), "搬出的在地上，仍归玩家")
 		ledger.append("④ 搬出 %s 到地上 · 包里空 %d 格 · 格挡 %s" % [moved, int(e4["free"]), e4["value"]])
 	else:
-		t.check(true, "这一场的战利品没挤进盾那只包（空 %d 格），留白照旧" % int(e3["free"]))
-		ledger.append("③' 全拿没挤进那只包，跳过搬出")
+		t.check(filled, "这条路线的全拿应当挤进盾那只包（实际空 %d 格）" % int(e3["free"]))
 	var block_now := compiled_block(run, uid)
 	# ⑤ 存档退出，换一个游戏场景读回（磁盘上的存档）
 	t.check(flow.save_and_quit(), "存档退出")
@@ -398,8 +397,8 @@ static func frame_natural_failure(t: TestCase, root: Window) -> void:
 		return
 	var affix := ItemAffixes.of(shield).duplicate(true)
 	leave_room(t, run, shield.uid)
-	var log: Array = []
-	watch_hp(run, log)
+	var seen_fights: Array = []
+	watch_hp(run, seen_fights)
 	var fights: Array[String] = []
 	var guard := 0
 	while not run.is_over() and guard < 40:
@@ -414,8 +413,8 @@ static func frame_natural_failure(t: TestCase, root: Window) -> void:
 			break
 		var had := run.board.has_item(shield.uid)
 		Support.walk_to(flow, best, GameFlow.Screen.LOOT)
-		var hp: Array = (log.back() as Dictionary).get("hp", [-1, -1]) if not log.is_empty() else [-1, -1]
-		fights.append("%d:%s:%s 生命 %d/%d 体力 %s%s" % [best, run.map.get_node(best).type, "胜" if not log.is_empty() and bool(log.back()["won"]) else "负", int(hp[0]), int(hp[1]), _hp(run), "" if had else "(盾不在包)"])
+		var hp: Array = (seen_fights.back() as Dictionary).get("hp", [-1, -1]) if not seen_fights.is_empty() else [-1, -1]
+		fights.append("%d:%s:%s 生命 %d/%d 体力 %s%s" % [best, run.map.get_node(best).type, "胜" if not seen_fights.is_empty() and bool(seen_fights.back()["won"]) else "负", int(hp[0]), int(hp[1]), _hp(run), "" if had else "(盾不在包)"])
 		if flow.screen == GameFlow.Screen.LOOT:
 			flow.discard_loot()
 		Support.settle(flow)

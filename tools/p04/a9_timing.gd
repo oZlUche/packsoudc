@@ -96,12 +96,12 @@ func _main() -> void:
 		if not run.board.acts_as_bag((raw as ItemInstance).def):
 			pick = raw
 			break
-	# ⓪ 对照：背包开着、不拖，空转 60 帧（软件渲染下每帧本来就要这么久，拖拽那一行要和它比）
+	# 0. 对照：背包开着、不拖，空转 60 帧（软件渲染下每帧本来就要这么久，拖拽那一行要和它比）
 	var idle: Array = []
 	for k in 60:
 		idle.append(await _frame_ms())
 	_row("idle_frame", idle, "背包浮窗开着、不动，60 帧")
-	# ① 拖拽：抓起背包里第一件非包的东西，每帧往右下挪一点（跟手预览），最后放回原处（不改布局），一共 10 次
+	# 1. 拖拽：抓起背包里第一件非包的东西，每帧往右下挪一点（跟手预览），最后放回原处（不改布局），一共 10 次
 	var frames: Array = []
 	var worst: Array = []
 	for i in DRAGS:
@@ -120,7 +120,7 @@ func _main() -> void:
 	_row("drag_frame", frames, "%d 次拖拽 × %d 帧；每次最慢 %s ms；拖的是 %s" % [DRAGS, DRAG_FRAMES + 1, worst.map(func(x) -> String: return "%.1f" % float(x)), pick.def.id])
 	map.toggle_bag()
 	await _settle_frames(3)
-	# ② 重开：回主菜单 → 新一局 → 出发页 → 出发到地图，到地图画出第一帧为止
+	# 2. 重开：回主菜单 → 新一局 → 出发页 → 出发到地图，到地图画出第一帧为止
 	var restart: Array = []
 	for i in REPEATS:
 		var t0 := Time.get_ticks_usec()
@@ -131,7 +131,7 @@ func _main() -> void:
 		if r2 == null:
 			print("A9 第 %d 次重开失败" % i)
 	_row("restart", restart, "回主菜单 → 新一局 → 出发页选章节 / 种子 / 带装备 → 出发 → 地图第一帧")
-	# ③ 准备：新一局 → 出发页建好、画出第一帧
+	# 3. 准备：新一局 → 出发页建好、画出第一帧
 	var prep: Array = []
 	for i in REPEATS:
 		flow.to_main_menu()
