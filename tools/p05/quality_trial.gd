@@ -173,7 +173,7 @@ func _main() -> void:
 			continue
 		var nums := {}
 		for key in ["q0", "legacy1", "legacy2", "new1", "new2"]:
-			var inst := ItemInstance.create(def, 1)
+			var inst := ItemInstance.create(def)
 			var q := int(key.right(1))
 			if key.begins_with("new"):
 				inst.set_new_quality(q)

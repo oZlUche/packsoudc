@@ -164,6 +164,8 @@ var dust: int = 0
 var tickets: Dictionary = {}
 ## 354：用铁匠铺打造过的配方 id（[method Smithy.forge] 记；用尘补料的那次也算）。358：v8 以前的老档迁移时按图鉴补（[method MetaMigrations._v8_to_v9]）
 var forged_recipes: Array[StringName] = []
+## P05-3：标准制作提交过几次（每次成功提交 +1；真料初始词条的随机按它派生，预览不动它）。0 不写键，老档逐字节不变
+var craft_ops: int = 0
 ## 355：灰灯食堂 —— 食材仓库与锅（[Canteen]；没开放时空着，开放后 [method GameFlow.sync_canteen] 按档调大小）
 var canteen: Canteen = Canteen.new()
 var _next_uid: int = 1
@@ -994,7 +996,7 @@ func to_dict() -> Dictionary:
 	var board_dict: Variant = null     # 搬空了留着显示的空棋盘不存（读回来也是没有）
 	if has_pending_board():
 		board_dict = board.to_dict()
-	return {
+	var out := {
 		"version": SAVE_VERSION,
 		"warehouse": warehouse.to_dict(),
 		"board": board_dict,
@@ -1051,6 +1053,9 @@ func to_dict() -> Dictionary:
 		"visiting": String(visiting),     # 396 第十节：同上
 		# 120：tech_buffs、safe_bonus 和仓库页数（163）都由 tech_levels 推算，不入档（字段去掉、不升版本，098）
 	}
+	if craft_ops > 0:
+		out["craft_ops"] = craft_ops     # P05-3：只加带默认值的字段，不升版
+	return out
 
 
 static func _names_of(ids: Array[StringName]) -> Array:
@@ -1217,6 +1222,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.commissions = CommissionBook.from_dict(d.get("commissions", null))     # 336：老档没有 = 全空
 	m.nursery = Nursery.from_dict(d.get("nursery", null), items)     # 342 B3；作者 11-21：每片地是一块棋盘
 	m.dust = maxi(0, int(d.get("dust", 0)))     # 354
+	m.craft_ops = maxi(0, int(d.get("craft_ops", 0)))     # P05-3
 	var tk = d.get("tickets", {})     # 作者 11-28：券记张数；老档没有 = 空，摆在仓库里的下面收进来
 	if tk is Dictionary:
 		for k in tk:

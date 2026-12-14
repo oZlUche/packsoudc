@@ -242,7 +242,7 @@ static func pool(def: ItemDef, source: String, db: ItemDatabase = null, r: Dicti
 
 ## 候选的来源限制：写了 `sources` 只在这些来源出现；`exclusive` 的不进普通加工池
 static func _source_problem(row: Dictionary, source: String) -> String:
-	if source == POOL_PROCESS and bool(row.get("exclusive", false)):
+	if (source == POOL_PROCESS or source == SRC_REAL or source == SRC_DUST) and bool(row.get("exclusive", false)):     # P05-3：制作的初始词条也走普通池
 		return "来源独占，普通加工池不出"
 	var only: Variant = row.get("sources", null)
 	if only is Array and (source == POOL_PROCESS or not (only as Array).has(source)):
@@ -297,7 +297,10 @@ static func problems(def: ItemDef, data: Dictionary, db: ItemDatabase = null, r:
 	if int(data.get("v", -1)) != RULES_VERSION:
 		out.append("规则版本 %s 不认识" % str(data.get("v", "无")))
 		return out
-	var cands: Dictionary = candidates(def, db, r)
+	var src := String(data.get("src", ""))
+	var stat := stat_for(def, src, r)
+	var by_category := stat != stat_of(def, r) or (has_sources(r) and String(source_row(src, r).get("scope", SCOPE_LISTED)) == SCOPE_CATEGORY)
+	var cands: Dictionary = pool(def, src, db, r) if by_category else candidates(def, db, r)     # P05-3：按品类的来源对照它自己的池
 	var ok: Array = cands["ok"]
 	var rolls: Array = data.get("rolls", [])
 	var seen := {}
@@ -323,19 +326,27 @@ static func problems(def: ItemDef, data: Dictionary, db: ItemDatabase = null, r:
 		for other in row.get("excludes", []):
 			if seen.has(StringName(String(other))):
 				out.append("%s 与 %s 互斥" % [id, other])
-		if int((raw as Dictionary).get("value", 0)) != value_of(id, def, r):
-			out.append("%s 的值 %s 与规则 %d 不符" % [id, str((raw as Dictionary).get("value")), value_of(id, def, r)])
+		if int((raw as Dictionary).get("value", 0)) != value_of(id, def, r, stat):
+			out.append("%s 的值 %s 与规则 %d 不符" % [id, str((raw as Dictionary).get("value")), value_of(id, def, r, stat)])
 	if complex > complex_cap(def.rarity if def != null else -1, r):
 		out.append("复杂词条 %d 条超过上限 %d" % [complex, complex_cap(def.rarity if def != null else -1, r)])
 	return out
 
 
 ## 这种候选给这件加多少：flat / edge / room 是点数，pct 是百分比
-static func value_of(id: StringName, def: ItemDef, r: Dictionary = rules()) -> int:
+## P05-3：[param stat] 给了按它取值（按品类推主属性的来源用 [method stat_for]），不给按清单
+static func value_of(id: StringName, def: ItemDef, r: Dictionary = rules(), stat: StringName = &"") -> int:
 	var row: Dictionary = (r.get("candidates", {}) as Dictionary).get(String(id), {})
 	if id == PCT:
 		return int(row.get("percent", 0))
-	return int((row.get("values", {}) as Dictionary).get(String(stat_of(def, r)), 0))
+	return int((row.get("values", {}) as Dictionary).get(String(stat if stat != &"" else stat_of(def, r)), 0))
+
+
+## P05-3：这个来源的词条落在哪个主属性上 —— 按品类推的来源（尘制、真料、旧物）和普通加工池用 [method main_stat]，其余照清单
+static func stat_for(def: ItemDef, source: String, r: Dictionary = rules()) -> StringName:
+	if source == POOL_PROCESS or (has_sources(r) and String(source_row(source, r).get("scope", SCOPE_LISTED)) == SCOPE_CATEGORY):
+		return main_stat(def, r)
+	return stat_of(def, r)
 #endregion
 
 
@@ -425,7 +436,7 @@ static func roll(def: ItemDef, seed_value: int, source: String, db: ItemDatabase
 				break
 		var in_cat: Array = by_cat[chosen]
 		var id := StringName(String(in_cat[rng.randi_range(0, in_cat.size() - 1)]))
-		rolls.append({"id": String(id), "value": value_of(id, def, r)})
+		rolls.append({"id": String(id), "value": value_of(id, def, r, stat_for(def, source, r))})
 		remaining.erase(id)
 		var row: Dictionary = table.get(String(id), {})
 		if bool(row.get("complex", false)):

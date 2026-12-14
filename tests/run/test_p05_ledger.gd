@@ -141,7 +141,8 @@ static func run_split_merge(t: TestCase) -> void:
 	var uids_all: Array = []
 	for id in ids:
 		for box in [[one, uids_one], [all, uids_all]]:
-			var inst := ItemInstance.create(items.get_def(id), (box[0] as MetaState).allocate_uid())
+			var inst := ItemInstance.create(items.get_def(id))
+			inst.uid = (box[0] as MetaState).allocate_uid()
 			t.check((box[0] as MetaState).warehouse.try_add(inst, true), "%s 放进仓库" % id)
 			(box[1] as Array).append(inst.uid)
 	var split := 0
@@ -162,10 +163,12 @@ static func run_split_merge(t: TestCase) -> void:
 	var a: Array = []
 	var b: Array = []
 	for id in ids:
-		var i1 := ItemInstance.create(items.get_def(id), s1.allocate_uid())
+		var i1 := ItemInstance.create(items.get_def(id))
+		i1.uid = s1.allocate_uid()
 		s1.warehouse.try_add(i1, true)
 		a.append(i1.uid)
-		var i2 := ItemInstance.create(items.get_def(id), s2.allocate_uid())
+		var i2 := ItemInstance.create(items.get_def(id))
+		i2.uid = s2.allocate_uid()
 		s2.warehouse.try_add(i2, true)
 		b.append(i2.uid)
 	var f1 := 0
