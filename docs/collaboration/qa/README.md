@@ -1,8 +1,12 @@
-# 跨机制排查与修复协作
+# 检验 · 跨机制排查与修复协作
+
+[推进工作区](../推进/README.md) · [协作区](../README.md)
+
+缺陷交接、返修进度、复测与完整回归结论在本目录维护。正式报告放入测试报告目录，向推进区提供候选 SHA 和证据链接。
 
 [未解决区 · Claude 按顺序领取下一项](未解决区/README.md)
 
-[当前任务](../tasks.md) · [开发记录](../development.md) · [阶段验收](../acceptance.md) · [蓝档执行单](../P05-3-blue.md)
+[当前任务](../推进/tasks.md) · [开发记录](../推进/development.md) · [阶段验收](../推进/acceptance.md) · [蓝档执行单](../推进/P05-3-blue.md)
 
 ## 工作分配
 
@@ -43,7 +47,7 @@
 
 ### 蓝档交叉对照 · 2026-12-14 准备，待实现后执行
 
-依据 [B5](../P05.md#验收清单) 和[蓝档执行单](../P05-3-blue.md)。核对时 main 为 `22201f21c`，[#1316](https://github.com/oZlUche/packsoudc/pull/1316) 与 `collab/p05-3-blue` 同为 [59b526cad](https://github.com/oZlUche/packsoudc/tree/59b526cad)。下表是预期，尚无蓝档实测结论或缺陷单。
+依据 [B5](../推进/P05.md#验收清单) 和[蓝档执行单](../推进/P05-3-blue.md)。核对时 main 为 `22201f21c`，[#1316](https://github.com/oZlUche/packsoudc/pull/1316) 与 `collab/p05-3-blue` 同为 [59b526cad](https://github.com/oZlUche/packsoudc/tree/59b526cad)。下表是预期，尚无蓝档实测结论或缺陷单。
 
 铁匠铺 2 级，科技、资金、尘、真料与仓位充足。复制同一起点分组，分别记录图鉴、lore、真料首制、探索证据和标准制作权限。每组在结算后和冷启动读档后各查一次。
 
