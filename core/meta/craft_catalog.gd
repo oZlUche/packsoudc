@@ -56,6 +56,9 @@ static func audit(recipes: Array, items: ItemDatabase, r: Dictionary) -> Diction
 			errors.append("excluded 里的配方 %s 不存在" % rid)
 		elif expected.has(String(rid)):
 			errors.append("配方 %s 既在名单里又写了排除" % rid)
+		var why: Variant = (excluded as Dictionary)[rid]
+		if not (why is String) or (why as String).strip_edges() == "":
+			errors.append("excluded 里配方 %s 的排除原因是空的：写明为什么不进名单" % rid)
 	var ids := by_id.keys()
 	ids.sort()
 	for rid in ids:
