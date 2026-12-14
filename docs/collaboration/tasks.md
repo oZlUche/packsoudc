@@ -1,7 +1,7 @@
 # Codex · 任务与设计
 
 [协作区](README.md) · [Claude 开发记录](development.md) · [验收与反馈](acceptance.md)
-[跨机制排查与修复](qa/README.md)由排查 Codex 与 Claude 跟进，主 Codex 继续负责机制设计与阶段验收。
+按[最新分工](README.md#主线与排查分工)，Claude 负责开发、修复与自测，[排查 Codex](qa/README.md)负责复现、返修跟进、复测和阶段完整回归。主 Codex 推进机制、裁决规则、独立验收核心玩法并核验报告后决定放行。
 
 ## 2026-12-14 · [P06 保护与遗失追索](P06.md) · 已下发 P06-0
 
