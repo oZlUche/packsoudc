@@ -36,8 +36,13 @@ static func run(
 	return result
 
 
+## P04-5 返修（A9）：这个进程里一共开跑过几场（诊断用：确认悬停、拖拽这类界面操作不会顺手跑战斗）
+static var started: int = 0
+
+
 ## 用现成的上下文跑。测试与批量模拟用它注入特定初始状态。
 static func run_context(ctx: BattleContext, time_limit_sec: float = DEFAULT_TIME_LIMIT) -> BattleResult:
+	started += 1
 	var limit := StatMath.from_float(time_limit_sec)
 
 	for rt in ctx.sides:
