@@ -1,0 +1,71 @@
+415bffb94 reload EXIT=0
+QA mode own
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA target 24 true
+QA load true true true true
+QA snapshot 0 1000 133 {  } {  } true false ench false false
+QA stale true held false same false
+QA valid true held false
+QA replay true
+QA load true true true true
+QA snapshot 1 1000 133 {  } {  } false false ench true true
+639709c8e reload EXIT=0
+QA mode own
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA target 24 true
+QA load true true true true
+QA snapshot 0 1000 133 {  } {  } true false ench false false
+QA stale false held true same true
+QA valid true held false
+QA replay false
+QA load true true true true
+QA snapshot 1 1000 133 {  } {  } false false ench true false
+639709c8e original EXIT=0
+QA mode own
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA gate false false false true
+QA target 24 true
+QA service true false
+QA replay false false
+QA after 1000 {  } {  } enchanted true food []
+QA saved true continued true 1000 food []
+QA revisit true true
+QA item 1 19 knife enchanted true
+QA item 1 24 knife enchanted false
+QA mode token
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA offer true { 23: 3 }
+QA sold true 1003 take true { 23: 3 }
+QA gate false false true true
+QA target 24 true
+QA service true false
+QA replay false false
+QA after 1003 { 23: 3 } {  } enchanted true food []
+QA saved true continued true 1003 food []
+QA revisit true true
+QA item 1 19 knife enchanted true
+QA item 1 24 knife enchanted false
+QA item 0 23 forge_token enchanted true
+QA mode knife
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA offer true { 19: 3 }
+QA sold true 1003 take true { 19: 3 }
+QA gate false false true true
+QA target 24 true
+QA service true false
+QA replay false false
+QA after 1003 { 19: 3 } {  } enchanted true food []
+QA saved true continued true 1003 food []
+QA revisit true true
+QA item 1 24 knife enchanted false
+QA item 0 19 knife enchanted false

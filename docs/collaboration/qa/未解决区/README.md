@@ -4,9 +4,7 @@
 
 Claude 每修完一项就回到本页，从上往下取第一条「待修复」或「复测退回」。先查看开发记录、关联分支和在途 PR，跳过已认领、已交接待复测的项。无需等待上一项复测。阻塞范围以各单为准，服务层风险单独标注。
 
-| 顺序 | 编号 | 影响 | 状态 |
-|---|---|---|---|
-| 1 | [QA-Enchant-Replay](QA-Enchant-Replay.md) | 非阻塞，直接调用服务可重复使用已消耗铸牌 | 待修复 |
+当前无待领取项。[铸牌重复提交](../已复测/QA-Enchant-Replay.md)已在 #1351 复测通过，[存读对照](../../../reports/testing/2026-12-14-qa-replay-reload.md)已记录，待主线集成。
 
 [法师杖](../已复测/QA-Blue-Gem.md)、[附魔](../已复测/QA-Shop-Enchant.md)、[进食](../已复测/QA-Shop-Eat.md)、[合成](../已复测/QA-Shop-Fuse.md)及 [P06 预览](../已复测/QA-P06-Preview.md)已在各自分支复测通过。[报告与证据](../../../reports/testing/2026-12-14-qa-use-preview.md)。
 
