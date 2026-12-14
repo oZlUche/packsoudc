@@ -79,7 +79,7 @@ static func _state(m: MetaState) -> String:
 
 
 static func run_rules(t: TestCase) -> void:
-	t.begin("P05-3 · 清单与开关：白 1 张、绿 7 张显式列出；蓝紫金先关；产物稀有度等于所在档；其余配方不自动纳入")
+	t.begin("P05-3 · 清单与开关：白 1 张、绿 7 张显式列出；紫金先关（蓝档 P05-3 蓝档开 3 张，test_p05_blue）；产物稀有度等于所在档；其余配方不自动纳入")
 	var items := _items()
 	var listed: Array[String] = []
 	for rec in SmithRecipeDef.load_all():
@@ -89,10 +89,10 @@ static func run_rules(t: TestCase) -> void:
 	listed.sort()
 	var want := WHITE_GREEN.duplicate()
 	want.sort()
-	t.eq(listed, want, "放行的正好是这 8 张")
-	for r in [2, 3, 4]:
+	t.eq(listed.filter(func(id: String) -> bool: return items.get_def(_recipe(id).output).rarity <= 1), want, "白绿放行的正好是这 8 张（蓝档见 test_p05_blue）")
+	for r in [3, 4]:
 		t.check(not bool(StandardCraft.tier_row(r).get("on", true)), "稀有度 %d 这一档关着" % r)
-	for id in ["smith_copper_ingot", "smith_bloodletter", "smith_pendulum_blade", "forge_flame_composite_bow"]:
+	for id in ["smith_copper_ingot", "smith_pendulum_blade", "forge_flame_composite_bow"]:
 		var rec := _recipe(id)
 		if rec != null:
 			t.check(not StandardCraft.listed(rec, items), "%s 不自动纳入" % id)

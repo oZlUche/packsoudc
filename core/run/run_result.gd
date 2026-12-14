@@ -45,6 +45,8 @@ var shop_refreshes: int = 0
 var shop_refresh_coins: int = 0
 ## 305：这一局学到的（[member RunState.lore]），局终并进局外
 var lore: Lore = null
+## P05-3 蓝档：这一局实际探索发现过的定义 id（[member RunState.found_ids]），撤离、战败都并进局外
+var found: Array[String] = []
 ## 撤离时剩多少钱（战败为 0：钱也没了）
 var balance: int = 0
 ## 作者 11-26 日神【众星】：星辰换的钱，不论胜负都进局外（不算在 [member balance] 里）
@@ -134,6 +136,9 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 		if String(key).begins_with(NodeEvents.TICKET_TALLY) and int(state.tally[key]) > 0:
 			r.tickets[String(key).trim_prefix(NodeEvents.TICKET_TALLY)] = int(state.tally[key])
 	r.lore = state.lore
+	for k in state.found_ids:
+		r.found.append(String(k))
+	r.found.sort()
 	r.board_size = state.board.size if state.board != null else Vector2i.ZERO
 	r.boss_cleared = state.boss_cleared
 	r.scale_id = state.scale_id()

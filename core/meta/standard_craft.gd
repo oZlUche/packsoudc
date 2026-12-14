@@ -1,4 +1,5 @@
-## P05-3 标准制作（docs/collaboration/P05.md §2，Q42、Q43）：清单里开放的档，科技到了就能做，不用先发现、不用真料首制。
+## P05-3 标准制作（docs/collaboration/P05.md §2，Q42、Q43）：清单里开放的档，科技到了就能做；白绿不用先发现、不用真料首制，
+## 蓝档还要在局里实际探索发现过这件（[method gate_why]）。
 ## 三种做法，各自报价、预览和提交共用 [method plan]，提交时重读仓库：
 ##   dust  尘制：每一行都用尘补，一件真料也不扣；产出标准版（没有随机词条），不记「真料打造过」
 ##   real  全真料：每一行都用仓库真料（玩家挑的或按价值最低补满）；有槽就从普通池送一次初始词条（不超上限、不出独占项）
@@ -79,7 +80,19 @@ static func why_closed(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatab
 		return Smithy.need_tech_text(recipe)
 	if recipe.level > Smithy.level(meta):
 		return UiText.t("smithy.need_level") % recipe.level
-	return ""
+	return gate_why(meta, items.get_def(recipe.output), String(row.get("gate", GATE_NONE)))
+
+
+## P05-3 蓝档（Codex 执行单）：这一档放开的前提。discovered = 在局里实际探索发现过这个定义（[member MetaState.found_defs]；
+## 图鉴、lore 都不算 —— 打造、摆进背包也会点亮）。extracted = 还要曾成功带出该定义：现在没有可靠的逐定义带出记录，按执行单「来源分不清就关」，一律关着
+static func gate_why(meta: MetaState, out: ItemDef, gate: String) -> String:
+	match gate:
+		GATE_NONE, "":
+			return ""
+		GATE_DISCOVERED:
+			return "" if meta.found_defs.has(String(out.id)) else UiText.t("craft.not_found")
+		_:
+			return UiText.t("craft.gate_closed")
 
 
 ## 报价（预览和提交共用，不滚随机、不改任何东西）。[param picks] 给了就按玩家挑的（键 → uid 数组），没给按价值最低补满。

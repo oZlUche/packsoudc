@@ -2221,6 +2221,8 @@ const TEXT := {
 	# P05-3 标准制作
 	"craft.not_listed": {"zh": "这张配方不在标准制作清单里", "en": "This recipe isn't part of standard crafting"},
 	"craft.tier_off": {"zh": "这一档的标准制作还没开", "en": "Standard crafting isn't open for this tier yet"},
+	"craft.not_found": {"zh": "还没在探索中发现过它：在局里搜到或打下来一件就能做，没带出来也算", "en": "Not discovered yet: find or loot one in a run to unlock it, even if you don't bring it back"},
+	"craft.gate_closed": {"zh": "这一档的解锁条件还没开放", "en": "This tier's unlock condition isn't available yet"},
 	"craft.dust_blocked": {"zh": "有料不能用尘补：%s", "en": "Some materials can't be made from Omnires: %s"},
 	"craft.no_mode": {"zh": "不认识的制作方式", "en": "Unknown crafting mode"},
 	"craft.dust_std": {"zh": "尘制：标准版，没有随机词条", "en": "Omnires: standard version, no random affixes"},

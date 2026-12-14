@@ -49,6 +49,9 @@ var bag_grants: Array[StringName] = []
 var codex: Dictionary = {}
 ## 305：玩家知道的合成配方与认识的道具（[Lore]；和图鉴计数分开）。一局学到的在局终并进来
 var lore: Lore = Lore.new()
+## P05-3 蓝档（Codex 执行单）：在局里实际探索发现过的定义（id → true）—— 普通搜索翻出、正常战利品。和图鉴、[member lore] 分开：
+## 图鉴带出才点亮、打造也会点亮，lore 摆进背包、自己造也会记，都证明不了探索过。老档没有这份记录：不猜，按没发现过算（原有铁匠铺那条路不受影响）
+var found_defs: Dictionary = {}
 ## 175：引发过的元素反应（id）—— 百科的反应页点亮。打完一场由 [method note_reactions] 记
 var reactions_seen: Array[StringName] = []
 ## 激活的局外 buff（id）。谁来改它不写死：现在是局外屏的开关列表占位，将来是任务系统、局外科技
@@ -398,6 +401,8 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 	if result.boss_cleared:
 		boss_kills += 1
 	lore.merge(result.lore)     # 305：死了也记得（知识不随东西丢）
+	for id in result.found:     # P05-3 蓝档：发现也是死了也记得（没带出也算发现过）
+		found_defs[String(id)] = true
 	if result.is_extracted():
 		extractions += 1
 		if result.chapter_id != &"":
@@ -992,6 +997,15 @@ func spend_insight(amount: int) -> bool:
 
 
 #region 存档
+## P05-3 蓝档：发现过的定义 id，排好序（存档逐字节稳定）
+func found_list() -> Array[String]:
+	var out: Array[String] = []
+	for k in found_defs:
+		out.append(String(k))
+	out.sort()
+	return out
+
+
 func to_dict() -> Dictionary:
 	var board_dict: Variant = null     # 搬空了留着显示的空棋盘不存（读回来也是没有）
 	if has_pending_board():
@@ -1055,6 +1069,8 @@ func to_dict() -> Dictionary:
 	}
 	if craft_ops > 0:
 		out["craft_ops"] = craft_ops     # P05-3：只加带默认值的字段，不升版
+	if not found_defs.is_empty():
+		out["found_defs"] = found_list()     # P05-3 蓝档：没有不写键（老档逐字节不变）
 	return out
 
 
@@ -1203,6 +1219,8 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.departed_run = String(d.get("departed_run", ""))
 	for id in d.get("settled_runs", []):     # 319
 		m.settled_runs.append(String(id))
+	for id in d.get("found_defs", []):     # P05-3 蓝档：老档没有 = 没记过
+		m.found_defs[String(id)] = true
 	for row in d.get("migration_log", []):
 		if row is Dictionary:
 			m.migration_log.append(MapGraph.normalize(row))
