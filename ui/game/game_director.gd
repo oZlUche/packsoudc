@@ -326,6 +326,9 @@ func overlay() -> GameScreen:
 ## 101 第 5 刀：接线在这边 —— [GameFlow] 只发 [signal GameFlow.run_changed] 并提供 [method GameFlow.faith_status]，不认识 ui
 func _on_run_changed(state: RunState) -> void:
 	HeartBreak.owed = 0
+	if is_instance_valid(_heart_break):     # 换局 / 回主菜单：还在演的劈心一起摘掉（落点体力条也要没了）
+		_heart_break.skip()
+	_heart_break = null
 	if state != null and not state.vitality.changed.is_connected(_on_vitality_changed):
 		state.vitality.changed.connect(_on_vitality_changed)
 	ItemTooltip.faith_probe = Callable() if state == null else flow.faith_status

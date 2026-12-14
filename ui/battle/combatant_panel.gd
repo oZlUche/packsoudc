@@ -454,7 +454,7 @@ const REACTION_MIN_SEC := 0.5
 ## 作者 11-28：反应名不总在同一处；12-05：还是挤在一起 —— 左右可散满整块面板，上下以三成高处为中心错开这么多
 const REACTION_JITTER := Vector2(150, 40)
 ## 12-05：同时冒出几条时，抽几个候选位置，挑离场上还在飘的反应名最远的那个（尽量不叠）
-const REACTION_TRIES := 8
+const REACTION_TRIES := 24
 var _reaction_labels: Array[Label] = []
 ## 339：暴击出现时先放大再弹回
 const CRIT_PUNCH := 1.3
@@ -523,14 +523,16 @@ func popup_text(text: String, color: Color, time_scale: float = 1.0, mix: Array 
 	return l
 
 
-## 反应名放哪：在范围里抽 [constant REACTION_TRIES] 个点，取离还在飘的反应名最远的（左上角坐标）
+## 反应名放哪：在范围里抽 [constant REACTION_TRIES] 个点，不压住还在飘的反应名的优先，其中取最远的（左上角坐标）
 func _reaction_spot(box: Vector2) -> Vector2:
 	var live: Array[Vector2] = []
+	var boxes: Array[Rect2] = []
 	var kept: Array[Label] = []
 	for o in _reaction_labels:
 		if is_instance_valid(o) and not o.is_queued_for_deletion():
 			kept.append(o)
 			live.append(o.position + o.size * 0.5)
+			boxes.append(Rect2(o.position, o.size))
 	_reaction_labels = kept
 	var lo := Vector2(PAD, maxf(0.0, size.y * 0.3 - REACTION_JITTER.y))
 	var hi := Vector2(maxf(PAD, size.x - PAD - box.x), maxf(lo.y, size.y * 0.3 + REACTION_JITTER.y))
@@ -539,17 +541,27 @@ func _reaction_spot(box: Vector2) -> Vector2:
 	var best := Vector2(randf_range(lo.x, hi.x), randf_range(lo.y, hi.y))
 	if live.is_empty():
 		return best
+	# 12-14：先看框压不压住还在飘的字，不压的优先；都压（面板太挤）才退回按远近挑
 	var best_d := -1.0
+	var best_clear := false
 	for i in REACTION_TRIES:
 		var p := best if i == 0 else Vector2(randf_range(lo.x, hi.x), randf_range(lo.y, hi.y))
+		var clear := true
+		for r in boxes:
+			if Rect2(p, box).intersects(r):
+				clear = false
+				break
+		if best_clear and not clear:
+			continue
 		var c := p + box * 0.5
 		var d := INF
 		for o in live:
 			var gap := (c - o) / Vector2(maxf(1.0, box.x), maxf(1.0, box.y))     # 按字的宽高算远近（横着长）
 			d = minf(d, gap.length())
-		if d > best_d:
+		if (clear and not best_clear) or d > best_d:
 			best_d = d
 			best = p
+			best_clear = clear
 	return best
 
 
