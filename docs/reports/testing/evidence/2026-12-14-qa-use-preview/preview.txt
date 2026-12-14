@@ -1,0 +1,79 @@
+--- revp3 EXIT=0
+QA mode offer
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA owner 0 19 5
+QA row { "uid": 19, "def": "earth_crystal", "name": "大地结晶", "n": 5, "where": "shop_table", "cat": "skipped", "why": "on_table", "sim": false }
+QA check offer0 1  true 1000 133 {  } { 19: 9 }
+QA reload truetruetruetrue
+QA owner 1 19 5
+QA row { "uid": 19, "def": "earth_crystal", "name": "大地结晶", "n": 5, "where": "board:bag2", "cat": "recoverable", "why": "lost_bag", "sim": true }
+QA check offer1 1  true 1000 133 {  } {  }
+QA reload truetruetruetrue
+QA owner 1 19 5
+QA row { "uid": 19, "def": "earth_crystal", "name": "大地结晶", "n": 5, "where": "board:bag2", "cat": "recoverable", "why": "lost_bag", "sim": true }
+QA check offer2 1  true 1000 133 {  } {  }
+QA mode unpaid
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA owner 1 19 5
+QA row { "uid": 19, "def": "earth_crystal", "name": "大地结晶", "n": 5, "where": "board:bag2", "cat": "skipped", "why": "merchant", "sim": false }
+QA check unpaid0 1  true 1009 124 { 19: 9 } {  }
+QA reload truetruetruetrue
+QA owner 0 19 5
+QA check unpaid1 0  true 1009 124 {  } {  }
+QA reload truetruetruetrue
+QA owner 0 19 5
+QA check unpaid2 0  true 1009 124 {  } {  }
+QA mode deal
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA owner 1 19 5
+QA row { "uid": 19, "def": "earth_crystal", "name": "大地结晶", "n": 5, "where": "board:bag2", "cat": "recoverable", "why": "lost_bag", "sim": true }
+QA check deal0 1  true 1000 133 {  } {  }
+QA reload truetruetruetrue
+QA owner 1 19 5
+QA row { "uid": 19, "def": "earth_crystal", "name": "大地结晶", "n": 5, "where": "board:bag2", "cat": "recoverable", "why": "lost_bag", "sim": true }
+QA check deal1 1  true 1000 133 {  } {  }
+QA reload truetruetruetrue
+QA owner 1 19 5
+QA row { "uid": 19, "def": "earth_crystal", "name": "大地结晶", "n": 5, "where": "board:bag2", "cat": "recoverable", "why": "lost_bag", "sim": true }
+QA check deal2 1  true 1000 133 {  } {  }
+--- pbsave EXIT=0
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA shop herb_pouch 13 1000 true true (6, 0)
+QA bandage 19 true
+QA moved item true contents [19]
+QA check  size 8 lost bag -1 same true
+QA row { "uid": 13, "def": "herb_pouch", "name": "药草囊", "n": 1, "where": "board", "cat": "skipped", "why": "merchant", "sim": false }
+QA row { "uid": 19, "def": "bandage", "name": "纱布", "n": 1, "where": "board:bag13", "cat": "lost", "why": "not_listed", "sim": false }
+QA pre 1000 true false { 13: 48 }
+QA save true continue true
+QA loaded 1000 true true
+QA steps true true
+QA item 1 herb_pouch 13 (0, 3)
+QA item 1 bandage 19 (4, 0)
+QA item 0 herb_pouch 13 (0, 3)
+QA check duplicate_uid:13 size 0 lost bag -1 same true
+QA revisit 1000 133 {  }
+--- pbpaid EXIT=0
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA shop herb_pouch 13 1000 true true (6, 0)
+QA bandage 19 true
+QA moved item true contents [19]
+QA check  size 8 lost bag -1 same true
+QA row { "uid": 13, "def": "herb_pouch", "name": "药草囊", "n": 1, "where": "board", "cat": "skipped", "why": "merchant", "sim": false }
+QA row { "uid": 19, "def": "bandage", "name": "纱布", "n": 1, "where": "board:bag13", "cat": "lost", "why": "not_listed", "sim": false }
+QA paid true
+QA pre 952 true false {  }
+QA save true continue true
+QA loaded 952 true true
+QA steps true true
+QA item 1 herb_pouch 13 (6, 0)
+QA item 1 bandage 19 (6, 0)
+QA check  size 8 lost bag -1 same true
+QA row { "uid": 13, "def": "herb_pouch", "name": "药草囊", "n": 1, "where": "board", "cat": "lost", "why": "not_listed", "sim": false }
+QA row { "uid": 19, "def": "bandage", "name": "纱布", "n": 1, "where": "board:bag13", "cat": "lost", "why": "not_listed", "sim": false }
+QA revisit 952 181 {  }

@@ -1,0 +1,376 @@
+--- fixuse1 EXIT=0
+QA mode food
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA offer true { 19: 1 }
+QA sold true 1001 take true { 19: 1 }
+QA gate false false true true
+QA action withdraw true
+QA action lock true
+QA after 1001 { 19: 1 } {  } enchanted false food []
+QA saved true continued true 1001 food []
+QA revisit true true
+QA item 0 19 ration enchanted false
+QA mode foodpaid
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA offer true { 19: 1 }
+QA sold true 1001 take true { 19: 1 }
+QA paid true
+QA gate false false false true
+QA action offer true
+QA action lock true
+QA action eat_food true
+QA after 1000 {  } {  } enchanted false food [{ "id": "ration", "left": 7, "steps": 7, "mult": 1.0, "fruit": false }]
+QA saved true continued true 1000 food [{ "id": "ration", "left": 7, "steps": 7, "mult": 1.0, "fruit": false }]
+QA revisit true true
+QA mode foodoffer
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA offer true { 19: 1 }
+QA gate false false false false
+QA action withdraw true
+QA after 1000 {  } { 19: 1 } enchanted false food []
+QA saved true continued true 1000 food []
+QA revisit true true
+QA item 1 19 ration enchanted false
+QA mode token
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA offer true { 23: 3 }
+QA sold true 1003 take true { 23: 3 }
+QA gate false false true true
+QA drag true true false
+QA after 1003 { 23: 3 } {  } enchanted false food []
+QA saved true continued true 1003 food []
+QA revisit true true
+QA item 1 19 knife enchanted false
+QA item 0 23 forge_token enchanted true
+QA mode knife
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA offer true { 19: 3 }
+QA sold true 1003 take true { 19: 3 }
+QA gate false false true true
+QA drag true true false
+QA after 1003 { 19: 3 } {  } enchanted false food []
+QA saved true continued true 1003 food []
+QA revisit true true
+QA item 1 23 forge_token enchanted true
+QA item 0 19 knife enchanted false
+QA mode tokenoffer
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA offer true { 23: 3 }
+QA gate false false false false
+QA drag true true false
+QA after 1000 {  } { 23: 3 } enchanted false food []
+QA saved true continued true 1000 food []
+QA revisit true true
+QA item 1 19 knife enchanted false
+QA item 1 23 forge_token enchanted true
+QA mode knifeoffer
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA offer true { 19: 3 }
+QA gate false false false false
+QA drag true true false
+QA after 1000 {  } { 19: 3 } enchanted false food []
+QA saved true continued true 1000 food []
+QA revisit true true
+QA item 1 19 knife enchanted false
+QA item 1 23 forge_token enchanted true
+QA mode own
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA gate false false false true
+QA drag true true true
+QA after 1000 {  } {  } enchanted true food []
+QA saved true continued true 1000 food []
+QA revisit true true
+QA item 1 19 knife enchanted true
+QA mode fuse
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 20
+QA offer true { 19: 1 }
+QA sold true 1001 take true { 19: 1 }
+QA gate false false true true
+QA fuse false false
+QA after 1001 { 19: 1 } {  } enchanted false food []
+QA saved true continued true 1001 food []
+QA revisit true true
+QA item 1 20 linen_bolt enchanted false
+QA item 0 19 bandage enchanted false
+QA mode fuseoffer
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 20
+QA offer true { 19: 1 }
+QA gate false false false false
+QA fuse false false
+QA after 1000 {  } { 19: 1 } enchanted false food []
+QA saved true continued true 1000 food []
+QA revisit true true
+QA item 1 19 bandage enchanted false
+QA item 1 20 linen_bolt enchanted false
+QA mode fusepaid
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 20
+QA offer true { 19: 1 }
+QA sold true 1001 take true { 19: 1 }
+QA paid true
+QA gate false false false true
+QA fuse true true
+QA after 1000 {  } {  } enchanted false food []
+QA saved true continued true 1000 food []
+QA revisit true true
+QA item 1 19 bandage enchanted false
+QA item 1 20 linen_bolt enchanted false
+--- fixuse2 EXIT=0
+QA mode foodbrute
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA offer true { 19: 7 }
+QA sold true 1007 take true { 19: 7 }
+QA gate false false true true
+QA action withdraw true
+QA action lock true
+QA after 1007 { 19: 7 } {  } enchanted false food []
+QA saved true continued true 1007 food []
+QA bonus <null>
+QA revisit true true
+QA item 0 19 eel_cut enchanted false
+QA mode fuseservice
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 20
+QA offer true { 19: 1 }
+QA sold true 1001 take true { 19: 1 }
+QA gate false false true true
+QA fuse false false
+QA direct { "ok": false, "output": "", "where": "", "log": [] }
+QA after 1001 { 19: 1 } {  } enchanted false food []
+QA saved true continued true 1001 food []
+QA bonus <null>
+QA revisit true true
+QA item 1 20 linen_bolt enchanted false
+QA item 0 19 bandage enchanted false
+QA mode fusepaid
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 20
+QA offer true { 19: 1 }
+QA sold true 1001 take true { 19: 1 }
+QA paid true
+QA gate false false false true
+QA fuse true true
+QA after 1000 {  } {  } enchanted false food []
+QA saved true continued true 1000 food []
+QA bonus <null>
+QA revisit true true
+QA item 1 21 bandage_roll enchanted false
+QA mode tokenshelf
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA offer true { 23: 3 }
+QA sold true 1003 take false {  }
+QA gate false false true false
+QA drag true true false
+QA after 1003 {  } {  } enchanted false food []
+QA saved true continued true 1003 food []
+QA bonus <null>
+QA revisit true true
+QA item 1 19 knife enchanted false
+QA item 0 23 forge_token enchanted true
+QA mode knifeshelf
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA offer true { 19: 3 }
+QA sold true 1003 take false {  }
+QA gate false false true false
+QA drag true true false
+QA after 1003 {  } {  } enchanted false food []
+QA saved true continued true 1003 food []
+QA bonus <null>
+QA revisit true true
+QA item 1 23 forge_token enchanted true
+QA item 0 19 knife enchanted false
+QA mode foodsafe
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA offer true { 19: 1 }
+QA sold true 1001 take true { 19: 1 }
+QA gate false false true true
+QA action withdraw true
+QA action lock true
+QA depart true active false held false
+QA open true
+QA put false close false sealed {  }
+QA after 1001 {  } {  } enchanted false food []
+QA saved true continued true 1001 food []
+QA bonus <null>
+QA revisit true true
+QA item 0 19 ration enchanted false
+--- fixuse3 EXIT=0
+QA mode sellenchant
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA setup truetruetruetruetrue [19, 20, 28]
+QA offer true
+QA checks [&"withdraw"] fuse false eat {  } entrust false unchanged true
+QA drag true false
+QA before [1000, 133, {  }, { 19: 3 }, [[1, 20, 1, (5, 0), "-"], [1, 28, 1, (2, 1), "坚壁的"], [0, 19, 1, (6, 5), "嗜血的"]]]
+QA load true true true true
+QA back 0 [1000, 133, {  }, {  }, [[1, 19, 1, (4, 0), "嗜血的"], [1, 20, 1, (5, 0), "-"], [1, 28, 1, (2, 1), "坚壁的"]]]
+QA load true true true true
+QA back 1 [1000, 133, {  }, {  }, [[1, 19, 1, (4, 0), "嗜血的"], [1, 20, 1, (5, 0), "-"], [1, 28, 1, (2, 1), "坚壁的"]]]
+QA mode buyenchant
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA setup truetruetruetruetrue [19, 20, 28]
+QA offer true
+QA sold/take true true
+QA checks [&"withdraw", &"lock", &"bench"] fuse false eat {  } entrust false unchanged true
+QA drag true false
+QA before [1003, 130, { 19: 3 }, {  }, [[1, 20, 1, (5, 0), "-"], [1, 19, 1, (4, 0), "嗜血的"], [1, 28, 1, (2, 1), "坚壁的"]]]
+QA load true true true true
+QA back 0 [1003, 130, {  }, {  }, [[1, 20, 1, (5, 0), "-"], [1, 28, 1, (2, 1), "坚壁的"], [0, 19, 1, (6, 5), "嗜血的"]]]
+QA load true true true true
+QA back 1 [1003, 130, {  }, {  }, [[1, 20, 1, (5, 0), "-"], [1, 28, 1, (2, 1), "坚壁的"], [0, 19, 1, (6, 5), "嗜血的"]]]
+--- fixuse4 EXIT=0
+QA mode food
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA offer true { 19: 1 }
+QA sold true 1001 take true { 19: 1 }
+QA gate false false true true
+QA stale 1 total 0 direct {  }
+QA action withdraw true
+QA action lock true
+QA after 1001 { 19: 1 } {  } enchanted false food []
+QA saved true continued true 1001 food []
+QA bonus <null>
+QA revisit true true
+QA item 0 19 ration enchanted false
+QA mode foodoffer
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA offer true { 19: 1 }
+QA gate false false false false
+QA stale 1 total 0 direct {  }
+QA action withdraw true
+QA after 1000 {  } { 19: 1 } enchanted false food []
+QA saved true continued true 1000 food []
+QA bonus <null>
+QA revisit true true
+QA item 1 19 ration enchanted false
+QA mode foodbrute
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA offer true { 19: 7 }
+QA sold true 1007 take true { 19: 7 }
+QA gate false false true true
+QA stale 0 total 0 direct {  }
+QA action withdraw true
+QA action lock true
+QA after 1007 { 19: 7 } {  } enchanted false food []
+QA saved true continued true 1007 food []
+QA bonus <null>
+QA revisit true true
+QA item 0 19 eel_cut enchanted false
+--- fixuse5 EXIT=0
+QA mode sellcancel
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA setup truetruetruetruetrue [19, 20, 28]
+QA offer true
+QA checks [&"withdraw"] fuse false eat {  } entrust false unchanged true
+QA withdraw true
+QA before [1000, 133, {  }, {  }, [[1, 20, 1, (5, 0), "-"], [1, 28, 1, (2, 1), "坚壁的"], [1, 19, 1, (4, 0), "嗜血的"]]]
+QA load true true true true
+QA back 0 [1000, 133, {  }, {  }, [[1, 19, 1, (4, 0), "嗜血的"], [1, 20, 1, (5, 0), "-"], [1, 28, 1, (2, 1), "坚壁的"]]]
+QA load true true true true
+QA back 1 [1000, 133, {  }, {  }, [[1, 19, 1, (4, 0), "嗜血的"], [1, 20, 1, (5, 0), "-"], [1, 28, 1, (2, 1), "坚壁的"]]]
+QA mode buycancel
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA setup truetruetruetruetrue [19, 20, 28]
+QA offer true
+QA sold/take true true
+QA checks [&"withdraw", &"lock", &"bench"] fuse false eat {  } entrust false unchanged true
+QA withdraw true
+QA before [1003, 130, {  }, {  }, [[1, 20, 1, (5, 0), "-"], [1, 28, 1, (2, 1), "坚壁的"], [0, 19, 1, (6, 5), "嗜血的"]]]
+QA load true true true true
+QA back 0 [1003, 130, {  }, {  }, [[1, 20, 1, (5, 0), "-"], [1, 28, 1, (2, 1), "坚壁的"], [0, 19, 1, (6, 5), "嗜血的"]]]
+QA load true true true true
+QA back 1 [1003, 130, {  }, {  }, [[1, 20, 1, (5, 0), "-"], [1, 28, 1, (2, 1), "坚壁的"], [0, 19, 1, (6, 5), "嗜血的"]]]
+QA mode selldeal
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA setup truetruetruetruetrue [19, 20, 28]
+QA offer true
+QA checks [&"withdraw"] fuse false eat {  } entrust false unchanged true
+QA deal true
+QA before [1003, 130, {  }, {  }, [[1, 20, 1, (5, 0), "-"], [1, 28, 1, (2, 1), "坚壁的"], [0, 19, 1, (6, 5), "嗜血的"]]]
+QA load true true true true
+QA back 0 [1003, 130, {  }, {  }, [[1, 20, 1, (5, 0), "-"], [1, 28, 1, (2, 1), "坚壁的"], [0, 19, 1, (6, 5), "嗜血的"]]]
+QA load true true true true
+QA back 1 [1003, 130, {  }, {  }, [[1, 20, 1, (5, 0), "-"], [1, 28, 1, (2, 1), "坚壁的"], [0, 19, 1, (6, 5), "嗜血的"]]]
+QA mode buydeal
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA setup truetruetruetruetrue [19, 20, 28]
+QA offer true
+QA sold/take true true
+QA checks [&"withdraw", &"lock", &"bench"] fuse false eat {  } entrust false unchanged true
+QA deal true
+QA paid preview true
+QA before [1000, 133, {  }, {  }, [[1, 20, 1, (5, 0), "-"], [1, 28, 1, (2, 1), "坚壁的"], [1, 19, 1, (4, 0), "嗜血的"]]]
+QA load true true true true
+QA back 0 [1000, 133, {  }, {  }, [[1, 19, 1, (4, 0), "嗜血的"], [1, 20, 1, (5, 0), "-"], [1, 28, 1, (2, 1), "坚壁的"]]]
+QA load true true true true
+QA back 1 [1000, 133, {  }, {  }, [[1, 19, 1, (4, 0), "嗜血的"], [1, 20, 1, (5, 0), "-"], [1, 28, 1, (2, 1), "坚壁的"]]]
+--- fixuse6 EXIT=0
+QA mode tokenpaid
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA offer true { 23: 3 }
+QA sold true 1003 take true { 23: 3 }
+QA paid true
+QA gate false false false true
+QA drag true true true
+QA after 1000 {  } {  } enchanted true food []
+QA saved true continued true 1000 food []
+QA revisit true true
+QA item 1 19 knife enchanted true
+QA mode knifepaid
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA offer true { 19: 3 }
+QA sold true 1003 take true { 19: 3 }
+QA paid true
+QA gate false false false true
+QA drag true true true
+QA after 1000 {  } {  } enchanted true food []
+QA saved true continued true 1000 food []
+QA revisit true true
+QA item 1 19 knife enchanted true

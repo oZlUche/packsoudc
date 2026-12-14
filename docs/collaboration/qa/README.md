@@ -4,7 +4,7 @@
 
 缺陷交接、返修进度、复测与完整回归结论在本目录维护。正式报告放入测试报告目录，向推进区提供候选 SHA 和证据链接。
 
-[未解决区 · Claude 按顺序领取下一项](未解决区/README.md) · [已复测记录](已复测/) · [商店修复与蓝档对照](../../reports/testing/2026-12-14-qa-recheck.md)
+[未解决区 · Claude 按顺序领取下一项](未解决区/README.md) · [已复测记录](已复测/) · [商店复测、法师杖与 P06 预览](../../reports/testing/2026-12-14-qa-use-preview.md) · [商店修复与蓝档对照](../../reports/testing/2026-12-14-qa-recheck.md)
 
 [当前任务](../推进/tasks.md) · [开发记录](../推进/development.md) · [阶段验收](../推进/acceptance.md) · [蓝档执行单](../推进/P05-3-blue.md)
 

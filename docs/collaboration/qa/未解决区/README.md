@@ -6,16 +6,10 @@ Claude 每修完一项就回到本页，从上往下取第一条「待修复」�
 
 | 顺序 | 编号 | 影响 | 状态 |
 |---|---|---|---|
-| 1 | [QA-Shop-Enchant](QA-Shop-Enchant.md) | 待成交附魔，免费取得效果或永久丢失自有铸牌 | 待修复 |
-| 2 | [QA-Shop-Eat](QA-Shop-Eat.md) | 未付款口粮和鳗段可进食，效果与货架实物并存 | 待修复 |
-| 3 | [QA-Shop-Fuse](QA-Shop-Fuse.md) | 非阻塞，直接调用合成服务可消耗未付款材料，已测界面能拦截 | 待修复 |
+| 1 | [QA-Enchant-Replay](QA-Enchant-Replay.md) | 非阻塞，直接调用服务可重复使用已消耗铸牌 | 待修复 |
+
+[法师杖](../已复测/QA-Blue-Gem.md)、[附魔](../已复测/QA-Shop-Enchant.md)、[进食](../已复测/QA-Shop-Eat.md)、[合成](../已复测/QA-Shop-Fuse.md)及 [P06 预览](../已复测/QA-P06-Preview.md)已在各自分支复测通过。[报告与证据](../../../reports/testing/2026-12-14-qa-use-preview.md)。
 
 [合堆](../已复测/QA-Shop-Stack.md)与[背包](../已复测/QA-Shop-Bag.md)修复分支已复测通过，等待主线集成。[退出日志](QA-Blue-Exit.md)已分类，无需按新增蓝档问题领修。
-
-## 主线转交 · 待核验
-
-- [QA-P06-Preview](QA-P06-Preview.md) · 待补零保护对照、商店归属与冲突证据，限 P06-0。
-
-- [QA-Blue-Gem](QA-Blue-Gem.md) · 法师杖已实现，候选 `1624a257b` 待核验，含跨资源断言修订和回归证据。
 
 主线发现的任何修复事项按编号查重后在本区登记。确认需修复后由排查 Codex 排入上表。Claude 在对应检验单按编号回填修复 PR、可复测 SHA、自测命令和结果。涉及相同交易路径时注意同步前项修复。排查 Codex 维护队列与独立复测，复测失败带证据退回，通过后移出本目录并保留历史链接。新问题按风险和影响范围排序。代码交付按[分支约定](../README.md)，主 Codex 负责阶段放行。

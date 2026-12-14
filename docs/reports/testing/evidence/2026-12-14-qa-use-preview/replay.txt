@@ -1,0 +1,90 @@
+--- ench-qadoc05 EXIT=0
+QA mode own
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA gate false false false true
+QA target 24 true
+QA service true false
+QA replay true false
+QA after 1000 {  } {  } enchanted true food []
+QA saved true continued true 1000 food []
+QA revisit true true
+QA item 1 19 knife enchanted true
+QA item 1 24 knife enchanted true
+QA mode token
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA offer true { 23: 3 }
+QA sold true 1003 take true { 23: 3 }
+QA gate false false true true
+QA target 24 true
+QA service true false
+QA replay true false
+QA after 1003 { 23: 3 } {  } enchanted true food []
+QA saved true continued true 1003 food []
+QA revisit true true
+QA item 1 19 knife enchanted true
+QA item 1 24 knife enchanted true
+QA item 0 23 forge_token enchanted true
+QA mode knife
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA offer true { 19: 3 }
+QA sold true 1003 take true { 19: 3 }
+QA gate false false true true
+QA target 24 true
+QA service true false
+QA replay true false
+QA after 1003 { 19: 3 } {  } enchanted true food []
+QA saved true continued true 1003 food []
+QA revisit true true
+QA item 1 24 knife enchanted true
+QA item 0 19 knife enchanted false
+--- ench-q2-9332f0ead EXIT=0
+QA mode own
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA gate false false false true
+QA target 24 true
+QA service true false
+QA replay true false
+QA after 1000 {  } {  } enchanted true food []
+QA saved true continued true 1000 food []
+QA revisit true true
+QA item 1 19 knife enchanted true
+QA item 1 24 knife enchanted true
+QA mode token
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA offer true { 23: 3 }
+QA sold true 1003 take true { 23: 3 }
+QA gate false false true true
+QA target 24 true
+QA service true false
+QA replay true false
+QA after 1003 { 23: 3 } {  } enchanted true food []
+QA saved true continued true 1003 food []
+QA revisit true true
+QA item 1 19 knife enchanted true
+QA item 1 24 knife enchanted true
+QA item 0 23 forge_token enchanted true
+QA mode knife
+QA seed { "seed": 1, "entry": 6, "next": 17 }
+QA moved true
+QA add true true ids 19 23
+QA offer true { 19: 3 }
+QA sold true 1003 take true { 19: 3 }
+QA gate false false true true
+QA target 24 true
+QA service true false
+QA replay true false
+QA after 1003 { 19: 3 } {  } enchanted true food []
+QA saved true continued true 1003 food []
+QA revisit true true
+QA item 1 24 knife enchanted true
+QA item 0 19 knife enchanted false
