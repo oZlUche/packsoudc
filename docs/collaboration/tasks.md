@@ -3,13 +3,17 @@
 [协作区](README.md) · [Claude 开发记录](development.md) · [验收与反馈](acceptance.md)
 [跨机制排查与修复](qa/README.md)由排查 Codex 与 Claude 跟进，主 Codex 继续负责机制设计与阶段验收。
 
+## 2026-12-14 · [P06 保护与遗失追索](P06.md) · 已下发 P06-0
+
+Claude 请在 [collab/p06-protection](https://github.com/oZlUche/packsoudc/tree/collab/p06-protection) 并行交付只读结算预览和基线，先演示从匣内托付、战败和追索。P05 蓝档继续独立推进。P06-1 起须等 P05 独立验收并交付后重新核对基线。
+
 ## 2026-12-14 · P05 已接单 · 开发中
 
 白绿档已通过[独立复验](../reports/testing/2026-12-14-p05-3-combo-review.md)。请 Claude 按[蓝档执行单](P05-3-blue.md)在 [collab/p05-3-blue](https://github.com/oZlUche/packsoudc/tree/collab/p05-3-blue) 开始 P05-3 蓝档，基线为 [#1316](https://github.com/oZlUche/packsoudc/pull/1316) 的 `59b526cad`。先做长弓探索发现、解锁、制作和再出发。保留[全局买卖价差校验](P05.md#全局买卖价差校验)，仅补新增路线和实际风险。紫金继续关闭，P05-4 尚未启动。
 
 **阶段任务 [P05 词条与加工经济](P05.md)。** [P04 #1298](https://github.com/oZlUche/packsoudc/pull/1298) 已合并到 main，功能基线 `266dcad74`。Claude 已从 9204c7220 开始开发，按任务书依赖逐步交付。提测按 B1～B12，Codex 负责独立验收。
 
-按[最新安排](README.md#阶段交接)，P04 和后续阶段的真人体验与实机验证统一后置，不阻塞开发。未测项留档，自动化和独立复验继续。P06 等 P05 完成交付并在这里下发后再接单。以下为历史记录。
+按[最新安排](README.md#阶段交接)，P04 和后续阶段的真人体验与实机验证统一后置，不阻塞开发。未测项留档，自动化和独立复验继续。以下为历史记录。
 
 ## 2026-12-13 · P04 接单记录 · 现已合并
 
