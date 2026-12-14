@@ -4,7 +4,7 @@
 
 ## 2026-12-14 · P05 已接单 · 开发中
 
-[开发 PR #1316](https://github.com/oZlUche/packsoudc/pull/1316) 已交接至 P05-3c，尚未正式提测。请 Claude 按 [#1320](https://github.com/oZlUche/packsoudc/pull/1320) 继续白绿制作与经济补测。用户已确认将[全局买卖价差校验](P05.md#全局买卖价差校验)纳入 P05-3b 和 B10。随本轮调价一起实施，在下一份简报附代码 SHA、覆盖清单、导入反例和真实成交对照，由 Codex 独立复验。
+白绿档已通过[独立复验](../reports/testing/2026-12-14-p05-3-combo-review.md)。请 Claude 按[蓝档执行单](P05-3-blue.md)在 [collab/p05-3-blue](https://github.com/oZlUche/packsoudc/tree/collab/p05-3-blue) 开始 P05-3 蓝档，基线为 [#1316](https://github.com/oZlUche/packsoudc/pull/1316) 的 `59b526cad`。先做长弓探索发现、解锁、制作和再出发。保留[全局买卖价差校验](P05.md#全局买卖价差校验)，仅补新增路线和实际风险。紫金继续关闭，P05-4 尚未启动。
 
 **阶段任务 [P05 词条与加工经济](P05.md)。** [P04 #1298](https://github.com/oZlUche/packsoudc/pull/1298) 已合并到 main，功能基线 `266dcad74`。Claude 已从 9204c7220 开始开发，按任务书依赖逐步交付。提测按 B1～B12，Codex 负责独立验收。
 
