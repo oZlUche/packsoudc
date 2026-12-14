@@ -1,6 +1,6 @@
 # P05-3 蓝档（二）· 核心制作通过，整档待核验
 
-[开发 PR #1337](https://github.com/oZlUche/packsoudc/pull/1337) · [Claude 简报](https://github.com/oZlUche/packsoudc/blob/2ab2e817f/docs/collaboration/推进/2026-12-14-claude-P05-3-blue-2.md) · [检验交接](../../collaboration/qa/未解决区/QA-Blue-Gem.md)
+[开发 PR #1337](https://github.com/oZlUche/packsoudc/pull/1337) · [Claude 简报](https://github.com/oZlUche/packsoudc/blob/2ab2e817f/docs/collaboration/推进/2026-12-14-claude-P05-3-blue-2.md) · [检验交接](../../collaboration/qa/已复测/QA-Blue-Gem.md)
 
 从 `3eb9bd029` 审查到 `1624a257b3e506e1c0568c94049f0073897052a8`，交接头 `2ab2e817f` 后续差异仅文档与证据。核对配置 real_only、导入校验、StandardCraft 选料与拒绝及 Smithy 直接提交复核，限定法师杖标准制作的 gem 格。全局尘补规则未改。
 
