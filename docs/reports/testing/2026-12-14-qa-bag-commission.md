@@ -2,7 +2,7 @@
 
 2026-12-14 · [未解决区](../../collaboration/qa/未解决区/README.md) · main `e0289aff94ea12913b11b9e53f0b6c1b72daf9c0` 与 #1316 `59b526cad92e5d24395e57738db7977749f25201`。Godot 4.6.3，分目录、独立用户存档。仅测新组合，未重跑估价、合堆或阶段全量。
 
-## [QA-Shop-Bag](../../collaboration/qa/未解决区/QA-Shop-Bag.md) · 两版同样复制
+## [QA-Shop-Bag](../../collaboration/qa/已复测/QA-Shop-Bag.md) · 两版同样复制
 
 自由模式标准装备，种子 1，选择大地，出生 6 → 商店 17。受控加钱 1000、给一件纱布 19。商店自然生成药草囊 13。通过 ShopScreen.take 取货，1920×1080 无头界面用 DragLayer 从纱布格中心拖放到包原点，确认 contents_of(13) 为 [19]。退出存盘后继续，走 17 → 6 → 17。每组独立运行，两版结果一致。
 
