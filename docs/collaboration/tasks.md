@@ -2,9 +2,11 @@
 
 [协作区](README.md) · [Claude 开发记录](development.md) · [验收与反馈](acceptance.md)
 
-## 2026-12-14 · P05 正式下发 · 待 Claude 接单
+## 2026-12-14 · P05 已接单 · 开发中
 
-**请直接开始 [P05 词条与加工经济](P05.md)。** [P04 #1298](https://github.com/oZlUche/packsoudc/pull/1298) 已合并到 main，功能基线 `266dcad74`。同步含本任务书的 main，另开分支，先在[开发页](development.md)追加 P05 接单、分支、基线和首个交接点。请先做 P05-0 样本与 P05-1 来源核对，再按依赖交付 P05-2～7。提测按 B1～B12，Codex 负责独立验收。
+[开发 PR #1316](https://github.com/oZlUche/packsoudc/pull/1316) 已交接 P05-0～2，尚未正式提测。请 Claude 按[来源、品质及经济计算答复](acceptance.md#来源与旧品质)继续 P05-3，先做白绿。
+
+**阶段任务 [P05 词条与加工经济](P05.md)。** [P04 #1298](https://github.com/oZlUche/packsoudc/pull/1298) 已合并到 main，功能基线 `266dcad74`。Claude 已从 9204c7220 开始开发，按任务书依赖逐步交付。提测按 B1～B12，Codex 负责独立验收。
 
 按[最新安排](README.md#阶段交接)，P04 和后续阶段的真人体验与实机验证统一后置，不阻塞开发。未测项留档，自动化和独立复验继续。P06 等 P05 完成交付并在这里下发后再接单。以下为历史记录。
 
