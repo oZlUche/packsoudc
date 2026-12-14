@@ -591,3 +591,65 @@ static func run_loaded_supply(t: TestCase) -> void:
 	t.eq(per_call, per_auto, "和木棍自主出手付的一样多（%d）" % per_auto)
 	t.eq(_cur(cctx), 20 - per_call, "余额 = 20 − 一次的耐力，没多扣")
 	print("[p04-call] 装载：fed %s；木棍一次调用付 %d 耐力，自主一次 %d" % [spec_duo.fed_uids, per_call, per_auto])
+
+
+static func run_enchant_and_copy_cannot_drive(t: TestCase) -> void:
+	t.begin("P04-5 返修 A8（Codex c3d54b121）· 测试配置：附魔类（听宿主自己出手）和复制类发动都不能驱动调用 —— 拒绝原因 not_auto、父链指向宿主那一下自主、零扣费、被调用物不出手")
+	# 附魔：驱动件自己每秒自主打 1 点（不带调用）；另挂一条「宿主出手时」（self_only，附魔类）带调用效果
+	var own := OnItemFired.new()
+	own.self_only = true
+	var host := _def(DRIVER, [_rule(OnSchedule.new(), 1.0, [_hit()]), _rule(own, 0.0, [CallItem.new()])])
+	var r := _row([_callee([_stamina(10.0)]), host])
+	var ctx := _ctx(r["board"])
+	_put(ctx, BattleStats.RES_STAMINA, 20.0)
+	var callee_rt := _rt_of(ctx, r["uids"][0])
+	var callee_state := callee_rt.state.duplicate(true)
+	_run(ctx, 1.05)
+	var f := _fires(ctx)
+	t.eq(_count(f, r["uids"][1], "auto"), 1, "宿主自主出手 1 下")
+	t.check(not ctx.calls.is_empty(), "附魔那条试着调用了")
+	for c in ctx.calls:
+		t.eq(String(c.get("kind", "")), "enchant", "调用记录的发动类型是附魔")
+		t.eq(String(c.get("reason", "")), "not_auto", "拒绝原因 not_auto")
+		t.check(not bool(c["ok"]), "没调成")
+		t.eq(int(c["driver"]), int(r["uids"][1]), "驱动记的是宿主")
+		var auto_seq := -1
+		for x in f:
+			if String(x["kind"]) == "auto" and int(x["uid"]) == int(r["uids"][1]):
+				auto_seq = int(x["seq"])
+		t.eq(int(c["root"]), auto_seq, "根是宿主那一下自主（%d）" % auto_seq)
+		t.eq(int(c["parent"]), auto_seq, "父事件是宿主那一下自主（附魔不发自己的出手）")
+		var chain: Array[Dictionary] = []
+		if int(c["parent"]) >= 0:
+			chain = ctx.parent_chain(int(c["parent"]))
+		t.check(not chain.is_empty() and String(chain[0].get("kind", "")) == "auto" and int(chain[0]["uid"]) == int(r["uids"][1]), "父链第一层是宿主的自主出手：%s" % [chain])
+		print("[p04-call] 附魔驱动被拒：%s；父链 %s" % [c, chain])
+	t.eq(_cur(ctx), 20, "零扣费：耐力 20 不动")
+	t.eq(_count(f, r["uids"][0]), 0, "被调用物没出手")
+	t.eq(callee_rt.state, callee_state, "被调用物的规则状态不动（不攒机会、不扣次数）")
+	# 复制：现有内容里没有复制机制（[constant RuleEngine.KIND_COPY] 只留了类型）。测试配置直接拿驱动那条规则、按复制类发动去调用
+	var r2 := _row([_callee([_stamina(10.0)]), _driver()])
+	var ctx2 := _ctx(r2["board"])
+	_put(ctx2, BattleStats.RES_STAMINA, 20.0)
+	var me := ctx2.sides[0] as CombatantRuntime
+	var drt := _rt_of(ctx2, r2["uids"][1])
+	var crt := _rt_of(ctx2, r2["uids"][0])
+	var cstate := crt.state.duplicate(true)
+	var rc := RuleContext.create(ctx2, me, drt)
+	rc.kind = RuleEngine.KIND_COPY
+	rc.parent = 41
+	rc.root = 40
+	rc.fire_seq = 42
+	t.check(not RuleEngine.call_linked(rc), "复制类发动调用：拒绝")
+	t.eq(ctx2.calls.size(), 1, "记了一条")
+	if ctx2.calls.size() == 1:
+		var c2: Dictionary = ctx2.calls[0]
+		t.eq(String(c2.get("reason", "")), "not_auto", "拒绝原因 not_auto")
+		t.eq(String(c2.get("kind", "")), "copy", "记录的发动类型是复制")
+		t.eq(int(c2["parent"]), 42, "父事件是复制那一下")
+		t.eq(int(c2["root"]), 40, "根照记")
+		t.check(not c2.has("spent") or (c2["spent"] as Dictionary).is_empty(), "零扣费记录")
+		print("[p04-call] 复制驱动被拒：%s" % [c2])
+	t.eq(_cur(ctx2), 20, "零扣费：耐力 20 不动")
+	t.eq(crt.state, cstate, "被调用物状态不动")
+	t.eq(_count(_fires(ctx2), r2["uids"][0]), 0, "被调用物没出手")

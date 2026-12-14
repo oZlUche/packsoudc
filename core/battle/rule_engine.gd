@@ -244,7 +244,8 @@ static func call_linked(driver: RuleContext) -> bool:
 	var owner := driver.owner
 	var callee := int(owner.item_calls.get(driver.source_uid(), 0))
 	var rec := {"at": ctx.now, "side": owner.side, "driver": driver.source_uid(), "callee": callee,
-		"parent": driver.fire_seq, "root": driver.root, "kind": String(driver.kind), "ok": false, "seed": ctx.seed_value()}
+		"parent": driver.fire_seq if driver.fire_seq >= 0 else driver.parent, "root": driver.root, "kind": String(driver.kind), "ok": false, "seed": ctx.seed_value()}
+	# P04-5 返修（A8）：附魔类不发自己的出手事件（fire_seq 为 -1），父事件记触发它的那一条（宿主那一下），父链才接得上
 	var rt: RuleRuntime = null
 	if driver.call_done:
 		rec["reason"] = "already_called"     # 同一下带两个调用效果：只调第一次
