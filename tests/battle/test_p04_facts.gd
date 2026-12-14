@@ -207,3 +207,101 @@ static func frame_facts_box(t: TestCase, root: Window) -> void:
 			print("[p04-facts] %s %s" % [loc, s])
 	UiText.lang = was
 	view.queue_free()
+
+
+## 新加的记录字段（P04-4）；旧回放没有它们
+const NEW_KEYS := ["kind", "root", "parent", "short", "block_uid", "counter"]
+
+
+static func _strip(d: Variant) -> Variant:
+	if d is Dictionary:
+		var out := {}
+		for k in d:
+			if not NEW_KEYS.has(String(k)):
+				out[k] = _strip(d[k])
+		return out
+	if d is Array:
+		return (d as Array).map(func(x): return _strip(x))
+	return d
+
+
+static func _plain_lines(view: BattleView) -> Array[String]:
+	var out: Array[String] = []
+	for l in view.log_lines():
+		out.append(BattleNarrator.plain(l))
+	return out
+
+
+## 会耐力不够、会被格挡的一场
+static func _mixed() -> Dictionary:
+	var striker := _def(&"p04_striker", {}, [Call._rule(OnSchedule.new(), 1.0, [Call._hit(5.0)])])
+	var heavy := _def(&"p04_heavy", {"block": 3.0}, [Call._rule(OnSchedule.new(), 1.0, [Call._hit(2.0)], [Call._stamina(15.0)])])
+	return _fight([heavy], [striker], 3.05)
+
+
+static func frame_skip_equals_play(t: TestCase, root: Window) -> void:
+	t.begin("P04-4 A8 · 跳过和正常播放：同一份记录，战记逐行一样、战报一样、战后事实一样")
+	var fx := _mixed()
+	var names := {int(fx["uids"][0]): "重盾"}
+	var played := BattleView.new()
+	played.bronze = true
+	root.add_child(played)
+	played.set_item_names(0, names)
+	played.play(fx["result"], ["我", "敌"])
+	played.set_speed(8.0)
+	var guard := 0
+	while played.is_playing() and guard < 2000:
+		played._process(0.05)
+		guard += 1
+	t.check(not played.is_playing(), "正常播放放完了（%d 帧）" % guard)
+	t.check(not played.ended_by_jump, "不是跳过的")
+	var skipped := BattleView.new()
+	skipped.bronze = true
+	root.add_child(skipped)
+	skipped.set_item_names(0, names)
+	skipped.play(fx["result"], ["我", "敌"])
+	skipped.skip_to_end()
+	t.check(skipped.ended_by_jump, "这一个是跳过的")
+	t.eq(_plain_lines(played), _plain_lines(skipped), "战记逐行一样（%d 行）" % played.log_lines().size())
+	t.eq(played.report(), skipped.report(), "战报一样")
+	t.eq(played.facts_box().facts(), skipped.facts_box().facts(), "战后事实一样")
+	t.eq(played.facts_box().facts(), PostBattleFacts.of(fx["result"]), "就是记录算出来的那份")
+	played.queue_free()
+	skipped.queue_free()
+
+
+static func frame_old_replay(t: TestCase, root: Window) -> void:
+	t.begin("P04-4 A8 · 旧回放（没有发动类型、父链、short / block_uid / counter）照样读、照样放：战记只少「耐力不够」那几行，事实降级不点名、不报错")
+	var fx := _mixed()
+	var dict := JSON.parse_string(JSON.stringify((fx["result"] as BattleResult).to_dict())) as Dictionary
+	var old_dict := _strip(dict) as Dictionary
+	var leftover := JSON.stringify(old_dict)
+	for k in NEW_KEYS:
+		t.check(not leftover.contains("\"%s\"" % k), "旧格式里没有 %s" % k)
+	var dir := "user://test_p04_old_replay"
+	RunReplays.keep_only(dir, "")
+	var run_dir := RunReplays.dir_of(dir, "old_run")
+	var path := RunReplays.append(run_dir, BattleResult.from_dict(old_dict), {"step": 1, "won": true}, null, null, null)
+	t.check(path != "", "写成回放文件")
+	var doc := RunReplays.read(path)
+	t.check(not doc.is_empty(), "读得回来")
+	var old := BattleResult.from_dict(doc.get("result", {}))
+	t.eq(old.log.size(), (fx["result"] as BattleResult).log.size(), "事件一条不少")
+	var names := [{int(fx["uids"][0]): "重盾"}, {}]
+	var new_lines := BattleNarrator.lines(fx["result"], ["我", "敌"], names).map(func(l): return BattleNarrator.plain(l))
+	var old_lines := BattleNarrator.lines(old, ["我", "敌"], names).map(func(l): return BattleNarrator.plain(l))
+	var without_short := new_lines.filter(func(s: String) -> bool: return not s.ends_with("耐力不够，没能出手"))
+	t.eq(old_lines, without_short, "旧回放的战记 = 新的去掉「耐力不够」那几行（%d → %d 行）" % [new_lines.size(), old_lines.size()])
+	var facts := PostBattleFacts.of(old)
+	t.eq(_kinds(facts), ["block"] as Array[String], "旧回放只报格挡（没有 short 就不猜错过出手）")
+	t.eq(int(facts[0]["uid"]), 0, "格挡没来源：不点名")
+	var view := BattleView.new()
+	view.bronze = true
+	root.add_child(view)
+	view.set_item_names(0, names[0])
+	view.play(old, ["我", "敌"])
+	view.skip_to_end()
+	t.eq(view.facts_box().buttons().size(), 1, "回放画面出一行")
+	t.eq(view.facts_box().buttons()[0].text, UiText.t("fact.block_plain") % 9, "只报原因：%s" % view.facts_box().buttons()[0].text)
+	view.queue_free()
+	RunReplays.keep_only(dir, "")

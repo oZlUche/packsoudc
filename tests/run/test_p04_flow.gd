@@ -633,7 +633,7 @@ static func frame_trial_sources(t: TestCase, root: Window) -> void:
 ## 复验 P04-2：同一资源点上真实地换材料类（事件屏选项 → 搜 → 关屏 → 再选另一种），每一次都不出两只包；
 ## 会话即使被硬塞了名单，选了材料类的那几次也不放行
 static func run_resource_switch(t: TestCase) -> void:
-	t.begin("P04 · 资源点：事件屏真实换材料类，整个搜索过程不出孤王行囊和铆钉挎包")
+	t.begin("P04 · 资源点：事件屏真实换材料类 12 轮，每轮实际搜、按那一类的标签出东西，整个过程不出孤王行囊和铆钉挎包")
 	var c := TestSupport.load_content("free_mode", PackedStringArray(["events"]))
 	var s := RunState.start(c.chapter, 3, c.items, c.enemies, c.sets)
 	t.not_null(s, "开局")
@@ -652,38 +652,63 @@ static func run_resource_switch(t: TestCase) -> void:
 		s.dispose()
 		return
 	n.content["search_curve"] = [0.0]
+	n.content["search_max"] = 200     # 12 轮各搜 3 次也搜不满（节点内容覆盖规则上限）
 	var bags := ItemAffixes.search_bags()
 	var kinds := ResourceNodes.kinds_of(n)
 	s.events.set_pending(n, s.events.def_by_id(&"search_default"), &"search")
 	var picks: Array[String] = []
 	var hits := 0
+	var total := 0
 	var forced := false
+	var rounds := 0
+	var round_new: Array[StringName] = []     # 这一轮新翻出的（按「搜了一次」的信号收，不读累计的 found）
+	var round_searches := [0]
+	var heard := {}
+	var rows: Array[String] = []
 	for round_i in 12:
 		var ev := s.events.pending_event()
 		if ev == null or not String(ev.id).contains(NodeEvents.RESOURCE_SUFFIX):
+			t.check(false, "第 %d 回没回到资源点的选类事件（%s）" % [round_i + 1, String(ev.id) if ev != null else "空"])
 			break
+		round_new.clear()
+		round_searches[0] = 0
 		var want := round_i % kinds.size()
 		t.check(s.events.choose(want), "第 %d 回选 %s" % [round_i + 1, kinds[want]])
 		var session := s.events.current_search
 		if session == null:
+			t.check(false, "第 %d 回选完没有搜索会话" % [round_i + 1])
 			break
+		if not heard.has(session.get_instance_id()):
+			heard[session.get_instance_id()] = true
+			session.searched.connect(func(got: Array[StringName], _met: Dictionary) -> void:
+				round_new.append_array(got)
+				round_searches[0] += 1)
 		picks.append(String(n.content.get(ResourceNodes.PICK, "")))
-		t.check(not session.only_tags.is_empty(), "第 %d 回按材料类抽" % [round_i + 1])
+		t.eq(picks.back(), String(kinds[want]), "第 %d 回这个点记的是选的那一类" % [round_i + 1])
 		if not forced:
 			t.check(session.extra_ids.is_empty(), "资源点的会话不带名单")
 			session.extra_ids = bags     # 第二道闸：硬塞名单也不放行
-			session.extra_searches = 40
 			forced = true
-		for id in session.found:
-			hits += 1 if bags.has(StringName(id)) else 0
-		if not s.events.pause_search():
-			break
-	t.check(picks.size() >= 4, "真实换了几回（%s）" % [picks])
-	t.check(picks.has(String(kinds[0])) and picks.has(String(kinds[1])), "两种都选过")
-	var total := 0
-	if s.events.current_search != null:
-		for id in s.events.current_search.found:
+		for k in 3:
+			if session.can_search():
+				session.search()
+		var want_tags: Array = s.events.search_kind_of(n).get("tags", [])
+		t.check(not want_tags.is_empty(), "第 %d 回这一类配了标签（%s）" % [round_i + 1, want_tags])
+		t.eq(session.only_tags, want_tags, "第 %d 回会话按这一类的标签抽" % [round_i + 1])
+		t.check(round_searches[0] >= 3, "第 %d 回实际搜了 %d 次" % [round_i + 1, round_searches[0]])
+		t.check(not round_new.is_empty(), "第 %d 回有产出（%d 件）" % [round_i + 1, round_new.size()])
+		var in_kind := round_new.filter(func(id: StringName) -> bool: return SearchSession.in_kind(c.items.get_def(id), want_tags))
+		t.check(not in_kind.is_empty(), "第 %d 回有这一类的东西（%d / %d 件）" % [round_i + 1, in_kind.size(), round_new.size()])
+		for id in round_new:
 			total += 1
 			hits += 1 if bags.has(StringName(id)) else 0
-	t.eq(hits, 0, "整个过程两只包 0 次（共翻出 %d 件）" % total)
+		rows.append("%d:%s 搜%d 出%d 同类%d" % [round_i + 1, kinds[want], round_searches[0], round_new.size(), in_kind.size()])
+		rounds += 1
+		if not s.events.pause_search():
+			t.check(false, "第 %d 回暂停不了" % [round_i + 1])
+			break
+	t.eq(rounds, 12, "实际跑满 12 轮")
+	t.check(picks.has(String(kinds[0])) and picks.has(String(kinds[1])), "两种都选过")
+	t.eq(hits, 0, "整个过程两只包 0 次（共新翻出 %d 件）" % total)
+	print("[p04] 资源点换类：", " | ".join(rows))
 	s.dispose()

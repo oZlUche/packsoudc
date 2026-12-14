@@ -496,3 +496,79 @@ static func run_double_call_and_totals(t: TestCase) -> void:
 	var us := _one_call([_uses(2)], func(_c, _u): pass)
 	t.eq(us["call"].get("opportunity", {}), {}, "次数类没有机会增长")
 	t.eq(us["call"].get("paid_state", {}), {"uses": 1}, "次数类扣费：用掉 1 次")
+
+
+## 法杖（竖三格，放在 (2,0)）+ 左边装载槽的火晶石；with_driver：驱动放在法杖右侧 (3,0)，左边紧挨的是法杖
+static func _staff_row(with_driver: bool, crystal: bool = true) -> Dictionary:
+	var db := ItemDatabase.new()
+	db.load_dir()
+	var g := GridInventory.new(Vector2i(5, 3), 1, false)
+	var staff := ItemInstance.create(db.get_def(&"magic_staff"))
+	g.place(staff, Vector2i(2, 0), 0)
+	var out := {"board": g, "staff": staff.uid, "crystal": 0, "driver": 0}
+	if crystal:
+		var cr := ItemInstance.create(db.get_def(&"fire_crystal"))
+		g.place(cr, Vector2i(0, 0), 0)
+		out["crystal"] = cr.uid
+		out["charges"] = cr.charges()
+	if with_driver:
+		var d := ItemInstance.create(_driver())
+		g.place(d, Vector2i(3, 0), 0)
+		out["driver"] = d.uid
+	return out
+
+
+static func run_loaded_supply(t: TestCase) -> void:
+	t.begin("P04-4 A7 弹药（Codex 8642eefc3）：装载的晶石按场供给 —— 被调用几次都只记一次 fed（耐久一场扣一次），装载表不变；装着晶石免耐力、木棍照付，和自主一样")
+	var solo := _staff_row(false)
+	var duo := _staff_row(true)
+	var inp := CompileInput.new()
+	inp.baseline = _baseline()
+	var spec_solo := BattleCompiler.compile(solo["board"], inp)
+	var inp2 := CompileInput.new()
+	inp2.baseline = _baseline()
+	var spec_duo := BattleCompiler.compile(duo["board"], inp2)
+	t.eq(spec_solo.fed_uids, [int(solo["crystal"])] as Array[int], "单放法杖：晶石记一次 fed")
+	t.eq(spec_duo.fed_uids, [int(duo["crystal"])] as Array[int], "配了驱动：还是只记一次 fed")
+	t.eq(spec_duo.item_of(duo["staff"]).loaded.size(), spec_solo.item_of(solo["staff"]).loaded.size(), "装载表一样（%d 颗）" % spec_solo.item_of(solo["staff"]).loaded.size())
+	t.check(spec_duo.item_of(duo["staff"]).stopped, "法杖被调用、停掉自主")
+	t.eq(spec_duo.item_of(duo["driver"]).calls, int(duo["staff"]), "驱动调用的是法杖")
+	var ctx := _ctx(duo["board"])
+	_put(ctx, BattleStats.RES_STAMINA, 20.0)
+	_run(ctx, 3.05)
+	var f := _fires(ctx)
+	t.eq(_count(f, duo["driver"], "auto"), 3, "驱动 3 下")
+	t.eq(_count(f, duo["staff"], "call"), 3, "法杖被调用出手 3 下")
+	var fire_hits := 0
+	for e in ctx.log:
+		if e.name == BattleEvent.DAMAGE and e.side == 1 and e.get_int(&"uid") == int(duo["staff"]) and String(e.payload.get("type", "")) == "fire":
+			fire_hits += 1
+	t.eq(fire_hits, 3, "3 下都读到晶石（火焰）")
+	t.eq(_cur(ctx), 20, "装着晶石：被调用也不耗耐力（247 免耐力照旧）")
+	for c in ctx.calls:
+		t.eq(c.get("spent", {}), {}, "调用记录：实际扣费为空")
+	t.eq(spec_duo.fed_uids.size(), 1, "打完 fed 还是 1 个：耐久结算（WearModule 按 fed 每颗扣 1）一场只扣一次，和调了几次无关")
+	var crystal := (duo["board"] as GridInventory).get_item(duo["crystal"])
+	t.eq(crystal.charges(), int(duo["charges"]), "战斗本身不动晶石耐久（%d）" % int(duo["charges"]))
+	# 木棍（没装晶石）被调用照付耐力，和它自主时一样多（自主那下的实际扣费从内部日志读）
+	var stick_solo := _staff_row(false, false)
+	var sctx := _ctx(stick_solo["board"], 7, BattleTrace.new())
+	_put(sctx, BattleStats.RES_STAMINA, 20.0)
+	_run(sctx, 10.0)
+	var per_auto := -1
+	for row in sctx.trace.entries:
+		var d: Dictionary = row["data"]
+		if String(row["kind"]) == BattleTrace.RULE_FIRE and int(d.get("uid", 0)) == int(stick_solo["staff"]) and d.has("spent"):
+			per_auto = StatMath.to_int(int((d["spent"] as Dictionary).get("stamina", 0)))
+			break
+	var stick := _staff_row(true, false)
+	var cctx := _ctx(stick["board"])
+	_put(cctx, BattleStats.RES_STAMINA, 20.0)
+	_run(cctx, 1.05)
+	var call0: Dictionary = cctx.calls[0] if not cctx.calls.is_empty() else {}
+	t.check(bool(call0.get("ok", false)), "木棍被调用成功（%s）" % [call0])
+	var per_call := StatMath.to_int(int((call0.get("spent", {}) as Dictionary).get("stamina", 0)))
+	t.check(per_call > 0, "木棍被调用付了耐力（%d）" % per_call)
+	t.eq(per_call, per_auto, "和木棍自主出手付的一样多（%d）" % per_auto)
+	t.eq(_cur(cctx), 20 - per_call, "余额 = 20 − 一次的耐力，没多扣")
+	print("[p04-call] 装载：fed %s；木棍一次调用付 %d 耐力，自主一次 %d" % [spec_duo.fed_uids, per_call, per_auto])

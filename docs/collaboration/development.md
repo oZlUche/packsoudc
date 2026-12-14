@@ -427,3 +427,56 @@ complex_not_bool exit=1 script_errors=0 named=yes asset_written=no | ✗ balance
 **说明**　反击小盾（riposte_buckler）的效果是「被格挡后加 damage_dealt 轴」，本身不造成伤害，所以它不会出现「反击」事实，只有「格挡」事实。如果它带来的增伤要算作「反击贡献」，需要另定口径（增伤难以按件归属）。现在的默认做法是不算。
 
 **下一步**　A10 里的「试试留空」演示和获取线索，以及词条、孤王、守护的说明文字。
+
+### 2026-12-14 · 复验 8642eefc3 返修（导入漏检、脚本可靠性、A7 边界、弹药、A8 跳过与旧回放）· 未提测
+
+**1 · 词条规则表三种漏检（A2、A12）**
+- `candidates.pct` 缺 `percent` 时报错；`flat`、`edge`、`room` 缺 `values` 时报错；不认识的候选 id（如 `flatt`）报错。运行时只认 flat、pct、edge、room 四种（`ContentImporter.AFFIX_CANDIDATES`）。
+- 合法的情况照常通过：空候选池，以及只给一种主属性（按主属性筛选，格挡盾抽不到只写了伤害值的定值条）。单元测试和真实导入都有覆盖。
+
+**2 · 导入逐例脚本（[tools/p04_affix_import_cases.sh](../../tools/p04_affix_import_cases.sh)）**
+- 合法导入（good_1、good_2、good_3，以及两个合法变体）只要退出码非零、出现脚本错误、没有「导入成功」或产物有差异，整个脚本就非零退出。
+- 负例改为检查全部产物：导入后 `data/` 下除 authoring 以外没有任何文件被新写或改动（`find -newer` 标记），同时检查哨兵文件没有被重建。
+- 实测结果：
+```
+good_1 exit=0 script_errors=0 success_line=yes diff_lines=0
+good_2 exit=0 script_errors=0 success_line=yes diff_lines=0
+（原 12 个负例全部 exit=1 script_errors=0 named=yes sentinel_rewritten=no products_touched=0）
+pct_no_percent exit=1 … products_touched=0 | candidates.pct.percent：比例条要写正整数百分点（现在缺）
+flat_no_values exit=1 … products_touched=0 | candidates.flat.values：要写「主属性 → 非负整数」的表（现在缺）
+edge_no_values exit=1 … products_touched=0 | candidates.edge.values：…（现在缺）
+room_no_values exit=1 … products_touched=0 | candidates.room.values：…（现在缺）
+unknown_candidate exit=1 … products_touched=0 | candidates.flatt：不是认得的候选（只有 flat, pct, edge, room）
+good_empty_pool exit=0 script_errors=0 success_line=yes
+good_one_stat exit=0 script_errors=0 success_line=yes
+good_3 exit=0 script_errors=0 success_line=yes diff_lines=0
+RESULT PASS
+```
+  两个合法变体的 diff_lines=1 是被改动的规则表本身（输入文件），跑完已恢复。
+
+**3 · `run_resource_switch`**
+- 每轮按 `searched` 信号收集这一轮新翻出的东西，不再读累计的 `found`。每轮另外实际搜 3 次。
+- 每轮的断言：会话标签等于这一类配置的标签；实际搜索次数 ≥ 3；有产出；产出里有这一类的东西。最后断言实际跑完 12 轮。
+- 实测（三类轮换）：`1:mine 搜3 出6 同类5 | 2:grove 搜4 出8 同类8 | 3:remains 搜4 出8 同类5 | … | 12:remains 搜4 出8 同类6`，两只包 0 次。第 2 轮起是 4 次，因为选类本身会先搜一次。
+
+**4 · A7 边界**
+- 同一下带两个 `CallItem` 只调用一次，第二个记为 `already_called`。3 秒里左边只出手 3 下，不是 6 下。
+- 同种资源几笔合计付不起就拒绝（`RuleEngine.unpaid`）。修复前，两笔各 6、余额 10 时，每一笔单看都够，第二笔扣到 0 就停，实际只付了 10（越权消耗）。现在拒绝，耐力 10 一分不扣，效果不放；余额 12 时扣 12。自主出手走同一个判定，也一样拒绝。只有一笔消耗的情况行为不变。
+- 调用记录把充能机会和实际扣费分开：`opportunity` 是攒了多少机会，`paid_state` 是真扣掉的次数或充能，`spent` 是真扣掉的资源。实测：拒绝时 opportunity {charges: 1}、paid_state {}；成功时 opportunity {charges: 1}、paid_state {charges: −3}；次数类 opportunity {}、paid_state {uses: 1}。
+
+**5 · 弹药（按答复）**　逐发弹药池标为「不适用」，不计通过。补测装载与按场供给：
+- 法杖加火晶石，配不配驱动，`fed_uids` 都是一颗晶石，装载表相同。
+- 被调用 3 下，三下都读到晶石（火焰），装着晶石不耗耐力（247），调用记录的实际扣费为空。打完 `fed_uids` 仍是 1 个，耐久结算按 fed 每颗扣 1，所以一场只扣一次；战斗本身不动晶石耐久。
+- 没装晶石的木棍：被调用一次付 6 点耐力，和它自主出手一次付的一样（自主那次从内部日志读出），余额正好少 6。
+
+**6 · A8 跳过与旧回放**
+- 正常播放（8 倍速逐帧放完）和跳过：战记逐行相同，战报相同，战后事实相同，并且等于从记录算出的那一份。
+- 旧回放：从新记录里删掉 kind、root、parent、short、block_uid、counter，写成回放文件后再读回。事件一条不少。旧回放的战记等于新战记去掉「耐力不够」那几行。事实降级为只报格挡，不点名。回放画面能放能跳，出一行「【格挡】实际挡下 9 点伤害」。
+
+**命令**
+- `bash tools/test.sh --related test_p0 search node_events loot chest safe shop faith blessings altar earth compiler bag_effects layering save content game_flow run_state chapter import test_buff_editor test_author_090 editor authoring bare_text resource effect replay brute skill battle narrat english log damage meter staff crystal`：退出码 0，166 个套件 24,541 项通过，跳过 0，未覆盖 0，0 SCRIPT ERROR，0 非预期 ERROR。
+- 其中 P04 各套件：flow 301、rules 182、baseline 127、build 63、call 152、facts 77。这些都包含在上面的统计里，不另加。
+- 静态警告 0。
+- `bash tools/p04_affix_import_cases.sh`：RESULT PASS，退出码 0。
+
+**下一步**　「试试留空」演示与获取线索（A10 的前半），以及词条、孤王、守护的说明文字。
