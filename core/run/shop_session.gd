@@ -336,18 +336,15 @@ func cancel_table() -> void:
 		var inst := v as ItemInstance
 		if _owned.has(inst.uid):
 			continue
-		board.remove(inst.uid)
-		if home_board == null or not home_board.try_add(inst, true):
-			if home_ground != null:
-				home_ground.admit(inst)
+		if board.remove(inst.uid) == null:
+			continue
+		_to_player(inst)
 	for uid in _owned:
 		if board.has_item(uid):
 			continue
-		var holder := _home_of(uid)
-		var inst := holder.get_item(uid) if holder != null else null
+		var inst := take_back(uid)     # QA-Shop-Bag：装着东西的包先倒空；摘不下就不动（不许两边都有）
 		if inst == null:
 			continue
-		holder.remove(uid)
 		var at: Array = _owned[uid]
 		if not board.place(inst, at[0], int(at[1])):
 			board.try_add(inst)
@@ -356,6 +353,40 @@ func cancel_table() -> void:
 	his_coins = 0
 	returning = false
 	sync()
+
+
+## QA-Shop-Bag：把你拿着没付的 [param uid] 从你这边（棋盘、地上）摘下来交回。是装着东西的包（或有东西跨在它上面）：
+## 里面的和跨着的先倒回你这边（棋盘别处放得下就放，放不下到地上），再摘包。摘不下返回 null，什么都不动；
+## 不在你这边（已经在他棋盘上、或找不到）也返回 null
+func take_back(uid: int) -> ItemInstance:
+	var holder := _home_of(uid)
+	if holder == null or holder == board:
+		return null
+	var inst := holder.get_item(uid)
+	if inst == null:
+		return null
+	if holder is GridInventory and (holder as GridInventory).acts_as_bag(inst.def):
+		var g := holder as GridInventory
+		if not g.contents_of(uid).is_empty() or not g.straddlers_of(uid).is_empty():
+			var d := g.detach_bag(uid)
+			if d.is_empty():
+				return null
+			var spill: Array = (d["contents"] as Array).duplicate()
+			for st in d["straddlers"]:
+				spill.append(st["inst"])
+			for x in spill:
+				_to_player(x as ItemInstance)
+			return inst
+	return holder.remove(uid)
+
+
+## 你的一件回你这边：棋盘放得下就放，放不下到地上
+func _to_player(inst: ItemInstance) -> void:
+	if inst == null:
+		return
+	if home_board == null or not home_board.try_add(inst, true):
+		if home_ground != null:
+			home_ground.admit(inst)
 
 
 func leave() -> void:
