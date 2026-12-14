@@ -1,0 +1,9 @@
+recipe	warehouse_before	dust_used	output	source_matches	battle_node	on_board	wins	left	reloaded_same_def
+smith_shortsword	0	108	shortsword	1	4	true	0	0	2
+smith_cleaver	0	48	cleaver	1	4	true	0	0	1
+smith_leather_armor	0	72	leather_armor	1	4	true	1	0	1
+smith_longsword	0	84	longsword	1	4	true	0	0	1
+smith_magic_staff	0	20	magic_staff	1	4	true	0	0	1
+smith_round_shield	0	48	round_shield	1	4	true	2	0	1
+smith_shortbow	0	65	shortbow	1	4	true	0	0	1
+smith_warhammer	0	63	warhammer	1	4	true	0	0	1
