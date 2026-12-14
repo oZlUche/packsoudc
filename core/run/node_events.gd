@@ -1163,7 +1163,9 @@ func _open_search(node: MapNode, auto: bool = false) -> void:
 		return
 	var session := current_search
 	if session == null or session.node != node:
-		session = SearchSession.new(node, rules.search, items, _rng_for(node, "search"), _depth_of(node))
+		var search_rng := _rng_for(node, "search")
+		SearchSession.resume_rng(node, SearchSession.RNG_KEY, search_rng)     # P04-5 返修（A3）：接着这个点上次抽到的地方
+		session = SearchSession.new(node, rules.search, items, search_rng, _depth_of(node))
 		session.extra_searches = hooks.run_context().extra_searches
 		session.search_floor = SearchSession.floor_for(node, rules.search, difficulty_def)     # 127
 		session.produce = node.produce     # 267 B
@@ -1172,8 +1174,11 @@ func _open_search(node: MapNode, auto: bool = false) -> void:
 		var wr: WeakRef = weakref(session)
 		var sr := rules.search
 		var bless_rng := _rng_for(node, "bless_search")
+		SearchSession.resume_rng(node, BLESS_RNG_KEY, bless_rng)
 		session.substitute = func(ids: Array[StringName]) -> Array[StringName]:
-			return hooks.bless_substitute(ids, sr.bless_chance, sr.bless_chance_active, bless_rng)     # 095
+			var out := hooks.bless_substitute(ids, sr.bless_chance, sr.bless_chance_active, bless_rng)     # 095
+			SearchSession.keep_rng(node, BLESS_RNG_KEY, bless_rng)
+			return out
 		session.encounter_builder = func() -> Dictionary:
 			# 083：节点内容里写死的遭遇（教程点）优先；没有才按池现造
 			var fixed = node.content.get("encounter", null)
@@ -1586,6 +1591,10 @@ func _visited(node: MapNode) -> void:
 ## 这个点的深度 0～1（[method EnemyPlacer.depths_of]）；不在图上算 0
 func _depth_of(node: MapNode) -> float:
 	return float(_depths.get(node.id, 0.0))
+
+
+## P04-5 返修（A3）：搜索时神赐替换那一条随机数的状态，同 [constant SearchSession.RNG_KEY]
+const BLESS_RNG_KEY := "bless_rng"
 
 
 func _rng_for(node: MapNode, tag: String) -> RandomNumberGenerator:

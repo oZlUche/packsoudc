@@ -34,6 +34,25 @@ var haul_box: GridInventory = null
 const KIND_SEARCH := &"search"
 const KIND_CHEST := &"chest"
 const KIND_DIG := &"dig"
+## P04-5 返修（A3）：这个点搜索随机数走到哪了，记进节点内容（跟着图存，字符串存 64 位状态，JSON 不丢精度）。
+## 中途存档读回、关屏再开时会话重建，接着这个状态往下抽，不从头再来（以前读档后第二次搜用的是第一次的随机数）
+const RNG_KEY := "search_rng"
+
+
+## 节点里记着的随机数状态接到 [param p_rng] 上；没记过（第一次进、旧档）不动。返回接上了没有
+static func resume_rng(node_: MapNode, key: String, p_rng: RandomNumberGenerator) -> bool:
+	if node_ == null or p_rng == null or not node_.content.has(key):
+		return false
+	var raw := String(node_.content[key])
+	if not raw.is_valid_int():
+		return false
+	p_rng.state = raw.to_int()
+	return true
+
+
+static func keep_rng(node_: MapNode, key: String, p_rng: RandomNumberGenerator) -> void:
+	if node_ != null and p_rng != null:
+		node_.content[key] = str(p_rng.state)
 var kind: StringName = KIND_SEARCH
 ## P04：最近一次 [method search] 新放进收获箱的实例（遭遇了就是空的）
 var last_new: Array[ItemInstance] = []
@@ -154,6 +173,7 @@ func search() -> Dictionary:
 	searches_done += 1
 	if node != null and not detached:
 		node.content["searches"] = searches_done
+		keep_rng(node, RNG_KEY, rng)
 	encounter = met
 	searched.emit(got, met)
 	if not met.is_empty():
