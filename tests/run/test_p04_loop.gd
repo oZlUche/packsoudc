@@ -58,8 +58,9 @@ static func find_route(c: TestSupport.Content, kit: LoadoutDef, from_seed: int =
 
 
 ## 开一局，按路线走到搜索点、搜到盾、把战利品收下。返回 {flow, run, shield}；不成返回空表
-static func _start_with_shield(t: TestCase, c: TestSupport.Content, kit: LoadoutDef, route: Dictionary, keep := false) -> Dictionary:
-	var f := Support.flow(c, PREFIX, 10000.0, null, keep)
+## [param hp] ≤ 0 = 不改玩家基线（正式数值）
+static func _start_with_shield(t: TestCase, c: TestSupport.Content, kit: LoadoutDef, route: Dictionary, keep := false, hp := 10000.0) -> Dictionary:
+	var f := Support.flow(c, PREFIX, hp, null, keep)
 	f.event_defs = c.events
 	var run := f.begin(c.chapter, kit, int(route["seed"]))
 	if run == null:
