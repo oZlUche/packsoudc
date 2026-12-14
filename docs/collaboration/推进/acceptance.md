@@ -2,6 +2,10 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## 2026-12-14 · P05-3 紫档带出机制
+
+[#1354](https://github.com/oZlUche/packsoudc/pull/1354) 的 `4db94d94d` 通过[同件带出代表路线](../../reports/testing/2026-12-14-p05-purple-extraction.md)。[QA-Purple-Coverage](../qa/未解决区/QA-Purple-Coverage.md) 仅影响撤单与逐笔制作证据。按 [#1353](https://github.com/oZlUche/packsoudc/pull/1353) 继续魔导杖与秘银附魔长剑，两张均无需等签字。三张合批提测，整档未放行，金档仍关。
+
 ## 2026-12-14 · 蓝档通过开发交接，P06-0 通过只读原型验收
 
 依据[独立检验 #1349](../../reports/testing/2026-12-14-qa-use-preview.md)和主线既有核心实测。本轮核验报告、原始退出记录、差异与 PR 评论，未重复运行游戏。以下结论更新此前待核项。
