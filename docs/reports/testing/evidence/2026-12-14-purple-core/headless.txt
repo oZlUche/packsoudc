@@ -1,0 +1,32 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/test_p05_purple、/test_p05_blue、/test_p05_craft」的套件：6 个
+WARNING: MetaState.absorb: r1 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:397)
+         [1] run_absorb (res://tests/run/test_p05_blue.gd:114)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaState.absorb: p2 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:397)
+         [1] run_absorb (res://tests/run/test_p05_purple.gd:266)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  19541.4 ms  94 项  res://tests/run/test_p05_purple.gd
+  2764.0 ms  100 项  res://tests/run/test_p05_blue.gd
+  2320.4 ms  119 项  res://tests/run/test_p05_blue_gem.gd
+  2128.9 ms  354 项  res://tests/run/test_p05_craft.gd
+  1387.6 ms  12 项  res://tests/ui/test_p05_blue_ui.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  693 项断言，6 个套件，耗时 31077 ms
+======================================================
+WARNING: 10317 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5045 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
