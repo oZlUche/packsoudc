@@ -1,0 +1,44 @@
+lang	size	kind	route	i	ok	ms	start	end	reason	detail
+zh	medium	scene		0	1	0.0				棋盘 42 格，包 ["war_pack", "war_pack", "war_pack", "hunting_bag"] 共 42 格，占用 42 格（100%），东西 16 件；拖的是 barbarian_scimitar（4 格）
+zh	medium	hover		16	1	0.0				悬停 16 件，悬浮窗当场出来、说的是这一件 16 次，3 帧后还开着 13 次，战斗模拟 0 场
+zh	medium	drag		1	1	70.3				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 61.5 最慢 70.3 ms
+zh	medium	drag		2	1	68.8				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 58.8 最慢 68.8 ms
+zh	medium	drag		3	1	71.7				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 65.2 最慢 71.7 ms
+zh	medium	drag		4	1	71.2				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 62.5 最慢 71.2 ms
+zh	medium	drag		5	1	65.8				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 60.0 最慢 65.8 ms
+zh	medium	drag		6	1	68.3				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 63.1 最慢 68.3 ms
+zh	medium	drag		7	1	68.2				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 61.3 最慢 68.2 ms
+zh	medium	drag		8	1	66.4				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 60.7 最慢 66.4 ms
+zh	medium	drag		9	1	67.6				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 59.5 最慢 67.6 ms
+zh	medium	drag		10	1	65.8				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 58.1 最慢 65.8 ms
+zh	medium	frames		430	1	61.0				大背包：拖动前空转 60 帧 中位 55.6 最慢 63.7；拖动中 430 帧 中位 61.0 最慢 71.7；拖动后空转 60 帧 中位 61.8 最慢 67.6（ms，软件渲染）；拖动时战斗模拟 0 场
+zh	medium	sample	quick	1	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	regular	1	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	quick	2	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	regular	2	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	quick	3	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	regular	3	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	quick	4	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	regular	4	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	quick	5	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	regular	5	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	quick	6	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	regular	6	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	quick	7	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	regular	7	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	quick	8	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	regular	8	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	quick	9	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	regular	9	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	quick	10	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	regular	10	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	quick	11	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	regular	11	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	quick	12	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	regular	12	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	quick	13	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	regular	13	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	quick	14	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	sample	regular	14	0	-1.0	RESULT/result_screen a=1.00		等 META 超时（淡入中）	
+zh	medium	summary	quick	0	0	-1.0			有效样本 0 < 10	快速重开：有效 0 / 试 14；中位 -1 ms，最慢 -1 ms，最快 -1 ms；规划目标中位 ≤ 20 秒：样本不足不判；淡入转场 开
+zh	medium	summary	regular	0	0	-1.0			有效样本 0 < 10	常规准备：有效 0 / 试 14；中位 -1 ms，最慢 -1 ms，最快 -1 ms；规划目标中位 ≤ 90 秒：样本不足不判；淡入转场 开
