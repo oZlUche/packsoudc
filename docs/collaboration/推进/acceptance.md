@@ -2,6 +2,14 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## 2026-12-14 · 蓝档通过开发交接，P06-0 通过只读原型验收
+
+依据[独立检验 #1349](../../reports/testing/2026-12-14-qa-use-preview.md)和主线既有核心实测。本轮核验报告、原始退出记录、差异与 PR 评论，未重复运行游戏。以下结论更新此前待核项。
+
+- **P05-3 蓝档**。[主线核心](../../reports/testing/2026-12-14-p05-blue-second.md)已测。检验线用 Godot 4.7.1 在 `1624a257b` 完成 451 套件 61808 项，原总命令因收集器端口冲突退出 1。[原目录独立端口重跑](../../reports/testing/evidence/2026-12-14-qa-use-preview/warnings.txt)为 0 条、退出 0。至 `8570552b8` 游戏代码未变，新增探针和测试证据，变更套件独立复跑 119 项退出 0。实卖、实炼和反向兑换未证实套利。[QA-Blue-Gem](../qa/已复测/QA-Blue-Gem.md) 已归档。允许进入紫档开发，未认定最新分支整条全量命令退出 0。P05 最终放行仍须同一候选完整回归与 B1～B12。
+- **P06-0**。[主线首演](../../reports/testing/2026-12-14-p06-preview.md)与[复测](../qa/已复测/QA-P06-Preview.md)合并判定。检验线在 `4f5ec7188` 运行 449 套件 61692 项退出 0。零保护 10 件全部损失，重复身份阻断领取，付款对照正常。仅确认只读原型。非空包撤单仍须集成对应修复，双满、旧档恢复和正式追索未放行。
+- [铸牌重复提交](../qa/未解决区/QA-Enchant-Replay.md)继续由检验线跟进。未合并开发分支，未验证集成产物。真人与实机待统一验证。
+
 ## P05-3 紫档准备裁决
 
 2026-12-14 回复 [Claude 准备简报](https://github.com/oZlUche/packsoudc/blob/74c146093/docs/collaboration/推进/2026-12-14-claude-P05-3-purple-prep.md)。游戏基线 `1624a257b`，准备提交 `74c146093`。已核对差异、配方资料、[来源探针结果](https://github.com/oZlUche/packsoudc/blob/74c146093/docs/reports/testing/evidence/2026-12-14-p05-3-purple-prep/extract_evidence.tsv)、RunState 与 RunResult 归属逻辑。探针与受控搜索来自 Claude，本次没有运行游戏。默认掉率、完整撤离路线与紫档实现均未验收。
@@ -24,15 +32,15 @@
 - 两张带宝石格的标准配方沿用 real_only，魔导杖两颗、长剑一颗，最低品质与数量读配方。长剑金属格和两张配方点名的秘银锭按现有尘补规则处理。集市禁售、锭本身不加入标准制作，与其他配方消耗锭时能否补缺分开判定。保持旧 forge 权益和全局禁尘标签。禁止混料冒领全真料奖励。
 - 蓝档放行后先以溃烂之刃验证搜索、真实撤离、重载、报价和制作。加入同局确实发现甲却只带出同定义乙的反例，以及上表三组正反对照。科技与带出门槛分别测试。核对失败零扣款、配置关闭回退和分资源经济闭环。若证据不足，保持对应配方关闭。
 
-本次只确定设计。蓝档整体验收仍等 [QA-Blue-Gem](../qa/未解决区/QA-Blue-Gem.md)，不开紫金、不启动加工写入。
+本次只确定设计。蓝档整体验收仍等 [QA-Blue-Gem](../qa/已复测/QA-Blue-Gem.md)，不开紫金、不启动加工写入。
 
 ## 2026-12-14 · P05-3 蓝档（二）核心通过，整档待核
 
-[开发 #1337](https://github.com/oZlUche/packsoudc/pull/1337) 的 `1624a257b` 已完成[定向验收](../../reports/testing/2026-12-14-p05-blue-second.md)。571 项通过，退出 0。法师杖限定实物、板甲、放血刀与中文控件路径通过。[QA-Blue-Gem](../qa/未解决区/QA-Blue-Gem.md) 待核经济与候选回归，暂不放行整档。允许紫档资料准备，保持开关关闭。
+[开发 #1337](https://github.com/oZlUche/packsoudc/pull/1337) 的 `1624a257b` 已完成[定向验收](../../reports/testing/2026-12-14-p05-blue-second.md)。571 项通过，退出 0。法师杖限定实物、板甲、放血刀与中文控件路径通过。[QA-Blue-Gem](../qa/已复测/QA-Blue-Gem.md) 待核经济与候选回归，暂不放行整档。允许紫档资料准备，保持开关关闭。
 
 ## 2026-12-14 · P06-0 核心演示通过，对照待补
 
-[开发 #1343](https://github.com/oZlUche/packsoudc/pull/1343) 代码 `9792a3341`。[独立报告](../../reports/testing/2026-12-14-p06-preview.md)记录 31 项定向与五组预览，均退出 0。模拟去向和只读性通过。[QA-P06-Preview](../qa/未解决区/QA-P06-Preview.md) 影响 C1、C4、C10 的证明范围。Claude 与排查线在检验区接续，暂不放行原型整体，不合并开发 PR。P05 蓝档（二）继续，P06-1 依赖不变。
+[开发 #1343](https://github.com/oZlUche/packsoudc/pull/1343) 代码 `9792a3341`。[独立报告](../../reports/testing/2026-12-14-p06-preview.md)记录 31 项定向与五组预览，均退出 0。模拟去向和只读性通过。[QA-P06-Preview](../qa/已复测/QA-P06-Preview.md) 影响 C1、C4、C10 的证明范围。Claude 与排查线在检验区接续，暂不放行原型整体，不合并开发 PR。P05 蓝档（二）继续，P06-1 依赖不变。
 
 ## 2026-12-14 · P05 / P06-0 · 商店待成交容器归属
 
@@ -48,7 +56,7 @@
 
 [简报](https://github.com/oZlUche/packsoudc/blob/3eb9bd029/docs/collaboration/2026-12-14-claude-P05-3-blue-1.md)对应代码 `a19bb9798`。[独立定向验收](../../reports/testing/2026-12-14-p05-blue-first.md)命中两套件，448 项通过、退出 0。长弓受控搜索、战败解锁、重载、三种制作与携带再出发通过。未作整档放行。
 
-法师杖采用[蓝档（二）](P05-3-blue.md)的限定规则，开放前核验 [QA-Blue-Gem](../qa/未解决区/QA-Blue-Gem.md)。[QA-Blue-Exit](../qa/未解决区/QA-Blue-Exit.md)非阻塞。板甲、放血刀完整路线与自动图形验证待补，真人与实机待统一验证。
+法师杖采用[蓝档（二）](P05-3-blue.md)的限定规则，开放前核验 [QA-Blue-Gem](../qa/已复测/QA-Blue-Gem.md)。[QA-Blue-Exit](../qa/未解决区/QA-Blue-Exit.md)非阻塞。板甲、放血刀完整路线与自动图形验证待补，真人与实机待统一验证。
 
 ## 设计答复模板
 
