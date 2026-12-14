@@ -1,0 +1,80 @@
+extends RefCounted
+
+# A private preview palette for the standalone scene. Both drag ghosts and
+# InventoryView go through ItemPainter, so they share the very same textures.
+const ITEMS := [
+	"ration", "wild_berry", "poison_vial", "amethyst_geode",
+	"brass_compass", "gilded_ring", "dried_herbs", "honey_jar",
+	"rope_coil", "poxiao_token", "ale", "dried_fruit",
+	"silk_scroll", "smoked_fish", "fruit_wine", "wooden_idol"
+]
+const CLOTH := {
+	"war_pack": ["b4b28b", "635331"], "bag_leather": ["e5cc9d", "864827"],
+	"bag_small": ["eddbb6", "925932"], "herb_pouch": ["b3c598", "475734"],
+	"belt_potion": ["9eb8b3", "395454"], "sack": ["cfb58f", "745639"],
+	"treasure_satchel": ["8092ac", "38435f"], "fanny_pack": ["dab891", "723e2c"],
+	"studded_satchel": ["c58c77", "723c37"],
+}
+const DIR := "res://tools/field_kit/sprites/"
+var saved := {}
+
+func install(db: ItemDatabase) -> void:
+	for id in ITEMS:
+		for prefix in ["","@2x/"]:
+			var tex := load(DIR + prefix + id + ".png") as Texture2D
+			var px := 60 if prefix == "" else 160
+			if tex == null or Vector2i(tex.get_size()) != db.get_def(id).shape.size_rotated(0) * px:
+				push_error("Sprite dimensions do not match shape: " + id)
+				continue
+			_register(prefix + id, tex)
+	for id in CLOTH:
+		var img := _linen(db.get_def(id).shape.size_rotated(0), CLOTH[id])
+		img.generate_mipmaps()
+		var tex := ImageTexture.create_from_image(img)
+		for prefix in ["","@2x/"]:
+			_register(prefix + id, tex)
+
+func _register(name: String, tex: Texture2D) -> void:
+	var path := ItemPainter.ART_DIR + name + ".png"
+	saved[path] = ItemPainter._art.get(path)
+	ItemPainter._art[path] = tex
+
+func restore() -> void:
+	for path in saved:
+		if saved[path] == null:
+			ItemPainter._art.erase(path)
+		else:
+			ItemPainter._art[path] = saved[path]
+
+# All stitches and folds are measured in cell coordinates so the border never
+# stretches with bag dimensions. One pixel of the mask = 1/120 cell.
+func _linen(cells: Vector2i, palette: Array) -> Image:
+	var extent := cells * 120
+	var img := Image.create_empty(extent.x, extent.y, false, Image.FORMAT_RGBA8)
+	var cloth := Color(palette[0])
+	var edge := Color(palette[1])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 426
+	for y in extent.y:
+		for x in extent.x:
+			var u := mini(x, extent.x - x - 1)
+			var v := mini(y, extent.y - y - 1)
+			var d := float(mini(u, v))
+			if maxi(u,v) < 16:
+				d = 16.0 - Vector2(u-16, v-16).length()
+			if d < 1:
+				continue
+			var c := cloth
+			if d < 3 or (d >= 9 and d < 11):
+				c = edge.darkened(0.52)
+			elif d < 9:
+				c = edge.lightened(0.17 if d < 5 else 0.0)
+				if d >= 6 and d < 8 and (x if v < u else y) % 10 < 6:
+					c = Color("f5d399")
+			elif d < 16:
+				c = cloth.darkened(0.04 * (16 - d))
+			elif (x % 120 < 2 and y % 8 < 6) or (y % 120 < 2 and x % 8 < 6):
+				c = cloth.darkened(0.32)
+			var weave := rng.randf_range(-0.032, 0.032) + (0.023 if (x+y) % 3 == 0 else -0.01)
+			img.set_pixel(x, y, c * Color(1+weave, 1+weave, 1+weave))
+	return img
