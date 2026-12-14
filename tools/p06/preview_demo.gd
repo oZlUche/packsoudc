@@ -41,6 +41,21 @@ func run() -> void:
 		cast[names[k]] = {"uid": int(st[k]), "def": String(it.def.id)}
 	var seed_value := s.run_seed
 	s.dispose()
+	# QA-P06-Preview：零保护对照 —— 同一组物品停在交出前（不托付、不开匣、不设候选），逐件对照真实战败结算
+	var z := T._start()
+	var zst := T._stage(z, false) if z != null else {}
+	var zero := SettlePreview.preview(z, &"defeated") if not zst.is_empty() else {}
+	var zero_save := RunSave.to_text(z) if z != null else ""
+	var zero_real := {}
+	if z != null and not zst.is_empty():
+		var est := RunResult.estimate(z, false)
+		for uid in est.destinations:
+			zero_real[str(uid)] = est.destinations[uid]
+	if z != null:
+		z.dispose()
+	var zf := FileAccess.open(_out.path_join("zero_save.json"), FileAccess.WRITE)
+	zf.store_string(zero_save)
+	zf.close()
 	var s2 := T._start(T.SEED + 1)
 	var back := ItemInstance.from_dict(kept, s2.items)
 	s2.board.try_add(back, true)
@@ -48,10 +63,11 @@ func run() -> void:
 	var win2 := SettlePreview.preview(s2, &"extracted", sim2)
 	var lose2 := SettlePreview.preview(s2, &"defeated", sim2)
 	s2.dispose()
-	_shots = [["defeated", "战败 · 托付 + 匣 + 遗失行囊", lose], ["extracted", "成功撤离（同一组物品）", win], ["bare", "裸败（只有真托付）", bare],
+	_shots = [["defeated", "战败 · 托付 + 匣 + 遗失行囊", lose], ["extracted", "成功撤离（同一组物品）", win], ["entrust_only", "仅托付（不设匣、不给遗失名单）", bare], ["zero", "零保护（不托付、不开匣、不设候选）", zero],
 		["second_extracted", "丙取回后 · 撤离", win2], ["second_defeated", "丙取回后 · 再败", lose2]]
 	var sample := {"version": Engine.get_version_info().get("string", ""), "chapter": "free_mode", "seed": seed_value, "second_seed": T.SEED + 1,
-		"cast": cast, "sim": sim, "sim_second": sim2, "unchanged_after_preview": same, "previews": {}}
+		"cast": cast, "sim": sim, "sim_second": sim2, "unchanged_after_preview": same, "previews": {},
+		"zero_real_destinations": zero_real, "zero_save": "zero_save.json"}
 	for sh in _shots:
 		sample["previews"][sh[0]] = sh[2]
 	var f := FileAccess.open(_out.path_join("preview.json"), FileAccess.WRITE)
