@@ -1,0 +1,8 @@
+case	weight	weight_mult	count	broken	old_base_sale	new_base_sale	old_save_run_quote_on_new	old_save_base_sale_on_new
+broken	4	1	1	true	51	51	17	51
+broken_first	8	2.0	1	true	102	102	5	102
+gem_first	8	2.0	1	true	640	640	34	640
+refine_first	20	2.0	5	false	300	60	102	300
+refine_after	20	2.0	5	false	30	30	10	30
+refine_only	10	1	5	false	30	30	10	30
+refine_after2	40	4.0	5	false	30	30	10	30
