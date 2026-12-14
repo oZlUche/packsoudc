@@ -109,6 +109,10 @@ func _build(on_forge: Callable) -> void:
 	_notice.name = "CraftNotice"
 	_notice.visible = false
 	_notice.size_flags_vertical = Control.SIZE_SHRINK_END
+	_notice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_notice.clip_text = true     # P05-3c：说明再长也不把砧面撑宽（右边工钱、打造键不出屏）；放不下的收成省略号，悬停看全文
+	_notice.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_notice.mouse_filter = Control.MOUSE_FILTER_PASS
 	name_row.add_child(_notice)
 	var need_row := UiTheme.hbox(14)     # P05-3：「需要材料」右边是做法键
 	info.add_child(need_row)
@@ -272,6 +276,7 @@ func show_standard(listed: bool, mode: String = "", notice: String = "") -> void
 		(_mode_keys[m] as Button).set_pressed_no_signal(m == mode)
 	_notice.visible = listed and mode != "" and notice != ""
 	_notice.text = notice
+	_notice.tooltip_text = notice
 
 
 ## 测试看：标准制作的做法键、说明一行

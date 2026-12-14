@@ -56,6 +56,8 @@ var _open: StringName = &""
 var _dust: Dictionary = {}
 ## P05-3：打开的配方在标准制作清单里时选的做法（空 = 补缺，原来的「仅补缺料」，默认）
 var _mode := ""
+## U2 / U3：卷轴上正显示的那份标准制作报价的指纹（[method StandardCraft.quote_key]）；提交时交给 [method GameFlow.standard_craft] 比对
+var _quote := ""
 ## 354：钱牌下面的现有尘数（炼金开了才露）
 var _dust_have: PanelContainer = null
 var _dust_have_label: Label = null
@@ -397,15 +399,26 @@ func _show_standard(r: SmithRecipeDef) -> void:
 	for key in dust:
 		lines[key] = {"cost": Alchemy.line_cost(r, key, flow.items), "n": int(dust[key])}
 	var why := String(p["why"])
+	_quote = StandardCraft.quote_key(p)
 	if why != "" and _mode != StandardCraft.MODE_DUST:
 		used = Smithy.have(flow.meta, r)     # 做不了：素材格照实写仓库里有几件（看得出缺哪样）
 	_scroll.show_recipe(r, flow.items, used, why, mat_defs, lines, int(p["dust_cost"]))
-	_scroll.show_standard(true, _mode, why if why != "" else String(p["notice"]))
+	var note := String(p["notice"])
+	var held := StandardCraft.held_text(p.get("held", {}))
+	if held != "":
+		note = held if note == "" else "%s · %s" % [note, held]
+	_scroll.show_standard(true, _mode, why if why != "" else note)
+
+
+## 测试看：卷轴上这份报价的指纹
+func shown_quote() -> String:
+	return _quote
 
 
 ## P05-3：选做法（标准制作那一行的键；空 = 补缺）
 func pick_mode(mode: String) -> void:
-	_mode = mode if StandardCraft.MODES.has(mode) else ""
+	var r := SmithRecipeDef.find(flow.smith_recipes, _open) if _open != &"" else null
+	_mode = mode if StandardCraft.MODES.has(mode) and r != null and StandardCraft.listed(r, flow.items) else ""     # 清单外的没有做法，留补缺
 	_dust.clear()
 	rebuild()
 
@@ -477,9 +490,11 @@ func forge(id: StringName, picks: Dictionary = {}) -> String:
 	var r := SmithRecipeDef.find(flow.smith_recipes, id)
 	var def := flow.items.get_def(r.output) if r != null else null
 	var std := r != null and id == _open and _mode != "" and StandardCraft.listed(r, flow.items)
-	var why := flow.standard_craft(id, _mode) if std else flow.forge(id, _dust if id == _open else {}, picks)
+	var why := flow.standard_craft(id, _mode, _quote) if std else flow.forge(id, _dust if id == _open else {}, picks)
 	if why == "":
 		_dust.clear()
+	if std and why != "":
+		rebuild()     # U2 / U3：报价过期、存盘失败撤回后，卷轴照仓库现状重新报价
 	var name_ := Names.of(def) if def != null else String(id)
 	NoticeLayer.post(self, UiText.t("smithy.forged") % name_ if why == "" else UiText.t("smithy.cant") % [name_, why])
 	if why == "":

@@ -14,6 +14,14 @@ const MODE_REAL := "real"
 const MODE_MIXED := "mixed"
 const MODES: Array[String] = [MODE_DUST, MODE_REAL, MODE_MIXED]
 
+## P05-3c U2（Codex 答复）：自动配料不碰的东西 —— 锁住的、收藏的、危险确认类（独有、珍宝、信物、铸牌、封存、委托物、入场券）与手上委托要交的、
+## 旧品质（D3：原倍率不转移，不能不提示就吃掉）、带永久词条的；玩家手挑另说（后置）
+const HOLD_LOCKED := "locked"
+const HOLD_FAVORITE := "favorite"
+const HOLD_GUARDED := "guarded"
+const HOLD_LEGACY := "legacy"
+const HOLD_AFFIXED := "affixed"
+
 const GATE_NONE := "none"
 const GATE_DISCOVERED := "discovered"
 const GATE_EXTRACTED := "extracted"
@@ -78,7 +86,7 @@ static func why_closed(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatab
 ## 返回 {why, mode, dust（键 → 件数）, picks（键 → uid 数组）, funds, dust_cost, full_real, roll（会不会送初始词条）, notice（说明一行）}
 static func plan(meta: MetaState, recipe: SmithRecipeDef, mode: String, items: ItemDatabase, picks: Dictionary = {}) -> Dictionary:
 	var out := {"why": "", "mode": mode, "dust": {}, "picks": {}, "funds": recipe.funds if recipe != null else 0, "dust_cost": 0,
-		"full_real": false, "roll": false, "notice": ""}
+		"full_real": false, "roll": false, "notice": "", "held": {}}
 	var closed := why_closed(meta, recipe, items)
 	if closed != "":
 		out["why"] = closed
@@ -98,7 +106,9 @@ static func plan(meta: MetaState, recipe: SmithRecipeDef, mode: String, items: I
 			else:
 				dust[key] = Smithy.line_need(recipe, key)
 	else:
-		chosen = Smithy.fill_picks(meta, recipe, picks)
+		var auto := auto_picks(meta, recipe, picks)     # 玩家点名的照用，其余自动补（同样不碰 held 的）
+		chosen = auto["picks"]
+		out["held"] = auto["held"]
 		for key in Smithy.line_keys(recipe):
 			var short := Smithy.line_need(recipe, key) - (chosen.get(key, []) as Array).size()
 			if short <= 0:
@@ -136,6 +146,111 @@ static func plan(meta: MetaState, recipe: SmithRecipeDef, mode: String, items: I
 			out["roll"] = true
 			out["notice"] = UiText.t("craft.real_roll")
 	return out
+
+
+## U2：这一件自动配料碰不碰：空串 = 能用；否则是 HOLD_* 之一
+static func held_reason(meta: MetaState, inst: ItemInstance, hand_in: Dictionary = {}) -> String:
+	if inst == null or inst.def == null:
+		return HOLD_LOCKED
+	if inst.is_locked_by_player():
+		return HOLD_LOCKED
+	if meta != null and meta.is_favorite(inst.def.id):
+		return HOLD_FAVORITE
+	if Alchemy.guarded(meta, inst, null, hand_in):
+		return HOLD_GUARDED
+	if inst.legacy_quality():
+		return HOLD_LEGACY
+	if inst.state.has(ItemAffixes.KEY):
+		return HOLD_AFFIXED
+	return ""
+
+
+## U2：按价值最低自动配料（[param fixed] = 玩家点名的，照用、不重挑；[method Smithy.line_choices] 的顺序：价值、稀有度、uid 升序，同价稳定），跳过 [method held_reason] 不为空的。
+## 门槛高的格先挑（同 [method Smithy.fill_picks]）。返回 {picks（键 → uid 数组）, held（原因 → 合格却没用的件数）}
+static func auto_picks(meta: MetaState, recipe: SmithRecipeDef, fixed: Dictionary = {}) -> Dictionary:
+	var out := {}
+	var held := {}
+	var used := {}
+	for key in fixed:
+		for u in fixed[key]:
+			used[int(u)] = true
+	var hand_in := Alchemy.hand_in_uids(meta)
+	var order := Smithy.line_keys(recipe)
+	var slots := recipe.slots() if recipe != null else [] as Array[Dictionary]
+	order.sort_custom(func(a: String, b: String) -> bool:
+		var ma := int(slots[int(a.substr(5))]["min"]) if a.begins_with("slot:") else 99
+		var mb := int(slots[int(b.substr(5))]["min"]) if b.begins_with("slot:") else 99
+		return ma > mb if ma != mb else a < b)
+	var counted := {}
+	for key in order:
+		out[key] = (fixed.get(key, []) as Array).duplicate()
+		var need := Smithy.line_need(recipe, key)
+		for it in _choices(meta, recipe, key):
+			if used.has(it.uid):
+				continue
+			var why := held_reason(meta, it, hand_in)
+			if why != "":
+				if not counted.has(it.uid):
+					counted[it.uid] = true
+					held[why] = int(held.get(why, 0)) + 1
+				continue
+			if (out[key] as Array).size() < need:
+				(out[key] as Array).append(it.uid)
+				used[it.uid] = true
+	return {"picks": out, "held": held}
+
+
+## 这一行合格的（锁住的也列，好记进 held），按 [method Smithy.line_choices] 同一顺序
+static func _choices(meta: MetaState, recipe: SmithRecipeDef, key: String) -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	if meta == null or recipe == null:
+		return out
+	for inst in meta.warehouse.items():
+		var it := inst as ItemInstance
+		if it.is_locked_by_player():
+			if not key.begins_with("slot:") and String(it.def.id) == key:
+				out.append(it)
+			continue
+		if Smithy.line_fits(recipe, key, it):
+			out.append(it)
+	out.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool:
+		var va := ItemValue.of_instance(a)
+		var vb := ItemValue.of_instance(b)
+		if va != vb:
+			return va < vb
+		if a.def.rarity != b.def.rarity:
+			return a.def.rarity < b.def.rarity
+		return a.uid < b.uid)
+	return out
+
+
+## U2：报价说明后面跟的那一句「自动配料没用：锁住的 1 件、收藏的 2 件」；都没有给空串
+static func held_text(held: Dictionary) -> String:
+	var parts: Array[String] = []
+	for k in [HOLD_LOCKED, HOLD_FAVORITE, HOLD_GUARDED, HOLD_LEGACY, HOLD_AFFIXED]:
+		if int(held.get(k, 0)) > 0:
+			parts.append(UiText.t("craft.held_" + k) % int(held[k]))
+	return "" if parts.is_empty() else UiText.t("craft.held") % UiText.t("craft.held_sep").join(parts)
+
+
+## U2 / U3：报价指纹 —— 会扣的每一件实物（uid）、每行尘补件数、工钱、尘、做法、送不送词条、能不能做。
+## 提交时重读仓库报一次价，指纹和玩家看到的不一样就不提交，先刷新报价让玩家再看一眼
+static func quote_key(p: Dictionary) -> String:
+	var parts: Array[String] = [String(p.get("mode", "")), String(p.get("why", "")), str(int(p.get("funds", 0))), str(int(p.get("dust_cost", 0))),
+		str(bool(p.get("roll", false)))]
+	var picks: Dictionary = p.get("picks", {})
+	var keys := picks.keys()
+	keys.sort()
+	for k in keys:
+		var uids: Array = (picks[k] as Array).duplicate()
+		uids.sort()
+		parts.append("%s=%s" % [k, ",".join(uids.map(func(u: Variant) -> String: return str(int(u))))])
+	var dust: Dictionary = p.get("dust", {})
+	var dk := dust.keys()
+	dk.sort()
+	for k in dk:
+		parts.append("%s~%d" % [k, int(dust[k])])
+	return "|".join(parts)
 
 
 ## 提交：重读仓库再报一次价，不能做就什么也不动、返回 null。能做：扣料、扣钱、扣尘、产物进仓库（新品质），

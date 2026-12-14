@@ -112,10 +112,16 @@ static func run_battle(t: TestCase) -> void:
 
 
 static func run_forge_switch(t: TestCase) -> void:
-	t.begin("P05-2 · 铁匠铺品质开关：legacy 照旧打出旧品质；p05 打出新品质（编译不加数）；关回 legacy 不改已经打出的")
+	t.begin("P05-2 / P05-3c D1 · 铁匠铺品质开关：legacy 照旧打出旧品质；p05 只对标准制作清单里开放的配方打出新品质（编译不加数），清单外保留旧品质；关回 legacy 不改已经打出的")
 	var real := ItemAffixes.rules()
-	t.eq(ItemAffixes.quality_mode(real), ItemAffixes.QUALITY_LEGACY, "正式规则表现在是 legacy")
+	t.eq(ItemAffixes.quality_mode(real), ItemAffixes.QUALITY_P05, "正式规则表现在是 p05（D1：随白绿标准制作按开放范围启用）")
 	var db := _db()
+	var short_rec: SmithRecipeDef = null
+	for rec in SmithRecipeDef.load_all():
+		if rec.id == &"smith_shortsword":
+			short_rec = rec
+	t.check(short_rec != null and StandardCraft.listed(short_rec, db), "短剑在标准制作清单里")
+	t.check(not StandardCraft.listed(T279R.bone_broadsword(), db), "骨钢阔剑（测试配方）不在清单里")
 	var made := {}
 	for mode in [ItemAffixes.QUALITY_LEGACY, ItemAffixes.QUALITY_P05]:
 		ItemInstance.reset_uid_counter()
@@ -127,18 +133,36 @@ static func run_forge_switch(t: TestCase) -> void:
 		T110._add(m, db, &"broadsword")
 		T110._add(m, db, &"beast_claw")     # 骨、蓝：比要求的绿高一档
 		made[mode] = Smithy.forge(m, T279R.bone_broadsword(), db)
-	ItemAffixes.set_rules_for_test(real)
+		var m2 := T251._meta(1)
+		m2.funds = 1000
+		for id in [&"iron_ore", &"iron_ore", &"hardwood_plank"]:
+			T110._add(m2, db, id)
+		for v in m2.warehouse.items():
+			if (v as ItemInstance).def.id == &"hardwood_plank":
+				(v as ItemInstance).set_quality(1)     # 点名件带旧品质 1（原路的品质来源）
+		made["short_" + mode] = Smithy.forge(m2, short_rec, db)
 	var a := made[ItemAffixes.QUALITY_LEGACY] as ItemInstance
 	var b := made[ItemAffixes.QUALITY_P05] as ItemInstance
-	t.check(a != null and b != null, "两种开关都打得出")
-	if a == null or b == null:
+	var sa := made["short_" + ItemAffixes.QUALITY_LEGACY] as ItemInstance
+	var sb := made["short_" + ItemAffixes.QUALITY_P05] as ItemInstance
+	t.check(a != null and b != null and sa != null and sb != null, "两种开关、两张配方都打得出")
+	if a == null or b == null or sa == null or sb == null:
+		ItemAffixes.set_rules_for_test(real)
 		return
 	t.eq(a.quality(), 1, "legacy：高一档料 → 1 档")
 	t.check(a.legacy_quality(), "legacy：打出旧品质（享倍率）")
-	t.eq(b.quality(), 1, "p05：同样记 1 档打造结果")
-	t.check(not b.legacy_quality() and b.quality_power() == 0, "p05：新品质，编译不加数")
-	t.eq(_sig(_compiled(b)), _sig(_compiled(_inst(db, b.def.id, 0, false))), "p05 打出的和 0 档编译相同")
-	t.check(not b.legacy_quality(), "开关关回 legacy 后，已经打出的新品质还是新品质")
+	t.check(b.quality() == 1 and b.legacy_quality(), "p05 · 清单外：照旧打出旧品质（保留未开放路径的原收益）")
+	t.check(sa.quality() == 1 and sa.legacy_quality(), "legacy · 短剑：旧品质")
+	t.eq(sb.quality(), 1, "p05 · 短剑：同样记 1 档打造结果")
+	t.check(not sb.legacy_quality() and sb.quality_power() == 0, "p05 · 短剑：新品质，编译不加数")
+	t.eq(_sig(_compiled(sb)), _sig(_compiled(_inst(db, sb.def.id, 0, false))), "p05 · 短剑和 0 档编译相同")
+	var back := real.duplicate(true)
+	back["quality_mode"] = ItemAffixes.QUALITY_LEGACY
+	ItemAffixes.set_rules_for_test(back)
+	t.check(not sb.legacy_quality() and sb.quality_power() == 0, "开关关回 legacy 后，已经打出的新品质还是新品质")
+	t.eq(_sig(_compiled(sb)), _sig(_compiled(_inst(db, sb.def.id, 0, false))), "关回 legacy：短剑编译不变（不重解释）")
+	t.eq(a.quality_power(), 1, "关回 legacy：旧品质件照旧加数")
+	ItemAffixes.set_rules_for_test(real)
 
 
 static func run_compat(t: TestCase) -> void:

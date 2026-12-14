@@ -260,7 +260,7 @@ static func forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatabase, 
 			meta.warehouse.remove(it.uid)
 			left[key] = int(left[key]) - 1
 			q = maxi(q, it.quality())
-	_stamp_quality(out, q)
+	_stamp_quality(out, q, recipe, items)
 	var placed := meta.warehouse.try_add(out, true)
 	meta.warehouse.end_batch()
 	if not placed:
@@ -296,7 +296,7 @@ static func _forge_picked(meta: MetaState, recipe: SmithRecipeDef, items: ItemDa
 	if standard:
 		out.set_new_quality(q)
 	else:
-		_stamp_quality(out, q)
+		_stamp_quality(out, q, recipe, items)
 	var placed := meta.warehouse.try_add(out, true)
 	meta.warehouse.end_batch()
 	if not placed:
@@ -313,8 +313,10 @@ static func _forge_picked(meta: MetaState, recipe: SmithRecipeDef, items: ItemDa
 
 
 ## P05-2：按品质开关记产物品质 —— legacy 照旧（享倍率）；p05 记新品质（只是打造结果，编译不加数，见 [method ItemInstance.set_new_quality]）
-static func _stamp_quality(out: ItemInstance, q: int) -> void:
-	if ItemAffixes.quality_mode() == ItemAffixes.QUALITY_P05:
+## P05-3c D1（Codex：会提前取消原收益的按开放范围控制，保留未开放路径）：开关是 p05 时，只有标准制作清单里开放的配方原路也记新品质
+## （它们有真料初始词条替代旧品质加数）；清单外的照旧记旧品质。对照表 tools/p05/d1_switch.gd
+static func _stamp_quality(out: ItemInstance, q: int, recipe: SmithRecipeDef = null, items: ItemDatabase = null) -> void:
+	if ItemAffixes.quality_mode() == ItemAffixes.QUALITY_P05 and (recipe == null or items == null or StandardCraft.listed(recipe, items)):
 		out.set_new_quality(q)
 	else:
 		out.set_quality(q)

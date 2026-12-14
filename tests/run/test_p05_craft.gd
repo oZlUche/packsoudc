@@ -411,3 +411,73 @@ static func run_entry_gate(t: TestCase) -> void:
 		var m := _ready_for(rec)
 		var made := Smithy.forge(m, rec, items, req["dust"], req["picks"], true)
 		t.check(made != null and made.def.id == rec.output, "%s：开放的白绿用同样的请求能做（正对照）" % id)
+
+
+static func run_auto_pick_holds(t: TestCase) -> void:
+	t.begin("P05-3c U2 · 自动配料：按价值最低、同价按 uid 稳定；锁住、收藏、旧品质（D3）、带词条的不自动吃，报价里列出没用的件数；手挑另说")
+	var items := _items()
+	var rec := _recipe("smith_shortsword")
+	var m := _meta()
+	var legacy := _add(m, items, &"iron_ore")
+	legacy.set_quality(1)
+	var affixed := _add(m, items, &"iron_ore")
+	affixed.state[ItemAffixes.KEY] = {"v": 1, "src": "real", "slots": 1, "rolls": []}
+	var locked := _add(m, items, &"iron_ore")
+	locked.state[ItemInstance.LOCKED_KEY] = true
+	var a := _add(m, items, &"iron_ore")
+	var b := _add(m, items, &"iron_ore")
+	var c := _add(m, items, &"iron_ore")
+	var plank := _add(m, items, &"hardwood_plank")
+	t.check(legacy.legacy_quality(), "（旧品质件：有品质、没有新体系标记）")
+	var p := StandardCraft.plan(m, rec, StandardCraft.MODE_REAL, items)
+	t.eq(p["why"], "", "全真料能做")
+	t.eq(p["picks"]["iron_ore"], [a.uid, b.uid], "铁矿挑同价里 uid 最小的两块（稳定）")
+	t.eq(p["picks"]["hardwood_plank"], [plank.uid], "木板挑那一块")
+	t.eq(p["held"], {StandardCraft.HOLD_LOCKED: 1, StandardCraft.HOLD_LEGACY: 1, StandardCraft.HOLD_AFFIXED: 1}, "没用：锁住 1、旧品质 1、带词条 1")
+	t.check(StandardCraft.held_text(p["held"]) != "", "报价说明写出没用的（%s）" % StandardCraft.held_text(p["held"]))
+	var key := StandardCraft.quote_key(p)
+	for i in 3:
+		t.eq(StandardCraft.quote_key(StandardCraft.plan(m, rec, StandardCraft.MODE_REAL, items)), key, "第 %d 次报价一样（预览不改东西、排序稳定）" % (i + 2))
+	var made := StandardCraft.craft(m, rec, StandardCraft.MODE_REAL, items)
+	t.not_null(made, "造了")
+	var left := m.warehouse.items().map(func(i: ItemInstance) -> int: return i.uid)
+	for keep in [legacy, affixed, locked, c]:
+		t.check(left.has(keep.uid), "uid %d 还在（%s）" % [keep.uid, "旧品质" if keep == legacy else ("带词条" if keep == affixed else ("锁住" if keep == locked else "多出来的那块"))])
+	t.check(not left.has(a.uid) and not left.has(b.uid) and not left.has(plank.uid), "扣的正是报价里那三件")
+	# 只剩不自动吃的：全真料不能做，混料用尘补缺的，照样不碰它们
+	m.warehouse.remove(c.uid)
+	_add(m, items, &"hardwood_plank")
+	var pr := StandardCraft.plan(m, rec, StandardCraft.MODE_REAL, items)
+	t.eq(pr["why"], UiText.t("smithy.missing"), "只剩锁住 / 旧品质 / 带词条的铁矿：全真料不够")
+	var pm := StandardCraft.plan(m, rec, StandardCraft.MODE_MIXED, items)
+	t.eq([pm["why"], pm["picks"]["iron_ore"], pm["dust"].get("iron_ore", 0)], ["", [], 2], "混料：铁矿两块都用尘补，一块不碰")
+	# 收藏（按定义）
+	m.toggle_favorite(&"hardwood_plank")
+	var pf := StandardCraft.plan(m, rec, StandardCraft.MODE_MIXED, items)
+	t.eq([pf["picks"]["hardwood_plank"], int(pf["held"].get(StandardCraft.HOLD_FAVORITE, 0))], [[], 1], "收藏的木板不自动吃，记 1 件")
+	# 手挑（后置的入口）：玩家点名旧品质那块也能用
+	var picked := StandardCraft.plan(m, rec, StandardCraft.MODE_MIXED, items, {"iron_ore": [legacy.uid]})
+	t.eq([picked["why"], picked["picks"]["iron_ore"]], ["", [legacy.uid]], "玩家点名的旧品质件照用（不是自动吃掉）")
+
+
+static func run_quote_key(t: TestCase) -> void:
+	t.begin("P05-3c U2/U3 · 报价指纹：要扣的实物、件数、工钱、尘、做法、送不送词条任一变了，指纹就变；顺序无关")
+	var base := {"mode": "real", "why": "", "funds": 40, "dust_cost": 0, "roll": true, "picks": {"iron_ore": [3, 2], "hardwood_plank": [7]}, "dust": {}}
+	var k := StandardCraft.quote_key(base)
+	var same := base.duplicate(true)
+	same["picks"] = {"hardwood_plank": [7], "iron_ore": [2, 3]}
+	t.eq(StandardCraft.quote_key(same), k, "uid 顺序、键顺序不同：同一份报价")
+	var changes := {
+		"换了一件实物": func(q: Dictionary) -> void: q["picks"]["iron_ore"] = [2, 9],
+		"少扣一件": func(q: Dictionary) -> void: q["picks"]["iron_ore"] = [2],
+		"工钱变了": func(q: Dictionary) -> void: q["funds"] = 41,
+		"尘变了": func(q: Dictionary) -> void: q["dust_cost"] = 5,
+		"尘补件数变了": func(q: Dictionary) -> void: q["dust"] = {"iron_ore": 1},
+		"做法变了": func(q: Dictionary) -> void: q["mode"] = "mixed",
+		"不送词条了": func(q: Dictionary) -> void: q["roll"] = false,
+		"变得做不了": func(q: Dictionary) -> void: q["why"] = "x",
+	}
+	for name in changes:
+		var q := base.duplicate(true)
+		(changes[name] as Callable).call(q)
+		t.check(StandardCraft.quote_key(q) != k, "%s：指纹变" % name)
