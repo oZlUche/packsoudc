@@ -1,0 +1,52 @@
+lang	size	kind	route	i	ok	ms	start	end	reason	detail
+zh	large	scene		0	1	0.0				棋盘 42 格，包 ["war_pack", "war_pack", "war_pack", "hunting_bag"] 共 42 格，占用 42 格（100%），东西 16 件；拖的是 barbarian_scimitar（4 格）
+zh	large	hover_item		44	1	0.0				barbarian_scimitar#44 占 4 格 [(0, 1), (0, 2), (1, 0), (1, 1)] · 外接中心 格(1, 1) 指针下 44 当场对 3帧后 还是这件 · 自己的格 格(0, 1) 指针下 44 当场对 3帧后 还是这件
+zh	large	hover_item		45	1	0.0				barbarian_scimitar#45 占 4 格 [(2, 1), (2, 2), (3, 0), (3, 1)] · 外接中心 格(3, 1) 指针下 45 当场对 3帧后 还是这件 · 自己的格 格(2, 1) 指针下 45 当场对 3帧后 还是这件
+zh	large	hover_item		46	1	0.0				barbarian_scimitar#46 占 4 格 [(4, 1), (4, 2), (5, 0), (5, 1)] · 外接中心 格(5, 1) 指针下 46 当场对 3帧后 还是这件 · 自己的格 格(4, 1) 指针下 46 当场对 3帧后 还是这件
+zh	large	hover_item		47	1	0.0				berserker_twin_axes#47 占 4 格 [(5, 2), (5, 3), (6, 2), (6, 3)] · 外接中心 格(6, 3) 指针下 47 当场对 3帧后 还是这件 · 自己的格 格(5, 2) 指针下 47 当场对 3帧后 还是这件
+zh	large	hover_item		48	1	0.0				berserker_twin_axes#48 占 4 格 [(0, 3), (0, 4), (1, 3), (1, 4)] · 外接中心 格(1, 4) 指针下 48 当场对 3帧后 还是这件 · 自己的格 格(0, 3) 指针下 48 当场对 3帧后 还是这件
+zh	large	hover_item		49	1	0.0				berserker_twin_axes#49 占 4 格 [(2, 3), (2, 4), (3, 3), (3, 4)] · 外接中心 格(3, 4) 指针下 49 当场对 3帧后 还是这件 · 自己的格 格(2, 3) 指针下 49 当场对 3帧后 还是这件
+zh	large	hover_item		50	1	0.0				bloodoath_axe#50 占 4 格 [(0, 5), (1, 5), (2, 5), (3, 5)] · 外接中心 格(2, 5) 指针下 50 当场对 3帧后 还是这件 · 自己的格 格(0, 5) 指针下 50 当场对 3帧后 还是这件
+zh	large	hover_item		52	1	0.0				bloodthirst_twin_blades#52 占 4 格 [(4, 4), (4, 5), (5, 4), (5, 5)] · 外接中心 格(5, 5) 指针下 52 当场对 3帧后 还是这件 · 自己的格 格(4, 4) 指针下 52 当场对 3帧后 还是这件
+zh	large	hover_item		110	1	0.0				armor_piercer#110 占 2 格 [(6, 0), (6, 1)] · 外接中心 格(6, 1) 指针下 110 当场对 3帧后 还是这件 · 自己的格 格(6, 0) 指针下 110 当场对 3帧后 还是这件
+zh	large	hover_item		113	1	0.0				bloodbone_spike#113 占 2 格 [(6, 4), (6, 5)] · 外接中心 格(6, 5) 指针下 113 当场对 3帧后 还是这件 · 自己的格 格(6, 4) 指针下 113 当场对 3帧后 还是这件
+zh	large	hover_item		135	1	0.0				antidote_kit#135 占 1 格 [(0, 0)] · 外接中心 格(0, 0) 指针下 135 当场对 3帧后 还是这件 · 自己的格 格(0, 0) 指针下 135 当场对 3帧后 还是这件
+zh	large	hover_item		136	1	0.0				antidote_kit#136 占 1 格 [(2, 0)] · 外接中心 格(2, 0) 指针下 136 当场对 3帧后 还是这件 · 自己的格 格(2, 0) 指针下 136 当场对 3帧后 还是这件
+zh	large	hover_item		137	1	0.0				antidote_kit#137 占 1 格 [(4, 0)] · 外接中心 格(4, 0) 指针下 137 当场对 3帧后 还是这件 · 自己的格 格(4, 0) 指针下 137 当场对 3帧后 还是这件
+zh	large	hover_item		138	1	0.0				antidote_satchel#138 占 1 格 [(1, 2)] · 外接中心 格(1, 2) 指针下 138 当场对 3帧后 还是这件 · 自己的格 格(1, 2) 指针下 138 当场对 3帧后 还是这件
+zh	large	hover_item		139	1	0.0				antidote_satchel#139 占 1 格 [(3, 2)] · 外接中心 格(3, 2) 指针下 139 当场对 3帧后 还是这件 · 自己的格 格(3, 2) 指针下 139 当场对 3帧后 还是这件
+zh	large	hover_item		140	1	0.0				antidote_satchel#140 占 1 格 [(4, 3)] · 外接中心 格(4, 3) 指针下 140 当场对 3帧后 还是这件 · 自己的格 格(4, 3) 指针下 140 当场对 3帧后 还是这件
+zh	large	hover		16	1	0.0				指自己的格：悬停 16 件，悬浮窗当场出来、说的是这一件 16 次，3 帧后还是这一件 16 次；对照指外接中心 3 帧后还是这一件 16 次；战斗模拟 0 场
+zh	large	drag		1	1	65.7				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 52.1 最慢 65.7 ms
+zh	large	drag		2	1	62.1				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 52.7 最慢 62.1 ms
+zh	large	drag		3	1	71.5				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 55.2 最慢 71.5 ms
+zh	large	drag		4	1	66.6				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 53.7 最慢 66.6 ms
+zh	large	drag		5	1	65.3				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 53.3 最慢 65.3 ms
+zh	large	drag		6	1	66.4				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 54.2 最慢 66.4 ms
+zh	large	drag		7	1	69.0				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 51.2 最慢 69.0 ms
+zh	large	drag		8	1	68.3				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 53.1 最慢 68.3 ms
+zh	large	drag		9	1	67.3				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 54.2 最慢 67.3 ms
+zh	large	drag		10	1	70.9				抓起 true · 路径 42 帧 · 落点预览 42 种 · 残影 42 种 · drop_at true · 布局不变 · 本次均值 54.1 最慢 70.9 ms
+zh	large	frames		430	1	52.5				大背包：拖动前空转 60 帧 中位 52.0 最慢 69.6；拖动中 430 帧 中位 52.5 最慢 71.5；拖动后空转 60 帧 中位 53.3 最慢 70.3（ms，软件渲染）；拖动时战斗模拟 0 场
+zh	large	sample	quick	1	1	1144.7	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 17 收进仓库 16 件 带进包 0 件 · 分段 结算→基地 219, 基地→出发页 575, 出发页→地图可操作 350
+zh	large	sample	regular	1	1	3397.7	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 18 收进仓库 0 件 带进包 8 件 · 分段 结算→基地 226, 基地→出发页 504, 出发页→地图可操作 2668
+zh	large	sample	quick	2	1	1028.1	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 19 收进仓库 9 件 带进包 0 件 · 分段 结算→基地 196, 基地→出发页 511, 出发页→地图可操作 321
+zh	large	sample	regular	2	1	3297.6	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 20 收进仓库 0 件 带进包 5 件 · 分段 结算→基地 225, 基地→出发页 552, 出发页→地图可操作 2521
+zh	large	sample	quick	3	1	1062.1	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 21 收进仓库 6 件 带进包 0 件 · 分段 结算→基地 223, 基地→出发页 487, 出发页→地图可操作 352
+zh	large	sample	regular	3	1	3615.0	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 22 收进仓库 0 件 带进包 10 件 · 分段 结算→基地 213, 基地→出发页 473, 出发页→地图可操作 2929
+zh	large	sample	quick	4	1	1359.2	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 23 收进仓库 11 件 带进包 0 件 · 分段 结算→基地 202, 基地→出发页 491, 出发页→地图可操作 666
+zh	large	sample	regular	4	1	3643.3	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 24 收进仓库 0 件 带进包 5 件 · 分段 结算→基地 252, 基地→出发页 495, 出发页→地图可操作 2897
+zh	large	sample	quick	5	1	1418.8	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 25 收进仓库 14 件 带进包 0 件 · 分段 结算→基地 224, 基地→出发页 542, 出发页→地图可操作 653
+zh	large	sample	regular	5	1	5404.6	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 26 收进仓库 0 件 带进包 5 件 · 分段 结算→基地 284, 基地→出发页 484, 出发页→地图可操作 4637
+zh	large	sample	quick	6	1	1048.5	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 27 收进仓库 5 件 带进包 0 件 · 分段 结算→基地 214, 基地→出发页 558, 出发页→地图可操作 277
+zh	large	sample	regular	6	1	4809.4	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 28 收进仓库 0 件 带进包 9 件 · 分段 结算→基地 226, 基地→出发页 494, 出发页→地图可操作 4089
+zh	large	sample	quick	7	1	1856.2	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 29 收进仓库 14 件 带进包 0 件 · 分段 结算→基地 301, 基地→出发页 488, 出发页→地图可操作 1067
+zh	large	sample	regular	7	1	5429.0	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 30 收进仓库 0 件 带进包 11 件 · 分段 结算→基地 216, 基地→出发页 507, 出发页→地图可操作 4706
+zh	large	sample	quick	8	1	1007.6	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 31 收进仓库 12 件 带进包 0 件 · 分段 结算→基地 212, 基地→出发页 536, 出发页→地图可操作 259
+zh	large	sample	regular	8	1	6844.4	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 32 收进仓库 2 件 带进包 6 件 · 分段 结算→基地 225, 基地→出发页 514, 出发页→地图可操作 6105
+zh	large	sample	quick	9	1	1313.5	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 33 收进仓库 5 件 带进包 0 件 · 分段 结算→基地 208, 基地→出发页 550, 出发页→地图可操作 556
+zh	large	sample	regular	9	1	5711.1	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 34 收进仓库 0 件 带进包 9 件 · 分段 结算→基地 260, 基地→出发页 511, 出发页→地图可操作 4940
+zh	large	sample	quick	10	1	1003.1	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 35 收进仓库 0 件 带进包 0 件 · 分段 结算→基地 244, 基地→出发页 476, 出发页→地图可操作 283
+zh	large	sample	regular	10	1	4469.8	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 36 收进仓库 0 件 带进包 4 件 · 分段 结算→基地 235, 基地→出发页 498, 出发页→地图可操作 3737
+zh	large	summary	quick	10	1	1103.4				快速重开：有效 10 / 试 10；中位 1103 ms，最慢 1856 ms，最快 1003 ms；规划目标中位 ≤ 20 秒：达标；淡入转场 开
+zh	large	summary	regular	10	1	4639.6				常规准备：有效 10 / 试 10；中位 4640 ms，最慢 6844 ms，最快 3298 ms；规划目标中位 ≤ 90 秒：达标；淡入转场 开

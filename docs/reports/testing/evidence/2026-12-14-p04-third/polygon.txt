@@ -1,0 +1,34 @@
+zh-small.log
+A9 zh	small	sample	quick	9	1	1539.9	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 33 收进仓库 5 件 带进包 0 件 · 分段 结算→基地 221, 基地→出发页 721, 出发页→地图可操作 598
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] _fill (res://ui/widgets/heart_break.gd:166)
+       [1] _draw (res://ui/widgets/heart_break.gd:153)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] _fill (res://ui/widgets/heart_break.gd:166)
+       [1] _draw (res://ui/widgets/heart_break.gd:153)
+A9 zh	small	sample	regular	9	1	7441.6	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 34 收进仓库 0 件 带进包 9 件 · 分段 结算→基地 281, 基地→出发页 656, 出发页→地图可操作 6504
+zh-large.log
+A9 zh	large	sample	quick	8	1	1007.6	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 31 收进仓库 12 件 带进包 0 件 · 分段 结算→基地 212, 基地→出发页 536, 出发页→地图可操作 259
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] _fill (res://ui/widgets/heart_break.gd:166)
+       [1] _draw (res://ui/widgets/heart_break.gd:153)
+A9 zh	large	sample	regular	8	1	6844.4	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 32 收进仓库 2 件 带进包 6 件 · 分段 结算→基地 225, 基地→出发页 514, 出发页→地图可操作 6105
+en-medium.log
+A9 en	medium	sample	quick	5	1	1439.5	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 25 收进仓库 14 件 带进包 0 件 · 分段 结算→基地 214, 基地→出发页 544, 出发页→地图可操作 681
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] _fill (res://ui/widgets/heart_break.gd:166)
+       [1] _draw (res://ui/widgets/heart_break.gd:153)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] _fill (res://ui/widgets/heart_break.gd:166)
+       [1] _draw (res://ui/widgets/heart_break.gd:153)
+A9 en	medium	sample	regular	5	1	5546.9	RESULT/result_screen a=1.00	MAP/map_screen a=1.00 开局选牌		章节 free_mode 种子 26 收进仓库 0 件 带进包 5 件 · 分段 结算→基地 218, 基地→出发页 530, 出发页→地图可操作 4799
