@@ -9,7 +9,6 @@
     2.0,
     0.5
   ],
-  "bullion_premium": 1.12,
   "shop_sell_ratio": 0.3,
   "shop_exclude_tags": [
     "treasure",
@@ -28,6 +27,7 @@
     "gold_ingot": 1,
     "silver_ingot_large": 1
   },
+  "bullion_premium": 1.12,
   "belt_stock": {
     "aid_pack": 1,
     "smoke_bomb": 1
