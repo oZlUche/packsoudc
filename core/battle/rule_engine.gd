@@ -113,12 +113,12 @@ static func _settle(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime
 		all_costs = _conditions_only(all_costs)     # 247：装着晶石的法杖不耗耐力
 	for cost in all_costs:
 		(cost as Cost).on_attempt(rc)
-	for cost in all_costs:
-		if not (cost as Cost).can_pay(rc):
-			if ctx.trace != null:
-				_trace(ctx, rt, rc, BattleTrace.RULE_SKIP, {"reason": "cost", "cost": (cost as Cost).trace_info(rc), "kind": String(rc.kind), "parent": rc.parent})
-			_emit_skipped(ctx, owner, rt, rc, cost as Cost)
-			return false
+	var short := unpaid(all_costs, rc)
+	if short != null:
+		if ctx.trace != null:
+			_trace(ctx, rt, rc, BattleTrace.RULE_SKIP, {"reason": "cost", "cost": short.trace_info(rc), "kind": String(rc.kind), "parent": rc.parent})
+		_emit_skipped(ctx, owner, rt, rc, short)
+		return false
 	var before := _resources_of(owner) if ctx.trace != null else {}
 	for cost in all_costs:
 		(cost as Cost).pay(rc)
@@ -181,6 +181,24 @@ static func _note_loop(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRunt
 		ctx.trace.record(ctx.now, owner.side, BattleTrace.RULE_SKIP, {"uid": rt.source_uid, "reason": "loop", "root": rc.root, "parent": rc.parent})
 
 
+## P04-4（A7）：消耗层付不起的那一笔（全付得起 = null）。先一笔一笔看，再把同一种资源的几笔加起来看 ——
+## 两笔各 6、余额 10 的要拒绝（不然第二笔扣到 0 就停，少付了）。只有一笔的照旧，行为不变
+static func unpaid(costs: Array, rc: RuleContext) -> Cost:
+	var totals := {}     # 资源键 → [合计, 笔数, 最后一笔]
+	for cost in costs:
+		if not (cost as Cost).can_pay(rc):
+			return cost as Cost
+		if cost is ResourceCost:
+			var rcost := cost as ResourceCost
+			var row: Array = totals.get(rcost.resource_key, [0, 0, null])
+			totals[rcost.resource_key] = [int(row[0]) + rcost.need(rc), int(row[1]) + 1, rcost]
+	for key in totals:
+		var row: Array = totals[key]
+		if int(row[1]) > 1 and not (row[2] as ResourceCost).can_pay_total(rc, int(row[0])):
+			return row[2] as Cost
+	return null
+
+
 ## 资源快照（耐力、生命、法力）：记「实际扣了多少」用
 static func _resources_of(owner: CombatantRuntime) -> Dictionary:
 	var out := {}
@@ -228,7 +246,9 @@ static func call_linked(driver: RuleContext) -> bool:
 	var rec := {"at": ctx.now, "side": owner.side, "driver": driver.source_uid(), "callee": callee,
 		"parent": driver.fire_seq, "root": driver.root, "kind": String(driver.kind), "ok": false, "seed": ctx.seed_value()}
 	var rt: RuleRuntime = null
-	if driver.kind != KIND_AUTO:
+	if driver.call_done:
+		rec["reason"] = "already_called"     # 同一下带两个调用效果：只调第一次
+	elif driver.kind != KIND_AUTO:
 		rec["reason"] = "not_auto"
 	elif callee == 0:
 		rec["reason"] = "no_callee"
@@ -240,6 +260,7 @@ static func call_linked(driver: RuleContext) -> bool:
 			rec["reason"] = "no_rule"
 	if rt == null:
 		return _record_call(ctx, owner, rec)
+	driver.call_done = true
 	var rc := RuleContext.create(ctx, owner, rt)
 	rc.kind = KIND_CALL
 	rc.parent = driver.fire_seq
@@ -248,22 +269,29 @@ static func call_linked(driver: RuleContext) -> bool:
 	if rt.rule.free_when_loaded and owner.is_loaded(callee):
 		all_costs = _conditions_only(all_costs)
 	rec["stamina_before"] = owner.resources.current(BattleStats.RES_STAMINA)
-	# 被调用算一次「轮到它」（和自主到点一样）：「攒够 N 次放一发」照攒。攒的是机会，不是扣费 —— 拒绝时也攒，同自主
+	# 被调用算一次「轮到它」（和自主到点一样）：「攒够 N 次放一发」照攒。攒的是机会，不是扣费 —— 拒绝时也攒，同自主。
+	# 记录里分开写：opportunity = 攒了多少机会（规则状态的变化），paid_state = 真扣掉的次数 / 充能，spent = 真扣掉的资源
+	var state0 := rt.state.duplicate(true)
 	for cost in all_costs:
 		(cost as Cost).on_attempt(rc)
-	for cost in all_costs:
-		if not (cost as Cost).can_pay(rc):
-			rec["reason"] = "cost"
-			rec["cost"] = (cost as Cost).trace_info(rc)
-			rec["stamina_after"] = owner.resources.current(BattleStats.RES_STAMINA)
-			if ctx.trace != null:
-				_trace(ctx, rt, rc, BattleTrace.RULE_SKIP, {"reason": "cost", "cost": rec["cost"], "kind": String(rc.kind), "parent": rc.parent})
-			return _record_call(ctx, owner, rec)
+	var state1 := rt.state.duplicate(true)
+	rec["opportunity"] = _state_delta(state0, state1)
+	var short := unpaid(all_costs, rc)
+	if short != null:
+		rec["reason"] = "cost"
+		rec["cost"] = short.trace_info(rc)
+		rec["stamina_after"] = owner.resources.current(BattleStats.RES_STAMINA)
+		rec["paid_state"] = {}
+		rec["spent"] = {}
+		if ctx.trace != null:
+			_trace(ctx, rt, rc, BattleTrace.RULE_SKIP, {"reason": "cost", "cost": rec["cost"], "kind": String(rc.kind), "parent": rc.parent})
+		return _record_call(ctx, owner, rec)
 	var before := _resources_of(owner)
 	for cost in all_costs:
 		(cost as Cost).pay(rc)
 	rec["stamina_after"] = owner.resources.current(BattleStats.RES_STAMINA)
 	rec["spent"] = _spent(before, _resources_of(owner))
+	rec["paid_state"] = _state_delta(state1, rt.state)
 	if ctx.trace != null:
 		_trace(ctx, rt, rc, BattleTrace.RULE_FIRE, {"costs": all_costs.map(func(c): return (c as Cost).trace_info(rc)),
 			"kind": String(rc.kind), "parent": rc.parent, "spent": rec["spent"]})
@@ -282,6 +310,17 @@ static func call_linked(driver: RuleContext) -> bool:
 	_record_call(ctx, owner, rec)
 	_apply_effects(ctx, rc, rt.rule.effects)
 	return true
+
+
+## 规则状态里整数项的变化（充能 +1、次数 +1、充能清零 −3…）；没变的不写
+static func _state_delta(a: Dictionary, b: Dictionary) -> Dictionary:
+	var out := {}
+	for k in b:
+		if (b[k] is int or b[k] is float) and not (a.get(k, 0) is Array):
+			var d := int(b[k]) - int(a.get(k, 0))
+			if d != 0:
+				out[String(k)] = d
+	return out
 
 
 ## 被调用物自己那条自发型规则（按登记顺序第一条）

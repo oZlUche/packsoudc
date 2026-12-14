@@ -37,6 +37,17 @@ func can_pay(ctx: RuleContext) -> bool:
 	return ctx.owner.resources.can_afford(resource_key, v) or _from_hp(ctx, v)
 
 
+## P04-4（A7）：这一笔要扣多少（定点，已含打折、麻痹）
+func need(ctx: RuleContext) -> int:
+	return _amount_fp(ctx)
+
+
+## P04-4（A7）：同一条规则里同一种资源的几笔加起来 [param total] 付不付得起（耐力照样认【竭力】那条路：差额比身上的生命少）。
+## 一笔一笔看都够、合起来不够的不许出手 —— 否则第二笔扣到 0 就停，等于少付（越权消耗）
+func can_pay_total(ctx: RuleContext, total: int) -> bool:
+	return ctx.owner.resources.can_afford(resource_key, total) or _from_hp(ctx, total)
+
+
 ## 蛮神【竭力】（作者 11-28 选 B）：耐力不够时差多少（定点；不走竭力 = 0）
 func _shortfall(ctx: RuleContext, v: int) -> int:
 	var me := ctx.owner

@@ -453,3 +453,46 @@ static func run_trace_parity(t: TestCase) -> void:
 		if (row["data"] as Dictionary).has("call"):
 			call_rows += 1
 	t.eq(call_rows, plain.calls.size(), "内部日志里每次调用一行")
+
+
+static func run_double_call_and_totals(t: TestCase) -> void:
+	t.begin("P04-4 A7 边界（Codex 8642eefc3）：同一下两个调用效果只调一次；同种资源两笔合计不足要拒绝、零扣、不放效果；充能机会与扣费分列")
+	# 两个调用效果：驱动这一下调用左边最多一次
+	var twice := _def(DRIVER, [_rule(OnSchedule.new(), 1.0, [CallItem.new(), CallItem.new()])])
+	var r := _row([_callee(), twice])
+	var ctx := _ctx(r["board"])
+	_run(ctx, 3.05)
+	t.eq(_count(_fires(ctx), r["uids"][0], "call"), 3, "3 秒 3 下自主，左边只出手 3 下（不是 6 下）")
+	var reasons: Array[String] = []
+	for c in ctx.calls:
+		reasons.append(String(c.get("reason", "ok")))
+	t.eq(reasons, ["ok", "already_called", "ok", "already_called", "ok", "already_called"] as Array[String], "每下第二个调用效果记「已经调用过」")
+	# 左边两笔耐力各 6、余额 10（不回、没有【竭力】）：一笔一笔看都够，合起来 12 不够 → 拒绝
+	var out := _one_call([_stamina(6.0), _stamina(6.0)], func(c, _u): _put(c, BattleStats.RES_STAMINA, 10.0))
+	var rec: Dictionary = out["call"]
+	t.check(not bool(rec["ok"]), "两笔各 6、余额 10：拒绝（%s）" % [rec])
+	t.eq(String(rec.get("reason", "")), "cost", "原因：消耗")
+	t.eq(_cur(out["ctx"]), 10, "耐力 10 一分不扣（不是扣到 0 就停）")
+	t.eq(out["fired"], 0, "效果没放")
+	t.eq(rec.get("spent", {}), {}, "实际扣费为空")
+	var ok12 := _one_call([_stamina(6.0), _stamina(6.0)], func(c, _u): _put(c, BattleStats.RES_STAMINA, 12.0))
+	t.check(bool(ok12["call"]["ok"]), "余额 12：刚好够两笔")
+	t.eq(_cur(ok12["ctx"]), 0, "扣 12，剩 0")
+	t.eq(StatMath.to_int(int((ok12["call"]["spent"] as Dictionary).get("stamina", 0))), 12, "实际扣 12")
+	# 自主出手同样（同一个判定）：两笔各 6、余额 10 的件不出手、不扣
+	var solo := _def(&"p04_double_cost", [_rule(OnSchedule.new(), 1.0, [_hit()], [_stamina(6.0), _stamina(6.0)])])
+	var sctx := _ctx(_row([solo])["board"])
+	_put(sctx, BattleStats.RES_STAMINA, 10.0)
+	_run(sctx, 1.05)
+	t.eq(_fires(sctx).size(), 0, "自主：两笔各 6、余额 10 不出手")
+	t.eq(_cur(sctx), 10, "自主：一分不扣")
+	# 充能：机会增长和实际扣费分开记
+	var ch := _one_call([_charge(3)], func(c, u): _rt_of(c, u).state[ChargeCost.KEY] = 1)
+	t.eq(ch["call"].get("opportunity", {}), {"charges": 1}, "拒绝那次：机会 +1")
+	t.eq(ch["call"].get("paid_state", {}), {}, "拒绝那次：没扣充能")
+	var ch2 := _one_call([_charge(3)], func(c, u): _rt_of(c, u).state[ChargeCost.KEY] = 2)
+	t.eq(ch2["call"].get("opportunity", {}), {"charges": 1}, "成功那次：机会 +1（攒到 3）")
+	t.eq(ch2["call"].get("paid_state", {}), {"charges": -3}, "成功那次：扣掉 3 次充能")
+	var us := _one_call([_uses(2)], func(_c, _u): pass)
+	t.eq(us["call"].get("opportunity", {}), {}, "次数类没有机会增长")
+	t.eq(us["call"].get("paid_state", {}), {"uses": 1}, "次数类扣费：用掉 1 次")

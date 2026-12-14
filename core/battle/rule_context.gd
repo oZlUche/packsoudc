@@ -18,6 +18,8 @@ var kind: StringName = &"auto"
 var parent: int = -1
 var root: int = -1
 var fire_seq: int = -1
+## P04-4（A7）：这一下已经调用过了（同一下带两个 [CallItem] 也只调一次）
+var call_done: bool = false
 
 
 static func create(p_battle: BattleContext, p_owner: CombatantRuntime, p_rt: RuleRuntime) -> RuleContext:

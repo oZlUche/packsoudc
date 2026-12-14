@@ -1500,6 +1500,15 @@ static func _validate_affix_shape(report: ImportReport, r: Dictionary) -> void:
 			report.error(at, "%s：要是表（现在 %s）" % [path, JSON.stringify(row)])
 			continue
 		var d := row as Dictionary
+		# 复验 8642eefc3：运行时只认这四种候选（[ItemAffixes] 的 FLAT / PCT / EDGE / ROOM），写错 id（flatt）的那条永远抽不中却照样导入
+		if not AFFIX_CANDIDATES.has(String(id)):
+			report.error(at, "%s：不是认得的候选（只有 %s）" % [path, ", ".join(AFFIX_CANDIDATES)])
+			continue
+		# 比例条要写 percent；定值、边缘、留白要写 values 表（运行时直接读，缺了就是 0 或默认值，不报错）
+		if String(id) == String(ItemAffixes.PCT) and not d.has("percent"):
+			report.error(at, "%s.percent：比例条要写正整数百分点（现在缺）" % path)
+		if String(id) != String(ItemAffixes.PCT) and not d.has("values"):
+			report.error(at, "%s.values：要写「主属性 → 非负整数」的表（现在缺）" % path)
 		if not (d.get("category", null) is String) or not (weights as Dictionary).has(String(d.get("category", ""))):
 			report.error(at, "%s.category：要是 category_weights 里的类别（现在 %s）" % [path, JSON.stringify(d.get("category", null))])
 		if d.has("values"):
@@ -1526,6 +1535,10 @@ static func _validate_affix_shape(report: ImportReport, r: Dictionary) -> void:
 				for other in ex:
 					if not (other is String) or not (cands as Dictionary).has(String(other)):
 						report.error(at, "%s.excludes：'%s' 不是候选" % [path, other])
+
+
+## P04：运行时认得的候选 id（[ItemAffixes]）
+const AFFIX_CANDIDATES: Array[String] = ["flat", "pct", "edge", "room"]
 
 
 ## JSON 的数都是浮点：整数值才算整数（1.5 不算，不截断）

@@ -170,6 +170,30 @@ static func run_illegal_config(t: TestCase) -> void:
 	for where in ["slots_by_rarity[2]", "complex_cap_by_rarity[1]", "category_weights.space", "candidates.flat.values.block",
 			"candidates.pct.percent", "candidates.edge.excludes", "items.knife"]:
 		t.check(text.contains(where), "结构错误定位到 %s" % where)
+	# 复验 8642eefc3：声明了 pct 却缺 percent、flat / edge / room 缺 values、不认识的候选 id —— 运行时会悄悄当 0 / 抽不中，导入要拦
+	var holes := good.duplicate(true)
+	(holes["candidates"]["pct"] as Dictionary).erase("percent")
+	for id in ["flat", "edge", "room"]:
+		(holes["candidates"][id] as Dictionary).erase("values")
+	holes["candidates"]["flatt"] = {"category": "numeric", "values": {"damage": 1}}
+	report = ImportReport.new()
+	ContentImporter.validate_affix_rules(ctx, report, holes)
+	text = report.to_text()
+	t.check(not report.ok(), "三种漏检都拦下")
+	for where in ["candidates.pct.percent", "candidates.flat.values", "candidates.edge.values", "candidates.room.values", "candidates.flatt"]:
+		t.check(text.contains(where), "定位到 %s" % where)
+	var empty_ok := good.duplicate(true)
+	empty_ok["candidates"] = {}
+	report = ImportReport.new()
+	ContentImporter.validate_affix_rules(ctx, report, empty_ok)
+	t.check(report.ok(), "空候选池合法（%s）" % report.to_text())
+	var one_stat := good.duplicate(true)
+	one_stat["candidates"]["flat"]["values"] = {"damage": 1}
+	report = ImportReport.new()
+	ContentImporter.validate_affix_rules(ctx, report, one_stat)
+	t.check(report.ok(), "只给一种主属性合法（按主属性筛）")
+	var shield_c := ItemAffixes.candidates(db.get_def(&"kite_shield"), db, one_stat)
+	t.check(not (shield_c["ok"] as Array).has(&"flat") and not (shield_c["ok"] as Array).has("flat"), "格挡类的盾抽不到只给了伤害值的定值条")
 	var forged := {"v": 1, "src": "search", "slots": 2, "rolls": [{"id": "flat", "value": 1}, {"id": "flat", "value": 1}, {"id": "edge", "value": 1}, {"id": "room", "value": 2}]}
 	var why := ItemAffixes.problems(db.get_def(&"riposte_buckler"), forged, db)
 	for word in ["重复", "互斥", "超过"]:
