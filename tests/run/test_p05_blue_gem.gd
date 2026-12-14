@@ -62,7 +62,7 @@ static func run_config(t: TestCase) -> void:
 	StandardCraft.set_rules_for_test(old)
 	t.eq(StandardCraft.why_closed(m, mage, items), UiText.t("craft.not_listed"), "旧配置（名单里没有法师杖）：不开")
 	StandardCraft.set_rules_for_test(StandardCraft.load_rules(StandardCraft.PATH))
-	var other := C._recipe("smith_magus_staff")
+	var other := C._recipe("smith_grand_magus_staff")
 	t.eq(StandardCraft.real_keys(other), [] as Array[String], "别的宝石配方（大法师杖）没声明：不受影响")
 	t.check(Alchemy.line_cost(other, "slot:0", items) >= 0 and Alchemy.line_cost(mage, "slot:0", items) >= 0, "全局炼金规则没动：宝石格的尘价照旧")
 
