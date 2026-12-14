@@ -295,36 +295,83 @@ static func frame_fusion_intersection(t: TestCase, root: Window) -> void:
 				InventoryService.transfer_auto(s.board, (x as ItemInstance).uid, s.storage)     # 玩家先把包腾空，给成品留地方
 		t.check(s.board.try_add(a, true), "带词条的那件放进包")
 		t.check(s.storage.admit(b), "另一件在地上")
+		var before := {}
+		for x in s._owned_now():
+			before[(x as ItemInstance).uid] = true
 		var craft0 := CraftingModule.of(s)
 		var res: Dictionary = craft0.fuse_items(b, s.storage, a, s.board) if craft0 != null else {}
 		t.check(bool(res.get("ok", false)), "%s：真合成功（%s）" % [r.id, res])
-		t.check(not s.board.has_item(a.uid) and not s.storage.has_item(a.uid) and s.holder_of(a.uid) == null, "带词条的输入被吃掉，哪儿都没有")
-		var out: ItemInstance = null
-		for x in s.board.items() + s.storage.items():
-			if (x as ItemInstance).def.id == r.output:
-				out = x
-		t.not_null(out, "成品 %s 只在一处" % r.output)
+		# 按新成品编号核：这一局所有容器（背包、地上、保险箱）里新出现的编号恰好一件，且只在一处；两件输入哪儿都没有
+		var fresh: Array[ItemInstance] = []
+		for x in s._owned_now():
+			if not before.has((x as ItemInstance).uid):
+				fresh.append(x)
+		t.eq(fresh.size(), 1, "%s：合成后新出现的实物恰好一件（%s）" % [r.id, fresh.map(func(i: ItemInstance) -> String: return "%s#%d" % [i.def.id, i.uid])])
+		for gone in [a, b]:
+			t.check(s.holder_of((gone as ItemInstance).uid) == null and not s._owned_now().any(func(i: ItemInstance) -> bool: return i.uid == (gone as ItemInstance).uid),
+				"%s：输入 %s#%d 被吃掉，哪儿都没有" % [r.id, (gone as ItemInstance).def.id, (gone as ItemInstance).uid])
+		var out: ItemInstance = fresh[0] if fresh.size() == 1 else null
 		if out != null:
+			t.eq(String(out.def.id), String(r.output), "%s：新编号 %d 就是成品 %s" % [r.id, out.uid, r.output])
+			var homes := s._owned_now().filter(func(i: ItemInstance) -> bool: return i.uid == out.uid).size()
+			t.eq(homes, 1, "%s：成品编号 %d 在所有容器里只出现一次" % [r.id, out.uid])
+			t.check(s.holder_of(out.uid) != null, "%s：成品在背包或地上（%s）" % [r.id, res.get("where", "")])
+			var src: Dictionary = s.item_sources.get(str(out.uid), {})
+			t.eq(String(src.get("source", "")), "craft", "%s：成品来源记合成" % r.id)
+			var parents: Array = (src.get("parents", []) as Array).duplicate()
+			parents.sort()
+			var want := [a.uid, b.uid]
+			want.sort()
+			t.eq(parents, want, "%s：成品记的两件输入就是吃掉的那两件" % r.id)
 			t.check(ItemAffixes.of(out).is_empty(), "成品不继承词条，也不另抽")
 			t.check(not TempLayers.held(out), "成品没有临时层")
-			print("[p04-a6] 真合成 %s：%s%s + %s → %s；成品词条 %s，来源 %s" % [r.id, a.def.id, JSON.stringify(rolls), b.def.id, out.def.id,
-				JSON.stringify(ItemAffixes.of(out)), s.item_sources.get(str(out.uid), {})])
+			print("[p04-a6] 真合成 %s：%s%s + %s → %s#%d；成品词条 %s，来源 %s" % [r.id, a.def.id, JSON.stringify(rolls), b.def.id, out.def.id, out.uid,
+				JSON.stringify(ItemAffixes.of(out)), src])
 	# 拒绝证据：清单盾（临时层只发给它们）和每一条配方的每一种输入配对，两种顺序都解析不出配方
 	var craft := CraftingModule.of(s) if s != null else null
-	t.check(not hits.any(func(h: String) -> bool: return h.contains("shield") or h.contains("buckler") or h.contains("plating")), "能挂临时层的清单盾不在任何配方输入里：临时层不会被合成消耗")
+	# 能挂临时层的盾按临时层自己的发放条件（[method TempLayers.refusal]：有效奉大地、普通搜索来源、没发过）逐个定义判，
+	# 另按标签 + 属性独立核一遍（有盾标签、本体格挡 > 0、不是赐福派生和信仰物、在 P04 词条清单里），不按名字推断
+	var shields: Array[ItemDef] = []
+	var mismatch := 0
+	var unlisted: Array[String] = []
+	for raw_id in c.items.all_ids():
+		var def := c.items.get_def(StringName(String(raw_id)))
+		if def == null:
+			continue
+		var gate := TempLayers.refusal(ItemInstance.create(def), TempLayers.EARTH_GUARD, "search", TempLayers.EARTH, {}) == ""
+		var prof := BattleCompiler.profile_of(def, false)     # 不参战的（材料、食物）没有战斗档案
+		var block := float(prof.base_stats.get(&"block", 0.0)) if prof != null else 0.0
+		var by_tags := def.tags.has(&"shield") and block > 0.0 and not def.is_blessed() and not def.has_faith()
+		if by_tags and not ItemAffixes.exclusion(def).is_empty():
+			unlisted.append("%s（%s）" % [def.id, ItemAffixes.exclusion(def)])     # 是盾、有格挡，但不在 P04 词条清单里：不发
+			by_tags = false
+		if gate != by_tags:
+			t.eq(gate, by_tags, "%s：发放条件 = 标签和属性（盾、格挡、在词条清单里）" % def.id)
+		mismatch += 0 if gate == by_tags else 1
+		if gate:
+			shields.append(def)
+	t.eq(mismatch, 0, "发放条件和标签 + 属性逐个定义一致")
+	t.check(shields.size() > 1, "能挂临时层的盾 %d 种：%s" % [shields.size(), shields.map(func(d: ItemDef) -> String: return String(d.id))])
+	var crossing := shields.filter(func(d: ItemDef) -> bool: return inputs.has(String(d.id)))
+	t.eq(crossing.size(), 0, "能挂临时层的盾都不在任何配方输入里：临时层不会被合成消耗")
 	t.not_null(craft, "这一局有合成")
 	if craft == null:
 		g.free()
 		Support.cleanup(PREFIX)
 		return
-	var shield := c.items.get_def(&"round_shield")
 	var tried := 0
-	for id in inputs:
-		var other := c.items.get_def(StringName(id))
-		if other == null:
-			continue
-		tried += 1
-		t.check(craft.resolve(shield, other).is_empty() and craft.resolve(other, shield).is_empty(), "圆盾 + %s：两种顺序都解析不出配方" % id)
-	t.check(tried > 0, "试了 %d 种配对" % tried)
+	var resolved: Array[String] = []
+	for shield in shields:
+		for id in inputs:
+			var other := c.items.get_def(StringName(id))
+			if other == null:
+				continue
+			tried += 1
+			if not craft.resolve(shield, other).is_empty() or not craft.resolve(other, shield).is_empty():
+				resolved.append("%s + %s" % [shield.id, id])
+	t.check(tried > 0, "每种盾和每种配方输入配对，两种顺序都试（%d 对）" % tried)
+	t.eq(resolved, [] as Array[String], "没有一对解析得出配方")
+	print("[p04-a6] 能挂临时层的盾 %d 种 %s × 配方输入 %d 种：%d 对、两种顺序都解析不出配方；有盾标签和格挡但不在词条清单（不发）：%s" % [shields.size(),
+		shields.map(func(d: ItemDef) -> String: return String(d.id)), inputs.size(), tried, unlisted])
 	g.free()
 	Support.cleanup(PREFIX)

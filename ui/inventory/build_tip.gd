@@ -43,6 +43,7 @@ static func _stat_word(def: ItemDef) -> String:
 
 
 #region 永久词条
+## 每行带 affix = 这一行对应的词条 id（flat / pct / edge / room），界面不显示，按 id 对行用
 static func _affix_rows(inst: ItemInstance, board: GridInventory, out: Array[Dictionary]) -> void:
 	var data := ItemAffixes.of(inst)
 	if data.is_empty():
@@ -63,29 +64,29 @@ static func _affix_rows(inst: ItemInstance, board: GridInventory, out: Array[Dic
 			continue
 		match id:
 			ItemAffixes.FLAT:
-				out.append({"layer": PERM, "text": UiText.t("build.flat") % [word, value], "ok": always, "why": ""})
+				out.append({"layer": PERM, "affix": String(id), "text": UiText.t("build.flat") % [word, value], "ok": always, "why": ""})
 			ItemAffixes.PCT:
-				out.append({"layer": PERM, "text": UiText.t("build.pct") % [word, value], "ok": always, "why": ""})
+				out.append({"layer": PERM, "affix": String(id), "text": UiText.t("build.pct") % [word, value], "ok": always, "why": ""})
 			ItemAffixes.EDGE:
 				var text := UiText.t("build.edge") % [word, value]
 				if board == null:
-					out.append({"layer": PERM, "text": text, "ok": null, "why": UiText.t("build.edge_need")})
+					out.append({"layer": PERM, "affix": String(id), "text": text, "ok": null, "why": UiText.t("build.edge_need")})
 				else:
 					var ok := BuildLayers.touches_edge(inst, deep)
-					out.append({"layer": PERM, "text": text, "ok": ok, "why": "" if ok else UiText.t("build.edge_need")})
+					out.append({"layer": PERM, "affix": String(id), "text": text, "ok": ok, "why": "" if ok else UiText.t("build.edge_need")})
 			ItemAffixes.ROOM:
 				var need := int(((r.get("candidates", {}) as Dictionary).get(String(ItemAffixes.ROOM), {}) as Dictionary).get("min_free", 2))
 				var text := UiText.t("build.room") % [word, value]
 				if board == null:
-					out.append({"layer": PERM, "text": text, "ok": null, "why": UiText.t("build.room_need") % need})
+					out.append({"layer": PERM, "affix": String(id), "text": text, "ok": null, "why": UiText.t("build.room_need") % need})
 					continue
 				var bag := board.bag_of(inst.uid)
 				if bag == GridInventory.EMPTY_UID:
-					out.append({"layer": PERM, "text": text, "ok": false, "why": UiText.t("build.room_no_bag") % need})
+					out.append({"layer": PERM, "affix": String(id), "text": text, "ok": false, "why": UiText.t("build.room_no_bag") % need})
 				else:
 					var free := BuildLayers.free_cells(board, bag)
 					var ok := free >= need
-					out.append({"layer": PERM, "text": text, "ok": ok,
+					out.append({"layer": PERM, "affix": String(id), "text": text, "ok": ok,
 						"why": "" if ok else UiText.t("build.room_short") % [free, need], "note": UiText.t("build.room_have") % [free, need] if ok else ""})
 #endregion
 

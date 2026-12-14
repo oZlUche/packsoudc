@@ -89,8 +89,7 @@ static func _role(board: GridInventory, inst: ItemInstance) -> String:
 ## 独立预期格挡：本体（物品定义）+ 每条词条按条件（固定照加；比例不加格挡；贴边看格子；留白看包里空格 ≥ 规则的 min_free）
 ## + 大地守护（挂着、奉大地时：贴边 = 大地 +2；不贴边按 P04.md 记 支柱 +1 / 穹顶 0，本路线只出现贴边）。返回 {value, parts, free}
 static func expect_block(board: GridInventory, inst: ItemInstance, earth: bool) -> Dictionary:
-	var rules := ItemAffixes.rules()
-	var need := int(((rules.get("candidates", {}) as Dictionary).get("room", {}) as Dictionary).get("min_free", 2))
+	var need := min_free()
 	var base := float(BattleCompiler.profile_of(inst.def, false).base_stats.get(&"block", 0.0))
 	var parts: Array[String] = ["本体 %s" % base]
 	var total := base
@@ -116,6 +115,12 @@ static func expect_block(board: GridInventory, inst: ItemInstance, earth: bool) 
 		total += g
 		parts.append("大地守护（%s）+%d" % [{"ground": "大地", "pillar": "支柱", "dome": "穹顶"}[role], g])
 	return {"value": total, "parts": parts, "free": int(bag["free"]), "bag": int(bag["bag"]), "edge": edge}
+
+
+## 留白的门槛：规则表 room 候选的 min_free（读不到 = -1，调用处判失败，不用默认值顶）
+static func min_free() -> int:
+	var row: Variant = (ItemAffixes.rules().get("candidates", {}) as Dictionary).get("room", {})
+	return int((row as Dictionary).get("min_free", -1)) if row is Dictionary else -1
 
 
 static func compiled_block(run: RunState, uid: int) -> float:
@@ -161,7 +166,7 @@ static func leave_room(t: TestCase, run: RunState, uid: int, edge := false) -> D
 					var free := BuildLayers.free_cells(next, bag.uid)
 					if edge and not _touches_edge(next, next.get_item(uid)):
 						continue
-					if (edge or free >= 2) and (best.is_empty() or k < (best["parked"] as Array).size() or (k == (best["parked"] as Array).size() and free > int(best["free"]))):
+					if (edge or free >= min_free()) and (best.is_empty() or k < (best["parked"] as Array).size() or (k == (best["parked"] as Array).size() and free > int(best["free"]))):
 						best = {"bag": bag.uid, "parked": inside.slice(0, k), "at": bag.origin + local, "rot": rot, "free": free}
 	t.check(not best.is_empty(), "试摆：挪 %d 件到地上后，盾放进包 %d、包里空 %d 格" % [(best.get("parked", []) as Array).size(), int(best.get("bag", -1)), int(best.get("free", -1))])
 	if best.is_empty():
@@ -183,7 +188,8 @@ static func watch_hp(run: RunState, sink: Array) -> void:
 		sink.append({"node": n.id, "type": String(n.type), "won": won, "hp": hp, "sec": res.duration_sec()}))
 
 
-static func _hp(run: RunState) -> String:
+## 体力（局内的命数，[member RunState.vitality]），不是战斗生命：战斗生命每场重置，看 [method watch_hp] 记的终局快照
+static func _vitality(run: RunState) -> String:
 	return "%d/%d" % [run.vitality.current, run.vitality.maximum] if run.vitality != null else "?"
 
 
@@ -225,16 +231,20 @@ static func _store_and_find(flow: GameFlow, def: ItemDef, affix: Dictionary) -> 
 	return null
 
 
-static func _walk_extract(flow: GameFlow, run: RunState) -> int:
+## 走到最近的免费撤离点撤离。返回 {target, wallet, funds}：wallet / funds = 按下撤离那一刻（结算之前）的局内钱包和局外资金
+static func _walk_extract(flow: GameFlow, run: RunState) -> Dictionary:
 	var target := Loop._nearest_free_extract(run)
 	if target >= 0 and run.travel.current_id != target:
 		Support.walk_to(flow, target, GameFlow.Screen.EVENT)
+	var out := {"target": target, "wallet": run.wallet.balance if run.wallet != null else 0, "funds": flow.meta.funds}
 	if flow.screen == GameFlow.Screen.EVENT and run.events.pending_event() != null:
 		flow.choose_event(0)
 		Support.settle(flow)
 	if flow.screen != GameFlow.Screen.RESULT and not run.is_over():
+		out["wallet"] = run.wallet.balance if run.wallet != null else 0
+		out["funds"] = flow.meta.funds
 		flow.extract()
-	return target
+	return out
 
 
 static func frame_room_route(t: TestCase, root: Window) -> void:
@@ -250,11 +260,12 @@ static func frame_room_route(t: TestCase, root: Window) -> void:
 		return
 	var who := Formal.identity(run)
 	t.eq(String(who["character"]), "andreus", "默认角色")
-	t.eq(int(who["max_hp"]), 160, "正式生命上限 160（没改基线）")
-	t.eq(run.vitality.current, run.vitality.maximum, "满血出发")
+	t.eq(int(who["max_hp"]), Formal.config_max_hp(who["character"]), "正式生命上限 = 角色配置里的 %d（没改基线）" % Formal.config_max_hp(who["character"]))
+	t.eq(String(who["difficulty"]), String(Formal.default_difficulty(flow)), "难度是出发页默认的第一档（%s）" % who["difficulty"])
+	t.eq(run.vitality.current, run.vitality.maximum, "体力满格出发")
 	t.check(run.build_sample, "构筑小样新局")
 	var run_id := run.run_id
-	ledger.append("出发 %s：%s 生命 %s 负重上限 %d 开局 %s" % [run_id, who["character"], _hp(run), int(who["carry_cap"]), who["board"]])
+	ledger.append("出发 %s：%s 难度 %s 战斗生命上限 %d 体力 %s 负重上限 %d 开局 %s" % [run_id, who["character"], who["difficulty"], int(who["max_hp"]), _vitality(run), int(who["carry_cap"]), who["board"]])
 	var shield := _search_shield(t, flow, run, ROOM_ROUTE)
 	if shield == null:
 		g.free()
@@ -270,7 +281,9 @@ static func frame_room_route(t: TestCase, root: Window) -> void:
 	var room := leave_room(t, run, uid)
 	var free := int(room.get("free", -1))
 	var e1 := _match(t, run, shield, "① 留空后")
-	t.check(int(e1["free"]) >= 2, "包里空 %d 格（≥ 2，留白生效）" % int(e1["free"]))
+	var need := min_free()
+	t.check(need > 0, "规则表里留白的门槛 min_free = %d" % need)
+	t.check(int(e1["free"]) >= need, "包里空 %d 格（≥ 门槛 %d，留白生效）" % [int(e1["free"]), need])
 	ledger.append("① 留空：挪 %s 到地上，盾进包 %d，空 %d 格 · 格挡 %s（%s）" % [(room.get("parked", []) as Array).map(func(u) -> String: return String(run.storage.get_item(int(u)).def.id)), int(e1["bag"]), free, e1["value"], " + ".join(e1["parts"])])
 	# ② 真打一场：最近的战斗点，正式生命
 	var battle := Loop._nearest(run, &"battle")
@@ -282,10 +295,10 @@ static func frame_room_route(t: TestCase, root: Window) -> void:
 	t.eq(int(run.tally["battles_won"]), won0 + 1, "打赢了（正式生命）")
 	var last: Dictionary = fights.back() if not fights.is_empty() else {}
 	var hp: Array = last.get("hp", [-1, -1])
-	t.eq(int(hp[1]), 160, "战斗里生命上限是正式的 160")
+	t.eq(int(hp[1]), int(who["max_hp"]), "战斗里生命上限是正式的 %d" % int(who["max_hp"]))
 	t.check(int(hp[0]) > 0, "活着打完：剩 %d/%d" % [int(hp[0]), int(hp[1])])
 	_match(t, run, shield, "② 战后、拿战利品前")
-	ledger.append("② 战斗点 %d 胜（%.1f 秒），战斗生命剩 %d/%d，体力 %s" % [battle, float(last.get("sec", 0.0)), int(hp[0]), int(hp[1]), _hp(run)])
+	ledger.append("② 战斗点 %d 胜（%.1f 秒），战斗生命剩 %d/%d，体力（命数）%s" % [battle, float(last.get("sec", 0.0)), int(hp[0]), int(hp[1]), _vitality(run)])
 	# ③ 全拿：先往背包里塞（作者答复：保持背包优先），留出来的空格被填，留白休眠；悬浮窗写休眠
 	var board_before := run.board.items().map(func(i: ItemInstance) -> int: return i.uid)
 	var took := flow.take_all_loot()
@@ -295,29 +308,31 @@ static func frame_room_route(t: TestCase, root: Window) -> void:
 		if not board_before.has((raw as ItemInstance).uid):
 			came.append((raw as ItemInstance).uid)
 	var e3 := _match(t, run, shield, "③ 全拿后")
-	var rows := BuildTip.rows(shield, run.board)
-	var room_row: Dictionary = {}
-	for r in rows:
-		if String(r["text"]).contains(UiText.t("build.room").get_slice("%", 0).strip_edges()) or (r as Dictionary).has("note") or String(r.get("why", "")).contains(str(int(e3["free"]))):
-			room_row = r
-	var filled := int(e3["free"]) < 2
+	var room_rows := BuildTip.rows(shield, run.board).filter(func(r: Dictionary) -> bool: return String(r.get("affix", "")) == "room")
+	t.eq(room_rows.size(), 1, "悬浮窗里按词条 id 找到留白那一行")
+	var room_row: Dictionary = room_rows[0] if room_rows.size() == 1 else {}
+	var filled := int(e3["free"]) < need
 	ledger.append("③ 全拿 %d 件（进背包 %s）· 包里空 %d 格 · 格挡 %s（%s）" % [took, came, int(e3["free"]), e3["value"], " + ".join(e3["parts"])])
+	# 这条路线必须真的跨过门槛（全拿挤进盾那只包）：没跨过就是路线失效，直接判失败，不跳过
+	t.check(filled, "全拿挤进盾那只包，跨过门槛：空 %d 格 < %d" % [int(e3["free"]), need])
 	if filled:
 		t.check(float(e3["value"]) < float(e1["value"]), "全拿填满了留出的空格：格挡 %s → %s（留白休眠）" % [e1["value"], e3["value"]])
-		t.check(not room_row.is_empty() and room_row["ok"] == false, "悬浮窗那一行写休眠：%s" % BuildTip.line_of(room_row) if not room_row.is_empty() else "（没找到留白行）")
+		t.check(not room_row.is_empty() and room_row["ok"] == false, "留白那一行写休眠：%s" % BuildTip.line_of(room_row) if not room_row.is_empty() else "（没找到留白行）")
 		# ④ 搬出：把挤进盾那只包的新东西一件件挪到地上，直到空格回到 ≥ 2
 		var moved: Array[int] = []
 		for u in came:
-			if int(expect_block(run.board, shield, false)["free"]) >= 2:
+			if int(expect_block(run.board, shield, false)["free"]) >= need:
 				break
 			if run.board.bag_of(u) == int(e3["bag"]) and InventoryService.transfer_auto(run.board, u, run.storage):
 				moved.append(u)
 		var e4 := _match(t, run, shield, "④ 搬出后")
+		t.check(not moved.is_empty(), "真的搬出了东西（%d 件）" % moved.size())
+		t.check(int(e4["free"]) >= need, "搬出后空格回到门槛以上（%d ≥ %d）" % [int(e4["free"]), need])
 		t.eq(float(e4["value"]), float(e1["value"]), "搬出 %s 后格挡回到 %s" % [moved, e1["value"]])
+		var back_rows := BuildTip.rows(shield, run.board).filter(func(r: Dictionary) -> bool: return String(r.get("affix", "")) == "room")
+		t.check(back_rows.size() == 1 and back_rows[0]["ok"] == true, "留白那一行回到生效")
 		t.check(moved.all(func(u: int) -> bool: return run.storage.has_item(u)), "搬出的在地上，仍归玩家")
 		ledger.append("④ 搬出 %s 到地上 · 包里空 %d 格 · 格挡 %s" % [moved, int(e4["free"]), e4["value"]])
-	else:
-		t.check(filled, "这条路线的全拿应当挤进盾那只包（实际空 %d 格）" % int(e3["free"]))
 	var block_now := compiled_block(run, uid)
 	# ⑤ 存档退出，换一个游戏场景读回（磁盘上的存档）
 	t.check(flow.save_and_quit(), "存档退出")
@@ -336,10 +351,11 @@ static func frame_room_route(t: TestCase, root: Window) -> void:
 	t.eq(ItemAffixes.of(back), affix, "词条逐字段相同")
 	var e5 := _match(t, run2, back, "⑤ 读档后")
 	t.eq(float(e5["value"]), block_now, "读档前后格挡相同")
-	t.eq(_hp(run2), _hp(run) if run.vitality != null else "", "读回来生命相同")
-	ledger.append("⑤ 读档：格挡 %s 生命 %s" % [e5["value"], _hp(run2)])
+	t.eq(_vitality(run2), _vitality(run) if run.vitality != null else "", "读回来体力相同")
+	ledger.append("⑤ 读档：格挡 %s 体力 %s" % [e5["value"], _vitality(run2)])
 	# ⑥ 撤离、入库
-	var target := _walk_extract(flow2, run2)
+	var went := _walk_extract(flow2, run2)
+	var target := int(went["target"])
 	t.eq(flow2.screen, GameFlow.Screen.RESULT, "→ 结算")
 	var result: RunResult = flow2.result
 	t.check(result != null and result.is_extracted(), "撤离成功")
@@ -348,8 +364,13 @@ static func frame_room_route(t: TestCase, root: Window) -> void:
 		Support.cleanup(PREFIX)
 		return
 	t.eq(result.carried.filter(func(i: ItemInstance) -> bool: return i.def == shield.def and ItemAffixes.of(i) == affix).size(), 1, "背出去的里有这面盾")
-	var funds0 := flow2.meta.funds
+	# 资金：起点取在按下撤离之前（结算前），应得 = 起点 + 撤离那一刻钱包里的钱（免费撤离点不收费；撤离按 [method MetaState.absorb] 把钱包余额并进局外）
+	var funds0 := int(went["funds"])
+	var expect_funds := funds0 + int(went["wallet"]) + (result.star_funds if result != null else 0)
+	t.eq(result.star_funds, 0, "这一局没有【众星】之类不论胜负的额外资金")
+	t.eq(result.balance, int(went["wallet"]), "结算余额 = 撤离那一刻的钱包 %d" % int(went["wallet"]))
 	var stored := _store_and_find(flow2, shield.def, affix)
+	t.eq(flow2.meta.funds, expect_funds, "局外资金 %d → %d（= 起点 + 钱包 %d）" % [funds0, flow2.meta.funds, int(went["wallet"])])
 	t.not_null(stored, "仓库里有这面盾，词条相同")
 	if stored == null:
 		g2.free()
@@ -363,7 +384,7 @@ static func frame_room_route(t: TestCase, root: Window) -> void:
 	t.not_null(run3, "下一局出发")
 	if run3 != null:
 		t.check(run3.run_id != run_id, "另一次远征（%s → %s）" % [run_id, run3.run_id])
-		t.eq(int(Formal.identity(run3)["max_hp"]), 160, "下一局还是正式生命")
+		t.eq(int(Formal.identity(run3)["max_hp"]), Formal.config_max_hp(who["character"]), "下一局还是正式生命（角色配置）")
 		var carried_in: ItemInstance = null
 		for raw in run3.board.items():
 			var it := raw as ItemInstance
@@ -414,13 +435,13 @@ static func frame_natural_failure(t: TestCase, root: Window) -> void:
 		var had := run.board.has_item(shield.uid)
 		Support.walk_to(flow, best, GameFlow.Screen.LOOT)
 		var hp: Array = (seen_fights.back() as Dictionary).get("hp", [-1, -1]) if not seen_fights.is_empty() else [-1, -1]
-		fights.append("%d:%s:%s 生命 %d/%d 体力 %s%s" % [best, run.map.get_node(best).type, "胜" if not seen_fights.is_empty() and bool(seen_fights.back()["won"]) else "负", int(hp[0]), int(hp[1]), _hp(run), "" if had else "(盾不在包)"])
+		fights.append("%d:%s:%s 生命 %d/%d 体力 %s%s" % [best, run.map.get_node(best).type, "胜" if not seen_fights.is_empty() and bool(seen_fights.back()["won"]) else "负", int(hp[0]), int(hp[1]), _vitality(run), "" if had else "(盾不在包)"])
 		if flow.screen == GameFlow.Screen.LOOT:
 			flow.discard_loot()
 		Support.settle(flow)
 	t.check(run.is_over() and run.phase == RunState.Phase.DEFEATED, "这一局真的失败了（%s）" % ", ".join(fights))
 	t.check(run.board.has_item(shield.uid), "失败那一刻盾在背包里")
-	t.check(int(run.tally["battles_lost"]) >= 1, "输在战斗里（打了 %d 场，输 %d 场，体力 %s）" % [fights.size(), int(run.tally["battles_lost"]), _hp(run)])
+	t.check(int(run.tally["battles_lost"]) >= 1, "输在战斗里（打了 %d 场，输 %d 场，体力 %s）" % [fights.size(), int(run.tally["battles_lost"]), _vitality(run)])
 	Support.settle(flow)
 	t.eq(flow.screen, GameFlow.Screen.RESULT, "→ 结算")
 	if flow.result != null:
@@ -445,7 +466,8 @@ static func frame_earth_layer(t: TestCase, root: Window) -> void:
 		Support.cleanup(PREFIX)
 		return
 	t.eq(run.active_faith_id(), TempLayers.EARTH, "这一局有效奉大地")
-	t.eq(int(Formal.identity(run)["max_hp"]), 160, "正式生命")
+	var who := Formal.identity(run)
+	t.eq(int(who["max_hp"]), Formal.config_max_hp(who["character"]), "正式生命 = 角色配置 %d" % Formal.config_max_hp(who["character"]))
 	var shield := _search_shield(t, flow, run, EARTH_ROUTE)
 	if shield == null:
 		g.free()

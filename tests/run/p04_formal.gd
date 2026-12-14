@@ -54,9 +54,14 @@ static func depart(g: Node, run_seed: int, difficulty: StringName = &"", build_s
 	setup.choose_scale(&"")
 	if difficulty != &"":
 		var avail := flow.available_difficulties()
+		var picked := false
 		for i in avail.size():
 			if avail[i].id == difficulty:
 				setup.choose_difficulty(i)
+				picked = true
+		if not picked:     # Codex 196e8d143：选不中不许退回默认档
+			push_warning("p04_formal: 出发页没有难度 %s" % difficulty)
+			return null
 	setup.set_run_seed(run_seed)
 	if faith != &"" and not setup.choose_god(faith):
 		return null
@@ -77,6 +82,9 @@ static func depart(g: Node, run_seed: int, difficulty: StringName = &"", build_s
 	ch.build_sample = keep_flag
 	if not went or flow.run == null:
 		return null
+	if difficulty != &"" and flow.run.difficulty_id != difficulty:
+		push_warning("p04_formal: 选的是 %s，这一局是 %s" % [difficulty, flow.run.difficulty_id])
+		return null
 	var map = g.base()
 	if map != null and map.has_method("rules_open") and map.rules_open():
 		map.close_rules()
@@ -84,11 +92,27 @@ static func depart(g: Node, run_seed: int, difficulty: StringName = &"", build_s
 	return flow.run
 
 
-## 一局的身份：角色、生命上限（编译出来的正式值）、负重上限、开局背包
+## 一局的身份：角色、实际难度 id、生命上限（编译出来的正式值）、负重上限、开局背包
 static func identity(run: RunState) -> Dictionary:
 	var spec := run.compile_player()
-	return {"character": String(run.character.id) if run.character != null else "", "max_hp": StatMath.to_int(spec.max_hp),
+	return {"character": String(run.character.id) if run.character != null else "", "difficulty": String(run.difficulty_id),
+		"max_hp": StatMath.to_int(spec.max_hp),
 		"carry_cap": run.carry_capacity(), "board": run.board.items().map(func(i: ItemInstance) -> String: return String(i.def.id))}
+
+
+## 角色配置文件里写的生命上限（直接读 data/characters/<id>.tres，不经过这一局的编译）；读不到 -1
+static func config_max_hp(character_id: String) -> int:
+	var path := "res://data/characters/%s.tres" % character_id
+	if not ResourceLoader.exists(path):
+		return -1
+	var def := load(path) as CharacterDef
+	return int(def.base_stats.get("max_hp", def.base_stats.get(&"max_hp", -1))) if def != null else -1
+
+
+## 出发页不动难度时选中的那一档（解锁了的第一档）
+static func default_difficulty(flow: GameFlow) -> StringName:
+	var avail := flow.available_difficulties()
+	return avail[0].id if not avail.is_empty() else &""
 
 
 ## 老玩家存档的前置（新档要撤离好几局、在撤离点和万神院代表谈过才有信仰，见 test_pantheon_377）：

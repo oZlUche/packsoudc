@@ -184,6 +184,9 @@ static func _play_formal(root: Window, level: StringName, on: bool) -> Dictionar
 	var out := _walk(f, run)
 	out["who"] = "%s 生命 %d" % [who["character"], int(who["max_hp"])]
 	out["max_hp"] = int(who["max_hp"])
+	out["character"] = who["character"]
+	out["difficulty"] = who["difficulty"]
+	out["default_difficulty"] = String(Formal.default_difficulty(f))
 	out["outcome"] = String(f.result.outcome) if f.result != null else "none"
 	out["value"] = f.result.value if f.result != null else -1
 	out["carried"] = f.result.carried.map(func(i: ItemInstance) -> String: return String(i.def.id)) if f.result != null else []
@@ -206,7 +209,12 @@ static func frame_formal_off_vs_on(t: TestCase, root: Window) -> void:
 		t.check(not off.is_empty() and not on.is_empty(), "%s：两局都从出发页出发了" % name)
 		if off.is_empty() or on.is_empty():
 			continue
-		t.eq(int(off["max_hp"]), 160, "%s：正式生命 160（%s）" % [name, off["who"]])
+		var want_level := String(level) if level != &"" else String(off["default_difficulty"])
+		t.eq(String(off["difficulty"]), want_level, "%s：关入口这局实际难度 %s" % [name, off["difficulty"]])
+		t.eq(String(on["difficulty"]), want_level, "%s：开入口这局实际难度 %s" % [name, on["difficulty"]])
+		var cfg := Formal.config_max_hp(String(off["character"]))
+		t.check(cfg > 0, "%s：角色配置里读到生命上限 %d" % [name, cfg])
+		t.eq(int(off["max_hp"]), cfg, "%s：正式生命 = 角色配置 %d（%s）" % [name, cfg, off["who"]])
 		t.eq(off["who"], on["who"], "%s：同一个角色、同样的生命" % name)
 		_compare(t, name, off, on, "[正式]")
 		t.eq(off["hp"], on["hp"], "%s：每场玩家终局生命一致（%s）" % [name, off["hp"]])
