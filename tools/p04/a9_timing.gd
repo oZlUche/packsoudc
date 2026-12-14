@@ -80,7 +80,8 @@ static func _median(xs: Array) -> float:
 	var n := s.size()
 	if n == 0:
 		return -1.0
-	return float(s[n / 2]) if n % 2 == 1 else (float(s[n / 2 - 1]) + float(s[n / 2])) * 0.5
+	var mid := floori(n * 0.5)
+	return float(s[mid]) if n % 2 == 1 else (float(s[mid - 1]) + float(s[mid])) * 0.5
 
 
 static func _mean(xs: Array) -> float:
