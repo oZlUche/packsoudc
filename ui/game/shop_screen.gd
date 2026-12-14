@@ -229,7 +229,7 @@ func withdraw(uid: int) -> bool:
 		return false
 	if _session.taken.has(uid):
 		var from := flow.run.holder_of(uid)
-		var inst := from.remove(uid) if from != null else null
+		var inst := _session.take_back(uid)     # QA-Shop-Bag：装着东西的包先把里面的倒回你这边
 		if inst == null:
 			return false
 		var at: Array = _session._owned[uid]
