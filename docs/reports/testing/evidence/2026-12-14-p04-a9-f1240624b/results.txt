@@ -1,0 +1,48 @@
+通过  59846 项断言，437 个套件，耗时 848515 ms
+SCRIPT ERROR 数量 0
+非预期 ERROR 数量 0
+EXIT=0
+已加载 1349 个脚本；解析失败的话，上方会有引擎自己打的报错。
+内容一致：38 种都对得上
+共 0 条
+通过  2308 项断言，18 个套件，耗时 198979 ms
+target exit 0
+success live 0
+success offline 0
+timeout live 1
+timeout offline 1
+A9_RUN mode=live tool_exit=0 verdict=完成 run_errors=0 log=/tmp/accept-f1240624b-live/success.log
+A9_RUN mode=live tool_exit=1 verdict=进程退出 1；内容：工具判不通过 run_errors=0 log=/tmp/accept-f1240624b-live/timeout.log
+A9_RUN mode=offline tool_exit=0 verdict=完成 run_errors=0 log=/tmp/accept-f1240624b-live/success.log
+A9_RUN mode=offline tool_exit=1 verdict=进程退出 1；内容：工具判不通过 run_errors=0 log=/tmp/accept-f1240624b-live/timeout.log
+A9 完成：/tmp/accept-f1240624b-live/success.tsv
+A9_RUN_EXIT=0
+A9 不通过：快速重开 有效样本 0 < 10；常规准备 有效样本 0 < 10
+A9_RUN_EXIT=1
+A9_RUN mode=offline tool_exit=unknown verdict=成功行不完整（冒号后没有路径） run_errors=0 log=/tmp/accept-fbafb6a89-live/cut-end.log
+5
+A9_RUN mode=offline tool_exit=0 verdict=完成 run_errors=0 log=/tmp/accept-fbafb6a89-live/success.log
+0
+A9_RUN mode=offline tool_exit=1 verdict=进程退出 1；内容：工具判不通过 run_errors=0 log=/tmp/accept-fbafb6a89-live/timeout.log
+1
+A9_RUN mode=offline tool_exit=unknown verdict=成功行不完整（冒号后没有路径） run_errors=0 log=/tmp/accept-fbafb6a89/cut-at-marker
+5
+0	A9_RUN mode=offline tool_exit=unknown verdict=完成 run_errors=0 log=/tmp/accept-9c76bc9a0/zh-small.log
+0	A9_RUN mode=offline tool_exit=unknown verdict=完成 run_errors=0 log=/tmp/accept-9c76bc9a0/zh-medium.log
+0	A9_RUN mode=offline tool_exit=unknown verdict=完成 run_errors=0 log=/tmp/accept-9c76bc9a0/zh-large.log
+0	A9_RUN mode=offline tool_exit=unknown verdict=完成 run_errors=0 log=/tmp/accept-9c76bc9a0/en-small.log
+0	A9_RUN mode=offline tool_exit=unknown verdict=完成 run_errors=0 log=/tmp/accept-9c76bc9a0/en-medium.log
+0	A9_RUN mode=offline tool_exit=unknown verdict=完成 run_errors=0 log=/tmp/accept-9c76bc9a0/en-large.log
+1	A9_RUN mode=offline tool_exit=unknown verdict=工具判不通过 run_errors=0 log=/tmp/accept-9c76bc9a0-timeout/timeout.log
+3	A9_RUN mode=offline tool_exit=unknown verdict=运行中有 ERROR run_errors=1 log=/tmp/accept-9c76bc9a0-noskip/noskip.log
+5	A9_RUN mode=offline tool_exit=unknown verdict=没有结论行（截断、崩溃或超时） run_errors=0 log=/tmp/accept-9c76bc9a0/cut.log
+2	A9_RUN mode=offline tool_exit=unknown verdict=证据写不出去 run_errors=0 log=/tmp/accept-d92c22c28/invalid.log
+3	A9_RUN mode=offline tool_exit=unknown verdict=运行中有 ERROR run_errors=2 log=/tmp/accept-204022fb7/zh-small.log
+3	A9_RUN mode=offline tool_exit=unknown verdict=运行中有 ERROR run_errors=1 log=/tmp/accept-204022fb7/zh-large.log
+3	A9_RUN mode=offline tool_exit=unknown verdict=运行中有 ERROR run_errors=2 log=/tmp/accept-204022fb7/en-medium.log
+4	A9_RUN mode=offline tool_exit=unknown verdict=日志读不到 run_errors=? log=/tmp/accept-f1240624b/missing
+4	A9_RUN mode=offline tool_exit=unknown verdict=日志读不到 run_errors=? log=/tmp/accept-f1240624b/empty
+4	A9_RUN mode=offline tool_exit=unknown verdict=日志读不到 run_errors=? log=/tmp/accept-f1240624b/config
+124	A9_RUN mode=offline tool_exit=124 verdict=进程退出 124；内容：完成 run_errors=0 log=/tmp/accept-f1240624b/kill
+5	A9_RUN mode=offline tool_exit=unknown verdict=成功行不完整（冒号后没有路径） run_errors=0 log=/tmp/accept-f1240624b/partial
+6	A9_RUN mode=offline tool_exit=unknown verdict=结论冲突（结论行 2 条，进程码 无） run_errors=0 log=/tmp/accept-f1240624b/joined
