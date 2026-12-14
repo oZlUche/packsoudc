@@ -27,6 +27,10 @@ var item_tags: Dictionary = {}
 var item_loaded: Dictionary = {}
 ## 273：uid → 威力系数（定点，[member CompiledItem.power_mult]；只记不是 1 的）
 var item_power: Dictionary = {}
+## P04-4（Q66/67）：驱动 uid → 被调用 uid（[member CompiledItem.calls]）
+var item_calls: Dictionary = {}
+## P04-4：停掉自主的件（被调用物）uid → true（[method BattleContext.schedule_rule] 不排它的自发型规则）
+var stopped_uids: Dictionary = {}
 ## 247：装载格上站着还在供给的东西的件（uid → true；[member CombatantSpec.loads] 的宿主）—— [member AbilityRule.free_when_loaded] 查它
 var loaded_holders: Dictionary = {}
 ## 279：uid → 这件攒着的「下一下 +N」（定点，[PrimeNextHit] 写、[DealDamage] 出手时取走；不叠，取较大的）
@@ -84,6 +88,10 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 			rt.item_loaded[it.source_uid] = it.loaded
 		if it.power_mult != StatMath.ONE:
 			rt.item_power[it.source_uid] = it.power_mult     # 273
+		if it.calls != 0:
+			rt.item_calls[it.source_uid] = it.calls     # P04-4
+		if it.stopped:
+			rt.stopped_uids[it.source_uid] = true
 		var blk := it.stats.total_of(BattleStats.BLOCK)
 		if blk > 0:
 			rt.block_layers.append({"uid": it.source_uid, "id": it.def_id, "value": blk})

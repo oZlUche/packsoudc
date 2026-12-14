@@ -25,7 +25,7 @@ const SECTIONS = [
   { name: "战斗", fields: ["combat", "applies", "dormant_keeps_combat"] },
   { name: "邻接", fields: ["adjacency"], hint: "哪几格在中间的画板上画（增益格 / 受益格 / 装载格）；这里配给谁加、加什么、能装上来什么。" },
   { name: "效果与信仰", fields: ["effects", "faith_bonuses"] },
-  { name: "包", fields: ["is_bag", "bag_accept_tags", "bag_mods", "bag_target_tags", "bag_amount_mult", "bag_give_mult", "bag_extra_uses", "bag_wear_free", "bag_wear_save_chance", "bag_value_mult", "bag_weight_mult"] },
+  { name: "包", fields: ["is_bag", "bag_accept_tags", "bag_mods", "bag_target_tags", "bag_amount_mult", "bag_give_mult", "bag_extra_uses", "bag_wear_free", "bag_wear_save_chance", "bag_value_mult", "bag_weight_mult", "bag_solo"] },
   { name: "吃", fields: ["eat_steps", "eat_axes", "eat_trait"] },
   { name: "耐久、附魔、生长", fields: ["wear", "enchant", "growth", "crystal_family"] },
   { name: "魔兽持有", fields: ["wild", "wild_applies"] },

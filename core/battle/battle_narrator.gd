@@ -159,6 +159,11 @@ class _Narration:
 						_alone(i, e, body % [_who(e.side), int(e.payload["count"])])
 					else:
 						_alone(i, e, body % _who(e.side))
+			BattleEvent.ITEM_SKIPPED:
+				if String(e.payload.get(RuleEngine.SHORT, "")) == String(BattleStats.RES_STAMINA) and e.side >= 0:     # P04-4（A9）：耐力不够没出手，战后事实链到这一行
+					var uid := e.get_int(&"uid")
+					_put(i, e, {"side": e.side, "uid": uid, "step": -1, "id": -1, "lines": 0},
+						UiText.t("log.stamina_short") % [_who(e.side), _item(e.side, uid, -1)])
 			BattleEvent.DIED:
 				_alone(i, e, UiText.t("log.down") % _who(e.side))
 			BattleEvent.OVERTIME_STACKED:

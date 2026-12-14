@@ -197,6 +197,9 @@ func faith_tag() -> StringName:
 @export var bag_wear_save_chance: float = 0.0
 ## 209：仅 is_bag 为真时有效：里面的东西卖价倍率（撤离结算、悬浮窗的「值」，[method ItemValue.of_in]）
 @export var bag_value_mult: float = 1.0
+## P04 孤王行囊：仅 is_bag 为真时有效。包里只有一件东西时，这件每有一个空格加多少（主属性 → 每格的量，
+## 主属性按 [ItemAffixes] 的清单分类；清单外的只占格）。空 = 不是这种包。规则见 [BuildLayers]
+@export var bag_solo: Dictionary = {}
 ## 209：仅 is_bag 为真时有效：里面的东西负重倍率（[method ItemWeight.total]、[method ItemWeight.of_in]）
 @export var bag_weight_mult: float = 1.0
 

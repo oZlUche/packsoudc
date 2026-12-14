@@ -94,6 +94,7 @@ func lock() -> bool:
 		var uid := (inst as ItemInstance).uid
 		if not sealed.has(uid):
 			sealed[uid] = true
+			TempLayers.clear(inst as ItemInstance)     # P04：确认托付清除临时层，次数不退
 			fresh += 1
 	if fresh == 0:
 		return false

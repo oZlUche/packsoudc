@@ -76,6 +76,10 @@ var _floating: Array[Control] = []
 var _walk: Array[int] = []
 ## 277 第 3 条：连走两步之间等多久（棋子跳完落地；动画关着不等）
 const WALK_PAUSE_SEC := 0.05
+## P04「试试留空」：这次开的搜索会话是不是新版废墟的普通搜索（是 = 会话本身，结算时看要不要给入口卡）
+var _demo_search: SearchSession = null
+## P04「试试留空」入口卡（右下角，非阻塞；没出 null）
+var _demo_offer: EmptySlotOffer = null
 
 
 func open(payload: Dictionary) -> void:
@@ -860,6 +864,9 @@ func _adopt() -> void:
 		var who := enemy_preview(n.id).get_slice("　", 0)
 		_note("　打 %s：%s，%.1f 秒" % [who if who != "" else "敌人", "赢了" if won else ("平局，按输算" if result.is_draw() else "输了"), result.duration_sec()]))
 	ev.search_closed.connect(func(_n: MapNode, _haul: GridInventory, why: StringName): _note("　" + search_end_text(why)))
+	ev.search_opened.connect(func(n: MapNode, ses: SearchSession):
+		_demo_search = ses if EmptySlotDemo.is_normal_search(_run, n, ses) else null)
+	ev.search_closed.connect(func(_n: MapNode, _haul: GridInventory, why: StringName): _maybe_offer_demo(why))
 	ev.rested.connect(func(_n: MapNode, got: int): _note("　休息：体力 +%d" % got))
 	ev.extract_reached.connect(func(_n: MapNode, fee: int):
 		_note("　到了撤离点%s：按「撤离」结束这一局" % ("（付费：%d 币，%s）" % [fee, "付得起" if _run.wallet.can_afford(fee) else "钱不够"] if fee > 0 else ""))
@@ -1881,6 +1888,39 @@ func _input(event: InputEvent) -> void:
 		finish_reveal()
 		get_viewport().set_input_as_handled()
 #endregion
+
+
+## P04「试试留空」：新版废墟普通搜索第一次正常结算（自己走 / 搜满走，至少搜过一次）后给一张入口卡；账号上处理过就不给
+func _maybe_offer_demo(why: StringName) -> void:
+	var ses := _demo_search
+	_demo_search = null
+	if ses == null or ses.searches_done <= 0 or _demo_offer != null or flow == null:
+		return
+	if not EmptySlotDemo.should_offer(flow.meta, _run, true, why):
+		return
+	_demo_offer = EmptySlotOffer.new().setup(_run, flow, func(text: String): _hud_host.notice(text))
+	add_child(_demo_offer)
+	_demo_offer.resolved.connect(func(_tried: bool): _demo_offer = null)
+	_demo_offer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
+	_demo_offer.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_demo_offer.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_place_demo_offer.call_deferred()
+
+
+## 入口卡贴右下，让开右下那组读数（腰带）和右边那一条
+func _place_demo_offer() -> void:
+	if _demo_offer == null or not is_instance_valid(_demo_offer):
+		return
+	var lift := _hud_host.bottom_inset("right") if _hud_host != null else 0.0
+	var right := _hud_host.right_inset() if _hud_host != null else 0.0
+	var box := _demo_offer.get_combined_minimum_size()
+	_demo_offer.size = box
+	_demo_offer.position = size - box - Vector2(24.0 + right, 16.0 + lift)
+
+
+## 测试用：入口卡（没出 null）
+func demo_offer() -> EmptySlotOffer:
+	return _demo_offer
 
 
 ## 166 补充二 / 218 补充一：调试台「重放战斗 / 背包 / 战前教程」—— 把看过的那条删掉，那一屏下一次露出来再放

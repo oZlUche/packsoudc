@@ -1407,6 +1407,149 @@ static func validate_wear_targets(ctx: Context, report: ImportReport) -> void:
 
 ## 305（作者 2026-11-11 17:13「格挡值我要整数，不能用乘法，考虑改成加法」）：格挡只许加减、只许整数 ——
 ## 道具 / 敌人的基础格挡、任何一条改格挡的 [StatModifier]（包体、插槽、buff、套装…）都查。乘算或带小数报错
+## P04：永久词条规则表（`balance/affix_rules.json`）里点名的道具得存在、主属性真被消费、不是包 / 独有 / 红装
+static func validate_affix_rules(ctx: Context, report: ImportReport, r: Dictionary = ItemAffixes.rules()) -> void:
+	if r.is_empty():
+		report.error("affix_rules", "读不到 %s（文件缺失或不是 JSON 对象）" % ItemAffixes.PATH)
+		return
+	# 先查容器和元素类型，类型对了才遍历、转换（复验 P04-1：类型错的值不许脚本报错后照样「导入成功」）
+	_validate_affix_shape(report, r)
+	# 下面两段只在各自的容器和元素类型都对时才遍历（类型错已在上面报过）
+	var items: Variant = r.get("items", null)
+	if not (items is Dictionary) or (items as Dictionary).values().any(func(v: Variant) -> bool: return not (v is String)):
+		items = {}
+	for raw in items:
+		var id := StringName(String(raw))
+		var def := ctx.items.get(id) as ItemDef
+		if def == null:
+			report.error("affix_rules", "items.%s：不是已导入的道具" % id)
+			continue
+		var why := ItemAffixes.exclusion(def, r)
+		if not why.is_empty():
+			report.error("affix_rules", "items.%s：不能有词条（%s）" % [id, why])
+	var tier := -1
+	var bags_raw: Variant = r.get("search_bags", [])
+	var bags: Array = bags_raw if bags_raw is Array and (bags_raw as Array).all(func(v: Variant) -> bool: return v is String) else []
+	for i in bags.size():
+		var id := StringName(String(bags[i]))
+		var bag := ctx.items.get(id) as ItemDef
+		var where := "search_bags[%d] '%s'" % [i, id]
+		if bag == null:
+			report.error("affix_rules", "%s：不是已导入的道具" % where)
+			continue
+		if not bag.is_bag:
+			report.error("affix_rules", "%s：不是包" % where)
+		if bag.has_tag(&"unique"):
+			report.error("affix_rules", "%s：是专属物，不进普通搜索" % where)
+		if tier >= 0 and bag.rarity != tier:
+			report.error("affix_rules", "%s：要和前面同一档（它是 %d，前面是 %d）" % [where, bag.rarity, tier])
+		tier = bag.rarity
+
+
+## 规则表结构：每个出错的值报出它在表里的位置（`键[下标]` / `candidates.<id>.<键>`）和原因，字段说明见表里的 `field_notes`。
+static func _validate_affix_shape(report: ImportReport, r: Dictionary) -> void:
+	var at := "affix_rules"
+	if not _int_value(r.get("version", null)) or int(r["version"]) != ItemAffixes.RULES_VERSION:
+		report.error(at, "version：要整数 %d（现在 %s）" % [ItemAffixes.RULES_VERSION, JSON.stringify(r.get("version", null))])
+	var slots: Variant = r.get("slots_by_rarity", null)
+	if not (slots is Array) or (slots as Array).size() != ItemAffixes.RED:
+		report.error(at, "slots_by_rarity：要 %d 行（稀有度 0～4）（现在 %s）" % [ItemAffixes.RED, JSON.stringify(slots)])
+	else:
+		for i in (slots as Array).size():
+			var row: Variant = slots[i]
+			if not (row is Array) or (row as Array).size() != 2 or not _nonneg_int(row[0]) or not _nonneg_int(row[1]) or float(row[0]) > float(row[1]):
+				report.error(at, "slots_by_rarity[%d]：要 [下限, 上限] 两个非负整数、下限 ≤ 上限（现在 %s）" % [i, JSON.stringify(row)])
+	var caps: Variant = r.get("complex_cap_by_rarity", null)
+	if not (caps is Array) or (caps as Array).size() != ItemAffixes.RED:
+		report.error(at, "complex_cap_by_rarity：要 %d 个（稀有度 0～4）（现在 %s）" % [ItemAffixes.RED, JSON.stringify(caps)])
+	else:
+		for i in (caps as Array).size():
+			if not _nonneg_int(caps[i]):
+				report.error(at, "complex_cap_by_rarity[%d]：要非负整数（现在 %s）" % [i, JSON.stringify(caps[i])])
+	var weights: Variant = r.get("category_weights", null)
+	if not (weights is Dictionary):
+		report.error(at, "category_weights：要是表（现在 %s）" % JSON.stringify(weights))
+		weights = {}
+	for k in weights:
+		var w: Variant = weights[k]
+		if not (w is float or w is int) or float(w) < 0.0:
+			report.error(at, "category_weights.%s：要非负数（现在 %s）" % [k, JSON.stringify(w)])
+	var bags: Variant = r.get("search_bags", [])
+	if not (bags is Array):
+		report.error(at, "search_bags：要是道具 id 的列表（现在 %s）" % JSON.stringify(bags))
+	else:
+		for i in (bags as Array).size():
+			if not (bags[i] is String) or String(bags[i]).is_empty():
+				report.error(at, "search_bags[%d]：要是道具 id 字符串（现在 %s）" % [i, JSON.stringify(bags[i])])
+	var items: Variant = r.get("items", null)
+	if not (items is Dictionary):
+		report.error(at, "items：要是「道具 id → 主属性」的表（现在 %s）" % JSON.stringify(items))
+	else:
+		for k in items:
+			var stat: Variant = items[k]
+			if not (stat is String) or not ItemAffixes.STATS.has(StringName(String(stat))):
+				report.error(at, "items.%s：主属性要是 damage / block / max_armor（现在 %s）" % [k, JSON.stringify(stat)])
+	var cands: Variant = r.get("candidates", null)
+	if not (cands is Dictionary):
+		report.error(at, "candidates：要是表（现在 %s）" % JSON.stringify(cands))
+		return
+	for id in cands:
+		var row: Variant = cands[id]
+		var path := "candidates.%s" % id
+		if not (row is Dictionary):
+			report.error(at, "%s：要是表（现在 %s）" % [path, JSON.stringify(row)])
+			continue
+		var d := row as Dictionary
+		# 复验 8642eefc3：运行时只认这四种候选（[ItemAffixes] 的 FLAT / PCT / EDGE / ROOM），写错 id（flatt）的那条永远抽不中却照样导入
+		if not AFFIX_CANDIDATES.has(String(id)):
+			report.error(at, "%s：不是认得的候选（只有 %s）" % [path, ", ".join(AFFIX_CANDIDATES)])
+			continue
+		# 比例条要写 percent；定值、边缘、留白要写 values 表（运行时直接读，缺了就是 0 或默认值，不报错）
+		if String(id) == String(ItemAffixes.PCT) and not d.has("percent"):
+			report.error(at, "%s.percent：比例条要写正整数百分点（现在缺）" % path)
+		if String(id) != String(ItemAffixes.PCT) and not d.has("values"):
+			report.error(at, "%s.values：要写「主属性 → 非负整数」的表（现在缺）" % path)
+		if not (d.get("category", null) is String) or not (weights as Dictionary).has(String(d.get("category", ""))):
+			report.error(at, "%s.category：要是 category_weights 里的类别（现在 %s）" % [path, JSON.stringify(d.get("category", null))])
+		if d.has("values"):
+			var values: Variant = d["values"]
+			if values is Dictionary:
+				for stat in values:
+					if not ItemAffixes.STATS.has(StringName(String(stat))):
+						report.error(at, "%s.values.%s：主属性不认识" % [path, stat])
+					elif not _nonneg_int(values[stat]):
+						report.error(at, "%s.values.%s：要非负整数（现在 %s；格挡只许整数加减，305）" % [path, stat, JSON.stringify(values[stat])])
+			else:
+				report.error(at, "%s.values：要是表（现在 %s）" % [path, JSON.stringify(values)])
+		if d.has("percent") and (not _int_value(d["percent"]) or float(d["percent"]) <= 0.0):
+			report.error(at, "%s.percent：要正整数百分点（现在 %s）" % [path, JSON.stringify(d["percent"])])
+		if d.has("min_free") and not _nonneg_int(d["min_free"]):
+			report.error(at, "%s.min_free：要非负整数（现在 %s）" % [path, JSON.stringify(d["min_free"])])
+		if d.has("complex") and not (d["complex"] is bool):
+			report.error(at, "%s.complex：要 true / false（现在 %s）" % [path, JSON.stringify(d["complex"])])
+		if d.has("excludes"):
+			var ex: Variant = d["excludes"]
+			if not (ex is Array):
+				report.error(at, "%s.excludes：要是候选 id 的列表（现在 %s）" % [path, JSON.stringify(ex)])
+			else:
+				for other in ex:
+					if not (other is String) or not (cands as Dictionary).has(String(other)):
+						report.error(at, "%s.excludes：'%s' 不是候选" % [path, other])
+
+
+## P04：运行时认得的候选 id（[ItemAffixes]）
+const AFFIX_CANDIDATES: Array[String] = ["flat", "pct", "edge", "room"]
+
+
+## JSON 的数都是浮点：整数值才算整数（1.5 不算，不截断）
+static func _int_value(v: Variant) -> bool:
+	return (v is int or v is float) and float(v) == floorf(float(v))
+
+
+static func _nonneg_int(v: Variant) -> bool:
+	return _int_value(v) and float(v) >= 0.0
+
+
 static func validate_block_integer(ctx: Context, report: ImportReport) -> void:
 	for table in [ctx.items, ctx.buffs, ctx.enemies]:
 		for id in table:
@@ -2962,12 +3105,17 @@ static func _validate_item(def: ItemDef, report: ImportReport) -> void:
 			report.warn("bag_accept_tags", "不是包，准入标签不会生效")
 		if not def.bag_mods.is_empty():
 			report.warn("bag_mods", "不是包，包体效果不会生效")
-		if def.bag_wear_free or def.bag_wear_save_chance > 0.0 or def.bag_value_mult != 1.0 or def.bag_weight_mult != 1.0 or def.bag_amount_mult != 1.0 or def.bag_give_mult != 1.0 or def.bag_extra_uses != 0 or not def.bag_target_tags.is_empty():
+		if def.bag_wear_free or def.bag_wear_save_chance > 0.0 or def.bag_value_mult != 1.0 or def.bag_weight_mult != 1.0 or def.bag_amount_mult != 1.0 or def.bag_give_mult != 1.0 or def.bag_extra_uses != 0 or not def.bag_target_tags.is_empty() or not def.bag_solo.is_empty():
 			report.warn("bag_wear_free", "不是包，包体效果不会生效")     # 209：三个包体字段同一句
 	elif def.bag_value_mult < 0.0 or def.bag_weight_mult < 0.0 or def.bag_amount_mult < 0.0 or def.bag_give_mult < 0.0:
 		report.error("bag_value_mult", "倍率不能为负")
 	if def.bag_extra_uses < 0:
 		report.error("bag_extra_uses", "多用次数不能为负")
+	for k in def.bag_solo:     # P04 孤王行囊
+		if not ItemAffixes.STATS.has(StringName(String(k))):
+			report.error("bag_solo.%s" % k, "认不得的主属性（damage / block / max_armor）")
+		elif not (def.bag_solo[k] is int or def.bag_solo[k] is float) or float(def.bag_solo[k]) != floorf(float(def.bag_solo[k])) or float(def.bag_solo[k]) < 0.0:
+			report.error("bag_solo.%s" % k, "每格的量得是非负整数")
 	if def.bag_wear_save_chance < 0.0 or def.bag_wear_save_chance > 1.0:
 		report.error("bag_wear_save_chance", "概率要在 0 到 1 之间")
 

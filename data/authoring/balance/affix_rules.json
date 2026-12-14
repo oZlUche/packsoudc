@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "note": "P04 永久词条首测方案（docs/collaboration/P04.md §1）。数值和名单是可执行的首测值，尚无平衡结论",
+  "field_notes": {
+    "version": "规则版本，整数（不许小数）；改结构才加 1（已抽到的词条按存的值照用，不追改）",
+    "slots_by_rarity": "稀有度 0～4 各一行 [下限, 上限]，非负整数、下限 ≤ 上限，区间内等概率；红装（5）不入池",
+    "complex_cap_by_rarity": "稀有度 0～4 各一个：复杂条（贴边、留白）最多几条，非负整数",
+    "category_weights": "类别 → 权重（非负数），先在还能抽的类别里按权重抽，再在类内等权抽",
+    "search_bags": "构筑小样新局的普通搜索额外放行的包 id 列表（字符串）；必须是包、非专属、同一档；资源点不放行",
+    "items": "道具 id → 主属性（damage / block / max_armor），只有这里列的能有词条",
+    "candidates": "候选 id → {category 类别, values 各主属性的值（非负整数）, percent 比例的百分点（正整数，5 = +5%；格挡不出，305）, complex 是否复杂条, min_free 留白要的空格, excludes 互斥候选}"
+  },
+  "slots_by_rarity": [[0, 0], [1, 1], [1, 2], [2, 3], [3, 4]],
+  "complex_cap_by_rarity": [0, 1, 1, 1, 1],
+  "category_weights": {"numeric": 40, "space": 25},
+  "search_bags": ["lone_king_pack", "studded_satchel"],
+  "items": {
+    "knife": "damage",
+    "shortsword": "damage",
+    "scimitar": "damage",
+    "cleaver": "damage",
+    "twin_blades": "damage",
+    "quenched_dagger": "damage",
+    "broadsword": "damage",
+    "battle_axe": "damage",
+    "bone_spear": "damage",
+    "bone_broadsword": "damage",
+    "grand_magus_staff": "damage",
+    "round_shield": "block",
+    "tower_shield": "block",
+    "kite_shield": "block",
+    "steel_round_shield": "block",
+    "riposte_buckler": "block",
+    "brass_plating": "block",
+    "leather_armor": "max_armor",
+    "chain_mail": "max_armor",
+    "knight_plate": "max_armor"
+  },
+  "candidates": {
+    "flat": {"category": "numeric", "values": {"damage": 1, "block": 1, "max_armor": 8}},
+    "pct": {"category": "numeric", "percent": 5},
+    "edge": {"category": "space", "complex": true, "values": {"damage": 2, "block": 1, "max_armor": 12}, "excludes": ["room"]},
+    "room": {"category": "space", "complex": true, "min_free": 2, "values": {"damage": 2, "block": 2, "max_armor": 16}, "excludes": ["edge"]}
+  }
+}

@@ -90,6 +90,7 @@ func open(payload: Dictionary) -> void:
 	col.add_child(_view)
 	_view.set_header_visible(false)
 	_view.finished.connect(_on_finished)
+	_view.fact_pressed.connect(open_fact)     # P04-4（A9）
 	# 109（作者定）：倍速跨局继承 —— 开场按设置里的，切了就写回去
 	if flow.settings != null:
 		_view.set_speed(flow.settings.battle_speed)
@@ -291,6 +292,18 @@ func open_book() -> void:
 				_meter.visible = true
 			if is_instance_valid(self) and _view != null:
 				_view.release(&"replays"))
+
+
+## P04-4（A9）：点了一条战后事实 —— 开本局回放簿、选中这一场，战记筛到那件、跳到第一条证据；回放簿开不了就在小战记里跳过去
+func open_fact(fact: Dictionary) -> void:
+	if _replay_path != "" and ReplayBookScreen.opener.is_valid():
+		open_book()
+		var book = ReplayBookScreen.current
+		if book != null:
+			book.focus_fact(fact)
+			return
+	_view.set_log_open(true, true)
+	_view.seek(StatMath.to_float(int(fact.get("at", 0))))
 
 
 ## 472：战后的「回放」键（测试看；没出来 null）

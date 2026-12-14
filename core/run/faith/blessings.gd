@@ -116,7 +116,7 @@ static func substitute(ids: Array[StringName], db: ItemDatabase, active_faith: S
 
 ## 就地把一件实例换成赐福版（形状一样，位置 / 朝向 / uid 不动）。返回换成的定义；换不了 null
 static func bless_instance(inst: ItemInstance, db: ItemDatabase, faith_id: StringName) -> ItemDef:
-	if inst == null or inst.def == null:
+	if inst == null or inst.def == null or TempLayers.held(inst):     # P04：挂着临时层的不再派生（互斥）
 		return null
 	var v := variant_of(db, inst.def.id, faith_id)
 	if v == null:
@@ -132,7 +132,7 @@ static func best_candidate(container: ItemContainer, db: ItemDatabase, faith_id:
 		return null
 	for raw in container.items():
 		var inst := raw as ItemInstance
-		if inst == null or variant_of(db, inst.def.id, faith_id) == null:
+		if inst == null or TempLayers.held(inst) or variant_of(db, inst.def.id, faith_id) == null:
 			continue
 		if best == null or ItemValue.of(inst.def) > ItemValue.of(best.def) or (ItemValue.of(inst.def) == ItemValue.of(best.def) and inst.uid < best.uid):
 			best = inst

@@ -98,6 +98,9 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 
 	# --- 3. 包体效果施加给内容物 ---
 	_apply_bag_effects(board, fighters, stats)
+	# --- 3b. P04：永久词条、孤王行囊（[BuildLayers]，试摆与提示共用）---
+	BuildLayers.apply_affixes(board, fighters, stats)
+	BuildLayers.apply_solo_bags(board, fighters, stats)
 
 	# --- 4. 整单位的修饰：套装与一局 buff 给每一件参战道具（规则在第 8 步收）---
 	for uid in fighters:
@@ -120,6 +123,11 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			extra.append_array(bonus.rules)
 		if not extra.is_empty():
 			bonus_rules[uid] = extra
+
+	# --- 4c. P04：局内临时赐福层「大地守护」（只在有效奉大地时）---
+	# 编译输入里的信仰是对象标签（`faith:earth`，[method RunState.compile_player] 用 [method FaithTags.tag_of] 填），先换回神 ID 再比（A5 返修）
+	if not inp.wild and FaithTags.id_of_tag(active_faith) == TempLayers.EARTH:
+		BuildLayers.apply_earth_guard(board, fighters, stats, dormant)
 
 	# --- 4b'. 生长（207）：长到第几阶记在实例上，取当前阶那一份（不累加）+ 抽中的额外效果；休眠的不算 ---
 	for uid in fighters:
@@ -196,6 +204,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 		if not item.loaded.is_empty():
 			set_.ensure(BattleStats.LOAD_STEPS).base = item.loaded.size() * StatMath.ONE     # 175：一轮几下，[CycleCadence] 读它
 		spec.add(item)
+	resolve_calls(board, spec)     # P04-4
 
 	# --- 7. 按件（105 3.2）---
 	_apply_scoped(spec, board, inp)
@@ -702,3 +711,31 @@ static func _lit_neighbors(
 		found.append(other)
 	found.sort()
 	return found
+
+
+## P04-4（Q66/67，测试配置）：规则里带 [CallItem] 的件，调用占着它原点左边一格的那件参战物（不是它自己）。
+## 被调用的那件停掉自主（[member CompiledItem.stopped]）。一件只调一件；左边没有参战物就不配，出手时记「没有被调用物」
+static func resolve_calls(board: GridInventory, spec: CombatantSpec) -> void:
+	for raw in spec.items:
+		var item := raw as CompiledItem
+		if not _has_call(item.rules):
+			continue
+		var inst := board.get_item(item.source_uid)
+		if inst == null:
+			continue
+		var left := board.cell_uid(inst.origin + Vector2i(-1, 0))
+		var target := spec.item_of(left) if left != GridInventory.EMPTY_UID and left != item.source_uid else null
+		if target == null:
+			continue
+		item.calls = left
+		target.stopped = true
+
+
+static func _has_call(rules: Array[AbilityRule]) -> bool:
+	for rule in rules:
+		if rule == null:
+			continue
+		for e in rule.effects:
+			if e is CallItem:
+				return true
+	return false

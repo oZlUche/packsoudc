@@ -9,11 +9,14 @@ var _items := {}
 var _history: Array[GridInventory] = []
 var _checkpoint: Dictionary
 var _closed := false
+## P04「试试留空」：演示用的草稿局（[EmptySlotDemo]）—— 不留检查点、[method confirm] 一律拒绝，演示布局绝不提交
+var sandbox := false
 
 
-func _init(run: RunState) -> void:
+func _init(run: RunState, p_sandbox := false) -> void:
 	_run = run
-	_checkpoint = run.to_dict().duplicate(true)
+	sandbox = p_sandbox
+	_checkpoint = {} if sandbox else run.to_dict().duplicate(true)
 	for inst: ItemInstance in run.board.items() + run.storage.items():
 		_items[inst.uid] = inst
 	board = run.board.layout_copy()
@@ -102,10 +105,17 @@ func preview(uid: int, at: Vector2i, rot: int, group: Array[int] = [], park := f
 	return next
 
 
+## P04 返修（Codex 7d45d69db）：这一次试摆里有没有**成功改变过布局**（撤销不清；放回原样、被拒的拖放不算）。
+## 「试试留空」演示按它判「真摆过」，和用哪种方式关窗无关
+var changed_once := false
+
+
 func move(uid: int, at: Vector2i, rot: int, group: Array[int] = [], park := false) -> bool:
 	var next := preview(uid, at, rot, group, park)
 	if next == null:
 		return false
+	if not changed_once and JSON.stringify(next.to_dict()) != JSON.stringify(board.to_dict()):
+		changed_once = true
 	_history.append(board)
 	board = next
 	return true
@@ -172,6 +182,9 @@ func measure(target: GridInventory = board) -> Dictionary:
 
 ## 仅在原局未变、没有外部交易时提交。逐件保留真实引用，整盘重排不重发置入事件。
 func confirm() -> bool:
+	if sandbox:
+		reason = "trial.demo_refuse"
+		return false
 	if _closed or _run.is_over() or _run.events.current_shop != null or _run.to_dict() != _checkpoint:
 		reason = "trial.stale"
 		return false

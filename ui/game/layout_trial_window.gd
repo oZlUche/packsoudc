@@ -18,11 +18,16 @@ var _rotation := 0
 var _members: Array[int] = []
 var _last := []
 var _names := {}
+## P04「试试留空」：演示模式（开窗前设）—— 草稿局（[EmptySlotDemo]）、没有「确认摆放」，换成「完成」；
+## 关窗时回调 [member on_end]（真 = 这次成功改变过布局，[member LayoutTrial.changed_once]；按「完成」还是关窗不影响），宿主记体验状态、给来源提示
+var demo := false
+var on_end := Callable()
+var _ended := false
 
 
 func start(run: RunState) -> void:
 	_run = run
-	trial = Trial.new(run)
+	trial = Trial.new(run, demo)
 	var grouped := {}
 	for inst: ItemInstance in run.board.items() + run.storage.items():
 		grouped.get_or_add(Names.of_item(inst), []).append(inst.uid)
@@ -30,7 +35,7 @@ func start(run: RunState) -> void:
 		var ids: Array = grouped[title_text]
 		for i in ids.size():
 			_names[ids[i]] = title_text if ids.size() == 1 else "%s · %d" % [title_text, i + 1]
-	title = UiText.t("trial.title")
+	title = UiText.t("trial.demo_title" if demo else "trial.title")
 	transient = true
 	exclusive = true
 	unresizable = true
@@ -56,7 +61,7 @@ func start(run: RunState) -> void:
 	frame.position = Vector2(22, 72) + (area - frame.size) * 0.5
 	grid.grab_requested.connect(_grab)
 
-	_label(bg, Vector2(26, 478), Vector2(625, 42), 17).text = UiText.t("trial.bench")
+	_label(bg, Vector2(26, 478), Vector2(625, 42), 17).text = UiText.t("trial.demo_bench" if demo else "trial.bench")
 	_tray.position = Vector2(26, 523)
 	_tray.size = Vector2(620, 116)
 	bg.add_child(_tray)
@@ -75,8 +80,11 @@ func start(run: RunState) -> void:
 	controls.add_child(UiTheme.make_stone_button(UiText.t("trial.undo"), _undo))
 	_details = UiTheme.make_stone_button(UiText.t("trial.details"), _toggle)
 	controls.add_child(_details)
-	controls.add_child(UiTheme.make_stone_button(UiText.t("trial.cancel"), _close))
-	controls.add_child(UiTheme.make_stone_button(UiText.t("trial.apply"), _apply, true))
+	if demo:
+		controls.add_child(UiTheme.make_stone_button(UiText.t("trial.demo_done"), _finish, true))
+	else:
+		controls.add_child(UiTheme.make_stone_button(UiText.t("trial.cancel"), _close))
+		controls.add_child(UiTheme.make_stone_button(UiText.t("trial.apply"), _apply, true))
 	close_requested.connect(_close)
 	window_input.connect(_handle)
 	_refresh()
@@ -214,7 +222,26 @@ func _apply() -> void:
 		_hint.text = UiText.t(trial.reason)
 
 
+## 演示：按「完成」
+func _finish() -> void:
+	_close()
+
+
+func _end() -> void:
+	if demo and not _ended:
+		_ended = true
+		if on_end.is_valid():
+			on_end.call(trial != null and trial.changed_once)
+
+
+## 演示开头那句：条件和差值（名字按当前语言取正式名）
+func demo_hint() -> String:
+	var n := func(id: StringName) -> String: return Names.of(_run.items.get_def(id))
+	return UiText.t("trial.demo_hint") % [n.call(EmptySlotDemo.SHIELD), n.call(EmptySlotDemo.PACK), n.call(EmptySlotDemo.FILLER), n.call(EmptySlotDemo.SATCHEL)]
+
+
 func _close() -> void:
+	_end()
 	InventoryView.set_focused(null, get_tree())
 	hide()
 	queue_free()
@@ -253,10 +280,38 @@ func _stats(lines: Array[String], heading: String, a: Dictionary, b: Dictionary,
 		lines.append_array(rows)
 
 
+## P04：构筑三层（词条 / 孤王行囊 / 大地守护）在原布局和这一版之间变了的行：失去的「−」、新得的「+」，失效原因点名第二件或跨包
+func _build_changes(lines: Array[String], target: GridInventory) -> void:
+	var faith := _run.selected_faith
+	var uids := {}
+	for inst: ItemInstance in _run.board.items() + target.items():
+		uids[inst.uid] = true
+	for uid in uids:
+		var before := _build_lines(_run.board, uid, faith)
+		var after := _build_lines(target, uid, faith)
+		for line in before:
+			if not after.has(line):
+				lines.append("− " + _name(uid) + "  " + line)
+		for line in after:
+			if not before.has(line):
+				lines.append("+ " + _name(uid) + "  " + line)
+
+
+func _build_lines(board: GridInventory, uid: int, faith: StringName) -> Array[String]:
+	var out: Array[String] = []
+	if not board.has_item(uid):
+		return out
+	for line in BuildTip.short_lines(BuildTip.rows(board.get_item(uid), board, [], faith)):
+		out.append(Glossary.strip_bbcode(line))
+	return out
+
+
 func describe(target: GridInventory) -> String:
 	var a := trial.original
 	var b := trial.measure(target)
 	var lines: Array[String] = []
+	if demo:
+		lines.append(demo_hint() + "\n")     # 演示的条件和差值放在右栏最上面（顶端那行只放操作，大字号也不压棋盘）
 	for key in a.totals:
 		lines.append(UiText.t("trial." + key) + "   " + arrow(a.totals[key], b.totals[key], "%" if key == "fill" else ""))
 	var removed := trial.outgoing(target)
@@ -285,6 +340,7 @@ func describe(target: GridInventory) -> String:
 		for line in b.conditions[uid]:
 			if not a.conditions.get(uid, []).has(line):
 				lines.append("+ " + _name(uid) + "  " + line)
+	_build_changes(lines, target)
 	var pair := removed.size() == 1 and added.size() == 1
 	var all: Dictionary = a.values.duplicate()
 	all.merge(b.values)
@@ -297,7 +353,7 @@ func describe(target: GridInventory) -> String:
 	lines.append("\n" + UiText.t("trial.note"))
 	if _expanded:
 		for inst: ItemInstance in target.items():
-			var source: String = _run.item_sources.get(str(inst.uid), {}).get("source", "found")
+			var source: String = "demo_copy" if demo else _run.item_sources.get(str(inst.uid), {}).get("source", "found")
 			lines.append("\n%s · %s %s" % [_name(inst.uid), UiText.t("trial.source"), UiText.t("trial." + source)])
 			for line in b.conditions.get(inst.uid, []):
 				if a.conditions.get(inst.uid, []).has(line):

@@ -30,6 +30,34 @@ var searches_done: int = 0
 var found: Array[StringName] = []
 ## 收获容器（6.1 的做法）：每搜一次找到的摆进来，亮出来的可以直接从这里拿走；会话结束时剩下的就是 [method haul]
 var haul_box: GridInventory = null
+## P04：普通搜索 / 宝箱 / 发掘（只有普通搜索的新实物生成词条）
+const KIND_SEARCH := &"search"
+const KIND_CHEST := &"chest"
+const KIND_DIG := &"dig"
+## P04-5 返修（A3）：这个点搜索随机数走到哪了，记进节点内容（跟着图存，字符串存 64 位状态，JSON 不丢精度）。
+## 中途存档读回、关屏再开时会话重建，接着这个状态往下抽，不从头再来（以前读档后第二次搜用的是第一次的随机数）
+const RNG_KEY := "search_rng"
+## 这一次会话记不记 [constant RNG_KEY]（只在开了构筑小样入口的新局里，[member NodeEvents.resume_search_rng]）
+var keep_rng: bool = false
+
+
+## 节点里记着的随机数状态接到 [param p_rng] 上；没记过（第一次进、旧档）不动。返回接上了没有
+static func resume_rng(node_: MapNode, key: String, p_rng: RandomNumberGenerator) -> bool:
+	if node_ == null or p_rng == null or not node_.content.has(key):
+		return false
+	var raw := String(node_.content[key])
+	if not raw.is_valid_int():
+		return false
+	p_rng.state = raw.to_int()
+	return true
+
+
+static func keep_rng_state(node_: MapNode, key: String, p_rng: RandomNumberGenerator) -> void:
+	if node_ != null and p_rng != null:
+		node_.content[key] = str(p_rng.state)
+var kind: StringName = KIND_SEARCH
+## P04：最近一次 [method search] 新放进收获箱的实例（遭遇了就是空的）
+var last_new: Array[ItemInstance] = []
 var encounter: Dictionary = {}
 var active: bool = true
 ## 095：翻到的东西按概率换成赐福版 `func(ids) -> ids`（NodeEvents 接）
@@ -48,6 +76,9 @@ var bonus_cb: Callable = Callable()
 var fixed_finds: Array[StringName] = []
 ## 大地之神【发掘】开的那一次：借这个点的深度、危险、产物表抽，但不算这个点搜过的次数、不读节点内容里的教程设置
 var detached: bool = false
+## P04（Q-P04-1 答复）：这次普通搜索额外放行的包（规则默认不出包；资源点、选了材料类的那一次不放行）。只进主抽，档内各取基础权重 1，不吃产物表；
+## 档的总权重不变（[method item_weights] 档内摊开）。由 [RunState] 在构筑小样新局开会话时设
+var extra_ids: Array[StringName] = []
 
 
 func _init(p_node: MapNode, p_rules: SearchRules, p_items: ItemDatabase, p_rng: RandomNumberGenerator, p_depth: float = 0.0) -> void:
@@ -107,12 +138,15 @@ func search() -> Dictionary:
 		if built is Dictionary and not (built as Dictionary).is_empty():
 			met = built
 	var got: Array[StringName] = []
+	last_new.clear()
 	if met.is_empty():
 		got = _scripted_finds(k)
 		# 246 补充二：抽来的魔晶石换品、抽次数 —— 随机数另起一条（由主随机数派生、不消耗它），剧本给的不动
 		var crng: RandomNumberGenerator = null
 		if got.is_empty():
-			got = draw_items(rules, items, depth, node.danger if node != null else 0, rng, -1, search_floor, produce, only_tags, other_share)
+			# P04：选了材料类的这一次（资源点）不放行，回落到普通候选时也不出（Codex 复验 1）
+			var allow: Array[StringName] = extra_ids if only_tags.is_empty() else ([] as Array[StringName])
+			got = draw_items(rules, items, depth, node.danger if node != null else 0, rng, -1, search_floor, produce, only_tags, other_share, allow)
 			if bonus_items > 0 and not only_tags.is_empty():
 				var extra := _bonus_draw(bonus_items)
 				got.append_array(extra)
@@ -133,11 +167,16 @@ func search() -> Dictionary:
 		if packed["board"] != haul_box:
 			haul_box = packed["board"]
 			haul_changed.emit(haul_box)
+		for inst in haul_box.items():
+			if not before.has((inst as ItemInstance).uid):
+				last_new.append(inst)
 		if crng != null:
 			CrystalRoll.roll_charges_of(haul_box.items().filter(func(i: ItemInstance) -> bool: return not before.has(i.uid)), crng)
 	searches_done += 1
 	if node != null and not detached:
 		node.content["searches"] = searches_done
+		if keep_rng:
+			keep_rng_state(node, RNG_KEY, rng)
 	encounter = met
 	searched.emit(got, met)
 	if not met.is_empty():
@@ -268,15 +307,15 @@ static func floor_text(p_floor: Array[int]) -> String:
 static func draw_items(
 	p_rules: SearchRules, p_items: ItemDatabase, p_depth: float, danger: int, p_rng: RandomNumberGenerator,
 	rarity_cap: int = -1, p_floor: Array[int] = [], p_produce: Dictionary = {},
-	p_only: Array = [], p_other_share: float = 0.0
+	p_only: Array = [], p_other_share: float = 0.0, p_extra: Array[StringName] = []
 ) -> Array[StringName]:
 	var out: Array[StringName] = []
 	if p_rules == null or p_items == null:
 		return out
-	var cands := candidates(p_rules, p_items, rarity_cap)
+	var cands := candidates(p_rules, p_items, rarity_cap, p_extra)
 	if cands.is_empty():
 		return out
-	var weights := item_weights(cands, p_rules, p_items, p_depth, danger, p_produce)
+	var weights := item_weights(cands, p_rules, p_items, p_depth, danger, p_produce, p_extra)
 	# 267 C：材料节点的那一类（过滤后空了就当普通点，别让节点空手）
 	var kind_c: Array[StringName] = []
 	if not p_only.is_empty():
@@ -307,12 +346,13 @@ static func draw_items(
 ## 每件的抽取权重（474，作者 12-12 定：先抽档、再档内抽）：那一档的权重（[method SearchRules.rarity_weight]，含深度与危险上偏）
 ## 按档内产物加权摊开，档内合计 = 那一档的权重。于是一次单步加权抽取就等于「先抽档、再在档内按产物加权抽件」，
 ## 保底抽（只看高于下限的那几档）、材料节点那一类也照样成立
-static func item_weights(ids: Array[StringName], p_rules: SearchRules, p_items: ItemDatabase, p_depth: float, danger: int, p_produce: Dictionary) -> Array[float]:
+## [param p_flat]：这些 id 不吃产物表，基础权重 1（P04 额外放行的包，同档等权）
+static func item_weights(ids: Array[StringName], p_rules: SearchRules, p_items: ItemDatabase, p_depth: float, danger: int, p_produce: Dictionary, p_flat: Array[StringName] = []) -> Array[float]:
 	var out: Array[float] = []
 	var tier_sum := {}
 	for id in ids:
 		var d := p_items.get_def(id)
-		var m := weight_mult(d, p_produce)
+		var m := 1.0 if p_flat.has(id) else weight_mult(d, p_produce)
 		out.append(m)
 		tier_sum[d.rarity] = float(tier_sum.get(d.rarity, 0.0)) + m
 	for j in ids.size():
@@ -383,12 +423,12 @@ static func _draw_at_least(cands: Array[StringName], weights: Array[float], p_it
 	return cands[p_rng.randi_range(0, cands.size() - 1)]
 
 
-## 能搜出来的道具，id 升序
-static func candidates(p_rules: SearchRules, p_items: ItemDatabase, rarity_cap: int = -1) -> Array[StringName]:
+## 能搜出来的道具，id 升序。[param p_extra] 里的包即使规则不出包也放行（P04），其余条件照旧
+static func candidates(p_rules: SearchRules, p_items: ItemDatabase, rarity_cap: int = -1, p_extra: Array[StringName] = []) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for id in p_items.ids():
 		var d := p_items.get_def(id)
-		if d == null or (d.is_bag and not p_rules.include_bags) or d.is_bullion():     # 244：金银只有商店出
+		if d == null or (d.is_bag and not p_rules.include_bags and not p_extra.has(id)) or d.is_bullion():     # 244：金银只有商店出
 			continue
 		if rarity_cap >= 0 and d.rarity > rarity_cap:
 			continue

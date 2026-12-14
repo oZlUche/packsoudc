@@ -166,12 +166,13 @@ func top_inset() -> float:
 	return bottom
 
 
-## 166：底下那几组（左下图例与路线、右下腰带……）从下往上占到多高
-func bottom_inset() -> float:
+## 166：底下那几组（左下图例与路线、右下腰带……）从下往上占到多高。[param side] 给了只看那一头（"right" = 右下，P04 入口卡让开腰带）
+func bottom_inset(side: String = "") -> float:
 	var top := 0.0
 	for e in (layout.entries if layout != null else []):
 		var w: HudWidget = widgets.get(StringName(e["id"]), null)
-		if w != null and w.visible and String(e["anchor"]).begins_with("bottom"):
+		var a := String(e["anchor"])
+		if w != null and w.visible and a.begins_with("bottom") and (side == "" or a.ends_with(side)):
 			top = maxf(top, size.y - w.position.y)
 	return top
 

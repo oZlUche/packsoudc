@@ -12,6 +12,14 @@ var runtime: RuleRuntime
 var event: BattleEvent = null
 ## 175：反应结算时被吃掉的印的层数（爆燃「按中毒层数一次火伤」读它）；0 = 不是反应
 var reaction_stacks: int = 0
+## P04-4（Q108）：这次发动的类型（[constant RuleEngine.KIND_AUTO] 自主 / chain 连带 / enchant 附魔 / extra 额外 / call 调用）、
+## 父事件、根事件、自己这一下出手事件的 seq（没发出手事件 = -1）
+var kind: StringName = &"auto"
+var parent: int = -1
+var root: int = -1
+var fire_seq: int = -1
+## P04-4（A7）：这一下已经调用过了（同一下带两个 [CallItem] 也只调一次）
+var call_done: bool = false
 
 
 static func create(p_battle: BattleContext, p_owner: CombatantRuntime, p_rt: RuleRuntime) -> RuleContext:

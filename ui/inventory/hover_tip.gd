@@ -105,6 +105,8 @@ class TipWindow extends PanelContainer:
 	var pot_body: RichTextLabel
 	## 作者 12-11：食堂外的「下锅」小节先藏着，固定悬浮窗后才展开
 	var pot_on_pin := false
+	## P04：构筑三层的详情（固定后接在正文后面）
+	var build_detail := ""
 	## 257：道具窗的赐福小节 —— 居中神名的虚线（[method titled_dash]）+ 两列行；没有就藏
 	var faith_dash: HBoxContainer
 	var faith_title: RichTextLabel
@@ -483,15 +485,16 @@ class TipWindow extends PanelContainer:
 		UiTheme.set_rich(fight_body, fight)
 		var pot := String(full.get("pot", ""))     # 作者 11-27（71）：「下锅」小节在正文前面
 		pot_on_pin = bool(full.get("pot_on_pin", false))
+		build_detail = String(full.get("build_detail", ""))
 		var pot_shown := pot != "" and not pot_on_pin
 		pot_dash.visible = pot_shown
 		pot_body.visible = pot_shown
 		UiTheme.set_rich(pot_title, String(full.get("pot_title", "")))
 		UiTheme.set_rich(pot_body, pot)
 		sep.visible = (has_body or pot_shown) and fight == ""     # 417：有「战斗」小节时它的虚线就是分隔
+		body.visible = has_body
 		if pinned:
 			show_pinned_details()
-		body.visible = has_body
 		var faith := String(full.get("faith", ""))     # 257：赐福小节
 		faith_dash.visible = faith != ""
 		faith_body.visible = faith != ""
@@ -506,6 +509,11 @@ class TipWindow extends PanelContainer:
 	func show_pinned_details() -> void:
 		if item_mode and not honor_route.is_empty():
 			UiTheme.set_rich(body, plain_body + "\n" + honor_route)
+		if item_mode and not build_detail.is_empty():     # P04：固定后展开构筑加成的分列详情（读原文，重复固定不重复接）
+			var raw := String(body.get_meta(&"raw", ""))
+			if not raw.ends_with(build_detail):
+				UiTheme.set_rich(body, (raw + "\n" if raw != "" else "") + build_detail)
+			body.visible = true
 		if item_mode and pinned_fight.is_valid():
 			var detail := String(pinned_fight.call())
 			if not detail.is_empty():

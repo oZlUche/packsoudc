@@ -308,6 +308,11 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			lines.append("[color=@grant]%s[/color]" % (UiText.t("tip.attached") % [AdjacencyText.rule_phrase(ar), origin_name(StringName(String(a["origin"])), board)]))
 	# 171 §4：装载槽 —— 装了几颗晶石写几行（空槽不写；同一颗占两个槽一行）
 	lines.append_array(load_lines(inst, board, spec, use_stats))
+	# P04：构筑三层（永久词条 / 孤王行囊 / 大地守护）—— 短提示写条件和差值，详情固定后展开
+	var build_rows: Array[Dictionary] = []
+	if not wild:
+		build_rows = BuildTip.rows(inst, board, _fighters_in(spec, board), _faith_id_of(board))
+	lines.append_array(BuildTip.short_lines(build_rows))
 	var reacts := reactions_line(spec, compiled)     # 175：可引发的反应（按棋盘上别的道具带的元素）
 	if reacts != "":
 		lines.append(reacts)
@@ -434,7 +439,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		var color := "@tip_fg" if dtype == String(DamageTypes.PHYSICAL) else "@%s%s" % [TextTemplate.DAMAGE_STYLE, dtype]
 		headline = "[right][font_size=38]%s[/font_size]\n[font_size=%d][color=@tip_meta]%s[/color][/font_size][/right]" % [_fight_val(String.num(float(fight_values.dps), 1), "", color), SUB_SIZE - 2, UiText.t("tip.f_dps")]
 	var text := head + ("\n" + headline if headline != "" else "") + "\n" + (String(honor.heading) + "\n" if not honor.is_empty() else "") + (fight_head + "\n" + fight_bb + "\n" if fight_bb != "" else "") + (pot_head + "\n" + pot + "\n" if pot != "" and not pot_on_pin else "") + (body + "\n" if body != "" else "") + (faith_title + "\n" + faith + "\n" if faith != "" else "") + (recipe_title + "\n" + recipes + "\n" if recipes != "" else "") + (source + "\n" if source != "" else "") + foot + (UiText.t("tip.set") % set_name if set_name != "" else "")
-	return {"ground": preload("res://ui/inventory/tooltip_ground.gd").category(def), "rarity": rarity, "nameplate": name_line, "headline": headline, "rank_line": rank_line, "tags_line": Glossary.mark_rich(tags_line, found), "source": source, "head": head, "honor": honor, "fight_title": fight_head, "fight": fight_bb, "pinned_fight": pinned_fight, "pot_title": pot_head, "pot": pot, "pot_on_pin": pot_on_pin, "body": body, "faith_title": faith_title, "faith": faith, "recipe_title": recipe_title, "recipes": recipes, "foot": foot, "set": set_name, "text": text, "terms": terms}
+	return {"ground": preload("res://ui/inventory/tooltip_ground.gd").category(def), "rarity": rarity, "nameplate": name_line, "headline": headline, "rank_line": rank_line, "tags_line": Glossary.mark_rich(tags_line, found), "source": source, "head": head, "honor": honor, "fight_title": fight_head, "fight": fight_bb, "pinned_fight": pinned_fight, "pot_title": pot_head, "pot": pot, "pot_on_pin": pot_on_pin, "body": body, "faith_title": faith_title, "faith": faith, "recipe_title": recipe_title, "recipes": recipes, "foot": foot, "set": set_name, "text": text, "terms": terms,
+		"build_detail": "[font_size=%d][color=@tip_fg]%s[/color][/font_size]" % [BODY_SIZE, minus_sign(BuildTip.detail(build_rows))] if not build_rows.is_empty() else ""}
 
 
 ## 257：赐福小节 —— 每条加成一行两列（左：生效条件 `@faith`；右：加成 `@val`）（作者 2026-11-30 删了信物，信物脚注随之删掉）。
@@ -1442,6 +1448,22 @@ static func rarity_name(rarity: int) -> String:
 
 
 ## 这件道具所在的编译结果：在 [param board] 上就编整块棋盘；否则单独编一遍（放在一块刚好装下它的棋盘上，副本是那块棋盘上唯一的一件）
+## P04：编译结果里的参战件（虚拟拳头不算）；没有编译结果 = 空（[BuildTip] 按棋盘推）
+static func _fighters_in(spec: CombatantSpec, board: GridInventory) -> Array[int]:
+	var out: Array[int] = []
+	if spec == null or board == null:
+		return out
+	for it in spec.items:
+		if it.source_uid != ItemInstance.NONE and board.has_item(it.source_uid):
+			out.append(it.source_uid)
+	return out
+
+
+## P04：这块棋盘的有效信仰（神 ID）；没有棋盘 / 没信仰 = 空
+static func _faith_id_of(board: GridInventory) -> StringName:
+	return FaithTags.id_of_tag(FaithState.board_tag(board)) if board != null else &""
+
+
 static func spec_for(inst: ItemInstance, board: GridInventory) -> CombatantSpec:
 	var wild := is_wild_on(inst, board)
 	if inst == null or inst.def == null or BattleCompiler.profile_of(inst.def, wild) == null:

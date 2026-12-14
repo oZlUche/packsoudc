@@ -17,6 +17,8 @@ class_name BattleView
 extends Control
 
 signal finished
+## P04-4（A9）：点了一条战后事实（[PostBattleFacts]）。没人接就自己把战记打开、跳到那一刻
+signal fact_pressed(fact: Dictionary)
 ## 109：玩家切了倍速（战斗屏接它写回设置，下一场照这个速度开场）
 signal speed_changed(speed: float)
 ## 220：回放里弹了一次反应字（[param side] = 挨反应的那一方）；跳转 / 跳过时不发。战斗屏拿它停下来解释第一次见的反应
@@ -111,6 +113,9 @@ const DIAL_CENTER_Y := -20.0
 var _report: RichTextLabel
 ## 铜面板：底栏（空 · 宿主的「继续」· 空）；战报不显示（作者 19:09）
 var _footer: HBoxContainer = null
+## P04-4（A9）：战后事实（铜面板底栏左半、贴着「继续」那一侧；回放簿自己摆，关掉 [member facts_enabled]）
+var facts_enabled := true
+var _facts: BattleFactsBox = null
 var _plate_slots: Array[Control] = []
 ## 157：拖时间轴之前在不在放（松手按原状态接着放）
 var _resume_after_scrub := false
@@ -183,6 +188,8 @@ func play(result: BattleResult, names: Array = []) -> void:
 	_place_dial()
 	_report.text = ""
 	_report.visible = false
+	if _facts != null:
+		_facts.clear()
 	_sync_buttons()
 
 
@@ -717,6 +724,8 @@ func _finish() -> void:
 	_report.text = BattleNarrator.report(_result, _names)     # 157：收尾战报（跳过也出）
 	_flush_log(_result.log.size())     # 272：战记末行 = 战报
 	_report.visible = not bronze
+	if _facts != null and facts_enabled:
+		_facts.show_facts(PostBattleFacts.of(_result, 0), _panels[0].item_names if not _panels.is_empty() else {})
 	_sync_buttons()
 	if result_cue(_result) != &"":
 		_sfx(result_cue(_result))
@@ -1118,7 +1127,36 @@ func _build_footer() -> void:
 		half.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		half.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_footer.add_child(half)
+		if i == 0:
+			_facts = BattleFactsBox.new()     # P04-4（A9）：左半里靠右、竖着居中（左下角压着伤害统计窗）
+			_facts.fact_pressed.connect(_on_fact)
+			half.add_child(_facts)
+			var place := func() -> void:
+				var sz := _facts.get_combined_minimum_size()
+				_facts.size = sz
+				_facts.position = Vector2(maxf(0.0, half.size.x - sz.x - FACTS_GAP), floorf((half.size.y - sz.y) * 0.5))
+			half.resized.connect(place)
+			_facts.minimum_size_changed.connect(place)
+			_facts.visibility_changed.connect(place)
 	add_child(_report)     # 不进排版，一直藏着
+
+
+## P04-4（A9）：战后事实离「继续」的空隙
+const FACTS_GAP := 24.0
+
+
+## P04-4（A9）：战后事实那一块（没有 = null）
+func facts_box() -> BattleFactsBox:
+	return _facts
+
+
+## P04-4（A9）：点了一条事实。宿主接了 [signal fact_pressed] 就交给它（战斗屏开回放簿）；没人接就打开小战记、跳到第一条证据那一刻
+func _on_fact(fact: Dictionary) -> void:
+	if fact_pressed.get_connections().size() > 0:
+		fact_pressed.emit(fact)
+		return
+	set_log_open(true, true)
+	seek(StatMath.to_float(int(fact.get("at", 0))))
 
 
 ## 铜面板：底图 cover、顶对齐（[method UiTheme.dress_backdrop] 是居中裁）—— 宿主变大小时重算

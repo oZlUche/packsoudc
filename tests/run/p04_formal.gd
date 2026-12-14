@@ -1,0 +1,128 @@
+## P04-5 返修（Codex c3d54b121）：「正式开局」—— 走真游戏场景和出发页（新档、跳过序章、选魔法废墟、默认角色、正式生命，不改生命基线），
+## 和玩家点「出发」是同一条路（[method SetupScreen.depart]）。A1 的开关对照、A10 的完整跨局路线都从这里开局
+extends RefCounted
+
+const FlowSupport := preload("res://tests/run/flow_support.gd")
+const GAME := "res://ui/game/game.tscn"
+
+
+## 开一个真游戏场景（新档，存档放在 [param prefix] 名下）。走出征页的「跳过剩余教程」（[method GameFlow.skip_remaining_tutorials]）：
+## 三段序章记成通过、跳过的固定奖励进仓库，和新玩家点【不需要】一样
+static func game(root: Window, prefix: String, keep := false) -> Node:
+	var p := FlowSupport.paths(prefix)
+	if not keep:
+		FlowSupport.cleanup(prefix)
+	var g = (load(GAME) as PackedScene).instantiate()
+	g.save_path = p["run"]
+	g.meta_path = p["meta"]
+	g.settings_path = p["settings"]
+	root.add_child(g)
+	var flow: GameFlow = g.flow
+	if not keep:
+		flow.skip_remaining_tutorials()
+	return g
+
+
+static func chapter_of(flow: GameFlow, id: StringName) -> ChapterDef:
+	for c in flow.chapters:
+		if c.id == id:
+			return c
+	return null
+
+
+## 在出发页选魔法废墟、种子 [param run_seed]、难度（[param difficulty] 为空 = 默认第一档）、默认角色，点「出发」。
+## [param build_sample] < 0 = 照章节配置；0 / 1 = 这一次临时关 / 开（关入口基线），出发后还原章节配置。返回这一局；出不了 null
+## [param faith] 非空 = 在出发页的万神院面板里选这位神（[method SetupScreen.choose_god]），要先 [method open_temple]
+## [param funds] > 0 = 出发页「带钱」滑条拨到这么多（[method SetupScreen.set_carry_funds]）
+static func depart(g: Node, run_seed: int, difficulty: StringName = &"", build_sample := -1, faith: StringName = &"", funds := 0) -> RunState:
+	var flow: GameFlow = g.flow
+	var ch := chapter_of(flow, &"free_mode")
+	if ch == null:
+		return null
+	if difficulty != &"":
+		var d: DifficultyDef = null
+		for x in flow.difficulties:
+			if x.id == difficulty:
+				d = x
+		if d != null and d.requires_unlock != &"":
+			flow.meta.grant_unlock(d.requires_unlock)
+	flow.new_run()
+	var setup = g.base()
+	for i in setup._chapters.size():
+		if setup._chapters[i].id == &"free_mode":
+			setup.choose_chapter(i)
+	setup.choose_scale(&"")
+	if difficulty != &"":
+		var avail := flow.available_difficulties()
+		var picked := false
+		for i in avail.size():
+			if avail[i].id == difficulty:
+				setup.choose_difficulty(i)
+				picked = true
+		if not picked:     # Codex 196e8d143：选不中不许退回默认档
+			push_warning("p04_formal: 出发页没有难度 %s" % difficulty)
+			return null
+	setup.set_run_seed(run_seed)
+	if faith != &"" and not setup.choose_god(faith):
+		return null
+	if funds > 0:
+		setup.set_carry_funds(funds)
+	# 像玩家一样把仓库里的装备拖进包（[method SetupScreen.carry_in] = 拖进包里，自动找位置），放不下的留在仓库
+	var stock: Array = flow.meta.warehouse.items().duplicate()
+	stock.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.uid < b.uid)
+	for raw in stock:
+		var inst := raw as ItemInstance
+		if inst.def.is_bag or inst.def.is_bullion():
+			continue
+		setup.carry_in(inst.uid)
+	var keep_flag := ch.build_sample
+	if build_sample >= 0:
+		ch.build_sample = build_sample == 1
+	var went := FlowSupport.depart(setup)
+	ch.build_sample = keep_flag
+	if not went or flow.run == null:
+		return null
+	if difficulty != &"" and flow.run.difficulty_id != difficulty:
+		push_warning("p04_formal: 选的是 %s，这一局是 %s" % [difficulty, flow.run.difficulty_id])
+		return null
+	var map = g.base()
+	if map != null and map.has_method("rules_open") and map.rules_open():
+		map.close_rules()
+	FlowSupport.skip_opening_pick(map, flow.run)
+	return flow.run
+
+
+## 一局的身份：角色、实际难度 id、生命上限（编译出来的正式值）、负重上限、开局背包
+static func identity(run: RunState) -> Dictionary:
+	var spec := run.compile_player()
+	return {"character": String(run.character.id) if run.character != null else "", "difficulty": String(run.difficulty_id),
+		"max_hp": StatMath.to_int(spec.max_hp),
+		"carry_cap": run.carry_capacity(), "board": run.board.items().map(func(i: ItemInstance) -> String: return String(i.def.id))}
+
+
+## 角色配置文件里写的生命上限（直接读 data/characters/<id>.tres，不经过这一局的编译）；读不到 -1
+static func config_max_hp(character_id: String) -> int:
+	var path := "res://data/characters/%s.tres" % character_id
+	if not ResourceLoader.exists(path):
+		return -1
+	var def := load(path) as CharacterDef
+	return int(def.base_stats.get("max_hp", def.base_stats.get(&"max_hp", -1))) if def != null else -1
+
+
+## 出发页不动难度时选中的那一档（解锁了的第一档）
+static func default_difficulty(flow: GameFlow) -> StringName:
+	var avail := flow.available_difficulties()
+	return avail[0].id if not avail.is_empty() else &""
+
+
+## 老玩家存档的前置（新档要撤离好几局、在撤离点和万神院代表谈过才有信仰，见 test_pantheon_377）：
+## 记万神院已经到营地（[member CommissionBook.arrived]，和 [method Commissions.arrive] 写的是同一个键）、
+## 用一次解锁机会开这座神殿（[method Pantheon.unlock] 的直接写法：机会数这里不模拟）。之后选神、出征、局内全走正式路径
+static func open_temple(flow: GameFlow, faith: StringName) -> bool:
+	var f := Pantheon.faction()
+	if f == null:
+		return false
+	flow.meta.commissions.arrived[String(f.id)] = 1
+	if not flow.meta.temples.has(faith):
+		flow.meta.temples.append(faith)
+	return Pantheon.god_open(flow.meta, faith) and flow.faith_open()

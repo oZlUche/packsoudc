@@ -20,6 +20,8 @@ var _list: VBoxContainer
 var _log: RichTextLabel
 var _count: Label
 var _filters: HFlowContainer
+## P04-4（A9）：这一场的战后事实（和战斗屏同一份，从同一份记录算）
+var _facts: BattleFactsBox
 var _entries: Array[Dictionary] = []
 var _current := ""
 var _lines: Array[Dictionary] = []
@@ -62,6 +64,9 @@ func open(payload: Dictionary) -> void:
 	_list = _vbox(4)
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_list)
+	_facts = BattleFactsBox.new()
+	_facts.fact_pressed.connect(focus_fact)
+	left.add_child(_facts)
 	_filters = HFlowContainer.new()
 	left.add_child(_filters)
 	var box := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_TOOLTIP, UiTheme.TOOLTIP_MARGIN + 4, 6, UiTheme.TOOLTIP_MARGIN, 6)
@@ -82,6 +87,7 @@ func open(payload: Dictionary) -> void:
 
 	view = BattleView.new()
 	view.bronze = true
+	view.facts_enabled = false     # P04-4（A9）：事实摆在左栏（[member _facts]），回放里那块不出
 	view.log_open = false     # 全部战记在左边，回放里那一小栏不要
 	view.label_font = font
 	view.custom_minimum_size = Vector2(VIEW_WIDTH, 0)
@@ -159,6 +165,7 @@ func select(path: String) -> bool:
 		if bd is Dictionary and not (bd as Dictionary).is_empty():
 			view.set_board(side, GridInventory.from_dict(bd, flow.items))
 	_lines = view.log_lines()
+	_facts.show_facts(PostBattleFacts.of(result, 0), names[0] if not names.is_empty() and names[0] is Dictionary else {})
 	side_filter = -1
 	hidden_groups.clear()
 	item_filter = Vector2i(-1, 0)
@@ -202,6 +209,48 @@ func shown_lines() -> Array[String]:
 	for i in _shown:
 		out.append(BattleNarrator.plain(_lines[i]))
 	return out
+
+
+## P04-4（A9）：一条战后事实 → 战记里它的证据。错过出手、反击按那件筛（证据行就是它的）；格挡、护甲的证据行是对面打过来的那一下，
+## 不筛道具、只两方都看。然后跳到第一条证据（不早于它的第一行），战记滚过去。返回跳到的是第几条显示的行（没有 −1）
+func focus_fact(fact: Dictionary) -> int:
+	var uid := int(fact.get("uid", 0))
+	var kind := StringName(String(fact.get("kind", "")))
+	side_filter = -1
+	hidden_groups.clear()
+	var by_item: bool = uid > 0 and (kind == PostBattleFacts.STAMINA_MISS or kind == PostBattleFacts.COUNTER)
+	item_filter = Vector2i(int(fact.get("side", 0)), uid) if by_item else Vector2i(-1, 0)
+	for s in 2:
+		var bv := view.board_view(s)
+		if bv != null:
+			bv.selected = {item_filter.y: true} if item_filter.x == s else {}
+			bv.queue_redraw()
+	_rebuild_filters()
+	_render()
+	# 证据那条事件写成的那一行（行的 at = 事件下标）；那条没成行（旧记录）就退到不早于它的第一行
+	var ev := int(fact.get("event", -1))
+	var at := int(fact.get("at", 0))
+	var hit := -1
+	for k in _shown.size():
+		var line := _lines[_shown[k]]
+		if String(line.get("kind", "")) == "report":
+			continue
+		if ev >= 0 and int(line.get("at", -1)) == ev:
+			hit = k
+			break
+		if hit < 0 and int(line["time"]) >= at and (ev < 0 or int(line.get("at", -1)) > ev):
+			hit = k
+			if ev < 0:
+				break
+	if hit >= 0:
+		jump_to_shown(hit)
+		_log.scroll_to_paragraph.call_deferred(hit)
+	return hit
+
+
+## 这一场的战后事实（测试看）
+func facts_box() -> BattleFactsBox:
+	return _facts
 
 
 ## 点第 [param k] 条显示的行：回放跳到那一刻（停住）

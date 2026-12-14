@@ -219,6 +219,25 @@ static func _trace(ctx: BattleContext, packet: DamagePacket, raw_in: int, hp_bef
 	})
 
 
+## P04-4（A9）：伤害事件里实际格挡来源的键
+const BLOCK_UID := &"block_uid"
+## P04-4（A9）：伤害事件里「反击」的键
+const COUNTER := &"counter"
+
+
+## P04-4（A9）：现在结算的这一下是不是反击 —— 正在放的出手是连带（kind chain），触发它的那条是出手方自己挨的伤害。
+## 只看因果链，不看物品写了什么：一件盾平时按冷却打出去的不算
+static func is_counter(ctx: BattleContext) -> bool:
+	var cause := ctx.current_cause()
+	if cause.is_empty():
+		return false
+	var fire: Dictionary = ctx.event_meta.get(int(cause[0]), {})
+	if String(fire.get("kind", "")) != String(RuleEngine.KIND_CHAIN):
+		return false
+	var parent: Dictionary = ctx.event_meta.get(int(fire.get("parent", -1)), {})
+	return String(parent.get("name", "")) == String(BattleEvent.DAMAGE) and int(parent.get("side", -2)) == int(fire.get("side", -3))
+
+
 ## 发出 damage 事件。
 ##
 ## [b]不招致反应的类型也照发。[/b] 过滤发生在扳机那一侧（[DamageTrigger] 默认只认
@@ -251,6 +270,10 @@ static func _notify(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef)
 		payload["cancelled"] = true     # 175 补充五：被取消的一下（「造成伤害后施加」不认它，[member DamageTrigger.landed_only]）
 	if packet.origin != "":
 		payload["origin"] = packet.origin     # 435：伤害统计按它分到状态 / 神牌 / 其他效果
+	if packet.block > 0 and not packet.victim.block_layers.is_empty():
+		payload[BLOCK_UID] = int(packet.victim.block_layers[0]["uid"])     # P04-4（A9）：实际减掉这几点的是哪面盾（生效的最高那层；0 天生 / −1 临时）
+	if is_counter(ctx):
+		payload[COUNTER] = true     # P04-4（A9）：这一下是「挨打后」连带出手打的（反击）
 	if packet.element_immune:
 		payload["immune"] = true     # 426：元素之躯免疫的（战斗画面飘「免疫」）
 	ctx.emit(BattleEvent.DAMAGE, packet.victim_side(), payload)
