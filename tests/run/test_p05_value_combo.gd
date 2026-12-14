@@ -15,8 +15,9 @@ static func _solo(run: RunState, inst: ItemInstance) -> bool:
 	return run.board.try_add(inst)
 
 
+## 碎：真路径把次数耗尽（魔晶石没有 broken_into，碎了还是它自己，WearModule.shatter 不换东西）
 static func _break(inst: ItemInstance) -> void:
-	inst.state[WearProfile.CHARGES_KEY] = 0
+	inst.spend_charge(inst.charges())
 
 
 static func _gem(run: RunState, inst: ItemInstance) -> void:
