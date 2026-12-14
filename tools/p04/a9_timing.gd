@@ -342,32 +342,56 @@ func _drag_and_hover(run: RunState) -> void:
 	if pick == null:
 		bad.append("大背包里没有能拖的东西")
 		return
-	# 悬停：鼠标移到每一件上，等 3 帧；战斗模拟计数不变，悬浮窗出来过
+	# 悬停：鼠标移到每一件上（真指针也挪过去，悬浮窗每帧看鼠标在不在源上），等 3 帧；战斗模拟计数不变，悬浮窗出来、说的是这一件、3 帧后还在。
+	# Codex 9804293c0：原来指在外接矩形中心，异形件（L 形等）的中心可能是空格或别的件，3 帧后跟着真指针换成别的。
+	# 现在每件先照旧指外接矩形中心（只记诊断），再指这件自己占着的第一格中心（判定用）；每件记编号、占格、指针格、3 帧后指针下和悬浮窗说的是谁
 	var tip: HoverTip = panel.tip     # 背包浮窗自己的悬浮窗（[member InventoryPanel.tip] 登记了这块棋盘视图）
 	var sims0 := BattleSim.started
 	var shown := 0
 	var stayed := 0
 	var hovered := 0
+	var rect_stayed := 0
 	for raw in run.board.items():
 		var it := raw as ItemInstance
 		if run.board.acts_as_bag(it.def):
 			continue
 		var r := view.item_rect(it.uid)
-		var mm := InputEventMouseMotion.new()
-		mm.position = r.position + r.size * 0.5
-		Input.warp_mouse(view.get_global_rect().position + mm.position)     # 真指针也挪过去（xvfb 下有效），悬浮窗每帧看鼠标在不在源上
-		view.gui_input.emit(mm)
-		hovered += 1
-		shown += 1 if tip != null and tip.is_showing() and tip.showing_for() == view and tip._uid == it.uid else 0
-		await _frames(3)
-		stayed += 1 if tip != null and tip.is_showing() else 0
+		var own: Array[Vector2i] = []
+		for local in it.cells():
+			own.append(it.origin + local)
+		var probes := {"外接中心": r.position + r.size * 0.5, "自己的格": (Vector2(own[0]) + Vector2(0.5, 0.5)) * view.cell_px}
+		var notes: Array[String] = []
+		for label in probes:
+			var at: Vector2 = probes[label]
+			if tip != null:
+				tip.hide_tip()
+			await process_frame
+			var mm := InputEventMouseMotion.new()
+			mm.position = at
+			view.get_viewport().warp_mouse(view.get_global_transform_with_canvas() * at)     # 视口坐标（含画布层、拉伸），Input.warp_mouse 用的是窗口像素，会差一格
+			view.gui_input.emit(mm)
+			var now_ok := tip != null and tip.is_showing() and tip.showing_for() == view and tip._uid == it.uid
+			await _frames(3)
+			var under := view.uid_at_cell(view.cell_at_local(view.get_local_mouse_position()))
+			var later := tip._uid if tip != null and tip.is_showing() else -1
+			var kept := later == it.uid
+			notes.append("%s 格%s 指针下 %d 当场%s 3帧后 %s" % [label, view.cell_at_local(at), under, "对" if now_ok else "错", ("还是这件" if kept else ("换成 %d" % later if later >= 0 else "收了"))])
+			if label == "外接中心":
+				rect_stayed += 1 if kept else 0
+			else:
+				hovered += 1
+				shown += 1 if now_ok else 0
+				stayed += 1 if kept else 0
+		var center_cell := view.cell_at_local(r.position + r.size * 0.5)
+		_row("hover_item", "", it.uid, notes[1].contains("还是这件"), 0.0, "", "", "" if own.has(center_cell) else "外接中心不是自己的格",
+			"%s#%d 占 %d 格 %s · %s" % [it.def.id, it.uid, own.size(), own, " · ".join(notes)])
 	var sims := BattleSim.started - sims0
-	_row("hover", "", hovered, sims == 0 and shown == hovered, 0.0, "", "", "" if sims == 0 else "悬停跑了 %d 场模拟" % sims,
-		"悬停 %d 件，悬浮窗当场出来、说的是这一件 %d 次，3 帧后还开着 %d 次，战斗模拟 %d 场" % [hovered, shown, stayed, sims])
+	_row("hover", "", hovered, sims == 0 and shown == hovered and stayed == hovered, 0.0, "", "", "" if sims == 0 else "悬停跑了 %d 场模拟" % sims,
+		"指自己的格：悬停 %d 件，悬浮窗当场出来、说的是这一件 %d 次，3 帧后还是这一件 %d 次；对照指外接中心 3 帧后还是这一件 %d 次；战斗模拟 %d 场" % [hovered, shown, stayed, rect_stayed, sims])
 	if sims != 0:
 		bad.append("悬停跑了战斗模拟")
-	if shown < hovered:
-		bad.append("悬停 %d 件只出了 %d 次悬浮窗" % [hovered, shown])
+	if shown < hovered or stayed < hovered:
+		bad.append("悬停 %d 件：当场对 %d 次，3 帧后还是这件 %d 次" % [hovered, shown, stayed])
 	if tip != null:
 		tip.hide_tip()
 	await _frames(3)
