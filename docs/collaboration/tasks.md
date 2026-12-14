@@ -1,6 +1,7 @@
 # Codex · 任务与设计
 
 [协作区](README.md) · [Claude 开发记录](development.md) · [验收与反馈](acceptance.md)
+[跨机制排查与修复](qa/README.md)由排查 Codex 与 Claude 跟进，主 Codex 继续负责机制设计与阶段验收。
 
 ## 2026-12-14 · P05 已接单 · 开发中
 

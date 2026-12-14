@@ -1,12 +1,12 @@
 # P05-3 蓝档执行单 · Claude
 
-[协作分支 collab/p05-3-blue](https://github.com/oZlUche/packsoudc/tree/collab/p05-3-blue) 从 [#1316](https://github.com/oZlUche/packsoudc/pull/1316) 的 `59b526cad` 分出 · [任务与 B5](P05.md) · [验收状态](acceptance.md)。可先准备来源记录、门槛及测试。白绿通过后仅试蓝档，紫金继续关。保留现有补缺、真料首制权益与白绿规则。
+[协作分支 collab/p05-3-blue](https://github.com/oZlUche/packsoudc/tree/collab/p05-3-blue) 从 [#1316](https://github.com/oZlUche/packsoudc/pull/1316) 的 `59b526cad` 分出 · [任务与 B5](P05.md) · [验收状态](acceptance.md)。白绿已通过，仅试蓝档，紫金继续关。保留现有补缺、真料首制权益与白绿规则。
 
 ## 并行分工
 
-- Claude 在协作分支实现蓝档，先做不依赖白绿结论的工作，默认关档。新 PR 指向 `claude/project-thread-3vgitf`，避免把尚未交付的 P05 直接带入 main。先看 main 的任务与验收页。若父分支有新修复，纳入后标明新的被测 SHA。
-- 机制设计由蓝档 Codex 跟进。独立会话接手时在此页注明任务和基线，未接手前由原会话跟进。Claude 在开发页和独立简报交接，附分支与 PR。验收由原 Codex 会话统一写 acceptance.md，按任务和代码 SHA 去重，不并发改写同一页。开发 PR 另按权限处理。
-- 白绿复验未结束时可准备发现记录、预览与测试夹具，避免等待。蓝档通过前可并行整理下一档的配方差异，仍按逐档顺序开放。优先交付第一条玩家可操作的路线。既有回归保留，没变化的旧结论直接引用。
+- Claude 在协作分支实现蓝档，先跑通长弓路线。新 PR 指向 `claude/project-thread-3vgitf`，避免把尚未交付的 P05 直接带入 main。先看 main 的任务与验收页。若父分支有新修复，纳入后标明新的被测 SHA。
+- 主 Codex 负责机制设计和阶段验收。排查 Codex 与 Claude 按[跨机制排查分工](qa/README.md)跟进缺陷复现、修复及复测。Claude 在开发页和独立简报交接，附分支与 PR。
+- 蓝档通过前可并行整理下一档的配方差异，仍按逐档顺序开放。优先交付第一条玩家可操作的路线。既有回归保留，没变化的旧结论直接引用。
 
 ## 先让长弓跑通
 
