@@ -1752,6 +1752,7 @@ const TEXT := {
 	"shop.take": {"zh": "拿上秤", "en": "Take"},
 	"shop.offer": {"zh": "放上秤", "en": "Offer"},
 	"shop.withdraw": {"zh": "拿回来", "en": "Take back"},
+	"shop.no_stack": {"zh": "没成交的不能叠在一起，先成交或拿回来", "en": "Items not yet traded can't be stacked: trade or take them back first"},     # QA-Shop-Stack
 	"shop.board_full": {"zh": "商人的摊子放不下了", "en": "The merchant's stall has no room for it"},
 	"shop.no_table": {"zh": "秤上还没东西", "en": "Nothing on the scale yet"},
 	"shop.refresh": {"zh": "换一批货", "en": "Restock"},     # 319
