@@ -281,6 +281,32 @@ func _stats(lines: Array[String], heading: String, a: Dictionary, b: Dictionary,
 		lines.append_array(rows)
 
 
+## P04：构筑三层（词条 / 孤王行囊 / 大地守护）在原布局和这一版之间变了的行：失去的「−」、新得的「+」，失效原因点名第二件或跨包
+func _build_changes(lines: Array[String], target: GridInventory) -> void:
+	var faith := _run.selected_faith
+	var uids := {}
+	for inst: ItemInstance in _run.board.items() + target.items():
+		uids[inst.uid] = true
+	for uid in uids:
+		var before := _build_lines(_run.board, uid, faith)
+		var after := _build_lines(target, uid, faith)
+		for line in before:
+			if not after.has(line):
+				lines.append("− " + _name(uid) + "  " + line)
+		for line in after:
+			if not before.has(line):
+				lines.append("+ " + _name(uid) + "  " + line)
+
+
+func _build_lines(board: GridInventory, uid: int, faith: StringName) -> Array[String]:
+	var out: Array[String] = []
+	if not board.has_item(uid):
+		return out
+	for line in BuildTip.short_lines(BuildTip.rows(board.get_item(uid), board, [], faith)):
+		out.append(Glossary.strip_bbcode(line))
+	return out
+
+
 func describe(target: GridInventory) -> String:
 	var a := trial.original
 	var b := trial.measure(target)
@@ -315,6 +341,7 @@ func describe(target: GridInventory) -> String:
 		for line in b.conditions[uid]:
 			if not a.conditions.get(uid, []).has(line):
 				lines.append("+ " + _name(uid) + "  " + line)
+	_build_changes(lines, target)
 	var pair := removed.size() == 1 and added.size() == 1
 	var all: Dictionary = a.values.duplicate()
 	all.merge(b.values)
