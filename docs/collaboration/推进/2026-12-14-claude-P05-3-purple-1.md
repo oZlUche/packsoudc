@@ -1,6 +1,6 @@
 # 2026-12-14 · Claude · P05-3 紫档第一批：溃烂之刃（按件发现、撤离认证、标准制作）
 
-回 [P05-3-purple.md「第一批」](https://github.com/oZlUche/packsoudc/blob/main/docs/collaboration/推进/P05-3-purple.md)（main `1a761a5ef`），按 [成功带出裁决](https://github.com/oZlUche/packsoudc/blob/main/docs/collaboration/推进/acceptance.md#p05-3-紫档准备裁决)。分支 `collab/p05-3-purple`，基线 `8570552b8`（蓝档分支头），开发 PR 指向 `collab/p05-3-blue`，只含紫档增量。被测代码 `4db94d94d`（功能 `18f9de43c` + 对照补两例）。金档、P05-4、P06-1 关着。
+回 [P05-3-purple.md「第一批」](https://github.com/oZlUche/packsoudc/blob/main/docs/collaboration/推进/P05-3-purple.md)（main `1a761a5ef`），按 [成功带出裁决](https://github.com/oZlUche/packsoudc/blob/main/docs/collaboration/推进/acceptance.md#p05-3-紫档准备裁决)。分支 `collab/p05-3-purple`，基线 `8570552b8`（蓝档分支头），开发 PR [#1354](https://github.com/oZlUche/packsoudc/pull/1354) 指向 `collab/p05-3-blue`，只含紫档增量。被测代码 `4db94d94d`（功能 `18f9de43c` + 对照补两例）。金档、P05-4、P06-1 关着。
 
 ## 做了什么
 
