@@ -332,31 +332,37 @@ static func run_route(t: TestCase) -> void:
 	g.meta.dust = 10000
 	t.check(g.meta.extracted_defs.has(String(DEF)), "重载后还记得带出过")
 	var rec := C._recipe(RECIPE)
+	var orig := _home_original(g.meta)
+	t.not_null(orig, "局外按定义找到唯一原件（局内编号 %d，局外重编号为 %s）" % [blade.uid, str(orig.uid) if orig != null else "?"])
+	var orig_text := JSON.stringify(orig.to_dict()) if orig != null else ""
 	var p := StandardCraft.plan(g.meta, rec, StandardCraft.MODE_DUST, g.items)
 	t.eq(String(p["why"]), "", "尘制能做")
 	var funds := g.meta.funds
 	var dust := g.meta.dust
-	t.eq(g.standard_craft(StringName(RECIPE), StandardCraft.MODE_DUST, StandardCraft.quote_key(p)), "", "尘制溃烂之刃")
+	var made := _submit(t, g, rec, p, "尘制")
 	t.eq([funds - g.meta.funds, dust - g.meta.dust], [rec.funds, int(p["dust_cost"])], "扣工钱 %d、尘 %d（= 报价）" % [rec.funds, int(p["dust_cost"])])
-	var made: ItemInstance = null
-	for inst in g.meta.warehouse.items():
-		if (inst as ItemInstance).def.id == DEF and not (inst as ItemInstance).state.has(ItemAffixes.KEY):
-			made = inst
-	t.not_null(made, "尘制的进仓库、没有词条")
+	t.check(made != null and not made.state.has(ItemAffixes.KEY), "尘制的进仓库、没有词条")
 	C._stock(g.meta, rec, g.items)
 	var real := StandardCraft.plan(g.meta, rec, StandardCraft.MODE_REAL, g.items)
 	t.eq([String(real["why"]), bool(real["roll"]), int(real["dust_cost"])], ["", true, 0], "全真料：不扣尘、送一次初始词条")
-	t.eq(g.standard_craft(StringName(RECIPE), StandardCraft.MODE_REAL, StandardCraft.quote_key(real)), "", "全真料溃烂之刃")
+	var real_made := _submit(t, g, rec, real, "全真料")
+	t.check(real_made != null, "全真料溃烂之刃")
 	C._add(g.meta, g.items, &"steel_ingot")
 	var mixed := StandardCraft.plan(g.meta, rec, StandardCraft.MODE_MIXED, g.items)
 	t.eq([String(mixed["why"]), bool(mixed["full_real"]), bool(mixed["roll"])], ["", false, false], "只有钢锭：混料，缺的用尘补，不送词条")
-	t.eq(g.standard_craft(StringName(RECIPE), StandardCraft.MODE_MIXED, StandardCraft.quote_key(mixed)), "", "混料溃烂之刃")
+	var mixed_made := _submit(t, g, rec, mixed, "混料")
+	t.check(mixed_made != null, "混料溃烂之刃")
+	var now := _home_original(g.meta)
+	t.check(now != null and orig != null and now.uid == orig.uid and JSON.stringify(now.to_dict()) == orig_text, "三次制作后原件（局外 %s）整件不变" % [str(orig.uid) if orig != null else "?"])
 	var blades := g.meta.warehouse.items().filter(func(i: ItemInstance) -> bool: return i.def.id == DEF)
 	t.eq(blades.size(), 3, "仓库 3 把：尘、真料、混料")
 	var home := g.meta.board.items().filter(func(i: ItemInstance) -> bool: return i.def.id == DEF) if g.meta.board != null else []
 	t.eq(home.size(), 1, "带出的原件在带回来的背包里（还没清进仓库）")
 	t.eq(blades.filter(func(i: ItemInstance) -> bool: return i.state.has(ItemAffixes.KEY) and int(i.uid) != blade.uid).size() >= 1, true, "全真料那把带初始词条")
 	t.check(g.save_meta(), "存盘")
+	var back := MetaSave.read(g.items, g.meta_path, g.meta_rules)
+	var again := _home_original(back) if back != null else null
+	t.check(again != null and orig != null and again.uid == orig.uid and JSON.stringify(again.to_dict()) == orig_text, "重载后原件整件不变")
 	g.meta.store_all()     # 清空带回来的背包才能开下一局
 	g.skip_prologue()
 	var picks: Array[int] = []
@@ -374,6 +380,214 @@ static func run_route(t: TestCase) -> void:
 		t.check(not s2.found_marks.values().has(String(DEF)), "仓库带进来的不按件记发现")
 		s2.dispose()
 	S.cleanup(SLOT)
+
+
+## QA-Purple-Coverage：真实商店会话（[ShopSession]，和商店屏 offer / withdraw / take / deal 同一条路，不直接调成交回调）。
+## 种子 [constant FLOW_SEED] 同一份档分三路：挂卖后撤回、挂卖时存档（存档自动撤单）、卖出成交再原价买回 —— 都离店存盘、读档、真实撤离
+static func run_shop(t: TestCase) -> void:
+	t.begin("紫档第一批 · 真实商店（QA-Purple-Coverage）：种子 271 同一份档 → 新发现的溃烂之刃挂卖：成交前撤回、挂着存档 → 认证；卖出成交再原价买回 → 不认。逐路核对订单、双方钱、同件标记、去向和局外")
+	var c := P00._content()
+	var f := _flow(c, false)
+	var ch := c.chapter.duplicate() as ChapterDef
+	ch.build_sample = true
+	var s := f.begin(ch, load(KIT) as LoadoutDef, FLOW_SEED)
+	if s == null:
+		t.check(false, "开局")
+		S.cleanup(SLOT)
+		return
+	if s.phase == RunState.Phase.PICK_SPAWN:
+		f.pick_spawn(s.map.entry_ids[0])
+	var blade: ItemInstance = null
+	for inst in F._dig(s):
+		if (inst as ItemInstance).def.id == DEF:
+			blade = inst
+	t.not_null(blade, "种子 %d：首个普通搜索点翻出溃烂之刃" % FLOW_SEED)
+	s.events.current_search.leave()
+	S.settle(f)
+	if blade == null:
+		S.cleanup(SLOT)
+		return
+	_take(s, blade)
+	t.check(_put(s, blade), "放进背包")
+	var uid := blade.uid
+	t.eq(String(s.found_marks.get(str(uid), "")), String(DEF), "按件记了发现（编号 %d）" % uid)
+	s.wallet.balance = 1000
+	var shop_id := _nearest(s, &"shop")
+	t.check(shop_id >= 0 and S.walk_to(f, shop_id, GameFlow.Screen.SHOP) and not s.is_over(), "走到商店（%d）" % shop_id)
+	if s.events.current_shop != null:
+		s.events.current_shop.leave()
+	S.settle(f)
+	t.check(f.save() and f.save_meta(), "存盘（分支起点）")
+	var p := S.paths(SLOT)
+	var base := {}
+	for k in ["run", "meta"]:
+		base[k] = FileAccess.get_file_as_bytes(String(p[k]))
+	t.check(not (base["run"] as PackedByteArray).is_empty() and not (base["meta"] as PackedByteArray).is_empty(), "分支起点的局内、局外档都在")
+	# [分支, 撤离后该不该认证]
+	for spec in [["withdraw", true], ["autosave", true], ["buyback", false]]:
+		_shop_branch(t, c, base, String(spec[0]), bool(spec[1]), uid, shop_id)
+	S.cleanup(SLOT)
+
+
+static func _flow(c: TestSupport.Content, keep: bool) -> GameFlow:
+	var f := S.flow(c, SLOT, 0.0, null, keep)
+	f.smith_recipes = SmithRecipeDef.load_all()
+	f.chapters = GameFlow.load_chapters()
+	return f
+
+
+static func _restore(base: Dictionary) -> void:
+	var p := S.paths(SLOT)
+	for k in base:
+		var fa := FileAccess.open(String(p[k]), FileAccess.WRITE)
+		fa.store_buffer(base[k])
+		fa.close()
+
+
+## 读档接着走，回到当前这家店（读档回来店不自动开：照「回到走过的商店」重开）
+static func _resume_shop(t: TestCase, c: TestSupport.Content, k: String, shop_id: int) -> GameFlow:
+	var g := _flow(c, true)
+	if not g.continue_run():
+		t.check(false, "%s：读档继续" % k)
+		return null
+	S.settle(g)
+	t.eq(g.run.travel.current_id, shop_id, "%s：读回来站在商店上" % k)
+	if g.run.events.current_shop == null:
+		g.run.events.reopen_shop(g.run.current_node())
+	t.not_null(g.run.events.current_shop, "%s：商店开着" % k)
+	return g
+
+
+static func _shop_branch(t: TestCase, c: TestSupport.Content, base: Dictionary, k: String, certify: bool, uid: int, shop_id: int) -> void:
+	_restore(base)
+	var g := _resume_shop(t, c, k, shop_id)
+	if g == null or g.run.events.current_shop == null:
+		return
+	var s := g.run
+	var shop := s.events.current_shop
+	var trades := s.trades.size()
+	var purse := shop.purse
+	var inst := s.board.get_item(uid)
+	t.check(inst != null and inst.def.id == DEF, "%s：读回来原件 %d 在背包里" % [k, uid])
+	t.eq(String(s.found_marks.get(str(uid), "")), String(DEF), "%s：读回来同件标记还在" % k)
+	var price := shop.sell_price_of(inst.def, inst)
+	# 挂卖（商店屏 offer）
+	t.check(InventoryService.transfer_auto(s.board, uid, shop.board), "%s：挂上商人的桌" % k)
+	shop.sync()
+	t.eq([shop.given.get(uid, -1), shop.taken.size()], [price, 0], "%s：桌上你给的这一件 %d 金" % [k, price])
+	t.eq([s.wallet.balance, shop.purse], [1000, purse], "%s：挂着没成交，钱没动" % k)
+	match k:
+		"withdraw":     # 商店屏 withdraw：你给的回自己的包
+			t.check(InventoryService.transfer_auto(shop.board, uid, s.board), "撤回：回到背包")
+			shop.sync()
+		"autosave":     # GameFlow.save 先撤单再存
+			t.check(g.save(), "挂着存档")
+		"buyback":
+			t.check(shop.deal(), "卖出成交")
+			t.eq([s.wallet.balance, shop.purse], [1000 + price, purse - price], "卖出：你 +%d、商人 -%d" % [price, price])
+			t.eq(s.trades.size(), trades + 1, "卖出：订单 +1")
+			t.eq((s.trades.back() as Dictionary).get("sold", []), [uid], "订单里卖的是这一件")
+			t.check(not s.found_marks.has(str(uid)), "卖出成交：同件标记作废")
+			t.check(shop.is_merchants(uid), "成交后归商人")
+			t.check(InventoryService.transfer_auto(shop.board, uid, s.board), "原价买回：拿回背包")
+			shop.sync()
+			t.eq(shop.taken.get(uid, -1), price, "买回价 = 卖出价 %d" % price)
+			t.check(shop.deal(), "买回成交")
+			t.eq((s.trades.back() as Dictionary).get("bought", []), [uid], "第二张订单买的是这一件")
+	var want_trades := trades + (2 if k == "buyback" else 0)
+	t.eq(s.trades.size(), want_trades, "%s：订单共 %d 张" % [k, want_trades - trades])
+	t.check(shop.table_empty() and shop.given.is_empty() and shop.taken.is_empty(), "%s：桌上空了" % k)
+	t.eq([s.wallet.balance, shop.purse], [1000, purse], "%s：你 1000 / 商人 %d（回到原样）" % [k, purse])
+	t.check(s.board.has_item(uid) and not shop.board.has_item(uid) and not shop.is_merchants(uid), "%s：原件在自己背包，不在货架" % k)
+	t.eq(s.found_marks.has(str(uid)), certify, "%s：撤离前同件标记%s" % [k, "保留" if certify else "没有（卖出作废、买回不恢复）"])
+	shop.leave()
+	S.settle(g)
+	t.check(g.save(), "%s：离店存盘" % k)
+	var h := _flow(c, true)
+	t.check(h.continue_run(), "%s：读档继续" % k)
+	S.settle(h)
+	var r := h.run
+	t.check(r != null and r.board.has_item(uid), "%s：读回来原件还在背包" % k)
+	if r == null:
+		return
+	t.eq(r.found_marks.has(str(uid)), certify, "%s：读回来标记%s" % [k, "还在" if certify else "仍没有"])
+	var target := _reachable_extract(r)
+	t.check(target >= 0 and S.walk_to(h, target, GameFlow.Screen.EVENT) and not r.is_over(), "%s：走到撤离点（%d）" % [k, target])
+	t.check(r.board.has_item(uid), "%s：原件随身" % k)
+	t.check(h.extract(), "%s：真实撤离" % k)
+	var res: RunResult = h.result
+	t.check(res != null and res.is_extracted(), "%s：结算撤离" % k)
+	var src: Dictionary = res.destinations.get(uid, {}) if res != null else {}
+	t.eq([String(src.get("source", "")), String(src.get("target", ""))], ["search", "carried"], "%s：结算记录来源 search、去向 carried" % k)
+	var want: Array[String] = []
+	if certify:
+		want.append(String(DEF))
+	t.eq(res.extracted_found if res != null else ["结算失败"], want, "%s：%s" % [k, "认证带出" if certify else "不认"])
+	t.eq(h.meta.extracted_defs.has(String(DEF)), certify, "%s：局外%s" % [k, "记上" if certify else "没记"])
+	var home := h.meta.board.items().filter(func(i: ItemInstance) -> bool: return i.def.id == DEF) if h.meta.board != null else []
+	t.eq(home.size(), 1, "%s：局外按定义只有这一件原件（局内编号 %d，局外重编号为 %s）" % [k, uid, str((home[0] as ItemInstance).uid) if home.size() == 1 else "?"])
+
+
+## 离当前最近的某类点（[method NodeEvents.effective_type]）；没有给 -1
+static func _nearest(s: RunState, type: StringName) -> int:
+	var best := -1
+	var best_d := 1 << 30
+	for id in s.map.node_ids():
+		if id == s.travel.current_id or NodeEvents.effective_type(s.map.get_node(id)) != type:
+			continue
+		var dist := MapNavigator.distance_map(s.map, id)
+		if dist.has(s.travel.current_id) and int(dist[s.travel.current_id]) < best_d:
+			best_d = int(dist[s.travel.current_id])
+			best = id
+	return best
+
+
+## 局外带回来的背包里按定义找原件（重编号后不能用局内编号）；不是恰好一件给 null
+static func _home_original(m: MetaState) -> ItemInstance:
+	var home := m.board.items().filter(func(i: ItemInstance) -> bool: return i.def.id == DEF) if m.board != null else []
+	return home[0] if home.size() == 1 else null
+
+
+## 仓库账本：{"funds", "dust", "items": {uid: [定义, 数量, 有没有初始词条]}}
+static func _book(m: MetaState) -> Dictionary:
+	var rows := {}
+	for v in m.warehouse.items():
+		var i := v as ItemInstance
+		rows[i.uid] = [String(i.def.id), i.stack_count(), i.state.has(ItemAffixes.KEY)]
+	return {"funds": m.funds, "dust": m.dust, "items": rows}
+
+
+## 按报价提交一次，逐笔核对：消失的 UID = 报价点名的真料（一个不多一个不少）、其他件数量不变、新增恰好一把溃烂之刃（词条有无 = 报价 roll）、
+## 金扣工钱、尘扣报价的尘。返回新成品
+static func _submit(t: TestCase, g: GameFlow, rec: SmithRecipeDef, p: Dictionary, k: String) -> ItemInstance:
+	var before := _book(g.meta)
+	t.eq(g.standard_craft(StringName(RECIPE), String(p["mode"]), StandardCraft.quote_key(p)), "", "%s：提交" % k)
+	var after := _book(g.meta)
+	var picked: Array = []
+	for key in p["picks"]:
+		picked.append_array(p["picks"][key])
+	picked.sort()
+	var gone: Array = []
+	var kept_same := true
+	for uid in before["items"]:
+		if not (after["items"] as Dictionary).has(uid):
+			gone.append(uid)
+		elif before["items"][uid] != after["items"][uid]:
+			kept_same = false
+	gone.sort()
+	var added: Array = []
+	for uid in after["items"]:
+		if not (before["items"] as Dictionary).has(uid):
+			added.append(uid)
+	t.eq(gone, picked, "%s：消失的材料 UID = 报价点名的 %s" % [k, str(picked)])
+	t.check(kept_same, "%s：其余仓库件定义、数量、词条都没变" % k)
+	t.eq(added.size(), 1, "%s：新增恰好一件" % k)
+	if added.size() != 1:
+		return null
+	var row: Array = after["items"][added[0]]
+	t.eq([row[0], row[1], row[2]], [String(DEF), 1, bool(p["roll"])], "%s：新成品 %d 是溃烂之刃、%s初始词条" % [k, int(added[0]), "带" if bool(p["roll"]) else "不带"])
+	t.eq([int(before["funds"]) - int(after["funds"]), int(before["dust"]) - int(after["dust"])], [rec.funds, int(p["dust_cost"])], "%s：金 -%d、尘 -%d（= 报价）" % [k, rec.funds, int(p["dust_cost"])])
+	return g.meta.warehouse.get_item(int(added[0]))
 
 
 ## 付得起（撤离费 ≤ 余额）、没被倒计时关掉的撤离点里离现在最近的一个；没有给 -1
