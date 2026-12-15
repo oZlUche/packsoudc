@@ -1,0 +1,1790 @@
+id	rarity	stat	combo	slot	orig	class	candidates
+armor_piercer	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+armor_piercer	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+armor_piercer	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+armor_piercer	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+armor_piercer	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+armor_piercer	3	damage	flat,edge	0	flat	single	pct:1.000
+armor_piercer	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+armor_piercer	3	damage	pct,edge	0	pct	single	flat:1.000
+armor_piercer	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+armor_piercer	3	damage	flat,pct,edge	0	flat	empty	
+armor_piercer	3	damage	flat,pct,edge	1	pct	empty	
+armor_piercer	3	damage	flat,pct,edge	2	edge	single	room:1.000
+armor_piercer	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+armor_piercer	3	damage	flat,room	0	flat	single	pct:1.000
+armor_piercer	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+armor_piercer	3	damage	pct,room	0	pct	single	flat:1.000
+armor_piercer	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+armor_piercer	3	damage	flat,pct,room	0	flat	empty	
+armor_piercer	3	damage	flat,pct,room	1	pct	empty	
+armor_piercer	3	damage	flat,pct,room	2	room	single	edge:1.000
+barbarian_scimitar	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+barbarian_scimitar	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+barbarian_scimitar	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+barbarian_scimitar	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+barbarian_scimitar	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+barbarian_scimitar	2	damage	flat,edge	0	flat	single	pct:1.000
+barbarian_scimitar	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+barbarian_scimitar	2	damage	pct,edge	0	pct	single	flat:1.000
+barbarian_scimitar	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+barbarian_scimitar	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+barbarian_scimitar	2	damage	flat,room	0	flat	single	pct:1.000
+barbarian_scimitar	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+barbarian_scimitar	2	damage	pct,room	0	pct	single	flat:1.000
+barbarian_scimitar	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+battle_axe	1	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+battle_axe	1	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+battle_axe	1	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+battle_axe	1	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+berserker_twin_axes	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+berserker_twin_axes	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+berserker_twin_axes	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+berserker_twin_axes	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+berserker_twin_axes	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+berserker_twin_axes	3	damage	flat,edge	0	flat	single	pct:1.000
+berserker_twin_axes	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+berserker_twin_axes	3	damage	pct,edge	0	pct	single	flat:1.000
+berserker_twin_axes	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+berserker_twin_axes	3	damage	flat,pct,edge	0	flat	empty	
+berserker_twin_axes	3	damage	flat,pct,edge	1	pct	empty	
+berserker_twin_axes	3	damage	flat,pct,edge	2	edge	single	room:1.000
+berserker_twin_axes	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+berserker_twin_axes	3	damage	flat,room	0	flat	single	pct:1.000
+berserker_twin_axes	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+berserker_twin_axes	3	damage	pct,room	0	pct	single	flat:1.000
+berserker_twin_axes	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+berserker_twin_axes	3	damage	flat,pct,room	0	flat	empty	
+berserker_twin_axes	3	damage	flat,pct,room	1	pct	empty	
+berserker_twin_axes	3	damage	flat,pct,room	2	room	single	edge:1.000
+bloodbone_spike	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+bloodbone_spike	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+bloodbone_spike	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+bloodbone_spike	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+bloodbone_spike	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+bloodbone_spike	3	damage	flat,edge	0	flat	single	pct:1.000
+bloodbone_spike	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+bloodbone_spike	3	damage	pct,edge	0	pct	single	flat:1.000
+bloodbone_spike	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+bloodbone_spike	3	damage	flat,pct,edge	0	flat	empty	
+bloodbone_spike	3	damage	flat,pct,edge	1	pct	empty	
+bloodbone_spike	3	damage	flat,pct,edge	2	edge	single	room:1.000
+bloodbone_spike	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+bloodbone_spike	3	damage	flat,room	0	flat	single	pct:1.000
+bloodbone_spike	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+bloodbone_spike	3	damage	pct,room	0	pct	single	flat:1.000
+bloodbone_spike	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+bloodbone_spike	3	damage	flat,pct,room	0	flat	empty	
+bloodbone_spike	3	damage	flat,pct,room	1	pct	empty	
+bloodbone_spike	3	damage	flat,pct,room	2	room	single	edge:1.000
+bloodletter	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+bloodletter	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+bloodletter	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+bloodletter	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+bloodletter	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+bloodletter	2	damage	flat,edge	0	flat	single	pct:1.000
+bloodletter	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+bloodletter	2	damage	pct,edge	0	pct	single	flat:1.000
+bloodletter	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+bloodletter	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+bloodletter	2	damage	flat,room	0	flat	single	pct:1.000
+bloodletter	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+bloodletter	2	damage	pct,room	0	pct	single	flat:1.000
+bloodletter	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+bloodoath_axe	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+bloodoath_axe	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+bloodoath_axe	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+bloodoath_axe	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+bloodoath_axe	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+bloodoath_axe	3	damage	flat,edge	0	flat	single	pct:1.000
+bloodoath_axe	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+bloodoath_axe	3	damage	pct,edge	0	pct	single	flat:1.000
+bloodoath_axe	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+bloodoath_axe	3	damage	flat,pct,edge	0	flat	empty	
+bloodoath_axe	3	damage	flat,pct,edge	1	pct	empty	
+bloodoath_axe	3	damage	flat,pct,edge	2	edge	single	room:1.000
+bloodoath_axe	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+bloodoath_axe	3	damage	flat,room	0	flat	single	pct:1.000
+bloodoath_axe	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+bloodoath_axe	3	damage	pct,room	0	pct	single	flat:1.000
+bloodoath_axe	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+bloodoath_axe	3	damage	flat,pct,room	0	flat	empty	
+bloodoath_axe	3	damage	flat,pct,room	1	pct	empty	
+bloodoath_axe	3	damage	flat,pct,room	2	room	single	edge:1.000
+bloodoath_scimitar	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+bloodoath_scimitar	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+bloodoath_scimitar	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+bloodoath_scimitar	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+bloodoath_scimitar	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+bloodoath_scimitar	3	damage	flat,edge	0	flat	single	pct:1.000
+bloodoath_scimitar	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+bloodoath_scimitar	3	damage	pct,edge	0	pct	single	flat:1.000
+bloodoath_scimitar	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+bloodoath_scimitar	3	damage	flat,pct,edge	0	flat	empty	
+bloodoath_scimitar	3	damage	flat,pct,edge	1	pct	empty	
+bloodoath_scimitar	3	damage	flat,pct,edge	2	edge	single	room:1.000
+bloodoath_scimitar	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+bloodoath_scimitar	3	damage	flat,room	0	flat	single	pct:1.000
+bloodoath_scimitar	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+bloodoath_scimitar	3	damage	pct,room	0	pct	single	flat:1.000
+bloodoath_scimitar	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+bloodoath_scimitar	3	damage	flat,pct,room	0	flat	empty	
+bloodoath_scimitar	3	damage	flat,pct,room	1	pct	empty	
+bloodoath_scimitar	3	damage	flat,pct,room	2	room	single	edge:1.000
+bloodsipper_scimitar	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+bloodsipper_scimitar	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+bloodsipper_scimitar	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+bloodsipper_scimitar	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+bloodsipper_scimitar	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+bloodsipper_scimitar	3	damage	flat,edge	0	flat	single	pct:1.000
+bloodsipper_scimitar	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+bloodsipper_scimitar	3	damage	pct,edge	0	pct	single	flat:1.000
+bloodsipper_scimitar	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+bloodsipper_scimitar	3	damage	flat,pct,edge	0	flat	empty	
+bloodsipper_scimitar	3	damage	flat,pct,edge	1	pct	empty	
+bloodsipper_scimitar	3	damage	flat,pct,edge	2	edge	single	room:1.000
+bloodsipper_scimitar	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+bloodsipper_scimitar	3	damage	flat,room	0	flat	single	pct:1.000
+bloodsipper_scimitar	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+bloodsipper_scimitar	3	damage	pct,room	0	pct	single	flat:1.000
+bloodsipper_scimitar	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+bloodsipper_scimitar	3	damage	flat,pct,room	0	flat	empty	
+bloodsipper_scimitar	3	damage	flat,pct,room	1	pct	empty	
+bloodsipper_scimitar	3	damage	flat,pct,room	2	room	single	edge:1.000
+bloodthirst_twin_blades	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+bloodthirst_twin_blades	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+bloodthirst_twin_blades	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+bloodthirst_twin_blades	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+bloodthirst_twin_blades	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+bloodthirst_twin_blades	3	damage	flat,edge	0	flat	single	pct:1.000
+bloodthirst_twin_blades	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+bloodthirst_twin_blades	3	damage	pct,edge	0	pct	single	flat:1.000
+bloodthirst_twin_blades	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+bloodthirst_twin_blades	3	damage	flat,pct,edge	0	flat	empty	
+bloodthirst_twin_blades	3	damage	flat,pct,edge	1	pct	empty	
+bloodthirst_twin_blades	3	damage	flat,pct,edge	2	edge	single	room:1.000
+bloodthirst_twin_blades	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+bloodthirst_twin_blades	3	damage	flat,room	0	flat	single	pct:1.000
+bloodthirst_twin_blades	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+bloodthirst_twin_blades	3	damage	pct,room	0	pct	single	flat:1.000
+bloodthirst_twin_blades	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+bloodthirst_twin_blades	3	damage	flat,pct,room	0	flat	empty	
+bloodthirst_twin_blades	3	damage	flat,pct,room	1	pct	empty	
+bloodthirst_twin_blades	3	damage	flat,pct,room	2	room	single	edge:1.000
+bone_battle_axe	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+bone_battle_axe	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+bone_battle_axe	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+bone_battle_axe	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+bone_battle_axe	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+bone_battle_axe	2	damage	flat,edge	0	flat	single	pct:1.000
+bone_battle_axe	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+bone_battle_axe	2	damage	pct,edge	0	pct	single	flat:1.000
+bone_battle_axe	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+bone_battle_axe	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+bone_battle_axe	2	damage	flat,room	0	flat	single	pct:1.000
+bone_battle_axe	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+bone_battle_axe	2	damage	pct,room	0	pct	single	flat:1.000
+bone_battle_axe	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+bone_broadsword	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+bone_broadsword	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+bone_broadsword	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+bone_broadsword	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+bone_broadsword	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+bone_broadsword	2	damage	flat,edge	0	flat	single	pct:1.000
+bone_broadsword	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+bone_broadsword	2	damage	pct,edge	0	pct	single	flat:1.000
+bone_broadsword	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+bone_broadsword	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+bone_broadsword	2	damage	flat,room	0	flat	single	pct:1.000
+bone_broadsword	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+bone_broadsword	2	damage	pct,room	0	pct	single	flat:1.000
+bone_broadsword	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+bone_great_axe	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+bone_great_axe	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+bone_great_axe	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+bone_great_axe	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+bone_great_axe	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+bone_great_axe	2	damage	flat,edge	0	flat	single	pct:1.000
+bone_great_axe	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+bone_great_axe	2	damage	pct,edge	0	pct	single	flat:1.000
+bone_great_axe	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+bone_great_axe	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+bone_great_axe	2	damage	flat,room	0	flat	single	pct:1.000
+bone_great_axe	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+bone_great_axe	2	damage	pct,room	0	pct	single	flat:1.000
+bone_great_axe	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+bone_great_club	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+bone_great_club	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+bone_great_club	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+bone_great_club	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+bone_great_club	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+bone_great_club	2	damage	flat,edge	0	flat	single	pct:1.000
+bone_great_club	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+bone_great_club	2	damage	pct,edge	0	pct	single	flat:1.000
+bone_great_club	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+bone_great_club	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+bone_great_club	2	damage	flat,room	0	flat	single	pct:1.000
+bone_great_club	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+bone_great_club	2	damage	pct,room	0	pct	single	flat:1.000
+bone_great_club	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+bone_greatsword	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+bone_greatsword	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+bone_greatsword	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+bone_greatsword	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+bone_greatsword	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+bone_greatsword	2	damage	flat,edge	0	flat	single	pct:1.000
+bone_greatsword	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+bone_greatsword	2	damage	pct,edge	0	pct	single	flat:1.000
+bone_greatsword	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+bone_greatsword	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+bone_greatsword	2	damage	flat,room	0	flat	single	pct:1.000
+bone_greatsword	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+bone_greatsword	2	damage	pct,room	0	pct	single	flat:1.000
+bone_greatsword	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+bone_pole_axe	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+bone_pole_axe	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+bone_pole_axe	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+bone_pole_axe	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+bone_pole_axe	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+bone_pole_axe	2	damage	flat,edge	0	flat	single	pct:1.000
+bone_pole_axe	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+bone_pole_axe	2	damage	pct,edge	0	pct	single	flat:1.000
+bone_pole_axe	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+bone_pole_axe	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+bone_pole_axe	2	damage	flat,room	0	flat	single	pct:1.000
+bone_pole_axe	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+bone_pole_axe	2	damage	pct,room	0	pct	single	flat:1.000
+bone_pole_axe	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+bone_spear	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+bone_spear	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+bone_spear	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+bone_spear	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+bone_spear	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+bone_spear	2	damage	flat,edge	0	flat	single	pct:1.000
+bone_spear	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+bone_spear	2	damage	pct,edge	0	pct	single	flat:1.000
+bone_spear	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+bone_spear	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+bone_spear	2	damage	flat,room	0	flat	single	pct:1.000
+bone_spear	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+bone_spear	2	damage	pct,room	0	pct	single	flat:1.000
+bone_spear	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+bone_twin_axes	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+bone_twin_axes	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+bone_twin_axes	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+bone_twin_axes	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+bone_twin_axes	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+bone_twin_axes	2	damage	flat,edge	0	flat	single	pct:1.000
+bone_twin_axes	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+bone_twin_axes	2	damage	pct,edge	0	pct	single	flat:1.000
+bone_twin_axes	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+bone_twin_axes	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+bone_twin_axes	2	damage	flat,room	0	flat	single	pct:1.000
+bone_twin_axes	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+bone_twin_axes	2	damage	pct,room	0	pct	single	flat:1.000
+bone_twin_axes	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+bonecrusher_maul	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+bonecrusher_maul	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+bonecrusher_maul	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+bonecrusher_maul	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+bonecrusher_maul	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+bonecrusher_maul	3	damage	flat,edge	0	flat	single	pct:1.000
+bonecrusher_maul	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+bonecrusher_maul	3	damage	pct,edge	0	pct	single	flat:1.000
+bonecrusher_maul	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+bonecrusher_maul	3	damage	flat,pct,edge	0	flat	empty	
+bonecrusher_maul	3	damage	flat,pct,edge	1	pct	empty	
+bonecrusher_maul	3	damage	flat,pct,edge	2	edge	single	room:1.000
+bonecrusher_maul	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+bonecrusher_maul	3	damage	flat,room	0	flat	single	pct:1.000
+bonecrusher_maul	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+bonecrusher_maul	3	damage	pct,room	0	pct	single	flat:1.000
+bonecrusher_maul	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+bonecrusher_maul	3	damage	flat,pct,room	0	flat	empty	
+bonecrusher_maul	3	damage	flat,pct,room	1	pct	empty	
+bonecrusher_maul	3	damage	flat,pct,room	2	room	single	edge:1.000
+bonefang_dagger	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+bonefang_dagger	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+bonefang_dagger	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+bonefang_dagger	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+bonefang_dagger	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+bonefang_dagger	2	damage	flat,edge	0	flat	single	pct:1.000
+bonefang_dagger	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+bonefang_dagger	2	damage	pct,edge	0	pct	single	flat:1.000
+bonefang_dagger	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+bonefang_dagger	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+bonefang_dagger	2	damage	flat,room	0	flat	single	pct:1.000
+bonefang_dagger	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+bonefang_dagger	2	damage	pct,room	0	pct	single	flat:1.000
+bonefang_dagger	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+bonefang_twin_blades	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+bonefang_twin_blades	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+bonefang_twin_blades	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+bonefang_twin_blades	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+bonefang_twin_blades	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+bonefang_twin_blades	2	damage	flat,edge	0	flat	single	pct:1.000
+bonefang_twin_blades	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+bonefang_twin_blades	2	damage	pct,edge	0	pct	single	flat:1.000
+bonefang_twin_blades	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+bonefang_twin_blades	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+bonefang_twin_blades	2	damage	flat,room	0	flat	single	pct:1.000
+bonefang_twin_blades	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+bonefang_twin_blades	2	damage	pct,room	0	pct	single	flat:1.000
+bonefang_twin_blades	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+boneiron_club	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+boneiron_club	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+boneiron_club	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+boneiron_club	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+boneiron_club	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+boneiron_club	3	damage	flat,edge	0	flat	single	pct:1.000
+boneiron_club	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+boneiron_club	3	damage	pct,edge	0	pct	single	flat:1.000
+boneiron_club	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+boneiron_club	3	damage	flat,pct,edge	0	flat	empty	
+boneiron_club	3	damage	flat,pct,edge	1	pct	empty	
+boneiron_club	3	damage	flat,pct,edge	2	edge	single	room:1.000
+boneiron_club	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+boneiron_club	3	damage	flat,room	0	flat	single	pct:1.000
+boneiron_club	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+boneiron_club	3	damage	pct,room	0	pct	single	flat:1.000
+boneiron_club	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+boneiron_club	3	damage	flat,pct,room	0	flat	empty	
+boneiron_club	3	damage	flat,pct,room	1	pct	empty	
+boneiron_club	3	damage	flat,pct,room	2	room	single	edge:1.000
+bonesteel_broadsword	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+bonesteel_broadsword	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+bonesteel_broadsword	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+bonesteel_broadsword	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+bonesteel_broadsword	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+bonesteel_broadsword	3	damage	flat,edge	0	flat	single	pct:1.000
+bonesteel_broadsword	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+bonesteel_broadsword	3	damage	pct,edge	0	pct	single	flat:1.000
+bonesteel_broadsword	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+bonesteel_broadsword	3	damage	flat,pct,edge	0	flat	empty	
+bonesteel_broadsword	3	damage	flat,pct,edge	1	pct	empty	
+bonesteel_broadsword	3	damage	flat,pct,edge	2	edge	single	room:1.000
+bonesteel_broadsword	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+bonesteel_broadsword	3	damage	flat,room	0	flat	single	pct:1.000
+bonesteel_broadsword	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+bonesteel_broadsword	3	damage	pct,room	0	pct	single	flat:1.000
+bonesteel_broadsword	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+bonesteel_broadsword	3	damage	flat,pct,room	0	flat	empty	
+bonesteel_broadsword	3	damage	flat,pct,room	1	pct	empty	
+bonesteel_broadsword	3	damage	flat,pct,room	2	room	single	edge:1.000
+bonesteel_greatsword	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+bonesteel_greatsword	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+bonesteel_greatsword	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+bonesteel_greatsword	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+bonesteel_greatsword	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+bonesteel_greatsword	3	damage	flat,edge	0	flat	single	pct:1.000
+bonesteel_greatsword	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+bonesteel_greatsword	3	damage	pct,edge	0	pct	single	flat:1.000
+bonesteel_greatsword	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+bonesteel_greatsword	3	damage	flat,pct,edge	0	flat	empty	
+bonesteel_greatsword	3	damage	flat,pct,edge	1	pct	empty	
+bonesteel_greatsword	3	damage	flat,pct,edge	2	edge	single	room:1.000
+bonesteel_greatsword	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+bonesteel_greatsword	3	damage	flat,room	0	flat	single	pct:1.000
+bonesteel_greatsword	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+bonesteel_greatsword	3	damage	pct,room	0	pct	single	flat:1.000
+bonesteel_greatsword	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+bonesteel_greatsword	3	damage	flat,pct,room	0	flat	empty	
+bonesteel_greatsword	3	damage	flat,pct,room	1	pct	empty	
+bonesteel_greatsword	3	damage	flat,pct,room	2	room	single	edge:1.000
+bonesteel_spear	3	damage	flat	0	flat	multi	pct:0.615,edge:0.385
+bonesteel_spear	3	damage	pct	0	pct	multi	flat:0.615,edge:0.385
+bonesteel_spear	3	damage	flat,pct	0	flat	single	edge:1.000
+bonesteel_spear	3	damage	flat,pct	1	pct	single	edge:1.000
+bonesteel_spear	3	damage	edge	0	edge	multi	flat:0.500,pct:0.500
+bonesteel_spear	3	damage	flat,edge	0	flat	single	pct:1.000
+bonesteel_spear	3	damage	flat,edge	1	edge	single	pct:1.000
+bonesteel_spear	3	damage	pct,edge	0	pct	single	flat:1.000
+bonesteel_spear	3	damage	pct,edge	1	edge	single	flat:1.000
+bonesteel_spear	3	damage	flat,pct,edge	0	flat	empty	
+bonesteel_spear	3	damage	flat,pct,edge	1	pct	empty	
+bonesteel_spear	3	damage	flat,pct,edge	2	edge	empty	
+brass_plating	1	block	flat	0	flat	multi	edge:0.500,room:0.500
+brass_plating	1	block	edge	0	edge	multi	flat:0.615,room:0.385
+brass_plating	1	block	room	0	room	multi	flat:0.615,edge:0.385
+broadsword	1	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+broadsword	1	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+broadsword	1	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+broadsword	1	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+chain_mail	2	max_armor	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+chain_mail	2	max_armor	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+chain_mail	2	max_armor	flat,pct	0	flat	multi	edge:0.500,room:0.500
+chain_mail	2	max_armor	flat,pct	1	pct	multi	edge:0.500,room:0.500
+chain_mail	2	max_armor	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+chain_mail	2	max_armor	flat,edge	0	flat	single	pct:1.000
+chain_mail	2	max_armor	flat,edge	1	edge	multi	pct:0.615,room:0.385
+chain_mail	2	max_armor	pct,edge	0	pct	single	flat:1.000
+chain_mail	2	max_armor	pct,edge	1	edge	multi	flat:0.615,room:0.385
+chain_mail	2	max_armor	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+chain_mail	2	max_armor	flat,room	0	flat	single	pct:1.000
+chain_mail	2	max_armor	flat,room	1	room	multi	pct:0.615,edge:0.385
+chain_mail	2	max_armor	pct,room	0	pct	single	flat:1.000
+chain_mail	2	max_armor	pct,room	1	room	multi	flat:0.615,edge:0.385
+cleaver	1	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+cleaver	1	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+cleaver	1	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+cleaver	1	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+composite_bow	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+composite_bow	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+composite_bow	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+composite_bow	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+composite_bow	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+composite_bow	3	damage	flat,edge	0	flat	single	pct:1.000
+composite_bow	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+composite_bow	3	damage	pct,edge	0	pct	single	flat:1.000
+composite_bow	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+composite_bow	3	damage	flat,pct,edge	0	flat	empty	
+composite_bow	3	damage	flat,pct,edge	1	pct	empty	
+composite_bow	3	damage	flat,pct,edge	2	edge	single	room:1.000
+composite_bow	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+composite_bow	3	damage	flat,room	0	flat	single	pct:1.000
+composite_bow	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+composite_bow	3	damage	pct,room	0	pct	single	flat:1.000
+composite_bow	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+composite_bow	3	damage	flat,pct,room	0	flat	empty	
+composite_bow	3	damage	flat,pct,room	1	pct	empty	
+composite_bow	3	damage	flat,pct,room	2	room	single	edge:1.000
+decapitator_blade	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+decapitator_blade	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+decapitator_blade	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+decapitator_blade	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+decapitator_blade	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+decapitator_blade	2	damage	flat,edge	0	flat	single	pct:1.000
+decapitator_blade	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+decapitator_blade	2	damage	pct,edge	0	pct	single	flat:1.000
+decapitator_blade	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+decapitator_blade	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+decapitator_blade	2	damage	flat,room	0	flat	single	pct:1.000
+decapitator_blade	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+decapitator_blade	2	damage	pct,room	0	pct	single	flat:1.000
+decapitator_blade	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+dragonbone_siege_spear	3	damage	flat	0	flat	multi	pct:0.615,edge:0.385
+dragonbone_siege_spear	3	damage	pct	0	pct	multi	flat:0.615,edge:0.385
+dragonbone_siege_spear	3	damage	flat,pct	0	flat	single	edge:1.000
+dragonbone_siege_spear	3	damage	flat,pct	1	pct	single	edge:1.000
+dragonbone_siege_spear	3	damage	edge	0	edge	multi	flat:0.500,pct:0.500
+dragonbone_siege_spear	3	damage	flat,edge	0	flat	single	pct:1.000
+dragonbone_siege_spear	3	damage	flat,edge	1	edge	single	pct:1.000
+dragonbone_siege_spear	3	damage	pct,edge	0	pct	single	flat:1.000
+dragonbone_siege_spear	3	damage	pct,edge	1	edge	single	flat:1.000
+dragonbone_siege_spear	3	damage	flat,pct,edge	0	flat	empty	
+dragonbone_siege_spear	3	damage	flat,pct,edge	1	pct	empty	
+dragonbone_siege_spear	3	damage	flat,pct,edge	2	edge	empty	
+dragonscale_armor	3	max_armor	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+dragonscale_armor	3	max_armor	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+dragonscale_armor	3	max_armor	flat,pct	0	flat	multi	edge:0.500,room:0.500
+dragonscale_armor	3	max_armor	flat,pct	1	pct	multi	edge:0.500,room:0.500
+dragonscale_armor	3	max_armor	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+dragonscale_armor	3	max_armor	flat,edge	0	flat	single	pct:1.000
+dragonscale_armor	3	max_armor	flat,edge	1	edge	multi	pct:0.615,room:0.385
+dragonscale_armor	3	max_armor	pct,edge	0	pct	single	flat:1.000
+dragonscale_armor	3	max_armor	pct,edge	1	edge	multi	flat:0.615,room:0.385
+dragonscale_armor	3	max_armor	flat,pct,edge	0	flat	empty	
+dragonscale_armor	3	max_armor	flat,pct,edge	1	pct	empty	
+dragonscale_armor	3	max_armor	flat,pct,edge	2	edge	single	room:1.000
+dragonscale_armor	3	max_armor	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+dragonscale_armor	3	max_armor	flat,room	0	flat	single	pct:1.000
+dragonscale_armor	3	max_armor	flat,room	1	room	multi	pct:0.615,edge:0.385
+dragonscale_armor	3	max_armor	pct,room	0	pct	single	flat:1.000
+dragonscale_armor	3	max_armor	pct,room	1	room	multi	flat:0.615,edge:0.385
+dragonscale_armor	3	max_armor	flat,pct,room	0	flat	empty	
+dragonscale_armor	3	max_armor	flat,pct,room	1	pct	empty	
+dragonscale_armor	3	max_armor	flat,pct,room	2	room	single	edge:1.000
+dragoon_lance	3	damage	flat	0	flat	multi	pct:0.615,edge:0.385
+dragoon_lance	3	damage	pct	0	pct	multi	flat:0.615,edge:0.385
+dragoon_lance	3	damage	flat,pct	0	flat	single	edge:1.000
+dragoon_lance	3	damage	flat,pct	1	pct	single	edge:1.000
+dragoon_lance	3	damage	edge	0	edge	multi	flat:0.500,pct:0.500
+dragoon_lance	3	damage	flat,edge	0	flat	single	pct:1.000
+dragoon_lance	3	damage	flat,edge	1	edge	single	pct:1.000
+dragoon_lance	3	damage	pct,edge	0	pct	single	flat:1.000
+dragoon_lance	3	damage	pct,edge	1	edge	single	flat:1.000
+dragoon_lance	3	damage	flat,pct,edge	0	flat	empty	
+dragoon_lance	3	damage	flat,pct,edge	1	pct	empty	
+dragoon_lance	3	damage	flat,pct,edge	2	edge	empty	
+duelist_rapier	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+duelist_rapier	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+duelist_rapier	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+duelist_rapier	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+duelist_rapier	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+duelist_rapier	3	damage	flat,edge	0	flat	single	pct:1.000
+duelist_rapier	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+duelist_rapier	3	damage	pct,edge	0	pct	single	flat:1.000
+duelist_rapier	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+duelist_rapier	3	damage	flat,pct,edge	0	flat	empty	
+duelist_rapier	3	damage	flat,pct,edge	1	pct	empty	
+duelist_rapier	3	damage	flat,pct,edge	2	edge	single	room:1.000
+duelist_rapier	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+duelist_rapier	3	damage	flat,room	0	flat	single	pct:1.000
+duelist_rapier	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+duelist_rapier	3	damage	pct,room	0	pct	single	flat:1.000
+duelist_rapier	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+duelist_rapier	3	damage	flat,pct,room	0	flat	empty	
+duelist_rapier	3	damage	flat,pct,room	1	pct	empty	
+duelist_rapier	3	damage	flat,pct,room	2	room	single	edge:1.000
+execution_blade	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+execution_blade	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+execution_blade	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+execution_blade	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+execution_blade	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+execution_blade	3	damage	flat,edge	0	flat	single	pct:1.000
+execution_blade	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+execution_blade	3	damage	pct,edge	0	pct	single	flat:1.000
+execution_blade	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+execution_blade	3	damage	flat,pct,edge	0	flat	empty	
+execution_blade	3	damage	flat,pct,edge	1	pct	empty	
+execution_blade	3	damage	flat,pct,edge	2	edge	single	room:1.000
+execution_blade	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+execution_blade	3	damage	flat,room	0	flat	single	pct:1.000
+execution_blade	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+execution_blade	3	damage	pct,room	0	pct	single	flat:1.000
+execution_blade	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+execution_blade	3	damage	flat,pct,room	0	flat	empty	
+execution_blade	3	damage	flat,pct,room	1	pct	empty	
+execution_blade	3	damage	flat,pct,room	2	room	single	edge:1.000
+executioner_axe	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+executioner_axe	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+executioner_axe	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+executioner_axe	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+executioner_axe	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+executioner_axe	3	damage	flat,edge	0	flat	single	pct:1.000
+executioner_axe	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+executioner_axe	3	damage	pct,edge	0	pct	single	flat:1.000
+executioner_axe	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+executioner_axe	3	damage	flat,pct,edge	0	flat	empty	
+executioner_axe	3	damage	flat,pct,edge	1	pct	empty	
+executioner_axe	3	damage	flat,pct,edge	2	edge	single	room:1.000
+executioner_axe	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+executioner_axe	3	damage	flat,room	0	flat	single	pct:1.000
+executioner_axe	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+executioner_axe	3	damage	pct,room	0	pct	single	flat:1.000
+executioner_axe	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+executioner_axe	3	damage	flat,pct,room	0	flat	empty	
+executioner_axe	3	damage	flat,pct,room	1	pct	empty	
+executioner_axe	3	damage	flat,pct,room	2	room	single	edge:1.000
+festering_blade	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+festering_blade	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+festering_blade	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+festering_blade	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+festering_blade	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+festering_blade	3	damage	flat,edge	0	flat	single	pct:1.000
+festering_blade	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+festering_blade	3	damage	pct,edge	0	pct	single	flat:1.000
+festering_blade	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+festering_blade	3	damage	flat,pct,edge	0	flat	empty	
+festering_blade	3	damage	flat,pct,edge	1	pct	empty	
+festering_blade	3	damage	flat,pct,edge	2	edge	single	room:1.000
+festering_blade	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+festering_blade	3	damage	flat,room	0	flat	single	pct:1.000
+festering_blade	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+festering_blade	3	damage	pct,room	0	pct	single	flat:1.000
+festering_blade	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+festering_blade	3	damage	flat,pct,room	0	flat	empty	
+festering_blade	3	damage	flat,pct,room	1	pct	empty	
+festering_blade	3	damage	flat,pct,room	2	room	single	edge:1.000
+flame_berserker_twin_axes	4	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+flame_berserker_twin_axes	4	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+flame_berserker_twin_axes	4	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+flame_berserker_twin_axes	4	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+flame_berserker_twin_axes	4	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+flame_berserker_twin_axes	4	damage	flat,edge	0	flat	single	pct:1.000
+flame_berserker_twin_axes	4	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+flame_berserker_twin_axes	4	damage	pct,edge	0	pct	single	flat:1.000
+flame_berserker_twin_axes	4	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+flame_berserker_twin_axes	4	damage	flat,pct,edge	0	flat	empty	
+flame_berserker_twin_axes	4	damage	flat,pct,edge	1	pct	empty	
+flame_berserker_twin_axes	4	damage	flat,pct,edge	2	edge	single	room:1.000
+flame_berserker_twin_axes	4	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+flame_berserker_twin_axes	4	damage	flat,room	0	flat	single	pct:1.000
+flame_berserker_twin_axes	4	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+flame_berserker_twin_axes	4	damage	pct,room	0	pct	single	flat:1.000
+flame_berserker_twin_axes	4	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+flame_berserker_twin_axes	4	damage	flat,pct,room	0	flat	empty	
+flame_berserker_twin_axes	4	damage	flat,pct,room	1	pct	empty	
+flame_berserker_twin_axes	4	damage	flat,pct,room	2	room	single	edge:1.000
+flame_bonesteel_broadsword	4	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+flame_bonesteel_broadsword	4	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+flame_bonesteel_broadsword	4	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+flame_bonesteel_broadsword	4	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+flame_bonesteel_broadsword	4	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+flame_bonesteel_broadsword	4	damage	flat,edge	0	flat	single	pct:1.000
+flame_bonesteel_broadsword	4	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+flame_bonesteel_broadsword	4	damage	pct,edge	0	pct	single	flat:1.000
+flame_bonesteel_broadsword	4	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+flame_bonesteel_broadsword	4	damage	flat,pct,edge	0	flat	empty	
+flame_bonesteel_broadsword	4	damage	flat,pct,edge	1	pct	empty	
+flame_bonesteel_broadsword	4	damage	flat,pct,edge	2	edge	single	room:1.000
+flame_bonesteel_broadsword	4	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+flame_bonesteel_broadsword	4	damage	flat,room	0	flat	single	pct:1.000
+flame_bonesteel_broadsword	4	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+flame_bonesteel_broadsword	4	damage	pct,room	0	pct	single	flat:1.000
+flame_bonesteel_broadsword	4	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+flame_bonesteel_broadsword	4	damage	flat,pct,room	0	flat	empty	
+flame_bonesteel_broadsword	4	damage	flat,pct,room	1	pct	empty	
+flame_bonesteel_broadsword	4	damage	flat,pct,room	2	room	single	edge:1.000
+flame_bonesteel_spear	4	damage	flat	0	flat	multi	pct:0.615,edge:0.385
+flame_bonesteel_spear	4	damage	pct	0	pct	multi	flat:0.615,edge:0.385
+flame_bonesteel_spear	4	damage	flat,pct	0	flat	single	edge:1.000
+flame_bonesteel_spear	4	damage	flat,pct	1	pct	single	edge:1.000
+flame_bonesteel_spear	4	damage	edge	0	edge	multi	flat:0.500,pct:0.500
+flame_bonesteel_spear	4	damage	flat,edge	0	flat	single	pct:1.000
+flame_bonesteel_spear	4	damage	flat,edge	1	edge	single	pct:1.000
+flame_bonesteel_spear	4	damage	pct,edge	0	pct	single	flat:1.000
+flame_bonesteel_spear	4	damage	pct,edge	1	edge	single	flat:1.000
+flame_bonesteel_spear	4	damage	flat,pct,edge	0	flat	empty	
+flame_bonesteel_spear	4	damage	flat,pct,edge	1	pct	empty	
+flame_bonesteel_spear	4	damage	flat,pct,edge	2	edge	empty	
+flame_composite_bow	4	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+flame_composite_bow	4	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+flame_composite_bow	4	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+flame_composite_bow	4	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+flame_composite_bow	4	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+flame_composite_bow	4	damage	flat,edge	0	flat	single	pct:1.000
+flame_composite_bow	4	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+flame_composite_bow	4	damage	pct,edge	0	pct	single	flat:1.000
+flame_composite_bow	4	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+flame_composite_bow	4	damage	flat,pct,edge	0	flat	empty	
+flame_composite_bow	4	damage	flat,pct,edge	1	pct	empty	
+flame_composite_bow	4	damage	flat,pct,edge	2	edge	single	room:1.000
+flame_composite_bow	4	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+flame_composite_bow	4	damage	flat,room	0	flat	single	pct:1.000
+flame_composite_bow	4	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+flame_composite_bow	4	damage	pct,room	0	pct	single	flat:1.000
+flame_composite_bow	4	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+flame_composite_bow	4	damage	flat,pct,room	0	flat	empty	
+flame_composite_bow	4	damage	flat,pct,room	1	pct	empty	
+flame_composite_bow	4	damage	flat,pct,room	2	room	single	edge:1.000
+flame_execution_blade	4	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+flame_execution_blade	4	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+flame_execution_blade	4	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+flame_execution_blade	4	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+flame_execution_blade	4	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+flame_execution_blade	4	damage	flat,edge	0	flat	single	pct:1.000
+flame_execution_blade	4	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+flame_execution_blade	4	damage	pct,edge	0	pct	single	flat:1.000
+flame_execution_blade	4	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+flame_execution_blade	4	damage	flat,pct,edge	0	flat	empty	
+flame_execution_blade	4	damage	flat,pct,edge	1	pct	empty	
+flame_execution_blade	4	damage	flat,pct,edge	2	edge	single	room:1.000
+flame_execution_blade	4	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+flame_execution_blade	4	damage	flat,room	0	flat	single	pct:1.000
+flame_execution_blade	4	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+flame_execution_blade	4	damage	pct,room	0	pct	single	flat:1.000
+flame_execution_blade	4	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+flame_execution_blade	4	damage	flat,pct,room	0	flat	empty	
+flame_execution_blade	4	damage	flat,pct,room	1	pct	empty	
+flame_execution_blade	4	damage	flat,pct,room	2	room	single	edge:1.000
+flame_executioner_axe	4	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+flame_executioner_axe	4	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+flame_executioner_axe	4	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+flame_executioner_axe	4	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+flame_executioner_axe	4	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+flame_executioner_axe	4	damage	flat,edge	0	flat	single	pct:1.000
+flame_executioner_axe	4	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+flame_executioner_axe	4	damage	pct,edge	0	pct	single	flat:1.000
+flame_executioner_axe	4	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+flame_executioner_axe	4	damage	flat,pct,edge	0	flat	empty	
+flame_executioner_axe	4	damage	flat,pct,edge	1	pct	empty	
+flame_executioner_axe	4	damage	flat,pct,edge	2	edge	single	room:1.000
+flame_executioner_axe	4	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+flame_executioner_axe	4	damage	flat,room	0	flat	single	pct:1.000
+flame_executioner_axe	4	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+flame_executioner_axe	4	damage	pct,room	0	pct	single	flat:1.000
+flame_executioner_axe	4	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+flame_executioner_axe	4	damage	flat,pct,room	0	flat	empty	
+flame_executioner_axe	4	damage	flat,pct,room	1	pct	empty	
+flame_executioner_axe	4	damage	flat,pct,room	2	room	single	edge:1.000
+flame_fang	4	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+flame_fang	4	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+flame_fang	4	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+flame_fang	4	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+flame_fang	4	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+flame_fang	4	damage	flat,edge	0	flat	single	pct:1.000
+flame_fang	4	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+flame_fang	4	damage	pct,edge	0	pct	single	flat:1.000
+flame_fang	4	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+flame_fang	4	damage	flat,pct,edge	0	flat	empty	
+flame_fang	4	damage	flat,pct,edge	1	pct	empty	
+flame_fang	4	damage	flat,pct,edge	2	edge	single	room:1.000
+flame_fang	4	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+flame_fang	4	damage	flat,room	0	flat	single	pct:1.000
+flame_fang	4	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+flame_fang	4	damage	pct,room	0	pct	single	flat:1.000
+flame_fang	4	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+flame_fang	4	damage	flat,pct,room	0	flat	empty	
+flame_fang	4	damage	flat,pct,room	1	pct	empty	
+flame_fang	4	damage	flat,pct,room	2	room	single	edge:1.000
+flame_meteor_maul	4	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+flame_meteor_maul	4	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+flame_meteor_maul	4	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+flame_meteor_maul	4	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+flame_meteor_maul	4	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+flame_meteor_maul	4	damage	flat,edge	0	flat	single	pct:1.000
+flame_meteor_maul	4	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+flame_meteor_maul	4	damage	pct,edge	0	pct	single	flat:1.000
+flame_meteor_maul	4	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+flame_meteor_maul	4	damage	flat,pct,edge	0	flat	empty	
+flame_meteor_maul	4	damage	flat,pct,edge	1	pct	empty	
+flame_meteor_maul	4	damage	flat,pct,edge	2	edge	single	room:1.000
+flame_meteor_maul	4	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+flame_meteor_maul	4	damage	flat,room	0	flat	single	pct:1.000
+flame_meteor_maul	4	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+flame_meteor_maul	4	damage	pct,room	0	pct	single	flat:1.000
+flame_meteor_maul	4	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+flame_meteor_maul	4	damage	flat,pct,room	0	flat	empty	
+flame_meteor_maul	4	damage	flat,pct,room	1	pct	empty	
+flame_meteor_maul	4	damage	flat,pct,room	2	room	single	edge:1.000
+flaying_hooks	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+flaying_hooks	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+flaying_hooks	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+flaying_hooks	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+flaying_hooks	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+flaying_hooks	3	damage	flat,edge	0	flat	single	pct:1.000
+flaying_hooks	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+flaying_hooks	3	damage	pct,edge	0	pct	single	flat:1.000
+flaying_hooks	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+flaying_hooks	3	damage	flat,pct,edge	0	flat	empty	
+flaying_hooks	3	damage	flat,pct,edge	1	pct	empty	
+flaying_hooks	3	damage	flat,pct,edge	2	edge	single	room:1.000
+flaying_hooks	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+flaying_hooks	3	damage	flat,room	0	flat	single	pct:1.000
+flaying_hooks	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+flaying_hooks	3	damage	pct,room	0	pct	single	flat:1.000
+flaying_hooks	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+flaying_hooks	3	damage	flat,pct,room	0	flat	empty	
+flaying_hooks	3	damage	flat,pct,room	1	pct	empty	
+flaying_hooks	3	damage	flat,pct,room	2	room	single	edge:1.000
+frost_bloodoath_axe	4	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+frost_bloodoath_axe	4	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+frost_bloodoath_axe	4	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+frost_bloodoath_axe	4	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+frost_bloodoath_axe	4	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+frost_bloodoath_axe	4	damage	flat,edge	0	flat	single	pct:1.000
+frost_bloodoath_axe	4	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+frost_bloodoath_axe	4	damage	pct,edge	0	pct	single	flat:1.000
+frost_bloodoath_axe	4	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+frost_bloodoath_axe	4	damage	flat,pct,edge	0	flat	empty	
+frost_bloodoath_axe	4	damage	flat,pct,edge	1	pct	empty	
+frost_bloodoath_axe	4	damage	flat,pct,edge	2	edge	single	room:1.000
+frost_bloodoath_axe	4	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+frost_bloodoath_axe	4	damage	flat,room	0	flat	single	pct:1.000
+frost_bloodoath_axe	4	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+frost_bloodoath_axe	4	damage	pct,room	0	pct	single	flat:1.000
+frost_bloodoath_axe	4	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+frost_bloodoath_axe	4	damage	flat,pct,room	0	flat	empty	
+frost_bloodoath_axe	4	damage	flat,pct,room	1	pct	empty	
+frost_bloodoath_axe	4	damage	flat,pct,room	2	room	single	edge:1.000
+frost_bonesteel_greatsword	4	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+frost_bonesteel_greatsword	4	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+frost_bonesteel_greatsword	4	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+frost_bonesteel_greatsword	4	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+frost_bonesteel_greatsword	4	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+frost_bonesteel_greatsword	4	damage	flat,edge	0	flat	single	pct:1.000
+frost_bonesteel_greatsword	4	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+frost_bonesteel_greatsword	4	damage	pct,edge	0	pct	single	flat:1.000
+frost_bonesteel_greatsword	4	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+frost_bonesteel_greatsword	4	damage	flat,pct,edge	0	flat	empty	
+frost_bonesteel_greatsword	4	damage	flat,pct,edge	1	pct	empty	
+frost_bonesteel_greatsword	4	damage	flat,pct,edge	2	edge	single	room:1.000
+frost_bonesteel_greatsword	4	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+frost_bonesteel_greatsword	4	damage	flat,room	0	flat	single	pct:1.000
+frost_bonesteel_greatsword	4	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+frost_bonesteel_greatsword	4	damage	pct,room	0	pct	single	flat:1.000
+frost_bonesteel_greatsword	4	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+frost_bonesteel_greatsword	4	damage	flat,pct,room	0	flat	empty	
+frost_bonesteel_greatsword	4	damage	flat,pct,room	1	pct	empty	
+frost_bonesteel_greatsword	4	damage	flat,pct,room	2	room	single	edge:1.000
+frost_dragoon_lance	4	damage	flat	0	flat	multi	pct:0.615,edge:0.385
+frost_dragoon_lance	4	damage	pct	0	pct	multi	flat:0.615,edge:0.385
+frost_dragoon_lance	4	damage	flat,pct	0	flat	single	edge:1.000
+frost_dragoon_lance	4	damage	flat,pct	1	pct	single	edge:1.000
+frost_dragoon_lance	4	damage	edge	0	edge	multi	flat:0.500,pct:0.500
+frost_dragoon_lance	4	damage	flat,edge	0	flat	single	pct:1.000
+frost_dragoon_lance	4	damage	flat,edge	1	edge	single	pct:1.000
+frost_dragoon_lance	4	damage	pct,edge	0	pct	single	flat:1.000
+frost_dragoon_lance	4	damage	pct,edge	1	edge	single	flat:1.000
+frost_dragoon_lance	4	damage	flat,pct,edge	0	flat	empty	
+frost_dragoon_lance	4	damage	flat,pct,edge	1	pct	empty	
+frost_dragoon_lance	4	damage	flat,pct,edge	2	edge	empty	
+frost_fang	4	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+frost_fang	4	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+frost_fang	4	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+frost_fang	4	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+frost_fang	4	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+frost_fang	4	damage	flat,edge	0	flat	single	pct:1.000
+frost_fang	4	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+frost_fang	4	damage	pct,edge	0	pct	single	flat:1.000
+frost_fang	4	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+frost_fang	4	damage	flat,pct,edge	0	flat	empty	
+frost_fang	4	damage	flat,pct,edge	1	pct	empty	
+frost_fang	4	damage	flat,pct,edge	2	edge	single	room:1.000
+frost_fang	4	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+frost_fang	4	damage	flat,room	0	flat	single	pct:1.000
+frost_fang	4	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+frost_fang	4	damage	pct,room	0	pct	single	flat:1.000
+frost_fang	4	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+frost_fang	4	damage	flat,pct,room	0	flat	empty	
+frost_fang	4	damage	flat,pct,room	1	pct	empty	
+frost_fang	4	damage	flat,pct,room	2	room	single	edge:1.000
+grand_magus_staff	4	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+grand_magus_staff	4	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+grand_magus_staff	4	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+grand_magus_staff	4	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+grand_magus_staff	4	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+grand_magus_staff	4	damage	flat,edge	0	flat	single	pct:1.000
+grand_magus_staff	4	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+grand_magus_staff	4	damage	pct,edge	0	pct	single	flat:1.000
+grand_magus_staff	4	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+grand_magus_staff	4	damage	flat,pct,edge	0	flat	empty	
+grand_magus_staff	4	damage	flat,pct,edge	1	pct	empty	
+grand_magus_staff	4	damage	flat,pct,edge	2	edge	single	room:1.000
+grand_magus_staff	4	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+grand_magus_staff	4	damage	flat,room	0	flat	single	pct:1.000
+grand_magus_staff	4	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+grand_magus_staff	4	damage	pct,room	0	pct	single	flat:1.000
+grand_magus_staff	4	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+grand_magus_staff	4	damage	flat,pct,room	0	flat	empty	
+grand_magus_staff	4	damage	flat,pct,room	1	pct	empty	
+grand_magus_staff	4	damage	flat,pct,room	2	room	single	edge:1.000
+granite_maul	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+granite_maul	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+granite_maul	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+granite_maul	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+granite_maul	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+granite_maul	2	damage	flat,edge	0	flat	single	pct:1.000
+granite_maul	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+granite_maul	2	damage	pct,edge	0	pct	single	flat:1.000
+granite_maul	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+granite_maul	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+granite_maul	2	damage	flat,room	0	flat	single	pct:1.000
+granite_maul	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+granite_maul	2	damage	pct,room	0	pct	single	flat:1.000
+granite_maul	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+great_axe	1	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+great_axe	1	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+great_axe	1	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+great_axe	1	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+great_club	1	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+great_club	1	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+great_club	1	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+great_club	1	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+greatsword	1	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+greatsword	1	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+greatsword	1	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+greatsword	1	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+halberd	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+halberd	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+halberd	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+halberd	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+halberd	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+halberd	2	damage	flat,edge	0	flat	single	pct:1.000
+halberd	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+halberd	2	damage	pct,edge	0	pct	single	flat:1.000
+halberd	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+halberd	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+halberd	2	damage	flat,room	0	flat	single	pct:1.000
+halberd	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+halberd	2	damage	pct,room	0	pct	single	flat:1.000
+halberd	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+hardwood_spear	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+hardwood_spear	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+hardwood_spear	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+hardwood_spear	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+hardwood_spear	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+hardwood_spear	2	damage	flat,edge	0	flat	single	pct:1.000
+hardwood_spear	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+hardwood_spear	2	damage	pct,edge	0	pct	single	flat:1.000
+hardwood_spear	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+hardwood_spear	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+hardwood_spear	2	damage	flat,room	0	flat	single	pct:1.000
+hardwood_spear	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+hardwood_spear	2	damage	pct,room	0	pct	single	flat:1.000
+hardwood_spear	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+heavy_crossbow	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+heavy_crossbow	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+heavy_crossbow	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+heavy_crossbow	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+heavy_crossbow	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+heavy_crossbow	3	damage	flat,edge	0	flat	single	pct:1.000
+heavy_crossbow	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+heavy_crossbow	3	damage	pct,edge	0	pct	single	flat:1.000
+heavy_crossbow	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+heavy_crossbow	3	damage	flat,pct,edge	0	flat	empty	
+heavy_crossbow	3	damage	flat,pct,edge	1	pct	empty	
+heavy_crossbow	3	damage	flat,pct,edge	2	edge	single	room:1.000
+heavy_crossbow	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+heavy_crossbow	3	damage	flat,room	0	flat	single	pct:1.000
+heavy_crossbow	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+heavy_crossbow	3	damage	pct,room	0	pct	single	flat:1.000
+heavy_crossbow	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+heavy_crossbow	3	damage	flat,pct,room	0	flat	empty	
+heavy_crossbow	3	damage	flat,pct,room	1	pct	empty	
+heavy_crossbow	3	damage	flat,pct,room	2	room	single	edge:1.000
+hierophant_staff	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+hierophant_staff	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+hierophant_staff	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+hierophant_staff	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+hierophant_staff	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+hierophant_staff	3	damage	flat,edge	0	flat	single	pct:1.000
+hierophant_staff	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+hierophant_staff	3	damage	pct,edge	0	pct	single	flat:1.000
+hierophant_staff	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+hierophant_staff	3	damage	flat,pct,edge	0	flat	empty	
+hierophant_staff	3	damage	flat,pct,edge	1	pct	empty	
+hierophant_staff	3	damage	flat,pct,edge	2	edge	single	room:1.000
+hierophant_staff	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+hierophant_staff	3	damage	flat,room	0	flat	single	pct:1.000
+hierophant_staff	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+hierophant_staff	3	damage	pct,room	0	pct	single	flat:1.000
+hierophant_staff	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+hierophant_staff	3	damage	flat,pct,room	0	flat	empty	
+hierophant_staff	3	damage	flat,pct,room	1	pct	empty	
+hierophant_staff	3	damage	flat,pct,room	2	room	single	edge:1.000
+hook_glaive	3	damage	flat	0	flat	multi	pct:0.615,edge:0.385
+hook_glaive	3	damage	pct	0	pct	multi	flat:0.615,edge:0.385
+hook_glaive	3	damage	flat,pct	0	flat	single	edge:1.000
+hook_glaive	3	damage	flat,pct	1	pct	single	edge:1.000
+hook_glaive	3	damage	edge	0	edge	multi	flat:0.500,pct:0.500
+hook_glaive	3	damage	flat,edge	0	flat	single	pct:1.000
+hook_glaive	3	damage	flat,edge	1	edge	single	pct:1.000
+hook_glaive	3	damage	pct,edge	0	pct	single	flat:1.000
+hook_glaive	3	damage	pct,edge	1	edge	single	flat:1.000
+hook_glaive	3	damage	flat,pct,edge	0	flat	empty	
+hook_glaive	3	damage	flat,pct,edge	1	pct	empty	
+hook_glaive	3	damage	flat,pct,edge	2	edge	empty	
+horn_bow	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+horn_bow	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+horn_bow	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+horn_bow	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+horn_bow	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+horn_bow	2	damage	flat,edge	0	flat	single	pct:1.000
+horn_bow	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+horn_bow	2	damage	pct,edge	0	pct	single	flat:1.000
+horn_bow	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+horn_bow	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+horn_bow	2	damage	flat,room	0	flat	single	pct:1.000
+horn_bow	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+horn_bow	2	damage	pct,room	0	pct	single	flat:1.000
+horn_bow	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+horse_halberd	3	damage	flat	0	flat	multi	pct:0.615,edge:0.385
+horse_halberd	3	damage	pct	0	pct	multi	flat:0.615,edge:0.385
+horse_halberd	3	damage	flat,pct	0	flat	single	edge:1.000
+horse_halberd	3	damage	flat,pct	1	pct	single	edge:1.000
+horse_halberd	3	damage	edge	0	edge	multi	flat:0.500,pct:0.500
+horse_halberd	3	damage	flat,edge	0	flat	single	pct:1.000
+horse_halberd	3	damage	flat,edge	1	edge	single	pct:1.000
+horse_halberd	3	damage	pct,edge	0	pct	single	flat:1.000
+horse_halberd	3	damage	pct,edge	1	edge	single	flat:1.000
+horse_halberd	3	damage	flat,pct,edge	0	flat	empty	
+horse_halberd	3	damage	flat,pct,edge	1	pct	empty	
+horse_halberd	3	damage	flat,pct,edge	2	edge	empty	
+imperial_sword	4	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+imperial_sword	4	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+imperial_sword	4	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+imperial_sword	4	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+imperial_sword	4	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+imperial_sword	4	damage	flat,edge	0	flat	single	pct:1.000
+imperial_sword	4	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+imperial_sword	4	damage	pct,edge	0	pct	single	flat:1.000
+imperial_sword	4	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+imperial_sword	4	damage	flat,pct,edge	0	flat	empty	
+imperial_sword	4	damage	flat,pct,edge	1	pct	empty	
+imperial_sword	4	damage	flat,pct,edge	2	edge	single	room:1.000
+imperial_sword	4	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+imperial_sword	4	damage	flat,room	0	flat	single	pct:1.000
+imperial_sword	4	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+imperial_sword	4	damage	pct,room	0	pct	single	flat:1.000
+imperial_sword	4	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+imperial_sword	4	damage	flat,pct,room	0	flat	empty	
+imperial_sword	4	damage	flat,pct,room	1	pct	empty	
+imperial_sword	4	damage	flat,pct,room	2	room	single	edge:1.000
+iron_spear	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+iron_spear	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+iron_spear	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+iron_spear	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+iron_spear	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+iron_spear	2	damage	flat,edge	0	flat	single	pct:1.000
+iron_spear	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+iron_spear	2	damage	pct,edge	0	pct	single	flat:1.000
+iron_spear	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+iron_spear	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+iron_spear	2	damage	flat,room	0	flat	single	pct:1.000
+iron_spear	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+iron_spear	2	damage	pct,room	0	pct	single	flat:1.000
+iron_spear	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+ironwood_broadsword	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+ironwood_broadsword	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+ironwood_broadsword	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+ironwood_broadsword	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+ironwood_broadsword	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+ironwood_broadsword	2	damage	flat,edge	0	flat	single	pct:1.000
+ironwood_broadsword	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+ironwood_broadsword	2	damage	pct,edge	0	pct	single	flat:1.000
+ironwood_broadsword	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+ironwood_broadsword	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+ironwood_broadsword	2	damage	flat,room	0	flat	single	pct:1.000
+ironwood_broadsword	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+ironwood_broadsword	2	damage	pct,room	0	pct	single	flat:1.000
+ironwood_broadsword	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+ironwood_steel_sword	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+ironwood_steel_sword	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+ironwood_steel_sword	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+ironwood_steel_sword	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+ironwood_steel_sword	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+ironwood_steel_sword	3	damage	flat,edge	0	flat	single	pct:1.000
+ironwood_steel_sword	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+ironwood_steel_sword	3	damage	pct,edge	0	pct	single	flat:1.000
+ironwood_steel_sword	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+ironwood_steel_sword	3	damage	flat,pct,edge	0	flat	empty	
+ironwood_steel_sword	3	damage	flat,pct,edge	1	pct	empty	
+ironwood_steel_sword	3	damage	flat,pct,edge	2	edge	single	room:1.000
+ironwood_steel_sword	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+ironwood_steel_sword	3	damage	flat,room	0	flat	single	pct:1.000
+ironwood_steel_sword	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+ironwood_steel_sword	3	damage	pct,room	0	pct	single	flat:1.000
+ironwood_steel_sword	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+ironwood_steel_sword	3	damage	flat,pct,room	0	flat	empty	
+ironwood_steel_sword	3	damage	flat,pct,room	1	pct	empty	
+ironwood_steel_sword	3	damage	flat,pct,room	2	room	single	edge:1.000
+kite_shield	2	block	flat	0	flat	multi	edge:0.500,room:0.500
+kite_shield	2	block	edge	0	edge	multi	flat:0.615,room:0.385
+kite_shield	2	block	flat,edge	0	flat	empty	
+kite_shield	2	block	flat,edge	1	edge	single	room:1.000
+kite_shield	2	block	room	0	room	multi	flat:0.615,edge:0.385
+kite_shield	2	block	flat,room	0	flat	empty	
+kite_shield	2	block	flat,room	1	room	single	edge:1.000
+knight_plate	3	max_armor	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+knight_plate	3	max_armor	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+knight_plate	3	max_armor	flat,pct	0	flat	multi	edge:0.500,room:0.500
+knight_plate	3	max_armor	flat,pct	1	pct	multi	edge:0.500,room:0.500
+knight_plate	3	max_armor	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+knight_plate	3	max_armor	flat,edge	0	flat	single	pct:1.000
+knight_plate	3	max_armor	flat,edge	1	edge	multi	pct:0.615,room:0.385
+knight_plate	3	max_armor	pct,edge	0	pct	single	flat:1.000
+knight_plate	3	max_armor	pct,edge	1	edge	multi	flat:0.615,room:0.385
+knight_plate	3	max_armor	flat,pct,edge	0	flat	empty	
+knight_plate	3	max_armor	flat,pct,edge	1	pct	empty	
+knight_plate	3	max_armor	flat,pct,edge	2	edge	single	room:1.000
+knight_plate	3	max_armor	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+knight_plate	3	max_armor	flat,room	0	flat	single	pct:1.000
+knight_plate	3	max_armor	flat,room	1	room	multi	pct:0.615,edge:0.385
+knight_plate	3	max_armor	pct,room	0	pct	single	flat:1.000
+knight_plate	3	max_armor	pct,room	1	room	multi	flat:0.615,edge:0.385
+knight_plate	3	max_armor	flat,pct,room	0	flat	empty	
+knight_plate	3	max_armor	flat,pct,room	1	pct	empty	
+knight_plate	3	max_armor	flat,pct,room	2	room	single	edge:1.000
+leather_armor	1	max_armor	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+leather_armor	1	max_armor	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+leather_armor	1	max_armor	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+leather_armor	1	max_armor	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+legion_tower_shield	3	block	flat	0	flat	multi	edge:0.500,room:0.500
+legion_tower_shield	3	block	edge	0	edge	multi	flat:0.615,room:0.385
+legion_tower_shield	3	block	flat,edge	0	flat	empty	
+legion_tower_shield	3	block	flat,edge	1	edge	single	room:1.000
+legion_tower_shield	3	block	room	0	room	multi	flat:0.615,edge:0.385
+legion_tower_shield	3	block	flat,room	0	flat	empty	
+legion_tower_shield	3	block	flat,room	1	room	single	edge:1.000
+light_crossbow	1	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+light_crossbow	1	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+light_crossbow	1	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+light_crossbow	1	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+long_spear	1	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+long_spear	1	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+long_spear	1	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+long_spear	1	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+longbow	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+longbow	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+longbow	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+longbow	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+longbow	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+longbow	2	damage	flat,edge	0	flat	single	pct:1.000
+longbow	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+longbow	2	damage	pct,edge	0	pct	single	flat:1.000
+longbow	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+longbow	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+longbow	2	damage	flat,room	0	flat	single	pct:1.000
+longbow	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+longbow	2	damage	pct,room	0	pct	single	flat:1.000
+longbow	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+longsword	1	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+longsword	1	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+longsword	1	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+longsword	1	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+mage_staff	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+mage_staff	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+mage_staff	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+mage_staff	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+mage_staff	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+mage_staff	2	damage	flat,edge	0	flat	single	pct:1.000
+mage_staff	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+mage_staff	2	damage	pct,edge	0	pct	single	flat:1.000
+mage_staff	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+mage_staff	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+mage_staff	2	damage	flat,room	0	flat	single	pct:1.000
+mage_staff	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+mage_staff	2	damage	pct,room	0	pct	single	flat:1.000
+mage_staff	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+magic_staff	1	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+magic_staff	1	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+magic_staff	1	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+magic_staff	1	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+magus_staff	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+magus_staff	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+magus_staff	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+magus_staff	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+magus_staff	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+magus_staff	3	damage	flat,edge	0	flat	single	pct:1.000
+magus_staff	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+magus_staff	3	damage	pct,edge	0	pct	single	flat:1.000
+magus_staff	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+magus_staff	3	damage	flat,pct,edge	0	flat	empty	
+magus_staff	3	damage	flat,pct,edge	1	pct	empty	
+magus_staff	3	damage	flat,pct,edge	2	edge	single	room:1.000
+magus_staff	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+magus_staff	3	damage	flat,room	0	flat	single	pct:1.000
+magus_staff	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+magus_staff	3	damage	pct,room	0	pct	single	flat:1.000
+magus_staff	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+magus_staff	3	damage	flat,pct,room	0	flat	empty	
+magus_staff	3	damage	flat,pct,room	1	pct	empty	
+magus_staff	3	damage	flat,pct,room	2	room	single	edge:1.000
+meteor_maul	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+meteor_maul	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+meteor_maul	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+meteor_maul	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+meteor_maul	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+meteor_maul	3	damage	flat,edge	0	flat	single	pct:1.000
+meteor_maul	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+meteor_maul	3	damage	pct,edge	0	pct	single	flat:1.000
+meteor_maul	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+meteor_maul	3	damage	flat,pct,edge	0	flat	empty	
+meteor_maul	3	damage	flat,pct,edge	1	pct	empty	
+meteor_maul	3	damage	flat,pct,edge	2	edge	single	room:1.000
+meteor_maul	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+meteor_maul	3	damage	flat,room	0	flat	single	pct:1.000
+meteor_maul	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+meteor_maul	3	damage	pct,room	0	pct	single	flat:1.000
+meteor_maul	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+meteor_maul	3	damage	flat,pct,room	0	flat	empty	
+meteor_maul	3	damage	flat,pct,room	1	pct	empty	
+meteor_maul	3	damage	flat,pct,room	2	room	single	edge:1.000
+mithril_sword	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+mithril_sword	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+mithril_sword	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+mithril_sword	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+mithril_sword	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+mithril_sword	3	damage	flat,edge	0	flat	single	pct:1.000
+mithril_sword	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+mithril_sword	3	damage	pct,edge	0	pct	single	flat:1.000
+mithril_sword	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+mithril_sword	3	damage	flat,pct,edge	0	flat	empty	
+mithril_sword	3	damage	flat,pct,edge	1	pct	empty	
+mithril_sword	3	damage	flat,pct,edge	2	edge	single	room:1.000
+mithril_sword	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+mithril_sword	3	damage	flat,room	0	flat	single	pct:1.000
+mithril_sword	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+mithril_sword	3	damage	pct,room	0	pct	single	flat:1.000
+mithril_sword	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+mithril_sword	3	damage	flat,pct,room	0	flat	empty	
+mithril_sword	3	damage	flat,pct,room	1	pct	empty	
+mithril_sword	3	damage	flat,pct,room	2	room	single	edge:1.000
+monster_hunter_spear	3	damage	flat	0	flat	multi	pct:0.615,edge:0.385
+monster_hunter_spear	3	damage	pct	0	pct	multi	flat:0.615,edge:0.385
+monster_hunter_spear	3	damage	flat,pct	0	flat	single	edge:1.000
+monster_hunter_spear	3	damage	flat,pct	1	pct	single	edge:1.000
+monster_hunter_spear	3	damage	edge	0	edge	multi	flat:0.500,pct:0.500
+monster_hunter_spear	3	damage	flat,edge	0	flat	single	pct:1.000
+monster_hunter_spear	3	damage	flat,edge	1	edge	single	pct:1.000
+monster_hunter_spear	3	damage	pct,edge	0	pct	single	flat:1.000
+monster_hunter_spear	3	damage	pct,edge	1	edge	single	flat:1.000
+monster_hunter_spear	3	damage	flat,pct,edge	0	flat	empty	
+monster_hunter_spear	3	damage	flat,pct,edge	1	pct	empty	
+monster_hunter_spear	3	damage	flat,pct,edge	2	edge	empty	
+oathkeeper_sword	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+oathkeeper_sword	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+oathkeeper_sword	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+oathkeeper_sword	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+oathkeeper_sword	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+oathkeeper_sword	3	damage	flat,edge	0	flat	single	pct:1.000
+oathkeeper_sword	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+oathkeeper_sword	3	damage	pct,edge	0	pct	single	flat:1.000
+oathkeeper_sword	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+oathkeeper_sword	3	damage	flat,pct,edge	0	flat	empty	
+oathkeeper_sword	3	damage	flat,pct,edge	1	pct	empty	
+oathkeeper_sword	3	damage	flat,pct,edge	2	edge	single	room:1.000
+oathkeeper_sword	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+oathkeeper_sword	3	damage	flat,room	0	flat	single	pct:1.000
+oathkeeper_sword	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+oathkeeper_sword	3	damage	pct,room	0	pct	single	flat:1.000
+oathkeeper_sword	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+oathkeeper_sword	3	damage	flat,pct,room	0	flat	empty	
+oathkeeper_sword	3	damage	flat,pct,room	1	pct	empty	
+oathkeeper_sword	3	damage	flat,pct,room	2	room	single	edge:1.000
+pendulum_blade	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+pendulum_blade	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+pendulum_blade	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+pendulum_blade	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+pendulum_blade	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+pendulum_blade	2	damage	flat,edge	0	flat	single	pct:1.000
+pendulum_blade	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+pendulum_blade	2	damage	pct,edge	0	pct	single	flat:1.000
+pendulum_blade	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+pendulum_blade	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+pendulum_blade	2	damage	flat,room	0	flat	single	pct:1.000
+pendulum_blade	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+pendulum_blade	2	damage	pct,room	0	pct	single	flat:1.000
+pendulum_blade	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+plate_cuirass	2	max_armor	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+plate_cuirass	2	max_armor	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+plate_cuirass	2	max_armor	flat,pct	0	flat	multi	edge:0.500,room:0.500
+plate_cuirass	2	max_armor	flat,pct	1	pct	multi	edge:0.500,room:0.500
+plate_cuirass	2	max_armor	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+plate_cuirass	2	max_armor	flat,edge	0	flat	single	pct:1.000
+plate_cuirass	2	max_armor	flat,edge	1	edge	multi	pct:0.615,room:0.385
+plate_cuirass	2	max_armor	pct,edge	0	pct	single	flat:1.000
+plate_cuirass	2	max_armor	pct,edge	1	edge	multi	flat:0.615,room:0.385
+plate_cuirass	2	max_armor	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+plate_cuirass	2	max_armor	flat,room	0	flat	single	pct:1.000
+plate_cuirass	2	max_armor	flat,room	1	room	multi	pct:0.615,edge:0.385
+plate_cuirass	2	max_armor	pct,room	0	pct	single	flat:1.000
+plate_cuirass	2	max_armor	pct,room	1	room	multi	flat:0.615,edge:0.385
+poisoned_knife	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+poisoned_knife	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+poisoned_knife	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+poisoned_knife	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+poisoned_knife	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+poisoned_knife	3	damage	flat,edge	0	flat	single	pct:1.000
+poisoned_knife	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+poisoned_knife	3	damage	pct,edge	0	pct	single	flat:1.000
+poisoned_knife	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+poisoned_knife	3	damage	flat,pct,edge	0	flat	empty	
+poisoned_knife	3	damage	flat,pct,edge	1	pct	empty	
+poisoned_knife	3	damage	flat,pct,edge	2	edge	single	room:1.000
+poisoned_knife	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+poisoned_knife	3	damage	flat,room	0	flat	single	pct:1.000
+poisoned_knife	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+poisoned_knife	3	damage	pct,room	0	pct	single	flat:1.000
+poisoned_knife	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+poisoned_knife	3	damage	flat,pct,room	0	flat	empty	
+poisoned_knife	3	damage	flat,pct,room	1	pct	empty	
+poisoned_knife	3	damage	flat,pct,room	2	room	single	edge:1.000
+pole_axe	1	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+pole_axe	1	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+pole_axe	1	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+pole_axe	1	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+quenched_dagger	1	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+quenched_dagger	1	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+quenched_dagger	1	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+quenched_dagger	1	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+quickcast_wand	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+quickcast_wand	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+quickcast_wand	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+quickcast_wand	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+quickcast_wand	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+quickcast_wand	3	damage	flat,edge	0	flat	single	pct:1.000
+quickcast_wand	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+quickcast_wand	3	damage	pct,edge	0	pct	single	flat:1.000
+quickcast_wand	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+quickcast_wand	3	damage	flat,pct,edge	0	flat	empty	
+quickcast_wand	3	damage	flat,pct,edge	1	pct	empty	
+quickcast_wand	3	damage	flat,pct,edge	2	edge	single	room:1.000
+quickcast_wand	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+quickcast_wand	3	damage	flat,room	0	flat	single	pct:1.000
+quickcast_wand	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+quickcast_wand	3	damage	pct,room	0	pct	single	flat:1.000
+quickcast_wand	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+quickcast_wand	3	damage	flat,pct,room	0	flat	empty	
+quickcast_wand	3	damage	flat,pct,room	1	pct	empty	
+quickcast_wand	3	damage	flat,pct,room	2	room	single	edge:1.000
+repeating_crossbow	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+repeating_crossbow	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+repeating_crossbow	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+repeating_crossbow	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+repeating_crossbow	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+repeating_crossbow	3	damage	flat,edge	0	flat	single	pct:1.000
+repeating_crossbow	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+repeating_crossbow	3	damage	pct,edge	0	pct	single	flat:1.000
+repeating_crossbow	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+repeating_crossbow	3	damage	flat,pct,edge	0	flat	empty	
+repeating_crossbow	3	damage	flat,pct,edge	1	pct	empty	
+repeating_crossbow	3	damage	flat,pct,edge	2	edge	single	room:1.000
+repeating_crossbow	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+repeating_crossbow	3	damage	flat,room	0	flat	single	pct:1.000
+repeating_crossbow	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+repeating_crossbow	3	damage	pct,room	0	pct	single	flat:1.000
+repeating_crossbow	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+repeating_crossbow	3	damage	flat,pct,room	0	flat	empty	
+repeating_crossbow	3	damage	flat,pct,room	1	pct	empty	
+repeating_crossbow	3	damage	flat,pct,room	2	room	single	edge:1.000
+riposte_buckler	3	block	flat	0	flat	multi	edge:0.500,room:0.500
+riposte_buckler	3	block	edge	0	edge	multi	flat:0.615,room:0.385
+riposte_buckler	3	block	flat,edge	0	flat	empty	
+riposte_buckler	3	block	flat,edge	1	edge	single	room:1.000
+riposte_buckler	3	block	room	0	room	multi	flat:0.615,edge:0.385
+riposte_buckler	3	block	flat,room	0	flat	empty	
+riposte_buckler	3	block	flat,room	1	room	single	edge:1.000
+round_shield	1	block	flat	0	flat	multi	edge:0.500,room:0.500
+round_shield	1	block	edge	0	edge	multi	flat:0.615,room:0.385
+round_shield	1	block	room	0	room	multi	flat:0.615,edge:0.385
+scimitar	1	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+scimitar	1	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+scimitar	1	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+scimitar	1	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+serpent_fang_bow	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+serpent_fang_bow	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+serpent_fang_bow	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+serpent_fang_bow	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+serpent_fang_bow	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+serpent_fang_bow	3	damage	flat,edge	0	flat	single	pct:1.000
+serpent_fang_bow	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+serpent_fang_bow	3	damage	pct,edge	0	pct	single	flat:1.000
+serpent_fang_bow	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+serpent_fang_bow	3	damage	flat,pct,edge	0	flat	empty	
+serpent_fang_bow	3	damage	flat,pct,edge	1	pct	empty	
+serpent_fang_bow	3	damage	flat,pct,edge	2	edge	single	room:1.000
+serpent_fang_bow	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+serpent_fang_bow	3	damage	flat,room	0	flat	single	pct:1.000
+serpent_fang_bow	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+serpent_fang_bow	3	damage	pct,room	0	pct	single	flat:1.000
+serpent_fang_bow	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+serpent_fang_bow	3	damage	flat,pct,room	0	flat	empty	
+serpent_fang_bow	3	damage	flat,pct,room	1	pct	empty	
+serpent_fang_bow	3	damage	flat,pct,room	2	room	single	edge:1.000
+short_spear	1	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+short_spear	1	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+short_spear	1	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+short_spear	1	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+shortbow	1	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+shortbow	1	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+shortbow	1	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+shortbow	1	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+siege_hammer	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+siege_hammer	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+siege_hammer	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+siege_hammer	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+siege_hammer	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+siege_hammer	2	damage	flat,edge	0	flat	single	pct:1.000
+siege_hammer	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+siege_hammer	2	damage	pct,edge	0	pct	single	flat:1.000
+siege_hammer	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+siege_hammer	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+siege_hammer	2	damage	flat,room	0	flat	single	pct:1.000
+siege_hammer	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+siege_hammer	2	damage	pct,room	0	pct	single	flat:1.000
+siege_hammer	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+siege_spear	2	damage	flat	0	flat	multi	pct:0.615,edge:0.385
+siege_spear	2	damage	pct	0	pct	multi	flat:0.615,edge:0.385
+siege_spear	2	damage	flat,pct	0	flat	single	edge:1.000
+siege_spear	2	damage	flat,pct	1	pct	single	edge:1.000
+siege_spear	2	damage	edge	0	edge	multi	flat:0.500,pct:0.500
+siege_spear	2	damage	flat,edge	0	flat	single	pct:1.000
+siege_spear	2	damage	flat,edge	1	edge	single	pct:1.000
+siege_spear	2	damage	pct,edge	0	pct	single	flat:1.000
+siege_spear	2	damage	pct,edge	1	edge	single	flat:1.000
+silent_blade	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+silent_blade	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+silent_blade	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+silent_blade	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+silent_blade	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+silent_blade	3	damage	flat,edge	0	flat	single	pct:1.000
+silent_blade	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+silent_blade	3	damage	pct,edge	0	pct	single	flat:1.000
+silent_blade	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+silent_blade	3	damage	flat,pct,edge	0	flat	empty	
+silent_blade	3	damage	flat,pct,edge	1	pct	empty	
+silent_blade	3	damage	flat,pct,edge	2	edge	single	room:1.000
+silent_blade	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+silent_blade	3	damage	flat,room	0	flat	single	pct:1.000
+silent_blade	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+silent_blade	3	damage	pct,room	0	pct	single	flat:1.000
+silent_blade	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+silent_blade	3	damage	flat,pct,room	0	flat	empty	
+silent_blade	3	damage	flat,pct,room	1	pct	empty	
+silent_blade	3	damage	flat,pct,room	2	room	single	edge:1.000
+spiked_club	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+spiked_club	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+spiked_club	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+spiked_club	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+spiked_club	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+spiked_club	2	damage	flat,edge	0	flat	single	pct:1.000
+spiked_club	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+spiked_club	2	damage	pct,edge	0	pct	single	flat:1.000
+spiked_club	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+spiked_club	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+spiked_club	2	damage	flat,room	0	flat	single	pct:1.000
+spiked_club	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+spiked_club	2	damage	pct,room	0	pct	single	flat:1.000
+spiked_club	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+steel_axe	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+steel_axe	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+steel_axe	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+steel_axe	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+steel_axe	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+steel_axe	2	damage	flat,edge	0	flat	single	pct:1.000
+steel_axe	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+steel_axe	2	damage	pct,edge	0	pct	single	flat:1.000
+steel_axe	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+steel_axe	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+steel_axe	2	damage	flat,room	0	flat	single	pct:1.000
+steel_axe	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+steel_axe	2	damage	pct,room	0	pct	single	flat:1.000
+steel_axe	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+steel_bow	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+steel_bow	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+steel_bow	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+steel_bow	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+steel_bow	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+steel_bow	3	damage	flat,edge	0	flat	single	pct:1.000
+steel_bow	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+steel_bow	3	damage	pct,edge	0	pct	single	flat:1.000
+steel_bow	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+steel_bow	3	damage	flat,pct,edge	0	flat	empty	
+steel_bow	3	damage	flat,pct,edge	1	pct	empty	
+steel_bow	3	damage	flat,pct,edge	2	edge	single	room:1.000
+steel_bow	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+steel_bow	3	damage	flat,room	0	flat	single	pct:1.000
+steel_bow	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+steel_bow	3	damage	pct,room	0	pct	single	flat:1.000
+steel_bow	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+steel_bow	3	damage	flat,pct,room	0	flat	empty	
+steel_bow	3	damage	flat,pct,room	1	pct	empty	
+steel_bow	3	damage	flat,pct,room	2	room	single	edge:1.000
+steel_broadsword	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+steel_broadsword	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+steel_broadsword	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+steel_broadsword	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+steel_broadsword	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+steel_broadsword	2	damage	flat,edge	0	flat	single	pct:1.000
+steel_broadsword	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+steel_broadsword	2	damage	pct,edge	0	pct	single	flat:1.000
+steel_broadsword	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+steel_broadsword	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+steel_broadsword	2	damage	flat,room	0	flat	single	pct:1.000
+steel_broadsword	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+steel_broadsword	2	damage	pct,room	0	pct	single	flat:1.000
+steel_broadsword	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+steel_crossbow	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+steel_crossbow	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+steel_crossbow	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+steel_crossbow	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+steel_crossbow	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+steel_crossbow	2	damage	flat,edge	0	flat	single	pct:1.000
+steel_crossbow	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+steel_crossbow	2	damage	pct,edge	0	pct	single	flat:1.000
+steel_crossbow	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+steel_crossbow	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+steel_crossbow	2	damage	flat,room	0	flat	single	pct:1.000
+steel_crossbow	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+steel_crossbow	2	damage	pct,room	0	pct	single	flat:1.000
+steel_crossbow	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+steel_great_axe	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+steel_great_axe	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+steel_great_axe	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+steel_great_axe	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+steel_great_axe	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+steel_great_axe	2	damage	flat,edge	0	flat	single	pct:1.000
+steel_great_axe	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+steel_great_axe	2	damage	pct,edge	0	pct	single	flat:1.000
+steel_great_axe	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+steel_great_axe	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+steel_great_axe	2	damage	flat,room	0	flat	single	pct:1.000
+steel_great_axe	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+steel_great_axe	2	damage	pct,room	0	pct	single	flat:1.000
+steel_great_axe	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+steel_greatsword	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+steel_greatsword	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+steel_greatsword	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+steel_greatsword	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+steel_greatsword	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+steel_greatsword	2	damage	flat,edge	0	flat	single	pct:1.000
+steel_greatsword	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+steel_greatsword	2	damage	pct,edge	0	pct	single	flat:1.000
+steel_greatsword	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+steel_greatsword	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+steel_greatsword	2	damage	flat,room	0	flat	single	pct:1.000
+steel_greatsword	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+steel_greatsword	2	damage	pct,room	0	pct	single	flat:1.000
+steel_greatsword	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+steel_round_shield	2	block	flat	0	flat	multi	edge:0.500,room:0.500
+steel_round_shield	2	block	edge	0	edge	multi	flat:0.615,room:0.385
+steel_round_shield	2	block	flat,edge	0	flat	empty	
+steel_round_shield	2	block	flat,edge	1	edge	single	room:1.000
+steel_round_shield	2	block	room	0	room	multi	flat:0.615,edge:0.385
+steel_round_shield	2	block	flat,room	0	flat	empty	
+steel_round_shield	2	block	flat,room	1	room	single	edge:1.000
+steel_spear	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+steel_spear	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+steel_spear	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+steel_spear	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+steel_spear	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+steel_spear	2	damage	flat,edge	0	flat	single	pct:1.000
+steel_spear	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+steel_spear	2	damage	pct,edge	0	pct	single	flat:1.000
+steel_spear	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+steel_spear	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+steel_spear	2	damage	flat,room	0	flat	single	pct:1.000
+steel_spear	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+steel_spear	2	damage	pct,room	0	pct	single	flat:1.000
+steel_spear	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+steel_stiletto	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+steel_stiletto	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+steel_stiletto	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+steel_stiletto	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+steel_stiletto	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+steel_stiletto	2	damage	flat,edge	0	flat	single	pct:1.000
+steel_stiletto	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+steel_stiletto	2	damage	pct,edge	0	pct	single	flat:1.000
+steel_stiletto	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+steel_stiletto	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+steel_stiletto	2	damage	flat,room	0	flat	single	pct:1.000
+steel_stiletto	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+steel_stiletto	2	damage	pct,room	0	pct	single	flat:1.000
+steel_stiletto	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+steel_twin_axes	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+steel_twin_axes	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+steel_twin_axes	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+steel_twin_axes	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+steel_twin_axes	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+steel_twin_axes	2	damage	flat,edge	0	flat	single	pct:1.000
+steel_twin_axes	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+steel_twin_axes	2	damage	pct,edge	0	pct	single	flat:1.000
+steel_twin_axes	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+steel_twin_axes	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+steel_twin_axes	2	damage	flat,room	0	flat	single	pct:1.000
+steel_twin_axes	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+steel_twin_axes	2	damage	pct,room	0	pct	single	flat:1.000
+steel_twin_axes	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+steel_twin_blades	2	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+steel_twin_blades	2	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+steel_twin_blades	2	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+steel_twin_blades	2	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+steel_twin_blades	2	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+steel_twin_blades	2	damage	flat,edge	0	flat	single	pct:1.000
+steel_twin_blades	2	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+steel_twin_blades	2	damage	pct,edge	0	pct	single	flat:1.000
+steel_twin_blades	2	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+steel_twin_blades	2	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+steel_twin_blades	2	damage	flat,room	0	flat	single	pct:1.000
+steel_twin_blades	2	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+steel_twin_blades	2	damage	pct,room	0	pct	single	flat:1.000
+steel_twin_blades	2	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+stone_maul	1	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+stone_maul	1	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+stone_maul	1	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+stone_maul	1	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+studded_leather	2	max_armor	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+studded_leather	2	max_armor	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+studded_leather	2	max_armor	flat,pct	0	flat	multi	edge:0.500,room:0.500
+studded_leather	2	max_armor	flat,pct	1	pct	multi	edge:0.500,room:0.500
+studded_leather	2	max_armor	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+studded_leather	2	max_armor	flat,edge	0	flat	single	pct:1.000
+studded_leather	2	max_armor	flat,edge	1	edge	multi	pct:0.615,room:0.385
+studded_leather	2	max_armor	pct,edge	0	pct	single	flat:1.000
+studded_leather	2	max_armor	pct,edge	1	edge	multi	flat:0.615,room:0.385
+studded_leather	2	max_armor	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+studded_leather	2	max_armor	flat,room	0	flat	single	pct:1.000
+studded_leather	2	max_armor	flat,room	1	room	multi	pct:0.615,edge:0.385
+studded_leather	2	max_armor	pct,room	0	pct	single	flat:1.000
+studded_leather	2	max_armor	pct,room	1	room	multi	flat:0.615,edge:0.385
+throat_cutter	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+throat_cutter	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+throat_cutter	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+throat_cutter	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+throat_cutter	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+throat_cutter	3	damage	flat,edge	0	flat	single	pct:1.000
+throat_cutter	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+throat_cutter	3	damage	pct,edge	0	pct	single	flat:1.000
+throat_cutter	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+throat_cutter	3	damage	flat,pct,edge	0	flat	empty	
+throat_cutter	3	damage	flat,pct,edge	1	pct	empty	
+throat_cutter	3	damage	flat,pct,edge	2	edge	single	room:1.000
+throat_cutter	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+throat_cutter	3	damage	flat,room	0	flat	single	pct:1.000
+throat_cutter	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+throat_cutter	3	damage	pct,room	0	pct	single	flat:1.000
+throat_cutter	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+throat_cutter	3	damage	flat,pct,room	0	flat	empty	
+throat_cutter	3	damage	flat,pct,room	1	pct	empty	
+throat_cutter	3	damage	flat,pct,room	2	room	single	edge:1.000
+thunder_bloodthirst_twin_blades	4	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+thunder_bloodthirst_twin_blades	4	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+thunder_bloodthirst_twin_blades	4	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+thunder_bloodthirst_twin_blades	4	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+thunder_bloodthirst_twin_blades	4	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+thunder_bloodthirst_twin_blades	4	damage	flat,edge	0	flat	single	pct:1.000
+thunder_bloodthirst_twin_blades	4	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+thunder_bloodthirst_twin_blades	4	damage	pct,edge	0	pct	single	flat:1.000
+thunder_bloodthirst_twin_blades	4	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+thunder_bloodthirst_twin_blades	4	damage	flat,pct,edge	0	flat	empty	
+thunder_bloodthirst_twin_blades	4	damage	flat,pct,edge	1	pct	empty	
+thunder_bloodthirst_twin_blades	4	damage	flat,pct,edge	2	edge	single	room:1.000
+thunder_bloodthirst_twin_blades	4	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+thunder_bloodthirst_twin_blades	4	damage	flat,room	0	flat	single	pct:1.000
+thunder_bloodthirst_twin_blades	4	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+thunder_bloodthirst_twin_blades	4	damage	pct,room	0	pct	single	flat:1.000
+thunder_bloodthirst_twin_blades	4	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+thunder_bloodthirst_twin_blades	4	damage	flat,pct,room	0	flat	empty	
+thunder_bloodthirst_twin_blades	4	damage	flat,pct,room	1	pct	empty	
+thunder_bloodthirst_twin_blades	4	damage	flat,pct,room	2	room	single	edge:1.000
+thunder_boneiron_club	4	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+thunder_boneiron_club	4	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+thunder_boneiron_club	4	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+thunder_boneiron_club	4	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+thunder_boneiron_club	4	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+thunder_boneiron_club	4	damage	flat,edge	0	flat	single	pct:1.000
+thunder_boneiron_club	4	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+thunder_boneiron_club	4	damage	pct,edge	0	pct	single	flat:1.000
+thunder_boneiron_club	4	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+thunder_boneiron_club	4	damage	flat,pct,edge	0	flat	empty	
+thunder_boneiron_club	4	damage	flat,pct,edge	1	pct	empty	
+thunder_boneiron_club	4	damage	flat,pct,edge	2	edge	single	room:1.000
+thunder_boneiron_club	4	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+thunder_boneiron_club	4	damage	flat,room	0	flat	single	pct:1.000
+thunder_boneiron_club	4	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+thunder_boneiron_club	4	damage	pct,room	0	pct	single	flat:1.000
+thunder_boneiron_club	4	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+thunder_boneiron_club	4	damage	flat,pct,room	0	flat	empty	
+thunder_boneiron_club	4	damage	flat,pct,room	1	pct	empty	
+thunder_boneiron_club	4	damage	flat,pct,room	2	room	single	edge:1.000
+thunder_heavy_crossbow	4	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+thunder_heavy_crossbow	4	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+thunder_heavy_crossbow	4	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+thunder_heavy_crossbow	4	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+thunder_heavy_crossbow	4	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+thunder_heavy_crossbow	4	damage	flat,edge	0	flat	single	pct:1.000
+thunder_heavy_crossbow	4	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+thunder_heavy_crossbow	4	damage	pct,edge	0	pct	single	flat:1.000
+thunder_heavy_crossbow	4	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+thunder_heavy_crossbow	4	damage	flat,pct,edge	0	flat	empty	
+thunder_heavy_crossbow	4	damage	flat,pct,edge	1	pct	empty	
+thunder_heavy_crossbow	4	damage	flat,pct,edge	2	edge	single	room:1.000
+thunder_heavy_crossbow	4	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+thunder_heavy_crossbow	4	damage	flat,room	0	flat	single	pct:1.000
+thunder_heavy_crossbow	4	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+thunder_heavy_crossbow	4	damage	pct,room	0	pct	single	flat:1.000
+thunder_heavy_crossbow	4	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+thunder_heavy_crossbow	4	damage	flat,pct,room	0	flat	empty	
+thunder_heavy_crossbow	4	damage	flat,pct,room	1	pct	empty	
+thunder_heavy_crossbow	4	damage	flat,pct,room	2	room	single	edge:1.000
+thunder_horse_halberd	4	damage	flat	0	flat	multi	pct:0.615,edge:0.385
+thunder_horse_halberd	4	damage	pct	0	pct	multi	flat:0.615,edge:0.385
+thunder_horse_halberd	4	damage	flat,pct	0	flat	single	edge:1.000
+thunder_horse_halberd	4	damage	flat,pct	1	pct	single	edge:1.000
+thunder_horse_halberd	4	damage	edge	0	edge	multi	flat:0.500,pct:0.500
+thunder_horse_halberd	4	damage	flat,edge	0	flat	single	pct:1.000
+thunder_horse_halberd	4	damage	flat,edge	1	edge	single	pct:1.000
+thunder_horse_halberd	4	damage	pct,edge	0	pct	single	flat:1.000
+thunder_horse_halberd	4	damage	pct,edge	1	edge	single	flat:1.000
+thunder_horse_halberd	4	damage	flat,pct,edge	0	flat	empty	
+thunder_horse_halberd	4	damage	flat,pct,edge	1	pct	empty	
+thunder_horse_halberd	4	damage	flat,pct,edge	2	edge	empty	
+thunder_siege_spear	4	damage	flat	0	flat	multi	pct:0.615,edge:0.385
+thunder_siege_spear	4	damage	pct	0	pct	multi	flat:0.615,edge:0.385
+thunder_siege_spear	4	damage	flat,pct	0	flat	single	edge:1.000
+thunder_siege_spear	4	damage	flat,pct	1	pct	single	edge:1.000
+thunder_siege_spear	4	damage	edge	0	edge	multi	flat:0.500,pct:0.500
+thunder_siege_spear	4	damage	flat,edge	0	flat	single	pct:1.000
+thunder_siege_spear	4	damage	flat,edge	1	edge	single	pct:1.000
+thunder_siege_spear	4	damage	pct,edge	0	pct	single	flat:1.000
+thunder_siege_spear	4	damage	pct,edge	1	edge	single	flat:1.000
+thunder_siege_spear	4	damage	flat,pct,edge	0	flat	empty	
+thunder_siege_spear	4	damage	flat,pct,edge	1	pct	empty	
+thunder_siege_spear	4	damage	flat,pct,edge	2	edge	empty	
+tower_shield	1	block	flat	0	flat	single	edge:1.000
+tower_shield	1	block	edge	0	edge	single	flat:1.000
+twin_axes	1	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+twin_axes	1	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+twin_axes	1	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+twin_axes	1	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+twin_blades	1	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+twin_blades	1	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+twin_blades	1	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+twin_blades	1	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+vanguard_greatsword	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+vanguard_greatsword	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+vanguard_greatsword	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+vanguard_greatsword	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+vanguard_greatsword	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+vanguard_greatsword	3	damage	flat,edge	0	flat	single	pct:1.000
+vanguard_greatsword	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+vanguard_greatsword	3	damage	pct,edge	0	pct	single	flat:1.000
+vanguard_greatsword	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+vanguard_greatsword	3	damage	flat,pct,edge	0	flat	empty	
+vanguard_greatsword	3	damage	flat,pct,edge	1	pct	empty	
+vanguard_greatsword	3	damage	flat,pct,edge	2	edge	single	room:1.000
+vanguard_greatsword	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+vanguard_greatsword	3	damage	flat,room	0	flat	single	pct:1.000
+vanguard_greatsword	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+vanguard_greatsword	3	damage	pct,room	0	pct	single	flat:1.000
+vanguard_greatsword	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+vanguard_greatsword	3	damage	flat,pct,room	0	flat	empty	
+vanguard_greatsword	3	damage	flat,pct,room	1	pct	empty	
+vanguard_greatsword	3	damage	flat,pct,room	2	room	single	edge:1.000
+veteran_twin_blades	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+veteran_twin_blades	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+veteran_twin_blades	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+veteran_twin_blades	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+veteran_twin_blades	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+veteran_twin_blades	3	damage	flat,edge	0	flat	single	pct:1.000
+veteran_twin_blades	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+veteran_twin_blades	3	damage	pct,edge	0	pct	single	flat:1.000
+veteran_twin_blades	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+veteran_twin_blades	3	damage	flat,pct,edge	0	flat	empty	
+veteran_twin_blades	3	damage	flat,pct,edge	1	pct	empty	
+veteran_twin_blades	3	damage	flat,pct,edge	2	edge	single	room:1.000
+veteran_twin_blades	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+veteran_twin_blades	3	damage	flat,room	0	flat	single	pct:1.000
+veteran_twin_blades	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+veteran_twin_blades	3	damage	pct,room	0	pct	single	flat:1.000
+veteran_twin_blades	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+veteran_twin_blades	3	damage	flat,pct,room	0	flat	empty	
+veteran_twin_blades	3	damage	flat,pct,room	1	pct	empty	
+veteran_twin_blades	3	damage	flat,pct,room	2	room	single	edge:1.000
+viper_twin_stingers	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+viper_twin_stingers	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+viper_twin_stingers	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+viper_twin_stingers	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+viper_twin_stingers	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+viper_twin_stingers	3	damage	flat,edge	0	flat	single	pct:1.000
+viper_twin_stingers	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+viper_twin_stingers	3	damage	pct,edge	0	pct	single	flat:1.000
+viper_twin_stingers	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+viper_twin_stingers	3	damage	flat,pct,edge	0	flat	empty	
+viper_twin_stingers	3	damage	flat,pct,edge	1	pct	empty	
+viper_twin_stingers	3	damage	flat,pct,edge	2	edge	single	room:1.000
+viper_twin_stingers	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+viper_twin_stingers	3	damage	flat,room	0	flat	single	pct:1.000
+viper_twin_stingers	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+viper_twin_stingers	3	damage	pct,room	0	pct	single	flat:1.000
+viper_twin_stingers	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+viper_twin_stingers	3	damage	flat,pct,room	0	flat	empty	
+viper_twin_stingers	3	damage	flat,pct,room	1	pct	empty	
+viper_twin_stingers	3	damage	flat,pct,room	2	room	single	edge:1.000
+warding_staff	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+warding_staff	3	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+warding_staff	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+warding_staff	3	damage	flat,pct	1	pct	multi	edge:0.500,room:0.500
+warding_staff	3	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+warding_staff	3	damage	flat,edge	0	flat	single	pct:1.000
+warding_staff	3	damage	flat,edge	1	edge	multi	pct:0.615,room:0.385
+warding_staff	3	damage	pct,edge	0	pct	single	flat:1.000
+warding_staff	3	damage	pct,edge	1	edge	multi	flat:0.615,room:0.385
+warding_staff	3	damage	flat,pct,edge	0	flat	empty	
+warding_staff	3	damage	flat,pct,edge	1	pct	empty	
+warding_staff	3	damage	flat,pct,edge	2	edge	single	room:1.000
+warding_staff	3	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
+warding_staff	3	damage	flat,room	0	flat	single	pct:1.000
+warding_staff	3	damage	flat,room	1	room	multi	pct:0.615,edge:0.385
+warding_staff	3	damage	pct,room	0	pct	single	flat:1.000
+warding_staff	3	damage	pct,room	1	room	multi	flat:0.615,edge:0.385
+warding_staff	3	damage	flat,pct,room	0	flat	empty	
+warding_staff	3	damage	flat,pct,room	1	pct	empty	
+warding_staff	3	damage	flat,pct,room	2	room	single	edge:1.000
+warhammer	1	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+warhammer	1	damage	pct	0	pct	multi	flat:0.615,edge:0.192,room:0.192
+warhammer	1	damage	edge	0	edge	multi	flat:0.308,pct:0.308,room:0.385
+warhammer	1	damage	room	0	room	multi	flat:0.308,pct:0.308,edge:0.385
