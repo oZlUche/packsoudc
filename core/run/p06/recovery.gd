@@ -202,8 +202,12 @@ static func settle(meta: MetaState, run: RunState, result: RunResult) -> String:
 	if String(record.get("status", "")) != ACTIVE or String(record.get("active_run", "")) != run.run_id:
 		return ""
 	var inst := tagged(run)
-	# QA-Recovery-Identity：进过背包就是取回（局内存档记着），卖掉 / 放回地上 / 托付后也不再算「没取回」
-	var picked := run.p06_picked.has(String(record.get("key", ""))) or (inst != null and not on_ground(run, inst))
+	# QA-Recovery-Identity：进过背包就是取回（局内存档记着），卖掉 / 放回地上 / 托付后也不再算「没取回」；
+	# 这一趟已经落了地、结算时哪都找不到（地上直接合成 / 熔铸 / 损毁 / 卖掉）也是取回 —— 只有还躺在地上才算没取
+	var at := placed_node(run)
+	var dropped := at >= 0 and run.map.get_node(at).content.has(OUT)
+	var picked := run.p06_picked.has(String(record.get("key", ""))) or (inst != null and not on_ground(run, inst)) \
+			or (inst == null and dropped)
 	var kind := "picked" if picked else "left"
 	var out := advance(window_state(record), _event(record, run.run_id, kind))
 	if String(out.get("reason", "")) == "invalid":

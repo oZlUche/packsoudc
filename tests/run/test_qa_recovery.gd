@@ -224,3 +224,73 @@ static func run_uid_conflict(t: TestCase) -> void:
 	t.eq(f3.meta.runs, runs + 1, "局数只加一次")
 	t.check(f3.meta.settled_runs.has(run.run_id), "记为结过")
 	Support.cleanup(Protect.PREFIX)
+
+
+## 第一趟：地上放一件 [param def]、战败 → 局外一份 waiting 的行囊（名单只有它）
+static func _lose_def(c, def: ItemDef) -> GameFlow:
+	var s := Protect._start(c)
+	var f: GameFlow = s["f"]
+	if f == null:
+		return null
+	Entrust._on_ground(s["run"], def)
+	f.lost_pack_rules = {"eligible": [String(def.id)], "chances": 3}
+	(s["run"] as RunState).fail(&"qa_recovery")
+	f.resume()
+	return f
+
+
+static func run_consumed_on_ground(t: TestCase) -> void:
+	t.begin("QA-Recovery-Identity 补充：原件落地后没进背包，直接在地上损毁 → 取回、旧键终止（只有还躺在地上才算没取）")
+	var c = NodeScreens._content()
+	var l := R._lose(c)
+	var f: GameFlow = l["f"]
+	var run := R._again(c, f)
+	var inst := R._reach(f) if run != null else null
+	if inst == null:
+		t.check(false, "走到点上")
+		Support.cleanup(R.PREFIX)
+		return
+	t.check(run.destroy_item(inst, run.storage), "地上直接损毁（没进背包）")
+	t.eq(P06Recovery.tagged(run), null, "哪都找不到")
+	run.force_extract()
+	f.resume()
+	t.eq([f.result.recovery, R._status(f)[0]], ["picked", "recovered"], "撤离：取回、旧键终止")
+	var again := R._again(c, f)
+	t.check(again != null and P06Recovery.placed_node(again) < 0, "下一趟不再放")
+	Support.cleanup(R.PREFIX)
+
+
+static func run_craft_three_trips(t: TestCase) -> void:
+	t.begin("QA-Recovery-Identity 补充：取回的噬血骨刺在地上和霜腺合成霜牙，三趟里只有第一趟能取到骨刺、合成一次")
+	var c = NodeScreens._content()
+	var spike: ItemDef = c.items.get_def(&"bloodbone_spike")
+	var gland: ItemDef = c.items.get_def(&"frost_gland")
+	if spike == null or gland == null:
+		t.check(false, "内容里有噬血骨刺和霜腺")
+		return
+	var f := _lose_def(c, spike)
+	t.not_null(f, "第一趟战败留下骨刺")
+	if f == null:
+		Support.cleanup(Protect.PREFIX)
+		return
+	t.eq(String(f.meta.lost_pack.get("def", "")), "bloodbone_spike", "行囊里是骨刺")
+	var crafted := 0
+	var recipes := RecipeDef.load_all()
+	for trip in 3:
+		f.finish_result()
+		var run := R._again(c, f)
+		if run == null:
+			t.check(false, "第 %d 趟出发" % (trip + 2))
+			break
+		var got := R._reach(f)
+		if got != null:
+			var g := Entrust._on_ground(run, gland)
+			CraftingModule.of(run).recipes = recipes
+			var done := CraftingModule.of(run).fuse_items(got, run.storage, g, run.storage)
+			if bool(done.get("ok", false)):
+				crafted += 1
+		run.fail(&"qa_recovery_craft")
+		f.resume()
+	t.eq(crafted, 1, "三趟只合成一次")
+	t.eq(String(f.meta.lost_pack.get("key", "")) == "" or String(f.meta.lost_pack.get("def", "")) != "bloodbone_spike" or String(f.meta.lost_pack.get("status", "")) == "recovered", true, "骨刺那份已终止")
+	Support.cleanup(Protect.PREFIX)
