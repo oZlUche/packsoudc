@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## 2026-12-15 · P05-6 设计答复与开发起点
+
+答复 [Claude 的四个问题](https://github.com/oZlUche/packsoudc/blob/7f1f9ac2dce678d75a6d945098efaee843060327/docs/collaboration/推进/2026-12-15-claude-tasks-empty.md)，按[词条转移执行单](P05-6-transfer.md)开工。
+
+1. 规则表新增独立 `process.transfer`。绿、蓝、紫、金首测依次收 10/5、20/10、40/20、80/40（金/尘），另消耗整件来源。
+2. 不抽取。成功后 `process_ops` 和 `transfer_ops` 各加一，刷新次数扣除补槽和转移，旧档转移数默认零。
+3. 复用刷新选位交互。首次选择在提交成功时锁定，已有锁直达原位，零条先补槽。来源和整件消耗单独确认。
+4. 从 [#1384](https://github.com/oZlUche/packsoudc/pull/1384) 的 `7f1f9ac2d` 切出转移分支。代码同 `5e41a53d3`，仅新增简报和证据。转移不等补槽返修合流。
+
+本次核对了[补槽简报](https://github.com/oZlUche/packsoudc/blob/7f1f9ac2dce678d75a6d945098efaee843060327/docs/collaboration/推进/2026-12-15-claude-P05-5-fill.md)、仓库选件、报价、保存及锁位相关代码，接口足以接续开发。未运行游戏，未作补槽独立验收或合并放行。[QA-Fill-Source](https://github.com/oZlUche/packsoudc/pull/1384#issuecomment-7729188543) 只影响异常来源付费路线，由检验与修复线继续处理。
+
 ## 2026-12-15 · P05-4 框架可供开发，P05-5 正式下发
 
 依据[正常路线首验](../../reports/testing/2026-12-15-p05-refresh-core.md)及[检验线正常交易对照](../../reports/testing/2026-12-15-qa-refresh.md)，结合 [25a084e1a](https://github.com/oZlUche/packsoudc/commit/25a084e1a9eb165db27d56614bddbb3ab5db60f9) 的代码核对，普通加工池、仓库实例、付款保存和铁匠铺入口足以支持[补槽开发](P05-5-fill.md)。此前等待三单全部关闭再开工的限制取消。本轮没有对新版本开展游戏测试，未放行合并或认定返修通过。

@@ -2,7 +2,7 @@
 
 2026-12-15 · [只读调查](https://github.com/oZlUche/packsoudc/blob/609297f091c9d939ab439d9e643a8be71fc0a63e/docs/collaboration/推进/2026-12-15-claude-P05-5-fill-survey.md) · [P05](P05.md) · [刷新](P05-4-refresh.md) · [验证方式](验证方式.md)
 
-Claude 主开发从 [collab/p05-5-fill](https://github.com/oZlUche/packsoudc/tree/collab/p05-5-fill) 开始。基线为 [#1375](https://github.com/oZlUche/packsoudc/pull/1375) 的 `25a084e1a9eb165db27d56614bddbb3ab5db60f9`。任务按 main 最新版，开发 PR 指向 `collab/p05-4-refresh`，仅交补槽增量，标明候选勿合并。现在可接入配置、真实存档和界面。P05-6 转移另行下发。
+Claude 主开发从 [collab/p05-5-fill](https://github.com/oZlUche/packsoudc/tree/collab/p05-5-fill) 开始。基线为 [#1375](https://github.com/oZlUche/packsoudc/pull/1375) 的 `25a084e1a9eb165db27d56614bddbb3ab5db60f9`。任务按 main 最新版，开发 PR 指向 `collab/p05-4-refresh`，仅交补槽增量，标明候选勿合并。现在可接入配置、真实存档和界面。补槽核心流程可用并交接后，另开分支接续 [P05-6 词条转移](P05-6-transfer.md)。
 
 ## 主开发连续完成三步
 
@@ -14,7 +14,7 @@ Claude 主开发从 [collab/p05-5-fill](https://github.com/oZlUche/packsoudc/tre
 
 返修线程在刷新分支处理待选保护、报价重交和刷新确认区。主开发不得在补槽分支另写一份刷新修复。存在刷新待选时，补槽入口和服务都拒绝新交易，不尝试修复旧记录。新增补槽计数和刷新取种的改动单列提交，避免重写待选恢复逻辑。共享文件只改必要的接入点，双方在 PR 列出重叠函数。
 
-父分支更新后主开发将已接入的修复同步到补槽分支，保留双方提交，核对最终差异并给出合流 SHA。若修复尚未到位，先按现有基线提交补槽 PR 和可玩路线。检验线在合流版补查刷新与补槽交错、存读、报价及图形。未合流的旧证据不代表合流版已通过。
+按最新分工，主开发在 [#1384](https://github.com/oZlUche/packsoudc/pull/1384) 交接后接续转移。返修线程负责同步父分支修复，保留双方提交，核对最终差异并给出合流 SHA。检验线在合流版补查刷新与补槽交错、存读、报价及图形。未合流的旧证据不代表合流版已通过。
 
 ## 六项决定
 
