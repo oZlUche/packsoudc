@@ -25,3 +25,12 @@ bash tools/test.sh --full # 见下
 
 - 真人操作：信使托付屏换档后旧确认被拒时的提示文字（沿用 `stale` 的现有提示，没新加文案）。
 - Overflow 的临时加页上限（`RESCUE_PAGES`）用满后进待入库：只在单元层测过，没走界面领取。
+
+## 退回一：QA-Entrust-Gift 旧档仍能变现（#1411 评论 7735518697）
+
+- 原因：`add8e3d4c` 只在发放时打 `issued` 记号；修复前存的档，配发本体没有记号，商店只看记号。来源账 `item_sources[uid]` 明示 `source=trial, def=messenger_pack`。
+- 改法 `e6117debe`：`RunState.issued_by_record(inst)` = 来源账 `source == "trial"` **且** 账上 `def` 与实物一致；`RunState.backfill_issued()` 在 `from_dict` 末尾（棋盘、地上）和 `install_modules` 之后（托付格子、寄存点）各补一次记号，记号随后跟着存档。`RunResult` 回收也改用 `issued_by_record`（原来只看 source，不核定义）。自有、来源不明、账上定义不符的同款一件不动。
+- 测试 `test_qa_entrust_gift.run_old_save`：开局配发 → 抹掉记号模拟旧档，另放买来的 / 无来源 / 账上定义不符的同款 → 存档 → `continue_run` → 只有配发那只补上记号；商店 `refuse_reason` 拒收配发、买来的能卖；再存再读记号还在；战败结算只回收配发那只。gift 套件 57，entrust 6 套件 261。
+- 旧代码对照：4 项不过，[证据](evidence/2026-12-15-qa-entrust/mutation_gift_old_save_2cd706e4e.txt)。
+- 待统一验证：真实商店界面拖上秤的提示（服务层已拒，界面沿用 `act.issued` 文案）。
+- 全量（`e6117debe`）：通过 60129 项、442 个套件，SCRIPT ERROR 0、非预期 ERROR 0；EXIT 1 仍只来自 bake.gd 的 3 条旧警告（#1364）。
