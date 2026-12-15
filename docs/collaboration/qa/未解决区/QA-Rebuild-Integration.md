@@ -1,5 +1,9 @@
 # QA-Rebuild-Integration · 资格模块接入后的测试与流程覆盖
 
+**e0fc7c49b 已接入。** 原两条缺模块断言冲突消失，两个套件 182 项通过。仍待真实待领、末次到期、缺模块隔离负例与跨局对照。异常扣次凭据另交 [Trail](QA-Rebuild-Trail.md)。 · [复测证据](../../../reports/testing/2026-12-15-qa-rebuild-trail.md)
+
+以下为历史记录。
+
 **组合已复现，待修复线程协调接入版本。** [#1418](https://github.com/oZlUche/packsoudc/pull/1418) `6b01b44b6cf584b86fb74c3614756e1a7e6ebb06` 单独 17 项退出 0。仅加入 [#1414](https://github.com/oZlUche/packsoudc/pull/1414) `57c011f45a417256151fb6729cca3cf2311d5620` 的模块、专属测试与 UID，再跑同一套件，2/17 失败，退出 1。[复现步骤与范围](../../../reports/testing/2026-12-15-p07-discovery.md)。原分支尚未正式引入模块，不认定正式游戏交易出错。
 
 - [第 35 与 95 行](https://github.com/oZlUche/packsoudc/blob/6b01b44b6/tests/run/test_p06_rebuild.gd#L35-L95) 固定要求 module_missing。实际空输入得到 invalid 且拒绝，构造的空占用到期快照得到 eligible。按正式接入版验证真实判定与拒绝原因，保留模块缺失时安全拒绝的隔离负例。不要让同一断言同时接受缺模块和已接通，不以删除检查过关。

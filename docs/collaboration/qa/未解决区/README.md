@@ -6,13 +6,16 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 
 | 顺序 | 编号 | 影响 | 状态 |
 |---|---|---|---|
-| 1 | [QA-Recovery-Identity](QA-Recovery-Identity.md) | 同一追索键可反复售卖、合成或熔铸，一件骨刺做出三件霜牙 | 合成通过，交易等待补验 |
-| 2 | [QA-Recovery-Legacy](QA-Recovery-Legacy.md) | 残损旧档扣次却取不到原件 | 复测退回 |
-| 3 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 最终候选回归 | 待补验 |
-| 4 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | 跨章与最终合流全量 | 待补验 |
-| 5 | [QA-Earth-Discovery](QA-Earth-Discovery.md) | P07-1B 改信后失效战报、局外偏好过期事件 | 待补验 |
-| 6 | [QA-Rebuild-Integration](QA-Rebuild-Integration.md) | P06-5 接入 5A 后两条缺模块断言失败，待领及到期需补真实路线 | 待修复、补验 |
-| 7 | [QA-Loss-Ledger](QA-Loss-Ledger.md) | 结算暂缓提示与合流后未取原件、仓架溢出和滚动交互 | 提示套件通过，待补验 |
+| 1 | [QA-Recovery-Legacy](QA-Recovery-Legacy.md) | 残损序号扣次无物、来源键不符仍可取 | 复测退回 |
+| 2 | [QA-Rebuild-Trail](QA-Rebuild-Trail.md) | 重复或空远征键仍获重建资格 | 待修复，先核一线 |
+| 3 | [QA-Recovery-Identity](QA-Recovery-Identity.md) | 同一追索键可反复售卖、合成或熔铸，一件骨刺做出三件霜牙 | 合成通过，真实成交等待补验 |
+| 4 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 最终候选回归 | 待补验 |
+| 5 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | 跨章与最终合流全量 | 待补验 |
+| 6 | [QA-Earth-Discovery](QA-Earth-Discovery.md) | P07-1B 改信后失效战报、局外偏好过期事件 | 待补验 |
+| 7 | [QA-Rebuild-Integration](QA-Rebuild-Integration.md) | 接入断言已通过，待领及到期需补真实路线 | 待补验 |
+| 8 | [QA-Loss-Ledger](QA-Loss-Ledger.md) | 结算暂缓提示与合流后未取原件、仓架溢出和滚动交互 | 提示套件通过，待补验 |
+
+[复测证据](../../../reports/testing/2026-12-15-qa-rebuild-trail.md) · [修复线接续安排](https://github.com/oZlUche/packsoudc/pull/1428#issuecomment-7739323720)
 
 [复测报告](../../../reports/testing/2026-12-15-qa-recovery-fix.md) · [Loss-Conflict 已复测](../已复测/QA-Loss-Conflict.md)
 
