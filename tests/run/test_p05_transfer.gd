@@ -234,3 +234,63 @@ static func run_save_fail(t: TestCase) -> void:
 	t.eq(DirAccess.remove_absolute(tmp), OK, "撤去故障")
 	t.eq(String(f.transfer_affix(kite.uid, 1, steel.uid, 1, q)["why"]), "", "同一报价再交：成了")
 	t.eq([f.meta.funds, f.meta.dust, f.meta.warehouse.has_item(steel.uid)], [980, 990, false], "只扣一次、来源没了")
+
+
+## 一份独立存档（路径 [param slot]），放同号同物：1 = 鸢盾（格挡 1、贴边 1）、2 = 钢圆盾（格挡 1、留白 2），各 1000 金尘、零操作，存盘
+static func _save_with_pair(c: TestSupport.Content, slot: String) -> GameFlow:
+	ItemInstance.reset_uid_counter()
+	var kite := _shield(c.items, KITE, [["flat", 1], ["edge", 1]])
+	var steel := _shield(c.items, STEEL, [["flat", 1], ["room", 2]])
+	var f := S.flow(c, slot, 0.0)
+	f.meta.funds = 1000
+	f.meta.dust = 1000
+	f.meta.warehouse.try_add(kite, true)
+	f.meta.warehouse.try_add(steel, true)
+	f.save_meta()
+	return f
+
+
+## QA-Transfer-Session：A 档的报价拿到 B 档（同号、同物、同快照）提交 → 扣款、移走来源之前就拒绝，两边零变化、B 磁盘不动；
+## 两边各自预览，报价不同；切去 B 再切回 A，A 的报价照常能成；成交后重交（A、B 两边）都不再扣；B 写失败也零变化；B 用自己的报价照常成
+static func run_session(t: TestCase) -> void:
+	t.begin("P05-6 · QA-Transfer-Session：A 档报价在 B 档提交拒绝零变化；两档报价不同；切档回来 A 照常；成交重交不再扣；写失败零变化；B 自己的报价照常")
+	var c := R._content()
+	var a := _save_with_pair(c, "p05_tx_a")
+	var b := _save_with_pair(c, "p05_tx_b")
+	t.eq([a.meta.warehouse.items().map(func(i: ItemInstance) -> int: return i.uid), b.meta.warehouse.items().map(func(i: ItemInstance) -> int: return i.uid)], [[1, 2], [1, 2]], "两档同号同物")
+	var qa := String(_quote(a, 1, 1, 2, 1)["key"])
+	t.eq(String(_quote(a, 1, 1, 2, 1)["why"]), "", "A 能转")
+	t.check(qa != String(_quote(b, 1, 1, 2, 1)["key"]), "两档各自预览：报价不同（带各自的存档标识）")
+	t.check(a.meta.session_id() != b.meta.session_id(), "两档标识不同")
+	var sa := _snap(a)
+	var sb := _snap(b)
+	var disk_b := FileAccess.get_file_as_bytes(b.meta_path)
+	t.eq(String(b.transfer_affix(1, 1, 2, 1, qa)["why"]), UiText.t("transfer.other_save"), "A 的报价交给 B：拒绝")
+	t.eq([_snap(a), _snap(b)], [sa, sb], "两边零变化（余额、计数、物品）")
+	t.eq(FileAccess.get_file_as_bytes(b.meta_path), disk_b, "B 磁盘没动")
+	var b2 := S.flow(c, "p05_tx_b", 0.0, null, true)
+	t.eq([b2.meta.funds, b2.meta.dust, b2.meta.transfer_ops, b2.meta.warehouse.has_item(2)], [1000, 1000, 0, true], "重读 B：没扣、来源还在")
+	# B 写失败时交 A 的报价：一样在扣款前拒绝
+	var tmp := ProjectSettings.globalize_path(AtomicFile.tmp_path(b.meta_path))
+	t.eq(DirAccess.make_dir_recursive_absolute(tmp), OK, "挡住 B 的写入")
+	t.eq(String(b.transfer_affix(1, 1, 2, 1, qa)["why"]), UiText.t("transfer.other_save"), "B 写不了时交 A 的报价：照样拒绝")
+	t.eq(_snap(b), sb, "零变化")
+	t.eq(String(b.transfer_affix(1, 1, 2, 1, String(_quote(b, 1, 1, 2, 1)["key"]))["why"]), UiText.t("refresh.save_failed"), "B 自己的报价但写失败：撤回")
+	t.eq(_snap(b), sb, "写失败：全回原态")
+	t.eq(DirAccess.remove_absolute(tmp), OK, "撤去故障")
+	# 切去 B 再切回 A：A 存过标识，重读后 A 的报价照常能成，只扣一次
+	t.check(a.save_meta(), "A 存盘（标识随档）")
+	var a2 := S.flow(c, "p05_tx_a", 0.0, null, true)
+	t.eq(String(a2.transfer_affix(1, 1, 2, 1, qa)["why"]), "", "切回 A：A 的报价照常成")
+	t.eq([a2.meta.funds, a2.meta.dust, a2.meta.transfer_ops, a2.meta.warehouse.has_item(2)], [980, 990, 1, false], "A 扣一次、来源没了")
+	var done := _snap(a2)
+	t.eq(String(a2.transfer_affix(1, 1, 2, 1, qa)["why"]), UiText.t("transfer.stale"), "A 成交后重交：已经做过了")
+	t.eq(_snap(a2), done, "不再扣")
+	var sb2 := _snap(b2)
+	t.eq(String(b2.transfer_affix(1, 1, 2, 1, qa)["why"]), UiText.t("transfer.other_save"), "A 成交后把报价拿去 B：仍拒绝")
+	t.eq(_snap(b2), sb2, "B 零变化")
+	# 同档正常确认（对照）
+	t.eq(String(b2.transfer_affix(1, 1, 2, 1, String(_quote(b2, 1, 1, 2, 1)["key"]))["why"]), "", "B 用自己的报价：成")
+	t.eq([b2.meta.funds, b2.meta.dust, b2.meta.transfer_ops, b2.meta.warehouse.has_item(2)], [980, 990, 1, false], "B 只扣一次、只吃指定来源")
+	S.cleanup("p05_tx_a")
+	S.cleanup("p05_tx_b")

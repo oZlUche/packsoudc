@@ -2330,6 +2330,7 @@ const TEXT := {
 	"fill.added": {"zh": "补上了：%s", "en": "Added: %s"},
 	"fill.src_process": {"zh": "（补槽）", "en": " (added)"},
 	"smithy.group_transfer": {"zh": "词条转移", "en": "Transfer"},
+	"transfer.other_save": {"zh": "这份报价不是这个存档里的，重新看一次报价", "en": "That quote came from a different save; check the quote again"},
 	"transfer.stack": {"zh": "成摞的不能转移", "en": "Stacked items can't be used"},
 	"transfer.no_affix": {"zh": "这件没有词条；零条的先去「补一条」", "en": "This item has no affixes; use Add affix first"},
 	"transfer.broken": {"zh": "坏了，修好再转移", "en": "Broken; repair it first"},

@@ -12,6 +12,8 @@
 class_name AffixTransfer
 extends RefCounted
 
+## 报价最后一段的存档标识前缀
+const SID_TAG := "sid:"
 const KIND := "transfer"
 
 
@@ -126,7 +128,8 @@ static func pair_why(meta: MetaState, target: ItemInstance, source: ItemInstance
 ## {why, op, n, target, source, t, s, lock, old {id, value}, new {id, value}, loss {rolls, enchant, funds, dust}, fee, key}
 static func plan(meta: MetaState, target_uid: int, t: int, source_uid: int, s: int, db: ItemDatabase = null, r: Dictionary = ItemAffixes.rules()) -> Dictionary:
 	var out := {"why": "", "op": (meta.process_ops + 1) if meta != null else 1, "n": (meta.transfer_ops + 1) if meta != null else 1,
-		"target": target_uid, "source": source_uid, "t": t, "s": s, "lock": -1, "old": {}, "new": {}, "loss": {}, "fee": {}, "key": ""}
+		"target": target_uid, "source": source_uid, "t": t, "s": s, "lock": -1, "old": {}, "new": {}, "loss": {}, "fee": {}, "key": "",
+		"sid": meta.session_id() if meta != null else ""}
 	if meta != null and not meta.process_pending.is_empty():
 		out["why"] = UiText.t("fill.pending")
 		return out
@@ -217,7 +220,14 @@ static func quote_key(p: Dictionary, td: Dictionary, sd: Dictionary) -> String:
 	var f: Dictionary = p["fee"]
 	return "|".join([KIND, str(int(p["op"])), str(int(p["n"])), str(int(p["target"])), str(int(p["t"])), str(int(p["lock"])),
 		AffixRefresh.canon(td), str(int(p["source"])), str(int(p["s"])), AffixRefresh.canon(sd), AffixRefresh.canon(p["loss"]),
-		str(ItemAffixes.RULES_VERSION), str(int(f.get("funds", -1))), str(int(f.get("dust", -1)))])
+		str(ItemAffixes.RULES_VERSION), str(int(f.get("funds", -1))), str(int(f.get("dust", -1))), SID_TAG + String(p.get("sid", ""))])
+
+
+## 指纹里的存档标识（最后一段 sid:…；没有 = 空）
+static func quote_session(quote: String) -> String:
+	var parts := quote.split("|")
+	var last := parts[parts.size() - 1] if parts.size() > 0 else ""
+	return last.substr(SID_TAG.length()) if last.begins_with(SID_TAG) else ""
 
 
 ## 指纹里的 [操作号, 转移次数]（不是转移指纹 = [-1, -1]）
@@ -234,6 +244,9 @@ static func quote_counts(quote: String) -> Array:
 ## 返回 {why（空 = 做了）, old, new, at}；不成什么也没动
 static func submit(meta: MetaState, target_uid: int, t: int, source_uid: int, s: int, quote: String, db: ItemDatabase = null, r: Dictionary = ItemAffixes.rules()) -> Dictionary:
 	var p := plan(meta, target_uid, t, source_uid, s, db, r)
+	# QA-Transfer-Session：别的存档里拿到的报价（存档标识对不上），扣款、移走来源之前就拒绝
+	if quote != "" and quote_session(quote) != meta.session_id():
+		return {"why": UiText.t("transfer.other_save")}
 	if quote != String(p["key"]) and quote != "":
 		var c := quote_counts(quote)
 		if c[0] > 0 and c[0] <= meta.process_ops and c[1] <= meta.transfer_ops:
