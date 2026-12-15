@@ -269,6 +269,22 @@ static func map_hint_lines(meta: MetaState, run: RunState, items: ItemDatabase, 
 	return lines
 
 
+## QA-Recovery-Hints（Codex 2026-12-15 裁定）：这一次同章出发确定没有可寻地点时那一句（「这趟没有X的线索。仍可寻找 N 次。」）。
+## 只看记录与这一局：同章、还在等、这一局没放、还有次数；别的情况空串。只读。只播一次由调用方管（[member GameFlow.no_sign_pending]）
+static func no_sign_line(meta: MetaState, run: RunState, items: ItemDatabase) -> String:
+	if meta == null or run == null or run.map == null or run.chapter == null or meta.lost_pack.is_empty():
+		return ""
+	var record := meta.lost_pack
+	if P06LostPack.why_bad(record, items) != "" or String(record.get("status", "")) != WAITING \
+			or String(record.get("chapter", "")) != String(run.chapter.id) or placed_node(run) >= 0:
+		return ""
+	var left := int(record.get("remaining", 0))
+	if left <= 0:
+		return ""
+	var def := items.get_def(StringName(String(record.get("def", "")))) if items != null else null
+	return UiText.t("lost_pack.no_sign") % [Names.of(def) if def != null else String(record.get("def", "")), left]
+
+
 ## 同 [method map_hint_lines]，连成一句
 static func map_hint(meta: MetaState, run: RunState, items: ItemDatabase, pos: Dictionary, level: int) -> String:
 	return UiText.t("lost_pack.hint_sep").join(map_hint_lines(meta, run, items, pos, level))

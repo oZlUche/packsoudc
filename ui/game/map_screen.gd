@@ -144,6 +144,18 @@ func _after_open() -> void:
 	_maybe_level_pick.call_deferred()     # 372：欠着选牌就弹（388：开局那次质变先选，选完再讲地图）
 	_maybe_dig.call_deferred()     # 大地之神【发掘】：读档回来还欠着的那次搜索
 	_maybe_coach.call_deferred()     # 166：开场没有事件压着就直接放
+	_maybe_no_sign.call_deferred()     # QA-Recovery-Hints：这趟没有线索 —— 地图可操作后轻提示一次
+
+
+## QA-Recovery-Hints（Codex 2026-12-15 裁定）：同章出发这趟确定没有可寻地点 —— 地图可操作后（没有规则卡、选牌、讲解、问询压着）
+## 用告示卷轻提示一次，不弹窗、不出标记。被压着就先不取，等那些收起来再来（[method _maybe_coach] 与讲解收起时都会叫）
+func _maybe_no_sign() -> void:
+	if not flow.no_sign_pending or flow.screen != GameFlow.Screen.MAP or _rules != null or _ask != null or _pause != null \
+			or _level_pick != null or _coach != null or revealing() or not is_visible_in_tree():
+		return
+	var line := flow.take_no_sign()
+	if line != "":
+		say(line)
 
 
 func refresh() -> void:
@@ -1759,6 +1771,7 @@ func level_pick_panel() -> LevelPickPanel:
 
 
 func _maybe_coach() -> void:
+	_maybe_no_sign.call_deferred()     # QA-Recovery-Hints：规则卡、选牌收起来后也轮到它（讲解要放就等讲解收起）
 	if _coach != null or _run == null or _run.chapter == null or _run.chapter.coach_for(&"map") == &"":
 		return
 	if flow.screen != GameFlow.Screen.MAP or _rules != null or _ask != null or _pause != null or _level_pick != null or not is_visible_in_tree():
@@ -1781,6 +1794,7 @@ func show_coach(replay: bool = false) -> bool:
 	add_child(_coach)
 	_coach.flow = flow
 	_coach.closed.connect(func(): _coach = null)
+	_coach.closed.connect(func(): _maybe_no_sign.call_deferred())     # QA-Recovery-Hints：讲解收起才轮到「这趟没有线索」的轻提示
 	_coach.finished.connect(func():
 		if flow.meta != null and not flow.meta.coach_seen.has(String(_run.chapter.coach_for(&"map"))):
 			flow.meta.coach_seen.append(String(_run.chapter.coach_for(&"map")))

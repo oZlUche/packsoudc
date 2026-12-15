@@ -1740,9 +1740,14 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
 		TutorialRewards.mark(meta, chapter.id, TutorialRewards.STARTED)     # 统一教程 B：账本记「打到一半」（跳过时照样补这一段）
+	last_recovery = ""     # QA-Recovery-Hints：每趟重来，不串用上一趟的结果
+	no_sign_pending = false
 	if p06_on() and not tutorial_chapters().has(chapter):
 		last_recovery = P06Recovery.place(meta, state, items)     # P06-4：同章的遗失行囊放到图上（和下面的出发存档一起提交，失败整笔回滚）
+		no_sign_pending = last_recovery == "no_location"
 	if not _checkpoint_departure(state):
+		last_recovery = ""
+		no_sign_pending = false
 		_reset_run()
 		meta = MetaState.from_dict(before, items, meta_rules, tech_defs)
 		# 出征页还绑定着原来的仓库和分页；重试前把同一件物品放回原格。
@@ -1860,6 +1865,16 @@ func p06_on() -> bool:
 
 ## P06-4：这一局出发时放行囊的结果（[method P06Recovery.place]）；没走为空
 var last_recovery: String = ""
+## QA-Recovery-Hints：这一次出发确定没有可寻地点，还没轻提示过（不进档：读档、下一局都不重播）
+var no_sign_pending := false
+
+
+## QA-Recovery-Hints：取走那一句轻提示（只给一次；没有空串）
+func take_no_sign() -> String:
+	if not no_sign_pending:
+		return ""
+	no_sign_pending = false
+	return P06Recovery.no_sign_line(meta, run, items)
 
 
 ## P06-4：走到放了行囊的点 —— 原件落到地上，弹窗写明（同开局发包的弹窗）
