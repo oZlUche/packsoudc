@@ -2,6 +2,16 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="parcel-r2"></a>
+## 2026-12-15 · 每图一包取代旧追索与独立重建
+
+作者已确认 [#1449](https://github.com/oZlUche/packsoudc/pull/1449) 的方向。以 [P06 新标准](P06.md) 和[两线任务](发布/README.md)为准，覆盖 #1446 及下方旧裁定。每图一包，不限次，同图再败覆盖，主动开启成功消耗，取消独立重建。未落实到游戏，不能视为第二轮通过。
+
+- 关闭试验仍能找回已有合法包。已结束旧局不能永久占位，来源不明先隔离，保留原始证据。见 [Switch](../qa/未解决区/QA-Recovery-Switch.md) 和 [Identity](../qa/未解决区/QA-Recovery-Identity.md)。停止旧 [末次提示](../qa/未解决区/QA-Recovery-Hints.md) 和[重建专项](../qa/未解决区/QA-Rebuild-Integration.md)，保留处置、回滚和占用检查。
+- [P06-2A](https://github.com/oZlUche/packsoudc/pull/1442) `b6ab4af23` 开发中预验。旧包领取、预告和普通搜索样本可继续。仅任意主抽可加入新两包，正数保底排除。投放待 [QA-Bag-Access](../qa/未解决区/QA-Bag-Access.md)，一线交件后直接接 3 r2。
+- [P07-1G](https://github.com/oZlUche/packsoudc/pull/1435) `b6c26f88d` 双盾提示核心通过。截图收尾待 [QA-Earth-Hint-Shot](../qa/未解决区/QA-Earth-Hint-Shot.md)，不影响二线交 1H 后接 4A r2。
+- [定向实测与未覆盖范围](../../reports/testing/2026-12-15-parcels-and-shield-hints.md)。无阶段放行，未合并开发候选。
+
 ## 2026-12-15 · 追索接入重建资格，确认玩家提示时机
 
 - [#1418](https://github.com/oZlUche/packsoudc/pull/1418) `06ca6380d` [正常追索及只读资格交接通过](../../reports/testing/2026-12-15-recovery-rebuild-join.md)。开发设置切换见 [QA-Recovery-Switch](../qa/未解决区/QA-Recovery-Switch.md)，处置后资格见 [QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md)。维持交易限制。一线继续 [2A](https://github.com/oZlUche/packsoudc/pull/1442)，交件后依[原顺序](发布/README.md#claude-1)续接。

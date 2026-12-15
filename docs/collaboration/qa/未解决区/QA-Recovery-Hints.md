@@ -1,5 +1,11 @@
 # QA-Recovery-Hints · 最后一次机会的提示时机
 
+## 2026-12-15 · 主线修订，按此接续
+
+停止 [#1444](https://github.com/oZlUche/packsoudc/pull/1444) `691eec570` 及前版 的末次、次数、无位置通知和轻提示。等 [4 r2](../../推进/发布/P06-4.md#recovery-copy) 接入后核对无能力、异图、无点、已开均无提前提示，协会调查与结案按真实位置分级。到点确认和取消、常规搜索用尽后仍可开启，中英三档无泄露。
+
+## 原记录，仅供对照
+
 [修复候选 #1444](https://github.com/oZlUche/packsoudc/pull/1444) `f3cbb5f50` 已提交提示时序，按[设计裁定](../../推进/发布/P06-4.md#recovery-copy)续作，交修复 Claude 和排查 Codex。来源 [P06-4](../../推进/发布/P06-4.md) · [#1413](https://github.com/oZlUche/packsoudc/pull/1413) · `81de694e5d18295bd7fe36303c1b8639fccab5b7` · [主线实测](../../../reports/testing/2026-12-15-recovery-hints.md)。影响同章末次说明和线索可见性，没有证据表明此处误扣机会或丢失物品。与旧档、原件归属、到期凭据各单分开处理。
 
 ## 已见与待核
