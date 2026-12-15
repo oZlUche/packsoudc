@@ -2,6 +2,14 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## 2026-12-15 · 自然领悟、二线续排与重建输入
+
+[定向报告](../../reports/testing/2026-12-15-p07-discovery.md) · 仅作开发交接。
+
+- **二线。** [1A](https://github.com/oZlUche/packsoudc/pull/1416) 只补简报，沿用原验收。[1B](https://github.com/oZlUche/packsoudc/pull/1423) `fd6887a64` 普通传递、跳过、下次接受、实际增益、战败保留及偏好切换的事件序列通过。发现前走试用邀请，发现后按开局偏好走可选入口，不能只凭开启偏好自动生效。正式战斗、跨局存读仍由一线接入。[QA-Earth-Discovery](../qa/未解决区/QA-Earth-Discovery.md) 只保留冲突事件与过期写入的放行限制。
+- **接续决定。** 1B 交简报后接 [1C 演示](发布/P07-1C.md)，再接 [1G 按需提示](发布/P07-1G.md) 和 [1H 牌池练习](发布/P07-1H.md)。1H 可独立提前做。仅试一张普通牌的排除效果，不调整真实抽取和出征配置。
+- **一线。** [5 第一步](https://github.com/oZlUche/packsoudc/pull/1418) `6b01b44b6` 可交占用输入，接 [5A](https://github.com/oZlUche/packsoudc/pull/1414) `57c011f45` 无需等制造服务。组合测试交 [QA-Rebuild-Integration](../qa/未解决区/QA-Rebuild-Integration.md)，未放行真实交易。依 [#1422](https://github.com/oZlUche/packsoudc/pull/1422) 维持 [QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md) 和 [QA-Recovery-Legacy](../qa/未解决区/QA-Recovery-Legacy.md) 对相关原件追索和重建的限制。按[重建卡](发布/P06-5.md)保留未确认状态，正常路线继续。
+
 ## 2026-12-15 · 同章追索基础路线、重建资格与双盾预览
 
 [主线定向报告](../../reports/testing/2026-12-15-p06-recovery-eligibility.md) · 本次仅作开发交接，P06 与 P07 均未整体验收放行。
