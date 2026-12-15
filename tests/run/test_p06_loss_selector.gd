@@ -117,3 +117,20 @@ static func run_pure(t: TestCase) -> void:
 	S.select_loss(_sample(), ELIGIBLE, true)
 	S.select_loss([], [], false)
 	t.eq(randi(), expect_next, "global random sequence unchanged")
+
+
+## QA-Selector-Blank: blank (spaces / tab) def ids count as missing identity -> invalid, empty key, inputs untouched;
+## only-row, only-list, both at once; an existing pack still wins (pending). Control: "other" picked when ids are clean
+static func run_blank_ids(t: TestCase) -> void:
+	t.begin("P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first")
+	var base := [_row("key", "a", 8), _row("other", "b", 15)]
+	for blank in [" ", "\t", " \t "]:
+		var tag := "blank %s" % JSON.stringify(blank)
+		var row_only := [_row("key", "a", 8), _row("other", blank, 15)]
+		_expect(t, _call(t, row_only, ["a"], false, tag + " row only"), "", S.REASON_INVALID, tag + " row only")
+		_expect(t, _call(t, base.duplicate(true), ["a", blank], false, tag + " list only"), "", S.REASON_INVALID, tag + " list only")
+		_expect(t, _call(t, row_only, ["a", blank], false, tag + " both"), "", S.REASON_INVALID, tag + " both")
+		_expect(t, _call(t, row_only, ["a", blank], true, tag + " both + pending"), "", S.REASON_PENDING, tag + " both + pending")
+		_expect(t, _call(t, [_row("key", "a", 8), _row("other", StringName(blank), 15)], [StringName("a")], false, tag + " StringName row"), "", S.REASON_INVALID, tag + " StringName row")
+	_expect(t, _call(t, base.duplicate(true), ["a", "b"], false, "clean control"), "other", S.REASON_SELECTED, "clean control")
+
