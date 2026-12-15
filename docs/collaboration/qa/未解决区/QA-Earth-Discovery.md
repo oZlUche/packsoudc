@@ -1,5 +1,11 @@
 # QA-Earth-Discovery · 改信后的旧战报与偏好重放
 
+## 追加 1F 账号接线 · 2026-12-15
+
+[主线实测](../../../reports/testing/2026-12-15-earth-memory-and-layout.md) [#1502](https://github.com/oZlUche/packsoudc/pull/1502) `5a9e80cba`。战败后保留、开启、下一趟选用、关闭和撤离写失败重试通过。未覆盖两份真实档同名局互切、超出已结算窗口的旧局内档恢复及偏好开关自身写失败。请结合原单核对旧面板回调不会覆盖另一槽或更新选择，失败后读盘、按钮和下次出发一致。
+
+[load_pref](https://github.com/oZlUche/packsoudc/blob/5a9e80cba/core/run/p07/earth_memory.gd) 的 prefer 有布尔转换，joined 有类型检查。补非布尔偏好、损坏窗口键和账号记录不一致的旧档，核对不凭空加入、不使旧邀请生效。静态观察，未确认实玩缺陷。
+
 ## 追加 1E 自然路线 · 2026-12-15
 
 [主线实测](../../../reports/testing/2026-12-15-earth-trial-and-draw.md) `77cf03179` 已验证局内生效、跳过和存退。[路线](https://github.com/oZlUche/packsoudc/blob/77cf03179/tests/ui/test_p07_1e_share_route.gd)的 _battle 直接对未访问节点调用 fight_content，跳到结尾，_to_normal_pick 用测试经验升级，最后 force_extract。核心 44 与界面 38 合计 82。请补走正常移动、战前准备、结算升级与撤离，确认自然触发。对照未答直接选牌与明确跳过的事件、同批重选、下次机会、途中切换开关及过期回调。仅缺整段自然操作证据。

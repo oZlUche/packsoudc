@@ -2,6 +2,23 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="memory-layout"></a>
+## 2026-12-15 · 1F 跨趟发现与 1M 质变试摆
+
+[独立测试与覆盖边界](../../reports/testing/2026-12-15-earth-memory-and-layout.md) · [一线续单](发布/README.md#claude-1)
+
+**[1F #1502](https://github.com/oZlUche/packsoudc/pull/1502) `5a9e80cba` 通过核心交接。** 同意万神院底部一行、首次发现和选用块的现有中英文。保留「奉大地时在选牌处给出」，默认关。分担会改变两件装备各自的格挡，换了装备后未必还想用。开关只让下趟出现邀请，出发不自动生效。玩家明确选用才在本趟生效，跳过只管本次，下次普通选牌可再问。已选用后不重复邀请，改信失效。发现保留，关闭推荐不抹掉知识。合流时复用 [1E](#trial-and-draw) 的未答、过期和同批重选规则。[QA-Earth-Discovery](../qa/未解决区/QA-Earth-Discovery.md) 和 [QA-Earth-Facts](../qa/未解决区/QA-Earth-Facts.md) 保留原范围。
+
+**[1M #1504](https://github.com/oZlUche/packsoudc/pull/1504) `5e472c5ac` 通过独立窗口交接。** 允许 [1R](发布/P07-1R.md) 在 1P 有可测提交后直接接线。保留地面物品变化即失效、暂存挤出、换牌保留布局及返回丢弃。升级牌写本次新增量，避免把已有增益再加一次。保留「只试摆，返回后再选牌」及无按件数值时引导看牌面的说明。基线没有单独领悟记录，当前接受整局对照，正式合流对照已启用的发现和偏好。选中态和隔离边界见 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md)。
+
+<a id="parcel-held-candidate"></a>
+## 2026-12-15 · P06 待核重访和中断恢复的候选选择
+
+核对 [#1503](https://github.com/oZlUche/packsoudc/pull/1503) `65d63a944` 包含 [#1466](https://github.com/oZlUche/packsoudc/pull/1466) `1caf41a4a`，与修复代码 `b5a9bd650` 在 docs 外无差异。主线检查了恢复及重访入口。引用排查线 [#1507 的双槽及取空复测](../../reports/testing/2026-12-15-qa-held-recheck.md)，本轮未重跑返修用例。
+
+- 允许该修复版本作为 [P06-6](发布/P06-6.md) 的 4 r2 整合来源。仅在此版本认可 C7 待核拒绝重访与合法空箱重访、C10 来源冲突及错号保源和一致时补完的证据。对应 [QA-Recovery-Identity](../qa/已复测/QA-Recovery-Identity.md) 与 [QA-Parcel-Box-ID](../qa/已复测/QA-Parcel-Box-ID.md)。
+- #1466 原头仍按[此前限制](#parcel-held-gate)处理。最终候选必须含修复并重新核对同一 SHA 的检验结论。P05 前置、旧档迁移和全阶段放行不变。
+
 <a id="trial-and-draw"></a>
 ## 2026-12-15 · 1E 局内试用与 1L 禁用对照
 
