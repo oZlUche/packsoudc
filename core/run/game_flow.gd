@@ -1099,8 +1099,8 @@ func _refresh_snapshot(inst: ItemInstance) -> Dictionary:
 	var holds := {}     # 所有件上的待选保护（冲突时凭据可能在别的件上：写失败要一并恢复）
 	for raw in meta.warehouse.items():
 		var it := raw as ItemInstance
-		if it != null and it.state.has(AffixRefresh.HOLD_KEY):
-			holds[it.uid] = it.state[AffixRefresh.HOLD_KEY].duplicate(true) if it.state[AffixRefresh.HOLD_KEY] is Dictionary else it.state[AffixRefresh.HOLD_KEY]
+		if it != null and (it.state.has(AffixRefresh.HOLD_KEY) or it.state.has(AffixRefresh.GUARD_KEY)):
+			holds[it.uid] = {"hold": it.state.get(AffixRefresh.HOLD_KEY), "guard": it.state.has(AffixRefresh.GUARD_KEY), "has": it.state.has(AffixRefresh.HOLD_KEY)}
 	return {"funds": meta.funds, "dust": meta.dust, "ops": meta.process_ops, "pending": meta.process_pending.duplicate(true),
 		"state": inst.state.duplicate(true) if inst != null else {}, "holds": holds}
 
@@ -1117,10 +1117,14 @@ func _refresh_restore(inst: ItemInstance, keep: Dictionary) -> void:
 		var it := raw as ItemInstance
 		if it == null or it == inst:
 			continue
+		it.state.erase(AffixRefresh.HOLD_KEY)
+		it.state.erase(AffixRefresh.GUARD_KEY)
 		if holds.has(it.uid):
-			it.state[AffixRefresh.HOLD_KEY] = holds[it.uid]
-		else:
-			it.state.erase(AffixRefresh.HOLD_KEY)
+			var h: Dictionary = holds[it.uid]
+			if bool(h["has"]):
+				it.state[AffixRefresh.HOLD_KEY] = h["hold"].duplicate(true) if h["hold"] is Dictionary else h["hold"]
+			if bool(h["guard"]):
+				it.state[AffixRefresh.GUARD_KEY] = true
 	meta.changed.emit()
 
 
@@ -1894,7 +1898,7 @@ func start_refusal(chapter: ChapterDef, layout: Array, preset: LoadoutDef) -> St
 	if preset != null and not presets(chapter).has(preset):
 		return "预设 %s 不属于章节 %s" % [preset.id, chapter.id]
 	for row in layout:     # P05-4：刷新待选的目标不能带出
-		if row is Dictionary and (row.get("state", {}) is Dictionary) and ((row.get("state", {}) as Dictionary).has(AffixRefresh.HOLD_KEY)):
+		if row is Dictionary and (row.get("state", {}) is Dictionary) and ((row.get("state", {}) as Dictionary).has(AffixRefresh.HOLD_KEY) or (row.get("state", {}) as Dictionary).has(AffixRefresh.GUARD_KEY)):
 			return "刷新待选的目标不能带出"
 	if chapter.allow_carry_in or layout.is_empty() or items == null:
 		return ""

@@ -435,6 +435,11 @@ static func run_pending_hold(t: TestCase) -> void:
 		"待选改指同快照的 B": func(f: GameFlow, _a: int, b: int) -> void: f.meta.process_pending["uid"] = b,
 		"A 的凭据被删": func(f: GameFlow, a: int, _b: int) -> void: f.meta.warehouse.get_item(a).state.erase(AffixRefresh.HOLD_KEY),
 		"A 的凭据操作号改成 8": func(f: GameFlow, a: int, _b: int) -> void: (f.meta.warehouse.get_item(a).state[AffixRefresh.HOLD_KEY] as Dictionary)["op"] = 8,
+		"A 的凭据挪到 B、待选改指 B（报价仍写 A）": func(f: GameFlow, a: int, b: int) -> void:
+			var ia := f.meta.warehouse.get_item(a)
+			f.meta.warehouse.get_item(b).state[AffixRefresh.HOLD_KEY] = ia.state[AffixRefresh.HOLD_KEY]
+			ia.state.erase(AffixRefresh.HOLD_KEY)
+			f.meta.process_pending["uid"] = b,
 	}
 	for order in ["A 在前", "B 在前"]:
 		for k in [""] + bad.keys():
@@ -471,14 +476,14 @@ static func _hold_case(t: TestCase, c: TestSupport.Content, bad: Dictionary, k: 
 		t.eq([AffixRefresh.held(ia), AffixRefresh.held(ib)], [false, false], "对照：结清后两件都不挂保护")
 		S.cleanup(SLOT)
 		return
-	t.eq(AffixRefresh.held(ib), false, "%s：读档不给 B 补挂保护" % tag)
+	t.eq(ib.state.has(AffixRefresh.HOLD_KEY), k.begins_with("A 的凭据挪到 B"), "%s：读档不给 B 补挂凭据（只有被挪过去的那份）" % tag)
+	t.eq(ia.state.has(AffixRefresh.HOLD_KEY), not (k.begins_with("A 的凭据挪到 B") or k == "A 的凭据被删"), "%s：读档不给 A 补挂凭据" % tag)
 	t.eq(AffixRefresh.pending_why(g.meta, items), UiText.t("refresh.pending_bad"), "%s：读档后判冲突" % tag)
 	var snap := AffixRefresh.canon([_snap(g, a), _snap(g, b)])
 	t.eq(g.choose_refresh(2, true), UiText.t("refresh.pending_bad"), "%s：换新拒绝" % tag)
 	t.eq(AffixRefresh.canon([_snap(g, a), _snap(g, b)]), snap, "%s：拒绝后两件零变化" % tag)
-	if k != "A 的凭据被删":
-		t.eq([g.sell_item(a), AffixRefresh.held(ia)], [-1, true], "%s：真正付费的 A 卖不掉（保护留在原件上）" % tag)
-		t.eq(AffixRefresh.canon([_snap(g, a), _snap(g, b)]), snap, "%s：卖 A 被拒后零变化" % tag)
+	t.eq([g.sell_item(a), AffixRefresh.held(ia)], [-1, true], "%s：真正付费的 A 卖不掉（凭据或只防卖的临时保护）" % tag)
+	t.eq(AffixRefresh.canon([_snap(g, a), _snap(g, b)]), snap, "%s：卖 A 被拒后零变化" % tag)
 	# 留旧写失败：待选和所有件上的保护都回原样
 	var tmp := ProjectSettings.globalize_path(AtomicFile.tmp_path(g.meta_path))
 	t.eq(DirAccess.make_dir_recursive_absolute(tmp), OK, "%s：挡住写入" % tag)
@@ -493,6 +498,46 @@ static func _hold_case(t: TestCase, c: TestSupport.Content, bad: Dictionary, k: 
 	t.eq([disk.process_pending, AffixRefresh.canon(ItemAffixes.of(disk.warehouse.get_item(a))["rolls"]), AffixRefresh.canon(ItemAffixes.of(disk.warehouse.get_item(b))["rolls"])],
 		[{}, rolls_a, rolls_b], "%s：磁盘同样" % tag)
 	S.cleanup(SLOT)
+
+
+## 兼容 4e677a130 付费的旧待选（凭据是整数操作号）：完整报价对得上、全仓库只有这一件挂整数凭据 → 读档后照常能换新（写到这件）；
+## 两件都挂整数凭据（分不清）或待选没有完整报价 → 只许留旧。都不从待选编号补挂凭据
+static func run_pending_legacy_hold(t: TestCase) -> void:
+	t.begin("P05-4 · 旧档兼容：整数凭据唯一 + 完整报价一致 → 保留换新；整数凭据不唯一 / 没有完整报价 → 只许留旧")
+	var c := _content()
+	for k in ["唯一整数凭据", "两件都挂整数凭据", "待选没有完整报价"]:
+		var sa := _staff(c.items, ["flat", "pct", "edge"])
+		var sb := _staff(c.items, ["flat", "pct", "edge"])
+		var f := _flow(c, [sb, sa])
+		var a := sa.uid
+		var b := sb.uid
+		t.eq(f.refresh_affix(a, 2, String(AffixRefresh.plan(f.meta, a, 2, c.items)["key"])), "", "%s：A 付费刷第 3 位" % k)
+		var new_id := String((f.meta.process_pending["new"] as Dictionary)["id"])
+		var rolls_a := AffixRefresh.canon(ItemAffixes.of(sa)["rolls"])
+		sa.state[AffixRefresh.HOLD_KEY] = 1     # 4e677a130 的写法
+		if k == "两件都挂整数凭据":
+			sb.state[AffixRefresh.HOLD_KEY] = 1
+		if k == "待选没有完整报价":
+			f.meta.process_pending.erase("key")
+		t.check(f.save_meta(), "%s：存档" % k)
+		var g := S.flow(c, SLOT, 0.0, null, true)
+		var ia := g.meta.warehouse.get_item(a)
+		var ib := g.meta.warehouse.get_item(b)
+		t.eq(ib.state.has(AffixRefresh.HOLD_KEY), k == "两件都挂整数凭据", "%s：读档不给 B 补挂凭据" % k)
+		t.eq(g.sell_item(a), -1, "%s：付费的 A 卖不掉" % k)
+		if k == "唯一整数凭据":
+			t.eq(AffixRefresh.pending_why(g.meta, c.items), "", "%s：对得上" % k)
+			t.eq(g.choose_refresh(1, true), "", "%s：保留已付的换新权" % k)
+			t.eq(String(((ItemAffixes.of(ia)["rolls"] as Array)[2] as Dictionary)["id"]), new_id, "%s：新条写到 A" % k)
+			t.eq([AffixRefresh.held(ia), AffixRefresh.held(ib), g.meta.funds, g.meta.dust], [false, false, 920, 960], "%s：结清、不重扣" % k)
+			S.cleanup(SLOT)
+			continue
+		t.eq(AffixRefresh.pending_why(g.meta, c.items), UiText.t("refresh.pending_bad"), "%s：判冲突" % k)
+		t.eq(g.choose_refresh(1, true), UiText.t("refresh.pending_bad"), "%s：换新拒绝" % k)
+		t.eq(g.choose_refresh(1, false), "", "%s：留旧收尾" % k)
+		t.eq([AffixRefresh.canon(ItemAffixes.of(ia)["rolls"]), AffixRefresh.held(ia), AffixRefresh.held(ib), g.meta.funds, g.meta.dust, g.meta.process_pending],
+			[rolls_a, false, false, 920, 960, {}], "%s：词条不变、保护摘掉、不退不扣" % k)
+		S.cleanup(SLOT)
 
 
 ## B10：同一件刷新前后卖价、炼化所得一样（刷新费不进回收额）；全程账 = 起始 − 实付 + 实际回收；多扣一次或多发一份都会被判出来
