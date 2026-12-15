@@ -1,0 +1,15 @@
+QA start [10000, 10000, 0, true, false, [{ "uid": 1, "def": "amethyst_pillar", "rot": 0, "origin": [0, 0], "seq": 1, "state": {  } }]] saved true
+QA legacy same true reason 这张配方不在标准制作清单里 keys []
+QA dust 这张配方不在标准制作清单里 same true
+QA real 这张配方不在标准制作清单里 same true
+QA mixed 这张配方不在标准制作清单里 same true
+QA pending 仓库变了，报价已刷新，请再看一眼 same true save true
+QA off same true reason 这一档的标准制作还没开 keys ["slot:1"]
+QA dust 这一档的标准制作还没开 same true
+QA real 这一档的标准制作还没开 same true
+QA mixed 这一档的标准制作还没开 same true
+QA pending 仓库变了，报价已刷新，请再看一眼 same true save true
+QA live same true reason  keys ["slot:1"]
+QA live commit "" [9600, 9580, 1, true, false, [{ "uid": 2, "def": "grand_magus_staff", "rot": 0, "origin": [0, 0], "seq": 2, "state": {  } }]]
+QA repeat 0 仓库变了，报价已刷新，请再看一眼 [9600, 9580, 1, true, false, [{ "uid": 2, "def": "grand_magus_staff", "rot": 0, "origin": [0, 0], "seq": 2, "state": {  } }]]
+QA repeat 1 仓库变了，报价已刷新，请再看一眼 [9600, 9580, 1, true, false, [{ "uid": 2, "def": "grand_magus_staff", "rot": 0, "origin": [0, 0], "seq": 2, "state": {  } }]]
