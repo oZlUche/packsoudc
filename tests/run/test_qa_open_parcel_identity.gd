@@ -143,3 +143,87 @@ static func run_interrupted(t: TestCase) -> void:
 			var r := Trip._extract(f3, f3.run)
 			t.check(r != null and P06MapParcels.of(f3.meta, c.chapter.id) == parcel, "%s：撤离后局外包仍是原来那包（下一趟可开）" % kind)
 		Support.cleanup(PREFIX)
+
+
+## 把局内档里容器中第一件 [param from] 改成 [param to]（编号、位置不动），模拟存档被改；返回改到没有
+static func _swap_in_save(path: String, from: StringName, to: StringName) -> bool:
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (d is Dictionary) or not ((d as Dictionary).get("parcel_box", null) is Dictionary):
+		return false
+	for e in ((d as Dictionary)["parcel_box"] as Dictionary).get("items", []):
+		if String((e as Dictionary).get("def", "")) == String(from):
+			e["def"] = String(to)
+			var f := FileAccess.open(path, FileAccess.WRITE)
+			if f == null:
+				return false
+			f.store_string(JSON.stringify(d, "  ", false) + "\n")
+			f.close()
+			return true
+	return false
+
+
+## 一种不在包里的东西（优先 QA 用的大法师之杖）
+static func _other_def(c, p: Dictionary) -> ItemDef:
+	var inside := {}
+	for e in p.get("items", []):
+		inside[String(((e as Dictionary)["item"] as Dictionary).get("def", ""))] = true
+	var staff: ItemDef = c.items.get_def(&"grand_magus_staff")
+	if staff != null and not inside.has(String(staff.id)):
+		return staff
+	for id in c.items.all_ids():
+		var d: ItemDef = c.items.get_def(id)
+		if d != null and not inside.has(String(id)) and not d.stackable and MetaState.keeps(d) and not d.is_bag:
+			return d
+	return null
+
+
+static func run_swapped(t: TestCase) -> void:
+	t.begin("QA-Recovery-Identity 复测退回 · 双写中断后容器里的东西被换（板甲 → 法杖）、状态被改、对应关系被打乱：件数和键都对也不补完，局外包原样、这一趟暂缓；不改的对照照常补完、板甲在")
+	var c = NodeScreens._content()
+	for kind in ["control", "def", "def_no_tx", "def_old_tx", "state", "crossed", "uids_bad"]:
+		var f := Trip._flow(c)
+		var parcel := _seed_plates(t, f, c, 1)
+		var other := _other_def(c, parcel)
+		var run := Trip._go(f, c, 60)
+		Trip._at_parcel(run)
+		var old_meta := f.meta.to_dict()
+		t.eq(f.open_parcel(), "", "%s：开了" % kind)
+		var tx: Dictionary = run.parcel_trip.get("tx", {})
+		t.eq((tx.get("uids", []) as Array).size(), (parcel["items"] as Array).size(), "%s：依据逐条记了对应的那一件" % kind)
+		match kind:
+			"def_no_tx":
+				run.parcel_trip.erase("tx")     # 更早的局内档：没有依据
+			"def_old_tx":
+				tx.erase("uids")     # 只有键和件数的依据
+			"state":
+				for raw in run.parcel_box.items():
+					if (raw as ItemInstance).def.id == PLATE:
+						(raw as ItemInstance).state["p06_test"] = 1
+						break
+			"crossed":
+				var u: Array = tx["uids"]
+				var a: Variant = u[0]
+				u[0] = u[u.size() - 1]
+				u[u.size() - 1] = a
+			"uids_bad":
+				tx["uids"] = "1,2,3"
+		t.check(f.save(), "%s：局内档" % kind)
+		if kind.begins_with("def"):
+			t.check(other != null and _swap_in_save(f.save_path, PLATE, other.id), "%s：存档里容器中的板甲改成 %s" % [kind, String(other.id) if other != null else "?"])
+		MetaSave.write(MetaState.from_dict(old_meta, c.items, f.meta_rules), f.meta_path)     # 局外那一步没写到
+		for pass_i in 2:     # 连续两次续局
+			var f2 := Trip._flow(c, true)
+			t.check(f2.continue_run(), "%s 第 %d 次：续局" % [kind, pass_i + 1])
+			var has := f2.meta.map_parcels.has(String(c.chapter.id))
+			var plate_in_box := false
+			for raw in f2.run.parcel_box.items() if f2.run.parcel_box != null else []:
+				plate_in_box = plate_in_box or (raw as ItemInstance).def.id == PLATE
+			if kind == "control":
+				t.check(not has and plate_in_box, "%s 第 %d 次：补完，局外取走，板甲在容器里" % [kind, pass_i + 1])
+				t.eq(_ways(f2), [0, 1], "%s 第 %d 次：只剩容器可取" % [kind, pass_i + 1])
+			else:
+				t.check(has and P06MapParcels.of(f2.meta, c.chapter.id) == parcel, "%s 第 %d 次：局外包原样（板甲还在来源）" % [kind, pass_i + 1])
+				t.eq(_ways(f2), [0, 0], "%s 第 %d 次：暂缓，不能开、不能取" % [kind, pass_i + 1])
+				var disk := MetaSave.read(c.items, f2.meta_path, f2.meta_rules)
+				t.check(disk != null and disk.map_parcels.has(String(c.chapter.id)), "%s 第 %d 次：盘上的包也在" % [kind, pass_i + 1])
+		Support.cleanup(PREFIX)

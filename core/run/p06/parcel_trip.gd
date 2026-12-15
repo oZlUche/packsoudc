@@ -10,7 +10,8 @@ extends RefCounted
 ## - 本局容器（[member RunState.parcel_box]）不算玩家的东西：分次取，取出的才是自己的；离开本局余物清掉，不进下一包。
 ##
 ## 一趟的记录：`{"map", "event", "place": 4A 的落点记录（没有为空）, "opened": bool}`。没有包裹的趟为空、不写键。
-## 开启时另记 `"tx": {"keys": 包里各条的键, "count": 装进容器的总件数}`（核对依据，QA-Recovery-Identity）；
+## 开启时另记 `"tx": {"keys": 包里各条的键, "count": 装进容器的总件数, "uids": 每条装成容器里哪一件（和 keys 同序）}`
+## （核对依据，QA-Recovery-Identity）；
 ## 读档对不上又说不清时记 `"held": true`（这一趟暂缓：不能开、不能取，局外那一包原样）。
 
 const MAP := "map"
@@ -146,6 +147,49 @@ static func keys_of(p: Dictionary) -> Array:
 	return out
 
 
+## 一件东西的「是什么」：种类 + 状态（含堆叠数），不含编号和摆放位置。读回的整数和浮点一视同仁
+static func print_of(inst: ItemInstance) -> String:
+	if inst == null or inst.def == null:
+		return ""
+	return JSON.stringify([String(inst.def.id), MapGraph.normalize(inst.state)], "", true)
+
+
+## 容器里的东西和局外那一包逐条对得上（QA-Recovery-Identity 复测退回）：
+## [param uids] 给了（开启时记的对应关系）→ 第 i 条必须正好是容器里编号 uids[i] 那一件、种类和状态都相同，编号不重；
+## 给了但不是数组也算对不上；没有这一项（更早的局内档）→ 每条各配容器里一件种类和状态相同的、不重复配。
+## 两种都要求容器里没有多出来的东西
+static func box_matches(box: GridInventory, p: Dictionary, items: ItemDatabase, uids: Variant = null) -> bool:
+	var src := P06MapParcels.instances(p, items)
+	if box == null or src.is_empty() or src.size() != (p.get("items", []) as Array).size() or box.item_count() != src.size():
+		return false
+	if uids != null:
+		if not (uids is Array) or (uids as Array).size() != src.size():
+			return false
+		var used := {}
+		for i in src.size():
+			var raw: Variant = (uids as Array)[i]
+			if not (raw is int or raw is float) or float(int(raw)) != float(raw):
+				return false
+			var uid := int(raw)
+			if used.has(uid):
+				return false
+			used[uid] = true
+			var got := box.get_item(uid)
+			if got == null or print_of(got) != print_of(src[i]):
+				return false
+		return true
+	var left := {}
+	for inst in box.items():
+		var k := print_of(inst as ItemInstance)
+		left[k] = int(left.get(k, 0)) + 1
+	for inst in src:
+		var k := print_of(inst)
+		if int(left.get(k, 0)) <= 0:
+			return false
+		left[k] = int(left[k]) - 1
+	return true
+
+
 ## 容器里的总件数（堆叠按件算）
 static func box_count(box: GridInventory) -> int:
 	var n := 0
@@ -248,7 +292,8 @@ static func complete(box: GridInventory, items: Array[ItemInstance]) -> bool:
 
 
 ## 读档时核对开启的两次写盘（先局内、后局外）。只在局内记着已开、局外还留着同一包时动：
-## - 有容器、件数与依据（或旧档没有依据时与那一包的件数）对得上、键对得上 → 补完取走（[constant LOAD_FINISHED]）；
+## - 有容器、键和件数与依据对得上、容器里逐条正好是那一包的东西（[method box_matches]；旧档没有依据时按种类和状态一一配对）
+##   → 补完取走（[constant LOAD_FINISHED]）；
 ## - 只记了已开、没有容器 → 退回开启前（不删局外那一包，[constant LOAD_RESTORED]）；
 ## - 有容器但对不上 → 这一趟暂缓（不能开、不能取，局外那一包原样，[constant LOAD_HELD]）。
 ## 局外那一包已经不在（正常开完）时什么也不动 —— 容器缺了也不从别处补
@@ -270,9 +315,10 @@ static func finish_on_load(run: RunState, meta: MetaState) -> String:
 	var ok := false
 	if tx is Dictionary:
 		ok = keys_of(p) == ((tx as Dictionary).get("keys", []) as Array) and box_count(run.parcel_box) == int((tx as Dictionary).get("count", -1)) \
-			and box_count(run.parcel_box) == P06MapParcels.count_of(p)
+			and box_count(run.parcel_box) == P06MapParcels.count_of(p) \
+			and box_matches(run.parcel_box, p, run.items, (tx as Dictionary).get("uids", null))
 	else:
-		ok = box_count(run.parcel_box) == P06MapParcels.count_of(p)     # 修复前的局内档没有依据：只能比件数
+		ok = box_count(run.parcel_box) == P06MapParcels.count_of(p) and box_matches(run.parcel_box, p, run.items)     # 修复前的局内档没有依据：按种类和状态一一配对
 	if ok and contents_why(p, run.items) == "":
 		P06MapParcels.take(meta, map_id, String(trip[EVENT]))
 		return LOAD_FINISHED
@@ -298,8 +344,8 @@ static func from_save(s: RunState, d: Dictionary, items: ItemDatabase) -> void:
 	trip[OPENED] = trip.get(OPENED, false) == true
 	if trip.has(HELD):
 		trip[HELD] = trip[HELD] == true
-	if trip.get(TX, null) is Dictionary and (trip[TX] as Dictionary).get("count", null) is float:
-		trip[TX]["count"] = int(trip[TX]["count"])
+	if trip.get(TX, null) is Dictionary:
+		trip[TX] = MapGraph.normalize(trip[TX])     # 读回的整数（件数、编号）还原
 	if not (trip.get(PLACE, null) is Dictionary):
 		trip[PLACE] = {}
 	var placed: Dictionary = trip[PLACE]

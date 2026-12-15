@@ -1177,7 +1177,10 @@ func open_parcel() -> String:
 	P06MapParcels.take(meta, map_id, String(trip[P06ParcelTrip.EVENT]))
 	run.parcel_box = box
 	trip[P06ParcelTrip.OPENED] = true
-	trip[P06ParcelTrip.TX] = {"keys": P06ParcelTrip.keys_of(parcel), "count": P06ParcelTrip.box_count(box)}     # 核对依据，和局内档一起写
+	var uids: Array = []
+	for inst in fresh:
+		uids.append(inst.uid)     # 第 i 条装成了容器里哪一件（和 keys 同序）
+	trip[P06ParcelTrip.TX] = {"keys": P06ParcelTrip.keys_of(parcel), "count": P06ParcelTrip.box_count(box), "uids": uids}     # 核对依据，和局内档一起写
 	for inst in box.items():
 		run.record_source(inst, "parcel")
 	var run_ok := save()
