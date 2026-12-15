@@ -12,6 +12,8 @@
 class_name AffixRefresh
 extends RefCounted
 
+## 报价指纹最后一段的前缀：这次读档的标识
+const SID_TAG := "sid:"
 ## 词条数据里的加工锁位（稳定的位序号）
 const LOCK_KEY := "lock"
 ## 换上来的那一条记加工来源（物品原始来源 `src` 不动）
@@ -215,7 +217,7 @@ static func lock_of(inst: ItemInstance) -> int:
 ## {why（空 = 能提交）, op（下一操作号）, uid, def, slot, lock, orig {id, value}, cands [id...], odds {id: 概率}, values {id: 值}, fee {funds, dust}, key（指纹）}
 static func plan(meta: MetaState, uid: int, slot: int, db: ItemDatabase = null, r: Dictionary = ItemAffixes.rules()) -> Dictionary:
 	var out := {"why": "", "op": (meta.process_ops + 1) if meta != null else 1, "uid": uid, "def": "", "slot": slot, "lock": -1,
-		"orig": {}, "cands": [] as Array[StringName], "odds": {}, "values": {}, "fee": {}, "key": ""}
+		"orig": {}, "cands": [] as Array[StringName], "odds": {}, "values": {}, "fee": {}, "key": "", "sid": meta.session_id() if meta != null else ""}
 	var inst: ItemInstance = meta.warehouse.get_item(uid) if meta != null else null
 	if meta != null and not meta.process_pending.is_empty():
 		out["why"] = UiText.t("refresh.pending")
@@ -271,7 +273,25 @@ static func quote_key(p: Dictionary, data: Dictionary) -> String:
 	var odds_: Dictionary = p["odds"]
 	for id in p["cands"]:
 		parts.append("%s:%.6f:%d" % [id, float(odds_.get(id, 0.0)), int((p["values"] as Dictionary).get(id, 0))])
+	parts.append(SID_TAG + String(p.get("sid", "")))     # QA-Process-Session：这次读档的标识，最后一段
 	return "|".join(parts)
+
+
+## 报价指纹里的读档标识（最后一段 sid:…；没有 = 空）。刷新、补槽共用
+static func quote_session(quote: String) -> String:
+	var parts := quote.split("|")
+	var last := parts[parts.size() - 1] if parts.size() > 0 else ""
+	return last.substr(SID_TAG.length()) if last.begins_with(SID_TAG) else ""
+
+
+## 报价是不是这次读档里给的（换档、重读之后旧报价都不是）
+static func same_session(meta: MetaState, quote: String) -> bool:
+	return meta != null and quote_session(quote) == meta.session_id()
+
+
+## 报价带着读档标识、但不是这次读档的（别的存档或读档前拿到的）。不带标识的乱码不算，按「情况变了」处理
+static func foreign(meta: MetaState, quote: String) -> bool:
+	return quote_session(quote) != "" and not same_session(meta, quote)
 
 
 ## 比对用的规范文本：整数值的浮点（读档回来的）当整数，键排序
@@ -299,6 +319,9 @@ static func submit(meta: MetaState, uid: int, slot: int, quote: String, db: Item
 	var p := plan(meta, uid, slot, db, r)
 	if String(p["why"]) != "":
 		return String(p["why"])
+	# QA-Process-Session：别的存档或读档前拿到的报价，扣款前就拒绝
+	if foreign(meta, quote):
+		return UiText.t("process.expired")
 	if quote != String(p["key"]):
 		return UiText.t("refresh.quote_changed")
 	var inst := meta.warehouse.get_item(uid)
@@ -424,7 +447,8 @@ static func _legacy_proven(meta: MetaState, inst: ItemInstance) -> bool:
 			hits += 1
 			if it != inst:
 				return false
-	return hits == 1 and same_uid == 1 and _is_int(pend.get("uid")) and int(pend["uid"]) == inst.uid
+	# 复测退回：棋盘、待领、食堂里也不能有同编号的另一件（跨容器归属不明 → 只许留旧）
+	return hits == 1 and same_uid == 1 and meta.uid_count(inst.uid) == 1 and _is_int(pend.get("uid")) and int(pend["uid"]) == inst.uid
 
 
 ## 报价前四段：{op, uid, def, slot}；不是完整报价返回空
