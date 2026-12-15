@@ -997,17 +997,17 @@ const TEXT := {
 	"ledger.homed": {"zh": "回到包架", "en": "Back on the rack"},
 	"ledger.homed_fmt": {"zh": "%d 只", "en": "%d"},
 	"ledger.lost_pack": {"zh": "遗失行囊", "en": "Lost pack"},     # P06-3
-	"ledger.lost_pack_fmt": {"zh": "%s（下次同一章可找回）", "en": "%s (findable next time in this chapter)"},
-	"ledger.lost_pack_pending": {"zh": "已有一份没找回，这次没留", "en": "One still unclaimed; none kept this time"},
-	"lost_pack.found": {"zh": "你遗失的那件找到了，在地上。还没带出：放进背包、撤离出去才算找回", "en": "Your lost item is here, on the ground. Not safe yet: take it and extract to keep it"},     # P06-4
-	"lost_pack.depart": {"zh": "遗失的%s在这一章，还有 %d 次机会：出发后放在图上某处，放不下不扣次", "en": "Your lost %s is in this chapter, %d tries left: it will be somewhere on the map; no try is used if it can't be placed"},     # P06-4
-	"lost_pack.depart_last": {"zh": "遗失的%s：最后一次机会。本趟仍可取回，离开本章后到期", "en": "Your lost %s: last try. You can still get it back this trip; it expires once you leave this chapter"},
-	"lost_pack.depart_other": {"zh": "遗失的%s在「%s」，从这一章出发不扣次数", "en": "Your lost %s is in \"%s\"; setting out in this chapter uses no try"},
+	"ledger.lost_pack_fmt": {"zh": "%s（可回本章寻找）", "en": "%s (return to this chapter to search for it)"},     # P06-4 玩家提示表（Codex 2026-12-15 裁定）
+	"ledger.lost_pack_pending": {"zh": "仍可寻找之前遗失的物品。这次没有新的线索。", "en": "You can still look for the previous item. No new leads this time."},     # P06-4 玩家提示表（Codex 2026-12-15 裁定）
+	"lost_pack.found": {"zh": "遗失的物品就在地上。先装进背包，再设法带出去。", "en": "Your lost item is on the ground. Pack it, then get it out safely."},     # P06-4 玩家提示表（Codex 2026-12-15 裁定）
+	"lost_pack.depart": {"zh": "%s遗失在本章。还可寻找 %d 次。", "en": "You lost the %s in this chapter. Searches left: %d."},     # P06-4 玩家提示表（Codex 2026-12-15 裁定）
+	"lost_pack.depart_other": {"zh": "%s遗失在「%s」。去别处不影响寻找机会。", "en": "You lost the %s in %s. Exploring elsewhere keeps your chances intact."},     # P06-4 玩家提示表（Codex 2026-12-15 裁定）
 	"lost_pack.hint_region": {"zh": "遗失的%s在图的%s", "en": "Your lost %s is in the %s of the map"},
 	"lost_pack.hint_dir": {"zh": "从这里看在%s", "en": "From here it lies to the %s"},
 	"lost_pack.hint_here": {"zh": "就在附近", "en": "It is close by"},
 	"lost_pack.hint_exact": {"zh": "地图协会已标在图上，附近危险 %d", "en": "The Cartographers marked it on the map; danger nearby %d"},
-	"lost_pack.hint_last": {"zh": "本趟仍可取回，离开本章后到期", "en": "You can still get it back this trip; it expires once you leave this chapter"},
+	"lost_pack.hint_last": {"zh": "这是最后一次机会。离开本章前没拿到，就再也找不回这件了。", "en": "Last chance. Pick it up before you leave this chapter or it will be lost for good."},     # P06-4 玩家提示表（Codex 2026-12-15 裁定）；只在本趟真有线索、已是最后一次、还没拿到时接在线索后
+	"lost_pack.no_sign": {"zh": "这趟没有%s的线索。仍可寻找 %d 次。", "en": "No sign of the %s this trip. Searches left: %d."},     # P06-4 玩家提示表（Codex 2026-12-15 裁定）；同章出发确定没有可寻地点，地图可操作后轻提示一次
 	"lost_pack.hint_sep": {"zh": "；", "en": ". "},
 	"lost_pack.hint_title": {"zh": "遗失行囊的线索", "en": "Where your lost pack is"},
 	"dir.center": {"zh": "中部", "en": "middle"},
@@ -1019,7 +1019,7 @@ const TEXT := {
 	"dir.sw": {"zh": "西南", "en": "south-west"},
 	"dir.w": {"zh": "西边", "en": "west"},
 	"dir.nw": {"zh": "西北", "en": "north-west"},
-	"ledger.lost_pack_invalid": {"zh": "清单对不上，这次没留", "en": "Records didn't match; none kept this time"},
+	"ledger.lost_pack_invalid": {"zh": "物品去向待核实。", "en": "Item status unconfirmed."},     # P06-4 玩家提示表（Codex 2026-12-15 裁定）
 	"alchemy.why_homing": {"zh": "%s 不能分解", "en": "%s can't be dissolved"},     # P06-2 旅人的旧背包
 	"alchemy.auto": {"zh": "一键炼金", "en": "Auto-dissolve"},
 	"alchemy.auto_tip": {"zh": "先选标签圈范围；跳过锁定、收藏、剧情独有、委托要交的和出征携带的", "en": "Pick a tag first; skips locked, favorites, story items, commission hand-ins and your expedition carry"},
