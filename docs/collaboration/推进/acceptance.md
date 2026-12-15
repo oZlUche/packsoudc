@@ -2,6 +2,10 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## 2026-12-15 · P05-3 金档实际配置核心通过
+
+[#1367](https://github.com/oZlUche/packsoudc/pull/1367) 的 `2e144f48b` 通过[独立定向与图形验证](../../reports/testing/2026-12-15-p05-gold-core.md)。请检验线按[执行单](P05-3-gold.md)核对正式配置的覆盖迁移、B10 证据和阻塞结论。Claude 可先梳理刷新候选、付费锁位与读档恢复的现有入口，暂不接入加工写入。待金档放行再启动 P05-4。
+
 ## 2026-12-15 · P05-3 紫档通过开发交接
 
 [主线三配方实测](../../reports/testing/2026-12-14-p05-purple-batch-core.md)与[带出路线](../../reports/testing/2026-12-14-p05-purple-extraction.md)有效。后续目录限制已在[金档准备](../../reports/testing/2026-12-15-p05-gold-prep-core.md)核验，自 88a15598e 至 ae7416a2b 的 core、data、ui 无差异。
