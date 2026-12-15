@@ -1,16 +1,16 @@
-## P07-0 大地免费试摆（Codex docs/collaboration/推进/P07-0-earth.md）：在万神院借一面钢圆盾，摆在 7×7 练习棋盘上，
+## P07-0 大地免费试摆（Codex docs/collaboration/推进/P07-0-earth.md）：在万神院借一面钢圆盾，摆在 7×7 试摆棋盘上，
 ## 看【天地】的大地 / 支柱 / 穹顶怎么分、三张示例牌（磐石、支柱、天光）各给什么。零花费、零奖励，随时撤销、重置、退出。
 ##
 ## 复用 P03 的 [LayoutTrial]（拖放、候选验证、撤销），只把「比较什么」换成大地的分层与示例牌贡献（[method measure]）：
 ## 分层直接用 [method EarthHeaven.roles]，示例牌的数用 [method EarthHeavenPerk.effect_for] / [method EarthHeavenPerk.pillar_stacks]，
 ## 都是正式编译那一套，这里不另写判定。
 ##
-## 隔离：练习跑在一份**草稿局**上（[method scratch]）—— 不开新局、不进存档、没有地图 / 钱包 / 时钟；
+## 隔离：试摆跑在一份**草稿局**上（[method scratch]）—— 不开新局、不进存档、没有地图 / 钱包 / 时钟；
 ## 借来的盾从 [constant UID_BASE] 借编号，建完把计数器拨回去，真实编号、随机数、存档、牌池一样不动。窗口里没有「应用」，关掉整份丢掉。
 class_name EarthTrial
 extends "res://core/run/layout_trial.gd"
 
-## 练习棋盘（坐标从 0 起，左上角）
+## 试摆棋盘（坐标从 0 起，左上角）
 const SIZE := Vector2i(7, 7)
 const SHIELD := &"steel_round_shield"
 ## 示例牌（未升级）

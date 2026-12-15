@@ -66,7 +66,7 @@ const TEXT := {
 	# P07-0 大地免费试摆（万神院）
 	"earth_trial.open": {"zh": "免费试摆", "en": "Free layout trial"},
 	"earth_trial.title": {"zh": "大地 · 免费试摆", "en": "Earth · Free layout trial"},
-	"earth_trial.bench": {"zh": "借来的练习盾 · 零花费、零奖励，关掉就收回", "en": "Borrowed practice shield · Free, no rewards, returned when closed"},
+	"earth_trial.bench": {"zh": "借来的试摆盾 · 零花费、零奖励，关掉就收回", "en": "Borrowed practice shield · Free, no rewards, returned when closed"},
 	"earth_trial.back": {"zh": "返回", "en": "Back"},
 	"earth_trial.reset": {"zh": "重置", "en": "Reset"},
 	"earth_trial.rules": {"zh": "至少一格贴边 = 【大地】；碰到最中间那一圈 = 【穹顶】；其余夹在中间 = 【支柱】", "en": "Any cell on the edge = [Earth]; touching the innermost ring = [Dome]; anything in between = [Pillar]"},
@@ -84,7 +84,7 @@ const TEXT := {
 	"earth_trial.missing": {"zh": "没带【%s】：%s认得出，但没有它的效果", "en": "[%s] not carried: %s still shows, without its effect"},
 	"earth_trial.block": {"zh": "%s自身的【格挡】%d 不随摆法变化", "en": "%s's own [Block] %d doesn't change with placement"},
 	"earth_trial.examples": {"zh": "示例格（坐标从 0 起，左上角）：大地 %s · 支柱 %s · 穹顶 %s。没有唯一正确格，换一侧也行", "en": "Example cells (from 0, top-left): Earth %s · Pillar %s · Dome %s. There's no single right cell; the other side works too"},
-	"earth_trial.note": {"zh": "只是练习：不花钱、不给奖励，不改你的背包、存档和牌", "en": "Practice only: costs nothing, gives nothing, and doesn't touch your pack, save or cards"},
+	"earth_trial.note": {"zh": "只是试摆：不花钱、不给奖励，不改你的背包、存档和牌", "en": "Practice only: costs nothing, gives nothing, and doesn't touch your pack, save or cards"},
 	"trial.demo_copy": {"zh": "演示副本", "en": "Demo copy"},
 	"trial.demo_refuse": {"zh": "演示布局不会放进你的背包", "en": "Demo layouts are never applied to your pack"},
 	"trial.demo_source": {"zh": "%s和%s可在废墟的普通搜索中找到。", "en": "The %s and the %s can be found by searching in the ruins."},

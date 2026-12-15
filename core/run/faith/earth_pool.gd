@@ -1,5 +1,5 @@
 ## P07-0 大地牌池基线（只读诊断，不改牌池）：按 [method LevelModule.eligible] 的判定顺序，给大地之神每张牌写「能不能出、为什么不能」，
-## 并分进哪个候选（普通选牌 / 质变位）。[method why_not] 为空 ⇔ [method LevelModule.eligible] 为真（测试逐张对照，判定改了这里跟不上会红）。
+## 并分进哪个候选（普通选牌 / 质变位）。[method why_not] 为空 <=> [method LevelModule.eligible] 为真（测试逐张对照，判定改了这里跟不上会红）。
 ## 试摆期间出征前 BAN 可写范围为空（[constant BAN_SCOPE]）：不占单局禁用、重选次数
 class_name EarthPool
 extends RefCounted

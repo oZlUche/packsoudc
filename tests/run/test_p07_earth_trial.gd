@@ -31,7 +31,7 @@ static func run_layouts(t: TestCase) -> void:
 		return
 	var et := EarthTrial.new(items)
 	var uid := et.shield_uid()
-	t.eq([et.board.size, et.board.get_item(uid).origin, et.board.get_item(uid).def.id], [Vector2i(7, 7), Vector2i(0, 1), &"steel_round_shield"], "7×7 练习棋盘，钢圆盾贴左边 (0,1)")
+	t.eq([et.board.size, et.board.get_item(uid).origin, et.board.get_item(uid).def.id], [Vector2i(7, 7), Vector2i(0, 1), &"steel_round_shield"], "7×7 试摆棋盘，钢圆盾贴左边 (0,1)")
 	t.eq(_role(et), EarthHeaven.GROUND, "(0,1) 贴边：大地")
 	t.eq(_gains(et), [32, 0, 5, 0], "磐石 4 格 × 8 = 32 护甲；没有支柱、穹顶")
 	t.check(et.move(uid, Vector2i(1, 1), 0), "移到 (1,1)")
