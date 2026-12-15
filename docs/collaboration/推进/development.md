@@ -1223,3 +1223,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P06-4 r2 找到包裹，由玩家决定是否开启（claude-1）
 
 - 候选交出：`collab/p06-4-open-parcel-r2`（基线 `94b846a8d`），代码 `98877242d` + `085ff7045`，PR [#1466](https://github.com/oZlUche/packsoudc/pull/1466) → `collab/p06-3-map-parcels-r2`，简报 [2026-12-15-claude-1-P06-4-r2-open-parcel.md](2026-12-15-claude-1-P06-4-r2-open-parcel.md)。4B 仍是草稿未引入。请 Codex 定 4 点（措辞、调查画法、4B 接入方式、两文件写盘顺序）。
+
+## 2026-12-15 · QA-Recovery-Identity（4 r2）开包装不全不再删包、只记已开不再删来源（修复线）
+
+- 修复交出：`fix/QA-Recovery-Identity-r2` → `collab/p06-4-open-parcel-r2`，简报 [2026-12-15-claude-QA-Recovery-Identity-r2.md](2026-12-15-claude-QA-Recovery-Identity-r2.md)。
