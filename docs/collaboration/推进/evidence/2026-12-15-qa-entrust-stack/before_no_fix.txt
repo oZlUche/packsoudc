@@ -1,0 +1,23 @@
+# main 523f707e8 不带修复，跑 tests/ui/test_qa_entrust_stack.gd
+只跑含「test_qa_entrust_stack」的套件：1 个
+失败  7 / 25 项断言未通过，另有 0 项未覆盖
+  ✗ 交出去的和没交的互不当合的搭档（拿起时不标）
+  ✗ 5 → 3：交出去的还是格子里那 5 颗
+      期望: { "home": "safe", "n": 5, "sealed": true }
+      实际: { "home": "", "n": 5, "sealed": true }
+  ✗ 5 → 3：没交的还是 3 颗、没交
+      期望: { "home": "safe", "n": 3, "sealed": false }
+      实际: { "home": "safe", "n": 8, "sealed": false }
+  ✗ 3 → 5：交出去的还是 5 颗
+      期望: { "home": "safe", "n": 5, "sealed": true }
+      实际: { "home": "", "n": 5, "sealed": true }
+  ✗ 3 → 5：没交的没被锁
+      期望: { "home": "safe", "n": 3, "sealed": false }
+      实际: { "home": "safe", "n": 8, "sealed": false }
+  ✗ 地上的 2 颗不当交出去那摞的搭档
+  ✗ 没交的 2 叠到没交的 3 上 = 5 颗
+      期望: { "home": "safe", "n": 5, "sealed": false }
+      实际: { "home": "safe", "n": 10, "sealed": false }
+
+# 65d63a944（检验线复现的版本）不带修复
+失败  7 / 25 项断言未通过，另有 0 项未覆盖
