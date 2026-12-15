@@ -286,6 +286,11 @@ static func same_session(meta: MetaState, quote: String) -> bool:
 	return meta != null and quote_session(quote) == meta.session_id()
 
 
+## 报价带着读档标识、但不是这次读档的（别的存档或读档前拿到的）。不带标识的乱码不算，按「情况变了」处理
+static func foreign(meta: MetaState, quote: String) -> bool:
+	return quote_session(quote) != "" and not same_session(meta, quote)
+
+
 ## 比对用的规范文本：整数值的浮点（读档回来的）当整数，键排序
 static func canon(v: Variant) -> String:
 	return JSON.stringify(ints(v), "", true)
@@ -312,7 +317,7 @@ static func submit(meta: MetaState, uid: int, slot: int, quote: String, db: Item
 	if String(p["why"]) != "":
 		return String(p["why"])
 	# QA-Process-Session：别的存档或读档前拿到的报价，扣款前就拒绝
-	if not same_session(meta, quote):
+	if foreign(meta, quote):
 		return UiText.t("process.expired")
 	if quote != String(p["key"]):
 		return UiText.t("refresh.quote_changed")
