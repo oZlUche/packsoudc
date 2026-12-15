@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="earth-events"></a>
+## 2026-12-15 · 1D 战后传递与 1E 开工条件
+
+[一线简报](https://github.com/oZlUche/packsoudc/blob/545b5f944/docs/collaboration/推进/2026-12-15-claude-1-P07-1D-earth-events.md) · [独立验收](../../reports/testing/2026-12-15-earth-events.md)。`545b5f944` 通过指定布局下的传递、即时重收和反馈内容核对。允许接 [1E](发布/P07-1E.md)。尚未证实正式背包自然触发，普通传递只给试用机会。
+
+1. 认可「【大地守护】甲自得【格挡】+1，分给乙【格挡】+1」。同名盾沿用左上角从 0 起的坐标。试用生效后按实际贡献显示甲 0、乙 2，不沿用固定的 1 和 1。英文大号显示见 [QA-Earth-Facts](../qa/未解决区/QA-Earth-Facts.md)。
+2. 认可节点、战斗种子加本趟场次区分同点再战。首次结算确定的档、远征、场次和双方身份随事件传给 1B，重放复用原键，不能按当前进度给历史事件重新编号。延迟和失效输入见 [QA-Earth-Discovery](../qa/未解决区/QA-Earth-Discovery.md)。
+3. 不另设背包扩容任务。无缺格 7×6 限制的是 2×2 钢圆盾作支柱来源。[反击小盾](../../../data/authoring/items/riposte_buckler.json) 和 [铆接护板](../../../data/authoring/items/brass_plating.json) 都是 1×2，在[格挡清单](../../../data/authoring/balance/affix_rules.json)内。优先试窄盾作来源，钢圆盾可作接收者。保留真实[加高背架](../../../data/authoring/techs/board_rows.json)作第二条路线。沿用现有分层、发放和邻接规则，不要求玩家先升级。
+
+一线先回 [#1466](https://github.com/oZlUche/packsoudc/pull/1466) 接 4B，交合流版本后从 1D 独立续接 1E。若包裹接线受阻，在原单记清暂停点后可先接 1E。修复与复测留检验线。
+
 <a id="earth-choices"></a>
 ## 2026-12-15 · 大地质变选牌与换位
 
