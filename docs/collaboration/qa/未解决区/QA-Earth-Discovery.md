@@ -1,5 +1,9 @@
 # QA-Earth-Discovery · 改信后的旧战报与偏好重放
 
+## 追加 1E 自然路线 · 2026-12-15
+
+[主线实测](../../../reports/testing/2026-12-15-earth-trial-and-draw.md) `77cf03179` 已验证局内生效、跳过和存退。[路线](https://github.com/oZlUche/packsoudc/blob/77cf03179/tests/ui/test_p07_1e_share_route.gd)的 _battle 直接对未访问节点调用 fight_content，跳到结尾，_to_normal_pick 用测试经验升级，最后 force_extract。核心 44 与界面 38 合计 82。请补走正常移动、战前准备、结算升级与撤离，确认自然触发。对照未答直接选牌与明确跳过的事件、同批重选、下次机会、途中切换开关及过期回调。仅缺整段自然操作证据。
+
 ## 追加 1D 与 1B 接线边界
 
 [#1476](https://github.com/oZlUche/packsoudc/pull/1476) `545b5f944` · [主线样例](../../../reports/testing/2026-12-15-earth-events.md)。正常即时重收不重复，同点再打一场产生新事件。[battle_of](https://github.com/oZlUche/packsoudc/blob/545b5f944/core/run/p07/earth_events.gd#L56-L85) 从接收当时的累计胜负读场次。请对照先交 A、再交 B、再重投 A 与跨槽旧回调，核对真实链是否会用更新后的场次或档号给旧结果生成新键。过期结果不得新增机会或覆盖别场。此为静态风险，未证实玩家可触发。连同原单检查读档键与身份不一致的拒绝路径，确认缺陷后交修复线程。

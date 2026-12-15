@@ -1,5 +1,9 @@
 # QA-Earth-Facts · 双盾战后提示与时间轴
 
+## 1E 候选图证 · 2026-12-15
+
+[主线实测](../../../reports/testing/2026-12-15-earth-trial-and-draw.md) `77cf03179` 未含 #1499。[中号中文及大号英文图证](https://github.com/oZlUche/packsoudc/tree/77cf03179/docs/reports/testing/evidence/2026-12-15-p07-1e-earth-trial)中 1_offer 上方仍有出生点提示，右下隐约可见另一组试用和跳过。请对照自然选出生点、完成提示后的真实选牌，确认只有顶层可点，区分截图工具残留与游戏遮挡。2_facts 首次两行挤压时间轴，仍按下节核对合流版。
+
 ## 1E 合流时补核 · 2026-12-15
 
 修复线已交 [#1499](https://github.com/oZlUche/packsoudc/pull/1499) `997c51b0c`，独立复测由检验线记录。以下为跨分支静态核对，尚无合流运行结果。
