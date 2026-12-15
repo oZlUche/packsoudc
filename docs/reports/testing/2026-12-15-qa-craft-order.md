@@ -1,6 +1,6 @@
 # 制作撤回后的选料、重试与批量出售
 
-[QA-Craft-Order](../../collaboration/qa/未解决区/QA-Craft-Order.md) 已复现。main `3bc436113` 下发刷新时开发头仍为金档 `cdba50f43`。本次仅查已实现的制作和交易，不验收刷新。沿用[金档回归](2026-12-15-qa-gold-live.md)和[关档复测](2026-12-15-qa-gold-off.md)。
+[QA-Craft-Order](../../collaboration/qa/已复测/QA-Craft-Order.md) 已复现。main `3bc436113` 下发刷新时开发头仍为金档 `cdba50f43`。本次仅查已实现的制作和交易，不验收刷新。沿用[金档回归](2026-12-15-qa-gold-live.md)和[关档复测](2026-12-15-qa-gold-off.md)。
 
 ## 复现与边界
 
