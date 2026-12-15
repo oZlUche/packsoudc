@@ -1,10 +1,11 @@
 extends Control
 
-# Compare the same painted facets, beam and timing at four response settings.
+# Keep the painted ruby and neighbors fixed while comparing sweep timing.
 const FONT := preload("res://assets/fonts/serif_regular.otf")
 const Art := preload("res://tools/field_kit/art.gd")
 const SWEEP := preload("res://tools/field_kit/ruby_sweep.gdshader")
-const LABELS := ["A    逐面点亮", "B    向心单跳", "C    强弱双跳", "D    收缩回弹"]
+const LABELS := ["A    宽光单扫", "C    往返双扫", "D    同向双扫"]
+const MODES := [1,3,4]
 const SLOTS := {
 	"gold_bar": Vector2i(0,0), "dried_fruit": Vector2i(2,0), "meat_stew": Vector2i(3,0),
 	"ale": Vector2i(0,1), "blood_ruby": Vector2i(2,1), "imperial_seal": Vector2i(3,1),
@@ -48,7 +49,7 @@ func _ready() -> void:
 			var mat := ShaderMaterial.new()
 			mat.shader = SWEEP
 			sprite.material = mat
-			mat.set_shader_parameter("sweep_mode",i+1)
+			mat.set_shader_parameter("sweep_mode",MODES[i])
 			sprite.position = Vector2(_column(i),356 if native_px == 160 else 736)
 			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 			if native_px == 160:
@@ -65,7 +66,7 @@ func _ready() -> void:
 		_capture(args[-1],"--record" in args)
 
 func _column(i: int) -> int:
-	return 212+i*392
+	return 360+i*440
 
 func _time(t: float) -> void:
 	clock = fposmod(t,PERIOD)
@@ -118,7 +119,7 @@ func _draw() -> void:
 	_label(state+"     ·     空格 暂停或继续     ·     S 变速     ·     V 切换格宽     ·     左右键逐帧",800,935,20,"c5ac8b")
 
 func _capture(dir: String, record: bool) -> void:
-	var samples := [0.0,0.57,0.76,0.86,0.99,1.12,1.28,1.65,0.99]
+	var samples := [0.0,0.62,0.70,0.78,0.90,1.02,1.10,1.65,1.18,0.70]
 	var frames := dir.path_join("frames")
 	if record:
 		DirAccess.make_dir_recursive_absolute(frames)

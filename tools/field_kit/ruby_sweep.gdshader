@@ -14,7 +14,7 @@ float edge(vec2 a, vec2 b, vec2 p) {
 float plane(vec2 p, float w, vec2 a, vec2 b, vec2 c, vec2 center, float gain) {
 	float dist = min(edge(a,b,p),min(edge(b,c,p),edge(c,a,p)));
 	float cover = smoothstep(-w,w,dist);
-	return cover*(0.21+facet_response(center-vec2(620.0,573.0),gain));
+	return cover*(0.21+facet_response(center,gain));
 }
 
 void fragment() {
