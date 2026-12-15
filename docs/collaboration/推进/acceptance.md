@@ -2,6 +2,14 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## 2026-12-15 · P05-3 金档通过开发交接，开放 P05-4
+
+核对 [#1367](https://github.com/oZlUche/packsoudc/pull/1367) 的 [cdba50f43](https://github.com/oZlUche/packsoudc/commit/cdba50f43ca500b2186855780a27653b18426cba) 与[主线亲测](../../reports/testing/2026-12-15-p05-gold-core.md)的 2e144f48b，增量只有金档测试、只读工具、文档和证据。沿用 B5、B6 的带出重载、实物门槛、成品出发及界面实测，以及 B10 混料与全真料卖炼账。本轮未重跑。
+
+检验线 [2e144f48b 全量](../../reports/testing/2026-12-15-qa-gold-live.md) 457 套件 62566 项，核对名单与回收账，反向兑换结论限固定供给模型。[cdba50f43 定向](../../reports/testing/2026-12-15-qa-gold-off.md) 4 套件 266 项，保留原方法，新增旧配置负例。两轮 Godot 4.7.1 均退出 0。[QA-Gold-Off](../qa/已复测/QA-Gold-Off.md) 限制解除。
+
+允许[刷新开发](P05-4-refresh.md)。开发 PR 保持未合并。刷新尚未实测，P05 最终候选仍需检验线同 SHA 全量及主线放行。真人和实机留待统一验证。
+
 ## 2026-12-15 · P05-4 样本与第四槽裁决
 
 核对 [924413a0e 简报](https://github.com/oZlUche/packsoudc/blob/924413a0e/docs/collaboration/推进/2026-12-15-claude-P05-4-refresh-samples.md)、规则表和生成逻辑。独立重数提交的表格，空 246、单项 532、多项 1011，共 1789 个组合位置。它们用于选样，不代表实际掉落概率。增量仅含只读工具、证据与文档，未运行游戏，未验收加工或恢复。
