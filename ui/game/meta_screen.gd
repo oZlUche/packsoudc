@@ -311,8 +311,8 @@ func open(payload: Dictionary) -> void:
 	_wh_tools = WarehouseTools.new()     # 264 §六：筛选牌那一列；268：下面【快速出售】
 	_wh.add_rack_tools(_wh_tools)
 	_wh_tools.setup(flow, _shelf)
-	_old_pack = OldPackClaim.new()     # P06-2A：包架免费领旅人的旧背包
-	_wh.add_rack_tools(_old_pack)
+	_old_pack = OldPackClaim.new()     # P06-2A：包架免费领旅人的旧背包（挂在筛选牌那一组最下面；试验开关关着不露，268 的中列不变）
+	_wh_tools.add_child(_old_pack)
 	_old_pack.setup(flow)
 	_old_pack.claim_asked.connect(show_old_pack)
 	_sell_strip = SellStrip.new()     # 268 补充二：出售条，挂在【快速出售】下面，模式里才露
@@ -557,11 +557,11 @@ func show_old_pack() -> void:
 	if _old_pack_page != null or flow.old_pack_why() != "":
 		return
 	var def := flow.items.get_def(P06BagAccess.OLD_PACK)
-	var page := _shade(0.72, true)
-	page.name = "OldPackConfirm"
-	page.z_index = 10
+	var sheet := _shade(0.72, true)
+	sheet.name = "OldPackConfirm"
+	sheet.z_index = 10
 	var panel := _modal_panel(Names.of(def), 28)
-	page.get_child(0).add_child(panel)
+	sheet.get_child(0).add_child(panel)
 	var col := _vbox(16)
 	panel.content.add_child(col)
 	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, OLD_PACK_PAD.x, OLD_PACK_PAD.y, OLD_PACK_PAD.x, OLD_PACK_PAD.y)
@@ -577,7 +577,7 @@ func show_old_pack() -> void:
 	var no := ScrollKey.make(UiText.t("old_pack.no"), close_old_pack)
 	no.name = "OldPackNo"
 	keys.add_child(no)
-	_old_pack_page = page
+	_old_pack_page = sheet
 
 
 func old_pack_open() -> bool:

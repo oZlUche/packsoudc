@@ -2,7 +2,7 @@
 ## 远征中压灰写原因），开局屏棋盘下的牺牲匣预告（空匣、装入、移空、双匣标 1、没有匣不露）。中英都看
 extends RefCounted
 
-const Warehouse := preload("res://tests/ui/test_base_warehouse_178.gd")
+const W178 := preload("res://tests/ui/test_base_warehouse_178.gd")
 const CS := preload("res://tests/run/test_character_setup.gd")
 const Support := preload("res://tests/run/flow_support.gd")
 const BOX := &"sacrifice_box"
@@ -10,9 +10,9 @@ const OLD := &"travelers_old_pack"
 
 
 static func _meta_screen(root: Window, p06: bool) -> Array:
-	var f := Warehouse._flow()
+	var f := W178._flow()
 	f.settings.p06_entrust = p06
-	var screen = Warehouse._screen(f, root)
+	var screen = W178._screen(f, root)
 	screen.show_tab("warehouse")
 	return [f, screen]
 
@@ -26,7 +26,7 @@ static func frame_rack_claim(t: TestCase, root: Window) -> void:
 		var off_claim: OldPackClaim = off[1].old_pack_claim()
 		t.check(off_claim != null and not off_claim.visible, "%s：试验开关关着，键不露" % lang)
 		off[1].queue_free()
-		Warehouse._cleanup()
+		W178._cleanup()
 		var got: Array = _meta_screen(root, true)
 		var f: GameFlow = got[0]
 		var screen = got[1]
@@ -48,7 +48,7 @@ static func frame_rack_claim(t: TestCase, root: Window) -> void:
 		t.check(not claim.visible, "%s：领过，键收起" % lang)
 		t.check(screen._wh.rack_view() != null and f.meta.rack.kinds().has(OLD), "%s：包架列表里有它" % lang)
 		screen.queue_free()
-		Warehouse._cleanup()
+		W178._cleanup()
 		var busy: Array = _meta_screen(root, true)
 		var fb: GameFlow = busy[0]
 		fb.meta.departed_run = "run_busy"
@@ -59,7 +59,7 @@ static func frame_rack_claim(t: TestCase, root: Window) -> void:
 		busy[1].show_old_pack()
 		t.check(not busy[1].old_pack_open(), "%s：压灰时确认页也开不了" % lang)
 		busy[1].queue_free()
-		Warehouse._cleanup()
+		W178._cleanup()
 	UiText.lang = keep
 
 

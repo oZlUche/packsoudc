@@ -33,7 +33,7 @@
 | `-- test_p06_bag_access`（含界面） | 169 通过 |
 | `-- test_p06` / `test_p04` / `test_p00` / `test_material_nodes_267` / `test_fusion_reform_c` / `test_node_events` | 377 / 2196 / 229 / 63 / 21 / 253，全部通过 |
 | `tools/p06/bag_seeds.gd -- 1 60` | 开来源 1919 次普通搜索：信使背囊 4、牺牲匣 3，旧两包 7/8，资源点 0。见 [bag_seeds_after.txt](evidence/2026-12-15-qa-bag-access/bag_seeds_after.txt) |
-| `tools/warnings.sh` | 我的改动 0 条。2A 分支原有 2 条：`tests/ui/test_p06_bag_access_ui.gd:5` SHADOWED_GLOBAL_IDENTIFIER（Warehouse）、`ui/game/meta_screen.gd:560` SHADOWED_VARIABLE（page）。不在本单范围，转检验区 |
+| `tools/warnings.sh` | 我的改动 0 条。`b6ab4af23` 上原有的 2 条（Warehouse、page）已由一线在 `876508d0f` 修掉；合入分支头 `7e2ac7df1` 后只剩 bake.gd 旧 3 条 |
 
 ## 待核与交接
 
