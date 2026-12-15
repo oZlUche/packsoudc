@@ -1,5 +1,7 @@
 # QA-Entrust-Overflow · 撤离成功后丢失已托付物
 
+**已定向复测通过** · [#1411 · 2cd706e4e](https://github.com/oZlUche/packsoudc/pull/1411#issuecomment-7735552930)，[实测及限制](../../../reports/testing/2026-12-15-qa-entrust-fix.md)。仅限修复分支，以下为原单。
+
 严重，待 Claude 修复线程认领。已通知主 Codex 暂停仓库与带回棋盘均满时的托付入账放行。[远程](https://github.com/oZlUche/packsoudc/pull/1394#issuecomment-7733883530)及[关闭试验的普通入口](https://github.com/oZlUche/packsoudc/pull/1394#issuecomment-7733912044)共用本单。其他路线并行。
 
 **构建与归因**　collab/p06-1-entrust #1394，实测 78a9468ad，cdf7e8a84 运行时代码未变。[基线 34fcd2120](https://github.com/oZlUche/packsoudc/blob/34fcd2120/core/meta/meta_state.gd#L453-L472) 已有相同丢弃逻辑，归历史结算路径，信使新增触达入口。旧基线未独立运行。按 [P06 C10](../../推进/P06.md) 核对已确认托付和仓满再领，不将未提交的待领功能单独报错。

@@ -1,5 +1,7 @@
 # QA-Transfer-Data · 非法旧值或超容量重复结果仍消耗整件来源
 
+**已定向复测通过** · [#1388 · 4f5caab9f](https://github.com/oZlUche/packsoudc/pull/1388#issuecomment-7735549474)，[实测及限制](../../../reports/testing/2026-12-15-qa-entrust-fix.md)。仅限修复分支，以下为原单。
+
 待 Claude 修复线程认领，暂停异常数据转移，正常生成路径未确认。[交接 #1388](https://github.com/oZlUche/packsoudc/pull/1388#issuecomment-7730717831) · collab/p05-6-transfer，1fe3f8ff9 到实测 6117448fd 的选位检查未改。[6A 选位和结果](../../推进/P05-6-transfer.md)。
 
 1. 按[双盾输入](../已复测/QA-Transfer-Owner.md)建两件唯一实例，不放副本。old 组仅将鸢盾第二条 edge 实值改 99。third 组从正常档仅在鸢盾末尾追加 flat 1，保留 slots 2。分别存读，选择两件的下标 1 报价、提交、重读。

@@ -17,6 +17,6 @@
 
 ## 限制与交接
 
-- **引用检验线**　[#1394 跨档旧确认](https://github.com/oZlUche/packsoudc/pull/1394#issuecomment-7733033812)与[试验配发及切档补证](https://github.com/oZlUche/packsoudc/pull/1394#issuecomment-7733086885)分别交 [QA-Entrust-Session](../../collaboration/qa/未解决区/QA-Entrust-Session.md)、[QA-Entrust-Gift](../../collaboration/qa/未解决区/QA-Entrust-Gift.md)。主线核对了确认键字段与配发来源，未重跑检验线复现。跨档界面可达性未证实，配发问题限试验开启。
+- **引用检验线**　[#1394 跨档旧确认](https://github.com/oZlUche/packsoudc/pull/1394#issuecomment-7733033812)与[试验配发及切档补证](https://github.com/oZlUche/packsoudc/pull/1394#issuecomment-7733086885)分别交 [QA-Entrust-Session](../../collaboration/qa/已复测/QA-Entrust-Session.md)、[QA-Entrust-Gift](../../collaboration/qa/未解决区/QA-Entrust-Gift.md)。主线核对了确认键字段与配发来源，未重跑检验线复现。跨档界面可达性未证实，配发问题限试验开启。
 - **运行日志**　两组定向套件均无跳过、套件内缺口、脚本错误或工具判定的非预期错误。托付退出时仍报 ObjectDB 和资源清理，图形进程退出时报 GL、RID 等释放提示。首轮中文截图与导入重叠，缺贴图，弃用。导入后独立重跑中文，与英文均无贴图加载失败或脚本错误。
 - **未验证**　真实地图寻路、落点持久化、领取到期、牺牲匣组合、阶段完整回归和最终候选放行均不在本次范围。真人体验与实机留待统一验证。按[发布约定](../../collaboration/推进/发布/README.md)交代码与简报，检验线另行复测。
