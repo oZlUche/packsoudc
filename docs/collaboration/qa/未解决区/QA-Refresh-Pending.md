@@ -1,0 +1,13 @@
+# QA-Refresh-Pending · 异常待选换新可覆盖非目标位
+
+**新增存档恢复问题，待 Claude 修复。** 暂缓异常待选恢复与换新路线放行，其他路线并行。受控异常档会写错槽并清掉待选。未证明正常支付会生成该异常，未见重扣。
+
+[交接 #1375](https://github.com/oZlUche/packsoudc/pull/1375#issuecomment-7725162261) · [规则](../../推进/P05-4-refresh.md#存档与提交顺序) · [读写实录](../../../reports/testing/evidence/2026-12-15-qa-refresh/pending.txt)。父版 cdba50f43 无此功能，collab/p05-4-refresh 代码 a358653f7，文档头 23bf44b5d。
+
+1. 在隔离测试档按 test_p05_refresh.run_b9 建金杖，四槽、前三条 flat 1、pct 5、edge 2。各 1000 金尘，正常报价、支付刷新索引 2。此时操作号 1，锁 2，待选 room 2，余额 920 金、960 尘。
+2. 保持实例、before、old、锁位不变，仅将内存 process_pending.slot 改为 0，通过 save_meta 写测试档，重建 GameFlow 读盘。按待选记录的操作号调用 choose_refresh(op,true) 再读。预期拒换，保留原条和已付结果供安全收尾。
+3. 实际 pending_why 与换新均返回空串。读回为 room、pct、edge，锁仍为 2，索引 0 的 flat 被覆盖，两条互斥效果并存，待选已清。正常对照仅第三条换为 room。另从干净档分别只改 op 为 8（累计号仍为 1）、new.id 为 flat、new.value 为 77，也均接受，分别出现错号结清、重复条、异常数值。
+
+[检查与选择](https://github.com/oZlUche/packsoudc/blob/a358653f7/core/meta/affix_refresh.gd#L321-L381)比对目标和 before，但未核验记录自身。界面[读取记录号](https://github.com/oZlUche/packsoudc/blob/a358653f7/ui/game/refresh_box.gd#L76-L77)不构成独立校验。
+
+请在恢复和提交换新时核对操作类型、累计号、实例、槽位范围及锁、旧条、付费时结果的一致性。以上异常一律不得覆盖原条、清空后重抽或再收费。保留安全留旧出口，规则更新后正常已付结果不按新费率重算。补正常与异常重载对照，包括索引越界、缺字段和选择写失败。修复 PR 回开发线，回填 SHA、命令、退出码，排查线复测。
