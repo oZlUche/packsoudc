@@ -23,6 +23,8 @@ var quote := ""
 var _body: VBoxContainer = null
 ## 选位后的确认区（费用、提示、付款键）
 var _area: VBoxContainer = null
+## 确认区还要跟着布局滚进可视区（换页 / 收起时清掉）
+var _want_reveal := false
 ## 测试和界面按键查找用
 var _buttons: Dictionary = {}
 
@@ -38,6 +40,7 @@ static func make(p_flow: GameFlow, p_font: Font) -> RefreshBox:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	b.add_child(scroll)
+	scroll.get_v_scroll_bar().changed.connect(b._on_range_changed)
 	b._body = UiTheme.vbox(6)
 	b._body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(b._body)
@@ -95,6 +98,7 @@ func rebuild() -> void:
 	UiTheme.clear_children(_body)
 	_buttons.clear()
 	_area = null
+	_want_reveal = false
 	var meta := flow.meta
 	if not meta.process_pending.is_empty():
 		_show_pending()
@@ -189,10 +193,28 @@ func _item_view(inst: ItemInstance, right: VBoxContainer) -> void:
 	tail.custom_minimum_size = Vector2(0, 6)
 	_body.add_child(tail)
 	_area = area
+	_want_reveal = true
 	reveal.call_deferred()
+	_reveal_later()
 
 
-## 把确认区（提示 + 付款键）滚进可视区；选位后自动调一次（大字号下纸放不下时，提示不会落在视口外）
+## 布局排完再滚：等两帧再滚一次；此外滚动条范围（内容高度 / 视口高度）每变一次就再滚一次，直到换页（QA-Refresh-Warn 复测：
+## 只在 call_deferred 里滚时容器还没排完，滚动范围是旧的，滚了等于没滚）
+func _reveal_later() -> void:
+	for _i in 2:
+		if not is_inside_tree():
+			return
+		await get_tree().process_frame
+	if _want_reveal:
+		reveal()
+
+
+func _on_range_changed() -> void:
+	if _want_reveal:
+		reveal()
+
+
+## 把确认区（提示 + 付款键）滚进可视区；选位后自动调（大字号下纸放不下时，提示不会落在视口外）
 func reveal() -> void:
 	if _area == null or not is_instance_valid(_area) or not _area.is_inside_tree():
 		return

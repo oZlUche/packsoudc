@@ -307,7 +307,7 @@ static func submit(meta: MetaState, uid: int, slot: int, quote: String, db: Item
 	meta.dust -= int(f["dust"])
 	data[LOCK_KEY] = slot
 	meta.process_ops = op
-	inst.state[HOLD_KEY] = op
+	inst.state[HOLD_KEY] = {"op": op, "key": quote}     # 付费凭据绑在这件上（QA-Refresh-Pending：同快照的两件靠它区分）
 	var old: Dictionary = (data["rolls"] as Array)[slot]
 	meta.process_pending = {"op": op, "kind": KIND, "uid": uid, "def": String(inst.def.id), "slot": slot,
 		"before": ints(data.duplicate(true)), "old": ints(old.duplicate(true)),
@@ -337,6 +337,8 @@ static func pending_why(meta: MetaState, db: ItemDatabase = null) -> String:
 		return UiText.t("refresh.pending_lost")
 	if canon(ItemAffixes.of(inst)) != canon(meta.process_pending.get("before", {})):
 		return UiText.t("refresh.pending_lost")
+	if not hold_matches(inst, meta.process_pending):
+		return UiText.t("refresh.pending_bad")
 	if not pending_consistent(meta, inst, db):
 		return UiText.t("refresh.pending_bad")
 	return ""
@@ -370,6 +372,24 @@ static func pending_consistent(meta: MetaState, inst: ItemInstance, db: ItemData
 	return _is_int((neu as Dictionary).get("value")) and int((neu as Dictionary)["value"]) == ItemAffixes.value_of(StringName(new_id), inst.def, r, stat)
 
 
+## 这件身上的付费凭据（操作号 + 完整报价）和待选记录完全一致
+static func hold_matches(inst: ItemInstance, pend: Dictionary) -> bool:
+	if inst == null or not (inst.state.get(HOLD_KEY) is Dictionary):
+		return false
+	var h: Dictionary = inst.state[HOLD_KEY]
+	return _is_int(h.get("op")) and _is_int(pend.get("op")) and int(h["op"]) == int(pend["op"]) \
+		and h.get("key") is String and String(h["key"]) != "" and String(h["key"]) == String(pend.get("key", ""))
+
+
+## 凭据属于这笔待选（按操作号认，不管指向哪件）
+static func _hold_of(inst: ItemInstance, op: int) -> bool:
+	if inst == null or not inst.state.has(HOLD_KEY):
+		return false
+	var h: Variant = inst.state[HOLD_KEY]
+	var v: Variant = (h as Dictionary).get("op") if h is Dictionary else h
+	return _is_int(v) and int(v) == op
+
+
 ## 整数（读档回来的整数是浮点）
 static func _is_int(v: Variant) -> bool:
 	return v is int or (v is float and float(v) == floorf(float(v)))
@@ -389,10 +409,15 @@ static func choose(meta: MetaState, op: int, take_new: bool, db: ItemDatabase = 
 	if why != "" and (take_new or not keep_only):
 		return why
 	var inst := pending_target(meta)
+	if inst != null and take_new and why == "":
+		var data := ItemAffixes.of(inst)
+		(data["rolls"] as Array)[int(pend["slot"])] = (pend["new"] as Dictionary).duplicate(true)
+	# 摘掉这一笔在所有件上的保护（冲突时凭据可能在别的件上），再摘目标自己的
+	for raw in meta.warehouse.items():
+		var it := raw as ItemInstance
+		if it != null and _hold_of(it, op):
+			it.state.erase(HOLD_KEY)
 	if inst != null:
-		if take_new and why == "":
-			var data := ItemAffixes.of(inst)
-			(data["rolls"] as Array)[int(pend["slot"])] = (pend["new"] as Dictionary).duplicate(true)
 		inst.state.erase(HOLD_KEY)
 	meta.process_pending = {}
 	meta.changed.emit()
@@ -404,15 +429,15 @@ static func held(inst: ItemInstance) -> bool:
 	return inst != null and inst.state.has(HOLD_KEY)
 
 
-## 读档后对账：保护标记只留在待选目标上；待选目标缺标记补上（不改待选本身、不重抽、不退费）
+## 读档后对账：没有待选时摘掉所有保护；有待选时只摘不属于这笔（操作号不同）的旧保护。
+## 不给缺凭据的件补挂保护、不挪保护 —— 缺凭据 / 对不上由 [method pending_why] 判冲突，只许留旧收尾（QA-Refresh-Pending）
 static func reconcile(meta: MetaState) -> void:
 	if meta == null:
 		return
-	var target := pending_target(meta)
+	var pend := meta.process_pending
+	var op := int(pend.get("op", -1)) if not pend.is_empty() and _is_int(pend.get("op")) else -1
 	for raw in meta.warehouse.items():
 		var it := raw as ItemInstance
-		if it != null and it.state.has(HOLD_KEY) and it != target:
+		if it != null and it.state.has(HOLD_KEY) and (op < 0 or not _hold_of(it, op)):
 			it.state.erase(HOLD_KEY)
-	if target != null:
-		target.state[HOLD_KEY] = int(meta.process_pending.get("op", 0))
 #endregion

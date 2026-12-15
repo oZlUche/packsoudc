@@ -33,6 +33,9 @@ var _suites: Array = []
 ## 383：frame_ 用例跑到第几个套件（一帧一个）
 var _stats := {}
 var _frame_at := 0
+## 异步用例最多等几帧
+const WAIT_FRAMES := 600
+var _waited := 0
 
 
 ## 扫出所有套件脚本（含子目录；路径排序 —— 要先后关系就按文件名排）
@@ -193,6 +196,14 @@ func _process(_delta: float) -> bool:
 			if n.begins_with("frame_") and m["args"].size() == 2:
 				_invoke(suite, n, true)
 		return false
+
+	# 等真实帧的异步用例（TestCase.hold / release）收尾；最多等 WAIT_FRAMES 帧，超了记未覆盖
+	if _case.waiting > 0 and _waited < WAIT_FRAMES:
+		_waited += 1
+		return false
+	if _case.waiting > 0:
+		_case.begin("运行器")
+		_case.uncovered("%d 个异步用例 %d 帧内没收尾" % [_case.waiting, WAIT_FRAMES])
 
 	_report()
 	return true

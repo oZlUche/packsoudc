@@ -250,3 +250,48 @@ static func _inside(view: Rect2, c: Control) -> bool:
 		return false
 	var r := c.get_global_rect()
 	return r.size.y > 0.0 and r.position.y >= view.position.y - 0.5 and r.end.y <= view.end.y + 0.5
+
+
+## QA-Refresh-Warn 复测退回：不手动调 reveal，走真实帧 —— 英文大字号下点第 3 条的【刷新】，等布局排完后提示与付款键都在视口里。
+## 先断言这张纸确实放不下（内容比视口高），否则这条测不出东西
+static func frame_refresh_warn_real_frames(t: TestCase, root: Window) -> void:
+	t.begin("QA-Refresh-Warn · 真实帧：不手动 reveal，英文大字号点刷新后提示与付款键自动进视口")
+	t.hold()
+	_warn_real_frames(t, root)
+
+
+static func _warn_real_frames(t: TestCase, root: Window) -> void:
+	var keep_lang := UiText.lang
+	var keep_size := UiTheme.text_size
+	UiText.lang = "en"
+	UiTheme.set_text_size(&"large")
+	ItemInstance.reset_uid_counter()
+	var f := W178._flow()
+	var staff := _setup(f)
+	var s: Control = W178._screen(f, root)
+	s.show_tab("smithy")
+	var p = s.smithy_panel()
+	p.show_group("refresh")
+	var box: RefreshBox = p.refresh_box()
+	box.pick_item(staff.uid)
+	t.check(box.button("slot_2") != null and box.button("confirm") == null, "选了件、还没选位：有第 3 条的【刷新】，没有付款键")
+	for _i in 6:
+		await root.get_tree().process_frame
+	box.button("slot_2").pressed.emit()
+	for _i in 30:
+		await root.get_tree().process_frame
+	t.begin("QA-Refresh-Warn · 真实帧：不手动 reveal，英文大字号点刷新后提示与付款键自动进视口")
+	var sc := box.scroll_box()
+	var bar := sc.get_v_scroll_bar()
+	var warn := _label_of(box, UiText.t("refresh.warn"))
+	var ok := box.button("confirm")
+	t.check(bar.max_value > bar.page + 1.0, "这张纸放不下（内容 %.0f > 视口 %.0f），测得出滚动" % [bar.max_value, bar.page])
+	t.check(sc.scroll_vertical > 0, "自己滚下去了（scroll_vertical = %d）" % sc.scroll_vertical)
+	var view := sc.get_global_rect()
+	t.check(_inside(view, warn), "提示在视口里（视口 %s，提示 %s）" % [view, warn.get_global_rect() if warn != null else Rect2()])
+	t.check(_inside(view, ok), "付款键在视口里（付款键 %s）" % [ok.get_global_rect() if ok != null else Rect2()])
+	t.eq([f.meta.funds, f.meta.process_ops], [1000, 0], "只看报价：没扣没抽")
+	s.queue_free()
+	UiText.lang = keep_lang
+	UiTheme.set_text_size(keep_size)
+	t.release()
