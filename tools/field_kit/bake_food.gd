@@ -7,18 +7,25 @@ const PREVIOUS := {
 	"snacks": ["candied_fruit","dried_fruit","ration","mead","strong_spirits","vegetable_soup"],
 	"meals": ["field_rations","fruit_wine","smoked_fish","meat_stew","sealed_wine_jar","ale"],
 }
+const BRUSH_AMOUNT := 0.12
 const SHEETS := {
+	"tonics": ["salve","strong_salve","poison_vial","healing_draught","panacea","styptic_dressing"],
+	"remedies": ["bandage","bandage_roll","bitter_root","antidote_kit","antidote_satchel"],
 	"cuts": PREVIOUS["roasts_painterly"],
 	"camp": ["ration","dried_fruit","candied_fruit","salted_meat","vegetable_soup","ale","mead","strong_spirits"],
 	"larder": ["field_rations","fruit_wine","smoked_fish","meat_stew","sealed_wine_jar"],
 }
-const SCALE := {"roast_meat_0":0.72,"roast_meat_1":0.77,"roast_meat_2":0.79,
+const SCALE := {"bandage":0.71,"bandage_roll":0.77,"salve":0.75,"poison_vial":0.74,"bitter_root":0.75,
+	"roast_meat_0":0.72,"roast_meat_1":0.77,"roast_meat_2":0.79,
 	"roast_meat_4":0.86,"dried_fruit":0.71,"ration":0.74,"salted_meat":0.78,"sealed_wine_jar":0.90}
 
 static func cut(sheet: Image, key: String, i: int) -> Image:
 	var cols := 4 if key == "camp" else 3
 	var width := 1536/cols
 	var region := Rect2i(i%cols*width,i/cols*512,width,512)
+	if key == "tonics":
+		# Tall stoppers reach above the half-way line.
+		region = Rect2i(i%3*512,0 if i<3 else 438,512,438 if i<3 else 586)
 	if key == "meals" and i in [3,4]:
 		region = Rect2i(0,512,531,512) if i == 3 else Rect2i(531,512,493,512)
 	var tile := sheet.get_region(region)
@@ -30,6 +37,11 @@ static func cut(sheet: Image, key: String, i: int) -> Image:
 	return raw
 
 func _init() -> void:
+	var brush := Image.load_from_file("res://tools/field_kit/masters/brush.png")
+	if brush == null or brush.get_width() < 512 or brush.get_height() < 512:
+		quit(1)
+		return
+	var count := 0
 	for key in SHEETS:
 		var sheet := Image.load_from_file("res://tools/field_kit/masters/"+key+".png")
 		if sheet == null or sheet.get_size() != Vector2i(1536,1024):
@@ -47,16 +59,30 @@ func _init() -> void:
 				quit(1)
 				return
 			print(id," ",raw.get_size())
+			_paint(raw,brush,id)
 			for px in [60,160]:
 				var size_px: Vector2i = def.shape.size_rotated(0)*px
 				var img := _fit(raw,size_px,px,SCALE.get(id,0.83))
 				var path := "res://assets/items/"+("@2x/" if px == 160 else "")+id+".png"
+				count += 1
 				if not FileAccess.file_exists(path) or img.save_png(path) != OK:
 					push_error(path)
 					quit(1)
 					return
-	print("FOOD_BAKE_OK ",10 if "--roasts-only" in OS.get_cmdline_user_args() else 36)
+	print("FOOD_BAKE_OK ",count)
 	quit()
+
+# Mix only the value of the dry brush strokes, preserving hue and opacity.
+static func _paint(raw: Image, brush: Image, id: String) -> void:
+	var start := Vector2i(id.hash() % (brush.get_width()-512), (id.hash()/37) % (brush.get_height()-512))
+	var grain := brush.get_region(Rect2i(start,Vector2i(512,512)))
+	grain.resize(raw.get_width(),raw.get_height(),Image.INTERPOLATE_BILINEAR)
+	for y in raw.get_height():
+		for x in raw.get_width():
+			var c := raw.get_pixel(x,y)
+			var stroke := clampf((grain.get_pixel(x,y).r-0.50)*6.0,-1.0,1.0)
+			var gain := 1.0+BRUSH_AMOUNT*stroke
+			raw.set_pixel(x,y,Color(c.r*gain,c.g*gain,c.b*gain,c.a))
 
 # These production PNGs are drawn directly. Include the approved soft contact shadow.
 static func _fit(raw: Image, size_px: Vector2i, px: int, fill: float) -> Image:
