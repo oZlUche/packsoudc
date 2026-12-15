@@ -47,9 +47,7 @@ static func run_route_search(t: TestCase) -> void:
 		t.eq(f.screen, GameFlow.Screen.MAP, "%s：收起回地图" % order)
 		t.check(f.parcel_visible(), "%s：露出「开启遗失包裹」（%s）" % [order, f.parcel_open_why()])
 		var req := f.parcel_request(P06ParcelOpen.CONFIRM)     # 确认框弹出那一刻
-		var before := [f.meta.to_dict(), run.to_dict()]
-		# 「暂不开启」：界面关掉，什么都不交
-		t.eq([f.meta.to_dict(), run.to_dict()], before, "%s：弹出确认、暂不开启都不动" % order)
+		# 「暂不开启」是界面键，局内外与两份存档在真按键前后的对照在 tests/ui/test_p06_parcel_trip_ui.gd frame_ask
 		var total := search.max_total() if search != null else 0
 		if order == "search_first":
 			while search != null and search.can_search():

@@ -303,7 +303,7 @@ static func complete(box: GridInventory, items: Array[ItemInstance]) -> bool:
 ## - 有容器、键和件数与依据对得上、容器里逐条正好是那一包的东西（[method box_matches]；旧档没有依据时按种类和状态一一配对）
 ##   → 补完取走（[constant LOAD_FINISHED]）；
 ## - 只记了已开、没有容器 → 退回开启前（不删局外那一包，[constant LOAD_RESTORED]）；
-## - 有容器但对不上 → 这一趟暂缓（不能开、不能取，局外那一包原样，[constant LOAD_HELD]）。
+## - 有容器但对不上（含记下的容器编号不是 [method expected_box]）→ 这一趟暂缓（不能开、不能取，局外那一包原样，[constant LOAD_HELD]）。
 ## 局外那一包已经不在（正常开完）时什么也不动 —— 容器缺了也不从别处补
 static func finish_on_load(run: RunState, meta: MetaState) -> String:
 	if run == null or meta == null or run.parcel_trip.is_empty() or not bool(run.parcel_trip.get(OPENED, false)):
@@ -319,6 +319,9 @@ static func finish_on_load(run: RunState, meta: MetaState) -> String:
 		trip[OPENED] = false
 		trip.erase(TX)
 		return LOAD_RESTORED
+	if box_id(run) != expected_box(run):
+		trip[HELD] = true     # QA-Parcel-Box-ID：记下的容器编号和本局、图、包算出来的对不上 —— 不删源、暂缓
+		return LOAD_HELD
 	var tx: Variant = trip.get(TX, null)
 	var ok := false
 	if tx is Dictionary:
@@ -366,25 +369,34 @@ static func record_of(meta: MetaState, map_id: StringName) -> Dictionary:
 		P06ParcelOpen.ITEMS: rows}
 
 
-## 这一趟已提交的开启凭据（局内档里记着已开才有；暂缓的这一趟不交凭据，由一线先拦下）
+## 这一趟已提交的开启凭据（局内档里记着已开才有；暂缓的这一趟不交凭据，[method decide] 先拦下）
 static func receipts(run: RunState) -> Array:
 	var trip := run.parcel_trip if run != null else {}
-	if trip.is_empty() or not bool(trip.get(OPENED, false)) or node_of(run) < 0:
+	if trip.is_empty() or not bool(trip.get(OPENED, false)) or bool(trip.get(HELD, false)) or node_of(run) < 0:
 		return []
 	return [{P06ParcelOpen.RUN: run.run_id, P06ParcelOpen.MAP: String(trip[MAP]), P06ParcelOpen.EVENT: String(trip[EVENT]),
 		P06ParcelOpen.NODE: node_of(run), P06ParcelOpen.CONTAINER: box_id(run)}]
 
 
-## 这一趟真实存在的本局容器（取空了也算在）
+## 这一趟真实存在的本局容器（取空了也算在）。编号按本局、图、包现算（[method expected_box]），
+## 不抄凭据里记的那个 —— 两边同一字段就核不出错号（QA-Parcel-Box-ID）。暂缓的这一趟没有可给的容器
 static func containers(run: RunState) -> Array:
-	return [box_id(run)] if run != null and run.parcel_box != null and not run.parcel_trip.is_empty() else []
+	if run == null or run.parcel_box == null or run.parcel_trip.is_empty() or bool(run.parcel_trip.get(HELD, false)):
+		return []
+	return [expected_box(run)]
 
 
-## 本局容器的编号：开启时记下的；修复前开的局内档没记就按同一规则算（同一远征、图、包 → 同一个编号）
+## 本局容器的编号：开启时记下的（凭据里那个）；修复前开的局内档没记就按同一规则算
 static func box_id(run: RunState) -> String:
 	var trip := run.parcel_trip
 	if trip.has(BOX):
 		return String(trip[BOX])
+	return expected_box(run)
+
+
+## 这一趟的容器应当是哪个编号：同一远征、图、包 → 同一个编号（[method P06ParcelOpen.container_of]），只从本局 id 和这一趟的图、包算
+static func expected_box(run: RunState) -> String:
+	var trip := run.parcel_trip
 	return P06ParcelOpen.container_of(run.run_id, String(trip.get(MAP, "")), String(trip.get(EVENT, "")))
 
 
@@ -393,6 +405,8 @@ static func decide(run: RunState, meta: MetaState, map_id: StringName, req: Dict
 	var here := run.current_node() if run != null else null
 	if run == null or here == null:
 		return {"reason": P06ParcelOpen.INVALID, "action": P06ParcelOpen.INVALID, "plan": {}, P06ParcelOpen.CONTAINER: null}
+	if bool(run.parcel_trip.get(HELD, false)):     # QA-Recovery-Identity 合流退回：待核的这一趟，开和回到容器都不交（旧请求、新请求一样）
+		return {"reason": HELD, "action": P06ParcelOpen.HOLD, "plan": {}, P06ParcelOpen.CONTAINER: null}
 	var ex := {P06ParcelOpen.RUN: run.run_id, P06ParcelOpen.MAP: String(map_id)}
 	var placed: Dictionary = run.parcel_trip.get(PLACE, {}) if not run.parcel_trip.is_empty() else {}
 	var at := {P06ParcelOpen.NODE: here.id, P06ParcelOpen.OPERABLE: operable}
