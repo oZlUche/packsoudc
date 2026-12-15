@@ -2,6 +2,20 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="parcel-open-handoff"></a>
+## 2026-12-15 · 结算四问与首次开包
+
+[主线报告](../../reports/testing/2026-12-15-parcel-open.md) · [一线简报](https://github.com/oZlUche/packsoudc/blob/94b846a8d/docs/collaboration/推进/2026-12-15-claude-1-P06-3-r2-map-parcels.md) · [二线交件](https://github.com/oZlUche/packsoudc/blob/1af31bd72/docs/collaboration/推进/工作中/claude-2/P06-4A-r2.md)。3 r2 `94b846a8d` 正常结算与 4A `acf012d8d` 选点通过开发交接。以下答复适用于 4 和最终整合。
+
+1. 试玩切片使用独立存档，本轮不参与正式包裹。教程同样排除，原有结算收益不变。
+2. 制式券和精锐券按券夹资源处理。战败时仍在棋盘上且未获保护的券列「不可保留」，不进包、不额外入账。保留正常带出、既有合法保护和券夹余额。未新增金钱掉落。
+3. 沿用「已保住 / 遗失 / 不可保留 / 去向待核实」四组。遗失行只列物品和数量。保留托付、牺牲和回架原因，不提前承诺找回、提示位置或暗示次数。未确认归属不得列为确定遗失。
+4. 战败写入失败可以保留最近有效的局内档。内存可暂存待重试结果，不能当作已经到账，也不能由无关保存静默提交。重试同一笔或回到最近一致存档，不能同时保留两套可用收益。主动开包失败仍应保留原包且不展示内容。写入与明细边界见 [QA-Loss-Ledger](../qa/未解决区/QA-Loss-Ledger.md)。
+
+**局部暂停**。[QA-Recovery-Switch](../qa/未解决区/QA-Recovery-Switch.md) 仅暂停无法证明未取的旧记录迁移和领取，含已迁入的同类疑项。保留原始证据及合法收益，不影响新档、来源明确的实物及无关玩法。混合冲突沿用 [QA-Loss-Conflict](../qa/未解决区/QA-Loss-Conflict.md)。
+
+**并行继续**。[#1466](https://github.com/oZlUche/packsoudc/pull/1466) `98877242d` 已独立跑通六趟样本和双语确认。[#1464](https://github.com/oZlUche/packsoudc/pull/1464) `bcff21965` 首次、重访和过期请求纯判定可交接。真实组合尚未验证。异常恢复与内容完整性归 [QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md)。一线按 [4](发布/P06-4.md) 接入，二线交出模块和简报即可转 [1I](发布/P07-1I.md)，不等一线、检验或开发合并。未放行 P06。
+
 <a id="parcels-r2-core"></a>
 ## 2026-12-15 · 按图结算与落点预验
 

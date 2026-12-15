@@ -2,6 +2,11 @@
 
 ## 2026-12-15 · 主线修订，按此接续
 
+**4 r2 · #1466 `98877242d`，主线静态交接，待检验线核实。** [装箱与续局](https://github.com/oZlUche/packsoudc/blob/98877242d/core/run/p06/parcel_trip.gd#L117-L145)到 64 行即使放置失败也返回容器，续局见 opened 就取走同事件旧包。[实际开启](https://github.com/oZlUche/packsoudc/blob/98877242d/core/run/game_flow.gd#L1150-L1180)先取来源，再还原、装箱和保存，退回局内档的二次写结果未检查。正常样本通过，未在正式局确认丢件。
+
+- 对照刚好装完、超出可放范围、重复键及单条读不出。逐键核对状态和数量，不能提交残缺容器。一次也未取的已开包，容器丢失不能凭 opened 删来源；合法取空也不能补发。补双写中断后续写失败、退回再失败及重启，不能一边可取一边可再开。
+- 对接 [#1464 `bcff21965`](https://github.com/oZlUche/packsoudc/blob/bcff21965/core/run/p06_parcel_open.gd#L104-L170) 后，核对仅有同号容器无凭据、凭据指向其他容器、同图冲突凭据与切档旧窗口。身份不明先隔离，不得产生第二份。纯模块的零取与部分取循环只重复查看，真实拆堆和部分取后读档另验。
+
 **#1454 `d0d26b5ef` 补验范围。** [读入检查](https://github.com/oZlUche/packsoudc/blob/d0d26b5ef/core/run/p06/map_parcels.gd#L283-L299)校验键非空，仍需验证重复键与跨图同键。[还原与取走](https://github.com/oZlUche/packsoudc/blob/d0d26b5ef/core/run/p06/map_parcels.gd#L189-L218)会跳过读不出的物品，取走只比对事件。4 接入时补验单项损坏、重复键、数量差异均不能以部分还原结果换掉整包。
 
 [第二轮](../../推进/发布/P06-4.md)以主动开启成功为跨局失效时点。停止 [#1451](https://github.com/oZlUche/packsoudc/pull/1451) `a13b175bb` 到期、扣次和重建资格部分的开发及复测。保留 #1428 原件与去向用例。补开后零取、部分取、返场取余、出售、合成、熔铸、托付、丢弃或损毁后重启再败。未取的容器余物不回填，只有本次实际遗失可再入新包。查旧请求、重放、崩溃及异图同号。迁移见 [Switch](QA-Recovery-Switch.md)。
