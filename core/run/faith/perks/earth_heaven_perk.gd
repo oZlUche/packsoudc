@@ -90,7 +90,7 @@ func compile_into(input: CompileInput, board: GridInventory, run: RunState) -> v
 	rng.seed = hash([input.seed, "earth_boons"])
 	# 支柱：每件支柱开战给几层随机增益（一件抽一种）
 	if lv.has_card(PILLAR):
-		var per := roundi(_pick(lv, PILLAR, PILLAR_UP, "stacks", 5.0))
+		var per := pillar_stacks(lv)
 		for _uid in EarthHeaven.uids_of(got, EarthHeaven.PILLAR):
 			_boon(input, rng, per)
 	# 脚踏实地：每件大地开战给 1 层随机增益（拿几张乘几）
@@ -162,6 +162,13 @@ func compile_into(input: CompileInput, board: GridInventory, run: RunState) -> v
 			if haste > 0.0:
 				mods.append(StatModifier.make(BattleStats.HASTE, StatModifier.Mode.MULT, haste * w))
 			input.item_mods[inst.uid] = mods
+
+
+## 【支柱】每件支柱开战给几层随机增益（没拿 = 0）。P07-0 大地试摆与编译共用
+static func pillar_stacks(lv: LevelModule) -> int:
+	if lv == null or not lv.has_card(PILLAR):
+		return 0
+	return roundi(_pick(lv, PILLAR, PILLAR_UP, "stacks", 5.0))
 
 
 ## 有升级拿升级版的数，没有拿原牌的
