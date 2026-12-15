@@ -17,6 +17,8 @@ const ENTRUSTED := "entrusted"
 const SACRIFICE := "sacrifice"
 const RECOVERY := "recovery"
 const OTHER_UNIQUE := "other_unique"
+## 依据不全时给 5A 的状态
+const UNCONFIRMED := "unconfirmed"
 
 
 ## 极稀有可重建名单（读不到 = 空名单 = 都不在名单里）
@@ -86,21 +88,89 @@ static func scan(meta: MetaState, record: Dictionary, items: ItemDatabase, run: 
 	return {"occupancy": occ, "complete": complete}
 
 
-## 5A 的输入快照（同一档、这一份登记的装备）。[param rebuilt] 是交易阶段的「这份已重建过」，现在一律 false
-static func snapshot(meta: MetaState, items: ItemDatabase, allowed: Array, run: RunState = null) -> Dictionary:
-	var record: Dictionary = meta.lost_pack if meta != null else {}
-	var registered := not record.is_empty() and P06LostPack.why_bad(record, items) == ""
-	var scanned := scan(meta, record, items, run)
+## 原件登记要有的字段（P06-3 生成时就有）：缺了就是没登记
+const REG_FIELDS := ["key", "def", "item", "run_id", "chapter", "lost_at", "chances", "status"]
+
+
+## 5A 的输入快照（同一档、一份登记的装备；[param record] 不给 = 当前那份 [member MetaState.lost_pack]）。
+## `consumed` 读记录上的 `rebuilt`（交易阶段写），现在都没有
+static func snapshot(meta: MetaState, items: ItemDatabase, allowed: Array, run: RunState = null, record: Variant = null) -> Dictionary:
+	var rec: Dictionary = (record as Dictionary) if record is Dictionary else (meta.lost_pack if meta != null else {})
+	var scanned := scan(meta, rec, items, run)
 	return {
-		"def_id": String(record.get("def", "")),
-		"item_key": String(record.get("key", "")),
-		"allowed": allowed.has(String(record.get("def", ""))),
-		"registered": registered,
-		"consumed": bool(record.get("rebuilt", false)),
+		"def_id": String(rec.get("def", "")),
+		"item_key": String(rec.get("key", "")),
+		"allowed": allowed.has(String(rec.get("def", ""))),
+		"registered": registered(rec),
+		"consumed": bool(rec.get("rebuilt", false)) if rec.get("rebuilt", false) is bool else true,
 		"scan_complete": bool(scanned["complete"]),
-		"loss_state": String(record.get("status", "")),
+		"loss_state": loss_state(rec, items),
 		"occupancy": scanned["occupancy"],
 	}
+
+
+## 有没有原件登记：登记字段齐、键和定义非空、那一件是字典且定义对得上
+static func registered(record: Dictionary) -> bool:
+	for f in REG_FIELDS:
+		if not record.has(f):
+			return false
+	if String(record["key"]).strip_edges() == "" or not (record["item"] is Dictionary):
+		return false
+	return String((record["item"] as Dictionary).get("def", "")) == String(record["def"]) and String(record["def"]) != ""
+
+
+## 给 5A 的遗失状态。只有字段齐全、追索窗口前后对得上的才照实报；依据不全的一律 `unconfirmed`（不能只凭写着 expired 就算永久损失）：
+## - waiting / active / recovered：记录完整（[method P06LostPack.why_bad] 为空）就照报
+## - expired：另要机会用光（remaining 0）、没有进行中的一趟、扣过的趟数 = 初始机会数（每次扣都有据可查）
+## - 旧试验档没有窗口字段、读不懂、状态不认识：unconfirmed
+static func loss_state(record: Dictionary, items: ItemDatabase) -> String:
+	if record.is_empty() or P06LostPack.why_bad(record, items) != "":
+		return UNCONFIRMED
+	var status := String(record.get("status", ""))
+	if status in [P06Recovery.WAITING, P06Recovery.ACTIVE, P06Recovery.RECOVERED]:
+		return status
+	if status != P06Recovery.EXPIRED:
+		return UNCONFIRMED
+	var charged: Variant = record.get("charged_runs", null)
+	var trail := charged is Array and int(record.get("remaining", -1)) == 0 and String(record.get("active_run", "")) == "" \
+		and (charged as Array).size() == int(record.get("chances", -1)) and (charged as Array).size() > 0
+	return P06Recovery.EXPIRED if trail else UNCONFIRMED
+
+
+## 这一档所有遗失登记（登记簿里结束了的 + 当前一份），按登记先后
+static func records(meta: MetaState) -> Array:
+	var out: Array = []
+	if meta == null:
+		return out
+	for raw in meta.lost_book:
+		out.append(raw if raw is Dictionary else {})
+	if not meta.lost_pack.is_empty():
+		out.append(meta.lost_pack)
+	return out
+
+
+## 资格说明（可重放）：每份登记一行 {key, def_id, eligible, reason, text, snapshot}。只读
+static func report(meta: MetaState, items: ItemDatabase, allowed: Array, run: RunState = null) -> Array:
+	var out: Array = []
+	for rec: Dictionary in records(meta):
+		var snap := snapshot(meta, items, allowed, run, rec)
+		var verdict := evaluate(snap)
+		out.append({"key": snap["item_key"], "def_id": snap["def_id"], "eligible": bool(verdict.get("eligible", false)),
+			"reason": String(verdict.get("reason", "")), "text": explain(verdict, snap), "snapshot": snap})
+	return out
+
+
+## 一句话说明（中英，[UiText]）：判定原因；有占用时后面列出在哪
+static func explain(verdict: Dictionary, snap: Dictionary = {}) -> String:
+	var reason := String(verdict.get("reason", MODULE_MISSING))
+	var text := UiText.t("rebuild.why." + reason)
+	var occ: Array = snap.get("occupancy", []) if snap.get("occupancy", []) is Array else []
+	if reason == "occupied" and not occ.is_empty():
+		var where := PackedStringArray()
+		for o in occ:
+			where.append(UiText.t("rebuild.where." + String(o)))
+		text += UiText.t("rebuild.where_list") % UiText.t("rebuild.sep").join(where)
+	return text
 
 
 ## 判定：5A 模块在就调它（`{eligible, reason}`），不在就返回 [constant MODULE_MISSING]（不能当资格用）
