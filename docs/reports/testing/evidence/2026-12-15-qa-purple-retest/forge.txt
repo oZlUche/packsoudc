@@ -1,0 +1,19 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+Proposal audit []
+forge_flame_berserker_twin_axes excluded 专属 forge injected listed ["配方 forge_flame_berserker_twin_axes 是专属 forge，不能列进标准名单"]
+forge_flame_bonesteel_broadsword excluded 专属 forge injected listed ["配方 forge_flame_bonesteel_broadsword 是专属 forge，不能列进标准名单"]
+forge_flame_bonesteel_spear excluded 专属 forge injected listed ["配方 forge_flame_bonesteel_spear 是专属 forge，不能列进标准名单"]
+forge_flame_composite_bow excluded 专属 forge injected listed ["配方 forge_flame_composite_bow 是专属 forge，不能列进标准名单"]
+forge_flame_execution_blade excluded 专属 forge injected listed ["配方 forge_flame_execution_blade 是专属 forge，不能列进标准名单"]
+forge_flame_executioner_axe excluded 专属 forge injected listed ["配方 forge_flame_executioner_axe 是专属 forge，不能列进标准名单"]
+forge_flame_meteor_maul excluded 专属 forge injected listed ["配方 forge_flame_meteor_maul 是专属 forge，不能列进标准名单"]
+forge_frost_bloodoath_axe excluded 专属 forge injected listed ["配方 forge_frost_bloodoath_axe 是专属 forge，不能列进标准名单"]
+forge_frost_bonesteel_greatsword excluded 专属 forge injected listed ["配方 forge_frost_bonesteel_greatsword 是专属 forge，不能列进标准名单"]
+forge_frost_dragoon_lance excluded 专属 forge injected listed ["配方 forge_frost_dragoon_lance 是专属 forge，不能列进标准名单"]
+forge_imperial_sword excluded 专属 forge injected listed ["配方 forge_imperial_sword 是专属 forge，不能列进标准名单"]
+forge_thunder_bloodthirst_twin_blades excluded 专属 forge injected listed ["配方 forge_thunder_bloodthirst_twin_blades 是专属 forge，不能列进标准名单"]
+forge_thunder_boneiron_club excluded 专属 forge injected listed ["配方 forge_thunder_boneiron_club 是专属 forge，不能列进标准名单"]
+forge_thunder_horse_halberd excluded 专属 forge injected listed ["配方 forge_thunder_horse_halberd 是专属 forge，不能列进标准名单"]
+forge_thunder_siege_spear excluded 专属 forge injected listed ["配方 forge_thunder_siege_spear 是专属 forge，不能列进标准名单"]
+Disk rule gold { "on": false, "gate": "extracted", "recipes": [] }

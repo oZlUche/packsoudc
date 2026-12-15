@@ -6,8 +6,9 @@ Claude 每修完一项就回到本页，从上往下取第一条「待修复」�
 
 | 顺序 | 编号 | 影响 | 状态 |
 |---|---|---|---|
-| 1 | [QA-Purple-B10](QA-Purple-B10.md) | 固定通过审计失败，暂停紫档候选全量通过结论 | 待修复 |
-| 2 | [QA-Catalog-Reason](QA-Catalog-Reason.md) | 目录接受空白排除原因，非阻塞 | 待修复 |
+| 1 | [QA-Purple-B10](QA-Purple-B10.md) | 静态审计恢复，分支内仍恒真，限制紫档整档结论与正式开金 | 复测退回 |
+
+[目录排除原因](../已复测/QA-Catalog-Reason.md)已在 d8e1695f8 复测通过。[复测及大魔导杖连续存读](../../../reports/testing/2026-12-15-qa-purple-retest.md)。
 
 [撤单与逐件扣料](../已复测/QA-Purple-Coverage.md)在 2ddaf548d 复测通过。[紫档合批报告](../../../reports/testing/2026-12-14-qa-purple-batch.md)另列全量失败项。
 
