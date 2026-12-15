@@ -1,0 +1,60 @@
+burnsafe.log:QA start ["burnsafe", [["waiting", 3], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0]]
+burnsafe.log:QA stock ["knife", 3, true, true]
+burnsafe.log:QA stock ["antler", 4, true, true]
+burnsafe.log:QA departure [0, [&"bag_leather", &"bag_leather", &"shortsword", &"salve", &"bandage", &"ration", &"knife", &"antler"]]
+burnsafe.log:QA bag true
+burnsafe.log:QA take [true, [[11, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+burnsafe.log:QA node [16, true, 16]
+burnsafe.log:QA forge [true, [[14, &"forge_token", false, true, false, { "enchant": { "trigger": "metal", "direction": "weapon", "rate": 0, "effect": "bone", "target": "default", "tier": 1, "magnitude": 7, "element": "", "from": ["knife", "antler", "bloodbone_spike"] }, "value": 3, "basis": 196 }]]]
+burnsafe.log:QA remote [&"forge_token", "", "", [[14, &"forge_token", false, false, true, { "enchant": { "trigger": "metal", "direction": "weapon", "rate": 0, "effect": "bone", "target": "default", "tier": 1, "magnitude": 7, "element": "", "from": ["knife", "antler", "bloodbone_spike"] }, "value": 3, "basis": 196 }]]]
+burnsafe.log:QA save true
+burnsafe.log:QA resume [true, [["active", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], [[14, &"forge_token", false, false, true, { "enchant": { "trigger": "metal", "direction": "weapon", "rate": 0.0, "effect": "bone", "target": "default", "tier": 1.0, "magnitude": 7.0, "element": "", "from": ["knife", "antler", "bloodbone_spike"] }, "value": 3.0, "basis": 196 }]]]
+burnsafe.log:QA fail true
+burnsafe.log:QA end ["left", "pending", [["waiting", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], [[5, &"forge_token", { "enchant": { "trigger": "metal", "direction": "weapon", "rate": 0.0, "effect": "bone", "target": "default", "tier": 1.0, "magnitude": 7.0, "element": "", "from": ["knife", "antler", "bloodbone_spike"] }, "value": 3.0 }]]]
+burnsafe.log:QA next ["placed", [["active", 1], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], true, [[9, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+craftsafe.log:QA start ["craftsafe", [["waiting", 3], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0]]
+craftsafe.log:QA stock ["knife", 3, true, true]
+craftsafe.log:QA stock ["antler", 4, true, true]
+craftsafe.log:QA departure [0, [&"bag_leather", &"bag_leather", &"shortsword", &"salve", &"bandage", &"ration", &"knife", &"antler"]]
+craftsafe.log:QA bag true
+craftsafe.log:QA take [true, [[11, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+craftsafe.log:QA node [16, true, 16]
+craftsafe.log:QA transfer [&"shortsword", true, false, { "basis": 15, "enchant": { "trigger": "metal", "direction": "weapon", "rate": 0, "effect": "bone", "target": "default", "tier": 1, "magnitude": 7, "element": "", "from": ["knife", "antler", "bloodbone_spike"] } }]
+craftsafe.log:QA forge [true, []]
+craftsafe.log:QA remote [&"shortsword", "", "", []]
+craftsafe.log:QA save true
+craftsafe.log:QA resume [true, [["active", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], []]
+craftsafe.log:QA fail true
+craftsafe.log:QA end ["left", "pending", [["waiting", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], [[5, &"shortsword", { "enchant": { "trigger": "metal", "direction": "weapon", "rate": 0.0, "effect": "bone", "target": "default", "tier": 1.0, "magnitude": 7.0, "element": "", "from": ["knife", "antler", "bloodbone_spike"] } }]]]
+craftsafe.log:QA next ["placed", [["active", 1], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], true, [[9, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+forge.log:QA start ["forge", [["waiting", 3], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0]]
+forge.log:QA bag true
+forge.log:QA take [true, [[9, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+forge.log:QA node [16, true, 16]
+forge.log:QA forge [true, [[14, &"forge_token", false, true, false, { "enchant": { "trigger": "metal", "direction": "weapon", "rate": 0, "effect": "bone", "target": "default", "tier": 1, "magnitude": 7, "element": "", "from": ["knife", "antler", "bloodbone_spike"] }, "value": 3, "basis": 150 }]]]
+forge.log:QA save true
+forge.log:QA resume [true, [["active", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], [[14, &"forge_token", false, true, false, { "enchant": { "trigger": "metal", "direction": "weapon", "rate": 0.0, "effect": "bone", "target": "default", "tier": 1.0, "magnitude": 7.0, "element": "", "from": ["knife", "antler", "bloodbone_spike"] }, "value": 3.0, "basis": 150 }]]]
+forge.log:QA fail true
+forge.log:QA end ["left", "pending", [["waiting", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], []]
+forge.log:QA next ["placed", [["active", 1], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], true, [[9, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+altar.log:QA start ["altar", [["waiting", 3], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0]]
+altar.log:QA bag true
+altar.log:QA take [true, [[9, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+altar.log:QA altar [16, true, &"brute", true]
+altar.log:QA choice [3, true]
+altar.log:QA open [true, true]
+altar.log:QA sacrifice [true, { "points": 16, "xp": 16, "log": ["献祭 1 件，蛮神：经验值 +16"], "count": 1 }, false, true]
+altar.log:QA save true
+altar.log:QA resume [true, [["active", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], []]
+altar.log:QA fail true
+altar.log:QA end ["left", "pending", [["waiting", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], []]
+altar.log:QA next ["placed", [["active", 1], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], true, [[9, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+erosion.log:QA start ["erosion", [["waiting", 3], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0]]
+erosion.log:QA bag true
+erosion.log:QA take [true, [[9, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+erosion.log:QA eroded [[{ "name": "纱布", "count": 1, "limit": 3, "destroyed": false }, { "name": "口粮", "count": 1, "limit": 3, "destroyed": false }, { "name": "噬血骨刺", "count": 1, "limit": 3, "destroyed": false }, { "name": "口粮", "count": 2, "limit": 3, "destroyed": false }, { "name": "噬血骨刺", "count": 2, "limit": 3, "destroyed": false }, { "name": "噬血骨刺", "count": 3, "limit": 3, "destroyed": true }], true]
+erosion.log:QA save true
+erosion.log:QA resume [true, [["active", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], []]
+erosion.log:QA fail true
+erosion.log:QA end ["left", "pending", [["waiting", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], []]
+erosion.log:QA next ["placed", [["active", 1], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], true, [[9, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
