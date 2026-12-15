@@ -33,6 +33,11 @@ var _suites: Array = []
 ## 383：frame_ 用例跑到第几个套件（一帧一个）
 var _stats := {}
 var _frame_at := 0
+## 真实帧用例（wait_*）每个最多等几帧
+const WAIT_FRAMES := 600
+var _waited := 0
+var _wait_queue: Array = []
+var _wait_built := false
 
 
 ## 扫出所有套件脚本（含子目录；路径排序 —— 要先后关系就按文件名排）
@@ -192,6 +197,27 @@ func _process(_delta: float) -> bool:
 			var n: String = m["name"]
 			if n.begins_with("frame_") and m["args"].size() == 2:
 				_invoke(suite, n, true)
+		return false
+
+	# 真实帧用例 `wait_*(t, root)`：所有套件跑完以后一个一个跑（不和别的套件抢语言、字号、场景），
+	# 用例里起协程等帧时 t.hold()，收尾 t.release()；每个最多等 WAIT_FRAMES 帧，超了记未覆盖
+	if not _wait_built:
+		_wait_built = true
+		for suite in _suites:
+			for m in suite.get_script_method_list():
+				if String(m["name"]).begins_with("wait_") and m["args"].size() == 2:
+					_wait_queue.append([suite, String(m["name"])])
+	if _case.waiting > 0 and _waited < WAIT_FRAMES:
+		_waited += 1
+		return false
+	if _case.waiting > 0:
+		_case.begin("运行器")
+		_case.uncovered("%d 个真实帧用例 %d 帧内没收尾" % [_case.waiting, WAIT_FRAMES])
+		_case.waiting = 0
+	if not _wait_queue.is_empty():
+		var w: Array = _wait_queue.pop_front()
+		_waited = 0
+		_invoke(w[0], w[1], true)
 		return false
 
 	_report()

@@ -23,6 +23,10 @@ var quote := ""
 var _body: VBoxContainer = null
 ## 选位后的确认区（费用、提示、付款键）
 var _area: VBoxContainer = null
+## 确认区还要跟着布局滚进可视区（换页 / 收起时清掉）
+var _want_reveal := false
+## 第几次选位（旧回调拿着旧号，对不上就不滚）
+var _gen := 0
 ## 测试和界面按键查找用
 var _buttons: Dictionary = {}
 
@@ -38,6 +42,7 @@ static func make(p_flow: GameFlow, p_font: Font) -> RefreshBox:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	b.add_child(scroll)
+	scroll.get_v_scroll_bar().changed.connect(b._on_range_changed)
 	b._body = UiTheme.vbox(6)
 	b._body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(b._body)
@@ -95,6 +100,8 @@ func rebuild() -> void:
 	UiTheme.clear_children(_body)
 	_buttons.clear()
 	_area = null
+	_want_reveal = false
+	_gen += 1
 	var meta := flow.meta
 	if not meta.process_pending.is_empty():
 		_show_pending()
@@ -189,10 +196,27 @@ func _item_view(inst: ItemInstance, right: VBoxContainer) -> void:
 	tail.custom_minimum_size = Vector2(0, 6)
 	_body.add_child(tail)
 	_area = area
-	reveal.call_deferred()
+	_want_reveal = true
+	_gen += 1
+	var gen := _gen
+	area.resized.connect(func() -> void: _reveal_if(gen))     # 确认区排好尺寸
+	keys.resized.connect(func() -> void: _reveal_if(gen))     # 付款键那一行排好位置
+	_reveal_if.call_deferred(gen)
 
 
-## 把确认区（提示 + 付款键）滚进可视区；选位后自动调一次（大字号下纸放不下时，提示不会落在视口外）
+## 只响应本次选位：换页 / 取消 / 切语言 / 换件后 [member _gen] 变了，旧回调作废
+func _reveal_if(gen: int) -> void:
+	if gen == _gen and _want_reveal:
+		reveal()
+
+
+## 滚动范围（内容高 / 视口高）更新了：布局刚排完，按最终矩形再定位一次（QA-Refresh-Warn 复测：只在 call_deferred 里滚时
+## 容器还没排完，滚动范围是旧的，滚了等于没滚）
+func _on_range_changed() -> void:
+	_reveal_if(_gen)
+
+
+## 把确认区（提示 + 付款键）滚进可视区；选位后自动调（大字号下纸放不下时，提示不会落在视口外）
 func reveal() -> void:
 	if _area == null or not is_instance_valid(_area) or not _area.is_inside_tree():
 		return
