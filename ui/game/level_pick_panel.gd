@@ -507,10 +507,10 @@ func layout_open() -> bool:
 func _refresh_layout() -> void:
 	if _layout_row == null:
 		return
-	var show := layout_why() == ""
-	_layout_row.visible = show or layout_open()
+	var can_open := layout_why() == ""
+	_layout_row.visible = can_open or layout_open()
 	layout_key.disabled = layout_open()
-	_layout_note.text = layout_tx("stale" if _layout_stale and show else "note")
+	_layout_note.text = layout_tx("stale" if _layout_stale and can_open else "note")
 
 
 ## 按「用背包试摆」：开 1M 的试摆窗（模态，挂在这一页上，页面离开它跟着关）。开着就返回它；不能开返回 null，页面照旧
