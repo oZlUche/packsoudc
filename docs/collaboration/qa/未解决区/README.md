@@ -6,18 +6,13 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 
 | 顺序 | 编号 | 影响 | 状态 |
 |---|---|---|---|
-| 1 | [QA-Transfer-Session](QA-Transfer-Session.md) | 跨档报价可消耗另一档的来源整件并扣费，暂缓跨档确认 | 待修复 |
-| 2 | [QA-Transfer-Owner](QA-Transfer-Owner.md) | 异常档来源编号占两处仍吃件，暂缓归属冲突转移 | 待修复 |
-| 3 | [QA-Transfer-Data](QA-Transfer-Data.md) | 异常原值、超容量重复结果仍扣费并吃件 | 待修复 |
-| 4 | [QA-Refresh-Legacy](QA-Refresh-Legacy.md) | 早期无 key 档换新，仓库与棋盘同编号仍放行 | 复测退回 |
-| 5 | [QA-Transfer-Confirm](QA-Transfer-Confirm.md) | 同名装备在最终确认时无法按仓库位置辨认 | 待修复 |
-| 6 | [QA-Refresh-Font](QA-Refresh-Font.md) | 注释用字导致全量及内容检查失败 | 待修复 |
-| 7 | [QA-Earth-Window](QA-Earth-Window.md) | 试摆界面测试连续打开独占窗口，测试工具 | 待修复 |
-| 8 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 接续转移、合流和阶段候选回归 | 待补验 |
-| 9 | [QA-Earth-Isolation](QA-Earth-Isolation.md) | P07-0 E3 试摆后真实出征的候选顺序和重选余量 | 待补验 |
-| 10 | [QA-Selector-Blank](QA-Selector-Blank.md) | P06-3A 两处定义 ID 纯空白的拒绝规则，沿用 #1393 原编号 | 已明确预期 |
-| 11 | [QA-Entrust-Session](QA-Entrust-Session.md) | P06-1 远程托付旧确认可消耗另一档的物品和次数，沿用 #1394 原编号 | 待修复 |
-| 12 | [QA-Entrust-Gift](QA-Entrust-Gift.md) | P06-1 试验配发背囊可反复入架出售，限试验开关开启时 | 待修复 |
+| 1 | [QA-Entrust-Gift](QA-Entrust-Gift.md) | 试验背囊可重复兑现，暂停配发物入账与变现 | 待修复 |
+| 2 | [QA-Entrust-Session](QA-Entrust-Session.md) | 跨档旧确认封存另一档实物并耗次 | 待修复 |
+| 3 | [QA-Transfer-Data](QA-Transfer-Data.md) | 来源异常、目标未知条仍可付费消耗来源 | 复测退回 |
+| 4 | [QA-Selector-Blank](QA-Selector-Blank.md) | 遗失筛选接受纯空白定义，限异常输入 | 待修复 |
+| 5 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 后续修复合流及最终候选回归 | 待补验 |
+
+568a1817c [Process-Session](../已复测/QA-Process-Session.md) · [Refresh-Legacy](../已复测/QA-Refresh-Legacy.md) · [Earth-Isolation](../已复测/QA-Earth-Isolation.md) · [第四批复测](../../../reports/testing/2026-12-15-qa-batch4.md) · [Transfer-Session](../已复测/QA-Transfer-Session.md) · [Transfer-Owner](../已复测/QA-Transfer-Owner.md) · [Transfer-Confirm](../已复测/QA-Transfer-Confirm.md) · [Earth-Window](../已复测/QA-Earth-Window.md) · [Refresh-Font](../已复测/QA-Refresh-Font.md)。
 
 760378e8d [合流复测](../../../reports/testing/2026-12-15-qa-joined.md) · [补槽来源](../已复测/QA-Fill-Source.md) · [异步统计](../已复测/QA-Wait-Stats.md) · [刷新与补槽覆盖](../未解决区/QA-Process-Coverage.md)。7e9b87f5f [补槽提示](../已复测/QA-Fill-Stale.md)复测通过。转移仍为独立候选。
 

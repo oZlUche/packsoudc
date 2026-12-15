@@ -1,0 +1,8 @@
+QA combinations [9216, 0, { "none": 3150, "pending": 4608, "selected": 1458 }]
+QA def " " valid list { "item_key": "key", "reason": "selected" } both { "item_key": "other", "reason": "selected" } pending { "item_key": "", "reason": "pending" }
+QA list only " " { "item_key": "key", "reason": "selected" } pending { "item_key": "", "reason": "pending" }
+QA def "\t" valid list { "item_key": "key", "reason": "selected" } both { "item_key": "other", "reason": "selected" } pending { "item_key": "", "reason": "pending" }
+QA list only "\t" { "item_key": "key", "reason": "selected" } pending { "item_key": "", "reason": "pending" }
+QA def "" valid list { "item_key": "", "reason": "invalid" } both { "item_key": "", "reason": "invalid" } pending { "item_key": "", "reason": "pending" }
+QA list only "" { "item_key": "", "reason": "invalid" } pending { "item_key": "", "reason": "pending" }
+QA alias { "item_key": "", "reason": "invalid" }

@@ -1,0 +1,36 @@
+QA setup fill_reload [1, 1, 2, true, 150, 150]
+QA setup fill_reload [2, 1, 2, true, 150, 150]
+QA load1 true slot 1
+QA old fill_reload why ""
+QA reread true
+QA fill_reload result "报价已经过期（换过存档或重新读过档），重新看一次报价"
+QA repeat 报价已经过期（换过存档或重新读过档），重新看一次报价
+QA disk [1, 1000, 1000, 0, 0, true, 2, [{ "id": "flat", "value": 1 }]]
+QA disk [2, 1000, 1000, 0, 0, true, 2, [{ "id": "flat", "value": 1 }]]
+QA setup refresh_reload [1, 1, 2, true, 150, 150]
+QA setup refresh_reload [2, 1, 2, true, 150, 150]
+QA load1 true slot 1
+QA old refresh_reload why ""
+QA reread true
+QA refresh_reload result "报价已经过期（换过存档或重新读过档），重新看一次报价"
+QA repeat 报价已经过期（换过存档或重新读过档），重新看一次报价
+QA disk [1, 1000, 1000, 0, 0, true, 2, [{ "id": "flat", "value": 1 }]]
+QA disk [2, 1000, 1000, 0, 0, true, 2, [{ "id": "flat", "value": 1 }]]
+QA setup fill_fresh [1, 1, 2, true, 150, 150]
+QA setup fill_fresh [2, 1, 2, true, 150, 150]
+QA load1 true slot 1
+QA old fill_fresh why ""
+QA switch true
+QA fill_fresh result ""
+QA repeat 已达槽位上限
+QA disk [1, 1000, 1000, 0, 0, true, 2, [{ "id": "flat", "value": 1 }]]
+QA disk [2, 960, 980, 1, 1, true, 2, [{ "id": "flat", "value": 1 }, { "id": "room", "value": 2, "src": "process" }]]
+QA setup refresh_fresh [1, 1, 2, true, 150, 150]
+QA setup refresh_fresh [2, 1, 2, true, 150, 150]
+QA load1 true slot 1
+QA old refresh_fresh why ""
+QA switch true
+QA refresh_fresh result ""
+QA repeat
+QA disk [1, 1000, 1000, 0, 0, true, 2, [{ "id": "flat", "value": 1 }]]
+QA disk [2, 980, 990, 1, 0, false, 2, [{ "id": "flat", "value": 1 }]]

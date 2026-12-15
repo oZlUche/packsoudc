@@ -1,0 +1,48 @@
+QA setup fill [1, 1, 2, true, 150, 150]
+QA setup fill [2, 1, 2, true, 150, 150]
+QA load1 true slot 1
+QA old fill why ""
+QA switch true
+QA fill result ""
+QA disk [1, 1000, 1000, 0, 0, true, 2, [{ "id": "flat", "value": 1 }]]
+QA disk [2, 960, 980, 1, 1, true, 2, [{ "id": "flat", "value": 1 }, { "id": "room", "value": 2, "src": "process" }]]
+QA setup refresh [1, 1, 2, true, 150, 150]
+QA setup refresh [2, 1, 2, true, 150, 150]
+QA load1 true slot 1
+QA old refresh why ""
+QA switch true
+QA refresh result ""
+QA disk [1, 1000, 1000, 0, 0, true, 2, [{ "id": "flat", "value": 1 }]]
+QA disk [2, 980, 990, 1, 0, false, 2, [{ "id": "flat", "value": 1 }]]
+QA setup fill_back [1, 1, 2, true, 150, 150]
+QA setup fill_back [2, 1, 2, true, 150, 150]
+QA load1 true slot 1
+QA old fill_back why ""
+QA switch true
+QA back true
+QA fill_back result ""
+QA disk [1, 960, 980, 1, 1, true, 2, [{ "id": "flat", "value": 1 }, { "id": "room", "value": 2, "src": "process" }]]
+QA disk [2, 1000, 1000, 0, 0, true, 2, [{ "id": "flat", "value": 1 }]]
+QA setup refresh_back [1, 1, 2, true, 150, 150]
+QA setup refresh_back [2, 1, 2, true, 150, 150]
+QA load1 true slot 1
+QA old refresh_back why ""
+QA switch true
+QA back true
+QA refresh_back result ""
+QA disk [1, 980, 990, 1, 0, false, 2, [{ "id": "flat", "value": 1 }]]
+QA disk [2, 1000, 1000, 0, 0, true, 2, [{ "id": "flat", "value": 1 }]]
+QA setup fill_same [1, 1, 2, true, 150, 150]
+QA setup fill_same [2, 1, 2, true, 150, 150]
+QA load1 true slot 1
+QA old fill_same why ""
+QA fill_same result ""
+QA disk [1, 960, 980, 1, 1, true, 2, [{ "id": "flat", "value": 1 }, { "id": "room", "value": 2, "src": "process" }]]
+QA disk [2, 1000, 1000, 0, 0, true, 2, [{ "id": "flat", "value": 1 }]]
+QA setup refresh_same [1, 1, 2, true, 150, 150]
+QA setup refresh_same [2, 1, 2, true, 150, 150]
+QA load1 true slot 1
+QA old refresh_same why ""
+QA refresh_same result ""
+QA disk [1, 980, 990, 1, 0, false, 2, [{ "id": "flat", "value": 1 }]]
+QA disk [2, 1000, 1000, 0, 0, true, 2, [{ "id": "flat", "value": 1 }]]

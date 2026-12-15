@@ -1,5 +1,7 @@
 # QA-Earth-Isolation · 大地试摆后的真实抽牌对照
 
+**已定向复测通过** · fed319a98 三组正式出征及重选一致，见[记录与场景探针退出异常的区分](../../../reports/testing/2026-12-15-qa-batch4.md)。下为原补验单。
+
 **P07-0 E3 待补验。** [#1397](https://github.com/oZlUche/packsoudc/pull/1397) 候选 `fed319a98`，最后运行时代码 `2019a6090`。[开发简报](https://github.com/oZlUche/packsoudc/blob/fed319a98/docs/collaboration/推进/2026-12-15-claude-P07-0-earth.md)说明没有对照下一次真实抽牌。[检验线已有证据](../../../reports/testing/2026-12-15-qa-joined.md)覆盖 `19b94710e` 的 288 组摆法、存档及编号。保留原结果，仅接续跨试摆和出征的验证。本单没有认定游戏缺陷，不阻塞 P06 开发。
 
 1. 用同一份隔离档、种子与出征配置，比较未进入试摆、反复进入退出、试摆中退出再重进三组。至少包含一次实际移动、切换卡牌和撤销。对照返回后库存、余额、进度与真实编号。

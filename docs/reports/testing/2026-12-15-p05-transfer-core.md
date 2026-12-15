@@ -24,7 +24,7 @@ PACKSDC_TEXT_SIZE=large xvfb-run -a -s "-screen 0 1920x1080x24 -nolisten tcp" go
 | B9 部分 | 只读档、主动阻断临时文件写入均撤回，恢复后原报价只成交一次。插入转移后刷新和补槽的对照结果未变。这些是预期负例，无非预期脚本错误 |
 | B11 界面部分 | 中英文三档字号通过控件测试。中文中号、英文大号实帧可见费用、不可撤销提示和两种操作，确认后金币为 980、鸢盾第二条为留白。发现下述辨识问题 |
 
-**游戏界面问题。** [QA-Transfer-Confirm](../../collaboration/qa/未解决区/QA-Transfer-Confirm.md) 记录最终确认无法按仓库位置复核同名来源。未观察到正常路线误扣另一件。**环境提示。** 两次实帧运行各有一条虚拟显示驱动不支持切换垂直同步的警告，均输出完成帧。未发现本轮工具故障。
+**游戏界面问题。** [QA-Transfer-Confirm](../../collaboration/qa/已复测/QA-Transfer-Confirm.md) 记录最终确认无法按仓库位置复核同名来源。未观察到正常路线误扣另一件。**环境提示。** 两次实帧运行各有一条虚拟显示驱动不支持切换垂直同步的警告，均输出完成帧。未发现本轮工具故障。
 
 **引用检验线，未在此重复复现。** [跨档确认](https://github.com/oZlUche/packsoudc/pull/1388#issuecomment-7730787621)已在服务入口复现，未确认界面可触发。[归属冲突](https://github.com/oZlUche/packsoudc/pull/1388#issuecomment-7730680763)和[原条异常](https://github.com/oZlUche/packsoudc/pull/1388#issuecomment-7730717831)来自人为预置的异常档，尚无正常流程生成证据。相应路线暂缓放行。
 

@@ -1,5 +1,9 @@
 # QA-Transfer-Session · A 档的转移报价可在 B 档扣费并消耗整件
 
+2026-12-15 · [独立复测通过](../../../reports/testing/2026-12-15-qa-batch4.md)。831ae43bb 后在 a60b4a2d9 用双路径、双槽、切回和读档重放确认旧报价失效，双方无损。刷新与补槽另见 [Process-Session](../已复测/QA-Process-Session.md)。
+
+## 原记录
+
 P05-6 新增服务层缺陷，待独立修复线程处理。暂缓跨档转移确认，其他开发并行。[通知主线](https://github.com/oZlUche/packsoudc/pull/1385#issuecomment-7729813432) · [设计](../../推进/P05-6-transfer.md) · [未在 B 预览的实录](../../../reports/testing/evidence/2026-12-15-qa-refresh-identity/only.txt)。未确认玩家界面可触发。
 
 1. collab/p05-6-transfer 的 1fe3f8ff9，父版 7f1f9ac2d 无转移。用 flow_support.flow 建两个不同路径的隔离档 A、B，均为 1000 金尘、零操作。各自 allocate_uid，1 为 kite_shield（flat 1、edge 1），2 为 steel_round_shield（flat 1、room 2），来源 loot，均存盘。

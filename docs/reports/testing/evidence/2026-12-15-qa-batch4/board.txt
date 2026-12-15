@@ -1,0 +1,12 @@
+QA board loaded true
+QA board start [920, 960, 1, false, [[1, "edge", 2.0, 1.0]]] why ""
+QA after board board 1 { "id": "edge", "value": 2 }
+QA board result "" disk [920, 960, 1, true, [[1, "room", 2.0, 0]]] replay "没有待选的刷新" keep "没有待选的刷新" final [920, 960, 1, true, [[1, "room", 2.0, 0]]]
+QA board loaded false
+QA distinct start [920, 960, 1, false, [[1, "edge", 2.0, 1.0]]] why ""
+QA after distinct board 2 { "id": "edge", "value": 2 }
+QA distinct result "" disk [920, 960, 1, true, [[1, "room", 2.0, 0]]] replay "没有待选的刷新" keep "没有待选的刷新" final [920, 960, 1, true, [[1, "room", 2.0, 0]]]
+QA board loaded true
+QA safe start [920, 960, 1, false, [[1, "edge", 2.0, 1.0]]] why ""
+QA after safe board 1 { "id": "edge", "value": 2 }
+QA safe result "" disk [920, 960, 1, true, [[1, "edge", 2.0, 0]]] replay "没有待选的刷新" keep "没有待选的刷新" final [920, 960, 1, true, [[1, "edge", 2.0, 0]]]
