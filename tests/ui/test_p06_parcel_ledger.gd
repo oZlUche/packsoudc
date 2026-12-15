@@ -115,7 +115,7 @@ static func run_unverified(t: TestCase) -> void:
 	r.parcel_plan = P06MapParcels.plan(r, meta, c.items, &"m")
 	r.parcel_done = P06MapParcels.commit(meta, r.parcel_plan)
 	var groups := P06ParcelLedger.groups(r, c.items)
-	t.eq([_keys_of(groups, u), _keys_of(groups, plain)], [[P06ParcelLedger.UNVERIFIED], [P06ParcelLedger.LOST]], "独一冲突那件待核实、另一件遗失")
+	t.eq([_keys_of(groups, u), _keys_of(groups, plain)], [[P06ParcelLedger.UNVERIFIED], [P06ParcelLedger.UNVERIFIED]], "独一冲突那件待核实；同一次混进了归属不明，另一件也整笔暂缓、待核实（QA-Loss-Conflict r2）")
 	var none := RunResult.new()
 	none.outcome = &"defeated"
 	none.lost_items = r.lost_items
