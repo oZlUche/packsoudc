@@ -1032,6 +1032,26 @@ func extracted_list() -> Array[String]:
 
 
 
+## QA-Transfer-Owner：编号 [param uid] 在局外各处一共有几件（仓库各页、局外棋盘、待领奖励、食堂仓库与锅）
+func uid_count(uid: int) -> int:
+	var n := 0
+	var lists: Array = []
+	if warehouse != null:
+		lists.append(warehouse.items())
+	if board != null:
+		lists.append(board.items())
+	lists.append(reward_pending)
+	if canteen != null and canteen.store != null:
+		lists.append(canteen.store.items())
+	if canteen != null and canteen.pot != null:
+		lists.append(canteen.pot.items())
+	for arr in lists:
+		for raw in arr:
+			if raw is ItemInstance and (raw as ItemInstance).uid == uid:
+				n += 1
+	return n
+
+
 ## 这次读档的标识；还没有就生成一个（只在内存里，从不存盘）
 func session_id() -> String:
 	if save_id == "":

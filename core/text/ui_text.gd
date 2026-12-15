@@ -2344,6 +2344,8 @@ const TEXT := {
 	"transfer.special": {"zh": "这一条是限定词条，不能转移", "en": "That's a restricted affix and can't be transferred"},
 	"transfer.bad_value": {"zh": "这一条的数值不合规则，不能转移", "en": "That affix's value doesn't match the rules, so it can't be transferred"},
 	"transfer.no_change": {"zh": "两条完全一样，转了也没变化", "en": "Both affixes are identical; nothing would change"},
+	"transfer.target_bad": {"zh": "保留的装备词条记录不对（数值、重复或条数），不能转移", "en": "The kept item's affix record is invalid (value, duplicate or count), so it can't be transferred"},
+	"transfer.owner": {"zh": "这件的编号在别处还有一件，归属对不上，不能转移", "en": "Another item elsewhere shares this item's id, so it can't be transferred"},
 	"transfer.dup": {"zh": "保留的装备别的位置已经有这一条", "en": "The kept item already has that affix elsewhere"},
 	"transfer.clash": {"zh": "和保留下来的其他词条互斥", "en": "It clashes with the kept item's other affixes"},
 	"transfer.fee_bad": {"zh": "转移费率没配好，暂不开放", "en": "Transfer fees are misconfigured, so it's closed"},

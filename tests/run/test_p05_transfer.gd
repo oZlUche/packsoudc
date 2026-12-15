@@ -367,3 +367,62 @@ static func run_slot_switch(t: TestCase) -> void:
 	for n in range(1, SaveSlots.COUNT + 1):
 		slots.remove(n)
 	S.cleanup("p05_tx_slots")
+
+
+## QA-Transfer-Owner：同编号的钢圆盾（或鸢盾）另放一件在局外棋盘 / 仓库第二页，存读后仍在 → 报价、提交都拒绝（归属对不上），零变化
+static func run_owner(t: TestCase) -> void:
+	t.begin("P05-6 · QA-Transfer-Owner：来源或目标的编号在局外棋盘 / 仓库第二页另有一件 → 报价与提交都拒绝、存读后照样拒绝、零变化")
+	var c := R._content()
+	for k in ["来源同号在局外棋盘", "来源同号在仓库第二页", "目标同号在仓库第二页"]:
+		ItemInstance.reset_uid_counter()
+		var kite := _shield(c.items, KITE, [["flat", 1], ["edge", 1]])
+		var steel := _shield(c.items, STEEL, [["flat", 1], ["room", 2]])
+		var f := R._flow(c, [kite, steel])
+		t.eq(String(_quote(f, kite.uid, 1, steel.uid, 1)["why"]), "", "%s：放进去之前能转" % k)
+		var twin := _shield(c.items, KITE if k.begins_with("目标") else STEEL, [["flat", 1], ["room", 2]])
+		twin.uid = kite.uid if k.begins_with("目标") else steel.uid
+		if k.ends_with("棋盘"):
+			f.meta.board = GridInventory.new(Vector2i(6, 6))
+			t.check(f.meta.board.try_add(twin), "%s：放上棋盘" % k)
+		else:
+			f.meta.warehouse.set_page_count(2)
+			t.check(f.meta.warehouse.place(twin, Vector2i(0, 0), 0, 1), "%s：放进第二页" % k)
+		for g in [f, _reloaded(t, c, f, k)]:
+			t.eq((g as GameFlow).meta.uid_count(twin.uid), 2, "%s：这个编号有两件" % k)
+			var before := _snap(g)
+			var p := _quote(g, kite.uid, 1, steel.uid, 1)
+			t.eq(String(p["why"]), UiText.t("transfer.owner"), "%s：报价拒绝" % k)
+			t.eq(String((g as GameFlow).transfer_affix(kite.uid, 1, steel.uid, 1, String(p["key"]))["why"]), UiText.t("transfer.owner"), "%s：提交拒绝" % k)
+			t.eq([_snap(g), (g as GameFlow).meta.uid_count(twin.uid)], [before, 2], "%s：零变化，两件都还在" % k)
+		S.cleanup(R.SLOT)
+
+
+static func _reloaded(t: TestCase, c: TestSupport.Content, f: GameFlow, k: String) -> GameFlow:
+	t.check(f.save_meta(), "%s：存档" % k)
+	return S.flow(c, R.SLOT, 0.0, null, true)
+
+
+## QA-Transfer-Data：消耗来源之前先核目标 —— 要换掉的原条实值被改成 99、两槽目标多追加一条重复的格挡 +1、其余条的值被改 →
+## 报价与提交都拒绝（存读后），钱尘、计数、来源原样；来源选中条值 99 照旧拒绝（对照）
+static func run_target_data(t: TestCase) -> void:
+	t.begin("P05-6 · QA-Transfer-Data：目标原条值 99 / 追加重复条 / 其余条值被改 → 消耗前拒绝零变化；来源条值 99 照旧拒绝")
+	var c := R._content()
+	var cases := [
+		["目标原条贴边值 99", [["flat", 1], ["edge", 99]], [["flat", 1], ["room", 2]], UiText.t("transfer.target_bad")],
+		["目标多一条重复格挡 +1", [["flat", 1], ["edge", 1], ["flat", 1]], [["flat", 1], ["room", 2]], UiText.t("transfer.target_bad")],
+		["目标其余条格挡值 99", [["flat", 99], ["edge", 1]], [["flat", 1], ["room", 2]], UiText.t("transfer.target_bad")],
+		["来源选中条值 99（对照）", [["flat", 1], ["edge", 1]], [["flat", 1], ["room", 99]], UiText.t("transfer.bad_value")],
+	]
+	for row in cases:
+		var k := String(row[0])
+		ItemInstance.reset_uid_counter()
+		var kite := _shield(c.items, KITE, row[1])
+		var steel := _shield(c.items, STEEL, row[2])
+		var f := R._flow(c, [kite, steel])
+		var g := _reloaded(t, c, f, k)
+		var before := _snap(g)
+		var p := _quote(g, kite.uid, 1, steel.uid, 1)
+		t.eq(String(p["why"]), String(row[3]), "%s：报价拒绝" % k)
+		t.eq(String(g.transfer_affix(kite.uid, 1, steel.uid, 1, String(p["key"]))["why"]), String(row[3]), "%s：提交拒绝" % k)
+		t.eq([_snap(g), g.meta.funds, g.meta.dust, g.meta.warehouse.has_item(steel.uid)], [before, 1000, 1000, true], "%s：不扣、来源还在、目标不变" % k)
+		S.cleanup(R.SLOT)

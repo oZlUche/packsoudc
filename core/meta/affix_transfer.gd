@@ -113,6 +113,9 @@ static func pair_why(meta: MetaState, target: ItemInstance, source: ItemInstance
 	why = item_why(meta, source, r)
 	if why != "":
 		return UiText.t("transfer.source_bad") % why
+	# QA-Transfer-Owner：两件各自只有一个归属（仓库各页、局外棋盘、待领奖励、食堂里都只有这一件这个编号）
+	if meta.uid_count(target.uid) != 1 or meta.uid_count(source.uid) != 1:
+		return UiText.t("transfer.owner")
 	if source.def.rarity != target.def.rarity:
 		return UiText.t("transfer.rarity")
 	if category_of(source.def, r) != category_of(target.def, r) or category_of(target.def, r) == "":
@@ -188,10 +191,13 @@ static func _slot_why(target: ItemInstance, td: Dictionary, t: int, source: Item
 	var old_id := StringName(String((trolls[t] as Dictionary).get("id", "")))
 	if not t_pool.has(old_id):
 		return UiText.t("refresh.special")
+	var stat := stat_of(target, r)
+	# QA-Transfer-Data：消耗来源之前先核目标本身 —— 被换掉的原条实值、条数不超容量、其余加工池条的值、没有重复
+	if target_why(target, trolls, t_pool, stat, r) != "":
+		return UiText.t("transfer.target_bad")
 	var id := StringName(String(neu.get("id", "")))
 	if not t_pool.has(id) or not s_pool.has(id):
 		return UiText.t("transfer.special")
-	var stat := stat_of(target, r)
 	if not AffixRefresh._is_int(neu.get("value")) or int(neu["value"]) != ItemAffixes.value_of(id, target.def, r, stat) \
 			or int(neu["value"]) != ItemAffixes.value_of(id, source.def, r, stat_of(source, r)):
 		return UiText.t("transfer.bad_value")
@@ -207,6 +213,24 @@ static func _slot_why(target: ItemInstance, td: Dictionary, t: int, source: Item
 	trial.append(String(id))
 	if not AffixRefresh._legal(trial, r.get("candidates", {}), ItemAffixes.complex_cap(target.def.rarity, r)):
 		return UiText.t("transfer.clash")
+	return ""
+
+
+## 目标现有词条自身合规：条数 ≤ 加工容量、编号不重复、加工池里的条（含要换掉的那条）值 = 规则值。合规返回空串
+static func target_why(target: ItemInstance, trolls: Array, t_pool: Array, stat: StringName, r: Dictionary) -> String:
+	if trolls.size() > ItemAffixes.process_cap(target.def, r):
+		return "cap"
+	var seen: Array[String] = []
+	for raw in trolls:
+		if not (raw is Dictionary):
+			return "row"
+		var id := String((raw as Dictionary).get("id", ""))
+		if id == "" or seen.has(id):
+			return "dup"
+		seen.append(id)
+		if t_pool.has(StringName(id)) and (not AffixRefresh._is_int((raw as Dictionary).get("value")) \
+				or int((raw as Dictionary)["value"]) != ItemAffixes.value_of(StringName(id), target.def, r, stat)):
+			return "value"
 	return ""
 
 
