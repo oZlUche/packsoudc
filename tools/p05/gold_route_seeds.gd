@@ -63,7 +63,7 @@ func _main() -> void:
 		var why := ""
 		var target := nodes[0]
 		if not S.walk_to(f, target, GameFlow.Screen.PREBATTLE) or s.is_over():
-			why = "没走到（%s）" % (s.end_reason if s.is_over() else "路不通")
+			why = "没走到（%s）" % (String(s.end_reason) if s.is_over() else "路不通")
 		elif f.screen != GameFlow.Screen.PREBATTLE:
 			why = "到了没开打（屏 %d）" % f.screen
 		else:
