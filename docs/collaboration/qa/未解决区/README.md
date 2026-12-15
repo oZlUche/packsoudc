@@ -6,13 +6,13 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 
 | 顺序 | 编号 | 影响 | 状态 |
 |---|---|---|---|
-| 1 | [QA-Entrust-Gift](QA-Entrust-Gift.md) | 旧试验档明确配发的背囊升级后仍能卖给商店 | 复测退回 |
-| 2 | [QA-Window-State](QA-Window-State.md) | 追索终态矛盾时仍返回快照，限异常输入 | 待修复 |
-| 3 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 最终候选回归 | 待补验 |
-| 4 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | 跨章与最终合流全量 | 待补验 |
-| 5 | [QA-Loss-Conflict](QA-Loss-Conflict.md) | P06-3 异常归属仍可能作为普通损失提交，正常追索继续 | 待核实 |
+| 1 | [QA-Loss-Conflict](QA-Loss-Conflict.md) | 重号冲突仍永久结算，限异常档，P06-3 和 4 均复现 | 待修复 |
+| 2 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 最终候选回归 | 待补验 |
+| 3 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | 跨章与最终合流全量 | 待补验 |
 
-[本轮复测](../../../reports/testing/2026-12-15-qa-entrust-fix.md) · [Overflow](../已复测/QA-Entrust-Overflow.md) · [Session](../已复测/QA-Entrust-Session.md) · [Transfer-Data](../已复测/QA-Transfer-Data.md)
+[遗失归属与旧档复测](../../../reports/testing/2026-12-15-qa-loss-check.md) · [Entrust-Gift](../已复测/QA-Entrust-Gift.md) · [Window-State](../已复测/QA-Window-State.md)
+
+[上轮复测](../../../reports/testing/2026-12-15-qa-entrust-fix.md) · [Overflow](../已复测/QA-Entrust-Overflow.md) · [Session](../已复测/QA-Entrust-Session.md) · [Transfer-Data](../已复测/QA-Transfer-Data.md)
 
 f263125d3 [Selector-Blank](../已复测/QA-Selector-Blank.md) · [托付容量与遗失筛选复测](../../../reports/testing/2026-12-15-qa-overflow.md)
 

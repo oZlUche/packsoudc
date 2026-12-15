@@ -1,0 +1,15 @@
+QA inserted true
+QA checkpoint ["duplicate", true, true]
+QA loaded true
+QA owned [[1, &"bag_leather"], [2, &"bag_leather"], [3, &"shortsword"], [4, &"salve"], [5, &"bandage"], [6, &"ration"], [7, &"messenger_pack"], [8, &"sacrifice_box"], [9, &"travelers_old_pack"], [3, &"plate_cuirass"]]
+QA setup ["duplicate", 3, &"shortsword", 3, &"plate_cuirass", true, true, true]
+QA result ["invalid", { "source": "departure", "def": "shortsword", "target": "lost" }, [1, 2, 3, 4, 5, 6, 7, 8, 3], 0, false]
+QA disk [true, 1, false, <null>, 0, 0]
+QA inserted true
+QA protect truetrue
+QA checkpoint ["protected", true, true]
+QA loaded true
+QA owned [[1, &"bag_leather"], [2, &"bag_leather"], [4, &"salve"], [5, &"bandage"], [6, &"ration"], [7, &"messenger_pack"], [8, &"sacrifice_box"], [9, &"travelers_old_pack"], [3, &"plate_cuirass"], [3, &"shortsword"]]
+QA setup ["protected", 3, &"shortsword", 3, &"plate_cuirass", true, true, true]
+QA result ["none", { "source": "departure", "def": "shortsword", "target": "entrusted" }, [1, 2, 4, 5, 6, 7, 8], 1, false]
+QA disk [true, 1, false, <null>, 0, 1]

@@ -8,7 +8,7 @@
 
 - **保护与遗失。** [#1403](https://github.com/oZlUche/packsoudc/pull/1403) `5b83712af` 与 [#1407](https://github.com/oZlUche/packsoudc/pull/1407) `e123155b5` 已跑保护、遗失和筛选。确认已接 `f263125d3`。初试采用现有可配置名单，稀有及以上的武器、盾、防具允许包含独一装备，排除禁止随机来源的专属件。已有行囊不覆盖，独有占用持续到确认解除。数量不作验收常量。
 - **归属冲突。** [QA-Loss-Conflict](../qa/未解决区/QA-Loss-Conflict.md) 限异常结算，保留可恢复状态，不判永久损失，不发补偿或副本，不设额外领奖入口。正常无候选、已有记录和同章追索继续。战败逐件解释交新卡 [P06-3B](发布/P06-3B.md)，不打断 4。
-- **追索期限。** [#1408](https://github.com/oZlUche/packsoudc/pull/1408) `cd516c654` 正常窗口可接 [#1413](https://github.com/oZlUche/packsoudc/pull/1413)。新遗失记录尚未落图，窗口从 waiting 开始。末次放置后余零仍能取，未取离章才到期。见 [4 的字段映射](发布/P06-4.md)。[QA-Window-State](../qa/未解决区/QA-Window-State.md) 所列矛盾终态不放行，不能据此重建。二线继续 [5A](发布/P06-5A.md)。
+- **追索期限。** [#1408](https://github.com/oZlUche/packsoudc/pull/1408) `cd516c654` 正常窗口可接 [#1413](https://github.com/oZlUche/packsoudc/pull/1413)。新遗失记录尚未落图，窗口从 waiting 开始。末次放置后余零仍能取，未取离章才到期。见 [4 的字段映射](发布/P06-4.md)。[QA-Window-State](../qa/已复测/QA-Window-State.md) 所列矛盾终态不放行，不能据此重建。二线继续 [5A](发布/P06-5A.md)。
 
 <a id="p06-bag-access"></a>
 ## 2026-12-15 · P06-2 设计答复与一线续单
@@ -36,7 +36,7 @@
 
 [主线定向报告与证据](../../reports/testing/2026-12-15-p06-entrust-location.md) · 本次决定限开发交接，阶段未放行。后补简报如未改代码，沿用本次实测。
 
-- 一线 [P06-1 #1394](https://github.com/oZlUche/packsoudc/pull/1394) `78a9468ad` 普通与远程共格、两种顺序的战败结算支持后续开发。交出按持久实物键、数量和封存状态核对的清单、自测与简报后直接接 [P06-2](发布/P06-2.md)。[QA-Entrust-Session](../qa/已复测/QA-Entrust-Session.md) 暂缓旧预览跨档或重载确认，[QA-Entrust-Gift](../qa/未解决区/QA-Entrust-Gift.md) 暂缓试验配发包永久入账与变现。两项均由检验线跟进，不等返修开下一卡。
+- 一线 [P06-1 #1394](https://github.com/oZlUche/packsoudc/pull/1394) `78a9468ad` 普通与远程共格、两种顺序的战败结算支持后续开发。交出按持久实物键、数量和封存状态核对的清单、自测与简报后直接接 [P06-2](发布/P06-2.md)。[QA-Entrust-Session](../qa/已复测/QA-Entrust-Session.md) 暂缓旧预览跨档或重载确认，[QA-Entrust-Gift](../qa/已复测/QA-Entrust-Gift.md) 暂缓试验配发包永久入账与变现。两项均由检验线跟进，不等返修开下一卡。
 - 二线 [P06-4A #1399](https://github.com/oZlUche/packsoudc/pull/1399) `40f694e3a` 的落点选择规则通过。交出模块、样本与简报后，一线按代码 SHA 接 [P06-4](发布/P06-4.md)，放置前复核真实可达性。二线不改地图和存档。[3A 简报](https://github.com/oZlUche/packsoudc/commit/557edd023) 只改个人记录，沿用下方结论。同值按稳定实物键逐字排序。
 - 引用检验线 [E3 对照](https://github.com/oZlUche/packsoudc/pull/1397#issuecomment-7732794081)，所测路线未见试摆改变后续抽牌。该证据不改变试摆窗口修复待集成的状态。
 

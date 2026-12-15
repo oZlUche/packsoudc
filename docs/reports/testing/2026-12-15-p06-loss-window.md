@@ -34,6 +34,6 @@ Godot `4.7.1.stable.official.a13da4feb`。每个 SHA 分别导出 assets、core�
 
 ## 交接与未测
 
-- [QA-Loss-Conflict](../../collaboration/qa/未解决区/QA-Loss-Conflict.md) 依据简报与静态差异提交，未证实普通玩家可触发。[QA-Window-State](../../collaboration/qa/未解决区/QA-Window-State.md) 的异常终态引用检验线独立结果，未重跑。两项均局部保留。
+- [QA-Loss-Conflict](../../collaboration/qa/未解决区/QA-Loss-Conflict.md) 依据简报与静态差异提交，未证实普通玩家可触发。[QA-Window-State](../../collaboration/qa/已复测/QA-Window-State.md) 的异常终态引用检验线独立结果，未重跑。两项均局部保留。
 - Claude 报告旧 b41311ea1 全量因禁用来源引用失败，调整名单后的 e123155b5 只复跑相关套件。保护全量及窗口快速档自报因既有静态警告退出 1。本轮未跑全量。名单、永久词条与附魔、跨进程及相关覆盖交 [QA-Entrust-Coverage](../../collaboration/qa/未解决区/QA-Entrust-Coverage.md)。
 - 正式来源、空匣出发提示、逐件战败页、追索到再撤离、重建、完整认证与破产路线、全部字号及编辑器均未在本轮验完。真人与实机待集中验证。未合并开发候选。
