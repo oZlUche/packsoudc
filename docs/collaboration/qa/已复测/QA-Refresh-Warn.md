@@ -1,5 +1,9 @@
 # QA-Refresh-Warn · 首次付款提示落在可视区外
 
+**2026-12-15 第二次复测通过。** [#1375](https://github.com/oZlUche/packsoudc/pull/1375) 候选 7bc29086e。1600×1000、中英文三档、自动定位、取消重选、切语言与鼠标付款通过。第 12、30 帧英文大号滚动 112，提示与付款键完整可见。[图形证据和命令](../../../reports/testing/2026-12-15-qa-refresh-identity.md)。真人实机仍后置。
+
+## 原始记录
+
 ## 2026-12-15 复测退回 · 自动滚动时序
 
 [#1375](https://github.com/oZlUche/packsoudc/pull/1375#issuecomment-7727729797) 的 00637939f、4e677a130 在 4e677a130 复测。提示已移到按钮前。继续暂缓首次付费告知。[实际帧证据](../../../reports/testing/evidence/2026-12-15-qa-refresh-retest/late.txt) · [命令与结果](../../../reports/testing/2026-12-15-qa-refresh-retest.md)

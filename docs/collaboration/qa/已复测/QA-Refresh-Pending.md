@@ -1,5 +1,9 @@
 # QA-Refresh-Pending · 异常待选换新可覆盖非目标位
 
+**2026-12-15 第三次复测通过。** [#1375](https://github.com/oZlUche/packsoudc/pull/1375) 的 5e2d9d93c，仓库两种顺序、凭据缺失与错挂均拒售原件并拒绝错误换新。正常支付、留旧和失败回滚对照通过，定向 608 项。[报告](../../../reports/testing/2026-12-15-qa-refresh-identity.md)。历史无报价格式另见 [Legacy](../未解决区/QA-Refresh-Legacy.md)。
+
+## 原始记录
+
 ## 2026-12-15 复测退回 · 同快照异 UID
 
 [#1375](https://github.com/oZlUche/packsoudc/pull/1375#issuecomment-7727711507) 的 afa2b5eb0 在 4e677a130 复测。原槽号、操作号、重复条及错误数值已拒绝。继续暂缓异常恢复和换新。[完整证据](../../../reports/testing/evidence/2026-12-15-qa-refresh-retest/target.txt) · [命令与结果](../../../reports/testing/2026-12-15-qa-refresh-retest.md)
@@ -29,3 +33,14 @@ Claude 可立即按[检验线新增对照](https://github.com/oZlUche/packsoudc/
 1. 先核对身份，再对账。保留读档时的原始保护信息，检查已存付款报价中的操作号、UID、定义与槽位是否和待选、仓库实例、原保护标记一致。当前 [reconcile](https://github.com/oZlUche/packsoudc/blob/25a084e1a/core/meta/affix_refresh.gd#L406) 会先移动保护，随后检查已丢失原始证据。不能从可疑 UID 重建保护再用它证明 UID 正确。首次报价时还没锁位，注意区分报价前和付费后快照，不能按今天的费率重建旧凭据。
 2. 有冲突时不移动原保护，不允许应用新条，也不能先卖掉真正付费的那件。只提供明确的安全留旧出口。成功时同时结清待选和该笔临时保护，两件原条、永久锁、玩家锁和余额不动。写失败恢复待选和保护。旧记录缺完整报价时先用原有独立证据核对，无法唯一确认才走安全留旧，不追扣、不自动代选。完整报价重交继续逐字匹配。
 3. 按原单双件场景做成一对测试。B 先留旧，A 再付费。正常重读仅 A 可换新。只改待选 UID 指向 B 后重读，换新必须拒绝，尝试卖 A 也必须拒绝，安全留旧后再读两件均保留原条。反向交换仓库顺序再验，避免按首件命中。另保留费率变化、重复提交和写失败对照。交付前用旧版证明新增反例能失败。
+
+## 2026-12-15 第二次复测退回 · 凭据缺失和错挂
+
+[#1375 反馈](https://github.com/oZlUche/packsoudc/pull/1375#issuecomment-7729111626) · 7bc29086e · [正序](../../../reports/testing/evidence/2026-12-15-qa-refresh-identity/target.txt) · [逆序](../../../reports/testing/evidence/2026-12-15-qa-refresh-identity/reverse.txt)
+
+原双件只改待选 UID，A 已不能卖，B 不能换新，安全留旧通过。继续使用两件同快照、B 先留旧再由 A 付款的测试档，独立注入以下两种冲突，均 save_meta 后重读。仅异常档，未发现常规付款会这样写入。
+
+1. missing 仅删除 A.state.process_hold。报价和待选均指 A。换新提示异常，但 sell_item(A) 仍入账 300 金，读回只剩 B，待选未清。开发测试已排除本组出售断言，需补齐。
+2. moved 把 A 的 process_hold 移至 B，同时将 pending.uid 改成 B。双方 key 仍写 A。读回判正常，A 能卖 300 金，B 能换成 room，余 1140 金、920 尘。仓库换序仍复现。
+
+[hold_matches](https://github.com/oZlUche/packsoudc/blob/7bc29086e/core/meta/affix_refresh.gd#L376-L382)仅比较两份凭据，没有解析报价绑定的身份。[held 与 reconcile](https://github.com/oZlUche/packsoudc/blob/7bc29086e/core/meta/affix_refresh.gd#L416-L430)在缺标记时未保护原件。请保留原始证据，核验报价内操作号、实例、定义与槽，未结清前禁止原件流出。两组都须拒绝换新和卖 A，留旧后余额 840/920、两件原条与永久锁不变，写失败仍受保护。继续暂缓异常恢复与换新。

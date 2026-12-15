@@ -15,4 +15,4 @@
 
 用 PACKSDC_TEXT_SIZE 分别取 small、medium、large，语言取 zh、en。逐组运行 `xvfb-run -a godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tools/p05/refresh_shot.gd -- <目录> <语言>`。Mesa llvmpipe 下六次均退出 0，共 36 帧，V-Sync 警告属虚拟显示限制。逐步查看中文中号六帧，其余组合抽看报价、待选或结果。探针直接调用界面操作，重建基地画面复用内存，磁盘恢复由 B9 另测。
 
-首次付款告知见 [QA-Refresh-Warn](../../collaboration/qa/未解决区/QA-Refresh-Warn.md)。引用[检验线 #1376](https://github.com/oZlUche/packsoudc/pull/1376) 的 QA-Refresh-Pending、QA-Refresh-Quote，异常恢复、换新及重交暂缓放行。主线未重复复现检验单或跑全量。真人体验、实机及实际滚动手感未测。待检验线确认并按新代码核验相关核心后再整体交接。
+首次付款告知见 [QA-Refresh-Warn](../../collaboration/qa/已复测/QA-Refresh-Warn.md)。引用[检验线 #1376](https://github.com/oZlUche/packsoudc/pull/1376) 的 QA-Refresh-Pending、QA-Refresh-Quote，异常恢复、换新及重交暂缓放行。主线未重复复现检验单或跑全量。真人体验、实机及实际滚动手感未测。待检验线确认并按新代码核验相关核心后再整体交接。

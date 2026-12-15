@@ -1,0 +1,14 @@
+seed
+QA seed ""[920, 960, 1, true, { "id": "room", "value": 2, "src": "process" }]
+read
+QA read [920, 960, 1, true, { "id": "room", "value": 2, "src": "process" }] retry "" same true
+QA take "这次刷新的记录对不上，只能保留原词条收尾"
+QA final [920, 960, 1, false, { "id": "edge", "value": 2 }]
+qr81
+QA old [1, 1, "1", 1, { "id": "room", "value": 2, "src": "process" }]
+QA take ""
+QA final [920, 960, 1, true, { "id": "room", "value": 2, "src": "process" }]
+rr84
+QA old [1, 1, "1", 1.0, { "id": "room", "value": 2, "src": "process" }]
+QA take "这次刷新的记录对不上，只能保留原词条收尾"
+QA final [920, 960, 1, false, { "id": "edge", "value": 2 }]
