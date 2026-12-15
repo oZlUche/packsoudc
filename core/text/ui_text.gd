@@ -2318,6 +2318,7 @@ const TEXT := {
 	"fill.full": {"zh": "已达槽位上限", "en": "All affix slots are full"},
 	"fill.empty": {"zh": "仍有空位，但没有可添加的词条", "en": "There's room, but no affix can be added"},
 	"fill.fee_bad": {"zh": "补槽费率没配好，暂不开放", "en": "Add-affix fees are misconfigured, so it's closed"},
+	"fill.src_bad": {"zh": "这件的词条来源认不出来，不能补", "en": "This item's affix source isn't recognised, so nothing can be added"},
 	"fill.stale": {"zh": "这次补槽已经做过了，下面是现在的样子", "en": "That add was already done; this is the item now"},
 	"fill.list_empty": {"zh": "仓库里没有能补词条的装备", "en": "Nothing in the Warehouse can take another affix"},
 	"fill.pick_item": {"zh": "选一件装备补一条词条", "en": "Pick an item to add an affix to"},

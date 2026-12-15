@@ -250,3 +250,128 @@ static func _inside(view: Rect2, c: Control) -> bool:
 		return false
 	var r := c.get_global_rect()
 	return r.size.y > 0.0 and r.position.y >= view.position.y - 0.5 and r.end.y <= view.end.y + 0.5
+
+
+## QA-Refresh-Warn 复测退回 · 真实帧（运行器在所有套件之后单独跑 wait_ 用例）：窗口 1600×1000，建屏选件后等 6 帧，
+## pressed 第 3 条的【刷新】，在第 12、30 帧读实际裁剪区域（滚动视口）—— 不代调 _settle / reveal、不改滚动值、不调尺寸。
+## 费用、完整提示、付款键同时在视口里；付款键用真实鼠标点得动。中英 × 小中大、切语言、取消重选；读数打印到 [WARN-FRAMES] 行
+static func wait_refresh_warn_frames(t: TestCase, root: Window) -> void:
+	t.begin("QA-Refresh-Warn · 真实帧 1600×1000：选位后第 12、30 帧费用、提示、付款键都在视口里（中英 × 小中大、切语言、取消重选），不手动 reveal")
+	t.check(root != null and root.is_inside_tree(), "有窗口可跑真实帧")
+	t.hold()
+	_warn_frames(t, root)
+
+
+static func _warn_frames(t: TestCase, root: Window) -> void:
+	var tree := root.get_tree()
+	var keep_lang := UiText.lang
+	var keep_size := UiTheme.text_size
+	var keep_win := root.size
+	root.size = Vector2i(1600, 1000)
+	for lang in ["en", "zh"]:
+		for tier in [&"large", &"medium", &"small"]:
+			UiText.lang = lang
+			UiTheme.set_text_size(tier)
+			var tag := "%s %s" % [lang, tier]
+			var c := await _open(root)
+			var box: RefreshBox = c["box"]
+			box.button("slot_2").pressed.emit()     # 第 6 帧
+			for _i in 6:
+				await tree.process_frame
+			_frame_read(t, box, "%s 第 12 帧" % tag)
+			for _i in 18:
+				await tree.process_frame
+			_frame_read(t, box, "%s 第 30 帧" % tag)
+			var f: GameFlow = c["flow"]
+			t.eq([f.meta.funds, f.meta.dust, f.meta.process_ops], [1000, 1000, 0], "%s：只看报价，没扣没抽" % tag)
+			if lang == "en" and tier == &"large":
+				# 付款键用真实鼠标点（不直接调 confirm）
+				_click(root, box.button("confirm"))
+				for _i in 2:
+					await tree.process_frame
+				t.eq([f.meta.funds, f.meta.dust, f.meta.process_ops], [920, 960, 1], "%s：真实鼠标点付款键：扣 80 金 40 尘一次" % tag)
+			(c["screen"] as Node).queue_free()
+			W178._cleanup()
+	# 切语言：英文大号选位后第 2 帧切中文重画（和设置页切语言一样整页重画），旧回调不抢滚动
+	UiTheme.set_text_size(&"large")
+	UiText.lang = "en"
+	var c2 := await _open(root)
+	var b2: RefreshBox = c2["box"]
+	b2.button("slot_2").pressed.emit()
+	for _i in 2:
+		await tree.process_frame
+	UiText.lang = "zh"
+	b2.rebuild()
+	for _i in 10:
+		await tree.process_frame
+	_frame_read(t, b2, "切到中文 第 10 帧")
+	for _i in 18:
+		await tree.process_frame
+	_frame_read(t, b2, "切到中文 第 28 帧")
+	# 取消重选：同一帧里选位又取消 → 旧回调作废，滚动不动；再选位 → 第 12、30 帧都可见；不预扣、不重复提交
+	b2.button("cancel").pressed.emit()
+	var sc := b2.scroll_box()
+	var sv := sc.scroll_vertical
+	b2.button("slot_2").pressed.emit()
+	b2.button("cancel").pressed.emit()
+	for _i in 12:
+		await tree.process_frame
+	t.check(b2.confirm_area() == null and sc.scroll_vertical <= sv, "选位后同帧取消：没有确认区，旧回调没把纸往下滚（%d → %d）" % [sv, sc.scroll_vertical])
+	b2.button("slot_2").pressed.emit()
+	for _i in 12:
+		await tree.process_frame
+	_frame_read(t, b2, "取消重选 第 12 帧")
+	for _i in 18:
+		await tree.process_frame
+	_frame_read(t, b2, "取消重选 第 30 帧")
+	var f2: GameFlow = c2["flow"]
+	t.eq([f2.meta.funds, f2.meta.dust, f2.meta.process_ops, f2.meta.process_pending], [1000, 1000, 0, {}], "切语言、取消重选：没预扣、没提交")
+	(c2["screen"] as Node).queue_free()
+	W178._cleanup()
+	root.size = keep_win
+	UiText.lang = keep_lang
+	UiTheme.set_text_size(keep_size)
+	t.release()
+
+
+## 建屏、到刷新页签、选那根金杖，再等 6 帧
+static func _open(root: Window) -> Dictionary:
+	ItemInstance.reset_uid_counter()
+	var f := W178._flow()
+	var staff := _setup(f)
+	var s: Control = W178._screen(f, root)
+	s.show_tab("smithy")
+	var p = s.smithy_panel()
+	p.show_group("refresh")
+	var box: RefreshBox = p.refresh_box()
+	box.pick_item(staff.uid)
+	for _i in 6:
+		await root.get_tree().process_frame
+	return {"flow": f, "screen": s, "box": box}
+
+
+## 读实际裁剪区域：费用、提示（首次）、付款键都整块落在滚动视口里
+static func _frame_read(t: TestCase, box: RefreshBox, tag: String) -> void:
+	var sc := box.scroll_box()
+	var view := sc.get_global_rect()
+	var fee := _label_of(box, UiText.t("refresh.fee") % [80, 40])
+	var warn := _label_of(box, UiText.t("refresh.warn"))
+	var ok := box.button("confirm")
+	var r := func(c: Control) -> String: return str(c.get_global_rect()) if c != null else "null"
+	print("[WARN-FRAMES] %s · 视口 %s · 滚动 %d / %d（页 %.0f）· 费用 %s · 提示 %s · 付款键 %s" % [tag, view, sc.scroll_vertical,
+		int(sc.get_v_scroll_bar().max_value), sc.get_v_scroll_bar().page, r.call(fee), r.call(warn), r.call(ok)])
+	t.check(_inside(view, fee) and _inside(view, warn) and _inside(view, ok),
+		"%s：费用、提示、付款键都在视口里（视口 %s，滚动 %d；费用 %s；提示 %s；付款键 %s）" % [tag, view, sc.scroll_vertical, r.call(fee), r.call(warn), r.call(ok)])
+
+
+static func _click(root: Window, b: Button) -> void:
+	if b == null:
+		return
+	var at := b.get_global_rect().get_center()
+	for down in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = down
+		e.position = at
+		e.global_position = at
+		root.push_input(e)

@@ -229,6 +229,62 @@ static func run_reject(t: TestCase) -> void:
 	t.eq(AffixFill.item_why(f.meta, staff), UiText.t("fill.held"), "待选目标：保护中")
 
 
+## QA-Fill-Source：来源改成不认识的值（other）或旧夹具的 loot（bloodletter 不在 loot 点名清单里）→ 主属性为空，预览、提交都拒绝，零变化；
+## 合法的 real 和没有词条数据的旧物照常能补（对照）
+static func run_source(t: TestCase) -> void:
+	t.begin("P05-5 · QA-Fill-Source：主属性为空的来源（other / 旧夹具 loot）预览、提交都拒绝零变化；real、无来源旧物照常")
+	var c := _content()
+	var items := c.items
+	var bad := {}
+	for src in ["other", "loot"]:
+		var it := _blue_locked(items)
+		ItemAffixes.of(it)["src"] = src
+		ItemAffixes.of(it).erase(AffixRefresh.LOCK_KEY)
+		bad[src] = it
+	var real := _blue_locked(items)
+	t.eq(String(ItemAffixes.of(real).get("src", "")), "real", "对照件来源是 real")
+	var old := _bare(items, BLUE, false)
+	var f := R._flow(c, [bad["other"], bad["loot"], real, old])
+	for src in bad:
+		var u: int = (bad[src] as ItemInstance).uid
+		t.eq(String(ItemAffixes.stat_for((bad[src] as ItemInstance).def, src)), "", "%s：主属性为空（前提）" % src)
+		var before := _snap(f, u)
+		var p := AffixFill.plan(f.meta, u, items)
+		t.eq(String(p["why"]), UiText.t("fill.src_bad"), "%s：预览拒绝" % src)
+		t.eq(String(f.fill_affix(u, String(p["key"]))["why"]), UiText.t("fill.src_bad"), "%s：提交拒绝" % src)
+		t.eq(_snap(f, u), before, "%s：零变化（不扣费、不写 0 值词条）" % src)
+	for row in [[real, "real"], [old, "无词条旧物"]]:
+		var inst: ItemInstance = row[0]
+		var n0 := _ids(inst).size()
+		var res := f.fill_affix(inst.uid, String(AffixFill.plan(f.meta, inst.uid, items)["key"]))
+		t.eq(String(res["why"]), "", "%s：照常能补" % row[1])
+		var last: Dictionary = (ItemAffixes.of(inst)["rolls"] as Array)[n0]
+		t.check(int(last.get("value", 0)) > 0, "%s：补上的值不是 0（%s）" % [row[1], last])
+
+
+## QA-Fill-Stale：看过补槽报价没付，去刷新一次（占了操作号、补槽次数没动）再交旧报价 → 「情况变了」而不是「已经做过」；
+## 真做过的补槽重交才是「已经做过」，都不重扣
+static func run_stale_text(t: TestCase) -> void:
+	t.begin("P05-5 · QA-Fill-Stale：操作号被刷新占了 → refresh.quote_changed；真补过再交 → fill.stale；都不重扣")
+	var c := _content()
+	var items := c.items
+	var staff := R._staff(items, ["flat", "pct", "edge"])
+	var axe := _bare(items, BLUE)     # 蓝装容量 2：补一条后还有空位，重交才走到「做过了」
+	var f := R._flow(c, [staff, axe])
+	var q := String(AffixFill.plan(f.meta, axe.uid, items)["key"])
+	t.eq(f.refresh_affix(staff.uid, 2, String(AffixRefresh.plan(f.meta, staff.uid, 2, items)["key"])), "", "转去刷新第 3 位")
+	t.eq(f.choose_refresh(1, false), "", "留旧")
+	t.eq([f.meta.process_ops, f.meta.fill_ops], [1, 0], "刷新占了操作号 1，补槽次数仍 0")
+	var before := _snap(f, axe.uid)
+	t.eq(String(f.fill_affix(axe.uid, q)["why"]), UiText.t("refresh.quote_changed"), "交原来的补槽报价：情况变了（不是做过了）")
+	t.eq(_snap(f, axe.uid), before, "零变化")
+	var q2 := String(AffixFill.plan(f.meta, axe.uid, items)["key"])
+	t.eq(String(f.fill_affix(axe.uid, q2)["why"]), "", "按新报价补")
+	var paid := _snap(f, axe.uid)
+	t.eq(String(f.fill_affix(axe.uid, q2)["why"]), UiText.t("fill.stale"), "同一报价再交：已经做过")
+	t.eq(_snap(f, axe.uid), paid, "不重扣")
+
+
 static func run_kinds(t: TestCase) -> void:
 	t.begin("P05-5 · B9 种类隔离：先补再刷 / 只刷，刷新结果一样；先刷再补 / 只补，补槽结果一样（老档 fill_ops 缺省 0，刷新种子不变）")
 	var c := _content()
