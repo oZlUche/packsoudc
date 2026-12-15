@@ -85,3 +85,36 @@ static func frame_ask(t: TestCase, root: Window) -> void:
 		(s["game"] as Node).queue_free()
 		Support.cleanup(PREFIX)
 	UiText.lang = keep
+
+
+static func frame_clue(t: TestCase, root: Window) -> void:
+	t.begin("P06-4 r2 · 地图协会线索上图：没到节点不画；调查画一片范围、落点悬停不点名；结案落点一圈 + 悬停说附近，不露包里有什么")
+	var keep := UiText.lang
+	for lang in ["zh", "en"]:
+		UiText.lang = lang
+		var s := game_at_parcel(root)
+		if s["game"] == null:
+			t.check(false, "%s：开局、有落点" % lang)
+			continue
+		var flow: GameFlow = s["flow"]
+		var map = s["map"]
+		var run: RunState = s["run"]
+		var c = s["c"]
+		var id := P06ParcelTrip.node_of(run)
+		var view: MapView = map._view
+		map._refresh_parcel_clue()
+		t.eq(view.parcel_clue, {}, "%s：没到声望节点不画" % lang)
+		t.eq(map.parcel_tip(id), "", "%s：悬停也不说" % lang)
+		flow.meta.commissions.rep["cartographers"] = Commissions.INQUIRY_REP
+		map._refresh_parcel_clue()
+		t.eq(view.parcel_clue.get("level", ""), P06ParcelTrip.CLUE_SURVEY, "%s：调查上图" % lang)
+		t.eq(map.parcel_tip(id), "", "%s：调查不点名哪个点" % lang)
+		flow.meta.commissions.rep["cartographers"] = Commissions.FINALE_REP
+		map._refresh_parcel_clue()
+		t.eq(view.parcel_clue.get("node", -1), id, "%s：结案标在落点" % lang)
+		var tip: String = map.parcel_tip(id)
+		t.check(tip.begins_with(UiText.t("parcel.marked")), "%s：悬停先说是协会标的遗失包裹" % lang)
+		t.check(not tip.contains(Names.of(Protection._small(c))), "%s：不露包里有什么" % lang)
+		(s["game"] as Node).queue_free()
+		Support.cleanup(PREFIX)
+	UiText.lang = keep

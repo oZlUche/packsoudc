@@ -106,6 +106,44 @@ static func visible_here(run: RunState, meta: MetaState) -> bool:
 	return open_why(run, meta) == ""
 
 
+## 地图协会的追索线索（只读：不耗资源、不碰随机数、不改存档）。有真实落点、还没开、局外还是同一包、
+## 这一方到了对应声望节点才给：调查（[constant Commissions.EFFECT_INQUIRY]）= 大致方位 `{"level": "survey", "node"}`
+## （界面只画一片范围，不点名哪个点）；结案（[constant Commissions.EFFECT_FINALE]）= 准确标记加附近风险
+## `{"level": "case", "node", "risk": {"battle": n, "elite": n}}` —— 风险只数相邻、没走过、本来就看得见类型的战斗点，
+## 随机 / 事件这些藏着的不算、不揭。其余情况一律空表（默认静默）
+const CLUE_SURVEY := "survey"
+const CLUE_CASE := "case"
+const SOCIETY := &"cartographers"
+const RISK_TYPES: Array[StringName] = [&"battle", &"elite"]
+
+
+static func clue(run: RunState, meta: MetaState) -> Dictionary:
+	if run == null or meta == null or run.is_over() or run.parcel_trip.is_empty() or run.map == null:
+		return {}
+	var trip := run.parcel_trip
+	var at := node_of(run)
+	if at < 0 or bool(trip.get(OPENED, false)) or run.map.get_node(at) == null:
+		return {}
+	var p := P06MapParcels.of(meta, StringName(String(trip[MAP])))
+	if p.is_empty() or String(p.get("event", "")) != String(trip[EVENT]):
+		return {}
+	var f := Commissions.faction(SOCIETY)
+	if f == null or meta.commissions == null:
+		return {}
+	if Commissions.has_effect(meta.commissions, f, Commissions.EFFECT_FINALE):
+		var risk := {}
+		for t in RISK_TYPES:
+			risk[String(t)] = 0
+		for n in run.map.neighbors(at):
+			var node := run.map.get_node(n)
+			if node != null and not node.is_visited() and RISK_TYPES.has(node.type):
+				risk[String(node.type)] = int(risk[String(node.type)]) + 1
+		return {"level": CLUE_CASE, "node": at, "risk": risk}
+	if Commissions.has_effect(meta.commissions, f, Commissions.EFFECT_INQUIRY):
+		return {"level": CLUE_SURVEY, "node": at}
+	return {}
+
+
 ## 当前点有开过的本局容器且还有东西
 static func box_here(run: RunState) -> bool:
 	if run == null or run.is_over() or run.parcel_box == null or not bool(run.parcel_trip.get(OPENED, false)):

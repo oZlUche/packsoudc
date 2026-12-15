@@ -1140,6 +1140,11 @@ func parcel_visible() -> bool:
 	return P06ParcelTrip.visible_here(run, meta)
 
 
+## P06-4 r2：地图协会的追索线索（只读；见 [method P06ParcelTrip.clue]）。切片 / 教程这一趟本来就没有包裹
+func parcel_clue() -> Dictionary:
+	return P06ParcelTrip.clue(run, meta)
+
+
 ## P06-4 r2：当前点上有开过的、还没拿完的本局容器
 func parcel_box_here() -> bool:
 	return P06ParcelTrip.box_here(run)

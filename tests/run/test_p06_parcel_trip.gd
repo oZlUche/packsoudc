@@ -229,3 +229,53 @@ static func run_no_location(t: TestCase) -> void:
 	var r := _fail(f, run)
 	t.check(r != null and r.parcel_done == P06MapParcels.DONE_REPLACED and String(P06MapParcels.of(f.meta, c.chapter.id)["event"]) == id_, "没落点也按这次失败覆盖")
 	Support.cleanup(PREFIX)
+
+
+static func run_clue(t: TestCase) -> void:
+	t.begin("P06-4 r2 · 地图协会线索：没到声望节点静默；调查只给大致范围；结案给准确点与相邻看得见的战斗数；查看不动档不动随机数；开了、包被换掉就没有")
+	var c = NodeScreens._content()
+	var f := _flow(c)
+	_seed_parcel(t, f, c)
+	var run := _go(f, c, 40)
+	var node := P06ParcelTrip.node_of(run)
+	t.check(node >= 0, "放上了")
+	t.eq(f.parcel_clue(), {}, "协会没到调查：静默")
+	f.meta.commissions.rep["cartographers"] = Commissions.INQUIRY_REP
+	var got := f.parcel_clue()
+	t.eq(got.get("level", ""), P06ParcelTrip.CLUE_SURVEY, "到调查：大致范围")
+	t.eq(got.has("risk"), false, "调查不给附近风险")
+	f.meta.commissions.rep["cartographers"] = Commissions.FINALE_REP
+	# 相邻点手摆：一个精英、一个走过的战斗、其余随机 → 只算那一个精英
+	var near := run.map.neighbors(node)
+	for i in near.size():
+		var nd := run.map.get_node(near[i])
+		if nd.id == run.travel.current_id:
+			continue
+		nd.type = &"random"
+	var marked := []
+	for n in near:
+		if n != run.travel.current_id and marked.size() < 2:
+			marked.append(n)
+	if marked.size() >= 1:
+		run.map.get_node(marked[0]).type = &"elite"
+	if marked.size() >= 2:
+		run.map.get_node(marked[1]).type = &"battle"
+		run.map.get_node(marked[1]).state = MapNode.State.VISITED
+	var expect := {"battle": 0, "elite": 1 if marked.size() >= 1 else 0}
+	var before := [f.meta.to_dict(), run.to_dict(), run.rng.to_dict() if run.rng != null else {}]
+	got = f.parcel_clue()
+	t.eq(got, {"level": P06ParcelTrip.CLUE_CASE, "node": node, "risk": expect}, "到结案：准确点 + 相邻没走过的战斗 / 精英数（随机、事件不算）")
+	t.eq([f.meta.to_dict(), run.to_dict(), run.rng.to_dict() if run.rng != null else {}], before, "看线索：档和随机数都不动")
+	for k in f.meta.map_parcels:
+		f.meta.map_parcels[k]["event"] = "other_run"
+	t.eq(f.parcel_clue(), {}, "局外那一包不是这一包：不给线索")
+	Support.cleanup(PREFIX)
+	f = _flow(c)
+	_seed_parcel(t, f, c)
+	f.meta.commissions.rep["cartographers"] = Commissions.FINALE_REP
+	run = _go(f, c, 41)
+	_at_parcel(run)
+	t.eq(f.parcel_clue().get("level", ""), P06ParcelTrip.CLUE_CASE, "开之前有标记")
+	t.eq(f.open_parcel(), "", "开启")
+	t.eq(f.parcel_clue(), {}, "开了：标记清掉")
+	Support.cleanup(PREFIX)

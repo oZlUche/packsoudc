@@ -121,6 +121,14 @@ var hunters: Array = []:
 	set(v):
 		hunters = v
 		queue_redraw()
+## P06-4 r2：地图协会的遗失包裹线索（[method P06ParcelTrip.clue]）：空 = 不画；survey = 一片大致范围（不点名哪个点）；
+## case = 那个点上一圈准确标记加纸签（[member parcel_tag]）
+var parcel_clue: Dictionary = {}:
+	set(v):
+		parcel_clue = v
+		queue_redraw()
+var parcel_tag: String = ""
+const PARCEL_INK := Color("b07a1c")
 ## 092：倒计时过半关闭的撤离点：{"id", "closed": bool, "left": 还剩几步关, "at": 倒计时剩几时关}；空 = 没有
 var closing: Dictionary = {}:
 	set(v):
@@ -802,6 +810,8 @@ func _draw() -> void:
 		var hid := int((mark as Dictionary).get("node", -1))
 		if pos.has(hid) and float(grow.get(hid, 1.0)) >= 1.0:
 			_draw_hunter(to_screen(pos[hid]), String((mark as Dictionary).get("label", "")))
+	if not parcel_clue.is_empty():
+		_draw_parcel_clue(pos, grow)
 	var flag_k := guard_flag_scale() if not guards.is_empty() else 1.0
 	for pair in guards:     # 守卫点、首领点插同一面旗（旗杆脚在节点圆的右上沿）
 		for k in 2:
@@ -1016,6 +1026,32 @@ func _draw_hunter(p: Vector2, label: String) -> void:
 	draw_arc(p, NODE_RADIUS + 7.0, 0.0, TAU, 32, UiPalette.HP, 3.0, true)
 	if label != "":     # 226 批三：名字写在纸签上（原来是红字直接写在地图纸上）
 		_tag_queue.append([label, p + Vector2(0.0, -NODE_RADIUS - 8.0 - TAG_H * 0.5), UiPalette.HP.darkened(0.2)])
+
+
+## P06-4 r2：调查 = 以偏开的一点为圆心画一片淡圈（落点在圈里、不在圆心）；结案 = 落点一圈加纸签
+func _draw_parcel_clue(pos: Dictionary, grow: Dictionary) -> void:
+	var nid := int(parcel_clue.get("node", -1))
+	if not pos.has(nid) or float(grow.get(nid, 1.0)) < 1.0:
+		return
+	var p := to_screen(pos[nid])
+	if String(parcel_clue.get("level", "")) == P06ParcelTrip.CLUE_CASE:
+		draw_arc(p, NODE_RADIUS + 10.0, 0.0, TAU, 32, PARCEL_INK, 3.0, true)
+		if parcel_tag != "":
+			_tag_queue.append([parcel_tag, p + Vector2(0.0, NODE_RADIUS + 12.0 + TAG_H * 0.5), PARCEL_INK])
+		return
+	var gap := 0.0
+	var count := 0
+	for o in graph.neighbors(nid):
+		if pos.has(o):
+			gap += (pos[o] as Vector2).distance_to(pos[nid])
+			count += 1
+	gap = (gap / count if count > 0 else 80.0) * zoom
+	var r := maxf(gap * 1.5, NODE_RADIUS * 4.0)
+	var turn := float(absi(hash("%d|%d" % [nid, graph.node_ids().size()])) % 3600) / 3600.0 * TAU     # 只看图，不碰局内随机数
+	var c := p + Vector2.from_angle(turn) * r * 0.55
+	draw_circle(c, r, Color(PARCEL_INK, 0.16))
+	for i in 24:     # 虚线圈：一片范围，不是一个点
+		draw_arc(c, r, TAU * i / 24.0, TAU * (i + 0.6) / 24.0, 6, PARCEL_INK, 2.5, true)
 
 
 func _draw_node(n: MapNode, p: Vector2) -> void:
