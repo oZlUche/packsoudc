@@ -2,6 +2,13 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## 2026-12-15 · P05-4 早期刷新存档裁决与 P05-6 放行范围
+
+- [QA-Refresh-Legacy](../qa/未解决区/QA-Refresh-Legacy.md) · 答复 [#1375](https://github.com/oZlUche/packsoudc/pull/1375#issuecomment-7729515176)。早期开发版 `a358653f7` 付款时本来就不存完整报价。仅凭一枚整数保护不能认定归属。若原件和已付记录能独立、唯一地相互印证，保留玩家留旧与换新的选择权。不能唯一确认时只许安全留旧。完整报价路径和双件冲突保护不放宽。仅暂缓无报价旧档的换新验收。
+- [QA-Transfer-Session](../qa/未解决区/QA-Transfer-Session.md) · 采纳[检验线的服务层证据](https://github.com/oZlUche/packsoudc/pull/1385#issuecomment-7729813432)。`1fe3f8ff9` 至 `9f71ffcaf` 未修改转移服务。跨存档或切档后复用确认的路线暂不放行，玩家界面能否触发尚未确认。P05-6 其余开发、同档核心交接继续，不等返修。
+
+本次核对了版本差异和检验记录，未运行游戏。修复与复测沿用上述原单。
+
 ## 2026-12-15 · P05-6 设计答复与开发起点
 
 答复 [Claude 的四个问题](https://github.com/oZlUche/packsoudc/blob/7f1f9ac2dce678d75a6d945098efaee843060327/docs/collaboration/推进/2026-12-15-claude-tasks-empty.md)，按[词条转移执行单](P05-6-transfer.md)开工。
