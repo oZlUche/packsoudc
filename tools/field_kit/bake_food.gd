@@ -25,7 +25,7 @@ const ORTHO := {
 }
 # Optical adjustment in 60 px cell units. Never bake border padding into sprites.
 const OPTICAL := {"roast_meat_0":Vector2(0.5,-1)}
-const SCALE := {"bandage":0.71,"bandage_roll":0.77,"salve":0.75,"poison_vial":0.74,"bitter_root":0.75,
+const SCALE := {"bandage":0.71,"bandage_roll":0.77,"salve":0.75,"poison_vial":0.74,"bitter_root":0.86,
 	"roast_meat_0":0.72,"roast_meat_1":0.77,"roast_meat_2":0.79,
 	"roast_meat_4":0.86,"dried_fruit":0.71,"ration":0.74,"salted_meat":0.78,"sealed_wine_jar":0.90}
 
@@ -113,6 +113,8 @@ static func _paint(raw: Image, brush: Image, id: String) -> void:
 # These production PNGs are drawn directly. Include the approved soft contact shadow.
 static func _fit(raw: Image, size_px: Vector2i, px: int, fill: float, id: String = "") -> Image:
 	var pic := raw.duplicate() as Image
+	if METALS.has(id):
+		_finish_metal(pic,id)
 	var factor := Vector2(size_px)/Vector2(pic.get_size())
 	var dims := (Vector2(pic.get_size())*minf(factor.x,factor.y)*fill).round()
 	pic.resize(int(dims.x),int(dims.y),Image.INTERPOLATE_LANCZOS)
@@ -132,3 +134,57 @@ static func _fit(raw: Image, size_px: Vector2i, px: int, fill: float, id: String
 			out.blend_rect(shadow,region,pos+Vector2i(offset.round()))
 	out.blend_rect(pic,region,pos)
 	return out
+
+# The masks below refer to the opaque crop, before fitting or adding shadows.
+const METALS := {
+	"gold_nugget":"gold", "gold_bar":"gold", "golden_cicada":"gold",
+	"imperial_seal":"gold", "jeweled_crown":"gold", "star_astrolabe":"gold",
+	"bronze_mirror":"bronze", "silver_mask":"silver", "silver_nugget":"silver",
+	"pearl_pendant":"gold", "panacea":"gold", "healing_draught":"gold",
+	"strong_salve":"gold", "ale":"gold", "mead":"gold",
+}
+
+static func _metal_pixel(id: String, kind: String, c: Color, uv: Vector2) -> bool:
+	if c.a < 0.6 or c.r < 0.34:
+		return false
+	if kind == "silver":
+		return c.b > c.r*0.55
+	if c.r < c.g*1.07 or c.g < c.r*0.48 or c.b > c.g*0.72:
+		return false
+	match id:
+		"pearl_pendant": return uv.y < 0.41
+		"ale": return uv.y > 0.55 and uv.y < 0.76 and uv.x < 0.66 and c.r > 0.70
+		"mead": return uv.y < 0.13 or uv.y > 0.79
+		"healing_draught": return uv.y > 0.25 and uv.y < 0.34
+		"strong_salve": return uv.y < 0.15 or uv.y > 0.74
+	return true
+
+static func _finish_metal(pic: Image, id: String) -> void:
+	var kind: String = METALS[id]
+	var silver := kind == "silver"
+	var light := Color("dee3e6") if silver else Color("ffdf80")
+	var shade := Color("3c4656") if silver else Color("803919")
+	var dims := Vector2(pic.get_size())
+	var step_px := maxi(1,roundi(minf(dims.x,dims.y)*0.021))
+	var phase := float(id.hash()%9)*0.04
+	# Read the upper bevel from the original values. Keep dark outlines intact.
+	var src := pic.duplicate() as Image
+	for y in pic.get_height():
+		for x in pic.get_width():
+			var c := src.get_pixel(x,y)
+			var uv := Vector2(x,y)/dims
+			if not _metal_pixel(id,kind,c,uv):
+				continue
+			var edge := src.get_pixel(maxi(0,x-step_px),maxi(0,y-step_px))
+			var bevel := smoothstep(0.10,0.42,c.g-edge.g)
+			var u := uv.x+uv.y*0.24+phase
+			if id in ["star_astrolabe","bronze_mirror"]:
+				u = atan2(uv.y-0.5,uv.x-0.5)/PI+phase
+			var band := absf(fposmod(u,0.68)-0.37)
+			var ridge := 1.0-smoothstep(0.018,0.08,band)
+			var dark := 1.0-smoothstep(0.01,0.20,absf(band-0.15))
+			var intensity := 0.68 if kind == "bronze" else 1.0
+			var color := c.lerp(shade,dark*0.24*intensity)
+			color = color.lerp(light,(ridge*0.44+bevel*0.36)*intensity)
+			color.a = c.a
+			pic.set_pixel(x,y,color)

@@ -29,6 +29,14 @@ func _init() -> void:
 			var id: String = SHEETS[key][i]
 			var def := load("res://data/items/"+id+".tres") as ItemDef
 			var raw := Bake.cut(sheet,key,i)
+			if id == "marble_head":
+				var head := Image.load_from_file("res://tools/field_kit/masters/marble_head.png")
+				if head == null:
+					quit(1)
+					return
+				head.convert(Image.FORMAT_RGBA8)
+				raw = head.get_region(Bake.Art.opaque_bounds(head))
+				raw.fix_alpha_edges()
 			if raw == null or def == null or def.id != StringName(id) or not def.tags.has(&"valuable"):
 				push_error(id)
 				quit(1)

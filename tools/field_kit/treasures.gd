@@ -3,11 +3,11 @@ extends Control
 const Art := preload("res://tools/field_kit/art.gd")
 const Bake := preload("res://tools/field_kit/bake_treasures.gd")
 const FONT := preload("res://assets/fonts/serif_regular.otf")
-const GRID := Vector2i(9,9)
+const GRID := Vector2i(9,10)
 const TRIM := 12
 const TIERS := ["普通","优良","稀有","史诗","传说","神话"]
 # Each dot is occupied by a preceding multi-cell item.
-const LAYOUT := (
+const ORIGINAL := (
 	"healing_draught amethyst_geode . ration gold_bar . dried_fruit clay_figure silver_nugget " +
 	". . . salve blood_ruby meat_stew . . pearl_pendant " +
 	"bandage_roll roast_meat_1 . sealed_wine_jar . fruit_wine silver_mask . bitter_root " +
@@ -18,6 +18,26 @@ const LAYOUT := (
 	". salted_meat vegetable_soup . . panacea . . . " +
 	"jade_cicada antidote_kit stone_figurine strong_spirits candied_fruit . golden_cicada bandage antidote_satchel "
 )
+const LAYOUT := (
+	"healing_draught amethyst_geode . ration gold_bar . dried_fruit clay_figure silver_nugget " +
+	". . . salve blood_ruby meat_stew . . pearl_pendant " +
+	"bandage_roll roast_meat_1 . sealed_wine_jar . fruit_wine silver_mask . bitter_root " +
+	"insect_amber strong_salve roast_meat_0 . . . . . . " +
+	"bronze_mirror . smoked_fish gold_nugget imperial_seal . field_rations roast_meat_4 . " +
+	". . . emerald . . . . . " +
+	"marble_head . poison_vial star_astrolabe . mead jeweled_crown . styptic_dressing " +
+	". . vegetable_soup . . panacea . . . " +
+	"jade_cicada antidote_kit stone_figurine strong_spirits candied_fruit . golden_cicada bandage antidote_satchel " +
+	"roast_meat_3 . salted_meat roast_meat_2 . ale - - - "
+)
+const MYTHS := ["blood_ruby","imperial_seal","star_astrolabe"]
+const MOTION := preload("res://tools/field_kit/mythic.gdshader")
+var effects := {}
+var baseline := ""
+var originals := {}
+var clock := 0.0
+var paused := false
+var capturing := false
 var db := ItemDatabase.new()
 var grid := GridInventory.new(GRID,1,true)
 var cloth: Texture2D
@@ -46,7 +66,7 @@ func _ready() -> void:
 	if slots.size() != GRID.x*GRID.y:
 		failed = true
 	for i in slots.size():
-		if slots[i] == ".":
+		if slots[i] in [".","-"]:
 			continue
 		var def := db.get_def(slots[i])
 		if def == null or seen.has(slots[i]):
@@ -65,8 +85,20 @@ func _ready() -> void:
 			if tex == null or Vector2i(tex.get_size()) != def.shape.size_rotated(0)*px:
 				push_error(def.id)
 				failed = true
+		if slots[i] in MYTHS:
+			var sprite := Sprite2D.new()
+			var mat := ShaderMaterial.new()
+			mat.shader = MOTION
+			mat.set_shader_parameter("kind",MYTHS.find(slots[i]))
+			sprite.material = mat
+			var img := ItemPainter.art_of(def,160).get_image()
+			img.generate_mipmaps()
+			sprite.texture = ImageTexture.create_from_image(img)
+			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			add_child(sprite)
+			effects[def.id] = sprite
 	for p in cells:
-		if grid.cell_uid(p) == GridInventory.EMPTY_UID:
+		if (grid.cell_uid(p) == GridInventory.EMPTY_UID) != (slots[p.y*GRID.x+p.x] == "-"):
 			failed = true
 	for sheet in Bake.SHEETS.values():
 		for id in sheet:
@@ -76,48 +108,101 @@ func _ready() -> void:
 		failed = true
 	ranks.sort_custom(func(a: ItemDef,b: ItemDef): return a.rarity < b.rarity)
 	var args := OS.get_cmdline_user_args()
-	if "--proof" in args:
-		for mode in [false,true]:
-			small = mode
+	if "--before" in args:
+		baseline = args[args.find("--before")+1]
+		for sub in ["","@2x/"]:
+			for id in seen:
+				var path := baseline.path_join(sub+id+".png")
+				var img := Image.load_from_file(path)
+				if img == null:
+					push_error(path)
+					get_tree().quit(1)
+					return
+				img.generate_mipmaps()
+				originals[sub+id] = ImageTexture.create_from_image(img)
+	if effects.size() != 3:
+		failed = true
+	capturing = "--record" in args or "--proof" in args
+	if capturing:
+		_capture(args[-1],"--record" in args)
+
+func _capture(dir: String, video: bool) -> void:
+	var frames := dir.path_join("myth-frames")
+	if video:
+		DirAccess.make_dir_recursive_absolute(frames)
+	for i in (288 if video else 3):
+		small = not video and i == 2
+		_time(i/24.0 if video else [0.0,2.1,2.1][i])
+		if not video or i == 0:
 			queue_redraw()
-			await get_tree().process_frame
-			await RenderingServer.frame_post_draw
-			var img := get_viewport().get_texture().get_image()
-			var file := "treasure-small.png" if small else "treasure.png"
-			if img.save_png(args[-1].path_join(file)) != OK:
+		await RenderingServer.frame_post_draw
+		var img := get_viewport().get_texture().get_image()
+		if video:
+			if img.save_jpg(frames.path_join("%04d.jpg" % i),0.97) != OK:
 				failed = true
-		print("TREASURE_PROOF_OK=",not failed," items=",seen.size()," valuables=",ranks.size())
-		get_tree().quit(1 if failed else 0)
+		elif img.save_png(dir.path_join(["myth-rest.png","myth.png","myth-small.png"][i])) != OK:
+			failed = true
+	print("TREASURE_PROOF_OK=",not failed," items=",grid.items().size()-1," valuables=",ranks.size()," video=",video)
+	get_tree().quit(1 if failed else 0)
+
+func _time(t: float) -> void:
+	clock = fmod(t,24.0)
+	for sprite in effects.values():
+		sprite.material.set_shader_parameter("seconds",clock)
+
+func _process(delta: float) -> void:
+	if not paused and not capturing:
+		_time(clock+delta)
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
-		small = not small
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_SPACE:
+			small = not small
+		elif event.keycode == KEY_P:
+			paused = not paused
 		queue_redraw()
 
 func _label(words: String, center: Vector2, fs: int, tint := "eed0a3") -> void:
 	draw_string(FONT,center-Vector2(350,0),words,HORIZONTAL_ALIGNMENT_CENTER,700,fs,Color(tint))
 
-func _bag(center: Vector2, px: int) -> void:
+func _bag(center: Vector2, px: int, before := false) -> void:
 	var dims := Vector2(GRID)*px
 	var rect := Rect2(center-dims*0.5,dims)
-	_label("每格 %d 像素" % px,Vector2(center.x,rect.position.y-38),23)
+	var label := "每格 %d 像素" % px
+	if not baseline.is_empty():
+		label = ("修改前   ·   81 / 90 格" if before else "修改后   ·   87 / 90 格")+"     "+label
+	_label(label,Vector2(center.x,rect.position.y-38),24)
 	draw_rect(rect.grow(14),Color("ad7944"))
 	draw_rect(rect.grow(12),Color("59351e"))
 	draw_texture_rect(cloth,rect.grow(px*TRIM/120.0),false)
+	if before:
+		var old := ORIGINAL.split(" ",false)
+		for i in old.size():
+			if old[i] == ".":
+				continue
+			var tex: Texture2D = originals[("@2x/" if px>60 else "")+old[i]]
+			var loc := Vector2(i%GRID.x,i/GRID.x)*px+rect.position
+			draw_texture_rect(tex,Rect2(loc,tex.get_size()*px/(160.0 if px>60 else 60.0)),false)
+		return
 	for item in grid.items():
 		if item.def.is_bag:
 			continue
 		var pos := rect.position+Vector2(item.origin)*px
-		if not ItemPainter.draw_art(self,item.def,0,pos,px):
+		if effects.has(item.def.id):
+			var sprite: Sprite2D = effects[item.def.id]
+			sprite.scale = Vector2.ONE*px/160.0
+			sprite.position = pos+Vector2(item.def.shape.size_rotated(0))*px*0.5
+		elif not ItemPainter.draw_art(self,item.def,0,pos,px):
 			failed = true
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),Color("211d1a"))
-	if small:
-		_bag(Vector2(443,510),60)
-		_bag(Vector2(1160,510),48)
+	var px := 48 if small else 80
+	if not baseline.is_empty():
+		_bag(Vector2(410,516),px,true)
+		_bag(Vector2(1190,516),px)
 	else:
-		_bag(Vector2(490,508),84)
+		_bag(Vector2(490,516),px)
 		_label("贵重品",Vector2(1210,110),32)
 		for i in ranks.size():
 			var def := ranks[i]
@@ -131,4 +216,4 @@ func _draw() -> void:
 			_label(TIERS[def.rarity],Vector2(1360,y),20,"d0b38b")
 			if i+1 < ranks.size() and ranks[i+1].rarity != def.rarity:
 				draw_line(Vector2(997,y+13),Vector2(1400,y+13),Color("594531"),1)
-	_label("食物 18    ·    药剂及治疗用品 11    ·    贵重品 18        /        空格切换尺寸",Vector2(800,952),20,"c9af8a")
+	_label("47 件道具      ·      空格切换尺寸      ·      P 暂停或继续",Vector2(800,964),20,"c9af8a")
