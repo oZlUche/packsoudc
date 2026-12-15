@@ -84,6 +84,9 @@ var erosion_cleared: int = 0
 
 
 ## 结束了的一局才算得出账；没结束返回 null
+## QA-Entrust-Gift：本局配发、结算时回收的去向
+const TARGET_RECLAIMED := "reclaimed"
+
 static func settle(state: RunState) -> RunResult:
 	if state == null or not state.is_over():
 		return null
@@ -160,7 +163,10 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 		if inst.is_pinned() or inst.def.is_commission() or state._merchant_owns(inst.uid):
 			continue
 		var target := "lost"
-		if safe != null and safe.is_sealed(inst.uid) and safe.inventory.has_item(inst.uid):
+		var src := String((state.item_sources.get(str(inst.uid), {}) as Dictionary).get("source", ""))
+		if inst.is_issued() or src == "trial":
+			target = TARGET_RECLAIMED     # QA-Entrust-Gift：配发的本体先回收（不入账、不变现、不当遗失），包里的东西各自结算
+		elif safe != null and safe.is_sealed(inst.uid) and safe.inventory.has_item(inst.uid):
 			target = "entrusted"
 		elif extracted and state.board.has_item(inst.uid):
 			target = "carried"

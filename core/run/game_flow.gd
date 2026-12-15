@@ -1860,6 +1860,7 @@ func _grant_messenger(state: RunState) -> void:
 		if (inst as ItemInstance).def.id == MESSENGER_ID:
 			return
 	var inst := ItemInstance.create(def, 0)
+	inst.state[ItemInstance.ISSUED_KEY] = "trial"     # QA-Entrust-Gift：配发本体，结算回收、不能卖
 	if state.storage.insert(inst):
 		state.record_source(inst, "trial")
 		_gifts.append(inst)
