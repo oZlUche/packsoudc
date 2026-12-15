@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "note": "P06-2A 信使背囊、牺牲匣的探索来源（docs/collaboration/推进/发布/P06-2A.md）。候选试行，默认关",
+  "field_notes": {
+    "search_source": "true = 开候选来源并关掉试验配发；false（默认）= 不新增来源，试验配发照旧",
+    "search_tier": "加进哪一档主抽（稀有度 0～4 的整数）；只改这次抽取的档，不改道具本身的稀有度",
+    "search_ids": "按定义 id 显式放行的包（字符串列表），每只基础权重 1，和原有放行的包同档等权"
+  },
+  "search_source": false,
+  "search_tier": 2,
+  "search_ids": ["messenger_pack", "sacrifice_box"]
+}

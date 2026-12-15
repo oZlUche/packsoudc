@@ -797,6 +797,14 @@ func _draw() -> void:
 			var at := anchor + Vector2(box.x * cell_px - 18.0, 4.0)
 			draw_rect(Rect2(at, Vector2(16, 16)), UiPalette.GOOD, true)
 			draw_string(font, at + Vector2(2.0, 13.0), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("101216"))
+	# P06-2A：包（棋盘上当底层画的）的小记号压在内容物上面，同一个角、同一种画法
+	for bag in inventory.bags():
+		var b := bag as ItemInstance
+		if badges.has(b.uid) and inventory.acts_as_bag(b.def):
+			var box := b.def.shape.size_rotated(b.rotation)
+			var at := cell_origin_px(b.origin) + Vector2(box.x * cell_px - 18.0, 4.0)
+			draw_rect(Rect2(at, Vector2(16, 16)), UiPalette.GOOD, true)
+			draw_string(font, at + Vector2(2.0, 13.0), String(badges[b.uid]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("101216"))
 
 	if footprints:
 		_draw_footprints()     # 239：拿起时逐格描占格，压在图上、在邻接标记与落点预览之下

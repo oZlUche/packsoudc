@@ -155,6 +155,9 @@ var build_sample: bool = false
 var build_sample_version: int = 0
 ## P04：正常战利品已经提交过几次（词条种子的「提交次数」）。没有不写键
 var loot_commits: int = 0
+## P06-2A：开局时开着候选来源（[method P06BagAccess.search_tiers]）—— 普通搜索额外放行的包 id → 加进的档位。
+## 读档按存档里的，不看现在的配置；旧局、没开的局为空，不写键
+var p06_bags: Dictionary = {}
 ## 104：这一局获得过 / 置入过棋盘的道具种类（定义 id → true），给载荷的 first_in_run。跟着存档
 var acquired_ids: Dictionary = {}
 var placed_ids: Dictionary = {}
@@ -1510,6 +1513,7 @@ func _wire_events() -> void:
 			s.searched.connect(_search_found.bind(n))     # P04：普通搜索的新实物记来源、生成词条
 			if build_sample and s.kind == SearchSession.KIND_SEARCH and not s.detached and not ResourceNodes.is_resource(n):
 				s.extra_ids = ItemAffixes.search_bags()     # Q-P04-1：正式废墟新局普通搜索蓝档放行孤王行囊与铆钉挎包
+				s.extra_tier = p06_bags.duplicate()     # P06-2A：信使背囊、牺牲匣同档等权（开局时开着来源才有）
 		if s == null or not s.detached:
 			_tally_search(n))     # 发掘那一次不算搜过这个点
 	events.loot_ready.connect(func(_n: MapNode, corpse: GridInventory): _offer_loot(corpse))
@@ -1628,6 +1632,21 @@ func _merchant_owns(uid: int) -> bool:
 
 
 ## 来源不代表所有权。成交前即使已经拖到棋盘，货物也仍属于商人。
+## P06-2A：存档里的放行名单 → id → 档位（0～4 的整数）。不是构筑小样的局、格式不对的条目一律不认
+static func read_p06_bags(raw: Variant, sample: bool) -> Dictionary:
+	var out := {}
+	if not sample or not (raw is Dictionary):
+		return out
+	for k in raw:
+		var v: Variant = (raw as Dictionary)[k]
+		if not (k is String or k is StringName) or String(k) == "":
+			continue
+		var whole := v is int or (v is float and is_equal_approx(float(v), roundf(float(v))))
+		if whole and int(v) >= 0 and int(v) <= 4:
+			out[StringName(String(k))] = int(v)
+	return out
+
+
 func record_source(item: ItemInstance, source: String, parents: Array = [], source_uid: int = -1) -> void:
 	var key := str(item.uid)
 	if not item_sources.has(key):
@@ -1792,6 +1811,11 @@ func to_dict() -> Dictionary:
 		out["build_sample"] = build_sample_version
 	if loot_commits > 0:
 		out["loot_commits"] = loot_commits
+	if not p06_bags.is_empty():
+		var bags := {}
+		for id in p06_bags:
+			bags[String(id)] = int(p06_bags[id])
+		out["p06_bags"] = bags     # P06-2A
 	return out
 
 
@@ -2012,6 +2036,7 @@ static func from_dict(
 	s.build_sample = s.build_sample_version > 0
 	s.events.resume_search_rng = s.build_sample
 	s.loot_commits = int(d.get("loot_commits", 0))
+	s.p06_bags = read_p06_bags(d.get("p06_bags", {}), s.build_sample)
 	for inst in s._owned_now():
 		var why := TempLayers.sanitize(inst as ItemInstance)
 		if not why.is_empty():

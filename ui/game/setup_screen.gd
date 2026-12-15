@@ -125,6 +125,8 @@ const FLAG_LAST_DIFFICULTY := &"last_difficulty"
 const FLAG_PRESET_HINT := &"preset_hint_seen"
 var _board_host: VBoxContainer
 var _board_view: InventoryView = null
+## P06-2A：棋盘下牺牲匣那一行（[method box_note_text]）
+var _box_note: RichTextLabel = null
 var _warehouse_view: InventoryView = null
 ## 163：仓库分页（[member _warehouse_view] 是它当前页的视图）
 var _warehouse_pages: WarehousePages = null
@@ -2665,6 +2667,7 @@ func _rebuild_board() -> void:
 		_drag.unregister_view(_board_view)
 	_board_view = null
 	_readout = null
+	_box_note = null
 	_load_bar = null
 	_stamina = null
 	board = null
@@ -2712,6 +2715,14 @@ func _rebuild_board() -> void:
 	_readout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_readout.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	reads.add_child(_readout)
+	_box_note = _log_box(13)     # P06-2A：牺牲匣出发前预告（棋盘上没有生效的匣不露）
+	_box_note.name = "BoxNote"
+	_box_note.fit_content = true
+	_box_note.scroll_active = false
+	_box_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_box_note.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_box_note.visible = false
+	reads.add_child(_box_note)
 	_stamina = StatsStrip.new()     # 作者 11-11：配装备时就看得到耐力预估
 	_stamina.name = "StaminaEstimate"
 	_stamina.set_kinds([StatsStrip.STAMINA] as Array[StringName])
@@ -3074,6 +3085,7 @@ func _refresh() -> void:
 			lines.append(carry_text(c, scale_id, carry_value()))
 		_readout.append_text("\n".join(lines))
 		_readout.visible = not lines.is_empty()
+	_sync_box_note()
 	if _stamina != null and board != null and ch != null:
 		if _stamina.tip == null:
 			_stamina.tip = HoverTip.host_for(_stamina)
@@ -3095,3 +3107,43 @@ func _refresh() -> void:
 	var hint := UiText.t("setup.unarmed") if _page > 0 and unarmed() else ""
 	_set_status(why if why != "" and (not carried().is_empty() or preset_poor()) else _note + hint)     # 225：「军需官发的」在前
 	_refresh_cash()     # 2026-10-22：仓库的钱可能刚变过（卖了东西 / 换了角色）
+
+
+#region P06-2A 牺牲匣出发前预告
+## 棋盘上的牺牲匣写一行：哪只生效（多只时生效那只标 1）、现在能保几件、战败消耗；没有匣空串。
+## 件数按结算的认法（[method P06BagAccess.box_preview]），不挡出发
+func box_note_text() -> String:
+	if board == null:
+		return ""
+	var pre := P06BagAccess.box_preview(board)
+	var box := pre["box"] as ItemInstance
+	if box == null:
+		return ""
+	var name_ := Names.of(box.def)
+	var many := int(pre["boxes"]) > 1
+	var head := UiText.t("setup.box_many") % [int(pre["boxes"]), name_] if many else ""
+	if int(pre["protect"]) <= 0:
+		return head + UiText.t("setup.box_empty") % name_
+	if many:
+		return head + UiText.t("setup.box_count") % int(pre["protect"])
+	return UiText.t("setup.box_note") % [name_, int(pre["protect"])]
+
+
+func box_note() -> RichTextLabel:
+	return _box_note
+
+
+func _sync_box_note() -> void:
+	if _box_note == null or _board_view == null:
+		return
+	var text := box_note_text()
+	_box_note.text = text
+	_box_note.visible = text != ""
+	var badges := {}
+	var pre := P06BagAccess.box_preview(board) if board != null else {}
+	if int(pre.get("boxes", 0)) > 1:
+		badges[(pre["box"] as ItemInstance).uid] = UiText.t("setup.box_badge")
+	if badges != _board_view.badges:
+		_board_view.badges = badges
+		_board_view.queue_redraw()
+#endregion

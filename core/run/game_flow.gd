@@ -1736,7 +1736,9 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		Pantheon.note_worship(meta, state.selected_faith)
 	JimiePath.plant(state)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核
 	_issue_commission_items(state)     # 336：任务信这类发进背包
-	_grant_trial_bags(state)     # P06-1 / P06-2：试验开关开着 —— 还没有的试验包各发一只到地上
+	if settings != null and settings.p06_entrust and state.build_sample:
+		state.p06_bags = P06BagAccess.search_tiers(items)     # P06-2A：开着候选来源的新局，魔法废墟普通搜索放行信使背囊与牺牲匣
+	_grant_trial_bags(state)     # P06-1 / P06-2：试验开关开着 —— 还没有的试验包各发一只到地上（P06-2A：开了候选来源就不发）
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
 		TutorialRewards.mark(meta, chapter.id, TutorialRewards.STARTED)     # 统一教程 B：账本记「打到一半」（跳过时照样补这一段）
@@ -1856,6 +1858,8 @@ const TRIAL_BAGS: Array[StringName] = [&"messenger_pack", &"sacrifice_box", &"tr
 func _grant_trial_bags(state: RunState) -> void:
 	if settings == null or not settings.p06_entrust or items == null or state == null or state.storage == null:
 		return
+	if P06BagAccess.source_on():
+		return     # P06-2A：关试验配发、开候选来源（信使背囊、牺牲匣靠探索，旧背包到包架领）
 	for id in TRIAL_BAGS:
 		var def := items.get_def(id)
 		if def == null or _owns_def(state, id) or not UniqueItems.can_give(def, meta, state, items):
@@ -1864,6 +1868,27 @@ func _grant_trial_bags(state: RunState) -> void:
 		if state.storage.insert(inst):
 			state.record_source(inst, "trial")
 			_gifts.append(inst)
+
+
+#region P06-2A 包架领旅人的旧背包
+## 现在能不能领：空串 = 能；否则 [P06BagAccess] 的 WHY_*
+func old_pack_why() -> String:
+	return P06BagAccess.claim_why(meta, items, settings != null and settings.p06_entrust, run != null and not run.is_over())
+
+
+## 领一只旅人的旧背包进包架，和领取记号一起存档；没写进去整笔退回。成了返回空串，否则原因
+func claim_old_pack() -> String:
+	var why := old_pack_why()
+	if why != "":
+		return why
+	var got := P06BagAccess.claim(meta, items)
+	if got.is_empty():
+		return P06BagAccess.WHY_NO_ROOM
+	if not save_meta():
+		P06BagAccess.undo(meta, got)
+		return P06BagAccess.WHY_SAVE_FAILED
+	return ""
+#endregion
 
 
 ## 仓库、包架、待置入的棋盘、这一局手上有没有这种东西
