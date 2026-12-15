@@ -2,6 +2,14 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## 2026-12-15 · 同章追索基础路线、重建资格与双盾预览
+
+[主线定向报告](../../reports/testing/2026-12-15-p06-recovery-eligibility.md) · 本次仅作开发交接，P06 与 P07 均未整体验收放行。
+
+- [P06-4 #1413](https://github.com/oZlUche/packsoudc/pull/1413) `9d505ca00` 同章放置、读档、拾回后撤离、再败和再托付通过。对照 [4B 复测版](https://github.com/oZlUche/packsoudc/pull/1417) `716557d78` 的隔离组合也通过，原候选仍用临时规则。[接线与协会提示决定](发布/P06-4.md)适用于原卡。旧档与原件归属疑点见 [QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md)，仅暂停相关原件的最终放行和重建。
+- [P06-5A #1414](https://github.com/oZlUche/packsoudc/pull/1414) `57c011f45` 资格规则通过，已[交给一线](https://github.com/oZlUche/packsoudc/pull/1418#issuecomment-7736665409)。[3B](https://github.com/oZlUche/packsoudc/pull/1420) 到交接点后恢复 [5](发布/P06-5.md)，以真实占用调用 5A。无新增科技门槛。交易仍需可测的 P05 制造服务。
+- [P07-1A #1416](https://github.com/oZlUche/packsoudc/pull/1416) `e579724fd` 双盾预览定向通过，限格挡重新分配。交件后续接 [1B](发布/P07-1B.md)，仅补简报不重复测试。实战、领悟与跨局保留分别验收。
+
 ## 2026-12-15 · P06-2、3、4B 开发交接与追索接线
 
 [主线定向报告](../../reports/testing/2026-12-15-p06-loss-window.md) · 三个候选的正常路线支持继续开发。尚未放行 P06 全阶段。
