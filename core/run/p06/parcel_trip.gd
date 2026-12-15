@@ -10,11 +10,15 @@ extends RefCounted
 ## - 本局容器（[member RunState.parcel_box]）不算玩家的东西：分次取，取出的才是自己的；离开本局余物清掉，不进下一包。
 ##
 ## 一趟的记录：`{"map", "event", "place": 4A 的落点记录（没有为空）, "opened": bool}`。没有包裹的趟为空、不写键。
+## 开启时另记 `"tx": {"keys": 包里各条的键, "count": 装进容器的总件数}`（核对依据，QA-Recovery-Identity）；
+## 读档对不上又说不清时记 `"held": true`（这一趟暂缓：不能开、不能取，局外那一包原样）。
 
 const MAP := "map"
 const EVENT := "event"
 const PLACE := "place"
 const OPENED := "opened"
+const TX := "tx"
+const HELD := "held"
 
 ## [method open_why] 的原因（空串 = 能开）
 const WHY_NONE := "none"               # 这一趟没有包裹或没放上图
@@ -23,6 +27,15 @@ const WHY_OPENED := "opened"           # 已经开过
 const WHY_OVER := "over"               # 这一局结束了
 const WHY_GONE := "gone"               # 局外那一包已经不是出发时那一包（被换掉、取走、读不懂）
 const WHY_SAVE_FAILED := "save_failed"
+const WHY_UNREADABLE := "unreadable"   # 包里有读不出的条目、重复的键：不开，原样留着
+const WHY_BOX := "box"                 # 容器装不下全部内容：不开，原样留着
+const WHY_HELD := "held"               # 这一趟读档时对不上、暂缓
+
+## [method finish_on_load] 的结果
+const LOAD_NONE := ""
+const LOAD_FINISHED := "finished"      # 局内已开且依据对得上：补完取走局外那一包
+const LOAD_RESTORED := "restored"      # 局内只记了已开、没有容器：退回开启前，包还在局外
+const LOAD_HELD := "held"              # 有容器但和局外那一包对不上：这一趟暂缓
 
 
 #region 落点
@@ -90,6 +103,8 @@ static func open_why(run: RunState, meta: MetaState) -> String:
 	var trip := run.parcel_trip
 	if trip.is_empty() or node_of(run) < 0:
 		return WHY_NONE
+	if bool(trip.get(HELD, false)):
+		return WHY_HELD
 	if bool(trip.get(OPENED, false)):
 		return WHY_OPENED
 	var here := run.current_node()
@@ -98,7 +113,46 @@ static func open_why(run: RunState, meta: MetaState) -> String:
 	var p := P06MapParcels.of(meta, StringName(String(trip[MAP])))
 	if p.is_empty() or String(p.get("event", "")) != String(trip[EVENT]):
 		return WHY_GONE
+	if contents_why(p, run.items) != "":
+		return WHY_UNREADABLE
 	return ""
+
+
+## 包里每一条都读得出、键不重复（空串 = 能开）。只看数据，不建实例
+static func contents_why(p: Dictionary, items: ItemDatabase) -> String:
+	var rows: Variant = p.get("items", null)
+	if not (rows is Array) or (rows as Array).is_empty():
+		return "items"
+	var seen := {}
+	for e in rows:
+		if not (e is Dictionary) or not ((e as Dictionary).get("item", null) is Dictionary):
+			return "entry"
+		var key := String((e as Dictionary).get("key", ""))
+		if key == "" or seen.has(key):
+			return "key"
+		seen[key] = true
+		var id := StringName(String(((e as Dictionary)["item"] as Dictionary).get("def", "")))
+		if id == &"" or items == null or items.get_def(id) == null:
+			return "def"
+	return ""
+
+
+## 包里各条的键（按存的顺序）
+static func keys_of(p: Dictionary) -> Array:
+	var out: Array = []
+	for e in p.get("items", []):
+		if e is Dictionary:
+			out.append(String((e as Dictionary).get("key", "")))
+	return out
+
+
+## 容器里的总件数（堆叠按件算）
+static func box_count(box: GridInventory) -> int:
+	var n := 0
+	if box != null:
+		for inst in box.items():
+			n += (inst as ItemInstance).stack_count()
+	return n
 
 
 ## 这个点上的包裹操作能不能露出来（到过落点、还没开）。开了以后看的是本局容器（[method box_here]）
@@ -122,7 +176,7 @@ static func clue(run: RunState, meta: MetaState) -> Dictionary:
 		return {}
 	var trip := run.parcel_trip
 	var at := node_of(run)
-	if at < 0 or bool(trip.get(OPENED, false)) or run.map.get_node(at) == null:
+	if at < 0 or bool(trip.get(OPENED, false)) or bool(trip.get(HELD, false)) or run.map.get_node(at) == null:
 		return {}
 	var p := P06MapParcels.of(meta, StringName(String(trip[MAP])))
 	if p.is_empty() or String(p.get("event", "")) != String(trip[EVENT]):
@@ -146,19 +200,27 @@ static func clue(run: RunState, meta: MetaState) -> Dictionary:
 
 ## 当前点有开过的本局容器且还有东西
 static func box_here(run: RunState) -> bool:
-	if run == null or run.is_over() or run.parcel_box == null or not bool(run.parcel_trip.get(OPENED, false)):
+	if run == null or run.is_over() or run.parcel_box == null or not bool(run.parcel_trip.get(OPENED, false)) or bool(run.parcel_trip.get(HELD, false)):
 		return false
 	var here := run.current_node()
 	return here != null and here.id == node_of(run) and run.parcel_box.item_count() > 0
 
 
-## 把包里的东西装进一只够大的本局容器（新编局内编号；按搜索收获箱的宽起步，放不下一格一格加高）
+## 把包里的东西装进一只够大的本局容器（新编局内编号；按搜索收获箱的宽起步，从「格数刚够」的高度往上加，
+## 最高加到每件各占一段的高度 —— 那时一定装得下）。全部装下才返回容器，否则 null（QA-Recovery-Identity：不能交出残缺容器）
 static func box_of(items: Array[ItemInstance], width: int) -> GridInventory:
 	var w := maxi(width, 1)
+	var cells := 0
+	var tall := 0
 	for inst in items:
-		w = maxi(w, inst.def.shape.size_rotated(0).x if inst.def != null and inst.def.shape != null else 1)
-	var h := 1
-	while true:
+		if inst == null or inst.def == null or inst.def.shape == null:
+			return null
+		var size := inst.def.shape.size_rotated(0)
+		w = maxi(w, size.x)
+		cells += inst.def.cells_rotated(0).size()
+		tall += maxi(maxi(size.x, size.y), 1)     # 按最长边算：转过来放也不会超出这一段
+	var h := maxi(1, ceili(float(cells) / float(w)))
+	while h <= maxi(tall, 1):
 		var box := GridInventory.new(Vector2i(w, h), 0, false)
 		box.begin_batch()
 		var ok := true
@@ -167,7 +229,7 @@ static func box_of(items: Array[ItemInstance], width: int) -> GridInventory:
 				ok = false
 				break
 		box.end_batch()
-		if ok or h >= 64:
+		if ok and complete(box, items):
 			return box
 		for inst in box.items():
 			box.remove((inst as ItemInstance).uid)
@@ -175,11 +237,47 @@ static func box_of(items: Array[ItemInstance], width: int) -> GridInventory:
 	return null
 
 
-## 局内这一份已开、局外还留着同一包（开到一半断电）：补完取走。返回补了没有
-static func finish_on_load(run: RunState, meta: MetaState) -> bool:
-	if run == null or meta == null or run.parcel_trip.is_empty() or not bool(run.parcel_trip.get(OPENED, false)):
+## 容器里正好是这些实例，一件不多一件不少
+static func complete(box: GridInventory, items: Array[ItemInstance]) -> bool:
+	if box == null or box.item_count() != items.size():
 		return false
-	return not P06MapParcels.take(meta, StringName(String(run.parcel_trip[MAP])), String(run.parcel_trip[EVENT])).is_empty()
+	for inst in items:
+		if box.get_item(inst.uid) != inst:
+			return false
+	return true
+
+
+## 读档时核对开启的两次写盘（先局内、后局外）。只在局内记着已开、局外还留着同一包时动：
+## - 有容器、件数与依据（或旧档没有依据时与那一包的件数）对得上、键对得上 → 补完取走（[constant LOAD_FINISHED]）；
+## - 只记了已开、没有容器 → 退回开启前（不删局外那一包，[constant LOAD_RESTORED]）；
+## - 有容器但对不上 → 这一趟暂缓（不能开、不能取，局外那一包原样，[constant LOAD_HELD]）。
+## 局外那一包已经不在（正常开完）时什么也不动 —— 容器缺了也不从别处补
+static func finish_on_load(run: RunState, meta: MetaState) -> String:
+	if run == null or meta == null or run.parcel_trip.is_empty() or not bool(run.parcel_trip.get(OPENED, false)):
+		return LOAD_NONE
+	var trip := run.parcel_trip
+	if bool(trip.get(HELD, false)):
+		return LOAD_NONE
+	var map_id := StringName(String(trip[MAP]))
+	var p := P06MapParcels.of(meta, map_id)
+	if p.is_empty() or String(p.get("event", "")) != String(trip[EVENT]):
+		return LOAD_NONE
+	if run.parcel_box == null:
+		trip[OPENED] = false
+		trip.erase(TX)
+		return LOAD_RESTORED
+	var tx: Variant = trip.get(TX, null)
+	var ok := false
+	if tx is Dictionary:
+		ok = keys_of(p) == ((tx as Dictionary).get("keys", []) as Array) and box_count(run.parcel_box) == int((tx as Dictionary).get("count", -1)) \
+			and box_count(run.parcel_box) == P06MapParcels.count_of(p)
+	else:
+		ok = box_count(run.parcel_box) == P06MapParcels.count_of(p)     # 修复前的局内档没有依据：只能比件数
+	if ok and contents_why(p, run.items) == "":
+		P06MapParcels.take(meta, map_id, String(trip[EVENT]))
+		return LOAD_FINISHED
+	trip[HELD] = true
+	return LOAD_HELD
 #endregion
 
 
@@ -198,6 +296,10 @@ static func from_save(s: RunState, d: Dictionary, items: ItemDatabase) -> void:
 		return
 	var trip := (raw as Dictionary).duplicate(true)
 	trip[OPENED] = trip.get(OPENED, false) == true
+	if trip.has(HELD):
+		trip[HELD] = trip[HELD] == true
+	if trip.get(TX, null) is Dictionary and (trip[TX] as Dictionary).get("count", null) is float:
+		trip[TX]["count"] = int(trip[TX]["count"])
 	if not (trip.get(PLACE, null) is Dictionary):
 		trip[PLACE] = {}
 	var placed: Dictionary = trip[PLACE]

@@ -468,8 +468,11 @@ func continue_run() -> bool:
 		state = null
 	if state != null:
 		_adopt(state)
-		if P06ParcelTrip.finish_on_load(state, meta):
-			save_meta()     # P06-4 r2：开到一半断电（局内已开、局外还留着同一包）—— 补完取走
+		var fin := P06ParcelTrip.finish_on_load(state, meta)
+		if fin == P06ParcelTrip.LOAD_FINISHED:
+			save_meta()     # P06-4 r2：开到一半断电（局内已开、局外还留着同一包）、依据对得上 —— 补完取走
+		elif fin != P06ParcelTrip.LOAD_NONE:
+			save()     # QA-Recovery-Identity：只记了已开没有容器 → 退回开启前；对不上 → 这一趟暂缓（局外那一包都不动）
 		elif not state.parcel_trip.is_empty() and state.phase != RunState.Phase.PICK_SPAWN and P06ParcelTrip.node_of(state) < 0:
 			P06ParcelTrip.place(state)     # 旧档没记落点：这时候放
 		_flush()     # 读档回来：等着选的事件还在这一屏；结束了的直接进结算；否则回地图
@@ -1158,21 +1161,29 @@ func open_parcel() -> String:
 		return why
 	var trip := run.parcel_trip
 	var map_id := StringName(String(trip[P06ParcelTrip.MAP]))
-	var parcel := P06MapParcels.take(meta, map_id, String(trip[P06ParcelTrip.EVENT]))
+	var parcel := P06MapParcels.of(meta, map_id)     # 先只读：装好、核对完才取走（QA-Recovery-Identity）
+	var src := P06MapParcels.instances(parcel, items)
+	if src.size() != (parcel.get("items", []) as Array).size():
+		return P06ParcelTrip.WHY_UNREADABLE     # 有读不出的条目：不开，原样留着
 	var fresh: Array[ItemInstance] = []
-	for inst in P06MapParcels.instances(parcel, items):
+	for inst in src:
 		var made := ItemInstance.create(inst.def, 0)     # 这一局的编号
 		made.state = inst.state.duplicate(true)
 		fresh.append(made)
 	var width := run.node_rules.search.haul_board.x if run.node_rules != null and run.node_rules.search != null else 6
 	var box := P06ParcelTrip.box_of(fresh, width)
+	if box == null or P06ParcelTrip.box_count(box) != P06MapParcels.count_of(parcel):
+		return P06ParcelTrip.WHY_BOX     # 装不下全部：不开，原样留着
+	P06MapParcels.take(meta, map_id, String(trip[P06ParcelTrip.EVENT]))
 	run.parcel_box = box
 	trip[P06ParcelTrip.OPENED] = true
+	trip[P06ParcelTrip.TX] = {"keys": P06ParcelTrip.keys_of(parcel), "count": P06ParcelTrip.box_count(box)}     # 核对依据，和局内档一起写
 	for inst in box.items():
 		run.record_source(inst, "parcel")
 	var run_ok := save()
 	if not run_ok or not save_meta():
 		trip[P06ParcelTrip.OPENED] = false     # 整笔退回
+		trip.erase(P06ParcelTrip.TX)
 		run.parcel_box = null
 		for inst in box.items():
 			run.item_sources.erase(str((inst as ItemInstance).uid))
