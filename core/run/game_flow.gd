@@ -2249,10 +2249,24 @@ func _settle_run() -> void:
 		last_visited = &""
 		# 2026-10-22（作者定）：行囊给的「战败保住几成钱」由 absorb 在战败分支里兑现
 		# 319：见识按总分阶梯发（试玩切片不发）；这一局结算过（重复结算）absorb 什么也不动
+		var pack_before := meta.lost_pack.duplicate(true)
+		var tagged := P06Recovery.tagged(run) if p06_on() else null
+		var tag_before: Variant = tagged.state.get(P06Recovery.TAG) if tagged != null else null
 		if p06_on() and not meta.settled_runs.has(result.run_id):
 			P06Recovery.settle(meta, run, result)     # P06-4：这一趟放了行囊的先判取回 / 没取回（再决定能不能留新的一份）
 		if p06_on() and not result.is_extracted() and not meta.settled_runs.has(result.run_id):
 			P06LostPack.attach(result, lost_pack_rules, meta.has_lost_pack())     # P06-3：从未保护损失里挑一件进遗失行囊（同一次结算写进局外）
+		if p06_on() and not result.identity_conflicts.is_empty() and not meta.settled_runs.has(result.run_id):
+			# QA-Loss-Conflict：实物归属对不上 —— 整局暂缓：行囊记录、原件标记退回结算前，局外不记账，局内档留着（消除冲突后再结一次）
+			push_warning("GameFlow: 这一局有编号撞车的实物 %s，结算暂缓，局内档留着" % str(result.identity_conflicts))
+			meta.lost_pack = pack_before
+			if tagged != null and tag_before != null:
+				tagged.state[P06Recovery.TAG] = tag_before
+			result.held = true
+			_settled = false
+			if writable():
+				RunSave.write(run, save_path)     # 局内档记成「已结束、待结算」：读档回来再判一次，消除前不会结
+			return
 		last_absorbed = meta.absorb(result, run.buff_context().death_refund_percent if run != null else 0)     # 统一教程 D2：切片也按阶梯发见识
 		if bool(last_absorbed.get("duplicate", false)):
 			if writable():

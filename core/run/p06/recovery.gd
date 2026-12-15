@@ -202,14 +202,16 @@ static func settle(meta: MetaState, run: RunState, result: RunResult) -> String:
 	if String(record.get("status", "")) != ACTIVE or String(record.get("active_run", "")) != run.run_id:
 		return ""
 	var inst := tagged(run)
-	var kind := "picked" if inst != null and not on_ground(run, inst) else "left"
+	# QA-Recovery-Identity：进过背包就是取回（局内存档记着），卖掉 / 放回地上 / 托付后也不再算「没取回」
+	var picked := run.p06_picked.has(String(record.get("key", ""))) or (inst != null and not on_ground(run, inst))
+	var kind := "picked" if picked else "left"
 	var out := advance(window_state(record), _event(record, run.run_id, kind))
 	if String(out.get("reason", "")) == "invalid":
 		return "invalid"
 	meta.lost_pack = apply_window(record, out["next"])
 	if inst != null:
 		inst.state.erase(TAG)
-		if kind == "left" and result.destinations.has(inst.uid):
+		if kind == "left" and result.destinations.has(inst.uid) and on_ground(run, inst):
 			result.destinations[inst.uid]["target"] = LEFT
 			result.lost_items.erase(inst)
 	result.recovery = kind

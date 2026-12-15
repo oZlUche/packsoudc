@@ -63,6 +63,9 @@ static func attach(result: RunResult, rules: Dictionary, has_pending: bool) -> S
 		if why != "":
 			push_warning("P06LostPack: %s 归属对不上（%s），这一笔不移交" % [String(out["item_key"]), why])
 			reason = P06LossSelector.REASON_INVALID
+			var uid := inst.uid if inst != null else -1
+			if not result.identity_conflicts.has(uid):
+				result.identity_conflicts.append(uid)     # QA-Loss-Conflict：整局暂缓，不当普通损失结掉
 		else:
 			result.lost_pack = record_of(result, inst, String(out["item_key"]), int(rules.get("chances", 3)))
 			result.destinations[inst.uid]["target"] = TARGET
@@ -136,7 +139,7 @@ static func why_bad(record: Dictionary, items: ItemDatabase) -> String:
 ## 读档：JSON 读回的整数还原成整数，那一件走一遍 [method ItemInstance.from_dict] 再写回（存档逐字节往返）。
 ## 读不懂的（[method why_bad] 非空）原样留着，不补、不删
 static func normalize(raw: Dictionary, items: ItemDatabase) -> Dictionary:
-	var record := raw.duplicate(true)
+	var record := migrate_legacy(raw.duplicate(true), items)
 	if record.is_empty() or why_bad(record, items) != "":
 		return record
 	for f in ["node", "danger", "difficulty", "lost_at", "chances", "remaining"]:
@@ -147,6 +150,35 @@ static func normalize(raw: Dictionary, items: ItemDatabase) -> Dictionary:
 		if inst != null:
 			record["item"] = inst.to_dict()
 	return record
+
+
+## P06-3 试验档的完整旧记录（11 个旧字段齐、status = "active"、chances 是正整数，三个窗口字段一个都没有）
+## 迁一次：waiting、remaining = chances、没有进行中的一趟、没扣过。其他（已有新字段、残缺、状态不对）原样返回
+const LEGACY_FIELDS := ["key", "def", "item", "run_id", "chapter", "node", "danger", "difficulty", "lost_at", "chances", "status"]
+const WINDOW_FIELDS := ["remaining", "active_run", "charged_runs"]
+
+
+static func migrate_legacy(record: Dictionary, items: ItemDatabase) -> Dictionary:
+	for f in WINDOW_FIELDS:
+		if record.has(f):
+			return record
+	for f in LEGACY_FIELDS:
+		if not record.has(f):
+			return record
+	if String(record["status"]) != "active" or not (record["chances"] is int or record["chances"] is float):
+		return record
+	var chances := int(record["chances"])
+	if float(record["chances"]) != float(chances) or chances < 1:
+		return record
+	var out := record.duplicate(true)
+	out["status"] = STATUS_NEW
+	out["chances"] = chances
+	out["remaining"] = chances
+	out["active_run"] = ""
+	out["charged_runs"] = []
+	if why_bad(out, items) != "":
+		return record     # 原件读不懂：不放行，原样留着
+	return out
 
 
 ## 记录里那件的定义 id（[UniqueItems] 用）；读不懂、已取回或已到期返回 &""
