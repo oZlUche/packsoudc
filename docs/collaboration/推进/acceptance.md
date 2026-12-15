@@ -2,6 +2,14 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="parcels-r2-core"></a>
+## 2026-12-15 · 按图结算与落点预验
+
+[主线定向报告](../../reports/testing/2026-12-15-parcels-r2-core.md)。两个开发中提交独立运行，正常路线可继续接入。保留原分工与交接顺序，不等待局部补验。尚未验收主动开启或放行 P06。
+
+- 一线 [3 r2](https://github.com/oZlUche/packsoudc/pull/1454) `d0d26b5ef`，已测 C5 正常替换和隔离及 C8、C10、C11 部分。按 [4](发布/P06-4.md) 接续真实地图与存读。混合冲突仅暂停该类覆盖，见 [QA-Loss-Conflict](../qa/未解决区/QA-Loss-Conflict.md)。明细、原件和旧档范围分别见 [QA-Loss-Ledger](../qa/未解决区/QA-Loss-Ledger.md)、[QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md)、[QA-Recovery-Switch](../qa/未解决区/QA-Recovery-Switch.md)。
+- 二线 [4A r2](https://github.com/oZlUche/packsoudc/pull/1456) `acf012d8d`，C6 纯选点可交接。按 [4B](发布/P06-4B.md) 接续首次开启和同趟重访判定。未开不能透露内容，完成持久提交才消耗。维持现有货币范围。
+
 <a id="earth-preview-bags"></a>
 ## 2026-12-15 · 大地练习预览与包架领取交接
 
