@@ -1227,3 +1227,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P06-4 同章追索（claude-1）
 
 - 候选交出：`collab/p06-4-recovery`，代码 `9d505ca00`（二线 4A 按 `40f694e3a` 引入；4B 未交，先用同表本地版），PR [#1413](https://github.com/oZlUche/packsoudc/pull/1413) → `collab/p06-3-loss`，简报 [2026-12-15-claude-1-P06-4-recovery.md](2026-12-15-claude-1-P06-4-recovery.md)。
+
+## 2026-12-15 · QA-Recovery-Hints 末次提示改为生成后再说（修复线）
+
+- 修复交出：`fix/QA-Recovery-Hints` → `collab/p06-4-recovery`，简报 [2026-12-15-claude-QA-Recovery-Hints.md](2026-12-15-claude-QA-Recovery-Hints.md)。其中「交 Codex 定」三项请 Codex 裁定。

@@ -266,9 +266,9 @@ static func run_depart_note(t: TestCase) -> void:
 	other.id = &"elsewhere"
 	t.eq(P06Recovery.departure_note(f.meta, other, c.items, [c.chapter]), UiText.t("lost_pack.depart_other") % [name_, Names.of(c.chapter)], "异章：写那一章、不扣")
 	f.meta.lost_pack["remaining"] = 1
-	t.eq(P06Recovery.departure_note(f.meta, c.chapter, c.items), UiText.t("lost_pack.depart_last") % name_, "最后一次：本趟仍可取回，离开本章后到期")
+	t.eq(P06Recovery.departure_note(f.meta, c.chapter, c.items), UiText.t("lost_pack.depart") % [name_, 1], "最后一次：出发前只说还有 1 次（QA-Recovery-Hints：生成后再说结果）")
 	UiText.lang = "en"
-	t.check(P06Recovery.departure_note(f.meta, c.chapter, c.items).contains("expires once you leave"), "英文同样")
+	t.check(not P06Recovery.departure_note(f.meta, c.chapter, c.items).contains("expires"), "英文同样不先说到期")
 	UiText.lang = "zh"
 	var before := f.meta.to_dict()
 	P06Recovery.departure_note(f.meta, c.chapter, c.items)

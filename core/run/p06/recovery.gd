@@ -212,7 +212,7 @@ static func finale_bonus(meta: MetaState, rules: Dictionary) -> int:
 	return maxi(0, int(rules.get("finale_bonus", 0))) if hint_level(meta) == HINT_FINALE else 0
 
 
-## 出发前那一句（免费、只读）：等追索的一份在不在这一章、还有几次；最后一次写明本趟仍可取、离章到期；异章说不扣。
+## 出发前那一句（免费、只读）：等追索的一份在不在这一章、还有几次；异章说不扣。最后一次的结果等地图实际生成、放完再说。
 ## [param chapters] 用来写那一章的名字。没有等追索的一份返回空串
 static func departure_note(meta: MetaState, chapter: ChapterDef, items: ItemDatabase, chapters: Array = []) -> String:
 	if meta == null or chapter == null or meta.lost_pack.is_empty():
@@ -228,10 +228,9 @@ static func departure_note(meta: MetaState, chapter: ChapterDef, items: ItemData
 			if c is ChapterDef and String((c as ChapterDef).id) == where:
 				where = Names.of(c)
 		return UiText.t("lost_pack.depart_other") % [name_, where]
-	var left := int(record.get("remaining", 0))
-	if left <= 1:
-		return UiText.t("lost_pack.depart_last") % name_
-	return UiText.t("lost_pack.depart") % [name_, left]
+	# QA-Recovery-Hints（作者 12-15：实际生成后再提示）：地图还没生成，最后一次也不先说结果；
+	# 最后一次、本趟可取、离章到期等真放下之后由地图线索说（[method map_hint_lines]）
+	return UiText.t("lost_pack.depart") % [name_, int(record.get("remaining", 0))]
 
 
 ## 这一趟落了行囊、还没取走时那个点（结案的精确标记用；取走了、没放、旧索引返回 -1）

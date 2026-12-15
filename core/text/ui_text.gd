@@ -1000,14 +1000,13 @@ const TEXT := {
 	"ledger.lost_pack_fmt": {"zh": "%s（下次同一章可找回）", "en": "%s (findable next time in this chapter)"},
 	"ledger.lost_pack_pending": {"zh": "已有一份没找回，这次没留", "en": "One still unclaimed; none kept this time"},
 	"lost_pack.found": {"zh": "你遗失的那件找到了，在地上。还没带出：放进背包、撤离出去才算找回", "en": "Your lost item is here, on the ground. Not safe yet: take it and extract to keep it"},     # P06-4
-	"lost_pack.depart": {"zh": "遗失的%s在这一章，还有 %d 次机会：出发后放在图上某处，放不下不扣次", "en": "Your lost %s is in this chapter, %d tries left: it will be somewhere on the map; no try is used if it can't be placed"},     # P06-4
-	"lost_pack.depart_last": {"zh": "遗失的%s：最后一次机会。本趟仍可取回，离开本章后到期", "en": "Your lost %s: last try. You can still get it back this trip; it expires once you leave this chapter"},
+	"lost_pack.depart": {"zh": "遗失的%s在这一章，还有 %d 次机会", "en": "Your lost %s is in this chapter (tries left: %d)"},     # P06-4；QA-Recovery-Hints：末次也用这句，不向玩家讲放置 / 扣次的内部流程
 	"lost_pack.depart_other": {"zh": "遗失的%s在「%s」，从这一章出发不扣次数", "en": "Your lost %s is in \"%s\"; setting out in this chapter uses no try"},
 	"lost_pack.hint_region": {"zh": "遗失的%s在图的%s", "en": "Your lost %s is in the %s of the map"},
 	"lost_pack.hint_dir": {"zh": "从这里看在%s", "en": "From here it lies to the %s"},
 	"lost_pack.hint_here": {"zh": "就在附近", "en": "It is close by"},
 	"lost_pack.hint_exact": {"zh": "地图协会已标在图上，附近危险 %d", "en": "The Cartographers marked it on the map; danger nearby %d"},
-	"lost_pack.hint_last": {"zh": "本趟仍可取回，离开本章后到期", "en": "You can still get it back this trip; it expires once you leave this chapter"},
+	"lost_pack.hint_last": {"zh": "最后一次机会：本趟仍可取回，离开本章后到期", "en": "Last try: you can still get it back this trip; it expires once you leave this chapter"},     # QA-Recovery-Hints：只在真放下、余零后说
 	"lost_pack.hint_sep": {"zh": "；", "en": ". "},
 	"lost_pack.hint_title": {"zh": "遗失行囊的线索", "en": "Where your lost pack is"},
 	"dir.center": {"zh": "中部", "en": "middle"},
