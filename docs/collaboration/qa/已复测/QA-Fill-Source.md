@@ -1,5 +1,9 @@
 # QA-Fill-Source · 来源异常的装备补槽扣费并写入零值
 
+2026-12-15 · 760378e8d [复测通过](../../../reports/testing/2026-12-15-qa-joined.md)。ac8f3075a 已拦截 loot 误配和未知来源。报价、提交及磁盘均零变化，合法三组仍获 room 2。
+
+## 原记录
+
 P05-5 服务层新增问题，待修复。仅限异常来源与测试夹具，未确认正常获得路径。依据[来源规则第 2 条](../../推进/P05-5-fill.md)和[读档对照](../../../reports/testing/evidence/2026-12-15-qa-refresh-identity/source.txt)，不阻塞并行开发。
 
 1. 在 collab/p05-5-fill 的 b178ddc48 直接使用 [test_p05_fill._blue_locked](https://github.com/oZlUche/packsoudc/blob/b178ddc48/tests/run/test_p05_fill.gd#L30-L34) 建 bloodletter，flat 1、锁 0、slots 1。1000 金尘、两个加工计数为 0。分别用原 loot、未知 other、对照 legacy 和 dust，独立存读。取 AffixFill.plan 的完整报价，执行 fill_affix 后重读。

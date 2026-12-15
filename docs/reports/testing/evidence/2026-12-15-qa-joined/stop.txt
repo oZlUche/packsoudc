@@ -1,0 +1,32 @@
+QA pre memory [1000, 1000, 0, 0, true, "edge"] disk [1000, 1000, 0, 0, true, "edge"]
+QA stop pre
+QA exit -9
+QA read exit 0 QA restart [1000, 1000, 0, 0, true, "edge"] n 2
+QA pre memory [1000, 1000, 0, 0, true, "edge"] disk [1000, 1000, 0, 0, true, "edge"]
+QA removed memory [1000, 1000, 0, 0, false, "edge"] disk [1000, 1000, 0, 0, true, "edge"]
+QA stop removed
+QA exit -9
+QA read exit 0 QA restart [1000, 1000, 0, 0, true, "edge"] n 2
+QA pre memory [1000, 1000, 0, 0, true, "edge"] disk [1000, 1000, 0, 0, true, "edge"]
+QA removed memory [1000, 1000, 0, 0, false, "edge"] disk [1000, 1000, 0, 0, true, "edge"]
+QA changed memory [980, 990, 1, 1, false, "room"] disk [1000, 1000, 0, 0, true, "edge"]
+QA stop changed
+QA exit -9
+QA read exit 0 QA restart [1000, 1000, 0, 0, true, "edge"] n 2
+QA pre memory [1000, 1000, 0, 0, true, "edge"] disk [1000, 1000, 0, 0, true, "edge"]
+QA mkdir 0
+QA removed memory [1000, 1000, 0, 0, false, "edge"] disk [1000, 1000, 0, 0, true, "edge"]
+QA changed memory [980, 990, 1, 1, false, "room"] disk [1000, 1000, 0, 0, true, "edge"]
+QA why "存档写不进去，这一步已撤回，什么也没变"
+QA fail memory [1000, 1000, 0, 0, true, "edge"] disk [1000, 1000, 0, 0, true, "edge"]
+QA stop fail
+QA exit -9
+QA read exit 0 QA restart [1000, 1000, 0, 0, true, "edge"] n 2
+QA pre memory [1000, 1000, 0, 0, true, "edge"] disk [1000, 1000, 0, 0, true, "edge"]
+QA removed memory [1000, 1000, 0, 0, false, "edge"] disk [1000, 1000, 0, 0, true, "edge"]
+QA changed memory [980, 990, 1, 1, false, "room"] disk [1000, 1000, 0, 0, true, "edge"]
+QA why ""
+QA post memory [980, 990, 1, 1, false, "room"] disk [980, 990, 1, 1, false, "room"]
+QA stop post
+QA exit -9
+QA read exit 0 QA restart [980, 990, 1, 1, false, "room"] n 1
