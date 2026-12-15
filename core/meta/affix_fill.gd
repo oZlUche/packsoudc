@@ -200,6 +200,29 @@ static func quote_op(quote: String) -> int:
 	return int(parts[1]) if parts.size() > 2 and parts[0] == KIND and parts[1].is_valid_int() else -1
 
 
+## 这份补槽报价对应的那次补槽确实落在那件实物上：计数都走过了；那件还在、定义一样；
+## 现在的词条 = 报价时的快照 + 末尾多一条加工来源的词条
+static func done_on_item(meta: MetaState, quote: String) -> bool:
+	var parts := quote.split("|")
+	if meta == null or parts.size() < 8 or parts[0] != KIND or not parts[3].is_valid_int():
+		return false
+	var op := quote_op(quote)
+	var qn := quote_n(quote)
+	if op <= 0 or op > meta.process_ops or qn <= 0 or qn > meta.fill_ops:
+		return false
+	var inst := meta.warehouse.get_item(int(parts[3]))
+	if inst == null or inst.def == null or String(inst.def.id) != parts[4]:
+		return false
+	var snap: Variant = JSON.parse_string(parts[6])
+	if not (snap is Dictionary):
+		return false
+	var before: Array = (snap as Dictionary).get("rolls", [])
+	var now: Array = ItemAffixes.of(inst).get("rolls", [])
+	if now.size() != before.size() + 1 or String((now[now.size() - 1] as Dictionary).get("src", "")) != AffixRefresh.ROLL_SRC:
+		return false
+	return AffixRefresh.canon(now.slice(0, before.size())) == AffixRefresh.canon(before)
+
+
 ## 指纹里的补槽次数（第 3 段；不是补槽指纹 = -1）
 static func quote_n(quote: String) -> int:
 	var parts := quote.split("|")
@@ -215,10 +238,9 @@ static func submit(meta: MetaState, uid: int, quote: String, db: ItemDatabase = 
 	if String(p["why"]) != "":
 		return {"why": String(p["why"])}
 	if quote != String(p["key"]):
-		# QA-Fill-Stale：只有那次补槽真做过（补槽次数也走过了）才说「做过了」；操作号被刷新占了 = 情况变了
-		var op := quote_op(quote)
-		var qn := quote_n(quote)
-		return {"why": UiText.t("fill.stale" if op > 0 and op <= meta.process_ops and qn > 0 and qn <= meta.fill_ops else "refresh.quote_changed")}
+		# QA-Fill-Stale：只凭两个全局计数说不清是不是这件补过（别的件补了也会走计数）。要那件实物能印证：
+		# 报价时的词条快照 + 末尾多了一条加工来源的词条，计数也都走过了，才说「做过了」；否则一律中性的「情况变了」
+		return {"why": UiText.t("fill.stale" if done_on_item(meta, quote) else "refresh.quote_changed")}
 	var n := int(p["n"])
 	var new_id := AffixRefresh.draw(p["cands"], seed_of(n), r)
 	if new_id == &"":
