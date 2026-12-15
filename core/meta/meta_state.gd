@@ -155,6 +155,9 @@ var tutorial_ledger: Dictionary = {}
 var reward_pending: Array[ItemInstance] = []
 ## P06-3：一份遗失行囊（[P06LostPack] 的记录，原样存读；读不懂的也原样留着、照样挡住下一份）。没有为空、不写键
 var lost_pack: Dictionary = {}
+## P06-5：已结束的遗失登记（取回、到期），新的一份进来时从 [member lost_pack] 挪到这里 —— 永久损失的资格依据不被下一次遗失冲掉。
+## 按原件键各一份、只增不删；没有为空、不写键
+var lost_book: Array = []
 ## 336：阵营声望与委托（[CommissionBook]）。老档没有 = 全空（没接过委托、各方声望 0），不升版本
 var commissions: CommissionBook = CommissionBook.new()
 ## 342 B3：河滩垦户社的苗圃（几畦地、最后推进过的那一局）
@@ -368,6 +371,17 @@ func put_bag(inst: ItemInstance) -> bool:
 
 ## P06-3：已有一份遗失行囊（不论读不读得懂）—— 有就不再生成
 ## P06-4：取回（recovered）、到期（expired）的是终态，留着给 P06-5 看，不挡下一份
+## P06-5：[member lost_pack] 是终态（取回 / 到期）就挪进 [member lost_book]（同键已有不重复）、清空；返回挪没挪
+func archive_lost_pack() -> bool:
+	if lost_pack.is_empty() or has_lost_pack():
+		return false
+	var key := String(lost_pack.get("key", ""))
+	if key == "" or not lost_book.any(func(r) -> bool: return r is Dictionary and String((r as Dictionary).get("key", "")) == key):
+		lost_book.append(lost_pack.duplicate(true))
+	lost_pack = {}
+	return true
+
+
 func has_lost_pack() -> bool:
 	return not lost_pack.is_empty() and not (String(lost_pack.get("status", "")) in ["recovered", "expired"])
 
@@ -446,6 +460,7 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 	else:
 		deaths += 1
 		if not result.lost_pack.is_empty() and not has_lost_pack():
+			archive_lost_pack()     # P06-5：终态的旧一份先进登记簿，不被新的冲掉
 			lost_pack = result.lost_pack.duplicate(true)     # P06-3：只存一份；还在等追索的不覆盖（结算前就该是 pending）；P06-4 终态的换成新的
 			got["lost_pack"] = 1
 		# 2026-10-22（作者定）：行囊 —— 战败时保住钱包里**剩的**那几成（撤离走的是上面那条 funds += balance）。
@@ -1077,6 +1092,8 @@ func to_dict() -> Dictionary:
 	}
 	if not lost_pack.is_empty():
 		d["lost_pack"] = lost_pack.duplicate(true)     # P06-3：没有不写键，旧档逐字节不变
+	if not lost_book.is_empty():
+		d["lost_book"] = lost_book.duplicate(true)     # P06-5：同上
 	return d
 
 
@@ -1244,6 +1261,10 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	var lp: Variant = d.get("lost_pack", {})     # P06-3：老档没有 = 没有行囊，不凭空补物；读不懂的原样留着
 	if lp is Dictionary:
 		m.lost_pack = P06LostPack.normalize(lp as Dictionary, items)
+	var lb: Variant = d.get("lost_book", [])     # P06-5：老档没有 = 空；读不懂的条目原样留着（判定时算未确认）
+	if lb is Array:
+		for raw in lb:
+			m.lost_book.append(P06LostPack.normalize(raw as Dictionary, items) if raw is Dictionary else raw)
 	m.commissions = CommissionBook.from_dict(d.get("commissions", null))     # 336：老档没有 = 全空
 	m.nursery = Nursery.from_dict(d.get("nursery", null), items)     # 342 B3；作者 11-21：每片地是一块棋盘
 	m.dust = maxi(0, int(d.get("dust", 0)))     # 354

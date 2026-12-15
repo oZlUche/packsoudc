@@ -1,0 +1,22 @@
+{
+  "_note": "P06-5 基础版重建：极稀有可重建名单（初试 = 遗失行囊名单里传说及以上的装备）。只证明资格，材料与费用走铁匠铺现有制造。作者改数不改代码",
+  "allowed": [
+    "bengshan",
+    "bengshan_lesser",
+    "chana",
+    "chana_lesser",
+    "duanshui",
+    "duanshui_lesser",
+    "grand_magus_staff",
+    "guanri",
+    "guanri_lesser",
+    "jimie",
+    "jimie_lesser",
+    "poxiao",
+    "poxiao_lesser",
+    "shuangsheng",
+    "shuangsheng_lesser",
+    "zhuixing",
+    "zhuixing_lesser"
+  ]
+}

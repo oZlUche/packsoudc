@@ -1227,4 +1227,9 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P06-4 同章追索（claude-1）
 
 - 候选交出：`collab/p06-4-recovery`，代码 `9d505ca00`（二线 4A 按 `40f694e3a` 引入；4B 未交，先用同表本地版），PR [#1413](https://github.com/oZlUche/packsoudc/pull/1413) → `collab/p06-3-loss`，简报 [2026-12-15-claude-1-P06-4-recovery.md](2026-12-15-claude-1-P06-4-recovery.md)。
+
+## 2026-12-15 · P06-5 第一步：重建资格的真实占用扫描与快照（claude-1）
+
+- 候选交出（第一步）：`collab/p06-5-rebuild`，代码 `6b01b44b6`（只读；二线 5A 未交，evaluate 先给 module_missing），PR [#1418](https://github.com/oZlUche/packsoudc/pull/1418) → `collab/p06-4-recovery`，简报 [2026-12-15-claude-1-P06-5-rebuild.md](2026-12-15-claude-1-P06-5-rebuild.md)。铁匠铺入口与真实交易等 5A 与 P05 制造服务。
+- 第二步交出：代码 `e0fc7c49b`（二线 5A 按 `57c011f45` 引入；遗失登记簿、依据不全按未确认、中英资格说明 `P06Rebuild.report`），同一 PR [#1418](https://github.com/oZlUche/packsoudc/pull/1418)，简报同上「第二步」一节。
 - 原卡接续交出：代码 `81de694e5`（4B 改取复测版 `716557d78`、去掉本地次数表；出发前便条、地图协会三档线索、结案额外机会配置），同一 PR [#1413](https://github.com/oZlUche/packsoudc/pull/1413)，简报同上「原卡接续」一节。
