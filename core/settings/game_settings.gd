@@ -15,6 +15,8 @@ const BATTLE_SPEEDS: Array[float] = [1.0, 2.0, 4.0]
 var loot_auto_close: bool = false
 ## 084：节点浮窗预览 —— 不管章节开没开（`ChapterDef.node_tooltips`，第二章才开）都显示。给作者与开发期看效果用，默认关
 var node_tooltips_preview: bool = false
+## P06-1 试验开关（开发区）：开着时新局发一只信使背囊到地上，背包里右键它可以远程托付。默认关；关着时原来的托付、已交出去的、待领照旧
+var p06_entrust: bool = false
 ## 085：界面语言 "zh" / "en"。主菜单点一下切，[UiText] 跟着读；不认识的值回落中文
 var language: String = "zh"
 ## 089：当前用的存档位（1～3）
@@ -82,7 +84,7 @@ var damage_meter_open: bool = true
 var damage_meter_pos: Vector2 = Vector2(-1, -1)
 
 ## 读回来只转成布尔的开关（字段名 = 文件里的键；文件里没有 = 字段的默认值）
-const BOOLS: Array[String] = ["loot_auto_close", "node_tooltips_preview", "unlock_all", "reveal_names", "battle_trace", "debug_mode", "faith_pace_shown", "ui_fades", "stele_roman", "stele_numeral_picked", "battle_log_open", "dial_number_always", "legend_open", "leave_ground_warn", "status_open", "commissions_open", "damage_meter_open"]
+const BOOLS: Array[String] = ["loot_auto_close", "node_tooltips_preview", "unlock_all", "reveal_names", "battle_trace", "debug_mode", "faith_pace_shown", "ui_fades", "stele_roman", "stele_numeral_picked", "battle_log_open", "dial_number_always", "legend_open", "leave_ground_warn", "status_open", "commissions_open", "damage_meter_open", "p06_entrust"]
 const TEXT_SIZES: Array[StringName] = [&"small", &"medium", &"large"]
 
 ## 172：认得的窗口模式；全屏 = 无边框铺满桌面（待定 4 A）
@@ -110,6 +112,7 @@ func to_dict() -> Dictionary:
 		"version": SAVE_VERSION,
 		"loot_auto_close": loot_auto_close,
 		"node_tooltips_preview": node_tooltips_preview,
+		"p06_entrust": p06_entrust,
 		"language": language,
 		"save_slot": save_slot,
 		"unlock_all": unlock_all,
