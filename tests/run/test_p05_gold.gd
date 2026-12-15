@@ -87,7 +87,7 @@ static func run_off_legacy(t: TestCase) -> void:
 	var row := StandardCraft.tier_row(4)
 	t.eq([bool(row.get("on", true)), row.get("recipes", null)], [false, []], "旧场景：金档关、名单空")
 	t.eq(StandardCraft.why_closed(m, grand, items), UiText.t("craft.not_listed"), "旧场景：科技、铺级、带出都齐，大魔导杖给「不在名单」")
-	t.eq(StandardCraft.real_keys(grand), [] as Array[String], "旧场景：没有必须实物的行")
+	t.eq(StandardCraft.real_keys(grand), [] as Array[String], "旧场景：没有必须实物的行（原 run_differences 旧值）")
 	var before := C._state(m)
 	var held := JSON.stringify(m.warehouse.items().map(func(i: ItemInstance) -> Array: return [i.uid, String(i.def.id), i.stack_count(), i.is_locked_by_player()]))
 	for mode in StandardCraft.MODES:
@@ -97,6 +97,7 @@ static func run_off_legacy(t: TestCase) -> void:
 	t.check(m.extracted_defs.has("grand_magus_staff"), "旧场景：带出资格还在")
 	StandardCraft.set_rules_for_test(StandardCraft.load_rules(StandardCraft.PATH))
 	t.eq(StandardCraft.why_closed(m, grand, items), "", "恢复实际配置：照常能做")
+	t.eq(StandardCraft.real_keys(grand), ["slot:1"] as Array[String], "恢复实际配置：宝石格（第 1 格）回到必须实物（旧值为空，见上）")
 
 
 static func run_differences(t: TestCase) -> void:
