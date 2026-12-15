@@ -1,0 +1,23 @@
+{
+	"checks": 239,
+	"elapsed_ms": 4390,
+	"failures": [],
+	"gaps": [],
+	"skips": [],
+	"suites": [
+		{
+			"checks": 239,
+			"methods": {
+				"run_catalog": 127,
+				"run_commit": 23,
+				"run_config": 13,
+				"run_kinds": 19,
+				"run_quote": 14,
+				"run_reject": 31,
+				"run_save_fail": 12
+			},
+			"path": "res://tests/run/test_p05_fill.gd",
+			"usec": 3517111
+		}
+	]
+}

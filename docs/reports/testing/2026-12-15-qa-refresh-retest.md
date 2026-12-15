@@ -12,7 +12,7 @@ Godot 4.7.1 stable，导出对应提交，隔离 HOME。以 `godot --headless -s
 
 ## 图形复核
 
-[Warn 退回](../../collaboration/qa/未解决区/QA-Refresh-Warn.md)。Xvfb 下运行 `xvfb-run -a godot --rendering-driver opengl3 --audio-driver Dummy -s <临时探针>`，1600×1000。中英小中大各选件后等 6 帧触发第三条按钮。分别等 [12 帧](evidence/2026-12-15-qa-refresh-retest/ui.txt)和 [30 帧](evidence/2026-12-15-qa-refresh-retest/late.txt)再读取滚动区域与裁剪祖先交集，退出均为 0。visible 依次表示确认区外框、提示、付款键完全可见。中文大号与英文三档付款键未完整显示，英文大号提示也被裁。手动补调 reveal 后等 6 帧，late 两项依次为提示、付款键，六组均可见。取消均保持 1000/1000、操作号 0。同步 57 项通过不代表自动滚动完成。图形驱动不支持 VSync 的提示与业务无关。未测真人或实机。
+[Warn 退回](../../collaboration/qa/已复测/QA-Refresh-Warn.md)。Xvfb 下运行 `xvfb-run -a godot --rendering-driver opengl3 --audio-driver Dummy -s <临时探针>`，1600×1000。中英小中大各选件后等 6 帧触发第三条按钮。分别等 [12 帧](evidence/2026-12-15-qa-refresh-retest/ui.txt)和 [30 帧](evidence/2026-12-15-qa-refresh-retest/late.txt)再读取滚动区域与裁剪祖先交集，退出均为 0。visible 依次表示确认区外框、提示、付款键完全可见。中文大号与英文三档付款键未完整显示，英文大号提示也被裁。手动补调 reveal 后等 6 帧，late 两项依次为提示、付款键，六组均可见。取消均保持 1000/1000、操作号 0。同步 57 项通过不代表自动滚动完成。图形驱动不支持 VSync 的提示与业务无关。未测真人或实机。
 
 ## 跨局与回收入口
 

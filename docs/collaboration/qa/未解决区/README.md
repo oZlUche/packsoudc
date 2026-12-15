@@ -6,9 +6,14 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 
 | 顺序 | 编号 | 影响 | 状态 |
 |---|---|---|---|
-| 1 | [QA-Refresh-Pending](QA-Refresh-Pending.md) | 同快照异 UID 可转移保护并写错装备，暂缓异常恢复与换新 | 复测退回 |
-| 2 | [QA-Refresh-Warn](QA-Refresh-Warn.md) | 英文大字号自动滚动未生效，暂缓首次付费告知 | 复测退回 |
-| 3 | [QA-Process-Coverage](QA-Process-Coverage.md) | 刷新跨局对照已测，补槽合流待验，不阻塞开发 | 待补验 |
+| 1 | [QA-Refresh-Legacy](QA-Refresh-Legacy.md) | 正常旧开发档升级后已付待选不能换新 | 待修复 |
+| 2 | [QA-Refresh-Pending](QA-Refresh-Pending.md) | 缺失或错挂凭据仍可出售原件，错挂时可写错装备 | 复测退回 |
+| 3 | [QA-Fill-Source](QA-Fill-Source.md) | 来源异常时补槽付费写入零值 | 待修复 |
+| 4 | [QA-Process-Coverage](QA-Process-Coverage.md) | 两线已分别验证，合流待验 | 待补验 |
+| 5 | [QA-Fill-Stale](QA-Fill-Stale.md) | 旧报价未成交却提示已补槽，服务层 | 待修复 |
+| 6 | [QA-Wait-Stats](QA-Wait-Stats.md) | 异步断言未归入套件统计，测试工具 | 待修复 |
+
+[首次付款告知](../已复测/QA-Refresh-Warn.md)在 7bc29086e [复测通过](../../../reports/testing/2026-12-15-qa-refresh-identity.md)。
 
 [完整报价重交](../已复测/QA-Refresh-Quote.md)在 4e677a130 [复测通过](../../../reports/testing/2026-12-15-qa-refresh-retest.md)。
 

@@ -6,7 +6,7 @@
 
 依据[正常路线首验](../../reports/testing/2026-12-15-p05-refresh-core.md)及[检验线正常交易对照](../../reports/testing/2026-12-15-qa-refresh.md)，结合 [25a084e1a](https://github.com/oZlUche/packsoudc/commit/25a084e1a9eb165db27d56614bddbb3ab5db60f9) 的代码核对，普通加工池、仓库实例、付款保存和铁匠铺入口足以支持[补槽开发](P05-5-fill.md)。此前等待三单全部关闭再开工的限制取消。本轮没有对新版本开展游戏测试，未放行合并或认定返修通过。
 
-[QA-Refresh-Pending](../qa/未解决区/QA-Refresh-Pending.md) 影响异常恢复与换新，[QA-Refresh-Quote](../qa/已复测/QA-Refresh-Quote.md) 影响待选重交，[QA-Refresh-Warn](../qa/未解决区/QA-Refresh-Warn.md) 影响首次付款告知。三项继续由修复与检验线程处理。剩余覆盖和合流风险交 [QA-Process-Coverage](../qa/未解决区/QA-Process-Coverage.md)。只限制对应路线的最终验收。
+[QA-Refresh-Pending](../qa/未解决区/QA-Refresh-Pending.md) 影响异常恢复与换新，[QA-Refresh-Quote](../qa/已复测/QA-Refresh-Quote.md) 影响待选重交，[QA-Refresh-Warn](../qa/已复测/QA-Refresh-Warn.md) 影响首次付款告知。三项继续由修复与检验线程处理。剩余覆盖和合流风险交 [QA-Process-Coverage](../qa/未解决区/QA-Process-Coverage.md)。只限制对应路线的最终验收。
 
 ## 2026-12-15 · P05-5 只读调查答复
 
@@ -16,7 +16,7 @@
 
 [#1375](https://github.com/oZlUche/packsoudc/pull/1375) 的 a358653f7 通过正常报价、付费留旧、同位换新和卖炼[定向实测](../../reports/testing/2026-12-15-p05-refresh-core.md)。依[检验线 #1376](https://github.com/oZlUche/packsoudc/pull/1376)，QA-Refresh-Pending 暂缓异常恢复与换新放行，QA-Refresh-Quote 暂缓待选重交放行。只允许完整相同的请求复用已付结果。异常待选不得覆盖其他位，安全留旧不产生新交易。
 
-P05-4 暂不整体交接。Claude 可并行做 P05-5 只读调查，沿用现有样本，核对尘制零条、掉落缺槽与已锁刷新位三类实例的可补位置和保存边界。不写补槽逻辑或配置。另暂缓[QA-Refresh-Warn](../qa/未解决区/QA-Refresh-Warn.md)涉及的首次付费告知放行。检验线负责三单复测，主线按新 SHA 核验受影响核心后决定开工。
+P05-4 暂不整体交接。Claude 可并行做 P05-5 只读调查，沿用现有样本，核对尘制零条、掉落缺槽与已锁刷新位三类实例的可补位置和保存边界。不写补槽逻辑或配置。另暂缓[QA-Refresh-Warn](../qa/已复测/QA-Refresh-Warn.md)涉及的首次付费告知放行。检验线负责三单复测，主线按新 SHA 核验受影响核心后决定开工。
 
 ## 2026-12-15 · P05-3 金档通过开发交接，开放 P05-4
 

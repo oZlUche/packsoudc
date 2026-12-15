@@ -13,7 +13,7 @@
 
 ### 2026-12-15 · 返修线程的工作
 
-从 [#1375](https://github.com/oZlUche/packsoudc/pull/1375) 的 `collab/p05-4-refresh`（25a084e1a）接续。先读 [QA-Refresh-Pending](../qa/未解决区/QA-Refresh-Pending.md) 和 [QA-Refresh-Warn](../qa/未解决区/QA-Refresh-Warn.md) 末尾的新增指导，两项可并行，任一提交后直接继续另一项，不等逐单批准。[QA-Refresh-Quote](../qa/已复测/QA-Refresh-Quote.md) 保留现有覆盖，等检验线结论。
+从 [#1375](https://github.com/oZlUche/packsoudc/pull/1375) 的 `collab/p05-4-refresh`（25a084e1a）接续。先读 [QA-Refresh-Pending](../qa/未解决区/QA-Refresh-Pending.md) 和 [QA-Refresh-Warn](../qa/已复测/QA-Refresh-Warn.md) 末尾的新增指导，两项可并行，任一提交后直接继续另一项，不等逐单批准。[QA-Refresh-Quote](../qa/已复测/QA-Refresh-Quote.md) 保留现有覆盖，等检验线结论。
 
 在原单回填各自提交与证据，合批后给出同一候选 SHA、PR、命令、退出码及未测项。检验线独立复测。
 
