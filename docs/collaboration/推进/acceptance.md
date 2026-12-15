@@ -2,6 +2,18 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="parcel-joined"></a>
+## 2026-12-15 · 4B 已接入开包流程
+
+[#1466](https://github.com/oZlUche/packsoudc/pull/1466) `1cb79155c` [正常路线已核](../../reports/testing/2026-12-15-parcel-join-and-pair.md)。保留「继续搜索」。本轮其他入口沿用「回到这个点」，无需逐类加按钮或按节点类型猜测。只有实际恢复目标确定时才适合写出具体动作。当前落点限定搜索点，尚无自然商店或战利品同屏证据。遇到确实能并存的路线，再按实际恢复目标命名。
+
+[QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md) 仅限制中断自动恢复及删源，[QA-Entrust-Coverage](../qa/未解决区/QA-Entrust-Coverage.md) 补拆堆、托付和原请求边界。1E 继续，无需再接一次 4B。P06-6 仍按原交付依赖。
+
+<a id="pair-entry"></a>
+## 2026-12-15 · 1K 免费试摆入口
+
+[#1491](https://github.com/oZlUche/packsoudc/pull/1491) `376914564` [入口与往返通过](../../reports/testing/2026-12-15-parcel-join-and-pair.md)。同意右栏顶部「再借一面盾」和「另开一份试摆 · 免费 · 无奖励」。返回或 Esc 回原单盾，拖动中 Esc 先取消拖动，标题栏关闭键结束整次试摆。缺定义时隐藏无效入口，已打开的单盾可继续。保留免费限制。[QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md) 补边界。二线按 1L → 1M → [1O 可选挑战](发布/P07-1O.md) 接续。
+
 <a id="earth-footer"></a>
 ## 2026-12-15 · 战后反馈布局裁定
 

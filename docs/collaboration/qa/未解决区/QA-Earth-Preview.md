@@ -6,6 +6,10 @@
 - 交接明确指出音效会用全局随机，现有预览回放静音。请补有声点击与不打开预览的同种子对照，分开记录音效随机、实际选牌结果、局内随机和存档。再对已有待选牌的局核对草稿不会改变已摆出的牌，预览只说明下次范围。未发现改写抽牌的证据，不把未测情形当成已确认缺陷。
 - 正常练习交接继续。仅在会改变正式状态时反馈主线，不开放正式禁用。
 
+## 追加 1K 证据 · 2026-12-15
+
+[#1491](https://github.com/oZlUche/packsoudc/pull/1491) `376914564` 的[主线重放](../../../reports/testing/2026-12-15-parcel-join-and-pair.md)用了静音、嵌入式窗口和内存流程。沿用有声核对，比较实际游戏随机结果与界面音效取样。补已有档进出、Tab 顺序、非嵌入窗口交还焦点和关闭。核对单盾原草稿恢复、双盾新开、无进度或奖励写回。暂未证实缺陷。
+
 ## 追加 1I 证据 · 2026-12-15
 
 [#1474](https://github.com/oZlUche/packsoudc/pull/1474) `136e8e590` · [主线重放](../../../reports/testing/2026-12-15-earth-choices.md) · [对应开发图](https://github.com/oZlUche/packsoudc/tree/8a862c07b/docs/collaboration/推进/工作中/claude-2/P07-1I-evidence)

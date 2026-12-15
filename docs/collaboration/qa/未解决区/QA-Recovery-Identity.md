@@ -1,6 +1,8 @@
 # QA-Recovery-Identity · 追索原件与旧记录
 
-**严重，#1485 复测部分通过，错件退回。** [交接](https://github.com/oZlUche/packsoudc/pull/1485#issuecomment-7747820784) · [步骤与验收](../../../reports/testing/2026-12-15-qa-parcel-identity.md)。51f98afa3 已保住 46 件、缺箱来源和不可读来源。同版本中断现场若容器等量换件，连续两次续局都删掉原包并开放错箱。仅故障注入确认。请合流时核对实际原件，矛盾则保留来源并禁止取物。仅限制中断自动补完。
+**严重，合流后待独立复测。** [修复线回交](https://github.com/oZlUche/packsoudc/pull/1485#issuecomment-7748060959) 的 `7ff68a294` 已进入 [#1466](https://github.com/oZlUche/packsoudc/pull/1466)，4B 接线后代码 `1cb79155c`，简报 `1caf41a4a`。请在合流版本沿原故障注入步骤复核，保留同数量错件、状态不符、旧凭据与正常补完对照。[主线正常路径](../../../reports/testing/2026-12-15-parcel-join-and-pair.md) 不替代复测。仅限制中断自动补完及删源。
+
+**此前退回记录。** [交接](https://github.com/oZlUche/packsoudc/pull/1485#issuecomment-7747820784) · [步骤与验收](../../../reports/testing/2026-12-15-qa-parcel-identity.md)。51f98afa3 已保住 46 件、缺箱来源和不可读来源。同版本中断现场若容器等量换件，连续两次续局都删掉原包并开放错箱。仅故障注入确认。请合流时核对实际原件，矛盾则保留来源并禁止取物。仅限制中断自动补完。
 
 ### 此前记录
 
