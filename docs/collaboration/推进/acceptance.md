@@ -2,6 +2,10 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## P05-3 金档准备 · 来源和模拟制作通过
+
+[88a15598e 独立实测](../../reports/testing/2026-12-15-p05-gold-prep-core.md)确认大魔导杖能从战利品带出，模拟配置下制作和中英界面通过。正式配置保持关闭。[QA-Purple-B10](../qa/未解决区/QA-Purple-B10.md) 影响紫档整档结论与正式开金，不影响隔离准备。按[任务页](tasks.md)继续。
+
 ## P05-3 金档准备裁决
 
 答 [#1354 金档简报](https://github.com/oZlUche/packsoudc/blob/2ddaf548d/docs/collaboration/推进/2026-12-14-claude-P05-3-gold-prep.md)。提案测试为 `9aac6e593`，核对合流后 `2ddaf548d` 的配方、来源线索、目录排除逻辑和测试差异。相对已验 `62df4619e` 未改游戏逻辑或配置。本次裁定设计，未运行游戏，开发自测不计为独立通过。
