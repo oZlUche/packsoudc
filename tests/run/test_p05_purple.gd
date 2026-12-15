@@ -25,11 +25,11 @@ static func _state(m: MetaState) -> String:
 
 
 static func run_rules(t: TestCase) -> void:
-	t.begin("紫档第一批 · 清单：紫档开、门槛 extracted、三张（溃烂之刃、魔导杖、秘银长剑）；金档关着；铺 3 级、不要科技；没带出给「还没带出过」，带出过能做；关档回退不抹记录")
+	t.begin("紫档第一批 · 清单：紫档开、门槛 extracted、三张（溃烂之刃、魔导杖、秘银长剑）；金档只放大魔导杖；铺 3 级、不要科技；没带出给「还没带出过」，带出过能做；关档回退不抹记录")
 	var items := C._items()
 	var row := StandardCraft.tier_row(3)
 	t.eq([bool(row.get("on", false)), String(row.get("gate", "")), row.get("recipes", [])], [true, StandardCraft.GATE_EXTRACTED, [RECIPE, "smith_magus_staff", "smith_mithril_sword"]], "紫档：开、extracted、三张同批")
-	t.check(not bool(StandardCraft.tier_row(4).get("on", true)), "金档关着")
+	t.eq(StandardCraft.tier_row(4).get("recipes", []), ["smith_grand_magus_staff"], "金档只放大魔导杖（原「金档关着」迁到 test_p05_gold.run_off）")
 	var rec := C._recipe(RECIPE)
 	t.eq([rec.level, String(rec.tech)], [3, ""], "铺 3 级、不要配方科技")
 	t.eq(StandardCraft.real_keys(rec), [] as Array[String], "没有必须实物的行：三样点名材料照原补缺规则")

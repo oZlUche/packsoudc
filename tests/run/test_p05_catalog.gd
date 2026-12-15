@@ -10,7 +10,7 @@ static func _audit(r: Dictionary) -> Dictionary:
 
 
 static func run_library(t: TestCase) -> void:
-	t.begin("全库：现配置 0 错；应测 = 实测（双向差集空）；每张配方都归了类；白绿 8、蓝 4、紫 3；排除的都有原因")
+	t.begin("全库：现配置 0 错；应测 = 实测（双向差集空）；每张配方都归了类；白绿 8、蓝 4、紫 3、金 1；排除的都有原因")
 	var items := C._items()
 	var r := StandardCraft.rules()
 	var got := _audit(r)
@@ -36,7 +36,7 @@ static func run_library(t: TestCase) -> void:
 			count[int(row["rarity"])] = int(count.get(int(row["rarity"]), 0)) + 1
 		else:
 			t.check(String(row["reason"]) != "", "%s 排除原因：%s" % [row["id"], row["reason"]])
-	t.eq([int(count.get(0, 0)) + int(count.get(1, 0)), int(count.get(2, 0)), int(count.get(3, 0)), int(count.get(4, 0))], [8, 4, 3, 0], "放行：白绿 8、蓝 4、紫 3、金 0")
+	t.eq([int(count.get(0, 0)) + int(count.get(1, 0)), int(count.get(2, 0)), int(count.get(3, 0)), int(count.get(4, 0))], [8, 4, 3, 1], "放行：白绿 8、蓝 4、紫 3、金 1（P05-3-gold 大魔导杖；关档场景见 test_p05_gold.run_off）")
 
 
 static func run_negatives(t: TestCase) -> void:
@@ -97,4 +97,4 @@ static func run_old_coverage(t: TestCase) -> void:
 		[CraftCatalog.WHY_INGOT, CraftCatalog.WHY_INGOT, CraftCatalog.WHY_INGOT], "三种锭：材料锭（旧用例写的「不自动纳入」）")
 	t.check(String(by["smith_pendulum_blade"]["reason"]).begins_with(CraftCatalog.WHY_CONFIG), "钟摆刃：配置排除（专属工艺）")
 	t.eq(String(by["forge_flame_composite_bow"]["reason"]), CraftCatalog.WHY_FORGE, "forge 系列：专属 forge")
-	t.eq(String(by["smith_grand_magus_staff"]["reason"]), CraftCatalog.WHY_TIER_OFF, "大魔导杖（金）：档关着")
+	t.eq([String(by["smith_grand_magus_staff"]["status"]), String(by["smith_grand_magus_staff"]["gate"])], ["listed", StandardCraft.GATE_EXTRACTED], "大魔导杖（金）：放行、extracted（原「档关着」迁到 test_p05_gold.run_off）")

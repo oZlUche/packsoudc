@@ -1,47 +1,79 @@
-## P05-3 金档准备（Codex acceptance.md「P05-3 紫档合批 · 62df4619e」：准备金档普通配方名单、专属排除、科技与宝石差异及共用用例，金档保持关闭）。
-## 正式配置不动：金档关、名单空。稀有度 4 的铁匠配方 16 张：普通配方只有大魔导杖，其余 15 张 forge_ 专属自动排除（tools/p05/gold_prep.gd 列表）。
-## 提案规则（[method _proposal]：金档开、extracted、只列大魔导杖，宝石格必须实物，木头格、秘银锭照原补缺）下，复用紫档同批的共用用例
-## （test_p05_purple_batch 的 check_*：授权、纯尘、混料、全真料、回退、旧报价）。Codex 金档准备裁决（main e414e86fa）认可这套规则；
-## 紫档通过开发交接前正式配置保持关闭
+## P05-3 金档标准制作 · 正式开发（Codex docs/collaboration/推进/P05-3-gold.md）：实际配置 craft_rules.json 开金档 ——
+## 门槛 extracted、名单只有大魔导杖、宝石格（第二格，1 颗稀有度 ≥ 3）必须实物，木头格、秘银锭照原补缺；15 张 forge_ 专属按前缀排除。
+## 金档准备（test_p05_gold_prep，main e414e86fa / 1f5e0d58e 已验）的用例全部改在实际配置上跑（开放正例不注入名单）；
+## 原「金档关着」的断言迁到 [method run_off]（关档场景：关 → 不开、不抹资格 → 恢复实际配置 → 照常能做），逐条映射见简报
 extends RefCounted
 
 const C := preload("res://tests/run/test_p05_craft.gd")
 const B := preload("res://tests/run/test_p05_purple_batch.gd")
 const GRAND := "smith_grand_magus_staff"
-const TAG := "金档准备（提案规则）"
+const TAG := "金档正式"
 
 
-static func _proposal() -> Dictionary:
+## 关档场景：实际配置复制一份，只把金档关掉（名单、real_only 不动）
+static func _off() -> Dictionary:
 	var r := StandardCraft.load_rules(StandardCraft.PATH).duplicate(true)
-	r["tiers"]["4"] = {"on": true, "gate": StandardCraft.GATE_EXTRACTED, "recipes": [GRAND]}
-	(r["real_only"] as Dictionary)[GRAND] = [{"slot": "gem"}]
+	(r["tiers"]["4"] as Dictionary)["on"] = false
 	return r
 
 
 static func run_config(t: TestCase) -> void:
-	t.begin("金档准备 · 正式配置：金档关、名单空，大魔导杖给「不在名单」；稀有度 4 共 16 张 —— 大魔导杖因档关排除，15 张 forge_ 专属排除；全库校验无错")
+	t.begin("金档正式 · 实际配置（冷读文件）：金档开、extracted、名单只有大魔导杖；宝石格必须实物；工钱 400；全库校验无错，16 张稀有度 4 里大魔导杖放行、15 张 forge_ 专属排除；导入 = 运行时名单")
 	var items := C._items()
+	var disk := StandardCraft.load_rules(StandardCraft.PATH)
+	t.eq(JSON.stringify(StandardCraft.rules()), JSON.stringify(disk), "运行时规则 = 冷读文件（没有测试注入）")
 	var row := StandardCraft.tier_row(4)
-	t.eq([bool(row.get("on", true)), row.get("recipes", null)], [false, []], "金档关、名单空")
+	t.eq([bool(row.get("on", false)), String(row.get("gate", "")), row.get("recipes", [])], [true, StandardCraft.GATE_EXTRACTED, [GRAND]], "金档开、extracted、只有大魔导杖")
 	var grand := C._recipe(GRAND)
-	var m := B._ready(GRAND)
-	t.eq(StandardCraft.why_closed(m, grand, items), UiText.t("craft.not_listed"), "科技、铺级、带出都齐：正式配置下照样不开")
-	var audit := CraftCatalog.audit(SmithRecipeDef.load_all(), items, StandardCraft.rules())
-	t.eq(audit["errors"], [] as Array[String], "全库校验无错")
+	t.eq([StandardCraft.real_keys(grand), grand.funds], [["slot:1"] as Array[String], 400], "宝石格（第二格）必须实物；工钱 400")
+	var all := SmithRecipeDef.load_all()
+	var audit := CraftCatalog.audit(all, items, disk)
+	t.eq(audit["errors"], [] as Array[String], "全库校验无错（导入用的同一个函数）")
 	var gold := {}
-	for rec in SmithRecipeDef.load_all():
+	for rec in all:
 		var out := items.get_def(rec.output)
 		if out != null and out.rarity == 4:
-			gold[String(rec.id)] = CraftCatalog.exclusion_of(rec, out, StandardCraft.rules())
+			gold[String(rec.id)] = CraftCatalog.exclusion_of(rec, out, disk) if not StandardCraft.listed(rec, items) else "listed"
 	t.eq(gold.size(), 16, "稀有度 4 的铁匠配方 16 张")
-	t.eq(gold.get(GRAND, ""), CraftCatalog.WHY_TIER_OFF, "大魔导杖：档关着")
+	t.eq(gold.get(GRAND, ""), "listed", "大魔导杖：运行时放行")
 	var forge: Array = gold.keys().filter(func(k: String) -> bool: return k.begins_with("forge_"))
 	t.eq(forge.size(), 15, "forge_ 专属 15 张")
 	t.check(forge.all(func(k: String) -> bool: return gold[k] == CraftCatalog.WHY_FORGE), "forge_ 都给「专属 forge」")
+	var runtime: Array = []
+	for rec in all:
+		if StandardCraft.listed(rec, items) and items.get_def(rec.output).rarity == 4:
+			runtime.append(String(rec.id))
+	t.eq(runtime, (disk["tiers"]["4"] as Dictionary)["recipes"], "运行时金档名单 = 配置名单（双向差集空）")
+	var m := B._ready(GRAND)
+	t.eq(StandardCraft.why_closed(m, grand, items), "", "科技、铺级、带出都齐：实际配置下能做")
+
+
+## 关档场景（原「金档关着」断言迁来）：关 → 给「这一档还没开」、三种做法都做不出、零变化、不抹带出资格；恢复实际配置 → 照常能做
+static func run_off(t: TestCase) -> void:
+	t.begin("金档正式 · 关档场景：关掉金档 → 还没开、做不出、零变化、资格还在；恢复实际配置 → 能做（原 test_p05_craft / blue / purple / gold_prep「金档关着」迁到这里）")
+	var items := C._items()
+	var grand := C._recipe(GRAND)
+	var m := B._ready(GRAND)
+	B._stock(m, grand, items, Smithy.line_keys(grand))
+	StandardCraft.set_rules_for_test(_off())
+	t.check(not bool(StandardCraft.tier_row(4).get("on", true)), "关档：金档关着")
+	t.eq(StandardCraft.why_closed(m, grand, items), UiText.t("craft.tier_off"), "关档：大魔导杖给「还没开」")
+	var before := C._state(m)
+	for mode in StandardCraft.MODES:
+		t.check(StandardCraft.craft(m, grand, mode, items) == null, "关档 · %s：做不出" % mode)
+	t.eq(C._state(m), before, "关档：零变化")
+	var excl := ""
+	for row in CraftCatalog.audit(SmithRecipeDef.load_all(), items, StandardCraft.rules())["rows"]:
+		if String(row["id"]) == GRAND:
+			excl = String(row["reason"])
+	t.eq(excl, CraftCatalog.WHY_TIER_OFF, "关档：全库校验给「档关着」")
+	t.check(m.extracted_defs.has("grand_magus_staff"), "关档不抹带出资格")
+	StandardCraft.set_rules_for_test(StandardCraft.load_rules(StandardCraft.PATH))
+	t.eq(StandardCraft.why_closed(m, grand, items), "", "恢复实际配置：照常能做")
 
 
 static func run_differences(t: TestCase) -> void:
-	t.begin("金档准备 · 和紫档的差异：大魔导杖铺 3 级 + 法杖工艺 3 级（同魔导杖）；宝石格在第 1 格、1 颗、最低稀有度 3（紫档最低 2）；木头格 2 件最低 2、秘银锭 2 块能用尘补")
+	t.begin("金档正式 · 和紫档的差异：大魔导杖铺 3 级 + 法杖工艺 3 级（同魔导杖）；宝石格在第 1 格、1 颗、最低稀有度 3（紫档最低 2）；木头格 2 件最低 2、秘银锭 2 块能用尘补")
 	var items := C._items()
 	var grand := C._recipe(GRAND)
 	t.eq([grand.level, String(grand.tech), grand.tech_level], [3, "staffcraft", 3], "铺 3 级、法杖工艺 3 级")
@@ -53,33 +85,26 @@ static func run_differences(t: TestCase) -> void:
 	var pillar := ItemInstance.create(items.get_def(B.GEM_HIGH))
 	t.check(not Smithy.line_fits(grand, "slot:1", prism) and Smithy.line_fits(grand, "slot:1", pillar), "稀有度 2 的棱晶紫档够、金档不够；稀有度 3 的紫晶柱够")
 	t.check(Alchemy.line_cost(grand, "slot:0", items) >= 0 and Alchemy.line_cost(grand, "mithril_ingot", items) >= 0, "木头格、秘银锭能用尘补")
-	t.eq(StandardCraft.real_keys(grand), [] as Array[String], "正式配置没声明必须实物")
-	var r := _proposal()
-	t.eq(StandardCraft.real_keys(grand, r), ["slot:1"] as Array[String], "提案：宝石格（第 1 格）必须实物")
-	t.eq(CraftCatalog.audit(SmithRecipeDef.load_all(), items, r)["errors"], [] as Array[String], "提案规则过全库校验")
+	t.eq(StandardCraft.real_keys(grand), ["slot:1"] as Array[String], "实际配置：宝石格（按种类对上第 1 格）必须实物，木头格不锁")
 
 
-## 共用用例：提案规则下逐张跑金档行（跑完恢复正式配置）
+## 共用用例：实际配置下跑金档行（不注入）
 static func run_shared(t: TestCase) -> void:
-	StandardCraft.set_rules_for_test(_proposal())
 	B.check_authorize(t, B.GOLD_CASES, TAG)
 	B.check_dust(t, B.GOLD_CASES, TAG)
 	B.check_mixed(t, B.GOLD_CASES, TAG)
 	B.check_real(t, B.GOLD_CASES, TAG)
 	B.check_rollback(t, B.GOLD_CASES, TAG)
 	B.check_quote_changed(t, B.GOLD_CASES, TAG)
-	StandardCraft.set_rules_for_test(StandardCraft.load_rules(StandardCraft.PATH))
-	t.begin("金档准备 · 收尾")
-	t.check(not bool(StandardCraft.tier_row(4).get("on", true)), "恢复正式配置：金档关")
 
 
 static func run_catalog(t: TestCase) -> void:
-	t.begin("金档准备 · 全库校验（提案规则 = 模拟开金档）：15 张 forge_ 专属逐 ID 排除（不靠关档）；误列专属、误列材料锭报错；新增没归类的金配方报错")
+	t.begin("金档正式 · 全库校验（实际配置）：15 张 forge_ 专属逐 ID 排除（不靠关档）；误列专属、误列材料锭报错；新增没归类的金配方报错")
 	var items := C._items()
 	var all := SmithRecipeDef.load_all()
-	var r := _proposal()
+	var r := StandardCraft.load_rules(StandardCraft.PATH)
 	var got := CraftCatalog.audit(all, items, r)
-	t.eq(got["errors"], [] as Array[String], "提案规则无错")
+	t.eq(got["errors"], [] as Array[String], "实际配置无错")
 	var forge_ids: Array[String] = []
 	for rec in all:
 		var out := items.get_def(rec.output)
@@ -114,8 +139,7 @@ static func run_catalog(t: TestCase) -> void:
 
 
 static func run_grand_gems(t: TestCase) -> void:
-	t.begin("金档准备 · 大魔导杖宝石（提案规则）：只有稀有度 2 的棱晶 → 要宝石实物；稀有度 3 的锁着 → 不用也不拿尘顶；纯尘拒绝；解锁后混料只补木头格、秘银锭，扣那颗紫晶柱，棱晶不动、无词条")
-	StandardCraft.set_rules_for_test(_proposal())
+	t.begin("金档正式 · 大魔导杖宝石：只有稀有度 2 的棱晶 → 要宝石实物；稀有度 3 的锁着 → 不用也不拿尘顶；纯尘拒绝；解锁后混料只补木头格、秘银锭，扣那颗紫晶柱，棱晶不动、无词条")
 	var items := C._items()
 	var rec := C._recipe(GRAND)
 	var need := UiText.t("craft.need_real") % StandardCraft.line_name(rec, "slot:1", items)
@@ -141,13 +165,37 @@ static func run_grand_gems(t: TestCase) -> void:
 	t.not_null(made, "做出来")
 	t.eq(B.Ledger.diff(snap, B.Ledger.snapshot(m)), {"funds": -rec.funds, "dust": -hand, "items": {String(B.GEM_HIGH): -1, "grand_magus_staff": 1}}, "扣紫晶柱、工钱、尘；棱晶没动")
 	t.check(made != null and ItemAffixes.of(made).is_empty() and m.warehouse.has_item(prism.uid), "含尘无词条、棱晶还在")
-	StandardCraft.set_rules_for_test(StandardCraft.load_rules(StandardCraft.PATH))
+
+
+## 同件争用（走 GameFlow）：大魔导杖按唯一一颗紫晶柱报价 → 那颗被魔导杖先用掉 → 旧报价提交原子拒绝、零变化；刷新报价给「要宝石实物」
+static func run_contention(t: TestCase) -> void:
+	t.begin("金档正式 · 同件争用：大魔导杖报价后唯一的紫晶柱被魔导杖用掉 → 旧报价提交不了、零变化；新报价要宝石实物")
+	var c := B.P00._content()
+	var items := c.items
+	var f := B.S.flow(c, B.SLOT, 0.0)
+	f.smith_recipes = SmithRecipeDef.load_all()
+	f.meta = B._ready(GRAND)
+	f.meta.extracted_defs["magus_staff"] = true
+	var pillar := C._add(f.meta, items, B.GEM_HIGH)
+	var prism := C._add(f.meta, items, B.GEM_OK)
+	var grand := C._recipe(GRAND)
+	var q := StandardCraft.quote_key(StandardCraft.plan(f.meta, grand, StandardCraft.MODE_MIXED, items))
+	var magus := C._recipe("smith_magus_staff")
+	var mp := StandardCraft.plan(f.meta, magus, StandardCraft.MODE_MIXED, items)
+	t.eq(f.standard_craft(&"smith_magus_staff", StandardCraft.MODE_MIXED, StandardCraft.quote_key(mp)), "", "魔导杖先做：两颗宝石（棱晶 + 紫晶柱）都用掉")
+	t.check(not f.meta.warehouse.has_item(pillar.uid) and not f.meta.warehouse.has_item(prism.uid), "紫晶柱、棱晶都扣了")
+	var before := C._state(f.meta)
+	t.eq(f.standard_craft(StringName(GRAND), StandardCraft.MODE_MIXED, q), UiText.t("craft.quote_changed"), "大魔导杖旧报价：提交不了")
+	t.eq(C._state(f.meta), before, "零变化")
+	t.eq(String(StandardCraft.plan(f.meta, grand, StandardCraft.MODE_MIXED, items)["why"]), UiText.t("craft.need_real") % StandardCraft.line_name(grand, "slot:1", items), "刷新报价：要宝石实物")
+	B.S.cleanup(B.SLOT)
 
 
 ## 实走（tools/p05/gold_route_seeds.gd 扫出种子 86：标准章节、标准套装，大魔导师在点 41）：走过去打赢 → 战利品里的大魔导杖按件记 →
-## 放进背包 → 走到撤离点真实撤离 → 认证 → 存盘、重载 → 资格在；提案规则下能做，正式配置下照样不在名单。玩家血量 10000 是控制项（只为能打赢）
+## 放进背包 → 走到撤离点真实撤离 → 认证 → 存盘、重载 → 资格在 → 实际配置下 GameFlow 提交混料、全真料各一次（新编号入仓、扣料、工钱、尘、词条）→
+## 带回的原件没变 → 清进仓库，带全真料那把再出发。控制项：玩家血量 10000（只为能打赢）、读档后补回铁匠铺 3 级和法杖工艺 3 级（测试替身不存设施等级）
 static func run_route(t: TestCase) -> void:
-	t.begin("金档准备 · 大魔导杖来源实走：种子 86 大魔导师战利品 → 拾取 → 随身撤离 → 认证 → 重载资格；提案规则能做、正式配置不开")
+	t.begin("金档正式 · 大魔导杖实走：种子 86 大魔导师战利品 → 拾取 → 随身撤离 → 认证 → 重载资格 → 实际配置提交混料、全真料 → 原件不变 → 带着再出发")
 	var c := B.P00._content()
 	var f := B.S.flow(c, B.SLOT)
 	f.smith_recipes = SmithRecipeDef.load_all()
@@ -192,24 +240,66 @@ static func run_route(t: TestCase) -> void:
 	var rec := C._recipe(GRAND)
 	h.meta.facility_levels[Smithy.ID] = 3     # 读档不带科技表时设施等级、科技不读（测试替身），照原样补回
 	h.meta.tech_levels["staffcraft"] = 3
-	t.eq(StandardCraft.why_closed(h.meta, rec, h.items), UiText.t("craft.not_listed"), "正式配置：不在名单")
-	StandardCraft.set_rules_for_test(_proposal())
-	t.eq(StandardCraft.why_closed(h.meta, rec, h.items), "", "提案规则：能做")
-	StandardCraft.set_rules_for_test(StandardCraft.load_rules(StandardCraft.PATH))
+	h.meta.funds = 10000
+	h.meta.dust = 10000
+	t.eq(StandardCraft.why_closed(h.meta, rec, h.items), "", "实际配置：能做")
+	var orig: Array = h.meta.board.items().filter(func(i: ItemInstance) -> bool: return i.def.id == &"grand_magus_staff") if h.meta.board != null else []
+	t.eq(orig.size(), 1, "带回的原件在带回来的背包里")
+	var orig_json := JSON.stringify((orig[0] as ItemInstance).to_dict()) if not orig.is_empty() else ""
+	var made_ids: Array[int] = []
+	for mode in [StandardCraft.MODE_MIXED, StandardCraft.MODE_REAL]:
+		var keys: Array = B._real(GRAND) if mode == StandardCraft.MODE_MIXED else Smithy.line_keys(rec)
+		var put := B._stock(h.meta, rec, h.items, keys)
+		var had: Array = h.meta.warehouse.items().map(func(i: ItemInstance) -> int: return i.uid)
+		var hand := 0
+		for key in Smithy.line_keys(rec):
+			if not keys.has(key):
+				hand += B._hand_line(rec, String(key), h.items)
+		var before := B.Ledger.snapshot(h.meta)
+		var p := StandardCraft.plan(h.meta, rec, mode, h.items)
+		t.eq(h.standard_craft(StringName(GRAND), mode, StandardCraft.quote_key(p)), "", "%s：提交" % mode)
+		var want := B._take_of(rec, h.items, keys)
+		want["grand_magus_staff"] = 1
+		t.eq(B.Ledger.diff(before, B.Ledger.snapshot(h.meta)), {"funds": -rec.funds, "dust": -hand, "items": want}, "%s：账 = 手算（工钱 %d、尘 %d、%s）" % [mode, rec.funds, hand, JSON.stringify(want)])
+		t.check(put.all(func(i: ItemInstance) -> bool: return not h.meta.warehouse.has_item(i.uid)), "%s：放进去的那几件（编号）都扣了" % mode)
+		var made: ItemInstance = null
+		for raw in h.meta.warehouse.items():
+			if not had.has((raw as ItemInstance).uid):
+				made = raw
+		t.check(made != null and made.def.id == &"grand_magus_staff", "%s：新编号的大魔导杖入仓" % mode)
+		if made != null:
+			made_ids.append(made.uid)
+			t.eq(ItemAffixes.of(made).is_empty(), mode == StandardCraft.MODE_MIXED, "%s：%s" % [mode, "含尘无词条" if mode == StandardCraft.MODE_MIXED else "全真料带初始词条"])
+	t.check(not orig.is_empty() and JSON.stringify((orig[0] as ItemInstance).to_dict()) == orig_json and not made_ids.has((orig[0] as ItemInstance).uid), "带回的原件没变（编号、状态）")
+	t.check(h.save_meta(), "存盘")
+	h.meta.store_all()     # 清空带回来的背包才能开下一局
+	h.skip_prologue()
+	var picks: Array[int] = []
+	if made_ids.size() == 2:
+		picks.append(made_ids[1])
+	var s2 := h.begin(c.chapter, null, 1407, picks)
+	t.not_null(s2, "带着全真料那把再出发")
+	if s2 != null:
+		var ok := false
+		for inst in s2._owned_now():
+			var row2: Dictionary = s2.item_sources.get(str((inst as ItemInstance).uid), {})
+			if row2.get("source") == "warehouse" and not picks.is_empty() and int(row2.get("source_uid", -1)) == picks[0]:
+				ok = (inst as ItemInstance).def.id == &"grand_magus_staff"
+		t.check(ok, "局里有这把，来源记着仓库编号")
+		t.check(not s2.found_marks.values().has("grand_magus_staff"), "仓库带进来的不按件记发现")
+		s2.dispose()
 	B.S.cleanup(B.SLOT)
 
 
-## B10（Codex 1f5e0d58e「金档准备 · 下一步」）：提案规则下大魔导杖混料、全真料 × 基地真卖 / 炼金台真炼，金、尘、实物分账。
+## B10（Codex 1f5e0d58e「金档准备 · 下一步」，P05-3-gold.md 合批验收）：实际配置下大魔导杖混料、全真料 × 基地真卖 / 炼金台真炼，金、尘、实物分账。
 ## 预期全部手算、先于实际（[method _hand_cycle]）：由手算账判定「无增加」或「一增一减」，再断言实际账 = 手算账；
 ## 一增一减走反向兑换（同 test_p05_purple_batch 的最好兑换率与补回实物）。另证反例：在实际账上加一个意外增项，和手算账对不上
 static func run_b10(t: TestCase) -> void:
-	t.begin("金档准备 · B10 实卖实炼（提案规则）：大魔导杖 × 混料 / 全真料 × 真卖 / 真炼，金、尘、实物分账，独立手算预期；没有闭环；意外增项能被抓到")
-	StandardCraft.set_rules_for_test(_proposal())
+	t.begin("金档正式 · B10 实卖实炼（实际配置）：大魔导杖 × 混料 / 全真料 × 真卖 / 真炼，金、尘、实物分账，独立手算预期；没有闭环；意外增项能被抓到")
 	var c := B.P00._content()
 	for mode in [StandardCraft.MODE_MIXED, StandardCraft.MODE_REAL]:
 		for branch in ["sell", "dissolve"]:
 			_cycle(t, c, String(mode), branch)
-	StandardCraft.set_rules_for_test(StandardCraft.load_rules(StandardCraft.PATH))
 	B.S.cleanup(B.SLOT)
 
 
@@ -298,3 +388,14 @@ static func _cycle(t: TestCase, c: TestSupport.Content, mode: String, branch: St
 	var bad := d.duplicate(true)
 	(bad["items"] as Dictionary)["grand_magus_staff"] = 1
 	t.check(bad != expect and not (_signs(bad)[0] as Array).is_empty(), "%s：反例 —— 实际账多一件成品（意外增项）就和手算账对不上" % k)
+	# 重载后不能重复兑现：存盘 → 读档 → 账和卖 / 炼之后一样 → 再卖 / 再炼同一编号拿不到东西、账不动
+	var after := B.Ledger.snapshot(g.meta)
+	t.check(g.save_meta(), "%s：存盘" % k)
+	var h := B.S.flow(c, B.SLOT, 0.0, null, true)
+	if h.meta_rules == null:
+		h.meta_rules = GameFlow.load_meta_rules()
+	t.eq(B.Ledger.snapshot(h.meta), after, "%s：读档后账和卖 / 炼之后一样" % k)
+	var uid := made.uid
+	t.check(h.sell_item(uid) < 0, "%s：读档后再卖同一编号：卖不了" % k)
+	t.eq(int(Alchemy.dissolve(h.meta, [uid], null, h.items)["count"]), 0, "%s：读档后再炼同一编号：炼不了" % k)
+	t.eq(B.Ledger.snapshot(h.meta), after, "%s：重复兑现零变化" % k)
