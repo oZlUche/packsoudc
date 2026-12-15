@@ -11,9 +11,11 @@
     "candidates": "候选 id → {category 类别, values 各主属性的值（非负整数）, percent 比例的百分点（正整数，5 = +5%；格挡不出，305）, complex 是否复杂条, min_free 留白要的空格, excludes 互斥候选, sources 只在这些来源出现（可省）, exclusive 来源独占、普通加工池不出（可省）}",
     "categories": "P05-1：按品类标签推主属性，[[标签, 主属性], ...]，按顺序第一条命中的算；只给 scope 为 category 的来源用（铁匠成品、旧物），不改 items 清单的掉落范围",
     "quality_mode": "P05-2 品质开关：legacy 铁匠铺照旧打出享倍率的旧品质；p05 打出新品质（只记打造结果，编译不加数）。P05-3c D1：p05 只对标准制作清单里开放的配方生效（它们有真料初始词条替代），清单外照旧记旧品质",
+    "process": "P05-4：加工费用。refresh = 单槽刷新，稀有度 1～4 各一行 {funds 金, dust 尘}（非负整数），每次固定收费，不跟位置、次数、强度、来源走；缺行或不合法拒绝报价，不回落为免费",
     "sources": "P05-1：来源白名单。来源 → {label 说明, scope：listed 只认 items 清单 / category 按 categories 推, initial 出生时给几条：rarity 按稀有度槽数 / one 有槽就给一条 / none 不给}。不在这里的来源一条也不生成"
   },
   "quality_mode": "p05",
+  "process": {"refresh": {"1": {"funds": 10, "dust": 5}, "2": {"funds": 20, "dust": 10}, "3": {"funds": 40, "dust": 20}, "4": {"funds": 80, "dust": 40}}},
   "slots_by_rarity": [[0, 0], [1, 1], [1, 2], [2, 3], [3, 4]],
   "complex_cap_by_rarity": [0, 1, 1, 1, 1],
   "category_weights": {"numeric": 40, "space": 25},

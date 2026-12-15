@@ -25,6 +25,8 @@ const COLS := 5
 const ROWS := 2
 ## 453（作者 12-05）：左列最后一颗【补箭】—— 不是配方大类，格子区列仓库里没满的箭捆（[Fletching]）
 const FLETCH := "fletch"
+## P05-4：再下面一颗【词条刷新】—— 格子区列仓库里带词条的装备，砧的位置换成 [RefreshBox]
+const REFRESH := "refresh"
 
 var flow: GameFlow = null
 var font: Font = null
@@ -44,6 +46,8 @@ var _fletch_cost: CoinLabel = null
 var _fletch_all: Button = null
 ## 453：补箭格 → 箭捆 uid
 var _arrow_uids: Dictionary = {}
+## P05-4：刷新页签砧位上的那块纸
+var _refresh: RefreshBox = null
 var _scroll: RecipeScroll = null
 ## 大类 → 左列那颗键
 var _group_keys: Dictionary = {}
@@ -90,6 +94,9 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	var fk := CatKey.make(UiText.t("smithy.group_" + FLETCH), show_group.bind(FLETCH))     # 453
 	_keys.add_child(fk)
 	_group_keys[FLETCH] = fk
+	var rk := CatKey.make(UiText.t("smithy.group_" + REFRESH), show_group.bind(REFRESH))     # P05-4
+	_keys.add_child(rk)
+	_group_keys[REFRESH] = rk
 	_shelf = RecipeCell.shelf()     # 格子区：素框 + 浅内垫（227 规矩）
 	_stage.add_child(_shelf)
 	_pane = ScrollContainer.new()
@@ -130,10 +137,13 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	fb.add_child(_fletch_all)
 	_fletch_bar.add_child(fb)
 	_stage.add_child(_fletch_bar)
+	_refresh = RefreshBox.make(flow, font)     # P05-4
+	_refresh.said.connect(func(text: String): NoticeLayer.post(self, text))
+	_stage.add_child(_refresh)
 	npc = NpcBadge.make(NpcDef.BLACKSMITH, flow.meta, flow.items)     # 282
 	npc.on_given = _say_given
 	_stage.add_child(npc)
-	_group = SmithRecipeDef.GROUPS[0]
+	_group = REFRESH if not flow.meta.process_pending.is_empty() else SmithRecipeDef.GROUPS[0]     # P05-4：有待选直接回到刷新页签
 	flow.meta.changed.connect(rebuild)
 	flow.meta.warehouse.changed.connect(rebuild)
 	rebuild()
@@ -197,11 +207,13 @@ func rebuild() -> void:
 			mine.append(rd)
 			whys[rd.id] = why
 	var fletching := _group == FLETCH
+	var refreshing := _group == REFRESH
 	var arrows := Fletching.bundles(flow.meta)
+	var affixed := refresh_items()
 	UiTheme.clear_children(_grid)
 	_cells.clear()
 	_arrow_uids.clear()
-	var shown := arrows.size() if fletching else mine.size()
+	var shown := affixed.size() if refreshing else (arrows.size() if fletching else mine.size())
 	var slots := maxi(COLS * ROWS, ceili(shown / float(COLS)) * COLS)
 	@warning_ignore("integer_division")
 	var rows := slots / COLS
@@ -209,7 +221,9 @@ func rebuild() -> void:
 	var open_recipe_def: SmithRecipeDef = null
 	for i in slots:
 		var cell_: RecipeCell = null
-		if i < shown and fletching:
+		if i < shown and refreshing:
+			cell_ = _refresh_cell(affixed[i], i)
+		elif i < shown and fletching:
 			cell_ = _arrow_cell(arrows[i], i)
 		elif i < shown:
 			var rd := mine[i]
@@ -235,12 +249,12 @@ func rebuild() -> void:
 	for g in _group_keys:
 		var key := _group_keys[g] as Button
 		key.set_pressed_no_signal(g == _group)
-		key.disabled = not any.has(g) and g != _group and g != FLETCH     # 453：补箭键一直能点（没箭可补就压灰）
+		key.disabled = not any.has(g) and g != _group and g != FLETCH and g != REFRESH     # 453：补箭键一直能点（没箭可补就压灰）；P05-4 刷新同
 		if key is CatKey:
-			(key as CatKey).dim = arrows.is_empty() if g == FLETCH else not ready_.has(g)
+			(key as CatKey).dim = affixed.is_empty() if g == REFRESH else (arrows.is_empty() if g == FLETCH else not ready_.has(g))
 		key.queue_redraw()
 	_empty.visible = shown == 0
-	_empty_label.text = UiText.t("fletch.empty" if fletching else "smithy.group_empty")
+	_empty_label.text = UiText.t("refresh.list_empty" if refreshing else ("fletch.empty" if fletching else "smithy.group_empty"))
 	_fletch_bar.visible = fletching and not arrows.is_empty()
 	if _fletch_bar.visible:
 		var total := Fletching.total_cost(flow.meta, flow.market())
@@ -253,7 +267,10 @@ func rebuild() -> void:
 		_dust.clear()
 	_dust_have.visible = flow.alchemy_open()
 	_dust_have_label.text = str(flow.meta.dust)
-	_scroll.visible = open_recipe_def != null
+	_scroll.visible = open_recipe_def != null and not refreshing
+	_refresh.visible = refreshing
+	if refreshing:
+		_refresh.rebuild()
 	if open_recipe_def != null and _mode != "" and StandardCraft.listed(open_recipe_def, flow.items):
 		_show_standard(open_recipe_def)
 	elif open_recipe_def != null:
@@ -299,6 +316,9 @@ func _place() -> void:
 	_empty.position = (gr.get_center() - _empty.size * 0.5).floor()
 	var sr := _stage.to_local_rect(lay.get("scroll", {}))
 	_place_fletch_bar()
+	var rx := maxf(sr.position.x, kr.end.x + 8.0)     # P05-4：刷新纸不盖左列的木牌（刷新键在最下面）
+	_refresh.position = Vector2(rx, sr.position.y)
+	_refresh.size = Vector2(sr.end.x - rx, sr.size.y)
 	_scroll.fit(k)
 	_scroll.position = sr.position
 	_scroll.size = sr.size
@@ -315,6 +335,38 @@ func _place_fletch_bar() -> void:
 	var sr := _stage.to_local_rect(_stage.layout().get("scroll", {}))
 	_fletch_bar.reset_size()
 	_fletch_bar.position = Vector2(sr.get_center().x - _fletch_bar.size.x * 0.5, sr.position.y + 8.0).floor()
+
+
+## P05-4：仓库里带词条的装备（按 uid），刷新页签的格子区列这些
+func refresh_items() -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	for raw in flow.meta.warehouse.items():
+		var it := raw as ItemInstance
+		if it != null and it.def != null and not (ItemAffixes.of(it).get("rolls", []) as Array).is_empty():
+			out.append(it)
+	out.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.uid < b.uid)
+	return out
+
+
+## P05-4：一件带词条的装备一格：能刷新的亮着，不能的压灰（悬浮窗写原因）；点它在砧位上看词条
+func _refresh_cell(inst: ItemInstance, i: int) -> RecipeCell:
+	var key := StringName("refresh_%d" % i)
+	var name_ := Names.of_item(inst)
+	var c := RecipeCell.make(key, inst.def, name_, _cell_px, _cell_k)
+	var why := AffixRefresh.item_why(flow.meta, inst, flow.items)
+	c.lit = why == ""
+	c.tooltip_text = name_ + ("\n" + why if why != "" else "")
+	c.selected = _refresh.uid == inst.uid
+	var u := inst.uid
+	c.clicked.connect(func(_c: RecipeCell):
+		_refresh.pick_item(u)
+		rebuild())
+	_cells[key] = c
+	return c
+
+
+func refresh_box() -> RefreshBox:
+	return _refresh
 
 
 ## 453：一捆没满的箭一格：画箭的图，名字带前缀（半捆木箭），悬浮窗写剩几支、补满要几枚

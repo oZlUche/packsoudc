@@ -1056,6 +1056,57 @@ func standard_craft(id: StringName, mode: String, quote: String = "") -> String:
 	return UiText.t("craft.save_failed")
 
 
+## P05-4 单槽刷新（[AffixRefresh]）：付费重抽仓库里 [param uid] 的第 [param at] 位。[param quote] = 玩家看到的报价指纹（[method AffixRefresh.plan]）。
+## 返回空串 = 已付费、待选已存盘（[member MetaState.process_pending]）；否则原因，什么也没动。
+## 同一请求再交一次（双击、读档重交）：返回空串，沿用已存待选，不重抽不重扣。存盘失败：钱、尘、锁位、操作号、待选、目标词条回到提交前
+func refresh_affix(uid: int, at: int, quote: String) -> String:
+	if meta == null:
+		return UiText.t("refresh.no_item")
+	var pend := meta.process_pending
+	if not pend.is_empty() and int(pend.get("uid", -1)) == uid and int(pend.get("slot", -1)) == at \
+			and quote.begins_with("%d|%d|" % [int(pend.get("op", -1)), uid]):
+		return ""
+	var inst := meta.warehouse.get_item(uid)
+	var keep := _refresh_snapshot(inst)
+	var why := AffixRefresh.submit(meta, uid, at, quote, items)
+	if why != "":
+		return why
+	if save_meta():
+		return ""
+	_refresh_restore(inst, keep)
+	return UiText.t("refresh.save_failed")
+
+
+## P05-4：选「换用新词条」（[param take_new]）或「保留原词条」。核验操作号、物品、快照；写失败回到原待选（留旧不退费、不解锁）
+func choose_refresh(op: int, take_new: bool) -> String:
+	if meta == null:
+		return UiText.t("refresh.no_pending")
+	var inst := AffixRefresh.pending_target(meta)
+	var keep := _refresh_snapshot(inst)
+	var why := AffixRefresh.choose(meta, op, take_new)
+	if why != "":
+		return why
+	if save_meta():
+		return ""
+	_refresh_restore(inst, keep)
+	return UiText.t("refresh.save_failed")
+
+
+func _refresh_snapshot(inst: ItemInstance) -> Dictionary:
+	return {"funds": meta.funds, "dust": meta.dust, "ops": meta.process_ops, "pending": meta.process_pending.duplicate(true),
+		"state": inst.state.duplicate(true) if inst != null else {}}
+
+
+func _refresh_restore(inst: ItemInstance, keep: Dictionary) -> void:
+	meta.funds = int(keep["funds"])
+	meta.dust = int(keep["dust"])
+	meta.process_ops = int(keep["ops"])
+	meta.process_pending = keep["pending"]
+	if inst != null:
+		inst.state = keep["state"]
+	meta.changed.emit()
+
+
 ## 453：铁匠铺【补箭】—— 补满仓库里的一捆箭（[param uid]）；返回空串 = 补了（存盘），否则是原因
 func refill_arrows(uid: int) -> String:
 	var why := Fletching.refill(meta, market(), uid)
@@ -1709,6 +1760,9 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		var inst := meta.warehouse.get_item(uid)
 		if inst == null or inst.def == null or taken.has(inst):
 			continue
+		if AffixRefresh.held(inst):
+			push_warning("GameFlow.begin：%d 是刷新待选的目标，不带出" % uid)     # P05-4
+			return null
 		taken.append(inst)
 	if difficulty != null and not unlocked(difficulty.requires_unlock):
 		return null     # 没解锁的难度开不了（界面本来就不列，这里是兜底）
@@ -1822,6 +1876,9 @@ func start_refusal(chapter: ChapterDef, layout: Array, preset: LoadoutDef) -> St
 		return "章节 %s 还没开：先击败前一张主图的核心" % chapter.id
 	if preset != null and not presets(chapter).has(preset):
 		return "预设 %s 不属于章节 %s" % [preset.id, chapter.id]
+	for row in layout:     # P05-4：刷新待选的目标不能带出
+		if row is Dictionary and (row.get("state", {}) is Dictionary) and ((row.get("state", {}) as Dictionary).has(AffixRefresh.HOLD_KEY)):
+			return "刷新待选的目标不能带出"
 	if chapter.allow_carry_in or layout.is_empty() or items == null:
 		return ""
 	var left := {}

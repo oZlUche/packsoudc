@@ -1511,6 +1511,9 @@ static func validate_affix_rules(ctx: Context, report: ImportReport, r: Dictiona
 		return
 	# 先查容器和元素类型，类型对了才遍历、转换（复验 P04-1：类型错的值不许脚本报错后照样「导入成功」）
 	_validate_affix_shape(report, r)
+	if ItemAffixes.has_sources(r):     # P05-4：有普通位的每一档都要有刷新费率（缺了拒绝报价，不回落为免费）
+		for bad in AffixRefresh.fee_problems(r):
+			report.error("affix_rules", bad)
 	# 下面两段只在各自的容器和元素类型都对时才遍历（类型错已在上面报过）
 	var items: Variant = r.get("items", null)
 	if not (items is Dictionary) or (items as Dictionary).values().any(func(v: Variant) -> bool: return not (v is String)):
