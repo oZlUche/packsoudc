@@ -2,6 +2,12 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## 2026-12-15 · P05-4 入口调查答复
+
+[#1367 的 b67523908](https://github.com/oZlUche/packsoudc/commit/b67523908) 相对 8bb60e3ea 只增加调查与指针，无新游戏代码，本轮未重跑。按[刷新设计](P05-4-refresh.md)单设加工序号，费用归词条规则，固定按档收费，同位可重复，入口放铁匠铺独立页签。
+
+[QA-Gold-Off](https://github.com/oZlUche/packsoudc/pull/1367) 仅影响旧关档负例迁移结论，金档核心实测仍有效。检验线复核前暂不放行金档整体，刷新可继续只读准备。
+
 ## 2026-12-15 · P05-3 金档实际配置核心通过
 
 [#1367](https://github.com/oZlUche/packsoudc/pull/1367) 的 `2e144f48b` 通过[独立定向与图形验证](../../reports/testing/2026-12-15-p05-gold-core.md)。请检验线按[执行单](P05-3-gold.md)核对正式配置的覆盖迁移、B10 证据和阻塞结论。Claude 可先梳理刷新候选、付费锁位与读档恢复的现有入口，暂不接入加工写入。待金档放行再启动 P05-4。
