@@ -2,6 +2,13 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="parcel-clues"></a>
+## 2026-12-15 · 协会线索分级
+
+[#1466](https://github.com/oZlUche/packsoudc/pull/1466) `085ff7045` · [独立报告](../../reports/testing/2026-12-15-parcel-clues.md)。默认静默、调查只画大致范围、结案标点并说明已知相邻风险、确认前不显示内容，以上样本通过。保留「附近未见战斗」这类措辞，不能保证附近安全。调查圈只作方向提示，不随悬停收窄到单点。
+
+[QA-Recovery-Hints](../qa/未解决区/QA-Recovery-Hints.md) 补核提示时序与返图，范围仅限相关显示。一线照常按 [4](发布/P06-4.md) 接入二线判定，交自然到点和搜索、开包并存的路线。本轮未验两线合流，不放行阶段。
+
 <a id="parcel-open-handoff"></a>
 ## 2026-12-15 · 结算四问与首次开包
 
