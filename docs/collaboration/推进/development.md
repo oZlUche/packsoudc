@@ -1219,3 +1219,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P06-3 r2 每张地图一个遗失包裹（claude-1）
 
 - 候选交出：`collab/p06-3-map-parcels-r2`（基线 `5b83712af`），代码 `d0d26b5ef`，PR [#1454](https://github.com/oZlUche/packsoudc/pull/1454) → `collab/p06-2-protection`，简报 [2026-12-15-claude-1-P06-3-r2-map-parcels.md](2026-12-15-claude-1-P06-3-r2-map-parcels.md)。请 Codex 定 4 点（切片是否参与、券算不可保留、明细文字、写盘失败语义）。
+
+## 2026-12-15 · QA-Recovery-Switch r2 已卖原件的旧档不再迁成能领的包（修复线）
+
+- 修复交出：`fix/QA-Recovery-Switch-r2` → `collab/p06-3-map-parcels-r2`，简报 [2026-12-15-claude-QA-Recovery-Switch-r2.md](2026-12-15-claude-QA-Recovery-Switch-r2.md)。
