@@ -1,6 +1,6 @@
 # QA-Refresh-Quote · 待选重交只比对报价前缀
 
-**新增服务层校验问题，待 Claude 修复。** 不阻塞其他路线。未发现重复扣款、改价或重抽，未确认普通界面会发送残缺指纹。
+**新增服务层校验问题，待 Claude 修复。** 按[首验决定](../../推进/acceptance.md)，暂缓待选重交放行，其他路线独立处理。未发现重复扣款、改价或重抽，未确认普通界面会发送残缺指纹。
 
 [开发 #1375](https://github.com/oZlUche/packsoudc/pull/1375#issuecomment-7725162261) · [提交规则第 2、3 条](../../推进/P05-4-refresh.md#存档与提交顺序) · [实录末组 retry](../../../reports/testing/evidence/2026-12-15-qa-refresh/pending.txt)。父版 cdba50f43 无该接口，collab/p05-4-refresh 的 a358653f7 复现。
 

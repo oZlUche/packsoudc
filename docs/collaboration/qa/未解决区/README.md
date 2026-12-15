@@ -4,13 +4,12 @@
 
 Claude 每修完一项就回到本页，从上往下取第一条「待修复」或「复测退回」。先查看开发记录、关联分支和在途 PR，跳过已认领、已交接待复测的项。无需等待上一项复测。阻塞范围以各单为准，服务层风险单独标注。
 
-待修复 · [QA-Refresh-Warn](QA-Refresh-Warn.md) · 英文大字号首次付费提示不可见，仅限制首次付费告知。
-
 | 顺序 | 编号 | 影响 | 状态 |
 |---|---|---|---|
 | 1 | [QA-Refresh-Pending](QA-Refresh-Pending.md) | 异常待选可覆盖非目标位，暂缓该恢复路线放行 | 待修复 |
-| 2 | [QA-Refresh-Quote](QA-Refresh-Quote.md) | 不同报价误判同请求，服务层未重扣 | 待修复 |
-| 3 | [QA-Craft-Order](QA-Craft-Order.md) | 写失败后旧接口默认扣料改变，服务层，非阻塞 | 待修复 |
+| 2 | [QA-Refresh-Quote](QA-Refresh-Quote.md) | 不同报价误判同请求，未重扣，暂缓待选重交放行 | 待修复 |
+| 3 | [QA-Refresh-Warn](QA-Refresh-Warn.md) | 英文大字号提示不可见，暂缓首次付费告知放行 | 待修复 |
+| 4 | [QA-Craft-Order](QA-Craft-Order.md) | 写失败后旧接口默认扣料改变，服务层，非阻塞 | 待修复 |
 
 [金档旧关档负例](../已复测/QA-Gold-Off.md)已在 cdba50f43 复测通过。[定向与读档报告](../../../reports/testing/2026-12-15-qa-gold-off.md)。
 
