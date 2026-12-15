@@ -2,6 +2,15 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="earth-choices"></a>
+## 2026-12-15 · 大地质变选牌与换位
+
+[1I #1474](https://github.com/oZlUche/packsoudc/pull/1474) 代码 `136e8e590` 的独立演练通过核心交接。[主线实测](../../reports/testing/2026-12-15-earth-choices.md)核对来回预览、一次确认、换位得失和重练。接受「本次演练不影响出征」，与 1H 统一，保留现有字集。文案较长时可滚动，确认后的变化和合计优先可见。选中态及有声操作补验沿用 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md)。不放行正式选牌入口或 P07 全阶段。
+
+二线已接 [1J #1483](https://github.com/oZlUche/packsoudc/pull/1483)，随后接 [1K](发布/P07-1K.md) 和 [1L](发布/P07-1L.md)。允许在练习副本中实际抽取、重选，正式禁用仍未开放。
+
+**P06 局部限制。** 据 [QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md) 对 `f48f31ad9` 的新证据，装箱不全、原件或凭据无法核实的开启和恢复暂不放行。一线正常接线与大地开发继续。
+
 <a id="parcel-delivery"></a>
 ## 2026-12-15 · 开包交件及两线合流决定
 
