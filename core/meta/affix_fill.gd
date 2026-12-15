@@ -134,7 +134,8 @@ static func item_why(meta: MetaState, inst: ItemInstance, r: Dictionary = ItemAf
 ## {why（空 = 能提交）, op（下一操作号）, n（下一次补槽）, uid, def, src, have（现有条数）, cap, cands, odds, values, fee, key（指纹）}
 static func plan(meta: MetaState, uid: int, db: ItemDatabase = null, r: Dictionary = ItemAffixes.rules()) -> Dictionary:
 	var out := {"why": "", "op": (meta.process_ops + 1) if meta != null else 1, "n": (meta.fill_ops + 1) if meta != null else 1,
-		"uid": uid, "def": "", "src": "", "have": 0, "cap": 0, "cands": [] as Array[StringName], "odds": {}, "values": {}, "fee": {}, "key": ""}
+		"uid": uid, "def": "", "src": "", "have": 0, "cap": 0, "cands": [] as Array[StringName], "odds": {}, "values": {}, "fee": {}, "key": "",
+		"sid": meta.session_id() if meta != null else ""}
 	if meta != null and not meta.process_pending.is_empty():
 		out["why"] = UiText.t("fill.pending")
 		return out
@@ -190,6 +191,7 @@ static func quote_key(p: Dictionary, data: Dictionary) -> String:
 	var odds_: Dictionary = p["odds"]
 	for id in p["cands"]:
 		parts.append("%s:%.6f:%d" % [id, float(odds_.get(id, 0.0)), int((p["values"] as Dictionary).get(id, 0))])
+	parts.append(AffixRefresh.SID_TAG + String(p.get("sid", "")))     # QA-Process-Session：这次读档的标识，最后一段
 	return "|".join(parts)
 
 
@@ -239,7 +241,10 @@ static func submit(meta: MetaState, uid: int, quote: String, db: ItemDatabase = 
 	if quote != String(p["key"]):
 		# QA-Fill-Stale：只凭两个全局计数说不清是不是这件补过（别的件补了也会走计数）。要那件实物能印证：
 		# 报价时的词条快照 + 末尾多了一条加工来源的词条，计数也都走过了，才说「做过了」；否则一律中性的「情况变了」
-		return {"why": UiText.t("fill.stale" if done_on_item(meta, quote) else "refresh.quote_changed")}
+		# QA-Process-Session：别的存档或读档前的报价（不是已落在这件上的那次）→ 过期，扣款前拒绝
+		if done_on_item(meta, quote):
+			return {"why": UiText.t("fill.stale")}
+		return {"why": UiText.t("process.expired" if AffixRefresh.foreign(meta, quote) else "refresh.quote_changed")}
 	var n := int(p["n"])
 	var new_id := AffixRefresh.draw(p["cands"], seed_of(n), r)
 	if new_id == &"":

@@ -300,7 +300,7 @@ static func run_stale_other_item(t: TestCase) -> void:
 		t.eq(String(f.fill_affix(b.uid, qb)["why"]), "", "%s：只补 B" % order)
 		var g := S.flow(c, R.SLOT, 0.0, null, true)
 		var before := _snap(g, a.uid)
-		t.eq(String(g.fill_affix(a.uid, qa)["why"]), UiText.t("refresh.quote_changed"), "%s：读档后交 A 的旧报价：情况变了（A 没补过）" % order)
+		t.eq(String(g.fill_affix(a.uid, qa)["why"]), UiText.t("process.expired"), "%s：读档后交 A 的旧报价：中性的「报价过期」（A 没补过，不说已经做过）" % order)
 		t.eq(_snap(g, a.uid), before, "%s：零变化" % order)
 		t.eq(_ids(g.meta.warehouse.get_item(a.uid)).size(), 1, "%s：A 还是 1 条" % order)
 		t.eq(String(g.fill_affix(a.uid, String(AffixFill.plan(g.meta, a.uid, items)["key"]))["why"]), "", "%s：A 新报价照常成" % order)
@@ -402,3 +402,41 @@ static func run_catalog(t: TestCase) -> void:
 		t.check(n <= int(row["max"]) and n < int(row["cap"]), "%s：补到 %d 条（容量 %d）" % [row["id"], n, row["cap"]])
 		t.eq(String(AffixFill.plan(f.meta, inst.uid, items)["why"]), UiText.t("fill.empty"), "%s：最后报「没有可添加的词条」" % row["id"])
 		f.meta.warehouse.remove(inst.uid)     # 仓库放不下全部，逐件腾地方
+
+
+## QA-Process-Session：两个存档位各放同编号的真料蓝装（1000/1000）。档 1 取补槽报价 → load_slot(2) 不预览直接提交、1→2→1 提交都过期，
+## 两档零变化、磁盘不动；回档 1 重新报价照常补一条
+static func run_process_session(t: TestCase) -> void:
+	t.begin("P05-5 · QA-Process-Session：补槽报价换档、1→2→1 后提交都过期，零变化；重新报价照常")
+	var c := R._content()
+	var slots := SaveSlots.new("user://test_p05_fill_slots")
+	for n in range(1, SaveSlots.COUNT + 1):
+		slots.remove(n)
+	for n in [1, 2]:
+		ItemInstance.reset_uid_counter()
+		var m := GameFlow.new_meta(c.meta_rules)
+		m.funds = 1000
+		m.dust = 1000
+		m.warehouse.try_add(_blue_locked(c.items), true)
+		slots.ensure_dir(n)
+		t.eq(MetaSave.write(m, slots.meta_path(n)), OK, "写好存档位 %d" % n)
+	var f := S.flow(c, "p05_fill_slots")
+	f.slots = slots
+	f.use_slot(1)
+	var p := AffixFill.plan(f.meta, 1, c.items)
+	t.eq(String(p["why"]), "", "档 1 能补")
+	var q := String(p["key"])
+	for back in [2, 1]:
+		f.load_slot(back)
+		var before := _snap(f, 1)
+		var disk := FileAccess.get_file_as_bytes(slots.meta_path(back))
+		t.eq(String(f.fill_affix(1, q)["why"]), UiText.t("process.expired"), "切到档 %d 交档 1 读档时的报价：过期" % back)
+		t.eq([_snap(f, 1), FileAccess.get_file_as_bytes(slots.meta_path(back))], [before, disk], "档 %d 零变化、磁盘不动" % back)
+	var fee: Dictionary = AffixFill.plan(f.meta, 1, c.items)["fee"]
+	t.eq(String(f.fill_affix(1, String(AffixFill.plan(f.meta, 1, c.items)["key"]))["why"]), "", "档 1 重新报价：补上")
+	t.eq([f.meta.funds, f.meta.dust, f.meta.fill_ops, (ItemAffixes.of(f.meta.warehouse.get_item(1))["rolls"] as Array).size()],
+		[1000 - int(fee["funds"]), 1000 - int(fee["dust"]), 1, 2], "扣一次、多一条")
+	t.eq(int(MetaSave.read(c.items, slots.meta_path(2), c.meta_rules).funds), 1000, "档 2 磁盘始终没扣")
+	for n in range(1, SaveSlots.COUNT + 1):
+		slots.remove(n)
+	S.cleanup("p05_fill_slots")
