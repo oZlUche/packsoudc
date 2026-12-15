@@ -6,10 +6,13 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 
 | 顺序 | 编号 | 影响 | 状态 |
 |---|---|---|---|
-| 1 | [QA-Loss-Conflict](QA-Loss-Conflict.md) | 重号冲突仍永久结算，限异常档，P06-3 和 4 均复现 | 待修复 |
-| 2 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 最终候选回归 | 待补验 |
-| 3 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | 跨章与最终合流全量 | 待补验 |
-| 4 | [QA-Recovery-Identity](QA-Recovery-Identity.md) | P06-4 旧记录升级、拾回再处置与保存边界 | 待补验 |
+| 1 | [QA-Recovery-Identity](QA-Recovery-Identity.md) | 同一追索键连续三次售出并撤离，额外兑现 90 金 | 待修复 |
+| 2 | [QA-Recovery-Legacy](QA-Recovery-Legacy.md) | P06-3 完整试验档升级后占用行囊却无法放置 | 待修复 |
+| 3 | [QA-Loss-Conflict](QA-Loss-Conflict.md) | 重号冲突仍永久结算，限异常档，P06-3 和 4 均复现 | 待修复 |
+| 4 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 最终候选回归 | 待补验 |
+| 5 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | 跨章与最终合流全量 | 待补验 |
+
+[追索跨局实账与旧档升级](../../../reports/testing/2026-12-15-qa-recovery.md)
 
 [遗失归属与旧档复测](../../../reports/testing/2026-12-15-qa-loss-check.md) · [Entrust-Gift](../已复测/QA-Entrust-Gift.md) · [Window-State](../已复测/QA-Window-State.md)
 
