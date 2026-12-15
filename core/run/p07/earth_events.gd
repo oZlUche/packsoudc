@@ -10,7 +10,8 @@ extends RefCounted
 ## 不改战斗数值、随机数、选牌和局外存档。这份记录只是「实际传递过」，不等于玩家已经发现（发现归 1B）。
 ##
 ## 一条事件：{key, slot, run_id, battle, node, from, to, from_def, to_def, from_cell: [x, y], to_cell: [x, y],
-## from_gain, to_gain, role, faith, won}；from_gain / to_gain = 这一面盾从这份大地守护实际得到的额外格挡
+## from_gain, to_gain, role, faith, won, mode, extra}；from_gain / to_gain = 这一面盾从这份大地守护实际得到的额外格挡；
+## mode = normal / trial（P07-1E 试用后的传递），extra = 试用时邻盾比普通多得的那份
 
 const EARTH := &"earth"
 const KEYS: Array[String] = ["key", "slot", "run_id", "battle", "node", "from", "to", "from_def", "to_def", "from_cell", "to_cell",
@@ -38,7 +39,8 @@ static func transfers(spec: CombatantSpec) -> Array:
 			continue
 		out.append({"from": from, "to": to, "from_def": String(a.def.id), "to_def": String(b.def.id),
 			"from_cell": [a.origin.x, a.origin.y], "to_cell": [b.origin.x, b.origin.y],
-			"from_gain": int(own.get(from, 0)), "to_gain": int(g["amount"]), "role": String(g.get("role", ""))})
+			"from_gain": int(own.get(from, 0)), "to_gain": int(g["amount"]), "role": String(g.get("role", "")),
+			"mode": "trial" if bool(g.get("trial", false)) else "normal", "extra": int(g.get("extra", 0))})     # P07-1E：试用后传递分开记
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return [x["from"], x["to"]] < [y["from"], y["to"]])
 	return out
 
@@ -100,6 +102,8 @@ static func load_ledger(raw: Variant) -> Dictionary:
 			continue
 		for n in ["slot", "node", "from", "to", "from_gain", "to_gain"]:
 			e[n] = int(e[n])
+		e["mode"] = "trial" if String(e.get("mode", "normal")) == "trial" else "normal"     # P07-1E：1D 旧事件没有 = 普通传递
+		e["extra"] = int(e.get("extra", 0))
 		for c in ["from_cell", "to_cell"]:
 			e[c] = [int((e[c] as Array)[0]), int((e[c] as Array)[1])] if e[c] is Array and (e[c] as Array).size() == 2 else [0, 0]
 		out[String(k)] = e
