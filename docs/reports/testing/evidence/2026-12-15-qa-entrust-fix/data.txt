@@ -1,0 +1,60 @@
+QA duplicate save true uids [1, 2]
+QA count [1, 1]
+QA pre [1, 2] board [] why "保留的装备词条记录不对（数值、重复、未知或条数），不能转移"
+QA commit "保留的装备词条记录不对（数值、重复、未知或条数），不能转移"
+QA post [1000, 1000, 0, 0, true, false] state {"rolls":[{"id":"edge","value":1},{"id":"edge","value":1}],"slots":2,"src":"loot","v":1}
+QA capacity save true uids [4, 5]
+QA count [1, 1]
+QA pre [4, 5] board [] why "保留的装备词条记录不对（数值、重复、未知或条数），不能转移"
+QA commit "保留的装备词条记录不对（数值、重复、未知或条数），不能转移"
+QA post [1000, 1000, 0, 0, true, false] state {"rolls":[{"id":"flat","value":1},{"id":"edge","value":1},{"id":"pct","value":5}],"slots":2,"src":"loot","v":1}
+QA unknown save true uids [7, 8]
+QA count [1, 1]
+QA pre [7, 8] board [] why "保留的装备词条记录不对（数值、重复、未知或条数），不能转移"
+QA commit "保留的装备词条记录不对（数值、重复、未知或条数），不能转移"
+QA post [1000, 1000, 0, 0, true, false] state {"rolls":[{"id":"unknown","value":1},{"id":"edge","value":1}],"slots":2,"src":"loot","v":1}
+QA version save true uids [10, 11]
+QA count [1, 1]
+QA pre [10, 11] board [] why ""
+QA commit ""
+QA post [980, 990, 1, 1, false, false] state {"lock":1,"rolls":[{"id":"flat","value":1},{"id":"room","src":"process","value":2}],"slots":2,"src":"loot","v":1}
+QA svalue save true uids [13, 14]
+QA count [1, 1]
+QA pre [13, 14] board [] why "要消耗的装备词条记录不对（数值、重复、未知或条数），不能转移"
+QA commit "要消耗的装备词条记录不对（数值、重复、未知或条数），不能转移"
+QA post [1000, 1000, 0, 0, true, false] state {"rolls":[{"id":"flat","value":1},{"id":"edge","value":1}],"slots":2,"src":"loot","v":1}
+QA sduplicate save true uids [16, 17]
+QA count [1, 1]
+QA pre [16, 17] board [] why "要消耗的装备词条记录不对（数值、重复、未知或条数），不能转移"
+QA commit "要消耗的装备词条记录不对（数值、重复、未知或条数），不能转移"
+QA post [1000, 1000, 0, 0, true, false] state {"rolls":[{"id":"flat","value":1},{"id":"edge","value":1}],"slots":2,"src":"loot","v":1}
+QA sunknown save true uids [19, 20]
+QA count [1, 1]
+QA pre [19, 20] board [] why "要消耗的装备词条记录不对（数值、重复、未知或条数），不能转移"
+QA commit "要消耗的装备词条记录不对（数值、重复、未知或条数），不能转移"
+QA post [1000, 1000, 0, 0, true, false] state {"rolls":[{"id":"flat","value":1},{"id":"edge","value":1}],"slots":2,"src":"loot","v":1}
+QA sfull save true uids [22, 23]
+QA count [1, 1]
+QA pre [22, 23] board [] why "要消耗的装备词条记录不对（数值、重复、未知或条数），不能转移"
+QA commit "要消耗的装备词条记录不对（数值、重复、未知或条数），不能转移"
+QA post [1000, 1000, 0, 0, true, false] state {"rolls":[{"id":"flat","value":1},{"id":"edge","value":1}],"slots":2,"src":"loot","v":1}
+QA sver save true uids [25, 26]
+QA count [1, 1]
+QA pre [25, 26] board [] why ""
+QA commit ""
+QA post [980, 990, 1, 1, false, false] state {"lock":1,"rolls":[{"id":"flat","value":1},{"id":"room","src":"process","value":2}],"slots":2,"src":"loot","v":1}
+QA reward save true uids [28, 29]
+QA count [1, 2]
+QA pre [28, 29] board [] why "这件的编号在别处还有一件，归属对不上，不能转移"
+QA commit "这件的编号在别处还有一件，归属对不上，不能转移"
+QA post [1000, 1000, 0, 0, true, false] state {"rolls":[{"id":"flat","value":1},{"id":"edge","value":1}],"slots":2,"src":"loot","v":1}
+QA target save true uids [31, 32]
+QA count [2, 1]
+QA pre [31, 32] board [31] why "这件的编号在别处还有一件，归属对不上，不能转移"
+QA commit "这件的编号在别处还有一件，归属对不上，不能转移"
+QA post [1000, 1000, 0, 0, true, false] state {"rolls":[{"id":"flat","value":1},{"id":"edge","value":1}],"slots":2,"src":"loot","v":1}
+QA after save true uids [34, 35]
+QA count [1, 2]
+QA pre [34, 35] board [] why ""
+QA commit "这件的编号在别处还有一件，归属对不上，不能转移"
+QA post [1000, 1000, 0, 0, true, false] state {"rolls":[{"id":"flat","value":1},{"id":"edge","value":1}],"slots":2,"src":"loot","v":1}

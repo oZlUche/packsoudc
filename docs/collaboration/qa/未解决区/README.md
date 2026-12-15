@@ -6,12 +6,12 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 
 | 顺序 | 编号 | 影响 | 状态 |
 |---|---|---|---|
-| 1 | [QA-Entrust-Overflow](QA-Entrust-Overflow.md) | 仓库和带回棋盘均满，成功撤离丢失已托付物，普通与远程均影响 | 待修复 |
-| 2 | [QA-Entrust-Gift](QA-Entrust-Gift.md) | 试验背囊可重复兑现，暂停配发物入账与变现 | 待修复 |
-| 3 | [QA-Entrust-Session](QA-Entrust-Session.md) | 跨档旧确认封存另一档实物并耗次 | 待修复 |
-| 4 | [QA-Transfer-Data](QA-Transfer-Data.md) | 来源异常、目标未知条仍可付费消耗来源 | 复测退回 |
-| 5 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 后续修复合流及最终候选回归 | 待补验 |
-| 6 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | P06-1 来源固定件数、扩容旧档与仓满恢复 | 待补验 |
+| 1 | [QA-Entrust-Gift](QA-Entrust-Gift.md) | 旧试验档明确配发的背囊升级后仍能卖给商店 | 复测退回 |
+| 2 | [QA-Window-State](QA-Window-State.md) | 追索终态矛盾时仍返回快照，限异常输入 | 待修复 |
+| 3 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 最终候选回归 | 待补验 |
+| 4 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | 跨章与最终合流全量 | 待补验 |
+
+[本轮复测](../../../reports/testing/2026-12-15-qa-entrust-fix.md) · [Overflow](../已复测/QA-Entrust-Overflow.md) · [Session](../已复测/QA-Entrust-Session.md) · [Transfer-Data](../已复测/QA-Transfer-Data.md)
 
 f263125d3 [Selector-Blank](../已复测/QA-Selector-Blank.md) · [托付容量与遗失筛选复测](../../../reports/testing/2026-12-15-qa-overflow.md)
 

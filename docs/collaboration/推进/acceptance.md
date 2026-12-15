@@ -13,7 +13,7 @@
 
 ## 2026-12-15 · P06 托付结算放行范围与筛选接入版本
 
-- **C10 局部暂停。** 采纳 [QA-Entrust-Overflow](../qa/未解决区/QA-Entrust-Overflow.md) 对 [#1394](https://github.com/oZlUche/packsoudc/pull/1394) `78a9468ad` 的结论，`cdf7e8a84` 运行时代码相同。仓库与带回棋盘都满时，成功撤离的普通、远程托付入账均暂不放行。已确认托付的原件必须可恢复且只领一次，不能改判为牺牲、遗失或普通损失。战败仓满对照只覆盖所测样本。修复和复测沿用原单，未阻塞 [P06-2](发布/P06-2.md) 与二线独立规则开发。
+- **C10 局部暂停。** 采纳 [QA-Entrust-Overflow](../qa/已复测/QA-Entrust-Overflow.md) 对 [#1394](https://github.com/oZlUche/packsoudc/pull/1394) `78a9468ad` 的结论，`cdf7e8a84` 运行时代码相同。仓库与带回棋盘都满时，成功撤离的普通、远程托付入账均暂不放行。已确认托付的原件必须可恢复且只领一次，不能改判为牺牲、遗失或普通损失。战败仓满对照只覆盖所测样本。修复和复测沿用原单，未阻塞 [P06-2](发布/P06-2.md) 与二线独立规则开发。
 - **C5 接入版本。** [P06-3](发布/P06-3.md) 接入 [#1402 的 f263125d3](https://github.com/oZlUche/packsoudc/commit/f263125d3fc90dcd3f177296f9e9df75135bb5b7) 所含完整筛选模块。按[检验线独立复测](../../reports/testing/2026-12-15-qa-overflow.md)，[空白身份拒绝](../qa/已复测/QA-Selector-Blank.md) 限该版本通过，替代旧版 `c4d7c74c5` 的接入建议。主线核对了提交关系与文件范围，未重复复测。真实战败联调待一线交件，开发和修复候选仍未合并。
 
 <a id="p06-followup"></a>
@@ -28,7 +28,7 @@
 
 [主线定向报告与证据](../../reports/testing/2026-12-15-p06-entrust-location.md) · 本次决定限开发交接，阶段未放行。后补简报如未改代码，沿用本次实测。
 
-- 一线 [P06-1 #1394](https://github.com/oZlUche/packsoudc/pull/1394) `78a9468ad` 普通与远程共格、两种顺序的战败结算支持后续开发。交出按持久实物键、数量和封存状态核对的清单、自测与简报后直接接 [P06-2](发布/P06-2.md)。[QA-Entrust-Session](../qa/未解决区/QA-Entrust-Session.md) 暂缓旧预览跨档或重载确认，[QA-Entrust-Gift](../qa/未解决区/QA-Entrust-Gift.md) 暂缓试验配发包永久入账与变现。两项均由检验线跟进，不等返修开下一卡。
+- 一线 [P06-1 #1394](https://github.com/oZlUche/packsoudc/pull/1394) `78a9468ad` 普通与远程共格、两种顺序的战败结算支持后续开发。交出按持久实物键、数量和封存状态核对的清单、自测与简报后直接接 [P06-2](发布/P06-2.md)。[QA-Entrust-Session](../qa/已复测/QA-Entrust-Session.md) 暂缓旧预览跨档或重载确认，[QA-Entrust-Gift](../qa/未解决区/QA-Entrust-Gift.md) 暂缓试验配发包永久入账与变现。两项均由检验线跟进，不等返修开下一卡。
 - 二线 [P06-4A #1399](https://github.com/oZlUche/packsoudc/pull/1399) `40f694e3a` 的落点选择规则通过。交出模块、样本与简报后，一线按代码 SHA 接 [P06-4](发布/P06-4.md)，放置前复核真实可达性。二线不改地图和存档。[3A 简报](https://github.com/oZlUche/packsoudc/commit/557edd023) 只改个人记录，沿用下方结论。同值按稳定实物键逐字排序。
 - 引用检验线 [E3 对照](https://github.com/oZlUche/packsoudc/pull/1397#issuecomment-7732794081)，所测路线未见试摆改变后续抽牌。该证据不改变试摆窗口修复待集成的状态。
 

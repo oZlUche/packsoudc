@@ -15,3 +15,9 @@ P06-1 [#1394 检验线证据](https://github.com/oZlUche/packsoudc/pull/1394#iss
 **预期与实际**　配发包本体应回收，无出售收入。[实测](../../../reports/testing/evidence/2026-12-15-qa-batch4/gift.txt)三次均为 carried，包架编号 7、16、25，卖前后金分别为 23→35、58→70、93→105。读档均无包，又可获配。仅计卖包 36 金，另 69 金不计。三次均成功撤离，未证明无风险。另见[局内交易对照](../../../reports/testing/evidence/2026-12-15-qa-batch4/price.txt)，商店对配发包单列 7 金。
 
 **定位与验收**　core/run/game_flow.gd:1851–1865 的 _grant_messenger 与 _owned_now、结算目标判定及 core/meta/meta_state.gd:368 sell_bag。按来源追踪配发本体，商店报价及确认均防变现，结算前回收。成功、失败、存读档及连续三局均无配发包入账或额外收入，内容物按原规则单独处理，自有同款正常保留与出售。修复 PR、SHA、独立复测待填。
+
+## 2026-12-15 · [#1411 部分退回](https://github.com/oZlUche/packsoudc/pull/1411#issuecomment-7735518697)
+
+新档三局回收通过。仍暂停有明确配发来源的旧试验局内档变现。[升级对照](../../../reports/testing/evidence/2026-12-15-qa-entrust-fix/upgrade.txt)使用 78a9468ad 开关开启、种子 1005，装备 UID 7 后 save、save_meta 并退出。在 2cd706e4e 同 HOME 新进程 continue_run，到商店 37，放入、取消、再放入成交并读档。来源仍为 trial，is_issued 却为 false。余额 50→63，背囊计 7 金，两件各 3 金。新档同组拒绝，重读 50、背囊仍在。仅证明单次服务路径。
+
+请核对 core/run/run_state.gd 旧档加载、shop_session.gd:164 与 run_result.gd:167 对来源的处理。只有来源证据充分时才恢复配发限制。验收包括旧档在入桌前和待确认时重载，确认拒绝、可撤回、资产与余额不变，自有及无法证明来源的实物不受误伤。[报告](../../../reports/testing/2026-12-15-qa-entrust-fix.md)。待修复线程交新 SHA。
