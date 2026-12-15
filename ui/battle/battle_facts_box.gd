@@ -26,6 +26,12 @@ func show_facts(list: Array[Dictionary], names: Dictionary = {}) -> void:
 	UiTheme.clear_children(_rows)
 	for f in _facts:
 		var fact := f
+		if StringName(String(fact.get("kind", ""))) == PostBattleFacts.EARTH:     # P07-1D：没有战记证据可跳，只是一行字
+			var l := UiTheme.make_label(PostBattleFacts.text(fact, names), FONT)
+			l.name = "EarthFact"
+			l.set_meta(&"fact", fact)
+			_rows.add_child(l)
+			continue
 		var b := UiTheme.make_button(PostBattleFacts.text(fact, names), func() -> void: fact_pressed.emit(fact), UiTheme.TIER_PLAIN, FONT)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.flat = true

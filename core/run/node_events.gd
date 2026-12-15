@@ -939,7 +939,7 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 		BattleDiagnostics.write(diag, BattleDiagnostics.stem_of(diag.meta))
 	var won := result.winner == 0
 	last_battle = {"player": me, "enemy": enemy, "node": node.id, "content": content, "type": String(type),
-		"battle_id": battle_id_of(rng_seed), "before": before}
+		"battle_id": battle_id_of(rng_seed), "before": before, "rng_seed": rng_seed}
 	battle_finished.emit(node, result, won)
 	if won:
 		_settle_won(node, type, content, loot_ctx)

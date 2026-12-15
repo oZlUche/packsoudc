@@ -115,6 +115,8 @@ func open(payload: Dictionary) -> void:
 	else:
 		_medal.spread(false)
 
+	for ev in payload.get("earth", []):     # P07-1D
+		_view.earth_facts.append(P07EarthEvents.fact_of(ev))
 	if result != null:
 		_view.play(result, [_my_name(), enemy_name])     # 272：战记里我方写角色名
 		# 157：名牌和战前准备屏同一份控件、同一个位置（面板顶上）
