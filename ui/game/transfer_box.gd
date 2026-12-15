@@ -212,9 +212,8 @@ func _sources(col: VBoxContainer, target: ItemInstance) -> void:
 		if inst == target or AffixTransfer.pair_why(flow.meta, target, inst) != "":
 			continue
 		any = true
-		var page := flow.meta.warehouse.page_of(inst.uid)
 		_line(col, "%s  [%s]" % [Names.of_item(inst), UiText.t("transfer.eaten")], FONT)
-		_line(col, "  " + UiText.t("transfer.where") % [page + 1, inst.origin.x + 1, inst.origin.y + 1], SMALL)
+		_line(col, "  " + where_of(inst), SMALL)
 		var rolls: Array = ItemAffixes.of(inst)["rolls"]
 		for i in rolls.size():
 			var roll: Dictionary = rolls[i]
@@ -255,7 +254,8 @@ func _preview(col: VBoxContainer, target: ItemInstance) -> void:
 	var need := AffixRefresh.need_text(String(neu.get("id", "")))
 	if need != "":
 		_line(area, UiText.t("refresh.need") % need, SMALL, UiTheme.INK_WARN_DEFAULT)
-	_line(area, "%s [%s]  ←  %s [%s]" % [Names.of_item(target), UiText.t("transfer.keep"), Names.of_item(src), UiText.t("transfer.eaten")], SMALL)
+	if not reviewing:
+		_who_line(area, target, src)
 	if why != "":
 		_line(area, why, SMALL, UiTheme.INK_CRIMSON)
 	if reviewing:
@@ -306,6 +306,19 @@ func _review_lines(area: VBoxContainer, target: ItemInstance, src: ItemInstance,
 	_line(area, UiText.t("transfer.warn") % [Names.of_item(src), Names.of_item(target), slot + 1,
 		_roll_text(target, String(old.get("id", "")), int(old.get("value", 0))), _roll_text(target, String(neu.get("id", "")), int(neu.get("value", 0)))],
 		SMALL, UiTheme.INK_WARN_DEFAULT)
+	_who_line(area, target, src)     # QA-Transfer-Confirm：紧挨最终键，滚到键时一起在可视区
+
+
+## 保留件与消耗件各写名称和仓库位置（同名同条的两件靠位置区分）
+func _who_line(area: VBoxContainer, target: ItemInstance, src: ItemInstance) -> void:
+	_line(area, UiText.t("transfer.who") % [Names.of_item(target), where_of(target), Names.of_item(src), where_of(src)], SMALL)
+
+
+## 一件在仓库里的位置文字（第几页、坐标从 1 数）
+func where_of(inst: ItemInstance) -> String:
+	if inst == null:
+		return ""
+	return UiText.t("transfer.where") % [flow.meta.warehouse.page_of(inst.uid) + 1, inst.origin.x + 1, inst.origin.y + 1]
 
 
 ## 最终确认时：费用、提示在键的上方紧挨着，键滚进可视区时它们一起露出来

@@ -2358,6 +2358,7 @@ const TEXT := {
 	"transfer.no_source": {"zh": "仓库里没有能配对的来源（同稀有度、同品类、同主属性）", "en": "No matching source in the Warehouse (same rarity, kind and stat)"},
 	"transfer.take_btn": {"zh": "转这条", "en": "Take this"},
 	"transfer.where": {"zh": "仓库第 %d 页 (%d, %d)", "en": "Warehouse page %d (%d, %d)"},
+	"transfer.who": {"zh": "保留：%s，%s；整件消耗：%s，%s", "en": "Kept: %s, %s; used up: %s, %s"},
 	"transfer.keep": {"zh": "保留", "en": "Kept"},
 	"transfer.eaten": {"zh": "整件消耗", "en": "Used up"},
 	"transfer.preview": {"zh": "第 %d 条：%s → %s", "en": "Affix %d: %s → %s"},
