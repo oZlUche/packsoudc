@@ -11,16 +11,16 @@
 
 | 负责人 | 交完当前工作直接接续 | 后备 |
 |---|---|---|
-| [一线](发布/README.md#claude-1) | [2A 已交](https://github.com/oZlUche/packsoudc/pull/1442) → [3 r2 正常路径已核](https://github.com/oZlUche/packsoudc/pull/1454) · [多图与真实损失明细](发布/P06-3.md) → [4 r2 样本已核](https://github.com/oZlUche/packsoudc/pull/1466) | [1D 传递已核](https://github.com/oZlUche/packsoudc/pull/1476) → [回 4 接 4B](发布/P06-4.md#join-4b) → [1E 局内试用已具备开工条件](发布/P07-1E.md) → [1F](发布/P07-1F.md) |
-| [二线](发布/README.md#claude-2) | [1H 练习已核](https://github.com/oZlUche/packsoudc/pull/1447) → [4A r2 已核](https://github.com/oZlUche/packsoudc/pull/1456) · [随机落点](发布/P06-4A.md) → [4B r2 已交](https://github.com/oZlUche/packsoudc/pull/1464) · [开启移交](发布/P06-4B.md) | [1I 演练已核](https://github.com/oZlUche/packsoudc/pull/1474) → [1J 已接](https://github.com/oZlUche/packsoudc/pull/1483) → [1K 双盾免费试摆入口](发布/P07-1K.md) → [1L 禁用后试抽与重选](发布/P07-1L.md) |
+| [一线](发布/README.md#claude-1) | [2A 已交](https://github.com/oZlUche/packsoudc/pull/1442) → [3 r2 正常路径已核](https://github.com/oZlUche/packsoudc/pull/1454) · [多图与真实损失明细](发布/P06-3.md) → [4 r2 样本已核](https://github.com/oZlUche/packsoudc/pull/1466) | [1D 传递已核](https://github.com/oZlUche/packsoudc/pull/1476) → [1E 已接](https://github.com/oZlUche/packsoudc/pull/1494) → [回 4 接 4B](发布/P06-4.md#join-4b) → [1F](发布/P07-1F.md) → [1N 神坛改信预览](发布/P07-1N.md) |
+| [二线](发布/README.md#claude-2) | [1H 练习已核](https://github.com/oZlUche/packsoudc/pull/1447) → [4A r2 已核](https://github.com/oZlUche/packsoudc/pull/1456) · [随机落点](发布/P06-4A.md) → [4B r2 已交](https://github.com/oZlUche/packsoudc/pull/1464) · [开启移交](发布/P06-4B.md) | [1I 演练已核](https://github.com/oZlUche/packsoudc/pull/1474) → [1J 演练已核](https://github.com/oZlUche/packsoudc/pull/1483) → [1K 已接](https://github.com/oZlUche/packsoudc/pull/1491) → [1L 禁用后试抽与重选](发布/P07-1L.md) → [1M 本局背包试摆](发布/P07-1M.md) |
 
-[结算四问与开包接口决定](acceptance.md#parcel-open-handoff)。[开包四问及凭据期限](acceptance.md#parcel-delivery)已定。[1D 三问已定](acceptance.md#earth-events)。一线沿用 #1466 合流，不重复认领。二线按独立基线续接。暂停来源不明的旧档包裹迁移与领取，新局照常。
+[结算四问与开包接口决定](acceptance.md#parcel-open-handoff)。[开包四问及凭据期限](acceptance.md#parcel-delivery)已定。[1D 三问已定](acceptance.md#earth-events)。[1J 答复](acceptance.md#earth-convert)。一线交 1E 后沿用 #1466 合流，不重复认领。受阻先标暂停点，继续下一张可做的卡。二线按独立基线续接。暂停来源不明的旧档包裹迁移与领取，新局照常。
 
 3、4A、4B 从同一 P06-2 基线独立起步。交接正常流程即可切下一单，返修和补验交[检验区](../qa/未解决区/README.md)，勿等旧重建或逐件签字。P05 验收交付与 2A、3、4 齐备后，一线交 [6](发布/P06-6.md) 最终候选。开发 PR 勿合并。
 
-**提前续排。** 每次领取和交件从最新 main 读[发布区](发布/README.md)，旧开发基线不含后发的任务。任一线后续只剩一张可开工卡、下一项存在依赖风险，或二线开始 1I、提前接 1J 时，在本人记录和当前 PR 标明余量与缺口。主 Codex 核对后续依赖，续排独立任务并在该 PR 回链。已交、已暂停及条件未满足的卡不算可开工余量。有可做的任务就继续，不等回复。
+**提前续排。** 每次领取和交件从最新 main 读[发布区](发布/README.md)，旧开发基线不含后发的任务。任一线后续只剩一张可开工卡、下一项存在依赖风险时，在本人记录和当前 PR 标明余量与缺口。主 Codex 核对后续依赖，续排独立任务并在该 PR 回链。已交、已暂停及条件未满足的卡不算可开工余量。有可做的任务就继续，不等回复。
 
-P07 分工维持。1H～1J 仅在练习副本对照可抽范围、质变摆法与既有改信规则，不写正式配置和进度。1K 只在现有免费试摆内接双盾，不开放模拟远征。1L 从 1H 独立起步，在演练副本里对照默认与临时禁用后的实际抽取和重选。一线按 1D～1F 分步接入默认关闭的大地试用候选，复用 [P04 大地守护](P04.md) 和 [P07-0](P07-0-earth.md)。默认启用、正式牌池调整、改信扩展、其他神和万神院禁用仍按[交付顺序](../../plans/2026-12-13-delivery-plan.md)另行安排。
+P07 分工维持。1H～1J 仅在练习副本对照可抽范围、质变摆法与既有改信规则，不写正式配置和进度。1K 只在现有免费试摆内接双盾，不开放模拟远征。1L 从 1H 独立起步，在演练副本里对照默认与临时禁用后的实际抽取和重选。1M 提供只读本局试摆窗口，选牌入口另接。1N 仅在开发开关下预览真实神坛改信。一线按 1D～1F 分步接入默认关闭的大地试用候选，复用 [P04 大地守护](P04.md) 和 [P07-0](P07-0-earth.md)。默认启用、正式牌池调整、改信扩展、其他神和万神院禁用仍按[交付顺序](../../plans/2026-12-13-delivery-plan.md)另行安排。
 
 ### 历史下发记录 · 当前接单以上表为准
 

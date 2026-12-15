@@ -2,6 +2,18 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="earth-footer"></a>
+## 2026-12-15 · 战后反馈布局裁定
+
+[QA-Earth-Facts](../qa/未解决区/QA-Earth-Facts.md) 按[修复线提案](https://github.com/oZlUche/packsoudc/pull/1476#issuecomment-7748197561) A 为主、B 兜底。保留左侧原反馈、中央继续，右侧显示大地守护，溢出仅在本侧滚动。保留战记行数、字体、反馈详情与时间轴完整操作区。仅影响战后布局，1E 继续，修复和复测归检验区。
+
+<a id="earth-convert"></a>
+## 2026-12-15 · 1J 改信演练与后续接线
+
+[二线 #1483](https://github.com/oZlUche/packsoudc/pull/1483) 代码 `9c4e7170c` 通过[主线核心验收](../../reports/testing/2026-12-15-earth-convert.md)。双向补选、取消、无信者与副本隔离通过本轮样本。保留神坛原拒绝文字和演练解释。当前试用可写「无信者本趟不能改信，质变位改抽通用牌」，只描述现行样本。[角色专属质变](../../plans/2026-12-15-faithless-character-cards.md)按独立设计另排。
+
+[QA-Earth-Convert](../qa/未解决区/QA-Earth-Convert.md) 仅留特殊批次、锁定及发掘边界。允许二线继续 1K → 1L → [1M 本局试摆](发布/P07-1M.md)，一线按[队列](发布/README.md#claude-1)续接 [1N 神坛预览](发布/P07-1N.md)。未放行正式入口或整阶段。[QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md) 限制中断后自动完成及删源放行，正常开包接线可独立推进。
+
 <a id="earth-events"></a>
 ## 2026-12-15 · 1D 战后传递与 1E 开工条件
 
