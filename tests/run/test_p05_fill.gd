@@ -210,7 +210,7 @@ static func run_reject(t: TestCase) -> void:
 	f.meta.process_ops += 1
 	f.meta.fill_ops += 1
 	var before2 := _snap(f, axe.uid)
-	t.eq(String(f.fill_affix(axe.uid, q)["why"]), UiText.t("fill.stale"), "旧操作号的请求：已经做过")
+	t.eq(String(f.fill_affix(axe.uid, q)["why"]), UiText.t("refresh.quote_changed"), "只有计数走过、这件没补过：中性的情况变了（QA-Fill-Stale 复测）")
 	t.eq(String(f.fill_affix(axe.uid, "fill|x")["why"]), UiText.t("refresh.quote_changed"), "对不上的指纹：情况变了")
 	t.eq(_snap(f, axe.uid), before2, "零变化")
 	# 计数坏了：补槽次数比总次数大 → 两种加工都拒绝
@@ -283,6 +283,29 @@ static func run_stale_text(t: TestCase) -> void:
 	var paid := _snap(f, axe.uid)
 	t.eq(String(f.fill_affix(axe.uid, q2)["why"]), UiText.t("fill.stale"), "同一报价再交：已经做过")
 	t.eq(_snap(f, axe.uid), paid, "不重扣")
+
+
+## QA-Fill-Stale（复测退回）：两件蓝装 A、B 各拿报价，只补 B，读档后交 A 的旧报价 → A 还是 1 条，不能说「已经做过」，
+## 中性的「情况变了」、零变化；A 拿新报价照常成、只扣一次。仓库正反两种顺序
+static func run_stale_other_item(t: TestCase) -> void:
+	t.begin("P05-5 · QA-Fill-Stale：只补了 B，A 的旧报价不说「做过了」（中性失效、零变化）；A 新报价照常；正反仓库顺序")
+	var c := _content()
+	var items := c.items
+	for order in ["A 在前", "B 在前"]:
+		var a := _blue_locked(items)
+		var b := _blue_locked(items)
+		var f := R._flow(c, [a, b] if order == "A 在前" else [b, a])
+		var qa := String(AffixFill.plan(f.meta, a.uid, items)["key"])
+		var qb := String(AffixFill.plan(f.meta, b.uid, items)["key"])
+		t.eq(String(f.fill_affix(b.uid, qb)["why"]), "", "%s：只补 B" % order)
+		var g := S.flow(c, R.SLOT, 0.0, null, true)
+		var before := _snap(g, a.uid)
+		t.eq(String(g.fill_affix(a.uid, qa)["why"]), UiText.t("refresh.quote_changed"), "%s：读档后交 A 的旧报价：情况变了（A 没补过）" % order)
+		t.eq(_snap(g, a.uid), before, "%s：零变化" % order)
+		t.eq(_ids(g.meta.warehouse.get_item(a.uid)).size(), 1, "%s：A 还是 1 条" % order)
+		t.eq(String(g.fill_affix(a.uid, String(AffixFill.plan(g.meta, a.uid, items)["key"]))["why"]), "", "%s：A 新报价照常成" % order)
+		t.eq([g.meta.funds, g.meta.dust, g.meta.fill_ops], [920, 960, 2], "%s：两次各扣一次" % order)
+		S.cleanup(R.SLOT)
 
 
 static func run_kinds(t: TestCase) -> void:
