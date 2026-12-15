@@ -287,10 +287,11 @@ func describe(target: GridInventory) -> String:
 	var b := p.batch()
 	var n := (b["cards"] as Array).size()
 	if p.chosen != &"":
+		# What moved comes right under the card name, the card text last, so large text needs no scrolling
 		lines.append(tx("r_chosen") % card_name(p.chosen))
-		lines.append(card_text(p.chosen))
-		lines.append("")
 		_changes(lines, target)
+		lines.append("")
+		lines.append(card_text(p.chosen))
 	else:
 		match String(b["kind"]):
 			P07EarthChoices.QUAL:

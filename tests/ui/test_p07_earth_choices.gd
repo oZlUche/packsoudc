@@ -95,6 +95,8 @@ static func frame_choices_flow(t: TestCase, root: Window) -> void:
 		text = w._report.text
 		t.check(_has(text, "r_changed") and text.contains(W.tx("r_d_armor") % [0, 32]) and text.contains(W.tx("r_total").split("%")[0]) and not w.keep_key.disabled,
 			"%s：右栏写双刃护甲 0 → 32 和合计" % lang)
+		t.check(text.find(W.tx("r_changed")) < text.find(w.card_text(ROCK)) and text.find(W.tx("r_total").split("%")[0]) < text.find(w.card_text(ROCK)),
+			"%s：变化与合计写在牌面前，大字号不用往下翻" % lang)
 		w.keep_key.pressed.emit()
 		t.check(_has(w._report.text, "r_same") and w.flash == W.tx("f_kept"), "%s：保留原摆法" % lang)
 		w.retry_key.pressed.emit()
