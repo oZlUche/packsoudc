@@ -1219,3 +1219,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-1D 在一次真实战斗里看清防护给了谁（claude-1）
 
 - 候选交出：`collab/p07-1d-earth-events-r1`（基线 `fed319a98`），代码 `3a1aebd2e` + `9fd9331b8`，PR [#1476](https://github.com/oZlUche/packsoudc/pull/1476) → `collab/p07-0-earth`，简报 [2026-12-15-claude-1-P07-1D-earth-events.md](2026-12-15-claude-1-P07-1D-earth-events.md)。给 1B 的事件样例在 evidence/2026-12-15-p07-1d-earth-events/earth_events_sample.json。请 Codex 定 3 点（反馈措辞、同点再战的场次键、正式 7×6 背包摆不出 2×2 支柱）。
+
+## 2026-12-15 · P07-1E 在普通选牌时试用分担防护（claude-1）
+
+- 候选交出：`collab/p07-1e-earth-trial-r1`（父版 1D `545b5f944`），认领 `e45917827`，1A 引入 `02f58d58d`，1B 引入 `308511f29`，代码 `99b424165` + `74b4f4ad6`，PR [#1494](https://github.com/oZlUche/packsoudc/pull/1494) → `collab/p07-1d-earth-events-r1`，简报 [2026-12-15-claude-1-P07-1E-earth-trial.md](2026-12-15-claude-1-P07-1E-earth-trial.md)，v11.94。正式背包路线种子 38（铆接护板横放 (1,1) + 钢圆盾 (3,1)）走通。请 Codex 定 3 点（文案、未答即选牌、开关中途关）。下一单 1F。

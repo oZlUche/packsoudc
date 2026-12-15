@@ -757,7 +757,8 @@ func compile_player(preview := false) -> CombatantSpec:
 		input.shift_axis(StatAxes.REGEN_HP_PCT, roundi(fruit_hp.y))
 	OrganTraits.apply(input, self)     # 395：吃下的器官（蛮神直接吃的 + 那顿饭里的）
 	input.faith = FaithTags.tag_of(active_faith_id())     # 信仰重构 A：有效信仰显式进编译输入
-	input.earth_share = P07EarthTrial.active(self)     # P07-1E：本趟接受了「分担防护」试用
+	if P07EarthTrial.active(self):     # P07-1E：本趟接受了「分担防护」试用
+		input.earth_share = P07EarthTrial.shared_grants
 	var spec := BattleCompiler.compile(board, input)
 	if active_faith_id() == &"skill":
 		SkillMomentumPerk.graft_fist(self, spec, input, preview)     # 396 技巧之神【徒手大师】：没有武器就有【拳头】

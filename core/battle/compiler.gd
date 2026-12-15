@@ -128,8 +128,8 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 	# 编译输入里的信仰是对象标签（`faith:earth`，[method RunState.compile_player] 用 [method FaithTags.tag_of] 填），先换回神 ID 再比（A5 返修）
 	if not inp.wild and FaithTags.id_of_tag(active_faith) == TempLayers.EARTH:
 		var grants := BuildLayers.earth_guard_grants(board, fighters, dormant)
-		if inp.earth_share:
-			grants = P07EarthTrial.shared_grants(board, fighters, dormant, grants)     # P07-1E：试用时按 1A 只替换支柱来源那一份一次
+		if inp.earth_share.is_valid():
+			grants = inp.earth_share.call(board, fighters, dormant, grants)     # P07-1E：试用时按 1A 只替换支柱来源那一份一次
 		spec.earth_grants = grants     # P07-1D：实际采用的那一份留给战后记账
 		spec.earth_input = {"fighters": fighters.duplicate(), "dormant": dormant.duplicate()}
 		for g in grants:

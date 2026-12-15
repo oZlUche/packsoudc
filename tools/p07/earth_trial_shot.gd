@@ -50,11 +50,11 @@ func _process(_d: float) -> bool:
 		_flow.pick_spawn(int(Route.ROUTE["entry"]))
 		_flow.step_to(int(Route.ROUTE["source_node"]))
 		var a: ItemInstance = Route._search_for(_flow, _run, String(Route.ROUTE["source"]))["item"]
-		print("A ", a.def.id if a != null else "none", " placed ", Route._place(_run, a.uid, Route.ROUTE["source_at"], [Vector2i(1, 1), Vector2i(2, 1)]))
+		print("A ", (String(a.def.id) if a != null else "none"), " placed ", Route._place(_run, a.uid, Route.ROUTE["source_at"], [Vector2i(1, 1), Vector2i(2, 1)]))
 		Support.walk_to(_flow, int(Route.ROUTE["receiver_node"]), GameFlow.Screen.EVENT)
 		var b: ItemInstance = Route._search_for(_flow, _run, String(Route.ROUTE["receiver"]))["item"]
 		var at: Vector2i = Route.ROUTE["receiver_at"]
-		print("B ", b.def.id if b != null else "none", " placed ", Route._place(_run, b.uid, at, [at, at + Vector2i(1, 0), at + Vector2i(0, 1), at + Vector2i(1, 1)]))
+		print("B ", (String(b.def.id) if b != null else "none"), " placed ", Route._place(_run, b.uid, at, [at, at + Vector2i(1, 0), at + Vector2i(0, 1), at + Vector2i(1, 1)]))
 		print("EARTH ", Route._battle(_g, _flow, _run).get("earth", []).size())
 		Support.settle(_flow)
 		Route._to_normal_pick(LevelModule.of(_run))
