@@ -11,8 +11,8 @@ const IDS := [
 ]
 var db := ItemDatabase.new()
 var cloth: Texture2D
-# Linear indices on an 8 x 4 board. Keep the other thirteen foods stationary.
-const SLOTS := [0,1,3,5,14,7,8,9,10,11,21,29,30,12,16,17,18,19]
+# Linear indices on an 8 x 5 board. Keep the other thirteen foods stationary.
+const SLOTS := [0,1,3,5,14,7,8,9,10,11,29,21,31,12,16,17,18,19]
 const LABELS := ["上一版 B", "简化画法", "简化画法 ＋ 调整份量"]
 var previous := {}
 var compact := {}
@@ -20,7 +20,7 @@ var failed := false
 
 func _ready() -> void:
 	db.load_dir()
-	var fabric := Art.new()._linen(Vector2i(8,4),Art.CLOTH["bag_small"])
+	var fabric := Art.new()._linen(Vector2i(8,5),Art.CLOTH["bag_small"])
 	fabric.generate_mipmaps()
 	cloth = ImageTexture.create_from_image(fabric)
 	_reference(Bake.PREVIOUS,previous)
@@ -30,7 +30,7 @@ func _ready() -> void:
 		var def := db.get_def(IDS[i])
 		for cell in def.shape.cells:
 			var p: Vector2i = _slot(i)+cell
-			if occupied.has(p) or not Rect2i(0,0,8,4).has_point(p):
+			if occupied.has(p) or not Rect2i(0,0,8,5).has_point(p):
 				failed = true
 			occupied[p] = def.id
 		for px in [60,160]:
@@ -38,7 +38,7 @@ func _ready() -> void:
 			if tex == null or Vector2i(tex.get_size()) != def.shape.size_rotated(0)*px:
 				push_error(def.id)
 				failed = true
-	if occupied.size() != 31 or previous.size() != 18 or compact.size() != 5:
+	if occupied.size() != 34 or previous.size() != 18 or compact.size() != 5:
 		failed = true
 	var args := OS.get_cmdline_user_args()
 	if "--proof" in args:
@@ -68,13 +68,13 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),Color("201c1b"))
 	for side in 3:
 		var x := 280+520*side
-		draw_string(FONT,Vector2(x-250,112),LABELS[side],HORIZONTAL_ALIGNMENT_CENTER,500,32,Color("f1d4a0"))
+		draw_string(FONT,Vector2(x-250,86),LABELS[side],HORIZONTAL_ALIGNMENT_CENTER,500,32,Color("f1d4a0"))
 		for px: int in [60,48]:
 			var center := Vector2(x,335 if px == 60 else 735)
-			var origin := center-Vector2(4,2)*px
-			var label := "每格 %d 像素    ·    占用 %d / 32 格" % [px,31 if side == 2 else 25]
+			var origin := center-Vector2(4,2.5)*px
+			var label := "每格 %d 像素    ·    占用 %d / 40 格" % [px,34 if side == 2 else 28]
 			draw_string(FONT,Vector2(x-250,origin.y-38),label,HORIZONTAL_ALIGNMENT_CENTER,500,21,Color("d9c0a1"))
-			var rect := Rect2(origin,Vector2(8,4)*px)
+			var rect := Rect2(origin,Vector2(8,5)*px)
 			draw_rect(rect.grow(10),Color("ad7944"))
 			draw_rect(rect.grow(8),Color("5a3822"))
 			draw_texture_rect(cloth,rect,false)

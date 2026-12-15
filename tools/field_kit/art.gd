@@ -18,12 +18,20 @@ const CLOTH := {
 const DIR := "res://tools/field_kit/sprites/"
 var saved := {}
 
+# Preserve the original single-cell sprite in the historical angle/drag studies.
+static func legacy_def(db: ItemDatabase, id: StringName) -> ItemDef:
+	var def := db.get_def(id)
+	if id == &"ale":
+		def = def.duplicate() as ItemDef
+		def.shape = ItemShape.new()
+	return def
+
 func install(db: ItemDatabase) -> void:
 	for id in ITEMS:
 		for prefix in ["","@2x/"]:
 			var tex := load(DIR + prefix + id + ".png") as Texture2D
 			var px := 60 if prefix == "" else 160
-			if tex == null or Vector2i(tex.get_size()) != db.get_def(id).shape.size_rotated(0) * px:
+			if tex == null or Vector2i(tex.get_size()) != legacy_def(db,id).shape.size_rotated(0) * px:
 				push_error("Sprite dimensions do not match shape: " + id)
 				continue
 			_register(prefix + id, tex)

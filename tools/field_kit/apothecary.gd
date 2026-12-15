@@ -3,10 +3,10 @@ extends Control
 const Art := preload("res://tools/field_kit/art.gd")
 const Bake := preload("res://tools/field_kit/bake_food.gd")
 const FONT := preload("res://assets/fonts/serif_regular.otf")
-const GRID := Vector2i(8,6)
+const GRID := Vector2i(9,6)
 const IDS := preload("res://tools/field_kit/food.gd").IDS + Bake.SHEETS["tonics"] + Bake.SHEETS["remedies"]
-const SLOTS := [0,1,3,5,21,8,9,10,32,33,34,35,36,13,7,17,18,19,
-	11,12,43,16,38,23,37,44,39,41,42]
+const SLOTS := [0,1,3,5,23,9,10,11,36,37,38,40,41,14,7,19,20,21,
+	12,13,26,18,8,25,42,43,35,46,49]
 const REFERENCES := ["salve","healing_draught","sealed_wine_jar","ale","antidote_satchel",
 	"ration","bandage_roll","vegetable_soup","roast_meat_2","roast_meat_4"]
 var gallery := false
@@ -55,7 +55,7 @@ func _ready() -> void:
 	for p in cells:
 		if grid.cell_uid(p) != GridInventory.EMPTY_UID:
 			used += 1
-	if used != 46:
+	if used != 49:
 		failed = true
 	var args := OS.get_cmdline_user_args()
 	gallery = "--references" in args

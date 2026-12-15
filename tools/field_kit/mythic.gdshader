@@ -23,20 +23,20 @@ void fragment() {
 	vec2 p = UV - 0.5;
 	vec4 c = texture(TEXTURE,UV);
 	if(kind == 0) {
-		// Draw the suspended inner drop over the garnet facets. Two beats every 3 s.
-		float t = fract(seconds/3.0);
-		float beat = exp(-pow(abs(t-0.23)*14.0,2.0))+0.55*exp(-pow(abs(t-0.39)*18.0,2.0));
-		float lift = sin(seconds*TAU/3.0);
-		vec2 q = p-vec2(0.0,0.055+0.039*lift);
-		q /= 0.86+0.22*beat;
-		float y = clamp((q.y+0.22)/0.38,0.0,1.0);
-		float width = 0.17*pow(y,0.8)*sqrt(1.0-y)*2.1;
-		float d = max(abs(q.x)-width,max(-0.22-q.y,q.y-0.16));
-		float a = 1.0-smoothstep(-0.009,0.009,d);
-		float rim = 1.0-smoothstep(0.005,0.023,abs(d));
-		vec3 inner = vec3(0.36,0.015,0.055)+vec3(0.45,0.048,0.038)*(beat*0.8+y*0.45);
-		c.rgb = mix(c.rgb,inner,a);
-		c.rgb += vec3(0.36,0.112,0.065)*rim*(0.60+beat*0.4);
+		// Two contractions per cycle. The reflected red light stays inside the gem.
+		float t = fract(seconds / 3.0);
+		float beat = exp(-pow(abs(t-0.23)*15.0,2.0)) + 0.72*exp(-pow(abs(t-0.39)*19.0,2.0));
+		vec2 q = p - vec2(0.0,0.038 + 0.009*sin(t*TAU));
+		q /= vec2(0.143,0.166)*(1.0+0.38*beat);
+		q.y = -q.y;
+		float d = length(vec2(q.x,q.y - 0.65*sqrt(abs(q.x)) + 0.22)) - 0.88;
+		float body = 1.0-smoothstep(-0.06,0.06,d);
+		float rim = 1.0-smoothstep(0.015,0.14,abs(d));
+		float glint = 1.0-smoothstep(0.06,0.25,length(q-vec2(-0.42,0.63)));
+		vec3 inner = vec3(0.41,0.01,0.045)+vec3(0.45,0.062,0.05)*(beat+q.y*0.46);
+		c.rgb = mix(c.rgb,inner,body);
+		c.rgb += vec3(0.56,0.21,0.115)*(rim*(0.68+0.65*beat)+glint*0.75);
+		c.rgb += vec3(0.34,0.07,0.04)*beat*(1.0-smoothstep(0.15,0.265,length(p)));
 	} else if(kind == 1) {
 		float t = fract(seconds/6.0);
 		float awake = smoothstep(0.06,0.24,t)*(1.0-smoothstep(0.63,0.85,t));

@@ -137,6 +137,8 @@ static func _fit(raw: Image, size_px: Vector2i, px: int, fill: float, id: String
 
 # The masks below refer to the opaque crop, before fitting or adding shadows.
 const METALS := {
+	"golden_laurel":"gold", "golden_peacock":"gold", "golden_colossus":"gold",
+	"golden_chariot":"gold", "bronze_ritual_vessel":"bronze", "gilded_bust":"gold",
 	"gold_nugget":"gold", "gold_bar":"gold", "golden_cicada":"gold",
 	"imperial_seal":"gold", "jeweled_crown":"gold", "star_astrolabe":"gold",
 	"bronze_mirror":"bronze", "silver_mask":"silver", "silver_nugget":"silver",

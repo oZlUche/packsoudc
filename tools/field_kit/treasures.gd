@@ -27,8 +27,8 @@ const LAYOUT := (
 	". . . emerald . . . . . " +
 	"marble_head . poison_vial star_astrolabe . mead jeweled_crown . styptic_dressing " +
 	". . vegetable_soup . . panacea . . . " +
-	"jade_cicada antidote_kit stone_figurine strong_spirits candied_fruit . golden_cicada bandage antidote_satchel " +
-	"roast_meat_3 . salted_meat roast_meat_2 . ale - - - "
+	"jade_cicada antidote_kit stone_figurine strong_spirits candied_fruit . ale . antidote_satchel " +
+	"roast_meat_3 . salted_meat roast_meat_2 . golden_cicada . . bandage "
 )
 const MYTHS := ["blood_ruby","imperial_seal","star_astrolabe"]
 const MOTION := preload("res://tools/field_kit/mythic.gdshader")
@@ -86,15 +86,7 @@ func _ready() -> void:
 				push_error(def.id)
 				failed = true
 		if slots[i] in MYTHS:
-			var sprite := Sprite2D.new()
-			var mat := ShaderMaterial.new()
-			mat.shader = MOTION
-			mat.set_shader_parameter("kind",MYTHS.find(slots[i]))
-			sprite.material = mat
-			var img := ItemPainter.art_of(def,160).get_image()
-			img.generate_mipmaps()
-			sprite.texture = ImageTexture.create_from_image(img)
-			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			var sprite := make_effect(def)
 			add_child(sprite)
 			effects[def.id] = sprite
 	for p in cells:
@@ -125,6 +117,18 @@ func _ready() -> void:
 	capturing = "--record" in args or "--proof" in args
 	if capturing:
 		_capture(args[-1],"--record" in args)
+
+static func make_effect(def: ItemDef) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	var mat := ShaderMaterial.new()
+	mat.shader = MOTION
+	mat.set_shader_parameter("kind",MYTHS.find(String(def.id)))
+	sprite.material = mat
+	var img := ItemPainter.art_of(def,160).get_image()
+	img.generate_mipmaps()
+	sprite.texture = ImageTexture.create_from_image(img)
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return sprite
 
 func _capture(dir: String, video: bool) -> void:
 	var frames := dir.path_join("myth-frames")
@@ -170,7 +174,7 @@ func _bag(center: Vector2, px: int, before := false) -> void:
 	var rect := Rect2(center-dims*0.5,dims)
 	var label := "每格 %d 像素" % px
 	if not baseline.is_empty():
-		label = ("修改前   ·   81 / 90 格" if before else "修改后   ·   87 / 90 格")+"     "+label
+		label = ("修改前   ·   81 / 90 格" if before else "修改后   ·   90 / 90 格")+"     "+label
 	_label(label,Vector2(center.x,rect.position.y-38),24)
 	draw_rect(rect.grow(14),Color("ad7944"))
 	draw_rect(rect.grow(12),Color("59351e"))
