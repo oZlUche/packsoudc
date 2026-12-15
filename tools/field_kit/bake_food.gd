@@ -17,11 +17,14 @@ const SHEETS := {
 }
 # Select replacements by ID without changing the order used by the preview.
 const ORTHO := {
-	"elevations": ["salve","strong_salve","sealed_wine_jar","mead","styptic_dressing","candied_fruit"],
-	"plan_finish": ["roast_meat_0","roast_meat_1","roast_meat_4","ration","bandage","bandage_roll"],
-	"plan_meat": ["","","roast_meat_2","roast_meat_3"],
+	"elevations": ["salve","strong_salve","sealed_wine_jar","","styptic_dressing","candied_fruit"],
+	"plan_finish": ["roast_meat_0","roast_meat_1","","ration","","bandage_roll"],
+	"plan_meat": ["","","roast_meat_2"],
+	"focus": ["bandage","roast_meat_3","roast_meat_4","mead"],
 	"plan_kit": ["","","bitter_root","dried_fruit","salted_meat"],
 }
+# Optical adjustment in 60 px cell units. Never bake border padding into sprites.
+const OPTICAL := {"roast_meat_0":Vector2(0.5,-1)}
 const SCALE := {"bandage":0.71,"bandage_roll":0.77,"salve":0.75,"poison_vial":0.74,"bitter_root":0.75,
 	"roast_meat_0":0.72,"roast_meat_1":0.77,"roast_meat_2":0.79,
 	"roast_meat_4":0.86,"dried_fruit":0.71,"ration":0.74,"salted_meat":0.78,"sealed_wine_jar":0.90}
@@ -85,7 +88,7 @@ func _init() -> void:
 			_paint(raw,brush,id)
 			for px in [60,160]:
 				var size_px: Vector2i = def.shape.size_rotated(0)*px
-				var img := _fit(raw,size_px,px,SCALE.get(id,0.83))
+				var img := _fit(raw,size_px,px,SCALE.get(id,0.83),id)
 				var path := "res://assets/items/"+("@2x/" if px == 160 else "")+id+".png"
 				count += 1
 				if not FileAccess.file_exists(path) or img.save_png(path) != OK:
@@ -108,12 +111,15 @@ static func _paint(raw: Image, brush: Image, id: String) -> void:
 			raw.set_pixel(x,y,Color(c.r*gain,c.g*gain,c.b*gain,c.a))
 
 # These production PNGs are drawn directly. Include the approved soft contact shadow.
-static func _fit(raw: Image, size_px: Vector2i, px: int, fill: float) -> Image:
+static func _fit(raw: Image, size_px: Vector2i, px: int, fill: float, id: String = "") -> Image:
 	var pic := raw.duplicate() as Image
 	var factor := Vector2(size_px)/Vector2(pic.get_size())
 	var dims := (Vector2(pic.get_size())*minf(factor.x,factor.y)*fill).round()
 	pic.resize(int(dims.x),int(dims.y),Image.INTERPOLATE_LANCZOS)
 	var pos := (size_px-pic.get_size())/2
+	if OPTICAL.has(id):
+		var shift: Vector2 = OPTICAL[id]
+		pos += Vector2i((shift*px/60.0).round())
 	var out := Image.create_empty(size_px.x,size_px.y,false,Image.FORMAT_RGBA8)
 	var region := Rect2i(Vector2i.ZERO,pic.get_size())
 	var shadow := pic.duplicate() as Image

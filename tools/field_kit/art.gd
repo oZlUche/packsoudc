@@ -48,8 +48,8 @@ func restore() -> void:
 
 # All stitches and folds are measured in cell coordinates so the border never
 # stretches with bag dimensions. One pixel of the mask = 1/120 cell.
-func _linen(cells: Vector2i, palette: Array) -> Image:
-	var extent := cells * 120
+func _linen(cells: Vector2i, palette: Array, trim: int = 0) -> Image:
+	var extent := cells * 120 + Vector2i.ONE * (2 * trim)
 	var img := Image.create_empty(extent.x, extent.y, false, Image.FORMAT_RGBA8)
 	var cloth := Color(palette[0])
 	var edge := Color(palette[1])
@@ -73,7 +73,7 @@ func _linen(cells: Vector2i, palette: Array) -> Image:
 					c = Color("f5d399")
 			elif d < 16:
 				c = cloth.darkened(0.04 * (16 - d))
-			elif (x % 120 < 2 and y % 8 < 6) or (y % 120 < 2 and x % 8 < 6):
+			elif ((x - trim) % 120 < 2 and y % 8 < 6) or ((y - trim) % 120 < 2 and x % 8 < 6):
 				c = cloth.darkened(0.32)
 			var weave := rng.randf_range(-0.032, 0.032) + (0.023 if (x+y) % 3 == 0 else -0.01)
 			img.set_pixel(x, y, c * Color(1+weave, 1+weave, 1+weave))

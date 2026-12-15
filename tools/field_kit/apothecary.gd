@@ -7,8 +7,13 @@ const GRID := Vector2i(9,5)
 const IDS := preload("res://tools/field_kit/food.gd").IDS + Bake.SHEETS["tonics"] + Bake.SHEETS["remedies"]
 const SLOTS := [0,1,3,5,23,9,10,11,36,37,38,39,40,14,7,19,20,21,
 	12,13,26,18,8,25,41,42,35,43,44]
+const REFERENCES := ["salve","healing_draught","sealed_wine_jar","ale","antidote_satchel",
+	"ration","bandage_roll","vegetable_soup","roast_meat_2","roast_meat_4"]
+var gallery := false
 var db := ItemDatabase.new()
 var grid := GridInventory.new(GRID,1,true)
+const TRIM := 12
+var old_cloth: Texture2D
 var cloth: Texture2D
 var plain := {}
 var compare := false
@@ -29,7 +34,10 @@ func _ready() -> void:
 	bag.shape.cells = cells
 	if not grid.place(ItemInstance.create(bag),Vector2i.ZERO):
 		failed = true
-	var fabric := Art.new()._linen(GRID,Art.CLOTH["bag_small"])
+	var old := Art.new()._linen(GRID,Art.CLOTH["bag_small"])
+	old.generate_mipmaps()
+	old_cloth = ImageTexture.create_from_image(old)
+	var fabric := Art.new()._linen(GRID,Art.CLOTH["bag_small"],TRIM)
 	fabric.generate_mipmaps()
 	cloth = ImageTexture.create_from_image(fabric)
 	for i in IDS.size():
@@ -47,6 +55,15 @@ func _ready() -> void:
 		if grid.cell_uid(p) == GridInventory.EMPTY_UID:
 			failed = true
 	var args := OS.get_cmdline_user_args()
+	gallery = "--references" in args
+	if gallery and "--proof" in args:
+		await RenderingServer.frame_post_draw
+		var ref_img := get_viewport().get_texture().get_image()
+		if ref_img.save_png(args[-1].path_join("references.png")) != OK:
+			failed = true
+		print("REFERENCES_OK=",not failed)
+		get_tree().quit(1 if failed else 0)
+		return
 	if "--before" in args:
 		baseline = args[args.find("--before")+1]
 		_set_compare(true)
@@ -84,7 +101,7 @@ func _set_compare(on: bool) -> void:
 				var id: String = Bake.SHEETS[key][i]
 				var dims := db.get_def(id).shape.size_rotated(0)*160
 				var raw := Bake.current_cut(sheet,key,i,cache)
-				plain[id] = ImageTexture.create_from_image(Bake._fit(raw,dims,160,Bake.SCALE.get(id,0.83)))
+				plain[id] = ImageTexture.create_from_image(Bake._fit(raw,dims,160,Bake.SCALE.get(id,0.83),id))
 	queue_redraw()
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -104,7 +121,10 @@ func _bag(center: Vector2, px: int, title: String, original := false) -> void:
 	_label(title,Vector2(center.x,rect.position.y-38),24)
 	draw_rect(rect.grow(12),Color("ad7944"))
 	draw_rect(rect.grow(10),Color("59351e"))
-	draw_texture_rect(cloth,rect,false)
+	if original and not baseline.is_empty():
+		draw_texture_rect(old_cloth,rect,false)
+	else:
+		draw_texture_rect(cloth,rect.grow(px*TRIM/120.0),false)
 	for item in grid.items():
 		if item.def.is_bag:
 			continue
@@ -116,6 +136,19 @@ func _bag(center: Vector2, px: int, title: String, original := false) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),Color("211d1a"))
+	if gallery:
+		for row in 2:
+			var y := 294+430*row
+			_label("纯正视" if row == 0 else "纯俯视",Vector2(800,y-175),34)
+			for i in 5:
+				var def := db.get_def(REFERENCES[row*5+i])
+				var center := Vector2(220+i*290,y)
+				var dims := Vector2(def.shape.size_rotated(0))
+				var px := 240.0/maxf(dims.x,dims.y)
+				if not ItemPainter.draw_art(self,def,0,center-dims*px*0.5,px):
+					failed = true
+				_label(def.display_name,center+Vector2(0,160),25)
+		return
 	if not baseline.is_empty():
 		for side in 2:
 			var x := 410+780*side
