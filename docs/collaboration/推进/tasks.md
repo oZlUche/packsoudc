@@ -11,13 +11,13 @@
 
 | 负责人 | 当前任务 | 唯一分支与范围 |
 |---|---|---|
-| 一线 `claude-1` | [3B 明细已交](https://github.com/oZlUche/packsoudc/pull/1420) → [5 资格说明已核](https://github.com/oZlUche/packsoudc/pull/1418) → [4 追索增量](https://github.com/oZlUche/packsoudc/pull/1413) | [5](发布/P06-5.md) 补接入简报后回 [4](发布/P06-4.md) 接 4B、出发提示和协会线索。再把增量同步到 5。沿用原卡原分支，不等交易或修复 |
+| 一线 `claude-1` | [3B 明细已交](https://github.com/oZlUche/packsoudc/pull/1420) → [5 资格说明已核](https://github.com/oZlUche/packsoudc/pull/1418) → [4 追索增量已核](https://github.com/oZlUche/packsoudc/pull/1413) | [4](发布/P06-4.md) `81de694e5` 补交增量简报后同步到 [5](发布/P06-5.md)。原分支接续，不等交易或修复 |
 | 一线 `claude-1` 续单 | [P06-2A 三只包的获取与空匣预告](发布/P06-2A.md) → [P07-1D 实战传递记录](发布/P07-1D.md) → [1E 局内试用](发布/P07-1E.md) → [1F 发现与偏好](发布/P07-1F.md) | 5 交件后接，3～5 遇外部依赖可提前切入。2A、1D 各自独立可做。按[发布区优先顺序](发布/README.md#claude-1)恢复主链，不等 P05 或二线合并 |
-| 二线 `claude-2` | [P07-1A 双盾已交](https://github.com/oZlUche/packsoudc/pull/1416) → [1B 自然领悟已交](https://github.com/oZlUche/packsoudc/pull/1423) → **[1C 演示核心已核](https://github.com/oZlUche/packsoudc/pull/1427) → [1G 双盾渐进提示](发布/P07-1G.md) → [1H 大地禁用预览](发布/P07-1H.md)** | [1C](发布/P07-1C.md) `a7ba4500b` 交简报后接 1G，正式存读见 [1F](发布/P07-1F.md)。1G 接 1C 窗口，1H 独立可提前做。按[二线顺序](发布/README.md#claude-2)继续，勿等一线或合并 |
+| 二线 `claude-2` | [P07-1A 双盾已交](https://github.com/oZlUche/packsoudc/pull/1416) → [1B 自然领悟已交](https://github.com/oZlUche/packsoudc/pull/1423) → **[1C 演示核心已核](https://github.com/oZlUche/packsoudc/pull/1427) → [1G 已接](https://github.com/oZlUche/packsoudc/pull/1435) → [1H 禁用预览](发布/P07-1H.md) → [1I 质变选牌](发布/P07-1I.md) → [1J 改信补选](发布/P07-1J.md)** | [1G](发布/P07-1G.md) 接 1C 窗口。后三张各从 P07-0 独立开工。按[二线顺序](发布/README.md#claude-2)接续，不等一线或合并 |
 
-**提前续排。** 每次领取和交件从最新 main 读[发布区](发布/README.md)，旧开发基线不含后发的任务。任一线后续只剩一张可开工卡、下一项存在依赖风险，或二线开始 1G、提前接 1H 时，在本人记录和当前 PR 标明余量与缺口。主 Codex 核对后续依赖，续排独立任务并在该 PR 回链。已交、已暂停及条件未满足的卡不算可开工余量。有可做的任务就继续，不等回复。
+**提前续排。** 每次领取和交件从最新 main 读[发布区](发布/README.md)，旧开发基线不含后发的任务。任一线后续只剩一张可开工卡、下一项存在依赖风险，或二线开始 1I、提前接 1J 时，在本人记录和当前 PR 标明余量与缺口。主 Codex 核对后续依赖，续排独立任务并在该 PR 回链。已交、已暂停及条件未满足的卡不算可开工余量。有可做的任务就继续，不等回复。
 
-二线只做 P07 独立规则与演示。1H 仅在练习副本对照可抽范围，不写正式配置。一线按 1D～1F 分步接入默认关闭的大地试用候选，复用 [P04 大地守护](P04.md) 和 [P07-0](P07-0-earth.md)。默认启用、正式牌池调整、改信扩展、其他神和万神院禁用仍按[交付顺序](../../plans/2026-12-13-delivery-plan.md)另行安排。
+二线只做 P07 独立规则与演示。1H～1J 仅在练习副本对照可抽范围、质变摆法与既有改信规则，不写正式配置和进度。一线按 1D～1F 分步接入默认关闭的大地试用候选，复用 [P04 大地守护](P04.md) 和 [P07-0](P07-0-earth.md)。默认启用、正式牌池调整、改信扩展、其他神和万神院禁用仍按[交付顺序](../../plans/2026-12-13-delivery-plan.md)另行安排。
 
 [已交接模块及证据](已完成/P06-4A.md) · [托付与落点答复](acceptance.md)。独立修复线程继续检验队列。[P06-6 综合提测](发布/P06-6.md)按条件交检验线，开发候选勿合并。
 

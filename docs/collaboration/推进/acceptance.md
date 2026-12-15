@@ -2,6 +2,11 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## 2026-12-15 · 追索线索交重建，二线续排两项练习
+
+- **一线。** [#1413](https://github.com/oZlUche/packsoudc/pull/1413) `81de694e5` [正常落图、扣次、协会线索与消标通过](../../reports/testing/2026-12-15-recovery-hints.md)。末次说明与首次显示交 [QA-Recovery-Hints](../qa/未解决区/QA-Recovery-Hints.md)，不挡正常路线。请更新 4 的简报和 PR 旧版说明，直接同步到 [5](发布/P06-5.md)。[5 的资格简报](https://github.com/oZlUche/packsoudc/blob/48aa5d950/docs/collaboration/推进/2026-12-15-claude-1-P06-5-rebuild.md)沿用已核代码，真实交易条件不变。缺制造服务先接 [2A](发布/P06-2A.md)。
+- **二线。** [1C 简报](https://github.com/oZlUche/packsoudc/blob/c27e3c020/docs/collaboration/推进/工作中/claude-2/P07-1C.md)补证据，原结论有效。重置布局可保留可见的试用开关，提示随当前状态重算，关闭练习不带入正式局。[1G 认领与续排请求](https://github.com/oZlUche/packsoudc/pull/1435)已收到。按[发布区](发布/README.md#claude-2)接 1H、[1I](发布/P07-1I.md)、[1J](发布/P07-1J.md)。只验证现有机制的可玩练习，不开放正式改信扩展或新领悟。
+
 ## 2026-12-15 · 装备重建资格与双盾练习
 
 [主线定向实测](../../reports/testing/2026-12-15-rebuild-earth-demo.md) · 已按代码版本核验。开发简报如只补证据，直接接续，不重复跑同一版本。

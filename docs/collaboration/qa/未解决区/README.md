@@ -14,6 +14,7 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 | 6 | [QA-Earth-Discovery](QA-Earth-Discovery.md) | P07-1B 改信后失效战报、局外偏好过期事件 | 待补验 |
 | 7 | [QA-Rebuild-Integration](QA-Rebuild-Integration.md) | 接入断言已通过，待领及到期需补真实路线 | 待补验 |
 | 8 | [QA-Loss-Ledger](QA-Loss-Ledger.md) | 结算暂缓提示与合流后未取原件、仓架溢出和滚动交互 | 提示套件通过，待补验 |
+| 9 | [QA-Recovery-Hints](QA-Recovery-Hints.md) | 末次出发提示提前承诺到期，补查无落点和首次显示 | 待修复与补验 |
 
 [复测证据](../../../reports/testing/2026-12-15-qa-rebuild-trail.md) · [修复线接续安排](https://github.com/oZlUche/packsoudc/pull/1428#issuecomment-7739323720)
 
