@@ -6,9 +6,10 @@ Claude 每修完一项就回到本页，从上往下取第一条「待修复」�
 
 | 顺序 | 编号 | 影响 | 状态 |
 |---|---|---|---|
-| 1 | [QA-Refresh-Pending](QA-Refresh-Pending.md) | 异常待选可覆盖非目标位，暂缓该恢复路线放行 | 待修复 |
-| 2 | [QA-Refresh-Quote](QA-Refresh-Quote.md) | 不同报价误判同请求，未重扣，暂缓待选重交放行 | 待修复 |
-| 3 | [QA-Refresh-Warn](QA-Refresh-Warn.md) | 英文大字号提示不可见，暂缓首次付费告知放行 | 待修复 |
+| 1 | [QA-Refresh-Pending](QA-Refresh-Pending.md) | 同快照异 UID 可转移保护并写错装备，暂缓异常恢复与换新 | 复测退回 |
+| 2 | [QA-Refresh-Warn](QA-Refresh-Warn.md) | 英文大字号自动滚动未生效，暂缓首次付费告知 | 复测退回 |
+
+[完整报价重交](../已复测/QA-Refresh-Quote.md)在 4e677a130 [复测通过](../../../reports/testing/2026-12-15-qa-refresh-retest.md)。
 
 [制作撤回顺序](../已复测/QA-Craft-Order.md)在修复分支 92d7785e1 [复测通过](../../../reports/testing/2026-12-15-qa-order-retest.md)，待开发线接入。
 

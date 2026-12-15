@@ -1,5 +1,15 @@
 # QA-Refresh-Pending · 异常待选换新可覆盖非目标位
 
+## 2026-12-15 复测退回 · 同快照异 UID
+
+[#1375](https://github.com/oZlUche/packsoudc/pull/1375#issuecomment-7727711507) 的 afa2b5eb0 在 4e677a130 复测。原槽号、操作号、重复条及错误数值已拒绝。继续暂缓异常恢复和换新。[完整证据](../../../reports/testing/evidence/2026-12-15-qa-refresh-retest/target.txt) · [命令与结果](../../../reports/testing/2026-12-15-qa-refresh-retest.md)
+
+1. 同档放两件上述金杖 A、B。B 先付费刷新索引 2 并留旧，再对 A 付费刷同位。两件词条和永久锁相同，只有 A 受保护，报价 key 第二段仍为 A。
+2. 仅把 process_pending.uid 改成 B，save_meta 后重读。正常对照换新写 A。异常组未报错，保护转给 B，选择操作号 2 换新后读回 A=edge、B=room，余 840 金、920 尘。另组先卖 A 实收 300 金，B 仍能换新。留旧对照两件均为 edge。未确认正常游玩能生成该异常。
+3. [pending_target、pending_consistent、reconcile](https://github.com/oZlUche/packsoudc/blob/4e677a130/core/meta/affix_refresh.gd#L321-L419) 未在重分配保护前核对付费凭据指向的实例。请先核实身份，冲突不得把保护移至 B、放行 A 出售或写入 B。只允许安全留旧，不重抽、不重扣，结清后清理保护。补原始同件、异件、缺旧凭据和写失败回滚对照。
+
+## 原始记录
+
 **新增存档恢复问题，待 Claude 修复。** 暂缓异常待选恢复与换新路线放行，其他路线并行。受控异常档会写错槽并清掉待选。未证明正常支付会生成该异常，未见重扣。
 
 [交接 #1375](https://github.com/oZlUche/packsoudc/pull/1375#issuecomment-7725162261) · [规则](../../推进/P05-4-refresh.md#存档与提交顺序) · [读写实录](../../../reports/testing/evidence/2026-12-15-qa-refresh/pending.txt)。父版 cdba50f43 无此功能，collab/p05-4-refresh 代码 a358653f7，文档头 23bf44b5d。

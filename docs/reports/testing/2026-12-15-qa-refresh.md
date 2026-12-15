@@ -2,7 +2,7 @@
 
 [开发 #1375](https://github.com/oZlUche/packsoudc/pull/1375) 的代码 a358653f7，简报 23bf44b5d。Godot 4.7.1 stable a13da4feb，隔离用户目录、临时本地档。按[设计](../../collaboration/推进/P05-4-refresh.md)复核新增机制。父版本 cdba50f43 尚无刷新。未修改游戏、测试脚本或正式配置。
 
-**暂缓异常待选恢复与换新路线。** [QA-Refresh-Pending](../../collaboration/qa/未解决区/QA-Refresh-Pending.md) 在已付档只改槽号，重读换新后写错位置，互斥条共存。未确认常规操作会产生异常档。[QA-Refresh-Quote](../../collaboration/qa/未解决区/QA-Refresh-Quote.md) 在同号同件同位换完整报价或只交前缀时误报成功，未再收费。两项均已[交接](https://github.com/oZlUche/packsoudc/pull/1375#issuecomment-7725162261)。[逐组证据](evidence/2026-12-15-qa-refresh/pending.txt)中空串表示成功，结果数组依次为金、尘、累计号、待选已清、仍受保护。
+**暂缓异常待选恢复与换新路线。** [QA-Refresh-Pending](../../collaboration/qa/未解决区/QA-Refresh-Pending.md) 在已付档只改槽号，重读换新后写错位置，互斥条共存。未确认常规操作会产生异常档。[QA-Refresh-Quote](../../collaboration/qa/已复测/QA-Refresh-Quote.md) 在同号同件同位换完整报价或只交前缀时误报成功，未再收费。两项均已[交接](https://github.com/oZlUche/packsoudc/pull/1375#issuecomment-7725162261)。[逐组证据](evidence/2026-12-15-qa-refresh/pending.txt)中空串表示成功，结果数组依次为金、尘、累计号、待选已清、仍受保护。
 
 ## 正常档与资金核算
 
