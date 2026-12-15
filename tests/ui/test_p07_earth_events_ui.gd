@@ -73,9 +73,9 @@ static func _free(g: Node) -> void:
 
 
 static func _earth_rows(screen) -> Array:
-	if screen == null or screen.view() == null or screen.view().facts_box() == null:
+	if screen == null or screen.view() == null or screen.view().earth_box() == null:
 		return []
-	return screen.view().facts_box().find_children("EarthFact", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	return screen.view().earth_box().find_children("EarthFact", "Label", true, false).map(func(l: Label) -> String: return l.text)
 
 
 static func frame_real_battle(t: TestCase, root: Window) -> void:
