@@ -43,6 +43,14 @@ func open(_payload: Dictionary) -> void:
 		if _module != null and _module.is_sealed(inst.uid) and target != _safe:
 			return false     # 287：交出去的拿不回来（格子里挪位置可以）
 		return _is_open() and (target != _safe or MetaState.keeps(inst.def))
+	# QA-Entrust-Stack：交出去的那摞不和别的叠。叠上只留一边的编号：交出去的会跟着变回没交，或者没交的跟着锁上。
+	# 地上那条合堆路不过落点过滤，所以拦在「算不算搭档」这一步（拿起时也就不标）
+	var partner := _drag.fuse_partner
+	if partner.is_valid():
+		_drag.fuse_partner = func(held: ItemInstance, other: ItemInstance) -> bool:
+			if _module != null and (_module.is_sealed(held.uid) or _module.is_sealed(other.uid)):
+				return false
+			return bool(partner.call(held, other))
 	_safe.changed.connect(_refresh)
 	_refresh()
 
