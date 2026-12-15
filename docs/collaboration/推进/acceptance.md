@@ -2,6 +2,10 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## 2026-12-15 · P05-5 只读调查答复
+
+[#1375 的 609297f09](https://github.com/oZlUche/packsoudc/commit/609297f091c9d939ab439d9e643a8be71fc0a63e) 相对 23bf44b5d 只增加调查和开发页指针。核对 a358653f7 的生成、制作及刷新种子逻辑，未运行游戏。按[六项决定](P05-5-fill.md)保留出生记录，末尾追加，按类型隔离抽取，确认后一次写入。调查中的覆盖数字来自 Claude。未验收补槽，未解除 P05-4 限制。
+
 ## 2026-12-15 · P05-4 单槽刷新首轮核心验收
 
 [#1375](https://github.com/oZlUche/packsoudc/pull/1375) 的 a358653f7 通过正常报价、付费留旧、同位换新和卖炼[定向实测](../../reports/testing/2026-12-15-p05-refresh-core.md)。依[检验线 #1376](https://github.com/oZlUche/packsoudc/pull/1376)，QA-Refresh-Pending 暂缓异常恢复与换新放行，QA-Refresh-Quote 暂缓待选重交放行。只允许完整相同的请求复用已付结果。异常待选不得覆盖其他位，安全留旧不产生新交易。
