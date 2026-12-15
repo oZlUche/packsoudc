@@ -346,7 +346,7 @@ static func pending_why(meta: MetaState, db: ItemDatabase = null) -> String:
 		return UiText.t("refresh.pending_bad")
 	# 早期开发版（a358653f7）付款时不存完整报价：只有原件身上的整数凭据唯一、与待选操作号一致（上面已核），
 	# 且快照、选位、新旧条自洽（下面核）时认它；完整报价路径照旧逐项核对（裁决 2026-12-15 QA-Refresh-Legacy）
-	if not (_legacy_no_key(inst, meta.process_pending) or key_matches(inst, meta.process_pending)):
+	if not ((_legacy_no_key(inst, meta.process_pending) and _legacy_proven(meta, inst)) or key_matches(inst, meta.process_pending)):
 		return UiText.t("refresh.pending_bad")
 	if not pending_consistent(meta, inst, db):
 		return UiText.t("refresh.pending_bad")
@@ -395,6 +395,36 @@ static func key_matches(inst: ItemInstance, pend: Dictionary) -> bool:
 ## 早期无报价旧档：待选里根本没有 key，凭据是整数（字典凭据一定带 key，不走这条）
 static func _legacy_no_key(inst: ItemInstance, pend: Dictionary) -> bool:
 	return not pend.has("key") and inst != null and _is_int(inst.state.get(HOLD_KEY)) and not (inst.state.get(HOLD_KEY) is bool)
+
+
+## 早期无报价旧档的独立证据（裁决 2026-12-15 QA-Refresh-Legacy 复测退回）：整数凭据 = 待选操作号 = 存档加工总数且为正；
+## 不看凭据、不看待选编号，按定义 + 完整付费后快照（来源、锁位、词条）在仓库里筛，只能筛出一件，且就是待选那件（编号在仓库里也唯一）；
+## 已付记录本身成立（整数、不为负、不全为零）。不按现价重算
+static func _legacy_proven(meta: MetaState, inst: ItemInstance) -> bool:
+	var pend := meta.process_pending
+	if not _is_int(pend.get("op")) or int(pend["op"]) <= 0 or int(pend["op"]) != meta.process_ops or int(inst.state[HOLD_KEY]) != int(pend["op"]):
+		return false
+	var paid: Variant = pend.get("paid", null)
+	if not (paid is Dictionary) or not _is_int((paid as Dictionary).get("funds")) or not _is_int((paid as Dictionary).get("dust")):
+		return false
+	var pf := int(paid["funds"])
+	var pd := int(paid["dust"])
+	if pf < 0 or pd < 0 or pf + pd <= 0:
+		return false
+	var want := canon(pend.get("before", {}))
+	var hits := 0
+	var same_uid := 0
+	for raw in meta.warehouse.items():
+		var it := raw as ItemInstance
+		if it == null:
+			continue
+		if it.uid == inst.uid:
+			same_uid += 1
+		if it.def != null and it.def == inst.def and canon(ItemAffixes.of(it)) == want:
+			hits += 1
+			if it != inst:
+				return false
+	return hits == 1 and same_uid == 1 and _is_int(pend.get("uid")) and int(pend["uid"]) == inst.uid
 
 
 ## 报价前四段：{op, uid, def, slot}；不是完整报价返回空
