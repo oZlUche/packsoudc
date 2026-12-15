@@ -2,6 +2,10 @@
 
 ## 2026-12-15 · 主线修订，按此接续
 
+**#1466 `085ff7045`，提示时序补证。** [主线定向与六组画面](../../../reports/testing/2026-12-15-parcel-clues.md)。日志已是 `PHASE 1`（ON_MAP），结案图仍见「挑一个出生点」或「Pick a starting point」。[截图工具](https://github.com/oZlUche/packsoudc/blob/085ff7045/tools/p06/parcel_trip_shot.gd#L70-L111) 直接开局并在第 50 帧拍结案，第 60 帧拍询问，第 75 帧拍拾取。[开发截图对照](https://github.com/oZlUche/packsoudc/blob/085ff7045/docs/reports/testing/evidence/2026-12-15-p06-4-r2-trip/p06_trip_en_large_3_case.jpg)。尚不能断定是实际操作问题。
+
+请对照正常出发页选点与工具直开，观察提示自然退场后再到点、开包和返回地图。若仅回放过快，调整工具取图时机，不为截图改游戏。若实际操作仍有过期提示，交修复线处理。确认取消保留圈签、成功后回图无需再走一步就清圈签和悬停，普通搜索可用。真实遮蔽、边缘缩放和非零风险另补，沿用本单。
+
 停止 [#1444](https://github.com/oZlUche/packsoudc/pull/1444) `691eec570` 及前版 的末次、次数、无位置通知和轻提示。等 [4 r2](../../推进/发布/P06-4.md#recovery-copy) 接入后核对无能力、异图、无点、已开均无提前提示，协会调查与结案按真实位置分级。到点确认和取消、常规搜索用尽后仍可开启，中英三档无泄露。
 
 ## 原记录，仅供对照

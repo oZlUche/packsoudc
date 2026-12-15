@@ -12,7 +12,7 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 | 4 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | 跨章与最终合流全量 | 待补验 |
 | 5 | [QA-Earth-Discovery](QA-Earth-Discovery.md) | P07-1B 改信后失效战报、局外偏好过期事件 | 待补验 |
 | 6 | [QA-Loss-Ledger](QA-Loss-Ledger.md) | 结算暂缓提示与合流后未取原件、仓架溢出和滚动交互 | #1454 补核写入失败后继续操作 |
-| 7 | [QA-Recovery-Hints](QA-Recovery-Hints.md) | 默认静默和协会线索边界 | r2 接入后补验，旧末次提示停工 |
+| 7 | [QA-Recovery-Hints](QA-Recovery-Hints.md) | 默认静默和协会线索边界 | #1466 补核取图时序与返图消标 |
 | 8 | [QA-Bag-Access](QA-Bag-Access.md) | 2A 新包进入正数保底位及取得路线覆盖 | 正数位抽样通过，待补验 |
 | 9 | [QA-Earth-Hint-Shot](QA-Earth-Hint-Shot.md) | 双盾截图回放收尾越界 | 工具待修复 |
 | 10 | [QA-Departure-Funds](QA-Departure-Funds.md) | 英文大号出发按钮遮挡携款选项 | 待核对来源、点击和修复 |
