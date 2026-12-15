@@ -253,3 +253,59 @@ static func run_same_map(t: TestCase) -> void:
 	d3[P06MapParcels.LEGACY_KEY] = dup
 	var m3 := _load(d3, c)
 	t.eq([_whys(m3), _staffs(m3, c), m3.map_parcels.has(MAP)], [["legacy_seen"], 1, false], "同键已在包里：旧记录进历史，不再发")
+
+
+static func run_identity(t: TestCase) -> void:
+	t.begin("QA-Recovery-Switch r2 退回 · 从没放出过的旧行囊也要身份和结构对得上才解析、才迁：编号与键、外层与物品定义、位置、朝向、状态、来源局、次数；r2 包结构不对也不解析")
+	var c = NodeScreens._content()
+	var cases := []
+	var a := _untaken()
+	a["item"]["uid"] = 8
+	cases.append(["那件编号和键不符", a, "legacy_bad_key"])
+	var b := _untaken()
+	b["def"] = "knife"
+	cases.append(["外层定义和那件不符", b, "legacy_bad_def"])
+	var e := _untaken()
+	e["item"]["origin"] = []
+	cases.append(["位置是空数组", e, "legacy_bad_item_origin"])
+	var f := _untaken()
+	f["item"]["rot"] = "x"
+	cases.append(["朝向不是数", f, "legacy_bad_item_rot"])
+	var g := _untaken()
+	g["item"]["state"] = []
+	cases.append(["状态不是字典", g, "legacy_bad_item_state"])
+	var h := _untaken()
+	h["item"].erase("uid")
+	cases.append(["那件没有编号", h, "legacy_bad_item_uid"])
+	var i := _untaken()
+	i["item"]["uid"] = 0
+	cases.append(["那件编号是 0", i, "legacy_bad_item_uid"])
+	var j := _untaken()
+	j["run_id"] = ""
+	cases.append(["没有来源局", j, "legacy_bad_run_id"])
+	var k := _untaken()
+	k["chances"] = 0
+	k["remaining"] = 0
+	cases.append(["初始次数是 0", k, "legacy_bad_chances"])
+	var l := _first_format("active")
+	l["item"]["uid"] = 9
+	cases.append(["第一版、编号和键不符", l, "legacy_bad_key"])
+	for row in cases:
+		var tag := String(row[0])
+		var d := _blank(260)
+		d[P06MapParcels.LEGACY_KEY] = row[1]
+		var m := _load(d, c)
+		t.check(m.map_parcels.is_empty() and _staffs(m, c) == 0 and m.funds == 260, "%s：不迁、没有杖、资金不动" % tag)
+		t.eq(_whys(m), [row[2]], "%s：历史原因" % tag)
+		t.eq(JSON.stringify(m.parcel_history[0]["raw"], "", true) if not m.parcel_history.is_empty() else "", JSON.stringify(JSON.parse_string(JSON.stringify(row[1])), "", true), "%s：原始记录逐字留着" % tag)
+		_stable(t, m, c, tag)
+	# r2 包里那件结构不对：不解析，进历史
+	var bad := JSON.parse_string(MIGRATED_JSON) as Dictionary
+	bad["items"][0]["item"]["seq"] = 0
+	bad["items"][0]["item"]["state"] = {}
+	bad["items"][0]["item"]["origin"] = []
+	var d2 := _blank(260)
+	d2[P06MapParcels.PATH_KEY] = {MAP: bad}
+	var m2 := _load(d2, c)
+	t.eq([m2.map_parcels.size(), _whys(m2)], [0, ["bad_item"]], "r2 包那件位置是空数组：不解析、不能开，进历史")
+	_stable(t, m2, c, "r2 包结构不对")

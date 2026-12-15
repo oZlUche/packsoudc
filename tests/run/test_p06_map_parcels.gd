@@ -330,6 +330,7 @@ static func run_save(t: TestCase) -> void:
 	var m0 := MetaState.from_dict(JSON.parse_string(JSON.stringify(blank)), c.items)
 	t.check(m0 != null and m0.map_parcels.is_empty() and m0.parcel_holds.is_empty() and m0.parcel_history.is_empty(), "旧档没键：没有包")
 	var item := ItemInstance.create(def).to_dict()
+	item["uid"] = 3     # 完整键 = 来源局 + 编号（QA-Recovery-Switch r2：身份对得上才迁）
 	var legacy := {"key": "run-a-1#000003", "def": String(def.id), "item": item, "run_id": "run-a-1", "chapter": "free_mode",
 		"node": 4, "danger": 2, "difficulty": 0, "lost_at": 77, "chances": 2, "status": "waiting"}
 	var cases := [["waiting", "", ""], ["active", "", ""], ["active", "run-b", "legacy_active"], ["recovered", "", "legacy_recovered"], ["expired", "", "legacy_expired"]]

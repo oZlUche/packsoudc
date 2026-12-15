@@ -305,9 +305,60 @@ static func why_bad(p: Variant, map_id: String, items: ItemDatabase) -> String:
 	for e in d["items"]:
 		if not (e is Dictionary) or String((e as Dictionary).get("key", "")) == "" or not ((e as Dictionary).get("item", null) is Dictionary):
 			return "entry"
+		if item_shape_why((e as Dictionary)["item"]) != "":
+			return "item"     # 结构不对的不解析（[method ItemInstance.from_dict] 会越界）
 		var id := StringName(String(((e as Dictionary)["item"] as Dictionary).get("def", "")))
 		if id == &"" or (items != null and items.get_def(id) == null):
 			return "def"
+	return ""
+
+
+## 一件实物字典的结构（解析前核对）：定义 id 是非空字符串，位置是两个数，朝向、置入序号、编号是整数，状态是字典。空串 = 能解析
+static func item_shape_why(item: Variant) -> String:
+	if not (item is Dictionary):
+		return "not_dict"
+	var d := item as Dictionary
+	var def_v: Variant = d.get("def", null)
+	if not (def_v is String or def_v is StringName) or String(def_v).strip_edges() == "":
+		return "def"
+	var o: Variant = d.get("origin", [0, 0])
+	if not (o is Array) or (o as Array).size() != 2 or not _whole((o as Array)[0]) or not _whole((o as Array)[1]):
+		return "origin"
+	for f in ["rot", "seq", "uid"]:
+		if d.has(f) and not _whole(d[f]):
+			return f
+	if d.has("state") and not (d["state"] is Dictionary):
+		return "state"
+	return ""
+
+
+## 整数（JSON 读回的 3.0 也算）
+static func _whole(v: Variant) -> bool:
+	return v is int or (v is float and float(v) == floorf(float(v)) and absf(float(v)) < 1e15)
+
+
+## 第一轮旧行囊的身份与结构（解析前核对；空串 = 对得上）：
+## 来源局非空、完整键 = 来源局 + 那件的正整数编号、外层定义 = 里面那件的定义、原图非空、初始次数是至少 1 的整数、那件结构能解析
+static func legacy_why(raw: Dictionary) -> String:
+	var run_id: Variant = raw.get("run_id", null)
+	if not (run_id is String) or String(run_id).strip_edges() == "" or String(run_id).contains("#"):
+		return "run_id"
+	if not (raw.get("chapter", null) is String) or String(raw["chapter"]).strip_edges() == "":
+		return "chapter"
+	var item: Variant = raw.get("item", null)
+	var shape := item_shape_why(item)
+	if shape != "":
+		return "item_" + shape
+	var uid: Variant = (item as Dictionary).get("uid", null)
+	if not _whole(uid) or int(uid) <= 0:
+		return "item_uid"
+	if String(raw.get("key", "")) != key_of(String(run_id), int(uid)):
+		return "key"     # 完整键 = 来源局 + 编号，两样都得对上
+	if String(raw.get("def", "")) != String((item as Dictionary)["def"]):
+		return "def"
+	var total: Variant = raw.get("chances", null)
+	if not _whole(total) or int(total) < 1:
+		return "chances"
 	return ""
 
 
@@ -380,7 +431,7 @@ static func legacy_unchecked(p: Dictionary) -> bool:
 	return false
 
 
-## 第一轮的遗失行囊：合法、可证从未放到过地图上（[method legacy_never_placed]）、没处理过且原图没有更晚的包，迁成那张图的包，旧次数作废；
+## 第一轮的遗失行囊：身份与结构对得上（[method legacy_why]）、合法、可证从未放到过地图上（[method legacy_never_placed]）、没处理过且原图没有更晚的包，迁成那张图的包，旧次数作废；
 ## 那一件按新包同样清理（[method clean_item]），原始记录另记一条 `legacy_migrated` 进历史核账（不能开）。
 ## 其余（放出过、进行中、已取回、到期、读不懂、已处理过）原样进历史区：保留核账，不能开、不补发、不扣回、不挡新包
 static func migrate_legacy(m: MetaState, raw: Dictionary, items: ItemDatabase) -> String:
@@ -389,8 +440,11 @@ static func migrate_legacy(m: MetaState, raw: Dictionary, items: ItemDatabase) -
 	var item: Variant = raw.get("item", null)
 	var key := String(raw.get("key", "%s#legacy" % String(raw.get("run_id", ""))))
 	var why := ""
+	var shape := legacy_why(raw)
 	if not (status == "waiting" or status == "active"):
 		why = "legacy_" + (status if status != "" else "unknown")
+	elif shape != "":
+		why = "legacy_bad_" + shape     # 身份或结构对不上：不解析、不迁
 	elif status == "active" and String(raw.get("active_run", "")) != "":
 		why = "legacy_active"     # 某一局正在追索或结算残留：那一局的原件优先，这份不迁
 	elif not legacy_never_placed(raw):
