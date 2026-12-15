@@ -139,6 +139,9 @@ var insight_earned: int = 0
 var insight_spent: int = 0
 ## 319：结算过的局（[member RunState.run_id]，旧的在前，最多 [constant SETTLED_MAX] 条）—— 同一局再结算一次什么也不发
 var settled_runs: Array[String] = []
+## P07-1F：账号记得的大地「分担防护」：`{discovered: bool, prefer: bool}`（不加入 = prefer 假）。
+## 旧档没有这个键 = 未发现、未加入；只看不写。战败、撤离都留着，不发物品货币属性（[P07EarthMemory]）
+var earth_share: Dictionary = {}
 ## 测试报告 12-02 P1：最近一次出发成功的局（[member RunState.run_id]）。出发时先写局内档、再写这个，
 ## 出发时写的局内档（[member RunState.departed]）run_id 对不上就是出发没写完：那一局作废，局外照旧（扣款、拿走的道具都没落盘）
 var departed_run: String = ""
@@ -1037,6 +1040,7 @@ func to_dict() -> Dictionary:
 		"npc_done": npc_done.duplicate(),
 		"insight": insight, "insight_earned": insight_earned, "insight_spent": insight_spent,     # 319
 		"settled_runs": settled_runs.duplicate(),
+		"earth_share": earth_share.duplicate(),     # P07-1F
 		"departed_run": departed_run,
 		"migration_log": migration_log.duplicate(true),
 		"tracked_tech": String(tracked_tech),     # 319 D
@@ -1198,6 +1202,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.departed_run = String(d.get("departed_run", ""))
 	for id in d.get("settled_runs", []):     # 319
 		m.settled_runs.append(String(id))
+	m.earth_share = earth_share_of(d.get("earth_share", null))     # P07-1F：缺字段 / 坏值 = 未发现、未加入
 	for row in d.get("migration_log", []):
 		if row is Dictionary:
 			m.migration_log.append(MapGraph.normalize(row))
@@ -1266,3 +1271,13 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 				m.lore.meet((inst as ItemInstance).def.id)
 	return m
 #endregion
+
+
+## P07-1F：账号「分担防护」记录取干净：只认两个布尔；没发现就不能加入。坏值、缺字段一律当未发现
+static func earth_share_of(raw: Variant) -> Dictionary:
+	if not (raw is Dictionary):
+		return {}
+	var d: Dictionary = raw
+	if typeof(d.get("discovered")) != TYPE_BOOL or not bool(d["discovered"]):
+		return {}
+	return {"discovered": true, "prefer": typeof(d.get("prefer")) == TYPE_BOOL and bool(d["prefer"])}

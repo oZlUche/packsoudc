@@ -18,7 +18,8 @@ func _init(p_flow: GameFlow, p_window: String) -> void:
 	window = p_window
 	name = "EarthTrial"
 	alignment = BoxContainer.ALIGNMENT_CENTER
-	var title := UiTheme.make_label(UiText.t("share.title"), 16, UiTheme.INK)
+	var again := flow != null and flow.earth_trial_again()     # P07-1F：发现过、开了偏好 = 「选用」
+	var title := UiTheme.make_label(UiText.t("share.again_title" if again else "share.title"), 16, UiTheme.INK)
 	title.name = "TrialTitle"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(title)
@@ -27,11 +28,11 @@ func _init(p_flow: GameFlow, p_window: String) -> void:
 		add_child(_line(UiText.t("share.none")))
 	for r in rows:
 		add_child(_line(line_of(r)))
-	add_child(_line(UiText.t("share.note"), UiTheme.INK_SOFT))
+	add_child(_line(UiText.t("share.again_note" if again else "share.note"), UiTheme.INK_SOFT))
 	var keys := UiTheme.hbox(16)
 	keys.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(keys)
-	var yes := UiTheme.flat_key(UiText.t("share.accept"), UiTheme.PAPER, LevelPickPanel.KEY_LINE, LevelPickPanel.KEY_HOVER, UiTheme.INK, KEY_SIZE, 15)
+	var yes := UiTheme.flat_key(UiText.t("share.again_accept" if again else "share.accept"), UiTheme.PAPER, LevelPickPanel.KEY_LINE, LevelPickPanel.KEY_HOVER, UiTheme.INK, KEY_SIZE, 15)
 	yes.name = "TrialAccept"
 	yes.pressed.connect(answer.bind(true))
 	keys.add_child(yes)

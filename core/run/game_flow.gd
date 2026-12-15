@@ -90,6 +90,8 @@ var run: RunState = null
 var result: RunResult = null
 ## 最近一次进 meta 的账（absorb 的返回：带回几件、值、钱、新点亮几条）
 var last_absorbed: Dictionary = {}
+## P07-1F：这一局结算时把「分担防护」新记进了账号
+var last_earth_found: bool = false
 ## 统一教程 B：这一局结算时发的教程固定奖励（[method TutorialRewards.claim] 的返回；没发 = 空），结算屏摆一张小纸
 var last_tutorial_reward: Dictionary = {}
 ## 336：这一局并进局外的委托（[method Commissions.merge_run] 的返回 + `rows`：这一局记下的每条），结算屏的「委托」段读它
@@ -1736,7 +1738,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		Pantheon.note_worship(meta, state.selected_faith)
 	JimiePath.plant(state)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核
 	if settings != null and settings.earth_trial and not tutorial_chapters().has(chapter):
-		P07EarthTrial.start(state, settings.save_slot)     # P07-1E：候选开关开着才有「分担防护」试用（出发时定，旧局没有）
+		P07EarthTrial.start(state, settings.save_slot, meta)     # P07-1E / 1F（带账号发现与偏好）：候选开关开着才有「分担防护」试用（出发时定，旧局没有）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
@@ -2058,6 +2060,31 @@ func earth_trial_answer(w: String, accept: bool) -> String:
 	return why
 
 
+## P07-1F：这一次给的是「选用」（发现过、开了偏好），不是第一次的试用
+func earth_trial_again() -> bool:
+	return P07EarthMemory.preferred(run)
+
+
+## P07-1F：万神院大地页给不给「分担防护」的加入开关（候选开关开着、账号已发现）
+func earth_memory_open() -> bool:
+	return settings != null and settings.earth_trial and P07EarthMemory.discovered(meta)
+
+
+## P07-1F：开 / 关「下趟奉大地时可选用」。写不成就退回原值，返回成没成（不追改在途远征）
+func earth_memory_prefer(value: bool) -> bool:
+	if not earth_memory_open():
+		return false
+	var old := meta.earth_share.duplicate()
+	if P07EarthMemory.set_prefer(meta, settings.save_slot, value) != P07EarthDiscovery.REASON_PREFER_SET:
+		return false
+	if old == meta.earth_share:
+		return true
+	if save_meta():
+		return true
+	meta.earth_share = old
+	return false
+
+
 ## P07-1E：当前摆法下试用会怎样（选牌框下那一块的内容）
 func earth_trial_rows() -> Array:
 	return P07EarthTrial.preview_rows(run)
@@ -2153,6 +2180,7 @@ func _settle_run() -> void:
 		_settled = true
 		last_tutorial_reward = {}
 		last_commissions = {}
+		last_earth_found = false
 		last_arrived = []
 		last_visited = &""
 		# 2026-10-22（作者定）：行囊给的「战败保住几成钱」由 absorb 在战败分支里兑现
@@ -2163,6 +2191,7 @@ func _settle_run() -> void:
 				RunSave.remove(save_path)
 			return
 		_record_core_clear()     # 无战利品或中途写盘失败时，与结算同一次提交
+		last_earth_found = P07EarthMemory.commit(meta, run)     # P07-1F：本局确实发现了「分担防护」就记进账号（和结算同一次落盘，战败也留）
 		_merge_commissions()     # 336：委托进度和这一局同一次结算
 		if formal_run():
 			if result.is_extracted():

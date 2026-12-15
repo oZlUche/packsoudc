@@ -17,15 +17,18 @@ const PILLAR := &"pillar"
 
 
 #region 状态
-## 出发时（候选开关开着）建这一局的 1B 状态并交 `run_start`
-static func start(run: RunState, slot: int) -> void:
+## 出发时（候选开关开着）建这一局的 1B 状态并交 `run_start`。
+## P07-1F：[param meta] 给了就带上账号的发现与偏好、最近已结算的局（[P07EarthMemory]），偏好此刻拍进本局快照
+static func start(run: RunState, slot: int, meta: MetaState = null) -> void:
 	if run == null:
 		return
-	var s := {"save_key": save_key(slot), "faith": String(run.active_faith_id()), "discovered": false, "prefer": false,
-		"offerable": false, "run_key": "", "past_runs": [], "trial_run": "", "offer_window": "", "skipped_window": "", "seen": []}
+	var s := {"save_key": save_key(slot), "faith": String(run.active_faith_id()), "discovered": P07EarthMemory.discovered(meta),
+		"prefer": P07EarthMemory.prefer(meta), "offerable": false, "run_key": "", "past_runs": P07EarthMemory.past_runs(meta, run.run_id),
+		"trial_run": "", "offer_window": "", "skipped_window": "", "seen": []}
 	var r := P07EarthDiscovery.advance(s, {"save_key": s["save_key"], "run_key": run.run_id, "event_key": "run|" + run.run_id,
 		"source": "run", "kind": "run_start"})
 	run.earth_trial = r["next"] if r["next"] != null else {}
+	run.earth_pref = P07EarthMemory.snapshot(meta) if not run.earth_trial.is_empty() else {}
 
 
 static func save_key(slot: int) -> String:
@@ -49,14 +52,17 @@ static func step(run: RunState, kind: String, source: String, event_key: String,
 static func active(run: RunState) -> bool:
 	if run == null or run.earth_trial.is_empty():
 		return false
+	if run.active_faith_id() != TempLayers.EARTH or String(run.earth_trial.get("run_key", "")) != run.run_id:
+		return false
 	var t := String(run.earth_trial.get("trial_run", ""))
-	return t != "" and t == run.run_id and run.active_faith_id() == TempLayers.EARTH
+	return (t != "" and t == run.run_id) or P07EarthMemory.joined(run)     # P07-1F：发现过、开了偏好、这一趟选用了
 
 
 ## 改信（[signal RunState.faith_changed]）：交 1B，奉的不是大地了就停用、旧确认失效
 static func on_faith(run: RunState) -> void:
 	if run == null or run.earth_trial.is_empty() or String(run.earth_trial.get("run_key", "")) != run.run_id:
 		return
+	P07EarthMemory.on_faith(run)     # P07-1F
 	var faith := String(run.active_faith_id())
 	if faith == String(run.earth_trial.get("faith", "")):
 		return
@@ -134,8 +140,10 @@ static func offer(run: RunState) -> String:
 	if run == null or run.earth_trial.is_empty():
 		return ""
 	var w := window_of(LevelModule.of(run))
-	if w == "":
+	if w == "" or String(run.earth_trial.get("run_key", "")) != run.run_id:
 		return ""
+	if P07EarthMemory.preferred(run):
+		return P07EarthMemory.offer(run, w)     # P07-1F：发现过且开了偏好，直接给「选用」，不再走自然入口
 	if String(run.earth_trial.get("offer_window", "")) != w:
 		step(run, "pick_window", "pick", "window|" + w, {"window_key": w})
 	return w if String(run.earth_trial.get("offer_window", "")) == w else ""
@@ -143,6 +151,8 @@ static func offer(run: RunState) -> String:
 
 ## 跳过 / 接受（[param w] = 附试用那一刻的窗口键）。返回 1B 的原因
 static func answer(run: RunState, w: String, accept: bool) -> String:
+	if P07EarthMemory.preferred(run):
+		return P07EarthMemory.answer(run, w, accept)     # P07-1F
 	var kind := "accept" if accept else "skip"
 	return String(step(run, kind, "player", "%s|%s" % [kind, w], {"window_key": w})["reason"])
 

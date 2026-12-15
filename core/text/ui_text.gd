@@ -2072,13 +2072,18 @@ const TEXT := {
 	"fact.armor": {"zh": "【护甲】实际吸收 %d 点伤害", "en": "Armor absorbed %d damage"},
 	"fact.earth": {"zh": "【大地守护】%s自得【格挡】+%d，分给%s【格挡】+%d", "en": "[Earth's Guard] %s kept +%d Block and gave %s +%d Block"},     # P07-1D
 	"fact.earth_at": {"zh": "%s（%d,%d）", "en": "%s (%d,%d)"},
-	"fact.earth_found": {"zh": "【分担防护】第一次让另一面盾多得了【格挡】", "en": "[Share the Guard] gave the other shield extra Block for the first time"},     # P07-1E
+	"fact.earth_found": {"zh": "已发现【分担防护】：另一面盾多得了【格挡】", "en": "Discovered [Share the Guard]: the other shield got extra Block"},     # P07-1E / 1F
 	"share.title": {"zh": "可以试用【分担防护】", "en": "You can try [Share the Guard]"},
 	"share.line": {"zh": "%s【格挡】+%d → +%d，%s【格挡】+%d → +%d", "en": "%s Block +%d → +%d, %s Block +%d → +%d"},
 	"share.none": {"zh": "现在的摆法下没有盾能分出防护。", "en": "No shield can share its guard in this layout."},
 	"share.note": {"zh": "接受后本趟有效；跳过不影响这次选牌。", "en": "Lasts for this run once accepted. Skipping doesn't affect this pick."},
 	"share.accept": {"zh": "试用", "en": "Try it"},
 	"share.skip": {"zh": "跳过", "en": "Skip"},
+	"share.again_title": {"zh": "选用【分担防护】", "en": "Use [Share the Guard]"},     # P07-1F
+	"share.again_note": {"zh": "选用后本趟有效；跳过不影响这次选牌。", "en": "Lasts for this run once chosen. Skipping doesn't affect this pick."},
+	"share.again_accept": {"zh": "选用", "en": "Use it"},
+	"share.known": {"zh": "已发现【分担防护】", "en": "Discovered [Share the Guard]"},
+	"share.join": {"zh": "奉大地时在选牌处给出", "en": "Offer it at card picks on earth runs"},
 	"fact.tip": {"zh": "点一下，在战记里看这几下", "en": "Click to see these moments in the battle log"},
 	"fx.call_item": {"zh": "出手后调用左边紧挨着的道具一次（它忽略自己的冷却，消耗照付）", "en": "after acting, calls the item directly to its left once (it ignores its own cooldown but still pays its costs)"},
 	"fx.fire_enchant": {"zh": "出手时附带火焰伤害：武器伤害的 %d%%，至少 %.0f 点", "en": "each hit adds Fire damage: %d%% of the weapon's damage, at least %.0f"},
