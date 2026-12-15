@@ -2,13 +2,20 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="p06-parallel"></a>
+## 2026-12-15 · 用户确认 P06-1 提前开工，P05 并行收尾
+
+撤销此前要求 P06-1 等 P05 全阶段验收交付的限制。按[执行单](P06-parallel.md)，Claude 交出 P07-0 可玩候选后直接做 P06-1～4。[P06-0 补验](../qa/已复测/QA-P06-Preview.md)仅覆盖只读原型。普通托付、实物归属和封存已在 main 可用，可先开发真实交接和失败去向。
+
+依据为 main `4ad09312e` 及 [P05-6 候选](https://github.com/oZlUche/packsoudc/pull/1388) `6117448fd`。对照 P04 `266dcad74`，该候选的 SafeModule 未变，GameFlow、MetaState 和 ItemInstance 有增量。加工属性、认证和制造交易在对应接口稳定后联调，P05 交付后核对最终差异。此次只调整开发顺序，未运行游戏，未放行 P05 或 P06，未授权合并开发 PR。
+
 ## 2026-12-15 · P05-6 正常路线通过开发交接，P05-7 汇总与 P07-0 并行
 
 [#1388](https://github.com/oZlUche/packsoudc/pull/1388) 代码 `6117448fd`。[主线实测](../../reports/testing/2026-12-15-p05-transfer-core.md)两套件 224 项断言通过，另核对中文中号和英文大号确认及结果实帧。同档正常转移、取消、同位锁、存读及重交支持进入 [P05-7](P05-7.md)。尚未放行阶段或合并开发 PR。
 
 [QA-Transfer-Session](https://github.com/oZlUche/packsoudc/pull/1388#issuecomment-7730787621) 限跨档确认，[QA-Transfer-Owner](https://github.com/oZlUche/packsoudc/pull/1388#issuecomment-7730680763) 限归属冲突档，[QA-Transfer-Data](https://github.com/oZlUche/packsoudc/pull/1388#issuecomment-7730717831) 限异常词条档，[QA-Transfer-Confirm](../qa/未解决区/QA-Transfer-Confirm.md) 限同名装备的最终确认。上述范围待检验线结论。[余项及候选回归](../qa/未解决区/QA-Process-Coverage.md)由检验线接续。真人与实机待统一验证。
 
-已核对 main 在 P04 交付后 core、data、ui、tests 与 `266dcad74` 无差异。[依赖图](../../plans/2026-12-13-dependencies.md)允许从 P04 独立开展 [P07-0](P07-0-earth.md)。本次只下发试摆与牌池基线，P06-1 仍待 P05 正式交付。
+已核对 main 在 P04 交付后 core、data、ui、tests 与 `266dcad74` 无差异。[依赖图](../../plans/2026-12-13-dependencies.md)允许从 P04 独立开展 [P07-0](P07-0-earth.md)。本次只下发试摆与牌池基线。P06-1 原等待条件已由[当天后续裁决](#p06-parallel)取消。
 
 ## 2026-12-15 · P05-4 早期刷新存档裁决与 P05-6 放行范围
 
