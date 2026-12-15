@@ -160,21 +160,29 @@ static func started_of(run_id: String) -> int:
 
 ## 包里的一件：原件复制，清局内临时层（基石、临时赐福、本金、不参战、生长阶、带进标记），永久属性照旧（耐久、词条、附魔、品质、加工、侵蚀、锁定）
 static func entry_of(run_id: String, inst: ItemInstance) -> Dictionary:
+	return {"key": key_of(run_id, inst.uid), "item": clean_item(inst)}
+
+
+## 一件进包前的清理（[method entry_of] 和旧行囊迁移共用）：清局内临时层，永久属性照旧；不占编号、不留位置和置入序号
+static func clean_item(inst: ItemInstance) -> Dictionary:
 	var copy := ItemInstance.new()
 	copy.def = inst.def
 	copy.state = inst.state.duplicate(true)
 	GrowthProfile.on_leave(copy)
 	copy.set_benched(false)
-	copy.state.erase(ItemInstance.STONE_KEY)
-	copy.state.erase(TempLayers.MARK_KEY)
-	copy.state.erase(ItemInstance.RUN_IN_KEY)
-	copy.state.erase(ItemInstance.BASIS_KEY)
+	for k in RUN_ONLY_KEYS:
+		copy.state.erase(k)
 	var d := copy.to_dict()
 	d["uid"] = ItemInstance.NONE     # 不占局外或局内的编号；开包时由接收方编号
 	d["origin"] = [0, 0]
 	d["rot"] = 0
 	d["seq"] = 0
-	return {"key": key_of(run_id, inst.uid), "item": d}
+	return d
+
+
+## 进包时一定清掉的局内键。包里的一件还带着这些、或置入序号不是 0，说明没经过 [method clean_item]：
+## 只可能是修复前的候选版原样搬进来的第一轮旧行囊（[method legacy_unchecked]）
+const RUN_ONLY_KEYS: Array[String] = [ItemInstance.STONE_KEY, TempLayers.MARK_KEY, ItemInstance.RUN_IN_KEY, ItemInstance.BASIS_KEY]
 #endregion
 
 
@@ -264,7 +272,11 @@ static func from_save(m: MetaState, d: Dictionary, items: ItemDatabase) -> void:
 		for k in raw:
 			var p: Variant = raw[k]
 			var why := why_bad(p, String(k), items)
-			if why == "":
+			if why == "" and legacy_unchecked(p as Dictionary):
+				why = LEGACY_UNCHECKED
+			if why == LEGACY_UNCHECKED:
+				m.parcel_history.append({"why": why, "raw": p})     # 修复前原样迁进来的旧行囊：证不了没取，隔离留证
+			elif why == "":
 				m.map_parcels[String(k)] = normalize(p as Dictionary, items)
 			else:
 				m.parcel_history.append({"why": "bad_" + why, "raw": p})     # 读不懂的不丢、不发：进历史，不能开
@@ -320,29 +332,107 @@ static func _ints(d: Dictionary) -> Dictionary:
 	return d
 
 
-## 第一轮的遗失行囊：合法、可证从未取走（waiting，或第一轮 P06-3 的 active 且没被哪一局领走）且原图没有更晚的包，迁成那张图的包，旧次数作废。
-## 其余（已取回、到期、已被某一局领走、读不懂）原样进历史区：保留核账，不能开、不补发、不挡新包
+## 旧行囊迁移进历史区的原因（不能开、不补发、不扣回已得收益、不挡新包；原始记录留着核账）
+## 扣过趟次、进行中、字段对不上：放出过或说不清，证不了原件没被取走（QA-Recovery-Switch r2）
+const LEGACY_UNPROVEN := "legacy_unproven"
+## 修复前的候选版已经把这类旧行囊原样迁成了包：原来的趟次记录没留下，同样证不了，读档时隔离
+const LEGACY_UNCHECKED := "legacy_unchecked"
+## 第一轮追索的窗口字段：有任何一个就说明 P06-4 碰过这份记录
+const LEGACY_WINDOW := ["remaining", "active_run", "charged_runs"]
+
+
+## 第一轮的旧行囊能不能证明从没放到过地图上（原件从没进过任何一局，就不可能被取走、卖掉）：
+## - 没有任何追索窗口字段（P06-3 第一版，那时还没有追索），状态 waiting 或 active；
+## - 或 waiting、一趟都没扣过、没有进行中的一趟、剩余次数等于初始次数（放置和扣次同一次存档提交）。
+## 只看状态或剩余次数不够：旧版取走卖掉后会误退回 waiting（余次少一、已扣一趟）
+static func legacy_never_placed(raw: Dictionary) -> bool:
+	var status := String(raw.get("status", ""))
+	var touched := false
+	for f in LEGACY_WINDOW:
+		touched = touched or raw.has(f)
+	if not touched:
+		return status == "waiting" or status == "active"
+	if status != "waiting" or String(raw.get("active_run", "")) != "":
+		return false
+	var charged: Variant = raw.get("charged_runs", null)
+	var left: Variant = raw.get("remaining", null)
+	var total: Variant = raw.get("chances", null)
+	if not (charged is Array) or not (charged as Array).is_empty():
+		return false
+	if not (left is int or left is float) or not (total is int or total is float):
+		return false
+	return float(left) == float(total) and float(total) >= 1.0 and float(left) == floorf(float(left))
+
+
+## 包里的实物有没经过 [method clean_item] 的（还带局内键、置入序号不是 0）：修复前候选版原样迁进来的旧行囊
+static func legacy_unchecked(p: Dictionary) -> bool:
+	for e in p.get("items", []):
+		if not (e is Dictionary) or not ((e as Dictionary).get("item", null) is Dictionary):
+			continue
+		var d: Dictionary = (e as Dictionary)["item"]
+		if int(d.get("seq", 0)) != 0:
+			return true
+		var st: Variant = d.get("state", {})
+		if st is Dictionary:
+			for k in RUN_ONLY_KEYS:
+				if (st as Dictionary).has(k):
+					return true
+	return false
+
+
+## 第一轮的遗失行囊：合法、可证从未放到过地图上（[method legacy_never_placed]）、没处理过且原图没有更晚的包，迁成那张图的包，旧次数作废；
+## 那一件按新包同样清理（[method clean_item]），原始记录另记一条 `legacy_migrated` 进历史核账（不能开）。
+## 其余（放出过、进行中、已取回、到期、读不懂、已处理过）原样进历史区：保留核账，不能开、不补发、不扣回、不挡新包
 static func migrate_legacy(m: MetaState, raw: Dictionary, items: ItemDatabase) -> String:
 	var status := String(raw.get("status", ""))
 	var map_id := String(raw.get("chapter", ""))
 	var item: Variant = raw.get("item", null)
+	var key := String(raw.get("key", "%s#legacy" % String(raw.get("run_id", ""))))
 	var why := ""
-	if not (status == "waiting" or (status == "active" and String(raw.get("active_run", "")) == "")):
+	if not (status == "waiting" or status == "active"):
 		why = "legacy_" + (status if status != "" else "unknown")
+	elif status == "active" and String(raw.get("active_run", "")) != "":
+		why = "legacy_active"     # 某一局正在追索或结算残留：那一局的原件优先，这份不迁
+	elif not legacy_never_placed(raw):
+		why = LEGACY_UNPROVEN
 	elif map_id == "" or not (item is Dictionary) or String((item as Dictionary).get("def", "")) == "":
 		why = "legacy_bad"
 	elif items != null and items.get_def(StringName(String((item as Dictionary).get("def", "")))) == null:
 		why = "legacy_def"
+	elif _legacy_seen(m, key):
+		why = "legacy_seen"     # 这件已经在某个包或历史里：不再发
 	elif m.map_parcels.has(map_id):
 		why = "legacy_superseded"     # 原图已经有更新的包
 	if why != "":
 		m.parcel_history.append({"why": why, "raw": raw.duplicate(true)})
 		return why
-	var d := (item as Dictionary).duplicate(true)
-	d["uid"] = ItemInstance.NONE
-	var row := {"key": String(raw.get("key", "%s#legacy" % String(raw.get("run_id", "")))), "item": d}
+	var d: Dictionary
+	var inst := ItemInstance.from_dict(item as Dictionary, items) if items != null else null
+	if inst != null:
+		d = clean_item(inst)
+	else:
+		d = (item as Dictionary).duplicate(true)
+		if d.get("state", null) is Dictionary:
+			for k in RUN_ONLY_KEYS:
+				(d["state"] as Dictionary).erase(k)
+		d["uid"] = ItemInstance.NONE
+		d["seq"] = 0
 	var run_id := String(raw.get("run_id", ""))
-	m.map_parcels[map_id] = normalize({"map": map_id, "event": run_id if run_id != "" else "legacy", "started": started_of(run_id),
-		"at": int(raw.get("lost_at", 0)), "items": [row]}, items)
+	var event := run_id if run_id != "" else "legacy"
+	m.map_parcels[map_id] = normalize({"map": map_id, "event": event, "started": started_of(run_id),
+		"at": int(raw.get("lost_at", 0)), "items": [{"key": key, "item": d}]}, items)
+	m.parcel_history.append({"why": "legacy_migrated", "map": map_id, "event": event, "raw": raw.duplicate(true)})
 	return ""
+
+
+## 这件旧行囊（键）是不是已经在某个包、或历史区的旧记录里
+static func _legacy_seen(m: MetaState, key: String) -> bool:
+	for map_id in m.map_parcels:
+		for e in (m.map_parcels[map_id] as Dictionary).get("items", []):
+			if e is Dictionary and String((e as Dictionary).get("key", "")) == key:
+				return true
+	for h in m.parcel_history:
+		if h is Dictionary and (h as Dictionary).get("raw", null) is Dictionary and String(((h as Dictionary)["raw"] as Dictionary).get("key", "")) == key:
+			return true
+	return false
 #endregion

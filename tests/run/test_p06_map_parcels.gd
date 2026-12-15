@@ -343,7 +343,7 @@ static func run_save(t: TestCase) -> void:
 		var m := MetaState.from_dict(JSON.parse_string(JSON.stringify(d)), c.items)
 		if row[2] == "":
 			var p := P06MapParcels.of(m, &"free_mode")
-			t.check(P06MapParcels.count_of(p) == 1 and not p.has("chances") and m.parcel_history.is_empty(), "%s：迁到原图一包、旧次数作废" % row[0])
+			t.check(P06MapParcels.count_of(p) == 1 and not p.has("chances") and m.parcel_history.size() == 1 and String(m.parcel_history[0]["why"]) == "legacy_migrated", "%s：迁到原图一包、旧次数作废，原始记录留一条核账" % row[0])
 		else:
 			t.check(m.map_parcels.is_empty() and m.parcel_history.size() == 1 and String(m.parcel_history[0]["why"]) == row[2], "%s：进历史（%s），不复活" % [row[0], row[2]])
 		var out := m.to_dict()
