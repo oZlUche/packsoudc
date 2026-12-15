@@ -29,6 +29,8 @@ const FLETCH := "fletch"
 const REFRESH := "refresh"
 ## P05-5：再下面一颗【补一条】—— 格子区列仓库里能做普通加工的装备（零条的也列），砧的位置换成 [FillBox]
 const FILL := "fill"
+## P05-6：再下面一颗【词条转移】—— 格子区列仓库里带词条、能做普通加工的装备（选要保留的那件），砧的位置换成 [TransferBox]
+const TRANSFER := "transfer"
 
 var flow: GameFlow = null
 var font: Font = null
@@ -52,6 +54,8 @@ var _arrow_uids: Dictionary = {}
 var _refresh: RefreshBox = null
 ## P05-5：补一条页签砧位上的那块纸
 var _fill: FillBox = null
+## P05-6：词条转移页签砧位上的那块纸
+var _transfer: TransferBox = null
 var _scroll: RecipeScroll = null
 ## 大类 → 左列那颗键
 var _group_keys: Dictionary = {}
@@ -104,6 +108,9 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	var lk := CatKey.make(UiText.t("smithy.group_" + FILL), show_group.bind(FILL))     # P05-5
 	_keys.add_child(lk)
 	_group_keys[FILL] = lk
+	var tk := CatKey.make(UiText.t("smithy.group_" + TRANSFER), show_group.bind(TRANSFER))     # P05-6
+	_keys.add_child(tk)
+	_group_keys[TRANSFER] = tk
 	_shelf = RecipeCell.shelf()     # 格子区：素框 + 浅内垫（227 规矩）
 	_stage.add_child(_shelf)
 	_pane = ScrollContainer.new()
@@ -150,6 +157,9 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	_fill = FillBox.make(flow, font)     # P05-5
 	_fill.said.connect(func(text: String): NoticeLayer.post(self, text))
 	_stage.add_child(_fill)
+	_transfer = TransferBox.make(flow, font)     # P05-6
+	_transfer.said.connect(func(text: String): NoticeLayer.post(self, text))
+	_stage.add_child(_transfer)
 	npc = NpcBadge.make(NpcDef.BLACKSMITH, flow.meta, flow.items)     # 282
 	npc.on_given = _say_given
 	_stage.add_child(npc)
@@ -219,13 +229,15 @@ func rebuild() -> void:
 	var fletching := _group == FLETCH
 	var refreshing := _group == REFRESH
 	var filling := _group == FILL
+	var transferring := _group == TRANSFER
 	var arrows := Fletching.bundles(flow.meta)
 	var affixed := refresh_items()
 	var fillable := fill_items()
+	var keepable := transfer_items()
 	UiTheme.clear_children(_grid)
 	_cells.clear()
 	_arrow_uids.clear()
-	var shown := fillable.size() if filling else (affixed.size() if refreshing else (arrows.size() if fletching else mine.size()))
+	var shown := keepable.size() if transferring else fillable.size() if filling else (affixed.size() if refreshing else (arrows.size() if fletching else mine.size()))
 	var slots := maxi(COLS * ROWS, ceili(shown / float(COLS)) * COLS)
 	@warning_ignore("integer_division")
 	var rows := slots / COLS
@@ -233,7 +245,9 @@ func rebuild() -> void:
 	var open_recipe_def: SmithRecipeDef = null
 	for i in slots:
 		var cell_: RecipeCell = null
-		if i < shown and filling:
+		if i < shown and transferring:
+			cell_ = _transfer_cell(keepable[i], i)
+		elif i < shown and filling:
 			cell_ = _fill_cell(fillable[i], i)
 		elif i < shown and refreshing:
 			cell_ = _refresh_cell(affixed[i], i)
@@ -263,12 +277,12 @@ func rebuild() -> void:
 	for g in _group_keys:
 		var key := _group_keys[g] as Button
 		key.set_pressed_no_signal(g == _group)
-		key.disabled = not any.has(g) and g != _group and g != FLETCH and g != REFRESH and g != FILL     # 453：补箭键一直能点（没箭可补就压灰）；P05-4 刷新同
+		key.disabled = not any.has(g) and g != _group and g != FLETCH and g != REFRESH and g != FILL and g != TRANSFER     # 453：补箭键一直能点（没箭可补就压灰）；P05-4 刷新同
 		if key is CatKey:
-			(key as CatKey).dim = fillable.is_empty() if g == FILL else affixed.is_empty() if g == REFRESH else (arrows.is_empty() if g == FLETCH else not ready_.has(g))
+			(key as CatKey).dim = keepable.is_empty() if g == TRANSFER else fillable.is_empty() if g == FILL else affixed.is_empty() if g == REFRESH else (arrows.is_empty() if g == FLETCH else not ready_.has(g))
 		key.queue_redraw()
 	_empty.visible = shown == 0
-	_empty_label.text = UiText.t("fill.list_empty" if filling else "refresh.list_empty" if refreshing else ("fletch.empty" if fletching else "smithy.group_empty"))
+	_empty_label.text = UiText.t("transfer.list_empty" if transferring else "fill.list_empty" if filling else "refresh.list_empty" if refreshing else ("fletch.empty" if fletching else "smithy.group_empty"))
 	_fletch_bar.visible = fletching and not arrows.is_empty()
 	if _fletch_bar.visible:
 		var total := Fletching.total_cost(flow.meta, flow.market())
@@ -281,13 +295,16 @@ func rebuild() -> void:
 		_dust.clear()
 	_dust_have.visible = flow.alchemy_open()
 	_dust_have_label.text = str(flow.meta.dust)
-	_scroll.visible = open_recipe_def != null and not refreshing and not filling
+	_scroll.visible = open_recipe_def != null and not refreshing and not filling and not transferring
 	_refresh.visible = refreshing
 	if refreshing:
 		_refresh.rebuild()
 	_fill.visible = filling
 	if filling:
 		_fill.rebuild()
+	_transfer.visible = transferring
+	if transferring:
+		_transfer.rebuild()
 	if open_recipe_def != null and _mode != "" and StandardCraft.listed(open_recipe_def, flow.items):
 		_show_standard(open_recipe_def)
 	elif open_recipe_def != null:
@@ -338,6 +355,8 @@ func _place() -> void:
 	_refresh.size = Vector2(sr.end.x - rx, sr.size.y)
 	_fill.position = _refresh.position     # P05-5：同一块砧位
 	_fill.size = _refresh.size
+	_transfer.position = _refresh.position     # P05-6：同一块砧位
+	_transfer.size = _refresh.size
 	_scroll.fit(k)
 	_scroll.position = sr.position
 	_scroll.size = sr.size
@@ -420,6 +439,36 @@ func _fill_cell(inst: ItemInstance, i: int) -> RecipeCell:
 
 func fill_box() -> FillBox:
 	return _fill
+
+
+## P05-6：仓库里带词条、能做普通加工的装备（按 uid），词条转移页签的格子区列这些（选要保留的那件）
+func transfer_items() -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	for it in fill_items():
+		if not (ItemAffixes.of(it).get("rolls", []) as Array).is_empty():
+			out.append(it)
+	return out
+
+
+## P05-6：一件一格：能当保留件的亮着，不能的压灰、悬浮窗写原因；点它在砧位上选位
+func _transfer_cell(inst: ItemInstance, i: int) -> RecipeCell:
+	var key := StringName("transfer_%d" % i)
+	var name_ := Names.of_item(inst)
+	var c := RecipeCell.make(key, inst.def, name_, _cell_px, _cell_k)
+	var why := AffixTransfer.item_why(flow.meta, inst)
+	c.lit = why == ""
+	c.tooltip_text = name_ + ("\n" + why if why != "" else "")
+	c.selected = _transfer.uid == inst.uid
+	var u := inst.uid
+	c.clicked.connect(func(_c: RecipeCell):
+		_transfer.pick_item(u)
+		rebuild())
+	_cells[key] = c
+	return c
+
+
+func transfer_box() -> TransferBox:
+	return _transfer
 
 
 ## 453：一捆没满的箭一格：画箭的图，名字带前缀（半捆木箭），悬浮窗写剩几支、补满要几枚
