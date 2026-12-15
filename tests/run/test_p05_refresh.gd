@@ -501,11 +501,12 @@ static func _hold_case(t: TestCase, c: TestSupport.Content, bad: Dictionary, k: 
 
 
 ## 兼容 4e677a130 付费的旧待选（凭据是整数操作号）：完整报价对得上、全仓库只有这一件挂整数凭据 → 读档后照常能换新（写到这件）；
-## 两件都挂整数凭据（分不清）或待选没有完整报价 → 只许留旧。都不从待选编号补挂凭据
+## 早期 a358653f7 旧档（待选没有完整报价）：原件整数凭据唯一、快照与记录自洽 → 也保留换新（裁决 2026-12-15）；
+## 两件都挂整数凭据（分不清）、无报价且待选改指同快照的 B、无报价且两件都挂 → 只许留旧。都不从待选编号补挂凭据
 static func run_pending_legacy_hold(t: TestCase) -> void:
-	t.begin("P05-4 · 旧档兼容：整数凭据唯一 + 完整报价一致 → 保留换新；整数凭据不唯一 / 没有完整报价 → 只许留旧")
+	t.begin("P05-4 · 旧档兼容：整数凭据唯一（有无完整报价）→ 保留换新；整数凭据不唯一 / 无报价改指别件 → 只许留旧")
 	var c := _content()
-	for k in ["唯一整数凭据", "两件都挂整数凭据", "待选没有完整报价"]:
+	for k in ["唯一整数凭据", "两件都挂整数凭据", "待选没有完整报价", "无报价且改指 B", "无报价且两件都挂"]:
 		var sa := _staff(c.items, ["flat", "pct", "edge"])
 		var sb := _staff(c.items, ["flat", "pct", "edge"])
 		var f := _flow(c, [sb, sa])
@@ -515,25 +516,28 @@ static func run_pending_legacy_hold(t: TestCase) -> void:
 		var new_id := String((f.meta.process_pending["new"] as Dictionary)["id"])
 		var rolls_a := AffixRefresh.canon(ItemAffixes.of(sa)["rolls"])
 		sa.state[AffixRefresh.HOLD_KEY] = 1     # 4e677a130 的写法
-		if k == "两件都挂整数凭据":
+		if k == "两件都挂整数凭据" or k == "无报价且两件都挂":
 			sb.state[AffixRefresh.HOLD_KEY] = 1
-		if k == "待选没有完整报价":
+		if k.begins_with("待选没有") or k.begins_with("无报价"):
 			f.meta.process_pending.erase("key")
+		if k == "无报价且改指 B":
+			f.meta.process_pending["uid"] = b
 		t.check(f.save_meta(), "%s：存档" % k)
 		var g := S.flow(c, SLOT, 0.0, null, true)
 		var ia := g.meta.warehouse.get_item(a)
 		var ib := g.meta.warehouse.get_item(b)
-		t.eq(ib.state.has(AffixRefresh.HOLD_KEY), k == "两件都挂整数凭据", "%s：读档不给 B 补挂凭据" % k)
+		t.eq(ib.state.has(AffixRefresh.HOLD_KEY), k.ends_with("两件都挂整数凭据") or k == "无报价且两件都挂", "%s：读档不给 B 补挂凭据" % k)
 		t.eq(g.sell_item(a), -1, "%s：付费的 A 卖不掉" % k)
-		if k == "唯一整数凭据":
+		if k == "唯一整数凭据" or k == "待选没有完整报价":
 			t.eq(AffixRefresh.pending_why(g.meta, c.items), "", "%s：对得上" % k)
 			t.eq(g.choose_refresh(1, true), "", "%s：保留已付的换新权" % k)
 			t.eq(String(((ItemAffixes.of(ia)["rolls"] as Array)[2] as Dictionary)["id"]), new_id, "%s：新条写到 A" % k)
 			t.eq([AffixRefresh.held(ia), AffixRefresh.held(ib), g.meta.funds, g.meta.dust], [false, false, 920, 960], "%s：结清、不重扣" % k)
 			S.cleanup(SLOT)
 			continue
-		t.eq(AffixRefresh.pending_why(g.meta, c.items), UiText.t("refresh.pending_bad"), "%s：判冲突" % k)
-		t.eq(g.choose_refresh(1, true), UiText.t("refresh.pending_bad"), "%s：换新拒绝" % k)
+		var why := UiText.t("refresh.pending_lost" if k == "无报价且改指 B" else "refresh.pending_bad")     # 改指的 B 没刷过：快照就对不上
+		t.eq(AffixRefresh.pending_why(g.meta, c.items), why, "%s：判冲突" % k)
+		t.eq(g.choose_refresh(1, true), why, "%s：换新拒绝" % k)
 		t.eq(g.choose_refresh(1, false), "", "%s：留旧收尾" % k)
 		t.eq([AffixRefresh.canon(ItemAffixes.of(ia)["rolls"]), AffixRefresh.held(ia), AffixRefresh.held(ib), g.meta.funds, g.meta.dust, g.meta.process_pending],
 			[rolls_a, false, false, 920, 960, {}], "%s：词条不变、保护摘掉、不退不扣" % k)

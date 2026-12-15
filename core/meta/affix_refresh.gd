@@ -339,7 +339,11 @@ static func pending_why(meta: MetaState, db: ItemDatabase = null) -> String:
 		return UiText.t("refresh.pending_lost")
 	if canon(ItemAffixes.of(inst)) != canon(meta.process_pending.get("before", {})):
 		return UiText.t("refresh.pending_lost")
-	if not key_matches(inst, meta.process_pending) or not hold_matches(inst, meta.process_pending, meta):
+	if not hold_matches(inst, meta.process_pending, meta):
+		return UiText.t("refresh.pending_bad")
+	# 早期开发版（a358653f7）付款时不存完整报价：只有原件身上的整数凭据唯一、与待选操作号一致（上面已核），
+	# 且快照、选位、新旧条自洽（下面核）时认它；完整报价路径照旧逐项核对（裁决 2026-12-15 QA-Refresh-Legacy）
+	if not (_legacy_no_key(inst, meta.process_pending) or key_matches(inst, meta.process_pending)):
 		return UiText.t("refresh.pending_bad")
 	if not pending_consistent(meta, inst, db):
 		return UiText.t("refresh.pending_bad")
@@ -383,6 +387,11 @@ static func key_matches(inst: ItemInstance, pend: Dictionary) -> bool:
 		and _is_int(pend.get("uid")) and int(f["uid"]) == int(pend["uid"]) and int(f["uid"]) == inst.uid \
 		and String(f["def"]) == String(pend.get("def", "")) and String(f["def"]) == String(inst.def.id) \
 		and _is_int(pend.get("slot")) and int(f["slot"]) == int(pend["slot"])
+
+
+## 早期无报价旧档：待选里根本没有 key，凭据是整数（字典凭据一定带 key，不走这条）
+static func _legacy_no_key(inst: ItemInstance, pend: Dictionary) -> bool:
+	return not pend.has("key") and inst != null and _is_int(inst.state.get(HOLD_KEY)) and not (inst.state.get(HOLD_KEY) is bool)
 
 
 ## 报价前四段：{op, uid, def, slot}；不是完整报价返回空
