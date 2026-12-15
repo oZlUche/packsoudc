@@ -1,14 +1,33 @@
 extends SceneTree
 
 const Art := preload("res://tools/field_kit/art.gd")
-const SHEETS := {
+const PREVIOUS := {
 	"roasts_painterly": ["roast_meat_0","roast_meat_1","roast_meat_2","roast_meat_3","roast_meat_4"],
 	"roasts": ["","","","","","salted_meat"],
 	"snacks": ["candied_fruit","dried_fruit","ration","mead","strong_spirits","vegetable_soup"],
 	"meals": ["field_rations","fruit_wine","smoked_fish","meat_stew","sealed_wine_jar","ale"],
 }
+const SHEETS := {
+	"cuts": PREVIOUS["roasts_painterly"],
+	"camp": ["ration","dried_fruit","candied_fruit","salted_meat","vegetable_soup","ale","mead","strong_spirits"],
+	"larder": ["field_rations","fruit_wine","smoked_fish","meat_stew","sealed_wine_jar"],
+}
 const SCALE := {"roast_meat_0":0.72,"roast_meat_1":0.77,"roast_meat_2":0.79,
 	"roast_meat_4":0.86,"dried_fruit":0.71,"ration":0.74,"salted_meat":0.78,"sealed_wine_jar":0.90}
+
+static func cut(sheet: Image, key: String, i: int) -> Image:
+	var cols := 4 if key == "camp" else 3
+	var width := 1536/cols
+	var region := Rect2i(i%cols*width,i/cols*512,width,512)
+	if key == "meals" and i in [3,4]:
+		region = Rect2i(0,512,531,512) if i == 3 else Rect2i(531,512,493,512)
+	var tile := sheet.get_region(region)
+	var bounds := Art.opaque_bounds(tile)
+	if not bounds.has_area():
+		return null
+	var raw := tile.get_region(bounds)
+	raw.fix_alpha_edges()
+	return raw
 
 func _init() -> void:
 	for key in SHEETS:
@@ -20,21 +39,14 @@ func _init() -> void:
 		sheet.convert(Image.FORMAT_RGBA8)
 		for i in SHEETS[key].size():
 			var id: String = SHEETS[key][i]
-			if id.is_empty() or ("--roasts-only" in OS.get_cmdline_user_args() and key != "roasts_painterly"):
+			if id.is_empty() or ("--roasts-only" in OS.get_cmdline_user_args() and key != "cuts"):
 				continue
 			var def := load("res://data/items/"+id+".tres") as ItemDef
-			var region := Rect2i(i%3*512,i/3*512,512,512)
-			# The plate extends slightly across the nominal tile boundary.
-			if key == "meals" and i in [3,4]:
-				region = Rect2i(0,512,531,512) if i == 3 else Rect2i(531,512,493,512)
-			var tile := sheet.get_region(region)
-			var bounds := Art.opaque_bounds(tile)
-			print(id," ",bounds)
-			if not bounds.has_area() or def == null or def.id != StringName(id):
+			var raw := cut(sheet,key,i)
+			if raw == null or def == null or def.id != StringName(id):
 				quit(1)
 				return
-			var raw := tile.get_region(bounds)
-			raw.fix_alpha_edges()
+			print(id," ",raw.get_size())
 			for px in [60,160]:
 				var size_px: Vector2i = def.shape.size_rotated(0)*px
 				var img := _fit(raw,size_px,px,SCALE.get(id,0.83))
