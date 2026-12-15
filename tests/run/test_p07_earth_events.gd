@@ -90,7 +90,9 @@ static func run_replay(t: TestCase) -> void:
 	_fight(run)
 	t.eq(run.earth_events.size(), 2, "同一点再打一场（种子相同、场次不同）：另一条")
 	var back := RunState.from_dict(JSON.parse_string(JSON.stringify(run.to_dict())), run.chapter, run.items, run.enemies, run.sets)
-	t.eq(back.earth_events if back != null else null, run.earth_events, "存读往返")
+	t.check(back != null, "读回来")
+	if back != null:
+		t.eq(back.earth_events, run.earth_events, "存读往返")
 	var bad := {"earth|x": {"key": "earth|y"}, "other": {}}
 	t.eq(P07EarthEvents.load_ledger(bad), {}, "键对不上、字段缺的丢掉")
 	run.earth_events.clear()

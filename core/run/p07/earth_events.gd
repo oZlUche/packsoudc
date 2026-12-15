@@ -68,12 +68,12 @@ static func receive(run: RunState, slot: int, last_battle: Dictionary, won: bool
 	var battle := battle_of(run, last_battle)
 	if battle == "":
 		return out
-	for tr in transfers(spec):
-		var key := key_of(slot, run.run_id, battle, int(tr["from"]), int(tr["to"]))
+	for pair in transfers(spec):
+		var key := key_of(slot, run.run_id, battle, int(pair["from"]), int(pair["to"]))
 		if run.earth_events.has(key):
 			out.append(run.earth_events[key])
 			continue
-		var ev := (tr as Dictionary).duplicate(true)
+		var ev := (pair as Dictionary).duplicate(true)
 		ev["key"] = key
 		ev["slot"] = slot
 		ev["run_id"] = run.run_id

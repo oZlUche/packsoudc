@@ -33,19 +33,19 @@ static func _play(t: TestCase, root: Window, trial_on: bool, lang: String = "zh"
 	Formal.open_temple(flow, TempLayers.EARTH)
 	var run := Formal.depart(g, int(Loop.EARTH_ROUTE["seed"]), &"", -1, TempLayers.EARTH)
 	if run == null:
-		g.free()
+		_free(g)
 		return {"game": null}
 	var a := Loop._search_shield(t, flow, run, Loop.EARTH_ROUTE)
 	if a == null:
-		g.free()
+		_free(g)
 		return {"game": null}
 	Loop.leave_room(t, run, a.uid, true)
 	if not TempLayers.held(a):
-		g.free()
+		_free(g)
 		return {"game": null}
 	var b := _pillar_pair(run, a)
 	if b == null:
-		g.free()
+		_free(g)
 		return {"game": null}
 	# 当前点旁边没有普通战斗点：直接打地图上第一处有敌人的普通战斗（搜索遭遇、猎手也走这条真实战斗路，结果照样交给 GameFlow）
 	var node: MapNode = null
@@ -54,7 +54,7 @@ static func _play(t: TestCase, root: Window, trial_on: bool, lang: String = "zh"
 		if node == null and n.type == &"battle" and EnemyKit.has_enemy(n.content):
 			node = n
 	if node == null:
-		g.free()
+		_free(g)
 		return {"game": null}
 	run.events.fight_content(node, &"battle", node.content)
 	flow._flush()
@@ -62,6 +62,14 @@ static func _play(t: TestCase, root: Window, trial_on: bool, lang: String = "zh"
 	if screen != null and screen.screen == GameFlow.Screen.BATTLE and screen.view() != null:
 		screen.view().skip_to_end()
 	return {"game": g, "flow": flow, "run": run, "a": a, "b": b, "screen": screen}
+
+
+## 战前 / 战斗两块铜面板记着「见过的最大尺寸」（[GameScreen] 的静态 `_duel_min`，同一窗口大小一直撑着）。
+## 这里的 7×7 草稿比正式 7×6 背包高，收游戏时清掉，免得后面套件的铜面板被撑高；输了没演完的心也清掉
+static func _free(g: Node) -> void:
+	g.free()
+	GameScreen._duel_min = Vector2.ZERO
+	HeartBreak.owed = 0
 
 
 static func _earth_rows(screen) -> Array:
@@ -92,7 +100,7 @@ static func frame_real_battle(t: TestCase, root: Window) -> void:
 		t.eq(run.earth_events.size(), 1, "%s：这次远征记一条" % lang)
 		var ev: Dictionary = run.earth_events.values()[0] if not run.earth_events.is_empty() else {}
 		t.eq([ev.get("from"), ev.get("to"), ev.get("from_gain"), ev.get("to_gain")], [a.uid, b.uid, 1, 1], "%s：来源甲、目标乙、各 +1" % lang)
-		(s["game"] as Node).free()
+		_free(s["game"])
 		Support.cleanup(PREFIX)
 	UiText.lang = keep
 
@@ -104,7 +112,7 @@ static func frame_switch_off(t: TestCase, root: Window) -> void:
 	if on["game"] != null:
 		var r: RunState = on["run"]
 		got_on = {"won": r.tally.duplicate(), "rng": r.rng.to_dict(), "seed": r.events.last_battle.get("rng_seed", -1)}
-		(on["game"] as Node).free()
+		_free(on["game"])
 	Support.cleanup(PREFIX)
 	var off := _play(t, root, false)
 	if off["game"] == null or got_on.is_empty():
@@ -115,5 +123,5 @@ static func frame_switch_off(t: TestCase, root: Window) -> void:
 	t.eq(_earth_rows(off["screen"]), [], "关着：反馈里没有这一行")
 	t.eq(run.earth_events, {}, "关着：不记")
 	t.eq({"won": run.tally.duplicate(), "rng": run.rng.to_dict(), "seed": run.events.last_battle.get("rng_seed", -1)}, got_on, "战果、战斗种子、随机数流一样")
-	(off["game"] as Node).free()
+	_free(off["game"])
 	Support.cleanup(PREFIX)
