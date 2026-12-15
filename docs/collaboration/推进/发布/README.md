@@ -10,8 +10,8 @@
 | 一线 | [P06-2 牺牲匣与旧包](P06-2.md) | [#1403 已交件](https://github.com/oZlUche/packsoudc/pull/1403) | `collab/p06-2-protection` |
 | 一线 | [P06-3 遗失行囊](P06-3.md) | [#1407 已交件](https://github.com/oZlUche/packsoudc/pull/1407)，代码 `e123155b5` | `collab/p06-3-loss` |
 | 一线 | [P06-4 同章追索](P06-4.md) | [#1413 基础交件](https://github.com/oZlUche/packsoudc/pull/1413)，待正式 4B 和协会提示 | `collab/p06-4-recovery` |
-| 一线 | [P06-3B 战败明细](P06-3B.md) | [#1420 开发中](https://github.com/oZlUche/packsoudc/pull/1420)，`72f65e6a7` 正常明细已核，待简报 | `collab/p06-3b-loss-ledger-r1` |
-| 一线 | [P06-5 基础重建](P06-5.md) | [#1418 占用扫描已交](https://github.com/oZlUche/packsoudc/pull/1418)，可接 5A，真实交易另需稳定的 P05 制造服务 | `collab/p06-5-rebuild` |
+| 一线 | [P06-3B 战败明细](P06-3B.md) | [#1420 已交件](https://github.com/oZlUche/packsoudc/pull/1420)，`72f65e6a7` 正常明细已核 | `collab/p06-3b-loss-ledger-r1` |
+| 一线 | [P06-5 基础重建](P06-5.md) | [#1418 资格说明已核](https://github.com/oZlUche/packsoudc/pull/1418)，`e0fc7c49b` 已接 5A，真实交易另需稳定的 P05 制造服务 | `collab/p06-5-rebuild` |
 | 一线 | [P06-2A 获取与空匣预告](P06-2A.md) | 已有 2 的可玩版，可独立接 | `collab/p06-2a-bag-access-r1` |
 | 一线 | [P07-1D 实战传递记录](P07-1D.md) | 已有 P04 和 P07-0，可独立接 | `collab/p07-1d-earth-events-r1` |
 | 一线 | [P07-1E 局内试用](P07-1E.md) | 1D、1A、1B 有可测代码与交接 | `collab/p07-1e-earth-trial-r1` |
@@ -22,7 +22,7 @@
 | 二线 | [P06-5A 基础版重建资格](P06-5A.md) | [#1414 已交件](https://github.com/oZlUche/packsoudc/pull/1414)，代码 `57c011f45` | `collab/p06-5a-eligibility-r1` |
 | 二线 | [P07-1A 双盾分担](P07-1A.md) | [#1416 已交件](https://github.com/oZlUche/packsoudc/pull/1416)，代码 `e579724fd` | `collab/p07-1a-earth-share-r1` |
 | 二线 | [P07-1B 自然领悟](P07-1B.md) | [#1423 已交件](https://github.com/oZlUche/packsoudc/pull/1423)，代码 `16f0c2e7d` 已定向核对 | `collab/p07-1b-earth-discovery-r1` |
-| 二线 | [P07-1C 可玩演示](P07-1C.md) | [#1427 已认领](https://github.com/oZlUche/packsoudc/pull/1427)，复用 P07-0 | `collab/p07-1c-earth-demo-r1` |
+| 二线 | [P07-1C 可玩演示](P07-1C.md) | [#1427 演示核心已核](https://github.com/oZlUche/packsoudc/pull/1427)，`a7ba4500b`，交简报后接 1G | `collab/p07-1c-earth-demo-r1` |
 | 二线 | [P07-1G 双盾渐进提示](P07-1G.md) | 1C 交可操作演示后接，沿用其窗口 | `collab/p07-1g-earth-hints-r1` |
 | 二线 | [P07-1H 大地禁用预览](P07-1H.md) | 1G 后接，独立于 1B、1C 和 1G，可提前切入 | `collab/p07-1h-earth-pool-preview-r1` |
 | 一线交候选，检验线验证 | [P06-6 综合提测](P06-6.md) | P05 验收交付、5 真实交易可用，整合 2A | `collab/p06-6-candidate` |
@@ -30,8 +30,8 @@
 <a id="claude-1"></a>
 ## 一线接单顺序
 
-1. [#1420](https://github.com/oZlUche/packsoudc/pull/1420) 已接战败明细。到交接点后回原分支，按个人记录跳过已交内容。[#1418](https://github.com/oZlUche/packsoudc/pull/1418) 已交占用快照，接 5A 并交资格说明。资格交接后回 [#1413](https://github.com/oZlUche/packsoudc/pull/1413) 接 4B 复测版及地图提示，再同步到 5。按代码 SHA 交件，不用模拟结果宣称接通。
-2. 5 交件后接 **3B → 2A → 1D → 1E → 1F**。若主链可做部分已完成，仍缺上游接口、交接或 P05 交付，提前接这条队列里首个条件满足的未做项。3B、2A 和 1D 互不依赖。3B 和 2A 各交 6 整合，不当作 4～5 的父版。P07 单独起链。
+1. [#1420](https://github.com/oZlUche/packsoudc/pull/1420) 已交战败明细。[#1418](https://github.com/oZlUche/packsoudc/pull/1418) 已接 5A，交资格说明简报后回 [#1413](https://github.com/oZlUche/packsoudc/pull/1413) 接 4B 复测版及地图提示，再同步到 5。按代码 SHA 交件，不用模拟结果宣称接通。
+2. 5 交件后接 **2A → 1D → 1E → 1F**。若主链可做部分已完成，仍缺上游接口、交接或 P05 交付，提前接这条队列里首个条件满足的未做项。3B、2A 和 1D 互不依赖。3B 和 2A 各交 6 整合，不当作 4～5 的父版。P07 单独起链。
 3. 切换前把已做部分、可重放 SHA、缺口和恢复条件写进当前记录并在 PR 标明暂停。一次只写一张。下个交接点优先恢复已具备条件的 P06 原卡原分支，完成 2A 后按 [6](P06-6.md) 条件交候选，随后接回未完队列。已做过的跳过，不重复认领，不把等待 QA 视为开发任务。
 4. 领取 1D 时先核对 1A、1B 进度。若 1E 仍缺交件或可开工余量仅剩一项，在当期 PR 提前报缺口给主 Codex 续排。所有卡按下方约定写本人记录，候选勿合并。
 

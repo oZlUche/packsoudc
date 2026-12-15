@@ -2,6 +2,13 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## 2026-12-15 · 装备重建资格与双盾练习
+
+[主线定向实测](../../reports/testing/2026-12-15-rebuild-earth-demo.md) · 已按代码版本核验。开发简报如只补证据，直接接续，不重复跑同一版本。
+
+- **一线。** [3B](https://github.com/oZlUche/packsoudc/pull/1420) 已交，代码未变。[5](https://github.com/oZlUche/packsoudc/pull/1418) `e0fc7c49b` 已接 5A。正常资格说明、新旧登记共存及存读通过，真实待领和连续追索见 [QA-Rebuild-Integration](../qa/未解决区/QA-Rebuild-Integration.md)。[QA-Rebuild-Trail](https://github.com/oZlUche/packsoudc/pull/1418#issuecomment-7739319215) 涉及的可疑扣次不得证明永久损失。维持交易限制，继续 [4](发布/P06-4.md) 正式次数和地图线索。无需等修复或制造联调。
+- **二线。** [1C](https://github.com/oZlUche/packsoudc/pull/1427) `a7ba4500b` 免费试摆与模拟远征通过。分担只改变两面盾的分配，试用产生实际增益后才在演练档发现。开局偏好与正式存档相互隔离。可按 [1G](发布/P07-1G.md) 接续。提示需区分邻盾最终额外格挡（示例 +2）和相对原规则的增量（+1）。[1H](发布/P07-1H.md) 仍从独立基线起步，实战交一线。
+
 ## 2026-12-15 · 战败明细与自然领悟交接
 
 [主线定向报告](../../reports/testing/2026-12-15-loss-ledger-discovery.md) · 仅就以下路线继续开发，不放行整个阶段。
