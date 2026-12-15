@@ -52,3 +52,22 @@
 - 5A 判定、真实交易（扣料扣费、新身份、旧索引失效、领取与恢复）、铁匠铺入口与资格展示：等上面两个接口。
 - `loss_state` 的 `unconfirmed` / `permanent` 现在不会出现：P06-4 的记录只有 waiting / active / recovered / expired。
 - 借用（`loan`）占用：试摆借用的东西不进局外，也没有带持久键，现在不扫。
+
+## 第二步：接入 5A，资格说明（代码 `e0fc7c49b`）
+
+- **5A 引入**：按代码 SHA `57c011f45` 只取 `core/meta/p06_rebuild_eligibility.gd`、`tests/meta/test_p06_rebuild_eligibility.gd` 和两个 UID，未改。`P06Rebuild.evaluate` 现在调真模块；`module_missing` 只在模块文件不在时出现。
+- **遗失登记簿**（`MetaState.lost_book`）：新的一份遗失行囊进来时，终态（取回 / 到期）的旧一份先挪进登记簿（`archive_lost_pack`，同键不重复），下一次遗失不再冲掉已确认的损失。还在等追索的不挪。没有登记簿不写键，旧档逐字节不变；存读往返一致；读不懂的条目原样留着。
+- **依据不全按未确认**（`P06Rebuild.loss_state`）：
+  - waiting / active / recovered：记录完整就照报；recovered 在 5A 里算占用，取回过的旧键不能重建。
+  - expired：还要机会用光（remaining 0）、没有进行中的一趟、扣过的趟数等于初始机会数，才报 expired；否则 `unconfirmed`（5A 判 not_final）。
+  - 旧试验档没有窗口字段、读不懂、状态不认识：`unconfirmed`。
+  - 「登记」另看原件字段（key / def / item / run_id / chapter / lost_at / chances / status），缺了就是 unregistered。
+  - 重建标记 `rebuilt` 是 true 或读不懂都按用过算（already_rebuilt）。交易阶段写这个标记。
+- **资格说明**：`P06Rebuild.report(meta, items, allowed, run)` 对登记簿里每份和当前一份各给一行 `{key, def_id, eligible, reason, text, snapshot}`，只读、可重放；`explain` 出中英一句话，有占用时括号里列出在哪（本局里 / 仓库 / 待领 / 已托付 / 牺牲匣里 / 追索点 / 借出 / 别处还有一件）。文案键 `rebuild.why.*`、`rebuild.where.*`。和面板解耦，铁匠铺入口随制造服务联调。
+- **QA 存疑键**：QA-Recovery-Identity（取回后又卖掉，旧代码按「没取」记成到期）的修复在修复线 #1428（`6feea4699`），没并到本分支；在它合入前，本分支上这类记录仍可能被写成 expired。这里只能保证字段不全的不放行。
+
+| 自测 | 命令 | 结果 |
+|---|---|---|
+| P06 全部 + 5A + 字体 + 不进随机来源计数 | `-- /test_p06_ /test_fonts_168 /test_fusion_reform_c` | 11 个套件 1004 项通过（含 5A 原测试 138 项；本卡新增 run_trust / run_book / run_explain） |
+| 静态警告 | `bash tools/warnings.sh` | 3 条，都是旧的 bake.gd，本卡 0 条 |
+| 全量 | `GODOT=/usr/local/bin/godot bash tools/test.sh --full` | `e0fc7c49b`：通过 60864 项断言，446 个套件；SCRIPT ERROR 0、非预期 ERROR 0；EXIT=1 只因 3 条旧 bake.gd 警告（#1364），本卡 0 条 |
