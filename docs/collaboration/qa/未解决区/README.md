@@ -17,7 +17,7 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 | 8 | [QA-Earth-Hint-Shot](QA-Earth-Hint-Shot.md) | 双盾截图回放收尾越界 | 工具待修复 |
 | 9 | [QA-Departure-Funds](QA-Departure-Funds.md) | 英文大号出发按钮遮挡携款选项 | 待核对来源、点击和修复 |
 | 10 | [QA-Earth-Preview](QA-Earth-Preview.md) | 1H、1I、1K 选中态、有声、已有档与窗口切换 | 待检查与补验 |
-| 11 | [QA-Earth-Facts](QA-Earth-Facts.md) | 英文中大号反馈框遮住播放和时间轴 | 版式已定，待修复 |
+| 11 | [QA-Earth-Facts](QA-Earth-Facts.md) | 战后反馈遮挡，1E 合流时补核右侧首次发现 | #1499 已交，待复测 |
 | 12 | [QA-Earth-Convert](QA-Earth-Convert.md) | 1J 甄选、短池、商店锁定与发掘后续 | 待补验 |
 
 [中断复测](../../../reports/testing/2026-12-15-qa-parcel-identity.md) · [QA-Recovery-Switch](QA-Recovery-Switch.md) 跨版专项暂缓，保留记录，暂不领单。
