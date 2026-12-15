@@ -66,31 +66,38 @@ var boards := [GridInventory.new(GRID,1,true),GridInventory.new(GRID,1,true)]
 var cloth: Texture2D
 var effects := {}
 var clock := 0.0
+var rhythm := preload("res://tools/field_kit/mythic_clock.gd").new()
 var paused := false
 var capturing := false
 var small := false
 var failed := false
+var compare_motion := false
 var previous_ruby: Image
 var previous_motion: Shader
 var previous_vessel: Texture2D
 
-# Optional baseline exported from 591ec0b27. Both bags then contain all 53 items.
+# --before compares with 591ec0b27. --before-motion compares the five effects with d802d2d03.
 func _baseline(dir: String) -> bool:
 	var art := dir.path_join("assets/items")
-	previous_ruby = Image.load_from_file(art.path_join("@2x/blood_ruby.png"))
-	var vessel := Image.load_from_file(art.path_join("bronze_ritual_vessel.png"))
+	previous_ruby = Image.load_from_file(art.path_join("blood_ruby.png" if compare_motion else "@2x/blood_ruby.png"))
 	var source := FileAccess.get_file_as_string(dir.path_join("tools/field_kit/mythic.gdshader"))
-	if previous_ruby == null or vessel == null or source.is_empty():
+	if previous_ruby == null or source.is_empty():
 		return false
 	previous_motion = Shader.new()
 	previous_motion.code = source
+	if compare_motion:
+		return previous_ruby.get_size() == Vector2i(60,60)
+	var vessel := Image.load_from_file(art.path_join("bronze_ritual_vessel.png"))
+	if vessel == null or vessel.get_size() != Vector2i(180,120):
+		return false
 	previous_vessel = ImageTexture.create_from_image(vessel)
-	return previous_ruby.get_size() == Vector2i(160,160) and vessel.get_size() == Vector2i(180,120)
+	return previous_ruby.get_size() == Vector2i(160,160)
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
-	if "--before" in args:
-		var index := args.find("--before")+1
+	compare_motion = "--before-motion" in args
+	if compare_motion or "--before" in args:
+		var index := args.find("--before-motion" if compare_motion else "--before")+1
 		if index >= args.size() or not _baseline(args[index]):
 			push_error("Missing or invalid baseline")
 			get_tree().quit(1)
@@ -121,7 +128,7 @@ func _populate(grid: GridInventory, bag: ItemDef, side: int) -> bool:
 	if not grid.place(ItemInstance.create(bag),Vector2i.ZERO):
 		return false
 	var slots := BASE.duplicate()
-	var filled := side == 1 or previous_vessel != null
+	var filled := side == 1 or previous_motion != null
 	var before := side == 0 and filled
 	if filled:
 		slots.merge(INSERTS)
@@ -145,18 +152,18 @@ func _populate(grid: GridInventory, bag: ItemDef, side: int) -> bool:
 					if Vector2i(x,y) not in def.shape.cells:
 						gaps.append(item.origin+Vector2i(x,y))
 		if id in Study.MYTHS:
-			if before and id in ["golden_chariot","golden_colossus"]:
+			if before and not compare_motion and id in ["golden_chariot","golden_colossus"]:
 				continue
-			var old_ruby: bool = before and id == "blood_ruby"
+			var shader := previous_motion if before else Study.MOTION
 			var sprite: Sprite2D
-			if old_ruby:
-				sprite = Study.make_effect(def,previous_ruby,previous_motion)
+			if before and id == "blood_ruby":
+				sprite = Study.make_effect(def,previous_ruby,shader)
 			elif id in ["golden_chariot","golden_colossus","blood_ruby"]:
-				# Use the same native icon as the non-animated neighbors at 48 and 60 px.
-				sprite = Study.make_effect(def,ItemPainter.art_of(def,60).get_image())
-				sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+				sprite = Study.make_effect(def,ItemPainter.art_of(def,60).get_image(),shader)
 			else:
-				sprite = Study.make_effect(def)
+				sprite = Study.make_effect(def,null,shader)
+			if sprite.texture.get_width() == item.size().x*60:
+				sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 			add_child(sprite)
 			effects[item.uid] = sprite
 	for p in gaps:
@@ -169,9 +176,10 @@ func _capture(dir: String, video: bool) -> void:
 	var frames := dir.path_join("frames")
 	if video:
 		DirAccess.make_dir_recursive_absolute(frames)
-	for i in (288 if video else 4):
+	var samples := [0.0,1.29,1.29,1.36] if compare_motion else [0.0,1.81,1.81,2.52]
+	for i in (576 if video else 4):
 		small = not video and i == 2
-		_time(i/24.0 if video else [0.0,1.81,1.81,2.52][i])
+		_time(i/24.0 if video else samples[i])
 		if not video or i == 0:
 			queue_redraw()
 		await RenderingServer.frame_post_draw
@@ -185,9 +193,10 @@ func _capture(dir: String, video: bool) -> void:
 	get_tree().quit(1 if failed else 0)
 
 func _time(t: float) -> void:
-	clock = fmod(t,24.0)
+	clock = t
+	rhythm.advance(t)
 	for sprite in effects.values():
-		sprite.material.set_shader_parameter("seconds",clock)
+		rhythm.apply(sprite.material)
 
 func _process(delta: float) -> void:
 	if not paused and not capturing:
@@ -212,7 +221,7 @@ func _draw() -> void:
 		var dims := Vector2(GRID)*px
 		var rect := Rect2(center-dims*0.5,dims)
 		var title := "空缺留白    ·    44 件" if side == 0 else "填满 9 处空缺    ·    53 件"
-		if previous_vessel != null:
+		if previous_motion != null:
 			title = "修改前    ·    53 件" if side == 0 else "修改后    ·    53 件"
 		_label(title,Vector2(center.x,rect.position.y-54),30)
 		draw_rect(rect.grow(14),Color("ad7944"))

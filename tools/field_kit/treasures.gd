@@ -36,6 +36,7 @@ var effects := {}
 var baseline := ""
 var originals := {}
 var clock := 0.0
+var rhythm := preload("res://tools/field_kit/mythic_clock.gd").new()
 var paused := false
 var capturing := false
 var db := ItemDatabase.new()
@@ -150,9 +151,10 @@ func _capture(dir: String, video: bool) -> void:
 	get_tree().quit(1 if failed else 0)
 
 func _time(t: float) -> void:
-	clock = fmod(t,24.0)
+	clock = t
+	rhythm.advance(t)
 	for sprite in effects.values():
-		sprite.material.set_shader_parameter("seconds",clock)
+		rhythm.apply(sprite.material)
 
 func _process(delta: float) -> void:
 	if not paused and not capturing:
