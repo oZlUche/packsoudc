@@ -1514,6 +1514,8 @@ static func validate_affix_rules(ctx: Context, report: ImportReport, r: Dictiona
 	if ItemAffixes.has_sources(r):     # P05-4：有普通位的每一档都要有刷新费率（缺了拒绝报价，不回落为免费）
 		for bad in AffixRefresh.fee_problems(r):
 			report.error("affix_rules", bad)
+		for bad in AffixFill.fee_problems(r):     # P05-5：补槽费用（正整数）
+			report.error("affix_rules", bad)
 	# 下面两段只在各自的容器和元素类型都对时才遍历（类型错已在上面报过）
 	var items: Variant = r.get("items", null)
 	if not (items is Dictionary) or (items as Dictionary).values().any(func(v: Variant) -> bool: return not (v is String)):

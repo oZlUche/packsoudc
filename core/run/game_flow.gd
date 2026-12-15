@@ -1110,6 +1110,28 @@ func _refresh_restore(inst: ItemInstance, keep: Dictionary) -> void:
 	meta.changed.emit()
 
 
+## P05-5 补空槽（[AffixFill]）：付费给仓库里 [param uid] 末尾随机追加一条，直接生效。[param quote] = 玩家看到的报价指纹（[method AffixFill.plan]）。
+## 返回 {why（空 = 已补上并存盘）, roll {id, value, src}, at}。不成什么也没动；已落盘的旧请求再交（双击、读档重交）报「已经做过了」，不重扣不续补。
+## 存盘失败：钱、尘、两个计数、这件的词条回到提交前（同一报价再交抽到同一条）
+func fill_affix(uid: int, quote: String) -> Dictionary:
+	if meta == null:
+		return {"why": UiText.t("refresh.no_item")}
+	var inst := meta.warehouse.get_item(uid)
+	var keep := {"funds": meta.funds, "dust": meta.dust, "ops": meta.process_ops, "fills": meta.fill_ops,
+		"state": inst.state.duplicate(true) if inst != null else {}}
+	var out := AffixFill.submit(meta, uid, quote, items)
+	if String(out["why"]) != "":
+		return out
+	if save_meta():
+		return out
+	meta.funds = int(keep["funds"])
+	meta.dust = int(keep["dust"])
+	meta.process_ops = int(keep["ops"])
+	meta.fill_ops = int(keep["fills"])
+	inst.state = keep["state"]
+	meta.changed.emit()
+	return {"why": UiText.t("refresh.save_failed")}
+
 ## 453：铁匠铺【补箭】—— 补满仓库里的一捆箭（[param uid]）；返回空串 = 补了（存盘），否则是原因
 func refill_arrows(uid: int) -> String:
 	var why := Fletching.refill(meta, market(), uid)
