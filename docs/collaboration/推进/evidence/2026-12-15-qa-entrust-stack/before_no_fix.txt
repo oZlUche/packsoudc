@@ -1,23 +1,91 @@
-# main 523f707e8 不带修复，跑 tests/ui/test_qa_entrust_stack.gd
+# main 523f707e8 不带修复（safe_screen.gd 用 main 原版），跑 tests/ui/test_qa_entrust_stack.gd
 只跑含「test_qa_entrust_stack」的套件：1 个
-失败  7 / 25 项断言未通过，另有 0 项未覆盖
-  ✗ 交出去的和没交的互不当合的搭档（拿起时不标）
+失败  16 / 40 项断言未通过，另有 0 项未覆盖
+  ✗ 预览：交出去的和没交的互不当搭档
+  ✗ 提交：两个方向直接叠都不动
+      期望: [{ "home": "safe", "n": 5, "sealed": true }, { "home": "safe", "n": 3, "sealed": false }]
+      实际: [{ "home": "", "n": 13, "sealed": true }, { "home": "", "n": 8, "sealed": false }]
   ✗ 5 → 3：交出去的还是格子里那 5 颗
       期望: { "home": "safe", "n": 5, "sealed": true }
-      实际: { "home": "", "n": 5, "sealed": true }
+      实际: { "home": "", "n": 13, "sealed": true }
   ✗ 5 → 3：没交的还是 3 颗、没交
       期望: { "home": "safe", "n": 3, "sealed": false }
-      实际: { "home": "safe", "n": 8, "sealed": false }
+      实际: { "home": "", "n": 8, "sealed": false }
   ✗ 3 → 5：交出去的还是 5 颗
       期望: { "home": "safe", "n": 5, "sealed": true }
-      实际: { "home": "", "n": 5, "sealed": true }
+      实际: { "home": "", "n": 13, "sealed": true }
   ✗ 3 → 5：没交的没被锁
       期望: { "home": "safe", "n": 3, "sealed": false }
-      实际: { "home": "safe", "n": 8, "sealed": false }
-  ✗ 地上的 2 颗不当交出去那摞的搭档
-  ✗ 没交的 2 叠到没交的 3 上 = 5 颗
-      期望: { "home": "safe", "n": 5, "sealed": false }
-      实际: { "home": "safe", "n": 10, "sealed": false }
+      实际: { "home": "", "n": 8, "sealed": false }
+  ✗ 预览：背包里的不当交出去那摞的搭档
+  ✗ 背包 2 → 交出去的 5：还是 5 颗
+      期望: { "home": "safe", "n": 5, "sealed": true }
+      实际: { "home": "", "n": 13, "sealed": true }
+  ✗ 地上的 2 颗和交出去的互不当搭档
+  ✗ 没交的都撤回
+  ✗ 撤回到棋盘
+      期望: ["board", "board"]
+      实际: ["", "safe"]
+  ✗ 交出去的只有原来那几摞
+      期望: [7]
+      实际: [7, 12]
+  ✗ 续局：5 颗还是交出去的、3 颗在棋盘上没交
+      期望: [5, true, "board", false]
+      实际: [13, true, "", false]
+  ✗ 结算：托付的就是交出去那几摞（5 颗）
+      期望: [1, 5]
+      实际: [1, 4]
+  ✗ 结算：撤回的 3 颗按随身（失败没带出）
+      期望: lost
+      实际: 
+  ✗ 入库：交出去的 5 颗只进一次
+      期望: 5
+      实际: 4
 
-# 65d63a944（检验线复现的版本）不带修复
-失败  7 / 25 项断言未通过，另有 0 项未覆盖
+# 65d63a944（检验线复现的版本，有信使托付）不带修复
+只跑含「test_qa_entrust_stack」的套件：1 个
+失败  18 / 44 项断言未通过，另有 0 项未覆盖
+  ✗ 预览：交出去的和没交的互不当搭档
+  ✗ 提交：两个方向直接叠都不动
+      期望: [{ "home": "safe", "n": 5, "sealed": true }, { "home": "safe", "n": 3, "sealed": false }]
+      实际: [{ "home": "", "n": 13, "sealed": true }, { "home": "", "n": 8, "sealed": false }]
+  ✗ 5 → 3：交出去的还是格子里那 5 颗
+      期望: { "home": "safe", "n": 5, "sealed": true }
+      实际: { "home": "", "n": 13, "sealed": true }
+  ✗ 5 → 3：没交的还是 3 颗、没交
+      期望: { "home": "safe", "n": 3, "sealed": false }
+      实际: { "home": "", "n": 8, "sealed": false }
+  ✗ 3 → 5：交出去的还是 5 颗
+      期望: { "home": "safe", "n": 5, "sealed": true }
+      实际: { "home": "", "n": 13, "sealed": true }
+  ✗ 3 → 5：没交的没被锁
+      期望: { "home": "safe", "n": 3, "sealed": false }
+      实际: { "home": "", "n": 8, "sealed": false }
+  ✗ 信使送来的 4 颗和没交的 3 颗：两个方向都不叠
+      期望: [{ "home": "safe", "n": 4, "sealed": true }, { "home": "safe", "n": 3, "sealed": false }]
+      实际: [{ "home": "safe", "n": 4, "sealed": true }, { "home": "", "n": 8, "sealed": false }]
+  ✗ 预览：背包里的不当交出去那摞的搭档
+  ✗ 背包 2 → 交出去的 5：还是 5 颗
+      期望: { "home": "safe", "n": 5, "sealed": true }
+      实际: { "home": "", "n": 13, "sealed": true }
+  ✗ 背包那 2 颗没被锁、没少（按普通落点处理，现在在 ）
+  ✗ 地上的 2 颗和交出去的互不当搭档
+  ✗ 没交的都撤回
+  ✗ 撤回到棋盘
+      期望: ["board", "board"]
+      实际: ["", "safe"]
+  ✗ 交出去的只有原来那几摞
+      期望: [10, 11]
+      实际: [10, 11, 16]
+  ✗ 续局：5 颗还是交出去的、3 颗在棋盘上没交
+      期望: [5, true, "board", false]
+      实际: [13, true, "", false]
+  ✗ 结算：托付的就是交出去那几摞（9 颗）
+      期望: [2, 9]
+      实际: [2, 10]
+  ✗ 结算：撤回的 3 颗按随身（失败没带出）
+      期望: lost
+      实际: 
+  ✗ 入库：交出去的 9 颗只进一次
+      期望: 9
+      实际: 10

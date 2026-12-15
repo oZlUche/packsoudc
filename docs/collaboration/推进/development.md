@@ -1214,4 +1214,4 @@ bash tools/warnings.sh           # 共 0 条
 
 ## 2026-12-15 · QA-Entrust-Stack 托付屏交出去的那摞不和别的叠（修复线）
 
-- 修复交出：`fix/QA-Entrust-Stack` → `main`（基线 `523f707e8`，65d63a944 上 cherry-pick 无冲突同样通过），代码 `b07f06e1b`，简报 [2026-12-15-claude-QA-Entrust-Stack.md](2026-12-15-claude-QA-Entrust-Stack.md)。
+- 修复交出：`fix/QA-Entrust-Stack` → `main`（基线 `523f707e8`，65d63a944 上 cherry-pick 无冲突同样通过），代码 `b07f06e1b` + `834a50b54`（按正式记录补齐），简报 [2026-12-15-claude-QA-Entrust-Stack.md](2026-12-15-claude-QA-Entrust-Stack.md)。
