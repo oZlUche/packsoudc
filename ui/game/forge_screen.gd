@@ -354,6 +354,8 @@ func forge() -> ItemInstance:
 	if token == null:
 		warn(UiText.t("forge.failed"))
 		return null
+	# QA-Forge-Output：铸牌已在地上进了档；挪进出牌槽给玩家看（放不下就留在地上）
+	flow.run.storage.remove(token.uid)
 	if not _out.try_add(token):
 		flow.run.storage.admit(token)
 	say(UiText.t("forge.done") % Names.of_item(token))

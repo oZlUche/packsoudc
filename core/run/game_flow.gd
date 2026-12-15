@@ -2004,7 +2004,8 @@ func leave_forge() -> bool:
 
 
 ## 175：在铸炉 [param node] 上把三件（时机、效果、数值槽，各在 [param from] 里）熔铸成一枚铸牌。三件被消耗、铸炉熄掉，返回铸牌（没铸成 null）。
-## 铸牌放在哪由调用方定（铸炉屏放进出牌槽）
+## QA-Forge-Output：铸牌先落在本局地上（[member RunState.storage]）再存档 —— 扣料、熄炉、铸牌一次写盘；写盘失败整笔撤回（材料回原处、炉子复燃、不出牌）。
+## 调用方再把它挪去要摆的地方（铸炉屏挪进出牌槽；出牌槽不进档，中断重开时它还在地上）
 func forge_token(node: MapNode, timing: ItemInstance, effect: ItemInstance, value: ItemInstance, from: Array) -> ItemInstance:
 	if run == null or run.is_over() or node == null or NodeEvents.forge_used(node) or NodeEvents.effective_type(node) != &"rest":
 		return null
@@ -2012,13 +2013,21 @@ func forge_token(node: MapNode, timing: ItemInstance, effect: ItemInstance, valu
 	if token == null:
 		return null
 	CraftingModule.carry_basis(token, [timing, effect, value])     # 319
+	var taken: Array = []     # [容器, 那一件]：写盘失败时放回
 	for i in 3:
 		var c := from[i] as ItemContainer
 		var inst := [timing, effect, value][i] as ItemInstance
 		if c != null and c.has_item(inst.uid):
 			c.remove(inst.uid)
+			taken.append([c, inst])
 	NodeEvents.use_forge(node)
-	save()
+	run.storage.admit(token)
+	if writable() and not save():     # 只读档（更新版本的存档）本来就不写，照旧在内存里铸
+		run.storage.remove(token.uid)
+		node.content.erase("used_forge")
+		for pair in taken:
+			(pair[0] as ItemContainer).admit(pair[1] as ItemInstance)
+		return null
 	return token
 
 
