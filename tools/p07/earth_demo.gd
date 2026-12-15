@@ -8,6 +8,8 @@
 ##                                                                                 apart, what's missing, examples, fit by hand,
 ##                                                                                 share, undo, other-side pillar, shield B, hide)
 ## Text size: PACKSDC_TEXT_SIZE=small|medium|large. Exit 0 = every step matched, 1 = a step did not match.
+## Shot mode: one picture per step except "close" (the window is gone; the log says SHOT SKIP); a picture that
+## cannot be saved, or a missing one, counts as a mismatch.
 ## Replay also checks that the uid counter and the global random stream are untouched; the hint walk also
 ## checks after every hint key that layout, undo stack, practice save and simulated events did not move.
 extends CliTool
@@ -32,6 +34,8 @@ var _host: Control = null
 var _frames := 0
 var _i := 0
 var _bad := 0
+## screenshots actually written (shot mode); every step but "close" must have one
+var _shots := 0
 var _uid0 := 0
 var _rand0 := 0
 
@@ -102,16 +106,25 @@ func tick(_delta: float) -> bool:
 		else:
 			_do(_steps[_i])
 		if _shot == "" or _steps[_i] == "close":
+			if _shot != "" and _steps[_i] == "close":
+				print("SHOT SKIP %02d close: the window is gone after closing, nothing to capture" % (_i + 1))
 			_i += 1
-	elif _shot != "" and _frames % gap == 8:
+	elif _shot != "" and _frames % gap == 8 and _i < _steps.size():
 		var path := "%s/p07_%s_%s_%s_%02d_%s.png" % [_shot, "1g" if _steps == HINT_STEPS else "1c", _lang, _tier, _i + 1, _steps[_i]]
-		root.get_texture().get_image().save_png(path)
-		print("SHOT ", path)
+		var img := root.get_texture().get_image()
+		if img != null and img.save_png(path) == OK:
+			_shots += 1
+			print("SHOT ", path)
+		else:
+			_expect("shot %02d %s saved" % [_i + 1, _steps[_i]], false)
 		_i += 1
 	return false
 
 
 func _end() -> void:
+	if _shot != "":
+		var want := _steps.size() - _steps.count("close")
+		_expect("%d shots for %d steps (close has none)" % [_shots, want], _shots == want)
 	var same_uid := ItemInstance._next_uid == _uid0
 	var same_rand := randi() == _rand0
 	_expect("uid counter untouched", same_uid)
