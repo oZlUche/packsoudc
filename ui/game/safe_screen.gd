@@ -44,15 +44,23 @@ func open(_payload: Dictionary) -> void:
 			return false     # 287：交出去的拿不回来（格子里挪位置可以）
 		return _is_open() and (target != _safe or MetaState.keeps(inst.def))
 	# QA-Entrust-Stack：交出去的那摞不和别的叠。叠上只留一边的编号：交出去的会跟着变回没交，或者没交的跟着锁上。
-	# 地上那条合堆路不过落点过滤，所以拦在「算不算搭档」这一步（拿起时也就不标）
+	# 地上那条合堆路不过落点过滤，所以拦在「算不算搭档」这一步（拿起时也就不标），松手叠上那一步再拦一道
 	var partner := _drag.fuse_partner
 	if partner.is_valid():
 		_drag.fuse_partner = func(held: ItemInstance, other: ItemInstance) -> bool:
-			if _module != null and (_module.is_sealed(held.uid) or _module.is_sealed(other.uid)):
-				return false
-			return bool(partner.call(held, other))
+			return not _touches_sealed(held, other) and bool(partner.call(held, other))
+	var join := _drag.fuse_drop
+	if join.is_valid():
+		_drag.fuse_drop = func(held: ItemInstance, home: ItemContainer, target: ItemInstance, target_home: ItemContainer, ghost: Rect2) -> void:
+			if not _touches_sealed(held, target):
+				join.call(held, home, target, target_home, ghost)
 	_safe.changed.connect(_refresh)
 	_refresh()
+
+
+## QA-Entrust-Stack：两件里有交出去的（不管是在这儿关上交的，还是信使送来的）
+func _touches_sealed(a: ItemInstance, b: ItemInstance) -> bool:
+	return _module != null and a != null and b != null and (_module.is_sealed(a.uid) or _module.is_sealed(b.uid))
 
 
 ## 保险箱还能改动（装了、没锁）
