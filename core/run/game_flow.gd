@@ -1126,6 +1126,11 @@ func choose_god(faith_id: StringName) -> bool:
 
 
 ## 342 B3：刚结算的这一局算不算「有实际探索的正式出征」：委托簿露着、不是教程章、真走出了起点
+## P06-3 r2：这一局算哪张正式地图的包裹（教程、试玩切片返回 &""）
+func parcel_map() -> StringName:
+	return P06MapParcels.map_of(run.chapter if run != null else null, tutorial_chapters())
+
+
 func formal_run() -> bool:
 	return commissions_visible() and run != null and result != null and not tutorial_chapters().has(run.chapter) and result.steps > 0
 
@@ -1737,6 +1742,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	JimiePath.plant(state)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	_grant_trial_bags(state)     # P06-1 / P06-2：试验开关开着 —— 还没有的试验包各发一只到地上
+	state.p06_parcel = settings != null and settings.p06_entrust     # P06-3 r2：按出发时的开关收尾
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
 		TutorialRewards.mark(meta, chapter.id, TutorialRewards.STARTED)     # 统一教程 B：账本记「打到一半」（跳过时照样补这一段）
@@ -2225,11 +2231,15 @@ func _settle_run() -> void:
 		last_visited = &""
 		# 2026-10-22（作者定）：行囊给的「战败保住几成钱」由 absorb 在战败分支里兑现
 		# 319：见识按总分阶梯发（试玩切片不发）；这一局结算过（重复结算）absorb 什么也不动
+		var map_id := parcel_map()
+		if P06MapParcels.active_for(map_id, run != null and run.p06_parcel, settings != null and settings.p06_entrust, meta):
+			result.parcel_plan = P06MapParcels.plan(result, meta, items, map_id)     # P06-3 r2：只读，absorb 之前算（独有扫描看的是入账前的局外）
 		last_absorbed = meta.absorb(result, run.buff_context().death_refund_percent if run != null else 0)     # 统一教程 D2：切片也按阶梯发见识
 		if bool(last_absorbed.get("duplicate", false)):
 			if writable():
 				RunSave.remove(save_path)
 			return
+		result.parcel_done = P06MapParcels.commit(meta, result.parcel_plan)     # P06-3 r2：旧包释放、新包入账和这次结算同一次写盘
 		_record_core_clear()     # 无战利品或中途写盘失败时，与结算同一次提交
 		_merge_commissions()     # 336：委托进度和这一局同一次结算
 		if formal_run():

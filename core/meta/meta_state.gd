@@ -153,6 +153,12 @@ var tracked_tech: StringName = &""
 var tutorial_ledger: Dictionary = {}
 ## 发到仓库放不下的固定奖励（加了临时页还放不下才会有）：已编了 uid，先存着，回基地时再试着放（[method store_pending]）
 var reward_pending: Array[ItemInstance] = []
+## P06-3 r2：每张正式地图一个遗失包裹（图 id → 一包，见 [P06MapParcels]）。没有不写键
+var map_parcels: Dictionary = {}
+## P06-3 r2：归属不明、暂缓核对的遗失品（原样留着，不进包、不丢、不能开）。没有不写键
+var parcel_holds: Array = []
+## P06-3 r2：旧记录、读不懂的包（保留核账，不能开、不补发、不挡新包）。没有不写键
+var parcel_history: Array = []
 ## 336：阵营声望与委托（[CommissionBook]）。老档没有 = 全空（没接过委托、各方声望 0），不升版本
 var commissions: CommissionBook = CommissionBook.new()
 ## 342 B3：河滩垦户社的苗圃（几畦地、最后推进过的那一局）
@@ -1007,7 +1013,7 @@ func to_dict() -> Dictionary:
 	var board_dict: Variant = null     # 搬空了留着显示的空棋盘不存（读回来也是没有）
 	if has_pending_board():
 		board_dict = board.to_dict()
-	return {
+	var out := {
 		"version": SAVE_VERSION,
 		"warehouse": warehouse.to_dict(),
 		"board": board_dict,
@@ -1064,6 +1070,8 @@ func to_dict() -> Dictionary:
 		"visiting": String(visiting),     # 396 第十节：同上
 		# 120：tech_buffs、safe_bonus 和仓库页数（163）都由 tech_levels 推算，不入档（字段去掉、不升版本，098）
 	}
+	P06MapParcels.to_save(self, out)     # P06-3 r2
+	return out
 
 
 static func _names_of(ids: Array[StringName]) -> Array:
@@ -1227,6 +1235,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		if inst != null:
 			m.reward_pending.append(inst)
 			m._next_uid = maxi(m._next_uid, inst.uid + 1)
+	P06MapParcels.from_save(m, d, items)     # P06-3 r2：老档没有 = 没有包，不凭空造；第一轮的遗失行囊按原图迁移一次
 	m.commissions = CommissionBook.from_dict(d.get("commissions", null))     # 336：老档没有 = 全空
 	m.nursery = Nursery.from_dict(d.get("nursery", null), items)     # 342 B3；作者 11-21：每片地是一块棋盘
 	m.dust = maxi(0, int(d.get("dust", 0)))     # 354

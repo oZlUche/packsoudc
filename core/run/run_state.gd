@@ -153,6 +153,8 @@ var temp_issued: Dictionary = {}
 var build_sample: bool = false
 ## P04：开局写入的生成版本（[constant ItemAffixes.RULES_VERSION]）；0 = 旧局，存档缺键也是 0
 var build_sample_version: int = 0
+## P06-3 r2：出发时 P06 试验开着（结算按出发状态收尾：中途关了照样按真实失败覆盖同图包裹）。没开不写键
+var p06_parcel: bool = false
 ## P04：正常战利品已经提交过几次（词条种子的「提交次数」）。没有不写键
 var loot_commits: int = 0
 ## 104：这一局获得过 / 置入过棋盘的道具种类（定义 id → true），给载荷的 first_in_run。跟着存档
@@ -1790,6 +1792,8 @@ func to_dict() -> Dictionary:
 		out["temp_issued"] = temp_issued.duplicate(true)     # P04：没有不写键，旧档逐字节不变
 	if build_sample:
 		out["build_sample"] = build_sample_version
+	if p06_parcel:
+		out["p06_parcel"] = true     # P06-3 r2
 	if loot_commits > 0:
 		out["loot_commits"] = loot_commits
 	return out
@@ -2010,6 +2014,7 @@ static func from_dict(
 	s.temp_issued = (d.get("temp_issued", {}) as Dictionary).duplicate(true)
 	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1
 	s.build_sample = s.build_sample_version > 0
+	s.p06_parcel = d.get("p06_parcel", false) == true     # P06-3 r2：只认 true
 	s.events.resume_search_rng = s.build_sample
 	s.loot_commits = int(d.get("loot_commits", 0))
 	for inst in s._owned_now():

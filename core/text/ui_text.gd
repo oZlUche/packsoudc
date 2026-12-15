@@ -996,6 +996,16 @@ const TEXT := {
 	"ledger.sacrificed_fmt": {"zh": "%d 件（匣子消耗）", "en": "%d (box used up)"},
 	"ledger.homed": {"zh": "回到包架", "en": "Back on the rack"},
 	"ledger.homed_fmt": {"zh": "%d 只", "en": "%d"},
+	"loss_ledger.show": {"zh": "逐件去向", "en": "Item by item"},     # P06-3 r2 战败明细
+	"loss_ledger.hide": {"zh": "收起", "en": "Hide"},
+	"loss_ledger.kept": {"zh": "已保住", "en": "Kept"},
+	"loss_ledger.lost": {"zh": "遗失", "en": "Lost"},
+	"loss_ledger.unkept": {"zh": "不可保留", "en": "Can't be kept"},
+	"loss_ledger.unverified": {"zh": "去向待核实", "en": "Not yet confirmed"},
+	"loss_ledger.entrusted": {"zh": "托付", "en": "Entrusted"},
+	"loss_ledger.sacrificed": {"zh": "牺牲匣送回", "en": "Sent home by the box"},
+	"loss_ledger.homed": {"zh": "回到包架", "en": "Back on the rack"},
+	"loss_ledger.box": {"zh": "匣子消耗", "en": "Box used up"},
 	"alchemy.why_homing": {"zh": "%s 不能分解", "en": "%s can't be dissolved"},     # P06-2 旅人的旧背包
 	"alchemy.auto": {"zh": "一键炼金", "en": "Auto-dissolve"},
 	"alchemy.auto_tip": {"zh": "先选标签圈范围；跳过锁定、收藏、剧情独有、委托要交的和出征携带的", "en": "Pick a tag first; skips locked, favorites, story items, commission hand-ins and your expedition carry"},

@@ -70,6 +70,12 @@ var sacrifice_items: Array[ItemInstance] = []
 var homed_items: Array[ItemInstance] = []
 ## P06-2：战败时消耗掉的那只牺牲匣的定义 id（没有 &""）；空匣也消耗
 var box_used: StringName = &""
+## P06-3 r2：这一局没保住的实物（destinations 里 target 为 lost 的，按结算顺序）；[P06MapParcels] 再分入包 / 不可保留 / 暂缓
+var lost_items: Array[ItemInstance] = []
+## P06-3 r2：这次包裹怎么变（[method P06MapParcels.plan]）；不参与为空
+var parcel_plan: Dictionary = {}
+## P06-3 r2：实际入账结果（[method P06MapParcels.commit] 的 DONE_*）；没动为空
+var parcel_done: String = ""
 ## 104 信力节奏的量尺：这一局每次加点的记录（[member FaithPower.history]）；结算屏一行、开发模式导 CSV
 var faith_history: Array = []
 ## 结算屏那一行（「信力节奏：日神 第 3 步到 1 阶……」）；没攒过信力为空
@@ -191,6 +197,8 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 				r.homed_items.append(inst)
 			"box_used":
 				r.box_used = inst.def.id
+			"lost":
+				r.lost_items.append(inst)
 	if r.outcome == &"extracted":
 		r.balance = state.wallet.balance if state.wallet != null else 0
 		for inst in state.board.items():
@@ -273,6 +281,8 @@ func to_dict() -> Dictionary:
 		d["level"] = run_level     # 372
 	if not sacrifice_items.is_empty() or box_used != &"":
 		d["sacrificed"] = sacrifice_items.size()     # P06-2：没有不写键
+	if parcel_done in [P06MapParcels.DONE_CREATED, P06MapParcels.DONE_REPLACED]:
+		d["parcel"] = (parcel_plan.get("entries", []) as Array).size()     # P06-3 r2：没有不写键
 	if bounty > 0:
 		d["bounty"] = bounty
 	if shop_refreshes > 0:
