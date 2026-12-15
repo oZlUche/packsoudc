@@ -1,5 +1,9 @@
 # QA-Earth-Facts · 双盾战后提示与时间轴
 
+## 1F 选用图证 · 2026-12-15
+
+[主线实测](../../../reports/testing/2026-12-15-earth-memory-and-layout.md) `5a9e80cba` 的[英文大号选用](https://github.com/oZlUche/packsoudc/blob/5a9e80cba/docs/reports/testing/evidence/2026-12-15-p07-1f-earth-memory/p07_1f_en_large_3_again.jpg)主框为 Use it，背景仍有 Try it 和出生点提示。随 1E 区分工具直接选点与自然流程，核对旧按钮不能接收输入。万神院底部已开启状态的文字反差也请一并核对。
+
 ## 1E 候选图证 · 2026-12-15
 
 [主线实测](../../../reports/testing/2026-12-15-earth-trial-and-draw.md) `77cf03179` 未含 #1499。[中号中文及大号英文图证](https://github.com/oZlUche/packsoudc/tree/77cf03179/docs/reports/testing/evidence/2026-12-15-p07-1e-earth-trial)中 1_offer 上方仍有出生点提示，右下隐约可见另一组试用和跳过。请对照自然选出生点、完成提示后的真实选牌，确认只有顶层可点，区分截图工具残留与游戏遮挡。2_facts 首次两行挤压时间轴，仍按下节核对合流版。
