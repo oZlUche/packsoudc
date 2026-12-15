@@ -96,15 +96,7 @@ func _objects(side: int, canvas: Control) -> void:
 		if tex == null:
 			continue
 		var rect := views[side].item_rect(inst.uid)
-		if shadows[side]:
-			# Weighted 3x3 silhouette, constant screen lighting on all materials.
-			for y in [-1,0,1]:
-				for x in [-1,0,1]:
-					var weight := (2 if x == 0 else 1) * (2 if y == 0 else 1)
-					var copy := rect
-					copy.position += (Vector2(1.0,1.8) + Vector2(x,y)*1.25)*scale_px
-					canvas.draw_texture_rect(tex,copy,false,Color(0.13,0.07,0.03,0.016*weight))
-		canvas.draw_texture_rect(tex,rect,false)
+		Art.draw_sprite(canvas,tex,rect,scale_px,shadows[side])
 
 func _update_views() -> void:
 	for side in 2:
