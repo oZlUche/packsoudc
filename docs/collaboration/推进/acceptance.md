@@ -2,6 +2,11 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## 2026-12-15 · P06 托付结算放行范围与筛选接入版本
+
+- **C10 局部暂停。** 采纳 [QA-Entrust-Overflow](../qa/未解决区/QA-Entrust-Overflow.md) 对 [#1394](https://github.com/oZlUche/packsoudc/pull/1394) `78a9468ad` 的结论，`cdf7e8a84` 运行时代码相同。仓库与带回棋盘都满时，成功撤离的普通、远程托付入账均暂不放行。已确认托付的原件必须可恢复且只领一次，不能改判为牺牲、遗失或普通损失。战败仓满对照只覆盖所测样本。修复和复测沿用原单，未阻塞 [P06-2](发布/P06-2.md) 与二线独立规则开发。
+- **C5 接入版本。** [P06-3](发布/P06-3.md) 接入 [#1402 的 f263125d3](https://github.com/oZlUche/packsoudc/commit/f263125d3fc90dcd3f177296f9e9df75135bb5b7) 所含完整筛选模块。按[检验线独立复测](../../reports/testing/2026-12-15-qa-overflow.md)，[空白身份拒绝](../qa/已复测/QA-Selector-Blank.md) 限该版本通过，替代旧版 `c4d7c74c5` 的接入建议。主线核对了提交关系与文件范围，未重复复测。真实战败联调待一线交件，开发和修复候选仍未合并。
+
 <a id="p06-followup"></a>
 ## 2026-12-15 · 托付设计答复与二线续单
 
