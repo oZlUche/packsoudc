@@ -15,7 +15,7 @@ const OLD := &"travelers_old_pack"
 const P04_BAGS: Array[StringName] = [&"lone_king_pack", &"studded_satchel"]
 const ON := {"search_source": true, "search_tier": 2, "search_ids": ["messenger_pack", "sacrifice_box"]}
 ## 自然路线（tools/p06/bag_seeds.gd，种子 1～60 实测）：正式废墟新局、第一个出生点、按节点顺序搜
-const ROUTES := {&"sacrifice_box": [5, 41, 2], &"messenger_pack": [21, 10, 3]}
+const ROUTES := {&"sacrifice_box": [28, 27, 1], &"messenger_pack": [21, 10, 3]}     # QA-Bag-Access 后重跑：牺牲匣原路线 5/41/2 出在保底位，已不放行
 
 
 static func _on() -> void:
@@ -96,15 +96,17 @@ static func run_weights(t: TestCase) -> void:
 			compared += 1
 			break
 	t.check(compared > 5 and ratio_ok, "蓝档其他候选两两相对权重不变（比了 %d 对）" % compared)
-	# 按件数下限抽（normal 行 [0, 0]）也按蓝档认信使背囊：下限 2 能抽到，下限 3 抽不到
+	# QA-Bag-Access：只有下限为 0（任意）的主抽位能出两只新包（free_mode normal 行 [0, 0] 也是）；正数保底位哪怕降档也不出
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
+	var at0 := 0
 	var at2 := 0
-	var at3 := 0
 	for _i in 4000:
-		at2 += 1 if [MESSENGER, BOX].has(SearchSession._draw_at_least(with, w1, c.items, 2, rng, tier)) else 0
-		at3 += 1 if [MESSENGER, BOX].has(SearchSession._draw_at_least(with, w1, c.items, 3, rng, tier)) else 0
-	t.check(at2 > 0 and at3 == 0, "下限蓝能抽到（%d 次）、下限紫抽不到" % at2)
+		for slot in _slots(rules, c.items, rng, [0] as Array[int], produce, tier):
+			at0 += 1 if slot["floor"] == 0 and [MESSENGER, BOX].has(slot["id"]) else 0
+		for slot in _slots(rules, c.items, rng, [2] as Array[int], produce, tier):
+			at2 += 1 if slot["floor"] == 2 and [MESSENGER, BOX].has(slot["id"]) else 0
+	t.check(at0 > 0 and at2 == 0, "下限 0 的位能抽到（%d 次）、下限蓝的保底位抽不到（%d 次）" % [at0, at2])
 	# 资源点选了材料类的那一次：硬塞名单也不放行
 	var res: MapNode = null
 	for id in s.map.node_ids():
@@ -117,6 +119,13 @@ static func run_weights(t: TestCase) -> void:
 		t.eq(_hits_in(s, res, tier, [&"mineral"], 1.0), 0, "选了材料类、每件都回落普通候选：200 次不出两只包")
 		t.check(_hits_in(s, res, tier, [], 0.0) > 0, "对照：同一点不选材料类、带名单 200 次能出")
 	s.dispose()
+
+
+## 普通搜索那一次抽取（P04 两包 + [param tier]），返回洗牌前逐位的来源
+static func _slots(rules: SearchRules, db: ItemDatabase, rng: RandomNumberGenerator, p_floor: Array[int], produce: Dictionary, tier: Dictionary) -> Array[Dictionary]:
+	var slots: Array[Dictionary] = []
+	SearchSession.draw_items(rules, db, 0.5, 1, rng, -1, p_floor, produce, [], 0.0, P04_BAGS, tier, slots)
+	return slots
 
 
 static func _hits_in(s: RunState, node: MapNode, tier: Dictionary, tags: Array, share: float) -> int:

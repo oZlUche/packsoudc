@@ -1,0 +1,4 @@
+# godot --headless --path . --script res://tools/p06/bag_seeds.gd -- 1 60（修复后）
+放行：{ &"messenger_pack": 2, &"sacrifice_box": 2 }
+开来源：普通搜索 1919 次 { &"studded_satchel": 7, &"lone_king_pack": 8, &"messenger_pack": 4, &"sacrifice_box": 3 }；首次 { &"studded_satchel": "种子 1 · 节点 40 · 第 1 次搜", &"lone_king_pack": "种子 9 · 节点 27 · 第 1 次搜", &"messenger_pack": "种子 21 · 节点 10 · 第 3 次搜", &"sacrifice_box": "种子 28 · 节点 27 · 第 1 次搜" }；资源点 707 次搜索出包 0 次
+旧局对照：普通搜索 1919 次 { &"studded_satchel": 8, &"lone_king_pack": 8 }；首次 { &"studded_satchel": "种子 1 · 节点 40 · 第 1 次搜", &"lone_king_pack": "种子 4 · 节点 33 · 第 1 次搜" }；资源点 707 次搜索出包 0 次

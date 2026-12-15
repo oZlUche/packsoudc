@@ -1215,3 +1215,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P06-1 共用托付（claude-1）
 
 - 候选交出：`collab/p06-1-entrust`，代码 `93cf22a93` + `78a9468ad`，PR [#1394](https://github.com/oZlUche/packsoudc/pull/1394)，简报 [2026-12-15-claude-1-P06-1-entrust.md](2026-12-15-claude-1-P06-1-entrust.md)。
+
+## 2026-12-15 · QA-Bag-Access 两只新包不进正数保底位（修复线）
+
+- 修复交出：`fix/QA-Bag-Access` → `collab/p06-2a-bag-access-r1`，简报 [2026-12-15-claude-QA-Bag-Access.md](2026-12-15-claude-QA-Bag-Access.md)。

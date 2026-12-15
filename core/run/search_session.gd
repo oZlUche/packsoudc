@@ -79,9 +79,11 @@ var detached: bool = false
 ## P04（Q-P04-1 答复）：这次普通搜索额外放行的包（规则默认不出包；资源点、选了材料类的那一次不放行）。只进主抽，档内各取基础权重 1，不吃产物表；
 ## 档的总权重不变（[method item_weights] 档内摊开）。由 [RunState] 在构筑小样新局开会话时设
 var extra_ids: Array[StringName] = []
-## P06-2A：这次普通搜索按定义 id 显式放行的包 → 加进的档位（不看道具本身的稀有度）。和 [member extra_ids] 走同一条路：
-## 普通搜索每一件的抽取（含按件数下限抽的那几件），基础权重 1，同档等权。资源点、选了材料类的那一次不放行。由 [RunState] 在开了候选来源的新局设
+## P06-2A：这次普通搜索按定义 id 显式放行的包 → 加进的档位（不看道具本身的稀有度）。只进最低品质为 0（任意）的主抽位：
+## 普通位、下限 0 的位；原始下限为正的保底位即使降档也不放行（QA-Bag-Access）。基础权重 1，同档等权。资源点、选了材料类的那一次不放行。由 [RunState] 在开了候选来源的新局设
 var extra_tier: Dictionary = {}
+## QA-Bag-Access：上一次普通搜索洗牌前逐位的来源 [{id, floor}]，floor = 这一位的原始下限，普通位 -1。只读，不存档
+var last_slots: Array[Dictionary] = []
 
 
 func _init(p_node: MapNode, p_rules: SearchRules, p_items: ItemDatabase, p_rng: RandomNumberGenerator, p_depth: float = 0.0) -> void:
@@ -150,7 +152,8 @@ func search() -> Dictionary:
 			# P04：选了材料类的这一次（资源点）不放行，回落到普通候选时也不出（Codex 复验 1）
 			var allow: Array[StringName] = extra_ids if only_tags.is_empty() else ([] as Array[StringName])
 			var tier := extra_tier if only_tags.is_empty() else {}     # P06-2A：同上，资源点不放行
-			got = draw_items(rules, items, depth, node.danger if node != null else 0, rng, -1, search_floor, produce, only_tags, other_share, allow, tier)
+			last_slots.clear()
+			got = draw_items(rules, items, depth, node.danger if node != null else 0, rng, -1, search_floor, produce, only_tags, other_share, allow, tier, last_slots)
 			if bonus_items > 0 and not only_tags.is_empty():
 				var extra := _bonus_draw(bonus_items)
 				got.append_array(extra)
@@ -308,10 +311,13 @@ static func floor_text(p_floor: Array[int]) -> String:
 ## 找几件：候选是不带排除标签、（默认）不是包的道具，先按稀有度权重抽档、再档内抽（474）；权重随深度与危险上偏。
 ## 127：[param p_floor] 是逐件稀有度下限 —— 件数至少是它的长度，第 i 个保底位只在稀有度 ≥ p_floor[i] 的候选里抽
 ## （那一档以上没有就逐级往下放宽；先夹到 rarity_cap），其余照旧全池抽；有保底时打乱顺序再返回
+## [param p_tier]（P06-2A）只进普通位和下限 ≤ 0 的位；原始下限为正的保底位用不含它们的原候选、原权重（QA-Bag-Access）
+## [param p_slots]：传进来就按洗牌前的顺序追加每一位 {id, floor}（普通位 floor = -1），给测试核对来源
 static func draw_items(
 	p_rules: SearchRules, p_items: ItemDatabase, p_depth: float, danger: int, p_rng: RandomNumberGenerator,
 	rarity_cap: int = -1, p_floor: Array[int] = [], p_produce: Dictionary = {},
-	p_only: Array = [], p_other_share: float = 0.0, p_extra: Array[StringName] = [], p_tier: Dictionary = {}
+	p_only: Array = [], p_other_share: float = 0.0, p_extra: Array[StringName] = [], p_tier: Dictionary = {},
+	p_slots: Array[Dictionary] = []
 ) -> Array[StringName]:
 	var out: Array[StringName] = []
 	if p_rules == null or p_items == null:
@@ -320,6 +326,12 @@ static func draw_items(
 	if cands.is_empty():
 		return out
 	var weights := item_weights(cands, p_rules, p_items, p_depth, danger, p_produce, p_extra, p_tier)
+	# QA-Bag-Access：正数保底位的候选 = 没有 p_tier 时的原候选、原权重（旧两包照旧走 p_extra）
+	var floor_c := cands
+	var floor_w := weights
+	if not p_tier.is_empty():
+		floor_c = candidates(p_rules, p_items, rarity_cap, p_extra)
+		floor_w = item_weights(floor_c, p_rules, p_items, p_depth, danger, p_produce, p_extra)
 	# 267 C：材料节点的那一类（过滤后空了就当普通点，别让节点空手）
 	var kind_c: Array[StringName] = []
 	if not p_only.is_empty():
@@ -334,14 +346,20 @@ static func draw_items(
 			var at := f if rarity_cap < 0 else mini(f, rarity_cap)
 			if _from_kind(kind_c, p_other_share, p_rng):
 				out.append(_draw_at_least(kind_c, kind_w, p_items, at, p_rng))
+			elif f > 0:
+				if floor_c.is_empty():
+					continue     # 只剩显式放行的包：这一位宁可空着也不放行
+				out.append(_draw_at_least(floor_c, floor_w, p_items, at, p_rng))
 			else:
-				out.append(_draw_at_least(cands, weights, p_items, at, p_rng, p_tier))
+				out.append(_draw_at_least(cands, weights, p_items, at, p_rng))     # 下限 ≤ 0：任意档，显式放行的包可出
+			p_slots.append({"id": out[-1], "floor": f})
 		n -= p_floor.size()
 	for i in maxi(0, n):
 		if _from_kind(kind_c, p_other_share, p_rng):
 			out.append(_pick(kind_c, kind_w, p_rng))
 		else:
 			out.append(_pick(cands, weights, p_rng))
+		p_slots.append({"id": out[-1], "floor": -1})
 	if not p_floor.is_empty():
 		out.assign(MapRng.shuffled(out, p_rng))     # 别让玩家从揭示顺序猜哪件是保底
 	return out
@@ -416,13 +434,13 @@ static func _best_hit(d: ItemDef, table: Dictionary) -> float:
 
 
 ## 127：在稀有度 ≥ [param at_least] 的候选里按原权重抽一件；那一档以上一件都没有就逐级往下放宽
-## [param p_tier]（P06-2A）：显式放行的包按它给的档位比下限（和 [method item_weights] 同一个档）
-static func _draw_at_least(cands: Array[StringName], weights: Array[float], p_items: ItemDatabase, at_least: int, p_rng: RandomNumberGenerator, p_tier: Dictionary = {}) -> StringName:
+## （QA-Bag-Access：P06-2A 显式放行的包不进正数下限，所以这里只按道具自己的稀有度比）
+static func _draw_at_least(cands: Array[StringName], weights: Array[float], p_items: ItemDatabase, at_least: int, p_rng: RandomNumberGenerator) -> StringName:
 	for floor_r in range(maxi(0, at_least), -1, -1):
 		var above: Array[StringName] = []
 		var above_w: Array[float] = []
 		for j in cands.size():
-			if int(p_tier.get(cands[j], p_items.get_def(cands[j]).rarity)) >= floor_r:
+			if p_items.get_def(cands[j]).rarity >= floor_r:
 				above.append(cands[j])
 				above_w.append(weights[j])
 		if not above.is_empty():
