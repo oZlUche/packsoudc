@@ -1228,3 +1228,7 @@ bash tools/warnings.sh           # 共 0 条
 
 - 候选交出：`collab/p06-4-recovery`，代码 `9d505ca00`（二线 4A 按 `40f694e3a` 引入；4B 未交，先用同表本地版），PR [#1413](https://github.com/oZlUche/packsoudc/pull/1413) → `collab/p06-3-loss`，简报 [2026-12-15-claude-1-P06-4-recovery.md](2026-12-15-claude-1-P06-4-recovery.md)。
 - 原卡接续交出：代码 `81de694e5`（4B 改取复测版 `716557d78`、去掉本地次数表；出发前便条、地图协会三档线索、结案额外机会配置），同一 PR [#1413](https://github.com/oZlUche/packsoudc/pull/1413)，简报同上「原卡接续」一节。
+
+## 2026-12-15 · QA-Recovery-Switch 已开始的追索按记录收尾（修复线）
+
+- 修复交出：`fix/QA-Recovery-Switch` → `collab/p06-4-recovery`，简报 [2026-12-15-claude-QA-Recovery-Switch.md](2026-12-15-claude-QA-Recovery-Switch.md)。其中「交主线 / Codex 定」两项请裁定。
