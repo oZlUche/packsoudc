@@ -1,5 +1,7 @@
 # QA-Loss-Ledger · 合流后战败明细与实际去向
 
+**本轮 暂缓提示套件通过，三档与合流项待补验** [#1428](https://github.com/oZlUche/packsoudc/pull/1428#issuecomment-7739058912) 34f27f676 · [复测报告](../../../reports/testing/2026-12-15-qa-recovery-fix.md)。下文为原始交接。
+
 **暂缓提示待补，其余合流边界待验。** [#1420](https://github.com/oZlUche/packsoudc/pull/1420) `72f65e6a703eff776ef77b59decf558356647ec0` 独立于 [#1413](https://github.com/oZlUche/packsoudc/pull/1413) 追索代码 `9d505ca00`。[单卡实测](../../../reports/testing/2026-12-15-loss-ledger-discovery.md)正常。排查 Codex 在对应增量可用时核对以下差异，确认缺陷后由修复线程跟进。
 
 **先处理暂缓提示。** [修复简报](https://github.com/oZlUche/packsoudc/blob/12d722741/docs/collaboration/推进/2026-12-15-claude-QA-Recovery.md) 提出界面问题。#1428 代码 `6feea4699` 的[冲突分支](https://github.com/oZlUche/packsoudc/blob/12d722741/core/run/game_flow.gd#L2259-L2270) 在入账前置 `result.held` 并返回，开发方报告结算页仍照常打开。[结算界面](https://github.com/oZlUche/packsoudc/blob/12d722741/ui/game/result_screen.gd#L241-L259) 静态核对，主线未复跑修复版。底账沿 [QA-Loss-Conflict](QA-Loss-Conflict.md)，本单只接玩家提示、操作与显示。
