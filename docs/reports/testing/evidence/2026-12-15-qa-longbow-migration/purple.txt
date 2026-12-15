@@ -1,0 +1,35 @@
+QA load first 0 [9940, 10000, true, true, 2, false, false, [[5, &"longbow", 1, {  }], [6, &"ironwood_branch", 1, {  }]]]
+QA standard "还没在探索中发现过它：在局里搜到或打下来一件就能做，没带出来也算" unchanged true
+QA patch "" [9880, 9875, true, true, 2, false, false, [[5, &"longbow", 1, {  }], [7, &"longbow", 1, {  }]]]
+QA saved true
+QA load first 1 [9880, 9875, true, true, 2, false, false, [[5, &"longbow", 1, {  }], [7, &"longbow", 1, {  }]]]
+QA standard "还没在探索中发现过它：在局里搜到或打下来一件就能做，没带出来也算" unchanged true
+QA patch "素材不够" [9880, 9875, true, true, 2, false, false, [[5, &"longbow", 1, {  }], [7, &"longbow", 1, {  }]]]
+QA sale 90 again -1 [9970, 9875, true, true, 2, false, false, [[5, &"longbow", 1, {  }]]]
+QA saved true
+QA load first 2 [9970, 9875, true, true, 2, false, false, [[5, &"longbow", 1, {  }]]]
+QA standard "还没在探索中发现过它：在局里搜到或打下来一件就能做，没带出来也算" unchanged true
+QA saved true
+QA load sold 0 [10030, 10000, true, true, 2, false, false, [[6, &"ironwood_branch", 1, {  }]]]
+QA standard "还没在探索中发现过它：在局里搜到或打下来一件就能做，没带出来也算" unchanged true
+QA patch "" [9970, 9875, true, true, 2, false, false, [[7, &"longbow", 1, {  }]]]
+QA saved true
+QA load sold 1 [9970, 9875, true, true, 2, false, false, [[7, &"longbow", 1, {  }]]]
+QA standard "还没在探索中发现过它：在局里搜到或打下来一件就能做，没带出来也算" unchanged true
+QA patch "素材不够" [9970, 9875, true, true, 2, false, false, [[7, &"longbow", 1, {  }]]]
+QA sale 90 again -1 [10060, 9875, true, true, 2, false, false, []]
+QA saved true
+QA load sold 2 [10060, 9875, true, true, 2, false, false, []]
+QA standard "还没在探索中发现过它：在局里搜到或打下来一件就能做，没带出来也算" unchanged true
+QA saved true
+QA load lit 0 [10000, 10000, false, true, 2, false, false, [[1, &"ironwood_branch", 1, {  }]]]
+QA standard "还没在探索中发现过它：在局里搜到或打下来一件就能做，没带出来也算" unchanged true
+QA patch "先用真材料打造一次，才能用尘补" [10000, 10000, false, true, 2, false, false, [[1, &"ironwood_branch", 1, {  }]]]
+QA saved true
+QA load lit 1 [10000, 10000, false, true, 2, false, false, [[1, &"ironwood_branch", 1, {  }]]]
+QA standard "还没在探索中发现过它：在局里搜到或打下来一件就能做，没带出来也算" unchanged true
+QA patch "先用真材料打造一次，才能用尘补" [10000, 10000, false, true, 2, false, false, [[1, &"ironwood_branch", 1, {  }]]]
+QA saved true
+QA load lit 2 [10000, 10000, false, true, 2, false, false, [[1, &"ironwood_branch", 1, {  }]]]
+QA standard "还没在探索中发现过它：在局里搜到或打下来一件就能做，没带出来也算" unchanged true
+QA saved true
