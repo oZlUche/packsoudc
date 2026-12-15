@@ -1223,3 +1223,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P06-3 遗失行囊（claude-1）
 
 - 候选交出：`collab/p06-3-loss`，代码 `b41311ea1` + `e123155b5`（二线 P06-3A 按 `c4d7c74c5` 引入，空白 ID 修复 `f263125d3`），PR [#1407](https://github.com/oZlUche/packsoudc/pull/1407) → `collab/p06-2-protection`，简报 [2026-12-15-claude-1-P06-3-lost-pack.md](2026-12-15-claude-1-P06-3-lost-pack.md)。
+
+## 2026-12-15 · P06-3B 战败页逐件去向（claude-1）
+
+- 候选交出：`collab/p06-3b-loss-ledger-r1`，代码 `72f65e6a7`，PR [#1420](https://github.com/oZlUche/packsoudc/pull/1420) → `collab/p06-3-loss`，简报 [2026-12-15-claude-1-P06-3B-loss-ledger.md](2026-12-15-claude-1-P06-3B-loss-ledger.md)。
