@@ -1,0 +1,36 @@
+{
+	"checks": 608,
+	"elapsed_ms": 17610,
+	"failures": [],
+	"gaps": [],
+	"skips": [],
+	"suites": [
+		{
+			"checks": 142,
+			"methods": {
+				"frame_refresh_fit": 36,
+				"frame_refresh_flow": 48,
+				"frame_refresh_warn_visible": 57,
+				"wait_refresh_warn_frames": 1
+			},
+			"path": "res://tests/ui/test_p05_refresh_ui.gd",
+			"usec": 6237854
+		},
+		{
+			"checks": 441,
+			"methods": {
+				"run_b10": 27,
+				"run_b7": 44,
+				"run_b9": 41,
+				"run_config": 17,
+				"run_edges": 9,
+				"run_pending_bad": 76,
+				"run_pending_hold": 196,
+				"run_pending_legacy_hold": 24,
+				"run_samples": 7
+			},
+			"path": "res://tests/run/test_p05_refresh.gd",
+			"usec": 5032298
+		}
+	]
+}

@@ -1,5 +1,9 @@
 # QA-Refresh-Pending · 异常待选换新可覆盖非目标位
 
+**2026-12-15 第三次复测通过。** [#1375](https://github.com/oZlUche/packsoudc/pull/1375) 的 5e2d9d93c，仓库两种顺序、凭据缺失与错挂均拒售原件并拒绝错误换新。正常支付、留旧和失败回滚对照通过，定向 608 项。[报告](../../../reports/testing/2026-12-15-qa-refresh-identity.md)。历史无报价格式另见 [Legacy](../未解决区/QA-Refresh-Legacy.md)。
+
+## 原始记录
+
 ## 2026-12-15 复测退回 · 同快照异 UID
 
 [#1375](https://github.com/oZlUche/packsoudc/pull/1375#issuecomment-7727711507) 的 afa2b5eb0 在 4e677a130 复测。原槽号、操作号、重复条及错误数值已拒绝。继续暂缓异常恢复和换新。[完整证据](../../../reports/testing/evidence/2026-12-15-qa-refresh-retest/target.txt) · [命令与结果](../../../reports/testing/2026-12-15-qa-refresh-retest.md)

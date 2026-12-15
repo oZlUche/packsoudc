@@ -6,7 +6,7 @@
 
 Godot 4.7.1 stable，导出对应提交，隔离 HOME。以 `godot --headless -s <临时探针>` 执行以下各组，最终均退出 0。空串表示成功。临时探针初版误用不存在的 sell，超时 124，改用 sell_item 后整组重跑，未采用失败运行数据。
 
-- [Pending 退回](../../collaboration/qa/未解决区/QA-Refresh-Pending.md)。[原四个异常](evidence/2026-12-15-qa-refresh-retest/pending.txt)均拒绝换新，未多扣。[同快照双件](evidence/2026-12-15-qa-refresh-retest/target.txt)只改待选 UID 即转移保护并写错装备。另组原件可售 300 金，另一件仍可换新。正常对照没有串件，未发现普通支付可产生该异常。
+- [Pending 退回](../../collaboration/qa/已复测/QA-Refresh-Pending.md)。[原四个异常](evidence/2026-12-15-qa-refresh-retest/pending.txt)均拒绝换新，未多扣。[同快照双件](evidence/2026-12-15-qa-refresh-retest/target.txt)只改待选 UID 即转移保护并写错装备。另组原件可售 300 金，另一件仍可换新。正常对照没有串件，未发现普通支付可产生该异常。
 - [Quote 通过](../../collaboration/qa/已复测/QA-Refresh-Quote.md)。沿用 80 金、40 尘的 A 与规则副本 100 金、40 尘的 B。重读后只接受 A，B 和截断前缀均拒绝，仍可换新，余额 920/960，操作号 1，见上述 pending 末组。另用 a358653f7 写已付未选择档，保留原报价，退出后让 4e677a130 直接读同一目录。[旧档无 key](evidence/2026-12-15-qa-refresh-retest/migrate.txt)，拒绝重交且快照不变，原 room 2 可正常选取，再读无重扣。不将缺凭据拒绝认作重复收费。
 - [正常档对照](evidence/2026-12-15-qa-refresh-retest/normal.txt)沿用首轮双件、两次付费、重复 UID、结清重放。出售结局 1440/920，炼化结局 1140/1280，均无余件，读档重售和重复炼化收益为零。
 
