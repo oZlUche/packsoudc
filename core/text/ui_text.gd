@@ -238,6 +238,9 @@ const TEXT := {
 	"parcel.yes": {"zh": "开启", "en": "Open"},
 	"parcel.no": {"zh": "暂不开启", "en": "Not now"},
 	"parcel.failed": {"zh": "没能开启，包裹还在原处。", "en": "Couldn't open it. The parcel is still here."},
+	"parcel.stale": {"zh": "包裹状态已变化，请重新查看。", "en": "The parcel has changed. Please check it again."},     # 4B 接线（acceptance#parcel-delivery 1）
+	"parcel.checking": {"zh": "正在核对包裹，暂时无法开启。", "en": "Checking the parcel. It can't be opened right now."},
+	"parcel.resume_search": {"zh": "继续搜索", "en": "Resume search"},
 	"parcel.marked": {"zh": "遗失包裹（地图协会标记）", "en": "Lost parcel (marked by the Cartographers' Society)"},
 	"parcel.risk": {"zh": "附近：%s", "en": "Nearby: %s"},
 	"parcel.risk_battle": {"zh": "战斗 ×%d", "en": "battle ×%d"},

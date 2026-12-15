@@ -1153,15 +1153,64 @@ func parcel_box_here() -> bool:
 	return P06ParcelTrip.box_here(run)
 
 
-## P06-4 r2：确认开启。重查身份后一次提交：局外那一包取走、本局容器装好、记已开；先写局内档再写局外档，
-## 任一步写不进整笔退回（包还在局外、没有容器、不露内容）。成功后给看容器。返回空串 = 开了；否则原因
-func open_parcel() -> String:
-	var why := parcel_open_why()
-	if why != "":
-		return why
+## P06-4 r2：弹窗那一刻的请求身份（界面保存原样，确认 / 重访时交回；不在确认时按现状重造）
+func parcel_request(kind: String = P06ParcelOpen.CONFIRM) -> Dictionary:
+	return P06ParcelTrip.request(run, kind, settings.save_slot if settings != null else 0)
+
+
+## P06-4 r2（4B 接线）：玩家此刻站的点能不能接一个操作。确认框本身不算；战斗、等着选的事件、转场队列、
+## 别的屏开着都不行。满包、普通搜索用完不影响
+func parcel_operable() -> bool:
+	if run == null or run.is_over() or run.phase != RunState.Phase.ON_MAP or screen != Screen.MAP or not _queue.is_empty():
+		return false
+	var here := run.current_node()
+	return P06ParcelTrip.explored(run, here) and run.events.pending_event() == null and run.events.pending_battle.is_empty()
+
+
+## 最近一次交给 4B 的判定（测试与交接样例看；不存档）
+var last_parcel_decision: Dictionary = {}
+
+
+## P06-4 r2 + 4B：带着原请求交判定。先核存档槽，再交 [method P06ParcelOpen.decide]；空 [param req] = 此刻现取（只给直接调用的测试 / 工具）
+func _parcel_decide(req: Dictionary, kind: String) -> Dictionary:
+	if req.is_empty():
+		req = parcel_request(kind)
+	if req.is_empty() or settings == null or int(req.get(P06ParcelTrip.SLOT, -1)) != settings.save_slot:
+		last_parcel_decision = {"reason": "slot", "action": P06ParcelOpen.REJECT}
+		return last_parcel_decision
+	last_parcel_decision = P06ParcelTrip.decide(run, meta, parcel_map(), req, parcel_operable())
+	return last_parcel_decision
+
+
+## P06-4 r2：确认开启（[param req] = 弹窗时记下的原请求）。4B 判 OPEN 才由这里提交：先在只读下装箱、逐件核对，
+## 全部装下才取走局外那一包、本局容器装好、记已开 + 凭据；先写局内档再写局外档，任一步写不进整笔退回
+## （包还在局外、没有容器、不露内容）。4B 判 RESTORE（这一趟已开过）给看原容器，不再注入。返回空串 = 开了 / 给看了；
+## 否则 [constant P06ParcelTrip.WHY_SAVE_FAILED]（已退回）/ [constant P06ParcelTrip.WHY_HELD]（待核）/ [constant P06ParcelTrip.WHY_STALE]（旧请求）等
+func open_parcel(req: Dictionary = {}) -> String:
+	if run == null or run.parcel_trip.is_empty():
+		return P06ParcelTrip.WHY_NONE
+	if bool(run.parcel_trip.get(P06ParcelTrip.HELD, false)):
+		return P06ParcelTrip.WHY_HELD     # 这一趟读档时对不上：暂缓，不交判定
+	var got := _parcel_decide(req, P06ParcelOpen.CONFIRM)
+	match String(got["action"]):
+		P06ParcelOpen.RESTORE:
+			_go(Screen.LOOT, {"container": run.parcel_box})     # 已开过：同一个容器，不注入
+			return ""
+		P06ParcelOpen.HOLD:
+			return P06ParcelTrip.WHY_UNREADABLE if String(got["reason"]) == P06ParcelOpen.BAD_ITEMS else P06ParcelTrip.WHY_HELD
+		P06ParcelOpen.OPEN:
+			return _commit_parcel(got["plan"])
+	return P06ParcelTrip.WHY_STALE
+
+
+func _commit_parcel(plan: Dictionary) -> String:
 	var trip := run.parcel_trip
-	var map_id := StringName(String(trip[P06ParcelTrip.MAP]))
+	var map_id := StringName(String(plan[P06ParcelOpen.MAP]))
 	var parcel := P06MapParcels.of(meta, map_id)     # 先只读：装好、核对完才取走（QA-Recovery-Identity）
+	if String(parcel.get("event", "")) != String(plan[P06ParcelOpen.EVENT]) or P06ParcelTrip.keys_of(parcel) != (plan["keys"] as Array):
+		return P06ParcelTrip.WHY_STALE
+	if P06ParcelTrip.contents_why(parcel, items) != "":
+		return P06ParcelTrip.WHY_UNREADABLE
 	var src := P06MapParcels.instances(parcel, items)
 	if src.size() != (parcel.get("items", []) as Array).size():
 		return P06ParcelTrip.WHY_UNREADABLE     # 有读不出的条目：不开，原样留着
@@ -1174,12 +1223,13 @@ func open_parcel() -> String:
 	var box := P06ParcelTrip.box_of(fresh, width)
 	if box == null or P06ParcelTrip.box_count(box) != P06MapParcels.count_of(parcel):
 		return P06ParcelTrip.WHY_BOX     # 装不下全部：不开，原样留着
-	P06MapParcels.take(meta, map_id, String(trip[P06ParcelTrip.EVENT]))
+	P06MapParcels.take(meta, map_id, String(plan[P06ParcelOpen.EVENT]))
 	run.parcel_box = box
 	trip[P06ParcelTrip.OPENED] = true
+	trip[P06ParcelTrip.BOX] = String(plan["receipt"][P06ParcelOpen.CONTAINER])     # 凭据：本局容器编号
 	var uids: Array = []
 	for inst in fresh:
-		uids.append(inst.uid)     # 第 i 条装成了容器里哪一件（和 keys 同序）
+		uids.append(inst.uid)     # 第 i 条装成了容器里哪一件（和 keys 同序；检验线 QA-Recovery-Identity 7ff68a294）
 	trip[P06ParcelTrip.TX] = {"keys": P06ParcelTrip.keys_of(parcel), "count": P06ParcelTrip.box_count(box), "uids": uids}     # 核对依据，和局内档一起写
 	for inst in box.items():
 		run.record_source(inst, "parcel")
@@ -1187,6 +1237,7 @@ func open_parcel() -> String:
 	if not run_ok or not save_meta():
 		trip[P06ParcelTrip.OPENED] = false     # 整笔退回
 		trip.erase(P06ParcelTrip.TX)
+		trip.erase(P06ParcelTrip.BOX)
 		run.parcel_box = null
 		for inst in box.items():
 			run.item_sources.erase(str((inst as ItemInstance).uid))
@@ -1198,12 +1249,17 @@ func open_parcel() -> String:
 	return ""
 
 
-## P06-4 r2：回到开过的本局容器（站在那个点上才行）
-func open_parcel_box() -> bool:
-	if not parcel_box_here():
-		return false
+## P06-4 r2：回到开过的本局容器（[param req] = 弹窗时记下的原请求；站在那个点上、4B 判 RESTORE 才给看）
+func open_parcel_box(req: Dictionary = {}) -> bool:
+	if run == null or run.parcel_trip.is_empty() or not _parcel_restore(req):
+		return false     # 4B 判 RESTORE 才给看（凭据、容器、当点都对得上；取空了的容器也还是它）
 	_go(Screen.LOOT, {"container": run.parcel_box})
 	return true
+
+
+## 重访原容器前交 4B 核对（凭据、容器、当点）；只有 RESTORE 才算
+func _parcel_restore(req: Dictionary = {}) -> bool:
+	return String(_parcel_decide(req, P06ParcelOpen.VIEW)["action"]) == P06ParcelOpen.RESTORE
 
 
 ## P06-3 r2：这一局算哪张正式地图的包裹（教程、试玩切片返回 &""）
@@ -2493,8 +2549,8 @@ func _reopen_entry() -> Dictionary:
 		return {"screen": Screen.EVENT, "node": here, "rest": true}     # 作者 10-22：「先回地图」的点，点节点 / 放大镜就再弹
 	if exit_here and not exit_closed:
 		return {"screen": Screen.EVENT, "node": here, "rest": true}     # 作者 11-21：没撤的撤离点，只要没关就能再打开
-	if P06ParcelTrip.box_here(run) and run.events.current_search == null:
-		return {"screen": Screen.LOOT, "container": run.parcel_box}     # P06-4 r2：开过的遗失包裹，回来接着拿
+	if P06ParcelTrip.box_here(run) and run.events.current_search == null and _parcel_restore():
+		return {"screen": Screen.LOOT, "container": run.parcel_box}     # P06-4 r2：开过的遗失包裹，回来接着拿（4B 判 RESTORE 才给）
 	if ChestPlacer.waiting(here):
 		return {"screen": Screen.CHEST, "node": here}     # 154：没开锁的宝箱，站着随时能再开（404：精英留下的也算）
 	var altar := AltarModule.of(run)

@@ -109,7 +109,7 @@ static func open_why(run: RunState, meta: MetaState) -> String:
 	if bool(trip.get(OPENED, false)):
 		return WHY_OPENED
 	var here := run.current_node()
-	if here == null or here.id != node_of(run) or not here.is_visited():
+	if here == null or here.id != node_of(run) or not explored(run, here):
 		return WHY_NOT_HERE
 	var p := P06MapParcels.of(meta, StringName(String(trip[MAP])))
 	if p.is_empty() or String(p.get("event", "")) != String(trip[EVENT]):
@@ -117,6 +117,14 @@ static func open_why(run: RunState, meta: MetaState) -> String:
 	if contents_why(p, run.items) != "":
 		return WHY_UNREADABLE
 	return ""
+
+
+## 玩家实际探查到了这个点：走过了，或者正站在这里、普通搜索开着（还没搜完也算；搜尽了照样算）
+static func explored(run: RunState, here: MapNode) -> bool:
+	if here == null:
+		return false
+	var s := run.events.current_search if run.events != null else null
+	return here.is_visited() or (s != null and s.node == here)
 
 
 ## 包里每一条都读得出、键不重复（空串 = 能开）。只看数据，不建实例
@@ -324,6 +332,81 @@ static func finish_on_load(run: RunState, meta: MetaState) -> String:
 		return LOAD_FINISHED
 	trip[HELD] = true
 	return LOAD_HELD
+#endregion
+
+
+#region 4B 判定接线（P06-4.md#join-4b）
+## 开启 / 重访时交给二线 [P06ParcelOpen] 的那几样，全从真实局内档与局外档现取；弹窗时记下的原请求由界面保存、原样交回。
+## 一趟的开启凭据就是局内档里这一趟的记录本身（已开 + 落点 + 图 + 包的事件）：和局内档一起写、一起读回，
+## 离开本局随局内档一起清掉；取空了容器身份还在（[member RunState.parcel_box] 是空的、不是没有）
+
+const BOX := "box"                     # 开启时记下的本局容器编号（[method P06ParcelOpen.container_of]）
+const SLOT := "slot"                   # 原请求带的存档槽（二线不读，一线先核）
+const WHY_STALE := "stale"             # 原请求已经对不上（旧窗口、别的远征 / 图 / 档、不在当点、当点现在不能操作）
+
+## 弹窗那一刻的请求身份（[param kind] = [constant P06ParcelOpen.CONFIRM] 或 [constant P06ParcelOpen.VIEW]）
+static func request(run: RunState, kind: String, slot: int) -> Dictionary:
+	var here := run.current_node() if run != null else null
+	var trip := run.parcel_trip if run != null else {}
+	if run == null or here == null or trip.is_empty():
+		return {}
+	return {P06ParcelOpen.KIND: kind, P06ParcelOpen.RUN: run.run_id, P06ParcelOpen.MAP: String(trip[MAP]),
+		P06ParcelOpen.EVENT: String(trip[EVENT]), P06ParcelOpen.NODE: here.id, SLOT: slot}
+
+
+## 局外这张图的跨局记录，按二线的格式（只交键）；没有为空表
+static func record_of(meta: MetaState, map_id: StringName) -> Dictionary:
+	var p := P06MapParcels.of(meta, map_id)
+	if p.is_empty():
+		return {}
+	var rows: Array = []
+	for e in p.get("items", []):
+		rows.append({P06ParcelOpen.KEY: String((e as Dictionary).get("key", ""))} if e is Dictionary else e)
+	return {P06ParcelOpen.MAP: String(p.get("map", String(map_id))), P06ParcelOpen.EVENT: String(p.get("event", "")),
+		P06ParcelOpen.ITEMS: rows}
+
+
+## 这一趟已提交的开启凭据（局内档里记着已开才有；暂缓的这一趟不交凭据，由一线先拦下）
+static func receipts(run: RunState) -> Array:
+	var trip := run.parcel_trip if run != null else {}
+	if trip.is_empty() or not bool(trip.get(OPENED, false)) or node_of(run) < 0:
+		return []
+	return [{P06ParcelOpen.RUN: run.run_id, P06ParcelOpen.MAP: String(trip[MAP]), P06ParcelOpen.EVENT: String(trip[EVENT]),
+		P06ParcelOpen.NODE: node_of(run), P06ParcelOpen.CONTAINER: box_id(run)}]
+
+
+## 这一趟真实存在的本局容器（取空了也算在）
+static func containers(run: RunState) -> Array:
+	return [box_id(run)] if run != null and run.parcel_box != null and not run.parcel_trip.is_empty() else []
+
+
+## 本局容器的编号：开启时记下的；修复前开的局内档没记就按同一规则算（同一远征、图、包 → 同一个编号）
+static func box_id(run: RunState) -> String:
+	var trip := run.parcel_trip
+	if trip.has(BOX):
+		return String(trip[BOX])
+	return P06ParcelOpen.container_of(run.run_id, String(trip.get(MAP, "")), String(trip.get(EVENT, "")))
+
+
+## 交给二线判定。[param map_id] = 这一局现在算哪张正式地图（不从这一趟的记录里抄）；[param operable] = 当点此刻能不能接操作
+static func decide(run: RunState, meta: MetaState, map_id: StringName, req: Dictionary, operable: bool) -> Dictionary:
+	var here := run.current_node() if run != null else null
+	if run == null or here == null:
+		return {"reason": P06ParcelOpen.INVALID, "action": P06ParcelOpen.INVALID, "plan": {}, P06ParcelOpen.CONTAINER: null}
+	var ex := {P06ParcelOpen.RUN: run.run_id, P06ParcelOpen.MAP: String(map_id)}
+	var placed: Dictionary = run.parcel_trip.get(PLACE, {}) if not run.parcel_trip.is_empty() else {}
+	var at := {P06ParcelOpen.NODE: here.id, P06ParcelOpen.OPERABLE: operable}
+	return P06ParcelOpen.decide(ex, req, record_of(meta, map_id), placed, at, receipts(run), containers(run))
+
+
+## 失败原因 → 给玩家看的那一行（中英同一套；都不提包里有什么）
+static func text_key(why: String) -> String:
+	match why:
+		WHY_SAVE_FAILED:
+			return "parcel.failed"          # 已确认、整笔退回、包还在
+		WHY_HELD, WHY_BOX, WHY_UNREADABLE:
+			return "parcel.checking"        # 待核
+	return "parcel.stale"                   # 旧请求
 #endregion
 
 

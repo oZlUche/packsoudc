@@ -1065,6 +1065,10 @@ func ground_warn_due() -> bool:
 		and flow.settings != null and flow.settings.leave_ground_warn
 
 
+## P06-4 r2（4B 接线）：确认框弹出那一刻记下的原请求
+var parcel_req: Dictionary = {}
+
+
 ## P06-4 r2：点当前节点时，这个点上有遗失包裹的操作就先列出来（和「回到这个点」并列）；只有包裹一项就直接走那一项。
 ## 没有包裹的操作返回 false（照旧 [method reopen]）
 func parcel_actions() -> bool:
@@ -1072,7 +1076,8 @@ func parcel_actions() -> bool:
 	var box := flow.parcel_box_here() and flow.can_reopen() and flow.run.events.current_search != null
 	if not fresh and not box:
 		return false
-	var act := open_parcel_ask if fresh else func() -> void: flow.open_parcel_box()
+	var view := flow.parcel_request(P06ParcelOpen.VIEW)     # 4B 接线：弹出这一刻的身份，点下去原样交回
+	var act := open_parcel_ask if fresh else func() -> void: parcel_view(view)
 	if not flow.can_reopen():
 		act.call()
 		return true
@@ -1089,7 +1094,8 @@ func parcel_actions() -> bool:
 		act.call(), 14)
 	first.name = "ParcelKey"
 	col.add_child(first)
-	var back := _button(UiText.t("parcel.resume"), func() -> void:
+	var resume := "parcel.resume_search" if flow.run.events.current_search != null else "parcel.resume"     # 能接着做的写操作名
+	var back := _button(UiText.t(resume), func() -> void:
 		cancel_extract()
 		reopen(), 14, UiPalette.Tier.MINOR)
 	back.name = "ResumeKey"
@@ -1102,6 +1108,7 @@ func open_parcel_ask() -> void:
 	cancel_extract()
 	_confirm = _shade(0.7, true)
 	_confirm.name = "ParcelAsk"
+	parcel_req = flow.parcel_request(P06ParcelOpen.CONFIRM)     # 4B 接线：确认框弹出时的原请求，「开启」时原样交回
 	var panel := _modal_panel(UiText.t("parcel.title"), 20)
 	panel.custom_minimum_size.x = 460
 	_confirm.get_child(0).add_child(panel)
@@ -1128,11 +1135,20 @@ func parcel_actions_open() -> bool:
 	return _confirm != null and _confirm.name == "ParcelActions"
 
 
-## 「开启」：写进去了就给看容器；写不进去包还在，提示一行
+## 「开启」：带着弹窗时的原请求交判定。写进去了就给看容器；没开成提示一行（退回 / 待核 / 旧请求各一句，不提内容）
 func parcel_yes() -> void:
+	var req := parcel_req
 	cancel_extract()
-	if flow.open_parcel() != "":
-		say(UiText.t("parcel.failed"))
+	var why := flow.open_parcel(req)
+	if why != "":
+		say(UiText.t(P06ParcelTrip.text_key(why)))
+
+
+## 回到开过的容器（[param req] = 菜单弹出时的原请求）；对不上提示一行
+func parcel_view(req: Dictionary) -> void:
+	if not flow.open_parcel_box(req):
+		var held := String(flow.last_parcel_decision.get("action", "")) == P06ParcelOpen.HOLD
+		say(UiText.t("parcel.checking" if held else "parcel.stale"))
 
 
 ## 「地上还有东西」：几件、值多少；「走」照原来那一下走（隔壁一步 / 连走），「先收拾」留下；勾了「不再提醒」再走就记进设置

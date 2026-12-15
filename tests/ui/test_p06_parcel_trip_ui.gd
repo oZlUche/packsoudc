@@ -87,6 +87,32 @@ static func frame_ask(t: TestCase, root: Window) -> void:
 	UiText.lang = keep
 
 
+static func frame_stale(t: TestCase, root: Window) -> void:
+	t.begin("P06-4 接 4B · 确认框开着时局外那一包被换掉：按「开启」用的是弹出时的原请求 → 不开、提示「包裹状态已变化，请重新查看」、不露内容")
+	var keep := UiText.lang
+	for lang in ["zh", "en"]:
+		UiText.lang = lang
+		var s := game_at_parcel(root)
+		if s["game"] == null:
+			t.check(false, "%s：开局、有落点" % lang)
+			continue
+		var flow: GameFlow = s["flow"]
+		var map = s["map"]
+		var c = s["c"]
+		map.parcel_actions()
+		t.check(map.parcel_ask_open(), "%s：确认框开着" % lang)
+		var p: Dictionary = flow.meta.map_parcels[String(c.chapter.id)]
+		p["event"] = "run-newer"     # 别处又败了一次，这张图换成了新的一包
+		var before := flow.meta.to_dict()
+		(map.find_child("ParcelYes", true, false) as Button).pressed.emit()
+		t.check(flow.screen != GameFlow.Screen.LOOT and flow.run.parcel_box == null, "%s：没开" % lang)
+		t.eq(flow.meta.to_dict(), before, "%s：局外原样" % lang)
+		t.check(Array(_texts(s["game"])).any(func(x: String) -> bool: return x.contains(UiText.t("parcel.stale"))), "%s：提示「%s」" % [lang, UiText.t("parcel.stale")])
+		(s["game"] as Node).queue_free()
+		Support.cleanup(PREFIX)
+	UiText.lang = keep
+
+
 static func frame_clue(t: TestCase, root: Window) -> void:
 	t.begin("P06-4 r2 · 地图协会线索上图：没到节点不画；调查画一片范围、落点悬停不点名；结案落点一圈 + 悬停说附近，不露包里有什么")
 	var keep := UiText.lang
