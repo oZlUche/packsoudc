@@ -170,8 +170,14 @@ static func plan(meta: MetaState, target_uid: int, t: int, source_uid: int, s: i
 	elif why == "" and meta.dust < int(out["fee"]["dust"]):
 		why = UiText.t("refresh.no_dust")
 	out["why"] = why
-	out["key"] = quote_key(out, target.state, source.state)
+	out["key"] = quote_key(out, _where(meta, target), _where(meta, source))
 	return out
+
+
+## 指纹里的一件：定义、仓库页与位置、朝向、完整状态（换件、挪位、改状态都让旧报价失效）
+static func _where(meta: MetaState, inst: ItemInstance) -> Dictionary:
+	return {"def": String(inst.def.id), "page": meta.warehouse.page_of(inst.uid), "at": [inst.origin.x, inst.origin.y],
+		"rot": inst.rotation, "state": inst.state}
 
 
 ## 选好的两条能不能换：两条都在两件的普通加工池里、值合规、换后不重复不互斥不超复杂度、不是空耗

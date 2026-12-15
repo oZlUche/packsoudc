@@ -152,6 +152,21 @@ static func run_reject(t: TestCase) -> void:
 	steel.state["weight_add"] = 1
 	t.eq(String(f.transfer_affix(kite.uid, 1, steel.uid, 1, q)["why"]), UiText.t("refresh.quote_changed"), "确认前来源状态变了：报价失效")
 	steel.state.erase("weight_add")
+	# 看完报价后来源被挪了位置（同一件、状态不变）：报价也失效
+	var wh := f.meta.warehouse
+	var order := wh.order_snapshot()
+	var home := [steel.origin, steel.rotation, wh.page_of(steel.uid)]
+	wh.remove(steel.uid)
+	var moved := false
+	for y in range(11, -1, -1):
+		for x in range(11, -1, -1):
+			if not moved and Vector2i(x, y) != home[0] and wh.place(steel, Vector2i(x, y), int(home[1]), int(home[2])):
+				moved = true
+	t.check(moved and steel.origin != home[0], "来源挪到 %s（原 %s）" % [steel.origin, home[0]])
+	t.eq(String(f.transfer_affix(kite.uid, 1, steel.uid, 1, q)["why"]), UiText.t("refresh.quote_changed"), "确认前来源挪了位置：报价失效")
+	wh.remove(steel.uid)
+	wh.place(steel, home[0], int(home[1]), int(home[2]))
+	wh.restore_order(order)
 	t.eq(_snap(f), before2, "零变化")
 	# 刷新付了费留着待选：转移暂停
 	var rq := String(AffixRefresh.plan(f.meta, axe.uid, 2, items)["key"])
