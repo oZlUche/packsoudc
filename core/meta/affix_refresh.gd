@@ -381,15 +381,6 @@ static func hold_matches(inst: ItemInstance, pend: Dictionary) -> bool:
 		and h.get("key") is String and String(h["key"]) != "" and String(h["key"]) == String(pend.get("key", ""))
 
 
-## 凭据属于这笔待选（按操作号认，不管指向哪件）
-static func _hold_of(inst: ItemInstance, op: int) -> bool:
-	if inst == null or not inst.state.has(HOLD_KEY):
-		return false
-	var h: Variant = inst.state[HOLD_KEY]
-	var v: Variant = (h as Dictionary).get("op") if h is Dictionary else h
-	return _is_int(v) and int(v) == op
-
-
 ## 整数（读档回来的整数是浮点）
 static func _is_int(v: Variant) -> bool:
 	return v is int or (v is float and float(v) == floorf(float(v)))
@@ -412,13 +403,11 @@ static func choose(meta: MetaState, op: int, take_new: bool, db: ItemDatabase = 
 	if inst != null and take_new and why == "":
 		var data := ItemAffixes.of(inst)
 		(data["rolls"] as Array)[int(pend["slot"])] = (pend["new"] as Dictionary).duplicate(true)
-	# 摘掉这一笔在所有件上的保护（冲突时凭据可能在别的件上），再摘目标自己的
+	# 结清：摘掉所有件上的待选保护（一份存档同时只有一笔待选；冲突时凭据可能在别的件上、操作号也可能被改过）
 	for raw in meta.warehouse.items():
 		var it := raw as ItemInstance
-		if it != null and _hold_of(it, op):
+		if it != null:
 			it.state.erase(HOLD_KEY)
-	if inst != null:
-		inst.state.erase(HOLD_KEY)
 	meta.process_pending = {}
 	meta.changed.emit()
 	return ""
@@ -429,15 +418,15 @@ static func held(inst: ItemInstance) -> bool:
 	return inst != null and inst.state.has(HOLD_KEY)
 
 
-## 读档后对账：没有待选时摘掉所有保护；有待选时只摘不属于这笔（操作号不同）的旧保护。
-## 不给缺凭据的件补挂保护、不挪保护 —— 缺凭据 / 对不上由 [method pending_why] 判冲突，只许留旧收尾（QA-Refresh-Pending）
+## 读档后对账：没有待选时摘掉所有保护（残留）。有待选时一件都不动 —— 不补挂、不挪、不摘：先核身份（[method pending_why]），
+## 对不上只许留旧收尾，原来挂着保护的件（真正付费的那件）在收尾前一直卖不掉（QA-Refresh-Pending）
 static func reconcile(meta: MetaState) -> void:
-	if meta == null:
+	if meta == null or not meta.process_pending.is_empty():
 		return
-	var pend := meta.process_pending
-	var op := int(pend.get("op", -1)) if not pend.is_empty() and _is_int(pend.get("op")) else -1
 	for raw in meta.warehouse.items():
 		var it := raw as ItemInstance
-		if it != null and it.state.has(HOLD_KEY) and (op < 0 or not _hold_of(it, op)):
+		if it != null:
 			it.state.erase(HOLD_KEY)
+
+
 #endregion

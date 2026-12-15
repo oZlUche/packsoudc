@@ -1096,8 +1096,13 @@ func choose_refresh(op: int, take_new: bool) -> String:
 
 
 func _refresh_snapshot(inst: ItemInstance) -> Dictionary:
+	var holds := {}     # 所有件上的待选保护（冲突时凭据可能在别的件上：写失败要一并恢复）
+	for raw in meta.warehouse.items():
+		var it := raw as ItemInstance
+		if it != null and it.state.has(AffixRefresh.HOLD_KEY):
+			holds[it.uid] = it.state[AffixRefresh.HOLD_KEY].duplicate(true) if it.state[AffixRefresh.HOLD_KEY] is Dictionary else it.state[AffixRefresh.HOLD_KEY]
 	return {"funds": meta.funds, "dust": meta.dust, "ops": meta.process_ops, "pending": meta.process_pending.duplicate(true),
-		"state": inst.state.duplicate(true) if inst != null else {}}
+		"state": inst.state.duplicate(true) if inst != null else {}, "holds": holds}
 
 
 func _refresh_restore(inst: ItemInstance, keep: Dictionary) -> void:
@@ -1107,6 +1112,15 @@ func _refresh_restore(inst: ItemInstance, keep: Dictionary) -> void:
 	meta.process_pending = keep["pending"]
 	if inst != null:
 		inst.state = keep["state"]
+	var holds: Dictionary = keep.get("holds", {})
+	for raw in meta.warehouse.items():
+		var it := raw as ItemInstance
+		if it == null or it == inst:
+			continue
+		if holds.has(it.uid):
+			it.state[AffixRefresh.HOLD_KEY] = holds[it.uid]
+		else:
+			it.state.erase(AffixRefresh.HOLD_KEY)
 	meta.changed.emit()
 
 

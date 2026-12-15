@@ -8,7 +8,7 @@ var skips: Array[String] = []
 var gaps: Array[String] = []
 var failures: Array[String] = []
 var _suite: String = ""
-## 还在跑真实帧的异步用例数（frame_ 用例里起协程等帧时 hold()，收尾 release()；跑完所有套件后运行器等它们归零再出报告）
+## 还在跑真实帧的用例数（wait_ 用例里起协程等帧时 hold()，收尾 release()；运行器等它归零再跑下一个 / 出报告）
 var waiting: int = 0
 
 

@@ -431,50 +431,68 @@ static func run_pending_bad(t: TestCase) -> void:
 static func run_pending_hold(t: TestCase) -> void:
 	t.begin("P05-4 · QA-Refresh-Pending（复测退回）：同快照两件，付费凭据绑在目标上；改指向 / 删凭据 / 凭据操作号不符 → 只许留旧，两件都不动")
 	var c := _content()
-	var items := c.items
 	var bad := {
-		"待选改指同快照的 B": func(f: GameFlow, a: int, b: int) -> void: f.meta.process_pending["uid"] = b,
+		"待选改指同快照的 B": func(f: GameFlow, _a: int, b: int) -> void: f.meta.process_pending["uid"] = b,
 		"A 的凭据被删": func(f: GameFlow, a: int, _b: int) -> void: f.meta.warehouse.get_item(a).state.erase(AffixRefresh.HOLD_KEY),
 		"A 的凭据操作号改成 8": func(f: GameFlow, a: int, _b: int) -> void: (f.meta.warehouse.get_item(a).state[AffixRefresh.HOLD_KEY] as Dictionary)["op"] = 8,
 	}
-	for k in [""] + bad.keys():
-		var tag: String = k if k != "" else "对照"
-		var f := _flow(c, [_staff(items, ["flat", "pct", "edge"]), _staff(items, ["flat", "pct", "edge"])])
-		var a: int = f.meta.warehouse.items()[0].uid
-		var b: int = f.meta.warehouse.items()[1].uid
-		t.eq(f.refresh_affix(b, 2, String(AffixRefresh.plan(f.meta, b, 2, items)["key"])), "", "%s：B 先刷第 3 位" % tag)
-		t.eq(f.choose_refresh(1, false), "", "%s：B 留旧（B 已锁 2）" % tag)
-		t.eq(f.refresh_affix(a, 2, String(AffixRefresh.plan(f.meta, a, 2, items)["key"])), "", "%s：A 再刷第 3 位" % tag)
-		t.eq(AffixRefresh.canon(ItemAffixes.of(f.meta.warehouse.get_item(a))), AffixRefresh.canon(ItemAffixes.of(f.meta.warehouse.get_item(b))), "%s：A、B 快照一样" % tag)
-		var rolls_a := AffixRefresh.canon(ItemAffixes.of(f.meta.warehouse.get_item(a))["rolls"])
-		var rolls_b := AffixRefresh.canon(ItemAffixes.of(f.meta.warehouse.get_item(b))["rolls"])
-		var new_id := String((f.meta.process_pending["new"] as Dictionary)["id"])
-		if k != "":
-			(bad[k] as Callable).call(f, a, b)
-		t.check(f.save_meta(), "%s：存档" % tag)
-		var g := S.flow(c, SLOT, 0.0, null, true)
-		var ia := g.meta.warehouse.get_item(a)
-		var ib := g.meta.warehouse.get_item(b)
-		if k == "":
-			t.eq([AffixRefresh.pending_why(g.meta, items), AffixRefresh.held(ia), AffixRefresh.held(ib)], ["", true, false], "对照：对得上，保护在 A 不在 B")
-			t.eq(g.choose_refresh(2, true), "", "对照：换新")
-			t.eq([String(((ItemAffixes.of(ia)["rolls"] as Array)[2] as Dictionary)["id"]), AffixRefresh.canon(ItemAffixes.of(ib)["rolls"])], [new_id, rolls_b], "对照：只写到 A，B 不动")
-			t.eq([AffixRefresh.held(ia), AffixRefresh.held(ib)], [false, false], "对照：结清后两件都不挂保护")
-			S.cleanup(SLOT)
-			continue
-		t.eq(AffixRefresh.held(ib), false, "%s：读档不给 B 补挂保护" % tag)
-		t.eq(AffixRefresh.pending_why(g.meta, items), UiText.t("refresh.pending_bad"), "%s：读档后判冲突" % tag)
-		var snap := AffixRefresh.canon([_snap(g, a), _snap(g, b)])
-		t.eq(g.choose_refresh(2, true), UiText.t("refresh.pending_bad"), "%s：换新拒绝" % tag)
-		t.eq(AffixRefresh.canon([_snap(g, a), _snap(g, b)]), snap, "%s：拒绝后两件零变化" % tag)
-		t.eq(g.choose_refresh(2, false), "", "%s：留旧收尾" % tag)
-		t.eq([g.meta.funds, g.meta.dust, g.meta.process_ops, g.meta.process_pending], [840, 920, 2, {}], "%s：不退不扣不重抽，待选清掉" % tag)
-		t.eq([AffixRefresh.held(ia), AffixRefresh.held(ib)], [false, false], "%s：两件都不挂保护" % tag)
-		t.eq([AffixRefresh.canon(ItemAffixes.of(ia)["rolls"]), AffixRefresh.canon(ItemAffixes.of(ib)["rolls"])], [rolls_a, rolls_b], "%s：两件词条都停在提交前" % tag)
-		var disk := MetaSave.read(items, g.meta_path, GameFlow.load_meta_rules())
-		t.eq([disk.process_pending, AffixRefresh.canon(ItemAffixes.of(disk.warehouse.get_item(a))["rolls"]), AffixRefresh.canon(ItemAffixes.of(disk.warehouse.get_item(b))["rolls"])],
-			[{}, rolls_a, rolls_b], "%s：磁盘同样" % tag)
+	for order in ["A 在前", "B 在前"]:
+		for k in [""] + bad.keys():
+			_hold_case(t, c, bad, String(k), String(order))
+
+
+## 一组：仓库顺序 [param order]（反过来再验，防按首件命中），改坏方式 [param k]（空 = 对照）
+static func _hold_case(t: TestCase, c: TestSupport.Content, bad: Dictionary, k: String, order: String) -> void:
+	var items := c.items
+	var tag: String = (k if k != "" else "对照") + "（%s）" % order
+	var sa := _staff(items, ["flat", "pct", "edge"])
+	var sb := _staff(items, ["flat", "pct", "edge"])
+	var f := _flow(c, [sa, sb] if order == "A 在前" else [sb, sa])
+	var a: int = sa.uid
+	var b: int = sb.uid
+	t.eq(f.meta.warehouse.items()[0].uid, a if order == "A 在前" else b, "%s：仓库首件" % tag)
+	t.eq(f.refresh_affix(b, 2, String(AffixRefresh.plan(f.meta, b, 2, items)["key"])), "", "%s：B 先刷第 3 位" % tag)
+	t.eq(f.choose_refresh(1, false), "", "%s：B 留旧（B 已锁 2）" % tag)
+	t.eq(f.refresh_affix(a, 2, String(AffixRefresh.plan(f.meta, a, 2, items)["key"])), "", "%s：A 再刷第 3 位" % tag)
+	t.eq(AffixRefresh.canon(ItemAffixes.of(f.meta.warehouse.get_item(a))), AffixRefresh.canon(ItemAffixes.of(f.meta.warehouse.get_item(b))), "%s：A、B 快照一样" % tag)
+	var rolls_a := AffixRefresh.canon(ItemAffixes.of(f.meta.warehouse.get_item(a))["rolls"])
+	var rolls_b := AffixRefresh.canon(ItemAffixes.of(f.meta.warehouse.get_item(b))["rolls"])
+	var new_id := String((f.meta.process_pending["new"] as Dictionary)["id"])
+	if k != "":
+		(bad[k] as Callable).call(f, a, b)
+	t.check(f.save_meta(), "%s：存档" % tag)
+	var g := S.flow(c, SLOT, 0.0, null, true)
+	var ia := g.meta.warehouse.get_item(a)
+	var ib := g.meta.warehouse.get_item(b)
+	if k == "":
+		t.eq([AffixRefresh.pending_why(g.meta, items), AffixRefresh.held(ia), AffixRefresh.held(ib)], ["", true, false], "%s：对得上，保护在 A 不在 B" % tag)
+		t.eq(g.choose_refresh(2, true), "", "对照：换新")
+		t.eq([String(((ItemAffixes.of(ia)["rolls"] as Array)[2] as Dictionary)["id"]), AffixRefresh.canon(ItemAffixes.of(ib)["rolls"])], [new_id, rolls_b], "对照：只写到 A，B 不动")
+		t.eq([AffixRefresh.held(ia), AffixRefresh.held(ib)], [false, false], "对照：结清后两件都不挂保护")
 		S.cleanup(SLOT)
+		return
+	t.eq(AffixRefresh.held(ib), false, "%s：读档不给 B 补挂保护" % tag)
+	t.eq(AffixRefresh.pending_why(g.meta, items), UiText.t("refresh.pending_bad"), "%s：读档后判冲突" % tag)
+	var snap := AffixRefresh.canon([_snap(g, a), _snap(g, b)])
+	t.eq(g.choose_refresh(2, true), UiText.t("refresh.pending_bad"), "%s：换新拒绝" % tag)
+	t.eq(AffixRefresh.canon([_snap(g, a), _snap(g, b)]), snap, "%s：拒绝后两件零变化" % tag)
+	if k != "A 的凭据被删":
+		t.eq([g.sell_item(a), AffixRefresh.held(ia)], [-1, true], "%s：真正付费的 A 卖不掉（保护留在原件上）" % tag)
+		t.eq(AffixRefresh.canon([_snap(g, a), _snap(g, b)]), snap, "%s：卖 A 被拒后零变化" % tag)
+	# 留旧写失败：待选和所有件上的保护都回原样
+	var tmp := ProjectSettings.globalize_path(AtomicFile.tmp_path(g.meta_path))
+	t.eq(DirAccess.make_dir_recursive_absolute(tmp), OK, "%s：挡住写入" % tag)
+	t.eq(g.choose_refresh(2, false), UiText.t("refresh.save_failed"), "%s：留旧写失败：撤回" % tag)
+	t.eq(AffixRefresh.canon([_snap(g, a), _snap(g, b)]), snap, "%s：写失败后待选与两件保护原样" % tag)
+	t.eq(DirAccess.remove_absolute(tmp), OK, "%s：撤去故障" % tag)
+	t.eq(g.choose_refresh(2, false), "", "%s：留旧收尾" % tag)
+	t.eq([g.meta.funds, g.meta.dust, g.meta.process_ops, g.meta.process_pending], [840, 920, 2, {}], "%s：不退不扣不重抽，待选清掉" % tag)
+	t.eq([AffixRefresh.held(ia), AffixRefresh.held(ib)], [false, false], "%s：两件都不挂保护" % tag)
+	t.eq([AffixRefresh.canon(ItemAffixes.of(ia)["rolls"]), AffixRefresh.canon(ItemAffixes.of(ib)["rolls"])], [rolls_a, rolls_b], "%s：两件词条都停在提交前" % tag)
+	var disk := MetaSave.read(items, g.meta_path, GameFlow.load_meta_rules())
+	t.eq([disk.process_pending, AffixRefresh.canon(ItemAffixes.of(disk.warehouse.get_item(a))["rolls"]), AffixRefresh.canon(ItemAffixes.of(disk.warehouse.get_item(b))["rolls"])],
+		[{}, rolls_a, rolls_b], "%s：磁盘同样" % tag)
+	S.cleanup(SLOT)
 
 
 ## B10：同一件刷新前后卖价、炼化所得一样（刷新费不进回收额）；全程账 = 起始 − 实付 + 实际回收；多扣一次或多发一份都会被判出来
