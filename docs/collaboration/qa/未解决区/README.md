@@ -14,6 +14,8 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 | 6 | [QA-Refresh-Font](QA-Refresh-Font.md) | 注释用字导致全量及内容检查失败 | 待修复 |
 | 7 | [QA-Earth-Window](QA-Earth-Window.md) | 试摆界面测试连续打开独占窗口，测试工具 | 待修复 |
 | 8 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 接续转移、合流和阶段候选回归 | 待补验 |
+| 9 | [QA-Earth-Isolation](QA-Earth-Isolation.md) | P07-0 E3 试摆后真实出征的候选顺序和重选余量 | 待补验 |
+| 10 | [QA-Selector-Blank](QA-Selector-Blank.md) | P06-3A 两处定义 ID 纯空白的拒绝规则，沿用 #1393 原编号 | 已明确预期 |
 
 760378e8d [合流复测](../../../reports/testing/2026-12-15-qa-joined.md) · [补槽来源](../已复测/QA-Fill-Source.md) · [异步统计](../已复测/QA-Wait-Stats.md) · [刷新与补槽覆盖](../未解决区/QA-Process-Coverage.md)。7e9b87f5f [补槽提示](../已复测/QA-Fill-Stale.md)复测通过。转移仍为独立候选。
 
