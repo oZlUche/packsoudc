@@ -2252,7 +2252,9 @@ func _settle_run() -> void:
 		if p06_on() and not meta.settled_runs.has(result.run_id):
 			P06Recovery.settle(meta, run, result)     # P06-4：这一趟放了行囊的先判取回 / 没取回（再决定能不能留新的一份）
 		if p06_on() and not result.is_extracted() and not meta.settled_runs.has(result.run_id):
-			P06LostPack.attach(result, lost_pack_rules, meta.has_lost_pack())     # P06-3：从未保护损失里挑一件进遗失行囊（同一次结算写进局外）
+			var rules := lost_pack_rules.duplicate(true)
+			rules["chances"] = int(rules.get("chances", 3)) + P06Recovery.finale_bonus(meta, rules)     # P06-4：结案的额外机会只随新记录写一次
+			P06LostPack.attach(result, rules, meta.has_lost_pack())     # P06-3：从未保护损失里挑一件进遗失行囊（同一次结算写进局外）
 		last_absorbed = meta.absorb(result, run.buff_context().death_refund_percent if run != null else 0)     # 统一教程 D2：切片也按阶梯发见识
 		if bool(last_absorbed.get("duplicate", false)):
 			if writable():
