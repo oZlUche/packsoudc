@@ -1,0 +1,6 @@
+suite	method	2ddaf548d	d8e1695f8
+res://tests/run/test_p05_catalog.gd	run_negatives	9	11
+res://tests/run/test_p05_gold_prep.gd	run_catalog	—	6
+res://tests/run/test_p05_gold_prep.gd	run_grand_gems	—	12
+res://tests/run/test_p05_gold_prep.gd	run_route	—	12
+res://tests/ui/test_p05_gold_prep_ui.gd	frame_grand_lock_and_quote	—	20
