@@ -266,6 +266,107 @@ func _build_summary() -> void:
 			_continue.disabled = false)
 	if _side != null:
 		_side.visible = _ledger.is_revealed()
+	if not extracted:
+		_add_detail(page)
+
+
+## P06-3 r2（沿用 3B 的展示）：战败页「逐件去向」—— 继续钮右边一枚小石键，按下账单换成一块可滚动的明细（[P06ParcelLedger] 分组），再按收起。
+## 只读：展开、收起、滚动都不碰账目；没有可列的（空手倒下）不摆这枚键
+const DETAIL_TOGGLE_AT := Vector2(950, 839)
+const DETAIL_TOGGLE_SIZE := Vector2(180, 67)
+const DETAIL_TOGGLE_ART := "result/btn_small_stone"
+const DETAIL_PAD := 18
+const DETAIL_ROW_PX := 22
+const DETAIL_HEAD_PX := 26
+var _detail_toggle: Button = null
+var _detail: PanelContainer = null
+var _detail_groups: Array = []
+
+
+func _add_detail(page: Control) -> void:
+	_detail_toggle = null
+	_detail = null
+	_detail_groups = P06ParcelLedger.groups(_r, flow.items)
+	if _detail_groups.is_empty():
+		return
+	_detail = detail_sheet(_detail_groups)
+	_detail.visible = false
+	page.add_child(_place(_detail, LEDGER_AT, LedgerView.LEDGER_SIZE))
+	var en := UiText.lang == "en"
+	_detail_toggle = UiTheme.make_art_text_button(UiText.t("loss_ledger.show"), toggle_detail, DETAIL_TOGGLE_ART,
+		DETAIL_TOGGLE_SIZE, DETAIL_TOGGLE_SIZE / 2.0, 20 if en else 24, CONTINUE_BLEED)
+	_detail_toggle.name = "DetailToggle"
+	page.add_child(_place(_detail_toggle, DETAIL_TOGGLE_AT, DETAIL_TOGGLE_SIZE))
+
+
+## 明细的那块凹槽：组头一行，下面每行「名字 ×N · 说明」，超出就滚动
+static func detail_sheet(groups: Array) -> PanelContainer:
+	var box := side_box(PanelContainer.new())
+	box.name = "LossDetail"
+	var scroll := ScrollContainer.new()
+	scroll.name = "Scroll"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(scroll)
+	var col := UiTheme.vbox(6)
+	col.name = "Rows"
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(col)
+	var width := LedgerView.LEDGER_SIZE.x - 2.0 * DETAIL_PAD - 24.0
+	var first := true
+	for g: Dictionary in groups:
+		if not first:
+			col.add_child(_rule_line())
+		first = false
+		var head := _section_head(UiText.t("loss_ledger." + String(g["key"])), DETAIL_HEAD_PX)
+		head.set_meta(&"group", String(g["key"]))
+		col.add_child(head)
+		for row: Dictionary in g["rows"]:
+			var line := UiTheme.make_wrapped(P06ParcelLedger.row_text(row), DETAIL_ROW_PX, LedgerView.INK_LABEL, width)
+			line.set_meta(&"group", String(g["key"]))
+			col.add_child(line)
+	return box
+
+
+## 展开 / 收起明细：展开时账单先全显（继续可点），换成明细；收起换回账单
+func toggle_detail() -> void:
+	if _detail == null:
+		return
+	var open_ := not _detail.visible
+	if open_ and _ledger != null and not _ledger.is_revealed():
+		_ledger.reveal_all()
+	_detail.visible = open_
+	if _ledger != null:
+		_ledger.visible = not open_
+	if _detail_toggle != null:
+		_detail_toggle.text = UiText.t("loss_ledger.hide") if open_ else UiText.t("loss_ledger.show")
+
+
+func detail_toggle() -> Button:
+	return _detail_toggle
+
+
+func detail_panel() -> PanelContainer:
+	return _detail
+
+
+func detail_scroll() -> ScrollContainer:
+	return _detail.find_child("Scroll", true, false) as ScrollContainer if _detail != null else null
+
+
+func detail_groups() -> Array:
+	return _detail_groups
+
+
+## 明细里显示的字，按行（组头 + 各行）
+func detail_texts() -> PackedStringArray:
+	var out := PackedStringArray()
+	if _detail == null:
+		return out
+	var col := _detail.find_child("Rows", true, false)
+	for c in col.get_children():
+		if c is Label:
+			out.append((c as Label).text)
+	return out
 
 
 ## 319：账单左边一列 —— 见识和这一局的委托合成一张纸（作者 2026-12-03 选 C：见识画成一根分数尺，档位刻在尺上；

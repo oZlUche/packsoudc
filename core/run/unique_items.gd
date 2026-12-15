@@ -1,12 +1,13 @@
 class_name UniqueItems
 extends RefCounted
 ## 281 第三步：带 `unique` 的道具全局只许有一件。
-## 仓库、带回来还没收的棋盘、市场货架、本局的棋盘 / 地上 / 保险箱 / 各点存放、等着拿的战利品、
+## 仓库、包架、各图遗失包裹与暂缓区（P06-3 r2）、带回来还没收的棋盘、市场货架、本局的棋盘 / 地上 / 保险箱 / 各点存放、等着拿的战利品、
 ## 搜索的收获箱、商店（货架 / 买回）、地图上敌人带着的、等着开打的那一场 —— 任一处有，就算已有。
 
 
-## 已有的独一道具 id（StringName → true）。meta / run 都可以是 null；items 缺省用 run 的
-static func owned_ids(meta: MetaState, run: RunState = null, items: ItemDatabase = null) -> Dictionary:
+## 已有的独一道具 id（StringName → true）。meta / run 都可以是 null；items 缺省用 run 的。
+## [param skip_parcel]：这张图的遗失包裹不算（同图再败结算时，那一包马上就要放掉）
+static func owned_ids(meta: MetaState, run: RunState = null, items: ItemDatabase = null, skip_parcel: StringName = &"") -> Dictionary:
 	var out := {}
 	if meta == null and run != null:
 		meta = run.meta
@@ -20,6 +21,9 @@ static func owned_ids(meta: MetaState, run: RunState = null, items: ItemDatabase
 			_add_insts(out, meta.board.items())
 		for e in meta.market_stock:
 			_add_id(out, e.get("id", ""), items)
+		if meta.rack != null:
+			_add_insts(out, meta.rack.items())     # P06-3 r2：包架上的也算（独一的包）
+		out.merge(P06MapParcels.unique_ids(meta, items, skip_parcel))     # P06-3 r2：所有地图的未开包裹和暂缓区
 	if run != null:
 		_add_insts(out, run._owned_now())
 		var stored := NodeStorageModule.of(run)
