@@ -12,7 +12,7 @@ extends RefCounted
 ##
 ## 一个包（[member MetaState.map_parcels] 的值，存档逐字写）：
 ## `{"map": 图 id, "event": 失败那一局的 run_id, "started": run_id 里的开局毫秒（读不出 0）, "at": 结算时刻,
-##   "items": [{"key": "run_id#局内编号", "item": 清过局内临时层的实物（uid 为 -1）}]}`
+##   "items": [{"key": "run_id#局内编号", "item": 清过局内临时层的实物（uid 为 ItemInstance.NONE）}]}`
 
 const PATH_KEY := "map_parcels"
 const HOLDS_KEY := "parcel_holds"
@@ -186,7 +186,7 @@ static func of(meta: MetaState, map_id: StringName) -> Dictionary:
 	return meta.map_parcels.get(String(map_id), {})
 
 
-## 包里的实物（新实例、uid 为 -1，按存的顺序）；读不出的跳过
+## 包里的实物（新实例、uid 为 ItemInstance.NONE，按存的顺序）；读不出的跳过
 static func instances(parcel: Dictionary, items: ItemDatabase) -> Array[ItemInstance]:
 	var out: Array[ItemInstance] = []
 	if items == null:

@@ -1215,3 +1215,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P06-1 共用托付（claude-1）
 
 - 候选交出：`collab/p06-1-entrust`，代码 `93cf22a93` + `78a9468ad`，PR [#1394](https://github.com/oZlUche/packsoudc/pull/1394)，简报 [2026-12-15-claude-1-P06-1-entrust.md](2026-12-15-claude-1-P06-1-entrust.md)。
+
+## 2026-12-15 · P06-3 r2 每张地图一个遗失包裹（claude-1）
+
+- 候选交出：`collab/p06-3-map-parcels-r2`（基线 `5b83712af`），代码 `d0d26b5ef`，PR [#1454](https://github.com/oZlUche/packsoudc/pull/1454) → `collab/p06-2-protection`，简报 [2026-12-15-claude-1-P06-3-r2-map-parcels.md](2026-12-15-claude-1-P06-3-r2-map-parcels.md)。请 Codex 定 4 点（切片是否参与、券算不可保留、明细文字、写盘失败语义）。
