@@ -2325,7 +2325,7 @@ const TEXT := {
 	"fill.slots": {"zh": "词条 %d / %d", "en": "Affixes %d / %d"},
 	"fill.cands": {"zh": "可能补上：", "en": "Possible results:"},
 	"fill.fee": {"zh": "补一条 %d 金币、%d 尘", "en": "One affix: %d coins, %d Omnires"},
-	"fill.warn": {"zh": "随机追加一条，直接生效，不能重选", "en": "Adds one random affix. It takes effect at once and can't be rerolled here"},
+	"fill.warn": {"zh": "随机追加一条，直接生效，不能重选", "en": "Adds one random affix that takes effect at once; there is no keep-or-replace choice"},
 	"fill.confirm": {"zh": "付费补一条", "en": "Pay and add"},
 	"fill.added": {"zh": "补上了：%s", "en": "Added: %s"},
 	"fill.src_process": {"zh": "（补槽）", "en": " (added)"},

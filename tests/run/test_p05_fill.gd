@@ -26,10 +26,10 @@ static func _bare(items: ItemDatabase, id: StringName, dust_made: bool = true) -
 	return inst
 
 
-## 一件蓝装，掉落出生一槽 flat（slots 1、无缺口），第 1 条锁成加工位
+## 一件蓝装，全真料打造出生一槽 flat（slots 1、无缺口），第 1 条锁成加工位
 static func _blue_locked(items: ItemDatabase) -> ItemInstance:
 	var inst := ItemInstance.create(items.get_def(BLUE), 0)
-	inst.state[ItemAffixes.KEY] = {"v": ItemAffixes.RULES_VERSION, "src": ItemAffixes.SRC_LOOT, "slots": 1, "rolls": [{"id": "flat", "value": 1}], "lock": 0}
+	inst.state[ItemAffixes.KEY] = {"v": ItemAffixes.RULES_VERSION, "src": ItemAffixes.SRC_REAL, "slots": 1, "rolls": [{"id": "flat", "value": 1}], "lock": 0}
 	return inst
 
 
@@ -156,7 +156,7 @@ static func run_commit(t: TestCase) -> void:
 	t.eq(bq["fee"], {"funds": 40, "dust": 20}, "蓝装费用 40 金 20 尘")
 	t.eq(String(g.fill_affix(blue.uid, String(bq["key"]))["why"]), "", "蓝装补上了")
 	var bd := ItemAffixes.of(blue2)
-	t.eq([int(bd[AffixRefresh.LOCK_KEY]), String(bd["src"]), int(bd["slots"])], [0, ItemAffixes.SRC_LOOT, 1], "锁位、原来源、出生槽数不变")
+	t.eq([int(bd[AffixRefresh.LOCK_KEY]), String(bd["src"]), int(bd["slots"])], [0, ItemAffixes.SRC_REAL, 1], "锁位、原来源、出生槽数不变")
 	t.eq((bd["rolls"] as Array)[0], {"id": "flat", "value": 1}, "旧条逐项不变")
 	t.eq(String(((bd["rolls"] as Array)[1] as Dictionary)["src"]), AffixRefresh.ROLL_SRC, "第 2 条记加工来源")
 	t.check(String(((bd["rolls"] as Array)[1] as Dictionary)["id"]) != "flat", "不和旧条重复")
