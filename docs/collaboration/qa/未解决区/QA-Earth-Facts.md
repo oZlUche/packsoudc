@@ -1,5 +1,9 @@
 # QA-Earth-Facts · 双盾战后提示与时间轴
 
+## 1P 借盾入口 · 2026-12-15
+
+[主线实测](../../../reports/testing/2026-12-15-earth-pick-and-challenge.md) `a26dcbe62` 同样看到[英文大号标题重叠](https://github.com/oZlUche/packsoudc/blob/a26dcbe62/docs/reports/testing/evidence/2026-12-15-p07-1p-try-layout/p07_1p_en_large_1_offer.jpg)。选牌框上沿同时显示 “Pick a starting point” 和 “This pick is for level 2”。与 1E、1F 合并核对自然选点后进选牌、借盾和返回时的标题层级。辅助截图无法区分工具跳步与实际残留，未判为新增缺陷。
+
 ## 1F 选用图证 · 2026-12-15
 
 [主线实测](../../../reports/testing/2026-12-15-earth-memory-and-layout.md) `5a9e80cba` 的[英文大号选用](https://github.com/oZlUche/packsoudc/blob/5a9e80cba/docs/reports/testing/evidence/2026-12-15-p07-1f-earth-memory/p07_1f_en_large_3_again.jpg)主框为 Use it，背景仍有 Try it 和出生点提示。随 1E 区分工具直接选点与自然流程，核对旧按钮不能接收输入。万神院底部已开启状态的文字反差也请一并核对。

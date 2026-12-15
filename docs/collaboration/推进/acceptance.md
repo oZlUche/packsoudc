@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="pick-challenge"></a>
+## 2026-12-15 · 选牌借盾和双盾挑战
+
+[1P #1508](https://github.com/oZlUche/packsoudc/pull/1508) `a26dcbe62` 与 [1O #1509](https://github.com/oZlUche/packsoudc/pull/1509) `690fecb9e` 各自通过[核心实测](../../reports/testing/2026-12-15-earth-pick-and-challenge.md)。允许接入 [1S](发布/P07-1S.md)，合流版待验。两线继续 1R → 1S、1Q → 1T，不用回旧卡单独改文案。
+
+1. 1P 保留标题中的「不影响本局」，说明缩为「两面盾只供试摆，不计发现。实际效果看选牌页的当前装备。返回或按 Esc 继续选牌。」英文可用 “These shields are for practice only and won’t count as a discovery. Check the card screen for the effect on your gear. Use Back or Esc to return.” 发现后再进也不借此改偏好。
+2. 1O 保留 A、B 标识、问题和按实际差值解释的措辞。打开目标时可选 A 作提示来源，不自动给示例。只有达成后主动点「再试一种摆法」才回到初始布局，保留题目和试用开关。打开、收起或达成时都保留玩家摆法。
+3. 允许万神院双盾与 1C 免费页自选挑战。模拟远征、普通选牌借盾和质变背包试摆都不出题，避免干扰当下的选牌决定。
+
+[QA-Earth-Facts](../qa/未解决区/QA-Earth-Facts.md) 与 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md) 接手显示与切换边界。[QA-Entrust-Stack](../qa/未解决区/QA-Entrust-Stack.md) 仅暂缓托付格内封存与草稿混堆路线放行，其余包裹与赐福开发继续。
+
 <a id="altar-review"></a>
 ## 2026-12-15 · 神坛改信预览
 

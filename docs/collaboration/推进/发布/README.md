@@ -15,8 +15,8 @@
 | 一线 | [P07-1E 局内试用](P07-1E.md) | [#1494 已接](https://github.com/oZlUche/packsoudc/pull/1494)，[局内试用已核](../acceptance.md#trial-and-draw) | `collab/p07-1e-earth-trial-r1` |
 | 一线 | [P07-1F 发现与偏好](P07-1F.md) | [#1502 核心已核](https://github.com/oZlUche/packsoudc/pull/1502)，[偏好裁定](../acceptance.md#memory-layout) | `collab/p07-1f-earth-memory-r1` |
 | 一线 | [P07-1N 神坛改信预览](P07-1N.md) | [#1505 预览已核](https://github.com/oZlUche/packsoudc/pull/1505)，独立从 1J 起步 | `collab/p07-1n-altar-preview-r1` |
-| 一线 | [P07-1P 普通选牌先试摆](P07-1P.md) | [#1508 已接](https://github.com/oZlUche/packsoudc/pull/1508)，基于 1E，借用 1K | `collab/p07-1p-try-before-pick-r1` |
-| 一线 | [P07-1R 质变选牌试摆](P07-1R.md) | 1M 已交，1P 有可测提交后接 | `collab/p07-1r-live-qual-layout-r1` |
+| 一线 | [P07-1P 普通选牌先试摆](P07-1P.md) | [#1508 核心已核](https://github.com/oZlUche/packsoudc/pull/1508)，基于 1E，借用 1K | `collab/p07-1p-try-before-pick-r1` |
+| 一线 | [P07-1R 质变选牌试摆](P07-1R.md) | [#1515 已接](https://github.com/oZlUche/packsoudc/pull/1515)，从 1P 接 1M | `collab/p07-1r-live-qual-layout-r1` |
 | 一线 | [P07-1S 同趟试摆、选用与改信](P07-1S.md) | 1R 后接，受阻可先从 1F 接 1N | `collab/p07-1s-earth-run-r1` |
 | 二线 | [P06-4A r2 随机落点](P06-4A.md) | [#1456 已交](https://github.com/oZlUche/packsoudc/pull/1456)，`acf012d8d` 已核 | `collab/p06-4a-parcel-location-r2` |
 | 二线 | [P06-4B r2 开启移交](P06-4B.md) | [#1464 已交](https://github.com/oZlUche/packsoudc/pull/1464)，`bcff21965` 判定已核，[凭据期限已定](../acceptance.md#parcel-delivery) | `collab/p06-4b-parcel-open-r2` |
@@ -30,8 +30,8 @@
 | 二线 | [P07-1K 免费试摆借双盾](P07-1K.md) | [#1491 入口已核](https://github.com/oZlUche/packsoudc/pull/1491) | `collab/p07-1k-earth-paired-trial-r1` |
 | 二线 | [P07-1L 禁用后试抽与重选](P07-1L.md) | [#1497 演练已核](https://github.com/oZlUche/packsoudc/pull/1497) | `collab/p07-1l-earth-pool-draw-r1` |
 | 二线 | [P07-1M 本局背包与质变试摆](P07-1M.md) | [#1504 窗口已核](https://github.com/oZlUche/packsoudc/pull/1504)，独立从 1I 起步 | `collab/p07-1m-earth-layout-r1` |
-| 二线 | [P07-1O 双盾可选挑战](P07-1O.md) | [#1509 已接](https://github.com/oZlUche/packsoudc/pull/1509)，独立从 1K 起步 | `collab/p07-1o-earth-challenge-r1` |
-| 二线 | [P07-1Q 出征前牌池配置演练](P07-1Q.md) | 1O 后接，独立从 1L 起步 | `collab/p07-1q-earth-pool-plan-r1` |
+| 二线 | [P07-1O 双盾可选挑战](P07-1O.md) | [#1509 核心已核](https://github.com/oZlUche/packsoudc/pull/1509)，独立从 1K 起步 | `collab/p07-1o-earth-challenge-r1` |
+| 二线 | [P07-1Q 出征前牌池配置演练](P07-1Q.md) | [#1512 已接](https://github.com/oZlUche/packsoudc/pull/1512)，独立从 1L 起步 | `collab/p07-1q-earth-pool-plan-r1` |
 | 二线 | [P07-1T 无信者角色质变演练](P07-1T.md) | 1Q 后接，独立从 1J 起步 | `collab/p07-1t-faithless-choice-r1` |
 | 一线交候选，检验线验证 | [P06-6 综合提测](P06-6.md) | P05 验收交付、2A、3 和 4 第二轮可用 | `collab/p06-6-candidate` |
 
@@ -39,7 +39,7 @@
 ## 一线接单顺序
 
 1. [#1442](https://github.com/oZlUche/packsoudc/pull/1442) 交出 2A 后接 **3 r2 → 4 r2**。不等修复，不回 #1418。不把 2A 当作 3 的父版，6 再合流。
-2. 一线 **1P → 1R → 1S**。1N 已交并注明转 1P，沿用 #1508 唯一认领。1M 已交，1P 可测后直接接 1R。受阻可按 [1S](P07-1S.md) 先接 1F 和 1N。4B 已在 #1466 接入，不重复接单。按 [6](P06-6.md) 交候选的条件齐备时在下一交接点优先切回 P06。
+2. 一线 **1P → 1R → 1S**。1P、1O 已核，1R 交件后按[入口裁定](../acceptance.md#pick-challenge)接 1S。受阻可按 [1S](P07-1S.md) 先接 1F 和 1N。4B 已在 #1466 接入，不重复接单。按 [6](P06-6.md) 交候选的条件齐备时在下一交接点优先切回 P06。
 
 <a id="claude-2"></a>
 ## 二线接单顺序
