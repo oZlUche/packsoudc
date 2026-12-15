@@ -1,5 +1,11 @@
 # QA-Earth-Discovery · 改信后的旧战报与偏好重放
 
+## 追加 1D 与 1B 接线边界
+
+[#1476](https://github.com/oZlUche/packsoudc/pull/1476) `545b5f944` · [主线样例](../../../reports/testing/2026-12-15-earth-events.md)。正常即时重收不重复，同点再打一场产生新事件。[battle_of](https://github.com/oZlUche/packsoudc/blob/545b5f944/core/run/p07/earth_events.gd#L56-L85) 从接收当时的累计胜负读场次。请对照先交 A、再交 B、再重投 A 与跨槽旧回调，核对真实链是否会用更新后的场次或档号给旧结果生成新键。过期结果不得新增机会或覆盖别场。此为静态风险，未证实玩家可触发。连同原单检查读档键与身份不一致的拒绝路径，确认缺陷后交修复线程。
+
+## 原 1B 记录
+
 **待补验，未证实正常对局可触发。** [P07-1B #1423](https://github.com/oZlUche/packsoudc/pull/1423) 代码 `fd6887a64c6876e5cbd0a857660332379fb4fa2a`。正常流程见[定向报告](../../../reports/testing/2026-12-15-p07-discovery.md)。请排查 Codex 核对两组输入与真实接线可达性，确认需要修复后交独立修复线程，保留原测试。
 
 1. 从尚未取得试用机会的状态开始，局内改信太阳，随后输入旧大地的普通传递。对照同档、同趟、有效大地、真实结算的首次传递。[事件处理](https://github.com/oZlUche/packsoudc/blob/fd6887a64/core/run/faith/p07_earth_discovery.gd#L142-L163) 读取事件里的信仰，未见同步比较当前信仰。若改信后的失效战报仍能新增试用机会，记录切回大地后下一窗口结果。切勿丢掉改信前已合法取得的机会。

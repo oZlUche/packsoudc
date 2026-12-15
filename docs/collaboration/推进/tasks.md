@@ -11,10 +11,10 @@
 
 | 负责人 | 交完当前工作直接接续 | 后备 |
 |---|---|---|
-| [一线](发布/README.md#claude-1) | [2A 已交](https://github.com/oZlUche/packsoudc/pull/1442) → [3 r2 正常路径已核](https://github.com/oZlUche/packsoudc/pull/1454) · [多图与真实损失明细](发布/P06-3.md) → [4 r2 样本已核](https://github.com/oZlUche/packsoudc/pull/1466) | [1D 已接](https://github.com/oZlUche/packsoudc/pull/1476) → [回 4 接 4B](发布/P06-4.md#join-4b) → [1E](发布/P07-1E.md) → [1F](发布/P07-1F.md) |
+| [一线](发布/README.md#claude-1) | [2A 已交](https://github.com/oZlUche/packsoudc/pull/1442) → [3 r2 正常路径已核](https://github.com/oZlUche/packsoudc/pull/1454) · [多图与真实损失明细](发布/P06-3.md) → [4 r2 样本已核](https://github.com/oZlUche/packsoudc/pull/1466) | [1D 传递已核](https://github.com/oZlUche/packsoudc/pull/1476) → [回 4 接 4B](发布/P06-4.md#join-4b) → [1E 局内试用已具备开工条件](发布/P07-1E.md) → [1F](发布/P07-1F.md) |
 | [二线](发布/README.md#claude-2) | [1H 练习已核](https://github.com/oZlUche/packsoudc/pull/1447) → [4A r2 已核](https://github.com/oZlUche/packsoudc/pull/1456) · [随机落点](发布/P06-4A.md) → [4B r2 已交](https://github.com/oZlUche/packsoudc/pull/1464) · [开启移交](发布/P06-4B.md) | [1I 演练已核](https://github.com/oZlUche/packsoudc/pull/1474) → [1J 已接](https://github.com/oZlUche/packsoudc/pull/1483) → [1K 双盾免费试摆入口](发布/P07-1K.md) → [1L 禁用后试抽与重选](发布/P07-1L.md) |
 
-[结算四问与开包接口决定](acceptance.md#parcel-open-handoff)。[开包四问及凭据期限](acceptance.md#parcel-delivery)已定。一线交 1D 后沿用 #1466 合流，不重复认领。二线按独立基线续接。暂停来源不明的旧档包裹迁移与领取，新局照常。
+[结算四问与开包接口决定](acceptance.md#parcel-open-handoff)。[开包四问及凭据期限](acceptance.md#parcel-delivery)已定。[1D 三问已定](acceptance.md#earth-events)。一线沿用 #1466 合流，不重复认领。二线按独立基线续接。暂停来源不明的旧档包裹迁移与领取，新局照常。
 
 3、4A、4B 从同一 P06-2 基线独立起步。交接正常流程即可切下一单，返修和补验交[检验区](../qa/未解决区/README.md)，勿等旧重建或逐件签字。P05 验收交付与 2A、3、4 齐备后，一线交 [6](发布/P06-6.md) 最终候选。开发 PR 勿合并。
 

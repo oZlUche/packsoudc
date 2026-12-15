@@ -11,8 +11,8 @@
 | 一线 | [P06-3 r2 每图一包](P06-3.md) | [#1454 正常结算已核](https://github.com/oZlUche/packsoudc/pull/1454)，[四问答复](../acceptance.md#parcel-open-handoff) | `collab/p06-3-map-parcels-r2` |
 | 一线 | [P06-4 r2 探查与开启](P06-4.md) | [#1466 样本已核](https://github.com/oZlUche/packsoudc/pull/1466)，交 1D 后[回原单接 4B](P06-4.md#join-4b) | `collab/p06-4-open-parcel-r2` |
 | 一线 | [P06-2A 获取与空匣预告](P06-2A.md) | [#1442 已交](https://github.com/oZlUche/packsoudc/pull/1442)，[领取和预告已核，投放另验](../acceptance.md#earth-preview-bags) | `collab/p06-2a-bag-access-r1` |
-| 一线 | [P07-1D 实战传递记录](P07-1D.md) | [#1476 已接](https://github.com/oZlUche/packsoudc/pull/1476) | `collab/p07-1d-earth-events-r1` |
-| 一线 | [P07-1E 局内试用](P07-1E.md) | 1D、1A、1B 有可测代码与交接 | `collab/p07-1e-earth-trial-r1` |
+| 一线 | [P07-1D 实战传递记录](P07-1D.md) | [#1476 传递已核](https://github.com/oZlUche/packsoudc/pull/1476) | `collab/p07-1d-earth-events-r1` |
+| 一线 | [P07-1E 局内试用](P07-1E.md) | 依赖已齐，[正式背包路线](../acceptance.md#earth-events)随本卡验证 | `collab/p07-1e-earth-trial-r1` |
 | 一线 | [P07-1F 发现与偏好](P07-1F.md) | 1E 实际试用生效，1B 发现事件可重放 | `collab/p07-1f-earth-memory-r1` |
 | 二线 | [P06-4A r2 随机落点](P06-4A.md) | [#1456 已交](https://github.com/oZlUche/packsoudc/pull/1456)，`acf012d8d` 已核 | `collab/p06-4a-parcel-location-r2` |
 | 二线 | [P06-4B r2 开启移交](P06-4B.md) | [#1464 已交](https://github.com/oZlUche/packsoudc/pull/1464)，`bcff21965` 判定已核，[凭据期限已定](../acceptance.md#parcel-delivery) | `collab/p06-4b-parcel-open-r2` |
@@ -31,7 +31,7 @@
 ## 一线接单顺序
 
 1. [#1442](https://github.com/oZlUche/packsoudc/pull/1442) 交出 2A 后接 **3 r2 → 4 r2**。不等修复，不回 #1418。不把 2A 当作 3 的父版，6 再合流。
-2. 当前 **1D → 回 #1466 接 4B → 1E → 1F**。1E 从大地链继续，需 1A、1B 已交。两条链不互带代码。按 [6](P06-6.md) 交候选的条件齐备时在下一交接点优先切回 P06。
+2. 当前 **回 #1466 接 4B → 1E → 1F**。1D、1A、1B 都已交。包裹接线受阻先记暂停点，可转 1E。两条链不互带代码。按 [6](P06-6.md) 交候选的条件齐备时在下一交接点优先切回 P06。
 
 <a id="claude-2"></a>
 ## 二线接单顺序
