@@ -1215,3 +1215,4 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P06-1 共用托付（claude-1）
 
 - 候选交出：`collab/p06-1-entrust`，代码 `93cf22a93` + `78a9468ad`，PR [#1394](https://github.com/oZlUche/packsoudc/pull/1394)，简报 [2026-12-15-claude-1-P06-1-entrust.md](2026-12-15-claude-1-P06-1-entrust.md)。
+- 修复线：QA-Entrust-Overflow / Gift / Session / Coverage 四条返修交出 —— `fix/QA-Entrust` → `collab/p06-1-entrust`，简报 [2026-12-15-claude-QA-Entrust.md](2026-12-15-claude-QA-Entrust.md)。
