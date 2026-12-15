@@ -73,6 +73,8 @@ static func audit(recipes: Array, items: ItemDatabase, r: Dictionary) -> Diction
 			row["gate"] = String(trow.get("gate", StandardCraft.GATE_NONE))
 			if str(out.rarity) != tier:
 				errors.append("配方 %s 列在 %s 档，产物 %s 稀有度是 %d" % [rid, tier, out.id, out.rarity])
+			if String(rid).begins_with("forge_") or out.tags.has(&"material"):     # 金档准备裁决：专属 forge_、材料锭不管档开没开都不能列
+				errors.append("配方 %s 是%s，不能列进标准名单" % [rid, WHY_FORGE if String(rid).begins_with("forge_") else WHY_INGOT])
 			if bool(trow.get("on", false)) and not listed:
 				errors.append("配方 %s 在开着的 %s 档名单里，实际却没放行" % [rid, tier])
 			if not bool(trow.get("on", false)):
