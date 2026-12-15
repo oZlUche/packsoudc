@@ -78,6 +78,13 @@ var lost_pack: Dictionary = {}
 var lost_pack_item: ItemInstance = null
 ## P06-3：选择结果 selected / none / pending / invalid（[P06LossSelector]）；没走选择（撤离、开关关着）为空
 var lost_pack_reason: String = ""
+## QA-Loss-Conflict：这一局实物里编号撞车的（同一编号两件不同的实物），或遗失行囊选中的那件归属对不上的编号。
+## 非空时 P06 结算整局暂缓（[method GameFlow._settle_run]）：局内档留着，局外不记账
+var identity_conflicts: Array[int] = []
+## 暂缓了：这一份结算没有写进局外
+var held := false
+## 暂缓时局内档确实写成了「已结束、待结算」（结算页才提示读档重试）
+var held_saved := false
 ## P06-3：结束时站在哪个点、那个点的危险度（[member MapNode.danger]）；没有为 -1。P06-4 按它找相近危险的落点
 var end_node: int = -1
 ## P06-4：这一趟放了遗失行囊时的结果 picked / left（[P06Recovery.settle]）；没放为空
@@ -183,6 +190,11 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 	var boxed := {}
 	for uid in P06Protection.boxed(state.board):
 		boxed[uid] = true
+	var by_uid := {}
+	for inst: ItemInstance in actual:
+		if by_uid.has(inst.uid) and by_uid[inst.uid] != inst and not r.identity_conflicts.has(inst.uid):
+			r.identity_conflicts.append(inst.uid)     # QA-Loss-Conflict：按编号记去向前先确认唯一归属
+		by_uid[inst.uid] = inst
 	for inst: ItemInstance in actual:
 		if inst.is_pinned() or inst.def.is_commission() or state._merchant_owns(inst.uid):
 			continue
