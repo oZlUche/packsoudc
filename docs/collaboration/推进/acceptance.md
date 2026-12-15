@@ -6,7 +6,7 @@
 
 依据[正常路线首验](../../reports/testing/2026-12-15-p05-refresh-core.md)及[检验线正常交易对照](../../reports/testing/2026-12-15-qa-refresh.md)，结合 [25a084e1a](https://github.com/oZlUche/packsoudc/commit/25a084e1a9eb165db27d56614bddbb3ab5db60f9) 的代码核对，普通加工池、仓库实例、付款保存和铁匠铺入口足以支持[补槽开发](P05-5-fill.md)。此前等待三单全部关闭再开工的限制取消。本轮没有对新版本开展游戏测试，未放行合并或认定返修通过。
 
-[QA-Refresh-Pending](../qa/未解决区/QA-Refresh-Pending.md) 影响异常恢复与换新，[QA-Refresh-Quote](../qa/未解决区/QA-Refresh-Quote.md) 影响待选重交，[QA-Refresh-Warn](../qa/未解决区/QA-Refresh-Warn.md) 影响首次付款告知。三项继续由修复与检验线程处理。剩余覆盖和合流风险交 [QA-Process-Coverage](../qa/未解决区/QA-Process-Coverage.md)。只限制对应路线的最终验收。
+[QA-Refresh-Pending](../qa/未解决区/QA-Refresh-Pending.md) 影响异常恢复与换新，[QA-Refresh-Quote](../qa/已复测/QA-Refresh-Quote.md) 影响待选重交，[QA-Refresh-Warn](../qa/未解决区/QA-Refresh-Warn.md) 影响首次付款告知。三项继续由修复与检验线程处理。剩余覆盖和合流风险交 [QA-Process-Coverage](../qa/未解决区/QA-Process-Coverage.md)。只限制对应路线的最终验收。
 
 ## 2026-12-15 · P05-5 只读调查答复
 

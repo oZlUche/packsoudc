@@ -1,0 +1,24 @@
+QA mode sell base [1, 2, 600, 600]
+QA paid 1 ""
+QA blocked -1 { "count": 0, "dust": 0 } { "count": 0, "funds": 0, "locked": 2, "favorite": 0 } replay "" same true
+QA other { "count": 1, "funds": 300, "locked": 1, "favorite": 0 } held true
+QA choose "" 1220 960
+QA stale 没有待选的刷新 情况变了，报价已刷新，请再看一眼 1 {"lock":2,"miss":1,"rolls":[{"id":"flat","value":1},{"id":"pct","value":5},{"id":"edge","value":2}],"slots":4,"src":"loot","v":1}
+QA paid 2 ""
+QA blocked -1 { "count": 0, "dust": 0 } { "count": 0, "funds": 0, "locked": 2, "favorite": 0 } replay "" same true
+QA choose "" 1140 920
+QA stale 没有待选的刷新 情况变了，报价已刷新，请再看一眼 2 {"lock":2,"miss":1,"rolls":[{"id":"flat","value":1},{"id":"pct","value":5},{"id":"room","src":"process","value":2}],"slots":4,"src":"loot","v":1}
+QA cash { "count": 1, "funds": 300, "locked": 0, "favorite": 0 }
+QA final [1440, 920, 2, 0] repeat -1 { "count": 0, "dust": 0 }
+QA mode dust base [3, 4, 600, 600]
+QA paid 1 ""
+QA blocked -1 { "count": 0, "dust": 0 } { "count": 0, "funds": 0, "locked": 2, "favorite": 0 } replay "" same true
+QA other { "count": 1, "funds": 300, "locked": 1, "favorite": 0 } held true
+QA choose "" 1220 960
+QA stale 没有待选的刷新 情况变了，报价已刷新，请再看一眼 1 {"lock":2,"miss":1,"rolls":[{"id":"flat","value":1},{"id":"pct","value":5},{"id":"edge","value":2}],"slots":4,"src":"loot","v":1}
+QA paid 2 ""
+QA blocked -1 { "count": 0, "dust": 0 } { "count": 0, "funds": 0, "locked": 2, "favorite": 0 } replay "" same true
+QA choose "" 1140 920
+QA stale 没有待选的刷新 情况变了，报价已刷新，请再看一眼 2 {"lock":2,"miss":1,"rolls":[{"id":"flat","value":1},{"id":"pct","value":5},{"id":"room","src":"process","value":2}],"slots":4,"src":"loot","v":1}
+QA cash { "count": 1, "dust": 360 }
+QA final [1140, 1280, 2, 0] repeat -1 { "count": 0, "dust": 0 }

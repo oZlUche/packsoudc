@@ -6,12 +6,13 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 
 | 顺序 | 编号 | 影响 | 状态 |
 |---|---|---|---|
-| 1 | [QA-Refresh-Pending](QA-Refresh-Pending.md) | 异常待选可覆盖非目标位，暂缓该恢复路线放行 | 待修复 |
-| 2 | [QA-Refresh-Quote](QA-Refresh-Quote.md) | 不同报价误判同请求，未重扣，暂缓待选重交放行 | 待修复 |
-| 3 | [QA-Refresh-Warn](QA-Refresh-Warn.md) | 英文大字号提示不可见，暂缓首次付费告知放行 | 待修复 |
-| 4 | [QA-Process-Coverage](QA-Process-Coverage.md) | 刷新剩余覆盖与补槽合流验证，非已确认缺陷，不阻塞开发 | 待补验 |
+| 1 | [QA-Refresh-Pending](QA-Refresh-Pending.md) | 同快照异 UID 可转移保护并写错装备，暂缓异常恢复与换新 | 复测退回 |
+| 2 | [QA-Refresh-Warn](QA-Refresh-Warn.md) | 英文大字号自动滚动未生效，暂缓首次付费告知 | 复测退回 |
+| 3 | [QA-Process-Coverage](QA-Process-Coverage.md) | 刷新跨局对照已测，补槽合流待验，不阻塞开发 | 待补验 |
 
-[制作撤回顺序](../已复测/QA-Craft-Order.md)在修复分支 92d7785e1 [复测通过](../../../reports/testing/2026-12-15-qa-order-retest.md)，待开发线接入。
+[完整报价重交](../已复测/QA-Refresh-Quote.md)在 4e677a130 [复测通过](../../../reports/testing/2026-12-15-qa-refresh-retest.md)。
+
+[制作撤回顺序](../已复测/QA-Craft-Order.md)在修复分支 92d7785e1 [复测通过](../../../reports/testing/2026-12-15-qa-order-retest.md)，已随 3b7d290cd 进入刷新线。
 
 [金档旧关档负例](../已复测/QA-Gold-Off.md)已在 cdba50f43 复测通过。[定向与读档报告](../../../reports/testing/2026-12-15-qa-gold-off.md)。
 

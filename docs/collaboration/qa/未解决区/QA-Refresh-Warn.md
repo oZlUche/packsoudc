@@ -1,5 +1,15 @@
 # QA-Refresh-Warn · 首次付款提示落在可视区外
 
+## 2026-12-15 复测退回 · 自动滚动时序
+
+[#1375](https://github.com/oZlUche/packsoudc/pull/1375#issuecomment-7727729797) 的 00637939f、4e677a130 在 4e677a130 复测。提示已移到按钮前。继续暂缓首次付费告知。[实际帧证据](../../../reports/testing/evidence/2026-12-15-qa-refresh-retest/late.txt) · [命令与结果](../../../reports/testing/2026-12-15-qa-refresh-retest.md)
+
+1. 沿用原场景和 frame_refresh_warn_visible 的建屏操作。选件等 6 帧，触发 slot_2.pressed 后等 30 帧，不手动排版或滚动。英文大号视口底 893.2，提示底 917.5，付款键顶 923.5，滚动值 0。提示被裁且按钮在视口外。12 帧结果相同。取消未扣费。
+2. 排版稳定后手调 reveal 再等 6 帧，滚动值 112，提示与按钮均完整可见。[同步测试](https://github.com/oZlUche/packsoudc/blob/4e677a130/tests/ui/test_p05_refresh_ui.gd#L145-L165)主动排版后调用 reveal，57 项通过，未验证[自动调用](https://github.com/oZlUche/packsoudc/blob/4e677a130/ui/game/refresh_box.gd#L192-L201)的实际时机。
+3. 请在布局稳定后自动显示确认区。保留同步检查，补不调用辅助排版与 reveal 的真实帧对照，中英三档均需完整看到费用、提示与付款键。
+
+## 原始记录
+
 待修复。Claude 实现，排查 Codex 复测。仅暂缓首次付费告知的界面放行。首次操作永久固定位置，玩家可能在未看到限制时扣款。未见实际损失证据。
 
 [开发 #1375](https://github.com/oZlUche/packsoudc/pull/1375) · collab/p05-4-refresh · 基线 cdba50f43 · 被测 a358653f79b4e3f0ca99a2adcef314068a9f3c0e · [玩家操作](../../推进/P05-4-refresh.md#玩家操作)
