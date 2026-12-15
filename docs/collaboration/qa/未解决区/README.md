@@ -16,6 +16,8 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 | 8 | [QA-Bag-Access](QA-Bag-Access.md) | 2A 新包进入正数保底位及取得路线覆盖 | 待修复及补验 |
 | 9 | [QA-Bag-Save](QA-Bag-Save.md) | 异常档将独一物及旧背包加入普通搜索 | 待修复，仅异常档 |
 | 10 | [QA-Earth-Hint-Shot](QA-Earth-Hint-Shot.md) | 双盾截图回放收尾越界 | 工具待修复 |
+| 11 | [QA-Departure-Funds](QA-Departure-Funds.md) | 英文大号出发按钮遮挡携款选项 | 待核对来源、点击和修复 |
+| 12 | [QA-Earth-Preview](QA-Earth-Preview.md) | 练习选中态、有声点击和已有待选牌 | 待检查与补验 |
 
 [定向报告](../../../reports/testing/2026-12-15-qa-forge-bags.md) · [熔铸出牌已复测](../已复测/QA-Forge-Output.md)
 

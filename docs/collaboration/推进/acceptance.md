@@ -2,6 +2,16 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="earth-preview-bags"></a>
+## 2026-12-15 · 大地练习预览与包架领取交接
+
+[主线实测](../../reports/testing/2026-12-15-earth-preview-bag-ui.md) · [两线顺序](发布/README.md)。仅对下列范围确认交接，不放行阶段或合并开发候选。
+
+- [P07-1H](https://github.com/oZlUche/packsoudc/pull/1447) `9a5cf650c` 练习预览通过。保留一次只对照一张，关闭即弃，不能写入正式禁用或改变实际抽牌。补验见 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md)。二线已接 [4A r2](https://github.com/oZlUche/packsoudc/pull/1456)，随后做 4B。
+- [P06-2A](https://github.com/oZlUche/packsoudc/pull/1442) `876508d0f` 领取入口和预告可交接。原始下限 0 属于任意位，可出两只新包；原始下限大于 0 的那一件排除两只，降档也不例外。保留 P04 行为。来源默认关。启用正式来源后停三只试验配发，旅人的旧背包从包架领，已有不再发。回收不明旧物前保留实物，不能据此补发第二只。
+- 双匣保留可见数字 1 和文字说明，绿色只作辅助。建议「只有标着 1 的牺牲匣生效。当前可保住 {数量} 件，战败时消耗此匣。」空匣明确写「当前没有可保护的物品，战败仍会消耗此匣。」按实物更新，编号不代表优先级可配置。
+- 仅投放、异常档和对应布局交 [Access](../qa/未解决区/QA-Bag-Access.md)、[Save](../qa/未解决区/QA-Bag-Save.md)、[Departure-Funds](../qa/未解决区/QA-Departure-Funds.md)。一线已接 [3 r2](https://github.com/oZlUche/packsoudc/pull/1454)，随后做 4，遵守[成功开启前不透露内容](发布/P06-4.md#recovery-copy)。钱包仍按已发布卡排除。
+
 <a id="parcel-r2"></a>
 ## 2026-12-15 · 每图一包取代旧追索与独立重建
 
