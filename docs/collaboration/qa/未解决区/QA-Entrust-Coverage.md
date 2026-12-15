@@ -1,5 +1,7 @@
 # QA-Entrust-Coverage · 来源断言与共用托付覆盖
 
+#1503 的双槽交替加载与原请求边界已通过，见[独立复测](../../../reports/testing/2026-12-15-qa-held-recheck.md)。未覆盖跨章、真实拆堆及完整回归。
+
 [4B 单件托付及放弃计划后再败对照通过](../../../reports/testing/2026-12-15-qa-held-view.md)。真实拆堆与跨章仍待验。
 
 P06-1 [#1394 简报](https://github.com/oZlUche/packsoudc/blob/cdf7e8a84/docs/collaboration/推进/2026-12-15-claude-1-P06-1-entrust.md) · [验证方式](../../推进/验证方式.md)。这是工具与覆盖交接，正常开发继续。
