@@ -251,7 +251,7 @@ static func run_rules(t: TestCase) -> void:
 	# 同一份清单里出现两次的同一件
 	var twice := _result(_rid(1100), [i3, i3])
 	var pw := P06MapParcels.plan(twice, meta, c.items, &"map_c")
-	t.eq([(pw["entries"] as Array).size(), (pw["held"] as Array).size()], [1, 1], "同一件列两次：一次入包、一次暂缓")
+	t.eq([(pw["entries"] as Array).size(), (pw["held"] as Array).size()], [0, 2], "同一件列两次：整笔暂缓，两份都留证（QA-Loss-Conflict r2）")
 	# 成功撤离、教程、切片
 	var ok := _result(_rid(1200), [i1])
 	ok.outcome = &"extracted"

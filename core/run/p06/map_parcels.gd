@@ -43,6 +43,8 @@ const HELD_UNIQUE := "unique_elsewhere"
 const HELD_TWICE := "listed_twice"
 const HELD_NO_DEF := "no_def"
 const HELD_TARGET := "unknown_target"
+## 本来能入包、但同一次战败里混进了归属不明的：整笔暂缓，同图旧包原样（QA-Loss-Conflict r2）
+const HELD_MIXED := "mixed"
 
 ## [RunResult] 结算分出的、本模块认识的去向
 const KNOWN_TARGETS := ["carried", "entrusted", "lost", "sacrificed", "homed", "box_used"]
@@ -101,7 +103,23 @@ static func plan(result: RunResult, meta: MetaState, items: ItemDatabase, map_id
 	for uid in result.destinations:
 		if not KNOWN_TARGETS.has(String((result.destinations[uid] as Dictionary).get("target", ""))):
 			out["odd"] = int(out["odd"]) + 1     # 去向认不出来的：不算空，整笔暂缓
+	if not (out["entries"] as Array).is_empty() and (not (out["held"] as Array).is_empty() or int(out["odd"]) > 0):
+		_hold_all(out)
 	return out
+
+
+## 合法遗失里混进了归属不明的（重复列出、独有别处已有、没有定义、去向认不出）：没核清前不动同图旧包。
+## 能入包的那几件也改成暂缓（留证，不能开），明细的去向跟着改，所以不会有两处能领的同一件
+static func _hold_all(out: Dictionary) -> void:
+	for e in out["entries"]:
+		var row := (e as Dictionary).duplicate(true)
+		row["why"] = HELD_MIXED
+		(out["held"] as Array).append(row)
+	out["entries"] = []
+	var routes: Dictionary = out["routes"]
+	for uid in routes:
+		if String((routes[uid] as Dictionary).get("to", "")) == TO_PARCEL:
+			routes[uid] = {"to": TO_HELD, "why": HELD_MIXED}
 
 
 ## 不可保留（不入包）的原因；可以入包返回空串
@@ -127,6 +145,9 @@ static func commit(meta: MetaState, p: Dictionary) -> String:
 		return DONE_DUPLICATE     # 同一次失败再结算：不动
 	if not old.is_empty() and int(old.get("started", 0)) > 0 and int(p["started"]) > 0 and int(old["started"]) > int(p["started"]):
 		return DONE_STALE     # 更早出发的那一局迟到的结算：不覆盖更晚的包
+	for h in meta.parcel_holds:
+		if h is Dictionary and String((h as Dictionary).get("map", "")) == map_id and String((h as Dictionary).get("event", "")) == String(p["event"]):
+			return DONE_DUPLICATE     # 这次失败已经整笔暂缓过：再结算不再记一份
 	var held: Array = p["held"]
 	var done := DONE_EMPTY
 	if not (p["entries"] as Array).is_empty():
@@ -139,7 +160,8 @@ static func commit(meta: MetaState, p: Dictionary) -> String:
 		meta.map_parcels.erase(map_id)     # 合法空损失：清掉同图旧包，不生成空包
 		done = DONE_CLEARED
 	if not held.is_empty() or int(p["odd"]) > 0:
-		meta.parcel_holds.append({"map": map_id, "event": String(p["event"]), "items": held.duplicate(true), "odd": int(p["odd"])})
+		meta.parcel_holds.append({"map": map_id, "event": String(p["event"]), "started": int(p["started"]), "at": int(p["at"]),
+			"items": held.duplicate(true), "odd": int(p["odd"])})
 	return done
 #endregion
 
@@ -272,8 +294,10 @@ static func from_save(m: MetaState, d: Dictionary, items: ItemDatabase) -> void:
 		var arr: Variant = d.get(key, [])
 		if arr is Array:
 			for v in arr:
-				if v is Dictionary:
-					(m.parcel_holds if key == HOLDS_KEY else m.parcel_history).append(_ints((v as Dictionary).duplicate(true)))
+				if v is Dictionary and key == HOLDS_KEY:
+					m.parcel_holds.append(_hold_ints((v as Dictionary).duplicate(true), items))
+				elif v is Dictionary:
+					m.parcel_history.append(_ints((v as Dictionary).duplicate(true)))
 	var legacy: Variant = d.get(LEGACY_KEY, null)
 	if legacy is Dictionary and not (legacy as Dictionary).is_empty():
 		migrate_legacy(m, legacy as Dictionary, items)
@@ -311,6 +335,19 @@ static func normalize(p: Dictionary, items: ItemDatabase) -> Dictionary:
 			fixed.append(row)
 		out["items"] = fixed
 	return out
+
+
+## 暂缓记录读回：里面认得出的那几件也走一遍 [method ItemInstance.from_dict]（JSON 的 3.0 还原成 3，存档逐字节往返）；认不出的原样
+static func _hold_ints(h: Dictionary, items: ItemDatabase) -> Dictionary:
+	_ints(h)
+	if items == null or not (h.get("items", null) is Array):
+		return h
+	for e in h["items"]:
+		if e is Dictionary and (e as Dictionary).get("item", null) is Dictionary and not ((e as Dictionary)["item"] as Dictionary).is_empty():
+			var inst := ItemInstance.from_dict((e as Dictionary)["item"], items)
+			if inst != null:
+				(e as Dictionary)["item"] = inst.to_dict()
+	return h
 
 
 static func _ints(d: Dictionary) -> Dictionary:
