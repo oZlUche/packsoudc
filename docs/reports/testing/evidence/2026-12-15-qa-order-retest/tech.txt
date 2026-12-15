@@ -1,0 +1,52 @@
+QA pages 2
+QA move 3 true
+QA move 4 true
+QA move 6 true
+QA move 7 true
+QA init [{ "order": [1, 2, 5], "seqs": { 1: 1, 2: 2, 5: 5 }, "place_seq": 7 }, { "order": [3, 4, 6, 7], "seqs": { 3: 1, 4: 2, 6: 3, 7: 4 }, "place_seq": 4 }]
+QA wood [[4, &"ironwood_branch", 60], [6, &"ironwood_branch", 60], [7, &"hardwood_plank", 60]]
+QA begin control true [10000, 10000, 0, 8, false, false, true] seq { 1: 1, 2: 2, 5: 5, 3: 1, 4: 2, 6: 3, 7: 4 }
+QA preforge [{ "order": [1, 2, 5], "seqs": { 1: 1, 2: 2, 5: 5 }, "place_seq": 7 }, { "order": [3, 4, 6, 7], "seqs": { 3: 1, 4: 2, 6: 3, 7: 4 }, "place_seq": 4 }]
+QA pre control slot [4, 6] auto { "mithril_ingot": [3, 5], "slot:0": [4, 6], "slot:1": [2] } seq { 1: 1, 2: 2, 5: 5, 3: 1, 4: 2, 6: 3, 7: 4 }
+QA legacy "" [[1, &"amethyst_pillar"], [8, &"grand_magus_staff"], [7, &"hardwood_plank"]]
+QA disk [9600, 10000, 0, 9, true, true, true] [[1, &"amethyst_pillar"], [8, &"grand_magus_staff"], [7, &"hardwood_plank"]]
+QA pages 2
+QA move 3 true
+QA move 4 true
+QA move 6 true
+QA move 7 true
+QA init [{ "order": [1, 2, 5], "seqs": { 1: 1, 2: 2, 5: 5 }, "place_seq": 7 }, { "order": [3, 4, 6, 7], "seqs": { 3: 1, 4: 2, 6: 3, 7: 4 }, "place_seq": 4 }]
+QA wood [[4, &"ironwood_branch", 60], [6, &"ironwood_branch", 60], [7, &"hardwood_plank", 60]]
+QA begin retry true [10000, 10000, 0, 8, false, false, true] seq { 1: 1, 2: 2, 5: 5, 3: 1, 4: 2, 6: 3, 7: 4 }
+QA fault 0
+QA order true same warehouse true refs true next 7 4
+QA fail 0 存档写不进去，这次制作已撤回，东西都还在 state true disk true seq { 1: 1, 2: 2, 5: 5, 3: 1, 4: 2, 6: 3, 7: 4 }
+QA order true same warehouse true refs true next 7 4
+QA fail 1 存档写不进去，这次制作已撤回，东西都还在 state true disk true seq { 1: 1, 2: 2, 5: 5, 3: 1, 4: 2, 6: 3, 7: 4 }
+QA order true same warehouse true refs true next 7 4
+QA fail 2 存档写不进去，这次制作已撤回，东西都还在 state true disk true seq { 1: 1, 2: 2, 5: 5, 3: 1, 4: 2, 6: 3, 7: 4 }
+QA clear 0
+QA preforge [{ "order": [1, 2, 5], "seqs": { 1: 1, 2: 2, 5: 5 }, "place_seq": 7 }, { "order": [3, 4, 6, 7], "seqs": { 3: 1, 4: 2, 6: 3, 7: 4 }, "place_seq": 4 }]
+QA pre retry slot [4, 6] auto { "mithril_ingot": [3, 5], "slot:0": [4, 6], "slot:1": [2] } seq { 1: 1, 2: 2, 5: 5, 3: 1, 4: 2, 6: 3, 7: 4 }
+QA legacy "" [[1, &"amethyst_pillar"], [8, &"grand_magus_staff"], [7, &"hardwood_plank"]]
+QA disk [9600, 10000, 0, 9, true, true, true] [[1, &"amethyst_pillar"], [8, &"grand_magus_staff"], [7, &"hardwood_plank"]]
+QA pages 2
+QA move 3 true
+QA move 4 true
+QA move 6 true
+QA move 7 true
+QA init [{ "order": [1, 2, 5], "seqs": { 1: 1, 2: 2, 5: 5 }, "place_seq": 7 }, { "order": [3, 4, 6, 7], "seqs": { 3: 1, 4: 2, 6: 3, 7: 4 }, "place_seq": 4 }]
+QA wood [[4, &"ironwood_branch", 60], [6, &"ironwood_branch", 60], [7, &"hardwood_plank", 60]]
+QA begin reload true [10000, 10000, 0, 8, false, false, true] seq { 1: 1, 2: 2, 5: 5, 3: 1, 4: 2, 6: 3, 7: 4 }
+QA fault 0
+QA order true same warehouse true refs true next 7 4
+QA fail 0 存档写不进去，这次制作已撤回，东西都还在 state true disk true seq { 1: 1, 2: 2, 5: 5, 3: 1, 4: 2, 6: 3, 7: 4 }
+QA order true same warehouse true refs true next 7 4
+QA fail 1 存档写不进去，这次制作已撤回，东西都还在 state true disk true seq { 1: 1, 2: 2, 5: 5, 3: 1, 4: 2, 6: 3, 7: 4 }
+QA order true same warehouse true refs true next 7 4
+QA fail 2 存档写不进去，这次制作已撤回，东西都还在 state true disk true seq { 1: 1, 2: 2, 5: 5, 3: 1, 4: 2, 6: 3, 7: 4 }
+QA clear 0
+QA preforge [{ "order": [1, 2, 5], "seqs": { 1: 1, 2: 2, 5: 5 }, "place_seq": 7 }, { "order": [3, 4, 6, 7], "seqs": { 3: 1, 4: 2, 6: 3, 7: 4 }, "place_seq": 4 }]
+QA pre reload slot [4, 6] auto { "mithril_ingot": [3, 5], "slot:0": [4, 6], "slot:1": [2] } seq { 1: 1, 2: 2, 5: 5, 3: 1, 4: 2, 6: 3, 7: 4 }
+QA legacy "" [[1, &"amethyst_pillar"], [8, &"grand_magus_staff"], [7, &"hardwood_plank"]]
+QA disk [9600, 10000, 0, 9, true, true, true] [[1, &"amethyst_pillar"], [8, &"grand_magus_staff"], [7, &"hardwood_plank"]]

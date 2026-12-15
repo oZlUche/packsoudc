@@ -1,5 +1,9 @@
 # QA-Craft-Order · 标准制作写档失败改变后续默认扣料
 
+**2026-12-15 修复分支复测通过。** [#1378](https://github.com/oZlUche/packsoudc/pull/1378) 代码 92d7785e1，简报 6d357d31a。单页与跨页均保留硬木板，定向 222 项通过。[证据](../../../reports/testing/2026-12-15-qa-order-retest.md)。尚未并入金档或刷新线。
+
+## 原始记录
+
 **历史服务层问题，待 Claude 修复，排查线复测。** 仅确认无显式选料的旧打造接口和材料预览数据受影响。普通并行，不阻塞刷新。未证实界面确认后扣错、净损或重复扣款。
 
 [开发 #1367](https://github.com/oZlUche/packsoudc/pull/1367) · main `3bc436113` · 金档与刷新起点 `cdba50f43` · 紫档 `ae7416a2b` 也复现。依据 [标准制作失败应退回提交前状态](https://github.com/oZlUche/packsoudc/blob/cdba50f43/core/run/game_flow.gd#L1017-L1055)和[同档按仓库顺序取料](https://github.com/oZlUche/packsoudc/blob/cdba50f43/core/meta/smithy.gd#L55-L74)。
