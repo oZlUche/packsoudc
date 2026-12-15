@@ -178,6 +178,8 @@ var process_ops: int = 0
 var process_pending: Dictionary = {}
 ## P05-5：其中补槽成功几次（[AffixFill]；补槽的随机按它派生，刷新按 process_ops − fill_ops）。0 不写键，老档缺省 0；大于 process_ops 视为计数坏了，加工都拒绝
 var fill_ops: int = 0
+## P05-6：其中转移成功几次（[AffixTransfer]；刷新按 process_ops − fill_ops − transfer_ops 取种）。0 不写键，老档缺省 0
+var transfer_ops: int = 0
 ## 355：灰灯食堂 —— 食材仓库与锅（[Canteen]；没开放时空着，开放后 [method GameFlow.sync_canteen] 按档调大小）
 var canteen: Canteen = Canteen.new()
 var _next_uid: int = 1
@@ -1093,6 +1095,8 @@ func to_dict() -> Dictionary:
 		out["process_ops"] = process_ops     # P05-4：同上
 	if fill_ops != 0:
 		out["fill_ops"] = fill_ops     # P05-5：同上
+	if transfer_ops != 0:
+		out["transfer_ops"] = transfer_ops     # P05-6：同上
 	if not process_pending.is_empty():
 		out["process_pending"] = process_pending.duplicate(true)     # P05-4：同上
 	if not found_defs.is_empty():
@@ -1272,6 +1276,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.dust = maxi(0, int(d.get("dust", 0)))     # 354
 	m.craft_ops = maxi(0, int(d.get("craft_ops", 0)))     # P05-3
 	m.process_ops = maxi(0, int(d.get("process_ops", 0)))     # P05-4：老档没有 = 从未加工
+	m.transfer_ops = int(d.get("transfer_ops", 0))     # P05-6：同上，不夹取
 	m.fill_ops = int(d.get("fill_ops", 0))     # P05-5：老档没有 = 0；不夹取（坏值留给 [method AffixFill.counts_ok] 拒绝加工）
 	var pend: Variant = d.get("process_pending", {})
 	m.process_pending = AffixRefresh.ints(pend) if pend is Dictionary else {}     # 读回来的整数值是浮点，换回整数
