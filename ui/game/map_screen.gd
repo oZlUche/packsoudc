@@ -1578,6 +1578,13 @@ func show_level_pick() -> bool:
 	panel.done.connect(func():
 		_level_pick_dismissed = 0
 		_drop_level_pick())
+	var trial := flow.earth_trial_offer()     # P07-1E：普通选牌时附一块可跳过的「分担防护」试用（不占原来的三张牌）
+	if trial != "":
+		var box := EarthTrialBox.new(flow, trial)
+		frame.content.add_child(box)
+		lv.picked.connect(func(_card: StringName) -> void:
+			if is_instance_valid(box):
+				box.queue_free(), CONNECT_ONE_SHOT)     # 这一时机选完了牌：这一块跟着收（没答 = 这次不试，下次普通选牌再给）
 	if CoachOverlay.due(flow, LEVEL_COACH):
 		_show_level_coach.call_deferred()     # 377：第一次升级讲一遍三选一（等这一帧排好版再指）
 	return true
@@ -1698,6 +1705,11 @@ func level_pick_open() -> bool:
 
 
 ## 测试用：选牌那块
+## P07-1E：选牌框下那一块试用（没附 / 已经答了 = null）
+func earth_trial_box() -> EarthTrialBox:
+	return _level_pick.find_child("EarthTrial", true, false) as EarthTrialBox if _level_pick != null else null
+
+
 func level_pick_panel() -> LevelPickPanel:
 	return _level_pick_panel
 #endregion

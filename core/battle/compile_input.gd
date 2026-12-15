@@ -54,6 +54,8 @@ var element_body_taken: float = 1.5
 ## 所以拖动预估挑的和真打挑的是同一批
 @warning_ignore("shadowed_global_identifier")
 var seed: int = 0
+## P07-1E：本趟接受了「分担防护」试用（[P07EarthTrial.shared_grants]）；只在有效奉大地时有用
+var earth_share: bool = false
 
 
 ## 六个参数的老签名用的那条路（测试与只关心棋盘的调用方）

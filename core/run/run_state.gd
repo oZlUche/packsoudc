@@ -151,6 +151,8 @@ var trades: Array = []
 var temp_issued: Dictionary = {}
 ## P07-1D：这次远征真实战斗里大地守护实际传给邻盾的记录（事件键 → 事件，[P07EarthEvents]）。同一结果再收不重复记；没有不写键
 var earth_events: Dictionary = {}
+## P07-1E：这一局「分担防护」试用的二线 1B 状态（[P07EarthTrial]）。出发时候选开关开着才建；旧局没有 = 旧路径；没有不写键
+var earth_trial: Dictionary = {}
 ## P04：这一局开局时章节开着构筑小样（[member ChapterDef.build_sample]）。读档按存档里的，不看现在的章节。没开不写键
 var build_sample: bool = false
 ## P04：开局写入的生成版本（[constant ItemAffixes.RULES_VERSION]）；0 = 旧局，存档缺键也是 0
@@ -755,6 +757,7 @@ func compile_player(preview := false) -> CombatantSpec:
 		input.shift_axis(StatAxes.REGEN_HP_PCT, roundi(fruit_hp.y))
 	OrganTraits.apply(input, self)     # 395：吃下的器官（蛮神直接吃的 + 那顿饭里的）
 	input.faith = FaithTags.tag_of(active_faith_id())     # 信仰重构 A：有效信仰显式进编译输入
+	input.earth_share = P07EarthTrial.active(self)     # P07-1E：本趟接受了「分担防护」试用
 	var spec := BattleCompiler.compile(board, input)
 	if active_faith_id() == &"skill":
 		SkillMomentumPerk.graft_fist(self, spec, input, preview)     # 396 技巧之神【徒手大师】：没有武器就有【拳头】
@@ -1013,6 +1016,7 @@ func _check_faith_changed() -> void:
 	if now != _faith_seen:
 		_faith_seen = now
 		_drop_temp_on_convert()
+		P07EarthTrial.on_faith(self)     # P07-1E：改信交 1B，旧确认失效
 		faith_changed.emit()
 
 
@@ -1792,6 +1796,8 @@ func to_dict() -> Dictionary:
 		out["temp_issued"] = temp_issued.duplicate(true)     # P04：没有不写键，旧档逐字节不变
 	if not earth_events.is_empty():
 		out["earth_events"] = earth_events.duplicate(true)     # P07-1D：没有不写键
+	if not earth_trial.is_empty():
+		out["earth_trial"] = earth_trial.duplicate(true)     # P07-1E
 	if build_sample:
 		out["build_sample"] = build_sample_version
 	if loot_commits > 0:
@@ -2013,6 +2019,7 @@ static func from_dict(
 	s.trades = d.get("trades", []).duplicate(true)
 	s.temp_issued = (d.get("temp_issued", {}) as Dictionary).duplicate(true)
 	s.earth_events = P07EarthEvents.load_ledger(d.get("earth_events", {}))
+	s.earth_trial = P07EarthTrial.load_state(d.get("earth_trial", {}))     # P07-1E
 	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1
 	s.build_sample = s.build_sample_version > 0
 	s.events.resume_search_rng = s.build_sample

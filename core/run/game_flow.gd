@@ -1735,6 +1735,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if state.selected_faith != &"" and Pantheon.arrived(meta):
 		Pantheon.note_worship(meta, state.selected_faith)
 	JimiePath.plant(state)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核
+	if settings != null and settings.earth_trial and not tutorial_chapters().has(chapter):
+		P07EarthTrial.start(state, settings.save_slot)     # P07-1E：候选开关开着才有「分担防护」试用（出发时定，旧局没有）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
@@ -2037,6 +2039,30 @@ func use_belt(skill_id: StringName) -> String:
 
 
 ## 大地之神【穿行】：攒着那一次时点 3 步之内的点 = 传过去（计一步、和走过去一样进点）。走不了返回 false
+## P07-1E：现在这次普通选牌要不要附「分担防护」试用。返回窗口键（界面留着，跳过 / 接受时原样交回）；不附 = 空串
+func earth_trial_offer() -> String:
+	if run == null or run.is_over():
+		return ""
+	var w := P07EarthTrial.offer(run)
+	if w != "":
+		save()
+	return w
+
+
+## P07-1E：跳过 / 接受这一时机的试用（[param w] = 附试用那一刻的窗口键）。返回 1B 的原因
+func earth_trial_answer(w: String, accept: bool) -> String:
+	if run == null or run.is_over():
+		return ""
+	var why := P07EarthTrial.answer(run, w, accept)
+	save()
+	return why
+
+
+## P07-1E：当前摆法下试用会怎样（选牌框下那一块的内容）
+func earth_trial_rows() -> Array:
+	return P07EarthTrial.preview_rows(run)
+
+
 func earth_walk(id: int) -> bool:
 	if run == null or not EarthHeavenPerk.walk_to(run, id):
 		return false
@@ -2122,6 +2148,7 @@ func _settle_run() -> void:
 	if result != null:
 		return
 	result = RunResult.settle(run)
+	P07EarthTrial.on_end(run, result.is_extracted())     # P07-1E：胜负都留发现，本趟试用清掉
 	if not _settled:
 		_settled = true
 		last_tutorial_reward = {}
@@ -2540,11 +2567,12 @@ func _adopt(state: RunState) -> void:
 		_record_damage(state, node, r, won)     # 435：伤害统计写进这一局的文件（跳过回放也写）
 		var replay_path := _record_replay(state, node, r, won)     # 472：本局回放簿
 		var earth := P07EarthEvents.receive(state, settings.save_slot, ev.last_battle, won) if settings != null and settings.earth_trial else []     # P07-1D
+		var earth_found := P07EarthTrial.on_battle(state, earth)     # P07-1E：普通 / 试用后传递交 1B；首次因试用多得防护 = 新发现
 		_push({"screen": Screen.BATTLE, "node": node, "result": r, "won": won, "new_reactions": fresh,
 			"speaker": speaker, "bark_memory": bark_before, "bark_mid": BarkDef.mid_lines(b_type),
 			"player": ev.last_battle.get("player", null), "enemy": ev.last_battle.get("enemy", null),
 			"enemy_content": ev.last_battle.get("content", {}), "battle_id": ev.last_battle.get("battle_id", ""),
-			"before": ev.last_battle.get("before", {}), "replay_path": replay_path, "earth": earth}))
+			"before": ev.last_battle.get("before", {}), "replay_path": replay_path, "earth": earth, "earth_found": earth_found}))
 	# 合成在整理面板里拖放后确认（314），提示就在面板上，不再排结果屏
 	state.loot_pending.connect(func(container: GridInventory):
 		# 一步之内可能来两份（打赢的尸体 + 搜索收获），RunState 已经并成一份，队里留一个就够
