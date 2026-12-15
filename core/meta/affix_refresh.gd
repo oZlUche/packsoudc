@@ -4,7 +4,7 @@
 ## - 候选：普通加工池（[method ItemAffixes.pool] POOL_PROCESS），副本里去掉目标条，按其余条过滤重复、互斥、复杂度，再去掉与原条相同的；
 ##   概率同 [method ItemAffixes.roll]：先按类别权重抽类别，再在类内等权
 ## - 首次付费把这一位永久锁成加工位（词条数据的 [constant LOCK_KEY]）：以后只能刷这一位；跟着实例走（换编号、存读都整份复制 state），不复用玩家锁件
-## - 随机：独立的 [member MetaState.process_ops]（与制作的 craft_ops 分开），种子只看操作号；预览、排序、切语言、取消都不推进它
+## - 随机：独立的 [member MetaState.process_ops]（与制作的 craft_ops 分开），种子只看第几次刷新（P05-5 起 = process_ops − fill_ops）；预览、排序、切语言、取消都不推进它
 ## - 提交：扣费、锁位、操作号 +1、待选新旧快照、实付金额一次写进 [member MetaState.process_pending]，存盘成功才展示结果；
 ##   待选期间目标挂 [constant HOLD_KEY]（[method ItemInstance.is_locked_by_player] 认它：不卖、不炼、不拆、不当料、不带出，玩家解锁也解不开）
 ## - 选择：「保留原词条」或「换用新词条」，核验操作号、物品、快照后一次写入；留旧不退费、不解锁
@@ -218,6 +218,9 @@ static func plan(meta: MetaState, uid: int, slot: int, db: ItemDatabase = null, 
 	if meta != null and not meta.process_pending.is_empty():
 		out["why"] = UiText.t("refresh.pending")
 		return out
+	if meta != null and (meta.fill_ops < 0 or meta.fill_ops > meta.process_ops):     # P05-5：补槽计数比总次数还大 = 记录坏了，种子没法还原
+		out["why"] = UiText.t("process.count_bad")
+		return out
 	var why := item_why(meta, inst, db, r)
 	if why != "":
 		out["why"] = why
@@ -299,7 +302,7 @@ static func submit(meta: MetaState, uid: int, slot: int, quote: String, db: Item
 	var inst := meta.warehouse.get_item(uid)
 	var data := ItemAffixes.of(inst)
 	var op := int(p["op"])
-	var new_id := draw(p["cands"], seed_of(op), r)
+	var new_id := draw(p["cands"], seed_of(op - meta.fill_ops), r)     # P05-5：第几次刷新 = 总次数 − 补槽次数（老档 fill_ops 为 0，种子不变）
 	if new_id == &"":
 		return UiText.t("refresh.empty")
 	var f: Dictionary = p["fee"]

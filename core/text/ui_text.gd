@@ -2309,6 +2309,7 @@ const TEXT := {
 	"refresh.paid": {"zh": "已付 %d 金币、%d 尘", "en": "Paid %d coins, %d Omnires"},
 	"refresh.kept": {"zh": "保留了原词条", "en": "Kept the current affix"},
 	"refresh.took": {"zh": "换上了新词条", "en": "The new affix is on"},
+	"process.count_bad": {"zh": "加工次数记录对不上，暂停词条加工", "en": "The processing count doesn't add up, so affix processing is paused"},
 	"outcome.fletched": {"zh": "「%s」补回 %d 支", "en": "%s: %d arrows restored"},
 	"outcome.fletch": {"zh": "包里没满的箭各补回 %d%%～%d%%", "en": "Each unfilled arrow bundle in the pack regains %d%%–%d%%"},
 	"cond.no_ammo_to_refill": {"zh": "包里没有没满的箭", "en": "No unfilled arrows in the pack"},
