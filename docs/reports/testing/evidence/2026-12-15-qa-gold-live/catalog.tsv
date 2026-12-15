@@ -1,0 +1,36 @@
+配方	产物	档	应开放	实际开放	门槛	实物行	排除依据	科技	工钱
+forge_flame_berserker_twin_axes	flame_berserker_twin_axes	4	0	0			专属 forge		300
+forge_flame_bonesteel_broadsword	flame_bonesteel_broadsword	4	0	0			专属 forge		300
+forge_flame_bonesteel_spear	flame_bonesteel_spear	4	0	0			专属 forge		300
+forge_flame_composite_bow	flame_composite_bow	4	0	0			专属 forge		350
+forge_flame_execution_blade	flame_execution_blade	4	0	0			专属 forge		750
+forge_flame_executioner_axe	flame_executioner_axe	4	0	0			专属 forge		750
+forge_flame_meteor_maul	flame_meteor_maul	4	0	0			专属 forge		750
+forge_frost_bloodoath_axe	frost_bloodoath_axe	4	0	0			专属 forge		300
+forge_frost_bonesteel_greatsword	frost_bonesteel_greatsword	4	0	0			专属 forge		750
+forge_frost_dragoon_lance	frost_dragoon_lance	4	0	0			专属 forge		300
+forge_imperial_sword	imperial_sword	4	0	0			专属 forge		300
+forge_thunder_bloodthirst_twin_blades	thunder_bloodthirst_twin_blades	4	0	0			专属 forge		300
+forge_thunder_boneiron_club	thunder_boneiron_club	4	0	0			专属 forge		750
+forge_thunder_horse_halberd	thunder_horse_halberd	4	0	0			专属 forge		300
+forge_thunder_siege_spear	thunder_siege_spear	4	0	0			专属 forge		300
+smith_bloodletter	bloodletter	2	1	1	discovered				90
+smith_cleaver	cleaver	1	1	1	none				30
+smith_copper_ingot	copper_ingot	1	0	0			材料锭		10
+smith_festering_blade	festering_blade	3	1	1	extracted				150
+smith_grand_magus_staff	grand_magus_staff	4	1	1	extracted	slot:1		staffcraft 3	400
+smith_leather_armor	leather_armor	1	1	1	none				40
+smith_longbow	longbow	2	1	1	discovered				60
+smith_longsword	longsword	1	1	1	none				60
+smith_mage_staff	mage_staff	2	1	1	discovered	slot:0		staffcraft 2	90
+smith_magic_staff	magic_staff	1	1	1	none			staffcraft 1	30
+smith_magus_staff	magus_staff	3	1	1	extracted	slot:0		staffcraft 3	200
+smith_mithril_ingot	mithril_ingot	3	0	0			材料锭	mithril_smelting 1	150
+smith_mithril_sword	mithril_sword	3	1	1	extracted	slot:0		mithril_smelting 1	200
+smith_pendulum_blade	pendulum_blade	2	0	0			配置排除：专属工艺（钟摆刃）		100
+smith_plate_cuirass	plate_cuirass	2	1	1	discovered				120
+smith_round_shield	round_shield	1	1	1	none				40
+smith_shortbow	shortbow	1	1	1	none				30
+smith_shortsword	shortsword	0	1	1	none				40
+smith_silver_ingot	silver_ingot	2	0	0			材料锭		20
+smith_warhammer	warhammer	1	1	1	none				50
