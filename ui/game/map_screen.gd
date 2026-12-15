@@ -94,11 +94,53 @@ func open(payload: Dictionary) -> void:
 	_after_open()
 
 
+## P06-4：这一趟遗失行囊的地图提示，一句一行（没有就空）
+func pack_hint() -> PackedStringArray:
+	if not flow.p06_on() or _view == null:
+		return PackedStringArray()
+	return P06Recovery.map_hint_lines(flow.meta, _run, flow.items, _view.unit_positions(), P06Recovery.hint_level(flow.meta))
+
+
+## P06-4：线索小窗（同获得弹窗的样子，一句一行、自动折行），「知道了」合上。没有线索不弹
+var _hint_popup: Control = null
+
+
+func show_pack_hint() -> bool:
+	var lines := pack_hint()
+	if lines.is_empty():
+		return false
+	close_pack_hint()
+	_hint_popup = _shade(0.6, true)
+	_hint_popup.name = "PackHintPopup"
+	var panel := _modal_panel(UiText.t("lost_pack.hint_title"), 20)
+	panel.custom_minimum_size.x = 420
+	_hint_popup.get_child(0).add_child(panel)
+	var col := _vbox(8)
+	panel.content.add_child(col)
+	for line in lines:
+		col.add_child(_wrapped(line, 16, UiPalette.FG, 380))
+	var ok := _button(UiText.t("arrive.ok"), close_pack_hint, 14)
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(ok)
+	return true
+
+
+func close_pack_hint() -> void:
+	if _hint_popup != null:
+		_hint_popup.queue_free()
+		_hint_popup = null
+
+
+func pack_hint_popup() -> Control:
+	return _hint_popup
+
+
 func _after_open() -> void:
 	for gift in flow.take_gifts():
 		_on_card_gift(gift, true)     # P06-1：试验开关开局发的信使背囊 —— 弹窗写给了什么，东西在地上
 	if flow.rules_card_pending():
 		show_rules(true)     # 091：第一次进这一章：本图规则卡
+	show_pack_hint()     # P06-4：落了遗失行囊：按地图协会的档给提示（读档回来也再说一遍，不改任何东西）
 	_maybe_level_pick.call_deferred()     # 372：欠着选牌就弹（388：开局那次质变先选，选完再讲地图）
 	_maybe_dig.call_deferred()     # 大地之神【发掘】：读档回来还欠着的那次搜索
 	_maybe_coach.call_deferred()     # 166：开场没有事件压着就直接放
@@ -981,6 +1023,7 @@ func _after_move() -> void:
 		return
 	for gift in flow.take_gifts():
 		_on_card_gift(gift, true)     # P06-4：走到放了遗失行囊的点，原件落地
+	_view.pack_mark = P06Recovery.open_node(flow.meta, _run) if flow.p06_on() and P06Recovery.hint_level(flow.meta) == P06Recovery.HINT_FINALE else -1
 	var reach := {}
 	var cost := {}
 	var teleport := {}

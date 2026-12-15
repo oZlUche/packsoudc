@@ -1,0 +1,36 @@
+zh small NOTE 遗失的穿甲锥：最后一次机会。本趟仍可取回，离开本章后到期
+zh small TIER 0 遗失的穿甲锥在图的东北；本趟仍可取回，离开本章后到期
+zh small TIER 1 遗失的穿甲锥在图的东北；从这里看在东南；本趟仍可取回，离开本章后到期
+zh small TIER 2 遗失的穿甲锥在图的东北；从这里看在东南；地图协会已标在图上，附近危险 0；本趟仍可取回，离开本章后到期
+zh small POPUP true
+zh small MARK 2 at 2
+zh medium NOTE 遗失的穿甲锥：最后一次机会。本趟仍可取回，离开本章后到期
+zh medium TIER 0 遗失的穿甲锥在图的东北；本趟仍可取回，离开本章后到期
+zh medium TIER 1 遗失的穿甲锥在图的东北；从这里看在东南；本趟仍可取回，离开本章后到期
+zh medium TIER 2 遗失的穿甲锥在图的东北；从这里看在东南；地图协会已标在图上，附近危险 0；本趟仍可取回，离开本章后到期
+zh medium POPUP true
+zh medium MARK 2 at 2
+zh large NOTE 遗失的穿甲锥：最后一次机会。本趟仍可取回，离开本章后到期
+zh large TIER 0 遗失的穿甲锥在图的东北；本趟仍可取回，离开本章后到期
+zh large TIER 1 遗失的穿甲锥在图的东北；从这里看在东南；本趟仍可取回，离开本章后到期
+zh large TIER 2 遗失的穿甲锥在图的东北；从这里看在东南；地图协会已标在图上，附近危险 0；本趟仍可取回，离开本章后到期
+zh large POPUP true
+zh large MARK 2 at 2
+en small NOTE Your lost Armor Piercer: last try. You can still get it back this trip; it expires once you leave this chapter
+en small TIER 0 Your lost Armor Piercer is in the north-east of the map. You can still get it back this trip; it expires once you leave this chapter
+en small TIER 1 Your lost Armor Piercer is in the north-east of the map. From here it lies to the south-east. You can still get it back this trip; it expires once you leave this chapter
+en small TIER 2 Your lost Armor Piercer is in the north-east of the map. From here it lies to the south-east. The Cartographers marked it on the map; danger nearby 0. You can still get it back this trip; it expires once you leave this chapter
+en small POPUP true
+en small MARK 2 at 2
+en medium NOTE Your lost Armor Piercer: last try. You can still get it back this trip; it expires once you leave this chapter
+en medium TIER 0 Your lost Armor Piercer is in the north-east of the map. You can still get it back this trip; it expires once you leave this chapter
+en medium TIER 1 Your lost Armor Piercer is in the north-east of the map. From here it lies to the south-east. You can still get it back this trip; it expires once you leave this chapter
+en medium TIER 2 Your lost Armor Piercer is in the north-east of the map. From here it lies to the south-east. The Cartographers marked it on the map; danger nearby 0. You can still get it back this trip; it expires once you leave this chapter
+en medium POPUP true
+en medium MARK 2 at 2
+en large NOTE Your lost Armor Piercer: last try. You can still get it back this trip; it expires once you leave this chapter
+en large TIER 0 Your lost Armor Piercer is in the north-east of the map. You can still get it back this trip; it expires once you leave this chapter
+en large TIER 1 Your lost Armor Piercer is in the north-east of the map. From here it lies to the south-east. You can still get it back this trip; it expires once you leave this chapter
+en large TIER 2 Your lost Armor Piercer is in the north-east of the map. From here it lies to the south-east. The Cartographers marked it on the map; danger nearby 0. You can still get it back this trip; it expires once you leave this chapter
+en large POPUP true
+en large MARK 2 at 2
