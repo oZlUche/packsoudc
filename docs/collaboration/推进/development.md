@@ -1232,3 +1232,7 @@ bash tools/warnings.sh           # 共 0 条
 
 - 候选交出（第一步）：`collab/p06-5-rebuild`，代码 `6b01b44b6`（只读；二线 5A 未交，evaluate 先给 module_missing），PR [#1418](https://github.com/oZlUche/packsoudc/pull/1418) → `collab/p06-4-recovery`，简报 [2026-12-15-claude-1-P06-5-rebuild.md](2026-12-15-claude-1-P06-5-rebuild.md)。铁匠铺入口与真实交易等 5A 与 P05 制造服务。
 - 第二步交出：代码 `e0fc7c49b`（二线 5A 按 `57c011f45` 引入；遗失登记簿、依据不全按未确认、中英资格说明 `P06Rebuild.report`），同一 PR [#1418](https://github.com/oZlUche/packsoudc/pull/1418)，简报同上「第二步」一节。
+
+## 2026-12-15 · QA-Rebuild-Trail 到期扣次记录逐条核对（修复线）
+
+- 修复交出：`fix/QA-Rebuild-Trail` → `collab/p06-5-rebuild`，简报 [2026-12-15-claude-QA-Rebuild-Trail.md](2026-12-15-claude-QA-Rebuild-Trail.md)。待复验。
