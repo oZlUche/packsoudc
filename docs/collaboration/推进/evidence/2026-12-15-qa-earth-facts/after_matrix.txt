@@ -1,0 +1,140 @@
+== log_en_large_1600x1000_earth
+VIEWPORT (1600.0, 1000.0) en large earth=true
+LEFT [P: (254.0, 868.0), S: (402.0, 72.0)] RIGHT [P: (944.0, 860.0), S: (402.0, 88.0)] EARTH ROWS ["[Earth\'s Guard] Steel Round Shield (1,1) kept +1 Block and gave Steel Round Shield (3,1) +1 Block (3 lines)"]
+RIGHT CONTENT 98.0 FRAME 88.0 SCROLLBAR true
+CLICK 时间轴左段下沿 at (318.0, 850.0) -> 1 ok
+CLICK 时间轴中段下沿 at (659.6, 850.0) -> 1 ok
+CLICK 播放键下沿 at (276.0, 850.0) -> 1 ok
+CLICK 原反馈第一行 at (451.0, 904.0) -> 1 ok
+DONE en_large_1600x1000_earth BAD 0
+== log_en_large_1600x1000_plain
+VIEWPORT (1600.0, 1000.0) en large earth=false
+LEFT [P: (254.0, 868.0), S: (402.0, 72.0)] RIGHT [P: (0.0, 0.0), S: (0.0, 0.0)] EARTH ROWS []
+CLICK 时间轴左段下沿 at (318.0, 850.0) -> 1 ok
+CLICK 时间轴中段下沿 at (659.6, 850.0) -> 1 ok
+CLICK 播放键下沿 at (276.0, 850.0) -> 1 ok
+CLICK 原反馈第一行 at (451.0, 904.0) -> 1 ok
+DONE en_large_1600x1000_plain BAD 0
+== log_en_large_1600x900_earth
+VIEWPORT (1777.0, 1000.0) en large earth=true
+LEFT [P: (342.0, 868.0), S: (402.0, 72.0)] RIGHT [P: (1032.0, 860.0), S: (402.0, 88.0)] EARTH ROWS ["[Earth\'s Guard] Steel Round Shield (1,1) kept +1 Block and gave Steel Round Shield (3,1) +1 Block (3 lines)"]
+RIGHT CONTENT 98.0 FRAME 88.0 SCROLLBAR true
+CLICK 时间轴左段下沿 at (406.0, 850.0) -> 1 ok
+CLICK 时间轴中段下沿 at (747.6, 850.0) -> 1 ok
+CLICK 播放键下沿 at (364.0, 850.0) -> 1 ok
+CLICK 原反馈第一行 at (539.0, 904.0) -> 1 ok
+DONE en_large_1600x900_earth BAD 0
+== log_en_large_1600x900_plain
+VIEWPORT (1777.0, 1000.0) en large earth=false
+LEFT [P: (342.0, 868.0), S: (402.0, 72.0)] RIGHT [P: (0.0, 0.0), S: (0.0, 0.0)] EARTH ROWS []
+CLICK 时间轴左段下沿 at (406.0, 850.0) -> 1 ok
+CLICK 时间轴中段下沿 at (747.6, 850.0) -> 1 ok
+CLICK 播放键下沿 at (364.0, 850.0) -> 1 ok
+CLICK 原反馈第一行 at (539.0, 904.0) -> 1 ok
+DONE en_large_1600x900_plain BAD 0
+== log_en_medium_1600x1000_earth
+VIEWPORT (1600.0, 1000.0) en medium earth=true
+LEFT [P: (254.0, 871.0), S: (402.0, 66.0)] RIGHT [P: (944.0, 860.0), S: (402.0, 88.0)] EARTH ROWS ["[Earth\'s Guard] Steel Round Shield (1,1) kept +1 Block and gave Steel Round Shield (3,1) +1 Block (3 lines)"]
+RIGHT CONTENT 89.0 FRAME 88.0 SCROLLBAR true
+CLICK 时间轴左段下沿 at (318.0, 850.0) -> 1 ok
+CLICK 时间轴中段下沿 at (659.6, 850.0) -> 1 ok
+CLICK 播放键下沿 at (276.0, 850.0) -> 1 ok
+CLICK 原反馈第一行 at (451.0, 904.0) -> 1 ok
+DONE en_medium_1600x1000_earth BAD 0
+== log_en_medium_1600x900_earth
+VIEWPORT (1777.0, 1000.0) en medium earth=true
+LEFT [P: (342.0, 871.0), S: (402.0, 66.0)] RIGHT [P: (1032.0, 860.0), S: (402.0, 88.0)] EARTH ROWS ["[Earth\'s Guard] Steel Round Shield (1,1) kept +1 Block and gave Steel Round Shield (3,1) +1 Block (3 lines)"]
+RIGHT CONTENT 89.0 FRAME 88.0 SCROLLBAR true
+CLICK 时间轴左段下沿 at (406.0, 850.0) -> 1 ok
+CLICK 时间轴中段下沿 at (747.6, 850.0) -> 1 ok
+CLICK 播放键下沿 at (364.0, 850.0) -> 1 ok
+CLICK 原反馈第一行 at (539.0, 904.0) -> 1 ok
+DONE en_medium_1600x900_earth BAD 0
+== log_en_small_1600x1000_earth
+VIEWPORT (1600.0, 1000.0) en small earth=true
+LEFT [P: (280.0, 884.0), S: (376.0, 39.0)] RIGHT [P: (944.0, 875.0), S: (402.0, 57.0)] EARTH ROWS ["[Earth\'s Guard] Steel Round Shield (1,1) kept +1 Block and gave Steel Round Shield (3,1) +1 Block (2 lines)"]
+RIGHT CONTENT 57.0 FRAME 57.0 SCROLLBAR false
+CLICK 时间轴左段下沿 at (318.0, 850.0) -> 1 ok
+CLICK 时间轴中段下沿 at (659.6, 850.0) -> 1 ok
+CLICK 播放键下沿 at (276.0, 850.0) -> 1 ok
+CLICK 原反馈第一行 at (468.0, 903.5) -> 1 ok
+DONE en_small_1600x1000_earth BAD 0
+== log_en_small_1600x900_earth
+VIEWPORT (1777.0, 1000.0) en small earth=true
+LEFT [P: (368.0, 884.0), S: (376.0, 39.0)] RIGHT [P: (1032.0, 875.0), S: (402.0, 57.0)] EARTH ROWS ["[Earth\'s Guard] Steel Round Shield (1,1) kept +1 Block and gave Steel Round Shield (3,1) +1 Block (2 lines)"]
+RIGHT CONTENT 57.0 FRAME 57.0 SCROLLBAR false
+CLICK 时间轴左段下沿 at (406.0, 850.0) -> 1 ok
+CLICK 时间轴中段下沿 at (747.6, 850.0) -> 1 ok
+CLICK 播放键下沿 at (364.0, 850.0) -> 1 ok
+CLICK 原反馈第一行 at (556.0, 903.5) -> 1 ok
+DONE en_small_1600x900_earth BAD 0
+== log_zh_large_1600x1000_earth
+VIEWPORT (1600.0, 1000.0) zh large earth=true
+LEFT [P: (302.0, 882.0), S: (354.0, 44.0)] RIGHT [P: (944.0, 870.0), S: (402.0, 67.0)] EARTH ROWS ["【大地守护】钢圆盾（1,1）自得【格挡】+1，分给钢圆盾（3,1）【格挡】+1 (2 lines)"]
+RIGHT CONTENT 67.0 FRAME 67.0 SCROLLBAR false
+CLICK 时间轴左段下沿 at (318.0, 850.0) -> 1 ok
+CLICK 时间轴中段下沿 at (659.6, 850.0) -> 1 ok
+CLICK 播放键下沿 at (276.0, 850.0) -> 1 ok
+CLICK 原反馈第一行 at (479.0, 904.0) -> 1 ok
+DONE zh_large_1600x1000_earth BAD 0
+== log_zh_large_1600x1000_plain
+VIEWPORT (1600.0, 1000.0) zh large earth=false
+LEFT [P: (300.0, 882.0), S: (356.0, 44.0)] RIGHT [P: (0.0, 0.0), S: (0.0, 0.0)] EARTH ROWS []
+CLICK 时间轴左段下沿 at (318.0, 850.0) -> 1 ok
+CLICK 时间轴中段下沿 at (659.6, 850.0) -> 1 ok
+CLICK 播放键下沿 at (276.0, 850.0) -> 1 ok
+CLICK 原反馈第一行 at (478.0, 904.0) -> 1 ok
+DONE zh_large_1600x1000_plain BAD 0
+== log_zh_large_1600x900_earth
+VIEWPORT (1777.0, 1000.0) zh large earth=true
+LEFT [P: (390.0, 882.0), S: (354.0, 44.0)] RIGHT [P: (1032.0, 870.0), S: (402.0, 67.0)] EARTH ROWS ["【大地守护】钢圆盾（1,1）自得【格挡】+1，分给钢圆盾（3,1）【格挡】+1 (2 lines)"]
+RIGHT CONTENT 67.0 FRAME 67.0 SCROLLBAR false
+CLICK 时间轴左段下沿 at (406.0, 850.0) -> 1 ok
+CLICK 时间轴中段下沿 at (747.6, 850.0) -> 1 ok
+CLICK 播放键下沿 at (364.0, 850.0) -> 1 ok
+CLICK 原反馈第一行 at (567.0, 904.0) -> 1 ok
+DONE zh_large_1600x900_earth BAD 0
+== log_zh_large_1600x900_plain
+VIEWPORT (1777.0, 1000.0) zh large earth=false
+LEFT [P: (388.0, 882.0), S: (356.0, 44.0)] RIGHT [P: (0.0, 0.0), S: (0.0, 0.0)] EARTH ROWS []
+CLICK 时间轴左段下沿 at (406.0, 850.0) -> 1 ok
+CLICK 时间轴中段下沿 at (747.6, 850.0) -> 1 ok
+CLICK 播放键下沿 at (364.0, 850.0) -> 1 ok
+CLICK 原反馈第一行 at (566.0, 904.0) -> 1 ok
+DONE zh_large_1600x900_plain BAD 0
+== log_zh_medium_1600x1000_earth
+VIEWPORT (1600.0, 1000.0) zh medium earth=true
+LEFT [P: (336.0, 883.0), S: (320.0, 41.0)] RIGHT [P: (944.0, 873.0), S: (402.0, 61.0)] EARTH ROWS ["【大地守护】钢圆盾（1,1）自得【格挡】+1，分给钢圆盾（3,1）【格挡】+1 (2 lines)"]
+RIGHT CONTENT 61.0 FRAME 61.0 SCROLLBAR false
+CLICK 时间轴左段下沿 at (318.0, 850.0) -> 1 ok
+CLICK 时间轴中段下沿 at (659.6, 850.0) -> 1 ok
+CLICK 播放键下沿 at (276.0, 850.0) -> 1 ok
+CLICK 原反馈第一行 at (496.0, 903.5) -> 1 ok
+DONE zh_medium_1600x1000_earth BAD 0
+== log_zh_medium_1600x900_earth
+VIEWPORT (1777.0, 1000.0) zh medium earth=true
+LEFT [P: (424.0, 883.0), S: (320.0, 41.0)] RIGHT [P: (1032.0, 873.0), S: (402.0, 61.0)] EARTH ROWS ["【大地守护】钢圆盾（1,1）自得【格挡】+1，分给钢圆盾（3,1）【格挡】+1 (2 lines)"]
+RIGHT CONTENT 61.0 FRAME 61.0 SCROLLBAR false
+CLICK 时间轴左段下沿 at (406.0, 850.0) -> 1 ok
+CLICK 时间轴中段下沿 at (747.6, 850.0) -> 1 ok
+CLICK 播放键下沿 at (364.0, 850.0) -> 1 ok
+CLICK 原反馈第一行 at (584.0, 903.5) -> 1 ok
+DONE zh_medium_1600x900_earth BAD 0
+== log_zh_small_1600x1000_earth
+VIEWPORT (1600.0, 1000.0) zh small earth=true
+LEFT [P: (371.0, 884.0), S: (285.0, 39.0)] RIGHT [P: (944.0, 875.0), S: (402.0, 57.0)] EARTH ROWS ["【大地守护】钢圆盾（1,1）自得【格挡】+1，分给钢圆盾（3,1）【格挡】+1 (2 lines)"]
+RIGHT CONTENT 57.0 FRAME 57.0 SCROLLBAR false
+CLICK 时间轴左段下沿 at (318.0, 850.0) -> 1 ok
+CLICK 时间轴中段下沿 at (659.6, 850.0) -> 1 ok
+CLICK 播放键下沿 at (276.0, 850.0) -> 1 ok
+CLICK 原反馈第一行 at (513.5, 903.5) -> 1 ok
+DONE zh_small_1600x1000_earth BAD 0
+== log_zh_small_1600x900_earth
+VIEWPORT (1777.0, 1000.0) zh small earth=true
+LEFT [P: (459.0, 884.0), S: (285.0, 39.0)] RIGHT [P: (1032.0, 875.0), S: (402.0, 57.0)] EARTH ROWS ["【大地守护】钢圆盾（1,1）自得【格挡】+1，分给钢圆盾（3,1）【格挡】+1 (2 lines)"]
+RIGHT CONTENT 57.0 FRAME 57.0 SCROLLBAR false
+CLICK 时间轴左段下沿 at (406.0, 850.0) -> 1 ok
+CLICK 时间轴中段下沿 at (747.6, 850.0) -> 1 ok
+CLICK 播放键下沿 at (364.0, 850.0) -> 1 ok
+CLICK 原反馈第一行 at (601.5, 903.5) -> 1 ok
+DONE zh_small_1600x900_earth BAD 0

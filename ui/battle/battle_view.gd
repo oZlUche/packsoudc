@@ -116,6 +116,8 @@ var _footer: HBoxContainer = null
 ## P04-4（A9）：战后事实（铜面板底栏左半、贴着「继续」那一侧；回放簿自己摆，关掉 [member facts_enabled]）
 var facts_enabled := true
 var _facts: BattleFactsBox = null
+## QA-Earth-Facts（主 Codex 裁定）：大地守护那几对单独一块，在「继续」右边；[member _facts] 只放原有的战后事实
+var _earth: BattleFactsBox = null
 ## P07-1D：这一场的大地守护传递（[method P07EarthEvents.fact_of] 那种行），战斗屏开场给；回放簿不给
 var earth_facts: Array[Dictionary] = []
 var _plate_slots: Array[Control] = []
@@ -192,6 +194,7 @@ func play(result: BattleResult, names: Array = []) -> void:
 	_report.visible = false
 	if _facts != null:
 		_facts.clear()
+		_earth.clear()
 	_sync_buttons()
 
 
@@ -727,9 +730,9 @@ func _finish() -> void:
 	_flush_log(_result.log.size())     # 272：战记末行 = 战报
 	_report.visible = not bronze
 	if _facts != null and facts_enabled:
-		var shown := PostBattleFacts.of(_result, 0)
-		shown.append_array(earth_facts)     # P07-1D：大地守护实际分给邻盾的那几对，跟在原有两条后面
-		_facts.show_facts(shown, _panels[0].item_names if not _panels.is_empty() else {})
+		var names: Dictionary = _panels[0].item_names if not _panels.is_empty() else {}
+		_facts.show_facts(PostBattleFacts.of(_result, 0), names)
+		_earth.show_facts(earth_facts, names)     # P07-1D：大地守护实际分给邻盾的那几对（QA-Earth-Facts：摆在「继续」右边）
 	_sync_buttons()
 	if result_cue(_result) != &"":
 		_sfx(result_cue(_result))
@@ -1131,28 +1134,64 @@ func _build_footer() -> void:
 		half.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		half.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_footer.add_child(half)
+		var box := BattleFactsBox.new()
 		if i == 0:
-			_facts = BattleFactsBox.new()     # P04-4（A9）：左半里靠右、竖着居中（左下角压着伤害统计窗）
+			_facts = box     # P04-4（A9）：左半里贴着「继续」靠右、竖着居中（左下角压着伤害统计窗）
 			_facts.fact_pressed.connect(_on_fact)
-			half.add_child(_facts)
-			var place := func() -> void:
-				_facts.wrap_width = maxf(160.0, half.size.x - FACTS_GAP - 2.0 * UiTheme.TOOLTIP_MARGIN)     # P07-1D：大地守护那一行别钻到「继续」底下
-				var sz := _facts.get_combined_minimum_size()
-				_facts.size = sz
-				_facts.position = Vector2(maxf(0.0, half.size.x - sz.x - FACTS_GAP), floorf((half.size.y - sz.y) * 0.5))
-			half.resized.connect(place)
-			_facts.minimum_size_changed.connect(place)
-			_facts.visibility_changed.connect(place)
+		else:
+			_earth = box     # QA-Earth-Facts：右半里贴着「继续」靠左、竖着居中
+			_earth.name = "EarthFacts"
+		_frame_facts(half, box, i == 0)
 	add_child(_report)     # 不进排版，一直藏着
+
+
+## QA-Earth-Facts（主 Codex 裁定 A 为主、B 兜底）：一块事实装进本侧的卷框 —— 宽到「继续」边上留 [constant FACTS_GAP]、
+## 高到底栏高为止；超出只在本侧竖着卷，点击也只落在卷框里（不压时间轴和播放键）。没有事实整块藏着、不接输入
+func _frame_facts(half: Control, box: BattleFactsBox, left: bool) -> void:
+	var frame := ScrollContainer.new()
+	frame.name = "FactsFrame" if left else "EarthFrame"
+	frame.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	frame.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	frame.clip_contents = true
+	frame.visible = false
+	half.add_child(frame)
+	frame.add_child(box)
+	var place := func() -> void:
+		frame.visible = box.visible
+		var bar := maxf(frame.get_v_scroll_bar().get_combined_minimum_size().x, FACTS_BAR)
+		var room := Vector2(maxf(0.0, half.size.x - FACTS_GAP), half.size.y)
+		box.wrap_width = maxf(160.0, room.x - 2.0 * UiTheme.TOOLTIP_MARGIN - bar)     # P07-1D：长行折行；留出卷动条的宽
+		var r := facts_rect(half.size, box.get_combined_minimum_size(), bar, left)
+		frame.size = r.size
+		frame.position = Vector2(maxf(0.0, room.x - frame.size.x) if left else r.position.x, floorf((half.size.y - frame.size.y) * 0.5))
+	half.resized.connect(place)
+	box.minimum_size_changed.connect(place)
+	box.visibility_changed.connect(place)
 
 
 ## P04-4（A9）：战后事实离「继续」的空隙
 const FACTS_GAP := 24.0
+## QA-Earth-Facts：卷动条至少留这么宽
+const FACTS_BAR := 8.0
+
+
+## QA-Earth-Facts：一块事实在本侧的框。[param half]：本侧大小；[param need]：那块要的大小；[param bar]：卷动条宽；
+## [param left]：左侧（贴「继续」靠右）还是右侧（贴「继续」靠左）。宽不超过本侧减空隙、高不超过本侧，竖着居中；高出才加卷动条的宽
+static func facts_rect(half: Vector2, need: Vector2, bar: float, left: bool) -> Rect2:
+	var room := Vector2(maxf(0.0, half.x - FACTS_GAP), half.y)
+	var w := minf(need.x + (bar if need.y > room.y else 0.0), room.x)
+	var h := minf(need.y, room.y)
+	return Rect2(Vector2(maxf(0.0, room.x - w) if left else FACTS_GAP, floorf((half.y - h) * 0.5)), Vector2(w, h))
 
 
 ## P04-4（A9）：战后事实那一块（没有 = null）
 func facts_box() -> BattleFactsBox:
 	return _facts
+
+
+## QA-Earth-Facts：大地守护那一块（「继续」右边；没有底栏 = null）
+func earth_box() -> BattleFactsBox:
+	return _earth
 
 
 ## P04-4（A9）：点了一条事实。宿主接了 [signal fact_pressed] 就交给它（战斗屏开回放簿）；没人接就打开小战记、跳到第一条证据那一刻
