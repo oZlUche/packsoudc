@@ -2,6 +2,8 @@
 
 ## r2 严重 · 已出售原件进入新版有效包裹
 
+[主线裁定](https://github.com/oZlUche/packsoudc/pull/1454#issuecomment-7744414877) 同意局部暂停。除原始旧档外一并检查已由该版本迁入并保存过的同类疑项。不能仅凭状态或剩余次数认定未取。保留合法收益，其他来源明确的实物照常。
+
 [战败交接](https://github.com/oZlUche/packsoudc/pull/1454#issuecomment-7744376305) · [撤离补证](https://github.com/oZlUche/packsoudc/pull/1454#issuecomment-7744414750) · [实档与抽取证据](../../../reports/testing/2026-12-15-qa-parcel-upgrade.md)
 
 1. 06ca6380d，开启试验，free_mode 种子 1 从仓库带大魔导杖战败。种子 1005 取回，商店 37 卖出，离店存读，分别撤离、战败。旧实现留下 waiting，余 2，已有一趟扣次。使用原档启动 d0d26b5ef。

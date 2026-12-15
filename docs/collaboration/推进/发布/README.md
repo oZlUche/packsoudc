@@ -8,14 +8,14 @@
 |---|---|---|---|
 | 一线 | [P06-1 共用托付](P06-1.md) | [#1394 已认领](https://github.com/oZlUche/packsoudc/pull/1394)，沿用 `34fcd2120` | `collab/p06-1-entrust` |
 | 一线 | [P06-2 牺牲匣与旧包](P06-2.md) | [#1403 已交件](https://github.com/oZlUche/packsoudc/pull/1403) | `collab/p06-2-protection` |
-| 一线 | [P06-3 r2 每图一包](P06-3.md) | [#1454 已接](https://github.com/oZlUche/packsoudc/pull/1454)，从 `5b83712af` 开工 | `collab/p06-3-map-parcels-r2` |
-| 一线 | [P06-4 r2 探查与开启](P06-4.md) | 从 3 r2 可玩提交开始，接二线 4A、4B r2 | `collab/p06-4-open-parcel-r2` |
+| 一线 | [P06-3 r2 每图一包](P06-3.md) | [#1454 正常结算已核](https://github.com/oZlUche/packsoudc/pull/1454)，[四问答复](../acceptance.md#parcel-open-handoff) | `collab/p06-3-map-parcels-r2` |
+| 一线 | [P06-4 r2 探查与开启](P06-4.md) | [#1466 已接](https://github.com/oZlUche/packsoudc/pull/1466)，已接入 4A，继续接 4B | `collab/p06-4-open-parcel-r2` |
 | 一线 | [P06-2A 获取与空匣预告](P06-2A.md) | [#1442 已交](https://github.com/oZlUche/packsoudc/pull/1442)，[领取和预告已核，投放另验](../acceptance.md#earth-preview-bags) | `collab/p06-2a-bag-access-r1` |
 | 一线 | [P07-1D 实战传递记录](P07-1D.md) | 已有 P04 和 P07-0，可独立接 | `collab/p07-1d-earth-events-r1` |
 | 一线 | [P07-1E 局内试用](P07-1E.md) | 1D、1A、1B 有可测代码与交接 | `collab/p07-1e-earth-trial-r1` |
 | 一线 | [P07-1F 发现与偏好](P07-1F.md) | 1E 实际试用生效，1B 发现事件可重放 | `collab/p07-1f-earth-memory-r1` |
-| 二线 | [P06-4A r2 随机落点](P06-4A.md) | [#1456 已接](https://github.com/oZlUche/packsoudc/pull/1456)，从 `5b83712af` 开工 | `collab/p06-4a-parcel-location-r2` |
-| 二线 | [P06-4B r2 开启移交](P06-4B.md) | 4A 后独立从 `5b83712af` 开工 | `collab/p06-4b-parcel-open-r2` |
+| 二线 | [P06-4A r2 随机落点](P06-4A.md) | [#1456 已交](https://github.com/oZlUche/packsoudc/pull/1456)，`acf012d8d` 已核 | `collab/p06-4a-parcel-location-r2` |
+| 二线 | [P06-4B r2 开启移交](P06-4B.md) | [#1464 已接](https://github.com/oZlUche/packsoudc/pull/1464)，`bcff21965` 判定已核，交件后转 1I | `collab/p06-4b-parcel-open-r2` |
 | 二线 | [P07-1A 双盾分担](P07-1A.md) | [#1416 已交件](https://github.com/oZlUche/packsoudc/pull/1416)，代码 `e579724fd` | `collab/p07-1a-earth-share-r1` |
 | 二线 | [P07-1B 自然领悟](P07-1B.md) | [#1423 已交件](https://github.com/oZlUche/packsoudc/pull/1423)，代码 `16f0c2e7d` 已定向核对 | `collab/p07-1b-earth-discovery-r1` |
 | 二线 | [P07-1C 可玩演示](P07-1C.md) | [#1427 演示核心已核](https://github.com/oZlUche/packsoudc/pull/1427)，`a7ba4500b`，简报已交 | `collab/p07-1c-earth-demo-r1` |

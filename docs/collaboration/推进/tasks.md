@@ -11,8 +11,10 @@
 
 | 负责人 | 交完当前工作直接接续 | 后备 |
 |---|---|---|
-| [一线](发布/README.md#claude-1) | [2A 已交](https://github.com/oZlUche/packsoudc/pull/1442) → [3 r2 已接](https://github.com/oZlUche/packsoudc/pull/1454) · [多图与真实损失明细](发布/P06-3.md) → [4 r2 探查开启](发布/P06-4.md) | [1D](发布/P07-1D.md) → [1E](发布/P07-1E.md) → [1F](发布/P07-1F.md) |
-| [二线](发布/README.md#claude-2) | [1H 练习已核](https://github.com/oZlUche/packsoudc/pull/1447) → [4A r2 已接](https://github.com/oZlUche/packsoudc/pull/1456) · [随机落点](发布/P06-4A.md) → [4B r2 开启移交](发布/P06-4B.md) | [1I](发布/P07-1I.md) → [1J](发布/P07-1J.md) |
+| [一线](发布/README.md#claude-1) | [2A 已交](https://github.com/oZlUche/packsoudc/pull/1442) → [3 r2 正常路径已核](https://github.com/oZlUche/packsoudc/pull/1454) · [多图与真实损失明细](发布/P06-3.md) → [4 r2 已接](https://github.com/oZlUche/packsoudc/pull/1466) · [探查开启](发布/P06-4.md) | [1D](发布/P07-1D.md) → [1E](发布/P07-1E.md) → [1F](发布/P07-1F.md) |
+| [二线](发布/README.md#claude-2) | [1H 练习已核](https://github.com/oZlUche/packsoudc/pull/1447) → [4A r2 已核](https://github.com/oZlUche/packsoudc/pull/1456) · [随机落点](发布/P06-4A.md) → [4B r2 已接](https://github.com/oZlUche/packsoudc/pull/1464) · [开启移交](发布/P06-4B.md) | [1I](发布/P07-1I.md) → [1J](发布/P07-1J.md) |
+
+[结算四问与开包接口决定](acceptance.md#parcel-open-handoff)。一线对接 4B 和地图协会，二线交件后直接转大地选牌练习。暂停来源不明的旧档包裹迁移与领取，新局照常。
 
 3、4A、4B 从同一 P06-2 基线独立起步。交接正常流程即可切下一单，返修和补验交[检验区](../qa/未解决区/README.md)，勿等旧重建或逐件签字。P05 验收交付与 2A、3、4 齐备后，一线交 [6](发布/P06-6.md) 最终候选。开发 PR 勿合并。
 
