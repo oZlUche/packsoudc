@@ -1,0 +1,87 @@
+## P06-4 r2 地图上开启遗失包裹（ui/game/map_screen.gd）：到过落点后点当前点 → 确认框（只说开了以后会怎样，不露内容）；
+## 「暂不开启」什么都不动、之后还能开；「开启」才提交并给看容器。中英两种文字。
+extends RefCounted
+
+const GAME := "res://ui/game/game.tscn"
+const NodeScreens := preload("res://tests/ui/test_node_screens.gd")
+const Support := preload("res://tests/run/flow_support.gd")
+const SafeTests := preload("res://tests/run/test_safe.gd")
+const Protection := preload("res://tests/run/test_p06_protection.gd")
+const PREFIX := "p06_trip_ui"
+
+
+## 局外先放一包（这张图），开一局、出生、站到落点上并算到过。返回 {game, flow, run, map}
+static func game_at_parcel(root: Window, prefix: String = PREFIX) -> Dictionary:
+	var c = NodeScreens._content()
+	Support.cleanup(prefix)
+	var game = (load(GAME) as PackedScene).instantiate()
+	game.save_path = String(Support.paths(prefix)["run"])
+	game.meta_path = String(Support.paths(prefix)["meta"])
+	game.settings_path = String(Support.paths(prefix)["settings"])
+	root.add_child(game)
+	var flow: GameFlow = game.flow
+	flow.settings.p06_entrust = true
+	flow.chapters = [c.chapter] as Array[ChapterDef]
+	flow.player_baseline = CombatantBaseline.with_hp(10000.0)
+	var r := RunResult.new()
+	r.outcome = &"defeated"
+	r.run_id = "run-10-1"
+	var inst := ItemInstance.create(Protection._small(c))
+	r.lost_items.append(inst)
+	r.destinations[inst.uid] = {"source": "found", "target": "lost"}
+	P06MapParcels.commit(flow.meta, P06MapParcels.plan(r, flow.meta, c.items, c.chapter.id))
+	var run := flow.begin(c.chapter, NodeScreens._kit(c), 1)
+	if run == null:
+		game.queue_free()
+		return {"game": null}
+	flow.pick_spawn(run.map.entry_ids[0])
+	var id := P06ParcelTrip.node_of(run)
+	if id < 0:
+		game.queue_free()
+		return {"game": null}
+	var node := run.map.get_node(id)
+	SafeTests.stand_on(run, node)
+	node.state = MapNode.State.VISITED
+	return {"game": game, "flow": flow, "run": run, "map": game.base(), "c": c}
+
+
+static func _texts(n: Node) -> PackedStringArray:
+	var out := PackedStringArray()
+	for l in n.find_children("*", "Label", true, false):
+		out.append((l as Label).text)
+	for b in n.find_children("*", "Button", true, false):
+		out.append((b as Button).text)
+	return out
+
+
+static func frame_ask(t: TestCase, root: Window) -> void:
+	t.begin("P06-4 r2 · 点当前点 → 确认框：卡上原文、「开启」「暂不开启」、不露内容；暂不开启什么都不动；开启才提交并给看容器")
+	var keep := UiText.lang
+	for lang in ["zh", "en"]:
+		UiText.lang = lang
+		var s := game_at_parcel(root)
+		if s["game"] == null:
+			t.check(false, "%s：开局、有落点" % lang)
+			continue
+		var flow: GameFlow = s["flow"]
+		var map = s["map"]
+		var c = s["c"]
+		t.check(map.parcel_actions(), "%s：点当前点有包裹操作" % lang)
+		t.check(map.parcel_ask_open(), "%s：只有这一项，直接确认" % lang)
+		var sheet: Node = map.find_child("ParcelAsk", true, false)
+		var texts := _texts(sheet)
+		t.check(texts.has(UiText.t("parcel.ask")) and texts.has(UiText.t("parcel.yes")) and texts.has(UiText.t("parcel.no")), "%s：原文与两个键" % lang)
+		var name_ := Names.of(Protection._small(c))
+		t.check(not texts.has(name_) and not Array(texts).any(func(x: String) -> bool: return x.contains(name_)), "%s：不露包里有什么" % lang)
+		var before := flow.meta.to_dict()
+		(sheet.find_child("ParcelNo", true, false) as Button).pressed.emit()
+		t.check(not map.parcel_ask_open(), "%s：暂不开启关掉" % lang)
+		t.eq(flow.meta.to_dict(), before, "%s：什么都不动" % lang)
+		t.eq(flow.parcel_open_why(), "", "%s：之后还能开" % lang)
+		map.parcel_actions()
+		(map.find_child("ParcelYes", true, false) as Button).pressed.emit()
+		t.eq(flow.screen, GameFlow.Screen.LOOT, "%s：开启 → 给看容器" % lang)
+		t.check(not flow.meta.map_parcels.has(String(c.chapter.id)), "%s：包取走了" % lang)
+		(s["game"] as Node).queue_free()
+		Support.cleanup(PREFIX)
+	UiText.lang = keep

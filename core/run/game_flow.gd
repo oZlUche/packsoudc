@@ -468,6 +468,10 @@ func continue_run() -> bool:
 		state = null
 	if state != null:
 		_adopt(state)
+		if P06ParcelTrip.finish_on_load(state, meta):
+			save_meta()     # P06-4 r2：开到一半断电（局内已开、局外还留着同一包）—— 补完取走
+		elif not state.parcel_trip.is_empty() and state.phase != RunState.Phase.PICK_SPAWN and P06ParcelTrip.node_of(state) < 0:
+			P06ParcelTrip.place(state)     # 旧档没记落点：这时候放
 		_flush()     # 读档回来：等着选的事件还在这一屏；结束了的直接进结算；否则回地图
 		return true
 	return false
@@ -1126,6 +1130,63 @@ func choose_god(faith_id: StringName) -> bool:
 
 
 ## 342 B3：刚结算的这一局算不算「有实际探索的正式出征」：委托簿露着、不是教程章、真走出了起点
+## P06-4 r2：当前点上的遗失包裹能不能开（空串 = 能；[constant P06ParcelTrip.WHY_NONE] 等）
+func parcel_open_why() -> String:
+	return P06ParcelTrip.open_why(run, meta)
+
+
+## P06-4 r2：当前点上要不要露出「开启遗失包裹」（到过落点、还没开）
+func parcel_visible() -> bool:
+	return P06ParcelTrip.visible_here(run, meta)
+
+
+## P06-4 r2：当前点上有开过的、还没拿完的本局容器
+func parcel_box_here() -> bool:
+	return P06ParcelTrip.box_here(run)
+
+
+## P06-4 r2：确认开启。重查身份后一次提交：局外那一包取走、本局容器装好、记已开；先写局内档再写局外档，
+## 任一步写不进整笔退回（包还在局外、没有容器、不露内容）。成功后给看容器。返回空串 = 开了；否则原因
+func open_parcel() -> String:
+	var why := parcel_open_why()
+	if why != "":
+		return why
+	var trip := run.parcel_trip
+	var map_id := StringName(String(trip[P06ParcelTrip.MAP]))
+	var parcel := P06MapParcels.take(meta, map_id, String(trip[P06ParcelTrip.EVENT]))
+	var fresh: Array[ItemInstance] = []
+	for inst in P06MapParcels.instances(parcel, items):
+		var made := ItemInstance.create(inst.def, 0)     # 这一局的编号
+		made.state = inst.state.duplicate(true)
+		fresh.append(made)
+	var width := run.node_rules.search.haul_board.x if run.node_rules != null and run.node_rules.search != null else 6
+	var box := P06ParcelTrip.box_of(fresh, width)
+	run.parcel_box = box
+	trip[P06ParcelTrip.OPENED] = true
+	for inst in box.items():
+		run.record_source(inst, "parcel")
+	var run_ok := save()
+	if not run_ok or not save_meta():
+		trip[P06ParcelTrip.OPENED] = false     # 整笔退回
+		run.parcel_box = null
+		for inst in box.items():
+			run.item_sources.erase(str((inst as ItemInstance).uid))
+		meta.map_parcels[String(map_id)] = parcel
+		if run_ok:
+			save()     # 局内档退回开启前
+		return P06ParcelTrip.WHY_SAVE_FAILED
+	_go(Screen.LOOT, {"container": box})
+	return ""
+
+
+## P06-4 r2：回到开过的本局容器（站在那个点上才行）
+func open_parcel_box() -> bool:
+	if not parcel_box_here():
+		return false
+	_go(Screen.LOOT, {"container": run.parcel_box})
+	return true
+
+
 ## P06-3 r2：这一局算哪张正式地图的包裹（教程、试玩切片返回 &""）
 func parcel_map() -> StringName:
 	return P06MapParcels.map_of(run.chapter if run != null else null, tutorial_chapters())
@@ -1743,6 +1804,9 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	_grant_trial_bags(state)     # P06-1 / P06-2：试验开关开着 —— 还没有的试验包各发一只到地上
 	state.p06_parcel = settings != null and settings.p06_entrust     # P06-3 r2：按出发时的开关收尾
+	state.parcel_trip = P06ParcelTrip.start(meta, P06MapParcels.map_of(chapter, tutorial_chapters()))     # P06-4 r2：这张图有包就记下（不看开关）
+	if state.phase != RunState.Phase.PICK_SPAWN:
+		P06ParcelTrip.place(state)     # 出生点已定：随机放一处
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
 		TutorialRewards.mark(meta, chapter.id, TutorialRewards.STARTED)     # 统一教程 B：账本记「打到一半」（跳过时照样补这一段）
@@ -2276,7 +2340,11 @@ func _settle_run() -> void:
 
 #region 地图上的动作
 func pick_spawn(id: int) -> bool:
-	return run != null and run.pick_spawn(id)
+	if run == null or not run.pick_spawn(id):
+		return false
+	if not run.parcel_trip.is_empty() and P06ParcelTrip.place(run) == P06ParcelLocation.SELECTED:
+		save()     # P06-4 r2：落点随局内档走，同一趟读档不换点
+	return true
 
 
 ## 走一步。这一步引发的事件都排进了队，走完按顺序给玩家看
@@ -2406,6 +2474,8 @@ func _reopen_entry() -> Dictionary:
 		return {"screen": Screen.EVENT, "node": here, "rest": true}     # 作者 10-22：「先回地图」的点，点节点 / 放大镜就再弹
 	if exit_here and not exit_closed:
 		return {"screen": Screen.EVENT, "node": here, "rest": true}     # 作者 11-21：没撤的撤离点，只要没关就能再打开
+	if P06ParcelTrip.box_here(run) and run.events.current_search == null:
+		return {"screen": Screen.LOOT, "container": run.parcel_box}     # P06-4 r2：开过的遗失包裹，回来接着拿
 	if ChestPlacer.waiting(here):
 		return {"screen": Screen.CHEST, "node": here}     # 154：没开锁的宝箱，站着随时能再开（404：精英留下的也算）
 	var altar := AltarModule.of(run)
