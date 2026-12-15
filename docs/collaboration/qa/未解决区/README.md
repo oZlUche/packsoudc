@@ -10,14 +10,14 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 | 1b | [QA-Parcel-Box-ID](QA-Parcel-Box-ID.md) | 中断容器编号冲突仍删源 | 严重，待修复 |
 | 2 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 最终候选回归 | 待补验 |
 | 3 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | 跨章、4B 拆堆与取消对照、合流全量 | 待补验 |
-| 4 | [QA-Earth-Discovery](QA-Earth-Discovery.md) | 1B 失效战报与过期偏好、1D 跨场重投 | 待补验 |
+| 4 | [QA-Earth-Discovery](QA-Earth-Discovery.md) | 1B 失效战报与过期偏好、1D 跨场重投、1E 自然路线与未答确认 | 待补验 |
 | 5 | [QA-Loss-Ledger](QA-Loss-Ledger.md) | 结算暂缓提示与合流后未取原件、仓架溢出和滚动交互 | #1454 补核写入失败后继续操作 |
 | 6 | [QA-Recovery-Hints](QA-Recovery-Hints.md) | 默认静默和协会线索边界 | #1466 补核取图时序与返图消标 |
 | 7 | [QA-Bag-Access](QA-Bag-Access.md) | 2A 新包进入正数保底位及取得路线覆盖 | 正数位抽样通过，待补验 |
 | 8 | [QA-Earth-Hint-Shot](QA-Earth-Hint-Shot.md) | 双盾截图回放收尾越界 | 工具待修复 |
 | 9 | [QA-Departure-Funds](QA-Departure-Funds.md) | 英文大号出发按钮遮挡携款选项 | 待核对来源、点击和修复 |
-| 10 | [QA-Earth-Preview](QA-Earth-Preview.md) | 1H、1I、1K 选中态、有声、已有档与窗口切换 | 待检查与补验 |
-| 11 | [QA-Earth-Facts](QA-Earth-Facts.md) | 战后反馈遮挡，1E 合流时补核右侧首次发现 | #1499 已交，待复测 |
+| 10 | [QA-Earth-Preview](QA-Earth-Preview.md) | 1H、1I、1K、1L 选中态、科技重选、有声、已有档与窗口切换 | 待检查与补验 |
+| 11 | [QA-Earth-Facts](QA-Earth-Facts.md) | 1E 选牌遮挡待核、战后反馈遮挡，1E 合流时补核右侧首次发现 | #1499 已交，待复测 |
 | 12 | [QA-Earth-Convert](QA-Earth-Convert.md) | 1J 甄选、短池、商店锁定与发掘后续 | 待补验 |
 
 [中断复测](../../../reports/testing/2026-12-15-qa-parcel-identity.md) · [QA-Recovery-Switch](QA-Recovery-Switch.md) 跨版专项暂缓，保留记录，暂不领单。
