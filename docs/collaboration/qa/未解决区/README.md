@@ -13,6 +13,7 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 | 5 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | 跨章与最终合流全量 | 待补验 |
 | 6 | [QA-Earth-Discovery](QA-Earth-Discovery.md) | P07-1B 改信后失效战报、局外偏好过期事件 | 待补验 |
 | 7 | [QA-Rebuild-Integration](QA-Rebuild-Integration.md) | P06-5 接入 5A 后两条缺模块断言失败，待领及到期需补真实路线 | 待修复、补验 |
+| 8 | [QA-Loss-Ledger](QA-Loss-Ledger.md) | 结算暂缓提示与合流后未取原件、仓架溢出和滚动交互 | 待修复、补验 |
 
 [追索跨局实账与旧档升级](../../../reports/testing/2026-12-15-qa-recovery.md)
 
