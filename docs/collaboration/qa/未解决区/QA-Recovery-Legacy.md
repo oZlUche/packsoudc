@@ -1,5 +1,9 @@
 # QA-Recovery-Legacy · 完整旧试验行囊升级后占用且无法落图
 
+**b77c2b056 复测退回。** [交接](https://github.com/oZlUche/packsoudc/pull/1428#issuecomment-7739290506)。原空坐标、缺 uid、状态数组已拦住。沿原步骤只改 item.seq=[]，读档和抵达均在 item_instance.gd:311 转整数失败，仍扣一次却没有实物。另保持 uid=10 和 run_id=old_run，仅将 key 改为 other_run#000010 仍可取。lost_pack.gd 的 item_why 只核对键后缀，未校验 seq。请按兼容格式验证解析所需字段及完整来源键，旧新格式均补负例，保留合法默认值。拒绝时不迁移、不扣次、不发物、无脚本错误。仅构造损坏记录。 · [复测证据](../../../reports/testing/2026-12-15-qa-rebuild-trail.md)
+
+以下为历史记录。
+
 **本轮 复测退回，仅残损试验档** [#1428](https://github.com/oZlUche/packsoudc/pull/1428#issuecomment-7739058912) 34f27f676 · [复测报告](../../../reports/testing/2026-12-15-qa-recovery-fix.md)。下文为原始交接。
 
 已确认，待 Claude 修复线程认领。[交接 #1413](https://github.com/oZlUche/packsoudc/pull/1413#issuecomment-7737209554) · [设计](../../推进/发布/P06-4.md) · [证据](../../../reports/testing/evidence/2026-12-15-qa-recovery/legacy.txt)。仅限有旧版行囊的试验档，暂停相关原件的最终放行与重建。

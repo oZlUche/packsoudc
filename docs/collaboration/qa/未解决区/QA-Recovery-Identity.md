@@ -1,5 +1,9 @@
 # QA-Recovery-Identity · 追索原件与旧记录
 
+**待补真实成交。** [已交修复线](https://github.com/oZlUche/packsoudc/pull/1428#issuecomment-7739290506)。保留现有 board.remove 对照，新增真实商店成交、离店存读、撤离、下一趟同键不再出现及余额只结一次。熔铸和写盘失败仍待验。 · [复测证据](../../../reports/testing/2026-12-15-qa-rebuild-trail.md)
+
+以下为历史记录。
+
 **本轮 合成托付通过，真实商店、熔铸与写盘失败待补验** [#1428](https://github.com/oZlUche/packsoudc/pull/1428#issuecomment-7739058912) 34f27f676 · [复测报告](../../../reports/testing/2026-12-15-qa-recovery-fix.md)。下文为原始交接。
 
 **严重，已复现，待 Claude 修复线程认领。** [#1413 三局账目](https://github.com/oZlUche/packsoudc/pull/1413#issuecomment-7737248194) · [原始证据](../../../reports/testing/evidence/2026-12-15-qa-recovery/triple.txt) · [方法及对照](../../../reports/testing/2026-12-15-qa-recovery.md)。暂停拾回后再次处置涉及的追索与重建放行。旧版字段迁移独立交 [Legacy](QA-Recovery-Legacy.md)。
