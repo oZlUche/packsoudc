@@ -2,6 +2,12 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## 2026-12-15 · P05-4 单槽刷新首轮核心验收
+
+[#1375](https://github.com/oZlUche/packsoudc/pull/1375) 的 a358653f7 通过正常报价、付费留旧、同位换新和卖炼[定向实测](../../reports/testing/2026-12-15-p05-refresh-core.md)。依[检验线 #1376](https://github.com/oZlUche/packsoudc/pull/1376)，QA-Refresh-Pending 暂缓异常恢复与换新放行，QA-Refresh-Quote 暂缓待选重交放行。只允许完整相同的请求复用已付结果。异常待选不得覆盖其他位，安全留旧不产生新交易。
+
+P05-4 暂不整体交接。Claude 可并行做 P05-5 只读调查，沿用现有样本，核对尘制零条、掉落缺槽与已锁刷新位三类实例的可补位置和保存边界。不写补槽逻辑或配置。另暂缓[QA-Refresh-Warn](../qa/未解决区/QA-Refresh-Warn.md)涉及的首次付费告知放行。检验线负责三单复测，主线按新 SHA 核验受影响核心后决定开工。
+
 ## 2026-12-15 · P05-3 金档通过开发交接，开放 P05-4
 
 核对 [#1367](https://github.com/oZlUche/packsoudc/pull/1367) 的 [cdba50f43](https://github.com/oZlUche/packsoudc/commit/cdba50f43ca500b2186855780a27653b18426cba) 与[主线亲测](../../reports/testing/2026-12-15-p05-gold-core.md)的 2e144f48b，增量只有金档测试、只读工具、文档和证据。沿用 B5、B6 的带出重载、实物门槛、成品出发及界面实测，以及 B10 混料与全真料卖炼账。本轮未重跑。
