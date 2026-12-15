@@ -1,0 +1,22 @@
+# 命令：PACKSDC_TEXT_SIZE=<tier> xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --audio-driver Dummy --fixed-fps 30 --rendering-driver opengl3 --script res://tools/qa/departure_funds_shot.gd -- <dir> <zh|en>
+# 每组两张：仓库空余额、仓库 500；判携款便条及三颗快捷金额与返回 / 继续是否相交；再真实点一次「一半」
+
+## 改前（main 14e72031c，nav_cut 置 0 等价）
+en small: 相交 0 处；（未点）
+en medium: 相交 4 处；CLICK half -> carry 250, page 1
+en large: 相交 12 处；CLICK half -> carry 250, page 1
+zh small: 相交 0 处；（未点）
+zh medium: 相交 4 处；CLICK half -> carry 250, page 1
+zh large: 相交 10 处；CLICK half -> carry 0, page 2
+
+## 改后
+en small: 相交 0 处，脚本错误 0
+en medium: 相交 0 处，脚本错误 0
+en large: 相交 0 处，脚本错误 0
+zh small: 相交 0 处，脚本错误 0
+zh medium: 相交 0 处，脚本错误 0
+zh large: 相交 0 处，脚本错误 0
+en large 点击：CLICK half -> carry 250, page 1
+zh large 点击：CLICK half -> carry 250, page 1
+zh medium 点击：CLICK half -> carry 250, page 1
+en medium 点击：CLICK half -> carry 250, page 1
