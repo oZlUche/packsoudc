@@ -1,0 +1,35 @@
+QA enter smith_grand_magus_staff mixed sell [10000, 10000, [[1, &"amethyst_pillar", 1, false]]]
+QA craft [9600, 9580, [[2, &"grand_magus_staff", 1, false]]]
+QA made grand_magus_staff value 600 ratio 0.5 save true
+QA before 0 same true
+QA return 0 300 [9900, 9580, []]
+QA before 1 same true
+QA return 1 -1 [9900, 9580, []]
+QA reload [9900, 9580, []] same true
+QA enter smith_grand_magus_staff mixed dust [10000, 10000, [[1, &"amethyst_pillar", 1, false]]]
+QA craft [9600, 9580, [[2, &"grand_magus_staff", 1, false]]]
+QA made grand_magus_staff value 600 ratio 0.5 save true
+QA before 0 same true
+QA return 0 { "count": 1, "dust": 360 } [9600, 9940, []]
+QA before 1 same true
+QA return 1 { "count": 0, "dust": 0 } [9600, 9940, []]
+QA reload [9600, 9940, []] same true
+QA enter smith_grand_magus_staff real sell [10000, 10000, [[1, &"amethyst_pillar", 1, false], [2, &"mithril_ingot", 1, false], [3, &"mithril_ingot", 1, false], [4, &"ironwood_branch", 1, false], [5, &"ironwood_branch", 1, false]]]
+QA craft [9600, 10000, [[6, &"grand_magus_staff", 1, true]]]
+QA made grand_magus_staff value 600 ratio 0.5 save true
+QA before 0 same true
+QA return 0 300 [9900, 10000, []]
+QA before 1 same true
+QA return 1 -1 [9900, 10000, []]
+QA reload [9900, 10000, []] same true
+QA enter smith_grand_magus_staff real dust [10000, 10000, [[1, &"amethyst_pillar", 1, false], [2, &"mithril_ingot", 1, false], [3, &"mithril_ingot", 1, false], [4, &"ironwood_branch", 1, false], [5, &"ironwood_branch", 1, false]]]
+QA craft [9600, 10000, [[6, &"grand_magus_staff", 1, true]]]
+QA made grand_magus_staff value 600 ratio 0.5 save true
+QA before 0 same true
+QA return 0 { "count": 1, "dust": 360 } [9600, 10360, []]
+QA before 1 same true
+QA return 1 { "count": 0, "dust": 0 } [9600, 10360, []]
+QA reverse  [9570, 10312, [[7, &"cleaver", 1, false]]]
+QA resell 18 [9588, 10312, []]
+QA reload [9588, 10312, []] same true
+QA restored { "on": false, "gate": "extracted", "recipes": [] }
