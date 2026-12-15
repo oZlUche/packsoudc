@@ -104,7 +104,9 @@ static func run_grant(t: TestCase) -> void:
 	var g: GameFlow = on["f"]
 	var bag: ItemInstance = on["bag"]
 	t.not_null(bag, "开着：地上有一只信使背囊")
-	t.eq(g.take_gifts().size(), 1, "开局弹窗：给了一件")
+	var gifts := g.take_gifts()
+	t.eq(gifts.size(), GameFlow.TRIAL_BAGS.size(), "开局弹窗：试验包各给一件（P06-2 起连牺牲匣、旧背包一起）")
+	t.check(gifts.any(func(x) -> bool: return x is ItemInstance and (x as ItemInstance).def.id == GameFlow.MESSENGER_ID), "其中有信使背囊")
 	t.eq(g.take_gifts().size(), 0, "弹窗只给一次")
 	t.check(bag != null and g.run.board.bags().has(bag), "放进棋盘就生效")
 	t.eq(g.remote_entrust_why(), "", "开着、背囊生效：能开远程托付")

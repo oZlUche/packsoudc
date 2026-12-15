@@ -491,6 +491,8 @@ const TEXT := {
 	"tip.bag_contents": {"zh": "　包里每件东西：%s", "en": "  Each item inside: %s"},
 	"tip.bag_target": {"zh": "　包里的%s：%s", "en": "  %s inside: %s"},
 	"tip.bag_amount": {"zh": "数值 %s%d%%", "en": "Values %s%d%%"},
+	"tip.bag_sacrifice": {"zh": "战败时，完整装在匣里的东西送回仓库，匣子消耗（空着也消耗）；同时只有一只生效", "en": "On defeat, items fully inside are sent home and the box is used up (even if empty); only one box works at a time"},     # P06-2
+	"tip.bag_homing": {"zh": "丢在地上或战败，包体自己回包架（里面的东西不保）；每个存档只有一只，不能卖、分解、献祭或当材料", "en": "Left on the ground or lost in defeat, the pack itself returns to your rack (not its contents); one per save, can't be sold, dissolved, offered or used as material"},     # P06-2
 	"tip.bag_entrust_uses": {"zh": "放在背包里时，每趟能远程托付 %d 次，一次一件", "en": "While worn: hand over %d item per run from anywhere"},     # P06-1 信使背囊
 	"act.remote_entrust": {"zh": "远程托付", "en": "Send by messenger"},     # P06-1
 	"entrust_remote.title": {"zh": "信使托付 · 这一趟还剩 %d 次", "en": "Messenger · %d left this run"},
@@ -990,6 +992,11 @@ const TEXT := {
 	"alchemy.loss": {"zh": "折损 %d%%", "en": "Loss %d%%"},
 	"alchemy.loss_tip": {"zh": "魔法师协会声望到 100 后折损降低", "en": "The loss drops at 100 standing with the Mages' Society"},
 	"alchemy.why_locked": {"zh": "%s 锁着", "en": "%s is locked"},
+	"ledger.sacrificed": {"zh": "牺牲匣送回", "en": "Sent home by the box"},     # P06-2
+	"ledger.sacrificed_fmt": {"zh": "%d 件（匣子消耗）", "en": "%d (box used up)"},
+	"ledger.homed": {"zh": "回到包架", "en": "Back on the rack"},
+	"ledger.homed_fmt": {"zh": "%d 只", "en": "%d"},
+	"alchemy.why_homing": {"zh": "%s 不能分解", "en": "%s can't be dissolved"},     # P06-2 旅人的旧背包
 	"alchemy.auto": {"zh": "一键炼金", "en": "Auto-dissolve"},
 	"alchemy.auto_tip": {"zh": "先选标签圈范围；跳过锁定、收藏、剧情独有、委托要交的和出征携带的", "en": "Pick a tag first; skips locked, favorites, story items, commission hand-ins and your expedition carry"},
 	"alchemy.skipped": {"zh": "一键跳过 %d 件", "en": "Auto skips %d"},

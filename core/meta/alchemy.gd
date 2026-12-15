@@ -11,6 +11,8 @@ extends RefCounted
 const ID := &"alchemy"
 ## 不能丢的原因（字表键 `alchemy.why_<原因>`）
 const WHY_LOCKED := "locked"
+## P06-2：旅人的旧背包这类回包架的包不能分解
+const WHY_HOMING := "homing"
 ## 一键炼金跳过的原因（[method auto_picks]）
 const SKIP_LOCKED := "locked"
 const SKIP_FAVORITE := "favorite"
@@ -42,6 +44,8 @@ static func dust_value_of(inst: ItemInstance) -> int:
 static func why_not(inst: ItemInstance, _r: AlchemyRules = null) -> String:
 	if inst == null or inst.def == null or inst.is_locked_by_player():
 		return WHY_LOCKED
+	if inst.def.bag_homing:
+		return WHY_HOMING
 	return ""
 
 

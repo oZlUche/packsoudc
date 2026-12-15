@@ -1,0 +1,22 @@
+{
+  "id": "sacrifice_box",
+  "display_name": "牺牲匣",
+  "display_names": {
+    "en": "Sacrifice Box"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 2,
+  "tags": [
+    "no_random_source"
+  ],
+  "material": "wood",
+  "is_bag": true,
+  "bag_sacrifice": true
+}
