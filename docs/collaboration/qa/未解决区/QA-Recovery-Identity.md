@@ -1,5 +1,7 @@
 # QA-Recovery-Identity · 追索原件与旧记录
 
+**严重，已复现，待合流修复。** [压力样本](https://github.com/oZlUche/packsoudc/pull/1466#issuecomment-7746142468) · [异常对照](https://github.com/oZlUche/packsoudc/pull/1466#issuecomment-7746160594)。f48f31ad9 种子 1，测试地面加 39 或 40 件板甲后战败，种子 60 到落点开包。宽 6，45 件完整，46 件只留 45，76 件也仅留 45，重读原包已删。另测仅 opened 无容器读档也删来源，重复键被接受，单条未知定义 7 变 6。限制装箱不全和凭据不全的开启与恢复。未证明自然局可达到该规模。按下列原单和 #1480 核对整包及持久凭据 · [独立复测记录](../../../reports/testing/2026-12-15-qa-parcel-boundaries.md)
+
 ## 2026-12-15 · 主线修订，按此接续
 
 **4 r2 · #1466 `98877242d`，主线静态交接，待检验线核实。** [装箱与续局](https://github.com/oZlUche/packsoudc/blob/98877242d/core/run/p06/parcel_trip.gd#L117-L145)到 64 行即使放置失败也返回容器，续局见 opened 就取走同事件旧包。[实际开启](https://github.com/oZlUche/packsoudc/blob/98877242d/core/run/game_flow.gd#L1150-L1180)先取来源，再还原、装箱和保存，退回局内档的二次写结果未检查。正常样本通过，未在正式局确认丢件。
