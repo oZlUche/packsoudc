@@ -1,0 +1,83 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「p06_loss_selector」的套件：1 个
+最慢套件（仅计方法执行时间）
+  1.3 ms  236 项  res://tests/run/test_p06_loss_selector.gd
+跳过 0，未覆盖 0
+
+======================================================
+失败  24 / 236 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank " " row only: reason invalid
+      期望: invalid
+      实际: selected
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank " " row only: key ''
+      期望: 
+      实际: key
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank " " list only: reason invalid
+      期望: invalid
+      实际: selected
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank " " list only: key ''
+      期望: 
+      实际: key
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank " " both: reason invalid
+      期望: invalid
+      实际: selected
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank " " both: key ''
+      期望: 
+      实际: other
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank " " StringName row: reason invalid
+      期望: invalid
+      实际: selected
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank " " StringName row: key ''
+      期望: 
+      实际: key
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank "\t" row only: reason invalid
+      期望: invalid
+      实际: selected
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank "\t" row only: key ''
+      期望: 
+      实际: key
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank "\t" list only: reason invalid
+      期望: invalid
+      实际: selected
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank "\t" list only: key ''
+      期望: 
+      实际: key
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank "\t" both: reason invalid
+      期望: invalid
+      实际: selected
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank "\t" both: key ''
+      期望: 
+      实际: other
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank "\t" StringName row: reason invalid
+      期望: invalid
+      实际: selected
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank "\t" StringName row: key ''
+      期望: 
+      实际: key
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank " \t " row only: reason invalid
+      期望: invalid
+      实际: selected
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank " \t " row only: key ''
+      期望: 
+      实际: key
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank " \t " list only: reason invalid
+      期望: invalid
+      实际: selected
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank " \t " list only: key ''
+      期望: 
+      实际: key
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank " \t " both: reason invalid
+      期望: invalid
+      实际: selected
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank " \t " both: key ''
+      期望: 
+      实际: other
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank " \t " StringName row: reason invalid
+      期望: invalid
+      实际: selected
+  ✗ [P06-3A QA-Selector-Blank: blank def_id or eligible id -> invalid; pending still first] blank " \t " StringName row: key ''
+      期望: 
+      实际: key
+======================================================

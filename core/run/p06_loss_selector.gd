@@ -58,7 +58,7 @@ static func _better(a: Dictionary, b: Dictionary) -> bool:
 ## Missing identity, duplicate keys or contradictory fields -> the caller keeps the old state.
 static func _valid(rows: Array, eligible_ids: Array) -> bool:
 	for id in eligible_ids:
-		if not (id is String or id is StringName) or String(id).is_empty():
+		if not (id is String or id is StringName) or String(id).strip_edges().is_empty():     # QA-Selector-Blank: blank = missing
 			return false
 	var seen := {}
 	for r in rows:
@@ -72,7 +72,7 @@ static func _valid(rows: Array, eligible_ids: Array) -> bool:
 			return false
 		seen[String(key)] = true
 		var def: Variant = row.get(DEF)
-		if not (def is String or def is StringName) or String(def).is_empty():
+		if not (def is String or def is StringName) or String(def).strip_edges().is_empty():     # QA-Selector-Blank
 			return false
 		if not (row.get(VALUE) is int) or int(row[VALUE]) < 0:
 			return false
