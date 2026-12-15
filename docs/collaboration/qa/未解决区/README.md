@@ -7,14 +7,14 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 | 顺序 | 编号 | 影响 | 状态 |
 |---|---|---|---|
 | 1 | [QA-Forge-Output](QA-Forge-Output.md) | 熔铸出牌槽中断重启，材料和产物全失 | 待修复 |
-| 2 | [QA-Recovery-Identity](QA-Recovery-Identity.md) | 出售或熔铸后重复追索，三趟后错误获得重建资格 | 分支修复，待合流复测 |
+| 2 | [QA-Recovery-Identity](QA-Recovery-Identity.md) | 出售或熔铸后重复追索，三趟后错误获得重建资格 | 拾回已交候选，历史到期已答，待合流补验 |
 | 3 | [QA-Recovery-Switch](QA-Recovery-Switch.md) | 开发包关闭试验续局后旧行囊占位，重开不能追索 | 待修复 |
 | 4 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 最终候选回归 | 待补验 |
 | 5 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | 跨章与最终合流全量 | 待补验 |
 | 6 | [QA-Earth-Discovery](QA-Earth-Discovery.md) | P07-1B 改信后失效战报、局外偏好过期事件 | 待补验 |
 | 7 | [QA-Rebuild-Integration](QA-Rebuild-Integration.md) | 接入断言已通过，到期换件已核，待补待领等路线 | 待补验 |
 | 8 | [QA-Loss-Ledger](QA-Loss-Ledger.md) | 结算暂缓提示与合流后未取原件、仓架溢出和滚动交互 | 提示套件通过，待补验 |
-| 9 | [QA-Recovery-Hints](QA-Recovery-Hints.md) | 末次出发提示提前承诺到期，补查无落点和首次显示 | 待修复与补验 |
+| 9 | [QA-Recovery-Hints](QA-Recovery-Hints.md) | 末次时机、无可寻地点时的提示与账单措辞 | [#1444](https://github.com/oZlUche/packsoudc/pull/1444) 已答设计，原单续作及补验 |
 
 [复测与账目](../../../reports/testing/2026-12-15-qa-recovery-normal.md) · [Legacy](../已复测/QA-Recovery-Legacy.md) · [Trail](../已复测/QA-Rebuild-Trail.md)
 
