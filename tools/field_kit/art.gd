@@ -78,3 +78,16 @@ func _linen(cells: Vector2i, palette: Array) -> Image:
 			var weave := rng.randf_range(-0.032, 0.032) + (0.023 if (x+y) % 3 == 0 else -0.01)
 			img.set_pixel(x, y, c * Color(1+weave, 1+weave, 1+weave))
 	return img
+
+# Ignore nearly transparent generation noise, then leave a soft two-pixel edge.
+static func opaque_bounds(pic: Image) -> Rect2i:
+	var lo := pic.get_size()
+	var hi := Vector2i(-1,-1)
+	for y in pic.get_height():
+		for x in pic.get_width():
+			if pic.get_pixel(x,y).a > 0.5:
+				lo = lo.min(Vector2i(x,y))
+				hi = hi.max(Vector2i(x,y))
+	if hi.x < 0:
+		return Rect2i()
+	return Rect2i(lo,hi-lo+Vector2i.ONE).grow(2).intersection(Rect2i(Vector2i.ZERO,pic.get_size()))
