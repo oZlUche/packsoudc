@@ -16,7 +16,7 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 | 8 | [QA-Departure-Funds](QA-Departure-Funds.md) | 英文大号出发按钮遮挡携款选项 | 待核对来源、点击和修复 |
 | 9 | [QA-Earth-Preview](QA-Earth-Preview.md) | 1H、1I、1K、1L、1M 选中态与赠物、科技重选、有声、已有档与窗口切换 | 待检查与补验 |
 | 10 | [QA-Earth-Facts](QA-Earth-Facts.md) | 1E 与 1F 选牌遮挡待核、战后反馈遮挡，1E 合流时补核右侧首次发现 | #1499 已交，待复测 |
-| 11 | [QA-Earth-Convert](QA-Earth-Convert.md) | 1J 甄选、短池、商店锁定与发掘后续 | 待补验 |
+| 11 | [QA-Earth-Convert](QA-Earth-Convert.md) | 1J 甄选、短池、商店锁定与发掘后续，1N 旧确认、件数和限次提示 | 待修订与补验 |
 
 #1503 修复候选已复测 · [待核重访](../已复测/QA-Recovery-Identity.md) · [容器错号](../已复测/QA-Parcel-Box-ID.md) · [独立复测](../../../reports/testing/2026-12-15-qa-held-recheck.md)
 
