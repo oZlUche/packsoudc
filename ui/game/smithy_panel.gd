@@ -27,6 +27,8 @@ const ROWS := 2
 const FLETCH := "fletch"
 ## P05-4：再下面一颗【词条刷新】—— 格子区列仓库里带词条的装备，砧的位置换成 [RefreshBox]
 const REFRESH := "refresh"
+## P05-5：再下面一颗【补一条】—— 格子区列仓库里能做普通加工的装备（零条的也列），砧的位置换成 [FillBox]
+const FILL := "fill"
 
 var flow: GameFlow = null
 var font: Font = null
@@ -48,6 +50,8 @@ var _fletch_all: Button = null
 var _arrow_uids: Dictionary = {}
 ## P05-4：刷新页签砧位上的那块纸
 var _refresh: RefreshBox = null
+## P05-5：补一条页签砧位上的那块纸
+var _fill: FillBox = null
 var _scroll: RecipeScroll = null
 ## 大类 → 左列那颗键
 var _group_keys: Dictionary = {}
@@ -97,6 +101,9 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	var rk := CatKey.make(UiText.t("smithy.group_" + REFRESH), show_group.bind(REFRESH))     # P05-4
 	_keys.add_child(rk)
 	_group_keys[REFRESH] = rk
+	var lk := CatKey.make(UiText.t("smithy.group_" + FILL), show_group.bind(FILL))     # P05-5
+	_keys.add_child(lk)
+	_group_keys[FILL] = lk
 	_shelf = RecipeCell.shelf()     # 格子区：素框 + 浅内垫（227 规矩）
 	_stage.add_child(_shelf)
 	_pane = ScrollContainer.new()
@@ -140,6 +147,9 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	_refresh = RefreshBox.make(flow, font)     # P05-4
 	_refresh.said.connect(func(text: String): NoticeLayer.post(self, text))
 	_stage.add_child(_refresh)
+	_fill = FillBox.make(flow, font)     # P05-5
+	_fill.said.connect(func(text: String): NoticeLayer.post(self, text))
+	_stage.add_child(_fill)
 	npc = NpcBadge.make(NpcDef.BLACKSMITH, flow.meta, flow.items)     # 282
 	npc.on_given = _say_given
 	_stage.add_child(npc)
@@ -208,12 +218,14 @@ func rebuild() -> void:
 			whys[rd.id] = why
 	var fletching := _group == FLETCH
 	var refreshing := _group == REFRESH
+	var filling := _group == FILL
 	var arrows := Fletching.bundles(flow.meta)
 	var affixed := refresh_items()
+	var fillable := fill_items()
 	UiTheme.clear_children(_grid)
 	_cells.clear()
 	_arrow_uids.clear()
-	var shown := affixed.size() if refreshing else (arrows.size() if fletching else mine.size())
+	var shown := fillable.size() if filling else (affixed.size() if refreshing else (arrows.size() if fletching else mine.size()))
 	var slots := maxi(COLS * ROWS, ceili(shown / float(COLS)) * COLS)
 	@warning_ignore("integer_division")
 	var rows := slots / COLS
@@ -221,7 +233,9 @@ func rebuild() -> void:
 	var open_recipe_def: SmithRecipeDef = null
 	for i in slots:
 		var cell_: RecipeCell = null
-		if i < shown and refreshing:
+		if i < shown and filling:
+			cell_ = _fill_cell(fillable[i], i)
+		elif i < shown and refreshing:
 			cell_ = _refresh_cell(affixed[i], i)
 		elif i < shown and fletching:
 			cell_ = _arrow_cell(arrows[i], i)
@@ -249,12 +263,12 @@ func rebuild() -> void:
 	for g in _group_keys:
 		var key := _group_keys[g] as Button
 		key.set_pressed_no_signal(g == _group)
-		key.disabled = not any.has(g) and g != _group and g != FLETCH and g != REFRESH     # 453：补箭键一直能点（没箭可补就压灰）；P05-4 刷新同
+		key.disabled = not any.has(g) and g != _group and g != FLETCH and g != REFRESH and g != FILL     # 453：补箭键一直能点（没箭可补就压灰）；P05-4 刷新同
 		if key is CatKey:
-			(key as CatKey).dim = affixed.is_empty() if g == REFRESH else (arrows.is_empty() if g == FLETCH else not ready_.has(g))
+			(key as CatKey).dim = fillable.is_empty() if g == FILL else affixed.is_empty() if g == REFRESH else (arrows.is_empty() if g == FLETCH else not ready_.has(g))
 		key.queue_redraw()
 	_empty.visible = shown == 0
-	_empty_label.text = UiText.t("refresh.list_empty" if refreshing else ("fletch.empty" if fletching else "smithy.group_empty"))
+	_empty_label.text = UiText.t("fill.list_empty" if filling else "refresh.list_empty" if refreshing else ("fletch.empty" if fletching else "smithy.group_empty"))
 	_fletch_bar.visible = fletching and not arrows.is_empty()
 	if _fletch_bar.visible:
 		var total := Fletching.total_cost(flow.meta, flow.market())
@@ -267,10 +281,13 @@ func rebuild() -> void:
 		_dust.clear()
 	_dust_have.visible = flow.alchemy_open()
 	_dust_have_label.text = str(flow.meta.dust)
-	_scroll.visible = open_recipe_def != null and not refreshing
+	_scroll.visible = open_recipe_def != null and not refreshing and not filling
 	_refresh.visible = refreshing
 	if refreshing:
 		_refresh.rebuild()
+	_fill.visible = filling
+	if filling:
+		_fill.rebuild()
 	if open_recipe_def != null and _mode != "" and StandardCraft.listed(open_recipe_def, flow.items):
 		_show_standard(open_recipe_def)
 	elif open_recipe_def != null:
@@ -319,6 +336,8 @@ func _place() -> void:
 	var rx := maxf(sr.position.x, kr.end.x + 8.0)     # P05-4：刷新纸不盖左列的木牌（刷新键在最下面）
 	_refresh.position = Vector2(rx, sr.position.y)
 	_refresh.size = Vector2(sr.end.x - rx, sr.size.y)
+	_fill.position = _refresh.position     # P05-5：同一块砧位
+	_fill.size = _refresh.size
 	_scroll.fit(k)
 	_scroll.position = sr.position
 	_scroll.size = sr.size
@@ -367,6 +386,40 @@ func _refresh_cell(inst: ItemInstance, i: int) -> RecipeCell:
 
 func refresh_box() -> RefreshBox:
 	return _refresh
+
+
+## P05-5：仓库里能做普通加工的装备（零条的也列；按 uid），补一条页签的格子区列这些
+func fill_items() -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	for raw in flow.meta.warehouse.items():
+		var it := raw as ItemInstance
+		if AffixFill.listed(it):
+			out.append(it)
+	out.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.uid < b.uid)
+	return out
+
+
+## P05-5：一件一格：现在能补的亮着，不能的（满了、没候选、锁着…）压灰，悬浮窗写原因；点它在砧位上看
+func _fill_cell(inst: ItemInstance, i: int) -> RecipeCell:
+	var key := StringName("fill_%d" % i)
+	var name_ := Names.of_item(inst)
+	var c := RecipeCell.make(key, inst.def, name_, _cell_px, _cell_k)
+	var p := AffixFill.plan(flow.meta, inst.uid, flow.items)
+	var why := String(p["why"])
+	var shortage := why == UiText.t("refresh.no_funds") or why == UiText.t("refresh.no_dust")     # 钱尘不够照样亮（点开看要多少）
+	c.lit = why == "" or shortage
+	c.tooltip_text = name_ + "\n" + UiText.t("fill.slots") % [(ItemAffixes.of(inst).get("rolls", []) as Array).size(), ItemAffixes.process_cap(inst.def)] + ("\n" + why if why != "" else "")
+	c.selected = _fill.uid == inst.uid
+	var u := inst.uid
+	c.clicked.connect(func(_c: RecipeCell):
+		_fill.pick_item(u)
+		rebuild())
+	_cells[key] = c
+	return c
+
+
+func fill_box() -> FillBox:
+	return _fill
 
 
 ## 453：一捆没满的箭一格：画箭的图，名字带前缀（半捆木箭），悬浮窗写剩几支、补满要几枚
