@@ -513,6 +513,17 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 	return got
 
 
+## P06-3 r2：历史行在 [method absorb] 里先写，包裹在那之后才提交 —— 把这一局的包裹件数补进同一局那一行
+## （按局号和局 id 对准；没有包、找不到那一行都不动）。和结算同一次写盘
+func note_parcel(result: RunResult) -> void:
+	if result == null or result.parcel_count() < 0:
+		return
+	for row in history:
+		if int(row.get("run_no", -1)) == runs and String(row.get("run_id", "")) == result.run_id:
+			row["parcel"] = result.parcel_count()
+			return
+
+
 ## 261：超过 [constant HISTORY_MAX] 条从尾部删最旧的未收藏那条（收藏的不删）
 func _trim_history() -> void:
 	var i := history.size() - 1
