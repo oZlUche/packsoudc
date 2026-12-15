@@ -1,0 +1,36 @@
+# 命令：PACKSDC_TEXT_SIZE=<tier> xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --audio-driver Dummy --fixed-fps 30 --rendering-driver opengl3 --script res://tools/p07/earth_demo.gd -- <--hints|--replay> --shot=<dir> --lang=<zh|en>
+
+## 改前 9a93b547d · zh medium --hints
+exit=0 pngs=13
+SCRIPT ERROR: Out of bounds get index '14' (on base: 'Array[String]')
+REPLAY OK · 14 steps · 0 mismatches
+
+## 改后 · zh_medium_hints
+exit=0 pngs=13 script_errors=0
+SHOT SKIP 14 close: the window is gone after closing, nothing to capture
+   ok  13 shots for 13 steps (close has none)
+REPLAY OK · 14 steps · 0 mismatches
+
+## 改后 · en_large_hints
+exit=0 pngs=13 script_errors=0
+SHOT SKIP 14 close: the window is gone after closing, nothing to capture
+   ok  13 shots for 13 steps (close has none)
+REPLAY OK · 14 steps · 0 mismatches
+
+## 改后 · zh_small_replay
+exit=0 pngs=18 script_errors=0
+SHOT SKIP 19 close: the window is gone after closing, nothing to capture
+   ok  18 shots for 18 steps (close has none)
+REPLAY OK · 19 steps · 0 mismatches
+
+## 改后 · 截图目录不可写（--shot=/proc/nope，zh medium --hints）
+exit=1
+   BAD shot 01 h_start saved
+   BAD shot 02 h_sample saved
+   BAD shot 03 h_select saved
+...
+REPLAY FAIL · 14 steps · 14 mismatches
+
+## 改后 · 无截图（headless）
+--replay exit=0 REPLAY OK · 19 steps · 0 mismatches
+--hints exit=0 REPLAY OK · 14 steps · 0 mismatches
