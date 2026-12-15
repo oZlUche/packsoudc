@@ -1,0 +1,17 @@
+write.log:QA saved [1005, 7, { "source": "trial", "def": "messenger_pack" }, true, true]
+read.log:QA loaded true
+read.log:QA issued [true, { "source": "trial", "def": "messenger_pack" }]
+read.log:QA start [1005, 37, 7, { "source": "trial", "def": "messenger_pack" }, 50, "这一局配发的东西不能卖"]
+read.log:QA before shop [[], {  }, {  }, 233]
+read.log:QA stage [true, 7, false]
+read.log:QA canceled [true, false, 50]
+read.log:QA price [{ 7: 7, 39: 3, 42: 3 }, {  }, 13, 0, 13, 0, 233, "这一局配发的东西不能卖"]
+read.log:QA sold [true, false, 50, false, true]
+read.log:QA shop after [233, {  }, {  }]
+read.log:QA read [50, true, false]
+stage.log:QA start [1005, 37, 7, { "source": "trial", "def": "messenger_pack" }, 50, ""]
+stage.log:QA before shop [[], {  }, {  }, 233]
+stage.log:QA stage [true, 7, true]
+stage.log:QA save [true, true]
+load.log:QA loaded true
+load.log:QA before [50, true, false, false]
