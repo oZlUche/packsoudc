@@ -27,7 +27,7 @@ func _init() -> void:
 		if id == "smoked_fish":
 			pic.rotate_90(CLOCKWISE)
 		pic.convert(Image.FORMAT_RGBA8)
-		var bounds := _opaque_bounds(pic)
+		var bounds := Art.opaque_bounds(pic)
 		if not bounds.has_area():
 			push_error("Empty sprite: " + id)
 			quit(1)
@@ -51,16 +51,3 @@ func _init() -> void:
 				return
 	print("Exported ", Art.ITEMS.size()*2, " sprites")
 	quit()
-
-# Ignore nearly transparent generation noise, then leave a soft two-pixel edge.
-func _opaque_bounds(pic: Image) -> Rect2i:
-	var lo := pic.get_size()
-	var hi := Vector2i(-1,-1)
-	for y in pic.get_height():
-		for x in pic.get_width():
-			if pic.get_pixel(x,y).a > 0.5:
-				lo = lo.min(Vector2i(x,y))
-				hi = hi.max(Vector2i(x,y))
-	if hi.x < 0:
-		return Rect2i()
-	return Rect2i(lo,hi-lo+Vector2i.ONE).grow(2).intersection(Rect2i(Vector2i.ZERO,pic.get_size()))
