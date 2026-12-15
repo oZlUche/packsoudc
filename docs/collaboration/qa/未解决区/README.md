@@ -9,9 +9,10 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 | 1 | [QA-Transfer-Session](QA-Transfer-Session.md) | 跨档报价可消耗另一档的来源整件并扣费，暂缓跨档确认 | 待修复 |
 | 2 | [QA-Refresh-Legacy](QA-Refresh-Legacy.md) | 有完整报价已恢复。早期无 key 档仅在能唯一确认原件和已付结果时保留换新 | 已裁决，待修复 |
 | 3 | [QA-Fill-Source](QA-Fill-Source.md) | 来源异常时补槽付费写入零值 | 待修复 |
-| 4 | [QA-Process-Coverage](QA-Process-Coverage.md) | 两线已分别验证，合流待验 | 待补验 |
+| 4 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 接续转移、合流和阶段候选回归 | 待补验 |
 | 5 | [QA-Fill-Stale](QA-Fill-Stale.md) | 旧报价未成交却提示已补槽，服务层 | 待修复 |
 | 6 | [QA-Wait-Stats](QA-Wait-Stats.md) | 异步断言未归入套件统计，测试工具 | 待修复 |
+| 7 | [QA-Transfer-Confirm](QA-Transfer-Confirm.md) | 同名装备在最终确认时无法按仓库位置辨认 | 待修复 |
 
 [双件身份与异常保护](../已复测/QA-Refresh-Pending.md)在 5e2d9d93c 定向复测通过。
 

@@ -2,6 +2,14 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## 2026-12-15 · P05-6 正常路线通过开发交接，P05-7 汇总与 P07-0 并行
+
+[#1388](https://github.com/oZlUche/packsoudc/pull/1388) 代码 `6117448fd`。[主线实测](../../reports/testing/2026-12-15-p05-transfer-core.md)两套件 224 项断言通过，另核对中文中号和英文大号确认及结果实帧。同档正常转移、取消、同位锁、存读及重交支持进入 [P05-7](P05-7.md)。尚未放行阶段或合并开发 PR。
+
+[QA-Transfer-Session](https://github.com/oZlUche/packsoudc/pull/1388#issuecomment-7730787621) 限跨档确认，[QA-Transfer-Owner](https://github.com/oZlUche/packsoudc/pull/1388#issuecomment-7730680763) 限归属冲突档，[QA-Transfer-Data](https://github.com/oZlUche/packsoudc/pull/1388#issuecomment-7730717831) 限异常词条档，[QA-Transfer-Confirm](../qa/未解决区/QA-Transfer-Confirm.md) 限同名装备的最终确认。上述范围待检验线结论。[余项及候选回归](../qa/未解决区/QA-Process-Coverage.md)由检验线接续。真人与实机待统一验证。
+
+已核对 main 在 P04 交付后 core、data、ui、tests 与 `266dcad74` 无差异。[依赖图](../../plans/2026-12-13-dependencies.md)允许从 P04 独立开展 [P07-0](P07-0-earth.md)。本次只下发试摆与牌池基线，P06-1 仍待 P05 正式交付。
+
 ## 2026-12-15 · P05-4 早期刷新存档裁决与 P05-6 放行范围
 
 - [QA-Refresh-Legacy](../qa/未解决区/QA-Refresh-Legacy.md) · 答复 [#1375](https://github.com/oZlUche/packsoudc/pull/1375#issuecomment-7729515176)。早期开发版 `a358653f7` 付款时本来就不存完整报价。仅凭一枚整数保护不能认定归属。若原件和已付记录能独立、唯一地相互印证，保留玩家留旧与换新的选择权。不能唯一确认时只许安全留旧。完整报价路径和双件冲突保护不放宽。仅暂缓无报价旧档的换新验收。
