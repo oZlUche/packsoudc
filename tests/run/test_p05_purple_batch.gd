@@ -518,7 +518,7 @@ static func _b10_cycle(t: TestCase, c: TestSupport.Content, id: String, mode: St
 		elif int(d["items"][key]) < 0:
 			down.append(key)
 	if up.is_empty():
-		t.check(true, "%s：没有任何一种资源增加（%s 减少）—— 不构成闭环" % [k, ", ".join(down)])
+		t.eq(up, [], "%s：没有任何一种资源增加（%s 减少）—— 不构成闭环" % [k, ", ".join(down)])
 	elif up.size() == 1 and String(up[0]) in ["funds", "dust"]:
 		# 一增一减：补反向兑换 —— 拿增加的那种资源按游戏里最好的无风险兑换率（EconomyCheck 的全部路线）换回减少的那种货币，
 		# 只算货币、不算扣掉的实物（实物只会让缺口更大）；换不回来 = 这一圈净亏

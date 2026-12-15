@@ -71,6 +71,10 @@ static func run_negatives(t: TestCase) -> void:
 	var r9 := base.duplicate(true)
 	(r9["tiers"]["3"]["recipes"] as Array).erase("smith_magus_staff")
 	cases["漏配方（紫档开着、魔导杖没列又没排除）"] = r9
+	for blank in ["", "   "]:
+		var rb := base.duplicate(true)
+		rb["excluded"]["smith_pendulum_blade"] = blank
+		cases["钟摆刃排除原因是%s" % ("空串" if blank == "" else "纯空白")] = rb
 	for k in cases:
 		var errs: Array = _audit(cases[k])["errors"]
 		t.check(not errs.is_empty(), "%s：报错（%s）" % [k, "；".join(errs.slice(0, 2))])
