@@ -93,3 +93,50 @@ static func run_shop_refuse(t: TestCase) -> void:
 	gift.state[ItemInstance.ISSUED_KEY] = "trial"
 	t.eq(s.refuse_reason(own), "", "自有的能上桌")
 	t.eq(s.refuse_reason(gift), UiText.t("act.issued"), "配发的不能上桌")
+
+
+static func run_old_save(t: TestCase) -> void:
+	t.begin("QA-Entrust-Gift 退回：修复前存的档（配发本体没记号、来源账记着 trial）读档补认；自有 / 来源不明 / 账上定义不符的同款不动")
+	var c = NodeScreens._content()
+	var s := E._start(c)
+	var f: GameFlow = s["f"]
+	var gift: ItemInstance = s["bag"]
+	if f == null or gift == null:
+		t.check(false, "开局并装上配发背囊")
+		Support.cleanup(E.PREFIX)
+		return
+	var run: RunState = f.run
+	var gid := gift.uid
+	gift.state.erase(ItemInstance.ISSUED_KEY)     # 旧档：发放时还没打记号
+	t.eq(String(run.item_sources[str(gid)]["source"]), "trial", "来源账记着试用配发")
+	var def: ItemDef = c.items.get_def(GameFlow.MESSENGER_ID)
+	var bought := ItemInstance.create(def, 0)
+	run.storage.insert(bought)
+	run.record_source(bought, "shop")
+	var unknown := ItemInstance.create(def, 0)
+	run.storage.insert(unknown)
+	var odd := ItemInstance.create(def, 0)
+	run.storage.insert(odd)
+	run.item_sources[str(odd.uid)] = {"source": "trial", "def": "some_other_item"}
+	var ids := [gid, bought.uid, unknown.uid, odd.uid]
+	t.check(f.save(), "存档（修复前的样子）")
+	t.check(f.continue_run(), "新进程读档")
+	run = f.run
+	var marks := []
+	for uid in ids:
+		var inst := run.holder_of(uid).get_item(uid) if run.holder_of(uid) != null else null
+		marks.append(inst != null and inst.is_issued())
+	t.eq(marks, [true, false, false, false], "只有来源账认得的那只补上记号")
+	var shop := Barter._shop(Barter._items(), Wallet.new(0))
+	var loaded := run.holder_of(gid).get_item(gid)
+	t.eq(shop.refuse_reason(loaded), UiText.t("act.issued"), "读档后配发背囊上不了秤")
+	t.eq(shop.refuse_reason(run.holder_of(bought.uid).get_item(bought.uid)), "", "买来的同款照旧能卖")
+	t.check(f.save() and f.continue_run(), "再存再读")
+	t.check(f.run.holder_of(gid).get_item(gid).is_issued(), "记号跟着存档")
+	t.check(f.run.fail(&"qa_gift_old"), "战败结算")
+	f.resume()
+	var dest := []
+	for uid in ids:
+		dest.append(f.result != null and String(f.result.destinations.get(uid, {}).get("target", "")) == RunResult.TARGET_RECLAIMED)
+	t.eq(dest, [true, false, false, false], "结算只回收配发那只")
+	Support.cleanup(E.PREFIX)

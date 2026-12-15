@@ -163,8 +163,7 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 		if inst.is_pinned() or inst.def.is_commission() or state._merchant_owns(inst.uid):
 			continue
 		var target := "lost"
-		var src := String((state.item_sources.get(str(inst.uid), {}) as Dictionary).get("source", ""))
-		if inst.is_issued() or src == "trial":
+		if inst.is_issued() or state.issued_by_record(inst):
 			target = TARGET_RECLAIMED     # QA-Entrust-Gift：配发的本体先回收（不入账、不变现、不当遗失），包里的东西各自结算
 		elif safe != null and safe.is_sealed(inst.uid) and safe.inventory.has_item(inst.uid):
 			target = "entrusted"
