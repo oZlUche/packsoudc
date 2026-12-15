@@ -1227,3 +1227,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · QA-Recovery-Identity（4 r2）开包装不全不再删包、只记已开不再删来源（修复线）
 
 - 修复交出：`fix/QA-Recovery-Identity-r2` → `collab/p06-4-open-parcel-r2`，简报 [2026-12-15-claude-QA-Recovery-Identity-r2.md](2026-12-15-claude-QA-Recovery-Identity-r2.md)。
+
+## 2026-12-15 · P06-4 r2 接入 4B 开包判定（claude-1）
+
+- 回 [#1466](https://github.com/oZlUche/packsoudc/pull/1466) 追加：父版 `7ff68a294`（含检验线 QA-Recovery-Identity 修复与退回一），4B 快照 `bcff21965` 引入 `06612450c`，接线代码 `2cb5d1105` + `1cb79155c`，简报 [2026-12-15-claude-1-P06-4-r2-join-4b.md](2026-12-15-claude-1-P06-4-r2-join-4b.md)，v11.93。下一单 P07-1E。
