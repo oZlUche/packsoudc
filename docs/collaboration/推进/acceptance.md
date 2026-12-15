@@ -2,6 +2,16 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## P05-3 金档准备裁决
+
+答 [#1354 金档简报](https://github.com/oZlUche/packsoudc/blob/2ddaf548d/docs/collaboration/推进/2026-12-14-claude-P05-3-gold-prep.md)。提案测试为 `9aac6e593`，核对合流后 `2ddaf548d` 的配方、来源线索、目录排除逻辑和测试差异。相对已验 `62df4619e` 未改游戏逻辑或配置。本次裁定设计，未运行游戏，开发自测不计为独立通过。
+
+1. 沿用 `extracted`，金档普通标准制作只列 `smith_grand_magus_staff`。沿用铁匠铺 3 级、法杖工艺 3 级，不增设科技。普通搜索或新战利品中的原件随身撤离才记资格。图鉴、商店、托付、自制及同定义换件均不能替代，既有制作权益保留。
+2. 宝石必须用实物。按 `gem` 种类配置 `real_only`，数量和品质读[配方](https://github.com/oZlUche/packsoudc/blob/2ddaf548d/data/authoring/smith_recipes/smith_grand_magus_staff.json)。当前宝石位为第二格，需 1 件稀有度至少 3 的宝石。木头格和点名秘银锭沿用补缺规则。金紫的差别体现在配方材料，避免按格序把木头锁成必交实物。
+3. 现有 15 张 `forge_` 专属配方按前缀自动排除，无需逐张复制到 `excluded`。全库仍逐 ID 核对专属集合与实际排除原因，金档模拟开启时也须排除，不能只靠关档。补一条误列专属配方的负例，新增未分类配方不可默认放行。
+
+按[准备安排](tasks.md#p05-3-金档准备)推进。紫档 B10 与 [QA-Purple-Coverage](../qa/未解决区/QA-Purple-Coverage.md) 等检验线独立结论。金档尚未放行。
+
 ## P05-3 紫档合批 · 62df4619e
 
 [#1354](https://github.com/oZlUche/packsoudc/pull/1354) 的[三张配方核心与名单校验](../../reports/testing/2026-12-14-p05-purple-batch-core.md)通过。[QA-Purple-Coverage](../qa/未解决区/QA-Purple-Coverage.md) 及 B10 影响整档放行。Claude 可并行准备金档普通配方名单、专属排除、科技与宝石差异及共用用例，保持金档关闭。后续只补变化及缺口，P05-4 与 P06-1 依赖不变。
