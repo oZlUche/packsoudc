@@ -109,9 +109,9 @@ static func run_replay(t: TestCase) -> void:
 	t.begin("P07-1F · past_runs 取最近已结算（≤ SETTLED_MAX）：超出窗口、刚结束、当前局重复、另一存档同名的事件都拒绝，历史长度有界")
 	var m := MetaState.new()
 	for i in MetaState.SETTLED_MAX + 6:
-		var res := RunResult.new()
-		res.run_id = "old%03d" % i
-		m.absorb(res)
+		var old_res := RunResult.new()
+		old_res.run_id = "old%03d" % i
+		m.absorb(old_res)
 	t.eq(m.settled_runs.size(), MetaState.SETTLED_MAX, "已结算列表封顶 %d" % MetaState.SETTLED_MAX)
 	var s := E._setup(104, Vector2i(1, 1), Vector2i(3, 1))
 	if s.is_empty():

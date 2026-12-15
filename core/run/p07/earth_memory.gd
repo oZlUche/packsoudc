@@ -9,7 +9,7 @@ extends RefCounted
 ## - 结算（[method commit]）：和 [method MetaState.absorb] 同一次落盘。本局 1B 状态说已发现、账号还没有，才记上；
 ##   重复结算由 absorb 先挡掉，不再走到这里；过期的局内档由继续游戏时的「已结算 / 出发局号」对照丢掉。
 ## - 偏好（[method set_prefer]）：交 1B `set_prefer`（局外，run_key 空），没发现不能开。
-## - 下一趟：发现过且开了偏好，有效奉大地的普通选牌时在附加区再给一次「选用」（[member RunState.earth_pref]），不用重新领悟。
+## - 下一趟：发现过且开了偏好，有效奉大地的普通选牌时在附加区再给一次「选用」（[member RunState.earth_pref]），不用再从头试一次。
 
 ## 本局偏好快照的空值（没开偏好的局不建）
 const PREF := {"prefer": false, "offer": "", "skipped": "", "joined": false}

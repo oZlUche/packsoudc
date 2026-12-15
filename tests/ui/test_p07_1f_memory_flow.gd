@@ -112,7 +112,7 @@ static func frame_defeat_then_choose(t: TestCase, root: Window) -> void:
 			var title: Label = box.find_child("TrialTitle", true, false)
 			t.eq(title.text if title != null else "", UiText.t("share.again_title"), "标题：选用【分担防护】")
 			box.answer(true)
-		t.check(P07EarthMemory.joined(r2) and P07EarthTrial.active(r2), "选用：本趟生效，不用重新领悟")
+		t.check(P07EarthMemory.joined(r2) and P07EarthTrial.active(r2), "选用：本趟生效，不用再从头试一次")
 		map.level_pick_panel().choose(0)
 		map.close_level_pick()
 		r2.force_extract()
