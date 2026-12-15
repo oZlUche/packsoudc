@@ -45,6 +45,8 @@ var board: GridInventory = null
 var rack: BagRack = null
 ## 225：已经发过初始包的角色（第一次选这个角色时把 `starting_bags` 发进包架，像 [member MetaRules.first_kit]）
 var bag_grants: Array[StringName] = []
+## P06-2A：这档在包架免费领过旅人的旧背包（[method P06BagAccess.claim]）。没领过不写键
+var old_pack_claimed: bool = false
 ## 图鉴：道具 id（字符串）→ 累计带出件数。点亮 = 计数 > 0
 var codex: Dictionary = {}
 ## 305：玩家知道的合成配方与认识的道具（[Lore]；和图鉴计数分开）。一局学到的在局终并进来
@@ -1007,7 +1009,7 @@ func to_dict() -> Dictionary:
 	var board_dict: Variant = null     # 搬空了留着显示的空棋盘不存（读回来也是没有）
 	if has_pending_board():
 		board_dict = board.to_dict()
-	return {
+	var out := {
 		"version": SAVE_VERSION,
 		"warehouse": warehouse.to_dict(),
 		"board": board_dict,
@@ -1064,6 +1066,9 @@ func to_dict() -> Dictionary:
 		"visiting": String(visiting),     # 396 第十节：同上
 		# 120：tech_buffs、safe_bonus 和仓库页数（163）都由 tech_levels 推算，不入档（字段去掉、不升版本，098）
 	}
+	if old_pack_claimed:
+		out["old_pack_claimed"] = true     # P06-2A：只加带默认值的键，不升版
+	return out
 
 
 static func _names_of(ids: Array[StringName]) -> Array:
@@ -1209,6 +1214,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		m.market_stock.append({"id": String(id), "sold": bool((row as Dictionary).get("sold", false)), "locked": bool((row as Dictionary).get("locked", false))})     # 270：老档没锁
 	m.market_refreshes = maxi(0, int(d.get("market_refreshes", 0)))
 	m.departed_run = String(d.get("departed_run", ""))
+	m.old_pack_claimed = d.get("old_pack_claimed", false) is bool and bool(d.get("old_pack_claimed", false))     # P06-2A：只认 true
 	for id in d.get("settled_runs", []):     # 319
 		m.settled_runs.append(String(id))
 	for row in d.get("migration_log", []):

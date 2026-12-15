@@ -311,6 +311,10 @@ func open(payload: Dictionary) -> void:
 	_wh_tools = WarehouseTools.new()     # 264 §六：筛选牌那一列；268：下面【快速出售】
 	_wh.add_rack_tools(_wh_tools)
 	_wh_tools.setup(flow, _shelf)
+	_old_pack = OldPackClaim.new()     # P06-2A：包架免费领旅人的旧背包
+	_wh.add_rack_tools(_old_pack)
+	_old_pack.setup(flow)
+	_old_pack.claim_asked.connect(show_old_pack)
 	_sell_strip = SellStrip.new()     # 268 补充二：出售条，挂在【快速出售】下面，模式里才露
 	_sell_strip.setup(flow, _shelf, say)
 	_sell_strip.visible = false
@@ -537,8 +541,72 @@ func expedition_board() -> ExpeditionBoard:
 	return _expedition
 
 
+#region P06-2A 领取旅人的旧背包
+var _old_pack: OldPackClaim = null
+var _old_pack_page: Control = null
+const OLD_PACK_PAD := Vector2i(36, 22)
+const OLD_PACK_W := 540.0
+
+
+func old_pack_claim() -> OldPackClaim:
+	return _old_pack
+
+
+## 确认页：说明每档一只、只返还包体；【领取】【先不领】。关着时不开
+func show_old_pack() -> void:
+	if _old_pack_page != null or flow.old_pack_why() != "":
+		return
+	var def := flow.items.get_def(P06BagAccess.OLD_PACK)
+	var page := _shade(0.72, true)
+	page.name = "OldPackConfirm"
+	page.z_index = 10
+	var panel := _modal_panel(Names.of(def), 28)
+	page.get_child(0).add_child(panel)
+	var col := _vbox(16)
+	panel.content.add_child(col)
+	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, OLD_PACK_PAD.x, OLD_PACK_PAD.y, OLD_PACK_PAD.x, OLD_PACK_PAD.y)
+	paper.name = "OldPackBody"
+	col.add_child(paper)
+	paper.add_child(UiTheme.rich_block(OLD_PACK_W, 16, UiText.t("old_pack.body") % Names.of(def)))
+	var keys := _hbox(24)
+	keys.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_child(keys)
+	var yes := ScrollKey.primary(UiText.t("old_pack.yes"), confirm_old_pack)
+	yes.name = "OldPackYes"
+	keys.add_child(yes)
+	var no := ScrollKey.make(UiText.t("old_pack.no"), close_old_pack)
+	no.name = "OldPackNo"
+	keys.add_child(no)
+	_old_pack_page = page
+
+
+func old_pack_open() -> bool:
+	return _old_pack_page != null
+
+
+## 领：成了说一句放上包架；不成说原因（资格保留）
+func confirm_old_pack() -> String:
+	close_old_pack()
+	var why := flow.claim_old_pack()
+	if why == "":
+		say(UiText.t("old_pack.done") % Names.of(flow.items.get_def(P06BagAccess.OLD_PACK)))
+	else:
+		say(OldPackClaim.reason_text(why))
+	if _old_pack != null:
+		_old_pack.refresh()
+	return why
+
+
+func close_old_pack() -> void:
+	if _old_pack_page != null:
+		_old_pack_page.queue_free()
+		_old_pack_page = null
+#endregion
+
+
 #region 统一教程 D（方案 §8.2）：跳过剩余教程的确认页 —— 列出要补的金币和道具、去向「基地」；取消什么也不动
 var _skip: Control = null
+
 
 
 func show_skip_tutorial() -> void:

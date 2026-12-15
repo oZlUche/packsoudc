@@ -997,6 +997,22 @@ const TEXT := {
 	"ledger.homed": {"zh": "回到包架", "en": "Back on the rack"},
 	"ledger.homed_fmt": {"zh": "%d 只", "en": "%d"},
 	"alchemy.why_homing": {"zh": "%s 不能分解", "en": "%s can't be dissolved"},     # P06-2 旅人的旧背包
+	"old_pack.claim": {"zh": "领取旧背包", "en": "Claim Old Pack"},     # P06-2A 包架免费领
+	"old_pack.body": {"zh": "免费领一只%s，每个存档只能领一次。\n丢在地上或战败时，只有包体回到包架，里面的东西不随它返还。", "en": "Take one %s for free, once per save.\nIf it is left on the ground or you are defeated, only the pack returns to the Bag Rack. What is inside does not come back with it."},
+	"old_pack.yes": {"zh": "领取", "en": "Claim"},
+	"old_pack.no": {"zh": "先不领", "en": "Not now"},
+	"old_pack.done": {"zh": "%s已放上包架", "en": "%s is on the Bag Rack"},
+	"old_pack.why_in_run": {"zh": "远征还没结束，回来再领", "en": "Finish the current expedition first"},
+	"old_pack.why_pending": {"zh": "带回来的东西里有一只，先收进包架", "en": "One came back with you. Put it on the Bag Rack first"},
+	"old_pack.why_occupied": {"zh": "它正在别处，领不了第二只", "en": "It is somewhere else right now. You can't take a second"},
+	"old_pack.why_unclear": {"zh": "暂时领不了，领取资格保留", "en": "Can't claim right now. You can still claim it later"},
+	"old_pack.why_no_room": {"zh": "包架放不下，领取资格保留", "en": "No room on the Bag Rack. You can still claim it later"},
+	"old_pack.why_save_failed": {"zh": "没能存档，已经退回原样，领取资格保留", "en": "Couldn't save. Nothing changed and you can still claim it"},
+	"setup.box_note": {"zh": "%s生效：现在能保 %d 件，战败时消耗", "en": "%s active: protects %d item(s) now, used up on defeat"},     # P06-2A 出发前预告
+	"setup.box_empty": {"zh": "当前没有可保护的物品，战败仍会消耗%s", "en": "Nothing to protect right now. The %s is still used up on defeat"},
+	"setup.box_count": {"zh": "现在能保 %d 件，战败时消耗", "en": "Protects %d item(s) now, used up on defeat"},
+	"setup.box_many": {"zh": "棋盘上有 %d 只%s，只有标着 1 的那只生效。", "en": "%d boxes on the board (%s). Only the one marked 1 counts. "},
+	"setup.box_badge": {"zh": "1", "en": "1"},
 	"alchemy.auto": {"zh": "一键炼金", "en": "Auto-dissolve"},
 	"alchemy.auto_tip": {"zh": "先选标签圈范围；跳过锁定、收藏、剧情独有、委托要交的和出征携带的", "en": "Pick a tag first; skips locked, favorites, story items, commission hand-ins and your expedition carry"},
 	"alchemy.skipped": {"zh": "一键跳过 %d 件", "en": "Auto skips %d"},

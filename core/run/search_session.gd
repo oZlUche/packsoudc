@@ -79,6 +79,9 @@ var detached: bool = false
 ## P04（Q-P04-1 答复）：这次普通搜索额外放行的包（规则默认不出包；资源点、选了材料类的那一次不放行）。只进主抽，档内各取基础权重 1，不吃产物表；
 ## 档的总权重不变（[method item_weights] 档内摊开）。由 [RunState] 在构筑小样新局开会话时设
 var extra_ids: Array[StringName] = []
+## P06-2A：这次普通搜索按定义 id 显式放行的包 → 加进的档位（不看道具本身的稀有度）。和 [member extra_ids] 走同一条路：
+## 普通搜索每一件的抽取（含按件数下限抽的那几件），基础权重 1，同档等权。资源点、选了材料类的那一次不放行。由 [RunState] 在开了候选来源的新局设
+var extra_tier: Dictionary = {}
 
 
 func _init(p_node: MapNode, p_rules: SearchRules, p_items: ItemDatabase, p_rng: RandomNumberGenerator, p_depth: float = 0.0) -> void:
@@ -146,7 +149,8 @@ func search() -> Dictionary:
 		if got.is_empty():
 			# P04：选了材料类的这一次（资源点）不放行，回落到普通候选时也不出（Codex 复验 1）
 			var allow: Array[StringName] = extra_ids if only_tags.is_empty() else ([] as Array[StringName])
-			got = draw_items(rules, items, depth, node.danger if node != null else 0, rng, -1, search_floor, produce, only_tags, other_share, allow)
+			var tier := extra_tier if only_tags.is_empty() else {}     # P06-2A：同上，资源点不放行
+			got = draw_items(rules, items, depth, node.danger if node != null else 0, rng, -1, search_floor, produce, only_tags, other_share, allow, tier)
 			if bonus_items > 0 and not only_tags.is_empty():
 				var extra := _bonus_draw(bonus_items)
 				got.append_array(extra)
@@ -307,15 +311,15 @@ static func floor_text(p_floor: Array[int]) -> String:
 static func draw_items(
 	p_rules: SearchRules, p_items: ItemDatabase, p_depth: float, danger: int, p_rng: RandomNumberGenerator,
 	rarity_cap: int = -1, p_floor: Array[int] = [], p_produce: Dictionary = {},
-	p_only: Array = [], p_other_share: float = 0.0, p_extra: Array[StringName] = []
+	p_only: Array = [], p_other_share: float = 0.0, p_extra: Array[StringName] = [], p_tier: Dictionary = {}
 ) -> Array[StringName]:
 	var out: Array[StringName] = []
 	if p_rules == null or p_items == null:
 		return out
-	var cands := candidates(p_rules, p_items, rarity_cap, p_extra)
+	var cands := candidates(p_rules, p_items, rarity_cap, p_extra, p_tier)
 	if cands.is_empty():
 		return out
-	var weights := item_weights(cands, p_rules, p_items, p_depth, danger, p_produce, p_extra)
+	var weights := item_weights(cands, p_rules, p_items, p_depth, danger, p_produce, p_extra, p_tier)
 	# 267 C：材料节点的那一类（过滤后空了就当普通点，别让节点空手）
 	var kind_c: Array[StringName] = []
 	if not p_only.is_empty():
@@ -331,7 +335,7 @@ static func draw_items(
 			if _from_kind(kind_c, p_other_share, p_rng):
 				out.append(_draw_at_least(kind_c, kind_w, p_items, at, p_rng))
 			else:
-				out.append(_draw_at_least(cands, weights, p_items, at, p_rng))
+				out.append(_draw_at_least(cands, weights, p_items, at, p_rng, p_tier))
 		n -= p_floor.size()
 	for i in maxi(0, n):
 		if _from_kind(kind_c, p_other_share, p_rng):
@@ -347,16 +351,18 @@ static func draw_items(
 ## 按档内产物加权摊开，档内合计 = 那一档的权重。于是一次单步加权抽取就等于「先抽档、再在档内按产物加权抽件」，
 ## 保底抽（只看高于下限的那几档）、材料节点那一类也照样成立
 ## [param p_flat]：这些 id 不吃产物表，基础权重 1（P04 额外放行的包，同档等权）
-static func item_weights(ids: Array[StringName], p_rules: SearchRules, p_items: ItemDatabase, p_depth: float, danger: int, p_produce: Dictionary, p_flat: Array[StringName] = []) -> Array[float]:
+## [param p_tier]：P06-2A 显式放行的包 → 算进哪一档（不吃产物表，基础权重 1）
+static func item_weights(ids: Array[StringName], p_rules: SearchRules, p_items: ItemDatabase, p_depth: float, danger: int, p_produce: Dictionary, p_flat: Array[StringName] = [], p_tier: Dictionary = {}) -> Array[float]:
 	var out: Array[float] = []
 	var tier_sum := {}
 	for id in ids:
 		var d := p_items.get_def(id)
-		var m := 1.0 if p_flat.has(id) else weight_mult(d, p_produce)
+		var m := 1.0 if p_flat.has(id) or p_tier.has(id) else weight_mult(d, p_produce)
 		out.append(m)
-		tier_sum[d.rarity] = float(tier_sum.get(d.rarity, 0.0)) + m
+		var t := int(p_tier.get(id, d.rarity))
+		tier_sum[t] = float(tier_sum.get(t, 0.0)) + m
 	for j in ids.size():
-		var r := p_items.get_def(ids[j]).rarity
+		var r := int(p_tier.get(ids[j], p_items.get_def(ids[j]).rarity))
 		var sum := float(tier_sum[r])
 		out[j] = p_rules.rarity_weight(r, p_depth, danger) * out[j] / sum if sum > 0.0 else 0.0
 	return out
@@ -410,12 +416,13 @@ static func _best_hit(d: ItemDef, table: Dictionary) -> float:
 
 
 ## 127：在稀有度 ≥ [param at_least] 的候选里按原权重抽一件；那一档以上一件都没有就逐级往下放宽
-static func _draw_at_least(cands: Array[StringName], weights: Array[float], p_items: ItemDatabase, at_least: int, p_rng: RandomNumberGenerator) -> StringName:
+## [param p_tier]（P06-2A）：显式放行的包按它给的档位比下限（和 [method item_weights] 同一个档）
+static func _draw_at_least(cands: Array[StringName], weights: Array[float], p_items: ItemDatabase, at_least: int, p_rng: RandomNumberGenerator, p_tier: Dictionary = {}) -> StringName:
 	for floor_r in range(maxi(0, at_least), -1, -1):
 		var above: Array[StringName] = []
 		var above_w: Array[float] = []
 		for j in cands.size():
-			if p_items.get_def(cands[j]).rarity >= floor_r:
+			if int(p_tier.get(cands[j], p_items.get_def(cands[j]).rarity)) >= floor_r:
 				above.append(cands[j])
 				above_w.append(weights[j])
 		if not above.is_empty():
@@ -423,8 +430,9 @@ static func _draw_at_least(cands: Array[StringName], weights: Array[float], p_it
 	return cands[p_rng.randi_range(0, cands.size() - 1)]
 
 
-## 能搜出来的道具，id 升序。[param p_extra] 里的包即使规则不出包也放行（P04），其余条件照旧
-static func candidates(p_rules: SearchRules, p_items: ItemDatabase, rarity_cap: int = -1, p_extra: Array[StringName] = []) -> Array[StringName]:
+## 能搜出来的道具，id 升序。[param p_extra] 里的包即使规则不出包也放行（P04），其余条件照旧。
+## [param p_tier]（P06-2A）：按定义 id 显式放行（不进随机来源的也放），档位按它给的算
+static func candidates(p_rules: SearchRules, p_items: ItemDatabase, rarity_cap: int = -1, p_extra: Array[StringName] = [], p_tier: Dictionary = {}) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for id in p_items.ids():
 		var d := p_items.get_def(id)
@@ -434,5 +442,9 @@ static func candidates(p_rules: SearchRules, p_items: ItemDatabase, rarity_cap: 
 			continue
 		if not d.has_any_tag(p_rules.exclude_tags):
 			out.append(id)
+	for id in p_tier:
+		var sid := StringName(id)
+		if not out.has(sid) and p_items.get_def(sid) != null and (rarity_cap < 0 or int(p_tier[id]) <= rarity_cap):
+			out.append(sid)
 	Ids.sort(out)
 	return out
