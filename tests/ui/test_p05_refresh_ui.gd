@@ -160,7 +160,7 @@ static func frame_refresh_warn_visible(t: TestCase, root: Window) -> void:
 			t.check(area != null and warn.get_parent() == area and ok.get_parent().get_parent() == area, "%s：提示与付款键在同一块确认区" % tag)
 			t.check(warn.get_index() < ok.get_parent().get_index(), "%s：提示排在付款键那一行之前" % tag)
 			t.check(warn.get_global_rect().end.y <= ok.get_global_rect().position.y + 0.5, "%s：提示画在付款键上方" % tag)
-			var view := box.scroll().get_global_rect()
+			var view := box.scroll_box().get_global_rect()
 			t.check(_inside(view, warn) and _inside(view, ok), "%s：提示与付款键都在可视区（视口 %s，提示 %s，付款键 %s）" % [tag, view, warn.get_global_rect(), ok.get_global_rect()])
 			# 反例：判据本身能抓到「付款键可点但提示在视口外」——把纸撑高、滚回顶后再看
 			var pad := Control.new()
@@ -169,12 +169,12 @@ static func frame_refresh_warn_visible(t: TestCase, root: Window) -> void:
 			right.add_child(pad)
 			right.move_child(pad, area.get_index())
 			_settle(box)
-			box.scroll().scroll_vertical = 0
+			box.scroll_box().scroll_vertical = 0
 			_settle(box)
-			t.eq(_inside(box.scroll().get_global_rect(), warn), false, "%s：反例：撑高滚回顶 → 判提示不可见" % tag)
+			t.eq(_inside(box.scroll_box().get_global_rect(), warn), false, "%s：反例：撑高滚回顶 → 判提示不可见" % tag)
 			box.reveal()
 			_settle(box)
-			t.check(_inside(box.scroll().get_global_rect(), warn) and _inside(box.scroll().get_global_rect(), ok), "%s：再调 reveal → 提示与付款键回到可视区" % tag)
+			t.check(_inside(box.scroll_box().get_global_rect(), warn) and _inside(box.scroll_box().get_global_rect(), ok), "%s：再调 reveal → 提示与付款键回到可视区" % tag)
 			# 取消零扣
 			box.button("cancel").pressed.emit()
 			t.eq([box.slot, f.meta.funds, f.meta.dust, f.meta.process_ops], [-1, 1000, 1000, 0], "%s：取消：没扣没抽" % tag)
@@ -198,7 +198,7 @@ static func frame_refresh_warn_visible(t: TestCase, root: Window) -> void:
 	b2.reveal()
 	_settle(b2)
 	var w2 := _label_of(b2, UiText.t("refresh.warn"))
-	t.check(w2 != null and _inside(b2.scroll().get_global_rect(), w2) and _inside(b2.scroll().get_global_rect(), b2.button("confirm")), "切到中文重画：提示（中文）与付款键仍在可视区")
+	t.check(w2 != null and _inside(b2.scroll_box().get_global_rect(), w2) and _inside(b2.scroll_box().get_global_rect(), b2.button("confirm")), "切到中文重画：提示（中文）与付款键仍在可视区")
 	t.eq(b2.confirm(), "", "切语言后付费")
 	t.eq(b2.choose(false), "", "留旧收尾")
 	t.eq(b2.uid, staff2.uid, "留旧后还停在这件")
@@ -207,7 +207,7 @@ static func frame_refresh_warn_visible(t: TestCase, root: Window) -> void:
 	b2.reveal()
 	_settle(b2)
 	t.eq(_label_of(b2, UiText.t("refresh.warn")), null, "同位再刷（已锁位）：不再出首次提示")
-	t.check(_inside(b2.scroll().get_global_rect(), b2.button("confirm")), "同位再刷：付款键在可视区")
+	t.check(_inside(b2.scroll_box().get_global_rect(), b2.button("confirm")), "同位再刷：付款键在可视区")
 	t.eq(b2.confirm(), "", "同位再刷付费")
 	s2.queue_free()
 	var s3: Control = W178._screen(f2, root)

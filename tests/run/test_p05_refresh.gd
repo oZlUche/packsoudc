@@ -404,6 +404,10 @@ static func run_pending_bad(t: TestCase) -> void:
 		if k == "":
 			t.eq(AffixRefresh.pending_why(g.meta, items), "", "对照：没改坏，待选对得上")
 			t.eq(g.choose_refresh(op, true), "", "对照：能换新")
+			# QA-Refresh-Quote：已结清后拿付费时那份报价重放 → 拒绝，不扣不抽
+			var settled := _snap(g, u)
+			t.check(g.refresh_affix(u, 2, String(pend.get("key", ""))) != "", "对照：已结清后重放原报价：拒绝")
+			t.eq(_snap(g, u), settled, "对照：重放后零变化（不扣、不抽、不新开待选）")
 			S.cleanup(SLOT)
 			continue
 		t.eq(AffixRefresh.pending_why(g.meta, items), UiText.t("refresh.pending_bad"), "%s：读档后说记录对不上" % k)

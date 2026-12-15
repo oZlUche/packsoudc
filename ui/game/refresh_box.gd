@@ -196,10 +196,10 @@ func _item_view(inst: ItemInstance, right: VBoxContainer) -> void:
 func reveal() -> void:
 	if _area == null or not is_instance_valid(_area) or not _area.is_inside_tree():
 		return
-	scroll().ensure_control_visible(_area)
+	scroll_box().ensure_control_visible(_area)
 
 
-func scroll() -> ScrollContainer:
+func scroll_box() -> ScrollContainer:
 	return get_child(0) as ScrollContainer
 
 
