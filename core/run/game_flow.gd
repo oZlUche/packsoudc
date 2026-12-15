@@ -2240,6 +2240,7 @@ func _settle_run() -> void:
 				RunSave.remove(save_path)
 			return
 		result.parcel_done = P06MapParcels.commit(meta, result.parcel_plan)     # P06-3 r2：旧包释放、新包入账和这次结算同一次写盘
+		meta.note_parcel(result)     # 历史行已在 absorb 里写好：包裹件数补进本局那一行
 		_record_core_clear()     # 无战利品或中途写盘失败时，与结算同一次提交
 		_merge_commissions()     # 336：委托进度和这一局同一次结算
 		if formal_run():

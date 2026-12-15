@@ -281,14 +281,21 @@ func to_dict() -> Dictionary:
 		d["level"] = run_level     # 372
 	if not sacrifice_items.is_empty() or box_used != &"":
 		d["sacrificed"] = sacrifice_items.size()     # P06-2：没有不写键
-	if parcel_done in [P06MapParcels.DONE_CREATED, P06MapParcels.DONE_REPLACED]:
-		d["parcel"] = (parcel_plan.get("entries", []) as Array).size()     # P06-3 r2：没有不写键
+	if parcel_count() >= 0:
+		d["parcel"] = parcel_count()     # P06-3 r2：没有不写键
 	if bounty > 0:
 		d["bounty"] = bounty
 	if shop_refreshes > 0:
 		d["shop_refreshes"] = shop_refreshes
 		d["shop_refresh_coins"] = shop_refresh_coins
 	return d
+
+
+## P06-3 r2：这一局留在原图的包裹有几件（生成或替换了包才算；没有包 = -1）
+func parcel_count() -> int:
+	if parcel_done in [P06MapParcels.DONE_CREATED, P06MapParcels.DONE_REPLACED]:
+		return (parcel_plan.get("entries", []) as Array).size()
+	return -1
 
 
 ## 「走过的点」= 这一局到过的不同点（出生点算），按 [member MapTravel.history] 数（测试报告 G02，2026-11-10）。
