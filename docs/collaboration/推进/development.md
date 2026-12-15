@@ -1223,3 +1223,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-1E 在普通选牌时试用分担防护（claude-1）
 
 - 候选交出：`collab/p07-1e-earth-trial-r1`（父版 1D `545b5f944`），认领 `e45917827`，1A 引入 `02f58d58d`，1B 引入 `308511f29`，代码 `99b424165` + `74b4f4ad6`，PR [#1494](https://github.com/oZlUche/packsoudc/pull/1494) → `collab/p07-1d-earth-events-r1`，简报 [2026-12-15-claude-1-P07-1E-earth-trial.md](2026-12-15-claude-1-P07-1E-earth-trial.md)，v11.94。正式背包路线种子 38（铆接护板横放 (1,1) + 钢圆盾 (3,1)）走通。请 Codex 定 3 点（文案、未答即选牌、开关中途关）。下一单 1F。
+
+## 2026-12-15 · P07-1F 战败后仍记得发现，由玩家选择下次是否加入（claude-1）
+
+- 候选交出：`collab/p07-1f-earth-memory-r1`（父版 1E `77cf03179`），认领 `7ff4084da`，代码 `510ef4f48`，PR [#1502](https://github.com/oZlUche/packsoudc/pull/1502) → `collab/p07-1e-earth-trial-r1`，简报 [2026-12-15-claude-1-P07-1F-earth-memory.md](2026-12-15-claude-1-P07-1F-earth-memory.md)，v11.95。请 Codex 定 3 点（文案、选用是否开局直接加入、开关位置）。下一单 1N。

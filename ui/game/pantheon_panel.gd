@@ -78,6 +78,8 @@ func refresh() -> void:
 		row.add_child(_shrine(fid) if mode == PICK else _temple(fid))
 	if mode == VIEW:
 		_body.add_child(_unlock_bar())
+		if memory_open():
+			_body.add_child(_memory_row())     # P07-1F
 
 
 ## 顶上的牌：徽、名字、声望刻度（只在营地那一页）
@@ -336,3 +338,37 @@ func trial_open() -> bool:
 ## P07-0：开大地免费试摆（只读，不动存档）
 func open_trial() -> EarthTrialWindow:
 	return EarthTrialWindow.open(self, flow.items) if trial_open() else null
+
+
+## P07-1F：大地页「已发现【分担防护】」那一行给不给（候选开关开着、账号已发现；没发现不显示）
+func memory_open() -> bool:
+	return mode == VIEW and flow != null and flow.earth_memory_open()
+
+
+## P07-1F：已发现那一行 + 「奉大地时在选牌处给出」开关（默认关；改了只管下一趟起）
+func _memory_row() -> Control:
+	var p := PanelContainer.new()
+	p.name = "EarthMemory"
+	UiTheme.stone(p, UiTheme.ART_STONE_SLATE)
+	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var pad := UiTheme.margins(MarginContainer.new(), 28, 6, 28, 6)
+	p.add_child(pad)
+	var row := UiTheme.hbox(16)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	pad.add_child(row)
+	var known := UiTheme.fixed_color(UiTheme.make_label(UiText.t("share.known"), 20, UiTheme.STONE_GOLD), UiTheme.STONE_GOLD)
+	known.name = "Known"
+	row.add_child(known)
+	var chip := StoneChip.toggle(UiText.t("share.join"), func(): set_memory(not flow.meta.earth_share.get("prefer", false)))
+	chip.name = "Join"
+	chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	chip.set_pressed_no_signal(P07EarthMemory.prefer(flow.meta))
+	row.add_child(chip)
+	return p
+
+
+## P07-1F：开 / 关加入。写不成按钮退回原样。返回成没成
+func set_memory(value: bool) -> bool:
+	var ok := flow != null and flow.earth_memory_prefer(value)
+	refresh()
+	return ok
