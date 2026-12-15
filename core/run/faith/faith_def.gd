@@ -47,6 +47,8 @@ func matches(def: ItemDef) -> bool:
 
 ## 093：这件道具能献祭吗（至少满足一条）
 func accepts_offering(def: ItemDef) -> bool:
+	if def != null and def.bag_homing:
+		return false     # P06-2：旅人的旧背包不献祭
 	for r in offerings:
 		if r != null and (r as OfferingRule).matches(def):
 			return true
@@ -55,6 +57,8 @@ func accepts_offering(def: ItemDef) -> bool:
 
 ## 093：献祭这件换多少信力（每满足一条结算一次；不能献 0）
 func offering_value(def: ItemDef) -> int:
+	if def != null and def.bag_homing:
+		return 0     # P06-2：旅人的旧背包不献祭
 	var total := 0
 	for r in offerings:
 		if r != null:

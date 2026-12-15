@@ -367,7 +367,7 @@ func put_bag(inst: ItemInstance) -> bool:
 ## 卖包架上的一只（基地出售页双击）：按定价的 [param ratio] 进钱。返回得了多少；没这只 -1
 func sell_bag(uid: int, ratio: float = 0.5) -> int:
 	var inst := rack.get_item(uid)
-	if inst == null or inst.is_locked_by_player():
+	if inst == null or inst.is_locked_by_player() or inst.def.is_unique():     # P06-2：独一的包（旧背包）也不卖
 		return -1
 	var price := sell_price_of(inst, ratio)
 	rack.remove(uid)
@@ -471,6 +471,19 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 				push_warning("MetaState.absorb: 保险箱里的 %s 放不下，丢弃" % inst.def.id)
 		board = back2 if back2.item_count() > 0 else null
 		got["value"] = int(got["value"]) + result.safe_value
+	# P06-2：牺牲匣送回的（只在战败）和回包架的旧背包：和战败的托付同一条路 —— 包进包架，其余进仓库，放不下的进待置入的棋盘
+	for inst in result.sacrifice_items + result.homed_items:
+		_record_codex(inst, got)
+		if not _adopt(inst):
+			continue
+		var size3 := result.board_size if result.board_size.x > 0 and result.board_size.y > 0 else RunState.BOARD_SIZE
+		var back3 := board if board != null else GridInventory.new(size3, BOARD_ID, false)
+		if BagRack.holds(inst.def) and rack.insert(inst) or warehouse.try_add(inst, true) or back3.try_add(inst, true):
+			got["items"] = int(got["items"]) + 1
+			got["kept"] = int(got.get("kept", 0)) + 1
+		else:
+			push_warning("MetaState.absorb: %s 放不下，丢弃" % inst.def.id)
+		board = back3 if back3.item_count() > 0 else null
 	# 269（作者 10-31 定 A）：总分 = （战利 + 战绩 + 探索）× 难度，图鉴新点亮这时才知道 —— 补算一次，撤离 / 战败各加一次；
 	# 「最佳一局」按总分挑（老的 best_run 没记分就按价值比，等新局超过）
 	result.compute_score(int(got["lit"]))

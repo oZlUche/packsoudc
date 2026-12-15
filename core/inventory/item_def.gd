@@ -194,6 +194,12 @@ func faith_tag() -> StringName:
 ## P06-1 信使背囊：仅 is_bag 为真时有效。放在棋盘上生效时，这一趟能远程托付几次（一次一件，不用站在撤离点上）。
 ## 几只同时生效取最大、不相加；次数记在 [member SafeModule.remote_used]，换包不刷新
 @export var bag_entrust_uses: int = 0
+## P06-2 牺牲匣：仅 is_bag 为真时有效。放在棋盘上生效时，战败把完整装在里面的自有实物送回，匣子消耗（空着也消耗）。
+## 同时几只只有编号最小的生效（[P06Protection]）
+@export var bag_sacrifice: bool = false
+## P06-2 旅人的旧背包：仅 is_bag 为真时有效。丢在地上或战败，结算时包体回包架（里面的东西另判）；
+## 每档唯一、不能卖、分解、献祭或当材料（配 `unique` 标签：不进随机来源、不卖、不进铁匠配方）
+@export var bag_homing: bool = false
 ## 209：仅 is_bag 为真时有效：里面的魔晶石供给一场不扣耐久（[WearModule]）
 @export var bag_wear_free: bool = false
 ## 仅 is_bag 为真时有效：里面的魔晶石供给一场，有这个概率不扣耐久（0 = 照扣；刻符布袋 0.5）

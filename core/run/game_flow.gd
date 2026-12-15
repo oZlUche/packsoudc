@@ -1736,7 +1736,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		Pantheon.note_worship(meta, state.selected_faith)
 	JimiePath.plant(state)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核
 	_issue_commission_items(state)     # 336：任务信这类发进背包
-	_grant_messenger(state)     # P06-1：试验开关开着、还没有信使背囊 —— 发一只到地上
+	_grant_trial_bags(state)     # P06-1 / P06-2：试验开关开着 —— 还没有的试验包各发一只到地上
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
 		TutorialRewards.mark(meta, chapter.id, TutorialRewards.STARTED)     # 统一教程 B：账本记「打到一半」（跳过时照样补这一段）
@@ -1836,7 +1836,7 @@ func open_safe(node: MapNode) -> bool:
 
 
 #region P06-1 信使远程托付
-## 信使背囊的定义 id（试验开关开着时开局发一只，见 [method _grant_messenger]）
+## 信使背囊的定义 id（试验开关开着时开局发一只，见 [method _grant_trial_bags]）
 const MESSENGER_ID := &"messenger_pack"
 ## 整笔做完、存档没写进去（已经退回原样）
 const WHY_SAVE_FAILED := "save_failed"
@@ -1847,22 +1847,35 @@ const WHY_OFF := "off"
 var _gifts: Array[ItemInstance] = []
 
 
-## P06-1：试验开关开着、仓库 / 包架 / 这次带进来的都没有信使背囊，就发一只放到地上（只在开关开着的新局发，存档里没有别的入口）
-func _grant_messenger(state: RunState) -> void:
+## P06 试验开关开着时开局发的包：信使背囊（P06-1）、牺牲匣与旅人的旧背包（P06-2）
+const TRIAL_BAGS: Array[StringName] = [&"messenger_pack", &"sacrifice_box", &"travelers_old_pack"]
+
+
+## P06-1 / P06-2：试验开关开着，[constant TRIAL_BAGS] 里仓库、包架、这次带进来的都还没有的，各发一只放到地上（存档里没有别的入口）。
+## 旧背包带 `unique`：哪儿都没有（[UniqueItems]，另看包架）才发 —— 每档唯一
+func _grant_trial_bags(state: RunState) -> void:
 	if settings == null or not settings.p06_entrust or items == null or state == null or state.storage == null:
 		return
-	var def := items.get_def(MESSENGER_ID)
-	if def == null:
-		return
-	if meta != null and ((meta.rack != null and meta.rack.count_of(MESSENGER_ID) > 0) or meta.warehouse.items().any(func(i): return (i as ItemInstance).def.id == MESSENGER_ID)):
-		return
-	for inst in state._owned_now():
-		if (inst as ItemInstance).def.id == MESSENGER_ID:
-			return
-	var inst := ItemInstance.create(def, 0)
-	if state.storage.insert(inst):
-		state.record_source(inst, "trial")
-		_gifts.append(inst)
+	for id in TRIAL_BAGS:
+		var def := items.get_def(id)
+		if def == null or _owns_def(state, id) or not UniqueItems.can_give(def, meta, state, items):
+			continue
+		var inst := ItemInstance.create(def, 0)
+		if state.storage.insert(inst):
+			state.record_source(inst, "trial")
+			_gifts.append(inst)
+
+
+## 仓库、包架、待置入的棋盘、这一局手上有没有这种东西
+func _owns_def(state: RunState, id: StringName) -> bool:
+	if meta != null:
+		if meta.rack != null and meta.rack.count_of(id) > 0:
+			return true
+		if meta.warehouse.items().any(func(i): return (i as ItemInstance).def.id == id):
+			return true
+		if meta.board != null and meta.board.items().any(func(i): return (i as ItemInstance).def.id == id):
+			return true
+	return state._owned_now().any(func(i): return (i as ItemInstance).def.id == id)
 
 
 ## 地图屏开的时候取走开局给的东西（只给一次）

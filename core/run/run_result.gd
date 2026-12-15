@@ -64,6 +64,12 @@ var safe_items: Array[ItemInstance] = []
 var safe_size: Vector2i = Vector2i(3, 3)
 var safe_value: int = 0
 var safe_layout: Array[Dictionary] = []
+## P06-2：战败时生效的牺牲匣里送回的实物（「牺牲」去向）
+var sacrifice_items: Array[ItemInstance] = []
+## P06-2：战败或丢在地上、包体回包架的旅人的旧背包（「归架」去向）
+var homed_items: Array[ItemInstance] = []
+## P06-2：战败时消耗掉的那只牺牲匣的定义 id（没有 &""）；空匣也消耗
+var box_used: StringName = &""
 ## 104 信力节奏的量尺：这一局每次加点的记录（[member FaithPower.history]）；结算屏一行、开发模式导 CSV
 var faith_history: Array = []
 ## 结算屏那一行（「信力节奏：日神 第 3 步到 1 阶……」）；没攒过信力为空
@@ -156,17 +162,35 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 	if stored != null:
 		for contents in stored.nodes.values():
 			actual.append_array(contents)
+	var box := P06Protection.active_box(state.board)     # P06-2：生效的牺牲匣（几只只认编号最小的）
+	var boxed := {}
+	for uid in P06Protection.boxed(state.board):
+		boxed[uid] = true
 	for inst: ItemInstance in actual:
 		if inst.is_pinned() or inst.def.is_commission() or state._merchant_owns(inst.uid):
 			continue
 		var target := "lost"
-		if safe != null and safe.is_sealed(inst.uid) and safe.inventory.has_item(inst.uid):
+		if inst.def.bag_homing and not (extracted and state.board.has_item(inst.uid)):
+			target = "homed"     # P06-2：旧背包丢在地上或战败，包体回包架
+		elif safe != null and safe.is_sealed(inst.uid) and safe.inventory.has_item(inst.uid):
 			target = "entrusted"
 		elif extracted and state.board.has_item(inst.uid):
 			target = "carried"
+		elif boxed.has(inst.uid) and MetaState.keeps(inst.def):
+			target = "sacrificed"     # P06-2：战败时完整在生效的匣里
+		elif box != null and inst == box:
+			target = "box_used"     # P06-2：匣子消耗（空匣也一样）
 		var record: Dictionary = state.item_sources.get(str(inst.uid), {"source": "found"}).duplicate(true)
 		record["target"] = target
 		r.destinations[inst.uid] = record
+	for inst: ItemInstance in actual:
+		match String(r.destinations.get(inst.uid, {}).get("target", "")):
+			"sacrificed":
+				r.sacrifice_items.append(inst)
+			"homed":
+				r.homed_items.append(inst)
+			"box_used":
+				r.box_used = inst.def.id
 	if r.outcome == &"extracted":
 		r.balance = state.wallet.balance if state.wallet != null else 0
 		for inst in state.board.items():
@@ -247,6 +271,8 @@ func to_dict() -> Dictionary:
 	}
 	if run_level > 1:
 		d["level"] = run_level     # 372
+	if not sacrifice_items.is_empty() or box_used != &"":
+		d["sacrificed"] = sacrifice_items.size()     # P06-2：没有不写键
 	if bounty > 0:
 		d["bounty"] = bounty
 	if shop_refreshes > 0:
