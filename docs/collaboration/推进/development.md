@@ -1211,3 +1211,7 @@ bash tools/warnings.sh           # 共 0 条
 - 实机：只有云端软件渲染。
 - 负重档（A11 用的测试流程开局没有负重上限）。
 - 两项历史问题（劈心动画、战斗飘字 339 偶发重叠）按 C 不在本 PR 修，等作者决定。
+
+## 2026-12-15 · P06-1 共用托付（claude-1）
+
+- 候选交出：`collab/p06-1-entrust`，代码 `93cf22a93` + `78a9468ad`，PR [#1394](https://github.com/oZlUche/packsoudc/pull/1394)，简报 [2026-12-15-claude-1-P06-1-entrust.md](2026-12-15-claude-1-P06-1-entrust.md)。
