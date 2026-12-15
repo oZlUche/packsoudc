@@ -161,6 +161,17 @@ var placed_ids: Dictionary = {}
 ## 305：这一局学到的（合成成功的配方、进过背包或自己造出的道具）；局终由 [method MetaState.absorb] 并进局外。跟着存档
 var lore: Lore = Lore.new()
 var hunters_saved: Dictionary = {}
+## QA-Entrust-Session：这一局本次载入的内存标识。开局和读档都会新建 RunState，各拿一个新的；不存档。
+## 远程托付的确认钥匙带着它：换档、切回、重读之后旧确认一律不认
+static var _session_seq := 0
+var session_tag: String = RunState._next_session_tag()
+
+
+static func _next_session_tag() -> String:
+	_session_seq += 1
+	return "%x-%x" % [Time.get_ticks_usec(), _session_seq]
+
+
 ## 侵蚀场的存档状态，读档时先放这儿等机制装（075）
 var erosion_saved: Dictionary = {}
 

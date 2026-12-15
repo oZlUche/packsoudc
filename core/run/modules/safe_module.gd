@@ -200,7 +200,7 @@ func remote_why() -> String:
 ## 返回 {why, uid, def, count, from（"board" / "ground"）, from_origin, from_rot, origin, rot, cells, left, key}；why 非空 = 不能送
 func remote_plan(uid: int) -> Dictionary:
 	var out := {"why": "", "uid": uid, "def": "", "count": 0, "from": "", "from_origin": Vector2i.ZERO, "from_rot": 0,
-		"origin": Vector2i.ZERO, "rot": 0, "cells": [] as Array[Vector2i], "left": remote_left(), "key": ""}
+		"origin": Vector2i.ZERO, "rot": 0, "cells": [] as Array[Vector2i], "left": remote_left(), "sid": "", "state": "", "key": ""}
 	var why := remote_why()
 	if why != "":
 		out["why"] = why
@@ -236,14 +236,18 @@ func remote_plan(uid: int) -> Dictionary:
 	for c in inst.def.shape.cells_rotated(int(fit["rotation"])):
 		cells.append((c as Vector2i) + (fit["origin"] as Vector2i))
 	out["cells"] = cells
+	out["sid"] = _run.session_tag
+	out["state"] = JSON.stringify(inst.state, "", true).sha256_text()
 	out["key"] = _plan_key(out)
 	return out
 
 
-## 确认用的钥匙：编号、定义、数量、来源位置、落点、已用次数 —— 任何一样变了就不认
+## 确认用的钥匙：编号、定义、数量、来源位置、落点、已用次数，加上这一局本次载入的标识（[member RunState.session_tag]）
+## 和实物完整状态的摘要 —— 任何一样变了就不认（QA-Entrust-Session：换档 / 切回 / 重读后的旧确认都对不上）
 static func _plan_key(p: Dictionary) -> String:
-	return "%d|%s|%d|%s|%s|%d|%s|%d|%d" % [int(p["uid"]), String(p["def"]), int(p["count"]), String(p["from"]),
-		str(p["from_origin"]), int(p["from_rot"]), str(p["origin"]), int(p["rot"]), int(p["left"])]
+	return "%d|%s|%d|%s|%s|%d|%s|%d|%d|%s|%s" % [int(p["uid"]), String(p["def"]), int(p["count"]), String(p["from"]),
+		str(p["from_origin"]), int(p["from_rot"]), str(p["origin"]), int(p["rot"]), int(p["left"]),
+		String(p.get("sid", "")), String(p.get("state", ""))]
 
 
 ## 确认远程托付：重新核对一遍（[param key] 是预览给的 `key`），然后从原处拿出、清临时层、放进格子、封存、记一次 —— 一起做完。
