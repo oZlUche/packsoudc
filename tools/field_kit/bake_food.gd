@@ -15,6 +15,13 @@ const SHEETS := {
 	"camp": ["ration","dried_fruit","candied_fruit","salted_meat","vegetable_soup","ale","mead","strong_spirits"],
 	"larder": ["field_rations","fruit_wine","smoked_fish","meat_stew","sealed_wine_jar"],
 }
+# Select replacements by ID without changing the order used by the preview.
+const ORTHO := {
+	"elevations": ["salve","strong_salve","sealed_wine_jar","mead","styptic_dressing","candied_fruit"],
+	"plan_finish": ["roast_meat_0","roast_meat_1","roast_meat_4","ration","bandage","bandage_roll"],
+	"plan_meat": ["","","roast_meat_2","roast_meat_3"],
+	"plan_kit": ["","","bitter_root","dried_fruit","salted_meat"],
+}
 const SCALE := {"bandage":0.71,"bandage_roll":0.77,"salve":0.75,"poison_vial":0.74,"bitter_root":0.75,
 	"roast_meat_0":0.72,"roast_meat_1":0.77,"roast_meat_2":0.79,
 	"roast_meat_4":0.86,"dried_fruit":0.71,"ration":0.74,"salted_meat":0.78,"sealed_wine_jar":0.90}
@@ -36,7 +43,23 @@ static func cut(sheet: Image, key: String, i: int) -> Image:
 	raw.fix_alpha_edges()
 	return raw
 
+static func current_cut(sheet: Image, key: String, i: int, cache: Dictionary) -> Image:
+	var id: String = SHEETS[key][i]
+	for name in ORTHO:
+		var tile: int = ORTHO[name].find(id)
+		if tile < 0:
+			continue
+		if not cache.has(name):
+			var src := Image.load_from_file("res://tools/field_kit/masters/"+name+".png")
+			if src == null or src.get_size() != Vector2i(1536,1024):
+				return null
+			src.convert(Image.FORMAT_RGBA8)
+			cache[name] = src
+		return cut(cache[name],name,tile)
+	return cut(sheet,key,i)
+
 func _init() -> void:
+	var cache := {}
 	var brush := Image.load_from_file("res://tools/field_kit/masters/brush.png")
 	if brush == null or brush.get_width() < 512 or brush.get_height() < 512:
 		quit(1)
@@ -54,7 +77,7 @@ func _init() -> void:
 			if id.is_empty() or ("--roasts-only" in OS.get_cmdline_user_args() and key != "cuts"):
 				continue
 			var def := load("res://data/items/"+id+".tres") as ItemDef
-			var raw := cut(sheet,key,i)
+			var raw := current_cut(sheet,key,i,cache)
 			if raw == null or def == null or def.id != StringName(id):
 				quit(1)
 				return

@@ -12,6 +12,8 @@ var grid := GridInventory.new(GRID,1,true)
 var cloth: Texture2D
 var plain := {}
 var compare := false
+var baseline := ""
+var small := false
 var failed := false
 
 func _ready() -> void:
@@ -45,13 +47,19 @@ func _ready() -> void:
 		if grid.cell_uid(p) == GridInventory.EMPTY_UID:
 			failed = true
 	var args := OS.get_cmdline_user_args()
+	if "--before" in args:
+		baseline = args[args.find("--before")+1]
+		_set_compare(true)
 	if "--proof" in args:
 		for mode in [false,true]:
-			_set_compare(mode)
+			small = mode
+			_set_compare(not baseline.is_empty() or mode)
 			await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			var img := get_viewport().get_texture().get_image()
 			var file := "brush-pair.png" if compare else "apothecary.png"
+			if not baseline.is_empty():
+				file = "angles-small.png" if small else "angles-large.png"
 			if img.save_png(args[-1].path_join(file)) != OK:
 				failed = true
 		print("APOTHECARY_OK=",not failed," items=",grid.items().size()-1)
@@ -59,20 +67,33 @@ func _ready() -> void:
 
 func _set_compare(on: bool) -> void:
 	compare = on
-	if compare and plain.is_empty():
+	if compare and not baseline.is_empty():
+		var dir := baseline if small else baseline.path_join("@2x")
+		for id in IDS:
+			var img := Image.load_from_file(dir.path_join(id+".png"))
+			if img == null:
+				failed = true
+				continue
+			plain[id] = ImageTexture.create_from_image(img)
+	elif compare and plain.is_empty():
+		var cache := {}
 		for key in Bake.SHEETS:
 			var sheet := Image.load_from_file("res://tools/field_kit/masters/"+key+".png")
 			sheet.convert(Image.FORMAT_RGBA8)
 			for i in Bake.SHEETS[key].size():
 				var id: String = Bake.SHEETS[key][i]
 				var dims := db.get_def(id).shape.size_rotated(0)*160
-				var raw := Bake.cut(sheet,key,i)
+				var raw := Bake.current_cut(sheet,key,i,cache)
 				plain[id] = ImageTexture.create_from_image(Bake._fit(raw,dims,160,Bake.SCALE.get(id,0.83)))
 	queue_redraw()
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
-		_set_compare(not compare)
+		if baseline.is_empty():
+			_set_compare(not compare)
+		else:
+			small = not small
+			_set_compare(true)
 
 func _label(words: String, center: Vector2, fs: int) -> void:
 	draw_string(FONT,center-Vector2(400,0),words,HORIZONTAL_ALIGNMENT_CENTER,800,fs,Color("eed0a3"))
@@ -95,7 +116,16 @@ func _bag(center: Vector2, px: int, title: String, original := false) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),Color("211d1a"))
-	if compare:
+	if not baseline.is_empty():
+		for side in 2:
+			var x := 410+780*side
+			var title := "修改前" if side == 0 else "修改后"
+			if small:
+				_bag(Vector2(x,285),60,title+"    ·    60 像素",side == 0)
+				_bag(Vector2(x,755),48,title+"    ·    48 像素",side == 0)
+			else:
+				_bag(Vector2(x,515),80,title+"    ·    80 像素",side == 0)
+	elif compare:
 		_label("同尺寸笔触对照",Vector2(800,166),38)
 		_bag(Vector2(410,515),80,"原始色块",true)
 		_bag(Vector2(1190,515),80,"干刷笔触   ·   12%")
