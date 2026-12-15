@@ -150,6 +150,10 @@ static func plan(meta: MetaState, uid: int, db: ItemDatabase = null, r: Dictiona
 	var src := src_of(inst)
 	out["def"] = String(inst.def.id)
 	out["src"] = src
+	# QA-Fill-Source：来源不认识（改坏、旧夹具）时主属性为空，补上的值会是 0 —— 预览、提交都拦下
+	if ItemAffixes.stat_for(inst.def, src, r) == &"" or (ItemAffixes.has_sources(r) and ItemAffixes.source_row(src, r).is_empty()):
+		out["why"] = UiText.t("fill.src_bad")
+		return out
 	out["have"] = (data.get("rolls", []) as Array).size()
 	out["cap"] = ItemAffixes.process_cap(inst.def, r)
 	var f := fee(inst.def.rarity, r)
@@ -193,6 +197,12 @@ static func quote_key(p: Dictionary, data: Dictionary) -> String:
 static func quote_op(quote: String) -> int:
 	var parts := quote.split("|")
 	return int(parts[1]) if parts.size() > 2 and parts[0] == KIND and parts[1].is_valid_int() else -1
+
+
+## 指纹里的补槽次数（第 3 段；不是补槽指纹 = -1）
+static func quote_n(quote: String) -> int:
+	var parts := quote.split("|")
+	return int(parts[2]) if parts.size() > 3 and parts[0] == KIND and parts[2].is_valid_int() else -1
 #endregion
 
 
@@ -204,8 +214,10 @@ static func submit(meta: MetaState, uid: int, quote: String, db: ItemDatabase = 
 	if String(p["why"]) != "":
 		return {"why": String(p["why"])}
 	if quote != String(p["key"]):
+		# QA-Fill-Stale：只有那次补槽真做过（补槽次数也走过了）才说「做过了」；操作号被刷新占了 = 情况变了
 		var op := quote_op(quote)
-		return {"why": UiText.t("fill.stale" if op > 0 and op <= meta.process_ops else "refresh.quote_changed")}
+		var qn := quote_n(quote)
+		return {"why": UiText.t("fill.stale" if op > 0 and op <= meta.process_ops and qn > 0 and qn <= meta.fill_ops else "refresh.quote_changed")}
 	var n := int(p["n"])
 	var new_id := AffixRefresh.draw(p["cands"], seed_of(n), r)
 	if new_id == &"":
