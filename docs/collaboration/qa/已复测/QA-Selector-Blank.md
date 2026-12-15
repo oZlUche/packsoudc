@@ -1,5 +1,7 @@
 # QA-Selector-Blank · P06-3A 定义 ID 校验
 
+**已定向复测通过** · [修复 #1402](https://github.com/oZlUche/packsoudc/pull/1402#issuecomment-7733907744) f263125d3，[独立复测及原组合对照](../../../reports/testing/2026-12-15-qa-overflow.md)。未合入开发分支，以下为历史记录。
+
 沿用检验线 [#1393 原单和复现输入](https://github.com/oZlUche/packsoudc/pull/1393#issuecomment-7732454039)，代码 `c4d7c74c5`。本页只补设计裁决。原单记录纯空格或制表符定义可能入选，未证实正式流程产生此类损失。
 
 **裁决**　行内 `def_id` 和 `eligible_ids` 中的定义 ID 去除两端空白后为空，均按身份缺失处理。无已有行囊时返回 `invalid` 与空实物键，调用者保留原状态。有有效行囊仍优先 `pending`。不修改输入，不把错误名单静默裁成空名单。仅限制异常输入，不影响正常数据接线与 P06-4A。

@@ -5,3 +5,7 @@ P06-1 [#1394 简报](https://github.com/oZlUche/packsoudc/blob/cdf7e8a84/docs/co
 1. Claude 自测 `78a9468ad` 全量 60028 项有 1 项失败，退出 1。[cdf7e8a84](https://github.com/oZlUche/packsoudc/commit/cdf7e8a84) 将 `tests/inventory/test_fusion_reform_c.gd` 的 `run_no_random_source` 总数从 30 改为 31，报告仅复跑该项。固定总数会误报正常新增，也识别不了等量错换。请修复线对照独立的来源约定、配方和特殊物品清单与实际 ID 集合，报告双向差集。保留全定义遍历、生成池排除、图鉴可见、非法引用扫描，不能仅删总数或用同一标签生成两侧预期。覆盖等量错换、漏标和错误入池负例。试验版与正式来源按[设计答复](../../推进/acceptance.md#p06-followup)分别核对。
 2. 请排查 Codex 对照扩容档、旧锁定档接远程、跨章余次、仓满待领重启只领取一次。既有用例能覆盖的引用实际版本和结果即可。跨档旧确认及试验包变现沿用 [Session](QA-Entrust-Session.md) 与 [Gift](QA-Entrust-Gift.md)，不重开。
 3. 并入最终候选时记录 Godot 4.7.1 全量实际 SHA、命中、退出码和剩余缺口。单项重跑不能替代全量结论。
+
+## 2026-12-15 · 检验线补验
+
+[78a9468ad 实档记录](../../../reports/testing/2026-12-15-qa-overflow.md)已覆盖 3×3、4×4 旧整箱锁定转远程、双重读及仓满战败跨进程收取。成功撤离双满丢失转 [Overflow](QA-Entrust-Overflow.md)。同一远征跨章仍未确认，来源集合和最终候选全量继续待补。

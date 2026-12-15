@@ -1,0 +1,10 @@
+stop.log:QA remote ["fail", 3, &"shortsword", "", true]
+stop.log:QA full [80, false, true]
+stop.log:QA result ["fail", false, { "source": "departure", "def": "shortsword", "target": "entrusted" }, 1, [[[81], []], 0, 80]]
+0.log:QA disk ["fail", 0, [[[81], []], 0, 80]]
+0.log:QA sell { "count": 80, "funds": 160, "locked": 0, "favorite": 0 }
+0.log:QA store { "moved": 1, "left": 0, "stuck": "", "stuck_names": [] }
+1.log:QA disk ["fail", 1, [[[], [81]], 160, 1]]
+1.log:QA store { "moved": 0, "left": 0, "stuck": "", "stuck_names": [] }
+2.log:QA disk ["fail", 2, [[[], [81]], 160, 1]]
+2.log:QA store { "moved": 0, "left": 0, "stuck": "", "stuck_names": [] }

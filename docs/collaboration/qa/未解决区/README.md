@@ -6,12 +6,14 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 
 | 顺序 | 编号 | 影响 | 状态 |
 |---|---|---|---|
-| 1 | [QA-Entrust-Gift](QA-Entrust-Gift.md) | 试验背囊可重复兑现，暂停配发物入账与变现 | 待修复 |
-| 2 | [QA-Entrust-Session](QA-Entrust-Session.md) | 跨档旧确认封存另一档实物并耗次 | 待修复 |
-| 3 | [QA-Transfer-Data](QA-Transfer-Data.md) | 来源异常、目标未知条仍可付费消耗来源 | 复测退回 |
-| 4 | [QA-Selector-Blank](QA-Selector-Blank.md) | 遗失筛选接受纯空白定义，限异常输入 | 待修复 |
+| 1 | [QA-Entrust-Overflow](QA-Entrust-Overflow.md) | 仓库和带回棋盘均满，成功撤离丢失已托付物，普通与远程均影响 | 待修复 |
+| 2 | [QA-Entrust-Gift](QA-Entrust-Gift.md) | 试验背囊可重复兑现，暂停配发物入账与变现 | 待修复 |
+| 3 | [QA-Entrust-Session](QA-Entrust-Session.md) | 跨档旧确认封存另一档实物并耗次 | 待修复 |
+| 4 | [QA-Transfer-Data](QA-Transfer-Data.md) | 来源异常、目标未知条仍可付费消耗来源 | 复测退回 |
 | 5 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 后续修复合流及最终候选回归 | 待补验 |
 | 6 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | P06-1 来源固定件数、扩容旧档与仓满恢复 | 待补验 |
+
+f263125d3 [Selector-Blank](../已复测/QA-Selector-Blank.md) · [托付容量与遗失筛选复测](../../../reports/testing/2026-12-15-qa-overflow.md)
 
 568a1817c [Process-Session](../已复测/QA-Process-Session.md) · [Refresh-Legacy](../已复测/QA-Refresh-Legacy.md) · [Earth-Isolation](../已复测/QA-Earth-Isolation.md) · [第四批复测](../../../reports/testing/2026-12-15-qa-batch4.md) · [Transfer-Session](../已复测/QA-Transfer-Session.md) · [Transfer-Owner](../已复测/QA-Transfer-Owner.md) · [Transfer-Confirm](../已复测/QA-Transfer-Confirm.md) · [Earth-Window](../已复测/QA-Earth-Window.md) · [Refresh-Font](../已复测/QA-Refresh-Font.md)。
 
