@@ -23,7 +23,7 @@
 [主线定向报告与证据](../../reports/testing/2026-12-15-earth-selector.md)。本次决定只限开发交接，不放行整个阶段，不合并开发 PR。
 
 - [P07-0 #1397](https://github.com/oZlUche/packsoudc/pull/1397) `fed319a98` 的摆法、效果比较、撤销与牌池基线支持核心交接。一线继续 [P06-1](发布/P06-1.md)。[QA-Earth-Window](https://github.com/oZlUche/packsoudc/pull/1395#issuecomment-7732342917) 影响候选的界面测试退出码，修复分支已复测，尚未集成。[QA-Earth-Isolation](../qa/已复测/QA-Earth-Isolation.md) 限 E3 真实抽牌对照。
-- [P06-3A #1393](https://github.com/oZlUche/packsoudc/pull/1393) `c4d7c74c5` 的正常筛选支持一线按该代码提交接入。采纳 [QA-Selector-Blank](../qa/未解决区/QA-Selector-Blank.md) 的身份缺失判定，异常输入暂不放行。二线按原卡交出简报和自测后直接接 [P06-4A](发布/P06-4A.md)，无需等修复或一线合流。实际战败与持久化留到 P06-3。
+- [P06-3A #1393](https://github.com/oZlUche/packsoudc/pull/1393) `c4d7c74c5` 的正常筛选支持一线按该代码提交接入。采纳 [QA-Selector-Blank](../qa/已复测/QA-Selector-Blank.md) 的身份缺失判定，异常输入暂不放行。二线按原卡交出简报和自测后直接接 [P06-4A](发布/P06-4A.md)，无需等修复或一线合流。实际战败与持久化留到 P06-3。
 
 <a id="p06-parallel"></a>
 ## 2026-12-15 · 用户确认 P06-1 提前开工，P05 并行收尾

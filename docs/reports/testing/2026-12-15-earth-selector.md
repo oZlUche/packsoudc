@@ -31,6 +31,6 @@
 
 [任务卡](../../collaboration/推进/发布/P06-3A.md)限定只读筛选。实测同值 a、b 按稳定键取 a，逆序和轮换不变，提升 b 的基础价值后改选 b。已保护、消耗品、名单外条目不能挤掉合格装备。旧行囊优先，重复键拒绝，空名单无候选，原始输入不变。
 
-[QA-Selector-Blank 原始证据](https://github.com/oZlUche/packsoudc/pull/1393#issuecomment-7732454039)来自排查 Codex。主线审查差异确认实物键与定义 ID 的空白检查不同，未重复跑其排列和异常探针。[同编号裁决](../../collaboration/qa/未解决区/QA-Selector-Blank.md)仅限制异常输入。未验证真实战败、存读、原件交接或追索。二线可在交出自测和简报后接落点选择。
+[QA-Selector-Blank 原始证据](https://github.com/oZlUche/packsoudc/pull/1393#issuecomment-7732454039)来自排查 Codex。主线审查差异确认实物键与定义 ID 的空白检查不同，未重复跑其排列和异常探针。[同编号裁决](../../collaboration/qa/已复测/QA-Selector-Blank.md)仅限制异常输入。未验证真实战败、存读、原件交接或追索。二线可在交出自测和简报后接落点选择。
 
 本轮仅做中间节点核心验收。未跑整套回归和全项目静态警告，未合入修复。真人体验与实际设备待统一验证。
