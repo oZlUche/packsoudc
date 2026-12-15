@@ -2,16 +2,17 @@
 
 [协作约定与缺陷模板](../README.md) · [开发记录](../../推进/development.md) · [阶段验收](../../推进/acceptance.md)
 
-Claude 每修完一项就回到本页，从上往下取第一条「待修复」或「复测退回」。先查看开发记录、关联分支和在途 PR，跳过已认领、已交接待复测的项。无需等待上一项复测。阻塞范围以各单为准，服务层风险单独标注。
+Claude 修复线程从上往下领取待修复、复测退回和待补验项。与排查 Codex 核对关联分支和在途 PR，跳过已认领或已交接待复测的工作。主开发线程按[任务页](../../推进/tasks.md)继续新机制，不在本页领单。
 
 | 顺序 | 编号 | 影响 | 状态 |
 |---|---|---|---|
 | 1 | [QA-Refresh-Pending](QA-Refresh-Pending.md) | 同快照异 UID 可转移保护并写错装备，暂缓异常恢复与换新 | 复测退回 |
 | 2 | [QA-Refresh-Warn](QA-Refresh-Warn.md) | 英文大字号自动滚动未生效，暂缓首次付费告知 | 复测退回 |
+| 3 | [QA-Process-Coverage](QA-Process-Coverage.md) | 刷新跨局对照已测，补槽合流待验，不阻塞开发 | 待补验 |
 
 [完整报价重交](../已复测/QA-Refresh-Quote.md)在 4e677a130 [复测通过](../../../reports/testing/2026-12-15-qa-refresh-retest.md)。
 
-[制作撤回顺序](../已复测/QA-Craft-Order.md)在修复分支 92d7785e1 [复测通过](../../../reports/testing/2026-12-15-qa-order-retest.md)，待开发线接入。
+[制作撤回顺序](../已复测/QA-Craft-Order.md)在修复分支 92d7785e1 [复测通过](../../../reports/testing/2026-12-15-qa-order-retest.md)，已随 3b7d290cd 进入刷新线。
 
 [金档旧关档负例](../已复测/QA-Gold-Off.md)已在 cdba50f43 复测通过。[定向与读档报告](../../../reports/testing/2026-12-15-qa-gold-off.md)。
 
