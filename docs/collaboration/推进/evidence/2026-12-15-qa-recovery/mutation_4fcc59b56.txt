@@ -1,0 +1,21 @@
+SCRIPT ERROR: Invalid access to property or key 'remaining' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'storage' on a base object of type 'Nil'.
+失败  18 / 26 项断言未通过，另有 1 项未覆盖
+  ✗ [QA-Recovery-Identity：取进背包、读档、卖掉（不在手上）、撤离 → 取回、记录终止；之后几趟不再放、不再兑现] 读档后还记着这一趟取回过
+  ✗ [QA-Recovery-Identity：取进背包、读档、卖掉（不在手上）、撤离 → 取回、记录终止；之后几趟不再放、不再兑现] 撤离：取回、记录终止（不是 left）
+  ✗ [QA-Recovery-Identity：取进背包、读档、卖掉（不在手上）、撤离 → 取回、记录终止；之后几趟不再放、不再兑现] 第 3 趟：不再放行囊
+  ✗ [QA-Recovery-Identity：取进背包、读档、卖掉（不在手上）、撤离 → 取回、记录终止；之后几趟不再放、不再兑现] 第 3 趟：记录还是 recovered
+  ✗ [QA-Recovery-Identity：取进背包、读档、卖掉（不在手上）、撤离 → 取回、记录终止；之后几趟不再放、不再兑现] 第 4 趟：不再放行囊
+  ✗ [QA-Recovery-Identity：取进背包、读档、卖掉（不在手上）、撤离 → 取回、记录终止；之后几趟不再放、不再兑现] 第 4 趟：记录还是 recovered
+  ✗ [QA-Recovery-Identity：取进背包后又放回地上、战败 → 取回（旧键终止），那件按普通损失；有新的一份也只能是新键] 战败：算取回，旧键终止
+  ✗ [QA-Recovery-Identity：取进背包后又放回地上、战败 → 取回（旧键终止），那件按普通损失；有新的一份也只能是新键] 旧键不复活
+  ✗ [QA-Recovery-Identity：取进背包后又放回地上、战败 → 取回（旧键终止），那件按普通损失；有新的一份也只能是新键] 那件按普通损失（或成了新键的一份），不是 pack_left
+  ✗ [QA-Recovery-Legacy：旧记录读档后同章出发放上、只扣一次，重读不再扣] 读档：迁成 waiting、3 次
+  ✗ [QA-Recovery-Legacy：旧记录读档后同章出发放上、只扣一次，重读不再扣] 同章出发：放上、扣一次
+  ✗ [QA-Recovery-Legacy：旧记录读档后同章出发放上、只扣一次，重读不再扣] 重读不再扣
+  ✗ [QA-Loss-Conflict：地上一件和棋盘上一件同编号 → 战败结算暂缓（局外不记账、局内档留着）；消除后只结一次] 结算暂缓
+  ✗ [QA-Loss-Conflict：地上一件和棋盘上一件同编号 → 战败结算暂缓（局外不记账、局内档留着）；消除后只结一次] 报出撞号的编号
+  ✗ [QA-Loss-Conflict：地上一件和棋盘上一件同编号 → 战败结算暂缓（局外不记账、局内档留着）；消除后只结一次] 局外不记账、不加局数、不动行囊
+  ✗ [QA-Loss-Conflict：地上一件和棋盘上一件同编号 → 战败结算暂缓（局外不记账、局内档留着）；消除后只结一次] 局内档留着
+  ✗ [QA-Loss-Conflict：地上一件和棋盘上一件同编号 → 战败结算暂缓（局外不记账、局内档留着）；消除后只结一次] 读档
+  ✗ [QA-Loss-Conflict：地上一件和棋盘上一件同编号 → 战败结算暂缓（局外不记账、局内档留着）；消除后只结一次] 读档后还撞号：还暂缓

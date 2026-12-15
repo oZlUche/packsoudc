@@ -182,7 +182,8 @@ static func run_again(t: TestCase) -> void:
 	var kept := old.duplicate(true)     # P06-4 起：同章这一趟放上了行囊、没取 → 扣了一次、回到等追索；别的一字不改
 	kept["remaining"] = int(old["remaining"]) - 1
 	kept["charged_runs"] = [run.run_id]
-	t.eq(f.meta.lost_pack, kept, "旧记录保留（只记了这一趟的追索机会）")
+	kept[P06Recovery.LEFT_RUNS] = [run.run_id]     # QA-Recovery-Identity：这一趟确实没取回的凭据
+	t.eq(f.meta.lost_pack, kept, "旧记录保留（只记了这一趟的追索机会和没取回的凭据）")
 	t.eq(_target(f, second_uid), "lost", "这次的照常损失（不当行囊）")
 	t.eq(_row(f.result), UiText.t("ledger.lost_pack_pending"), "账单说明这次没留")
 	Support.cleanup(PREFIX)

@@ -120,6 +120,10 @@ func _build() -> void:
 	_ledger = null
 	_continue = null
 	_backdrop()
+	if _r != null and _r.held:
+		_slab_screen(SLAB_EDGE, 1.0)
+		_build_held()
+		return
 	if _r != null and not (_has_store_step() and _step == 2):
 		_slab_screen(SLAB_EDGE, 1.0)     # 157 补充三：内容在一整块石板上；作者 2026-12-03：板铺满整屏，四周不露底色
 		_build_summary()
@@ -221,6 +225,48 @@ static func _fit_plank(box: Control, title: Label, n: NinePatchRect, rect: Array
 	if n != null:
 		n.size = Vector2(img.x, n.texture.get_size().y)
 	title.size = plank
+
+
+## QA-Loss-Ledger：结算暂缓 —— 撤离、战败都只说暂缓和没入账（局内档写成了才说可读档重试），
+## 不摆账单、保险箱、见识、奖励、领物；只有一颗「回主菜单」（回去之后「继续」会再结算一次，暂缓期间不许开新局）
+func _build_held() -> void:
+	var page := Control.new()
+	page.name = "HeldPage"
+	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(page)
+	UiTheme.set_tone(page, UiTheme.TONE_LIGHT)
+	var plate := UiTheme.picture(UiTheme.art_cached(TITLE_PLATE_ART), TextureRect.STRETCH_SCALE)
+	plate.name = "TitlePlate"
+	page.add_child(_place(plate, TITLE_PLATE_AT + TITLE_PLATE_ORIGIN, TITLE_PLATE_SIZE - TITLE_PLATE_ORIGIN * 2.0))
+	var title := UiTheme.make_title_label(UiText.t("result.extracted") if _r.is_extracted() else UiText.t("result.defeat"), TITLE_SIZE)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.set_meta(&"exempt_bare_text", "TitlePlate")
+	page.add_child(_place(title, TITLE_PLATE_AT, TITLE_PLATE_SIZE))
+	var note := UiTheme.panel(PanelContainer.new(), -1, UiTheme.PANEL_PARCHMENT) as PanelContainer
+	note.name = "HeldNote"
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override(&"separation", 16)
+	note.add_child(col)
+	var lines := [UiText.t("result.held")]
+	if _r.held_saved:
+		lines.append(UiText.t("result.held_retry"))
+	for text in lines:
+		var l := _label(String(text), 26, LedgerView.INK_LABEL)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(l)
+	page.add_child(_place(note, LEDGER_AT, Vector2(LedgerView.LEDGER_SIZE.x, 0.0)))
+	_continue = UiTheme.make_art_text_button(UiText.t("result.held_menu"), func(): flow.to_main_menu(), CONTINUE_ART, CONTINUE_SIZE,
+		CONTINUE_LABEL_AT_EN if UiText.lang == "en" else CONTINUE_LABEL_AT, 28 if UiText.lang == "en" else 34, CONTINUE_BLEED)
+	_continue.name = "HeldMenu"
+	page.add_child(_place(_continue, CONTINUE_AT, CONTINUE_SIZE))
+
+
+## 这一页是暂缓页
+func is_held() -> bool:
+	return _r != null and _r.held
 
 
 ## 177 第 1 步（撤离）/ 唯一一步（战败）：标题牌，下面账单（224），账单下居中「继续」（全显之前不可点）。

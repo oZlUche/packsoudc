@@ -116,6 +116,8 @@ static func on_arrive(meta: MetaState, run: RunState, node: MapNode) -> ItemInst
 	var record := meta.lost_pack
 	if String(record.get("key", "")) != String(node.content[TAG]) or String(record.get("status", "")) != ACTIVE or String(record.get("active_run", "")) != run.run_id:
 		return null     # 旧索引：记录已终止或换了一份，不再给
+	if P06LostPack.why_bad(record, run.items) != "":
+		return null     # QA-Recovery-Legacy：原件读不出 / 身份不符，不给、不碰记录
 	var inst := ItemInstance.from_dict(record["item"] as Dictionary, run.items)
 	if inst == null:
 		return null
@@ -168,18 +170,43 @@ static func settle(meta: MetaState, run: RunState, result: RunResult) -> String:
 	if String(record.get("status", "")) != ACTIVE or String(record.get("active_run", "")) != run.run_id:
 		return ""
 	var inst := tagged(run)
-	var kind := "picked" if inst != null and not on_ground(run, inst) else "left"
+	# QA-Recovery-Identity：进过背包就是取回（局内存档记着），卖掉 / 放回地上 / 托付后也不再算「没取回」；
+	# 这一趟已经落了地、结算时哪都找不到（地上直接合成 / 熔铸 / 损毁 / 卖掉）也是取回 —— 只有还躺在地上才算没取
+	var at := placed_node(run)
+	var dropped := at >= 0 and run.map.get_node(at).content.has(OUT)
+	var picked := run.p06_picked.has(String(record.get("key", ""))) or (inst != null and not on_ground(run, inst)) \
+			or (inst == null and dropped)
+	var kind := "picked" if picked else "left"
 	var out := advance(window_state(record), _event(record, run.run_id, kind))
 	if String(out.get("reason", "")) == "invalid":
 		return "invalid"
 	meta.lost_pack = apply_window(record, out["next"])
+	if kind == "left":
+		note_left(meta.lost_pack, run.run_id)
 	if inst != null:
 		inst.state.erase(TAG)
-		if kind == "left" and result.destinations.has(inst.uid):
+		if kind == "left" and result.destinations.has(inst.uid) and on_ground(run, inst):
 			result.destinations[inst.uid]["target"] = LEFT
 			result.lost_items.erase(inst)
 	result.recovery = kind
 	return kind
+
+
+## QA-Recovery-Identity（Codex 2026-12-15 裁定）：完整扣次不足以证明从未拾回。结算时确实没取回的那一趟（上面的判定：
+## 没进过背包、还躺在地上或根本没落地）记一条凭据 [constant LEFT_RUNS]；到期要每一趟扣过的远征都有凭据（[method P06Rebuild.loss_state]）。
+## 旧记录没有凭据，按未确认 —— 原终态与已结收益不动，不恢复、不补发、不追回
+const LEFT_RUNS := "left_runs"
+
+
+static func note_left(record: Dictionary, run_key: String) -> void:
+	var charged: Variant = record.get("charged_runs", [])
+	if run_key == "" or not (charged is Array) or not (charged as Array).has(run_key):
+		return
+	var proof: Variant = record.get(LEFT_RUNS, [])
+	var list: Array = (proof as Array).duplicate() if proof is Array else []
+	if not list.has(run_key):
+		list.append(run_key)
+	record[LEFT_RUNS] = list
 
 
 #region P06-4 出发和地图提示（发布卡「出发和地图提示」1～3）

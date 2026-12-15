@@ -161,6 +161,9 @@ var placed_ids: Dictionary = {}
 ## 305：这一局学到的（合成成功的配方、进过背包或自己造出的道具）；局终由 [method MetaState.absorb] 并进局外。跟着存档
 var lore: Lore = Lore.new()
 var hunters_saved: Dictionary = {}
+## QA-Recovery-Identity：这一趟已经拿进背包的追索原件（行囊键 → true）。和物品位置同一份局内存档；
+## 之后卖掉、放回地上、托付、重读都不会把它变回「没取回」。没有不写键
+var p06_picked: Dictionary = {}
 ## 侵蚀场的存档状态，读档时先放这儿等机制装（075）
 var erosion_saved: Dictionary = {}
 
@@ -1596,6 +1599,8 @@ func _wire_faith_power() -> void:
 func _placed(inst: ItemInstance) -> void:
 	if inst == null or inst.def == null or _merchant_owns(inst.uid):
 		return
+	if inst.state.has(P06Recovery.TAG):
+		p06_picked[String(inst.state[P06Recovery.TAG])] = true     # QA-Recovery-Identity：追索原件进了背包 = 取回，跟着这一局的存档
 	var shop := events.current_shop if events != null else null
 	if shop != null and shop.returning:
 		return
@@ -1792,6 +1797,8 @@ func to_dict() -> Dictionary:
 		out["build_sample"] = build_sample_version
 	if loot_commits > 0:
 		out["loot_commits"] = loot_commits
+	if not p06_picked.is_empty():
+		out["p06_picked"] = p06_picked.keys()
 	return out
 
 
@@ -2012,6 +2019,10 @@ static func from_dict(
 	s.build_sample = s.build_sample_version > 0
 	s.events.resume_search_rng = s.build_sample
 	s.loot_commits = int(d.get("loot_commits", 0))
+	if d.get("p06_picked", []) is Array:
+		for k in d.get("p06_picked", []):
+			if String(k).strip_edges() != "":
+				s.p06_picked[String(k)] = true
 	for inst in s._owned_now():
 		var why := TempLayers.sanitize(inst as ItemInstance)
 		if not why.is_empty():

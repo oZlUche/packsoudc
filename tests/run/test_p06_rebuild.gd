@@ -91,7 +91,8 @@ static func run_states(t: TestCase) -> void:
 	dead["status"] = P06Recovery.EXPIRED
 	dead["remaining"] = 0
 	dead["active_run"] = ""
-	dead["charged_runs"] = ["r1", "r2", "r3"]     # 三次机会各扣一趟、末趟没取
+	dead["charged_runs"] = ["run-r1", "run-r2", "run-r3"]     # 三次机会各扣一趟、末趟没取（远征编号形如 run-…，QA-Rebuild-Trail）
+	dead[P06Recovery.LEFT_RUNS] = (dead["charged_runs"] as Array).duplicate()     # QA-Recovery-Identity：三趟都有没取回的凭据
 	f.meta.lost_pack = dead
 	var gone := _snap(f, c)
 	t.eq([gone["loss_state"], gone["occupancy"], gone["scan_complete"]], ["expired", [], true], "到期：expired、没有占用、扫描完整")
@@ -130,6 +131,7 @@ static func _expired(def: ItemDef, run_id: String) -> Dictionary:
 	rec["remaining"] = 0
 	rec["active_run"] = ""
 	rec["charged_runs"] = [run_id + "-a", run_id + "-b", run_id + "-c"]
+	rec[P06Recovery.LEFT_RUNS] = (rec["charged_runs"] as Array).duplicate()     # QA-Recovery-Identity：每一趟都有「确实没取回」的凭据
 	return rec
 
 
