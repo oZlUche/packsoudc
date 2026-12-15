@@ -1219,3 +1219,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P06-2A 三只包的取得与出发预告（claude-1）
 
 - 候选交出：`collab/p06-2a-bag-access-r1`，代码 `b6ab4af23` + `876508d0f`，PR [#1442](https://github.com/oZlUche/packsoudc/pull/1442)，简报 [2026-12-15-claude-1-P06-2A-bag-access.md](2026-12-15-claude-1-P06-2A-bag-access.md)。
+
+## 2026-12-15 · QA-Bag-Access 两只新包不进正数保底位（修复线）
+
+- 修复交出：`fix/QA-Bag-Access` → `collab/p06-2a-bag-access-r1`，简报 [2026-12-15-claude-QA-Bag-Access.md](2026-12-15-claude-QA-Bag-Access.md)。
