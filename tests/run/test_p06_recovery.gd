@@ -225,7 +225,7 @@ static func run_left(t: TestCase) -> void:
 
 
 static func run_window(t: TestCase) -> void:
-	t.begin("P06-4 · 次数表（4B 未交前的本地版）：原趟、已扣的趟、错 key、异章不扣；同趟只扣一次；终态不复活")
+	t.begin("P06-4 · 次数表走正式 4B（716557d78）：原趟、已扣的趟、错 key、异章不扣；同趟只扣一次；终态不复活；坏状态判 invalid")
 	var rec := {"key": "run-a#000001", "chapter": "free_mode", "run_id": "run-a", "remaining": 3, "status": "waiting", "active_run": "", "charged_runs": []}
 	var st := P06Recovery.window_state(rec)
 	var ev := func(run_key: String, kind: String, key: String, ch: String) -> Dictionary:
@@ -241,3 +241,110 @@ static func run_window(t: TestCase) -> void:
 	t.eq(String(got["next"]["status"]), "recovered", "同趟取回：recovered")
 	t.eq(String(P06Recovery.advance(got["next"], ev.call("run-d", "placed", "run-a#000001", "free_mode"))["next"]["status"]), "recovered", "终态不复活")
 	t.eq(st, P06Recovery.window_state(rec), "输入不变")
+	var bad := st.duplicate(true)
+	bad["remaining"] = -1
+	t.eq(P06Recovery.advance(bad, ev.call("run-b", "placed", "run-a#000001", "free_mode")),
+		{"reason": P06RecoveryWindow.REASON_INVALID, "next": null, "charged": false}, "坏状态：4B 判 invalid（不再有本地表兜底）")
+	var shut: Dictionary = (got["next"] as Dictionary).duplicate(true)
+	shut["charged_runs"] = []
+	t.eq(String(P06Recovery.advance(shut, ev.call("run-d", "placed", "run-a#000001", "free_mode"))["reason"]), P06RecoveryWindow.REASON_INVALID,
+		"QA-Window-State：终态却没有扣过的趟 → invalid")
+
+
+static func _tier(f: GameFlow, rep: int) -> void:
+	f.meta.commissions.rep[String(P06Recovery.SOCIETY)] = rep
+
+
+static func run_depart_note(t: TestCase) -> void:
+	t.begin("P06-4 · 出发前提示：同章写几次机会、最后一次写明本趟可取离章到期、异章说不扣；没有等追索的一份不写")
+	var c = NodeScreens._content()
+	var l := _lose(c)
+	var f: GameFlow = l["f"]
+	var name_ := Names.of(l["def"] as ItemDef)
+	t.eq(P06Recovery.departure_note(f.meta, c.chapter, c.items), UiText.t("lost_pack.depart") % [name_, 3], "同章、3 次")
+	var other := ChapterDef.new()
+	other.id = &"elsewhere"
+	t.eq(P06Recovery.departure_note(f.meta, other, c.items, [c.chapter]), UiText.t("lost_pack.depart_other") % [name_, Names.of(c.chapter)], "异章：写那一章、不扣")
+	f.meta.lost_pack["remaining"] = 1
+	t.eq(P06Recovery.departure_note(f.meta, c.chapter, c.items), UiText.t("lost_pack.depart_last") % name_, "最后一次：本趟仍可取回，离开本章后到期")
+	UiText.lang = "en"
+	t.check(P06Recovery.departure_note(f.meta, c.chapter, c.items).contains("expires once you leave"), "英文同样")
+	UiText.lang = "zh"
+	var before := f.meta.to_dict()
+	P06Recovery.departure_note(f.meta, c.chapter, c.items)
+	t.eq(f.meta.to_dict(), before, "只读")
+	f.meta.lost_pack["status"] = P06Recovery.EXPIRED
+	t.eq(P06Recovery.departure_note(f.meta, c.chapter, c.items), "", "终态：不写")
+	f.meta.lost_pack = {}
+	t.eq(P06Recovery.departure_note(f.meta, c.chapter, c.items), "", "没有记录：不写")
+	Support.cleanup(PREFIX)
+
+
+static func run_hints(t: TestCase) -> void:
+	t.begin("P06-4 · 地图提示：同一落点基础 / 调查 / 结案三档逐档加信息；只读不耗随机数；末次加离章到期；拿走消标")
+	var c = NodeScreens._content()
+	var l := _lose(c)
+	var f: GameFlow = l["f"]
+	f.meta.lost_pack["remaining"] = 1     # 这一趟就是末次
+	var run := _again(c, f)
+	var at := P06Recovery.placed_node(run)
+	if at < 0:
+		t.check(false, "放上了")
+		Support.cleanup(PREFIX)
+		return
+	var pos := {}
+	for id in run.map.node_ids():
+		pos[id] = Vector2(float(id % 5), floorf(float(id) / 5.0))     # 测试用坐标：每排 5 个
+	var name_ := Names.of(l["def"] as ItemDef)
+	var region := UiText.t("lost_pack.hint_region") % [name_, UiText.t("dir." + P06Recovery.region_of(pos, at))]
+	_tier(f, 0)
+	t.eq(P06Recovery.hint_level(f.meta), P06Recovery.HINT_BASE, "没到场：基础")
+	var base := P06Recovery.map_hint(f.meta, run, c.items, pos, P06Recovery.hint_level(f.meta))
+	t.eq(base, UiText.t("lost_pack.hint_sep").join([region, UiText.t("lost_pack.hint_last")]), "基础：大致区域 + 末次离章到期")
+	_tier(f, 10)
+	t.eq(P06Recovery.hint_level(f.meta), P06Recovery.HINT_INQUIRY, "声望 10：调查")
+	var dir := P06Recovery.direction(Vector2(pos[run.current_node().id]), Vector2(pos[at]))
+	var way := UiText.t("lost_pack.hint_here") if dir == "" else UiText.t("lost_pack.hint_dir") % UiText.t("dir." + dir)
+	t.eq(P06Recovery.map_hint(f.meta, run, c.items, pos, P06Recovery.HINT_INQUIRY), UiText.t("lost_pack.hint_sep").join([region, way, UiText.t("lost_pack.hint_last")]), "调查：加从当前位置看的方向")
+	_tier(f, 25)
+	t.eq(P06Recovery.hint_level(f.meta), P06Recovery.HINT_FINALE, "声望 25：结案")
+	var danger := P06Recovery.nearby_danger(run.map, at)
+	var expect := maxi(0, run.map.get_node(at).danger)
+	for n in run.map.neighbors(at):
+		expect = maxi(expect, run.map.get_node(n).danger)
+	t.eq(danger, expect, "附近危险 = 这个点和相邻点里最高的")
+	t.eq(P06Recovery.map_hint(f.meta, run, c.items, pos, P06Recovery.HINT_FINALE),
+		UiText.t("lost_pack.hint_sep").join([region, way, UiText.t("lost_pack.hint_exact") % expect, UiText.t("lost_pack.hint_last")]), "结案：加精确标记和附近危险")
+	t.eq(P06Recovery.open_node(f.meta, run), at, "结案标记在落点")
+	var meta_before := f.meta.to_dict()
+	var content_before := run.map.get_node(at).content.duplicate(true)
+	var rng_before := run.rng.to_dict()
+	for lv in 3:
+		P06Recovery.map_hint(f.meta, run, c.items, pos, lv)
+	t.eq([f.meta.to_dict(), run.map.get_node(at).content], [meta_before, content_before], "看线索不改记录、不改节点")
+	t.eq(run.rng.to_dict(), rng_before, "不耗随机数（各流序号不变）")
+	var inst := _reach(f)
+	t.check(inst != null and P06Recovery.open_node(f.meta, run) == at, "走到落点、原件在地上：标记还在")
+	if inst != null:
+		t.check(_take(run, inst), "拿进背包")
+		t.eq(P06Recovery.open_node(f.meta, run), -1, "拿走：消标")
+		t.eq(P06Recovery.map_hint(f.meta, run, c.items, pos, P06Recovery.HINT_FINALE), "", "拿走：不再提示")
+	Support.cleanup(PREFIX)
+
+
+static func run_finale_bonus(t: TestCase) -> void:
+	t.begin("P06-4 · 结案额外机会：默认加 0；配置加 1 且结案时，新记录初始 4 次；没结案照旧 3 次")
+	var c = NodeScreens._content()
+	t.eq(int(P06LostPack.load_rules()["finale_bonus"]), 0, "配置默认加 0")
+	var gear := LostPack._gear(c)
+	for case in [{"rep": 25, "bonus": 1, "want": 4}, {"rep": 10, "bonus": 1, "want": 3}, {"rep": 25, "bonus": 0, "want": 3}]:
+		var s := Protect._start(c)
+		var f: GameFlow = s["f"]
+		_tier(f, int(case["rep"]))
+		Entrust._on_ground(s["run"], gear[0])
+		f.lost_pack_rules = {"eligible": [String(gear[0].id)], "chances": 3, "finale_bonus": int(case["bonus"])}
+		s["run"].fail(&"p06_test")
+		f.resume()
+		t.eq([int(f.meta.lost_pack.get("chances", 0)), int(f.meta.lost_pack.get("remaining", 0))], [int(case["want"]), int(case["want"])],
+			"声望 %d、配置加 %d：初始 %d 次" % [int(case["rep"]), int(case["bonus"]), int(case["want"])])
+		Support.cleanup(PREFIX)
