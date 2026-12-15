@@ -180,7 +180,8 @@ var process_pending: Dictionary = {}
 var fill_ops: int = 0
 ## P05-6：其中转移成功几次（[AffixTransfer]；刷新按 process_ops − fill_ops − transfer_ops 取种）。0 不写键，老档缺省 0
 var transfer_ops: int = 0
-## QA-Transfer-Session：这份存档的标识（第一次报价时随机生成，随档保存）。报价带上它，别的存档拿来的报价对不上。空 = 还没生成，不写键
+## QA-Transfer-Session：这次读档的标识（第一次报价时随机生成，只在内存里，不存盘）。报价带上它：
+## 换档、重读同一档（包括 1→2→1）都是新的 MetaState，旧报价对不上。空 = 还没生成
 var save_id: String = ""
 ## 355：灰灯食堂 —— 食材仓库与锅（[Canteen]；没开放时空着，开放后 [method GameFlow.sync_canteen] 按档调大小）
 var canteen: Canteen = Canteen.new()
@@ -1031,7 +1032,7 @@ func extracted_list() -> Array[String]:
 
 
 
-## 这份存档的标识；还没有就生成一个（只在内存里，下次存盘写进去）
+## 这次读档的标识；还没有就生成一个（只在内存里，从不存盘）
 func session_id() -> String:
 	if save_id == "":
 		save_id = Crypto.new().generate_random_bytes(12).hex_encode()
@@ -1107,8 +1108,6 @@ func to_dict() -> Dictionary:
 		out["fill_ops"] = fill_ops     # P05-5：同上
 	if transfer_ops != 0:
 		out["transfer_ops"] = transfer_ops     # P05-6：同上
-	if save_id != "":
-		out["save_id"] = save_id     # QA-Transfer-Session：存档标识
 	if not process_pending.is_empty():
 		out["process_pending"] = process_pending.duplicate(true)     # P05-4：同上
 	if not found_defs.is_empty():
@@ -1289,7 +1288,6 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.craft_ops = maxi(0, int(d.get("craft_ops", 0)))     # P05-3
 	m.process_ops = maxi(0, int(d.get("process_ops", 0)))     # P05-4：老档没有 = 从未加工
 	m.transfer_ops = int(d.get("transfer_ops", 0))     # P05-6：同上，不夹取
-	m.save_id = String(d.get("save_id", "")) if d.get("save_id", "") is String else ""
 	m.fill_ops = int(d.get("fill_ops", 0))     # P05-5：老档没有 = 0；不夹取（坏值留给 [method AffixFill.counts_ok] 拒绝加工）
 	var pend: Variant = d.get("process_pending", {})
 	m.process_pending = AffixRefresh.ints(pend) if pend is Dictionary else {}     # 读回来的整数值是浮点，换回整数

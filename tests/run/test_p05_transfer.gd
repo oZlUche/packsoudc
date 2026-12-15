@@ -80,12 +80,15 @@ static func run_shields(t: TestCase) -> void:
 	t.eq(AffixRefresh.canon(data["rolls"]), AffixRefresh.canon([{"id": "flat", "value": 1}, {"id": "room", "value": 2, "src": "process"}]), "第 1 条不动，第 2 条换成留白 2（加工来源）")
 	t.eq([int(data[AffixRefresh.LOCK_KEY]), String(data["src"]), int(data["slots"])], [1, ItemAffixes.SRC_LOOT, 2], "锁第 2 位，原来源、出生槽数不变")
 	t.eq([f.meta.warehouse.has_item(steel.uid), f.meta.warehouse.has_item(steel2.uid), f.meta.warehouse.item_count()], [false, true, count - 1], "指定那面钢圆盾消失、另一面同款还在、仓库少一件")
+	var same := _snap(f)
+	t.eq(String(f.transfer_affix(kite.uid, 1, steel.uid, 1, bk)["why"]), UiText.t("transfer.stale"), "同一次读档里重交：已经做过了")
+	t.eq(_snap(f), same, "同一次读档重交：零变化")
 	var g := S.flow(c, R.SLOT, 0.0, null, true)
 	t.eq(AffixRefresh.canon(ItemAffixes.of(g.meta.warehouse.get_item(kite.uid))), AffixRefresh.canon(data), "重进：鸢盾一样")
 	t.eq([g.meta.funds, g.meta.dust, g.meta.transfer_ops, g.meta.warehouse.has_item(steel.uid)], [980, 990, 1, false], "重进：余额、计数、来源都一样")
 	var before := _snap(g)
-	t.eq(String(g.transfer_affix(kite.uid, 1, steel.uid, 1, bk)["why"]), UiText.t("transfer.stale"), "重交原请求：已经做过了")
-	t.eq(String(g.transfer_affix(kite.uid, 1, steel2.uid, 1, bk)["why"]), UiText.t("transfer.stale"), "旧请求换成同款另一面：也不认")
+	t.eq(String(g.transfer_affix(kite.uid, 1, steel.uid, 1, bk)["why"]), UiText.t("transfer.other_save"), "重进后交原请求：报价过期")
+	t.eq(String(g.transfer_affix(kite.uid, 1, steel2.uid, 1, bk)["why"]), UiText.t("transfer.other_save"), "旧请求换成同款另一面：也过期")
 	t.eq(_snap(g), before, "零变化：不再扣费、不再吃一件")
 
 
@@ -266,9 +269,9 @@ static func _save_with_pair(c: TestSupport.Content, slot: String) -> GameFlow:
 
 
 ## QA-Transfer-Session：A 档的报价拿到 B 档（同号、同物、同快照）提交 → 扣款、移走来源之前就拒绝，两边零变化、B 磁盘不动；
-## 两边各自预览，报价不同；切去 B 再切回 A，A 的报价照常能成；成交后重交（A、B 两边）都不再扣；B 写失败也零变化；B 用自己的报价照常成
+## 两边各自预览，报价不同；重读 A 后读档前的报价也过期，A 重新报价照常能成；成交后重交（A、B 两边）都不再扣；B 写失败也零变化；B 用自己的报价照常成
 static func run_session(t: TestCase) -> void:
-	t.begin("P05-6 · QA-Transfer-Session：A 档报价在 B 档提交拒绝零变化；两档报价不同；切档回来 A 照常；成交重交不再扣；写失败零变化；B 自己的报价照常")
+	t.begin("P05-6 · QA-Transfer-Session：A 档报价在 B 档提交拒绝零变化；两档报价不同；重读 A 旧报价过期、重新报价照常；成交重交不再扣；写失败零变化；B 自己的报价照常")
 	var c := R._content()
 	var a := _save_with_pair(c, "p05_tx_a")
 	var b := _save_with_pair(c, "p05_tx_b")
@@ -293,19 +296,74 @@ static func run_session(t: TestCase) -> void:
 	t.eq(String(b.transfer_affix(1, 1, 2, 1, String(_quote(b, 1, 1, 2, 1)["key"]))["why"]), UiText.t("refresh.save_failed"), "B 自己的报价但写失败：撤回")
 	t.eq(_snap(b), sb, "写失败：全回原态")
 	t.eq(DirAccess.remove_absolute(tmp), OK, "撤去故障")
-	# 切去 B 再切回 A：A 存过标识，重读后 A 的报价照常能成，只扣一次
-	t.check(a.save_meta(), "A 存盘（标识随档）")
+	# 切去 B 再重读 A：标识只在内存里，A 的旧报价也过期；A 重新报价照常成，只扣一次
+	t.check(a.save_meta(), "A 存盘")
+	t.check(not (a.meta.to_dict() as Dictionary).has("save_id"), "标识不写进存档")
 	var a2 := S.flow(c, "p05_tx_a", 0.0, null, true)
-	t.eq(String(a2.transfer_affix(1, 1, 2, 1, qa)["why"]), "", "切回 A：A 的报价照常成")
+	var sa2 := _snap(a2)
+	t.eq(String(a2.transfer_affix(1, 1, 2, 1, qa)["why"]), UiText.t("transfer.other_save"), "重读 A：读档前的报价过期")
+	t.eq(_snap(a2), sa2, "过期：零变化")
+	var qa2 := String(_quote(a2, 1, 1, 2, 1)["key"])
+	t.eq(String(a2.transfer_affix(1, 1, 2, 1, qa2)["why"]), "", "重读 A 后重新报价：照常成")
 	t.eq([a2.meta.funds, a2.meta.dust, a2.meta.transfer_ops, a2.meta.warehouse.has_item(2)], [980, 990, 1, false], "A 扣一次、来源没了")
 	var done := _snap(a2)
-	t.eq(String(a2.transfer_affix(1, 1, 2, 1, qa)["why"]), UiText.t("transfer.stale"), "A 成交后重交：已经做过了")
+	t.eq(String(a2.transfer_affix(1, 1, 2, 1, qa2)["why"]), UiText.t("transfer.stale"), "A 成交后重交：已经做过了")
 	t.eq(_snap(a2), done, "不再扣")
 	var sb2 := _snap(b2)
-	t.eq(String(b2.transfer_affix(1, 1, 2, 1, qa)["why"]), UiText.t("transfer.other_save"), "A 成交后把报价拿去 B：仍拒绝")
+	t.eq(String(b2.transfer_affix(1, 1, 2, 1, qa2)["why"]), UiText.t("transfer.other_save"), "A 成交后把报价拿去 B：仍拒绝")
 	t.eq(_snap(b2), sb2, "B 零变化")
 	# 同档正常确认（对照）
 	t.eq(String(b2.transfer_affix(1, 1, 2, 1, String(_quote(b2, 1, 1, 2, 1)["key"]))["why"]), "", "B 用自己的报价：成")
 	t.eq([b2.meta.funds, b2.meta.dust, b2.meta.transfer_ops, b2.meta.warehouse.has_item(2)], [980, 990, 1, false], "B 只扣一次、只吃指定来源")
 	S.cleanup("p05_tx_a")
 	S.cleanup("p05_tx_b")
+
+
+## QA-Transfer-Session（复测证据）：同一个 GameFlow 用存档位切换。档 1 报价 → load_slot(2) 提交拒绝；
+## 1 → 2 → 1 回到档 1 提交也拒绝（重读即过期）；两处零变化、两份磁盘都不扣；回档 1 重新报价照常成、只扣一次
+static func run_slot_switch(t: TestCase) -> void:
+	t.begin("P05-6 · QA-Transfer-Session：存档位 1 的报价 load_slot(2) 后提交拒绝；1→2→1 后提交也拒绝；零变化；重新报价照常成")
+	var c := R._content()
+	var root := "user://test_p05_tx_slots"
+	var slots := SaveSlots.new(root)
+	for n in range(1, SaveSlots.COUNT + 1):
+		slots.remove(n)
+	for n in [1, 2]:
+		ItemInstance.reset_uid_counter()
+		var m := GameFlow.new_meta(c.meta_rules)
+		m.funds = 1000
+		m.dust = 1000
+		m.warehouse.try_add(_shield(c.items, KITE, [["flat", 1], ["edge", 1]]), true)
+		m.warehouse.try_add(_shield(c.items, STEEL, [["flat", 1], ["room", 2]]), true)
+		slots.ensure_dir(n)
+		t.eq(MetaSave.write(m, slots.meta_path(n)), OK, "写好存档位 %d" % n)
+	var f := S.flow(c, "p05_tx_slots")
+	f.slots = slots
+	f.use_slot(1)
+	t.eq([f.slot, f.meta.funds, f.meta.warehouse.has_item(1), f.meta.warehouse.has_item(2)], [1, 1000, true, true], "在档 1")
+	var q1 := String(_quote(f, 1, 1, 2, 1)["key"])
+	t.eq(String(_quote(f, 1, 1, 2, 1)["why"]), "", "档 1 能转")
+	# 1 → 2：拿档 1 的报价在档 2 提交
+	f.load_slot(2)
+	t.eq(f.slot, 2, "切到档 2")
+	var s2 := _snap(f)
+	var disk2 := FileAccess.get_file_as_bytes(slots.meta_path(2))
+	t.eq(String(f.transfer_affix(1, 1, 2, 1, q1)["why"]), UiText.t("transfer.other_save"), "档 1 的报价交给档 2：拒绝")
+	t.eq(_snap(f), s2, "档 2 零变化")
+	t.eq(FileAccess.get_file_as_bytes(slots.meta_path(2)), disk2, "档 2 磁盘没动")
+	# 1 → 2 → 1：回到档 1 再交原报价
+	f.load_slot(1)
+	t.eq(f.slot, 1, "切回档 1")
+	var s1 := _snap(f)
+	var disk1 := FileAccess.get_file_as_bytes(slots.meta_path(1))
+	t.eq(String(f.transfer_affix(1, 1, 2, 1, q1)["why"]), UiText.t("transfer.other_save"), "1→2→1：原报价在档 1 也拒绝")
+	t.eq(_snap(f), s1, "档 1 零变化")
+	t.eq(FileAccess.get_file_as_bytes(slots.meta_path(1)), disk1, "档 1 磁盘没动")
+	# 同次读档重新报价：照常成，只扣一次
+	var q := String(_quote(f, 1, 1, 2, 1)["key"])
+	t.eq(String(f.transfer_affix(1, 1, 2, 1, q)["why"]), "", "档 1 重新报价：成")
+	t.eq([f.meta.funds, f.meta.dust, f.meta.transfer_ops, f.meta.warehouse.has_item(2)], [980, 990, 1, false], "扣一次、吃指定来源")
+	t.eq(int(MetaSave.read(c.items, slots.meta_path(2), c.meta_rules).funds), 1000, "档 2 磁盘始终没扣")
+	for n in range(1, SaveSlots.COUNT + 1):
+		slots.remove(n)
+	S.cleanup("p05_tx_slots")
