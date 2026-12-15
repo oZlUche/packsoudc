@@ -1581,7 +1581,7 @@ func show_level_pick() -> bool:
 	var trial := flow.earth_trial_offer()     # P07-1E：普通选牌时附一块可跳过的「分担防护」试用（不占原来的三张牌）
 	if trial != "":
 		var box := EarthTrialBox.new(flow, trial)
-		frame.content.add_child(box)
+		panel.add_child(box)     # 选牌面板本身是竖排：排在三张牌和下面那排键之后
 		lv.picked.connect(func(_card: StringName) -> void:
 			if is_instance_valid(box):
 				box.queue_free(), CONNECT_ONE_SHOT)     # 这一时机选完了牌：这一块跟着收（没答 = 这次不试，下次普通选牌再给）
