@@ -30,7 +30,7 @@ const LAYOUT := (
 	"jade_cicada antidote_kit stone_figurine strong_spirits candied_fruit . ale . antidote_satchel " +
 	"roast_meat_3 . salted_meat roast_meat_2 . golden_cicada . . bandage "
 )
-const MYTHS := ["blood_ruby","imperial_seal","star_astrolabe"]
+const MYTHS := ["blood_ruby","imperial_seal","star_astrolabe","golden_chariot","golden_colossus"]
 const MOTION := preload("res://tools/field_kit/mythic.gdshader")
 var effects := {}
 var baseline := ""
@@ -118,13 +118,13 @@ func _ready() -> void:
 	if capturing:
 		_capture(args[-1],"--record" in args)
 
-static func make_effect(def: ItemDef) -> Sprite2D:
+static func make_effect(def: ItemDef, source: Image = null, motion: Shader = MOTION) -> Sprite2D:
 	var sprite := Sprite2D.new()
 	var mat := ShaderMaterial.new()
-	mat.shader = MOTION
+	mat.shader = motion
 	mat.set_shader_parameter("kind",MYTHS.find(String(def.id)))
 	sprite.material = mat
-	var img := ItemPainter.art_of(def,160).get_image()
+	var img := source if source != null else ItemPainter.art_of(def,160).get_image()
 	img.generate_mipmaps()
 	sprite.texture = ImageTexture.create_from_image(img)
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS

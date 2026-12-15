@@ -1,11 +1,11 @@
 extends SceneTree
 
 const Bake := preload("res://tools/field_kit/bake_food.gd")
-# Per-axis guide pairs: source pixels in the 512 tile, destination in hundredths of a cell.
+# Per-axis guide pairs: source pixels in tile (-1 takes full sheet), destination in hundredths of a cell.
 # Keep the entire painted contour inside the silhouette before applying any shadow.
 const GUIDES := {
 	"golden_laurel": ["oddities",0,[44,12,470,288],[92,8,248,94,462,193]],
-	"bronze_ritual_vessel": ["oddities",1,[38,6,476,294],[125,6,316,92,450,194]],
+	"bronze_ritual_vessel": ["ritual",-1,[0,5,1536,295],[40,4,750,95,985,177]],
 	"gilded_bust": ["odd_alt",4,[6,9,154,107,358,193,506,291],[65,5,243,108,459,194]],
 	"golden_peacock": ["odd_alt",1,[52,8,320,192,430,292],[66,5,193,107,349,193,480,295]],
 	"golden_colossus": ["oddities",4,[52,10,145,108,367,192,460,290],[14,5,183,108,470,296]],
@@ -22,7 +22,13 @@ func _init() -> void:
 			quit(1)
 			return
 		sheet.convert(Image.FORMAT_RGBA8)
-		var tile := sheet.get_region(Rect2i(g[1]%3*512,g[1]/3*512,512,512))
+		var tile := sheet if g[1] == -1 else sheet.get_region(Rect2i(g[1]%3*512,g[1]/3*512,512,512))
+		if g[1] == -1:
+			# Drop very low alpha residue in the full-size master before resizing.
+			for y in tile.get_height():
+				for x in tile.get_width():
+					if tile.get_pixel(x,y).a < 0.1:
+						tile.set_pixel(x,y,Color.TRANSPARENT)
 		tile.fix_alpha_edges()
 		Bake._paint(tile,brush,id)
 		var size := def.shape.size_rotated(0)

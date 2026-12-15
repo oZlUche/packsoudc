@@ -70,8 +70,31 @@ var paused := false
 var capturing := false
 var small := false
 var failed := false
+var previous_ruby: Image
+var previous_motion: Shader
+var previous_vessel: Texture2D
+
+# Optional baseline exported from 591ec0b27. Both bags then contain all 53 items.
+func _baseline(dir: String) -> bool:
+	var art := dir.path_join("assets/items")
+	previous_ruby = Image.load_from_file(art.path_join("@2x/blood_ruby.png"))
+	var vessel := Image.load_from_file(art.path_join("bronze_ritual_vessel.png"))
+	var source := FileAccess.get_file_as_string(dir.path_join("tools/field_kit/mythic.gdshader"))
+	if previous_ruby == null or vessel == null or source.is_empty():
+		return false
+	previous_motion = Shader.new()
+	previous_motion.code = source
+	previous_vessel = ImageTexture.create_from_image(vessel)
+	return previous_ruby.get_size() == Vector2i(160,160) and vessel.get_size() == Vector2i(180,120)
 
 func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	if "--before" in args:
+		var index := args.find("--before")+1
+		if index >= args.size() or not _baseline(args[index]):
+			push_error("Missing or invalid baseline")
+			get_tree().quit(1)
+			return
 	db.load_dir()
 	var bag := ItemDef.new()
 	bag.id = &"sample_linen"
@@ -90,7 +113,6 @@ func _ready() -> void:
 			push_error("Invalid inventory on side %d" % side)
 			get_tree().quit(1)
 			return
-	var args := OS.get_cmdline_user_args()
 	capturing = "--record" in args or "--proof" in args
 	if capturing:
 		_capture(args[-1],"--record" in args)
@@ -99,7 +121,9 @@ func _populate(grid: GridInventory, bag: ItemDef, side: int) -> bool:
 	if not grid.place(ItemInstance.create(bag),Vector2i.ZERO):
 		return false
 	var slots := BASE.duplicate()
-	if side == 1:
+	var filled := side == 1 or previous_vessel != null
+	var before := side == 0 and filled
+	if filled:
 		slots.merge(INSERTS)
 	var gaps: Array[Vector2i] = []
 	var irregular := 0
@@ -121,22 +145,33 @@ func _populate(grid: GridInventory, bag: ItemDef, side: int) -> bool:
 					if Vector2i(x,y) not in def.shape.cells:
 						gaps.append(item.origin+Vector2i(x,y))
 		if id in Study.MYTHS:
-			var sprite := Study.make_effect(def)
+			if before and id in ["golden_chariot","golden_colossus"]:
+				continue
+			var old_ruby: bool = before and id == "blood_ruby"
+			var sprite: Sprite2D
+			if old_ruby:
+				sprite = Study.make_effect(def,previous_ruby,previous_motion)
+			elif id in ["golden_chariot","golden_colossus","blood_ruby"]:
+				# Use the same native icon as the non-animated neighbors at 48 and 60 px.
+				sprite = Study.make_effect(def,ItemPainter.art_of(def,60).get_image())
+				sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			else:
+				sprite = Study.make_effect(def)
 			add_child(sprite)
 			effects[item.uid] = sprite
 	for p in gaps:
-		if p not in INSERTS.values() or (grid.cell_uid(p) == GridInventory.EMPTY_UID) != (side == 0):
+		if p not in INSERTS.values() or (grid.cell_uid(p) == GridInventory.EMPTY_UID) == filled:
 			return false
 	print("BOARD ",side," items=",slots.size()," used=",used," shapes=",irregular," gaps=",gaps.size())
-	return irregular == 6 and gaps.size() == 9 and used == 114+side*9 and slots.size() == 44+side*9
+	return irregular == 6 and gaps.size() == 9 and used == 114+int(filled)*9 and slots.size() == 44+int(filled)*9
 
 func _capture(dir: String, video: bool) -> void:
 	var frames := dir.path_join("frames")
 	if video:
 		DirAccess.make_dir_recursive_absolute(frames)
-	for i in (144 if video else 3):
+	for i in (288 if video else 4):
 		small = not video and i == 2
-		_time(i/24.0 if video else [0.0,0.69,0.69][i])
+		_time(i/24.0 if video else [0.0,1.81,1.81,2.52][i])
 		if not video or i == 0:
 			queue_redraw()
 		await RenderingServer.frame_post_draw
@@ -144,7 +179,7 @@ func _capture(dir: String, video: bool) -> void:
 		if video:
 			if img.save_jpg(frames.path_join("%04d.jpg" % i),0.98) != OK:
 				failed = true
-		elif img.save_png(dir.path_join(["rest.png","mix.png","small.png"][i])) != OK:
+		elif img.save_png(dir.path_join(["rest.png","mix.png","small.png","beat.png"][i])) != OK:
 			failed = true
 	print("ODDITIES_PROOF_OK=",not failed," video=",video)
 	get_tree().quit(1 if failed else 0)
@@ -177,6 +212,8 @@ func _draw() -> void:
 		var dims := Vector2(GRID)*px
 		var rect := Rect2(center-dims*0.5,dims)
 		var title := "空缺留白    ·    44 件" if side == 0 else "填满 9 处空缺    ·    53 件"
+		if previous_vessel != null:
+			title = "修改前    ·    53 件" if side == 0 else "修改后    ·    53 件"
 		_label(title,Vector2(center.x,rect.position.y-54),30)
 		draw_rect(rect.grow(14),Color("ad7944"))
 		draw_rect(rect.grow(12),Color("59351e"))
@@ -188,8 +225,10 @@ func _draw() -> void:
 			var pos := rect.position+Vector2(item.origin)*px
 			if effects.has(item.uid):
 				var sprite: Sprite2D = effects[item.uid]
-				sprite.scale = Vector2.ONE*px/160.0
+				sprite.scale = Vector2(item.size()*px)/sprite.texture.get_size()
 				sprite.position = pos+Vector2(item.def.shape.size_rotated(0))*px*0.5
+			elif side == 0 and previous_vessel != null and item.def.id == &"bronze_ritual_vessel":
+				draw_texture_rect(previous_vessel,Rect2(pos,Vector2(3,2)*px),false)
 			elif not ItemPainter.draw_art(self,item.def,0,pos,px):
 				failed = true
 	_label("每格 %d 像素      ·      空格切换尺寸      ·      P 暂停或继续" % px,Vector2(800,935),21,"c9af8a")
