@@ -1,0 +1,41 @@
+{
+	"checks": 217,
+	"elapsed_ms": 15241,
+	"failures": [],
+	"gaps": [],
+	"skips": [],
+	"suites": [
+		{
+			"checks": 69,
+			"methods": {
+				"frame_safe_screen": 22,
+				"run_entrust_gate": 9,
+				"run_no_safe_nodes": 28,
+				"run_seal_rules": 10
+			},
+			"path": "res://tests/run/test_safe.gd",
+			"usec": 6614684
+		},
+		{
+			"checks": 70,
+			"methods": {
+				"frame_messenger_fit": 30,
+				"frame_messenger_flow": 40
+			},
+			"path": "res://tests/ui/test_p06_entrust_ui.gd",
+			"usec": 4453048
+		},
+		{
+			"checks": 78,
+			"methods": {
+				"run_grant": 15,
+				"run_persist": 14,
+				"run_reject": 14,
+				"run_shared_grid": 14,
+				"run_trip": 21
+			},
+			"path": "res://tests/run/test_p06_entrust.gd",
+			"usec": 3336039
+		}
+	]
+}

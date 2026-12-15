@@ -2,6 +2,14 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## 2026-12-15 · P06 共用托付与追索落点
+
+[主线定向报告与证据](../../reports/testing/2026-12-15-p06-entrust-location.md) · 本次决定限开发交接，阶段未放行。后补简报如未改代码，沿用本次实测。
+
+- 一线 [P06-1 #1394](https://github.com/oZlUche/packsoudc/pull/1394) `78a9468ad` 普通与远程共格、两种顺序的战败结算支持后续开发。交出按持久实物键、数量和封存状态核对的清单、自测与简报后直接接 [P06-2](发布/P06-2.md)。[QA-Entrust-Session](../qa/未解决区/QA-Entrust-Session.md) 暂缓旧预览跨档或重载确认，[QA-Entrust-Gift](../qa/未解决区/QA-Entrust-Gift.md) 暂缓试验配发包永久入账与变现。两项均由检验线跟进，不等返修开下一卡。
+- 二线 [P06-4A #1399](https://github.com/oZlUche/packsoudc/pull/1399) `40f694e3a` 的落点选择规则通过。交出模块、样本与简报后，一线按代码 SHA 接 [P06-4](发布/P06-4.md)，放置前复核真实可达性。二线不改地图和存档。[3A 简报](https://github.com/oZlUche/packsoudc/commit/557edd023) 只改个人记录，沿用下方结论。同值按稳定实物键逐字排序。
+- 引用检验线 [E3 对照](https://github.com/oZlUche/packsoudc/pull/1397#issuecomment-7732794081)，所测路线未见试摆改变后续抽牌。该证据不改变试摆窗口修复待集成的状态。
+
 ## 2026-12-15 · 大地试摆与遗失筛选核心交接
 
 [主线定向报告与证据](../../reports/testing/2026-12-15-earth-selector.md)。本次决定只限开发交接，不放行整个阶段，不合并开发 PR。

@@ -16,6 +16,8 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 | 8 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 接续转移、合流和阶段候选回归 | 待补验 |
 | 9 | [QA-Earth-Isolation](QA-Earth-Isolation.md) | P07-0 E3 试摆后真实出征的候选顺序和重选余量 | 待补验 |
 | 10 | [QA-Selector-Blank](QA-Selector-Blank.md) | P06-3A 两处定义 ID 纯空白的拒绝规则，沿用 #1393 原编号 | 已明确预期 |
+| 11 | [QA-Entrust-Session](QA-Entrust-Session.md) | P06-1 远程托付旧确认可消耗另一档的物品和次数，沿用 #1394 原编号 | 待修复 |
+| 12 | [QA-Entrust-Gift](QA-Entrust-Gift.md) | P06-1 试验配发背囊可反复入架出售，限试验开关开启时 | 待修复 |
 
 760378e8d [合流复测](../../../reports/testing/2026-12-15-qa-joined.md) · [补槽来源](../已复测/QA-Fill-Source.md) · [异步统计](../已复测/QA-Wait-Stats.md) · [刷新与补槽覆盖](../未解决区/QA-Process-Coverage.md)。7e9b87f5f [补槽提示](../已复测/QA-Fill-Stale.md)复测通过。转移仍为独立候选。
 
