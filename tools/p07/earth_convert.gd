@@ -8,8 +8,9 @@
 ## stood on its first spawn point, given a small borrowed bag ([constant KIT], uids from [constant UID_SAMPLE]) and the
 ## pantheon's convert node (convert on, temples [constant TEMPLES]); each sample is a save-format copy of it with its
 ## level state set as [constant SAMPLES] says. Text size: PACKSDC_TEXT_SIZE=small|medium|large. Exit 0 = every step matched.
-## Replay also checks that every sample run, the item uid counter and the global random stream are untouched, and
-## compares both conversions with a copy that converts straight away without a preview (same picks).
+## Replay also checks that every sample run, the item uid counter, the global random stream and every file under
+## user:// (the real save, a run save, settings; logs and caches left out) are untouched, prints the card ids of every
+## batch it was offered, and compares both conversions with a copy that converts straight away without a preview (same picks).
 extends CliTool
 
 const P := preload("res://tools/p07/earth_pool.gd")
@@ -133,6 +134,22 @@ static func dispose(samples: Array) -> void:
 	for s in samples:
 		(s["run"] as RunState).dispose()
 	samples.clear()
+
+
+## Every file under [param dir] (recursive) with its md5: the real save (user://meta.json), a run save, settings.
+## Logs and the shader / object caches are left out (the engine writes those by itself)
+static func user_files(dir := "user://") -> Dictionary:
+	var out := {}
+	var d := DirAccess.open(dir)
+	if d == null:
+		return out
+	for f in d.get_files():
+		var path := dir.path_join(f)
+		out[path] = FileAccess.get_md5(path)
+	for sub in d.get_directories():
+		if not sub in ["logs", "shader_cache", "vulkan", "objectdb_snapshots"] and not sub.begins_with("."):
+			out.merge(user_files(dir.path_join(sub)))
+	return out
 #endregion
 
 
@@ -157,6 +174,7 @@ var _i := 0
 var _bad := 0
 var _rand0 := 0
 var _st := {}
+var _files0 := {}
 
 
 func run() -> void:
@@ -187,6 +205,7 @@ func _open() -> bool:
 		return false
 	_snap = snapshot(_samples)
 	_uid0 = ItemInstance._next_uid
+	_files0 = user_files()
 	if _replay:
 		_mute(true)
 	seed(SEED)
@@ -235,6 +254,7 @@ func _end() -> void:
 	_expect("sample runs untouched (whole save form of every sample)", snapshot(_samples) == _snap)
 	_expect("item uid counter untouched", ItemInstance._next_uid == _uid0)
 	_expect("global random stream untouched", randi() == _rand0)
+	_expect("files under user:// untouched (%d before, nothing written or added)" % _files0.size(), user_files() == _files0)
 	_mute(false)
 	dispose(_samples)
 	print("REPLAY %s · %d steps · %d mismatches" % ["OK" if _bad == 0 else "FAIL", STEPS.size(), _bad])
@@ -320,6 +340,7 @@ func _do(step: String) -> void:
 		"repick_q1", "repick_q2", "repick_b1", "repick_b2", "earth_q1":
 			var b := p.batch()
 			_st["batch"] = b
+			_st["drawn"] = [b]
 			_take_card((b["cards"] as Array)[0])
 		"brute_earth":
 			_tab("brute_earth")
@@ -341,6 +362,7 @@ func _do(step: String) -> void:
 						owners_ok = owners_ok and _all(cards, lv0, &"earth", false)
 					P07EarthConvert.NORMAL:
 						owners_ok = owners_ok and cards.any(func(c: StringName) -> bool: return lv0.rules().god_of(c) == &"earth")
+				(_st.get_or_add("drawn", []) as Array).append(b)
 				if cards.is_empty():
 					break
 				_take_card(cards[0])
@@ -352,10 +374,14 @@ func _do(step: String) -> void:
 			_tab(step)
 		"faithless_pick":
 			_st["batch"] = p.batch()
+			_st["drawn"] = [_st["batch"]]
 			_take_card((_st["batch"]["cards"] as Array)[0])
 		"close":
 			_w.back_key.pressed.emit()
 	print("STEP %02d %s" % [_i + 1, step])
+	for b: Dictionary in _st.get("drawn", []):
+		print("   draw %s: %s  (took the first)" % [b["kind"], ", ".join((b["cards"] as Array).map(func(c): return String(c)))])
+	_st.erase("drawn")
 	p = _w.practice if not _gone else p
 	var lv := p.level() if p != null and not p.is_closed() else null
 	match step:
