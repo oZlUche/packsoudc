@@ -1,0 +1,36 @@
+QA importer valid data 426 errors 0 craft []
+QA importer empty data 426 errors 0 craft []
+QA importer space data 426 errors 0 craft []
+QA importer absent data 426 errors 1 craft [{ "source": "", "path": "craft_rules", "message": "配方 smith_pendulum_blade（产物 pendulum_blade 稀有度 2）既不在名单里，也说不出排除原因：新配方要么列进名单，要么写进 excluded" }]
+QA importer unknown data 426 errors 1 craft [{ "source": "", "path": "craft_rules", "message": "tiers.3 的门槛 INVALID 不认识" }]
+QA audit blank errors [] reason "配置排除："
+QA test run_library 25 failures 0 []
+QA test run_old_coverage 20 failures 0 []
+QA test run_library 17 failures 0 []
+QA test run_rules 15 failures 0 []
+QA audit ws errors [] reason "配置排除：   "
+QA test run_library 25 failures 0 []
+QA test run_old_coverage 20 failures 0 []
+QA test run_library 17 failures 0 []
+QA test run_rules 15 failures 0 []
+QA audit gate errors [] reason "配置排除：专属工艺（钟摆刃）"
+QA test run_library 25 failures 0 []
+QA test run_old_coverage 20 failures 3 ["[和旧用例对照：旧的逐张检查（test_p05_craft 白绿 8 张、test_p05_blue 蓝 4 张、实物规则校验）在全库校验里都有对应行，结论一致] 紫 smith_festering_blade：放行、门槛带出\n      期望: [\"listed\", \"extracted\"]\n      实际: [\"listed\", \"discovered\"]"]
+QA test run_library 17 failures 0 []
+QA test run_rules 15 failures 3 ["[紫档第一批 · 清单：紫档开、门槛 extracted、三张（溃烂之刃、魔导杖、秘银长剑）；金档关着；铺 3 级、不要科技；没带出给「还没带出过」，带出过能做；关档回退不抹记录] 紫档：开、extracted、三张同批\n      期望: [true, \"extracted\", [\"smith_festering_blade\", \"smith_magus_staff\", \"smith_mithril_sword\"]]\n      实际: [true, \"discovered\", [\"smith_festering_blade\", \"smith_magus_staff\", \"smith_mithril_sword\"]]"]
+QA audit missingGem errors [] reason "配置排除：专属工艺（钟摆刃）"
+QA test run_library 25 failures 0 []
+QA test run_old_coverage 20 failures 0 []
+QA test run_library 17 failures 1 ["[紫档同批 · 名单：三张正好是紫档名单（双向差集为空）；产物都是稀有度 3；必须实物的行和参数表一致；宝石件数、最低品质照原配方] smith_magus_staff 必须实物的行 [\"slot:0\"]\n      期望: [\"slot:0\"]\n      实际: []"]
+QA test run_rules 15 failures 0 []
+QA audit missing errors ["配方 smith_magus_staff（产物 magus_staff 稀有度 3）既不在名单里，也说不出排除原因：新配方要么列进名单，要么写进 excluded"] reason "配置排除：专属工艺（钟摆刃）"
+QA test run_library 26 failures 3 ["[全库：现配置 0 错；应测 = 实测（双向差集空）；每张配方都归了类；白绿 8、蓝 4、紫 3；排除的都有原因] 现配置：全库校验 0 错\n      期望: []\n      实际: [\"配方 smith_magus_staff（产物 magus_staff 稀有度 3）既不在名单里，也说不出排除原因：新配方要么列进名单，要么写进 excluded\"]"]
+QA test run_old_coverage 20 failures 1 ["[和旧用例对照：旧的逐张检查（test_p05_craft 白绿 8 张、test_p05_blue 蓝 4 张、实物规则校验）在全库校验里都有对应行，结论一致] 紫 smith_magus_staff：放行、门槛带出\n      期望: [\"listed\", \"extracted\"]\n      实际: [\"excluded\", \"\"]"]
+QA test run_library 17 failures 1 ["[紫档同批 · 名单：三张正好是紫档名单（双向差集为空）；产物都是稀有度 3；必须实物的行和参数表一致；宝石件数、最低品质照原配方] 参数表有、名单没有：无\n      期望: []\n      实际: [\"smith_magus_staff\"]"]
+QA test run_rules 15 failures 2 ["[紫档第一批 · 清单：紫档开、门槛 extracted、三张（溃烂之刃、魔导杖、秘银长剑）；金档关着；铺 3 级、不要科技；没带出给「还没带出过」，带出过能做；关档回退不抹记录] 紫档：开、extracted、三张同批\n      期望: [true, \"extracted\", [\"smith_festering_blade\", \"smith_magus_staff\", \"smith_mithril_sword\"]]\n      实际: [true, \"extracted\", [\"smith_festering_blade\", \"smith_mithril_sword\"]]"]
+QA audit valid errors [] reason "配置排除：专属工艺（钟摆刃）"
+QA test run_library 25 failures 0 []
+QA test run_old_coverage 20 failures 0 []
+QA test run_library 17 failures 0 []
+QA test run_rules 15 failures 0 []
+QA equal 等价 over 超标 boundary 通过
