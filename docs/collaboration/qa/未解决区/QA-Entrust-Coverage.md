@@ -1,5 +1,7 @@
 # QA-Entrust-Coverage · 来源断言与共用托付覆盖
 
+[结晶消耗与再败](../../../reports/testing/2026-12-15-qa-entrust-stack.md)两路通过。65d63a944 验证整堆取出后消耗部分，尚未确认手动拆堆入口，保留原补验。托付格混合堆叠另见 [QA-Entrust-Stack](QA-Entrust-Stack.md)。
+
 #1503 的双槽交替加载与原请求边界已通过，见[独立复测](../../../reports/testing/2026-12-15-qa-held-recheck.md)。未覆盖跨章、真实拆堆及完整回归。
 
 [4B 单件托付及放弃计划后再败对照通过](../../../reports/testing/2026-12-15-qa-held-view.md)。真实拆堆与跨章仍待验。
