@@ -1,5 +1,9 @@
 # QA-Wait-Stats · 异步断言没有归入方法统计
 
+2026-12-15 · 48d6cd906 修复，226f5cc41 [复测通过](../../../reports/testing/2026-12-15-qa-joined.md)。实际帧方法计 26，套件和总数均 167，全量按方法和套件对账。
+
+## 原记录
+
 [#1375](https://github.com/oZlUche/packsoudc/pull/1375) 7bc29086e 新增测试工具问题，不影响实际游戏或本次图形结论。未见断言被跳过。
 
 1. 指定 PACKSDC_TEST_STATS 指向临时 JSON，按[报告](../../../reports/testing/2026-12-15-qa-refresh-identity.md)运行 /test_p05_refresh_ui，退出 0。

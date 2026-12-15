@@ -7,12 +7,15 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 | 顺序 | 编号 | 影响 | 状态 |
 |---|---|---|---|
 | 1 | [QA-Transfer-Session](QA-Transfer-Session.md) | 跨档报价可消耗另一档的来源整件并扣费，暂缓跨档确认 | 待修复 |
-| 2 | [QA-Refresh-Legacy](QA-Refresh-Legacy.md) | 有完整报价已恢复。早期无 key 档仅在能唯一确认原件和已付结果时保留换新 | 已裁决，待修复 |
-| 3 | [QA-Fill-Source](QA-Fill-Source.md) | 来源异常时补槽付费写入零值 | 待修复 |
-| 4 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 接续转移、合流和阶段候选回归 | 待补验 |
-| 5 | [QA-Fill-Stale](QA-Fill-Stale.md) | 旧报价未成交却提示已补槽，服务层 | 待修复 |
-| 6 | [QA-Wait-Stats](QA-Wait-Stats.md) | 异步断言未归入套件统计，测试工具 | 待修复 |
-| 7 | [QA-Transfer-Confirm](QA-Transfer-Confirm.md) | 同名装备在最终确认时无法按仓库位置辨认 | 待修复 |
+| 2 | [QA-Transfer-Owner](QA-Transfer-Owner.md) | 异常档来源编号占两处仍吃件，暂缓归属冲突转移 | 待修复 |
+| 3 | [QA-Transfer-Data](QA-Transfer-Data.md) | 异常原值、超容量重复结果仍扣费并吃件 | 待修复 |
+| 4 | [QA-Refresh-Legacy](QA-Refresh-Legacy.md) | 早期无 key 档换新，仓库与棋盘同编号仍放行 | 复测退回 |
+| 5 | [QA-Transfer-Confirm](QA-Transfer-Confirm.md) | 同名装备在最终确认时无法按仓库位置辨认 | 待修复 |
+| 6 | [QA-Refresh-Font](QA-Refresh-Font.md) | 注释用字导致全量及内容检查失败 | 待修复 |
+| 7 | [QA-Earth-Window](QA-Earth-Window.md) | 试摆界面测试连续打开独占窗口，测试工具 | 待修复 |
+| 8 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 接续转移、合流和阶段候选回归 | 待补验 |
+
+760378e8d [合流复测](../../../reports/testing/2026-12-15-qa-joined.md) · [补槽来源](../已复测/QA-Fill-Source.md) · [异步统计](../已复测/QA-Wait-Stats.md) · [刷新与补槽覆盖](../未解决区/QA-Process-Coverage.md)。7e9b87f5f [补槽提示](../已复测/QA-Fill-Stale.md)复测通过。转移仍为独立候选。
 
 [双件身份与异常保护](../已复测/QA-Refresh-Pending.md)在 5e2d9d93c 定向复测通过。
 

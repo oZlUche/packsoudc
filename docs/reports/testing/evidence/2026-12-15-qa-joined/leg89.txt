@@ -1,0 +1,37 @@
+QA take start [920, 960, 1, false, [[1, "edge", 2.0, 1.0]]] why ""
+QA take result "" disk [920, 960, 1, true, [[1, "room", 2.0, 0]]] replay "没有待选的刷新" keep "没有待选的刷新" final [920, 960, 1, true, [[1, "room", 2.0, 0]]]
+QA keep start [920, 960, 1, false, [[1, "edge", 2.0, 1.0]]] why ""
+QA keep result "" disk [920, 960, 1, true, [[1, "edge", 2.0, 0]]] replay "没有待选的刷新" keep "没有待选的刷新" final [920, 960, 1, true, [[1, "edge", 2.0, 0]]]
+QA fail start [920, 960, 1, false, [[1, "edge", 2.0, 1.0]]] why ""
+QA write 存档写不进去，这一步已撤回，什么也没变 mem [920, 960, 1, false, [[1, "edge", 2.0, 1.0]]] disk [920, 960, 1, false, [[1, "edge", 2.0, 1.0]]]
+QA fail result "" disk [920, 960, 1, true, [[1, "room", 2.0, 0]]] replay "没有待选的刷新" keep "没有待选的刷新" final [920, 960, 1, true, [[1, "room", 2.0, 0]]]
+QA fee { "funds": 9999, "dust": 40 }
+QA fee start [920, 960, 1, false, [[1, "edge", 2.0, 1.0]]] why ""
+QA fee result "" disk [920, 960, 1, true, [[1, "room", 2.0, 0]]] replay "没有待选的刷新" keep "没有待选的刷新" final [920, 960, 1, true, [[1, "room", 2.0, 0]]]
+QA other start [920, 960, 1, false, [[1, "edge", 2.0, 1.0], [2, "edge", -1, 0]]] why ""
+QA other result "" disk [920, 960, 1, true, [[1, "room", 2.0, 0], [2, "edge", -1, 0]]] replay "没有待选的刷新" keep "没有待选的刷新" final [920, 960, 1, true, [[1, "room", 2.0, 0], [2, "edge", -1, 0]]]
+QA both start [920, 960, 1, false, [[1, "edge", 2.0, 1.0], [2, "edge", 2.0, 0]]] why "这次刷新的记录对不上，只能保留原词条收尾"
+QA both result "这次刷新的记录对不上，只能保留原词条收尾" disk [920, 960, 1, false, [[1, "edge", 2.0, 1.0], [2, "edge", 2.0, 0]]] replay "这次刷新的记录对不上，只能保留原词条收尾" keep "" final [920, 960, 1, true, [[1, "edge", 2.0, 0], [2, "edge", 2.0, 0]]]
+QA move start [920, 960, 1, false, [[1, "edge", 2.0, 0], [2, "edge", 2.0, 1.0]]] why "这次刷新的记录对不上，只能保留原词条收尾"
+QA move result "这次刷新的记录对不上，只能保留原词条收尾" disk [920, 960, 1, false, [[1, "edge", 2.0, 0], [2, "edge", 2.0, 1.0]]] replay "这次刷新的记录对不上，只能保留原词条收尾" keep "" final [920, 960, 1, true, [[1, "edge", 2.0, 0], [2, "edge", 2.0, 0]]]
+QA missing start [920, 960, 1, false, [[1, "edge", 2.0, 0]]] why "这次刷新的记录对不上，只能保留原词条收尾"
+QA missing result "这次刷新的记录对不上，只能保留原词条收尾" disk [920, 960, 1, false, [[1, "edge", 2.0, 0]]] replay "这次刷新的记录对不上，只能保留原词条收尾" keep "" final [920, 960, 1, true, [[1, "edge", 2.0, 0]]]
+QA empty start [920, 960, 1, false, [[1, "edge", 2.0, 1.0]]] why "这次刷新的记录对不上，只能保留原词条收尾"
+QA empty result "这次刷新的记录对不上，只能保留原词条收尾" disk [920, 960, 1, false, [[1, "edge", 2.0, 1.0]]] replay "这次刷新的记录对不上，只能保留原词条收尾" keep "" final [920, 960, 1, true, [[1, "edge", 2.0, 0]]]
+QA cut start [920, 960, 1, false, [[1, "edge", 2.0, 1.0]]] why "这次刷新的记录对不上，只能保留原词条收尾"
+QA cut result "这次刷新的记录对不上，只能保留原词条收尾" disk [920, 960, 1, false, [[1, "edge", 2.0, 1.0]]] replay "这次刷新的记录对不上，只能保留原词条收尾" keep "" final [920, 960, 1, true, [[1, "edge", 2.0, 0]]]
+QA badpaid start [920, 960, 1, false, [[1, "edge", 2.0, 1.0]]] why "这次刷新的记录对不上，只能保留原词条收尾"
+QA badpaid result "这次刷新的记录对不上，只能保留原词条收尾" disk [920, 960, 1, false, [[1, "edge", 2.0, 1.0]]] replay "这次刷新的记录对不上，只能保留原词条收尾" keep "" final [920, 960, 1, true, [[1, "edge", 2.0, 0]]]
+QA unpaid start [920, 960, 1, false, [[1, "edge", 2.0, 1.0]]] why "这次刷新的记录对不上，只能保留原词条收尾"
+QA unpaid result "这次刷新的记录对不上，只能保留原词条收尾" disk [920, 960, 1, false, [[1, "edge", 2.0, 1.0]]] replay "这次刷新的记录对不上，只能保留原词条收尾" keep "" final [920, 960, 1, true, [[1, "edge", 2.0, 0]]]
+QA twoholds start [920, 960, 1, false, [[1, "edge", 2.0, 1.0], [2, "edge", 2.0, 1.0]]] why "这次刷新的记录对不上，只能保留原词条收尾"
+QA twoholds result "这次刷新的记录对不上，只能保留原词条收尾" disk [920, 960, 1, false, [[1, "edge", 2.0, 1.0], [2, "edge", 2.0, 1.0]]] replay "这次刷新的记录对不上，只能保留原词条收尾" keep "" final [920, 960, 1, true, [[1, "edge", 2.0, 0], [2, "edge", 2.0, 0]]]
+QA board loaded true
+QA board start [920, 960, 1, false, [[1, "edge", 2.0, 1.0]]] why ""
+QA board result "" disk [920, 960, 1, true, [[1, "room", 2.0, 0]]] replay "没有待选的刷新" keep "没有待选的刷新" final [920, 960, 1, true, [[1, "room", 2.0, 0]]]
+QA zero start [920, 960, 1, false, [[1, "edge", 2.0, 1.0]]] why "这次刷新的记录对不上，只能保留原词条收尾"
+QA zero result "这次刷新的记录对不上，只能保留原词条收尾" disk [920, 960, 1, false, [[1, "edge", 2.0, 1.0]]] replay "这次刷新的记录对不上，只能保留原词条收尾" keep "" final [920, 960, 1, true, [[1, "edge", 2.0, 0]]]
+QA modern start [920, 960, 1, false, [[1, "edge", 2.0, { "key": "dummy", "op": 1.0 }]]] why "这次刷新的记录对不上，只能保留原词条收尾"
+QA modern result "这次刷新的记录对不上，只能保留原词条收尾" disk [920, 960, 1, false, [[1, "edge", 2.0, { "key": "dummy", "op": 1.0 }]]] replay "这次刷新的记录对不上，只能保留原词条收尾" keep "" final [920, 960, 1, true, [[1, "edge", 2.0, 0]]]
+QA num start [920, 960, 1, false, [[1, "edge", 2.0, 1.0]]] why "这次刷新的记录对不上，只能保留原词条收尾"
+QA num result "这次刷新的记录对不上，只能保留原词条收尾" disk [920, 960, 1, false, [[1, "edge", 2.0, 1.0]]] replay "这次刷新的记录对不上，只能保留原词条收尾" keep "" final [920, 960, 1, true, [[1, "edge", 2.0, 0]]]

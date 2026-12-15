@@ -7,3 +7,7 @@ P05-6 新增服务层缺陷，待独立修复线程处理。暂缓跨档转移�
 3. 实际返回成功。B 余额 980/990，总次数、转移次数均为 1，目标第二条变 room 2，来源 2 消失。A 仍各 1000，计数 0，物品两件。另组两边先预览，[两份报价相同](../../../reports/testing/evidence/2026-12-15-qa-refresh-identity/tx.txt)。无重复结算。
 
 [quote_key 和 submit](https://github.com/oZlUche/packsoudc/blob/1fe3f8ff9/core/meta/affix_transfer.gd#L215-L245)与[提交入口](https://github.com/oZlUche/packsoudc/blob/1fe3f8ff9/core/run/game_flow.gd#L1138-L1152)未核对报价所属会话。请绑定实际存档会话，在扣款和移除来源前拒绝跨档及失效确认。补同号同物同快照异档、切档返回、实际成交重交、写失败与同会话正常确认对照。拒绝须零变化，正常只消耗指定来源一次。修复回开发分支，回填 SHA、命令及退出码。
+
+## 2026-12-15 · 两个实体测试档补证
+
+[6117448fd 交接](https://github.com/oZlUche/packsoudc/pull/1388#issuecomment-7730787621) · [逐档回读](../../../reports/testing/evidence/2026-12-15-qa-joined/slots.txt)。同一 GameFlow 和独立 SaveSlots，用 use_slot 分别建同布局同余额档。load_slot(1) 报价后 load_slot(2) 提交原 key，档 2 只剩一件，980/990，档 1 两件未动。另起 1→2→1 也能按原报价扣档 1。请覆盖两种切换及新报价正例。服务层确认，界面携带旧报价未确认。
