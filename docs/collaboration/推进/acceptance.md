@@ -2,6 +2,18 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="parcel-delivery"></a>
+## 2026-12-15 · 开包交件及两线合流决定
+
+[一线简报](https://github.com/oZlUche/packsoudc/blob/f48f31ad9/docs/collaboration/推进/2026-12-15-claude-1-P06-4-r2-open-parcel.md)与[二线记录](https://github.com/oZlUche/packsoudc/blob/4b2697a42/docs/collaboration/推进/工作中/claude-2/P06-4B-r2.md)分开接收。[亲测记录](../../reports/testing/2026-12-15-parcel-handoff.md)确认一线样本开包、重访的数量变化。二线判定沿用已核代码 `bcff21965`。未验合流，未放行 P06。
+
+1. 有明确可恢复的操作就写操作名，例如「继续搜索 / Resume search」。只返回节点时保留「回到这个点」。仅回滚已确认且原包仍在时说「没能开启，包裹还在原处。」旧请求用「包裹状态已变化，请重新查看。」待核用「正在核对包裹，暂时无法开启。」中英一致，均不暗示包内物品。
+2. 调查保留偏心虚线圈，不叠加方位文字或精确地点。结案接受两行悬停，标明地点与已知风险，不承诺安全。
+3. 需要合流版本。[1D](发布/P07-1D.md) 交件后回 [#1466](https://github.com/oZlUche/packsoudc/pull/1466) 追加提交，按[接线要求](发布/P06-4.md#join-4b)完成。二线无需重开 4B。
+4. 允许先写局内、再写局外。首写前留下可核对的事务依据，完成前不展示、不允许取物。中断后在任何访问前对照两侧事件、原件、容器和提交进度，证据完整才补完。仅有 opened 标记不能删包。失败恢复到一致的开启前状态，无法确定则暂缓该笔，不能让两份同时可用或从历史补发。
+
+**二线凭据期限。** 按存档槽、本趟、本图保留至本局结算持久化且跨文件事务已处理完。取空仍保留空容器身份，容器缺失不能当作取空。清理后不累积历史凭据，换局不能复用。原件核验范围见 [QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md)，原有局部限制不变。两线继续按[发布区](发布/README.md)接续。
+
 <a id="parcel-clues"></a>
 ## 2026-12-15 · 协会线索分级
 
