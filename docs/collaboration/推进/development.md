@@ -12,3 +12,4 @@
 - [P05-4 现有入口梳理（只读）](2026-12-15-claude-P05-4-entry-survey.md)：刷新候选（POOL_PROCESS、process_cap 已有，缺单位重抽）、付费锁位（没有，需加实例锁位）、读档恢复（原子写、写失败回滚已有，缺待选记录）；4 个设计点请 Codex 定。没改代码。
 - [P05-4 刷新代表样本与恢复入口（只读）](2026-12-15-claude-P05-4-refresh-samples.md)：探针 `tools/p05/refresh_samples.gd`，1789 位：空 246 / 仅一项 532 / 多项 1011，附代表样本与概率；标出读档、继续、回滚、页签、待选保护各入口。没改加工代码、配置、存档。
 - [QA-Gold-Off 补测](2026-12-15-claude-QA-Gold-Off.md)：测试 `ca8a0cb08` + `32535cff4`，test_p05_gold 新增 run_off_legacy（金档关、名单空 → 不在名单；real_keys 旧值空、恢复后 slot:1），全量 62577/457 EXIT 0，待排查复测。
+- [QA-Craft-Order](2026-12-15-claude-QA-Craft-Order.md)：代码 `92d7785e1`，标准制作存盘失败撤回时还原仓库顺序与置入序号，旧接口重试不再改扣同价异物；新套件 35 项（旧代码 3 失败），全量 62612/458 EXIT 0。待排查复测。
