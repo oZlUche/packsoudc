@@ -6,7 +6,7 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 
 | 顺序 | 编号 | 影响 | 状态 |
 |---|---|---|---|
-| 1 | [QA-Recovery-Identity](QA-Recovery-Identity.md) | 同一追索键连续三次售出并撤离，额外兑现 90 金 | 待修复 |
+| 1 | [QA-Recovery-Identity](QA-Recovery-Identity.md) | 同一追索键可反复售卖、合成或熔铸，一件骨刺做出三件霜牙 | 待修复 |
 | 2 | [QA-Recovery-Legacy](QA-Recovery-Legacy.md) | P06-3 完整试验档升级后占用行囊却无法放置 | 待修复 |
 | 3 | [QA-Loss-Conflict](QA-Loss-Conflict.md) | 重号冲突仍永久结算，限异常档，P06-3 和 4 均复现 | 待修复 |
 | 4 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 最终候选回归 | 待补验 |

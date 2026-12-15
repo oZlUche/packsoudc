@@ -15,3 +15,11 @@
 3. **边界补验。** 选图、同趟再进、出发保存失败重启，核对次数和原件的唯一归属。区分当前候选与接入 [4B 复测版](https://github.com/oZlUche/packsoudc/pull/1417)后的增量。只暂停存疑原件的交付与重建，不阻塞提示或其他机制开发。
 
 [主线已测范围](../../../reports/testing/2026-12-15-p06-recovery-eligibility.md) · 后续请在此记录 SHA、可达性、前后账目、结果与修复 PR。
+
+## 2026-12-15 · 合成、熔铸与消耗后同键复领
+
+**严重，待修复。** 同一结算判断引起，沿用本单。[通知](https://github.com/oZlUche/packsoudc/pull/1413#issuecomment-7737670605) · [账目交接](https://github.com/oZlUche/packsoudc/pull/1413#issuecomment-7737725418) · [完整报告](../../../reports/testing/2026-12-15-qa-recovery-use.md)。暂停受影响原件再次追索、重建和由此重复取得产物的路线。
+
+1. 4fcc59b56，试验开，种子 1，仓库噬血骨刺带入后战败。三次同章分别带一件霜腺，装备信使背囊，取回骨刺放进背包。将霜腺放地面，用骨刺与其合成霜牙。远程托付成品，保存并读回，确认封存，再战败。下趟重试。
+2. 预期首次拾回后旧键终止。实际合成删除两个输入，成品已封存入库，但旧键仍判 left。[三个独立进程](../../../reports/testing/evidence/2026-12-15-qa-recovery-use/three.txt)消耗霜腺编号 3、4、5，获得霜牙 6、7、8。同键可重复取原料两次。无手动读档、未托付成品也误判。熔铸消耗骨刺、将铸牌附到短剑再托付也可重领。
+3. 请覆盖 [合成](https://github.com/oZlUche/packsoudc/blob/4fcc59b56/core/run/modules/crafting_module.gd#L120-L161)、[熔铸](https://github.com/oZlUche/packsoudc/blob/4fcc59b56/core/run/game_flow.gd#L2008-L2024)、献祭与损毁。在成功拾取时持久确认，不能依赖消耗后仍存在原实例。验收要求每一旧键最多取一次，三份霜腺只有一份能和该骨刺合成，其余保留。成品、附魔和托付仅记一次。直接附魔再败允许新键，托付原件、取回失败和写盘失败保留原规则。
