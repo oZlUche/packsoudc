@@ -1,0 +1,19 @@
+{
+	"checks": 226,
+	"elapsed_ms": 181,
+	"failures": [],
+	"gaps": [],
+	"skips": [],
+	"suites": [
+		{
+			"checks": 226,
+			"methods": {
+				"run_pure": 6,
+				"run_rejects": 140,
+				"run_selected": 80
+			},
+			"path": "res://tests/run/test_p06_recovery_location.gd",
+			"usec": 639
+		}
+	]
+}
