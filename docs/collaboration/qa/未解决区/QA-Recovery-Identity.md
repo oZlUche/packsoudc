@@ -1,5 +1,12 @@
 # QA-Recovery-Identity · 追索原件与旧记录
 
+**严重，待合流复测。** [通知主线及修复线](https://github.com/oZlUche/packsoudc/pull/1436#issuecomment-7740620766) · [复测与账目](../../../reports/testing/2026-12-15-qa-recovery-normal.md)
+
+- #1436 a761afec4，试验开，free_mode 种子 1 从仓库带大魔导杖战败。后续三趟种子 1005 取回，商店 37 卖出、离店存读再败，三次同键，每次 80 → 260。只卖一次、另两趟未取再败也会 expired 并 eligible。种子 1 取回刹那，在 16 熔铸并远程托付铸牌也能连续三次，仓库共三枚，原键 eligible。直接托付原件则关闭。
+- recovery.gd:205 仍以结算残留实物推断取回。rebuild.gd:136 接受三次真实扣次，无法纠正上游误判。#1428 的 852c2e87e 两条均首次 picked，后续 closed，尚无重建模块。请合入取回记录后对照，首次处置终止旧键，重启及后续三趟不得复领或给同键资格。历史误过期记录的处理交主线确认。写盘失败待验，存疑键交易维持暂停。
+
+以下为历史交接。
+
 **待补真实成交。** [已交修复线](https://github.com/oZlUche/packsoudc/pull/1428#issuecomment-7739290506)。保留现有 board.remove 对照，新增真实商店成交、离店存读、撤离、下一趟同键不再出现及余额只结一次。熔铸和写盘失败仍待验。 · [复测证据](../../../reports/testing/2026-12-15-qa-rebuild-trail.md)
 
 以下为历史记录。
