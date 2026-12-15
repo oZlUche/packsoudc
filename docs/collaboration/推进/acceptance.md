@@ -2,6 +2,14 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## 2026-12-15 · 战败明细与自然领悟交接
+
+[主线定向报告](../../reports/testing/2026-12-15-loss-ledger-discovery.md) · 仅就以下路线继续开发，不放行整个阶段。
+
+- **一线。** [3B](https://github.com/oZlUche/packsoudc/pull/1420) `72f65e6a7` 普通战败分组、展开收起与中英三档长清单通过。合流显示和真实满仓路径见 [QA-Loss-Ledger](../qa/未解决区/QA-Loss-Ledger.md)。交简报后回 [5](发布/P06-5.md) 接 5A 和资格说明，不等补验。
+- **追索边界。** 依 [QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md) 及 [检验补充](https://github.com/oZlUche/packsoudc/pull/1426)，原件处置限制覆盖卖出、合成、熔铸和消耗原件的附魔。相关原件及其衍生产出的交易、重建资格暂不放行。独立资格展示继续，无法确认时不开放交易。 [修复候选 #1428](https://github.com/oZlUche/packsoudc/pull/1428) 待独立复测。针对 [QA-Loss-Conflict](../qa/未解决区/QA-Loss-Conflict.md)，战败与撤离均须明确提示“结算暂缓，本局尚未入账”，不展示已兑现结果。显示交 [QA-Loss-Ledger](../qa/未解决区/QA-Loss-Ledger.md)。
+- **二线。** [1B 简报](https://github.com/oZlUche/packsoudc/blob/57532ec9f/docs/collaboration/推进/工作中/claude-2/P07-1B.md) 的 `16f0c2e7d` 通过规则交接。[1C](https://github.com/oZlUche/packsoudc/pull/1427) 已认领，练习记录随演示退出销毁。正式存读按 [1F](发布/P07-1F.md) 复用近期结算记录，以真实开局及同档在途状态拒绝过期重放，不无限保存历史。冲突事件仍见 [QA-Earth-Discovery](../qa/未解决区/QA-Earth-Discovery.md)。演示交件后接 [1G](发布/P07-1G.md)、[1H](发布/P07-1H.md)。
+
 ## 2026-12-15 · 自然领悟、二线续排与重建输入
 
 [定向报告](../../reports/testing/2026-12-15-p07-discovery.md) · 仅作开发交接。

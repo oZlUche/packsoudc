@@ -10,7 +10,7 @@
 | 一线 | [P06-2 牺牲匣与旧包](P06-2.md) | [#1403 已交件](https://github.com/oZlUche/packsoudc/pull/1403) | `collab/p06-2-protection` |
 | 一线 | [P06-3 遗失行囊](P06-3.md) | [#1407 已交件](https://github.com/oZlUche/packsoudc/pull/1407)，代码 `e123155b5` | `collab/p06-3-loss` |
 | 一线 | [P06-4 同章追索](P06-4.md) | [#1413 基础交件](https://github.com/oZlUche/packsoudc/pull/1413)，待正式 4B 和协会提示 | `collab/p06-4-recovery` |
-| 一线 | [P06-3B 战败明细](P06-3B.md) | [#1420 已认领](https://github.com/oZlUche/packsoudc/pull/1420)，只读明细与待领导航 | `collab/p06-3b-loss-ledger-r1` |
+| 一线 | [P06-3B 战败明细](P06-3B.md) | [#1420 开发中](https://github.com/oZlUche/packsoudc/pull/1420)，`72f65e6a7` 正常明细已核，待简报 | `collab/p06-3b-loss-ledger-r1` |
 | 一线 | [P06-5 基础重建](P06-5.md) | [#1418 占用扫描已交](https://github.com/oZlUche/packsoudc/pull/1418)，可接 5A，真实交易另需稳定的 P05 制造服务 | `collab/p06-5-rebuild` |
 | 一线 | [P06-2A 获取与空匣预告](P06-2A.md) | 已有 2 的可玩版，可独立接 | `collab/p06-2a-bag-access-r1` |
 | 一线 | [P07-1D 实战传递记录](P07-1D.md) | 已有 P04 和 P07-0，可独立接 | `collab/p07-1d-earth-events-r1` |
@@ -21,8 +21,8 @@
 | 二线 | [P06-4B 追索机会与末次离章](P06-4B.md) | [#1408 已交件](https://github.com/oZlUche/packsoudc/pull/1408)，接[复测版 `716557d78`](https://github.com/oZlUche/packsoudc/pull/1417) | `collab/p06-4b-window-r1` |
 | 二线 | [P06-5A 基础版重建资格](P06-5A.md) | [#1414 已交件](https://github.com/oZlUche/packsoudc/pull/1414)，代码 `57c011f45` | `collab/p06-5a-eligibility-r1` |
 | 二线 | [P07-1A 双盾分担](P07-1A.md) | [#1416 已交件](https://github.com/oZlUche/packsoudc/pull/1416)，代码 `e579724fd` | `collab/p07-1a-earth-share-r1` |
-| 二线 | [P07-1B 自然领悟](P07-1B.md) | [#1423 已认领](https://github.com/oZlUche/packsoudc/pull/1423)，代码 `fd6887a64` 已定向核对 | `collab/p07-1b-earth-discovery-r1` |
-| 二线 | [P07-1C 可玩演示](P07-1C.md) | 1A、1B 均交出，复用 P07-0 | `collab/p07-1c-earth-demo-r1` |
+| 二线 | [P07-1B 自然领悟](P07-1B.md) | [#1423 已交件](https://github.com/oZlUche/packsoudc/pull/1423)，代码 `16f0c2e7d` 已定向核对 | `collab/p07-1b-earth-discovery-r1` |
+| 二线 | [P07-1C 可玩演示](P07-1C.md) | [#1427 已认领](https://github.com/oZlUche/packsoudc/pull/1427)，复用 P07-0 | `collab/p07-1c-earth-demo-r1` |
 | 二线 | [P07-1G 双盾渐进提示](P07-1G.md) | 1C 交可操作演示后接，沿用其窗口 | `collab/p07-1g-earth-hints-r1` |
 | 二线 | [P07-1H 大地禁用预览](P07-1H.md) | 1G 后接，独立于 1B、1C 和 1G，可提前切入 | `collab/p07-1h-earth-pool-preview-r1` |
 | 一线交候选，检验线验证 | [P06-6 综合提测](P06-6.md) | P05 验收交付、5 真实交易可用，整合 2A | `collab/p06-6-candidate` |
@@ -38,7 +38,7 @@
 <a id="claude-2"></a>
 ## 二线接单顺序
 
-1. [#1423](https://github.com/oZlUche/packsoudc/pull/1423) 交出代码、命令与简报后直接接 **[1C](P07-1C.md) → [1G](P07-1G.md) → [1H](P07-1H.md)**。1C 和 1H 分别从 [#1397](https://github.com/oZlUche/packsoudc/pull/1397) 的已核验版本起步。1G 只接 1C。任务读最新 main，开发用卡上代码基线。
+1. [#1423](https://github.com/oZlUche/packsoudc/pull/1423) 已交件，沿用 [#1427](https://github.com/oZlUche/packsoudc/pull/1427) 继续 **[1C](P07-1C.md) → [1G](P07-1G.md) → [1H](P07-1H.md)**。1C 和 1H 分别从 [#1397](https://github.com/oZlUche/packsoudc/pull/1397) 的已核验版本起步。1G 只接 1C。任务读最新 main，开发用卡上代码基线。
 2. 缺上游时记录暂停点，转做独立的 1H。一次只写一张，下个交接点优先恢复已具备条件的原卡。已交内容跳过。开始 1G 或提前切到 1H 时在本人记录和 PR 回报余量，继续可做的工作。
 
 ## 两线共同约定
