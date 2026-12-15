@@ -11,6 +11,7 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 | 3 | [QA-Transfer-Data](QA-Transfer-Data.md) | 来源异常、目标未知条仍可付费消耗来源 | 复测退回 |
 | 4 | [QA-Selector-Blank](QA-Selector-Blank.md) | 遗失筛选接受纯空白定义，限异常输入 | 待修复 |
 | 5 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 后续修复合流及最终候选回归 | 待补验 |
+| 6 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | P06-1 来源固定件数、扩容旧档与仓满恢复 | 待补验 |
 
 568a1817c [Process-Session](../已复测/QA-Process-Session.md) · [Refresh-Legacy](../已复测/QA-Refresh-Legacy.md) · [Earth-Isolation](../已复测/QA-Earth-Isolation.md) · [第四批复测](../../../reports/testing/2026-12-15-qa-batch4.md) · [Transfer-Session](../已复测/QA-Transfer-Session.md) · [Transfer-Owner](../已复测/QA-Transfer-Owner.md) · [Transfer-Confirm](../已复测/QA-Transfer-Confirm.md) · [Earth-Window](../已复测/QA-Earth-Window.md) · [Refresh-Font](../已复测/QA-Refresh-Font.md)。
 
