@@ -16,6 +16,8 @@ const STAMINA_MISS := &"stamina_miss"
 const BLOCK := &"block"
 const ARMOR := &"armor"
 const COUNTER := &"counter"
+## P07-1D：大地守护这一场实际分给了邻盾（[P07EarthEvents.fact_of]，不占上面那两条，跟在后面）
+const EARTH := &"earth"
 
 
 ## [param side] 那一方的事实（玩家是 0）：[{kind, side, uid, value, at, event}…]，最多 [constant MAX] 条。
@@ -76,7 +78,29 @@ static func text(fact: Dictionary, names: Dictionary = {}) -> String:
 			return UiText.t("fact.counter") % [name, v] if name != "" else UiText.t("fact.counter_plain") % v
 		ARMOR:
 			return UiText.t("fact.armor") % v
+		EARTH:
+			return earth_text(fact.get("earth", {}), names)
 	return ""
+
+
+## P07-1D：「来源盾自得 +a，分给目标盾 +b」；两面同名就各带格子坐标（从 0 起，左上角）区分
+static func earth_text(ev: Dictionary, names: Dictionary = {}) -> String:
+	var a := _name_of(ev, "from", names)
+	var b := _name_of(ev, "to", names)
+	if a == b:
+		var ca: Array = ev.get("from_cell", [0, 0])
+		var cb: Array = ev.get("to_cell", [0, 0])
+		a = UiText.t("fact.earth_at") % [a, int(ca[0]), int(ca[1])]
+		b = UiText.t("fact.earth_at") % [b, int(cb[0]), int(cb[1])]
+	return UiText.t("fact.earth") % [a, int(ev.get("from_gain", 0)), b, int(ev.get("to_gain", 0))]
+
+
+static func _name_of(ev: Dictionary, side: String, names: Dictionary) -> String:
+	var uid := int(ev.get(side, 0))
+	var n := String(names.get(uid, names.get(str(uid), "")))
+	if n != "":
+		return n
+	return String(ev.get(side + "_def", "?"))     # 名字表里没有（不该发生）：报定义，不猜
 
 
 static func _add(into: Dictionary, uid: int, amount: int, at: int, index: int) -> void:

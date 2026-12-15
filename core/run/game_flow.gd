@@ -2539,11 +2539,12 @@ func _adopt(state: RunState) -> void:
 			meta.note_bark(speaker, BarkScript.remember(r.log, won, r.buffs))
 		_record_damage(state, node, r, won)     # 435：伤害统计写进这一局的文件（跳过回放也写）
 		var replay_path := _record_replay(state, node, r, won)     # 472：本局回放簿
+		var earth := P07EarthEvents.receive(state, settings.save_slot, ev.last_battle, won) if settings != null and settings.earth_trial else []     # P07-1D
 		_push({"screen": Screen.BATTLE, "node": node, "result": r, "won": won, "new_reactions": fresh,
 			"speaker": speaker, "bark_memory": bark_before, "bark_mid": BarkDef.mid_lines(b_type),
 			"player": ev.last_battle.get("player", null), "enemy": ev.last_battle.get("enemy", null),
 			"enemy_content": ev.last_battle.get("content", {}), "battle_id": ev.last_battle.get("battle_id", ""),
-			"before": ev.last_battle.get("before", {}), "replay_path": replay_path}))
+			"before": ev.last_battle.get("before", {}), "replay_path": replay_path, "earth": earth}))
 	# 合成在整理面板里拖放后确认（314），提示就在面板上，不再排结果屏
 	state.loot_pending.connect(func(container: GridInventory):
 		# 一步之内可能来两份（打赢的尸体 + 搜索收获），RunState 已经并成一份，队里留一个就够

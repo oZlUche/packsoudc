@@ -116,6 +116,8 @@ var _footer: HBoxContainer = null
 ## P04-4（A9）：战后事实（铜面板底栏左半、贴着「继续」那一侧；回放簿自己摆，关掉 [member facts_enabled]）
 var facts_enabled := true
 var _facts: BattleFactsBox = null
+## P07-1D：这一场的大地守护传递（[method P07EarthEvents.fact_of] 那种行），战斗屏开场给；回放簿不给
+var earth_facts: Array[Dictionary] = []
 var _plate_slots: Array[Control] = []
 ## 157：拖时间轴之前在不在放（松手按原状态接着放）
 var _resume_after_scrub := false
@@ -725,7 +727,9 @@ func _finish() -> void:
 	_flush_log(_result.log.size())     # 272：战记末行 = 战报
 	_report.visible = not bronze
 	if _facts != null and facts_enabled:
-		_facts.show_facts(PostBattleFacts.of(_result, 0), _panels[0].item_names if not _panels.is_empty() else {})
+		var shown := PostBattleFacts.of(_result, 0)
+		shown.append_array(earth_facts)     # P07-1D：大地守护实际分给邻盾的那几对，跟在原有两条后面
+		_facts.show_facts(shown, _panels[0].item_names if not _panels.is_empty() else {})
 	_sync_buttons()
 	if result_cue(_result) != &"":
 		_sfx(result_cue(_result))
@@ -1132,6 +1136,7 @@ func _build_footer() -> void:
 			_facts.fact_pressed.connect(_on_fact)
 			half.add_child(_facts)
 			var place := func() -> void:
+				_facts.wrap_width = maxf(160.0, half.size.x - FACTS_GAP - 2.0 * UiTheme.TOOLTIP_MARGIN)     # P07-1D：大地守护那一行别钻到「继续」底下
 				var sz := _facts.get_combined_minimum_size()
 				_facts.size = sz
 				_facts.position = Vector2(maxf(0.0, half.size.x - sz.x - FACTS_GAP), floorf((half.size.y - sz.y) * 0.5))

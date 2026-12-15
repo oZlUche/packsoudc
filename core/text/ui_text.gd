@@ -2070,6 +2070,8 @@ const TEXT := {
 	"fact.counter": {"zh": "%s反击造成 %d 点伤害", "en": "%s's counterattacks dealt %d damage"},
 	"fact.counter_plain": {"zh": "反击造成 %d 点伤害", "en": "Counterattacks dealt %d damage"},
 	"fact.armor": {"zh": "【护甲】实际吸收 %d 点伤害", "en": "Armor absorbed %d damage"},
+	"fact.earth": {"zh": "【大地守护】%s自得【格挡】+%d，分给%s【格挡】+%d", "en": "[Earth's Guard] %s kept +%d Block and gave %s +%d Block"},     # P07-1D
+	"fact.earth_at": {"zh": "%s（%d,%d）", "en": "%s (%d,%d)"},
 	"fact.tip": {"zh": "点一下，在战记里看这几下", "en": "Click to see these moments in the battle log"},
 	"fx.call_item": {"zh": "出手后调用左边紧挨着的道具一次（它忽略自己的冷却，消耗照付）", "en": "after acting, calls the item directly to its left once (it ignores its own cooldown but still pays its costs)"},
 	"fx.fire_enchant": {"zh": "出手时附带火焰伤害：武器伤害的 %d%%，至少 %.0f 点", "en": "each hit adds Fire damage: %d%% of the weapon's damage, at least %.0f"},

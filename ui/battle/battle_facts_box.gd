@@ -8,6 +8,13 @@ signal fact_pressed(fact: Dictionary)
 const FONT := 15
 
 var _rows: VBoxContainer
+## P07-1D：大地守护那一行最宽能有多宽（宿主按左半边留出来的地方给；0 = 不限）。超了就折行，不钻到「继续」底下
+var wrap_width := 0.0:
+	set(v):
+		if is_equal_approx(v, wrap_width):
+			return
+		wrap_width = v
+		_rewrap()
 var _facts: Array[Dictionary] = []
 
 
@@ -26,6 +33,13 @@ func show_facts(list: Array[Dictionary], names: Dictionary = {}) -> void:
 	UiTheme.clear_children(_rows)
 	for f in _facts:
 		var fact := f
+		if StringName(String(fact.get("kind", ""))) == PostBattleFacts.EARTH:     # P07-1D：没有战记证据可跳，只是一行字
+			var l := UiTheme.make_label(PostBattleFacts.text(fact, names), FONT)
+			l.name = "EarthFact"
+			l.set_meta(&"fact", fact)
+			_rows.add_child(l)
+			_wrap(l)
+			continue
 		var b := UiTheme.make_button(PostBattleFacts.text(fact, names), func() -> void: fact_pressed.emit(fact), UiTheme.TIER_PLAIN, FONT)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.flat = true
@@ -34,6 +48,24 @@ func show_facts(list: Array[Dictionary], names: Dictionary = {}) -> void:
 		b.set_meta(&"fact", fact)
 		_rows.add_child(b)
 	visible = not _facts.is_empty()
+
+
+func _rewrap() -> void:
+	if _rows == null:
+		return
+	for c in _rows.get_children():
+		if c is Label:
+			_wrap(c)
+
+
+## 先按一行量；比 [member wrap_width] 宽才折行（按那个宽）
+func _wrap(l: Label) -> void:
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	l.custom_minimum_size.x = 0.0
+	var natural := l.get_combined_minimum_size().x
+	if wrap_width > 0.0 and natural > wrap_width:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = wrap_width
 
 
 func clear() -> void:
