@@ -2249,8 +2249,10 @@ func _settle_run() -> void:
 		last_visited = &""
 		# 2026-10-22（作者定）：行囊给的「战败保住几成钱」由 absorb 在战败分支里兑现
 		# 319：见识按总分阶梯发（试玩切片不发）；这一局结算过（重复结算）absorb 什么也不动
-		if p06_on() and not meta.settled_runs.has(result.run_id):
-			P06Recovery.settle(meta, run, result)     # P06-4：这一趟放了行囊的先判取回 / 没取回（再决定能不能留新的一份）
+		if not meta.settled_runs.has(result.run_id):
+			# P06-4：这一趟放了行囊的先判取回 / 没取回（再决定能不能留新的一份）。QA-Recovery-Switch：已经开始的追索按记录收尾，
+			# 不看此刻的试验开关（settle 自己只认 active_run == 这一局）；开关只管开始新的（出发放置、留新的一份）
+			P06Recovery.settle(meta, run, result)
 		if p06_on() and not result.is_extracted() and not meta.settled_runs.has(result.run_id):
 			var rules := lost_pack_rules.duplicate(true)
 			rules["chances"] = int(rules.get("chances", 3)) + P06Recovery.finale_bonus(meta, rules)     # P06-4：结案的额外机会只随新记录写一次
