@@ -8,8 +8,9 @@
 |---|---|---|---|
 | 一线 | [P06-1 共用托付](P06-1.md) | [#1394 已认领](https://github.com/oZlUche/packsoudc/pull/1394)，沿用 `34fcd2120` | `collab/p06-1-entrust` |
 | 一线 | [P06-2 牺牲匣与旧包](P06-2.md) | [#1403 已交件](https://github.com/oZlUche/packsoudc/pull/1403) | `collab/p06-2-protection` |
-| 一线 | [P06-3 遗失行囊](P06-3.md) | [#1407 已认领](https://github.com/oZlUche/packsoudc/pull/1407)，接 3A 后实测 | `collab/p06-3-loss` |
-| 一线 | [P06-4 同章追索](P06-4.md) | 3 有持久记录，接 4A、4B 后实测 | `collab/p06-4-recovery` |
+| 一线 | [P06-3 遗失行囊](P06-3.md) | [#1407 已交件](https://github.com/oZlUche/packsoudc/pull/1407)，代码 `e123155b5` | `collab/p06-3-loss` |
+| 一线 | [P06-4 同章追索](P06-4.md) | [#1413 已认领](https://github.com/oZlUche/packsoudc/pull/1413)，4A、4B 已交 | `collab/p06-4-recovery` |
+| 一线 | [P06-3B 战败明细](P06-3B.md) | 3 已交，独立做三组明细与待领导航 | `collab/p06-3b-loss-ledger-r1` |
 | 一线 | [P06-5 基础重建](P06-5.md) | 4 可确认永久损失，真实交易另需稳定的 P05 制造服务 | `collab/p06-5-rebuild` |
 | 一线 | [P06-2A 获取与空匣预告](P06-2A.md) | 已有 2 的可玩版，可独立接 | `collab/p06-2a-bag-access-r1` |
 | 一线 | [P07-1D 实战传递记录](P07-1D.md) | 已有 P04 和 P07-0，可独立接 | `collab/p07-1d-earth-events-r1` |
@@ -17,8 +18,8 @@
 | 一线 | [P07-1F 发现与偏好](P07-1F.md) | 1E 实际试用生效，1B 发现事件可重放 | `collab/p07-1f-earth-memory-r1` |
 | 二线 | [P06-3A 遗失装备筛选](P06-3A.md) | [#1393 已认领](https://github.com/oZlUche/packsoudc/pull/1393)，沿用 `bfef81358` | `collab/p06-3a-selector-r1` |
 | 二线 | [P06-4A 追索落点选择](P06-4A.md) | [已交件](../已完成/P06-4A.md) | `collab/p06-4a-location-r1` |
-| 二线 | [P06-4B 追索机会与末次离章](P06-4B.md) | [#1408 已认领](https://github.com/oZlUche/packsoudc/pull/1408) | `collab/p06-4b-window-r1` |
-| 二线 | [P06-5A 基础版重建资格](P06-5A.md) | 4B 交出后直接接，不等真实交易 | `collab/p06-5a-eligibility-r1` |
+| 二线 | [P06-4B 追索机会与末次离章](P06-4B.md) | [#1408 已交件](https://github.com/oZlUche/packsoudc/pull/1408)，代码 `cd516c654` | `collab/p06-4b-window-r1` |
+| 二线 | [P06-5A 基础版重建资格](P06-5A.md) | [#1414 已认领](https://github.com/oZlUche/packsoudc/pull/1414) | `collab/p06-5a-eligibility-r1` |
 | 二线 | [P07-1A 双盾分担](P07-1A.md) | **5A 交出后直接接**，独立规则 | `collab/p07-1a-earth-share-r1` |
 | 二线 | [P07-1B 自然领悟](P07-1B.md) | 1A 交出后接，A 遇外部阻塞按卡先做 B | `collab/p07-1b-earth-discovery-r1` |
 | 二线 | [P07-1C 可玩演示](P07-1C.md) | 1A、1B 均交出，复用 P07-0 | `collab/p07-1c-earth-demo-r1` |
@@ -27,8 +28,8 @@
 <a id="claude-1"></a>
 ## 一线接单顺序
 
-1. 继续 [#1407](https://github.com/oZlUche/packsoudc/pull/1407)，按 [3](P06-3.md) 取 `f263125d3` 完整快照。优先接 4 → 5。4 先做地图和恢复，5 先做真实占用扫描与资格展示。交件时核对二线已交代码 SHA，不能用模拟结果宣称接通。
-2. 5 交件后接 **2A → 1D → 1E → 1F**。若主链可做部分已完成，仍缺上游接口、交接或 P05 交付，提前接这条队列里首个条件满足的未做项。2A 和 1D 互不依赖。2A 交 6 整合，不将 2A 当作 3～5 的父版。P07 单独起链。
+1. 继续 [#1413](https://github.com/oZlUche/packsoudc/pull/1413)，优先 4 → 5。4 先做地图和恢复，5 先做真实占用扫描与资格展示。交件时核对二线已交代码 SHA，不能用模拟结果宣称接通。
+2. 5 交件后接 **3B → 2A → 1D → 1E → 1F**。若主链可做部分已完成，仍缺上游接口、交接或 P05 交付，提前接这条队列里首个条件满足的未做项。3B、2A 和 1D 互不依赖。3B 和 2A 各交 6 整合，不当作 4～5 的父版。P07 单独起链。
 3. 切换前把已做部分、可重放 SHA、缺口和恢复条件写进当前记录并在 PR 标明暂停。一次只写一张。下个交接点优先恢复已具备条件的 P06 原卡原分支，完成 2A 后按 [6](P06-6.md) 条件交候选，随后接回未完队列。已做过的跳过，不重复认领，不把等待 QA 视为开发任务。
 4. 领取 1D 时先核对 1A、1B 进度。若 1E 仍缺交件或可开工余量仅剩一项，在当期 PR 提前报缺口给主 Codex 续排。所有卡按下方约定写本人记录，候选勿合并。
 

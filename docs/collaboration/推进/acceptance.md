@@ -2,6 +2,14 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## 2026-12-15 · P06-2、3、4B 开发交接与追索接线
+
+[主线定向报告](../../reports/testing/2026-12-15-p06-loss-window.md) · 三个候选的正常路线支持继续开发。尚未放行 P06 全阶段。
+
+- **保护与遗失。** [#1403](https://github.com/oZlUche/packsoudc/pull/1403) `5b83712af` 与 [#1407](https://github.com/oZlUche/packsoudc/pull/1407) `e123155b5` 已跑保护、遗失和筛选。确认已接 `f263125d3`。初试采用现有可配置名单，稀有及以上的武器、盾、防具允许包含独一装备，排除禁止随机来源的专属件。已有行囊不覆盖，独有占用持续到确认解除。数量不作验收常量。
+- **归属冲突。** [QA-Loss-Conflict](../qa/未解决区/QA-Loss-Conflict.md) 限异常结算，保留可恢复状态，不判永久损失，不发补偿或副本，不设额外领奖入口。正常无候选、已有记录和同章追索继续。战败逐件解释交新卡 [P06-3B](发布/P06-3B.md)，不打断 4。
+- **追索期限。** [#1408](https://github.com/oZlUche/packsoudc/pull/1408) `cd516c654` 正常窗口可接 [#1413](https://github.com/oZlUche/packsoudc/pull/1413)。新遗失记录尚未落图，窗口从 waiting 开始。末次放置后余零仍能取，未取离章才到期。见 [4 的字段映射](发布/P06-4.md)。[QA-Window-State](../qa/未解决区/QA-Window-State.md) 所列矛盾终态不放行，不能据此重建。二线继续 [5A](发布/P06-5A.md)。
+
 <a id="p06-bag-access"></a>
 ## 2026-12-15 · P06-2 设计答复与一线续单
 
