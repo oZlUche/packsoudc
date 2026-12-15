@@ -150,6 +150,8 @@ static func on_arrive(meta: MetaState, run: RunState, node: MapNode) -> ItemInst
 	var record := meta.lost_pack
 	if String(record.get("key", "")) != String(node.content[TAG]) or String(record.get("status", "")) != ACTIVE or String(record.get("active_run", "")) != run.run_id:
 		return null     # 旧索引：记录已终止或换了一份，不再给
+	if P06LostPack.why_bad(record, run.items) != "":
+		return null     # QA-Recovery-Legacy：原件读不出 / 身份不符，不给、不碰记录
 	var inst := ItemInstance.from_dict(record["item"] as Dictionary, run.items)
 	if inst == null:
 		return null

@@ -294,3 +294,39 @@ static func run_craft_three_trips(t: TestCase) -> void:
 	t.eq(crafted, 1, "三趟只合成一次")
 	t.eq(String(f.meta.lost_pack.get("key", "")) == "" or String(f.meta.lost_pack.get("def", "")) != "bloodbone_spike" or String(f.meta.lost_pack.get("status", "")) == "recovered", true, "骨刺那份已终止")
 	Support.cleanup(Protect.PREFIX)
+
+
+static func run_legacy_broken_item(t: TestCase) -> void:
+	t.begin("QA-Recovery-Legacy 退回：嵌套原件位置坏了 / 没有编号 / 编号和键不符 —— 不迁移、不放置、不扣次，记录原样留着")
+	var c = NodeScreens._content()
+	var cases := {
+		"位置是空数组": func(r: Dictionary) -> void: (r["item"] as Dictionary)["origin"] = [],
+		"没有编号": func(r: Dictionary) -> void: (r["item"] as Dictionary).erase("uid"),
+		"编号和键不符": func(r: Dictionary) -> void: (r["item"] as Dictionary)["uid"] = int((r["item"] as Dictionary)["uid"]) + 1,
+		"状态不是字典": func(r: Dictionary) -> void: (r["item"] as Dictionary)["state"] = "x",
+	}
+	t.eq(P06LostPack.item_why(_legacy(c)), "", "完整旧记录的原件：能用")
+	for tag in cases:
+		var old := _legacy(c)
+		(cases[tag] as Callable).call(old)
+		var json: Dictionary = JSON.parse_string(JSON.stringify(old))
+		var got := P06LostPack.normalize(json, c.items)
+		t.eq([got.get("status"), got.has("remaining")], ["active", false], "%s：旧记录不迁移" % tag)
+		t.check(P06LostPack.why_bad(got, c.items) != "", "%s：判不能用" % tag)
+		# 新格式（已迁过）里原件坏了：放置也拒绝、不扣次
+		var fresh := _legacy(c)
+		var migrated := P06LostPack.normalize(JSON.parse_string(JSON.stringify(fresh)), c.items)
+		(cases[tag] as Callable).call(migrated)
+		var s := Protect._start(c)
+		var f: GameFlow = s["f"]
+		if f == null:
+			t.check(false, "%s：开局" % tag)
+			continue
+		(s["run"] as RunState).fail(&"qa_legacy_broken")
+		f.resume()
+		f.finish_result()
+		f.meta.lost_pack = migrated.duplicate(true)
+		var run := R._again(c, f)
+		t.eq([f.last_recovery, P06Recovery.placed_node(run) if run != null else -2], ["closed", -1], "%s：不放置" % tag)
+		t.eq(f.meta.lost_pack, migrated, "%s：记录原样、不扣次" % tag)
+		Support.cleanup(Protect.PREFIX)

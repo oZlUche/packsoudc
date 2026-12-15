@@ -40,3 +40,9 @@
 - 改法：`ResultScreen._build_held`：`result.held` 时撤离、战败都只显示标题牌 + 羊皮纸「结算暂缓，物品归属待核实。本局尚未入账。」（英文同义）；局内档确实写成（`RunResult.held_saved`，`RunSave.write == OK`）才加「局内存档已保留，稍后读档会重新结算。」；不摆账单、保险箱、见识、奖励、领物；唯一按钮「回主菜单」。`GameFlow.held_save_path` / `held_pending()`：暂缓档还在时 `start_refusal` 拒绝另开一局，正常结算时清掉。
 - 测试 `tests/ui/test_qa_loss_held.gd`（frame）：撤离 / 战败 × 中 / 英，两句提示、无账单、唯一按钮、226 无裸字、回主菜单、暂缓档在、另开一局被拒且档没被覆盖；写档失败只有第一句。42 项通过；旧结算页 17 项不过，[证据](evidence/2026-12-15-qa-recovery/mutation_held_page_37750064a.txt)。字体 168、结算步骤 177、裸字 226 / 批三、英文 221、文本字段、p06、qa_recovery 均通过；警告新增 0。未重跑全量。
 - 待统一验证：三档字号实机截图；QA-Loss-Ledger 其余三项（pack_left 解释、到账 / 待领对照、窗口按钮）待 3B 合流版本，归排查线核对。
+
+## 退回：QA-Recovery-Legacy 残损原件（#1428 评论 7739058912）
+
+- 原因：迁移和放置只查记录字段，不查嵌套原件。`item.origin = []` 时 `ItemInstance.from_dict` 越界（item_instance.gd:310），放置照扣、抵达无实物；删掉 `item.uid` 仍能领。
+- 改法：`P06LostPack.item_why`（并入 `why_bad`，迁移 / 放置 / 抵达都先过）：编号为正整数且等于行囊键里的编号、位置是两个数、朝向是数、状态是字典。不合格 → 不迁移、`place` 返回 closed 不扣次、`on_arrive` 不给，记录原样。
+- 测试 `run_legacy_broken_item`：位置空数组 / 无编号 / 编号与键不符 / 状态非字典 × 旧格式不迁移 + 新格式不放置不扣次。套件 64；对照 34f27f676 16 项不过，[证据](evidence/2026-12-15-qa-recovery/mutation_broken_item_34f27f676.txt)；越界报错 0。p06 七套件 759，警告新增 0。

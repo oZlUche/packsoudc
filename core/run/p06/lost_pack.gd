@@ -133,6 +133,27 @@ static func why_bad(record: Dictionary, items: ItemDatabase) -> String:
 		return "def_mismatch"
 	if items != null and items.get_def(StringName(def_id)) == null:
 		return "unknown_def"
+	return item_why(record)
+
+
+## QA-Recovery-Legacy 退回：嵌套原件本身读得出来、身份对得上（迁移、放置、抵达前都先过这一关；不合格原样留着、不扣次）。
+## 编号是整数且等于行囊键里的编号；位置是两个数；朝向是数；状态是字典
+static func item_why(record: Dictionary) -> String:
+	var item: Dictionary = record["item"]
+	var uid: Variant = item.get("uid", null)
+	if not (uid is int or uid is float) or float(uid) != float(int(uid)) or int(uid) <= 0:
+		return "bad_item_uid"
+	var key := String(record["key"])
+	if not key.ends_with("#%06d" % int(uid)):
+		return "item_uid_mismatch"
+	var o: Variant = item.get("origin", [0, 0])
+	if not (o is Array) or (o as Array).size() != 2 or not ((o as Array)[0] is int or (o as Array)[0] is float) or not ((o as Array)[1] is int or (o as Array)[1] is float):
+		return "bad_item_origin"
+	var r: Variant = item.get("rot", 0)
+	if not (r is int or r is float):
+		return "bad_item_rot"
+	if item.has("state") and not (item["state"] is Dictionary):
+		return "bad_item_state"
 	return ""
 
 
