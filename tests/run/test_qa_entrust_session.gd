@@ -12,7 +12,7 @@ const PREFIX := "qa_entrust_session"
 static func _snap(run: RunState, uid: int) -> Array:
 	var sm := SafeModule.of(run)
 	var inst := run.storage.get_item(uid)
-	return [inst != null, run.storage.spot_of(uid) if inst != null else null,
+	return [inst != null, str(run.storage.spot_of(uid)) if inst != null else "",
 		JSON.stringify(inst.state, "", true) if inst != null else "", sm.remote_used, sm.is_sealed(uid), sm.inventory.has_item(uid)]
 
 
