@@ -72,6 +72,7 @@ static func frame_trial_flow(t: TestCase, root: Window) -> void:
 			back.pressed.emit()
 		t.check(w.is_queued_for_deletion() or not w.is_inside_tree(), "%s：返回关窗" % lang)
 		t.check(p.is_inside_tree() and p.find_child("EarthTrial", true, false) != null, "%s：万神院页还在、入口还在" % lang)
+		_close(w)
 		p.queue_free()
 		W178._cleanup()
 	UiText.lang = keep_lang
@@ -113,11 +114,20 @@ static func frame_trial_fit(t: TestCase, root: Window) -> void:
 			for k in keys:
 				t.check(frame.encloses((k as Control).get_global_rect()), "%s：「%s」在窗口里 %s ⊂ %s" % [tag, (k as Button).text, (k as Control).get_global_rect(), frame])
 			t.check(frame.encloses((w._report.get_parent() as Control).get_global_rect()), "%s：右栏在窗口里" % tag)
-			w.queue_free()
+			_close(w)     # QA-Earth-Window：下一组开窗前上一扇已出树、已释放（独占窗口不能同时有两扇）
 			p.queue_free()
 			W178._cleanup()
 	UiText.lang = keep_lang
 	UiTheme.set_text_size(keep_size)
+
+
+## 立刻关掉并释放试摆窗（不等帧末）：出树、释放
+static func _close(w: Window) -> void:
+	if not is_instance_valid(w):
+		return
+	if w.get_parent() != null:
+		w.get_parent().remove_child(w)
+	w.free()
 
 
 ## 手动排版：自动换行的字按眼下的宽度重算高度，容器重新摆
