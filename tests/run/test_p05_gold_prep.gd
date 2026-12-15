@@ -197,3 +197,104 @@ static func run_route(t: TestCase) -> void:
 	t.eq(StandardCraft.why_closed(h.meta, rec, h.items), "", "提案规则：能做")
 	StandardCraft.set_rules_for_test(StandardCraft.load_rules(StandardCraft.PATH))
 	B.S.cleanup(B.SLOT)
+
+
+## B10（Codex 1f5e0d58e「金档准备 · 下一步」）：提案规则下大魔导杖混料、全真料 × 基地真卖 / 炼金台真炼，金、尘、实物分账。
+## 预期全部手算、先于实际（[method _hand_cycle]）：由手算账判定「无增加」或「一增一减」，再断言实际账 = 手算账；
+## 一增一减走反向兑换（同 test_p05_purple_batch 的最好兑换率与补回实物）。另证反例：在实际账上加一个意外增项，和手算账对不上
+static func run_b10(t: TestCase) -> void:
+	t.begin("金档准备 · B10 实卖实炼（提案规则）：大魔导杖 × 混料 / 全真料 × 真卖 / 真炼，金、尘、实物分账，独立手算预期；没有闭环；意外增项能被抓到")
+	StandardCraft.set_rules_for_test(_proposal())
+	var c := B.P00._content()
+	for mode in [StandardCraft.MODE_MIXED, StandardCraft.MODE_REAL]:
+		for branch in ["sell", "dissolve"]:
+			_cycle(t, c, String(mode), branch)
+	StandardCraft.set_rules_for_test(StandardCraft.load_rules(StandardCraft.PATH))
+	B.S.cleanup(B.SLOT)
+
+
+## 手算一圈的账：{"funds", "dust", "items"}（不读报价、不读实际）。[param value] 是成品实例价值（卖 / 炼的输入，规则给的）
+static func _hand_cycle(rec: SmithRecipeDef, items: ItemDatabase, keys: Array, branch: String, value: int, ratio: float) -> Dictionary:
+	var dust := 0
+	for key in Smithy.line_keys(rec):
+		if not keys.has(key):
+			dust -= B._hand_line(rec, String(key), items)
+	var funds := -rec.funds
+	if branch == "sell":
+		funds += int(floor(float(value) * ratio))
+	else:
+		var r := Alchemy.load_rules()
+		var raw := int(floor(float(value) * (1.0 - r.loss) + 0.0001))
+		var cap := Alchemy.forged_cap(items.get_def(rec.output), items)
+		dust += mini(raw, cap) if cap >= 0 else raw
+	return {"funds": funds, "dust": dust, "items": B._take_of(rec, items, keys)}
+
+
+## 账里增加 / 减少的资源键
+static func _signs(d: Dictionary) -> Array:
+	var up: Array = []
+	var down: Array = []
+	for key in ["funds", "dust"]:
+		if int(d[key]) > 0:
+			up.append(key)
+		elif int(d[key]) < 0:
+			down.append(key)
+	for key in d["items"]:
+		if int(d["items"][key]) > 0:
+			up.append(key)
+		elif int(d["items"][key]) < 0:
+			down.append(key)
+	return [up, down]
+
+
+static func _cycle(t: TestCase, c: TestSupport.Content, mode: String, branch: String) -> void:
+	var k := "大魔导杖 %s %s" % ["混料" if mode == StandardCraft.MODE_MIXED else "全真料", "真卖" if branch == "sell" else "真炼"]
+	var rec := C._recipe(GRAND)
+	var g := B.S.flow(c, B.SLOT, 0.0)
+	g.smith_recipes = SmithRecipeDef.load_all()
+	if g.meta_rules == null:
+		g.meta_rules = GameFlow.load_meta_rules()
+	var items := g.items
+	g.meta = B._ready(GRAND)
+	g.meta.funds = 10000
+	g.meta.dust = 10000
+	var keys: Array = B._real(GRAND) if mode == StandardCraft.MODE_MIXED else Smithy.line_keys(rec)
+	B._stock(g.meta, rec, items, keys)
+	var start := B.Ledger.snapshot(g.meta)
+	var had: Array = g.meta.warehouse.items().map(func(i: ItemInstance) -> int: return i.uid)
+	var p := StandardCraft.plan(g.meta, rec, mode, items)
+	t.eq(g.standard_craft(StringName(GRAND), mode, StandardCraft.quote_key(p)), "", "%s：造一把" % k)
+	var made: ItemInstance = null
+	for raw in g.meta.warehouse.items():
+		if not had.has((raw as ItemInstance).uid):
+			made = raw
+	t.check(made != null and made.def.id == &"grand_magus_staff", "%s：新成品进仓" % k)
+	if made == null:
+		return
+	t.eq(ItemAffixes.of(made).is_empty(), mode == StandardCraft.MODE_MIXED, "%s：%s" % [k, "含尘无词条" if mode == StandardCraft.MODE_MIXED else "全真料带初始词条"])
+	var expect := _hand_cycle(rec, items, keys, branch, ItemValue.of_instance(made), g.sell_ratio())
+	var hs: Array = _signs(expect)
+	var hand_up: Array = hs[0]
+	var hand_down: Array = hs[1]
+	if branch == "sell":
+		g.sell_item(made.uid)
+	else:
+		Alchemy.dissolve(g.meta, [made.uid], null, items)
+	var d := B.Ledger.diff(start, B.Ledger.snapshot(g.meta))
+	t.eq(d, expect, "%s：实际账 = 手算账（金 %d、尘 %d、实物 %s、成品 0）" % [k, int(expect["funds"]), int(expect["dust"]), JSON.stringify(expect["items"])])
+	t.check(not hand_down.is_empty(), "%s：手算至少一种资源减少（%s）" % [k, ", ".join(hand_down)])
+	if hand_up.is_empty():
+		t.eq(_signs(d)[0], hand_up, "%s：手算无增加，实际也无增加" % k)
+	else:
+		t.eq([hand_up.size(), String(hand_up[0]) in ["funds", "dust"]], [1, true], "%s：手算只有一种货币增加（%s），走反向兑换" % [k, ", ".join(hand_up)])
+		var gain_key := String(hand_up[0])
+		var lose_key := "dust" if gain_key == "funds" else "funds"
+		var from := "F" if gain_key == "funds" else "D"
+		var rate := B._best_rate(items, from, "D" if from == "F" else "F")
+		var cost := float(maxi(0, -int(expect[lose_key]))) / rate if rate > 0.0 else INF
+		for id2 in expect["items"]:
+			cost += B._restore_cost(items, String(id2), from, rate) * float(-int(expect["items"][id2]))
+		t.check(float(int(expect[gain_key])) < cost, "%s：反向兑换：增加 %s %d < 补回所需 %s（最好兑换率 %.4f）—— 不构成闭环" % [k, gain_key, int(expect[gain_key]), "∞" if cost == INF else "%.1f" % cost, rate])
+	var bad := d.duplicate(true)
+	(bad["items"] as Dictionary)["grand_magus_staff"] = 1
+	t.check(bad != expect and not (_signs(bad)[0] as Array).is_empty(), "%s：反例 —— 实际账多一件成品（意外增项）就和手算账对不上" % k)
