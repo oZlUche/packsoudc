@@ -1,7 +1,7 @@
 ## P05-4：铁匠铺「词条刷新」页签砧位上的那块纸（[AffixRefresh]）。三种样子：
 ## - 没选件：一句「选一件带词条的装备」
 ## - 选了件：每条词条一行（加工位标出来，别的位锁住时灰键），点一行的【刷新】看报价：可能换成什么（概率、生效条件）、每次费用、现有余额、
-##   首次锁位与留旧也收费的提示，【付费刷新】/【取消】。未确认不抽取
+##   首次锁位与留旧也收费的提示放在【付费刷新】/【取消】之前（同一块确认区，选位后滚进可视区）。未确认不抽取
 ## - 有待选：原词条 / 新词条并排（效果、来源、生效条件），已付多少、现有余额，【保留原词条】/【换用新词条】。关窗、切语言、退出都不代选
 class_name RefreshBox
 extends PanelContainer
@@ -21,6 +21,8 @@ var slot := -1
 ## 正显示的报价指纹（[method AffixRefresh.plan]）
 var quote := ""
 var _body: VBoxContainer = null
+## 选位后的确认区（费用、提示、付款键）
+var _area: VBoxContainer = null
 ## 测试和界面按键查找用
 var _buttons: Dictionary = {}
 
@@ -92,6 +94,7 @@ func rebuild() -> void:
 		return
 	UiTheme.clear_children(_body)
 	_buttons.clear()
+	_area = null
 	var meta := flow.meta
 	if not meta.process_pending.is_empty():
 		_show_pending()
@@ -160,10 +163,17 @@ func _item_view(inst: ItemInstance, right: VBoxContainer) -> void:
 			var need := AffixRefresh.need_text(String(id))
 			if need != "":
 				_line("    " + UiText.t("refresh.need") % need, SMALL, UiTheme.INK_WARN_DEFAULT)
+	# 确认区：费用、余额、（首次）锁位 / 留旧也收费的提示，然后才是【付费刷新】—— 先看到限制再看到付款键（QA-Refresh-Warn）
+	var area := UiTheme.vbox(6)
+	area.name = "ConfirmArea"
+	_body.add_child(area)
+	_body = area
 	var f: Dictionary = p["fee"]
 	if not f.is_empty():
 		_line(UiText.t("refresh.fee") % [int(f["funds"]), int(f["dust"])], FONT)
 	_line(UiText.t("refresh.balance") % [meta.funds, meta.dust], SMALL)
+	if lock < 0:
+		_line(UiText.t("refresh.warn"), SMALL, UiTheme.INK_WARN_DEFAULT)
 	if String(p["why"]) != "":
 		_line(String(p["why"]), SMALL, UiTheme.INK_CRIMSON)
 	var keys := UiTheme.hbox(10)
@@ -175,8 +185,26 @@ func _item_view(inst: ItemInstance, right: VBoxContainer) -> void:
 	_buttons["cancel"] = no
 	keys.add_child(no)
 	_body.add_child(keys)
-	if lock < 0:
-		_line(UiText.t("refresh.warn"), SMALL, UiTheme.INK_WARN_DEFAULT)     # 首次付费锁位、留旧也收费：紧贴在付费键下面
+	var tail := Control.new()     # 底边留几像素：滚动值取整会少滚不到 1 像素，别让付款键底边被裁
+	tail.custom_minimum_size = Vector2(0, 6)
+	_body.add_child(tail)
+	_area = area
+	reveal.call_deferred()
+
+
+## 把确认区（提示 + 付款键）滚进可视区；选位后自动调一次（大字号下纸放不下时，提示不会落在视口外）
+func reveal() -> void:
+	if _area == null or not is_instance_valid(_area) or not _area.is_inside_tree():
+		return
+	scroll().ensure_control_visible(_area)
+
+
+func scroll() -> ScrollContainer:
+	return get_child(0) as ScrollContainer
+
+
+func confirm_area() -> Control:
+	return _area if _area != null and is_instance_valid(_area) else null
 
 
 func _show_pending() -> void:

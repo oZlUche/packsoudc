@@ -122,3 +122,131 @@ static func _fit(t: TestCase, keys: Array, tag: String) -> void:
 		var w := fnt.get_string_size(key.text, HORIZONTAL_ALIGNMENT_LEFT, -1, key.get_theme_font_size("font_size")).x
 		t.check(key.size.x > 0.0 and w <= key.size.x + 0.5,
 			"%s「%s」：字宽 %.0f ≤ 键宽 %.0f" % [tag, key.text, w, key.size.x])
+
+
+## QA-Refresh-Warn：首次付费的锁位 / 留旧也收费提示排在【付费刷新】之前，选位后连同付款键一起滚进可视区。
+## 中英文 × 三档字号逐一核实际可见（全局矩形在滚动区视口内）；反例 = 把滚动拉回顶，付款键仍可点但提示落在视口外时判不可见。
+## 另：取消零扣、切语言后重选、同位再刷（已锁位：不再提示）、待选重进
+static func frame_refresh_warn_visible(t: TestCase, root: Window) -> void:
+	t.begin("QA-Refresh-Warn · 首次付费提示在付款键前、选位后提示与付款键都在可视区（中英 × 小中大）")
+	var keep_lang := UiText.lang
+	var keep_size := UiTheme.text_size
+	for lang in ["zh", "en"]:
+		for tier in [&"small", &"medium", &"large"]:
+			UiText.lang = lang
+			UiTheme.set_text_size(tier)
+			var tag := "%s %s" % [lang, tier]
+			ItemInstance.reset_uid_counter()
+			var f := W178._flow()
+			var staff := _setup(f)
+			var s: Control = W178._screen(f, root)
+			s.show_tab("smithy")
+			var p = s.smithy_panel()
+			p.show_group("refresh")
+			var box: RefreshBox = p.refresh_box()
+			box.pick_item(staff.uid)
+			box.pick_slot(2)
+			_settle(box)
+			box.reveal()     # rebuild 已用 call_deferred 排上这一步；同步用例在这里执行它
+			_settle(box)
+			var warn := _label_of(box, UiText.t("refresh.warn"))
+			var ok := box.button("confirm")
+			t.check(warn != null and ok != null and not ok.disabled, "%s：有提示、付款键可点" % tag)
+			if warn == null or ok == null:
+				s.queue_free()
+				W178._cleanup()
+				continue
+			var area := box.confirm_area()
+			t.check(area != null and warn.get_parent() == area and ok.get_parent().get_parent() == area, "%s：提示与付款键在同一块确认区" % tag)
+			t.check(warn.get_index() < ok.get_parent().get_index(), "%s：提示排在付款键那一行之前" % tag)
+			t.check(warn.get_global_rect().end.y <= ok.get_global_rect().position.y + 0.5, "%s：提示画在付款键上方" % tag)
+			var view := box.scroll().get_global_rect()
+			t.check(_inside(view, warn) and _inside(view, ok), "%s：提示与付款键都在可视区（视口 %s，提示 %s，付款键 %s）" % [tag, view, warn.get_global_rect(), ok.get_global_rect()])
+			# 反例：判据本身能抓到「付款键可点但提示在视口外」——把纸撑高、滚回顶后再看
+			var pad := Control.new()
+			pad.custom_minimum_size = Vector2(0, view.size.y * 2.0)
+			var right := area.get_parent()
+			right.add_child(pad)
+			right.move_child(pad, area.get_index())
+			_settle(box)
+			box.scroll().scroll_vertical = 0
+			_settle(box)
+			t.eq(_inside(box.scroll().get_global_rect(), warn), false, "%s：反例：撑高滚回顶 → 判提示不可见" % tag)
+			box.reveal()
+			_settle(box)
+			t.check(_inside(box.scroll().get_global_rect(), warn) and _inside(box.scroll().get_global_rect(), ok), "%s：再调 reveal → 提示与付款键回到可视区" % tag)
+			# 取消零扣
+			box.button("cancel").pressed.emit()
+			t.eq([box.slot, f.meta.funds, f.meta.dust, f.meta.process_ops], [-1, 1000, 1000, 0], "%s：取消：没扣没抽" % tag)
+			s.queue_free()
+			W178._cleanup()
+	# 切语言后重选、同位再刷、待选重进
+	UiTheme.set_text_size(&"large")
+	UiText.lang = "en"
+	ItemInstance.reset_uid_counter()
+	var f2 := W178._flow()
+	var staff2 := _setup(f2)
+	var s2: Control = W178._screen(f2, root)
+	s2.show_tab("smithy")
+	s2.smithy_panel().show_group("refresh")
+	var b2: RefreshBox = s2.smithy_panel().refresh_box()
+	b2.pick_item(staff2.uid)
+	b2.pick_slot(2)
+	UiText.lang = "zh"
+	b2.rebuild()
+	_settle(b2)
+	b2.reveal()
+	_settle(b2)
+	var w2 := _label_of(b2, UiText.t("refresh.warn"))
+	t.check(w2 != null and _inside(b2.scroll().get_global_rect(), w2) and _inside(b2.scroll().get_global_rect(), b2.button("confirm")), "切到中文重画：提示（中文）与付款键仍在可视区")
+	t.eq(b2.confirm(), "", "切语言后付费")
+	t.eq(b2.choose(false), "", "留旧收尾")
+	t.eq(b2.uid, staff2.uid, "留旧后还停在这件")
+	b2.pick_slot(2)
+	_settle(b2)
+	b2.reveal()
+	_settle(b2)
+	t.eq(_label_of(b2, UiText.t("refresh.warn")), null, "同位再刷（已锁位）：不再出首次提示")
+	t.check(_inside(b2.scroll().get_global_rect(), b2.button("confirm")), "同位再刷：付款键在可视区")
+	t.eq(b2.confirm(), "", "同位再刷付费")
+	s2.queue_free()
+	var s3: Control = W178._screen(f2, root)
+	var b3: RefreshBox = s3.smithy_panel().refresh_box()
+	t.check(b3.button("keep") != null and b3.button("take") != null, "待选重进：回到新旧并排的两颗选择键")
+	t.eq([f2.meta.funds, f2.meta.dust, f2.meta.process_ops], [840, 920, 2], "两次付费各扣一次")
+	s3.queue_free()
+	W178._cleanup()
+	UiText.lang = keep_lang
+	UiTheme.set_text_size(keep_size)
+
+
+## 容器的排布是延迟的（frame_ 用例是同步的）：从最外层控件往下手动排几遍（自动换行的字要先有宽度才知道高度）
+static func _settle(box: RefreshBox) -> void:
+	var top: Node = box
+	while top.get_parent() is Control:
+		top = top.get_parent()
+	for _i in 6:
+		_lay_out(top)
+
+
+static func _lay_out(n: Node) -> void:
+	if n is Label:
+		(n as Label).update_minimum_size()     # 自动换行的字：按眼下的宽度重算高度（缓存失效，排的时候现算）
+	if n is Container:
+		n.notification(Container.NOTIFICATION_SORT_CHILDREN)
+	for c in n.get_children():
+		_lay_out(c)
+
+
+static func _label_of(node: Node, text: String) -> Label:
+	for c in node.find_children("*", "Label", true, false):
+		if (c as Label).text == text:
+			return c as Label
+	return null
+
+
+static func _inside(view: Rect2, c: Control) -> bool:
+	if c == null:
+		return false
+	var r := c.get_global_rect()
+	return r.size.y > 0.0 and r.position.y >= view.position.y - 0.5 and r.end.y <= view.end.y + 0.5
