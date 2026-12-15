@@ -21,7 +21,6 @@ const ACTIVE := "active"
 const RECOVERED := "recovered"
 const EXPIRED := "expired"
 
-const WINDOW_PATH := "res://core/run/p06_recovery_window.gd"
 ## 结算去向：这一趟没取回、还躺在地上的原件副本（不是玩家的，不算损失）
 const LEFT := "pack_left"
 
@@ -54,42 +53,9 @@ static func apply_window(record: Dictionary, next: Dictionary) -> Dictionary:
 	return out
 
 
-## 调 4B（有就用）或同表的本地版本。返回 {reason, next, charged}
+## 调二线 4B（[P06RecoveryWindow]，按复测版 `716557d78` 引入）。返回 {reason, next, charged}；次数和到期只由它判
 static func advance(state: Dictionary, event: Dictionary) -> Dictionary:
-	if ResourceLoader.exists(WINDOW_PATH):
-		var mod: Script = load(WINDOW_PATH)
-		if mod != null:
-			return mod.call(&"advance", state, event)
-	return _fallback(state, event)
-
-
-## 4B 未交出前的固定结果：只走卡上的四种生效变化，别的一律不改
-static func _fallback(state: Dictionary, event: Dictionary) -> Dictionary:
-	var next := state.duplicate(true)
-	var kind := String(event.get("kind", ""))
-	var run_key := String(event.get("run_key", ""))
-	if String(event.get("loss_key", "")) != String(state["loss_key"]) or String(event.get("chapter_id", "")) != String(state["chapter_id"]) or run_key == "":
-		return {"reason": "noop", "next": next, "charged": false}
-	var status := String(state["status"])
-	match kind:
-		"placed":
-			if status == WAITING and int(state["remaining"]) > 0 and run_key != String(state["origin_run"]) and not (state["charged_runs"] as Array).has(run_key):
-				next["status"] = ACTIVE
-				next["active_run"] = run_key
-				next["remaining"] = int(state["remaining"]) - 1
-				(next["charged_runs"] as Array).append(run_key)
-				return {"reason": "placed", "next": next, "charged": true}
-		"picked":
-			if status == ACTIVE and run_key == String(state["active_run"]):
-				next["status"] = RECOVERED
-				next["active_run"] = ""
-				return {"reason": "picked", "next": next, "charged": false}
-		"left":
-			if status == ACTIVE and run_key == String(state["active_run"]):
-				next["active_run"] = ""
-				next["status"] = WAITING if int(state["remaining"]) > 0 else EXPIRED
-				return {"reason": "left", "next": next, "charged": false}
-	return {"reason": "noop", "next": next, "charged": false}
+	return P06RecoveryWindow.advance(state, event)
 
 
 static func _event(record: Dictionary, run_key: String, kind: String) -> Dictionary:
@@ -222,3 +188,129 @@ static func settle(meta: MetaState, run: RunState, result: RunResult) -> String:
 			result.lost_items.erase(inst)
 	result.recovery = kind
 	return kind
+
+
+#region P06-4 出发和地图提示（发布卡「出发和地图提示」1～3）
+## 地图协会线索档：基础（大致区域）/ 调查（加从当前位置看的方向）/ 结案（加精确标记和附近危险）
+const HINT_BASE := 0
+const HINT_INQUIRY := 1
+const HINT_FINALE := 2
+const SOCIETY := &"cartographers"
+## 「中部」：离图中心不到这么多（半宽 / 半高的比例）
+const CENTER_SHARE := 0.34
+## 方向：离当前点不到这么远（归一化距离）就说「就在附近」
+const HERE_DIST := 0.6
+const DIRS := ["e", "se", "s", "sw", "w", "nw", "n", "ne"]
+
+
+## 地图协会到了哪一档（[method Commissions.has_effect]）：结案 > 调查 > 基础。没有协会、没来过都是基础
+static func hint_level(meta: MetaState) -> int:
+	var f := Commissions.faction(SOCIETY)
+	if meta == null or f == null:
+		return HINT_BASE
+	if Commissions.has_effect(meta.commissions, f, Commissions.EFFECT_FINALE):
+		return HINT_FINALE
+	if Commissions.has_effect(meta.commissions, f, Commissions.EFFECT_INQUIRY):
+		return HINT_INQUIRY
+	return HINT_BASE
+
+
+## 结案时多给的初始机会（配置 `finale_bonus`，默认 0）：只在新记录生成时算一次
+static func finale_bonus(meta: MetaState, rules: Dictionary) -> int:
+	return maxi(0, int(rules.get("finale_bonus", 0))) if hint_level(meta) == HINT_FINALE else 0
+
+
+## 出发前那一句（免费、只读）：等追索的一份在不在这一章、还有几次；最后一次写明本趟仍可取、离章到期；异章说不扣。
+## [param chapters] 用来写那一章的名字。没有等追索的一份返回空串
+static func departure_note(meta: MetaState, chapter: ChapterDef, items: ItemDatabase, chapters: Array = []) -> String:
+	if meta == null or chapter == null or meta.lost_pack.is_empty():
+		return ""
+	var record := meta.lost_pack
+	if P06LostPack.why_bad(record, items) != "" or String(record.get("status", "")) != WAITING:
+		return ""
+	var def := items.get_def(StringName(String(record["def"]))) if items != null else null
+	var name_ := Names.of(def) if def != null else String(record["def"])
+	if String(record["chapter"]) != String(chapter.id):
+		var where := String(record["chapter"])
+		for c in chapters:
+			if c is ChapterDef and String((c as ChapterDef).id) == where:
+				where = Names.of(c)
+		return UiText.t("lost_pack.depart_other") % [name_, where]
+	var left := int(record.get("remaining", 0))
+	if left <= 1:
+		return UiText.t("lost_pack.depart_last") % name_
+	return UiText.t("lost_pack.depart") % [name_, left]
+
+
+## 这一趟落了行囊、还没取走时那个点（结案的精确标记用；取走了、没放、旧索引返回 -1）
+static func open_node(meta: MetaState, run: RunState) -> int:
+	var at := placed_node(run)
+	if at < 0 or meta == null:
+		return -1
+	var record := meta.lost_pack
+	if String(record.get("status", "")) != ACTIVE or String(record.get("active_run", "")) != run.run_id \
+			or String(record.get("key", "")) != String(run.map.get_node(at).content.get(TAG, "")):
+		return -1
+	if run.map.get_node(at).content.has(OUT):
+		var inst := tagged(run)
+		if inst == null or not on_ground(run, inst):
+			return -1     # 已经拿走：消标
+	return at
+
+
+## 地图上的提示（只读、不耗随机数）：按 [param level] 逐档加信息；[param pos] 是节点 → 归一化坐标（[method MapView.unit_positions]）。
+## 一句一行；没有可取的一份返回空
+static func map_hint_lines(meta: MetaState, run: RunState, items: ItemDatabase, pos: Dictionary, level: int) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var at := open_node(meta, run)
+	if at < 0 or not pos.has(at):
+		return lines
+	var record := meta.lost_pack
+	var def := items.get_def(StringName(String(record.get("def", "")))) if items != null else null
+	lines.append(UiText.t("lost_pack.hint_region") % [Names.of(def) if def != null else String(record.get("def", "")), UiText.t("dir." + region_of(pos, at))])
+	if level >= HINT_INQUIRY and run.current_node() != null and pos.has(run.current_node().id):
+		var d := direction(Vector2(pos[run.current_node().id]), Vector2(pos[at]))
+		lines.append(UiText.t("lost_pack.hint_here") if d == "" else UiText.t("lost_pack.hint_dir") % UiText.t("dir." + d))
+	if level >= HINT_FINALE:
+		lines.append(UiText.t("lost_pack.hint_exact") % nearby_danger(run.map, at))
+	if int(record.get("remaining", 0)) <= 0:
+		lines.append(UiText.t("lost_pack.hint_last"))
+	return lines
+
+
+## 同 [method map_hint_lines]，连成一句
+static func map_hint(meta: MetaState, run: RunState, items: ItemDatabase, pos: Dictionary, level: int) -> String:
+	return UiText.t("lost_pack.hint_sep").join(map_hint_lines(meta, run, items, pos, level))
+
+
+## 点在全图的哪一块：中部或八个方位之一（屏幕往下是南）
+static func region_of(pos: Dictionary, id: int) -> String:
+	var box := Rect2(Vector2(pos[id]), Vector2.ZERO)
+	for k in pos:
+		box = box.expand(Vector2(pos[k]))
+	var half := box.size / 2.0
+	var off := Vector2(pos[id]) - box.get_center()
+	var rel := Vector2(off.x / half.x if half.x > 0.0 else 0.0, off.y / half.y if half.y > 0.0 else 0.0)
+	if absf(rel.x) < CENTER_SHARE and absf(rel.y) < CENTER_SHARE:
+		return "center"
+	return _octant(rel)
+
+
+## 从 [param from] 看 [param to] 在哪个方位；很近返回空串
+static func direction(from: Vector2, to: Vector2) -> String:
+	var off := to - from
+	return "" if off.length() < HERE_DIST else _octant(off)
+
+
+static func _octant(v: Vector2) -> String:
+	var a := fposmod(rad_to_deg(v.angle()) + 22.5, 360.0)
+	return DIRS[int(a / 45.0) % 8]
+
+
+## 这个点和相邻点里最高的危险度（只报等级，不揭隐藏事件）
+static func nearby_danger(map: MapGraph, id: int) -> int:
+	var top := maxi(0, map.get_node(id).danger)
+	for n in map.neighbors(id):
+		top = maxi(top, map.get_node(n).danger)
+	return top
+#endregion

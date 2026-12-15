@@ -103,6 +103,14 @@ var current_id: int = -1:
 		_hop = {}     # 184：换了人在的点：没跳完的那一下作废（走一步的跳由 hop_from 另起）
 		set_process(v >= 0)
 		queue_redraw()
+## P06-4：地图协会结案后遗失行囊的精确标记（点 id，-1 = 不标）。拿走就消标
+var pack_mark: int = -1:
+	set(v):
+		pack_mark = v
+		queue_redraw()
+## P06-4：标记的颜色与圈（节点外两圈虚环）
+const PACK_MARK_COLOR := Color("#C8302A")
+const PACK_MARK_GAP := 8.0
 ## 加粗描出哪条路线（下标），-1 = 都不加粗。挑出生点时悬停哪个就加粗哪条
 var bold_route: int = -1:
 	set(v):
@@ -808,6 +816,10 @@ func _draw() -> void:
 			var nid := int(pair[k])
 			if pos.has(nid) and float(grow.get(nid, 1.0)) >= 1.0:
 				_draw_guard_flag(to_screen(pos[nid]), guard_flag_art(String(pair[2])), flag_k)
+	if pack_mark >= 0 and pos.has(pack_mark) and float(grow.get(pack_mark, 1.0)) >= 1.0:
+		var at := to_screen(pos[pack_mark])
+		for k in 2:
+			draw_arc(at, NODE_RADIUS + PACK_MARK_GAP * float(k + 1), 0.0, TAU, 32, PACK_MARK_COLOR, 2.0, true)
 	# 侵蚀（075）：作者 11-30 起被侵蚀的几档盖一层雾（[ErosionFog]），推进一档雾慢慢盖进去；
 	# 雾盖在节点上面（作者 11-30：遮住节点），玩家棋子、标签在雾上面；快被侵蚀的那一档一圈闪的红环（必须预警）也在雾上面
 	if not erosion.is_empty() and grow.is_empty():

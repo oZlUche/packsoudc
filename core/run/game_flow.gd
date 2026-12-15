@@ -2266,7 +2266,9 @@ func _settle_run() -> void:
 		if p06_on() and not meta.settled_runs.has(result.run_id):
 			P06Recovery.settle(meta, run, result)     # P06-4：这一趟放了行囊的先判取回 / 没取回（再决定能不能留新的一份）
 		if p06_on() and not result.is_extracted() and not meta.settled_runs.has(result.run_id):
-			P06LostPack.attach(result, lost_pack_rules, meta.has_lost_pack())     # P06-3：从未保护损失里挑一件进遗失行囊（同一次结算写进局外）
+			var rules := lost_pack_rules.duplicate(true)
+			rules["chances"] = int(rules.get("chances", 3)) + P06Recovery.finale_bonus(meta, rules)     # P06-4：结案的额外机会只随新记录写一次
+			P06LostPack.attach(result, rules, meta.has_lost_pack())     # P06-3：从未保护损失里挑一件进遗失行囊（同一次结算写进局外）
 		if p06_on() and not result.identity_conflicts.is_empty() and not meta.settled_runs.has(result.run_id):
 			# QA-Loss-Conflict：实物归属对不上 —— 整局暂缓：行囊记录、原件标记退回结算前，局外不记账，局内档留着（消除冲突后再结一次）
 			push_warning("GameFlow: 这一局有编号撞车的实物 %s，结算暂缓，局内档留着" % str(result.identity_conflicts))

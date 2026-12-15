@@ -19,7 +19,7 @@ const FIELDS := ["key", "def", "item", "run_id", "chapter", "node", "danger", "d
 
 ## 候选名单与初始机会（作者改数不改代码）。读不到返回空名单 —— 不选任何东西，结算照常
 static func load_rules(path: String = PATH) -> Dictionary:
-	var out := {"eligible": [], "chances": 3}
+	var out := {"eligible": [], "chances": 3, "finale_bonus": 0}
 	if not FileAccess.file_exists(path):
 		return out
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -29,6 +29,7 @@ static func load_rules(path: String = PATH) -> Dictionary:
 		if id is String and String(id).strip_edges() != "":
 			out["eligible"].append(String(id).strip_edges())
 	out["chances"] = maxi(1, int((data as Dictionary).get("chances", 3)))
+	out["finale_bonus"] = maxi(0, int((data as Dictionary).get("finale_bonus", 0)))     # P06-4：地图协会结案后新记录多给的机会
 	return out
 
 
