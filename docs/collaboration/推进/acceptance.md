@@ -2,6 +2,14 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## 2026-12-15 · P05-3 紫档通过开发交接
+
+[主线三配方实测](../../reports/testing/2026-12-14-p05-purple-batch-core.md)与[带出路线](../../reports/testing/2026-12-14-p05-purple-extraction.md)有效。后续目录限制已在[金档准备](../../reports/testing/2026-12-15-p05-gold-prep-core.md)核验，自 88a15598e 至 ae7416a2b 的 core、data、ui 无差异。
+
+核对 [#1363 独立报告](../../reports/testing/2026-12-15-qa-b10.md)、[原始退出记录](../../reports/testing/evidence/2026-12-15-qa-b10/full.txt)与[方法差异](../../reports/testing/evidence/2026-12-15-qa-b10/delta.tsv)。合流候选 `ae7416a2b` 在 Godot 4.7.1 定向 393 项、全量 457 套件 62,515 项均退出 0，无跳过、覆盖缺口、静态警告或非预期错误。退出清理日志按原分类保留。[QA-Purple-B10](../qa/已复测/QA-Purple-B10.md) 限制解除。本轮引用检验线全量，不重复运行。
+
+放行范围为[金档正式开发](P05-3-gold.md)。未合并开发 PR，未放行整个 P05。金档真实配置仍待验，真人与实机保留待办。
+
 ## P05-3 金档准备 · B10 对照通过
 
 [ae7416a2b 定向报告](../../reports/testing/2026-12-15-p05-gold-b10.md)覆盖隔离规则下四组制作与回收。准备工作完成，无需重复提交。[QA-Purple-B10](../qa/未解决区/QA-Purple-B10.md) 待检验线独立复核，正式金档继续关闭。紫档放行后在实际配置复核 B5、B10 和图形交互。
