@@ -550,7 +550,7 @@ static func run_pending_legacy_hold(t: TestCase) -> void:
 static func run_pending_legacy_proof(t: TestCase) -> void:
 	t.begin("P05-4 · 无报价旧档的独立证据：同快照克隆 / 移挂改指 / 已付缺失或为负 / 凭据缺失 / 空报价键 → 只许留旧；唯一匹配：变费率、写失败、重放只结清一次")
 	var c := _content()
-	for k in ["同快照克隆 B", "移挂改指 B", "删除已付", "已付为负", "凭据缺失", "空报价键"]:
+	for k in ["同快照克隆 B", "移挂改指 B", "删除已付", "已付为负", "凭据缺失", "空报价键", "棋盘同号副本"]:
 		var sa := _staff(c.items, ["flat", "pct", "edge"])
 		var sb := _staff(c.items, ["flat", "pct", "edge"])
 		var f := _flow(c, [sa, sb])
@@ -574,6 +574,11 @@ static func run_pending_legacy_proof(t: TestCase) -> void:
 			sa.state.erase(AffixRefresh.HOLD_KEY)
 		elif k == "空报价键":
 			f.meta.process_pending["key"] = ""
+		elif k == "棋盘同号副本":     # 复测退回：同快照、同编号的副本去掉保护放进局外棋盘
+			var copy := ItemInstance.from_dict(sa.to_dict(), c.items)
+			copy.state.erase(AffixRefresh.HOLD_KEY)
+			f.meta.board = GridInventory.new(Vector2i(8, 6))
+			t.check(f.meta.board.try_add(copy) and copy.uid == a, "%s：棋盘上放同编号副本" % k)
 		t.check(f.save_meta(), "%s：存档" % k)
 		var g := S.flow(c, SLOT, 0.0, null, true)
 		var ia := g.meta.warehouse.get_item(a)
@@ -613,6 +618,64 @@ static func run_pending_legacy_proof(t: TestCase) -> void:
 	var h1 := S.flow(c, SLOT, 0.0, null, true)
 	t.eq([h1.meta.funds, h1.meta.dust, h1.meta.process_ops, h1.meta.process_pending, AffixRefresh.held(h1.meta.warehouse.get_item(one.uid))], [920, 960, 1, {}, false], "重进：只结清一次")
 	S.cleanup(SLOT)
+
+
+## 对照：棋盘副本换成别的编号 → 编号唯一，无报价旧档照常换新
+static func run_pending_legacy_board_other(t: TestCase) -> void:
+	t.begin("P05-4 · 无报价旧档对照：棋盘上同快照副本换别的编号 → 原件照常换新、只结清一次")
+	var c := _content()
+	var sa := _staff(c.items, ["flat", "pct", "edge"])
+	var f := _flow(c, [sa])
+	t.eq(f.refresh_affix(sa.uid, 2, String(AffixRefresh.plan(f.meta, sa.uid, 2, c.items)["key"])), "", "付费刷第 3 位")
+	var new_id := String((f.meta.process_pending["new"] as Dictionary)["id"])
+	sa.state[AffixRefresh.HOLD_KEY] = 1
+	f.meta.process_pending.erase("key")
+	var copy := ItemInstance.from_dict(sa.to_dict(), c.items)
+	copy.state.erase(AffixRefresh.HOLD_KEY)
+	copy.uid = sa.uid + 100
+	f.meta.board = GridInventory.new(Vector2i(8, 6))
+	t.check(f.meta.board.try_add(copy), "棋盘放别的编号的副本")
+	t.check(f.save_meta(), "存档")
+	var g := S.flow(c, SLOT, 0.0, null, true)
+	t.eq(g.meta.uid_count(sa.uid), 1, "原件编号唯一")
+	t.eq(g.choose_refresh(1, true), "", "换新")
+	t.eq([String(((ItemAffixes.of(g.meta.warehouse.get_item(sa.uid))["rolls"] as Array)[2] as Dictionary)["id"]), g.meta.funds, g.meta.dust], [new_id, 920, 960], "新条写到仓库原件、不重扣")
+	S.cleanup(SLOT)
+
+
+## QA-Process-Session：同一个 GameFlow 两个存档位各放同编号同快照的金杖。档 1 取报价 → load_slot(2) 提交、1→2→1 提交都过期，
+## 两档零变化、磁盘不动；回档 1 重新报价照常付费出待选
+static func run_process_session(t: TestCase) -> void:
+	t.begin("P05-4 · QA-Process-Session：刷新报价换档、1→2→1 后提交都过期，零变化；重新报价照常")
+	var c := _content()
+	var slots := SaveSlots.new("user://test_p05_refresh_slots")
+	for n in range(1, SaveSlots.COUNT + 1):
+		slots.remove(n)
+	for n in [1, 2]:
+		ItemInstance.reset_uid_counter()
+		var m := GameFlow.new_meta(c.meta_rules)
+		m.funds = 1000
+		m.dust = 1000
+		m.warehouse.try_add(_staff(c.items, ["flat", "pct", "edge"]), true)
+		slots.ensure_dir(n)
+		t.eq(MetaSave.write(m, slots.meta_path(n)), OK, "写好存档位 %d" % n)
+	var f := S.flow(c, "p05_refresh_slots")
+	f.slots = slots
+	f.use_slot(1)
+	var q := String(AffixRefresh.plan(f.meta, 1, 2, c.items)["key"])
+	t.eq(String(AffixRefresh.plan(f.meta, 1, 2, c.items)["why"]), "", "档 1 能刷")
+	for back in [2, 1]:
+		f.load_slot(back)
+		var before := _snap(f, 1)
+		var disk := FileAccess.get_file_as_bytes(slots.meta_path(back))
+		t.eq(f.refresh_affix(1, 2, q), UiText.t("process.expired"), "切到档 %d 交档 1 读档时的报价：过期" % back)
+		t.eq([_snap(f, 1), FileAccess.get_file_as_bytes(slots.meta_path(back))], [before, disk], "档 %d 零变化、磁盘不动" % back)
+	t.eq(f.refresh_affix(1, 2, String(AffixRefresh.plan(f.meta, 1, 2, c.items)["key"])), "", "档 1 重新报价：付费")
+	t.eq([f.meta.funds, f.meta.dust, f.meta.process_ops, f.meta.process_pending.is_empty()], [920, 960, 1, false], "扣一次、出待选")
+	t.eq(int(MetaSave.read(c.items, slots.meta_path(2), c.meta_rules).funds), 1000, "档 2 磁盘始终没扣")
+	for n in range(1, SaveSlots.COUNT + 1):
+		slots.remove(n)
+	S.cleanup("p05_refresh_slots")
 
 
 ## B10：同一件刷新前后卖价、炼化所得一样（刷新费不进回收额）；全程账 = 起始 − 实付 + 实际回收；多扣一次或多发一份都会被判出来

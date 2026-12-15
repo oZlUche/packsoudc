@@ -2281,6 +2281,7 @@ const TEXT := {
 	"refresh.no_funds": {"zh": "金币不够", "en": "Not enough coins"},
 	"refresh.no_dust": {"zh": "万物之尘不够", "en": "Not enough Omnires"},
 	"refresh.pending": {"zh": "上一次刷新还没选，先选保留还是换新", "en": "Choose keep or replace for the last reroll first"},
+	"process.expired": {"zh": "报价已经过期（换过存档或重新读过档），重新看一次报价", "en": "That quote has expired (the save was switched or reloaded); check the quote again"},
 	"refresh.quote_changed": {"zh": "情况变了，报价已刷新，请再看一眼", "en": "Something changed; the quote was refreshed. Please check it again"},
 	"refresh.save_failed": {"zh": "存档写不进去，这一步已撤回，什么也没变", "en": "The save couldn't be written; this step was undone and nothing changed"},
 	"refresh.no_pending": {"zh": "没有待选的刷新", "en": "No reroll is waiting for a choice"},

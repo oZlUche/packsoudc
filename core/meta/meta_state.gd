@@ -178,6 +178,9 @@ var process_ops: int = 0
 var process_pending: Dictionary = {}
 ## P05-5：其中补槽成功几次（[AffixFill]；补槽的随机按它派生，刷新按 process_ops − fill_ops）。0 不写键，老档缺省 0；大于 process_ops 视为计数坏了，加工都拒绝
 var fill_ops: int = 0
+## QA-Transfer-Session：这次读档的标识（第一次报价时随机生成，只在内存里，不存盘）。报价带上它：
+## 换档、重读同一档（包括 1→2→1）都是新的 MetaState，旧报价对不上。空 = 还没生成
+var save_id: String = ""
 ## 355：灰灯食堂 —— 食材仓库与锅（[Canteen]；没开放时空着，开放后 [method GameFlow.sync_canteen] 按档调大小）
 var canteen: Canteen = Canteen.new()
 var _next_uid: int = 1
@@ -1024,6 +1027,34 @@ func extracted_list() -> Array[String]:
 		out.append(String(k))
 	out.sort()
 	return out
+
+
+
+## QA-Transfer-Owner：编号 [param uid] 在局外各处一共有几件（仓库各页、局外棋盘、待领奖励、食堂仓库与锅）
+func uid_count(uid: int) -> int:
+	var n := 0
+	var lists: Array = []
+	if warehouse != null:
+		lists.append(warehouse.items())
+	if board != null:
+		lists.append(board.items())
+	lists.append(reward_pending)
+	if canteen != null and canteen.store != null:
+		lists.append(canteen.store.items())
+	if canteen != null and canteen.pot != null:
+		lists.append(canteen.pot.items())
+	for arr in lists:
+		for raw in arr:
+			if raw is ItemInstance and (raw as ItemInstance).uid == uid:
+				n += 1
+	return n
+
+
+## 这次读档的标识；还没有就生成一个（只在内存里，从不存盘）
+func session_id() -> String:
+	if save_id == "":
+		save_id = Crypto.new().generate_random_bytes(12).hex_encode()
+	return save_id
 
 
 func to_dict() -> Dictionary:
