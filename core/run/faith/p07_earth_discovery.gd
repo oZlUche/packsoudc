@@ -156,9 +156,9 @@ static func _transfer(s: Dictionary, e: Dictionary, key: String) -> Dictionary:
 	if String(e["mode"]) == "normal":
 		if bool(s["offerable"]):
 			return _keep(s, REASON_OFFERABLE)
-		var n := _seen(s, key)
-		n["offerable"] = true
-		return _done(n, REASON_OFFERABLE)
+		var offered := _seen(s, key)
+		offered["offerable"] = true
+		return _done(offered, REASON_OFFERABLE)
 	# trial transfer
 	if String(s["trial_run"]) == "":
 		return _keep(s, REASON_NOT_ACCEPTED)
