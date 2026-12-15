@@ -58,9 +58,10 @@ static func fee_problems(r: Dictionary = ItemAffixes.rules()) -> Array[String]:
 
 
 #region 计数与种子
-## 两种加工的计数关系对不对（fill_ops 在 0..process_ops 之间）
+## 加工计数关系对不对：补槽、转移次数非负，分项和不超过总次数（P05-6 起三种加工共用）
 static func counts_ok(meta: MetaState) -> bool:
-	return meta != null and meta.fill_ops >= 0 and meta.fill_ops <= meta.process_ops
+	return meta != null and meta.process_ops >= 0 and meta.fill_ops >= 0 and meta.transfer_ops >= 0 \
+		and meta.fill_ops + meta.transfer_ops <= meta.process_ops
 
 
 ## 第 [param n] 次补槽的种子（只看补槽次数：预览、排序、切语言、取消、刷新都不推进它）
