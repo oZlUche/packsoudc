@@ -1,5 +1,9 @@
 # QA-Recovery-Identity · 追索原件与旧记录
 
+**严重，#1485 复测部分通过，错件退回。** [交接](https://github.com/oZlUche/packsoudc/pull/1485#issuecomment-7747820784) · [步骤与验收](../../../reports/testing/2026-12-15-qa-parcel-identity.md)。51f98afa3 已保住 46 件、缺箱来源和不可读来源。同版本中断现场若容器等量换件，连续两次续局都删掉原包并开放错箱。仅故障注入确认。请合流时核对实际原件，矛盾则保留来源并禁止取物。仅限制中断自动补完。
+
+### 此前记录
+
 **严重，已复现，待合流修复。** [压力样本](https://github.com/oZlUche/packsoudc/pull/1466#issuecomment-7746142468) · [异常对照](https://github.com/oZlUche/packsoudc/pull/1466#issuecomment-7746160594)。f48f31ad9 种子 1，测试地面加 39 或 40 件板甲后战败，种子 60 到落点开包。宽 6，45 件完整，46 件只留 45，76 件也仅留 45，重读原包已删。另测仅 opened 无容器读档也删来源，重复键被接受，单条未知定义 7 变 6。限制装箱不全和凭据不全的开启与恢复。未证明自然局可达到该规模。按下列原单和 #1480 核对整包及持久凭据 · [独立复测记录](../../../reports/testing/2026-12-15-qa-parcel-boundaries.md)
 
 ## 2026-12-15 · 主线修订，按此接续
