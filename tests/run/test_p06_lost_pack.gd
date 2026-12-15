@@ -94,7 +94,7 @@ static func run_c5_defeat(t: TestCase) -> void:
 	var st: Dictionary = (f.meta.lost_pack["item"] as Dictionary)["state"]
 	t.eq([int(st.get(ItemInstance.QUALITY_KEY, 0)), st.has(TempLayers.MARK_KEY)], [1, false], "永久属性留着、临时层清掉")
 	t.eq([String(f.meta.lost_pack["chapter"]), String(f.meta.lost_pack["status"]), int(f.meta.lost_pack["chances"])],
-		[String(f.result.chapter_id), P06LostPack.STATUS_ACTIVE, 3], "记录：章节、状态、机会")
+		[String(f.result.chapter_id), P06LostPack.STATUS_NEW, 3], "记录：章节、状态、机会")
 	t.eq([int(f.meta.lost_pack["node"]), int(f.meta.lost_pack["danger"])], [end_at.id, end_at.danger], "记录：倒下的点和它的危险度")
 	t.eq(P06LostPack.why_bad(f.meta.lost_pack, c.items), "", "记录字段齐全")
 	t.eq(_row(f.result), UiText.t("ledger.lost_pack_fmt") % Names.of(cc.def), "账单一行写丙的名字")
@@ -175,11 +175,15 @@ static func run_again(t: TestCase) -> void:
 	var run := f.begin(c.chapter, NodeScreens._kit(c), 1)
 	f.pick_spawn(run.map.entry_ids[0])
 	var second := Entrust._on_ground(run, gear[0])
+	var second_uid := second.uid
 	run.fail(&"p06_test")
 	f.resume()
 	t.eq(f.result.lost_pack_reason, "pending", "再败：已有一份 → pending")
-	t.eq(f.meta.lost_pack, old, "旧记录原样保留")
-	t.eq(_target(f, second.uid), "lost", "这次的照常损失（不当行囊）")
+	var kept := old.duplicate(true)     # P06-4 起：同章这一趟放上了行囊、没取 → 扣了一次、回到等追索；别的一字不改
+	kept["remaining"] = int(old["remaining"]) - 1
+	kept["charged_runs"] = [run.run_id]
+	t.eq(f.meta.lost_pack, kept, "旧记录保留（只记了这一趟的追索机会）")
+	t.eq(_target(f, second_uid), "lost", "这次的照常损失（不当行囊）")
 	t.eq(_row(f.result), UiText.t("ledger.lost_pack_pending"), "账单说明这次没留")
 	Support.cleanup(PREFIX)
 

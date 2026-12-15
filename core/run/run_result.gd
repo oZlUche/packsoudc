@@ -80,6 +80,8 @@ var lost_pack_item: ItemInstance = null
 var lost_pack_reason: String = ""
 ## P06-3：结束时站在哪个点、那个点的危险度（[member MapNode.danger]）；没有为 -1。P06-4 按它找相近危险的落点
 var end_node: int = -1
+## P06-4：这一趟放了遗失行囊时的结果 picked / left（[P06Recovery.settle]）；没放为空
+var recovery: String = ""
 var end_danger: int = -1
 ## 104 信力节奏的量尺：这一局每次加点的记录（[member FaithPower.history]）；结算屏一行、开发模式导 CSV
 var faith_history: Array = []

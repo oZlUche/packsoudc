@@ -235,6 +235,9 @@ const CARD_PORTRAIT := 160
 var _preview_host: VBoxContainer = null
 var _preview_view: InventoryView = null
 var _summary: Label = null
+## P06-4：出发前遗失物那张便条（没有等追索的一份就藏着）
+var _pack_note: PanelContainer = null
+var _pack_label: Label = null
 ## 179：整屏的内容区（[method GameScreen._painted_screen]：场地背景上，不再是石板）
 var _area: Control = null
 ## 179：第一页三栏的凹槽板（左、中、右）
@@ -792,6 +795,12 @@ func _build_map_page() -> Control:
 	lines.add_child(_build_summary_preset())
 	note.add_child(lines)
 	right.add_child(note)
+	_pack_note = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_SUMMARY_NOTE, 22, 16, 22, 16)
+	_pack_note.name = "LostPackNote"
+	_pack_label = _wrapped("", 16, UiPalette.FG, DifficultyBlock.WIDTH - 44)
+	_pack_note.add_child(_pack_label)
+	_pack_note.visible = false
+	right.add_child(_pack_note)
 	# 180 补四 / 补五（作者 11:38 / 11:43 / 11:49）：〇级时整块（计数器、加减、羊皮纸）收成一颗居中写「开启挑战」的铜牌按钮，
 	# 背后两根卷好的卷轴；点它拨到 Ⅰ —— 卷轴下移再拉开，按钮换成「当前难度」铜牌、计数器与加减。一个难度都没解锁时压灰
 	_diff_block = DifficultyBlock.new()
@@ -3056,6 +3065,13 @@ func stamina_strip() -> StatsStrip:
 	return _stamina
 
 
+## P06-4：出发前免费的遗失物提示（试验开关开着、有等追索的一份才有字）
+func lost_pack_note() -> String:
+	if not flow.p06_on() or chapter() == null:
+		return ""
+	return P06Recovery.departure_note(flow.meta, chapter(), flow.items, flow.chapters)
+
+
 func _refresh() -> void:
 	if _hold_refresh > 0:
 		return     # 一批改动的中途（换预设 / 换角色），做完统一刷一次
@@ -3081,6 +3097,9 @@ func _refresh() -> void:
 	_sync_stash_tab()
 	if _summary != null:
 		_summary.text = summary_text()
+	if _pack_label != null:
+		_pack_label.text = lost_pack_note()
+		_pack_note.visible = _pack_label.text != ""
 	_sync_summary_preset()
 	if _preset_box != null and _presets_signature(_preset_list()) != _preset_sig:
 		_rebuild_presets.call_deferred()     # 285：仓库变了，高级预设缺几件跟着变（挂牌可能正在发信号，晚一拍重做）
