@@ -46,3 +46,8 @@
 - 原因：迁移和放置只查记录字段，不查嵌套原件。`item.origin = []` 时 `ItemInstance.from_dict` 越界（item_instance.gd:310），放置照扣、抵达无实物；删掉 `item.uid` 仍能领。
 - 改法：`P06LostPack.item_why`（并入 `why_bad`，迁移 / 放置 / 抵达都先过）：编号为正整数且等于行囊键里的编号、位置是两个数、朝向是数、状态是字典。不合格 → 不迁移、`place` 返回 closed 不扣次、`on_arrive` 不给，记录原样。
 - 测试 `run_legacy_broken_item`：位置空数组 / 无编号 / 编号与键不符 / 状态非字典 × 旧格式不迁移 + 新格式不放置不扣次。套件 64；对照 34f27f676 16 项不过，[证据](evidence/2026-12-15-qa-recovery/mutation_broken_item_34f27f676.txt)；越界报错 0。p06 七套件 759，警告新增 0。
+
+## 退回二：Legacy 漏查序号与完整键（#1428 评论 7739290506）
+
+- 改法 `P06LostPack.item_why`：键必须等于 `key_of(run_id, item.uid)`（来源局 + 编号都对上）；`seq` 是数、`def` 是字符串（缺省照旧兼容）。
+- `run_legacy_broken_item` 补「状态是数组 / 序号是数组 / 朝向是数组 / 键换了来源局」，旧新两种格式各一遍：不迁移、不放置、不扣次、无报错。套件 80，p06 七套件通过，警告新增 0。

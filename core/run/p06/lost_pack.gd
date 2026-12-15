@@ -144,8 +144,8 @@ static func item_why(record: Dictionary) -> String:
 	if not (uid is int or uid is float) or float(uid) != float(int(uid)) or int(uid) <= 0:
 		return "bad_item_uid"
 	var key := String(record["key"])
-	if not key.ends_with("#%06d" % int(uid)):
-		return "item_uid_mismatch"
+	if key != key_of(String(record["run_id"]), int(uid)):
+		return "item_uid_mismatch"     # 完整键 = 来源局 + 编号，两样都得对上
 	var o: Variant = item.get("origin", [0, 0])
 	if not (o is Array) or (o as Array).size() != 2 or not ((o as Array)[0] is int or (o as Array)[0] is float) or not ((o as Array)[1] is int or (o as Array)[1] is float):
 		return "bad_item_origin"
@@ -154,6 +154,12 @@ static func item_why(record: Dictionary) -> String:
 		return "bad_item_rot"
 	if item.has("state") and not (item["state"] is Dictionary):
 		return "bad_item_state"
+	var seq: Variant = item.get("seq", 0)
+	if not (seq is int or seq is float):
+		return "bad_item_seq"
+	var def_v: Variant = item.get("def", "")
+	if not (def_v is String or def_v is StringName):
+		return "bad_item_def"
 	return ""
 
 

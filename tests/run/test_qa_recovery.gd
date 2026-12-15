@@ -304,6 +304,10 @@ static func run_legacy_broken_item(t: TestCase) -> void:
 		"没有编号": func(r: Dictionary) -> void: (r["item"] as Dictionary).erase("uid"),
 		"编号和键不符": func(r: Dictionary) -> void: (r["item"] as Dictionary)["uid"] = int((r["item"] as Dictionary)["uid"]) + 1,
 		"状态不是字典": func(r: Dictionary) -> void: (r["item"] as Dictionary)["state"] = "x",
+		"状态是数组": func(r: Dictionary) -> void: (r["item"] as Dictionary)["state"] = [],
+		"序号是数组": func(r: Dictionary) -> void: (r["item"] as Dictionary)["seq"] = [],
+		"朝向是数组": func(r: Dictionary) -> void: (r["item"] as Dictionary)["rot"] = [],
+		"键换了来源局": func(r: Dictionary) -> void: r["key"] = P06LostPack.key_of("other_run", int((r["item"] as Dictionary)["uid"])),
 	}
 	t.eq(P06LostPack.item_why(_legacy(c)), "", "完整旧记录的原件：能用")
 	for tag in cases:
