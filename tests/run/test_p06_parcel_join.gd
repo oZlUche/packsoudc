@@ -54,7 +54,7 @@ static func run_route_search(t: TestCase) -> void:
 		if order == "search_first":
 			while search != null and search.can_search():
 				search.search()
-			t.eq(search.searches_done, total, "搜尽（%d 次）" % total)
+			t.check(search.searches_done >= 1 and not search.can_search(), "搜到不能再搜（%d / %d 次；遇敌会提前收）" % [search.searches_done, total])
 			Support.settle(f)     # 搜完收下、离开这一点的界面，回地图
 			t.eq(f.screen, GameFlow.Screen.MAP, "回到地图")
 			t.eq(f.open_parcel(req), "", "搜尽后照样能开（原请求）")
