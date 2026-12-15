@@ -64,6 +64,9 @@ static func attach(result: RunResult, rules: Dictionary, has_pending: bool) -> S
 		if why != "":
 			push_warning("P06LostPack: %s 归属对不上（%s），这一笔不移交" % [String(out["item_key"]), why])
 			reason = P06LossSelector.REASON_INVALID
+			var uid := inst.uid if inst != null else -1
+			if not result.identity_conflicts.has(uid):
+				result.identity_conflicts.append(uid)     # QA-Loss-Conflict：整局暂缓，不当普通损失结掉
 		else:
 			result.lost_pack = record_of(result, inst, String(out["item_key"]), int(rules.get("chances", 3)))
 			result.destinations[inst.uid]["target"] = TARGET
@@ -131,13 +134,40 @@ static func why_bad(record: Dictionary, items: ItemDatabase) -> String:
 		return "def_mismatch"
 	if items != null and items.get_def(StringName(def_id)) == null:
 		return "unknown_def"
+	return item_why(record)
+
+
+## QA-Recovery-Legacy 退回：嵌套原件本身读得出来、身份对得上（迁移、放置、抵达前都先过这一关；不合格原样留着、不扣次）。
+## 编号是整数且等于行囊键里的编号；位置是两个数；朝向是数；状态是字典
+static func item_why(record: Dictionary) -> String:
+	var item: Dictionary = record["item"]
+	var uid: Variant = item.get("uid", null)
+	if not (uid is int or uid is float) or float(uid) != float(int(uid)) or int(uid) <= 0:
+		return "bad_item_uid"
+	var key := String(record["key"])
+	if key != key_of(String(record["run_id"]), int(uid)):
+		return "item_uid_mismatch"     # 完整键 = 来源局 + 编号，两样都得对上
+	var o: Variant = item.get("origin", [0, 0])
+	if not (o is Array) or (o as Array).size() != 2 or not ((o as Array)[0] is int or (o as Array)[0] is float) or not ((o as Array)[1] is int or (o as Array)[1] is float):
+		return "bad_item_origin"
+	var r: Variant = item.get("rot", 0)
+	if not (r is int or r is float):
+		return "bad_item_rot"
+	if item.has("state") and not (item["state"] is Dictionary):
+		return "bad_item_state"
+	var seq: Variant = item.get("seq", 0)
+	if not (seq is int or seq is float):
+		return "bad_item_seq"
+	var def_v: Variant = item.get("def", "")
+	if not (def_v is String or def_v is StringName):
+		return "bad_item_def"
 	return ""
 
 
 ## 读档：JSON 读回的整数还原成整数，那一件走一遍 [method ItemInstance.from_dict] 再写回（存档逐字节往返）。
 ## 读不懂的（[method why_bad] 非空）原样留着，不补、不删
 static func normalize(raw: Dictionary, items: ItemDatabase) -> Dictionary:
-	var record := raw.duplicate(true)
+	var record := migrate_legacy(raw.duplicate(true), items)
 	if record.is_empty() or why_bad(record, items) != "":
 		return record
 	for f in ["node", "danger", "difficulty", "lost_at", "chances", "remaining"]:
@@ -148,6 +178,35 @@ static func normalize(raw: Dictionary, items: ItemDatabase) -> Dictionary:
 		if inst != null:
 			record["item"] = inst.to_dict()
 	return record
+
+
+## P06-3 试验档的完整旧记录（11 个旧字段齐、status = "active"、chances 是正整数，三个窗口字段一个都没有）
+## 迁一次：waiting、remaining = chances、没有进行中的一趟、没扣过。其他（已有新字段、残缺、状态不对）原样返回
+const LEGACY_FIELDS := ["key", "def", "item", "run_id", "chapter", "node", "danger", "difficulty", "lost_at", "chances", "status"]
+const WINDOW_FIELDS := ["remaining", "active_run", "charged_runs"]
+
+
+static func migrate_legacy(record: Dictionary, items: ItemDatabase) -> Dictionary:
+	for f in WINDOW_FIELDS:
+		if record.has(f):
+			return record
+	for f in LEGACY_FIELDS:
+		if not record.has(f):
+			return record
+	if String(record["status"]) != "active" or not (record["chances"] is int or record["chances"] is float):
+		return record
+	var chances := int(record["chances"])
+	if float(record["chances"]) != float(chances) or chances < 1:
+		return record
+	var out := record.duplicate(true)
+	out["status"] = STATUS_NEW
+	out["chances"] = chances
+	out["remaining"] = chances
+	out["active_run"] = ""
+	out["charged_runs"] = []
+	if why_bad(out, items) != "":
+		return record     # 原件读不懂：不放行，原样留着
+	return out
 
 
 ## 记录里那件的定义 id（[UniqueItems] 用）；读不懂、已取回或已到期返回 &""

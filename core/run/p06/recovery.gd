@@ -116,6 +116,8 @@ static func on_arrive(meta: MetaState, run: RunState, node: MapNode) -> ItemInst
 	var record := meta.lost_pack
 	if String(record.get("key", "")) != String(node.content[TAG]) or String(record.get("status", "")) != ACTIVE or String(record.get("active_run", "")) != run.run_id:
 		return null     # 旧索引：记录已终止或换了一份，不再给
+	if P06LostPack.why_bad(record, run.items) != "":
+		return null     # QA-Recovery-Legacy：原件读不出 / 身份不符，不给、不碰记录
 	var inst := ItemInstance.from_dict(record["item"] as Dictionary, run.items)
 	if inst == null:
 		return null
@@ -168,14 +170,20 @@ static func settle(meta: MetaState, run: RunState, result: RunResult) -> String:
 	if String(record.get("status", "")) != ACTIVE or String(record.get("active_run", "")) != run.run_id:
 		return ""
 	var inst := tagged(run)
-	var kind := "picked" if inst != null and not on_ground(run, inst) else "left"
+	# QA-Recovery-Identity：进过背包就是取回（局内存档记着），卖掉 / 放回地上 / 托付后也不再算「没取回」；
+	# 这一趟已经落了地、结算时哪都找不到（地上直接合成 / 熔铸 / 损毁 / 卖掉）也是取回 —— 只有还躺在地上才算没取
+	var at := placed_node(run)
+	var dropped := at >= 0 and run.map.get_node(at).content.has(OUT)
+	var picked := run.p06_picked.has(String(record.get("key", ""))) or (inst != null and not on_ground(run, inst)) \
+			or (inst == null and dropped)
+	var kind := "picked" if picked else "left"
 	var out := advance(window_state(record), _event(record, run.run_id, kind))
 	if String(out.get("reason", "")) == "invalid":
 		return "invalid"
 	meta.lost_pack = apply_window(record, out["next"])
 	if inst != null:
 		inst.state.erase(TAG)
-		if kind == "left" and result.destinations.has(inst.uid):
+		if kind == "left" and result.destinations.has(inst.uid) and on_ground(run, inst):
 			result.destinations[inst.uid]["target"] = LEFT
 			result.lost_items.erase(inst)
 	result.recovery = kind

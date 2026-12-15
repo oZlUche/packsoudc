@@ -1227,6 +1227,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P06-4 同章追索（claude-1）
 
 - 候选交出：`collab/p06-4-recovery`，代码 `9d505ca00`（二线 4A 按 `40f694e3a` 引入；4B 未交，先用同表本地版），PR [#1413](https://github.com/oZlUche/packsoudc/pull/1413) → `collab/p06-3-loss`，简报 [2026-12-15-claude-1-P06-4-recovery.md](2026-12-15-claude-1-P06-4-recovery.md)。
+- 修复线：QA-Recovery-Identity / Legacy / Loss-Conflict 交出 —— `fix/QA-Recovery` → `collab/p06-4-recovery`，简报 [2026-12-15-claude-QA-Recovery.md](2026-12-15-claude-QA-Recovery.md)。
 
 ## 2026-12-15 · P06-5 第一步：重建资格的真实占用扫描与快照（claude-1）
 
