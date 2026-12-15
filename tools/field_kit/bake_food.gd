@@ -2,11 +2,12 @@ extends SceneTree
 
 const Art := preload("res://tools/field_kit/art.gd")
 const SHEETS := {
-	"roasts": ["roast_meat_0","roast_meat_1","roast_meat_2","roast_meat_3","roast_meat_4","salted_meat"],
+	"roasts_painterly": ["roast_meat_0","roast_meat_1","roast_meat_2","roast_meat_3","roast_meat_4"],
+	"roasts": ["","","","","","salted_meat"],
 	"snacks": ["candied_fruit","dried_fruit","ration","mead","strong_spirits","vegetable_soup"],
 	"meals": ["field_rations","fruit_wine","smoked_fish","meat_stew","sealed_wine_jar","ale"],
 }
-const SCALE := {"roast_meat_0":0.68,"roast_meat_1":0.77,"roast_meat_2":0.79,
+const SCALE := {"roast_meat_0":0.72,"roast_meat_1":0.77,"roast_meat_2":0.79,
 	"roast_meat_4":0.86,"dried_fruit":0.71,"ration":0.74,"salted_meat":0.78,"sealed_wine_jar":0.90}
 
 func _init() -> void:
@@ -17,8 +18,10 @@ func _init() -> void:
 			quit(1)
 			return
 		sheet.convert(Image.FORMAT_RGBA8)
-		for i in 6:
+		for i in SHEETS[key].size():
 			var id: String = SHEETS[key][i]
+			if id.is_empty() or ("--roasts-only" in OS.get_cmdline_user_args() and key != "roasts_painterly"):
+				continue
 			var def := load("res://data/items/"+id+".tres") as ItemDef
 			var region := Rect2i(i%3*512,i/3*512,512,512)
 			# The plate extends slightly across the nominal tile boundary.
@@ -40,11 +43,11 @@ func _init() -> void:
 					push_error(path)
 					quit(1)
 					return
-	print("FOOD_BAKE_OK 36")
+	print("FOOD_BAKE_OK ",10 if "--roasts-only" in OS.get_cmdline_user_args() else 36)
 	quit()
 
 # These production PNGs are drawn directly. Include the approved soft contact shadow.
-func _fit(raw: Image, size_px: Vector2i, px: int, fill: float) -> Image:
+static func _fit(raw: Image, size_px: Vector2i, px: int, fill: float) -> Image:
 	var pic := raw.duplicate() as Image
 	var factor := Vector2(size_px)/Vector2(pic.get_size())
 	var dims := (Vector2(pic.get_size())*minf(factor.x,factor.y)*fill).round()
