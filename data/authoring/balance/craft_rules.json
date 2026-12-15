@@ -1,19 +1,21 @@
 {
   "version": 2,
-  "note": "P05-3 标准制作（docs/collaboration/P05.md §2）。按产物稀有度分档，每档一个开关；白绿按作者表显式列配方，新增配方不自动纳入。蓝档（P05-3 蓝档执行单）放开 4 张，要先在局里探索发现；法师杖按蓝档（二）方案 B 开放，宝石格在 real_only 里声明必须用实物；钟摆刃（专属工艺）、银锭（材料锭）不进标准名单；紫金暂关",
+  "note": "P05-3 标准制作（docs/collaboration/P05.md §2）。按产物稀有度分档，每档一个开关；白绿按作者表显式列配方，新增配方不自动纳入。蓝档（P05-3 蓝档执行单）放开 4 张，要先在局里探索发现；法师杖按蓝档（二）方案 B 开放，宝石格在 real_only 里声明必须用实物；钟摆刃（专属工艺）、银锭（材料锭）不进标准名单；紫档（P05-3 紫档执行单，按机制同批）开溃烂之刃、魔导杖、秘银附魔长剑，门槛 extracted = 局里搜到或打下来、随身撤离带出过同一件；后两张的宝石格在 real_only 里必须实物，金属格、秘银锭照原补缺规则；金档暂关",
   "field_notes": {
     "version": "规则版本，整数；改结构才加 1",
     "economy": "P05-3b（Codex 修订方案，作者 2026-12-14 转）：max_recovery = 基地里可无限重复的无风险闭环的首测目标回收率（0.9）。同物同价，不按来源定价；导入时 EconomyCheck 校验：≥ 1 报错，超过它警告",
+    "excluded": "紫档同批（Codex 验证方式.md）：不进名单、又不能从规则推出原因的配方 id → 原因（材料锭、forge_ 专属、档关着都自动推出，不用写）。全库校验（CraftCatalog）里说不出原因的配方报错",
     "real_only": "蓝档（二）：配方 id → 必须用实物的行 [{\"slot\": 材料格种类} 或 {\"input\": 定义 id}]；这几行标准制作不能用尘补（纯尘拒绝，混料、全真料都要交齐），件数和最低品质照原配方。只管标准制作，补缺路线不变。导入校验配方和格子；写错的那张保持关闭",
-    "tiers": "稀有度 → {on 开关（布尔）, recipes 这一档放行的配方 id 列表（白名单，产物稀有度要等于这一档）, gate 放开的前提：none 科技到了就行 / discovered 要先发现 / extracted 要曾成功带出该定义}"
+    "tiers": "稀有度 → {on 开关（布尔）, recipes 这一档放行的配方 id 列表（白名单，产物稀有度要等于这一档）, gate 放开的前提：none 科技到了就行 / discovered 要先发现 / extracted 要曾在局里找到并随身撤离带出同一件（托付、商店、制作、仓库带入都不算）}"
   },
   "economy": {"max_recovery": 0.9},
-  "real_only": {"smith_mage_staff": [{"slot": "gem"}]},
+  "excluded": {"smith_pendulum_blade": "专属工艺（钟摆刃）"},
+  "real_only": {"smith_mage_staff": [{"slot": "gem"}], "smith_magus_staff": [{"slot": "gem"}], "smith_mithril_sword": [{"slot": "gem"}]},
   "tiers": {
     "0": {"on": true, "gate": "none", "recipes": ["smith_shortsword"]},
     "1": {"on": true, "gate": "none", "recipes": ["smith_cleaver", "smith_leather_armor", "smith_longsword", "smith_magic_staff", "smith_round_shield", "smith_shortbow", "smith_warhammer"]},
     "2": {"on": true, "gate": "discovered", "recipes": ["smith_bloodletter", "smith_longbow", "smith_mage_staff", "smith_plate_cuirass"]},
-    "3": {"on": false, "gate": "extracted", "recipes": []},
+    "3": {"on": true, "gate": "extracted", "recipes": ["smith_festering_blade", "smith_magus_staff", "smith_mithril_sword"]},
     "4": {"on": false, "gate": "extracted", "recipes": []}
   }
 }

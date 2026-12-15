@@ -1447,7 +1447,7 @@ static func validate_economy(ctx: Context, report: ImportReport, built: Dictiona
 	if inp.rho <= 0.0 or inp.rho >= 1.0:
 		report.error("craft_rules", "economy.max_recovery 要在 (0, 1) 里（首测 0.9）：现在 %s" % inp.rho)
 		return
-	for why in StandardCraft.validate_real_only(inp.recipes):     # 蓝档（二）：必须实物的配方和格要对得上；写错的那张在游戏里保持关闭
+	for why in CraftCatalog.audit(inp.recipes, inp.items, StandardCraft.rules())["errors"]:     # 紫档同批：名单全库校验（含蓝档（二）实物规则）；写错的那张在游戏里保持关闭
 		report.error("craft_rules", why)
 	var got := EconomyCheck.run(inp)
 	var fixed: Dictionary = got["fixed"]

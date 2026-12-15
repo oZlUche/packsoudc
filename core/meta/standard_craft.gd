@@ -88,13 +88,15 @@ static func why_closed(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatab
 
 
 ## P05-3 蓝档（Codex 执行单）：这一档放开的前提。discovered = 在局里实际探索发现过这个定义（[member MetaState.found_defs]；
-## 图鉴、lore 都不算 —— 打造、摆进背包也会点亮）。extracted = 还要曾成功带出该定义：现在没有可靠的逐定义带出记录，按执行单「来源分不清就关」，一律关着
+## 图鉴、lore 都不算 —— 打造、摆进背包也会点亮）。extracted = 紫档：局里找到并随身撤离带出过同一件（[member MetaState.extracted_defs]）；不认识的门槛一律关着
 static func gate_why(meta: MetaState, out: ItemDef, gate: String) -> String:
 	match gate:
 		GATE_NONE, "":
 			return ""
 		GATE_DISCOVERED:
 			return "" if meta.found_defs.has(String(out.id)) else UiText.t("craft.not_found")
+		GATE_EXTRACTED:     # P05-3 紫档（Codex 成功带出裁决）：局里搜到或打下来、随身撤离带出过同一件（[member MetaState.extracted_defs]）；托付不算
+			return "" if meta.extracted_defs.has(String(out.id)) else UiText.t("craft.not_extracted")
 		_:
 			return UiText.t("craft.gate_closed")
 

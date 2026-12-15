@@ -2222,6 +2222,7 @@ const TEXT := {
 	"craft.not_listed": {"zh": "这张配方不在标准制作清单里", "en": "This recipe isn't part of standard crafting"},
 	"craft.tier_off": {"zh": "这一档的标准制作还没开", "en": "Standard crafting isn't open for this tier yet"},
 	"craft.not_found": {"zh": "还没在探索中发现过它：在局里搜到或打下来一件就能做，没带出来也算", "en": "Not discovered yet: find or loot one in a run to unlock it, even if you don't bring it back"},
+	"craft.not_extracted": {"zh": "还没带出过它：搜索或战利品获得，随身撤离后解锁（托付不算）", "en": "Not brought back yet: get one from a search or loot and carry it out when you extract (entrusted items don't count)"},
 	"craft.gate_closed": {"zh": "这一档的解锁条件还没开放", "en": "This tier's unlock condition isn't available yet"},
 	"craft.dust_blocked": {"zh": "有料不能用尘补：%s", "en": "Some materials can't be made from Omnires: %s"},
 	"craft.need_real": {"zh": "这张要用实物，不能用尘补：%s", "en": "This recipe needs the real thing, not Omnires: %s"},

@@ -37,8 +37,7 @@ static func run_rules(t: TestCase) -> void:
 		t.check(ItemAffixes.initial_span(out, ItemAffixes.SRC_REAL).y > 0, "%s 全真料有初始词条槽" % id)
 	for id in CLOSED:
 		t.check(not StandardCraft.listed(C._recipe(id), items), "%s 不进名单（%s）" % [id, CLOSED[id]])
-	for r in [3, 4]:
-		t.check(not bool(StandardCraft.tier_row(r).get("on", true)), "稀有度 %d 关着" % r)
+	t.check(not bool(StandardCraft.tier_row(4).get("on", true)), "稀有度 4 关着（紫档 3 见 test_p05_purple）")
 	var mage := C._recipe("smith_mage_staff")
 	t.check(Alchemy.line_cost(mage, "slot:0", items) >= 0, "对照：全局炼金规则没改，法师杖宝石格在补缺路线上照旧能用尘补")
 	t.eq(StandardCraft.real_keys(mage), ["slot:0"] as Array[String], "蓝档（二）：标准制作里法师杖宝石格必须实物（test_p05_blue_gem）")
