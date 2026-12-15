@@ -1,7 +1,7 @@
 class_name UniqueItems
 extends RefCounted
 ## 281 第三步：带 `unique` 的道具全局只许有一件。
-## 仓库、带回来还没收的棋盘、市场货架、本局的棋盘 / 地上 / 保险箱 / 各点存放、等着拿的战利品、
+## 仓库、包架、遗失行囊、带回来还没收的棋盘、市场货架、本局的棋盘 / 地上 / 保险箱 / 各点存放、等着拿的战利品、
 ## 搜索的收获箱、商店（货架 / 买回）、地图上敌人带着的、等着开打的那一场 —— 任一处有，就算已有。
 
 
@@ -20,6 +20,13 @@ static func owned_ids(meta: MetaState, run: RunState = null, items: ItemDatabase
 			_add_insts(out, meta.board.items())
 		for e in meta.market_stock:
 			_add_id(out, e.get("id", ""), items)
+		if meta.rack != null:
+			_add_insts(out, meta.rack.items())     # P06-2：包架上的（旅人的旧背包）
+		var lost := P06LostPack.def_of(meta.lost_pack)
+		if lost != &"" and items == null:
+			out[lost] = true     # 没给定义库（只看局外）：行囊里只放装备，按有算
+		elif lost != &"":
+			_add_id(out, String(lost), items)     # P06-3：遗失行囊里那件还算有 —— 商店、奖励不再生成第二件
 	if run != null:
 		_add_insts(out, run._owned_now())
 		var stored := NodeStorageModule.of(run)

@@ -153,6 +153,8 @@ var tracked_tech: StringName = &""
 var tutorial_ledger: Dictionary = {}
 ## 发到仓库放不下的固定奖励（加了临时页还放不下才会有）：已编了 uid，先存着，回基地时再试着放（[method store_pending]）
 var reward_pending: Array[ItemInstance] = []
+## P06-3：一份遗失行囊（[P06LostPack] 的记录，原样存读；读不懂的也原样留着、照样挡住下一份）。没有为空、不写键
+var lost_pack: Dictionary = {}
 ## 336：阵营声望与委托（[CommissionBook]）。老档没有 = 全空（没接过委托、各方声望 0），不升版本
 var commissions: CommissionBook = CommissionBook.new()
 ## 342 B3：河滩垦户社的苗圃（几畦地、最后推进过的那一局）
@@ -364,6 +366,11 @@ func put_bag(inst: ItemInstance) -> bool:
 	return rack.insert(inst)
 
 
+## P06-3：已有一份遗失行囊（不论读不读得懂）—— 有就不再生成
+func has_lost_pack() -> bool:
+	return not lost_pack.is_empty()
+
+
 ## 卖包架上的一只（基地出售页双击）：按定价的 [param ratio] 进钱。返回得了多少；没这只 -1
 func sell_bag(uid: int, ratio: float = 0.5) -> int:
 	var inst := rack.get_item(uid)
@@ -437,6 +444,9 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 		got["funds"] = result.balance
 	else:
 		deaths += 1
+		if not result.lost_pack.is_empty() and lost_pack.is_empty():
+			lost_pack = result.lost_pack.duplicate(true)     # P06-3：只存一份；已有的不覆盖（结算前就该是 pending）
+			got["lost_pack"] = 1
 		# 2026-10-22（作者定）：行囊 —— 战败时保住钱包里**剩的**那几成（撤离走的是上面那条 funds += balance）。
 		# 底是「战败那一刻剩下的钱」，不是带进来的原始金额：中途花掉的钱已经花掉了，按原始金额退等于凭空造钱
 		var refund := floori(float(maxi(0, result.balance)) * clampf(float(death_refund_percent), 0.0, 100.0) / 100.0)
@@ -1007,7 +1017,7 @@ func to_dict() -> Dictionary:
 	var board_dict: Variant = null     # 搬空了留着显示的空棋盘不存（读回来也是没有）
 	if has_pending_board():
 		board_dict = board.to_dict()
-	return {
+	var d := {
 		"version": SAVE_VERSION,
 		"warehouse": warehouse.to_dict(),
 		"board": board_dict,
@@ -1064,6 +1074,9 @@ func to_dict() -> Dictionary:
 		"visiting": String(visiting),     # 396 第十节：同上
 		# 120：tech_buffs、safe_bonus 和仓库页数（163）都由 tech_levels 推算，不入档（字段去掉、不升版本，098）
 	}
+	if not lost_pack.is_empty():
+		d["lost_pack"] = lost_pack.duplicate(true)     # P06-3：没有不写键，旧档逐字节不变
+	return d
 
 
 static func _names_of(ids: Array[StringName]) -> Array:
@@ -1227,6 +1240,9 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		if inst != null:
 			m.reward_pending.append(inst)
 			m._next_uid = maxi(m._next_uid, inst.uid + 1)
+	var lp: Variant = d.get("lost_pack", {})     # P06-3：老档没有 = 没有行囊，不凭空补物；读不懂的原样留着
+	if lp is Dictionary:
+		m.lost_pack = P06LostPack.normalize(lp as Dictionary, items)
 	m.commissions = CommissionBook.from_dict(d.get("commissions", null))     # 336：老档没有 = 全空
 	m.nursery = Nursery.from_dict(d.get("nursery", null), items)     # 342 B3；作者 11-21：每片地是一块棋盘
 	m.dust = maxi(0, int(d.get("dust", 0)))     # 354
