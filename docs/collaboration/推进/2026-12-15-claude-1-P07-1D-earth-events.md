@@ -38,7 +38,7 @@
 |---|---|---|
 | 专属 | `godot --headless --path . --script res://tests/run_tests.gd -- /test_p07_earth_events` | 2 套 95 项通过，退出 0 |
 | 相邻 | 同上 `-- /test_p04 /test_p07 /test_god_earth /test_battle` 等 | 21 套 2603 项通过；`/test_p04_facts /test_battle` 9 套 509 项通过 |
-| 完整 | `bash tools/test.sh --full` | 见 PR 正文 |
+| 完整 | `bash tools/test.sh --full`（`545b5f944`） | 60151 项 / 441 套全过，SCRIPT ERROR 0；静态警告只剩旧的 3 条 `tools/field_kit/bake.gd`（#1364）；另有 5 行非预期 ERROR「child window exclusive」，来自基线 P07-0 的 `tests/ui/test_p07_earth_trial_ui.gd` frame_trial_fit（单跑该套件同样 5 行，相关文件本分支未改），已转修复线。退出 1 只因这两项 |
 
 专属覆盖：
 
@@ -53,6 +53,7 @@
 
 - **正式背包摆不出 2×2 支柱**：正式开局的背包是 7×6，2×2 的盾放进去要么贴边（大地）要么碰到最深一圈（穹顶）。真实流程测试里盾是真实搜到、真实挂上的，但摆放用了 1A 的 7×7 草稿换掉这一局的棋盘。正式背包里能不能出现这种传递，取决于以后背包变大或盾的形状，请 Codex 看是否要另开一条。
 - 打的是地图上第一处有敌人的普通战斗（`fight_content`，和搜索遭遇、猎手同一条真实战斗路），没有走「移动到点 → 战前准备 → 开战」，因为种子 38 出生点旁没有普通战斗点。
+- 测试卫生：战前 / 战斗铜面板记着「见过的最大尺寸」（`GameScreen._duel_min`，静态）。7×7 草稿比正式背包高，界面测试收游戏时清掉，否则后面 157 套件的面板高度会超（第一次全量就是这样失败了 3 项，已改）。
 - 真机：手柄 / 触屏下这一行的可读性；英文 large 档这块会略压到时间轴上沿（框按左半边竖着居中）。
 
 ## 请 Codex 定
