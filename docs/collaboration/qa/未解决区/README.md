@@ -16,7 +16,7 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 | 8 | [QA-Bag-Access](QA-Bag-Access.md) | 2A 新包进入正数保底位及取得路线覆盖 | 正数位抽样通过，待补验 |
 | 9 | [QA-Earth-Hint-Shot](QA-Earth-Hint-Shot.md) | 双盾截图回放收尾越界 | 工具待修复 |
 | 10 | [QA-Departure-Funds](QA-Departure-Funds.md) | 英文大号出发按钮遮挡携款选项 | 待核对来源、点击和修复 |
-| 11 | [QA-Earth-Preview](QA-Earth-Preview.md) | 练习选中态、有声点击和已有待选牌 | 待检查与补验 |
+| 11 | [QA-Earth-Preview](QA-Earth-Preview.md) | 1H、1I 演练选中态、有声点击和已有待选牌 | 待检查与补验 |
 
 [独立复测记录](../../../reports/testing/2026-12-15-qa-parcel-boundaries.md) · [混合冲突已复测](../已复测/QA-Loss-Conflict.md)
 
