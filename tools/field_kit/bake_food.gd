@@ -1,0 +1,64 @@
+extends SceneTree
+
+const Art := preload("res://tools/field_kit/art.gd")
+const SHEETS := {
+	"roasts": ["roast_meat_0","roast_meat_1","roast_meat_2","roast_meat_3","roast_meat_4","salted_meat"],
+	"snacks": ["candied_fruit","dried_fruit","ration","mead","strong_spirits","vegetable_soup"],
+	"meals": ["field_rations","fruit_wine","smoked_fish","meat_stew","sealed_wine_jar","ale"],
+}
+const SCALE := {"roast_meat_0":0.68,"roast_meat_1":0.77,"roast_meat_2":0.79,
+	"roast_meat_4":0.86,"dried_fruit":0.71,"ration":0.74,"salted_meat":0.78,"sealed_wine_jar":0.90}
+
+func _init() -> void:
+	for key in SHEETS:
+		var sheet := Image.load_from_file("res://tools/field_kit/masters/"+key+".png")
+		if sheet == null or sheet.get_size() != Vector2i(1536,1024):
+			push_error(key)
+			quit(1)
+			return
+		sheet.convert(Image.FORMAT_RGBA8)
+		for i in 6:
+			var id: String = SHEETS[key][i]
+			var def := load("res://data/items/"+id+".tres") as ItemDef
+			var region := Rect2i(i%3*512,i/3*512,512,512)
+			# The plate extends slightly across the nominal tile boundary.
+			if key == "meals" and i in [3,4]:
+				region = Rect2i(0,512,531,512) if i == 3 else Rect2i(531,512,493,512)
+			var tile := sheet.get_region(region)
+			var bounds := Art.opaque_bounds(tile)
+			print(id," ",bounds)
+			if not bounds.has_area() or def == null or def.id != StringName(id):
+				quit(1)
+				return
+			var raw := tile.get_region(bounds)
+			raw.fix_alpha_edges()
+			for px in [60,160]:
+				var size_px: Vector2i = def.shape.size_rotated(0)*px
+				var img := _fit(raw,size_px,px,SCALE.get(id,0.83))
+				var path := "res://assets/items/"+("@2x/" if px == 160 else "")+id+".png"
+				if not FileAccess.file_exists(path) or img.save_png(path) != OK:
+					push_error(path)
+					quit(1)
+					return
+	print("FOOD_BAKE_OK 36")
+	quit()
+
+# These production PNGs are drawn directly. Include the approved soft contact shadow.
+func _fit(raw: Image, size_px: Vector2i, px: int, fill: float) -> Image:
+	var pic := raw.duplicate() as Image
+	var factor := Vector2(size_px)/Vector2(pic.get_size())
+	var dims := (Vector2(pic.get_size())*minf(factor.x,factor.y)*fill).round()
+	pic.resize(int(dims.x),int(dims.y),Image.INTERPOLATE_LANCZOS)
+	var pos := (size_px-pic.get_size())/2
+	var out := Image.create_empty(size_px.x,size_px.y,false,Image.FORMAT_RGBA8)
+	var region := Rect2i(Vector2i.ZERO,pic.get_size())
+	var shadow := pic.duplicate() as Image
+	for y in shadow.get_height():
+		for x in shadow.get_width():
+			shadow.set_pixel(x,y,Color(0.13,0.07,0.03,pic.get_pixel(x,y).a*0.016))
+	for dy in [-1,0,0,1]:
+		for dx in [-1,0,0,1]:
+			var offset := (Vector2(1,1.8)+Vector2(dx,dy)*1.25)*px/60.0
+			out.blend_rect(shadow,region,pos+Vector2i(offset.round()))
+	out.blend_rect(pic,region,pos)
+	return out
