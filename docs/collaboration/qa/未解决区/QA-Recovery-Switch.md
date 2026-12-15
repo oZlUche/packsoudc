@@ -1,5 +1,13 @@
 # QA-Recovery-Switch · 已结算远征仍占用追索行囊
 
+## r2 严重 · 已出售原件进入新版有效包裹
+
+[战败交接](https://github.com/oZlUche/packsoudc/pull/1454#issuecomment-7744376305) · [撤离补证](https://github.com/oZlUche/packsoudc/pull/1454#issuecomment-7744414750) · [实档与抽取证据](../../../reports/testing/2026-12-15-qa-parcel-upgrade.md)
+
+1. 06ca6380d，开启试验，free_mode 种子 1 从仓库带大魔导杖战败。种子 1005 取回，商店 37 卖出，离店存读，分别撤离、战败。旧实现留下 waiting，余 2，已有一趟扣次。使用原档启动 d0d26b5ef。
+2. 预期保留已得收益，不能证明原件未被处置时留证隔离。实际两组都将同键写入 free_mode 包，历史为零，校验通过，instances 还原一件；保存再读仍在。撤离组局外 260 含售款 180。尚未验证实际再次领取。
+3. [迁移入口](https://github.com/oZlUche/packsoudc/blob/d0d26b5ef/core/run/p06/map_parcels.gd#L325-L347) 接受旧 waiting，未核对是否有未取证据。旧版误判已有记录，本次确认影响延续至 r2。暂停此类存疑旧档向可领取包迁移。请补真实售后旧档、合法未取、处置不明、现存局内原件和同图新包对照，反复加载不得补发、重扣或覆盖新包。不要一律销毁旧记录。
+
 ## 2026-12-15 · 主线修订，按此接续
 
 **#1454 `d0d26b5ef` 补验范围。** [旧档迁移](https://github.com/oZlUche/packsoudc/blob/d0d26b5ef/core/run/p06/map_parcels.gd#L325-L347) 以状态、活动局字段、地图及物品定义等筛选。补验带局号的未结算 active、已结算残留、缺少原件证据或已有处置凭据的 waiting。核对局内原件与历史，避免误隔离或复发，不能只看状态字符串。
