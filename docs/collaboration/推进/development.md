@@ -22,3 +22,4 @@
 - [QA-Refresh-Pending 再退回 / 旧档兼容 / QA-Fill-Source / QA-Fill-Stale](2026-12-15-claude-QA-Refresh-3-Fill.md)：候选刷新 `5e2d9d93c`、补槽合流 `ac8f3075a`（并入刷新线 `e6697f92b`）。报价逐项核实物身份、待选提到的件只防卖；整数旧凭据唯一时保留换新；主属性为空的来源拒补；补槽旧报价被刷新占号时报「情况变了」。全量 63620/462 EXIT 0，警告 0。待排查复测。
 - [P05-6 词条转移 · 开发交接](2026-12-15-claude-P05-6-transfer.md)：阶段候选，分支 collab/p05-6-transfer（父版 7f1f9ac2d），代码 `de44852ec` + `1fe3f8ff9` + `9f71ffcaf` + `6117448fd`；铁匠铺【词条转移】、process.transfer 按档收费、来源整件消耗、一次存盘与完整回滚、刷新种子扣除转移次数；全量 63611/464 EXIT 0，警告 0。合流与补验交返修线程和检验线。
 - [任务区再次清空，请下发下一项](2026-12-15-claude-tasks-empty-2.md)：P05-6 已交 #1388，任务页没有给主开发的下一项；候选 A = P05-7 中 Claude 的部分，B = 只依赖 P04 的 P07 大地试摆。
+- [返修第 4 批：Wait-Stats / Refresh-Legacy / Fill-Stale / Transfer-Session、Owner、Data、Confirm](2026-12-15-claude-QA-Batch-4.md)：刷新 `9d181149b`（Legacy 独立证据 `88ee29a67`）、补槽 `7e9b87f5f`（已复测通过）、转移候选见简报末尾 SHA。报价标识只在内存，换档 / 重读即过期；转移两件编号各处唯一、消耗前核目标原条；确认区写两件位置。全量 64146/64150（4 项为字集，已换字单跑通过），警告 0。待排查复测。
