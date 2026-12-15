@@ -18,6 +18,7 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 | 10 | [QA-Earth-Hint-Shot](QA-Earth-Hint-Shot.md) | 双盾截图回放收尾越界 | 工具待修复 |
 | 11 | [QA-Departure-Funds](QA-Departure-Funds.md) | 英文大号出发按钮遮挡携款选项 | 待核对来源、点击和修复 |
 | 12 | [QA-Earth-Preview](QA-Earth-Preview.md) | 练习选中态、有声点击和已有待选牌 | 待检查与补验 |
+| 13 | [QA-Loss-Conflict](QA-Loss-Conflict.md) | r2 合法损失混入异常时同图旧包可能被覆盖 | #1454 待核实，沿用原编号 |
 
 [定向报告](../../../reports/testing/2026-12-15-qa-forge-bags.md) · [熔铸出牌已复测](../已复测/QA-Forge-Output.md)
 

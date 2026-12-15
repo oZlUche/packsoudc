@@ -2,6 +2,8 @@
 
 ## 2026-12-15 · 主线修订，按此接续
 
+**#1454 `d0d26b5ef` 补验范围。** [读入检查](https://github.com/oZlUche/packsoudc/blob/d0d26b5ef/core/run/p06/map_parcels.gd#L283-L299)校验键非空，仍需验证重复键与跨图同键。[还原与取走](https://github.com/oZlUche/packsoudc/blob/d0d26b5ef/core/run/p06/map_parcels.gd#L189-L218)会跳过读不出的物品，取走只比对事件。4 接入时补验单项损坏、重复键、数量差异均不能以部分还原结果换掉整包。
+
 [第二轮](../../推进/发布/P06-4.md)以主动开启成功为跨局失效时点。停止 [#1451](https://github.com/oZlUche/packsoudc/pull/1451) `a13b175bb` 到期、扣次和重建资格部分的开发及复测。保留 #1428 原件与去向用例。补开后零取、部分取、返场取余、出售、合成、熔铸、托付、丢弃或损毁后重启再败。未取的容器余物不回填，只有本次实际遗失可再入新包。查旧请求、重放、崩溃及异图同号。迁移见 [Switch](QA-Recovery-Switch.md)。
 
 ## 原记录，仅供对照
