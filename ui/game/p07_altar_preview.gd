@@ -30,6 +30,8 @@ const TEXT := {
 	"keep": {"zh": "保留：%d 级、经验、%s、背包 %d 件", "en": "Keep: level %d, XP, %s, %d things in the bag"},
 	"keep_cards": {"zh": "通用牌（%s）", "en": "generic cards (%s)"},
 	"stop": {"zh": "停掉：%s的【%s】", "en": "Stop: %s's %s"},
+	"share_stop": {"zh": "停掉：本趟选用的【分担防护】", "en": "Stop: the [Share the Guard] you took this run"},
+	"share_keep": {"zh": "保留：已发现的【分担防护】，下次奉大地时照旧可以选用", "en": "Keep: [Share the Guard] stays discovered; you can take it again when you follow Earth"},
 	"void": {"zh": "作废：正摆着的 %s", "en": "Drop: the cards on display (%s)"},
 	"clear": {"zh": "清空：跟着%s攒下的进度", "en": "Clear: progress built up with %s"},
 	"redraw": {"zh": "补选：质变 %d 次、基础牌 %d 次，先质变后基础", "en": "Redraw: %d qual picks first, then %d base picks"},
@@ -115,7 +117,7 @@ static func signature(run: RunState, node_id: int, target: StringName) -> String
 	var targets: Array = altar.convert_targets() if altar != null else []
 	var parts := [run.run_id, node_id, String(run.active_faith_id()), String(target), run.faith_convert, run.faith_converted,
 		targets.map(func(g: StringName) -> String: return String(g)), altar.convert_refusal() if altar != null else "x",
-		run.is_over(), P07EarthConvert.state_of(run)]
+		run.is_over(), P07EarthConvert.state_of(run), run.earth_trial]     # P07-1S：本趟试用的状态变了也要重看
 	return JSON.stringify(parts).sha256_text()
 #endregion
 
@@ -228,6 +230,10 @@ func lines() -> Array[String]:
 	out.append(tx("keep") % [lv.level() if lv != null else 0, tx("keep_cards") % _cards(info["kept"]), (info["items_kept"] as Array).size()])
 	for uid in info["temp_stopped"]:
 		out.append(tx("stop") % [item_name(int(uid)), UiText.t("build.guard")])
+	if P07EarthTrial.active(run) and info["new"] != TempLayers.EARTH:     # P07-1S：本趟选用了分担，改走就停；发现与偏好在局外，不动
+		out.append(tx("share_stop"))
+		if _share_found():
+			out.append(tx("share_keep"))
 	if not (info["old_offer"] as Array).is_empty():
 		out.append(tx("void") % _names(info["old_offer"]))
 	if bool(info["old_state"]):
@@ -238,6 +244,13 @@ func lines() -> Array[String]:
 	out.append(tx("once"))
 	out.append(tx("no_peek"))
 	return out
+
+
+## P07-1S：账号或本趟已经发现过分担防护
+func _share_found() -> bool:
+	var f := _flow()
+	var run := _run()
+	return (f != null and P07EarthMemory.discovered(f.meta)) or (run != null and bool(run.earth_trial.get("discovered", false)))
 
 
 func god_name(g: StringName) -> String:
