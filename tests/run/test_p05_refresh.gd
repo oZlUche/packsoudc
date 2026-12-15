@@ -544,6 +544,77 @@ static func run_pending_legacy_hold(t: TestCase) -> void:
 		S.cleanup(SLOT)
 
 
+## QA-Refresh-Legacy 复测退回（f3b18945e）：早期无报价旧档必须有独立证据 —— 仓库里按定义 + 完整付费后快照（含锁位）只筛得出待选那一件，
+## 已付记录成立。同快照的克隆 B（不挂保护）、凭据移给 B 并改指 B、删已付、已付为负、凭据缺失、空报价键 → 只许留旧，A 不变、不退不扣。
+## 唯一匹配时：费率改了也沿用已付结果；写失败零变化可重试；结清后重放、重进都只结清一次
+static func run_pending_legacy_proof(t: TestCase) -> void:
+	t.begin("P05-4 · 无报价旧档的独立证据：同快照克隆 / 移挂改指 / 已付缺失或为负 / 凭据缺失 / 空报价键 → 只许留旧；唯一匹配：变费率、写失败、重放只结清一次")
+	var c := _content()
+	for k in ["同快照克隆 B", "移挂改指 B", "删除已付", "已付为负", "凭据缺失", "空报价键"]:
+		var sa := _staff(c.items, ["flat", "pct", "edge"])
+		var sb := _staff(c.items, ["flat", "pct", "edge"])
+		var f := _flow(c, [sa, sb])
+		var a := sa.uid
+		var b := sb.uid
+		t.eq(f.refresh_affix(a, 2, String(AffixRefresh.plan(f.meta, a, 2, c.items)["key"])), "", "%s：A 付费刷第 3 位" % k)
+		var rolls_a := AffixRefresh.canon(ItemAffixes.of(sa)["rolls"])
+		sa.state[AffixRefresh.HOLD_KEY] = 1     # a358653f7 的写法：整数凭据、待选不存 key
+		f.meta.process_pending.erase("key")
+		if k.ends_with("B"):
+			sb.state[ItemAffixes.KEY] = (ItemAffixes.of(sa) as Dictionary).duplicate(true)     # 定义、来源、锁位 2、词条都和 A 付费后一样
+		if k == "移挂改指 B":
+			sa.state.erase(AffixRefresh.HOLD_KEY)
+			sb.state[AffixRefresh.HOLD_KEY] = 1
+			f.meta.process_pending["uid"] = b
+		elif k == "删除已付":
+			f.meta.process_pending.erase("paid")
+		elif k == "已付为负":
+			(f.meta.process_pending["paid"] as Dictionary)["funds"] = -1
+		elif k == "凭据缺失":
+			sa.state.erase(AffixRefresh.HOLD_KEY)
+		elif k == "空报价键":
+			f.meta.process_pending["key"] = ""
+		t.check(f.save_meta(), "%s：存档" % k)
+		var g := S.flow(c, SLOT, 0.0, null, true)
+		var ia := g.meta.warehouse.get_item(a)
+		var ib := g.meta.warehouse.get_item(b)
+		var why := UiText.t("refresh.pending_bad")
+		t.eq(AffixRefresh.pending_why(g.meta, c.items), why, "%s：证据不成立" % k)
+		t.eq(g.choose_refresh(1, true), why, "%s：换新拒绝" % k)
+		t.eq([g.meta.funds, g.meta.dust, g.meta.process_ops, AffixRefresh.canon(ItemAffixes.of(ia)["rolls"])], [920, 960, 1, rolls_a], "%s：拒绝换新零变化" % k)
+		t.eq(g.choose_refresh(1, false), "", "%s：留旧收尾" % k)
+		t.eq([AffixRefresh.canon(ItemAffixes.of(ia)["rolls"]), AffixRefresh.held(ia), AffixRefresh.held(ib), g.meta.funds, g.meta.dust, g.meta.process_pending],
+			[rolls_a, false, false, 920, 960, {}], "%s：A 仍是原条、保护摘掉、不退不扣" % k)
+		S.cleanup(SLOT)
+	# 唯一匹配：变费率、写失败、重放
+	var one := _staff(c.items, ["flat", "pct", "edge"])
+	var f1 := _flow(c, [one])
+	t.eq(f1.refresh_affix(one.uid, 2, String(AffixRefresh.plan(f1.meta, one.uid, 2, c.items)["key"])), "", "唯一一件：付费刷第 3 位")
+	var neu: Dictionary = (f1.meta.process_pending["new"] as Dictionary).duplicate()
+	one.state[AffixRefresh.HOLD_KEY] = 1
+	f1.meta.process_pending.erase("key")
+	t.check(f1.save_meta(), "唯一一件：存档")
+	var g1 := S.flow(c, SLOT, 0.0, null, true)
+	var keep := ItemAffixes.rules()
+	var dear := keep.duplicate(true)
+	((dear["process"] as Dictionary)[AffixRefresh.KIND] as Dictionary)["4"] = {"funds": 999, "dust": 999}
+	ItemAffixes.set_rules_for_test(dear)
+	var tmp := ProjectSettings.globalize_path(AtomicFile.tmp_path(g1.meta_path))
+	t.eq(DirAccess.make_dir_recursive_absolute(tmp), OK, "挡住写入")
+	var before := _snap(g1, one.uid)
+	t.eq(g1.choose_refresh(1, true), UiText.t("refresh.save_failed"), "写失败：撤回")
+	t.eq(_snap(g1, one.uid), before, "写失败：零变化")
+	t.eq(DirAccess.remove_absolute(tmp), OK, "撤去故障")
+	t.eq(g1.choose_refresh(1, true), "", "重试：换新")
+	ItemAffixes.set_rules_for_test(keep)
+	var row: Dictionary = (ItemAffixes.of(g1.meta.warehouse.get_item(one.uid))["rolls"] as Array)[2]
+	t.eq([String(row["id"]), int(row["value"]), g1.meta.funds, g1.meta.dust, g1.meta.process_ops], [String(neu["id"]), int(neu["value"]), 920, 960, 1], "沿用已存新条、费率改了也不重算不补扣")
+	t.eq(g1.choose_refresh(1, true), UiText.t("refresh.no_pending"), "重放：没有待选")
+	var h1 := S.flow(c, SLOT, 0.0, null, true)
+	t.eq([h1.meta.funds, h1.meta.dust, h1.meta.process_ops, h1.meta.process_pending, AffixRefresh.held(h1.meta.warehouse.get_item(one.uid))], [920, 960, 1, {}, false], "重进：只结清一次")
+	S.cleanup(SLOT)
+
+
 ## B10：同一件刷新前后卖价、炼化所得一样（刷新费不进回收额）；全程账 = 起始 − 实付 + 实际回收；多扣一次或多发一份都会被判出来
 static func run_b10(t: TestCase) -> void:
 	t.begin("P05-4 · B10：刷新前后出售、炼化回收不变；账 = 起始 − 费用 + 回收（独立手算）；多扣费、多发回收各一个反例")
