@@ -10,6 +10,7 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 | 2 | [QA-Window-State](QA-Window-State.md) | 追索终态矛盾时仍返回快照，限异常输入 | 待修复 |
 | 3 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 最终候选回归 | 待补验 |
 | 4 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | 跨章与最终合流全量 | 待补验 |
+| 5 | [QA-Loss-Conflict](QA-Loss-Conflict.md) | P06-3 异常归属仍可能作为普通损失提交，正常追索继续 | 待核实 |
 
 [本轮复测](../../../reports/testing/2026-12-15-qa-entrust-fix.md) · [Overflow](../已复测/QA-Entrust-Overflow.md) · [Session](../已复测/QA-Entrust-Session.md) · [Transfer-Data](../已复测/QA-Transfer-Data.md)
 
