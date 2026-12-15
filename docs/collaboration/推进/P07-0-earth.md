@@ -1,5 +1,7 @@
 # P07-0 · 大地免费试摆
 
+**续单说明**　[#1397](https://github.com/oZlUche/packsoudc/pull/1397) 已交试摆候选，原单不重领。二线在 P06-5A 后从 [P07-1A](发布/P07-1A.md) 开始，按[发布区](发布/README.md)单独做双盾分担、自然领悟和可操作演示。下文保留原试摆边界。
+
 2026-12-15 · [任务页](tasks.md) · [Q99](../../plans/2026-12-13-game-design-roadmap.md#faith) · [系统与牌量](../../plans/2026-12-13-system-changes.md) · [依赖与牌池](../../plans/2026-12-13-dependencies.md) · [交付顺序](../../plans/2026-12-13-delivery-plan.md) · [回归](../../plans/2026-12-13-regression-plan.md)
 
 **Claude 主开发现在接这一项。** P04 已随 [#1298](https://github.com/oZlUche/packsoudc/pull/1298) 交付，满足这条分支的依赖。从含本单的最新 main 新建 `collab/p07-0-earth`，记录起点 SHA。只提交试摆增量，向 main 提候选 PR，标明勿合并。不要从 P05 加工或 P06 原型切分支。检验线并行完成 P05-7。
