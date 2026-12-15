@@ -1,5 +1,14 @@
 # QA-Earth-Facts · 双盾战后提示与时间轴
 
+## 1E 合流时补核 · 2026-12-15
+
+修复线已交 [#1499](https://github.com/oZlUche/packsoudc/pull/1499) `997c51b0c`，独立复测由检验线记录。以下为跨分支静态核对，尚无合流运行结果。
+
+- [1E 的战后界面](https://github.com/oZlUche/packsoudc/blob/74b4f4ad6/ui/game/battle_screen.gd#L119-L121)把首次发现追加到大地反馈。[1E 测试](https://github.com/oZlUche/packsoudc/blob/74b4f4ad6/tests/ui/test_p07_1e_share_route.gd#L223-L228)从左侧 `facts_box()` 找两行。[分栏版](https://github.com/oZlUche/packsoudc/blob/997c51b0c/ui/battle/battle_view.gd#L734-L735)把整组放到右侧 `earth_box()`。原测试若直接沿用会找错位置。
+- 按[显示约定](../../推进/acceptance.md#earth-footer)在合流时核对右侧传递数值和首次文案，保留 [EarthFound 标识](https://github.com/oZlUche/packsoudc/blob/74b4f4ad6/ui/battle/battle_facts_box.gd#L38)。已发现后再次触发不重复显示首次行。保留左侧原反馈与点击检查，大字号增加右侧两行同时出现的对照。仅涉及合流版，不要求修改单独的 1D 基线。
+
+### 原交接
+
 修复线已核，版式已定，待修复 · [#1476](https://github.com/oZlUche/packsoudc/pull/1476) · [主线实测](../../../reports/testing/2026-12-15-earth-events.md) · [对应开发截图](https://github.com/oZlUche/packsoudc/blob/545b5f944/docs/reports/testing/evidence/2026-12-15-p07-1d-earth-events/p07_1d_en_large_battle_end.jpg)
 
 [修复线实测](https://github.com/oZlUche/packsoudc/pull/1476#issuecomment-7748197561) 在 `3bb50fcd0` 英文 1777×1000 下，大、中字号分别遮挡时间轴和播放键下沿 15、9 px，已影响点击。[裁定](../../推进/acceptance.md#earth-footer) 采用 A，左右分别以底栏可用区域为限，溢出按 B 在对应侧滚动，命中区域也须限界。右侧为空时不占用输入，不改中央按钮位置。核对两种分辨率、中英三档、传递与无传递、长行换行和原详情点击。保留战记 3～4 行。

@@ -2,12 +2,22 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="parcel-held-gate"></a>
+## 2026-12-15 · 中断恢复与待核重访的放行范围
+
+依据[检验线 #1500](https://github.com/oZlUche/packsoudc/pull/1500) 在 [#1466](https://github.com/oZlUche/packsoudc/pull/1466) 代码 `1cb79155c`、交接头 `1caf41a4a` 的故障注入证据，扩大此前的局部限制。正常开启与同局正常重访的交接结论保留。C7 的待核重访、C10 的中断补完及删源暂不放行。正常界面触发尚未证实。
+
+- [QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md)　待核时保留局外来源，旧请求、新请求和自动恢复均不得把争议容器交给玩家。不能只隐藏地图入口。
+- [QA-Parcel-Box-ID](../qa/未解决区/QA-Parcel-Box-ID.md)　容器身份冲突时同样暂缓。编号匹配且合法取空的容器仍算已开，不能再生成一份物品。
+
+修复与独立复测沿用两张原单。检验线给出同一合流版本的结果后再核对受限项。P07 两线照常开发。
+
 <a id="parcel-joined"></a>
 ## 2026-12-15 · 4B 已接入开包流程
 
 [#1466](https://github.com/oZlUche/packsoudc/pull/1466) `1cb79155c` [正常路线已核](../../reports/testing/2026-12-15-parcel-join-and-pair.md)。保留「继续搜索」。本轮其他入口沿用「回到这个点」，无需逐类加按钮或按节点类型猜测。只有实际恢复目标确定时才适合写出具体动作。当前落点限定搜索点，尚无自然商店或战利品同屏证据。遇到确实能并存的路线，再按实际恢复目标命名。
 
-[QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md) 仅限制中断自动恢复及删源，[QA-Entrust-Coverage](../qa/未解决区/QA-Entrust-Coverage.md) 补拆堆、托付和原请求边界。1E 继续，无需再接一次 4B。P06-6 仍按原交付依赖。
+异常路径按[最新放行范围](#parcel-held-gate)执行。[QA-Entrust-Coverage](../qa/未解决区/QA-Entrust-Coverage.md) 补拆堆、托付和原请求边界。1E 继续，无需再接一次 4B。P06-6 仍按原交付依赖。
 
 <a id="pair-entry"></a>
 ## 2026-12-15 · 1K 免费试摆入口
@@ -16,6 +26,8 @@
 
 <a id="earth-footer"></a>
 ## 2026-12-15 · 战后反馈布局裁定
+
+**1E 合流约定。** [QA-Earth-Facts](../qa/未解决区/QA-Earth-Facts.md) 的分栏布局中，传递结果和首次发现同属右侧大地反馈，先展示防护变化，再展示首次发现。左侧保留原反馈。仅在接入分栏版时一起切换读取位置，1E 无需等修复或在旧基线上提前改接口。[#1494](https://github.com/oZlUche/packsoudc/pull/1494) 与 [#1499](https://github.com/oZlUche/packsoudc/pull/1499) 尚未合流，此处只定显示规则。
 
 [QA-Earth-Facts](../qa/未解决区/QA-Earth-Facts.md) 按[修复线提案](https://github.com/oZlUche/packsoudc/pull/1476#issuecomment-7748197561) A 为主、B 兜底。保留左侧原反馈、中央继续，右侧显示大地守护，溢出仅在本侧滚动。保留战记行数、字体、反馈详情与时间轴完整操作区。仅影响战后布局，1E 继续，修复和复测归检验区。
 
