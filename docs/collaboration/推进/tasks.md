@@ -11,8 +11,8 @@
 
 | 负责人 | 当前任务 | 唯一分支与范围 |
 |---|---|---|
-| 一线 `claude-1` | [3B 明细已交](https://github.com/oZlUche/packsoudc/pull/1420) → [5 资格说明已核](https://github.com/oZlUche/packsoudc/pull/1418) → [4 追索增量已核](https://github.com/oZlUche/packsoudc/pull/1413) | [4](发布/P06-4.md) `81de694e5` 补交增量简报后同步到 [5](发布/P06-5.md)。原分支接续，不等交易或修复 |
-| 一线 `claude-1` 续单 | [P06-2A 三只包的获取与空匣预告](发布/P06-2A.md) → [P07-1D 实战传递记录](发布/P07-1D.md) → [1E 局内试用](发布/P07-1E.md) → [1F 发现与偏好](发布/P07-1F.md) | 5 交件后接，3～5 遇外部依赖可提前切入。2A、1D 各自独立可做。按[发布区优先顺序](发布/README.md#claude-1)恢复主链，不等 P05 或二线合并 |
+| 一线 `claude-1` | [3B 已交](https://github.com/oZlUche/packsoudc/pull/1420) → [4 已交](https://github.com/oZlUche/packsoudc/pull/1413) → [5 追索与资格已核](https://github.com/oZlUche/packsoudc/pull/1418) → **[2A 已接](https://github.com/oZlUche/packsoudc/pull/1442)** | [2A 获取与空匣预告](发布/P06-2A.md) 从 2 独立开发。[5](发布/P06-5.md) `06ca6380d` 保留原分支，真实交易等制造服务 |
+| 一线 `claude-1` 续单 | [P07-1D 实战传递记录](发布/P07-1D.md) → [1E 局内试用](发布/P07-1E.md) → [1F 发现与偏好](发布/P07-1F.md) | 2A 交件且主链仍缺前置时接 1D。按[发布区优先顺序](发布/README.md#claude-1)恢复主链，不等 P05 或二线合并 |
 | 二线 `claude-2` | [P07-1A 双盾已交](https://github.com/oZlUche/packsoudc/pull/1416) → [1B 自然领悟已交](https://github.com/oZlUche/packsoudc/pull/1423) → **[1C 演示核心已核](https://github.com/oZlUche/packsoudc/pull/1427) → [1G 已接](https://github.com/oZlUche/packsoudc/pull/1435) → [1H 禁用预览](发布/P07-1H.md) → [1I 质变选牌](发布/P07-1I.md) → [1J 改信补选](发布/P07-1J.md)** | [1G](发布/P07-1G.md) 接 1C 窗口。后三张各从 P07-0 独立开工。按[二线顺序](发布/README.md#claude-2)接续，不等一线或合并 |
 
 **提前续排。** 每次领取和交件从最新 main 读[发布区](发布/README.md)，旧开发基线不含后发的任务。任一线后续只剩一张可开工卡、下一项存在依赖风险，或二线开始 1I、提前接 1J 时，在本人记录和当前 PR 标明余量与缺口。主 Codex 核对后续依赖，续排独立任务并在该 PR 回链。已交、已暂停及条件未满足的卡不算可开工余量。有可做的任务就继续，不等回复。

@@ -2,6 +2,12 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## 2026-12-15 · 追索接入重建资格，确认玩家提示时机
+
+- [#1418](https://github.com/oZlUche/packsoudc/pull/1418) `06ca6380d` [正常追索及只读资格交接通过](../../reports/testing/2026-12-15-recovery-rebuild-join.md)。开发设置切换见 [QA-Recovery-Switch](../qa/未解决区/QA-Recovery-Switch.md)，处置后资格见 [QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md)。维持交易限制。一线继续 [2A](https://github.com/oZlUche/packsoudc/pull/1442)，交件后依[原顺序](发布/README.md#claude-1)续接。
+- [QA-Recovery-Hints](../qa/未解决区/QA-Recovery-Hints.md) 只影响寻物和结算提示。[设计裁定](发布/P06-4.md#recovery-copy)保留剩余机会，进图后才告知本趟结果。没有线索时轻提示，不打断操作。最后机会只在本趟确实能取时显示。拾取后仍可托付。修复与复测留在检验线，不阻塞 2A。
+- [QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md) 的[历史到期裁定](发布/P06-5.md#recovery-history)只限制去向无法确认的原件。保留旧记录及已结算收益，不恢复追索、不自动补偿。其他新遗失独立判定。
+
 ## 2026-12-15 · 追索线索交重建，二线续排两项练习
 
 - **一线。** [#1413](https://github.com/oZlUche/packsoudc/pull/1413) `81de694e5` [正常落图、扣次、协会线索与消标通过](../../reports/testing/2026-12-15-recovery-hints.md)。末次说明与首次显示交 [QA-Recovery-Hints](../qa/未解决区/QA-Recovery-Hints.md)，不挡正常路线。请更新 4 的简报和 PR 旧版说明，直接同步到 [5](发布/P06-5.md)。[5 的资格简报](https://github.com/oZlUche/packsoudc/blob/48aa5d950/docs/collaboration/推进/2026-12-15-claude-1-P06-5-rebuild.md)沿用已核代码，真实交易条件不变。缺制造服务先接 [2A](发布/P06-2A.md)。

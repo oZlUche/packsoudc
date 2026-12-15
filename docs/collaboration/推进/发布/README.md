@@ -9,10 +9,10 @@
 | 一线 | [P06-1 共用托付](P06-1.md) | [#1394 已认领](https://github.com/oZlUche/packsoudc/pull/1394)，沿用 `34fcd2120` | `collab/p06-1-entrust` |
 | 一线 | [P06-2 牺牲匣与旧包](P06-2.md) | [#1403 已交件](https://github.com/oZlUche/packsoudc/pull/1403) | `collab/p06-2-protection` |
 | 一线 | [P06-3 遗失行囊](P06-3.md) | [#1407 已交件](https://github.com/oZlUche/packsoudc/pull/1407)，代码 `e123155b5` | `collab/p06-3-loss` |
-| 一线 | [P06-4 同章追索](P06-4.md) | [#1413 追索增量已核](https://github.com/oZlUche/packsoudc/pull/1413)，`81de694e5` 已接 4B 和协会提示，交 5 同步 | `collab/p06-4-recovery` |
+| 一线 | [P06-4 同章追索](P06-4.md) | [#1413 追索增量已核](https://github.com/oZlUche/packsoudc/pull/1413)，`81de694e5` 已接 4B 和协会提示，已同步到 5 | `collab/p06-4-recovery` |
 | 一线 | [P06-3B 战败明细](P06-3B.md) | [#1420 已交件](https://github.com/oZlUche/packsoudc/pull/1420)，`72f65e6a7` 正常明细已核 | `collab/p06-3b-loss-ledger-r1` |
-| 一线 | [P06-5 基础重建](P06-5.md) | [#1418 资格说明已核](https://github.com/oZlUche/packsoudc/pull/1418)，`e0fc7c49b` 已接 5A，真实交易另需稳定的 P05 制造服务 | `collab/p06-5-rebuild` |
-| 一线 | [P06-2A 获取与空匣预告](P06-2A.md) | 已有 2 的可玩版，可独立接 | `collab/p06-2a-bag-access-r1` |
+| 一线 | [P06-5 基础重建](P06-5.md) | [#1418 资格说明已核](https://github.com/oZlUche/packsoudc/pull/1418)，`06ca6380d` 已接 5A 和 4，真实交易另需稳定的 P05 制造服务 | `collab/p06-5-rebuild` |
+| 一线 | [P06-2A 获取与空匣预告](P06-2A.md) | [#1442 已接](https://github.com/oZlUche/packsoudc/pull/1442)，从 `5b83712af` 独立开发 | `collab/p06-2a-bag-access-r1` |
 | 一线 | [P07-1D 实战传递记录](P07-1D.md) | 已有 P04 和 P07-0，可独立接 | `collab/p07-1d-earth-events-r1` |
 | 一线 | [P07-1E 局内试用](P07-1E.md) | 1D、1A、1B 有可测代码与交接 | `collab/p07-1e-earth-trial-r1` |
 | 一线 | [P07-1F 发现与偏好](P07-1F.md) | 1E 实际试用生效，1B 发现事件可重放 | `collab/p07-1f-earth-memory-r1` |
@@ -32,7 +32,7 @@
 <a id="claude-1"></a>
 ## 一线接单顺序
 
-1. [#1420](https://github.com/oZlUche/packsoudc/pull/1420) 已交战败明细。[#1418](https://github.com/oZlUche/packsoudc/pull/1418) 已接 5A，资格简报已交。[#1413](https://github.com/oZlUche/packsoudc/pull/1413) `81de694e5` 可交 5。更新 4 的简报和 PR 说明后，在 5 原分支同步本轮追索，保留 5A 的资格限制。
+1. 3B 和 4 已交，[5 的追索与资格](../../../reports/testing/2026-12-15-recovery-rebuild-join.md) `06ca6380d` 已核。沿用 [#1442](https://github.com/oZlUche/packsoudc/pull/1442) 完成 2A，真实制造联调具备条件时回 [#1418](https://github.com/oZlUche/packsoudc/pull/1418)。
 2. 5 交件后接 **2A → 1D → 1E → 1F**。若主链可做部分已完成，仍缺上游接口、交接或 P05 交付，提前接这条队列里首个条件满足的未做项。3B、2A 和 1D 互不依赖。3B 和 2A 各交 6 整合，不当作 4～5 的父版。P07 单独起链。
 3. 切换前把已做部分、可重放 SHA、缺口和恢复条件写进当前记录并在 PR 标明暂停。一次只写一张。下个交接点优先恢复已具备条件的 P06 原卡原分支，完成 2A 后按 [6](P06-6.md) 条件交候选，随后接回未完队列。已做过的跳过，不重复认领，不把等待 QA 视为开发任务。
 4. 领取 1D 时先核对 1A、1B 进度。若 1E 仍缺交件或可开工余量仅剩一项，在当期 PR 提前报缺口给主 Codex 续排。所有卡按下方约定写本人记录，候选勿合并。
