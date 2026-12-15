@@ -16,8 +16,9 @@
 | 一线 | [P07-1F 发现与偏好](P07-1F.md) | [#1502 核心已核](https://github.com/oZlUche/packsoudc/pull/1502)，[偏好裁定](../acceptance.md#memory-layout) | `collab/p07-1f-earth-memory-r1` |
 | 一线 | [P07-1N 神坛改信预览](P07-1N.md) | [#1505 预览已核](https://github.com/oZlUche/packsoudc/pull/1505)，独立从 1J 起步 | `collab/p07-1n-altar-preview-r1` |
 | 一线 | [P07-1P 普通选牌先试摆](P07-1P.md) | [#1508 核心已核](https://github.com/oZlUche/packsoudc/pull/1508)，基于 1E，借用 1K | `collab/p07-1p-try-before-pick-r1` |
-| 一线 | [P07-1R 质变选牌试摆](P07-1R.md) | [#1515 已接](https://github.com/oZlUche/packsoudc/pull/1515)，从 1P 接 1M | `collab/p07-1r-live-qual-layout-r1` |
-| 一线 | [P07-1S 同趟试摆、选用与改信](P07-1S.md) | 1R 后接，受阻可先从 1F 接 1N | `collab/p07-1s-earth-run-r1` |
+| 一线 | [P07-1R 质变选牌试摆](P07-1R.md) | [#1515 核心已核](https://github.com/oZlUche/packsoudc/pull/1515)，从 1P 接 1M | `collab/p07-1r-live-qual-layout-r1` |
+| 一线 | [P07-1S 同趟试摆、选用与改信](P07-1S.md) | [#1518 已接](https://github.com/oZlUche/packsoudc/pull/1518)，含 1O 入口区分 | `collab/p07-1s-earth-run-r1` |
+| 一线 | [P07-1U 背包落点防护预览](P07-1U.md) | 1S 后接，从 1R 独立起步 | `collab/p07-1u-earth-drag-r1` |
 | 二线 | [P06-4A r2 随机落点](P06-4A.md) | [#1456 已交](https://github.com/oZlUche/packsoudc/pull/1456)，`acf012d8d` 已核 | `collab/p06-4a-parcel-location-r2` |
 | 二线 | [P06-4B r2 开启移交](P06-4B.md) | [#1464 已交](https://github.com/oZlUche/packsoudc/pull/1464)，`bcff21965` 判定已核，[凭据期限已定](../acceptance.md#parcel-delivery) | `collab/p06-4b-parcel-open-r2` |
 | 二线 | [P07-1A 双盾分担](P07-1A.md) | [#1416 已交件](https://github.com/oZlUche/packsoudc/pull/1416)，代码 `e579724fd` | `collab/p07-1a-earth-share-r1` |
@@ -31,26 +32,27 @@
 | 二线 | [P07-1L 禁用后试抽与重选](P07-1L.md) | [#1497 演练已核](https://github.com/oZlUche/packsoudc/pull/1497) | `collab/p07-1l-earth-pool-draw-r1` |
 | 二线 | [P07-1M 本局背包与质变试摆](P07-1M.md) | [#1504 窗口已核](https://github.com/oZlUche/packsoudc/pull/1504)，独立从 1I 起步 | `collab/p07-1m-earth-layout-r1` |
 | 二线 | [P07-1O 双盾可选挑战](P07-1O.md) | [#1509 核心已核](https://github.com/oZlUche/packsoudc/pull/1509)，独立从 1K 起步 | `collab/p07-1o-earth-challenge-r1` |
-| 二线 | [P07-1Q 出征前牌池配置演练](P07-1Q.md) | [#1512 已接](https://github.com/oZlUche/packsoudc/pull/1512)，独立从 1L 起步 | `collab/p07-1q-earth-pool-plan-r1` |
-| 二线 | [P07-1T 无信者角色质变演练](P07-1T.md) | 1Q 后接，独立从 1J 起步 | `collab/p07-1t-faithless-choice-r1` |
+| 二线 | [P07-1Q 出征前牌池配置演练](P07-1Q.md) | [#1512 演练已核](https://github.com/oZlUche/packsoudc/pull/1512)，独立从 1L 起步 | `collab/p07-1q-earth-pool-plan-r1` |
+| 二线 | [P07-1T 无信者角色质变演练](P07-1T.md) | [#1519 已接](https://github.com/oZlUche/packsoudc/pull/1519)，独立从 1J 起步 | `collab/p07-1t-faithless-choice-r1` |
+| 二线 | [P07-1V 藏身与探头](P07-1V.md) | 1T 后接，缺可测版时可从 1J 先交事件演练 | `collab/p07-1v-faithless-scout-r1` |
 | 一线交候选，检验线验证 | [P06-6 综合提测](P06-6.md) | P05 验收交付、2A、3 和 4 第二轮可用 | `collab/p06-6-candidate` |
 
 <a id="claude-1"></a>
 ## 一线接单顺序
 
 1. [#1442](https://github.com/oZlUche/packsoudc/pull/1442) 交出 2A 后接 **3 r2 → 4 r2**。不等修复，不回 #1418。不把 2A 当作 3 的父版，6 再合流。
-2. 一线 **1P → 1R → 1S**。1P、1O 已核，1R 交件后按[入口裁定](../acceptance.md#pick-challenge)接 1S。受阻可按 [1S](P07-1S.md) 先接 1F 和 1N。4B 已在 #1466 接入，不重复接单。按 [6](P06-6.md) 交候选的条件齐备时在下一交接点优先切回 P06。
+2. 一线 **1P → 1R → 1S → [1U](P07-1U.md)**。1S 交件后从 1R `f56dd6229` 接 1U。1P、1O 已核，1R 交件后按[入口裁定](../acceptance.md#pick-challenge)接 1S。受阻可按 [1S](P07-1S.md) 先接 1F 和 1N。4B 已在 #1466 接入，不重复接单。按 [6](P06-6.md) 交候选的条件齐备时在下一交接点优先切回 P06。
 
 <a id="claude-2"></a>
 ## 二线接单顺序
 
 1. [1G](https://github.com/oZlUche/packsoudc/pull/1435) 已交。[1H](https://github.com/oZlUche/packsoudc/pull/1447) 交出后接 **4A r2 → 4B r2**。不等一线。每个模块交可单独引入的提交及接口样例。
-2. 随后 **1I → 1J**，各自从 [P07-0](https://github.com/oZlUche/packsoudc/pull/1397) `fed319a98` 独立起步。随后接 **[1K](P07-1K.md)**，从 #1435 的 `b6c26f88d` 起步。交件后接 [1L](P07-1L.md)，从 #1447 的 `9a5cf650c` 起步。再接 [1M](P07-1M.md)，从 #1474 的 `136e8e590` 起步。随后从 #1491 的 `376914564` 接 [1O](P07-1O.md)。之后从 #1497 的 `6751ed841` 接 [1Q](P07-1Q.md)。再从 #1483 的 `9c4e7170c` 接 [1T](P07-1T.md)。两线各自一次只写一张。若已切到后备卡，先交当前卡或记录暂停点再回 P06。仅剩一单可开工时在本人记录和 PR 提前报余量。
+2. 随后 **1I → 1J**，各自从 [P07-0](https://github.com/oZlUche/packsoudc/pull/1397) `fed319a98` 独立起步。随后接 **[1K](P07-1K.md)**，从 #1435 的 `b6c26f88d` 起步。交件后接 [1L](P07-1L.md)，从 #1447 的 `9a5cf650c` 起步。再接 [1M](P07-1M.md)，从 #1474 的 `136e8e590` 起步。随后从 #1491 的 `376914564` 接 [1O](P07-1O.md)。之后从 #1497 的 `6751ed841` 接 [1Q](P07-1Q.md)。再从 #1483 的 `9c4e7170c` 接 [1T](P07-1T.md)。1T 交件后按实测代码 SHA 接 [1V](P07-1V.md)。两线各自一次只写一张。若已切到后备卡，先交当前卡或记录暂停点再回 P06。仅剩一单可开工时在本人记录和 PR 提前报余量。
 
 ## 两线共同约定
 
 1. **认领。** 各自独立检出。首个提交只新增 `docs/collaboration/推进/工作中/<线程号>/<任务号>.md`，填线程号、会话标识、UTC 时间、轮次、基线 SHA、可写范围及下一交接点。第二轮将文件名改用 `<任务号>-r2.md`，如 `P06-3-r2.md`，保留旧轮记录。普通推送到指定分支并回读核实，再开草稿 PR。已有认领沿用原记录。分支受限时在原交接处说明限制，保留指定权。
 2. **基线。** 一线首单沿用 `1c3bd43ef`。3、4A、4B 第二轮 PR 指向 `collab/p06-2-protection`，4 第二轮指向 3 第二轮，父项已合入则同步 main 并核对差异。二线按各卡指定基线与 PR 目标交付。所有开发 PR 标「候选，勿合并」。一线仅按二线交付的代码 SHA 引入对应模块、测试和 UID，不带认领文件、无关历史或旧 P05 代码。
-3. **写入边界。** 一线负责 P06 正式入口、接线、相关定义、双语文案、存档与流程测试。每卡限本卡需要的文件，认领时列明。二线仅新增指定模块、专属测试及 1C、1G～1M、1O、1Q、1T 各卡授权的隔离演示文件。两线都只更新本人记录，作为独立简报。一线在阶段交接时汇总到[开发页](../development.md)。不改对方分支、公共看板或验收页。
+3. **写入边界。** 一线负责 P06 正式入口、接线、相关定义、双语文案、存档与流程测试。每卡限本卡需要的文件，认领时列明。二线仅新增指定模块、专属测试及 1C、1G～1M、1O、1Q、1T、1V 各卡授权的隔离演示文件。两线都只更新本人记录，作为独立简报。一线在阶段交接时汇总到[开发页](../development.md)。不改对方分支、公共看板或验收页。
 4. **交件。** 记录 PR、父版、可测 SHA、实际运行的 Godot 4.7.1 命令、命中和退出码、种子或样本、预期与结果、图形证据及未测范围。上游模块交接口示例和可独立引入的提交。交出可用结果后直接接下一张满足条件的卡，不等合并、返修或逐项验收。无下一张时回[总看板](../tasks.md)，不自行扩大范围。
 5. **验收。** 依[验证方式](../验证方式.md)保留原检查。每次新增物品去向都对照正常撤离、无保护失败和已有保护组合。临时样本不能代替真实流程。缺陷与漏测按编号交[检验线](../../qa/未解决区/README.md)，主 Codex 独立验核心，只有受影响的路线暂停。
