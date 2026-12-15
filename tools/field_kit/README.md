@@ -1,0 +1,46 @@
+# 行囊道具美术规范
+
+## 开画前锁定观察方向
+
+每件道具先确定 ID、原始占格、辨识特征、观察方向、摆放主轴、必要厚度。旧图用于理解语义，生成时只提供文字。按观察方向分组，禁止用同一句“正交投影”替代方向说明。商店、战利品、仓库、容器和玩家背包共用同一方向。
+
+| 观察方向 | 应用对象 | 必须满足 | 退回重画 |
+|---|---|---|---|
+| 纯正视 | 瓶罐、酒杯、竖立药卷、挂鱼、直立袋装物 | 镜头与物体中心等高，正对主面，俯仰与偏航为零，口沿和底边水平 | 能看进容器、看到整片盖顶或明显侧面 |
+| 纯俯视 | 食物、碗盘、平铺布料、根茎、卷口 | 镜头沿竖直方向向下，垂直于承托面，正圆盘和卷口保持圆形 | 圆盘被压成椭圆、同时看见顶面和大片侧壁 |
+
+默认主轴水平或竖直。像弯角杯这样的自然曲线可以保留，杯口与底座仍水平。只允许物体结构必需的局部偏斜。旋转占格由游戏处理。厚度可为零，需要时以短边约 3%～8% 的窄边表现，不能借此倾斜镜头。禁止等距视角、三分之四视角和透视缩短。
+
+## 每次生成的方向提示词
+
+选一条写入提示词，另附具体主轴、轮廓、材质和识别特征。
+
+- 正视用 “Orthographic straight-on front elevation, camera at object center height, zero pitch and yaw. Only the front face. Horizontal rim seen edge-on. No visible lid surface, interior or side wall.”
+- 俯视用 “Orthographic plan view, camera directly overhead looking vertically down 90 degrees. Circular rims remain perfect circles. Top face only, optional narrow lower contour for thickness. No foreshortening.”
+- 两者均加 “Align the main axis exactly vertically or horizontally. Zero roll. No diagonal staging, isometric or three-quarter view. No cast shadow, text or UI.”
+
+## 出图与验收
+
+1. 用深暖棕轮廓、简洁色块和少量材质笔触。沿用 12% 干刷与统一接触阴影，避免重复烘焙。生成后按道具定义切图，核对 60 与 160 像素每格两套 PNG。
+2. 逐件检查上述退回条件，再将物品放回同包。固定底板、格宽、位置与邻居，检查 80、60、48 像素。重点看盖顶、碗盘、卷口、侧边、主轴和浅色轮廓。方向不合格的素材单独重画。尺寸测试通过不代表方向合格。
+3. 报告记录每件的方向、替换范围、基线提交和实机证据。运行 apothecary.tscn 时用 --before 指向基线 assets/items 目录，空格切换对照尺寸。无此参数时保留原有笔触对照。
+
+## 格内居中
+
+先排除接触阴影，按 alpha ≥ 0.5 的可见轮廓检查左右、上下留白，再看面积重心与人眼观感。四边包缝应在格区外，格距和格心固定。若只在边格出现偏移，先校正容器。若物体本身视觉偏重，用 bake_food.gd 中的 OPTICAL 按每格 60 像素记录微调，随分辨率缩放。不要将细长瓶颈、把手等形状的重心机械拉到正中央。缩至 48 像素复核相邻物品间距和阴影裁切。
+
+## 首批风格参考集
+
+用 apothecary.tscn 加 --references 打开十件图鉴。图鉴按最长边统一展示，仅供比较风格。真实比例以同包画面为准。后续生成先选同观察方向、同类材质的参考；参考图约束笔触、轮廓和明暗，新道具的形状与辨识特征仍由文字独立指定。
+
+| 观察方向 | assets/items/@2x 下的文件名（不含扩展名） | 参考特征 |
+|---|---|---|
+| 正视 | salve、healing_draught、sealed_wine_jar、ale、antidote_satchel | 陶罐口沿、玻璃液面、布封、木材、束口结构 |
+| 俯视 | ration、bandage_roll、vegetable_soup、roast_meat_2、roast_meat_4 | 方形边缘、卷芯、圆碗、自然轮廓、整盘陈列 |
+
+## 异形道具与局部动效
+
+- 先按 ItemShape 标出缺口。轮廓和接触阴影都不能进入空格，靠缺口的部分留出间距。用同色邻物、异色邻物和全部填入三种情况检查。允许玩家主动拼出组合感，悬停反馈只应突出当前道具的真实形状。
+- 神话道具先看静态稿，再开局部动效。主要识别特征须保留在静态贴图里。固定外轮廓、接触阴影和相邻物品，以实机格宽检查动效是否引入模糊或越界。
+- oddities.tscn 默认对照填装前后。用 --before 指向从 591ec0b27 导出的基线根目录，可在两只同样装有 53 件道具的包内对照。导出命令见[实测报告](../../docs/reports/testing/2026-12-15-pulse.md)。
+- 血色红宝石由相邻切面的明暗拼出心脏轮廓，避免独立描边或器官纹理。高光沿切面传递，切面交点不动。oddities.tscn 用 --before-motion 对照 d802d2d03，默认随机，复现见[切面脉搏报告](../../docs/reports/testing/2026-12-15-facets.md)。

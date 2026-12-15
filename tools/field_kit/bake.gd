@@ -32,7 +32,7 @@ func _init() -> void:
 			push_error("Empty sprite: " + id)
 			quit(1)
 			return
-		var spans := db.get_def(id).shape.size_rotated(0)
+		var spans := Art.legacy_def(db,id).shape.size_rotated(0)
 		var fill: float = {"gilded_ring":0.55, "smoked_fish":0.83, "silk_scroll":0.94,
 			"wild_berry":0.71, "dried_fruit":0.72, "poxiao_token":0.76}.get(id,0.84)
 		for px in [60,160]:

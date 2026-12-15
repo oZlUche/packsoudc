@@ -18,12 +18,20 @@ const CLOTH := {
 const DIR := "res://tools/field_kit/sprites/"
 var saved := {}
 
+# Preserve the original single-cell sprite in the historical angle/drag studies.
+static func legacy_def(db: ItemDatabase, id: StringName) -> ItemDef:
+	var def := db.get_def(id)
+	if id == &"ale":
+		def = def.duplicate() as ItemDef
+		def.shape = ItemShape.new()
+	return def
+
 func install(db: ItemDatabase) -> void:
 	for id in ITEMS:
 		for prefix in ["","@2x/"]:
 			var tex := load(DIR + prefix + id + ".png") as Texture2D
 			var px := 60 if prefix == "" else 160
-			if tex == null or Vector2i(tex.get_size()) != db.get_def(id).shape.size_rotated(0) * px:
+			if tex == null or Vector2i(tex.get_size()) != legacy_def(db,id).shape.size_rotated(0) * px:
 				push_error("Sprite dimensions do not match shape: " + id)
 				continue
 			_register(prefix + id, tex)
@@ -48,8 +56,8 @@ func restore() -> void:
 
 # All stitches and folds are measured in cell coordinates so the border never
 # stretches with bag dimensions. One pixel of the mask = 1/120 cell.
-func _linen(cells: Vector2i, palette: Array) -> Image:
-	var extent := cells * 120
+func _linen(cells: Vector2i, palette: Array, trim: int = 0) -> Image:
+	var extent := cells * 120 + Vector2i.ONE * (2 * trim)
 	var img := Image.create_empty(extent.x, extent.y, false, Image.FORMAT_RGBA8)
 	var cloth := Color(palette[0])
 	var edge := Color(palette[1])
@@ -73,7 +81,7 @@ func _linen(cells: Vector2i, palette: Array) -> Image:
 					c = Color("f5d399")
 			elif d < 16:
 				c = cloth.darkened(0.04 * (16 - d))
-			elif (x % 120 < 2 and y % 8 < 6) or (y % 120 < 2 and x % 8 < 6):
+			elif ((x - trim) % 120 < 2 and y % 8 < 6) or ((y - trim) % 120 < 2 and x % 8 < 6):
 				c = cloth.darkened(0.32)
 			var weave := rng.randf_range(-0.032, 0.032) + (0.023 if (x+y) % 3 == 0 else -0.01)
 			img.set_pixel(x, y, c * Color(1+weave, 1+weave, 1+weave))
