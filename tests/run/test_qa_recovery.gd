@@ -334,3 +334,78 @@ static func run_legacy_broken_item(t: TestCase) -> void:
 		t.eq([f.last_recovery, P06Recovery.placed_node(run) if run != null else -2], ["closed", -1], "%s：不放置" % tag)
 		t.eq(f.meta.lost_pack, migrated, "%s：记录原样、不扣次" % tag)
 		Support.cleanup(Protect.PREFIX)
+
+
+static func run_real_shop_sale(t: TestCase) -> void:
+	t.begin("QA-Recovery-Identity 真实商店：取进背包、存读、在商人那里真实卖出成交、离店、存读、撤离 → 取回、旧键终止，下一趟同键不再出现，卖价只入账一次")
+	var c = NodeScreens._content()
+	var l := R._lose(c)
+	var f: GameFlow = l["f"]
+	var key := String(l["key"])
+	var p := _pick_and_reload(c, f)
+	t.check(not p.is_empty(), "走到点上、取进背包、存读")
+	if p.is_empty():
+		Support.cleanup(R.PREFIX)
+		return
+	var g: GameFlow = p["f"]
+	var run := g.run
+	var inst := run.board.get_item(int(p["uid"]))
+	t.not_null(inst, "原件在背包里")
+	run.events._open_shop(run.current_node())
+	var shop := run.events.current_shop
+	t.not_null(shop, "开店")
+	if shop == null or inst == null:
+		Support.cleanup(R.PREFIX)
+		return
+	t.eq(shop.refuse_reason(inst), "", "原件可以上桌")
+	var before := run.wallet.balance
+	var price := shop.sell_price_of(inst.def, inst)
+	run.board.remove(inst.uid)
+	# 商人的棋盘摆满了：像玩家那样在他棋盘里挪一挪货（不拿走），给胸甲腾出位置
+	var goods := shop.board.items()
+	for v in goods:
+		shop.board.remove((v as ItemInstance).uid)
+	t.check(shop.board.try_add(inst, true), "拖上商人的棋盘")
+	var fit := true
+	for v in goods:
+		fit = shop.board.try_add(v as ItemInstance, true) and fit
+	t.check(fit, "他的货全都挪回他棋盘上（没拿走一件）")
+	shop.sync()
+	t.check(shop.deal(), "真实卖出成交")
+	t.check(run.holder_of(inst.uid) == null and shop.board.has_item(inst.uid), "成交后只在商人那里")
+	t.eq(run.wallet.balance - before, price, "钱包按卖价进账一次")
+	shop.leave()
+	t.eq(P06Recovery.tagged(run), null, "离店后这一局里找不到它")
+	g.save()
+	var h := Support.flow(c, R.PREFIX, 10000.0, null, true)
+	h.settings.p06_entrust = true
+	h.lost_pack_rules = g.lost_pack_rules
+	t.check(h.continue_run(), "离店后存读")
+	if h.run == null:
+		Support.cleanup(R.PREFIX)
+		return
+	t.check((h.run.get("p06_picked") as Dictionary).has(key) if h.run.get("p06_picked") is Dictionary else false, "读档后还记着取回过")
+	t.eq(P06Recovery.tagged(h.run), null, "读档后也找不到它（没有复活）")
+	t.eq(h.run.wallet.balance - before, price, "读档后钱包还是只多这一笔")
+	var funds := h.meta.funds
+	h.run.force_extract()
+	h.resume()
+	t.eq([h.result.recovery, R._status(h)[0]], ["picked", "recovered"], "撤离：取回、旧键终止")
+	t.eq(h.meta.funds - funds, h.result.balance + h.result.star_funds, "局外资金只按结算余额入账一次")
+	var settled := h.meta.funds
+	h.finish_result()
+	var m := Support.flow(c, R.PREFIX, 10000.0, null, true)
+	t.eq(m.meta.funds, settled, "重读局外档：资金不重复入账")
+	t.check(not m.continue_run(), "没有可续的局（不会再结一次）")
+	m.lost_pack_rules = g.lost_pack_rules
+	m.settings.p06_entrust = true
+	for trip in 2:
+		var again := R._again(c, m)
+		t.check(again != null and P06Recovery.placed_node(again) < 0, "第 %d 趟：同键不再放" % (trip + 3))
+		t.eq(String(m.meta.lost_pack.get("status", "")), "recovered", "第 %d 趟：记录还是 recovered" % (trip + 3))
+		if again == null:
+			break
+		again.force_extract()
+		m.resume()
+		m.finish_result()
+	Support.cleanup(R.PREFIX)

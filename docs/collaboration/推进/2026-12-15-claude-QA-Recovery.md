@@ -51,3 +51,21 @@
 
 - 改法 `P06LostPack.item_why`：键必须等于 `key_of(run_id, item.uid)`（来源局 + 编号都对上）；`seq` 是数、`def` 是字符串（缺省照旧兼容）。
 - `run_legacy_broken_item` 补「状态是数组 / 序号是数组 / 朝向是数组 / 键换了来源局」，旧新两种格式各一遍：不迁移、不放置、不扣次、无报错。套件 80，p06 七套件通过，警告新增 0。
+
+## QA-Recovery-Identity 真实商店成交回归（Codex 评论 7739290506）
+
+- 只加测试，不改代码，没碰一线重建代码。原来的 `board.remove` 对照（`run_sold_then_extract`）保留。
+- 新用例 `tests/run/test_qa_recovery.gd::run_real_shop_sale`：
+  - 第二趟取进背包、存读。
+  - 在当前点开店。商人棋盘摆满了，就像玩家那样把他的货在棋盘里挪一挪，不拿走任何一件。
+  - 把原件拖上桌，`sync` + `deal` 真实成交，钱包只多卖价一次。然后 `leave`。
+  - 离店后存读：仍记着取回过，原件没有复活，钱包没有多结。
+  - 撤离：`picked` / `recovered`，局外资金增量 = 结算余额 + 星资。
+  - 重读局外档，资金不变，也没有可续的局。
+  - 第 3、4 趟同键不再放，记录保持 `recovered`。
+- 对照：新用例单独套在基线 4fcc59b56 的核心上，22 项里 6 项失败（取回标记丢了，旧键第 3、4 趟复活）。记录在 `evidence/2026-12-15-qa-recovery/mutation_real_shop_4fcc59b56.txt`。
+- 当前代码：
+  - test_qa_recovery 102 项通过。
+  - p06 七个套件 759 项通过。
+  - test_qa_loss 42 项通过，test_p04_flow 337 项通过。
+  - 新增警告 0（只有 bake.gd 原有的 3 条，见 #1364）。
