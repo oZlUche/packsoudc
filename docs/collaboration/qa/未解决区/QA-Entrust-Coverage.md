@@ -1,5 +1,7 @@
 # QA-Entrust-Coverage · 来源断言与共用托付覆盖
 
+[4B 单件托付及放弃计划后再败对照通过](../../../reports/testing/2026-12-15-qa-held-view.md)。真实拆堆与跨章仍待验。
+
 P06-1 [#1394 简报](https://github.com/oZlUche/packsoudc/blob/cdf7e8a84/docs/collaboration/推进/2026-12-15-claude-1-P06-1-entrust.md) · [验证方式](../../推进/验证方式.md)。这是工具与覆盖交接，正常开发继续。
 
 1. Claude 自测 `78a9468ad` 全量 60028 项有 1 项失败，退出 1。[cdf7e8a84](https://github.com/oZlUche/packsoudc/commit/cdf7e8a84) 将 `tests/inventory/test_fusion_reform_c.gd` 的 `run_no_random_source` 总数从 30 改为 31，报告仅复跑该项。固定总数会误报正常新增，也识别不了等量错换。请修复线对照独立的来源约定、配方和特殊物品清单与实际 ID 集合，报告双向差集。保留全定义遍历、生成池排除、图鉴可见、非法引用扫描，不能仅删总数或用同一标签生成两侧预期。覆盖等量错换、漏标和错误入池负例。试验版与正式来源按[设计答复](../../推进/acceptance.md#p06-followup)分别核对。
