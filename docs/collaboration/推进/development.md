@@ -1215,3 +1215,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P06-1 共用托付（claude-1）
 
 - 候选交出：`collab/p06-1-entrust`，代码 `93cf22a93` + `78a9468ad`，PR [#1394](https://github.com/oZlUche/packsoudc/pull/1394)，简报 [2026-12-15-claude-1-P06-1-entrust.md](2026-12-15-claude-1-P06-1-entrust.md)。
+
+## 2026-12-15 · P06-2A 三只包的取得与出发预告（claude-1）
+
+- 候选交出：`collab/p06-2a-bag-access-r1`，代码 `b6ab4af23` + `876508d0f`，PR [#1442](https://github.com/oZlUche/packsoudc/pull/1442)，简报 [2026-12-15-claude-1-P06-2A-bag-access.md](2026-12-15-claude-1-P06-2A-bag-access.md)。
