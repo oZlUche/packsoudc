@@ -996,6 +996,10 @@ const TEXT := {
 	"ledger.sacrificed_fmt": {"zh": "%d 件（匣子消耗）", "en": "%d (box used up)"},
 	"ledger.homed": {"zh": "回到包架", "en": "Back on the rack"},
 	"ledger.homed_fmt": {"zh": "%d 只", "en": "%d"},
+	"ledger.lost_pack": {"zh": "遗失行囊", "en": "Lost pack"},     # P06-3
+	"ledger.lost_pack_fmt": {"zh": "%s（下次同一章可找回）", "en": "%s (findable next time in this chapter)"},
+	"ledger.lost_pack_pending": {"zh": "已有一份没找回，这次没留", "en": "One still unclaimed; none kept this time"},
+	"ledger.lost_pack_invalid": {"zh": "清单对不上，这次没留", "en": "Records didn't match; none kept this time"},
 	"alchemy.why_homing": {"zh": "%s 不能分解", "en": "%s can't be dissolved"},     # P06-2 旅人的旧背包
 	"alchemy.auto": {"zh": "一键炼金", "en": "Auto-dissolve"},
 	"alchemy.auto_tip": {"zh": "先选标签圈范围；跳过锁定、收藏、剧情独有、委托要交的和出征携带的", "en": "Pick a tag first; skips locked, favorites, story items, commission hand-ins and your expedition carry"},

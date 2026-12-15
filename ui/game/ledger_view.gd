@@ -99,6 +99,10 @@ static func rows_for(r: RunResult, lit: int) -> Array[Dictionary]:
 		out.append(_num_row("sacrificed", [r.sacrifice_items.size()], "ledger.sacrificed_fmt"))     # P06-2：牺牲匣送回几件（匣子消耗）
 	if not r.homed_items.is_empty():
 		out.append(_num_row("homed", [r.homed_items.size()], "ledger.homed_fmt"))     # P06-2：旧背包回包架
+	var lost := lost_pack_text(r)
+	if lost != "":
+		out.append({"key": "lost_pack", "label": UiText.t("ledger.lost_pack"), "values": [], "text": lost,
+			"color": INK_NUM, "rarity": false, "total": false})     # P06-3：遗失行囊
 	var best := -1
 	var brought: Array = r.safe_items.duplicate()
 	if extracted:
@@ -117,6 +121,19 @@ static func rows_for(r: RunResult, lit: int) -> Array[Dictionary]:
 	total["parts"] = score_parts_text(r)
 	out.append(total)
 	return out
+
+
+## P06-3：遗失行囊那一行写什么（选中 = 那件的名字与「下次同章可追索」；已有一份 / 清单对不上 = 这次没生成；没走选择或没候选 = 空，不显示）
+static func lost_pack_text(r: RunResult) -> String:
+	match r.lost_pack_reason:
+		"selected":
+			var inst := r.lost_pack_item
+			return UiText.t("ledger.lost_pack_fmt") % (Names.of(inst.def) if inst != null and inst.def != null else "")
+		"pending":
+			return UiText.t("ledger.lost_pack_pending")
+		"invalid":
+			return UiText.t("ledger.lost_pack_invalid")
+	return ""
 
 
 ## 269：总分下面那行小字「战利 N · 战绩 N · 探索 N」（非普通难度再加「 · 难度 ×1.25」）

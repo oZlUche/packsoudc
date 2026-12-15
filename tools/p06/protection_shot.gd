@@ -1,6 +1,7 @@
 extends SceneTree
 ## P06-2 牺牲匣 / 旧背包截图（隔离存档 `user://test_shotp06p_*`，试验开关在本工具里打开，不改设置文件）：
-## 新局 → 开局弹窗（三只试验包在地上）→ 匣和旧背包放上棋盘、两件小东西放进匣 → 背包页 → 战败 → 结算账单（牺牲匣送回 / 回包架）。
+## 新局 → 开局弹窗（三只试验包在地上）→ 匣和旧背包放上棋盘、两件小东西放进匣、地上一件名单里的装备 → 背包页 → 战败
+## → 结算账单（牺牲匣送回 / 回包架 / P06-3 遗失行囊）。
 ##     xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --script res://tools/p06/protection_shot.gd -- <outdir> [zh|en]
 ## 字号：PACKSDC_TEXT_SIZE=small|medium|large
 const NodeScreens := preload("res://tests/ui/test_node_screens.gd")
@@ -84,6 +85,9 @@ func _process(_d: float) -> bool:
 		var d1: ItemDef = Protect._small(_c)
 		var d2: ItemDef = Protect._small(_c, [d1.id])
 		print("INTO ", Protect._into(_run, Entrust._on_ground(_run, d1), box), " ", Protect._into(_run, Entrust._on_ground(_run, d2), box))
+		var gear: Array = P06LostPack.load_rules()["eligible"]     # P06-3：地上再放一件名单里的装备，战败后进遗失行囊
+		var g := Entrust._on_ground(_run, _c.items.get_def(StringName(gear[0])))
+		_flow.lost_pack_rules = {"eligible": [String(g.def.id)], "chances": 3}
 		_map = _game.base()
 		_map.toggle_bag()
 	if _f == 30:

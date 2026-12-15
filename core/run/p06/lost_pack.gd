@@ -1,0 +1,149 @@
+class_name P06LostPack
+extends RefCounted
+## P06-3 遗失行囊（docs/collaboration/推进/发布/P06-3.md，C5、C9、C10）：
+## 战败结算后，从「未保护损失」（[member RunResult.destinations] 里 target 为 lost 的）投影成二线 [P06LossSelector] 的输入，
+## 按候选名单（[constant PATH] 的 `eligible`）取一件，原件（清局内临时层、保留永久属性）做成**一份**行囊记录，
+## 结算时由 [method MetaState.absorb] 写进 [member MetaState.lost_pack]。已有一份（哪怕读不懂）就不再生成、不覆盖。
+## 本模块只读结算、只写这一局的 [RunResult]；不另写筛选器。
+
+const PATH := "res://data/authoring/balance/p06_loss.json"
+
+const STATUS_ACTIVE := "active"
+## 结算里这一件的新去向（原来是 lost）
+const TARGET := "lost_pack"
+## 一份记录的字段（存档逐字写）
+const FIELDS := ["key", "def", "item", "run_id", "chapter", "danger", "lost_at", "chances", "status"]
+
+
+## 候选名单与初始机会（作者改数不改代码）。读不到返回空名单 —— 不选任何东西，结算照常
+static func load_rules(path: String = PATH) -> Dictionary:
+	var out := {"eligible": [], "chances": 3}
+	if not FileAccess.file_exists(path):
+		return out
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (data is Dictionary):
+		return out
+	for id in (data as Dictionary).get("eligible", []):
+		if id is String and String(id).strip_edges() != "":
+			out["eligible"].append(String(id).strip_edges())
+	out["chances"] = maxi(1, int((data as Dictionary).get("chances", 3)))
+	return out
+
+
+## 是不是装备（武器 / 盾 / 防具）—— 用道具的类别标签
+static func is_equipment(def: ItemDef) -> bool:
+	return def != null and (def.tags.has(&"weapon") or def.tags.has(&"shield") or def.tags.has(&"armor"))
+
+
+## 一件在这一局里的稳定实物键：局 id + 局内编号（编号随远征存档走，读档不变）
+static func key_of(run_id: String, uid: int) -> String:
+	return "%s#%06d" % [run_id, uid]
+
+
+## 战败的这一局，按 [param rules] 选一件并把结果写进 [param result]：
+## `lost_pack_reason`（selected / none / pending / invalid）、选中时 `lost_pack`（记录）与那一件的去向改成 [constant TARGET]。
+## [param has_pending]：局外已有一份（[method MetaState.has_lost_pack]）。成功撤离什么也不做
+static func attach(result: RunResult, rules: Dictionary, has_pending: bool) -> String:
+	if result == null or result.is_extracted():
+		return ""
+	var rows: Array = []
+	var by_key := {}
+	for inst: ItemInstance in result.lost_items:
+		var key := key_of(result.run_id, inst.uid)
+		rows.append({"item_key": key, "def_id": String(inst.def.id), "value": ItemValue.of(inst.def),
+			"is_equipment": is_equipment(inst.def), "unprotected_loss": _target(result, inst.uid) == "lost"})
+		by_key[key] = inst
+	var out := P06LossSelector.select_loss(rows, rules.get("eligible", []), has_pending)
+	var reason := String(out.get("reason", P06LossSelector.REASON_INVALID))
+	if reason == P06LossSelector.REASON_SELECTED:
+		var inst: ItemInstance = by_key.get(String(out["item_key"]), null)
+		var why := _conflict(result, inst)
+		if why != "":
+			push_warning("P06LostPack: %s 归属对不上（%s），这一笔不移交" % [String(out["item_key"]), why])
+			reason = P06LossSelector.REASON_INVALID
+		else:
+			result.lost_pack = record_of(result, inst, String(out["item_key"]), int(rules.get("chances", 3)))
+			result.destinations[inst.uid]["target"] = TARGET
+			result.lost_items.erase(inst)     # 未保护损失清单里不再有它：每件只有一个去向
+			result.lost_pack_item = inst
+	result.lost_pack_reason = reason
+	return reason
+
+
+## 选中的那一件只能在「未保护损失」里出现一次，不在任何保护清单里
+static func _conflict(result: RunResult, inst: ItemInstance) -> String:
+	if inst == null:
+		return "missing"
+	if result.lost_items.count(inst) != 1 or _target(result, inst.uid) != "lost":
+		return "not_lost"
+	for list in [result.carried, result.safe_items, result.sacrifice_items, result.homed_items]:
+		for other in list:
+			if other == inst or (other as ItemInstance).uid == inst.uid:
+				return "protected"
+	return ""
+
+
+static func _target(result: RunResult, uid: int) -> String:
+	return String((result.destinations.get(uid, {}) as Dictionary).get("target", ""))
+
+
+## 一份记录：原件复制一份、清局内临时层（增益之类）、永久属性（词条、附魔、品质、耐久……）照旧
+static func record_of(result: RunResult, inst: ItemInstance, key: String, chances: int) -> Dictionary:
+	var copy := inst.to_dict()
+	var state: Dictionary = (copy.get("state", {}) as Dictionary).duplicate(true)
+	var probe := ItemInstance.new()
+	probe.def = inst.def
+	probe.state = state
+	TempLayers.clear(probe)
+	copy["state"] = probe.state
+	copy["origin"] = [0, 0]
+	copy["rot"] = 0
+	return {
+		"key": key,
+		"def": String(inst.def.id),
+		"item": copy,
+		"run_id": result.run_id,
+		"chapter": String(result.chapter_id),
+		"danger": result.difficulty_level,
+		"lost_at": result.ended_at,
+		"chances": maxi(1, chances),
+		"status": STATUS_ACTIVE,
+	}
+
+
+## 读回来的一份记录哪里不对（空串 = 能用）。读不懂的不丢、不补物：原样留着，照样挡住下一份
+static func why_bad(record: Dictionary, items: ItemDatabase) -> String:
+	for f in FIELDS:
+		if not record.has(f):
+			return "missing_" + f
+	if not (record["item"] is Dictionary) or String(record["key"]).strip_edges() == "":
+		return "bad_item"
+	var def_id := String((record["item"] as Dictionary).get("def", ""))
+	if def_id == "" or def_id != String(record["def"]):
+		return "def_mismatch"
+	if items != null and items.get_def(StringName(def_id)) == null:
+		return "unknown_def"
+	return ""
+
+
+## 读档：JSON 读回的整数还原成整数，那一件走一遍 [method ItemInstance.from_dict] 再写回（存档逐字节往返）。
+## 读不懂的（[method why_bad] 非空）原样留着，不补、不删
+static func normalize(raw: Dictionary, items: ItemDatabase) -> Dictionary:
+	var record := raw.duplicate(true)
+	if record.is_empty() or why_bad(record, items) != "":
+		return record
+	for f in ["danger", "lost_at", "chances"]:
+		if record[f] is float:
+			record[f] = int(record[f])
+	if items != null:
+		var inst := ItemInstance.from_dict(record["item"] as Dictionary, items)
+		if inst != null:
+			record["item"] = inst.to_dict()
+	return record
+
+
+## 记录里那件的定义 id（[UniqueItems] 用）；读不懂返回 &""
+static func def_of(record: Dictionary) -> StringName:
+	if record.is_empty() or not (record.get("item", null) is Dictionary):
+		return &""
+	return StringName(String((record["item"] as Dictionary).get("def", "")))

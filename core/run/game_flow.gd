@@ -1847,6 +1847,15 @@ const WHY_OFF := "off"
 var _gifts: Array[ItemInstance] = []
 
 
+## P06-3：遗失行囊的候选名单与初始机会（[method P06LostPack.load_rules]；测试可以直接换）
+var lost_pack_rules: Dictionary = P06LostPack.load_rules()
+
+
+## P06 试验开关开着
+func p06_on() -> bool:
+	return settings != null and settings.p06_entrust
+
+
 ## P06 试验开关开着时开局发的包：信使背囊（P06-1）、牺牲匣与旅人的旧背包（P06-2）
 const TRIAL_BAGS: Array[StringName] = [&"messenger_pack", &"sacrifice_box", &"travelers_old_pack"]
 
@@ -2225,6 +2234,8 @@ func _settle_run() -> void:
 		last_visited = &""
 		# 2026-10-22（作者定）：行囊给的「战败保住几成钱」由 absorb 在战败分支里兑现
 		# 319：见识按总分阶梯发（试玩切片不发）；这一局结算过（重复结算）absorb 什么也不动
+		if p06_on() and not result.is_extracted() and not meta.settled_runs.has(result.run_id):
+			P06LostPack.attach(result, lost_pack_rules, meta.has_lost_pack())     # P06-3：从未保护损失里挑一件进遗失行囊（同一次结算写进局外）
 		last_absorbed = meta.absorb(result, run.buff_context().death_refund_percent if run != null else 0)     # 统一教程 D2：切片也按阶梯发见识
 		if bool(last_absorbed.get("duplicate", false)):
 			if writable():
