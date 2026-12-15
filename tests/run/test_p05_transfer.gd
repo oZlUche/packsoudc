@@ -405,12 +405,17 @@ static func _reloaded(t: TestCase, c: TestSupport.Content, f: GameFlow, k: Strin
 ## QA-Transfer-Data：消耗来源之前先核目标 —— 要换掉的原条实值被改成 99、两槽目标多追加一条重复的格挡 +1、其余条的值被改 →
 ## 报价与提交都拒绝（存读后），钱尘、计数、来源原样；来源选中条值 99 照旧拒绝（对照）
 static func run_target_data(t: TestCase) -> void:
-	t.begin("P05-6 · QA-Transfer-Data：目标原条值 99 / 追加重复条 / 其余条值被改 → 消耗前拒绝零变化；来源条值 99 照旧拒绝")
+	t.begin("P05-6 · QA-Transfer-Data：目标原条值 99 / 追加重复条 / 其余条值被改 / 编号未知、来源未选中条值 99 / 未知 / 重复 / 超条数 → 消耗前拒绝零变化；来源选中条值 99 照旧拒绝")
 	var c := R._content()
 	var cases := [
 		["目标原条贴边值 99", [["flat", 1], ["edge", 99]], [["flat", 1], ["room", 2]], UiText.t("transfer.target_bad")],
 		["目标多一条重复格挡 +1", [["flat", 1], ["edge", 1], ["flat", 1]], [["flat", 1], ["room", 2]], UiText.t("transfer.target_bad")],
 		["目标其余条格挡值 99", [["flat", 99], ["edge", 1]], [["flat", 1], ["room", 2]], UiText.t("transfer.target_bad")],
+		["目标第 1 条编号未知", [["unknown", 1], ["edge", 1]], [["flat", 1], ["room", 2]], UiText.t("transfer.target_bad")],
+		["来源未选中条格挡 99", [["flat", 1], ["edge", 1]], [["flat", 99], ["room", 2]], UiText.t("transfer.source_data")],
+		["来源未选中条编号未知", [["flat", 1], ["edge", 1]], [["unknown", 1], ["room", 2]], UiText.t("transfer.source_data")],
+		["来源重复留白", [["flat", 1], ["edge", 1]], [["room", 2], ["room", 2]], UiText.t("transfer.source_data")],
+		["来源两槽三条（追加百分比）", [["flat", 1], ["edge", 1]], [["flat", 1], ["room", 2], ["pct", 5]], UiText.t("transfer.source_data")],
 		["来源选中条值 99（对照）", [["flat", 1], ["edge", 1]], [["flat", 1], ["room", 99]], UiText.t("transfer.bad_value")],
 	]
 	for row in cases:

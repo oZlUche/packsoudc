@@ -201,6 +201,9 @@ static func _slot_why(target: ItemInstance, td: Dictionary, t: int, source: Item
 	if not AffixRefresh._is_int(neu.get("value")) or int(neu["value"]) != ItemAffixes.value_of(id, target.def, r, stat) \
 			or int(neu["value"]) != ItemAffixes.value_of(id, source.def, r, stat_of(source, r)):
 		return UiText.t("transfer.bad_value")
+	# 复测退回：来源整件也要合规（未选中的条同样核：未知、重复、值、条数）—— 整件消耗前不能放过坏数据
+	if target_why(source, ItemAffixes.of(source).get("rolls", []), s_pool, stat_of(source, r), r) != "":
+		return UiText.t("transfer.source_data")
 	if id == old_id and int(neu["value"]) == int((trolls[t] as Dictionary).get("value", 0)):
 		return UiText.t("transfer.no_change")
 	var others: Array[String] = []
@@ -216,7 +219,8 @@ static func _slot_why(target: ItemInstance, td: Dictionary, t: int, source: Item
 	return ""
 
 
-## 目标现有词条自身合规：条数 ≤ 加工容量、编号不重复、加工池里的条（含要换掉的那条）值 = 规则值。合规返回空串
+## 一件现有词条自身合规（目标、来源都用）：条数 ≤ 加工容量、编号是规则表里认识的且不重复、加工池里的条值 = 规则值
+## （池外的合法专属条只认编号，不核值）。合规返回空串
 static func target_why(target: ItemInstance, trolls: Array, t_pool: Array, stat: StringName, r: Dictionary) -> String:
 	if trolls.size() > ItemAffixes.process_cap(target.def, r):
 		return "cap"
@@ -227,6 +231,8 @@ static func target_why(target: ItemInstance, trolls: Array, t_pool: Array, stat:
 		var id := String((raw as Dictionary).get("id", ""))
 		if id == "" or seen.has(id):
 			return "dup"
+		if not (r.get("candidates", {}) as Dictionary).has(id):
+			return "unknown"
 		seen.append(id)
 		if t_pool.has(StringName(id)) and (not AffixRefresh._is_int((raw as Dictionary).get("value")) \
 				or int((raw as Dictionary)["value"]) != ItemAffixes.value_of(StringName(id), target.def, r, stat)):
