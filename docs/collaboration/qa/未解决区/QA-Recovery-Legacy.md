@@ -1,0 +1,7 @@
+# QA-Recovery-Legacy · 完整旧试验行囊升级后占用且无法落图
+
+已确认，待 Claude 修复线程认领。[交接 #1413](https://github.com/oZlUche/packsoudc/pull/1413#issuecomment-7737209554) · [设计](../../推进/发布/P06-4.md) · [证据](../../../reports/testing/evidence/2026-12-15-qa-recovery/legacy.txt)。仅限有旧版行囊的试验档，暂停相关原件的最终放行与重建。
+
+1. e123155b5 种子 1 从仓库带入 plate_cuirass，战败产生完整 active、chances=3 记录。退出，4fcc59b56 同目录载入，同章同种子再出发。战败重载后再进一次。
+2. 应迁为 waiting、保留键及原件，首次成功放置才扣一次。实际两次 closed，均无落点，中途战败为 pending，仍占用唯一行囊。未证明原始数据被删除。
+3. [normalize](https://github.com/oZlUche/packsoudc/blob/4fcc59b56/core/run/p06/lost_pack.gd#L122-L152) 对缺字段记录原样保留，[place](https://github.com/oZlUche/packsoudc/blob/4fcc59b56/core/run/p06/recovery.gd#L117-L135) 拒绝。仅迁移完整合法的旧结构一次。验证机会、属性、键不丢，落点和扣次重载幂等，已有窗口不重置，空档不发物，残损档不放行。见[方法与对照](../../../reports/testing/2026-12-15-qa-recovery.md)。修复 PR、SHA、复测待补。

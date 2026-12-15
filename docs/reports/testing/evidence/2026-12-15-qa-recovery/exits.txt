@@ -1,0 +1,20 @@
+old seed 0
+sell seed 0
+old play 0
+sell play 0
+bad seed 0
+drop seed 0
+bad play 0
+drop play 0
+base 0
+1005 134
+3 0
+5 134
+small 0
+2 134
+sale 134
+edge 0
+exit 0
+fail 0
+second 0
+third 0

@@ -1,0 +1,8 @@
+old-seed.log:QA prep [&"plate_cuirass", 1, true, true]
+old-seed.log:QA carried [false, [[1, &"bag_leather"], [2, &"bag_leather"], [3, &"shortsword"], [4, &"salve"], [5, &"bandage"], [6, &"ration"], [7, &"plate_cuirass"], [8, &"messenger_pack"], [9, &"sacrifice_box"], [10, &"travelers_old_pack"]]]
+old-seed.log:QA seed ["selected", { "key": "run-1a279f810ee-0e325515#000007", "def": "plate_cuirass", "item": { "uid": 7, "def": "plate_cuirass", "rot": 0, "origin": [0, 0], "seq": 0, "state": { "basis": 40 } }, "run_id": "run-1a279f810ee-0e325515", "chapter": "free_mode", "node": 1, "danger": 0, "difficulty": 0, "lost_at": 1797342630, "chances": 3, "status": "active" }, true]
+old.log:QA start old [["active", -1], true, "run-1a279f810ee-0e325515#000007", <null>, 1, false]
+old.log:QA begin [true, "closed", [["active", -1], true, "run-1a279f810ee-0e325515#000007", <null>, 1, true]]
+old.log:QA defeat true
+old.log:QA end ["", "pending", [["active", -1], true, "run-1a279f810ee-0e325515#000007", <null>, 2, false]]
+old.log:QA next ["closed", [["active", -1], true, "run-1a279f810ee-0e325515#000007", <null>, 2, true], <null>, <null>]
