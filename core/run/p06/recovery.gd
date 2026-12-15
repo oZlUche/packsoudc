@@ -181,6 +181,8 @@ static func settle(meta: MetaState, run: RunState, result: RunResult) -> String:
 	if String(out.get("reason", "")) == "invalid":
 		return "invalid"
 	meta.lost_pack = apply_window(record, out["next"])
+	if kind == "left":
+		note_left(meta.lost_pack, run.run_id)
 	if inst != null:
 		inst.state.erase(TAG)
 		if kind == "left" and result.destinations.has(inst.uid) and on_ground(run, inst):
@@ -188,6 +190,23 @@ static func settle(meta: MetaState, run: RunState, result: RunResult) -> String:
 			result.lost_items.erase(inst)
 	result.recovery = kind
 	return kind
+
+
+## QA-Recovery-Identity（Codex 2026-12-15 裁定）：完整扣次不足以证明从未拾回。结算时确实没取回的那一趟（上面的判定：
+## 没进过背包、还躺在地上或根本没落地）记一条凭据 [constant LEFT_RUNS]；到期要每一趟扣过的远征都有凭据（[method P06Rebuild.loss_state]）。
+## 旧记录没有凭据，按未确认 —— 原终态与已结收益不动，不恢复、不补发、不追回
+const LEFT_RUNS := "left_runs"
+
+
+static func note_left(record: Dictionary, run_key: String) -> void:
+	var charged: Variant = record.get("charged_runs", [])
+	if run_key == "" or not (charged is Array) or not (charged as Array).has(run_key):
+		return
+	var proof: Variant = record.get(LEFT_RUNS, [])
+	var list: Array = (proof as Array).duplicate() if proof is Array else []
+	if not list.has(run_key):
+		list.append(run_key)
+	record[LEFT_RUNS] = list
 
 
 #region P06-4 出发和地图提示（发布卡「出发和地图提示」1～3）

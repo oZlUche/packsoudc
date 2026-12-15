@@ -47,6 +47,7 @@ static func run_trail_forged(t: TestCase) -> void:
 	var origin := "run-18f0-0000abcd"
 	var ok := RB._expired(red, origin)
 	ok["charged_runs"] = ["run-18f1-00000001", "run-18f2-00000002", "run-18f3-00000003"]
+	ok[P06Recovery.LEFT_RUNS] = (ok["charged_runs"] as Array).duplicate()     # QA-Recovery-Identity：三趟都有没取回的凭据
 	t.eq(P06Rebuild.loss_state(ok, c.items), P06Recovery.EXPIRED, "三条不同的远征编号 → expired")
 	var m0 := MetaState.new()
 	m0.lost_pack = ok.duplicate(true)

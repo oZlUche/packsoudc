@@ -133,8 +133,23 @@ static func loss_state(record: Dictionary, items: ItemDatabase) -> String:
 		return status
 	if status != P06Recovery.EXPIRED:
 		return UNCONFIRMED
-	var trail := int(record.get("remaining", -1)) == 0 and String(record.get("active_run", "")) == "" and trail_ok(record)
+	var trail := int(record.get("remaining", -1)) == 0 and String(record.get("active_run", "")) == "" and trail_ok(record) and proof_ok(record)
 	return P06Recovery.EXPIRED if trail else UNCONFIRMED
+
+
+## QA-Recovery-Identity（Codex 12-15 裁定）：每一趟扣过的远征都有结算时「确实没取回」的凭据（[constant P06Recovery.LEFT_RUNS]），
+## 一一对应、不多不少。没有凭据（旧记录、旧代码下结的）一律不够 —— 新旧记录同一标准，当前与登记簿同一标准
+static func proof_ok(record: Dictionary) -> bool:
+	var proof: Variant = record.get(P06Recovery.LEFT_RUNS, null)
+	var charged: Variant = record.get("charged_runs", null)
+	if not (proof is Array) or not (charged is Array) or (proof as Array).size() != (charged as Array).size():
+		return false
+	var seen := {}
+	for v: Variant in proof:
+		if not (v is String) or seen.has(v) or not (charged as Array).has(v):
+			return false
+		seen[v] = true
+	return true
 
 
 ## QA-Rebuild-Trail：扣次记录逐条有据 —— 条数 = 初始机会数（> 0），每条都是字符串、形如远征编号 `run-…`、

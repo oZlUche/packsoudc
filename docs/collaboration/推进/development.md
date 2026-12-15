@@ -1238,3 +1238,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · QA-Rebuild-Trail 到期扣次记录逐条核对（修复线）
 
 - 修复交出：`fix/QA-Rebuild-Trail` → `collab/p06-5-rebuild`，简报 [2026-12-15-claude-QA-Rebuild-Trail.md](2026-12-15-claude-QA-Rebuild-Trail.md)。待复验。
+
+## 2026-12-15 · QA-Recovery-Identity 整合候选：拾取记录 + 重建资格 + 没取回的凭据（修复线）
+
+- 整合候选：`fix/QA-Recovery-Identity-int`（`collab/p06-5-rebuild` + `fix/QA-Recovery` + `fix/QA-Rebuild-Trail`），简报 [2026-12-15-claude-QA-Recovery-Identity-int.md](2026-12-15-claude-QA-Recovery-Identity-int.md)。交检验线复测，不合并开发 PR。
