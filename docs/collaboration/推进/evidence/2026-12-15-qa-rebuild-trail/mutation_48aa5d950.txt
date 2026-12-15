@@ -1,0 +1,35 @@
+失败  34 / 37 项断言未通过，另有 0 项未覆盖
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 三条相同 a/a/a → unconfirmed
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 当前行囊存读 · 三条相同 a/a/a → not_final、不写账
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 遗失登记簿存读 · 三条相同 a/a/a → not_final、不写账
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 三条空串 → unconfirmed
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 当前行囊存读 · 三条空串 → not_final、不写账
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 遗失登记簿存读 · 三条空串 → not_final、不写账
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 三个数字 1/2/3 → unconfirmed
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 当前行囊存读 · 三个数字 1/2/3 → not_final、不写账
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 遗失登记簿存读 · 三个数字 1/2/3 → not_final、不写账
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 三条相同的远征编号 → unconfirmed
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 当前行囊存读 · 三条相同的远征编号 → not_final、不写账
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 遗失登记簿存读 · 三条相同的远征编号 → not_final、不写账
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 两条相同 → unconfirmed
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 当前行囊存读 · 两条相同 → not_final、不写账
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 遗失登记簿存读 · 两条相同 → not_final、不写账
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 含丢失那一局本身 → unconfirmed
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 当前行囊存读 · 含丢失那一局本身 → not_final、不写账
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 遗失登记簿存读 · 含丢失那一局本身 → not_final、不写账
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 不是远征编号 → unconfirmed
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 当前行囊存读 · 不是远征编号 → not_final、不写账
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 遗失登记簿存读 · 不是远征编号 → not_final、不写账
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 只有前缀 → unconfirmed
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 当前行囊存读 · 只有前缀 → not_final、不写账
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 遗失登记簿存读 · 只有前缀 → not_final、不写账
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 带首尾空白 → unconfirmed
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 当前行囊存读 · 带首尾空白 → not_final、不写账
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 遗失登记簿存读 · 带首尾空白 → not_final、不写账
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 混进字典 → unconfirmed
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 当前行囊存读 · 混进字典 → not_final、不写账
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 遗失登记簿存读 · 混进字典 → not_final、不写账
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 混进 null → unconfirmed
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 当前行囊存读 · 混进 null → not_final、不写账
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 遗失登记簿存读 · 混进 null → not_final、不写账
+  ✗ [QA-Rebuild-Trail：冒充的三次扣次记录（当前行囊 / 遗失登记簿）存读后都是 unconfirmed → not_final，不写账；三条真实不同的远征编号才 expired] 资格说明：登记簿里的真到期给资格，当前那份冒充的不给

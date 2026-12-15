@@ -91,7 +91,7 @@ static func run_states(t: TestCase) -> void:
 	dead["status"] = P06Recovery.EXPIRED
 	dead["remaining"] = 0
 	dead["active_run"] = ""
-	dead["charged_runs"] = ["r1", "r2", "r3"]     # 三次机会各扣一趟、末趟没取
+	dead["charged_runs"] = ["run-r1", "run-r2", "run-r3"]     # 三次机会各扣一趟、末趟没取（远征编号形如 run-…，QA-Rebuild-Trail）
 	f.meta.lost_pack = dead
 	var gone := _snap(f, c)
 	t.eq([gone["loss_state"], gone["occupancy"], gone["scan_complete"]], ["expired", [], true], "到期：expired、没有占用、扫描完整")

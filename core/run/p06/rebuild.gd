@@ -5,6 +5,8 @@ extends RefCounted
 ## 本文件只读：不发物、不扣料、不改记录。真实交易（铁匠铺入口、Smithy 扣料扣费、新身份、旧索引失效）等 P05 制造服务接口。
 
 const PATH := "res://data/authoring/balance/p06_rebuild.json"
+## 远征编号的前缀（[method ExperimentManifest.new_id]("run")）
+const RUN_KEY_PREFIX := "run-"
 const ELIGIBILITY_PATH := "res://core/meta/p06_rebuild_eligibility.gd"
 ## 5A 还没交出时 [method evaluate] 的原因（不是判定，不能当资格）
 const MODULE_MISSING := "module_missing"
@@ -131,10 +133,29 @@ static func loss_state(record: Dictionary, items: ItemDatabase) -> String:
 		return status
 	if status != P06Recovery.EXPIRED:
 		return UNCONFIRMED
-	var charged: Variant = record.get("charged_runs", null)
-	var trail := charged is Array and int(record.get("remaining", -1)) == 0 and String(record.get("active_run", "")) == "" \
-		and (charged as Array).size() == int(record.get("chances", -1)) and (charged as Array).size() > 0
+	var trail := int(record.get("remaining", -1)) == 0 and String(record.get("active_run", "")) == "" and trail_ok(record)
 	return P06Recovery.EXPIRED if trail else UNCONFIRMED
+
+
+## QA-Rebuild-Trail：扣次记录逐条有据 —— 条数 = 初始机会数（> 0），每条都是字符串、形如远征编号 `run-…`、
+## 去空白后非空且不带首尾空白，彼此不同，也不是丢失那一局本身。只比条数会让 ["a","a","a"] / ["","",""] / [1,2,3] 冒充到期
+static func trail_ok(record: Dictionary) -> bool:
+	var charged: Variant = record.get("charged_runs", null)
+	var chances: Variant = record.get("chances", null)
+	if not (charged is Array) or not (chances is int or chances is float) or int(chances) <= 0 \
+			or (charged as Array).size() != int(chances):
+		return false
+	var origin := String(record.get("run_id", "")) if record.get("run_id", "") is String else ""
+	var seen := {}
+	for v: Variant in charged:
+		if not (v is String):
+			return false
+		var k := String(v)
+		if k.strip_edges() != k or not k.begins_with(RUN_KEY_PREFIX) or k.length() <= RUN_KEY_PREFIX.length() \
+				or k == origin or seen.has(k):
+			return false
+		seen[k] = true
+	return true
 
 
 ## 这一档所有遗失登记（登记簿里结束了的 + 当前一份），按登记先后
