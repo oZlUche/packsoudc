@@ -1191,6 +1191,9 @@ const TEXT := {
 	"result.none": {"zh": "没有可结算的一局", "en": "No run to show results for"},
 	"result.extracted": {"zh": "撤离成功", "en": "Extracted"},
 	"result.defeat": {"zh": "战败", "en": "Defeat"},
+	"result.held": {"zh": "结算暂缓，物品归属待核实。本局尚未入账。", "en": "Settlement on hold: item ownership needs checking. Nothing from this run has been recorded yet."},     # QA-Loss-Ledger
+	"result.held_retry": {"zh": "局内存档已保留，稍后读档会重新结算。", "en": "The run save is kept; loading it later will try the settlement again."},
+	"result.held_menu": {"zh": "回主菜单", "en": "Main menu"},
 	# 319: insight ladder on the result screen
 	"result.insight_gain": {"zh": "见识 +%d", "en": "Insight +%d"},
 	"result.insight_left": {"zh": "余 %d", "en": "Bank %d"},

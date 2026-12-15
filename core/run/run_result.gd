@@ -83,6 +83,8 @@ var lost_pack_reason: String = ""
 var identity_conflicts: Array[int] = []
 ## 暂缓了：这一份结算没有写进局外
 var held := false
+## 暂缓时局内档确实写成了「已结束、待结算」（结算页才提示读档重试）
+var held_saved := false
 ## P06-3：结束时站在哪个点、那个点的危险度（[member MapNode.danger]）；没有为 -1。P06-4 按它找相近危险的落点
 var end_node: int = -1
 ## P06-4：这一趟放了遗失行囊时的结果 picked / left（[P06Recovery.settle]）；没放为空

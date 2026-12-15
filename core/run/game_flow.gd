@@ -1777,6 +1777,8 @@ func _checkpoint_departure(state: RunState) -> bool:
 func start_refusal(chapter: ChapterDef, layout: Array, preset: LoadoutDef) -> String:
 	if chapter == null:
 		return ""
+	if held_pending():
+		return "上一局结算暂缓中（物品归属待核实）：不能另开一局覆盖待结算的局内档"
 	if not tutorial_allows(chapter):
 		return "章节 %s 还没开：先完成或跳过教程（下一段 %s）" % [chapter.id, tutorial_gate().id]
 	if not main_map_open(chapter):
@@ -2236,6 +2238,15 @@ func chapter_of(id: StringName) -> ChapterDef:
 	return (c if c != null else _by_id(chapters, IdAliases.chapter(id))) as ChapterDef     # 114：老存档里的 chapter_01 = free_mode
 
 
+## QA-Loss-Ledger：结算暂缓中的局内档路径（这一次进程里；读档回来再结算时重新判）
+var held_save_path := ""
+
+
+## 有一局结算暂缓、它的局内档还在：不许另开一局覆盖
+func held_pending() -> bool:
+	return held_save_path != "" and RunSave.exists(held_save_path)
+
+
 ## 一局结束了：算账、进 meta（只进一次）、存 meta、删掉这一局的存档。结算屏拿到的已经是记完账的局外
 func _settle_run() -> void:
 	if result != null:
@@ -2264,9 +2275,11 @@ func _settle_run() -> void:
 				tagged.state[P06Recovery.TAG] = tag_before
 			result.held = true
 			_settled = false
-			if writable():
-				RunSave.write(run, save_path)     # 局内档记成「已结束、待结算」：读档回来再判一次，消除前不会结
+			# 局内档记成「已结束、待结算」：读档回来再判一次，消除前不会结。写不进沿既有错误路径（不承诺可重试）
+			result.held_saved = writable() and RunSave.write(run, save_path) == OK
+			held_save_path = save_path
 			return
+		held_save_path = ""
 		last_absorbed = meta.absorb(result, run.buff_context().death_refund_percent if run != null else 0)     # 统一教程 D2：切片也按阶梯发见识
 		if bool(last_absorbed.get("duplicate", false)):
 			if writable():

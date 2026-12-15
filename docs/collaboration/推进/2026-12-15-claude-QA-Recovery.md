@@ -34,3 +34,9 @@
 - 原因：Codex 用的是 4fcc59b56（修复前）。`6feea4699` 的「进背包即取回」已挡住「取进背包再合成」；剩下的缺口是原件没进背包、直接在地上被合成 / 熔铸 / 损毁 —— 结算找不到实例，仍判 left。
 - 改法 `P06Recovery.settle`：这一趟已经落地（点上有 `OUT`）且结算时哪都找不到带标记的实例 → 也算取回。只有还躺在地上（或根本没落地）才算没取。
 - 测试：`run_consumed_on_ground`（地上直接 `destroy_item`，没进背包 → picked / recovered，下一趟不再放）、`run_craft_three_trips`（噬血骨刺 + 霜腺在地上真实 `fuse_items`，三趟只合成一次，骨刺那份终止）。套件 47 通过；对照 `12d722741` 版 4 项不过，[证据](evidence/2026-12-15-qa-recovery/mutation_consumed_12d722741.txt)。p06 七套件 759 通过，警告新增 0。改动只在 `settle` 一处判断，未重跑全量。
+
+## 补充：结算暂缓的玩家提示（主 Codex #1429 / #1428 评论 7738460377，QA-Loss-Ledger 提示部分）
+
+- 改法：`ResultScreen._build_held`：`result.held` 时撤离、战败都只显示标题牌 + 羊皮纸「结算暂缓，物品归属待核实。本局尚未入账。」（英文同义）；局内档确实写成（`RunResult.held_saved`，`RunSave.write == OK`）才加「局内存档已保留，稍后读档会重新结算。」；不摆账单、保险箱、见识、奖励、领物；唯一按钮「回主菜单」。`GameFlow.held_save_path` / `held_pending()`：暂缓档还在时 `start_refusal` 拒绝另开一局，正常结算时清掉。
+- 测试 `tests/ui/test_qa_loss_held.gd`（frame）：撤离 / 战败 × 中 / 英，两句提示、无账单、唯一按钮、226 无裸字、回主菜单、暂缓档在、另开一局被拒且档没被覆盖；写档失败只有第一句。42 项通过；旧结算页 17 项不过，[证据](evidence/2026-12-15-qa-recovery/mutation_held_page_37750064a.txt)。字体 168、结算步骤 177、裸字 226 / 批三、英文 221、文本字段、p06、qa_recovery 均通过；警告新增 0。未重跑全量。
+- 待统一验证：三档字号实机截图；QA-Loss-Ledger 其余三项（pack_left 解释、到账 / 待领对照、窗口按钮）待 3B 合流版本，归排查线核对。
