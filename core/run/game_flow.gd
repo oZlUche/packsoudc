@@ -1740,6 +1740,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
 		TutorialRewards.mark(meta, chapter.id, TutorialRewards.STARTED)     # 统一教程 B：账本记「打到一半」（跳过时照样补这一段）
+	if p06_on() and not tutorial_chapters().has(chapter):
+		last_recovery = P06Recovery.place(meta, state, items)     # P06-4：同章的遗失行囊放到图上（和下面的出发存档一起提交，失败整笔回滚）
 	if not _checkpoint_departure(state):
 		_reset_run()
 		meta = MetaState.from_dict(before, items, meta_rules, tech_defs)
@@ -1854,6 +1856,19 @@ var lost_pack_rules: Dictionary = P06LostPack.load_rules()
 ## P06 试验开关开着
 func p06_on() -> bool:
 	return settings != null and settings.p06_entrust
+
+
+## P06-4：这一局出发时放行囊的结果（[method P06Recovery.place]）；没走为空
+var last_recovery: String = ""
+
+
+## P06-4：走到放了行囊的点 —— 原件落到地上，弹窗写明（同开局发包的弹窗）
+func _p06_arrived(node_id: int, _first: bool) -> void:
+	if not p06_on() or run == null or run.map == null:
+		return
+	var inst := P06Recovery.on_arrive(meta, run, run.map.get_node(node_id))
+	if inst != null:
+		_gifts.append(inst)
 
 
 ## P06 试验开关开着时开局发的包：信使背囊（P06-1）、牺牲匣与旅人的旧背包（P06-2）
@@ -2234,6 +2249,8 @@ func _settle_run() -> void:
 		last_visited = &""
 		# 2026-10-22（作者定）：行囊给的「战败保住几成钱」由 absorb 在战败分支里兑现
 		# 319：见识按总分阶梯发（试玩切片不发）；这一局结算过（重复结算）absorb 什么也不动
+		if p06_on() and not meta.settled_runs.has(result.run_id):
+			P06Recovery.settle(meta, run, result)     # P06-4：这一趟放了行囊的先判取回 / 没取回（再决定能不能留新的一份）
 		if p06_on() and not result.is_extracted() and not meta.settled_runs.has(result.run_id):
 			P06LostPack.attach(result, lost_pack_rules, meta.has_lost_pack())     # P06-3：从未保护损失里挑一件进遗失行囊（同一次结算写进局外）
 		last_absorbed = meta.absorb(result, run.buff_context().death_refund_percent if run != null else 0)     # 统一教程 D2：切片也按阶梯发见识
@@ -2595,6 +2612,8 @@ func _adopt(state: RunState) -> void:
 		state.meta_buffs.assign(state.meta_buffs.filter(func(id_: StringName) -> bool: return buff_defs.has(id_)))
 	apply_battle_trace()     # 117：战斗日志按设置开关
 	state.event_defs = event_defs
+	if not state.arrived.is_connected(_p06_arrived):
+		state.arrived.connect(_p06_arrived)     # P06-4：遗失行囊落地
 	state.loot_seen = func(uid: int) -> bool: return seen_loot.has(uid)     # 159：走开时开着的搜索只落搜索屏里亮过的
 	state.meta = meta     # 091：事件的条件 / 后果看、立局外旗标
 	# 基线：按角色（读档回来只有 id，在这里找回）；没角色用持有方给的

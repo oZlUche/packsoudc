@@ -979,6 +979,8 @@ func _refresh_hunter_marks() -> void:
 func _after_move() -> void:
 	if _run == null or _view == null:
 		return
+	for gift in flow.take_gifts():
+		_on_card_gift(gift, true)     # P06-4：走到放了遗失行囊的点，原件落地
 	var reach := {}
 	var cost := {}
 	var teleport := {}
@@ -1661,7 +1663,8 @@ func _show_gifts() -> void:
 		name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(name_l)
 		col.add_child(row)
-	var note := _label(UiText.t("card_gift.on_ground"), 14, UiPalette.DIM)
+	var found := _gift_queue.any(func(i: ItemInstance) -> bool: return i.state.has(P06Recovery.TAG))     # P06-4：遗失行囊里的原件
+	var note := _label(UiText.t("lost_pack.found") if found else UiText.t("card_gift.on_ground"), 14, UiPalette.DIM)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(note)
 	var ok := _button(UiText.t("arrive.ok"), close_gifts, 14)

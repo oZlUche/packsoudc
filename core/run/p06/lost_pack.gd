@@ -8,11 +8,13 @@ extends RefCounted
 
 const PATH := "res://data/authoring/balance/p06_loss.json"
 
-const STATUS_ACTIVE := "active"
+## 新记录的状态：等追索（P06-4 起：waiting → active → recovered / expired，[P06Recovery]）
+const STATUS_NEW := "waiting"
 ## 结算里这一件的新去向（原来是 lost）
 const TARGET := "lost_pack"
 ## 一份记录的字段（存档逐字写）
-const FIELDS := ["key", "def", "item", "run_id", "chapter", "node", "danger", "difficulty", "lost_at", "chances", "status"]
+const FIELDS := ["key", "def", "item", "run_id", "chapter", "node", "danger", "difficulty", "lost_at", "chances", "status",
+		"remaining", "active_run", "charged_runs"]
 
 
 ## 候选名单与初始机会（作者改数不改代码）。读不到返回空名单 —— 不选任何东西，结算照常
@@ -109,7 +111,10 @@ static func record_of(result: RunResult, inst: ItemInstance, key: String, chance
 		"difficulty": result.difficulty_level,
 		"lost_at": result.ended_at,
 		"chances": maxi(1, chances),
-		"status": STATUS_ACTIVE,
+		"status": STATUS_NEW,
+		"remaining": maxi(1, chances),     # P06-4：还剩几次同章机会（4B 扣）
+		"active_run": "",     # P06-4：正在这一趟里可取（远征 id），没有空串
+		"charged_runs": [],     # P06-4：已经扣过的远征
 	}
 
 
@@ -134,7 +139,7 @@ static func normalize(raw: Dictionary, items: ItemDatabase) -> Dictionary:
 	var record := raw.duplicate(true)
 	if record.is_empty() or why_bad(record, items) != "":
 		return record
-	for f in ["node", "danger", "difficulty", "lost_at", "chances"]:
+	for f in ["node", "danger", "difficulty", "lost_at", "chances", "remaining"]:
 		if record[f] is float:
 			record[f] = int(record[f])
 	if items != null:
@@ -144,8 +149,8 @@ static func normalize(raw: Dictionary, items: ItemDatabase) -> Dictionary:
 	return record
 
 
-## 记录里那件的定义 id（[UniqueItems] 用）；读不懂返回 &""
+## 记录里那件的定义 id（[UniqueItems] 用）；读不懂、已取回或已到期返回 &""
 static func def_of(record: Dictionary) -> StringName:
-	if record.is_empty() or not (record.get("item", null) is Dictionary):
+	if record.is_empty() or not (record.get("item", null) is Dictionary) or String(record.get("status", "")) in ["recovered", "expired"]:
 		return &""
 	return StringName(String((record["item"] as Dictionary).get("def", "")))

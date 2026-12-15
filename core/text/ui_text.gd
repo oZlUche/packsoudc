@@ -999,6 +999,7 @@ const TEXT := {
 	"ledger.lost_pack": {"zh": "遗失行囊", "en": "Lost pack"},     # P06-3
 	"ledger.lost_pack_fmt": {"zh": "%s（下次同一章可找回）", "en": "%s (findable next time in this chapter)"},
 	"ledger.lost_pack_pending": {"zh": "已有一份没找回，这次没留", "en": "One still unclaimed; none kept this time"},
+	"lost_pack.found": {"zh": "你遗失的那件找到了，在地上。还没带出：放进背包、撤离出去才算找回", "en": "Your lost item is here, on the ground. Not safe yet: take it and extract to keep it"},     # P06-4
 	"ledger.lost_pack_invalid": {"zh": "清单对不上，这次没留", "en": "Records didn't match; none kept this time"},
 	"alchemy.why_homing": {"zh": "%s 不能分解", "en": "%s can't be dissolved"},     # P06-2 旅人的旧背包
 	"alchemy.auto": {"zh": "一键炼金", "en": "Auto-dissolve"},

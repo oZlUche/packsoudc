@@ -367,8 +367,9 @@ func put_bag(inst: ItemInstance) -> bool:
 
 
 ## P06-3：已有一份遗失行囊（不论读不读得懂）—— 有就不再生成
+## P06-4：取回（recovered）、到期（expired）的是终态，留着给 P06-5 看，不挡下一份
 func has_lost_pack() -> bool:
-	return not lost_pack.is_empty()
+	return not lost_pack.is_empty() and not (String(lost_pack.get("status", "")) in ["recovered", "expired"])
 
 
 ## 卖包架上的一只（基地出售页双击）：按定价的 [param ratio] 进钱。返回得了多少；没这只 -1
@@ -444,8 +445,8 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 		got["funds"] = result.balance
 	else:
 		deaths += 1
-		if not result.lost_pack.is_empty() and lost_pack.is_empty():
-			lost_pack = result.lost_pack.duplicate(true)     # P06-3：只存一份；已有的不覆盖（结算前就该是 pending）
+		if not result.lost_pack.is_empty() and not has_lost_pack():
+			lost_pack = result.lost_pack.duplicate(true)     # P06-3：只存一份；还在等追索的不覆盖（结算前就该是 pending）；P06-4 终态的换成新的
 			got["lost_pack"] = 1
 		# 2026-10-22（作者定）：行囊 —— 战败时保住钱包里**剩的**那几成（撤离走的是上面那条 funds += balance）。
 		# 底是「战败那一刻剩下的钱」，不是带进来的原始金额：中途花掉的钱已经花掉了，按原始金额退等于凭空造钱
