@@ -126,7 +126,7 @@ static func frame_try_then_decide(t: TestCase, root: Window) -> void:
 	_esc(w)
 	t.check(is_instance_valid(w) and w.visible and w._uid == 0, "拖动中按退出键：先取消拖动，窗还在")
 	var tried := []
-	box.tried.connect(func(c: bool): tried.append(c))
+	box.tried.connect(func(changed: bool): tried.append(changed))
 	_esc(w)
 	t.check(box.try_window == null and tried == [true], "再按退出键：只结束这次试摆（改过布局）")
 	w._close()
@@ -202,7 +202,7 @@ static func frame_close_and_missing(t: TestCase, root: Window) -> void:
 		var at := box2._situation()
 		LevelModule.of(o["run"]).gain(0.0, &"test")
 		var fired := []
-		box2.tried.connect(func(c: bool): fired.append(c))
+		box2.tried.connect(func(changed: bool): fired.append(changed))
 		var other := Window.new()     # 另一扇（比如更早那扇）的回调
 		box2._try_ended(false, other, at)
 		other.free()
