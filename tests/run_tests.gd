@@ -38,6 +38,8 @@ const WAIT_FRAMES := 600
 var _waited := 0
 var _wait_queue: Array = []
 var _wait_built := false
+## 正在等的 wait_ 用例的结算起点（[method _start]）
+var _wait_at: Dictionary = {}
 
 
 ## 扫出所有套件脚本（含子目录；路径排序 —— 要先后关系就按文件名排）
@@ -95,23 +97,31 @@ func _load_suites() -> void:
 
 
 func _invoke(suite: Script, method: String, frame: bool) -> void:
+	_settle(_start(suite, method, frame))
+
+
+## 跑一个方法，返回结算要用的起点（断言数、跳过数、未覆盖数、起始时刻）
+func _start(suite: Script, method: String, frame: bool) -> Dictionary:
 	ItemFavorites.attach(null)
 	var label := "%s::%s" % [suite.resource_path, method]
 	_case.begin(label)
-	var before := _case.checks
-	var skipped := _case.skips.size()
-	var gaps := _case.gaps.size()
-	var start := Time.get_ticks_usec()
+	var at := {"suite": suite, "method": method, "label": label, "before": _case.checks, "skipped": _case.skips.size(),
+		"gaps": _case.gaps.size(), "start": Time.get_ticks_usec()}
 	if frame:
 		suite.call(method, _case, root)
 	else:
 		suite.call(method, _case)
-	var elapsed := Time.get_ticks_usec() - start
-	var count := _case.checks - before
-	if count == 0 and skipped == _case.skips.size() and gaps == _case.gaps.size():
-		_case.uncovered(label + " 未执行断言")
-	var row: Dictionary = _stats[suite.resource_path]
-	row.methods[method] = count
+	return at
+
+
+## 结算一个方法：这段时间里多出来的断言都记在它名下（wait_ 用例等它收尾或超时之后才结算 —— QA-Wait-Stats）
+func _settle(at: Dictionary) -> void:
+	var elapsed: int = Time.get_ticks_usec() - int(at["start"])
+	var count: int = _case.checks - int(at["before"])
+	if count == 0 and int(at["skipped"]) == _case.skips.size() and int(at["gaps"]) == _case.gaps.size():
+		_case.uncovered(String(at["label"]) + " 未执行断言")
+	var row: Dictionary = _stats[(at["suite"] as Script).resource_path]
+	row.methods[String(at["method"])] = count
 	row.checks += count
 	row.usec += elapsed
 
@@ -124,6 +134,12 @@ func _summary(elapsed: int) -> void:
 			_case.uncovered("没有可运行的方法 " + row.path)
 	if _case.checks == 0:
 		_case.uncovered("本次没有执行任何断言")
+	# QA-Wait-Stats：各套件断言数之和 = 总数（异步用例的断言不能漏记或记到别处）
+	var sum := 0
+	for row in rows:
+		sum += int(row.checks)
+	if sum != _case.checks:
+		_case.uncovered("统计对不上：各套件断言和 %d ≠ 总数 %d" % [sum, _case.checks])
 	var path := OS.get_environment("PACKSDC_TEST_STATS")
 	if path != "":
 		var file := FileAccess.open(path, FileAccess.WRITE)
@@ -214,10 +230,13 @@ func _process(_delta: float) -> bool:
 		_case.begin("运行器")
 		_case.uncovered("%d 个真实帧用例 %d 帧内没收尾" % [_case.waiting, WAIT_FRAMES])
 		_case.waiting = 0
+	if not _wait_at.is_empty():
+		_settle(_wait_at)     # 等完（或超时）才结算这个 wait_ 用例
+		_wait_at = {}
 	if not _wait_queue.is_empty():
 		var w: Array = _wait_queue.pop_front()
 		_waited = 0
-		_invoke(w[0], w[1], true)
+		_wait_at = _start(w[0], w[1], true)
 		return false
 
 	_report()
