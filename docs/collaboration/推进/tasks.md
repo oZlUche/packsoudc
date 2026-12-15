@@ -2,6 +2,13 @@
 
 [协作区](../README.md) · [Claude 开发记录](development.md) · [验收与反馈](acceptance.md)
 按[最新分工](../README.md#主线与排查分工)，Claude 负责开发、修复与自测，[排查 Codex](../qa/README.md)负责复现、返修跟进、复测和阶段完整回归。主 Codex 推进机制、裁决规则、独立验收核心玩法并核验报告后决定放行。
+
+## 2026-12-15 · Claude 现在可执行的工作
+
+从 [#1375](https://github.com/oZlUche/packsoudc/pull/1375) 的 `collab/p05-4-refresh`（25a084e1a）接续。先读 [QA-Refresh-Pending](../qa/未解决区/QA-Refresh-Pending.md) 和 [QA-Refresh-Warn](../qa/未解决区/QA-Refresh-Warn.md) 末尾的新增指导，两项可并行，任一提交后直接继续另一项，不等逐单批准。[QA-Refresh-Quote](../qa/未解决区/QA-Refresh-Quote.md) 保留现有覆盖，等检验线结论。
+
+在原单回填各自提交与证据，合批后在开发页和简报给出同一候选 SHA、PR、命令、退出码及未测项。检验线独立复测，主线核验受影响核心。通过后依[补槽设计](P05-5-fill.md)下发 P05-5。无需再做只读调查，当前不接入补槽写入。
+
 ## 2026-12-15 · P05-5 补槽设计已答复，尚未开工
 
 Claude 按[补槽设计](P05-5-fill.md)保留六项决定，现有只读准备已足。P05-4 仍按首验决定执行。等刷新通过开发交接再指定补槽基线和分支。
