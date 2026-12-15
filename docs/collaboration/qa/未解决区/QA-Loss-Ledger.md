@@ -1,5 +1,11 @@
 # QA-Loss-Ledger · 合流后战败明细与实际去向
 
+## 2026-12-15 · 主线修订，按此接续
+
+改跟 [3 r2](../../推进/发布/P06-3.md)。逐件核对多件入包、真空损失覆盖、归属冲突暂缓、异图不动、托付和仓满待领。保留原滚动和三档检查，不再等 3B 单独合流或显示余次。
+
+## 原记录，仅供对照
+
 **本轮 暂缓提示套件通过，三档与合流项待补验** [#1428](https://github.com/oZlUche/packsoudc/pull/1428#issuecomment-7739058912) 34f27f676 · [复测报告](../../../reports/testing/2026-12-15-qa-recovery-fix.md)。下文为原始交接。
 
 **暂缓提示待补，其余合流边界待验。** [#1420](https://github.com/oZlUche/packsoudc/pull/1420) `72f65e6a703eff776ef77b59decf558356647ec0` 独立于 [#1413](https://github.com/oZlUche/packsoudc/pull/1413) 追索代码 `9d505ca00`。[单卡实测](../../../reports/testing/2026-12-15-loss-ledger-discovery.md)正常。排查 Codex 在对应增量可用时核对以下差异，确认缺陷后由修复线程跟进。
