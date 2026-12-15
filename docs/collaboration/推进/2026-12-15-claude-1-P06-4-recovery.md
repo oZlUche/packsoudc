@@ -71,3 +71,31 @@
 - **出发存档失败的回滚**：沿用原有出发回滚（局外整份还原），没有单独造写入失败的用例。
 - **再进同一章、选图**：一趟只进一章，选图不走 `begin`，没有单独测。
 - **三档字号、真人实机**：只截了中英中号，待统一验证。
+
+## 原卡接续（代码 `81de694e5`）
+
+- **正式 4B**：按复测版 `716557d78` 只取 `core/run/p06_recovery_window.gd`、`tests/run/test_p06_recovery_window.gd` 和两个 UID，未改，取代初版 `cd516c654`。`P06Recovery.advance` 直接调 `P06RecoveryWindow.advance`，本地 `_fallback` 次数表删掉。原有次数表用例改走 4B，另加两条：坏状态判 invalid（没有本地兜底）、终态却没有扣过的趟判 invalid（QA-Window-State）。
+- **旧格式兼容、取回归属**：QA-Recovery-Legacy / Identity / Loss-Conflict 的修复在修复线 #1428（`6feea4699`，指向本分支），没并到这里。
+- **出发前提示**（开局屏第三页右栏便条，`SetupScreen.lost_pack_note`，核心 `P06Recovery.departure_note`）：只在试验开关开着、有一份等追索的记录时出现，免费、只读。
+  - 同章：「遗失的 X 在这一章，还有 N 次机会：出发后放在图上某处，放不下不扣次」。
+  - 只剩一次：「遗失的 X：最后一次机会。本趟仍可取回，离开本章后到期」。
+  - 异章：「遗失的 X 在「某章」，从这一章出发不扣次数」。不承诺坐标；没有协会进度也照常放置和找回。
+- **地图提示**（`P06Recovery.map_hint_lines`，进图时弹「遗失行囊的线索」小窗，读档回来也再弹一次，不改任何东西）：
+  - 基础：落点在全图的哪一块（中部或八个方位）。
+  - 调查（地图协会 `inquiry` 节点到了，`Commissions.has_effect`）：加「从这里看在某方向」，很近时写「就在附近」。
+  - 结案（`finale`）：加「地图协会已标在图上，附近危险 N」（这个点和相邻点里最高的危险度，只报等级），地图上落点画两圈红环（`MapView.pack_mark`）；拿进背包后消标。
+  - 余次为 0（末次这一趟）时最后加「本趟仍可取回，离开本章后到期」。
+  - 只读：不改记录、不改节点内容，各随机流序号不变（测试核对）。
+- **结案额外机会**：`p06_loss.json` 新增 `finale_bonus`（默认 0）。已到结案时，新记录生成那一刻 `chances = 3 + finale_bonus`，只写这一次；读档、开图、途中升级都不改已定次数。
+
+| 自测 | 命令 | 结果 |
+|---|---|---|
+| 追索 + 4B + 4A | `-- /test_p06_recovery` | 3 个套件 1108 项通过（新增 run_depart_note / run_hints / run_finale_bonus） |
+| 相邻 | `-- /test_p06_ /test_fonts_168 /test_fusion_reform_c /test_departure_383 /test_map_screen_166 /test_setup_ /test_no_bare_text_226 /test_theme` | 18 个套件 2531 项通过 |
+| 静态警告 | `bash tools/warnings.sh` | 3 条旧 bake.gd，本次 0 条 |
+| 全量 | `GODOT=/usr/local/bin/godot bash tools/test.sh --full` | `81de694e5`：通过 61520 项断言，445 个套件；SCRIPT ERROR 0、非预期 ERROR 0；EXIT=1 只因 3 条旧 bake.gd 警告（#1364），本次 0 条 |
+| 图形 | `xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --script res://tools/p06/hint_shot.gd -- <dir> zh\|en`，`PACKSDC_TEXT_SIZE=small\|medium\|large` | 中英 × 三档 12 张：开局屏便条（末次）+ 地图线索小窗；同一落点三档文本见 [tiers.txt](../../reports/testing/evidence/2026-12-15-p06-4-hints/tiers.txt)，结案标记 `MARK` 都落在放置点 |
+
+证据：[evidence/2026-12-15-p06-4-hints/](../../reports/testing/evidence/2026-12-15-p06-4-hints/)。
+
+待统一验证：真机上线索小窗与开局获得弹窗同时出现时的先后观感；手柄关小窗。
