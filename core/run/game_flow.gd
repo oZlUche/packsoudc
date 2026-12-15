@@ -1132,6 +1132,34 @@ func fill_affix(uid: int, quote: String) -> Dictionary:
 	meta.changed.emit()
 	return {"why": UiText.t("refresh.save_failed")}
 
+## P05-6 词条转移（[AffixTransfer]）：把仓库里 [param source_uid] 第 [param s] 条换进 [param target_uid] 第 [param t] 位，来源整件消耗。
+## [param quote] = 玩家看到的报价指纹（[method AffixTransfer.plan]）。返回 {why（空 = 已转并存盘）, old, new, at}；不成什么也没动。
+## 存盘失败：余额、计数、目标状态、来源实物（原页、原位、原朝向）、仓库顺序与置入序号全回原态，不生成替代件
+func transfer_affix(target_uid: int, t: int, source_uid: int, s: int, quote: String) -> Dictionary:
+	if meta == null:
+		return {"why": UiText.t("refresh.no_item")}
+	var target := meta.warehouse.get_item(target_uid)
+	var source := meta.warehouse.get_item(source_uid)
+	var keep := {"funds": meta.funds, "dust": meta.dust, "ops": meta.process_ops, "transfers": meta.transfer_ops,
+		"target": target.state.duplicate(true) if target != null else {}, "order": meta.warehouse.order_snapshot(),
+		"page": meta.warehouse.page_of(source_uid), "origin": source.origin if source != null else Vector2i.ZERO,
+		"rot": source.rotation if source != null else 0}
+	var out := AffixTransfer.submit(meta, target_uid, t, source_uid, s, quote, items)
+	if String(out["why"]) != "":
+		return out
+	if save_meta():
+		return out
+	meta.funds = int(keep["funds"])
+	meta.dust = int(keep["dust"])
+	meta.process_ops = int(keep["ops"])
+	meta.transfer_ops = int(keep["transfers"])
+	target.state = keep["target"]
+	if not meta.warehouse.has_item(source_uid):
+		meta.warehouse.place(source, keep["origin"], int(keep["rot"]), int(keep["page"]))
+	meta.warehouse.restore_order(keep["order"])
+	meta.changed.emit()
+	return {"why": UiText.t("refresh.save_failed")}
+
 ## 453：铁匠铺【补箭】—— 补满仓库里的一捆箭（[param uid]）；返回空串 = 补了（存盘），否则是原因
 func refill_arrows(uid: int) -> String:
 	var why := Fletching.refill(meta, market(), uid)
