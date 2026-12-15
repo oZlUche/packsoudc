@@ -1,0 +1,30 @@
+QA normal save true uids [1, 2]
+QA pre [1, 2] board [] why ""
+QA commit ""
+QA post [980, 990, 1, 1, false, false] state {"lock":1,"rolls":[{"id":"flat","value":1},{"id":"room","src":"process","value":2}],"slots":2,"src":"loot","v":1}
+QA board add true
+QA board save true uids [4, 5]
+QA pre [4, 5] board [5] why "这件的编号在别处还有一件，归属对不上，不能转移"
+QA commit "这件的编号在别处还有一件，归属对不上，不能转移"
+QA post [1000, 1000, 0, 0, true, true] state {"rolls":[{"id":"flat","value":1},{"id":"edge","value":1}],"slots":2,"src":"loot","v":1}
+QA page add true
+QA page save true uids [7, 8]
+QA pre [7, 8, 8] board [] why "这件的编号在别处还有一件，归属对不上，不能转移"
+QA commit "这件的编号在别处还有一件，归属对不上，不能转移"
+QA post [1000, 1000, 0, 0, true, false] state {"rolls":[{"id":"flat","value":1},{"id":"edge","value":1}],"slots":2,"src":"loot","v":1}
+QA old save true uids [10, 11]
+QA pre [10, 11] board [] why "保留的装备词条记录不对（数值、重复或条数），不能转移"
+QA commit "保留的装备词条记录不对（数值、重复或条数），不能转移"
+QA post [1000, 1000, 0, 0, true, false] state {"rolls":[{"id":"flat","value":1},{"id":"edge","value":99}],"slots":2,"src":"loot","v":1}
+QA new save true uids [13, 14]
+QA pre [13, 14] board [] why "这一条的数值不合规则，不能转移"
+QA commit "这一条的数值不合规则，不能转移"
+QA post [1000, 1000, 0, 0, true, false] state {"rolls":[{"id":"flat","value":1},{"id":"edge","value":1}],"slots":2,"src":"loot","v":1}
+QA third save true uids [16, 17]
+QA pre [16, 17] board [] why "保留的装备词条记录不对（数值、重复或条数），不能转移"
+QA commit "保留的装备词条记录不对（数值、重复或条数），不能转移"
+QA post [1000, 1000, 0, 0, true, false] state {"rolls":[{"id":"flat","value":1},{"id":"edge","value":1},{"id":"flat","value":1}],"slots":2,"src":"loot","v":1}
+QA foreign save true uids [19, 20]
+QA pre [19, 20] board [] why ""
+QA commit ""
+QA post [980, 990, 1, 1, false, false] state {"lock":1,"rolls":[{"id":"flat","value":1},{"id":"room","src":"process","value":2}],"slots":2,"src":"loot","v":1}

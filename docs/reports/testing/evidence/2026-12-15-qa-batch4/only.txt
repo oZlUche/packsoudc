@@ -1,0 +1,3 @@
+QA first setup [1, 2, true, 2, false, 458]
+QA other setup [1, 2, true, 2, true, 458]
+QA commit "报价已经过期（换过存档或重新读过档），重新看一次报价" disk [1000, 1000, 0, 0, true, { "id": "edge", "value": 1 }]

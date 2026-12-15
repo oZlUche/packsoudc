@@ -1,5 +1,7 @@
 # QA-Refresh-Legacy · 升级后已付待选不能换新
 
+**2026-12-15 已定向复测通过** · [#1375](https://github.com/oZlUche/packsoudc/pull/1375) 5b17cac53 合入 [#1384](https://github.com/oZlUche/packsoudc/pull/1384) 568a1817c 后[独立复测](../../../reports/testing/2026-12-15-qa-batch4.md)。限此修复组合，a60b4a2d9 尚未集成。下为原始记录。
+
 新增兼容回归，待修复。仅暂停旧开发档待选换新。[交接 #1375](https://github.com/oZlUche/packsoudc/pull/1375#issuecomment-7729115138) · [实录](../../../reports/testing/evidence/2026-12-15-qa-refresh-identity/upgrade.txt)。与异常双件冲突不同，此处无需改档。
 
 1. 在 4e677a130 用 test_p05_refresh._staff 建一件 flat、pct、edge 金杖，1000 金尘。第三位正常付 80 金、40 尘，得到 room 2。未选即退出。此时 key 完整，process_hold 是原格式整数 1。
@@ -32,3 +34,5 @@
 [17 组](../../../reports/testing/evidence/2026-12-15-qa-joined/leg89.txt)双版相同。前述 13 组已通过，追加 paid 双零、现代字典凭据缺报价、非整数待选 UID 均拒换。仅剩[跨容器](../../../reports/testing/evidence/2026-12-15-qa-joined/board.txt) · [反馈](https://github.com/oZlUche/packsoudc/pull/1375#issuecomment-7731271042)。
 
 用原无报价付款档，额外将 UID 1 同一快照副本去保护后放 8×6 棋盘，保留仓库付款原件。加载后确认棋盘也含 1。换新后再读，仓库 1 得到 room，棋盘 1 仍有 edge，920/960，待选清空。重复编号为异常档预置。预期无法唯一确认归属时只能安全留旧。226f5cc41 对照同编号主动留旧可结清，两处仍 edge，改用棋盘编号 2 时仓库原件正常换新。[旧档独立证明](https://github.com/oZlUche/packsoudc/blob/88ee29a67/core/meta/affix_refresh.gd#L400-L426)只遍历仓库，请核对跨容器编号唯一性并保留对照。
+
+[合流版 a60b4a2d9 再读](../../../reports/testing/evidence/2026-12-15-qa-batch4/board.txt)仍可在棋盘和仓库均有 1 时换新，读回棋盘 edge、仓库 room。转移已增加 uid_count，但本旧档路径仍未拒绝。维持退回。

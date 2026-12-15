@@ -1,6 +1,6 @@
 # QA-Refresh-Pending · 异常待选换新可覆盖非目标位
 
-**2026-12-15 第三次复测通过。** [#1375](https://github.com/oZlUche/packsoudc/pull/1375) 的 5e2d9d93c，仓库两种顺序、凭据缺失与错挂均拒售原件并拒绝错误换新。正常支付、留旧和失败回滚对照通过，定向 608 项。[报告](../../../reports/testing/2026-12-15-qa-refresh-identity.md)。历史无报价格式另见 [Legacy](../未解决区/QA-Refresh-Legacy.md)。
+**2026-12-15 第三次复测通过。** [#1375](https://github.com/oZlUche/packsoudc/pull/1375) 的 5e2d9d93c，仓库两种顺序、凭据缺失与错挂均拒售原件并拒绝错误换新。正常支付、留旧和失败回滚对照通过，定向 608 项。[报告](../../../reports/testing/2026-12-15-qa-refresh-identity.md)。历史无报价格式另见 [Legacy](../已复测/QA-Refresh-Legacy.md)。
 
 ## 原始记录
 

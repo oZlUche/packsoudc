@@ -1,0 +1,19 @@
+{
+	"checks": 223,
+	"elapsed_ms": 23457,
+	"failures": [],
+	"gaps": [],
+	"skips": [],
+	"suites": [
+		{
+			"checks": 223,
+			"methods": {
+				"frame_formal_off_vs_on": 105,
+				"run_closed_chapters": 16,
+				"run_ruins_off_vs_on": 102
+			},
+			"path": "res://tests/run/test_p04_a1.gd",
+			"usec": 21693535
+		}
+	]
+}

@@ -14,7 +14,7 @@
 
 [主线定向报告与证据](../../reports/testing/2026-12-15-earth-selector.md)。本次决定只限开发交接，不放行整个阶段，不合并开发 PR。
 
-- [P07-0 #1397](https://github.com/oZlUche/packsoudc/pull/1397) `fed319a98` 的摆法、效果比较、撤销与牌池基线支持核心交接。一线继续 [P06-1](发布/P06-1.md)。[QA-Earth-Window](https://github.com/oZlUche/packsoudc/pull/1395#issuecomment-7732342917) 影响候选的界面测试退出码，修复分支已复测，尚未集成。[QA-Earth-Isolation](../qa/未解决区/QA-Earth-Isolation.md) 限 E3 真实抽牌对照。
+- [P07-0 #1397](https://github.com/oZlUche/packsoudc/pull/1397) `fed319a98` 的摆法、效果比较、撤销与牌池基线支持核心交接。一线继续 [P06-1](发布/P06-1.md)。[QA-Earth-Window](https://github.com/oZlUche/packsoudc/pull/1395#issuecomment-7732342917) 影响候选的界面测试退出码，修复分支已复测，尚未集成。[QA-Earth-Isolation](../qa/已复测/QA-Earth-Isolation.md) 限 E3 真实抽牌对照。
 - [P06-3A #1393](https://github.com/oZlUche/packsoudc/pull/1393) `c4d7c74c5` 的正常筛选支持一线按该代码提交接入。采纳 [QA-Selector-Blank](../qa/未解决区/QA-Selector-Blank.md) 的身份缺失判定，异常输入暂不放行。二线按原卡交出简报和自测后直接接 [P06-4A](发布/P06-4A.md)，无需等修复或一线合流。实际战败与持久化留到 P06-3。
 
 <a id="p06-parallel"></a>
@@ -28,14 +28,14 @@
 
 [#1388](https://github.com/oZlUche/packsoudc/pull/1388) 代码 `6117448fd`。[主线实测](../../reports/testing/2026-12-15-p05-transfer-core.md)两套件 224 项断言通过，另核对中文中号和英文大号确认及结果实帧。同档正常转移、取消、同位锁、存读及重交支持进入 [P05-7](P05-7.md)。尚未放行阶段或合并开发 PR。
 
-[QA-Transfer-Session](https://github.com/oZlUche/packsoudc/pull/1388#issuecomment-7730787621) 限跨档确认，[QA-Transfer-Owner](https://github.com/oZlUche/packsoudc/pull/1388#issuecomment-7730680763) 限归属冲突档，[QA-Transfer-Data](https://github.com/oZlUche/packsoudc/pull/1388#issuecomment-7730717831) 限异常词条档，[QA-Transfer-Confirm](../qa/未解决区/QA-Transfer-Confirm.md) 限同名装备的最终确认。上述范围待检验线结论。[余项及候选回归](../qa/未解决区/QA-Process-Coverage.md)由检验线接续。真人与实机待统一验证。
+[QA-Transfer-Session](https://github.com/oZlUche/packsoudc/pull/1388#issuecomment-7730787621) 限跨档确认，[QA-Transfer-Owner](https://github.com/oZlUche/packsoudc/pull/1388#issuecomment-7730680763) 限归属冲突档，[QA-Transfer-Data](https://github.com/oZlUche/packsoudc/pull/1388#issuecomment-7730717831) 限异常词条档，[QA-Transfer-Confirm](../qa/已复测/QA-Transfer-Confirm.md) 限同名装备的最终确认。上述范围待检验线结论。[余项及候选回归](../qa/未解决区/QA-Process-Coverage.md)由检验线接续。真人与实机待统一验证。
 
 已核对 main 在 P04 交付后 core、data、ui、tests 与 `266dcad74` 无差异。[依赖图](../../plans/2026-12-13-dependencies.md)允许从 P04 独立开展 [P07-0](P07-0-earth.md)。本次只下发试摆与牌池基线。P06-1 原等待条件已由[当天后续裁决](#p06-parallel)取消。
 
 ## 2026-12-15 · P05-4 早期刷新存档裁决与 P05-6 放行范围
 
-- [QA-Refresh-Legacy](../qa/未解决区/QA-Refresh-Legacy.md) · 答复 [#1375](https://github.com/oZlUche/packsoudc/pull/1375#issuecomment-7729515176)。早期开发版 `a358653f7` 付款时本来就不存完整报价。仅凭一枚整数保护不能认定归属。若原件和已付记录能独立、唯一地相互印证，保留玩家留旧与换新的选择权。不能唯一确认时只许安全留旧。完整报价路径和双件冲突保护不放宽。仅暂缓无报价旧档的换新验收。
-- [QA-Transfer-Session](../qa/未解决区/QA-Transfer-Session.md) · 采纳[检验线的服务层证据](https://github.com/oZlUche/packsoudc/pull/1385#issuecomment-7729813432)。`1fe3f8ff9` 至 `9f71ffcaf` 未修改转移服务。跨存档或切档后复用确认的路线暂不放行，玩家界面能否触发尚未确认。P05-6 其余开发、同档核心交接继续，不等返修。
+- [QA-Refresh-Legacy](../qa/已复测/QA-Refresh-Legacy.md) · 答复 [#1375](https://github.com/oZlUche/packsoudc/pull/1375#issuecomment-7729515176)。早期开发版 `a358653f7` 付款时本来就不存完整报价。仅凭一枚整数保护不能认定归属。若原件和已付记录能独立、唯一地相互印证，保留玩家留旧与换新的选择权。不能唯一确认时只许安全留旧。完整报价路径和双件冲突保护不放宽。仅暂缓无报价旧档的换新验收。
+- [QA-Transfer-Session](../qa/已复测/QA-Transfer-Session.md) · 采纳[检验线的服务层证据](https://github.com/oZlUche/packsoudc/pull/1385#issuecomment-7729813432)。`1fe3f8ff9` 至 `9f71ffcaf` 未修改转移服务。跨存档或切档后复用确认的路线暂不放行，玩家界面能否触发尚未确认。P05-6 其余开发、同档核心交接继续，不等返修。
 
 本次核对了版本差异和检验记录，未运行游戏。修复与复测沿用上述原单。
 

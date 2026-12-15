@@ -1,0 +1,32 @@
+{
+	"checks": 186,
+	"elapsed_ms": 10875,
+	"failures": [],
+	"gaps": [],
+	"skips": [],
+	"suites": [
+		{
+			"checks": 58,
+			"methods": {
+				"run_cards": 6,
+				"run_compile": 3,
+				"run_isolation": 5,
+				"run_layouts": 15,
+				"run_ops": 5,
+				"run_pool": 16,
+				"run_shapes": 8
+			},
+			"path": "res://tests/run/test_p07_earth_trial.gd",
+			"usec": 8746773
+		},
+		{
+			"checks": 128,
+			"methods": {
+				"frame_trial_fit": 90,
+				"frame_trial_flow": 38
+			},
+			"path": "res://tests/ui/test_p07_earth_trial_ui.gd",
+			"usec": 1145934
+		}
+	]
+}

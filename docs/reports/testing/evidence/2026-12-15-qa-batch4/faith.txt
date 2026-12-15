@@ -1,0 +1,18 @@
+QA seed true ee4dc223d617f185ea10745131c942536f369d78259cb3fe9ea9154e2f581519
+QA base unchanged [true, 2, 2, "ee4dc223d617f185ea10745131c942536f369d78259cb3fe9ea9154e2f581519", 709, 117, [1]]
+QA opened [&"", 1, [&"card_stamina_pct", &"card_hp_flat", &"card_hp_pct"], 1, 0, [1, 2, 3, 4, 5, 6]]
+QA reroll [true, [&"card_weapon_damage", &"card_crit_chance", &"card_rest"], 0]
+QA next [28, [&"card_vitality", &"card_weapon_cost", &"card_hp_pct"], 0, 0, 7]
+QA multi move true
+QA multi move true
+QA multi move true
+QA multi unchanged [true, 2, 2, "ee4dc223d617f185ea10745131c942536f369d78259cb3fe9ea9154e2f581519", 709, 117, [1]]
+QA opened [&"", 1, [&"card_stamina_pct", &"card_hp_flat", &"card_hp_pct"], 1, 0, [1, 2, 3, 4, 5, 6]]
+QA reroll [true, [&"card_weapon_damage", &"card_crit_chance", &"card_rest"], 0]
+QA next [28, [&"card_vitality", &"card_weapon_cost", &"card_hp_pct"], 0, 0, 7]
+QA exit move true
+QA exit open true
+QA restart unchanged [true, 2, 2, "ee4dc223d617f185ea10745131c942536f369d78259cb3fe9ea9154e2f581519", 709, 117, [1]]
+QA opened [&"", 1, [&"card_stamina_pct", &"card_hp_flat", &"card_hp_pct"], 1, 0, [1, 2, 3, 4, 5, 6]]
+QA reroll [true, [&"card_weapon_damage", &"card_crit_chance", &"card_rest"], 0]
+QA next [28, [&"card_vitality", &"card_weapon_cost", &"card_hp_pct"], 0, 0, 7]

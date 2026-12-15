@@ -1,5 +1,9 @@
 # QA-Transfer-Owner · 来源 UID 同时归属两处仍可付费转移
 
+2026-12-15 · [独立复测通过](../../../reports/testing/2026-12-15-qa-batch4.md)。72f063ff9 后在 a60b4a2d9 核对棋盘、第二页、待领奖励和取价后新增冲突均拒绝。同名不同编号只少指定件。
+
+## 原记录
+
 高优先，待 Claude 修复线程认领。暂缓归属冲突档的整件消耗。正常档自发复制未确认。[交接 #1388](https://github.com/oZlUche/packsoudc/pull/1388#issuecomment-7730680763) · collab/p05-6-transfer，服务基线 1fe3f8ff9，复现 6117448fd。两版间报价加了位置，归属检查没变。[6A 归属规则](../../推进/P05-6-transfer.md)。
 
 1. 在 test_p05_transfer 用 _shield 建蓝色 loot 两槽鸢盾 flat 1、edge 1 和钢圆盾 flat 1、room 2。放仓库首面，金尘各 1000，计数为零。另建同状态钢圆盾，令 UID 与来源相同，放入 8×6 棋盘。另一组仅把副本放仓库第二页。分别 save_meta 后重读，确认两处编号相同。

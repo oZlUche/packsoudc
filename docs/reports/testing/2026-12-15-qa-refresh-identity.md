@@ -6,7 +6,7 @@ Godot 4.7.1，导出提交，隔离 HOME。除图形验证外，专项用临时�
 
 ## 刷新
 
-- **7bc29086e 正常开发旧档回归（后续已修）**。[Legacy](../../collaboration/qa/未解决区/QA-Refresh-Legacy.md) 的[升级对照](evidence/2026-12-15-qa-refresh-identity/upgrade.txt)中 seed 是 4e677a130 实付未选，read 是新版重交原报价后换新，qr81、rr84 分别是同一已付档在旧版和新版直接换新。两边均有唯一整数保护 1 和完整报价。只有新版拒绝换新，未重扣。暂停该旧档换新路线。
+- **7bc29086e 正常开发旧档回归（后续已修）**。[Legacy](../../collaboration/qa/已复测/QA-Refresh-Legacy.md) 的[升级对照](evidence/2026-12-15-qa-refresh-identity/upgrade.txt)中 seed 是 4e677a130 实付未选，read 是新版重交原报价后换新，qr81、rr84 分别是同一已付档在旧版和新版直接换新。两边均有唯一整数保护 1 和完整报价。只有新版拒绝换新，未重扣。暂停该旧档换新路线。
 - **7bc29086e 异常恢复退回（后续已修）**。[Pending](../../collaboration/qa/已复测/QA-Refresh-Pending.md) 的[正序](evidence/2026-12-15-qa-refresh-identity/target.txt)和[逆序](evidence/2026-12-15-qa-refresh-identity/reverse.txt)均通过原单改 UID、拒售和安全留旧。仅删除原保护仍可卖出原件。错挂保护再改 UID 后旧报价仍写 A，仍可把结果套给 B。未确认正常操作产生这些冲突。
 - [Warn](../../collaboration/qa/已复测/QA-Refresh-Warn.md) 通过。Xvfb、OpenGL3、1600×1000，`xvfb-run -a godot --rendering-driver opengl3 --audio-driver Dummy -s res://tests/run_tests.gd -- /test_p05_refresh_ui`。[真实帧](evidence/2026-12-15-qa-refresh-identity/frames.txt)与[统计](evidence/2026-12-15-qa-refresh-identity/frames.json)覆盖切语言、取消重选和鼠标付款。独立探针对中英三档选件等 6 帧，触发第三位，分别在[第 12 帧](evidence/2026-12-15-qa-refresh-identity/ui.txt)和[第 30 帧](evidence/2026-12-15-qa-refresh-identity/late.txt)先读裁剪区域，再做辅助定位对照。visible 三项依次为包含底部留白的外框、提示、付款键。外框底部不足一像素的裁切未影响内容。英文大号自动滚动 112，付款键底 881.5，视口底 893.2，取消未扣款。驱动不支持 VSync 的警告与业务无关。
 - [Wait-Stats](../../collaboration/qa/已复测/QA-Wait-Stats.md) 是工具统计偏差，定向总数 167、套件记 142。保留原始记录，不将差额认作跳过。
@@ -42,4 +42,4 @@ Godot 4.7.1，导出提交，隔离 HOME。除图形验证外，专项用临时�
 
 ## P05-6 首个服务提交
 
-main cb30e7170 下发后，仅查 1fe3f8ff9 已提交服务。运行 `godot --headless -s res://tests/run_tests.gd -- /test_p05_transfer`，[96 项](evidence/2026-12-15-qa-refresh-identity/transfer.json)通过，退出 0。[跨档报价](../../collaboration/qa/未解决区/QA-Transfer-Session.md)独立反例两次复现。首次两个档均预览，第二次仅 A 取报价，B 未预览也能扣费。另做正常同档结算和重载重放。蓝盾交易一次扣 20 金、10 尘，来源不可再卖，目标和来源 UID 各重复传两次，实卖仅得 90 金或炼化仅得 108 尘。再读余额 1070/990 或 980/1098，仓库为空，重售失败。[实账](evidence/2026-12-15-qa-refresh-identity/tx.txt)。未验未提交界面，不以此认定整个阶段通过。
+main cb30e7170 下发后，仅查 1fe3f8ff9 已提交服务。运行 `godot --headless -s res://tests/run_tests.gd -- /test_p05_transfer`，[96 项](evidence/2026-12-15-qa-refresh-identity/transfer.json)通过，退出 0。[跨档报价](../../collaboration/qa/已复测/QA-Transfer-Session.md)独立反例两次复现。首次两个档均预览，第二次仅 A 取报价，B 未预览也能扣费。另做正常同档结算和重载重放。蓝盾交易一次扣 20 金、10 尘，来源不可再卖，目标和来源 UID 各重复传两次，实卖仅得 90 金或炼化仅得 108 尘。再读余额 1070/990 或 980/1098，仓库为空，重售失败。[实账](evidence/2026-12-15-qa-refresh-identity/tx.txt)。未验未提交界面，不以此认定整个阶段通过。

@@ -1,5 +1,9 @@
 # QA-Earth-Window · 试摆六组窗口连续开启触发独占冲突
 
+2026-12-15 · [独立复测通过](../../../reports/testing/2026-12-15-qa-batch4.md)。[#1395](https://github.com/oZlUche/packsoudc/pull/1395#issuecomment-7732342917) 60146c07e 两种后端各 186 项，无独占冲突，保留断言。
+
+## 原记录
+
 测试工具，待 Claude 修复线程处理。collab/p07-0-earth 从 main 7c0ed0049 后新增，19b94710e 实测。限制图形验证结论，开发并行。未确认真人正常操作能触发。
 
 1. Godot 4.7.1 按[报告命令](../../../reports/testing/2026-12-15-qa-joined.md)分别跑无头和 Xvfb。两组套件进程均退出 0，但[无头](../../../reports/testing/evidence/2026-12-15-qa-joined/earth.tests.txt)、[图形](../../../reports/testing/evidence/2026-12-15-qa-joined/egui.log.txt)各出现五次 Attempting to make child window exclusive。未在 tools/expected_errors.txt 的预期负例中，tools/test.sh 会判失败。
