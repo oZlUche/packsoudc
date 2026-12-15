@@ -183,3 +183,29 @@ static func run_pure(t: TestCase) -> void:
 	W.advance(_state(), _ev("run_a", W.LEFT))
 	W.advance(null, null)
 	t.eq(randi(), expect_next, "global random sequence unchanged")
+
+
+static func run_closed_contradictions(t: TestCase) -> void:
+	t.begin("QA-Window-State: contradictory closed records are invalid; legal closed records replay closed")
+	var expired_left := _state(2)
+	expired_left["status"] = W.EXPIRED
+	expired_left["charged_runs"] = ["run_a"]
+	var recovered_never := _state(3)
+	recovered_never["status"] = W.RECOVERED
+	var expired_never := _state(0)
+	expired_never["status"] = W.EXPIRED
+	var cases := {"expired with chances left": expired_left, "recovered never charged": recovered_never,
+		"expired never charged": expired_never}
+	for tag in cases:
+		for kind in [W.PICKED, W.PLACED, W.LEFT, W.NOOP]:
+			_invalid(t, _step(t, cases[tag], _ev("run_a", kind), "%s / %s" % [tag, kind]), "%s / %s" % [tag, kind])
+	# legal terminal replays stay closed, untouched
+	var c := _to_c(t)
+	var picked := _expect(t, _step(t, c, _ev("run_c", W.PICKED), "last chance picks"), W.REASON_RECOVERED, 0, W.RECOVERED, "", "last chance picks")
+	_expect(t, _step(t, picked, _ev("run_a", W.PICKED), "recovered replay"), W.REASON_CLOSED, 0, W.RECOVERED, "", "recovered replay")
+	var gone := _expect(t, _step(t, c, _ev("run_c", W.LEFT), "last chance leaves"), W.REASON_EXPIRED, 0, W.EXPIRED, "", "last chance leaves")
+	_expect(t, _step(t, gone, _ev("run_a", W.PICKED), "expired replay"), W.REASON_CLOSED, 0, W.EXPIRED, "", "expired replay")
+	var early := _state(3)
+	early = _expect(t, _step(t, early, _ev("run_a", W.PLACED), "early A placed"), W.REASON_ACTIVATED, 2, W.ACTIVE, "run_a", "early A placed")
+	var early_done := _expect(t, _step(t, early, _ev("run_a", W.PICKED), "early pick"), W.REASON_RECOVERED, 2, W.RECOVERED, "", "early pick")
+	_expect(t, _step(t, early_done, _ev("run_b", W.PLACED), "recovered with chances left replay"), W.REASON_CLOSED, 2, W.RECOVERED, "", "recovered with chances left replay")
