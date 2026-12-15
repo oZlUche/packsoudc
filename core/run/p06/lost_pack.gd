@@ -12,7 +12,7 @@ const STATUS_ACTIVE := "active"
 ## 结算里这一件的新去向（原来是 lost）
 const TARGET := "lost_pack"
 ## 一份记录的字段（存档逐字写）
-const FIELDS := ["key", "def", "item", "run_id", "chapter", "danger", "lost_at", "chances", "status"]
+const FIELDS := ["key", "def", "item", "run_id", "chapter", "node", "danger", "difficulty", "lost_at", "chances", "status"]
 
 
 ## 候选名单与初始机会（作者改数不改代码）。读不到返回空名单 —— 不选任何东西，结算照常
@@ -104,7 +104,9 @@ static func record_of(result: RunResult, inst: ItemInstance, key: String, chance
 		"item": copy,
 		"run_id": result.run_id,
 		"chapter": String(result.chapter_id),
-		"danger": result.difficulty_level,
+		"node": result.end_node,     # 倒下的那个点（没有 -1）
+		"danger": maxi(0, result.end_danger),     # 那个点的危险度（[member MapNode.danger]），P06-4 选相近危险的落点
+		"difficulty": result.difficulty_level,
 		"lost_at": result.ended_at,
 		"chances": maxi(1, chances),
 		"status": STATUS_ACTIVE,
@@ -132,7 +134,7 @@ static func normalize(raw: Dictionary, items: ItemDatabase) -> Dictionary:
 	var record := raw.duplicate(true)
 	if record.is_empty() or why_bad(record, items) != "":
 		return record
-	for f in ["danger", "lost_at", "chances"]:
+	for f in ["node", "danger", "difficulty", "lost_at", "chances"]:
 		if record[f] is float:
 			record[f] = int(record[f])
 	if items != null:

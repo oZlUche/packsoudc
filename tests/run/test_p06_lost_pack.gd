@@ -76,6 +76,7 @@ static func run_c5_defeat(t: TestCase) -> void:
 	var key := P06LostPack.key_of(run.run_id, cc.uid)
 	var before := _count(f.meta, cc.def.id)
 	var uids := [a.uid, b.uid, cc.uid, box.uid]
+	var end_at := run.current_node()
 	t.check(run.fail(&"p06_test"), "战败")
 	f.resume()
 	if f.result == null:
@@ -94,6 +95,7 @@ static func run_c5_defeat(t: TestCase) -> void:
 	t.eq([int(st.get(ItemInstance.QUALITY_KEY, 0)), st.has(TempLayers.MARK_KEY)], [1, false], "永久属性留着、临时层清掉")
 	t.eq([String(f.meta.lost_pack["chapter"]), String(f.meta.lost_pack["status"]), int(f.meta.lost_pack["chances"])],
 		[String(f.result.chapter_id), P06LostPack.STATUS_ACTIVE, 3], "记录：章节、状态、机会")
+	t.eq([int(f.meta.lost_pack["node"]), int(f.meta.lost_pack["danger"])], [end_at.id, end_at.danger], "记录：倒下的点和它的危险度")
 	t.eq(P06LostPack.why_bad(f.meta.lost_pack, c.items), "", "记录字段齐全")
 	t.eq(_row(f.result), UiText.t("ledger.lost_pack_fmt") % Names.of(cc.def), "账单一行写丙的名字")
 	t.eq(String(f.result.to_dict().get("lost_pack", "")), String(cc.def.id), "历史记录写了是哪件")

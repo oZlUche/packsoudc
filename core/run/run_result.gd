@@ -78,6 +78,9 @@ var lost_pack: Dictionary = {}
 var lost_pack_item: ItemInstance = null
 ## P06-3：选择结果 selected / none / pending / invalid（[P06LossSelector]）；没走选择（撤离、开关关着）为空
 var lost_pack_reason: String = ""
+## P06-3：结束时站在哪个点、那个点的危险度（[member MapNode.danger]）；没有为 -1。P06-4 按它找相近危险的落点
+var end_node: int = -1
+var end_danger: int = -1
 ## 104 信力节奏的量尺：这一局每次加点的记录（[member FaithPower.history]）；结算屏一行、开发模式导 CSV
 var faith_history: Array = []
 ## 结算屏那一行（「信力节奏：日神 第 3 步到 1 阶……」）；没攒过信力为空
@@ -102,6 +105,10 @@ static func settle(state: RunState) -> RunResult:
 	if state == null or not state.is_over():
 		return null
 	var r := _count(state, state.phase == RunState.Phase.EXTRACTED)
+	var at := state.current_node()
+	if at != null:
+		r.end_node = at.id
+		r.end_danger = at.danger
 	if r.outcome == &"extracted":
 		r.erosion_cleared = ItemErosion.clear_all(r.carried) + ItemErosion.clear_all(r.safe_items)     # 320 A9：正常撤离，带出来的幸存道具侵蚀清零；战败不清
 	r.compute_score()
