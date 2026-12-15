@@ -505,31 +505,24 @@ static func _b10_cycle(t: TestCase, c: TestSupport.Content, id: String, mode: St
 	var d := Ledger.diff(start, Ledger.snapshot(g.meta))
 	var expect := {"funds": funds, "dust": dust, "items": want}
 	t.eq(d, expect, "%s：一圈金 %d、尘 %d、实物 %s、成品 0（手算）" % [k, funds, dust, JSON.stringify(want)])
-	var up: Array = []
-	var down: Array = []
-	for key in ["funds", "dust"]:
-		if int(d[key]) > 0:
-			up.append(key)
-		elif int(d[key]) < 0:
-			down.append(key)
-	for key in d["items"]:
-		if int(d["items"][key]) > 0:
-			up.append(key)
-		elif int(d["items"][key]) < 0:
-			down.append(key)
-	if up.is_empty():
-		t.eq(up, [], "%s：没有任何一种资源增加（%s 减少）—— 不构成闭环" % [k, ", ".join(down)])
-	elif up.size() == 1 and String(up[0]) in ["funds", "dust"]:
+	# 先用手算账本（expect，独立于实际结果）推出这一圈哪些资源该增、该减，再拿实际账本的增减去比 —— 手算说不该增的，实际一旦增加就失败
+	var hand_sides := _sides(expect)
+	var real_sides := _sides(d)
+	var up: Array = real_sides[0]
+	var down: Array = real_sides[1]
+	var exp_up: Array = hand_sides[0]
+	t.eq(up, exp_up, "%s：实际增加的资源 = 手算推出的 %s" % [k, str(exp_up)])
+	t.eq(down, hand_sides[1], "%s：实际减少的资源 = 手算推出的 %s" % [k, str(hand_sides[1])])
+	if exp_up.size() == 1 and String(exp_up[0]) in ["funds", "dust"]:
 		# 一增一减：补反向兑换 —— 拿增加的那种资源按游戏里最好的无风险兑换率（EconomyCheck 的全部路线）换回减少的那种货币，
-		# 只算货币、不算扣掉的实物（实物只会让缺口更大）；换不回来 = 这一圈净亏
-		var gain_key := String(up[0])
+		# 再按最便宜的无风险拿法补回扣掉的每件实物；换不回来 = 这一圈净亏。数量都取手算账本
+		var gain_key := String(exp_up[0])
 		var lose_key := "dust" if gain_key == "funds" else "funds"
-		var gain := int(d[gain_key])
-		var lost := -int(d[lose_key])
+		var gain := int(expect[gain_key])
+		var lost := -int(expect[lose_key])
 		var from := "F" if gain_key == "funds" else "D"
 		var to := "D" if from == "F" else "F"
 		var rate := _best_rate(items, from, to)     # 1 份增加的资源最多换回几份减少的货币
-		# 补回减少的货币 + 补回扣掉的每件实物（按最便宜的无风险拿法，换算成增加的那种资源；拿不到的 = 补不回来）
 		var cost := float(lost) / rate if rate > 0.0 else INF
 		var missing: Array = []
 		for id2 in want:
@@ -540,9 +533,28 @@ static func _b10_cycle(t: TestCase, c: TestSupport.Content, id: String, mode: St
 		t.check(float(gain) < cost, "%s：反向兑换：增加 %s %d < 补回所需 %s（%s %d 按最好兑换率 %.4f 换回%s）—— 不构成闭环" % [k, gain_key, gain,
 				"∞" if cost == INF else "%.1f" % cost, lose_key, lost, rate,
 				"；实物 %s 没有无风险的拿法" % JSON.stringify(missing) if not missing.is_empty() else "，实物按最便宜的拿法"])
-	else:
-		t.eq(up, [], "%s：不止一种资源增加，须另补反向兑换" % k)
+	elif not exp_up.is_empty():
+		t.eq(exp_up, [], "%s：手算就有不止一种资源增加，须另补反向兑换" % k)
 	t.check(not down.is_empty(), "%s：至少一种资源减少" % k)
+
+
+## 一份账（{funds, dust, items}）里增加的、减少的资源名：[增, 减]，各按 funds、dust、实物 id 排序
+static func _sides(book: Dictionary) -> Array:
+	var up: Array = []
+	var down: Array = []
+	var keys: Array = (book["items"] as Dictionary).keys()
+	keys.sort()
+	for key in ["funds", "dust"]:
+		if int(book[key]) > 0:
+			up.append(key)
+		elif int(book[key]) < 0:
+			down.append(key)
+	for key in keys:
+		if int(book["items"][key]) > 0:
+			up.append(key)
+		elif int(book["items"][key]) < 0:
+			down.append(key)
+	return [up, down]
 
 
 static var _rates: Dictionary = {}
