@@ -342,7 +342,7 @@ static func pending_why(meta: MetaState, db: ItemDatabase = null) -> String:
 	if not hold_matches(inst, meta.process_pending, meta):
 		return UiText.t("refresh.pending_bad")
 	# 早期开发版（a358653f7）付款时不存完整报价：只有原件身上的整数凭据唯一、与待选操作号一致（上面已核），
-	# 且快照、选位、新旧条自洽（下面核）时认它；完整报价路径照旧逐项核对（裁决 2026-12-15 QA-Refresh-Legacy）
+	# 且快照、选位、新旧条对得上（下面核）时认它；完整报价路径照旧逐项核对（裁决 2026-12-15 QA-Refresh-Legacy）
 	if not ((_legacy_no_key(inst, meta.process_pending) and _legacy_proven(meta, inst)) or key_matches(inst, meta.process_pending)):
 		return UiText.t("refresh.pending_bad")
 	if not pending_consistent(meta, inst, db):
