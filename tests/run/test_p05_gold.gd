@@ -72,6 +72,33 @@ static func run_off(t: TestCase) -> void:
 	t.eq(StandardCraft.why_closed(m, grand, items), "", "恢复实际配置：照常能做")
 
 
+## QA-Gold-Off：旧场景对照（原 ae7416a2b test_p05_gold_prep.run_config「金档关、名单空 → 不在名单」，2e144f48b 改写 run_off 时没迁过来）。
+## 规则 = 实际 craft_rules 副本，金档改回 {on: false, gate: extracted, recipes: []}，real_only 去掉大魔导杖；run_off（只关开关、留名单 → 还没开）不动
+static func run_off_legacy(t: TestCase) -> void:
+	t.begin("金档正式 · 旧场景对照：金档关、名单空、没有宝石实物规则 → 大魔导杖给「不在名单」、三种做法都做不出、零变化、资格还在；恢复实际配置 → 能做")
+	var items := C._items()
+	var grand := C._recipe(GRAND)
+	var m := B._ready(GRAND)
+	B._stock(m, grand, items, Smithy.line_keys(grand))
+	var r := StandardCraft.load_rules(StandardCraft.PATH).duplicate(true)
+	r["tiers"]["4"] = {"on": false, "gate": StandardCraft.GATE_EXTRACTED, "recipes": []}
+	(r["real_only"] as Dictionary).erase(GRAND)
+	StandardCraft.set_rules_for_test(r)
+	var row := StandardCraft.tier_row(4)
+	t.eq([bool(row.get("on", true)), row.get("recipes", null)], [false, []], "旧场景：金档关、名单空")
+	t.eq(StandardCraft.why_closed(m, grand, items), UiText.t("craft.not_listed"), "旧场景：科技、铺级、带出都齐，大魔导杖给「不在名单」")
+	t.eq(StandardCraft.real_keys(grand), [] as Array[String], "旧场景：没有必须实物的行")
+	var before := C._state(m)
+	var held := JSON.stringify(m.warehouse.items().map(func(i: ItemInstance) -> Array: return [i.uid, String(i.def.id), i.stack_count(), i.is_locked_by_player()]))
+	for mode in StandardCraft.MODES:
+		t.check(StandardCraft.craft(m, grand, mode, items) == null, "旧场景 · %s：做不出" % mode)
+	t.eq(C._state(m), before, "旧场景：金、尘、仓库账零变化")
+	t.eq(JSON.stringify(m.warehouse.items().map(func(i: ItemInstance) -> Array: return [i.uid, String(i.def.id), i.stack_count(), i.is_locked_by_player()])), held, "旧场景：仓库逐件（编号、定义、数量、锁）不变")
+	t.check(m.extracted_defs.has("grand_magus_staff"), "旧场景：带出资格还在")
+	StandardCraft.set_rules_for_test(StandardCraft.load_rules(StandardCraft.PATH))
+	t.eq(StandardCraft.why_closed(m, grand, items), "", "恢复实际配置：照常能做")
+
+
 static func run_differences(t: TestCase) -> void:
 	t.begin("金档正式 · 和紫档的差异：大魔导杖铺 3 级 + 法杖工艺 3 级（同魔导杖）；宝石格在第 1 格、1 颗、最低稀有度 3（紫档最低 2）；木头格 2 件最低 2、秘银锭 2 块能用尘补")
 	var items := C._items()
