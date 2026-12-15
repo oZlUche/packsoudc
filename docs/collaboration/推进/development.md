@@ -1227,3 +1227,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-1P 普通选牌时先试摆（claude-1）
 
 - 候选交出：`collab/p07-1p-try-before-pick-r1`（父版 1E `77cf03179`），认领 `e5d839124`，1K 引入 `fd443bb4c`（取自 `376914564`），代码 `5808d514b` + `9fe081dda`，PR [#1508](https://github.com/oZlUche/packsoudc/pull/1508) → `collab/p07-1e-earth-trial-r1`，简报 [2026-12-15-claude-1-P07-1P-try-layout.md](2026-12-15-claude-1-P07-1P-try-layout.md)，v11.97。请 Codex 定 1 点（借用说明那句的长短）。下一单 1R（等 1M）。
+
+## 2026-12-15 · P07-1R 质变选牌时拿自己的背包试摆（claude-1）
+
+- 候选交出：`collab/p07-1r-live-qual-layout-r1`（父版 1P `a26dcbe62`），认领 `669e0472d`，引入 `17ab2c761`（1M `5e472c5ac` + 1I `136e8e590` 运行依赖），代码 `4aea7252f` + `2ed3cf01e`，PR [#1515](https://github.com/oZlUche/packsoudc/pull/1515) → `collab/p07-1p-try-before-pick-r1`，简报 [2026-12-15-claude-1-P07-1R-pack-layout.md](2026-12-15-claude-1-P07-1R-pack-layout.md)，v11.98。下一单 1S。
