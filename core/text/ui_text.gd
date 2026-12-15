@@ -2285,6 +2285,7 @@ const TEXT := {
 	"refresh.save_failed": {"zh": "存档写不进去，这一步已撤回，什么也没变", "en": "The save couldn't be written; this step was undone and nothing changed"},
 	"refresh.no_pending": {"zh": "没有待选的刷新", "en": "No reroll is waiting for a choice"},
 	"refresh.stale_op": {"zh": "这次刷新已经处理过了", "en": "That reroll was already settled"},
+	"refresh.pending_bad": {"zh": "这次刷新的记录对不上，只能保留原词条收尾", "en": "This reroll's record doesn't add up; you can only keep the current affix"},
 	"refresh.pending_lost": {"zh": "待选的那件找不到或变了，只能保留原词条收尾", "en": "The item for this reroll is missing or changed; you can only keep the current affix"},
 	"refresh.list_empty": {"zh": "仓库里没有能刷新的装备", "en": "Nothing in the Warehouse can be rerolled"},
 	"refresh.pick_item": {"zh": "选一件带词条的装备", "en": "Pick an item with affixes"},

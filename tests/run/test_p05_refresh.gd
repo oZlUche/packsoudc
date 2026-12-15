@@ -317,7 +317,8 @@ static func run_b9(t: TestCase) -> void:
 	var crash := MetaSave.read(items, f.meta_path, GameFlow.load_meta_rules())
 	t.eq([crash.funds, crash.dust, crash.process_ops, crash.process_pending], [1000, 1000, 0, {}], "中断：磁盘上没扣费、没待选")
 	var g := S.flow(c, SLOT, 0.0, null, true)
-	t.eq(g.refresh_affix(u, 2, String(AffixRefresh.plan(g.meta, u, 2, items)["key"])), "", "重进后再付费")
+	var gq := String(AffixRefresh.plan(g.meta, u, 2, items)["key"])
+	t.eq(g.refresh_affix(u, 2, gq), "", "重进后再付费")
 	t.eq(AffixRefresh.canon(g.meta.process_pending["new"]), AffixRefresh.canon(lost), "同一操作号 → 同一结果（中断不换来免费的另一抽）")
 	# 写成后未提示即退出：读档恢复已付结果；重交同一请求不重扣；费率变了也不重算
 	var r2 := ItemAffixes.load_rules(ItemAffixes.PATH).duplicate(true)
@@ -328,8 +329,13 @@ static func run_b9(t: TestCase) -> void:
 	t.eq(AffixRefresh.canon(h.meta.process_pending["new"]), AffixRefresh.canon(lost), "读档：待选还是那一条")
 	t.eq(h.meta.process_pending["paid"], {"funds": 80, "dust": 40}, "读档：实付照旧（不按新费率 500 重算）")
 	t.check(h.meta.warehouse.get_item(u).is_locked_by_player(), "读档：目标仍受保护")
-	t.eq(h.refresh_affix(u, 2, "%d|%d|" % [int(g.meta.process_pending.get("op", 0)), u]), "", "读档后重交同一请求：返回已存待选")
+	t.eq(h.refresh_affix(u, 2, gq), "", "读档后重交同一请求（同一份完整报价）：返回已存待选")
 	t.eq([h.meta.funds, h.meta.dust, h.meta.process_ops], [920, 960, 1], "重交：不重扣不重抽")
+	# QA-Refresh-Quote：同 op、同 uid 的别的报价、截断前缀都不算同一请求
+	var pend_before := AffixRefresh.canon(h.meta.process_pending)
+	for bad in ["%d|%d|" % [int(h.meta.process_pending.get("op", 0)), u], gq.substr(0, gq.length() - 1), gq + "x", gq.replace("|80|", "|81|")]:
+		t.eq(h.refresh_affix(u, 2, bad), UiText.t("refresh.pending"), "重交别的报价（%s…）：还有待选，拒绝" % bad.substr(0, 24))
+	t.eq([h.meta.funds, h.meta.dust, h.meta.process_ops, AffixRefresh.canon(h.meta.process_pending)], [920, 960, 1, pend_before], "别的报价：不扣不抽、待选原样")
 	ItemAffixes.set_rules_for_test(ItemAffixes.load_rules(ItemAffixes.PATH))
 	# 待入库奖励并存：各自处理一次
 	var gift := ItemInstance.create(items.get_def(&"iron_ore"), 0)
@@ -367,6 +373,52 @@ static func run_b9(t: TestCase) -> void:
 	t.eq([odd.meta.funds, odd.meta.dust, odd.meta.process_ops], [920, 960, 1], "不退费、不重收、不重抽")
 	t.not_null(gone, "件没被删（只是不在仓库，测试拿走的）")
 	S.cleanup(SLOT)
+
+
+## QA-Refresh-Pending：存档里的待选被改坏（选位、操作号、新条 id、新条值、来源、种类、旧条）—— 读档后不许换新，只许留旧收尾：
+## 清待选、摘保护、不退费、不重抽、不再扣，词条停在提交前（锁位照付费时的）
+static func run_pending_bad(t: TestCase) -> void:
+	t.begin("P05-4 · QA-Refresh-Pending：待选记录被改坏（选位 / 操作号 / 新条 id / 新条值 / 来源 / 种类 / 旧条）→ 只能留旧：换新拒绝、零变化；留旧清待选摘保护、不退不扣不重抽；没改坏的照常能换新")
+	var c := _content()
+	var items := c.items
+	var bad := {
+		"选位改成 0": func(p: Dictionary) -> void: p["slot"] = 0,
+		"操作号改成 8": func(p: Dictionary) -> void: p["op"] = 8,
+		"新条 id 改成 flat（与第 1 位重复）": func(p: Dictionary) -> void: (p["new"] as Dictionary)["id"] = "flat",
+		"新条值改成 77": func(p: Dictionary) -> void: (p["new"] as Dictionary)["value"] = 77,
+		"新条来源改掉": func(p: Dictionary) -> void: (p["new"] as Dictionary)["src"] = "loot",
+		"种类改掉": func(p: Dictionary) -> void: p["kind"] = "reroll",
+		"旧条改掉": func(p: Dictionary) -> void: (p["old"] as Dictionary)["value"] = 99,
+	}
+	for k in [""] + bad.keys():
+		var f := _flow(c, [_staff(items, ["flat", "pct", "edge"])])
+		var u: int = f.meta.warehouse.items()[0].uid
+		var rolls_before := AffixRefresh.canon((ItemAffixes.of(f.meta.warehouse.get_item(u))["rolls"] as Array))
+		t.eq(f.refresh_affix(u, 2, String(AffixRefresh.plan(f.meta, u, 2, items)["key"])), "", "%s：付费刷第 3 位" % (k if k != "" else "对照"))
+		var pend := f.meta.process_pending
+		if k != "":
+			(bad[k] as Callable).call(pend)
+		t.check(f.save_meta(), "%s：存一份档" % (k if k != "" else "对照"))
+		var g := S.flow(c, SLOT, 0.0, null, true)
+		var op := int(g.meta.process_pending.get("op", -1))
+		if k == "":
+			t.eq(AffixRefresh.pending_why(g.meta, items), "", "对照：没改坏，待选对得上")
+			t.eq(g.choose_refresh(op, true), "", "对照：能换新")
+			S.cleanup(SLOT)
+			continue
+		t.eq(AffixRefresh.pending_why(g.meta, items), UiText.t("refresh.pending_bad"), "%s：读档后说记录对不上" % k)
+		var before := _snap(g, u)
+		t.eq(g.choose_refresh(op, true), UiText.t("refresh.pending_bad"), "%s：换新拒绝" % k)
+		t.eq(_snap(g, u), before, "%s：换新拒绝后零变化" % k)
+		t.eq(g.choose_refresh(op, false), "", "%s：留旧收尾" % k)
+		var inst := g.meta.warehouse.get_item(u)
+		t.eq([g.meta.funds, g.meta.dust, g.meta.process_ops, g.meta.process_pending], [920, 960, 1, {}], "%s：不退费、不再扣、不重抽，待选清掉" % k)
+		t.check(inst != null and not AffixRefresh.held(inst), "%s：保护摘掉" % k)
+		t.eq(AffixRefresh.canon(ItemAffixes.of(inst)["rolls"]), rolls_before, "%s：词条停在提交前（没覆盖任何一位）" % k)
+		var disk := MetaSave.read(items, g.meta_path, GameFlow.load_meta_rules())
+		t.eq([disk.funds, disk.dust, disk.process_ops, disk.process_pending, AffixRefresh.canon(ItemAffixes.of(disk.warehouse.get_item(u))["rolls"])],
+			[920, 960, 1, {}, rolls_before], "%s：磁盘同样" % k)
+		S.cleanup(SLOT)
 
 
 ## B10：同一件刷新前后卖价、炼化所得一样（刷新费不进回收额）；全程账 = 起始 − 实付 + 实际回收；多扣一次或多发一份都会被判出来

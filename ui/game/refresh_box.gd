@@ -185,7 +185,7 @@ func _show_pending() -> void:
 	var inst := AffixRefresh.pending_target(meta)
 	var def := flow.items.get_def(StringName(String(pend.get("def", ""))))
 	_line(Names.of_item(inst) if inst != null else (Names.of(def) if def != null else String(pend.get("def", ""))), FONT + 2)
-	var why := AffixRefresh.pending_why(meta)
+	var why := AffixRefresh.pending_why(meta, flow.items)
 	var src := String((pend.get("before", {}) as Dictionary).get("src", ""))
 	var cols := UiTheme.hbox(16)
 	for pair in [["old", "refresh.old", "refresh.src_orig"], ["new", "refresh.new", "refresh.src_process"]]:

@@ -1063,8 +1063,9 @@ func refresh_affix(uid: int, at: int, quote: String) -> String:
 	if meta == null:
 		return UiText.t("refresh.no_item")
 	var pend := meta.process_pending
+	# QA-Refresh-Quote：重交只认提交时那份完整报价（精确相等）；别的报价、截断前缀都按「还有待选」拒绝
 	if not pend.is_empty() and int(pend.get("uid", -1)) == uid and int(pend.get("slot", -1)) == at \
-			and quote.begins_with("%d|%d|" % [int(pend.get("op", -1)), uid]):
+			and quote != "" and quote == String(pend.get("key", "")):
 		return ""
 	var inst := meta.warehouse.get_item(uid)
 	var keep := _refresh_snapshot(inst)
@@ -1083,7 +1084,7 @@ func choose_refresh(op: int, take_new: bool) -> String:
 		return UiText.t("refresh.no_pending")
 	var inst := AffixRefresh.pending_target(meta)
 	var keep := _refresh_snapshot(inst)
-	var why := AffixRefresh.choose(meta, op, take_new)
+	var why := AffixRefresh.choose(meta, op, take_new, items)
 	if why != "":
 		return why
 	if save_meta():

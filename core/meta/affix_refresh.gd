@@ -312,7 +312,7 @@ static func submit(meta: MetaState, uid: int, slot: int, quote: String, db: Item
 	meta.process_pending = {"op": op, "kind": KIND, "uid": uid, "def": String(inst.def.id), "slot": slot,
 		"before": ints(data.duplicate(true)), "old": ints(old.duplicate(true)),
 		"new": {"id": String(new_id), "value": int((p["values"] as Dictionary)[new_id]), "src": ROLL_SRC},
-		"paid": {"funds": int(f["funds"]), "dust": int(f["dust"])}}
+		"paid": {"funds": int(f["funds"]), "dust": int(f["dust"])}, "key": quote}
 	meta.changed.emit()
 	return ""
 
@@ -329,7 +329,7 @@ static func pending_target(meta: MetaState) -> ItemInstance:
 
 
 ## 待选记录还对不对得上（物品在、快照没变）；对得上返回空串
-static func pending_why(meta: MetaState) -> String:
+static func pending_why(meta: MetaState, db: ItemDatabase = null) -> String:
 	if meta == null or meta.process_pending.is_empty():
 		return UiText.t("refresh.no_pending")
 	var inst := pending_target(meta)
@@ -337,19 +337,56 @@ static func pending_why(meta: MetaState) -> String:
 		return UiText.t("refresh.pending_lost")
 	if canon(ItemAffixes.of(inst)) != canon(meta.process_pending.get("before", {})):
 		return UiText.t("refresh.pending_lost")
+	if not pending_consistent(meta, inst, db):
+		return UiText.t("refresh.pending_bad")
 	return ""
+
+
+## QA-Refresh-Pending：待选记录自身对得上（存档被改坏时不能换新）—— 种类、操作号、选位 = 快照锁位且在范围内、旧条 = 快照那一位、
+## 新条在快照的候选里且不同于旧条、值按规则重算一致、来源是加工
+static func pending_consistent(meta: MetaState, inst: ItemInstance, db: ItemDatabase = null, r: Dictionary = ItemAffixes.rules()) -> bool:
+	var pend := meta.process_pending
+	if String(pend.get("kind", "")) != KIND or not _is_int(pend.get("op")) or int(pend["op"]) != meta.process_ops:
+		return false
+	var before: Variant = pend.get("before", null)
+	var old: Variant = pend.get("old", null)
+	var neu: Variant = pend.get("new", null)
+	if not (before is Dictionary and old is Dictionary and neu is Dictionary) or not _is_int(pend.get("slot")):
+		return false
+	var rolls: Variant = (before as Dictionary).get("rolls", null)
+	var slot := int(pend["slot"])
+	if not (rolls is Array) or slot < 0 or slot >= (rolls as Array).size():
+		return false
+	if not _is_int((before as Dictionary).get(LOCK_KEY)) or int((before as Dictionary)[LOCK_KEY]) != slot:
+		return false
+	if canon(old) != canon((rolls as Array)[slot]):
+		return false
+	var new_id := String((neu as Dictionary).get("id", ""))
+	if new_id == "" or new_id == String((old as Dictionary).get("id", "")) or String((neu as Dictionary).get("src", "")) != ROLL_SRC:
+		return false
+	if not candidates(inst.def, before, slot, db, r).has(StringName(new_id)):
+		return false
+	var stat := ItemAffixes.stat_for(inst.def, String((before as Dictionary).get("src", "")), r)
+	return _is_int((neu as Dictionary).get("value")) and int((neu as Dictionary)["value"]) == ItemAffixes.value_of(StringName(new_id), inst.def, r, stat)
+
+
+## 整数（读档回来的整数是浮点）
+static func _is_int(v: Variant) -> bool:
+	return v is int or (v is float and float(v) == floorf(float(v)))
 
 
 ## 选择：[param take_new] = 换用新词条，否则保留原词条。核验操作号、物品、快照；对不上什么也不动。
 ## 目标已经不在（异常记录）只许「保留原词条」把记录收掉：不重抽、不删件、不退费不重收
-static func choose(meta: MetaState, op: int, take_new: bool) -> String:
+static func choose(meta: MetaState, op: int, take_new: bool, db: ItemDatabase = null) -> String:
 	if meta == null or meta.process_pending.is_empty():
 		return UiText.t("refresh.no_pending")
 	var pend := meta.process_pending
 	if int(pend.get("op", -1)) != op:
 		return UiText.t("refresh.stale_op")
-	var why := pending_why(meta)
-	if why != "" and (take_new or why != UiText.t("refresh.pending_lost")):
+	var why := pending_why(meta, db)
+	# 目标不见了 / 快照变了 / 记录自身对不上：只许「保留原词条」收尾（清待选、摘保护、不退费、不重抽、不再扣）
+	var keep_only := why == UiText.t("refresh.pending_lost") or why == UiText.t("refresh.pending_bad")
+	if why != "" and (take_new or not keep_only):
 		return why
 	var inst := pending_target(meta)
 	if inst != null:
