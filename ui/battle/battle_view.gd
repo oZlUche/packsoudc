@@ -1136,6 +1136,7 @@ func _build_footer() -> void:
 			_facts.fact_pressed.connect(_on_fact)
 			half.add_child(_facts)
 			var place := func() -> void:
+				_facts.wrap_width = maxf(160.0, half.size.x - FACTS_GAP - 2.0 * UiTheme.TOOLTIP_MARGIN)     # P07-1D：大地守护那一行别钻到「继续」底下
 				var sz := _facts.get_combined_minimum_size()
 				_facts.size = sz
 				_facts.position = Vector2(maxf(0.0, half.size.x - sz.x - FACTS_GAP), floorf((half.size.y - sz.y) * 0.5))
