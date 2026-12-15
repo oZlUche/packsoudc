@@ -58,7 +58,7 @@ const RESTORED := "restored"
 const OTHER_RUN := "other_run"              # a window from another run
 const OTHER_MAP := "other_map"              # the request or the parcel belongs to another map
 const NO_PARCEL := "no_parcel"              # no record for this map and nothing opened this run
-const PARCEL_REPLACED := "parcel_replaced"  # the window points at an older parcel of this map
+const PARCEL_REPLACED := "parcel_replaced"  # the window points at a parcel this map no longer holds
 const NO_LOCATION := "no_location"          # this run placed no spot (4A gave no node)
 const LOCATION_MISMATCH := "location_mismatch"  # the placement belongs to another run, map or parcel
 const WRONG_NODE := "wrong_node"            # the window, the placement and the player disagree on the node
@@ -66,7 +66,7 @@ const NOT_OPERABLE := "not_operable"        # the point cannot take an action ri
 const CONTAINER_MISSING := "container_missing"  # receipt committed, container gone
 const RECEIPT_MISMATCH := "receipt_mismatch"    # receipt names another node
 const RECEIPT_TWICE := "receipt_twice"          # two receipts for one parcel
-const RECEIPT_OTHER := "receipt_other"          # this run opened another parcel on this map
+const RECEIPT_OTHER := "receipt_other"          # this run opened another parcel here, yet the save holds this one
 const BAD_ITEMS := "bad_items"                  # record with no item, a blank or a repeated key
 #endregion
 
@@ -125,11 +125,21 @@ static func decide(expedition: Variant, request: Variant, parcel: Variant, place
 			return _out(REJECT, NOT_OPERABLE)
 		return _out(RESTORE, RESTORED, {}, r[CONTAINER])
 	if not others.is_empty():
-		return _out(HOLD, RECEIPT_OTHER)
+		# This run already opened another parcel on this map. A record for the requested parcel
+		# beside that receipt cannot happen in one run (a new parcel only forms when a run fails):
+		# hold. Otherwise the window is just stale: refuse it.
+		if _is_empty(parcel):
+			return _out(REJECT, PARCEL_REPLACED)
+		if not _parcel_ok(parcel):
+			return _out(INVALID, INVALID)
+		var cur := _clean(parcel)
+		if String(cur[MAP]) == String(ex[MAP]) and _same(cur[EVENT], rq[EVENT]):
+			return _out(HOLD, RECEIPT_OTHER)
+		return _out(REJECT, PARCEL_REPLACED)
 	if kind == VIEW:
 		return _out(KEEP, VIEW)     # looking at the offer spends nothing
 	# first opening
-	if parcel == null or (parcel is Dictionary and (parcel as Dictionary).is_empty()):
+	if _is_empty(parcel):
 		return _out(REJECT, NO_PARCEL)
 	if not _parcel_ok(parcel):
 		return _out(INVALID, INVALID)
@@ -141,7 +151,7 @@ static func decide(expedition: Variant, request: Variant, parcel: Variant, place
 	var keys := _keys(pc[ITEMS])
 	if keys.is_empty():
 		return _out(HOLD, BAD_ITEMS)
-	if placed == null or (placed is Dictionary and (placed as Dictionary).is_empty()):
+	if _is_empty(placed):
 		return _out(REJECT, NO_LOCATION)
 	if not _placed_ok(placed):
 		return _out(INVALID, INVALID)
@@ -221,6 +231,10 @@ static func _same(a: Variant, b: Variant) -> bool:
 	if (typeof(x) == TYPE_INT) != (typeof(y) == TYPE_INT):
 		return false
 	return int(x) == int(y) if typeof(x) == TYPE_INT else String(x) == String(y)
+
+
+static func _is_empty(v: Variant) -> bool:
+	return v == null or (v is Dictionary and (v as Dictionary).is_empty())
 
 
 static func _has(ids: Array, v: Variant) -> bool:

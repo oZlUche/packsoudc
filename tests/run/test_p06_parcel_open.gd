@@ -142,7 +142,12 @@ static func run_receipts(t: TestCase) -> void:
 	var other_event := after.duplicate(true)
 	other_event["parcel"] = _parcel("run-4")
 	t.eq([_call(_ex(), _req(O.CONFIRM, "run-5", "run-4"), other_event)["action"], _call(_ex(), _req(O.CONFIRM, "run-5", "run-4"), other_event)["reason"]],
-		[O.HOLD, O.RECEIPT_OTHER], "本趟在这张图已开过另一个包，又来一个包：身份矛盾，暂缓")
+		[O.HOLD, O.RECEIPT_OTHER], "本趟在这张图已开过另一个包，存档里又有一个包：身份矛盾，暂缓")
+	for kind in [O.CONFIRM, O.VIEW]:
+		var stale := _call(_ex(), _req(kind, "run-5", "run-2"), after)
+		t.eq([stale["action"], stale["reason"], stale["plan"]], [O.REJECT, O.PARCEL_REPLACED, {}], "本趟已开过 run-3，旧窗口（%s）指向 run-2：只是过期，拒绝" % kind)
+	var stale_other := _call(_ex(), _req(O.CONFIRM, "run-5", "run-2"), other_event)
+	t.eq(stale_other["reason"], O.PARCEL_REPLACED, "存档里另有 run-4，窗口却指向 run-2：拒绝这个过期窗口")
 	var away := _call(_ex(), _req(), after, _here(4))
 	t.eq([away["action"], away["reason"]], [O.REJECT, O.WRONG_NODE], "开过的容器在 9 号点，人在 4 号点：拒绝")
 	var busy := _call(_ex(), _req(), after, _here(SPOT, false))
