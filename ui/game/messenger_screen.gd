@@ -36,7 +36,7 @@ func open(_payload: Dictionary) -> void:
 	_safe_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	left.add_child(_safe_view)
 	BoardFrame.wrap(_safe_view)
-	_info = _wrapped("", 13, UiPalette.FG, 300)
+	_info = _wrapped("", 13, UiPalette.FG, 340)
 	_info.name = "Info"
 	left.add_child(_info)
 
@@ -176,9 +176,9 @@ func _refresh() -> void:
 	if not _plan.is_empty() and why == "":
 		var cells: Array = _plan["cells"]
 		lines.append(UiText.t("entrust_remote.item") % [Names.of(flow.items.get_def(StringName(String(_plan["def"])))), cells.size()])
-		var typed: Array[Vector2i] = []
+		var typed: Array[Vector2i] = []     # 视图的落点框按锚点的相对格画
 		for c in cells:
-			typed.append(c as Vector2i)
+			typed.append((c as Vector2i) - (_plan["origin"] as Vector2i))
 		_safe_view.set_preview(typed, _plan["origin"], true)
 	else:
 		_safe_view.clear_preview()

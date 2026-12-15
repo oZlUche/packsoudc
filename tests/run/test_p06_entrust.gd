@@ -117,7 +117,7 @@ static func run_shared_grid(t: TestCase) -> void:
 	var c = NodeScreens._content()
 	var two := _def_sized(c, Vector2i(2, 2), 4)
 	var one := _def_sized(c, Vector2i(1, 1), 1)
-	t.check(two != null and one != null, "内容里有 2×2 和 1×1 的东西（%s、%s）" % [two.id if two else "?", one.id if one else "?"])
+	t.check(two != null and one != null, "内容里有 2×2 和 1×1 的东西（%s、%s）" % [str(two.id) if two else "?", str(one.id) if one else "?"])
 	var s := _start(c)
 	if s["f"] == null or two == null or one == null:
 		Support.cleanup(PREFIX)
@@ -254,7 +254,7 @@ static func _trip(t: TestCase, c: TestSupport.Content, remote_first: bool) -> vo
 	var a := _board_item(run)
 	var b := _board_item(run, [a.uid] if a != null else [])
 	var cc := _board_item(run, [a.uid, b.uid] if a != null and b != null else [])
-	t.check(a != null and b != null and cc != null, "%s：棋盘上有甲乙丙三件（%s / %s / %s）" % [tag, a.def.id if a else "?", b.def.id if b else "?", cc.def.id if cc else "?"])
+	t.check(a != null and b != null and cc != null, "%s：棋盘上有甲乙丙三件（%s / %s / %s）" % [tag, str(a.def.id) if a else "?", str(b.def.id) if b else "?", str(cc.def.id) if cc else "?"])
 	if a == null or b == null or cc == null:
 		Support.cleanup(PREFIX)
 		return
