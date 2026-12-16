@@ -43,15 +43,15 @@ static func run_armor_cases(t: TestCase) -> void:
 	t.eq(HuntDismantle.clue_text({"mark": "tempo", "value": 9, "empty": false, "others": []}), "拆解第一档：攻击速度 −9%。这名对手没有第二种可拆的本领", "攻击节奏照旧")
 	# 分标那一句：主目标、副目标哪一边护甲已空都这样写
 	t.eq(HuntDismantle.split_text({"kind": "replace", "target": "regen", "value": 2, "empty": false, "main": "armor", "main_value": 0, "main_empty": true}),
-		"分标第二档：每秒恢复 −2（副目标第一档）。主目标停在第一档：护甲已空，本档未削减", "分标：主目标护甲已空")
+		"第二档改拆恢复，每秒恢复 −2。主目标护甲已空，第一档未削减。", "分标：主目标护甲已空")
 	t.eq(HuntDismantle.split_text({"kind": "replace", "target": "armor", "value": 0, "empty": true, "main": "regen", "main_value": 2, "main_empty": false}),
-		"分标第二档：护甲已空，本档未削减（副目标第一档）。主目标停在第一档：每秒恢复 −2", "分标：副目标护甲已空")
+		"第二档改拆护甲，护甲已空，本档未削减。主目标第一档：每秒恢复 −2。", "分标：副目标护甲已空")
 	t.eq(HuntDismantle.split_text({"kind": "replace", "target": "regen", "value": 2, "main": "armor", "main_value": 7}),
-		"分标第二档：每秒恢复 −2（副目标第一档）。主目标停在第一档：护甲 −7", "分标旧载荷：主目标拆到了照写")
+		"第二档改拆恢复，每秒恢复 −2。主目标第一档：护甲 −7。", "分标旧载荷：主目标拆到了照写")
 	t.eq(HuntDismantle.split_text({"kind": "replace", "target": "regen", "value": 2, "main": "armor", "main_value": 0}),
-		"分标第二档：每秒恢复 −2（副目标第一档）。主目标停在第一档：本档未削减护甲", "分标旧载荷：主目标没拆到也不断言已空")
+		"第二档改拆恢复，每秒恢复 −2。主目标第一档未削减。", "分标旧载荷：主目标没拆到也不断言已空")
 	t.eq(HuntDismantle.split_text({"kind": "replace", "target": "regen", "value": 2, "main": "armor", "main_value": 0, "main_empty": false, "main_exact": 0.4}),
-		"分标第二档：每秒恢复 −2（副目标第一档）。主目标停在第一档：护甲 −0.4", "分标：主目标残甲按精度写")
+		"第二档改拆恢复，每秒恢复 −2。主目标第一档：护甲 −0.4。", "分标：主目标残甲按精度写")
 	UiText.lang = was
 
 

@@ -150,7 +150,9 @@ static func receive(run: RunState, result: BattleResult, battle_key: String) -> 
 				"others": (e.payload.get("others", []) as Array).map(func(x) -> String: return String(x)), "battle": battle_key}
 		elif key == HuntDismantle.SPLIT_KEY:
 			run.hunt_run["splits"] = int(run.hunt_run.get("splits", 0)) + 1
-			if String(e.payload.get("kind", "")) == P07HuntSplit.D_REPLACE and int(e.payload.get("value", 0)) > 0 and not bool(run.hunt_run.get("discovered", false)):
+			# QA-Hunt-Split：副目标实扣为正才算（不足 1 点的残甲按定点精度 `exact` 也算），空甲零变化不算
+			var real := int(e.payload.get("value", 0)) > 0 or float(e.payload.get("exact", 0.0)) > 0.0
+			if String(e.payload.get("kind", "")) == P07HuntSplit.D_REPLACE and real and not bool(run.hunt_run.get("discovered", false)):
 				run.hunt_run["discovered"] = true     # 改落副目标、真的拆掉了东西：发现（只记第一次）
 				run.hunt_run["found"] = battle_key
 	seen.append(battle_key)

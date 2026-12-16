@@ -295,7 +295,7 @@ static func run_split_battle(t: TestCase) -> void:
 	if lines.size() == 1:
 		var p: Dictionary = lines[0]
 		t.eq([p["kind"], p["main"], p["target"], p["value"], p["main_value"]], ["replace", "armor", "regen", 2, 0], "改落恢复：每秒 −2（20 的 10% 向上取整）；主目标护甲第一档实际 −0")
-		t.eq(HuntDismantle.split_text(p), "分标第二档：每秒恢复 −2（副目标第一档）。主目标停在第一档：护甲已空，本档未削减", "战记那一句：两个单位各写各的（QA-Hunt-Split：主目标护甲已空不写 −0）")
+		t.eq(HuntDismantle.split_text(p), "第二档改拆恢复，每秒恢复 −2。主目标护甲已空，第一档未削减。", "战记那一句：两个单位各写各的（QA-Hunt-Split：按本场实际写，主目标护甲已空）")
 	t.eq(_axis(split, StatAxes.REGEN_HP), -2, "恢复轴：只落 −2（副目标第一档）")
 	t.eq(_axis(plain, StatAxes.REGEN_HP), 0, "对照：原拆解不碰恢复")
 	var judge := P07HuntSplit.judge(P07HuntSplit.params(), P07HuntSplit.plan(&"armor", &"regen", P07HuntSplit.facts_of(CombatantRuntime.from_spec(foe, 1))),
