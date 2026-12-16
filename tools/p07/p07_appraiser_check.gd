@@ -1,13 +1,18 @@
 ## P07-L2-12 the appraiser's precheck-and-appraisal practice (nothing is saved, no real run is touched):
+##     godot --path . --script res://tools/p07/p07_appraiser_check.gd                <- open the practice, click by hand, close to exit
+##     godot --headless --path . --script res://tools/p07/p07_appraiser_check.gd -- --replay [--lang=zh|en]
+##                                                                                <- auto replay, one line per step
+##     xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_appraiser_check.gd -- --replay --shot=<dir> [--lang=zh|en]
+##                                                                                <- same replay, one screenshot per step
 ##     godot --headless --path . --script res://tools/p07/p07_appraiser_check.gd -- --table
 ##                                                                                <- A1's tables (markdown) on stdout
 ##     godot --headless --path . --script res://tools/p07/p07_appraiser_check.gd -- --a2
 ##                                                                                <- A2's tables (markdown) on stdout
 ## Samples: [P07AppraiserCheckPieces] (real item defs, affix values and the game's own affix check; the finds, the
 ## fixed slot, the processing marks and the places on the board are samples) and [P07AppraiserCheckFight] (a
-## constructed appraiser on a real-bag board with the real affix compile, a constructed foe). Exit 0 = the tables were
-## written and the item uid counter, the global random stream and every file under user:// (logs and caches left out)
-## are as before.
+## constructed appraiser on a real-bag board with the real affix compile, a constructed foe). Text size:
+## PACKSDC_TEXT_SIZE=small|medium|large. Exit 0 = the tables were written / every replay step matched, and the item uid
+## counter, the global random stream and every file under user:// (logs and caches left out) are as before.
 extends CliTool
 
 const R := preload("res://core/run/faith/p07_appraiser_check.gd")
@@ -15,6 +20,7 @@ const PC := preload("res://core/run/faith/p07_appraiser_check_pieces.gd")
 const P := preload("res://core/run/faith/p07_appraiser_check_practice.gd")
 const C := preload("res://core/run/faith/p07_appraiser_check_check.gd")
 const A := preload("res://core/run/faith/p07_appraiser_check_appraise.gd")
+const W := preload("res://ui/game/p07_appraiser_check_window.gd")
 
 const SEED := 20261217
 const CAT_TEXT := {"numeric": "数值", "space": "空间"}
@@ -43,11 +49,31 @@ static func user_files(dir := "user://") -> Dictionary:
 	return out
 
 
+const STEPS: Array[String] = ["start", "a1_select", "a1_slots", "a1_floor", "a1_preview", "a1_confirm", "a1_again",
+	"a1_mail", "a1_fight", "a1_swap", "a1_process", "a1_layout", "a1_next", "a1_save", "a1_check_ch2", "a1_load", "a1_undo",
+	"a2_half", "a2_fresh", "a2_pick", "a2_s1", "a2_s2", "a2_cancel", "a2_reveal", "a2_pending", "a2_save", "a2_refuse",
+	"a2_other_pick", "a2_other", "a2_take", "a2_used", "a2_load", "a2_route", "eight", "restart", "close_window"]
+
+var _shot := ""
+var _lang := "zh"
+var _tier := "medium"
+var _replay := false
+var _w: P07AppraiserCheckWindow = null
+var _opened := false
+var _host: Control = null
+var _uid0 := 0
+var _frames := 0
+var _i := 0
+var _bad := 0
+var _rand0 := 0
+var _files0 := {}
+var _mem := {}
+
+
 func run() -> void:
 	var opts: Dictionary = split_args(OS.get_cmdline_user_args())["opts"]
 	if not opts.has("table") and not opts.has("a2"):
-		print("用法：--table 或 --a2")
-		finish(2)
+		_window(opts)
 		return
 	var files := user_files()
 	var uid0 := ItemInstance._next_uid
@@ -405,4 +431,228 @@ static func three_table_a2() -> String:
 	rows.append("八个 ID：应测 %s · 实测 %s · 差集 %s" % [",".join(all["expected"]), ",".join(all["tested"]),
 		"空" if (all["diff"] as Array).is_empty() else ",".join(all["diff"])])
 	return "\n".join(rows)
+#endregion
+
+
+#region the window: by hand, replay and shots
+func _window(opts: Dictionary) -> void:
+	_shot = String(opts.get("shot", ""))
+	_replay = opts.has("replay") or _shot != ""
+	_lang = String(opts.get("lang", "zh"))
+	UiText.lang = _lang
+	var tier := OS.get_environment("PACKSDC_TEXT_SIZE")
+	if tier != "":
+		_tier = tier
+		UiTheme.pinned_text_size = StringName(tier)
+		UiTheme.set_text_size(StringName(tier))
+	UiTheme.install()
+	root.size = Vector2i(1600, 900)
+	_host = Control.new()
+	_host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(_host)
+	if _shot != "":
+		DirAccess.make_dir_recursive_absolute(_shot)
+
+
+func _open() -> void:
+	_uid0 = ItemInstance._next_uid
+	_files0 = user_files()
+	if _replay:
+		_mute(true)
+	seed(SEED)
+	_rand0 = randi()
+	seed(SEED)
+	_w = P07AppraiserCheckWindow.open(_host)
+	if not _replay:
+		_w.tree_exited.connect(func(): finish(0))
+
+
+## Click sounds off / back on (they draw from the global random stream)
+func _mute(on: bool) -> void:
+	var audio := root.get_node_or_null("Audio")
+	if audio != null and "enabled" in audio:
+		audio.set("enabled", not on)
+
+
+func tick(_delta: float) -> bool:
+	if _host == null:
+		return false
+	if not _opened:
+		_opened = true
+		_open()
+		return false
+	if not _replay:
+		return false
+	_frames += 1
+	var gap := 10 if _shot != "" else 2
+	if _frames % gap == 1:
+		if _i >= STEPS.size():
+			_end()
+			return true
+		_do(STEPS[_i])
+		if _shot == "" or STEPS[_i] == "close_window":
+			_i += 1
+	elif _shot != "" and _frames % gap == 8 and _i < STEPS.size():
+		var path := "%s/p07_l212_%s_%s_%02d_%s.png" % [_shot, _lang, _tier, _i + 1, STEPS[_i]]
+		root.get_texture().get_image().save_png(path)
+		print("SHOT ", path)
+		_i += 1
+	return false
+
+
+func _end() -> void:
+	_expect("item uid counter untouched", ItemInstance._next_uid == _uid0)
+	_expect("global random stream untouched", randi() == _rand0)
+	_expect("files under user:// untouched (%d before, nothing written or added)" % _files0.size(), user_files() == _files0)
+	_mute(false)
+	print("REPLAY %s · %d steps · %d mismatches" % ["OK" if _bad == 0 else "FAIL", STEPS.size(), _bad])
+	finish(0 if _bad == 0 else 1)
+
+
+func _expect(what: String, ok: bool) -> void:
+	if not ok:
+		_bad += 1
+	print("   %s %s" % ["ok " if ok else "BAD", what])
+
+
+func _sel(uid: int) -> void:
+	if int(_w.st["sel"]) != uid:
+		_w.select(uid)
+
+
+func _do(step: String) -> void:
+	var w := _w
+	var p := w.practice
+	print("%02d %s" % [_i + 1, step])
+	match step:
+		"start":
+			_expect("marked practice only", w._badge.text == W.tx("badge") and w.title == W.tx("title"))
+			_expect("the look half, five look cards, three prechecks, the real 10%", w.half == W.LOOK and p.held().size() == 5 and p.left() == 3 and int(p.chance(0)) == 10)
+		"a1_select":
+			w.select(2)
+			_expect("broadsword 2 selected: its two slots", w.slot_keys.size() == 2)
+		"a1_slots":
+			w.toggle_slot(0)
+			w.toggle_slot(1)
+			_expect("two slots pressed (two samples)", w.st["slots"] == [0, 1])
+		"a1_floor":
+			w.toggle_s4(0, "space")
+			_expect("floor price on slot 0, space", w.st["s4"] == {"slot": 0, "cat": "space"})
+		"a1_preview":
+			w.ask_check()
+			_expect("previewed: two slots, the range 2 to 2, costs 1, nothing spent", bool(w.st["pend"]) and w.preview_lines().size() >= 4 and w.practice.left() == 3 and w.report_text().contains(W.tx("pv_cost") % [3, 2]))
+		"a1_confirm":
+			w.confirm()
+			_expect("one precheck spent, two slots seen", w.practice.left() == 2 and R.seen_slots(w.practice.record, 2) == [0, 1])
+		"a1_again":
+			w.toggle_slot(0)
+			w.ask_check()
+			var free := w.report_text().contains(W.tx("pv_again"))
+			w.confirm()
+			_expect("a look again: free, shown so", free and w.practice.left() == 2)
+		"a1_mail":
+			_sel(4)
+			w.toggle_slot(0)
+			w.ask_check()
+			w.confirm()
+			var plan := w.practice.plan()
+			_expect("the mail prechecked: 08P1 6 (two numeric in force), 08P3 +4%, 08P4 8%", w.practice.left() == 1 and int(plan["shield"]) == 6 and int(plan["pct"]) == 4 and int(w.practice.chance(0)) == 8)
+		"a1_fight":
+			w.fight_now()
+			_expect("a fight: 6 opening shield taken, +4%", int(w.last_fight["plan"]["shield"]) == 6 and int(w.last_fight["shield"]) == StatMath.from_float(6.0))
+		"a1_swap":
+			_sel(1)
+			w.do_sel("unequip")
+			_sel(8)
+			w.do_sel("equip")
+			_expect("broadsword 1 off, the same-named 8 on: neither prechecked, 6 and +4% stay", not bool(w.practice.piece(1)["on"]) and bool(w.practice.piece(8)["on"]) and int(w.practice.plan()["shield"]) == 6)
+		"a1_process":
+			_sel(4)
+			w.do_sel("process")
+			_expect("the mail processed (sample): 08P3 +2%, 08P1 still 6", int(w.practice.plan()["pct"]) == 2 and int(w.practice.plan()["shield"]) == 6)
+		"a1_layout":
+			w.set_layout("inner")
+			_expect("layout: broadsword 2 moved in", w.practice.layout() == "inner")
+		"a1_next":
+			w.next_now()
+			_expect("chapter 2: three prechecks, 10% again", w.practice.chapter() == 2 and w.practice.left() == 3 and int(w.practice.chance(0)) == 10)
+		"a1_save":
+			w.save_now()
+			_mem["left"] = w.practice.left()
+			_expect("saved", not w.saved.is_empty())
+		"a1_check_ch2":
+			_sel(1)
+			w.toggle_slot(0)
+			w.ask_check()
+			w.confirm()
+			_expect("a precheck in chapter 2", w.practice.left() == 2)
+		"a1_load":
+			w.load_saved()
+			_expect("read back as saved", w.message == W.tx("m_loaded") and w.practice.left() == int(_mem["left"]) and w.practice.chapter() == 2)
+		"a1_undo":
+			w.undo()
+			_expect("undo: back in chapter 1", w.practice.chapter() == 1 and w.practice.left() == 1)
+		"a2_half":
+			w.pick_half(W.APPRAISE)
+			_expect("the appraisal half: not used", w.half == W.APPRAISE and w.practice.appraise_state() == A.ST_IDLE)
+		"a2_fresh":
+			w.fresh(["08S1", "08S2", "08S3"])
+			_expect("the appraise cards held, three broadswords can take it", w.a_piece_keys.size() == 3)
+		"a2_pick":
+			w.pick_a(1)
+			w.pick_a_slot(0)
+			_expect("broadsword 1's flat slot: three options, 61.5% / 19.2% / 19.2%", w.odds_lines().size() == 4 and w.report_text().contains(W.pc(40.0 / 65.0)))
+		"a2_s1":
+			w.toggle_s1("space")
+			_expect("08S1 space: edge 27.8%", w.report_text().contains(W.pc(25.0 / 90.0)))
+		"a2_s2":
+			w.toggle_s2()
+			_expect("08S2: two side by side", w.report_text().contains(W.tx("odd_shows") % 2))
+		"a2_cancel":
+			w.cancel()
+			_expect("cancelled before the reveal: nothing spent", w.practice.appraise_state() == A.ST_IDLE and int(w.st["a_slot"]) == -1)
+		"a2_reveal":
+			w.pick_a_slot(0)
+			w.toggle_s1("space")
+			w.toggle_s2()
+			w.reveal()
+			_mem["shown"] = A.shown(w.practice.record)
+			_expect("revealed: two results, the trip's one spent", w.practice.appraise_state() == A.ST_SHOWN and (_mem["shown"] as Array).size() == 2 and w.result_keys.size() == 3)
+		"a2_pending":
+			w.next_now()
+			_expect("the next chapter waits for the results", w.message == W.why_text(A.X_PENDING) and w.practice.chapter() == 1)
+		"a2_save":
+			w.save_now()
+			_expect("saved with the results waiting", not w.saved.is_empty())
+		"a2_refuse":
+			w.take_result(-1)
+			_expect("refused: another piece may be looked at", w.practice.appraise_state() == A.ST_REFUSED and w.other_keys.has("p2") and w.other_keys.has("p8"))
+		"a2_other_pick":
+			w.pick_other(8)
+			w.pick_other_slot(0)
+			_expect("broadsword 8's pct slot", int(w.st["o_sel"]) == 8 and int(w.st["o_slot"]) == 0)
+		"a2_other":
+			w.look_other()
+			_expect("one result on broadsword 8, the first two given up", A.shown(w.practice.record).size() == 1 and (w.practice.record["appraise"]["gave_up"] as Array).size() == 2)
+		"a2_take":
+			w.take_result(0)
+			var c := w.practice.piece(8)
+			_expect("taken on broadsword 8: same uid, one more processing, a line of history; 1 and 2 untouched", w.practice.appraise_state() == A.ST_DONE and int(c["proc"]) == 1 and (c["hist"] as Array).size() == 1 and int(w.practice.piece(1)["proc"]) == 0 and int(w.practice.piece(2)["proc"]) == 0)
+		"a2_used":
+			w.next_now()
+			_expect("the next chapter gives nothing back", w.practice.chapter() == 2 and String(w.practice.appraise_look(2, 0)["why"]) == A.X_USED)
+		"a2_load":
+			w.load_saved()
+			_expect("read back: the same two results waiting", w.practice.appraise_state() == A.ST_SHOWN and A.shown(w.practice.record) == _mem["shown"])
+		"a2_route":
+			w.pick_route("a2_take")
+			_expect("sample route: side by side, the second taken", w.practice.appraise_state() == A.ST_DONE and int(w.practice.piece(1)["proc"]) == 1)
+		"eight":
+			_expect("the eight ids: tested 8, diff empty", w.report_text().contains(W.tx("eight_diff") % [8, W.tx("none")]))
+		"restart":
+			w.restart()
+			_expect("start over: the look half, nothing done", w.half == W.LOOK and (w.st["acts"] as Array).is_empty())
+		"close_window":
+			w.close_window()
+			_expect("closed", w.is_closed())
 #endregion
