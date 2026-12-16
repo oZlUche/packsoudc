@@ -108,3 +108,49 @@
 
 同一张图里，左侧伤害统计列了两行「制式短剑」，战记的「安德烈乌斯使用制式短剑造成了 9 物理伤害」也分不清是哪一把。这两处不属于借明战记，本次没改。要不要同样带格，请 Codex 定。
 
+## 补：伤害统计与普通命中句（Codex 裁定 damage-labels）
+
+裁定见 [acceptance#damage-labels](https://github.com/oZlUche/packsoudc/blob/main/docs/collaboration/推进/acceptance.md#damage-labels)「#1555 同名显示」（main `d33eeed9a`），答上一段「留给 Codex」那一条。原文：同一场的本方伤害统计逐件行、普通命中句与借明句用相同的开战位置；仅在有可靠来源且同名多件时加行列；汇总行不拆；旧记录缺信息不猜。
+
+代码 `0d47fc2f9`：
+
+- `core/battle/battle_narrator.gd`：`_item` 多一个开关 `at`。普通命中句（「X 使用 Y 造成了 N 伤害」）和借明各句打开它：这一方的同名表里有这件，名字后带开战时的格。法杖晶石那种「法杖·晶石」写成「法杖（r 行 c 列）·晶石」。治疗、获得状态、缺耐力这几句不在裁定里，没动。
+- `ui/battle/battle_view.gd`：
+  - 同名表只记本方（第 0 方），对方那张棋盘不记。
+  - 新 `where_of(side, uid, label)`：同名多件的给名字带格，否则原样返回。
+- `ui/battle/damage_meter_window.gd`：
+  - 「道具」下的逐件行，同名多件的那行名字后面跟一块位置。
+  - 汇总行（「道具」等节标题和总数）照旧。
+  - 没放棋盘（旧记录）照原名。
+- **统计窗宽度**：统计窗宽 280，名字原来超长就截成「…」。第一版把位置并进名字后，英文大字号截成「Issue Shortswo…」，两行又一样了。见 [p07_sun_en_large_6_meter_clipped_draft.jpg](evidence/2026-12-16-qa-sun-run-name/p07_sun_en_large_6_meter_clipped_draft.jpg)。现在带位置的那行名字和位置都不截断，窗口按需加宽。别的行照旧截断。
+
+测试 `tests/ui/test_qa_sun_run_name.gd` 现为 56 项：
+
+- `run_log_twins` 中英各加：同名两把的普通命中句带开战时的格；只有一件的照原名；不给表（旧战记）照原名。
+  - 这个存档的背包里除两把短剑外没有第三件武器，「只有一件」用一件不在棋盘上的代替（`LONE_UID`）。
+- `frame_view_twins` 加：
+  - 对方那张棋盘不记。
+  - 伤害统计逐件行，放棋盘与不放棋盘各一遍：同名两把带格，只有一件照原名，汇总行照旧一行，带位置那行不截断。
+
+变异：
+
+- 普通命中句不带格：54 项里 2 项失败，见 [mutation_hit_plain.txt](evidence/2026-12-16-qa-sun-run-name/mutation_hit_plain.txt)。
+- 统计窗不带格：1 项失败，见 [mutation_meter_plain.txt](evidence/2026-12-16-qa-sun-run-name/mutation_meter_plain.txt)。
+
+相关套件见 [suites_labels.txt](evidence/2026-12-16-qa-sun-run-name/suites_labels.txt)：
+
+- 全部通过：`qa_sun_run_name` 56、`sun_run` 191、`narrator` 55、`damage_meter` 55、`replay_book_472` 47、`jimie_trial_281` 40、`p04_facts` 77、`prebattle` 109。
+- `check_scripts` EXIT 0。
+- warnings 本次 0 条，另有 3 条是 bake.gd 旧有的。
+  - 仓库的 `tools/warnings.sh` 这次两回都报「收集器没跑起来」：收集器 3 秒内没开始监听，客户端连不上。
+  - 改用等 12 秒的本地副本跑出结果，仓库脚本没改。
+
+截图：一线工具种子 38 第 6 帧中英大字号，见 `p07_sun_*_large_6_cash_log.jpg`（已更新）。
+
+- 英文统计窗两行写 "Issue Shortsword (row 3, col 2)" 和 "Issue Shortsword (row 1, col 1)"。
+- 战记写 "Andreus's Issue Shortsword (row 1, col 1) dealt 9 Physical damage"。
+
+### 留给 Codex
+
+统计窗按需加宽后，同名那几行会把窗口撑到约 410 像素（英文大字号），比原来多盖住一点左边的背包。要不要改成固定宽度、只截名字前段，请定。
+
