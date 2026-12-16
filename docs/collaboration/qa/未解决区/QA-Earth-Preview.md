@@ -145,3 +145,8 @@
 ### 12 月 16 日 · L1-15 A2 退出样本
 
 [#1648](https://github.com/oZlUche/packsoudc/pull/1648) `36ba07fd2`，[主线定向](../../../reports/testing/2026-12-16-p07-loot-receipt-and-theft-pool.md)。图形定向 78 项，59584 个 ObjectDB 实例、6269 个资源残留。大字号中英取帧分别为 12265、12321 个实例，各 6308 个资源。三次均退出 0。定向与取帧场景不同，不能以差值推断局内增长。
+
+<a id="escape-exit"></a>
+### 12 月 16 日 · L1-16 A1 退出样本
+
+[#1655](https://github.com/oZlUche/packsoudc/pull/1655) `13ddbb775`，[定向报告](../../../reports/testing/2026-12-16-p07-escape-and-known-empty.md)。定向、中英大号取帧均退出 0，对象数依次 44309、12259、12274，资源数 6305、6316、6316。各报三次 RenderingServer 空值。沿本单核退出，不据此推断局内增长。

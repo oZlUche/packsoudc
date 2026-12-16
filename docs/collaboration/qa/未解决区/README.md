@@ -28,7 +28,7 @@
 
 | 顺序 | 编号 | 影响 | 状态 |
 |---|---|---|---|
-| 1 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 最终整合与候选回归 | 第一优先，[#1601](https://github.com/oZlUche/packsoudc/pull/1601) [开关增量已核](QA-Process-Coverage.md#p05-null-integrated)，[B9 已裁定，fix-01 拒绝旧确认、保留新单](QA-Process-Coverage.md#b9-decision)，[独立回归已交](../../../reports/testing/2026-12-16-qa-p05-final.md)，暂缓放行 |
+| 1 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 最终整合与候选回归 | 第一优先，[#1601](https://github.com/oZlUche/packsoudc/pull/1601) [开关增量已核](QA-Process-Coverage.md#p05-null-integrated)，[B9 已裁定，fix-01 拒绝旧确认、保留新单](QA-Process-Coverage.md#b9-decision)，[旧版独立回归](../../../reports/testing/2026-12-16-qa-p05-final.md)，[50e48a7f6 待独立 B12](QA-Process-Coverage.md#b12-50e48)，暂缓放行 |
 | 2 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | 跨章、4B 拆堆与取消对照、合流全量 | [#1600](https://github.com/oZlUche/packsoudc/pull/1600) 4B 部分取件、切槽、取消通过，跨章与合流另核 |
 | 3 | [QA-Earth-Discovery](QA-Earth-Discovery.md) | 1B 失效战报与过期偏好、1D 跨场重投、1E 自然路线与未答确认、1F 跨档与偏好写入 | [#1606](https://github.com/oZlUche/packsoudc/pull/1606) 待复测 |
 | 4 | [QA-Loss-Ledger](QA-Loss-Ledger.md) | 结算暂缓提示与合流后未取原件、仓架溢出和滚动交互 | #1454 补核写入失败后继续操作 |
@@ -36,8 +36,8 @@
 | 6 | [QA-Bag-Access](QA-Bag-Access.md) | 2A 新包进入正数保底位及取得路线覆盖 | 正数位抽样通过，待补验 |
 | 7 | [QA-Earth-Hint-Shot](QA-Earth-Hint-Shot.md) | 双盾截图回放收尾越界 | [#1460](https://github.com/oZlUche/packsoudc/pull/1460) 待复测末帧与错误处理 |
 | 8 | [QA-Departure-Funds](QA-Departure-Funds.md) | 英文大号出发按钮遮挡携款选项 | [#1472](https://github.com/oZlUche/packsoudc/pull/1472) 待复测来源、布局与点击 |
-| 9 | [QA-Earth-Preview](QA-Earth-Preview.md) | 1H、1I、1K、1L、1M、1O、1P、1Q、1R、1S、1U、L1-01、L1-02、L1-06 五行目录与 A2 退出与选中态、L1-07、08、09（含佯退）、10、11（含 A2）、12 退出样本、[L1-13 组签与退出](QA-Earth-Preview.md#groups-a1)、[十项最近行与键盘](QA-Earth-Preview.md#groups-more)、[L1-14 退出](QA-Earth-Preview.md#wealth-a1)与[钉住样本](QA-Earth-Preview.md#pin-a2)、[L1-15 退出](QA-Earth-Preview.md#receipt-a1)及[A2 样本](QA-Earth-Preview.md#receipt-a2)、特殊状态、暂避接线、拖动长提示及换局、合流挑战、后续发牌、甄选读回、选中态与赠物、科技重选、有声、已有档与窗口切换 | 待检查与补验 |
-| 10 | [QA-Earth-Facts](QA-Earth-Facts.md) | 1E、1F、1P、1S、L1-02 明细与继续、跨局提示与选牌遮挡待核、[L1-15 战果页提示](QA-Earth-Facts.md#receipt-spawn)、战后反馈遮挡，1E 合流时补核右侧首次发现 | #1499 已交，待复测 |
+| 9 | [QA-Earth-Preview](QA-Earth-Preview.md) | 1H、1I、1K、1L、1M、1O、1P、1Q、1R、1S、1U、L1-01、L1-02、L1-06 五行目录与 A2 退出与选中态、L1-07、08、09（含佯退）、10、11（含 A2）、12 退出样本、[L1-13 组签与退出](QA-Earth-Preview.md#groups-a1)、[十项最近行与键盘](QA-Earth-Preview.md#groups-more)、[L1-14 退出](QA-Earth-Preview.md#wealth-a1)与[钉住样本](QA-Earth-Preview.md#pin-a2)、[L1-15 退出](QA-Earth-Preview.md#receipt-a1)及[A2 样本](QA-Earth-Preview.md#receipt-a2)、[L1-16 退出](QA-Earth-Preview.md#escape-exit)、特殊状态、暂避接线、拖动长提示及换局、合流挑战、后续发牌、甄选读回、选中态与赠物、科技重选、有声、已有档与窗口切换 | 待检查与补验 |
+| 10 | [QA-Earth-Facts](QA-Earth-Facts.md) | 1E、1F、1P、1S、L1-02 明细与继续、跨局提示与选牌遮挡待核、[L1-15 战果页提示](QA-Earth-Facts.md#receipt-spawn)、[L1-16 选牌](QA-Earth-Facts.md#escape-pick)、战后反馈遮挡，1E 合流时补核右侧首次发现 | #1499 已交，待复测 |
 | 11 | [QA-Earth-Convert](QA-Earth-Convert.md) | 1J 甄选、短池、商店锁定与发掘后续，1N 旧确认、件数和限次提示，1S 改信文案与补选 | 1N [#1553](https://github.com/oZlUche/packsoudc/pull/1553) 待复测，其余待补验 |
 | 12 | [QA-Faithless-Choice](QA-Faithless-Choice.md) | 1T 足额扣次、选牌与付款可达性、佯退和 L2-14 牌名字形、L2-03 [#1562](https://github.com/oZlUche/packsoudc/pull/1562) 自伤命中归属待修订（含 L1-09 复用范围），同刻反击与伤害样本待核 | [#1530](https://github.com/oZlUche/packsoudc/pull/1530) 待复测，选牌待核，L1-04 [#1545](https://github.com/oZlUche/packsoudc/pull/1545) 已交第二轮，待核实际扣款、旧确认及退出日志 |
 | 13 | [QA-Faithless-Scout](QA-Faithless-Scout.md) | 1V 探头首次掉血、L2-03 同趟估时断言与两处选中态，含 L1-06 接入、L1-07 全挡账目、空格提示及牌面图标、L1-08 暗记显示、抢先边界与测试警告，含抢先、借明和狩猎选中样式、L1-09 选牌图标、起点提示及佯退同名选件 | [#1552](https://github.com/oZlUche/packsoudc/pull/1552) 及 [#1560](https://github.com/oZlUche/packsoudc/pull/1560) 同趟估时、[#1558](https://github.com/oZlUche/packsoudc/pull/1558) 选中态交检验线。[#1579](https://github.com/oZlUche/packsoudc/pull/1579) 藏身、[#1583](https://github.com/oZlUche/packsoudc/pull/1583) 暗记、[#1586](https://github.com/oZlUche/packsoudc/pull/1586) 借明、[#1587](https://github.com/oZlUche/packsoudc/pull/1587) 分标待复测。[#1592](https://github.com/oZlUche/packsoudc/pull/1592) 牌面、[#1594](https://github.com/oZlUche/packsoudc/pull/1594) 同名选件分支定向通过，合流和随机目标待核 |
@@ -54,8 +54,8 @@
 | 24 | [QA-Enemy-Preview-UID](QA-Enemy-Preview-UID.md) | 敌情浮窗和旧摘要估算占用正式物品编号，含 [A2 钉住](QA-Enemy-Preview-UID.md#pin-a2) | [#1640 反馈](https://github.com/oZlUche/packsoudc/pull/1640#issuecomment-7779404018) 已裁定预览独立编号，检验线核基线并分派。暂缓整窗只读签收，不打断 P05 和两线开发 |
 | 25 | [QA-Enemy-Wealth-Refresh](QA-Enemy-Wealth-Refresh.md) | L1-14 改加成后预计额显示，含[A2 展开权限](QA-Enemy-Wealth-Refresh.md#pin-a2) | 核取帧、钉住、实际刷新与情报范围 |
 | 26 | [QA-Action-Feint](QA-Action-Feint.md) | L2-13 持 01S4 的遭遇范围与新旧按钮对照 | A2 旧流程多列已消除，键盘焦点待补 |
-| 27 | [QA-Transfer-Preview](QA-Transfer-Preview.md) | 词条转移英文大号预览按钮裁字 | P3，[#1650 采用 A](QA-Transfer-Preview.md#preview-choice)，随 B9 整合后复测 |
-| 28 | [QA-Action-Ledger](QA-Action-Ledger.md) | L2-14 空池写失败与 L2-13/14 同号异动作，含 [L2-15 手序和基石覆盖](QA-Action-Ledger.md#theft-hand) | 已复现同号异选与换手，换敌拒绝和基石排除通过 |
+| 27 | [QA-Transfer-Preview](QA-Transfer-Preview.md) | 词条转移英文大号预览按钮裁字 | P3，[#1650 采用 A](QA-Transfer-Preview.md#preview-choice)，已纳入 [50e48a7f6](QA-Process-Coverage.md#b12-50e48)，同版复测 |
+| 28 | [QA-Action-Ledger](QA-Action-Ledger.md) | L2-14 空池写失败与 L2-13/14 同号异动作，含 [L2-15 手序和基石覆盖](QA-Action-Ledger.md#theft-hand)、[L1-16 逃跑回执与保存](QA-Action-Ledger.md#escape-13dd) | 已复现同号异选与换手，换敌拒绝和基石排除通过 |
 | 29 | [QA-Battle-Receipt](QA-Battle-Receipt.md) | L1-15 跨场晚到的入账归属 | A1 同步正常，构造跨场晚到错配。[A2 晚到仍错配，日志为取帧时差](QA-Battle-Receipt.md#receipt-a2) |
 
 [12 月 16 日候选复测](../../../reports/testing/2026-12-16-qa-candidate-recheck.md) · [#1516 托付](../已复测/QA-Entrust-Stack.md) · [#1541 求饶](../已复测/QA-Ransom-Save-More.md) · [#1547 战前分标](../已复测/QA-Hunt-Pending-Key.md) · 合流后按原覆盖单补差异。

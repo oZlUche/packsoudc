@@ -2,6 +2,25 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="pool-empty"></a>
+## 2026-12-16 · 战前行动与原池状态
+
+[#1653 的增量](https://github.com/oZlUche/packsoudc/commit/0359238c646acea43041b8da0083a44d999f2cc4) · [主线定向](../../reports/testing/2026-12-16-p07-escape-and-known-empty.md) · [一线接入卡](发布/P07-L1-17.md)
+
+### [L1-16 A1 #1655](https://github.com/oZlUche/packsoudc/pull/1655) · 继续 A2
+
+`13ddbb775` 的普通战点免费脱身、留点再挑战、其他角色概率逃跑与「留一手」代表路线可交下一步。按[已发任务](发布/P07-L1-16.md)接六张角色牌和行动菜单。未接效果只预览，不能耗掉本次升级。A1 的免费必逃限本次未偷，接入 L1-17 时须以本次遭遇的实际取物状态为准。
+
+[QA-Action-Ledger](../qa/未解决区/QA-Action-Ledger.md#escape-13dd) 核实逃跑回执与保存边界，[QA-Earth-Facts](../qa/未解决区/QA-Earth-Facts.md#escape-pick) 核选牌叠层，[QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md#escape-exit) 沿单核退出。均不阻塞角色牌开发。
+
+### L2-15 → L1-17 · 查空与暂停
+
+二线 `0359238c6` 在演练中把「实际没有合格物」和「玩家已经知道没有」分开。可按[战前页第 3 条](#action-a2)接入。正式界面读 `known_empty`，禁物清单、实际池量与试验历史仅供演练核对。首次查空虽没有拿到东西，也要按[共享账第 3、4 条](#ledger-a1)提交状态。不能把拒绝一律当成无变化，也不能由两个模块各推进一次。查空不触发首次实付或取消免费逃跑。
+
+[后续 `7e16563f1`](https://github.com/oZlUche/packsoudc/commit/7e16563f19a8af5d67d277ce1af2860649aad323) 的 `hold` 用于敌人或批次缺失、混批。确认暂停时保留原结算，不显示「没有可偷的东西」，不记查空历史。正式接入还须由一线校验实际归属。
+
+[QA-Action-Ledger](../qa/未解决区/QA-Action-Ledger.md#theft-hand)的同号换手仍由检验线处理。二线交齐本卡记录后接 [L2-16](发布/P07-L2-16.md)。另见 [P05-7 新候选](P05-7.md)，由检验线交独立 B12 后再决定放行。
+
 <a id="pool-a1"></a>
 ## 2026-12-16 · L2-15 原池八问与 L1-15 战后显示
 

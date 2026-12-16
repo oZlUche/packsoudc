@@ -45,3 +45,10 @@
 [开发简报](https://github.com/oZlUche/packsoudc/blob/946767ff8b9695a0c57b49cbc1f16b810b88e855/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-15-row.md)与[主线取帧](../../../reports/testing/2026-12-16-p07-loot-receipt-and-theft-pool.md)均在 `36ba07fd2` 第 6 步观察到。工具另起一局立即选点开战，构造无物可搜，中英大号战果页顶部仍有「挑一个出生点」或「Pick a starting point」。沿本单对照正常选点和工具时序，确认提示会撤下且不挡输入。只确认该帧可见，未定为实局残留。
 
 [检验线复核](../../../reports/testing/2026-12-16-qa-hand-page.md) 36ba07fd2 中英文工具第 6 步提示随后撤下。英文正常选点对照也撤下，告示层及卷轴忽略鼠标，后续移动成功。未见持续残留，未做真实指针操作。
+
+<a id="escape-pick"></a>
+### 12 月 16 日 · L1-16 A1 选牌叠层
+
+[#1655](https://github.com/oZlUche/packsoudc/pull/1655) `13ddbb775`，[主线取帧](../../../reports/testing/2026-12-16-p07-escape-and-known-empty.md)。种子 38，出生点 7，战点 26 免费逃跑。第 2 帧待选升级时「再次挑战」仍可见，工具先选普通牌再挑战。第 4～6 帧偷袭后直接结算并加经验，中英大号左下均见物品图像盖在暗色底图上。英文第 1 帧顶部短暂出现中文出生提示，工具在出发之后才切语言。可对照[一线取帧目录](https://github.com/oZlUche/packsoudc/tree/520a09f8dc8403bdd85f3055ea47a9fcb584dc41/docs/reports/testing/evidence/2026-12-16-p07-l1-16-actions)。
+
+沿本单对照自然拾取后升级、正常设置语言后出发与快速取帧。确认选牌时下层不会截获输入、旧物图像不会滞留在上层。若仅工具路径出现则注明时序和范围。未确认真人可触发，未认定第 2 帧按钮可穿透。

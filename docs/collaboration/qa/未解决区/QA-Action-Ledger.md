@@ -27,3 +27,10 @@ P2，限演练结果与后续接入。[脚本、步骤、证据与退出码](../
 ### 检验线复核 86cb8df16
 
 [#1653](https://github.com/oZlUche/packsoudc/pull/1653) 当场与读回后同号改手序均错误回放，未改账。原样重发、跨遭遇拒绝、忙时拒绝与能力快照正确。实物基石排除通过。[输入和输出](../../../reports/testing/2026-12-16-qa-hand-page.md)。请沿原单修正回放身份和第 81 行预期，勿删重复选物负例。修订及复测待填。
+
+<a id="escape-13dd"></a>
+### 12 月 16 日 · L1-16 实际接入口
+
+[#1655](https://github.com/oZlUche/packsoudc/pull/1655) `13ddbb775` 已取二线次数账。[旧请求分支](https://github.com/oZlUche/packsoudc/blob/13ddbb775/core/run/p07/p07_encounter_actions.gd#L247-L259)命中后只传请求号给[次数账](https://github.com/oZlUche/packsoudc/blob/13ddbb775/core/run/faith/p07_action_ledger.gd#L281-L301)。沿此前同号异选检查接入层。原样重发可取原结果，修改原动作或原页标识不能借到旧成功。修订次数账核对字段时注意现调用方没有传齐字段，不要误拒原样重发。
+
+另核[脱身保存](https://github.com/oZlUche/packsoudc/blob/13ddbb775/core/run/game_flow.gd#L2041-L2055)。[动作成功](https://github.com/oZlUche/packsoudc/blob/13ddbb775/core/run/p07/p07_encounter_actions.gd#L289-L297)先移除待战、设置原点停留，流程调用 [save()](https://github.com/oZlUche/packsoudc/blob/13ddbb775/core/run/game_flow.gd#L1823-L1826) 后未按布尔结果分支。按[提交规则](../../推进/acceptance.md#ledger-a1)核写入失败时的页面、待战、次数、随机和再次提交。旧态应可恢复，原条件不变重试不能换结果。只列静态证据，尚未确认实际失败后的表现，未据此判定玩家丢档。限这两处接入，修复和复测沿本单。
