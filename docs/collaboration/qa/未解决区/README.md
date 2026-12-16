@@ -18,8 +18,8 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 | 10 | [QA-Earth-Preview](QA-Earth-Preview.md) | 1H、1I、1K、1L、1M、1O、1P、1Q、1R、1S、1U、L1-01、L1-02、L1-06 目录退出与选中态、特殊状态、暂避接线、拖动长提示及换局、合流挑战、后续发牌、甄选读回、选中态与赠物、科技重选、有声、已有档与窗口切换 | 待检查与补验 |
 | 11 | [QA-Earth-Facts](QA-Earth-Facts.md) | 1E、1F、1P、1S、L1-02 明细与继续、跨局提示与选牌遮挡待核、战后反馈遮挡，1E 合流时补核右侧首次发现 | #1499 已交，待复测 |
 | 12 | [QA-Earth-Convert](QA-Earth-Convert.md) | 1J 甄选、短池、商店锁定与发掘后续，1N 旧确认、件数和限次提示，1S 改信文案与补选 | 待修订与补验 |
-| 13 | [QA-Faithless-Choice](QA-Faithless-Choice.md) | 1T 足额扣次、选牌与付款可达性、佯退字形 | [#1530](https://github.com/oZlUche/packsoudc/pull/1530) 待复测，选牌待核，L1-04 [#1545](https://github.com/oZlUche/packsoudc/pull/1545) 已交第二轮，待核实际扣款、旧确认及退出日志 |
-| 14 | [QA-Faithless-Scout](QA-Faithless-Scout.md) | 1V 探头首次掉血、L2-03 同趟估时断言与两处选中态 | [#1552](https://github.com/oZlUche/packsoudc/pull/1552) 已交估算修正，待复测，随机目标与显示待补 |
+| 13 | [QA-Faithless-Choice](QA-Faithless-Choice.md) | 1T 足额扣次、选牌与付款可达性、佯退字形、L2-03 伤害样本待核 | [#1530](https://github.com/oZlUche/packsoudc/pull/1530) 待复测，选牌待核，L1-04 [#1545](https://github.com/oZlUche/packsoudc/pull/1545) 已交第二轮，待核实际扣款、旧确认及退出日志 |
+| 14 | [QA-Faithless-Scout](QA-Faithless-Scout.md) | 1V 探头首次掉血、L2-03 同趟估时断言与两处选中态 | [#1552](https://github.com/oZlUche/packsoudc/pull/1552) 及 [#1560](https://github.com/oZlUche/packsoudc/pull/1560) 同趟估时、[#1558](https://github.com/oZlUche/packsoudc/pull/1558) 选中态交检验线，随机目标待核 |
 | 15 | [QA-Hunt-Split](QA-Hunt-Split.md) | 狩猎空甲战记、攻速说明、实扣、确认、战斗提示与分标到档计数 | [#1536](https://github.com/oZlUche/packsoudc/pull/1536) 空甲待复核，其余待核，不挡开发 |
 | 16 | [QA-Ransom-Save-More](QA-Ransom-Save-More.md) | 求饶合并损失与战败原因读回 | [#1541](https://github.com/oZlUche/packsoudc/pull/1541) 已交，待排查线复测，勿重复领修 |
 | 17 | [QA-Sun-Run](QA-Sun-Run.md) | 借明同名装备辨认与预览隔离 | [#1555](https://github.com/oZlUche/packsoudc/pull/1555) 行列与描边已交，战记待核，预览与同名待复测 |
