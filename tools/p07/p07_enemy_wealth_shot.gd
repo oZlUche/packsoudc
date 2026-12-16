@@ -7,7 +7,7 @@ extends SceneTree
 ## 字号：PACKSDC_TEXT_SIZE=small|medium|large
 const Formal := preload("res://tests/run/p04_formal.gd")
 const PREFIX := "p07_enemy_wealth_shot"
-const STEPS := ["base", "expected", "plain", "pin", "side", "hidden"]
+const STEPS := ["base", "expected", "plain", "pin", "top", "side", "hidden"]
 var out := ""
 var lang := "zh"
 var tier := "medium"
@@ -113,17 +113,21 @@ func _do(s: String, n: int) -> void:
 				if NodeTooltip.category_of(_run.map.get_node(id)) != "battle":
 					other = id
 			_hover(other)
-		"pin", "side":
+		"pin", "top", "side":
 			var tip: HoverTip = _map.hover_tip()
 			tip.hide_tip()
+			for _i in 2:     # 先松开两帧（process_frame 在节点 _process 之前发）：侧栏收起，钉住的记号清掉
+				await process_frame
 			if s == "side":
 				_run.map.get_node(_foe).content["board"] = [16, 6]     # 构造：超宽敌盘
 			_hover(_foe)
 			tip.pin(tip._panel)
+			if s == "top":
+				tip._panel.position.y = 80.0 - tip.global_position.y     # 构造：钉住的窗摆在上半屏（放得下、不挡那个点），看浮窗里的敌盘
 			for i in 6:
 				await process_frame
 			var helper := _map.find_child("EnemyWealthPin", false, false) as P07EnemyWealthPin
-			print("PIN ", s, " board=", tip.extra_node() != null, " side=", helper.in_side(), " rect=", tip.main_rect())
+			print("PIN ", s, " board=", tip.extra_node() != null, " side=", helper.in_side(), " rect=", tip.main_rect(), " vp=", _map.get_viewport_rect().size)
 		"hidden":
 			_map.hover_tip().hide_tip()
 			if _run.difficulty == null or _run.difficulty.intel_range <= 0:

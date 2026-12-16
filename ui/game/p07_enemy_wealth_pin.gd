@@ -28,7 +28,8 @@ func _process(_delta: float) -> void:
 		return
 	var id: int = map.tip_id()
 	var sig := P07EnemyWealth.signature(map._run, id, map.preview_path(id))
-	if id != _id or sig != _sig:
+	var lost := not _in_side and _board != null and tip.extra_node() == null     # 浮窗的字被别处整段换过（挂件跟着掉了）
+	if id != _id or sig != _sig or lost:
 		_id = id
 		_sig = sig
 		_in_side = false
@@ -76,10 +77,13 @@ func rebuild() -> void:
 		tip.refresh_text(text, P07EnemyWealthBoard.make(_board, fit, map.font))
 
 
-## 浮窗挡住了那个点（节点在屏幕上的位置落在主窗里）
+## 浮窗挡住了那个点（节点在屏幕上的位置落在主窗里），或挂上敌盘后底边出了屏（钉住的窗不挪，下半截会看不见）
 func covers(tip: HoverTip, id: int) -> bool:
+	var rect := tip.main_rect()
+	if rect.end.y > map.get_viewport_rect().size.y + 0.5:
+		return true
 	var at: Variant = node_screen(id)
-	return at != null and tip.main_rect().has_point(at)
+	return at != null and rect.has_point(at)
 
 
 func node_screen(id: int) -> Variant:

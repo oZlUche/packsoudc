@@ -185,6 +185,14 @@ static func frame_pin_board(t: TestCase, root: Window) -> void:
 				t.check(b.view.mouse_filter == Control.MOUSE_FILTER_IGNORE and not b.view.auto_tooltip and not b.insight.visible, "%s：%s：只看（不接鼠标、不出道具浮窗），侦察位空着藏起" % [lang, cells])
 				t.eq(b.view.inventory.items().size(), EnemyKit.board_of(run.map.get_node(id).content, run.items).items().size(), "%s：%s：画的是节点内容那一份（件数同战前屏）" % [lang, cells])
 			t.check(helper.side == null, "%s：%s：不进侧栏" % [lang, cells])
+			if cells == Vector2i(7, 6):
+				tip.refresh_text("x", null)
+				helper._process(0.0)
+				t.check(tip.extra_node() is P07EnemyWealthBoard and tip.text() != "x", "%s：浮窗的字被别处整段换掉：下一帧按这个点重画，敌盘挂回来" % lang)
+			if cells == Vector2i(9, 6):
+				tip._panel.position.y = map.get_viewport_rect().size.y - 40.0 - tip.global_position.y
+				helper._process(0.0)
+				t.check(helper.in_side() and tip.extra_node() == null and tip.is_pinned(), "%s：钉住的窗下半截出了屏：敌盘挪到侧栏，浮窗只留文字" % lang)
 			tip.hide_tip()
 			helper._process(0.0)
 		_resize(run, id, Vector2i(16, 6))
