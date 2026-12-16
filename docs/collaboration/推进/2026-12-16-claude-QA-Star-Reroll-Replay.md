@@ -42,3 +42,23 @@
 | extra_points | 不能改星时也列出可改的点 | FAIL 4：第 6 步、只剩特殊点、只可改 1/5/6、1 本章锁定 |
 
 截图版（`--shot`）走同一段检查，本单没有重拍。
+
+## r2 · 检验线退回：整句检查漏判前后多字（fix-03 接手）
+
+- 退回：[QA-Star-Reroll](../qa/未解决区/QA-Star-Reroll.md)「检验线复测，重放整句检查退回」。fix-01 在 [#1588 评论 7770770471](https://github.com/oZlUche/packsoudc/pull/1588#issuecomment-7770770471) 交班，fix-03 接手，认领记录 [qa/工作中/fix-03/QA-Star-Reroll-Replay-r2.md](../qa/工作中/fix-03/QA-Star-Reroll-Replay-r2.md)。
+- 可测：`e0d837284`（只改 `tools/p07/p07_star_reroll.gd`）。
+
+**原因**　第 6 步用 `_lists` 在整个左栏拼起来的文字里找子串。正确的整句只要还在，前面或后面多几个字（检验线在句尾加「（仍可选择 1 个地点）」）都照样找得到，报 0 不符。
+
+**改动**　新增 `_line_is(head, whole)`：左栏逐行取含「现在不能改星：」（`skill_off` 去掉 `%s` 的前半）的行，必须正好一行，且整行等于 `skill_off % why_text(W_NO_TARGET)`。其余期望（`skill_why()`、`slice_ruins.json`、没有可改的点）不变。
+
+**结果**
+
+| 情况 | 结果 |
+|---|---|
+| 中英 × 小中大六组 `--replay` | 都是 24 步 0 不符、EXIT 0，没有 ERROR（[six-groups-r2.txt](evidence/2026-12-16-qa-star-reroll-replay/six-groups-r2.txt)） |
+| 复现：旧检查 + 句尾多字 | EXIT 0、0 不符（即检验线退回的漏判） |
+| 变异（[mutate_r2.py](evidence/2026-12-16-qa-star-reroll-replay/mutate_r2.py)、[mutations_r2.txt](evidence/2026-12-16-qa-star-reroll-replay/mutations_r2.txt)） | 后缀多字、前缀多字、同句两行、错句、空句、缺句各 FAIL 1（第 6 步），多列可改点 FAIL 4；均 EXIT 1 |
+| 告警 | 只剩基线已有的 bake.gd 3 条（[warnings-r2.txt](evidence/2026-12-16-qa-star-reroll-replay/warnings-r2.txt)；本地把等收集器的 3 秒放宽到 25 秒，脚本未改） |
+
+引擎错误按步记不符（r1 的 ErrorTap）保留未动。截图版 `--shot` 走同一段检查，未重拍。键盘焦点在 #1597，与本单无关。
