@@ -22,3 +22,12 @@
 - `skill_refire` 来自大巧若拙升级后的断连追加，残心随机抽取走 `skill_zanshin`。后者每次实际抽中记一条，不把 count 当总件数。`skill_soft` 属于化刚为巧，不能描述成大巧若拙的真实伤害。以[原始名称表](https://github.com/oZlUche/packsoudc/tree/7105a19dec8520db16d3215cc520950dd7f990e0/data/authoring/run_buffs)为准。
 - 兜底仅作用于通用 `faith_mechanic` 叙述分支。明确静默的事件直接跳过。缺键、空文本或不匹配的格式参数在插值前跳过本行，不出键名或空行，不截断后续战记。保留已有专属分支与合法的人名、计数和参数格式。开发检查要能指出非静默缺项，防止新缺字被掩盖。保留旧 `log.skill_combo` 供旧战记读取，不再复用为六项通用文本。
 - 检验线对照同种子首战正常播放、快进到底和重放。另为六键逐项构造可辨输入，核中英、双侧角色名、重复触发及残心多件。补一个未知键前后均有合法行、一个参数不匹配样本、旧连携键和其他信仰原路对照。确认无裸键、格式错误、额外空行或丢失后文，底层事件序列、战斗结果、经验与线索一致。回填实际 SHA、定向退出码、自动图形和未覆盖项。
+
+<a id="yield-live"></a>
+## L1-12 A2 新增证据 · 2026-12-16
+
+[实战简报](https://github.com/oZlUche/packsoudc/blob/9ab5ec7027fb40dcb91a21d2950d694de1597d10/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-12-yield-live.md)提出同名问题。[主线独立核验](../../../reports/testing/2026-12-16-yield-live-gardener-seed.md)在 `03c23fe82` 跑种子 38 的战斗、下一战与万神院。中英三档每组完整 11 帧流程均有 149 条格式错误，含原选择流程，不能把总量直接和 A1 的 23 条比较。共用叙述仍指向 [battle_narrator.gd 第 178 行](https://github.com/oZlUche/packsoudc/blob/03c23fe826f3ad52745f21423557839f54a22840/core/battle/battle_narrator.gd#L178)。
+
+- 中英大号第 9 帧只写「匕首」或 Knife，无法区分让出与接手两件。第 10 帧可见 (4,0) 让给 (5,1)，实付 4。第 9 帧也没同时展示接手实付句，单帧不能判断该句缺失。
+- 同案补核 [让手专属文字](https://github.com/oZlUche/packsoudc/blob/03c23fe826f3ad52745f21423557839f54a22840/core/battle/faith/p07_skill_yield_run_text.gd)。同名时按战斗开始时的实例与格位区分，回放不可读后续背包位置。旧记录无格位可按原出手顺序或角色「让出方／接手方」区分，不显示内部编号。保留异名简写。
+- 共用战记修订与候选专属显示分别按所属基线取用，不将候选功能引入 main。补可滚动到接手行的中英证据，确认实付与剩余，核对移位后旧回放和旧记录。底层支付、连击、发现均不变。
