@@ -114,6 +114,7 @@ func open(payload: Dictionary) -> void:
 	_hide_note = P07AndreusScoutRunNote.make(flow.run)     # P07-L1-07：选了【藏身】才有，整包时跟着变
 	if _hide_note != null:
 		_right.add_child(_hide_note)
+		_hide_note.attach(_inv.board_view, _inv.drag_layer())     # QA-Faithless-Scout: marks one 2x2 on the board while pointed at / focused
 	row.move_child(_right, 0)     # 自己那列放最左，中缝其次，对手那列在右
 	row.move_child(_lane, 1)
 

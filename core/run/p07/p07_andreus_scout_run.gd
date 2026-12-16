@@ -30,6 +30,8 @@ const TEXT := {
 	"w_no_block": {"zh": "【藏身】：没有哪只包留着 2×2 空位", "en": "[Hiding Place]: no bag has a free 2×2"},
 	"w_cross_only": {"zh": "【藏身】：两只包拼出来的空位不算", "en": "[Hiding Place]: a 2×2 made by two bags doesn't count"},
 	"w_ready": {"zh": "【藏身】：开战时这样摆就生效", "en": "[Hiding Place]: works if you start the fight like this"},
+	# QA-Faithless-Scout (L1-07 display): zh as ruled (acceptance skill-yield-core); en is a draft for Codex
+	"w_many": {"zh": "任一块即可，每战一次", "en": "Any one block will do, once per fight"},
 }
 
 
@@ -132,13 +134,18 @@ static func rule(cap: float, bag_uid: int = 0, at: Vector2i = Vector2i.ZERO) -> 
 
 
 ## 一场打完的藏身账：{ready（开战挂上了）, used（抵消了一下）, warded, lost（那一下实际掉的血）, at（第几秒，定点）, uid（对方哪件）}；
-## 另 hp_lost：这一场己方一共掉的血（定点，含藏身那一下），first_hp：己方第一次掉血的那一下 {at, amount, warded}
+## 另 hp_lost：这一场己方一共掉的血（定点，含藏身那一下）。己方身上的三种「第一下」分开记（QA-Faithless-Scout L1-07），
+## 每条 {at, seq（战记里第几条，同一刻按它排先后）, amount（实扣）, warded, raw, block, absorbed, direct}，没有 = {}：
+## - first_hit：对方第一次直接命中（不论格挡、护甲全挡住，还是被藏身抵掉，都记）
+## - first_ward：被【藏身】抵消的那一段（整下抵掉、实扣 0 也记）
+## - first_hp：己方第一次真正掉血（实扣 > 0，不论来源）；整下被抵掉或全挡住的不算。探头、开场效果要「首次掉血」只取这一条
 static func ledger(res: BattleResult) -> Dictionary:
-	var out := {"ready": false, "used": false, "warded": 0, "lost": 0, "at": -1, "uid": 0, "hp_lost": 0, "first_hp": {}}
+	var out := {"ready": false, "used": false, "warded": 0, "lost": 0, "at": -1, "uid": 0, "hp_lost": 0,
+		"first_hit": {}, "first_ward": {}, "first_hp": {}}
 	if res == null:
 		return out
-	for raw in res.log:
-		var e := raw as BattleEvent
+	for i in res.log.size():
+		var e := res.log[i] as BattleEvent
 		if e == null:
 			continue
 		if e.name == BattleEvent.EFFECT_RESOLVED and e.side == 0 and P07AndreusScoutRunText.handles(e.payload):
@@ -155,8 +162,18 @@ static func ledger(res: BattleResult) -> Dictionary:
 			var amt := e.get_int(&"amount")
 			if amt > 0:
 				out["hp_lost"] = int(out["hp_lost"]) + amt
-			if (out["first_hp"] as Dictionary).is_empty() and (amt > 0 or e.get_int(&"warded") > 0):
-				out["first_hp"] = {"at": e.time, "amount": amt, "warded": e.get_int(&"warded"), "raw": e.get_int(&"raw"),
-					"block": e.get_int(&"block"), "absorbed": e.get_int(&"absorbed")}
+			var foe_hit := bool(e.payload.get("direct", false)) and int(e.payload.get("source_side", -1)) == 1
+			if foe_hit and (out["first_hit"] as Dictionary).is_empty():
+				out["first_hit"] = _seg(e, i)
+			if e.get_int(&"warded") > 0 and (out["first_ward"] as Dictionary).is_empty():
+				out["first_ward"] = _seg(e, i)
+			if amt > 0 and (out["first_hp"] as Dictionary).is_empty():
+				out["first_hp"] = _seg(e, i)
 	return out
+
+
+## 账里的一段伤害（[method ledger]）
+static func _seg(e: BattleEvent, seq: int) -> Dictionary:
+	return {"at": e.time, "seq": seq, "amount": e.get_int(&"amount"), "warded": e.get_int(&"warded"), "raw": e.get_int(&"raw"),
+		"block": e.get_int(&"block"), "absorbed": e.get_int(&"absorbed"), "direct": bool(e.payload.get("direct", false))}
 #endregion
