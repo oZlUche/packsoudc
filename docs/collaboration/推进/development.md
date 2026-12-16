@@ -1222,4 +1222,4 @@ bash tools/warnings.sh           # 共 0 条
 
 ## 2026-12-16 · QA-Faithless-Choice L1-04 实局接入增量（修复线）
 
-- 修复交出：`fix/QA-Faithless-Run` → `collab/p07-l1-04-faithless-run-r1`（基线 `9c90c0fe8`），代码 `2befeea21`（默认关闭）+ `817d79a7c`（牌面图标、常驻 / 主动、首行、天平左栏），简报 [2026-12-16-claude-QA-Faithless-Run.md](2026-12-16-claude-QA-Faithless-Run.md)。第二轮 `d32e64b84` 按 sun-preview 定稿：补金步进末步只补缺口、文案定稿、出发页旧档轻提示；「成交扣 %d 金」与提示英文是草稿。
+- 修复交出：`fix/QA-Faithless-Run` → `collab/p07-l1-04-faithless-run-r1`（基线 `9c90c0fe8`），代码 `2befeea21`（默认关闭）+ `817d79a7c`（牌面图标、常驻 / 主动、首行、天平左栏），简报 [2026-12-16-claude-QA-Faithless-Run.md](2026-12-16-claude-QA-Faithless-Run.md)。第二轮 `d32e64b84` 按 sun-preview 定稿：补金步进末步只补缺口、文案定稿、出发页旧档轻提示。第三轮 `cdd313175` 按 sun-live 定稿英文：You will pay %d gold、Select / Selected。
