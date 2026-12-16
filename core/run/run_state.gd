@@ -1961,15 +1961,17 @@ static func from_dict(
 		var rc = pr.get("content", {})
 		s.events.pending_ransom = {"node": int(pr["node"]), "type": String(pr.get("type", "battle")),
 			"content": (rc as Dictionary).duplicate(true) if rc is Dictionary else {}, "cost": int(pr.get("cost", 1)), "price": int(pr.get("price", 0))}
-	if int(d.get("battle_scale", 0)) < BATTLE_SCALE:
-		for held in [s.events.pending_battle, s.events.pending_ransom]:
-			if (held as Dictionary).get("content", null) is Dictionary:
-				rescale_content(held["content"])
+	if pr is Dictionary and not s.events.pending_ransom.is_empty():
+		# 修复线 12-16：战败原因与合并的第二笔新档老档都读（原先缩进在下面的旧档换算里，新档读回来就丢了）
 		if pr.has("defeat"):
 			s.events.pending_ransom["defeat"] = String(pr["defeat"])
 		var more = pr.get("more", [])
 		if more is Array and not (more as Array).is_empty():
 			s.events.pending_ransom["more"] = (more as Array).map(func(m) -> Dictionary: return {"type": String(m.get("type", "")), "cost": int(m.get("cost", 1))})
+	if int(d.get("battle_scale", 0)) < BATTLE_SCALE:
+		for held in [s.events.pending_battle, s.events.pending_ransom]:
+			if (held as Dictionary).get("content", null) is Dictionary:
+				rescale_content(held["content"])
 	for key in d.get("tally", {}):
 		s.tally[String(key)] = int((d["tally"] as Dictionary)[key])
 	for id in d.get("searched_nodes", []):
