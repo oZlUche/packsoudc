@@ -1246,3 +1246,4 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-16 · P05-7 最终候选（fix-01）
 
 - [P05-7 最终候选](2026-12-16-claude-P05-7-final.md)：分支 `fix/p05-7-final-r1`，被测代码 `af934a247`，草稿 PR #1601 → main（勿合并）。并入 #1388 `4f5caab9f` 的 P05 加工链；新增加工入口回退开关 `process_open`；纳入修复线二 B8/B10/B11 补测；修 main 基线三处（全量上限 3600 秒、field_kit 11 条告警、字集补「奶 酪 俯」）。全量 469 套件 64870 项 EXIT 0，告警 0。待 Codex 定：关闭提示文案、要不要升存档版本留迁移前副本。
+- [QA-Process-Coverage · 回退开关显式空值](2026-12-16-claude-QA-Process-Open-Null.md)：代码 `c81e8bca7`，修复 PR 进 `fix/p05-7-final-r1`，候选 `af934a247` 未动，何时并入由 Codex 定。显式 `"process_open": null` 由全开改为三项按关，导入报错；省略仍全开。
