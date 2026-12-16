@@ -1,0 +1,104 @@
+=== b9.log ===
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_review_b9」的套件：1 个
+QA craft before=[1000, 1000, 0, 0, 0, 0, false, []] first=[970, 980, 1, 0, 0, 0, false, [[1, "magic_staff", "{}"]]] replay= disk=[940, 960, 2, 0, 0, 0, false, [[1, "magic_staff", "{}"], [2, "magic_staff", "{}"]]]
+QA refresh before=[1000, 1000, 0, 0, 0, 0, false, [[4, "grand_magus_staff", "{\"miss\":1,\"rolls\":[{\"id\":\"flat\",\"value\":1},{\"id\":\"pct\",\"value\":5},{\"id\":\"edge\",\"value\":2}],\"slots\":4,\"src\":\"loot\",\"v\":1}"]]] first=[920, 960, 0, 1, 0, 0, true, [[4, "grand_magus_staff", "{\"lock\":2,\"miss\":1,\"rolls\":[{\"id\":\"flat\",\"value\":1},{\"id\":\"pct\",\"value\":5},{\"id\":\"edge\",\"value\":2}],\"slots\":4,\"src\":\"loot\",\"v\":1}"]]] replay= disk=[920, 960, 0, 1, 0, 0, true, [[4, "grand_magus_staff", "{\"lock\":2,\"miss\":1,\"rolls\":[{\"id\":\"flat\",\"value\":1},{\"id\":\"pct\",\"value\":5},{\"id\":\"edge\",\"value\":2}],\"slots\":4,\"src\":\"loot\",\"v\":1}"]]]
+QA fill before=[1000, 1000, 0, 0, 0, 0, false, [[5, "battle_axe", "{}"]]] first=[980, 990, 0, 1, 1, 0, false, [[5, "battle_axe", "{\"rolls\":[{\"id\":\"room\",\"src\":\"process\",\"value\":2}],\"slots\":0,\"src\":\"dust\",\"v\":1}"]]] replay=已达槽位上限 disk=[980, 990, 0, 1, 1, 0, false, [[5, "battle_axe", "{\"rolls\":[{\"id\":\"room\",\"src\":\"process\",\"value\":2}],\"slots\":0,\"src\":\"dust\",\"v\":1}"]]]
+QA transfer before=[1000, 1000, 0, 0, 0, 0, false, [[6, "kite_shield", "{\"rolls\":[{\"id\":\"flat\",\"value\":1},{\"id\":\"edge\",\"value\":1}],\"slots\":2,\"src\":\"loot\",\"v\":1}"], [7, "steel_round_shield", "{\"rolls\":[{\"id\":\"flat\",\"value\":1},{\"id\":\"room\",\"value\":2}],\"slots\":2,\"src\":\"loot\",\"v\":1}"]]] first=[980, 990, 0, 1, 0, 1, false, [[6, "kite_shield", "{\"lock\":1,\"rolls\":[{\"id\":\"flat\",\"value\":1},{\"id\":\"room\",\"src\":\"process\",\"value\":2}],\"slots\":2,\"src\":\"loot\",\"v\":1}"]]] replay=报价已经过期（换过存档或重新读过档），重新看一次报价 disk=[980, 990, 0, 1, 0, 1, false, [[6, "kite_shield", "{\"lock\":1,\"rolls\":[{\"id\":\"flat\",\"value\":1},{\"id\":\"room\",\"src\":\"process\",\"value\":2}],\"slots\":2,\"src\":\"loot\",\"v\":1}"]]]
+最慢套件（仅计方法执行时间）
+  544.7 ms  44 项  res://tests/run/test_review_b9.gd
+跳过 0，未覆盖 0
+
+======================================================
+失败  1 / 44 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [B9 写前读盘、写失败、落盘未返与旧报价重交] craft 重读同一请求不二次扣费
+      期望: [970, 980, 1, 0, 0, 0, false, [[1, "magic_staff", "{}"]]]
+      实际: [940, 960, 2, 0, 0, 0, false, [[1, "magic_staff", "{}"], [2, "magic_staff", "{}"]]]
+======================================================
+exit=1
+=== disk-first.log ===
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_review_craft_disk.gd」的套件：1 个
+QA first old=dust||30|20|false|crystal_shards=|wooden_stick=|crystal_shards~2|wooden_stick~1 same=true before=[1000, 1000, 0, 0]
+QA result=
+QA disk=[970, 980, 1, 1]
+最慢套件（仅计方法执行时间）
+  684.1 ms  4 项  res://tests/run/test_review_craft_disk.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  4 项断言，1 个套件，耗时 1534 ms
+======================================================
+exit=0
+=== disk-view.log ===
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_review_craft_disk.gd」的套件：1 个
+QA view old=dust||30|20|false|crystal_shards=|wooden_stick=|crystal_shards~2|wooden_stick~1 same=true before=[970, 980, 1, 1]
+QA disk=[970, 980, 1, 1]
+最慢套件（仅计方法执行时间）
+  607.6 ms  2 项  res://tests/run/test_review_craft_disk.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  2 项断言，1 个套件，耗时 1299 ms
+======================================================
+exit=0
+=== disk-replay.log ===
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_review_craft_disk.gd」的套件：1 个
+QA replay old=dust||30|20|false|crystal_shards=|wooden_stick=|crystal_shards~2|wooden_stick~1 same=true before=[970, 980, 1, 1]
+QA result=
+QA disk=[940, 960, 2, 2]
+最慢套件（仅计方法执行时间）
+  566.7 ms  2 项  res://tests/run/test_review_craft_disk.gd
+跳过 0，未覆盖 0
+
+======================================================
+失败  1 / 2 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [B9 独立进程旧报价] 主动再做才应扣第二笔
+      期望: [970, 980, 1, 1]
+      实际: [940, 960, 2, 2]
+======================================================
+exit=1
+=== disk-renew.log ===
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_review_craft_disk.gd」的套件：1 个
+QA renew old=dust||30|20|false|crystal_shards=|wooden_stick=|crystal_shards~2|wooden_stick~1 same=true before=[970, 980, 1, 1]
+QA result=
+QA disk=[940, 960, 2, 2]
+最慢套件（仅计方法执行时间）
+  576.9 ms  3 项  res://tests/run/test_review_craft_disk.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  3 项断言，1 个套件，耗时 1194 ms
+======================================================
+exit=0
+=== probe.log ===
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_review_1601」的套件：1 个
+blessed_longbow [&"weapon", &"faith:hunt", &"ranged", &"rapid"] 独有、赐福版、信仰物、封存或特殊道具
+blessed_shield [&"shield", &"faith:skill"] 独有、赐福版、信仰物、封存或特殊道具
+tibia_violence [&"weapon", &"melee", &"faith:brute"] 独有、赐福版、信仰物、封存或特殊道具
+baseline=126 extras=765 reasons={ "来源不能用：这件不能做词条加工": 378, "这件不能做词条加工": 387 }
+omit import=true opens=[true, true, true] ✓ 没有问题
+null import=false opens=[false, false, false] ✗ affix_rules：process_open：要 {refresh, fill, transfer} → 真 / 假（现在 null）
+[] import=false opens=[false, false, false] ✗ affix_rules：process_open：要 {refresh, fill, transfer} → 真 / 假（现在 []）
+{"fill":1} import=false opens=[true, false, true] ✗ affix_rules：process_open.fill：要真 / 假（现在 1.0）
+{"refresh":false,"fill":true,"transfer":false} import=true opens=[false, true, false] ✓ 没有问题
+最慢套件（仅计方法执行时间）
+  661.1 ms  1540 项  res://tests/run/test_review_1601.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  1540 项断言，1 个套件，耗时 1499 ms
+======================================================
+exit=0

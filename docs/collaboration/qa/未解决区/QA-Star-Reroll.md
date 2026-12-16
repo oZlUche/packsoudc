@@ -30,3 +30,7 @@ Claude 已转述风险，沿此条登记，不开第二个修复。主线对 `46
 ### 12 月 16 日 · 同一石签在拾荒者演练的使用处
 
 [L2-08 交件](https://github.com/oZlUche/packsoudc/blob/ffb7dbec5c8c1189eeb4dd407386be72476ddebf/docs/collaboration/推进/工作中/claude-2/P07-L2-08.md)报告 [`2711b09ac` 的选项](https://github.com/oZlUche/packsoudc/blob/2711b09ac2322290cb400e520a20491b9497e262/ui/game/p07_scavenger_return_window.gd#L832-L845) 未接键盘焦点。与 [#1597](https://github.com/oZlUche/packsoudc/pull/1597) 分支不同。请在共用组件可取用后核本窗键盘能否辨认当前目标、重建后焦点是否留在原选项，移动不确认、不收费。主线未做键盘实测，限演练窗可用性，不重开改星重放。
+
+### 12 月 16 日 · 第 6 步 r2 独立通过
+
+[#1588](https://github.com/oZlUche/packsoudc/pull/1588) 代码 `e0d837284`，头 `fd8a50d34`。中英三档六组正常重放、原矛盾后缀及其余六组负例均符合预期，[复测记录](../../../reports/testing/2026-12-16-qa-b9-replay.md)。不再领修此项。键盘焦点另见 [#1597](https://github.com/oZlUche/packsoudc/pull/1597)，未据此关闭整单。

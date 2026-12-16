@@ -1,0 +1,69 @@
+=== duplicate.log ===
+STEP 6/24 battle_only
+QA injected duplicate 现在不能改星：这张图上现在没有能改的点
+   BAD battle-only: nothing to change, the weights from slice_ruins.json
+REPLAY FAIL · 24 steps · 1 mismatches
+exit=1
+=== empty.log ===
+STEP 6/24 battle_only
+QA injected empty
+   BAD battle-only: nothing to change, the weights from slice_ruins.json
+REPLAY FAIL · 24 steps · 1 mismatches
+exit=1
+=== engine.log ===
+STEP 6/24 battle_only
+ERROR: qa_step6
+QA injected engine 现在不能改星：这张图上现在没有能改的点
+   BAD battle_only logged no error (1: qa_step6 (variant_utility.cpp:1023 push_error))
+REPLAY FAIL · 24 steps · 1 mismatches
+exit=1
+=== enlarge.log ===
+STEP 6/24 battle_only
+REPLAY OK · 24 steps · 0 mismatches
+exit=0
+=== enmedium.log ===
+STEP 6/24 battle_only
+REPLAY OK · 24 steps · 0 mismatches
+exit=0
+=== ensmall.log ===
+STEP 6/24 battle_only
+REPLAY OK · 24 steps · 0 mismatches
+exit=0
+=== import.log ===
+exit=0
+=== prefix.log ===
+STEP 6/24 battle_only
+QA injected prefix 可选：现在不能改星：这张图上现在没有能改的点
+   BAD battle-only: nothing to change, the weights from slice_ruins.json
+REPLAY FAIL · 24 steps · 1 mismatches
+exit=1
+=== suffix.log ===
+STEP 6/24 battle_only
+QA injected suffix 现在不能改星：这张图上现在没有能改的点（仍可选择 1 个地点）
+   BAD battle-only: nothing to change, the weights from slice_ruins.json
+REPLAY FAIL · 24 steps · 1 mismatches
+exit=1
+=== target.log ===
+STEP 6/24 battle_only
+QA injected target 现在不能改星：这张图上现在没有能改的点
+   BAD battle-only: nothing to change, the weights from slice_ruins.json
+REPLAY FAIL · 24 steps · 1 mismatches
+exit=1
+=== wrong.log ===
+STEP 6/24 battle_only
+QA injected wrong wrong
+   BAD battle-only: nothing to change, the weights from slice_ruins.json
+REPLAY FAIL · 24 steps · 1 mismatches
+exit=1
+=== zhlarge.log ===
+STEP 6/24 battle_only
+REPLAY OK · 24 steps · 0 mismatches
+exit=0
+=== zhmedium.log ===
+STEP 6/24 battle_only
+REPLAY OK · 24 steps · 0 mismatches
+exit=0
+=== zhsmall.log ===
+STEP 6/24 battle_only
+REPLAY OK · 24 steps · 0 mismatches
+exit=0
