@@ -72,15 +72,32 @@ static func run_rates(t: TestCase) -> void:
 static func run_hands(t: TestCase) -> void:
 	var entries := _three()
 	var s := P.lock("E1", BATCH, entries, _seed(entries, {2: true, 3: false}))
-	var r := H.request(s, _q(s, 1, {"eye": true}))
+	var q1 := _q(s, 1, {"eye": true})     # 第一手的原包：之后原样重发用
+	var r := H.request(s, q1)
 	var res: Dictionary = r["res"]
 	t.eq([r["ok"], res["hand"], res["pct"], res["hit"], (res["offer"] as Array).size(), res["pay"], res["input"]], [true, 1, 100, true, 2, 1, H.IN_HIT],
 		"the first hand lands; Eye for Loot shows two")
 	t.eq(res["offer"][0], P.draw(s, 1, 1)[0], "the first of the two is the one the mark would hint at")
 	s = r["state"]
 	t.eq(H.request(s, _q(s, 1))["why"], H.X_BUSY, "the next hand waits for this pick")
-	t.eq(H.request(s, _q(s, 1, {"req": "q1:1"}))["res"]["replay"], true, "the same request: the first result again")
-	t.eq(H.request(s, _q(s, 2, {"req": "q1:1"}))["why"], H.X_STALE, "the same request number from another encounter: out of date")
+	# QA-Action-Ledger#theft-hand：只有原封重发回首次回执；同号换手、同号换遭遇都过期；同手只改能力参数仍按首次快照
+	for side in ["as is", "read back"]:
+		var sv: Dictionary = s if side == "as is" else P.read_back(s)
+		var same := H.request(sv, q1)
+		t.eq([same["ok"], same["res"]["replay"], same["res"]["hand"], same["res"]["offer"], same["state"] == sv], [true, true, 1, res["offer"], true],
+			"%s: the first request sent again as it was: the first result again, nothing written" % side)
+		var moved := H.request(sv, _q(sv, 1, {"req": "q1:1"}))
+		t.eq([q1["hand"], H.next_hand(sv), moved["ok"], moved["why"], moved["state"] == sv], [1, 2, false, H.X_STALE, true],
+			"%s: the same request number for the next hand: out of date, no old success handed back, nothing written" % side)
+		var shifted := q1.duplicate()
+		shifted["enc"] = 2
+		t.eq([H.request(sv, shifted)["why"], H.request(sv, _q(sv, 2, {"req": "q1:1"}))["why"]], [H.X_STALE, H.X_STALE],
+			"%s: the same request number from another encounter (first hand or next hand): out of date" % side)
+		var traits := q1.duplicate()
+		traits.merge({"eye": false, "case": 3, "insight": true, "left": 0}, true)
+		var snap := H.request(sv, traits)
+		t.eq([snap["res"]["replay"], snap["res"]["pct"], snap["res"]["eye"], snap["res"]["offer"], snap["state"] == sv], [true, 100, true, res["offer"], true],
+			"%s: the first request with only Eye / Case / insight / chances changed: the first snapshot, nothing recomputed" % side)
 	t.eq(H.pick(s, 1, P.key_of(BATCH, 14))["why"], H.X_NOT_OFFERED, "an item not offered can't be picked")
 	var other := String(res["offer"][0])
 	var chosen := String(res["offer"][1])
