@@ -1,0 +1,6 @@
+只跑含「battle_receipt」的套件：3 个
+  14016.4 ms  40 项  res://tests/ui/test_p07_battle_receipt_flow.gd
+  6461.0 ms  38 项  res://tests/run/test_p07_battle_receipt.gd
+  2367.1 ms  47 项  res://tests/run/test_qa_battle_receipt_late.gd
+通过  125 项断言，3 个套件，耗时 23584 ms
+SCRIPT ERROR 数量 0

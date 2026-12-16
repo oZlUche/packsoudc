@@ -1232,3 +1232,4 @@ bash tools/warnings.sh           # 共 0 条
 
 - A1 真实支付点的本战账目：可测 `1f0f8e8aa`，PR [#1648](https://github.com/oZlUche/packsoudc/pull/1648) → `collab/p07-l1-06-pantheon-play-r1`，简报 [2026-12-16-claude-1-P07-L1-15-receipt.md](2026-12-16-claude-1-P07-L1-15-receipt.md)，v12.15。
 - A2 战利品页与战果页上的余额与本战进账：可测 `36ba07fd2`，截图 `95cfd504b`，简报 [2026-12-16-claude-1-P07-L1-15-row.md](2026-12-16-claude-1-P07-L1-15-row.md)。本卡交完，接 L1-16。
+- QA-Battle-Receipt r1（fix-06）：支付按结算身份入账，代码 `cf07e13c3`，分支 `fix/QA-Battle-Receipt-r1` → `collab/p07-l1-15-battle-receipt-r1`，[简报](2026-12-16-claude-QA-Battle-Receipt.md)。
