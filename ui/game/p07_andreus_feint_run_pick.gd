@@ -40,6 +40,7 @@ func first() -> int:
 ## 换一件。返回此刻看的那件
 func select(uid: int) -> int:
 	current = uid
+	var had := PickKey.focused_name(_body)     # 重建后焦点留在原签上
 	for c in _body.get_children():
 		_body.remove_child(c)
 		c.queue_free()
@@ -58,9 +59,8 @@ func select(uid: int) -> int:
 		for row in data.get("rows", []):
 			var wid := int(row["uid"])
 			var ok := String(row["why"]) == ""
-			var on := wid == current
-			var k := UiTheme.flat_key(String(row["name"]), UiTheme.PAPER, LevelPickPanel.KEY_HOVER if on else LevelPickPanel.KEY_LINE,
-				LevelPickPanel.KEY_HOVER, UiTheme.INK if on else UiTheme.INK_SOFT, KEY_SIZE, 15)
+			# 已选深底浅字，悬停只换线，焦点外框（acceptance#star-window-pick）；同名带行列（QA-Faithless-Scout 假退选件）
+			var k := PickKey.make(String(row.get("label", row["name"])), wid == current and ok, KEY_SIZE, 15)
 			k.name = "FeintWeapon_%d" % wid
 			k.disabled = not ok
 			k.tooltip_text = "" if ok else String(row["why"])
@@ -82,6 +82,7 @@ func select(uid: int) -> int:
 	shut.name = "FeintClose"
 	shut.pressed.connect(func() -> void: closed.emit())
 	foot.add_child(shut)
+	PickKey.refocus(_body, had)
 	return current
 
 

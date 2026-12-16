@@ -45,6 +45,7 @@ const TEXT := {
 	"x_weapon": {"zh": "选的武器不行：%s", "en": "That weapon can't: %s"},
 	"x_bad": {"zh": "不能这样选。", "en": "Not a valid choice."},
 	"w_no_item": {"zh": "不在背包里。", "en": "Not in the bag."},
+	"where": {"zh": "%s（%d 行 %d 列）", "en": "%s (row %d, col %d)"},     # QA-Faithless-Scout 假退选件：同名按行列分（同 QA-Sun-Run 裁定 2026-12-16）
 	"w_not_weapon": {"zh": "不是武器。", "en": "Not a weapon."},
 	"w_called": {"zh": "要靠别的东西带动才出手。", "en": "Only strikes when something else calls it."},
 	"w_passive": {"zh": "不会自己出手。", "en": "Never strikes on its own."},
@@ -89,7 +90,7 @@ static func feint_plan(run: RunState, uid: int, spec: CombatantSpec = null) -> D
 	return O.plan(held_ids(run), _kind(run), true, uses, O.C_FEINT, uid, why_of)
 
 
-## 选择那一块的内容：{why（整场不行的字，"" = 能）, rows [{uid, name, why（字，"" = 能选）}]}
+## 选择那一块的内容：{why（整场不行的字，"" = 能）, rows [{uid, name, label（同名带行列）, why（字，"" = 能选）}]}
 static func feint_rows(run: RunState) -> Dictionary:
 	var spec := run.compile_player(true)
 	var base := feint_plan(run, 0, spec)
@@ -98,16 +99,36 @@ static func feint_rows(run: RunState) -> Dictionary:
 		whole = ""     # 没选武器时的「武器不行」不算整场不行
 	var out := {"why": why_text(base) if whole != "" else "", "rows": []}
 	var names := {}
+	var labels := {}
 	for inst in run.board.items():
 		var it := inst as ItemInstance
 		if it != null:
 			names[it.uid] = Names.of_item(it)
+			labels[it.uid] = label_of(run.board, it)
 	for row in O.picks(spec):
 		var w := String(row["why"])
 		if w == String(O.W_NOT_WEAPON):
 			continue
-		(out["rows"] as Array).append({"uid": int(row["uid"]), "name": String(names.get(int(row["uid"]), row["def"])), "why": weapon_text(w) if w != "" else ""})
+		var uid := int(row["uid"])
+		var shown := String(names.get(uid, row["def"]))
+		(out["rows"] as Array).append({"uid": uid, "name": shown, "label": String(labels.get(uid, shown)), "why": weapon_text(w) if w != "" else ""})
 	return out
+
+
+## QA-Faithless-Scout 假退选件：给玩家看的那件的叫法。背包里同名的不止一件时带上它此刻所在的格（左上角那一格，从 1 数行、列），
+## 好和背包对上。只是显示：确认、开战一律按实例编号；挪了位置重开这一块就显示新位置，原件不在了不会换成同名的另一件
+static func label_of(board: GridInventory, inst: ItemInstance) -> String:
+	if inst == null:
+		return ""
+	var shown := Names.of_item(inst)
+	if board == null:
+		return shown
+	var same := 0
+	for raw in board.items():
+		var other := raw as ItemInstance
+		if other != null and other.def != null and Names.of_item(other) == shown:
+			same += 1
+	return tx("where") % [shown, inst.origin.y + 1, inst.origin.x + 1] if same > 1 else shown
 
 
 ## [method feint_plan] 的拒绝写成玩家看的字（"" = 能）
