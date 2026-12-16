@@ -228,3 +228,113 @@ static func run_counterexamples(t: TestCase) -> void:
 	grow["dust"] = 0
 	t.eq(Ledger.verdict(grow), Ledger.GROW, "反例：资金净增、其余不减 → 只增不减（不得开放）")
 	S.cleanup(SLOT)
+
+
+## 这一格（点名料 key 或材料格 slot:i）能在固定摊买到的最便宜的那样；买不到 = null
+static func _buyable(m: MetaState, items: ItemDatabase, rec: SmithRecipeDef, key: String) -> ItemDef:
+	var best: ItemDef = null
+	var cands: Array = []
+	if key.begins_with("slot:"):
+		var slot: Dictionary = rec.slots()[int(key.substr(5))]
+		for id in items.ids(true):
+			if SmithRecipeDef.slot_fits(slot, items.get_def(id)):
+				cands.append(id)
+	else:
+		cands.append(StringName(key))
+	var rules := Market.load_rules()
+	for id in cands:
+		var d := items.get_def(StringName(String(id)))
+		if d == null:
+			continue
+		for st in Market.stalls():
+			if st.fixed and Market.catalogue(rules, items, st, Market.level(m)).has(d.id):
+				if best == null or Market.price_of(rules, d) < Market.price_of(rules, best):
+					best = d
+				break
+	return best
+
+
+static func _stall_of(m: MetaState, items: ItemDatabase, id: StringName) -> StallDef:
+	for st in Market.stalls():
+		if st.fixed and Market.catalogue(Market.load_rules(), items, st, Market.level(m)).has(id):
+			return st
+	return null
+
+
+## 全部真料都在固定摊现买：返回买到的件数（买不齐 = -1，什么也不留）
+static func _buy_all(f: GameFlow, rec: SmithRecipeDef) -> int:
+	var want: Array = []
+	for key in Smithy.line_keys(rec):
+		var d := _buyable(f.meta, f.items, rec, key)
+		if d == null:
+			return -1
+		var n := int(rec.inputs[key]) if rec.inputs.has(key) else int(rec.slots()[int(key.substr(5))]["count"])
+		for i in n:
+			want.append(d.id)
+	for id in want:
+		if Market.buy_listed(f.meta, Market.load_rules(), f.items, _stall_of(f.meta, f.items, id), id) == null:
+			return -1
+	f.save_meta()
+	return want.size()
+
+
+static func run_rebuy_real_source(t: TestCase) -> void:
+	t.begin("P05-7 · B10 真料补购：来源不再从尘制取得，而是固定摊现买全部真料 → 全真料制作（带一条初始词条）→ 转进补过槽的尘制目标 → 卖 / 炼目标；起终点同账，全程不只增不减，来源那份回收作废")
+	var c := _content()
+	var walked := 0
+	var notes: Array[String] = []
+	for rec in _open(c):
+		var rarity := c.items.get_def(rec.output).rarity
+		if not FILL_FEES.has(rarity):
+			continue
+		for exit in ["sell", "dissolve"]:
+			var f := _flow(c, rec)
+			f.meta.facility_levels[Market.ID] = Market.load_rules().slots_per_level.size()
+			f.save_meta()
+			var start := Ledger.snapshot(f.meta)
+			var a: Array = _craft(f, rec)
+			if a[0] == null:
+				S.cleanup(SLOT)
+				continue
+			var ua := (a[0] as ItemInstance).uid
+			var wa := _worth(f, ua)
+			if _fill(f, ua) != "":
+				S.cleanup(SLOT)
+				continue
+			var before_buy := Ledger.snapshot(f.meta)
+			if _buy_all(f, rec) < 0:
+				notes.append("%s：料在固定摊买不齐" % rec.id)
+				S.cleanup(SLOT)
+				break
+			var bought := -int(Ledger.diff(before_buy, Ledger.snapshot(f.meta))["funds"])
+			var before_real := Ledger.snapshot(f.meta)
+			var src := StandardCraft.craft(f.meta, rec, StandardCraft.MODE_REAL, f.items)
+			f.save_meta()
+			if src == null or (ItemAffixes.of(src).get("rolls", []) as Array).is_empty():
+				notes.append("%s：全真料没有初始词条（%s）" % [rec.id, "做不出" if src == null else "无词条"])
+				S.cleanup(SLOT)
+				break
+			var labor := -int(Ledger.diff(before_real, Ledger.snapshot(f.meta))["funds"])
+			var why := _transfer(f, ua, src.uid)
+			if why != "":
+				notes.append("%s：真料件转不进尘制件（%s）" % [rec.id, why])
+				S.cleanup(SLOT)
+				break
+			var tag := "%s · %s · 真料补购" % [rec.id, exit]
+			t.check(not f.meta.warehouse.has_item(src.uid), "%s：真料来源整件消耗" % tag)
+			t.eq(_worth(f, ua), wa, "%s：目标卖价、炼化所得不涨" % tag)
+			var got := _cash(f, exit, [ua, src.uid, ua])
+			t.eq(int(got["count"]), 1, "%s：只兑现目标一件" % tag)
+			var end := Ledger.snapshot(f.meta)
+			var fee_f := int(FILL_FEES[rarity][0]) + int(TRANSFER_FEES[rarity][0])
+			var fee_d := int(FILL_FEES[rarity][1]) + int(TRANSFER_FEES[rarity][1])
+			var hand_funds: int = START - int(a[1]["funds"]) - fee_f - bought - labor + (int(wa["sell"]) if exit == "sell" else 0)
+			var hand_dust: int = START - int(a[1]["dust"]) - fee_d + (int(wa["dust"]) if exit == "dissolve" else 0)
+			t.eq([int(end["funds"]), int(end["dust"])], [hand_funds, hand_dust], "%s：账 = 起始 − 尘制 − 补槽 − 买料 %d − 工钱 %d − 转移 + 目标回收" % [tag, bought, labor])
+			t.eq(end["items"], {}, "%s：仓库清空" % tag)
+			t.check(Ledger.verdict(Ledger.diff(start, end)) != Ledger.GROW, "%s：%s，不是只增不减" % [tag, Ledger.describe(Ledger.diff(start, end))])
+			t.eq(_disk(f), end, "%s：重读磁盘同账" % tag)
+			walked += 1
+			S.cleanup(SLOT)
+	print("P05-7 B10 真料补购 未走：%s" % ("；".join(notes) if not notes.is_empty() else "无"))
+	t.check(walked >= 2, "至少一张配方两种回收都走通：%d 组" % walked)
