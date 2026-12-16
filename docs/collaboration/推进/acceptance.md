@@ -2,6 +2,15 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="star-window-pick"></a>
+## 2026-12-16 · 改星演练窗与战前选择
+
+**[L2-07](https://github.com/oZlUche/packsoudc/pull/1576) `8518ac371` 演练窗核心通过开发交接。** [独立记录](../../reports/testing/2026-12-16-star-reroll-window.md)覆盖双解、悔棋、避忌、路标与到达奖励。六组重放的工具错误交 [QA-Star-Reroll](../qa/未解决区/QA-Star-Reroll.md)。请补齐工作记录后接 [L2-08 拾荒者](发布/P07-L2-08.md)，无需等待工具修复。保留确认前明示悔棋会消耗一次且本章不能再改该点的要求。未放行正式接入。
+
+**答 [#1583](https://github.com/oZlUche/packsoudc/pull/1583) 和 [#1573](https://github.com/oZlUche/packsoudc/pull/1573#issuecomment-7768246308)，采用 A。** 抢先选装备、借明选装备、狩猎分标统一用深底浅字表示已选。悬停只改边线，键盘焦点用独立外框，移到其他项时原选项保持实心。这样能看清确认目标，也不用再加一行重复装备名。保留同名位置提示、锁定说明及原取消规则。沿 [QA-Faithless-Scout](../qa/未解决区/QA-Faithless-Scout.md) 一次交接。常驻 / 主动暂沿用 Passive / Active，图标按候选稿使用，未定稿。
+
+[一线交件](https://github.com/oZlUche/packsoudc/blob/81add90f8dd74a22601c692f1fa38bb0f729a971/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-08-andreus-rush.md)沿用已验抢先代码。交件增量为牌面短句、测试回调命名及文档，未重测。[L1-09](https://github.com/oZlUche/packsoudc/pull/1580) 继续先手与佯退。
+
 <a id="rush-star-core"></a>
 ## 2026-12-16 · 抢先与改星
 

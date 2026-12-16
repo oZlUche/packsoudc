@@ -53,3 +53,11 @@
 调试加载 [rush_flow 第 149 行](https://github.com/oZlUche/packsoudc/blob/4b89d7e6c2e05fbf08e786e05ba7d49430531385/tests/ui/test_p07_andreus_rush_run_rush_flow.gd#L149) 报 result 与外层后声明变量同名，正常套件退出 0。只核该警告是否仍在，勿将测试变量警告判为战斗错误。
 
 [中英大号可对照的第 3 帧](https://github.com/oZlUche/packsoudc/tree/31bd4c5e1db882016c47d94a10673614e503c47b/docs/reports/testing/evidence/2026-12-16-p07-l1-08-rush/)两件装备按钮的选中差别较小，核是否能在确认前明确指出当前实物。实测第 1、2 帧仍见出生点提示，第 1 帧三张专属牌空圆，沿原单核合流效果。
+
+### 12 月 16 日 · 抢先、借明、狩猎的选中反馈
+
+沿本单交接一次。[#1583 简报](https://github.com/oZlUche/packsoudc/blob/61eaa3c883fa0babf0217ba23286737ece594bdb/docs/collaboration/推进/2026-12-16-claude-QA-Faithless-Scout-Marks.md) 与 [#1573 提问](https://github.com/oZlUche/packsoudc/pull/1573#issuecomment-7768246308) 同题。修复线的 `5c54d3a2a` 未改选中样式。已核对 [抢先](https://github.com/oZlUche/packsoudc/blob/81add90f8dd74a22601c692f1fa38bb0f729a971/ui/game/p07_andreus_rush_run_pick.gd)、[借明](https://github.com/oZlUche/packsoudc/blob/3c2bc9731/ui/game/p07_sun_run_pick.gd) 和 [狩猎](https://github.com/oZlUche/packsoudc/blob/3c2bc9731/ui/game/p07_hunt_run_pick.gd) 三处选择块。选中件和另一件悬停时都用 KEY_HOVER 边线，确认前难以判断目标。
+
+采用 [A 方案](../../推进/acceptance.md#star-window-pick)。修复线按三处所在分支分别接入相同样式，不为取样式合并开发候选。保留既有同名位置标识、已确认说明和禁用原因。锁定后仍能认出已选项，取消后再换的规则不变。失效项不得保留可确认外观。只改呈现，不动目标身份、提交条件、次数、费用、存读。
+
+检验线按三处各自有效候选核中英三档。选甲后悬停或聚焦乙时，甲仍唯一实心，乙未被提交。移出、切换、锁定与取消、同名异格、装备卸下、重复确认分别核相关入口。狩猎只核已有选择位，不开放关闭的提交。抢先交件 `81add90f8` 已改回调参数名，合流时保留其短句并去掉重复改名。#1583 的图标和截图工具由检验线按原单复测。
