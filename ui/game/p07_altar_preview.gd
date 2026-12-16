@@ -6,8 +6,11 @@
 ##   对照前后（[method P07EarthConvert.state_of] / [method P07EarthConvert.compare]），副本随即丢掉。
 ##   物品编号借 [constant P07EarthConvert.UID_BASE] 一段、用完还回去；副本自带随机流，本局的不动；不抽牌、不写档、不显示新候选。
 ## - 确认：先按本局、神坛、来源、目标、开放条件和预览用到的状态重新核对（[method signature]），变了就作废旧预览、要求重看。
+##   核对串在确认这一刻现取所在的点、开着的神坛、这块神坛屏、下拉里选的目标和存档位，打开以后换了哪一样都算变了。
 ##   核对过了只调一次神坛屏原有的 `convert_to(目标)`（真实提交、保存、刷新，接回原补选流程）。连点、旧回调、换场景都挡住。
-## - 取消、返回、关闭：只收起这一块，焦点回到改信键，不写存档。
+## - 取消、返回、关闭：只收起这一块，不写存档。焦点还给打开前拿着焦点、仍可见、仍在这块神坛屏上的那一个；
+##   原来没有焦点就不给；焦点已经到了别处（新页面）也不抢。
+## - 摆法：变化清单在滚动区里，「本趟只能改一次」和「确认前不显示补选」固定在确认键上方，和确认键同屏。
 class_name P07AltarPreview
 extends Control
 
@@ -27,12 +30,17 @@ const TEXT := {
 	"title": {"zh": "改信前先看取舍", "en": "Before you change faith"},
 	"head": {"zh": "%s → %s", "en": "%s → %s"},
 	"lose": {"zh": "拿掉：%s", "en": "Remove: %s"},
-	"keep": {"zh": "保留：%d 级、经验、%s、背包 %d 件", "en": "Keep: level %d, XP, %s, %d things in the bag"},
+	"keep": {"zh": "保留：%d 级、经验、%s", "en": "Keep: level %d, XP, %s"},
+	"items": {"zh": "保留物品 %d 件", "en": "Items kept · %d"},
+	"gone": {"zh": "消失：%s", "en": "Gone: %s"},
 	"keep_cards": {"zh": "通用牌（%s）", "en": "generic cards (%s)"},
 	"stop": {"zh": "停掉：%s的【%s】", "en": "Stop: %s's %s"},
 	"void": {"zh": "作废：正摆着的 %s", "en": "Drop: the cards on display (%s)"},
 	"clear": {"zh": "清空：跟着%s攒下的进度", "en": "Clear: progress built up with %s"},
-	"redraw": {"zh": "补选：质变 %d 次、基础牌 %d 次，先质变后基础", "en": "Redraw: %d qual picks first, then %d base picks"},
+	"redraw": {"zh": "补选：%s", "en": "Redraws: %s"},     # 只有一类：只报类别与次数（QA-Earth-Convert 答复 2）
+	"redraw_two": {"zh": "补选：%s，先质变后基础", "en": "Redraws in order: %s"},     # 两类都有才写先后
+	"redraw_qual": {"zh": "质变 %d 次", "en": "Transformations ×%d"},
+	"redraw_base": {"zh": "基础牌 %d 次", "en": "base cards ×%d"},
 	"owed": {"zh": "补选完照常还欠：普通选牌 %d 次", "en": "Regular picks still owed after that, as before: %d"},
 	"once": {"zh": "本趟只能改一次，改了不能改回", "en": "Once per run; no changing back"},
 	"no_peek": {"zh": "确认前不显示补选会抽到什么", "en": "What the redraws hold is not shown before you confirm"},
@@ -55,9 +63,13 @@ var info: Dictionary = {}
 var sig := ""
 var reason := ""
 var _node_id := -1
+## 看的那一刻用的存档位（换了位就作废）
+var _slot := ""
 var _busy := false
 var _done := false
 var _lines: VBoxContainer = null
+## 固定在确认键上方的那两行（不随清单滚走）
+var _tail: VBoxContainer = null
 var _note: Label = null
 var _confirm: Button = null
 var _again: Button = null
@@ -107,13 +119,15 @@ static func summary(run: RunState, target: StringName) -> Dictionary:
 	return {"reason": "", "info": out}
 
 
-## 核对串：本局、所在神坛、来源、目标、开放条件、能改成谁，和预览用到的那些状态（牌、等级、经验、物品、用过的神坛、正摆着的牌）
+## 核对串：本局（连同这一份局的对象：读档后就是另一份）、这块神坛屏的点 [param node_id]、此刻走到的点、开着神坛的点、
+## 来源、目标、开放条件、能改成谁，和预览用到的那些状态（牌、等级、经验、物品、用过的神坛、正摆着的牌）
 static func signature(run: RunState, node_id: int, target: StringName) -> String:
 	if run == null:
 		return ""
 	var altar := AltarModule.of(run)
 	var targets: Array = altar.convert_targets() if altar != null else []
-	var parts := [run.run_id, node_id, String(run.active_faith_id()), String(target), run.faith_convert, run.faith_converted,
+	var parts := [run.run_id, run.get_instance_id(), node_id, run.travel.current_id if run.travel != null else -1,
+		altar.node if altar != null else -1, String(run.active_faith_id()), String(target), run.faith_convert, run.faith_converted,
 		targets.map(func(g: StringName) -> String: return String(g)), altar.convert_refusal() if altar != null else "x",
 		run.is_over(), P07EarthConvert.state_of(run)]
 	return JSON.stringify(parts).sha256_text()
@@ -148,10 +162,37 @@ func _run() -> RunState:
 	return _flow().run if _flow() != null else null
 
 
+## 这块神坛屏的点（神坛屏给不出就用此刻走到的点）
+func _here() -> int:
+	if screen != null and is_instance_valid(screen) and screen.has_method(&"altar_node_id"):
+		return int(screen.call(&"altar_node_id"))
+	var run := _run()
+	return run.current_node().id if run != null and run.current_node() != null else -1
+
+
+## 神坛屏下拉里此刻选的那位（给不出 = 空）
+func _picked() -> StringName:
+	if screen != null and is_instance_valid(screen) and screen.has_method(&"convert_target"):
+		return StringName(screen.call(&"convert_target"))
+	return &""
+
+
+func _save_slot() -> String:
+	return _flow().save_path if _flow() != null else ""
+
+
+## 「重新查看」：看下拉里此刻选的那位（下拉给不出就还看原来那位）
+func look_again() -> void:
+	if _picked() != &"":
+		god = _picked()
+	look()
+
+
 ## 重新算一遍摘要（第一次打开、「重新查看」都走这里）
 func look() -> void:
 	var run := _run()
-	_node_id = run.current_node().id if run != null and run.current_node() != null else -1
+	_node_id = _here()
+	_slot = _save_slot()
 	var r := summary(run, god) if applies(_flow(), god) else {"reason": R_OFF, "info": {}}
 	reason = String(r["reason"])
 	info = r["info"]
@@ -159,9 +200,13 @@ func look() -> void:
 	_fill()
 
 
-## 现在这份预览还算不算数
+## 现在这份预览还算不算数：所在的点、神坛、下拉的目标、存档位、本局状态都按此刻现取
 func still_valid() -> bool:
-	return not _done and sig != "" and applies(_flow(), god) and signature(_run(), _node_id, god) == sig
+	if _done or sig == "" or not applies(_flow(), god):
+		return false
+	if (_picked() != &"" and _picked() != god) or _save_slot() != _slot:
+		return false
+	return signature(_run(), _here(), god) == sig
 
 
 ## 确认：核对过了才调一次神坛屏原有的改信。返回神坛那句话；空 = 没改（原因在 [member reason]）
@@ -188,7 +233,7 @@ func confirm() -> String:
 	return line
 
 
-## 取消 / 返回 / 关闭：只收起这一块，焦点回到改信键
+## 取消 / 返回 / 关闭：只收起这一块（焦点见 [method _give_focus_back]）
 func cancel() -> void:
 	if _done:
 		return
@@ -202,9 +247,26 @@ func _close(converted: bool) -> void:
 	var layer := get_parent()
 	if layer is CanvasLayer:
 		layer.queue_free()
-	if _focus_before != null and is_instance_valid(_focus_before) and _focus_before.is_visible_in_tree():
-		_focus_before.grab_focus()
+	_give_focus_back()
 	queue_free()
+
+
+## 焦点还给打开前那一个：它还在、可见、能取焦点、仍在这块神坛屏上，神坛屏也还在场；
+## 焦点已经落到这一块以外（比如新页面）就不抢；原来没有就不给
+func _give_focus_back() -> void:
+	var b := _focus_before
+	if b == null or not is_instance_valid(b) or b.is_queued_for_deletion() or not b.is_inside_tree() or not b.is_visible_in_tree():
+		return
+	if b.focus_mode == Control.FOCUS_NONE:
+		return
+	if screen == null or not is_instance_valid(screen) or screen.is_queued_for_deletion() or not screen.is_inside_tree():
+		return
+	if not screen.is_ancestor_of(b) or (screen is CanvasItem and not (screen as CanvasItem).is_visible_in_tree()):
+		return
+	var now := b.get_viewport().gui_get_focus_owner()
+	if now != null and now != b and not is_ancestor_of(now):
+		return
+	b.grab_focus()
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -225,19 +287,48 @@ func lines() -> Array[String]:
 	var lv := LevelModule.of(run) if run != null else null
 	out.append(tx("head") % [god_name(info["old"]), god_name(info["new"])])
 	out.append(tx("lose") % _cards(info["lost"]))
-	out.append(tx("keep") % [lv.level() if lv != null else 0, tx("keep_cards") % _cards(info["kept"]), (info["items_kept"] as Array).size()])
-	for uid in info["temp_stopped"]:
-		out.append(tx("stop") % [item_name(int(uid)), UiText.t("build.guard")])
+	out.append(tx("keep") % [lv.level() if lv != null else 0, tx("keep_cards") % _cards(info["kept"])])
+	out.append(tx("items") % (info["items_kept"] as Array).size())     # 棋盘、暂存区、保险区合计；失效的效果另起一行
+	var stopped := _item_counts(info["temp_stopped"])
+	for k in stopped:
+		out.append(tx("stop") % [_times(k, int(stopped[k])), UiText.t("build.guard")])
+	var gone := _item_counts(info.get("items_gone", []))
+	if not gone.is_empty():
+		var names: Array[String] = []
+		for k in gone:
+			names.append(_times(String(k), int(gone[k])))
+		out.append(tx("gone") % tx("sep").join(names))
 	if not (info["old_offer"] as Array).is_empty():
 		out.append(tx("void") % _names(info["old_offer"]))
 	if bool(info["old_state"]):
 		out.append(tx("clear") % god_name(info["old"]))
-	out.append(tx("redraw") % [int(info["repick_qual"]), int(info["repick_base"])])
+	var redraw := redraw_text(int(info["repick_qual"]), int(info["repick_base"]))
+	if redraw != "":
+		out.append(redraw)
 	if int(info["regular"]) > 0:
 		out.append(tx("owed") % int(info["regular"]))
-	out.append(tx("once"))
-	out.append(tx("no_peek"))
 	return out
+
+
+## 固定在确认键上方的两行（有预览才有）
+func tail_lines() -> Array[String]:
+	var out: Array[String] = []
+	if not info.is_empty():
+		out.append(tx("once"))
+		out.append(tx("no_peek"))
+	return out
+
+
+## 补选那一行：只列有的那几类和先后（两类都没有 = 空，不写这一行）
+static func redraw_text(qual: int, base: int) -> String:
+	var parts: Array[String] = []
+	if qual > 0:
+		parts.append(tx("redraw_qual") % qual)
+	if base > 0:
+		parts.append(tx("redraw_base") % base)
+	if parts.is_empty():
+		return ""
+	return tx("redraw_two" if parts.size() > 1 else "redraw") % tx("sep").join(parts)
 
 
 func god_name(g: StringName) -> String:
@@ -261,6 +352,19 @@ func item_name(uid: int) -> String:
 	return str(uid)
 
 
+## 一串物品编号按名字合计：名字 → 件数（同名同状态合一行）
+func _item_counts(uids: Array) -> Dictionary:
+	var out := {}
+	for uid in uids:
+		var n := item_name(int(uid))
+		out[n] = int(out.get(n, 0)) + 1
+	return out
+
+
+func _times(label: String, n: int) -> String:
+	return label if n <= 1 else tx("times") % [label, n]
+
+
 func _cards(counts: Dictionary) -> String:
 	var parts: Array[String] = []
 	for k in counts:
@@ -269,10 +373,15 @@ func _cards(counts: Dictionary) -> String:
 	return tx("sep").join(parts) if not parts.is_empty() else tx("none")
 
 
+## 正摆着的牌：同名合计（甄选 ×3）
 func _names(ids: Array) -> String:
-	var parts: Array[String] = []
+	var counts := {}
 	for c in ids:
-		parts.append(card_name(StringName(String(c))))
+		var n := card_name(StringName(String(c)))
+		counts[n] = int(counts.get(n, 0)) + 1
+	var parts: Array[String] = []
+	for n in counts:
+		parts.append(_times(String(n), int(counts[n])))
 	return tx("sep").join(parts) if not parts.is_empty() else tx("none")
 
 
@@ -321,6 +430,9 @@ func _build() -> void:
 	_lines.name = "PreviewLines"
 	_lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_lines)
+	_tail = UiTheme.vbox(4)
+	_tail.name = "PreviewTail"
+	col.add_child(_tail)
 	_note = UiTheme.fixed_color(UiTheme.make_wrapped("", 16, UiTheme.STONE_GOLD, WIDTH), UiTheme.STONE_GOLD)
 	_note.name = "PreviewNote"
 	_note.visible = false
@@ -332,7 +444,7 @@ func _build() -> void:
 	_confirm.name = "PreviewConfirm"
 	_confirm.toggle_mode = false
 	keys.add_child(_confirm)
-	_again = StoneChip.make(tx("again"), look)
+	_again = StoneChip.make(tx("again"), look_again)
 	_again.name = "PreviewAgain"
 	_again.toggle_mode = false
 	keys.add_child(_again)
@@ -351,6 +463,13 @@ func _fill() -> void:
 		var l := UiTheme.fixed_color(UiTheme.make_wrapped(shown[i], 18, Color("f6e8cd"), WIDTH - 20), Color("f6e8cd"))
 		l.name = "PreviewLine%d" % i
 		_lines.add_child(l)
+	UiTheme.clear_children(_tail)
+	var tail := tail_lines()
+	for i in tail.size():
+		var l := UiTheme.fixed_color(UiTheme.make_wrapped(tail[i], 16, UiTheme.STONE_GOLD, WIDTH), UiTheme.STONE_GOLD)
+		l.name = "PreviewTail%d" % i
+		_tail.add_child(l)
+	_tail.visible = not tail.is_empty()
 	var ok := sig != ""
 	_note.visible = not ok and reason in [R_STALE, R_FAILED]
 	_note.text = tx("stale") if reason == R_STALE else (tx("failed") if reason == R_FAILED else "")
