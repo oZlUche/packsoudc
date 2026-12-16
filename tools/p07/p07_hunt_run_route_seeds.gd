@@ -26,7 +26,7 @@ func _process(_d: float) -> bool:
 			if not ((n.type == &"battle" or n.type == &"elite") and EnemyKit.has_enemy(n.content)):
 				run.dispose()
 				continue
-			var kit := OS.get_environment("HUNT_KIT")     # 受控装备：真实物品（不改任何数值），逗号分隔的物品 id
+			var kit := OS.get_environment("HUNT_KIT")     # 受控装备：真实物品（不改任何数值），以英文 , 分隔的物品 id
 			if kit != "":
 				var board := GridInventory.new(Vector2i(7, 7), RunState.BOARD_ID, false)
 				for iid in kit.split(","):
