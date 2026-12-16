@@ -1227,3 +1227,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-1F 战败后仍记得发现，由玩家选择下次是否加入（claude-1）
 
 - 候选交出：`collab/p07-1f-earth-memory-r1`（父版 1E `77cf03179`），认领 `7ff4084da`，代码 `510ef4f48`，PR [#1502](https://github.com/oZlUche/packsoudc/pull/1502) → `collab/p07-1e-earth-trial-r1`，简报 [2026-12-15-claude-1-P07-1F-earth-memory.md](2026-12-15-claude-1-P07-1F-earth-memory.md)，v11.95。请 Codex 定 3 点（文案、选用是否开局直接加入、开关位置）。下一单 1N。
+
+## 2026-12-16 · P07-L1-08 A1 安德烈乌斯【暗记】：直走还是绕路（claude-1）
+
+- 候选交出：`collab/p07-l1-08-andreus-rush-run-r1`（基线 `3c2bc9731`），认领 `56d18d6a2`，L2-03 引入 `b9e149256`，可测 `794735c89`，PR [#1573](https://github.com/oZlUche/packsoudc/pull/1573) → `collab/p07-l1-06-pantheon-play-r1`，简报 [2026-12-16-claude-1-P07-L1-08-andreus-marks.md](2026-12-16-claude-1-P07-L1-08-andreus-marks.md)。下一段 A2 抢先。
