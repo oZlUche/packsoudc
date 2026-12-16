@@ -1,0 +1,169 @@
+01 start
+   ok  Wits 3/3, stage none
+   ok  marked practice only
+   ok  the history lists every change
+02 up_first
+   ok  Wits 3/3, stage none
+   ok  six character cards and the normal cards, no keep one back
+   ok  the history lists every change
+03 skip
+   ok  Wits 3/3, stage none
+   ok  the history lists every change
+04 face
+   ok  Wits 3/3, stage arrive
+   ok  the history lists every change
+05 pick_ambush
+   ok  Wits 3/3, stage arrive
+   ok  the confirm panel: 1 Wit (3 → 2), nothing paid yet
+   ok  the history lists every change
+06 withdraw
+   ok  Wits 3/3, stage arrive
+   ok  withdrawn: nothing paid, no panel
+   ok  the history lists every change
+07 steal1
+   ok  Wits 2/3, stage pick
+   ok  the history lists every change
+08 same
+   ok  Wits 2/3, stage pick
+   ok  the same request: the same result
+   ok  the history lists every change
+09 take
+   ok  Wits 2/3, stage tidy
+   ok  the history lists every change
+10 tidy
+   ok  Wits 2/3, stage back
+   ok  back on the page: steal again, slip away for 1; free escape and ambush greyed
+   ok  the history lists every change
+11 old
+   ok  Wits 2/3, stage back
+   ok  an older page: refused
+   ok  the history lists every change
+12 slip
+   ok  Wits 1/3, stage done
+   ok  the history lists every change
+13 save
+   ok  Wits 1/3, stage done
+   ok  the history lists every change
+14 again
+   ok  Wits 1/3, stage arrive
+   ok  a new encounter: nothing stolen this time, the free escape is back
+   ok  the history lists every change
+15 free
+   ok  Wits 1/3, stage done
+   ok  the history lists every change
+16 load
+   ok  Wits 1/3, stage done
+   ok  read back: the encounter of the save, page still closed
+   ok  the history lists every change
+17 up_keep
+   ok  Wits 1/3, stage done
+   ok  after the first spend: keep one back, preview 1/3 → 2/4
+   ok  the history lists every change
+18 keep1
+   ok  Wits 2/4, stage done
+   ok  the upgrade record shows before and after
+   ok  the history lists every change
+19 keep_same
+   ok  Wits 2/4, stage done
+   ok  the same request: the same result
+   ok  the history lists every change
+20 keep2
+   ok  Wits 3/5, stage done
+   ok  the upgrade record shows before and after
+   ok  the history lists every change
+21 keep3
+   ok  Wits 4/6, stage done
+   ok  the upgrade record shows before and after
+   ok  the history lists every change
+22 rest
+   ok  Wits 5/6, stage done
+   ok  the history lists every change
+23 rest_again
+   ok  Wits 5/6, stage done
+   ok  the same rest: nothing more
+   ok  the history lists every change
+24 rest_cancel
+   ok  Wits 5/6, stage done
+   ok  a cancelled rest: nothing
+   ok  the history lists every change
+25 off
+   ok  Wits 5/6, stage none
+   ok  the history lists every change
+26 face2
+   ok  Wits 5/6, stage arrive
+   ok  back at E1: a new encounter, the enemy's next hand is its second
+   ok  the history lists every change
+27 choose2
+   ok  Wits 5/6, stage arrive
+   ok  the history lists every change
+28 fail_on
+   ok  Wits 5/6, stage arrive
+   ok  the history lists every change
+29 fail_write
+   ok  Wits 5/6, stage arrive
+   ok  the write failed: nothing paid, the choice still waits
+   ok  the history lists every change
+30 steal2
+   ok  Wits 4/6, stage pick
+   ok  the history lists every change
+31 take2
+   ok  Wits 4/6, stage back
+   ok  the history lists every change
+32 drop
+   ok  Wits 4/6, stage back
+   ok  dropped: nothing back, slip away still costs 1, the free escape does not return
+   ok  the history lists every change
+33 steal3
+   ok  Wits 3/6, stage forced
+   ok  caught: only fight and the feint
+   ok  the history lists every change
+34 feint
+   ok  Wits 3/6, stage done
+   ok  the history lists every change
+35 lost
+   ok  Wits 3/6, stage ransom
+   ok  the history lists every change
+36 no_deal
+   ok  Wits 3/6, stage ransom
+   ok  no deal: nothing paid
+   ok  the history lists every change
+37 deal
+   ok  Wits 2/6, stage done
+   ok  the history lists every change
+38 settle
+   ok  Wits 2/6, stage none
+   ok  the history lists every change
+39 map
+   ok  Wits 2/6, stage none
+   ok  a map or faith change: copies unchanged
+   ok  the history lists every change
+40 faith
+   ok  Wits 2/6, stage none
+   ok  a map or faith change: copies unchanged
+   ok  the history lists every change
+41 up_cards
+   ok  Wits 2/6, stage none
+   ok  keep one back and case the mark offered
+   ok  the history lists every change
+42 case
+   ok  Wits 2/6, stage none
+   ok  case the mark: 1 copy
+   ok  the history lists every change
+43 new_run
+   ok  Wits 3/3, stage none
+   ok  a new run: 3/3, no copies
+   ok  the history lists every change
+44 up_new
+   ok  Wits 3/3, stage none
+   ok  six character cards and the normal cards, no keep one back
+   ok  the history lists every change
+45 old_save
+   ok  Wits 1/3, stage none
+   ok  an old save with 1 left: 1/3, not topped up
+   ok  the history lists every change
+46 close_window
+   ok  closed
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 46 steps · 0 mismatches
