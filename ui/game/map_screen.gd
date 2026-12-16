@@ -1606,6 +1606,13 @@ func show_level_pick() -> bool:
 		lv.picked.connect(func(_card: StringName) -> void:
 			if is_instance_valid(sbox):
 				sbox.queue_free(), CONNECT_ONE_SHOT)
+	var graft := flow.nature_graft_run_offer()     # P07-L1-11：奉自然、见过治疗线索后，普通选牌附一块可跳过的「接枝」
+	if graft != "":
+		var gbox := P07NatureGraftRunBox.new(flow, graft)
+		panel.add_child(gbox)
+		lv.picked.connect(func(_card: StringName) -> void:
+			if is_instance_valid(gbox):
+				gbox.queue_free(), CONNECT_ONE_SHOT)
 	if CoachOverlay.due(flow, LEVEL_COACH):
 		_show_level_coach.call_deferred()     # 377：第一次升级讲一遍三选一（等这一帧排好版再指）
 	return true
@@ -1735,6 +1742,11 @@ func earth_trial_box() -> EarthTrialBox:
 func hunt_run_box() -> P07HuntRunBox:
 	return _level_pick.find_child("HuntRun", true, false) as P07HuntRunBox if _level_pick != null else null
 ## P07-L1-05：选牌框下那一块「借明」（没附 / 已经答了 = null）
+## P07-L1-11：选牌框下那一块「接枝」（没附 / 已经答了 = null）
+func nature_graft_run_box() -> P07NatureGraftRunBox:
+	return _level_pick.find_child("NatureGraftRun", true, false) as P07NatureGraftRunBox if _level_pick != null else null
+
+
 func sun_run_box() -> P07SunRunBox:
 	return _level_pick.find_child("SunRun", true, false) as P07SunRunBox if _level_pick != null else null
 
