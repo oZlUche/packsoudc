@@ -221,7 +221,7 @@ static func drop(s0: Dictionary, k: String) -> Dictionary:
 	var s := s0.duplicate(true)
 	(s["dropped"] as Array).append(k)
 	_log(s, ["drop", k])
-	return _done(s, {"key": k})
+	return _done(s, {"key": k, "dropped": true})
 
 
 static func _taken_at(s: Dictionary, k: String) -> int:
@@ -341,7 +341,7 @@ const TEXT := {
 		X_NO_MARK: "没有暗记，看不到预告",
 		X_UNSEEN: "暗记看不出什么",
 		X_USED: "暗记只预告第一手",
-		"mark": "暗记：第一手的第一件占 %s",
+		"mark": "暗记：第一手的第一件大小为「%s」",
 	},
 	"en": {
 		OUT_COIN: "bullion",
@@ -364,7 +364,7 @@ const TEXT := {
 		X_NO_MARK: "No mark, no hint",
 		X_UNSEEN: "The mark shows nothing",
 		X_USED: "The mark only hints at the first steal",
-		"mark": "Mark: the first steal's first item takes %s",
+		"mark": "Mark: the first steal's first item is %s",
 	},
 }
 
