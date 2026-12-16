@@ -1,4 +1,5 @@
-## P07-L1-16: the hero's role cards under the normal cards of a normal pick (A1: 「留一手」). A key opens and closes
+## P07-L1-16: the hero's role cards under the normal cards of a normal pick (「留一手」 takes the pick; the six dodge
+## cards show their preview read-only until their effects are wired). A key opens and closes
 ## the row; the cards share the one pick with the normal cards. Same parchment face as the level cards, ribbon
 ## 「角色」. Shown only when the pick on show offers any ([method P07EncounterActions.role_offer]); the page keeps the
 ## pick's identity it was built for, so an old page is refused when the pick has moved on.
@@ -10,7 +11,10 @@ var panel: LevelPickPanel = null
 var up := ""
 var opened := false
 var _key: Button = null
-var _row: HBoxContainer = null
+var _row: HFlowContainer = null
+## Cards a line (seven would not fit one: four, then three)
+const PER_LINE := 4
+const GAP := 16
 
 
 func _init(p_panel: LevelPickPanel) -> void:
@@ -22,9 +26,10 @@ func _init(p_panel: LevelPickPanel) -> void:
 	_key.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_key.pressed.connect(func(): toggle())
 	add_child(_key)
-	_row = UiTheme.hbox(16)
+	_row = UiTheme.hflow(GAP)
 	_row.name = "RoleRow"
-	_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_row.alignment = FlowContainer.ALIGNMENT_CENTER
+	_row.custom_minimum_size.x = PER_LINE * LevelPickPanel.CARD_W + (PER_LINE - 1) * GAP
 	add_child(_row)
 	visible = false
 
@@ -109,6 +114,15 @@ static func make(run: RunState, card: String, on_press: Callable) -> Button:
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.custom_minimum_size.x = w - 28
 	col.add_child(body)
+	if not bool(face_text["live"]):
+		btn.disabled = true     # effect not wired yet: read-only, the pick is not spent
+		btn.tooltip_text = P07EncounterActions.tx("preview")
+		face.modulate = Color(1, 1, 1, 0.72)
+		var note := UiTheme.make_label(P07EncounterActions.tx("preview"), 12, UiTheme.INK_SOFT)
+		note.name = "Preview"
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		note.custom_minimum_size.x = w - 28
+		col.add_child(note)
 	var ribbon := PanelContainer.new()
 	ribbon.name = "Ribbon"
 	UiTheme.box_panel(ribbon, UiTheme.art_box("level/ribbon_explore"))
@@ -124,6 +138,6 @@ static func make(run: RunState, card: String, on_press: Callable) -> Button:
 	btn.add_child(ribbon)
 	ribbon.resized.connect(func(): ribbon.position.x = (w - ribbon.size.x) / 2.0)
 	col.resized.connect(func(): btn.custom_minimum_size.y = maxf(LevelPickPanel.CARD_H, col.position.y + col.size.y + 14.0))
-	for c in [face, medal, col, title, body, ribbon, tag]:
+	for c in [face, medal, col, title, body, ribbon, tag] + col.get_children():
 		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return btn

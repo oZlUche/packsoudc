@@ -82,12 +82,14 @@ func _process(_d: float) -> bool:
 		shot("2_stay")
 		var owed: LevelPickPanel = _map.level_pick_panel()
 		if owed != null:
-			owed.choose(0)     # 走来时升的那一级（开在偷袭之前，不给角色牌）：照常拿一张普通牌
+			owed.choose(0)     # 走来时升的那一级（开在偷袭之前，不给「留一手」）：照常拿一张普通牌
 			_map.close_level_pick()
 		var stay = _map.stay_box()
 		if stay != null:
 			print("AGAIN ", stay.again())
 		_pre = _g.overlay()
+	if _f == 55 and _pre != null and _pre.actions_menu() != null:
+		_pre.actions_menu().toggle()     # A2：大字号时偷袭收在「行动」里：展开拍
 	if _f == 65:
 		shot("3_again")
 		print("AMBUSH ", _pre.ambush())

@@ -190,8 +190,9 @@ func open(payload: Dictionary) -> void:
 		corner.add_child(plate)
 	if bool(_escape_view.get("shown", false)):
 		var sure := bool(_escape_view["sure"])
-		_escape_btn = _make_art_key(RETREAT_ART, P07EncounterActions.tx("escape") % int(_escape_view["pct"]),
-			P07EncounterActions.tx("escape_sure_tip" if sure else "escape_tip"), func(): escape_try())
+		var slip_away := String(_escape_view["act"]) == P07ActionLedger.A_SLIP     # A2：这次偷到了东西 = 保证溜走，耗 1
+		_escape_btn = _make_art_key(RETREAT_ART, P07EncounterActions.tx("slip" if slip_away else "escape") % int(_escape_view["pct"]),
+			P07EncounterActions.tx("slip_tip" if slip_away else ("escape_sure_tip" if sure else "escape_tip")), func(): escape_try())
 		_escape_btn.name = "EscapeKey"
 		_escape_btn.art_label_size = mini(_escape_btn.art_label_size, ESCAPE_FONT)
 		var why := String(_escape_view["why"])
@@ -202,6 +203,8 @@ func open(payload: Dictionary) -> void:
 	elif flow.retreat_reason() == "":
 		_retreat_btn = _make_art_key(RETREAT_ART, UiText.t("pre.retreat"), UiText.t("pre.retreat_tip"), func(): retreat())
 		corner.add_child(_retreat_btn)
+	if P07EncounterActions.on(flow.run) and narrow() and _ambush_btn != null:
+		_fold_actions(corner)     # P07-L1-16 A2：窄屏把偷袭收进「行动」，逃跑留在原处（以后还有偷东西）
 	foot.add_child(corner)
 	buttons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(buttons)
@@ -306,6 +309,31 @@ func escape_try() -> Dictionary:
 	return res
 
 
+## P07-L1-16 A2：按字号折算后的版面宽比这窄就把行动收进一个键（画面宽固定 1600 起：大字号 1600 / 1.25 = 1280 算窄）
+const NARROW_W := 1400.0
+var _actions: P07EncounterActionsMenu = null
+
+
+func narrow() -> bool:
+	var w := get_viewport_rect().size.x if is_inside_tree() else float(DisplayServer.window_get_size().x)
+	return w / maxf(UiTheme.text_scale, 0.01) < NARROW_W
+
+
+## 「行动 2/3」：随机应变那一行让位给它，偷袭进它的列表；逃跑 / 溜走留在角上（两块棋盘、两排属性签不动）
+func _fold_actions(corner: VBoxContainer) -> void:
+	var ch := P07EncounterActions.chances(flow.run)
+	_actions = P07EncounterActionsMenu.new(P07EncounterActions.tx("actions") % [ch.x, ch.y], P07EncounterActions.tx("actions_tip"))
+	if _chances != null:
+		_chances.get_parent().visible = false
+	_actions.hold(_ambush_btn)
+	corner.add_child(_actions)
+	corner.move_child(_actions, 0)     # 逃跑键之上
+
+
+func actions_menu() -> P07EncounterActionsMenu:
+	return _actions
+
+
 ## P07-L1-16：这一屏的「逃跑」键、共享次数那一行（测试看；没有 = null）
 func escape_button() -> IconButton:
 	return _escape_btn
@@ -352,6 +380,8 @@ func ambush_reason() -> String:
 	if amb == null:
 		return UiText.t("log.no_skill")
 	var why := can_start()
+	if why == "":
+		why = P07EncounterActions.ambush_why(flow.run)     # P07-L1-16 A2：这次已偷到 / 失手被缠：本场不再偷袭
 	return why if why != "" else flow.run.skills.can_use(amb.id)
 
 

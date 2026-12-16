@@ -1,7 +1,7 @@
 ## P07-L1-16 A1 正式流程（Godot 4.7.1，安德烈乌斯，种子 38，出生点 7，候选开关开）：走到最近的普通战斗点 → 战前屏左下
 ## 「退回」的位置是「逃跑 100%」，上面一行「随机应变 3/3」→ 按下：回地图、人留在原点，「已脱身 · 敌人仍在」+「再次挑战」→
 ## 再按一次旧页的键不重来 → 「再次挑战」回战前屏（新一次接敌）→ 开战。之后偷袭花掉一次 → 升级的普通选牌框下有「角色牌 ▶」，
-## 展开是「留一手」（2/3 → 3/4），拿它：这一次算选过、不发普通牌。另：开关关着仍是「退回」、没有角色牌。
+## 展开是「留一手」（2/3 → 3/4）和六张闪避牌（A2：只给预览），拿「留一手」：这一次算选过、不发普通牌。另：开关关着仍是「退回」、没有角色牌。
 extends RefCounted
 
 const Formal := preload("res://tests/run/p04_formal.gd")
@@ -109,16 +109,27 @@ static func frame_keep(t: TestCase, root: Window) -> void:
 		if box == null:
 			R._free(g)
 			continue
-		t.eq(box.key().text, ("角色牌 ▶ · 1" if lang == "zh" else "Hero cards ▶ · 1"), "%s：收着，写着几张" % lang)
+		t.eq(box.key().text, ("角色牌 ▶ · 7" if lang == "zh" else "Hero cards ▶ · 7"), "%s：收着，写着几张" % lang)
 		t.eq(box.cards().size(), 0, "%s：收着不摆牌" % lang)
 		box.key().pressed.emit()
 		var cards := box.cards()
-		t.eq(cards.size(), 1, "%s：展开一张" % lang)
-		if cards.is_empty():
+		var names: Array[String] = []
+		for c in cards:
+			names.append(String(c.name))
+		t.eq(names, ["Role_keep", "Role_light_step", "Role_scurry", "Role_momentum", "Role_see_through", "Role_seize", "Role_case_mark"],
+			"%s：展开七张：「留一手」+ 六张闪避牌" % lang)
+		if cards.size() != 7:
 			R._free(g)
 			continue
+		var light := cards[1] as Button
+		t.eq([light.disabled, light.find_child("Preview", true, false) != null, (cards[0] as Button).disabled], [true, true, false],
+			"%s：六张只给预览（灰、写着暂不能选），「留一手」可选" % lang)
+		t.eq((light.find_child("Body", true, false) as Label).text, ("开场闪避 1 → 2 层" if lang == "zh" else "Opening Dodge 1 → 2 layers"),
+			"%s：轻步从自带的 1 层起算" % lang)
+		var before_preview := lv.picks_done
+		panel.choose_role("light_step")
+		t.eq(lv.picks_done, before_preview, "%s：按预览牌不占这次选牌" % lang)
 		var card := cards[0]
-		t.eq(card.name, "Role_keep", "%s：「留一手」" % lang)
 		var body := (card.find_child("Body", true, false) as Label).text
 		t.eq(body, ("随机应变上限和剩余各加一\n2/3 → 3/4" if lang == "zh" else "Wits cap and Wits left +1 each\n2/3 → 3/4"), "%s：前后值" % lang)
 		var done_before := lv.picks_done
@@ -153,3 +164,38 @@ static func frame_off(t: TestCase, root: Window) -> void:
 	var panel: LevelPickPanel = map.level_pick_panel()
 	t.check(panel != null and not panel.role_box.visible, "选牌框没有角色牌")
 	R._free(g)
+
+
+static func frame_narrow(t: TestCase, root: Window) -> void:
+	t.begin("P07-L1-16 A2 · 窄版面（大字号）：偷袭收进「行动 3/3」，逃跑留在角上；中字号不收")
+	var was := UiText.lang
+	var scale_was := UiTheme.text_scale
+	for wide in [false, true]:
+		var g := _start(root, true)
+		if g == null:
+			t.check(false, "出发")
+			continue
+		UiText.lang = "zh"
+		UiTheme.text_scale = 1.125 if wide else 1.25     # 只改版面判断用的倍率（不重填主题）
+		var flow: GameFlow = g.flow
+		var target := _nearest(flow.run)
+		t.check(target >= 0 and Support.walk_to(flow, target, GameFlow.Screen.PREBATTLE), "走到战斗点")
+		var pre = g.overlay()
+		var menu: P07EncounterActionsMenu = pre.actions_menu() if pre != null else null
+		var esc: IconButton = pre.escape_button() if pre != null else null
+		if wide:
+			t.is_null(menu, "中字号：不收")
+			t.check(pre != null and pre.ambush_button() != null and pre.ambush_button().get_parent().name != "ActionList", "偷袭在原处")
+		else:
+			t.not_null(menu, "大字号：有「行动」")
+			if menu != null:
+				t.eq([menu.key().text, menu.opened(), menu.held().size()], ["行动 3/3", false, 1], "「行动 3/3」收着，里面一个")
+				t.eq(menu.held()[0], pre.ambush_button(), "里面是偷袭")
+				t.check(esc != null and esc.get_parent() == menu.get_parent() and esc.get_parent().get_child(0) == menu, "逃跑留在角上，「行动」在它上面")
+				t.check(not (pre.chances_label() as Label).get_parent().visible, "随机应变那一行让位")
+				menu.key().pressed.emit()
+				t.check(menu.opened(), "按下展开")
+		UiTheme.text_scale = scale_was
+		R._free(g)
+	UiTheme.text_scale = scale_was
+	UiText.lang = was

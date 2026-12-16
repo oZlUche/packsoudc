@@ -29,8 +29,11 @@ const V := 1
 const ANDREUS := &"andreus"
 ## The shared chances live on this skill (Andreus' ambush)
 const AMBUSH := &"ambush"
-## Role cards wired in A1 (the other six come with A2)
-const A1_CARDS: Array[String] = [C.C_KEEP]
+## Role cards whose effect is wired (taking them spends the pick). The other six of L2-14 are offered as a read-only
+## preview until their effects are wired (battle: L1-18; case the mark: L1-17): shown, never taken, no pick spent
+const LIVE_CARDS: Array[String] = [C.C_KEEP]
+## Andreus' inherent opening dodge layers (the light step base); no other opening source exists yet
+const OPENING_BASE := 1
 
 # Reasons ("" = done)
 const X_OFF := "off"
@@ -39,6 +42,7 @@ const X_NO_STAY := "no_stay"
 const X_STALE := "stale"
 const X_NO_UP := "no_up"
 const X_NOT_ROLE := "not_role"
+const X_PREVIEW := "preview"
 
 
 #region state
@@ -213,18 +217,20 @@ static func flee_pct(run: RunState) -> int:
 ## What the pre-battle page shows instead of 「退回」: {shown, act, pct, why, req, enc, ver, sure}. Not shown = keep the
 ## old page (switch off, not a fixed point, the encounter is no longer at its first choice)
 static func escape_view(run: RunState) -> Dictionary:
-	var out := {"shown": false, "act": "", "pct": 0, "why": "", "req": "", "enc": 0, "ver": 0, "sure": false}
+	var out := {"shown": false, "act": "", "pct": 0, "why": "", "req": "", "enc": 0, "ver": 0, "sure": false, "cost": 0}
 	var node := pending_fixed(run)
 	if node == null:
 		return out
 	var s := ledger(run)
-	if L.stage(s) != L.ST_ARRIVE or String(L.enc(s)["enemy"]) != enemy_key(run, node):
-		return out
+	if not L.stage(s) in [L.ST_ARRIVE, L.ST_BACK] or String(L.enc(s)["enemy"]) != enemy_key(run, node):
+		return out     # caught after a missed steal, picking or tidying: no way out from this page
 	var andreus := is_andreus(run)
+	var stolen := int(L.enc(s)["stolen"]) > 0
 	out["shown"] = true
 	out["sure"] = andreus
-	out["act"] = L.A_FREE if andreus else L.A_FLEE
+	out["act"] = (L.A_SLIP if stolen else L.A_FREE) if andreus else L.A_FLEE
 	out["pct"] = 100 if andreus else flee_pct(run)
+	out["cost"] = int(L.COST.get(String(out["act"]), 0))
 	var why := L.why_not(s, String(out["act"]))
 	if why != L.X_OK:
 		out["why"] = L.text(why, UiText.lang)
@@ -286,6 +292,8 @@ static func escape(run: RunState, view: Dictionary) -> Dictionary:
 	out["roll"] = roll
 	if not bool(step["ok"]):
 		return out
+	if int((step["res"] as Dictionary)["cost"]) > 0:
+		run.skills.spend_use(AMBUSH)     # slipping away after a theft: the shared chance, counted as a real spend
 	_put(run, step["state"])
 	var outcome := String((step["res"] as Dictionary)["outcome"])
 	out["outcome"] = outcome
@@ -295,6 +303,71 @@ static func escape(run: RunState, view: Dictionary) -> Dictionary:
 		run.events.pending_battle = {}
 		run.encounter_actions["stay"] = node.id
 	return out
+
+
+## Why the old ambush cannot be used on this encounter ("" = its own rules decide): once something was stolen here,
+## or caught after a miss, no ambush this time (ruling action-a1 7)
+static func ambush_why(run: RunState) -> String:
+	if pending_fixed(run) == null:
+		return ""
+	var s := ledger(run)
+	if int(L.enc(s)["stolen"]) > 0:
+		return L.text(L.X_STOLEN, UiText.lang)
+	if L.stage(s) == L.ST_FORCED:
+		return L.text(L.X_FORCED, UiText.lang)
+	return ""
+
+
+#region hand-off to L1-17 (stealing)
+## Submit one steal hand on the open encounter: [param q] = req, enc, ver, hand and the fixed L2-13 record (input hit /
+## miss, empty, item, cells). Pays the shared chance on a real try (a miss too), never on a known-empty pool. Result:
+## the ledger's (ok, why, cost, outcome pick / forced, hand, left, cap, replay)
+static func steal(run: RunState, q: Dictionary) -> Dictionary:
+	if not on(run) or pending_fixed(run) == null:
+		return {"ok": false, "why": X_NOT_FIXED}
+	var qq := q.duplicate()
+	qq["act"] = L.A_STEAL
+	var step := L.request(ledger(run), qq)
+	var res: Dictionary = step["res"]
+	if bool(step["ok"]) and not bool(res.get("replay", false)) and int(res.get("cost", 0)) > 0:
+		run.skills.spend_use(AMBUSH)
+	if bool(step["ok"]) or String(step["why"]) == L.X_EMPTY:
+		_put(run, step["state"])     # a known-empty pool is remembered (nothing paid)
+	return res
+
+
+## Took what the landed hand showed (pick → tidy), done tidying (tidy → back on the page), dropped something: nothing
+## is given back, the stolen mark and cells stay. "" = done
+static func took(run: RunState) -> String:
+	return _move(run, L.took(ledger(run)))
+
+
+static func tidied(run: RunState) -> String:
+	return _move(run, L.tidied(ledger(run)))
+
+
+static func dropped(run: RunState, item: String) -> String:
+	return _move(run, L.dropped(ledger(run), item))
+
+
+static func _move(run: RunState, step: Dictionary) -> String:
+	if bool(step["ok"]):
+		_put(run, step["state"])
+	return String(step["why"])
+
+
+## The encounter as L1-17 / QA read it: enemy key, encounter number, stage and its version, next hand on this enemy,
+## stolen / cells / tries this encounter, chances, the last escape and where the hero stays
+static func handoff(run: RunState) -> Dictionary:
+	if not on(run):
+		return {}
+	var s := ledger(run)
+	var e := L.enc(s)
+	return {"enemy": String(e["enemy"]), "enc": int(e["no"]), "stage": String(e["stage"]), "ver": int(s["ver"]),
+		"hand": L.next_hand(s), "stolen": int(e["stolen"]), "cells": int(e["cells"]), "tried": (e["tried"] as Array).duplicate(),
+		"left": int(s["left"]), "cap": int(s["cap"]), "last": (run.encounter_actions.get("last", {}) as Dictionary).duplicate(),
+		"stay": int(run.encounter_actions.get("stay", -1))}
+#endregion
 
 
 ## The point the hero escaped from and still stands on (unused, nothing waiting, on the map), else null
@@ -337,7 +410,17 @@ static func _up_ctx(run: RunState, level: LevelModule) -> Dictionary:
 	var ids: Array = []
 	for cid in level.offer():
 		ids.append(String(cid))
-	return {"generic": ids, "faith": String(run.active_faith_id())}
+	return {"generic": ids, "faith": String(run.active_faith_id()), "base": opening_base(run)}
+
+
+## The opening dodge layers the hero's next fight is sure to start with before light step (ruling ledger-a2 7): Andreus'
+## inherent 1 plus any other opening source in effect (none yet); never the light step itself or what a fight left
+static func opening_base(run: RunState) -> int:
+	return OPENING_BASE if is_andreus(run) else 0
+
+
+static func live(card: String) -> bool:
+	return card in LIVE_CARDS
 
 
 ## Open the role offer of the normal pick on show (once per pick: opening again gives the first offer back). The first
@@ -355,7 +438,8 @@ static func _open(run: RunState, level: LevelModule) -> Dictionary:
 	return step["res"]
 
 
-## The role cards offered on the normal pick on show (A1: 「留一手」 only), [] when none
+## The role cards offered on the normal pick on show (the offer as it opened: 「留一手」 after the first real spend, the
+## six from the first upgrade on, each while still legal), [] when none. Only [constant LIVE_CARDS] can be taken
 static func role_offer(level: LevelModule) -> Array[String]:
 	var out: Array[String] = []
 	var run := level.run_state() if level != null else null
@@ -363,8 +447,7 @@ static func role_offer(level: LevelModule) -> Array[String]:
 	if rec.is_empty() or String(rec.get("state", "")) != C.UP_OPEN:
 		return out
 	for card in rec["offer"]:
-		if String(card) in A1_CARDS:
-			out.append(String(card))
+		out.append(String(card))
 	return out
 
 
@@ -378,6 +461,8 @@ static func take(level: LevelModule, id: String, card: String) -> String:
 		return X_STALE     # an old page: the pick it showed is gone
 	if not card in role_offer(level):
 		return X_NOT_ROLE
+	if not live(card):
+		return X_PREVIEW     # effect not wired yet: a preview, the pick is not spent
 	if level.offer().is_empty():
 		return X_NO_UP
 	var step := C.pick(ledger(run), id, card, "role:%s:%s" % [id, card])
@@ -418,11 +503,21 @@ static func note_skip(run: RunState, id: String) -> void:
 		_put(run, step["state"])
 
 
-## The preview of a role card: {name, body} for the page
+## The preview of a role card: {name, body, live} for the page
 static func card_face(run: RunState, card: String) -> Dictionary:
 	var s := ledger(run)
-	return {"name": tx(card), "body": tx("keep_body") % [int(s["left"]), int(s["cap"]), int(s["left"]) + 1, int(s["cap"]) + 1]
-		if card == C.C_KEEP else C.preview_text(s, card, UiText.lang)}
+	if card == C.C_KEEP:
+		return {"name": tx(card), "body": tx("keep_body") % [int(s["left"]), int(s["cap"]), int(s["left"]) + 1, int(s["cap"]) + 1],
+			"live": true}
+	return {"name": tx(card), "body": C.preview_text(s, card, UiText.lang, {"base": opening_base(run)}), "live": live(card)}
+
+
+## What L1-18 reads: the run's copies of each card, chances, first spend and every upgrade (identity, pick, before /
+## after); {} when off
+static func cards_snapshot(run: RunState) -> Dictionary:
+	if not on(run):
+		return {}
+	return C.snapshot(ledger(run))
 #endregion
 
 
@@ -430,18 +525,26 @@ static func card_face(run: RunState, card: String) -> Dictionary:
 const TEXT := {
 	"zh": {
 		"escape": "逃跑 %d%%", "escape_tip": "成功后可继续移动，敌人仍在。失败立即开战",
+		"slip": "溜走 %d%%", "slip_tip": "带着已拿到的东西离开，耗 1 次随机应变。敌人仍在",
+		"actions": "行动 %d/%d", "actions_tip": "偷袭在这里",
 		"escape_sure_tip": "必定脱身，不耗随机应变。成功后可继续移动，敌人仍在",
 		"stayed": "已脱身 · 敌人仍在", "again": "再次挑战", "chances": "随机应变 %d/%d",
 		"keep": "留一手", "keep_body": "随机应变上限和剩余各加一\n%d/%d → %d/%d",
 		"role_key": "角色牌", "role_ribbon": "角色", "role_note": "和普通牌合选一张",
+		"light_step": "轻步", "scurry": "游走", "momentum": "借势", "see_through": "识破", "seize": "乘机", "case_mark": "踩点",
+		"preview": "仅预览，暂不能选",
 		"failed": "没逃掉，直接开战",
 	},
 	"en": {
+		"slip": "Slip %d%%", "slip_tip": "Leave with what you took for 1 Wits. The enemy stays",
+		"actions": "Act %d/%d", "actions_tip": "Ambush is here",
 		"escape": "Flee %d%%", "escape_tip": "Get away and keep moving; the enemy stays. Fail and the fight starts at once",
 		"escape_sure_tip": "A sure escape, no Wits spent. Keep moving after; the enemy stays",
 		"stayed": "Got away · the enemy is still here", "again": "Challenge again", "chances": "Wits %d/%d",
 		"keep": "Keep One Back", "keep_body": "Wits cap and Wits left +1 each\n%d/%d → %d/%d",
 		"role_key": "Hero cards", "role_ribbon": "Hero", "role_note": "One pick together with the normal cards",
+		"light_step": "Light Step", "scurry": "Scurry", "momentum": "Momentum", "see_through": "See Through",
+		"seize": "Seize the Moment", "case_mark": "Case the Mark", "preview": "Preview only: not yet available",
 		"failed": "Could not get away: the fight starts",
 	},
 }

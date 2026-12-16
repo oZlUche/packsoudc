@@ -9,7 +9,11 @@ extends RefCounted
 const Support := preload("res://tests/run/flow_support.gd")
 const CS := preload("res://tests/run/test_character_skills.gd")
 const L := preload("res://core/run/faith/p07_action_ledger.gd")
+const C := preload("res://core/run/faith/p07_action_ledger_cards.gd")
 const PREFIX := "p07_l116"
+## The six dodge cards (A2: offered from the first upgrade as a preview, not taken until their effects are wired)
+const SIX: Array[String] = ["light_step", "scurry", "momentum", "see_through", "seize", "case_mark"]
+const SEVEN: Array[String] = ["keep", "light_step", "scurry", "momentum", "see_through", "seize", "case_mark"]
 
 
 static func _content() -> TestSupport.Content:
@@ -284,9 +288,9 @@ static func run_keep(t: TestCase) -> void:
 	var A := P07EncounterActions.AMBUSH
 	var first := _normal_pick(lv)
 	t.check(first != "", "升到一次普通选牌")
-	t.eq(P07EncounterActions.role_offer(lv), [] as Array[String], "还没花过：不给")
+	t.eq(P07EncounterActions.role_offer(lv), SIX, "还没花过：不给「留一手」，六张闪避牌从第一次升级起就在")
 	t.eq(run.use_skill(A), "", "实付一次（偷袭）")
-	t.eq(P07EncounterActions.role_offer(lv), [] as Array[String], "花之前已开的这一次：仍不给（不重开）")
+	t.eq(P07EncounterActions.role_offer(lv), SIX, "花之前已开的这一次：仍不给（不重开）")
 	var taken := lv.taken.duplicate()
 	P07EncounterActions.note_generic(lv, 0)
 	var gen := lv.pick(0)
@@ -298,7 +302,7 @@ static func run_keep(t: TestCase) -> void:
 	for i in 3:
 		var id := _normal_pick(lv)
 		var offer := P07EncounterActions.role_offer(lv)
-		t.eq(offer, ["keep"] as Array[String], "第 %d 次新开的普通升级：给「留一手」" % (i + 1))
+		t.eq(offer, SEVEN, "第 %d 次新开的普通升级：给「留一手」和六张" % (i + 1))
 		var done_before := lv.picks_done
 		var taken_n := lv.taken.size()
 		t.eq(P07EncounterActions.take(lv, id, "keep"), "", "拿「留一手」")
@@ -318,12 +322,12 @@ static func run_keep(t: TestCase) -> void:
 	t.eq([P07EncounterActions.chances(run), String(((_ledger(run)["ups"] as Dictionary)[sid] as Dictionary)["state"])], [before, "skipped"],
 		"跳过：不扣随机应变，记一次跳过")
 	_normal_pick(lv)
-	t.eq(P07EncounterActions.role_offer(lv), ["keep"] as Array[String], "下一次照常给")
+	t.eq(P07EncounterActions.role_offer(lv), SEVEN, "下一次照常给")
 	# read back keeps the offer and the counts
 	var back := _back(run)
 	t.check(back != null, "读得回来")
 	if back != null:
-		t.eq([P07EncounterActions.role_offer(LevelModule.of(back)), P07EncounterActions.chances(back)], [["keep"] as Array[String], P07EncounterActions.chances(run)],
+		t.eq([P07EncounterActions.role_offer(LevelModule.of(back)), P07EncounterActions.chances(back)], [SEVEN, P07EncounterActions.chances(run)],
 			"读档：同一次升级、同样的余量与上限，不重发")
 	# qual picks never
 	for _i in 40:
@@ -340,9 +344,101 @@ static func run_keep(t: TestCase) -> void:
 	var fb := _begin(c, &"brutus")
 	var lb := LevelModule.of(fb.run)
 	_normal_pick(lb)
-	t.eq(P07EncounterActions.role_offer(lb), [] as Array[String], "别的角色：没有")
+	t.eq(P07EncounterActions.role_offer(lb), [] as Array[String], "别的角色：没有（没有随机应变）")
 	var fo := _begin(c, &"andreus", false)
 	var lo := LevelModule.of(fo.run)
 	fo.run.use_skill(A)
 	_normal_pick(lo)
 	t.eq(P07EncounterActions.role_offer(lo), [] as Array[String], "开关关着：没有")
+
+
+static func run_preview(t: TestCase) -> void:
+	t.begin("P07-L1-16 A2 · 六张闪避牌：首次升级起同列、仅预览不可拿、不占这次选牌；轻步满层、游走/踩点三份后不再出；交给 L1-18 的快照")
+	var c := _content()
+	var f := _begin(c)
+	if f == null:
+		t.check(false, "开得了局")
+		return
+	var run := f.run
+	var lv := LevelModule.of(run)
+	var id := _normal_pick(lv)
+	t.eq(P07EncounterActions.role_offer(lv), SIX, "第一次普通升级：六张都在")
+	var done := lv.picks_done
+	for card in SIX:
+		t.eq(P07EncounterActions.take(lv, id, card), P07EncounterActions.X_PREVIEW, "%s：仅预览，拿不了" % card)
+	t.eq([lv.picks_done, P07EncounterActions.up_id(lv)], [done, id], "拿不了的不占这次选牌")
+	t.eq(String(((_ledger(run)["ups"] as Dictionary)[id] as Dictionary)["state"]), C.UP_OPEN, "账里这次仍开着")
+	var face := P07EncounterActions.card_face(run, "light_step")
+	t.eq([String(face["name"]), bool(face["live"])], [P07EncounterActions.tx("light_step"), false], "牌面：名字 + 不可选")
+	t.eq(String(face["body"]), C.text("p_light_step", UiText.lang) % [1, 2], "轻步预览从安德鲁斯自带的 1 层起算：1 → 2")
+	t.check(bool(P07EncounterActions.card_face(run, "keep")["live"]), "「留一手」可选")
+	t.eq(P07EncounterActions.opening_base(run), 1, "开场闪避基数 = 安德鲁斯自带 1")
+	# copies seeded as L1-18 would grant them: light step full at 1 + 7, scurry and case the mark at three
+	var s := _ledger(run)
+	s["cards"] = {"light_step": 7, "scurry": 3, "case_mark": 3, "momentum": 5}
+	run.encounter_actions["ledger"] = s
+	P07EncounterActions.note_generic(lv, 0)
+	lv.pick(0)
+	_normal_pick(lv)
+	t.eq(P07EncounterActions.role_offer(lv), ["momentum", "see_through", "seize"] as Array[String],
+		"轻步满 8 层、游走和踩点三份：不再出；借势可重复")
+	var snap := P07EncounterActions.cards_snapshot(run)
+	t.eq([int((snap["counts"] as Dictionary)["momentum"]), int((snap["ups"] as Array).size())], [5, 2], "快照：份数和每次升级")
+	t.eq(String(((snap["ups"] as Array)[0] as Dictionary)["state"]), C.UP_PICKED, "快照：第一次选了普通牌")
+	var fb := _begin(c, &"brutus")
+	t.eq(P07EncounterActions.opening_base(fb.run), 0, "别的角色：没有自带的开场闪避")
+
+
+## A steal hand on the encounter open now (what L1-17's page will send)
+static func _hand(run: RunState, input: String, req: String, empty: bool = false) -> Dictionary:
+	var h := P07EncounterActions.handoff(run)
+	return P07EncounterActions.steal(run, {"req": req, "enc": int(h["enc"]), "ver": int(h["ver"]), "hand": int(h["hand"]),
+		"input": input, "empty": empty, "item": "knife", "cells": 2})
+
+
+static func run_steal(t: TestCase) -> void:
+	t.begin("P07-L1-16 A2 · 交给 L1-17：偷中实付 1，拿完回页后「溜走」耗 1 必脱身、偷袭关；偷空不扣；失手被抓：没有逃跑和偷袭")
+	var c := _content()
+	var f := _begin(c)
+	if f == null:
+		t.check(false, "开得了局")
+		return
+	var run := f.run
+	var A := P07EncounterActions.AMBUSH
+	var node := _point(run)
+	_arrive(f, node)
+	t.eq(P07EncounterActions.ambush_why(run), "", "没偷过：偷袭照常")
+	var h := P07EncounterActions.handoff(run)
+	t.eq([String(h["stage"]), int(h["hand"]), int(h["stolen"]), int(h["left"]), int(h["stay"])], [L.ST_ARRIVE, 1, 0, 3, -1], "交接：刚接敌、第 1 手")
+	var res := _hand(run, L.IN_HIT, "s:1")
+	t.eq([String(res["outcome"]), int(res["cost"]), run.skills.uses_of(A), run.skills.spent_of(A)], [L.O_PICK, 1, 2, 1], "偷中：实付 1，进挑选")
+	t.eq(P07EncounterActions.escape_view(run)["shown"], false, "挑选中：页上不给逃跑")
+	var again := _hand(run, L.IN_HIT, "s:1")
+	t.eq([bool(again["replay"]), run.skills.uses_of(A)], [true, 2], "同一请求再发：只回第一次，不再扣")
+	t.eq([P07EncounterActions.took(run), P07EncounterActions.tidied(run)], ["", ""], "拿走、整理完：回到战前页")
+	var v := f.escape_view()
+	t.eq([bool(v["shown"]), String(v["act"]), int(v["pct"]), int(v["cost"])], [true, L.A_SLIP, 100, 1], "偷过：「溜走」必脱身，耗 1")
+	t.eq(P07EncounterActions.ambush_why(run), L.text(L.X_STOLEN, UiText.lang), "偷过：这次不能偷袭")
+	var out := f.escape_battle(v)
+	t.eq([String(out["outcome"]), run.skills.uses_of(A), run.skills.spent_of(A)], [L.O_STAY, 1, 2], "溜走：留在原点，再扣 1")
+	t.eq(P07EncounterActions.stay_node(run), node, "敌人仍在")
+	# a missed hand: caught, the fight is the only way
+	t.eq(f.rechallenge(), "", "再次挑战：新接敌")
+	t.eq(int(P07EncounterActions.handoff(run)["hand"]), 2, "同一敌人第 2 手")
+	var miss := _hand(run, L.IN_MISS, "s:2")
+	t.eq([String(miss["outcome"]), run.skills.uses_of(A)], [L.O_FORCED, 0], "失手：照样扣 1，被抓")
+	t.eq(P07EncounterActions.escape_view(run)["shown"], false, "被抓：没有逃跑")
+	t.eq(P07EncounterActions.ambush_why(run), L.text(L.X_FORCED, UiText.lang), "被抓：没有偷袭")
+	var back := _back(run)
+	t.check(back != null, "读得回来")
+	if back != null:
+		t.eq([String(P07EncounterActions.handoff(back)["stage"]), back.skills.uses_of(A)], [L.ST_FORCED, 0], "读档：仍被抓、次数不回")
+	# another run: this enemy has nothing legal to take
+	var f2 := _begin(c)
+	var run2 := f2.run
+	_arrive(f2, _point(run2))
+	var empty := _hand(run2, "", "e:1", true)
+	t.eq([String(empty["why"]), String(P07EncounterActions.handoff(run2)["stage"]), run2.skills.uses_of(A)], [L.X_EMPTY, L.ST_ARRIVE, 3],
+		"偷空：不扣次数、不掷骰，还在战前页")
+	t.eq(String(_hand(run2, L.IN_HIT, "e:2")["why"]), L.X_EMPTY, "记住这个敌人偷不到：再按直接说明，不扣")
+	t.eq(String(f2.escape_view()["act"]), L.A_FREE, "没偷到：仍是免费必逃")
