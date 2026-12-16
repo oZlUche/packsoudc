@@ -383,6 +383,9 @@ static func graft_why(rec: Dictionary, held: Array, give: int, uid: int, fresh: 
 		return X_NOT_PLANT
 	if String(g["id"]) == String(p["id"]):
 		return X_SAME
+	var s4: Dictionary = rec.get("s4", {})
+	if int(s4.get("uid", 0)) == uid and int(s4.get("ch", 0)) == int(rec.get("chapter", 1)):
+		return X_COUNTED
 	var rest := rec.duplicate(true)
 	(piece(rest, give) as Dictionary)["held"] = false
 	rest["s4"] = {}

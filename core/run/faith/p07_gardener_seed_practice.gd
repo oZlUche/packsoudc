@@ -46,7 +46,7 @@ const ROUTES := {
 	# 06S2: the honeydew handed on at the chapter's end
 	"hand_on": [{"do": "search", "at": "n3"}, {"do": "end", "ref": ["find", 3], "card": "06S2"}],
 	# 06S3: a black bean bought, the borrowed soil on it
-	"soil": [{"do": "buy", "at": "s1", "ids": ["black_bean"]}, {"do": "soil", "ref": ["find", 1], "card": "06S3"}],
+	"soil": [{"do": "buy", "at": "m1", "ids": ["black_bean"]}, {"do": "soil", "ref": ["find", 1], "card": "06S3"}],
 	# 06S4: one of three fresh black beans given up for the pear that was a gift
 	"graft": [{"do": "search", "at": "n2"}, {"do": "graft", "give": ["find", 2], "keep": ["start", 3], "card": "06S4"}],
 }

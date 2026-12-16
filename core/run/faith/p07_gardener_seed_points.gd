@@ -25,13 +25,15 @@ const POINTS := {
 	"n4": {"ch": 1, "kind": KIND_NATURAL, "finds": ["big_pumpkin", "red_berry_cluster", "mountain_pear"]},
 	"o1": {"ch": 1, "kind": KIND_PLAIN, "finds": ["turnip", "iron_ore"]},
 	"o2": {"ch": 1, "kind": KIND_PLAIN, "finds": ["cabbage", "mint_bundle", "rice_sack"]},
-	"s1": {"ch": 1, "kind": KIND_SHOP, "goods": ["honey_pomelo", "black_bean", "cabbage"]},
+	"m1": {"ch": 1, "kind": KIND_SHOP, "goods": ["honey_pomelo", "black_bean", "cabbage", "iron_ore"]},
 	"n5": {"ch": 2, "kind": KIND_NATURAL, "finds": ["honey_pomelo", "fragrant_root"]},
 	"o3": {"ch": 2, "kind": KIND_PLAIN, "finds": ["bitter_endive", "coarse_wheat_bundle"]},
-	"s2": {"ch": 2, "kind": KIND_SHOP, "goods": ["mountain_yam", "turnip"]},
+	"m2": {"ch": 2, "kind": KIND_SHOP, "goods": ["mountain_yam", "turnip"]},
+	"n6": {"ch": 3, "kind": KIND_NATURAL, "finds": ["dried_herbs", "honeydew"]},
+	"m3": {"ch": 3, "kind": KIND_SHOP, "goods": ["cabbage"]},
 }
-const ORDER: Array[String] = ["n1", "n2", "n3", "n4", "o1", "o2", "s1", "n5", "o3", "s2"]
-const CHAPTERS := 2
+const ORDER: Array[String] = ["n1", "n2", "n3", "n4", "o1", "o2", "m1", "n5", "o3", "m2", "n6", "m3"]
+const CHAPTERS := 3
 
 ## Brought along / given at the start: [id, source]
 const START: Array = [["black_bean", "own"], ["honey_pomelo", "own"], ["mountain_pear", "gift"]]

@@ -67,14 +67,14 @@ static func run_source(t: TestCase) -> void:
 	t.eq(p.search("o1"), "", "an ordinary point")
 	t.eq(p.shield_now(), 0, "a turnip from an ordinary point does not count")
 	t.eq(p.piece_rows()[3]["why"], R.W_PLAIN, "why: an ordinary point")
-	t.eq(p.buy("s1", ["cabbage"]), "", "an ordinary buy")
+	t.eq(p.buy("m1", ["cabbage"]), "", "an ordinary buy")
 	t.eq(p.shield_now(), 0, "a bought cabbage does not count")
 	t.eq(p.search("n1"), "", "a natural point")
 	t.eq(ids_of(p.pouch()), ["dried_herbs", "datura_flower"], "the two herbs of the grove's own class count")
 	t.eq(p.shield_now(), 6, "two kinds: 6")
 	t.eq(p.search("n1"), P.X_SEARCHED, "searched already")
 	t.eq(p.search("n5"), P.X_OTHER_CHAPTER, "a point of the next chapter")
-	t.eq(p.search("s1"), P.X_NOT_SEARCH, "a shop is not searched")
+	t.eq(p.search("m1"), P.X_NOT_SEARCH, "a shop is not searched")
 
 
 static func run_table(t: TestCase) -> void:
