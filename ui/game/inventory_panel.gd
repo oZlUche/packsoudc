@@ -52,6 +52,9 @@ var ground_exit_notice: String = "":
 		ground_exit_notice = v
 		_guard_ground_exit()
 var _exit_guarded := false
+## P07-1U：地图背包里拖盾时的大地守护预览（[method enable_earth_drag] 开；这一次拖动的现场，没在拖 / 不适用为 null）
+var earth_drag: P07EarthDrag = null
+var _earth_on := false
 
 
 ## [param drag] 给了就把两个视图登记到那一层（战利品屏要一层盖住三个容器）；不给就自己造一层盖在面板上
@@ -217,6 +220,40 @@ func _build() -> void:
 	board_view.item_double_clicked.connect(quick_move)
 	board_view.actions_for = board_actions     # 230：右键 = 钉住悬浮窗（信物奉为主信仰改成按钮）
 	_guard_ground_exit()
+
+
+#region P07-1U 地图背包拖盾预览
+## 只有地图背包入口开（[method MapScreen.toggle_bag]）；别的屏不开，拖拽照旧
+func enable_earth_drag() -> void:
+	if _earth_on or _drag == null or _run == null:
+		return
+	_earth_on = true
+	_drag.grab_pending.connect(_earth_grab)
+	_drag.drag_started.connect(_earth_started)
+	_drag.drag_finished.connect(_earth_finished)
+	_drag.drop_note = _earth_note
+
+
+## 拿起前（还在棋盘上）：按当时的现场建一份；不是从棋盘拿、或这一局不适用 = 不建
+func _earth_grab(uid: int) -> void:
+	earth_drag = P07EarthDrag.begin(_run, uid) if _run.board.has_item(uid) else null
+
+
+## 被顶出来直接上手的那件（没有「拿起前」）不预览
+func _earth_started(uid: int) -> void:
+	if earth_drag != null and earth_drag.uid != uid:
+		earth_drag = null
+
+
+func _earth_finished(_uid: int, _dropped: bool) -> void:
+	earth_drag = null
+
+
+func _earth_note(inst: ItemInstance, from: ItemContainer, target: GridInventory, origin: Vector2i, rot: int) -> String:
+	if earth_drag == null or inst == null or inst.uid != earth_drag.uid or from != _run.board or target != _run.board:
+		return ""     # 跨容器不写数
+	return earth_drag.note(origin, rot)
+#endregion
 
 
 ## 249：给拖拽层挂上「棋盘上的不许去地上」那一道门（包在这一屏原有的过滤器外面），松手被拦时说那一句
