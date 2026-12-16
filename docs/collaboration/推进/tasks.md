@@ -9,10 +9,10 @@
 
 | 负责人 | 原顺序保留 | 新增六张，按可开工顺序接 |
 |---|---|---|
-| [一线](发布/README.md#claude-1) | [1S #1518](https://github.com/oZlUche/packsoudc/pull/1518) → [1U 核心已核](acceptance.md#earth-drag) | [L1-01](发布/P07-L1-01.md) [核心已核](acceptance.md#earth-avoid) → [L1-02](发布/P07-L1-02.md) [主路径已核](acceptance.md#scout-block) → [L1-03](发布/P07-L1-03.md) [已接](https://github.com/oZlUche/packsoudc/pull/1531) → [L1-04](发布/P07-L1-04.md) → [L1-05](发布/P07-L1-05.md) → [L1-06](发布/P07-L1-06.md) |
-| [二线](发布/README.md#claude-2) | [1T 演练已核](acceptance.md#faithless-choice) → [1V](发布/P07-1V.md) [部分通过](acceptance.md#scout-block) | [L2-01](发布/P07-L2-01.md) [已接](https://github.com/oZlUche/packsoudc/pull/1532) → [L2-02](发布/P07-L2-02.md) → [L2-03](发布/P07-L2-03.md) → [L2-04](发布/P07-L2-04.md) → [L2-05](发布/P07-L2-05.md) → [L2-06](发布/P07-L2-06.md) |
+| [一线](发布/README.md#claude-1) | [1S #1518](https://github.com/oZlUche/packsoudc/pull/1518) → [1U 核心已核](acceptance.md#earth-drag) | [L1-01](发布/P07-L1-01.md) [核心已核](acceptance.md#earth-avoid) → [L1-02](发布/P07-L1-02.md) [主路径已核](acceptance.md#scout-block) → [L1-03](发布/P07-L1-03.md) [首段已核](https://github.com/oZlUche/packsoudc/pull/1531) → [L1-04](发布/P07-L1-04.md) [已接](https://github.com/oZlUche/packsoudc/pull/1534) → [L1-05](发布/P07-L1-05.md) → [L1-06](发布/P07-L1-06.md) |
+| [二线](发布/README.md#claude-2) | [1T 演练已核](acceptance.md#faithless-choice) → [1V](发布/P07-1V.md) [部分通过](acceptance.md#scout-block) | [L2-01](发布/P07-L2-01.md) [判定已核](https://github.com/oZlUche/packsoudc/pull/1532) → [L2-02](发布/P07-L2-02.md) → [L2-03](发布/P07-L2-03.md) → [L2-04](发布/P07-L2-04.md) → [L2-05](发布/P07-L2-05.md) → [L2-06](发布/P07-L2-06.md) |
 
-狩猎分标已双线认领。二线先在 [#1532](https://github.com/oZlUche/packsoudc/pull/1532) 给可引用的判定 SHA、事件输入和原第二档的替换位置。一线 [#1531](https://github.com/oZlUche/packsoudc/pull/1531) 先做线索与预览，拿到接口后只接一次判定，不用等演练界面完工。接口未齐按任务卡转下一张，不另写一套结算。
+[狩猎分标接口已交](acceptance.md#hunt-split)。一线在 #1534 首段交接点回 #1531，用二线 `6ae733e47` 接实战第二档与发现，再续 #1534。二线 #1532 继续操作演练与回放，交后接 L2-02。
 
 一线做出征、战斗和万神院入口，二线做独立规则与可操作演练。按 01 组修订衔接求饶、藏身和探头，保留原认领。上游先交可测接口，缺接口先做卡内独立段。每线只写一单，交件后直接继续。两线不互等。仅授权默认关闭的开发候选。[P06-6](发布/P06-6.md) 条件齐后仍由一线在下一交接点优先接回。
 
