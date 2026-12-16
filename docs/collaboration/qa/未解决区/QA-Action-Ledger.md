@@ -14,3 +14,12 @@
 ## 12 月 16 日 · 定向复现，待修复线接回
 
 P2，限演练结果与后续接入。[脚本、步骤、证据与退出码](../../../reports/testing/2026-12-16-qa-action-receipt.md)。#1647 086f5c2b3 首次查空写失败返回新态，演练内部仍保留旧态。#1642 cc1de5f5b 与 #1647 同号换动作、点数、手序或升级牌会回旧成功，未见重复扣次或发牌。换敌拒绝正确。建议按状态变化处理写失败，绑定首次请求的选择和原版本，排除模拟随机结果。请先核后续开发差异，仅补缺口。修复分支、PR、SHA 与独立复测待填。
+
+<a id="theft-hand"></a>
+## 12 月 16 日 · L2-15 同号换手的新增证据
+
+[#1653](https://github.com/oZlUche/packsoudc/pull/1653) `86cb8df16` 也使用请求号和遭遇号回旧结果。[按手请求](https://github.com/oZlUche/packsoudc/blob/86cb8df16/core/run/faith/p07_theft_pool_hand.gd#L100-L124)命中旧号时先于手序判断返回。[测试构造](https://github.com/oZlUche/packsoudc/blob/86cb8df16/tests/run/test_p07_theft_pool_hand.gd#L38-L41)默认取下一手。[第 74～82 行](https://github.com/oZlUche/packsoudc/blob/86cb8df16/tests/run/test_p07_theft_pool_hand.gd#L71-L82)首手开眼力，提交后已是下一手，第 81 行仅覆盖请求号，预期仍为 replay。它测到的是同号换手。未据此认定多扣或多发。
+
+沿本单区分原封重发、同号换手、新号发下一手但仍在选物、跨遭遇四种情况。只有原封重发可返回旧回执。固定首次能力快照，不能借重试重算候选。保留跨遭遇拒绝和原重复选择检查。对照 L1-16/17 接口责任，限该返回值与用例，交检验线跟进。
+
+同批覆盖待核。[实例用例](https://github.com/oZlUche/packsoudc/blob/86cb8df16/tests/run/test_p07_theft_pool.gd#L55-L69)的注释提到大地基石，实际构造玩家锁定、钉住与普通三件。请核其他用例是否有真实基石经实例入口被排除的断言，缺时按本单补测。未判定基石会误入池。

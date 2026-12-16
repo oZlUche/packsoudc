@@ -140,3 +140,8 @@
 ### 12 月 16 日 · L1-15 A1 退出样本
 
 [#1648](https://github.com/oZlUche/packsoudc/pull/1648) `1f0f8e8aa`，[主线定向](../../../reports/testing/2026-12-16-p07-encounter-ledger-board.md)。图形 /test_p07_battle_receipt 两套 47 项，退出 0。59524 个 ObjectDB 实例、6207 个资源仍在，三条 RenderingServer 空值，伴纹理与 RID 日志。沿本单核退出，未证实战斗中持续增长。L1-14 `098dcef60` 中英三档新样本也见同报告。
+
+<a id="receipt-a2"></a>
+### 12 月 16 日 · L1-15 A2 退出样本
+
+[#1648](https://github.com/oZlUche/packsoudc/pull/1648) `36ba07fd2`，[主线定向](../../../reports/testing/2026-12-16-p07-loot-receipt-and-theft-pool.md)。图形定向 78 项，59584 个 ObjectDB 实例、6269 个资源残留。大字号中英取帧分别为 12265、12321 个实例，各 6308 个资源。三次均退出 0。定向与取帧场景不同，不能以差值推断局内增长。

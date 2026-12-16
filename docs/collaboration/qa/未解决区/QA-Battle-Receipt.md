@@ -9,3 +9,12 @@
 ## 12 月 16 日 · 同步正常，构造乱序不符
 
 P2，限晚到回执接入。#1648 1f0f8e8aa，[复现与输出](../../../reports/testing/2026-12-16-qa-action-receipt.md)。旧 40 可覆盖同点第二场应收 17，异点产生 4 行。已离开页不重亮，未见重复发钱。建议锁账到支付携带同一结算 ID，按 ID 查行，拒绝旧回调创建新账。待 A2 对照，按需交修复线，修复 PR、SHA、独立复测待填。
+
+<a id="receipt-a2"></a>
+## 12 月 16 日 · A2 展示与支付的区别
+
+[#1648](https://github.com/oZlUche/packsoudc/pull/1648) `36ba07fd2`。[新展示行](https://github.com/oZlUche/packsoudc/blob/36ba07fd2/ui/game/p07_battle_receipt_row.gd#L37-L53)按页面结算 ID 读取，[页面选择](https://github.com/oZlUche/packsoudc/blob/36ba07fd2/core/run/p07/p07_battle_receipt.gd#L164-L175)检查当前节点和离开状态。[支付入口](https://github.com/oZlUche/packsoudc/blob/36ba07fd2/core/run/p07/p07_battle_receipt.gd#L94-L111)仍按当前账和节点填充，与 A1 的跨场边界相关。[主线本次](../../../reports/testing/2026-12-16-p07-loot-receipt-and-theft-pool.md)只核正常展示，未复测构造乱序。请沿既有检验结论跟进支付端，勿由正常显示推断晚到匹配已解决。
+
+另有取帧工具的时序差异。[第 141、158～162 行](https://github.com/oZlUche/packsoudc/blob/36ba07fd2/tools/p07/p07_battle_receipt_shot.gd#L141-L162)支出后先打印，等两帧再截图。中英文大字号的 `STEP spent` 均仍报 115，同步骤第 2 张图已为 105，本战仍为 +27。沿本单核工具日志与取帧时点一致，或明确标出刷新前后。未见截图余额错误。
+
+[开发简报](https://github.com/oZlUche/packsoudc/blob/946767ff8b9695a0c57b49cbc1f16b810b88e855/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-15-row.md)明确还缺八列、1280×800 与 1280×720。检验线在实际合流版本核 7/8/9 列、十行滚动、拖放、全部拾取与顶部安全区，记录回执行和原操作是否互挡。待逃跑、偷取接入后再核重入后取胜仍只付一次。
