@@ -1,0 +1,36 @@
+QA sell start { "funds": 2000, "dust": 2000, "items": {  } }
+QA craft [1, { "funds": 1970, "dust": 1980, "items": { "magic_staff": 1 } }]
+QA fill ["", 1, { "id": "room", "value": 2, "src": "process" }, { "funds": 1950, "dust": 1970, "items": { "magic_staff": 1 } }]
+QA craft [2, { "funds": 1920, "dust": 1950, "items": { "magic_staff": 2 } }]
+QA fill ["", 2, { "id": "pct", "value": 5, "src": "process" }, { "funds": 1900, "dust": 1940, "items": { "magic_staff": 2 } }]
+QA quote [1, 2, "", { "rolls": [], "enchant": false, "funds": 18, "dust": 20 }]
+QA commit ["", { "funds": 1890, "dust": 1935, "items": { "magic_staff": 1 } }]
+QA replay ["报价已经过期（换过存档或重新读过档），重新看一次报价", { "funds": 1890, "dust": 1935, "items": { "magic_staff": 1 } }]
+QA cash { "count": 1, "funds": 18, "locked": 0, "favorite": 0 }
+QA end [{ "funds": 1908, "dust": 1935, "items": {  } }, { "funds": -92, "dust": -65, "items": {  } }, 2, 2, 1]
+QA dust start { "funds": 2000, "dust": 2000, "items": {  } }
+QA craft [1, { "funds": 1970, "dust": 1980, "items": { "magic_staff": 1 } }]
+QA fill ["", 1, { "id": "room", "value": 2, "src": "process" }, { "funds": 1950, "dust": 1970, "items": { "magic_staff": 1 } }]
+QA craft [2, { "funds": 1920, "dust": 1950, "items": { "magic_staff": 2 } }]
+QA fill ["", 2, { "id": "pct", "value": 5, "src": "process" }, { "funds": 1900, "dust": 1940, "items": { "magic_staff": 2 } }]
+QA quote [1, 2, "", { "rolls": [], "enchant": false, "funds": 18, "dust": 20 }]
+QA commit ["", { "funds": 1890, "dust": 1935, "items": { "magic_staff": 1 } }]
+QA replay ["报价已经过期（换过存档或重新读过档），重新看一次报价", { "funds": 1890, "dust": 1935, "items": { "magic_staff": 1 } }]
+QA cash { "count": 1, "dust": 20 }
+QA end [{ "funds": 1890, "dust": 1955, "items": {  } }, { "funds": -110, "dust": -45, "items": {  } }, 2, 2, 1]
+QA control_sell start { "funds": 2000, "dust": 2000, "items": {  } }
+QA craft [1, { "funds": 1970, "dust": 1980, "items": { "magic_staff": 1 } }]
+QA fill ["", 1, { "id": "room", "value": 2, "src": "process" }, { "funds": 1950, "dust": 1970, "items": { "magic_staff": 1 } }]
+QA craft [2, { "funds": 1920, "dust": 1950, "items": { "magic_staff": 2 } }]
+QA fill ["", 2, { "id": "pct", "value": 5, "src": "process" }, { "funds": 1900, "dust": 1940, "items": { "magic_staff": 2 } }]
+QA quote [1, 2, "", { "rolls": [], "enchant": false, "funds": 18, "dust": 20 }]
+QA cash { "count": 2, "funds": 36, "locked": 0, "favorite": 0 }
+QA end [{ "funds": 1936, "dust": 1940, "items": {  } }, { "funds": -64, "dust": -60, "items": {  } }, 2, 2, 0]
+QA control_dust start { "funds": 2000, "dust": 2000, "items": {  } }
+QA craft [1, { "funds": 1970, "dust": 1980, "items": { "magic_staff": 1 } }]
+QA fill ["", 1, { "id": "room", "value": 2, "src": "process" }, { "funds": 1950, "dust": 1970, "items": { "magic_staff": 1 } }]
+QA craft [2, { "funds": 1920, "dust": 1950, "items": { "magic_staff": 2 } }]
+QA fill ["", 2, { "id": "pct", "value": 5, "src": "process" }, { "funds": 1900, "dust": 1940, "items": { "magic_staff": 2 } }]
+QA quote [1, 2, "", { "rolls": [], "enchant": false, "funds": 18, "dust": 20 }]
+QA cash { "count": 2, "dust": 40 }
+QA end [{ "funds": 1900, "dust": 1980, "items": {  } }, { "funds": -100, "dust": -20, "items": {  } }, 2, 2, 0]

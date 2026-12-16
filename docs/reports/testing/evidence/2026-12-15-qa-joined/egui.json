@@ -1,0 +1,18 @@
+{
+	"checks": 128,
+	"elapsed_ms": 2134,
+	"failures": [],
+	"gaps": [],
+	"skips": [],
+	"suites": [
+		{
+			"checks": 128,
+			"methods": {
+				"frame_trial_fit": 90,
+				"frame_trial_flow": 38
+			},
+			"path": "res://tests/ui/test_p07_earth_trial_ui.gd",
+			"usec": 1374365
+		}
+	]
+}

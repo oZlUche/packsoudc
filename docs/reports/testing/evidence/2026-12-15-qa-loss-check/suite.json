@@ -1,0 +1,20 @@
+{
+	"checks": 57,
+	"elapsed_ms": 4885,
+	"failures": [],
+	"gaps": [],
+	"skips": [],
+	"suites": [
+		{
+			"checks": 57,
+			"methods": {
+				"run_old_save": 10,
+				"run_own_bag_kept": 1,
+				"run_reclaim": 43,
+				"run_shop_refuse": 3
+			},
+			"path": "res://tests/run/test_qa_entrust_gift.gd",
+			"usec": 4396155
+		}
+	]
+}

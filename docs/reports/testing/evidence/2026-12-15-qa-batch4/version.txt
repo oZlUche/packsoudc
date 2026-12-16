@@ -1,0 +1,12 @@
+QA version save true uids [1, 2]
+QA read v [1, 1]
+QA count [1, 1]
+QA pre [1, 2] board [] why ""
+QA commit ""
+QA post [980, 990, 1, 1, false, false] state {"lock":1,"rolls":[{"id":"flat","value":1},{"id":"room","src":"process","value":2}],"slots":2,"src":"loot","v":1}
+QA sver save true uids [4, 5]
+QA read v [1, 1]
+QA count [1, 1]
+QA pre [4, 5] board [] why ""
+QA commit ""
+QA post [980, 990, 1, 1, false, false] state {"lock":1,"rolls":[{"id":"flat","value":1},{"id":"room","src":"process","value":2}],"slots":2,"src":"loot","v":1}

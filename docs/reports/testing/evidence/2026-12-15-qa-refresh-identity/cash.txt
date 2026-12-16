@@ -1,0 +1,36 @@
+QA base sell true uid 1 base [150, 150]
+QA cash { "count": 1, "funds": 75, "locked": 0, "favorite": 0 }
+QA final [1075, 1000, 0, 0, 0] repeat -1 { "count": 0, "dust": 0 }
+QA base sell false uid 2 base [150, 150]
+QA cash { "count": 1, "dust": 90 }
+QA final [1000, 1090, 0, 0, 0] repeat -1 { "count": 0, "dust": 0 }
+QA fill sell true uid 3 base [150, 150]
+QA cross 情况变了，报价已刷新，请再看一眼 情况变了，报价已刷新，请再看一眼 same true
+QA fill ""
+QA replay 已达槽位上限 same true data {"lock":0,"rolls":[{"id":"flat","value":1},{"id":"room","src":"process","value":2}],"slots":1,"src":"real","v":1}
+QA cash { "count": 1, "funds": 75, "locked": 0, "favorite": 0 }
+QA final [1035, 980, 1, 1, 0] repeat -1 { "count": 0, "dust": 0 }
+QA fill sell false uid 4 base [150, 150]
+QA cross 情况变了，报价已刷新，请再看一眼 情况变了，报价已刷新，请再看一眼 same true
+QA fill ""
+QA replay 已达槽位上限 same true data {"lock":0,"rolls":[{"id":"flat","value":1},{"id":"room","src":"process","value":2}],"slots":1,"src":"real","v":1}
+QA cash { "count": 1, "dust": 90 }
+QA final [960, 1070, 1, 1, 0] repeat -1 { "count": 0, "dust": 0 }
+QA both sell true uid 5 base [150, 150]
+QA cross 情况变了，报价已刷新，请再看一眼 情况变了，报价已刷新，请再看一眼 same true
+QA refresh ""
+QA held 有一次刷新还没选，先去「词条刷新」选保留还是换新 same true keep ""
+QA stale 这次补槽已经做过了，下面是现在的样子
+QA fill ""
+QA replay 已达槽位上限 same true data {"lock":0,"rolls":[{"id":"flat","value":1},{"id":"room","src":"process","value":2}],"slots":1,"src":"real","v":1}
+QA cash { "count": 1, "funds": 75, "locked": 0, "favorite": 0 }
+QA final [1015, 970, 2, 1, 0] repeat -1 { "count": 0, "dust": 0 }
+QA both sell false uid 6 base [150, 150]
+QA cross 情况变了，报价已刷新，请再看一眼 情况变了，报价已刷新，请再看一眼 same true
+QA refresh ""
+QA held 有一次刷新还没选，先去「词条刷新」选保留还是换新 same true keep ""
+QA stale 这次补槽已经做过了，下面是现在的样子
+QA fill ""
+QA replay 已达槽位上限 same true data {"lock":0,"rolls":[{"id":"flat","value":1},{"id":"room","src":"process","value":2}],"slots":1,"src":"real","v":1}
+QA cash { "count": 1, "dust": 90 }
+QA final [940, 1060, 2, 1, 0] repeat -1 { "count": 0, "dust": 0 }

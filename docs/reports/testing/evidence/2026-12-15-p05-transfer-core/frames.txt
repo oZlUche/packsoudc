@@ -1,0 +1,22 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+SHOT p05_transfer_zh_medium_1_list.png
+SHOT p05_transfer_zh_medium_2_slot.png
+SHOT p05_transfer_zh_medium_3_preview.png
+SHOT p05_transfer_zh_medium_4_review.png
+DONE
+SHOT p05_transfer_zh_medium_5_done.png
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+SHOT p05_transfer_en_large_1_list.png
+SHOT p05_transfer_en_large_2_slot.png
+SHOT p05_transfer_en_large_3_preview.png
+SHOT p05_transfer_en_large_4_review.png
+DONE
+SHOT p05_transfer_en_large_5_done.png

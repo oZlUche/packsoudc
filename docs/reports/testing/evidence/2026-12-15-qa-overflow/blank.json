@@ -1,0 +1,20 @@
+{
+	"checks": 236,
+	"elapsed_ms": 280,
+	"failures": [],
+	"gaps": [],
+	"skips": [],
+	"suites": [
+		{
+			"checks": 236,
+			"methods": {
+				"run_blank_ids": 80,
+				"run_pure": 6,
+				"run_rejects": 85,
+				"run_selected": 65
+			},
+			"path": "res://tests/run/test_p06_loss_selector.gd",
+			"usec": 1085
+		}
+	]
+}

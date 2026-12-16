@@ -1,0 +1,58 @@
+# QA-Earth-Preview · 练习窗选中态与随机状态补验
+
+待核对 · [#1447](https://github.com/oZlUche/packsoudc/pull/1447) `9a5cf650c84293d6743c3964a06445f5fd71e235` · [主线实测](../../../reports/testing/2026-12-15-earth-preview-bag-ui.md) · [开发截图](https://github.com/oZlUche/packsoudc/tree/b3ca61eb5/docs/collaboration/推进/工作中/claude-2/P07-1H-evidence)
+
+- 1600×900，中文中号步骤 02「驻扎」、英文大号步骤 10「Refine」，选中的样例和牌名为深字深底，辨识主要靠下划线和右栏。核对中英三档选中、悬停、焦点和滚动后仍能辨认当前牌与样例。需要修订时优先局部改善文字反差，勿为演练改动全部正式按钮。
+- 交接明确指出音效会用全局随机，现有预览回放静音。请补有声点击与不打开预览的同种子对照，分开记录音效随机、实际选牌结果、局内随机和存档。再对已有待选牌的局核对草稿不会改变已摆出的牌，预览只说明下次范围。未发现改写抽牌的证据，不把未测情形当成已确认缺陷。
+- 正常练习交接继续。仅在会改变正式状态时反馈主线，不开放正式禁用。
+
+## 追加 1M 窗口 · 2026-12-15
+
+[主线实测](../../../reports/testing/2026-12-15-earth-memory-and-layout.md) [#1504](https://github.com/oZlUche/packsoudc/pull/1504) `5e472c5ac`。英文大号 [02 磐石](https://github.com/oZlUche/packsoudc/blob/9689af6d7/docs/collaboration/推进/工作中/claude-2/P07-1M-evidence/p07_1m_en_large_02_look_rock.jpg) 与 07 支柱的选中项仍深字深底，随既有选中态核对。试摆演练静音，样例未含赠物牌。请用合法可达批次补宝石化等赠物副本，若规则排除则记录理由。核对预览关闭前后无赠品、无编号或随机流漂移，实选只发一次。接入带领悟的版本后对照发现与偏好，正式页的有声操作与焦点留给 1R。
+
+## 追加 1L 证据 · 2026-12-15
+
+[主线实测](../../../reports/testing/2026-12-15-earth-trial-and-draw.md) [#1497](https://github.com/oZlUche/packsoudc/pull/1497) `6751ed841` 对照试抽已核。英文大号 draw_same 的选中项深色字配深色底，随 1H 核对选中态。该样例只用信仰重选，请补已有真实档中科技与信仰重选的组合，核对双侧消耗、拒绝时均不变、演练不写全局与原档。
+
+## 追加 1K 证据 · 2026-12-15
+
+[#1491](https://github.com/oZlUche/packsoudc/pull/1491) `376914564` 的[主线重放](../../../reports/testing/2026-12-15-parcel-join-and-pair.md)用了静音、嵌入式窗口和内存流程。沿用有声核对，比较实际游戏随机结果与界面音效取样。补已有档进出、Tab 顺序、非嵌入窗口交还焦点和关闭。核对单盾原草稿恢复、双盾新开、无进度或奖励写回。暂未证实缺陷。
+
+## 追加 1I 证据 · 2026-12-15
+
+[#1474](https://github.com/oZlUche/packsoudc/pull/1474) `136e8e590` · [主线重放](../../../reports/testing/2026-12-15-earth-choices.md) · [对应开发图](https://github.com/oZlUche/packsoudc/tree/8a862c07b/docs/collaboration/推进/工作中/claude-2/P07-1I-evidence)
+
+中文中号步骤 02 磐石、03 支柱切换，英文大号 09 Bedrock 已确认，样例和选中牌均有深色文字落在深色底上的情况。能从右栏读到结果，按钮上难直接辨认。请与 1H 一起核对，区分预览选中、确认锁定、焦点与禁用，保留大号下合计优先可见。1I 重放同样静音且程序移位，补验范围加有声切牌与实际拖放，未见抽取次数改变。
+
+## 1P 与 1O · 2026-12-15
+
+[主线实测](../../../reports/testing/2026-12-15-earth-pick-and-challenge.md)。沿用本单补齐窗口切换，不另开同类票。
+
+- 1P `a26dcbe62` 已挡住旧窗和模拟的局面变化。请核对同局同选牌次数、候选已换或切槽时迟到的关闭事件，旧窗不得抢焦点、发有效信号或改变新邀请。模态正常不可达的情况注明触发条件。
+- 1O `690fecb9e` 只覆盖短程切换。请在已有档、有声和多次开合中核对 1C 免费与模拟页、万神院返回，确保标记、提示来源和焦点不串页。合流后按[入口裁定](../../推进/acceptance.md#pick-challenge)核对两种选牌不带题目。以上是覆盖缺口，未确认游戏故障。
+
+## 1R 与 1Q · 2026-12-15
+
+[主线实测](../../../reports/testing/2026-12-15-earth-pack-and-pool.md) · 沿用本单。均待核，未确认玩家数据受损。
+
+- 1R `f56dd6229` [选牌对照](https://github.com/oZlUche/packsoudc/blob/f56dd6229/tests/ui/test_p07_1r_pack_layout.gd#L178-L194) 实选后仅在 pending 大于零时取下一批，否则两边可同为 []。现场开局只有一笔欠选。请使两局继续到下一次真正发牌，先证实非空再比 ID、消耗与随机流。角色字段也应与独立输入核对，现断言两侧都来自 run.character_id。补切槽、读回、滚动和同页延迟关闭事件，保留原负例。
+- 1Q `713b71b94` [二线简报](https://github.com/oZlUche/packsoudc/blob/fd249c0eb/docs/collaboration/推进/工作中/claude-2/P07-1Q.md) 报告拿过甄选后 RunSave 文本往返使 god_state.gift_n 从 1 变为 1.0，整字典比较可能不同。请区分序列化表示与实际资格、次数或续局变化。仅有类型差异时明确比较口径，不擅改旧档。补大号字滚动、选中牌反差、甄选与初种重选拒绝。正式配置尚未接入，不按正式入口缺陷计。
+
+## 1S · 2026-12-16
+
+[#1518](https://github.com/oZlUche/packsoudc/pull/1518) `e99b51927` · [主线实测](../../../reports/testing/2026-12-16-earth-run.md)。当前候选未含 [1O](https://github.com/oZlUche/packsoudc/pull/1509) 挑战模块，接线由 L1-06 做一次。请在该合流版补核万神院与 1C 免费页开题后退出，模拟、普通借盾和质变试摆均不带题、示例或标记。借盾说明按[原裁定](../../推进/acceptance.md#pick-challenge)缩短。图形工具退出有纹理与 RenderingServer 清理日志，请核对与既有基线的差异，暂未认定为游戏问题。
+
+## 1U · 2026-12-16
+
+[#1523](https://github.com/oZlUche/packsoudc/pull/1523) `8f82ed584`，交件 `f33429e46`。[主线实测](../../../reports/testing/2026-12-16-earth-drag.md) · [英文大号参照](https://github.com/oZlUche/packsoudc/blob/f33429e46c41157e95078df00aac012dfb861254/docs/reports/testing/evidence/2026-12-16-p07-1u-earth-drag/p07_1u_en_large_3_upright.jpg)。沿用预览条目，以下待核，未确认异常。
+
+- 竖放原因接近属性栏。按[展示逻辑](https://github.com/oZlUche/packsoudc/blob/f33429e46c41157e95078df00aac012dfb861254/core/run/p07/earth_drag.gd) 对照多来源、同名坐标、超两来源省略及靠屏幕边缘，核对失去和获得对象可辨、拒绝原因优先。有效格挡另显示，不把各层相加。
+- 大地格和休眠只验过规则样本。补真实可达布局、拖动中切局、跨容器或顶出直接上手不残留数值。不能构造真实休眠时标明限制。图形工具退出的纹理和 RenderingServer 日志与已有 1S 工具记录一起辨别。只有实际污染状态才暂停相关接线。
+
+## L1-01 · 万神院偏好进入真实出征 · 2026-12-16
+
+[#1525](https://github.com/oZlUche/packsoudc/pull/1525) `083649ef1a431d66248b0fc16e4cb1320955abd7` · [开发简报](https://github.com/oZlUche/packsoudc/blob/8996e5d9f18d0a193391817bc186e2f18b27c389/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-01-earth-avoid.md) · [实测](../../../reports/testing/2026-12-16-faithless-choice-and-earth-avoid.md) · [裁定](../../推进/acceptance.md#earth-avoid)。续接 1Q，仅以下缺口，常规发牌和续局继续开发。
+
+- 种子 301 两批默认都没有厚实。补一个默认必出目标牌的同状态对照，核过滤、重选、短池只暂停一次及保底。主动移除补牌不额外排除，不耗重选次数，不显示旧暂避说明。补甄选、初种、改信补选真实触发与离开大地后不恢复。
+- 补推荐分担、发现和当前选用在保存失败、重试及结算前后保持独立，万神院与科技次数不变。既有档与跨局清空另核。
+- 中英三档六次图形运行退出 0 但每次收尾有 4 RID、5,118 项资源和 RenderingServer 空值日志，与上文 1S/1U 同类合查。英文大号失败页左侧导航仍有中文，核对工具切换语言时机和真实英文启动；区分样例构造与游戏缺陷。未证实实局异常。

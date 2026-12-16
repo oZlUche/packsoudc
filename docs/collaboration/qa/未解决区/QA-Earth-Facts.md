@@ -1,0 +1,33 @@
+# QA-Earth-Facts · 双盾战后提示与时间轴
+
+## 1P 借盾入口 · 2026-12-15
+
+[主线实测](../../../reports/testing/2026-12-15-earth-pick-and-challenge.md) `a26dcbe62` 同样看到[英文大号标题重叠](https://github.com/oZlUche/packsoudc/blob/a26dcbe62/docs/reports/testing/evidence/2026-12-15-p07-1p-try-layout/p07_1p_en_large_1_offer.jpg)。选牌框上沿同时显示 “Pick a starting point” 和 “This pick is for level 2”。与 1E、1F 合并核对自然选点后进选牌、借盾和返回时的标题层级。辅助截图无法区分工具跳步与实际残留，未判为新增缺陷。
+
+## 1F 选用图证 · 2026-12-15
+
+[主线实测](../../../reports/testing/2026-12-15-earth-memory-and-layout.md) `5a9e80cba` 的[英文大号选用](https://github.com/oZlUche/packsoudc/blob/5a9e80cba/docs/reports/testing/evidence/2026-12-15-p07-1f-earth-memory/p07_1f_en_large_3_again.jpg)主框为 Use it，背景仍有 Try it 和出生点提示。随 1E 区分工具直接选点与自然流程，核对旧按钮不能接收输入。万神院底部已开启状态的文字反差也请一并核对。
+
+## 1E 候选图证 · 2026-12-15
+
+[主线实测](../../../reports/testing/2026-12-15-earth-trial-and-draw.md) `77cf03179` 未含 #1499。[中号中文及大号英文图证](https://github.com/oZlUche/packsoudc/tree/77cf03179/docs/reports/testing/evidence/2026-12-15-p07-1e-earth-trial)中 1_offer 上方仍有出生点提示，右下隐约可见另一组试用和跳过。请对照自然选出生点、完成提示后的真实选牌，确认只有顶层可点，区分截图工具残留与游戏遮挡。2_facts 首次两行挤压时间轴，仍按下节核对合流版。
+
+## 1E 合流时补核 · 2026-12-15
+
+修复线已交 [#1499](https://github.com/oZlUche/packsoudc/pull/1499) `997c51b0c`，独立复测由检验线记录。以下为跨分支静态核对，尚无合流运行结果。
+
+- [1E 的战后界面](https://github.com/oZlUche/packsoudc/blob/74b4f4ad6/ui/game/battle_screen.gd#L119-L121)把首次发现追加到大地反馈。[1E 测试](https://github.com/oZlUche/packsoudc/blob/74b4f4ad6/tests/ui/test_p07_1e_share_route.gd#L223-L228)从左侧 `facts_box()` 找两行。[分栏版](https://github.com/oZlUche/packsoudc/blob/997c51b0c/ui/battle/battle_view.gd#L734-L735)把整组放到右侧 `earth_box()`。原测试若直接沿用会找错位置。
+- 按[显示约定](../../推进/acceptance.md#earth-footer)在合流时核对右侧传递数值和首次文案，保留 [EarthFound 标识](https://github.com/oZlUche/packsoudc/blob/74b4f4ad6/ui/battle/battle_facts_box.gd#L38)。已发现后再次触发不重复显示首次行。保留左侧原反馈与点击检查，大字号增加右侧两行同时出现的对照。仅涉及合流版，不要求修改单独的 1D 基线。
+
+### 原交接
+
+修复线已核，版式已定，待修复 · [#1476](https://github.com/oZlUche/packsoudc/pull/1476) · [主线实测](../../../reports/testing/2026-12-15-earth-events.md) · [对应开发截图](https://github.com/oZlUche/packsoudc/blob/545b5f944/docs/reports/testing/evidence/2026-12-15-p07-1d-earth-events/p07_1d_en_large_battle_end.jpg)
+
+[修复线实测](https://github.com/oZlUche/packsoudc/pull/1476#issuecomment-7748197561) 在 `3bb50fcd0` 英文 1777×1000 下，大、中字号分别遮挡时间轴和播放键下沿 15、9 px，已影响点击。[裁定](../../推进/acceptance.md#earth-footer) 采用 A，左右分别以底栏可用区域为限，溢出按 B 在对应侧滚动，命中区域也须限界。右侧为空时不占用输入，不改中央按钮位置。核对两种分辨率、中英三档、传递与无传递、长行换行和原详情点击。保留战记 3～4 行。
+
+- 在 `9fd9331b8` 按报告的英文 large 命令重放，1600×900 战后左下方反馈框上边与时间轴左端及回放图标下沿相交。两面同名盾的坐标和数值可读，未验证对点击的影响。`545b5f944` 未改反馈框，未重拍。
+- 请排查线核对大号下时间轴、回放、继续和原有反馈的显示与点击。保留来源、目标、各自增量及原反馈，不删信息、不缩小玩家字体。修复线程按实际影响处理，复测中英文三档及原本无传递的结果页。仅影响战后显示。
+
+## 1S · 2026-12-16
+
+[#1518](https://github.com/oZlUche/packsoudc/pull/1518) `e99b51927` · [主线实测](../../../reports/testing/2026-12-16-earth-run.md)。英文大号快速再出发同样看到[上一局改信条与出生点横幅](https://github.com/oZlUche/packsoudc/blob/e99b51927a662ff51bc5b4f6dbc8a13847262603/docs/reports/testing/evidence/2026-12-15-p07-1s-earth-run/p07_1s_en_large_3_again.jpg)，本轮回放六组均有提议且未激活。请对照真实结算返回基地再出征与工具短间隔，核对是否串局、挡输入。新局不保留旧改信条，选牌期间让出标题，保留有效提示。仅辅助路径可达时修工具并记录差别。

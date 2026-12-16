@@ -1,0 +1,38 @@
+drop-seed.log:QA prep [&"plate_cuirass", 1, true, true]
+drop-seed.log:QA carried [false, [[1, &"bag_leather"], [2, &"bag_leather"], [3, &"shortsword"], [4, &"salve"], [5, &"bandage"], [6, &"ration"], [7, &"plate_cuirass"], [8, &"messenger_pack"], [9, &"sacrifice_box"], [10, &"travelers_old_pack"]]]
+drop-seed.log:QA seed ["selected", { "key": "run-1a279f83eed-8a9bc50a#000007", "def": "plate_cuirass", "item": { "uid": 7, "def": "plate_cuirass", "rot": 0, "origin": [0, 0], "seq": 0, "state": { "basis": 40 } }, "run_id": "run-1a279f83eed-8a9bc50a", "chapter": "free_mode", "node": 1, "danger": 0, "difficulty": 0, "lost_at": 1797342642, "chances": 3, "status": "waiting", "remaining": 3, "active_run": "", "charged_runs": [] }, true]
+drop.log:QA start drop [["waiting", 3], true, "run-1a279f83eed-8a9bc50a#000007", [], 1, false]
+drop.log:QA begin [true, "placed", [["active", 2], true, "run-1a279f83eed-8a9bc50a#000007", ["run-1a279f85502-fb43a676"], 1, true]]
+drop.log:QA reach [9, &"plate_cuirass", { "basis": 40, "p06_pack": "run-1a279f83eed-8a9bc50a#000007" }]
+drop.log:QA take true
+drop.log:QA drop true
+drop.log:QA saved true
+drop.log:QA resume true
+drop.log:QA after [true, [["active", 2], true, "run-1a279f83eed-8a9bc50a#000007", ["run-1a279f85502-fb43a676"], 1, true]]
+drop.log:QA defeat true
+drop.log:QA end ["left", "pending", [["waiting", 2], true, "run-1a279f83eed-8a9bc50a#000007", ["run-1a279f85502-fb43a676"], 2, false]]
+drop.log:QA next ["placed", [["active", 1], true, "run-1a279f83eed-8a9bc50a#000007", ["run-1a279f85502-fb43a676", "run-1a279f857d3-73c98893"], 2, true], &"plate_cuirass", { "basis": 40, "p06_pack": "run-1a279f83eed-8a9bc50a#000007" }]
+fail.log:QA start sell [["waiting", 3], true, "run-1a279f8f135-93f6ea33#000007", [], 1, false]
+fail.log:QA begin [true, "placed", [["active", 2], true, "run-1a279f8f135-93f6ea33#000007", ["run-1a279f98629-354f55f2"], 1, true]]
+fail.log:QA reach [31, &"armor_piercer", { "basis": 150, "p06_pack": "run-1a279f8f135-93f6ea33#000007" }]
+fail.log:QA take true
+fail.log:QA shop [37, true]
+fail.log:QA offer [31, true, "", true, 233]
+fail.log:QA sale [true, { 31: 45 }, 80, true, 125, true]
+fail.log:QA saved [true, 125]
+fail.log:QA resume true
+fail.log:QA after [false, [["active", 2], true, "run-1a279f8f135-93f6ea33#000007", ["run-1a279f98629-354f55f2"], 1, true], 125]
+fail.log:QA end [false, "left", "pending", [["waiting", 2], true, "run-1a279f8f135-93f6ea33#000007", ["run-1a279f98629-354f55f2"], 2, false], 0]
+fail.log:QA store { "moved": 0, "left": 0, "stuck": "", "stuck_names": [] }
+sell.log:QA start sell [["waiting", 3], true, "run-1a279f811e4-ae79180e#000007", [], 1, false]
+sell.log:QA begin [true, "placed", [["active", 2], true, "run-1a279f811e4-ae79180e#000007", ["run-1a279f82aed-d8443b93"], 1, true]]
+sell.log:QA reach [9, &"plate_cuirass", { "basis": 40, "p06_pack": "run-1a279f811e4-ae79180e#000007" }]
+sell.log:QA take true
+sell.log:QA shop [17, true]
+sell.log:QA sale [false, {  }, 0, false, 0, false]
+sell.log:QA saved true
+sell.log:QA resume true
+sell.log:QA after [true, [["active", 2], true, "run-1a279f811e4-ae79180e#000007", ["run-1a279f82aed-d8443b93"], 1, true]]
+sell.log:QA defeat true
+sell.log:QA end ["picked", "selected", [["waiting", 3], true, "run-1a279f82aed-d8443b93#000009", [], 2, false]]
+sell.log:QA next ["placed", [["active", 2], true, "run-1a279f82aed-d8443b93#000009", ["run-1a279f82e7b-24809c63"], 2, true], &"plate_cuirass", { "basis": 40, "p06_pack": "run-1a279f82aed-d8443b93#000009" }]

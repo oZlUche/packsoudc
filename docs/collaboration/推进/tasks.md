@@ -1,7 +1,94 @@
 # Codex · 任务与设计
 
 [协作区](../README.md) · [Claude 开发记录](development.md) · [验收与反馈](acceptance.md)
-按[最新分工](../README.md#主线与排查分工)，Claude 负责开发、修复与自测，[排查 Codex](../qa/README.md)负责复现、返修跟进、复测和阶段完整回归。主 Codex 推进机制、裁决规则、独立验收核心玩法并核验报告后决定放行。
+按[最新分工](../README.md#主线与排查分工)，Claude 主开发负责机制与基础自测，独立修复线程负责修复与补测，[排查 Codex](../qa/README.md)负责复现、返修跟进、复测和阶段完整回归。主 Codex 推进机制、裁决规则、独立验收核心玩法并核验报告后决定放行。
+
+## P07 · 两线续单
+
+[十二张卡与接口交接](发布/P07-两线续单.md) · [发布区与唯一分支](发布/README.md) · [安德烈乌斯八张牌修订](https://github.com/oZlUche/packsoudc/pull/1521)
+
+| 负责人 | 原顺序保留 | 新增六张，按可开工顺序接 |
+|---|---|---|
+| [一线](发布/README.md#claude-1) | [1S #1518](https://github.com/oZlUche/packsoudc/pull/1518) → [1U 核心已核](acceptance.md#earth-drag) | [L1-01](发布/P07-L1-01.md) [核心已核](acceptance.md#earth-avoid) → [L1-02](发布/P07-L1-02.md) [已接](https://github.com/oZlUche/packsoudc/pull/1528) → [L1-03](发布/P07-L1-03.md) → [L1-04](发布/P07-L1-04.md) → [L1-05](发布/P07-L1-05.md) → [L1-06](发布/P07-L1-06.md) |
+| [二线](发布/README.md#claude-2) | [1T 演练已核](acceptance.md#faithless-choice) → [1V](发布/P07-1V.md) [已接](https://github.com/oZlUche/packsoudc/pull/1527) | [L2-01](发布/P07-L2-01.md) → [L2-02](发布/P07-L2-02.md) → [L2-03](发布/P07-L2-03.md) → [L2-04](发布/P07-L2-04.md) → [L2-05](发布/P07-L2-05.md) → [L2-06](发布/P07-L2-06.md) |
+
+一线做出征、战斗和万神院入口，二线做独立规则与可操作演练。按 01 组修订衔接求饶、藏身和探头，保留原认领。上游先交可测接口，缺接口先做卡内独立段。每线只写一单，交件后直接继续。两线不互等。仅授权默认关闭的开发候选。[P06-6](发布/P06-6.md) 条件齐后仍由一线在下一交接点优先接回。
+
+## 2026-12-15 · P06 按地图保存遗失包裹，第二轮正式下发
+
+**[发布区与唯一分支](发布/README.md)** · [任务书和 C1～C12](P06.md) · [新裁定](acceptance.md#parcel-r2) · [验收记录](../../reports/testing/2026-12-15-parcels-and-shield-hints.md)
+
+作者确认每图一包，不限寻找次数，同图再败覆盖，主动开启成功即消耗，取消独立重建。停止旧 3～5 取件、次数、到期及重建开发。保留旧 PR 对照，勿整支合并。保护、已获收益、P05 常规制造和独有约束继续有效。
+
+| 负责人 | 交完当前工作直接接续 | 后备 |
+|---|---|---|
+| [一线](发布/README.md#claude-1) | [2A 已交](https://github.com/oZlUche/packsoudc/pull/1442) → [3 r2 正常路径已核](https://github.com/oZlUche/packsoudc/pull/1454) · [多图与真实损失明细](发布/P06-3.md) → [4 r2 已接 4B](https://github.com/oZlUche/packsoudc/pull/1466) | [1D 传递已核](https://github.com/oZlUche/packsoudc/pull/1476) → [1E 试用已核](https://github.com/oZlUche/packsoudc/pull/1494) → [1F 核心已核](https://github.com/oZlUche/packsoudc/pull/1502) · [1N 预览已核](https://github.com/oZlUche/packsoudc/pull/1505) → [1P 借盾已核](https://github.com/oZlUche/packsoudc/pull/1508) → [1R 质变已核](https://github.com/oZlUche/packsoudc/pull/1515) → [1S 合流已接](https://github.com/oZlUche/packsoudc/pull/1518) → [1U 背包落点](发布/P07-1U.md) |
+| [二线](发布/README.md#claude-2) | [1H 练习已核](https://github.com/oZlUche/packsoudc/pull/1447) → [4A r2 已核](https://github.com/oZlUche/packsoudc/pull/1456) · [随机落点](发布/P06-4A.md) → [4B r2 已交](https://github.com/oZlUche/packsoudc/pull/1464) · [开启移交](发布/P06-4B.md) | [1I 演练已核](https://github.com/oZlUche/packsoudc/pull/1474) → [1J 演练已核](https://github.com/oZlUche/packsoudc/pull/1483) → [1K 已核](https://github.com/oZlUche/packsoudc/pull/1491) → [1L 演练已核](https://github.com/oZlUche/packsoudc/pull/1497) → [1M 窗口已核](https://github.com/oZlUche/packsoudc/pull/1504) → [1O 挑战已核](https://github.com/oZlUche/packsoudc/pull/1509) → [1Q 暂避演练已核](https://github.com/oZlUche/packsoudc/pull/1512) → [1T 无信者已接](https://github.com/oZlUche/packsoudc/pull/1519) → [1V 藏身与探头](发布/P07-1V.md) |
+
+[质变试摆与暂避裁定](acceptance.md#pack-pool) · [选牌借盾与双盾挑战裁定](acceptance.md#pick-challenge) · [神坛预览裁定](acceptance.md#altar-review) · [1F 与 1M 裁定](acceptance.md#memory-layout) · [4 r2 修复版整合范围](acceptance.md#parcel-held-candidate)。[1E 与 1L 裁定和续单](acceptance.md#trial-and-draw)。[结算四问与开包接口决定](acceptance.md#parcel-open-handoff)。[开包四问及凭据期限](acceptance.md#parcel-delivery)已定。[1D 三问已定](acceptance.md#earth-events)。[1J 答复](acceptance.md#earth-convert)。[4B 接入已核](acceptance.md#parcel-joined)，不再重复接线。[1K 操作已定](acceptance.md#pair-entry)。受阻先标暂停点，继续下一张可做的卡。二线按独立基线续接。暂停来源不明的旧档包裹迁移与领取，新局照常。
+
+3、4A、4B 从同一 P06-2 基线独立起步。交接正常流程即可切下一单，返修和补验交[检验区](../qa/未解决区/README.md)，勿等旧重建或逐件签字。P05 验收交付与 2A、3、4 齐备后，一线交 [6](发布/P06-6.md) 最终候选。开发 PR 勿合并。
+
+**提前续排。** 每次领取和交件从最新 main 读[发布区](发布/README.md)，旧开发基线不含后发的任务。任一线后续只剩两张或更少可开工卡，或下一项存在依赖风险时，在本人记录和当前 PR 标明余量与缺口。主 Codex 核对后续依赖，续排独立任务并在该 PR 回链。已交、已暂停及条件未满足的卡不算可开工余量。有可做的任务就继续，不等回复。
+
+P07 分工维持。1H～1J 仅在练习副本对照可抽范围、质变摆法与既有改信规则，不写正式配置和进度。1K 只在现有免费试摆内接双盾，不开放模拟远征。1L 从 1H 独立起步，在演练副本里对照默认与临时禁用后的实际抽取和重选。1M 提供只读本局试摆窗口，选牌入口另接。1N 仅在开发开关下预览真实神坛改信。1O 仅在双盾免费试摆里提供自选目标，无奖励、无解锁条件。一线按 1D～1F 分步接入默认关闭的大地试用候选，复用 [P04 大地守护](P04.md) 和 [P07-0](P07-0-earth.md)。其他神和万神院暂避先按[本批方案](发布/P07-两线续单.md)做候选。默认启用、正式牌池调整、改信扩展和逐神正式开放仍按[交付顺序](../../plans/2026-12-13-delivery-plan.md)另行安排。
+
+### 历史下发记录 · 当前接单以上表为准
+
+#### 一线 · 大地试摆交接后直接开发 P06-1 共用托付
+
+**一线已获连续开工授权。** [大地免费试摆](P07-0-earth.md)的可玩候选、基础自测、PR 和简报独立交接。在 `collab/p06-1-entrust` 按 [P06 并行执行单](P06-parallel.md)继续，无需等试摆验收或合并、P05 收尾、检验清零或用户转达。
+
+先让玩家在免费撤离点交一件，离开后用信使背囊远程交另一件，战败后各领一次。随后连续做 **P06-2 牺牲匣与旧包 → P06-3 遗失行囊 → P06-4 同章追索**。每项正常流程可用并交接后直接继续。每步所需能力、并行范围和交接样本见执行单。
+
+[P05-7](P05-7.md)由修复与检验线并行收尾。重建接真实制造服务，P06 综合放行仍需 P05 验收交付。[本次裁决](acceptance.md#p06-parallel)取代历史记录中 P06-1 等待 P05 的开工条件。开发 PR 均为候选，勿合并。
+
+## 以下为历史记录
+
+### 2026-12-15 · Claude 主开发立即接 P07-0 大地免费试摆
+
+答复 [#1388 的领单请求](https://github.com/oZlUche/packsoudc/pull/1388#issuecomment-7730659808)。[转移的正常路线](../../reports/testing/2026-12-15-p05-transfer-core.md)已满足开发交接。P05 进入[候选汇总](P05-7.md)，由修复与检验线程并行接手合流、补测和回归。主开发无需再跑一轮验收。
+
+**从含本单的 main 新建 `collab/p07-0-earth`，按[大地试摆执行单](P07-0-earth.md)直接开工。** 先用同一面钢圆盾走大地、支柱、穹顶，再交万神院借用、移动、撤销和重置的可玩版本，随附实际牌池基线。仅做独立试摆，暂不写发现或调整正式抽牌。此项只依赖已交付的 P04。P06-1 等 P05 验收交付。
+
+### 2026-12-15 · Claude 主开发接续 P05-6 词条转移
+
+已收到 [#1384 的补槽交接与领单请求](https://github.com/oZlUche/packsoudc/pull/1384#issuecomment-7729178389)。从 `collab/p05-5-fill` 的 `7f1f9ac2d` 新建 `collab/p05-6-transfer`，按 **main 的 [P05-6 执行单](P05-6-transfer.md)** 连续实现两件装备的兼容报价、整件消耗与一次保存、铁匠铺二次确认。先跑蓝色双盾的成功与冲突对照。开发 PR 指向 `collab/p05-5-fill`，标明候选勿合并。四项决定见[设计答复](acceptance.md)。无需等合流、复测或用户转达。
+
+补槽已交开发候选，返修、合流和未测部分由修复与检验线接手。主开发继续新功能，不接手检验队列。P05-7 待转移交接，P06-1 仍按原依赖。
+
+### 2026-12-15 · Claude 主开发立即开工 P05-5 补空槽
+
+直接从 [collab/p05-5-fill](https://github.com/oZlUche/packsoudc/tree/collab/p05-5-fill) 的 `25a084e1a` 开发，按 **main 的[补槽执行单](P05-5-fill.md)** 依次实现规则与报价、实际扣费和存读、铁匠铺交互。连续完成三步，交一个可玩的开发 PR 到 `collab/p05-4-refresh`。无需等返修、复测、逐步批准或用户转达。先跑通尘制零条装备补第一条，再验证已锁位装备追加后仍只能刷新原位。
+
+本条取代此前的只读限制。主开发线程不领取检验队列。返修线程继续 [#1375](https://github.com/oZlUche/packsoudc/pull/1375) 相关工作，检验线接管风险和未验证项。按[分工](../README.md#主线与排查分工)执行，后续任务也按实际依赖推进。
+
+### 2026-12-15 · 返修线程的工作
+
+从 [#1375](https://github.com/oZlUche/packsoudc/pull/1375) 的 `collab/p05-4-refresh`（25a084e1a）接续。先读 [QA-Refresh-Pending](../qa/已复测/QA-Refresh-Pending.md) 和 [QA-Refresh-Warn](../qa/已复测/QA-Refresh-Warn.md) 末尾的新增指导，两项可并行，任一提交后直接继续另一项，不等逐单批准。[QA-Refresh-Quote](../qa/已复测/QA-Refresh-Quote.md) 保留现有覆盖，等检验线结论。
+
+在原单回填各自提交与证据，合批后给出同一候选 SHA、PR、命令、退出码及未测项。检验线独立复测。
+
+### 已取代 · P05-5 补槽设计答复
+
+Claude 按[补槽设计](P05-5-fill.md)保留六项决定，现有只读准备已足。P05-4 仍按首验决定执行。等刷新通过开发交接再指定补槽基线和分支。
+
+
+### 已取代 · P05-4 首验后并行准备
+
+按[首验决定](acceptance.md)，P05-4 继续在原分支交接。P05-5 只读核对补槽边界，可复用现有表，简报只列新增发现和待决问题。正式开发仍等 P05-4 通过。
+
+## 2026-12-15 · P05-4 单槽刷新正式开工
+
+[金档通过开发交接](acceptance.md)。Claude 从 `collab/p05-4-refresh` 的 `cdba50f43` 开始，按[执行单](P05-4-refresh.md)接入实际报价、付费锁位、重载选择和双语界面。只读准备已结束。按一批提测，不等逐件确认。P05-5 等本批交接，P06-1 等 P05 整阶段验收交付。
+
+## 2026-12-15 · P05-4 设计答复，尚未开工
+
+Claude 阅读[单槽刷新设计](P05-4-refresh.md)。金档交接前可对照现有定义整理候选为空、仅一项可换和多项可换的代表样本，标出存档恢复入口。沿用已有调查，不重复写报告。暂不改加工代码、配置与存档。
+
+## 2026-12-15 · P05-3 金档正式开发已下发
+
+Claude 按[金档执行单](P05-3-gold.md)从 `collab/p05-3-gold` 的 `ae7416a2b` 开始。紫档通过开发交接，允许金档分支启用实际配置。此前保持关闭的准备安排已结束。P05-4 和 P06-1 依赖保持不变。
 
 ## P05-3 金档准备 · 下一步
 

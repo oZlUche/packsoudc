@@ -1,0 +1,58 @@
+QA forge first ""
+QA gate first 这张配方不在标准制作清单里
+QA seed first true [9600, 10000, true, true, 3] [{ "uid": 6, "def": "grand_magus_staff", "rot": 0, "origin": [0, 0], "seq": 6, "state": {  } }, { "uid": 7, "def": "amethyst_pillar", "rot": 0, "origin": [1, 0], "seq": 7, "state": {  } }]
+QA forge sold ""
+QA sold 300
+QA gate sold 这张配方不在标准制作清单里
+QA seed sold true [9900, 10000, true, true, 3] [{ "uid": 7, "def": "amethyst_pillar", "rot": 0, "origin": [0, 0], "seq": 7, "state": {  } }]
+QA gate lit 这张配方不在标准制作清单里
+QA seed lit true [10000, 10000, false, true, 3] [{ "uid": 1, "def": "amethyst_pillar", "rot": 0, "origin": [0, 0], "seq": 1, "state": {  } }]
+QA gate earned 这张配方不在标准制作清单里
+QA seed earned true [10000, 10000, false, false, 3] [{ "uid": 1, "def": "amethyst_pillar", "rot": 0, "origin": [0, 0], "seq": 1, "state": {  } }]
+QA load first 0 [9600, 10000, true, true, 3, false, false, [[6, &"grand_magus_staff", 1, {  }], [7, &"amethyst_pillar", 1, {  }]]]
+QA standard "还没带出过它：搜索或战利品获得，随身撤离后解锁（托付不算）" unchanged true
+QA patch "" [9200, 9580, true, true, 3, false, false, [[6, &"grand_magus_staff", 1, {  }], [8, &"grand_magus_staff", 1, {  }]]]
+QA saved true
+QA load first 1 [9200, 9580, true, true, 3, false, false, [[6, &"grand_magus_staff", 1, {  }], [8, &"grand_magus_staff", 1, {  }]]]
+QA standard "还没带出过它：搜索或战利品获得，随身撤离后解锁（托付不算）" unchanged true
+QA patch "素材不够" [9200, 9580, true, true, 3, false, false, [[6, &"grand_magus_staff", 1, {  }], [8, &"grand_magus_staff", 1, {  }]]]
+QA sale 300 again -1 [9500, 9580, true, true, 3, false, false, [[6, &"grand_magus_staff", 1, {  }]]]
+QA saved true
+QA load first 2 [9500, 9580, true, true, 3, false, false, [[6, &"grand_magus_staff", 1, {  }]]]
+QA standard "还没带出过它：搜索或战利品获得，随身撤离后解锁（托付不算）" unchanged true
+QA saved true
+QA load sold 0 [9900, 10000, true, true, 3, false, false, [[7, &"amethyst_pillar", 1, {  }]]]
+QA standard "还没带出过它：搜索或战利品获得，随身撤离后解锁（托付不算）" unchanged true
+QA patch "" [9500, 9580, true, true, 3, false, false, [[8, &"grand_magus_staff", 1, {  }]]]
+QA saved true
+QA load sold 1 [9500, 9580, true, true, 3, false, false, [[8, &"grand_magus_staff", 1, {  }]]]
+QA standard "还没带出过它：搜索或战利品获得，随身撤离后解锁（托付不算）" unchanged true
+QA patch "素材不够" [9500, 9580, true, true, 3, false, false, [[8, &"grand_magus_staff", 1, {  }]]]
+QA sale 300 again -1 [9800, 9580, true, true, 3, false, false, []]
+QA saved true
+QA load sold 2 [9800, 9580, true, true, 3, false, false, []]
+QA standard "还没带出过它：搜索或战利品获得，随身撤离后解锁（托付不算）" unchanged true
+QA saved true
+QA load lit 0 [10000, 10000, false, true, 3, false, false, [[1, &"amethyst_pillar", 1, {  }]]]
+QA standard "还没带出过它：搜索或战利品获得，随身撤离后解锁（托付不算）" unchanged true
+QA patch "先用真材料打造一次，才能用尘补" [10000, 10000, false, true, 3, false, false, [[1, &"amethyst_pillar", 1, {  }]]]
+QA saved true
+QA load lit 1 [10000, 10000, false, true, 3, false, false, [[1, &"amethyst_pillar", 1, {  }]]]
+QA standard "还没带出过它：搜索或战利品获得，随身撤离后解锁（托付不算）" unchanged true
+QA patch "先用真材料打造一次，才能用尘补" [10000, 10000, false, true, 3, false, false, [[1, &"amethyst_pillar", 1, {  }]]]
+QA saved true
+QA load lit 2 [10000, 10000, false, true, 3, false, false, [[1, &"amethyst_pillar", 1, {  }]]]
+QA standard "还没带出过它：搜索或战利品获得，随身撤离后解锁（托付不算）" unchanged true
+QA saved true
+QA load earned 0 [10000, 10000, false, false, 3, false, true, [[1, &"amethyst_pillar", 1, {  }]]]
+QA standard "这张要用实物，不能用尘补：晶体" unchanged true
+QA mixed "" [9600, 9580, false, true, 3, false, true, [[2, &"grand_magus_staff", 1, {  }]]]
+QA saved true
+QA load earned 1 [9600, 9580, false, true, 3, false, true, [[2, &"grand_magus_staff", 1, {  }]]]
+QA standard "这张要用实物，不能用尘补：晶体" unchanged true
+QA mixed "这张要用实物，不能用尘补：晶体" [9600, 9580, false, true, 3, false, true, [[2, &"grand_magus_staff", 1, {  }]]]
+QA saved true
+QA load earned 2 [9600, 9580, false, true, 3, false, true, [[2, &"grand_magus_staff", 1, {  }]]]
+QA standard "这张要用实物，不能用尘补：晶体" unchanged true
+QA mixed "这张要用实物，不能用尘补：晶体" [9600, 9580, false, true, 3, false, true, [[2, &"grand_magus_staff", 1, {  }]]]
+QA saved true

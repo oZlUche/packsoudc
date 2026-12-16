@@ -1,0 +1,8 @@
+QA false keys differ true B ""
+QA A stale "情况变了，报价已刷新，请再看一眼" same true counts [1, 1, 960, 980] lengths [1, 2]
+QA A new ""
+QA final [2, 2, 920, 960]
+QA true keys differ true B ""
+QA A stale "情况变了，报价已刷新，请再看一眼" same true counts [1, 1, 960, 980] lengths [1, 2]
+QA A new ""
+QA final [2, 2, 920, 960]

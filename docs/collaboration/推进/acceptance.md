@@ -2,6 +2,395 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="faithless-choice"></a>
+## 2026-12-16 · P07-1T 无信者首次质变
+
+[#1519](https://github.com/oZlUche/packsoudc/pull/1519) 代码 `623894f38`，交件 `004c22148`。[独立验收](../../reports/testing/2026-12-16-faithless-choice-and-earth-avoid.md)通过演练选位与有收益的抵价。只准接入开发候选。二线继续 [1V](https://github.com/oZlUche/packsoudc/pull/1527)，一线按 [L1-04](发布/P07-L1-04.md) 接实局。
+
+1. 讨个价必须让玩家实际少付金币。比较同一托盘、同一谈判状态下开启前后的应付。省 0 金不能开，显示「已抵足，无需讨价」或对应的无抵价原因。省 5 金就写「用 1 次偷袭，少付 5 金」，玩家可自行决定。原价 30、陶俑 18、谈判多抵 7，允许讨价，超出的 7 不找零。两件各 18 已足额，保留偷袭。换物后若不再省钱自动撤销，随后重新缺钱也不自动开启。
+2. 只跟随现有求饶天平。普通与精英有合法报价才生效，同一事件含猎手的合并报价只算一次。核心或搜索不额外开价。按现有托盘资格和正估值判定普通实物，不另限品质。锁住、钉住、非空包不可放。碎损取折后估值。同价按放入先后只选第一件，取下再放排末尾，读回保持顺序。
+3. 认可当前演练的简短说明。未实装的六张保留「仅看规则」。01S4 正式名「佯退」，演练缺字期间可用「假退」，同一 ID。后续按角色表逐项接入。
+4. [QA-Faithless-Choice](../qa/未解决区/QA-Faithless-Choice.md) 只限制零收益扣次路径与相关展示交付。其余开发继续。
+
+<a id="earth-avoid"></a>
+## 2026-12-16 · P07-L1-01 万神院下次暂避
+
+[#1525](https://github.com/oZlUche/packsoudc/pull/1525) 代码 `083649ef1`，交件 `8996e5d9f`。[独立验收](../../reports/testing/2026-12-16-faithless-choice-and-earth-avoid.md)通过真实出征、普通发牌、重选与续局主路径。允许 [L1-06](发布/P07-L1-06.md) 复用一次性排除和缺省字段约定。一线继续 [L1-02](发布/P07-L1-02.md)。
+
+1. 主动移除后的补牌沿用原抽法，不再排除暂避牌，不耗重选次数。暂避只作用于符合条件的普通发牌与主动重选，短池只暂停这一批。移除不是一次额外重选。
+2. 保留「下次暂避」、预告「本趟尽量避开这张牌，其他选项也可能变化」、失败提示「没能保存，账号没有改动」与重试。前置提示可用「不能暂避：%s还要先拿到它」，代入依赖当前牌的后续牌名。
+3. 三种说明都保留，每批至多一条。生效时提醒其他选项也可能变化，短池时明确本批暂不避开以保留足够选项，原本无资格则明确本批本就不可选。未配置、受保护特殊批、离开后不沿用上一批说明。
+4. [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md) 续核特殊批次、偏好独立及图形工具。保留默认关闭，未放行整阶段。
+
+<a id="earth-drag"></a>
+## 2026-12-16 · P07-1U 地图背包落点预览
+
+[候选 #1523](https://github.com/oZlUche/packsoudc/pull/1523) 代码 `8f82ed584`，交件 `f33429e46`。[主线实测](../../reports/testing/2026-12-16-earth-drag.md)通过同一棋盘单件空位移动、旋转、取消和分担战报对照。只放行开发接入，默认开关仍关闭。
+
+1. 四项文案保留。行首「大地守护·」后紧接来源盾名。「自身」只指这一来源，拖走接收者也不改变指代。额外格挡正数写加号，零写 0。当前规则没有接收者且排除休眠限制就能选中邻盾时写「相邻的盾在休眠」，其余无目标情形沿用「没有相邻的出战盾」。
+2. 接收者改变时，分列谁失去、谁获得。同名带格位。没有可靠原位置的顶出件不预测，保留原操作。数值只解释本来源对各盾的贡献。最高格挡与实际挡下多少按 [L1-02](发布/P07-L1-02.md) 分开显示。
+3. 一线继续 [L1-01 #1525](https://github.com/oZlUche/packsoudc/pull/1525)。L1-02 从原定 1R 起步，按[清单](https://github.com/oZlUche/packsoudc/blob/f33429e46c41157e95078df00aac012dfb861254/docs/collaboration/推进/2026-12-16-claude-1-P07-1U-earth-drag.md)取 1U 增量。L1-06 若已通过 L1-02 带入，只核对一次，不重复注册拖动通知。1S 的挑战待接项保持不变。
+
+[QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md) 接手复杂布局及跨入口补验，无需暂停其他开发。真人拖动与实机单列。
+
+<a id="earth-run"></a>
+## 2026-12-16 · P07-1S 出征主路径与神坛措辞
+
+[#1518](https://github.com/oZlUche/packsoudc/pull/1518) `e99b51927` 的[同趟主路径](../../reports/testing/2026-12-16-earth-run.md)通过，允许 [1U](https://github.com/oZlUche/packsoudc/pull/1523) → [L1-01](发布/P07-L1-01.md) 继续。1O 尚未接入，暂不签整单。由 [L1-06](发布/P07-L1-06.md) 直接取 1O 增量，按[入口裁定](#pick-challenge)完成同一候选的切换验证。无需切回 1S 等返修。
+
+- 神坛确认前，当前确实生效才写「改信后，本趟的【分担防护】停止生效。」英文用 “Changing faith ends [Share the Guard] for this run.”
+- 已发现时另写「发现记录和偏好保留。再奉大地时仍需手动选用。」英文用 “Your discovery and preference are kept. Choose it again when you return to Earth.” 不承诺开局必发，不开启未设置的偏好。未发现不写保留。
+- 新出征不沿用旧局改信提示。当前有效提示照常保留，选牌期间出生点提示让位。显示核对归 [QA-Earth-Facts](../qa/未解决区/QA-Earth-Facts.md)，神坛归 [QA-Earth-Convert](../qa/未解决区/QA-Earth-Convert.md)，窗口和挑战归 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md)。
+
+<a id="pack-pool"></a>
+## 2026-12-15 · 质变试摆与出征暂避
+
+[核心实测](../../reports/testing/2026-12-15-earth-pack-and-pool.md)通过两个独立候选。[1R #1515](https://github.com/oZlUche/packsoudc/pull/1515) `f56dd6229` 可接 [1S](发布/P07-1S.md)，普通借盾与本局试摆入口继续互斥。[1Q #1512](https://github.com/oZlUche/packsoudc/pull/1512) `713b71b94` 通过隔离演练，不开放正式禁用或存档字段。
+
+1. 暂避取一个普通可选项作为试验上限。**先过滤，再按原权重抽一次**。排除符合资格的牌会改变其他牌的抽取区间，即使默认结果没有它，结果也允许变化。不先抽再换。无配置、本批无资格或暂停时，从相同状态出发必须保持原结果和随机消耗。
+2. 准备页保护静态前置。每批另核保底、最后一张、短池和指定质变。旧配置遇到新增保护不突破限制。普通牌「甄选」可暂避，它触发的专门选牌批次受保护。质变、初种、通用回退和改信补选都走原路。确认离开大地后本趟停用，不恢复、不带给新神，不改正式改信次数。
+3. 保留默认、下次出发、本趟三层。建议写「本趟尽量避开这张牌，其他选项也可能变化」「本批暂不避开，保留足够选项」，英文可用 “Avoid this card when possible. Other choices may change.” 和 “Kept this time to leave enough choices.” 原本无资格写「本批原本就不可选」，不要暗示已预知默认抽取结果。
+4. 认可正式接线时传入仅当次发牌或重选有效的排除项。不得持久化临时过滤、借用永久移除列表或改写已发批次。快照与偏好分离。演练直接给经验和调用改信只作受控输入，正式接线另派。
+
+[QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md) 接后续非空批次、窗口和读档差异。当前不影响 [1S](发布/P07-1S.md) → [1U 背包落点](发布/P07-1U.md)、[1T](发布/P07-1T.md) → [1V 藏身与探头](发布/P07-1V.md)。
+
+<a id="pick-challenge"></a>
+## 2026-12-15 · 选牌借盾和双盾挑战
+
+[1P #1508](https://github.com/oZlUche/packsoudc/pull/1508) `a26dcbe62` 与 [1O #1509](https://github.com/oZlUche/packsoudc/pull/1509) `690fecb9e` 各自通过[核心实测](../../reports/testing/2026-12-15-earth-pick-and-challenge.md)。允许接入 [1S](发布/P07-1S.md)，合流版待验。两线继续 1R → 1S、1Q → 1T，不用回旧卡单独改文案。
+
+1. 1P 保留标题中的「不影响本局」，说明缩为「两面盾只供试摆，不计发现。实际效果看选牌页的当前装备。返回或按 Esc 继续选牌。」英文可用 “These shields are for practice only and won’t count as a discovery. Check the card screen for the effect on your gear. Use Back or Esc to return.” 发现后再进也不借此改偏好。
+2. 1O 保留 A、B 标识、问题和按实际差值解释的措辞。打开目标时可选 A 作提示来源，不自动给示例。只有达成后主动点「再试一种摆法」才回到初始布局，保留题目和试用开关。打开、收起或达成时都保留玩家摆法。
+3. 允许万神院双盾与 1C 免费页自选挑战。模拟远征、普通选牌借盾和质变背包试摆都不出题，避免干扰当下的选牌决定。
+
+[QA-Earth-Facts](../qa/未解决区/QA-Earth-Facts.md) 与 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md) 接手显示与切换边界。[QA-Entrust-Stack](../qa/未解决区/QA-Entrust-Stack.md) 仅暂缓托付格内封存与草稿混堆路线放行，其余包裹与赐福开发继续。
+
+<a id="altar-review"></a>
+## 2026-12-15 · 神坛改信预览
+
+[1N #1505](https://github.com/oZlUche/packsoudc/pull/1505) `bdb61f683` · [主线核心实测](../../reports/testing/2026-12-15-earth-altar-preview.md)。正常路线通过，允许一线接入 [1S](发布/P07-1S.md)。原开关、现行无信者限制和其他神之间的一步改信不变。
+
+1. 保留「查看改信」「改信前先看取舍」「确认改信」「重新查看」「取消」。每趟限一次的提示要和确认键同时可见。补选只列次数和先后，英文可用 “Redraws in order” 加两类各自数量，避免缩写和单复数问题。
+2. 未变化的物品只写总件数，不逐件列名。统称「保留物品 N 件 / Items kept · N」。失效效果、消失物与作废选择必须单列，重复同名同状态可合计，不能把补选结果提前展示。
+3. 同意取消后还给打开前可见、有效且仍属于同一页面的控件。原来无焦点就不强行聚焦石签。旧页面离开后不抢新页焦点。预览过期必须重新查看后才能确认。
+
+[QA-Earth-Convert](../qa/未解决区/QA-Earth-Convert.md) 接手旧神坛回调边界、文案和显示核验。仅限制对应异常与显示范围，不阻塞其他接线。二线 [1T](发布/P07-1T.md) 仅做隔离的无信者选择演练。
+
+<a id="memory-layout"></a>
+## 2026-12-15 · 1F 跨趟发现与 1M 质变试摆
+
+[独立测试与覆盖边界](../../reports/testing/2026-12-15-earth-memory-and-layout.md) · [一线续单](发布/README.md#claude-1)
+
+**[1F #1502](https://github.com/oZlUche/packsoudc/pull/1502) `5a9e80cba` 通过核心交接。** 同意万神院底部一行、首次发现和选用块的现有中英文。保留「奉大地时在选牌处给出」，默认关。分担会改变两件装备各自的格挡，换了装备后未必还想用。开关只让下趟出现邀请，出发不自动生效。玩家明确选用才在本趟生效，跳过只管本次，下次普通选牌可再问。已选用后不重复邀请，改信失效。发现保留，关闭推荐不抹掉知识。合流时复用 [1E](#trial-and-draw) 的未答、过期和同批重选规则。[QA-Earth-Discovery](../qa/未解决区/QA-Earth-Discovery.md) 和 [QA-Earth-Facts](../qa/未解决区/QA-Earth-Facts.md) 保留原范围。
+
+**[1M #1504](https://github.com/oZlUche/packsoudc/pull/1504) `5e472c5ac` 通过独立窗口交接。** 允许 [1R](发布/P07-1R.md) 在 1P 有可测提交后直接接线。保留地面物品变化即失效、暂存挤出、换牌保留布局及返回丢弃。升级牌写本次新增量，避免把已有增益再加一次。保留「只试摆，返回后再选牌」及无按件数值时引导看牌面的说明。基线没有单独领悟记录，当前接受整局对照，正式合流对照已启用的发现和偏好。选中态和隔离边界见 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md)。
+
+<a id="parcel-held-candidate"></a>
+## 2026-12-15 · P06 待核重访和中断恢复的候选选择
+
+核对 [#1503](https://github.com/oZlUche/packsoudc/pull/1503) `65d63a944` 包含 [#1466](https://github.com/oZlUche/packsoudc/pull/1466) `1caf41a4a`，与修复代码 `b5a9bd650` 在 docs 外无差异。主线检查了恢复及重访入口。引用排查线 [#1507 的双槽及取空复测](../../reports/testing/2026-12-15-qa-held-recheck.md)，本轮未重跑返修用例。
+
+- 允许该修复版本作为 [P06-6](发布/P06-6.md) 的 4 r2 整合来源。仅在此版本认可 C7 待核拒绝重访与合法空箱重访、C10 来源冲突及错号保源和一致时补完的证据。对应 [QA-Recovery-Identity](../qa/已复测/QA-Recovery-Identity.md) 与 [QA-Parcel-Box-ID](../qa/已复测/QA-Parcel-Box-ID.md)。
+- #1466 原头仍按[此前限制](#parcel-held-gate)处理。最终候选必须含修复并重新核对同一 SHA 的检验结论。P05 前置、旧档迁移和全阶段放行不变。
+
+<a id="trial-and-draw"></a>
+## 2026-12-15 · 1E 局内试用与 1L 禁用对照
+
+[主线核心实测及限制](../../reports/testing/2026-12-15-earth-trial-and-draw.md) · [接单顺序](发布/README.md)
+
+**[1E #1494](https://github.com/oZlUche/packsoudc/pull/1494) `77cf03179` 通过局内试用交接。** 接受现有中英文标题、试用与跳过键、当前代价说明和首次反馈。护板横放的实际格位有效。直接选牌只结束本次机会，未点跳过就不交 skip。显式跳过只压住同一次普通选牌，重选或收起再开不重发。两种情况均保留下次机会，旧确认均失效。试验开关按出发时快照执行，在途中切换不补发也不撤销，继续存档不重新取设置。改信失效和远征结束清理仍生效。
+
+[QA-Earth-Discovery](../qa/未解决区/QA-Earth-Discovery.md) 补自然战斗、经验及未答边界，[QA-Earth-Facts](../qa/未解决区/QA-Earth-Facts.md) 沿用分栏安排。1F 跨趟发现与偏好另验。允许 [1P 普通选牌借盾](发布/P07-1P.md)，[1R 质变试摆入口](发布/P07-1R.md) 待 1M 与 1P 均交件。
+
+**[1L #1497](https://github.com/oZlUche/packsoudc/pull/1497) `6751ed841` 通过演练交接。** 只读限制指不能试抽或改动已发候选。可在左栏调整临时草稿看范围，保留只读原因和禁用的试抽键。有结果时不能再点首抽，收起不刷新。接受两行样例键、英文短名、默认与暂时禁用两栏、结果仅适用样例及拒绝重选文案。两边都能重选才各扣一次。
+
+[QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md) 补科技重选与显示边界。允许 [1Q 出征前配置演练](发布/P07-1Q.md)。正式禁用数量、账号偏好写入及正式牌池开启另定。
+
+<a id="parcel-held-gate"></a>
+## 2026-12-15 · 中断恢复与待核重访的放行范围
+
+依据[检验线 #1500](https://github.com/oZlUche/packsoudc/pull/1500) 在 [#1466](https://github.com/oZlUche/packsoudc/pull/1466) 代码 `1cb79155c`、交接头 `1caf41a4a` 的故障注入证据，扩大此前的局部限制。正常开启与同局正常重访的交接结论保留。C7 的待核重访、C10 的中断补完及删源暂不放行。正常界面触发尚未证实。
+
+- [QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md)　待核时保留局外来源，旧请求、新请求和自动恢复均不得把争议容器交给玩家。不能只隐藏地图入口。
+- [QA-Parcel-Box-ID](../qa/未解决区/QA-Parcel-Box-ID.md)　容器身份冲突时同样暂缓。编号匹配且合法取空的容器仍算已开，不能再生成一份物品。
+
+修复与独立复测沿用两张原单。检验线给出同一合流版本的结果后再核对受限项。P07 两线照常开发。
+
+<a id="parcel-joined"></a>
+## 2026-12-15 · 4B 已接入开包流程
+
+[#1466](https://github.com/oZlUche/packsoudc/pull/1466) `1cb79155c` [正常路线已核](../../reports/testing/2026-12-15-parcel-join-and-pair.md)。保留「继续搜索」。本轮其他入口沿用「回到这个点」，无需逐类加按钮或按节点类型猜测。只有实际恢复目标确定时才适合写出具体动作。当前落点限定搜索点，尚无自然商店或战利品同屏证据。遇到确实能并存的路线，再按实际恢复目标命名。
+
+异常路径按[最新放行范围](#parcel-held-gate)执行。[QA-Entrust-Coverage](../qa/未解决区/QA-Entrust-Coverage.md) 补拆堆、托付和原请求边界。1E 继续，无需再接一次 4B。P06-6 仍按原交付依赖。
+
+<a id="pair-entry"></a>
+## 2026-12-15 · 1K 免费试摆入口
+
+[#1491](https://github.com/oZlUche/packsoudc/pull/1491) `376914564` [入口与往返通过](../../reports/testing/2026-12-15-parcel-join-and-pair.md)。同意右栏顶部「再借一面盾」和「另开一份试摆 · 免费 · 无奖励」。返回或 Esc 回原单盾，拖动中 Esc 先取消拖动，标题栏关闭键结束整次试摆。缺定义时隐藏无效入口，已打开的单盾可继续。保留免费限制。[QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md) 补边界。二线按 1L → 1M → [1O 可选挑战](发布/P07-1O.md) 接续。
+
+<a id="earth-footer"></a>
+## 2026-12-15 · 战后反馈布局裁定
+
+**1E 合流约定。** [QA-Earth-Facts](../qa/未解决区/QA-Earth-Facts.md) 的分栏布局中，传递结果和首次发现同属右侧大地反馈，先展示防护变化，再展示首次发现。左侧保留原反馈。仅在接入分栏版时一起切换读取位置，1E 无需等修复或在旧基线上提前改接口。[#1494](https://github.com/oZlUche/packsoudc/pull/1494) 与 [#1499](https://github.com/oZlUche/packsoudc/pull/1499) 尚未合流，此处只定显示规则。
+
+[QA-Earth-Facts](../qa/未解决区/QA-Earth-Facts.md) 按[修复线提案](https://github.com/oZlUche/packsoudc/pull/1476#issuecomment-7748197561) A 为主、B 兜底。保留左侧原反馈、中央继续，右侧显示大地守护，溢出仅在本侧滚动。保留战记行数、字体、反馈详情与时间轴完整操作区。仅影响战后布局，1E 继续，修复和复测归检验区。
+
+<a id="earth-convert"></a>
+## 2026-12-15 · 1J 改信演练与后续接线
+
+[二线 #1483](https://github.com/oZlUche/packsoudc/pull/1483) 代码 `9c4e7170c` 通过[主线核心验收](../../reports/testing/2026-12-15-earth-convert.md)。双向补选、取消、无信者与副本隔离通过本轮样本。保留神坛原拒绝文字和演练解释。当前试用可写「无信者本趟不能改信，质变位改抽通用牌」，只描述现行样本。[角色专属质变](../../plans/2026-12-15-faithless-character-cards.md)按独立设计另排。
+
+[QA-Earth-Convert](../qa/未解决区/QA-Earth-Convert.md) 仅留特殊批次、锁定及发掘边界。允许二线继续 1K → 1L → [1M 本局试摆](发布/P07-1M.md)，一线按[队列](发布/README.md#claude-1)续接 [1N 神坛预览](发布/P07-1N.md)。未放行正式入口或整阶段。[QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md) 限制中断后自动完成及删源放行，正常开包接线可独立推进。
+
+<a id="earth-events"></a>
+## 2026-12-15 · 1D 战后传递与 1E 开工条件
+
+[一线简报](https://github.com/oZlUche/packsoudc/blob/545b5f944/docs/collaboration/推进/2026-12-15-claude-1-P07-1D-earth-events.md) · [独立验收](../../reports/testing/2026-12-15-earth-events.md)。`545b5f944` 通过指定布局下的传递、即时重收和反馈内容核对。允许接 [1E](发布/P07-1E.md)。尚未证实正式背包自然触发，普通传递只给试用机会。
+
+1. 认可「【大地守护】甲自得【格挡】+1，分给乙【格挡】+1」。同名盾沿用左上角从 0 起的坐标。试用生效后按实际贡献显示甲 0、乙 2，不沿用固定的 1 和 1。英文大号显示见 [QA-Earth-Facts](../qa/未解决区/QA-Earth-Facts.md)。
+2. 认可节点、战斗种子加本趟场次区分同点再战。首次结算确定的档、远征、场次和双方身份随事件传给 1B，重放复用原键，不能按当前进度给历史事件重新编号。延迟和失效输入见 [QA-Earth-Discovery](../qa/未解决区/QA-Earth-Discovery.md)。
+3. 不另设背包扩容任务。无缺格 7×6 限制的是 2×2 钢圆盾作支柱来源。[反击小盾](../../../data/authoring/items/riposte_buckler.json) 和 [铆接护板](../../../data/authoring/items/brass_plating.json) 都是 1×2，在[格挡清单](../../../data/authoring/balance/affix_rules.json)内。优先试窄盾作来源，钢圆盾可作接收者。保留真实[加高背架](../../../data/authoring/techs/board_rows.json)作第二条路线。沿用现有分层、发放和邻接规则，不要求玩家先升级。
+
+一线先回 [#1466](https://github.com/oZlUche/packsoudc/pull/1466) 接 4B，交合流版本后从 1D 独立续接 1E。若包裹接线受阻，在原单记清暂停点后可先接 1E。修复与复测留检验线。
+
+<a id="earth-choices"></a>
+## 2026-12-15 · 大地质变选牌与换位
+
+[1I #1474](https://github.com/oZlUche/packsoudc/pull/1474) 代码 `136e8e590` 的独立演练通过核心交接。[主线实测](../../reports/testing/2026-12-15-earth-choices.md)核对来回预览、一次确认、换位得失和重练。接受「本次演练不影响出征」，与 1H 统一，保留现有字集。文案较长时可滚动，确认后的变化和合计优先可见。选中态及有声操作补验沿用 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md)。不放行正式选牌入口或 P07 全阶段。
+
+二线已接 [1J #1483](https://github.com/oZlUche/packsoudc/pull/1483)，随后接 [1K](发布/P07-1K.md) 和 [1L](发布/P07-1L.md)。允许在练习副本中实际抽取、重选，正式禁用仍未开放。
+
+**P06 局部限制。** 据 [QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md) 对 `f48f31ad9` 的新证据，装箱不全、原件或凭据无法核实的开启和恢复暂不放行。一线正常接线与大地开发继续。
+
+<a id="parcel-delivery"></a>
+## 2026-12-15 · 开包交件及两线合流决定
+
+[一线简报](https://github.com/oZlUche/packsoudc/blob/f48f31ad9/docs/collaboration/推进/2026-12-15-claude-1-P06-4-r2-open-parcel.md)与[二线记录](https://github.com/oZlUche/packsoudc/blob/4b2697a42/docs/collaboration/推进/工作中/claude-2/P06-4B-r2.md)分开接收。[亲测记录](../../reports/testing/2026-12-15-parcel-handoff.md)确认一线样本开包、重访的数量变化。二线判定沿用已核代码 `bcff21965`。未验合流，未放行 P06。
+
+1. 有明确可恢复的操作就写操作名，例如「继续搜索 / Resume search」。只返回节点时保留「回到这个点」。仅回滚已确认且原包仍在时说「没能开启，包裹还在原处。」旧请求用「包裹状态已变化，请重新查看。」待核用「正在核对包裹，暂时无法开启。」中英一致，均不暗示包内物品。
+2. 调查保留偏心虚线圈，不叠加方位文字或精确地点。结案接受两行悬停，标明地点与已知风险，不承诺安全。
+3. 需要合流版本。[1D](发布/P07-1D.md) 交件后回 [#1466](https://github.com/oZlUche/packsoudc/pull/1466) 追加提交，按[接线要求](发布/P06-4.md#join-4b)完成。二线无需重开 4B。
+4. 允许先写局内、再写局外。首写前留下可核对的事务依据，完成前不展示、不允许取物。中断后在任何访问前对照两侧事件、原件、容器和提交进度，证据完整才补完。仅有 opened 标记不能删包。失败恢复到一致的开启前状态，无法确定则暂缓该笔，不能让两份同时可用或从历史补发。
+
+**二线凭据期限。** 按存档槽、本趟、本图保留至本局结算持久化且跨文件事务已处理完。取空仍保留空容器身份，容器缺失不能当作取空。清理后不累积历史凭据，换局不能复用。原件核验范围见 [QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md)，原有局部限制不变。两线继续按[发布区](发布/README.md)接续。
+
+<a id="parcel-clues"></a>
+## 2026-12-15 · 协会线索分级
+
+[#1466](https://github.com/oZlUche/packsoudc/pull/1466) `085ff7045` · [独立报告](../../reports/testing/2026-12-15-parcel-clues.md)。默认静默、调查只画大致范围、结案标点并说明已知相邻风险、确认前不显示内容，以上样本通过。保留「附近未见战斗」这类措辞，不能保证附近安全。调查圈只作方向提示，不随悬停收窄到单点。
+
+[QA-Recovery-Hints](../qa/未解决区/QA-Recovery-Hints.md) 补核提示时序与返图，范围仅限相关显示。一线照常按 [4](发布/P06-4.md) 接入二线判定，交自然到点和搜索、开包并存的路线。本轮未验两线合流，不放行阶段。
+
+<a id="parcel-open-handoff"></a>
+## 2026-12-15 · 结算四问与首次开包
+
+[主线报告](../../reports/testing/2026-12-15-parcel-open.md) · [一线简报](https://github.com/oZlUche/packsoudc/blob/94b846a8d/docs/collaboration/推进/2026-12-15-claude-1-P06-3-r2-map-parcels.md) · [二线交件](https://github.com/oZlUche/packsoudc/blob/1af31bd72/docs/collaboration/推进/工作中/claude-2/P06-4A-r2.md)。3 r2 `94b846a8d` 正常结算与 4A `acf012d8d` 选点通过开发交接。以下答复适用于 4 和最终整合。
+
+1. 试玩切片使用独立存档，本轮不参与正式包裹。教程同样排除，原有结算收益不变。
+2. 制式券和精锐券按券夹资源处理。战败时仍在棋盘上且未获保护的券列「不可保留」，不进包、不额外入账。保留正常带出、既有合法保护和券夹余额。未新增金钱掉落。
+3. 沿用「已保住 / 遗失 / 不可保留 / 去向待核实」四组。遗失行只列物品和数量。保留托付、牺牲和回架原因，不提前承诺找回、提示位置或暗示次数。未确认归属不得列为确定遗失。
+4. 战败写入失败可以保留最近有效的局内档。内存可暂存待重试结果，不能当作已经到账，也不能由无关保存静默提交。重试同一笔或回到最近一致存档，不能同时保留两套可用收益。主动开包失败仍应保留原包且不展示内容。写入与明细边界见 [QA-Loss-Ledger](../qa/未解决区/QA-Loss-Ledger.md)。
+
+**局部暂停**。[QA-Recovery-Switch](../qa/未解决区/QA-Recovery-Switch.md) 仅暂停无法证明未取的旧记录迁移和领取，含已迁入的同类疑项。保留原始证据及合法收益，不影响新档、来源明确的实物及无关玩法。混合冲突沿用 [QA-Loss-Conflict](../qa/未解决区/QA-Loss-Conflict.md)。
+
+**并行继续**。[#1466](https://github.com/oZlUche/packsoudc/pull/1466) `98877242d` 已独立跑通六趟样本和双语确认。[#1464](https://github.com/oZlUche/packsoudc/pull/1464) `bcff21965` 首次、重访和过期请求纯判定可交接。真实组合尚未验证。异常恢复与内容完整性归 [QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md)。一线按 [4](发布/P06-4.md) 接入，二线交出模块和简报即可转 [1I](发布/P07-1I.md)，不等一线、检验或开发合并。未放行 P06。
+
+<a id="parcels-r2-core"></a>
+## 2026-12-15 · 按图结算与落点预验
+
+[主线定向报告](../../reports/testing/2026-12-15-parcels-r2-core.md)。两个开发中提交独立运行，正常路线可继续接入。保留原分工与交接顺序，不等待局部补验。尚未验收主动开启或放行 P06。
+
+- 一线 [3 r2](https://github.com/oZlUche/packsoudc/pull/1454) `d0d26b5ef`，已测 C5 正常替换和隔离及 C8、C10、C11 部分。按 [4](发布/P06-4.md) 接续真实地图与存读。混合冲突仅暂停该类覆盖，见 [QA-Loss-Conflict](../qa/未解决区/QA-Loss-Conflict.md)。明细、原件和旧档范围分别见 [QA-Loss-Ledger](../qa/未解决区/QA-Loss-Ledger.md)、[QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md)、[QA-Recovery-Switch](../qa/未解决区/QA-Recovery-Switch.md)。
+- 二线 [4A r2](https://github.com/oZlUche/packsoudc/pull/1456) `acf012d8d`，C6 纯选点可交接。按 [4B](发布/P06-4B.md) 接续首次开启和同趟重访判定。未开不能透露内容，完成持久提交才消耗。维持现有货币范围。
+
+<a id="earth-preview-bags"></a>
+## 2026-12-15 · 大地练习预览与包架领取交接
+
+[主线实测](../../reports/testing/2026-12-15-earth-preview-bag-ui.md) · [两线顺序](发布/README.md)。仅对下列范围确认交接，不放行阶段或合并开发候选。
+
+- [P07-1H](https://github.com/oZlUche/packsoudc/pull/1447) `9a5cf650c` 练习预览通过。保留一次只对照一张，关闭即弃，不能写入正式禁用或改变实际抽牌。补验见 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md)。二线已接 [4A r2](https://github.com/oZlUche/packsoudc/pull/1456)，随后做 4B。
+- [P06-2A](https://github.com/oZlUche/packsoudc/pull/1442) `876508d0f` 领取入口和预告可交接。原始下限 0 属于任意位，可出两只新包；原始下限大于 0 的那一件排除两只，降档也不例外。保留 P04 行为。来源默认关。启用正式来源后停三只试验配发，旅人的旧背包从包架领，已有不再发。回收不明旧物前保留实物，不能据此补发第二只。
+- 双匣保留可见数字 1 和文字说明，绿色只作辅助。建议「只有标着 1 的牺牲匣生效。当前可保住 {数量} 件，战败时消耗此匣。」空匣明确写「当前没有可保护的物品，战败仍会消耗此匣。」按实物更新，编号不代表优先级可配置。
+- 仅投放、异常档和对应布局交 [Access](../qa/未解决区/QA-Bag-Access.md)、[Save](../qa/未解决区/QA-Bag-Save.md)、[Departure-Funds](../qa/未解决区/QA-Departure-Funds.md)。一线已接 [3 r2](https://github.com/oZlUche/packsoudc/pull/1454)，随后做 4，遵守[成功开启前不透露内容](发布/P06-4.md#recovery-copy)。钱包仍按已发布卡排除。
+
+<a id="parcel-r2"></a>
+## 2026-12-15 · 每图一包取代旧追索与独立重建
+
+作者已确认 [#1449](https://github.com/oZlUche/packsoudc/pull/1449) 的方向。以 [P06 新标准](P06.md) 和[两线任务](发布/README.md)为准，覆盖 #1446 及下方旧裁定。每图一包，不限次，同图再败覆盖，主动开启成功消耗，取消独立重建。未落实到游戏，不能视为第二轮通过。
+
+- 关闭试验仍能找回已有合法包。已结束旧局不能永久占位，来源不明先隔离，保留原始证据。见 [Switch](../qa/未解决区/QA-Recovery-Switch.md) 和 [Identity](../qa/未解决区/QA-Recovery-Identity.md)。停止旧 [末次提示](../qa/未解决区/QA-Recovery-Hints.md) 和[重建专项](../qa/未解决区/QA-Rebuild-Integration.md)，保留处置、回滚和占用检查。
+- [P06-2A](https://github.com/oZlUche/packsoudc/pull/1442) `b6ab4af23` 开发中预验。旧包领取、预告和普通搜索样本可继续。仅任意主抽可加入新两包，正数保底排除。投放待 [QA-Bag-Access](../qa/未解决区/QA-Bag-Access.md)，一线交件后直接接 3 r2。
+- [P07-1G](https://github.com/oZlUche/packsoudc/pull/1435) `b6c26f88d` 双盾提示核心通过。截图收尾待 [QA-Earth-Hint-Shot](../qa/未解决区/QA-Earth-Hint-Shot.md)，不影响二线交 1H 后接 4A r2。
+- [定向实测与未覆盖范围](../../reports/testing/2026-12-15-parcels-and-shield-hints.md)。无阶段放行，未合并开发候选。
+
+## 2026-12-15 · 追索接入重建资格，确认玩家提示时机
+
+- [#1418](https://github.com/oZlUche/packsoudc/pull/1418) `06ca6380d` [正常追索及只读资格交接通过](../../reports/testing/2026-12-15-recovery-rebuild-join.md)。开发设置切换见 [QA-Recovery-Switch](../qa/未解决区/QA-Recovery-Switch.md)，处置后资格见 [QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md)。维持交易限制。一线继续 [2A](https://github.com/oZlUche/packsoudc/pull/1442)，交件后依[原顺序](发布/README.md#claude-1)续接。
+- [QA-Recovery-Hints](../qa/未解决区/QA-Recovery-Hints.md) 只影响寻物和结算提示。[设计裁定](发布/P06-4.md#recovery-copy)保留剩余机会，进图后才告知本趟结果。没有线索时轻提示，不打断操作。最后机会只在本趟确实能取时显示。拾取后仍可托付。修复与复测留在检验线，不阻塞 2A。
+- [QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md) 的[历史到期裁定](发布/P06-5.md#recovery-history)只限制去向无法确认的原件。保留旧记录及已结算收益，不恢复追索、不自动补偿。其他新遗失独立判定。
+
+## 2026-12-15 · 追索线索交重建，二线续排两项练习
+
+- **一线。** [#1413](https://github.com/oZlUche/packsoudc/pull/1413) `81de694e5` [正常落图、扣次、协会线索与消标通过](../../reports/testing/2026-12-15-recovery-hints.md)。末次说明与首次显示交 [QA-Recovery-Hints](../qa/未解决区/QA-Recovery-Hints.md)，不挡正常路线。请更新 4 的简报和 PR 旧版说明，直接同步到 [5](发布/P06-5.md)。[5 的资格简报](https://github.com/oZlUche/packsoudc/blob/48aa5d950/docs/collaboration/推进/2026-12-15-claude-1-P06-5-rebuild.md)沿用已核代码，真实交易条件不变。缺制造服务先接 [2A](发布/P06-2A.md)。
+- **二线。** [1C 简报](https://github.com/oZlUche/packsoudc/blob/c27e3c020/docs/collaboration/推进/工作中/claude-2/P07-1C.md)补证据，原结论有效。重置布局可保留可见的试用开关，提示随当前状态重算，关闭练习不带入正式局。[1G 认领与续排请求](https://github.com/oZlUche/packsoudc/pull/1435)已收到。按[发布区](发布/README.md#claude-2)接 1H、[1I](发布/P07-1I.md)、[1J](发布/P07-1J.md)。只验证现有机制的可玩练习，不开放正式改信扩展或新领悟。
+
+## 2026-12-15 · 装备重建资格与双盾练习
+
+[主线定向实测](../../reports/testing/2026-12-15-rebuild-earth-demo.md) · 已按代码版本核验。开发简报如只补证据，直接接续，不重复跑同一版本。
+
+- **一线。** [3B](https://github.com/oZlUche/packsoudc/pull/1420) 已交，代码未变。[5](https://github.com/oZlUche/packsoudc/pull/1418) `e0fc7c49b` 已接 5A。正常资格说明、新旧登记共存及存读通过，真实待领和连续追索见 [QA-Rebuild-Integration](../qa/未解决区/QA-Rebuild-Integration.md)。[QA-Rebuild-Trail](https://github.com/oZlUche/packsoudc/pull/1418#issuecomment-7739319215) 涉及的可疑扣次不得证明永久损失。维持交易限制，继续 [4](发布/P06-4.md) 正式次数和地图线索。无需等修复或制造联调。
+- **二线。** [1C](https://github.com/oZlUche/packsoudc/pull/1427) `a7ba4500b` 免费试摆与模拟远征通过。分担只改变两面盾的分配，试用产生实际增益后才在演练档发现。开局偏好与正式存档相互隔离。可按 [1G](发布/P07-1G.md) 接续。提示需区分邻盾最终额外格挡（示例 +2）和相对原规则的增量（+1）。[1H](发布/P07-1H.md) 仍从独立基线起步，实战交一线。
+
+## 2026-12-15 · 战败明细与自然领悟交接
+
+[主线定向报告](../../reports/testing/2026-12-15-loss-ledger-discovery.md) · 仅就以下路线继续开发，不放行整个阶段。
+
+- **一线。** [3B](https://github.com/oZlUche/packsoudc/pull/1420) `72f65e6a7` 普通战败分组、展开收起与中英三档长清单通过。合流显示和真实满仓路径见 [QA-Loss-Ledger](../qa/未解决区/QA-Loss-Ledger.md)。交简报后回 [5](发布/P06-5.md) 接 5A 和资格说明，不等补验。
+- **追索边界。** 依 [QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md) 及 [检验补充](https://github.com/oZlUche/packsoudc/pull/1426)，原件处置限制覆盖卖出、合成、熔铸和消耗原件的附魔。相关原件及其衍生产出的交易、重建资格暂不放行。独立资格展示继续，无法确认时不开放交易。 [修复候选 #1428](https://github.com/oZlUche/packsoudc/pull/1428) 待独立复测。针对 [QA-Loss-Conflict](../qa/未解决区/QA-Loss-Conflict.md)，战败与撤离均须明确提示“结算暂缓，本局尚未入账”，不展示已兑现结果。显示交 [QA-Loss-Ledger](../qa/未解决区/QA-Loss-Ledger.md)。
+- **二线。** [1B 简报](https://github.com/oZlUche/packsoudc/blob/57532ec9f/docs/collaboration/推进/工作中/claude-2/P07-1B.md) 的 `16f0c2e7d` 通过规则交接。[1C](https://github.com/oZlUche/packsoudc/pull/1427) 已认领，练习记录随演示退出销毁。正式存读按 [1F](发布/P07-1F.md) 复用近期结算记录，以真实开局及同档在途状态拒绝过期重放，不无限保存历史。冲突事件仍见 [QA-Earth-Discovery](../qa/未解决区/QA-Earth-Discovery.md)。演示交件后接 [1G](发布/P07-1G.md)、[1H](发布/P07-1H.md)。
+
+## 2026-12-15 · 自然领悟、二线续排与重建输入
+
+[定向报告](../../reports/testing/2026-12-15-p07-discovery.md) · 仅作开发交接。
+
+- **二线。** [1A](https://github.com/oZlUche/packsoudc/pull/1416) 只补简报，沿用原验收。[1B](https://github.com/oZlUche/packsoudc/pull/1423) `fd6887a64` 普通传递、跳过、下次接受、实际增益、战败保留及偏好切换的事件序列通过。发现前走试用邀请，发现后按开局偏好走可选入口，不能只凭开启偏好自动生效。正式战斗、跨局存读仍由一线接入。[QA-Earth-Discovery](../qa/未解决区/QA-Earth-Discovery.md) 只保留冲突事件与过期写入的放行限制。
+- **接续决定。** 1B 交简报后接 [1C 演示](发布/P07-1C.md)，再接 [1G 按需提示](发布/P07-1G.md) 和 [1H 牌池练习](发布/P07-1H.md)。1H 可独立提前做。仅试一张普通牌的排除效果，不调整真实抽取和出征配置。
+- **一线。** [5 第一步](https://github.com/oZlUche/packsoudc/pull/1418) `6b01b44b6` 可交占用输入，接 [5A](https://github.com/oZlUche/packsoudc/pull/1414) `57c011f45` 无需等制造服务。组合测试交 [QA-Rebuild-Integration](../qa/未解决区/QA-Rebuild-Integration.md)，未放行真实交易。依 [#1422](https://github.com/oZlUche/packsoudc/pull/1422) 维持 [QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md) 和 [QA-Recovery-Legacy](../qa/未解决区/QA-Recovery-Legacy.md) 对相关原件追索和重建的限制。按[重建卡](发布/P06-5.md)保留未确认状态，正常路线继续。
+
+## 2026-12-15 · 同章追索基础路线、重建资格与双盾预览
+
+[主线定向报告](../../reports/testing/2026-12-15-p06-recovery-eligibility.md) · 本次仅作开发交接，P06 与 P07 均未整体验收放行。
+
+- [P06-4 #1413](https://github.com/oZlUche/packsoudc/pull/1413) `9d505ca00` 同章放置、读档、拾回后撤离、再败和再托付通过。对照 [4B 复测版](https://github.com/oZlUche/packsoudc/pull/1417) `716557d78` 的隔离组合也通过，原候选仍用临时规则。[接线与协会提示决定](发布/P06-4.md)适用于原卡。旧档与原件归属疑点见 [QA-Recovery-Identity](../qa/未解决区/QA-Recovery-Identity.md)，仅暂停相关原件的最终放行和重建。
+- [P06-5A #1414](https://github.com/oZlUche/packsoudc/pull/1414) `57c011f45` 资格规则通过，已[交给一线](https://github.com/oZlUche/packsoudc/pull/1418#issuecomment-7736665409)。[3B](https://github.com/oZlUche/packsoudc/pull/1420) 到交接点后恢复 [5](发布/P06-5.md)，以真实占用调用 5A。无新增科技门槛。交易仍需可测的 P05 制造服务。
+- [P07-1A #1416](https://github.com/oZlUche/packsoudc/pull/1416) `e579724fd` 双盾预览定向通过，限格挡重新分配。交件后续接 [1B](发布/P07-1B.md)，仅补简报不重复测试。实战、领悟与跨局保留分别验收。
+
+## 2026-12-15 · P06-2、3、4B 开发交接与追索接线
+
+[主线定向报告](../../reports/testing/2026-12-15-p06-loss-window.md) · 三个候选的正常路线支持继续开发。尚未放行 P06 全阶段。
+
+- **保护与遗失。** [#1403](https://github.com/oZlUche/packsoudc/pull/1403) `5b83712af` 与 [#1407](https://github.com/oZlUche/packsoudc/pull/1407) `e123155b5` 已跑保护、遗失和筛选。确认已接 `f263125d3`。初试采用现有可配置名单，稀有及以上的武器、盾、防具允许包含独一装备，排除禁止随机来源的专属件。已有行囊不覆盖，独有占用持续到确认解除。数量不作验收常量。
+- **归属冲突。** [QA-Loss-Conflict](../qa/未解决区/QA-Loss-Conflict.md) 限异常结算，保留可恢复状态，不判永久损失，不发补偿或副本，不设额外领奖入口。正常无候选、已有记录和同章追索继续。战败逐件解释交新卡 [P06-3B](发布/P06-3B.md)，不打断 4。
+- **追索期限。** [#1408](https://github.com/oZlUche/packsoudc/pull/1408) `cd516c654` 正常窗口可接 [#1413](https://github.com/oZlUche/packsoudc/pull/1413)。新遗失记录尚未落图，窗口从 waiting 开始。末次放置后余零仍能取，未取离章才到期。见 [4 的字段映射](发布/P06-4.md)。[QA-Window-State](../qa/已复测/QA-Window-State.md) 所列矛盾终态不放行，不能据此重建。二线继续 [5A](发布/P06-5A.md)。
+
+<a id="p06-bag-access"></a>
+## 2026-12-15 · P06-2 设计答复与一线续单
+
+依据 [#1403 简报](https://github.com/oZlUche/packsoudc/blob/d23e488d04c3b551c0283a25bf8ca2bea03f59f1/docs/collaboration/推进/2026-12-15-claude-1-P06-2-protection.md)，代码 [5b83712af](https://github.com/oZlUche/packsoudc/commit/5b83712af4f91023961837bc20f09085207f5359)。本次核对了包定义、保护判定和任务依赖，仅定开发方向，未实测或签发通过。
+
+- **空匣风险在整备出发前明示。** 带着生效匣时显示当前保护数和战败代价，空匣也提示。不增加强制确认，正常撤离前无需再问。最终保护对象取战败当时的实物。
+- **获取方式先在候选试行。** 牺牲匣是会消耗的探索物，沿用[信使背囊的搜索边界](#p06-followup)。旅人的旧背包承担每档唯一的保底功能，在包架自愿免费领一次，避免随机重复掉落和自动改写旧档。具体限制见 [P06-2A](发布/P06-2A.md)，提前独立开发，仍在 [P06-6](发布/P06-6.md) 整合。
+- **时间安排。** [#1407](https://github.com/oZlUche/packsoudc/pull/1407) 继续做 3。依[一线顺序](发布/README.md#claude-1)优先推进追索和重建，缺前置时转入独立工作。P07 仅放开大地候选的分步联调，二线规则与演示保持隔离。原有 QA 暂停范围不变。
+
+## 2026-12-15 · P06 托付结算放行范围与筛选接入版本
+
+- **C10 局部暂停。** 采纳 [QA-Entrust-Overflow](../qa/已复测/QA-Entrust-Overflow.md) 对 [#1394](https://github.com/oZlUche/packsoudc/pull/1394) `78a9468ad` 的结论，`cdf7e8a84` 运行时代码相同。仓库与带回棋盘都满时，成功撤离的普通、远程托付入账均暂不放行。已确认托付的原件必须可恢复且只领一次，不能改判为牺牲、遗失或普通损失。战败仓满对照只覆盖所测样本。修复和复测沿用原单，未阻塞 [P06-2](发布/P06-2.md) 与二线独立规则开发。
+- **C5 接入版本。** [P06-3](发布/P06-3.md) 接入 [#1402 的 f263125d3](https://github.com/oZlUche/packsoudc/commit/f263125d3fc90dcd3f177296f9e9df75135bb5b7) 所含完整筛选模块。按[检验线独立复测](../../reports/testing/2026-12-15-qa-overflow.md)，[空白身份拒绝](../qa/已复测/QA-Selector-Blank.md) 限该版本通过，替代旧版 `c4d7c74c5` 的接入建议。主线核对了提交关系与文件范围，未重复复测。真实战败联调待一线交件，开发和修复候选仍未合并。
+
+<a id="p06-followup"></a>
+## 2026-12-15 · 托付设计答复与二线续单
+
+- [一线简报](https://github.com/oZlUche/packsoudc/blob/cdf7e8a84/docs/collaboration/推进/2026-12-15-claude-1-P06-1-entrust.md) 交接后已认领 [P06-2 #1403](https://github.com/oZlUche/packsoudc/pull/1403)。保留远程送出前先解锁、普通托付沿用原规则。自动预览第一个合法落点，确认必须与预览一致，不加手动拖放。新增来源留 [P06-6](发布/P06-6.md) 整合，不打断当前开发。
+- **正式获取**　信使背囊走探索。P06 正式开启的新局只在魔法废墟普通搜索蓝档主抽中追加它，沿用 [P04](P04.md) 两包的等权规则，保留原两包相对权重和蓝档总概率。不改全局包池，不进资源点、材料回落、保底、教程、商店或固定奖励。旧局保持原候选。正式来源与试验配发分开，关闭配发仍可使用自有包。试验包仍按原裁决回收。
+- [二线 4A 简报](已完成/P06-4A.md) 的先后顺序确认。先校验章节标识及危险度参数，异章即返回 `other_chapter`，无需为异章构造节点快照。同章必须校验完整快照。[#1391 续单](https://github.com/oZlUche/packsoudc/pull/1391#issuecomment-7733632225) 现在接 [4B](发布/P06-4B.md)，交出后接 [5A](发布/P06-5A.md)。
+- `cdf7e8a84` 相对 `78a9468ad` 未改运行时代码，更新了测试和交付资料。[QA-Entrust-Coverage](../qa/未解决区/QA-Entrust-Coverage.md) 限测试覆盖和全量结论。两线沿用先前核心实测，未重跑完整回归，开发候选均未合并。
+
+## 2026-12-15 · P06 共用托付与追索落点
+
+[主线定向报告与证据](../../reports/testing/2026-12-15-p06-entrust-location.md) · 本次决定限开发交接，阶段未放行。后补简报如未改代码，沿用本次实测。
+
+- 一线 [P06-1 #1394](https://github.com/oZlUche/packsoudc/pull/1394) `78a9468ad` 普通与远程共格、两种顺序的战败结算支持后续开发。交出按持久实物键、数量和封存状态核对的清单、自测与简报后直接接 [P06-2](发布/P06-2.md)。[QA-Entrust-Session](../qa/已复测/QA-Entrust-Session.md) 暂缓旧预览跨档或重载确认，[QA-Entrust-Gift](../qa/已复测/QA-Entrust-Gift.md) 暂缓试验配发包永久入账与变现。两项均由检验线跟进，不等返修开下一卡。
+- 二线 [P06-4A #1399](https://github.com/oZlUche/packsoudc/pull/1399) `40f694e3a` 的落点选择规则通过。交出模块、样本与简报后，一线按代码 SHA 接 [P06-4](发布/P06-4.md)，放置前复核真实可达性。二线不改地图和存档。[3A 简报](https://github.com/oZlUche/packsoudc/commit/557edd023) 只改个人记录，沿用下方结论。同值按稳定实物键逐字排序。
+- 引用检验线 [E3 对照](https://github.com/oZlUche/packsoudc/pull/1397#issuecomment-7732794081)，所测路线未见试摆改变后续抽牌。该证据不改变试摆窗口修复待集成的状态。
+
+## 2026-12-15 · 大地试摆与遗失筛选核心交接
+
+[主线定向报告与证据](../../reports/testing/2026-12-15-earth-selector.md)。本次决定只限开发交接，不放行整个阶段，不合并开发 PR。
+
+- [P07-0 #1397](https://github.com/oZlUche/packsoudc/pull/1397) `fed319a98` 的摆法、效果比较、撤销与牌池基线支持核心交接。一线继续 [P06-1](发布/P06-1.md)。[QA-Earth-Window](https://github.com/oZlUche/packsoudc/pull/1395#issuecomment-7732342917) 影响候选的界面测试退出码，修复分支已复测，尚未集成。[QA-Earth-Isolation](../qa/已复测/QA-Earth-Isolation.md) 限 E3 真实抽牌对照。
+- [P06-3A #1393](https://github.com/oZlUche/packsoudc/pull/1393) `c4d7c74c5` 的正常筛选支持一线按该代码提交接入。采纳 [QA-Selector-Blank](../qa/已复测/QA-Selector-Blank.md) 的身份缺失判定，异常输入暂不放行。二线按原卡交出简报和自测后直接接 [P06-4A](发布/P06-4A.md)，无需等修复或一线合流。实际战败与持久化留到 P06-3。
+
+<a id="p06-parallel"></a>
+## 2026-12-15 · 用户确认 P06-1 提前开工，P05 并行收尾
+
+撤销此前要求 P06-1 等 P05 全阶段验收交付的限制。按[执行单](P06-parallel.md)，Claude 交出 P07-0 可玩候选后直接做 P06-1～4。[P06-0 补验](../qa/已复测/QA-P06-Preview.md)仅覆盖只读原型。普通托付、实物归属和封存已在 main 可用，可先开发真实交接和失败去向。
+
+依据为 main `4ad09312e` 及 [P05-6 候选](https://github.com/oZlUche/packsoudc/pull/1388) `6117448fd`。对照 P04 `266dcad74`，该候选的 SafeModule 未变，GameFlow、MetaState 和 ItemInstance 有增量。加工属性、认证和制造交易在对应接口稳定后联调，P05 交付后核对最终差异。此次只调整开发顺序，未运行游戏，未放行 P05 或 P06，未授权合并开发 PR。
+
+## 2026-12-15 · P05-6 正常路线通过开发交接，P05-7 汇总与 P07-0 并行
+
+[#1388](https://github.com/oZlUche/packsoudc/pull/1388) 代码 `6117448fd`。[主线实测](../../reports/testing/2026-12-15-p05-transfer-core.md)两套件 224 项断言通过，另核对中文中号和英文大号确认及结果实帧。同档正常转移、取消、同位锁、存读及重交支持进入 [P05-7](P05-7.md)。尚未放行阶段或合并开发 PR。
+
+[QA-Transfer-Session](https://github.com/oZlUche/packsoudc/pull/1388#issuecomment-7730787621) 限跨档确认，[QA-Transfer-Owner](https://github.com/oZlUche/packsoudc/pull/1388#issuecomment-7730680763) 限归属冲突档，[QA-Transfer-Data](https://github.com/oZlUche/packsoudc/pull/1388#issuecomment-7730717831) 限异常词条档，[QA-Transfer-Confirm](../qa/已复测/QA-Transfer-Confirm.md) 限同名装备的最终确认。上述范围待检验线结论。[余项及候选回归](../qa/未解决区/QA-Process-Coverage.md)由检验线接续。真人与实机待统一验证。
+
+已核对 main 在 P04 交付后 core、data、ui、tests 与 `266dcad74` 无差异。[依赖图](../../plans/2026-12-13-dependencies.md)允许从 P04 独立开展 [P07-0](P07-0-earth.md)。本次只下发试摆与牌池基线。P06-1 原等待条件已由[当天后续裁决](#p06-parallel)取消。
+
+## 2026-12-15 · P05-4 早期刷新存档裁决与 P05-6 放行范围
+
+- [QA-Refresh-Legacy](../qa/已复测/QA-Refresh-Legacy.md) · 答复 [#1375](https://github.com/oZlUche/packsoudc/pull/1375#issuecomment-7729515176)。早期开发版 `a358653f7` 付款时本来就不存完整报价。仅凭一枚整数保护不能认定归属。若原件和已付记录能独立、唯一地相互印证，保留玩家留旧与换新的选择权。不能唯一确认时只许安全留旧。完整报价路径和双件冲突保护不放宽。仅暂缓无报价旧档的换新验收。
+- [QA-Transfer-Session](../qa/已复测/QA-Transfer-Session.md) · 采纳[检验线的服务层证据](https://github.com/oZlUche/packsoudc/pull/1385#issuecomment-7729813432)。`1fe3f8ff9` 至 `9f71ffcaf` 未修改转移服务。跨存档或切档后复用确认的路线暂不放行，玩家界面能否触发尚未确认。P05-6 其余开发、同档核心交接继续，不等返修。
+
+本次核对了版本差异和检验记录，未运行游戏。修复与复测沿用上述原单。
+
+## 2026-12-15 · P05-6 设计答复与开发起点
+
+答复 [Claude 的四个问题](https://github.com/oZlUche/packsoudc/blob/7f1f9ac2dce678d75a6d945098efaee843060327/docs/collaboration/推进/2026-12-15-claude-tasks-empty.md)，按[词条转移执行单](P05-6-transfer.md)开工。
+
+1. 规则表新增独立 `process.transfer`。绿、蓝、紫、金首测依次收 10/5、20/10、40/20、80/40（金/尘），另消耗整件来源。
+2. 不抽取。成功后 `process_ops` 和 `transfer_ops` 各加一，刷新次数扣除补槽和转移，旧档转移数默认零。
+3. 复用刷新选位交互。首次选择在提交成功时锁定，已有锁直达原位，零条先补槽。来源和整件消耗单独确认。
+4. 从 [#1384](https://github.com/oZlUche/packsoudc/pull/1384) 的 `7f1f9ac2d` 切出转移分支。代码同 `5e41a53d3`，仅新增简报和证据。转移不等补槽返修合流。
+
+本次核对了[补槽简报](https://github.com/oZlUche/packsoudc/blob/7f1f9ac2dce678d75a6d945098efaee843060327/docs/collaboration/推进/2026-12-15-claude-P05-5-fill.md)、仓库选件、报价、保存及锁位相关代码，接口足以接续开发。未运行游戏，未作补槽独立验收或合并放行。[QA-Fill-Source](https://github.com/oZlUche/packsoudc/pull/1384#issuecomment-7729188543) 只影响异常来源付费路线，由检验与修复线继续处理。
+
+## 2026-12-15 · P05-4 框架可供开发，P05-5 正式下发
+
+依据[正常路线首验](../../reports/testing/2026-12-15-p05-refresh-core.md)及[检验线正常交易对照](../../reports/testing/2026-12-15-qa-refresh.md)，结合 [25a084e1a](https://github.com/oZlUche/packsoudc/commit/25a084e1a9eb165db27d56614bddbb3ab5db60f9) 的代码核对，普通加工池、仓库实例、付款保存和铁匠铺入口足以支持[补槽开发](P05-5-fill.md)。此前等待三单全部关闭再开工的限制取消。本轮没有对新版本开展游戏测试，未放行合并或认定返修通过。
+
+[QA-Refresh-Pending](../qa/已复测/QA-Refresh-Pending.md) 影响异常恢复与换新，[QA-Refresh-Quote](../qa/已复测/QA-Refresh-Quote.md) 影响待选重交，[QA-Refresh-Warn](../qa/已复测/QA-Refresh-Warn.md) 影响首次付款告知。三项继续由修复与检验线程处理。剩余覆盖和合流风险交 [QA-Process-Coverage](../qa/未解决区/QA-Process-Coverage.md)。只限制对应路线的最终验收。
+
+## 2026-12-15 · P05-5 只读调查答复
+
+[#1375 的 609297f09](https://github.com/oZlUche/packsoudc/commit/609297f091c9d939ab439d9e643a8be71fc0a63e) 相对 23bf44b5d 只增加调查和开发页指针。核对 a358653f7 的生成、制作及刷新种子逻辑，未运行游戏。按[六项决定](P05-5-fill.md)保留出生记录，末尾追加，按类型隔离抽取，确认后一次写入。调查中的覆盖数字来自 Claude。未验收补槽，未解除 P05-4 限制。
+
+## 2026-12-15 · P05-4 单槽刷新首轮核心验收
+
+[#1375](https://github.com/oZlUche/packsoudc/pull/1375) 的 a358653f7 通过正常报价、付费留旧、同位换新和卖炼[定向实测](../../reports/testing/2026-12-15-p05-refresh-core.md)。依[检验线 #1376](https://github.com/oZlUche/packsoudc/pull/1376)，QA-Refresh-Pending 暂缓异常恢复与换新放行，QA-Refresh-Quote 暂缓待选重交放行。只允许完整相同的请求复用已付结果。异常待选不得覆盖其他位，安全留旧不产生新交易。
+
+P05-4 暂不整体交接。Claude 可并行做 P05-5 只读调查，沿用现有样本，核对尘制零条、掉落缺槽与已锁刷新位三类实例的可补位置和保存边界。不写补槽逻辑或配置。另暂缓[QA-Refresh-Warn](../qa/已复测/QA-Refresh-Warn.md)涉及的首次付费告知放行。检验线负责三单复测，主线按新 SHA 核验受影响核心后决定开工。
+
+## 2026-12-15 · P05-3 金档通过开发交接，开放 P05-4
+
+核对 [#1367](https://github.com/oZlUche/packsoudc/pull/1367) 的 [cdba50f43](https://github.com/oZlUche/packsoudc/commit/cdba50f43ca500b2186855780a27653b18426cba) 与[主线亲测](../../reports/testing/2026-12-15-p05-gold-core.md)的 2e144f48b，增量只有金档测试、只读工具、文档和证据。沿用 B5、B6 的带出重载、实物门槛、成品出发及界面实测，以及 B10 混料与全真料卖炼账。本轮未重跑。
+
+检验线 [2e144f48b 全量](../../reports/testing/2026-12-15-qa-gold-live.md) 457 套件 62566 项，核对名单与回收账，反向兑换结论限固定供给模型。[cdba50f43 定向](../../reports/testing/2026-12-15-qa-gold-off.md) 4 套件 266 项，保留原方法，新增旧配置负例。两轮 Godot 4.7.1 均退出 0。[QA-Gold-Off](../qa/已复测/QA-Gold-Off.md) 限制解除。
+
+允许[刷新开发](P05-4-refresh.md)。开发 PR 保持未合并。刷新尚未实测，P05 最终候选仍需检验线同 SHA 全量及主线放行。真人和实机留待统一验证。
+
+## 2026-12-15 · P05-4 样本与第四槽裁决
+
+核对 [924413a0e 简报](https://github.com/oZlUche/packsoudc/blob/924413a0e/docs/collaboration/推进/2026-12-15-claude-P05-4-refresh-samples.md)、规则表和生成逻辑。独立重数提交的表格，空 246、单项 532、多项 1011，共 1789 个组合位置。它们用于选样，不代表实际掉落概率。增量仅含只读工具、证据与文档，未运行游戏，未验收加工或恢复。
+
+按[第四槽裁决](P05-4-refresh.md#金装第四槽与空候选)保留金装容量，按操作分别计算候选。只读准备已齐，无需再扩表。[QA-Gold-Off](../qa/未解决区/QA-Gold-Off.md) 仍只限制旧配置迁移结论，待检验线确认后决定金档交接与刷新开工。
+
+## 2026-12-15 · P05-4 入口调查答复
+
+[#1367 的 b67523908](https://github.com/oZlUche/packsoudc/commit/b67523908) 相对 8bb60e3ea 只增加调查与指针，无新游戏代码，本轮未重跑。按[刷新设计](P05-4-refresh.md)单设加工序号，费用归词条规则，固定按档收费，同位可重复，入口放铁匠铺独立页签。
+
+[QA-Gold-Off](https://github.com/oZlUche/packsoudc/pull/1367) 仅影响旧关档负例迁移结论，金档核心实测仍有效。检验线复核前暂不放行金档整体，刷新可继续只读准备。
+
+## 2026-12-15 · P05-3 金档实际配置核心通过
+
+[#1367](https://github.com/oZlUche/packsoudc/pull/1367) 的 `2e144f48b` 通过[独立定向与图形验证](../../reports/testing/2026-12-15-p05-gold-core.md)。请检验线按[执行单](P05-3-gold.md)核对正式配置的覆盖迁移、B10 证据和阻塞结论。Claude 可先梳理刷新候选、付费锁位与读档恢复的现有入口，暂不接入加工写入。待金档放行再启动 P05-4。
+
+## 2026-12-15 · P05-3 紫档通过开发交接
+
+[主线三配方实测](../../reports/testing/2026-12-14-p05-purple-batch-core.md)与[带出路线](../../reports/testing/2026-12-14-p05-purple-extraction.md)有效。后续目录限制已在[金档准备](../../reports/testing/2026-12-15-p05-gold-prep-core.md)核验，自 88a15598e 至 ae7416a2b 的 core、data、ui 无差异。
+
+核对 [#1363 独立报告](../../reports/testing/2026-12-15-qa-b10.md)、[原始退出记录](../../reports/testing/evidence/2026-12-15-qa-b10/full.txt)与[方法差异](../../reports/testing/evidence/2026-12-15-qa-b10/delta.tsv)。合流候选 `ae7416a2b` 在 Godot 4.7.1 定向 393 项、全量 457 套件 62,515 项均退出 0，无跳过、覆盖缺口、静态警告或非预期错误。退出清理日志按原分类保留。[QA-Purple-B10](../qa/已复测/QA-Purple-B10.md) 限制解除。本轮引用检验线全量，不重复运行。
+
+放行范围为[金档正式开发](P05-3-gold.md)。未合并开发 PR，未放行整个 P05。金档真实配置仍待验，真人与实机保留待办。
+
 ## P05-3 金档准备 · B10 对照通过
 
 [ae7416a2b 定向报告](../../reports/testing/2026-12-15-p05-gold-b10.md)覆盖隔离规则下四组制作与回收。准备工作完成，无需重复提交。[QA-Purple-B10](../qa/未解决区/QA-Purple-B10.md) 待检验线独立复核，正式金档继续关闭。紫档放行后在实际配置复核 B5、B10 和图形交互。

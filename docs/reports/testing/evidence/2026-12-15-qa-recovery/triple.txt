@@ -1,0 +1,42 @@
+small.log:QA prep [&"armor_piercer", 1, true, true]
+small.log:QA carried [false, [[1, &"bag_leather"], [2, &"bag_leather"], [3, &"shortsword"], [4, &"salve"], [5, &"bandage"], [6, &"ration"], [7, &"armor_piercer"], [8, &"messenger_pack"], [9, &"sacrifice_box"], [10, &"travelers_old_pack"]]]
+small.log:QA seed ["selected", { "key": "run-1a279f8f135-93f6ea33#000007", "def": "armor_piercer", "item": { "uid": 7, "def": "armor_piercer", "rot": 0, "origin": [0, 0], "seq": 7, "state": { "basis": 150 } }, "run_id": "run-1a279f8f135-93f6ea33", "chapter": "free_mode", "node": 1, "danger": 0, "difficulty": 0, "lost_at": 1797342688, "chances": 3, "status": "waiting", "remaining": 3, "active_run": "", "charged_runs": [] }, true]
+exit.log:QA start sell [["waiting", 3], true, "run-1a279f8f135-93f6ea33#000007", [], 1, false]
+exit.log:QA begin [true, "placed", [["active", 2], true, "run-1a279f8f135-93f6ea33#000007", ["run-1a279f96ecd-8ba2b3c4"], 1, true]]
+exit.log:QA reach [31, &"armor_piercer", { "basis": 150, "p06_pack": "run-1a279f8f135-93f6ea33#000007" }]
+exit.log:QA take true
+exit.log:QA shop [37, true]
+exit.log:QA offer [31, true, "", true, 233]
+exit.log:QA sale [true, { 31: 45 }, 80, true, 125, true]
+exit.log:QA saved [true, 125]
+exit.log:QA resume true
+exit.log:QA after [false, [["active", 2], true, "run-1a279f8f135-93f6ea33#000007", ["run-1a279f96ecd-8ba2b3c4"], 1, true], 125]
+exit.log:QA exit [22, true]
+exit.log:QA end [true, "left", "", [["waiting", 2], true, "run-1a279f8f135-93f6ea33#000007", ["run-1a279f96ecd-8ba2b3c4"], 2, false], 125]
+exit.log:QA store { "moved": 24, "left": 0, "stuck": "", "stuck_names": [] }
+second.log:QA start sell [["waiting", 2], true, "run-1a279f8f135-93f6ea33#000007", ["run-1a279f96ecd-8ba2b3c4"], 2, false]
+second.log:QA begin [true, "placed", [["active", 1], true, "run-1a279f8f135-93f6ea33#000007", ["run-1a279f96ecd-8ba2b3c4", "run-1a279f9a67b-af80c775"], 2, true]]
+second.log:QA reach [31, &"armor_piercer", { "basis": 150, "p06_pack": "run-1a279f8f135-93f6ea33#000007" }]
+second.log:QA take true
+second.log:QA shop [37, true]
+second.log:QA offer [31, true, "", true, 233]
+second.log:QA sale [true, { 31: 45 }, 80, true, 125, true]
+second.log:QA saved [true, 125]
+second.log:QA resume true
+second.log:QA after [false, [["active", 1], true, "run-1a279f8f135-93f6ea33#000007", ["run-1a279f96ecd-8ba2b3c4", "run-1a279f9a67b-af80c775"], 2, true], 125]
+second.log:QA exit [22, true]
+second.log:QA end [true, "left", "", [["waiting", 1], true, "run-1a279f8f135-93f6ea33#000007", ["run-1a279f96ecd-8ba2b3c4", "run-1a279f9a67b-af80c775"], 3, false], 250]
+second.log:QA store { "moved": 24, "left": 0, "stuck": "", "stuck_names": [] }
+third.log:QA start sell [["waiting", 1], true, "run-1a279f8f135-93f6ea33#000007", ["run-1a279f96ecd-8ba2b3c4", "run-1a279f9a67b-af80c775"], 3, false]
+third.log:QA begin [true, "placed", [["active", 0], true, "run-1a279f8f135-93f6ea33#000007", ["run-1a279f96ecd-8ba2b3c4", "run-1a279f9a67b-af80c775", "run-1a279f9bca1-5be07fe0"], 3, true]]
+third.log:QA reach [31, &"armor_piercer", { "basis": 150, "p06_pack": "run-1a279f8f135-93f6ea33#000007" }]
+third.log:QA take true
+third.log:QA shop [37, true]
+third.log:QA offer [31, true, "", true, 233]
+third.log:QA sale [true, { 31: 45 }, 80, true, 125, true]
+third.log:QA saved [true, 125]
+third.log:QA resume true
+third.log:QA after [false, [["active", 0], true, "run-1a279f8f135-93f6ea33#000007", ["run-1a279f96ecd-8ba2b3c4", "run-1a279f9a67b-af80c775", "run-1a279f9bca1-5be07fe0"], 3, true], 125]
+third.log:QA exit [22, true]
+third.log:QA end [true, "left", "", [["expired", 0], false, "run-1a279f8f135-93f6ea33#000007", ["run-1a279f96ecd-8ba2b3c4", "run-1a279f9a67b-af80c775", "run-1a279f9bca1-5be07fe0"], 4, false], 375]
+third.log:QA store { "moved": 2, "left": 22, "stuck": "制式短剑", "stuck_names": ["制式短剑", "口粮", "短弓", "手斧", "蟾腿", "生兽皮", "霜腺", "兽肉", "匕首", "创口盐"] }

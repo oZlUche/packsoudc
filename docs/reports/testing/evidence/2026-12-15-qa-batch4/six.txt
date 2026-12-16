@@ -1,0 +1,13 @@
+QA setup sixa 1 true
+QA preview [&"shortsword", { "why": "", "uid": 3, "def": "shortsword", "count": 1, "from": "board", "from_origin": (0, 0), "from_rot": 0, "origin": (0, 0), "rot": 0, "cells": [(0, 0), (0, 1), (0, 2)], "left": 1, "key": "3|shortsword|1|board|(0, 0)|0|(0, 0)|0|1" }]
+QA setup sixb1 1 true
+QA before [true, false, false, false, 0, 1]
+QA use [1, "", [false, false, true, true, 1, 0], "no_uses", [false, false, true, true, 1, 0]]
+QA setup sixb2 2 true
+QA before [true, false, false, false, 0, 1]
+QA use [2, "", [false, false, true, true, 1, 0], "no_uses", [false, false, true, true, 1, 0]]
+QA setup sixb3 3 true
+QA before [true, false, false, false, 0, 1]
+QA use [3, "", [false, false, true, true, 1, 0], "no_uses", [false, false, true, true, 1, 0]]
+QA original [true, false, false, false, 0, 1]
+QA same ["", [false, false, true, true, 1, 0]]

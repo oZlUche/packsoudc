@@ -1,0 +1,7 @@
+QA size small assertions 22 failures [] gaps [] skipped []
+QA size large assertions 22 failures [] gaps [] skipped []
+QA audit []
+QA routes 612 best D to F 0.92592592592593 360 dust gives 333.333333333333 restoring 400 requires 432.0
+QA way amethyst_pillar []
+QA way mithril_ingot [{ "f": 150, "d": 180, "steps": ["尘补 silver_ingot×3 @60", "造 smith_mithril_ingot（工钱 150）"], "supply": "无限", "recipes": ["smith_mithril_ingot"], "ops": [{ "op": "dust", "recipe": "smith_mithril_ingot", "key": "silver_ingot", "n": 3 }, { "op": "craft", "recipe": "smith_mithril_ingot" }] }, { "f": 330, "d": 0, "steps": ["（买 silver_ingot @60（固定摊））×3", "造 smith_mithril_ingot（工钱 150）"], "supply": "无限", "recipes": ["smith_mithril_ingot"], "ops": [{ "op": "buy", "id": "silver_ingot", "stall": "food" }, { "op": "buy", "id": "silver_ingot", "stall": "food" }, { "op": "buy", "id": "silver_ingot", "stall": "food" }, { "op": "craft", "recipe": "smith_mithril_ingot" }] }]
+QA way ironwood_branch [{ "f": 60, "d": 0, "steps": ["买 ironwood_branch @60（固定摊）"], "supply": "无限", "recipes": [], "ops": [{ "op": "buy", "id": "ironwood_branch", "stall": "goods" }] }]

@@ -1,0 +1,9 @@
+QA board true
+QA park [1, 2, 5, true]
+QA before [0, [[2, { "affixes": { "v": 1, "rolls": [{ "id": "flat", "value": 1 }] } }]], 0, 0]
+QA save true
+QA before [1, [[2, { "affixes": { "v": 1, "rolls": [{ "id": "flat", "value": 1 }] } }]], 0, 0]
+QA claim [1, 0, [[2, { "affixes": { "v": 1, "rolls": [{ "id": "flat", "value": 1 }] } }]]]
+QA save true
+QA before [2, [], 1, 0]
+QA save true

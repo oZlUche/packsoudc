@@ -1,0 +1,28 @@
+standardseed.log:QA seed true 9fb879db17883c30c920ae6bbd35dcae6fb6616977dc4b98d33f90bd1e5045b3
+standardbase.log:QA base unchanged [true, 2, 2, "9fb879db17883c30c920ae6bbd35dcae6fb6616977dc4b98d33f90bd1e5045b3", 709, 117, [1]]
+standardbase.log:QA formal { "character": "andreus", "difficulty": "normal", "max_hp": 160, "carry_cap": 48, "board": ["bag_leather", "bag_leather", "bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] } board [1, 2, 3, 4, 5, 6, 7, 8]
+standardbase.log:QA opening [[&"god_earth_sky", &"god_earth_myriad", &"god_earth_pillar"], [], 0, 1, 0]
+standardbase.log:QA reroll [true, [&"god_earth_toil", &"god_earth_echo", &"god_earth_rock"], 0, 0]
+standardbase.log:QA next [[&"god_earth_ram", &"god_earth_select", &"card_vitality"], [], 0, 0, 0, 9]
+standardbase.log:QA walked ["2:负:13.5", "1:胜:28.9", "1:负:9.0", "9:负:19.2", "35:负:7.5", "29:负:6.4"] result true
+standardmulti.log:QA multi move true
+standardmulti.log:QA toggle undo [false, true, (0, 1)]
+standardmulti.log:QA multi move true
+standardmulti.log:QA toggle undo [false, true, (0, 1)]
+standardmulti.log:QA multi move true
+standardmulti.log:QA toggle undo [false, true, (0, 1)]
+standardmulti.log:QA multi unchanged [true, 2, 2, "9fb879db17883c30c920ae6bbd35dcae6fb6616977dc4b98d33f90bd1e5045b3", 709, 117, [1]]
+standardmulti.log:QA formal { "character": "andreus", "difficulty": "normal", "max_hp": 160, "carry_cap": 48, "board": ["bag_leather", "bag_leather", "bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] } board [1, 2, 3, 4, 5, 6, 7, 8]
+standardmulti.log:QA opening [[&"god_earth_sky", &"god_earth_myriad", &"god_earth_pillar"], [], 0, 1, 0]
+standardmulti.log:QA reroll [true, [&"god_earth_toil", &"god_earth_echo", &"god_earth_rock"], 0, 0]
+standardmulti.log:QA next [[&"god_earth_ram", &"god_earth_select", &"card_vitality"], [], 0, 0, 0, 9]
+standardmulti.log:QA walked ["2:负:13.5", "1:胜:28.9", "1:负:9.0", "9:负:19.2", "35:负:7.5", "29:负:6.4"] result true
+standardexit.log:QA exit move true
+standardexit.log:QA toggle undo [false, true, (0, 1)]
+standardexit.log:QA exit open true
+standardrestart.log:QA restart unchanged [true, 2, 2, "9fb879db17883c30c920ae6bbd35dcae6fb6616977dc4b98d33f90bd1e5045b3", 709, 117, [1]]
+standardrestart.log:QA formal { "character": "andreus", "difficulty": "normal", "max_hp": 160, "carry_cap": 48, "board": ["bag_leather", "bag_leather", "bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] } board [1, 2, 3, 4, 5, 6, 7, 8]
+standardrestart.log:QA opening [[&"god_earth_sky", &"god_earth_myriad", &"god_earth_pillar"], [], 0, 1, 0]
+standardrestart.log:QA reroll [true, [&"god_earth_toil", &"god_earth_echo", &"god_earth_rock"], 0, 0]
+standardrestart.log:QA next [[&"god_earth_ram", &"god_earth_select", &"card_vitality"], [], 0, 0, 0, 9]
+standardrestart.log:QA walked ["2:负:13.5", "1:胜:28.9", "1:负:9.0", "9:负:19.2", "35:负:7.5", "29:负:6.4"] result true

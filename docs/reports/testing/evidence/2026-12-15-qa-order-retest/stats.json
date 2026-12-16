@@ -1,0 +1,43 @@
+{
+	"checks": 222,
+	"elapsed_ms": 8478,
+	"failures": [],
+	"gaps": [],
+	"skips": [],
+	"suites": [
+		{
+			"checks": 113,
+			"methods": {
+				"frame_mode_consistency": 12,
+				"frame_mode_keys_fit": 30,
+				"frame_quote_stale_and_rapid": 16,
+				"frame_save_failure": 34,
+				"frame_standard_modes": 21
+			},
+			"path": "res://tests/ui/test_p05_smithy_ui.gd",
+			"usec": 3747560
+		},
+		{
+			"checks": 74,
+			"methods": {
+				"frame_setup_and_result": 9,
+				"frame_widget": 22,
+				"run_meta_across_pages": 3,
+				"run_pages": 23,
+				"run_save": 11,
+				"run_tech": 6
+			},
+			"path": "res://tests/meta/test_warehouse_163.gd",
+			"usec": 1629648
+		},
+		{
+			"checks": 35,
+			"methods": {
+				"run_retry_and_explicit": 20,
+				"run_three_groups": 15
+			},
+			"path": "res://tests/run/test_qa_craft_order.gd",
+			"usec": 848751
+		}
+	]
+}

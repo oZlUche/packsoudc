@@ -2,9 +2,65 @@
 
 [协作约定与缺陷模板](../README.md) · [开发记录](../../推进/development.md) · [阶段验收](../../推进/acceptance.md)
 
-Claude 每修完一项就回到本页，从上往下取第一条「待修复」或「复测退回」。先查看开发记录、关联分支和在途 PR，跳过已认领、已交接待复测的项。无需等待上一项复测。阻塞范围以各单为准，服务层风险单独标注。
+Claude 修复线程从上往下领取待修复、复测退回和待补验项。与排查 Codex 核对关联分支和在途 PR，跳过已认领或已交接待复测的工作。主开发线程按[任务页](../../推进/tasks.md)继续新机制，不在本页领单。
 
-当前无待修复或复测退回事项。[紫档 B10](../已复测/QA-Purple-B10.md) 在 ae7416a2b 复测通过，[全量与读档证据](../../../reports/testing/2026-12-15-qa-b10.md)已交接，整档待主会话裁定。
+| 顺序 | 编号 | 影响 | 状态 |
+|---|---|---|---|
+| 1 | [QA-Entrust-Stack](QA-Entrust-Stack.md) | 已托付结晶合入草稿后可全取，反向提前封存 | 高，待修复 |
+| 2 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 最终候选回归 | 待补验 |
+| 3 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | 跨章、4B 拆堆与取消对照、合流全量 | 待补验 |
+| 4 | [QA-Earth-Discovery](QA-Earth-Discovery.md) | 1B 失效战报与过期偏好、1D 跨场重投、1E 自然路线与未答确认、1F 跨档与偏好写入 | 待补验 |
+| 5 | [QA-Loss-Ledger](QA-Loss-Ledger.md) | 结算暂缓提示与合流后未取原件、仓架溢出和滚动交互 | #1454 补核写入失败后继续操作 |
+| 6 | [QA-Recovery-Hints](QA-Recovery-Hints.md) | 默认静默和协会线索边界 | #1466 补核取图时序与返图消标 |
+| 7 | [QA-Bag-Access](QA-Bag-Access.md) | 2A 新包进入正数保底位及取得路线覆盖 | 正数位抽样通过，待补验 |
+| 8 | [QA-Earth-Hint-Shot](QA-Earth-Hint-Shot.md) | 双盾截图回放收尾越界 | 工具待修复 |
+| 9 | [QA-Departure-Funds](QA-Departure-Funds.md) | 英文大号出发按钮遮挡携款选项 | 待核对来源、点击和修复 |
+| 10 | [QA-Earth-Preview](QA-Earth-Preview.md) | 1H、1I、1K、1L、1M、1O、1P、1Q、1R、1S、1U、L1-01 暂避接线、拖动长提示及换局、合流挑战、后续发牌、甄选读回、选中态与赠物、科技重选、有声、已有档与窗口切换 | 待检查与补验 |
+| 11 | [QA-Earth-Facts](QA-Earth-Facts.md) | 1E、1F、1P、1S 跨局提示与选牌遮挡待核、战后反馈遮挡，1E 合流时补核右侧首次发现 | #1499 已交，待复测 |
+| 12 | [QA-Earth-Convert](QA-Earth-Convert.md) | 1J 甄选、短池、商店锁定与发掘后续，1N 旧确认、件数和限次提示，1S 改信文案与补选 | 待修订与补验 |
+| 13 | [QA-Faithless-Choice](QA-Faithless-Choice.md) | 1T 足额后仍可消耗偷袭、大字号操作和佯退字形 | 待修订与补验 |
+
+#1503 修复候选已复测 · [待核重访](../已复测/QA-Recovery-Identity.md) · [容器错号](../已复测/QA-Parcel-Box-ID.md) · [独立复测](../../../reports/testing/2026-12-15-qa-held-recheck.md)
+
+[中断复测](../../../reports/testing/2026-12-15-qa-parcel-identity.md) · [QA-Recovery-Switch](QA-Recovery-Switch.md) 跨版专项暂缓，保留记录，暂不领单。
+
+[独立复测记录](../../../reports/testing/2026-12-15-qa-parcel-boundaries.md) · [混合冲突已复测](../已复测/QA-Loss-Conflict.md)
+
+[实档与抽取证据](../../../reports/testing/2026-12-15-qa-parcel-upgrade.md) · [Bag-Save 已复测](../已复测/QA-Bag-Save.md)
+
+[定向报告](../../../reports/testing/2026-12-15-qa-forge-bags.md) · [熔铸出牌已复测](../已复测/QA-Forge-Output.md)
+
+[作者修订后的 P06](../../推进/P06.md) 覆盖旧单口径。[重建整合](QA-Rebuild-Integration.md)因移除机制停止，未计通过。旧记录留档，勿重复领取。
+
+[复测与账目](../../../reports/testing/2026-12-15-qa-recovery-normal.md) · [Legacy](../已复测/QA-Recovery-Legacy.md) · [Trail](../已复测/QA-Rebuild-Trail.md)
+
+[复测证据](../../../reports/testing/2026-12-15-qa-rebuild-trail.md) · [修复线接续安排](https://github.com/oZlUche/packsoudc/pull/1428#issuecomment-7739323720)
+
+[复测报告](../../../reports/testing/2026-12-15-qa-recovery-fix.md) · [Loss-Conflict 已复测](../已复测/QA-Loss-Conflict.md)
+
+[追索跨局实账与旧档升级](../../../reports/testing/2026-12-15-qa-recovery.md)
+
+[遗失归属与旧档复测](../../../reports/testing/2026-12-15-qa-loss-check.md) · [Entrust-Gift](../已复测/QA-Entrust-Gift.md) · [Window-State](../已复测/QA-Window-State.md)
+
+[上轮复测](../../../reports/testing/2026-12-15-qa-entrust-fix.md) · [Overflow](../已复测/QA-Entrust-Overflow.md) · [Session](../已复测/QA-Entrust-Session.md) · [Transfer-Data](../已复测/QA-Transfer-Data.md)
+
+f263125d3 [Selector-Blank](../已复测/QA-Selector-Blank.md) · [托付容量与遗失筛选复测](../../../reports/testing/2026-12-15-qa-overflow.md)
+
+568a1817c [Process-Session](../已复测/QA-Process-Session.md) · [Refresh-Legacy](../已复测/QA-Refresh-Legacy.md) · [Earth-Isolation](../已复测/QA-Earth-Isolation.md) · [第四批复测](../../../reports/testing/2026-12-15-qa-batch4.md) · [Transfer-Session](../已复测/QA-Transfer-Session.md) · [Transfer-Owner](../已复测/QA-Transfer-Owner.md) · [Transfer-Confirm](../已复测/QA-Transfer-Confirm.md) · [Earth-Window](../已复测/QA-Earth-Window.md) · [Refresh-Font](../已复测/QA-Refresh-Font.md)。
+
+760378e8d [合流复测](../../../reports/testing/2026-12-15-qa-joined.md) · [补槽来源](../已复测/QA-Fill-Source.md) · [异步统计](../已复测/QA-Wait-Stats.md) · [刷新与补槽覆盖](../未解决区/QA-Process-Coverage.md)。7e9b87f5f [补槽提示](../已复测/QA-Fill-Stale.md)复测通过。转移仍为独立候选。
+
+[双件身份与异常保护](../已复测/QA-Refresh-Pending.md)在 5e2d9d93c 定向复测通过。
+
+[首次付款告知](../已复测/QA-Refresh-Warn.md)在 7bc29086e [复测通过](../../../reports/testing/2026-12-15-qa-refresh-identity.md)。
+
+[完整报价重交](../已复测/QA-Refresh-Quote.md)在 4e677a130 [复测通过](../../../reports/testing/2026-12-15-qa-refresh-retest.md)。
+
+[制作撤回顺序](../已复测/QA-Craft-Order.md)在修复分支 92d7785e1 [复测通过](../../../reports/testing/2026-12-15-qa-order-retest.md)，已随 3b7d290cd 进入刷新线。
+
+[金档旧关档负例](../已复测/QA-Gold-Off.md)已在 cdba50f43 复测通过。[定向与读档报告](../../../reports/testing/2026-12-15-qa-gold-off.md)。
+
+[紫档 B10](../已复测/QA-Purple-B10.md) 在 ae7416a2b 复测通过，[全量与读档证据](../../../reports/testing/2026-12-15-qa-b10.md)已交接，整档待主会话裁定。
 
 [目录排除原因](../已复测/QA-Catalog-Reason.md)已在 d8e1695f8 复测通过。[复测及大魔导杖连续存读](../../../reports/testing/2026-12-15-qa-purple-retest.md)。
 
