@@ -135,11 +135,16 @@ static func lock(enemy: String, batch: String, entries: Array, base_seed: int) -
 		else:
 			out.append({"key": k, "why": why})
 	return {"v": V, "enemy": enemy, "batch": batch, "seed": base_seed, "items": items, "order": order, "pool": pool,
-		"out": out, "taken": [], "dropped": [], "hand": 0, "offers": {}, "mark_seen": false, "ver": 0, "hist": []}
+		"out": out, "taken": [], "dropped": [], "hand": 0, "offers": {}, "mark_seen": false, "known_empty": false, "ver": 0, "hist": []}
 
 
 static func pool_size(s: Dictionary) -> int:
 	return (s["pool"] as Array).size()
+
+
+## 玩家已经知道没货了（请求时查空过，或拿完了最后一件）。没请求过时，没货和有货看起来一样
+static func known_empty(s: Dictionary) -> bool:
+	return bool(s.get("known_empty", false))
 
 
 static func entry(s: Dictionary, k: String) -> Dictionary:
@@ -204,6 +209,8 @@ static func take(s0: Dictionary, k: String, hand: int, enc: int) -> Dictionary:
 		return _no(s0, X_TAKEN if _taken_at(s0, k) >= 0 else X_NOT_IN)
 	var s := s0.duplicate(true)
 	(s["pool"] as Array).erase(k)
+	if (s["pool"] as Array).is_empty():
+		s["known_empty"] = true     # 拿完最后一件：此后可以灰显并说明
 	var e := entry(s, k)
 	var rec := {"key": k, "hand": hand, "enc": enc, "cells": int(e["cells"]), "weight": int(e["weight"]), "count": int(e["count"])}
 	(s["taken"] as Array).append(rec)

@@ -1,6 +1,7 @@
 ## P07-L2-15 A2：按手偷取 —— 在 [P07TheftPool] 的原池上，一手一手地判定和选物。
 ##
-## - **先核有物和余量**：池空回「没有可偷的」，不付、不计手（交给 L2-14 记「已知无货」）；余量不足回「次数不够」，不付
+## - **先核有物和余量**：池空回「没有可偷的」，不付、不计手、不掷；第一次查空记下已知无货与历史、版本推进一次
+##   （交给 L2-14 同样记「已知无货」）；余量不足回「次数不够」，不付、不改
 ## - **判定**：第 n 手的成功率首手 100%，之后 70%、40%，以后每手 10%。踩点只修正第二手：每份 +5 个百分点，
 ##   目标有洞察时每份 +10，最高 95%。以 0～99 取样，低于成功率为成功。取样只由敌人、批次、种子、手序决定，
 ##   所以读档、重发、换页都不会重掷
@@ -118,7 +119,15 @@ static func request(s0: Dictionary, q: Dictionary) -> Dictionary:
 	if open_hand(s0) > 0:
 		return P._no(s0, X_BUSY, {"hand": open_hand(s0)})
 	if P.pool_size(s0) == 0:
-		return P._no(s0, X_EMPTY, {"empty": true, "hand": next_hand(s0), "pay": 0})
+		var res_empty := {"empty": true, "hand": next_hand(s0), "pay": 0}
+		if P.known_empty(s0):
+			return P._no(s0, X_EMPTY, res_empty)
+		# 第一次查空：不付、不计手、不掷，但记下已知无货、历史，版本推进一次（之后旧页的确认就过期了）
+		var se := s0.duplicate(true)
+		se["known_empty"] = true
+		se["ver"] = int(se["ver"]) + 1
+		P._log(se, ["empty", next_hand(s0), enc])
+		return P._no(se, X_EMPTY, res_empty)
 	if int(q.get("left", 0)) < 1:
 		return P._no(s0, X_LEFT, {"pay": 0})
 	var hand := next_hand(s0)
@@ -189,7 +198,7 @@ static func snapshot(s: Dictionary, case_n: int = 0, insight: bool = false) -> D
 			"offer": (rec["offer"] as Array).duplicate(), "pick": String(rec["pick"]), "state": String(rec["state"])})
 	return {"enemy": String(s["enemy"]), "batch": String(s["batch"]), "next_hand": next_hand(s),
 		"next_pct": pct(next_hand(s), case_n, insight), "remaining": P.remaining(s), "hands": hands,
-		"dropped": (s["dropped"] as Array).duplicate(), "mark_seen": bool(s["mark_seen"])}
+		"dropped": (s["dropped"] as Array).duplicate(), "mark_seen": bool(s["mark_seen"]), "known_empty": P.known_empty(s)}
 #endregion
 
 

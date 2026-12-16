@@ -549,6 +549,8 @@ func _do(i: int) -> void:
 			_expect("the mark gives nothing after the first steal", w.message == W.tx("m_no") % P.text(P.X_USED, W.lang()))
 		"no_left", "e2_empty", "e3_steal":
 			_expect("refused and nothing paid", not bool((last as Dictionary).get("ok", true)))
+			if step == "e3_steal":
+				_expect("checked empty: now the page says so", P.known_empty(p.cur()) and lt.contains(H.text(H.X_EMPTY, W.lang())))
 		"steal3":
 			_expect("the third steal (40%) is caught: nothing taken, only the fight", not bool(res.get("hit", true)) and pool_before == _pool_n(p) and lt.contains(W.tx("forced")))
 		"after_miss":
@@ -560,9 +562,11 @@ func _do(i: int) -> void:
 		"e2_2":
 			_expect("second steal at 95% (three Case the Mark, insight)", int(res.get("hand", 0)) == 2 and p.log_lines.back()[0] == "pick" and int(H.hand_rec(p.cur(), 2)["pct"]) == 95)
 		"e2_4", "e2_5":
-			_expect("the floor: 10%%, landed", int(H.hand_rec(p.cur(), int(p.cur()["hand"]))["pct"]) == 10 and bool(H.hand_rec(p.cur(), int(p.cur()["hand"]))["hit"]))
+			_expect("the floor: 10%, landed", int(H.hand_rec(p.cur(), int(p.cur()["hand"]))["pct"]) == 10 and bool(H.hand_rec(p.cur(), int(p.cur()["hand"]))["hit"]))
+			if step == "e2_5":
+				_expect("the last one taken: now the page says nothing is left", P.known_empty(p.cur()) and lt.contains(H.text(H.X_EMPTY, W.lang())))
 		"face3":
-			_expect("a new enemy starts at its first steal", H.next_hand(p.cur()) == 1)
+			_expect("a new enemy starts at its first steal; before a request its empty pool looks like any other", H.next_hand(p.cur()) == 1 and not lt.contains(H.text(H.X_EMPTY, W.lang())) and _key_on(w.steal_keys, "steal"))
 		"e3_hint", "e3_hint2":
 			_expect("empty or hidden: the same 'shows nothing'", w.message == W.tx("m_no") % P.text(P.X_UNSEEN, W.lang()))
 	_expect("the history lists every change", not w.hist_lines().is_empty() or step in ["start"])

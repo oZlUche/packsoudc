@@ -104,9 +104,14 @@ static func run_hands(t: TestCase) -> void:
 
 static func run_empty_left(t: TestCase) -> void:
 	var empty := P.lock("E1", BATCH, [P.entry_of_def(_def("bag_small"), 1, BATCH)], 3)
+	t.eq(P.known_empty(empty), false, "before any request an empty pool is not known to be empty")
 	var r := H.request(empty, _q(empty, 1, {"left": 0}))
-	t.eq([r["ok"], r["why"], r["res"]["pay"], r["res"]["empty"], r["state"] == empty], [false, H.X_EMPTY, 0, true, true],
-		"an empty pool: nothing paid, nothing changed (checked before the chances)")
+	var after: Dictionary = r["state"]
+	t.eq([r["ok"], r["why"], r["res"]["pay"], r["res"]["empty"], P.known_empty(after), int(after["ver"]), int(after["hand"]), (after["offers"] as Dictionary).size()],
+		[false, H.X_EMPTY, 0, true, true, 1, 0, 0], "an empty pool (checked before the chances): nothing paid, no hand, no roll; known empty, history, one version step")
+	var r2 := H.request(after, _q(after, 1, {"req": "again"}))
+	t.eq([r2["why"], r2["state"] == after], [H.X_EMPTY, true], "asked again: nothing more is written")
+	t.eq(P.read_back(after)["known_empty"], true, "known empty survives a read-back")
 	t.eq(H.for_ledger(r["res"]), {"hand": 1, "input": "", "empty": true}, "L2-14 is told the pool is empty")
 	var s := P.lock("E1", BATCH, _three(), 3)
 	r = H.request(s, _q(s, 1, {"left": 0}))
@@ -168,8 +173,10 @@ static func run_five(t: TestCase) -> void:
 		rates.append([r["res"]["pct"], r["res"]["hit"]])
 		s = H.pick(r["state"], int(r["res"]["hand"]), String(r["res"]["offer"][0]))["state"]
 	t.eq(rates, [[100, true], [70, true], [40, true], [10, true], [10, true]], "five items, five hands: down to the 10%% floor (seed %d)" % sd)
+	t.eq(P.known_empty(s), true, "taking the last one: known empty")
 	var last := H.request(s, _q(s, 1))
-	t.eq([last["why"], last["res"]["pay"], P.pool_size(s), (s["taken"] as Array).size()], [H.X_EMPTY, 0, 0, 5], "then the pool is empty: nothing paid")
+	t.eq([last["why"], last["res"]["pay"], P.pool_size(s), (s["taken"] as Array).size(), last["state"] == s], [H.X_EMPTY, 0, 0, 5, true],
+		"then a steal: nothing paid, nothing more written")
 
 
 static func run_handoff(t: TestCase) -> void:

@@ -182,6 +182,7 @@ func _send(q: Dictionary) -> Dictionary:
 	last_q = q.duplicate()
 	if not bool(r["ok"]):
 		if String(r["why"]) == H.X_EMPTY:
+			pools[which] = r["state"]     # 第一次查空会记下已知无货
 			_note(["empty", int(enc["no"])])
 		return r
 	var res: Dictionary = r["res"]

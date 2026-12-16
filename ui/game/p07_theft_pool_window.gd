@@ -541,8 +541,8 @@ func _steal_group() -> void:
 	var why := ""
 	if H.open_hand(s) > 0:
 		why = H.X_BUSY
-	elif P.pool_size(s) == 0:
-		why = H.X_EMPTY
+	elif P.known_empty(s):
+		why = H.X_EMPTY     # 没请求过时没货和有货一样显示；查空过或拿完最后一件才说明
 	elif practice.left < 1:
 		why = H.X_LEFT
 	steal_keys["steal"] = _chip(f, tx("k_steal"), steal_now, why == H.X_BUSY)

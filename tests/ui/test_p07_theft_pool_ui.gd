@@ -4,7 +4,7 @@
 ## two again, take B again; the other one refused; the second steal (70%) shows the one not taken again; drop (not back
 ## in the pool); slip away for 1; E1 again at its third steal; no Wits refused; refilled; the third steal caught (only
 ## the fight); win: what is left is the loot; E3: nothing to steal, nothing paid, the hint shows nothing; the pad's
-## back closes; the uid counter, the global random stream and user:// untouched.
+## back closes (before a request E3 looks like any enemy; after it, the page says it is empty); the uid counter, the global random stream and user:// untouched.
 ## Fit: zh / en x small / medium / large in seven states: keys not cut and inside their column, title, columns and key
 ## row not on top of each other, the badge on one line, every line inside its column, the report's last line inside its
 ## scrolled content.
@@ -111,8 +111,10 @@ static func frame_theft_pool_flow(t: TestCase, root: Window) -> void:
 		t.check(_press(w.steal_keys, "steal") and p.stage() == "forced" and w.list_text().contains(W.tx("forced")) and not w.steal_keys.has("steal"), "%s：第三手失手，只能开战" % tag)
 		t.check(_press(w.enc_keys, "win") and p.won_loot.size() == 1 and w.report_text().contains(W.tx("g_won")), "%s：打赢，剩下的一件归你" % tag)
 		t.check(not _on(w.enc_keys, "E1") and _press(w.enc_keys, "E3"), "%s：E1 已打败，面对 E3" % tag)
+		t.check(_on(w.steal_keys, "steal") and not w.list_text().contains(H.text(H.X_EMPTY, W.lang())), "%s：还没偷过时，没货和有货看起来一样" % tag)
 		var before := p.left
 		t.check(_press(w.steal_keys, "steal") and w.message == W.tx("m_no") % H.text(H.X_EMPTY, W.lang()) and p.left == before, "%s：E3 没东西可偷，不扣" % tag)
+		t.check(w.list_text().contains(H.text(H.X_EMPTY, W.lang())) and P.known_empty(p.cur()), "%s：查空之后才说明没货" % tag)
 		t.check(_press(w.steal_keys, "mark") and w.message == W.tx("m_no") % P.text(P.X_UNSEEN, W.lang()), "%s：空池的暗记看不出" % tag)
 		t.check(w.report_text().contains(W.tx("g_out")) and w.report_text().contains(P.text(P.OUT_BAG, W.lang())), "%s：不进池的写明原因" % tag)
 		t.check(w.report_text().contains(W.tx("g_hist")), "%s：操作历史" % tag)
