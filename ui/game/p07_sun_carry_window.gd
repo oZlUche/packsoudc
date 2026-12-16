@@ -96,10 +96,10 @@ const TEXT := {
 	"o_sooner": {"zh": "借明让对手早 %s 秒倒下", "en": "Carried, the foe fell %s s sooner"},
 	"chk_ok": {"zh": "两场的出手时刻、随机抽取都一样；黑夜急速 +%s%% 没变", "en": "Both fights struck at the same moments with the same random draws; night haste +%s%% unchanged"},
 	"chk_bad": {"zh": "两场的出手或随机不一样", "en": "The fights' strikes or random draws differ"},
-	"v_found": {"zh": "发现：夜里那一下因为这一笔真的多打了 %s", "en": "Found: that night hit really did %s more because of it"},
-	"v_zero": {"zh": "拿到了，可被挡下，对手没多掉：不算发现", "en": "Taken, but blocked: the foe lost nothing more, not a discovery"},
-	"v_over": {"zh": "拿到了，可那一下对手照样倒下，没多掉：不算发现", "en": "Taken, but the foe fell to that hit either way and lost nothing more: not a discovery"},
-	"v_lost": {"zh": "让出的没用上：不算发现", "en": "What was given went unused: not a discovery"},
+	"v_found": {"zh": "本次演练满足发现条件：夜里那一下因为这一笔真的多打了 %s", "en": "This practice meets the discovery condition: that night hit really did %s more because of it"},
+	"v_zero": {"zh": "拿到了，可被挡下，对手没多掉：不满足发现条件", "en": "Taken, but blocked: the foe lost nothing more. The discovery condition is not met"},
+	"v_over": {"zh": "拿到了，可那一下对手照样倒下，没多掉：不满足发现条件", "en": "Taken, but the foe fell to that hit either way and lost nothing more. The discovery condition is not met"},
+	"v_lost": {"zh": "让出的没用上：不满足发现条件", "en": "What was given went unused. The discovery condition is not met"},
 	"v_keep": {"zh": "你选了保持原样：这一战不让出，借明只作对照", "en": "You chose to keep as is: nothing is given this fight; the carried fight is only for comparison"},
 }
 
@@ -556,12 +556,9 @@ func _refresh_right() -> void:
 		return
 	if choice == KEEP:
 		_line_in(_right, tx("v_keep"), 16, GOLD)
-	_grid = GridContainer.new()
+	_grid = UiTheme.grid(3, 8)
 	_grid.name = "Table"
-	_grid.columns = 3
 	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_grid.add_theme_constant_override("h_separation", 14)
-	_grid.add_theme_constant_override("v_separation", 4)
 	_right.add_child(_grid)
 	var head_keep := tx("h_keep") if choice != KEEP else tx("h_mine") % tx("h_keep")
 	var head_carry := tx("h_carry") if choice != CARRY else tx("h_mine") % tx("h_carry")
