@@ -86,6 +86,8 @@ static func frame_action_choice_flow(t: TestCase, root: Window) -> void:
 		t.eq([w._badge.text, w.title], [W.tx("badge"), W.tx("title")], "%s：标明仅演练" % tag)
 		t.check(w.list_text().contains(W.tx("chances") % [3, 3, 0]) and _on(w.act_keys, R.A_FREE) and _on(w.act_keys, R.A_STEAL), "%s：初到，随机应变 3/3，免费逃跑与偷取可按" % tag)
 		t.check(w.list_text().contains(R.text("cut", lang)) == false and int(w.practice.row(R.A_AMBUSH)["left_hp"]) == 140, "%s：偷袭剩 140" % tag)
+		var early: Button = w.act_keys.get(R.A_CHAOS, null)
+		t.check(early != null and early.disabled and not early.text.contains("%") and w.list_text().contains(R.text(R.X_NOT_STOLEN, lang)), "%s：趁乱脱身初到灰着，写还没偷到，不报成功率" % tag)
 		t.check(_press(w.probe_keys, 2), "%s：看观察 2" % tag)
 		t.check(w.list_text().contains(W.tx("probe_line") % [2, 9, 7, 1.2, 2.0, 6]) and int(w.practice.page()["countdown"]) == 9, "%s：看到 9 → 7、首击 1.2 → 2.0、出口 6，不扣" % tag)
 		t.check(_press(w.probe_keys, "go"), "%s：付倒计时观察" % tag)

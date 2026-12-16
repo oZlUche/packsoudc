@@ -208,6 +208,46 @@ static func run_mutex(t: TestCase) -> void:
 	t.eq(_why(marcus_ended, R.A_FLEE), R.X_ENDED, "a failed try ends in the fight: no second choice")
 
 
+## Codex's nine answers (acceptance action-a1)
+static func run_rulings(t: TestCase) -> void:
+	var both: Array = ["01S4", "01S5"]
+	var blocked := _on({"fight_why": "bag", "cards": both})
+	var closed: Array = []
+	for r in R.actions(blocked):
+		if String(r["why"]) == R.X_CANT_FIGHT:
+			closed.append([r["id"], r["block"]])
+	t.eq(closed, [[R.A_FIGHT, "bag"], [R.A_FEINT, "bag"], [R.A_AMBUSH, "bag"], [R.A_STEAL, "bag"]], "1 a blocked fight: steal (even at 100 %) and every fight key closed, each with the caller's own reason")
+	t.eq([_why(blocked, R.A_FREE), _why(_on({"fight_why": "bag", "stage": R.ST_BACK, "stolen": 1, "cards": both}), R.A_SLIP)], [R.X_OK, R.X_OK], "1 the free escape and slipping away stay open")
+	t.eq([_why(_on({"fight_why": "bag", "stage": R.ST_BACK, "stolen": 1, "cards": both}), R.A_CHAOS), _why(_on({"role": "marcus", "fight_why": "bag"}), R.A_FLEE)], [R.X_CANT_FIGHT, R.X_CANT_FIGHT], "1 01S5 and the chance escape closed")
+	t.eq(_why(_on({"fight_why": "bag", "known_empty": true}), R.A_STEAL), R.X_CANT_FIGHT, "1 the fight is checked before the steal's own reasons")
+	t.eq(R.action(_on(), R.A_STEAL).has("block"), false, "1 no block line while the fight can start")
+	var feint: Array = []
+	for k in R.KINDS:
+		feint.append([k, R.action(_on({"kind": k, "cards": both}), R.A_FEINT).is_empty()])
+	t.eq(feint, [[R.K_BATTLE, false], [R.K_ELITE, false], [R.K_CORE, false], [R.K_STORY, true], [R.K_SEARCH, true], [R.K_AMBUSHED, true], [R.K_HUNTER, true]], "3 01S4 where a normal pre-battle page exists (ordinary, elite, core); none for a forced story fight, search, ambush or hunter")
+	var miss := _on({"stage": R.ST_FORCED, "enemy_hands": 1, "cards": both})
+	var open_now: Array = []
+	for r in R.actions(miss):
+		if String(r["why"]) == R.X_OK:
+			open_now.append(r["id"])
+	t.eq(open_now, [R.A_FIGHT, R.A_FEINT], "3/8 after a steal miss: only fight or 01S4")
+	var chaos: Array = []
+	for k in R.KINDS:
+		chaos.append([k, R.action(_on({"kind": k, "cards": both}), R.A_CHAOS).is_empty()])
+	t.eq(chaos, [[R.K_BATTLE, false], [R.K_ELITE, true], [R.K_CORE, true], [R.K_STORY, true], [R.K_SEARCH, true], [R.K_AMBUSHED, true], [R.K_HUNTER, true]], "5 01S5 only at ordinary fixed points")
+	var early := R.action(_on({"cards": both, "cells": 3, "weight": 90}), R.A_CHAOS)
+	t.eq([early["why"], early["pct"]], [R.X_NOT_STOLEN, -1], "5 before a theft: greyed with no rate (nor cells) told ahead")
+	t.eq(R.action(_on({"stage": R.ST_BACK, "stolen": 1, "cells": 1, "weight": 10, "cards": both}), R.A_CHAOS)["pct"], 75, "5 stolen and back on the page: the rate shows")
+	var steal: Array = []
+	for k in R.KINDS:
+		var r := R.action(_on({"kind": k}), R.A_STEAL)
+		steal.append([k, "-" if r.is_empty() else String(r["why"])])
+	t.eq(steal, [[R.K_BATTLE, R.X_OK], [R.K_ELITE, R.X_ELITE], [R.K_CORE, R.X_NO_STEAL], [R.K_STORY, R.X_NO_STEAL], [R.K_SEARCH, "-"], [R.K_AMBUSHED, "-"], [R.K_HUNTER, "-"]], "2 steal asked for at ordinary points, greyed by the encounter at elite / core / story, not listed elsewhere")
+	var ambush: Array = []
+	for k in [R.K_CORE, R.K_STORY, R.K_HUNTER]:
+		ambush.append(_why(_on({"kind": k}), R.A_AMBUSH))
+	t.eq(ambush, [R.X_OK, R.X_OK, R.X_OK], "7 the ambush by its own reach: core, story and hunter fights keep it")
+
 static func run_hidden(t: TestCase) -> void:
 	var shown := R.action(_on({"foe_hp": 300}), R.A_AMBUSH)
 	t.eq(shown["left_hp"], 210, "a shown 300-health enemy: 210")

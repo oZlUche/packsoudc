@@ -13,6 +13,11 @@
 ## Stealing: Andreus, ordinary fixed points only, 1 chance a hand, 100/70/40/10 then 10 % per hand against the same
 ## enemy (the second hand +5 a copy of 踩点, +10 with insight, at most 95). Ambush keeps exactly its old reach.
 ##
+## Codex's nine answers (acceptance action-a1): a blocked fight closes every try whose failure is a fight (steal, flee,
+## 01S5) and every fight key, with the caller's own reason in "block"; the free escape and slipping away stay. 01S4 is
+## listed where a normal pre-battle page exists (ordinary, elite, core), never for a forced story fight or search,
+## ambush and hunter fights. 01S5 is listed at ordinary fixed points only, greyed with no rate until something is stolen.
+##
 ## Nothing about the enemy's items or a hidden enemy leaves this module: the snapshot carries no item, an unknown pool
 ## looks exactly like a non-empty one, and the ambush preview gives the remaining health only for a shown enemy.
 class_name P07ActionChoice
@@ -35,6 +40,8 @@ const FIXED: Array[String] = [K_BATTLE, K_ELITE]
 const SHOWN_REFUSED: Array[String] = [K_CORE, K_STORY]
 ## Fights that keep their own flow: no new button at all
 const OWN_FLOW: Array[String] = [K_SEARCH, K_AMBUSHED, K_HUNTER]
+## Encounters with a normal pre-battle page, where 01S4 may stand (the forced story fight starts at once)
+const FEINT_KINDS: Array[String] = [K_BATTLE, K_ELITE, K_CORE]
 
 # Stages of one encounter
 const ST_ARRIVE := "arrive"
@@ -215,7 +222,8 @@ static func _row(id: String, group: String, why: String, cost: int, pct: int, to
 
 ## Every action the page lists for snapshot [param d], in [constant ORDER]. A row: id, group, why ("" = may), cost
 ## (shared chances), time (always 0: the choice itself takes no step), pct (-1 = no roll), to (where it leads), and for
-## the ambush of a shown enemy "left_hp". Actions a hero or an encounter does not have are not listed at all.
+## the ambush of a shown enemy "left_hp", and for a row closed by a blocked fight "block" (the caller's own reason).
+## Actions a hero or an encounter does not have are not listed at all.
 static func actions(d: Dictionary) -> Array[Dictionary]:
 	var s := snap(d)
 	var out: Array[Dictionary] = []
@@ -237,20 +245,32 @@ static func actions(d: Dictionary) -> Array[Dictionary]:
 			out.append(_row(A_FREE, G_LEAVE, head, 0, 100, TO_STAY))
 		else:
 			out.append(_row(A_SLIP, G_LEAVE, _first([head, X_LEFT if left <= 0 else X_OK]), 1, 100, TO_STAY))
-		if andreus and held(s, CHAOS_CARD):
+		if andreus and held(s, CHAOS_CARD) and kind == K_BATTLE:
+			# Before anything is stolen: greyed, no cells and no rate told ahead
+			var chance := chaos_pct(int(s["cells"]), int(s["weight"]), int(s["capacity"]), bool(s["load_on"]),
+				bool(s["probe"])) if stolen else -1
 			out.append(_row(A_CHAOS, G_LEAVE, _first([head, X_NOT_STOLEN if not stolen else X_OK, fight_why]), 0,
-				chaos_pct(int(s["cells"]), int(s["weight"]), int(s["capacity"]), bool(s["load_on"]), bool(s["probe"])), TO_ROLL))
+				chance, TO_ROLL))
 	out.append(_row(A_FIGHT, G_FIGHT, _first([stage_why, fight_why]), 0, -1, TO_BATTLE))
-	if andreus and held(s, FEINT_CARD):
+	if andreus and held(s, FEINT_CARD) and kind in FEINT_KINDS:
 		out.append(_row(A_FEINT, G_FIGHT, _first([stage_why, fight_why]), 0, -1, TO_BATTLE))
 	if bool(s["has_skill"]):
 		out.append(_ambush(s, _first([stage_why, X_FORCED if forced else X_OK, X_STOLEN if stolen else X_OK, fight_why,
 			X_SKILL if String(s["skill_why"]) != "" else X_OK, X_LEFT if left <= 0 else X_OK])))
 	if andreus and not kind in OWN_FLOW:
 		var kw := X_ELITE if kind == K_ELITE else (X_NO_STEAL if kind in SHOWN_REFUSED else X_OK)
-		out.append(_row(A_STEAL, G_ACT, _first([kw, stage_why, X_FORCED if forced else X_OK,
-			X_EMPTY if bool(s["known_empty"]) else X_OK, fight_why, X_LEFT if left <= 0 else X_OK]), 1,
+		# The fight is checked before anything else of the steal's own: a miss must have a fight to go to
+		out.append(_row(A_STEAL, G_ACT, _first([kw, stage_why, X_FORCED if forced else X_OK, fight_why,
+			X_EMPTY if bool(s["known_empty"]) else X_OK, X_LEFT if left <= 0 else X_OK]), 1,
 			steal_pct(int(s["enemy_hands"]) + 1, int(s["tread"]), int(s["insight"]) > 0), TO_STEAL))
+	return _with_block(out, s)
+
+
+## Rows closed because the fight cannot start carry the caller's own reason under "block", to show it as given
+static func _with_block(out: Array[Dictionary], s: Dictionary) -> Array[Dictionary]:
+	for r in out:
+		if String(r["why"]) == X_CANT_FIGHT:
+			r["block"] = String(s["fight_why"])
 	return out
 
 
@@ -265,7 +285,7 @@ static func _old(s: Dictionary) -> Array[Dictionary]:
 	if bool(s["has_skill"]):
 		out.append(_ambush(s, _first([fight_why, X_SKILL if String(s["skill_why"]) != "" else X_OK,
 			X_LEFT if int(s["left"]) <= 0 else X_OK])))
-	return out
+	return _with_block(out, s)
 
 
 static func _ambush(s: Dictionary, why: String) -> Dictionary:

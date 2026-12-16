@@ -159,16 +159,25 @@ func _note(line: Array) -> void:
 	(st["log"] as Array).append(line)
 
 
+## A request id already answered: the first answer again, marked as a replay, within the same encounter only. An
+## answer from an earlier encounter does not carry over: refused as stale, nothing changes
+func _again(first: Dictionary, refused: Dictionary) -> Dictionary:
+	if int(first.get("enc", 0)) != int(st["enc"]["no"]):
+		refused["why"] = X_STALE
+		return refused
+	var again := first.duplicate(true)
+	again["replay"] = true
+	return again
+
+
 ## Confirm action [param act] made on page version [param at] under request id [param req]. The result: ok, why,
 ## act, cost, pct, roll (-1 = none), outcome (battle / stay / pick / forced / refused), got, replay
 func request(act: String, req: String, at: int) -> Dictionary:
 	var done: Dictionary = st["done"]
-	if done.has(req):
-		var again := (done[req] as Dictionary).duplicate(true)
-		again["replay"] = true
-		return again
 	var res := {"ok": false, "why": R.X_OK, "act": act, "cost": 0, "pct": -1, "roll": -1, "outcome": "refused",
-		"got": "", "replay": false}
+		"got": "", "replay": false, "enc": int(st["enc"]["no"])}
+	if done.has(req):
+		return _again(done[req], res)
 	if at != ver():
 		res["why"] = X_STALE
 		return res
@@ -357,12 +366,11 @@ func probe_look(n: int) -> Dictionary:
 ## Pay the observation: one countdown a layer, once per enemy, before anything is done to it
 func probe(n: int, req: String, at: int) -> Dictionary:
 	var done: Dictionary = st["done"]
-	if done.has(req):
-		var again := (done[req] as Dictionary).duplicate(true)
-		again["replay"] = true
-		return again
 	var look := probe_look(n)
-	var res := {"ok": false, "why": String(look["why"]), "act": "probe", "n": n, "replay": false}
+	var res := {"ok": false, "why": String(look["why"]), "act": "probe", "n": n, "replay": false,
+		"enc": int(st["enc"]["no"])}
+	if done.has(req):
+		return _again(done[req], res)
 	if at != ver():
 		res["why"] = X_STALE
 		return res

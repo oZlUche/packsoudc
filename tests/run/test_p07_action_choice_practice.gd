@@ -237,6 +237,23 @@ static func run_save(t: TestCase) -> void:
 	t.eq([again["replay"], again["outcome"]], [true, "pick"], "an old request answered from the save, not rolled again")
 
 
+
+## Codex 8: one confirm is sent once, and an old answer does not carry into another encounter
+static func run_other_encounter(t: TestCase) -> void:
+	var p := P.open()
+	var f := p.request(R.A_FREE, "f", p.ver())
+	t.eq(p.request(R.A_FREE, "f", p.ver())["replay"], true, "same encounter: the first answer again")
+	p.rechallenge()
+	var old := p.request(R.A_FREE, "f", p.ver())
+	t.eq([f["ok"], old["ok"], old["why"], old["replay"], p.stage(), p.page()["no"]], [true, false, P.X_STALE, false, R.ST_ARRIVE, 2], "a new encounter: the old request is refused as stale, nothing changes")
+	var back := p.round_trip().request(R.A_FREE, "f", 0)
+	t.eq([back["ok"], back["why"]], [false, P.X_STALE], "the same after a save and read back")
+	var q := P.open({"cards": ["01S3"]})
+	q.probe(1, "o", q.ver())
+	q.request(R.A_FREE, "x", q.ver())
+	q.rechallenge()
+	t.eq(q.probe(1, "o", q.ver())["why"], P.X_STALE, "an observation answer does not carry over either")
+
 static func run_clean(t: TestCase) -> void:
 	var files := _user_files()
 	var uid0 := ItemInstance._next_uid
