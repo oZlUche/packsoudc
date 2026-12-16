@@ -630,6 +630,17 @@ func _refresh_right() -> void:
 		return
 	if flash != "":
 		_line_in(_right, flash, 16, GOLD)
+	_extra_section()
+	_ransom_section()
+	_log_section()
+
+
+## What a practice built on this one shows above the ransom (nothing here)
+func _extra_section() -> void:
+	pass
+
+
+func _ransom_section() -> void:
 	for line in ransom_head():
 		_line_in(_right, line, 16, INK)
 	if not plan.event.is_empty():
@@ -652,6 +663,9 @@ func _refresh_right() -> void:
 		refuse_key = UiTheme.make_stone_button(tx("k_refuse"), refuse)
 		for k in [haggle_key, pay_key, refuse_key]:
 			row.add_child(k)
+
+
+func _log_section() -> void:
 	for i in mini(SHOWN, log_lines.size()):
 		_line_in(_right, log_lines[i], 15, GOLD if i == 0 else DIM)
 
