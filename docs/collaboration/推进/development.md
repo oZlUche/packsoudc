@@ -1234,4 +1234,4 @@ bash tools/warnings.sh           # 共 0 条
 
 ## 2026-12-16 · QA-Sun-Run 借明同名装备辨认（修复线）
 
-- 修复交出：`fix/QA-Sun-Run-Name` → `collab/p07-l1-05-sun-run-r1`（基线 `a67b3ada7`），代码 `f4f25460f`，简报 [2026-12-16-claude-QA-Sun-Run-Name.md](2026-12-16-claude-QA-Sun-Run-Name.md)。同名时键、已定一句、战前屏键带所在格；位置写法是草稿，请 Codex 定。
+- 修复交出：`fix/QA-Sun-Run-Name` → `collab/p07-l1-05-sun-run-r1`（基线 `a67b3ada7`），代码 `f4f25460f`，简报 [2026-12-16-claude-QA-Sun-Run-Name.md](2026-12-16-claude-QA-Sun-Run-Name.md)。同名时键、已定一句、战前屏键带所在格；`e969b04bd` 按 andreus-opener 答复补选中高亮原格。位置写法与描边样式请 Codex 定。

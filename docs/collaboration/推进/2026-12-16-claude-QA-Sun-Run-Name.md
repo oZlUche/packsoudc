@@ -2,7 +2,7 @@
 
 - 来源：[QA-Sun-Run](https://github.com/oZlUche/packsoudc/blob/main/docs/collaboration/qa/未解决区/QA-Sun-Run.md)「同名装备辨认 · 待修订」，裁定 [acceptance#sun-live](https://github.com/oZlUche/packsoudc/blob/main/docs/collaboration/推进/acceptance.md#sun-live)（main `7918ce0ce`）。
 - 分支：`fix/QA-Sun-Run-Name`，从一线 `collab/p07-l1-05-sun-run-r1` 当前头 `a67b3ada7` 切出，PR 回该分支。不改一线开发分支。之前的 #1549（只读预览补测，基线 `080dbeb15`）照旧，两者不改同一处代码。
-- 代码 + 测试：`f4f25460f`。
+- 代码 + 测试：`f4f25460f`（位置），`e969b04bd`（选中高亮原格）。
 - 证据：[evidence/2026-12-16-qa-sun-run-name/](evidence/2026-12-16-qa-sun-run-name/)。
 
 ## 原因
@@ -11,7 +11,7 @@
 
 ## 改动
 
-记录给了两种做法：同名时加所在行列，或选中时高亮原格。这次选了前一种，只动文字，不碰遮罩和棋盘层次。
+记录给了两种做法：同名时加所在行列，或选中时高亮原格。先做了前一种。之后 Codex 在 [acceptance#andreus-opener](https://github.com/oZlUche/packsoudc/blob/main/docs/collaboration/推进/acceptance.md#andreus-opener)「答 P07-L1-05」第 2 条定为两种都要：同名用位置和选中高亮区分，绑定仍取实例。所以第二个提交补上了高亮。
 
 - `core/run/p07/p07_sun_run.gd`：
   - 新 `label_of(board, inst)`：背包里同名的不止一件时，名字后面带上它此刻的格（左上那一格，行、列从 1 数）。只有一件时照旧只写名字。
@@ -23,11 +23,15 @@
 - `ui/game/prebattle_screen.gd`：
   - 「借明：%s」改用 `plan_label`。
   - `_refresh` 跟着棋盘变化（`board.changed`）重写这枚键：挪了位置写新格，拿出背包回到「借明」，放回原件又写回来。
+- 选中高亮（`e969b04bd`）：
+  - `P07SunRunPick` 新增信号 `looked(uid)`，每次换看的那件都会发出。
+  - 战前屏 `_mark_sun` 借背包的选中描边（`InventoryView.set_selection`，沿占格外缘描金边），选择块开着时描出正在看的那件；收起时 `clear_selection`。不改遮罩，也不动背包层次。
+  - 测试用接口 `sun_marked()`。
 - 一线 `tests/ui/test_p07_sun_run_flow.gd` 一处断言随之改为 `plan_label`。原断言写死名字，种子 38 有两把同名，所以会带格。
 
 ## 测试
 
-新增 `tests/ui/test_qa_sun_run_name.gd`，共 22 项：
+新增 `tests/ui/test_qa_sun_run_name.gd`，共 31 项：
 
 - `run_labels`：
   - 开局背包放第二把同名武器，中英文两把各自带格、互不相同。
@@ -41,17 +45,25 @@
   - 选第二把交出的是它的编号，已定那一句写它的格。
   - 没有 `label` 的旧数据照旧显示名字。
 
-变异：`label_of` 永远只写名字（等于修复前），22 项里 10 项失败，见 [mutation_no_label.txt](evidence/2026-12-16-qa-sun-run-name/mutation_no_label.txt)。
+- `frame_board_mark`（正式出征，种子 38，测试里直接把本趟设为已接受借明，接受路线见一线 `frame_route`）：
+  - 走到战前屏打开选择块，正在看的那件在背包上描出来，换一件描边跟着换，收起就收掉。
+  - 同名的键带格，只有一件的只写名字。
+  - 只看不确认，不会留下已定。
+
+变异：
+
+- `label_of` 永远只写名字（等于修复前）：22 项里 10 项失败，见 [mutation_no_label.txt](evidence/2026-12-16-qa-sun-run-name/mutation_no_label.txt)。
+- 战前屏不接 `looked`、收起不清描边：31 项里 2 项失败，见 [mutation_no_mark.txt](evidence/2026-12-16-qa-sun-run-name/mutation_no_mark.txt)。
 
 相关套件：
 
-- `sun` 5 个套件 257 项、`prebattle` 109 项通过。`sun` 含一线正式路线和本测试。
+- `sun` 5 个套件 266 项、`prebattle` 109 项通过。`sun` 含一线正式路线和本测试。
 - `check_scripts` EXIT 0。
 - warnings 本次 0 条，另有 3 条是 bake.gd 旧有的（#1364）。
 
 截图：一线工具种子 38 跑中英大字号，见证据目录。
 
-- 英文第 7 帧三枚键为 Issue Shortsword (row 1, col 1) / Knife / Issue Shortsword (row 3, col 2)。前者对应背包左边竖放的那把，后者对应第 3 行横放的那把。
+- 英文第 7 帧三枚键为 Issue Shortsword (row 1, col 1) / Knife / Issue Shortsword (row 3, col 2)。前者对应背包左边竖放的那把，后者对应第 3 行横放的那把。正在看的竖放那把描了金边。
 - 中文第 5 帧已定后，那一句和战前屏的键都写「制式短剑（1 行 1 列）」。
 
 ## 留给检验线
@@ -61,5 +73,5 @@
 ## 请 Codex 定
 
 1. 位置写法「（1 行 1 列）」/ "(row 1, col 1)" 是草稿。行、列按整块背包的格从左上数，背包本身没有标号，玩家要自己数格。
-2. 若更想要「选中时高亮原格」，需要把背包提到遮罩之上，或在选择块里画一张小背包。这两种都改布局，这次没做。
+2. 高亮借的是背包原有的框选描边，金色、细线。选择块挡住的格子（背包右半）上的描边会被盖住。若要更醒目，或要把背包提到选择块旁，请定。
 3. 战记里「让出 / 取回」等行如果带武器名，同名时同样分不清，不在这次范围内。
