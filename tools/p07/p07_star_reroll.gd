@@ -209,6 +209,16 @@ func _lists(text: String) -> bool:
 	return _w.list_text().contains(text)
 
 
+## QA-Star-Reroll: the left column has exactly one line holding [param head] and it reads [param whole], nothing more,
+## nothing less (a right line with extra words before or after it is a different line)
+func _line_is(head: String, whole: String) -> bool:
+	var hits: Array = []
+	for line in _w.list_text().split("\n"):
+		if line.contains(head):
+			hits.append(line)
+	return hits.size() == 1 and String(hits[0]) == whole
+
+
 func _type(id: int) -> String:
 	return String(NodeEvents.effective_type(_w.practice.graph().get_node(id)))
 
@@ -278,8 +288,10 @@ func _do(step: String) -> void:
 			_show()
 			# QA-Star-Reroll: the window says the whole line skill_off + the reason; no_target has no placeholder, so it is
 			# never formatted on its own (that raised a format error and still passed on the bare substring)
+			# the hint line is compared whole: a correct start with extra words after it (or before it) is a mismatch
 			_expect("battle-only: nothing to change, the weights from slice_ruins.json", _lists("slice_ruins.json")
-				and _w.practice.skill_why() == R.W_NO_TARGET and _lists(W.tx("skill_off") % W.why_text(R.W_NO_TARGET))
+				and _w.practice.skill_why() == R.W_NO_TARGET
+				and _line_is(W.tx("skill_off").get_slice("%s", 0), W.tx("skill_off") % W.why_text(R.W_NO_TARGET))
 				and _w.target_keys.is_empty())
 			_expect("1 says nothing else it may become", _says(W.tx("look_why") % [1, tn.call("battle"), W.why_text(R.N_NO_CANDIDATE)]))
 			_expect("2 uses", _w.practice.left() == 2)
