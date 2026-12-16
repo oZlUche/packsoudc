@@ -1,5 +1,5 @@
 ## QA-Earth-Convert · 1N 神坛改信预览返修（docs/collaboration/qa/未解决区/QA-Earth-Convert.md「追加 1N 神坛」，裁定 acceptance.md#altar-review）：
-## 件数与文案：保留物品按棋盘、暂存区、保险区合计，写「保留物品 N 件 / Items kept · N」；英文补选 “Redraws in order” 加两类各自数量，
+## 件数与文案：保留物品按棋盘、暂存区、保险区合计，写「保留物品 N 件 / Items kept · N」；英文补选只有一类写 “Redraws:”、两类都有写 “Redraws in order:”，各带次数，
 ##   没有的那类不写；同名同状态的停掉 / 消失 / 正摆着的牌合一行。
 ## 限一次提示：固定在确认键上方，不在滚动的清单里。
 ## 旧确认（构造）：打开后走到的点、开着的神坛、存档位、本局对象（读档）、下拉目标变了 —— 确认都不改、不写档、不扣次；
@@ -86,7 +86,7 @@ static func frame_items_and_redraw(t: TestCase, root: Window) -> void:
 	var was := UiText.lang
 	UiText.lang = "en"
 	t.eq(P07AltarPreview.redraw_text(1, 2), "Redraws in order: Transformations ×1, base cards ×2", "英文：按先后列两类各自数量")
-	t.eq(P07AltarPreview.redraw_text(0, 1), "Redraws in order: base cards ×1", "英文：没有的那类不写")
+	t.eq(P07AltarPreview.redraw_text(0, 1), "Redraws: base cards ×1", "英文：没有的那类不写；只有一类只报类别与次数，不写先后")
 	t.check(not P07AltarPreview.redraw_text(1, 1).contains("picks"), "英文：不写 picks")
 	t.eq(P07AltarPreview.tx("items") % 3, "Items kept · 3", "英文：Items kept · N")
 	UiText.lang = "zh"

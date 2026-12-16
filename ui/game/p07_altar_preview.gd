@@ -37,10 +37,10 @@ const TEXT := {
 	"stop": {"zh": "停掉：%s的【%s】", "en": "Stop: %s's %s"},
 	"void": {"zh": "作废：正摆着的 %s", "en": "Drop: the cards on display (%s)"},
 	"clear": {"zh": "清空：跟着%s攒下的进度", "en": "Clear: progress built up with %s"},
-	"redraw": {"zh": "补选：%s", "en": "Redraws in order: %s"},
+	"redraw": {"zh": "补选：%s", "en": "Redraws: %s"},     # 只有一类：只报类别与次数（QA-Earth-Convert 答复 2）
+	"redraw_two": {"zh": "补选：%s，先质变后基础", "en": "Redraws in order: %s"},     # 两类都有才写先后
 	"redraw_qual": {"zh": "质变 %d 次", "en": "Transformations ×%d"},
 	"redraw_base": {"zh": "基础牌 %d 次", "en": "base cards ×%d"},
-	"redraw_order": {"zh": "，先质变后基础", "en": ""},
 	"owed": {"zh": "补选完照常还欠：普通选牌 %d 次", "en": "Regular picks still owed after that, as before: %d"},
 	"once": {"zh": "本趟只能改一次，改了不能改回", "en": "Once per run; no changing back"},
 	"no_peek": {"zh": "确认前不显示补选会抽到什么", "en": "What the redraws hold is not shown before you confirm"},
@@ -328,7 +328,7 @@ static func redraw_text(qual: int, base: int) -> String:
 		parts.append(tx("redraw_base") % base)
 	if parts.is_empty():
 		return ""
-	return tx("redraw") % (tx("sep").join(parts) + (tx("redraw_order") if parts.size() > 1 else ""))
+	return tx("redraw_two" if parts.size() > 1 else "redraw") % tx("sep").join(parts)
 
 
 func god_name(g: StringName) -> String:
