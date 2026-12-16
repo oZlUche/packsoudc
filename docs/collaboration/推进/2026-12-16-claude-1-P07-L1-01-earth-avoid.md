@@ -4,7 +4,7 @@
 - 分支：`collab/p07-l1-01-earth-avoid-r1`，父版为 1F `5a9e80cba`。PR [#1525](https://github.com/oZlUche/packsoudc/pull/1525) → `collab/p07-1f-earth-memory-r1`，候选，勿合并。
 - 认领：`4042b5554`（会话标识 `f5f422b4`），首提交只加认领文件。
 - 引入：`1de4f9516`，取自 1Q #1512 `713b71b94`：`core/run/faith/p07_earth_pool_plan.gd`（校验与逐批判定）、只读依赖 1H `p07_earth_pool_preview.gd` 及其测试和 UID。没带演练窗口、演练工具、1Q 认领文件，也没带演练里临时改 `removed` 的做法。
-- 代码：`b3ad45fab`（接线 + 核心测试）、`866bd27bf`（万神院排布、流程测试、截图工具、24 张图）。另有文档提交（简报、变更记录、改名 `shun` 与测试警告修正）。**可测 SHA = 本分支最新提交**。
+- 代码：`b3ad45fab`（接线 + 核心测试）、`866bd27bf`（万神院排布、流程测试、截图工具、24 张图）。另有文档提交（简报、变更记录、改名 `shun` 与测试警告修正）。**可测 SHA = `083649ef1`**。
 
 ## 做了什么
 
