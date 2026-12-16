@@ -144,6 +144,7 @@ func _expect(what: String, ok: bool) -> void:
 func _press(keys: Dictionary, k: Variant) -> void:
 	var b: Button = keys.get(k, null)
 	if b != null and not b.disabled:
+		b.grab_focus()     # as a keyboard press would: the shot shows where the focus ring sits (QA-Star-Reroll keyboard focus)
 		b.pressed.emit()
 	else:
 		_expect("key %s on screen" % str(k), false)
