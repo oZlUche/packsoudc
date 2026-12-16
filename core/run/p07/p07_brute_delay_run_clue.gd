@@ -88,8 +88,8 @@ func apply(ctx: RuleContext) -> void:
 				_struck(ctx, st, e.get_int(&"uid"))
 		BattleEvent.BATTLE_END:
 			if st.has(TRACK):
-				var tr: Dictionary = st[TRACK]
-				_write(ctx, st, _alive(me, tr["batch"]) == false, [])
+				var track: Dictionary = st[TRACK]
+				_write(ctx, st, _alive(me, track["batch"]) == false, [])
 
 
 ## 这一下受伤，怒气多出的那一笔（第一笔合格的才记）
@@ -116,20 +116,20 @@ func _gain(ctx: RuleContext, st: Dictionary, e: BattleEvent) -> void:
 
 ## 本方自己出手：这一笔还在 = 期间；散去了 = 散去后的第一下，写战记
 func _struck(ctx: RuleContext, st: Dictionary, uid: int) -> void:
-	var tr: Dictionary = st[TRACK]
-	if _alive(ctx.owner, tr["batch"]):
-		(tr["hits"] as Array).append([uid, ctx.battle.now])
+	var track: Dictionary = st[TRACK]
+	if _alive(ctx.owner, track["batch"]):
+		(track["hits"] as Array).append([uid, ctx.battle.now])
 		return
 	_write(ctx, st, true, [uid, ctx.battle.now])
 
 
 func _write(ctx: RuleContext, st: Dictionary, gone: bool, next: Array) -> void:
-	var tr: Dictionary = st[TRACK]
+	var track: Dictionary = st[TRACK]
 	st.erase(TRACK)
 	st[DONE] = true
-	var dur := int(tr["end"]) - int(tr["t0"])
-	ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": P07BruteDelayRunText.CLUE_KEY, "n": tr["n"], "t0": tr["t0"],
-		"end": tr["end"], "dur": dur, "amount": tr["amount"], "src": tr["src"], "hits": (tr["hits"] as Array).duplicate(true),
+	var dur := int(track["end"]) - int(track["t0"])
+	ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": P07BruteDelayRunText.CLUE_KEY, "n": track["n"], "t0": track["t0"],
+		"end": track["end"], "dur": dur, "amount": track["amount"], "src": track["src"], "hits": (track["hits"] as Array).duplicate(true),
 		"gone": gone, "next": next})
 
 
