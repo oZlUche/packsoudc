@@ -1230,4 +1230,5 @@ bash tools/warnings.sh           # 共 0 条
 
 ## 2026-12-16 · P07-L1-10 蛮神压怒的真实试用（claude-1）
 
-- A1 看见错过的出手机会：可测 `a4416ef5e`，PR [#1590](https://github.com/oZlUche/packsoudc/pull/1590) → `collab/p07-l1-06-pantheon-play-r1`，简报 [2026-12-16-claude-1-P07-L1-10-brute-clue.md](2026-12-16-claude-1-P07-L1-10-brute-clue.md)，v12.10。下一段 A2。
+- A1 看见错过的出手机会：可测 `a4416ef5e`，PR [#1590](https://github.com/oZlUche/packsoudc/pull/1590) → `collab/p07-l1-06-pantheon-play-r1`，简报 [2026-12-16-claude-1-P07-L1-10-brute-clue.md](2026-12-16-claude-1-P07-L1-10-brute-clue.md)，v12.10。
+- A2 用当前强度换晚一击：可测 `b719f56f3`，简报 [2026-12-16-claude-1-P07-L1-10-brute-held.md](2026-12-16-claude-1-P07-L1-10-brute-held.md)。下一单 L1-11。
