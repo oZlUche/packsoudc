@@ -1,0 +1,77 @@
+01 start
+   ok  marked practice only
+   ok  the look half, five look cards, three prechecks, the real 10%
+02 a1_select
+   ok  broadsword 2 selected: its two slots
+03 a1_slots
+   ok  two slots pressed (two samples)
+04 a1_floor
+   ok  floor price on slot 0, space
+05 a1_preview
+   ok  previewed: two slots, the range 2 to 2, costs 1, nothing spent
+06 a1_confirm
+   ok  one precheck spent, two slots seen
+07 a1_again
+   ok  a look again: free, shown so
+08 a1_mail
+   ok  the mail prechecked: 08P1 6 (two numeric in force), 08P3 +4%, 08P4 8%
+09 a1_fight
+   ok  a fight: 6 opening shield taken, +4%
+10 a1_swap
+   ok  broadsword 1 off, the same-named 8 on: neither prechecked, 6 and +4% stay
+11 a1_process
+   ok  the mail processed (sample): 08P3 +2%, 08P1 still 6
+12 a1_layout
+   ok  layout: broadsword 2 moved in
+13 a1_next
+   ok  chapter 2: three prechecks, 10% again
+14 a1_save
+   ok  saved
+15 a1_check_ch2
+   ok  a precheck in chapter 2
+16 a1_load
+   ok  read back as saved
+17 a1_undo
+   ok  undo: back in chapter 1
+18 a2_half
+   ok  the appraisal half: not used
+19 a2_fresh
+   ok  the appraise cards held, three broadswords can take it
+20 a2_pick
+   ok  broadsword 1's flat slot: three options, 61.5% / 19.2% / 19.2%
+21 a2_s1
+   ok  08S1 space: edge 27.8%
+22 a2_s2
+   ok  08S2: two side by side
+23 a2_cancel
+   ok  cancelled before the reveal: nothing spent
+24 a2_reveal
+   ok  revealed: two results, the trip's one spent
+25 a2_pending
+   ok  the next chapter waits for the results
+26 a2_save
+   ok  saved with the results waiting
+27 a2_refuse
+   ok  refused: another piece may be looked at
+28 a2_other_pick
+   ok  broadsword 8's pct slot
+29 a2_other
+   ok  one result on broadsword 8, the first two given up
+30 a2_take
+   ok  taken on broadsword 8: same uid, one more processing, a line of history; 1 and 2 untouched
+31 a2_used
+   ok  the next chapter gives nothing back
+32 a2_load
+   ok  read back: the same two results waiting
+33 a2_route
+   ok  sample route: side by side, the second taken
+34 eight
+   ok  the eight ids: tested 8, diff empty
+35 restart
+   ok  start over: the look half, nothing done
+36 close_window
+   ok  closed
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 36 steps · 0 mismatches
