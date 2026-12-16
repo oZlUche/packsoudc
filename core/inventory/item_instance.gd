@@ -34,9 +34,29 @@ var state: Dictionary = {}
 
 
 static func create(p_def: ItemDef, p_rotation: int = 0) -> ItemInstance:
-	var inst := ItemInstance.new()
-	inst.uid = _next_uid
+	var inst := _make(p_def, p_rotation, _next_uid)
 	_next_uid += 1
+	return inst
+
+
+## QA-Enemy-Preview-UID：只读预览用的编号从这里往上数，和正式编号（从 1 自增）分开
+const PREVIEW_UID_BASE := 1 << 30     # 棋盘占用表是 32 位（GridInventory._occ），留在正数范围内；正式编号到不了这么大
+
+
+## QA-Enemy-Preview-UID（#1640 裁定 B）：只读预览（看敌情、旧摘要）用的实例 —— 编号 = [constant PREVIEW_UID_BASE] + [param n]，
+## 不动全局计数，也不倒拨。[param n] 由调用方在一块预览棋盘内从 1 依次给，保证同盘唯一、顺序稳定。
+## 预览实例只拿来编译读数，不进战斗、掉落、存档或交易
+static func create_preview(p_def: ItemDef, p_rotation: int, n: int) -> ItemInstance:
+	return _make(p_def, p_rotation, PREVIEW_UID_BASE + maxi(n, 1))
+
+
+static func is_preview_uid(value: int) -> bool:
+	return value >= PREVIEW_UID_BASE
+
+
+static func _make(p_def: ItemDef, p_rotation: int, p_uid: int) -> ItemInstance:
+	var inst := ItemInstance.new()
+	inst.uid = p_uid
 	inst.def = p_def
 	inst.rotation = posmod(p_rotation, 4)
 	if p_def != null and p_def.wear != null:
