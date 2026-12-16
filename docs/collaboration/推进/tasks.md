@@ -3,9 +3,10 @@
 [协作区](../README.md) · [Claude 开发记录](development.md) · [验收与反馈](acceptance.md)
 按[最新分工](../README.md#主线与排查分工)，Claude 主开发负责机制与基础自测，独立修复线程负责修复与补测，[排查 Codex](../qa/README.md)负责复现、返修跟进、复测和阶段完整回归。主 Codex 推进机制、裁决规则、独立验收核心玩法并核验报告后决定放行。
 
-## 2026-12-16 · P07 第三批补入闪避
+## 2026-12-16 · 当前接续与第三批修订
 
-按 [#1614](https://github.com/oZlUche/packsoudc/pull/1614) 更新[闪避设计与判例](发布/P07-财富行动与借包.md#dodge)。沿用原单与分支，当前任务继续。L2-14 / L1-16 分别交普通选牌规则与存读，L2-17 / L1-18 分别交演练与实战。佯退改为前两次合格攻击必闪，取消限时与固定加伤。只开放候选开发，十张质变牌总数不变。
+- 一线接枝药物转向已核，按 [#1618](https://github.com/oZlUche/packsoudc/pull/1618) 继续技巧让手。二线按[七问裁定](acceptance.md#brutus-a1)做布鲁图斯 A2，再接园丁。[P05-7 候选更新](acceptance.md#p05-null-decision)由原修复线负责，不抽调两线。
+- 第三批按 [#1616](https://github.com/oZlUche/packsoudc/pull/1616)、[#1619](https://github.com/oZlUche/packsoudc/pull/1619) 和 [#1621](https://github.com/oZlUche/packsoudc/pull/1621) 更新[闪避和七张普通牌](发布/P07-财富行动与借包.md#dodge)、[侦察与第二手偷窃](发布/P07-财富行动与借包.md#insight)。原编号、分支、接单次序和关闭状态不变。二线交只读界面、选牌、结算与隔离演练，一线接真实流程。保留早期版本实测，不在旧卡返工。后续角色新增和复审参考[三流派模板](../../plans/2026-12-16-character-design-template.md)。
 
 ## 2026-12-16 · P07 第三批按新版行动规则接单
 

@@ -4,7 +4,7 @@
 
 **[第三批 · 财富、战前行动与借包](P07-财富行动与借包.md)** 已发布。原队列保留，[一线](#claude-1)在 L1-13 后接 L1-14～19，[二线](#claude-2)在 L2-12 后接 L2-13～18。各六张，无需等报告。基线以卡内 SHA 为准，设计读取 main。
 
-[前两批续单](P07-两线续单.md)的旧八牌交件保留。按 #1611、#1612 及 [#1614 闪避分工](P07-财富行动与借包.md#dodge) 修订 L1-16～18、L2-13～17。连续偷取按手结算，留一手走普通升级。新增两张无信牌只在本批十牌候选接入，细则见[版本和边界](P07-财富行动与借包.md#scope)。
+[前两批续单](P07-两线续单.md)的旧八牌交件保留。按 #1611～1612、[#1616 闪避](P07-财富行动与借包.md#dodge)、[#1619 侦察](P07-财富行动与借包.md#insight) 修订 L1-14 的展示接口及 L1-16～18、L2-13～17。连续偷取按手结算，留一手走普通升级。新增两张无信牌只在本批十牌候选接入，细则见[版本和边界](P07-财富行动与借包.md#scope)。
 
 **指定领取。3、4、4A、4B 按第二轮 r2 新开，其他沿用原轮次。3A、3B 并入 3，5、5A 取消。** 表格列开工条件。实际持有人按对应远端分支的首份认领记录及 PR 核对。分支已有人接单时不再创建或顶替。P06-0 只读原型已交接，不再派单。
 
@@ -55,8 +55,8 @@
 | 一线 | [P07-L1-08 安德烈乌斯绕路与抢先实战](P07-L1-08.md) | [#1573 已接](https://github.com/oZlUche/packsoudc/pull/1573)，[暗记主路径已核](../acceptance.md#rush-yield)，接抢先 | `collab/p07-l1-08-andreus-rush-run-r1` |
 | 一线 | [P07-L1-09 安德烈乌斯先手与佯退实战](P07-L1-09.md) | 先独立验首击顺序，再接藏身、抢先 | `collab/p07-l1-09-andreus-feint-run-r1` |
 | 一线 | [P07-L1-10 蛮神压怒的真实试用](P07-L1-10.md) | 先接真实得层线索，兑现取 L2-04 | `collab/p07-l1-10-brute-delay-run-r1` |
-| 一线 | [P07-L1-11 自然嫁接的真实试用](P07-L1-11.md) | [A1 药物线索已核](../acceptance.md#graft-marcus)，接 A2 | `collab/p07-l1-11-nature-graft-run-r1` |
-| 一线 | [P07-L1-12 技巧让手的真实试用](P07-L1-12.md) | 先交真实连击和两件自主出手线索 | `collab/p07-l1-12-skill-yield-run-r1` |
+| 一线 | [P07-L1-11 自然嫁接的真实试用](P07-L1-11.md) | [A2 药物转向已核](../acceptance.md#graft-brutus)，其余待检验 | `collab/p07-l1-11-nature-graft-run-r1` |
+| 一线 | [P07-L1-12 技巧让手的真实试用](P07-L1-12.md) | [#1618 已接](https://github.com/oZlUche/packsoudc/pull/1618)，先交真实连击和两件自主出手线索 | `collab/p07-l1-12-skill-yield-run-r1` |
 | 一线 | [P07-L1-13 万神院分组演练与原位返回](P07-L1-13.md) | 先在已有五项上做分组与原位返回 | `collab/p07-l1-13-pantheon-groups-r1` |
 | 一线 | [P07-L1-14 敌人财富与装备预览](P07-L1-14.md) | 独立读取公开敌情与收益 | `collab/p07-l1-14-enemy-wealth-r1` |
 | 一线 | [P07-L1-15 战后金币实收与余额](P07-L1-15.md) | 先读真实钱包交易，预估可后接 | `collab/p07-l1-15-battle-receipt-r1` |
@@ -66,8 +66,8 @@
 | 一线 | [P07-L1-19 三名基础角色每趟借包](P07-L1-19.md) | 独立核出征准备和回收 | `collab/p07-l1-19-expedition-bags-r1` |
 | 二线 | [P07-L2-07 占星师改星演练](P07-L2-07.md) | [#1576 已接](https://github.com/oZlUche/packsoudc/pull/1576)，先交目标与替代概率 | `collab/p07-l2-07-star-reroll-r1` |
 | 二线 | [P07-L2-08 拾荒者折返演练](P07-L2-08.md) | 独立回访与地面物副本 | `collab/p07-l2-08-scavenger-return-r1` |
-| 二线 | [P07-L2-09 马库斯军功牌布阵演练](P07-L2-09.md) | [调序演练已核](../acceptance.md#graft-marcus)，补记录后接 L2-10 | `collab/p07-l2-09-marcus-formation-r1` |
-| 二线 | [P07-L2-10 布鲁图斯轻装与压舱演练](P07-L2-10.md) | 先交负重与赶路取舍 | `collab/p07-l2-10-brutus-load-r1` |
+| 二线 | [P07-L2-09 马库斯军功牌布阵演练](P07-L2-09.md) | [调序已核，八问已答](../acceptance.md#graft-brutus) | `collab/p07-l2-09-marcus-formation-r1` |
+| 二线 | [P07-L2-10 布鲁图斯轻装与压舱演练](P07-L2-10.md) | [#1617](https://github.com/oZlUche/packsoudc/pull/1617) [A1 已核](../acceptance.md#brutus-a1)，接 A2 | `collab/p07-l2-10-brutus-load-r1` |
 | 二线 | [P07-L2-11 园丁采集与留籽演练](P07-L2-11.md) | 先交作物来源和吃留对照 | `collab/p07-l2-11-gardener-seed-r1` |
 | 二线 | [P07-L2-12 鉴宝师预查与鉴定演练](P07-L2-12.md) | 先交预查与唯一身份 | `collab/p07-l2-12-appraiser-check-r1` |
 | 二线 | [P07-L2-13 三种战前行动选择演练](P07-L2-13.md) | 独立交可用性与互斥表 | `collab/p07-l2-13-action-choice-r1` |
