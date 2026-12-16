@@ -14,6 +14,10 @@ const DETAIL := {"01P2": {"zh": "向下取整。同价取先放的一件。实�
 	"01S2": {"zh": "向下取整。成交且省金才扣 1 次偷袭。实物不找零。", "en": "Round down. Spend 1 Ambush only if the deal saves gold. No change for items."}}
 const RIBBON := {"zh": "专属", "en": "Exclusive"}
 const STALE := {"zh": "天平有变，请重新确认。", "en": "Offer changed. Confirm again."}
+## acceptance#sun-live 定稿：补足后的最终扣款、旧档提示、提示期间与选后的无信者键
+const PAY := {"zh": "成交扣 %d 金", "en": "You will pay %d gold"}
+const HINT := {"zh": "再选一次无信者即可启用专属牌", "en": "Choose Faithless again to enable exclusive cards."}
+const KEY := {"zh": ["选择", "已选"], "en": ["Select", "Selected"]}
 
 
 static func run_card_text(t: TestCase) -> void:
@@ -173,9 +177,17 @@ static func frame_old_save_hint(t: TestCase, root: Window) -> void:
 	var key := panel.find_child("Choose_none", true, false) as Button
 	t.check(hint != null and hint.text == P07FaithlessRun.tx("hint_old") and hint.get_parent() == key.get_parent(), "开着、旧档没有记录：无信者那一格下写提示")
 	t.check(key != null and not key.disabled, "无信者的键能点（再选一次）")
+	t.eq(key.text if key != null else "", KEY[UiText.lang][0], "提示期间键写「选择」")
 	t.eq(flow.meta.flag(P07FaithlessRun.FLAG), 0, "提示不立旗")
 	key.pressed.emit()
 	key = panel.find_child("Choose_none", true, false) as Button
 	t.eq([flow.meta.flag(P07FaithlessRun.FLAG), panel.find_child("FaithlessHint", true, false) == null, key.disabled if key != null else false], [1, true, true], "点了：记下，提示消失，键回到已选")
+	t.eq(key.text if key != null else "", KEY[UiText.lang][1], "选后键写「已选」")
+	var was := UiText.lang
+	for lang in ["zh", "en"]:
+		UiText.lang = lang
+		t.eq([P07FaithlessRun.tx("d_pay"), P07FaithlessRun.tx("hint_old"), UiText.t("pantheon.choose_none"), UiText.t("pantheon.chosen_none")],
+			[PAY[lang], HINT[lang], KEY[lang][0], KEY[lang][1]], "%s：扣款、旧档提示、选择 / 已选按定稿" % lang)
+	UiText.lang = was
 	t.eq(root.get_children().filter(func(n): return n is AcceptDialog or n is ConfirmationDialog).size(), 0, "不弹窗")
 	Flow._free(g)

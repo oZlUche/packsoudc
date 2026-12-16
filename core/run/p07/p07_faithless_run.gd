@@ -62,7 +62,7 @@ const TEXT := {
 	"d_haggle_save": {"zh": "用 1 次偷袭，少付 %d 金", "en": "Use 1 ambush to save %d gold."},
 	"d_ambush": {"zh": "偷袭 %d 次 → 成交后 %d 次", "en": "Ambush %d → %d after the deal"},
 	"d_due": {"zh": "还需补 %d 金", "en": "%d coins still to add"},
-	"d_pay": {"zh": "成交扣 %d 金", "en": "The deal takes %d coins"},     # sun-preview：成交前显示最终扣款（措辞为草稿）
+	"d_pay": {"zh": "成交扣 %d 金", "en": "You will pay %d gold"},     # acceptance#sun-live：补足后写最终扣款，成交前不写成已扣
 	"d_over": {"zh": "多出 %d，不找零", "en": "%d over, no change"},
 	"k_haggle": {"zh": "讨个价", "en": "Haggle"},
 	"k_haggle_off": {"zh": "取消讨价", "en": "Cancel haggle"},     # QA-Faithless-Choice（验收第 5 条）：「讨个价 / 取消讨价」
