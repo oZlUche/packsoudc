@@ -90,3 +90,12 @@
 ## 12 月 16 日 · #1601 独立回归已交
 
 [逐项报告和证据](../../../reports/testing/2026-12-16-qa-p05-final.md)。a6bc6caf0 定向 4829、相邻 8237、全量 64875，均退出 0；方法无删减，静态警告 0。B9 独立旧报价重交仍失败，按上方裁定补修；不以常驻套件通过放行。另见 [英文大号预览](QA-Transfer-Preview.md)。未测真人及实机。
+
+<a id="b12-50e48"></a>
+## 12 月 16 日 · #1601 交回 B12
+
+[fix-01 的交接](https://github.com/oZlUche/packsoudc/pull/1601#issuecomment-7784494251)指定 [`50e48a7f6`](https://github.com/oZlUche/packsoudc/commit/50e48a7f66b20db9a9dcd3e85d6ab9188cb25620)。[全量自测记录](https://github.com/oZlUche/packsoudc/blob/360af4397061248e45660883a678f94f9da805f8/docs/collaboration/推进/evidence/2026-12-16-p05-7-final/full_50e48a7f6.txt)为 470 套、64980 项、退出 0。修复线在 `5df5a7d79` 导入后运行，称生成的 UID 与候选相同。主线已核对两次提交仅差新增测试的 UID 文件，尚缺检验线对该 SHA 的独立结论。沿本单交一份[阶段报告](../../推进/P05-7.md)，已有同版运行直接接续。
+
+- 对照[旧报告](../../../reports/testing/2026-12-16-qa-p05-final.md)和[原判据](#b9-decision)，独立验证旧确认、重新报价、重读和写失败。新常驻用例不能替代原魔法杖样例。区分成功后重读与写盘中途实际中断。
+- [转移预览](QA-Transfer-Preview.md#preview-choice)同版核六档，尤其是上滚后重新排版、改选和最终确认。按原单回填，不另开候选。
+- 核对改动相关的制作和跨局路线。未改项标明复用依据。附该版本 Godot 4.7.1 定向、相邻、全量与静态检查退出码，列出覆盖差异和阻塞范围。暂缓 P05-7 放行。
