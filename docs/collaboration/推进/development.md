@@ -1227,3 +1227,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-1F 战败后仍记得发现，由玩家选择下次是否加入（claude-1）
 
 - 候选交出：`collab/p07-1f-earth-memory-r1`（父版 1E `77cf03179`），认领 `7ff4084da`，代码 `510ef4f48`，PR [#1502](https://github.com/oZlUche/packsoudc/pull/1502) → `collab/p07-1e-earth-trial-r1`，简报 [2026-12-15-claude-1-P07-1F-earth-memory.md](2026-12-15-claude-1-P07-1F-earth-memory.md)，v11.95。请 Codex 定 3 点（文案、选用是否开局直接加入、开关位置）。下一单 1N。
+
+## 2026-12-16 · QA-Sun-Run 借明选择窗只读补测（修复线）
+
+- 补测交出：`fix/QA-Sun-Run` → `collab/p07-l1-05-sun-run-r1`（基线 `080dbeb15`），测试 `a8ac8f7f1`（29 条，变异 5 条失败；另修一线场景测试一条三元警告），简报 [2026-12-16-claude-QA-Sun-Run.md](2026-12-16-claude-QA-Sun-Run.md)。未发现游戏缺陷；退出日志对照留检验线。
