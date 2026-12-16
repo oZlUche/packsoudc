@@ -105,12 +105,18 @@ static func grants(run: RunState, a: int, b: int) -> Array:
 	return R._grants(run, a, b)
 
 
-static func _line(src: String, rows: Array, why := "") -> String:
+static func _line(src: String, rows: Array, why := "", tops: Array = []) -> String:
 	var parts: Array[String] = []
 	for r in rows:
 		parts.append("%s %s→%s" % r)
 	var s := "大地守护·%s：%s" % [src, "，".join(parts)]
-	return s + ("（%s）" % why if why != "" else "")
+	s += ("（%s）" % why if why != "" else "")
+	return s + ("；有效格挡 %d→%d（只算大地守护）" % tops if not tops.is_empty() else "")     # P07-L1-02：最高层变了才写
+
+
+## P07-L1-02：本局现在的有效格挡（编译交战斗侧取最高层）
+static func _top(run: RunState) -> int:
+	return int(P07EarthBlock.side_of(run.compile_player(true), run.board)["top"])
 
 
 static func frame_drag(t: TestCase, root: Window) -> void:
@@ -139,12 +145,13 @@ static func frame_drag(t: TestCase, root: Window) -> void:
 	t.check(flow.save(), "存一次")
 	var disk := FileAccess.get_file_as_string(flow.save_path)
 	var before := snapshot(run)
+	var top0 := _top(run)     # P07-L1-02：护板、钢圆盾各 +1 时的最高层（钢圆盾那层）；下面的数按 ±1、±2 手算
 	# 拿起护板
 	grab(panel, a)
 	t.check(drag.is_dragging() and panel.earth_drag != null, "拿起护板：按拿起时的现场建一份")
 	t.eq(hover(panel, Vector2i(1, 1)), "", "悬在原位：不写")
 	var to_dome := hover(panel, Vector2i(1, 2))
-	t.eq(to_dome, _line(na, [["自身", "+1", "0"], [nb, "+1", "0"]]), "横放 (1,2) 碰穹顶：自身 +1→0，钢圆盾 +1→0")
+	t.eq(to_dome, _line(na, [["自身", "+1", "0"], [nb, "+1", "0"]], "", [top0, top0 - 1]), "横放 (1,2) 碰穹顶：自身 +1→0，钢圆盾 +1→0")
 	t.check(panel.board_view._preview_valid, "这一格是绿的合法空位")
 	t.eq(hover(panel, Vector2i(3, 1)), "", "压在钢圆盾上：不写数（交换不预测）")
 	t.eq(hover(panel, Vector2i(6, 5)), "", "出背包：不写数")
@@ -152,7 +159,7 @@ static func frame_drag(t: TestCase, root: Window) -> void:
 	# 转成竖的放 (1,1)：仍是支柱、旁边 (2,1) 空了，没有相邻的出战盾
 	drag.rotate_dragged()
 	var upright := hover(panel, Vector2i(1, 1))
-	t.eq(upright, _line(na, [[nb, "+1", "0"]], "没有相邻的出战盾"), "竖放 (1,1)：钢圆盾 +1→0，说原因")
+	t.eq(upright, _line(na, [[nb, "+1", "0"]], "没有相邻的出战盾", [top0, top0 - 1]), "竖放 (1,1)：钢圆盾 +1→0，说原因")
 	var n: int = panel.earth_drag.computed
 	hover(panel, Vector2i(1, 1))
 	t.eq(panel.earth_drag.computed, n, "同一格同一方向：不重算")
@@ -166,7 +173,7 @@ static func frame_drag(t: TestCase, root: Window) -> void:
 	grab(panel, b)
 	t.check(spot.x >= 0, "钢圆盾有一处不贴护板的空位")
 	if spot.x >= 0:
-		t.eq(hover(panel, spot), _line(na, [[nb, "+1", "0"]]), "拖走钢圆盾：来源写护板，钢圆盾 +1→0")
+		t.eq(hover(panel, spot), _line(na, [[nb, "+1", "0"]], "", [top0, top0 - 1]), "拖走钢圆盾：来源写护板，钢圆盾 +1→0")
 	drag.cancel()
 	# 再拿护板，放到穹顶：实战与松手前那一行一致
 	grab(panel, a)
@@ -174,6 +181,7 @@ static func frame_drag(t: TestCase, root: Window) -> void:
 	t.check(drag.drop_at(at_cell(panel, Vector2i(1, 2))), "松手放到 (1,2)")
 	t.eq([drag.drop_hint, panel.earth_drag], ["", null], "放下：清掉")
 	t.eq(grants(run, a, b), [0, 0], "实际编译：护板 0、钢圆盾 0（同松手前那一行）")
+	t.eq(_top(run), top0 - 1, "L1-02 实际编译交战斗侧取层：有效格挡同松手前那一行")
 	close_bag(g)
 	var p1 := R._battle(g, flow, run)
 	t.eq((p1.get("earth", []) as Array).size(), 0, "实战：护板碰穹顶，没有传递")
@@ -194,14 +202,15 @@ static func frame_drag(t: TestCase, root: Window) -> void:
 	drag = panel.drag_layer()
 	grab(panel, a)
 	t.check(panel.earth_drag != null and panel.earth_drag.shared(), "接受后再拿：按分担算")
-	t.eq(hover(panel, Vector2i(1, 2)), _line(na, [[nb, "+2", "0"]]), "到穹顶：只有钢圆盾 +2→0（自身 0→0 不列，不写合计）")
+	t.eq(hover(panel, Vector2i(1, 2)), _line(na, [[nb, "+2", "0"]], "", [top0 + 1, top0 - 1]), "到穹顶：只有钢圆盾 +2→0（自身 0→0 不列，不写合计）")
 	t.check(drag.drop_at(at_cell(panel, Vector2i(1, 2))), "放到 (1,2)")
 	t.eq(grants(run, a, b), [0, 0], "实际：护板 0、钢圆盾 0")
 	grab(panel, a)
 	var back := hover(panel, Vector2i(1, 1))
-	t.eq(back, _line(na, [[nb, "0", "+2"]]), "放回支柱：钢圆盾 0→+2")
+	t.eq(back, _line(na, [[nb, "0", "+2"]], "", [top0 - 1, top0 + 1]), "放回支柱：钢圆盾 0→+2")
 	t.check(drag.drop_at(at_cell(panel, Vector2i(1, 1))), "放回 (1,1)")
 	t.eq(grants(run, a, b), [0, 2], "实际：护板 0、钢圆盾 2（同那一行）")
+	t.eq(_top(run), top0 + 1, "L1-02 实际：有效格挡同那一行")
 	close_bag(g)
 	var p3 := R._battle(g, flow, run)
 	var ev3: Array = p3.get("earth", [])

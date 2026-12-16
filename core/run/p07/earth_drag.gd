@@ -39,6 +39,8 @@ var _home_rot := 0
 var _rules := ""
 var _base: Dictionary = {}
 var _cache: Dictionary = {}
+## P07-L1-02：拿起那一刻的编译（有效格挡的「原位置」；规则变了就不再给有效格挡）
+var _spec: CombatantSpec = null
 ## 一共算过几次拟放位置（测试核对「只在格位 / 方向 / 规则变了时重算」）
 var computed := 0
 
@@ -74,6 +76,7 @@ static func begin(r: RunState, item_uid: int) -> P07EarthDrag:
 	d._home_rot = inst.rotation
 	d._rules = rules_key(r)
 	d._base = d._contrib(d._original)
+	d._spec = spec
 	return d
 
 
@@ -95,6 +98,7 @@ func at(origin: Vector2i, rot: int) -> Dictionary:
 	if key != _rules:
 		_rules = key
 		_cache.clear()
+		_spec = null     # P07-L1-02：拿起时的编译按旧规则，不再拿来比有效格挡
 		_base = _contrib(_original)
 	var ck := Vector3i(origin.x, origin.y, rot)
 	if _cache.has(ck):
@@ -122,7 +126,23 @@ func _compute(origin: Vector2i, rot: int) -> Dictionary:
 	var why := _lonely_why(layout)
 	if rows.is_empty() and why == "":
 		return _out(REASON_NONE, [], "")
-	return _out(REASON_CHANGED if not rows.is_empty() else REASON_NONE, rows, _text(rows, why, layout))
+	var out := _out(REASON_CHANGED if not rows.is_empty() else REASON_NONE, rows, _text(rows, why, layout))
+	if not rows.is_empty() and _spec != null:     # P07-L1-02：同一份编译，只把大地守护的分配换成拟放位置的，交战斗侧取最高层
+		var blk := {"now": P07EarthBlock.side_of(_spec, _original), "after": P07EarthBlock.shifted(_spec, layout, _received(_base), _received(now))}
+		out["block"] = blk
+		if int(blk["now"]["top"]) != int(blk["after"]["top"]):     # 最高层变了才多写一句
+			out["text"] = String(out["text"]) + tx("sep_src") + P07EarthBlock.tx("line_drag") % [int(blk["now"]["top"]), int(blk["after"]["top"])]
+	return out
+
+
+## P07-L1-02：每面盾从全部来源拿到的大地守护 {接收者编号: 合计}
+static func _received(contrib: Dictionary) -> Dictionary:
+	var out := {}
+	for from in contrib:
+		var to_map: Dictionary = contrib[from]
+		for to in to_map:
+			out[int(to)] = int(out.get(int(to), 0)) + int(to_map[to])
+	return out
 
 
 ## 这一份布局按本趟规则：{来源编号: {接收者编号: 额外格挡}}
