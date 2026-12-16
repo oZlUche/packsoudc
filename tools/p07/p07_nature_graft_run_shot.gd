@@ -49,6 +49,7 @@ func _process(_d: float) -> bool:
 	_f += 1
 	if _f == 5:
 		_g = Formal.game(root, PREFIX)
+		UiText.lang = lang     # QA-Nature-Graft：建好游戏（读设置）后、出发建图前定语言，像正常英文启动；出发后才切会留下建图时的中文（左下「图例」）
 		_flow = _g.flow
 		_flow.settings.earth_trial = true
 		Formal.open_temple(_flow, &"nature")
@@ -56,7 +57,6 @@ func _process(_d: float) -> bool:
 			if not _flow.meta.coach_seen.has(k):
 				_flow.meta.coach_seen.append(k)
 		_run = Formal.depart(_g, int(Route.ROUTE["seed"]), &"", -1, &"nature")
-		UiText.lang = lang
 		_map = _g.base()
 		_flow.pick_spawn(int(Route.ROUTE["entry"]))
 		# 正式出发在出发页选出生点，地图不会说「挑一个出生点」；这里直接在流程上定了出生点，收掉那条提示

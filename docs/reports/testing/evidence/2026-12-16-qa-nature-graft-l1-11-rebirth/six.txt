@@ -1,0 +1,18 @@
+== zh small exit 0 shots 6 Renewal 0
+  LOGLINE 59 4.5s  治疗：额定 45，实回 45，本笔新生 45 层。接枝会让出 22 层。
+  LOGLINE 74 4.5s  接枝：本笔新生 45 层，自留 23 层，22 层转给对手化作枯萎。
+== zh medium exit 0 shots 6 Renewal 0
+  LOGLINE 59 4.5s  治疗：额定 45，实回 45，本笔新生 45 层。接枝会让出 22 层。
+  LOGLINE 74 4.5s  接枝：本笔新生 45 层，自留 23 层，22 层转给对手化作枯萎。
+== zh large exit 0 shots 6 Renewal 0
+  LOGLINE 59 4.5s  治疗：额定 45，实回 45，本笔新生 45 层。接枝会让出 22 层。
+  LOGLINE 74 4.5s  接枝：本笔新生 45 层，自留 23 层，22 层转给对手化作枯萎。
+== en small exit 0 shots 6 Renewal 0
+  LOGLINE 59 4.5s  Heal: rated 45, restored 45, 45 Rebirth from it. Graft would give 22 away.
+  LOGLINE 74 4.5s  Graft: of 45 Rebirth, you keep 23 and the foe gets 22 as Wither.
+== en medium exit 0 shots 6 Renewal 0
+  LOGLINE 59 4.5s  Heal: rated 45, restored 45, 45 Rebirth from it. Graft would give 22 away.
+  LOGLINE 74 4.5s  Graft: of 45 Rebirth, you keep 23 and the foe gets 22 as Wither.
+== en large exit 0 shots 6 Renewal 0
+  LOGLINE 59 4.5s  Heal: rated 45, restored 45, 45 Rebirth from it. Graft would give 22 away.
+  LOGLINE 74 4.5s  Graft: of 45 Rebirth, you keep 23 and the foe gets 22 as Wither.

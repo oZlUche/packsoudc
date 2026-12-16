@@ -10,12 +10,12 @@ const CLUE_KEY := "p07_nature_clue"
 const GRAFT_KEY := "p07_nature_graft"
 
 const TEXT := {
-	"clue_log": {"zh": "%s：额定 %s，实回 %s，本笔新生 %d 层。接枝会让出 %d 层。", "en": "%s: rated %s, restored %s, %d Renewal stacks from it. Graft would give %d away."},
+	"clue_log": {"zh": "%s：额定 %s，实回 %s，本笔新生 %d 层。接枝会让出 %d 层。", "en": "%s: rated %s, restored %s, %d Rebirth from it. Graft would give %d away."},
 	"src_heal": {"zh": "治疗", "en": "Heal"},
 	"src_regen": {"zh": "回复", "en": "Regeneration"},
-	"graft": {"zh": "接枝：本笔新生 %d 层，自留 %d 层，%d 层转给对手化作枯萎。", "en": "Graft: of these %d Renewal stacks you keep %d. %d go to the foe as Wither."},
-	"not_taken": {"zh": "对手没有接住转去的 %d 层枯萎。", "en": "The foe took none of the %d Wither stacks."},
-	"no_target": {"zh": "接枝没有对象：新生照常留下。", "en": "Graft had no one to take it: the Renewal stays."},
+	"graft": {"zh": "接枝：本笔新生 %d 层，自留 %d 层，%d 层转给对手化作枯萎。", "en": "Graft: of %d Rebirth, you keep %d and the foe gets %d as Wither."},
+	"not_taken": {"zh": "对手没有接住转去的 %d 层枯萎。", "en": "The foe took none of the %d Wither."},
+	"no_target": {"zh": "接枝没有对象：新生照常留下。", "en": "Graft had no one to take it: the Rebirth stays."},
 }
 
 

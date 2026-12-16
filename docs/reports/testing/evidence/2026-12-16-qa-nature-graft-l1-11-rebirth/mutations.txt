@@ -1,0 +1,20 @@
+== old_text_file exit 1
+  失败  3 / 30 项断言未通过，另有 0 项未覆盖
+    ✗ [P07-L1-11 · A1 战记与选牌复述：中英都写来源、额定、实回、层数与让出] 战记一句
+    ✗ [QA-Nature-Graft · L1-11 英文：新生一律 Rebirth（不与回春的 Renewal 混用），层数不写 stacks，1 层也通顺] 接枝英文：没有 Renewal / stacks，凡是写新生的都写 Rebirth
+    ✗ [QA-Nature-Graft · L1-11 英文：新生一律 Rebirth（不与回春的 Renewal 混用），层数不写 stacks，1 层也通顺] 转出、没接住、没有对象、预览（1 层）
+== old_preview exit 1
+  失败  3 / 30 项断言未通过，另有 0 项未覆盖
+    ✗ [P07-L1-11 · A1 战记与选牌复述：中英都写来源、额定、实回、层数与让出] 选牌按那一笔算
+    ✗ [QA-Nature-Graft · L1-11 英文：新生一律 Rebirth（不与回春的 Renewal 混用），层数不写 stacks，1 层也通顺] 接枝英文：没有 Renewal / stacks，凡是写新生的都写 Rebirth
+    ✗ [QA-Nature-Graft · L1-11 英文：新生一律 Rebirth（不与回春的 Renewal 混用），层数不写 stacks，1 层也通顺] 转出、没接住、没有对象、预览（1 层）
+== old_no_target exit 1
+  失败  2 / 30 项断言未通过，另有 0 项未覆盖
+    ✗ [QA-Nature-Graft · L1-11 英文：新生一律 Rebirth（不与回春的 Renewal 混用），层数不写 stacks，1 层也通顺] 接枝英文：没有 Renewal / stacks，凡是写新生的都写 Rebirth
+    ✗ [QA-Nature-Graft · L1-11 英文：新生一律 Rebirth（不与回春的 Renewal 混用），层数不写 stacks，1 层也通顺] 转出、没接住、没有对象、预览（1 层）
+== stacks_last_found exit 1
+  失败  1 / 30 项断言未通过，另有 0 项未覆盖
+    ✗ [QA-Nature-Graft · L1-11 英文：新生一律 Rebirth（不与回春的 Renewal 混用），层数不写 stacks，1 层也通顺] 接枝英文：没有 Renewal / stacks，凡是写新生的都写 Rebirth
+== lead_drops_rebirth exit 1
+  失败  1 / 30 项断言未通过，另有 0 项未覆盖
+    ✗ [QA-Nature-Graft · L1-11 英文：新生一律 Rebirth（不与回春的 Renewal 混用），层数不写 stacks，1 层也通顺] 接枝英文：没有 Renewal / stacks，凡是写新生的都写 Rebirth
