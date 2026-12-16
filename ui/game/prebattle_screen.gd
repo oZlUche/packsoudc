@@ -51,6 +51,10 @@ const ESCAPE_FONT := 15
 var _belt_row: HBoxContainer = null
 var _hunt_btn: Button = null     # P07-L1-03
 var _hunt_page: Control = null
+## P07-L1-17：「偷取」键、按下时那一页的样子、选物那一块
+var _steal_btn: Button = null
+var _steal_view: Dictionary = {}
+var _theft_page: Control = null
 var _sun_btn: Button = null     # P07-L1-05
 var _sun_page: Control = null
 var _inv: Control
@@ -163,6 +167,17 @@ func open(payload: Dictionary) -> void:
 		_slip_btn = _button("", func(): slip_battle(), 14)
 		_slip_btn.tooltip_text = slip.describe()
 		buttons.add_child(_slip_btn)
+	# P07-L1-17：偷取 —— 普通固定战点、安德烈乌斯：从敌人身上拿一件（打赢后不再掉）
+	_steal_view = flow.steal_view()
+	if bool(_steal_view.get("shown", false)):
+		_steal_btn = _button(P07TheftSettlement.tx("steal") % int(_steal_view["pct"]), func(): steal_try(), 14)
+		_steal_btn.name = "StealKey"
+		_steal_btn.tooltip_text = P07TheftSettlement.tx("steal_tip")
+		var steal_why := String(_steal_view["why"])
+		if steal_why != "":
+			_steal_btn.disabled = true
+			_steal_btn.tooltip_text = steal_why
+		buttons.add_child(_steal_btn)
 	# 256：偷袭 —— 战前屏的平石键，按下 = 用掉一次 + 开战
 	var amb := flow.prebattle_skill()
 	if amb != null:
@@ -203,8 +218,8 @@ func open(payload: Dictionary) -> void:
 	elif flow.retreat_reason() == "":
 		_retreat_btn = _make_art_key(RETREAT_ART, UiText.t("pre.retreat"), UiText.t("pre.retreat_tip"), func(): retreat())
 		corner.add_child(_retreat_btn)
-	if P07EncounterActions.on(flow.run) and narrow() and _ambush_btn != null:
-		_fold_actions(corner)     # P07-L1-16 A2：窄屏把偷袭收进「行动」，逃跑留在原处（以后还有偷东西）
+	if P07EncounterActions.on(flow.run) and narrow() and (_ambush_btn != null or _steal_btn != null):
+		_fold_actions(corner)     # P07-L1-16 A2：窄屏把偷袭、偷取（L1-17）收进「行动」，逃跑留在原处
 	foot.add_child(corner)
 	buttons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(buttons)
@@ -222,6 +237,9 @@ func open(payload: Dictionary) -> void:
 	_fit_duel_panel()
 	_maybe_coach.call_deferred()
 	_unfurl_flag.call_deferred()
+	var waiting := P07TheftSettlement.open_offer(flow.run)
+	if not waiting.is_empty():
+		open_steal_pick(waiting)     # P07-L1-17：偷中了还没选（读档回来）：先选
 
 
 ## 231：进场时「开战」战旗从挂杆往下展开（排版定了再展；灰着的旗不摆）
@@ -325,6 +343,7 @@ func _fold_actions(corner: VBoxContainer) -> void:
 	_actions = P07EncounterActionsMenu.new(P07EncounterActions.tx("actions") % [ch.x, ch.y], P07EncounterActions.tx("actions_tip"))
 	if _chances != null:
 		_chances.get_parent().visible = false
+	_actions.hold(_steal_btn)
 	_actions.hold(_ambush_btn)
 	corner.add_child(_actions)
 	corner.move_child(_actions, 0)     # 逃跑键之上
@@ -548,6 +567,43 @@ func sun_pick() -> P07SunRunPick:
 
 
 ## 两排属性签（测试看）
+## P07-L1-17：按「偷取」：交给 [method GameFlow.steal]。偷中 = 弹选物；失手 / 查空 = 这一页重排（流程那边）
+func steal_try() -> Dictionary:
+	if _steal_btn == null or _steal_btn.disabled:
+		return {}
+	_steal_btn.disabled = true     # 一页只按一次（结果出来前不再发）
+	var res := flow.steal(_steal_view)
+	if bool(res.get("ok", false)) and bool(res.get("hit", false)):
+		open_steal_pick(res["offer"])
+	elif not bool(res.get("ok", false)) and not bool(res.get("empty", false)):
+		_steal_btn.disabled = false
+		_steal_btn.tooltip_text = P07TheftSettlement.tx("no")
+	return res
+
+
+## P07-L1-17：偷中之后选拿哪一件（遮罩 + 石板，不能关）。返回那一块
+func open_steal_pick(offer: Array) -> P07TheftSettlementPick:
+	if _theft_page != null:
+		return steal_pick()
+	_theft_page = _shade(0.72, true)
+	_theft_page.name = "TheftPage"
+	_theft_page.z_index = 10
+	var frame := _modal_panel(P07TheftSettlement.tx("pick_title"), 28)
+	_theft_page.get_child(0).add_child(frame)
+	var pick := P07TheftSettlementPick.new(flow.run, offer)
+	frame.content.add_child(pick)
+	pick.taken.connect(func(key: String) -> void: flow.steal_pick(key))
+	return pick
+
+
+func steal_pick() -> P07TheftSettlementPick:
+	return _theft_page.find_child("TheftPick", true, false) as P07TheftSettlementPick if _theft_page != null else null
+
+
+func steal_button() -> Button:
+	return _steal_btn
+
+
 ## P07-L1-03：弹「狩猎 · 分标」选择预览（遮罩 + 石板）。返回那一块（没开试用 / 没有对手 = null）
 func open_hunt_pick() -> P07HuntRunPick:
 	if not P07HuntRun.active(flow.run):

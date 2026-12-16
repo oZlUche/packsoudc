@@ -197,3 +197,113 @@ static func run_back(t: TestCase) -> void:
 	var expect := original.duplicate()
 	expect.erase(stolen)
 	t.eq(won, expect, "读回后打赢：同样只少偷走的那件")
+
+
+## 偷一手、拿第一件、收进背包（回到战前屏）。返回 steal 的结果
+static func _one(f: GameFlow) -> Dictionary:
+	var res := f.steal(f.steal_view())
+	if bool(res.get("hit", false)):
+		f.steal_pick(String((res["offer"] as Array)[0]))
+		f.take_all_loot()
+	return res
+
+
+static func run_second(t: TestCase) -> void:
+	t.begin("P07-L1-17 A2 · 第二手：踩点三份无洞察 85%、有洞察 95%（带标记的输入），第三手回到 40%；存退不改")
+	var c := _content()
+	var f := _at_point(c)
+	if f == null:
+		t.check(false, "到战点")
+		return
+	var run := f.run
+	var s := P07EncounterActions.ledger(run)
+	s["cards"] = {"case_mark": 3}
+	run.encounter_actions["ledger"] = s
+	t.eq(int(f.steal_view()["pct"]), 100, "第一手照样 100%（踩点只改第二手）")
+	_one(f)
+	t.eq(int(f.steal_view()["pct"]), 85, "第二手：70 + 3 × 5 = 85%")
+	P07TheftSettlement.mark_insight(run, _node(f), true)
+	t.eq(int(f.steal_view()["pct"]), 95, "有洞察：70 + 3 × 10 封顶 95%")
+	var back := E._back(run)
+	t.check(back != null and int(P07TheftSettlement.view(back)["pct"]) == 95, "读回：仍 95%")
+	run.skills.uses_left[String(P07EncounterActions.AMBUSH)] = 3
+	var r2 := _one(f)
+	if bool(r2.get("hit", false)):
+		t.eq(int(f.steal_view()["pct"]), 40, "第三手回到 40%")
+	else:
+		t.eq(L.stage(P07EncounterActions.ledger(run)), L.ST_FORCED, "第二手失手：被抓")
+
+
+static func run_miss(t: TestCase) -> void:
+	t.begin("P07-L1-17 A2 · 失手：扣次、不拿本手的东西、先前所得保留、只能迎战（没有逃跑、偷袭、偷取）；胜利照样少先前拿走的")
+	var c := _content()
+	var many := ["knife", "knife", "ale", "ale", "ale", "ale", "knife", "gold_bar"]     # 池够大：失手前不会拿空
+	var base := _at_point(c, many)
+	var original := _win(base) if base != null else []
+	var f := _at_point(c, many)
+	if f == null:
+		t.check(false, "到战点")
+		return
+	var run := f.run
+	run.skills.raise_cap(P07EncounterActions.AMBUSH, 6)
+	run.skills.uses_left[String(P07EncounterActions.AMBUSH)] = 9
+	var first := f.steal(f.steal_view())
+	var k1 := String((first["offer"] as Array)[0])
+	var s1 := _locked_sig(run, k1)
+	f.steal_pick(k1)
+	f.take_all_loot()
+	var taken: Array = [s1]
+	var miss := {}
+	for _i in 6:
+		var v := f.steal_view()
+		if String(v["why"]) != "":
+			break
+		var left := P07EncounterActions.chances(run).x
+		var r := f.steal(v)
+		if not bool(r.get("hit", true)):
+			miss = r
+			t.eq([int(r["cost"]), P07EncounterActions.chances(run).x], [1, left - 1], "失手也扣 1")
+			break
+		var k := String((r["offer"] as Array)[0])
+		taken.append(_locked_sig(run, k))
+		f.steal_pick(k)
+		f.take_all_loot()
+	t.check(not miss.is_empty(), "第 %d 手失手（成功率逐手下降）" % int(miss.get("hand", 0)))
+	if miss.is_empty():
+		return
+	t.eq(f.screen, GameFlow.Screen.PREBATTLE, "仍在战前屏")
+	t.eq([L.stage(P07EncounterActions.ledger(run)), bool(f.escape_view()["shown"])], [L.ST_FORCED, false], "被抓：没有逃跑")
+	t.eq(String(f.steal_view()["why"]), P07TheftSettlement.tx("forced"), "偷取灰：被发现了，只能迎战")
+	t.check(P07EncounterActions.ambush_why(run) != "", "偷袭灰")
+	var won := _win(f)
+	var expect := original.duplicate()
+	for sig in taken:
+		expect.erase(sig)
+	t.eq(won, expect, "胜利：少的正好是先前拿走的 %d 件，失手那一手没拿东西" % taken.size())
+
+
+static func run_drop(t: TestCase) -> void:
+	t.begin("P07-L1-17 A2 · 整理时不要了：不回池、不退次数，已偷与原始格数照算；胜利不发回")
+	var c := _content()
+	var base := _at_point(c)
+	var original := _win(base) if base != null else []
+	var f := _at_point(c)
+	if f == null:
+		t.check(false, "到战点")
+		return
+	var run := f.run
+	var r := f.steal(f.steal_view())
+	var k := String((r["offer"] as Array)[0])
+	var sig := _locked_sig(run, k)
+	f.steal_pick(k)
+	t.eq(P07TheftSettlement.tidying(run), k, "正在整理这一件")
+	f.discard_loot()
+	t.eq([f.screen, L.stage(P07EncounterActions.ledger(run)), P07EncounterActions.chances(run)], [GameFlow.Screen.PREBATTLE, L.ST_BACK, Vector2i(2, 3)],
+		"丢掉：回战前屏，次数不退")
+	var snap := P07TheftSettlement.snapshot(run, _node(f))
+	t.eq([(snap["dropped"] as Array).has(k), int(snap["cells"]) > 0, String(f.escape_view()["act"])], [true, true, L.A_SLIP],
+		"记着丢过、原始格数照算、仍是「溜走」")
+	var won := _win(f)
+	var expect := original.duplicate()
+	expect.erase(sig)
+	t.eq(won, expect, "胜利：丢掉的那件不发回")

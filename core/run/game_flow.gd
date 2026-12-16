@@ -2071,6 +2071,8 @@ func steal(v: Dictionary) -> Dictionary:
 	var res := P07TheftSettlement.steal(run, v)
 	if bool(res.get("ok", false)) or bool(res.get("empty", false)):
 		save()
+	if not bool(res.get("replay", false)) and (bool(res.get("empty", false)) or (bool(res.get("ok", false)) and not bool(res.get("hit", false)))):
+		_go(Screen.PREBATTLE, _prebattle_payload())     # 查空 / 失手被抓：这一页重排（偷取灰掉；被抓只剩开战）
 	return res
 
 
@@ -2648,6 +2650,7 @@ func take_all_loot() -> int:
 func discard_loot() -> void:
 	if run == null:
 		return
+	P07TheftSettlement.dropped(run)     # P07-L1-17：偷到的那件正在整理：不要了（不回池、不退次数）
 	var held := _loot_uids()
 	run.discard_loot()
 	_after_loot(held)

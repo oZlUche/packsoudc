@@ -142,7 +142,7 @@ static func view(run: RunState) -> Dictionary:
 	var f := _foe(run, String(h["enemy"]))
 	var known := bool(L.enemy(s).get("known_empty", false)) or (not f.is_empty() and P.known_empty(f["pool"]))
 	out["known_empty"] = known
-	out["pct"] = H.pct(int(h["hand"]), case_count(run), false)
+	out["pct"] = H.pct(int(h["hand"]), case_count(run), insight_of(run, String(h["enemy"])))
 	var why := L.why_not(s, L.A_STEAL)
 	if why == L.X_OK and known:
 		why = L.X_EMPTY
@@ -154,6 +154,16 @@ static func view(run: RunState) -> Dictionary:
 
 static func case_count(run: RunState) -> int:
 	return C.copies(P07EncounterActions.ledger(run), C.C_CASE)
+
+
+## 目标有没有洞察（L1-18 侦察接上前是带标记的输入：[method mark_insight] 写进本趟记录，只给第二手的踩点加成用）
+static func insight_of(run: RunState, enemy: String) -> bool:
+	return bool((run.theft_settlement.get("insight", {}) as Dictionary).get(enemy, false))
+
+
+static func mark_insight(run: RunState, node: MapNode, insight: bool) -> void:
+	if on(run) and node != null:
+		(run.theft_settlement.get_or_add("insight", {}) as Dictionary)[P07EncounterActions.enemy_key(run, node)] = insight
 
 
 ## 按下「偷取」：先锁原批次，池判定这一手，再交 L1-16 的次数账（唯一一次扣次）。两边都成才一起写下。
@@ -174,7 +184,7 @@ static func steal(run: RunState, v: Dictionary) -> Dictionary:
 	var enemy := P07EncounterActions.enemy_key(run, node)
 	var left := P07EncounterActions.chances(run).x
 	var q := {"req": String(v.get("req", "")), "enc": int(v.get("enc", -1)), "hand": int(v.get("hand", -1)), "left": left,
-		"eye": false, "case": case_count(run), "insight": false}
+		"eye": false, "case": case_count(run), "insight": insight_of(run, P07EncounterActions.enemy_key(run, node))}
 	var step := H.request(f["pool"], q)
 	var res: Dictionary = step["res"]
 	if not bool(step["ok"]) and String(step["why"]) != X_EMPTY:
@@ -213,6 +223,7 @@ static func pick(run: RunState, key: String) -> ItemInstance:
 	if inst == null or P07EncounterActions.took(run) != "":
 		return null
 	f["pool"] = step["state"]
+	f["tidy"] = key
 	_put(run, enemy, f)
 	return inst
 
@@ -231,8 +242,59 @@ static func tidied(run: RunState) -> String:
 
 ## 战利品收完了：偷到的那件正等着整理就算整理完（别的战利品不管）
 static func after_loot(run: RunState) -> void:
-	if on(run) and L.stage(P07EncounterActions.ledger(run)) == L.ST_TIDY:
+	if on(run) and tidying(run) != "":
+		var node := P07EncounterActions.pending_fixed(run)
+		var enemy := P07EncounterActions.enemy_key(run, node)
+		var f := _foe(run, enemy)
+		f.erase("tidy")
+		_put(run, enemy, f)
 		tidied(run)
+
+
+## 正在整理的那件的身份（"" = 没有）
+static func tidying(run: RunState) -> String:
+	if not on(run) or L.stage(P07EncounterActions.ledger(run)) != L.ST_TIDY:
+		return ""
+	var node := P07EncounterActions.pending_fixed(run)
+	return String(_foe(run, P07EncounterActions.enemy_key(run, node)).get("tidy", "")) if node != null else ""
+
+
+## 整理时把偷到的那件丢掉（不要了）：不回池、不退次数，已偷标记与原始格数照算
+static func dropped(run: RunState) -> void:
+	var key := tidying(run)
+	if key == "":
+		return
+	var node := P07EncounterActions.pending_fixed(run)
+	var enemy := P07EncounterActions.enemy_key(run, node)
+	var f := _foe(run, enemy)
+	var step := P.drop(f["pool"], key)
+	if bool(step["ok"]):
+		f["pool"] = step["state"]
+		_put(run, enemy, f)
+	P07EncounterActions.dropped(run, key)
+
+
+## 这一手偷中了、还没选（读档回来、或选物窗关掉了）：候选的身份；[] = 没有等着选的
+static func open_offer(run: RunState) -> Array:
+	if not on(run) or L.stage(P07EncounterActions.ledger(run)) != L.ST_PICK:
+		return []
+	var node := P07EncounterActions.pending_fixed(run)
+	if node == null:
+		return []
+	var f := _foe(run, P07EncounterActions.enemy_key(run, node))
+	if f.is_empty():
+		return []
+	var hand := H.open_hand(f["pool"])
+	return (H.hand_rec(f["pool"], hand).get("offer", []) as Array).duplicate() if hand > 0 else []
+
+
+## 候选一件的样子（选物窗用）：{key, id, cells, count}
+static func offer_entry(run: RunState, key: String) -> Dictionary:
+	var node := P07EncounterActions.pending_fixed(run)
+	if node == null:
+		return {}
+	var f := _foe(run, P07EncounterActions.enemy_key(run, node))
+	return {} if f.is_empty() else P.entry(f["pool"], key).duplicate()
 #endregion
 
 
@@ -265,7 +327,12 @@ static func snapshot(run: RunState, node: MapNode) -> Dictionary:
 	if not on(run) or node == null:
 		return {}
 	var f := _foe(run, P07EncounterActions.enemy_key(run, node))
-	return {} if f.is_empty() else H.snapshot(f["pool"], case_count(run), false)
+	if f.is_empty():
+		return {}
+	var out := H.snapshot(f["pool"], case_count(run), insight_of(run, P07EncounterActions.enemy_key(run, node)))
+	out["cells"] = P.taken_cells(f["pool"])     # 原始累计格数（每件一次，丢掉也算）
+	out["taken"] = (f["pool"]["taken"] as Array).duplicate(true)
+	return out
 #endregion
 
 
@@ -273,10 +340,12 @@ static func snapshot(run: RunState, node: MapNode) -> Dictionary:
 const TEXT := {
 	"zh": {"steal": "偷取 %d%%", "steal_tip": "从敌人身上拿一件，耗 1 次随机应变。拿走的东西打赢后不会再掉",
 		"empty": "身上没有能偷的东西", "hold": "这次看不清敌人身上有什么", "busy": "先处理拿到的东西",
-		"left": "随机应变不够", "stolen": "这次已经偷过", "forced": "被发现了，只能迎战", "no": "现在不能偷"},
+		"left": "随机应变不够", "stolen": "这次已经偷过", "forced": "被发现了，只能迎战", "no": "现在不能偷",
+		"pick_title": "拿走哪一件", "take": "拿走", "missed": "失手了，被发现", "cells": "占 %d 格"},
 	"en": {"steal": "Steal %d%%", "steal_tip": "Take one item off the enemy for 1 Wits. What you take will not drop again after a win",
 		"empty": "Nothing on it you can take", "hold": "You cannot make out what it carries this time", "busy": "Deal with what you took first",
-		"left": "Not enough Wits", "stolen": "Already stole this time", "forced": "Spotted: you have to fight", "no": "Cannot steal now"},
+		"left": "Not enough Wits", "stolen": "Already stole this time", "forced": "Spotted: you have to fight", "no": "Cannot steal now",
+		"pick_title": "Which one to take", "take": "Take", "missed": "Fumbled: you were spotted", "cells": "%d cells"},
 }
 
 

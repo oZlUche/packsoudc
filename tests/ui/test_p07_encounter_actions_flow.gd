@@ -189,8 +189,8 @@ static func frame_narrow(t: TestCase, root: Window) -> void:
 		else:
 			t.not_null(menu, "大字号：有「行动」")
 			if menu != null:
-				t.eq([menu.key().text, menu.opened(), menu.held().size()], ["行动 3/3", false, 1], "「行动 3/3」收着，里面一个")
-				t.eq(menu.held()[0], pre.ambush_button(), "里面是偷袭")
+				t.eq([menu.key().text, menu.opened(), menu.held().size()], ["行动 3/3", false, 2], "「行动 3/3」收着，里面两个（L1-17 起有偷取）")
+				t.eq(menu.held(), [pre.steal_button(), pre.ambush_button()] as Array[Control], "里面是偷取、偷袭")
 				t.check(esc != null and esc.get_parent() == menu.get_parent() and esc.get_parent().get_child(0) == menu, "逃跑留在角上，「行动」在它上面")
 				t.check(not (pre.chances_label() as Label).get_parent().visible, "随机应变那一行让位")
 				menu.key().pressed.emit()
