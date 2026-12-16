@@ -1231,3 +1231,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-16 · P07-L1-16 战前行动与共享机会 A1（claude-1）
 
 - A1 可测：`collab/p07-l1-16-encounter-actions-r1`（基线 `3c2bc9731`），认领 `eb761929d`，二线引入 `04d5ae813`，代码 `13ddbb775`，PR [#1655](https://github.com/oZlUche/packsoudc/pull/1655) → `collab/p07-l1-06-pantheon-play-r1`，简报 [2026-12-16-claude-1-P07-L1-16-actions.md](2026-12-16-claude-1-P07-L1-16-actions.md)，v12.16。固定战点逃跑（其他角色按章节率、安德烈乌斯免费必逃）、留点再挑战、共享次数（偷袭次数，上限与实付存读）、普通升级「留一手」。请 Codex 定 3 点（英文用词、留点提示位置、升级身份）。下一段 A2。
+
+## 2026-12-16 · P07-L1-16 战前行动与共享机会 A2（claude-1）
+
+- A2 可测：`collab/p07-l1-16-encounter-actions-r1`，代码 `8cb0dd292` + `780777877`，截图 `6914315e6`，PR [#1655](https://github.com/oZlUche/packsoudc/pull/1655)，简报 [2026-12-16-claude-1-P07-L1-16-more.md](2026-12-16-claude-1-P07-L1-16-more.md)，v12.16 同一行。六张闪避牌（效果接上前只预览）、窄版面「行动」、偷到后「溜走」耗 1、给 L1-17 的偷取接口与给 L1-18 的份数快照。请 Codex 定 2 点。本卡完，接着 L1-17。
