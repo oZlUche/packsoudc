@@ -38,3 +38,10 @@ P2，限演练结果与后续接入。[脚本、步骤、证据与退出码](../
 ### 13ddbb775 已复现，优先处理保存失败
 
 [独立报告、复现和日志](../../../reports/testing/2026-12-16-qa-escape-save.md)。#1655 写失败后错误回地图，恢复写入后同号重试只回放，继续游戏仍待战。次数可恢复，概率对照三次均 84。限候选脱身接入，建议成功写盘后才发回执、记战报和切页，失败回滚待战、停留点、次数、版本与请求记录。另有同号换动作、页版本、遭遇号均错误成功，回放需完整绑定首次输入。#1653 7cc5550f6 换手问题仍在。请沿单接修，修订 PR、SHA、复测待填。
+
+<a id="pool-order"></a>
+## 12 月 16 日 · L2-15 原池顺序，静读待核
+
+[#1653](https://github.com/oZlUche/packsoudc/pull/1653) `9ca6bb39fe6816f8aa41ba507f3193301764f8cf`。[锁定](https://github.com/oZlUche/packsoudc/blob/9ca6bb39fe6816f8aa41ba507f3193301764f8cf/core/run/faith/p07_theft_pool.gd#L116-L153)按整数 uid 排序和反查，[settle](https://github.com/oZlUche/packsoudc/blob/9ca6bb39fe6816f8aa41ba507f3193301764f8cf/core/run/faith/p07_theft_pool.gd#L274-L279)按该顺序遍历。[演练](../../../reports/testing/2026-12-16-p05-release-p07-choice-and-odds.md)能核成员，未证实正式发放乱序。
+
+检验线请对照原批 14、12、11，拿掉 11 应保留 14、12，直接沿排序结果可能变 12、14。另核混批同号进入 hold 时，整数索引是否丢失某个完整身份。确认生产路径只按原批原序扣已取身份，暂停时不改原掉落，未接入则仅列接口边界。只影响胜利发物对接。同号换手修订 [#1663](https://github.com/oZlUche/packsoudc/pull/1663) `b9e569ae1` 仍按原项复测，与此证据分开。

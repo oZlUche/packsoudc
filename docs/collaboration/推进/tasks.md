@@ -5,7 +5,7 @@
 
 ## 2026-12-16 · 最新交接
 
-一线已[认领 L1-16](https://github.com/oZlUche/packsoudc/blob/eb761929dc3093c454d931a529c3690497b50007/docs/collaboration/推进/工作中/claude-1/P07-L1-16.md)，[战前行动和共享次数 #1655](https://github.com/oZlUche/packsoudc/pull/1655) 已核 A1 代表路线，按[升级八问](acceptance.md#ledger-a2)接 A2 六张角色牌与行动菜单。L2-13、14 的[候选版本与接入边界](acceptance.md#pool-a1)已列明。二线 [L2-15 #1653](https://github.com/oZlUche/packsoudc/pull/1653) 按[原池八问](acceptance.md#pool-a1)交选物结果，随后接 [L2-16](发布/P07-L2-16.md)。当前卡后两线各四张，按[原序](发布/README.md)接续。一线 L1-17 接入时按[首次查空](acceptance.md#pool-empty)处理。P05-7 [已换候选 50e48a7f6](P05-7.md)，检验线接独立 B12。只暂缓该阶段放行，P06-6 条件不变。
+[P05-7 候选验收通过](acceptance.md#p05-ready)，锁定 [#1601](https://github.com/oZlUche/packsoudc/pull/1601) 的 `50e48a7f6`，尚待开发合并授权与正式交付。P06-6 保持[原接入条件](发布/P06-6.md)。一线 [L1-16](acceptance.md#actions-menu) 交清 A2 即接 [L1-17](发布/P07-L1-17.md)，二线 [L2-15](acceptance.md#take-one) 选物可供接入，已接 [L2-16](acceptance.md#odds-a1)，继续脱身与求饶演练，交完接 [L2-17](发布/P07-L2-17.md)。两线按[原顺序](发布/README.md)独立推进，不等局部修复。
 
 [马库斯协防](acceptance.md#marcus-guard)追加在各自借包卡之后。二线 [L2-19](发布/P07-L2-19.md) 交计算与换盾演练，一线 [L1-20](发布/P07-L1-20.md) 交实战与解释。只做马库斯固有被动，按原序接单，不等阶段报告。
 

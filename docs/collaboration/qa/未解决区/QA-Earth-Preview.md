@@ -150,3 +150,7 @@
 ### 12 月 16 日 · L1-16 A1 退出样本
 
 [#1655](https://github.com/oZlUche/packsoudc/pull/1655) `13ddbb775`，[定向报告](../../../reports/testing/2026-12-16-p07-escape-and-known-empty.md)。定向、中英大号取帧均退出 0，对象数依次 44309、12259、12274，资源数 6305、6316、6316。各报三次 RenderingServer 空值。沿本单核退出，不据此推断局内增长。
+
+### 12 月 16 日 · L1-16 A2 退出样本
+
+[#1655](https://github.com/oZlUche/packsoudc/pull/1655) `8cb0dd292`，定向退出 1（[菜单断言](QA-Action-Menu.md)），ObjectDB 55391、资源 6305，另有着色器、纹理与 RID 清理日志。中英大号取帧均退出 0，各剩 6316 个资源。沿原项记录，不据退出样本推断局内增长。
