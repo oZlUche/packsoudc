@@ -43,6 +43,8 @@ const X_STALE := "stale"
 const X_NO_UP := "no_up"
 const X_NOT_ROLE := "not_role"
 const X_PREVIEW := "preview"
+## QA-Action-Ledger：成功了但没写成档，已放回原样（可原样重试）
+const X_SAVE := "save_failed"
 
 
 #region state
@@ -254,6 +256,11 @@ static func escape(run: RunState, view: Dictionary) -> Dictionary:
 	var req := String(view.get("req", ""))
 	var last: Dictionary = run.encounter_actions.get("last", {})
 	if (s["done"] as Dictionary).has(req):
+		var was: Dictionary = (s["done"] as Dictionary)[req]
+		if String(was.get("act", "")) != String(view.get("act", "")) or int(was.get("enc", -1)) != int(view.get("enc", -2)) \
+				or int(was.get("at", -1)) != int(view.get("ver", -2)):
+			out["why"] = L.X_STALE     # QA-Action-Ledger：同一个号换了动作、遭遇或页版本，不借第一次的结果
+			return out
 		var first := L.request(s, {"req": req})
 		out["ok"] = bool(first["ok"])
 		out["why"] = String(first["why"])
@@ -303,6 +310,27 @@ static func escape(run: RunState, view: Dictionary) -> Dictionary:
 		run.events.pending_battle = {}
 		run.encounter_actions["stay"] = node.id
 	return out
+
+
+## QA-Action-Ledger（L1-16 脱身保存）：一次脱身会改到的局内状态 —— 本系统的账与停留点、待战、技能次数。写档没成功时按它放回
+static func snapshot(run: RunState) -> Dictionary:
+	var out := {"actions": run.encounter_actions.duplicate(true)}
+	if run.events != null:
+		out["pending"] = run.events.pending_battle.duplicate(true)
+	if run.skills != null:
+		out["uses"] = run.skills.uses_left.duplicate(true)
+		out["spent"] = run.skills.spent.duplicate(true)
+	return out
+
+
+static func restore(run: RunState, snap: Dictionary) -> void:
+	run.encounter_actions = (snap["actions"] as Dictionary).duplicate(true)
+	if run.events != null and snap.has("pending"):
+		run.events.pending_battle = (snap["pending"] as Dictionary).duplicate(true)
+	if run.skills != null and snap.has("uses"):
+		run.skills.uses_left = (snap["uses"] as Dictionary).duplicate(true)
+		run.skills.spent = (snap["spent"] as Dictionary).duplicate(true)
+		run.skills.changed.emit()
 
 
 ## Why the old ambush cannot be used on this encounter ("" = its own rules decide): once something was stolen here,

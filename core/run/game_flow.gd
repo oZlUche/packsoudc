@@ -2042,13 +2042,18 @@ func escape_battle(view: Dictionary = {}) -> Dictionary:
 	if run == null:
 		return {"ok": false, "why": P07EncounterActions.X_OFF}
 	var v := view if not view.is_empty() else escape_view()
+	var snap := P07EncounterActions.snapshot(run)
 	var res := P07EncounterActions.escape(run, v)
 	if not bool(res["ok"]) or bool(res["replay"]):
 		return res
 	if String(res["outcome"]) == P07ActionLedger.O_STAY:
+		# QA-Action-Ledger（L1-16）：写成档才算逃掉 —— 没写成就把待战、停留点、次数和这次请求放回去，页面不动，原样可再按
+		if not save():
+			P07EncounterActions.restore(run, snap)
+			return {"ok": false, "why": P07EncounterActions.X_SAVE, "act": res["act"], "outcome": "", "pct": res["pct"],
+				"roll": res["roll"], "replay": false}
 		if recorder != null:
 			recorder.record(run)
-		save()
 		_flush()
 	else:
 		start_battle()     # 没逃掉：直接开战，不另罚、不再给第二个选择
