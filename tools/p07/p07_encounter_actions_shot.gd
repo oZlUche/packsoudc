@@ -1,10 +1,10 @@
 extends SceneTree
 ## P07-L1-16 A1 截图（隔离存档 `user://test_p07_encounter_actions_shot_*`，候选开关在本工具里打开，不改设置文件）：安德烈乌斯种子 38，
 ## 出生点 7 → 走到最近的普通战斗点 → 1 战前屏：左下「逃跑 100%」与「随机应变 3/3」→ 按下 → 2 地图：人留在原点，
-## 「已脱身 · 敌人仍在」+「再次挑战」→ 按下 → 3 又到战前屏（新一次接敌）→ 偷袭开战 → 回地图升一级 →
+## 4 普通选牌：牌下「角色牌 ▶ · 7」收着 → 展开 → 5「留一手」2/3 → 3/4 与六张闪避牌（A2：只给预览）→ 拿「留一手」→ 6 下一次选牌（3/4 → 4/5）。
 ## 4 普通选牌：牌下「角色牌 ▶ · 1」收着 → 展开 → 5「留一手」2/3 → 3/4 → 拿它 → 6 下一次选牌（3/4 → 4/5）。
 ##     xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_encounter_actions_shot.gd -- <outdir> [zh|en]
-## 字号：PACKSDC_TEXT_SIZE=small|medium|large
+## 字号：PACKSDC_TEXT_SIZE=small|medium|large。A2：第三个参数 narrow = 窗口 1280×1000（窄版面：偷袭收进「行动」）
 const Formal := preload("res://tests/run/p04_formal.gd")
 const Support := preload("res://tests/run/flow_support.gd")
 const Route := preload("res://tests/ui/test_p07_1e_share_route.gd")
@@ -13,6 +13,7 @@ const PREFIX := "p07_encounter_actions_shot"
 var out := ""
 var lang := "zh"
 var tier := "medium"
+var narrow_win := false
 var _f := 0
 var _g: Node
 var _flow: GameFlow
@@ -25,8 +26,9 @@ func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0: out = args[0]
 	if args.size() > 1: lang = args[1]
+	if args.size() > 2: narrow_win = args[2] == "narrow"
 	DirAccess.make_dir_recursive_absolute(out)
-	DisplayServer.window_set_size(Vector2i(1600, 1000))
+	DisplayServer.window_set_size(Vector2i(1280 if narrow_win else 1600, 1000))
 	GameDirector.fades_allowed = false
 	var t := OS.get_environment("PACKSDC_TEXT_SIZE")
 	if t != "":
@@ -36,7 +38,7 @@ func _initialize() -> void:
 
 
 func shot(n: String) -> void:
-	var p := "%s/p07_l116_%s_%s_%s.png" % [out, lang, tier, n]
+	var p := "%s/p07_l116_%s_%s%s_%s.png" % [out, lang, tier, "_narrow" if narrow_win else "", n]
 	root.get_texture().get_image().save_png(p)
 	print("SHOT ", p)
 
@@ -73,6 +75,7 @@ func _process(_d: float) -> bool:
 		var target := Flow._nearest(_run)
 		print("WALK ", target, " ", Support.walk_to(_flow, target, GameFlow.Screen.PREBATTLE))
 		_pre = _g.overlay()
+		print("NARROW ", _pre.get_viewport_rect().size, " ", _pre.narrow())
 	if _f == 25:
 		shot("1_prebattle")
 		print("ESCAPE ", _pre.escape_try())

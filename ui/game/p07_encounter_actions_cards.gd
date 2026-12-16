@@ -15,6 +15,9 @@ var _row: HFlowContainer = null
 ## Cards a line (seven would not fit one: four, then three)
 const PER_LINE := 4
 const GAP := 16
+## Role cards have no picture: no medallion, a shorter face (seven of them in two lines fit the large text size)
+const TOP := 26.0
+const MIN_H := 150.0
 
 
 func _init(p_panel: LevelPickPanel) -> void:
@@ -80,7 +83,7 @@ static func make(run: RunState, card: String, on_press: Callable) -> Button:
 	var w := LevelPickPanel.CARD_W
 	var btn := Button.new()
 	btn.name = "Role_" + card
-	btn.custom_minimum_size = Vector2(w, LevelPickPanel.CARD_H)
+	btn.custom_minimum_size = Vector2(w, MIN_H)
 	btn.flat = true
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.pressed.connect(on_press)
@@ -90,15 +93,8 @@ static func make(run: RunState, card: String, on_press: Callable) -> Button:
 	UiTheme.set_tone(face, UiTheme.TONE_LIGHT)
 	face.set_anchors_preset(Control.PRESET_FULL_RECT)
 	btn.add_child(face)
-	var medal := TextureRect.new()
-	medal.name = "Medallion"
-	medal.texture = UiTheme.art_cached(LevelPickPanel.ART_MEDALLION)
-	medal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	medal.position = Vector2((w - LevelPickPanel.MEDALLION) / 2.0, LevelPickPanel.MEDALLION_TOP)
-	medal.size = Vector2.ONE * LevelPickPanel.MEDALLION
-	btn.add_child(medal)
 	var col := UiTheme.vbox(6)
-	col.position = Vector2(14, LevelPickPanel.MEDALLION_TOP + LevelPickPanel.MEDALLION + 8)
+	col.position = Vector2(14, TOP)
 	col.size = Vector2(w - 28, 0)
 	UiTheme.set_tone(col, UiTheme.TONE_LIGHT)
 	btn.add_child(col)
@@ -121,6 +117,7 @@ static func make(run: RunState, card: String, on_press: Callable) -> Button:
 		var note := UiTheme.make_label(P07EncounterActions.tx("preview"), 12, UiTheme.INK_SOFT)
 		note.name = "Preview"
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		note.custom_minimum_size.x = w - 28
 		col.add_child(note)
 	var ribbon := PanelContainer.new()
@@ -137,7 +134,7 @@ static func make(run: RunState, card: String, on_press: Callable) -> Button:
 	ribbon.add_child(tag)
 	btn.add_child(ribbon)
 	ribbon.resized.connect(func(): ribbon.position.x = (w - ribbon.size.x) / 2.0)
-	col.resized.connect(func(): btn.custom_minimum_size.y = maxf(LevelPickPanel.CARD_H, col.position.y + col.size.y + 14.0))
-	for c in [face, medal, col, title, body, ribbon, tag] + col.get_children():
+	col.resized.connect(func(): btn.custom_minimum_size.y = maxf(MIN_H, col.position.y + col.size.y + 14.0))
+	for c in [face, col, title, body, ribbon, tag] + col.get_children():
 		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return btn
