@@ -10,9 +10,12 @@
 ## - slots ([method slot_now]): only the normal qual slots after the opening one (6 / 12 / 18 / 24 / 30, read from
 ##   the card table) offer character cards, next to the real generic fallback cards of that slot. The opening slot,
 ##   sacrificed / faith-change repicks and anything else keep the original path.
-## - prices ([method quote]): the real ransom offer ([method NodeEvents.ransom_price] through the real offer), then
-##   01P2 (8 % a layer from accepted ransoms of different events while faithless, at most 3) or 01S2 (15 % once per
-##   event, at least 1 coin): the higher one is used, never both.
+## - the ransom ([method offer_quote], the 2026-12-16 revision of the card): the real offer (merged total when a
+##   second loss joins the same balance), the goods put on the tray at their real ransom value, then 01P2 (passive,
+##   automatic: the one tray item of the highest value counts 1.5 times, the extra capped at 25 % of the original
+##   total) and 01S2 (once an event, by choice: one ambush use left covers 40 % of the original total; spent only
+##   when the deal is done). All three round down; no change is given; sale prices are not touched.
+## - history: [method layer_quote] keeps the 2026-12-15 layer discount for comparison only.
 ##
 ## Card ids follow the design table (01P1..01P4 passives, 01S1..01S4 event cards). Only 01P2 and 01S2 are wired;
 ## the rest are shown with their rules and cannot be chosen here.
@@ -26,10 +29,17 @@ const MAX_CARDS := 5
 const UID_BASE := 1_750_000_000
 const NEG := "01P2"
 const HAGGLE := "01S2"
-const NEG_PCT := 8
-const NEG_MAX := 3
-const HAGGLE_PCT := 15
-const HAGGLE_MIN := 1
+## 01P2: the extra on the tray's top item (half its value = 1.5 times) and its cap (of the original total)
+const NEG_EXTRA_PCT := 50
+const NEG_CAP_PCT := 25
+## 01S2: one ambush use covers this much of the original total
+const HAGGLE_OFF_PCT := 40
+const AMBUSH := &"ambush"
+## 2026-12-15 version (history only, [method layer_quote])
+const OLD_NEG_PCT := 8
+const OLD_NEG_MAX := 3
+const OLD_HAGGLE_PCT := 15
+const OLD_HAGGLE_MIN := 1
 
 #region the eight cards
 const PASSIVE := "passive"
@@ -103,6 +113,13 @@ const H_USED := "used"
 const H_FREE := "free"
 const H_CORE := "core"
 const H_PAUSED := "paused"
+const H_NO_AMBUSH := "no_ambush"      # no ambush use left
+## why a thing cannot go on the tray
+const T_LOCKED := "locked"            # locked by the player or pinned
+const T_BAG := "bag_full"             # a bag with things in it
+const T_NO_VALUE := "no_value"
+const T_NOT_HERE := "not_here"        # not on the copy's board
+const T_ON := "on_tray"
 #endregion
 
 
@@ -168,21 +185,50 @@ static func pick_kind(lv: LevelModule) -> Dictionary:
 	return {"kind": K_SLOT, "level": at}
 
 
-## The price of one ransom: [param base] = the real offer, [param n_layers] = 01P2 layers in effect (0 = not held),
-## [param haggle] = 01S2 used on it. {base, neg_pct, haggle_pct, used (Q_*), off, pay}
-static func quote(base: int, n_layers: int, haggle: bool) -> Dictionary:
-	var neg := NEG_PCT * clampi(n_layers, 0, NEG_MAX)
-	var hg := HAGGLE_PCT if haggle and base > 0 else 0
-	var out := {"base": base, "neg_pct": neg, "haggle_pct": hg, "used": Q_NONE, "off": 0, "pay": maxi(0, base)}
+## The ransom on one balance: [param price] = the original total (merged), [param values] = the tray items' ransom
+## values, [param neg] = 01P2 held, [param haggle] = 01S2 used on it. {price, items, top, neg_extra, haggle_off,
+## due (coins still owed), over (covered beyond the price: no change)}
+static func offer_quote(price: int, values: Array, neg: bool, haggle: bool) -> Dictionary:
+	var items := 0
+	var top := 0
+	for v in values:
+		items += maxi(0, int(v))
+		top = maxi(top, int(v))
+	var neg_extra := 0
+	if neg and top > 0 and price > 0:
+		neg_extra = mini(floori(float(top * NEG_EXTRA_PCT) / 100.0), floori(float(price * NEG_CAP_PCT) / 100.0))
+	var haggle_off := floori(float(price * HAGGLE_OFF_PCT) / 100.0) if haggle and price > 0 else 0
+	var covered := items + neg_extra + haggle_off
+	return {"price": price, "items": items, "top": top, "neg_extra": neg_extra, "haggle_off": haggle_off,
+		"due": maxi(0, price - covered), "over": maxi(0, covered - price)}
+
+
+## History only (the 2026-12-15 version of the card): 8 % a layer (at most 3) or 15 % (at least 1 coin), the higher.
+## {base, neg_pct, haggle_pct, used (Q_*), pay}
+static func layer_quote(base: int, n_layers: int, haggle: bool) -> Dictionary:
+	var neg := OLD_NEG_PCT * clampi(n_layers, 0, OLD_NEG_MAX)
+	var hg := OLD_HAGGLE_PCT if haggle and base > 0 else 0
+	var out := {"base": base, "neg_pct": neg, "haggle_pct": hg, "used": Q_NONE, "pay": maxi(0, base)}
 	if base <= 0 or (neg <= 0 and hg <= 0):
 		return out
-	var pct := maxi(neg, hg)
 	out["used"] = Q_HAGGLE if hg > neg else Q_NEG
-	out["off"] = floori(float(base * pct) / 100.0)
-	var due := base - int(out["off"])
-	out["pay"] = maxi(HAGGLE_MIN, due) if out["used"] == Q_HAGGLE else maxi(0, due)
-	out["off"] = base - int(out["pay"])
+	var due := base - floori(float(base * maxi(neg, hg)) / 100.0)
+	out["pay"] = maxi(OLD_HAGGLE_MIN, due) if out["used"] == Q_HAGGLE else maxi(0, due)
 	return out
+
+
+## Why [param inst] cannot go on a ransom tray of [param r] ("" = it can): the ransom screen's own rule (locked,
+## pinned, a bag with things in it) and no value
+static func offer_why(r: RunState, inst: ItemInstance) -> String:
+	if r == null or inst == null or r.board.get_item(inst.uid) == null:
+		return T_NOT_HERE
+	if inst.is_locked_by_player() or inst.is_pinned():
+		return T_LOCKED
+	if r.board.acts_as_bag(inst.def) and not r.board.contents_of(inst.uid).is_empty():
+		return T_BAG
+	if r.events.ransom_value_of(inst) <= 0:
+		return T_NO_VALUE
+	return ""
 #endregion
 
 
@@ -198,9 +244,9 @@ class Record:
 	var slots: Array[Dictionary] = []
 	## Character cards taken, in order
 	var chosen: Array[String] = []
-	## Accepted ransoms while faithless: event ids (one per event)
+	## Accepted ransoms: event ids (one per event, a second pay callback adds nothing)
 	var paid: Array[String] = []
-	## Events the haggle was used on: {event id: true}
+	## Events 01S2 was used on (an ambush use given): {event id: true}
 	var haggled: Dictionary = {}
 	## Constructed pause (a future faith switch): counting and the cards' effects stop
 	var suspended := false
@@ -245,8 +291,10 @@ class Record:
 var record: Record = null
 ## The practice copy (null before [method start])
 var run: RunState = null
-## The ransom on the balance now: {id, node, type, base} ({} = none)
+## The ransom on the balance now: {id, node, type, base (the original total), parts} ({} = none)
 var event: Dictionary = {}
+## Uids of the copy's items put on the tray (they stay in the bag until the deal is done)
+var tray: Array[int] = []
 ## Haggle switched on for the event on the balance (not spent until paid)
 var haggle_on := false
 var _src: RunState = null
@@ -285,6 +333,7 @@ func start() -> Dictionary:
 	record = Record.new()
 	record.declared = _declared
 	event = {}
+	tray.clear()
 	haggle_on = false
 	return {"reason": ""}
 
@@ -301,11 +350,6 @@ func faithless() -> String:
 
 func holds(cid: String) -> bool:
 	return record != null and record.chosen.has(cid) and faithless() == ""
-
-
-## 01P2 layers in effect now (0 when not held or paused)
-func layers() -> int:
-	return mini(NEG_MAX, record.paid.size()) if holds(NEG) else 0
 
 
 ## The pick on show: {kind, level, open (character cards offered), reason (why not)}
@@ -348,23 +392,27 @@ func card_rows() -> Array[Dictionary]:
 		elif not bool(st["open"]):
 			row["state"] = C_CLOSED
 			row["why"] = String(st["reason"]) if String(st["kind"]) == K_SLOT else String(st["kind"])
+		else:
+			row["why"] = _waiting(cid)
 		out.append(row)
 	return out
 
 
 ## A condition a rules-only card is missing right now ("" = none)
 func _waiting(cid: String) -> String:
-	if cid in ["01S1", "01S3"] and run.skills != null and run.skills.uses_of(&"ambush") <= 0:
-		return "no_ambush"
+	if cid in ["01S1", "01S2", "01S3"] and ambush_left() <= 0:
+		return H_NO_AMBUSH
 	return ""
 
 
-## What choosing [param cid] gives now and when it is next usable (read only): {now, next, layers, held}
+func ambush_left() -> int:
+	return run.skills.uses_of(AMBUSH) if run != null and run.skills != null else 0
+
+
+## What choosing [param cid] gives now and when it is next usable (read only): {id, ambush (uses left), event (a
+## ransom is on the balance), why (a condition missing now)}
 func preview(cid: String) -> Dictionary:
-	var out := {"id": cid, "layers": 0, "paid": record.paid.size() if record != null else 0}
-	if cid == NEG:
-		out["layers"] = mini(NEG_MAX, record.paid.size())
-	return out
+	return {"id": cid, "ambush": ambush_left(), "event": not event.is_empty(), "why": _waiting(cid) if run != null else ""}
 
 
 ## The real generic fallback cards of the slot on show (the module deals them if not on display)
@@ -484,12 +532,85 @@ func open_event(node_id: int = -1) -> Dictionary:
 	if cost <= 0 or not ev._offer_ransom(node, type, node.content, cost):
 		return {"reason": X_NO_OFFER}
 	record.made += 1
-	event = {"id": "c%d:e%d" % [record.chapter, record.made], "node": node.id, "type": String(type), "base": int(ev.pending_ransom.get("price", 0))}
+	event = {"id": "c%d:e%d" % [record.chapter, record.made], "node": node.id, "type": String(type), "base": int(ev.pending_ransom.get("price", 0)), "parts": 1}
+	tray.clear()
 	haggle_on = false
 	return {"reason": "", "event": event}
 
 
-## Why the haggle is not offered on the event on the balance ("" = it is)
+## Constructed: one more lost fight joins the balance on show (a hunter after a failed escape); the real offer adds
+## it up. {reason}
+func add_loss() -> Dictionary:
+	if run == null or event.is_empty():
+		return {"reason": X_NO_EVENT}
+	var ev := run.events
+	var node := ev.graph.get_node(int(event["node"])) if ev.graph.has_node(int(event["node"])) else null
+	if node == null or not ev._offer_ransom(node, node.type, node.content, ev.loss_cost_for(node.type, node.content)):
+		return {"reason": X_NO_OFFER}
+	event["base"] = int(ev.pending_ransom.get("price", 0))
+	event["parts"] = int(event["parts"]) + 1
+	return {"reason": ""}
+
+
+## The copy's board items and whether each can go on the tray: [{uid, id, value, why, on}]
+func tray_rows() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if run == null:
+		return out
+	var items := run.board.items()
+	items.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.uid < b.uid)
+	for inst in items:
+		out.append({"uid": inst.uid, "id": String(inst.def.id), "value": run.events.ransom_value_of(inst), "why": offer_why(run, inst),
+			"on": tray.has(inst.uid)})
+	return out
+
+
+## Put item [param uid] of the copy on the tray. Returns the reason it cannot ("" = done)
+func put(uid: int) -> String:
+	if run == null or event.is_empty():
+		return X_NO_EVENT
+	if tray.has(uid):
+		return T_ON
+	var why := offer_why(run, run.board.get_item(uid))
+	if why == "":
+		tray.append(uid)
+	return why
+
+
+## Take item [param uid] back off the tray
+func take_back(uid: int) -> bool:
+	if not tray.has(uid):
+		return false
+	tray.erase(uid)
+	return true
+
+
+func tray_items() -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	for uid in tray:
+		var inst := run.board.get_item(uid) if run != null else null
+		if inst != null:
+			out.append(inst)
+	return out
+
+
+func tray_values() -> Array:
+	return tray_items().map(func(inst: ItemInstance) -> int: return run.events.ransom_value_of(inst))
+
+
+## The tray item 01P2 counts 1.5 times: the highest value, the first put on among equals (-1 = none)
+func neg_item() -> int:
+	var best := -1
+	var top := 0
+	for inst in tray_items():
+		var v := run.events.ransom_value_of(inst)
+		if v > top:
+			top = v
+			best = inst.uid
+	return best
+
+
+## Why 01S2 cannot be used on the balance on show ("" = it can)
 func haggle_why() -> String:
 	if event.is_empty():
 		return X_NO_EVENT
@@ -501,10 +622,12 @@ func haggle_why() -> String:
 		return H_FREE
 	if record.haggled.has(String(event["id"])):
 		return H_USED
+	if ambush_left() <= 0:
+		return H_NO_AMBUSH
 	return ""
 
 
-## Switch the haggle on / off for the event on the balance (nothing is spent until paid). Returns the reason it cannot
+## Switch 01S2 on / off for the balance on show (nothing is spent until the deal). Returns the reason it cannot
 func set_haggle(on: bool) -> String:
 	var why := haggle_why()
 	if on and why != "":
@@ -513,21 +636,24 @@ func set_haggle(on: bool) -> String:
 	return ""
 
 
-## The price of the event on the balance as it stands
+## The balance as it stands (tray, the cards held, the haggle switch)
 func current_quote() -> Dictionary:
 	if event.is_empty():
 		return {}
-	return quote(int(event["base"]), layers(), haggle_on and haggle_why() == "")
+	return offer_quote(int(event["base"]), tray_values(), holds(NEG), haggle_on and haggle_why() == "")
 
 
-## The four ways to pay the same event: none, 01P2 only, 01S2 only, both ([param neg_layers] = layers to show)
-func compare(neg_layers: int) -> Array[Dictionary]:
+## The four ways for the balance and tray on show: no card, 01P2 only, 01S2 only, both
+func compare() -> Array[Dictionary]:
 	var base := int(event.get("base", 0))
-	return [quote(base, 0, false), quote(base, neg_layers, false), quote(base, 0, true), quote(base, neg_layers, true)] as Array[Dictionary]
+	var values := tray_values()
+	return [offer_quote(base, values, false, false), offer_quote(base, values, true, false), offer_quote(base, values, false, true),
+		offer_quote(base, values, true, true)] as Array[Dictionary]
 
 
-## Pay the event on the balance at the current quote through the real payment. The real offer's price is set to the
-## quote first (constructed: the formal hook would pass the discount in). {reason, quote}
+## Pay through the real payment: the owed coins and the tray items. The real offer's price is lowered by the two
+## cards' parts first (constructed: the formal hook would pass them in); the ambush use is taken only when the deal is
+## done, as a bare count (no ambush is armed). The tray items go to the other side. {reason, quote}
 func pay() -> Dictionary:
 	if _closed or run == null:
 		return {"reason": X_NO_TRIP}
@@ -537,30 +663,37 @@ func pay() -> Dictionary:
 	if ev.pending_ransom.is_empty():
 		return {"reason": X_PAID}
 	var q := current_quote()
-	if not run.wallet.can_afford(int(q["pay"])):
+	var coins := int(q["due"])
+	if not run.wallet.can_afford(coins):
 		return {"reason": X_SHORT, "quote": q}
 	var keep := int(ev.pending_ransom["price"])
-	ev.pending_ransom["price"] = int(q["pay"])
-	var why := ev.pay_ransom(int(q["pay"]))
+	ev.pending_ransom["price"] = keep - int(q["neg_extra"]) - int(q["haggle_off"])
+	var given := tray_items()
+	var why := ev.pay_ransom(coins, given)
 	if why != "":
 		ev.pending_ransom["price"] = keep
 		return {"reason": X_SHORT, "quote": q}
+	for inst in given:
+		run.board.remove(inst.uid)
 	var id := String(event["id"])
-	if faithless() == "" and not record.paid.has(id):
-		record.paid.append(id)     # only later quotes see it
-	if String(q["used"]) == Q_HAGGLE:
+	if int(q["haggle_off"]) > 0:
+		run.skills.uses_left[String(AMBUSH)] = ambush_left() - 1
 		record.haggled[id] = true
+	if not record.paid.has(id):
+		record.paid.append(id)
 	event = {}
+	tray.clear()
 	haggle_on = false
-	return {"reason": "", "quote": q}
+	return {"reason": "", "quote": q, "given": given.size()}
 
 
-## Refuse (the real refusal: Vitality as before). Not an accepted ransom; the haggle is not spent
+## Refuse (the real refusal: Vitality as before). The tray items stay in the bag; the haggle is not spent
 func refuse() -> Dictionary:
 	if run == null or event.is_empty():
 		return {"reason": X_NO_EVENT}
 	run.events.refuse_ransom()
 	event = {}
+	tray.clear()
 	haggle_on = false
 	return {"reason": ""}
 
@@ -581,7 +714,10 @@ static func battle_node(r: RunState) -> MapNode:
 func save() -> Dictionary:
 	if run == null:
 		return {}
-	return {"run": RunSave.to_text(run), "record": JSON.stringify(record.to_dict()), "event": JSON.stringify(event), "haggle": haggle_on}
+	var ev := event.duplicate()
+	if not ev.is_empty():
+		ev["tray"] = tray.duplicate()
+	return {"run": RunSave.to_text(run), "record": JSON.stringify(record.to_dict()), "event": JSON.stringify(ev), "haggle": haggle_on}
 
 
 ## Load a practice save: the run through the real save reader, the record and the open event as saved
@@ -597,8 +733,13 @@ func load_save(d: Dictionary) -> Dictionary:
 	record = Record.restore(_json(String(d.get("record", ""))))
 	var e: Variant = _json(String(d.get("event", "{}")))
 	event = {}
+	tray.clear()
 	if e is Dictionary and not (e as Dictionary).is_empty() and not run.events.pending_ransom.is_empty():
-		event = {"id": String(e.get("id", "")), "node": int(e.get("node", -1)), "type": String(e.get("type", "")), "base": int(e.get("base", 0))}
+		event = {"id": String(e.get("id", "")), "node": int(e.get("node", -1)), "type": String(e.get("type", "")), "base": int(e.get("base", 0)),
+			"parts": int(e.get("parts", 1))}
+		for uid in e.get("tray", []):
+			if run.board.get_item(int(uid)) != null and not tray.has(int(uid)):
+				tray.append(int(uid))
 	haggle_on = bool(d.get("haggle", false)) and not event.is_empty()
 	return {"reason": "", "notes": record.notes}
 
@@ -633,6 +774,7 @@ func close() -> void:
 	_drop_run()
 	record = null
 	event = {}
+	tray.clear()
 	_closed = true
 
 

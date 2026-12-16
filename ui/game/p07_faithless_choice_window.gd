@@ -30,22 +30,22 @@ const TEXT := {
 	"c_01S2": {"zh": "讨个价", "en": "Haggle"},
 	"c_01S3": {"zh": "探头", "en": "Peek"},
 	"c_01S4": {"zh": "假退", "en": "Feint"},
-	"r_01P1": {"zh": "每成功偷袭并击败 1 个不同敌人得 1 层，每层使此后每战前 4 秒武器直接伤害 +4%，最多 4 层",
-		"en": "Each different enemy beaten after an ambush: 1 layer; each layer gives +4% direct weapon damage in the first 4 s of later fights, at most 4"},
-	"r_01P2": {"zh": "每次实际付款并获准求饶，后续求饶报价减 8%，最多 3 层，每场只记一次",
-		"en": "Each ransom actually paid and accepted: later ransom prices -8%, at most 3 layers, once per fight"},
-	"r_01P3": {"zh": "每进入 3 个不同的非战普通地点，攒下 1 次掩护，上限 2。下次未偷袭开战自动用 1 次，获 14 临时盾",
-		"en": "Every 3 different non-combat places: 1 cover saved, at most 2. The next fight without an ambush uses one: 14 temporary shield"},
-	"r_01P4": {"zh": "每个不同普通战点首次未偷袭取胜，后续偷袭开场盾 +3，最多 5 层",
-		"en": "Each different normal fight first won without an ambush: later ambushes start with +3 shield, at most 5 layers"},
-	"r_01S1": {"zh": "合法偷袭前：选择强袭，前 2 秒首次自主命中 +10 直接伤害，未命中不返次数",
-		"en": "Before an ambush: strike hard, the first own hit in 2 s deals +10 direct damage; a miss does not return the use"},
-	"r_01S2": {"zh": "普通求饶报价时：报价减 15%，最低 1 金，与谈判取高。免单与核心处不能用",
-		"en": "On a normal ransom offer: price -15%, at least 1 coin, the higher of it and Negotiation. Not on free offers or at the core"},
-	"r_01S3": {"zh": "普通战前，有剩余偷袭时：花 1 次侦察，查看本场敌人类别并获得 14 开场盾，本场放弃偷袭",
-		"en": "Before a normal fight with ambushes left: spend one to scout the enemy kind and gain 14 opening shield; no ambush this fight"},
-	"r_01S4": {"zh": "普通战前：放弃本场偷袭，首件定时武器初动延后 1 秒，首次自主命中返 6 耐力。与探头互斥",
-		"en": "Before a normal fight: no ambush this fight, the first timed weapon starts 1 s later, its first own hit returns 6 Stamina. Not with Peek"},
+	"r_01P1": {"zh": "每战开场到第一次实际掉血前，前 3 次自主武器命中依次额外造成 3、6、9 直接伤害",
+		"en": "Each fight, until you first lose Health, your first 3 own weapon hits deal +3, +6, +9 direct damage"},
+	"r_01P2": {"zh": "每次求饶，托盘上原估价最高的一件合法普通实物按 1.5 倍抵价；多抵的部分最多为原总报价的 25%。不改售价，不找零",
+		"en": "On every ransom, the tray item of the highest value counts 1.5 times; the extra is at most 25% of the original total. Sale prices stay; no change"},
+	"r_01P3": {"zh": "开战时同一只包里有一块连续 2×2 空格：第一次将直接扣血的敌方命中最多抵消 18 点",
+		"en": "If one bag has a free 2x2 block when a fight starts, the first enemy hit that would cost Health loses up to 18"},
+	"r_01P4": {"zh": "首次走到不同的非战普通点时，给相邻、已知、未访问且可偷袭的普通战点留记号；偷袭时每个记号多削对手生命上限的 5%",
+		"en": "Reaching a new non-combat place marks the known, unvisited normal fights next to it; each mark adds 5% of the foe's max Health to an ambush"},
+	"r_01S1": {"zh": "合法偷袭确认前：基础削血从 30% 降到 20%，换一件定时武器首次出手提前 1.5 秒",
+		"en": "Before an ambush: cut the base 30% to 20% to make one timed weapon's first own strike 1.5 s earlier"},
+	"r_01S2": {"zh": "求饶天平打开时：可交出 1 次剩余偷袭，抵原总报价的 40%。成交才扣；不足、撤回或拒绝不扣",
+		"en": "When the ransom scale opens: give up one ambush use left to cover 40% of the original total. Spent only on a deal; not when short, withdrawn or refused"},
+	"r_01S3": {"zh": "有已知对手的普通战前：花 1 点地图时间，按当前摆法试演开场 4 秒，只看首次出手、缺耐和掉血的先后",
+		"en": "Before a normal fight with a known foe: spend 1 map time to try the first 4 s with the bag as it is; only who strikes, tires and bleeds first"},
+	"r_01S4": {"zh": "普通战前：放弃本场偷袭，让一件定时武器等敌方首次直接攻击后再出手，命中额外 +12，来袭没掉血则 +20",
+		"en": "Before a normal fight: give up the ambush; one timed weapon waits for the foe's first direct attack, then +12 on a hit, +20 if that attack cost no Health"},
 	# left column
 	"f_char": {"zh": "角色：%s · 第 %d 级 · 第 %d 章", "en": "Character: %s · level %d · chapter %d"},
 	"f_ok": {"zh": "无信：明确选择了不奉神（演练给定）", "en": "Faithless: chose no god (given by the practice)"},
@@ -76,34 +76,42 @@ const TEXT := {
 	"s_closed": {"zh": "这一位不给专属牌", "en": "not on this slot"},
 	"s_no_ambush": {"zh": "（现在偷袭次数用完了）", "en": "(no ambush left right now)"},
 	"v_head": {"zh": "选【%s】", "en": "Take %s"},
-	"v_now_neg": {"zh": "现在：无信以来已成交 %d 场求饶，选了立刻按 %d 层算（每层减 8%%）", "en": "Now: %d ransoms accepted while faithless, so %d layers at once (-8%% each)"},
-	"v_next_neg": {"zh": "下次：下一次普通求饶报价起生效；再成交一场加一层，最多 3 层", "en": "Next: from the next normal ransom offer; each accepted one adds a layer, at most 3"},
-	"v_now_haggle": {"zh": "现在：没有正在开价的求饶，选了不立刻给东西", "en": "Now: no ransom on offer, nothing at once"},
-	"v_next_haggle": {"zh": "下次：下一次普通求饶报价时可以用一次，减 15%%，最低 1 金，和谈判取高", "en": "Next: once on the next normal ransom offer, -15%%, at least 1 coin, the higher of it and Negotiation"},
+	"v_now_neg": {"zh": "现在：不用花什么，从下一次求饶起每次自动生效", "en": "Now: nothing to spend; it works by itself from the next ransom on"},
+	"v_next_neg": {"zh": "下次：托盘上最贵的一件按 1.5 倍抵价，多抵的最多为原总报价的 25%%；托盘空着就不起作用", "en": "Next: the dearest tray item counts 1.5 times, the extra at most 25%% of the total; nothing on an empty tray"},
+	"v_now_haggle": {"zh": "现在：偷袭还剩 %d 次", "en": "Now: %d ambush uses left"},
+	"v_next_haggle": {"zh": "下次：求饶时可交 1 次偷袭抵原总报价的 40%%，成交才扣", "en": "Next: on a ransom, give one ambush use for 40%% of the total, spent only on a deal"},
 	"v_generic": {"zh": "通用牌，照原样生效", "en": "A generic card, as usual"},
 	"v_cost": {"zh": "只占这一个质变位；同级普通牌照拿；没选的专属牌以后还能选", "en": "Spends this qual slot only; normal picks as usual; untaken cards stay for later"},
 	# right column
 	"e_none": {"zh": "还没有求饶：点【来一次求饶】在演练里输一场普通战（构造），开价按真实规则", "en": "No ransom yet: A ransom loses a normal fight in the practice (constructed); the price follows the real rules"},
-	"e_head": {"zh": "求饶（构造的败仗）：原价 %d 金，钱包 %d 金", "en": "Ransom (a constructed lost fight): %d coins asked, %d in the purse"},
-	"e_way": {"zh": "%s：%d 金%s", "en": "%s: %d coins%s"},
+	"e_head": {"zh": "求饶（构造的败仗）：原总报价 %d 金", "en": "Ransom (a constructed lost fight): %d coins asked in all"},
+	"e_merged": {"zh": "（%d 笔合并）", "en": " (%d losses together)"},
+	"e_purse": {"zh": "钱包 %d 金 · 偷袭还剩 %d 次", "en": "Purse %d coins · %d ambush uses left"},
+	"e_tray": {"zh": "托盘：点包里的一件放上去，再点拿回来", "en": "Tray: click a bag item to put it on, again to take it back"},
+	"e_tray_none": {"zh": "包里没有能放上托盘的东西", "en": "Nothing in the bag can go on the tray"},
+	"e_item": {"zh": "%s %d", "en": "%s %d"},
+	"e_way": {"zh": "%s：补 %d 金", "en": "%s: %d coins to add"},
 	"w_none": {"zh": "不用牌", "en": "No card"},
-	"w_neg": {"zh": "只有谈判（%d 层）", "en": "Negotiation only (%d layers)"},
+	"w_neg": {"zh": "只有谈判", "en": "Negotiation only"},
 	"w_haggle": {"zh": "只有讨个价", "en": "Haggle only"},
-	"w_both": {"zh": "两张都有", "en": "Both"},
-	"u_neg": {"zh": "（减 %d%%，按谈判）", "en": " (-%d%%, Negotiation)"},
-	"u_haggle": {"zh": "（减 %d%%，按讨个价）", "en": " (-%d%%, Haggle)"},
-	"u_none": {"zh": "", "en": ""},
-	"e_now": {"zh": "这一次：应付 %d 金%s", "en": "This time: %d coins%s"},
-	"e_haggle_on": {"zh": "讨个价：这一次要用（付钱时才算用掉）", "en": "Haggle: on for this one (spent only when paid)"},
+	"w_both": {"zh": "两张都用", "en": "Both"},
+	"e_now": {"zh": "这一次：托盘 %d + 谈判多抵 %d + 讨个价抵 %d，补 %d 金", "en": "This time: tray %d + Negotiation %d + Haggle %d, %d coins to add"},
+	"e_over": {"zh": "多出 %d，不找零", "en": "%d over, no change"},
+	"e_neg_item": {"zh": "谈判按 1.5 倍算的是【%s】", "en": "Negotiation counts %s 1.5 times"},
+	"e_neg_cap": {"zh": "（到了 25%% 的上限）", "en": " (at the 25%% cap)"},
+	"e_haggle_on": {"zh": "讨个价：这一次要用（成交才扣 1 次偷袭）", "en": "Haggle: on for this one (one ambush use, only on a deal)"},
 	"e_haggle_off": {"zh": "讨个价：这一次没用", "en": "Haggle: not used on this one"},
 	"h_not_held": {"zh": "讨个价：没有这张牌", "en": "Haggle: not taken"},
-	"h_used": {"zh": "讨个价：这一场已经用过", "en": "Haggle: used on this fight already"},
+	"h_used": {"zh": "讨个价：这一场已经用过", "en": "Haggle: used on this one already"},
 	"h_free": {"zh": "讨个价：免单，不能用", "en": "Haggle: free, not usable"},
 	"h_core": {"zh": "讨个价：核心处不能用", "en": "Haggle: not at the core"},
 	"h_paused": {"zh": "讨个价：暂停中", "en": "Haggle: paused"},
-	"e_next": {"zh": "成交以后谈判 %d 层（下一次起减 %d%%）", "en": "After paying: Negotiation %d layers (-%d%% from the next one)"},
-	"l_paid": {"zh": "付了 %d 金（原价 %d）%s", "en": "Paid %d coins (asked %d)%s"},
-	"l_refused": {"zh": "不求饶：照原样扣体力", "en": "Refused: Vitality lost as usual"},
+	"h_no_ambush": {"zh": "讨个价：偷袭次数用完了", "en": "Haggle: no ambush use left"},
+	"e_next": {"zh": "成交以后：钱包 %d 金，偷袭还剩 %d 次", "en": "After the deal: purse %d coins, %d ambush uses left"},
+	"l_paid": {"zh": "成交：交出 %d 件、补 %d 金（原总报价 %d）%s", "en": "Deal: %d items and %d coins (asked %d)%s"},
+	"u_neg": {"zh": "，谈判多抵 %d", "en": ", Negotiation +%d"},
+	"u_haggle": {"zh": "，讨个价抵 %d", "en": ", Haggle %d"},
+	"l_refused": {"zh": "不求饶：托盘上的东西回包里，照原样扣体力", "en": "Refused: the tray goes back to the bag, Vitality lost as usual"},
 	"l_took": {"zh": "%d 级质变位选了【%s】", "en": "Level %d qual slot: took %s"},
 	"l_auto": {"zh": "一路照原样拿了 %d 张（普通牌、开局质变位）", "en": "Took %d cards on the way as usual (normal picks, opening slot)"},
 	# keys
@@ -133,6 +141,8 @@ var plan: P07FaithlessChoice = null
 ## Character card keys by id (open ones) and the generic keys in order
 var card_keys: Dictionary = {}
 var generic_keys: Array[Button] = []
+## Bag items as tray keys while a ransom is open: {uid: Button}
+var tray_keys: Dictionary = {}
 var take_key: Button = null
 var cancel_key: Button = null
 var haggle_key: Button = null
@@ -289,13 +299,26 @@ func toggle_haggle() -> String:
 	return why
 
 
+## Put a bag item on the tray or take it back
+func toggle_tray(uid: int) -> String:
+	if _closed:
+		return ""
+	var why := ""
+	if plan.tray.has(uid):
+		plan.take_back(uid)
+	else:
+		why = plan.put(uid)
+	_refresh()
+	return why
+
+
 func pay() -> Dictionary:
 	if _closed:
 		return {}
 	var got := plan.pay()
 	if String(got["reason"]) == "":
 		var q: Dictionary = got["quote"]
-		log_lines.push_front(tx("l_paid") % [int(q["pay"]), int(q["base"]), _used(q)])
+		log_lines.push_front(tx("l_paid") % [int(got["given"]), int(q["due"]), int(q["price"]), _used(q)])
 		flash = ""
 	else:
 		flash = _answer(String(got["reason"]))
@@ -378,12 +401,18 @@ func generic_effect(cid: String) -> String:
 
 
 func _used(q: Dictionary) -> String:
-	match String(q["used"]):
-		P07FaithlessChoice.Q_NEG:
-			return tx("u_neg") % int(q["neg_pct"])
-		P07FaithlessChoice.Q_HAGGLE:
-			return tx("u_haggle") % int(q["haggle_pct"])
-	return tx("u_none")
+	var out := ""
+	if int(q.get("neg_extra", 0)) > 0:
+		out += tx("u_neg") % int(q["neg_extra"])
+	if int(q.get("haggle_off", 0)) > 0:
+		out += tx("u_haggle") % int(q["haggle_off"])
+	return out
+
+
+## A bag item's name
+func item_name(uid: int) -> String:
+	var inst := plan.run.board.get_item(uid) if plan.run != null else null
+	return "【%s】" % Names.of(inst.def) if inst != null else ""
 
 
 func list_text() -> String:
@@ -461,34 +490,47 @@ func preview_lines() -> Array[String]:
 		var pv := plan.preview(selected)
 		lines.append(tx("v_head") % card_name(selected))
 		if selected == P07FaithlessChoice.NEG:
-			lines.append(tx("v_now_neg") % [int(pv["paid"]), int(pv["layers"])])
+			lines.append(tx("v_now_neg"))
 			lines.append(tx("v_next_neg"))
 		else:
-			lines.append(tx("v_now_haggle"))
+			lines.append(tx("v_now_haggle") % int(pv["ambush"]) + (tx("s_no_ambush") if String(pv["why"]) != "" else ""))
 			lines.append(tx("v_next_haggle"))
 	lines.append(tx("v_cost"))
 	return lines
 
 
-func ransom_lines() -> Array[String]:
+## The balance: the head, purse and ambush (the tray keys go after these)
+func ransom_head() -> Array[String]:
 	var lines: Array[String] = []
 	if plan.event.is_empty():
 		lines.append(tx("e_none"))
 		return lines
-	var base := int(plan.event["base"])
-	lines.append(tx("e_head") % [base, plan.run.wallet.balance])
-	var shown := maxi(1, plan.layers()) if plan.record.chosen.has(P07FaithlessChoice.NEG) else maxi(1, mini(P07FaithlessChoice.NEG_MAX, plan.record.paid.size()))
-	var ways := plan.compare(shown)
-	var names := [tx("w_none"), tx("w_neg") % shown, tx("w_haggle"), tx("w_both")]
+	var parts := int(plan.event.get("parts", 1))
+	lines.append(tx("e_head") % int(plan.event["base"]) + (tx("e_merged") % parts if parts > 1 else ""))
+	lines.append(tx("e_purse") % [plan.run.wallet.balance, plan.ambush_left()])
+	return lines
+
+
+## The balance after the tray: four ways, this time, the haggle, the next state
+func ransom_lines() -> Array[String]:
+	var lines: Array[String] = []
+	if plan.event.is_empty():
+		return lines
+	var ways := plan.compare()
+	var names := [tx("w_none"), tx("w_neg"), tx("w_haggle"), tx("w_both")]
 	for i in ways.size():
-		lines.append(tx("e_way") % [names[i], int(ways[i]["pay"]), _used(ways[i])])
+		lines.append(tx("e_way") % [names[i], int(ways[i]["due"])] + _used(ways[i]))
 	var q := plan.current_quote()
-	lines.append(tx("e_now") % [int(q["pay"]), _used(q)])
+	lines.append(tx("e_now") % [int(q["items"]), int(q["neg_extra"]), int(q["haggle_off"]), int(q["due"])])
+	if int(q["over"]) > 0:
+		lines.append(tx("e_over") % int(q["over"]))
+	if int(q["neg_extra"]) > 0:
+		var capped := int(q["neg_extra"]) < floori(float(int(q["top"]) * P07FaithlessChoice.NEG_EXTRA_PCT) / 100.0)
+		lines.append(tx("e_neg_item") % item_name(plan.neg_item()).trim_prefix("【").trim_suffix("】") + (tx("e_neg_cap") if capped else ""))
 	var hw := plan.haggle_why()
 	lines.append((tx("e_haggle_on") if plan.haggle_on else tx("e_haggle_off")) if hw == "" else tx("h_" + hw))
-	if plan.holds(P07FaithlessChoice.NEG):
-		var after := mini(P07FaithlessChoice.NEG_MAX, plan.record.paid.size() + (0 if plan.record.paid.has(String(plan.event["id"])) else 1))
-		lines.append(tx("e_next") % [after, after * P07FaithlessChoice.NEG_PCT])
+	var spend := 1 if int(q["haggle_off"]) > 0 else 0
+	lines.append(tx("e_next") % [plan.run.wallet.balance - int(q["due"]), plan.ambush_left() - spend])
 	return lines
 #endregion
 
@@ -546,7 +588,7 @@ func _refresh_list() -> void:
 				b.set_pressed_no_signal(selected == cid)
 				card_keys[cid] = b
 				flow.add_child(b)
-				_line_in(_list, tx("r_" + cid), 15, INK)
+				_line_in(_list, tx("r_" + cid) + (tx("s_" + String(row["why"])) if String(row["why"]) != "" else ""), 15, INK)
 			else:
 				var tag := ""
 				match state:
@@ -583,10 +625,23 @@ func _refresh_right() -> void:
 	haggle_key = null
 	pay_key = null
 	refuse_key = null
+	tray_keys.clear()
 	if plan.run == null:
 		return
 	if flash != "":
 		_line_in(_right, flash, 16, GOLD)
+	for line in ransom_head():
+		_line_in(_right, line, 16, INK)
+	if not plan.event.is_empty():
+		var rows := plan.tray_rows().filter(func(r): return String(r["why"]) == "")
+		_line_in(_right, tx("e_tray") if not rows.is_empty() else tx("e_tray_none"), 15, GOLD)
+		var flow := _flow(_right, "Tray")
+		for row in rows:
+			var uid := int(row["uid"])
+			var b := StoneChip.make(tx("e_item") % [item_name(uid), int(row["value"])], func(): toggle_tray(uid))
+			b.set_pressed_no_signal(bool(row["on"]))
+			tray_keys[uid] = b
+			flow.add_child(b)
 	for line in ransom_lines():
 		_line_in(_right, line, 16, INK)
 	if not plan.event.is_empty():
@@ -611,6 +666,6 @@ func _refresh() -> void:
 	event_key.disabled = not on or not plan.event.is_empty()
 	reload_key.disabled = not on
 	chapter_key.disabled = not on or not plan.event.is_empty()
-	(_right.get_parent() as ScrollContainer).scroll_vertical = 0
+	(_right.get_parent() as ScrollContainer).scroll_vertical = 0     # each step starts at the top of the column
 	(_list.get_parent() as ScrollContainer).scroll_vertical = 0
 #endregion

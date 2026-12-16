@@ -1,7 +1,8 @@
 ## P07-1T faithless character cards practice window ([P07FaithlessChoiceWindow]), zh and en: marked as practice; the
 ## opening slot as usual; Next qual slot stops on level 6 with the two playable cards as keys and six rules-only rows;
-## click a card: what it gives now and next, Take it / Cancel (cancel spends nothing); a ransom shows the real price and
-## the four ways; Haggle on / Pay / Refuse; save and load, next chapter, the level 18 slot generic only; start over;
+## click a card: what it gives now and next, Take it / Cancel (cancel spends nothing); a ransom shows the real total,
+## purse and ambush uses, the bag goods as tray keys and the four ways; tray on / off, Haggle on / off / Pay / Refuse
+## (12-16 revision); save and load, next chapter, the level 18 slot generic only; start over;
 ## not declared / another character keep the original path; back; the sample, uid counter, random stream untouched.
 ## Fit: zh / en x small / medium / large in three states, keys not cut and inside the window, columns and keys apart.
 extends RefCounted
@@ -45,7 +46,7 @@ static func _take(w: P07FaithlessChoiceWindow, cid: String) -> void:
 
 
 static func frame_choice_flow(t: TestCase, root: Window) -> void:
-	t.begin("P07-1T · 专属质变牌演练窗（中、英）：标明演练；开局照原样；6 级位两张能选、六张只看规则；点牌看现在和下次、取消不占位；选了只占这一位；求饶看原价和四种付法；讨个价、付钱、不求饶；存读、换章；18 级只给通用；重练；没明确选和别的角色照原样；返回；样例、编号、随机流不动")
+	t.begin("P07-1T · 专属质变牌演练窗（中、英）：标明演练；开局照原样；6 级位两张能选、六张只看规则；点牌看现在和下次、取消不占位；选了只占这一位；求饶看原总报价、托盘和四种用法；放上拿回、讨个价开关、付钱、不求饶；存读、换章；18 级只给通用；重练；没明确选和别的角色照原样；返回；样例、编号、随机流不动")
 	var keep_lang := UiText.lang
 	var src := TOOL.make_sample()
 	if src == null:
@@ -82,11 +83,14 @@ static func frame_choice_flow(t: TestCase, root: Window) -> void:
 		t.check(w.advance_key.disabled and w.take_key == null, "%s：在质变位上不能跳过；没点牌没有确认键" % lang)
 		(w.card_keys["01P2"] as Button).pressed.emit()
 		text = w.list_text()
-		t.check(text.contains(W.tx("v_head") % w.card_name("01P2")) and text.contains(W.tx("v_now_neg") % [0, 0]) and _has(text, "v_next_neg") and _has(text, "v_cost"),
-			"%s：点谈判：写现在 0 层、下次起生效、只占这一位" % lang)
+		t.check(text.contains(W.tx("v_head") % w.card_name("01P2")) and _has(text, "v_now_neg") and _has(text, "v_next_neg") and _has(text, "v_cost"),
+			"%s：点谈判：写现在不用花、下次起每次求饶自动、只占这一位" % lang)
 		t.check(w.take_key != null and w.cancel_key != null and w.plan.record.chosen.is_empty(), "%s：有「就选它」「取消」，还没选" % lang)
 		w.cancel_key.pressed.emit()
 		t.check(w.selected == "" and w.take_key == null and w.card_keys.size() == 2 and w.plan.record.slots.is_empty(), "%s：取消：不占位，牌键还在" % lang)
+		(w.card_keys["01S2"] as Button).pressed.emit()
+		t.check(w.list_text().contains(W.tx("v_now_haggle") % 3) and _has(w.list_text(), "v_next_haggle"), "%s：点讨个价：写偷袭还剩 3 次、成交才扣" % lang)
+		w.cancel_key.pressed.emit()
 		_take(w, "01P2")
 		t.check(w.plan.record.chosen == (["01P2"] as Array[String]) and w.card_keys.is_empty() and w.report_text().contains(W.tx("l_took") % [6, w.card_name("01P2")]),
 			"%s：选了谈判：只占 6 级这一位，记一行" % lang)
@@ -94,29 +98,47 @@ static func frame_choice_flow(t: TestCase, root: Window) -> void:
 		w.event_key.pressed.emit()
 		var base := int(w.plan.event["base"])
 		text = w.report_text()
-		t.check(text.contains(W.tx("e_head") % [base, w.plan.run.wallet.balance]) and text.contains(W.tx("e_way") % [W.tx("w_none"), base, ""]),
-			"%s：求饶：写原价 %d、钱包、不用牌的价" % [lang, base])
+		t.check(text.contains(W.tx("e_head") % base) and text.contains(W.tx("e_purse") % [w.plan.run.wallet.balance, 3]) and text.contains(W.tx("e_way") % [W.tx("w_none"), base]),
+			"%s：求饶：写原总报价 %d、钱包、偷袭、不用牌补多少" % [lang, base])
+		t.check(_has(text, "e_tray") and w.tray_keys.size() == 3 and text.contains(W.tx("e_item") % [w.item_name(TOOL.good_uid(w.plan.run, TOOL.GOODS[0][0])), 7]),
+			"%s：托盘：包里三件货是键，写名字和估价（碎水晶 7）" % lang)
 		t.check(text.contains(W.tx("h_not_held")) and w.haggle_key.disabled and not w.pay_key.disabled, "%s：没有讨个价：键灰" % lang)
 		t.check(w.event_key.disabled and w.advance_key.disabled and w.chapter_key.disabled, "%s：等着答复时不能再开、往下走、换章" % lang)
+		var crystal := TOOL.good_uid(w.plan.run, TOOL.GOODS[0][0])
+		(w.tray_keys[crystal] as Button).pressed.emit()
+		var q := w.plan.current_quote()
+		text = w.report_text()
+		t.check(w.plan.tray == [crystal] and (w.tray_keys[crystal] as Button).button_pressed and text.contains(W.tx("e_now") % [7, 3, 0, base - 10]) and _has(text, "e_neg_item"),
+			"%s：碎水晶放上：托盘 7 + 谈判多抵 3，补 %d 金，写谈判算的是哪件" % [lang, base - 10])
+		(w.tray_keys[crystal] as Button).pressed.emit()
+		t.check(w.plan.tray.is_empty() and not (w.tray_keys[crystal] as Button).button_pressed, "%s：再点：拿回来" % lang)
+		(w.tray_keys[crystal] as Button).pressed.emit()
 		var coins := w.plan.run.wallet.balance
 		w.pay_key.pressed.emit()
-		t.check(w.plan.run.wallet.balance == coins - base and w.report_text().contains(W.tx("l_paid") % [base, base, ""]) and w.pay_key == null,
-			"%s：付原价（这一笔只影响以后），记一行" % lang)
+		t.check(w.plan.run.wallet.balance == coins - int(q["due"]) and w.report_text().contains(W.tx("l_paid") % [1, int(q["due"]), base, w._used(q)]) and w.pay_key == null
+			and w.plan.run.board.get_item(crystal) == null, "%s：成交：交出水晶、补 %d 金，记一行" % [lang, int(q["due"])])
 		w.advance_key.pressed.emit()
 		t.eq(w.card_keys.keys(), ["01S2"], "%s：12 级位：只剩讨个价能选" % lang)
 		t.check(w.list_text().contains("%s · %s" % [w.card_name("01P2"), W.tx("s_taken")]), "%s：谈判写已选" % lang)
 		_take(w, "01S2")
 		w.event_key.pressed.emit()
-		t.check(not w.haggle_key.disabled and _has(w.report_text(), "e_haggle_off"), "%s：有讨个价：键能按，这一次还没用" % lang)
+		t.check(not w.haggle_key.disabled and _has(w.report_text(), "e_haggle_off") and w.tray_keys.size() == 2, "%s：有讨个价：键能按，这一次还没用；托盘键剩两件" % lang)
+		(w.tray_keys[TOOL.good_uid(w.plan.run, TOOL.GOODS[1][0])] as Button).pressed.emit()
+		t.check(_has(w.report_text(), "e_neg_cap"), "%s：陶俑放上：谈判到了 25%% 的上限" % lang)
 		w.haggle_key.pressed.emit()
-		var q := w.plan.current_quote()
-		t.check(w.plan.haggle_on and _has(w.report_text(), "e_haggle_on") and w.report_text().contains(W.tx("e_now") % [int(q["pay"]), w._used(q)]),
-			"%s：开讨个价：写这一次应付 %d%s" % [lang, int(q["pay"]), w._used(q)])
-		t.eq(q["used"], F.Q_HAGGLE, "%s：1 层谈判 8%% 不如讨个价 15%%" % lang)
+		q = w.plan.current_quote()
+		text = w.report_text()
+		t.check(w.plan.haggle_on and _has(text, "e_haggle_on") and text.contains(W.tx("e_now") % [int(q["items"]), int(q["neg_extra"]), int(q["haggle_off"]), 0])
+			and text.contains(W.tx("e_over") % int(q["over"])) and text.contains(W.tx("e_next") % [w.plan.run.wallet.balance, 2]),
+			"%s：开讨个价：写补 0、多出 %d 不找零、成交后偷袭剩 2" % [lang, int(q["over"])])
+		w.haggle_key.pressed.emit()
+		t.check(not w.plan.haggle_on and w.plan.ambush_left() == 3 and _has(w.report_text(), "e_haggle_off"), "%s：撤回讨个价：不扣" % lang)
+		w.haggle_key.pressed.emit()
 		w.pay_key.pressed.emit()
-		t.check(w.plan.record.haggled.size() == 1 and w.report_text().contains(W.tx("l_paid") % [int(q["pay"]), base, w._used(q)]), "%s：按讨个价付，记一行" % lang)
+		t.check(w.plan.record.haggled.size() == 1 and w.plan.ambush_left() == 2 and w.report_text().contains(W.tx("l_paid") % [1, 0, base, w._used(q)]),
+			"%s：成交：交 1 次偷袭，记一行" % lang)
 		w.reload_key.pressed.emit()
-		t.check(w.flash == W.tx("x_reloaded") and w.plan.record.chosen.size() == 2 and w.plan.record.paid.size() == 2, "%s：存档再读：牌和记录都在" % lang)
+		t.check(w.flash == W.tx("x_reloaded") and w.plan.record.chosen.size() == 2 and w.plan.record.paid.size() == 2 and w.plan.ambush_left() == 2, "%s：存档再读：牌、记录、偷袭都在" % lang)
 		w.chapter_key.pressed.emit()
 		t.check(w.flash == W.tx("x_chapter") and w.list_text().contains(W.tx("f_char") % [Names.of(w.plan.run.character), w.plan.practice_level().level(), 2]),
 			"%s：下一章：写第 2 章" % lang)
@@ -129,9 +151,13 @@ static func frame_choice_flow(t: TestCase, root: Window) -> void:
 		w.take_key.pressed.emit()
 		t.check(w.plan.record.slots.size() == 3 and not bool(w.plan.record.slots[2]["card"]), "%s：18 级拿了通用牌" % lang)
 		w.event_key.pressed.emit()
+		var fur := TOOL.good_uid(w.plan.run, TOOL.GOODS[2][0])
+		(w.tray_keys[fur] as Button).pressed.emit()
+		w.haggle_key.pressed.emit()
 		var vit := w.plan.run.vitality.current
 		w.refuse_key.pressed.emit()
-		t.check(w.report_text().contains(W.tx("l_refused")) and w.plan.record.paid.size() == 2 and w.plan.run.vitality.current <= vit, "%s：不求饶：不算成交" % lang)
+		t.check(w.report_text().contains(W.tx("l_refused")) and w.plan.record.paid.size() == 2 and w.plan.run.vitality.current <= vit and w.plan.ambush_left() == 2
+			and w.plan.run.board.get_item(fur) != null, "%s：不求饶：毛皮回包里、偷袭不扣、不算成交" % lang)
 		w.restart_key.pressed.emit()
 		t.check(w.plan.record.chosen.is_empty() and w.log_lines.is_empty() and w.list_text().contains(W.tx("p_opening")), "%s：重新开始：回到开局" % lang)
 		w.back_key.pressed.emit()
@@ -190,6 +216,7 @@ static func frame_choice_fit(t: TestCase, root: Window) -> void:
 						w.advance_key.pressed.emit()
 						_take(w, "01S2")
 						w.event_key.pressed.emit()
+						(w.tray_keys[TOOL.good_uid(w.plan.run, TOOL.GOODS[1][0])] as Button).pressed.emit()
 						w.haggle_key.pressed.emit()
 					"slot_18":
 						w.pay_key.pressed.emit()
@@ -202,7 +229,7 @@ static func frame_choice_fit(t: TestCase, root: Window) -> void:
 				for k in [w.take_key, w.cancel_key]:
 					if k != null:
 						list_keys.append(k)
-				var right_keys: Array = []
+				var right_keys: Array = w.tray_keys.values()
 				for k in [w.haggle_key, w.pay_key, w.refuse_key]:
 					if k != null:
 						right_keys.append(k)
@@ -225,7 +252,7 @@ static func frame_choice_fit(t: TestCase, root: Window) -> void:
 					var g := (k as Control).get_global_rect()
 					if g.position.x < right.position.x - 0.5 or g.end.x > right.end.x + 0.5:
 						wide.append((k as Button).text)
-				t.eq(wide, [], "%s %s：牌键、付钱键不伸出各自的栏" % [tag, step])
+				t.eq(wide, [], "%s %s：牌键、托盘键、付钱键不伸出各自的栏" % [tag, step])
 			_close(w)
 	_mute(root, false)
 	UiText.lang = keep_lang

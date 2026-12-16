@@ -1,10 +1,11 @@
 ## P07-1T the faithless Andreus picks his own character cards at the normal qual slots ([P07FaithlessChoice]) on a
 ## real new run: who may (explicit faithless only), which pick is a slot (6 / 12 / 18 / 24 / 30, not the opening one,
-## not repicks), one card a slot and five a trip, the real generic fallback; the eight rows (passives / event cards,
-## rules only, hidden without the system); the three paths; the ransom against the real offer and payment: 01P2 layers
-## (accepted, deduped, retroactive, at most 3, the current payment only later), 01S2 once an event, -15 %, at least 1
-## coin, the higher one never both, not free / core; refusing, short, paying twice; save / load mid-event, a bad save,
-## the constructed chapter change and pause; faith change refused; the sample, uid counter, random stream untouched.
+## not repicks), one card a slot and five a trip, the real generic fallback, a real skip gives nothing back; the eight
+## rows (passives / event cards, rules only, hidden without the system); the three paths; the ransom (12-16 revision)
+## against the real offer, valuation and payment: the tray (the ransom screen's own rule), 01P2 counts the dearest
+## tray item 1.5 times up to 25 % of the total, 01S2 gives one ambush use for 40 % once an event, all rounded down,
+## no change; refusing, short, paying twice, merged offers, no ambush left; save / load mid-event, a bad save, the
+## constructed chapter change and pause; faith change refused; the sample, uid counter, random stream untouched.
 extends RefCounted
 
 const F := preload("res://core/run/faith/p07_faithless_choice.gd")
@@ -24,10 +25,13 @@ static func _slot_take(s: P07FaithlessChoice, cid: String) -> String:
 	return String(s.take_card(cid)["reason"])
 
 
-## One ransom on the copy, paid ([param haggle] = with the haggle); returns the paid quote ({} = not paid)
-static func _ransom(s: P07FaithlessChoice, haggle: bool = false) -> Dictionary:
+## One ransom on the copy with [param goods] (item ids) on the tray, paid ([param haggle] = with 01S2); returns the
+## paid quote ({} = not paid)
+static func _ransom(s: P07FaithlessChoice, haggle: bool = false, goods: Array = []) -> Dictionary:
 	if String(s.open_event()["reason"]) != "":
 		return {}
+	for g in goods:
+		s.put(TOOL.good_uid(s.run, g))
 	if haggle:
 		s.set_haggle(true)
 	var got := s.pay()
@@ -47,29 +51,41 @@ static func _states(s: P07FaithlessChoice) -> Dictionary:
 
 
 static func run_rules(t: TestCase) -> void:
-	t.begin("P07-1T · 八张牌与报价：表序 01P1～01P4、01S1～01S4，只接谈判和讨个价；谈判每层 8%、最多 3 层；讨个价 15%、最低 1 金；取高不相加；折扣向下取整；免单不打折")
+	t.begin("P07-1T · 八张牌与天平规则：表序 01P1～01P4、01S1～01S4，只接谈判和讨个价；谈判托盘最贵一件 1.5 倍、多抵封顶原总报价 25%；讨个价抵 40%；三处向下取整、相加、不找零；卡上手算 100 / 40 → 60、40、20、0")
 	t.eq(F.card_ids(), ["01P1", "01P2", "01P3", "01P4", "01S1", "01S2", "01S3", "01S4"] as Array[String], "八个编号按表序")
 	t.eq(F.card_ids().map(func(c): return F.kind_of(c)), [F.PASSIVE, F.PASSIVE, F.PASSIVE, F.PASSIVE, F.SPECIAL, F.SPECIAL, F.SPECIAL, F.SPECIAL], "前四张局内被动，后四张事件特殊")
 	t.eq(F.card_ids().filter(func(c): return F.wired(c)), ["01P2", "01S2"], "只有谈判和讨个价接进演练")
+	var card: Array = []
+	for pair in [[false, false], [true, false], [false, true], [true, true]]:
+		card.append(int(F.offer_quote(100, [40], pair[0], pair[1])["due"]))
+	t.eq(card, [60, 40, 20, 0], "卡上手算：原总报价 100、托盘一件 40：无牌补 60，谈判补 40，讨个价补 20，两张都用补 0")
 	var cases := [
-		[30, 0, false, 30, F.Q_NONE], [30, 1, false, 28, F.Q_NEG], [30, 2, false, 26, F.Q_NEG], [30, 3, false, 23, F.Q_NEG],
-		[30, 7, false, 23, F.Q_NEG], [30, 0, true, 26, F.Q_HAGGLE], [30, 1, true, 26, F.Q_HAGGLE], [30, 2, true, 26, F.Q_NEG],
-		[30, 3, true, 23, F.Q_NEG], [100, 1, true, 85, F.Q_HAGGLE], [100, 2, true, 84, F.Q_NEG], [7, 0, true, 6, F.Q_HAGGLE],
-		[1, 0, true, 1, F.Q_HAGGLE], [1, 3, false, 1, F.Q_NEG], [0, 0, true, 0, F.Q_NONE], [0, 3, false, 0, F.Q_NONE],
+		# price, values, neg, haggle -> neg_extra, haggle_off, due, over
+		[30, [], true, false, 0, 0, 30, 0], [30, [7], true, false, 3, 0, 20, 0], [30, [18], true, false, 7, 0, 5, 0],
+		[30, [18], true, true, 7, 12, 0, 7], [30, [], false, true, 0, 12, 18, 0], [30, [18, 18], true, false, 7, 0, 0, 13],
+		[100, [18, 18], true, false, 9, 0, 55, 0], [100, [41], true, false, 20, 0, 39, 0], [101, [], false, true, 0, 40, 61, 0],
+		[3, [1], true, true, 0, 1, 1, 0], [0, [10], true, true, 0, 0, 0, 10], [60, [50], true, false, 15, 0, 0, 5],
 	]
 	for c in cases:
-		var q := F.quote(int(c[0]), int(c[1]), bool(c[2]))
-		t.eq([int(q["pay"]), String(q["used"]), int(q["base"]) - int(q["pay"]) == int(q["off"])], [int(c[3]), String(c[4]), true],
-			"原价 %d、谈判 %d 层、讨个价 %s → 应付 %d（%s）" % [c[0], c[1], c[2], c[3], c[4]])
+		var q := F.offer_quote(int(c[0]), c[1], bool(c[2]), bool(c[3]))
+		t.eq([int(q["neg_extra"]), int(q["haggle_off"]), int(q["due"]), int(q["over"])], [c[4], c[5], c[6], c[7]],
+			"原总报价 %d、托盘 %s、谈判 %s、讨个价 %s → 多抵 %d、抵 %d、补 %d、多 %d" % [c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7]])
 	var bad: Array = []
-	for base in range(0, 301):
-		for n in 4:
-			var both := int(F.quote(base, n, true)["pay"])
-			var best := mini(int(F.quote(base, n, false)["pay"]), int(F.quote(base, 0, true)["pay"]))
-			var summed := maxi(0, base - floori(float(base * (n * F.NEG_PCT + F.HAGGLE_PCT)) / 100.0))
-			if both != best or (base > 0 and both < 1) or (base > 20 and both <= summed and summed != best):
-				bad.append([base, n, both, best])
-	t.eq(bad, [], "原价 0～300 × 谈判 0～3 层：两张都有 = 两种单用里便宜的那个，有价时至少 1 金，从不按相加算")
+	for price in range(0, 121, 3):
+		for top in [0, 1, 5, 17, 40, 90]:
+			for pair in [[false, false], [true, false], [false, true], [true, true]]:
+				var vals := [top, maxi(0, top - 3)] if top > 0 else []
+				var q := F.offer_quote(price, vals, pair[0], pair[1])
+				var items := 0
+				for v in vals:
+					items += v
+				var ne := mini(floori(top / 2.0), floori(price / 4.0)) if pair[0] and top > 0 and price > 0 else 0
+				var ho := floori(price * 0.4) if pair[1] and price > 0 else 0
+				if int(q["neg_extra"]) != ne or int(q["haggle_off"]) != ho or int(q["due"]) != maxi(0, price - items - ne - ho) or int(q["over"]) != maxi(0, items + ne + ho - price):
+					bad.append([price, vals, pair])
+	t.eq(bad, [], "原总报价 0～120 × 托盘 6 种 × 四种用法：手算（最贵一件的一半、封顶四分之一、四成，各自向下取整再相加）对得上")
+	t.eq([int(F.layer_quote(30, 0, false)["pay"]), int(F.layer_quote(30, 2, false)["pay"]), int(F.layer_quote(30, 1, true)["pay"]), int(F.layer_quote(30, 3, true)["pay"])],
+		[30, 26, 26, 23], "历史对照（12-15 版层数折扣）还在，只给记录表用")
 
 
 static func run_who(t: TestCase) -> void:
@@ -137,8 +153,8 @@ static func run_slots(t: TestCase) -> void:
 	t.eq(s.take_card("01P1")["reason"], F.X_CARD, "只看规则的牌不能选")
 	t.eq(s.take_card("01X9")["reason"], F.X_CARD, "不认识的编号不能选")
 	var done0 := lv.qual_done
-	var nxt := s.preview(F.NEG)
-	t.eq([nxt["layers"], s.record.chosen.size(), lv.qual_done], [0, 0, done0], "预览什么也不动")
+	var nxt := s.preview(F.HAGGLE)
+	t.eq([nxt["ambush"], nxt["why"], s.record.chosen.size(), lv.qual_done], [3, "", 0, done0], "预览讨个价：写偷袭还剩 3 次，什么也不动")
 	t.eq(s.take_card(F.NEG)["reason"], "", "6 级选谈判")
 	t.eq([lv.qual_done, s.record.chosen, s.record.slots.size()], [done0 + 1, ["01P2"] as Array[String], 1], "只占这一个质变位，记下谈判")
 	t.check(String(s.slot_now()["kind"]) != F.K_SLOT, "这一位用掉了（现在是 %s）" % s.slot_now()["kind"])
@@ -201,84 +217,113 @@ static func run_slots(t: TestCase) -> void:
 
 
 static func run_paths(t: TestCase) -> void:
-	t.begin("P07-1T · 三条路径（真实开局、真实开价和付款）：被动先、特殊先都跨两个质变位，两张牌一起影响后面的求饶；只取通用不打折")
+	t.begin("P07-1T · 三条路径（真实开局、真实开价、估价和付款）：每位之后一场求饶，托盘依次碎水晶、陶俑、毛皮；被动先、特殊先都跨两个质变位，两张牌一起作用在后面的求饶；只取通用照原价")
 	var src := TOOL.make_sample()
 	if src == null:
 		t.check(false, "样例")
 		return
+	var v: Array = []
+	for g in TOOL.GOODS:
+		v.append(src.events.ransom_value_of(src.board.get_item(TOOL.good_uid(src, g[0]))))
+	t.check(v[0] < v[1] and v[1] == v[2] and v[0] > 0, "三件货的真实估价：碎水晶 %d，陶俑 %d，毛皮 %d" % v)
 	var p := TOOL.path(src, [F.NEG, F.HAGGLE, "g"], [false, true, true])
 	var rows: Array = p["rows"]
-	var base := int((rows[0]["quote"] as Dictionary).get("base", 0))
-	t.check(base > 0 and rows.all(func(r): return int(r["quote"]["base"]) == base), "每次开价都是真实的 %d 金" % base)
+	var base := int((rows[0]["quote"] as Dictionary).get("price", 0))
+	t.check(base > 0 and rows.all(func(r): return int(r["quote"]["price"]) == base and bool(r["paid"])), "每次开价都是真实的 %d 金，三场都成交" % base)
+	var want := [F.offer_quote(base, [v[0]], true, false), F.offer_quote(base, [v[1]], true, true), F.offer_quote(base, [v[2]], true, true)]
 	t.eq(rows.map(func(r): return r["took"]), ["01P2", "01S2", String(rows[2]["took"])], "被动先：6 级谈判、12 级讨个价、18 级通用")
-	t.eq(rows.map(func(r): return [int(r["quote"]["pay"]), String(r["quote"]["used"]), int(r["layers_after"])]),
-		[[base, F.Q_NONE, 1], [int(F.quote(base, 1, true)["pay"]), F.Q_HAGGLE, 2], [int(F.quote(base, 2, true)["pay"]), F.Q_NEG, 3]],
-		"被动先：第一场原价（当前付款只影响以后），第二场讨个价胜过 1 层，第三场 2 层谈判胜过讨个价")
-	t.eq((p["session"] as P07FaithlessChoice).record.haggled.keys(), [String(rows[1]["event"])], "讨个价只算用在第二场")
+	t.eq(rows.map(func(r): return [int(r["quote"]["neg_extra"]), int(r["quote"]["haggle_off"]), int(r["quote"]["due"])]),
+		want.map(func(w): return [int(w["neg_extra"]), int(w["haggle_off"]), int(w["due"])]), "被动先：第一场只有谈判，第二、三场两张一起")
+	t.eq(rows.map(func(r): return int(r["ambush"])), [3, 2, 1], "被动先：讨个价每场交一次偷袭")
+	t.eq(rows.map(func(r): return int(r["wallet"])), [TOOL.FUNDS - int(want[0]["due"]), TOOL.FUNDS - int(want[0]["due"]) - int(want[1]["due"]),
+		TOOL.FUNDS - int(want[0]["due"]) - int(want[1]["due"]) - int(want[2]["due"])], "被动先：钱包只少补的金")
 	(p["session"] as P07FaithlessChoice).close()
 	var q := TOOL.path(src, [F.HAGGLE, F.NEG, "g"], [true, true, true])
 	rows = q["rows"]
-	t.eq(rows.map(func(r): return [int(r["quote"]["pay"]), String(r["quote"]["used"]), int(r["layers_after"])]),
-		[[int(F.quote(base, 0, true)["pay"]), F.Q_HAGGLE, 0], [int(F.quote(base, 1, true)["pay"]), F.Q_HAGGLE, 2], [int(F.quote(base, 2, true)["pay"]), F.Q_NEG, 3]],
-		"特殊先：先讨价；12 级才选谈判，之前那一场无信期间成交也算一层")
+	want = [F.offer_quote(base, [v[0]], false, true), F.offer_quote(base, [v[1]], true, true), F.offer_quote(base, [v[2]], true, true)]
+	t.eq(rows.map(func(r): return [int(r["quote"]["neg_extra"]), int(r["quote"]["haggle_off"]), int(r["quote"]["due"]), int(r["ambush"])]),
+		[[0, int(want[0]["haggle_off"]), int(want[0]["due"]), 2], [int(want[1]["neg_extra"]), int(want[1]["haggle_off"]), int(want[1]["due"]), 1],
+		[int(want[2]["neg_extra"]), int(want[2]["haggle_off"]), int(want[2]["due"]), 0]], "特殊先：先只讨价；12 级选了谈判之后两张一起；偷袭 3 → 0")
 	(q["session"] as P07FaithlessChoice).close()
 	var gp := TOOL.path(src, ["g", "g", "g"], [true, true, true])
 	rows = gp["rows"]
-	t.eq(rows.map(func(x): return [int(x["quote"]["pay"]), bool(x["open"])]), [[base, true], [base, true], [base, true]], "只取通用：三场都原价，三位都还开着专属牌")
+	t.eq(rows.map(func(x): return [int(x["quote"]["due"]), bool(x["open"]), int(x["ambush"])]),
+		[[base - v[0], true, 3], [base - v[1], true, 3], [base - v[2], true, 3]], "只取通用：只按托盘估价抵，三位都还开着专属牌，偷袭不动")
 	t.eq((gp["session"] as P07FaithlessChoice).record.chosen.size(), 0, "只取通用：没有专属牌")
 	(gp["session"] as P07FaithlessChoice).close()
 	src.dispose()
 
 
 static func run_ransom(t: TestCase) -> void:
-	t.begin("P07-1T · 求饶：真实开价和付款；谈判按无信期间不同场次去重、追认、最多 3 层；讨个价每场一次、取消不扣；不求饶、钱不够、重复付都不算；核心和免单不讨价；暂停不计")
+	t.begin("P07-1T · 求饶（12-16 版）：真实开价、估价和付款；托盘按求饶屏的规则；谈判自动、只算最贵一件、碎了按碎价、封顶；讨个价每场一次、成交才扣偷袭、撤回不扣；不求饶、钱不够、重复付都不算；合并报价按总价；没偷袭不讨价；暂停不生效")
 	var src := TOOL.make_sample()
 	if src == null:
 		t.check(false, "样例")
 		return
 	var s := _session(src)
+	var crystal := TOOL.good_uid(s.run, TOOL.GOODS[0][0])
+	var figure := TOOL.good_uid(s.run, TOOL.GOODS[1][0])
+	var fur := TOOL.good_uid(s.run, TOOL.GOODS[2][0])
+	t.eq(s.put(figure), F.X_NO_EVENT, "没有求饶时不能放托盘")
 	t.eq(s.pay()["reason"], F.X_NO_EVENT, "没有求饶时付钱：拒绝")
 	t.eq(s.open_event()["reason"], "", "开一场求饶（构造的败仗，真实开价）")
 	var base := int(s.event["base"])
-	t.eq(base, int(s.run.events.pending_ransom["price"]), "原价就是真实开价")
+	t.eq([base, int(s.event["parts"])], [int(s.run.events.pending_ransom["price"]), 1], "原总报价就是真实开价，一笔")
 	t.eq(s.open_event()["reason"], F.X_EVENT_OPEN, "等着答复时不能再开一场")
 	t.eq(s.advance()["reason"], F.X_EVENT_OPEN, "等着答复时不能往下走")
 	t.eq(s.change_chapter()["reason"], F.X_EVENT_OPEN, "等着答复时不能换章")
+	var rows := s.tray_rows()
+	t.eq(rows.filter(func(r): return String(r["why"]) == "").map(func(r): return int(r["uid"])), [crystal, figure, fur], "能上托盘的是三件货")
+	t.check(rows.filter(func(r): return String(r["why"]) == F.T_BAG).size() == 2, "装着东西的两只皮包不能上（求饶屏的规则）")
+	t.eq([s.put(figure), s.put(figure)], ["", F.T_ON], "陶俑放上去；再放一次：已在托盘")
+	t.check(s.take_back(figure) and s.tray.is_empty() and not s.take_back(figure), "拿回来；不在托盘上的拿不回")
+	s.run.board.get_item(fur).state[ItemInstance.LOCKED_KEY] = true
+	t.eq(s.put(fur), F.T_LOCKED, "玩家锁上的不能上托盘（构造：副本里锁上）")
+	s.run.board.get_item(fur).state.erase(ItemInstance.LOCKED_KEY)
 	t.eq(s.haggle_why(), F.H_NOT_HELD, "没有讨个价")
 	t.eq(s.set_haggle(true), F.H_NOT_HELD, "没有讨个价：开不了")
+	s.put(crystal)
+	var cv := s.run.events.ransom_value_of(s.run.board.get_item(crystal))
+	var q := s.current_quote()
+	t.eq([int(q["items"]), int(q["neg_extra"]), int(q["due"])], [cv, 0, base - cv], "没有谈判：托盘只按估价抵")
 	var coins := s.run.wallet.balance
-	t.eq(s.pay()["reason"], "", "付原价")
-	t.eq([s.run.wallet.balance, s.record.paid.size(), s.run.events.pending_ransom.is_empty()], [coins - base, 1, true], "真实付款：扣钱、天平清空、记一场（没牌也记，无信期间）")
-	t.check(s.run.events.pay_ransom(base) != "" and s.run.wallet.balance == coins - base, "再调一次真实付款：拒绝，钱不动")
+	t.eq(s.pay()["reason"], "", "成交")
+	t.eq([s.run.wallet.balance, s.run.board.get_item(crystal) == null, s.record.paid.size(), s.run.events.pending_ransom.is_empty()], [coins - (base - cv), true, 1, true],
+		"真实付款：补的金从钱包出，水晶归对方，天平清空，记一场")
+	t.check(s.run.events.pay_ransom(base) != "" and s.run.wallet.balance == coins - (base - cv), "再调一次真实付款：拒绝，钱不动")
 	t.eq(s.pay()["reason"], F.X_NO_EVENT, "再按付钱：没有求饶")
-	_ransom(s)
 	t.eq(_slot_take(s, F.NEG), "", "选谈判")
-	t.eq(s.layers(), 2, "追认：选之前无信期间成交的两场，立刻 2 层")
 	s.open_event()
+	s.put(figure)
+	s.put(fur)
+	var fv := s.run.events.ransom_value_of(s.run.board.get_item(figure))
+	q = s.current_quote()
+	t.eq([s.neg_item(), int(q["top"]), int(q["neg_extra"])], [figure, fv, mini(floori(fv / 2.0), floori(base / 4.0))], "同价两件：只按先放的陶俑多抵一次，封顶原总报价的 25%")
 	var vit := s.run.vitality.current
-	var paid0 := s.record.paid.size()
 	t.eq(s.refuse()["reason"], "", "不求饶")
-	t.check(s.record.paid.size() == paid0 and s.run.vitality.current <= vit and s.event.is_empty(), "不求饶：不算成交，体力照原样扣（%d → %d）" % [vit, s.run.vitality.current])
+	t.check(s.record.paid.size() == 1 and s.run.board.get_item(figure) != null and s.run.board.get_item(fur) != null and s.run.vitality.current <= vit and s.tray.is_empty(),
+		"不求饶：不算成交，托盘上的回包里，体力照原样扣（%d → %d）" % [vit, s.run.vitality.current])
 	t.eq(s.refuse()["reason"], F.X_NO_EVENT, "没有求饶时不求饶：拒绝")
 	t.eq(_slot_take(s, F.HAGGLE), "", "选讨个价")
 	s.open_event()
-	t.eq(s.haggle_why(), "", "讨个价能用")
-	t.eq([s.set_haggle(true), s.haggle_on, s.current_quote()["used"]], ["", true, F.Q_NEG], "2 层谈判 16% 胜过讨个价 15%：开着也按谈判")
+	t.eq([s.haggle_why(), s.ambush_left()], ["", 3], "讨个价能用，偷袭 3 次")
+	t.eq([s.set_haggle(true), s.haggle_on, int(s.current_quote()["haggle_off"])], ["", true, floori(base * 0.4)], "开讨个价：抵原总报价的 40%")
 	s.set_haggle(false)
-	t.eq([s.haggle_on, s.record.haggled.size()], [false, 0], "取消讨个价：不扣")
+	t.eq([s.haggle_on, s.record.haggled.size(), s.ambush_left()], [false, 0, 3], "撤回：不扣")
+	s.set_haggle(true)
 	var short_by := s.run.wallet.balance
 	s.run.wallet.spend(short_by, &"probe")
 	t.eq(s.pay()["reason"], F.X_SHORT, "钱不够：拒绝")
-	t.check(not s.event.is_empty() and not s.run.events.pending_ransom.is_empty() and s.record.paid.size() == paid0, "钱不够：求饶还在，什么也没记")
+	t.check(not s.event.is_empty() and not s.run.events.pending_ransom.is_empty() and s.record.paid.size() == 1 and s.ambush_left() == 3 and s.record.haggled.is_empty(),
+		"钱不够：求饶还在，偷袭没扣，什么也没记")
 	s.run.wallet.earn(short_by, &"probe")
-	s.set_haggle(true)
-	var q := s.pay()
-	t.eq([q["reason"], q["quote"]["used"], s.record.haggled.size()], ["", F.Q_NEG, 0], "按谈判付：讨个价没用上就不算用掉")
-	t.eq(s.layers(), 3, "成交三场：3 层")
-	_ransom(s)
-	_ransom(s)
-	t.eq([s.record.paid.size(), s.layers()], [5, 3], "成交五场：仍 3 层（最多）")
-	# haggle once per event, free and core
+	s.put(figure)
+	q = s.current_quote()
+	coins = s.run.wallet.balance
+	var got := s.pay()
+	t.eq([got["reason"], s.ambush_left(), s.record.haggled.size(), s.run.wallet.balance], ["", 2, 1, coins - int(q["due"])], "成交：交 1 次偷袭，只补剩下的金")
+	t.eq(s.run.skills.is_armed(F.AMBUSH), false, "交出的偷袭不会让下一场偷袭")
+	# haggle once per event, free and core, no ambush
 	s.open_event()
 	s.record.haggled[String(s.event["id"])] = true
 	t.eq(s.haggle_why(), F.H_USED, "这一场已讨过价（构造的记录）：不能再讨")
@@ -289,7 +334,17 @@ static func run_ransom(t: TestCase) -> void:
 	s.event["base"] = base
 	t.eq(s.haggle_why(), F.H_CORE, "核心处（构造）：不讨价")
 	s.event["type"] = "battle"
+	var left := s.ambush_left()
+	s.run.skills.uses_left[String(F.AMBUSH)] = 0
+	t.eq(s.haggle_why(), F.H_NO_AMBUSH, "偷袭用完（构造）：讨个价开不了")
+	s.run.skills.uses_left[String(F.AMBUSH)] = left
+	# merged
+	t.eq(s.add_loss()["reason"], "", "同一点再输一场（构造），真实开价相加")
+	t.eq([int(s.event["base"]), int(s.event["parts"]), int(s.run.events.pending_ransom["price"])], [base * 2, 2, base * 2], "合并后原总报价 %d，两笔" % [base * 2])
+	s.set_haggle(true)
+	t.eq(int(s.current_quote()["haggle_off"]), floori(base * 2 * 0.4), "讨个价按合并后的总价")
 	s.refuse()
+	t.eq([s.ambush_left(), s.record.haggled.size()], [left, 1], "讨个价开着再不求饶：偷袭不扣，不记")
 	var core := -1
 	for id in s.run.events.graph.node_ids():
 		if s.run.events.graph.get_node(id).type == &"core":
@@ -298,14 +353,14 @@ static func run_ransom(t: TestCase) -> void:
 	# pause
 	s.set_suspended(true)
 	s.open_event()
-	t.eq([s.layers(), s.haggle_why(), int(s.current_quote()["pay"])], [0, F.H_PAUSED, base], "暂停（构造）：谈判 0 层、讨个价停用、按原价")
-	var n := s.record.paid.size()
-	s.pay()
-	t.eq(s.record.paid.size(), n, "暂停期间成交不计")
+	t.eq(s.put(fur), "", "毛皮放上托盘")
+	t.eq([int(s.current_quote()["neg_extra"]), s.haggle_why()], [0, F.H_PAUSED], "暂停（构造）：谈判不多抵、讨个价停用")
+	s.refuse()
 	s.set_suspended(false)
-	t.eq(s.layers(), 3, "恢复：层数照旧")
 	t.eq(s.convert_to(&"earth")["reason"], F.X_LOCKED, "改信：正式无信者现在不能改")
 	t.eq(s.run.selected_faith, &"", "改信被拒：神没变")
+	var fi := s.run.board.get_item(fur)
+	t.eq(ShopSession.sell_price_for(fi.def, fi, s.run.events.economy), s.run.events.ransom_value_of(fi), "售价没变：毛皮的局内售价就是它在天平上的估价")
 	s.close()
 	t.eq([s.open_event()["reason"], s.pay()["reason"], s.start()["reason"]], [F.X_NO_TRIP, F.X_NO_TRIP, F.X_CLOSED], "关掉以后什么也做不了")
 	src.dispose()
@@ -319,19 +374,20 @@ static func run_save(t: TestCase) -> void:
 		return
 	var s := _session(src)
 	_slot_take(s, F.NEG)
-	_ransom(s)
+	_ransom(s, false, [TOOL.GOODS[0][0]])
 	_slot_take(s, F.HAGGLE)
 	s.open_event()
+	s.put(TOOL.good_uid(s.run, TOOL.GOODS[1][0]))
 	s.set_haggle(true)
 	var d := s.save()
 	var o := F.new(src)
 	t.eq(o.load_save(d)["reason"], "", "读回到新的演练里")
-	t.eq([o.event, o.haggle_on, o.current_quote(), JSON.stringify(o.record.to_dict())], [s.event, true, s.current_quote(), JSON.stringify(s.record.to_dict())],
-		"同一场求饶、同一价、讨个价开着、记录一样")
+	t.eq([o.event, o.tray, o.haggle_on, o.current_quote(), JSON.stringify(o.record.to_dict())], [s.event, s.tray, true, s.current_quote(), JSON.stringify(s.record.to_dict())],
+		"同一场求饶、同一个托盘、同一价、讨个价开着、记录一样")
 	t.eq(_norm(LevelModule.of(o.run).to_dict()), _norm(LevelModule.of(s.run).to_dict()), "等级和选牌状态一样")
-	t.eq(o.pay()["quote"]["used"], F.Q_HAGGLE, "读回后付钱：讨个价用在这一场")
+	t.check(int(o.pay()["quote"]["haggle_off"]) > 0 and o.ambush_left() == 2, "读回后付钱：讨个价用在这一场，交 1 次偷袭")
 	t.eq(o.record.haggled.size(), 1, "读回那份记下讨个价")
-	t.eq(s.record.haggled.size(), 0, "原来那份不受影响")
+	t.eq([s.record.haggled.size(), s.ambush_left()], [0, 3], "原来那份不受影响")
 	t.eq(o.load_save({"run": "{bad", "record": "{}"})["reason"], F.X_BAD_SAVE, "坏档：读不回来")
 	t.eq(o.record.haggled.size(), 1, "坏档：什么也没变")
 	o.close()
@@ -365,19 +421,19 @@ static func run_isolation(t: TestCase) -> void:
 	seed(20261217)
 	var s := _session(src)
 	_slot_take(s, F.NEG)
-	_ransom(s)
+	_ransom(s, false, [TOOL.GOODS[0][0]])
 	_slot_take(s, F.HAGGLE)
-	_ransom(s, true)
+	_ransom(s, true, [TOOL.GOODS[1][0]])
 	s.load_save(s.save())
 	s.change_chapter()
 	s.advance()
 	s.take_generic(0)
-	_ransom(s, true)
+	_ransom(s, true, [TOOL.GOODS[2][0]])
 	s.open_event()
 	s.refuse()
 	s.close()
 	t.eq(randi(), r0, "全局随机流不动")
-	t.eq(TOOL.sample_sig(src), sig, "样例局不动（等级、随机、种子、神、钱、天平、体力）")
+	t.eq(TOOL.sample_sig(src), sig, "样例局不动（等级、随机、种子、神、钱、天平、体力、包里的东西、偷袭）")
 	t.eq(ItemInstance._next_uid, uid0, "物品编号计数器不动")
 	t.eq(J.user_files(), files, "user:// 下的文件不动")
 	src.dispose()
