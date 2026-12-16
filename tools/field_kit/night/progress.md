@@ -9,3 +9,4 @@
 | 003 | [信物与失效状态](../../../docs/reports/testing/2026-12-17-field-kit-003.md) | 895593814 | 8 | 89 / 426 |
 | 004 | [香炉、灯具与彩绘陶罐](../../../docs/reports/testing/2026-12-17-field-kit-004.md) | ceeabd5a3 | 5 | 94 / 426 |
 | 005 | [异形雕像、玉器与银饰](../../../docs/reports/testing/2026-12-17-field-kit-005.md) | 222af1207 | 7 | 101 / 426 |
+| 006 | [瓜果、蔬菜与谷物](../../../docs/reports/testing/2026-12-17-field-kit-006.md) | 588658a73 | 10 | 111 / 426 |
