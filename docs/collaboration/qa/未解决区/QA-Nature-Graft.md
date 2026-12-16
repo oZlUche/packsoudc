@@ -23,3 +23,8 @@
 ### 12 月 16 日 · L1-11 A2 新证据
 
 [#1605](https://github.com/oZlUche/packsoudc/pull/1605) `59d9f7595` · [命令和范围](../../../reports/testing/2026-12-16-graft-live-brutus-load.md)。[新增断言](https://github.com/oZlUche/packsoudc/blob/59d9f7595c18b317537bec741e1f767dba13f286/tests/run/test_p07_nature_graft_run_live.gd) 在完全免疫时明确要求 move 5、landed 0、found false。请把这个下游断言与上游一同核对，保留「未发现」，同时检查不扣新生与实际战记。英文三档第 74 行仍写 Renewal，大号第 5 帧同笔自留 23 行写 Rebirth。
+
+<a id="groups-more"></a>
+### 12 月 16 日 · L1-13 万神院目录引用
+
+[#1630](https://github.com/oZlUche/packsoudc/pull/1630) `371016350` 的[接枝选择行](https://github.com/oZlUche/packsoudc/blob/371016350cd70d4f1f04886256c5a2c41d2f2f8f/core/run/p07/p07_pantheon_groups.gd#L44)仍写 “renewal”，是新目录自己的字符串。与原单一起核对目录、演练窗和战记，统一玩家可见的 Rebirth，不改内部键。只影响该行英文，不要求开发线重做演练。

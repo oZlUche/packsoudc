@@ -115,3 +115,13 @@
 [#1630](https://github.com/oZlUche/packsoudc/pull/1630) `1d0d9738c` · [主线复跑](../../../reports/testing/2026-12-16-pantheon-groups.md) · [开发简报](https://github.com/oZlUche/packsoudc/blob/6f6c87c72212686cba8e2f393043d313256cb813/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-13-groups.md)。中英大号第 1、4 帧在神明和无信角色之间切换，选中组名深字深底，红标可见。开发另提未选中组。并入已有选中态对照，核两档状态及键盘焦点，要求两组名称始终可读且不只靠颜色区分，保留原位返回。
 
 同版图形定向 84 项后退出 0，14714 个 ObjectDB 实例、4243 个资源残留。六组取帧退出均 0，14836～14867 个实例、各 4238 个资源，另有纹理、RID 与 RenderingServer 空值退出日志。纳入已有清场对照，未判运行中增长。
+
+<a id="groups-more"></a>
+### 12 月 16 日 · L1-13 A2 十项分组
+
+[#1630](https://github.com/oZlUche/packsoudc/pull/1630) `371016350` · [定向报告](../../../reports/testing/2026-12-16-pantheon-more-appraiser.md) · [任务原约定](../../推进/发布/P07-L1-13.md)。只影响候选目录，沿原单核对，不阻塞财富预览。
+
+- **最近行**。[组内序号](https://github.com/oZlUche/packsoudc/blob/371016350cd70d4f1f04886256c5a2c41d2f2f8f/core/run/p07/p07_pantheon_groups.gd#L29-L31)与[回退函数](https://github.com/oZlUche/packsoudc/blob/371016350cd70d4f1f04886256c5a2c41d2f2f8f/core/run/p07/p07_pantheon_groups.gd#L135-L149)静态比对可见，当前先找完右侧再找左侧。构造日神演练期间日神与压怒同时失效，狩猎和接枝仍可用，当前顺序会先取相距两行的接枝，预期取相距一行的狩猎。请核同组最近、等距向后、整组失效及焦点可见。未在正常存档复现双失效。
+- **输入与文案**。[流程用例](https://github.com/oZlUche/packsoudc/blob/371016350cd70d4f1f04886256c5a2c41d2f2f8f/tests/ui/test_p07_pantheon_groups_flow.gd#L181-L211)直接发按钮信号和关闭请求。请补真实按键移动到中段、确认、返回，记录非零滚动值及焦点，核末行和跨档。对照[五行定稿](../../推进/acceptance.md#groups-a1)与[当前旧文案](https://github.com/oZlUche/packsoudc/blob/371016350cd70d4f1f04886256c5a2c41d2f2f8f/core/run/p07/p07_pantheon_groups.gd#L38-L42)同步，接枝词汇见[原单](QA-Nature-Graft.md#groups-more)。
+- **可见焦点**。中英大号 [第 1 帧](https://github.com/oZlUche/packsoudc/blob/9b37cb1bfa9b13711249f1ab8714aa448f27f352/docs/reports/testing/evidence/2026-12-16-p07-l1-13-more/p07_groups_more_en_large_1_gods_last.jpg)可见让手按钮。工具由角色组直接触发让手，关闭后日志为 `BACK skill gods true`，但[英文第 8 帧](https://github.com/oZlUche/packsoudc/blob/9b37cb1bfa9b13711249f1ab8714aa448f27f352/docs/reports/testing/evidence/2026-12-16-p07-l1-13-more/p07_groups_more_en_large_8_back_skill.jpg)和[中文第 8 帧](https://github.com/oZlUche/packsoudc/blob/9b37cb1bfa9b13711249f1ab8714aa448f27f352/docs/reports/testing/evidence/2026-12-16-p07-l1-13-more/p07_groups_more_zh_large_8_back_skill.jpg)都看不到让手行。第 1、4 帧末行按钮可见也不保证下方的选择说明完整。请区分强制发信号与实际按键可达路径，返回时优先确保目标按钮可见，再尽量保留滚动。该样本不能直接证明正常键盘操作必现。
+- **退出对照**。本次图形三套定向退出 0，27357 个 ObjectDB 实例、5132 个资源残留。六次取帧各退出 0，20606～20639 个实例、各 4860 个资源，伴纹理、RID 等退出日志。沿用原单，不据静态残留数断言运行中增长。
