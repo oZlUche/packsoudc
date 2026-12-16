@@ -176,6 +176,8 @@ func _say_given(id: StringName) -> void:
 
 ## 翻到这一类（左列的键）；打造界面收起
 func show_group(g: String) -> void:
+	if not group_open(g):     # P05-7 回退：关着的加工页签不开
+		return
 	if _group != g:
 		_open = &""
 	_group = g
@@ -184,6 +186,17 @@ func show_group(g: String) -> void:
 
 func selected_group() -> String:
 	return _group
+
+
+## P05-7 回退：加工三项按 affix_rules.process_open 收起入口；刷新页在还有待选时照开（好把待选结清）。其余页签不受影响
+func group_open(g: String) -> bool:
+	if g == REFRESH:
+		return ItemAffixes.process_open(AffixRefresh.KIND) or not flow.meta.process_pending.is_empty()
+	if g == FILL:
+		return ItemAffixes.process_open(AffixFill.KIND)
+	if g == TRANSFER:
+		return ItemAffixes.process_open(AffixTransfer.KIND)
+	return true
 
 
 ## 点一格：弹出这张的打造界面；同一格再点收起
@@ -205,6 +218,9 @@ func rebuild() -> void:
 	if _grid == null:
 		return
 	_stage.sign_text = UiText.t("smithy.title")     # 262：铁匠铺默认就有，不再有「未开」招牌
+	if not group_open(_group):     # P05-7 回退：正看的加工页签关了（如待选刚结清、刷新已关），回第一类
+		_group = SmithRecipeDef.GROUPS[0]
+		_open = &""
 	_stage.tooltip_text = UiText.t("smithy.intro")
 	_funds.amount = flow.meta.funds
 	_cell_k = _stage.scale_factor()
@@ -276,6 +292,7 @@ func rebuild() -> void:
 	# 木牌：正在看的按下；一张配方都没有的类灰着点不了，有配方但一张都打不了的压灰（还能点开看要什么料）
 	for g in _group_keys:
 		var key := _group_keys[g] as Button
+		key.visible = group_open(g)     # P05-7 回退：关着的加工入口收起
 		key.set_pressed_no_signal(g == _group)
 		key.disabled = not any.has(g) and g != _group and g != FLETCH and g != REFRESH and g != FILL and g != TRANSFER     # 453：补箭键一直能点（没箭可补就压灰）；P05-4 刷新同
 		if key is CatKey:

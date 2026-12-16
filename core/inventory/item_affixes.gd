@@ -350,6 +350,42 @@ static func stat_for(def: ItemDef, source: String, r: Dictionary = rules()) -> S
 #endregion
 
 
+#region 加工开关（P05-7 回退）
+## 加工三项：单槽刷新、补空槽、词条转移
+const PROCESS_KINDS: Array[String] = ["refresh", "fill", "transfer"]
+
+
+## P05-7 回退：这一项加工现在开不开新的一次（规则表 `process_open`，{refresh, fill, transfer} → 真 / 假）。
+## 表里没有这一项 = 全开（旧配置照旧）；写了但不是真假 = 关。关了只是不再报价、不再提交新的一次：
+## 读档、已有词条和锁位、已付的结果、刷新待选的结清都照旧
+static func process_open(kind: String, r: Dictionary = rules()) -> bool:
+	var sw: Variant = r.get("process_open", null)
+	if sw == null:
+		return true
+	if not (sw is Dictionary):
+		return false
+	var v: Variant = (sw as Dictionary).get(kind, true)
+	return v is bool and bool(v)
+
+
+## 导入检查：`process_open` 可以不写；写了就得是表，键只许三项加工，值只许真假。返回问题清单
+static func process_open_problems(r: Dictionary = rules()) -> Array[String]:
+	var out: Array[String] = []
+	var sw: Variant = r.get("process_open", null)
+	if sw == null:
+		return out
+	if not (sw is Dictionary):
+		out.append("process_open：要 {refresh, fill, transfer} → 真 / 假（现在 %s）" % JSON.stringify(sw))
+		return out
+	for k in (sw as Dictionary):
+		if not PROCESS_KINDS.has(String(k)):
+			out.append("process_open.%s：不认识（只有 %s）" % [String(k), ", ".join(PROCESS_KINDS)])
+		elif not ((sw as Dictionary)[k] is bool):
+			out.append("process_open.%s：要真 / 假（现在 %s）" % [String(k), JSON.stringify((sw as Dictionary)[k])])
+	return out
+#endregion
+
+
 #region 来源（P05-1）
 ## 规则表有没有来源白名单（没有 = 照 P04：任何来源按点名清单 + 稀有度槽数）
 static func has_sources(r: Dictionary = rules()) -> bool:

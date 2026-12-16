@@ -2312,6 +2312,7 @@ const TEXT := {
 	"refresh.took": {"zh": "换上了新词条", "en": "The new affix is on"},
 	"smithy.group_fill": {"zh": "补一条", "en": "Add affix"},
 	"process.count_bad": {"zh": "加工次数记录对不上，暂停词条加工", "en": "The processing count doesn't add up, so affix processing is paused"},
+	"process.closed": {"zh": "这项加工暂未开放", "en": "This service isn't open right now"},     # P05-7 回退开关关着时（入口已收起，只有旧报价会碰到）；草稿，待 Codex 定
 	"fill.held": {"zh": "这件在等刷新的选择，先选完", "en": "This item is waiting on a reroll choice; settle that first"},
 	"fill.locked": {"zh": "这件锁着，先解锁再补", "en": "This item is locked; unlock it first"},
 	"fill.broken": {"zh": "坏了，修好再补", "en": "Broken; repair it first"},

@@ -133,6 +133,9 @@ static func plan(meta: MetaState, target_uid: int, t: int, source_uid: int, s: i
 	var out := {"why": "", "op": (meta.process_ops + 1) if meta != null else 1, "n": (meta.transfer_ops + 1) if meta != null else 1,
 		"target": target_uid, "source": source_uid, "t": t, "s": s, "lock": -1, "old": {}, "new": {}, "loss": {}, "fee": {}, "key": "",
 		"sid": meta.session_id() if meta != null else ""}
+	if not ItemAffixes.process_open(KIND, r):     # P05-7 回退：这项加工关了，不报价、不提交（刷新待选照样能结清）
+		out["why"] = UiText.t("process.closed")
+		return out
 	if meta != null and not meta.process_pending.is_empty():
 		out["why"] = UiText.t("fill.pending")
 		return out

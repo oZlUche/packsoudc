@@ -1518,6 +1518,8 @@ static func validate_affix_rules(ctx: Context, report: ImportReport, r: Dictiona
 			report.error("affix_rules", bad)
 		for bad in AffixTransfer.fee_problems(r):     # P05-6：转移费用（正整数）
 			report.error("affix_rules", bad)
+	for bad in ItemAffixes.process_open_problems(r):     # P05-7 回退开关：只许三项加工、只许真假
+		report.error("affix_rules", bad)
 	# 下面两段只在各自的容器和元素类型都对时才遍历（类型错已在上面报过）
 	var items: Variant = r.get("items", null)
 	if not (items is Dictionary) or (items as Dictionary).values().any(func(v: Variant) -> bool: return not (v is String)):

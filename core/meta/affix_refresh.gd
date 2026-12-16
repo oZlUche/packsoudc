@@ -219,6 +219,9 @@ static func plan(meta: MetaState, uid: int, slot: int, db: ItemDatabase = null, 
 	var out := {"why": "", "op": (meta.process_ops + 1) if meta != null else 1, "uid": uid, "def": "", "slot": slot, "lock": -1,
 		"orig": {}, "cands": [] as Array[StringName], "odds": {}, "values": {}, "fee": {}, "key": "", "sid": meta.session_id() if meta != null else ""}
 	var inst: ItemInstance = meta.warehouse.get_item(uid) if meta != null else null
+	if not ItemAffixes.process_open(KIND, r):     # P05-7 回退：这项加工关了，不报价、不提交（刷新待选照样能结清）
+		out["why"] = UiText.t("process.closed")
+		return out
 	if meta != null and not meta.process_pending.is_empty():
 		out["why"] = UiText.t("refresh.pending")
 		return out
