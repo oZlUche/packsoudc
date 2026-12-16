@@ -1,0 +1,11 @@
+== before fix (9d66f44ea), en medium, exit 0
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+
+== after fix (ac5aaad3d), six groups
+== zh small exit 0 lambda_errors 0 shots 6
+== zh medium exit 0 lambda_errors 0 shots 6
+== zh large exit 0 lambda_errors 0 shots 6
+== en small exit 0 lambda_errors 0 shots 6
+== en medium exit 0 lambda_errors 0 shots 6
+== en large exit 0 lambda_errors 0 shots 6
