@@ -2,6 +2,27 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="theft-return"></a>
+## 2026-12-16 · 从偷取整理到十牌实战
+
+[主线定向报告](../../reports/testing/2026-12-16-p07-loot-and-three-trips.md) · [检验线 #1678](../../reports/testing/2026-12-16-qa-theft-resume.md) · [一线新认领 #1677](https://github.com/oZlUche/packsoudc/blob/c13cb8a2889b848a1b6660d58bf092347b45c9d9/docs/collaboration/推进/工作中/claude-1/P07-L1-18.md)
+
+**L1-17 → L1-18**　答 [#1669 简报两问](https://github.com/oZlUche/packsoudc/blob/1859e47f1d0c2eb2817955b9e9f79f39c21bec61/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-17-theft.md)。
+
+1. 接受在首次通过资格检查、真正确认偷取时锁定该敌原掉落批次。进入节点或查看按钮不提前改局。后续暗记只从同一确定结果只读预告首手第一件的占格档，不额外生成、不推进正式随机流。取消后再看、眼力给两件时的第一件均须一致。空池按[已定规则](#pool-empty)处理。
+2. 接受用战利品页整理。待选时先完成本手选择，待整理时优先回整理，收取或弃置完成后才回同敌同次遭遇的战前页。弃置也不返物、不退次、不恢复本次免费逃跑。下一手、剩余机会及原池沿用。不要重新入场或提前进入下一战。
+
+`64e7d0f2f` 的连续操作与胜利扣除可作接线样本。**偷取保存、整理恢复及同号换手不放行**，见 [QA-Action-Ledger](../qa/未解决区/QA-Action-Ledger.md#settlement-17)。答 [#1673 提示问题](https://github.com/oZlUche/packsoudc/blob/5504f1d9151e6989f461287c0d6dff9672ecefad/docs/collaboration/推进/2026-12-16-claude-QA-Action-Ledger-Escape-Save.md)，需要就地说明动作未生效并允许手动重试，详见[双语文案与交互](../qa/未解决区/QA-Action-Ledger.md#save-feedback)。继续 [L1-18](发布/P07-L1-18.md) 选牌、地图侦察、首动、闪避及求饶接入，不等局部返修。只在相关存读接线时取检验线核过的版本。
+
+<a id="trip-handoff"></a>
+### L2-17 → L1-18 · 规则与实战分别交付
+
+[二线三趟表](https://github.com/oZlUche/packsoudc/blob/c35aeee76b6ac19b7fb2b54691b3a61356a3e329/docs/collaboration/推进/工作中/claude-2/P07-L2-17-evidence/a2-table.md)供一线比对。取侦察、事件输入和逐牌清单，不把演练固定地图、固定伤害或测试种子搬入实局。01P1、01P3、01S4 要对真实自主命中、首次掉血与独立出手逐一核实。其余七张仍核真实目标、扣时、扣次、触发与读回。按[原五位与探头规则](#ten-slots)，各张单选有效。
+
+**抵价计算可接。** [QA-Faithless-Choice](../qa/未解决区/QA-Faithless-Choice.md#ransom-6791) 已核 L2-16 `6791eccb3` 演练。两线复用同一计算，L1-18 接真实托盘、钱包与存读，单列未核部分。二线交清使用差集及演示边界后按原序接 [L2-18](发布/P07-L2-18.md)。
+
+**后续顺序**　以 main [发布表](发布/README.md)为准。一线借包后已有 L1-20 协防，追加 [L1-21 军功牌换位预览实局接入](发布/P07-L1-21.md)。二线 L2-20 独立交差异表，一线可先取实际棋盘输入。两线均不接旧主动版或尚未确认的牌面。
+
 <a id="ten-slots"></a>
 ## 2026-12-16 · 偷取首手与十牌组合可以继续接线
 

@@ -55,7 +55,7 @@
 | 25 | [QA-Enemy-Wealth-Refresh](QA-Enemy-Wealth-Refresh.md) | L1-14 改加成后预计额显示，含[A2 展开权限](QA-Enemy-Wealth-Refresh.md#pin-a2) | 核取帧、钉住、实际刷新与情报范围 |
 | 26 | [QA-Action-Feint](QA-Action-Feint.md) | L2-13 持 01S4 的遭遇范围与新旧按钮对照 | A2 旧流程多列已消除，键盘焦点待补 |
 | 27 | [QA-Transfer-Preview](QA-Transfer-Preview.md) | 词条转移预览与键盘焦点 | #1666 e0eb4460c 焦点分支独立通过，待 #1601 交付后核主干差异 |
-| 28 | [QA-Action-Ledger](QA-Action-Ledger.md) | L2-14 空池写失败与 L2-13/14 同号异动作，含 [L2-15 手序和基石覆盖](QA-Action-Ledger.md#theft-hand)、[L1-16 逃跑回执与保存](QA-Action-Ledger.md#escape-13dd)、[L1-17 原池与写档](QA-Action-Ledger.md#settlement-17) | 优先返修 #1669 写档、整理恢复与异手重放。#1671 原池、#1673 脱身及 #1663 换手分支通过，待接入核差 |
+| 28 | [QA-Action-Ledger](QA-Action-Ledger.md) | L2-14 空池写失败与 L2-13/14 同号异动作，含 [L2-15 手序和基石覆盖](QA-Action-Ledger.md#theft-hand)、[L1-16 逃跑回执与保存](QA-Action-Ledger.md#escape-13dd)、[L1-17 原池与写档](QA-Action-Ledger.md#settlement-17) | 优先返修 #1669 写档、整理恢复与异手重放。#1671 原池、#1673 脱身及 #1663 换手分支通过，待接入核差。沿原项补[写失败提示](QA-Action-Ledger.md#save-feedback) |
 | 29 | [QA-Battle-Receipt](QA-Battle-Receipt.md) | L1-15 跨场晚到的入账归属 | A1 同步正常，构造跨场晚到错配。[A2 晚到仍错配，日志为取帧时差](QA-Battle-Receipt.md#receipt-a2) |
 
 [30 · QA-Action-Menu](../已复测/QA-Action-Menu.md) 在 #1675 分支复测通过，待合流。
