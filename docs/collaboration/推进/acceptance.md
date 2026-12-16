@@ -2,6 +2,15 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="hunt-eligibility"></a>
+## 2026-12-16 · L1-06 出征补交和狩猎拜访裁定
+
+[一线简报](https://github.com/oZlUche/packsoudc/blob/2641600a15a56089a06d737daa72af77da188de0/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-06-pantheon-play.md) · [主线补验](../../reports/testing/2026-12-16-pantheon-and-trip.md#depart) · [狩猎接线规则](发布/P07-L1-06.md#hunt-eligibility)
+
+- **A1 通过开发交接。** `3c2bc9731` 新增同档演练后奉日神出征，更新上一条的待交状态。先返回 [#1531](https://github.com/oZlUche/packsoudc/pull/1531)，再回 [#1551](https://github.com/oZlUche/packsoudc/pull/1551) 交 A2。尚未放行狩猎实战和全阶段。
+- **狩猎选 B。** 由当前 GameFlow 显式传本档资格。既有合法拜访中途关闭候选开关时只续本次，结算一次后不开放新选择。狩猎就绪依赖由合流卡接，不要求上游先从尚未开启的神龛出发。
+- **目录文案。** 保留「免费演练 / Free practice」「演练随时重来，不影响存档、发现与出征」与四句玩法说明。「仅演练 / Practice only」「可出征 / In expeditions」「角色演练 / Character practice」「已发现 / Discovered」沿用。账号偏好仅决定是否提供提议，把「已选用 / In use」改为「偏好已开 / Preference on」，避免让人以为本趟已经接受。无信者继续只列可用的练习。
+
 <a id="pantheon-trip"></a>
 ## 2026-12-16 · 万神院目录与安德烈乌斯同趟交接
 
