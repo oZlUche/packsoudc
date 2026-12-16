@@ -161,6 +161,7 @@ static func _ink_edge(pic: Image, amount: float) -> void:
 const METALS := {
 	"brass_compass":"gold", "silver_brooch":"silver",
 	"silver_bar":"silver", "silver_ingot_large":"silver", "silver_goblet":"silver",
+	"silver_platter":"silver", "gilded_relief":"gold",
 	"gold_ingot":"gold", "gold_torque":"gold", "gilded_phiale":"gold",
 	"bronze_official_seal":"bronze", "gilded_ring":"gold",
 	"golden_laurel":"gold", "golden_peacock":"gold", "golden_colossus":"gold",

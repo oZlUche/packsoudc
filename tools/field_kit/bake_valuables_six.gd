@@ -3,6 +3,7 @@ extends SceneTree
 # Input is independent transparent masters from the painting branch.
 # A dry run validates and fits the entire set without replacing any art.
 const Bake := preload("res://tools/field_kit/bake_food.gd")
+const Batch := preload("res://tools/field_kit/night/batch.gd")
 const ROOT := "res://tools/field_kit/masters/"
 const FILL := {
 	"brass_compass":0.76, "silver_brooch":0.72, "warped_obsidian":0.74,
@@ -24,6 +25,20 @@ func _init() -> void:
 	var metals := "--metals" in args
 	var fills := METAL_FILL if metals else FILL
 	var source := ROOT if metals else ROOT.path_join("valuables_six")
+	var queued := "--batch" in args
+	if queued:
+		var db := ItemDatabase.new()
+		db.load_dir()
+		var key := Batch.selected()
+		var group: Dictionary = Batch.plan(db).get(key,{})
+		if group.is_empty() or metals:
+			push_error("Expected --batch <existing three-digit batch> without --metals")
+			quit(1)
+			return
+		fills = {}
+		for id in group:
+			fills[id] = group[id].fill
+		source = Batch.ROOT.path_join(key)
 	if "--source" in args:
 		if args.find("--source")+1 >= args.size():
 			quit(1)
@@ -40,8 +55,8 @@ func _init() -> void:
 		if metals:
 			folder = source.path_join("valuables_six" if id == "glazed_inkstone" else "precious_metals")
 		var path := folder.path_join(id+".png")
-		var span: Vector2i = SPANS.get(id,Vector2i.ONE)
-		if not def or def.id != StringName(id) or def.shape.size_rotated(0) != span or not def.tags.has(&"valuable"):
+		var span: Vector2i = def.shape.size_rotated(0) if queued and def else SPANS.get(id,Vector2i.ONE)
+		if not def or def.id != StringName(id) or def.shape.size_rotated(0) != span or (not queued and not def.tags.has(&"valuable")):
 			push_error("Unexpected definition for "+id)
 			quit(1)
 			return
@@ -65,6 +80,9 @@ func _init() -> void:
 		Bake._paint(icon,brush,id)
 		for px: int in [60,160]:
 			var result := Bake._fit(icon,span*px,px,fills[id],id)
+			if not _validate_cells(result,def,span,px):
+				quit(1)
+				return
 			var box := Bake.Art.opaque_bounds(result)
 			var offset := Vector2(box.position)+Vector2(box.size)*0.5-Vector2(span)*px*0.5
 			if not box.has_area() or offset.length() > px*0.04:
@@ -72,7 +90,7 @@ func _init() -> void:
 				quit(1)
 				return
 			var out := "res://assets/items/"+("@2x/" if px == 160 else "")+id+".png"
-			if not FileAccess.file_exists(out):
+			if not FileAccess.file_exists(out) and not (queued and id in ["lone_king_pack","ooze_sludge"]):
 				push_error("Missing original "+out)
 				quit(1)
 				return
@@ -84,5 +102,26 @@ func _init() -> void:
 				push_error("Failed to save "+path)
 				quit(1)
 				return
-	print("METALS_BAKE_OK files=" if metals else "SIX_BAKE_OK files=",pending.size()," write=","--write" in args)
+	var label := "METALS" if metals else "SIX"
+	print("BATCH" if queued else label,"_BAKE_OK files=",pending.size()," write=","--write" in args)
 	quit()
+
+# Reject overlaps before clearing soft shadow fringes in inventory gaps.
+func _validate_cells(img: Image, def: ItemDef, span: Vector2i, px: int) -> bool:
+	for y in span.y:
+		for x in span.x:
+			var cell := Vector2i(x,y)
+			var rect := Rect2i(cell*px,Vector2i.ONE*px)
+			var region := img.get_region(rect)
+			if cell in def.shape.cells:
+				if not Bake.Art.opaque_bounds(region).has_area():
+					push_error("%s has no visible pixels at %s" % [def.id,cell])
+					return false
+				continue
+			for v in px:
+				for u in px:
+					if region.get_pixel(u,v).a > 0.25:
+						push_error("%s overlaps gap %s" % [def.id,cell])
+						return false
+			img.fill_rect(rect,Color.TRANSPARENT)
+	return true
