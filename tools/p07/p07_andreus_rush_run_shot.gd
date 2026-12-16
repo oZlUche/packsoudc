@@ -64,6 +64,12 @@ func _process(_d: float) -> bool:
 		print("PICK ", _g.base().choose_god(&""))
 		Formal.depart(_g, Flow.SEED)
 		flow.pick_spawn(Flow.ENTRY)
+		# QA-Faithless-Scout: a real departure picks the spawn on the setup page, so the map never says "Pick a starting
+		# point". Here the run left without one and the spawn was set straight on the flow, so that notice was left
+		# scrolling over the next shots. Clear it as the map would never have said it
+		var map_now = _g.base()
+		if map_now != null and map_now.has_method("notice_layer"):
+			map_now.notice_layer().clear()
 		var tough := flow.run.player_baseline.duplicate() as CombatantBaseline
 		tough.base_stats = tough.base_stats.duplicate()
 		tough.base_stats["max_hp"] = 10000.0

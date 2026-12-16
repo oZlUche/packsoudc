@@ -146,7 +146,7 @@ static func frame_rush(t: TestCase, root: Window) -> void:
 	var sent := [0]
 	pick.submitted.connect(func(_uid: int) -> void: sent[0] += 1)
 	var seen := []
-	run.events.battle_finished.connect(func(_n: MapNode, result: BattleResult, _won: bool) -> void: seen.append(result))
+	run.events.battle_finished.connect(func(_n: MapNode, res: BattleResult, _won: bool) -> void: seen.append(res))
 	var foe_hp: int = run.events.pending_battle_spec().max_hp
 	pick.confirm()
 	pick.confirm()
