@@ -2,6 +2,25 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="sun-live"></a>
+## 2026-12-16 · 日神实战兑现、演练定稿与两线接续
+
+[独立定向报告](../../reports/testing/2026-12-16-sun-run-live.md) · [一线实战](https://github.com/oZlUche/packsoudc/pull/1540) `4ee4858d9` · [二线演练交付](https://github.com/oZlUche/packsoudc/blob/3335a55729b255d51e511208669b3e71066a3487/docs/collaboration/推进/工作中/claude-2/P07-L2-02.md) `ee903d303`。
+
+**开发交接**。本趟实际取回、短战失效和先前发现保留已核，可接入默认关闭的候选。跨局自然解锁、完整对照及正式开放尚未放行。[QA-Sun-Run](../qa/未解决区/QA-Sun-Run.md) 留同名装备辨认与隔离补验。仅同名选择展示及未验范围保留，不等检验线。
+
+- 一线把生效提交、控制条件、未选对照和实际覆盖写入 #1540 简报。随后按原认领回 [L1-03 #1531](https://github.com/oZlUche/packsoudc/pull/1531) 补手选主标、收藏和普通数值路线，再接 [L1-06](发布/P07-L1-06.md)。[QA-Hunt-Pending-Key](../qa/未解决区/QA-Hunt-Pending-Key.md) 仅影响狩猎预约读回。按交接点串行做，缺依赖时先接可用入口。
+- 二线 [#1548](https://github.com/oZlUche/packsoudc/pull/1548) 已认领 [L2-03](发布/P07-L2-03.md)，先交先手准备、暗记、抢先一步和佯退的独立样本，再交八张牌的组合覆盖。现有认领有效，未验新牌。
+
+**答 #1538**。一线、二线及合流共用下列规则。
+
+1. 只让基础昼增量。当前基础 15%，正午叠到 25% 时，额外 10 个百分点仍在白昼。取值随基础配置，不把 15% 写死。
+2. 原伤害无法按同一输入还原时，跳过该击，不扣、不另掷，机会留给同一白昼下一次合格直击。跨入黑夜不补借。
+3. 夜间加回与实际收益分别写。对有无这一笔的两种结果，各按命中前剩余生命和护甲封顶，再求损失差。两路都会击倒且损失相同时收益为零。只有真实夜击、数据可靠且多损失为正才触发发现。
+4. 名称统一「借明 / Borrowed Light」。说明写明「白昼首次符合条件的自主命中让出基础昼增伤。紧随的黑夜由指定装备首次合格命中取回，不再暴击。其他装备先命中不会取走这笔伤害，天亮或战斗结束时作废。」沿用原三行、样本及黑夜急速说明。战记统一「让出 / 取回 / 放过 / 作废」，英文用 Give up / Take back / Pass / Expire。分别说明「即使不借明，对手也会倒下」和「被挡下，对手没有多受伤」。保留「本次演练满足发现条件」及否定句，不写入账号。合流时统一即可，二线继续原认领。
+
+**答 [#1545](https://github.com/oZlUche/packsoudc/blob/eac4da4f67657035f0a43fc35142a29c1c46719c/docs/collaboration/推进/2026-12-16-claude-QA-Faithless-Run.md)**。补足后用「成交扣 %d 金 / You will pay %d gold」，成交前不写成已扣。旧档提示用「再选一次无信者即可启用专属牌 / Choose Faithless again to enable exclusive cards.」。提示期间按钮可点，写「选择 / Select」，点选成功恢复「已选 / Selected」。只确认文案和操作，[QA-Faithless-Choice](../qa/未解决区/QA-Faithless-Choice.md) 继续核实实际扣款。
+
 <a id="sun-preview"></a>
 ## 2026-12-16 · 日神借明首段与求饶交互裁定
 

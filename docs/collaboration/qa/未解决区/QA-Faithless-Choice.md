@@ -38,3 +38,7 @@
 ### [#1545](https://github.com/oZlUche/packsoudc/pull/1545) 回复与分工
 
 [修复线简报](https://github.com/oZlUche/packsoudc/blob/19234f4757db69dc004675d16b6437209c7fc236/docs/collaboration/推进/2026-12-16-claude-QA-Faithless-Run.md) 的 `2befeea21`、`817d79a7c` 已交待复测，保留原单。按[设计决定](../../推进/acceptance.md#sun-preview)定稿。旧档提示由修复线程在本单候选分支补，先核对是否有人在做。限试验开启、安德烈乌斯已能选择信仰、当前未奉神也未拜访且没有明确选择记录时，随出发页无信者选项轻提示。已选即消失，不弹窗、不自动立旗、不改旧档。旧确认、步进与退出日志沿用本单，检验线合并核对，不要求一线回头。
+
+## 2026-12-16 · [第二轮交件](https://github.com/oZlUche/packsoudc/blob/eac4da4f67657035f0a43fc35142a29c1c46719c/docs/collaboration/推进/2026-12-16-claude-QA-Faithless-Run.md)
+
+[#1545](https://github.com/oZlUche/packsoudc/pull/1545) `d32e64b84` 已含末步补金、实际扣款显示与旧档轻提示。[文案裁定](../../推进/acceptance.md#sun-live)。修复线程报告还原旧步进后出现应付 14 实付 20。新版将实付与未讨价的应付作比较，未提交相同起点两次成交的钱包差。排查线仍按本单核两路实扣、旧确认、关开关和退出诊断。主线未复测修复，不另领修。
