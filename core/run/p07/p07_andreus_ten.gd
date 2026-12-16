@@ -46,6 +46,8 @@ const X_RANGE := "range"
 const X_NO_GAIN := "no_gain"
 const X_BUSY := "busy"
 const X_STALE := "stale"
+## QA-Action-Ledger ten-write：付了 / 判了但写档没成功，已放回原样（可原样再按）
+const X_SAVE := "save_failed"
 
 
 #region state
@@ -473,6 +475,7 @@ const TEXT := {
 	"chaos_key": {"zh": "趁乱脱身 %d%%", "en": "Vanish %d%%"},
 	"chaos_name": {"zh": "趁乱脱身", "en": "Vanish"},
 	"chaos_line": {"zh": "本次偷得 %d 格 · 负重 %d/%d", "en": "Stolen %d cells · Load %d/%d"},
+	X_SAVE: {"zh": "保存失败，本次操作未生效。请重试。", "en": "Save failed. The action didn't take effect. Please try again."},
 }
 
 

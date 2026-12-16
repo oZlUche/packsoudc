@@ -58,6 +58,7 @@ var _theft_page: Control = null
 var _chaos_btn: Button = null     # P07-L1-18
 var _chaos_view: Dictionary = {}
 var _ten_note: P07AndreusTenNote = null
+var _save_note: Label = null     # QA-Action-Ledger ten-write
 var _sun_btn: Button = null     # P07-L1-05
 var _sun_page: Control = null
 var _inv: Control
@@ -143,6 +144,12 @@ func open(payload: Dictionary) -> void:
 	_why.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_why_note.add_child(_why)
 	buttons.add_child(_why_note)
+	_save_note = _wrapped("", 13, UiTheme.INK_WARN, WHY_W)     # QA-Action-Ledger ten-write：写档没成功的那一句（平时不占地方）
+	_save_note.name = "SaveNote"
+	_save_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_save_note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_save_note.visible = false
+	buttons.add_child(_save_note)
 	# 093（蛮神 3 级）：信仰级效果给的额外动作。188 补充一：一条效果可以给几个（耗体力 / 耗信力立即击败），不够的灰着、写原因
 	var altar := AltarModule.of(flow.run)     # 101：信仰级效果在神坛模块里取
 	for p in (altar.perks() if altar != null else []):
@@ -592,7 +599,24 @@ func chaos_try() -> Dictionary:
 	if _chaos_btn == null or _chaos_btn.disabled:
 		return {"ok": false}
 	_chaos_btn.disabled = true     # 一页只按一次
-	return flow.chaos_escape(_chaos_view)
+	var res := flow.chaos_escape(_chaos_view)
+	if String(res.get("why", "")) == P07AndreusTen.X_SAVE:
+		_chaos_btn.disabled = false     # QA-Action-Ledger ten-write：没写成档、已放回原样：这一页原样可再按，焦点回它
+		_say_save_failed(_chaos_btn)
+	return res
+
+
+## QA-Action-Ledger ten-write（Codex save-feedback）：确已放回原样时，动作区就地一句「保存失败，本次操作未生效。请重试。」；
+## 连续失败还是这一句，不自动重试；成功了这一页就换掉了
+func _say_save_failed(key: Button) -> void:
+	_save_note.text = P07AndreusTen.tx(P07AndreusTen.X_SAVE)
+	_save_note.visible = true
+	if key != null and key.is_visible_in_tree():
+		key.grab_focus()
+
+
+func save_note() -> Label:
+	return _save_note
 
 
 func chaos_button() -> Button:

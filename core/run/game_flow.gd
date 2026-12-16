@@ -2114,30 +2114,60 @@ func chaos_view() -> Dictionary:
 func chaos_escape(v: Dictionary) -> Dictionary:
 	if run == null:
 		return {"ok": false, "why": P07AndreusTen.X_OFF}
+	var snap := _ten_snap()
 	var res := P07AndreusTen.chaos(run, v)
 	if not bool(res["ok"]) or bool(res["replay"]):
 		return res
+	if not save():
+		# QA-Action-Ledger ten-write：写成档才算数 —— 没写成就把次数账、十牌记录和待战放回，不回地图、不开战，这一页原样可再按
+		# （掷骰由这次接敌的种子定，再按结果不变）
+		_ten_restore(snap)
+		return {"ok": false, "why": P07AndreusTen.X_SAVE, "go": "", "pct": int(res["pct"]), "roll": int(res["roll"]), "replay": false}
 	if String(res["go"]) == P07EscapeOddsTry.GO_STAY:
 		if recorder != null:
 			recorder.record(run)
-		save()
 		_flush()
 	else:
-		save()
 		start_battle()
 	return res
 
 
+## QA-Action-Ledger ten-write：趁乱脱身会改到的局内状态 —— 次数账与停留点、十牌记录（判定、出过手）、待战。写档没成功时按它放回
+func _ten_snap() -> Dictionary:
+	var out := {"actions": run.encounter_actions.duplicate(true), "ten": run.andreus_ten.duplicate(true)}
+	if run.events != null:
+		out["pending"] = run.events.pending_battle.duplicate(true)
+	return out
+
+
+func _ten_restore(snap: Dictionary) -> void:
+	run.encounter_actions = (snap["actions"] as Dictionary).duplicate(true)
+	run.andreus_ten = (snap["ten"] as Dictionary).duplicate(true)
+	if run.events != null and snap.has("pending"):
+		run.events.pending_battle = (snap["pending"] as Dictionary).duplicate(true)
+
+
 ## P07-L1-18：地图上站在目标旁边付 [param n] 点探头（[method P07AndreusTen.probe]）。付了：存档；猎手追上来先打猎手，
-## 倒计时归零照原样判负。返回空串 = 付了
+## 倒计时归零照原样判负。返回空串 = 付了；[constant P07AndreusTen.X_SAVE] = 写档没成功，整局已退回付之前（地图页重建）
 func ten_probe(target_id: int, n: int) -> String:
 	if run == null or run.map == null or not run.map.has_node(target_id):
 		return P07AndreusTen.X_OFF
+	var pre := P07AndreusTen.probe_why(run, run.map.get_node(target_id), n)
+	if pre != "":
+		return pre
+	# QA-Action-Ledger ten-write：探头推动时间（倒计时、侵蚀、脚下结算、猎手、走到的记录都跟着走），逐项放回容易漏 ——
+	# 付之前把整局按存档的内容记一份，写档没成功就整局退回这一份（和读档同一条路），地图页重建，探头框说没生效
+	var before := RunSave.to_text(run)
 	var why := P07AndreusTen.probe(run, run.map.get_node(target_id), n)
 	if why != "":
 		return why
-	if not run.is_over():
-		save()
+	if not run.is_over() and not save():
+		var back := RunSave.from_text(before, items, enemies, sets)
+		if back != null:
+			_adopt(back)
+			_go(Screen.MAP, {"rebuild": true, "probe_failed": {"target": target_id, "n": n}})
+			return P07AndreusTen.X_SAVE
+		push_warning("GameFlow.ten_probe: 写档没成功，退回付之前也没成（照原样继续）")
 	_flush()
 	return ""
 

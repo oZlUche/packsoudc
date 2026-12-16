@@ -588,10 +588,10 @@ func _switch_screen(screen: int, payload: Dictionary) -> void:
 	else:
 		_drop_overlay()
 		_drop_minimized()     # 换了屏（走了一步、结算……）：藏着的那一屏也过期了
-	if _base != null and _base.screen == screen:
+	if _base != null and _base.screen == screen and not bool(payload.get("rebuild", false)):
 		_base.refresh()
 		return
-	if _base != null:
+	if _base != null:     # QA-Action-Ledger ten-write：payload 带 rebuild = 这一局整个换过（写档没成功退回），同一屏也得重造
 		_base.queue_free()
 		_base = null
 	_base = _make(screen, payload)
