@@ -1,2 +1,5 @@
 no_icon exit=1 16 fails
 no_kind exit=1 8 fails
+# 选中样式（acceptance#star-window-pick 方案 A），tests/ui/test_qa_pick_style_rush.gd 9 条
+old_rush_pick（抢先选择块退回原平签） exit=1 7 fails
+no_refocus（重建后不放回焦点） exit=1 1 fails

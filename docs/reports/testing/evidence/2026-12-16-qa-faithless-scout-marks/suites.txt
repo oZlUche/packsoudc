@@ -15,3 +15,7 @@
 通过  50 项断言，1 个套件，耗时 15021 ms
 == check_scripts EXIT 0
 已加载 1484 个脚本；解析失败的话，上方会有引擎自己打的报错。
+== 选中样式（合入一线 81add90f8 后）
+通过  9 项断言，1 个套件（test_qa_pick_style_rush）
+通过  111 项断言，2 个套件（andreus_rush_run）
+抢先截图工具中英大号 EXIT 0：p07_rush_*_large_3_pick_style.jpg
