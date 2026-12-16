@@ -1,0 +1,152 @@
+01 start
+   ok  Wits 3, stage none, -1 in the pool
+   ok  marked practice only
+   ok  the history lists every change
+02 face1
+   ok  Wits 3, stage page, 3 in the pool
+   ok  the page: steal at 100%, leave for free
+   ok  the history lists every change
+03 mark_on
+   ok  Wits 3, stage page, 3 in the pool
+   ok  the history lists every change
+04 hint
+   ok  Wits 3, stage page, 3 in the pool
+   ok  the mark hints at the first item's size
+   ok  the history lists every change
+05 eye_on
+   ok  Wits 3, stage page, 3 in the pool
+   ok  the history lists every change
+06 steal1
+   ok  Wits 2, stage page, 3 in the pool
+   ok  landed at 100%: two shown (Eye for Loot), the first is the hinted one
+   ok  the history lists every change
+07 same
+   ok  Wits 2, stage page, 3 in the pool
+   ok  the same request: the same result, nothing paid
+   ok  the history lists every change
+08 save
+   ok  Wits 2, stage page, 3 in the pool
+   ok  the history lists every change
+09 pick_b
+   ok  Wits 2, stage page, 2 in the pool
+   ok  B taken, A still in the pool
+   ok  the history lists every change
+10 load
+   ok  Wits 2, stage page, 3 in the pool
+   ok  loaded while picking: the same two shown again
+   ok  the history lists every change
+11 pick_b2
+   ok  Wits 2, stage page, 2 in the pool
+   ok  the history lists every change
+12 pick_other
+   ok  Wits 2, stage page, 2 in the pool
+   ok  the other one: refused, already picked
+   ok  the history lists every change
+13 steal2
+   ok  Wits 1, stage page, 2 in the pool
+   ok  second steal at 70% lands; the one not taken shows up again
+   ok  the history lists every change
+14 pick_a
+   ok  Wits 1, stage page, 1 in the pool
+   ok  the history lists every change
+15 drop
+   ok  Wits 1, stage page, 1 in the pool
+   ok  dropped: not back in the pool, its cells still count
+   ok  the history lists every change
+16 slip
+   ok  Wits 0, stage done, 1 in the pool
+   ok  slipping away after a theft: 1 Wit
+   ok  the history lists every change
+17 face1b
+   ok  Wits 0, stage page, 1 in the pool
+   ok  E1 again: the third steal at 40%
+   ok  the history lists every change
+18 hint_used
+   ok  Wits 0, stage page, 1 in the pool
+   ok  the mark gives nothing after the first steal
+   ok  the history lists every change
+19 no_left
+   ok  Wits 0, stage page, 1 in the pool
+   ok  refused and nothing paid
+   ok  the history lists every change
+20 refill
+   ok  Wits 9, stage page, 1 in the pool
+   ok  the history lists every change
+21 steal3
+   ok  Wits 8, stage forced, 1 in the pool
+   ok  the third steal (40%) is caught: nothing taken, only the fight
+   ok  the history lists every change
+22 after_miss
+   ok  Wits 8, stage forced, 1 in the pool
+   ok  after being caught: no more steals
+   ok  the history lists every change
+23 win1
+   ok  Wits 8, stage won, 1 in the pool
+   ok  won: the original loot less what was taken (#12 still in the pool, the bag #14 never was)
+   ok  the history lists every change
+24 face2
+   ok  Wits 8, stage page, 5 in the pool
+   ok  the history lists every change
+25 eye_off
+   ok  Wits 8, stage page, 5 in the pool
+   ok  the history lists every change
+26 e2_1
+   ok  Wits 7, stage page, 4 in the pool
+   ok  the history lists every change
+27 case3
+   ok  Wits 7, stage page, 4 in the pool
+   ok  the page shows Case the Mark's second-hand rate
+   ok  the history lists every change
+28 insight
+   ok  Wits 7, stage page, 4 in the pool
+   ok  the page shows Case the Mark's second-hand rate
+   ok  the history lists every change
+29 e2_2
+   ok  Wits 6, stage page, 3 in the pool
+   ok  second steal at 95% (three Case the Mark, insight)
+   ok  the history lists every change
+30 e2_3
+   ok  Wits 5, stage page, 2 in the pool
+   ok  the history lists every change
+31 e2_4
+   ok  Wits 4, stage page, 1 in the pool
+   ok  the floor: 10%, landed
+   ok  the history lists every change
+32 e2_5
+   ok  Wits 3, stage page, 0 in the pool
+   ok  the floor: 10%, landed
+   ok  the last one taken: now the page says nothing is left
+   ok  the history lists every change
+33 e2_empty
+   ok  Wits 3, stage page, 0 in the pool
+   ok  refused and nothing paid
+   ok  the history lists every change
+34 leave2
+   ok  Wits 2, stage done, 0 in the pool
+   ok  the history lists every change
+35 face3
+   ok  Wits 2, stage page, 0 in the pool
+   ok  a new enemy starts at its first steal; before a request its empty pool looks like any other
+   ok  the history lists every change
+36 e3_hint
+   ok  Wits 2, stage page, 0 in the pool
+   ok  empty or hidden: the same 'shows nothing'
+   ok  the history lists every change
+37 hidden_on
+   ok  Wits 2, stage page, 0 in the pool
+   ok  the history lists every change
+38 e3_hint2
+   ok  Wits 2, stage page, 0 in the pool
+   ok  empty or hidden: the same 'shows nothing'
+   ok  the history lists every change
+39 e3_steal
+   ok  Wits 2, stage page, 0 in the pool
+   ok  refused and nothing paid
+   ok  checked empty: now the page says so
+   ok  the history lists every change
+40 close_window
+   ok  closed
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 40 steps · 0 mismatches
