@@ -61,3 +61,13 @@ P2，限演练结果与后续接入。[脚本、步骤、证据与退出码](../
 
 - 与 [#1671](https://github.com/oZlUche/packsoudc/pull/1671) 的原池文件相同，[手序文件](https://github.com/oZlUche/packsoudc/blob/fb06fdf35dc597d3f4519dbfa8ffb02f71bcb9af/core/run/faith/p07_theft_pool_hand.gd#L112-L120)仍只比遭遇，未包含 [#1663](https://github.com/oZlUche/packsoudc/pull/1663) 换手判断。请核最终接入版本，保持原序和混批身份，同号异手拒绝，同请求只回原结果。
 - [GameFlow.steal 与 steal_pick](https://github.com/oZlUche/packsoudc/blob/fb06fdf35dc597d3f4519dbfa8ffb02f71bcb9af/core/run/game_flow.gd#L2068-L2095)在改状态后调用 save()，未据返回值决定成功与否。仅静态发现，未复现失败。请沿原保存项核扣次、查空及选物落盘失败时的返回、内存、重试和继续游戏。预期未写成不公布成功、不消耗或重发，重试成功后读回一致。与 L1-16 脱身分别报告。
+
+### 12 月 16 日 · L1-17 A2 存读返修，优先处理
+
+[#1669](https://github.com/oZlUche/packsoudc/pull/1669) 64e7d0f2f，1859e47f1 仅增图。P1，限该候选。原保存项追加，修复 PR 待交。
+
+1. 普通固定战点，隔离档临时写入路径放空目录。首手仍报命中并扣 1，查空仍标记，选物仍进整理。解除写阻原样重试，仅首手能补写，查空 stale、选物空返回。应完整回滚，允许重试。另同号改第二手仍成功，需接 #1663。
+2. 无写阻。种子 38，起点 7 到 26，偷取并选物，保存成功再继续。应回整理，实回战前且仍待取 1 件。收取或弃置后直接读最近自动档也回到未整理。建议优先恢复偷取整理页并在收取、弃置完成时落盘。显式补存后背包与胜利扣除正常。未证实复制或永久损失。
+3. [#1671](https://github.com/oZlUche/packsoudc/pull/1671) e35933e4c 原序与混批 4 组通过，#1669 原池文件一致。[#1673](https://github.com/oZlUche/packsoudc/pull/1673) aaf806e5a 免费、付费、概率脱身及回执分支通过。是否加写失败提示及文案请主线裁定。均未合流，其他子项保留。
+
+[独立复测报告与证据](../../../reports/testing/2026-12-16-qa-theft-resume.md)
