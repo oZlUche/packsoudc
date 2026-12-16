@@ -1215,3 +1215,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-0 大地免费试摆（claude-1）
 
 - 候选交出：`collab/p07-0-earth`，代码 `e60911562`（核心）+ `19b94710e`（界面）+ 字集修正，简报 [2026-12-15-claude-P07-0-earth.md](2026-12-15-claude-P07-0-earth.md)。
+
+## 2026-12-16 · QA-Nature-Graft 完全免疫不吞新生、演练窗选中态（修复线）
+
+- `fix/QA-Nature-Graft` → `collab/p07-l2-05-nature-graft-r1`，可测 `47ce52e27`，简报 [2026-12-16-claude-QA-Nature-Graft.md](2026-12-16-claude-QA-Nature-Graft.md)。

@@ -1,0 +1,208 @@
+# replay-en（PACKSDC_TEXT_SIZE=large，EXIT 0）
+STEP 1/18 start
+   ok  opens at one heal, heals 10, a potion, no card, marked as practice; the choice to give
+   ok  two groups, five samples, two sources, three situations, two choices
+   ok  the real nature rule shown: 1 renewal per Health restored, 1 wither per Health lost; no boon; borrowed said
+SHOT /tmp/gg/shots_en/p07_l205_en_large_01_start.png
+STEP 2/18 a1_ten
+     | 1.0 s · heal | 10 | Rebirth +10 | Rebirth +5 / 5 Rebirth to Wither |
+     | Rebirth in all | 10 | 10 | 5 |
+     | Foe's Wither |  | 120 | 120 · 5 given |
+     | Health you lost |  | 20 | 20 |
+     | Outcome |  | full 12 s | full 12 s |
+     1.0 s · 10 restored, 5 【Rebirth】 become 【Wither】, 5 stay
+     1.0 s · 5 【Wither】 really land on the foe
+     No 【Sheltering Bark】 this fight: the 【Rebirth】 not kept costs no armour
+   Both fights healed, dealt and struck the same; the given fight only has the 【Wither】 that landed · This practice meets the discovery condition: at 1.0 s, 10 restored, 5 【Rebirth】 became 【Wither】 and 5 really landed on the foe
+   ok  1 s potion restores 10: kept 10 as is, 5 kept + 5 given
+   ok  said as restored 10, 5 renewal turned to wither, 5 stay; 5 really landed
+   ok  no guard said; the fights the same; found
+SHOT /tmp/gg/shots_en/p07_l205_en_large_02_a1_ten.png
+STEP 3/18 a1_one
+     | 1.0 s · heal | 1 | Rebirth +1 | Rebirth +1 |
+     | Rebirth in all | 1 | 1 | 1 |
+     | Foe's Wither |  | 120 | 120 |
+     | Health you lost |  | 1 | 1 |
+     | Outcome |  | full 12 s | full 12 s |
+     1.0 s · 1 restored, only 1 【Rebirth】: not given, the chance stays for the next
+   Both fights are the same: no 【Wither】 given landed this fight · Every heal gave only one 【Rebirth】; there was nothing to give: the discovery condition is not met
+   ok  missing only 1: one stack, not given, the chance kept
+SHOT /tmp/gg/shots_en/p07_l205_en_large_03_a1_one.png
+STEP 4/18 a1_full
+     | Rebirth in all | 0 | 0 | 0 |
+     | Foe's Wither |  | 120 | 120 |
+     | Health you lost |  | 0 | 0 |
+     | Outcome |  | full 12 s | full 12 s |
+   Both fights are the same: no 【Wither】 given landed this fight · Health was full, no 【Rebirth】 came: the discovery condition is not met
+   ok  full: the potion is used, nothing restored, no heal row
+SHOT /tmp/gg/shots_en/p07_l205_en_large_04_a1_full.png
+STEP 5/18 a1_five
+     | 1.0 s · heal | 5 | Rebirth +5 | Rebirth +3 / 2 Rebirth to Wither |
+     | Rebirth in all | 5 | 5 | 3 |
+     | Foe's Wither |  | 120 | 120 · 2 given |
+     | Health you lost |  | 20 | 20 |
+     | Outcome |  | full 12 s | full 12 s |
+     1.0 s · 5 restored, 2 【Rebirth】 become 【Wither】, 3 stay
+     1.0 s · 2 【Wither】 really land on the foe
+     No 【Sheltering Bark】 this fight: the 【Rebirth】 not kept costs no armour
+   Both fights healed, dealt and struck the same; the given fight only has the 【Wither】 that landed · This practice meets the discovery condition: at 1.0 s, 5 restored, 2 【Rebirth】 became 【Wither】 and 2 really landed on the foe
+   ok  restores 5: 3 stay, 2 given and landed
+SHOT /tmp/gg/shots_en/p07_l205_en_large_05_a1_five.png
+STEP 6/18 a1_later
+     | 1.0 s · heal | 1 | Rebirth +1 | Rebirth +1 |
+     | 3.0 s · heal | 10 | Rebirth +10 | Rebirth +5 / 5 Rebirth to Wither |
+     | Rebirth in all | 11 | 11 | 6 |
+     | Foe's Wither |  | 120 | 120 · 5 given |
+     | Health you lost |  | 21 | 21 |
+     | Outcome |  | full 12 s | full 12 s |
+     1.0 s · 1 restored, only 1 【Rebirth】: not given, the chance stays for the next
+     3.0 s · 10 restored, 5 【Rebirth】 become 【Wither】, 5 stay
+     3.0 s · 5 【Wither】 really land on the foe
+     No 【Sheltering Bark】 this fight: the 【Rebirth】 not kept costs no armour
+   Both fights healed, dealt and struck the same; the given fight only has the 【Wither】 that landed · This practice meets the discovery condition: at 3.0 s, 10 restored, 5 【Rebirth】 became 【Wither】 and 5 really landed on the foe
+   ok  1 s one stack not given; 3 s 10 → 5 and 5
+SHOT /tmp/gg/shots_en/p07_l205_en_large_06_a1_later.png
+STEP 7/18 a1_regen
+   ok  regeneration said; nothing fought
+     | 1.5 s · regen | 7.5 | Rebirth +7 | Rebirth +4 / 3 Rebirth to Wither |
+     | 2.0 s · regen | 2.5 | Rebirth +3 | Rebirth +3 |
+     | 2.5 s · regen | 2.5 | Rebirth +2 | Rebirth +2 |
+     | 3.0 s · regen | 2.5 | Rebirth +3 | Rebirth +3 |
+     | Rebirth in all | 15 | 15 | 12 |
+     | Foe's Wither |  | 120 | 120 · 3 given |
+     | Health you lost |  | 20 | 20 |
+     | Outcome |  | full 12 s | full 12 s |
+     1.5 s · 7.5 restored, 3 【Rebirth】 become 【Wither】, 4 stay
+     1.5 s · 3 【Wither】 really land on the foe
+     No 【Sheltering Bark】 this fight: the 【Rebirth】 not kept costs no armour
+   Both fights healed, dealt and struck the same; the given fight only has the 【Wither】 that landed · This practice meets the discovery condition: at 1.5 s, 7.5 restored, 3 【Rebirth】 became 【Wither】 and 3 really landed on the foe
+   ok  every heal row is regeneration; the first of two or more is split in half
+   ok  said the way the potion is; the fights the same; found
+SHOT /tmp/gg/shots_en/p07_l205_en_large_07_a1_regen.png
+STEP 8/18 a1_guard
+   ok  Sheltering Bark shown by name
+     | 1.0 s · heal | 10 | Rebirth +10 | Rebirth +5 / 5 Rebirth to Wither |
+     | Rebirth in all | 10 | 10 | 5 |
+     | Foe's Wither |  | 120 | 120 · 5 given |
+     | 【Sheltering Bark】 |  | 10.0 s: 10 stacks into 5 armour | 10.0 s: 5 stacks into 2.5 armour |
+     | Health you lost |  | 45 | 47.5 |
+     | Outcome |  | full 12 s | full 12 s |
+     1.0 s · 10 restored, 5 【Rebirth】 become 【Wither】, 5 stay
+     1.0 s · 5 【Wither】 really land on the foe
+     10.0 s · 【Sheltering Bark】 turns 5 【Rebirth】 into 2.5 armour
+     The next 【Sheltering Bark】 (10.0 s): 5 fewer 【Rebirth】 used, 2.5 less armour
+   Both fights healed the same and were the same until 10.0 s; what differs after comes from the 【Rebirth】 not kept · This practice meets the discovery condition: at 1.0 s, 10 restored, 5 【Rebirth】 became 【Wither】 and 5 really landed on the foe
+   ok  the 10 s guard: 10 stacks into 5 armour as is, 5 into 2.5 given
+   ok  the 11 s blow costs 2.5 more; the fights part at 10 s
+SHOT /tmp/gg/shots_en/p07_l205_en_large_08_a1_guard.png
+STEP 9/18 a1_harvest
+     | 1.0 s · heal | 10 | Rebirth +10 | Rebirth +5 / 5 Rebirth to Wither |
+     | Rebirth in all | 10 | 10 | 5 |
+     | Foe's Wither |  | 120 | 100 · 5 given |
+     | 【Reaping】 |  | 50 at 10.0 s | 52 at 10.0 s |
+     | Health you lost |  | 20 | 20 |
+     | Outcome |  | foe down at 12.0 s | foe down at 10.0 s |
+     1.0 s · 10 restored, 5 【Rebirth】 become 【Wither】, 5 stay
+     1.0 s · 5 【Wither】 really land on the foe
+     10.0 s · 【Reaping】 takes the foe
+     No 【Sheltering Bark】 this fight: the 【Rebirth】 not kept costs no armour
+     【Reaping】 (10.0 s): 5 more 【Wither】, reaping 50 → 52
+   Both fights healed the same and were the same until 10.0 s; what differs after comes from the 【Rebirth】 not kept · This practice meets the discovery condition: at 1.0 s, 10 restored, 5 【Rebirth】 became 【Wither】 and 5 really landed on the foe
+   ok  5 more wither at 10 s: reaping 50 → 52, the foe taken at 10 s (12 s as is)
+SHOT /tmp/gg/shots_en/p07_l205_en_large_09_a1_harvest.png
+STEP 10/18 a1_keep
+   ok  the choice clears the fight
+     | 1.0 s · heal | 10 | Rebirth +10 | Rebirth +5 / 5 Rebirth to Wither |
+     | Rebirth in all | 10 | 10 | 5 |
+     | Foe's Wither |  | 120 | 120 · 5 given |
+     | Health you lost |  | 20 | 20 |
+     | Outcome |  | full 12 s | full 12 s |
+     1.0 s · 10 restored, 5 【Rebirth】 become 【Wither】, 5 stay
+     1.0 s · 5 【Wither】 really land on the foe
+     No 【Sheltering Bark】 this fight: the 【Rebirth】 not kept costs no armour
+   Both fights healed, dealt and struck the same; the given fight only has the 【Wither】 that landed · This practice meets the discovery condition: at 1.0 s, 10 restored, 5 【Rebirth】 became 【Wither】 and 5 really landed on the foe
+   ok  keep: said, and the kept column marked as the choice
+SHOT /tmp/gg/shots_en/p07_l205_en_large_10_a1_keep.png
+STEP 11/18 a2_twice
+   ok  edge cases: six samples, no source or situation keys
+     | 1.0 s · heal | 10 | Rebirth +10 | Rebirth +5 / 5 Rebirth to Wither |
+     | 3.0 s · heal | 10 | Rebirth +10 | Rebirth +10 |
+     | Rebirth in all | 20 | 20 | 15 |
+     | Foe's Wither |  | 120 | 120 · 5 given |
+     | Health you lost |  | 40 | 40 |
+     | Outcome |  | full 12 s | full 12 s |
+     1.0 s · 10 restored, 5 【Rebirth】 become 【Wither】, 5 stay
+     1.0 s · 5 【Wither】 really land on the foe
+     No 【Sheltering Bark】 this fight: the 【Rebirth】 not kept costs no armour
+   Both fights healed, dealt and struck the same; the given fight only has the 【Wither】 that landed · This practice meets the discovery condition: at 1.0 s, 10 restored, 5 【Rebirth】 became 【Wither】 and 5 really landed on the foe
+   ok  two heals of 10: only the first given, the second 10 and 10
+SHOT /tmp/gg/shots_en/p07_l205_en_large_11_a2_twice.png
+STEP 12/18 a2_cycle
+   ok  Cycle shown by name
+     | 1.0 s · heal | 10 | Rebirth +10 | Rebirth +5 / 5 Rebirth to Wither |
+     | Rebirth in all | 10 | 34 | 29 |
+     | Foe's Wither |  | 122 | 121 · 5 given |
+     | Health you lost |  | 20 | 20 |
+     | Outcome |  | full 12 s | full 12 s |
+     1.0 s · 10 restored, 5 【Rebirth】 become 【Wither】, 5 stay
+     1.0 s · 5 【Wither】 really land on the foe
+     No 【Sheltering Bark】 this fight: the 【Rebirth】 not kept costs no armour
+   Both fights healed, dealt and struck the same; the given fight only has the 【Wither】 that landed · This practice meets the discovery condition: at 1.0 s, 10 restored, 5 【Rebirth】 became 【Wither】 and 5 really landed on the foe
+   ok  given once, no recursion: renewal after 1 s the same as is, the fights the same
+SHOT /tmp/gg/shots_en/p07_l205_en_large_12_a2_cycle.png
+STEP 13/18 a2_no_guard
+     | 1.0 s · heal | 10 | Rebirth +10 | Rebirth +5 / 5 Rebirth to Wither |
+     | Rebirth in all | 10 | 10 | 5 |
+     | Foe's Wither |  | 120 | 120 · 5 given |
+     | Health you lost |  | 50 | 50 |
+     | Outcome |  | full 12 s | full 12 s |
+     1.0 s · 10 restored, 5 【Rebirth】 become 【Wither】, 5 stay
+     1.0 s · 5 【Wither】 really land on the foe
+     No 【Sheltering Bark】 this fight: the 【Rebirth】 not kept costs no armour
+   Both fights healed, dealt and struck the same; the given fight only has the 【Wither】 that landed · This practice meets the discovery condition: at 1.0 s, 10 restored, 5 【Rebirth】 became 【Wither】 and 5 really landed on the foe
+   ok  no guard: said, the 11 s blow the same, found
+SHOT /tmp/gg/shots_en/p07_l205_en_large_13_a2_no_guard.png
+STEP 14/18 a2_no_target
+   ok  the drain said
+     | 2.0 s · heal | 10 | Rebirth +10 | Rebirth +10 |
+     | Rebirth in all | 10 | 10 | 10 |
+     | Foe's Wither |  | 0 | 0 |
+     | Health you lost |  | 20 | 20 |
+     | Outcome |  | foe down at 2.0 s | foe down at 2.0 s |
+     2.0 s · 10 restored, the foe is gone: the 10 【Rebirth】 all stay
+   Both fights are the same: no 【Wither】 given landed this fight · The foe was gone, no one to take it: the 【Rebirth】 stayed, the discovery condition is not met
+   ok  the killing blow's drain: the foe is gone, the renewal stays
+SHOT /tmp/gg/shots_en/p07_l205_en_large_14_a2_no_target.png
+STEP 15/18 a2_end
+     | 1.0 s · heal | 10 | Rebirth +10 | Rebirth +5 / 5 Rebirth to Wither |
+     | Rebirth in all | 10 | 10 | 5 |
+     | Foe's Wither |  | 40 | 40 · 5 given |
+     | 【Sheltering Bark】 |  | never came | never came |
+     | Health you lost |  | 20 | 20 |
+     | Outcome |  | foe down at 6.0 s | foe down at 6.0 s |
+     1.0 s · 10 restored, 5 【Rebirth】 become 【Wither】, 5 stay
+     1.0 s · 5 【Wither】 really land on the foe
+     The fight was over before 【Sheltering Bark】: the 【Rebirth】 not kept never cost any armour
+   Both fights healed, dealt and struck the same; the given fight only has the 【Wither】 that landed · This practice meets the discovery condition: at 1.0 s, 10 restored, 5 【Rebirth】 became 【Wither】 and 5 really landed on the foe
+   ok  the foe falls at 6 s before the guard: never came, found
+SHOT /tmp/gg/shots_en/p07_l205_en_large_15_a2_end.png
+STEP 16/18 a2_immune
+   ok  the immunity said
+     | 1.0 s · heal | 10 | Rebirth +10 | Rebirth +10 |
+     | Rebirth in all | 10 | 10 | 10 |
+     | Foe's Wither |  | 0 | 0 |
+     | Health you lost |  | 20 | 20 |
+     | Outcome |  | full 12 s | full 12 s |
+     1.0 s · 10 restored, the foe is immune to 【Wither】: the 10 【Rebirth】 all stay
+   Both fights are the same: no 【Wither】 given landed this fight · The foe is immune to 【Wither】, no one to take it: the 【Rebirth】 stayed, the discovery condition is not met
+   ok  QA-Nature-Graft: immune, so nothing given, the 10 stay: not found
+SHOT /tmp/gg/shots_en/p07_l205_en_large_16_a2_immune.png
+STEP 17/18 restart
+   ok  start over: same sample, nothing fought, the choice to give
+SHOT /tmp/gg/shots_en/p07_l205_en_large_17_restart.png
+STEP 18/18 close_window
+   ok  back closes the practice
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (1 before, nothing written or added)
+REPLAY OK · 18 steps · 0 mismatches
