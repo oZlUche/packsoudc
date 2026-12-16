@@ -1,0 +1,27 @@
+QA-Action-Ledger#ten-write 自测记录（fix-01）
+分支 fix/QA-Action-Ledger-Ten-Write-r1，基于 L1-18 头 981f76b5a；代码与测试 f8c32f7a0 + c9650f626
+Godot 4.7.1 headless，隔离 XDG 目录
+
+1 新套件（c9650f626）
+  -- /test_qa_ten_write_ui.gd /test_qa_ten_write.gd
+  通过 99 项断言，2 个套件（逻辑 45 + 界面中英 54）
+
+2 改回旧代码（只换 core/run/game_flow.gd 或去掉重建标记，其余不动）
+  A 趁乱脱身不查写档（旧顺序：先判后写，写失败照样留点或开战）  失败 23 / 99
+  B 探头不退回（写失败照样报付了）                              失败 11 / 76（界面用例中途报错，后续未跑）
+  C 探头退回但不带 rebuild（导演只刷新旧地图页）                 失败 12 / 54（界面套件）
+  修复代码复跑                                                  通过 99
+
+3 相邻套件
+  -- andreus_ten encounter_actions escape_odds theft_settlement map_screen prebattle qa_ten_write continue
+  14 个套件 868 项，0 失败（另 1 项「未覆盖」= 过滤词 save_slots 没命中套件，不是用例）
+  战前屏改便条后复跑 -- qa_ten_write andreus_ten prebattle encounter_actions_flow：7 个套件 368 项通过，SCRIPT ERROR 0
+
+4 静态告警（tools/warnings.sh 同款）
+  共 3 条，全是基线 tools/field_kit/bake.gd:21/24/45 INTEGER_DIVISION；本修复 0 条
+  改动与新增 .gd 的非 ASCII 字符全在 assets/fonts/charset.txt
+
+5 截图（tools/p07/qa_ten_write_shot.gd，xvfb，1600x1000，中英 × 小中大，960 宽 JPG）
+  1_probe_failed：写档被挡，确认探头 → save_failed，地图重建，探头块选回「付 2」、写那一句、确认可按
+  2_chaos_failed：写档被挡，按趁乱脱身 → save_failed，原页不动，便条上写那一句，键可再按
+  12 张全部 CONFIRM save_failed、CHAOS why save_failed
