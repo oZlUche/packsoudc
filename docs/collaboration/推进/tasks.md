@@ -5,9 +5,9 @@
 
 ## 2026-12-16 · 最新交接
 
-[P05-7 候选验收通过](acceptance.md#p05-ready)，锁定 [#1601](https://github.com/oZlUche/packsoudc/pull/1601) 的 `50e48a7f6`，尚待开发合并授权与正式交付。P06-6 保持[原接入条件](发布/P06-6.md)。一线 [L1-17 #1669](https://github.com/oZlUche/packsoudc/pull/1669) 继续连续偷取与胜利结算，二线 [L2-17 #1674](https://github.com/oZlUche/packsoudc/pull/1674) 继续十牌三趟演练。见[首手、选牌与闪避交接](acceptance.md#ten-slots)和[求饶、探头与脱身裁定](acceptance.md#probe-terms)。两线不等局部修复。
+[P05-7 候选验收通过](acceptance.md#p05-ready)，锁定 [#1601](https://github.com/oZlUche/packsoudc/pull/1601) 的 `50e48a7f6`，尚待开发合并授权与正式交付。P06-6 保持[原接入条件](发布/P06-6.md)。一线已认领 [L1-18 #1677](https://github.com/oZlUche/packsoudc/pull/1677)，按[接入决定](acceptance.md#theft-return)开发十牌实战。偷取存读与换手留 [QA-Action-Ledger](../qa/未解决区/QA-Action-Ledger.md#settlement-17)。二线 [L2-17 #1674](https://github.com/oZlUche/packsoudc/pull/1674) [三趟演练已核](acceptance.md#trip-handoff)，交清证据后接 L2-18。两线不等局部修复。
 
-**各自当前卡之后还有三张。** 以 main 的[发布表](发布/README.md)为准。一线 L1-18 → L1-19 → L1-20，二线 L2-18 → L2-19 → [L2-20 军功牌换位预览](发布/P07-L2-20.md)。均按原分支顺序领取，候选分支里的旧目录不作余量依据。
+**各自当前卡之后还有三张。** 以 main 的[发布表](发布/README.md)为准。一线 L1-19 → L1-20 → [L1-21 军功牌换位实局接入](发布/P07-L1-21.md)，二线 L2-18 → L2-19 → [L2-20 军功牌换位预览](发布/P07-L2-20.md)。均按原分支顺序领取，候选分支里的旧目录不作余量依据。
 
 [马库斯协防](acceptance.md#marcus-guard)追加在各自借包卡之后。二线 [L2-19](发布/P07-L2-19.md) 交计算与换盾演练，一线 [L1-20](发布/P07-L1-20.md) 交实战与解释。只做马库斯固有被动，按原序接单，不等阶段报告。
 
