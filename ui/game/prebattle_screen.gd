@@ -44,6 +44,10 @@ const RETREAT_ART := "battle/retreat_key"
 const RETREAT_W := 112.0
 ## 147：腰带里能在这儿用的（烟雾弹）一件一个按钮
 var _belt_row: HBoxContainer = null
+var _hunt_btn: Button = null     # P07-L1-03
+var _hunt_page: Control = null
+var _sun_btn: Button = null     # P07-L1-05
+var _sun_page: Control = null
 var _inv: Control
 ## 157：两边的名牌
 var _enemy_plate_node: Nameplate = null
@@ -138,6 +142,16 @@ func open(payload: Dictionary) -> void:
 			pb.tooltip_text = String(a["why"]) if pb.disabled else perk.describe()
 			pb.set_meta("perk_option", option)
 			buttons.add_child(pb)
+	# P07-L1-03：本趟接受了狩猎「分标」试用 —— 多一枚「分标」键，按下弹选择预览（二线判定接通前只能看，不改这一场）
+	if P07HuntRun.active(flow.run):
+		_hunt_btn = _button(_hunt_label(), func(): open_hunt_pick(), 14)
+		_hunt_btn.name = "HuntRunKey"
+		buttons.add_child(_hunt_btn)
+	# P07-L1-05：本趟接受了日神「借明」—— 多一枚「借明」键，按下弹选择（选一件这一战能在夜里出手的武器）
+	if P07SunRun.active(flow.run):
+		_sun_btn = _button(_sun_label(), func(): open_sun_pick(), 14)
+		_sun_btn.name = "SunRunKey"
+		buttons.add_child(_sun_btn)
 	# 136：脱身（安德烈乌斯）：这一场不打。166 补充一：主动技能藏着时不建
 	var slip := flow.slip_skill()
 	if slip != null and not RunSkills.ACTIVE_HIDDEN:
@@ -405,7 +419,100 @@ func _strip_gap() -> Control:
 	return gap
 
 
+## P07-L1-05：弹「日神 · 借明」（遮罩 + 石板）。返回那一块（没开试用 = null）
+func open_sun_pick() -> P07SunRunPick:
+	if not P07SunRun.active(flow.run):
+		return null
+	if _sun_page != null:
+		return sun_pick()
+	_sun_page = _shade(0.72, true)
+	_sun_page.name = "SunRunPage"
+	_sun_page.z_index = 10     # 遮罩建出来就已经加进本屏（[method _shade]）
+	var frame := _modal_panel(P07SunRun.tx("plan_title"), 28)
+	_sun_page.get_child(0).add_child(frame)
+	var pick := P07SunRunPick.new(P07SunRun.receivers(flow.run), int(P07SunRun.plan_now(flow.run).get("uid", 0)), P07SunRun.last_line(flow.run))
+	frame.content.add_child(pick)
+	pick.closed.connect(close_sun_pick)
+	pick.submitted.connect(func(uid: int) -> void:
+		flow.sun_run_submit(uid)
+		_sun_btn.text = _sun_label())
+	pick.cancelled.connect(func() -> void:
+		flow.sun_run_cancel()
+		_sun_btn.text = _sun_label())
+	return pick
+
+
+## 「借明」键上的字：定了写那件的名字
+func _sun_label() -> String:
+	var p := P07SunRun.plan_now(flow.run)
+	return P07SunRun.tx("key_set") % String(p["name"]) if not p.is_empty() else P07SunRun.tx("key")
+
+
+func close_sun_pick() -> void:
+	if _sun_page != null:
+		_sun_page.queue_free()
+		_sun_page = null
+
+
+## 测试用：「借明」键 / 选择那一块
+func sun_button() -> Button:
+	return _sun_btn
+
+
+func sun_pick() -> P07SunRunPick:
+	return _sun_page.find_child("SunRunPick", true, false) as P07SunRunPick if _sun_page != null else null
+
+
 ## 两排属性签（测试看）
+## P07-L1-03：弹「狩猎 · 分标」选择预览（遮罩 + 石板）。返回那一块（没开试用 / 没有对手 = null）
+func open_hunt_pick() -> P07HuntRunPick:
+	if not P07HuntRun.active(flow.run):
+		return null
+	if _hunt_page != null:
+		return hunt_pick()
+	var foe := P07HuntRun.foe_of(flow.run)
+	if foe == null:
+		return null
+	_hunt_page = _shade(0.72, true)
+	_hunt_page.name = "HuntRunPage"
+	_hunt_page.z_index = 10     # 遮罩建出来就已经加进本屏（[method _shade]）
+	var frame := _modal_panel(P07HuntRun.tx("plan_title"), 28)
+	_hunt_page.get_child(0).add_child(frame)
+	var st := P07HuntRun.stages(flow.run)
+	var now := P07HuntRun.plan_now(flow.run)
+	var pick := P07HuntRunPick.new(flow.run, foe, st.x, st.y, String(now.get("secondary", "")), String(now.get("primary", "")))
+	frame.content.add_child(pick)
+	pick.closed.connect(close_hunt_pick)
+	pick.submitted.connect(func(_second: String) -> void:
+		flow.hunt_run_submit(_second, String(pick.current.get("main", "")))     # 面板里改过的主目标一起绑
+		_hunt_btn.text = _hunt_label())
+	pick.cancelled.connect(func() -> void:
+		flow.hunt_run_cancel()
+		_hunt_btn.text = _hunt_label())
+	return pick
+
+
+## 「分标」键上的字：定了写副目标
+func _hunt_label() -> String:
+	var p := P07HuntRun.plan_now(flow.run)
+	return P07HuntRun.tx("key_set") % UiText.t("hunt.mark_" + String(p["secondary"])) if not p.is_empty() else P07HuntRun.tx("key")
+
+
+func close_hunt_pick() -> void:
+	if _hunt_page != null:
+		_hunt_page.queue_free()
+		_hunt_page = null
+
+
+## 测试用：「分标」键 / 预览那一块
+func hunt_button() -> Button:
+	return _hunt_btn
+
+
+func hunt_pick() -> P07HuntRunPick:
+	return _hunt_page.find_child("HuntRunPick", true, false) as P07HuntRunPick if _hunt_page != null else null
+
+
 func enemy_strip() -> StatsStrip:
 	return _enemy_strip
 

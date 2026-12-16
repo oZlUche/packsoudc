@@ -1031,7 +1031,7 @@ func meal_head_text() -> String:
 ## 信仰那条：所奉的神的徽记和名字，或【无信者】
 func _fill_faith_head() -> void:
 	var s := _clear_head(BAR_FAITH)
-	var fid := Pantheon.choice(flow.meta)
+	var fid := flow.faith_choice()
 	var pic := TextureRect.new()
 	pic.texture = UiTheme.art_cached("faith/%s" % fid) if fid != &"" else null
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -1047,7 +1047,7 @@ func _fill_faith_head() -> void:
 
 
 func faith_head_text() -> String:
-	var fid := Pantheon.choice(flow.meta)
+	var fid := flow.faith_choice()
 	if fid == &"":
 		return UiText.t("pantheon.humanist")
 	var def := flow.faith_defs.get(fid, null) as FaithDef

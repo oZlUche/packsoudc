@@ -78,8 +78,21 @@ func refresh() -> void:
 		row.add_child(_shrine(fid) if mode == PICK else _temple(fid))
 	if mode == VIEW:
 		_body.add_child(_unlock_bar())
+		var prefs := UiTheme.vbox(10)     # P07-L1-01：「推荐分担」与「下次暂避」并列（上下两块，暂避的牌多，横排放不下）
+		prefs.name = "EarthPrefs"
+		prefs.alignment = BoxContainer.ALIGNMENT_CENTER
 		if memory_open():
-			_body.add_child(_memory_row())     # P07-1F
+			prefs.add_child(_memory_row())     # P07-1F
+		if sun_memory_open():
+			prefs.add_child(_sun_memory_row())     # P07-L1-05
+		if hunt_memory_open():
+			prefs.add_child(_hunt_memory_row())     # P07-L1-06：狩猎同一种行
+		if avoid_open():
+			prefs.add_child(_avoid_row())
+		if prefs.get_child_count() > 0:
+			_body.add_child(prefs)
+		else:
+			prefs.free()
 
 
 ## 顶上的牌：徽、名字、声望刻度（只在营地那一页）
@@ -101,7 +114,7 @@ func _head() -> Control:
 
 ## 一座神龛（[param fid] 空 = 无信者，只在选神界面）
 func _shrine(fid: StringName) -> Control:
-	var open := fid == &"" or Pantheon.god_open(flow.meta, fid)
+	var open := fid == &"" or flow.god_open(fid)
 	var def := flow.faith_defs.get(fid, null) as FaithDef
 	var p := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 10, 10, 10, 8)
 	UiTheme.set_tone(p, UiTheme.tone_of(UiTheme.PANEL_PARCHMENT))
@@ -109,7 +122,7 @@ func _shrine(fid: StringName) -> Control:
 	p.custom_minimum_size = Vector2(SHRINE_W, SHRINE_H)
 	if not open:
 		p.modulate = DIM
-		p.tooltip_text = UiText.t("pantheon.locked") if Pantheon.temple_ready(fid) else UiText.t("pantheon.not_built")
+		p.tooltip_text = UiText.t("pantheon.locked") if flow.temple_ready(fid) else UiText.t("pantheon.not_built")
 	elif def != null:
 		p.tooltip_text = Pantheon.blurb(fid) if Pantheon.blurb(fid) != "" else Names.description_of(def)     # 作者 11-28：和神殿页同一句
 	var col := UiTheme.vbox(6)
@@ -140,7 +153,7 @@ func _shrine(fid: StringName) -> Control:
 			func(): choose(fid), true, Vector2(110, 34), 16)
 		b.name = "Choose_" + (String(fid) if fid != &"" else "none")
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		var chosen := open and fid == Pantheon.choice(flow.meta)     # 383：这一局奉着的那位（默认沿用上回）
+		var chosen := open and fid == flow.faith_choice()     # 383：这一局奉着的那位（默认沿用上回）
 		if chosen:
 			b.text = _choose_text(fid, true)
 			p.theme_type_variation = UiTheme.PANEL_HOME_PLAQUE_SMALL
@@ -160,7 +173,7 @@ static func _choose_text(fid: StringName, chosen: bool) -> String:
 ## 没解锁 = 黑色剪影、「？？？？」，悬浮窗「？？？？」加作者写的一句（没落成的多一行「神殿尚未落成」）；
 ## 选中 = 剪影外一圈黄铜光、名字换黄铜色。六座靠顶上的饰物区分（美术正式图 `pantheon/temple_<神>` 与剪影 `_sil`）。点一下选中（[method select]）
 func _temple(fid: StringName) -> Control:
-	var open := Pantheon.god_open(flow.meta, fid)
+	var open := flow.god_open(fid)
 	var def := flow.faith_defs.get(fid, null) as FaithDef
 	var b := Button.new()
 	b.name = "Temple_" + String(fid)
@@ -216,12 +229,12 @@ func _temple(fid: StringName) -> Control:
 func temple_tip(fid: StringName) -> String:
 	if flow.meta.visiting == fid:
 		return UiText.t("pantheon.visiting_tip")
-	if Pantheon.god_open(flow.meta, fid):
+	if flow.god_open(fid):
 		return Pantheon.blurb(fid)
 	var lines := PackedStringArray([UiText.t("pantheon.unknown")])
 	if Pantheon.blurb(fid) != "":
 		lines.append(Pantheon.blurb(fid))
-	if not Pantheon.temple_ready(fid):
+	if not flow.temple_ready(fid):
 		lines.append(UiText.t("pantheon.not_built"))
 	return "\n".join(lines)
 
@@ -262,17 +275,27 @@ func _unlock_bar() -> Control:
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(gap)
-	if selected != &"" and not Pantheon.temple_ready(selected):
+	if selected != &"" and not flow.temple_ready(selected):
 		var nb := UiTheme.fixed_color(UiTheme.make_label(UiText.t("pantheon.not_built"), 20, NOT_BUILT), NOT_BUILT)
 		nb.name = "NotBuilt"
 		row.add_child(nb)
+	if selected == P07HuntRun.HUNT and flow.can_visit(selected):     # P07-L1-06：拜访狩猎前说清它用通用选牌（机会照常在左边）
+		var hv := UiTheme.fixed_color(UiTheme.make_label(P07PantheonPlay.tx("hunt_visit"), 18, UiTheme.STONE_GOLD), UiTheme.STONE_GOLD)
+		hv.name = "HuntVisitNote"
+		hv.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hv.custom_minimum_size.x = 260.0
+		row.add_child(hv)
+	if play_open():     # P07-L1-06：候选开关开着时，各身份的免费演练目录
+		var pk := UiTheme.make_stone_button(P07PantheonPlay.tx("open"), open_play, false, Vector2(200, 64), 22)
+		pk.name = "PlayKey"
+		row.add_child(pk)
 	if trial_open():     # P07-0：试验开关开着时，大地之神的免费试摆（不要求奉神、抽到牌或读剧情）
 		var tb := UiTheme.make_stone_button(UiText.t("earth_trial.open"), open_trial, false, Vector2(200, 64), 22)
 		tb.name = "EarthTrial"
 		row.add_child(tb)
 	var b := UiTheme.make_stone_button(UiText.t("pantheon.unlock"), confirm, true, Vector2(200, 64), 22)
 	b.name = "Unlock"
-	b.disabled = selected == &"" or not Pantheon.can_unlock(flow.meta, selected)
+	b.disabled = selected == &"" or not flow.can_visit(selected)
 	b.tooltip_text = "" if not b.disabled or selected != &"" else (UiText.t("pantheon.pick_temple") if n > 0 else UiText.t("pantheon.no_chance"))
 	row.add_child(b)
 	return p
@@ -288,7 +311,7 @@ func select(fid: StringName) -> void:
 
 ## 396 第十节【确认拜访】：用掉一次机会，下一局出征锁定奉这位神，打完永久解锁。返回拜访成了没有
 func confirm() -> bool:
-	if mode != VIEW or selected == &"" or not Pantheon.visit(flow.meta, selected):
+	if mode != VIEW or selected == &"" or not flow.visit_god(selected):
 		return false
 	selected = &""
 	flow.save()
@@ -340,6 +363,27 @@ func open_trial() -> EarthTrialWindow:
 	return EarthTrialWindow.open(self, flow.items) if trial_open() else null
 
 
+## P07-L1-06：万神院页给不给「免费演练」目录（营地那一页、候选开关开着、至少一个身份能演练）
+func play_open() -> bool:
+	return mode == VIEW and P07PantheonPlay.open(flow)
+
+
+## P07-L1-06：开免费演练目录（只读，不动存档）；关掉后焦点回到入口键
+func open_play() -> P07PantheonPlayWindow:
+	if not play_open():
+		return null
+	var w := P07PantheonPlayWindow.open(self, flow)
+	if w != null:
+		w.on_close = _play_closed
+	return w
+
+
+func _play_closed() -> void:
+	var key := find_child("PlayKey", true, false) as Button
+	if key != null and key.is_inside_tree() and key.is_visible_in_tree():
+		key.grab_focus()
+
+
 ## P07-1F：大地页「已发现【分担防护】」那一行给不给（候选开关开着、账号已发现；没发现不显示）
 func memory_open() -> bool:
 	return mode == VIEW and flow != null and flow.earth_memory_open()
@@ -367,8 +411,159 @@ func _memory_row() -> Control:
 	return p
 
 
+## P07-L1-05：「已发现【借明】」那一行给不给（候选开关开着、账号已发现）
+func sun_memory_open() -> bool:
+	return mode == VIEW and flow != null and flow.sun_memory_open()
+
+
+## P07-L1-05：已发现那一行 + 「奉日神时在选牌处给出」开关（默认关；改了只管下一趟起），同大地那一行
+func _sun_memory_row() -> Control:
+	var p := PanelContainer.new()
+	p.name = "SunMemory"
+	UiTheme.stone(p, UiTheme.ART_STONE_SLATE)
+	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var pad := UiTheme.margins(MarginContainer.new(), 28, 6, 28, 6)
+	p.add_child(pad)
+	var row := UiTheme.hbox(16)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	pad.add_child(row)
+	var known := UiTheme.fixed_color(UiTheme.make_label(P07SunRun.tx("known"), 20, UiTheme.STONE_GOLD), UiTheme.STONE_GOLD)
+	known.name = "Known"
+	row.add_child(known)
+	var chip := StoneChip.toggle(P07SunRun.tx("join"), func(): set_sun_memory(not P07SunRun.prefer(flow.meta)))
+	chip.name = "Join"
+	chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	chip.set_pressed_no_signal(P07SunRun.prefer(flow.meta))
+	row.add_child(chip)
+	return p
+
+
+## P07-L1-05：开 / 关「借明」的选用。返回成没成
+func set_sun_memory(value: bool) -> bool:
+	var ok := flow != null and flow.sun_memory_prefer(value)
+	refresh()
+	return ok
+
+
+## P07-L1-06：「已发现【分标】」那一行给不给（候选开关开着、账号已发现；L1-03 的 [method GameFlow.hunt_memory_open]）
+func hunt_memory_open() -> bool:
+	return mode == VIEW and flow != null and flow.hunt_memory_open()
+
+
+## P07-L1-06：已发现【分标】+「奉狩猎时在选牌处给出」开关（默认关；改了只管下一趟起），同日神那一行
+func _hunt_memory_row() -> Control:
+	var p := PanelContainer.new()
+	p.name = "HuntMemory"
+	UiTheme.stone(p, UiTheme.ART_STONE_SLATE)
+	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var pad := UiTheme.margins(MarginContainer.new(), 28, 6, 28, 6)
+	p.add_child(pad)
+	var row := UiTheme.hbox(16)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	pad.add_child(row)
+	var known := UiTheme.fixed_color(UiTheme.make_label(P07PantheonPlay.tx("hunt_known"), 20, UiTheme.STONE_GOLD), UiTheme.STONE_GOLD)
+	known.name = "Known"
+	row.add_child(known)
+	var chip := StoneChip.toggle(P07PantheonPlay.tx("hunt_join"), func(): set_hunt_memory(not P07HuntRun.prefer(flow.meta)))
+	chip.name = "Join"
+	chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	chip.set_pressed_no_signal(P07HuntRun.prefer(flow.meta))
+	row.add_child(chip)
+	return p
+
+
+## P07-L1-06：开 / 关「分标」的选用。返回成没成
+func set_hunt_memory(value: bool) -> bool:
+	var ok := flow != null and flow.hunt_memory_prefer(value)
+	refresh()
+	return ok
+
+
 ## P07-1F：开 / 关加入。写不成按钮退回原样。返回成没成
 func set_memory(value: bool) -> bool:
 	var ok := flow != null and flow.earth_memory_prefer(value)
 	refresh()
 	return ok
+
+
+#region P07-L1-01 下次暂避
+## 上一次没写成的那一下（{cid}；空 = 没有）：留着让玩家再点一次重试，不改账号
+var avoid_failed: Dictionary = {}
+## 「下次暂避」那一块牌签区的宽（折行）
+const AVOID_W := 1080.0
+
+
+## 大地页给不给「下次暂避」（候选开关开着、大地神殿已开）
+func avoid_open() -> bool:
+	return mode == VIEW and flow != null and flow.earth_avoid_open()
+
+
+## 「下次暂避」一块：标题 + 每张可暂避的大地普通牌一个石签（点选、再点取消、点另一张替换；停上去看牌的说明）、
+## 受保护的灰着写原因、【恢复默认】；下面一行写下次出发的样子（或没写成、点重试）
+func _avoid_row() -> Control:
+	var p := PanelContainer.new()
+	p.name = "EarthAvoid"
+	UiTheme.stone(p, UiTheme.ART_STONE_SLATE)
+	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var pad := UiTheme.margins(MarginContainer.new(), 28, 6, 28, 6)
+	p.add_child(pad)
+	var col := UiTheme.vbox(6)
+	pad.add_child(col)
+	var head := UiTheme.hbox(16)
+	head.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_child(head)
+	head.add_child(UiTheme.fixed_color(UiTheme.make_label(P07EarthAvoid.tx("title"), 20, UiTheme.STONE_GOLD), UiTheme.STONE_GOLD))
+	var row := HFlowContainer.new()     # 大地普通牌十几张：折行
+	row.name = "AvoidCards"
+	row.alignment = FlowContainer.ALIGNMENT_CENTER
+	row.custom_minimum_size.x = AVOID_W
+	col.add_child(row)
+	var cur := P07EarthAvoid.draft(flow.meta)
+	for r in P07EarthAvoid.rows(LevelRules.load_rules(), flow.buff_defs):
+		var cid: StringName = r["id"]
+		var chip := StoneChip.toggle(String(r["name"]), func(): set_avoid(cid))
+		chip.name = "Avoid_" + String(cid)
+		chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		chip.set_pressed_no_signal(cid == cur)
+		if String(r["state"]) == P07EarthPoolPlan.PROTECTED:
+			chip.disabled = true
+			chip.tooltip_text = P07EarthAvoid.tx("protected") % ("、" if UiText.lang == "zh" else ", ").join(r["needed_by"])
+		else:
+			chip.tooltip_text = "%s\n%s" % [String(r["text"]), P07EarthAvoid.tx("may_change")]
+		row.add_child(chip)
+	var reset := StoneChip.make(P07EarthAvoid.tx("default"), func(): set_avoid(&""))
+	reset.name = "AvoidDefault"
+	reset.toggle_mode = false
+	reset.disabled = cur == &""
+	head.add_child(reset)
+	var line := ""
+	if not avoid_failed.is_empty():
+		line = P07EarthAvoid.tx("save_failed")
+	elif cur != &"":
+		line = (P07EarthAvoid.tx("next") % P07EarthAvoid.card_name(flow.buff_defs, cur)) + UiText.t("tip.gap") + P07EarthAvoid.tx("may_change")
+	else:
+		line = P07EarthAvoid.tx("next_none")
+	var foot := UiTheme.hbox(12)     # 说明一行；没写成时【重试】跟在同一行（大字号下页高不够再起一行）
+	foot.name = "AvoidFoot"
+	foot.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_child(foot)
+	var state := UiTheme.fixed_color(UiTheme.make_label(line, 16, BAR_INK), BAR_INK)
+	state.name = "AvoidState"
+	state.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	foot.add_child(state)
+	if not avoid_failed.is_empty():
+		var again := StoneChip.make(P07EarthAvoid.tx("retry"), func(): set_avoid(StringName(String(avoid_failed["cid"]))))
+		again.name = "AvoidRetry"
+		again.toggle_mode = false
+		again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		foot.add_child(again)
+	return p
+
+
+## 点一张（&"" = 恢复默认）。写成了才改账号；没写成记下这一下，页上给【重试】。返回 GameFlow 的原因（"" = 成）
+func set_avoid(cid: StringName) -> String:
+	var why := flow.earth_avoid_choose(cid) if flow != null else "closed"
+	avoid_failed = {"cid": String(cid)} if why == "save_failed" else {}
+	refresh()
+	return why
+#endregion

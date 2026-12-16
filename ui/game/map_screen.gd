@@ -393,6 +393,9 @@ func toggle_bag() -> void:
 		_close_bag()
 		return
 	_open_bag(_run, null, say)     # 188：顶出来了、放不下、合成了 —— 走提示行
+	var panel := bag_panel()
+	if panel != null and panel.has_method("enable_earth_drag"):
+		panel.call("enable_earth_drag")     # P07-1U：地图背包里拖盾时看大地守护变化
 
 
 ## 134（作者定）：地上双击 —— 背包开着就交给背包面板；没开就进包并打开背包（放不下只开背包、面板里提示）
@@ -430,6 +433,8 @@ func escape() -> bool:
 		return true
 	if _ask != null:
 		return true     # 240：开场一问得二选一，Esc 不替玩家选
+	if _level_pick_panel != null and _level_pick_panel.layout_open():
+		return true     # P07-1R：试摆窗开着，退出键归它（先取消拖动、再按才回选牌），选牌框不收
 	if _level_pick != null:
 		close_level_pick()     # 372：先收起来，点经验值管再开
 		return true
@@ -1573,6 +1578,8 @@ func show_level_pick() -> bool:
 	var panel := LevelPickPanel.new(lv)
 	_level_pick_panel = panel
 	frame.content.add_child(panel)
+	panel.layout_run = _run     # P07-1R：质变选牌时可拿本局背包试摆（入口由面板按 1M 的判断给）
+	panel._refresh_layout()
 	panel.tip = HoverTip.new()     # 作者 12-05：牌面关键词的说明窗，压在遮罩上（地图自己那扇在遮罩底下）
 	_level_pick.add_child(panel.tip)
 	panel.done.connect(func():
@@ -1585,6 +1592,20 @@ func show_level_pick() -> bool:
 		lv.picked.connect(func(_card: StringName) -> void:
 			if is_instance_valid(box):
 				box.queue_free(), CONNECT_ONE_SHOT)     # 这一时机选完了牌：这一块跟着收（没答 = 这次不试，下次普通选牌再给）
+	var hunt := flow.hunt_run_offer()     # P07-L1-03：奉狩猎、见过第一档线索后，普通选牌附一块可跳过的「分标」试用
+	if hunt != "":
+		var hbox := P07HuntRunBox.new(flow, hunt)
+		panel.add_child(hbox)
+		lv.picked.connect(func(_card: StringName) -> void:
+			if is_instance_valid(hbox):
+				hbox.queue_free(), CONNECT_ONE_SHOT)
+	var sun := flow.sun_run_offer()     # P07-L1-05：奉日神、见过昼夜线索（或开着偏好）后，普通选牌附一块可跳过的「借明」
+	if sun != "":
+		var sbox := P07SunRunBox.new(flow, sun)
+		panel.add_child(sbox)
+		lv.picked.connect(func(_card: StringName) -> void:
+			if is_instance_valid(sbox):
+				sbox.queue_free(), CONNECT_ONE_SHOT)
 	if CoachOverlay.due(flow, LEVEL_COACH):
 		_show_level_coach.call_deferred()     # 377：第一次升级讲一遍三选一（等这一帧排好版再指）
 	return true
@@ -1708,6 +1729,14 @@ func level_pick_open() -> bool:
 ## P07-1E：选牌框下那一块试用（没附 / 已经答了 = null）
 func earth_trial_box() -> EarthTrialBox:
 	return _level_pick.find_child("EarthTrial", true, false) as EarthTrialBox if _level_pick != null else null
+
+
+## P07-L1-03：选牌框下那一块「分标」试用（没附 / 已经答了 = null）
+func hunt_run_box() -> P07HuntRunBox:
+	return _level_pick.find_child("HuntRun", true, false) as P07HuntRunBox if _level_pick != null else null
+## P07-L1-05：选牌框下那一块「借明」（没附 / 已经答了 = null）
+func sun_run_box() -> P07SunRunBox:
+	return _level_pick.find_child("SunRun", true, false) as P07SunRunBox if _level_pick != null else null
 
 
 func level_pick_panel() -> LevelPickPanel:

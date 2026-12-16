@@ -93,6 +93,7 @@ class _Narration:
 	var _skip := {}
 	## 301：这一刻刚引发的反应那一组（它打的伤害缩进写在下面）
 	var _react: Dictionary = {}
+	var _sun_g: Dictionary = {}     # P07-L1-05：借明那一下的组（目标实际变化缩进挂在下面）
 	## 472：正在写的这一行是什么类型（[method _event] 按事件先定，跳伤等再改）
 	var kind := "mech"
 
@@ -151,6 +152,17 @@ class _Narration:
 					_react = _alone(i, e, UiText.t("log.reaction") % [_who(e.side), _paint(label, c)])
 				elif effect == "undying":
 					_alone(i, e, UiText.t("log.undying") % _who(e.side))
+				elif effect == SkillMomentum.MECHANIC and String(e.payload.get("key", "")) == HuntDismantle.CLUE_KEY:     # P07-L1-03：分标线索（拆了什么、实际多少、还有什么可拆）
+					_alone(i, e, HuntDismantle.clue_text(e.payload))
+				elif effect == SkillMomentum.MECHANIC and String(e.payload.get("key", "")) == HuntDismantle.SPLIT_KEY:     # P07-L1-03：分标第二档（两个目标各自的实际值）
+					_alone(i, e, HuntDismantle.split_text(e.payload))
+				elif P07SunRunText.handles(e.payload):     # P07-L1-05：日神借明的线索 / 让出 / 取回 / 作废及原因
+					var sun_side := e.side
+					var said := P07SunRunText.log_text(e.payload, func(uid: int) -> String: return _item(sun_side, uid, -1))
+					if said != "" and String(e.payload.get("act", "")) == "landed" and not _sun_g.is_empty():
+						_put(i, e, _sun_g, said)
+					elif said != "":
+						_sun_g = _alone(i, e, said)
 				elif effect == SkillMomentum.MECHANIC:     # 信仰重构 C / D：信仰机制发生的那一下（连携、烈日……）
 					var body := UiText.t("log." + String(e.payload.get("key", "")))
 					if e.payload.has("arg"):

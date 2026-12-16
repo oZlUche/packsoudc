@@ -68,6 +68,9 @@ func compile_into(input: CompileInput, _board: GridInventory, run: RunState) -> 
 	if part != 0:
 		return
 	input.rules.append(rule_for(LevelModule.of(run)))
+	var after := P07SunRun.rule_after_sun(run, P07SunCarry.basic(self))     # P07-L1-05：借明线索 / 锁定的借明，紧跟日神规则
+	if after != null:
+		input.rules.append(after)
 
 
 ## 白昼、黑夜各几秒（只按牌：日长夜短 / 长夜促昼 / 更迭 / 永恒；[param lv] 空 = 核心）

@@ -112,6 +112,15 @@ func consume(id: StringName) -> String:
 	return ""
 
 
+## P07-L1-04（讨个价成交）：只扣一次剩余次数 —— 不调 activate、不开冷却、不挂到下一场。没剩返回 false、不动
+func spend_use(id: StringName) -> bool:
+	if skill(id) == null or uses_of(id) <= 0:
+		return false
+	uses_left[String(id)] = uses_of(id) - 1
+	changed.emit()
+	return true
+
+
 func _spend(d: RunSkill) -> void:
 	if uses_of(d.id) > 0:
 		uses_left[String(d.id)] = uses_of(d.id) - 1

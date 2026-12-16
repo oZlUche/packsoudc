@@ -238,6 +238,9 @@ func to_map() -> bool:
 
 
 func escape() -> bool:
+	if altar_preview() != null:
+		altar_preview().cancel()     # P07-1N：先收起预览
+		return true
 	return to_map()
 
 
@@ -297,7 +300,7 @@ func _add_convert_row() -> void:
 	var why := altar.convert_refusal() if altar != null else UiText.t("altar.convert_none")
 	var arow := _hbox(6)
 	arow.name = "ConvertRow"
-	var b := StoneChip.make(UiText.t("altar.convert"), func(): convert_to())
+	var b := StoneChip.make(UiText.t("altar.convert"), _convert_pressed)     # P07-1N：大地试用时先「查看改信」
 	b.name = "Convert"
 	b.toggle_mode = false
 	if b is StoneChip:
@@ -317,7 +320,42 @@ func _add_convert_row() -> void:
 		UiTheme.dress_chip_option(pick, 16, STELE_DISABLED_INK)
 		arow.add_child(pick)
 		_convert_pick = pick
+		pick.item_selected.connect(func(_i: int): _label_convert(b))
+	_label_convert(b)
 	_actions_box.add_child(arow)
+
+
+## P07-1N：下拉里现在选的那位
+func convert_target() -> StringName:
+	if _convert_pick == null or _convert_pick.get_selected() < 0:
+		return &""
+	var opts: Array = _convert_pick.get_meta("options")
+	return opts[_convert_pick.get_selected()]
+
+
+## P07-1N：开发试用开着、来源或目标是大地时，改信键写「查看改信」；其余照旧
+func _label_convert(b: Button) -> void:
+	b.text = P07AltarPreview.tx("look") if P07AltarPreview.applies(flow, convert_target()) else UiText.t("altar.convert")
+
+
+## P07-1N：改信键。要先看取舍就开预览（已开着不重开），否则原操作一步完成
+func _convert_pressed() -> void:
+	var god := convert_target()
+	if P07AltarPreview.applies(flow, god):
+		if altar_preview() == null:
+			P07AltarPreview.open(self, god)
+		return
+	convert_to()
+
+
+## P07-1N：开着的那一块预览（没有 = null）
+func altar_preview() -> P07AltarPreview:
+	for layer in get_children():
+		if layer is CanvasLayer and not layer.is_queued_for_deletion():
+			for c in layer.get_children():
+				if c is P07AltarPreview and not c.is_queued_for_deletion():
+					return c
+	return null
 
 
 func _refresh() -> void:
