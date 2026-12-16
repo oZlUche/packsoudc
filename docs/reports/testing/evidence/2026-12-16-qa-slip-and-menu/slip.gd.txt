@@ -1,0 +1,32 @@
+extends RefCounted
+const T=preload("res://tests/run/test_p07_encounter_actions.gd")
+const A=preload("res://core/run/p07/p07_encounter_actions.gd")
+static func run_slip(t:TestCase):
+ for fail in [false,true]:
+  t.begin("slip write fail="+str(fail))
+  var f=T._begin(T._content())
+  var r=f.run
+  T._arrive(f,T._point(r))
+  T._hand(r,T.L.IN_HIT,"s:1")
+  A.took(r)
+  A.tidied(r)
+  var v=f.escape_view()
+  t.check(f.save() and v.act=="slip" and A.ledger(r).left==2,"before")
+  var tmp=ProjectSettings.globalize_path(AtomicFile.tmp_path(f.save_path))
+  if fail:t.eq(DirAccess.make_dir_absolute(tmp),OK,"block")
+  var got=f.escape_battle(v)
+  print("fail=",fail," got=",got," left=",A.ledger(r).left," pending=",not r.events.pending_battle.is_empty()," map=",f.screen==GameFlow.Screen.MAP)
+  if fail:
+   t.check(not got.ok and A.ledger(r).left==2 and not r.events.pending_battle.is_empty(),"rollback")
+   t.eq(DirAccess.rename_absolute(tmp,tmp+".off"),OK,"unblock")
+   print("retry=",f.escape_battle(v)," left=",A.ledger(r).left)
+  else:
+   for diff in [{},{"act":"fight"},{"ver":int(v.ver)+1},{"enc":int(v.enc)+1}]:
+    var x=v.duplicate()
+    x.merge(diff,true)
+    var again=f.escape_battle(x)
+    print(diff," result=",again," left=",A.ledger(r).left)
+    t.eq(again.ok,diff.is_empty(),"replay")
+  t.check(f.continue_run(),"resume")
+  print("resume left=",A.ledger(f.run).left," pending=",not f.run.events.pending_battle.is_empty()," map=",f.screen==GameFlow.Screen.MAP)
+  t.check(A.ledger(f.run).left==1 and f.screen==GameFlow.Screen.MAP,"durable")
