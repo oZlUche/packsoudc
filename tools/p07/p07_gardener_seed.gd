@@ -1,10 +1,16 @@
 ## P07-L2-11 the gardener's "eat it or keep it" practice (nothing is saved, no real run is touched):
+##     godot --path . --script res://tools/p07/p07_gardener_seed.gd                    <- open the practice, click by hand, close to exit
+##     godot --headless --path . --script res://tools/p07/p07_gardener_seed.gd -- --replay [--lang=zh|en]
+##                                                                                <- auto replay, one line per step
+##     xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_gardener_seed.gd -- --replay --shot=<dir> [--lang=zh|en]
+##                                                                                <- same replay, one screenshot per step
 ##     godot --headless --path . --script res://tools/p07/p07_gardener_seed.gd -- --table
 ##                                                                                <- the tables (markdown) on stdout
 ## Samples: [P07GardenerSeedPractice] (sample points with scripted finds that the real standard search rules can give,
 ## the real plantable tag and raw-eating rule, constructed prices and starting pieces, cooking on the road as a sample)
-## and [P07GardenerSeedFight] (a constructed gardener with a real shortsword and salve, a constructed foe). Exit 0 =
-## the tables were written; the uid counter, the global random stream and user:// are checked at the end.
+## and [P07GardenerSeedFight] (a constructed gardener with a real shortsword and salve, a constructed foe). Text size:
+## PACKSDC_TEXT_SIZE=small|medium|large. Exit 0 = the tables were written / every replay step matched. Both check the
+## item uid counter, the global random stream and every file under user:// (logs and caches left out).
 extends CliTool
 
 const R := preload("res://core/run/faith/p07_gardener_seed.gd")
@@ -14,6 +20,7 @@ const P := preload("res://core/run/faith/p07_gardener_seed_practice.gd")
 const F := preload("res://core/run/faith/p07_gardener_seed_fight.gd")
 const E := preload("res://core/run/faith/p07_gardener_seed_effect.gd")
 const C := preload("res://core/run/faith/p07_gardener_seed_check.gd")
+const W := preload("res://ui/game/p07_gardener_seed_window.gd")
 
 const SRC_TEXT := {"natural": "自然点", "plain": "普通点", "own": "自带", "gift": "赠送", "shop": "购买", "made": "变形产物",
 	"start": "开局"}
@@ -38,27 +45,283 @@ static func user_files(dir := "user://") -> Dictionary:
 	return out
 
 
+const STEPS: Array[String] = ["start", "search_n2", "search_n3", "eat_bean", "eat_last", "cook_bean", "sell", "drop", "pick",
+	"soup_pick", "soup_fight", "cancel", "save", "fight", "read_back", "undo", "keep", "soil_ask", "soil", "soil_swap",
+	"soil_swap_yes", "graft_ask", "graft", "transplant", "cap", "hand_ask", "hand", "entrust", "fight_mix", "fight_full",
+	"fight_soup", "fight_half", "fight_lethal", "eight", "restart", "close_window"]
+const SEED := 20261216
+
+var _shot := ""
+var _lang := "zh"
+var _tier := "medium"
+var _replay := false
+var _w: P07GardenerSeedWindow = null
+var _opened := false
+var _host: Control = null
+var _uid0 := 0
+var _frames := 0
+var _i := 0
+var _bad := 0
+var _rand0 := 0
+var _files0 := {}
+
+
 func run() -> void:
 	var opts: Dictionary = split_args(OS.get_cmdline_user_args())["opts"]
-	if not opts.has("table"):
-		printerr("usage: -- --table")
-		finish(2)
+	if opts.has("table"):
+		var files := user_files()
+		var uid0 := ItemInstance._next_uid
+		seed(SEED)
+		var want := randi()
+		seed(SEED)
+		print(table())
+		var same_rand := randi() == want
+		var same_uid := ItemInstance._next_uid == uid0
+		var same_files := user_files() == files
+		print("\n隔离核对：随机流 %s · 物品编号 %s · user:// %s" % ["不变" if same_rand else "有变", "不变" if same_uid else "有变",
+			"不变" if same_files else "有变"])
+		finish(0 if same_rand and same_uid and same_files else 1)
 		return
-	var files := user_files()
-	var uid0 := ItemInstance._next_uid
-	seed(20261216)
-	var want := randi()
-	seed(20261216)
-	print(table())
-	var clean := randi() == want and ItemInstance._next_uid == uid0 and user_files() == files
-	print("\n隔离核对：随机流 %s · 物品编号 %s · user:// %s" % ["不变" if clean else "有变", "不变" if ItemInstance._next_uid == uid0 else "有变",
-		"不变" if user_files() == files else "有变"])
-	finish(0 if clean else 1)
+	_shot = String(opts.get("shot", ""))
+	_replay = opts.has("replay") or _shot != ""
+	_lang = String(opts.get("lang", "zh"))
+	UiText.lang = _lang
+	var tier := OS.get_environment("PACKSDC_TEXT_SIZE")
+	if tier != "":
+		_tier = tier
+		UiTheme.pinned_text_size = StringName(tier)
+		UiTheme.set_text_size(StringName(tier))
+	UiTheme.install()
+	root.size = Vector2i(1600, 900)
+	_host = Control.new()
+	_host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(_host)
+	if _shot != "":
+		DirAccess.make_dir_recursive_absolute(_shot)
+
+
+func _open() -> void:
+	_uid0 = ItemInstance._next_uid
+	_files0 = user_files()
+	if _replay:
+		_mute(true)
+	seed(SEED)
+	_rand0 = randi()
+	seed(SEED)
+	_w = P07GardenerSeedWindow.open(_host)
+	if not _replay:
+		_w.tree_exited.connect(func(): finish(0))
+
+
+## Click sounds off / back on (they draw from the global random stream)
+func _mute(on: bool) -> void:
+	var audio := root.get_node_or_null("Audio")
+	if audio != null and "enabled" in audio:
+		audio.set("enabled", not on)
+
+
+func tick(_delta: float) -> bool:
+	if not _opened:
+		_opened = true
+		_open()
+		return false
+	if not _replay:
+		return false
+	_frames += 1
+	var gap := 10 if _shot != "" else 2
+	if _frames % gap == 1:
+		if _i >= STEPS.size():
+			_end()
+			return true
+		_do(STEPS[_i])
+		if _shot == "" or STEPS[_i] == "close_window":
+			_i += 1
+	elif _shot != "" and _frames % gap == 8 and _i < STEPS.size():
+		var path := "%s/p07_l211_%s_%s_%02d_%s.png" % [_shot, _lang, _tier, _i + 1, STEPS[_i]]
+		root.get_texture().get_image().save_png(path)
+		print("SHOT ", path)
+		_i += 1
+	return false
+
+
+func _end() -> void:
+	_expect("item uid counter untouched", ItemInstance._next_uid == _uid0)
+	_expect("global random stream untouched", randi() == _rand0)
+	_expect("files under user:// untouched (%d before, nothing written or added)" % _files0.size(), user_files() == _files0)
+	_mute(false)
+	print("REPLAY %s · %d steps · %d mismatches" % ["OK" if _bad == 0 else "FAIL", STEPS.size(), _bad])
+	finish(0 if _bad == 0 else 1)
+
+
+func _expect(what: String, ok: bool) -> void:
+	if not ok:
+		_bad += 1
+	print("   %s %s" % ["ok " if ok else "BAD", what])
+
+
+func _last(act: String) -> Dictionary:
+	var rows: Array = _w.practice.record["log"]
+	for i in range(rows.size() - 1, -1, -1):
+		if String(rows[i]["act"]) == act:
+			return rows[i]
+	return {}
+
+
+func _uid(id: String, nth: int = 0) -> int:
+	var found: Array = []
+	for q in _w.practice.held_pieces():
+		if String(q["id"]) == id:
+			found.append(int(q["uid"]))
+	return int(found[nth]) if nth < found.size() else 0
+
+
+## Select [param uid] (pressing the selected piece again would let go of it)
+func _sel(uid: int) -> void:
+	if int(_w.pouch_st["sel"]) != uid:
+		_w.select(uid)
+
+
+func _do(step: String) -> void:
+	var w := _w
+	print("%02d %s" % [_i + 1, step])
+	match step:
+		"start":
+			_expect("marked practice only", w._badge.text == W.tx("badge") and w.title == W.tx("title"))
+			_expect("the pouch half, three pieces brought along or given, nothing counts", w.half == W.POUCH and w.practice.pieces().size() == 3 and w.practice.shield_now() == 0)
+		"search_n2":
+			w.search_at("n2")
+			_expect("three black beans: one kind, 3", w.practice.shield_now() == 3 and int(w.practice.pouch()["kinds"]) == 1)
+		"search_n3":
+			w.search_at("n3")
+			_expect("four kinds, 12, mix +12 shown", w.practice.shield_now() == 12 and w.report_text().contains(W.tx("mix_now") % [W.card_name("06P1"), 12]))
+		"eat_bean":
+			_sel(4)
+			w.do_sel("eat")
+			_expect("a black bean is not eaten raw: refused, nothing changed", w.message == W.why_text(R.X_NOT_EDIBLE) and w.practice.piece(4)["held"] == true)
+		"eat_last":
+			_sel(9)
+			w.do_sel("eat")
+			var d := _last("eat")
+			_expect("the only honeydew eaten: kept by 06P2, 3 experience by 06P4, still 12", bool(d["kept"]) and int(d["xp"]) == 3 and w.practice.shield_now() == 12)
+		"cook_bean":
+			_sel(5)
+			w.do_sel("cook")
+			_expect("a bean cooked (sample): its kind kept as the second", R.kept(w.practice.record, 1) == ["honeydew", "black_bean"] and w.practice.shield_now() == 12)
+		"sell":
+			_sel(8)
+			w.do_sel("sold")
+			_expect("the scallion sold: 3 kinds, 9, a coin in", w.practice.shield_now() == 9 and w.practice.gold() == PT.GOLD + PT.SELL)
+		"drop":
+			_sel(7)
+			w.do_sel("drop")
+			_expect("the yam put down: 6, it is on the ground here", w.practice.shield_now() == 6 and w.floor_keys.has(7))
+		"pick":
+			w.pick_up(7)
+			_expect("the same yam picked up: 9 again", w.practice.shield_now() == 9 and not w.floor_keys.has(7))
+		"soup_pick":
+			_sel(4)
+			w.toggle_soup()
+			_sel(7)
+			w.toggle_soup()
+			var pv := w.preview()
+			_expect("soup preview: bean 4 and yam 7, the yam's kind would go (06P2 has two already), 9 → 6", String(pv["why"]) == "" and pv["diff"]["lose"] == ["mountain_yam"] and int(pv["diff"]["shield_to"]) == 6)
+			_expect("the preview changed nothing", w.practice.shield_now() == 9 and w.practice.piece(7)["held"] == true)
+		"soup_fight":
+			w.confirm()
+			var f: Dictionary = w.practice.record["fights"][0]
+			_expect("soup, then the fight: 2 kinds, shield 6, soup +24, mix +4 on it", int(f["kinds"]) == 2 and int(f["shield"]) == 6 and int(f["souped"]) == StatMath.from_float(24.0) and int(f["mix"]) == StatMath.from_float(4.0))
+		"cancel":
+			_sel(6)
+			w.toggle_soup()
+			var before := w.practice.to_dict()
+			w.cancel()
+			_expect("cancelled: nothing changed", w.practice.to_dict() == before and w.message == W.tx("m_cancel") and (w.pouch_st["pending"] as Dictionary).is_empty())
+		"save":
+			w.save_now()
+			_expect("saved", not w.saved.is_empty())
+		"fight":
+			w.fight_now()
+			_expect("a second fight: 2 kinds, 6", (w.practice.record["fights"] as Array).size() == 2 and int(w.practice.record["fights"][1]["shield"]) == 6)
+		"read_back":
+			w.load_saved()
+			_expect("read back as saved: one fight", w.message == W.tx("m_loaded") and (w.practice.record["fights"] as Array).size() == 1)
+		"undo":
+			w.undo()
+			_expect("undo the soup fight: the bean and the yam in hand again, 9", w.practice.piece(4)["held"] == true and w.practice.piece(7)["held"] == true and w.practice.shield_now() == 9)
+		"keep":
+			w.fresh(["06P3", "06S2", "06S3", "06S4"])
+			_expect("the keep cards, nothing done", w.practice.held() == ["06P3", "06S2", "06S3", "06S4"] and w.practice.shield_now() == 0)
+		"soil_ask":
+			w.buy_one("m1", "black_bean")
+			var bean := _uid("black_bean", 1)
+			w.ask("soil", bean)
+			_expect("borrowed soil preview: the bean would count, nothing lapses", w.preview()["diff"]["gain"] == ["black_bean"] and int(w.preview()["lapse"]) == 0)
+		"soil":
+			w.confirm()
+			_expect("borrowed soil on the bean: 3", w.practice.shield_now() == 3)
+		"soil_swap":
+			w.buy_one("m1", "honey_pomelo")
+			w.ask("soil", _uid("honey_pomelo", 1))
+			_expect("preview: the bean would lapse", int(w.preview()["lapse"]) == _uid("black_bean", 1) and w.report_text().contains(W.tx("pv_lapse") % [_uid("black_bean", 1), W.item_name("black_bean")]))
+		"soil_swap_yes":
+			w.confirm()
+			_expect("only the last one counts: the pomelo, still 3", w.practice.shield_now() == 3 and R.kind_counts(w.practice.pouch(), "honey_pomelo") and not R.kind_counts(w.practice.pouch(), "black_bean"))
+		"graft_ask":
+			w.search_at("n2")
+			_sel(3)
+			var give := int(w.practice.event()["uids"][1])
+			w.ask("graft", give, 3)
+			_expect("graft preview: a fresh bean given up, the pear that was a gift would count, 6 → 9", w.preview()["diff"]["gain"] == ["mountain_pear"] and int(w.preview()["diff"]["shield_to"]) == 9)
+		"graft":
+			w.confirm()
+			_expect("grafted: beans, pomelo, pear: 9", w.practice.shield_now() == 9)
+		"transplant":
+			w.search_at("o2")
+			_expect("06P3: cabbage and mint from an ordinary point count, rice does not; four kinds, 12", w.practice.shield_now() == 12 and not R.kind_counts(w.practice.pouch(), "rice_sack") and R.plain_first(w.practice.record, 1) == ["cabbage", "mint_bundle"])
+		"cap":
+			w.search_at("n3")
+			_expect("eight kinds counted, four kept: 12; the rest past four", w.practice.shield_now() == 12 and (w.practice.pouch()["over"] as Array).size() >= 3)
+		"hand_ask":
+			var dew := _uid("honeydew")
+			_sel(dew)
+			w.ask("hand", dew)
+			_expect("hand-on preview: next chapter the honeydew alone, 3", int(w.preview()["next"]["shield"]) == 3)
+		"hand":
+			w.confirm()
+			_expect("chapter 2, the honeydew handed on: 3", w.practice.chapter() == 2 and w.practice.shield_now() == 3)
+		"entrust":
+			_sel(_uid("honeydew"))
+			w.do_sel("entrusted")
+			_expect("entrusted: 0", w.practice.shield_now() == 0)
+		"fight_mix":
+			w.pick_scene("a1_mix")
+			_expect("mix: the salve 45, then 12 more", int(w.fight_out["mix"]["got"]) == StatMath.from_float(12.0) and w.half == W.FIGHT)
+		"fight_full":
+			w.pick_scene("a1_mix_full")
+			_expect("a heal at full Health first: not effective, the mix waits", w.report_text().contains(W.tx("fired_full") % "1.0") and int(w.fight_out["mix"]["t"]) == StatMath.from_float(6.0))
+		"fight_soup":
+			w.pick_scene("a1_soup")
+			_expect("soup below half: 24", int(w.fight_out["soup"]["got"]) == StatMath.from_float(24.0))
+		"fight_half":
+			w.pick_scene("a1_soup_half")
+			_expect("exactly half: nothing", (w.fight_out["soup"] as Dictionary).is_empty())
+		"fight_lethal":
+			w.pick_scene("a1_soup_lethal")
+			_expect("lethal: the soup does nothing", String(w.fight_out["soup"]["act"]) == E.A_SOUP_DEAD)
+		"eight":
+			(w._right.get_parent() as ScrollContainer).scroll_vertical = 100000
+			_expect("the eight ids: tested 8, diff empty", w.report_text().contains(W.tx("eight_diff") % [8, W.tx("none")]))
+		"restart":
+			w.restart()
+			_expect("start over: the pouch half, nothing done", w.half == W.POUCH and (w.pouch_st["acts"] as Array).is_empty())
+		"close_window":
+			w.close_window()
+			_expect("back closes the window", w.is_closed())
 
 
 static func table() -> String:
-	var parts: Array[String] = ["# P07-L2-11 采集与留籽演练 · A1 表", pool_table(), pouch_table(), source_table(),
-		eat_table(), fight_table(), three_table()]
+	var parts: Array[String] = ["# P07-L2-11 采集与留籽演练 · A1 / A2 表", pool_table(), pouch_table(), source_table(),
+		eat_table(), keep_table(), fight_table(), three_table()]
 	return "\n\n".join(parts)
 
 
@@ -106,7 +369,7 @@ static func pouch_table() -> String:
 static func source_table() -> String:
 	var p := P.open()
 	p.search("o1")
-	p.buy("s1", ["cabbage"])
+	p.buy("m1", ["cabbage"])
 	p.search("n1")
 	var rows: Array[String] = ["## 每件来源与计入（开局 → 普通点 o1 → 商店买卷心菜 → 自然点 n1）", "|编号|物品|来源|在手|计入|原因|",
 		"|---:|---|---|---|---|---|"]
@@ -145,6 +408,22 @@ static func eat_table() -> String:
 			"、".join((row["kept"] as Array).map(func(x: Variant) -> String: return R.name_of(String(x)))) if not (row["kept"] as Array).is_empty() else "—",
 			n(int((f["out"]["soup"] as Dictionary).get("got", 0)))])
 	return "\n".join(rows + soup)
+
+
+## A2: the four keep routes, no card / card held but not used / used (the card each route needs)
+static func keep_table() -> String:
+	var need := {"plain": "06P3", "natural": "06P3", "hand_on": "06S2", "soil": "06S3", "graft": "06S4"}
+	var rows: Array[String] = ["## A2 给哪一种留位置（样本路线：o1 普通点 / n2 自然点 / n3 后章末移交 / m1 买黑豆借地 / n2 接枝留山梨）",
+		"|路线|牌|持牌|章|下战护盾|计入种类|", "|---|---|---|---:|---:|---|"]
+	for route in ["plain", "natural", "hand_on", "soil", "graft"]:
+		for v in P.VARIANTS:
+			var p := P.run_route(route, v, {"cards": [need[route]]})
+			var kinds: Array = []
+			for r in p.pouch()["rows"]:
+				kinds.append(R.name_of(String(r["id"])))
+			rows.append("|%s|%s|%s|%d|%d|%s|" % [route, need[route], VARIANT_TEXT[v], p.chapter(), p.shield_now(),
+				"、".join(kinds) if not kinds.is_empty() else "—"])
+	return "\n".join(rows)
 
 
 static func fight_table() -> String:
