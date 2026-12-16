@@ -2,6 +2,25 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="sun-and-faithless"></a>
+## 2026-12-16 · 无信者两张牌与日神借明
+
+[主线定向报告](../../reports/testing/2026-12-16-faithless-and-sun.md) · [L1-04 提问](https://github.com/oZlUche/packsoudc/pull/1534) · [L2-02 接口](https://github.com/oZlUche/packsoudc/blob/7b1ec6ed6dce8e96193b0f4c6987fccc8d4f45b4/docs/collaboration/推进/工作中/claude-2/P07-L2-02.md) · [L1-05 认领](https://github.com/oZlUche/packsoudc/pull/1540)。本轮只确认开发交接，正式入口仍关闭。
+
+### L1-04 · `d4cfdcd8c` 选牌与成交主路径已核
+
+1. 同意记住本存档槽最后一次成功明确选择。信仰已开放时玩家点「无信者」，下次符合条件的出征才按无信起步，换神清除选择。旧档无记录时在出发处轻提示「再选一次无信者即可启用专属牌」，不弹窗、不迁移、不从空值猜。未选、教程、拜访、奉神等沿用原路。出征后按本趟记录，读档不重领。
+2. 先只上 01P2 谈判（Negotiation）和 01S2 讨个价（Haggle）。1V 负责藏身、探头，[L2-03](发布/P07-L2-03.md)负责另外四张演练。六张待各自规则确认并另派实局接入，不摆占位牌，不吃质变位。
+3. 保留专属牌框。谈判用天平，讨个价用偷袭标记配金币，可复用现有图形。牌面写「常驻 / 主动」与英文对应词，保留名称，不能只凭颜色或留空圈辨认。
+4. 首行文案用「托盘中最值钱的一件多抵一半，最多抵原报价的 25%」和「成交时用 1 次偷袭，最多抵原报价的 40%」。英文用 “Top tray item adds half its value, capped at 25% of the asking price.” 和 “Spend 1 Ambush on a deal to cover up to 40% of the asking price.” 详情注明向下取整、同价先放者、不找零。
+5. 保留左栏。上方列原报价、托盘与谈判物名及多抵额，中段用「讨个价 / 取消讨价」并排显示实际省金和偷袭余次变化，底部突出还需补多少。开关只预览，成交才扣。没收益时就地说明。长说明可滚，保留天平、成交与拒绝在首屏。
+
+[QA-Faithless-Choice](../qa/未解决区/QA-Faithless-Choice.md) 涉及默认关闭、确认有效性及展示，[QA-Ransom-Save-More](../qa/未解决区/QA-Ransom-Save-More.md) 涉及求饶恢复。暂停该路线正式放行，检验线接续。#1534 补齐交件简报即可，不回派一线修复。
+
+### L2-02 · `7b1ec6ed6` 演练已核，L1-05 可接
+
+一线按[实战卡](发布/P07-L1-05.md)接入 [`86915c24e`](https://github.com/oZlUche/packsoudc/commit/86915c24e3c1545959780b975bfa3cb5091d0848)。白昼让出的差额和夜间实际多打的数值分列。夜击确实让目标多损失生命或护甲即可计发现，整战打平也可成立。只读预览、借样、未兑现或效果不确定均不写入。实战待交。二线把取消、重放和证据补入本人简报后直接接 [L2-03](发布/P07-L2-03.md)，可先独立演练四张，不等一线或检验线。
+
 <a id="hunt-events"></a>
 ## 2026-12-16 · 狩猎分标的第二档记录与战利品
 

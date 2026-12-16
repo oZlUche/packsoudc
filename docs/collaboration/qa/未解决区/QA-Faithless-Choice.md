@@ -18,3 +18,11 @@
 
 - 修复方报告中文中号左栏「就选它」在 y≈1292，可见区只到 646。请核对中英三档实点与焦点。选中时露出带牌名的预览和两个操作，取消回到原牌；不能依赖玩家猜到还有下一屏。自动撤销只保留状态行原因。
 - 与 1V `2a4d9c97e` 共改选牌基类和窗口。Git 模拟组合没有文本冲突，仍需核对切换选牌、求饶、探头时焦点与滚动不串，净省金为零不扣次。保留两份专属测试。向 L1-04、L2-03 提供复测版本与未核范围，勿改主开发分支。
+
+## 2026-12-16 · L1-04 实局接入增量
+
+[#1534](https://github.com/oZlUche/packsoudc/pull/1534) `d4cfdcd8c2863d07e6b6aebfd92827c49f636ab8` · [主线定向报告](../../../reports/testing/2026-12-16-faithless-and-sun.md) · [设计决定](../../推进/acceptance.md#sun-and-faithless)。只增加候选实局范围，保留原 1T 复测。修复线程和排查线在独立分支处理，不改主开发候选。
+
+- **默认关闭**。[选择](https://github.com/oZlUche/packsoudc/blob/d4cfdcd8c2863d07e6b6aebfd92827c49f636ab8/core/run/game_flow.gd#L1124)与[出发](https://github.com/oZlUche/packsoudc/blob/d4cfdcd8c2863d07e6b6aebfd92827c49f636ab8/core/run/game_flow.gd#L1736)直接调用[写入](https://github.com/oZlUche/packsoudc/blob/d4cfdcd8c2863d07e6b6aebfd92827c49f636ab8/core/run/p07/p07_faithless_run.gd#L80-L96)。[场景测试](https://github.com/oZlUche/packsoudc/blob/d4cfdcd8c2863d07e6b6aebfd92827c49f636ab8/tests/ui/test_p07_faithless_run_flow.gd#L21-L34)只预置万神院资格，不要求开试验，仍进入专属选牌。请对照同槽同种子开关两路，关闭时不新增旗标、本趟记录或专属选择，不动原求饶。开启时按明确选择生效。核对既有试验档和普通档隔离。
+- **旧确认待核**。[界面成交](https://github.com/oZlUche/packsoudc/blob/d4cfdcd8c2863d07e6b6aebfd92827c49f636ab8/ui/game/ransom_screen.gd#L154-L157)在按下时重新报价再传快照。[校验](https://github.com/oZlUche/packsoudc/blob/d4cfdcd8c2863d07e6b6aebfd92827c49f636ab8/core/run/p07/p07_faithless_run.gd#L343-L361)比较传入值，未见远征身份。已有直接传入旧值的用例不能证明界面持有上次显示值。请在显示后改变事件、原价、同价物顺序、余次，含应付不变和另一趟同号事件。旧确认须拒绝并刷新，重新确认前不交物、不扣钱或次数。属静态风险，未实测误扣。
+- **界面与退出**。中文大字 6 级两张专属牌图标为空圈，按上方设计决定处理并核对双语三档。定向退出有 5137 个资源未释放，大字走查退出有 ObjectDB、纹理、RenderingServer 日志。请与相同基线同入口对照，区分工具清理与游戏运行期问题，不据此认定实局泄漏。合并报价读档另见 [QA-Ransom-Save-More](QA-Ransom-Save-More.md)。

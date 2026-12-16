@@ -9,10 +9,10 @@
 
 | 负责人 | 原顺序保留 | 新增六张，按可开工顺序接 |
 |---|---|---|
-| [一线](发布/README.md#claude-1) | [1S #1518](https://github.com/oZlUche/packsoudc/pull/1518) → [1U 核心已核](acceptance.md#earth-drag) | [L1-01](发布/P07-L1-01.md) [核心已核](acceptance.md#earth-avoid) → [L1-02](发布/P07-L1-02.md) [主路径已核](acceptance.md#scout-block) → [L1-03](发布/P07-L1-03.md) [本局结算已核](acceptance.md#hunt-combat) → [L1-04](发布/P07-L1-04.md) [已接](https://github.com/oZlUche/packsoudc/pull/1534) → [L1-05](发布/P07-L1-05.md) → [L1-06](发布/P07-L1-06.md) |
-| [二线](发布/README.md#claude-2) | [1T 演练已核](acceptance.md#faithless-choice) → [1V](发布/P07-1V.md) [部分通过](acceptance.md#scout-block) | [L2-01](发布/P07-L2-01.md) [演练已核](acceptance.md#hunt-combat) → [L2-02](发布/P07-L2-02.md) [已接](https://github.com/oZlUche/packsoudc/pull/1538) → [L2-03](发布/P07-L2-03.md) → [L2-04](发布/P07-L2-04.md) → [L2-05](发布/P07-L2-05.md) → [L2-06](发布/P07-L2-06.md) |
+| [一线](发布/README.md#claude-1) | [1S #1518](https://github.com/oZlUche/packsoudc/pull/1518) → [1U 核心已核](acceptance.md#earth-drag) | [L1-01](发布/P07-L1-01.md) [核心已核](acceptance.md#earth-avoid) → [L1-02](发布/P07-L1-02.md) [主路径已核](acceptance.md#scout-block) → [L1-03](发布/P07-L1-03.md) [本局结算已核](acceptance.md#hunt-combat) → [L1-04](发布/P07-L1-04.md) [两牌主路径已核](acceptance.md#sun-and-faithless) → [L1-05](发布/P07-L1-05.md) [已接](https://github.com/oZlUche/packsoudc/pull/1540) → [L1-06](发布/P07-L1-06.md) |
+| [二线](发布/README.md#claude-2) | [1T 演练已核](acceptance.md#faithless-choice) → [1V](发布/P07-1V.md) [部分通过](acceptance.md#scout-block) | [L2-01](发布/P07-L2-01.md) [演练已核](acceptance.md#hunt-combat) → [L2-02](发布/P07-L2-02.md) [借明演练已核](acceptance.md#sun-and-faithless) → [L2-03](发布/P07-L2-03.md) → [L2-04](发布/P07-L2-04.md) → [L2-05](发布/P07-L2-05.md) → [L2-06](发布/P07-L2-06.md) |
 
-[狩猎分标第二段与入口决定](acceptance.md#hunt-combat)。一线 #1531 已用 #1532 的 `5e1957b67`。手选主标和跨局收藏仍归 L1-03，按交接点续做已领的 #1534，万神院入口随 L1-06 合流。[第二档记录与胜利偏向已定](acceptance.md#hunt-events)。二线已交演练简报，按 [L2-02 认领](https://github.com/oZlUche/packsoudc/blob/cb055574dbaff80e8aaf85ec8c7d0de2aa2c9a10/docs/collaboration/推进/工作中/claude-2/P07-L2-02.md) 先交日神借明判定给 L1-05。
+[无信者与日神交接](acceptance.md#sun-and-faithless)。一线在 #1540 接 #1538 的 `86915c24e`，先交跨相战记和预览，再交兑现与失效实战。二线在 #1538 补齐演练简报后直接接 L2-03，不等合流。[狩猎手选主标与跨局收藏](acceptance.md#hunt-combat)仍归 L1-03，手头交接点后回原卡，按[第二档决定](acceptance.md#hunt-events)执行。万神院入口随 L1-06 合流。
 
 一线做出征、战斗和万神院入口，二线做独立规则与可操作演练。按 01 组修订衔接求饶、藏身和探头，保留原认领。上游先交可测接口，缺接口先做卡内独立段。每线只写一单，交件后直接继续。两线不互等。仅授权默认关闭的开发候选。[P06-6](发布/P06-6.md) 条件齐后仍由一线在下一交接点优先接回。
 
