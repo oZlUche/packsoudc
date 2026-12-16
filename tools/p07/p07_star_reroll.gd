@@ -38,6 +38,41 @@ var _i := 0
 var _bad := 0
 var _rand0 := 0
 var _files0 := {}
+## QA-Star-Reroll: errors the engine logs while replaying (a step that logs one is a mismatch, so the summary matches the log)
+var _errors: ErrorTap = null
+var _errors_seen := 0
+
+
+## Counts the errors (not warnings) the engine logs while it is installed: script errors and engine ERROR lines such as
+## "String formatting error"
+class ErrorTap extends Logger:
+	var _lock := Mutex.new()
+	var _count := 0
+	var _last := ""
+
+	func _log_error(function: String, file: String, line: int, code: String, rationale: String, _editor_notify: bool,
+			error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_WARNING:
+			return
+		_lock.lock()
+		_count += 1
+		_last = "%s (%s:%d %s)" % [rationale if rationale != "" else code, file.get_file(), line, function]
+		_lock.unlock()
+
+	func _log_message(_message: String, _error: bool) -> void:
+		pass
+
+	func count() -> int:
+		_lock.lock()
+		var n := _count
+		_lock.unlock()
+		return n
+
+	func last() -> String:
+		_lock.lock()
+		var f := _last
+		_lock.unlock()
+		return f
 
 
 static func user_files(dir := "user://") -> Dictionary:
@@ -61,6 +96,9 @@ func run() -> void:
 	_table = opts.has("table")
 	_lang = String(opts.get("lang", "zh"))
 	UiText.lang = _lang
+	if _replay:
+		_errors = ErrorTap.new()
+		OS.add_logger(_errors)
 	if _table:
 		print(table())
 		finish(0)
@@ -116,6 +154,7 @@ func tick(_delta: float) -> bool:
 			_end()
 			return true
 		_do(STEPS[_i])
+		_no_errors(STEPS[_i])
 		if _shot == "" or STEPS[_i] == "close_window":
 			_i += 1
 	elif _shot != "" and _frames % gap == 8 and _i < STEPS.size():
@@ -126,7 +165,20 @@ func tick(_delta: float) -> bool:
 	return false
 
 
+## A step that logged an error does not pass, whatever its checks said
+func _no_errors(step: String) -> void:
+	if _errors == null:
+		return
+	var n := _errors.count()
+	if n != _errors_seen:
+		_expect("%s logged no error (%d: %s)" % [step, n - _errors_seen, _errors.last()], false)
+		_errors_seen = n
+
+
 func _end() -> void:
+	_no_errors("between steps")
+	if _errors != null:
+		OS.remove_logger(_errors)
 	_expect("item uid counter untouched", ItemInstance._next_uid == _uid0)
 	_expect("global random stream untouched", randi() == _rand0)
 	_expect("files under user:// untouched (%d before, nothing written or added)" % _files0.size(), user_files() == _files0)
@@ -224,8 +276,11 @@ func _do(step: String) -> void:
 		"battle_only":
 			_press(_w.sample_keys, M.BATTLE_ONLY)
 			_show()
+			# QA-Star-Reroll: the window says the whole line skill_off + the reason; no_target has no placeholder, so it is
+			# never formatted on its own (that raised a format error and still passed on the bare substring)
 			_expect("battle-only: nothing to change, the weights from slice_ruins.json", _lists("slice_ruins.json")
-				and _lists(W.tx("no_target") % W.why_text(R.W_NO_TARGET)) and _w.target_keys.is_empty())
+				and _w.practice.skill_why() == R.W_NO_TARGET and _lists(W.tx("skill_off") % W.why_text(R.W_NO_TARGET))
+				and _w.target_keys.is_empty())
 			_expect("1 says nothing else it may become", _says(W.tx("look_why") % [1, tn.call("battle"), W.why_text(R.N_NO_CANDIDATE)]))
 			_expect("2 uses", _w.practice.left() == 2)
 		"special_only":
