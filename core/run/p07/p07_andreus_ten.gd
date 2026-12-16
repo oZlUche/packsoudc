@@ -390,7 +390,9 @@ static func chaos(run: RunState, v: Dictionary) -> Dictionary:
 	var out := {"ok": false, "why": X_OFF, "go": "", "pct": 0, "roll": -1, "replay": false}
 	var node := P07TheftSettlement.node_of(run)
 	if node == null:
-		node = P07EncounterActions.stay_node(run)     # 成功留点后同一确认重放：回首次结果
+		node = P07EncounterActions.stay_node(run)     # 留点或已开战之后同一确认重放：回首次结果
+		if node == null and run.travel != null and run.map.has_node(run.travel.current_id):
+			node = run.map.get_node(run.travel.current_id)
 		if node != null and not (run.andreus_ten.get("chaos", {}) as Dictionary).has(key_of(run, node)):
 			node = null
 	if node == null or not holds(run, CHAOS):
@@ -469,6 +471,7 @@ const TEXT := {
 	P.TIER_SMALL: {"zh": "两三格的东西", "en": "a two- or three-cell item"},
 	P.TIER_BIG: {"zh": "四格以上的大件", "en": "a big item (four cells or more)"},
 	"chaos_key": {"zh": "趁乱脱身 %d%%", "en": "Vanish %d%%"},
+	"chaos_name": {"zh": "趁乱脱身", "en": "Vanish"},
 	"chaos_line": {"zh": "本次偷得 %d 格 · 负重 %d/%d", "en": "Stolen %d cells · Load %d/%d"},
 }
 

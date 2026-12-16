@@ -356,7 +356,10 @@ static func run_chaos(t: TestCase) -> void:
 	var back := E._back(run)
 	var snap := P07AndreusTen.snapshot(back, node)
 	t.eq(((snap["chaos"] as Dictionary)["tries"] as Array).size(), 1, "读回：这一次的判定在")
-	t.eq(bool(P07AndreusTen.foe(run, node).get("acted", false)), true, "试过：记下对它出过手（不能再探）")
+	if String(r["go"]) == T.GO_STAY:
+		t.eq(bool(P07AndreusTen.foe(run, node).get("acted", false)), true, "留点：记下对它出过手（不能再探）")
+	else:
+		t.eq(P07AndreusTen.foe(run, node), {}, "开战打完：这份侦察清除")
 
 
 static func O_cap() -> int:

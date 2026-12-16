@@ -191,6 +191,7 @@ func open(payload: Dictionary) -> void:
 		var chaos_why := String(_chaos_view["why"])
 		if chaos_why != "":
 			_chaos_btn.disabled = true
+			_chaos_btn.text = P07AndreusTen.tx("chaos_name")     # 还不能按：不写概率
 			_chaos_btn.tooltip_text = P07AndreusTen.chaos_why_text(chaos_why)
 		buttons.add_child(_chaos_btn)
 	# 256：偷袭 —— 战前屏的平石键，按下 = 用掉一次 + 开战
