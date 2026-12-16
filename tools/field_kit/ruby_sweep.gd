@@ -4,8 +4,8 @@ extends Control
 const FONT := preload("res://assets/fonts/serif_regular.otf")
 const Art := preload("res://tools/field_kit/art.gd")
 const SWEEP := preload("res://tools/field_kit/ruby_sweep.gdshader")
-const LABELS := ["A    宽光单扫", "D1    全幅双扫", "D2    内部回光"]
-const MODES := [1,4,5]
+const LABELS := ["A    宽光单扫", "B1    切面接力", "B2    切面交叠"]
+const MODES := [1,6,7]
 const SLOTS := {
 	"gold_bar": Vector2i(0,0), "dried_fruit": Vector2i(2,0), "meat_stew": Vector2i(3,0),
 	"ale": Vector2i(0,1), "blood_ruby": Vector2i(2,1), "imperial_seal": Vector2i(3,1),
@@ -103,7 +103,7 @@ func _label(words: String, x: int, y: int, fs: int, tint: String) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),Color("211d1a"))
-	_label("血色红宝石    ·    斜光与脉搏",800,72,36,"f5d6a5")
+	_label("血色红宝石    ·    斜光与切面",800,72,36,"f5d6a5")
 	for i in LABELS.size():
 		var x := _column(i)
 		_label(LABELS[i],x,150,29,"eac58b")
@@ -119,7 +119,7 @@ func _draw() -> void:
 	_label(state+"     ·     空格 暂停或继续     ·     S 变速     ·     V 切换格宽     ·     左右键逐帧",800,935,20,"c5ac8b")
 
 func _capture(dir: String, record: bool) -> void:
-	var samples := [0.0,0.62,0.70,0.78,0.90,1.04,1.10,1.65,1.16,1.20,1.00,1.16]
+	var samples := [0.0,0.62,0.70,0.78,0.90,1.04,1.10,1.65,0.49,0.85,0.96,1.19,1.31,0.96]
 	var frames := dir.path_join("frames")
 	if record:
 		DirAccess.make_dir_recursive_absolute(frames)
