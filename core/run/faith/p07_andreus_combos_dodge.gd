@@ -250,7 +250,7 @@ const TEXT := {
 		SRC_SURE: "必闪", SRC_CHANCE: "概率闪过", SRC_ROLL_MISS: "没闪过", SRC_SKIP: "不判定",
 	},
 	"en": {
-		"sure_n": "Sure dodge x%d", "rate": "Dodge %d%% (%s)", "layers": "%d stacks %d%%", "plus_hide": " + Hide %d%%",
+		"sure_n": "Sure dodge x%d", "rate": "Dodge %d%% (%s)", "layers": "%d stack(s) %d%%", "plus_hide": " + Hide %d%%",
 		SRC_SURE: "sure dodge", SRC_CHANCE: "dodged", SRC_ROLL_MISS: "not dodged", SRC_SKIP: "not judged",
 	},
 }

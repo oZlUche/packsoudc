@@ -68,8 +68,9 @@ func reset(trip_id: int, good_seed: bool, left: int = -1) -> void:
 
 
 ## 一步操作：动作号如 walk:A、probe:3、steal、pick:first（第一件候选）、tray:t70、pay
-func do(id: String) -> Dictionary:
-	var parts := id.split(":")
+func do(id_in: String) -> Dictionary:
+	var id := id_in
+	var parts := id.split(":", true, 1)
 	var q := {"act": parts[0]}
 	if parts.size() > 1:
 		match parts[0]:
@@ -79,21 +80,24 @@ func do(id: String) -> Dictionary:
 				q["n"] = int(parts[1])
 			TR.A_PICK:
 				q["key"] = first_offer() if parts[1] == "first" else parts[1]
+				id = "%s:%s" % [TR.A_PICK, q["key"]]
 			TR.A_TRAY:
 				q["key"] = parts[1]
 	req_no += 1
 	q["req"] = "q%d" % req_no
+	# 键名按按下那一刻（之后同一个键可能变成「拿下」「关讨价」）
+	var names := {"zh": act_label(id, "zh"), "en": act_label(id, "en")}
 	var r := TR.act(state, q)
 	if bool(r["ok"]):
 		state = r["state"]
-	last = {"id": id, "ok": bool(r["ok"]), "why": String(r["why"]), "res": (r["res"] as Dictionary).duplicate(true)}
+	last = {"id": id, "ok": bool(r["ok"]), "why": String(r["why"]), "res": (r["res"] as Dictionary).duplicate(true), "names": names}
 	history.append(last.duplicate(true))
 	return r
 
 
 ## 同一请求再发一次（重放）：应回首次结果、不改状态
 func resend() -> Dictionary:
-	var q := {"req": "q%d" % req_no, "act": String(last.get("id", "")).split(":")[0]}
+	var q := {"req": "q%d" % req_no, "act": String(last.get("id", "")).split(":", true, 1)[0]}
 	return TR.act(state, q)
 
 
@@ -114,7 +118,7 @@ func buttons(lang: String = "zh") -> Array:
 
 
 func act_label(id: String, lang: String) -> String:
-	var parts := id.split(":")
+	var parts := id.split(":", true, 1)
 	match parts[0]:
 		TR.A_WALK:
 			return text("walk", lang) % parts[1]
@@ -130,6 +134,11 @@ func act_label(id: String, lang: String) -> String:
 		TR.A_WIN, TR.A_LOSE, TR.A_PAY:
 			return text(parts[0], lang)
 	return AC.text(parts[0], lang)
+
+
+## 一步在历史里的键名（按下那一刻的）
+static func label_of(step: Dictionary, lang: String) -> String:
+	return String((step.get("names", {}) as Dictionary).get(lang, step.get("id", "")))
 
 
 func item_name(key: String, lang: String) -> String:
@@ -251,7 +260,7 @@ func last_line(lang: String) -> String:
 			return text("chaos_res", lang) % [int(res["pct"]), int(res["roll"]), text("ok" if bool(res["ok"]) else "fail", lang)]
 		if res.has("roll") and res.has("pct"):
 			return text("steal_res", lang) % [int(res["pct"]), int(res["roll"]), text("ok" if bool(res.get("hit", false)) else "fail", lang)]
-		return text("did", lang) % act_label(String(last["id"]), lang)
+		return text("did", lang) % label_of(last, lang)
 	return text("refused", lang) % why_text(String(last["why"]), lang)
 
 
@@ -303,6 +312,10 @@ static func run_route(trip_id: int, name: String, lang: String = "zh") -> Dictio
 	var p := open(trip_id, bool(r[0]), int(r[1]))
 	var steps: Array = []
 	for i in range(2, r.size()):
-		var res := p.do(String(r[i]))
-		steps.append({"id": String(r[i]), "ok": bool(res["ok"]), "why": String(res["why"]), "lines": p.lines(lang)})
+		var id := String(r[i])
+		if id == "%s:first" % TR.A_PICK:
+			id = "%s:%s" % [TR.A_PICK, p.first_offer()]
+		var label := p.act_label(id, lang)
+		var res := p.do(id)
+		steps.append({"id": id, "label": label, "ok": bool(res["ok"]), "why": String(res["why"]), "lines": p.lines(lang)})
 	return {"practice": p, "steps": steps}
