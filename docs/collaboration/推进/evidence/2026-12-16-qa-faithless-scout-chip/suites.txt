@@ -1,0 +1,16 @@
+QA-Faithless-Scout · L2-03 窗口的签（代码 02c23f5ac，基线 5a88b34cc）
+
+## andreus（L2-03 核心、同趟组合、界面、修复线新测）
+  3789.5 ms  48 项  res://tests/run/test_p07_andreus_opener_trip.gd
+  2110.5 ms  603 项  res://tests/ui/test_p07_andreus_opener.gd
+  977.5 ms  188 项  res://tests/run/test_p07_andreus_opener.gd
+  200.4 ms  11 项  res://tests/ui/test_qa_andreus_chip_ui.gd
+通过  850 项断言，4 个套件，耗时 8211 ms
+
+## test_theme
+通过  182 项断言，1 个套件，耗时 174 ms
+## test_stone_chips
+通过  52 项断言，1 个套件，耗时 4628 ms
+
+## tools/check_scripts.gd：已加载 1384 个脚本，无解析错误
+## tools/warnings.sh：共 3 条，全是基线 tools/field_kit/bake.gd INTEGER_DIVISION（#1364）

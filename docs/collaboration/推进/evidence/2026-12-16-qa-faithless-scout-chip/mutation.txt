@@ -1,0 +1,7 @@
+QA-Faithless-Scout · L2-03 窗口的签（代码 02c23f5ac，每次临时改一处，跑 test_qa_andreus_chip_ui 11 条，跑完还原）
+
+M1 选中的签不换浅字（去掉 set_state_ink("on", INK)）          失败 2 / 11
+M2 左栏重建后不把焦点还给同一个签（去掉 grab_focus）          失败 4 / 11
+M3 签不打开焦点框（去掉 focus_ring(GOLD)）                    失败 6 / 11
+
+还原后：通过 11 / 11

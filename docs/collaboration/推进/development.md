@@ -1215,3 +1215,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-0 大地免费试摆（claude-1）
 
 - 候选交出：`collab/p07-0-earth`，代码 `e60911562`（核心）+ `19b94710e`（界面）+ 字集修正，简报 [2026-12-15-claude-P07-0-earth.md](2026-12-15-claude-P07-0-earth.md)。
+
+## 2026-12-16 · QA-Faithless-Scout L2-03 演练窗选中态（修复线）
+
+- 修复交出：`fix/QA-Faithless-Scout-Chip` → `collab/p07-l2-03-andreus-opener-r1`（基线 `5a88b34cc`），代码 `02c23f5ac`，简报 [2026-12-16-claude-QA-Faithless-Scout-Chip.md](2026-12-16-claude-QA-Faithless-Scout-Chip.md)。选中浅字 + 键盘焦点框，只在这个窗口；1V 同类修改在 #1552。
