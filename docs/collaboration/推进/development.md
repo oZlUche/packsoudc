@@ -1230,4 +1230,5 @@ bash tools/warnings.sh           # 共 0 条
 
 ## 2026-12-16 · P07-L1-12 技巧让手的真实试用（claude-1）
 
-- A1 选择谁先出手：可测 `9b77a41f5`，PR [#1618](https://github.com/oZlUche/packsoudc/pull/1618) → `collab/p07-l1-06-pantheon-play-r1`，简报 [2026-12-16-claude-1-P07-L1-12-yield-pick.md](2026-12-16-claude-1-P07-L1-12-yield-pick.md)，v12.12。A2 开发中。
+- A1 选择谁先出手：可测 `9b77a41f5`，PR [#1618](https://github.com/oZlUche/packsoudc/pull/1618) → `collab/p07-l1-06-pantheon-play-r1`，简报 [2026-12-16-claude-1-P07-L1-12-yield-pick.md](2026-12-16-claude-1-P07-L1-12-yield-pick.md)，v12.12。
+- A2 让一次还是吃断连收益：可测 `03c23fe82`，简报 [2026-12-16-claude-1-P07-L1-12-yield-live.md](2026-12-16-claude-1-P07-L1-12-yield-live.md)。下一单 L1-13。
