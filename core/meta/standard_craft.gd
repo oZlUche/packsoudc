@@ -175,10 +175,13 @@ static func _real_entries(recipe: SmithRecipeDef, r: Dictionary) -> Array:
 
 
 ## 报价（预览和提交共用，不滚随机、不改任何东西）。[param picks] 给了就按玩家挑的（键 → uid 数组），没给按价值最低补满。
-## 返回 {why, mode, dust（键 → 件数）, picks（键 → uid 数组）, funds, dust_cost, full_real, roll（会不会送初始词条）, notice（说明一行）}
+## 返回 {why, mode, dust（键 → 件数）, picks（键 → uid 数组）, funds, dust_cost, full_real, roll（会不会送初始词条）, notice（说明一行）,
+## recipe（配方 id）, op（这份报价成交会是第几次制作）, sid（这次读档的标识）}
 static func plan(meta: MetaState, recipe: SmithRecipeDef, mode: String, items: ItemDatabase, picks: Dictionary = {}) -> Dictionary:
 	var out := {"why": "", "mode": mode, "dust": {}, "picks": {}, "funds": recipe.funds if recipe != null else 0, "dust_cost": 0,
-		"full_real": false, "roll": false, "notice": "", "held": {}}
+		"full_real": false, "roll": false, "notice": "", "held": {},
+		"recipe": String(recipe.id) if recipe != null else "", "op": (meta.craft_ops + 1) if meta != null else 1,
+		"sid": meta.session_id() if meta != null else ""}     # B9（Codex 裁定）：同一份确认只成交一次，换档 / 读档后的旧确认失效
 	var closed := why_closed(meta, recipe, items)
 	if closed != "":
 		out["why"] = closed
@@ -347,10 +350,12 @@ static func held_text(held: Dictionary) -> String:
 
 
 ## U2 / U3：报价指纹 —— 会扣的每一件实物（uid）、每行尘补件数、工钱、尘、做法、送不送词条、能不能做。
-## 提交时重读仓库报一次价，指纹和玩家看到的不一样就不提交，先刷新报价让玩家再看一眼
+## 提交时重读仓库报一次价，指纹和玩家看到的不一样就不提交，先刷新报价让玩家再看一眼。
+## B9（Codex 裁定）：开头再带配方、成交序号（[member MetaState.craft_ops] + 1，存档里持久累加，成交才前进）、这次读档的标识（最后一段）：
+## 做成一笔后旧确认对不上序号；换档、重读同一档后对不上标识；同价的另一张配方对不上配方
 static func quote_key(p: Dictionary) -> String:
-	var parts: Array[String] = [String(p.get("mode", "")), String(p.get("why", "")), str(int(p.get("funds", 0))), str(int(p.get("dust_cost", 0))),
-		str(bool(p.get("roll", false)))]
+	var parts: Array[String] = [String(p.get("recipe", "")), str(int(p.get("op", 0))), String(p.get("mode", "")), String(p.get("why", "")),
+		str(int(p.get("funds", 0))), str(int(p.get("dust_cost", 0))), str(bool(p.get("roll", false)))]
 	var picks: Dictionary = p.get("picks", {})
 	var keys := picks.keys()
 	keys.sort()
@@ -363,7 +368,13 @@ static func quote_key(p: Dictionary) -> String:
 	dk.sort()
 	for k in dk:
 		parts.append("%s~%d" % [k, int(dust[k])])
+	parts.append(AffixRefresh.SID_TAG + String(p.get("sid", "")))     # 和加工报价同一写法，最后一段
 	return "|".join(parts)
+
+
+## B9：这份报价是不是别的读档（换过存档或重新读过档）开出来的
+static func foreign(meta: MetaState, quote: String) -> bool:
+	return AffixRefresh.foreign(meta, quote)
 
 
 ## 提交：重读仓库再报一次价，不能做就什么也不动、返回 null。能做：扣料、扣钱、扣尘、产物进仓库（新品质），

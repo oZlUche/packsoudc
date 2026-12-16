@@ -1017,18 +1017,23 @@ func forge(id: StringName, dust: Dictionary = {}, picks: Dictionary = {}) -> Str
 ## P05-3 标准制作（清单里开放的白绿配方）：[param mode] = [constant StandardCraft.MODE_DUST] / REAL / MIXED，真料按价值最低补满（[method StandardCraft.auto_picks]）。
 ## 返回空串 = 做了（存盘），否则是原因；报价和提交共用 [method StandardCraft.plan]。
 ## U2 / U3（Codex 答复）：[param quote] = 玩家看到的那份报价的指纹（[method StandardCraft.quote_key]）。提交时重读，指纹变了（要扣的实物、件数、工钱、尘不一样）
-## 就不提交、返回 craft.quote_changed，界面刷新报价让玩家再看一眼；不给 = 不比（测试、旧调用）。
-## 存盘失败：整份局外回到提交前（钱、尘、仓库原物原位、制作次数、首制记录、委托进度），返回 craft.save_failed
+## 就不提交、返回 craft.quote_changed，界面刷新报价让玩家再看一眼。
+## B9（Codex 裁定）：同一份确认只成交一次 —— 指纹带配方、成交序号和这次读档的标识，做成后再交旧确认对不上，什么也不动；
+## 换档、重读同一档后的旧确认返回 process.expired。空报价不授权：做不了照样给原因，做得了也不成交（返回 craft.quote_changed）。
+## 存盘失败：整份局外回到提交前（钱、尘、仓库原物原位、制作次数、首制记录、委托进度），读档标识不变（条件没变可用同一份报价重试），返回 craft.save_failed
 func standard_craft(id: StringName, mode: String, quote: String = "") -> String:
 	var r := SmithRecipeDef.find(smith_recipes, id)
 	if r == null:
 		return UiText.t("smithy.no_recipe")
 	var p := StandardCraft.plan(meta, r, mode, items)
-	if quote != "" and StandardCraft.quote_key(p) != quote:
-		return UiText.t("craft.quote_changed")
 	var why := String(p["why"])
+	if StandardCraft.quote_key(p) != quote:
+		if quote == "" and why != "":
+			return why     # 空报价只用来问「为什么做不了」
+		return UiText.t("process.expired" if StandardCraft.foreign(meta, quote) else "craft.quote_changed")
 	if why != "":
 		return why
+	var sid := meta.session_id()
 	var before := meta.to_dict()
 	var warehouse := meta.warehouse
 	var kept := {}
@@ -1054,6 +1059,7 @@ func standard_craft(id: StringName, mode: String, quote: String = "") -> String:
 	warehouse.end_batch()
 	meta = MetaState.from_dict(before, items, meta_rules, tech_defs)
 	meta.warehouse = warehouse
+	meta.save_id = sid     # B9：还是这次读档（标识只在内存里，from_dict 不带）—— 条件没变，同一份报价可以重试
 	meta.changed.emit()
 	return UiText.t("craft.save_failed")
 

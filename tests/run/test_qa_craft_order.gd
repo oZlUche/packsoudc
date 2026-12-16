@@ -54,7 +54,8 @@ static func _ids(m: MetaState) -> Array:
 static func _fail_once(t: TestCase, f: GameFlow, k: String) -> String:
 	var tmp := ProjectSettings.globalize_path(AtomicFile.tmp_path(f.meta_path))
 	t.eq(DirAccess.make_dir_recursive_absolute(tmp), OK, "%s：挡住局外档写入" % k)
-	var why := f.standard_craft(GRAND, StandardCraft.MODE_REAL)
+	var rec := SmithRecipeDef.find(f.smith_recipes, GRAND)
+	var why := f.standard_craft(GRAND, StandardCraft.MODE_REAL, StandardCraft.quote_key(StandardCraft.plan(f.meta, rec, StandardCraft.MODE_REAL, f.items)))     # B9：玩家确认要带报价
 	t.eq(DirAccess.remove_absolute(tmp), OK, "%s：撤去故障" % k)
 	_levels(f.meta)     # 撤回走 MetaState.from_dict：测试没给科技表，设施等级不随档读（测试替身），照原样补回
 	return why

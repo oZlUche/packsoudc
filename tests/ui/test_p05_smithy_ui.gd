@@ -166,7 +166,7 @@ static func frame_quote_stale_and_rapid(t: TestCase, root: Window) -> void:
 	t.eq(_count(f, &"shortsword"), 2, "真料连点两下：只造一把")
 	t.eq(f.meta.funds, funds - rec.funds, "工钱只扣一次")
 	t.eq(_state(f), after_one, "第二下什么也没动")
-	# 连点（尘制）：报价不变（不扣实物），每下各造一把、各扣一次
+	# 连点（尘制）：每做成一把，卷轴跟着刷新报价（B9：报价带成交序号），下一下按刷新后的报价确认 —— 每下各造一把、各扣一次
 	f.meta.dust = 1000
 	p.pick_mode(StandardCraft.MODE_DUST)
 	var cost := int(StandardCraft.plan(f.meta, rec, StandardCraft.MODE_DUST, f.items)["dust_cost"])
