@@ -342,7 +342,7 @@ static func _a2_result(p: P07TheftPoolPractice, r: Variant) -> String:
 	if res.has("key"):
 		return "拿到 " + name_of(p.cur(), String(res["key"]))
 	if res.has("loot"):
-		return "剩下 %d 件归你" % int(res["loot"])
+		return "原物剩下 %d 件按原样结算" % int(res["loot"])
 	if res.has("pay"):
 		return "离开，付 %d" % int(res["pay"])
 	return "完成"
@@ -390,6 +390,8 @@ static func table_a2() -> String:
 	out.append("- 给 L2-14：`P07TheftPoolHand.for_ledger(结果)` = 手序、命中与否、是否空池；选物后 `for_pick(状态, 结果)` = 拿到哪件、原始格数")
 	out.append("- 给 L1-17：`P07TheftPoolHand.snapshot(状态, 踩点份数, 有无洞察)`；E1 打完时：下一手第 %d 手，剩 %d 件（%s），共 %d 手" % [int(snap["next_hand"]),
 		(snap["remaining"] as Array).size(), names(s, (snap["remaining"] as Array).map(func(row): return row["key"])), (snap["hands"] as Array).size()])
+	var settled := P.settle(s)
+	out.append("- 给 L1-17：打赢后 `P07TheftPool.settle(状态)` = 原批次去掉已拿走的实例，按原去向结算；E1：%s" % names(s, settled.map(func(row): return row["key"])))
 	out.append("- 给 L2-16：`P07TheftPool.taken_cells(状态, 遭遇号)`；E1 第 1 次遭遇 %d 格（丢掉的也算），第 2 次 %d 格" % [P.taken_cells(s, 1), P.taken_cells(s, 2)])
 	return "\n".join(out)
 #endregion
@@ -556,7 +558,7 @@ func _do(i: int) -> void:
 		"after_miss":
 			_expect("after being caught: no more steals", w.message == W.tx("m_no") % W.tx("x_forced"))
 		"win1":
-			_expect("won: the one left in the pool is the loot", p.won_loot.size() == 1 and rt.contains(W.tx("g_won")))
+			_expect("won: the original loot less what was taken (#12 still in the pool, the bag #14 never was)", _uids(p.won_loot) == [12, 14] and rt.contains(W.tx("g_won")))
 		"case3", "insight":
 			_expect("the page shows Case the Mark's second-hand rate", lt.contains(H.rate_text(p.cur(), p.case_n, p.insight, W.lang())) and H.next_hand(p.cur()) == 2)
 		"e2_2":
@@ -571,3 +573,10 @@ func _do(i: int) -> void:
 			_expect("empty or hidden: the same 'shows nothing'", w.message == W.tx("m_no") % P.text(P.X_UNSEEN, W.lang()))
 	_expect("the history lists every change", not w.hist_lines().is_empty() or step in ["start"])
 #endregion
+
+
+static func _uids(rows: Array) -> Array:
+	var out: Array = []
+	for row in rows:
+		out.append(int((row as Dictionary)["uid"]))
+	return out

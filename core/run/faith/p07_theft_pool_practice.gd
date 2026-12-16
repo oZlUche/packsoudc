@@ -154,7 +154,7 @@ func win() -> Dictionary:
 		return _no("not_page")
 	if H.open_hand(cur()) > 0:
 		return _no(H.X_BUSY)
-	won_loot = P.remaining(cur())
+	won_loot = P.settle(cur())
 	defeated.append(facing())
 	enc["stage"] = "won"
 	_note(["won", int(enc["no"]), won_loot.size()])

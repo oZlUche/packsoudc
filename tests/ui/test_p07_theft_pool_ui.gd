@@ -109,7 +109,7 @@ static func frame_theft_pool_flow(t: TestCase, root: Window) -> void:
 		t.check(_press(w.steal_keys, "steal") and w.message == W.tx("m_no") % H.text(H.X_LEFT, W.lang()) and p.left == 0, "%s：次数为零被拒，不扣" % tag)
 		t.check(_press(w.check_keys, "refill") and p.left == 9, "%s：补满（样本）" % tag)
 		t.check(_press(w.steal_keys, "steal") and p.stage() == "forced" and w.list_text().contains(W.tx("forced")) and not w.steal_keys.has("steal"), "%s：第三手失手，只能开战" % tag)
-		t.check(_press(w.enc_keys, "win") and p.won_loot.size() == 1 and w.report_text().contains(W.tx("g_won")), "%s：打赢，剩下的一件归你" % tag)
+		t.check(_press(w.enc_keys, "win") and p.won_loot.size() == 2 and w.report_text().contains(W.tx("g_won")), "%s：打赢，原物去掉已拿走的两件（短剑 #12 和不进池的小背包 #14）" % tag)
 		t.check(not _on(w.enc_keys, "E1") and _press(w.enc_keys, "E3"), "%s：E1 已打败，面对 E3" % tag)
 		t.check(_on(w.steal_keys, "steal") and not w.list_text().contains(H.text(H.X_EMPTY, W.lang())), "%s：还没偷过时，没货和有货看起来一样" % tag)
 		var before := p.left

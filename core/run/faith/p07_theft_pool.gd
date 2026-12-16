@@ -270,6 +270,15 @@ static func remaining(s: Dictionary) -> Array:
 	return out
 
 
+## 打赢后给 L1-17：原批次去掉已拿走的实例（丢掉的也算拿走过），其余照原批次顺序，不进池的物品也在内（按原去向结算）
+static func settle(s: Dictionary) -> Array:
+	var out: Array = []
+	for k in s["order"]:
+		if _taken_at(s, String(k)) < 0:
+			out.append(entry(s, String(k)).duplicate())
+	return out
+
+
 ## 给 L2-16：第 [param enc] 次遭遇里成功拿到的原始实格（每件只算一次，丢掉也算）。[param enc] < 0 = 全部遭遇
 static func taken_cells(s: Dictionary, enc: int = -1) -> int:
 	var n := 0

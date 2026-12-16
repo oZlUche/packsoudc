@@ -247,6 +247,22 @@ static func run_practice(t: TestCase) -> void:
 	var e := R.open()
 	e.face("E3")
 	t.eq([e.steal()["why"], e.left], [H.X_EMPTY, 3], "E3 has nothing to steal: nothing paid")
+	# Codex pool-a1 #8: the win takes away only what was stolen; everything else of the original loot settles as usual
+	var w := R.open()
+	w.face("E1")
+	var won := w.steal()
+	var got := String(won["res"]["offer"][0])
+	w.pick(got)
+	w.drop_last()
+	w.win()
+	var want: Array = []
+	for key in w.cur()["order"]:
+		if String(key) != got:
+			want.append(String(key))
+	var keys: Array = []
+	for row in w.won_loot:
+		keys.append(String((row as Dictionary)["key"]))
+	t.eq([keys, keys.size()], [want, 3], "won: the original loot less the stolen one (dropped or not), the bag that was never in the pool included")
 
 
 static func run_clean(t: TestCase) -> void:
