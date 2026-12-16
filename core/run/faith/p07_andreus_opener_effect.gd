@@ -321,8 +321,10 @@ func _damage(ctx: RuleContext, led: Dictionary, e: BattleEvent) -> void:
 		return
 	if src < 0 or src == me.side or route != DamagePacket.Route.ATTACK:
 		return
-	var rt := f["rt"] as RuleRuntime
 	var now := ctx.battle.now
+	if now >= int(f["until"]):
+		return     # QA-Faithless-Choice (opener-rules 5): the wait does not include 3.0 s; at 3 s the time out goes first
+	var rt := f["rt"] as RuleRuntime
 	f["phase"] = "go"
 	f["safe"] = amount <= 0
 	f["go_at"] = now
