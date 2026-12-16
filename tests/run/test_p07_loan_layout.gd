@@ -31,6 +31,60 @@ static func _no(t: TestCase, s: Dictionary, r: Dictionary, why: String, msg: Str
 	t.eq(L.core_of(r["state"]), L.core_of(s), msg + ": layout and contents as before")
 
 
+## QA-Loan-Ten-Checks A：调用前的快照（深拷贝，不和原状态共用任何数组或字典）
+static func _snap(s: Dictionary) -> Dictionary:
+	return s.duplicate(true)
+
+
+## [param s] 与快照 [param was] 不同的地方：布局（bags / off / mask / size）、内容（items）、借用身份（bags 的 loan / kind / slot、own）、
+## 撤销历史（hist）、其余字段；一样 = []
+static func _diff(s: Dictionary, was: Dictionary) -> Array:
+	var out: Array = []
+	for k in ["bags", "off", "items", "own", "hist", "mask", "size", "phase", "next", "trip", "ch"]:
+		if s.get(k) != was.get(k):
+			out.append(k)
+	if out.is_empty() and s != was:
+		out.append("other")
+	return out
+
+
+## QA-Loan-Ten-Checks A：预览（成功、无空位拒绝）都不写原状态；隔离负例证明误写会被比出来
+static func run_preview_untouched(t: TestCase) -> void:
+	var db := _db()
+	var an := L.fresh(_ch("andreus"), 1)
+	var salve := _ok(t, L.add_kit(an, db, &"salve", Vector2i(5, 1)), "a salve in C")
+	t.check((salve["hist"] as Array).size() > 0, "history is not empty (%d)" % (salve["hist"] as Array).size())
+	var was := _snap(salve)
+	var ok := L.unload_preview(salve, db, "C")
+	t.eq([ok["ok"], (ok["moves"] as Array).size()], [true, 1], "success preview: the salve would move")
+	t.eq(_diff(salve, was), [], "success preview: layout, contents, loan tags and history as before")
+	var full := L.fresh(_ch("andreus"), 1)
+	for at in [Vector2i(3, 1), Vector2i(3, 2), Vector2i(4, 1), Vector2i(4, 2), Vector2i(5, 1), Vector2i(5, 2),
+			Vector2i(6, 1), Vector2i(6, 2)]:
+		full = _ok(t, L.add_kit(full, db, &"salve", at), "salve in a small bag")
+	var big := _ok(t, L.unload(full, db, "B"), "B off: its salves move into A")
+	var big_was := _snap(big)
+	var no := L.unload_preview(big, db, "A")
+	t.eq([no["ok"], String(no["why"]), (no["stuck"] as Array).is_empty()], [false, L.WHY_NO_ROOM, false], "no-room preview: refused, stuck items named")
+	t.eq(_diff(big, big_was), [], "no-room preview: layout, contents, loan tags and history as before")
+	# 隔离负例：在快照之外的那份上模拟预览误写，四类改动各自被比出来（只改局部副本，不碰游戏代码）
+	var bad := _snap(salve)
+	(bad["bags"] as Array)[2]["at"] = Vector2i(0, 4)
+	t.eq(_diff(bad, was), ["bags"], "a moved bag is caught")
+	bad = _snap(salve)
+	(bad["items"] as Array).back()["at"] = Vector2i(0, 1)
+	t.eq(_diff(bad, was), ["items"], "a moved item is caught")
+	bad = _snap(salve)
+	(bad["bags"] as Array)[0]["loan"] = "t9:A"
+	t.eq(_diff(bad, was), ["bags"], "a changed loan tag is caught")
+	bad = _snap(salve)
+	(bad["hist"] as Array).append({})
+	t.eq(_diff(bad, was), ["hist"], "a written undo step is caught")
+	# 旧写法（同一个对象和自己比）对同一误写恒为真：负例里它看不出来
+	t.eq(L.core_of(bad), L.core_of(bad), "old self-compare passes even on a miswrite")
+	t.check(not _diff(bad, was).is_empty(), "the snapshot compare does not")
+
+
 static func run_plans(t: TestCase) -> void:
 	var db := _db()
 	var want := {"andreus": [Vector2i(7, 6), 17, PackedStringArray([".......", "AAABBCC", "AAABBCC", "AAA....",
@@ -168,9 +222,10 @@ static func run_steps(t: TestCase) -> void:
 	_no(t, br, L.move_bag(br, db, "C", Vector2i(8, 1)), L.WHY_OUT, "not off the board")
 	var an := L.fresh(_ch("andreus"), 1)
 	var salve := _ok(t, L.add_kit(an, db, &"salve", Vector2i(5, 1)), "a salve in C")
+	var salve_was := _snap(salve)
 	var pre := L.unload_preview(salve, db, "C")
 	t.eq([pre["ok"], pre["moves"].size(), pre["stuck"]], [true, 1, []], "preview: the salve has a spot")
-	t.eq(L.core_of(salve), L.core_of(salve), "preview changes nothing")
+	t.eq(_diff(salve, salve_was), [], "preview changes nothing (snapshot taken before the call)")
 	var no_c := _ok(t, L.unload(salve, db, "C"), "C off, the salve moved")
 	t.eq([pre["moves"][0]["from"], pre["moves"][0]["to"]], [Vector2i(5, 1), Vector2i(0, 1)], "first free spot")
 	t.eq([L.room(no_c, db)["raw"], L.room(no_c, db)["free"]], [13, 12], "13 cells, 12 free")
