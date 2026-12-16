@@ -219,7 +219,7 @@ static func run_save_and_load(t: TestCase) -> void:
 	var d := a.to_dict()
 	t.check(not d.has("earth_avoid"), "旧局 / 没暂避：存档没有这个键")
 	var old := RunState.from_dict(JSON.parse_string(JSON.stringify(d)), a.chapter, a.items, a.enemies, a.sets)
-	t.eq(old.earth_avoid if old != null else null, {}, "读回来：原路")
+	t.eq(old.earth_avoid if old != null else {"missing": true}, {}, "读回来：原路")
 	if old != null:
 		old.dispose()
 	# 失效：牌表里没有的暂避

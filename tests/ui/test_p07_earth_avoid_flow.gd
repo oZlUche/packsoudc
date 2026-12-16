@@ -100,7 +100,7 @@ static func frame_pantheon_to_pick(t: TestCase, root: Window) -> void:
 	t.eq(f2.meta.earth_avoid, {}, "恢复默认：没有偏好")
 	_gone(p2)
 	var r2 := Formal.depart(g2, int(R.ROUTE["seed"]), &"", -1, TempLayers.EARTH)
-	t.eq(r2.earth_avoid if r2 != null else null, {}, "下一趟：不暂避，不写字段")
+	t.eq(r2.earth_avoid if r2 != null else {"missing": true}, {}, "下一趟：不暂避，不写字段")
 	R._free(g2)
 
 
@@ -115,6 +115,6 @@ static func frame_switch_off(t: TestCase, root: Window) -> void:
 	t.is_null(p.find_child("EarthAvoid", true, false), "大地页不显示")
 	_gone(p)
 	var run := Formal.depart(g, int(R.ROUTE["seed"]), &"", -1, TempLayers.EARTH)
-	t.eq(run.earth_avoid if run != null else null, {}, "出征不复制")
+	t.eq(run.earth_avoid if run != null else {"missing": true}, {}, "出征不复制")
 	t.eq(flow.meta.earth_avoid, {"earth": ["god_earth_thick"]}, "账号里的偏好留着")
 	R._free(g)

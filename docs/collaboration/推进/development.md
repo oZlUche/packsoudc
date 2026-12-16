@@ -1227,3 +1227,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-1F 战败后仍记得发现，由玩家选择下次是否加入（claude-1）
 
 - 候选交出：`collab/p07-1f-earth-memory-r1`（父版 1E `77cf03179`），认领 `7ff4084da`，代码 `510ef4f48`，PR [#1502](https://github.com/oZlUche/packsoudc/pull/1502) → `collab/p07-1e-earth-trial-r1`，简报 [2026-12-15-claude-1-P07-1F-earth-memory.md](2026-12-15-claude-1-P07-1F-earth-memory.md)，v11.95。请 Codex 定 3 点（文案、选用是否开局直接加入、开关位置）。下一单 1N。
+
+## 2026-12-16 · P07-L1-01 万神院暂避与真实出征（claude-1）
+
+- 候选交出：`collab/p07-l1-01-earth-avoid-r1`（父版 1F `5a9e80cba`），认领 `4042b5554`，1Q 引入 `1de4f9516`，代码 `b3ad45fab` + `866bd27bf`，PR [#1525](https://github.com/oZlUche/packsoudc/pull/1525) → `collab/p07-1f-earth-memory-r1`，简报 [2026-12-16-claude-1-P07-L1-01-earth-avoid.md](2026-12-16-claude-1-P07-L1-01-earth-avoid.md)，v12.01。附 L1-06 排除接口与缺省字段清单；请 Codex 定 3 处文案。下一单 L1-02。

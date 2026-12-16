@@ -389,8 +389,8 @@ func offer() -> Array[StringName]:
 		god_state.erase(NatureCyclePerk.SEED_OFFER)
 		god_state.erase(EarthHeavenPerk.SELECT_OFFER)
 		offer_qual = _next_is_qual()
-		var skip := P07EarthAvoid.exclude(self, false)     # P07-L1-01：本趟暂避，仅这一次发牌有效（没有本趟快照 = 空，原路）
-		offer_ids = _draw(_choices_for(offer_qual), [], offer_qual, _repick_mode() == REPICK_BASE, skip)
+		var shun := P07EarthAvoid.exclude(self, false)     # P07-L1-01：本趟暂避，仅这一次发牌有效（没有本趟快照 = 空，原路）
+		offer_ids = _draw(_choices_for(offer_qual), [], offer_qual, _repick_mode() == REPICK_BASE, shun)
 	var out: Array[StringName] = []
 	for s in offer_ids:
 		out.append(StringName(s))
@@ -444,10 +444,10 @@ func reroll() -> bool:
 	var cards := offer()
 	if cards.is_empty() or rerolls_left() <= 0 or seed_offer() or EarthHeavenPerk.select_offer(self):
 		return false
-	var skip := P07EarthAvoid.exclude(self, true)     # P07-L1-01：同一状态再判一次，仅这一次重选有效
+	var shun := P07EarthAvoid.exclude(self, true)     # P07-L1-01：同一状态再判一次，仅这一次重选有效
 	rerolls_used += 1
 	var avoid: Array[String] = offer_ids.duplicate()
-	offer_ids = _draw(offer_ids.size(), avoid, offer_qual, _repick_mode() == REPICK_BASE, skip)
+	offer_ids = _draw(offer_ids.size(), avoid, offer_qual, _repick_mode() == REPICK_BASE, shun)
 	level_changed.emit()
 	return true
 
@@ -582,8 +582,8 @@ func _requires_met(req: StringName) -> bool:
 ## 抽 [param n] 张不重样的（不抽 [param avoid] 里的；能出的不够就有几张给几张，避开的也拿来补）。
 ## [param qual] 质变位：奉的神有质变牌就只从它的质变牌里抽，否则当普通选牌（只出通用牌）。
 ## 普通选牌奉神时通用牌 + 这位神的基础牌一个池子，抽出来一张神的都没有就把最后一张换成神的（保底一张，作者 11-22）。
-## P07-L1-01：[param skip] 是仅这一次有效的排除项（本趟暂避），先从池里滤掉再按原权重抽；不写 [member removed]，不存档
-func _draw(n: int, avoid: Array[String], qual: bool = false, god_only: bool = false, skip: Array[String] = []) -> Array[String]:
+## P07-L1-01：[param shun] 是仅这一次有效的排除项（本趟暂避），先从池里滤掉再按原权重抽；不写 [member removed]，不存档
+func _draw(n: int, avoid: Array[String], qual: bool = false, god_only: bool = false, shun: Array[String] = []) -> Array[String]:
 	var r := rules()
 	if god_only and not qual:
 		var got := _draw_god_bases(n, avoid)
@@ -598,7 +598,7 @@ func _draw(n: int, avoid: Array[String], qual: bool = false, god_only: bool = fa
 	var spare: Array[String] = []
 	var gods: Array[String] = []
 	for cid in r.card_ids():
-		if not eligible(cid) or r.is_qual(cid) != use_quals or skip.has(String(cid)):
+		if not eligible(cid) or r.is_qual(cid) != use_quals or shun.has(String(cid)):
 			continue
 		var godly := r.god_of(cid) != &""
 		if generic_only and godly:
