@@ -184,3 +184,41 @@ static func run_no_side_effects(t: TestCase) -> void:
 			same += 1
 	t.eq(same, 20, "20 次给的都是同一份")
 	t.eq(snap.call(), before, "钱包、倒计时、随机流、物品编号、地图都没动")
+
+
+static func run_board_fit(t: TestCase) -> void:
+	t.begin("P07-L1-14 · A2 敌盘尺寸：棋盘区 324×216，两轴取小、每格最多 36；格子不到 24 转侧栏；侧栏每格夹在 24～36")
+	t.eq(W.board_fit(Vector2i(9, 6)), {"cell": 36.0, "size": Vector2(324, 216), "side": false}, "9×6：每格 36，正好 324×216")
+	t.eq(W.board_fit(Vector2i(7, 6)), {"cell": 36.0, "size": Vector2(252, 216), "side": false}, "7×6：仍按 36，宽 252 居中")
+	t.eq(W.board_fit(Vector2i(4, 3)), {"cell": 36.0, "size": Vector2(144, 108), "side": false}, "小盘：不放大过 36")
+	t.eq(W.board_fit(Vector2i(12, 6)), {"cell": 27.0, "size": Vector2(324, 162), "side": false}, "12×6：按宽缩到 27")
+	var tall := W.board_fit(Vector2i(9, 10))
+	t.check(is_equal_approx(float(tall["cell"]), 21.6) and bool(tall["side"]), "9×10：按高缩到 21.6 < 24：转侧栏")
+	t.eq(W.board_fit(Vector2i(16, 6))["side"], true, "16×6（超宽）：转侧栏")
+	t.eq([W.side_cell(Vector2i(16, 6), 388.0), W.side_cell(Vector2i(7, 6), 388.0), W.side_cell(Vector2i(30, 6), 388.0)], [24.25, 36.0, 24.0], "侧栏：放得下按宽、最多 36、最少 24（再宽就滚动）")
+
+
+static func run_board_read_only(t: TestCase) -> void:
+	t.begin("P07-L1-14 · A2 只读敌盘：同节点内容那一份、不改物品编号；隐藏时不给；签名随加成、点的状态、敌人内容变")
+	var run := G._start(48)
+	var node := _foe(run) if run != null else null
+	if node == null:
+		t.check(false, "开局图上有战斗点")
+		return
+	var uid0 := ItemInstance._next_uid
+	var board := W.board_of(run, node.id)
+	t.eq(ItemInstance._next_uid, uid0, "建一份敌盘：物品编号计数器还回去")
+	var real := EnemyKit.board_of(node.content, run.items)
+	t.check(board != null and board.size == real.size and board.items().map(func(i: ItemInstance) -> String: return String(i.def.id)) == real.items().map(func(i: ItemInstance) -> String: return String(i.def.id)),
+		"和战前屏那一份同样大小、同样的道具")
+	var sig := W.signature(run, node.id)
+	_mods(run, 1.2, 0.0)
+	var sig2 := W.signature(run, node.id)
+	t.check(sig2 != sig, "加成变了：签名变")
+	node.content["board"] = [9, 6]
+	t.check(W.signature(run, node.id) != sig2, "敌人棋盘变了：签名变")
+	var keep := node.state
+	node.state = MapNode.State.VISITED
+	t.check(W.board_of(run, node.id) == null, "打过的点：不给敌盘")
+	node.state = keep
+	t.eq(W.signature(run, 99999), "", "不存在的点：空签名")

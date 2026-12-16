@@ -134,3 +134,114 @@ static func frame_off(t: TestCase, root: Window) -> void:
 	t.check(map.enemy_preview(id).contains(UiText.t("map.enemy_reward") % run.economy.battle_reward(int(node.content.get("strength", 0)), depth, run.chapter.difficulty)),
 		"旧摘要照旧（经济规则现算）")
 	R._free(d["g"])
+
+
+#region A2 · 钉住后的只读敌盘
+## 钉住地图浮窗，叫一次展开（帧测试不跑帧：手动走一帧）
+## 返回 `{helper, grew}`：`grew` = 展开那一下物品编号涨了多少（悬停本身现建敌人信息的那一份不算在内）
+static func _pin(map, id: int) -> Dictionary:
+	map._on_node_hovered(-1)
+	map._on_node_hovered(id)
+	var tip: HoverTip = map.hover_tip()
+	tip.pin(tip._panel)
+	var helper := map.find_child("EnemyWealthPin", false, false) as P07EnemyWealthPin
+	var uid0 := ItemInstance._next_uid
+	helper._process(0.0)
+	return {"helper": helper, "grew": ItemInstance._next_uid - uid0}
+
+
+## 构造：把那个点的敌人棋盘改成 [param cells]（道具不动；摆不下的自己找空位）
+static func _resize(run: RunState, id: int, cells: Vector2i) -> void:
+	run.map.get_node(id).content["board"] = [cells.x, cells.y]
+
+
+static func frame_pin_board(t: TestCase, root: Window) -> void:
+	t.begin("P07-L1-14 · A2 钉住才展开只读敌盘（中、英）：7×6、9×6 画在浮窗里（每格 36，棋盘区 324 宽、居中），超宽转侧栏；看一眼不改物品编号；没钉住只有文字")
+	var keep := UiText.lang
+	for lang in ["zh", "en"]:
+		var d := _go(t, root, PREFIX + "_pin_" + lang, lang, true)
+		var run: RunState = d["run"]
+		var map = d["map"]
+		if run == null or map == null:
+			R._free(d["g"])
+			continue
+		var id := _foe(run)
+		var tip: HoverTip = map.hover_tip()
+		map._on_node_hovered(id)
+		var helper := map.find_child("EnemyWealthPin", false, false) as P07EnemyWealthPin
+		helper._process(0.0)
+		t.check(tip.extra_node() == null and not tip.is_pinned(), "%s：没钉住：只有文字（不画缩略图）" % lang)
+		for cells in [Vector2i(7, 6), Vector2i(9, 6)]:
+			_resize(run, id, cells)
+			var pinned := _pin(map, id)
+			helper = pinned["helper"]
+			t.eq(int(pinned["grew"]), 0, "%s：%s：展开敌盘不改物品编号" % [lang, cells])
+			var b := tip.extra_node() as P07EnemyWealthBoard
+			t.check(b != null and b.view != null and b.view.inventory.size == cells, "%s：%s：钉住后浮窗里挂上只读敌盘" % [lang, cells])
+			if b != null:
+				t.eq([b.view.cell_px, (b.get_node("Area") as Control).custom_minimum_size], [36.0, Vector2(324.0, 216.0)], "%s：%s：每格 36，棋盘区 324×216" % [lang, cells])
+				t.check(b.view.mouse_filter == Control.MOUSE_FILTER_IGNORE and not b.view.auto_tooltip and not b.insight.visible, "%s：%s：只看（不接鼠标、不出道具浮窗），侦察位空着藏起" % [lang, cells])
+				t.eq(b.view.inventory.items().size(), EnemyKit.board_of(run.map.get_node(id).content, run.items).items().size(), "%s：%s：画的是节点内容那一份（件数同战前屏）" % [lang, cells])
+			t.check(helper.side == null, "%s：%s：不进侧栏" % [lang, cells])
+			tip.hide_tip()
+			helper._process(0.0)
+		_resize(run, id, Vector2i(16, 6))
+		var wide := _pin(map, id)
+		helper = wide["helper"]
+		t.check(tip.extra_node() == null and helper.in_side() and helper.side.is_inside_tree(), "%s：16×6（每格不到 24）：浮窗里不画，挪到侧栏" % lang)
+		var sv := helper.side.find_child("View", true, false) as InventoryView if helper.side != null else null
+		t.check(sv != null and sv.cell_px >= P07EnemyWealth.MIN_CELL, "%s：侧栏每格不小于 24（放不下横向滚动）" % lang)
+		t.eq(int(wide["grew"]), 0, "%s：侧栏也不改物品编号" % lang)
+		tip.hide_tip()
+		helper._process(0.0)
+		t.check(helper.side == null, "%s：浮窗收了，侧栏一起收" % lang)
+		R._free(d["g"])
+	UiText.lang = keep
+
+
+static func frame_pin_changes(t: TestCase, root: Window) -> void:
+	t.begin("P07-L1-14 · A2 钉住期间重算：加成变了改预计到手；退回（敌人仍在）身家与敌盘照留；打过了 / 敌情失效收掉整行和敌盘；候选关着钉住也不展开")
+	var d := _go(t, root, PREFIX + "_pin_change", "zh", true)
+	var run: RunState = d["run"]
+	var map = d["map"]
+	var flow: GameFlow = d["flow"]
+	if run == null or map == null:
+		R._free(d["g"])
+		return
+	var id := _foe(run)
+	var tip: HoverTip = map.hover_tip()
+	var helper: P07EnemyWealthPin = _pin(map, id)["helper"]
+	var base := int(map.enemy_wealth(id)["base"])
+	t.check(tip.extra_node() is P07EnemyWealthBoard and tip.text().contains(str(base)), "钉住：身家与敌盘都在")
+	run.hooks.register(&"run_context", func() -> RunContext:
+		var c := RunContext.new()
+		c.battle_reward_mult = 1.2
+		return c)
+	helper._process(0.0)
+	var merit := int(roundf(base * 1.2))
+	t.check(tip.is_pinned() and tip.text().contains(W.tx("chain").get_slice("%", 0).strip_edges()) and tip.extra_node() is P07EnemyWealthBoard, "加成变了：钉住的窗原地重算（写三个数），敌盘照挂")
+	t.eq(int(map.enemy_wealth(id)["wallet"]), merit, "预计到手 = 军功后")
+	var keep_state := run.map.get_node(id).state
+	run.map.get_node(id).state = MapNode.State.VISITED     # 构造：打赢了，只剩地面物
+	helper._process(0.0)
+	t.check(tip.is_pinned() and tip.extra_node() == null and not tip.text().contains(str(base) + "\n") and not tip.text().contains(W.tx("wealth").get_slice("%", 0)), "打过了：整行和敌盘收掉，浮窗只留这个点现在的文字")
+	run.map.get_node(id).state = keep_state
+	helper._process(0.0)
+	t.check(tip.extra_node() is P07EnemyWealthBoard, "敌人还在（退回 / 逃跑后的样子：点没用过、内容不变）：身家与敌盘回来，同一份不重抽")
+	var keep_diff := run.difficulty
+	var dd := DifficultyDef.new() if run.difficulty == null else run.difficulty.duplicate() as DifficultyDef
+	dd.intel_range = 1     # 构造：敌情只看得见一步内，且这一刻不再揭示
+	run.difficulty = dd
+	run.intel_seen.clear()
+	run._intel_at = run.travel.current_id
+	helper._process(0.0)
+	t.check(tip.is_pinned() and tip.extra_node() == null and not tip.text().contains(W.tx("wealth").get_slice("%", 0)), "敌情失效：整行和敌盘收掉")
+	run.difficulty = keep_diff
+	run._intel_at = -2
+	tip.hide_tip()
+	helper._process(0.0)
+	flow.settings.earth_trial = false
+	helper = _pin(map, id)["helper"]
+	t.check(tip.is_pinned() and tip.extra_node() == null and helper.side == null, "候选关着：钉住也只有原来的文字")
+	R._free(d["g"])
+#endregion

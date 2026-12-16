@@ -30,6 +30,8 @@ var _hud_host: HudHost
 var _drawer: DevDrawer = null
 ## 180：调试台里的「下局种子」
 var _next_seed: SpinBox = null
+## P07-L1-14：浮窗最近一次说的是哪个点
+var _tip_id := -1
 ## 抽屉离右缘的空（[method DevDrawer.dock] 的 margin）
 const DRAWER_MARGIN := 12.0
 var _hud_edit_btn: Button = null
@@ -1093,6 +1095,19 @@ func _update_tooltip(id: int) -> void:
 	if id < 0 or not _run.map.has_node(id):
 		_tip.release()     # 作者 2026-10-17：离开点，钉住的浮窗留着
 		return
+	if not _tip.is_pinned():
+		_tip_id = id     # 钉住的窗不被别的点换掉，它说的仍是原来那个点
+	var text := node_tip_text(id)
+	if text == "":
+		_tip.release()
+	else:
+		_tip.show_text(text, get_global_mouse_position(), null)     # 作者 11-30：浮窗不再画对手棋盘缩略图（P07-L1-14：钉住后由 [P07EnemyWealthPin] 展开只读敌盘）
+
+
+## 浮窗那一整段（地上的东西、行动代价、猎手；节点浮窗开着时前面是这个点的模板文字，P07-L1-14 再接敌人身家一行）；没有可说的 = 空串
+func node_tip_text(id: int) -> String:
+	if _run == null or id < 0 or not _run.map.has_node(id):
+		return ""
 	var node := _run.map.get_node(id)
 	var stash := NodeTooltip.stash_text(_run, node)     # 反馈：每个点的地上悬停就能看，不受「节点浮窗」开关管
 	# 局内界面布局方案 §4.2：这一步（连走就是这一串）实际扣几倒计时、进去会受什么侵蚀、看得见的猎手够不够得着 ——
@@ -1106,17 +1121,22 @@ func _update_tooltip(id: int) -> void:
 	if hunt != "":
 		stash = hunt if stash == "" else stash + "\n" + hunt
 	if not flow.tooltips_enabled():
-		if stash == "":
-			_tip.release()
-		else:
-			_tip.show_text(stash, get_global_mouse_position(), null)
-		return
+		return stash
 	# 101 第 5 刀：浮窗文字里的样式码（`{c:hp}`）—— 169 起由悬浮窗按自己的底换成真颜色（浅纸暗字）
 	var text := NodeTooltip.text_for(_run, _run.chapter, node)
 	var wealth := wealth_line(id)     # P07-L1-14：敌人信息下、行动代价上一行金币（敌情隐藏时是空串，不留空行）
 	if wealth != "":
 		text += "\n" + wealth
-	_tip.show_text(text + ("\n" + stash if stash != "" else ""), get_global_mouse_position(), null)     # 作者 11-30：浮窗不再画对手棋盘缩略图
+	return text + ("\n" + stash if stash != "" else "")
+
+
+## 浮窗最近一次说的是哪个点（-1 = 没有）
+func tip_id() -> int:
+	return _tip_id
+
+
+func hover_tip() -> HoverTip:
+	return _tip
 
 
 ## 作者 11-30：悬停的点要沿走过的路连走过去 → 那条路（[脚下, …, 终点]）加粗描边；隔壁、脚下、到不了、正在连走 = 空
@@ -1331,6 +1351,10 @@ func _build() -> void:
 	# 226 批二：地图底边那两行（「→ 节点名　倒计时 −N」、敌人摘要）删了 —— 墨路签写步数，节点的事在悬浮窗里
 	_tip = HoverTip.new()
 	add_child(_tip)
+	var wealth_pin := P07EnemyWealthPin.new()     # P07-L1-14：钉住的浮窗展开只读敌盘（候选开关关着什么都不做）
+	wealth_pin.name = "EnemyWealthPin"
+	wealth_pin.map = self
+	add_child(wealth_pin)
 	_build_parts()
 	_build_drawer()
 	if not flow.tutorial_ask.is_connected(show_tutorial_ask):

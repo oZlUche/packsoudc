@@ -86,3 +86,45 @@ static func lines(w: Dictionary) -> String:
 		line += tx("expect") % CoinShort.coin(int(w["wallet"]))
 		line += "\n" + tx("chain") % [base, int(w["merit"]), int(w["wallet"])]
 	return line
+
+
+#region A2 · 钉住后的只读敌盘
+## 浮窗含边框的目标宽度（[HoverTip] 的宽度上限）、棋盘区（左右各留 18）、每格上限与下限（设计稿起测值）
+const TIP_W := 360.0
+const BOX := Vector2(324.0, 216.0)
+const MAX_CELL := 36.0
+const MIN_CELL := 24.0
+
+
+## 棋盘怎么摆：每格 = 两轴里较小的那个比例（不超过 [constant MAX_CELL]），居中；格子小于 [constant MIN_CELL] = 转侧栏（`side`）。
+## 返回 `{cell, size, side}`（`size` = 格区像素）
+static func board_fit(cells: Vector2i) -> Dictionary:
+	var cols := maxi(1, cells.x)
+	var rows := maxi(1, cells.y)
+	var cell := minf(MAX_CELL, minf(BOX.x / cols, BOX.y / rows))
+	return {"cell": cell, "size": Vector2(cell * cols, cell * rows), "side": cell < MIN_CELL}
+
+
+## 侧栏里每格多大：按 [param width] 宽放下全部列，不小于 [constant MIN_CELL]、不大于 [constant MAX_CELL]（放不下就横向滚动）
+static func side_cell(cells: Vector2i, width: float) -> float:
+	return clampf(width / maxi(1, cells.x), MIN_CELL, MAX_CELL)
+
+
+## 只读敌盘：只在收益行不隐藏时给（敌情看得见、敌人还在、没打过）。按节点内容现建一份棋盘（同战前屏），
+## 建完把物品编号计数器还回去 —— 看一眼不改变之后的编号。拿不到 = null
+static func board_of(run: RunState, node_id: int) -> GridInventory:
+	if of(run, node_id)["state"] == HIDDEN or run.items == null:
+		return null
+	var saved := ItemInstance._next_uid
+	var board := EnemyKit.board_of(run.map.get_node(node_id).content, run.items)
+	ItemInstance._next_uid = saved
+	return board
+
+
+## 钉住的浮窗要不要重画：收益行、敌人内容、点的状态、敌情可见性合在一起（换装、加成、重选、敌人离开都会改它）
+static func signature(run: RunState, node_id: int, path: Array = []) -> String:
+	if run == null or run.map == null or not run.map.has_node(node_id):
+		return ""
+	var node := run.map.get_node(node_id)
+	return JSON.stringify([of(run, node_id, path), node.state, node.type, node.content.get("enemy", ""), node.content.get("items", []), node.content.get("board", [])])
+#endregion

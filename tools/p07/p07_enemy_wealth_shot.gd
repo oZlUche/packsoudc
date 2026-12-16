@@ -1,12 +1,13 @@
 extends SceneTree
 ## P07-L1-14 截图（隔离存档 `user://p07_enemy_wealth_shot*`，候选开关与节点浮窗在本工具里打开，不改设置文件）：种子 38 出发 →
 ## 1 悬停最近的战斗点：敌人信息下一行「敌人身家」（没有修正，只写基础）→ 2 构造：军功 ×1.2、钱包对打赢的钱 +10%：预计到手与三个数 →
-## 3 悬停一个非战斗点：没有这一行 → 4 构造：敌情范围 2，悬停远处看不见敌情的战斗点：只写「敌情不明」，没有身家、没有空行。
+## 3 悬停一个非战斗点：没有这一行 → 4（A2）回到那个战斗点钉住：浮窗里展开只读敌盘 → 5 构造：那个敌人的棋盘改成 16×6（每格不到 24）：
+## 敌盘挪到右侧侧栏 → 6 构造：敌情范围 2，悬停远处看不见敌情的战斗点：只写「敌情不明」，没有身家、没有空行。
 ##     xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_enemy_wealth_shot.gd -- <outdir> [zh|en]
 ## 字号：PACKSDC_TEXT_SIZE=small|medium|large
 const Formal := preload("res://tests/run/p04_formal.gd")
 const PREFIX := "p07_enemy_wealth_shot"
-const STEPS := ["base", "expected", "plain", "hidden"]
+const STEPS := ["base", "expected", "plain", "pin", "side", "hidden"]
 var out := ""
 var lang := "zh"
 var tier := "medium"
@@ -112,7 +113,19 @@ func _do(s: String, n: int) -> void:
 				if NodeTooltip.category_of(_run.map.get_node(id)) != "battle":
 					other = id
 			_hover(other)
+		"pin", "side":
+			var tip: HoverTip = _map.hover_tip()
+			tip.hide_tip()
+			if s == "side":
+				_run.map.get_node(_foe).content["board"] = [16, 6]     # 构造：超宽敌盘
+			_hover(_foe)
+			tip.pin(tip._panel)
+			for i in 6:
+				await process_frame
+			var helper := _map.find_child("EnemyWealthPin", false, false) as P07EnemyWealthPin
+			print("PIN ", s, " board=", tip.extra_node() != null, " side=", helper.in_side(), " rect=", tip.main_rect())
 		"hidden":
+			_map.hover_tip().hide_tip()
 			if _run.difficulty == null or _run.difficulty.intel_range <= 0:
 				var d := DifficultyDef.new() if _run.difficulty == null else _run.difficulty.duplicate() as DifficultyDef
 				d.intel_range = 2     # 构造：敌情只看得见两步内
