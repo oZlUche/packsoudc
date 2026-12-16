@@ -26,3 +26,15 @@
 - **默认关闭**。[选择](https://github.com/oZlUche/packsoudc/blob/d4cfdcd8c2863d07e6b6aebfd92827c49f636ab8/core/run/game_flow.gd#L1124)与[出发](https://github.com/oZlUche/packsoudc/blob/d4cfdcd8c2863d07e6b6aebfd92827c49f636ab8/core/run/game_flow.gd#L1736)直接调用[写入](https://github.com/oZlUche/packsoudc/blob/d4cfdcd8c2863d07e6b6aebfd92827c49f636ab8/core/run/p07/p07_faithless_run.gd#L80-L96)。[场景测试](https://github.com/oZlUche/packsoudc/blob/d4cfdcd8c2863d07e6b6aebfd92827c49f636ab8/tests/ui/test_p07_faithless_run_flow.gd#L21-L34)只预置万神院资格，不要求开试验，仍进入专属选牌。请对照同槽同种子开关两路，关闭时不新增旗标、本趟记录或专属选择，不动原求饶。开启时按明确选择生效。核对既有试验档和普通档隔离。
 - **旧确认待核**。[界面成交](https://github.com/oZlUche/packsoudc/blob/d4cfdcd8c2863d07e6b6aebfd92827c49f636ab8/ui/game/ransom_screen.gd#L154-L157)在按下时重新报价再传快照。[校验](https://github.com/oZlUche/packsoudc/blob/d4cfdcd8c2863d07e6b6aebfd92827c49f636ab8/core/run/p07/p07_faithless_run.gd#L343-L361)比较传入值，未见远征身份。已有直接传入旧值的用例不能证明界面持有上次显示值。请在显示后改变事件、原价、同价物顺序、余次，含应付不变和另一趟同号事件。旧确认须拒绝并刷新，重新确认前不交物、不扣钱或次数。属静态风险，未实测误扣。
 - **界面与退出**。中文大字 6 级两张专属牌图标为空圈，按上方设计决定处理并核对双语三档。定向退出有 5137 个资源未释放，大字走查退出有 ObjectDB、纹理、RenderingServer 日志。请与相同基线同入口对照，区分工具清理与游戏运行期问题，不据此认定实局泄漏。合并报价读档另见 [QA-Ransom-Save-More](QA-Ransom-Save-More.md)。
+
+## 2026-12-16 · L1-04 补金步进与实际省金
+
+[一线简报第 6 项](https://github.com/oZlUche/packsoudc/blob/9c90c0fe8feb82eb635e57e574c2753a1aeb7d21/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-04-faithless-run.md) · [#1534](https://github.com/oZlUche/packsoudc/pull/1534) 代码 `d4cfdcd8c2863d07e6b6aebfd92827c49f636ab8`，后续 `9c90c0fe8` 仅补文档。与原单合并处理。
+
+- [步进按钮](https://github.com/oZlUche/packsoudc/blob/9c90c0fe8feb82eb635e57e574c2753a1aeb7d21/ui/game/ransom_screen.gd#L68)每次增减 10，设值与刷新只按余额截断。[场景用例](https://github.com/oZlUche/packsoudc/blob/9c90c0fe8feb82eb635e57e574c2753a1aeb7d21/tests/ui/test_p07_faithless_run_flow.gd#L210)直接设为应付，绕开了按钮。[成交](https://github.com/oZlUche/packsoudc/blob/9c90c0fe8feb82eb635e57e574c2753a1aeb7d21/core/run/node_events.gd)足额即按传入金币扣款。[上次大字图](https://github.com/oZlUche/packsoudc/blob/9c90c0fe8feb82eb635e57e574c2753a1aeb7d21/docs/reports/testing/evidence/2026-12-16-p07-l1-04/p07_faithless_zh_large_6_haggle_on.jpg)里原价 30、托盘 3、谈判多抵 1、讨价抵 12。应付从 26 变 14，余额充足时按键可能变成 30 与 20，实际只省 10。此处为开发报告与静态推演，未实点复现。
+- 请检验线用真实加减按钮复现，修复线程处理已确认偏差。两牌候选允许精确补到 26 和 14，保留平时每次 10 的便利，末步只补缺口。托盘、讨价改变后重算并同步金币、剩余缺口和确认显示。应付变少时不能默收多放的金币，变多时不得自动加钱。仍由玩家确认。实物超额仍不找零，报价和比例不变。普通天平原规则不在本次扩改范围。
+- 对照 0、1、9、10、11 金、余额不足、已放足再开讨价、取消、换件及旧确认。相同托盘两路比较最终钱包差和偷袭余次，真实省金为零不得扣次。保留原直设用例并补按钮路径。
+
+### [#1545](https://github.com/oZlUche/packsoudc/pull/1545) 回复与分工
+
+[修复线简报](https://github.com/oZlUche/packsoudc/blob/19234f4757db69dc004675d16b6437209c7fc236/docs/collaboration/推进/2026-12-16-claude-QA-Faithless-Run.md) 的 `2befeea21`、`817d79a7c` 已交待复测，保留原单。按[设计决定](../../推进/acceptance.md#sun-preview)定稿。旧档提示由修复线程在本单候选分支补，先核对是否有人在做。限试验开启、安德烈乌斯已能选择信仰、当前未奉神也未拜访且没有明确选择记录时，随出发页无信者选项轻提示。已选即消失，不弹窗、不自动立旗、不改旧档。旧确认、步进与退出日志沿用本单，检验线合并核对，不要求一线回头。

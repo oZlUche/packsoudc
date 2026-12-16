@@ -2,6 +2,20 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="sun-preview"></a>
+## 2026-12-16 · 日神借明首段与求饶交互裁定
+
+[定向报告](../../reports/testing/2026-12-16-sun-run-preview.md) · [一线 #1540](https://github.com/oZlUche/packsoudc/pull/1540) `080dbeb15` · [二线 #1538](https://github.com/oZlUche/packsoudc/pull/1538) `ee903d303`。
+
+- **日神**。首段的昼夜线索、普通选牌附试用、战前选件和只预览战记已核。候选内可继续实际兑现和失效两路。请用同一种子给出未选、指定件兑现、未兑现的战记，分别标明让出、到期、实收和结算后发现。额外标出测试控制与自然流程。[QA-Sun-Run](../qa/未解决区/QA-Sun-Run.md) 保留只读验证及退出诊断，不挡开发。演练用「本次演练满足发现条件」，不表示账号已解锁。二线交齐重放简报即接 L2-03。
+- **无信者**。[一线简报](https://github.com/oZlUche/packsoudc/blob/9c90c0fe8feb82eb635e57e574c2753a1aeb7d21/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-04-faithless-run.md)仍是上次已核版本。[修复线提问](https://github.com/oZlUche/packsoudc/pull/1545)按下表定稿。沿用「常驻 / 主动」和 Passive / Active。取消键用「取消讨价 / Cancel haggle」。牌面「专属 / Exclusive」。过期提示「天平有变，请重新确认。 / Offer changed. Confirm again.」旧档轻提示由修复线补，详见 [QA-Faithless-Choice](../qa/未解决区/QA-Faithless-Choice.md)。
+- **省金按实际付款算**。这两张牌的候选天平保留每步 10 金，最后一步只补缺口，金币不因步进多扣。换物或讨价后随应付下调已放金币，不自动增付。实物超额不找零，成交前显示最终扣款与余次。仅保留该交易路线待核，不改变原报价、普通天平或其他开发顺序。
+
+| 牌 | 中文详情 | 英文详情 |
+|---|---|---|
+| 谈判 | 向下取整。同价取先放的一件。实物不找零。 | Round down. First item wins ties. No change for items. |
+| 讨个价 | 向下取整。成交且省金才扣 1 次偷袭。实物不找零。 | Round down. Spend 1 Ambush only if the deal saves gold. No change for items. |
+
 <a id="sun-and-faithless"></a>
 ## 2026-12-16 · 无信者两张牌与日神借明
 
