@@ -241,10 +241,12 @@ func _do(step: String) -> void:
 			_w.take_key.pressed.emit()
 		"target":
 			_st["node"] = node_of(s.run, "marksman")
+			(_w.target_keys[_st["node"]] as Button).grab_focus()     # QA-Faithless-Scout: as by keyboard, the ring shows
 			(_w.target_keys[_st["node"]] as Button).pressed.emit()
 		"drop":
 			_w.drop_key.pressed.emit()
 		"peek":
+			(_w.target_keys[_st["node"]] as Button).grab_focus()
 			(_w.target_keys[_st["node"]] as Button).pressed.emit()
 			_w.scout_key.pressed.emit()
 		"fight", "fight_filled", "fight_viper":
@@ -304,6 +306,7 @@ func _check(step: String) -> void:
 			var q := s.scout_quote(int(_st["node"]))
 			_expect("choose the marksman: Peek's price before paying (countdown %d to %d)" % [int(q["left"]), int(q["left"]) - int(q["cost"])],
 				_w.target == int(_st["node"]) and int(q["cost"]) == 1 and not bool(q["ends"]) and _has("q_cost") and _w.scout_key != null
+				and (_w.target_keys[_st["node"]] as Control).has_focus()
 				and s.run.travel.clock.total == int(_st["clock"]))
 		"drop":
 			_expect("cancel: nothing spent, nothing tried", _w.target == -1 and s.run.travel.clock.total == int(_st["clock"]) and s.scouts.is_empty())
@@ -548,7 +551,7 @@ static func _scout_cases(src: RunState, lines: Array[String]) -> void:
 	back.close()
 	var long := S.trial(s.run, s.run.map.get_node(viper), 12.0)
 	var lr := S.scout_rows(long)
-	lines.append("| 未见与未知 | 4 秒：神射手首次缺耐 `%s`；对手有东西没摆上时，没见到的写 `%s`（构造） |" % [rows["short"]["state"], S.scout_rows({"left_out": 1})["loss"]["state"]])
+	lines.append("| 未见与未知 | 4 秒：神射手首次缺耐 `%s`；对手有东西没摆上时，三行都写 `%s`（构造） |" % [rows["short"]["state"], S.scout_rows({"left_out": 1})["short"]["state"]])
 	lines.append("| 毒蛇 12 秒（对照） | 首次掉血 %s 秒（%s），一方倒下 %s 秒 |" % [_secs(int(lr["loss"]["t"])), "持续伤害" if bool(lr["loss"]["dot"]) else "直接命中", _secs(int(long["ended"]))])
 	s.run.map.get_node(viper).state = MapNode.State.VISITED
 	lines.append("| 走过的点（构造） | `%s` |" % s.scout_why(viper))

@@ -18,11 +18,11 @@ static func _try(hits: Array, other: float = -1.0, left_out: int = 0, ended: flo
 	var base := {"uid": 0, "t": -1, "dot": false}
 	for h in hits:
 		if int((h as Dictionary)["hp"]) > 0:
-			base = {"uid": 0, "t": int(h["t"]), "dot": bool(h["dot"])}
+			base = {"uid": 0, "t": int(h["t"]), "dot": bool(h["dot"]), "seq": int(h.get("seq", -1))}
 			break
 	var o := {"uid": 0, "t": T._fx(other) if other >= 0.0 else -1}
 	if int(o["t"]) >= 0 and (int(base["t"]) < 0 or int(o["t"]) < int(base["t"])):
-		base = {"uid": 0, "t": int(o["t"]), "dot": false}
+		base = {"uid": 0, "t": int(o["t"]), "dot": false, "seq": -1}
 	return {"ok": true, "seconds": S.SCOUT_SEC, "me_first": {"uid": 0, "t": -1}, "foe_first": {"uid": 0, "t": -1}, "short": {"uid": 0, "t": -1},
 		"loss": base, "other_loss": o, "hits": hits, "ended": T._fx(ended) if ended >= 0.0 else -1, "rolls": 0, "left_out": left_out, "names": {}}
 
@@ -89,3 +89,68 @@ static func run_peek_sample(t: TestCase) -> void:
 	t.eq([filled.hide_why(), _loss(filled.scout(mark)["try"])], [S.HD_CROSS, [S.R_SEEN, T._fx(MARK_FIRST_HIT), false]], "新副本付款前填掉空位（只剩两包拼的）：1.0 秒")
 	filled.close()
 	src.dispose()
+
+
+## A row event [t seconds, event number] (null = not there)
+static func _ev(at, uid: int = 0) -> Dictionary:
+	if at == null:
+		return {"uid": 0, "t": -1}
+	return {"uid": uid, "t": T._fx(float(at[0])), "seq": int(at[1])}
+
+
+## A try with hand-written rows and the first pick at [param pick] [t seconds, event number] (null = none)
+static func _rows_try(me, foe, short, loss, pick, ended = null, left_out: int = 0) -> Dictionary:
+	var l := _ev(loss)
+	l["dot"] = false
+	var out := {"ok": true, "seconds": S.SCOUT_SEC, "me_first": _ev(me, 1), "foe_first": _ev(foe, 2), "short": _ev(short, 1), "loss": l,
+		"hits": [], "ended": T._fx(float(ended[0])) if ended != null else -1, "ended_seq": int(ended[1]) if ended != null else -1, "rolls": 0,
+		"pick": {"seq": int(pick[1]), "t": T._fx(float(pick[0]))} if pick != null else {"seq": -1, "t": -1}, "left_out": left_out, "names": {}}
+	if pick != null:
+		out["rolls"] = 1
+	return out
+
+
+static func _states(r: Dictionary) -> Array:
+	var f := r["first"] as Dictionary
+	return [f["who"], f["state"], (f["me"] as Dictionary)["state"], (f["foe"] as Dictionary)["state"], r["short"]["state"], r["loss"]["state"], r["ended"]["state"]]
+
+
+static func run_pick_cases(t: TestCase) -> void:
+	t.begin("QA-Faithless-Scout · 随机挑选（裁定 2026-12-16）：试演记下第一次随机挑选；之前定下的行照写，之后才出现或没出现的行写「未知」；缺对手配置三行都写「未知」；老快照不重算、按从头就挑过看")
+	var calm := S.Calm.new()
+	calm.event_seq = 5
+	calm.now = T._fx(0.7)
+	t.eq([calm.roll("crit", 1, 100, 30), calm.roll("one", 0, 0), calm.pick_seq, calm.pick_t], [100, 0, -1, -1], "几率判定、只有一个候选：都不算随机挑选")
+	t.eq([calm.roll("skill_zanshin", 0, 2), calm.pick_seq, calm.pick_t], [0, 5, T._fx(0.7)], "两个以上候选里挑：记下当时的事件号 5、0.7 秒")
+	calm.event_seq = 9
+	calm.now = T._fx(1.5)
+	calm.roll("skill_qigong", 0, 3)
+	t.eq([calm.pick_seq, calm.pick_t, calm.rolls], [5, T._fx(0.7), 4], "只记第一次")
+	var U := S.R_UNKNOWN
+	var V := S.R_SEEN
+	var N := S.R_UNSEEN
+	t.eq(_states(S.scout_rows(_rows_try([0.9, 3], [1.0, 5], null, [1.0, 6], null))), ["me", V, V, V, N, V, N], "没有随机挑选：照写，没出现的写「未见」")
+	t.eq(_states(S.scout_rows(_rows_try([0.9, 3], [1.0, 5], null, [1.0, 6], [0.5, 2]))), ["", U, U, U, U, U, U], "0.5 秒就挑过（事件 2 之前）：后面出现的、没出现的都写「未知」")
+	t.eq(_states(S.scout_rows(_rows_try([0.9, 3], [1.0, 5], null, [1.0, 6], [1.0, 7]))), ["me", V, V, V, U, V, U],
+		"1.0 秒那下掉血之后才挑（比如挨打后随机还手）：先出手、掉血照写；缺耐和倒下写「未知」")
+	var d := S.scout_rows(_rows_try([0.9, 3], [1.5, 8], null, [1.5, 9], [1.2, 6]))
+	t.eq([_states(d), int(d["first"]["t"])], [["me", V, V, U, U, U, U], T._fx(0.9)], "1.2 秒挑：你 0.9 秒先出手照写，对手那边与掉血写「未知」")
+	t.eq(_states(S.scout_rows(_rows_try([0.9, 3], null, null, null, [0.9, 4]))), ["", U, V, U, U, U, U], "和你出手同一刻挑：对手可能同一刻出手，先出手写「未知」")
+	t.eq(_states(S.scout_rows(_rows_try([0.9, 3], [0.9, 2], null, null, [0.9, 4]))), ["both", V, V, V, U, U, U], "同一刻双方都在挑之前：双方同时")
+	t.eq(_states(S.scout_rows(_rows_try(null, null, null, null, null, [2.0, 6]))), ["", N, N, N, N, N, V], "2.0 秒倒下、没有挑选：照写")
+	t.eq(_states(S.scout_rows(_rows_try([0.9, 3], [1.0, 5], [2.0, 7], [1.0, 6], null, null, 1))), ["", U, U, U, U, U, U],
+		"对手有东西没摆上：先出手、缺耐、掉血都写「未知」（它们可能打你、减速你、耗你的耐力）")
+	var hits := [T._hit(1.0, 8), T._hit(2.0, 8)]
+	(hits[0] as Dictionary)["seq"] = 4
+	(hits[1] as Dictionary)["seq"] = 9
+	var hid := _try(hits)
+	hid["pick"] = {"seq": 6, "t": T._fx(1.5)}
+	hid["rolls"] = 1
+	t.eq([_loss(S.with_hide(hid, true)), _loss(S.with_hide(hid, false))], [[U, T._fx(2.0), false], [V, T._fx(1.0), false]],
+		"藏身挡下 1.0 秒那下，下一下在 1.5 秒挑选之后：写「未知」；没藏身时 1.0 秒那下在挑之前，照写")
+	var old := _rows_try([0.9, 3], [1.0, 5], null, [1.0, 6], null)
+	old.erase("pick")
+	old["rolls"] = 3
+	t.eq(_states(S.scout_rows(old)), ["", U, U, U, U, U, U], "修复前付费的快照（没记挑选、掷过 3 次）：不重算，全写「未知」")
+	old["rolls"] = 0
+	t.eq(_states(S.scout_rows(old))[0], "me", "修复前的快照一次没掷：照写")

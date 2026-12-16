@@ -34,7 +34,7 @@ const STEXT := {
 	"k_fight": {"zh": "开战（演练）", "en": "Fight (practice)"},
 	"k_drop": {"zh": "取消", "en": "Cancel"},
 	# what Peek shows
-	"s_head": {"zh": "按当前摆法估算开场 %d 秒（不计随机效果）", "en": "Estimated from the bag as it is, the first %d s (no random effects)"},     # QA-Faithless-Scout：裁定原文（英文为草稿）
+	"s_head": {"zh": "按当前摆法估算开场 %d 秒（不计随机效果）", "en": "Opening %d seconds with this layout (random effects excluded)"},     # QA-Faithless-Scout：裁定原文
 	"s_same": {"zh": "本章探过：背包和当时一样", "en": "Peeked this chapter: the bag is as it was"},
 	"s_changed": {"zh": "本章探过：背包和当时不一样了，下面仍是当时的估算", "en": "Peeked this chapter: the bag has changed since; this is still the first estimate"},
 	"s_first_me": {"zh": "先出手：你，%s %s 秒（对手 %s）", "en": "First to strike: you, %s at %s s (the foe: %s)"},
@@ -44,11 +44,11 @@ const STEXT := {
 	"s_at": {"zh": "%s 秒", "en": "%s s"},
 	"s_short": {"zh": "你首次缺耐：%s %s 秒", "en": "Your first stamina miss: %s at %s s"},
 	"s_short_none": {"zh": "你首次缺耐：%s", "en": "Your first stamina miss: %s"},
-	"s_loss": {"zh": "预计首次掉血：%s 秒（%s）", "en": "Expected first Health lost: %s s (%s)"},     # QA-Faithless-Scout：藏身算进去之后的
-	"s_loss_none": {"zh": "预计首次掉血：%s", "en": "Expected first Health lost: %s"},
+	"s_loss": {"zh": "预计首次掉血：%s 秒（%s）", "en": "Estimated time to first Health loss: %s s (%s)"},     # QA-Faithless-Scout：藏身算进去之后的
+	"s_loss_none": {"zh": "预计首次掉血：%s", "en": "Estimated time to first Health loss: %s"},
 	"s_dot": {"zh": "持续伤害", "en": "damage over time"},
 	"s_unseen": {"zh": "前 %d 秒内未见", "en": "not seen in the first %d s"},
-	"s_unknown": {"zh": "未知（对手有东西没摆上，算不进来）", "en": "unknown (the foe carries things not set out, left out)"},
+	"s_unknown": {"zh": "未知", "en": "Unknown"},     # QA-Faithless-Scout：裁定原文
 	"s_ended": {"zh": "%s 秒就有一方倒下", "en": "a side falls at %s s"},
 	"s_still": {"zh": "这一战还在前面：探头不花偷袭、不加护盾", "en": "The fight is still ahead: Peek spends no ambush and gives no shield"},
 	# the practice fight start
@@ -128,6 +128,42 @@ func start() -> void:
 
 func sp() -> P07FaithlessScout:
 	return plan as P07FaithlessScout
+
+
+## QA-Faithless-Scout (ruling 2026-12-16): this window's chips only, not the stone theme. A chosen chip reads in light
+## ink on its dark stone; every chip here takes keyboard focus and shows a gold ring then, kept on the same chip when
+## the columns are built again
+func _refresh() -> void:
+	var held := ""
+	var keys := chips()
+	for k in keys:
+		if (keys[k] as Control).has_focus():
+			held = String(k)
+	super._refresh()
+	keys = chips()
+	for k in keys:
+		var b := keys[k] as StoneChip
+		b.set_state_ink("on", INK)
+		b.focus_ring(GOLD)
+	if held != "" and keys.has(held) and is_inside_tree():
+		(keys[held] as Control).grab_focus()
+
+
+## The chips the window shows now: "t<node>" fights next to you, "c<card>" cards, "g<n>" generic cards, "u<uid>" tray
+func chips() -> Dictionary:
+	var out := {}
+	for id in target_keys:
+		out["t%d" % int(id)] = target_keys[id]
+	for cid in card_keys:
+		out["c" + String(cid)] = card_keys[cid]
+	for i in generic_keys.size():
+		out["g%d" % i] = generic_keys[i]
+	for uid in tray_keys:
+		out["u%d" % int(uid)] = tray_keys[uid]
+	for k in out.keys():
+		if not is_instance_valid(out[k]) or not (out[k] is StoneChip):
+			out.erase(k)
+	return out
 
 
 #region actions
@@ -270,6 +306,11 @@ func _seen(state: String, seconds: int) -> String:
 	return stx("s_unknown") if state == P07FaithlessScout.R_UNKNOWN else stx("s_unseen") % seconds
 
 
+## A side's own first strike, next to the other side's: its time, or unseen / unknown
+func _side_at(row: Dictionary, seconds: int) -> String:
+	return stx("s_at") % secs(int(row["t"])) if String(row["state"]) == P07FaithlessScout.R_SEEN else _seen(String(row["state"]), seconds)
+
+
 ## Peek's lines for what is shown
 func peek_lines() -> Array[String]:
 	var lines: Array[String] = []
@@ -282,15 +323,13 @@ func peek_lines() -> Array[String]:
 	lines.append(stx("s_head") % n)
 	var rows := P07FaithlessScout.scout_rows(t)
 	var first: Dictionary = rows["first"]
-	var me: Dictionary = t["me_first"]
-	var foe: Dictionary = t["foe_first"]
-	var me_at := stx("s_at") % secs(int(me["t"])) if int(me["t"]) >= 0 else stx("s_unseen") % n
-	var foe_at := stx("s_at") % secs(int(foe["t"])) if int(foe["t"]) >= 0 else _seen(String(first["state"]) if int(me["t"]) < 0 else P07FaithlessScout.R_UNSEEN, n)
+	var me: Dictionary = first["me"]
+	var foe: Dictionary = first["foe"]
 	match String(first["who"]):
 		"me":
-			lines.append(stx("s_first_me") % [try_item(t, int(me["uid"])), secs(int(me["t"])), foe_at])
+			lines.append(stx("s_first_me") % [try_item(t, int(me["uid"])), secs(int(me["t"])), _side_at(foe, n)])
 		"foe":
-			lines.append(stx("s_first_foe") % [try_item(t, int(foe["uid"])), secs(int(foe["t"])), me_at])
+			lines.append(stx("s_first_foe") % [try_item(t, int(foe["uid"])), secs(int(foe["t"])), _side_at(me, n)])
 		"both":
 			lines.append(stx("s_first_both") % secs(int(first["t"])))
 		_:
@@ -305,7 +344,7 @@ func peek_lines() -> Array[String]:
 		lines.append(stx("s_loss") % [secs(int(loss["t"])), stx("s_dot") if bool(loss["dot"]) else try_item(t, int(loss["uid"]))])
 	else:
 		lines.append(stx("s_loss_none") % _seen(String(loss["state"]), n))
-	if int(t.get("ended", -1)) >= 0:
+	if String(rows["ended"]["state"]) == P07FaithlessScout.R_SEEN:
 		lines.append(stx("s_ended") % secs(int(t["ended"])))
 	lines.append(stx("s_still"))
 	return lines
