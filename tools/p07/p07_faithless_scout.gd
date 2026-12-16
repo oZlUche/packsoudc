@@ -241,10 +241,12 @@ func _do(step: String) -> void:
 			_w.take_key.pressed.emit()
 		"target":
 			_st["node"] = node_of(s.run, "marksman")
+			(_w.target_keys[_st["node"]] as Button).grab_focus()     # QA-Faithless-Scout: as by keyboard, the ring shows
 			(_w.target_keys[_st["node"]] as Button).pressed.emit()
 		"drop":
 			_w.drop_key.pressed.emit()
 		"peek":
+			(_w.target_keys[_st["node"]] as Button).grab_focus()
 			(_w.target_keys[_st["node"]] as Button).pressed.emit()
 			_w.scout_key.pressed.emit()
 		"fight", "fight_filled", "fight_viper":
@@ -304,16 +306,21 @@ func _check(step: String) -> void:
 			var q := s.scout_quote(int(_st["node"]))
 			_expect("choose the marksman: Peek's price before paying (countdown %d to %d)" % [int(q["left"]), int(q["left"]) - int(q["cost"])],
 				_w.target == int(_st["node"]) and int(q["cost"]) == 1 and not bool(q["ends"]) and _has("q_cost") and _w.scout_key != null
+				and (_w.target_keys[_st["node"]] as Control).has_focus()
 				and s.run.travel.clock.total == int(_st["clock"]))
 		"drop":
 			_expect("cancel: nothing spent, nothing tried", _w.target == -1 and s.run.travel.clock.total == int(_st["clock"]) and s.scouts.is_empty())
 		"peek":
 			var r := _try_rows()
 			var t: Dictionary = _w.shown.get("try", {})
-			_expect("Peek: 1 map time paid the real way (countdown %d to %d), the first 4 s: you strike first at %s s, first stamina miss not seen, first Health lost at %s s; no ambush, no item state touched" % [
-					int(_st["left"]), CountdownModule.of(s.run).left(), P07FaithlessScoutWindow.secs(int((t.get("me_first", {}) as Dictionary).get("t", -1))), P07FaithlessScoutWindow.secs(int((r.get("loss", {}) as Dictionary).get("t", -1)))],
+			# QA-Faithless-Scout: Hiding Place is held and the gap kept when paying, so the expected first Health lost is after it
+			# (his first hit of 8 all taken at 1.0 s: 2.0 s; 1.0 s without it)
+			_expect("Peek: 1 map time paid the real way (countdown %d to %d), the first 4 s: you strike first at %s s, first stamina miss not seen, expected first Health lost at %s s with Hiding Place (%s s without); no ambush, no item state touched" % [
+					int(_st["left"]), CountdownModule.of(s.run).left(), P07FaithlessScoutWindow.secs(int((t.get("me_first", {}) as Dictionary).get("t", -1))), P07FaithlessScoutWindow.secs(int((r.get("loss", {}) as Dictionary).get("t", -1))),
+					P07FaithlessScoutWindow.secs(int((t.get("loss_base", {}) as Dictionary).get("t", -1)))],
 				s.run.travel.clock.total == int(_st["clock"]) + 1 and CountdownModule.of(s.run).left() == int(_st["left"]) - 1 and not r.is_empty()
 				and String(r["first"]["who"]) == "me" and String(r["short"]["state"]) == S.R_UNSEEN and String(r["loss"]["state"]) == S.R_SEEN
+				and int(r["loss"]["t"]) == StatMath.from_float(2.0) and int((t.get("loss_base", {}) as Dictionary).get("t", -1)) == StatMath.from_float(1.0)
 				and s.untouched_sig() == String(_st["untouched"]) and _has("s_head") and _has("s_first_me") and _has("s_still") and _has("s_unseen"))
 		"fight":
 			var f := s.fight
@@ -520,8 +527,18 @@ static func _scout_cases(src: RunState, lines: Array[String]) -> void:
 	lines.append("| 精英（烈焰狼） | `%s` |" % s.scout_why(wolf))
 	var p1 := s.scout(mark)
 	var rows := S.scout_rows(p1["try"])
-	lines.append("| 探头神射手 | 地图时间 %d → %d；先出手 %s %s 秒，首次缺耐 %s，首次掉血 %s 秒；随机按不触发 %d 次；偷袭与物品状态不变 %s |" % [c0, s.run.travel.clock.total,
+	lines.append("| 探头神射手（只拿探头） | 地图时间 %d → %d；先出手 %s %s 秒，首次缺耐 %s，首次掉血 %s 秒；随机按不触发 %d 次；偷袭与物品状态不变 %s |" % [c0, s.run.travel.clock.total,
 		rows["first"]["who"], _secs(int(rows["first"]["t"])), rows["short"]["state"], _secs(int(rows["loss"]["t"])), int(p1["try"]["rolls"]), str(s.untouched_sig() == u0)])
+	var hs := S.new(src)     # QA-Faithless-Scout: Hiding Place and Peek both held, the gap kept when paying
+	hs.start()
+	hs.advance()
+	hs.take_card(S.HIDE)
+	hs.advance()
+	hs.take_card(S.SCOUT)
+	var ph: Dictionary = hs.scout(mark)["try"]
+	lines.append("| 藏身 + 探头（神射手） | 预计首次掉血 %s 秒（藏身全挡 %s 秒那一下）；不算藏身 %s 秒 |" % [_secs(int(S.scout_rows(ph)["loss"]["t"])), _secs(int(ph["hide"]["at"])),
+		_secs(int(ph["loss_base"]["t"]))])
+	hs.close()
 	var p2 := s.scout(mark)
 	lines.append("| 再看一眼（同章同点） | 免费（时间 %d）、当时的估算、背包变了：%s |" % [s.run.travel.clock.total, str(p2["changed"])])
 	s.toggle_fill(s.filler())
@@ -534,7 +551,7 @@ static func _scout_cases(src: RunState, lines: Array[String]) -> void:
 	back.close()
 	var long := S.trial(s.run, s.run.map.get_node(viper), 12.0)
 	var lr := S.scout_rows(long)
-	lines.append("| 未见与未知 | 4 秒：神射手首次缺耐 `%s`；对手有东西没摆上时，没见到的写 `%s`（构造） |" % [rows["short"]["state"], S.scout_rows({"left_out": 1})["loss"]["state"]])
+	lines.append("| 未见与未知 | 4 秒：神射手首次缺耐 `%s`；对手有东西没摆上时，三行都写 `%s`（构造） |" % [rows["short"]["state"], S.scout_rows({"left_out": 1})["short"]["state"]])
 	lines.append("| 毒蛇 12 秒（对照） | 首次掉血 %s 秒（%s），一方倒下 %s 秒 |" % [_secs(int(lr["loss"]["t"])), "持续伤害" if bool(lr["loss"]["dot"]) else "直接命中", _secs(int(long["ended"]))])
 	s.run.map.get_node(viper).state = MapNode.State.VISITED
 	lines.append("| 走过的点（构造） | `%s` |" % s.scout_why(viper))

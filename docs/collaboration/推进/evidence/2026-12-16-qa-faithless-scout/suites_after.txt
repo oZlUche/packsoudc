@@ -1,0 +1,4 @@
+修复后（81527ab1c）：
+test_qa_faithless_scout: 通过  18 项断言，1 个套件，耗时 2029 ms
+faithless（1T、1V 核心与界面、新测）: 通过  1003 项断言，5 个套件，耗时 28398 ms
+重放 --replay 中英：20 步 0 不符（replay_zh.txt、replay_en.txt）

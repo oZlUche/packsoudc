@@ -1215,3 +1215,8 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-0 大地免费试摆（claude-1）
 
 - 候选交出：`collab/p07-0-earth`，代码 `e60911562`（核心）+ `19b94710e`（界面）+ 字集修正，简报 [2026-12-15-claude-P07-0-earth.md](2026-12-15-claude-P07-0-earth.md)。
+
+## 2026-12-16 · QA-Faithless-Scout 探头计入藏身（修复线）
+
+- 修复交出：`fix/QA-Faithless-Scout` → `collab/p07-1v-faithless-scout-r1`（基线 `8aa83e474`），代码 `81527ab1c`，简报 [2026-12-16-claude-QA-Faithless-Scout.md](2026-12-16-claude-QA-Faithless-Scout.md)。英文标题与行名是草稿；随机挑目标是否整行标未知、选中战点深色文字请 Codex 定。
+- 第二轮（按 Codex 答复）：代码 `8b56a96f0`，随机挑选之后的行与缺配置写「未知」，英文定稿，演练窗的签选中浅字 + 键盘焦点框；见简报「第二轮」。
