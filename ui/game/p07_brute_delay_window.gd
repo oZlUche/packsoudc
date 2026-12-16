@@ -315,18 +315,18 @@ static func secs(fp: int) -> String:
 
 
 ## QA-Brute-Delay: what a hit line reckons the held stacks add (damage, else the armour bonus in percent)
-static func reckoned(row: Dictionary) -> String:
-	var d := int(row.get("delta", 0))
-	return num(d) if d > 0 or int(row.get("armor", 0)) <= 0 else tx("p_bonus") % int(row["armor"])
+static func reckoned(line: Dictionary) -> String:
+	var d := int(line.get("delta", 0))
+	return num(d) if d > 0 or int(line.get("armor", 0)) <= 0 else tx("p_bonus") % int(line["armor"])
 
 
 ## QA-Brute-Delay: what the target really lost more in a found hit: "Health x", "Armor y" or both
-static func really(row: Dictionary) -> String:
+static func really(line: Dictionary) -> String:
 	var parts: Array[String] = []
-	if int(row.get("lost", 0)) > 0:
-		parts.append(tx("p_hp") % num(int(row["lost"])))
-	if int(row.get("shield", 0)) > 0:
-		parts.append(tx("p_armor") % num(int(row["shield"])))
+	if int(line.get("lost", 0)) > 0:
+		parts.append(tx("p_hp") % num(int(line["lost"])))
+	if int(line.get("shield", 0)) > 0:
+		parts.append(tx("p_armor") % num(int(line["shield"])))
 	return tx("p_and").join(parts) if not parts.is_empty() else num(0)
 
 
