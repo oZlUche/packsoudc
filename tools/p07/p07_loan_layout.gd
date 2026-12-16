@@ -2,12 +2,24 @@
 ## is read or written):
 ##     godot --headless --path . --script res://tools/p07/p07_loan_layout.gd -- --table
 ##                                                             <- A1's tables for L1-19 (markdown) on stdout
+##     godot --headless --path . --script res://tools/p07/p07_loan_layout.gd -- --a2
+##                                                             <- A2's tables: five sample routes, each step, where
+##                                                                everything went and the differences
+##     godot --headless --path . --script res://tools/p07/p07_loan_layout.gd -- --replay [--lang=zh|en]
+##                                                             <- auto replay through the window, one line per step
+##     xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_loan_layout.gd -- --replay --shot=<dir> [--lang=zh|en]
+##                                                             <- same replay, one screenshot per step
+##     godot --path . --script res://tools/p07/p07_loan_layout.gd  <- the practice window by hand
 ## Exit 0 = the tables were written, every planned layout passed the hand check and the real board, every sample
-## refusal gave its reason and left the copy as it was, and the item uid counter, the global random stream and every
-## file under user:// (logs and caches left out) are as before.
+## refusal gave its reason and left the copy as it was, every route step ended as expected with empty differences, and
+## the item uid counter, the global random stream and every file under user:// (logs and caches left out) are as
+## before.
 extends CliTool
 
 const L := preload("res://core/run/faith/p07_loan_layout.gd")
+const T := preload("res://core/run/faith/p07_loan_layout_trip.gd")
+const PR := preload("res://core/run/faith/p07_loan_layout_practice.gd")
+const W := preload("res://ui/game/p07_loan_layout_window.gd")
 
 const SEED := 20261218
 
@@ -30,9 +42,8 @@ static func user_files(dir := "user://") -> Dictionary:
 
 func run() -> void:
 	var opts: Dictionary = split_args(OS.get_cmdline_user_args())["opts"]
-	if not opts.has("table"):
-		print("usage: -- --table")
-		finish(2)
+	if not opts.has("table") and not opts.has("a2"):
+		_window(opts)
 		return
 	var files := user_files()
 	var uid0 := ItemInstance._next_uid
@@ -41,7 +52,7 @@ func run() -> void:
 	seed(SEED)
 	var db := ItemDatabase.new()
 	db.load_dir()
-	print(table(db))
+	print(table(db) if opts.has("table") else table_a2(db))
 	var same_rand := randi() == want
 	var same_uid := ItemInstance._next_uid == uid0
 	var same_files := user_files() == files
@@ -276,3 +287,265 @@ static func step_row(label: String, r: Dictionary, db: ItemDatabase) -> Array:
 		left.append(String(e["loan"]))
 	return [label, "可以" if r["ok"] else "不行：" + L.text(String(r["why"])), "%d / %d" % [rm["raw"], rm["free"]],
 		" ".join(loans), " ".join(owns) if not owns.is_empty() else "—", " ".join(left) if not left.is_empty() else "—"]
+
+
+#region A2
+const ROUTE_NOTE := {
+	"marcus_new": "新存档首趟：开关准备页不借出；出发记一次；挪军功牌、路上拾物、跨图、存档读回都不增发；撤离先结算内容再收空借包；再结算与读回旧档被拒；下一趟重新借三只。",
+	"marcus_old": "老存档：包架上已有首赠皮革包。A 位换成它（同种包）；出发后 A 是自有包，按原规则可以出售（模拟），B 借包拒绝出售；撤离时首赠回包架，两只借包收回。",
+	"andreus_defeat": "老存档：带两件样例物品出发；借包拒绝出售、拆解、托付；托付一件物品送回；装着东西的 A 不能丢、空的 C 留在地图上；战败后物品遗失，借包照常收回，C 不补发。",
+	"brutus_prep": "准备页里卸 C 再放回、卸 B、恢复推荐、撤销、关闭放弃，再打开重新借；出发后撤离。",
+	"brutus_legacy": "接入前已在进行的旧远征：没有借包，首赠包照旧，撤离后回包架；之后的第一趟照常借三只。",
+}
+
+
+static func _route_steps(id: String, db: ItemDatabase) -> Array:
+	var p := PR.open(id, db)
+	var out: Array = []
+	var i := 0
+	while p.next_id() != "":
+		var act := p.next_id()
+		var label := p.label_of(act, "zh")
+		var label_en := p.label_of(act, "en")
+		var r := p.step_next()
+		var d := p.diff_now()
+		out.append({"i": i, "id": act, "label": label, "label_en": label_en, "ok": bool(r["ok"]), "why": String(r["why"]),
+			"issues": (p.acc["issues"] as Array).size(), "phase": T.phase(p.acc), "settle": p.settle_rows.duplicate(true),
+			"settled_now": (r["note"] as Dictionary).has("rows") and bool(r["ok"]), "diff": d, "practice": p,
+			"lines_en": p.lines("en")})
+		i += 1
+	return out
+
+
+func table_a2(db: ItemDatabase) -> String:
+	var out := PackedStringArray()
+	out.append("# P07-L2-18 每趟借包 · A2 表（五条样例路线）")
+	out.append("")
+	out.append("每条路线在一份独立的账号副本上走完（`P07LoanLayoutPractice` → `P07LoanLayoutTrip`）。仓库、包架、图鉴、托付与遗失包都是副本或模拟，标「模拟」；借包回收与留图不补发是本卡自己的规则。")
+	out.append("")
+	out.append("## 总览")
+	out.append("|路线|步数|按预期拒绝|借出记录（结束时）|结算次数|每次结算的去向差集|")
+	out.append("|---|---:|---|---:|---:|---|")
+	var all := {}
+	for id in PR.ROUTE_ORDER:
+		var steps := _route_steps(id, db)
+		all[id] = steps
+		var want: Dictionary = PR.REFUSE[id]
+		var refusals := PackedStringArray()
+		var settles := 0
+		var diffs := PackedStringArray()
+		for st in steps:
+			var wanted := String(want.get(int(st["i"]), ""))
+			var got := "" if bool(st["ok"]) else String(st["why"])
+			if wanted != got:
+				_bad += 1
+			if got != "":
+				refusals.append("%d %s" % [int(st["i"]) + 1, got])
+			if bool(st["settled_now"]):
+				settles += 1
+				var empty := T.diff_empty(st["diff"])
+				if not empty:
+					_bad += 1
+				diffs.append("全空" if empty else "有差：" + str(st["diff"]))
+		var p: P07LoanLayoutPractice = (steps.back() as Dictionary)["practice"]
+		out.append("|%s|%d|%s|%d|%d|%s|" % [PR.tx(id, "zh"), steps.size(), "、".join(refusals) if not refusals.is_empty() else "—",
+			(p.acc["issues"] as Array).size(), settles, "、".join(diffs) if not diffs.is_empty() else "—"])
+	for id in PR.ROUTE_ORDER:
+		var steps: Array = all[id]
+		out.append("")
+		out.append("## %s" % PR.tx(id, "zh"))
+		out.append(String(ROUTE_NOTE[id]))
+		out.append("")
+		out.append("|#|步骤|英文|结果|阶段|借出记录|")
+		out.append("|---:|---|---|---|---|---:|")
+		for st in steps:
+			var res := "做到" if bool(st["ok"]) else "拒绝：" + PR.why_text(String(st["why"]), "zh")
+			out.append("|%d|%s|%s|%s|%s|%d|" % [int(st["i"]) + 1, st["label"], st["label_en"], res,
+				String(st["phase"]) if String(st["phase"]) != "" else "—", int(st["issues"])])
+			if String(st["label_en"]).contains("%") or String(st["label_en"]) == String(st["id"]):
+				_bad += 1
+			for line in st["lines_en"]:
+				if String(line).contains("%s") or String(line).contains("%d"):
+					_bad += 1
+		for st in steps:
+			if not bool(st["settled_now"]):
+				continue
+			out.append("")
+			out.append("第 %d 步结算（%s）：" % [int(st["i"]) + 1, st["label"]])
+			out.append("")
+			out.append("|编号|物品|类别|来源|结算前位置|去向|模拟|")
+			out.append("|---:|---|---|---|---|---|---|")
+			for r in st["settle"]:
+				var was := String(r["was"])
+				out.append("|%d|%s|%s|%s|%s|%s|%s|" % [int(r["uid"]), name_of(db, StringName(r["id"]), "zh"),
+					T.text("loan_k" if String(r["kind"]) == T.K_LOAN else String(r["kind"])), T.text(String(r["src"])) if not String(r["src"]).contains(":") else String(r["src"]),
+					"自带底板" if was == "" else ("地图上" if was == "map" else ("出发时卸下" if was == "off" else was)),
+					T.text(String(r["to"])), "是" if bool(r["sim"]) else "—"])
+			var d: Dictionary = st["diff"]
+			var keys := PackedStringArray()
+			for k in d:
+				keys.append("%s %d" % [k, (d[k] as Array).size()])
+			out.append("")
+			out.append("去向差集（每类件数）：" + " · ".join(keys))
+	out.append("")
+	out.append("差集各类：lent_not_back 借出未回、back_not_lent 回收未借、loan_kept 借包进了仓库 / 包架 / 图鉴 / 托付 / 遗失包、own_taken 自有包或物品被当借包收走、issued_twice 同趟借出两次、back_twice 同一借包回收两次、rows_off 结算去向与规则推算不符。")
+	return "\n".join(out)
+#endregion
+
+
+#region window and replay
+var _shot := ""
+var _lang := "zh"
+var _tier := "medium"
+var _replay := false
+var _w: P07LoanLayoutWindow = null
+var _opened := false
+var _host: Control = null
+var _uid0 := 0
+var _frames := 0
+var _i := 0
+var _rand0 := 0
+var _files0 := {}
+## [label, what]: route:<id> / step / restart / close_window
+var _plan: Array = []
+
+
+func _window(opts: Dictionary) -> void:
+	_shot = String(opts.get("shot", ""))
+	_replay = opts.has("replay") or _shot != ""
+	_lang = String(opts.get("lang", "zh"))
+	UiText.lang = _lang
+	var tier := OS.get_environment("PACKSDC_TEXT_SIZE")
+	if tier != "":
+		_tier = tier
+		UiTheme.pinned_text_size = StringName(tier)
+		UiTheme.set_text_size(StringName(tier))
+	UiTheme.install()
+	root.size = Vector2i(1600, 900)
+	_host = Control.new()
+	_host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(_host)
+	if _shot != "":
+		DirAccess.make_dir_recursive_absolute(_shot)
+	for id in PR.ROUTE_ORDER:
+		_plan.append(["%s_route" % id, "route:" + id])
+		var acts: Array = PR.ROUTES[id]["acts"]
+		for k in acts.size():
+			_plan.append(["%s_%02d_%s" % [id, k + 1, String(acts[k]).replace(":", "_")], "step"])
+	_plan.append(["restart", "restart"])
+	_plan.append(["close_window", "close_window"])
+
+
+func _open() -> void:
+	_uid0 = ItemInstance._next_uid
+	_files0 = user_files()
+	if _replay:
+		_mute(true)
+	seed(SEED)
+	_rand0 = randi()
+	seed(SEED)
+	_w = P07LoanLayoutWindow.open(_host)
+	if not _replay:
+		_w.tree_exited.connect(func(): finish(0))
+
+
+## Click sounds off / back on (they draw from the global random stream)
+func _mute(quiet: bool) -> void:
+	var audio := root.get_node_or_null("Audio")
+	if audio != null and "enabled" in audio:
+		audio.set("enabled", not quiet)
+
+
+func tick(_delta: float) -> bool:
+	if _host == null:
+		return false
+	if not _opened:
+		_opened = true
+		_open()
+		return false
+	if not _replay:
+		return false
+	_frames += 1
+	var gap := 10 if _shot != "" else 2
+	if _frames % gap == 1:
+		if _i >= _plan.size():
+			_end()
+			return true
+		_do(_i)
+		if _shot == "" or String(_plan[_i][1]) == "close_window":
+			_i += 1
+	elif _shot != "" and _frames % gap == 8 and _i < _plan.size():
+		var path := "%s/p07_l218_%s_%s_%02d_%s.png" % [_shot, _lang, _tier, _i + 1, String(_plan[_i][0])]
+		root.get_texture().get_image().save_png(path)
+		print("SHOT ", path)
+		_i += 1
+	return false
+
+
+func _end() -> void:
+	_expect("item uid counter untouched", ItemInstance._next_uid == _uid0)
+	_expect("global random stream untouched", randi() == _rand0)
+	_expect("files under user:// untouched (%d before, nothing written or added)" % _files0.size(), user_files() == _files0)
+	_mute(false)
+	print("REPLAY %s · %d steps · %d mismatches" % ["OK" if _bad == 0 else "FAIL", _plan.size(), _bad])
+	finish(0 if _bad == 0 else 1)
+
+
+func _expect(what: String, ok: bool) -> void:
+	if not ok:
+		_bad += 1
+	print("   %s %s" % ["ok " if ok else "BAD", what])
+
+
+func _do(i: int) -> void:
+	var w := _w
+	var step := String(_plan[i][0])
+	var what := String(_plan[i][1])
+	print("%02d %s" % [i + 1, step])
+	if what == "close_window":
+		w.close_window()
+		_expect("closed", w.is_closed())
+		return
+	var lg := W.lang()
+	var p := w.practice
+	var at := p.at
+	var nid := p.next_id()
+	var issues0 := (p.acc["issues"] as Array).size()
+	var acc0: Dictionary = p.acc.duplicate(true)
+	if what.begins_with("route:"):
+		(w.route_keys[what.trim_prefix("route:")] as Button).pressed.emit()
+		_expect("the route is chosen and starts at its first step", w.practice.route == what.trim_prefix("route:") and w.practice.at == 0)
+	elif what == "restart":
+		w.restart_key.pressed.emit()
+		_expect("start over: first step, no trip", w.practice.at == 0 and T.phase(w.practice.acc) == "")
+	else:
+		var b: Variant = w.act_keys.get(nid, null)
+		_expect("the next step's key is shown and pressable", b != null and is_instance_valid(b) and not (b as Button).disabled)
+		if b != null and is_instance_valid(b):
+			(b as Button).pressed.emit()
+		p = w.practice
+		var want := String((PR.REFUSE[p.route] as Dictionary).get(at, ""))
+		var got := "" if bool(p.last["ok"]) else String(p.last["why"])
+		_expect("step %d %s: %s" % [at + 1, nid, "done" if want == "" else "refused " + want], got == want and p.at == at + 1)
+		if want != "":
+			_expect("a refusal changes nothing", p.acc == acc0)
+			var hl := w.hist_lines()
+			_expect("the history gives the reason", not hl.is_empty() and String(hl.back()).contains(PR.why_text(want, lg)))
+		var issues := (p.acc["issues"] as Array).size()
+		if nid == "depart":
+			_expect("setting out writes one lending record", issues == issues0 + 1)
+		else:
+			_expect("no lending record besides setting out (%d)" % issues, issues == issues0)
+		if nid in ["extract", "defeat"]:
+			_expect("settled: differences empty", W.lang() != "" and w.report_text().contains(PR.tx("diff_ok", lg)))
+	p = w.practice
+	var rt := w.report_text()
+	var shown := true
+	for line in p.lines(lg):
+		shown = shown and rt.contains(String(line))
+	for line in p.settle_lines(lg):
+		shown = shown and rt.contains(String(line))
+	_expect("the report shows the trip's lines", shown)
+	_expect("the board copy is drawn while preparing or under way", (w.grid != null) == (T.phase(p.acc) in [T.PREP, T.RUN]))
+	_expect("keys: %d" % w.keys().size(), not w.list_text().is_empty())
+#endregion

@@ -26,11 +26,17 @@ const BOARD_ID := 7180
 ## Loan bags and sample items are numbered from here (the real run and meta counters never reach it; room_for uses 1 << 30)
 const LOAN_UID := 1 << 29
 const HIST_MAX := 30
+## Each trip numbers its loan bags from its own block, so the same trip always gets the same uids (reopening the
+## preparation page adds nothing) and two trips never share one
+const TRIP_SPAN := 1000
 
 const LOAN := "loan"
 const OWN := "own"
 const PIN := "pin"
 const KIT := "kit"
+## Item sources kept through the trip (A2): carried in from the warehouse, found on the way
+const SRC_OWN := "own"
+const SRC_FIELD := "field"
 const PREP := "prep"
 const RUN := "run"
 
@@ -73,10 +79,12 @@ const WHY_NOT_PREP := "not_prep"
 const WHY_NO_ITEM := "no_item"
 const WHY_CANT := "cant_place"
 const WHY_NOTHING := "nothing"
+const WHY_NOT_RUN := "not_run"
+const WHY_NOT_EMPTY := "not_empty"
 const LAYOUT_WHYS := [WHY_OUT, WHY_BLOCKED, WHY_OVERLAP, WHY_PINNED, WHY_NO_DEF, WHY_NOT_BAG, WHY_SHAPE, WHY_DUP,
 	WHY_IDENTITY]
 const STEP_WHYS := [WHY_NO_ROOM, WHY_NO_SLOT, WHY_NOT_OFF, WHY_NO_OWN, WHY_OTHER_DEF, WHY_NOT_LOAN, WHY_FIXED,
-	WHY_NOT_PREP, WHY_NO_ITEM, WHY_CANT, WHY_NOTHING]
+	WHY_NOT_PREP, WHY_NO_ITEM, WHY_CANT, WHY_NOTHING, WHY_NOT_RUN, WHY_NOT_EMPTY]
 
 const TEXT := {
 	"zh": {
@@ -85,7 +93,8 @@ const TEXT := {
 		"identity": "借用标记不符", "no_room": "包里的东西没处放", "no_slot": "没有这只包", "not_off": "这只包没有卸下",
 		"no_own": "包架上没有这只", "other_def": "只能换同款的包", "not_loan": "这里已经是自己的包",
 		"fixed_now": "出发前不能挪", "not_prep": "只能在出发前改", "no_item": "没有这件",
-		"cant_place": "这里放不下", "nothing": "没有可撤销的",
+		"cant_place": "这里放不下", "nothing": "没有可撤销的", "not_run": "出发后才能这样做",
+		"not_empty": "包里还有东西",
 		"andreus": "安德烈乌斯", "marcus": "马库斯", "brutus": "布鲁图斯",
 		"loan": "借", "own": "自有", "kit": "样例", "pin": "随身",
 	},
@@ -97,7 +106,7 @@ const TEXT := {
 		"no_own": "Not on your bag rack", "other_def": "Only the same kind of bag",
 		"not_loan": "That spot already holds your own bag", "fixed_now": "Can't move before setting out",
 		"not_prep": "Only before setting out", "no_item": "No such item", "cant_place": "Doesn't fit here",
-		"nothing": "Nothing to undo",
+		"nothing": "Nothing to undo", "not_run": "Only after setting out", "not_empty": "The bag isn't empty",
 		"andreus": "Andreus", "marcus": "Marcus", "brutus": "Brutus",
 		"loan": "loan", "own": "own", "kit": "sample", "pin": "fixed",
 	},
@@ -126,7 +135,7 @@ static func fresh(ch: CharacterDef, trip: int = 1, owned: Array = []) -> Diction
 		return {}
 	var s := {"v": 1, "ch": String(ch.id), "trip": trip, "phase": PREP, "size": ch.board_size,
 		"mask": ch.board_mask.duplicate(), "bags": [], "off": [], "own": [], "items": [], "hist": [],
-		"next": LOAN_UID + 1}
+		"next": LOAN_UID + 1 + maxi(0, trip - 1) * TRIP_SPAN}
 	for row in PLANS[String(ch.id)]["bags"]:
 		(s["bags"] as Array).append({"uid": _take_uid(s), "id": row[1], "at": row[2], "rot": 0, "slot": row[0],
 			"kind": LOAN, "loan": loan_tag(trip, row[0])})
@@ -596,13 +605,16 @@ static func move_item(s: Dictionary, db: ItemDatabase, uid: int, at: Vector2i, r
 	return _done(s, _read_back(s, real), {"uid": uid, "from": e["at"], "to": at})
 
 
-## Add a sample start item (practice only: a stand-in for supplies or a preset, never read from either).
-static func add_kit(s: Dictionary, db: ItemDatabase, id: StringName, at: Vector2i, rot: int = 0) -> Dictionary:
+## Add a sample start item (practice only: a stand-in for supplies or a preset, never read from either). [param src]
+## is kept on the item (kit, own = carried in, field = found on the way); [param uid] > 0 keeps a given uid.
+static func add_kit(s: Dictionary, db: ItemDatabase, id: StringName, at: Vector2i, rot: int = 0, src: String = KIT,
+		uid: int = 0) -> Dictionary:
 	if db == null or db.get_def(id) == null:
 		return _refuse(s, WHY_NO_DEF)
 	var after := core_of(s)
-	var uid := _take_uid(after)
-	(after["items"] as Array).append({"uid": uid, "id": id, "at": at, "rot": rot, "src": KIT, "movable": true})
+	if uid <= 0:
+		uid = _take_uid(after)
+	(after["items"] as Array).append({"uid": uid, "id": id, "at": at, "rot": rot, "src": src, "movable": true})
 	var real := board_of(after, db)
 	if not (real["bad"] as Array).is_empty():
 		return _refuse(s, WHY_CANT, {"id": id, "at": at})
@@ -672,6 +684,50 @@ static func restore(s: Dictionary, db: ItemDatabase) -> Dictionary:
 		return _refuse(s, WHY_NO_ROOM, r)
 	var done := _read_back(after, real)
 	return _check_step(s, done, db, r)
+
+
+## Put [param id] at the first spot the board takes (rows first, own turn first), keeping [param src].
+static func add_fit(s: Dictionary, db: ItemDatabase, id: StringName, src: String, uid: int = 0) -> Dictionary:
+	var d := db.get_def(id) if db != null else null
+	if d == null:
+		return _refuse(s, WHY_NO_DEF)
+	var real := board_of(s, db)
+	var fit := (real["board"] as GridInventory).find_first_fit(d, true)
+	if not fit["found"]:
+		return _refuse(s, WHY_CANT, {"id": id})
+	return add_kit(s, db, id, fit["origin"], int(fit["rotation"]), src, uid)
+
+
+## Take an item off the copy (sent home, used up): {"ok", "state", "note": {"item": the entry}}. Fixed items stay.
+static func take_item(s: Dictionary, uid: int) -> Dictionary:
+	var i := _item_at(s, uid)
+	if i < 0:
+		return _refuse(s, WHY_NO_ITEM)
+	if String((s["items"][i] as Dictionary)["src"]) == PIN:
+		return _refuse(s, WHY_FIXED)
+	var after := core_of(s)
+	var e: Dictionary = (after["items"] as Array).pop_at(i)
+	return _done(s, after, {"item": e})
+
+
+## On the way: leave an empty bag on the map. It is gone for this trip ("ground"); a bag with anything in it or across
+## it stays on.
+static func drop_bag(s: Dictionary, db: ItemDatabase, slot: String) -> Dictionary:
+	if String(s["phase"]) != RUN:
+		return _refuse(s, WHY_NOT_RUN)
+	var i := _slot_at(s, "bags", slot)
+	if i < 0:
+		return _refuse(s, WHY_NO_SLOT)
+	var real := board_of(s, db)
+	var b: GridInventory = real["board"]
+	if b.is_bag_with_contents(int((s["bags"][i] as Dictionary)["uid"])):
+		return _refuse(s, WHY_NOT_EMPTY)
+	var after := core_of(s)
+	var e: Dictionary = (after["bags"] as Array).pop_at(i)
+	var ground: Array = after.get("ground", [])
+	ground.append(e)
+	after["ground"] = ground
+	return _done(s, after, {"bag": e})
 
 
 ## The run starts on this copy: fixed items that may move can now move (Marcus' phalera onto a bag). Bag steps close.
@@ -745,5 +801,8 @@ static func carried(s: Dictionary) -> Dictionary:
 			owns.append({"uid": e["uid"], "id": e["id"]})
 	for e in s["off"]:
 		left.append({"uid": e["uid"], "loan": e["loan"], "slot": e["slot"]})
-	return {"loans": loans, "owns": owns, "left": left}
+	var ground: Array = []
+	for e in s.get("ground", []):
+		ground.append({"uid": e["uid"], "loan": e.get("loan", ""), "slot": e["slot"], "kind": e["kind"]})
+	return {"loans": loans, "owns": owns, "left": left, "ground": ground}
 #endregion
