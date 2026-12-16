@@ -1227,3 +1227,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-1F 战败后仍记得发现，由玩家选择下次是否加入（claude-1）
 
 - 候选交出：`collab/p07-1f-earth-memory-r1`（父版 1E `77cf03179`），认领 `7ff4084da`，代码 `510ef4f48`，PR [#1502](https://github.com/oZlUche/packsoudc/pull/1502) → `collab/p07-1e-earth-trial-r1`，简报 [2026-12-15-claude-1-P07-1F-earth-memory.md](2026-12-15-claude-1-P07-1F-earth-memory.md)，v11.95。请 Codex 定 3 点（文案、选用是否开局直接加入、开关位置）。下一单 1N。
+
+## 2026-12-16 · P07-L1-07 A1 安德烈乌斯【藏身】：留空值不值（claude-1）
+
+- 候选交出：`collab/p07-l1-07-andreus-scout-run-r1`（基线 `3c2bc9731`），认领 `0cfe4f0ba`，可测 `cc9a8c266`（核心 `2b54fb293`），PR [#1566](https://github.com/oZlUche/packsoudc/pull/1566) → `collab/p07-l1-06-pantheon-play-r1`，简报 [2026-12-16-claude-1-P07-L1-07-andreus-hide.md](2026-12-16-claude-1-P07-L1-07-andreus-hide.md)。A2 探头等 QA-Faithless-Scout 已核 SHA。
