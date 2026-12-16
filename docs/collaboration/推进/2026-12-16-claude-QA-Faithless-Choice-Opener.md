@@ -1,0 +1,62 @@
+# QA-Faithless-Choice · L2-03 伤害覆盖补充（修复线）
+
+- 来源：[QA-Faithless-Choice](https://github.com/oZlUche/packsoudc/blob/main/docs/collaboration/qa/未解决区/QA-Faithless-Choice.md)「2026-12-16 · P07-L2-03 伤害覆盖补充」：「检验线查现有样本，缺项由修复线补」。裁定 [acceptance#opener-rules](https://github.com/oZlUche/packsoudc/blob/main/docs/collaboration/推进/acceptance.md#opener-rules) 第 3～6 条（main `d9a7c0ab2`）。
+- 分支：`fix/QA-Faithless-Choice-Opener`，从二线 `collab/p07-l2-03-andreus-opener-r1` 当前头 `8bdae2ce9` 切出，PR 回该分支。不改二线开发分支。
+- 代码 + 测试：`9e3f33038`。
+- 证据：[evidence/2026-12-16-qa-faithless-choice-opener/](evidence/2026-12-16-qa-faithless-choice-opener/)。
+
+## 缺项
+
+二线交件写明演练只有物理武器，没有单列敌方反击与反伤。按记录补了这几项：非物理且带倍率与防御的首击、攻击途径的反击、反伤、付生命、全挡、护甲吸尽，以及假退与先手是否各判各的。3 秒同刻超时的负例也保留。
+
+## 查出的问题（已改）
+
+**假退恰好 3 秒时被反击放手。** 裁定第 5 条与 andreus-opener 条都写了：等待区间不含 3.0 秒，到点先按超时发动，+12，不二次触发。
+
+- 复现：假退那件 a，另一件 b 也在 3.0 秒出手，且同刻排在 a 之前（棋盘上先放 b）。b 打中后，对方反击。
+- 反击被护甲吸尽时，假退按「等到了、没掉血」放手，加了 20。反击见血时加的是 12，但记成「等到了」，不是超时。见 [before_fix_3s.txt](evidence/2026-12-16-qa-faithless-choice-opener/before_fix_3s.txt)。
+- 二线原样例 `a2_edge_30` 是对方自己的武器在 3 秒出手。那时 a 先到点，所以没暴露。
+- 原因：`P07AndreusOpenerEffect._damage` 只看对方攻击途径，没看时间是否已到 `until`（开战 + 3 秒）。
+- 改动（`core/run/faith/p07_andreus_opener_effect.gd`）：`now >= until` 时不再由挨打放手，交给 a 在 3 秒的那次超时出手。其余不动。
+
+## 新测试 `tests/run/test_qa_opener_damage.gd`（43 项）
+
+全部用真实 `BattleSim`。我方是安德烈乌斯本人的数，武器、对方反击件和反伤件都是短剑的借数副本，改了类型、代价或扳机。
+
+- `run_bonus_raw`（第 3 条）：
+  - 火焰短剑原伤 10，对方易伤 +10%、护甲 4。先手 +3 那一下和原伤 13 的那一下逐项相同：类型火焰，原始 13，护甲吃 4，掉 10.3。同一刻只有一包伤害。
+  - 火焰假退 3 秒超时：10 + 12 + 3 = 25，和原伤 25 的那一下一样。
+  - 物理先手对格挡 5：和原伤 13 一样挡 5、掉 8，没有绕过格挡。
+  - 现状一项（待 Codex 定，见下）：有【炽烈】时加值不放大。
+- `run_counter`（第 4、6 条）：b 0.5 秒打中招来反击 6。
+  - 反击见血：放手 +12，先手同刻中断（b 那一下用了 +3）。
+  - 护甲吸尽：放手 +20，先手不断（a 拿第二下 +6，共 36）。
+  - 格挡 8 全挡：+20，先手三次都用上。
+- `run_reflect_and_cost`（第 4、6 条）：
+  - 反伤 5：先手中断（原因「别的伤害」，途径不是攻击），假退不放，等到 3 秒超时 +12。
+  - b 用 3 点生命付代价：先手 0.5 秒中断，付完之后那一下不加。假退不放，等到 1.2 秒敌方首击 +12。
+  - 只付耐力：先手照常 +3、+6，1.2 秒挨打才断。
+- `run_edge_3s`（第 5 条）：b 也在 3 秒出手并招来反击。b 排前排后、反击见血或被吸尽，四种都按超时 +12，没有放手，假退只加一次。
+
+变异：去掉这次加的 3 秒判断，43 项里 4 项失败，都是 b 排在前面的两种。见 [mutation_no_3s_guard.txt](evidence/2026-12-16-qa-faithless-choice-opener/mutation_no_3s_guard.txt)。
+
+相关套件见 [suites.txt](evidence/2026-12-16-qa-faithless-choice-opener/suites.txt)：
+
+- `andreus` 3 套 839 项、`faithless` 5 套 1028 项通过，二线原有的 `a2_edge_30`、取消退回、两段只加一次都在内。
+- `check_scripts` EXIT 0。
+- warnings 本次 0 条，另有 3 条是 bake.gd 旧有的（#1364）。
+
+没有界面改动，没有截图。
+
+## 请 Codex 定
+
+1. **攻方增伤要不要放大加值。** 裁定写「沿用原类型、倍率与防御」。现在加值在受伤前才加进原始伤害，已经错过攻方的类型增伤（【炽烈】【锋锐】等，伤害管线第 1b 步）。【强攻】在武器属性上，同样不放大加值。守方的易伤、格挡 / 庇护、护甲都照常作用在加值上。
+   - 例：火焰 10 + 先手 3，有【炽烈】×5（+15%）时原始 14.5；直接打 13 是 14.95。数值见 [attacker_multiplier.txt](evidence/2026-12-16-qa-faithless-choice-opener/attacker_multiplier.txt)。
+   - A：维持现状，加值只吃守方倍率和防御。和日神借明在受伤前改原始伤害的做法一致。
+   - B：加值也吃攻方类型增伤。可以在受伤前按攻方类型轴折算加值，或改在出手时并进原伤，后者和「下一下 +N」（PrimeNextHit）的位置相同。
+   - 测试里这一项按现状写，标了「待 Codex 定」。
+2. **武器本身付生命时的中断原因。** 结果正确：先手中断，付完之后那一下不加。但记录写的是「生命比先前少了」（`hp_lower`），不是「付了生命代价」（`cost`）。付生命的资源事件要等到这一下受伤前之后才到，先手在受伤前就按「比先前少」断了。是否要区分、演练里怎么写，请定。
+
+## 留给检验线
+
+非物理带倍率与防御、反击、反伤、付生命、全挡、护甲吸尽，都只在这份借数小样本里实测过。二线正式演练场景、同趟路线和真实敌人没有复测。

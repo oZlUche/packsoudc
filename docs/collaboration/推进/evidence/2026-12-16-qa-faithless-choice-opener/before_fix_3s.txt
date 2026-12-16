@@ -1,0 +1,8 @@
+修复前实测（假退 = a，第二件 b 也在 3.0 秒出手、排在 a 之前；对方有一件挨打就反击 6 的件）
+b 先出手 → 反击 → 护甲 10 吸尽：
+  feint_go  by=hit  amount=0 safe=true absorbed=6  t=3.0
+  feint_hit by=hit  bonus=20  t=3.0      ← 应为 by=timeout bonus=12
+b 先出手 → 反击 → 见血 6：
+  feint_go  by=hit  amount=6 safe=false t=3.0
+  feint_hit by=hit  bonus=12  t=3.0      ← 加值碰巧同为 12，但记成「等到了」
+a 排在 b 之前（原样例 a2_edge_30 的顺序）：by=timeout bonus=12，没有 feint_go。

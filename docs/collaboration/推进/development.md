@@ -1215,3 +1215,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-0 大地免费试摆（claude-1）
 
 - 候选交出：`collab/p07-0-earth`，代码 `e60911562`（核心）+ `19b94710e`（界面）+ 字集修正，简报 [2026-12-15-claude-P07-0-earth.md](2026-12-15-claude-P07-0-earth.md)。
+
+## 2026-12-16 · QA-Faithless-Choice L2-03 伤害覆盖补充（修复线）
+
+- 修复交出：`fix/QA-Faithless-Choice-Opener` → `collab/p07-l2-03-andreus-opener-r1`（基线 `8bdae2ce9`），代码 `9e3f33038`，简报 [2026-12-16-claude-QA-Faithless-Choice-Opener.md](2026-12-16-claude-QA-Faithless-Choice-Opener.md)。假退恰好 3 秒先走超时（同刻排前的另一件招来反击不再放手）；补测非物理、反击、反伤、付生命、全挡、护甲吸尽 43 项。攻方增伤是否放大加值、付生命的中断原因请 Codex 定。

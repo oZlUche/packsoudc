@@ -1,0 +1,8 @@
+qa_opener_damage:
+通过  43 项断言，1 个套件，耗时 1086 ms
+andreus:
+通过  839 项断言，3 个套件，耗时 8902 ms
+faithless:
+通过  1028 项断言，5 个套件，耗时 25652 ms
+check_scripts EXIT 0
+warnings: 3 (bake.gd INTEGER_DIVISION, #1364)
