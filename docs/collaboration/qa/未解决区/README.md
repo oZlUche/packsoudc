@@ -2,12 +2,34 @@
 
 [协作约定与缺陷模板](../README.md) · [开发记录](../../推进/development.md) · [阶段验收](../../推进/acceptance.md)
 
-Claude 修复线程从上往下领取待修复、复测退回和待补验项。与排查 Codex 核对关联分支和在途 PR，跳过已认领或已交接待复测的工作。主开发线程按[任务页](../../推进/tasks.md)继续新机制，不在本页领单。
+<a id="repair-lanes"></a>
+## 12 月 16 日 · 三条修复线如何接单
+
+**第一优先是 [P05-7 最终整合](../../推进/P05-7.md)。** 下表是 r1 派单，认领状态看远端记录。原线程用 `fix-01`，新增两个会话由启动者分别指定 `fix-02`、`fix-03`。均为修复角色，不占用 `claude-1`、`claude-2` 的开发顺位。
+
+| 指定线程 | 先做什么 | 认领基线 → 唯一分支 → 草稿 PR 目标 |
+|---|---|---|
+| **fix-01 · 原修复线程** | [QA-Process-Coverage](QA-Process-Coverage.md) 的 P05-7 整合。先交可运行快照，再交唯一最终候选。只由本线程写候选和处理共享文件冲突 | [main `cb1154ebf`](https://github.com/oZlUche/packsoudc/commit/cb1154ebfd0b4b2fac76354724f18b9302672049) → `fix/p05-7-final-r1` → `main` |
+| **fix-02 · 新增一** | 同一原单的 P05 补测。先核 B8～B11 证据差集，优先补 B10 缺失实账。只交独立测试和证据，由 fix-01 取用 | [#1388 `4f5caab9f`](https://github.com/oZlUche/packsoudc/commit/4f5caab9f7ea39259e3b8e6792993a23636376f5) → `fix/QA-Process-Coverage-tests-r1` → `collab/p05-6-transfer` |
+| **fix-03 · 新增二** | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) 的 4B 部分取堆和实际取消对照。之后按下表接 P06、P07 可领取的返修，优先处理已退回项 | [#1503 `65d63a944`](https://github.com/oZlUche/packsoudc/commit/65d63a944e70e37cbd7569064b29dfd190f53cba) → `fix/QA-Entrust-Coverage-4b-r1` → `fix/QA-Parcel-Held-View` |
+
+### 工作边界和交接
+
+- **fix-01** 在本轮分支按[整合单](../../推进/P05-7.md)接入 #1388 已含的加工链。先核现有证据，不等新增线程到位。若 fix-02 尚未认领，先推进整合和已有用例，有必要接管缺口时先由检验 Codex 核实并更新分工，避免两份补丁。最终候选交出后优先处理检验退回的 P05 阻塞。
+- **fix-02** 对照[已有报告](QA-Process-Coverage.md)核对配对例外、写入中断、全局价差与消耗来源、补购及回收账、两条实战路线的用例。只新增 `tests/run/test_p05_7_*.gd`、`tests/ui/test_p05_7_*.gd` 和对应 UID、专属证据。缺口已覆盖就交对照表，不造重复用例。共享测试入口和业务问题交 fix-01。提交独立可取用的测试 SHA，明确覆盖和剩余缺口，不另出最终候选。
+- **fix-03** 首单只补 `tests/run/test_p06_parcel_join.gd` 与 `tests/ui/test_p06_parcel_trip_ui.gd` 的对应场景及专属证据。按原单核托付与未托付、存退再败、真实取消前后局内外不变。不要改 P05、重启暂缓的跨版专项或重做已归档的混堆。后续如 [#1588](https://github.com/oZlUche/packsoudc/pull/1588) 仍待修，先核[原单](QA-Star-Reroll.md)和原持有人交班，未移交不得改他人分支。
+- **检验 Codex** 负责调度、独立复测和归档。若 P05 出现可独立修复的阻塞，可在 fix-03 的交接点优先分派，先注明编号、基线、文件边界和唯一分支。不要打断主开发。严重问题照[原协作约定](../README.md)即时上报。
+
+按[多线程接单方案](../../推进/多线程接单方案.md)核对远端与在途 PR，每人独立工作目录、存档和输出，一次一单。首次提交只加 `docs/collaboration/qa/工作中/<线程号>/<任务号>-r1.md`，分别用 `P05-7`、`QA-Process-Coverage-tests`、`QA-Entrust-Coverage-4b`。记录会话标识、UTC、基线、范围和下一交接点，普通推送并回读确认后再动代码。fix-01 立即接续。fix-02、fix-03 各自在启动后认领，不代签、不强推。已有同范围认领或 PR 时先核对，不另开重复分支。
+
+在各自 PR 回填代码 SHA、自测结果、退出码、证据、剩余范围和接收人。原单和队列由检验 Codex 汇总。修复 PR 和候选 PR 均勿自行合并。已交待复测、已认领及暂缓项跳过，普通单在各自范围内按顺序领取。
+
+## 未解决队列
 
 | 顺序 | 编号 | 影响 | 状态 |
 |---|---|---|---|
-| 1 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 最终候选回归 | 待补验 |
-| 2 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | 跨章、4B 拆堆与取消对照、合流全量 | 待补验 |
+| 1 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 最终整合与候选回归 | 第一优先，fix-01 整合，fix-02 补测，检验线待最终 SHA |
+| 2 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | 跨章、4B 拆堆与取消对照、合流全量 | fix-03 先补 4B 用例，跨章与合流另核 |
 | 3 | [QA-Earth-Discovery](QA-Earth-Discovery.md) | 1B 失效战报与过期偏好、1D 跨场重投、1E 自然路线与未答确认、1F 跨档与偏好写入 | 待补验 |
 | 4 | [QA-Loss-Ledger](QA-Loss-Ledger.md) | 结算暂缓提示与合流后未取原件、仓架溢出和滚动交互 | #1454 补核写入失败后继续操作 |
 | 5 | [QA-Recovery-Hints](QA-Recovery-Hints.md) | 默认静默和协会线索边界 | #1466 补核取图时序与返图消标 |
