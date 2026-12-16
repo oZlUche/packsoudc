@@ -48,6 +48,8 @@ var _hunt_btn: Button = null     # P07-L1-03
 var _hunt_page: Control = null
 var _sun_btn: Button = null     # P07-L1-05
 var _sun_page: Control = null
+var _yield_btn: Button = null     # P07-L1-12
+var _yield_page: Control = null
 var _inv: Control
 ## 157：两边的名牌
 var _enemy_plate_node: Nameplate = null
@@ -152,6 +154,11 @@ func open(payload: Dictionary) -> void:
 		_sun_btn = _button(_sun_label(), func(): open_sun_pick(), 14)
 		_sun_btn.name = "SunRunKey"
 		buttons.add_child(_sun_btn)
+	# P07-L1-12：本趟接受了技巧「让手」—— 多一枚「让手」键，按下弹选择（选一件让出、一件接手）
+	if P07SkillYieldRun.pick_open(flow.run):
+		_yield_btn = _button(_yield_label(), func(): open_yield_pick(), 14)
+		_yield_btn.name = "YieldKey"
+		buttons.add_child(_yield_btn)
 	# 136：脱身（安德烈乌斯）：这一场不打。166 补充一：主动技能藏着时不建
 	var slip := flow.slip_skill()
 	if slip != null and not RunSkills.ACTIVE_HIDDEN:
@@ -452,6 +459,57 @@ func close_sun_pick() -> void:
 	if _sun_page != null:
 		_sun_page.queue_free()
 		_sun_page = null
+
+
+## P07-L1-12：弹「让手」（遮罩 + 石板）。返回那一块（没接受让手 = null）
+func open_yield_pick() -> P07SkillYieldRunPick:
+	if not P07SkillYieldRun.pick_open(flow.run):
+		return null
+	if _yield_page != null:
+		return yield_pick()
+	_yield_page = _shade(0.72, true)
+	_yield_page.name = "SkillYieldRunPage"
+	_yield_page.z_index = 10     # 遮罩建出来就已经加进本屏（[method _shade]）
+	var frame := _modal_panel(P07SkillYieldRun.tx("pick_title"), 28)
+	_yield_page.get_child(0).add_child(frame)
+	var run := flow.run
+	var judge := func(y: int, r: int) -> String:
+		var w := P07SkillYieldRun.pair_why(run, y, r)
+		return "" if w == "" else P07SkillYieldRun.why_text(w)
+	var pick := P07SkillYieldRunPick.new(P07SkillYieldRun.rows(run), judge, P07SkillYieldRun.plan_now(run), P07SkillYieldRun.plan_stale(run))
+	frame.content.add_child(pick)
+	pick.closed.connect(close_yield_pick)
+	pick.submitted.connect(func(y: int, r: int) -> void:
+		flow.skill_yield_set(y, r)
+		_yield_btn.text = _yield_label()
+		close_yield_pick())
+	pick.cancelled.connect(func() -> void:
+		flow.skill_yield_clear()
+		_yield_btn.text = _yield_label())
+	return pick
+
+
+## 「让手」键上的字：定了写「X 让给 Y」
+func _yield_label() -> String:
+	var p := P07SkillYieldRun.plan_now(flow.run)
+	if p.is_empty():
+		return P07SkillYieldRun.tx("key")
+	return P07SkillYieldRun.tx("key_set") % P07SkillYieldRun.pair_text(flow.run, int(p["yielder"]["uid"]), int(p["receiver"]["uid"]))
+
+
+func close_yield_pick() -> void:
+	if _yield_page != null:
+		_yield_page.queue_free()
+		_yield_page = null
+
+
+## 测试用：「让手」键 / 选择那一块
+func yield_button() -> Button:
+	return _yield_btn
+
+
+func yield_pick() -> P07SkillYieldRunPick:
+	return _yield_page.find_child("SkillYieldRunPick", true, false) as P07SkillYieldRunPick if _yield_page != null else null
 
 
 ## 测试用：「借明」键 / 选择那一块

@@ -164,6 +164,8 @@ var earth_avoid: Dictionary = {}
 var hunt_run: Dictionary = {}
 ## P07-L1-05：这一局日神「借明」的线索与试用（[P07SunRun]）。出发时候选开关开着才建；旧局没有 = 原路；没有不写键
 var sun_run: Dictionary = {}
+## P07-L1-12：这一局技巧「让手」的线索、试用与战前计划（[P07SkillYieldRun]）。出发时候选开关开着才建；旧局没有 = 原路；没有不写键
+var skill_yield_run: Dictionary = {}
 ## P04：这一局开局时章节开着构筑小样（[member ChapterDef.build_sample]）。读档按存档里的，不看现在的章节。没开不写键
 var build_sample: bool = false
 ## P04：开局写入的生成版本（[constant ItemAffixes.RULES_VERSION]）；0 = 旧局，存档缺键也是 0
@@ -1031,6 +1033,7 @@ func _check_faith_changed() -> void:
 		P07EarthTrial.on_faith(self)     # P07-1E：改信交 1B，旧确认失效
 		P07HuntRun.on_faith(self)     # P07-L1-03：离开狩猎 = 本趟分标试用停用
 		P07SunRun.on_faith(self)     # P07-L1-05：离开日神 = 本趟借明停用
+		P07SkillYieldRun.on_faith(self)     # P07-L1-12：离开技巧 = 本趟让手与计划停用
 		faith_changed.emit()
 
 
@@ -1820,6 +1823,8 @@ func to_dict() -> Dictionary:
 		out["hunt_run"] = hunt_run.duplicate(true)     # P07-L1-03
 	if not sun_run.is_empty():
 		out["sun_run"] = sun_run.duplicate(true)     # P07-L1-05
+	if not skill_yield_run.is_empty():
+		out["skill_yield_run"] = skill_yield_run.duplicate(true)     # P07-L1-12
 	if build_sample:
 		out["build_sample"] = build_sample_version
 	if loot_commits > 0:
@@ -2051,6 +2056,7 @@ static func from_dict(
 	s.earth_avoid = P07EarthAvoid.load_state(d.get("earth_avoid", {}), LevelModule.of(s).rules() if LevelModule.of(s) != null else LevelRules.load_rules())     # P07-L1-01
 	s.hunt_run = P07HuntRun.load_state(d.get("hunt_run", {}))     # P07-L1-03
 	s.sun_run = P07SunRun.load_state(d.get("sun_run", {}))     # P07-L1-05
+	s.skill_yield_run = P07SkillYieldRun.load_state(d.get("skill_yield_run", {}))     # P07-L1-12
 	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1
 	s.build_sample = s.build_sample_version > 0
 	s.events.resume_search_rng = s.build_sample
