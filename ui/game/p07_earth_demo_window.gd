@@ -547,6 +547,10 @@ func describe(target: GridInventory) -> String:
 		var orig := P07EarthDemo.blocks(target, a, false)
 		var tri := P07EarthDemo.blocks(target, a, true)
 		lines.append(tx("compare") % [_extras(orig, [a, tgt]), _extras(tri, [a, tgt])])
+		var eff := P07EarthBlock.for_board(target, a, false)     # P07-L1-02：同一份借用布局交战斗侧取最高层
+		if P07EarthBlock.ready(eff):
+			lines.append(P07EarthBlock.tx("line_demo") % [int(eff["now"]["top"]), int(eff["after"]["top"])])
+			lines.append(P07EarthBlock.tx("rule"))
 	else:
 		var why := "why_" + reason
 		lines.append((tx(why) % _name(a)) if TEXT.has(why) else tx("why_other"))

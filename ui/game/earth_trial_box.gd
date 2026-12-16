@@ -43,6 +43,7 @@ func _init(p_flow: GameFlow, p_window: String) -> void:
 		add_child(_line(UiText.t("share.none")))
 	for r in rows:
 		add_child(_line(line_of(r)))
+		_add_block(int(r.get("from", GridInventory.EMPTY_UID)))     # P07-L1-02（1F「选用」提议同一行比较与【为什么】）
 	add_child(_line(UiText.t("share.again_note" if again else "share.note"), UiTheme.INK_SOFT))
 	var keys := UiTheme.hbox(16)
 	keys.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -72,6 +73,36 @@ static func line_of(r: Dictionary) -> String:
 		a = UiText.t("fact.earth_at") % [a, int(ca[0]), int(ca[1])]
 		b = UiText.t("fact.earth_at") % [b, int(cb[0]), int(cb[1])]
 	return UiText.t("share.line") % [a, int(r.get("self_before", 0)), int(r.get("self_after", 0)), b, int(r.get("to_before", 0)), int(r.get("to_after", 0))]
+
+
+## P07-L1-02：这一来源下面一行「当前有效格挡 8 → 采用后 9」+【为什么】（展开最高那层是哪件、在哪、为什么只看它）。
+## 同一布局、同一组出战与休眠，只切换这一来源（[P07EarthBlock]）；没有可比的就不加
+func _add_block(source: int) -> void:
+	if flow == null or flow.run == null:
+		return
+	var res := P07EarthBlock.for_run(flow.run, source)
+	var text := P07EarthBlock.line(res)
+	if text == "":
+		return
+	var row := UiTheme.hbox(10)
+	row.name = "TrialBlock"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	add_child(row)
+	var l := UiTheme.make_label(text, 14, UiTheme.INK)
+	l.name = "TrialBlockLine"
+	row.add_child(l)
+	var why := UiTheme.vbox(2)
+	why.name = "TrialWhy"
+	why.visible = false
+	for s in P07EarthBlock.why_lines(res):
+		why.add_child(_line(s, UiTheme.INK_SOFT))
+	var key := UiTheme.flat_key(P07EarthBlock.tx("why"), UiTheme.PAPER, LevelPickPanel.KEY_LINE, LevelPickPanel.KEY_HOVER, UiTheme.INK_SOFT, Vector2(72, 26), 13)
+	key.name = "TrialWhyKey"
+	key.pressed.connect(func():
+		why.visible = not why.visible
+		key.text = P07EarthBlock.tx("why_hide" if why.visible else "why"))
+	row.add_child(key)
+	add_child(why)
 
 
 func _line(text: String, color: Color = Color.TRANSPARENT) -> Label:
