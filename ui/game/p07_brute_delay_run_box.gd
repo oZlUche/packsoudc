@@ -1,5 +1,5 @@
 ## P07-L1-10：普通选牌框下面附的一块「可以试用【压怒】」（[P07BruteDelayRun]）。复述上次见到的那笔怒气，说清压怒做什么、
-## 按那一笔立即少几层、何时回来，下面「试用」「跳过」。不占原来的三张牌、不多给一张；点哪个都收起这一块。
+## 按那一笔立即少几层、何时回来，下面「试用」「跳过」。账号发现过且开着偏好的一趟写「选用【压怒】」、键是「选用」。不占原来的三张牌、不多给一张；点哪个都收起这一块。
 ## 窗口键是附上这一刻的（[method GameFlow.brute_delay_run_offer]），点下去原样交回
 class_name P07BruteDelayRunBox
 extends VBoxContainer
@@ -18,7 +18,8 @@ func _init(p_flow: GameFlow, p_window: String) -> void:
 	window = p_window
 	name = "BruteDelayRun"
 	alignment = BoxContainer.ALIGNMENT_CENTER
-	var title := UiTheme.make_label(P07BruteDelayRun.tx("title"), 16, UiTheme.INK)
+	var again := flow != null and P07BruteDelayRun.preferred(flow.run)
+	var title := UiTheme.make_label(P07BruteDelayRun.tx("title_again" if again else "title"), 16, UiTheme.INK)
 	title.name = "BruteTitle"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(title)
@@ -33,7 +34,7 @@ func _init(p_flow: GameFlow, p_window: String) -> void:
 	var keys := UiTheme.hbox(16)
 	keys.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(keys)
-	var yes := UiTheme.flat_key(P07BruteDelayRun.tx("accept"), UiTheme.PAPER, LevelPickPanel.KEY_LINE, LevelPickPanel.KEY_HOVER, UiTheme.INK, KEY_SIZE, 15)
+	var yes := UiTheme.flat_key(P07BruteDelayRun.tx("use" if again else "accept"), UiTheme.PAPER, LevelPickPanel.KEY_LINE, LevelPickPanel.KEY_HOVER, UiTheme.INK, KEY_SIZE, 15)
 	yes.name = "BruteAccept"
 	yes.pressed.connect(answer.bind(true))
 	keys.add_child(yes)

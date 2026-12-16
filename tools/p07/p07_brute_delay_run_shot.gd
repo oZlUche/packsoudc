@@ -1,7 +1,8 @@
 extends SceneTree
 ## P07-L1-10 截图（隔离存档 `user://test_p07_brute_delay_run_shot_*`，候选开关在本工具里打开，不改设置文件）：安德烈乌斯种子 38，出发页奉蛮神，
 ## 出生点 7 → 依次打战斗点（生命上限调到 10000 只为连打几场）到一场写了压怒线索 → 1 战斗屏停在那一刻（战记那一句）→
-## 2 普通选牌下面附的「压怒」（复述那一笔、立即少几层与何时回来）→ 跳过 → 3 同一时机重开：不再附 → 下次接受 → 4 接受后的选牌（不再附）。
+## 2 普通选牌下面附的「压怒」（复述那一笔、立即少几层与何时回来）→ 跳过 → 3 同一时机重开：不再附 → 下次接受 → 4 接受后的选牌（不再附）→
+## 打下一场（A2 压怒生效）→ 5 战记压下那一刻 → 6 暂存的生效那一刻 → 7 万神院「已发现【压怒】」一行（账号发现为测试控制）。
 ##     xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_brute_delay_run_shot.gd -- <outdir> [zh|en]
 ## 字号：PACKSDC_TEXT_SIZE=small|medium|large
 const Formal := preload("res://tests/run/p04_formal.gd")
@@ -9,6 +10,7 @@ const Support := preload("res://tests/run/flow_support.gd")
 const Route := preload("res://tests/ui/test_p07_1e_share_route.gd")
 const Flow := preload("res://tests/ui/test_p07_brute_delay_run_flow.gd")
 const PREFIX := "p07_brute_delay_run_shot"
+const PantheonPanelScript := preload("res://ui/game/pantheon_panel.gd")
 var out := ""
 var lang := "zh"
 var tier := "medium"
@@ -18,6 +20,8 @@ var _flow: GameFlow
 var _run: RunState
 var _map
 var _at := 0.0
+var _live: BattleResult = null
+var _pan = null
 
 
 func _initialize() -> void:
@@ -107,10 +111,45 @@ func _process(_d: float) -> bool:
 		print("ACTIVE ", P07BruteDelayRun.active(_run))
 	if _f == 85:
 		shot("4_accepted")
+		_map.level_pick_panel().choose(0)
+		_map.close_level_pick()
+		Support.settle(_flow)
+		var p := Flow._battle(_g, _flow, _run)
+		_live = p.get("result", null)
+		print("LIVE ", P07BruteDelayRun.account(_live), " LAST ", _run.brute_delay_run.get("last", {}))
+		_seek(_time_of("split") + 0.05)
+	if _f == 95:
+		_scroll_log(P07BruteDelayRunText.tx("split").split("%d")[0])
+	if _f == 105:
+		shot("5_split")
+		_seek(_time_of("enter") + 0.05)
+	if _f == 115:
+		_scroll_log(P07BruteDelayRunText.tx("enter").split("%d")[0] + str(int(P07BruteDelayRun.account(_live).get("later", 0))))
+	if _f == 125:
+		shot("6_enter")
+		Support.settle(_flow)
+		if _map.level_pick_open():
+			_map.close_level_pick()
+		# 测试控制：账号当作已发现（实局发现要靠按层增伤的牌，起手没有；发现的来路在核心测试里），只为看万神院那一行
+		_flow.meta.brute_share = {"discovered": true, "prefer": true}
+		_pan = PantheonPanelScript.new()
+		_pan.setup(_flow, PantheonPanelScript.VIEW)
+		root.add_child(_pan)
+	if _f == 145:
+		shot("7_pantheon")
+		_pan.free()
 		Route._free(_g)
 		Support.cleanup(PREFIX)
 		quit(0)
 	return false
+
+
+## 这一场压怒那条 [param act] 的时刻（秒）
+func _time_of(act: String) -> float:
+	for row in P07BruteDelay.lines_of(_live.log if _live != null else []):
+		if String(row["act"]) == act:
+			return StatMath.to_float(int(row["t"]))
+	return 0.0
 
 
 func _seek(at: float) -> void:

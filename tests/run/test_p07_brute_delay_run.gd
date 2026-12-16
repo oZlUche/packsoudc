@@ -132,7 +132,7 @@ static func _run() -> RunState:
 static func run_state(t: TestCase) -> void:
 	t.begin("P07-L1-10 · 本局：真实战斗交来记线索（按战斗键去重）、附属位说明立即少几层与何时回来、改信、存读与坏档")
 	var run := _run()
-	t.eq(run.brute_delay_run.keys(), ["v", "run_key", "faith", "clue", "clues", "offer_window", "skipped_window", "trial_run", "seen"], "出发建状态")
+	t.eq(run.brute_delay_run.keys(), ["v", "run_key", "faith", "prefer", "clue", "clues", "offer_window", "skipped_window", "trial_run", "seen", "last", "discovered", "found"], "出发建状态")
 	t.check(Run.mine(run) and not Run.active(run), "本局的；还没接受")
 	var res: BattleResult = _fight("a1_fast", true)["result"]
 	t.eq([run.active_faith_id(), Run.clue_wanted(run)], [&"brute", true], "奉蛮神、还要线索")

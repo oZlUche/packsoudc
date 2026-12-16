@@ -94,6 +94,8 @@ var last_absorbed: Dictionary = {}
 var last_earth_found: bool = false
 ## P07-L1-05：最近一次结算时「借明」新记进了账号
 var last_sun_found: bool = false
+## P07-L1-10：这一次结算新记下了「压怒」
+var last_brute_found: bool = false
 ## 统一教程 B：这一局结算时发的教程固定奖励（[method TutorialRewards.claim] 的返回；没发 = 空），结算屏摆一张小纸
 var last_tutorial_reward: Dictionary = {}
 ## 336：这一局并进局外的委托（[method Commissions.merge_run] 的返回 + `rows`：这一局记下的每条），结算屏的「委托」段读它
@@ -1746,7 +1748,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		P07EarthAvoid.start(state, meta)     # P07-L1-01：万神院「下次暂避」在这里复制进本趟，之后再改只管下一趟
 		P07HuntRun.start(state)     # P07-L1-03：狩猎「分标」线索与试用（同一开关，出发时定）
 		P07SunRun.start(state, meta)     # P07-L1-05：日神「借明」线索与试用（同一开关，出发时定；账号偏好开局拍下）
-		P07BruteDelayRun.start(state)     # P07-L1-10：蛮神「压怒」线索与试用（同一开关，出发时定）
+		P07BruteDelayRun.start(state, meta)     # P07-L1-10：蛮神「压怒」线索与试用（同一开关，出发时定；账号偏好开局拍下）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
@@ -2165,6 +2167,24 @@ func sun_run_cancel() -> void:
 		save()
 
 
+## P07-L1-10：万神院给不给「已发现【压怒】」那一行（候选开关开着、账号已发现）
+func brute_memory_open() -> bool:
+	return settings != null and settings.earth_trial and P07BruteDelayRun.discovered(meta)
+
+
+## P07-L1-10：开 / 关「下趟奉蛮神时可选用」。写不成就退回原值，返回成没成（不追改在途远征）
+func brute_memory_prefer(value: bool) -> bool:
+	if not brute_memory_open():
+		return false
+	var old := meta.brute_share.duplicate()
+	if not P07BruteDelayRun.set_prefer(meta, value) or old == meta.brute_share:
+		return true
+	if save_meta():
+		return true
+	meta.brute_share = old
+	return false
+
+
 ## P07-L1-05：万神院给不给「已发现【借明】」那一行（候选开关开着、账号已发现）
 func sun_memory_open() -> bool:
 	return settings != null and settings.earth_trial and P07SunRun.discovered(meta)
@@ -2325,6 +2345,7 @@ func _settle_run() -> void:
 		last_commissions = {}
 		last_earth_found = false
 		last_sun_found = false
+		last_brute_found = false
 		last_arrived = []
 		last_visited = &""
 		# 2026-10-22（作者定）：行囊给的「战败保住几成钱」由 absorb 在战败分支里兑现
@@ -2337,6 +2358,7 @@ func _settle_run() -> void:
 		_record_core_clear()     # 无战利品或中途写盘失败时，与结算同一次提交
 		last_earth_found = P07EarthMemory.commit(meta, run)     # P07-1F：本局确实发现了「分担防护」就记进账号（和结算同一次落盘，战败也留）
 		last_sun_found = P07SunRun.commit(meta, run)     # P07-L1-05：「借明」同上
+		last_brute_found = P07BruteDelayRun.commit(meta, run)     # P07-L1-10：「压怒」同上
 		_merge_commissions()     # 336：委托进度和这一局同一次结算
 		if formal_run():
 			if result.is_extracted():

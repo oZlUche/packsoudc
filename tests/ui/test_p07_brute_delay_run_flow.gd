@@ -1,7 +1,8 @@
 ## P07-L1-10 正式流程（Godot 4.7.1，安德烈乌斯 7×6，种子 38，候选开关开，出发页奉蛮神）：
 ## 依次打图上的战斗，直到有一场真实受伤得了至少两层怒气、写了压怒线索 → 本局记下（和战记那条一致，战记写出来）→
 ## 普通选牌框下附「压怒」（复述那一笔、按它说清立即少几层与何时回来）→ 跳过：三张牌不变、局内随机流不动、同一时机重开不再弹 →
-## 读档后下一次普通选牌再附 → 接受：本趟有效、存盘；之后的一场不再放线索规则 → 改信离开蛮神：试用作废、不再附。
+## 读档后下一次普通选牌再附 → 接受：本趟有效、存盘；之后的一场不再放线索规则、接上压怒（A2），战记写压下 / 生效，记下这一场的账
+## → 改信离开蛮神：试用作废、不再附。另：万神院蛮神那一行（账号已发现才有，开关写账号）；开着偏好的下一趟直接「选用」。
 extends RefCounted
 
 const Formal := preload("res://tests/run/p04_formal.gd")
@@ -10,6 +11,7 @@ const R := preload("res://tests/ui/test_p07_1e_share_route.gd")
 const Clue := preload("res://core/run/p07/p07_brute_delay_run_clue.gd")
 const PREFIX := "p07_brute_delay_run"
 const BRUTE := &"brute"
+const PantheonPanelScript := preload("res://ui/game/pantheon_panel.gd")
 
 
 ## 打一处还没去过的战斗点（普通战斗先，其次精英），返回进战斗屏的载荷
@@ -54,6 +56,23 @@ static func _clue_rules(run: RunState) -> int:
 		if Clue.of(r) != null:
 			n += 1
 	return n
+
+
+## 此刻编出来的本方有没有压怒那两条
+static func _delay_rules(run: RunState) -> int:
+	var n := 0
+	for r in run.compile_player(true).set_rules:
+		if P07BruteDelayEffect.of(r) != null:
+			n += 1
+	return n
+
+
+## 这一场压下那条写的暂存到几秒
+static func _due(r: BattleResult) -> int:
+	for row in P07BruteDelay.lines_of(r.log if r != null else []):
+		if String(row["act"]) == "split":
+			return int(row["due"])
+	return -1
 
 
 static func _disk(flow: GameFlow) -> Dictionary:
@@ -145,10 +164,71 @@ static func frame_route(t: TestCase, root: Window) -> void:
 	t.eq(_clue_rules(run), 0, "接受后：不再放线索规则")
 	map.level_pick_panel().choose(0)
 	map.close_level_pick()
+	t.eq(_delay_rules(run), 2, "接受后：怒气规则前后接压怒两条")
+	# A2：接受后的下一场真实战斗
+	var p2 := _battle(g, flow, run)
+	var r2: BattleResult = p2.get("result", null)
+	var acc := P07BruteDelayRun.account(r2)
+	t.check(not acc.is_empty() and int(acc["later"]) >= 1, "接受后的一场：第一笔合格怒气压下 %s 层" % acc.get("later", 0))
+	var last: Dictionary = run.brute_delay_run["last"]
+	t.eq([last.get("n"), last.get("later"), last.get("entered"), last.get("found")], [acc.get("n"), acc.get("later"), acc.get("entered"), acc.get("found")], "记下这一场的账")
+	var lines: Array[String] = []
+	for l in BattleNarrator.lines(r2, ["a", "b"], [CombatantSpec.item_names(null, flow.items), {}]):
+		lines.append(BattleNarrator.plain(l))
+	t.check(lines.any(func(x: String) -> bool: return x.ends_with(P07BruteDelayRunText.tx("split") % [int(acc["n"]), int(acc["now"]), int(acc["later"]), P07BruteDelayRunText.num(_due(r2))])), "战记写压下")
+	if bool(acc["entered"]):
+		t.check(lines.any(func(x: String) -> bool: return x.ends_with(P07BruteDelayRunText.tx("enter") % int(acc["later"]))), "战记写暂存的生效")
+	t.eq(bool(run.brute_delay_run["discovered"]), bool(acc["found"]), "发现只照这一场的账（起手没有按层增伤的牌 = 不算）")
+	Support.settle(flow)
 	t.eq(run.select_faith(&"sun"), "", "地图上改奉日神")
 	t.check(not P07BruteDelayRun.active(run) and String(run.brute_delay_run["trial_run"]) == "", "改信离开蛮神：本趟试用作废")
 	_to_normal_pick(lv)
 	map.show_level_pick()
 	t.is_null(map.brute_delay_run_box(), "不奉蛮神：不附")
+	map.close_level_pick()
+	R._free(g)
+
+
+static func frame_pantheon(t: TestCase, root: Window) -> void:
+	t.begin("P07-L1-10 · 万神院：账号没发现不显示蛮神那一行；发现后显示「已发现【压怒】」+ 开关，开关写账号并落盘；开着偏好的下一趟直接「选用」")
+	var g := Formal.game(root, PREFIX + "_pan")
+	var flow: GameFlow = g.flow
+	flow.settings.earth_trial = true
+	var panel = PantheonPanelScript.new()
+	panel.setup(flow, PantheonPanelScript.VIEW)
+	root.add_child(panel)
+	t.check(panel.find_child("BruteMemory", true, false) == null, "没发现：没有那一行")
+	panel.free()
+	flow.meta.brute_share = {"discovered": true, "prefer": false}     # 测试控制：账号已发现（发现的来路在核心测试里）
+	panel = PantheonPanelScript.new()
+	panel.setup(flow, PantheonPanelScript.VIEW)
+	root.add_child(panel)
+	var row := panel.find_child("BruteMemory", true, false)
+	t.not_null(row, "发现后：有那一行")
+	if row != null:
+		t.eq((row.find_child("Known", true, false) as Label).text, P07BruteDelayRun.tx("known"), "「已发现【压怒】」")
+	t.check(panel.set_brute_memory(true) and P07BruteDelayRun.prefer(flow.meta), "打开：账号记偏好")
+	var back := MetaSave.read(flow.items, flow.meta_path)
+	t.eq(back.brute_share if back != null else {}, {"discovered": true, "prefer": true}, "落盘")
+	panel.free()
+	t.check(Formal.open_temple(flow, BRUTE), "蛮神神殿开着")
+	var run := Formal.depart(g, int(R.ROUTE["seed"]), &"", -1, BRUTE)
+	if run == null:
+		t.check(false, "出发奉蛮神")
+		R._free(g)
+		return
+	t.check(P07BruteDelayRun.preferred(run) and (run.brute_delay_run["clue"] as Dictionary).is_empty(), "下一趟开局拍下偏好，还没见过线索")
+	t.check(flow.pick_spawn(int(R.ROUTE["entry"])), "出生点")
+	var map = g.base()
+	_to_normal_pick(LevelModule.of(run))
+	map.show_level_pick()
+	var box: P07BruteDelayRunBox = map.brute_delay_run_box()
+	t.not_null(box, "第一次普通选牌直接附")
+	if box != null:
+		t.eq((box.find_child("BruteTitle", true, false) as Label).text, P07BruteDelayRun.tx("title_again"), "写「选用【压怒】」")
+		t.eq((box.find_child("BruteAccept", true, false) as Button).text, P07BruteDelayRun.tx("use"), "键是「选用」")
+		t.is_null(box.find_child("BrutePreview", true, false), "没见过线索：不编造「少几层」")
+		box.answer(true)
+	t.check(P07BruteDelayRun.active(run), "选用：本趟有效")
 	map.close_level_pick()
 	R._free(g)
