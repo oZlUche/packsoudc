@@ -47,8 +47,9 @@
 | 17 | [QA-Nature-Graft](QA-Nature-Graft.md) | 接枝持续回复起点、完全免疫保留新生、演练选中态及 L1-11 A2 免疫断言、英文术语与图例 | [#1568](https://github.com/oZlUche/packsoudc/pull/1568) 回复、[#1574](https://github.com/oZlUche/packsoudc/pull/1574) 免疫与选中态、[#1572](https://github.com/oZlUche/packsoudc/pull/1572) 截字待分项核验 |
 | 18 | [QA-Skill-Yield](QA-Skill-Yield.md) | 技巧让手演练选中签对比度与退出样本 | [#1577](https://github.com/oZlUche/packsoudc/pull/1577) 选中态与焦点待复测，退出样本另核 |
 | 19 | [QA-Star-Reroll](QA-Star-Reroll.md) | 共用改点旧敌人字段、演练调试警告及第 6 步重放格式错误、键盘焦点 | [#1582](https://github.com/oZlUche/packsoudc/pull/1582) 改点分项通过，[#1588](https://github.com/oZlUche/packsoudc/pull/1588) 重放矛盾后缀漏判退回，焦点待核（含 L2-08 石签） |
-| 20 | [QA-Skill-Log](QA-Skill-Log.md) | 技巧战记键名与格式错误 | [#1618](https://github.com/oZlUche/packsoudc/pull/1618#issuecomment-7774649119) 已定显示规则，检验线分派一人从 main 接回，不占 P05 候选 |
+| 20 | [QA-Skill-Log](QA-Skill-Log.md) | 技巧战记键名与格式错误 | [#1618](https://github.com/oZlUche/packsoudc/pull/1618#issuecomment-7774649119) 已定显示规则，[补同名格位与实付取帧](QA-Skill-Log.md#yield-live)，检验线分派，不占 P05 候选 |
 | 21 | [QA-Brutus-Replay](QA-Brutus-Replay.md) | 布鲁图斯旅程账的英文大号取帧 | [#1617](https://github.com/oZlUche/packsoudc/pull/1617) 第 27、28 帧相同，核后续补帧与滚动范围 |
+| 22 | [QA-Character-Glyphs](QA-Character-Glyphs.md) | 园丁与布鲁图斯正式名称字集 | 核正式接入字集与中英三档，临时演练别名不挡开发 |
 
 [12 月 16 日候选复测](../../../reports/testing/2026-12-16-qa-candidate-recheck.md) · [#1516 托付](../已复测/QA-Entrust-Stack.md) · [#1541 求饶](../已复测/QA-Ransom-Save-More.md) · [#1547 战前分标](../已复测/QA-Hunt-Pending-Key.md) · 合流后按原覆盖单补差异。
 
