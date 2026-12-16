@@ -1,6 +1,7 @@
 {
   "id": "market",
   "display_name": "集市（占位）",
+  "valuable_price_mult": 1.12,
   "slots_per_level": [
     4,
     6,

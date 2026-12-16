@@ -1,0 +1,19 @@
+# 修复线二补测在候选上（af934a247 与 99de30c00 代码相同部分）
+
+只跑含「/test_p05_7_」的套件：3 个
+P05-7 B10 一增一减：smith_festering_blade dissolve 对照：资金 -460，尘 +16
+P05-7 B10 跳过：smith_shortsword sell：补不了：这件不能做词条加工；smith_shortsword dissolve：补不了：这件不能做词条加工
+P05-7 B10 真料补购 未走：无
+P05-7 B8 现在可加工、基线表没有：blessed_longbow, blessed_shield, tibia_violence
+P05-7 B8 126 定义 · 可报价 3590 · 异档 11440 · 跨类 846 · 不一致 0
+[p05-7-route-1] 种子 1005 · 远征 run-1a27f038ccd-b273fe95 · 仓库编号 1 → 局内 8 · 编译格挡 0 · 胜 2 · 账 资金 +33，尘 +0，bag_leather +2，bandage +1，ooze_sludge +2，ration +1，salve +1，shortsword +1
+[p05-7-route-2] 种子 5 → 1005 · 盾 kite_shield · 原词条 [{"id":"flat","value":1},{"id":"room","value":2}] → [{"id":"flat","value":1},{"id":"edge","src":"process","value":1}] · 编译格挡 11.0 · 远征 run-1a27f03c8bb-49b457ad
+最慢套件（仅计方法执行时间）
+  16046.8 ms  60 项  res://tests/run/test_p05_7_routes.gd
+  7598.1 ms  6 项  res://tests/run/test_p05_7_pairs.gd
+  5618.8 ms  563 项  res://tests/run/test_p05_7_b10.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  629 项断言，3 个套件，耗时 30142 ms
+======================================================
