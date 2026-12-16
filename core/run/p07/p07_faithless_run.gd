@@ -43,15 +43,15 @@ const X_STALE := "stale"
 const TEXT := {
 	"c_01P2": {"zh": "谈判", "en": "Negotiation"},
 	"c_01S2": {"zh": "讨个价", "en": "Haggle"},
-	# QA-Faithless-Choice（验收 sun-and-faithless 第 4 条）：首行照裁定原文；第二行是详情（向下取整、同价先放者、不找零），措辞为草稿
-	"r_01P2": {"zh": "托盘中最值钱的一件多抵一半，最多抵原报价的 25%\n向下取整；同价时算先放上托盘的那件；不找零",
-		"en": "Top tray item adds half its value, capped at 25% of the asking price.\nRounded down; among equal values, the one put on first counts; no change."},
-	"r_01S2": {"zh": "成交时用 1 次偷袭，最多抵原报价的 40%\n向下取整；成交才扣，不足、撤回或拒绝不扣；不找零",
-		"en": "Spend 1 Ambush on a deal to cover up to 40% of the asking price.\nRounded down; spent only on a deal, not when short, withdrawn or refused; no change."},
+	# QA-Faithless-Choice（验收 sun-and-faithless 第 4 条首行；sun-preview 详情定稿）
+	"r_01P2": {"zh": "托盘中最值钱的一件多抵一半，最多抵原报价的 25%\n向下取整。同价取先放的一件。实物不找零。",
+		"en": "Top tray item adds half its value, capped at 25% of the asking price.\nRound down. First item wins ties. No change for items."},
+	"r_01S2": {"zh": "成交时用 1 次偷袭，最多抵原报价的 40%\n向下取整。成交且省金才扣 1 次偷袭。实物不找零。",
+		"en": "Spend 1 Ambush on a deal to cover up to 40% of the asking price.\nRound down. Spend 1 Ambush only if the deal saves gold. No change for items."},
 	# QA-Faithless-Choice（同上第 3 条）：牌面写常驻 / 主动，不只凭颜色或圆章辨认
 	"k_01P2": {"zh": "常驻", "en": "Passive"},
 	"k_01S2": {"zh": "主动", "en": "Active"},
-	"ribbon": {"zh": "专属", "en": "Own"},
+	"ribbon": {"zh": "专属", "en": "Exclusive"},     # sun-preview 定稿
 	"d_head": {"zh": "安德烈乌斯的门道", "en": "Andreus's ways"},
 	"d_price": {"zh": "原总报价 %d 金", "en": "Asked in all: %d coins"},
 	"d_tray": {"zh": "托盘估值 %d", "en": "Tray worth %d"},
@@ -62,6 +62,7 @@ const TEXT := {
 	"d_haggle_save": {"zh": "用 1 次偷袭，少付 %d 金", "en": "Use 1 ambush to save %d gold."},
 	"d_ambush": {"zh": "偷袭 %d 次 → 成交后 %d 次", "en": "Ambush %d → %d after the deal"},
 	"d_due": {"zh": "还需补 %d 金", "en": "%d coins still to add"},
+	"d_pay": {"zh": "成交扣 %d 金", "en": "The deal takes %d coins"},     # sun-preview：成交前显示最终扣款（措辞为草稿）
 	"d_over": {"zh": "多出 %d，不找零", "en": "%d over, no change"},
 	"k_haggle": {"zh": "讨个价", "en": "Haggle"},
 	"k_haggle_off": {"zh": "取消讨价", "en": "Cancel haggle"},     # QA-Faithless-Choice（验收第 5 条）：「讨个价 / 取消讨价」
@@ -70,7 +71,9 @@ const TEXT := {
 	"h_covered": {"zh": "已抵足，无需讨价", "en": "Already covered."},
 	"h_no_saving": {"zh": "这次讨价省不了钱", "en": "No savings on this offer."},
 	"h_free": {"zh": "讨个价：这一回不用付钱", "en": "Haggle: nothing to pay"},
-	"stale": {"zh": "天平上有变化，请再确认一次", "en": "The scale changed; confirm again"},
+	"stale": {"zh": "天平有变，请重新确认。", "en": "Offer changed. Confirm again."},     # sun-preview 定稿
+	# QA-Faithless-Choice（sun-and-faithless 第 1 条中文原文；英文为草稿）：旧档没有选择记录时，出发页无信者那一格下的轻提示
+	"hint_old": {"zh": "再选一次无信者即可启用专属牌", "en": "Choose Faithless again to enable exclusive cards."},
 	"note_slot": {"zh": "无信者：选一张安德烈乌斯的专属牌，或照原样选一张通用牌", "en": "Faithless: take one of Andreus's own cards, or a general card as usual"},
 }
 
@@ -404,15 +407,51 @@ static func ambush_line(run: RunState, q: Dictionary) -> String:
 	return tx("d_ambush") % [int(q["ambush"]), int(q["ambush_after"])]
 
 
-## The bottom of the column: what is still owed (and what is over, no change)
-static func due_lines(q: Dictionary) -> Array[String]:
+## The bottom of the column: with [param coins] on the pan, what is still owed, or once covered what the deal takes
+## (sun-preview: the final charge shown before the deal); then what the items are over (no change)
+static func due_lines(q: Dictionary, coins: int = 0) -> Array[String]:
 	var out: Array[String] = []
 	if q.is_empty():
 		return out
-	out.append(tx("d_due") % int(q["due"]))
+	var short := maxi(0, int(q["due"]) - coins)
+	out.append(tx("d_due") % short if short > 0 else tx("d_pay") % coins)
 	if int(q["over"]) > 0:
 		out.append(tx("d_over") % int(q["over"]))
 	return out
+
+
+#region coins on the scale (sun-preview: the gold saved is the gold really paid)
+## The most coins this scale takes: what the quote still needs ({} = the plain scale, no cap = -1)
+static func coin_cap(q: Dictionary) -> int:
+	return -1 if q.is_empty() else maxi(0, int(q["due"]))
+
+
+## The plus key: [param step] more, the last step only fills the gap, never past what the wallet holds
+static func step_up(coins: int, q: Dictionary, balance: int, step: int) -> int:
+	var cap := coin_cap(q)
+	var to := coins + step if cap < 0 else mini(coins + step, maxi(cap, coins))
+	return clampi(to, 0, maxi(balance, 0))
+
+
+## The minus key: back to the step below (14 → 10 → 0) on this scale; the plain scale takes [param step] off as before
+static func step_down(coins: int, q: Dictionary, step: int) -> int:
+	if coin_cap(q) < 0 or step <= 0:
+		return maxi(0, coins - step)
+	var off := coins % step
+	return maxi(0, coins - (off if off > 0 else step))
+
+
+## After the tray or Haggle changed: coins over what is now owed come down to it; never raised
+static func fit_coins(coins: int, q: Dictionary) -> int:
+	var cap := coin_cap(q)
+	return coins if cap < 0 else mini(coins, cap)
+#endregion
+
+
+## The departure page's faithless shrine: the soft hint for a save with no recorded choice (sun-and-faithless 1):
+## trial on, faith open, faithless now (no god, no visit), and no explicit pick written. Picking 无信者 writes it
+static func old_save_hint(meta: MetaState, trial_on: bool, faith_on: bool) -> bool:
+	return meta != null and trial_on and faith_on and Pantheon.choice(meta) == &"" and meta.visiting == &"" and meta.flag(FLAG) == 0
 
 
 ## The line under the Haggle key: what it saves now, or why it cannot be used ("" = Haggle not held)

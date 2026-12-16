@@ -50,3 +50,55 @@ static func run_default_off(t: TestCase) -> void:
 	t.check(h.choose_god(&"brute"), "关着时选蛮神")
 	t.eq(h.meta.flag(P07FaithlessRun.FLAG), 1, "关着时选神：旗标原样，不写")
 	Support.cleanup(T.PREFIX)
+
+
+static func run_coin_steps(t: TestCase) -> void:
+	t.begin("QA-Faithless-Choice · 补金步进（sun-preview）：两牌天平每步 10，最后一步只补缺口；减回下一格；应付变少金币跟着降、变多不加；普通天平照旧")
+	var q := {"due": 14, "over": 0}
+	var ups: Array = []
+	var c := 0
+	for _i in 4:
+		c = P07FaithlessRun.step_up(c, q, 1000, 10)
+		ups.append(c)
+	t.eq(ups, [10, 14, 14, 14], "应付 14：0 → 10 → 14，再按不动")
+	var downs: Array = []
+	for _i in 3:
+		c = P07FaithlessRun.step_down(c, q, 10)
+		downs.append(c)
+	t.eq(downs, [10, 0, 0], "减：14 → 10 → 0")
+	var exact: Array = []
+	for due in [0, 1, 9, 10, 11, 26]:
+		var to := 0
+		for _i in 6:
+			to = P07FaithlessRun.step_up(to, {"due": due, "over": 0}, 1000, 10)
+		exact.append(to)
+	t.eq(exact, [0, 1, 9, 10, 11, 26], "应付 0 / 1 / 9 / 10 / 11 / 26：按到底正好补足，不多放")
+	t.eq(P07FaithlessRun.step_up(0, {"due": 26, "over": 0}, 7, 10), 7, "钱包只有 7：只放 7")
+	t.eq([P07FaithlessRun.fit_coins(26, {"due": 14, "over": 0}), P07FaithlessRun.fit_coins(14, {"due": 26, "over": 0})], [14, 14], "应付 26 → 14：已放 26 降到 14；14 → 26：不自动加")
+	t.eq([P07FaithlessRun.step_up(20, {}, 1000, 10), P07FaithlessRun.step_down(20, {}, 10), P07FaithlessRun.fit_coins(30, {})], [30, 10, 30], "普通天平（没有两牌）：每次 10，不夹")
+	var was := UiText.lang
+	UiText.lang = "zh"
+	t.eq(P07FaithlessRun.due_lines({"due": 14, "over": 0}, 10), ["还需补 4 金"] as Array[String], "已放 10：还需补 4")
+	t.eq(P07FaithlessRun.due_lines({"due": 14, "over": 0}, 14), ["成交扣 14 金"] as Array[String], "补足：写成交扣多少")
+	t.eq(P07FaithlessRun.due_lines({"due": 0, "over": 3}, 0), ["成交扣 0 金", "多出 3，不找零"] as Array[String], "实物超额：扣 0 金、多出不找零")
+	UiText.lang = was
+
+
+static func run_old_save_hint(t: TestCase) -> void:
+	t.begin("QA-Faithless-Choice · 旧档轻提示（sun-and-faithless 第 1 条）：开关开、信仰已开、现在无信也没拜访、没有选择记录才提示；选过即消失；不立旗")
+	var m := MetaState.new()
+	t.check(P07FaithlessRun.old_save_hint(m, true, true), "旧档：提示")
+	t.eq(m.flag(P07FaithlessRun.FLAG), 0, "提示本身不立旗")
+	t.eq([P07FaithlessRun.old_save_hint(m, false, true), P07FaithlessRun.old_save_hint(m, true, false)], [false, false], "开关关、信仰没开：不提示")
+	m.visiting = &"brute"
+	t.check(not P07FaithlessRun.old_save_hint(m, true, true), "拜访着：不提示")
+	m.visiting = &""
+	P07FaithlessRun.note_choice(m, &"")
+	t.check(not P07FaithlessRun.old_save_hint(m, true, true), "点过无信者：不再提示")
+	var fac := Pantheon.faction()
+	if fac != null:
+		m.commissions.arrived[String(fac.id)] = 1
+	m.temples.append(&"brute")
+	P07FaithlessRun.note_choice(m, &"brute")
+	m.pantheon_choice = &"brute"
+	t.eq([Pantheon.choice(m), P07FaithlessRun.old_save_hint(m, true, true)], [&"brute", false], "奉着神：不提示")

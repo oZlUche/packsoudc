@@ -71,7 +71,7 @@ func open(payload: Dictionary) -> void:
 	var room := _scale.tray_slot.size - Vector2(sb.content_margin_left + sb.content_margin_right, sb.content_margin_top + sb.content_margin_bottom)
 	_tray_view.cell_px = floorf(minf(room.x / TRAY_SIZE.x, room.y / TRAY_SIZE.y))
 	# 石台：金币步进件（左边那块凹槽里）、成交 / 不求饶两把平石键
-	_coins = StoneStepper.new(func() -> void: set_coins(coins - COIN_STEP), func() -> void: set_coins(coins + COIN_STEP))
+	_coins = StoneStepper.new(func() -> void: set_coins(step_down()), func() -> void: set_coins(step_up()))
 	_coins.tooltip_text = UiText.t("ransom.coins_tip")
 	_place(_coins, "stepper", true)
 	_pay_btn = StoneChip.make(UiText.t("ransom.pay"), func(): pay())     # 平的石键（作者 10-21：小功能键不要立体）
@@ -115,10 +115,20 @@ func _place(c: Control, slot: String, fill: bool) -> void:
 
 
 #region 公开动作
-## 放上左盘的金币：夹在 0 和钱包之间
+## 放上左盘的金币：夹在 0 和钱包之间（无信两牌的天平另夹在应付之内，见 [method _refresh]）
 func set_coins(n: int) -> void:
 	coins = clampi(n, 0, flow.run.wallet.balance)
 	_refresh()
+
+
+## 加键落到几枚：平时每次 [constant COIN_STEP]；无信两牌的天平最后一步只补缺口（sun-preview）
+func step_up() -> int:
+	return P07FaithlessRun.step_up(coins, deal_quote(), flow.run.wallet.balance, COIN_STEP)
+
+
+## 减键落到几枚：无信两牌的天平退回下一格（14 → 10 → 0）；平时照旧减 [constant COIN_STEP]
+func step_down() -> int:
+	return P07FaithlessRun.step_down(coins, deal_quote(), COIN_STEP)
 
 
 ## 左盘一共多重（金币 + 托盘上的道具）
@@ -224,6 +234,11 @@ func deal_panel() -> Control:
 
 func haggle_button() -> Button:
 	return _haggle_btn
+
+
+## 放金币的加减键（测试点真键）
+func coin_stepper() -> StoneStepper:
+	return _coins
 #endregion
 
 
@@ -310,7 +325,7 @@ func _refresh_deal(q: Dictionary) -> void:
 		_deal_due.remove_child(c)
 		c.queue_free()
 	var j := 0
-	for line in P07FaithlessRun.due_lines(q):
+	for line in P07FaithlessRun.due_lines(q, coins):
 		var d := UiTheme.make_display(line, 20) if j == 0 else UiTheme.make_label(line, 14, UiTheme.INK_SOFT)     # 还需补多少：最醒目的一行
 		d.name = "DealDue%d" % j
 		_deal_due.add_child(d)
@@ -322,13 +337,14 @@ func _refresh() -> void:
 	if _scale == null:
 		return
 	coins = clampi(coins, 0, flow.run.wallet.balance)
-	_scale.coins = coins
 	if haggle_on and P07FaithlessRun.haggle_why(flow.run, _tray.items()) != "":
 		haggle_on = false     # P07-L1-04：换了物、讨价不再省钱：自动关，不自己再开
 	var q := deal_quote()
+	coins = P07FaithlessRun.fit_coins(coins, q)     # sun-preview：应付变少，多放的金币跟着降；变多不自动加
+	_scale.coins = coins
 	_refresh_deal(q)
 	_scale.left = weight() + int(q.get("credit", 0))
 	_coins.set_text(str(coins))
 	_coins.minus.disabled = coins <= 0
-	_coins.plus.disabled = coins >= flow.run.wallet.balance
+	_coins.plus.disabled = step_up() <= coins
 	_pay_btn.disabled = _scale.left < _price
