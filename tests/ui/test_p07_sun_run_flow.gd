@@ -176,7 +176,7 @@ static func frame_route(t: TestCase, root: Window) -> void:
 	var res: BattleResult = payload.get("result", null)
 	var lines := P07SunCarry.lines_of(res.log) if res != null else []
 	t.check(not lines.is_empty() and String(lines[0]["act"]) == "open" and int(lines[0]["recv"]) == chosen, "日神后面接了借明，接收的是选的那件")
-	t.eq(bool(lines[0].get("dry", true)) if not lines.is_empty() else null, not P07SunRun.LIVE, "预览 / 实打照开关")
+	t.eq(not lines.is_empty() and bool(lines[0].get("dry", true)), not P07SunRun.LIVE, "预览 / 实打照开关")     # 修复线：三元两支类型不一（INCOMPATIBLE_TERNARY），改成与
 	var acc := P07SunCarry.account(lines)
 	t.check(int(acc["given"]) == 0 or int(acc["given"]) == int(acc["cashed"]) + int(acc["lapsed"]), "让出的 = 取回的 + 作废的")
 	t.eq([run.sun_run["plan"], run.sun_run["armed"]], [{}, {}], "打完：定的与锁定都清掉")
