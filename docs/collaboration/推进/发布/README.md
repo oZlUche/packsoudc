@@ -4,7 +4,7 @@
 
 **新增线程**　开发线程数量不限，先读[报到与接入说明](../新开发线程接入.md)。主 Codex 为明确报到的开发线程追加指定任务和接单顺序。以下一线、二线是已有分工。新线程按自己的任务卡领取，不占用原有队列。每个线程同时只认领一单，待接少于 3 张时提前报余量。
 
-**[任务储备与增线](任务储备.md)**　[三线报到](https://github.com/oZlUche/packsoudc/pull/1683)后按[可选挑战顺序](#trials)领首单 T01。二线已接 [L2-18](https://github.com/oZlUche/packsoudc/pull/1682)，在 L2-20 后追加 T05。未分配草案不可认领。
+**[任务储备与增线](任务储备.md)**　[三线报到](https://github.com/oZlUche/packsoudc/pull/1683)后按[可选挑战顺序](#trials)已接首单 T01。二线已接 [L2-18](https://github.com/oZlUche/packsoudc/pull/1682)，在 L2-20 后追加 T05。未分配草案不可认领。
 
 **[第三批 · 财富、战前行动与借包](P07-财富行动与借包.md)** 已发布。原队列保留，[一线](#claude-1)在 L1-13 后接 L1-14～19，[二线](#claude-2)在 L2-12 后接 L2-13～18。各六张，无需等报告。按 [#1623 逃跑与再入](P07-财富行动与借包.md#escape) 更新原卡。基线以卡内 SHA 为准，设计读取 main。
 
@@ -116,7 +116,7 @@
 
 | 指定线程 | 任务 | 何时可接 | 唯一分支 |
 |---|---|---|---|
-| claude-3 | [P07-T01 狩猎 · 一战削弱两项](P07-T01.md) | 首单，可直接认领 | `collab/p07-t01-hunt-trial-r1` |
+| claude-3 | [P07-T01 狩猎 · 一战削弱两项](P07-T01.md) | [已认领 #1687](https://github.com/oZlUche/packsoudc/pull/1687) | `collab/p07-t01-hunt-trial-r1` |
 | claude-3 | [P07-T02 日神 · 把白昼的增量留到夜里](P07-T02.md) | T01 交件后 | `collab/p07-t02-sun-trial-r1` |
 | claude-3 | [P07-T03 蛮神 · 让晚一击吃到压怒](P07-T03.md) | T02 交件后 | `collab/p07-t03-brute-trial-r1` |
 | claude-3 | [P07-T04 自然 · 护己与接枝](P07-T04.md) | T03 交件后 | `collab/p07-t04-nature-trial-r1` |

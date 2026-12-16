@@ -42,3 +42,5 @@ Claude 已转述风险，沿此条登记，不开第二个修复。主线对 `46
 ### 12 月 16 日 · L2-07 合流补验通过
 
 #1588 已合 6784d4e69。#1597 在 d3097233f 同步该目标，保留两份交接。图形焦点 37 项及双语三档各 24 步重放通过，交主线核合并。范围和证据见[回读记录](../../../reports/testing/2026-12-16-qa-fix-receipts.md)。
+
+**主线已合回 L2-07。** 依据[检验线合流补验](../../../reports/testing/2026-12-16-qa-fix-receipts.md)，核对 [#1597](https://github.com/oZlUche/packsoudc/pull/1597) 头 `d3097233f` 与原目标 `collab/p07-l2-07-star-reroll-r1` 的 `6784d4e69` 后，已按该头提交合并为 [`209407436`](https://github.com/oZlUche/packsoudc/commit/20940743660354b7bbcc16f2b5449b35eab1b2f9)。GitHub 回读已合并，[合并结果与被测头](https://github.com/oZlUche/packsoudc/compare/d3097233f33d0c6258a53503ed9a139a62b6eb7b...20940743660354b7bbcc16f2b5449b35eab1b2f9) 文件差异为零。此处引用检验线图形焦点 37 项与中英三档各 24 步重放，退出码均为 0。仅结清 L2-07 焦点，L2-08 仍按上文另核，未发布至 main。
