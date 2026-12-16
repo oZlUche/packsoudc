@@ -1003,6 +1003,28 @@ func _after_move() -> void:
 	_refresh_hunter_marks()
 	_maybe_level_pick()     # 372：走进更深一环升了级
 	_maybe_dig.call_deferred()     # 大地之神【发掘】还欠着（叠层收掉回到地图）
+	_refresh_stay()     # P07-L1-16
+
+
+## P07-L1-16：脱身后还站在固定战点上 =「已脱身 · 敌人仍在」+「再次挑战」；走开了、又等着开打了就收掉
+var _stay: P07EncounterActionsStay = null
+
+
+func _refresh_stay() -> void:
+	var here := P07EncounterActions.stay_node(_run) if _run != null else null
+	if here == null:
+		if _stay != null and is_instance_valid(_stay):
+			_stay.queue_free()
+		_stay = null
+		return
+	if _stay == null or not is_instance_valid(_stay):
+		_stay = P07EncounterActionsStay.new(flow)
+		add_child(_stay)
+
+
+## P07-L1-16：地图上那块「已脱身」（测试看；没有 = null）
+func stay_box() -> P07EncounterActionsStay:
+	return _stay if _stay != null and is_instance_valid(_stay) and not _stay.is_queued_for_deletion() else null
 
 
 func _on_node_pressed(id: int, button: int, _shift: bool) -> void:

@@ -42,6 +42,11 @@ const AMBUSH_ART := "battle/ambush_key"
 var _retreat_btn: IconButton = null
 const RETREAT_ART := "battle/retreat_key"
 const RETREAT_W := 112.0
+## P07-L1-16：「逃跑 N%」键（用「退回」的石键图）、建页时的样子（确认时原样交回）、共享次数那一行
+var _escape_btn: IconButton = null
+var _escape_view: Dictionary = {}
+var _chances: Label = null
+const ESCAPE_FONT := 15
 ## 147：腰带里能在这儿用的（烟雾弹）一件一个按钮
 var _belt_row: HBoxContainer = null
 var _hunt_btn: Button = null     # P07-L1-03
@@ -170,9 +175,36 @@ func open(payload: Dictionary) -> void:
 	var corner := VBoxContainer.new()
 	corner.alignment = BoxContainer.ALIGNMENT_END
 	corner.custom_minimum_size = Vector2(RETREAT_W, 0)
-	if flow.retreat_reason() == "":
+	_escape_view = flow.escape_view()     # P07-L1-16：这一趟的固定战点 —— 「退回」的位置改为「逃跑」
+	if P07EncounterActions.on(flow.run) and P07EncounterActions.has_pool(flow.run):
+		var ch := P07EncounterActions.chances(flow.run)
+		_chances = UiTheme.make_label(P07EncounterActions.tx("chances") % [ch.x, ch.y], 14, UiTheme.INK)
+		_chances.name = "EncounterChances"
+		_chances.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var plate := PanelContainer.new()     # 浅石小格上（不是裸字），同选牌框的标题格
+		plate.theme_type_variation = UiTheme.PANEL_HUD_WELL
+		UiTheme.apply_tone(plate, UiTheme.PANEL_HUD_WELL)
+		plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		plate.add_child(_chances)
+		corner.add_child(plate)
+	if bool(_escape_view.get("shown", false)):
+		var sure := bool(_escape_view["sure"])
+		var slip_away := String(_escape_view["act"]) == P07ActionLedger.A_SLIP     # A2：这次偷到了东西 = 保证溜走，耗 1
+		_escape_btn = _make_art_key(RETREAT_ART, P07EncounterActions.tx("slip" if slip_away else "escape") % int(_escape_view["pct"]),
+			P07EncounterActions.tx("slip_tip" if slip_away else ("escape_sure_tip" if sure else "escape_tip")), func(): escape_try())
+		_escape_btn.name = "EscapeKey"
+		_escape_btn.art_label_size = mini(_escape_btn.art_label_size, ESCAPE_FONT)
+		var why := String(_escape_view["why"])
+		if why != "":
+			_escape_btn.disabled = true
+			_escape_btn.tooltip_text = why
+		corner.add_child(_escape_btn)
+	elif flow.retreat_reason() == "":
 		_retreat_btn = _make_art_key(RETREAT_ART, UiText.t("pre.retreat"), UiText.t("pre.retreat_tip"), func(): retreat())
 		corner.add_child(_retreat_btn)
+	if P07EncounterActions.on(flow.run) and narrow() and _ambush_btn != null:
+		_fold_actions(corner)     # P07-L1-16 A2：窄屏把偷袭收进「行动」，逃跑留在原处（以后还有偷东西）
 	foot.add_child(corner)
 	buttons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(buttons)
@@ -265,6 +297,56 @@ func retreat_button() -> IconButton:
 	return _retreat_btn
 
 
+## P07-L1-16：按「逃跑」。成功回地图（人留在点上）；没逃掉直接开战。同一页再按只回第一次的结果。返回结果（键灰着 = 空）
+func escape_try() -> Dictionary:
+	if _escape_btn == null or _escape_btn.disabled:
+		return {}
+	_escape_btn.disabled = true     # 一页只确认一次
+	HudHost.hold_in(get_tree())     # 没逃掉就是开战：同「开战」，顶栏等回放看完再变
+	var res := flow.escape_battle(_escape_view)
+	if not bool(res.get("ok", false)) or String(res.get("outcome", "")) != P07ActionLedger.O_BATTLE:
+		HudHost.release_in(get_tree(), false)
+	return res
+
+
+## P07-L1-16 A2：按字号折算后的版面宽比这窄就把行动收进一个键（画面宽固定 1600 起：大字号 1600 / 1.25 = 1280 算窄）
+const NARROW_W := 1400.0
+var _actions: P07EncounterActionsMenu = null
+
+
+func narrow() -> bool:
+	var w := get_viewport_rect().size.x if is_inside_tree() else float(DisplayServer.window_get_size().x)
+	return w / maxf(UiTheme.text_scale, 0.01) < NARROW_W
+
+
+## 「行动 2/3」：随机应变那一行让位给它，偷袭进它的列表；逃跑 / 溜走留在角上（两块棋盘、两排属性签不动）
+func _fold_actions(corner: VBoxContainer) -> void:
+	var ch := P07EncounterActions.chances(flow.run)
+	_actions = P07EncounterActionsMenu.new(P07EncounterActions.tx("actions") % [ch.x, ch.y], P07EncounterActions.tx("actions_tip"))
+	if _chances != null:
+		_chances.get_parent().visible = false
+	_actions.hold(_ambush_btn)
+	corner.add_child(_actions)
+	corner.move_child(_actions, 0)     # 逃跑键之上
+
+
+func actions_menu() -> P07EncounterActionsMenu:
+	return _actions
+
+
+## P07-L1-16：这一屏的「逃跑」键、共享次数那一行（测试看；没有 = null）
+func escape_button() -> IconButton:
+	return _escape_btn
+
+
+func chances_label() -> Label:
+	return _chances
+
+
+func escape_view() -> Dictionary:
+	return _escape_view
+
+
 ## 248 / 256：一颗四态整图的平石键（退回、偷袭），字照 `<art>.json` 的 `text_rect` 写
 func _make_art_key(art: String, label: String, tip: String, handler: Callable) -> IconButton:
 	var b := IconButton.make_art(UiTheme.asset_root + art.get_base_dir() + "/", art.get_file(), label, tip, handler)
@@ -298,6 +380,8 @@ func ambush_reason() -> String:
 	if amb == null:
 		return UiText.t("log.no_skill")
 	var why := can_start()
+	if why == "":
+		why = P07EncounterActions.ambush_why(flow.run)     # P07-L1-16 A2：这次已偷到 / 失手被缠：本场不再偷袭
 	return why if why != "" else flow.run.skills.can_use(amb.id)
 
 

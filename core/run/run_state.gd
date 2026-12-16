@@ -164,6 +164,9 @@ var earth_avoid: Dictionary = {}
 var hunt_run: Dictionary = {}
 ## P07-L1-05：这一局日神「借明」的线索与试用（[P07SunRun]）。出发时候选开关开着才建；旧局没有 = 原路；没有不写键
 var sun_run: Dictionary = {}
+## P07-L1-16：战前行动（固定战点逃跑、留点再挑战、共享次数的账、「留一手」的升级记录，[P07EncounterActions]）。
+## 出发时候选开关开着才建；旧局没有 = 原来的「退回」；没有不写键
+var encounter_actions: Dictionary = {}
 ## P04：这一局开局时章节开着构筑小样（[member ChapterDef.build_sample]）。读档按存档里的，不看现在的章节。没开不写键
 var build_sample: bool = false
 ## P04：开局写入的生成版本（[constant ItemAffixes.RULES_VERSION]）；0 = 旧局，存档缺键也是 0
@@ -1523,6 +1526,9 @@ func _wire_events() -> void:
 			hunters.on_player_step()
 		stepped.emit(travel.current_id, &"wait"))
 	events.battle_finished.connect(func(_n: MapNode, _r: BattleResult, won: bool): _tally_battle(won))
+	events.battle_pending.connect(func(n: MapNode, _t: StringName, _c: Dictionary): P07EncounterActions.on_pending(self, n))     # P07-L1-16
+	events.battle_finished.connect(func(n: MapNode, _r: BattleResult, _won: bool): P07EncounterActions.on_battle(self, n))
+	stepped.connect(func(_id: int, _why: StringName): P07EncounterActions.on_moved(self))
 	events.rested.connect(func(_n: MapNode, _got: int): skills.on_rest())     # 256：偷袭在休息点补一次
 	events.resume_search_rng = build_sample     # P04-5 返修（A3，Codex 196e8d143）：搜索随机数接着抽只在开了入口的新局里；读档在 from_dict 读完开关后再设一次
 	events.search_opened.connect(func(n: MapNode, s: SearchSession):
@@ -1820,6 +1826,8 @@ func to_dict() -> Dictionary:
 		out["hunt_run"] = hunt_run.duplicate(true)     # P07-L1-03
 	if not sun_run.is_empty():
 		out["sun_run"] = sun_run.duplicate(true)     # P07-L1-05
+	if not encounter_actions.is_empty():
+		out["encounter_actions"] = P07EncounterActions.save_of(self)     # P07-L1-16
 	if build_sample:
 		out["build_sample"] = build_sample_version
 	if loot_commits > 0:
@@ -2051,6 +2059,7 @@ static func from_dict(
 	s.earth_avoid = P07EarthAvoid.load_state(d.get("earth_avoid", {}), LevelModule.of(s).rules() if LevelModule.of(s) != null else LevelRules.load_rules())     # P07-L1-01
 	s.hunt_run = P07HuntRun.load_state(d.get("hunt_run", {}))     # P07-L1-03
 	s.sun_run = P07SunRun.load_state(d.get("sun_run", {}))     # P07-L1-05
+	s.encounter_actions = P07EncounterActions.load_state(d.get("encounter_actions", {}))     # P07-L1-16
 	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1
 	s.build_sample = s.build_sample_version > 0
 	s.events.resume_search_rng = s.build_sample
