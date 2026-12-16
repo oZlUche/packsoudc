@@ -1,17 +1,29 @@
 extends SceneTree
 
-# Input is the six separate transparent masters from the painting branch.
+# Input is independent transparent masters from the painting branch.
 # A dry run validates and fits the entire set without replacing any art.
 const Bake := preload("res://tools/field_kit/bake_food.gd")
-const ROOT := "res://tools/field_kit/masters/valuables_six/"
+const ROOT := "res://tools/field_kit/masters/"
 const FILL := {
 	"brass_compass":0.76, "silver_brooch":0.72, "warped_obsidian":0.74,
 	"glazed_inkstone":0.76, "bronze_official_seal":0.74, "gilded_ring":0.71,
 }
 
+const METAL_FILL := {
+	"silver_bar":0.77, "silver_ingot_large":0.84, "gold_ingot":0.84,
+	"silver_goblet":0.84, "gold_torque":0.83, "gilded_phiale":0.84,
+	"glazed_inkstone":FILL["glazed_inkstone"],
+}
+const SPANS := {
+	"silver_bar":Vector2i(2,1), "silver_ingot_large":Vector2i(3,1), "gold_ingot":Vector2i(3,1),
+	"silver_goblet":Vector2i(1,2), "gold_torque":Vector2i(2,1), "gilded_phiale":Vector2i(2,1),
+}
+
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
-	var source := ROOT
+	var metals := "--metals" in args
+	var fills := METAL_FILL if metals else FILL
+	var source := ROOT if metals else ROOT.path_join("valuables_six")
 	if "--source" in args:
 		if args.find("--source")+1 >= args.size():
 			quit(1)
@@ -22,10 +34,14 @@ func _init() -> void:
 		quit(1)
 		return
 	var pending := {}
-	for id: String in FILL:
+	for id: String in fills:
 		var def := load("res://data/items/"+id+".tres") as ItemDef
-		var path := source.path_join(id+".png")
-		if not def or def.id != StringName(id) or def.shape.size_rotated(0) != Vector2i.ONE or not def.tags.has(&"valuable"):
+		var folder := source
+		if metals:
+			folder = source.path_join("valuables_six" if id == "glazed_inkstone" else "precious_metals")
+		var path := folder.path_join(id+".png")
+		var span: Vector2i = SPANS.get(id,Vector2i.ONE)
+		if not def or def.id != StringName(id) or def.shape.size_rotated(0) != span or not def.tags.has(&"valuable"):
 			push_error("Unexpected definition for "+id)
 			quit(1)
 			return
@@ -48,9 +64,9 @@ func _init() -> void:
 		icon.fix_alpha_edges()
 		Bake._paint(icon,brush,id)
 		for px: int in [60,160]:
-			var result := Bake._fit(icon,Vector2i.ONE*px,px,FILL[id],id)
+			var result := Bake._fit(icon,span*px,px,fills[id],id)
 			var box := Bake.Art.opaque_bounds(result)
-			var offset := Vector2(box.position)+Vector2(box.size)*0.5-Vector2.ONE*px*0.5
+			var offset := Vector2(box.position)+Vector2(box.size)*0.5-Vector2(span)*px*0.5
 			if not box.has_area() or offset.length() > px*0.04:
 				push_error("Check centering for "+id)
 				quit(1)
@@ -68,5 +84,5 @@ func _init() -> void:
 				push_error("Failed to save "+path)
 				quit(1)
 				return
-	print("SIX_BAKE_OK files=",pending.size()," write=","--write" in args)
+	print("METALS_BAKE_OK files=" if metals else "SIX_BAKE_OK files=",pending.size()," write=","--write" in args)
 	quit()

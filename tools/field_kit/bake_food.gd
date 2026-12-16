@@ -118,6 +118,12 @@ static func _fit(raw: Image, size_px: Vector2i, px: int, fill: float, id: String
 	var factor := Vector2(size_px)/Vector2(pic.get_size())
 	var dims := (Vector2(pic.get_size())*minf(factor.x,factor.y)*fill).round()
 	pic.resize(int(dims.x),int(dims.y),Image.INTERPOLATE_LANCZOS)
+	if id in ["silver_goblet","gold_torque","gilded_phiale","glazed_inkstone"]:
+		# The tight crop leaves less than a pixel outside the contour.
+		var padded := Image.create_empty(pic.get_width()+4,pic.get_height()+4,false,Image.FORMAT_RGBA8)
+		padded.blit_rect(pic,Rect2i(Vector2i.ZERO,pic.get_size()),Vector2i(2,2))
+		pic = padded
+		_ink_edge(pic,0.18*px/60.0)
 	var pos := (size_px-pic.get_size())/2
 	if OPTICAL.has(id):
 		var shift: Vector2 = OPTICAL[id]
@@ -135,9 +141,27 @@ static func _fit(raw: Image, size_px: Vector2i, px: int, fill: float, id: String
 	out.blend_rect(pic,region,pos)
 	return out
 
+# Add a fraction of a pixel along the silhouette, leaving engraved lines intact.
+static func _ink_edge(pic: Image, amount: float) -> void:
+	var mask := pic.duplicate() as Image
+	var ink := Color("361f16")
+	for y in range(1,pic.get_height()-1):
+		for x in range(1,pic.get_width()-1):
+			var c := mask.get_pixel(x,y)
+			if c.a >= 1.0:
+				continue
+			var across := maxf(mask.get_pixel(x-1,y).a,mask.get_pixel(x+1,y).a)
+			var down := maxf(mask.get_pixel(x,y-1).a,mask.get_pixel(x,y+1).a)
+			var added := (maxf(across,down)-c.a)*amount
+			if added > 0.0:
+				ink.a = added/(1.0-c.a)
+				pic.set_pixel(x,y,ink.blend(c))
+
 # The masks below refer to the opaque crop, before fitting or adding shadows.
 const METALS := {
 	"brass_compass":"gold", "silver_brooch":"silver",
+	"silver_bar":"silver", "silver_ingot_large":"silver", "silver_goblet":"silver",
+	"gold_ingot":"gold", "gold_torque":"gold", "gilded_phiale":"gold",
 	"bronze_official_seal":"bronze", "gilded_ring":"gold",
 	"golden_laurel":"gold", "golden_peacock":"gold", "golden_colossus":"gold",
 	"golden_chariot":"gold", "bronze_ritual_vessel":"bronze", "gilded_bust":"gold",

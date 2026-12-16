@@ -11,6 +11,13 @@ const LAYOUT := (
 	"jeweled_crown . poison_vial gilded_ring salve warped_obsidian pearl_pendant sealed_wine_jar . " +
 	". . insect_amber roast_meat_3 . mead gold_nugget . ."
 )
+const METAL_LAYOUT := (
+	"ale . silver_nugget silver_bar . silver_ingot_large . . silver_goblet " +
+	". . gold_nugget gold_bar . gold_ingot . . . " +
+	"roast_meat_2 . gilded_ring emerald blood_ruby silver_brooch glazed_inkstone meat_stew . " +
+	"amethyst_geode . gold_torque . healing_draught gilded_phiale . sealed_wine_jar . " +
+	". . brass_compass bronze_official_seal . bandage_roll dried_fruit . ."
+)
 const SIZES := [80,60,48]
 const CENTER := Vector2(606,508)
 const DETAIL := Vector2(1194,508)
@@ -22,8 +29,10 @@ var tile: Texture2D
 var selected := 0
 var capturing := false
 var baseline := false
+var metals := false
 
 func _ready() -> void:
+	metals = "--metals" in OS.get_cmdline_user_args()
 	db.load_dir()
 	if not _populate():
 		get_tree().quit(1)
@@ -44,7 +53,7 @@ func _ready() -> void:
 		_capture(args[-1],"--record" in args)
 
 func _populate() -> bool:
-	var slots := LAYOUT.split(" ",false)
+	var slots := (METAL_LAYOUT if metals else LAYOUT).split(" ",false)
 	var seen := {}
 	if slots.size() != GRID.x*GRID.y:
 		return false
@@ -86,13 +95,15 @@ func _draw() -> void:
 	var px := board.cell_px
 	var dims := Vector2(GRID)*px
 	_label("行囊混装    ·    每格 %d 像素" % int(px),int(CENTER.x),256,31,"f5d6a5")
-	_label("血色红宝石",int(DETAIL.x),256,31,"f5d6a5")
+	_label("釉彩砚" if metals else "血色红宝石",int(DETAIL.x),256,31,"f5d6a5")
 	draw_texture_rect(cloth,Rect2(CENTER-dims*0.5,dims).grow(0.1*px),false)
 	draw_texture_rect(tile,Rect2(DETAIL-Vector2.ONE*180,Vector2.ONE*360),false)
-	ItemPainter.draw_art(self,db.get_def("blood_ruby"),0,DETAIL-Vector2.ONE*160,320)
+	ItemPainter.draw_art(self,db.get_def("glazed_inkstone" if metals else "blood_ruby"),0,DETAIL-Vector2.ONE*160,320)
 	var state := "六件待绘道具沿用旧图" if baseline else "贵重品、食物与药剂"
+	if metals:
+		state = "金银器与釉彩砚重绘前" if baseline else "金银器与釉彩砚重绘后"
 	_label("%d 件    ·    %s" % [grid.items().size(),state],int(CENTER.x),778,23,"d8b683")
-	_label("中心加速    ·    快亮慢退",int(DETAIL.x),778,23,"d8b683")
+	_label("单格道具    ·    局部放大" if metals else "中心加速    ·    快亮慢退",int(DETAIL.x),778,23,"d8b683")
 	_label("空格切换 80 / 60 / 48 像素",800,925,20,"bc9e80")
 
 func _capture(dir: String, video: bool) -> void:

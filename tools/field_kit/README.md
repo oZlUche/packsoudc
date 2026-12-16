@@ -61,3 +61,16 @@ godot --rendering-method gl_compatibility --resolution 1600x1000 res://tools/fie
 ```
 
 验收外部分支时可用 `-- --source <母图目录>`，默认只校验。试装采用与前几批相同的亚麻底板和实际 InventoryView，关掉稀有度底色。空格轮换 80、60、48 像素，摆位由游戏物品定义校验。六件均沿用原有 ID 和占格。
+
+## 金银器与釉彩砚
+
+[本批母图与提示词](masters/precious_metals/prompts.md)包括银条、大银锭、金锭、银酒杯、金项圈和鎏金祭碗的绘制说明。釉彩砚更新于 `masters/valuables_six/glazed_inkstone.png`，上批提示词保留原始设计。金银块、金条、罗盘和银质胸针等沿用现有成品，可在同一包内比较两批的比例、金属反光和轮廓。
+
+```sh
+godot --headless --script res://tools/field_kit/bake_valuables_six.gd -- --metals
+godot --headless --script res://tools/field_kit/bake_valuables_six.gd -- --metals --write
+godot --headless --import
+godot --rendering-method gl_compatibility --resolution 1600x1000 res://tools/field_kit/valuables_six.tscn -- --metals
+```
+
+加 `--metals` 后，烘焙器的 `--source` 指向同时包含 `precious_metals/` 和 `valuables_six/` 的母图根目录。按实际占格等比缩放，每格输出 60 和 160 像素两档。试装场景左侧是 24 件道具占满的 9×5 行囊，右侧放大一格釉彩砚。空格键轮换格宽。
