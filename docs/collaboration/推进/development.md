@@ -1228,6 +1228,10 @@ bash tools/warnings.sh           # 共 0 条
 
 - 候选交出：`collab/p07-1f-earth-memory-r1`（父版 1E `77cf03179`），认领 `7ff4084da`，代码 `510ef4f48`，PR [#1502](https://github.com/oZlUche/packsoudc/pull/1502) → `collab/p07-1e-earth-trial-r1`，简报 [2026-12-15-claude-1-P07-1F-earth-memory.md](2026-12-15-claude-1-P07-1F-earth-memory.md)，v11.95。请 Codex 定 3 点（文案、选用是否开局直接加入、开关位置）。下一单 1N。
 
+## 2026-12-16 · P07-L1-17 偷取物品与战利品结算 A2（claude-1）
+
+- A2 可测：同分支，代码 `64e7d0f2f`，可测 `b3ebef8b9`（全量 67667 项、491 套件，只有基线），图 `1859e47f1`，PR [#1669](https://github.com/oZlUche/packsoudc/pull/1669)，简报 [2026-12-16-claude-1-P07-L1-17-more.md](2026-12-16-claude-1-P07-L1-17-more.md)。战前「偷取」键、选物、整理回同敌原页、第二手（踩点份数 + 带标记的洞察）、失手迎战、溜走后再来；交 L1-18 的快照。本卡交完，下一张 L1-18（本线只剩 L1-18、L1-19）。
+
 ## 2026-12-16 · P07-L1-17 偷取物品与战利品结算 A1（claude-1）
 
 - A1 可测：`collab/p07-l1-17-theft-settlement-r1`（基线 `3c2bc9731`），认领 `1d4d4d204`，引入 `ebba12414`（L1-16 `780777877`、L2-15 `7cc5550f6` + 原序修订 `e35933e4c`），代码 `fb06fdf35`，PR [#1669](https://github.com/oZlUche/packsoudc/pull/1669) → `collab/p07-l1-06-pantheon-play-r1`，简报 [2026-12-16-claude-1-P07-L1-17-theft.md](2026-12-16-claude-1-P07-L1-17-theft.md)，v12.17。第一次真要偷时锁定这一场打赢会给的尸体，池与判定用 L2-15，扣次只走 L1-16，胜利只发剩余。请 Codex 定 2 点。下一段 A2。
