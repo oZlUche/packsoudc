@@ -1232,3 +1232,4 @@ bash tools/warnings.sh           # 共 0 条
 
 - A1 看见错过的出手机会：可测 `a4416ef5e`，PR [#1590](https://github.com/oZlUche/packsoudc/pull/1590) → `collab/p07-l1-06-pantheon-play-r1`，简报 [2026-12-16-claude-1-P07-L1-10-brute-clue.md](2026-12-16-claude-1-P07-L1-10-brute-clue.md)，v12.10。
 - A2 用当前强度换晚一击：可测 `b719f56f3`，简报 [2026-12-16-claude-1-P07-L1-10-brute-held.md](2026-12-16-claude-1-P07-L1-10-brute-held.md)。下一单 L1-11。
+- 返修 QA-Brute-Delay（fix-03）：选牌回调与英文取帧，PR [#1629](https://github.com/oZlUche/packsoudc/pull/1629) → 本分支，简报 [2026-12-16-claude-QA-Brute-Delay-L1-10.md](2026-12-16-claude-QA-Brute-Delay-L1-10.md)。

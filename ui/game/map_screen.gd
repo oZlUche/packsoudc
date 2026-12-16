@@ -1589,33 +1589,32 @@ func show_level_pick() -> bool:
 	if trial != "":
 		var box := EarthTrialBox.new(flow, trial)
 		panel.add_child(box)     # 选牌面板本身是竖排：排在三张牌和下面那排键之后
-		lv.picked.connect(func(_card: StringName) -> void:
-			if is_instance_valid(box):
-				box.queue_free(), CONNECT_ONE_SHOT)     # 这一时机选完了牌：这一块跟着收（没答 = 这次不试，下次普通选牌再给）
+		close_on_pick(lv, box)     # 这一时机选完了牌：这一块跟着收（没答 = 这次不试，下次普通选牌再给）
 	var hunt := flow.hunt_run_offer()     # P07-L1-03：奉狩猎、见过第一档线索后，普通选牌附一块可跳过的「分标」试用
 	if hunt != "":
 		var hbox := P07HuntRunBox.new(flow, hunt)
 		panel.add_child(hbox)
-		lv.picked.connect(func(_card: StringName) -> void:
-			if is_instance_valid(hbox):
-				hbox.queue_free(), CONNECT_ONE_SHOT)
+		close_on_pick(lv, hbox)
 	var sun := flow.sun_run_offer()     # P07-L1-05：奉日神、见过昼夜线索（或开着偏好）后，普通选牌附一块可跳过的「借明」
 	if sun != "":
 		var sbox := P07SunRunBox.new(flow, sun)
 		panel.add_child(sbox)
-		lv.picked.connect(func(_card: StringName) -> void:
-			if is_instance_valid(sbox):
-				sbox.queue_free(), CONNECT_ONE_SHOT)
+		close_on_pick(lv, sbox)
 	var brute := flow.brute_delay_run_offer()     # P07-L1-10：奉蛮神、见过怒气线索后，普通选牌附一块可跳过的「压怒」
 	if brute != "":
 		var bbox := P07BruteDelayRunBox.new(flow, brute)
 		panel.add_child(bbox)
-		lv.picked.connect(func(_card: StringName) -> void:
-			if is_instance_valid(bbox):
-				bbox.queue_free(), CONNECT_ONE_SHOT)
+		close_on_pick(lv, bbox)
 	if CoachOverlay.due(flow, LEVEL_COACH):
 		_show_level_coach.call_deferred()     # 377：第一次升级讲一遍三选一（等这一帧排好版再指）
 	return true
+
+
+## QA-Brute-Delay（L1-10）：选牌框下附的那块（[param box]）选完牌跟着收。接的是这块自己的 queue_free：
+## 这块先没了（跳过、关掉选牌框）时引擎自己断开，不留一个抓着已释放节点的回调（以前每关一次就多一次「Lambda capture … was freed」）
+static func close_on_pick(lv: LevelModule, box: Node) -> void:
+	if lv != null and box != null:
+		lv.picked.connect(box.queue_free.unbind(1), CONNECT_ONE_SHOT)
 
 
 ## 377（作者 11-22：序章三删了，升级靠第一次弹牌时的讲解教）：三张挑一张、重选、禁用各指一下；看完记进 coach_seen

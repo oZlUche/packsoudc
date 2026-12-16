@@ -1,0 +1,15 @@
+== lambda exit 1
+  失败  2 / 7 项断言未通过，另有 0 项未覆盖
+    ✗ [QA-Brute-Delay L1-10 · 选牌框下附的那块：先释放则连接自动断开、选牌不再回调；还在则选牌后收起，只一次] 那块释放：连接跟着断开（不留失效回调）
+    ✗ [QA-Brute-Delay L1-10 · 选牌框下附的那块：先释放则连接自动断开、选牌不再回调；还在则选牌后收起，只一次] 关开三次：一条都不剩
+== no_one_shot exit 1
+  失败  1 / 7 项断言未通过，另有 0 项未覆盖
+    ✗ [QA-Brute-Delay L1-10 · 选牌框下附的那块：先释放则连接自动断开、选牌不再回调；还在则选牌后收起，只一次] 一次性：选完就断开
+== wrong_time exit 1
+  LOGLINE 73 4.8s  Enemy attack: lost 4 Health, gained 2 Rage stacks, gone at 4.6 s. Struck 14 times meanwhile, the last by Knife at 4.2 s. After it was gone, Knife struck at 4.8 s.
+  LOGLINE MISS split: 0 rows read "0.7s  Held Rage: of these 2 stacks, 1 now and 1 held until 2.6 s."
+  LOGLINE MISS enter: 0 rows read "2.7s  1 held Rage stacks activate."
+== old_head exit 1
+  LOGLINE 73 4.8s  Enemy attack: lost 4 Health, gained 2 Rage stacks, gone at 4.6 s. Struck 14 times meanwhile, the last by Knife at 4.2 s. After it was gone, Knife struck at 4.8 s.
+  LOGLINE 5 0.6s  Held Rage: of these 2 stacks, 1 now and 1 held until 2.6 s.
+  LOGLINE MISS enter: 26 rows read "2.6s  1 held Rage stacks activate."

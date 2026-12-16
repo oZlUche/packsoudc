@@ -22,6 +22,8 @@ var _map
 var _at := 0.0
 var _live: BattleResult = null
 var _pan = null
+## QA-Brute-Delay：按事件取帧没对上的次数（有就非零退出）
+var _missed := 0
 
 
 func _initialize() -> void:
@@ -119,12 +121,12 @@ func _process(_d: float) -> bool:
 		print("LIVE ", P07BruteDelayRun.account(_live), " LAST ", _run.brute_delay_run.get("last", {}))
 		_seek(_time_of("split") + 0.05)
 	if _f == 95:
-		_scroll_log(P07BruteDelayRunText.tx("split").split("%d")[0])
+		_scroll_exact("split")
 	if _f == 105:
 		shot("5_split")
 		_seek(_time_of("enter") + 0.05)
 	if _f == 115:
-		_scroll_log(P07BruteDelayRunText.tx("enter").split("%d")[0] + str(int(P07BruteDelayRun.account(_live).get("later", 0))))
+		_scroll_exact("enter")
 	if _f == 125:
 		shot("6_enter")
 		Support.settle(_flow)
@@ -140,7 +142,7 @@ func _process(_d: float) -> bool:
 		_pan.free()
 		Route._free(_g)
 		Support.cleanup(PREFIX)
-		quit(0)
+		quit(1 if _missed > 0 else 0)
 	return false
 
 
@@ -174,3 +176,39 @@ func _scroll_log(head: String) -> void:
 				for sc in box.find_children("*", "ScrollContainer", true, false):
 					(sc as ScrollContainer).scroll_vertical = int(rtl.get_line_offset(i))
 				return
+
+
+## QA-Brute-Delay（L1-10 英文取帧）：这一场压怒那条 [param act] 的整行 —— 时刻（战记的「%.1fs」）加整句。
+## 英文的「生效」以数字开头，按句子开头找只剩一个数字，会先撞上前面别的行；这里整行对上才算，没对上或对上不止一行就记失败
+func _scroll_exact(act: String) -> void:
+	var row := {}
+	for r in P07BruteDelay.lines_of(_live.log if _live != null else []):
+		if String(r["act"]) == act and row.is_empty():
+			row = r
+	var screen = _g.overlay()
+	var box: Control = screen.view().log_box() if screen != null and screen.screen == GameFlow.Screen.BATTLE and screen.view() != null else null
+	if row.is_empty() or box == null:
+		_miss(act, "no %s event or no battle log" % act)
+		return
+	var whole := (UiText.t("log.time") % StatMath.to_float(int(row["t"]))) + "  " + P07BruteDelayRunText.log_text(row, func(_i: int) -> String: return "")
+	var hits: Array = []
+	for l in box.find_children("*", "RichTextLabel", true, false):
+		var label := l as RichTextLabel
+		var rows := label.get_parsed_text().split("\n")
+		for i in rows.size():
+			if rows[i].strip_edges() == whole:
+				hits.append([label, i])
+	if hits.size() != 1:
+		_miss(act, "%d rows read \"%s\"" % [hits.size(), whole])
+		return
+	var rtl: RichTextLabel = hits[0][0]
+	var at: int = hits[0][1]
+	print("LOGLINE ", at, " ", rtl.get_parsed_text().split("\n")[at])
+	rtl.scroll_to_line(at)
+	for sc in box.find_children("*", "ScrollContainer", true, false):
+		(sc as ScrollContainer).scroll_vertical = int(rtl.get_line_offset(at))
+
+
+func _miss(act: String, why: String) -> void:
+	_missed += 1
+	print("LOGLINE MISS ", act, ": ", why)
