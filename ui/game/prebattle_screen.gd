@@ -428,6 +428,8 @@ func open_sun_pick() -> P07SunRunPick:
 	var pick := P07SunRunPick.new(P07SunRun.receivers(flow.run), int(P07SunRun.plan_now(flow.run).get("uid", 0)), P07SunRun.last_line(flow.run))
 	frame.content.add_child(pick)
 	pick.closed.connect(close_sun_pick)
+	pick.looked.connect(_mark_sun)     # QA-Sun-Run：选中哪件就在背包上描出它的原格（同名靠这个和位置对上）
+	_mark_sun(pick.current)
 	pick.submitted.connect(func(uid: int) -> void:
 		flow.sun_run_submit(uid)
 		_sun_btn.text = _sun_label())
@@ -447,6 +449,29 @@ func close_sun_pick() -> void:
 	if _sun_page != null:
 		_sun_page.queue_free()
 		_sun_page = null
+	_mark_sun(0)
+
+
+## QA-Sun-Run：背包上描出正在看的那件（0 = 收掉）。借选中描边，只在选择块开着时有
+func _mark_sun(uid: int) -> void:
+	var bv: Variant = _inv.get("board_view") if _inv != null else null
+	if not (bv is InventoryView):
+		return
+	if uid > 0:
+		(bv as InventoryView).set_selection([uid])
+	else:
+		(bv as InventoryView).clear_selection()
+
+
+## 测试用：背包上描着的那几件
+func sun_marked() -> Array[int]:
+	var bv: Variant = _inv.get("board_view") if _inv != null else null
+	var out: Array[int] = []
+	if bv is InventoryView:
+		for uid in (bv as InventoryView).selection:
+			out.append(int(uid))
+	out.sort()
+	return out
 
 
 ## 测试用：「借明」键 / 选择那一块

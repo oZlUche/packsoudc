@@ -1,11 +1,14 @@
 ## QA-Sun-Run「同名装备辨认」：背包里同名的武器不止一件时，借明选择键、已定那一句、战前屏的键都带上它此刻所在的格
-## （左上角那一格，从 1 数行、列）；只有一件的照旧只写名字。绑定仍按实例编号：挪了位置显示新格，
-## 拿出背包就不算已定，不会换成同名的另一件，放回原件又算。
+## （左上角那一格，从 1 数行、列）；只有一件的照旧只写名字。选择块开着时，正在看的那件在背包上描出原格，收起就收掉。
+## 绑定仍按实例编号：挪了位置显示新格，拿出背包就不算已定，不会换成同名的另一件，放回原件又算。
 extends RefCounted
 
 const Support := preload("res://tests/run/flow_support.gd")
 const NodeScreens := preload("res://tests/ui/test_node_screens.gd")
 const PREFIX := "qa_sun_run_name"
+const Formal := preload("res://tests/run/p04_formal.gd")
+const Route := preload("res://tests/ui/test_p07_1e_share_route.gd")
+const Flow := preload("res://tests/ui/test_p07_sun_run_flow.gd")
 
 
 ## 奉日神、接受了借明的一局，背包里放两把同名武器。返回 {flow, a, b, solo}（a、b 同名，solo 另一件只有一把的武器，没有 = null）
@@ -136,3 +139,49 @@ static func frame_pick_keys(t: TestCase, root: Window) -> void:
 	t.eq((old.find_child("SunWeapon_5", true, false) as Button).text, "Knife", "没有叫法的旧数据：照旧写名字")
 	old.free()
 	UiText.lang = was
+
+
+static func frame_board_mark(t: TestCase, root: Window) -> void:
+	t.begin("QA-Sun-Run 同名辨认 · 正式战前屏：选择块开着时背包上描出正在看的那件，换一件跟着换，收起收掉；同名的键带格")
+	var g := Formal.game(root, PREFIX)
+	var flow: GameFlow = g.flow
+	flow.settings.earth_trial = true
+	Formal.open_temple(flow, Flow.SUN)
+	var run := Formal.depart(g, int(Route.ROUTE["seed"]), &"", -1, Flow.SUN)
+	if run == null or not flow.pick_spawn(int(Route.ROUTE["entry"])):
+		t.check(false, "出发奉日神、选出生点")
+		Route._free(g)
+		return
+	run.sun_run["trial_run"] = run.run_id     # 测试控制：直接算本趟接受了借明（接受的路线见一线 frame_route）
+	var target := Flow._next_battle(run)
+	t.check(target >= 0 and Support.walk_to(flow, target, GameFlow.Screen.PREBATTLE), "走到战斗点 %d 的战前屏" % target)
+	var pre = g.overlay()
+	if pre == null or pre.screen != GameFlow.Screen.PREBATTLE:
+		Route._free(g)
+		return
+	var pick: P07SunRunPick = pre.open_sun_pick()
+	t.not_null(pick, "弹选择")
+	if pick == null:
+		Route._free(g)
+		return
+	t.eq(pre.sun_marked(), [pick.current] if pick.current > 0 else [], "打开：背包上描出正在看的那件")
+	var rows: Array = P07SunRun.receivers(run)["rows"]
+	var names := {}
+	for row in rows:
+		names[String(row["name"])] = int(names.get(String(row["name"]), 0)) + 1
+	for row in rows:
+		var k := pick.find_child("SunWeapon_%d" % int(row["uid"]), true, false) as Button
+		var dup := int(names[String(row["name"])]) > 1
+		t.check(k != null and (k.text != String(row["name"])) == dup, "%s：%s" % [k.text if k != null else "?", "同名带格" if dup else "只写名字"])
+	var other := 0
+	for row in rows:
+		if other == 0 and String(row["why"]) == "" and int(row["uid"]) != pick.current:
+			other = int(row["uid"])
+	if other > 0:
+		(pick.find_child("SunWeapon_%d" % other, true, false) as Button).pressed.emit()
+		t.eq(pre.sun_marked(), [other], "换一件：描边跟着换")
+	pre.close_sun_pick()
+	t.eq(pre.sun_marked(), [] as Array[int], "收起：描边收掉")
+	t.eq(P07SunRun.plan_now(run), {}, "只看不定：没有已定")
+	Route._free(g)
+

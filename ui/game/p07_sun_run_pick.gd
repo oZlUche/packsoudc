@@ -7,6 +7,8 @@ extends VBoxContainer
 signal closed
 signal submitted(uid: int)
 signal cancelled
+## 正在看的那件换了（QA-Sun-Run：战前屏在背包上描出它的原格）
+signal looked(uid: int)
 
 const WIDTH := 460.0
 const KEY_SIZE := Vector2(150, 34)
@@ -97,6 +99,7 @@ func select(uid: int) -> int:
 	shut.name = "SunClose"
 	shut.pressed.connect(func() -> void: closed.emit())
 	foot.add_child(shut)
+	looked.emit(current)
 	return current
 
 
