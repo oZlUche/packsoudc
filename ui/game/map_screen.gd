@@ -24,6 +24,7 @@ const LOG_HEIGHT := 220
 
 var _run: RunState = null
 var _view: MapView
+var _rush_layer: P07AndreusRushRunLayer = null     # P07-L1-08
 ## 150（作者定）：顶上的读数（倒计时、行动点、体力、货币、信仰……）都是能摆放的组件，按布局文件摆在地图那一块上
 var _hud_host: HudHost
 ## 150：调试台抽屉（139 那个），里面是「摆读数」
@@ -1290,6 +1291,8 @@ func _build() -> void:
 	_view = MapView.new()
 	_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	area.add_child(_view)
+	_rush_layer = P07AndreusRushRunLayer.new(flow, _view)     # P07-L1-08：暗记的箭头与纸签，盖在路网上、读数层下
+	area.add_child(_rush_layer)
 	_hud_host = HudHost.new()
 	_hud_host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_hud_host.arranged.connect(func():
@@ -1732,6 +1735,10 @@ func earth_trial_box() -> EarthTrialBox:
 
 
 ## P07-L1-03：选牌框下那一块「分标」试用（没附 / 已经答了 = null）
+func rush_layer() -> P07AndreusRushRunLayer:
+	return _rush_layer
+
+
 func hunt_run_box() -> P07HuntRunBox:
 	return _level_pick.find_child("HuntRun", true, false) as P07HuntRunBox if _level_pick != null else null
 ## P07-L1-05：选牌框下那一块「借明」（没附 / 已经答了 = null）
