@@ -1,0 +1,4 @@
+SHOT /tmp/gh/shots2/p07_feint_en_small_1_slot6.png
+SHOT /tmp/gh/shots2/p07_feint_en_small_2_prebattle.png
+SHOT /tmp/gh/shots2/p07_feint_en_small_3_pick.png
+SHOT /tmp/gh/shots2/p07_feint_en_small_4_battle.png

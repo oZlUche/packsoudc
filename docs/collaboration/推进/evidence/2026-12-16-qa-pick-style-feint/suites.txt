@@ -1,0 +1,8 @@
+# 修复分支 fix/QA-Pick-Style-Feint，可测 29c2db41c（基线 L1-09 34bb7febf）
+test_qa_pick_style_feint        通过  25 项断言，1 个套件
+andreus_feint_run               通过  84 项断言，2 个套件
+andreus_opener                  通过  188 项断言，1 个套件
+faithless                       通过  645 项断言，5 个套件
+prebattle                       通过  109 项断言，2 个套件
+check_scripts                   EXIT 0
+warnings                        共 3 条（tools/field_kit/bake.gd INTEGER_DIVISION 基线）

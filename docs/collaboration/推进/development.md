@@ -1231,3 +1231,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-16 · P07-L1-09 A1 安德烈乌斯【先手准备】：保住先手（claude-1）
 
 - 候选交出：`collab/p07-l1-09-andreus-feint-run-r1`（基线 `3c2bc9731`），认领 `e32cf5d5d`，L2-03 引入 `850be1ed4`，可测 `d70212308`，PR [#1580](https://github.com/oZlUche/packsoudc/pull/1580) → `collab/p07-l1-06-pantheon-play-r1`，简报 [2026-12-16-claude-1-P07-L1-09-andreus-prep.md](2026-12-16-claude-1-P07-L1-09-andreus-prep.md)。下一段 A2 佯退。
+
+## 2026-12-16 · 修复线 QA-Faithless-Scout L1-09 假退选件
+
+- `fix/QA-Pick-Style-Feint`（基线 `34bb7febf`），可测 `29c2db41c`：同名带行列，选中改共用 `PickKey`（方案 A）。简报 [2026-12-16-claude-QA-Pick-Style-Feint.md](2026-12-16-claude-QA-Pick-Style-Feint.md)。
