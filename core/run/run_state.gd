@@ -130,6 +130,8 @@ var faith_temples: Array[StringName] = []
 var faith_converted := false
 ## P07-L1-04：无信者这一趟的出征身份与专属牌记录（[P07FaithlessRun]）。空 = 旧档或没建（不猜成无信）
 var faithless_run: Dictionary = {}
+## P07-L1-08：安德烈乌斯 01P4 暗记的账（[P07AndreusRushRun]）；没拿过是空的
+var andreus_rush: Dictionary = {}
 ## 报告 377：开局模块输入里信仰开关那一格的键（`{"enabled", "bless", "xp_bonus"}`）
 const FAITH_INPUT := &"faith_access"
 ## 432：开局模块输入里科技给角色棋盘加的列、行（{"bonus": [列, 行]}，[method GameFlow.character_board_size]）
@@ -1559,12 +1561,14 @@ func _wire_events() -> void:
 	travel.arrival_gate = _arrival_gate     # 134：猎手战插在进点的事件队列前面
 	# 082：技能与信力
 	_ensure_skills()
-	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, _type: StringName) -> void:
+	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, type: StringName) -> void:
+		P07AndreusRushRun.before_battle(self, enemy, type, events.fight_node if events != null else null)     # P07-L1-08：暗记在偷袭旗之前接手
 		skills.prepare_battle(me, enemy)     # 开打前：立了旗的技能改双方的战斗单位
 		EarthHeavenPerk.consume_jade(self))     # 大地之神【玉石俱焚】：伤害已经编进去了，这一下把那件消耗掉
 	faith_power = FaithPower.new()
 	faith_power.setup(self)
 	_wire_faith_power()
+	stepped.connect(func(id: int, reason: StringName) -> void: P07AndreusRushRun.on_stepped(self, id, reason))     # P07-L1-08：步行到达留暗记
 	board.changed.connect(refresh_encumbrance)     # 129
 	_encumbrance_level = encumbrance_level()
 	refresh_encumbrance()
@@ -1826,6 +1830,8 @@ func to_dict() -> Dictionary:
 		out["loot_commits"] = loot_commits
 	if not faithless_run.is_empty():
 		out["faithless_run"] = faithless_run.duplicate(true)     # P07-L1-04：没有不写键，旧档逐字节不变
+	if not andreus_rush.is_empty():
+		out["andreus_rush"] = andreus_rush.duplicate(true)     # P07-L1-08：同上
 	return out
 
 
@@ -1923,6 +1929,7 @@ static func from_dict(
 	s.difficulty_rules = String(d.get("difficulty_rules", ""))
 	s._read_faith_access(d.get("faith_access", {}))     # 377：老档没有 = 照旧有信仰、有赐福
 	s.faithless_run = P07FaithlessRun.restore(d.get("faithless_run", null))     # P07-L1-04
+	s.andreus_rush = P07AndreusRushRun.restore(d.get("andreus_rush", null))     # P07-L1-08
 	for raw in d.get("intel_seen", []):     # 360 A11；旧档没有 = 空（开局之后走一步就补上）
 		s.intel_seen[int(raw)] = true
 	s.hunters_saved = d.get("hunters", {}) if d.get("hunters", {}) is Dictionary else {}

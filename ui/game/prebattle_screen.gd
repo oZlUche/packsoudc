@@ -47,6 +47,7 @@ var _belt_row: HBoxContainer = null
 var _hunt_btn: Button = null     # P07-L1-03
 var _hunt_page: Control = null
 var _sun_btn: Button = null     # P07-L1-05
+var _marks_line: Label = null     # P07-L1-08
 var _sun_page: Control = null
 var _inv: Control
 ## 157：两边的名牌
@@ -163,6 +164,11 @@ func open(payload: Dictionary) -> void:
 	if amb != null:
 		_ambush_btn = _make_art_key(AMBUSH_ART, UiText.t("pre.ambush"), amb.describe(), func(): ambush())
 		buttons.add_child(_ambush_btn)
+		var marks := P07AndreusRushRun.prebattle_line(flow.run)     # P07-L1-08：这一点有暗记，偷袭多削多少
+		if marks != "":
+			_marks_line = _wrapped(marks, 13, UiTheme.INK, 220.0)
+			_marks_line.name = "MarksLine"
+			buttons.add_child(_marks_line)
 	for c in buttons.get_children():
 		(c as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER     # 旗比按钮高：别的按钮不跟着拉长
 	# 248：「退回」放在左下角（战旗居中，右边垫一块同宽的空位让它不偏）；地图上看得见的战斗 / 精英点才有
@@ -571,3 +577,8 @@ static func _union(parts: Array) -> Rect2:
 		out = r if out.size == Vector2.ZERO else out.merge(r)
 	return out
 #endregion
+
+
+## P07-L1-08：偷袭键旁边的暗记那一行（没有 = null）
+func marks_line() -> Label:
+	return _marks_line
