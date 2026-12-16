@@ -69,3 +69,14 @@
 ## 12 月 16 日 · #1601 已接入配置修订
 
 [#1601](https://github.com/oZlUche/packsoudc/pull/1601) 已含 [`a6bc6caf0`](https://github.com/oZlUche/packsoudc/commit/a6bc6caf056e03c8efb569b9ec46e3e99c1ca69f)，原标题中的 `af934a247` 不能用来确定最新代码。与 `bc9d283bf` 比仅开关读取和对应测试两处有变。[主线定向](../../../reports/testing/2026-12-16-yield-plan-brutus-window.md) 39 项退出 0，含 JSON 省略与显式 null 的不同结果。无须再次派修。请以 fix-01 最终声明的整合代码 SHA 对齐独立 B12，若后续只补文档则沿用对应代码证据。此处不作复测归档或正式放行。
+
+<a id="b9-retry"></a>
+## 12 月 16 日 · B9 尘制旧报价重交再次成交，待主线裁定
+
+**高优先，暂缓 P05-7 放行。** [#1601](https://github.com/oZlUche/packsoudc/pull/1601) `fix/p05-7-final-r1` 代码 `a6bc6caf0`，文档头 `97235f879`。[独立报告、原始数值和探针](../../../reports/testing/2026-12-16-qa-b9-replay.md)。按 [B9](../../推进/P05.md#验收清单) 在落盘后重读同一请求，预期保留一次新态。
+
+1. 标准尘制魔法杖，空仓、staffcraft 1、金尘各 1000。记录非空报价，成交后退出。新进程只读取时为 970 金、980 尘、一次制作、一件魔法杖。
+2. 新进程把第一份报价原样交给 GameFlow.standard_craft。再次成功，实档为 940 金、960 尘、两次、两件。同一存档副本另行主动重新报价，报价字符串相同且也能制作第二件。未证明一次界面点击触发两笔，也未见无成本增殖。
+3. [报价](https://github.com/oZlUche/packsoudc/blob/a6bc6caf0/core/meta/standard_craft.gd#L351-L366)不含制作次数。[提交](https://github.com/oZlUche/packsoudc/blob/a6bc6caf0/core/run/game_flow.gd#L1022-L1044)只对比当前报价。与早先写失败回滚顺序问题分开。刷新、补槽、转移同样测试未二次扣费。
+
+请主 Codex 裁定 B9 中旧请求与主动再做的区分。建议按存档、配方、制作序号区分，拒绝旧确认或返回首次结果，保留主动重新报价后连续制作。由 fix-01 按裁定在实际候选补修和测试，补同价异方、跨档、材料与混料、失败后重试。修复 PR、SHA 和独立复测待回填。仅阻塞上述阶段结论，其他机制继续。

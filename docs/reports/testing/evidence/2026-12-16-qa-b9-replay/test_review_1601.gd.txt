@@ -1,0 +1,51 @@
+extends RefCounted
+const P := preload("res://tests/run/test_p05_7_pairs.gd")
+const R := preload("res://tests/run/test_p05_refresh.gd")
+const S := preload("res://tests/run/test_p05_rollback.gd")
+
+static func run_extra(t: TestCase) -> void:
+	t.begin("核信仰三件的双向转移，JSON 导入与运行")
+	var items := R._content().items
+	var ctx := ContentImporter.Context.new()
+	for id in items.all_ids():
+		ctx.items[id] = items.get_def(id)
+	var base := P._baseline()
+	var more := ["blessed_longbow","blessed_shield","tibia_violence"]
+	var all := base.keys()+more
+	var m := MetaState.new(GameFlow.load_meta_rules())
+	m.funds = 100000
+	m.dust = 100000
+	var reasons := {}
+	var count := 0
+	for k in more:
+		var def := items.get_def(StringName(k))
+		print(k," ",def.tags," ",ItemAffixes.exclusion_for(def,ItemAffixes.SRC_REAL))
+		t.check(not base.has(k) and def.has_faith(),k)
+	for a in all:
+		for b in all:
+			if not a in more and not b in more:
+				continue
+			var x := P._one(items.get_def(StringName(a)),"flat")
+			var y := P._one(items.get_def(StringName(b)),"edge")
+			x.uid = 1
+			y.uid = 2
+			t.check(m.warehouse.try_add(x,true) and m.warehouse.try_add(y,true),"入仓")
+			var plan := AffixTransfer.plan(m,1,0,2,0,items)
+			var why := String(plan["why"])
+			reasons[why] = reasons.get(why,0)+1
+			t.check(why != "",str(a,b))
+			m.warehouse.remove(1)
+			m.warehouse.remove(2)
+			count += 1
+	print("baseline=",base.size()," extras=",count," reasons=",reasons)
+	t.eq(count,765,"126 × 6 + 9")
+	t.eq([m.funds,m.dust,m.process_ops],[100000,100000,0],"余额与次数")
+	for row in [["omit",true,[true,true,true]],["null",false,[false,false,false]],["[]",false,[false,false,false]],['{"fill":1}',false,[true,false,true]],['{"refresh":false,"fill":true,"transfer":false}',true,[false,true,false]]]:
+		var data := ItemAffixes.load_rules(ItemAffixes.PATH)
+		data.erase("process_open")
+		if row[0] != "omit":
+			data["process_open"] = JSON.parse_string(row[0])
+		var report := ImportReport.new()
+		ContentImporter.validate_affix_rules(ctx,report,data)
+		print(row[0]," import=",report.ok()," opens=",S._opens(data)," ",report.to_text().left(160))
+		t.eq([report.ok(),S._opens(data)],[row[1],row[2]],row[0])

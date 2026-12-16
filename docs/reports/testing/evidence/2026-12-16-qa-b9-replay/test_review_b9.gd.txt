@@ -1,0 +1,91 @@
+extends RefCounted
+const R := preload("res://tests/run/test_p05_refresh.gd")
+const F := preload("res://tests/run/test_p05_fill.gd")
+const T := preload("res://tests/run/test_p05_transfer.gd")
+const C := preload("res://tests/run/test_p05_7_routes.gd")
+
+class Capture extends GameFlow:
+	var watching := false
+	var pre: Array
+	var post: Array
+	func disk() -> MetaState:
+		return MetaSave.read(items,meta_path,meta_rules,tech_defs)
+	func snap(m: MetaState) -> Array:
+		var bag := []
+		for x in m.warehouse.items():
+			bag.append([x.uid,String(x.def.id),AffixRefresh.canon(ItemAffixes.of(x))])
+		return [m.funds,m.dust,m.craft_ops,m.process_ops,m.fill_ops,m.transfer_ops,not m.process_pending.is_empty(),bag]
+	func save_meta() -> bool:
+		if watching:
+			pre = snap(disk())
+		var written := super.save_meta()
+		if watching:
+			post = snap(disk())
+		return written
+
+static func submit(f: Capture, what: String, a: int, b: int, key: String) -> String:
+	match what:
+		"craft": return f.standard_craft(&"smith_magic_staff",StandardCraft.MODE_DUST,key)
+		"refresh": return f.refresh_affix(a,2,key)
+		"fill": return String(f.fill_affix(a,key)["why"])
+		"transfer": return String(f.transfer_affix(a,1,b,1,key)["why"])
+	return "bad case"
+
+static func run_b9(t: TestCase) -> void:
+	t.begin("B9 写前读盘、写失败、落盘未返与旧报价重交")
+	var c := R._content()
+	for what in ["craft","refresh","fill","transfer"]:
+		var f := Capture.new(c.items,c.enemies,c.sets,MetaState.new(c.meta_rules))
+		f.meta_rules = c.meta_rules
+		f.tech_defs = GameFlow.load_techs()
+		f.smith_recipes = SmithRecipeDef.load_all()
+		f.meta_path = "user://qa_b9_"+what+".json"
+		f.meta.funds = 1000
+		f.meta.dust = 1000
+		f.meta.tech_levels["staffcraft"] = 1
+		var a := 0
+		var b := 0
+		var key := ""
+		match what:
+			"craft":
+				key = StandardCraft.quote_key(StandardCraft.plan(f.meta,C._recipe("smith_magic_staff"),StandardCraft.MODE_DUST,c.items))
+			"refresh":
+				var staff := R._staff(c.items,["flat","pct","edge"])
+				f.meta.warehouse.try_add(staff,true)
+				a = staff.uid
+				key = AffixRefresh.plan(f.meta,a,2,c.items)["key"]
+			"fill":
+				var axe := F._bare(c.items,F.GREEN)
+				f.meta.warehouse.try_add(axe,true)
+				a = axe.uid
+				key = AffixFill.plan(f.meta,a,c.items)["key"]
+			"transfer":
+				var kite := T._shield(c.items,T.KITE,[["flat",1],["edge",1]])
+				var steel := T._shield(c.items,T.STEEL,[["flat",1],["room",2]])
+				f.meta.warehouse.try_add(kite,true)
+				f.meta.warehouse.try_add(steel,true)
+				a = kite.uid
+				b = steel.uid
+				key = T._quote(f,a,1,b,1)["key"]
+		t.check(f.save_meta(),what+" 初始档")
+		var before := f.snap(f.meta)
+		t.eq(f.snap(f.disk()),before,what+" 提交前")
+		f.watching = true
+		var path := ProjectSettings.globalize_path(AtomicFile.tmp_path(f.meta_path))
+		t.eq(DirAccess.make_dir_recursive_absolute(path),OK,"临时路径占位")
+		var refused := submit(f,what,a,b,key)
+		t.eq(DirAccess.remove_absolute(path),OK,"解除占位")
+		t.check(not refused.is_empty(),what+" 写失败拒绝")
+		t.eq([f.pre,f.post,f.snap(f.meta)],[before,before,before],what+" 回滚")
+		var result := submit(f,what,a,b,key)
+		t.eq(result,"",what+" 提交")
+		t.eq(f.pre,before,what+" 已扣未写读旧态")
+		var once := f.snap(f.meta)
+		t.eq(f.post,once,what+" 已写未返读新态")
+		t.check(once[0] < before[0] and once[1] < before[1],what+" 实扣")
+		f.meta = f.disk()
+		f.watching = false
+		var replay := submit(f,what,a,b,key)
+		var twice := f.snap(f.disk())
+		print("QA ",what," before=",before," first=",once," replay=",replay," disk=",twice)
+		t.eq(twice,once,what+" 重读同一请求不二次扣费")
