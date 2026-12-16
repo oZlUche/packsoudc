@@ -66,3 +66,7 @@
 [#1580](https://github.com/oZlUche/packsoudc/pull/1580) `d70212308` 的 [开场判定](https://github.com/oZlUche/packsoudc/blob/d70212308de0e54f30a5ca35f8523f3a8d5f3c48/core/run/faith/p07_andreus_opener_effect.gd#L211-L229) 沿用上述逻辑，记录本次攻击前未排除同侧受击。[复现](../../../reports/testing/2026-12-16-first-strike-scavenger.md)只实测普通对敌。将 L1-09 纳入原单合流核对，沿用上面的全挡与实扣对照，确认自伤不占对敌首段、实际掉血仍中断。未据此断定正式物品能触发。
 
 **12 月 16 日 · 合流待验**　[#1541 求饶读档](../已复测/QA-Ransom-Save-More.md)单支通过。L1-04 合流后用同一事件核 `fl_event`、`more` 和 `defeat` 同时保留，足额成交只扣一次。
+
+### 12 月 16 日 · L2-14 选牌字形
+
+[#1647](https://github.com/oZlUche/packsoudc/pull/1647) `086f5c2b3` 的[牌名表](https://github.com/oZlUche/packsoudc/blob/086f5c2b3/core/run/faith/p07_action_ledger_cards.gd#L250-L259)标注字体缺字，主线独立运行 `--a2` 可见游走、乘机。允许样例暂用这两处替代名，对应设计名鼠窜、伺机。未独立证明字库缺哪两个字。沿佯退字形项核对正式字库、候选和历史窗。补齐后按同一牌 ID 恢复原名，无须迁移存档或增加新牌。仅影响文案。

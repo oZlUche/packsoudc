@@ -135,3 +135,8 @@
 ## L1-14 A2 · 钉住敌盘退出样本
 
 [#1640](https://github.com/oZlUche/packsoudc/pull/1640) `00ae9b70b`，[定向报告](../../../reports/testing/2026-12-16-action-choice-and-pinned-board.md)。图形定向退出 0，53260 个 ObjectDB 实例、5551 个资源残留。中英三档六组取帧各退出 0，11288～11396 个实例、各 5558 个资源，伴纹理和 RID 等日志。工具本次新增钉住与侧栏两步，不能与旧四步样本直接相减认定新增泄漏。
+
+<a id="receipt-a1"></a>
+### 12 月 16 日 · L1-15 A1 退出样本
+
+[#1648](https://github.com/oZlUche/packsoudc/pull/1648) `1f0f8e8aa`，[主线定向](../../../reports/testing/2026-12-16-p07-encounter-ledger-board.md)。图形 /test_p07_battle_receipt 两套 47 项，退出 0。59524 个 ObjectDB 实例、6207 个资源仍在，三条 RenderingServer 空值，伴纹理与 RID 日志。沿本单核退出，未证实战斗中持续增长。L1-14 `098dcef60` 中英三档新样本也见同报告。
