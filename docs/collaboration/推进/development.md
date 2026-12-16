@@ -1219,3 +1219,4 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-16 · QA-Faithless-Choice L2-03 伤害覆盖补充（修复线）
 
 - 修复交出：`fix/QA-Faithless-Choice-Opener` → `collab/p07-l2-03-andreus-opener-r1`（基线 `8bdae2ce9`），代码 `9e3f33038`，简报 [2026-12-16-claude-QA-Faithless-Choice-Opener.md](2026-12-16-claude-QA-Faithless-Choice-Opener.md)。假退恰好 3 秒先走超时（同刻排前的另一件招来反击不再放手）；补测非物理、反击、反伤、付生命、全挡、护甲吸尽 43 项。攻方增伤是否放大加值、付生命的中断原因请 Codex 定。
+- 裁定补：`9ab035fd6` 按 acceptance#damage-labels，加值口径 A 不改代码；付生命扣血当刻认出是支付写「支付生命，先手中断」，只有生命差写「生命减少，先手中断」。

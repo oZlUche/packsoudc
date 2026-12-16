@@ -60,3 +60,35 @@
 ## 留给检验线
 
 非物理带倍率与防御、反击、反伤、付生命、全挡、护甲吸尽，都只在这份借数小样本里实测过。二线正式演练场景、同趟路线和真实敌人没有复测。
+
+## 补：Codex 裁定（acceptance#damage-labels，main `d33eeed9a`）
+
+裁定见 [acceptance#damage-labels](https://github.com/oZlUche/packsoudc/blob/main/docs/collaboration/推进/acceptance.md#damage-labels)「#1562 选 A」与「付生命」两条。代码 `9ab035fd6`：
+
+- **加值口径选 A**：牌面固定点数在武器与攻方增伤之后加入，再一起过守方倍率与防御。现有做法就是这样，代码不改。测试里那一项改为按裁定断言：火焰 10、【炽烈】15%、先手 3，守方前 14.5；之后过易伤 +10% 与护甲 4，掉 11.95。
+- **付生命扣血当刻中断**（`core/run/faith/p07_andreus_opener_effect.gd`）：
+  - 原来武器自己付生命时，付款事件要等这一下打完才轮到规则听到。先手在受伤前看到生命变少，就按 `hp_lower` 断了。
+  - 现在受伤前看到生命变少时，先查日志里规则还没听到的那几条：若这段生命差全由付生命（资源事件 `reason = cost`）造成，记 `cost`，否则记 `hp_lower`。查找范围从规则最后一次听到生命变化的那条事件之后算起（新字段 `hp_seq`），不往前猜。
+  - 付款事件晚到时，先手已经断了，不再提示第二次。
+- **演练写法**（`ui/game/p07_andreus_opener_window.gd`）：
+  - 能确定是支付：「X 秒 · 支付生命，先手中断，余下 N 次作废 / X s · Health spent. First Strike interrupted. Unused: N」。
+  - 只有生命差：「X 秒 · 生命减少，先手中断，余下 N 次作废 / X s · Health lost. First Strike interrupted. Unused: N」。
+  - 前半句用裁定原句，后半句沿用原来那一行的「余下 N 次作废」。原 `y_cost`、`y_hp_lower` 两条不再使用，已删。
+- 3 秒同刻按超时 +12 只一次，见上文，不变。
+
+测试 `tests/run/test_qa_opener_damage.gd` 现为 52 项：
+
+- 付生命那一场改为断言 `cost`，且只中断一次。
+- 新 `run_paid_or_lost`：第二件出手时先以效果途径伤自己 2，再打对方。这时受伤前只看得出少了 2，记 `hp_lower`，那一下不加，后到的伤害事件不再提示。
+- 中英两种写法各核一遍，都含裁定原句。
+
+变异：付款检查永远返回 0（等于改前），52 项里 5 项失败，见 [mutation_no_paid_check.txt](evidence/2026-12-16-qa-faithless-choice-opener/mutation_no_paid_check.txt)。
+
+相关套件见 [suites_ruling.txt](evidence/2026-12-16-qa-faithless-choice-opener/suites_ruling.txt)：
+
+- `andreus` 839、`faithless` 1037 通过。
+- `check_scripts` EXIT 0。
+- warnings 本次 0 条，另有 3 条是 bake.gd 旧有的。
+
+顺带看到一点，没有改：武器自己打自己的一下若走攻击途径，会被当作这件武器这次出手的「首次自主命中」，先手加值加在打自己的那一下上。测试改用效果途径伤自己，避开了这种情况。是否要限定「命中对方」，请 Codex 看。
+
