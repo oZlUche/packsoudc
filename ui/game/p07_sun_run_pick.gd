@@ -45,6 +45,7 @@ func first() -> int:
 ## 换一件（只认能选的）。返回此刻看的那件
 func select(uid: int) -> int:
 	current = uid
+	var had := PickKey.focused_name(_body)     # QA-Faithless-Scout：重建后焦点回到原来那枚签
 	for c in _body.get_children():
 		_body.remove_child(c)
 		c.queue_free()
@@ -63,9 +64,7 @@ func select(uid: int) -> int:
 		for row in data.get("rows", []):
 			var wid := int(row["uid"])
 			var ok := String(row["why"]) == ""
-			var on := wid == current
-			var k := UiTheme.flat_key(String(row.get("label", row["name"])), UiTheme.PAPER, LevelPickPanel.KEY_HOVER if on else LevelPickPanel.KEY_LINE,
-				LevelPickPanel.KEY_HOVER, UiTheme.INK if on else UiTheme.INK_SOFT, KEY_SIZE, 15)
+			var k := PickKey.make(String(row.get("label", row["name"])), wid == current and ok, KEY_SIZE, 15)     # 已选深底浅字（定了也实心），悬停只换线，焦点外框（acceptance#star-window-pick）
 			k.name = "SunWeapon_%d" % wid
 			k.disabled = not ok or chosen > 0     # 定了先取消再换
 			k.tooltip_text = "" if ok else P07SunRunText.why_text(String(row["why"]))
@@ -99,6 +98,7 @@ func select(uid: int) -> int:
 	shut.name = "SunClose"
 	shut.pressed.connect(func() -> void: closed.emit())
 	foot.add_child(shut)
+	PickKey.refocus(_body, had)
 	looked.emit(current)
 	return current
 
