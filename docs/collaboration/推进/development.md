@@ -1227,3 +1227,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-1F 战败后仍记得发现，由玩家选择下次是否加入（claude-1）
 
 - 候选交出：`collab/p07-1f-earth-memory-r1`（父版 1E `77cf03179`），认领 `7ff4084da`，代码 `510ef4f48`，PR [#1502](https://github.com/oZlUche/packsoudc/pull/1502) → `collab/p07-1e-earth-trial-r1`，简报 [2026-12-15-claude-1-P07-1F-earth-memory.md](2026-12-15-claude-1-P07-1F-earth-memory.md)，v11.95。请 Codex 定 3 点（文案、选用是否开局直接加入、开关位置）。下一单 1N。
+
+## 2026-12-16 · P07-L1-05 日神借明实战（claude-1）
+
+- 候选交出：`collab/p07-l1-05-sun-run-r1`（父版 1F `5a9e80cba`），认领 `c4664ac23`，L2-02 导入 `ddf5ab0e9`（`7b1ec6ed6` 原样），第一段 `080dbeb15`，第二段 `4ee4858d9`（可测），PR [#1540](https://github.com/oZlUche/packsoudc/pull/1540) → `collab/p07-1f-earth-memory-r1`，简报 [2026-12-16-claude-1-P07-L1-05-sun-run.md](2026-12-16-claude-1-P07-L1-05-sun-run.md)，v12.05。种子 38 一成（点 26 取回 0.6，记发现）一失（点 27 白昼打完作废）。请 Codex 定 5 点（早期进不了黑夜、同名武器、文案、偏好后是否记住武器、送晚）。下一单 L1-06。
