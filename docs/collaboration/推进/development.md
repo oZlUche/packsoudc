@@ -1215,3 +1215,4 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-0 大地免费试摆（claude-1）
 
 - 候选交出：`collab/p07-0-earth`，代码 `e60911562`（核心）+ `19b94710e`（界面）+ 字集修正，简报 [2026-12-15-claude-P07-0-earth.md](2026-12-15-claude-P07-0-earth.md)。
+- [QA-Action-Ledger theft-hand 修复](2026-12-16-claude-QA-Action-Ledger-Theft-Hand.md)（fix-01）：L2-15 按手偷取只有原封重发回首次回执，同号换手过期；第 81 行预期改为原包重发并补换手、跨遭遇、读回用例。代码 `b9e569ae1`，PR → `collab/p07-l2-15-theft-pool-r1`（勿合并）。
