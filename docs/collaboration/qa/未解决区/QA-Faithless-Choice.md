@@ -48,3 +48,5 @@
 [#1548 交件](https://github.com/oZlUche/packsoudc/blob/8bdae2ce97d0ce30b1fea9fc5c36d18686a5b05a/docs/collaboration/推进/工作中/claude-2/P07-L2-03.md)，可测 `010b3c92c`，核心同 `5a88b34cc`。二线明确演练只有物理武器，未单列敌方反击与反伤。现按[第 3～6 条裁定](../../推进/acceptance.md#opener-rules)补非物理与实际生命消耗对照。属于覆盖缺口，尚无相应功能缺陷结论。
 
 检验线查现有样本，缺项由修复线补。以非物理、有倍率和防御的首击核加值进入原始伤害且仅结算一次。分别对照攻击途径反击、反伤、付生命和全挡，核佯退触发与先手中断独立。保留同刻 3 秒超时先行负例。随原字形项反馈 SHA 与实测差集，限上述边界，不阻塞其他卡。
+
+[修复线补交](https://github.com/oZlUche/packsoudc/blob/40279a179f93a3c1c1dbc4dcc97582e71133c64d/docs/collaboration/推进/2026-12-16-claude-QA-Faithless-Choice-Opener.md) · [#1562](https://github.com/oZlUche/packsoudc/pull/1562) `9e3f33038`。据修复线，另一件同刻先出手招致反击时曾把 3 秒超时 +12 误判为全挡 +20。已交边界修订及借样 43 项，待检验线复测。保留原候选作负例，核换序、全挡与实扣、同趟只有一次加值。按[裁定 A](../../推进/acceptance.md#damage-labels)保留攻方增伤后加固定值，确认生命支付中断及原因信息不足时的通用文案。主线未复测修复版。
