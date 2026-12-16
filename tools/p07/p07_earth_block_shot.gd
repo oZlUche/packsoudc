@@ -102,10 +102,10 @@ func _process(_d: float) -> bool:
 		if _box != null:
 			_try = _box.open_try()
 	if _f == 110 and _try != null:
-		var tr = _try.current()
-		var a := P07EarthDemo.guard_uid(tr)
-		var b := P07EarthDemo.other_uid(tr)
-		print("MOVE ", tr.move(a, Vector2i(1, 1), 0), " ", tr.move(b, Vector2i(3, 1), 0))
+		var trial = _try.current()
+		var a := P07EarthDemo.guard_uid(trial)
+		var b := P07EarthDemo.other_uid(trial)
+		print("MOVE ", trial.move(a, Vector2i(1, 1), 0), " ", trial.move(b, Vector2i(3, 1), 0))
 		_try._refresh()
 	if _f == 118 and _try != null:
 		for sc in _try.find_children("*", "ScrollContainer", true, false):     # 说明栏拉到「有效格挡」那几行
