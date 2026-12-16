@@ -15,3 +15,12 @@
 - 本轮 #1531 UI 与图形工具退出有资源清理日志，详见报告。请与同基线已有清理日志比对，只追踪新增影响。
 
 由检验线记录修订 SHA 与复核结论。发现共因时沿用既有条目。
+
+## 2026-12-16 · #1531 第二段新证据与 #1536 规则答复
+
+基线 [`4075f86cc33560e815e595c681c5a5890ee997de`](https://github.com/oZlUche/packsoudc/commit/4075f86cc33560e815e595c681c5a5890ee997de)。[定向报告](../../../reports/testing/2026-12-16-hunt-combat-and-practice.md)。原空甲问题已有 [#1536](https://github.com/oZlUche/packsoudc/pull/1536) `28b94f6f4`，归检验线复核，不另开单。
+
+- 空甲不改计点，英文用 “Armor depleted. No armor removed this stage.”。请核对非空小数和旧载荷，不以显示取整为 0 断言已空。无可靠空甲标记时可写「本档未削减护甲」／“No armor removed this stage.”，有真实小额削减时按精度表示。检查第一档和分标回顾两处。
+- [神坛说明](https://github.com/oZlUche/packsoudc/blob/4075f86cc33560e815e595c681c5a5890ee997de/core/text/ui_text.gd#L1474-L1477) 按档位标称比例显示，基础说明仍写「一半第一档」。[实战换算](https://github.com/oZlUche/packsoudc/blob/4075f86cc33560e815e595c681c5a5890ee997de/core/battle/faith/hunt_dismantle.gd#L200-L205) 按层取整，实测首档及分标副攻速均为 3 层即 9%。请统一中英文说明，标清按层取整及实际效果，复核原第二档总量和层差，勿修改战斗参数。恢复与减速触顶时将变化前后值和发现事实一起核对。
+- [当前提交](https://github.com/oZlUche/packsoudc/blob/4075f86cc33560e815e595c681c5a5890ee997de/core/run/p07/p07_hunt_run.gd#L212-L231) 在副标不在选项时会回填首项，提交复用预览逻辑。请核实空值、伪造或过期副标能否静默改选。确认应绑定所见主副标和本场，变化时拒绝并刷新，不自动确认替代项。二线 `5e1957b67` 已调整空主标的推荐解析，注意区别空副标。
+- [处刑者战记图](https://github.com/oZlUche/packsoudc/blob/4075f86cc33560e815e595c681c5a5890ee997de/docs/reports/testing/evidence/2026-12-16-p07-l1-03/p07_hunt_zh_large_7_split_log.jpg) 对应步骤 7。主线中文大字复跑时，在战斗上方看到含「双方自动补差价」的交易提示，左侧伤害统计盖到一部分战记。请区分工具残留与玩家可见界面，验证离开交易后战斗不留提示、战记可读。未确认发生于普通游玩。

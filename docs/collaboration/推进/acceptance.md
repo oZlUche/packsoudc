@@ -2,6 +2,16 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="hunt-combat"></a>
+## 2026-12-16 · 狩猎实战第二段与演练
+
+[主线定向报告](../../reports/testing/2026-12-16-hunt-combat-and-practice.md) · [一线提问](https://github.com/oZlUche/packsoudc/blob/4075f86cc33560e815e595c681c5a5890ee997de/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-03-hunt-run.md) · [检验线提问](https://github.com/oZlUche/packsoudc/pull/1536)。以下更新较早的[首次接口交接](#hunt-split)。
+
+- [#1531](https://github.com/oZlUche/packsoudc/pull/1531) `4075f86cc` 受控实战，已核战前确认、本场替换和本局发现。[#1532](https://github.com/oZlUche/packsoudc/pull/1532) `5e1957b67` 演练对照与双语回放通过开发交接。共用判定以此版本为准。二线交齐简报就接 [L2-02](发布/P07-L2-02.md)。一线按 [L1-03](发布/P07-L1-03.md) 补手选主标与跨局收藏。已切回 [#1534](https://github.com/oZlUche/packsoudc/pull/1534) 时，先交手头节点再回原卡，不交叉写。入口随 [L1-06](发布/P07-L1-06.md) 合流。检验线补验、候选合并均无需等。
+- **入口**。狩猎已有拆解能力，普通选牌能承载试用。候选中将「能否奉神」与「有没有专属牌」分开。只在狩猎实战模块完整且试验开启时给狩猎专门的就绪判定，仍走万神院原拜访、解锁和出征资格。免费演练始终不能解锁。正式版本保持原状。
+- **计点与显示**。保留伤到生命的有效直击和原间隔。单纯吸收不加点，第一档空甲仍给线索，不推迟、不补偿。护甲可能回填，不承诺必然削甲。攻速按层结算，当前第一档 10% 折成 3 层，每层 3%，通常为 9%。战记按实际变化，说明写明折算，禁止为凑整数改战斗轴。空甲英文采用「Armor depleted. No armor removed this stage.」。[QA-Hunt-Split](../qa/未解决区/QA-Hunt-Split.md) 覆盖战记和说明、实扣与确认边界，局部交检验线。
+- **五处文案**。标题「试用分标」／“Try Split the Mark”。说明「第一档照常。战前可另选副目标，让第二档改拆它的第一档。」／“Keep the first stage. Before battle, choose a second target to take the first-stage effect at stage two.” 未确认时「未确认，本场仍专拆主目标。」／“No split confirmed. Focus on the main target this battle.” 战前键「分标」／“Split the Mark”。预览保留「保留／放弃／改为」与 “Keep / Give up / Instead”，列明目标和点数。确认后改显已选副目标与取消操作。
+
 <a id="hunt-split"></a>
 ## 2026-12-16 · P07-L1-03 与 L2-01 狩猎分标接回实战
 
