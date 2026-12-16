@@ -1,0 +1,30 @@
+   ok  battle-only: nothing to change, the weights from slice_ruins.json
+   ok  1 says nothing else it may become
+   ok  2 uses
+   ok  special points only: nothing to change
+   ok  10 would be a battle, no foe can be placed: not changed, nothing spent
+   ok  five slots: Far Reach, Two Readings, Take Back, Pathfinding, Star Shift
+   ok  all five slots taken
+   ok  Far Reach: 9 (three edges) shows battle 3/9, event 2/9, search 2/9, chest 1/9, shop 1/9
+   ok  two results: search or shop; one use spent; nothing changed yet
+   ok  waiting: no keep-the-old key
+   ok  6 becomes a shop
+   ok  two edges away: a marker for 6
+   ok  revealed: search spot, or keep the event
+   ok  5 stays an event; both uses spent; locked
+   ok  the step closer to 6 uses the marker: no time spent
+   ok  6 reached: Pathfinding 1 layer, +4
+   ok  a fight at 7: first own hit +4, no shield card
+   ok  Forbear, Hold Fast, Stargazing and two generic
+   ok  event struck: search 2/5, chest 1/5, rest 1/5, shop 1/5
+   ok  before striking still shown
+   ok  1 becomes a search spot (no event); 1 use left
+   ok  1 reached: Stargazing 4 exp
+   ok  the chapter's first fight with 1 use left: 8 shield
+   ok  chapter 2: 2 uses; its first fight: 16 shield
+   ok  back to the full map, no cards, 2 uses
+   ok  back closes the practice
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 24 steps · 0 mismatches
