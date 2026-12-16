@@ -6,9 +6,9 @@
 ## the same request gives the first result; E1 again is a new encounter (nothing stolen yet); a shortsword, heavier, the
 ## sword dropped (its cells still count) and the try fails at 50% into the fight, no second try; the lost fight opens the
 ## ransom scale: a 40 item leaves 60 to pay, Negotiation counts it 60, Haggle saves 40 and pays the rest for one Wits;
-## load goes back before anything; a probe is paid once; one cell, light, probe: 85%; caught stealing: no try; a 70 item
-## with Negotiation stops at 95 (25% of the price); paid without haggling (5 gold); the pad's back closes; the uid
-## counter, the global random stream and user:// untouched.
+## load goes back before anything; a probe is paid once; one cell, light, probe: 85%; caught stealing: no try; the lost
+## fight clears the probe; a 70 item with Negotiation counts 105 (nothing to pay, no change, Haggle not needed); the
+## pad's back closes; the uid counter, the global random stream and user:// untouched.
 ## Fit: zh / en x small / medium / large in seven states: keys not cut and inside their column, title, columns and key
 ## row not on top of each other, the badge on one line, every line inside its column, the report's last line inside its
 ## scrolled content.
@@ -80,7 +80,7 @@ static func _pct(w: P07EscapeOddsWindow) -> int:
 
 
 static func frame_escape_odds_flow(t: TestCase, root: Window) -> void:
-	t.begin("P07-L2-16 · 趁乱脱身演练窗（中、英，按键操作）：标明演练；面对 E1 还没偷到时键灭并写原因；不带牌整组不出现；偷到候选时只给预计、键等整理；整理后 75%、两件单格 60%；不算负重和上限无效都按吃力行 50%；次数为零仍可试；开战受阻写调用方原因、拒绝且不取样；解除后 60% 脱身、敌人仍在、两件都留着；同一请求回原结果；再挑战是新遭遇；短剑加重丢掉后格数照算、50% 没脱身立刻开战、不能再试；打输开价 100：40 的东西要补 60、谈判抵 60、讨个价省 40 用 1 次；读档回到未动手；探头只付一次；一格轻装带探头 85%；失手不能试；70 的东西带谈判封顶 95；不讨价付 5 金；手柄返回关窗；编号、随机流、存档目录不动")
+	t.begin("P07-L2-16 · 趁乱脱身演练窗（中、英，按键操作）：标明演练；面对 E1 还没偷到时键灭并写原因；不带牌整组不出现；偷到候选时只给预计、键等整理；整理后 75%、两件单格 60%；不算负重和上限无效都按吃力行 50%；次数为零仍可试；开战受阻写调用方原因、拒绝且不取样；解除后 60% 脱身、敌人仍在、两件都留着；同一请求回原结果；再挑战是新遭遇；短剑加重丢掉后格数照算、50% 没脱身立刻开战、不能再试；打输开价 100：40 的东西要补 60、谈判抵 60、讨个价省 40 用 1 次；读档回到未动手；探头只付一次；一格轻装带探头 85%；失手不能试；打输清探头；70 的东西带谈判抵 105、不找零、不用讨价；手柄返回关窗；编号、随机流、存档目录不动")
 	var keep_lang := UiText.lang
 	var uid0 := ItemInstance._next_uid
 	var files0 := _user_files()
@@ -130,10 +130,10 @@ static func frame_escape_odds_flow(t: TestCase, root: Window) -> void:
 		t.check(_press(w.card_keys, "probe2") and p.probe == 2 and not _on(w.card_keys, "probe3"), "%s：付探头 2 点，不能再付" % tag)
 		t.check(_press(w.steal_keys, K13) and _press(w.steal_keys, "take") and _pct(w) == 85 and w.list_text().contains(_line(w)), "%s：一格轻装带探头 85%%" % tag)
 		t.check(_press(w.steal_keys, "miss") and w.list_text().contains(T.text(T.X_FORCED, lg)) and not _on(w.chaos_keys, "chaos") and p.left == 1, "%s：失手，只能开战" % tag)
-		t.check(_press(w.enc_keys, "lose") and _press(w.ransom_keys, "t70") and _press(w.ransom_keys, "neg") and int(p.plan_now()["credit"]) == 95, "%s：70 的望远镜带谈判封顶 95" % tag)
-		t.check(w.report_text().contains(M.text("neg_cap", lg).strip_edges()) and w.list_text().contains(M.text("pay", lg) % 5), "%s：写明到了上限，还需补 5" % tag)
-		t.check(_press(w.ransom_keys, "haggle_card") and w.list_text().contains(M.text("save", lg) % 5), "%s：讨个价只能省 5" % tag)
-		t.check(_press(w.ransom_keys, "deal") and p.coins == 25 and p.left == 1 and w.message == W.tx("dealt") % [5, 0], "%s：不讨价，付 5 金，不用次数" % tag)
+		t.check(_press(w.enc_keys, "lose") and p.probe == 0 and _press(w.ransom_keys, "t70") and _press(w.ransom_keys, "neg") and int(p.plan_now()["credit"]) == 105, "%s：打输后探头清掉；70 的望远镜带谈判抵 105" % tag)
+		t.check(w.report_text().contains(M.text("waste", lg) % 5) and w.list_text().contains(M.text("pay", lg) % 0), "%s：不用补钱，多抵的 5 不找零" % tag)
+		t.check(_press(w.ransom_keys, "haggle_card") and w.list_text().contains(M.text(M.H_COVERED, lg)) and not _on(w.ransom_keys, "haggle"), "%s：讨个价：已抵足，键灭" % tag)
+		t.check(_press(w.ransom_keys, "deal") and p.coins == 30 and p.left == 1 and w.message == W.tx("dealt") % [0, 0], "%s：成交，不付金、不用次数" % tag)
 		t.check(w.report_text().contains(W.tx("g_hist")) and w.report_text().contains(W.tx("g_bag")), "%s：偷来的和操作历史" % tag)
 		_pad_back(w)
 		t.check(w.is_closed(), "%s：手柄返回关窗" % tag)

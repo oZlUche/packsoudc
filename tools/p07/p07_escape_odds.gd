@@ -237,7 +237,7 @@ const STEP_ZH := {
 	"same2": "同一请求再发", "lose": "打输（样本）", "put40": "放上估价 40 的铜锭", "neg_on": "持谈判", "haggle_card": "持讨个价",
 	"haggle_on": "讨个价", "deal": "成交", "load": "读档（回到未动手）", "probe2": "付探头 2 点", "probe_again": "再付探头 3 点",
 	"steal13b": "偷到伤药 #13 并整理", "miss": "偷取失手（样本）", "lose2": "打输（样本）", "put70": "放上估价 70 的望远镜，持谈判",
-	"haggle_card2": "持讨个价", "deal2": "成交（不讨价）",
+	"haggle_card2": "持讨个价", "deal2": "成交（实物足额）",
 }
 const WIN2PRAC := {"face": "face", "save_now": "save", "steal": "steal", "take": "take", "zero": "zero", "chaos": "chaos",
 	"resend_same": "resend_same", "refill": "refill", "drop": "drop", "lose": "lose", "put": "put", "haggle_on": "toggle_haggle_on",
@@ -320,7 +320,7 @@ static func table_a2() -> String:
 		out.append("|%d|%s|%s|%d|%d|%s|%d|%d|%s|" % [i + 1, STEP_ZH[step], result_zh(p, rs), p.left, p.coins, String(W.TEXT["stage_" + p.stage]["zh"]),
 			p.cells_now(), p.weight(), ("%d%%" % shown) if shown >= 0 else "—"])
 	out.append("")
-	out.append("## 求饶账目（原报价按基础钱 × 3；谈判多抵一半，最多为原报价的 25%；讨个价抵 40%，省金才扣 1 次）")
+	out.append("## 求饶账目（原报价按基础钱 × 3；谈判多抵一半、无额外上限；讨个价抵 40%，省金才扣 1 次）")
 	out.append("|报价|托盘估价|牌|讨价|谈判多抵|讨价抵|要付金币|用几次|讨个价那一行|不找零|")
 	out.append("|---:|---|---|---|---:|---:|---:|---:|---|---:|")
 	var cases := [
@@ -525,11 +525,13 @@ func _do(i: int) -> void:
 			_expect("no second probe", w.message == W.tx("m_no") % W.tx("x_paid") and p.probe == 2)
 		"miss":
 			_expect("caught stealing: no try", lt.contains(T.text(T.X_FORCED, lg)) and not _key_on(w.chaos_keys, "chaos"))
+		"lose2":
+			_expect("the fight ended: the probe is cleared", p.probe == 0)
 		"put70":
-			_expect("a 70 item with Negotiation: +25 at the cap, 95, 5 to pay", rt.contains(M.text("neg_cap", lg).strip_edges()) and int(p.plan_now()["credit"]) == 95 and int(p.plan_now()["coins"]) == 5)
+			_expect("a 70 item with Negotiation counts 105: nothing to pay, the 5 over is not paid back", int(p.plan_now()["credit"]) == 105 and int(p.plan_now()["coins"]) == 0 and rt.contains(M.text("waste", lg) % 5))
 		"haggle_card2":
-			_expect("Haggle would save 5", lt.contains(M.text("save", lg) % 5))
+			_expect("Haggle: already covered, the key off", lt.contains(M.text(M.H_COVERED, lg)) and not _key_on(w.ransom_keys, "haggle"))
 		"deal2":
-			_expect("deal without haggling: 5 gold, no Wits", int(res.get("coins", -1)) == 5 and int(res.get("use", -1)) == 0 and p.coins == 25 and p.left == 1)
+			_expect("deal with the item alone: no gold, no Wits", int(res.get("coins", -1)) == 0 and int(res.get("use", -1)) == 0 and p.coins == 30 and p.left == 1)
 	_expect("the history lists every change", not w.hist_lines().is_empty() or step == "start")
 #endregion

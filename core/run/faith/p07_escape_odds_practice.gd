@@ -129,10 +129,12 @@ func taken_keys() -> Array:
 	return taken.map(func(row): return String(row["key"]))
 
 
+## A probe is bought before the first action on this enemy (no buying later, none after a steal); one paid probe counts
+## for this enemy until a fight ends (re-entry and loading keep it)
 func can_probe() -> String:
 	if probe > 0:
 		return "paid"
-	if not taken.is_empty() or stage != "page":
+	if stage != "page" or not taken.is_empty():
 		return "acted"
 	return ""
 #endregion
@@ -223,6 +225,7 @@ func lose() -> Dictionary:
 	if not stage in ["fight", "forced"]:
 		return _no("no_fight")
 	stage = "ransom"
+	probe = 0     # the fight ended: its scouting goes with it
 	ransom_no += 1
 	ransom = M.fresh(left, coins)
 	tray = []
@@ -235,6 +238,7 @@ func win() -> Dictionary:
 	if not stage in ["fight", "forced"]:
 		return _no("no_fight")
 	stage = "won"
+	probe = 0
 	_note(["won", enc_no])
 	return _ok({})
 

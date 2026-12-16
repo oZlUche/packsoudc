@@ -1,8 +1,8 @@
 ## P07-L2-16 A2 · 败后求饶的支付对照（只算账，不动钱包、不动物品）：沿用原求饶的报价和实物估价，加上两张专属牌。
 ##
 ## - 原报价：这一场打赢的基础钱 × 求饶倍数（[method NodeEvents.ransom_price] 同一算法），实物按局内出售价估（调用方给）
-## - 01P2 谈判（常驻）：托盘上原估价最高的一件合法普通实物多抵一半（向下取整），多抵的部分最多为原报价的 25%
-##   （Codex 无信者首行文案与 1T 已核代码）；同价取先放的一件
+## - 01P2 谈判（常驻）：托盘上原估价最高的一件合法普通实物多抵一半（向下取整），无额外上限（本批十牌设计与本卡
+##   「估价 70 抵 105」；1T 旧版的 25% 上限不用）；同价取先放的一件
 ## - 01S2 讨个价（主动）：成交时用 1 次随机应变，抵原报价的 40%（向下取整）。只有成交且真的少付金币才扣；
 ##   托盘已抵足、取整后省不了钱、零次、撤回或没成交都不扣
 ## - 实物超额不找零。零次仍可求饶（不讨价）
@@ -13,7 +13,6 @@ extends RefCounted
 const V := 1
 
 const NEG_EXTRA_PCT := 50
-const NEG_CAP_PCT := 25
 const HAGGLE_PCT := 40
 const DEFAULT_MULT := 3.0
 
@@ -68,8 +67,7 @@ static func plan(price: int, tray: Array, cards: Dictionary, haggle_on: bool, le
 	var ti := top_index(tray)
 	var neg_extra := 0
 	if bool(cards.get("neg", false)) and ti >= 0:
-		var top := int((tray[ti] as Dictionary)["value"])
-		neg_extra = mini(part(top, NEG_EXTRA_PCT), part(price, NEG_CAP_PCT))
+		neg_extra = part(int((tray[ti] as Dictionary)["value"]), NEG_EXTRA_PCT)
 	var credit := items + neg_extra
 	var need_plain := maxi(0, price - credit)
 	var haggle := part(price, HAGGLE_PCT)
@@ -140,7 +138,6 @@ const TEXT := {
 		X_DONE: "这一笔已经成交了",
 		"price": "开价 %d",
 		"neg": "谈判：%s 多抵 %d",
-		"neg_cap": "（到了上限）",
 		"pay": "还需补 %d 金",
 		"waste": "多抵的 %d 不找零",
 	},
@@ -155,7 +152,6 @@ const TEXT := {
 		X_DONE: "That deal is already done",
 		"price": "Asking %d",
 		"neg": "Negotiation: %s counts %d more",
-		"neg_cap": " (at the cap)",
 		"pay": "Still to pay: %d gold",
 		"waste": "%d over, no change",
 	},
@@ -174,12 +170,6 @@ static func haggle_line(p: Dictionary, lang: String = "zh") -> String:
 	return text(String(p["haggle_why"]), lang)
 
 
-## 谈判多抵是不是被 25% 卡住了
-static func neg_capped(p: Dictionary, tray: Array) -> bool:
-	var ti := int(p["top"])
-	if ti < 0 or int(p["neg_extra"]) <= 0:
-		return false
-	return int(p["neg_extra"]) < part(int((tray[ti] as Dictionary)["value"]), NEG_EXTRA_PCT)
 #endregion
 
 

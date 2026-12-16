@@ -78,12 +78,12 @@ const TEXT := {
 	"stage_paid": {"zh": "已求饶 · 敌人仍在", "en": "ransomed · the enemy is still here"},
 	"stage_won": {"zh": "已打赢", "en": "won"},
 	"g_now": {"zh": "这次遭遇", "en": "This encounter"},
-	"cells_now": {"zh": "本次偷到 %d 格（每件只算一次，丢掉也算）", "en": "Stolen this time: %d cells (each once, dropped ones too)"},
+	"cells_now": {"zh": "本次偷到 %d 格（每件只算一次，丢掉也算）", "en": "Cells stolen this time: %d (each once, dropped ones too)"},
 	"load_now": {"zh": "负重 %d · 上限 %d", "en": "Load %d · capacity %d"},
 	"g_try": {"zh": "这次的判定", "en": "This encounter's try"},
 	"try_line": {"zh": "趁乱脱身 %d%% · 取样 %d（演练才看得到）· %s", "en": "Vanish in the Fuss %d%% · roll %d (practice only) · %s"},
 	"g_bag": {"zh": "偷来的", "en": "Stolen"},
-	"bag_line": {"zh": "遭遇 %d · %s · %d 格 · 重 %d%s", "en": "Encounter %d · %s · %d cells · weight %d%s"},
+	"bag_line": {"zh": "遭遇 %d · %s · %d 格 · 重 %d%s", "en": "Encounter %d · %s · cells %d · weight %d%s"},
 	"dropped": {"zh": "（已丢掉）", "en": " (dropped)"},
 	"g_account": {"zh": "求饶账目", "en": "Ransom account"},
 	"tray_line": {"zh": "托盘：%s", "en": "Tray: %s"},
@@ -433,13 +433,27 @@ func account_lines() -> Array[String]:
 		names.append(tx("item_value") % [key_name(String(row["key"])), int(row["value"])])
 	res.append(tx("tray_line") % ("、" if lang() == "zh" else ", ").join(names) if not names.is_empty() else tx("tray_empty"))
 	if int(p["neg_extra"]) > 0:
-		res.append(M.text("neg", lang()) % [key_name(String(p["top_key"])), int(p["neg_extra"])] + (M.text("neg_cap", lang()) if M.neg_capped(p, practice.tray_rows()) else ""))
+		res.append(M.text("neg", lang()) % [key_name(String(p["top_key"])), int(p["neg_extra"])])
 	if bool(practice.cards["haggle"]):
 		res.append(M.haggle_line(p, lang()))
 	res.append(M.text("pay", lang()) % int(p["coins"]))
 	if int(p["waste"]) > 0:
 		res.append(M.text("waste", lang()) % int(p["waste"]))
 	return res
+
+
+## A toggle in the history, by its key's name (the ransom cards by theirs)
+static func toggle_name(what: String) -> String:
+	match what:
+		"neg":
+			return tx("k_neg")
+		"haggle":
+			return tx("k_haggle_card")
+		"load_save":
+			return tx("k_load_save")
+		"heavier", "lighter":
+			return tx("k_" + what) % R.WEIGHT_STEP
+	return tx("k_" + what) if TEXT.has("k_" + what) else what
 
 
 func hist_line(h: Array) -> String:
@@ -466,7 +480,7 @@ func hist_line(h: Array) -> String:
 		"deal":
 			return tx("h_deal") % [int(h[1]), int(h[2])]
 		"toggle":
-			return tx("h_toggle") % String(h[1])
+			return tx("h_toggle") % toggle_name(String(h[1]))
 		"probe":
 			return tx("h_probe") % int(h[1])
 		"refill":
