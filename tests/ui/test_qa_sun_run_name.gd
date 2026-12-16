@@ -40,7 +40,7 @@ static func _setup() -> Dictionary:
 
 
 static func _where(it: ItemInstance) -> String:
-	return P07SunRun.tx("where") % [Names.of_item(it), it.origin.y + 1, it.origin.x + 1]
+	return P07SunRunText.tx("where") % [Names.of_item(it), it.origin.y + 1, it.origin.x + 1]
 
 
 static func run_labels(t: TestCase) -> void:
@@ -81,7 +81,7 @@ static func run_labels(t: TestCase) -> void:
 					spot = Vector2i(x, y)
 		t.check(spot.x >= 0 and run.board.place(a, spot, a.rotation), "第一把挪到 %s" % str(spot))
 		t.eq(P07SunRun.label_of(run.board, a), _where(a), "挪了：写新格")
-		t.check(_where(a) != P07SunRun.tx("where") % [Names.of_item(a), at.y + 1, at.x + 1], "新格和原格不一样")
+		t.check(_where(a) != P07SunRunText.tx("where") % [Names.of_item(a), at.y + 1, at.x + 1], "新格和原格不一样")
 	run.dispose()
 	Support.cleanup(PREFIX)
 
@@ -185,3 +185,98 @@ static func frame_board_mark(t: TestCase, root: Window) -> void:
 	t.eq(P07SunRun.plan_now(run), {}, "只看不定：没有已定")
 	Route._free(g)
 
+
+
+## A battle with Borrowed Light lines only: [param a] gives up 1.5, waiting for [param b]; [param b] takes it back
+static func _carry_result(a: int, b: int) -> BattleResult:
+	var r := BattleResult.new()
+	var diff := StatMath.from_float(1.5)
+	r.log = [BattleEvent.make(BattleEvent.EFFECT_RESOLVED, StatMath.from_float(1.0), 0, {"effect": P07SunRunText.CARRY_KEY, "act": "give", "uid": a, "recv": b, "diff": diff}),
+		BattleEvent.make(BattleEvent.EFFECT_RESOLVED, StatMath.from_float(4.0), 0, {"effect": P07SunRunText.CARRY_KEY, "act": "cash", "uid": b, "diff": diff})] as Array[BattleEvent]
+	r.duration = StatMath.from_float(6.0)
+	return r
+
+
+static func _text(ls: Array) -> String:
+	return "\n".join(ls.map(func(l: Dictionary) -> String: return BattleNarrator.plain(l)))
+
+
+static func run_log_twins(t: TestCase) -> void:
+	t.begin("QA-Sun-Run 战记（裁定 2026-12-16）：借明那几句里同名的两把按开战时的位置写，分别对应让出者与取回者；只有一把照原名；战后挪位不反查；没记位置的旧战记照原名")
+	var s := _setup()
+	var f: GameFlow = s["flow"]
+	var run := f.run
+	var a: ItemInstance = s["a"]
+	var b: ItemInstance = s["b"]
+	var solo: ItemInstance = s["solo"]
+	t.check(a != null and b != null, "背包里两把同名武器")
+	if a == null or b == null:
+		run.dispose()
+		Support.cleanup(PREFIX)
+		return
+	var twins := P07SunRunText.twins(run.board)
+	t.eq([twins.get(a.uid, null), twins.get(b.uid, null), solo == null or not twins.has(solo.uid)], [a.origin, b.origin, true], "同名的两把记左上格，只有一把的不记")
+	var at_a := a.origin
+	var at_b := b.origin
+	var was := UiText.lang
+	var names := {}
+	for lang in ["zh", "en"]:
+		UiText.lang = lang
+		names = {a.uid: Names.of_item(a), b.uid: Names.of_item(b)}
+		if solo != null:
+			names[solo.uid] = Names.of_item(solo)
+		var give := P07SunRunText.tx("l_give") % [P07SunRunText.where(Names.of_item(a), at_a), "1.5", P07SunRunText.where(Names.of_item(b), at_b)]
+		var cash := P07SunRunText.tx("l_cash") % [P07SunRunText.where(Names.of_item(b), at_b), "1.5"]
+		var text := _text(BattleNarrator.lines(_carry_result(a.uid, b.uid), ["我", "对手"], [names, {}], [], [twins, {}]))
+		t.check(text.contains(give) and text.contains(cash), "%s：让出者、取回者各带开战时的格（%s）" % [lang, text.split("\n")[0]])
+		var plain := _text(BattleNarrator.lines(_carry_result(a.uid, b.uid), ["我", "对手"], [names, {}]))
+		t.check(plain.contains(P07SunRunText.tx("l_give") % [Names.of_item(a), "1.5", Names.of_item(b)]), "%s：没记位置的旧战记：照原名，不猜" % lang)
+		if solo != null:
+			var one := _text(BattleNarrator.lines(_carry_result(solo.uid, b.uid), ["我", "对手"], [names, {}], [], [twins, {}]))
+			t.check(one.contains(P07SunRunText.tx("l_give") % [Names.of_item(solo), "1.5", P07SunRunText.where(Names.of_item(b), at_b)]), "%s：只有一把的照原名" % lang)
+	UiText.lang = was
+	names = {a.uid: Names.of_item(a), b.uid: Names.of_item(b)}
+	run.board.remove(a.uid)
+	var moved := false
+	for y in run.board.size.y:
+		for x in run.board.size.x:
+			if not moved and Vector2i(x, y) != at_a and run.board.place(a, Vector2i(x, y), a.rotation):
+				moved = true
+	if not moved:
+		run.board.place(a, at_a, a.rotation)
+	t.check(moved and a.origin != at_a, "战后把让出的那把挪到别处")
+	var after := _text(BattleNarrator.lines(_carry_result(a.uid, b.uid), ["我", "对手"], [names, {}], [], [twins, {}]))
+	t.check(after.contains(P07SunRunText.where(Names.of_item(a), at_a)) and not after.contains(P07SunRunText.where(Names.of_item(a), a.origin)), "战记仍写开战时的格，不按战后背包反查")
+	run.dispose()
+	Support.cleanup(PREFIX)
+
+
+static func frame_view_twins(t: TestCase, root: Window) -> void:
+	t.begin("QA-Sun-Run 战记 · 战斗界面：放上开战时那张棋盘后，战记的借明句带位置；没放棋盘照原名")
+	var s := _setup()
+	var f: GameFlow = s["flow"]
+	var run := f.run
+	var a: ItemInstance = s["a"]
+	var b: ItemInstance = s["b"]
+	if a == null or b == null:
+		t.check(false, "背包里两把同名武器")
+		run.dispose()
+		Support.cleanup(PREFIX)
+		return
+	var was := UiText.lang
+	UiText.lang = "zh"
+	var view := BattleView.new()
+	root.add_child(view)
+	view.play(_carry_result(a.uid, b.uid), ["我", "对手"])
+	view.set_item_names(0, {a.uid: Names.of_item(a), b.uid: Names.of_item(b)})
+	var before := _text(view.log_lines())
+	t.check(before.contains(P07SunRunText.tx("l_give") % [Names.of_item(a), "1.5", Names.of_item(b)]), "还没放棋盘：照原名")
+	view.set_board(0, run.board)
+	var on := _text(view.log_lines())
+	t.check(on.contains(P07SunRunText.tx("l_give") % [P07SunRunText.where(Names.of_item(a), a.origin), "1.5", P07SunRunText.where(Names.of_item(b), b.origin)]),
+		"放上开战时的棋盘：让出者与取回者各带位置")
+	root.remove_child(view)
+	view.queue_free()
+	UiText.lang = was
+	run.dispose()
+	Support.cleanup(PREFIX)

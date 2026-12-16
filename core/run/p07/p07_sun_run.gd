@@ -45,7 +45,6 @@ const TEXT := {
 	"close": {"zh": "收起", "en": "Close"},
 	"key": {"zh": "借明", "en": "Borrow"},
 	"key_set": {"zh": "借明：%s", "en": "Borrow: %s"},
-	"where": {"zh": "%s（%d 行 %d 列）", "en": "%s (row %d, col %d)"},     # QA-Sun-Run 同名辨认：措辞为草稿
 	"last": {"zh": "上一场：让出 %s，取回 %s，对目标多造成 %s。", "en": "Last fight: gave up %s, took back %s, %s more to the target."},
 	"known": {"zh": "已发现【借明】", "en": "Discovered [Borrowed Light]"},
 	"join": {"zh": "奉日神时在选牌处给出", "en": "Offer it at level picks with the Sun"},
@@ -297,14 +296,9 @@ static func label_of(board: GridInventory, inst: ItemInstance) -> String:
 	if inst == null:
 		return ""
 	var shown := Names.of_item(inst)
-	var same := 0
-	if board != null:
-		for other in board.items():
-			if other is ItemInstance and Names.of_item(other) == shown:
-				same += 1
-	if same <= 1:
+	if not P07SunRunText.twins(board).has(inst.uid):
 		return shown
-	return tx("where") % [shown, inst.origin.y + 1, inst.origin.x + 1]
+	return P07SunRunText.where(shown, inst.origin)
 
 
 ## 已定的那件此刻的叫法（[method plan_now] 空 = 空串）

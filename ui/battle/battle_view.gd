@@ -93,6 +93,8 @@ var _lines_dirty := true
 var _line_next := 0
 ## 两方法杖轮读的晶石（uid → [晶石 uid…]），战记把法杖写成「法杖·晶石」
 var _loads := [{}, {}]
+## QA-Sun-Run：两方开战时那张棋盘上同名的件（uid → 左上格），战记的借明句按它写位置
+var _twins := [{}, {}]
 ## 铜面板三屏（UI替换美术 bronze3 `battle_arena`，作者 2026-10-21 16:15；进树之前设，战斗屏给）：斗技场图整张铺满（cover、顶对齐，看台在铭牌背后），
 ## 条与状态小标直接压在图上（[member CombatantPanel.bronze]），两块棋盘套深色外框（[BoardFrame]），时间轴贴着场地下沿
 var bronze: bool = false
@@ -303,6 +305,8 @@ func set_board(side: int, board: GridInventory) -> void:
 		return
 	var view := _boards[side]
 	view.inventory = board
+	_twins[side] = P07SunRunText.twins(board)     # 编译时那张棋盘 = 开战锁定的位置
+	_lines_dirty = true
 	_board_slots[side].custom_minimum_size = view.custom_minimum_size * board_scale()
 	view.scale = Vector2.ONE * board_scale()
 	_board_slots[side].visible = true
@@ -336,7 +340,7 @@ func log_lines() -> Array[Dictionary]:
 		var item_names: Array = []
 		for p in _panels:
 			item_names.append(p.item_names)
-		_lines = BattleNarrator.lines(_result, _names, item_names, _loads)
+		_lines = BattleNarrator.lines(_result, _names, item_names, _loads, _twins)
 		_lines_dirty = false
 	return _lines
 
