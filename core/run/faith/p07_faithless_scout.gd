@@ -186,7 +186,7 @@ static func hide_ledger(hits: Array, on: bool) -> Dictionary:
 ## {uid, t} has t = -1
 static func trial(rs: RunState, node: MapNode, seconds: float) -> Dictionary:
 	var out := {"ok": false, "seconds": seconds, "me_first": {"uid": 0, "t": -1}, "foe_first": {"uid": 0, "t": -1}, "short": {"uid": 0, "t": -1},
-		"loss": {"uid": 0, "t": -1, "dot": false}, "hits": [], "ended": -1, "rolls": 0, "left_out": 0, "names": {}}
+		"loss": {"uid": 0, "t": -1, "dot": false}, "other_loss": {"uid": 0, "t": -1}, "hits": [], "ended": -1, "rolls": 0, "left_out": 0, "names": {}}
 	if rs == null or node == null or rs.events == null or not EnemyKit.has_enemy(node.content):
 		return out
 	var ev := rs.events
@@ -237,6 +237,8 @@ static func trial(rs: RunState, node: MapNode, seconds: float) -> Dictionary:
 					out["loss"] = {"uid": uid, "t": e.time, "dot": dot}
 				if dot or src == 1:
 					hits.append({"t": e.time, "dot": dot, "hp": amount, "uid": uid})
+				elif amount > 0 and int((out["other_loss"] as Dictionary)["t"]) < 0:
+					out["other_loss"] = {"uid": uid, "t": e.time}     # QA-Faithless-Scout: Health lost to neither (Hiding Place never covers it)
 			BattleEvent.ITEM_SKIPPED:
 				if e.side == 0 and int((out["short"] as Dictionary)["t"]) < 0 \
 						and String(e.payload.get(RuleEngine.SHORT, "")) == String(BattleStats.RES_STAMINA):
@@ -247,6 +249,31 @@ static func trial(rs: RunState, node: MapNode, seconds: float) -> Dictionary:
 	out["hits"] = hits
 	out["rolls"] = ctx.rolls
 	out["ok"] = true
+	return out
+
+
+## QA-Faithless-Scout (acceptance scout-block 1, 3): Peek's first Health lost is the one after Hiding Place, as the bag
+## and the cards stand when it is paid for. [param on] = 01P3 held and the bag ready then. The try's "loss" becomes the
+## first moment Health really goes ([method hide_ledger] over the enemy hits, or Health lost to anything else, whichever
+## comes first); the base answer stays as "loss_base" (what it would be without Hiding Place), "hide" says what it did
+static func with_hide(t: Dictionary, on: bool) -> Dictionary:
+	if not bool(t.get("ok", false)):
+		return t
+	var led := hide_ledger(t.get("hits", []), on)
+	var base: Dictionary = (t.get("loss", {}) as Dictionary).duplicate()
+	var loss := {"uid": 0, "t": -1, "dot": false}
+	for raw in led["rows"]:
+		var row := raw as Dictionary
+		if int(row["left"]) > 0:
+			loss = {"uid": int(row["uid"]), "t": int(row["t"]), "dot": bool(row["dot"])}
+			break
+	var other: Dictionary = t.get("other_loss", {"uid": 0, "t": -1})
+	if int(other.get("t", -1)) >= 0 and (int(loss["t"]) < 0 or int(other["t"]) < int(loss["t"])):
+		loss = {"uid": int(other["uid"]), "t": int(other["t"]), "dot": false}
+	var out := t.duplicate(true)
+	out["loss_base"] = base
+	out["loss"] = loss
+	out["hide"] = {"on": on, "used": bool(led["used"]), "at": int(led["at"]), "cut": int(led["cut"]), "whole": bool(led["whole"])}
 	return out
 
 
@@ -403,7 +430,7 @@ func scout(node_id: int) -> Dictionary:
 	_wait_real(SCOUT_COST)
 	if run.is_over():
 		return {"reason": X_EXPIRED}
-	var t := trial(run, run.map.get_node(node_id), SCOUT_SEC)
+	var t := with_hide(trial(run, run.map.get_node(node_id), SCOUT_SEC), hide_why() == "")
 	var clock := run.travel.clock.total
 	scouts[key] = {"try": t, "sig": layout_sig(run.board), "clock": clock}
 	return {"reason": "", "try": t, "changed": false, "again": false, "clock": clock}

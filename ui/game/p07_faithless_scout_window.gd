@@ -34,7 +34,7 @@ const STEXT := {
 	"k_fight": {"zh": "开战（演练）", "en": "Fight (practice)"},
 	"k_drop": {"zh": "取消", "en": "Cancel"},
 	# what Peek shows
-	"s_head": {"zh": "按当前摆法估算开场 %d 秒（暴击等运气不算）", "en": "Estimated from the bag as it is, the first %d s (no crits or other luck)"},
+	"s_head": {"zh": "按当前摆法估算开场 %d 秒（不计随机效果）", "en": "Estimated from the bag as it is, the first %d s (no random effects)"},     # QA-Faithless-Scout：裁定原文（英文为草稿）
 	"s_same": {"zh": "本章探过：背包和当时一样", "en": "Peeked this chapter: the bag is as it was"},
 	"s_changed": {"zh": "本章探过：背包和当时不一样了，下面仍是当时的估算", "en": "Peeked this chapter: the bag has changed since; this is still the first estimate"},
 	"s_first_me": {"zh": "先出手：你，%s %s 秒（对手 %s）", "en": "First to strike: you, %s at %s s (the foe: %s)"},
@@ -44,8 +44,8 @@ const STEXT := {
 	"s_at": {"zh": "%s 秒", "en": "%s s"},
 	"s_short": {"zh": "你首次缺耐：%s %s 秒", "en": "Your first stamina miss: %s at %s s"},
 	"s_short_none": {"zh": "你首次缺耐：%s", "en": "Your first stamina miss: %s"},
-	"s_loss": {"zh": "你首次掉血：%s 秒（%s）", "en": "Your first Health lost: %s s (%s)"},
-	"s_loss_none": {"zh": "你首次掉血：%s", "en": "Your first Health lost: %s"},
+	"s_loss": {"zh": "预计首次掉血：%s 秒（%s）", "en": "Expected first Health lost: %s s (%s)"},     # QA-Faithless-Scout：藏身算进去之后的
+	"s_loss_none": {"zh": "预计首次掉血：%s", "en": "Expected first Health lost: %s"},
 	"s_dot": {"zh": "持续伤害", "en": "damage over time"},
 	"s_unseen": {"zh": "前 %d 秒内未见", "en": "not seen in the first %d s"},
 	"s_unknown": {"zh": "未知（对手有东西没摆上，算不进来）", "en": "unknown (the foe carries things not set out, left out)"},
