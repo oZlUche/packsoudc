@@ -4,6 +4,8 @@
 
 ## 1　拿谁作参照
 
+后续新增与复审角色按[三流派角色设计模板](2026-12-16-character-design-template.md)填写基础属性、三路核心、泛用与通用牌及地图判例。
+
 [现有角色表](../../data/authoring/characters/) · [缺省值](../../core/run/character_def.gd) · [重量](../../core/inventory/item_weight.gd) · [开局账目](../../core/run/run_state.gd) · [经验与质变等级](../../data/authoring/base_rules/level.json)
 
 未计科技、章节、装备和信仰。体力是探索中的容错，耐力供战斗行动。棋盘只决定包能放在哪里，未铺包的格子不直接提供物品容量。三名基础角色每次出征提供一套借用包，首趟不叠加永久赠包。[三名基础角色的起始包与初摆](2026-12-16-andreus-wealth.md)按普通包形状区分，建议格数依次为 17、17、22。
