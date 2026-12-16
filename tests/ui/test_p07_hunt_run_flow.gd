@@ -2,7 +2,9 @@
 ## 狩猎没有牌组，万神院里是「神殿尚未落成」（[method Pantheon.temple_ready]），出发页选不了 —— 出发不奉神，
 ## 出生点 7 上走局内改信（[method RunState.select_faith]，背包信仰键 / 神坛改信最后走的同一处）改奉狩猎 → 依次打图上的普通战斗，直到有一场拆到第一档 → 本局记下线索（和那场战记里那条一致、战记里写出来）→
 ## 普通选牌框下附「分标」（复述线索）→ 跳过：三张牌不变、同一时机重开不再弹 → 下一次接受 → 走到下一处战斗点的战前屏：
-## 多一枚「分标」键，弹选择预览（主目标照原推荐、副目标只列实有的、保留 / 放弃 / 改为），「确认分标」灰着、写「本场仍照原拆解。」。
+## 多一枚「分标」键，弹选择预览（主目标照原推荐、副目标只列实有的、保留 / 放弃 / 改为；这名狂战士只有一种，照原拆解）→
+## 第二段：走到精英点 38 的处刑者（护甲 + 武器）→ 确认副目标攻击节奏（存盘、键上写副目标）→ 开战（测试控制：生命上限 10000）→
+## 第二档改落攻击节奏第一档、实际 −9%，战记两个目标各写各的，记发现，定的与锁定清掉。
 extends RefCounted
 
 const Formal := preload("res://tests/run/p04_formal.gd")
@@ -10,6 +12,8 @@ const Support := preload("res://tests/run/flow_support.gd")
 const R := preload("res://tests/ui/test_p07_1e_share_route.gd")
 const PREFIX := "p07_hunt_run"
 const HUNT := &"hunt"
+## 种子 38 的精英点：处刑者（护甲 + 武器，能分标）
+const SPLIT_NODE := 38
 
 
 static func _clue_of(r: BattleResult) -> Dictionary:
@@ -35,7 +39,7 @@ static func _next_battle(run: RunState) -> int:
 
 
 static func frame_route(t: TestCase, root: Window) -> void:
-	t.begin("P07-L1-03 · 正式背包：奉狩猎 → 实战拆到第一档记线索 → 选牌附「分标」→ 跳过不重弹 → 下次接受 → 战前屏「分标」预览，确认灰着")
+	t.begin("P07-L1-03 · 正式背包：奉狩猎 → 实战拆到第一档记线索 → 选牌附「分标」→ 跳过不重弹 → 下次接受 → 战前屏预览 → 精英点处刑者确认副目标 → 开战第二档改落攻击节奏，记发现")
 	var g := Formal.game(root, PREFIX)
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = true
@@ -137,11 +141,60 @@ static func frame_route(t: TestCase, root: Window) -> void:
 		var before_spec := JSON.stringify(run.to_dict())
 		pre.close_hunt_pick()
 		t.eq(JSON.stringify(run.to_dict()), before_spec, "看预览不改局内状态")
+	# 第二段：精英点 38 的处刑者（护甲 + 武器）→ 确认副目标攻击节奏 → 开战 → 第二档改落攻击节奏第一档，记发现
+	t.check(pre.start_battle(), "这一场照原拆解开打")
+	Support.settle(flow)
+	t.check(Support.walk_to(flow, SPLIT_NODE, GameFlow.Screen.PREBATTLE), "走到精英点 %d" % SPLIT_NODE)
+	pre = g.overlay()
+	if pre == null or pre.screen != GameFlow.Screen.PREBATTLE or run.is_over():
+		t.check(false, "到了精英点的战前屏")
+		R._free(g)
+		return
+	var sp: P07HuntRunPick = pre.open_hunt_pick()
+	t.eq([sp.current["reason"], sp.current["main"], sp.current["options"]] if sp != null else [], ["ok", "armor", ["tempo"]], "处刑者：主护甲，副目标只有攻击节奏")
+	if sp == null:
+		R._free(g)
+		return
+	(sp.find_child("HuntConfirm", true, false) as Button).pressed.emit()
+	t.eq(P07HuntRun.plan_now(run).get("secondary", ""), "tempo", "确认：绑在这一场")
+	t.eq(pre.hunt_button().text, P07HuntRun.tx("key_set") % UiText.t("hunt.mark_tempo"), "战前屏的键写上副目标")
+	var disk := JSON.parse_string(FileAccess.get_file_as_string(flow.save_path)) as Dictionary
+	t.eq(((disk.get("run", disk) as Dictionary).get("hunt_run", {}) as Dictionary).get("plan", {}).get("secondary", "") if disk != null else "", "tempo", "确认即存盘")
+	pre.close_hunt_pick()
+	# 测试控制：起手装备打不穿处刑者的护甲就先倒下（护甲在时命中被吸收、不给点）。只把生命上限调到 10000，让这一场打到第二档；
+	# 计点、判定、记录都不碰
+	var tough := run.player_baseline.duplicate() as CombatantBaseline
+	tough.base_stats = tough.base_stats.duplicate()
+	tough.base_stats["max_hp"] = 10000.0
+	run.player_baseline = tough
+	var payload := {}
+	var grab := func(sc: int, p: Dictionary) -> void:
+		if sc == GameFlow.Screen.BATTLE and payload.is_empty():
+			payload.merge(p)
+	flow.screen_changed.connect(grab)
+	t.check(pre.start_battle(), "开战")
+	flow.screen_changed.disconnect(grab)
+	var res: BattleResult = payload.get("result", null)
+	var lines: Array = []
+	if res != null:
+		for raw in res.log:
+			var e := raw as BattleEvent
+			if e.side == 0 and String(e.payload.get("key", "")) == HuntDismantle.SPLIT_KEY:
+				lines.append(e.payload)
+	t.eq(lines.size(), 1, "第二档一条分标")
+	if lines.size() == 1:
+		t.eq([lines[0]["kind"], lines[0]["main"], lines[0]["target"], lines[0]["value"]], ["replace", "armor", "tempo", 9], "改落攻击节奏第一档：实际 −9%")
+		var told := false
+		for l in BattleNarrator.lines(res, ["a", "b"]):
+			told = told or BattleNarrator.plain(l).contains(HuntDismantle.split_text(lines[0]))
+		t.check(told, "战记：%s" % HuntDismantle.split_text(lines[0]))
+	t.check(bool(run.hunt_run["discovered"]), "副目标真的拆掉了：发现")
+	t.eq([run.hunt_run["plan"], run.hunt_run["armed"]], [{}, {}], "打完：定的与锁定都清掉")
 	R._free(g)
 
 
 static func frame_pick_panel(t: TestCase, root: Window) -> void:
-	t.begin("P07-L1-03 · 预览面板：护甲 + 恢复 + 武器的对手 → 主护甲，副目标两键（恢复、攻击节奏），换副目标跟着换行；确认灰着；收起")
+	t.begin("P07-L1-03 · 预览面板：护甲 + 恢复 + 武器的对手 → 主护甲，副目标两键（恢复、攻击节奏），换副目标跟着换行；确认 → 已定、取消；收起")
 	var was := UiText.lang
 	UiText.lang = "zh"
 	var T := load("res://tests/run/test_p07_hunt_run.gd")
@@ -157,9 +210,20 @@ static func frame_pick_panel(t: TestCase, root: Window) -> void:
 	t.eq(pick.current["second"], "tempo", "点攻击节奏：换副目标")
 	t.check(pick.text().contains("改为：攻击节奏第一档（第 6 点）"), "改为那一行跟着换")
 	var ok := pick.find_child("HuntConfirm", true, false) as Button
-	t.check(ok != null and ok.disabled, "「确认分标」灰着")
-	var note := pick.find_child("HuntPending", true, false) as Label
-	t.eq(note.text if note != null else "", "本场仍照原拆解。", "写明本场照原拆解")
+	t.check(ok != null and not ok.disabled, "「确认分标」可以按")
+	var sent := [""]
+	pick.submitted.connect(func(x: String) -> void: sent[0] = x)
+	ok.pressed.emit()
+	t.eq(sent[0], "tempo", "确认：交出副目标攻击节奏")
+	t.eq((pick.find_child("HuntSet", true, false) as Label).text if pick.find_child("HuntSet", true, false) != null else "", "这一场已定：第二档改拆攻击节奏。开战时锁定。", "写明这一场已定")
+	t.check(pick.find_children("HuntSecond_*", "Button", true, false).all(func(b: Button) -> bool: return b.disabled), "定了：副目标键先灰（取消再换）")
+	var undo := pick.find_child("HuntCancel", true, false) as Button
+	t.not_null(undo, "「取消分标」")
+	var gone := [false]
+	pick.cancelled.connect(func() -> void: gone[0] = true)
+	if undo != null:
+		undo.pressed.emit()
+	t.check(gone[0] and pick.chosen == "" and pick.find_child("HuntConfirm", true, false) != null, "取消：回到能确认")
 	var shut := [false]
 	pick.closed.connect(func() -> void: shut[0] = true)
 	(pick.find_child("HuntClose", true, false) as Button).pressed.emit()

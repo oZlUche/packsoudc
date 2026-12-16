@@ -2080,6 +2080,23 @@ func hunt_run_answer(w: String, accept: bool) -> String:
 	return why
 
 
+## P07-L1-03：战前确认分标（副目标 [param second]）。返回原因（[constant P07HuntRun.REASON_SET] = 定了）
+func hunt_run_submit(second: String) -> String:
+	if run == null or run.is_over():
+		return ""
+	var why := P07HuntRun.submit(run, second)
+	if why == P07HuntRun.REASON_SET:
+		save()
+	return why
+
+
+## P07-L1-03：取消战前定的分标（不消耗）
+func hunt_run_cancel() -> void:
+	if run != null:
+		P07HuntRun.cancel(run)
+		save()
+
+
 ## P07-1F：这一次给的是「选用」（发现过、开了偏好），不是第一次的试用
 func earth_trial_again() -> bool:
 	return P07EarthMemory.preferred(run)
@@ -2298,7 +2315,11 @@ func close_search() -> bool:
 
 ## 084：战前准备屏上按了「开战」：真打，然后接着看回放、战利品。没有等着的一场返回 false
 func start_battle() -> bool:
-	if run == null or not run.events.start_pending_battle():
+	if run == null:
+		return false
+	P07HuntRun.arm(run)     # P07-L1-03：战前确认的分标在开战这一刻锁定（对手换了不算）
+	if not run.events.start_pending_battle():
+		P07HuntRun.disarm(run)
 		return false
 	_flush()
 	return true
@@ -2617,7 +2638,8 @@ func _adopt(state: RunState) -> void:
 		var replay_path := _record_replay(state, node, r, won)     # 472：本局回放簿
 		var earth := P07EarthEvents.receive(state, settings.save_slot, ev.last_battle, won) if settings != null and settings.earth_trial else []     # P07-1D
 		var earth_found := P07EarthTrial.on_battle(state, earth)     # P07-1E：普通 / 试用后传递交 1B；首次因试用多得防护 = 新发现
-		P07HuntRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-03：狩猎第一档的线索（只认真实战斗交来的结果）
+		P07HuntRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-03：狩猎第一档的线索、分标的发现（只认真实战斗交来的结果）
+		P07HuntRun.disarm(state)     # 这一场打完，锁定作废
 		_push({"screen": Screen.BATTLE, "node": node, "result": r, "won": won, "new_reactions": fresh,
 			"speaker": speaker, "bark_memory": bark_before, "bark_mid": BarkDef.mid_lines(b_type),
 			"player": ev.last_battle.get("player", null), "enemy": ev.last_battle.get("enemy", null),

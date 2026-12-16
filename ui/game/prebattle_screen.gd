@@ -142,7 +142,7 @@ func open(payload: Dictionary) -> void:
 			buttons.add_child(pb)
 	# P07-L1-03：本趟接受了狩猎「分标」试用 —— 多一枚「分标」键，按下弹选择预览（二线判定接通前只能看，不改这一场）
 	if P07HuntRun.active(flow.run):
-		_hunt_btn = _button(P07HuntRun.tx("key"), func(): open_hunt_pick(), 14)
+		_hunt_btn = _button(_hunt_label(), func(): open_hunt_pick(), 14)
 		_hunt_btn.name = "HuntRunKey"
 		buttons.add_child(_hunt_btn)
 	# 136：脱身（安德烈乌斯）：这一场不打。166 补充一：主动技能藏着时不建
@@ -428,10 +428,22 @@ func open_hunt_pick() -> P07HuntRunPick:
 	var frame := _modal_panel(P07HuntRun.tx("plan_title"), 28)
 	_hunt_page.get_child(0).add_child(frame)
 	var st := P07HuntRun.stages(flow.run)
-	var pick := P07HuntRunPick.new(flow.run, foe, st.x, st.y)
+	var pick := P07HuntRunPick.new(flow.run, foe, st.x, st.y, String(P07HuntRun.plan_now(flow.run).get("secondary", "")))
 	frame.content.add_child(pick)
 	pick.closed.connect(close_hunt_pick)
+	pick.submitted.connect(func(_second: String) -> void:
+		flow.hunt_run_submit(_second)
+		_hunt_btn.text = _hunt_label())
+	pick.cancelled.connect(func() -> void:
+		flow.hunt_run_cancel()
+		_hunt_btn.text = _hunt_label())
 	return pick
+
+
+## 「分标」键上的字：定了写副目标
+func _hunt_label() -> String:
+	var p := P07HuntRun.plan_now(flow.run)
+	return P07HuntRun.tx("key_set") % UiText.t("hunt.mark_" + String(p["secondary"])) if not p.is_empty() else P07HuntRun.tx("key")
 
 
 func close_hunt_pick() -> void:

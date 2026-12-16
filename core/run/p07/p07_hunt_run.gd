@@ -8,15 +8,18 @@ extends RefCounted
 ##   真实战斗交到 [GameFlow] 时记进本局（[method receive]）。只有一个目标也算见过线索。预览、回放、试摆都碰不到这里。
 ## - 试用：见过线索后，下一次已有的普通选牌附「分标」（[method offer]），跳过同一时机不重弹，接受本趟有效；不占三张牌、不多给一张。
 ## - 战前：试用生效时战前屏给「分标」选择预览（[method plan]）：主目标照原推荐，另选一个不同的、对手实有的副目标，列清保留与放弃。
-##   **二线 L2-01 判定未交：确认与新结算禁用**（[constant SUBMIT_OPEN] = false），本场照原拆解。
+##   确认（[method submit]）把副目标绑到这一场（待打的点 + 对手内容），取消不消耗；开战那一刻锁定（[method arm]），换了对手就不算数。
+## - 第二段（接二线 L2-01 的纯判定 [P07HuntSplit]）：锁定的那一场，狩猎拆解换成 [P07HuntRunSplit]：第二档副目标还在 = 改落副目标第一档，
+##   否则照原加深；战记给两个目标各自的实际值。真实战斗交来时，改落副目标且真的拆掉了东西才记「发现」（[method receive]）。
 ## - 改信离开狩猎：本趟试用停用、未答的提议作废（[method on_faith]）。
 ## 不改原计点、敌人定义、其他神、公共伤害公式，不动随机流。
 ##
-## 状态：{v, run_key, faith, clue: {mark, value, others, battle} | {}, clues: int, offer_window, skipped_window, trial_run, seen: [事件键]}
+## 状态：{v, run_key, faith, clue: {mark, value, others, battle} | {}, clues: int, offer_window, skipped_window, trial_run, seen: [事件键],
+##   plan: {battle, primary, secondary} | {}（战前确认的），armed: 同形 | {}（开战锁定的这一场），splits: int, discovered: bool, found: 战斗键}
 
 const HUNT := &"hunt"
-## 二线判定接通前：战前选择只能预览，不能提交，不走新结算
-const SUBMIT_OPEN := false
+## 战前选择能不能确认（二线 L2-01 判定接通前是 false，只能预览）
+const SUBMIT_OPEN := true
 
 const TEXT := {
 	"title": {"zh": "可以试用【分标】", "en": "You can try [Split the Mark]"},
@@ -36,7 +39,10 @@ const TEXT := {
 	"confirm": {"zh": "确认分标", "en": "Confirm split"},
 	"pending": {"zh": "本场仍照原拆解。", "en": "This fight still uses the usual Dismantle."},
 	"key": {"zh": "分标", "en": "Split"},
+	"key_set": {"zh": "分标：%s", "en": "Split: %s"},
 	"close": {"zh": "收起", "en": "Close"},
+	"set": {"zh": "这一场已定：第二档改拆%s。开战时锁定。", "en": "Set for this fight: stage 2 takes apart %s instead. Locked when the fight starts."},
+	"cancel": {"zh": "取消分标", "en": "Cancel split"},
 }
 
 const REASON_OK := "ok"
@@ -49,6 +55,8 @@ const REASON_ONLY_ONE := "only_one"
 const REASON_EXPOSED_ONLY := "exposed_only"
 const REASON_SAME := "same"
 const REASON_NOT_OPEN := "not_open"
+const REASON_NO_BATTLE := "no_battle"
+const REASON_SET := "set"
 
 
 static func tx(key: String) -> String:
@@ -61,7 +69,7 @@ static func start(run: RunState) -> void:
 	if run == null:
 		return
 	run.hunt_run = {"v": 1, "run_key": run.run_id, "faith": String(run.active_faith_id()), "clue": {}, "clues": 0,
-		"offer_window": "", "skipped_window": "", "trial_run": "", "seen": []}
+		"offer_window": "", "skipped_window": "", "trial_run": "", "seen": [], "plan": {}, "armed": {}, "splits": 0, "discovered": false, "found": ""}
 
 
 ## 本局建过状态（属于这一局）
@@ -90,6 +98,8 @@ static func on_faith(run: RunState) -> void:
 	if faith != String(HUNT):
 		run.hunt_run["trial_run"] = ""
 		run.hunt_run["offer_window"] = ""
+		run.hunt_run["plan"] = {}
+		run.hunt_run["armed"] = {}
 
 
 static func load_state(raw: Variant) -> Dictionary:
@@ -100,7 +110,8 @@ static func load_state(raw: Variant) -> Dictionary:
 		return {}
 	var s := {"v": 1, "run_key": String(d["run_key"]), "faith": String(d.get("faith", "")), "clue": {}, "clues": maxi(0, int(d.get("clues", 0))),
 		"offer_window": String(d.get("offer_window", "")), "skipped_window": String(d.get("skipped_window", "")),
-		"trial_run": String(d.get("trial_run", "")), "seen": []}
+		"trial_run": String(d.get("trial_run", "")), "seen": [], "plan": _plan_of(d.get("plan", {})), "armed": {},
+		"splits": maxi(0, int(d.get("splits", 0))), "discovered": bool(d.get("discovered", false)), "found": String(d.get("found", ""))}
 	if d.get("clue", null) is Dictionary and not (d["clue"] as Dictionary).is_empty():
 		var c: Dictionary = d["clue"]
 		var others: Array = []
@@ -110,6 +121,13 @@ static func load_state(raw: Variant) -> Dictionary:
 	for k in d.get("seen", []):
 		(s["seen"] as Array).append(String(k))
 	return s
+
+
+static func _plan_of(raw: Variant) -> Dictionary:
+	if not (raw is Dictionary) or (raw as Dictionary).is_empty():
+		return {}
+	var d := raw as Dictionary
+	return {"battle": String(d.get("battle", "")), "primary": String(d.get("primary", "")), "secondary": String(d.get("secondary", ""))}
 #endregion
 
 
@@ -119,19 +137,27 @@ static func receive(run: RunState, result: BattleResult, battle_key: String) -> 
 	if not clue_on(run) or result == null or battle_key == "":
 		return {}
 	var seen: Array = run.hunt_run["seen"]
+	if seen.has(battle_key):
+		return run.hunt_run["clue"] if String((run.hunt_run["clue"] as Dictionary).get("battle", "")) == battle_key else {}     # 同一结果再收一遍：认得，不重记
+	var got := {}
 	for raw in result.log:
 		var e := raw as BattleEvent
-		if e == null or e.name != BattleEvent.EFFECT_RESOLVED or e.side != 0 or String(e.payload.get("key", "")) != HuntDismantle.CLUE_KEY:
+		if e == null or e.name != BattleEvent.EFFECT_RESOLVED or e.side != 0:
 			continue
-		var c := {"mark": String(e.payload.get("mark", "")), "value": int(e.payload.get("value", 0)),
-			"others": (e.payload.get("others", []) as Array).map(func(x) -> String: return String(x)), "battle": battle_key}
-		if seen.has(battle_key):
-			return c     # 同一结果再收一遍：认得，不重记
-		seen.append(battle_key)
-		run.hunt_run["clue"] = c
+		var key := String(e.payload.get("key", ""))
+		if key == HuntDismantle.CLUE_KEY and got.is_empty():
+			got = {"mark": String(e.payload.get("mark", "")), "value": int(e.payload.get("value", 0)),
+				"others": (e.payload.get("others", []) as Array).map(func(x) -> String: return String(x)), "battle": battle_key}
+		elif key == HuntDismantle.SPLIT_KEY:
+			run.hunt_run["splits"] = int(run.hunt_run.get("splits", 0)) + 1
+			if String(e.payload.get("kind", "")) == P07HuntSplit.D_REPLACE and int(e.payload.get("value", 0)) > 0 and not bool(run.hunt_run.get("discovered", false)):
+				run.hunt_run["discovered"] = true     # 改落副目标、真的拆掉了东西：发现（只记第一次）
+				run.hunt_run["found"] = battle_key
+	seen.append(battle_key)
+	if not got.is_empty():
+		run.hunt_run["clue"] = got
 		run.hunt_run["clues"] = int(run.hunt_run.get("clues", 0)) + 1
-		return c
-	return {}
+	return got
 
 
 ## 战记里那一句（同 [method HuntDismantle.clue_text]），给选牌那一块复述
@@ -243,9 +269,63 @@ static func _mark(m: String) -> String:
 	return UiText.t("hunt.mark_" + m)
 
 
-## 提交分标（二线判定接通前一律拒绝，本场照原拆解）
-static func submit(run: RunState, _p: Dictionary) -> String:
+## 待打的这一场的标识（点 + 对手内容）；没有待打的 = 空串
+static func pending_key(run: RunState) -> String:
+	if run == null or run.events == null or run.events.pending_battle.is_empty():
+		return ""
+	var pb: Dictionary = run.events.pending_battle
+	return "%d|%d" % [int(pb.get("node", -1)), hash(JSON.stringify(pb.get("content", {})))]
+
+
+## 战前确认分标：按对手此刻的本领核对，合法就把副目标绑到这一场。返回原因（[constant REASON_SET] = 定了）
+static func submit(run: RunState, second: String) -> String:
 	if not active(run):
 		return REASON_OFF
-	return REASON_OK if SUBMIT_OPEN else REASON_NOT_OPEN
+	if not SUBMIT_OPEN:
+		return REASON_NOT_OPEN
+	var key := pending_key(run)
+	if key == "":
+		return REASON_NO_BATTLE
+	var p := plan(foe_of(run), second)
+	if String(p["reason"]) != REASON_OK:
+		return String(p["reason"])
+	run.hunt_run["plan"] = {"battle": key, "primary": String(p["main"]), "secondary": String(p["second"])}
+	return REASON_SET
+
+
+## 取消（不消耗）
+static func cancel(run: RunState) -> void:
+	if mine(run):
+		run.hunt_run["plan"] = {}
+
+
+## 这一场已定的分标（对手换了 = 不算，返回空）
+static func plan_now(run: RunState) -> Dictionary:
+	if not active(run):
+		return {}
+	var p: Dictionary = run.hunt_run.get("plan", {})
+	return p if not p.is_empty() and String(p.get("battle", "")) == pending_key(run) else {}
+
+
+## 开战那一刻锁定：已定的、还是这一场的 → 记进 armed（编译时 [HuntDismantlePerk] 换分标的那一份）；别的一律清掉
+static func arm(run: RunState) -> Dictionary:
+	if not mine(run):
+		return {}
+	var p := plan_now(run)
+	run.hunt_run["plan"] = {}
+	run.hunt_run["armed"] = p.duplicate()
+	return p
+
+
+## 正在打的这一场锁定的分标（没有 = 空）
+static func armed(run: RunState) -> Dictionary:
+	if not active(run):
+		return {}
+	return run.hunt_run.get("armed", {})
+
+
+## 一场打完（不管有没有交到 [method receive]）：锁定作废
+static func disarm(run: RunState) -> void:
+	if mine(run):
+		run.hunt_run["armed"] = {}
 #endregion

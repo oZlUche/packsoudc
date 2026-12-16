@@ -219,7 +219,7 @@ static func run_state_flow(t: TestCase) -> void:
 
 
 static func run_plan(t: TestCase) -> void:
-	t.begin("P07-L1-03 · 战前预览：主目标照原推荐、副目标只列实有的；只有一种 / 只能暴露各一句；提交一律拒绝（二线未接通）")
+	t.begin("P07-L1-03 · 战前预览：主目标照原推荐、副目标只列实有的；只有一种 / 只能暴露各一句；没接受 / 没有待打的一场不能确认")
 	var was := UiText.lang
 	UiText.lang = "zh"
 	var full := CombatantRuntime.from_spec(_foe(100.0, 20.0, true), 1)
@@ -241,9 +241,132 @@ static func run_plan(t: TestCase) -> void:
 	var run := _hunt_run(142)
 	if run != null:
 		P07HuntRun.start(run)
-		t.eq(P07HuntRun.submit(run, P07HuntRun.plan(full)), P07HuntRun.REASON_OFF, "没接受试用：拒绝")
+		t.eq(P07HuntRun.submit(run, "regen"), P07HuntRun.REASON_OFF, "没接受试用：拒绝")
 		run.hunt_run["trial_run"] = run.run_id
-		t.eq(P07HuntRun.submit(run, P07HuntRun.plan(full)), P07HuntRun.REASON_NOT_OPEN, "接受了：二线判定未接通，拒绝")
+		t.eq(P07HuntRun.submit(run, "regen"), P07HuntRun.REASON_NO_BATTLE, "接受了，但没有待打的一场：拒绝")
 		t.eq(P07HuntRun.stages(run), Vector2i(3, 6), "两档点数取自神坛那条拆解")
 		run.dispose()
 	UiText.lang = was
+
+
+
+## 分标那一份的拆解（主护甲、副 [param second]）对 [method _foe]
+static func _me_split(second: StringName) -> CombatantSpec:
+	var b := GridInventory.new(Vector2i(4, 4), 1, false)
+	b.place(ItemInstance.create(Comp._weapon("t_bow", ["1"], 10.0, 0.5, ["weapon", "ranged"])), Vector2i(0, 0), 0)
+	var base := HuntDismantlePerk.new().rule_at()
+	(base.effects[0] as HuntDismantle).clue = true
+	var effects: Array[CombatEffect] = [P07HuntRunSplit.from(base.effects[0] as HuntDismantle, &"", second)]
+	base.effects = effects
+	var rules: Array[AbilityRule] = [base]
+	return BattleCompiler.compile_board(b, CombatantBaseline.with_hp(5000.0), [] as Array[StatModifier], rules)
+
+
+static func _keyed(res: BattleResult, key: String) -> Array:
+	var out: Array = []
+	for raw in res.log:
+		var e := raw as BattleEvent
+		if e.side == 0 and e.name == BattleEvent.EFFECT_RESOLVED and String(e.payload.get("key", "")) == key:
+			out.append(e.payload)
+	return out
+
+
+static func _axis(res: BattleResult, axis: StringName) -> int:
+	var n := 0
+	for raw in res.log:
+		var e := raw as BattleEvent
+		if e.name == BattleEvent.AXIS_SHIFTED and e.side == 1 and e.get_name(&"axis") == axis:
+			n += e.get_int(&"delta")
+	return n
+
+
+static func run_split_battle(t: TestCase) -> void:
+	t.begin("P07-L1-03 第二段 · 分标那一场：第一档照原（主护甲），第二档改落副目标第一档（只落一个），战记两个目标各自的实际值；和 L2-01 判定一致；副目标对手没有 = 照原")
+	var was := UiText.lang
+	UiText.lang = "zh"
+	var foe := _foe(100.0, 20.0, true)
+	var split := BattleSim.run(_me_split(&"regen"), foe, _rng(5), 10.0)
+	var plain := BattleSim.run(_me(true), _foe(100.0, 20.0, true), _rng(5), 10.0)
+	t.eq(_keyed(split, "hunt_stage1").size(), 1, "第一档一次")
+	t.eq(_keyed(split, "hunt_stage2").size(), 0, "改落副目标：不记「拆到了第二档」")
+	t.eq(_keyed(plain, "hunt_stage2").size(), 1, "对照：原拆解到第二档")
+	var lines := _keyed(split, HuntDismantle.SPLIT_KEY)
+	t.eq(lines.size(), 1, "第二档一条分标")
+	if lines.size() == 1:
+		var p: Dictionary = lines[0]
+		t.eq([p["kind"], p["main"], p["target"], p["value"], p["main_value"]], ["replace", "armor", "regen", 2, 0], "改落恢复：每秒 −2（20 的 10% 向上取整）；主目标护甲第一档实际 −0")
+		t.eq(HuntDismantle.split_text(p), "分标第二档：每秒恢复 −2（副目标第一档）。主目标停在第一档：护甲 −0", "战记那一句：两个单位各写各的")
+	t.eq(_axis(split, StatAxes.REGEN_HP), -2, "恢复轴：只落 −2（副目标第一档）")
+	t.eq(_axis(plain, StatAxes.REGEN_HP), 0, "对照：原拆解不碰恢复")
+	var judge := P07HuntSplit.judge(P07HuntSplit.params(), P07HuntSplit.plan(&"armor", &"regen", P07HuntSplit.facts_of(CombatantRuntime.from_spec(foe, 1))),
+		P07HuntSplit.hits_of(split.log), 0, P07HuntSplit.facts_of(CombatantRuntime.from_spec(foe, 1)))
+	t.eq([String(judge["decision"].get("kind", "")), String(judge["decision"].get("target", "")), judge["discovered"]], ["replace", "regen", true], "L2-01 判定对同一串命中：改落恢复、算发现")
+	var tempo := BattleSim.run(_me_split(&"tempo"), _foe(100.0, 20.0, true), _rng(5), 10.0)
+	lines = _keyed(tempo, HuntDismantle.SPLIT_KEY)
+	t.eq([lines[0]["target"], lines[0]["value"]] if lines.size() == 1 else [], ["tempo", 9], "副目标攻击节奏：−9%（3 层 × 3%）")
+	var missing := BattleSim.run(_me_split(&"regen"), _foe(100.0, 0.0, true), _rng(5), 10.0)
+	t.eq([_keyed(missing, HuntDismantle.SPLIT_KEY).size(), _keyed(missing, "hunt_stage2").size()], [0, 1], "对手没有恢复：开战核对不成，照原拆解到第二档，不记分标")
+	UiText.lang = was
+
+
+static func run_submit_arm(t: TestCase) -> void:
+	t.begin("P07-L1-03 第二段 · 确认绑这一场、取消不消耗、开战锁定、换对手不算；编译换成分标；打完作废；改信清掉；发现只认改落副目标且真拆掉")
+	var run := _hunt_run(143)
+	if run == null:
+		t.check(false, "开局")
+		return
+	P07HuntRun.start(run)
+	run.hunt_run["trial_run"] = run.run_id
+	var node: MapNode = null
+	for id in run.map.node_ids():
+		var n := run.map.get_node(id)
+		if node == null and n.type == &"battle" and EnemyKit.has_enemy(n.content):
+			node = n
+	run.events.pending_battle = {"node": node.id, "type": "battle", "content": node.content.duplicate(true), "kind": "node", "loss_cost": 0}
+	var p := P07HuntRun.plan(P07HuntRun.foe_of(run))
+	t.check(not P07HuntRun.foe_of(run) == null, "战前那一场的对手")
+	var second := String(p["options"][0]) if not (p["options"] as Array).is_empty() else ""
+	if second == "":
+		t.eq(P07HuntRun.submit(run, "regen"), String(p["reason"]), "这名对手只有一种：不能确认（%s）" % p["reason"])
+		run.events.pending_battle = {}
+		run.dispose()
+		return
+	t.eq(P07HuntRun.submit(run, second), P07HuntRun.REASON_SET, "确认")
+	t.eq(P07HuntRun.plan_now(run).get("secondary", ""), second, "绑在这一场")
+	P07HuntRun.cancel(run)
+	t.eq(P07HuntRun.plan_now(run), {}, "取消：不消耗")
+	t.check(P07HuntRun.active(run), "取消后试用还在")
+	P07HuntRun.submit(run, second)
+	run.events.pending_battle["content"] = {"enemy": "someone_else"}
+	t.eq(P07HuntRun.plan_now(run), {}, "换了对手：不算")
+	t.eq(P07HuntRun.arm(run), {}, "开战锁定：换了对手的一律清掉")
+	run.events.pending_battle["content"] = node.content.duplicate(true)
+	P07HuntRun.submit(run, second)
+	var armed := P07HuntRun.arm(run)
+	t.eq(armed.get("secondary", ""), second, "开战锁定这一场")
+	t.eq(run.hunt_run["plan"], {}, "定的那份交给锁定")
+	var found := false
+	for r in run.compile_player().set_rules:
+		for e in (r as AbilityRule).effects:
+			found = found or (e is P07HuntRunSplit and String((e as P07HuntRunSplit).secondary) == second)
+	t.check(found, "编译：拆解换成分标的那一份")
+	P07HuntRun.disarm(run)
+	t.eq(P07HuntRun.armed(run), {}, "打完：锁定作废")
+	for r in run.compile_player().set_rules:
+		for e in (r as AbilityRule).effects:
+			t.check(not (e is P07HuntRunSplit), "作废后编译照原")
+	# 发现
+	var res := BattleSim.run(_me_split(&"regen"), _foe(100.0, 20.0, true), _rng(5), 10.0)
+	P07HuntRun.receive(run, res, "k1")
+	t.eq([run.hunt_run["discovered"], run.hunt_run["found"], run.hunt_run["splits"]], [true, "k1", 1], "改落副目标、真拆掉：发现")
+	P07HuntRun.receive(run, res, "k1")
+	t.eq(run.hunt_run["splits"], 1, "同一结果再交：不重记")
+	var back := RunState.from_dict(JSON.parse_string(JSON.stringify(run.to_dict())), run.chapter, run.items, run.enemies, run.sets)
+	t.eq([back.hunt_run["discovered"], back.hunt_run["found"], back.hunt_run["armed"]], [true, "k1", {}], "存读：发现留着，锁定不跨档")
+	back.dispose()
+	P07HuntRun.submit(run, second)
+	run.selected_faith = &"sun"
+	run._sync_faith_selection()
+	t.eq([run.hunt_run["plan"], run.hunt_run["armed"]], [{}, {}], "改信：定的分标清掉")
+	run.events.pending_battle = {}
+	run.dispose()

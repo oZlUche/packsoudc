@@ -30,6 +30,8 @@ const MARKS: Array[StringName] = [ARMOR, REGEN, TEMPO, EXPOSED]
 @export var clue: bool = false
 ## 线索那条战记的键（战记由 [BattleNarrator] 用 [method clue_text] 整句写出，不走 `log.<key>` 字表）
 const CLUE_KEY := "hunt_clue"
+## P07-L1-03 分标第二档那条战记的键（[method split_text] 整句写出）。载荷 {kind: replace / original, target, value, main, main_value, why}
+const SPLIT_KEY := "hunt_split"
 
 ## P07-L1-03 线索的局部文字（中 / 英）
 const CLUE_TEXT := {
@@ -41,6 +43,8 @@ const CLUE_TEXT := {
 	"other": {"zh": "对手还有%s可拆", "en": "The foe still has %s to take apart"},
 	"none": {"zh": "这名对手没有第二种可拆的本领", "en": "This foe has nothing else to take apart"},
 	"or": {"zh": "、", "en": " and "},
+	"split": {"zh": "分标第二档：%s（副目标第一档）。主目标停在第一档：%s", "en": "Split, stage 2: %s (second mark, stage 1). The main mark stays at stage 1: %s"},
+	"split_gone": {"zh": "分标没成：对手的%s已经没有可拆的了，第二档照原加深%s", "en": "Split failed: the foe's %s had nothing left to take apart, so stage 2 deepened %s as usual"},
 }
 
 static var _buff: BuffDef = null
@@ -118,7 +122,18 @@ func _reach(ctx: RuleContext, foe: CombatantRuntime, stage: int) -> void:
 	st["applied"] = total
 	if delta <= 0:
 		return
-	var done := 0     # P07-L1-03：这一档实际拆掉多少（线索用；护甲按真扣掉的当前值）
+	var done := _land(ctx, foe, m, st, total, delta)     # P07-L1-03：这一档实际拆掉多少（线索用）
+	st["done%d" % stage] = done
+	ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": SkillMomentum.MECHANIC, "key": "hunt_stage%d" % stage, "arg": "hunt.mark_" + String(m)})
+	if clue and stage == 1:
+		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": SkillMomentum.MECHANIC, "key": CLUE_KEY, "mark": String(m),
+			"value": done, "others": others(m, foe)})
+
+
+## 把 [param m] 这一截削弱（比上一档多出来的 [param delta] 成，累计 [param total] 成）落到 [param foe] 身上；[param st] 记着这个目标的轴层数。
+## 返回实际拆掉多少（P07-L1-03：护甲按真扣掉的当前值、恢复按每秒、攻击节奏 / 暴露按层数 × 每层幅度）
+func _land(ctx: RuleContext, foe: CombatantRuntime, m: StringName, st: Dictionary, total: int, delta: int) -> int:
+	var done := 0
 	match m:
 		ARMOR:
 			var cut := StatMath.mul(foe.resources.maximum(BattleStats.RES_ARMOR), StatMath.from_percent(delta))
@@ -139,10 +154,7 @@ func _reach(ctx: RuleContext, foe: CombatantRuntime, stage: int) -> void:
 			var n := _more_stacks(st, StatAxes.DAMAGE_TAKEN, total)
 			ShiftAxis.shift(ctx.battle, foe, StatAxes.DAMAGE_TAKEN, n, false)
 			done = roundi(n * float(StatAxes.info(StatAxes.DAMAGE_TAKEN).get("step", 1.0)))
-	ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": SkillMomentum.MECHANIC, "key": "hunt_stage%d" % stage, "arg": "hunt.mark_" + String(m)})
-	if clue and stage == 1:
-		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": SkillMomentum.MECHANIC, "key": CLUE_KEY, "mark": String(m),
-			"value": done, "others": others(m, foe)})
+	return done
 
 
 ## P07-L1-03：除了 [param m]，对手此刻还有哪几样可拆（护甲 / 恢复 / 攻击节奏，按 [constant MARKS] 的顺序；暴露只是兜底，不算）
@@ -158,10 +170,23 @@ static func clue_tx(key: String) -> String:
 	return UiText.pick(CLUE_TEXT.get(key, null), key)
 
 
+## 分标第二档那一句：两个目标各自的实际值，各用各的单位，不相加
+static func split_text(payload: Dictionary) -> String:
+	var main := String(payload.get("main", ""))
+	var target := String(payload.get("target", ""))
+	if String(payload.get("kind", "")) != "replace":
+		return clue_tx("split_gone") % [UiText.t("hunt.mark_" + String(payload.get("second", ""))), UiText.t("hunt.mark_" + main)]
+	return clue_tx("split") % [_amount(target, int(payload.get("value", 0))), _amount(main, int(payload.get("main_value", 0)))]
+
+
+static func _amount(m: String, v: int) -> String:
+	return clue_tx(m) % v if CLUE_TEXT.has(m) else UiText.t("hunt.mark_" + m)
+
+
 ## 战记里那一句：「拆解第一档：护甲 −10。对手还有恢复可拆」/「……这名对手没有第二种可拆的本领」
 static func clue_text(payload: Dictionary) -> String:
 	var m := String(payload.get("mark", ""))
-	var s := clue_tx("head") % (clue_tx(m) % int(payload.get("value", 0)) if CLUE_TEXT.has(m) else UiText.t("hunt.mark_" + m))
+	var s := clue_tx("head") % _amount(m, int(payload.get("value", 0)))
 	var rest: Array = payload.get("others", [])
 	if rest.is_empty():
 		return s + clue_tx("none")

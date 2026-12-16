@@ -22,6 +22,11 @@ func compile_into(input: CompileInput, _board: GridInventory, run: RunState) -> 
 	var rule := rule_at()
 	if P07HuntRun.clue_on(run):     # P07-L1-03：候选开关开着的那一局，第一档另记一条分标线索
 		(rule.effects[0] as HuntDismantle).clue = true
+	var armed := P07HuntRun.armed(run)     # P07-L1-03 第二段：这一场开战前确认了分标 → 换成分标的那一份（原规则的数字、线索照搬）
+	if not armed.is_empty():
+		var split := P07HuntRunSplit.from(rule.effects[0] as HuntDismantle, StringName(String(armed["primary"])), StringName(String(armed["secondary"])))
+		var effects: Array[CombatEffect] = [split]
+		rule.effects = effects
 	input.rules.append(rule)
 
 
@@ -44,7 +49,7 @@ func rule_at() -> AbilityRule:
 
 
 func modify_loot(ctx: LootContext, _node_type: StringName) -> void:
-	if part != 3 or int(ctx.battle_notes.get("hunt_stage2", 0)) <= 0:
+	if part != 3 or int(ctx.battle_notes.get("hunt_stage2", 0)) + int(ctx.battle_notes.get(HuntDismantle.SPLIT_KEY, 0)) <= 0:     # P07-L1-03：分标的第二档也算
 		return
 	for tag in [&"beast_part", &"material", &"component"]:     # 436：零件不再带素材标签，照旧一起偏
 		ctx.category_bias[tag] = int(ctx.category_bias.get(tag, 0)) + loot_bias
