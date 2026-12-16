@@ -97,6 +97,12 @@ var drop_key: Button = null
 var fill_key: Button = null
 ## What Peek answered last for [member target] ({} = nothing shown)
 var shown: Dictionary = {}
+## Frames left to keep the answer just given (a Peek or a practice fight start) at the top of the right column while
+## the column settles; [member _anchor] is its first line
+var _follow := 0
+var _anchor: Control = null
+var _peek_at: Control = null
+var _fight_at: Control = null
 
 
 static func stx(key: String) -> String:
@@ -161,6 +167,8 @@ func peek() -> Dictionary:
 		if why == P07FaithlessScout.X_EXPIRED:
 			log_lines.push_front(stx("l_expired"))
 	_refresh()
+	_follow = 6 if why == "" else 0
+	_anchor = _peek_at
 	return got
 
 
@@ -176,7 +184,16 @@ func fight() -> Dictionary:
 	else:
 		flash = _answer(why)
 	_refresh()
+	_follow = 6 if why == "" else 0
+	_anchor = _fight_at
 	return got
+
+
+func _process(_delta: float) -> void:
+	if _follow <= 0 or _right == null or not is_instance_valid(_anchor):
+		return
+	_follow -= 1
+	(_right.get_parent() as ScrollContainer).scroll_vertical = maxi(0, int(_anchor.position.y) - 6)
 
 
 ## Put the filler into the gap / back
@@ -369,6 +386,9 @@ func preview_lines() -> Array[String]:
 
 #region layout
 func _extra_section() -> void:
+	_follow = 0     # any redraw starts at the top; Peek and the practice fight ask to follow again after it
+	_peek_at = null
+	_fight_at = null
 	target_keys.clear()
 	scout_key = null
 	fight_key = null
@@ -411,9 +431,13 @@ func _extra_section() -> void:
 		for k in [scout_key, fight_key, drop_key]:
 			keys.add_child(k)
 		for line in peek_lines():
-			_line_in(_right, line, 16, INK)
+			var at := _line_in(_right, line, 16, INK)
+			if _peek_at == null:
+				_peek_at = at
 		for line in fight_lines():
-			_line_in(_right, line, 16, INK)
+			var at := _line_in(_right, line, 16, INK)
+			if _fight_at == null:
+				_fight_at = at
 
 
 func _ransom_section() -> void:
