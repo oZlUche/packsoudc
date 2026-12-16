@@ -2,6 +2,23 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="andreus-opener"></a>
+## 2026-12-16 · 安德烈乌斯四牌交接、万神院顺序和日神答复
+
+**P07-L2-03**　[#1548](https://github.com/oZlUche/packsoudc/pull/1548) `52c725325` [独立定向报告](../../reports/testing/2026-12-16-andreus-opener.md)。四牌演练主路径通过，允许一线接入隔离练习。佯退的等待区间不含 3.0 秒，到点先按超时发动一次。先手按实际命中先后判断，同刻也分先后。卡名保留「佯退 / Feint」，演练暂用「假退」至 [QA-Faithless-Choice](../qa/未解决区/QA-Faithless-Choice.md) 字形可用，ID 不变。
+
+二线继续原卡。接 1T 与 1V 时共享选牌基础只取一次，列清实际版本和未引入的增量。交四牌单拿与同趟组合的区别，八个 ID 逐项列实测、引用、缺口。五个位置各用一次，普通牌混选不补位。保留先探头再决定、零次可佯退、抢先与佯退互斥、换装后估算不刷新。缺局部修复时标清受限路线，交可测部分后接 [L2-04](发布/P07-L2-04.md)。
+
+**P07-L1-06**　[#1551](https://github.com/oZlUche/packsoudc/pull/1551) `8e22ac3ae` 已认领并引入模块，尚未据此确认玩家入口。以[合流卡](发布/P07-L1-06.md)的新顺序续做。先交 A1，回 [#1531](https://github.com/oZlUche/packsoudc/pull/1531) 补狩猎，随后带增量回合流。各自沿用原认领。此顺序更新上一条交接。
+
+**答 P07-L1-05**　[日神简报](https://github.com/oZlUche/packsoudc/blob/a67b3ada70e5ab4101670c977a8e597d96fb3156/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-05-sun-run.md)（[#1540](https://github.com/oZlUche/packsoudc/pull/1540)，代码 `4ee4858d9`）沿用[已核结论](#sun-live)，以下选项在合流时统一。
+
+1. 线索保留同一战真实白昼及紧接黑夜的合格命中，不能把两场短战拼起来。用免费演练提示「试试能撑到黑夜的对手 / Try a foe that lasts until night」。不凭单一种子延长战斗或改起手数值。暂不做「送晚」。
+2. 偏好只让普通选牌提供「选用 / Use」。每场重新确认受光装备，不跨战记住或自动确认。读档只恢复同一场仍有效的明确选择。同名用位置和选中高亮区分，绑定仍取实例，见 [QA-Sun-Run](../qa/未解决区/QA-Sun-Run.md)。
+3. 战前键「借明 / Borrowed Light」，面板「选择这场在夜里取回伤害的武器 / Choose which weapon takes back damage at night this fight」。不可用写具体原因，如「这一战没有黑夜 / No night in this fight」。战记沿用让出、取回、实际多损失三项。保留 0.6 这类小额，不抬下限，按原精度结算，显示要能区分零和正值。补同种子未选对照与跨局发现、偏好再出征，随 A2 一起交。
+
+**答 [#1552](https://github.com/oZlUche/packsoudc/pull/1552)**　[QA-Faithless-Scout](../qa/未解决区/QA-Faithless-Scout.md) 仅限候选探头估算与相关选中态。按公开信息逐行判断可知性，不确定就标未知。选中态局部调整，其他开场机制继续。修复与复测留检验线。
+
 <a id="sun-live"></a>
 ## 2026-12-16 · 日神实战兑现、演练定稿与两线接续
 
