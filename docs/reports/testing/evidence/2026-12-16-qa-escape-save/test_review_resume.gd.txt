@@ -1,0 +1,32 @@
+extends RefCounted
+const T=preload("res://tests/ui/test_p07_encounter_actions_flow.gd")
+const A=preload("res://core/run/p07/p07_encounter_actions.gd")
+static func state(r:RunState)->Array:
+ return [r.travel.current_id,not r.events.pending_battle.is_empty(),A.ledger(r).left,r.encounter_actions.get("stay"),A.ledger(r).ver,r.encounter_actions.get("last")]
+static func frame_check(t:TestCase,root:Window):
+ for fail in [false,true]:
+  t.begin("QA escape fail="+str(fail))
+  var g=T._start(root,true)
+  var f:GameFlow=g.flow
+  var r=f.run
+  t.check(T.Support.walk_to(f,T._nearest(r),GameFlow.Screen.PREBATTLE),"reach")
+  var v=f.escape_view()
+  t.check(f.save(),"save initial")
+  var before=state(r).duplicate(true)
+  var path=ProjectSettings.globalize_path(AtomicFile.tmp_path(f.save_path))
+  if fail: t.eq(DirAccess.make_dir_absolute(path),OK,"block")
+  var res=g.overlay().escape_try()
+  if fail:
+   t.eq(DirAccess.rename_absolute(path,path+".off"),OK,"restore")
+   var retry=f.escape_battle(v)
+   print("retry ",retry)
+  print("fail=",fail," before=",before," after=",state(r))
+  t.check(f.continue_run(),"continue")
+  print("resume=",state(f.run)," map=",f.screen==GameFlow.Screen.MAP," pre=",f.screen==GameFlow.Screen.PREBATTLE)
+  t.eq(A.ledger(f.run).left,3,"remaining")
+  t.eq(not f.run.events.pending_battle.is_empty(),fail,"old pending only on failed save")
+  if fail:
+   var second=f.escape_battle(v)
+   print("retry after resume=",second," live=",state(f.run))
+   t.check(second.ok and not second.replay,"after resume")
+  T.R._free(g)
