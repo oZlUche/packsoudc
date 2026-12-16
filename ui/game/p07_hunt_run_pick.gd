@@ -1,5 +1,5 @@
 ## P07-L1-03：战前屏「狩猎 · 分标」选择预览（[P07HuntRun]）。本趟接受了分标试用、还奉狩猎时，战前屏多一枚「分标」键，按下弹这一块。
-## 主目标照原推荐；副目标一枚一键，只列对手此刻实有的（护甲 / 恢复 / 攻击节奏，暴露不算）；下面列清保留、放弃、改为。
+## 主目标默认照原推荐，对手有两样以上本领时可在这里改（L1-03 第三段；换了主目标副目标跟着刷新，已定的分标立即作废）；副目标一枚一键，只列对手此刻实有的（护甲 / 恢复 / 攻击节奏，暴露不算）；下面列清保留、放弃、改为。
 ## 「确认分标」发 [signal submitted]（战前屏交给 [method GameFlow.hunt_run_submit]，绑到这一场）；定了以后写一句、给「取消分标」。
 ## [constant P07HuntRun.SUBMIT_OPEN] 关着时确认键灰着、写「本场仍照原拆解。」
 class_name P07HuntRunPick
@@ -19,12 +19,15 @@ var stage2 := 6
 var current: Dictionary = {}
 ## 这一场已定的副目标（空 = 还没定）
 var chosen := ""
+## 现在选的主目标（空 = 原推荐）
+var main := ""
 var _body: VBoxContainer = null
 
 
-func _init(p_run: RunState, p_foe: CombatantRuntime, p_stage1: int = 3, p_stage2: int = 6, p_chosen: String = "") -> void:
+func _init(p_run: RunState, p_foe: CombatantRuntime, p_stage1: int = 3, p_stage2: int = 6, p_chosen: String = "", p_main: String = "") -> void:
 	run = p_run
 	chosen = p_chosen
+	main = p_main
 	foe = p_foe
 	stage1 = p_stage1
 	stage2 = p_stage2
@@ -37,13 +40,27 @@ func _init(p_run: RunState, p_foe: CombatantRuntime, p_stage1: int = 3, p_stage2
 
 ## 换副目标（空 = 默认第一个）。返回这一刻的预览
 func select(second: String) -> Dictionary:
-	current = P07HuntRun.plan(foe, second, stage1, stage2)
+	current = P07HuntRun.plan(foe, second, stage1, stage2, main)
 	for c in _body.get_children():
 		_body.remove_child(c)
 		c.queue_free()
 	var lines := P07HuntRun.plan_lines(current)
 	if not lines.is_empty():
 		_body.add_child(_line(lines[0], UiTheme.INK, "HuntMain"))
+	var mains: Array = current.get("mains", [])
+	if mains.size() > 1:     # 对手有两样以上本领：主目标可改（默认原推荐）
+		_body.add_child(_line(P07HuntRun.tx("mains"), UiTheme.INK_SOFT, "HuntMainKey"))
+		var row := UiTheme.hbox(10)
+		row.name = "HuntMainKeys"
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		_body.add_child(row)
+		for m in mains:
+			var on := String(m) == String(current["main"])
+			var k := UiTheme.flat_key(UiText.t("hunt.mark_" + String(m)), UiTheme.PAPER, LevelPickPanel.KEY_HOVER if on else LevelPickPanel.KEY_LINE,
+				LevelPickPanel.KEY_HOVER, UiTheme.INK if on else UiTheme.INK_SOFT, KEY_SIZE, 15)
+			k.name = "HuntMain_" + String(m)
+			k.pressed.connect(pick_main.bind(String(m)))
+			row.add_child(k)
 	if String(current.get("reason", "")) == P07HuntRun.REASON_OK:
 		var cap := _line(P07HuntRun.tx("second"), UiTheme.INK_SOFT, "HuntSecondKey")
 		_body.add_child(cap)
@@ -88,6 +105,17 @@ func select(second: String) -> Dictionary:
 	shut.pressed.connect(func() -> void: closed.emit())
 	foot.add_child(shut)
 	return current
+
+
+## 改主目标：已定的分标立即作废（发 [signal cancelled]），副目标按新主目标刷新回默认
+func pick_main(m: String) -> Dictionary:
+	if m == String(current.get("main", "")):
+		return current
+	if chosen != "":
+		chosen = ""
+		cancelled.emit()
+	main = m
+	return select("")
 
 
 ## 「确认分标」：发 [signal submitted]，定下的副目标写在这一块上（换副目标前先取消）
