@@ -78,7 +78,7 @@ func refresh() -> void:
 		row.add_child(_shrine(fid) if mode == PICK else _temple(fid))
 	if mode == VIEW:
 		_body.add_child(_unlock_bar())
-		var prefs := UiTheme.hbox(16)     # P07-L1-01：「推荐分担」与「下次暂避」并列
+		var prefs := UiTheme.vbox(10)     # P07-L1-01：「推荐分担」与「下次暂避」并列（上下两块，暂避的牌多，横排放不下）
 		prefs.name = "EarthPrefs"
 		prefs.alignment = BoxContainer.ALIGNMENT_CENTER
 		if memory_open():
@@ -386,6 +386,8 @@ func set_memory(value: bool) -> bool:
 #region P07-L1-01 下次暂避
 ## 上一次没写成的那一下（{cid}；空 = 没有）：留着让玩家再点一次重试，不改账号
 var avoid_failed: Dictionary = {}
+## 「下次暂避」那一块牌签区的宽（折行）
+const AVOID_W := 1080.0
 
 
 ## 大地页给不给「下次暂避」（候选开关开着、大地神殿已开）
@@ -404,10 +406,15 @@ func _avoid_row() -> Control:
 	p.add_child(pad)
 	var col := UiTheme.vbox(6)
 	pad.add_child(col)
-	var row := UiTheme.hbox(10)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var head := UiTheme.hbox(16)
+	head.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_child(head)
+	head.add_child(UiTheme.fixed_color(UiTheme.make_label(P07EarthAvoid.tx("title"), 20, UiTheme.STONE_GOLD), UiTheme.STONE_GOLD))
+	var row := HFlowContainer.new()     # 大地普通牌十几张：折行
+	row.name = "AvoidCards"
+	row.alignment = FlowContainer.ALIGNMENT_CENTER
+	row.custom_minimum_size.x = AVOID_W
 	col.add_child(row)
-	row.add_child(UiTheme.fixed_color(UiTheme.make_label(P07EarthAvoid.tx("title"), 20, UiTheme.STONE_GOLD), UiTheme.STONE_GOLD))
 	var cur := P07EarthAvoid.draft(flow.meta)
 	for r in P07EarthAvoid.rows(LevelRules.load_rules(), flow.buff_defs):
 		var cid: StringName = r["id"]
@@ -425,7 +432,7 @@ func _avoid_row() -> Control:
 	reset.name = "AvoidDefault"
 	reset.toggle_mode = false
 	reset.disabled = cur == &""
-	row.add_child(reset)
+	head.add_child(reset)
 	var line := ""
 	if not avoid_failed.is_empty():
 		line = P07EarthAvoid.tx("save_failed")
@@ -433,16 +440,20 @@ func _avoid_row() -> Control:
 		line = (P07EarthAvoid.tx("next") % P07EarthAvoid.card_name(flow.buff_defs, cur)) + UiText.t("tip.gap") + P07EarthAvoid.tx("may_change")
 	else:
 		line = P07EarthAvoid.tx("next_none")
+	var foot := UiTheme.hbox(12)     # 说明一行；没写成时【重试】跟在同一行（大字号下页高不够再起一行）
+	foot.name = "AvoidFoot"
+	foot.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_child(foot)
 	var state := UiTheme.fixed_color(UiTheme.make_label(line, 16, BAR_INK), BAR_INK)
 	state.name = "AvoidState"
 	state.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(state)
+	foot.add_child(state)
 	if not avoid_failed.is_empty():
 		var again := StoneChip.make(P07EarthAvoid.tx("retry"), func(): set_avoid(StringName(String(avoid_failed["cid"]))))
 		again.name = "AvoidRetry"
 		again.toggle_mode = false
 		again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		col.add_child(again)
+		foot.add_child(again)
 	return p
 
 
