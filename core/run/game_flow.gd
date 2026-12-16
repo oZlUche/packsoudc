@@ -2128,6 +2128,16 @@ func chaos_escape(v: Dictionary) -> Dictionary:
 	return res
 
 
+## P07-L1-18 A2：按「抢先一步」：照偷袭用掉一次，这一场偷袭基础削血改 20%、先出手的那件武器早 1.5 秒（[method P07AndreusTen.arm_rush]）
+func rush_battle() -> String:
+	if run == null or not P07AndreusTen.arm_rush(run):
+		return P07AndreusTen.tx(P07AndreusTen.X_NO_CARD)
+	var why := ambush_battle()
+	if why != "":
+		run.andreus_ten.erase("rush")
+	return why
+
+
 ## P07-L1-18 A2：按「假退迎战」：这一场带两次必闪（[method P07AndreusTen.arm_feint]；收掉已立旗的偷袭，不扣次），然后开战
 func feint_fight() -> bool:
 	if run == null or run.events.pending_battle.is_empty() or not P07AndreusTen.arm_feint(run):

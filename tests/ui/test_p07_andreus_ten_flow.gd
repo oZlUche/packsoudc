@@ -179,3 +179,28 @@ static func frame_feint(t: TestCase, root: Window) -> void:
 		t.is_null(p2.feint_button() if p2 != null else null, "没持假退：没有这个键")
 		R._free(plain[0])
 	UiText.lang = was
+
+
+static func frame_rush(t: TestCase, root: Window) -> void:
+	t.begin("P07-L1-18 A2 · 战前屏「抢先一步」：持牌才有，悬停写削血与早 1.5 秒；按下耗一次随机应变、开战")
+	var was := UiText.lang
+	var got := _beside(root, true)
+	t.check(not got.is_empty(), "出发、站到目标旁边")
+	if got.is_empty():
+		return
+	UiText.lang = "zh"
+	var g: Node = got[0]
+	var flow: GameFlow = g.flow
+	var run := flow.run
+	TT._hold(run, ["01S1"])
+	t.check(Support.walk_to(flow, (got[3] as MapNode).id, GameFlow.Screen.PREBATTLE), "走进目标")
+	var pre = g.overlay()
+	var key: Button = pre.rush_button() if pre != null else null
+	t.eq([key.text if key != null else "", key.disabled if key != null else true, key.tooltip_text if key != null else ""],
+		["抢先一步", false, "偷袭削血 20%，先出手的那件武器早 1.5 秒。耗 1 次随机应变"], "有「抢先一步」")
+	var left := P07EncounterActions.chances(run)
+	t.eq(pre.rush_try(), "", "按下：开战")
+	t.eq([P07EncounterActions.chances(run).x, flow.screen != GameFlow.Screen.PREBATTLE, run.andreus_ten.has("rush")], [left.x - 1, true, false],
+		"耗一次、离开战前屏、旗用掉")
+	R._free(g)
+	UiText.lang = was

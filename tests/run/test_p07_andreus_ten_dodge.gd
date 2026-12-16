@@ -247,8 +247,8 @@ static func run_ransom_ten(t: TestCase) -> void:
 		if c.items.get_def(id) == null:
 			continue
 		var inst := ItemInstance.create(c.items.get_def(id))
-		var v := run.events.ransom_value_of(inst)
-		if v > 50 and v < 100:
+		var worth := run.events.ransom_value_of(inst)
+		if worth > 50 and worth < 100:
 			pick = inst
 			break
 	if pick == null:
@@ -263,3 +263,45 @@ static func run_ransom_ten(t: TestCase) -> void:
 	var a0 := run.skills.uses_of(&"ambush")
 	t.eq(f.pay_ransom(int(q["due"]), [pick], P07FaithlessRun.stamp(q)), "", "成交")
 	t.eq([m0 - run.wallet.balance, a0 - run.skills.uses_of(&"ambush")], [int(q["due"]), 0], "实付金币 = 天平上的数，不讨价不耗次")
+
+
+static func run_rush(t: TestCase) -> void:
+	t.begin("P07-L1-18 A2 · 抢先一步：照偷袭耗一次，削血基础改 20%（暗记照加），己方先就绪的那件武器早 1.5 秒（最早开战时）；只这一场")
+	var got := _at_foe()
+	if got.size() != 2:
+		t.check(false, "站到敌人点上")
+		return
+	var f: GameFlow = got[0]
+	var run := f.run
+	var tgt: MapNode = got[1]
+	var hp := {}
+	var first := {}
+	for way in ["plain", "ambush", "rush"]:
+		var me := run.compile_player()
+		var enemy := EnemyKit.spec_of(tgt.content, run.enemies, run.events.pool, run.items)
+		var full := enemy.max_hp
+		if way != "plain":
+			run.skills.armed.append(String(P07EncounterActions.AMBUSH))
+		if way == "rush":
+			TT._hold(run, ["01S1"])
+			t.check(P07AndreusTen.arm_rush(run), "持牌：立了抢先一步的旗")
+		run.hooks.before_battle(me, enemy, &"battle")
+		run.skills.armed.erase(String(P07EncounterActions.AMBUSH))
+		hp[way] = roundi(100.0 * (1.0 - float(enemy.max_hp) / float(full)))
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 7
+		var ctx := BattleContext.create(CombatantRuntime.from_spec(me, 0), CombatantRuntime.from_spec(enemy, 1), rng)
+		BattleSim.run_context(ctx, 4.0)
+		for e in ctx.log:
+			if e.name == BattleEvent.ITEM_FIRED and e.side == 0:
+				first[way] = e.time
+				break
+	t.eq([hp["plain"], hp["ambush"], hp["rush"]], [0, 30, 20], "敌方生命上限：不偷袭 0、偷袭削 30%、抢先一步削 20%")
+	t.eq(int(first["plain"]) - int(first["rush"]), mini(int(first["plain"]), StatMath.from_float(1.5)), "小刀首次出手早 1.5 秒（%s → %s）" % [first["plain"], first["rush"]])
+	t.eq(run.andreus_ten.has("rush"), false, "旗用掉：下一场不带")
+	TT._hold(run, ["01S1", "01P4"])
+	P07AndreusTen._foe_for(run, tgt)["marks"] = [1, 2]
+	t.eq(P07AndreusTen.rush_pct(run), 30, "两处暗记：20 ＋ 10")
+	var plain := _at_foe()
+	if plain.size() == 2:
+		t.eq(P07AndreusTen.arm_rush((plain[0] as GameFlow).run), false, "没持牌：立不了")

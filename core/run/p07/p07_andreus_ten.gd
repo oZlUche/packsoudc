@@ -33,8 +33,9 @@ const CHAOS := "01S5"
 const HEAD := "01P1"
 const HIDE := "01P3"
 const FEINT := "01S4"
-## 本卡接上实局的专属牌（表序）。A2 接上先手准备、躲藏、假退；抢先一步（01S1）接上前不列
-const LIVE: Array[String] = ["01P1", "01P2", "01P3", "01P4", "01P5", "01S2", "01S3", "01S4", "01S5"]
+const RUSH := "01S1"
+## 本卡接上实局的专属牌（表序）。A2 起十张都接上了
+const LIVE: Array[String] = ["01P1", "01P2", "01P3", "01P4", "01P5", "01S1", "01S2", "01S3", "01S4", "01S5"]
 const LC := preload("res://core/run/faith/p07_action_ledger_cards.gd")
 const D := preload("res://core/run/faith/p07_andreus_combos_dodge.gd")
 ## 不给暗记的点（战点、搜索点、未揭开的点）
@@ -325,17 +326,18 @@ static func before_battle(run: RunState, enemy_spec: CombatantSpec, type: String
 
 ## 偷袭扣血之前：有暗记就把偷袭比例临时改成基础 + 5% × 暗记数（返回原比例，扣完用 [method ambush_restore] 还原；-1 = 没改）
 static func ambush_boost(run: RunState, type: StringName) -> float:
-	if not holds(run, MARK) or not type in [&"battle", &"elite"] or run.skills == null or run.travel == null:
+	if not (holds(run, MARK) or bool(run.andreus_ten.get("rush", false))) or not type in [&"battle", &"elite"] or run.skills == null or run.travel == null:
 		return -1.0
 	if not run.skills.is_armed(P07EncounterActions.AMBUSH):
 		return -1.0
 	var sk := run.skills.skill(P07EncounterActions.AMBUSH) as AssaultSkill
 	var node := run.map.get_node(run.travel.current_id) if run.map.has_node(run.travel.current_id) else null
-	var m := marks(run, node) if node != null else 0
-	if sk == null or m <= 0:
+	var m := marks(run, node) if node != null and holds(run, MARK) else 0
+	if sk == null or (m <= 0 and not bool(run.andreus_ten.get("rush", false))):
 		return -1.0
 	var old := sk.hp_fraction
-	sk.hp_fraction = float(roundi(old * 100.0) + C.MARK_PCT * m) / 100.0
+	var base := C.RUSH_PCT if bool(run.andreus_ten.get("rush", false)) else roundi(old * 100.0)     # 抢先一步：基础 30% 改 20%
+	sk.hp_fraction = float(base + C.MARK_PCT * m) / 100.0
 	return old
 
 
@@ -485,11 +487,30 @@ static func arm_feint(run: RunState) -> bool:
 	return true
 
 
-## 开打前（[method RunHooks.before_battle]，偷袭扣血之后）：安德烈乌斯带上【闪避】那条规则；假退的旗用掉
+## 抢先一步那一下削多少（%）：20 ＋ 暗记每处 5
+static func rush_pct(run: RunState) -> int:
+	var node := run.map.get_node(run.travel.current_id) if run.travel != null and run.map.has_node(run.travel.current_id) else null
+	return C.RUSH_PCT + C.MARK_PCT * (marks(run, node) if node != null and holds(run, MARK) else 0)
+
+
+## 抢先一步：这一场的偷袭基础削血改 20%，首次自主出手提前 1.5 秒（照偷袭用掉一次；[method GameFlow.rush_battle]）
+static func arm_rush(run: RunState) -> bool:
+	if not holds(run, RUSH):
+		return false
+	run.andreus_ten["rush"] = true
+	return true
+
+
+## 开打前（[method RunHooks.before_battle]，偷袭扣血之后）：安德烈乌斯带上【闪避】那条规则；假退的旗用掉；
+## 抢先一步的旗用掉（偷袭真的立了旗才给首动提前）
 static func dodge_before(run: RunState, me: CombatantSpec, type: StringName) -> void:
 	var feint := bool(run.andreus_ten.get("feint", false)) if on(run) else false
+	var rush := bool(run.andreus_ten.get("rush", false)) if on(run) else false
 	if on(run):
 		run.andreus_ten.erase("feint")
+		run.andreus_ten.erase("rush")
+	if rush and me != null and holds(run, RUSH):
+		me.set_rules.append(P07AndreusTenRush.rule_for())
 	if me == null or type == &"":
 		return
 	var o := dodge_setup(run, feint)
@@ -558,6 +579,8 @@ const TEXT := {
 	"chaos_key": {"zh": "趁乱脱身 %d%%", "en": "Vanish %d%%"},
 	"chaos_name": {"zh": "趁乱脱身", "en": "Vanish"},
 	"feint_key": {"zh": "假退迎战", "en": "Feint and fight"},
+	"rush_key": {"zh": "抢先一步", "en": "Get the Jump"},
+	"rush_tip": {"zh": "偷袭削血 %d%%，先出手的那件武器早 1.5 秒。耗 1 次随机应变", "en": "Ambush cuts %d%%; your first weapon strikes 1.5 s sooner. Uses 1 Wits"},
 	"feint_tip": {"zh": "前两次来袭必闪。不耗随机应变，不能和偷袭一起用", "en": "The first two attacks surely miss. No Wits spent; not with an ambush"},
 	"chaos_line": {"zh": "本次偷得 %d 格 · 负重 %d/%d", "en": "Stolen %d cells · Load %d/%d"},
 }

@@ -56,7 +56,7 @@ static func _put_at(f: GameFlow, node: MapNode) -> void:
 
 
 static func run_slots(t: TestCase) -> void:
-	t.begin("P07-L1-18 · 选牌：候选开着时 6 级质变位列本卡接上的牌（A1 六张 + A2 三张，玩法本趟没有的不列），拿暗记从这一刻起算首次到达；关着仍是两张")
+	t.begin("P07-L1-18 · 选牌：候选开着时 6 级质变位列本卡接上的牌（A1 六张 + A2 四张，玩法本趟没有的不列），拿暗记从这一刻起算首次到达；关着仍是两张")
 	var c := _content()
 	for on in [true, false]:
 		var f := FR._flow(c)
@@ -81,8 +81,7 @@ static func run_slots(t: TestCase) -> void:
 				want.append(cid)
 		t.eq(shown, want, "开关开着：本卡接上的六张里本趟有玩法的（%s）" % [want])
 		t.check(shown.has("01P4") and shown.has("01P5") and shown.has("01S3") and shown.has("01S5"), "暗记、眼力、探头、趁乱脱身都在")
-		t.check(shown.has("01P1") and shown.has("01P3") and shown.has("01S4"), "A2：先手准备、躲藏、假退接上实战，列出")
-		t.check(not shown.has("01S1"), "抢先一步接上前不列")
+		t.check(shown.has("01P1") and shown.has("01P3") and shown.has("01S4") and shown.has("01S1"), "A2：先手准备、躲藏、假退、抢先一步接上实战，列出")
 		var here := run.travel.current_id
 		t.eq(P07FaithlessRun.take(run, "01P4"), "", "拿暗记（真实质变位）")
 		t.eq([P07AndreusTen.holds(run, "01P4"), here in (run.andreus_ten["seen"] as Array)], [true, true],
