@@ -12,7 +12,8 @@
 ## - 02P4 / 02S1 / 02S4: the bonus goes onto the qualifying hit's raw at before-damage (then block, armour and the rest
 ##   as for the hit itself). 02P4 adds base damage x 10% (the same term as the item's other damage percent; crit as the
 ##   hit) while the time is under 6 s.
-## - 02P1 / 02P3 / 02S3: stamina back with the normal cap; the line keeps what was due (want) and what came (got).
+## - 02P1 / 02P3 / 02S3: stamina back with the normal cap; the line keeps what was due (want) and what came (got), both
+##   fixed point. 02S3 gives back the first autonomous payment of its weapon, at most 4 (a payment of 3.2 gives 3.2).
 ## - 02S3: the picked weapon's first autonomous fire is moved later (the cooldown's own ready time and its single entry
 ##   in the time wheel; every other entry put back as it was).
 ##
@@ -409,17 +410,17 @@ func _landed(ctx: RuleContext, led: Dictionary, row: Dictionary) -> void:
 		var st: Dictionary = led["pair"]
 		var step := P07MarcusFormation.pair_step(st, uid)
 		if bool(step["pair"]):
-			var got := _give_back(ctx, P07MarcusFormation.P1_BACK)
+			var got := _give_back(ctx, StatMath.from_float(float(P07MarcusFormation.P1_BACK)))
 			_emit(ctx, A_PAIR, {"uid": uid, "with": int(step["with"]), "n": int(st["n"]), "want": got["want"], "got": got["got"]})
 
 
-## Stamina back (whole points), never past the cap: {want, got} in whole points
+## Stamina back, never past the cap: {want, got} (both fixed point; got = what fitted under the cap)
 func _give_back(ctx: RuleContext, want: int) -> Dictionary:
 	var me := ctx.owner
 	if want <= 0 or not me.resources.has(BattleStats.RES_STAMINA):
 		return {"want": maxi(0, want), "got": 0}
-	var got := me.resources.change(BattleStats.RES_STAMINA, StatMath.from_float(float(want)), BattleEvent.REASON_HEAL)
-	return {"want": want, "got": roundi(StatMath.to_float(got))}
+	var got := me.resources.change(BattleStats.RES_STAMINA, want, BattleEvent.REASON_HEAL)
+	return {"want": want, "got": maxi(0, got)}
 #endregion
 
 
@@ -486,7 +487,6 @@ func _fired(ctx: RuleContext, led: Dictionary, e: BattleEvent) -> void:
 	var uid := e.get_int(&"uid")
 	if not me.tags_of(uid).has(P07MarcusFormation.WEAPON) or paid <= 0:
 		return
-	var paid_pts := int(floor(StatMath.to_float(paid) + 0.0001))
 	if p3:
 		var st: Dictionary = led["swap"]
 		var last := int(st["last"])
@@ -494,11 +494,11 @@ func _fired(ctx: RuleContext, led: Dictionary, e: BattleEvent) -> void:
 		if bool(step["first"]):
 			_emit(ctx, A_SWAP_NOTE, {"uid": uid, "paid": paid})
 		elif bool(step["back"]):
-			var got := _give_back(ctx, P07MarcusFormation.P3_BACK)
+			var got := _give_back(ctx, StatMath.from_float(float(P07MarcusFormation.P3_BACK)))
 			_emit(ctx, A_SWAP, {"uid": uid, "from": last, "n": int(st["n"]), "paid": paid, "want": got["want"], "got": got["got"]})
 	if int(led["s3"]) != 0 and uid == int(led["s3"]) and not bool(led["s3_done"]):
 		led["s3_done"] = true
-		var got := _give_back(ctx, mini(P07MarcusFormation.S3_BACK, paid_pts))
+		var got := _give_back(ctx, mini(StatMath.from_float(float(P07MarcusFormation.S3_BACK)), paid))
 		_emit(ctx, A_STAGGER_BACK, {"uid": uid, "paid": paid, "want": got["want"], "got": got["got"]})
 
 
