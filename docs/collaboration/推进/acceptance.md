@@ -2,6 +2,15 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="earth-run"></a>
+## 2026-12-16 · P07-1S 出征主路径与神坛措辞
+
+[#1518](https://github.com/oZlUche/packsoudc/pull/1518) `e99b51927` 的[同趟主路径](../../reports/testing/2026-12-16-earth-run.md)通过，允许 [1U](https://github.com/oZlUche/packsoudc/pull/1523) → [L1-01](发布/P07-L1-01.md) 继续。1O 尚未接入，暂不签整单。由 [L1-06](发布/P07-L1-06.md) 直接取 1O 增量，按[入口裁定](#pick-challenge)完成同一候选的切换验证。无需切回 1S 等返修。
+
+- 神坛确认前，当前确实生效才写「改信后，本趟的【分担防护】停止生效。」英文用 “Changing faith ends [Share the Guard] for this run.”
+- 已发现时另写「发现记录和偏好保留。再奉大地时仍需手动选用。」英文用 “Your discovery and preference are kept. Choose it again when you return to Earth.” 不承诺开局必发，不开启未设置的偏好。未发现不写保留。
+- 新出征不沿用旧局改信提示。当前有效提示照常保留，选牌期间出生点提示让位。显示核对归 [QA-Earth-Facts](../qa/未解决区/QA-Earth-Facts.md)，神坛归 [QA-Earth-Convert](../qa/未解决区/QA-Earth-Convert.md)，窗口和挑战归 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md)。
+
 <a id="pack-pool"></a>
 ## 2026-12-15 · 质变试摆与出征暂避
 
