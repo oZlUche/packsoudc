@@ -2,6 +2,24 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="p05-final-rollback"></a>
+## 2026-12-16 · P05-7 候选与回退两问
+
+答 [#1601 简报第八节](https://github.com/oZlUche/packsoudc/blob/bc9d283bfbab7b074a9260e5aa3f14567059ab84/docs/collaboration/推进/2026-12-16-claude-P05-7-final.md) · [主线核验](../../reports/testing/2026-12-16-p05-7-rollback-core.md)。当前候选 `af934a247`。两问均无需为此改代码。
+
+1. 采用现有 `process.closed`「这项加工暂未开放」／“This service isn't open right now”。关闭后拒绝新报价和旧报价提交。已有待选保留原二选一，结清前不收掉恢复入口。
+2. **保留 MetaState 10。** 本轮新增字段有兼容默认值，按[迁移约定](https://github.com/oZlUche/packsoudc/blob/af934a247df3e3e41036c210db163416043d32e5/core/meta/meta_migrations.gd#L1-L8)不为生成副本单独升到 11。相同版本不会自动生成 `.v10.bak`。首次用候选读写前单独保留同一存档槽的局外、局中原件和版本信息，验证只用副本。优先关入口并结清待选。确需降版时成套恢复升级前副本，不混用两版存档，无原副本不降版。
+
+接收整合候选，未放行。由检验线按 [QA-Process-Coverage](../qa/未解决区/QA-Process-Coverage.md) 交同版 B12。P06 可按候选接口联调，P06-6 仍须 P05 验收交付，P07 两线继续。
+
+<a id="graft-marcus"></a>
+## 2026-12-16 · 接枝线索与马库斯调序
+
+[核心报告与验证范围](../../reports/testing/2026-12-16-graft-clue-marcus-order.md)。按分支已推代码核验，限默认关闭的候选。补交简报时标出差异与新问题即可。
+
+- **[L1-11 · #1605](https://github.com/oZlUche/packsoudc/pull/1605)**　`e251d672a` 药物线索和试用预览通过开发交接。允许继续 A2，实际转出且目标接收正层数才记发现。持续回复、免疫和英文显示按 [QA-Nature-Graft](../qa/未解决区/QA-Nature-Graft.md) 限定。重开选牌路径保留 [QA-Brute-Delay](../qa/未解决区/QA-Brute-Delay.md)，清场见 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md)。不等局部复测。
+- **[L2-09 · #1604](https://github.com/oZlUche/packsoudc/pull/1604)**　`7c24e98b6` 布阵、调序和五位选牌通过演练交接。保留应返、实返和对照场实际出手差异。补齐记录后接 [L2-10](发布/P07-L2-10.md)。按[发布表](发布/README.md#claude-2)接至 L2-18，含 L2-10 共九张，勿按旧分支的三张余量停单。
+
 <a id="marcus-a1"></a>
 ## 2026-12-16 · 马库斯布阵 A1 与压怒补交
 

@@ -13,3 +13,9 @@
 [#1564 简报](https://github.com/oZlUche/packsoudc/blob/b0aa5759facb9f9e65f439edac31e17fec6b648f/docs/collaboration/推进/工作中/claude-2/P07-L2-05.md)，代码 `9b20581f9`。按[八问第 5 条](../../推进/acceptance.md#hide-graft)，完全免疫下接枝的额外枯萎点、层、记点和收割贡献均应为零，核免疫解除后首次有效转移。保留一般失血结算。[#1568](https://github.com/oZlUche/packsoudc/pull/1568) 未纳入本次演练版本。
 
 已查看作者的[中文小号](https://github.com/oZlUche/packsoudc/blob/b0aa5759facb9f9e65f439edac31e17fec6b648f/docs/collaboration/推进/工作中/claude-2/P07-L2-05-evidence/p07_l205_zh_small_02_a1_ten.jpg)与[大号](https://github.com/oZlUche/packsoudc/blob/b0aa5759facb9f9e65f439edac31e17fec6b648f/docs/collaboration/推进/工作中/claude-2/P07-L2-05-evidence/p07_l205_zh_large_02_a1_ten.jpg)第 02 帧，未选中「只缺 1」均只见「只缺」。[StoneChip](https://github.com/oZlUche/packsoudc/blob/b0aa5759facb9f9e65f439edac31e17fec6b648f/ui/widgets/stone_chip.gd#L126-L180) 量宽与实际绘制字重须对照。请修复线与检验线按正常、选中、焦点的实际字体核中英三档，保留末尾数字。
+
+### 12 月 16 日 · L1-11 A1 英文战记与选牌
+
+[#1605](https://github.com/oZlUche/packsoudc/pull/1605) `e251d672a9785aacc5da34d5343d87f4be86cb3c` · [命令](../../../reports/testing/2026-12-16-graft-clue-marcus-order.md) · [同版英文战斗帧](https://github.com/oZlUche/packsoudc/blob/e251d672a9785aacc5da34d5343d87f4be86cb3c/docs/reports/testing/evidence/2026-12-16-p07-l1-11-clue/p07_graft_en_large_1_battle.jpg)。
+
+种子 38、奉自然，英文大号 4.5 秒同一笔药物在相邻两行分别是「45 Rebirth」与「45 Renewal stacks」。选牌预览也用 Renewal，英文三档 LOGLINE 均为 Renewal。按[原裁定第七条](../../推进/acceptance.md#hide-graft)，玩家侧统一 Rebirth，接枝用 Graft。请对照战记、上次线索、试用说明和预览、对应英文断言及 1 层单数。该帧左侧背景仍有中文「图例」，分别核工具在出发后切语言与正常英文启动。尚不能推断正式英文启动也混排。影响文案与图形证据，不改内部键或结算数值。

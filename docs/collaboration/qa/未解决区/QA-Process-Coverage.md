@@ -47,3 +47,12 @@
 [第四批报告](../../../reports/testing/2026-12-15-qa-batch4.md)复核全定义转移配对、取消改选跨页同款、重放与回滚，补了空仓尘制两件再补槽、转移与真实回收的成本对照。跨档刷新补槽及旧档归属在 568a1817c 通过，转移数据待修。后续只复核受影响证据，并对最终候选做 B12。
 
 [4f5caab9f 复测](../../../reports/testing/2026-12-15-qa-entrust-fix.md)已覆盖异常来源与目标及跨档加工。最终合流 B12 仍待验。
+
+## 2026-12-16 · 接 P05-7 最终候选
+
+[#1601](https://github.com/oZlUche/packsoudc/pull/1601) · [简报与自测](https://github.com/oZlUche/packsoudc/blob/bc9d283bfbab7b074a9260e5aa3f14567059ab84/docs/collaboration/推进/2026-12-16-claude-P05-7-final.md) · [主线回退核验](../../../reports/testing/2026-12-16-p05-7-rollback-core.md)。代码 [`af934a247df3e3e41036c210db163416043d32e5`](https://github.com/oZlUche/packsoudc/commit/af934a247df3e3e41036c210db163416043d32e5)，文档 `bc9d283bf`。原单接续，fix-01 保持唯一候选。按[整合单第 2～4 条](../../推进/P05-7.md)交独立 B12。已纳入 #1602 三组补测，不重复建候选。
+
+- B8 检验基线表之外的 `blessed_longbow`、`blessed_shield`、`tibia_violence`，列出应测、实测和不适用理由。B9 接回中断点，保留历史探针覆盖。
+- B10 补对消耗来源与价差、真料限定配方和各摊位来源。B11 分列两条实战、按格休眠与中英三档自动图形。核对备份、旧档双读、入口关闭后已付待选仍能恢复。
+- [开关读取和导入](https://github.com/oZlUche/packsoudc/blob/af934a247df3e3e41036c210db163416043d32e5/core/inventory/item_affixes.gd) 都以 `get("process_open", null)` 判缺省。静读看到显式 null 与省略键可能同样按全开处理，未实测。请分开核省略、显式 null、非字典与非法子项。预期省略沿用旧版，显式非法配置在导入时给出诊断。若证实由 fix-01 接回，仅影响该配置边界。
+- 以 Godot 4.7.1 记录候选、全量命令、退出码、静态检查、缺口与阻塞结论。自测附件末段是旧候选对照。变更代码后换新 SHA，列受影响项。真人、实机仍待统一验证。
