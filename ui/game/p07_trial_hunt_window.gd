@@ -667,8 +667,6 @@ func _refresh_right() -> void:
 	grid.name = "Side"
 	grid.columns = 3
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 4)
 	_right.add_child(grid)
 	_grid_cell(grid, tx("c_stage"), GOLD)
 	_grid_cell(grid, tx("c_original") % target_name(StringName(String(one["plan"].get("primary", "")))), GOLD)
