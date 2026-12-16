@@ -39,3 +39,9 @@
 ### 12 月 16 日 · L1-07 藏身简报补充
 
 [#1566 简报](https://github.com/oZlUche/packsoudc/blob/11c104b985144df7c139e2989c098efa7020111d/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-07-andreus-hide.md)，代码 `cc9a8c266`。新增证据见[六级选牌](https://github.com/oZlUche/packsoudc/blob/11c104b985144df7c139e2989c098efa7020111d/docs/reports/testing/evidence/2026-12-16-p07-l1-07-hide/p07_hide_zh_large_1_slot6.jpg)与[就绪提示](https://github.com/oZlUche/packsoudc/blob/11c104b985144df7c139e2989c098efa7020111d/docs/reports/testing/evidence/2026-12-16-p07-l1-07-hide/p07_hide_zh_large_3_prebattle_ready.jpg)。牌面图标留空，战前 [refresh](https://github.com/oZlUche/packsoudc/blob/11c104b985144df7c139e2989c098efa7020111d/ui/game/p07_andreus_scout_run_note.gd) 在淡字和提醒色间切换。按[显示决定](../../推进/acceptance.md#skill-yield-core)接原单，沿用 #1545 的专属牌图标接入方式，给藏身一枚同包四格图标。核中英三档、焦点可见、移走及放回物品、多块仅一次、跨包无标、无选牌与改信、读回后重算。提示层不得拦拖放、记入存档或代替实际判定。作者全量自测退出 1，独占窗口与 bake 警告按既有基线核对，未作全量通过结论。
+
+### 12 月 16 日 · L1-08 暗记与原牌图标
+
+[#1573](https://github.com/oZlUche/packsoudc/pull/1573) `794735c89` · [实测路径与命令](../../../reports/testing/2026-12-16-andreus-marks.md)。中英大号自动图形第一帧暗记牌面圆框为空，第二帧走图后仍见选择出生点提示。与 L1-07 同类，补在本单，核 #1545 接入后是否仍缺图标，区分辅助走图和实际鼠标进入。暗记用来自两侧的短箭头识别。核缩放后额外百分点和合计是否可读、单向和双向签不挡操作。未确认常规手动流程残留提示。
+
+排查线补差集，核中断前后实到步、传送不加、改信、真实换章与核心点。换敌和搜索遭遇等已有构造样本，见报告。显示问题不挡 A2。
