@@ -1,12 +1,12 @@
 extends SceneTree
 ## P07-L1-06 截图（隔离存档 `user://test_p07_pantheon_play_shot_*`，候选开关在本工具里打开，不改设置文件）：
-## 营地万神院页（到过万神院、解锁日神）→ 1 页面上的「免费演练」键 → 2 目录 → 3 大地 → 4 回目录（焦点在大地那一行）→
-## 5 狩猎 → 6 日神 → 7 无信者 → 8 返回后的万神院页（焦点回入口键）。每一步都从目录点【演练】开，关掉回目录。
+## 营地万神院页（到过万神院、解锁日神、狩猎与日神已发现）→ 1 点狩猎神殿（拜访说明）→ 2 页面上的「免费演练」键 → 3 目录 → 4 大地 →
+## 5 回目录（焦点在大地那一行）→ 6 狩猎 → 7 日神 → 8 无信者 → 9 先手与假退 → 10 返回后的万神院页（焦点回入口键）。每一步都从目录点【演练】开，关掉回目录。
 ##     xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_pantheon_play_shot.gd -- <outdir> [zh|en]
 ## 字号：PACKSDC_TEXT_SIZE=small|medium|large
 const Formal := preload("res://tests/run/p04_formal.gd")
 const PREFIX := "p07_pantheon_play_shot"
-const STEPS := ["page", "directory", "earth", "back", "hunt", "sun", "faithless", "opener", "closed"]
+const STEPS := ["visit", "page", "directory", "earth", "back", "hunt", "sun", "faithless", "opener", "closed"]
 var out := ""
 var lang := "zh"
 var tier := "medium"
@@ -48,6 +48,10 @@ func _process(_d: float) -> bool:
 		_flow = _g.flow
 		_flow.settings.earth_trial = true
 		Formal.open_temple(_flow, &"sun")
+		_flow.meta.commissions.rep[String(Pantheon.FACTION)] = 30     # A2：25 点那份引导委托接上 = 多一次拜访机会（拍狩猎拜访说明）
+		_flow.sync_commissions()
+		_flow.meta.hunt_share = {"discovered": true, "prefer": false}     # A2：已发现的两行（狩猎、日神）在万神院页上
+		_flow.meta.sun_share = {"discovered": true, "prefer": true}
 		UiText.lang = lang
 		for fl in [&"arrival_seen_pantheon", &"guide_commission_story", &"guide_commission_regular"]:     # 到来公告、首次提示条不挡截图
 			_flow.meta.set_flag(fl)
@@ -73,7 +77,10 @@ func _process(_d: float) -> bool:
 
 func _do(s: String, n: int) -> void:
 	match s:
+		"visit":
+			_panel.select(&"hunt")     # A2：点狩猎神殿：「狩猎使用通用选牌，拆解后可试用分标」+【确认拜访】
 		"page":
+			_panel.select(&"hunt")     # 再点一次取消选中
 			var key := _panel.find_child("PlayKey", true, false) as Button
 			print("PLAYKEY ", key != null)
 			if key != null:
