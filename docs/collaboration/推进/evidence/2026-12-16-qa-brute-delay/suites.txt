@@ -1,0 +1,13 @@
+# f67068d36（be7450482 + 参数改名）：含 brute 的套件
+  2701.6 ms  593 项  res://tests/ui/test_p07_brute_delay.gd
+  1972.3 ms  25 项  res://tests/run/test_brute_188b.gd
+  1177.8 ms  131 项  res://tests/run/test_p07_brute_delay.gd
+  549.0 ms  23 项  res://tests/run/test_difficulty_candidates_303.gd
+  320.4 ms  25 项  res://tests/ui/test_qa_brute_chip_ui.gd
+通过  923 项断言，7 个套件，耗时 9198 ms
+
+# check_scripts
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+已加载 1373 个脚本；解析失败的话，上方会有引擎自己打的报错。
+EXIT=0

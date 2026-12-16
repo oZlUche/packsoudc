@@ -1,0 +1,7 @@
+# tools/warnings.sh（本地副本，收集器等待 12 秒）
+共 3 条
+    3  INTEGER_DIVISION
+res://tools/field_kit/bake.gd:21  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake.gd:24  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake.gd:45  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+只剩 bake.gd 的 3 条基线（#1364）
