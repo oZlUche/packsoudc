@@ -78,8 +78,17 @@ func refresh() -> void:
 		row.add_child(_shrine(fid) if mode == PICK else _temple(fid))
 	if mode == VIEW:
 		_body.add_child(_unlock_bar())
+		var prefs := UiTheme.hbox(16)     # P07-L1-01：「推荐分担」与「下次暂避」并列
+		prefs.name = "EarthPrefs"
+		prefs.alignment = BoxContainer.ALIGNMENT_CENTER
 		if memory_open():
-			_body.add_child(_memory_row())     # P07-1F
+			prefs.add_child(_memory_row())     # P07-1F
+		if avoid_open():
+			prefs.add_child(_avoid_row())
+		if prefs.get_child_count() > 0:
+			_body.add_child(prefs)
+		else:
+			prefs.free()
 
 
 ## 顶上的牌：徽、名字、声望刻度（只在营地那一页）
@@ -372,3 +381,75 @@ func set_memory(value: bool) -> bool:
 	var ok := flow != null and flow.earth_memory_prefer(value)
 	refresh()
 	return ok
+
+
+#region P07-L1-01 下次暂避
+## 上一次没写成的那一下（{cid}；空 = 没有）：留着让玩家再点一次重试，不改账号
+var avoid_failed: Dictionary = {}
+
+
+## 大地页给不给「下次暂避」（候选开关开着、大地神殿已开）
+func avoid_open() -> bool:
+	return mode == VIEW and flow != null and flow.earth_avoid_open()
+
+
+## 「下次暂避」一块：标题 + 每张可暂避的大地普通牌一个石签（点选、再点取消、点另一张替换；停上去看牌的说明）、
+## 受保护的灰着写原因、【恢复默认】；下面一行写下次出发的样子（或没写成、点重试）
+func _avoid_row() -> Control:
+	var p := PanelContainer.new()
+	p.name = "EarthAvoid"
+	UiTheme.stone(p, UiTheme.ART_STONE_SLATE)
+	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var pad := UiTheme.margins(MarginContainer.new(), 28, 6, 28, 6)
+	p.add_child(pad)
+	var col := UiTheme.vbox(6)
+	pad.add_child(col)
+	var row := UiTheme.hbox(10)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_child(row)
+	row.add_child(UiTheme.fixed_color(UiTheme.make_label(P07EarthAvoid.tx("title"), 20, UiTheme.STONE_GOLD), UiTheme.STONE_GOLD))
+	var cur := P07EarthAvoid.draft(flow.meta)
+	for r in P07EarthAvoid.rows(LevelRules.load_rules(), flow.buff_defs):
+		var cid: StringName = r["id"]
+		var chip := StoneChip.toggle(String(r["name"]), func(): set_avoid(cid))
+		chip.name = "Avoid_" + String(cid)
+		chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		chip.set_pressed_no_signal(cid == cur)
+		if String(r["state"]) == P07EarthPoolPlan.PROTECTED:
+			chip.disabled = true
+			chip.tooltip_text = P07EarthAvoid.tx("protected") % ("、" if UiText.lang == "zh" else ", ").join(r["needed_by"])
+		else:
+			chip.tooltip_text = "%s\n%s" % [String(r["text"]), P07EarthAvoid.tx("may_change")]
+		row.add_child(chip)
+	var reset := StoneChip.make(P07EarthAvoid.tx("default"), func(): set_avoid(&""))
+	reset.name = "AvoidDefault"
+	reset.toggle_mode = false
+	reset.disabled = cur == &""
+	row.add_child(reset)
+	var line := ""
+	if not avoid_failed.is_empty():
+		line = P07EarthAvoid.tx("save_failed")
+	elif cur != &"":
+		line = (P07EarthAvoid.tx("next") % P07EarthAvoid.card_name(flow.buff_defs, cur)) + UiText.t("tip.gap") + P07EarthAvoid.tx("may_change")
+	else:
+		line = P07EarthAvoid.tx("next_none")
+	var state := UiTheme.fixed_color(UiTheme.make_label(line, 16, BAR_INK), BAR_INK)
+	state.name = "AvoidState"
+	state.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(state)
+	if not avoid_failed.is_empty():
+		var again := StoneChip.make(P07EarthAvoid.tx("retry"), func(): set_avoid(StringName(String(avoid_failed["cid"]))))
+		again.name = "AvoidRetry"
+		again.toggle_mode = false
+		again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		col.add_child(again)
+	return p
+
+
+## 点一张（&"" = 恢复默认）。写成了才改账号；没写成记下这一下，页上给【重试】。返回 GameFlow 的原因（"" = 成）
+func set_avoid(cid: StringName) -> String:
+	var why := flow.earth_avoid_choose(cid) if flow != null else "closed"
+	avoid_failed = {"cid": String(cid)} if why == "save_failed" else {}
+	refresh()
+	return why
+#endregion
