@@ -359,7 +359,12 @@ func _memory_row() -> Control:
 	var known := UiTheme.fixed_color(UiTheme.make_label(UiText.t("share.known"), 20, UiTheme.STONE_GOLD), UiTheme.STONE_GOLD)
 	known.name = "Known"
 	row.add_child(known)
-	var chip := StoneChip.toggle(UiText.t("share.join"), func(): set_memory(not flow.meta.earth_share.get("prefer", false)))
+	var meta_owner := flow.meta     # QA-Earth-Discovery 1F: a chip built for one save never writes another save's switch
+	var chip := StoneChip.toggle(UiText.t("share.join"), func():
+		if flow.meta != meta_owner:
+			refresh()
+			return
+		set_memory(not flow.meta.earth_share.get("prefer", false)))
 	chip.name = "Join"
 	chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	chip.set_pressed_no_signal(P07EarthMemory.prefer(flow.meta))
