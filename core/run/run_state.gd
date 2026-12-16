@@ -1562,7 +1562,7 @@ func _wire_events() -> void:
 	# 082：技能与信力
 	_ensure_skills()
 	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, type: StringName) -> void:
-		P07AndreusRushRun.before_battle(self, enemy, type, events.fight_node if events != null else null)     # P07-L1-08：暗记在偷袭旗之前接手
+		P07AndreusRushRun.before_battle(self, me, enemy, type, events.fight_node if events != null else null)     # P07-L1-08：暗记 / 抢先在偷袭旗之前接手
 		skills.prepare_battle(me, enemy)     # 开打前：立了旗的技能改双方的战斗单位
 		EarthHeavenPerk.consume_jade(self))     # 大地之神【玉石俱焚】：伤害已经编进去了，这一下把那件消耗掉
 	faith_power = FaithPower.new()

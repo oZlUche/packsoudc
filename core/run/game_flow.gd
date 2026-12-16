@@ -2005,6 +2005,27 @@ func ambush_battle() -> String:
 	return "" if start_battle() else UiText.t("pre.no_battle")
 
 
+## P07-L1-08 A2：战前屏「抢先一步」确认：开战前再核一次（牌、这一场、偷袭次数、选的那件现在还行不行），
+## 用掉一次偷袭、定下这一场抢先的那件，然后照「开战」那条路打。返回空串 = 打了；否则是原因，什么都不动
+func rush_battle(uid: int) -> String:
+	if run == null or run.events == null or run.events.pending_battle.is_empty():
+		return UiText.t("pre.no_battle")
+	var d := prebattle_skill()
+	if d == null or d.id != P07AndreusOpener.AMBUSH:
+		return UiText.t("log.no_skill")
+	var why := P07AndreusRushRun.why_text(P07AndreusRushRun.rush_plan(run, uid))
+	if why != "":
+		return why
+	why = run.use_skill(d.id)
+	if why != "":
+		return why
+	P07AndreusRushRun.arm(run, uid)
+	if start_battle():
+		return ""
+	P07AndreusRushRun.disarm(run)
+	return UiText.t("pre.no_battle")
+
+
 ## 136：战前准备屏上按「溜走」：这一场不打（点用过、没战利品、不扣体力），然后往下走（回地图或下一屏）。返回空串 = 溜了，否则是原因
 func slip_battle() -> String:
 	var d := slip_skill()

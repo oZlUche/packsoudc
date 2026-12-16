@@ -29,7 +29,7 @@ const VERSION := 1
 ## MetaState flag: the pantheon picker's 「无信者」 was the last explicit pick (a god pick clears it)
 const FLAG := &"p07_faithless_pick"
 ## Cards of Andreus's table the real run settles (01P2 Negotiation, 01S2 Haggle); in table order
-const WIRED: Array[String] = ["01P2", "01P4", "01S2"]     # P07-L1-08：01P4 暗记
+const WIRED: Array[String] = ["01P2", "01P4", "01S1", "01S2"]     # P07-L1-08：01P4 暗记、01S1 抢先一步
 ## Why: no record on this run (an older save, or a run started before this card)
 const R_OLD := "old_save"
 const NEG := "01P2"
@@ -44,6 +44,8 @@ const TEXT := {
 	"c_01P2": {"zh": "谈判", "en": "Negotiation"},
 	"c_01S2": {"zh": "讨个价", "en": "Haggle"},
 	"c_01P4": {"zh": "暗记", "en": "Marks"},     # P07-L1-08
+	"c_01S1": {"zh": "抢先一步", "en": "Rush"},     # P07-L1-08 A2
+	"r_01S1": {"zh": "偷袭前选一件定时武器：偷袭改削 20%，它第一次出手提前 1.5 秒。暗记照加。", "en": "Before an ambush, pick a timed weapon: the ambush cuts 20% instead, and that weapon's first strike comes 1.5 s sooner. Marks still add."},
 	"r_01P4": {"zh": "从不同方向留记，每记多削 5%，最多两记。", "en": "Mark from different sides. Each mark adds 5% of max Health to the ambush loss, up to two marks."},
 	"r_01P2": {"zh": "每次求饶，托盘上原估价最高的一件合法普通实物按 1.5 倍抵价；多抵的部分最多为原总报价的 25%。不改售价，不找零",
 		"en": "On every ransom, the tray item of the highest value counts 1.5 times; the extra is at most 25% of the original total. Sale prices stay; no change"},

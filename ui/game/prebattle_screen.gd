@@ -48,6 +48,8 @@ var _hunt_btn: Button = null     # P07-L1-03
 var _hunt_page: Control = null
 var _sun_btn: Button = null     # P07-L1-05
 var _marks_line: Label = null     # P07-L1-08
+var _rush_btn: Button = null     # P07-L1-08 A2
+var _rush_page: Control = null
 var _sun_page: Control = null
 var _inv: Control
 ## 157：两边的名牌
@@ -164,6 +166,10 @@ func open(payload: Dictionary) -> void:
 	if amb != null:
 		_ambush_btn = _make_art_key(AMBUSH_ART, UiText.t("pre.ambush"), amb.describe(), func(): ambush())
 		buttons.add_child(_ambush_btn)
+		if P07AndreusRushRun.rush_open(flow.run):     # P07-L1-08 A2：拿着抢先一步 —— 偷袭键旁边多一枚「抢先一步」，按下弹选武器
+			_rush_btn = _button(P07AndreusRushRun.tx("key"), func(): open_rush_pick(), 14)
+			_rush_btn.name = "RushKey"
+			buttons.add_child(_rush_btn)
 		var marks := P07AndreusRushRun.prebattle_line(flow.run)     # P07-L1-08：这一点有暗记，偷袭多削多少
 		if marks != "":
 			_marks_line = _wrapped(marks, 13, UiTheme.INK, 220.0)
@@ -581,3 +587,53 @@ static func _union(parts: Array) -> Rect2:
 ## P07-L1-08：偷袭键旁边的暗记那一行（没有 = null）
 func marks_line() -> Label:
 	return _marks_line
+
+
+## P07-L1-08 A2：弹「抢先一步」（遮罩 + 石板）。返回那一块（没拿牌 / 没有等着的一场 = null）
+func open_rush_pick() -> P07AndreusRushRunPick:
+	if not P07AndreusRushRun.rush_open(flow.run):
+		return null
+	if _rush_page != null:
+		return rush_pick()
+	_rush_page = _shade(0.72, true)
+	_rush_page.name = "RushRunPage"
+	_rush_page.z_index = 10     # 遮罩建出来就已经加进本屏（[method _shade]）
+	var frame := _modal_panel(P07AndreusRushRun.tx("title"), 28)
+	_rush_page.get_child(0).add_child(frame)
+	var pick := P07AndreusRushRunPick.new(P07AndreusRushRun.rush_rows(flow.run))
+	frame.content.add_child(pick)
+	pick.closed.connect(close_rush_pick)
+	pick.submitted.connect(func(uid: int) -> void: rush(uid))
+	return pick
+
+
+## 「抢先偷袭」：交给 [method GameFlow.rush_battle]（再核一次、用掉一次偷袭、开战）。返回空串 = 打了；不行把原因写回那一块
+func rush(uid: int) -> String:
+	var why := can_start()
+	if why == "":
+		HudHost.hold_in(get_tree())     # 同「开战」：顶栏等回放看完再变
+		why = flow.rush_battle(uid)
+	if why != "":
+		if can_start() == "":
+			HudHost.release_in(get_tree(), false)
+		var pick := rush_pick()
+		if pick != null:
+			pick.data["why"] = why
+			pick.sent = false
+			pick.select(pick.current)
+	return why
+
+
+func close_rush_pick() -> void:
+	if _rush_page != null:
+		_rush_page.queue_free()
+		_rush_page = null
+
+
+## 测试用：「抢先一步」键 / 选择那一块
+func rush_button() -> Button:
+	return _rush_btn
+
+
+func rush_pick() -> P07AndreusRushRunPick:
+	return _rush_page.find_child("RushRunPick", true, false) as P07AndreusRushRunPick if _rush_page != null else null

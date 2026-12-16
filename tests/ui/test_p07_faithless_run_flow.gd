@@ -89,7 +89,7 @@ static func frame_slot(t: TestCase, root: Window) -> void:
 	if panel == null:
 		_free(g)
 		return
-	t.eq(_own(panel), ["01P2", "01P4", "01S2"] as Array[String], "摆出谈判、暗记、讨个价三张专属牌")
+	t.eq(_own(panel), ["01P2", "01P4", "01S1", "01S2"] as Array[String], "摆出谈判、暗记、抢先一步、讨个价四张专属牌")
 	t.eq(panel.offered().size(), lv.rules().choices, "原通用回退照摆")
 	t.check(_note(panel).contains(P07FaithlessRun.tx("note_slot")), "提示改成：选一张专属牌，或照原样选一张通用牌")
 	var own_card := panel.find_child("Own_01P2", true, false) as Button
@@ -105,7 +105,7 @@ static func frame_slot(t: TestCase, root: Window) -> void:
 	panel = map.level_pick_panel()
 	_past_normals(panel)
 	panel = map.level_pick_panel()
-	t.eq(_own(panel), ["01P4", "01S2"] as Array[String], "12 级剩暗记、讨个价")
+	t.eq(_own(panel), ["01P4", "01S1", "01S2"] as Array[String], "12 级剩暗记、抢先一步、讨个价")
 	panel.choose(0)
 	t.eq(P07FaithlessRun.slots(run).map(func(r): return [int(r["level"]), String(r["took"]) == "01P2", bool(r["card"])]),
 		[[6, true, true], [12, false, false]], "12 级选通用牌：记一笔，不补发")
