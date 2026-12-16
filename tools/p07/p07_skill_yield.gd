@@ -154,6 +154,8 @@ func _says(text: String) -> bool:
 func _press(keys: Dictionary, k: Variant) -> void:
 	var b: Button = keys.get(k, null)
 	if b != null and not b.disabled:
+		if b.focus_mode != Control.FOCUS_NONE:
+			b.grab_focus()     # QA-Skill-Yield: the chip held shows its ring in the shots
 		b.pressed.emit()
 	else:
 		_expect("key %s on screen" % str(k), false)

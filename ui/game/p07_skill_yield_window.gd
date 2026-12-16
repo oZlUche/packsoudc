@@ -616,11 +616,26 @@ func _flow(box: Node, nm: String) -> HFlowContainer:
 	return flow
 
 
+## QA-Skill-Yield (as QA-Faithless-Scout, QA-Brute-Delay and QA-Nature-Graft): this window's chips only, not the stone
+## theme. A chosen chip reads in light ink on its dark stone; every chip takes keyboard focus and shows a gold ring then
 func _chip(flow: HFlowContainer, text: String, on: bool, cb: Callable) -> Button:
-	var b := StoneChip.make(text, cb)
+	var b := StoneChip.make(text, cb) as StoneChip
 	b.set_pressed_no_signal(on)
+	b.set_state_ink("on", INK)
+	b.focus_ring(GOLD)
 	flow.add_child(b)
 	return b
+
+
+## The chips the list shows now: "g<group>", "s<sample>", "o<order>", "p<yielder>", "c<card>"
+func chips() -> Dictionary:
+	var out := {}
+	for pair in [["g", group_keys], ["s", scene_keys], ["o", order_keys], ["p", pair_keys], ["c", card_keys]]:
+		for k in (pair[1] as Dictionary):
+			var b: Variant = (pair[1] as Dictionary)[k]
+			if is_instance_valid(b) and b is StoneChip:
+				out[String(pair[0]) + String(k)] = b
+	return out
 
 
 func _refresh_list() -> void:
@@ -710,7 +725,15 @@ func _refresh() -> void:
 		return
 	_keep_left = (_list.get_parent() as ScrollContainer).scroll_vertical
 	_anchor = null
+	var focused := ""
+	var keys := chips()
+	for k in keys:
+		if (keys[k] as Control).has_focus():
+			focused = String(k)
 	_refresh_list()
+	keys = chips()
+	if focused != "" and keys.has(focused) and is_inside_tree():
+		(keys[focused] as Control).grab_focus()     # the list is built again: the focus stays on the same chip
 	_refresh_right()
 	(_right.get_parent() as ScrollContainer).scroll_vertical = 0     # results start at the top
 	_follow = 6
