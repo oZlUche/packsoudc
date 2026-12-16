@@ -32,7 +32,7 @@ static func _file(path: String) -> String:
 	return FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
 
 
-## 从出发一直走到神坛屏（每一步的记录放进返回值 [code]log[/code]）。中途走不通就停，[code]stop[/code] 写在哪一步
+## 从出发一直走到神坛屏（每一步的记录放进返回值 [code]notes[/code]）。中途走不通就停，[code]stop[/code] 写在哪一步
 static func to_altar(root: Window, prefix: String = PREFIX, lang := "") -> Dictionary:
 	var g := Formal.game(root, prefix)
 	if lang != "":
@@ -44,14 +44,14 @@ static func to_altar(root: Window, prefix: String = PREFIX, lang := "") -> Dicti
 	var pf := Pantheon.faction()
 	if pf != null:
 		flow.meta.commissions.rep[String(pf.id)] = maxi(flow.meta.commissions.rep_of(pf.id), 50)
-	var out := {"g": g, "flow": flow, "run": null, "map": null, "screen": null, "stop": "", "log": {}}
+	var out := {"g": g, "flow": flow, "run": null, "map": null, "screen": null, "stop": "", "notes": {}}
 	var run := T1R._depart(g, TempLayers.EARTH)
 	out["run"] = run
 	if run == null:
 		out["stop"] = "depart"
 		return out
-	var log: Dictionary = out["log"]
-	log["start"] = [String(run.chapter.id), String(run.character.id) if run.character != null else "", T1R.SEED, run.board.size, String(run.active_faith_id()), run.faith_convert]
+	var notes: Dictionary = out["notes"]
+	notes["start"] = [String(run.chapter.id), String(run.character.id) if run.character != null else "", T1R.SEED, run.board.size, String(run.active_faith_id()), run.faith_convert]
 	var map = g.base()
 	out["map"] = map
 	if not flow.meta.coach_seen.has("level_pick"):
@@ -64,17 +64,17 @@ static func to_altar(root: Window, prefix: String = PREFIX, lang := "") -> Dicti
 		out["stop"] = "opening_entry"
 		return out
 	var batch := lv.offer().duplicate()
-	log["opening_batch"] = batch
+	notes["opening_batch"] = batch
 	var w := panel.open_layout()
 	var cards: Array[StringName] = w.practice().cards if w != null else ([] as Array[StringName])
-	log["opening_look"] = String((w.look_card(cards[0]) if not cards.is_empty() else {}).get("card", ""))
-	log["opening_try_box"] = map.earth_trial_box() != null
+	notes["opening_look"] = String((w.look_card(cards[0]) if not cards.is_empty() else {}).get("card", ""))
+	notes["opening_try_box"] = map.earth_trial_box() != null
 	if w != null:
 		w.back_key.pressed.emit()
 		_gone(w)
 	var pick := batch.find(&"god_earth_practice")
 	panel.choose(pick if pick >= 0 else 1)
-	log["opening_taken"] = lv.taken.keys()
+	notes["opening_taken"] = lv.taken.keys()
 	if map.level_pick_open():
 		map.close_level_pick()
 	# 2 1E 路线
@@ -92,9 +92,9 @@ static func to_altar(root: Window, prefix: String = PREFIX, lang := "") -> Dicti
 		return out
 	out["a"] = a.uid
 	out["b"] = b.uid
-	log["cells"] = [String(a.def.id), a.origin, String(b.def.id), b.origin]
+	notes["cells"] = [String(a.def.id), a.origin, String(b.def.id), b.origin]
 	var p1 := R._battle(g, flow, run)
-	log["normal_events"] = (p1.get("earth", []) as Array).map(func(e: Dictionary) -> Array: return [e["mode"], e["from_gain"], e["to_gain"]])
+	notes["normal_events"] = (p1.get("earth", []) as Array).map(func(e: Dictionary) -> Array: return [e["mode"], e["from_gain"], e["to_gain"]])
 	Support.settle(flow)
 	R._to_normal_pick(lv)
 	if map.level_pick_open():
@@ -106,21 +106,21 @@ static func to_altar(root: Window, prefix: String = PREFIX, lang := "") -> Dicti
 		out["stop"] = "normal_box %s %s %s" % [lv.current_pick(), run.earth_trial.get("offerable", false), run.earth_trial.get("offer_window", "")]
 		return out
 	panel = map.level_pick_panel()
-	log["normal_layout_entry"] = panel._layout_row.visible
-	log["rows"] = flow.earth_trial_rows().map(func(r: Dictionary) -> Array: return [r["self_before"], r["self_after"], r["to_before"], r["to_after"]])
+	notes["normal_layout_entry"] = panel._layout_row.visible
+	notes["rows"] = flow.earth_trial_rows().map(func(r: Dictionary) -> Array: return [r["self_before"], r["self_after"], r["to_before"], r["to_after"]])
 	var tw := box.open_try()
 	if tw != null:
 		_esc(tw)
 		_gone(tw)
 	out["window"] = box.window
 	box.answer(true)
-	log["accepted"] = P07EarthTrial.active(run)
+	notes["accepted"] = P07EarthTrial.active(run)
 	panel.choose(0)
 	if map.level_pick_open():
 		map.close_level_pick()
 	var p2 := R._battle(g, flow, run)
-	log["trial_events"] = (p2.get("earth", []) as Array).map(func(e: Dictionary) -> Array: return [e["mode"], e["from_gain"], e["to_gain"]])
-	log["found"] = bool(p2.get("earth_found", false))
+	notes["trial_events"] = (p2.get("earth", []) as Array).map(func(e: Dictionary) -> Array: return [e["mode"], e["from_gain"], e["to_gain"]])
+	notes["found"] = bool(p2.get("earth_found", false))
 	Support.settle(flow)
 	var pend := 0
 	while lv.pending() > 0 and pend < 10:     # 打完升的级先选掉（普通选牌照常，不在这条路线上）
@@ -137,7 +137,7 @@ static func to_altar(root: Window, prefix: String = PREFIX, lang := "") -> Dicti
 		if n.type == &"rest" and not n.is_visited() and dist.has(id) and int(dist[id]) < best_d:
 			best_d = int(dist[id])
 			best = id
-	log["rest"] = best
+	notes["rest"] = best
 	if best < 0 or not Support.walk_to(flow, best, GameFlow.Screen.EVENT):
 		out["stop"] = "rest"
 		return out
@@ -170,23 +170,23 @@ static func frame_one_trip(t: TestCase, root: Window) -> void:
 	var o := to_altar(root)
 	var flow: GameFlow = o["flow"]
 	var run: RunState = o["run"]
-	var log: Dictionary = o["log"]
-	print("1S 记录 ", JSON.stringify(log))
+	var notes: Dictionary = o["notes"]
+	print("1S 记录 ", JSON.stringify(notes))
 	t.eq(String(o["stop"]), "", "一路走到神坛（停在：%s）" % o["stop"])
 	if o["stop"] != "":
 		R._free(o["g"])
 		Support.cleanup(PREFIX)
 		return
-	t.eq(log["start"], ["free_mode", "andreus", 38, Vector2i(7, 6), "earth", true], "自由模式、安德烈乌斯、种子 38、7×6、奉大地、本局能改信")
-	t.check(String(log["opening_look"]) != "" and not bool(log["opening_try_box"]), "开局质变：用背包试摆能看牌，没有借盾（两个入口不同现）")
-	t.check((log["opening_taken"] as Array).has(&"god_earth_practice"), "开局正常选了【修行】：%s" % str(log["opening_batch"]))
-	t.eq(log["cells"], ["brass_plating", Vector2i(1, 1), "steel_round_shield", Vector2i(3, 1)], "铆接护板 (1,1)、钢圆盾 (3,1)")
-	t.eq(log["normal_events"], [["normal", 1, 1]], "普通传递：护板自得 1、钢圆盾得 1")
-	t.check(not bool(log["normal_layout_entry"]), "普通选牌：只有借盾的「先试摆」，没有用背包试摆")
-	t.eq(log["rows"], [[1, 0, 1, 2]], "选牌框写：护板 +1 → +0、钢圆盾 +1 → +2")
-	t.check(bool(log["accepted"]), "借盾试摆返回后接受：本趟生效")
-	t.eq(log["trial_events"], [["trial", 0, 2]], "试用后的实战：护板 0、钢圆盾 2")
-	t.check(bool(log["found"]), "首次发现")
+	t.eq(notes["start"], ["free_mode", "andreus", 38, Vector2i(7, 6), "earth", true], "自由模式、安德烈乌斯、种子 38、7×6、奉大地、本局能改信")
+	t.check(String(notes["opening_look"]) != "" and not bool(notes["opening_try_box"]), "开局质变：用背包试摆能看牌，没有借盾（两个入口不同现）")
+	t.check((notes["opening_taken"] as Array).has(&"god_earth_practice"), "开局正常选了【修行】：%s" % str(notes["opening_batch"]))
+	t.eq(notes["cells"], ["brass_plating", Vector2i(1, 1), "steel_round_shield", Vector2i(3, 1)], "铆接护板 (1,1)、钢圆盾 (3,1)")
+	t.eq(notes["normal_events"], [["normal", 1, 1]], "普通传递：护板自得 1、钢圆盾得 1")
+	t.check(not bool(notes["normal_layout_entry"]), "普通选牌：只有借盾的「先试摆」，没有用背包试摆")
+	t.eq(notes["rows"], [[1, 0, 1, 2]], "选牌框写：护板 +1 → +0、钢圆盾 +1 → +2")
+	t.check(bool(notes["accepted"]), "借盾试摆返回后接受：本趟生效")
+	t.eq(notes["trial_events"], [["trial", 0, 2]], "试用后的实战：护板 0、钢圆盾 2")
+	t.check(bool(notes["found"]), "首次发现")
 	var screen = o["screen"]
 	A._select(screen, &"brute")
 	t.eq(A._key(screen).text, P07AltarPreview.tx("look"), "神坛：「查看改信」")
