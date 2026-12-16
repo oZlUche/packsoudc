@@ -277,6 +277,10 @@ func _unlock_bar() -> Control:
 		var nb := UiTheme.fixed_color(UiTheme.make_label(UiText.t("pantheon.not_built"), 20, NOT_BUILT), NOT_BUILT)
 		nb.name = "NotBuilt"
 		row.add_child(nb)
+	if play_open():     # P07-L1-06：候选开关开着时，各身份的免费演练目录
+		var pk := UiTheme.make_stone_button(P07PantheonPlay.tx("open"), open_play, false, Vector2(200, 64), 22)
+		pk.name = "PlayKey"
+		row.add_child(pk)
 	if trial_open():     # P07-0：试验开关开着时，大地之神的免费试摆（不要求奉神、抽到牌或读剧情）
 		var tb := UiTheme.make_stone_button(UiText.t("earth_trial.open"), open_trial, false, Vector2(200, 64), 22)
 		tb.name = "EarthTrial"
@@ -349,6 +353,27 @@ func trial_open() -> bool:
 ## P07-0：开大地免费试摆（只读，不动存档）
 func open_trial() -> EarthTrialWindow:
 	return EarthTrialWindow.open(self, flow.items) if trial_open() else null
+
+
+## P07-L1-06：万神院页给不给「免费演练」目录（营地那一页、候选开关开着、至少一个身份能演练）
+func play_open() -> bool:
+	return mode == VIEW and P07PantheonPlay.open(flow)
+
+
+## P07-L1-06：开免费演练目录（只读，不动存档）；关掉后焦点回到入口键
+func open_play() -> P07PantheonPlayWindow:
+	if not play_open():
+		return null
+	var w := P07PantheonPlayWindow.open(self, flow)
+	if w != null:
+		w.on_close = _play_closed
+	return w
+
+
+func _play_closed() -> void:
+	var key := find_child("PlayKey", true, false) as Button
+	if key != null and key.is_inside_tree() and key.is_visible_in_tree():
+		key.grab_focus()
 
 
 ## P07-1F：大地页「已发现【分担防护】」那一行给不给（候选开关开着、账号已发现；没发现不显示）
