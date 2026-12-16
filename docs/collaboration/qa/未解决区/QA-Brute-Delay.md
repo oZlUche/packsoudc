@@ -37,3 +37,7 @@
 
 - **选牌回调。** 种子 38 奉蛮神，选牌时跳过压怒、关闭、重开、选第一张，下一次接受压怒再选第一张。中文大号、英文中号各一遍。A1 `a4416ef5e` 每遍报一次，A2 `7f9fcf2f7` 每遍报两次 `Lambda capture at index 0 was freed. Passed "null" instead.`，都在运行中，退出 0。栈为 [截图入口](https://github.com/oZlUche/packsoudc/blob/7f9fcf2f7e5223dddfb26b066656e78b67dd829b/tools/p07/p07_brute_delay_run_shot.gd#L98-L115)（A1 行 100，A2 行 104、114）→ level_pick_panel.gd:438 → p07_faithless_run.gd:225 → level_module.gd:424。能继续下一战，未确认真人点击受影响。请分别核图形工具调用、真实点击和关闭候选的同流程。预期失效窗口不再响应，每次只结算一张，不出现失效回调。
 - **英文取帧。** A2 英文中号第 6 帧实际定位到 `LOGLINE 1 0.6s  Andreus's Brute-blessed Knife dealt 10 Physical damage`。中文为 `LOGLINE 41 2.6s  暂存的 1 层怒气生效。`。英文模板以数字开头，此样本查找串仅为 1。请按本次转入事件、时刻和整句取帧，未命中或误命中应明确失败，补前面另有含 1 行的对照。只影响取证，未判定英文战斗缺少事件。
+
+### 12 月 16 日 · 同一选牌回调的 L1-11 样本
+
+[#1605](https://github.com/oZlUche/packsoudc/pull/1605) `e251d672a9785aacc5da34d5343d87f4be86cb3c` · [命令与结果](../../../reports/testing/2026-12-16-graft-clue-marcus-order.md)。种子 38 奉自然，跳过接枝、关闭重开、点首张普通牌。中英三档各一次，均在第三帧之后、写出 ACTIVE 之前出现一次与 L1-10 相同的 Lambda capture 错误。[工具第 98 行](https://github.com/oZlUche/packsoudc/blob/e251d672a9785aacc5da34d5343d87f4be86cb3c/tools/p07/p07_nature_graft_run_shot.gd#L92-L104) → level_pick_panel.gd:438 → p07_faithless_run.gd:225 → level_module.gd:424。第四帧仍生成，退出 0。无头两套件未报同一错误。与原单合验，确认重开后旧窗口不再响应、只结算一张，区分自动工具与实际点击，不因换信仰另开修复。

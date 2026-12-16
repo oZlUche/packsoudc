@@ -96,3 +96,7 @@
 ### 12 月 16 日 · L1-10 两版退出对照
 
 [#1590](https://github.com/oZlUche/packsoudc/pull/1590) · [主线复现](../../../reports/testing/2026-12-16-brute-clue-scavenger-encounter.md)。以下为 ObjectDB 实例数 / 退出仍占用的资源数。A1 `a4416ef5e` 定向 10529 / 5127，中文大号 12135 / 6242，英文中号 12120 / 6242。A2 `7f9fcf2f7` 定向 16337 / 5129，中文大号 12189 / 6264，英文中号 12176 / 6264。六次退出均为 0。图形另有纹理、着色器和分配器清场日志。沿原单核对，不据此判游戏中持续增长。运行中的选牌错误单列在 [QA-Brute-Delay](QA-Brute-Delay.md)。
+
+### 12 月 16 日 · L1-11 A1 退出样本
+
+[#1605](https://github.com/oZlUche/packsoudc/pull/1605) `e251d672a9785aacc5da34d5343d87f4be86cb3c` · [命令](../../../reports/testing/2026-12-16-graft-clue-marcus-order.md)。无头两套件退出 0，16115 个 ObjectDB 实例、5127 个资源。图形中英小中大各一遍，退出均 0，中文依次 12102、12119、12132 个实例，英文 12099、12118、12128 个实例，各 6241 个资源，另有着色器、纹理等清场日志。纳入既有同入口清场对照，未测运行中增长。重开选牌时的运行中回调错误另见 [QA-Brute-Delay](QA-Brute-Delay.md)。
