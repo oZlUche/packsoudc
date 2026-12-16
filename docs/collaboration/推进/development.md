@@ -1231,3 +1231,4 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-16 · P07-L1-06 万神院多神演练与出征合流（claude-1，阶段节点）
 
 - 候选交出：`collab/p07-l1-06-pantheon-play-r1`（父版 1F `5a9e80cba`），认领 `d61f0ea3a`，合流 1S/1O/L1-02/L1-01/L1-03/L1-04/L1-05 与日神、狩猎、无信者演练，目录代码 `0786efbd9`，PR [#1551](https://github.com/oZlUche/packsoudc/pull/1551) → `collab/p07-1f-earth-memory-r1`，简报 [2026-12-16-claude-1-P07-L1-06-pantheon-play.md](2026-12-16-claude-1-P07-L1-06-pantheon-play.md)。狩猎正式入口未接，待 Codex 定开关放哪。
+- A2 交出：可测 `bfc7766d3`，狩猎正式入口（裁定 B）、L1-03 第三段与 L2-03 先手演练合流、日神同种子对照，简报 [2026-12-16-claude-1-P07-L1-06-pantheon-play-a2.md](2026-12-16-claude-1-P07-L1-06-pantheon-play-a2.md)。
