@@ -19,6 +19,7 @@ static func _content() -> TestSupport.Content:
 ## A GameFlow with the pantheon in camp and [param god]'s temple open (&"" = none)
 static func _flow(c: TestSupport.Content, god: StringName = &"") -> GameFlow:
 	var f := Support.flow(c, PREFIX, 0.0)
+	f.settings.earth_trial = true     # QA-Faithless-Choice：P07 试验开关开着（默认关时整条不生效，另见 test_qa_faithless_run）
 	var fac := Pantheon.faction()
 	if fac != null:
 		f.meta.commissions.arrived[String(fac.id)] = 1

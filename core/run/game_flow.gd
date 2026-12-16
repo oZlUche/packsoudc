@@ -1121,7 +1121,8 @@ func pantheon_listed() -> bool:
 func choose_god(faith_id: StringName) -> bool:
 	if not pantheon_listed() or not Pantheon.choose(meta, faith_id):
 		return false
-	P07FaithlessRun.note_choice(meta, faith_id)     # P07-L1-04：记下这次是不是明确选了无信者
+	if settings != null and settings.earth_trial:     # QA-Faithless-Choice：和 P07 其余候选同一个试验开关，默认关，关着不记旗标
+		P07FaithlessRun.note_choice(meta, faith_id)     # P07-L1-04：记下这次是不是明确选了无信者
 	save_meta()
 	return true
 
@@ -1733,7 +1734,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	_adopt(state)
 	state.set_resource_pick(bias_open() and not tutorial_chapters().has(chapter))     # 456：倾向开了，资源点上自己选
 	state.choose_starting_faith(faith)     # 信仰重构 A：开局屏显式选的神（没选 = 不奉神；不按载入顺序猜）；377：万神院里选的
-	P07FaithlessRun.start(state, P07FaithlessRun.declared(meta, state.selected_faith, faith_open(), tutorial_chapters().has(chapter)))     # P07-L1-04：出征身份
+	if settings != null and settings.earth_trial:     # QA-Faithless-Choice：同一试验开关，出发时定；关着不写本趟记录（没有记录 = 照原路，不进专属选牌、不改求饶）
+		P07FaithlessRun.start(state, P07FaithlessRun.declared(meta, state.selected_faith, faith_open(), tutorial_chapters().has(chapter)))     # P07-L1-04：出征身份
 	if state.selected_faith != &"" and Pantheon.arrived(meta):
 		Pantheon.note_worship(meta, state.selected_faith)
 	JimiePath.plant(state)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核

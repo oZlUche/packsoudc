@@ -21,6 +21,7 @@ static func _free(g: Node) -> void:
 static func _depart(root: Window, faithless: bool) -> Node:
 	var g := Formal.game(root, PREFIX)
 	var flow: GameFlow = g.flow
+	flow.settings.earth_trial = true     # QA-Faithless-Choice：P07 试验开关开着
 	var fac := Pantheon.faction()
 	if fac != null:
 		flow.meta.commissions.arrived[String(fac.id)] = 1

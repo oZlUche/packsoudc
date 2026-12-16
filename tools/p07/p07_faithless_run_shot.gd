@@ -52,6 +52,7 @@ func _process(_d: float) -> bool:
 		_g = Formal.game(root, Flow.PREFIX + "_shot")
 		UiText.lang = lang
 		var flow: GameFlow = _g.flow
+		flow.settings.earth_trial = true     # QA-Faithless-Choice：P07 试验开关开着
 		var fac := Pantheon.faction()
 		if fac != null:
 			flow.meta.commissions.arrived[String(fac.id)] = 1
@@ -91,6 +92,7 @@ func _process(_d: float) -> bool:
 		Flow._free(_g)
 		_g = Formal.game(root, Flow.PREFIX + "_shot")
 		UiText.lang = lang
+		_g.flow.settings.earth_trial = true     # QA-Faithless-Choice：对照那一局同样开着开关，只是没选无信者
 		var fac := Pantheon.faction()
 		if fac != null:
 			_g.flow.meta.commissions.arrived[String(fac.id)] = 1
