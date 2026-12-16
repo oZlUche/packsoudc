@@ -1,0 +1,20 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/test_p05_7_」的套件：2 个
+P05-7 B10 一增一减：smith_festering_blade dissolve 对照：资金 -460，尘 +16
+P05-7 B10 跳过：smith_shortsword sell：补不了：这件不能做词条加工；smith_shortsword dissolve：补不了：这件不能做词条加工
+P05-7 B10 真料补购 未走：无
+[p05-7-route-1] 种子 1005 · 远征 run-1a27ee5806f-9b4d756f · 仓库编号 1 → 局内 8 · 编译格挡 0 · 胜 2 · 账 资金 +33，尘 +0，bag_leather +2，bandage +1，ooze_sludge +2，ration +1，salve +1，shortsword +1
+[p05-7-route-2] 种子 5 → 1005 · 盾 kite_shield · 原词条 [{"id":"flat","value":1},{"id":"room","value":2}] → [{"id":"flat","value":1},{"id":"edge","src":"process","value":1}] · 编译格挡 11.0 · 远征 run-1a27ee5a1c0-a516a1b9
+最慢套件（仅计方法执行时间）
+  9005.7 ms  60 项  res://tests/run/test_p05_7_routes.gd
+  3602.6 ms  563 项  res://tests/run/test_p05_7_b10.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  623 项断言，2 个套件，耗时 13166 ms
+======================================================
+WARNING: 10758 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4170 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
