@@ -74,3 +74,5 @@ godot --rendering-method gl_compatibility --resolution 1600x1000 res://tools/fie
 ```
 
 加 `--metals` 后，烘焙器的 `--source` 指向同时包含 `precious_metals/` 和 `valuables_six/` 的母图根目录。按实际占格等比缩放，每格输出 60 和 160 像素两档。试装场景左侧是 24 件道具占满的 9×5 行囊，右侧放大一格釉彩砚。空格键轮换格宽。
+
+在[五件局部修订](masters/precious_metals/retouch.md)中，釉彩砚改用透底的干墨渍，银条和金锭精简月桂压印，银酒杯加粗杯柄，金项圈放大红宝石。两批釉彩砚共用一张母图，沿用上方命令即可复现[本轮验收](../../docs/reports/testing/2026-12-16-ink-traces.md)。
