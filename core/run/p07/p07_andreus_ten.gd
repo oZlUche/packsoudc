@@ -498,6 +498,25 @@ static func dodge_before(run: RunState, me: CombatantSpec, type: StringName) -> 
 #endregion
 
 
+#region ransom
+const R := preload("res://core/run/faith/p07_escape_odds_ransom.gd")
+
+
+## A2：求饶天平十牌版（L2-16 经核算法 [method P07EscapeOddsRansom.plan]）：谈判让托盘上原估价最高的一件（同价取先放的）
+## 多抵一半、向下取整、无额外上限；讨个价抵原报价 40%（向下取整）。不找零。键与 1T 的报价一致：
+## {price, items, top, neg_extra, haggle_off, due, over}
+static func ransom_offer(price: int, values: Array, neg: bool, haggle: bool) -> Dictionary:
+	var tray: Array = []
+	var top := 0
+	for i in values.size():
+		tray.append({"key": str(i), "value": maxi(0, int(values[i])), "ordinary": true})
+		top = maxi(top, int(values[i]))
+	var p := R.plan(maxi(0, price), tray, {"neg": neg, "haggle": haggle}, haggle, 1 if haggle else 0, 1 << 40)
+	return {"price": price, "items": int(p["items"]), "top": top, "neg_extra": int(p["neg_extra"]), "haggle_off": int(p["haggle"]),
+		"due": int(p["coins"]), "over": int(p["waste"])}
+#endregion
+
+
 #region snapshot
 ## 给检验线 / A2：这个目标的侦察与趁乱脱身记录
 static func snapshot(run: RunState, node: MapNode) -> Dictionary:

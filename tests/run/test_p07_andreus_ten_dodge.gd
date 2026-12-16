@@ -10,6 +10,7 @@ const E := preload("res://tests/run/test_p07_encounter_actions.gd")
 const TT := preload("res://tests/run/test_p07_andreus_ten.gd")
 const D := preload("res://core/run/faith/p07_andreus_combos_dodge.gd")
 const LC := preload("res://core/run/faith/p07_action_ledger_cards.gd")
+const FR := preload("res://tests/run/test_p07_faithless_run.gd")
 
 
 ## 本趟（安德烈乌斯，开关 [param on]）站到一个有敌人的固定战点上；盘上只有一把小刀
@@ -225,3 +226,40 @@ static func run_cards(t: TestCase) -> void:
 	var paid := _recs(s, "me").filter(func(x: Dictionary) -> bool: return bool(x["counted"]))
 	var fired := _recs(s, "me").filter(func(x: Dictionary) -> bool: return bool(x["rat_fired"]))
 	t.check(paid.size() < 3 or fired.size() >= 1, "游走：计到三次就补层（计数 %d，补过 %d 次）" % [paid.size(), fired.size()])
+
+
+static func run_ransom_ten(t: TestCase) -> void:
+	t.begin("P07-L1-18 A2 · 求饶天平十牌版：谈判让最贵一件多抵一半（无额外上限）、讨个价抵 40%，不找零；实付金币与次数")
+	t.eq([P07AndreusTen.ransom_offer(100, [70], true, false)["neg_extra"], P07AndreusTen.ransom_offer(100, [70], true, false)["due"],
+		P07AndreusTen.ransom_offer(100, [70], true, false)["over"]], [35, 0, 5], "报价 100，估价 70：抵 105，不找零")
+	t.eq([P07AndreusTen.ransom_offer(100, [40], true, false)["due"], P07AndreusTen.ransom_offer(100, [40], true, true)["due"],
+		P07AndreusTen.ransom_offer(100, [40], true, true)["haggle_off"]], [40, 0, 40], "估价 40：抵 60、补 40；另用讨个价再抵 40")
+	t.eq(P07AndreusTen.ransom_offer(100, [30, 30], true, false)["neg_extra"], 15, "同价两件：只多抵一件")
+	var c := TT._content()
+	var f := FR._holder(c, ["01P2", "01S2"], 100)
+	if f == null or f.run.events.pending_ransom.is_empty():
+		t.check(false, "开出天平")
+		return
+	var run := f.run
+	P07AndreusTen.start(run)     # 构造：这一趟开着十牌候选
+	var pick: ItemInstance = null
+	for id in [&"shortsword", &"hand_axe", &"club", &"steel_round_shield", &"kite_shield"]:
+		if c.items.get_def(id) == null:
+			continue
+		var inst := ItemInstance.create(c.items.get_def(id))
+		var v := run.events.ransom_value_of(inst)
+		if v > 50 and v < 100:
+			pick = inst
+			break
+	if pick == null:
+		t.check(false, "找一件估价 51～99 的东西")
+		return
+	var v := run.events.ransom_value_of(pick)
+	var q := P07FaithlessRun.quote(run, [pick], false)
+	var price := int(run.events.pending_ransom.get("price", 0))
+	t.eq([int(q["neg_extra"]), int(q["due"])], [floori(v / 2.0), maxi(0, price - v - floori(v / 2.0))],
+		"%s 估 %d：多抵 %d（旧版封顶 25）" % [pick.def.id, v, floori(v / 2.0)])
+	var m0 := run.wallet.balance
+	var a0 := run.skills.uses_of(&"ambush")
+	t.eq(f.pay_ransom(int(q["due"]), [pick], P07FaithlessRun.stamp(q)), "", "成交")
+	t.eq([m0 - run.wallet.balance, a0 - run.skills.uses_of(&"ambush")], [int(q["due"]), 0], "实付金币 = 天平上的数，不讨价不耗次")
