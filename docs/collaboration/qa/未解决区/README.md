@@ -55,8 +55,8 @@
 | 25 | [QA-Enemy-Wealth-Refresh](QA-Enemy-Wealth-Refresh.md) | L1-14 改加成后预计额显示，含[A2 展开权限](QA-Enemy-Wealth-Refresh.md#pin-a2) | 核取帧、钉住、实际刷新与情报范围 |
 | 26 | [QA-Action-Feint](QA-Action-Feint.md) | L2-13 持 01S4 的遭遇范围与新旧按钮对照 | A2 旧流程多列已消除，键盘焦点待补 |
 | 27 | [QA-Transfer-Preview](QA-Transfer-Preview.md) | 词条转移英文大号预览按钮裁字 | P3，[#1650 采用 A](QA-Transfer-Preview.md#preview-choice)，随 B9 整合后复测 |
-| 28 | [QA-Action-Ledger](QA-Action-Ledger.md) | L2-14 空池写失败与 L2-13/14 同号异动作，含 [L2-15 手序和基石覆盖](QA-Action-Ledger.md#theft-hand) | 已复现返回值与同号异选错误，换敌负例通过 |
-| 29 | [QA-Battle-Receipt](QA-Battle-Receipt.md) | L1-15 跨场晚到的入账归属 | A1 同步正常，构造跨场晚到错配。[A2 显示已绑定，支付与取帧日志待核](QA-Battle-Receipt.md#receipt-a2) |
+| 28 | [QA-Action-Ledger](QA-Action-Ledger.md) | L2-14 空池写失败与 L2-13/14 同号异动作，含 [L2-15 手序和基石覆盖](QA-Action-Ledger.md#theft-hand) | 已复现同号异选与换手，换敌拒绝和基石排除通过 |
+| 29 | [QA-Battle-Receipt](QA-Battle-Receipt.md) | L1-15 跨场晚到的入账归属 | A1 同步正常，构造跨场晚到错配。[A2 晚到仍错配，日志为取帧时差](QA-Battle-Receipt.md#receipt-a2) |
 
 [12 月 16 日候选复测](../../../reports/testing/2026-12-16-qa-candidate-recheck.md) · [#1516 托付](../已复测/QA-Entrust-Stack.md) · [#1541 求饶](../已复测/QA-Ransom-Save-More.md) · [#1547 战前分标](../已复测/QA-Hunt-Pending-Key.md) · 合流后按原覆盖单补差异。
 

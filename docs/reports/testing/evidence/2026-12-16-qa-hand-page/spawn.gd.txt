@@ -1,0 +1,75 @@
+extends SceneTree
+## P07-L1-15 截图（隔离存档 `user://p07_battle_receipt_shot*`，候选开关在本工具里打开，不改设置文件）：种子 38 出发，一步步走到最近的战斗点开战 →
+## 1 战果看完进战利品页：玩家棋盘下、三张签上一行「金币图 + 余额　本战 +N　已入账」→ 2 再花 10：只改余额 →
+## 3 构造：九列十行的遗物（尸体换成 9×10，测滚动与签的位置）→ 4 构造：七列 →
+## 5 收起后从地图再开这具尸体：只见余额 → 6 新开一局打同一场，构造无物可搜（战利品页拿掉）：战果页看完，「继续」右边写余额与本战。
+##     xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_battle_receipt_shot.gd -- <outdir> [zh|en]
+## 字号：PACKSDC_TEXT_SIZE=small|medium|large
+const Formal := preload("res://tests/run/p04_formal.gd")
+const Support := preload("res://tests/run/flow_support.gd")
+const PREFIX := "p07_battle_receipt_shot"
+const STEPS := ["loot", "spent", "nine", "seven", "reopen", "battle"]
+## 填尸体用的几件（构造：只为把格子占满看排版）
+const FILL := [&"longsword", &"shortsword", &"knife", &"bandage", &"leather_bag", &"small_bag"]
+var out := ""
+var lang := "zh"
+var tier := "medium"
+var _f := 0
+var _g: Node
+var _flow: GameFlow
+var _run: RunState
+var _step := 0
+var _id := ""
+
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0: out = args[0]
+	if args.size() > 1: lang = args[1]
+	DirAccess.make_dir_recursive_absolute(out)
+	DisplayServer.window_set_size(Vector2i(1600, 1000))
+	GameDirector.fades_allowed = false
+	var t := OS.get_environment("PACKSDC_TEXT_SIZE")
+	if t != "":
+		tier = t
+		UiTheme.pinned_text_size = StringName(t)
+		UiTheme.set_text_size(StringName(t))
+
+
+func shot(n: String) -> void:
+	var p := "%s/p07_receipt_%s_%s_%s.png" % [out, lang, tier, n]
+	root.get_texture().get_image().save_png(p)
+	print("SHOT ", p)
+
+
+## 新开一局走到最近的战斗点开战（排到战果页），返回成没成
+func _fight(tag: String) -> bool:
+	if _g != null and is_instance_valid(_g):
+		_g.free()
+	_g = Formal.game(root, PREFIX + tag)
+	_flow = _g.flow
+	UiText.lang = lang     # 游戏建好以后、出发之前再切
+	_flow.settings.earth_trial = true
+	for c in ["free_mode_map", "level_pick"]:
+		if not _flow.meta.coach_seen.has(c):
+			_flow.meta.coach_seen.append(c)
+	_run = Formal.depart(_g, 38)
+	return _run!=null
+func _process(_dt:float)->bool:
+	_f+=1
+	if _f==5:
+		_fight("_ordinary")
+	if _f==13:
+		print("before ",NoticeLayer.current().lines())
+		print("pick ",_flow.pick_spawn(7)," current=",_run.travel.current_id)
+	if _f==15 or _f==75:
+		var layer=NoticeLayer.current()
+		print("post ",_f," lines=",layer.lines()," ignore=",layer.mouse_filter==Control.MOUSE_FILTER_IGNORE)
+		for item in layer.scrolls():
+			print("scroll ignore=",item.mouse_filter==Control.MOUSE_FILTER_IGNORE)
+	if _f==75:
+		var moves=MapNavigator.available_moves(_run.map,_run.travel.current_id)
+		print("move ",moves[0]," accepted=",_flow.step_to(moves[0]))
+		quit(0)
+		return true
+	return false

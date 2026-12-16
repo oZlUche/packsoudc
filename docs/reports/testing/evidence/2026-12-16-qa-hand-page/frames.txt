@@ -1,0 +1,38 @@
+en
+STEP loot screen=4 row={coin}115　This fight +27　Paid in pos=(868.0, 444.0) state=paid
+FRAME loot {coin}115　This fight +27　Paid in wallet=115
+STEP spent screen=4 row={coin}115　This fight +27　Paid in pos=(828.0, 404.0) state=paid
+FRAME spent {coin}105　This fight +27　Paid in wallet=105
+STEP nine screen=4 row={coin}105　This fight +27　Paid in pos=(868.0, 444.0) state=paid
+FRAME nine {coin}105　This fight +27　Paid in wallet=105
+STEP seven screen=4 row={coin}105　This fight +27　Paid in pos=(748.0, 444.0) state=paid
+FRAME seven {coin}105　This fight +27　Paid in wallet=105
+STEP reopen screen=4 row={coin}105 pos=(748.0, 444.0) state=left
+FRAME reopen {coin}105 wallet=105
+STEP battle screen=3 row={coin}115　This fight +27　Paid in pos=(24.0, -18.0) state=paid
+FRAME battle {coin}115　This fight +27　Paid in wallet=115
+DONE en large
+exit=0
+zh
+STEP loot screen=4 row={coin}115　本战 +27　已入账 pos=(868.0, 444.0) state=paid
+FRAME loot {coin}115　本战 +27　已入账 wallet=115
+STEP spent screen=4 row={coin}115　本战 +27　已入账 pos=(828.0, 404.0) state=paid
+FRAME spent {coin}105　本战 +27　已入账 wallet=105
+STEP nine screen=4 row={coin}105　本战 +27　已入账 pos=(868.0, 444.0) state=paid
+FRAME nine {coin}105　本战 +27　已入账 wallet=105
+STEP seven screen=4 row={coin}105　本战 +27　已入账 pos=(748.0, 444.0) state=paid
+FRAME seven {coin}105　本战 +27　已入账 wallet=105
+STEP reopen screen=4 row={coin}105 pos=(748.0, 444.0) state=left
+FRAME reopen {coin}105 wallet=105
+STEP battle screen=3 row={coin}115　本战 +27　已入账 pos=(24.0, -18.0) state=paid
+FRAME battle {coin}115　本战 +27　已入账 wallet=115
+DONE zh large
+exit=0
+spawn
+before ["Pick a starting point"]
+pick true current=7
+post 15 lines=["Pick a starting point"] ignore=true
+scroll ignore=true
+post 75 lines=[] ignore=true
+move 8 accepted=true
+exit=0
