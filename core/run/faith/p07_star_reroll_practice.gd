@@ -14,17 +14,21 @@ extends RefCounted
 
 const R := preload("res://core/run/faith/p07_star_reroll.gd")
 const M := preload("res://core/run/faith/p07_star_reroll_maps.gd")
+const K := preload("res://core/run/faith/p07_star_reroll_cards.gd")
 
 const SEED := 20261216
 ## Item uids enemies built for the sample take (the global counter is handed back)
 const UID_BASE := 1_920_000_000
 
-#region the four event cards (A2 settles them; A1 uses only the reach)
+#region the four event cards
 const S_TWO := "04S1"       # two results, pick one
 const S_FAR := "04S2"       # also exactly three edges away
 const S_REGRET := "04S3"    # keep the old type after a single result
 const S_AVOID := "04S4"     # strike one type before the draw
 #endregion
+
+## Node types a first arrival fights at
+const FIGHTS: Array[StringName] = [&"battle", &"elite", &"core"]
 
 #region refusals of an action besides P07StarReroll.W_* / N_*
 const X_NOT_HELD := "not_held"          # a card asked for is not held
@@ -35,13 +39,17 @@ const X_NO_PENDING := "no_pending"
 const X_BAD_CHOICE := "bad_choice"
 const X_TWO_ONLY := "two_only"          # keeping the old type is for a single result only
 const X_BUILD := "build_failed"         # the new content could not be built: nothing spent, node as it was
+const X_NO_ROAD := "no_road"
 #endregion
 
 var map_key := M.FULL
 var seed_base := SEED
 var world: Dictionary = {}
 var record: Dictionary = {}
-var held: Array[String] = []
+## The five qual slots: [{slot, card}] ([P07StarRerollCards]); the held cards come from here
+var picks: Array = []
+## The trip is explicitly faithless (only then do the slots offer character cards)
+var faithless := true
 ## Constructed: a card pick is open (the real pick screen is not part of the practice)
 var picking := false
 var no_enemies := false
@@ -52,12 +60,25 @@ static func open(key: String = M.FULL, cards: Array = [], opts: Dictionary = {})
 	p.map_key = key
 	p.seed_base = int(opts.get("seed", SEED))
 	p.no_enemies = bool(opts.get("no_enemies", false))
-	for c in cards:
-		p.held.append(String(c))
+	p.faithless = bool(opts.get("faithless", true))
 	p.world = M.world(key, p.no_enemies)
 	p.record = R.new_record()
-	p._log({"act": "open", "map": key, "source": String(M.SOURCE.get(key, "")), "left": p.left()})
+	_add_ledger(p.record)
+	for c in cards:
+		K.take(p.picks, String(c), p.faithless)
+	p._log({"act": "open", "map": key, "source": String(M.SOURCE.get(key, "")), "left": p.left(), "held": p.held()})
 	return p
+
+
+static func _add_ledger(r: Dictionary) -> void:
+	for k in ["arrived", "exp", "exp_seen"]:
+		if not r.has(k):
+			r[k] = {}
+	for k in ["markers", "battles"]:
+		if not r.has(k):
+			r[k] = []
+	if not r.has("p2"):
+		r["p2"] = {"got": 0, "used": 0, "full": 0, "lapsed": 0, "saved": 0}
 
 
 #region the world
@@ -93,8 +114,19 @@ func weights() -> Dictionary:
 	return events().rules.random_weights if events().rules != null else {}
 
 
+func held() -> Array[String]:
+	return K.held_of(picks)
+
+
 func holds(card: String) -> bool:
-	return held.has(card)
+	return held().has(card)
+
+
+## Take a card (or the generic fallback) at the next qual slot; "" = taken
+func take(card: String) -> String:
+	var why := K.take(picks, card, faithless)
+	_log({"act": "take" if why == "" else "refuse_take", "card": card, "why": why, "slot": int((picks.back() as Dictionary)["slot"]) if why == "" else -1})
+	return why
 
 
 func pending() -> Dictionary:
@@ -282,10 +314,20 @@ func _apply(w: Dictionary, to: String, kept: bool) -> void:
 	else:
 		n.content = ((w["built"] as Dictionary)[to] as Dictionary).duplicate(true)
 		n.state = MapNode.State.UNVISITED
-	(record["changed"] as Dictionary)[str(id)] = {"from": String(w["from"]), "to": to, "kept": kept,
+	(record["changed"] as Dictionary)[R.change_key(chapter(), id)] = {"id": id, "from": String(w["from"]), "to": to, "kept": kept,
 		"chapter": chapter(), "dist": int(w.get("dist", -1)), "cards": cards}
 	record["pending"] = {}
 	_log({"act": "keep" if kept else "apply", "id": id, "from": String(w["from"]), "to": to, "left": left()})
+	var d := int(w.get("dist", -1))
+	if not kept and holds(K.P2) and (K.NUMBERS["p2_dist"] as Array).has(d):
+		var p2: Dictionary = record["p2"]
+		if markers().size() >= int(K.NUMBERS["p2_max"]):
+			p2["full"] = int(p2["full"]) + 1
+			_log({"act": "marker_full", "id": id})
+		else:
+			(record["markers"] as Array).append({"target": id, "chapter": chapter(), "dist": d})
+			p2["got"] = int(p2["got"]) + 1
+			_log({"act": "marker", "id": id, "dist": d})
 
 
 ## The node's new content, built by the type's own rule on a copy; {} when it cannot be built
@@ -313,22 +355,141 @@ func _spend(n: int) -> void:
 
 
 #region moving
-## One real step along a road (the practice does not play the node: a first arrival settles it as visited)
+## Markers of 04P2 waiting this chapter: [{target, chapter, dist}]
+func markers() -> Array:
+	return record.get("markers", [])
+
+
+## Shortest edges from [param a] to [param b] along walkable roads; -1 when b cannot be reached
+func dist_between(a: int, b: int) -> int:
+	return int(R.reach_from(graph(), a).get(b, -1))
+
+
+## The marker this step would use: the first one whose target the step brings closer
+func marker_for(to: int) -> int:
+	if not holds(K.P2):
+		return -1
+	var from := here()
+	var list := markers()
+	for i in list.size():
+		var target := int(list[i]["target"])
+		var d0 := dist_between(from, target)
+		var d1 := dist_between(to, target)
+		if d0 >= 0 and d1 >= 0 and d1 < d0:
+			return i
+	return -1
+
+
+## One real step along a road. The practice does not play the node: a first arrival settles it as visited (a
+## question mark is revealed by the real rule), and a first arrival at a fight records what the cards would give
+## there. 04P2: the first plain step that brings a marked target closer uses its marker and costs 1 less time.
 func step_to(id: int) -> Dictionary:
 	var before := here()
-	var first := graph().has_node(id) and not graph().get_node(id).is_visited()
-	if not travel().step_to(id):
-		return {"why": "no_road", "id": id}
+	var intent := MapNavigator.resolve_step(graph(), before, id)
+	if intent == null or not travel().accepts(intent):
+		_log({"act": "refuse_step", "from": before, "to": id})
+		return {"why": X_NO_ROAD, "id": id}
+	var mi := marker_for(id) if intent.kind == MoveIntent.STEP else -1
+	var full := intent.action_cost
+	if mi >= 0:
+		intent.action_cost = maxi(0, intent.action_cost - int(K.NUMBERS["p2_time"]))
+	var n := graph().get_node(id)
+	var first := not n.is_visited()
+	var t0 := travel().clock.total
+	if not travel().apply(intent):
+		return {"why": X_NO_ROAD, "id": id}
+	var spent := travel().clock.total - t0
+	var out := {"why": "", "id": id, "first": false, "time": spent, "marker": -1}
+	if mi >= 0:
+		var m: Dictionary = (record["markers"] as Array)[mi]
+		(record["markers"] as Array).remove_at(mi)
+		var p2: Dictionary = record["p2"]
+		p2["used"] = int(p2["used"]) + 1
+		p2["saved"] = int(p2["saved"]) + maxi(0, full - intent.action_cost)
+		out["marker"] = int(m["target"])
+		_log({"act": "marker_used", "target": int(m["target"]), "from": before, "to": id, "time": spent})
+	out["first"] = first
+	_log({"act": "step", "from": before, "to": id, "first": first, "time": spent, "total": travel().clock.total})
 	if first:
-		graph().get_node(id).state = MapNode.State.VISITED
-	_log({"act": "step", "from": before, "to": id, "first": first, "time": travel().clock.total})
-	return {"why": "", "id": id, "first": first}
+		_arrive(n)
+	return out
+
+
+func _arrive(n: MapNode) -> void:
+	if NodeEvents.effective_type(n) == &"random":
+		var saved := ItemInstance._next_uid
+		ItemInstance._next_uid = UID_BASE + 500_000 + n.id * 1000
+		events().reveal(n)
+		ItemInstance._next_uid = saved
+		_log({"act": "reveal_mark", "id": n.id, "type": String(NodeEvents.effective_type(n))})
+	n.state = MapNode.State.VISITED
+	var key := "%d:%d" % [chapter(), n.id]
+	var c := R.change_of(record, n.id)
+	if not c.is_empty() and not bool(c.get("kept", false)):
+		(record["arrived"] as Dictionary)[key] = {"chapter": chapter(), "id": n.id, "to": String(c["to"])}
+		_log({"act": "arrive_changed", "id": n.id, "to": String(c["to"]), "points": p1_points()})
+		if holds(K.P4) and not (record["exp_seen"] as Dictionary).has(key):
+			var got := exp_of(chapter())
+			var add := mini(int(K.NUMBERS["p4_exp"]), int(K.NUMBERS["p4_max"]) - got)
+			(record["exp_seen"] as Dictionary)[key] = true
+			if add > 0:
+				(record["exp"] as Dictionary)[str(chapter())] = got + add
+			_log({"act": "exp", "id": n.id, "add": maxi(0, add), "chapter_total": exp_of(chapter())})
+	if FIGHTS.has(NodeEvents.effective_type(n)):
+		var first_fight := fights_in(chapter()) == 0
+		var row := {"chapter": chapter(), "id": n.id, "first": first_fight, "left": left(),
+			"shield": shield_now(first_fight), "bonus": hit_bonus()}
+		(record["battles"] as Array).append(row)
+		_log({"act": "fight", "id": n.id, "first": first_fight, "left": left(), "shield": int(row["shield"]), "bonus": int(row["bonus"])})
+
+
+## 04P1 layers: changed nodes reached (the trip's history counts, held or not when it happened), up to four
+func p1_points() -> int:
+	return mini(int(K.NUMBERS["p1_max"]), (record.get("arrived", {}) as Dictionary).size()) if holds(K.P1) else 0
+
+
+## 04P1: what each fight's first own weapon hit gets now
+func hit_bonus() -> int:
+	return int(K.NUMBERS["p1_hit"]) * p1_points()
+
+
+## 04P3: the shield a fight would start with now
+func shield_now(first_fight: bool) -> int:
+	if not holds(K.P3):
+		return 0
+	return left() * int(K.NUMBERS["p3_first"] if first_fight else K.NUMBERS["p3_later"])
+
+
+func fights_in(c: int) -> int:
+	var n := 0
+	for b in record.get("battles", []):
+		if int(b["chapter"]) == c:
+			n += 1
+	return n
+
+
+func exp_of(c: int) -> int:
+	return int((record.get("exp", {}) as Dictionary).get(str(c), 0))
+
+
+## The next chapter: a fresh map of the same sample, two new uses; 04P2 markers of the old map lapse
+func next_chapter() -> Dictionary:
+	if not pending().is_empty():
+		return {"why": R.W_PENDING}
+	var lapsed := markers().size()
+	var p2: Dictionary = record["p2"]
+	p2["lapsed"] = int(p2["lapsed"]) + lapsed
+	record["markers"] = []
+	record["chapter"] = chapter() + 1
+	world = M.world(map_key, no_enemies)
+	_log({"act": "chapter", "chapter": chapter(), "left": left(), "lapsed": lapsed})
+	return {"why": "", "chapter": chapter()}
 #endregion
 
 
 #region save
 func to_dict() -> Dictionary:
-	return {"v": 1, "key": map_key, "seed": seed_base, "held": held.duplicate(), "picking": picking,
+	return {"v": 1, "key": map_key, "seed": seed_base, "picks": picks.duplicate(true), "faithless": faithless, "picking": picking,
 		"no_enemies": no_enemies, "graph": graph().to_dict(), "travel": travel().to_dict(),
 		"record": record.duplicate(true)}
 
@@ -340,8 +501,9 @@ static func restore(d: Dictionary) -> P07StarRerollPractice:
 	p.seed_base = int(d.get("seed", SEED))
 	p.picking = bool(d.get("picking", false))
 	p.no_enemies = bool(d.get("no_enemies", false))
-	for c in d.get("held", []):
-		p.held.append(String(c))
+	p.faithless = bool(d.get("faithless", true))
+	for pk in d.get("picks", []):
+		p.picks.append({"slot": int(pk["slot"]), "card": String(pk["card"])})
 	p.world = M.world(p.map_key, p.no_enemies, {"graph": d.get("graph", {}), "travel": d.get("travel", {})})
 	p.record = _norm_record(d.get("record", R.new_record()))
 	return p
@@ -359,6 +521,7 @@ static func _norm_record(raw: Variant) -> Dictionary:
 		var c: Dictionary = (r["changed"][k] as Dictionary).duplicate(true)
 		c["chapter"] = int(c.get("chapter", 1))
 		c["dist"] = int(c.get("dist", -1))
+		c["id"] = int(c.get("id", -1))
 		changed[String(k)] = c
 	r["changed"] = changed
 	var w: Dictionary = r.get("pending", {})
@@ -372,6 +535,29 @@ static func _norm_record(raw: Variant) -> Dictionary:
 	r["pending"] = w
 	if not r.has("log"):
 		r["log"] = []
+	_add_ledger(r)
+	var markers: Array = []
+	for m in r["markers"]:
+		markers.append({"target": int(m["target"]), "chapter": int(m["chapter"]), "dist": int(m.get("dist", -1))})
+	r["markers"] = markers
+	var battles: Array = []
+	for b in r["battles"]:
+		battles.append({"chapter": int(b["chapter"]), "id": int(b["id"]), "first": bool(b["first"]), "left": int(b["left"]),
+			"shield": int(b["shield"]), "bonus": int(b["bonus"])})
+	r["battles"] = battles
+	var exp := {}
+	for k in r["exp"]:
+		exp[String(k)] = int(r["exp"][k])
+	r["exp"] = exp
+	var arrived := {}
+	for k in r["arrived"]:
+		var a: Dictionary = r["arrived"][k]
+		arrived[String(k)] = {"chapter": int(a["chapter"]), "id": int(a["id"]), "to": String(a["to"])}
+	r["arrived"] = arrived
+	var p2 := {}
+	for k in r["p2"]:
+		p2[String(k)] = int(r["p2"][k])
+	r["p2"] = p2
 	return r
 #endregion
 

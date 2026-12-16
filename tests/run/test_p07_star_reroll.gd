@@ -157,8 +157,8 @@ static func run_confirm(t: TestCase) -> void:
 		t.check(not n.content.has(k), "旧敌人的 %s 没有留下" % k)
 	t.eq(String(n.content.get("event", "")), "rest_default", "按休息点自己的规则配事件")
 	t.check(not n.is_visited(), "改过的点照旧没去过")
-	var c: Dictionary = p.record["changed"]["1"]
-	t.eq([c["from"], c["to"], c["kept"], c["chapter"], c["dist"]], ["battle", "rest", false, 1, 1], "记下：从战斗改成休息、第 1 章、1 条边")
+	var c: Dictionary = p.record["changed"]["1:1"]
+	t.eq([c["id"], c["from"], c["to"], c["kept"], c["chapter"], c["dist"]], [1, "battle", "rest", false, 1, 1], "记下（键 第 1 章:1 号）：从战斗改成休息、1 条边")
 	# 锁点
 	t.eq(String(p.confirm(1)["why"]), R.N_CHANGED, "同一点本章不能再改")
 	t.eq(p.left(), 1, "被拒不扣")

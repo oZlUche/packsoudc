@@ -272,6 +272,16 @@ static func left(record: Dictionary, chapter: int) -> int:
 	return maxi(0, PER_CHAPTER - used(record, chapter))
 
 
-static func changed_at(record: Dictionary, id: int) -> bool:
-	return (record.get("changed", {}) as Dictionary).has(str(id))
+## Changes are kept by "chapter:node" (the lock lasts the chapter; the next chapter is another map)
+static func change_key(chapter: int, id: int) -> String:
+	return "%d:%d" % [chapter, id]
+
+
+static func change_of(record: Dictionary, id: int, chapter: int = -1) -> Dictionary:
+	var c := int(record.get("chapter", 1)) if chapter < 0 else chapter
+	return (record.get("changed", {}) as Dictionary).get(change_key(c, id), {})
+
+
+static func changed_at(record: Dictionary, id: int, chapter: int = -1) -> bool:
+	return not change_of(record, id, chapter).is_empty()
 #endregion
