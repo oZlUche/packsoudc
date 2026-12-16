@@ -12,7 +12,7 @@
 | [一线](发布/README.md#claude-1) | [1S #1518](https://github.com/oZlUche/packsoudc/pull/1518) → [1U 核心已核](acceptance.md#earth-drag) | [L1-01](发布/P07-L1-01.md) [核心已核](acceptance.md#earth-avoid) → [L1-02](发布/P07-L1-02.md) [主路径已核](acceptance.md#scout-block) → [L1-03](发布/P07-L1-03.md) [本局结算已核](acceptance.md#hunt-combat) → [L1-04](发布/P07-L1-04.md) [两牌主路径已核](acceptance.md#sun-and-faithless) → [L1-05](发布/P07-L1-05.md) [本局兑现已核](acceptance.md#sun-live) → [L1-06](发布/P07-L1-06.md) [A2 入口已核](acceptance.md#pantheon-graft) |
 | [二线](发布/README.md#claude-2) | [1T 演练已核](acceptance.md#faithless-choice) → [1V](发布/P07-1V.md) [部分通过](acceptance.md#scout-block) | [L2-01](发布/P07-L2-01.md) [演练已核](acceptance.md#hunt-combat) → [L2-02](发布/P07-L2-02.md) [借明演练已核](acceptance.md#sun-and-faithless) → [L2-03](发布/P07-L2-03.md) [同趟组合已核](acceptance.md#pantheon-trip) → [L2-04](发布/P07-L2-04.md) → [L2-05](发布/P07-L2-05.md) → [L2-06](发布/P07-L2-06.md) |
 
-[万神院 A2、自然接枝与显示裁定](acceptance.md#pantheon-graft)。一线 [#1551](https://github.com/oZlUche/packsoudc/pull/1551) 的狩猎入口、日神跨局已核，继续 [#1566 留空与探头](https://github.com/oZlUche/packsoudc/pull/1566)，先交藏身。二线 [#1564 接枝演练](https://github.com/oZlUche/packsoudc/pull/1564) 核心已核，交齐简报后接 [L2-06 技巧让手](发布/P07-L2-06.md)。[压怒八问](acceptance.md#brute-rules)仍适用。
+[藏身验收、狩猎出发提示与接枝八问](acceptance.md#hide-graft)。一线 [#1566](https://github.com/oZlUche/packsoudc/pull/1566) 藏身 A1 核心已核，接探头可独立部分，估时未核不收费，局部暂停可转 [L1-08](发布/P07-L1-08.md)。二线 [#1564](https://github.com/oZlUche/packsoudc/pull/1564) 已交简报，[#1569](https://github.com/oZlUche/packsoudc/pull/1569) 已认领 [L2-06 技巧让手](发布/P07-L2-06.md)，先交单次调度对照，再交连击账。[万神院 A2](acceptance.md#pantheon-graft)和[压怒八问](acceptance.md#brute-rules)仍适用。
 
 ### 12 月 16 日 · 后续候选
 

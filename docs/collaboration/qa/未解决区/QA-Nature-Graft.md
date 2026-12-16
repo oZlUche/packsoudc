@@ -7,3 +7,9 @@
 3. **可读性与工具退出。** 双语大号第 07、08、09、16 帧选中键深字深底。参照 [QA-Faithless-Scout](QA-Faithless-Scout.md) 的局部方案，核键盘焦点、当前项、不可用项与长文本。定向 2,915 个 ObjectDB 实例、5 个资源，双语图形各 723 个实例、5 个资源退出日志。沿用清场对照方法，未证明运行期增长。
 
 修复与复测留在此单。记实际组合 SHA、原版与修订版逐笔对照、定向命令和退出码。无须等待本单再接技巧。
+
+### 12 月 16 日 · 完全免疫计数与未选中按钮
+
+[#1564 简报](https://github.com/oZlUche/packsoudc/blob/b0aa5759facb9f9e65f439edac31e17fec6b648f/docs/collaboration/推进/工作中/claude-2/P07-L2-05.md)，代码 `9b20581f9`。按[八问第 5 条](../../推进/acceptance.md#hide-graft)，完全免疫下接枝的额外枯萎点、层、记点和收割贡献均应为零，核免疫解除后首次有效转移。保留一般失血结算。[#1568](https://github.com/oZlUche/packsoudc/pull/1568) 未纳入本次演练版本。
+
+已查看作者的[中文小号](https://github.com/oZlUche/packsoudc/blob/b0aa5759facb9f9e65f439edac31e17fec6b648f/docs/collaboration/推进/工作中/claude-2/P07-L2-05-evidence/p07_l205_zh_small_02_a1_ten.jpg)与[大号](https://github.com/oZlUche/packsoudc/blob/b0aa5759facb9f9e65f439edac31e17fec6b648f/docs/collaboration/推进/工作中/claude-2/P07-L2-05-evidence/p07_l205_zh_large_02_a1_ten.jpg)第 02 帧，未选中「只缺 1」均只见「只缺」。[StoneChip](https://github.com/oZlUche/packsoudc/blob/b0aa5759facb9f9e65f439edac31e17fec6b648f/ui/widgets/stone_chip.gd#L126-L180) 量宽与实际绘制字重须对照。请修复线与检验线按正常、选中、焦点的实际字体核中英三档，保留末尾数字。

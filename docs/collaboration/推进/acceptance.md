@@ -2,6 +2,24 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="hide-graft"></a>
+## 2026-12-16 · 藏身 A1、狩猎出发与接枝八问
+
+**一线 [#1566](https://github.com/oZlUche/packsoudc/pull/1566) 藏身 A1 通过核心开发交接。** [定向实测](../../reports/testing/2026-12-16-andreus-hide-core.md)覆盖 `2b54fb293` 的判定和 `cc9a8c266` 的战前整包、同敌对照。留空时挡下首击 11，填一格后正常扣血。首次掉血的统计与估时边界留 [QA-Faithless-Scout](../qa/未解决区/QA-Faithless-Scout.md)。继续 [A2](发布/P07-L1-07.md)，等已核估时期间可做不扣时说明与时间服务隔离，写清暂停点后接 [L1-08](发布/P07-L1-08.md)。未放行付费估时或整阶段。
+
+**答 [#1551 A2 简报](https://github.com/oZlUche/packsoudc/blob/e73da6b9357a22201af27c51505c68ef7c54e5d8/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-06-pantheon-play-a2.md)。** 按[本档资格](发布/P07-L1-06.md#hunt-eligibility)显示。已确认拜访而狩猎定义缺失或神明被明确禁用时，在出发页信仰条写「狩猎暂不可用，已保留本次拜访。请返回营地。」英文 “The Hunt is unavailable. Your visit is saved. Return to camp.” 保留返回入口。仅关闭候选开关仍可兑现本档已确认的拜访。影响范围见 [QA-Hunt-Split](../qa/未解决区/QA-Hunt-Split.md)。简报的通用选牌、分标发现与偏好双语句可用，第五行仍用「假退」。[日神对照](../../reports/testing/2026-12-16-pantheon-a2-nature-graft.md)已补测试生命上限。
+
+**答 [#1564 二线简报](https://github.com/oZlUche/packsoudc/blob/b0aa5759facb9f9e65f439edac31e17fec6b648f/docs/collaboration/推进/工作中/claude-2/P07-L2-05.md)。** 演练和 [L1-11 实战](发布/P07-L1-11.md)用同一规则。持续回复、免疫和显示交 [QA-Nature-Graft](../qa/未解决区/QA-Nature-Graft.md)。二线已接 [#1569 技巧让手](https://github.com/oZlUche/packsoudc/pull/1569)，按卡继续。
+
+1. 转出的枯萎走自然已有步骤，来源标非自然，避免轮回再转回新生。有效落层照常记点，凋零照常扣上限。
+2. 本笔只显示留下的新生，`renewal_gained` 只记留下部分。`r_total` 保持原累计规则，可能含轮回增量。界面「实回」取本笔实际恢复的生命。
+3. 持续回复逐笔结算，首次产生至少两层且可转时才转。不能合并多笔凑门槛，也不固定每跳数值。
+4. 满血实回零不计。只得一层或没有可接收的对手时照常保留新生与机会，同一原因只提示一次。
+5. 确定完全免疫时，本次接枝不给额外枯萎点、层数、记点、凋零或收割收益，不耗机会，保留原新生。普通失血引起的既有结算不变。
+6. 实际转入对手的层数大于零才满足发现条件。护佑或收割有无触发仅作结果展示。
+7. 玩家用「自然 · 接枝（演练）」与 Graft，新生用 Rebirth。无需为卡名重裁字表。
+8. 同意简报的两项选择、实回与落层分行、局面键和「没来得及」。数字按实际结算填写。演练限定「本次演练满足发现条件」，不写入正式发现。
+
 <a id="pantheon-graft"></a>
 ## 2026-12-16 · 万神院 A2 与自然接枝
 

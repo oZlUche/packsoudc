@@ -29,3 +29,9 @@
 ### L1-06 · 先手目录接入证据
 
 [#1551](https://github.com/oZlUche/packsoudc/pull/1551) [`179c4029d`](https://github.com/oZlUche/packsoudc/commit/179c4029d079740755f4b5f7ce33e584f1f3fdab) · [主线目录增补](../../../reports/testing/2026-12-16-hunt-main-brute-delay.md#opener-directory)。从万神院第五行打开先手演练，大号中英第 8 帧均见组别和样本选中键深字深底。此次引入二线演练版，未测 [#1558](https://github.com/oZlUche/packsoudc/pull/1558) 修复。沿用本单，合流时核实际取入版本与焦点。
+
+### 12 月 16 日 · L1-07 藏身与首次掉血
+
+[#1566](https://github.com/oZlUche/packsoudc/pull/1566) 核心 `2b54fb293`、流程 `cc9a8c266` · [对照表](../../../reports/testing/2026-12-16-andreus-hide-core.md)。[账目](https://github.com/oZlUche/packsoudc/blob/cc9a8c2667fc2c1566768c76e222671c208b1bc6/core/run/p07/p07_andreus_scout_run.gd#L134-L161) 注释称 first_hp 为首次掉血，却也记录完全抵消。种子 38 第 26 点，留空组 first_hp 为 1.2 秒、实扣 0、抵消 11，整场实扣 345.5。填格同刻扣 11。[流程断言](https://github.com/oZlUche/packsoudc/blob/cc9a8c2667fc2c1566768c76e222671c208b1bc6/tests/ui/test_p07_andreus_scout_run_flow.gd#L174-L181) 实际用其比较首击。请区分首次抵消与首次正扣血，保留同刻段序及全挡记录，核与探头、开场效果共用时只取实际掉血。未见付费入口误报的实证。
+
+战前大号两语就绪提示浅灰字贴近棕底，选牌和战前仍见「选一个出生点」。请区分截图工具直接推进的残留和正常进场表现。核心 run_why 仅测空局与牌目录，流程已补有无选牌，锁格、改信后暂停仍需补核。

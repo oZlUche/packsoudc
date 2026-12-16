@@ -46,3 +46,9 @@
 [#1551](https://github.com/oZlUche/packsoudc/pull/1551) [`bfc7766d3`](https://github.com/oZlUche/packsoudc/commit/bfc7766d305cf56225942414d4597ff5a90b0cb7) · [主线实测](../../../reports/testing/2026-12-16-pantheon-a2-nature-graft.md#hunt)。已验拜访、关开关续接、读回、结算、再出征。入口测试走一步强制撤离，截图预置发现。此前种子 5 的分标实战预置试用。两段还不能合算成同档自然完成。
 
 排查线核对后续简报后只补差集。由合法拜访出征，真实战斗获得线索，在普通选牌分别跳过与接受，主副标兑现后结算、读回、再出发。补旧确认在实际确认前关开关、显式关神、胜败与重复结算对照。核对偏好只建议，跳过保留原三张。沿用本单的败局与写失败范围，未答确认由 [QA-Hunt-Pending-Key](QA-Hunt-Pending-Key.md) 跟进。未证明这段有功能故障，不挡 L1-07。
+
+### 12 月 16 日 · L1-06 出发拦截原因
+
+[#1551 简报](https://github.com/oZlUche/packsoudc/blob/e73da6b9357a22201af27c51505c68ef7c54e5d8/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-06-pantheon-play-a2.md) · 代码 `bfc7766d3`。静查 [begin](https://github.com/oZlUche/packsoudc/blob/e73da6b9357a22201af27c51505c68ef7c54e5d8/core/run/game_flow.gd#L1713-L1715) 会在正式出征遇拜访不可兑现时告警并返回空。[出发按钮](https://github.com/oZlUche/packsoudc/blob/e73da6b9357a22201af27c51505c68ef7c54e5d8/ui/game/setup_screen.gd#L2454-L2487) 先记携带和交餐，再把空结果报为 setup.no_map。已有测试经 begin_direct，未实际点此按钮，未证明已损失餐食。
+
+按[裁定](../../推进/acceptance.md#hide-graft)在信仰条说明。页面显示及实际出发时均核当前档，含简报确认后到交餐前。保留 begin 兜底、返回和恢复重试。核缺定义、显式禁用时无错误地图提示，不改携带、餐食或拜访次数。仅关候选且本档先前合法确认须可出发。正常无地图错误、教程不变。
