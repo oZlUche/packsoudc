@@ -129,7 +129,14 @@ func set_basis(v: int) -> void:
 
 ## 230：玩家锁定（防手滑：锁住的不卖、不丢到地上、不献祭、不进铸炉；可以拖、可以搬）。存在 [member state] 里，没锁不写键（存档逐字节不变）。
 ## 不是 207 的「扎根」（[method GridInventory.is_locked]）
+## QA-Entrust-Gift：这一局配发的东西（值 = 配发来源，如 "trial"）。结算时回收本体，不入账、不能卖
+const ISSUED_KEY := "issued"
 const LOCKED_KEY := "locked"
+
+
+## QA-Entrust-Gift：本局配发的（结算回收、不能卖）
+func is_issued() -> bool:
+	return String(state.get(ISSUED_KEY, "")) != ""
 
 
 func is_locked_by_player() -> bool:

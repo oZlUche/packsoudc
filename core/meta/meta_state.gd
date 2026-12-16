@@ -424,8 +424,8 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 				got["items"] = int(got["items"]) + 1
 			elif keeps(inst.def) and warehouse.rescue(inst) >= 0:
 				got["items"] = int(got["items"]) + 1
-			else:
-				push_warning("MetaState.absorb: %s 放不回带回来的棋盘，丢弃" % inst.def.id)
+			elif _park(inst, got):     # QA-Entrust-Overflow：还放不下进待入库，不丢
+				got["items"] = int(got["items"]) + 1
 		back.end_batch()
 		if board != null and board.item_count() > 0:
 			# 上一次带回来的还没清（正常流程不会：没清空开不了新局）；并进去，一件不丢
@@ -464,11 +464,11 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 				continue
 			var kept := (back2.try_add(inst, true) or warehouse.try_add(inst, true)) if extracted \
 				else (BagRack.holds(inst.def) and rack.insert(inst) or warehouse.try_add(inst, true) or back2.try_add(inst, true))
-			if kept:
-				got["items"] = int(got["items"]) + 1
-				got["safe"] = int(got["safe"]) + 1
-			else:
-				push_warning("MetaState.absorb: 保险箱里的 %s 放不下，丢弃" % inst.def.id)
+			# QA-Entrust-Overflow：两处都满不能丢 —— 仓库临时加页，还放不下进待入库（腾位后领一次，原身份原样）
+			if not kept:
+				kept = warehouse.rescue(inst) >= 0 or _park(inst, got)
+			got["items"] = int(got["items"]) + 1
+			got["safe"] = int(got["safe"]) + 1
 		board = back2 if back2.item_count() > 0 else null
 		got["value"] = int(got["value"]) + result.safe_value
 	# 269（作者 10-31 定 A）：总分 = （战利 + 战绩 + 探索）× 难度，图鉴新点亮这时才知道 —— 补算一次，撤离 / 战败各加一次；
@@ -570,8 +570,18 @@ func light_codex(def: ItemDef) -> void:
 
 
 ## 一件东西要不要留进局外（[method keeps]；225：包架收的包也留）；留的换成局外号段的 uid。返回要不要留
+## QA-Entrust-Overflow：结算时哪都放不下的实物记进 [member reward_pending]（原身份、数量、附魔都跟着实例走），
+## 腾出地方后 [method store_pending] 放进仓库一次。返回 true（记下了）
+func _park(inst: ItemInstance, got: Dictionary) -> bool:
+	reward_pending.append(inst)
+	got["pending"] = int(got.get("pending", 0)) + 1
+	return true
+
+
 func _adopt(inst: ItemInstance) -> bool:
 	if not keeps(inst.def) and not BagRack.holds(inst.def):
+		return false
+	if inst.is_issued():     # QA-Entrust-Gift：配发本体有记号就回收，不入账（没记号的旧东西照旧，不按定义删）
 		return false
 	GrowthProfile.on_leave(inst)     # 207：带回基地 = 离开了作战棋盘，长到哪一阶都清零（reset_on_leave）
 	inst.set_benched(false)     # 244：「不参战」是这一局的事，回了基地就摘掉

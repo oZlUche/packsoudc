@@ -1,0 +1,78 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa_entrust_overflow」的套件：1 个
+WARNING: MetaState.absorb: 保险箱里的 shortsword 放不下，丢弃
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:471)
+         [1] run_safe_overflow (res://tests/meta/test_qa_entrust_overflow.gd:57)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaState.absorb: 保险箱里的 shortsword 放不下，丢弃
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:471)
+         [1] run_safe_overflow (res://tests/meta/test_qa_entrust_overflow.gd:57)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaState.absorb: 保险箱里的 shortsword 放不下，丢弃
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:471)
+         [1] run_pending_when_no_room (res://tests/meta/test_qa_entrust_overflow.gd:75)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaState.absorb: shortsword 放不回带回来的棋盘，丢弃
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:428)
+         [1] run_carried_overflow (res://tests/meta/test_qa_entrust_overflow.gd:91)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  1794.2 ms  19 项  res://tests/meta/test_qa_entrust_overflow.gd
+跳过 0，未覆盖 0
+
+======================================================
+失败  13 / 19 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [QA-Entrust-Overflow：仓库、带回棋盘都满时托付物不丢（撤离 / 战败），存读后仍一份] 撤离：托付的短剑恰好一份
+      期望: 1
+      实际: 0
+  ✗ [QA-Entrust-Overflow：仓库、带回棋盘都满时托付物不丢（撤离 / 战败），存读后仍一份] 撤离：入账、图鉴各一次
+      期望: [1, 1]
+      实际: [0, 1]
+  ✗ [QA-Entrust-Overflow：仓库、带回棋盘都满时托付物不丢（撤离 / 战败），存读后仍一份] 撤离：存读后还是一份
+      期望: 1
+      实际: 0
+  ✗ [QA-Entrust-Overflow：仓库、带回棋盘都满时托付物不丢（撤离 / 战败），存读后仍一份] 撤离：原状态跟着
+      期望: 7
+      实际: 0
+  ✗ [QA-Entrust-Overflow：仓库、带回棋盘都满时托付物不丢（撤离 / 战败），存读后仍一份] 战败：托付的短剑恰好一份
+      期望: 1
+      实际: 0
+  ✗ [QA-Entrust-Overflow：仓库、带回棋盘都满时托付物不丢（撤离 / 战败），存读后仍一份] 战败：入账、图鉴各一次
+      期望: [1, 1]
+      实际: [0, 1]
+  ✗ [QA-Entrust-Overflow：仓库、带回棋盘都满时托付物不丢（撤离 / 战败），存读后仍一份] 战败：存读后还是一份
+      期望: 1
+      实际: 0
+  ✗ [QA-Entrust-Overflow：仓库、带回棋盘都满时托付物不丢（撤离 / 战败），存读后仍一份] 战败：原状态跟着
+      期望: 7
+      实际: 0
+  ✗ [QA-Entrust-Overflow：加页也放不下 → 进待入库；腾位前领不出、腾位后只领一次；存读不复制] 进待入库一份
+      期望: [1, 1, 1]
+      实际: [0, 0, 0]
+  ✗ [QA-Entrust-Overflow：加页也放不下 → 进待入库；腾位前领不出、腾位后只领一次；存读不复制] 仍一份
+      期望: 1
+      实际: 0
+  ✗ [QA-Entrust-Overflow：加页也放不下 → 进待入库；腾位前领不出、腾位后只领一次；存读不复制] 存读后待入库还在一份
+      期望: 1
+      实际: 0
+  ✗ [QA-Entrust-Overflow：加页也放不下 → 进待入库；腾位前领不出、腾位后只领一次；存读不复制] 腾位后领一次，再领没有，仍一份
+      期望: [1, 0, 1, 0]
+      实际: [0, 0, 0, 0]
+  ✗ [QA-Entrust-Overflow：带回棋盘那条路放不下（加页也不行）也进待入库，不丢] 带回的短剑一份（棋盘 1×1 放不下 → 待入库）
+      期望: [1, 1]
+      实际: [0, 0]
+======================================================

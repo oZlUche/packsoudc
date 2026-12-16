@@ -40,13 +40,74 @@ static func run_no_random_source(t: TestCase) -> void:
 		var d := db.get_def(id)
 		if d.is_no_random_source() and not d.is_blessed():
 			ids.append(String(id))
-	t.eq(ids.size(), 31, "31 件（3 件局内限定 + 15 件材料打造 + 366 的 3 件守卫联动道具和它们的失效版 + 大地之神压缩出的大地结晶 + 458 的 5 档烤肉 + P06-1 信使背囊）")
+	# QA-Entrust-Coverage：对照独立写下的清单双向求差，不只数总数（换掉一件、漏标一件总数仍可能对上）
+	var expected := _expected_no_random()
+	var diff := _diff(ids, expected)
+	t.eq(diff, {"missing": [] as Array[String], "extra": [] as Array[String]}, "和独立清单一件不差（%d 件）" % expected.size())
 	var pool := db.ids()
 	var codex := db.ids(true)
-	t.check(ids.all(func(id: String) -> bool: return not pool.has(StringName(id)) and codex.has(StringName(id))), "生成池里没有、图鉴照列")
+	t.eq(_pool_leaks(ids, pool, codex), [] as Array[String], "生成池里没有、图鉴照列")
+	# 负例：检查本身要能抓到错
+	var swapped := ids.duplicate()
+	swapped.erase("messenger_pack")
+	swapped.append("iron_ingot")
+	t.eq(_diff(swapped, expected), {"missing": ["messenger_pack"] as Array[String], "extra": ["iron_ingot"] as Array[String]},
+		"负例：换掉一件（总数不变）也抓得到")
+	var untagged := ids.duplicate()
+	untagged.erase("roast_meat_2")
+	t.eq(_diff(untagged, expected)["missing"], ["roast_meat_2"] as Array[String], "负例：漏标一件抓得到")
+	var leaky := pool.duplicate()
+	leaky.append(&"earth_crystal")
+	t.eq(_pool_leaks(ids, leaky, codex), ["earth_crystal"] as Array[String], "负例：混进生成池抓得到")
 	var hits: Array[String] = []
 	_scan("res://data", ids, hits)
 	t.eq(hits, [] as Array[String], "别处没点名")
+
+
+## 独立写下的「不进随机来源」清单（按来由分组，新增一件要在这里点名）
+static func _expected_no_random() -> Array[String]:
+	var out: Array[String] = []
+	# 局内限定与材料打造
+	out.append_array(["imperial_sword", "flame_fang", "frost_fang",
+		"flame_berserker_twin_axes", "flame_bonesteel_broadsword", "flame_bonesteel_spear", "flame_composite_bow",
+		"flame_execution_blade", "flame_executioner_axe", "flame_meteor_maul",
+		"frost_bloodoath_axe", "frost_bonesteel_greatsword", "frost_dragoon_lance",
+		"thunder_bloodthirst_twin_blades", "thunder_boneiron_club", "thunder_heavy_crossbow", "thunder_horse_halberd",
+		"thunder_siege_spear"])
+	# 366 守卫联动道具和失效版
+	out.append_array(["beast_king_pact", "beast_king_pact_spent", "rally_horn", "rally_horn_spent",
+		"spare_mainspring", "spare_mainspring_spent"])
+	# 大地之神压缩出的大地结晶
+	out.append("earth_crystal")
+	# 458 五档烤肉
+	out.append_array(["roast_meat_0", "roast_meat_1", "roast_meat_2", "roast_meat_3", "roast_meat_4"])
+	# P06-1 信使背囊
+	out.append("messenger_pack")
+	return out
+
+
+## 双向差集：{missing = 清单有、实际没有, extra = 实际有、清单没有}，各自排好序
+static func _diff(actual: Array, expected: Array) -> Dictionary:
+	var missing: Array[String] = []
+	var extra: Array[String] = []
+	for id in expected:
+		if not actual.has(id):
+			missing.append(String(id))
+	for id in actual:
+		if not expected.has(id):
+			extra.append(String(id))
+	missing.sort()
+	extra.sort()
+	return {"missing": missing, "extra": extra}
+
+
+## 混进生成池或图鉴没列的
+static func _pool_leaks(ids: Array, pool: Array, codex: Array) -> Array[String]:
+	var out: Array[String] = []
+	for id in ids:
+		if pool.has(StringName(id)) or not codex.has(StringName(id)):
+			out.append(String(id))
+	return out
 
 
 ## 360 A12：难度表按敌人池点名守卫带的联动道具（只给那一名守卫，不是随机来源）
