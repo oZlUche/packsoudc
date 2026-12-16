@@ -1231,3 +1231,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-16 · P07-L1-08 A1 安德烈乌斯【暗记】：直走还是绕路（claude-1）
 
 - 候选交出：`collab/p07-l1-08-andreus-rush-run-r1`（基线 `3c2bc9731`），认领 `56d18d6a2`，L2-03 引入 `b9e149256`，可测 `794735c89`，PR [#1573](https://github.com/oZlUche/packsoudc/pull/1573) → `collab/p07-l1-06-pantheon-play-r1`，简报 [2026-12-16-claude-1-P07-L1-08-andreus-marks.md](2026-12-16-claude-1-P07-L1-08-andreus-marks.md)。下一段 A2 抢先。
+
+## 2026-12-16 · 修复线 QA-Faithless-Scout L1-08 暗记与抢先一步牌面
+
+- `fix/QA-Faithless-Scout-Marks`（基线 `31bd4c5e1`），可测 `5c54d3a2a`：暗记、抢先一步圆章图标与「常驻 / 主动」，截图工具收掉出生点提示，rush_flow 第 149 行告警。简报 [2026-12-16-claude-QA-Faithless-Scout-Marks.md](2026-12-16-claude-QA-Faithless-Scout-Marks.md)。请 Codex 定抢先选武器的选中样式（推荐 A：深底浅字，借明、狩猎一起改）。

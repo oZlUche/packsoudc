@@ -1,0 +1,2 @@
+no_icon exit=1 16 fails
+no_kind exit=1 8 fails
