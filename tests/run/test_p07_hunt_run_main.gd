@@ -160,3 +160,70 @@ static func run_memory(t: TestCase) -> void:
 		t.eq(bool(st.get("prefer", false)), true, "读档留着开局拍下的偏好")
 		next.dispose()
 	run.dispose()
+
+
+## 受控身份：测试开局奉狩猎（种子 [constant ROUTE_SEED]），背包换成真实的中期装备（不改生命、伤害或对手的任何数值）
+const ROUTE_SEED := 5
+const ROUTE_NODE := 32
+const ROUTE_KIT := [&"plate_cuirass", &"legion_tower_shield", &"bonesteel_greatsword", &"greatsword", &"longbow"]
+
+
+static func _route_run() -> RunState:
+	var run := H._hunt_run(ROUTE_SEED)
+	if run == null:
+		return null
+	var board := GridInventory.new(Vector2i(7, 7), RunState.BOARD_ID, false)
+	for iid in ROUTE_KIT:
+		board.try_add(ItemInstance.create(run.items.get_def(iid)))
+	run.board = board
+	return run
+
+
+## 接受试用、按 [param main] / [param second] 确认、开战锁定、真实打一场（fight_content）、交回结果。返回 [结果, 战斗键, 分标那条]
+static func _route_fight(run: RunState, meta: MetaState, main: String, second: String) -> Array:
+	P07HuntRun.start(run, meta)
+	run.hunt_run["trial_run"] = run.run_id
+	var n := run.map.get_node(ROUTE_NODE)
+	run.events.pending_battle = {"node": n.id, "type": String(n.type), "content": n.content.duplicate(true), "kind": "node", "loss_cost": 0}
+	var why := P07HuntRun.submit(run, second, main)
+	P07HuntRun.arm(run)
+	run.events.pending_battle = {}
+	var f := H._fight(run, n)
+	var res: BattleResult = f[0]
+	P07HuntRun.receive(run, res, String(f[1]))
+	P07HuntRun.disarm(run)
+	var line := {}
+	for p in (H._keyed(res, HuntDismantle.SPLIT_KEY) if res != null else []):
+		line = p
+	return [res, why, line]
+
+
+static func run_route(t: TestCase) -> void:
+	t.begin("P07-L1-03 第三段 · 不抬数值的生效路线：种子 5 点 32 蛮兵（护甲 + 武器），真实中期装备；默认主护甲副攻击节奏 → 第二档改落 −9%、胜、发现、结算记进账号；改主攻击节奏副护甲另走一场")
+	var n0 := _route_run()
+	if n0 == null:
+		t.check(false, "开局")
+		return
+	var node := n0.map.get_node(ROUTE_NODE)
+	t.eq([String(node.type), String(node.content.get("enemy", ""))], ["battle", "brute"], "种子 5 点 32 是普通战斗点，对手蛮兵")
+	t.eq(n0.board.items().size(), ROUTE_KIT.size(), "五件真实装备都放进背包（不改数值）")
+	n0.dispose()
+	var meta := MetaState.new()
+	var run := _route_run()
+	var got := _route_fight(run, meta, "", "tempo")
+	var res: BattleResult = got[0]
+	var line: Dictionary = got[2]
+	t.eq(got[1], P07HuntRun.REASON_SET, "默认主目标（原推荐护甲）、副攻击节奏：确认")
+	t.check(res != null and res.winner == 0, "真实打完、获胜（%.1f 秒）" % (StatMath.to_float(res.duration) if res != null else -1.0))
+	t.eq([line.get("main", ""), line.get("target", ""), line.get("kind", ""), line.get("value", -1)], ["armor", "tempo", "replace", 9], "第二档改落攻击节奏第一档：实际 −9%")
+	t.check(bool(run.hunt_run["discovered"]), "副目标真的拆掉了：本局发现")
+	t.check(P07HuntRun.commit(meta, run) and P07HuntRun.discovered(meta) and not P07HuntRun.prefer(meta), "结算：记进账号，默认不推荐")
+	run.dispose()
+	var rev := _route_run()
+	got = _route_fight(rev, MetaState.new(), "tempo", "armor")
+	line = got[2]
+	t.eq(got[1], P07HuntRun.REASON_SET, "改主目标攻击节奏、副护甲：确认")
+	t.eq([line.get("main", ""), line.get("second", "")], ["tempo", "armor"], "改过的主目标进了战斗：主攻击节奏、副护甲（第二档 %s → %s，实际 %s）" % [line.get("kind", "?"), line.get("target", "?"), line.get("value", "?")])
+	t.eq([line.get("main_value", -1), line.get("kind", ""), line.get("target", ""), line.get("value", -1)], [9, "replace", "armor", 0], "主攻击节奏第一档 −9%；第二档改落护甲时护甲已空：实际 −0（不补主目标）")
+	t.check(not bool(rev.hunt_run["discovered"]), "副目标空甲、没真拆掉：不记发现")
+	rev.dispose()
