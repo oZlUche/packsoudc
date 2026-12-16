@@ -5,7 +5,7 @@
 
 ## 2026-12-16 · 最新交接
 
-一线 [L1-14 #1640](https://github.com/oZlUche/packsoudc/pull/1640) 按[钉住与展开](acceptance.md#pin-a2)收尾，交件后接 [L1-15 战后金币](发布/P07-L1-15.md)。二线 [L2-13 #1642](https://github.com/oZlUche/packsoudc/pull/1642) 按[行动九问](acceptance.md#action-a1)继续 A2 选择、整理返回和失手分流，交件后接 [L2-14 留一手](发布/P07-L2-14.md)。本卡之后一线 L1-15～20、二线 L2-14～19 各六张，按[发布顺序](发布/README.md)继续，不等局部修复。P05-7 等同版独立回归，P06-6 条件不变。
+一线按[敌盘公开范围](acceptance.md#board-a2)交接 L1-14，当前 [L1-15 战后实收 #1648](https://github.com/oZlUche/packsoudc/pull/1648)，之后接 [L1-16](发布/P07-L1-16.md)。二线按[战前行动](acceptance.md#action-a2)和[共享次数](acceptance.md#ledger-a1)两组答复收尾 [L2-14 #1647](https://github.com/oZlUche/packsoudc/pull/1647) 的普通升级与历史窗，之后接 [L2-15](发布/P07-L2-15.md)。当前卡后各五张，按[原序](发布/README.md)继续。P05-7 [B9 已裁定](acceptance.md#craft-b9)，只暂缓该阶段放行，P06-6 条件不变。
 
 [马库斯协防](acceptance.md#marcus-guard)追加在各自借包卡之后。二线 [L2-19](发布/P07-L2-19.md) 交计算与换盾演练，一线 [L1-20](发布/P07-L1-20.md) 交实战与解释。只做马库斯固有被动，按原序接单，不等阶段报告。
 
