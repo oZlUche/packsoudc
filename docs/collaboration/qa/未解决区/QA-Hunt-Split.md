@@ -32,3 +32,11 @@
 - [实战 `4075f86cc`](https://github.com/oZlUche/packsoudc/blob/4075f86cc33560e815e595c681c5a5890ee997de/core/run/p07/p07_hunt_run_split.gd#L44-L70) 改拆只发 `hunt_split`。回退走原第二档并附解释。[掉落判断](https://github.com/oZlUche/packsoudc/blob/4075f86cc33560e815e595c681c5a5890ee997de/core/run/faith/perks/hunt_dismantle_perk.gd#L51-L55) 当前只判断计数和是否为正。[演练 `5e1957b67`](https://github.com/oZlUche/packsoudc/blob/5e1957b670730b794365c282b87ef1e2bd15bba5/core/run/faith/p07_hunt_split_effect.gd#L68-L109) 每档都有同名明细，改拆还发 `hunt_stage2`。直接共用会把副目标第一档说成第二档，也可能将演练第一档误计为已到第二档。
 - 请检验线与修复线统一演练事件。用独立演练明细或隔离读取，保留原对照表的目标、前后值与原因。改拆不再报副目标到第二档，回退解释不另算一次。核对同场重复收件、回放、非本方、仅第一档、开战前无效、中途失效、空甲和真实削弱的差异。
 - 对比胜利后的专拆、分标与回退，按原条件核一次类别权重，件数不增，未到档与战败不因本机制增加权重。演练不写真实掉落、发现或进度。实战零削弱不记发现，真实副标削弱即使战败也保留。修订与复核 SHA 由检验线补入。
+
+### 12 月 16 日 · 第三段偏好与改标的新增覆盖
+
+[#1531](https://github.com/oZlUche/packsoudc/pull/1531) [`c4c228ab0`](https://github.com/oZlUche/packsoudc/commit/c4c228ab046c0f589f59fb4247b4832f7a0902e5)。本段[核心用例](https://github.com/oZlUche/packsoudc/blob/c4c228ab046c0f589f59fb4247b4832f7a0902e5/tests/run/test_p07_hunt_run_main.gd)预置发现标志后调用提交，[界面用例](https://github.com/oZlUche/packsoudc/blob/c4c228ab046c0f589f59fb4247b4832f7a0902e5/tests/ui/test_p07_hunt_run_main_ui.gd)预置已发现再验证偏好落盘。现有测试未证明战败结算一路到下趟选用，也没有实际使写盘失败。仅登记覆盖差集。
+
+检验线拿最终组合版核同档实际分标有效后战败留存、重收一次、换档与改信隔离、写失败回退后重试，下一趟只提议，不自动接受或沿用选件。主恢复副空甲无实扣不记发现。确认恢复仍沿用 [QA-Hunt-Pending-Key](QA-Hunt-Pending-Key.md)。先核后续开发证据，已覆盖部分不重做。
+
+本次定向退出有 1214 个 ObjectDB 实例、784 个资源及分配器与 RID 日志。按原清场检查方式随本单核对，尚无运行期持续增长结论。见[实测](../../../reports/testing/2026-12-16-hunt-main-brute-delay.md)。
