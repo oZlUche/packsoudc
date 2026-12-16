@@ -4,7 +4,7 @@
 
 | 范围 | 亲测版本 | 可接续 | 尚未验证或受限 |
 |---|---|---|---|
-| L1-06 [#1551](https://github.com/oZlUche/packsoudc/pull/1551) | [`0786efbd9`](https://github.com/oZlUche/packsoudc/commit/0786efbd96c02bda27ced4d1540abc42576a0c7b) | 营地入口、四类练习、返回与样本隔离 | 退出后真实开局、跨档和整局循环 |
+| L1-06 [#1551](https://github.com/oZlUche/packsoudc/pull/1551) | [`0786efbd9`](https://github.com/oZlUche/packsoudc/commit/0786efbd96c02bda27ced4d1540abc42576a0c7b) | 营地入口、四类练习、返回与样本隔离 | [补验日神开局](#depart)，跨档和整局循环待验 |
 | L2-03 [#1548](https://github.com/oZlUche/packsoudc/pull/1548) | [`5a88b34cc`](https://github.com/oZlUche/packsoudc/commit/5a88b34cc9f9b063f2860b92c664692e75bcfa57) | 两条五次选牌路线与开场结算 | 探头旧估时不采信，求饶增量未组合，正式战斗未验 |
 
 两个候选分别从对应 SHA 导出。#1551 相对 `8e22ac3ae` 增加目录、万神院入口和练习窗口等，角色页采用 1T。#1548 相对 `52c725325` 通过 `4e276c79a` 取 1V 及其自带的 1T，新增同趟演练，并改为在防御后处理藏身。两个候选未合并，不能据此认为在目录中能玩到同趟组合。
@@ -31,9 +31,18 @@
 | 01S3 探头 | B 路花 1 地图时间，未扣偷袭。旧估时 1.0 秒，实际与账本均 2.0 秒，估时不通过。 |
 | 01S4 佯退 | A 路填包后加 12。B 路探头后再决定，首箭全挡加 20，未扣偷袭。 |
 
+<a id="depart"></a>
+## 同日补验 · 演练后从出发页奉日神开局
+
+[提交 `3c2bc9731`](https://github.com/oZlUche/packsoudc/commit/3c2bc9731fad9c4fbecf56d8a8dd86579ba614fd) 相对 `0786efbd9` 只增加界面测试。实际取[简报头 `2641600a1`](https://github.com/oZlUche/packsoudc/commit/2641600a15a56089a06d737daa72af77da188de0)，与该提测提交的差异仅在文档和证据。沿用目录结论，仅重跑包含新增方法的界面套件。
+
+- 沿用上述引擎，执行 `bash tools/test.sh --focus /test_p07_pantheon_play_flow.gd`。91 项断言通过（原 82 项加 9 项），退出 0，无脚本错误、无脚本判定的非预期错误。收尾有 2 个 CanvasItem RID、21955 个 ObjectDB 实例和 5132 个资源残留，沿用 [QA-Earth-Preview](../../collaboration/qa/未解决区/QA-Earth-Preview.md) 的退出诊断。
+- `frame_practice_then_depart` 使用隔离档，预置日神资格与候选开关。在同一游戏对象演练日神、狩猎各一战，打开无信者练习再退出。账号日神发现、偏好、无信者标志未被演练写入。随后通过 `Formal.depart` 走出发页选神，种子 38。实际奉日神，借明线索为 0，无预约、发现、接受或提前提议。
+- **A1 主路径可交接。** 不覆盖自然解锁、开局背包与资金逐项差分、狩猎拜访或本趟结算。一线简报自报全量退出 1，涉及独占窗口与 bake 警告，基线归因未独立核实，不计入主线通过项。未重复跑全量。
+
 ## 缺口与环境
 
 - [QA-Faithless-Scout](../../collaboration/qa/未解决区/QA-Faithless-Scout.md) 已登记估算缺口。本次发现同趟断言依赖旧偏差，故断言全绿不代表估时正确。未复测 #1552。
 - [QA-Earth-Preview](../../collaboration/qa/未解决区/QA-Earth-Preview.md) 接续选中态和退出诊断。目录测试退出有资源残留，图形工具退出有渲染与资源日志，未证明正式游戏中持续增长。
 - 初次裁剪导出漏掉 `docs/gods.xlsx`、`docs/techs.xlsx`，继而缺 `docs/techs.md`，内容校验退出 1。补齐各自原提交的三份文件后重新运行，以上仅统计最后一轮。没有重生成配置或改开发代码。
-- 本轮不含全量回归、修复复测、小中字号、真人体验和实机。全量与复测由检验线负责。下一步一线补同档正常出发，二线交接组合后继续蛮神。
+- 本轮不含全量回归、修复复测、小中字号、真人体验和实机。全量与复测由检验线负责。下一步一线回狩猎分标，二线交接组合后继续蛮神。

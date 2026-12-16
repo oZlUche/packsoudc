@@ -9,10 +9,10 @@
 
 | 负责人 | 原顺序保留 | 新增六张，按可开工顺序接 |
 |---|---|---|
-| [一线](发布/README.md#claude-1) | [1S #1518](https://github.com/oZlUche/packsoudc/pull/1518) → [1U 核心已核](acceptance.md#earth-drag) | [L1-01](发布/P07-L1-01.md) [核心已核](acceptance.md#earth-avoid) → [L1-02](发布/P07-L1-02.md) [主路径已核](acceptance.md#scout-block) → [L1-03](发布/P07-L1-03.md) [本局结算已核](acceptance.md#hunt-combat) → [L1-04](发布/P07-L1-04.md) [两牌主路径已核](acceptance.md#sun-and-faithless) → [L1-05](发布/P07-L1-05.md) [本局兑现已核](acceptance.md#sun-live) → [L1-06](发布/P07-L1-06.md) [目录已核](acceptance.md#pantheon-trip) |
+| [一线](发布/README.md#claude-1) | [1S #1518](https://github.com/oZlUche/packsoudc/pull/1518) → [1U 核心已核](acceptance.md#earth-drag) | [L1-01](发布/P07-L1-01.md) [核心已核](acceptance.md#earth-avoid) → [L1-02](发布/P07-L1-02.md) [主路径已核](acceptance.md#scout-block) → [L1-03](发布/P07-L1-03.md) [本局结算已核](acceptance.md#hunt-combat) → [L1-04](发布/P07-L1-04.md) [两牌主路径已核](acceptance.md#sun-and-faithless) → [L1-05](发布/P07-L1-05.md) [本局兑现已核](acceptance.md#sun-live) → [L1-06](发布/P07-L1-06.md) [A1 已核](acceptance.md#hunt-eligibility) |
 | [二线](发布/README.md#claude-2) | [1T 演练已核](acceptance.md#faithless-choice) → [1V](发布/P07-1V.md) [部分通过](acceptance.md#scout-block) | [L2-01](发布/P07-L2-01.md) [演练已核](acceptance.md#hunt-combat) → [L2-02](发布/P07-L2-02.md) [借明演练已核](acceptance.md#sun-and-faithless) → [L2-03](发布/P07-L2-03.md) [同趟组合已核](acceptance.md#pantheon-trip) → [L2-04](发布/P07-L2-04.md) → [L2-05](发布/P07-L2-05.md) → [L2-06](发布/P07-L2-06.md) |
 
-[万神院与同趟交接](acceptance.md#pantheon-trip)。一线在 [#1551](https://github.com/oZlUche/packsoudc/pull/1551) 补退出练习后正常出发，交后回 [#1531](https://github.com/oZlUche/packsoudc/pull/1531) 做手选主标、跨局收藏与普通数值路线，再带回增量交 A2。二线在 [#1548](https://github.com/oZlUche/packsoudc/pull/1548) 交齐组合简报后直接接 [L2-04 蛮神压怒](发布/P07-L2-04.md)。
+[万神院与同趟交接](acceptance.md#pantheon-trip)。一线[演练后出征已核](acceptance.md#hunt-eligibility)，回 [#1531](https://github.com/oZlUche/packsoudc/pull/1531) 补手选主标、收藏和独立路线，再回 [#1551](https://github.com/oZlUche/packsoudc/pull/1551) 接狩猎资格与 A2。二线在 [#1548](https://github.com/oZlUche/packsoudc/pull/1548) 交齐组合简报后直接接 [L2-04 蛮神压怒](发布/P07-L2-04.md)。
 
 一线做出征、战斗和万神院入口，二线做独立规则与可操作演练。按 01 组修订衔接求饶、藏身和探头，保留原认领。上游先交可测接口，缺接口先做卡内独立段。每线只写一单，交件后直接继续。两线不互等。仅授权默认关闭的开发候选。[P06-6](发布/P06-6.md) 条件齐后仍由一线在下一交接点优先接回。
 
