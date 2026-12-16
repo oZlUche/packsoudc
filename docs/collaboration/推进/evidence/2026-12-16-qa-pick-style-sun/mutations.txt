@@ -1,0 +1,2 @@
+tests/ui/test_qa_pick_style_sun.gd 12 条
+old_sun_pick（借明选择块退回原平签） exit=1 9 / 12 fails
