@@ -63,9 +63,9 @@ const N_NO_CANDIDATE := "no_candidate"  # nothing left to become (a battle-only 
 ## What a node may become: the random pool's own list
 const ALLOWED: Array[StringName] = [&"battle", &"search", &"shop", &"rest", &"event", &"chest"]
 ## Content keys that belong to the old node and never pass to the new one
-## (the enemy keys too: the shared retype clears the board but leaves spoils, build and wild)
+## (the enemy keys too: the shared retype clears the board but leaves spoils, build, wild and the hp / stamina multipliers)
 const STALE_KEYS: Array[String] = ["shop", "searches", "search_finds", "chest", "revisit_event", "used_rest", "used_forge", "used_altar",
-	"enemy", "strength", "board", "items", "spoils", "build", "wild", "bags", "bag", "event", "outcome"]
+	"enemy", "strength", "board", "items", "spoils", "build", "wild", "hp_mult", "stamina_mult", "bags", "bag", "event", "outcome"]
 const PROGRESS_KEYS: Array[String] = ["searches", "shop", "used_rest", "used_forge", "used_altar", "revisit_event"]
 
 

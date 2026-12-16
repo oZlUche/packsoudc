@@ -536,19 +536,19 @@ static func _norm_record(raw: Variant) -> Dictionary:
 	if not r.has("log"):
 		r["log"] = []
 	_add_ledger(r)
-	var markers: Array = []
+	var marks: Array = []
 	for m in r["markers"]:
-		markers.append({"target": int(m["target"]), "chapter": int(m["chapter"]), "dist": int(m.get("dist", -1))})
-	r["markers"] = markers
+		marks.append({"target": int(m["target"]), "chapter": int(m["chapter"]), "dist": int(m.get("dist", -1))})
+	r["markers"] = marks
 	var battles: Array = []
 	for b in r["battles"]:
 		battles.append({"chapter": int(b["chapter"]), "id": int(b["id"]), "first": bool(b["first"]), "left": int(b["left"]),
 			"shield": int(b["shield"]), "bonus": int(b["bonus"])})
 	r["battles"] = battles
-	var exp := {}
+	var gained := {}
 	for k in r["exp"]:
-		exp[String(k)] = int(r["exp"][k])
-	r["exp"] = exp
+		gained[String(k)] = int(r["exp"][k])
+	r["exp"] = gained
 	var arrived := {}
 	for k in r["arrived"]:
 		var a: Dictionary = r["arrived"][k]
