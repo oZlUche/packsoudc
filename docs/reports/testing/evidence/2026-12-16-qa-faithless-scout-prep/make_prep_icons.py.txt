@@ -1,0 +1,38 @@
+# Draws assets/ui/level/faithless_01P1.png (First Strike: an upright blade beside three rising bars, 3/6/9)
+# and faithless_01S4.png (Feint: a turn-back arrow), white on clear, + @2x; tinted in game
+import sys, math
+from PIL import Image, ImageDraw
+root = sys.argv[1]
+S = 4
+W = 112 * S
+white = (255, 255, 255, 255)
+def r(v): return int(round(v * S))
+
+def save(im, cid):
+    big = im.resize((112, 112), Image.LANCZOS)
+    big.save(f"{root}/assets/ui/level/@2x/faithless_{cid}.png")
+    big.resize((56, 56), Image.LANCZOS).save(f"{root}/assets/ui/level/faithless_{cid}.png")
+
+# First Strike
+im = Image.new("RGBA", (W, W), (255, 255, 255, 0))
+d = ImageDraw.Draw(im)
+bx = 36
+d.polygon([(r(bx), r(6)), (r(bx + 9), r(20)), (r(bx + 9), r(70)), (r(bx - 9), r(70)), (r(bx - 9), r(20))], fill=white)   # blade
+d.rounded_rectangle([r(bx - 22), r(72), r(bx + 22), r(81)], radius=r(3), fill=white)                                  # guard
+d.rectangle([r(bx - 5), r(81), r(bx + 5), r(98)], fill=white)                                                         # grip
+d.ellipse([r(bx - 8), r(97), r(bx + 8), r(110)], fill=white)                                                          # pommel
+for i, h in enumerate((22, 40, 58)):                                                                                  # 3 / 6 / 9
+    x = 66 + i * 16
+    d.rounded_rectangle([r(x), r(106 - h), r(x + 11), r(106)], radius=r(2), fill=white)
+save(im, "01P1")
+
+# Feint
+im = Image.new("RGBA", (W, W), (255, 255, 255, 0))
+d = ImageDraw.Draw(im)
+w = 10
+d.line([r(10), r(34), r(70), r(34)], fill=white, width=r(w))                       # going forward
+d.arc([r(48), r(34 - 0.5), r(48 + 52), r(34 + 52)], start=270, end=90, fill=white, width=r(w))   # turn
+d.line([r(74), r(86 - w / 2 + 5), r(40), r(86 - w / 2 + 5)], fill=white, width=r(w))   # coming back
+tip = (18, 86 - w / 2 + 5)
+d.polygon([(r(tip[0]), r(tip[1])), (r(tip[0] + 24), r(tip[1] - 17)), (r(tip[0] + 24), r(tip[1] + 17))], fill=white)
+save(im, "01S4")
