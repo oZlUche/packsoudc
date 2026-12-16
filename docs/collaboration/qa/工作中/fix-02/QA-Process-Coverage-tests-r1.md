@@ -21,6 +21,6 @@
 ### 第一批 · test_p05_7_b10
 
 - 命令：`HOME=<隔离> godot --headless -s res://tests/run_tests.gd -- /test_p05_7_b10`，退出 0，408 项；`bash tools/warnings.sh` 共 0 条。日志 `docs/reports/testing/evidence/2026-12-16-fix02-p05-7-tests/b10.log`
-- 走通 11 张（smith_shortsword 白档不能词条加工，按原因跳过）。蓝紫金配方当前未在开着的列表（铁匠铺 / 门槛给够后 StandardCraft 仍关或无尘制路线），未覆盖
+- 走通 11 张（绿 7、蓝 3：bloodletter / longbow / plate_cuirass、紫 1：festering_blade；smith_shortsword 白档不能词条加工，按原因跳过）。金档（大魔导杖）在本基线仍关着，未覆盖
 - **一增一减，交检验线核**：smith_festering_blade 尘制两件补槽后炼化，对照组资金 −460、尘 +16。单件尘制实付 150 金 102 尘，炼化得 150 尘（封顶 150），出售得 150 金。即花 150 金换 48 尘的单向兑换；反向（尘制后出售）金归零、尘净亏，未见闭环。按 P05.md §4 不判只增不减，列此待实际反向兑换复核
 - 只新增 `tests/run/test_p05_7_b10.gd` 及 .uid，未改共享入口
