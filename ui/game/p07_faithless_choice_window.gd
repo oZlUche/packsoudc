@@ -17,6 +17,11 @@ const INK := Color("f6e8cd")
 const GOLD := Color("e8c66a")
 const DIM := Color("b9ab92")
 const SHOWN := 6
+## QA-Faithless-Choice: room kept around a key row scrolled into view (the Haggle / Pay / Refuse row on the right, the
+## named preview with Take it / Cancel on the left), and for how many frames after a refresh it is brought into view
+## (the wrapped lines and the scroll bar settle over a few frames)
+const KEYS_PAD := 6.0
+const KEYS_FRAMES := 6
 
 const TEXT := {
 	"title": {"zh": "安德烈乌斯 · 无信者的专属质变牌（演练）", "en": "Andreus · faithless character cards (practice)"},
@@ -107,6 +112,10 @@ const TEXT := {
 	"h_core": {"zh": "讨个价：核心处不能用", "en": "Haggle: not at the core"},
 	"h_paused": {"zh": "讨个价：暂停中", "en": "Haggle: paused"},
 	"h_no_ambush": {"zh": "讨个价：偷袭次数用完了", "en": "Haggle: no ambush use left"},
+	# QA-Faithless-Choice: wording as ruled (acceptance #1530)
+	"h_covered": {"zh": "已抵足，无需讨价", "en": "Already covered."},
+	"h_no_saving": {"zh": "这次讨价省不了钱", "en": "No savings on this offer."},
+	"e_haggle_save": {"zh": "用 1 次偷袭，少付 %d 金", "en": "Use 1 ambush to save %d gold."},
 	"e_next": {"zh": "成交以后：钱包 %d 金，偷袭还剩 %d 次", "en": "After the deal: purse %d coins, %d ambush uses left"},
 	"l_paid": {"zh": "成交：交出 %d 件、补 %d 金（原总报价 %d）%s", "en": "Deal: %d items and %d coins (asked %d)%s"},
 	"u_neg": {"zh": "，谈判多抵 %d", "en": ", Negotiation +%d"},
@@ -164,6 +173,13 @@ var _badge: Label = null
 var _list: VBoxContainer = null
 var _right: VBoxContainer = null
 var _closed := false
+var _keys_frames := 0
+## QA-Faithless-Choice: what the card list does after the next refresh ("confirm": show the named preview with Take it /
+## Cancel; "back": return to where it stood when the card was clicked), what it does over the settle frames, and that spot
+var _list_mode := ""
+var _list_goal := ""
+var _list_back := 0
+var _confirm_head: Label = null
 
 
 static func tx(key: String) -> String:
@@ -217,6 +233,8 @@ func start() -> void:
 	for k in [advance_key, event_key, reload_key, chapter_key, restart_key, back_key]:
 		controls.add_child(k)
 	close_requested.connect(close_window)
+	if is_inside_tree():
+		get_tree().process_frame.connect(_settle_frame)     # QA-Faithless-Choice (a signal, so windows built on this one keep their own _process)
 	_refresh()
 	var available := Vector2(get_parent().get_viewport().get_visible_rect().size)
 	popup_centered(Vector2i(Vector2(DESIGN) * minf(1.0, minf(available.x / DESIGN.x, available.y / DESIGN.y) * 0.94)))
@@ -228,6 +246,7 @@ func _column(bg: Control, nm: String, rect: Rect2) -> VBoxContainer:
 	sc.position = rect.position
 	sc.size = rect.size
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.follow_focus = true     # QA-Faithless-Choice: a key reached by Tab scrolls into view
 	bg.add_child(sc)
 	var box := UiTheme.vbox(6)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -240,6 +259,8 @@ func _column(bg: Control, nm: String, rect: Rect2) -> VBoxContainer:
 func select(id: String) -> void:
 	if _closed:
 		return
+	_list_back = (_list.get_parent() as ScrollContainer).scroll_vertical     # QA-Faithless-Choice: where Cancel returns to
+	_list_mode = "confirm"
 	selected = id
 	flash = ""
 	_refresh()
@@ -247,6 +268,7 @@ func select(id: String) -> void:
 
 func cancel() -> void:
 	selected = ""
+	_list_mode = "back" if _list != null else ""
 	_refresh()
 
 
@@ -529,6 +551,8 @@ func ransom_lines() -> Array[String]:
 		lines.append(tx("e_neg_item") % item_name(plan.neg_item()).trim_prefix("【").trim_suffix("】") + (tx("e_neg_cap") if capped else ""))
 	var hw := plan.haggle_why()
 	lines.append((tx("e_haggle_on") if plan.haggle_on else tx("e_haggle_off")) if hw == "" else tx("h_" + hw))
+	if hw == "":
+		lines.append(tx("e_haggle_save") % plan.haggle_saving())     # QA-Faithless-Choice: what it really saves
 	var spend := 1 if int(q["haggle_off"]) > 0 else 0
 	lines.append(tx("e_next") % [plan.run.wallet.balance - int(q["due"]), plan.ambush_left() - spend])
 	return lines
@@ -551,6 +575,14 @@ func _clear(box: Node) -> void:
 	for child in box.get_children():
 		box.remove_child(child)
 		child.queue_free()
+
+
+## QA-Faithless-Choice: a chip on this dark slate; the pressed (sunk, dark) face takes the light ink so the
+## picked card / tray item stays readable
+func _chip(label: String, handler: Callable) -> StoneChip:
+	var b := StoneChip.make(label, handler) as StoneChip
+	b.set_state_ink("on", INK)
+	return b
 
 
 func _flow(box: Node, nm: String) -> HFlowContainer:
@@ -584,7 +616,7 @@ func _refresh_list() -> void:
 			var state := String(row["state"])
 			if state == P07FaithlessChoice.C_OPEN and on_slot:
 				var flow := _flow(_list, "Card" + cid)
-				var b := StoneChip.make(card_name(cid), func(): select(cid))
+				var b := _chip(card_name(cid), func(): select(cid))
 				b.set_pressed_no_signal(selected == cid)
 				card_keys[cid] = b
 				flow.add_child(b)
@@ -606,13 +638,17 @@ func _refresh_list() -> void:
 		var ids := plan.generic_ids()
 		for i in ids.size():
 			var k := "g%d" % i
-			var b := StoneChip.make(card_name(ids[i]), func(): select(k))
+			var b := _chip(card_name(ids[i]), func(): select(k))
 			b.set_pressed_no_signal(selected == k)
 			generic_keys.append(b)
 			flow.add_child(b)
+	_confirm_head = null
 	if selected != "":
 		for line in preview_lines():
-			_line_in(_list, line, 15, GOLD)
+			var label := _line_in(_list, line, 15, GOLD)
+			if _confirm_head == null:
+				_confirm_head = label     # the line with the card's name
+
 		var row := _flow(_list, "Confirm")
 		take_key = UiTheme.make_stone_button(tx("k_take"), take)
 		cancel_key = UiTheme.make_stone_button(tx("k_cancel"), cancel)
@@ -638,7 +674,7 @@ func _refresh_right() -> void:
 		var flow := _flow(_right, "Tray")
 		for row in rows:
 			var uid := int(row["uid"])
-			var b := StoneChip.make(tx("e_item") % [item_name(uid), int(row["value"])], func(): toggle_tray(uid))
+			var b := _chip(tx("e_item") % [item_name(uid), int(row["value"])], func(): toggle_tray(uid))
 			b.set_pressed_no_signal(bool(row["on"]))
 			tray_keys[uid] = b
 			flow.add_child(b)
@@ -668,4 +704,47 @@ func _refresh() -> void:
 	chapter_key.disabled = not on or not plan.event.is_empty()
 	(_right.get_parent() as ScrollContainer).scroll_vertical = 0     # each step starts at the top of the column
 	(_list.get_parent() as ScrollContainer).scroll_vertical = 0
+	# QA-Faithless-Choice: with a ransom open, the Haggle / Pay / Refuse row must be whole on the first screen;
+	# scroll down only as far as that takes, over the next frames while the column lays out
+	_list_goal = _list_mode
+	_list_mode = ""
+	_keys_frames = KEYS_FRAMES if pay_key != null or _list_goal != "" else 0
+
+
+## QA-Faithless-Choice: each frame while the columns settle after a refresh
+func _settle_frame() -> void:
+	if _keys_frames <= 0:
+		return
+	_keys_frames -= 1
+	keys_into_view()
+	list_into_view()
+
+
+## QA-Faithless-Choice: scroll the right column from the top just far enough that the whole key row shows (stays at
+## the top when it already does; nothing when no ransom is open). Recomputed each frame while the column settles
+func keys_into_view() -> void:
+	if pay_key == null or not is_instance_valid(pay_key) or _right == null:
+		return
+	var sc := _right.get_parent() as ScrollContainer
+	var row := pay_key.get_parent() as Control
+	sc.scroll_vertical = maxi(0, int(ceil(row.position.y + row.size.y + KEYS_PAD - sc.size.y)))
+
+
+## QA-Faithless-Choice: the card list after a card was clicked: scroll so the line with its name, the preview and
+## Take it / Cancel all show (just far enough; if they cannot all fit, the name line goes to the top). After Cancel:
+## back to where the list stood when the card was clicked
+func list_into_view() -> void:
+	if _list == null:
+		return
+	var sc := _list.get_parent() as ScrollContainer
+	match _list_goal:
+		"confirm":
+			if _confirm_head == null or not is_instance_valid(_confirm_head) or take_key == null or not is_instance_valid(take_key):
+				return
+			var row := take_key.get_parent() as Control
+			var top := _confirm_head.position.y - KEYS_PAD
+			var bottom := row.position.y + row.size.y + KEYS_PAD
+			sc.scroll_vertical = maxi(0, int(ceil(minf(top, bottom - sc.size.y))))
+		"back":
+			sc.scroll_vertical = _list_back
 #endregion

@@ -1,0 +1,218 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+== zh medium
+STEP slot_6
+   ok  zh medium slot_6: the slot is up, a card key to click
+STEP pick_neg
+   ok  zh medium pick_neg: the named preview, Take it and Cancel show together in the card list (scroll 696); nothing taken yet
+SHOT /tmp/gx/shots/qa_faithless_zh_medium_pick_neg.png
+STEP cancel_neg
+   ok  zh medium cancel_neg: Cancel was in view; back to the same spot (scroll 0 -> 0), the card where it was, nothing taken
+STEP pick_neg
+   ok  zh medium pick_neg: the named preview, Take it and Cancel show together in the card list (scroll 696); nothing taken yet
+SHOT /tmp/gx/shots/qa_faithless_zh_medium_pick_neg.png
+STEP take_neg
+   ok  zh medium: Take it was in view; Negotiation taken
+STEP slot_12
+   ok  zh medium slot_12: the slot is up, a card key to click
+   (scrolled to 【讨个价】)
+   ok  zh medium slot_12: the slot is up, a card key to click
+STEP pick_haggle
+   ok  zh medium pick_haggle: the named preview, Take it and Cancel show together in the card list (scroll 651); nothing taken yet
+SHOT /tmp/gx/shots/qa_faithless_zh_medium_pick_haggle.png
+STEP cancel_haggle
+   ok  zh medium cancel_haggle: Cancel was in view; back to the same spot (scroll 157 -> 157), the card where it was, nothing taken
+STEP pick_haggle
+   ok  zh medium pick_haggle: the named preview, Take it and Cancel show together in the card list (scroll 651); nothing taken yet
+SHOT /tmp/gx/shots/qa_faithless_zh_medium_pick_haggle.png
+STEP take_haggle
+   ok  zh medium: Take it was in view; Haggle taken
+STEP ransom
+   ok  zh medium: a ransom is open, asked 30
+   ok  zh medium: ransom: key row whole on the first screen
+STEP tray_figure
+   ok  zh medium: clay figure on the tray, Haggle would save 5
+   ok  zh medium: tray figure: key row whole on the first screen
+STEP haggle_on
+   ok  zh medium: Haggle on, nothing spent yet
+   ok  zh medium: haggle on: key row whole on the first screen (QA step 13)
+SHOT /tmp/gx/shots/qa_faithless_zh_medium_haggle_on.png
+STEP tray_fur
+   ok  zh medium: fur added: covered, Haggle switched itself off; the reason only on its status line; key greyed; nothing spent
+   ok  zh medium: tray fur: key row whole on the first screen
+SHOT /tmp/gx/shots/qa_faithless_zh_medium_covered.png
+STEP fur_back
+   ok  zh medium: fur back: Haggle stays off until pressed again
+   ok  zh medium: fur back: key row whole on the first screen
+STEP haggle_again
+   ok  zh medium: Haggle on again
+   ok  zh medium: haggle again: key row whole on the first screen
+STEP pay
+   ok  zh medium: before the click the Pay key was whole on screen
+   ok  zh medium: the real click paid: purse -0, one ambush spent for 5 saved, figure gone, fur kept, ransom closed, one record line
+SHOT /tmp/gx/shots/qa_faithless_zh_medium_paid.png
+STEP late_pay
+   ok  zh medium: a late press of the old Pay key (and pay() again) changes nothing
+== zh large
+STEP slot_6
+   ok  zh large slot_6: the slot is up, a card key to click
+STEP pick_neg
+   ok  zh large pick_neg: the named preview, Take it and Cancel show together in the card list (scroll 807); nothing taken yet
+SHOT /tmp/gx/shots/qa_faithless_zh_large_pick_neg.png
+STEP cancel_neg
+   ok  zh large cancel_neg: Cancel was in view; back to the same spot (scroll 0 -> 0), the card where it was, nothing taken
+STEP pick_neg
+   ok  zh large pick_neg: the named preview, Take it and Cancel show together in the card list (scroll 807); nothing taken yet
+SHOT /tmp/gx/shots/qa_faithless_zh_large_pick_neg.png
+STEP take_neg
+   ok  zh large: Take it was in view; Negotiation taken
+STEP slot_12
+   ok  zh large slot_12: the slot is up, a card key to click
+   (scrolled to 【讨个价】)
+   ok  zh large slot_12: the slot is up, a card key to click
+STEP pick_haggle
+   ok  zh large pick_haggle: the named preview, Take it and Cancel show together in the card list (scroll 762); nothing taken yet
+SHOT /tmp/gx/shots/qa_faithless_zh_large_pick_haggle.png
+STEP cancel_haggle
+   ok  zh large cancel_haggle: Cancel was in view; back to the same spot (scroll 226 -> 226), the card where it was, nothing taken
+STEP pick_haggle
+   ok  zh large pick_haggle: the named preview, Take it and Cancel show together in the card list (scroll 762); nothing taken yet
+SHOT /tmp/gx/shots/qa_faithless_zh_large_pick_haggle.png
+STEP take_haggle
+   ok  zh large: Take it was in view; Haggle taken
+STEP ransom
+   ok  zh large: a ransom is open, asked 30
+   ok  zh large: ransom: key row whole on the first screen
+STEP tray_figure
+   ok  zh large: clay figure on the tray, Haggle would save 5
+   ok  zh large: tray figure: key row whole on the first screen
+STEP haggle_on
+   ok  zh large: Haggle on, nothing spent yet
+   ok  zh large: haggle on: key row whole on the first screen (QA step 13)
+SHOT /tmp/gx/shots/qa_faithless_zh_large_haggle_on.png
+STEP tray_fur
+   ok  zh large: fur added: covered, Haggle switched itself off; the reason only on its status line; key greyed; nothing spent
+   ok  zh large: tray fur: key row whole on the first screen
+SHOT /tmp/gx/shots/qa_faithless_zh_large_covered.png
+STEP fur_back
+   ok  zh large: fur back: Haggle stays off until pressed again
+   ok  zh large: fur back: key row whole on the first screen
+STEP haggle_again
+   ok  zh large: Haggle on again
+   ok  zh large: haggle again: key row whole on the first screen
+STEP pay
+   ok  zh large: before the click the Pay key was whole on screen
+   ok  zh large: the real click paid: purse -0, one ambush spent for 5 saved, figure gone, fur kept, ransom closed, one record line
+SHOT /tmp/gx/shots/qa_faithless_zh_large_paid.png
+STEP late_pay
+   ok  zh large: a late press of the old Pay key (and pay() again) changes nothing
+== en medium
+STEP slot_6
+   ok  en medium slot_6: the slot is up, a card key to click
+STEP pick_neg
+   ok  en medium pick_neg: the named preview, Take it and Cancel show together in the card list (scroll 1046); nothing taken yet
+SHOT /tmp/gx/shots/qa_faithless_en_medium_pick_neg.png
+STEP cancel_neg
+   ok  en medium cancel_neg: Cancel was in view; back to the same spot (scroll 0 -> 0), the card where it was, nothing taken
+STEP pick_neg
+   ok  en medium pick_neg: the named preview, Take it and Cancel show together in the card list (scroll 1046); nothing taken yet
+SHOT /tmp/gx/shots/qa_faithless_en_medium_pick_neg.png
+STEP take_neg
+   ok  en medium: Take it was in view; Negotiation taken
+STEP slot_12
+   ok  en medium slot_12: the slot is up, a card key to click
+   (scrolled to 【Haggle】)
+   ok  en medium slot_12: the slot is up, a card key to click
+STEP pick_haggle
+   ok  en medium pick_haggle: the named preview, Take it and Cancel show together in the card list (scroll 984); nothing taken yet
+SHOT /tmp/gx/shots/qa_faithless_en_medium_pick_haggle.png
+STEP cancel_haggle
+   ok  en medium cancel_haggle: Cancel was in view; back to the same spot (scroll 323 -> 323), the card where it was, nothing taken
+STEP pick_haggle
+   ok  en medium pick_haggle: the named preview, Take it and Cancel show together in the card list (scroll 984); nothing taken yet
+SHOT /tmp/gx/shots/qa_faithless_en_medium_pick_haggle.png
+STEP take_haggle
+   ok  en medium: Take it was in view; Haggle taken
+STEP ransom
+   ok  en medium: a ransom is open, asked 30
+   ok  en medium: ransom: key row whole on the first screen
+STEP tray_figure
+   ok  en medium: clay figure on the tray, Haggle would save 5
+   ok  en medium: tray figure: key row whole on the first screen
+STEP haggle_on
+   ok  en medium: Haggle on, nothing spent yet
+   ok  en medium: haggle on: key row whole on the first screen (QA step 13)
+SHOT /tmp/gx/shots/qa_faithless_en_medium_haggle_on.png
+STEP tray_fur
+   ok  en medium: fur added: covered, Haggle switched itself off; the reason only on its status line; key greyed; nothing spent
+   ok  en medium: tray fur: key row whole on the first screen
+SHOT /tmp/gx/shots/qa_faithless_en_medium_covered.png
+STEP fur_back
+   ok  en medium: fur back: Haggle stays off until pressed again
+   ok  en medium: fur back: key row whole on the first screen
+STEP haggle_again
+   ok  en medium: Haggle on again
+   ok  en medium: haggle again: key row whole on the first screen
+STEP pay
+   ok  en medium: before the click the Pay key was whole on screen
+   ok  en medium: the real click paid: purse -0, one ambush spent for 5 saved, figure gone, fur kept, ransom closed, one record line
+SHOT /tmp/gx/shots/qa_faithless_en_medium_paid.png
+STEP late_pay
+   ok  en medium: a late press of the old Pay key (and pay() again) changes nothing
+== en large
+STEP slot_6
+   ok  en large slot_6: the slot is up, a card key to click
+STEP pick_neg
+   ok  en large pick_neg: the named preview, Take it and Cancel show together in the card list (scroll 1251); nothing taken yet
+SHOT /tmp/gx/shots/qa_faithless_en_large_pick_neg.png
+STEP cancel_neg
+   ok  en large cancel_neg: Cancel was in view; back to the same spot (scroll 0 -> 0), the card where it was, nothing taken
+STEP pick_neg
+   ok  en large pick_neg: the named preview, Take it and Cancel show together in the card list (scroll 1251); nothing taken yet
+SHOT /tmp/gx/shots/qa_faithless_en_large_pick_neg.png
+STEP take_neg
+   ok  en large: Take it was in view; Negotiation taken
+STEP slot_12
+   ok  en large slot_12: the slot is up, a card key to click
+   (scrolled to 【Haggle】)
+   ok  en large slot_12: the slot is up, a card key to click
+STEP pick_haggle
+   ok  en large pick_haggle: the named preview, Take it and Cancel show together in the card list (scroll 1161); nothing taken yet
+SHOT /tmp/gx/shots/qa_faithless_en_large_pick_haggle.png
+STEP cancel_haggle
+   ok  en large cancel_haggle: Cancel was in view; back to the same spot (scroll 410 -> 410), the card where it was, nothing taken
+STEP pick_haggle
+   ok  en large pick_haggle: the named preview, Take it and Cancel show together in the card list (scroll 1161); nothing taken yet
+SHOT /tmp/gx/shots/qa_faithless_en_large_pick_haggle.png
+STEP take_haggle
+   ok  en large: Take it was in view; Haggle taken
+STEP ransom
+   ok  en large: a ransom is open, asked 30
+   ok  en large: ransom: key row whole on the first screen
+STEP tray_figure
+   ok  en large: clay figure on the tray, Haggle would save 5
+   ok  en large: tray figure: key row whole on the first screen
+STEP haggle_on
+   ok  en large: Haggle on, nothing spent yet
+   ok  en large: haggle on: key row whole on the first screen (QA step 13)
+SHOT /tmp/gx/shots/qa_faithless_en_large_haggle_on.png
+STEP tray_fur
+   ok  en large: fur added: covered, Haggle switched itself off; the reason only on its status line; key greyed; nothing spent
+   ok  en large: tray fur: key row whole on the first screen
+SHOT /tmp/gx/shots/qa_faithless_en_large_covered.png
+STEP fur_back
+   ok  en large: fur back: Haggle stays off until pressed again
+   ok  en large: fur back: key row whole on the first screen
+STEP haggle_again
+   ok  en large: Haggle on again
+   ok  en large: haggle again: key row whole on the first screen
+STEP pay
+   ok  en large: before the click the Pay key was whole on screen
+   ok  en large: the real click paid: purse -0, one ambush spent for 5 saved, figure gone, fur kept, ransom closed, one record line
+SHOT /tmp/gx/shots/qa_faithless_en_large_paid.png
+STEP late_pay
+   ok  en large: a late press of the old Pay key (and pay() again) changes nothing
+   ok  sample untouched
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (226 before)
+QA-FAITHLESS-PAY OK · 4 sizes · 0 BAD

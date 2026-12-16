@@ -1215,3 +1215,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-0 大地免费试摆（claude-1）
 
 - 候选交出：`collab/p07-0-earth`，代码 `e60911562`（核心）+ `19b94710e`（界面）+ 字集修正，简报 [2026-12-15-claude-P07-0-earth.md](2026-12-15-claude-P07-0-earth.md)。
+
+## 2026-12-16 · QA-Faithless-Choice 讨个价足额不白扣、付钱键首屏可见（修复线）
+
+- 修复交出：`fix/QA-Faithless-Choice` → `collab/p07-1t-faithless-choice-r1`（基线 `004c22148`），代码 `9fbddaa9e` + 按裁定补改 `1665277e9` / `41ada01a3`（1V 本地试拼通过），简报 [2026-12-16-claude-QA-Faithless-Choice.md](2026-12-16-claude-QA-Faithless-Choice.md)。
