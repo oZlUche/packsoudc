@@ -1,0 +1,6 @@
+# 每个只改一处，跑完还原；中文中号 --replay
+old_check_format（第 6 步退回原写法：给没有占位符的 no_target 填参数） exit=1 REPLAY FAIL 1 mismatch：BAD battle_only logged no error (String formatting error ...)
+wrong_text exit=1 REPLAY FAIL · 24 steps · 1 mismatches |    BAD battle-only: nothing to change, the weights from slice_ruins.json 
+empty_text exit=1 REPLAY FAIL · 24 steps · 1 mismatches |    BAD battle-only: nothing to change, the weights from slice_ruins.json 
+no_line exit=1 REPLAY FAIL · 24 steps · 1 mismatches |    BAD battle-only: nothing to change, the weights from slice_ruins.json 
+extra_points（不能改星时也列出可改的点） exit=1 REPLAY FAIL 4 mismatches：battle-only、special points only、only 1, 5 and 6、1 is locked
