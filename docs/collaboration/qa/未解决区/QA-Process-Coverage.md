@@ -56,3 +56,11 @@
 - B10 补对消耗来源与价差、真料限定配方和各摊位来源。B11 分列两条实战、按格休眠与中英三档自动图形。核对备份、旧档双读、入口关闭后已付待选仍能恢复。
 - [开关读取和导入](https://github.com/oZlUche/packsoudc/blob/af934a247df3e3e41036c210db163416043d32e5/core/inventory/item_affixes.gd) 都以 `get("process_open", null)` 判缺省。静读看到显式 null 与省略键可能同样按全开处理，未实测。请分开核省略、显式 null、非字典与非法子项。预期省略沿用旧版，显式非法配置在导入时给出诊断。若证实由 fix-01 接回，仅影响该配置边界。
 - 以 Godot 4.7.1 记录候选、全量命令、退出码、静态检查、缺口与阻塞结论。自测附件末段是旧候选对照。变更代码后换新 SHA，列受影响项。真人、实机仍待统一验证。
+
+<a id="p05-null"></a>
+## 2026-12-16 · P05-7 原单第 3 项已确认，接回 #1601
+
+[主线决定](../../推进/acceptance.md#p05-null-decision) · [fix-01 简报](https://github.com/oZlUche/packsoudc/blob/15cfbb11fc199c73f8b910701d1869c009921aaf/docs/collaboration/推进/2026-12-16-claude-QA-Process-Open-Null.md)。主线核对 [#1620 差异](https://github.com/oZlUche/packsoudc/pull/1620/files)，修复线报告原版 `af934a247` 显式空值时误开，新增用例旧版失败 3 项。修订 `c81e8bca7` 自测 39 项与 5011 项退出 0，未做独立复测。
+
+- fix-01 现在将这次修改及配套用例按原交付约定取入 `fix/p05-7-final-r1`，不动 main，不另起候选。回填新代码 SHA、来源、差异、自测与旧证据影响。独立修订 SHA 不直接当整合 SHA。
+- 检验线在实际整合 SHA 上分开验省略键、JSON 显式 null、非表、非法子项、合法配置。核导入诊断和运行时三项实际开关，显式 null 应报错并全关。保留不受影响的证据和原运行记录，最终全量、退出码和缺口绑定新代码，勿以旧版全量或开发自测代替。P05-7 仍待 B12。
