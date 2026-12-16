@@ -428,11 +428,12 @@ func open_hunt_pick() -> P07HuntRunPick:
 	var frame := _modal_panel(P07HuntRun.tx("plan_title"), 28)
 	_hunt_page.get_child(0).add_child(frame)
 	var st := P07HuntRun.stages(flow.run)
-	var pick := P07HuntRunPick.new(flow.run, foe, st.x, st.y, String(P07HuntRun.plan_now(flow.run).get("secondary", "")))
+	var now := P07HuntRun.plan_now(flow.run)
+	var pick := P07HuntRunPick.new(flow.run, foe, st.x, st.y, String(now.get("secondary", "")), String(now.get("primary", "")))
 	frame.content.add_child(pick)
 	pick.closed.connect(close_hunt_pick)
 	pick.submitted.connect(func(_second: String) -> void:
-		flow.hunt_run_submit(_second)
+		flow.hunt_run_submit(_second, String(pick.current.get("main", "")))     # 面板里改过的主目标一起绑
 		_hunt_btn.text = _hunt_label())
 	pick.cancelled.connect(func() -> void:
 		flow.hunt_run_cancel()

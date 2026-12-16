@@ -17,7 +17,8 @@ func _init(p_flow: GameFlow, p_window: String) -> void:
 	window = p_window
 	name = "HuntRun"
 	alignment = BoxContainer.ALIGNMENT_CENTER
-	var title := UiTheme.make_label(P07HuntRun.tx("title"), 16, UiTheme.INK)
+	var again := flow != null and P07HuntRun.preferred(flow.run)     # 发现过、开了偏好：这一次是「选用」
+	var title := UiTheme.make_label(P07HuntRun.tx("title_again" if again else "title"), 16, UiTheme.INK)
 	title.name = "HuntTitle"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(title)
@@ -29,7 +30,7 @@ func _init(p_flow: GameFlow, p_window: String) -> void:
 	var keys := UiTheme.hbox(16)
 	keys.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(keys)
-	var yes := UiTheme.flat_key(P07HuntRun.tx("accept"), UiTheme.PAPER, LevelPickPanel.KEY_LINE, LevelPickPanel.KEY_HOVER, UiTheme.INK, KEY_SIZE, 15)
+	var yes := UiTheme.flat_key(P07HuntRun.tx("use" if again else "accept"), UiTheme.PAPER, LevelPickPanel.KEY_LINE, LevelPickPanel.KEY_HOVER, UiTheme.INK, KEY_SIZE, 15)
 	yes.name = "HuntAccept"
 	yes.pressed.connect(answer.bind(true))
 	keys.add_child(yes)

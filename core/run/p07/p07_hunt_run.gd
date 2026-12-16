@@ -12,10 +12,14 @@ extends RefCounted
 ## - 第二段（接二线 L2-01 的纯判定 [P07HuntSplit]）：锁定的那一场，狩猎拆解换成 [P07HuntRunSplit]：第二档副目标还在 = 改落副目标第一档，
 ##   否则照原加深；战记给两个目标各自的实际值。真实战斗交来时，改落副目标且真的拆掉了东西才记「发现」（[method receive]）。
 ## - 改信离开狩猎：本趟试用停用、未答的提议作废（[method on_faith]）。
+## - 第三段：战前可在分标面板里主动改主目标（默认仍是原推荐；换了主目标副目标跟着刷新、原确认作废）。
+##   账号记得狩猎的发现（[member MetaState.hunt_share]，同 1F 的存读：结算同一次落盘、战败也留、重复结算不重记；第一档线索不算发现）；
+##   发现后默认不推荐，主动开了偏好（[method set_prefer]）下趟奉狩猎的普通选牌直接给「选用」，仍要玩家接受、战前确认。
 ## 不改原计点、敌人定义、其他神、公共伤害公式，不动随机流。
 ##
 ## 状态：{v, run_key, faith, clue: {mark, value, others, battle} | {}, clues: int, offer_window, skipped_window, trial_run, seen: [事件键],
-##   plan: {battle, primary, secondary} | {}（战前确认的），armed: 同形 | {}（开战锁定的这一场），splits: int, discovered: bool, found: 战斗键}
+##   plan: {battle, primary, secondary} | {}（战前确认的），armed: 同形 | {}（开战锁定的这一场），splits: int, discovered: bool, found: 战斗键,
+##   prefer: bool（开局拍下的账号偏好）}
 
 const HUNT := &"hunt"
 ## 战前选择能不能确认（二线 L2-01 判定接通前是 false，只能预览）
@@ -23,6 +27,9 @@ const SUBMIT_OPEN := true
 
 const TEXT := {
 	"title": {"zh": "可以试用【分标】", "en": "You can try [Split the Mark]"},
+	"title_again": {"zh": "选用【分标】", "en": "Use [Split the Mark]"},
+	"use": {"zh": "选用", "en": "Use it"},
+	"mains": {"zh": "主目标", "en": "Main mark"},
 	"lead": {"zh": "第二档不再加深主目标，改拆对手另一样本领的第一档。战前选副目标。", "en": "The second stage no longer deepens the main mark. It takes apart stage 1 of another of the foe's abilities instead. Pick the second mark before the fight."},
 	"clue": {"zh": "上次见到：%s", "en": "Last seen: %s"},
 	"note": {"zh": "接受后本趟有效；跳过不影响这次选牌。", "en": "Lasts for this run once accepted. Skipping doesn't affect this pick."},
@@ -65,11 +72,13 @@ static func tx(key: String) -> String:
 
 #region 状态
 ## 出发时建本局状态（候选开关开着、不是教程章才调）
-static func start(run: RunState) -> void:
+## [param meta] 给了就拍下账号偏好（之后在万神院改偏好不追改在途远征）
+static func start(run: RunState, meta: MetaState = null) -> void:
 	if run == null:
 		return
 	run.hunt_run = {"v": 1, "run_key": run.run_id, "faith": String(run.active_faith_id()), "clue": {}, "clues": 0,
-		"offer_window": "", "skipped_window": "", "trial_run": "", "seen": [], "plan": {}, "armed": {}, "splits": 0, "discovered": false, "found": ""}
+		"offer_window": "", "skipped_window": "", "trial_run": "", "seen": [], "plan": {}, "armed": {}, "splits": 0, "discovered": false, "found": "",
+		"prefer": prefer(meta)}
 
 
 ## 本局建过状态（属于这一局）
@@ -111,7 +120,8 @@ static func load_state(raw: Variant) -> Dictionary:
 	var s := {"v": 1, "run_key": String(d["run_key"]), "faith": String(d.get("faith", "")), "clue": {}, "clues": maxi(0, int(d.get("clues", 0))),
 		"offer_window": String(d.get("offer_window", "")), "skipped_window": String(d.get("skipped_window", "")),
 		"trial_run": String(d.get("trial_run", "")), "seen": [], "plan": _plan_of(d.get("plan", {})), "armed": {},
-		"splits": maxi(0, int(d.get("splits", 0))), "discovered": bool(d.get("discovered", false)), "found": String(d.get("found", ""))}
+		"splits": maxi(0, int(d.get("splits", 0))), "discovered": bool(d.get("discovered", false)), "found": String(d.get("found", "")),
+		"prefer": bool(d.get("prefer", false))}
 	if d.get("clue", null) is Dictionary and not (d["clue"] as Dictionary).is_empty():
 		var c: Dictionary = d["clue"]
 		var others: Array = []
@@ -128,6 +138,37 @@ static func _plan_of(raw: Variant) -> Dictionary:
 		return {}
 	var d := raw as Dictionary
 	return {"battle": String(d.get("battle", "")), "primary": String(d.get("primary", "")), "secondary": String(d.get("secondary", ""))}
+#endregion
+
+
+#region 账号（同 1F 的存读：[member MetaState.hunt_share]，和结算同一次落盘）
+static func discovered(meta: MetaState) -> bool:
+	return meta != null and bool(meta.hunt_share.get("discovered", false))
+
+
+static func prefer(meta: MetaState) -> bool:
+	return discovered(meta) and bool(meta.hunt_share.get("prefer", false))
+
+
+## 开 / 关「下趟奉狩猎时可选用」：没发现不能开；成了改账号（调用方落盘）。返回改没改成
+static func set_prefer(meta: MetaState, value: bool) -> bool:
+	if not discovered(meta):
+		return false
+	meta.hunt_share = {"discovered": true, "prefer": value}
+	return true
+
+
+## 结算：本局确实发现了（改落副目标、真的拆掉了东西）、账号还没有，就记上（不动偏好）。返回这一次是不是新记下
+static func commit(meta: MetaState, run: RunState) -> bool:
+	if meta == null or not mine(run) or not bool(run.hunt_run.get("discovered", false)) or discovered(meta):
+		return false
+	meta.hunt_share = {"discovered": true, "prefer": false}
+	return true
+
+
+## 本局开局时开着偏好（普通选牌直接给「选用」，不用再见一次线索）
+static func preferred(run: RunState) -> bool:
+	return mine(run) and bool(run.hunt_run.get("prefer", false))
 #endregion
 
 
@@ -179,7 +220,7 @@ static func window_of(level: LevelModule) -> String:
 
 ## 这次普通选牌附不附「分标」：见过线索、奉狩猎、还没接受、这一时机没跳过。附就返回窗口键
 static func offer(run: RunState) -> String:
-	if not clue_on(run) or (run.hunt_run.get("clue", {}) as Dictionary).is_empty():
+	if not clue_on(run) or ((run.hunt_run.get("clue", {}) as Dictionary).is_empty() and not preferred(run)):
 		return ""
 	if String(run.hunt_run.get("trial_run", "")) == run.run_id:
 		return ""
@@ -206,24 +247,30 @@ static func answer(run: RunState, w: String, accept: bool) -> String:
 
 
 #region 战前
-## 战前「分标」选择预览：对手（编译后的单位）此刻实有的本领里，主目标照原推荐（[method HuntDismantle.recommended]），
-## 副目标从其余实有的护甲 / 恢复 / 攻击节奏里挑（暴露只是兜底，不算）。[param second] 空 = 默认第一个。
-## 返回 {reason, main, second, options, keep, give, get, stage1, stage2}
-static func plan(foe: CombatantRuntime, second: String = "", stage1: int = 3, stage2: int = 6) -> Dictionary:
-	var out := {"reason": REASON_OFF, "main": "", "second": "", "options": [], "stage1": stage1, "stage2": stage2}
+## 战前「分标」选择预览：对手（编译后的单位）此刻实有的本领里，主目标默认照原推荐（[method HuntDismantle.recommended]），
+## [param main] 给了、是对手实有的就用它（玩家在面板里改的）；副目标从主目标以外实有的护甲 / 恢复 / 攻击节奏里挑（暴露只是兜底，不算）。
+## [param second] 空 = 默认第一个。返回 {reason, main, mains: 可选的主目标, second, options, stage1, stage2}
+static func plan(foe: CombatantRuntime, second: String = "", stage1: int = 3, stage2: int = 6, main: String = "") -> Dictionary:
+	var out := {"reason": REASON_OFF, "main": "", "mains": [], "second": "", "options": [], "stage1": stage1, "stage2": stage2}
 	if foe == null:
 		return out
-	var main := String(HuntDismantle.recommended(foe))
-	out["main"] = main
-	if main == String(HuntDismantle.EXPOSED):
+	var rec := String(HuntDismantle.recommended(foe))
+	if rec == String(HuntDismantle.EXPOSED):
+		out["main"] = rec
 		out["reason"] = REASON_EXPOSED_ONLY
 		return out
-	var opts: Array = HuntDismantle.others(StringName(main), foe)
+	var mains: Array = [rec]
+	for m in HuntDismantle.others(StringName(rec), foe):
+		mains.append(String(m))
+	out["mains"] = mains
+	var mm := main if mains.has(main) else rec
+	out["main"] = mm
+	var opts: Array = HuntDismantle.others(StringName(mm), foe)
 	out["options"] = opts
 	if opts.is_empty():
 		out["reason"] = REASON_ONLY_ONE
 		return out
-	if second == main:
+	if second == mm:
 		out["reason"] = REASON_SAME
 		return out
 	out["second"] = second if opts.has(second) else String(opts[0])
@@ -277,8 +324,8 @@ static func pending_key(run: RunState) -> String:
 	return "%d|%d" % [int(pb.get("node", -1)), hash(JSON.stringify(pb.get("content", {})))]
 
 
-## 战前确认分标：按对手此刻的本领核对，合法就把副目标绑到这一场。返回原因（[constant REASON_SET] = 定了）
-static func submit(run: RunState, second: String) -> String:
+## 战前确认分标：按对手此刻的本领核对，合法就把主目标（[param main] 空 = 原推荐）和副目标绑到这一场。返回原因（[constant REASON_SET] = 定了）
+static func submit(run: RunState, second: String, main: String = "") -> String:
 	if not active(run):
 		return REASON_OFF
 	if not SUBMIT_OPEN:
@@ -286,7 +333,9 @@ static func submit(run: RunState, second: String) -> String:
 	var key := pending_key(run)
 	if key == "":
 		return REASON_NO_BATTLE
-	var p := plan(foe_of(run), second)
+	if main != "" and not (plan(foe_of(run), "", 3, 6, "")["mains"] as Array).has(main):
+		return REASON_STALE     # 主目标对手此刻没有：作废，不悄悄换回推荐
+	var p := plan(foe_of(run), second, 3, 6, main)
 	if String(p["reason"]) != REASON_OK:
 		return String(p["reason"])
 	run.hunt_run["plan"] = {"battle": key, "primary": String(p["main"]), "secondary": String(p["second"])}
