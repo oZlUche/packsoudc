@@ -121,6 +121,7 @@ static func frame_transfer_fit(t: TestCase, root: Window) -> void:
 	t.begin("P05-6 · 转移纸中英文、小中大三档字号：按键不截字，预览时来源与两键、最终确认时费用、提示、最终键在可视区，纸在页面里")
 	var keep_lang := UiText.lang
 	var keep_size := UiTheme.text_size
+	var rolled := 0
 	for lang in ["zh", "en"]:
 		for tier in [&"small", &"medium", &"large"]:
 			UiText.lang = lang
@@ -149,6 +150,14 @@ static func frame_transfer_fit(t: TestCase, root: Window) -> void:
 			for c in [RU._label_of(box, _who(f, kite, steel)), box.button("review"), box.button("cancel")]:
 				t.check(RU._inside(pview, c), "%s：预览时 %s 在可视区（视口 %s，控件 %s，滚到 %d / %d）" % [tag, (c as Control).get("text") if c != null else "缺", pview,
 					(c as Control).get_global_rect() if c != null else Rect2(), box.scroll_box().scroll_vertical, int(box.scroll_box().get_v_scroll_bar().max_value)])
+			if box.scroll_box().scroll_vertical > 0:     # 放不下、自动滚过的那档：玩家往上滚看完整变化，排版信号再来也不抢回（Codex：只定位一次）
+				rolled += 1
+				box.scroll_box().scroll_vertical = 0
+				box._body.resized.emit()
+				box.scroll_box().get_v_scroll_bar().changed.emit()
+				_settle(box)
+				box._reveal_keys()
+				t.eq(box.scroll_box().scroll_vertical, 0, "%s：预览时玩家往上滚看完整变化，不被抢回" % tag)
 			box.review()
 			_settle(box)
 			box._reveal_keys()     # 排版收敛后再滚一次（游戏里由 resized / 滚动范围 changed 信号触发），再排一遍让位置跟上
@@ -162,6 +171,7 @@ static func frame_transfer_fit(t: TestCase, root: Window) -> void:
 			t.check(s.get_global_rect().encloses(box.get_global_rect()), "%s：转移纸在页面里" % tag)
 			s.queue_free()
 			W178._cleanup()
+	t.check(rolled >= 1, "至少一档预览放不下、自动滚过（英文大号），上一条不抢回的检查真的跑到（%d 档）" % rolled)
 	UiText.lang = keep_lang
 	UiTheme.set_text_size(keep_size)
 

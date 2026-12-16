@@ -35,6 +35,11 @@ var _area: VBoxContainer = null
 var _keys_row: Control = null
 ## 键下面那块垫子（滚动时连它一起露出来）
 var _keys_pad: Control = null
+## QA-Transfer-Preview（Codex 采用 A）：进预览 / 最终确认时只定位一次 —— 上次自动滚到哪（-1 = 这一页还没滚过）；
+## 玩家自己滚过（往上看完整变化）就不再抢回，换一页（[method rebuild]）才重来
+var _auto_scroll := -1
+var _player_scrolled := false
+var _setting := false
 ## 最终确认时默认拿焦点的键（空 = 没指定）
 var focus_key := ""
 var _buttons: Dictionary = {}
@@ -56,6 +61,7 @@ static func make(p_flow: GameFlow, p_font: Font) -> TransferBox:
 	scroll.add_child(b._body)
 	scroll.get_v_scroll_bar().changed.connect(b._reveal_keys)
 	b._body.resized.connect(b._reveal_keys)
+	scroll.get_v_scroll_bar().value_changed.connect(b._on_scrolled)
 	return b
 
 
@@ -138,6 +144,8 @@ func rebuild() -> void:
 	_area = null
 	_keys_row = null
 	_keys_pad = null
+	_auto_scroll = -1
+	_player_scrolled = false
 	focus_key = ""
 	(get_child(0) as ScrollContainer).scroll_vertical = 0     # 预览 / 确认区都在右栏最上，从顶上看
 	var target := flow.meta.warehouse.get_item(uid) if uid >= 0 else null
@@ -334,7 +342,21 @@ func _reveal_keys() -> void:
 	var bar := box.get_v_scroll_bar()
 	var bottom := last.get_global_rect().end.y - _body.get_global_rect().position.y     # 内容里的位置，和现在滚到哪无关
 	var top := int(ceil(bar.max_value - bar.page))
-	box.scroll_vertical = clampi(int(ceil(bottom - bar.page)), 0, maxi(top, 0))
+	if _player_scrolled:
+		return     # 玩家自己滚过：不抢回
+	_auto_scroll = clampi(int(ceil(bottom - bar.page)), 0, maxi(top, 0))
+	_setting = true
+	box.scroll_vertical = _auto_scroll
+	_setting = false
+
+
+## 滚动位置变了：不是自己设的、也不是排版收缩把位置夹到底的，就是玩家滚的
+func _on_scrolled(v: float) -> void:
+	if _setting or _keys_row == null:
+		return
+	var bar := scroll_box().get_v_scroll_bar()
+	if int(round(v)) != clampi(maxi(_auto_scroll, 0), 0, maxi(int(ceil(bar.max_value - bar.page)), 0)):
+		_player_scrolled = true
 
 
 func scroll_box() -> ScrollContainer:
