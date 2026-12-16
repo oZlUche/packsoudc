@@ -45,7 +45,7 @@ const TEXT := {
 	"c_01S2": {"zh": "讨个价", "en": "Haggle"},
 	"c_01P4": {"zh": "暗记", "en": "Marks"},     # P07-L1-08
 	"c_01S1": {"zh": "抢先一步", "en": "Rush"},     # P07-L1-08 A2
-	"r_01S1": {"zh": "偷袭前选一件定时武器：偷袭改削 20%，它第一次出手提前 1.5 秒。暗记照加。", "en": "Before an ambush, pick a timed weapon: the ambush cuts 20% instead, and that weapon's first strike comes 1.5 s sooner. Marks still add."},
+	"r_01S1": {"zh": "少削 10 个百分点，换一件武器首动提前 1.5 秒。", "en": "Trade 10 percentage points of ambush damage to start one weapon 1.5 s earlier."},     # 开场裁定第 8 条
 	"r_01P4": {"zh": "从不同方向留记，每记多削 5%，最多两记。", "en": "Mark from different sides. Each mark adds 5% of max Health to the ambush loss, up to two marks."},
 	"r_01P2": {"zh": "每次求饶，托盘上原估价最高的一件合法普通实物按 1.5 倍抵价；多抵的部分最多为原总报价的 25%。不改售价，不找零",
 		"en": "On every ransom, the tray item of the highest value counts 1.5 times; the extra is at most 25% of the original total. Sale prices stay; no change"},
