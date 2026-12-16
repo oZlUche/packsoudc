@@ -120,10 +120,34 @@ static func run_text(t: TestCase) -> void:
 	var en := Text.log_text(p)
 	var en_box := Run.preview_line(p)
 	UiText.lang = old
-	t.eq([zh, en], ["回复：额定 10，实回 3，本笔新生 3 层。接枝会让出 1 层。", "Regeneration: rated 10, restored 3, 3 Renewal stacks from it. Graft would give 1 away."], "战记一句")
-	t.eq([zh_box, en_box], ["按那一笔算：自留 2 层新生，1 层作为枯萎交给对手。", "For that heal: you keep 2 Renewal stacks and 1 go to the foe as Wither."], "选牌按那一笔算")
+	t.eq([zh, en], ["回复：额定 10，实回 3，本笔新生 3 层。接枝会让出 1 层。", "Regeneration: rated 10, restored 3, 3 Rebirth from it. Graft would give 1 away."], "战记一句")
+	t.eq([zh_box, en_box], ["按那一笔算：自留 2 层新生，1 层作为枯萎交给对手。", "For that heal: you keep 2 Rebirth and the foe gets 1 as Wither."], "选牌按那一笔算")
 	t.eq([Text.log_text({"effect": "x"}), Run.preview_line({}), Run.preview_line({"n": 1})], ["", "", ""], "别的战记、没有线索、只一层：都不写")
 
+
+
+static func run_text_rebirth(t: TestCase) -> void:
+	t.begin("QA-Nature-Graft · L1-11 英文：新生一律 Rebirth（不与回春的 Renewal 混用），层数不写 stacks，1 层也通顺")
+	var rows: Array = []
+	for d in [Text.TEXT, Run.TEXT]:
+		for k in (d as Dictionary).keys():
+			var e: Dictionary = d[k]
+			var zh := String(e.get("zh", ""))
+			var en := String(e.get("en", ""))
+			if en.contains("Renewal") or en.contains("stack") or (zh.contains("新生") and not en.contains("Rebirth")):
+				rows.append([k, en])
+	t.eq(rows, [], "接枝英文：没有 Renewal / stacks，凡是写新生的都写 Rebirth")
+	var old := UiText.lang
+	UiText.lang = "en"
+	var one := [
+		Text.log_text({"effect": Text.GRAFT_KEY, "act": "graft", "n": 2, "keep": 1, "move": 1}),
+		Text.log_text({"effect": Text.GRAFT_KEY, "act": "not_taken", "move": 1}),
+		Text.log_text({"effect": Text.GRAFT_KEY, "act": "skip", "why": "no_target"}),
+		Run.preview_line({"n": 2, "keep": 1, "move": 1}),
+	]
+	UiText.lang = old
+	t.eq(one, ["Graft: of 2 Rebirth, you keep 1 and the foe gets 1 as Wither.", "The foe took none of the 1 Wither.",
+		"Graft had no one to take it: the Rebirth stays.", "For that heal: you keep 1 Rebirth and the foe gets 1 as Wither."], "转出、没接住、没有对象、预览（1 层）")
 
 static func _run(faith: StringName) -> RunState:
 	var run := RunState.new()
