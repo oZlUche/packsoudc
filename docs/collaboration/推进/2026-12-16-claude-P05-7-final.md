@@ -2,9 +2,11 @@
 
 2026-12-16 · [整合单 P05-7](P05-7.md) · [总案 B1～B12](P05.md) · [认领记录](../qa/工作中/fix-01/P05-7-r1.md) · 草稿 PR [#1601](https://github.com/oZlUche/packsoudc/pull/1601) → main（**最终候选，勿合并**）
 
-**候选**：分支 `fix/p05-7-final-r1`，**被测代码 `a6bc6caf0`**；之后的提交只加简报、证据和记录，不动代码。
+**候选**：分支 `fix/p05-7-final-r1`，**被测代码 `50e48a7f6`**（= `5df5a7d79` 加导入生成的新套件 `.uid`）；之后的提交只加简报、证据和记录，不动代码。
 
-> **12-16 更新**：按 [Codex 裁定](https://github.com/oZlUche/packsoudc/blob/main/docs/collaboration/推进/acceptance.md#p05-null-decision)纳入 [#1620](https://github.com/oZlUche/packsoudc/pull/1620) 的显式空值修订。`a6bc6caf0` 由 #1620 的 `c81e8bca7` 摘取（cherry-pick），代码树和 `c81e8bca7` 逐字节相同（tree `f66daf95c`）。原候选 `af934a247` 只作对照。改动见第 4 节第 2 条，自测见第 6 节，修订简报见 [2026-12-16-claude-QA-Process-Open-Null.md](2026-12-16-claude-QA-Process-Open-Null.md)。
+> **12-16 第二次更新**：按 Codex [B9 裁定](https://github.com/oZlUche/packsoudc/blob/main/docs/collaboration/qa/未解决区/QA-Process-Coverage.md#b9-decision)修标准制作旧确认重交（`c350deb84`，[B9 简报](2026-12-16-claude-P05-7-B9.md)），并按 [preview-choice](https://github.com/oZlUche/packsoudc/blob/main/docs/collaboration/qa/未解决区/QA-Transfer-Preview.md#preview-choice) 纳入转移预览修订（`c0d4e5ade` 摘自 #1650 `9f9d5dcab`，`5df5a7d79` 补「玩家滚过不抢回」，[转移预览简报](2026-12-16-claude-QA-Transfer-Preview.md)）。两项合成一个新候选 `50e48a7f6`（`5df5a7d79` 之后只补了新套件的 `.uid`，和全量工作区导入生成的逐字相同）；`a6bc6caf0`、`af934a247` 只作对照。自测见第 6 节开头。
+
+> **12-16 第一次更新**：按 [Codex 裁定](https://github.com/oZlUche/packsoudc/blob/main/docs/collaboration/推进/acceptance.md#p05-null-decision)纳入 [#1620](https://github.com/oZlUche/packsoudc/pull/1620) 的显式空值修订。`a6bc6caf0` 由 #1620 的 `c81e8bca7` 摘取（cherry-pick），代码树和 `c81e8bca7` 逐字节相同（tree `f66daf95c`）。原候选 `af934a247` 只作对照。改动见第 4 节第 2 条，自测见第 6 节，修订简报见 [2026-12-16-claude-QA-Process-Open-Null.md](2026-12-16-claude-QA-Process-Open-Null.md)。
 
 ## 1 基线与来源
 
@@ -35,6 +37,10 @@ main 在合流基点之后改的代码只有 `tools/field_kit`，和 P05 不重�
 | `df1a1d9d4` | 基线：field_kit 11 处整数除法标注（同 #1364） |
 | `af934a247` | 基线：字集与四个字体子集补「奶 酪 俯」 |
 | `a6bc6caf0` | 回退开关显式空值按关并在导入报错（摘自 #1620 `c81e8bca7`，Codex 裁定纳入） |
+| `c350deb84` | B9：标准制作报价带配方、成交序号、读档标识，同一份确认只成交一次；空报价不授权；写失败撤回后同报价可重试 |
+| `c0d4e5ade` | 转移预览把来源与两键滚进可视区（摘自 #1650 `9f9d5dcab`） |
+| `5df5a7d79` | 转移预览 / 最终确认只定位一次，玩家滚过不抢回 |
+| `50e48a7f6` | 补新套件 `test_p05_b9_replay.gd.uid` |
 
 后三条是 main 自身的红（见第 6 节），不修的话全量和告警在任何候选上都过不了 B12。#1364 合并时与这里无冲突（文件内容一致）。
 
@@ -69,14 +75,24 @@ main 在合流基点之后改的代码只有 `tools/field_kit`，和 P05 不重�
 | 永久属性（词条）存读 | `ItemAffixes.KEY`（实例 state 键 `affixes`）、`ItemAffixes.of(inst)`；锁位 = `affixes.lock` |
 | 加工锁 / 待选保护 | `AffixRefresh.HOLD_KEY`（`process_hold`）、`GUARD_KEY`（`process_guard`）；`ItemInstance.is_locked_by_player()` 认它们：不卖、不炼、不拆、不当料、不带出；`AffixRefresh.pending_why(meta, db)` 做完整自洽检查 |
 | 成功带出认证 | `RunResult.certify(state, r)` → `MetaState.extracted_defs`；局内发现 `RunState.note_found` → `MetaState.found_defs`；`found_list()` / `extracted_list()` |
-| 制造扣料与失败恢复 | `StandardCraft.why_closed / gate_why / plan / craft`；`GameFlow.standard_craft(id, mode, quote)` 存盘失败整单撤回（含仓库顺序与置入序号） |
+| 制造扣料与失败恢复 | `StandardCraft.why_closed / gate_why / plan / craft`；`GameFlow.standard_craft(id, mode, quote)` 存盘失败整单撤回（含仓库顺序与置入序号）；`50e48a7f6` 起报价必带（空报价不授权），同一份确认只成交一次 |
 | 加工 | `GameFlow.refresh_affix / choose_refresh / fill_affix / transfer_affix`，失败全回滚；计数 `process_ops`（刷新种子 = `process_ops − fill_ops − transfer_ops`） |
 
-接口对应 SHA：`a6bc6caf0`（和 `af934a247` 相比接口没变）。
+接口对应 SHA：`50e48a7f6`（和 `a6bc6caf0` 相比只有 `standard_craft` 的报价要求变了：调用方要传 `StandardCraft.quote_key(plan)`）。
 
 ## 6 自测
 
-Godot 4.7.1，新候选 `a6bc6caf0`（代码树和 `c81e8bca7` 相同，定向结果在同一棵树上跑）：
+Godot 4.7.1，新候选 `50e48a7f6`（全量在 `5df5a7d79` 的独立工作区上跑，导入生成的 `.uid` 与 `50e48a7f6` 补的一致，工作树相同）：
+
+| 运行 | 结果 |
+|---|---|
+| B9 新套件 + 写失败旧用例 `-- test_p05_b9_replay test_qa_craft_order` | 2 套件 120 项 EXIT 0；B9 套件放在旧代码上 30 / 85 失败，五个单点变异各自失败（[明细](evidence/2026-12-16-p05-7-b9/tests.txt)） |
+| 转移界面 `-- test_p05_transfer_ui` | 239 项 EXIT 0；去掉「玩家滚过不抢回」1 / 239 失败 |
+| 相关 `-- p05_ craft smithy transfer` | 36 套件 5110 项 EXIT 0，SCRIPT ERROR 0 |
+| 静态告警 | 1427 个脚本，共 0 条 |
+| 全量 `bash tools/test.sh --full`（独立工作区） | 470 套件 64980 项，跳过 0、未覆盖 0；SCRIPT ERROR 0、非预期 ERROR 0；内容一致 38 种；脚本 1427 个；告警 0；EXIT 0。测试段 1705 秒，整轮 30 分 26 秒。比 `a6bc6caf0` 多 105 项 = B9 新套件 85 + 转移界面 20；其余调用报价的 13 个套件逐个在两个 SHA 上跑，断言数相同。[摘要](evidence/2026-12-16-p05-7-final/full_50e48a7f6.txt) |
+
+上一候选 `a6bc6caf0`（对照；代码树和 `c81e8bca7` 相同，定向结果在同一棵树上跑）：
 
 | 运行 | 结果 |
 |---|---|
@@ -107,7 +123,7 @@ Godot 4.7.1，新候选 `a6bc6caf0`（代码树和 `c81e8bca7` 相同，定向�
 这里只列，不判；由检验线在同一候选上定。
 
 - 修复线二自报的缺口：
-  - B9 进程中断点没有常驻用例。
+  - B9 进程中断点没有常驻用例（`50e48a7f6` 补了旧确认重交、写失败重试和「成功后退出再读档」的常驻用例，仍没有在写盘中途杀进程）。
   - B10 只走尘制能做的配方：金档大魔导杖的宝石只认真料，不在这条路线里；它的真卖真炼在 `test_p05_gold` 的 B10 里。
   - 随机摊 / 散货摊来源、按格条件休眠、三档自动图形没有常驻用例。
 - B8 基线表之外的三件：`blessed_longbow`、`blessed_shield`、`tibia_violence` 现在可加工，但 12-15 的刷新基线表里没有（main 后来加的），它们的配对没有独立期望。
