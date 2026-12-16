@@ -62,7 +62,7 @@
 | 一线 | [P07-L1-13 万神院分组演练与原位返回](P07-L1-13.md) | [#1630 已接](https://github.com/oZlUche/packsoudc/pull/1630)，先交五项分组与原位返回 | `collab/p07-l1-13-pantheon-groups-r1` |
 | 一线 | [P07-L1-14 敌人财富与装备预览](P07-L1-14.md) | 独立读取公开敌情与收益 | `collab/p07-l1-14-enemy-wealth-r1` |
 | 一线 | [P07-L1-15 战后金币实收与余额](P07-L1-15.md) | 先读真实钱包交易，预估可后接 | `collab/p07-l1-15-battle-receipt-r1` |
-| 一线 | [P07-L1-16 战前行动与共享机会](P07-L1-16.md) | 先接旧偷袭和普通脱身 | `collab/p07-l1-16-encounter-actions-r1` |
+| 一线 | [P07-L1-16 战前行动与共享机会](P07-L1-16.md) | [A2 核心已核，交件接 L1-17](../acceptance.md#actions-menu) | `collab/p07-l1-16-encounter-actions-r1` |
 | 一线 | [P07-L1-17 偷取物品与战利品结算](P07-L1-17.md) | 先核同敌原池与胜利守恒 | `collab/p07-l1-17-theft-settlement-r1` |
 | 一线 | [P07-L1-18 安德烈乌斯十牌实战联动](P07-L1-18.md) | 从已交八牌的可用增量起步 | `collab/p07-l1-18-andreus-ten-r1` |
 | 一线 | [P07-L1-19 三名基础角色每趟借包](P07-L1-19.md) | 独立核出征准备和回收 | `collab/p07-l1-19-expedition-bags-r1` |
@@ -75,8 +75,8 @@
 | 二线 | [P07-L2-12 鉴宝师预查与鉴定演练](P07-L2-12.md) | 先交预查与唯一身份 | `collab/p07-l2-12-appraiser-check-r1` |
 | 二线 | [P07-L2-13 固定战点逃跑与行动选择](P07-L2-13.md) | 独立交可用性与互斥表 | `collab/p07-l2-13-action-choice-r1` |
 | 二线 | [P07-L2-14 留一手与休息补次演练](P07-L2-14.md) | 独立交扣次和读回规则 | `collab/p07-l2-14-action-ledger-r1` |
-| 二线 | [P07-L2-15 原掉落锁定与眼力选物](P07-L2-15.md) | 先交原池筛选与身份对照 | `collab/p07-l2-15-theft-pool-r1` |
-| 二线 | [P07-L2-16 趁乱脱身与败后求饶演练](P07-L2-16.md) | 先交负重与脱身概率表 | `collab/p07-l2-16-escape-odds-r1` |
+| 二线 | [P07-L2-15 原掉落锁定与眼力选物](P07-L2-15.md) | [选物已核，按原批次接入](../acceptance.md#take-one) | `collab/p07-l2-15-theft-pool-r1` |
+| 二线 | [P07-L2-16 趁乱脱身与败后求饶演练](P07-L2-16.md) | [已接，A1 表已核，继续 A2](../acceptance.md#odds-a1) | `collab/p07-l2-16-escape-odds-r1` |
 | 二线 | [P07-L2-17 十张专属牌与行动组合演练](P07-L2-17.md) | 先接旧八牌和五个正常位 | `collab/p07-l2-17-andreus-combos-r1` |
 | 二线 | [P07-L2-18 借包初摆与离场回收演练](P07-L2-18.md) | 独立交摆放与物品归属模型 | `collab/p07-l2-18-loan-layout-r1` |
 | 二线 | [P07-L2-19 马库斯协防折算与换盾演练](P07-L2-19.md) | 先交纯计算 | `collab/p07-l2-19-marcus-guard-r1` |

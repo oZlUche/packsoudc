@@ -28,7 +28,7 @@
 
 | 顺序 | 编号 | 影响 | 状态 |
 |---|---|---|---|
-| 1 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 最终整合与候选回归 | 第一优先，[#1601](https://github.com/oZlUche/packsoudc/pull/1601) [开关增量已核](QA-Process-Coverage.md#p05-null-integrated)，[B9 已裁定，fix-01 拒绝旧确认、保留新单](QA-Process-Coverage.md#b9-decision)，[旧版独立回归](../../../reports/testing/2026-12-16-qa-p05-final.md)，[50e48a7f6 B9 与独立 B12 通过](../../../reports/testing/2026-12-16-qa-b12-50e48.md)，待主线放行 |
+| 1 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 最终整合与候选回归 | 第一优先，[#1601](https://github.com/oZlUche/packsoudc/pull/1601) [开关增量已核](QA-Process-Coverage.md#p05-null-integrated)，[B9 已裁定，fix-01 拒绝旧确认、保留新单](QA-Process-Coverage.md#b9-decision)，[旧版独立回归](../../../reports/testing/2026-12-16-qa-p05-final.md)，[50e48a7f6 B9 与独立 B12 通过](../../../reports/testing/2026-12-16-qa-b12-50e48.md)，[候选通过，待正式交付](../../推进/acceptance.md#p05-ready) |
 | 2 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | 跨章、4B 拆堆与取消对照、合流全量 | [#1600](https://github.com/oZlUche/packsoudc/pull/1600) 4B 部分取件、切槽、取消通过，跨章与合流另核 |
 | 3 | [QA-Earth-Discovery](QA-Earth-Discovery.md) | 1B 失效战报与过期偏好、1D 跨场重投、1E 自然路线与未答确认、1F 跨档与偏好写入 | [#1606](https://github.com/oZlUche/packsoudc/pull/1606) 待复测 |
 | 4 | [QA-Loss-Ledger](QA-Loss-Ledger.md) | 结算暂缓提示与合流后未取原件、仓架溢出和滚动交互 | #1454 补核写入失败后继续操作 |
@@ -54,9 +54,10 @@
 | 24 | [QA-Enemy-Preview-UID](QA-Enemy-Preview-UID.md) | 敌情浮窗和旧摘要估算占用正式物品编号，含 [A2 钉住](QA-Enemy-Preview-UID.md#pin-a2) | [#1640 反馈](https://github.com/oZlUche/packsoudc/pull/1640#issuecomment-7779404018) 已裁定预览独立编号，检验线核基线并分派。暂缓整窗只读签收，不打断 P05 和两线开发 |
 | 25 | [QA-Enemy-Wealth-Refresh](QA-Enemy-Wealth-Refresh.md) | L1-14 改加成后预计额显示，含[A2 展开权限](QA-Enemy-Wealth-Refresh.md#pin-a2) | 核取帧、钉住、实际刷新与情报范围 |
 | 26 | [QA-Action-Feint](QA-Action-Feint.md) | L2-13 持 01S4 的遭遇范围与新旧按钮对照 | A2 旧流程多列已消除，键盘焦点待补 |
-| 27 | [QA-Transfer-Preview](QA-Transfer-Preview.md) | 词条转移预览与键盘焦点 | 50e48a7f6 裁字复测通过，取消返回焦点 P3 待补 |
-| 28 | [QA-Action-Ledger](QA-Action-Ledger.md) | L2-14 空池写失败与 L2-13/14 同号异动作，含 [L2-15 手序和基石覆盖](QA-Action-Ledger.md#theft-hand)、[L1-16 逃跑回执与保存](QA-Action-Ledger.md#escape-13dd) | 优先修脱身写失败仍报成功。异选与换手也已复现，基石排除通过 |
+| 27 | [QA-Transfer-Preview](QA-Transfer-Preview.md) | 词条转移预览与键盘焦点 | 50e48a7f6 裁字复测通过，[焦点 P3 分支独立复测](QA-Transfer-Preview.md#focus-followup) |
+| 28 | [QA-Action-Ledger](QA-Action-Ledger.md) | L2-14 空池写失败与 L2-13/14 同号异动作，含 [L2-15 手序和基石覆盖](QA-Action-Ledger.md#theft-hand)、[L1-16 逃跑回执与保存](QA-Action-Ledger.md#escape-13dd) | 优先修脱身写失败仍报成功。异选与换手也已复现，基石排除通过。[原池顺序待核](QA-Action-Ledger.md#pool-order) |
 | 29 | [QA-Battle-Receipt](QA-Battle-Receipt.md) | L1-15 跨场晚到的入账归属 | A1 同步正常，构造跨场晚到错配。[A2 晚到仍错配，日志为取帧时差](QA-Battle-Receipt.md#receipt-a2) |
+| 30 | [QA-Action-Menu](QA-Action-Menu.md) | L1-16 A2 大字号行动菜单 | 8cb0dd292 窄版 1 项失败，核视口与布局，独立按钮可见 |
 
 [12 月 16 日候选复测](../../../reports/testing/2026-12-16-qa-candidate-recheck.md) · [#1516 托付](../已复测/QA-Entrust-Stack.md) · [#1541 求饶](../已复测/QA-Ransom-Save-More.md) · [#1547 战前分标](../已复测/QA-Hunt-Pending-Key.md) · 合流后按原覆盖单补差异。
 

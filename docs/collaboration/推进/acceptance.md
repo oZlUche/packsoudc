@@ -2,6 +2,43 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="p05-ready"></a>
+## 2026-12-16 · P05-7 候选通过，P07 两线继续
+
+[本次主线实测与边界](../../reports/testing/2026-12-16-p05-release-p07-choice-and-odds.md) · [独立回归 #1664](https://github.com/oZlUche/packsoudc/pull/1664) · [fix-01 交接](https://github.com/oZlUche/packsoudc/pull/1601#issuecomment-7785660902)
+
+**P05-7** 的 `50e48a7f6` 通过候选阶段验收。冻结 [#1601](https://github.com/oZlUche/packsoudc/pull/1601) 的被测代码，文档头 `360af4397`。旧确认不能重复成交。键盘取消返回的 [QA-Transfer-Preview](../qa/未解决区/QA-Transfer-Preview.md#focus-followup) 属局部 P3，另交付，#1666 暂不并入候选。尚未授权合并开发 PR，正式交付前复核主干差异（含 #1657）、必需检查与分支保护。代码变化须由检验线核新版本，主线复核对应路线。待 main 含 P05 且 3、4 第二轮可用，一线在下一交接点优先按 [P06-6](发布/P06-6.md) 接回，2A 只取一次，来源齐备再提测。
+
+<a id="actions-menu"></a>
+### 一线 L1-16 · 战前与普通升级
+
+[简报](https://github.com/oZlUche/packsoudc/blob/8cb0dd292a5362316c4de722683a615e32a7e7f1/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-16-actions.md) · [#1655](https://github.com/oZlUche/packsoudc/pull/1655) `8cb0dd292`。免费脱身、再挑战、付次后升级和预览边界可交接。[QA-Action-Menu](../qa/未解决区/QA-Action-Menu.md) 限窄版收纳，[QA-Action-Ledger](../qa/未解决区/QA-Action-Ledger.md#escape-13dd) 限异常写入与回放。两项未放行。交清 A2 即接 L1-17。
+
+1. 采用 Wits、Hero cards、Keep One Back，界面与提示一致。
+2. 地图保留「已脱身 · 敌人仍在」。对应固定战点已有悬浮窗时可复用这一句，只在该敌仍在且已知时显示。不新增远程情报或入口。
+3. `picks_done` 可作本档、本趟内普通升级序号，与本次升级身份绑定。刷新、禁用只更新候选版本，拒绝旧页，重进恢复原选择。六张从首次普通升级起按资格展示，未接效果只能预览。首次实付后的下一次普通升级才可选留一手，普通与角色合计一张。L1-17 先接踩点取值，L1-18 负责效果联动，启用时不得重复结算。
+
+<a id="take-one"></a>
+### 二线 L2-15 → 一线 L1-17 · 命中后取一件
+
+[工作记录](https://github.com/oZlUche/packsoudc/blob/7cc5550f6b8b1cf68df9a7cc565dc7d02b5159b6/docs/collaboration/推进/工作中/claude-2/P07-L2-15.md) · [#1653](https://github.com/oZlUche/packsoudc/pull/1653) `9ca6bb39f`。选物流程可接。原序与回执见 [QA-Action-Ledger](../qa/未解决区/QA-Action-Ledger.md#pool-order)，不据演练放行正式胜利发物。
+
+- **第 1、5 问**　成功必须选一件。待选时开战、离开、再偷均回到原手，存退也恢复原手。整理可弃置，不退次数、不回池。
+- **第 2 问**　先把实付、手序、判定和锁定候选一次写成。选物时把所选原实例、移出、原始实格及待整理状态一起写成。各步失败回上个完整状态，原请求重发不重扣、换选不生效。查空沿[前次规则](#pool-empty)。
+- **第 3 问**　失手推进同敌手序，当场不再逃离。成功溜走或战败赎回后再遇同一敌人，沿用批次与下一手，仅重置本次遭遇状态。
+- **第 4、7 问**　正式局只给合法预告、成功率、结果和命中后的本手选择。取样、余池明细和 `find_seed` 只供演练，选种回放不能证明实际频率。
+- **第 6 问**　正常有偷取入口的场合，`hold` 保留灰键，沿用「这一批现在偷不了 / This loot can't be stolen right now」。暗记不泄露内容，不记查空、不扣次，其他合法动作照常。无此玩法的遭遇不显示。
+
+<a id="odds-a1"></a>
+### 二线 L2-16 · 脱身概率表
+
+[工作记录](https://github.com/oZlUche/packsoudc/blob/1871ebd1ba1d8b77b36341cbf2f04bcfb16b1c66/docs/collaboration/推进/工作中/claude-2/P07-L2-16.md) · [#1661](https://github.com/oZlUche/packsoudc/pull/1661) `ebf656a23`。A1 表可用，继续 [A2](发布/P07-L2-16.md) 的锁定、恢复、唯一去向和败后支付，再接 L2-17。
+
+1. 章节等级 0、1、≥2 分别用轻装、吃力、超重行，寸步难行也用超重行。关闭负重或上限无效取吃力行。保留数值、实际档名与下一阈值，末档不造下一档，详情列上限。
+2. 整理后读 `carry_weight()` 和 `carry_capacity()`，用实际修正后的重量。已入包不再加重。本次已取的原始实格按身份计一次，弃置不减格。
+3. 预计只加未拿候选整摞原重一次，不预支容器减重，明确标「约」。整理后刷新，确认才锁定。
+4. 只认当前敌人已付且成功的探头，+10 个百分点一次，最高 85%。同敌非战斗重入、读档沿用，不再扣时。换敌不继承，战斗结束清对应记录。暗记与踩点不加脱身率。
+
 <a id="pool-empty"></a>
 ## 2026-12-16 · 战前行动与原池状态
 
