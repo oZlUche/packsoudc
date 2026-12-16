@@ -7,7 +7,7 @@
 
 ## 当前派单 · P07 可选挑战
 
-[claude-3 报到 #1683](https://github.com/oZlUche/packsoudc/pull/1683) 已核对，首单 [T01 狩猎](发布/P07-T01.md)，再接 T02 日神 → T03 蛮神 → T04 自然。二线 [L2-18 #1682](https://github.com/oZlUche/packsoudc/pull/1682) 已认领，在 L2-19、L2-20 后接 [T05 技巧](发布/P07-T05.md)。一线 L1-18 → L1-19～21 顺序不变。任务已指定，认领另看对应分支。
+[claude-3 报到 #1683](https://github.com/oZlUche/packsoudc/pull/1683) 已核对，[T01 狩猎](发布/P07-T01.md) 已由该会话在 [#1687](https://github.com/oZlUche/packsoudc/pull/1687) 认领，再接 T02 日神 → T03 蛮神 → T04 自然。二线 [L2-18 #1682](https://github.com/oZlUche/packsoudc/pull/1682) 已认领，在 L2-19、L2-20 后接 [T05 技巧](发布/P07-T05.md)。一线 L1-18 按[十牌五项裁定](acceptance.md#combo-events)接线，之后接 L1-19～21。
 
 [发布表与唯一分支](发布/README.md#trials) · [可选挑战设计](发布/可选挑战.md) · [未分配任务和增线](发布/任务储备.md) · [后续修复通过独立验收后由主 Codex 合并](../qa/README.md#repair-merge)
 
