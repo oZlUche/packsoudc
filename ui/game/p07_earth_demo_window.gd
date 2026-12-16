@@ -11,6 +11,11 @@
 ## Opened by tools/p07/earth_demo.gd (both routes), and since P07-1K by the pantheon's single-shield free trial
 ## ([EarthTrialWindow], key "try two shields") with [member free_only]: the free trial alone, no route tabs, no
 ## simulated run, settle, draw, preference or discovery keys; that window comes back when this one goes.
+## P07-1O, free trial only: an optional question the player opens with "try a goal" (never on its own, no timer,
+## no step limit, nothing locked, nothing recorded): can shield B get a little more protection, and where does it
+## come from? A and B are marked on the board; the answer reads the committed layout only ([P07EarthChallenge],
+## a pure read of the 1A preview and the block numbers) and says in place how much A gives up and B gains.
+## Opening it starts from the layout on show and picks A for the 1G hints; folding it goes back to the plain trial.
 ## Demo text lives in [constant TEXT]; UiText.t returns an unknown key as is, so the base class shows those
 ## strings unchanged.
 class_name P07EarthDemoWindow
@@ -151,6 +156,23 @@ const TEXT := {
 	"he_place": {"zh": "示例 %d/%d：把 %s 放回描出的位置（一步），%s 就能接到", "en": "Example %d/%d: put %s back on the outlined spot (one move) and %s receives"},
 	"he_note": {"zh": "示例不替你落子，照不照摆都行", "en": "The example moves nothing for you; follow it or not"},
 	"he_none": {"zh": "本次没找到一步就成的摆法（不代表无解）", "en": "No one-move layout found this time (that does not mean there is none)"},
+	# P07-1O optional goal (free trial only)
+	"k_goal": {"zh": "试一试", "en": "Try a goal"},
+	"k_again": {"zh": "再试一种摆法", "en": "Try another layout"},
+	"g_head": {"zh": "试一试：能不能让 B 多拿一点防护？这点防护从哪来？", "en": "Try: can B get a little more protection? Where does it come from?"},
+	"g_ab": {"zh": "A = %s（带大地守护），B = %s，棋盘上标着", "en": "A = %s (has the earth guard), B = %s, marked on the board"},
+	"g_met": {"zh": "做到了。同一个摆法：%s 少 %d（额外格挡 %s → %s），%s 多 %d（额外格挡 %s → %s）",
+		"en": "Done. Same layout: %s gives up %d (extra block %s → %s), %s gains %d (extra block %s → %s)"},
+	"g_from": {"zh": "%s 多出的就是 %s 原来给自己的那份；%s 本体格挡 %d 没变，两面加起来也没变",
+		"en": "What %s gains is the share %s used to keep; %s's own block stays %d and the two together stay the same"},
+	"g_again": {"zh": "想再找一种摆法，可以点「再试一种摆法」，也可以接着随便摆", "en": "To find another layout press \"Try another layout\", or just keep moving"},
+	"g_rule_off": {"zh": "还差一步：这个摆法 %s 已经能分给 %s，但现在是原规则。打开「%s」再看", "en": "One step left: in this layout %s can already share with %s, but the original rule is on. Turn on \"%s\" and look again"},
+	"g_not_yet": {"zh": "还没有。%s：%s", "en": "Not yet. %s: %s"},
+	"g_off": {"zh": "还没有：%s 在暂存里，先放回棋盘", "en": "Not yet: %s is set aside; put it back on the board"},
+	"g_other": {"zh": "这个摆法读不出是谁给了谁", "en": "This layout does not show who gives what to whom"},
+	"g_more": {"zh": "想知道差在哪，点「还差什么」；想看例子，点「看一种摆法」（不替你落子）", "en": "\"What's missing\" names the gap; \"Show a layout\" gives an example (it moves nothing for you)"},
+	"g_drop": {"zh": "（放下之后再判断）", "en": "(judged once you drop it)"},
+	"g_reset": {"zh": "回到开头的摆法，题目还在", "en": "Back to the starting layout; the goal is still open"},
 }
 
 var core: P07EarthDemo = null
@@ -188,6 +210,13 @@ var _sig := ""
 ## gap cells of the board on show (drawn only while "what's missing" is open)
 var _gap_cells: Array = []
 var _gap_theirs: Array = []
+## P07-1O: the optional goal is open (free trial only; never kept across windows)
+var goal_open := false
+var goal_key: Button = null
+var again_key: Button = null
+## the goal picked A as the hint source (folding the goal drops that pick)
+var _goal_hint := false
+var _shelf: Control = null
 
 
 ## Demo text in the current language
@@ -244,6 +273,14 @@ func _more_controls(bg: Control) -> void:
 	_free_row = _row(bg, "FreeKeys")
 	rule_key = StoneChip.toggle(tx("rule_key"), _flip_rule)
 	_free_row.add_child(rule_key)
+	goal_key = StoneChip.toggle(tx("k_goal"), _flip_goal)
+	_free_row.add_child(goal_key)
+	_shelf = Control.new()     # P07-1O: "try another layout" waits here, out of the key row, while the goal is folded
+	_shelf.name = "GoalShelf"
+	_shelf.visible = false
+	bg.add_child(_shelf)
+	again_key = UiTheme.make_stone_button(tx("k_again"), try_again)
+	_shelf.add_child(again_key)
 	_sim_row = _row(bg, "SimKeys")
 	for pair in [["settle", "b_settle", _settle], ["pick", "b_pick", _pick_card], ["accept", "b_accept", _accept],
 			["skip", "b_skip", _skip], ["defeat", "b_defeat", _defeat]]:
@@ -405,6 +442,11 @@ func _refresh() -> void:
 		_flash = ""
 	reset_key.disabled = trial._history.is_empty() and P07EarthDemo.at_start(trial)
 	rule_key.set_pressed_no_signal(core.shared)
+	goal_key.set_pressed_no_signal(goal_open)
+	var home: Node = _free_row if goal_open else _shelf
+	if again_key.get_parent() != home:
+		again_key.reparent(home, false)
+	again_key.disabled = not bool(goal()["met"])
 	var offered := core.offer_open()
 	(sim_keys["pick"] as Button).disabled = offered
 	(sim_keys["accept"] as Button).disabled = not offered
@@ -469,6 +511,9 @@ func describe(target: GridInventory) -> String:
 	grid.earth_roles = roles
 	_set_benefit(int(s["target_uid"]) if moves else GridInventory.EMPTY_UID)
 	var lines: Array[String] = []
+	if _goal_on():     # P07-1O: the goal the player opened comes first
+		_goal_lines(lines, target)
+		lines.append("")
 	if hint_uid != GridInventory.EMPTY_UID:     # P07-1G: hints the player asked for come first
 		_hint_lines(lines, target)
 		lines.append("")
@@ -563,6 +608,7 @@ func _draw_mark() -> void:
 	if grid.inventory == null:
 		return
 	_draw_hints()
+	_draw_goal()
 	if benefit_uid == GridInventory.EMPTY_UID or not grid.inventory.has_item(benefit_uid):
 		return
 	var r := grid.item_rect(benefit_uid).grow(-3.0)
@@ -577,6 +623,110 @@ func _plate(at: Vector2, text: String, color: Color) -> void:
 	var plate := Rect2(at, Vector2(w, 18.0))
 	_mark.draw_rect(plate, color, true)
 	_mark.draw_string(font, plate.position + Vector2(4.0, 14.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("101216"))
+#endregion
+
+
+#region P07-1O optional goal
+func _goal_on() -> bool:
+	return goal_open and route == FREE and core != null and not core.is_closed()
+
+
+## "Try a goal": open / fold the question (not while dragging)
+func _flip_goal() -> void:
+	if _uid == 0:
+		if goal_open:
+			fold_goal()
+		else:
+			open_goal()
+	_refresh()
+
+
+## Open the goal on the layout on show; A becomes the hint source when none is picked
+func open_goal() -> void:
+	if _uid != 0 or core == null or core.is_closed() or route != FREE:
+		return
+	goal_open = true
+	if hint_uid == GridInventory.EMPTY_UID:
+		hint_uid = P07EarthDemo.guard_uid(trial)
+		_goal_hint = true
+	_refresh()
+	_to_top()
+
+
+## Fold the goal: the plain trial goes on (layout, rule and undo record as they are)
+func fold_goal() -> void:
+	if _uid != 0:
+		return
+	goal_open = false
+	if _goal_hint and hint_uid == P07EarthDemo.guard_uid(trial):
+		_clear_hints()
+	_goal_hint = false
+	_refresh()
+
+
+## "Try another layout" (once met): back to the starting layout, the goal and the rule stay
+func try_again() -> void:
+	if _uid != 0 or not _goal_on() or not bool(goal()["met"]):
+		return
+	P07EarthDemo.reset_trial(trial)
+	_flash = tx("g_reset")
+	_refresh()
+	_to_top()
+
+
+## The goal on the committed free-trial layout ([P07EarthChallenge.evaluate])
+func goal() -> Dictionary:
+	if core == null or core.is_closed():
+		return P07EarthChallenge.evaluate(null, GridInventory.EMPTY_UID, GridInventory.EMPTY_UID, false)
+	var t := core.free
+	return P07EarthChallenge.evaluate(t.board, P07EarthDemo.guard_uid(t), P07EarthDemo.other_uid(t), core.shared)
+
+
+## The goal block: the question, who A and B are, then the answer or the gap first (examples only on request)
+func _goal_lines(lines: Array[String], target: GridInventory) -> void:
+	var g := goal()
+	var a := int(g["a"])
+	var b := int(g["b"])
+	lines.append(tx("g_head"))
+	lines.append(tx("g_ab") % [_name(a), _name(b)])
+	match String(g["state"]):
+		P07EarthChallenge.MET:
+			var ae: Array = g["a_extra"]
+			var be: Array = g["b_extra"]
+			lines.append(tx("g_met") % [_name(a), int(g["loss"]), _plus(int(ae[0])), _plus(int(ae[1])), _name(b), int(g["gain"]), _plus(int(be[0])), _plus(int(be[1]))])
+			lines.append(tx("g_from") % [_name(b), _name(a), _name(b), int((g["b_body"] as Array)[0])])
+			lines.append(tx("g_again"))
+		P07EarthChallenge.RULE_OFF:
+			lines.append(tx("g_rule_off") % [_name(a), _name(b), tx("rule_key")])
+		P07EarthChallenge.OFF_BOARD:
+			var off: Array[String] = []
+			for u in [a, b]:
+				if not trial.board.has_item(u):
+					off.append(_name(u))
+			lines.append(tx("g_off") % ("、" if UiText.lang == "zh" else ", ").join(off))
+		P07EarthChallenge.NOT_YET:
+			var why := "hs_" + String(g["reason"])
+			lines.append(tx("g_not_yet") % [_name(a), tx(why) if TEXT.has(why) else tx("hs_other")])
+			if bool(P07EarthHints.gap(trial.board, {}, a, _spare(trial.board))["solvable"]):
+				lines.append(tx("g_more"))
+		_:
+			lines.append(tx("g_other"))
+	if target != trial.board and JSON.stringify(target.to_dict()) != JSON.stringify(trial.board.to_dict()):
+		lines.append(tx("g_drop"))
+
+
+## "A" / "B" on the two shields while the goal is open
+func _draw_goal() -> void:
+	if not _goal_on():
+		return
+	for pair in [[P07EarthDemo.guard_uid(trial), "A"], [P07EarthDemo.other_uid(trial), "B"]]:
+		var uid: int = pair[0]
+		if not grid.inventory.has_item(uid):
+			continue
+		var r := grid.item_rect(uid).grow(-1.0)
+		var font := UiPalette.cjk_font()
+		var w := font.get_string_size(String(pair[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 8.0
+		_plate(Vector2(r.end.x - w - 3.0, r.position.y + 3.0), String(pair[1]), UiPalette.VAL)
 #endregion
 
 
@@ -692,6 +842,9 @@ func _hint_lines(lines: Array[String], target: GridInventory) -> void:
 		return
 	var st := P07EarthHints.status(target, {}, hint_uid)
 	var src := hint_uid
+	if _goal_on() and src == P07EarthDemo.guard_uid(trial):
+		_hint_extra(lines, target)     # P07-1O: the goal already says how A stands
+		return
 	lines.append(tx("h_head") % _name(src))
 	var why := "hs_" + String(st["reason"])
 	if bool(st["ready"]):
@@ -704,6 +857,11 @@ func _hint_lines(lines: Array[String], target: GridInventory) -> void:
 		lines.append("   " + (tx(why) if TEXT.has(why) else tx("hs_other")))
 		var mine: Dictionary = st["before"]
 		lines.append("   " + tx("hc_now") % (_contrib(mine) if not mine.is_empty() else tx("hc_none")))
+	_hint_extra(lines, target)
+
+
+## The parts of the hint block the player opened: what's missing, then the example
+func _hint_extra(lines: Array[String], target: GridInventory) -> void:
 	if gap_open:
 		_gap_lines(lines, _gap(target))
 	var e := example()
