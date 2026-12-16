@@ -195,6 +195,9 @@ static func run_board_fit(t: TestCase) -> void:
 	var tall := W.board_fit(Vector2i(9, 10))
 	t.check(is_equal_approx(float(tall["cell"]), 21.6) and bool(tall["side"]), "9×10：按高缩到 21.6 < 24：转侧栏")
 	t.eq(W.board_fit(Vector2i(16, 6))["side"], true, "16×6（超宽）：转侧栏")
+	var framed := W.board_fit(Vector2i(9, 6), 16.0)
+	t.check(is_equal_approx(float(framed["cell"]), 184.0 / 6.0) and is_equal_approx((framed["size"] as Vector2).y, 216.0) and not bool(framed["side"]), "带外框（每边 16）：框算在 324×216 里，9×6 按高缩到 30.7")
+	t.eq(W.board_fit(Vector2i(16, 6), 16.0)["side"], true, "带外框的 16×6：仍转侧栏")
 	t.eq([W.side_cell(Vector2i(16, 6), 388.0), W.side_cell(Vector2i(7, 6), 388.0), W.side_cell(Vector2i(30, 6), 388.0)], [24.25, 36.0, 24.0], "侧栏：放得下按宽、最多 36、最少 24（再宽就滚动）")
 
 

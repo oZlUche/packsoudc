@@ -98,11 +98,13 @@ const MIN_CELL := 24.0
 
 ## 棋盘怎么摆：每格 = 两轴里较小的那个比例（不超过 [constant MAX_CELL]），居中；格子小于 [constant MIN_CELL] = 转侧栏（`side`）。
 ## 返回 `{cell, size, side}`（`size` = 格区像素）
-static func board_fit(cells: Vector2i) -> Dictionary:
+## [param pad] = 外框每边占的宽（界面传棋盘外框的格子缩进）：框也算在棋盘区里
+static func board_fit(cells: Vector2i, pad: float = 0.0) -> Dictionary:
 	var cols := maxi(1, cells.x)
 	var rows := maxi(1, cells.y)
-	var cell := minf(MAX_CELL, minf(BOX.x / cols, BOX.y / rows))
-	return {"cell": cell, "size": Vector2(cell * cols, cell * rows), "side": cell < MIN_CELL}
+	var room := BOX - Vector2.ONE * pad * 2.0
+	var cell := minf(MAX_CELL, minf(room.x / cols, room.y / rows))
+	return {"cell": cell, "size": Vector2(cell * cols, cell * rows) + Vector2.ONE * pad * 2.0, "side": cell < MIN_CELL}
 
 
 ## 侧栏里每格多大：按 [param width] 宽放下全部列，不小于 [constant MIN_CELL]、不大于 [constant MAX_CELL]（放不下就横向滚动）

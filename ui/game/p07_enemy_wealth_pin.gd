@@ -66,7 +66,7 @@ func rebuild() -> void:
 		if text != "":
 			tip.refresh_text(text, null)
 		return
-	var fit := P07EnemyWealth.board_fit(_board.size)
+	var fit := P07EnemyWealth.board_fit(_board.size, P07EnemyWealthBoard.pad())
 	if bool(fit["side"]):
 		_in_side = true
 		tip.refresh_text(text, null)
@@ -106,8 +106,9 @@ func show_side(board: GridInventory, id: int) -> void:
 	scroll.name = "Scroll"
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var inner := SIDE_W - 32.0
-	var cell := P07EnemyWealth.side_cell(board.size, inner)
-	scroll.custom_minimum_size = Vector2(inner, cell * board.size.y + 12.0)
+	var pad := P07EnemyWealthBoard.pad()
+	var cell := P07EnemyWealth.side_cell(board.size, inner - pad * 2.0)
+	scroll.custom_minimum_size = Vector2(inner, cell * board.size.y + pad * 2.0 + 12.0)
 	col.add_child(scroll)
 	var view := InventoryView.make(board, map.font)
 	view.name = "View"
@@ -115,6 +116,7 @@ func show_side(board: GridInventory, id: int) -> void:
 	view.auto_tooltip = false
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	scroll.add_child(view)
+	BoardFrame.wrap(view, P07EnemyWealthBoard.FRAME, true)     # 227：侧栏的棋盘也有外框
 	map.add_child(side)
 	side.reset_size()
 	var vp: Vector2 = map.get_viewport_rect().size

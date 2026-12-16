@@ -156,7 +156,7 @@ static func _resize(run: RunState, id: int, cells: Vector2i) -> void:
 
 
 static func frame_pin_board(t: TestCase, root: Window) -> void:
-	t.begin("P07-L1-14 · A2 钉住才展开只读敌盘（中、英）：7×6、9×6 画在浮窗里（每格 36，棋盘区 324 宽、居中），超宽转侧栏；看一眼不改物品编号；没钉住只有文字")
+	t.begin("P07-L1-14 · A2 钉住才展开只读敌盘（中、英）：7×6、9×6 画在浮窗里（连外框 324×216 取小，居中），超宽转侧栏；看一眼不改物品编号；没钉住只有文字")
 	var keep := UiText.lang
 	for lang in ["zh", "en"]:
 		var d := _go(t, root, PREFIX + "_pin_" + lang, lang, true)
@@ -179,7 +179,9 @@ static func frame_pin_board(t: TestCase, root: Window) -> void:
 			var b := tip.extra_node() as P07EnemyWealthBoard
 			t.check(b != null and b.view != null and b.view.inventory.size == cells, "%s：%s：钉住后浮窗里挂上只读敌盘" % [lang, cells])
 			if b != null:
-				t.eq([b.view.cell_px, (b.get_node("Area") as Control).custom_minimum_size], [36.0, Vector2(324.0, 216.0)], "%s：%s：每格 36，棋盘区 324×216" % [lang, cells])
+				var fit := P07EnemyWealth.board_fit(cells, P07EnemyWealthBoard.pad())
+				t.eq([b.view.cell_px, (b.get_node("Area") as Control).custom_minimum_size], [fit["cell"], Vector2(324.0, (fit["size"] as Vector2).y)], "%s：%s：棋盘区 324 宽，格子连外框一起按 324×216 取小" % [lang, cells])
+				t.check(BoardFrame.framed(b.view) and float(fit["cell"]) >= P07EnemyWealth.MIN_CELL, "%s：%s：有外框和格线，每格不小于 24" % [lang, cells])
 				t.check(b.view.mouse_filter == Control.MOUSE_FILTER_IGNORE and not b.view.auto_tooltip and not b.insight.visible, "%s：%s：只看（不接鼠标、不出道具浮窗），侦察位空着藏起" % [lang, cells])
 				t.eq(b.view.inventory.items().size(), EnemyKit.board_of(run.map.get_node(id).content, run.items).items().size(), "%s：%s：画的是节点内容那一份（件数同战前屏）" % [lang, cells])
 			t.check(helper.side == null, "%s：%s：不进侧栏" % [lang, cells])
@@ -190,7 +192,7 @@ static func frame_pin_board(t: TestCase, root: Window) -> void:
 		helper = wide["helper"]
 		t.check(tip.extra_node() == null and helper.in_side() and helper.side.is_inside_tree(), "%s：16×6（每格不到 24）：浮窗里不画，挪到侧栏" % lang)
 		var sv := helper.side.find_child("View", true, false) as InventoryView if helper.side != null else null
-		t.check(sv != null and sv.cell_px >= P07EnemyWealth.MIN_CELL, "%s：侧栏每格不小于 24（放不下横向滚动）" % lang)
+		t.check(sv != null and sv.cell_px >= P07EnemyWealth.MIN_CELL and BoardFrame.framed(sv), "%s：侧栏每格不小于 24（放不下横向滚动），有外框" % lang)
 		t.eq(int(wide["grew"]), 0, "%s：侧栏也不改物品编号" % lang)
 		tip.hide_tip()
 		helper._process(0.0)
