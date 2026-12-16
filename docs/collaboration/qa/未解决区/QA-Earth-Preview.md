@@ -108,3 +108,10 @@
 ### 12 月 16 日 · L1-12 退出样本
 
 [#1618](https://github.com/oZlUche/packsoudc/pull/1618) `9ed981605` · [命令](../../../reports/testing/2026-12-16-yield-plan-brutus-window.md)。让手流程无头 21144 个 ObjectDB 实例、5193 个资源残留，独立规则 255 个实例、5 个资源。图形中英三档 12216～12258 个实例、各 6314 个资源。未据此认定持续增长。战记格式与回调各归专单。
+
+<a id="groups-a1"></a>
+### 12 月 16 日 · L1-13 A1 两组签
+
+[#1630](https://github.com/oZlUche/packsoudc/pull/1630) `1d0d9738c` · [主线复跑](../../../reports/testing/2026-12-16-pantheon-groups.md) · [开发简报](https://github.com/oZlUche/packsoudc/blob/6f6c87c72212686cba8e2f393043d313256cb813/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-13-groups.md)。中英大号第 1、4 帧在神明和无信角色之间切换，选中组名深字深底，红标可见。开发另提未选中组。并入已有选中态对照，核两档状态及键盘焦点，要求两组名称始终可读且不只靠颜色区分，保留原位返回。
+
+同版图形定向 84 项后退出 0，14714 个 ObjectDB 实例、4243 个资源残留。六组取帧退出均 0，14836～14867 个实例、各 4238 个资源，另有纹理、RID 与 RenderingServer 空值退出日志。纳入已有清场对照，未判运行中增长。

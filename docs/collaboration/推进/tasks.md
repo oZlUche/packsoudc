@@ -5,7 +5,7 @@
 
 ## 2026-12-16 · 最新交接
 
-一线已在 [#1630](https://github.com/oZlUche/packsoudc/pull/1630) 接 [L1-13](发布/P07-L1-13.md)，先做万神院现有五项的分组和原位返回，跳过旧版马库斯。二线 [#1626](https://github.com/oZlUche/packsoudc/pull/1626) 已交 [L2-11](发布/P07-L2-11.md) 操作窗，补记录后接 [L2-12](发布/P07-L2-12.md)，见[园丁八问](acceptance.md#garden-rules)。[让手与园丁核验](acceptance.md#yield-garden)只涵盖已测部分。P05-7 等同版独立回归，P06-6 条件不变。
+一线 [#1630](https://github.com/oZlUche/packsoudc/pull/1630) 已交 [L1-13](发布/P07-L1-13.md) 原五项分组，[A1 核心已核](acceptance.md#groups-a1)，继续 A2，先接让手。二线 [#1626](https://github.com/oZlUche/packsoudc/pull/1626) 的[园丁六问已答](acceptance.md#garden-a2)，[#1637](https://github.com/oZlUche/packsoudc/pull/1637) 已认领 [L2-12 鉴宝师](发布/P07-L2-12.md)。两线当前卡后各有七张，按[发布顺序](发布/README.md)继续，不等检验线。P05-7 等同版独立回归，P06-6 条件不变。
 
 [马库斯协防](acceptance.md#marcus-guard)追加在各自借包卡之后。二线 [L2-19](发布/P07-L2-19.md) 交计算与换盾演练，一线 [L1-20](发布/P07-L1-20.md) 交实战与解释。只做马库斯固有被动，按原序接单，不等阶段报告。
 
