@@ -26,6 +26,12 @@ var _deal: VBoxContainer = null
 var _deal_lines: VBoxContainer = null
 var _haggle_btn: Button = null
 var _haggle_line: Label = null
+## QA-Faithless-Choice：讨个价那一行右边的偷袭余次、底部还需补、整栏的滚动
+var _haggle_ambush: Label = null
+var _deal_due: VBoxContainer = null
+var _deal_scroll: ScrollContainer = null
+const DEAL_W := 280.0
+const DEAL_MAX_H := 520.0
 var haggle_on := false
 
 
@@ -65,7 +71,7 @@ func open(payload: Dictionary) -> void:
 	var room := _scale.tray_slot.size - Vector2(sb.content_margin_left + sb.content_margin_right, sb.content_margin_top + sb.content_margin_bottom)
 	_tray_view.cell_px = floorf(minf(room.x / TRAY_SIZE.x, room.y / TRAY_SIZE.y))
 	# 石台：金币步进件（左边那块凹槽里）、成交 / 不求饶两把平石键
-	_coins = StoneStepper.new(func() -> void: set_coins(coins - COIN_STEP), func() -> void: set_coins(coins + COIN_STEP))
+	_coins = StoneStepper.new(func() -> void: set_coins(step_down()), func() -> void: set_coins(step_up()))
 	_coins.tooltip_text = UiText.t("ransom.coins_tip")
 	_place(_coins, "stepper", true)
 	_pay_btn = StoneChip.make(UiText.t("ransom.pay"), func(): pay())     # 平的石键（作者 10-21：小功能键不要立体）
@@ -109,10 +115,20 @@ func _place(c: Control, slot: String, fill: bool) -> void:
 
 
 #region 公开动作
-## 放上左盘的金币：夹在 0 和钱包之间
+## 放上左盘的金币：夹在 0 和钱包之间（无信两牌的天平另夹在应付之内，见 [method _refresh]）
 func set_coins(n: int) -> void:
 	coins = clampi(n, 0, flow.run.wallet.balance)
 	_refresh()
+
+
+## 加键落到几枚：平时每次 [constant COIN_STEP]；无信两牌的天平最后一步只补缺口（sun-preview）
+func step_up() -> int:
+	return P07FaithlessRun.step_up(coins, deal_quote(), flow.run.wallet.balance, COIN_STEP)
+
+
+## 减键落到几枚：无信两牌的天平退回下一格（14 → 10 → 0）；平时照旧减 [constant COIN_STEP]
+func step_down() -> int:
+	return P07FaithlessRun.step_down(coins, deal_quote(), COIN_STEP)
 
 
 ## 左盘一共多重（金币 + 托盘上的道具）
@@ -218,6 +234,11 @@ func deal_panel() -> Control:
 
 func haggle_button() -> Button:
 	return _haggle_btn
+
+
+## 放金币的加减键（测试点真键）
+func coin_stepper() -> StoneStepper:
+	return _coins
 #endregion
 
 
@@ -228,9 +249,16 @@ func _deal_panel() -> Control:
 	p.theme_type_variation = UiTheme.PANEL_HUD_WELL
 	UiTheme.apply_tone(p, UiTheme.PANEL_HUD_WELL)
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	p.custom_minimum_size.x = 280
+	p.custom_minimum_size.x = DEAL_W
+	# QA-Faithless-Choice（验收第 5 条）：上方原报价、托盘、谈判物名与多抵；中段「讨个价 / 取消讨价」并排写实际省金和偷袭余次；
+	# 底部突出还需补多少。整栏过高时在栏内滚动，不把天平、成交和拒绝挤出首屏
+	_deal_scroll = ScrollContainer.new()
+	_deal_scroll.name = "DealScroll"
+	_deal_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	p.add_child(_deal_scroll)
 	_deal = UiTheme.vbox(8)
-	p.add_child(_deal)
+	_deal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_deal_scroll.add_child(_deal)
 	var head := UiTheme.make_label(P07FaithlessRun.tx("d_head"), 18, UiTheme.INK)
 	head.name = "DealHead"
 	_deal.add_child(head)
@@ -238,15 +266,37 @@ func _deal_panel() -> Control:
 	_deal_lines.name = "DealLines"
 	_deal.add_child(_deal_lines)
 	if P07FaithlessRun.holds(flow.run, P07FaithlessRun.HAGGLE):
+		var row := UiTheme.hbox(8)
+		row.name = "HaggleRow"
+		_deal.add_child(row)
 		_haggle_btn = StoneChip.make(P07FaithlessRun.tx("k_haggle"), func(): toggle_haggle())
 		_haggle_btn.name = "HaggleKey"
-		_deal.add_child(_haggle_btn)
-		_haggle_line = UiTheme.make_label("", 14, UiTheme.INK_SOFT)
+		_haggle_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(_haggle_btn)
+		var said := UiTheme.vbox(2)
+		said.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(said)
+		_haggle_line = UiTheme.make_label("", 14, UiTheme.INK)
 		_haggle_line.name = "HaggleLine"
 		_haggle_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_haggle_line.custom_minimum_size.x = 260
-		_deal.add_child(_haggle_line)
+		_haggle_line.custom_minimum_size.x = 140
+		said.add_child(_haggle_line)
+		_haggle_ambush = UiTheme.make_label("", 14, UiTheme.INK_SOFT)
+		_haggle_ambush.name = "HaggleAmbush"
+		_haggle_ambush.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_haggle_ambush.custom_minimum_size.x = 140
+		said.add_child(_haggle_ambush)
+	_deal_due = UiTheme.vbox(2)
+	_deal_due.name = "DealDue"
+	_deal.add_child(_deal_due)
+	_deal.minimum_size_changed.connect(_fit_deal)
 	return p
+
+
+## 栏高 = 内容高，最多 [constant DEAL_MAX_H]（再高就在栏内滚）
+func _fit_deal() -> void:
+	if _deal_scroll != null and _deal != null:
+		_deal_scroll.custom_minimum_size = Vector2(DEAL_W, minf(_deal.get_combined_minimum_size().y, DEAL_MAX_H))
 
 
 func _refresh_deal(q: Dictionary) -> void:
@@ -261,7 +311,7 @@ func _refresh_deal(q: Dictionary) -> void:
 		var l := UiTheme.make_label(line, 15, UiTheme.INK)
 		l.name = "DealLine%d" % i
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size.x = 260
+		l.custom_minimum_size.x = DEAL_W - 20
 		_deal_lines.add_child(l)
 		i += 1
 	if _haggle_btn != null:
@@ -270,19 +320,31 @@ func _refresh_deal(q: Dictionary) -> void:
 		_haggle_btn.text = P07FaithlessRun.tx("k_haggle_off" if haggle_on else "k_haggle")
 		_haggle_btn.disabled = not haggle_on and why != ""
 		_haggle_line.text = P07FaithlessRun.haggle_line(flow.run, given)
+		_haggle_ambush.text = P07FaithlessRun.ambush_line(flow.run, q)
+	for c in _deal_due.get_children():
+		_deal_due.remove_child(c)
+		c.queue_free()
+	var j := 0
+	for line in P07FaithlessRun.due_lines(q, coins):
+		var d := UiTheme.make_display(line, 20) if j == 0 else UiTheme.make_label(line, 14, UiTheme.INK_SOFT)     # 还需补多少：最醒目的一行
+		d.name = "DealDue%d" % j
+		_deal_due.add_child(d)
+		j += 1
+	_fit_deal()
 
 
 func _refresh() -> void:
 	if _scale == null:
 		return
 	coins = clampi(coins, 0, flow.run.wallet.balance)
-	_scale.coins = coins
 	if haggle_on and P07FaithlessRun.haggle_why(flow.run, _tray.items()) != "":
 		haggle_on = false     # P07-L1-04：换了物、讨价不再省钱：自动关，不自己再开
 	var q := deal_quote()
+	coins = P07FaithlessRun.fit_coins(coins, q)     # sun-preview：应付变少，多放的金币跟着降；变多不自动加
+	_scale.coins = coins
 	_refresh_deal(q)
 	_scale.left = weight() + int(q.get("credit", 0))
 	_coins.set_text(str(coins))
 	_coins.minus.disabled = coins <= 0
-	_coins.plus.disabled = coins >= flow.run.wallet.balance
+	_coins.plus.disabled = step_up() <= coins
 	_pay_btn.disabled = _scale.left < _price

@@ -1,8 +1,8 @@
 extends SceneTree
 ## P07-L1-04 截图（隔离存档 `user://test_p07_faithless_run_shot_*`）：正式场景，安德烈乌斯种子 38。
-## 1 出发页信仰横条点了「无信者」→ 出发 → 升到 6 级 → 普通牌照原样 → 2 6 级质变位：原通用回退 + 谈判、讨个价 →
+## 0 旧档没有选择记录：无信者那一格下的轻提示 → 1 出发页信仰横条点了「无信者」→ 出发 → 升到 6 级 → 普通牌照原样 → 2 6 级质变位：原通用回退 + 谈判、讨个价 →
 ## 点谈判 → 升到 12 级 → 3 12 级只剩讨个价 → 拿讨个价 → 输一场（测试控制：空配装必输）→ 托盘放一把刀 →
-## 5 天平左边一栏（原总报价、托盘、谈判多抵、偷袭、还需补；讨个价能省多少）→ 6 开讨个价 →
+## 5 天平左边一栏（原总报价、托盘、谈判多抵、偷袭、还需补；讨个价能省多少）→ 6 开讨个价 → 6b 真加键补到正好（成交扣多少）→
 ## 7 对照：没点「无信者」的 6 级位（原提示、只有通用牌）。
 ##     xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_faithless_run_shot.gd -- <outdir> [zh|en]
 ## 字号：PACKSDC_TEXT_SIZE=small|medium|large
@@ -52,6 +52,7 @@ func _process(_d: float) -> bool:
 		_g = Formal.game(root, Flow.PREFIX + "_shot")
 		UiText.lang = lang
 		var flow: GameFlow = _g.flow
+		flow.settings.earth_trial = true     # QA-Faithless-Choice：P07 试验开关开着
 		var fac := Pantheon.faction()
 		if fac != null:
 			flow.meta.commissions.arrived[String(fac.id)] = 1
@@ -59,8 +60,11 @@ func _process(_d: float) -> bool:
 			flow.meta.coach_seen.append(String(id))
 		flow.new_run()
 		var setup = _g.base()
-		print("PICK ", setup.choose_god(&""))
 		setup.open_bar(setup.BAR_FAITH)
+	elif _f == 12:
+		shot("0_hint")     # QA-Faithless-Choice：旧档没有选择记录，无信者那一格下的轻提示
+		var setup = _g.base()
+		print("PICK ", setup.choose_god(&""))
 	elif _f == 20:
 		shot("1_setup")
 		Formal.depart(_g, Flow.SEED)
@@ -88,9 +92,17 @@ func _process(_d: float) -> bool:
 		_g.overlay().set_haggle(true)
 	elif _f == 100:
 		shot("6_haggle_on")
+		var st: StoneStepper = _g.overlay().coin_stepper()     # sun-preview：真加键补到正好，底部写成交扣多少
+		for _i in 8:
+			if not st.plus.disabled:
+				st.plus.pressed.emit()
+		print("COINS ", _g.overlay().coins)
+	elif _f == 110:
+		shot("6b_covered")
 		Flow._free(_g)
 		_g = Formal.game(root, Flow.PREFIX + "_shot")
 		UiText.lang = lang
+		_g.flow.settings.earth_trial = true     # QA-Faithless-Choice：对照那一局同样开着开关，只是没选无信者
 		var fac := Pantheon.faction()
 		if fac != null:
 			_g.flow.meta.commissions.arrived[String(fac.id)] = 1
@@ -99,7 +111,7 @@ func _process(_d: float) -> bool:
 		_g.flow.pick_spawn(_g.flow.run.map.entry_ids[0])
 		_map = _g.base()
 		_slot(6)
-	elif _f == 120:
+	elif _f == 130:
 		shot("7_control")
 		Flow._free(_g)
 		return true

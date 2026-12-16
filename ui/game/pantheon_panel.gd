@@ -139,11 +139,20 @@ func _shrine(fid: StringName) -> Control:
 		b.name = "Choose_" + (String(fid) if fid != &"" else "none")
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		var chosen := open and fid == Pantheon.choice(flow.meta)     # 383：这一局奉着的那位（默认沿用上回）
+		# QA-Faithless-Choice（sun-and-faithless 第 1 条）：旧档没有选择记录时，无信者这一格下轻提示，键留着能点；点了记下、提示消失
+		var hint := fid == &"" and P07FaithlessRun.old_save_hint(flow.meta, flow.settings != null and flow.settings.earth_trial, flow.faith_open())
 		if chosen:
-			b.text = _choose_text(fid, true)
+			b.text = _choose_text(fid, not hint)
 			p.theme_type_variation = UiTheme.PANEL_HOME_PLAQUE_SMALL
-		b.disabled = not open or chosen or (flow.meta.visiting != &"" and fid != flow.meta.visiting)     # 396 第十节：拜访着的那一局锁定奉祂
+		b.disabled = not open or (chosen and not hint) or (flow.meta.visiting != &"" and fid != flow.meta.visiting)     # 396 第十节：拜访着的那一局锁定奉祂
 		col.add_child(b)
+		if hint:
+			var tip := UiTheme.make_label(P07FaithlessRun.tx("hint_old"), 13, UiTheme.INK_SOFT)
+			tip.name = "FaithlessHint"
+			tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			tip.custom_minimum_size.x = SHRINE_W - 20
+			col.add_child(tip)
 	return p
 
 
