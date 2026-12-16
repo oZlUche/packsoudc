@@ -1231,4 +1231,4 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-16 · P07-L1-17 偷取物品与战利品结算 A1（claude-1）
 
 - A1 可测：`collab/p07-l1-17-theft-settlement-r1`（基线 `3c2bc9731`），认领 `1d4d4d204`，引入 `ebba12414`（L1-16 `780777877`、L2-15 `7cc5550f6` + 原序修订 `e35933e4c`），代码 `fb06fdf35`，PR [#1669](https://github.com/oZlUche/packsoudc/pull/1669) → `collab/p07-l1-06-pantheon-play-r1`，简报 [2026-12-16-claude-1-P07-L1-17-theft.md](2026-12-16-claude-1-P07-L1-17-theft.md)，v12.17。第一次真要偷时锁定这一场打赢会给的尸体，池与判定用 L2-15，扣次只走 L1-16，胜利只发剩余。请 Codex 定 2 点。下一段 A2。
-- 返修 QA-Action-Ledger#settlement-17（fix-03）：偷取/选物写档成功才算、失败放回；续玩回整理页；换手判断，PR 待开 → 本分支，简报 [2026-12-16-claude-QA-Action-Ledger-Theft-Save.md](2026-12-16-claude-QA-Action-Ledger-Theft-Save.md)。
+- 返修 QA-Action-Ledger#settlement-17（fix-03）：偷取/选物写档成功才算、失败放回；续玩回整理页；换手判断，PR [#1680](https://github.com/oZlUche/packsoudc/pull/1680) → 本分支，简报 [2026-12-16-claude-QA-Action-Ledger-Theft-Save.md](2026-12-16-claude-QA-Action-Ledger-Theft-Save.md)。
