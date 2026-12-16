@@ -101,7 +101,7 @@ static func frame_split_flow(t: TestCase, root: Window) -> void:
 		w.swap_key.pressed.emit()
 		w.fight_key.pressed.emit()
 		text = w.report_text()
-		t.check(text.contains(W.tx("v_empty") % W.tx("t_armor")) and text.contains(W.tx("st_nothing")) and not bool(w.result["split"]["discovered"]),
+		t.check(text.contains(W.tx("v_empty") % W.tx("t_armor")) and text.contains(W.tx("st_armor_empty")) and not bool(w.result["split"]["discovered"]),
 			"%s：甲已空、恢复→护甲：改拆了但没有可少的，不算发现" % lang)
 		(w.scene_keys[P.SCENE_TEMPO] as Button).pressed.emit()
 		t.check(w.first_keys.is_empty() and w.then_keys.is_empty() and w.swap_key == null and w.list_text().contains(W.tx("n_one")) and w.list_text().contains(W.tx("n_look")),
