@@ -1,0 +1,35 @@
+extends RefCounted
+const T=preload("res://tests/ui/test_p07_encounter_actions_flow.gd")
+const A=preload("res://core/run/p07/p07_encounter_actions.gd")
+static func state(r:RunState)->Array:
+ return [r.travel.current_id,not r.events.pending_battle.is_empty(),A.ledger(r).left,r.encounter_actions.get("stay"),A.ledger(r).ver,r.encounter_actions.get("last")]
+static func frame_check(t:TestCase,root:Window):
+ for fail in [false,true]:
+  t.begin("QA escape fail="+str(fail))
+  var g=T._start(root,true)
+  var f:GameFlow=g.flow
+  var r=f.run
+  t.check(T.Support.walk_to(f,T._nearest(r),GameFlow.Screen.PREBATTLE),"reach")
+  var v=f.escape_view()
+  t.check(f.save(),"save initial")
+  var before=state(r).duplicate(true)
+  var path=ProjectSettings.globalize_path(AtomicFile.tmp_path(f.save_path))
+  if fail: t.eq(DirAccess.make_dir_absolute(path),OK,"block")
+  var res=g.overlay().escape_try()
+  var disk=RunSave.read(f.items,f.enemies,f.sets,f.save_path)
+  print("fail=",fail," page=",v," pre=",before," res=",res," map=",f.screen==GameFlow.Screen.MAP," live=",state(r)," disk=",state(disk))
+  if fail:
+   t.check(not res.ok and f.screen==GameFlow.Screen.PREBATTLE and state(r)==before,"stay on old page")
+   t.eq(DirAccess.rename_absolute(path,path+".off"),OK,"restore")
+   var retry=f.escape_battle(v)
+   disk=RunSave.read(f.items,f.enemies,f.sets,f.save_path)
+   print("retry=",retry," disk=",state(disk))
+   t.check(retry.ok and state(disk)==state(r),"retry durably")
+  else:
+   for change in [{},{"act":"fight"},{"ver":int(v.ver)+1},{"enc":int(v.enc)+1}]:
+    var x=v.duplicate(true)
+    x.merge(change,true)
+    var got=f.escape_battle(x)
+    print("change=",change," result=",got)
+    t.eq(got.ok,change.is_empty(),"only identical replay")
+  T.R._free(g)

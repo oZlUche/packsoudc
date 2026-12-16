@@ -1,0 +1,21 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+first=true hand=1 offer=["s1:R1:m1:E1:loot#13", "s1:R1:m1:E1:loot#12"] pay=1
+{  } ok=true why= replay=true offer=["s1:R1:m1:E1:loot#13", "s1:R1:m1:E1:loot#12"] same=true pass=true
+{ "hand": 2 } ok=true why= replay=true offer=["s1:R1:m1:E1:loot#13", "s1:R1:m1:E1:loot#12"] same=true pass=false
+{ "hand": 2, "req": "new" } ok=false why=busy replay=<null> offer=<null> same=true pass=true
+{ "enc": 2 } ok=false why=stale replay=<null> offer=<null> same=true pass=true
+{ "eye": false, "case": 3 } ok=true why= replay=true offer=["s1:R1:m1:E1:loot#13", "s1:R1:m1:E1:loot#12"] same=true pass=true
+{  } ok=true why= replay=true offer=["s1:R1:m1:E1:loot#13", "s1:R1:m1:E1:loot#12"] same=true pass=true
+{ "hand": 2 } ok=true why= replay=true offer=["s1:R1:m1:E1:loot#13", "s1:R1:m1:E1:loot#12"] same=true pass=false
+{ "hand": 2, "req": "new" } ok=false why=busy replay=<null> offer=<null> same=true pass=true
+{ "enc": 2 } ok=false why=stale replay=<null> offer=<null> same=true pass=true
+{ "eye": false, "case": 3 } ok=true why= replay=true offer=["s1:R1:m1:E1:loot#13", "s1:R1:m1:E1:loot#12"] same=true pass=true
+normal shortsword uid=3 stone=false locked=false why= pool=["s1:R1:m1:E1:loot#3"]
+flag shortsword uid=3 stone=true locked=true why=guarded pool=[]
+real stones=0 bad=2
+WARNING: 9620 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4367 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=1

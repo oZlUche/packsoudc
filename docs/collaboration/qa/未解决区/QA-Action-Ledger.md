@@ -34,3 +34,7 @@ P2，限演练结果与后续接入。[脚本、步骤、证据与退出码](../
 [#1655](https://github.com/oZlUche/packsoudc/pull/1655) `13ddbb775` 已取二线次数账。[旧请求分支](https://github.com/oZlUche/packsoudc/blob/13ddbb775/core/run/p07/p07_encounter_actions.gd#L247-L259)命中后只传请求号给[次数账](https://github.com/oZlUche/packsoudc/blob/13ddbb775/core/run/faith/p07_action_ledger.gd#L281-L301)。沿此前同号异选检查接入层。原样重发可取原结果，修改原动作或原页标识不能借到旧成功。修订次数账核对字段时注意现调用方没有传齐字段，不要误拒原样重发。
 
 另核[脱身保存](https://github.com/oZlUche/packsoudc/blob/13ddbb775/core/run/game_flow.gd#L2041-L2055)。[动作成功](https://github.com/oZlUche/packsoudc/blob/13ddbb775/core/run/p07/p07_encounter_actions.gd#L289-L297)先移除待战、设置原点停留，流程调用 [save()](https://github.com/oZlUche/packsoudc/blob/13ddbb775/core/run/game_flow.gd#L1823-L1826) 后未按布尔结果分支。按[提交规则](../../推进/acceptance.md#ledger-a1)核写入失败时的页面、待战、次数、随机和再次提交。旧态应可恢复，原条件不变重试不能换结果。只列静态证据，尚未确认实际失败后的表现，未据此判定玩家丢档。限这两处接入，修复和复测沿本单。
+
+### 13ddbb775 已复现，优先处理保存失败
+
+[独立报告、复现和日志](../../../reports/testing/2026-12-16-qa-escape-save.md)。#1655 写失败后错误回地图，恢复写入后同号重试只回放，继续游戏仍待战。次数可恢复，概率对照三次均 84。限候选脱身接入，建议成功写盘后才发回执、记战报和切页，失败回滚待战、停留点、次数、版本与请求记录。另有同号换动作、页版本、遭遇号均错误成功，回放需完整绑定首次输入。#1653 7cc5550f6 换手问题仍在。请沿单接修，修订 PR、SHA、复测待填。
