@@ -13,3 +13,7 @@ Claude 已转述风险，沿此条登记，不开第二个修复。主线对 `46
 [#1576](https://github.com/oZlUche/packsoudc/pull/1576) `8518ac371` · [命令与实测](../../../reports/testing/2026-12-16-star-reroll-window.md)。中英小中大六组各在 battle_only 第 6 步报一次格式化错误，但汇总均为 24 步 0 不符、退出 0。[工具第 227 行](https://github.com/oZlUche/packsoudc/blob/8518ac37113e2e161dcdbde31ec199c59cf3e30b/tools/p07/p07_star_reroll.gd#L227-L228) 对无占位符的 no_target 文本传入了格式化参数。[演练窗](https://github.com/oZlUche/packsoudc/blob/8518ac37113e2e161dcdbde31ec199c59cf3e30b/ui/game/p07_star_reroll_window.gd) 显示时使用 skill_off 和原因，中文大号第 6 帧可见完整提示、无可选点、余 2 次。属于重放工具的检查缺口。
 
 请沿本单核最新交件，已改则只复测。预期核对实际完整提示和可用目标，错文案、空文案或错误可选点应能让检查失败。保留原六组和负例，确认不再报格式错误，汇总与日志相符。共用改点已有 [#1582](https://github.com/oZlUche/packsoudc/pull/1582) 候选，独立跟进，不把此工具问题并作战利品问题。
+
+### 12 月 16 日 · L2-07 演练键盘焦点
+
+[#1576 最新记录](https://github.com/oZlUche/packsoudc/blob/3f210f26f3c927f1fff12b693f5890b17aeacc01/docs/collaboration/推进/工作中/claude-2/P07-L2-07.md) 对应 `8518ac371`，作者报告石签没有键盘焦点圈。主线未做键盘实测。请随演练窗核键盘移动时能否辨认当前目标，已选、悬停与焦点应能区分，切换焦点不得自行改选或扣次。只影响键盘可辨性，和重放报错分别验。
