@@ -1,0 +1,7 @@
+# 修复分支 fix/QA-Faithless-Scout-Prep，可测 af5089b7e（基线 L1-09 34bb7febf）
+test_qa_prep_card_ui            通过  17 项断言，1 个套件
+faithless                       通过  637 项断言，5 个套件
+andreus_feint_run               通过  84 项断言，2 个套件
+andreus_opener                  通过  188 项断言，1 个套件
+check_scripts                   EXIT 0（已加载 1483 个脚本）
+warnings                        共 3 条（tools/field_kit/bake.gd INTEGER_DIVISION 基线）
