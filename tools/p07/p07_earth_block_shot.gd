@@ -2,7 +2,7 @@ extends SceneTree
 ## P07-L1-02 截图（隔离存档 `user://p07_l1_02_shot*`，候选开关在本工具里打开，不改设置文件）：1E 正式路线（种子 38，护板 (1,1)、钢圆盾 (3,1)）
 ## → 1 地图背包拿起护板悬在 (1,2)（碰穹顶）：拖动提示一行末尾补有效格挡 → 取消、关包、实打一场
 ## → 2 战后事实：大地守护那一行点开【明细】（格挡层变化、本场实际挡下 / 未触发）→ 结算、到普通选牌
-## → 3 试用邀请：当前有效格挡 → 采用后，点开【为什么】→ 4「先试摆」借用双盾窗：两面钢圆盾贴着放、说明栏拉到底（原规则 → 试用）。
+## → 3 试用提议：当前有效格挡 → 采用后，点开【为什么】→ 4「先试摆」借用双盾窗：两面钢圆盾贴着放、说明栏拉到底（原规则 → 试用）。
 ##     xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_earth_block_shot.gd -- <outdir> [zh|en]
 ## 字号：PACKSDC_TEXT_SIZE=small|medium|large
 const U := preload("res://tests/ui/test_p07_1u_earth_drag_ui.gd")

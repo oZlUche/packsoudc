@@ -11,8 +11,8 @@ extends RefCounted
 ## - 没有可分给的邻盾时不给「采用后」（不显示正收益）。
 ## 不动棋盘、实例、编号、发现、偏好、随机流或存档。
 ##
-##     var r := P07EarthBlock.for_run(run, source_uid)     # 普通试用 / 选用邀请
-##     var r := P07EarthBlock.for_board(board, source_uid, shared_now)     # 双盾练习（借用棋盘）
+##     var r := P07EarthBlock.for_run(run, source_uid)     # 普通试用 / 选用提议
+##     var r := P07EarthBlock.for_board(board, source_uid, shared_now)     # 双盾试摆（借用棋盘）
 ## 返回 {reason, mode, source, target, now, after, partial}；now / after = {top, top_uid, layers: [{uid, id, value, name, cell}]}
 
 const TEXT := {
@@ -59,7 +59,7 @@ static func for_run(run: RunState, source: int) -> Dictionary:
 	return _compare(run.board, now, source)
 
 
-## 借用棋盘（双盾练习）：全员出战、没有休眠，信仰 = 大地；[param shared_now] = 现在按分担规则编译
+## 借用棋盘（双盾试摆）：全员出战、没有休眠，信仰 = 大地；[param shared_now] = 现在按分担规则编译
 static func for_board(board: GridInventory, source: int, shared_now: bool) -> Dictionary:
 	if board == null:
 		return _empty(REASON_OFF, source)

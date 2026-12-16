@@ -1,5 +1,5 @@
 ## P07-L1-02 看懂双盾的有效格挡 · 界面：
-## 1E 正式路线（种子 38，铆接护板 (1,1) 守护、钢圆盾 (3,1)）走到附试用的普通选牌 → 试用邀请里多一行「当前有效格挡 X → 采用后 Y」
+## 1E 正式路线（种子 38，铆接护板 (1,1) 守护、钢圆盾 (3,1)）走到附试用的普通选牌 → 试用提议里多一行「当前有效格挡 X → 采用后 Y」
 ## → 【为什么】展开最高那层是哪件、为什么只看它 → 展开收起都不动本局 → 接受后真实编译交战斗侧取层 = 那一行的 Y；
 ## →「先试摆」的借用双盾窗：两面钢圆盾 7 贴着放，有效格挡原规则 8 → 试用 9（手算：8、8 → 7、9）。
 extends RefCounted
@@ -16,7 +16,7 @@ static func _top(run: RunState) -> int:
 
 
 static func frame_invite(t: TestCase, root: Window) -> void:
-	t.begin("P07-L1-02 · 试用邀请：当前有效格挡 → 采用后，【为什么】展开收起不动本局；接受后实际编译 = 那一行")
+	t.begin("P07-L1-02 · 试用提议：当前有效格挡 → 采用后，【为什么】展开收起不动本局；接受后实际编译 = 那一行")
 	UiText.lang = "zh"
 	var o := P.to_offer(root, PREFIX)
 	var g: Node = o["g"]
@@ -35,7 +35,7 @@ static func frame_invite(t: TestCase, root: Window) -> void:
 	t.eq(int(res["now"]["top_uid"]), b, "现在最高的是钢圆盾那层")
 	t.eq(int(res["after"]["top"]), now + 1, "采用后：钢圆盾再多 1（护板自己那 +1 给它），最高层 +1")
 	var line := box.find_child("TrialBlockLine", true, false) as Label
-	t.check(line != null and line.text == P07EarthBlock.tx("line") % [now, now + 1], "邀请里一行：当前有效格挡 %d → 采用后 %d" % [now, now + 1])
+	t.check(line != null and line.text == P07EarthBlock.tx("line") % [now, now + 1], "提议里一行：当前有效格挡 %d → 采用后 %d" % [now, now + 1])
 	var why := box.find_child("TrialWhy", true, false) as Control
 	var key := box.find_child("TrialWhyKey", true, false) as Button
 	t.check(why != null and not why.visible and key != null, "【为什么】默认收着")
