@@ -2,7 +2,9 @@
 
 2026-12-16 · [整合单 P05-7](P05-7.md) · [总案 B1～B12](P05.md) · [认领记录](../qa/工作中/fix-01/P05-7-r1.md) · 草稿 PR [#1601](https://github.com/oZlUche/packsoudc/pull/1601) → main（**最终候选，勿合并**）
 
-**候选**：分支 `fix/p05-7-final-r1`，被测代码 `af934a247`；之后的提交只加本简报、证据和记录，不动代码。
+**候选**：分支 `fix/p05-7-final-r1`，**被测代码 `a6bc6caf0`**；之后的提交只加简报、证据和记录，不动代码。
+
+> **12-16 更新**：按 [Codex 裁定](https://github.com/oZlUche/packsoudc/blob/main/docs/collaboration/推进/acceptance.md#p05-null-decision)纳入 [#1620](https://github.com/oZlUche/packsoudc/pull/1620) 的显式空值修订。`a6bc6caf0` 由 #1620 的 `c81e8bca7` 摘取（cherry-pick），代码树和 `c81e8bca7` 逐字节相同（tree `f66daf95c`）。原候选 `af934a247` 只作对照。改动见第 4 节第 2 条，自测见第 6 节，修订简报见 [2026-12-16-claude-QA-Process-Open-Null.md](2026-12-16-claude-QA-Process-Open-Null.md)。
 
 ## 1 基线与来源
 
@@ -32,6 +34,7 @@ main 在合流基点之后改的代码只有 `tools/field_kit`，和 P05 不重�
 | `a64e06077` | 基线：全量测试上限 1800 → 3600 秒 |
 | `df1a1d9d4` | 基线：field_kit 11 处整数除法标注（同 #1364） |
 | `af934a247` | 基线：字集与四个字体子集补「奶 酪 俯」 |
+| `a6bc6caf0` | 回退开关显式空值按关并在导入报错（摘自 #1620 `c81e8bca7`，Codex 裁定纳入） |
 
 后三条是 main 自身的红（见第 6 节），不修的话全量和告警在任何候选上都过不了 B12。#1364 合并时与这里无冲突（文件内容一致）。
 
@@ -53,8 +56,9 @@ main 在合流基点之后改的代码只有 `tools/field_kit`，和 P05 不重�
 2. **关加工**（本候选新增）：`affix_rules.json` 的 `process_open` 三项 `refresh` / `fill` / `transfer` 分别可设 false。
    - 关了的那项：报价与提交都拒绝，原因「这项加工暂未开放」（文案草稿，见第 8 节），一分钱不扣，档不变；铁匠铺对应页签不显示。
    - 刷新关了但档里有待选：刷新页签照常显示，待选照常二选一结清（`choose_refresh` 不看开关）。
-   - 导入校验：不是字典、未知键、非布尔值都报错。
-   - 用例 `tests/run/test_p05_rollback.gd` 25 项、`tests/ui/test_p05_rollback_ui.gd` 9 项；改坏验证：去掉门 8/25 失败、不隐藏页签 2/9 失败、给结清也加门 4/25 失败，均已还原。
+   - 省略这个键：三项全开，沿用旧版。显式写空值（`a6bc6caf0` 起）：和非表一样三项都关，导入报错。
+   - 导入校验：显式空值、不是字典、未知键、非布尔值都报错。
+   - 用例 `tests/run/test_p05_rollback.gd` 30 项（`a6bc6caf0` 起；`af934a247` 时 25 项）、`tests/ui/test_p05_rollback_ui.gd` 9 项；改坏验证：去掉门 8/25 失败、不隐藏页签 2/9 失败、给结清也加门 4/25 失败，均已还原。
 3. **品质**：`affix_rules.quality_mode` 可回 `legacy`。
 4. **降版**：存档版本没升，所以不会自动留 `.v10.bak`。要换回旧程序，只能用换到 P05 程序之前自己留的存档副本；P05 档给旧程序读，P05 字段会被丢掉。推荐只用上面 1～3 的开关回退。是否为此升存档版本，见第 8 节。
 
@@ -68,11 +72,20 @@ main 在合流基点之后改的代码只有 `tools/field_kit`，和 P05 不重�
 | 制造扣料与失败恢复 | `StandardCraft.why_closed / gate_why / plan / craft`；`GameFlow.standard_craft(id, mode, quote)` 存盘失败整单撤回（含仓库顺序与置入序号） |
 | 加工 | `GameFlow.refresh_affix / choose_refresh / fill_affix / transfer_affix`，失败全回滚；计数 `process_ops`（刷新种子 = `process_ops − fill_ops − transfer_ops`） |
 
-接口对应 SHA：`af934a247`。
+接口对应 SHA：`a6bc6caf0`（和 `af934a247` 相比接口没变）。
 
 ## 6 自测
 
-Godot 4.7.1，候选 `af934a247`：
+Godot 4.7.1，新候选 `a6bc6caf0`（代码树和 `c81e8bca7` 相同，定向结果在同一棵树上跑）：
+
+| 运行 | 结果 |
+|---|---|
+| 回退开关 `-- p05_rollback` | 2 套件 39 项（30 + 9）EXIT 0；同样的新用例放在旧代码上跑，3 / 30 失败 |
+| P05 定向 `-- p05 p04_rules` | 32 套件 5011 项 EXIT 0，SCRIPT ERROR 0 |
+| 静态告警 | 1426 个脚本，共 0 条 |
+| 全量 `bash tools/test.sh --full`（独立工作区） | 469 套件 64875 项（比原候选多 5 项，就是新增的用例），跳过 0、未覆盖 0；SCRIPT ERROR 0、非预期 ERROR 0；内容一致 38 种；脚本 1426 个；告警 0；EXIT 0。测试段 1820 秒，整轮 32 分 22 秒。[摘要](evidence/2026-12-16-p05-7-final/full_a6bc6caf0.txt) |
+
+原候选 `af934a247` 的自测（对照）：
 
 | 运行 | 结果 |
 |---|---|
