@@ -153,10 +153,10 @@ func _do(s: String, n: int) -> void:
 			var battle = _g.overlay()
 			if battle != null and battle.has_method("receipt_row"):
 				battle._view.skip_to_end()
-	var page = _g.overlay()
+	await process_frame
+	await process_frame
+	var page = _g.overlay()     # QA-Battle-Receipt：等两帧刷新后再读，日志与截图同一帧
 	var row: P07BattleReceiptRow = page.receipt_row() if page != null and page.has_method("receipt_row") else null
 	print("STEP ", s, " screen=", _flow.screen, " row=", row.text() if row != null else "-", " pos=", row.position if row != null else Vector2.ZERO,
-		" state=", P07BattleReceipt.entry(_run, _id).get("state", ""))
-	await process_frame
-	await process_frame
+		" state=", P07BattleReceipt.entry(_run, _id).get("state", ""), " balance=", _run.wallet.balance)
 	shot("%d_%s" % [n, s])

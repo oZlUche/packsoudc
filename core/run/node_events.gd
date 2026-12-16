@@ -728,7 +728,8 @@ func _pay_battle_reward(node: MapNode, content: Dictionary) -> void:
 	var amount := int(roundf(float(base) * hooks.run_context().battle_reward_mult))
 	var before := wallet.balance
 	var got := wallet.earn(amount, &"battle")
-	battle_paid.emit(node, {"base": base, "merit": amount, "before": before, "got": got, "after": before + got})     # P07-L1-15：钱包的返回值才是实收
+	battle_paid.emit(node, {"receipt": String(last_battle.get("receipt", "")), "base": base, "merit": amount, "before": before, "got": got,
+		"after": before + got})     # P07-L1-15：钱包的返回值才是实收；QA-Battle-Receipt：带上这一场的结算身份
 	rewarded.emit(node, amount)
 
 

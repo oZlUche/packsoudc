@@ -1527,7 +1527,9 @@ func _wire_events() -> void:
 	events.battle_finished.connect(func(_n: MapNode, _r: BattleResult, won: bool): _tally_battle(won))
 	events.battle_finished.connect(func(n: MapNode, _r: BattleResult, won: bool):
 		if won:
-			P07BattleReceipt.open(self, n, events.last_battle))     # P07-L1-15：打赢先锁定一笔「结算中」
+			var rid := P07BattleReceipt.open(self, n, events.last_battle)     # P07-L1-15：打赢先锁定一笔「结算中」
+			if rid != "":
+				events.last_battle["receipt"] = rid)     # QA-Battle-Receipt：结算身份随这一场的支付交回
 	events.battle_paid.connect(func(n: MapNode, paid: Dictionary): P07BattleReceipt.pay(self, n, paid))     # P07-L1-15：支付点交来的实收
 	events.rested.connect(func(_n: MapNode, _got: int): skills.on_rest())     # 256：偷袭在休息点补一次
 	events.resume_search_rng = build_sample     # P04-5 返修（A3，Codex 196e8d143）：搜索随机数接着抽只在开了入口的新局里；读档在 from_dict 读完开关后再设一次
