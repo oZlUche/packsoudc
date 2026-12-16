@@ -2,7 +2,7 @@
 
 - 来源：[QA-Faithless-Choice](https://github.com/oZlUche/packsoudc/blob/main/docs/collaboration/qa/未解决区/QA-Faithless-Choice.md)（main `2352db0eb` 收录），裁定 [acceptance#faithless-choice](https://github.com/oZlUche/packsoudc/blob/main/docs/collaboration/推进/acceptance.md#faithless-choice)。
 - 分支：`fix/QA-Faithless-Choice`，从二线 P07-1T `collab/p07-1t-faithless-choice-r1` 的 `004c22148`（可测代码 `623894f38`）切出，PR 进该分支。不改二线开发分支本身。
-- 代码 + 测试：`9fbddaa9e`。
+- 代码 + 测试：首版 `9fbddaa9e`。按 Codex 裁定（main `71146271f` / #1533）补改 `1665277e9` + `41ada01a3`，以最后一版为准。
 - 证据：[evidence/2026-12-16-qa-faithless-choice/](evidence/2026-12-16-qa-faithless-choice/)。
 
 ## 原因
@@ -24,7 +24,7 @@
 演练窗 `ui/game/p07_faithless_choice_window.gd`：
 
 - 讨个价能开时，多一行「用 1 次偷袭，少付 N 金」。
-- 放件后讨个价自动关时，右栏顶上提示「讨个价：已抵足，无需讨价」。
+- ~~放件后讨个价自动关时，右栏顶上提示~~（第二轮按裁定去掉，原因只留在状态行）。
 - 有求饶时，刷新后接下来 6 帧把讨个价、付钱、不求饶这一行滚进右栏可见处，只滚到刚好整行露出。右栏也跟随焦点。
 - 已选的牌签、托盘件改用浅字（`StoneChip.set_state_ink("on", INK)`），深色底上能看清。
 
@@ -87,7 +87,71 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/p07/q
 
 `tools/check_scripts.gd` 无解析错误。`tools/warnings.sh` 除基线 `bake.gd` 外 0 条。字表无缺字。
 
-## 请 Codex 定
+## 第二轮：按 Codex 裁定补改（`1665277e9` + `41ada01a3`）
+
+裁定见 [acceptance.md#1530](https://github.com/oZlUche/packsoudc/blob/main/docs/collaboration/推进/acceptance.md) 与 QA 记录「2026-12-16 · 修复交件与共享窗口」。只改窗口，核心未动。
+
+- **文案定稿**
+
+  | 情况 | 中文 | 英文 |
+  |---|---|---|
+  | 足额 | 已抵足，无需讨价 | Already covered. |
+  | 取整为零 | 这次讨价省不了钱 | No savings on this offer. |
+  | 有收益 | 用 1 次偷袭，少付 %d 金 | Use 1 ambush to save %d gold. |
+
+  三句都是讨个价状态行的整句，不再加「讨个价：」前缀。
+- **自动关只留一处原因**：去掉右栏顶上的重复提示，点不动时也不再重复。讨个价键本来就不是开关键，自动关时同步变灰。
+- **选牌**：点牌后，接下来几帧把带牌名那一行（「选【谈判】」）、预览和「就选它 / 取消」一起滚进左栏可见处。
+  - 只滚到刚好；放不下时，牌名行顶到最上。
+  - 不自动确认，也不抢焦点（避免回车误选）。
+  - 取消：回到点牌时左栏的位置，那张牌还在原处。
+  - 换选另一张也一样：取消回到点第二张时的位置。
+- **对齐的挂法**：两栏的对齐从 `_process` 改挂 `process_frame` 信号（`_settle_frame`）。原因是 1V 的 `P07FaithlessScoutWindow` 继承本窗口、有自己的 `_process`，会盖掉基类的对齐；基类的 `set_process(false)` 还会停掉它的探头跟随。
+
+测试与工具：
+
+- 界面测试加 `frame_qa_card_confirm`（中英 × 中、大号）：
+  - 先滚到那张牌再点。
+  - 检查三样一起可见、牌名行写的是这张牌、记录不变。
+  - 取消后滚动值和牌的全局位置都回到原样；换选再取消同样。
+- 自动关的检查改为：顶上不提示，状态行原因只出现一次，讨个价键不按下且变灰。
+- 图形工具加两轮实点：点牌、取消、再点、就选它。
+  - 「取消」「就选它」点击前必须已在可见处，不能靠工具代滚。
+  - 只有 12 级的讨个价牌本身在第二屏，工具按玩家的做法先滚到它，日志里有 `(scrolled to …)`。
+
+| 情况 | 结果 |
+|---|---|
+| 修复后：两个新套件 + 1T 原有两个套件 | 628 条通过（[suites_after.txt](evidence/2026-12-16-qa-faithless-choice/suites_after.txt)） |
+| 修复后图形工具 | 中英 × 中、大号 0 BAD（[tool_after.txt](evidence/2026-12-16-qa-faithless-choice/tool_after.txt)） |
+| 1T 重放（中、英） | REPLAY OK |
+| 反证：去掉左栏对齐 | 界面测试 20/94 失败，工具 BAD（[ui](evidence/2026-12-16-qa-faithless-choice/mutation_no_list_scroll_ui.txt)、[工具](evidence/2026-12-16-qa-faithless-choice/mutation_no_list_scroll_tool.txt)） |
+| 反证：加回自动关的顶上提示 | 4/94 失败（[mutation_dup_notice_ui.txt](evidence/2026-12-16-qa-faithless-choice/mutation_dup_notice_ui.txt)） |
+
+截图：
+
+- [中文中号点谈判](evidence/2026-12-16-qa-faithless-choice/qa_faithless_zh_medium_pick_neg.jpg)
+- [中文中号点讨个价](evidence/2026-12-16-qa-faithless-choice/qa_faithless_zh_medium_pick_haggle.jpg)
+- [英文大号点讨个价](evidence/2026-12-16-qa-faithless-choice/qa_faithless_en_large_pick_haggle.jpg)
+- [英文大号足额（只状态行写原因）](evidence/2026-12-16-qa-faithless-choice/qa_faithless_en_large_covered.jpg)
+
+### 与 1V 组合（本地试拼，未推送）
+
+`41ada01a3` + `collab/p07-1v-faithless-scout-r1` `8aa83e474`（代码 `2a4d9c97e`）。`git merge` 无冲突，组合只在本地。
+
+- 1T、1V、QA 共 6 套件 1114 条通过。
+- 1V 重放中、英、英文大号出图都 OK，1T 重放中英 OK。
+- QA 实点工具 0 BAD。
+
+见 [combo_1v.txt](evidence/2026-12-16-qa-faithless-choice/combo_1v.txt) 和组合截图：
+
+- [1V 点藏身：确认区可见](evidence/2026-12-16-qa-faithless-choice/combo_1v_en_large_03_preview_hide.jpg)
+- [1V 探头答案仍跟随](evidence/2026-12-16-qa-faithless-choice/combo_1v_en_large_09_peek.jpg)
+
+未核：
+- 探头键在求饶开着时没有禁用（只有试打键禁用）。如果求饶中探头，同一帧里 1V 的 `_process` 后跑，右栏以探头答案为准。
+- 求饶中探头这一组合没有单独实测。
+
+## 请 Codex 定（首轮所列，已由裁定答复）
 
 - **文字**：中文「讨个价：已抵足，无需讨价」照记录写。下面这些是草稿：
   - 「讨个价：这一笔抵不了钱」（取整为 0）
@@ -100,4 +164,5 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/p07/q
 ## 未做（待统一验证）
 
 - 没跑全量。
-- 一线 L1-04 复用求饶报价时，请带上 `9fbddaa9e` 的核心改动（`haggle_saving` / `haggle_why` / `drop_idle_haggle` / `pay`）。
+- 一线 L1-04 复用求饶报价时，请带上 `9fbddaa9e` 的核心改动（`haggle_saving` / `haggle_why` / `drop_idle_haggle` / `pay`），窗口以 `41ada01a3` 为准。
+- L2-03 复用选牌窗口时同样以 `41ada01a3` 为准。子类不要靠覆写 `_process` 来停掉基类的对齐，基类的对齐挂在 `process_frame` 上。

@@ -1,0 +1,25 @@
+== zh medium
+   BAD zh medium pick_neg: the named preview, Take it and Cancel show together in the card list (scroll 0); nothing taken yet
+   BAD zh medium pick_neg: the named preview, Take it and Cancel show together in the card list (scroll 0); nothing taken yet
+   BAD zh medium pick_haggle: the named preview, Take it and Cancel show together in the card list (scroll 0); nothing taken yet
+   BAD zh medium cancel_haggle: Cancel was in view; back to the same spot (scroll 157 -> 0), the card where it was, nothing taken
+   BAD zh medium pick_haggle: the named preview, Take it and Cancel show together in the card list (scroll 0); nothing taken yet
+== zh large
+   BAD zh large pick_neg: the named preview, Take it and Cancel show together in the card list (scroll 0); nothing taken yet
+   BAD zh large pick_neg: the named preview, Take it and Cancel show together in the card list (scroll 0); nothing taken yet
+   BAD zh large pick_haggle: the named preview, Take it and Cancel show together in the card list (scroll 0); nothing taken yet
+   BAD zh large cancel_haggle: Cancel was in view; back to the same spot (scroll 226 -> 0), the card where it was, nothing taken
+   BAD zh large pick_haggle: the named preview, Take it and Cancel show together in the card list (scroll 0); nothing taken yet
+== en medium
+   BAD en medium pick_neg: the named preview, Take it and Cancel show together in the card list (scroll 0); nothing taken yet
+   BAD en medium pick_neg: the named preview, Take it and Cancel show together in the card list (scroll 0); nothing taken yet
+   BAD en medium pick_haggle: the named preview, Take it and Cancel show together in the card list (scroll 0); nothing taken yet
+   BAD en medium cancel_haggle: Cancel was in view; back to the same spot (scroll 323 -> 0), the card where it was, nothing taken
+   BAD en medium pick_haggle: the named preview, Take it and Cancel show together in the card list (scroll 0); nothing taken yet
+== en large
+   BAD en large pick_neg: the named preview, Take it and Cancel show together in the card list (scroll 0); nothing taken yet
+   BAD en large pick_neg: the named preview, Take it and Cancel show together in the card list (scroll 0); nothing taken yet
+   BAD en large pick_haggle: the named preview, Take it and Cancel show together in the card list (scroll 0); nothing taken yet
+   BAD en large cancel_haggle: Cancel was in view; back to the same spot (scroll 410 -> 0), the card where it was, nothing taken
+   BAD en large pick_haggle: the named preview, Take it and Cancel show together in the card list (scroll 0); nothing taken yet
+QA-FAITHLESS-PAY FAIL · 4 sizes · 20 BAD
