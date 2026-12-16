@@ -1,0 +1,54 @@
+extends RefCounted
+const T=preload("res://tests/run/test_p07_andreus_ten.gd")
+const A=preload("res://core/run/p07/p07_andreus_ten.gd")
+static func snap(f,id):
+ var r=f.run
+ var node=r.map.get_node(id)
+ return [r.travel.clock.total,A.probe_paid(r,node),A.insight(r,node)]
+static func run_probe(t:TestCase):
+ var c=T._content()
+ for mode in ["ok","blocked","retry"]:
+  t.begin("probe "+mode)
+  var f=T.E._begin(c,&"andreus",true)
+  var tri=T._triple(f.run)
+  var id=tri[2].id
+  T._put_at(f,tri[1])
+  T._hold(f.run,["01S3"])
+  var before=snap(f,id)
+  var want=[before[0]+3,3,3]
+  var tmp=ProjectSettings.globalize_path(AtomicFile.tmp_path(f.save_path))
+  t.check(f.save(),"baseline")
+  if mode!="ok":t.eq(DirAccess.make_dir_absolute(tmp),OK,"block")
+  var why=f.ten_probe(id,3)
+  print(mode," before=",before," why='",why,"' after=",snap(f,id))
+  if mode!="ok":
+   t.check(why!="" and snap(f,id)==before,"rollback")
+   t.eq(DirAccess.rename_absolute(tmp,tmp+".off"),OK,"unblock")
+   if mode=="retry":
+    var again=f.ten_probe(id,3)
+    print("retry='",again,"' status=",snap(f,id))
+    t.eq(again,"","retry")
+  else:t.check(why=="" and snap(f,id)==want,"control")
+  t.check(f.continue_run(),"resume")
+  print(mode," resume=",snap(f,id))
+  t.eq(snap(f,id),before if mode=="blocked" else want,"durable")
+static func run_escape(t:TestCase):
+ var c=T._content()
+ for i in 4:
+  t.begin("chaos "+str(i))
+  var f=T.S._at_point(c,T.SPOILS)
+  T._hold(f.run,["01S5"])
+  var item=f.steal(f.steal_view()).offer[0]
+  f.steal_pick(item)
+  f.take_all_loot()
+  var v=f.chaos_view()
+  t.eq(v.why,"","available")
+  t.check(f.save(),"baseline")
+  var tmp=ProjectSettings.globalize_path(AtomicFile.tmp_path(f.save_path))
+  t.eq(DirAccess.make_dir_absolute(tmp),OK,"block")
+  var got=f.chaos_escape(v)
+  print("chaos=",got," screen=",f.screen," pending=",not f.run.events.pending_battle.is_empty())
+  t.check(not got.ok and f.screen==GameFlow.Screen.PREBATTLE,"rollback")
+  t.eq(DirAccess.rename_absolute(tmp,tmp+".off"),OK,"unblock")
+  t.check(f.continue_run(),"resume")
+  print("resume screen=",f.screen," available=",f.chaos_view().why=="")
