@@ -13,7 +13,8 @@
 ##
 ## When 01P1 ends: the first time this fighter really loses Health after the start - a damage event on it with an
 ## amount above 0 (a hit, damage over time, a reaction...), a Health cost, or Health found lower than last seen right
-## before one of its own hits (a loss not yet told). A fully blocked / absorbed hit does not end it; healing never
+## before one of its own hits (a loss not yet told: a Health cost already paid but not yet heard counts as the cost, any
+## other loss as "hp_lower"; damage-labels ruling). A fully blocked / absorbed hit does not end it; healing never
 ## brings it back.
 ##
 ## Lines: [constant BattleEvent.EFFECT_RESOLVED] with "effect" = [constant P07AndreusOpener.KEY] and "act" one of
@@ -51,6 +52,7 @@ const H_NOT_ATTACK := &"not_attack"
 const H_NO_ITEM := &"no_item"
 const H_NOT_WEAPON := &"not_weapon"
 const H_NOT_AUTO := &"not_auto"
+const H_NOT_FOE := &"not_foe"      # hunt-route-target: only hits on the foe count (a hit on yourself neither gets a bonus nor takes the slot)
 const H_REPEAT := &"repeat"
 const H_STOPPED := &"stopped"
 
@@ -135,7 +137,7 @@ func _start(ctx: RuleContext, st: Dictionary) -> void:
 		return
 	var me := ctx.owner
 	var led := {"prep": {"on": prep, "n": 0, "ended": "", "seen": {}, "hp_last": me.resources.current(BattleStats.RES_HP)},
-		"rush": {}, "feint": {}, "pending": []}
+		"rush": {}, "feint": {}, "pending": [], "hp_seq": ctx.battle.event_seq - 1}
 	st[LED] = led
 	_emit(ctx, A_OPEN, {"prep": prep, "rush": rush_uid, "feint": feint_uid})
 	if rush_uid != 0:
@@ -206,7 +208,7 @@ static func fire_of(battle: BattleContext, p: DamagePacket) -> Dictionary:
 	return {}
 
 
-## Why [param p] (from [param who]) is not the first part of an autonomous weapon fire (&"" = it is). [param seen]
+## Why [param p] (from [param who]) is not the first part, on the foe, of an autonomous weapon fire (&"" = it is). [param seen]
 ## {uid: fire seq} remembers the fires met already (updated here); [param fire] gets the fire found
 static func hit_why(battle: BattleContext, who: CombatantRuntime, p: DamagePacket, seen: Dictionary, fire: Dictionary) -> StringName:
 	if not p.is_attack():
@@ -215,6 +217,8 @@ static func hit_why(battle: BattleContext, who: CombatantRuntime, p: DamagePacke
 		return H_NO_ITEM
 	if not who.tags_of(p.source_uid).has(&"weapon"):
 		return H_NOT_WEAPON
+	if p.victim == null or p.victim.side == who.side:
+		return H_NOT_FOE
 	var f := fire_of(battle, p)
 	fire.merge(f, true)
 	if f.is_empty() or String(f["kind"]) != String(RuleEngine.KIND_AUTO):
@@ -239,7 +243,9 @@ func _before(ctx: RuleContext, led: Dictionary) -> void:
 	if bool(pr["on"]) and String(pr["ended"]) == "":
 		var hp := me.resources.current(BattleStats.RES_HP)
 		if hp < int(pr["hp_last"]):
-			_end_prep(ctx, pr, E_SEEN, {"amount": int(pr["hp_last"]) - hp})
+			var lost := int(pr["hp_last"]) - hp
+			var paid := paid_since(ctx.battle, me.side, int(led.get("hp_seq", -1)))
+			_end_prep(ctx, pr, E_COST if paid >= lost else E_SEEN, {"amount": lost})
 	var fire := {}
 	var why := hit_why(ctx.battle, me, p, pr["seen"], fire)
 	if why != &"":
@@ -316,13 +322,16 @@ func _damage(ctx: RuleContext, led: Dictionary, e: BattleEvent) -> void:
 		_end_prep(ctx, pr, why, {"amount": amount, "src_side": src, "src_uid": e.get_int(&"uid"), "route": route})
 	if amount != 0 or e.get_int(&"absorbed") != 0:
 		pr["hp_last"] = me.resources.current(BattleStats.RES_HP)
+		led["hp_seq"] = e.seq
 	var f: Dictionary = led["feint"]
 	if f.is_empty() or String(f["phase"]) != "hold":
 		return
 	if src < 0 or src == me.side or route != DamagePacket.Route.ATTACK:
 		return
-	var rt := f["rt"] as RuleRuntime
 	var now := ctx.battle.now
+	if now >= int(f["until"]):
+		return     # QA-Faithless-Choice (opener-rules 5): the wait does not include 3.0 s; at 3 s the time out goes first
+	var rt := f["rt"] as RuleRuntime
 	f["phase"] = "go"
 	f["safe"] = amount <= 0
 	f["go_at"] = now
@@ -343,6 +352,23 @@ func _resource(ctx: RuleContext, led: Dictionary, e: BattleEvent) -> void:
 	if delta < 0 and reason == String(BattleEvent.REASON_COST) and bool(pr["on"]) and String(pr["ended"]) == "":
 		_end_prep(ctx, pr, E_COST, {"amount": -delta})
 	pr["hp_last"] = int(e.payload.get("current", me.resources.current(BattleStats.RES_HP)))
+	led["hp_seq"] = e.seq
+
+
+## Health [param side] paid as a cost after event [param after] (fixed point, 0 = none): costs already in the log that
+## the rules have not heard yet (a weapon pays, then hits, before its cost reaches the listeners)
+static func paid_since(battle: BattleContext, side: int, after: int) -> int:
+	var paid := 0
+	var i := battle.log.size() - 1
+	while i >= 0:
+		var e := battle.log[i]
+		if e.seq <= after:
+			break
+		if e.name == BattleEvent.RESOURCE_CHANGED and e.side == side and String(e.payload.get("key", "")) == String(BattleStats.RES_HP) \
+				and String(e.payload.get("reason", "")) == String(BattleEvent.REASON_COST):
+			paid += maxi(0, -int(e.payload.get("delta", 0)))
+		i -= 1
+	return paid
 
 
 func _end_prep(ctx: RuleContext, pr: Dictionary, why: String, fields: Dictionary) -> void:

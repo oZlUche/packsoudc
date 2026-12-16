@@ -1,0 +1,9 @@
+（hunt-route-target 之后）
+qa_opener_damage:
+通过  66 项断言，1 个套件，耗时 1129 ms
+andreus:
+通过  839 项断言，3 个套件，耗时 10890 ms
+faithless:
+通过  1051 项断言，5 个套件，耗时 26454 ms
+check_scripts EXIT 0
+warnings: 3 (bake.gd INTEGER_DIVISION, #1364)

@@ -1,0 +1,9 @@
+（damage-labels 之后，9ab035fd6）
+qa_opener_damage:
+通过  52 项断言，1 个套件，耗时 895 ms
+andreus:
+通过  839 项断言，3 个套件，耗时 13838 ms
+faithless:
+通过  1037 项断言，5 个套件，耗时 26881 ms
+check_scripts EXIT 0
+warnings: 3 (bake.gd INTEGER_DIVISION, #1364)
