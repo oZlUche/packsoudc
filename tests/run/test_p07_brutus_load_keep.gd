@@ -151,6 +151,13 @@ static func run_trip(t: TestCase) -> void:
 	t.eq([dead.size(), dead[0]["vit"], dead[0]["layers_out"]], [1, 0, 0], "the last vitality lost: the run is over, no layer")
 	var won := F.trip([{"scene": "a2_endure_40", "kind": "elite", "s3": true}], ["03S3"])
 	t.eq([won[0]["booked"], won[0]["lost"]], [true, 0], "booked and not lost: nothing taken")
+	var made := F.trip_sample(F.TRIP_MADE, ["03P3", "03S3"])
+	t.eq(made, rows, "the made sample is the trip above")
+	var unbooked := F.trip_sample(F.TRIP_MADE, ["03P3", "03S3"], false)
+	t.eq([unbooked[1]["booked"], unbooked[1]["lost"], unbooked[1]["layers_out"], unbooked[1]["vit"]], [false, 3, 3, 5], "not booked: 3 lost, three layers, 5 left")
+	t.eq(int(unbooked[2]["endure"]["got"]), fx(15.0), "three layers: 15 back")
+	var real_sample := F.trip_sample(F.TRIP_REAL, ["03P3", "03S3"])
+	t.eq([real_sample[0]["lost"], real_sample[1]["lost"], real_sample[2]["layers_in"]], [1, 1, 2], "the real sample: elite 2 -> 1, battle 1 stays 1, two layers")
 
 
 static func run_eight(t: TestCase) -> void:

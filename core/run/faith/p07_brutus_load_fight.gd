@@ -294,6 +294,32 @@ static func blocked_total(out: Dictionary) -> int:
 
 
 #region a run of fights
+## Sample runs of fights for the window and the tool: made = the card's case (a constructed elite loss of 3, then four
+## fights falling below 40%: the first fight and the fifth after it); real = the real node rules' losses (elite 2,
+## battle 1). "s3" marks the fights 03S3 is booked before when booking is on
+const TRIP_MADE := "made"
+const TRIP_REAL := "real"
+const TRIP_ORDER: Array[String] = [TRIP_MADE, TRIP_REAL]
+const TRIP_SAMPLES := {
+	TRIP_MADE: [{"scene": "a2_endure_below"}, {"scene": "a2_lose", "kind": "elite", "cost": 3, "s3": true},
+		{"scene": "a2_endure_below"}, {"scene": "a2_endure_below"}, {"scene": "a2_endure_below"},
+		{"scene": "a2_endure_below"}],
+	TRIP_REAL: [{"scene": "a2_lose", "kind": "elite", "s3": true}, {"scene": "a2_lose", "kind": "battle", "s3": true},
+		{"scene": "a2_endure_below"}],
+}
+
+
+## A sample run: [param book] false takes every 03S3 booking off
+static func trip_sample(key: String, held: Array, book: bool = true) -> Array:
+	var fights: Array = []
+	for f in TRIP_SAMPLES.get(key, []):
+		var row := (f as Dictionary).duplicate(true)
+		if not book:
+			row["s3"] = false
+		fights.append(row)
+	return trip(fights, held)
+
+
 ## Fights one after another with the cards [param held]: each row {scene, tune, kind ("battle" / "elite"), cost (the
 ## fight's own loss; default the real node rules: battle 1, elite 2), s3 (book 03S3), tech (不屈)}. Vitality starts at
 ## [param vitality]; 03P3's layers start at 0. Returns rows {n, kind, winner, cost, cut, by, lost, vit, layers_in,
