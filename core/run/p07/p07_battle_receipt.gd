@@ -23,7 +23,6 @@ const STATES := [SETTLING, PAID, LEFT]
 const KEEP := 64
 
 const TEXT := {
-	"balance": {"zh": "金币 %s", "en": "Coins %s"},
 	"gain": {"zh": "本战 +%s", "en": "This fight +%s"},
 	"settling": {"zh": "结算中", "en": "Settling"},
 	"paid": {"zh": "已入账", "en": "Paid in"},
@@ -160,6 +159,18 @@ static func view(run: RunState, id: String = "") -> Dictionary:
 		return {"id": "", "balance": balance, "state": "", "got": 0, "gain": false}
 	return {"id": String(row["id"]), "balance": balance, "state": String(row["state"]), "got": int(row["got"]),
 		"gain": String(row["state"]) == PAID}
+
+
+## 搜刮 / 战果页该认哪一笔：最近锁定的那一笔还没离开、就在玩家脚下这个点；否则空（这一页只见余额）
+static func page_id(run: RunState) -> String:
+	if not mine(run):
+		return ""
+	var row := _find(run, String(run.battle_receipt.get("current", "")))
+	if row.is_empty() or String(row["state"]) == LEFT:
+		return ""
+	if run.travel != null and int(row["node"]) != run.travel.current_id:
+		return ""
+	return String(row["id"])
 
 
 ## 地图入账日志写哪个数：候选开着、这个点刚入过账 = 钱包实收；否则原样（旧的发奖数）

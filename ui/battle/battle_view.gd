@@ -1146,6 +1146,11 @@ func _build_footer() -> void:
 	add_child(_report)     # 不进排版，一直藏着
 
 
+## P07-L1-15：底栏右半（「继续」右边那一块，宿主摆战后的余额行；没有底栏 = null）
+func footer_right() -> Control:
+	return _footer.get_child(_footer.get_child_count() - 1) as Control if _footer != null and _footer.get_child_count() >= 2 else null
+
+
 ## P04-4（A9）：战后事实离「继续」的空隙
 const FACTS_GAP := 24.0
 

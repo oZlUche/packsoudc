@@ -59,6 +59,10 @@ var _player_frame: NinePatchRect
 var _extras: Array[TextureRect] = []
 ## 267：材料节点的搜索屏，收获框左上角一枚段头签写节点种类（矿脉 / 林地 / 遗骸 / 符文堆）；普通搜索点没有
 var kind_tag: HeaderTag = null
+## P07-L1-15：玩家棋盘下、三张签上独占的余额行（候选开着才有；没有 = null）
+var _receipt: P07BattleReceiptRow = null
+## 余额行离玩家棋盘外框的空隙
+const RECEIPT_GAP := 4.0
 
 
 func open(payload: Dictionary) -> void:
@@ -117,6 +121,10 @@ func open(payload: Dictionary) -> void:
 	_strip.use_inlay(false)     # 铜面板：152 宽嵌槽签、浅字
 	_stage.add_child(_strip)
 	BoardFrame.mark(_inv.board_view, _player_frame, BoardFrame.dark_seams())
+	if P07BattleReceipt.mine(flow.run):     # P07-L1-15：战利品页认这一场的那一笔（payload 带结算身份），宝箱、搜索、离开后重开只见余额
+		var rid := String(payload.get("receipt", P07BattleReceipt.page_id(flow.run))) if _session == null else ""
+		_receipt = P07BattleReceiptRow.make(flow.run, rid)
+		_stage.add_child(_receipt)
 	_stage.move_child(_inv, _player_frame.get_index() + 1)
 	# 084：容器里双击 → 试着放进背包（没空间就到地上）；没亮的不动。
 	# 玩家自己的东西放回容器不会变成「未知」：LootView 把绑定之后才出现的都当亮过
@@ -213,8 +221,17 @@ func panel_size() -> Vector2:
 		w += maxf(0.0, _strip.span_for(player.x - pp * 2.0) - (player.x - pp))
 	var h := maxf(TOP + loot.y + ABOVE_TAKE + TAKE_VISIBLE + EDGE + 6.0, TOP + player.y + BELOW_PLAYER)
 	if _strip != null and _inv != null:     # 216：数值栏放得下（中线对齐「全部拾取」，上沿让开棋盘）
-		h = maxf(h, TOP + player.y - pp + STRIP_GAP + _strip.strip_height() * 0.5 + take_mid())
+		h = maxf(h, TOP + player.y - pp + STRIP_GAP + receipt_room() + _strip.strip_height() * 0.5 + take_mid())
 	return Vector2(w, ceilf(h))     # 「全部拾取」中线是半像素：面板高取整
+
+
+## P07-L1-15：余额行占的高（没有这一行 = 0）
+func receipt_room() -> float:
+	return P07BattleReceiptRow.H + RECEIPT_GAP if _receipt != null else 0.0
+
+
+func receipt_row() -> P07BattleReceiptRow:
+	return _receipt
 
 
 ## 255 补充一（作者 10:51）：背包那块位子的格子区 —— 宽永远九格（窄的棋盘在里面居中），高照棋盘
@@ -263,6 +280,9 @@ func _layout() -> void:
 		var span := _strip.span_for(slot.x)     # 比位子宽：右沿对齐位子外框右沿，往左伸
 		var x := slot_cells.x if span <= slot.x else slot_cells.x + slot.x + pp - span
 		_strip.position = Vector2(x, want.y - take_mid() - _strip.strip_height() * 0.5 - off.y).floor()
+	if _receipt != null:     # P07-L1-15：玩家棋盘外框下沿、三张签上面，按九格的位子宽
+		_receipt.position = Vector2(slot_cells.x, player_cells.y + player_size.y + pp + RECEIPT_GAP).floor()
+		_receipt.size = Vector2(slot.x, P07BattleReceiptRow.H)
 	# 最右那个位置：搜索屏是【关闭】，战利品屏是【收起】（一屏只有一颗）
 	var right := _close_btn if _close_btn != null else _minimize_btn
 	var side := right.custom_minimum_size
