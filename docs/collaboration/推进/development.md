@@ -1231,3 +1231,9 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-16 · P07-L1-05 日神借明实战（claude-1）
 
 - 候选交出：`collab/p07-l1-05-sun-run-r1`（父版 1F `5a9e80cba`），认领 `c4664ac23`，L2-02 导入 `ddf5ab0e9`（`7b1ec6ed6` 原样），第一段 `080dbeb15`，第二段 `4ee4858d9`（可测），PR [#1540](https://github.com/oZlUche/packsoudc/pull/1540) → `collab/p07-1f-earth-memory-r1`，简报 [2026-12-16-claude-1-P07-L1-05-sun-run.md](2026-12-16-claude-1-P07-L1-05-sun-run.md)，v12.05。种子 38 一成（点 26 取回 0.6，记发现）一失（点 27 白昼打完作废）。请 Codex 定 5 点（早期进不了黑夜、同名武器、文案、偏好后是否记住武器、送晚）。下一单 L1-06。
+
+## 2026-12-16 · QA-Sun-Run 借明同名装备辨认（修复线）
+
+- 修复交出：`fix/QA-Sun-Run-Name` → `collab/p07-l1-05-sun-run-r1`（基线 `a67b3ada7`），代码 `f4f25460f`，简报 [2026-12-16-claude-QA-Sun-Run-Name.md](2026-12-16-claude-QA-Sun-Run-Name.md)。同名时键、已定一句、战前屏键带所在格；`e969b04bd` 按 andreus-opener 答复补选中高亮原格。位置写法与描边样式请 Codex 定。
+- 战记补：`b7d8d01ba` 按 QA-Sun-Run 战记口径，借明各句里同名武器带开战时的格（让出者、取回者各自对应），旧战记照原名；伤害统计与普通攻击句是否同样处理请 Codex 定。
+- 裁定补：`0d47fc2f9` 按 acceptance#damage-labels，本方伤害统计逐件行、普通命中句也带开战时的格，只辨本方；统计窗里带位置的行不截断、窗口按需加宽（宽度请 Codex 看）。

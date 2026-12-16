@@ -22,12 +22,13 @@ const KIND_OF := {
 const MAX_LINES := 400
 
 
-## [param names]：两方的名字；[param item_names]：两方的 uid → 道具名；[param loads]：两方的法杖 uid → 轮读的晶石 uid（按顺序）
+## [param names]：两方的名字；[param item_names]：两方的 uid → 道具名；[param loads]：两方的法杖 uid → 轮读的晶石 uid（按顺序）；
+## [param twins]：两方开战时同名的那些件 uid → 左上格（QA-Sun-Run，只用在日神借明那几句）
 ## 451：这些出处的伤害不进战记（前面已有一行机制说明），伤害统计照记
 const SILENT_ORIGINS: Array[String] = ["card:god_nature_reap"]
 
 
-static func lines(result: BattleResult, names: Array, item_names: Array = [], loads: Array = []) -> Array[Dictionary]:
+static func lines(result: BattleResult, names: Array, item_names: Array = [], loads: Array = [], twins: Array = []) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if result == null:
 		return out
@@ -36,6 +37,7 @@ static func lines(result: BattleResult, names: Array, item_names: Array = [], lo
 	n.names = names
 	n.item_names = item_names
 	n.loads = loads
+	n.twins = twins
 	n.run()
 	out = n.out
 	n.kind = "report"
@@ -80,6 +82,8 @@ class _Narration:
 	var names: Array = []
 	var item_names: Array = []
 	var loads: Array = []
+	## QA-Sun-Run：两方开战时同名的那些件 uid → 左上格（[method P07SunRunText.twins]）；没给 = 照原名
+	var twins: Array = []
 	var out: Array[Dictionary] = []
 	var _time := -1
 	## 这一刻出过手的组：「side:uid」→ 组
@@ -154,7 +158,7 @@ class _Narration:
 					_alone(i, e, UiText.t("log.undying") % _who(e.side))
 				elif P07SunRunText.handles(e.payload):     # P07-L1-05：日神借明的线索 / 让出 / 取回 / 作废及原因
 					var sun_side := e.side
-					var said := P07SunRunText.log_text(e.payload, func(uid: int) -> String: return _item(sun_side, uid, -1))
+					var said := P07SunRunText.log_text(e.payload, func(uid: int) -> String: return _sun_item(sun_side, uid))
 					if said != "" and String(e.payload.get("act", "")) == "landed" and not _sun_g.is_empty():
 						_put(i, e, _sun_g, said)
 					elif said != "":
@@ -224,7 +228,7 @@ class _Narration:
 		var fx := uid <= 0 and origin != "" and not reacted     # 451：神牌、状态、其他效果打的 —— 写出处，不写「天生」；一下自成一组
 		var g := _react if reacted else (_open(src, uid) if fx else _group_of(src, uid))
 		var actor := _who(src)
-		var item := _origin_name(origin) if fx else _item(src, uid, int(g["step"]))
+		var item := _origin_name(origin) if fx else _item(src, uid, int(g["step"]), true)
 		var body := ""
 		if cancelled:
 			body = UiText.t("log.cancelled") % [actor, item]
@@ -330,16 +334,24 @@ class _Narration:
 			return "【%s】" % _buff(StringName(origin.substr(5)))
 		return DamageMeter.label(DamageMeter.EFFECT, origin, {}, result.buffs)
 
-	func _item(side: int, uid: int, step: int) -> String:
+	## [param at]：QA-Sun-Run / damage-labels —— 开战时这一方有同名多件的，名字后带开战时的格（普通命中句用；没记位置照原名）
+	func _item(side: int, uid: int, step: int, at: bool = false) -> String:
 		if uid <= 0:
 			return UiText.t("battle.innate")
 		var table: Dictionary = item_names[side] if side >= 0 and side < item_names.size() and item_names[side] is Dictionary else {}
 		var label := String(table.get(uid, "?"))
+		var cells: Dictionary = twins[side] if at and side >= 0 and side < twins.size() and twins[side] is Dictionary else {}
+		if cells.has(uid):
+			label = P07SunRunText.where(label, cells[uid] as Vector2i)
 		var held: Dictionary = loads[side] if side >= 0 and side < loads.size() and loads[side] is Dictionary else {}
 		var beads: Array = held.get(uid, [])
 		if step >= 0 and not beads.is_empty():
 			label += "·" + String(table.get(int(beads[step % beads.size()]), "?"))
 		return label
+
+	## QA-Sun-Run：借明那几句里的装备名。开战时这一方有同名的，按开战时的位置写「名字（r 行 c 列）」；没记位置照原名
+	func _sun_item(side: int, uid: int) -> String:
+		return _item(side, uid, -1, true)
 
 	func _paint(s: String, style: String) -> String:
 		return "[color=%s%s]%s[/color]" % [TextTemplate.STYLE_PREFIX, style, s]

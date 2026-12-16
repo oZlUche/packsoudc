@@ -38,11 +38,40 @@ const TEXT := {
 	"w_unsure": {"zh": "这一下的伤害有额外部分，算不准。", "en": "This hit has extra parts and can't be worked out."},
 	"w_no_share": {"zh": "这一下没有白昼增伤。", "en": "No day damage on this hit."},
 	"w_other": {"zh": "这一下不算。", "en": "This hit does not count."},
+	"where": {"zh": "%s（%d 行 %d 列）", "en": "%s (row %d, col %d)"},     # QA-Sun-Run 同名辨认（裁定 2026-12-16）
 }
 
 
 static func tx(key: String) -> String:
 	return UiText.pick(TEXT.get(key, null), key)
+
+
+## QA-Sun-Run（裁定 2026-12-16）：[param board] 上和别的件同名的那些：uid → 左上格（整块背包从左上按 0 起算）。
+## 只有一件的名字不在里面。选件键、战前键和战记都按这一条认
+static func twins(board: GridInventory) -> Dictionary:
+	var out := {}
+	if board == null:
+		return out
+	var by_name := {}
+	for raw in board.items():
+		var inst := raw as ItemInstance
+		if inst == null or inst.def == null:
+			continue
+		var shown := Names.of_item(inst)
+		if not by_name.has(shown):
+			by_name[shown] = []
+		(by_name[shown] as Array).append(inst)
+	for shown in by_name:
+		var group: Array = by_name[shown]
+		if group.size() > 1:
+			for inst in group:
+				out[(inst as ItemInstance).uid] = (inst as ItemInstance).origin
+	return out
+
+
+## 名字带上位置：「名字（r 行 c 列）」，从 1 起算，先行后列
+static func where(shown: String, at: Vector2i) -> String:
+	return tx("where") % [shown, at.y + 1, at.x + 1]
 
 
 ## 是不是借明 / 线索的战记

@@ -285,9 +285,28 @@ static func receivers(run: RunState) -> Dictionary:
 		var it := inst as ItemInstance
 		if it == null or it.def == null or not who.item_base.has(it.uid) or not who.tags_of(it.uid).has(&"weapon"):
 			continue
-		rows.append({"uid": it.uid, "name": Names.of_item(it), "why": String(P07SunCarry.receiver_why(who, it.uid))})
+		rows.append({"uid": it.uid, "name": Names.of_item(it), "label": label_of(run.board, it), "why": String(P07SunCarry.receiver_why(who, it.uid))})
 	out["rows"] = rows
 	return out
+
+
+## 给玩家看的那件的叫法：背包里同名的不止一件时带上它此刻所在的格（左上角那一格，从 1 数行、列），好和背包对上。
+## 只是显示：绑定、存档、核对一律按实例编号，挪了位置下次显示新位置，原件不在了不会换成同名的另一件
+static func label_of(board: GridInventory, inst: ItemInstance) -> String:
+	if inst == null:
+		return ""
+	var shown := Names.of_item(inst)
+	if not P07SunRunText.twins(board).has(inst.uid):
+		return shown
+	return P07SunRunText.where(shown, inst.origin)
+
+
+## 已定的那件此刻的叫法（[method plan_now] 空 = 空串）
+static func plan_label(run: RunState) -> String:
+	var p := plan_now(run)
+	if p.is_empty():
+		return ""
+	return label_of(run.board, run.board.get_item(int(p.get("uid", 0))))
 
 
 ## 这一局神坛里日神的核心 perk（没奉日神 = null）

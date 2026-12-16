@@ -127,7 +127,10 @@ func refresh() -> void:
 		_body.add_child(_row(UiText.t("meter." + String(kind)), _num(sub), _pct(m.percent(sub)), GOLD, HEAD_SIZE - 1))
 		for r in rows:
 			var amt := int(r["amount"])
-			_body.add_child(_row(DamageMeter.label(kind, r["key"], item_names, buff_defs), _num(amt), _pct(m.percent(amt)), INK_LIGHT, ROW_SIZE, m.percent(amt), r["types"]))
+			var cell := ""
+			if kind == DamageMeter.ITEM and view != null and str(r["key"]).is_valid_int():
+				cell = view.where_of(0, int(str(r["key"])), "")     # damage-labels：同名多件带开战时的格；汇总行不拆
+			_body.add_child(_row(DamageMeter.label(kind, r["key"], item_names, buff_defs), _num(amt), _pct(m.percent(amt)), INK_LIGHT, ROW_SIZE, m.percent(amt), r["types"], cell))
 	var silent := m.silent_reactions()
 	if not silent.is_empty():
 		_body.add_child(_row(UiText.t("meter.silent"), "", "", GOLD, HEAD_SIZE - 1))
@@ -185,17 +188,22 @@ static func bar_segments(types: Dictionary) -> Array:
 	return out
 
 
-## 一节标题 / 一行：名字（左，长了截断）| 绝对值 | 百分比；行底下一道细条按占比画
-func _row(name_: String, amount: String, pct: String, ink: Color, font_size: int, bar: float = -1.0, types: Dictionary = {}) -> Control:
+## 一节标题 / 一行：名字（左，长了截断）| 绝对值 | 百分比；行底下一道细条按占比画。
+## [param where]：同名多件的开战位置（damage-labels），紧跟名字；这一行名字和位置都不截断，窗口按需加宽 —— 截了就又分不清了
+func _row(name_: String, amount: String, pct: String, ink: Color, font_size: int, bar: float = -1.0, types: Dictionary = {}, where: String = "") -> Control:
 	var cell := UiTheme.vbox(1)
 	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var h := UiTheme.hbox(6)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var n := _label(name_, font_size, ink)
 	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	n.clip_text = true
-	n.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	n.clip_text = where == ""
+	n.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS if where == "" else TextServer.OVERRUN_NO_TRIMMING
 	h.add_child(n)
+	if where != "":
+		var at := _label(where, font_size, ink)
+		at.name = "Cell"
+		h.add_child(at)
 	var a := _label(amount, font_size, ink)
 	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	h.add_child(a)

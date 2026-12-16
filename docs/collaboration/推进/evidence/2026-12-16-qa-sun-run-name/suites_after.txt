@@ -1,0 +1,6 @@
+# 修复后 e969b04bd（云端无头，Godot 4.7.1）
+qa_sun_run_name: 通过  31 项断言，1 个套件，耗时 9339 ms
+sun（5 套件，含一线正式路线与本测试）: 通过  266 项断言，5 个套件，耗时 17313 ms
+prebattle: 通过  109 项断言，2 个套件，耗时 7135 ms
+check_scripts EXIT 0；warnings.sh 本次 0 条（另 3 条 bake.gd 旧有，#1364）
+截图工具 tools/p07/p07_sun_run_shot.gd en/zh large EXIT 0（种子 38）；第 7 帧左边竖放那把描金边

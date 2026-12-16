@@ -1,0 +1,19 @@
+（damage-labels 同名补，见简报末段）
+qa_sun_run_name:
+通过  56 项断言，1 个套件，耗时 20020 ms
+sun_run:
+通过  191 项断言，3 个套件，耗时 24298 ms
+narrator:
+通过  55 项断言，2 个套件，耗时 303 ms
+damage_meter:
+通过  55 项断言，1 个套件，耗时 672 ms
+replay_book_472:
+通过  47 项断言，1 个套件，耗时 5221 ms
+jimie_trial_281:
+通过  40 项断言，1 个套件，耗时 4719 ms
+p04_facts:
+通过  77 项断言，1 个套件，耗时 431 ms
+prebattle:
+通过  109 项断言，2 个套件，耗时 9154 ms
+check_scripts EXIT 0
+warnings: 3 (bake.gd INTEGER_DIVISION, #1364)；仓库 tools/warnings.sh 这次收集器 3 秒内没起来，用等 12 秒的本地副本跑出
