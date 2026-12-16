@@ -1215,3 +1215,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-0 大地免费试摆（claude-1）
 
 - 候选交出：`collab/p07-0-earth`，代码 `e60911562`（核心）+ `19b94710e`（界面）+ 字集修正，简报 [2026-12-15-claude-P07-0-earth.md](2026-12-15-claude-P07-0-earth.md)。
+
+## 2026-12-16 · 修复线 QA-Star-Reroll 重放第 6 步
+
+- `fix/QA-Star-Reroll-Replay`（基线 `3f210f26f`），可测 `3f7141591`：第 6 步核窗口实际整句，重放时记到的引擎错误算不符。简报 [2026-12-16-claude-QA-Star-Reroll-Replay.md](2026-12-16-claude-QA-Star-Reroll-Replay.md)。
