@@ -187,6 +187,17 @@ static func frame_pin(t: TestCase, root: Window) -> void:
 		tip.pin(grand)
 		grand.terms["probe2"] = {"name": "探针二", "text": "说明"}
 		t.check(tip.open_child(grand, "term:probe2") == null, "第 4 层开不出来（封顶 %d）" % HoverTip.MAX_DEPTH)
+		tip._panel.body.meta_clicked.emit("term:" + first)
+		t.check(tip.windows().size() == 3 and grand.pinned, "重复点击保留已钉住的下级窗")
+	tip._panel.terms["other"] = {"name": "另一个词", "text": "说明"}
+	tip._panel.body.meta_clicked.emit("term:other")
+	t.check(tip.windows().size() == 2 and tip.windows()[1].pinned and tip.windows()[1].origin_term == "term:other", "点击新词立即换窗并钉住")
+	tip._panel.hover("")
+	tip.tick(0.01, inside)
+	t.eq(tip.windows().size(), 2, "离开词仍保留子窗")
+	var preview := tip.open_child(tip._panel, "term:" + first)
+	tip._panel.body.meta_clicked.emit("term:" + first)
+	t.check(preview.pinned and tip.windows()[1] == preview, "点击已有预览立即钉住")
 	# 作者 2026-11-27：贴着道具摆的窗，离开道具与整串窗当场收（不再等 0.4 秒）
 	tip.tick(0.01, outside)
 	t.check(not tip.is_showing(), "离开道具与窗：当场整串收掉")

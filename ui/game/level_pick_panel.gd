@@ -43,6 +43,7 @@ var _note: Label
 var tip: HoverTip = null
 ## 鼠标停着的牌面关键词（词条 id）、哪张牌、停了多久
 var _hover_term := ""
+var _term_click := false
 var _hover_card: Control = null
 var _hover_t := 0.0
 
@@ -188,7 +189,12 @@ func _card(i: int, cid: StringName) -> Control:
 	btn.custom_minimum_size = Vector2(CARD_W, CARD_H)
 	btn.flat = true
 	btn.focus_mode = Control.FOCUS_NONE
-	btn.pressed.connect(choose.bind(i))
+	# 富文本在松开时先发 meta_clicked。让按钮也收到松开、恢复外观，只跳过这一次选牌。
+	btn.button_down.connect(func(): _term_click = false)
+	btn.pressed.connect(func():
+		if not _term_click:
+			choose(i)
+	)
 	var godly := level.rules().god_of(cid) != &""
 	var face := PanelContainer.new()
 	face.name = "Face"
@@ -239,6 +245,7 @@ func _card(i: int, cid: StringName) -> Control:
 	body.meta_underlined = false     # 下划线由 BBCode 自己写（[u]）
 	body.meta_hover_started.connect(func(meta): _term_entered(String(meta), btn))
 	body.meta_hover_ended.connect(func(_meta): _term_left())
+	body.meta_clicked.connect(_term_clicked.bind(btn))
 	col.add_child(body)
 	_fit_body.call_deferred(body, title)
 	# 底部：拿了是第几层（388：质变牌只能拿一次，升级版写「升级」，原牌不写）
@@ -270,7 +277,7 @@ func _card(i: int, cid: StringName) -> Control:
 	ribbon.resized.connect(func(): ribbon.position.x = (CARD_W - ribbon.size.x) / 2.0)     # 复测 v7.90：英文大字号的字比 72 宽，条撑宽后仍居中
 	for c in [medal, col, layer, ribbon, tag, title]:
 		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	body.mouse_filter = Control.MOUSE_FILTER_PASS     # 作者 12-05：说明要认得鼠标停在哪个关键词上；点击照样传给牌（选牌）
+	body.mouse_filter = Control.MOUSE_FILTER_PASS     # 作者 12-05：说明要认得鼠标停在哪个关键词上；普通文字点击传给牌（选牌）
 	return btn
 
 
@@ -287,6 +294,21 @@ func _term_entered(meta: String, card: Control) -> void:
 	_hover_term = meta.trim_prefix("term:")
 	_hover_card = card
 	_hover_t = 0.0
+
+
+func _term_clicked(meta: Variant, card: Control) -> void:
+	var link := String(meta)
+	if not link.begins_with("term:"):
+		return
+	_term_click = true
+	var t := _tip()
+	if t == null or t.is_pinned():
+		return
+	var id := link.trim_prefix("term:")
+	if t.showing_term() != id:
+		t.show_term(card_terms(card), id, card.get_global_rect(), get_global_mouse_position())
+	if t.showing_term() == id:
+		t.pin(t.windows()[0])
 
 
 func _term_left() -> void:

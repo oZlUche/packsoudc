@@ -4,7 +4,7 @@
 ## - 跟随：停在道具上出现、贴着道具；作者 10-27：没钉住时鼠标一离开道具 / 关键词就当场收（移进悬浮窗也收），不再有宽限。
 ## - 钉住：作者 2026-10-17 —— 悬浮窗出来后，鼠标还停在**叫出它的源**上（道具 / 关键词 / 地图点）或在窗里，先等 [constant PIN_DELAY_SEC] 秒（193），再满 [constant PIN_SEC] 秒就钉 ——
 ##   一道黄铜线从左上角沿外框**顺时针**走一圈，走完即钉；源和窗都离开了归零。钉住后右上角一颗钉子，窗不再动；源换了也不换窗。
-## - 关键词：钉住的窗里带下划线的词（`[url=term:<id>]`，[method Glossary.mark]）停 [constant TERM_SEC] 秒开**子窗**（同样可钉、可再开），深度封顶 [constant MAX_DEPTH]。
+## - 关键词：钉住的窗里带下划线的词（`[url=term:<id>]`，[method Glossary.mark]）停 [constant TERM_SEC] 秒预览，点击立即钉住**子窗**（同样可钉、可再开），深度封顶 [constant MAX_DEPTH]。
 ## - 收起：鼠标离开源与钉住的窗及它所有子窗 → 整串收掉；按 Esc、点窗外（开始拖拽也是先点下去）也收。
 ##   作者 2026-11-27：贴着物件摆的窗（道具 / 图鉴格 / 配方格）**当场收**，不再等 —— 窗紧贴物件外框（[constant ANCHOR_GAP] 0）、子窗紧贴父窗（[constant CHILD_GAP] 0），
 ##   物件的整个外框也算「在源上」（异形道具凹进去那块），所以鼠标从道具挪进窗路上不会落空；只有照鼠标摆的文字窗（地图点、HUD）离鼠标有缝，仍留 [constant AWAY_SEC] 秒。
@@ -331,13 +331,25 @@ class TipWindow extends PanelContainer:
 		r.meta_underlined = false     # 下划线由 BBCode 自己写（[u]），url 不再额外画
 		r.meta_hover_started.connect(func(meta): hover(String(meta)))
 		r.meta_hover_ended.connect(func(_meta): hover(""))
-		r.meta_clicked.connect(func(meta): HoverTip.follow_codex(self, String(meta)))     # 作者 12-05：子窗名字点了去百科（别的 meta 不管）
+		r.meta_clicked.connect(_meta_clicked)
 		return r
+
+	func _meta_clicked(meta: Variant) -> void:
+		var link := String(meta)
+		if link.begins_with(HoverTip.CODEX_META):
+			HoverTip.follow_codex(self, link)
+		elif _is_keyword(link):
+			var tip := get_parent() as HoverTip
+			if tip != null:
+				tip.pin_keyword(self, link)
+
+	func _is_keyword(meta: String) -> bool:
+		return meta.begins_with("term:") or meta.begins_with(ItemTooltip.RECIPE_META) or meta.begins_with(ItemTooltip.ITEM_META)
 
 	## 鼠标停到 / 离开一个关键词（`term:<id>`；空 = 离开）
 	func hover(meta: String) -> void:
 		if meta != hover_term:
-			hover_term = meta if meta.begins_with("term:") or meta.begins_with(ItemTooltip.RECIPE_META) or meta.begins_with(ItemTooltip.ITEM_META) else ""
+			hover_term = meta if _is_keyword(meta) else ""
 			hover_t = 0.0
 
 	## 185：排版宽（只写文字的主窗按内容收窄时改它）
@@ -1434,11 +1446,29 @@ func pin(w: TipWindow) -> void:
 	w.queue_redraw()
 
 
+## 点击时复用当前预览，重复点击同一个词也保留它已经打开的下级窗。
+func pin_keyword(parent: TipWindow, meta: String) -> void:
+	var open := windows()
+	var at := open.find(parent)
+	if at < 0:
+		return
+	var child: TipWindow = open[at + 1] if at + 1 < open.size() else null
+	if child == null or child.origin_term != meta:
+		child = open_child(parent, meta, true)
+	if child == null:
+		return
+	# 带配方的道具窗还没钉住时也能点到词，父窗要一起留下。
+	if not parent.pinned:
+		pin(parent)
+	if not child.pinned:
+		pin(child)
+
+
 ## 从钉住的 [param parent] 的关键词 [param meta]（`term:<id>`）开一扇子窗；深度到顶或查不到词条返回 null。
 ## 位置：父窗右边，放不下换下面，再夹回屏幕里
-func open_child(parent: TipWindow, meta: String) -> TipWindow:
+func open_child(parent: TipWindow, meta: String, from_click := false) -> TipWindow:
 	var at := _windows.find(parent)
-	if at < 0 or not parent.pinned or parent.depth + 1 >= MAX_DEPTH:
+	if at < 0 or (not parent.pinned and not from_click) or parent.depth + 1 >= MAX_DEPTH:
 		return null
 	if meta.begins_with(ItemTooltip.RECIPE_META):
 		return _open_recipe(parent, at, meta)

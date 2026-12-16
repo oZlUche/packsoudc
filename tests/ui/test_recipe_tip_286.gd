@@ -104,3 +104,17 @@ static func frame_pin_exception(t: TestCase, root: Window) -> void:
 	tip.tick(0.016, Vector2(1500, 880))
 	t.check(not tip.is_showing(), "从窗里挪出去：收")
 	(f["host"] as Control).queue_free()
+
+
+static func frame_click_pin(t: TestCase, root: Window) -> void:
+	t.begin("点击配方和道具词直接钉住，父窗无需等待读条")
+	var f := _board(root, &"knife")
+	var tip: HoverTip = f["tip"]
+	tip._panel.body.meta_clicked.emit("recipe:fuse_twin_blades")
+	var open := tip.windows()
+	t.check(tip.is_pinned() and open.size() == 2 and open[1].pinned, "配方窗和主窗一起钉住")
+	if open.size() == 2:
+		open[1].body.meta_clicked.emit("item:knife")
+		open = tip.windows()
+		t.check(open.size() == 3 and open[2].pinned, "子窗内点击道具词也能直接钉住")
+	(f["host"] as Control).queue_free()
