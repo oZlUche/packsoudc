@@ -70,3 +70,15 @@
 ### 12 月 16 日 · L2-14 选牌字形
 
 [#1647](https://github.com/oZlUche/packsoudc/pull/1647) `086f5c2b3` 的[牌名表](https://github.com/oZlUche/packsoudc/blob/086f5c2b3/core/run/faith/p07_action_ledger_cards.gd#L250-L259)标注字体缺字，主线独立运行 `--a2` 可见游走、乘机。允许样例暂用这两处替代名，对应设计名鼠窜、伺机。未独立证明字库缺哪两个字。沿佯退字形项核对正式字库、候选和历史窗。补齐后按同一牌 ID 恢复原名，无须迁移存档或增加新牌。仅影响文案。
+
+<a id="ten-ransom"></a>
+## 12 月 16 日 · L2-16 十牌候选沿用了 1T 谈判上限
+
+**QA-Faithless-Choice，已在演练实测，交检验线核修。** [#1661](https://github.com/oZlUche/packsoudc/pull/1661) `collab/p07-l2-16-escape-odds-r1`，基线 `9c4e7170c`，被测 `6d9cb6b9dd1abc1aa048553ed231a56df9015bcb`。[规则与接入范围](../../推进/acceptance.md#ransom-ten) · [主线记录](../../../reports/testing/2026-12-16-p07-vanish-ransom-and-cards.md)。只限 L2-16、L2-17、L1-18 的新版求饶联用。未证明主干实局扣款异常，勿修改 1T、L1-04 历史分支。
+
+1. Godot 4.7.1，项目根运行 `godot --headless --path . --script res://tools/p07/p07_escape_odds.gd -- --a2`。种子 20261217。第 27 步恢复，失手后败北，33～35 步报价 100、放入估价 70 的望远镜，持谈判与讨价，不开讨价。演练钱包从 30 降到 25，余量 1。命令退出 0。
+2. 当前[抵价计算](https://github.com/oZlUche/packsoudc/blob/6d9cb6b9dd1abc1aa048553ed231a56df9015bcb/core/run/faith/p07_escape_odds_ransom.gd#L66-L90)只加 25。附表同一托盘若开讨价，要用 1 次省 5 金。新版应加 35，共抵 105，无论余量是否为零都不再付金、不给找零、不耗次；托盘足额不应允许开启讨价。
+3. [单元预期](https://github.com/oZlUche/packsoudc/blob/6d9cb6b9dd1abc1aa048553ed231a56df9015bcb/tests/run/test_p07_escape_odds_try.gd#L112-L117)与[演练回放](https://github.com/oZlUche/packsoudc/blob/6d9cb6b9dd1abc1aa048553ed231a56df9015bcb/tools/p07/p07_escape_odds.gd#L528-L529)也按旧上限判成功。请修复线同步核算式、双语说明、界面、回放和测试，保留原样本与负例覆盖，不仅移除失败断言。
+4. 同报 100，估价 40 时多抵 20，开启讨价成交应省 40 并扣 1 次。报价 30、估价 18 时新版多抵 9、还差 3。另核奇数向下取整、同价只取先放的一件、足额换回不足不自动重新启用、撤回及支付失败不扣、重放不二次扣款。
+
+沿本单回填修复 PR、SHA、独立复测和可接入范围。有后续开发版本先核差异，已修部分不再另派。存读或真实天平未接处单列。
