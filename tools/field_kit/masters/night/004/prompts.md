@@ -50,3 +50,11 @@ Orthographic straight-on front elevation, camera at object center height, zero p
 - `gilded_palace_lamp`  `.#./###/.#.`
 - `painted_jar`  `.#./###/###`
 - `silver_oil_lamp`  `.#/##`
+
+## 灯具识别返修
+
+使用本批已选母图分别输入内置 imagegen。铜灯仅替换杆顶和浅盏，保留原底座。银灯局部下移壶嘴并接入生成的灯芯与火焰。两件均复核每格 48 像素缩略图，原尺寸及可见框等比居中至 93% 后空格非透明像素均为零。
+
+Shorten the thin bronze shaft slightly to make space at the very top for a small shallow bronze cup holding a clearly visible single orange and yellow flame, centered and connected to its wick. Flame about 16% of image height. Keep the wide stepped base unchanged. Preserve this exact hand painted object, straight-on front elevation, same scale, colors and original transparent canvas. Continuous thick dark warm brown outline around flame and wick. No glow, sparks, backdrop, text or shadows.
+
+Only edit the far left spout. Lower it a little, replacing the dark curled wick with a short wick supporting a distinct bright orange and yellow flame, directly attached. Keep the whole flame below the horizontal halfway line. Entire upper left quadrant must remain transparent. Keep the silver body and tall right handle identical. Preserve this exact hand painted object, straight-on front elevation, same scale, colors and original transparent canvas. Continuous thick dark warm brown outline around flame and wick. No glow, sparks, backdrop, text or shadows.
