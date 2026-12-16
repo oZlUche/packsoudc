@@ -42,3 +42,9 @@
 ## 2026-12-16 · [第二轮交件](https://github.com/oZlUche/packsoudc/blob/eac4da4f67657035f0a43fc35142a29c1c46719c/docs/collaboration/推进/2026-12-16-claude-QA-Faithless-Run.md)
 
 [#1545](https://github.com/oZlUche/packsoudc/pull/1545) `d32e64b84` 已含末步补金、实际扣款显示与旧档轻提示。[文案裁定](../../推进/acceptance.md#sun-live)。修复线程报告还原旧步进后出现应付 14 实付 20。新版将实付与未讨价的应付作比较，未提交相同起点两次成交的钱包差。排查线仍按本单核两路实扣、旧确认、关开关和退出诊断。主线未复测修复，不另领修。
+
+## 2026-12-16 · P07-L2-03 伤害覆盖补充
+
+[#1548 交件](https://github.com/oZlUche/packsoudc/blob/8bdae2ce97d0ce30b1fea9fc5c36d18686a5b05a/docs/collaboration/推进/工作中/claude-2/P07-L2-03.md)，可测 `010b3c92c`，核心同 `5a88b34cc`。二线明确演练只有物理武器，未单列敌方反击与反伤。现按[第 3～6 条裁定](../../推进/acceptance.md#opener-rules)补非物理与实际生命消耗对照。属于覆盖缺口，尚无相应功能缺陷结论。
+
+检验线查现有样本，缺项由修复线补。以非物理、有倍率和防御的首击核加值进入原始伤害且仅结算一次。分别对照攻击途径反击、反伤、付生命和全挡，核佯退触发与先手中断独立。保留同刻 3 秒超时先行负例。随原字形项反馈 SHA 与实测差集，限上述边界，不阻塞其他卡。

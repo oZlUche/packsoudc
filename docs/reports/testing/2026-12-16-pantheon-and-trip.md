@@ -46,3 +46,13 @@
 - [QA-Earth-Preview](../../collaboration/qa/未解决区/QA-Earth-Preview.md) 接续选中态和退出诊断。目录测试退出有资源残留，图形工具退出有渲染与资源日志，未证明正式游戏中持续增长。
 - 初次裁剪导出漏掉 `docs/gods.xlsx`、`docs/techs.xlsx`，继而缺 `docs/techs.md`，内容校验退出 1。补齐各自原提交的三份文件后重新运行，以上仅统计最后一轮。没有重生成配置或改开发代码。
 - 本轮不含全量回归、修复复测、小中字号、真人体验和实机。全量与复测由检验线负责。下一步一线回狩猎分标，二线交接组合后继续蛮神。
+
+<a id="rush-replay"></a>
+## 12 月 16 日 · L2-03 第 04 帧补验
+
+[交件简报](https://github.com/oZlUche/packsoudc/blob/8bdae2ce97d0ce30b1fea9fc5c36d18686a5b05a/docs/collaboration/推进/工作中/claude-2/P07-L2-03.md) · [代码](https://github.com/oZlUche/packsoudc/commit/010b3c92cd00f7864814ec0182a5d1f23aaa9395) · [裁定](../../collaboration/推进/acceptance.md#opener-rules)
+
+- **范围。** 对照 `5a88b34cc`，至 `010b3c92c` 仅重放工具新增三行，比较普通偷袭后切回抢先、重新开战并检查结果。沿用前述组合实测，未重复跑相同核心套件。
+- **复现。** 独立导出上述代码，Godot 4.7.1 无头导入退出 0。Xvfb 1920×1200，分别用 zh、en 运行 `PACKSDC_TEXT_SIZE=large timeout 120 "$GODOT" --path . --audio-driver Dummy --rendering-driver opengl3 --script res://tools/p07/p07_andreus_opener.gd -- --replay --shot=<独立目录> --lang=<语言>`。
+- **实测。** 两次各 17 步、0 不符、退出 0，各生成 16 帧。目检两种语言第 04 帧，均显示绕两侧后选抢先，敌方起始生命 200 → 140，偷袭用 1 次，首动 2.4 → 0.9 秒。普通偷袭对照为 120、2.4 秒。此处通过指重放选项与结果一致。选中态可读性仍按原单。两次各有一条驱动不支持切换 V-Sync 的警告，未见脚本错误。共享截图目录未挂载，未向仓库新增图片，可对照[开发方留图](https://github.com/oZlUche/packsoudc/tree/8bdae2ce97d0ce30b1fea9fc5c36d18686a5b05a/docs/collaboration/推进/工作中/claude-2/P07-L2-03-evidence)。
+- **引用与未测。** 二线报告旧版快档 448 套件、62,462 断言，进程退出 1，归因为独占窗口与 bake 警告，主线未核归因。没有以此认定回归通过。未复测 #1552、#1558、#1560，未跑其他字号、真实行军、真人和实机。补充样本交 [QA-Faithless-Choice](../../collaboration/qa/未解决区/QA-Faithless-Choice.md)。二线已接蛮神压怒。

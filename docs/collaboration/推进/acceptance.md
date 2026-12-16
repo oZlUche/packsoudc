@@ -2,6 +2,29 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="opener-rules"></a>
+## 2026-12-16 · P07-L2-03 开场四牌交接与八问
+
+[二线交件](https://github.com/oZlUche/packsoudc/blob/8bdae2ce97d0ce30b1fea9fc5c36d18686a5b05a/docs/collaboration/推进/工作中/claude-2/P07-L2-03.md) · [重放补验](../../reports/testing/2026-12-16-pantheon-and-trip.md#rush-replay) · [后续顺序](发布/README.md#claude-2)
+
+**四牌演练通过开发交接。** 沿用 `5a88b34cc` 的同趟结论，`010b3c92c` 补验抢先重放。八牌同趟、真实行军和实战写入未验。估时及选中态见 [QA-Faithless-Scout](../qa/未解决区/QA-Faithless-Scout.md)，字形和补充伤害样本见 [QA-Faithless-Choice](../qa/未解决区/QA-Faithless-Choice.md)。二线继续 [#1559](https://github.com/oZlUche/packsoudc/pull/1559)，一线按 L1-07～09 分段接入。
+
+1. 暗记从步行实到的普通事件、商店、休息、搜索、宝箱点起算。随机点按揭晓后的实际类型判，未揭晓不标。排除出生、岔路、撤离、战斗、精英、核心和强移。只标相邻、已知、未访、可偷袭的普通战点，每点最多两个不同来向。搜索遭遇不吃标记。
+2. 拿牌后首次走到即算，即使拿牌前到过。拿牌当刻不追认，首次到达时未知的邻点不补标。折返、重读和重新揭示不刷新。换型、换敌、进入结算或换章清对应标记。
+3. 先手的 3/6/9 与佯退的 12/20 加到同一合格命中的原始伤害，沿用原类型、倍率与防御。不得绕过格挡或另起伤害事件。多段一次，取消不消费。
+4. 先手在实际生命减少时中断，含直接、持续、反应和主动支付生命。全挡、护甲吸尽、只付耐力均不中断。治疗不重开。
+5. 佯退替换首动，最迟第 3 秒尝试，原首动 5 秒也可提前。代价是放弃本场偷袭且费用照付。恰好 3 秒先走超时 +12，不二次触发。按实际发动重计间隔，缺耐走原失败。
+6. 认对方攻击途径的首次直接攻击首段，含按攻击结算的反击。反伤、持续伤与付血不能触发。该段结算完未掉血加 20，掉血加 12。其余同刻事件按原顺序，先手独立判断。
+7. 正式用「佯退」。演练缺字期间可暂写「假退」，保留 01S4 身份。
+8. 样本名沿用。状态用「扣住 / Hold、放手 / Release、中断 / Interrupted、作废 / Expired」。短说明如下，费用和完整条件留详情。
+
+| 牌 | 中文 | English |
+|---|---|---|
+| 先手准备 · First Strike | 首次掉血前，前三次自主命中依次加 3、6、9。 | Before you lose Health, your first three independent weapon hits gain 3, 6 and 9 damage. |
+| 暗记 · Marks | 从不同方向留记，每记多削 5%，最多两记。 | Mark from different sides. Each mark adds 5% of max Health to the ambush loss, up to two marks. |
+| 抢先一步 · Rush | 少削 10 个百分点，换一件武器首动提前 1.5 秒。 | Trade 10 percentage points of ambush damage to start one weapon 1.5 s earlier. |
+| 佯退 · Feint | 放弃偷袭，等敌人首击或 3 秒再出手。 | Skip the ambush. Strike after the first enemy attack or at 3 s. |
+
 <a id="hunt-eligibility"></a>
 ## 2026-12-16 · L1-06 出征补交和狩猎拜访裁定
 
