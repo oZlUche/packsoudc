@@ -1,0 +1,54 @@
+# 全量 bash tools/test.sh --full · 候选 af934a247（独立工作区 detached，Godot 4.7.1）
+
+最慢套件（仅计方法执行时间）
+  127279.9 ms  337 项  res://tests/run/test_p04_flow.gd
+  69136.8 ms  186 项  res://tests/run/test_p04_tradeoff.gd
+  54000.2 ms  213 项  res://tests/enemies/test_builds_211.gd
+  41368.0 ms  182 项  res://tests/run/test_p04_sequence.gd
+  34544.5 ms  204 项  res://tests/run/test_p05_purple.gd
+跳过 0，未覆盖 0
+通过  64870 项断言，469 个套件，耗时 1824270 ms
+
+套件统计 /tmp/gp7r/godot_suite_stats.json
+SCRIPT ERROR 数量 0
+非预期 ERROR 数量 0
+EXIT=0
+
+real	32m26.827s
+user	31m37.141s
+sys	0m20.841s
+FULL EXIT 0
+
+## 内容一致
+内容一致：38 种都对得上
+## 脚本
+已加载 1426 个脚本；解析失败的话，上方会有引擎自己打的报错。
+## 告警
+共 0 条
+
+# 对照：247d177f0 上的第一次全量（修基线之前）
+61:!! 缺少测试结束摘要
+63:SCRIPT ERROR 数量 0
+66:!! 作者 JSON 与 .tres 对不上（跑 tools/import_content.gd）
+68:  ✗ 168 字体：「奶 res://tools/field_kit/alchemy.gd」不在字集里 —— 重跑 python3 tools/font_charset.py 与 tools/subset_fonts.sh
+69:  ✗ 168 字体：「酪 res://tools/field_kit/alchemy.gd」不在字集里 —— 重跑 python3 tools/font_charset.py 与 tools/subset_fonts.sh
+70:  ✗ 168 字体：「俯 res://tools/field_kit/alchemy.gd」不在字集里 —— 重跑 python3 tools/font_charset.py 与 tools/subset_fonts.sh
+71:  ✗ 168 字体：正文字体缺「奶 res://tools/field_kit/alchemy.gd」—— 子集过期了，重跑 tools/subset_fonts.sh
+72:  ✗ 168 字体：正文字体缺「酪 res://tools/field_kit/alchemy.gd」—— 子集过期了，重跑 tools/subset_fonts.sh
+73:  ✗ 168 字体：正文字体缺「俯 res://tools/field_kit/alchemy.gd」—— 子集过期了，重跑 tools/subset_fonts.sh
+75:!! GDScript 静态警告不是 0，判为失败
+76:共 11 条
+77:   11  INTEGER_DIVISION
+78:res://tools/field_kit/alchemy.gd:77  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+79:res://tools/field_kit/bake.gd:21  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+80:res://tools/field_kit/bake.gd:24  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+81:res://tools/field_kit/bake.gd:45  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+82:res://tools/field_kit/bake_alchemy.gd:30  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+83:res://tools/field_kit/bake_angles.gd:19  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+84:res://tools/field_kit/bake_angles.gd:20  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+85:res://tools/field_kit/bake_angles.gd:22  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+86:res://tools/field_kit/bake_angles.gd:41  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+87:res://tools/field_kit/bake_rings.gd:31  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+88:res://tools/field_kit/rings.gd:90  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+89:EXIT=1
+90:FULL EXIT 1
