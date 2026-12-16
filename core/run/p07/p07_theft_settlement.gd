@@ -332,6 +332,8 @@ static func snapshot(run: RunState, node: MapNode) -> Dictionary:
 	var out := H.snapshot(f["pool"], case_count(run), insight_of(run, P07EncounterActions.enemy_key(run, node)))
 	out["cells"] = P.taken_cells(f["pool"])     # 原始累计格数（每件一次，丢掉也算）
 	out["taken"] = (f["pool"]["taken"] as Array).duplicate(true)
+	out["load"] = run.carry_weight()     # 实际负重（现在背着的）
+	out["cap"] = run.carry_capacity()
 	return out
 #endregion
 

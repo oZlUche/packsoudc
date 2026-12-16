@@ -273,6 +273,8 @@ static func run_miss(t: TestCase) -> void:
 		return
 	t.eq(f.screen, GameFlow.Screen.PREBATTLE, "仍在战前屏")
 	t.eq([L.stage(P07EncounterActions.ledger(run)), bool(f.escape_view()["shown"])], [L.ST_FORCED, false], "被抓：没有逃跑")
+	var back := E._back(run)
+	t.check(back != null and L.stage(P07EncounterActions.ledger(back)) == L.ST_FORCED, "被抓读回：仍只能迎战")
 	t.eq(String(f.steal_view()["why"]), P07TheftSettlement.tx("forced"), "偷取灰：被发现了，只能迎战")
 	t.check(P07EncounterActions.ambush_why(run) != "", "偷袭灰")
 	var won := _win(f)
@@ -303,7 +305,64 @@ static func run_drop(t: TestCase) -> void:
 	var snap := P07TheftSettlement.snapshot(run, _node(f))
 	t.eq([(snap["dropped"] as Array).has(k), int(snap["cells"]) > 0, String(f.escape_view()["act"])], [true, true, L.A_SLIP],
 		"记着丢过、原始格数照算、仍是「溜走」")
+	t.eq([int(snap["load"]), int(snap["cap"])], [run.carry_weight(), run.carry_capacity()], "交 L1-18：实际负重与上限")
 	var won := _win(f)
 	var expect := original.duplicate()
 	expect.erase(sig)
 	t.eq(won, expect, "胜利：丢掉的那件不发回")
+
+
+static func run_slip(t: TestCase) -> void:
+	t.begin("P07-L1-17 A2 · 留点样例：首手拿一件后付 1 溜走，留在点上；再次挑战仍是第二手、池里少那一件；这次没偷 = 免费逃；胜利只少那一件")
+	var c := _content()
+	var base := _at_point(c)
+	var original := _win(base) if base != null else []
+	var f := _at_point(c)
+	if f == null:
+		t.check(false, "到战点")
+		return
+	var run := f.run
+	var r := f.steal(f.steal_view())
+	var k := String((r["offer"] as Array)[0])
+	var sig := _locked_sig(run, k)
+	f.steal_pick(k)
+	f.take_all_loot()
+	var v := f.escape_view()
+	t.eq([String(v["act"]), int(v["cost"])], [L.A_SLIP, 1], "偷过：逃跑换成溜走，耗 1")
+	var left := P07EncounterActions.chances(run).x
+	var out := f.escape_battle(v)
+	t.eq([bool(out["ok"]), String(out["outcome"]), P07EncounterActions.chances(run).x], [true, L.O_STAY, left - 1], "溜走：留在点上，扣 1")
+	t.eq(f.rechallenge(), "", "再次挑战")
+	var sv := f.steal_view()
+	var rem: Array = P07TheftSettlement.snapshot(run, _node(f))["remaining"]
+	t.eq([int(sv["pct"]), rem.has(k)], [70, false], "仍按第二手（70%），偷走的那件不在池里")
+	var v2 := f.escape_view()
+	t.eq([String(v2["act"]), int(v2["cost"])], [L.A_FREE, 0], "这次接敌没偷：免费必逃")
+	var won := _win(f)
+	var expect := original.duplicate()
+	expect.erase(sig)
+	t.eq(won, expect, "胜利：只少先前偷走的那件")
+
+
+static func run_saves(t: TestCase) -> void:
+	t.begin("P07-L1-17 A2 · 各步存退：待选、整理中、回页、被抓读回都停在原处")
+	var c := _content()
+	var f := _at_point(c)
+	if f == null:
+		t.check(false, "到战点")
+		return
+	var run := f.run
+	var r := f.steal(f.steal_view())
+	var k := String((r["offer"] as Array)[0])
+	var b1 := E._back(run)
+	t.check(b1 != null and L.stage(P07EncounterActions.ledger(b1)) == L.ST_PICK and P07TheftSettlement.open_offer(b1) == P07TheftSettlement.open_offer(run),
+		"待选读回：同一手、同样的候选")
+	f.steal_pick(k)
+	var b2 := E._back(run)
+	t.check(b2 != null and P07TheftSettlement.tidying(b2) == k and b2.pending_loot != null and b2.pending_loot.item_count() == 1,
+		"整理中读回：还在整理这一件，战利品还在")
+	f.take_all_loot()
+	var b3 := E._back(run)
+	t.check(b3 != null and L.stage(P07EncounterActions.ledger(b3)) == L.ST_BACK and int(P07TheftSettlement.view(b3)["pct"]) == 70,
+		"回页读回：回到原页，下一手 70%")
+	t.eq(f.screen, GameFlow.Screen.PREBATTLE, "收完回战前屏")
