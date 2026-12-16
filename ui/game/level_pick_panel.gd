@@ -147,6 +147,11 @@ func rebuild() -> void:
 	_note.text = UiText.t("tip.gap").join(notes)
 	_note.visible = not notes.is_empty()
 	var ids := level.offer()
+	var avoid := P07EarthAvoid.note(level)     # P07-L1-01：这一批按本趟暂避判过：避开 / 本批暂不避开 / 本批原本就不可选
+	if avoid != "":
+		notes.append(avoid)
+		_note.text = UiText.t("tip.gap").join(notes)
+		_note.visible = true
 	for i in ids.size():
 		_cards.add_child(_card(i, ids[i]))
 	_reroll.visible = level.rerolls_total() > 0     # 434：万神院没开【重选】就不摆
