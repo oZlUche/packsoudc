@@ -52,3 +52,5 @@
 [#1551 简报](https://github.com/oZlUche/packsoudc/blob/e73da6b9357a22201af27c51505c68ef7c54e5d8/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-06-pantheon-play-a2.md) · 代码 `bfc7766d3`。静查 [begin](https://github.com/oZlUche/packsoudc/blob/e73da6b9357a22201af27c51505c68ef7c54e5d8/core/run/game_flow.gd#L1713-L1715) 会在正式出征遇拜访不可兑现时告警并返回空。[出发按钮](https://github.com/oZlUche/packsoudc/blob/e73da6b9357a22201af27c51505c68ef7c54e5d8/ui/game/setup_screen.gd#L2454-L2487) 先记携带和交餐，再把空结果报为 setup.no_map。已有测试经 begin_direct，未实际点此按钮，未证明已损失餐食。
 
 按[裁定](../../推进/acceptance.md#hide-graft)在信仰条说明。页面显示及实际出发时均核当前档，含简报确认后到交餐前。保留 begin 兜底、返回和恢复重试。核缺定义、显式禁用时无错误地图提示，不改携带、餐食或拜访次数。仅关候选且本档先前合法确认须可出发。正常无地图错误、教程不变。
+
+**12 月 16 日 · 合流待验**　[#1547 预约恢复](../已复测/QA-Hunt-Pending-Key.md)单支通过。合入 #1536、#1544 后复核旧标识失效可重选、同场读回锁定和战记实际入档。
