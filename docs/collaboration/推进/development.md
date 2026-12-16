@@ -1231,4 +1231,4 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-16 · P07-L1-16 战前行动与共享机会 A1（claude-1）
 
 - A1 可测：`collab/p07-l1-16-encounter-actions-r1`（基线 `3c2bc9731`），认领 `eb761929d`，二线引入 `04d5ae813`，代码 `13ddbb775`，PR [#1655](https://github.com/oZlUche/packsoudc/pull/1655) → `collab/p07-l1-06-pantheon-play-r1`，简报 [2026-12-16-claude-1-P07-L1-16-actions.md](2026-12-16-claude-1-P07-L1-16-actions.md)，v12.16。固定战点逃跑（其他角色按章节率、安德烈乌斯免费必逃）、留点再挑战、共享次数（偷袭次数，上限与实付存读）、普通升级「留一手」。请 Codex 定 3 点（英文用词、留点提示位置、升级身份）。下一段 A2。
-- 返修 QA-Action-Ledger#escape-13dd（fix-03）：脱身写档成功才算逃掉、失败放回；同号请求核动作/遭遇/版本，PR 待开 → 本分支，简报 [2026-12-16-claude-QA-Action-Ledger-Escape-Save.md](2026-12-16-claude-QA-Action-Ledger-Escape-Save.md)。
+- 返修 QA-Action-Ledger#escape-13dd（fix-03）：脱身写档成功才算逃掉、失败放回；同号请求核动作/遭遇/版本，PR [#1673](https://github.com/oZlUche/packsoudc/pull/1673) → 本分支，简报 [2026-12-16-claude-QA-Action-Ledger-Escape-Save.md](2026-12-16-claude-QA-Action-Ledger-Escape-Save.md)。
