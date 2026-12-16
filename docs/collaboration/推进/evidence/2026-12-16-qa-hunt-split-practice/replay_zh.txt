@@ -1,0 +1,53 @@
+   ok  opens at the borrowed foe, marked as practice; recommendation armor, split armor then recovery
+   ok  three targets to choose from; Exposed is not one of them
+   single { "primary": "armor", "secondary": "", "split": false, "reason": "no_split" }: 3.0 秒 · 第 3 点 · 第一档：护甲 100 → 90 | 6.0 秒 · 第 6 点 · 第二档加深：护甲 90 → 80
+   split { "primary": "armor", "secondary": "regen", "split": true, "reason": "" }: 3.0 秒 · 第 3 点 · 第一档：护甲 100 → 90 | 6.0 秒 · 第 6 点 · 第二档改拆：恢复 10/秒 → 9/秒
+   ok  original: armor 100 → 90 → 80 at points 3 and 6
+   ok  split: armor once, then recovery's first stage instead
+   战后：护甲 −20 / 战后：护甲 −10，恢复 −1/秒
+   ok  after the fight, each apart: 战后：护甲 −20 against 战后：护甲 −10，恢复 −1/秒
+   ok  the hint after the first stage, and the split's finding
+   single { "primary": "armor", "secondary": "", "split": false, "reason": "no_split" }: 3.0 秒 · 第 3 点 · 第一档：护甲 100 → 90 | 6.0 秒 · 第 6 点 · 第二档加深：护甲 90 → 80
+   split { "primary": "regen", "secondary": "armor", "split": true, "reason": "" }: 3.0 秒 · 第 3 点 · 第一档：恢复 10/秒 → 9/秒 | 6.0 秒 · 第 6 点 · 第二档改拆：护甲 100 → 90
+   ok  swapped: recovery first, then armor's first stage on full armor
+   single { "primary": "armor", "secondary": "", "split": false, "reason": "no_split" }: 3.0 秒 · 第 3 点 · 第一档：护甲 100 → 90 | 6.0 秒 · 第 6 点 · 第二档加深：护甲 90 → 80
+   split { "primary": "regen", "secondary": "tempo", "split": true, "reason": "" }: 3.0 秒 · 第 3 点 · 第一档：恢复 10/秒 → 9/秒 | 6.0 秒 · 第 6 点 · 第二档改拆：攻击节奏 【减速】×0 → 【减速】×3
+   ok  recovery then attack tempo: Slow ×3 at the second stage, no weapon or shield named
+   single { "primary": "armor", "secondary": "", "split": false, "reason": "no_split" }: 3.0 秒 · 第 3 点 · 第一档：护甲 0 → 0（护甲已空，本档未削减） | 6.0 秒 · 第 6 点 · 第二档加深：护甲 0 → 0（护甲已空，本档未削减）
+   split { "primary": "armor", "secondary": "regen", "split": true, "reason": "" }: 3.0 秒 · 第 3 点 · 第一档：护甲 0 → 0（护甲已空，本档未削减） | 6.0 秒 · 第 6 点 · 第二档改拆：恢复 10/秒 → 9/秒
+   ok  no armor left: both of the original's stages take nothing
+   ok  the split's second stage really takes recovery: found
+   single { "primary": "armor", "secondary": "", "split": false, "reason": "no_split" }: 3.0 秒 · 第 3 点 · 第一档：护甲 0 → 0（护甲已空，本档未削减） | 6.0 秒 · 第 6 点 · 第二档加深：护甲 0 → 0（护甲已空，本档未削减）
+   split { "primary": "regen", "secondary": "armor", "split": true, "reason": "" }: 3.0 秒 · 第 3 点 · 第一档：恢复 10/秒 → 9/秒 | 6.0 秒 · 第 6 点 · 第二档改拆：护甲 0 → 0（护甲已空，本档未削减）
+   ok  recovery then armor on no armor: switched, nothing to take, not a discovery
+   single { "primary": "armor", "secondary": "", "split": false, "reason": "no_split" }: 17.1 秒 · 第 3 点 · 第一档：护甲 0 → 0（护甲已空，本档未削减） | 19.8 秒 · 第 6 点 · 第二档加深：护甲 0 → 0（护甲已空，本档未削减）
+   split { "primary": "armor", "secondary": "regen", "split": true, "reason": "" }: 17.1 秒 · 第 3 点 · 第一档：护甲 0 → 0（护甲已空，本档未削减） | 19.8 秒 · 第 6 点 · 第二档改拆：恢复 10/秒 → 9/秒
+   ok  real fight: hits absorbed by armor count no point; the first stage finds the armor already gone
+   ok  real fight: the split's second stage goes to recovery: found
+   single { "primary": "regen", "secondary": "", "split": false, "reason": "no_split" }: 2.7 秒 · 第 3 点 · 第一档：恢复 10/秒 → 9/秒 | 5.4 秒 · 第 6 点 · 第二档加深：恢复 9/秒 → 8/秒
+   split { "primary": "regen", "secondary": "tempo", "split": true, "reason": "" }: 2.7 秒 · 第 3 点 · 第一档：恢复 10/秒 → 9/秒 | 5.4 秒 · 第 6 点 · 第二档改拆：攻击节奏 【减速】×0 → 【减速】×3
+   ok  original: recovery twice (10 → 8)
+   ok  split: recovery once, then Slow
+   single { "primary": "regen", "secondary": "", "split": false, "reason": "no_split" }: 2.7 秒 · 第 3 点 · 第一档：恢复 10/秒 → 9/秒 | 5.4 秒 · 第 6 点 · 第二档加深：恢复 9/秒 → 8/秒
+   split { "primary": "regen", "secondary": "tempo", "split": true, "reason": "" }: 2.7 秒 · 第 3 点 · 第一档：恢复 10/秒 → 9/秒 | 5.4 秒 · 第 6 点 · 第二档改拆：攻击节奏 【减速】×0 → 【减速】×3
+   ok  where the second stage goes changes how this fight ends (original 0 at 25.2 s, split -1 at 30.0 s)
+   single { "primary": "regen", "secondary": "", "split": false, "reason": "no_split" }: 2.7 秒 · 第 3 点 · 第一档：恢复 1/秒 → 0/秒
+   split { "primary": "regen", "secondary": "tempo", "split": true, "reason": "" }: 2.7 秒 · 第 3 点 · 第一档：恢复 1/秒 → 0/秒
+   ok  the fight ends before the second stage: the same fight both ways
+   ok  one target: no split keys, says so, the original still there
+   single { "primary": "tempo", "secondary": "", "split": false, "reason": "no_split" }: 2.7 秒 · 第 3 点 · 第一档：攻击节奏 【减速】×0 → 【减速】×3 | 5.4 秒 · 第 6 点 · 第二档加深：攻击节奏 【减速】×3 → 【减速】×7
+   split { "primary": "tempo", "secondary": "", "split": false, "reason": "no_split" }: 2.7 秒 · 第 3 点 · 第一档：攻击节奏 【减速】×0 → 【减速】×3 | 5.4 秒 · 第 6 点 · 第二档加深：攻击节奏 【减速】×3 → 【减速】×7
+   ok  one target: the original fought, the split not set up
+   ok  nothing to take apart: Exposed as the fallback only
+   single { "primary": "exposed", "secondary": "", "split": false, "reason": "no_split" }: 2.7 秒 · 第 3 点 · 第一档：暴露 【易伤】×0 → 【易伤】×1 | 5.4 秒 · 第 6 点 · 第二档加深：暴露 【易伤】×1 → 【易伤】×2
+   split { "primary": "exposed", "secondary": "", "split": false, "reason": "no_split" }: 2.7 秒 · 第 3 点 · 第一档：暴露 【易伤】×0 → 【易伤】×1 | 5.4 秒 · 第 6 点 · 第二档加深：暴露 【易伤】×1 → 【易伤】×2
+   ok  the original on Exposed: Vulnerable stacks
+   single { "primary": "regen", "secondary": "", "split": false, "reason": "no_split" }: 17.1 秒 · 第 3 点 · 第一档：恢复 10/秒 → 9/秒 | 19.8 秒 · 第 6 点 · 第二档加深：恢复 9/秒 → 8/秒
+   split { "primary": "armor", "secondary": "regen", "split": true, "reason": "" }: 17.1 秒 · 第 3 点 · 第一档：护甲 0 → 0（护甲已空，本档未削减） | 19.8 秒 · 第 6 点 · 第二档改拆：恢复 10/秒 → 9/秒
+   ok  the original with recovery picked by hand
+   ok  start over: nothing fought, choices back to the first ones
+   ok  back closes the practice
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (230 before, nothing written or added)
+REPLAY OK · 15 steps · 0 mismatches
