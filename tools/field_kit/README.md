@@ -19,6 +19,18 @@
 - 俯视用 “Orthographic plan view, camera directly overhead looking vertically down 90 degrees. Circular rims remain perfect circles. Top face only, optional narrow lower contour for thickness. No foreshortening.”
 - 两者均加 “Align the main axis exactly vertically or horizontally. Zero roll. No diagonal staging, isometric or three-quarter view. No cast shadow, text or UI.”
 
+## 使用痕迹只用于合适的用具
+
+先判断物件用来做什么。只有反复操作的用具才考虑表现使用痕迹。具体看痕迹能否说明操作方式，能否在 48 像素下与材质纹理区分。缺少明确作用时就留白。
+
+- 画用具时，先写清动作、接触面和留下的痕迹。例如毛笔在砚堂上掠过，墨痕顺着提按由宽转细，露出釉色。保留墨条和外形，让人看出用途。若痕迹像破损、污团或储液，调整或去掉。
+- 食物、药剂、金银原料、宝石和首饰等不套用使用痕迹。材质本身的纹理、刻印和配方特征照常保留。不要为统一画风给整批图添加磨损。
+- 按单件语义决定。釉彩砚虽归在贵重品中，仍是书写用具。同属贵重品的金锭和指环保留各自的材质和纹样。此区分仅用于绘制，不改变游戏标签。
+
+仅给采用使用痕迹的用具追加提示词，按实物替换方括号内容。
+
+> Show a localized trace of [action] on [contact surface]. Follow the direction and pressure of the motion. Leave the base material visible and keep the silhouette clean. The trace should read at 48 px. Avoid generic weathering or damage.
+
 ## 出图与验收
 
 1. 用深暖棕轮廓、简洁色块和少量材质笔触。沿用 12% 干刷与统一接触阴影，避免重复烘焙。生成后按道具定义切图，核对 60 与 160 像素每格两套 PNG。
@@ -75,4 +87,4 @@ godot --rendering-method gl_compatibility --resolution 1600x1000 res://tools/fie
 
 加 `--metals` 后，烘焙器的 `--source` 指向同时包含 `precious_metals/` 和 `valuables_six/` 的母图根目录。按实际占格等比缩放，每格输出 60 和 160 像素两档。试装场景左侧是 24 件道具占满的 9×5 行囊，右侧放大一格釉彩砚。空格键轮换格宽。
 
-在[五件局部修订](masters/precious_metals/retouch.md)中，釉彩砚改用透底的干墨渍，银条和金锭精简月桂压印，银酒杯加粗杯柄，金项圈放大红宝石。两批釉彩砚共用一张母图，沿用上方命令即可复现[本轮验收](../../docs/reports/testing/2026-12-16-ink-traces.md)。
+[上轮五件局部修订](../../docs/reports/testing/2026-12-16-ink-traces.md)精简了银条和金锭的月桂压印，加粗了银酒杯的杯柄，放大了金项圈的红宝石。釉彩砚目前采用 A 版轻弧加宽后的毛笔扫痕。两批共用同一张砚台母图，沿用上方命令即可复现[当前版本](../../docs/reports/testing/2026-12-16-ink-brush.md)。历次提示词见[局部改稿记录](masters/precious_metals/retouch.md)。
