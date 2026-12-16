@@ -1746,6 +1746,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		P07EarthAvoid.start(state, meta)     # P07-L1-01：万神院「下次暂避」在这里复制进本趟，之后再改只管下一趟
 		P07HuntRun.start(state)     # P07-L1-03：狩猎「分标」线索与试用（同一开关，出发时定）
 		P07SunRun.start(state, meta)     # P07-L1-05：日神「借明」线索与试用（同一开关，出发时定；账号偏好开局拍下）
+		P07EncounterActions.start(state, settings.save_slot)     # P07-L1-16：固定战点逃跑、留点再挑战、共享次数与「留一手」（同一开关，出发时定）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
@@ -2023,7 +2024,45 @@ func retreat_reason() -> String:
 		return UiText.t("log.no_run")
 	if run.chapter != null and run.chapter.skip_setup:
 		return UiText.t("pre.no_retreat")
+	if P07EncounterActions.pending_fixed(run) != null:
+		return UiText.t("pre.no_retreat")     # P07-L1-16：这一趟的固定战点改为「逃跑」（[method escape_battle]）
 	return run.events.retreat_reason()
+
+
+## P07-L1-16：战前屏「逃跑」那一键现在的样子（[method P07EncounterActions.escape_view]；不给 = shown 为 false，照旧「退回」）
+func escape_view() -> Dictionary:
+	if run == null:
+		return {"shown": false}
+	return P07EncounterActions.escape_view(run)
+
+
+## P07-L1-16：按「逃跑」（[param view] = 这一页建起时的 [method escape_view]，空 = 现在的）。成功：等着的一场清掉、人留在点上、
+## 存档、回地图；没逃掉：立刻开战。同一个确认再按一次只回第一次的结果。返回 [method P07EncounterActions.escape] 的结果
+func escape_battle(view: Dictionary = {}) -> Dictionary:
+	if run == null:
+		return {"ok": false, "why": P07EncounterActions.X_OFF}
+	var v := view if not view.is_empty() else escape_view()
+	var res := P07EncounterActions.escape(run, v)
+	if not bool(res["ok"]) or bool(res["replay"]):
+		return res
+	if String(res["outcome"]) == P07ActionLedger.O_STAY:
+		if recorder != null:
+			recorder.record(run)
+		save()
+		_flush()
+	else:
+		start_battle()     # 没逃掉：直接开战，不另罚、不再给第二个选择
+	return res
+
+
+## P07-L1-16：脱身后还站在点上，按「再次挑战」：这一场重新等着开打（战前屏，新一次接敌）。返回空串 = 开了
+func rechallenge() -> String:
+	if run == null:
+		return P07EncounterActions.X_OFF
+	var why := P07EncounterActions.rechallenge(run)
+	if why == "":
+		_flush()
+	return why
 
 
 ## 248：按「退回」：这一场先不打，人退回上一个点（照走一步），然后往下走（回地图，或退回去那一步引出的下一屏）。返回空串 = 退了

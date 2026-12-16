@@ -439,6 +439,21 @@ func skip() -> bool:
 	return true
 
 
+## P07-L1-16：这一次普通选牌拿的是角色牌（「留一手」等，由 [P07EncounterActions] 记账、发效果）—— 这一级照样算选过，
+## 不发通用牌。不是普通牌位（质变、初种、甄选、改信重选）、不欠选牌返回 false、不动
+func settle_outside() -> bool:
+	var cur := current_pick()
+	if cur.is_empty() or bool(cur.get("qual", false)) or bool(cur.get("seed", false)) or bool(cur.get("convert", false)):
+		return false
+	if offer().is_empty():
+		return false
+	_consume(false)
+	offer_ids.clear()
+	offer_qual = false
+	level_changed.emit()
+	return true
+
+
 ## 刷新：三张一起换一批（尽量不和这三张重样）。次数不够返回 false
 func reroll() -> bool:
 	var cards := offer()

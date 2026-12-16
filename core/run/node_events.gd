@@ -770,6 +770,19 @@ func retreat_pending_battle() -> bool:
 	return hooks.relocate(intent) if hooks.has(&"relocate") else travel.apply(intent)
 
 
+## P07-L1-16：脱身后还站在固定战点上，主动「再次挑战」—— 同一个敌人（点的内容不变）再等着开打一次，发 [signal battle_pending]。
+## 不算进点（不重发到达、不走一步）。点用过了、不是普通 / 精英战点、人不在这个点上、已经有等着的一场返回 false
+func rechallenge(node: MapNode) -> bool:
+	if node == null or node.is_visited() or not pending_battle.is_empty() or travel == null or travel.current_id != node.id:
+		return false
+	var type := effective_type(node)
+	if not type in [&"battle", &"elite"]:
+		return false
+	last_handled_id = node.id
+	_battle_at(node, type, node.content, "node")
+	return not pending_battle.is_empty()
+
+
 ## 248：被缠上了逃跑的成功率 —— 节点规则 `flee.chance` + buff 的逃跑加成，夹在 0～1
 func flee_chance() -> float:
 	var base := rules.flee_chance() if rules != null else 0.5
