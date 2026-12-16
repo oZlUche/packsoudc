@@ -28,7 +28,7 @@
 
 | 顺序 | 编号 | 影响 | 状态 |
 |---|---|---|---|
-| 1 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 最终整合与候选回归 | 第一优先，[#1601](https://github.com/oZlUche/packsoudc/pull/1601) [开关增量已核](QA-Process-Coverage.md#p05-null-integrated)，[B9 旧报价二次成交待裁定](QA-Process-Coverage.md#b9-retry)，B12 进行中 |
+| 1 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 最终整合与候选回归 | 第一优先，[#1601](https://github.com/oZlUche/packsoudc/pull/1601) [开关增量已核](QA-Process-Coverage.md#p05-null-integrated)，[B9 旧报价二次成交待裁定](QA-Process-Coverage.md#b9-retry)，[独立回归已交](../../../reports/testing/2026-12-16-qa-p05-final.md)，暂缓放行 |
 | 2 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | 跨章、4B 拆堆与取消对照、合流全量 | [#1600](https://github.com/oZlUche/packsoudc/pull/1600) 4B 部分取件、切槽、取消通过，跨章与合流另核 |
 | 3 | [QA-Earth-Discovery](QA-Earth-Discovery.md) | 1B 失效战报与过期偏好、1D 跨场重投、1E 自然路线与未答确认、1F 跨档与偏好写入 | [#1606](https://github.com/oZlUche/packsoudc/pull/1606) 待复测 |
 | 4 | [QA-Loss-Ledger](QA-Loss-Ledger.md) | 结算暂缓提示与合流后未取原件、仓架溢出和滚动交互 | #1454 补核写入失败后继续操作 |
@@ -53,7 +53,8 @@
 | 23 | [QA-Gardener-Eligibility](QA-Gardener-Eligibility.md) | 园丁尝鲜的亲采条件、熬汤四种上限 | 待核边界，未判实局缺陷，不影响鉴宝师与 P05 整合 |
 | 24 | [QA-Enemy-Preview-UID](QA-Enemy-Preview-UID.md) | 敌情浮窗和旧摘要估算占用正式物品编号，含 [A2 钉住](QA-Enemy-Preview-UID.md#pin-a2) | [#1640 反馈](https://github.com/oZlUche/packsoudc/pull/1640#issuecomment-7779404018) 已裁定预览独立编号，检验线核基线并分派。暂缓整窗只读签收，不打断 P05 和两线开发 |
 | 25 | [QA-Enemy-Wealth-Refresh](QA-Enemy-Wealth-Refresh.md) | L1-14 改加成后预计额显示，含[A2 展开权限](QA-Enemy-Wealth-Refresh.md#pin-a2) | 核取帧、钉住、实际刷新与情报范围 |
-| 26 | [QA-Action-Feint](QA-Action-Feint.md) | L2-13 持 01S4 的遭遇范围与新旧按钮对照 | A1 已复现搜索、伏击、猎手多列佯退，待 A2 对照 |
+| 26 | [QA-Action-Feint](QA-Action-Feint.md) | L2-13 持 01S4 的遭遇范围与新旧按钮对照 | A2 旧流程多列已消除，键盘焦点待补 |
+| 27 | [QA-Transfer-Preview](QA-Transfer-Preview.md) | 词条转移英文大号预览按钮裁字 | P3，滚动后可读，待领修 |
 
 [12 月 16 日候选复测](../../../reports/testing/2026-12-16-qa-candidate-recheck.md) · [#1516 托付](../已复测/QA-Entrust-Stack.md) · [#1541 求饶](../已复测/QA-Ransom-Save-More.md) · [#1547 战前分标](../已复测/QA-Hunt-Pending-Key.md) · 合流后按原覆盖单补差异。
 

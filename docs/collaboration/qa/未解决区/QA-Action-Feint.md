@@ -10,3 +10,9 @@
 ## 12 月 16 日 · 独立定向
 
 [#1642](https://github.com/oZlUche/packsoudc/pull/1642) 9971cfb75，42 组初到组合，另测 6 个零次阶段。搜索、被伏击、猎手持 01S4（含叠持 01S5）多列可用 feint，共 6 例，退出 1。限 A1 演练表，局部处理。建议 A2 按正常备战入口过滤，保留原偷袭。强制开战绕过选择页，核偷取失手例外。待 A2 交代码后对照，修复分支、PR 与复测待回填。[输入、命令及范围](../../../reports/testing/2026-12-16-qa-4b-feint.md)。
+
+## 12 月 16 日 · A2 范围通过，键盘可达性保留
+
+[#1642](https://github.com/oZlUche/packsoudc/pull/1642) 代码 cc1de5f5b，头 164e27536。[原脚本](../../../reports/testing/2026-12-16-qa-4b-feint.md)同输入复测，搜索、被伏击、猎手多列从 6 降到 0，story 不列，普通、精英及正常备战核心保留。ST_FORCED 在本演练表示偷取失手，可选迎战和佯退；概率脱身失败直接开战。Godot 4.7.1 隔离导入、探针、`godot --headless -s res://tests/run_tests.gd -- test_p07_action_choice` 均退出 0，3 套件 2347 项，跳过和未覆盖 0。[输出](../../../reports/testing/evidence/2026-12-16-qa-p05-final/a2.txt)。
+
+P3 · 在 test_p07_action_choice_ui.gd 副本进入 caught 后读取 w.act_keys[R.A_FEINT] 的 focus_mode、shortcut、disabled。中英均可按、焦点模式 0、快捷键空，额外记录版 2160 项退出 0，原断言不检查键盘可达。按钮发出 pressed 不能证明 Tab 可达。建议按同类石签局部开放焦点和重建恢复，核移动不提交。此分项修复 PR、SHA、实测键盘与合流待补。正式地图和实机未验，原动作资格无需重修。

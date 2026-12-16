@@ -1,0 +1,78 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+battle [] false ["retreat", "fight", "ambush"] {  }
+battle [] true ["free", "fight", "ambush", "steal"] {  }
+battle ["01S4"] false ["retreat", "fight", "ambush"] {  }
+battle ["01S4"] true ["free", "fight", "feint", "ambush", "steal"] { "id": "feint", "group": "fight", "why": "", "cost": 0, "time": 0, "pct": -1, "to": "battle" }
+battle ["01S4", "01S5"] false ["retreat", "fight", "ambush"] {  }
+battle ["01S4", "01S5"] true ["free", "chaos", "fight", "feint", "ambush", "steal"] { "id": "feint", "group": "fight", "why": "", "cost": 0, "time": 0, "pct": -1, "to": "battle" }
+elite [] false ["retreat", "fight", "ambush"] {  }
+elite [] true ["free", "fight", "ambush", "steal"] {  }
+elite ["01S4"] false ["retreat", "fight", "ambush"] {  }
+elite ["01S4"] true ["free", "fight", "feint", "ambush", "steal"] { "id": "feint", "group": "fight", "why": "", "cost": 0, "time": 0, "pct": -1, "to": "battle" }
+elite ["01S4", "01S5"] false ["retreat", "fight", "ambush"] {  }
+elite ["01S4", "01S5"] true ["free", "fight", "feint", "ambush", "steal"] { "id": "feint", "group": "fight", "why": "", "cost": 0, "time": 0, "pct": -1, "to": "battle" }
+core [] false ["fight", "ambush"] {  }
+core [] true ["free", "fight", "ambush", "steal"] {  }
+core ["01S4"] false ["fight", "ambush"] {  }
+core ["01S4"] true ["free", "fight", "feint", "ambush", "steal"] { "id": "feint", "group": "fight", "why": "", "cost": 0, "time": 0, "pct": -1, "to": "battle" }
+core ["01S4", "01S5"] false ["fight", "ambush"] {  }
+core ["01S4", "01S5"] true ["free", "fight", "feint", "ambush", "steal"] { "id": "feint", "group": "fight", "why": "", "cost": 0, "time": 0, "pct": -1, "to": "battle" }
+story [] false ["fight", "ambush"] {  }
+story [] true ["free", "fight", "ambush", "steal"] {  }
+story ["01S4"] false ["fight", "ambush"] {  }
+story ["01S4"] true ["free", "fight", "ambush", "steal"] {  }
+story ["01S4", "01S5"] false ["fight", "ambush"] {  }
+story ["01S4", "01S5"] true ["free", "fight", "ambush", "steal"] {  }
+search [] false ["fight", "ambush"] {  }
+search [] true ["fight", "ambush"] {  }
+search ["01S4"] false ["fight", "ambush"] {  }
+search ["01S4"] true ["fight", "ambush"] {  }
+search ["01S4", "01S5"] false ["fight", "ambush"] {  }
+search ["01S4", "01S5"] true ["fight", "ambush"] {  }
+ambushed [] false ["fight", "ambush"] {  }
+ambushed [] true ["fight", "ambush"] {  }
+ambushed ["01S4"] false ["fight", "ambush"] {  }
+ambushed ["01S4"] true ["fight", "ambush"] {  }
+ambushed ["01S4", "01S5"] false ["fight", "ambush"] {  }
+ambushed ["01S4", "01S5"] true ["fight", "ambush"] {  }
+hunter [] false ["fight", "ambush"] {  }
+hunter [] true ["fight", "ambush"] {  }
+hunter ["01S4"] false ["fight", "ambush"] {  }
+hunter ["01S4"] true ["fight", "ambush"] {  }
+hunter ["01S4", "01S5"] false ["fight", "ambush"] {  }
+hunter ["01S4", "01S5"] true ["fight", "ambush"] {  }
+arrive zero { "id": "feint", "group": "fight", "why": "", "cost": 0, "time": 0, "pct": -1, "to": "battle" }
+pick zero { "id": "feint", "group": "fight", "why": "picking", "cost": 0, "time": 0, "pct": -1, "to": "battle" }
+tidy zero { "id": "feint", "group": "fight", "why": "tidying", "cost": 0, "time": 0, "pct": -1, "to": "battle" }
+back zero { "id": "feint", "group": "fight", "why": "", "cost": 0, "time": 0, "pct": -1, "to": "battle" }
+forced zero { "id": "feint", "group": "fight", "why": "", "cost": 0, "time": 0, "pct": -1, "to": "battle" }
+done zero { "id": "feint", "group": "fight", "why": "ended", "cost": 0, "time": 0, "pct": -1, "to": "battle" }
+extra=0
+exit=0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_p07_action_choice」的套件：3 个
+最慢套件（仅计方法执行时间）
+  3691.3 ms  2160 项  res://tests/ui/test_p07_action_choice_ui.gd
+  91.6 ms  75 项  res://tests/run/test_p07_action_choice_practice.gd
+  62.1 ms  112 项  res://tests/run/test_p07_action_choice.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  2347 项断言，3 个套件，耗时 4934 ms
+======================================================
+exit=0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa_a2_focus」的套件：1 个
+focus zh 0 shortcut <Object#null> enabled true
+focus en 0 shortcut <Object#null> enabled true
+最慢套件（仅计方法执行时间）
+  3678.1 ms  2160 项  res://tests/ui/test_qa_a2_focus.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  2160 项断言，1 个套件，耗时 4645 ms
+======================================================
+exit=0
