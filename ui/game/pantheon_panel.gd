@@ -83,6 +83,8 @@ func refresh() -> void:
 		prefs.alignment = BoxContainer.ALIGNMENT_CENTER
 		if memory_open():
 			prefs.add_child(_memory_row())     # P07-1F
+		if sun_memory_open():
+			prefs.add_child(_sun_memory_row())     # P07-L1-05
 		if avoid_open():
 			prefs.add_child(_avoid_row())
 		if prefs.get_child_count() > 0:
@@ -374,6 +376,40 @@ func _memory_row() -> Control:
 	chip.set_pressed_no_signal(P07EarthMemory.prefer(flow.meta))
 	row.add_child(chip)
 	return p
+
+
+## P07-L1-05：「已发现【借明】」那一行给不给（候选开关开着、账号已发现）
+func sun_memory_open() -> bool:
+	return mode == VIEW and flow != null and flow.sun_memory_open()
+
+
+## P07-L1-05：已发现那一行 + 「奉日神时在选牌处给出」开关（默认关；改了只管下一趟起），同大地那一行
+func _sun_memory_row() -> Control:
+	var p := PanelContainer.new()
+	p.name = "SunMemory"
+	UiTheme.stone(p, UiTheme.ART_STONE_SLATE)
+	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var pad := UiTheme.margins(MarginContainer.new(), 28, 6, 28, 6)
+	p.add_child(pad)
+	var row := UiTheme.hbox(16)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	pad.add_child(row)
+	var known := UiTheme.fixed_color(UiTheme.make_label(P07SunRun.tx("known"), 20, UiTheme.STONE_GOLD), UiTheme.STONE_GOLD)
+	known.name = "Known"
+	row.add_child(known)
+	var chip := StoneChip.toggle(P07SunRun.tx("join"), func(): set_sun_memory(not P07SunRun.prefer(flow.meta)))
+	chip.name = "Join"
+	chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	chip.set_pressed_no_signal(P07SunRun.prefer(flow.meta))
+	row.add_child(chip)
+	return p
+
+
+## P07-L1-05：开 / 关「借明」的选用。返回成没成
+func set_sun_memory(value: bool) -> bool:
+	var ok := flow != null and flow.sun_memory_prefer(value)
+	refresh()
+	return ok
 
 
 ## P07-1F：开 / 关加入。写不成按钮退回原样。返回成没成

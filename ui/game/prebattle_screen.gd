@@ -46,6 +46,8 @@ const RETREAT_W := 112.0
 var _belt_row: HBoxContainer = null
 var _hunt_btn: Button = null     # P07-L1-03
 var _hunt_page: Control = null
+var _sun_btn: Button = null     # P07-L1-05
+var _sun_page: Control = null
 var _inv: Control
 ## 157：两边的名牌
 var _enemy_plate_node: Nameplate = null
@@ -145,6 +147,11 @@ func open(payload: Dictionary) -> void:
 		_hunt_btn = _button(_hunt_label(), func(): open_hunt_pick(), 14)
 		_hunt_btn.name = "HuntRunKey"
 		buttons.add_child(_hunt_btn)
+	# P07-L1-05：本趟接受了日神「借明」—— 多一枚「借明」键，按下弹选择（选一件这一战能在夜里出手的武器）
+	if P07SunRun.active(flow.run):
+		_sun_btn = _button(_sun_label(), func(): open_sun_pick(), 14)
+		_sun_btn.name = "SunRunKey"
+		buttons.add_child(_sun_btn)
 	# 136：脱身（安德烈乌斯）：这一场不打。166 补充一：主动技能藏着时不建
 	var slip := flow.slip_skill()
 	if slip != null and not RunSkills.ACTIVE_HIDDEN:
@@ -410,6 +417,50 @@ func _strip_gap() -> Control:
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return gap
+
+
+## P07-L1-05：弹「日神 · 借明」（遮罩 + 石板）。返回那一块（没开试用 = null）
+func open_sun_pick() -> P07SunRunPick:
+	if not P07SunRun.active(flow.run):
+		return null
+	if _sun_page != null:
+		return sun_pick()
+	_sun_page = _shade(0.72, true)
+	_sun_page.name = "SunRunPage"
+	_sun_page.z_index = 10     # 遮罩建出来就已经加进本屏（[method _shade]）
+	var frame := _modal_panel(P07SunRun.tx("plan_title"), 28)
+	_sun_page.get_child(0).add_child(frame)
+	var pick := P07SunRunPick.new(P07SunRun.receivers(flow.run), int(P07SunRun.plan_now(flow.run).get("uid", 0)), P07SunRun.last_line(flow.run))
+	frame.content.add_child(pick)
+	pick.closed.connect(close_sun_pick)
+	pick.submitted.connect(func(uid: int) -> void:
+		flow.sun_run_submit(uid)
+		_sun_btn.text = _sun_label())
+	pick.cancelled.connect(func() -> void:
+		flow.sun_run_cancel()
+		_sun_btn.text = _sun_label())
+	return pick
+
+
+## 「借明」键上的字：定了写那件的名字
+func _sun_label() -> String:
+	var p := P07SunRun.plan_now(flow.run)
+	return P07SunRun.tx("key_set") % String(p["name"]) if not p.is_empty() else P07SunRun.tx("key")
+
+
+func close_sun_pick() -> void:
+	if _sun_page != null:
+		_sun_page.queue_free()
+		_sun_page = null
+
+
+## 测试用：「借明」键 / 选择那一块
+func sun_button() -> Button:
+	return _sun_btn
+
+
+func sun_pick() -> P07SunRunPick:
+	return _sun_page.find_child("SunRunPick", true, false) as P07SunRunPick if _sun_page != null else null
 
 
 ## 两排属性签（测试看）

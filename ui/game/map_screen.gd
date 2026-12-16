@@ -1599,6 +1599,13 @@ func show_level_pick() -> bool:
 		lv.picked.connect(func(_card: StringName) -> void:
 			if is_instance_valid(hbox):
 				hbox.queue_free(), CONNECT_ONE_SHOT)
+	var sun := flow.sun_run_offer()     # P07-L1-05：奉日神、见过昼夜线索（或开着偏好）后，普通选牌附一块可跳过的「借明」
+	if sun != "":
+		var sbox := P07SunRunBox.new(flow, sun)
+		panel.add_child(sbox)
+		lv.picked.connect(func(_card: StringName) -> void:
+			if is_instance_valid(sbox):
+				sbox.queue_free(), CONNECT_ONE_SHOT)
 	if CoachOverlay.due(flow, LEVEL_COACH):
 		_show_level_coach.call_deferred()     # 377：第一次升级讲一遍三选一（等这一帧排好版再指）
 	return true
@@ -1727,6 +1734,9 @@ func earth_trial_box() -> EarthTrialBox:
 ## P07-L1-03：选牌框下那一块「分标」试用（没附 / 已经答了 = null）
 func hunt_run_box() -> P07HuntRunBox:
 	return _level_pick.find_child("HuntRun", true, false) as P07HuntRunBox if _level_pick != null else null
+## P07-L1-05：选牌框下那一块「借明」（没附 / 已经答了 = null）
+func sun_run_box() -> P07SunRunBox:
+	return _level_pick.find_child("SunRun", true, false) as P07SunRunBox if _level_pick != null else null
 
 
 func level_pick_panel() -> LevelPickPanel:
