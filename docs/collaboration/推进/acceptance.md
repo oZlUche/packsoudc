@@ -2,6 +2,32 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="pool-a1"></a>
+## 2026-12-16 · L2-15 原池八问与 L1-15 战后显示
+
+[二线提问](https://github.com/oZlUche/packsoudc/blob/86cb8df16394b83f772b5a334b67190639da6bef/docs/collaboration/推进/工作中/claude-2/P07-L2-15.md) · [一线交接](https://github.com/oZlUche/packsoudc/blob/eb761929dc3093c454d931a529c3690497b50007/docs/collaboration/推进/工作中/claude-1/P07-L1-16.md) · [主线定向与未测范围](../../reports/testing/2026-12-16-p07-loot-receipt-and-theft-pool.md)
+
+### L2-15 · [#1653](https://github.com/oZlUche/packsoudc/pull/1653) 的原批次和眼力
+
+按[选物设计](发布/P07-财富行动与借包.md#escape)和[原卡](发布/P07-L2-15.md)执行。A1 `d86c49015` 的筛选和抽取已含在 A2 `86cb8df16`。本次在 A2 实跑原池与选物，中英各 40 步，代表路线可供接入。正式局发物和余下字号的图形证据仍需分别核对。下游 [L1-17](发布/P07-L1-17.md) 负责把隔离样例接到真实敌人掉落。
+
+1. **劣化版。** 不进普通战点偷取池。沿用[专属来源](https://github.com/oZlUche/packsoudc/blob/86cb8df16/core/inventory/item_def.gd#L42-L65)，筛选可与唯一品同组，不能改成全局唯一或改变原掉落。
+2. **专属件。** 排除随身之物及钉住件、铸牌和特殊道具。原渠道禁止随机生成的物品不因本玩法获得新来源。
+3. **保护。** 只接当前普通敌人这一批可转移的实例。锁定、基石以及原流程已保护、占用或另有归属的实例排除。遗失包、委托保管、借件和加工中的实物不得混入。L1-17 传实际实例保护状态，无须遍历仓库或按同名物排除。若批次身份或归属不明，暂停该批确认，保留原结算。
+4. **金币和金银。** 胜利金币只从钱包支付点入账，偷取不发币。金银类实物按 bullion 排除，不扩大到所有贵重品。其他贵重品仍须来自合法原批次。
+5. **随机。** 用远征种子、稳定敌人身份、原批次、用途和同敌手序派生。抽候选与命中分流，不消耗战斗随机数。重入的新遭遇号、当前时间和抽几件都不能改变第一候选。预告不得额外生成一批。
+6. **堆叠。** 一摞按一个实例计权，一次整摞拿走。数量和总重量保留，原始占格按这一摞实际形状记一次。拆合、弃置不恢复原池，不退次数。
+7. **预告。** 有暗记且敌情允许时，第一手实际判定前可反复看同一首件的占格档。只分单格、2～3 格、4 格及以上。空池与隐藏同文案。取消、未付和写失败不消耗预告。首手判定提交后不再给下一件提示。眼力选第二件，第一件仍留池。
+8. **顺序。** 可按原批次稳定实例编号升序建抽取表，选择时等概率不放回。编号用于区分同名物，不是优先级。不要为预览重新分配编号、改变原掉落顺序或用合格子集覆盖完整战利品。胜利只从原批次扣去已选中的实例，其他物按原去向结算。
+
+沿用 [QA-Action-Ledger](../qa/未解决区/QA-Action-Ledger.md#theft-hand) 处理重复请求，限同号换手的回执和相关接入。二线可继续交原始格数给 [L2-16](发布/P07-L2-16.md)。
+
+### L1-15 → L1-16 · [#1648](https://github.com/oZlUche/packsoudc/pull/1648) 与 [#1655](https://github.com/oZlUche/packsoudc/pull/1655)
+
+[战后展示](https://github.com/oZlUche/packsoudc/blob/946767ff8b9695a0c57b49cbc1f16b810b88e855/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-15-row.md)按新认领页指明的 `36ba07fd2` 核验。搜刮与无搜刮战果页只展示同一笔实收，重开只显示余额。中英大字号样例符合这一规则。[QA-Battle-Receipt](../qa/未解决区/QA-Battle-Receipt.md#receipt-a2) 跟进跨场晚到匹配和显示补验，[QA-Earth-Facts](../qa/未解决区/QA-Earth-Facts.md#receipt-spawn)核出生点提示，不影响一线战前开发。
+
+一线所需输入已有独立提交。[L2-13 `cc1de5f5b`](https://github.com/oZlUche/packsoudc/commit/cc1de5f5b02830a2a050c36e017c3c1238c81c42) 给动作与去向。[L2-14 `c5d618bd2`](https://github.com/oZlUche/packsoudc/commit/c5d618bd23bb28e5233a3d259f4e4707ce38c00b) 给次数账，[后续 `086f5c2b3`](https://github.com/oZlUche/packsoudc/commit/086f5c2b3c728a24647d967ec06187b26e1cd9a4) 给普通升级和快照。按[战前八问](#action-a2)与[升级八问](#ledger-a2)接正式入口，无须等待演练分支并入 main。先接固定战点逃跑、共享余量和留一手，真实偷取结算留 L1-17。
+
 <a id="ledger-a2"></a>
 ## 2026-12-16 · L2-14 A2 普通升级八问与 L1-16 接入
 
