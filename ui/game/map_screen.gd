@@ -393,6 +393,9 @@ func toggle_bag() -> void:
 		_close_bag()
 		return
 	_open_bag(_run, null, say)     # 188：顶出来了、放不下、合成了 —— 走提示行
+	var panel := bag_panel()
+	if panel != null and panel.has_method("enable_earth_drag"):
+		panel.call("enable_earth_drag")     # P07-1U：地图背包里拖盾时看大地守护变化
 
 
 ## 134（作者定）：地上双击 —— 背包开着就交给背包面板；没开就进包并打开背包（放不下只开背包、面板里提示）

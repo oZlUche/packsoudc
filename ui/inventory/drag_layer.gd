@@ -23,6 +23,8 @@ extends Control
 
 signal drag_started(uid: int)
 signal drag_finished(uid: int, dropped: bool)
+## P07-1U：单件从容器里拿起、还没拿走的那一刻（东西还在源容器里）。只是通知，不改拿起流程
+signal grab_pending(uid: int)
 ## 放下时顶出来了东西。[param grabbed] 为真表示那一件已经拿在手上，
 ## 否则整批都进了 [member stash]。界面拿它写提示。
 signal items_displaced(instances: Array, grabbed: bool)
@@ -88,6 +90,10 @@ var fuse_partner: Callable = Callable()
 ## 再叫 `func(held: ItemInstance, home: ItemContainer, target: ItemInstance, target_home: ItemContainer, ghost: Rect2) -> void`
 ## （[param ghost] = 松手那一刻残影的全局矩形，确认窗在那儿画半透明的手上那件）。不给 = 压上去照常顶替
 var fuse_drop: Callable = Callable()
+## P07-1U：单件拖到格子的合法空位上时问一句要不要在拖动提示里写一行：
+## `func(inst: ItemInstance, source: ItemContainer, target: GridInventory, origin: Vector2i, rot: int) -> String`（空串 = 不写）。
+## 只读：只在空位放得下的那一支调，交换、合成、附魔、整组、带内容物的包都不调
+var drop_note: Callable = Callable()
 var _views: Array[ContainerView] = []
 
 var _inst: ItemInstance = null
@@ -210,6 +216,7 @@ func _on_grab_requested(view: ContainerView, uid: int, local_pos: Vector2) -> vo
 			_grab_group(view as InventoryView, members, inst, local_pos)     # 402：按在框选的一件上 = 整组拿起
 			return
 
+	grab_pending.emit(uid)     # P07-1U
 	_src_origin = inst.origin
 	_src_rot = inst.rotation
 	_rot = inst.rotation
@@ -604,6 +611,8 @@ func _update_preview(global_pos: Vector2) -> void:
 
 	if inv.can_place_def(_inst.def, origin, _rot, _inst.uid):
 		grid_view.set_preview(cells, origin, true)
+		if drop_note.is_valid():
+			_set_drop_hint(String(drop_note.call(_inst, _source, inv, origin, _rot)))     # P07-1U
 		return
 
 	# 175：手上是铸牌、压在恰好一件武器上 → 附魔（绿的，不算顶替）
