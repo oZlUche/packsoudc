@@ -114,6 +114,8 @@ const H_FREE := "free"
 const H_CORE := "core"
 const H_PAUSED := "paused"
 const H_NO_AMBUSH := "no_ambush"      # no ambush use left
+const H_COVERED := "covered"          # QA-Faithless-Choice: the tray (and Negotiation) already cover the price, nothing left to save
+const H_NO_SAVING := "no_saving"      # QA-Faithless-Choice: coins are still owed but the 40 % takes none of them off (rounds to 0)
 ## why a thing cannot go on the tray
 const T_LOCKED := "locked"            # locked by the player or pinned
 const T_BAG := "bag_full"             # a bag with things in it
@@ -549,6 +551,7 @@ func add_loss() -> Dictionary:
 		return {"reason": X_NO_OFFER}
 	event["base"] = int(ev.pending_ransom.get("price", 0))
 	event["parts"] = int(event["parts"]) + 1
+	drop_idle_haggle()
 	return {"reason": ""}
 
 
@@ -574,6 +577,7 @@ func put(uid: int) -> String:
 	var why := offer_why(run, run.board.get_item(uid))
 	if why == "":
 		tray.append(uid)
+		drop_idle_haggle()
 	return why
 
 
@@ -582,6 +586,7 @@ func take_back(uid: int) -> bool:
 	if not tray.has(uid):
 		return false
 	tray.erase(uid)
+	drop_idle_haggle()
 	return true
 
 
@@ -624,7 +629,34 @@ func haggle_why() -> String:
 		return H_USED
 	if ambush_left() <= 0:
 		return H_NO_AMBUSH
+	if _owed(false) <= 0:
+		return H_COVERED
+	if haggle_saving() <= 0:
+		return H_NO_SAVING
 	return ""
+
+
+## QA-Faithless-Choice: coins still owed on the balance on show with the tray as it is and Negotiation as held, with
+## or without 01S2
+func _owed(haggle: bool) -> int:
+	if event.is_empty() or run == null:
+		return 0
+	return int(offer_quote(int(event["base"]), tray_values(), holds(NEG), haggle)["due"])
+
+
+## QA-Faithless-Choice: coins 01S2 really saves on the balance on show (same tray, same Negotiation): owed without it
+## minus owed with it. The haggle is usable only when this is above 0
+func haggle_saving() -> int:
+	return maxi(0, _owed(false) - _owed(true))
+
+
+## QA-Faithless-Choice: the tray or the balance changed and 01S2 no longer saves anything: switch it off (it does
+## not come back on by itself if coins are owed again). Returns true when it was switched off
+func drop_idle_haggle() -> bool:
+	if haggle_on and haggle_why() != "":
+		haggle_on = false
+		return true
+	return false
 
 
 ## Switch 01S2 on / off for the balance on show (nothing is spent until the deal). Returns the reason it cannot
@@ -663,6 +695,7 @@ func pay() -> Dictionary:
 	if ev.pending_ransom.is_empty():
 		return {"reason": X_PAID}
 	var q := current_quote()
+	var saved := haggle_saving() if int(q["haggle_off"]) > 0 else 0     # QA-Faithless-Choice: what the ambush use really buys
 	var coins := int(q["due"])
 	if not run.wallet.can_afford(coins):
 		return {"reason": X_SHORT, "quote": q}
@@ -676,7 +709,7 @@ func pay() -> Dictionary:
 	for inst in given:
 		run.board.remove(inst.uid)
 	var id := String(event["id"])
-	if int(q["haggle_off"]) > 0:
+	if saved > 0:
 		run.skills.uses_left[String(AMBUSH)] = ambush_left() - 1
 		record.haggled[id] = true
 	if not record.paid.has(id):
@@ -684,7 +717,7 @@ func pay() -> Dictionary:
 	event = {}
 	tray.clear()
 	haggle_on = false
-	return {"reason": "", "quote": q, "given": given.size()}
+	return {"reason": "", "quote": q, "given": given.size(), "saved": saved}
 
 
 ## Refuse (the real refusal: Vitality as before). The tray items stay in the bag; the haggle is not spent
@@ -741,6 +774,7 @@ func load_save(d: Dictionary) -> Dictionary:
 			if run.board.get_item(int(uid)) != null and not tray.has(int(uid)):
 				tray.append(int(uid))
 	haggle_on = bool(d.get("haggle", false)) and not event.is_empty()
+	drop_idle_haggle()     # QA-Faithless-Choice: an old save with the switch on where it saves nothing reads back off
 	return {"reason": "", "notes": record.notes}
 
 
