@@ -15,13 +15,6 @@ float cut(vec2 p, float w, vec2 a, vec2 b, vec2 c) {
 	return smoothstep(-w,w,dist);
 }
 
-// x preserves the painted heart and A's original response. y carries
-// the grouped reflection. All triangles of one face share one timing.
-vec2 heart(float travel, vec2 center, float gain, float flash) {
-	float response = sweep_mode == WIDE ? gain*reflection(travel-axis(center),132.0) : 0.0;
-	return vec2(0.21+response,flash);
-}
-
 void fragment() {
 	vec4 c = texture(TEXTURE,UV);
 	vec2 size = 1.0/TEXTURE_PIXEL_SIZE;
@@ -44,82 +37,86 @@ void fragment() {
 	vec2 rim_s = vec2(207,492), rim_t = vec2(265,751), rim_u = vec2(995,705);
 	vec2 rim_v = vec2(296,329);
 
-	float travel = (seconds-0.90)*940.0;
+	// Align the center of all passes, leaving the idle cycle unchanged.
+	float travel = (seconds-0.90)*940.0*sweep_speed;
+	float position = dot(p-vec2(620.0,573.0),vec2(0.84,0.54));
+	float rim = refined ? 0.80 : 1.0;
+	// x holds the unchanged heart shading. y only affects reflections.
 	vec2 light = vec2(0.0);
 	// Traverse the crown from upper left to lower right. The entries
 	// within each group run along the diagonal, from top to bottom.
 	float flash;
 
 	flash = group_flash(travel,-390.0);
-	light.y += 0.53*flash*(cut(p,w,rim_c,rim_p,rim_d)
+	light.y += rim*0.53*flash*shade(position,-323.45,101.45)*(cut(p,w,rim_c,rim_p,rim_d)
 		+cut(p,w,rim_c,rim_d,d));
-	light.y += 0.46*flash*(cut(p,w,rim_c,d,rim_v)
+	light.y += rim*0.46*flash*shade(position,-386.21,35.51)*(cut(p,w,rim_c,d,rim_v)
 		+cut(p,w,rim_v,d,rim_b));
-	light.y += 0.79*flash*cut(p,w,rim_b,d,b);
-	light.y += 0.50*flash*(cut(p,w,rim_b,b,rim_s)
+	light.y += rim*0.79*flash*shade(position,-374.36,32.20)*cut(p,w,rim_b,d,b);
+	light.y += rim*0.50*flash*shade(position,-378.22,28.34)*(cut(p,w,rim_b,b,rim_s)
 		+cut(p,w,rim_s,b,rim_a));
-	light.y += 0.70*flash*cut(p,w,rim_a,b,a);
+	light.y += rim*0.70*flash*shade(position,-343.30,33.40)*cut(p,w,rim_a,b,a);
 
 	flash = group_flash(travel,-275.0);
-	light.y += 0.73*flash*(cut(p,w,rim_d,e,d)
+	light.y += rim*0.73*flash*shade(position,-244.36,106.34)*(cut(p,w,rim_d,e,d)
 		+cut(p,w,rim_d,f,e));
-	light += heart(travel,vec2(407,420),0.90,0.97*flash)*(cut(p,w,a,b,g)
+	light += vec2(0.21,0.97*flash*shade(position,-263.58,131.16))*(cut(p,w,a,b,g)
 		+cut(p,w,b,d,g)
 		+cut(p,w,d,e,g)
 		+cut(p,w,e,f,g));
-	light.y += 0.54*flash*cut(p,w,rim_a,a,rim_o);
+	light.y += rim*0.54*flash*shade(position,-310.28,43.90)*cut(p,w,rim_a,a,rim_o);
 
 	flash = group_flash(travel,-160.0);
-	light += heart(travel,vec2(485,514),0.64,0.91*flash)*cut(p,w,a,g,n);
-	light += heart(travel,vec2(432,608),0.88,0.75*flash)*cut(p,w,a,n,m);
-	light.y += 0.71*flash*cut(p,w,rim_o,a,m);
-	light.y += 0.41*flash*(cut(p,w,rim_o,m,rim_n)
+	light += vec2(0.21,0.91*flash*shade(position,-143.28,166.62))*cut(p,w,a,g,n);
+	light += vec2(0.21,0.75*flash*shade(position,-144.60,165.30))*cut(p,w,a,n,m);
+	light.y += rim*0.71*flash*shade(position,-237.68,101.30)*cut(p,w,rim_o,a,m);
+	light.y += rim*0.41*flash*shade(position,-169.19,97.57)*(cut(p,w,rim_o,m,rim_n)
 		+cut(p,w,rim_o,rim_n,rim_t));
 
 	flash = group_flash(travel,-50.0);
-	light.y += 0.60*flash*(cut(p,w,rim_d,rim_e,f)
+	light.y += rim*0.60*flash*shade(position,-92.56,129.44)*(cut(p,w,rim_d,rim_e,f)
 		+cut(p,w,f,rim_e,n));
-	light += heart(travel,vec2(578,465),0.91,0.99*flash)*cut(p,w,g,f,n);
-	light += heart(travel,vec2(571,650),1.04,1.04*flash)*cut(p,w,m,n,q);
-	light.y += 0.53*flash*cut(p,w,m,rim_m,rim_n);
+	light += vec2(0.21,0.99*flash*shade(position,-94.72,107.20))*cut(p,w,g,f,n);
+	light += vec2(0.21,1.04*flash*shade(position,6.94,143.32))*cut(p,w,m,n,q);
+	light.y += rim*0.53*flash*shade(position,-62.48,109.64)*cut(p,w,m,rim_m,rim_n);
 
 	flash = group_flash(travel,60.0);
-	light.y += 0.42*flash*(cut(p,w,rim_d,rim_q,rim_e)
+	light.y += rim*0.42*flash*shade(position,-40.45,181.55)*(cut(p,w,rim_d,rim_q,rim_e)
 		+cut(p,w,rim_q,rim_f,rim_e));
-	light.y += 1.05*flash*cut(p,w,rim_e,h,n);
-	light += heart(travel,vec2(731,695),0.99,1.00*flash)*(cut(p,w,n,r,q)
+	light.y += rim*1.05*flash*shade(position,19.18,20.30)*cut(p,w,rim_e,h,n);
+	light += vec2(0.21,1.00*flash*shade(position,156.41,143.93))*(cut(p,w,n,r,q)
 		+cut(p,w,q,r,tip));
-	light += heart(travel,vec2(659,788),0.94,0.98*flash)*cut(p,w,t,q,tip);
-	light += heart(travel,vec2(550,778),0.67,0.80*flash)*cut(p,w,m,t,tip);
-	light.y += 0.57*flash*cut(p,w,m,tip,rim_m);
-	light.y += 0.44*flash*cut(p,w,rim_n,rim_m,rim_l);
+	light += vec2(0.21,0.98*flash*shade(position,149.58,110.88))*cut(p,w,t,q,tip);
+	light += vec2(0.21,0.80*flash*shade(position,55.88,204.58))*cut(p,w,m,t,tip);
+	light.y += rim*0.57*flash*shade(position,57.08,203.38)*cut(p,w,m,tip,rim_m);
+	light.y += rim*0.44*flash*shade(position,80.52,212.10)*cut(p,w,rim_n,rim_m,rim_l);
 
 	flash = group_flash(travel,165.0);
-	light.y += 0.70*flash*(cut(p,w,rim_e,rim_f,i)
+	light.y += rim*0.70*flash*shade(position,79.07,73.49)*(cut(p,w,rim_e,rim_f,i)
 		+cut(p,w,rim_e,i,h));
-	light += heart(travel,vec2(831,447),1.00,0.92*flash)*(cut(p,w,n,h,k)
+	light += vec2(0.21,0.92*flash*shade(position,106.95,146.91))*(cut(p,w,n,h,k)
 		+cut(p,w,h,i,k)
 		+cut(p,w,i,j,k));
-	light += heart(travel,vec2(750,536),0.76,0.81*flash)*(cut(p,w,n,k,r)
+	light += vec2(0.21,0.81*flash*shade(position,139.40,126.92))*(cut(p,w,n,k,r)
 		+cut(p,w,k,j,r));
-	light += heart(travel,vec2(828,712),0.79,0.86*flash)*cut(p,w,r,s,tip);
-	light.y += 0.52*flash*cut(p,w,rim_m,tip,rim_l);
+	light += vec2(0.21,0.86*flash*shade(position,255.06,63.42))*cut(p,w,r,s,tip);
+	light.y += rim*0.52*flash*shade(position,200.08,152.92)*cut(p,w,rim_m,tip,rim_l);
 
 	flash = group_flash(travel,275.0);
-	light.y += 0.53*flash*cut(p,w,i,rim_f,rim_g);
-	light.y += 0.81*flash*cut(p,w,i,rim_g,j);
-	light += heart(travel,vec2(917,585),0.83,0.92*flash)*cut(p,w,r,j,s);
-	light.y += 0.73*flash*cut(p,w,s,rim_i,rim_j);
-	light.y += 0.54*flash*(cut(p,w,rim_j,rim_i,rim_k)
+	light.y += rim*0.53*flash*shade(position,164.12,76.24)*cut(p,w,i,rim_f,rim_g);
+	light.y += rim*0.81*flash*shade(position,210.46,73.30)*cut(p,w,i,rim_g,j);
+	light += vec2(0.21,0.92*flash*shade(position,252.86,61.22))*cut(p,w,r,j,s);
+	light.y += rim*0.73*flash*shade(position,322.18,62.60)*cut(p,w,s,rim_i,rim_j);
+	light.y += rim*0.54*flash*shade(position,318.48,66.30)*(cut(p,w,rim_j,rim_i,rim_k)
 		+cut(p,w,rim_j,rim_k,tip));
-	light.y += 0.55*flash*cut(p,w,tip,rim_k,rim_l);
+	light.y += rim*0.55*flash*shade(position,296.16,39.24)*cut(p,w,tip,rim_k,rim_l);
 
 	flash = group_flash(travel,385.0);
-	light.y += 0.45*flash*(cut(p,w,rim_g,rim_r,j)
+	light.y += rim*0.45*flash*shade(position,290.27,68.05)*(cut(p,w,rim_g,rim_r,j)
 		+cut(p,w,rim_r,rim_h,j));
-	light.y += 0.71*flash*cut(p,w,j,rim_h,s);
-	light.y += 0.44*flash*(cut(p,w,s,rim_h,rim_u)
+	light.y += rim*0.71*flash*shade(position,308.42,54.56)*cut(p,w,j,rim_h,s);
+	light.y += rim*0.44*flash*shade(position,356.99,43.91)*(cut(p,w,s,rim_h,rim_u)
 		+cut(p,w,s,rim_u,rim_i));
-	c.rgb = illuminate(c.rgb,p,light,travel);
+	c.rgb = illuminate(c.rgb,light);
 	COLOR = c;
 }

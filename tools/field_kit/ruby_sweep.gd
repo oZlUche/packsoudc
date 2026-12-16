@@ -4,8 +4,8 @@ extends Control
 const FONT := preload("res://assets/fonts/serif_regular.otf")
 const Art := preload("res://tools/field_kit/art.gd")
 const SWEEP := preload("res://tools/field_kit/ruby_sweep.gdshader")
-const LABELS := ["A    宽光单扫", "B1    切面接力", "B2    切面交叠"]
-const MODES := [1,6,7]
+const LABELS := ["原 B2    1×", "新版    1×", "新版    1.5×", "新版    2×"]
+const SPEEDS := [1.0,1.0,1.5,2.0]
 const SLOTS := {
 	"gold_bar": Vector2i(0,0), "dried_fruit": Vector2i(2,0), "meat_stew": Vector2i(3,0),
 	"ale": Vector2i(0,1), "blood_ruby": Vector2i(2,1), "imperial_seal": Vector2i(3,1),
@@ -49,7 +49,8 @@ func _ready() -> void:
 			var mat := ShaderMaterial.new()
 			mat.shader = SWEEP
 			sprite.material = mat
-			mat.set_shader_parameter("sweep_mode",MODES[i])
+			mat.set_shader_parameter("sweep_speed",SPEEDS[i])
+			mat.set_shader_parameter("refined",i > 0)
 			sprite.position = Vector2(_column(i),356 if native_px == 160 else 736)
 			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 			if native_px == 160:
@@ -66,7 +67,7 @@ func _ready() -> void:
 		_capture(args[-1],"--record" in args)
 
 func _column(i: int) -> int:
-	return 360+i*440
+	return 212+i*392
 
 func _time(t: float) -> void:
 	clock = fposmod(t,PERIOD)
@@ -103,7 +104,7 @@ func _label(words: String, x: int, y: int, fs: int, tint: String) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),Color("211d1a"))
-	_label("血色红宝石    ·    斜光与切面",800,72,36,"f5d6a5")
+	_label("血色红宝石    ·    切面渐变与扫光速度",800,72,36,"f5d6a5")
 	for i in LABELS.size():
 		var x := _column(i)
 		_label(LABELS[i],x,150,29,"eac58b")
