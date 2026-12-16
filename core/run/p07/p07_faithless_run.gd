@@ -12,7 +12,16 @@
 ## - Only the cards whose effect is wired into the real run are offered ([constant WIRED]); the others of the table are
 ##   not shown and never take a slot.
 ##
-## The record: {v, declared, slots: [{level, took, card}], chosen: [card id]}.
+## - The ransom: the real offer on the scale ([member NodeEvents.pending_ransom], merged when a second loss joins it)
+##   keeps one event id ([constant EVENT_KEY], given the first time the scale is read; saved with the offer). 01P2
+##   counts the dearest tray item 1.5 times (the first put on among equals), the extra capped at 25 % of the original
+##   total; 01S2 may give one ambush use left for 40 % of the original total, once an event and only when it really
+##   lowers the coins owed. Both come from [method P07FaithlessChoice.offer_quote] (rounded down each, no change). The
+##   one write is [method GameFlow.pay_ransom]: a stale confirmation (event, total, tray, haggle, uses left or coins
+##   owed changed) is refused before anything moves; a deal spends the ambush use only when the haggle saved coins.
+##
+## The record: {v, declared, slots: [{level, took, card}], chosen: [card id], events: n, paid: [event id],
+## haggled: [event id]}.
 class_name P07FaithlessRun
 extends RefCounted
 
@@ -23,6 +32,13 @@ const FLAG := &"p07_faithless_pick"
 const WIRED: Array[String] = ["01P2", "01S2"]
 ## Why: no record on this run (an older save, or a run started before this card)
 const R_OLD := "old_save"
+const NEG := "01P2"
+const HAGGLE := "01S2"
+const AMBUSH := &"ambush"
+## Key in [member NodeEvents.pending_ransom]: the event id of this scale
+const EVENT_KEY := "fl_event"
+## The confirmation no longer matches the scale
+const X_STALE := "stale"
 
 const TEXT := {
 	"c_01P2": {"zh": "谈判", "en": "Negotiation"},
@@ -32,6 +48,25 @@ const TEXT := {
 	"r_01S2": {"zh": "求饶天平打开时：可交出 1 次剩余偷袭，抵原总报价的 40%。成交才扣；不足、撤回或拒绝不扣",
 		"en": "When the ransom scale opens: give up one ambush use left to cover 40% of the original total. Spent only on a deal; not when short, withdrawn or refused"},
 	"ribbon": {"zh": "专属", "en": "Own"},
+	"d_head": {"zh": "安德烈乌斯的门道", "en": "Andreus's ways"},
+	"d_price": {"zh": "原总报价 %d 金", "en": "Asked in all: %d coins"},
+	"d_tray": {"zh": "托盘估值 %d", "en": "Tray worth %d"},
+	"d_neg": {"zh": "谈判：【%s】多抵 %d", "en": "Negotiation: %s covers %d more"},
+	"d_neg_cap": {"zh": "（到了上限）", "en": " (at the cap)"},
+	"d_neg_none": {"zh": "谈判：托盘上还没有东西", "en": "Negotiation: the tray is empty"},
+	"d_haggle_on": {"zh": "讨个价：抵 %d，成交时交出 1 次偷袭", "en": "Haggle: covers %d, one ambush use given on the deal"},
+	"d_haggle_save": {"zh": "用 1 次偷袭，少付 %d 金", "en": "Use 1 ambush to save %d gold."},
+	"d_ambush": {"zh": "偷袭 %d 次 → 成交后 %d 次", "en": "Ambush %d → %d after the deal"},
+	"d_due": {"zh": "还需补 %d 金", "en": "%d coins still to add"},
+	"d_over": {"zh": "多出 %d，不找零", "en": "%d over, no change"},
+	"k_haggle": {"zh": "讨个价", "en": "Haggle"},
+	"k_haggle_off": {"zh": "不讨价", "en": "No haggle"},
+	"h_used": {"zh": "讨个价：这一回已经用过", "en": "Haggle: used on this one already"},
+	"h_no_ambush": {"zh": "讨个价：偷袭次数用完了", "en": "Haggle: no ambush use left"},
+	"h_covered": {"zh": "已抵足，无需讨价", "en": "Already covered."},
+	"h_no_saving": {"zh": "这次讨价省不了钱", "en": "No savings on this offer."},
+	"h_free": {"zh": "讨个价：这一回不用付钱", "en": "Haggle: nothing to pay"},
+	"stale": {"zh": "天平上有变化，请再确认一次", "en": "The scale changed; confirm again"},
 	"note_slot": {"zh": "无信者：选一张安德烈乌斯的专属牌，或照原样选一张通用牌", "en": "Faithless: take one of Andreus's own cards, or a general card as usual"},
 }
 
@@ -58,7 +93,7 @@ static func declared(meta: MetaState, faith: StringName, faith_on: bool, tutoria
 static func start(run: RunState, is_declared: bool) -> void:
 	if run == null or has_record(run):
 		return
-	run.faithless_run = {"v": VERSION, "declared": is_declared, "slots": [], "chosen": []}
+	run.faithless_run = {"v": VERSION, "declared": is_declared, "slots": [], "chosen": [], "events": 0, "paid": [], "haggled": []}
 
 
 ## A saved record read back (numbers come back from the save text as floats): the same shape with ints; anything
@@ -75,7 +110,16 @@ static func restore(raw: Variant) -> Dictionary:
 	for c in d.get("chosen", []):
 		if WIRED.has(String(c)) and not picked.has(String(c)):
 			picked.append(String(c))
-	return {"v": VERSION, "declared": bool(d.get("declared", false)), "slots": rows, "chosen": picked}
+	var paid: Array = []
+	for e in d.get("paid", []):
+		if not paid.has(String(e)):
+			paid.append(String(e))
+	var haggled: Array = []
+	for e in d.get("haggled", []):
+		if not haggled.has(String(e)):
+			haggled.append(String(e))
+	return {"v": VERSION, "declared": bool(d.get("declared", false)), "slots": rows, "chosen": picked,
+		"events": maxi(0, int(d.get("events", 0))), "paid": paid, "haggled": haggled}
 
 
 static func has_record(run: RunState) -> bool:
@@ -195,6 +239,184 @@ static func skip(lv: LevelModule) -> bool:
 	if bool(st.get("open", false)):
 		(run.faithless_run["slots"] as Array).append({"level": int(st["level"]), "took": "", "card": false})
 	return true
+#endregion
+
+
+#region the ransom
+## A ransom is on the scale and Andreus holds Negotiation or Haggle in effect now
+static func in_play(run: RunState) -> bool:
+	return run != null and run.events != null and not run.events.pending_ransom.is_empty() and (holds(run, NEG) or holds(run, HAGGLE))
+
+
+## The scale's event id ("" = none); [param bind] gives one the first time (kept in the offer, saved with it)
+static func event_id(run: RunState, bind: bool = true) -> String:
+	if run == null or run.events == null or run.events.pending_ransom.is_empty():
+		return ""
+	var pr := run.events.pending_ransom
+	if pr.has(EVENT_KEY):
+		return String(pr[EVENT_KEY])
+	if not bind or not has_record(run):
+		return ""
+	var n := int(run.faithless_run.get("events", 0)) + 1
+	run.faithless_run["events"] = n
+	pr[EVENT_KEY] = "r%d" % n
+	return String(pr[EVENT_KEY])
+
+
+static func _list(run: RunState, key: String) -> Array:
+	if not has_record(run):
+		return []
+	if not (run.faithless_run.get(key, null) is Array):
+		run.faithless_run[key] = []
+	return run.faithless_run[key]
+
+
+static func ambush_left(run: RunState) -> int:
+	return run.skills.uses_of(AMBUSH) if run != null and run.skills != null else 0
+
+
+static func _values(run: RunState, given: Array) -> Array:
+	return given.map(func(inst) -> int: return run.events.ransom_value_of(inst as ItemInstance))
+
+
+## The tray item Negotiation counts 1.5 times: the dearest, the first put on among equals (-1 = none)
+static func neg_uid(run: RunState, given: Array) -> int:
+	var best := -1
+	var top := 0
+	for inst in given:
+		var v := run.events.ransom_value_of(inst as ItemInstance)
+		if v > top:
+			top = v
+			best = (inst as ItemInstance).uid
+	return best
+
+
+static func _owed(run: RunState, given: Array, haggle: bool) -> int:
+	return int(P07FaithlessChoice.offer_quote(int(run.events.pending_ransom.get("price", 0)), _values(run, given), holds(run, NEG), haggle)["due"])
+
+
+## Coins Haggle really saves on the scale as it is (same tray, same Negotiation)
+static func saving(run: RunState, given: Array) -> int:
+	if run == null or run.events.pending_ransom.is_empty():
+		return 0
+	return maxi(0, _owed(run, given, false) - _owed(run, given, true))
+
+
+## Why Haggle cannot be switched on now ("" = it can): P07FaithlessChoice H_* reasons
+static func haggle_why(run: RunState, given: Array) -> String:
+	if run == null or run.events.pending_ransom.is_empty():
+		return P07FaithlessChoice.X_NO_EVENT
+	if not holds(run, HAGGLE):
+		return P07FaithlessChoice.H_PAUSED if chosen(run).has(HAGGLE) else P07FaithlessChoice.H_NOT_HELD
+	if int(run.events.pending_ransom.get("price", 0)) <= 0:
+		return P07FaithlessChoice.H_FREE
+	if _list(run, "haggled").has(event_id(run, false)):
+		return P07FaithlessChoice.H_USED
+	if ambush_left(run) <= 0:
+		return P07FaithlessChoice.H_NO_AMBUSH
+	if _owed(run, given, false) <= 0:
+		return P07FaithlessChoice.H_COVERED
+	if saving(run, given) <= 0:
+		return P07FaithlessChoice.H_NO_SAVING
+	return ""
+
+
+## The scale as it stands: the 1T quote plus {event, tray (uids in order), neg_uid, haggle (used), saving, ambush,
+## ambush_after, credit (what the cards add to the pan)}. [param haggle] = the switch on the screen ({} = no ransom)
+static func quote(run: RunState, given: Array, haggle: bool) -> Dictionary:
+	if run == null or run.events == null or run.events.pending_ransom.is_empty():
+		return {}
+	var use := haggle and haggle_why(run, given) == ""
+	var q := P07FaithlessChoice.offer_quote(int(run.events.pending_ransom.get("price", 0)), _values(run, given), holds(run, NEG), use)
+	q["event"] = event_id(run)
+	q["tray"] = given.map(func(inst) -> int: return (inst as ItemInstance).uid)
+	q["neg_uid"] = neg_uid(run, given) if holds(run, NEG) else -1
+	q["haggle"] = use
+	q["saving"] = saving(run, given) if use else 0
+	q["ambush"] = ambush_left(run)
+	q["ambush_after"] = ambush_left(run) - (1 if use else 0)
+	q["credit"] = int(q["neg_extra"]) + int(q["haggle_off"])
+	return q
+
+
+## What the screen confirms: the scale as it showed it
+static func stamp(q: Dictionary) -> Dictionary:
+	return {"event": q.get("event", ""), "price": q.get("price", 0), "tray": q.get("tray", []), "haggle": q.get("haggle", false),
+		"ambush": q.get("ambush", 0), "due": q.get("due", 0)}
+
+
+## Before the one write: {reason, credit, quote}. Not in play = no credit. [param deal] = the screen's [method stamp]
+## ({} = no confirmation to check: Negotiation still counts by itself, Haggle stays off)
+static func plan(run: RunState, given: Array, deal: Dictionary) -> Dictionary:
+	if not in_play(run):
+		return {"reason": "", "credit": 0, "quote": {}}
+	var q := quote(run, given, bool(deal.get("haggle", false)))
+	if not deal.is_empty() and JSON.stringify(stamp(q)) != JSON.stringify(stamp(deal)):
+		return {"reason": X_STALE, "credit": 0, "quote": q}
+	return {"reason": "", "credit": int(q["credit"]), "quote": q}
+
+
+## After the deal went through ([method NodeEvents.pay_ransom] returned ""): the ambush use only when Haggle saved
+## coins, the event recorded once
+static func after_pay(run: RunState, made: Dictionary) -> void:
+	var q: Dictionary = made.get("quote", {})
+	var id := String(q.get("event", ""))
+	if q.is_empty() or id == "":
+		return
+	if bool(q.get("haggle", false)) and int(q.get("saving", 0)) > 0 and not _list(run, "haggled").has(id):
+		if run.skills.spend_use(AMBUSH):
+			_list(run, "haggled").append(id)
+	if not _list(run, "paid").has(id):
+		_list(run, "paid").append(id)
+
+
+## Player-facing lines for the scale (the screen shows them in order)
+static func lines(run: RunState, q: Dictionary, given: Array) -> Array[String]:
+	var out: Array[String] = []
+	if q.is_empty():
+		return out
+	out.append(tx("d_price") % int(q["price"]))
+	out.append(tx("d_tray") % int(q["items"]))
+	if holds(run, NEG):
+		var uid := int(q.get("neg_uid", -1))
+		var named := ""
+		for inst in given:
+			if (inst as ItemInstance).uid == uid:
+				named = Names.of((inst as ItemInstance).def)
+		if uid < 0:
+			out.append(tx("d_neg_none"))
+		else:
+			var capped := int(q["neg_extra"]) < floori(float(int(q["top"]) * P07FaithlessChoice.NEG_EXTRA_PCT) / 100.0)
+			out.append(tx("d_neg") % [named, int(q["neg_extra"])] + (tx("d_neg_cap") if capped else ""))
+	if holds(run, HAGGLE):
+		if bool(q["haggle"]):
+			out.append(tx("d_haggle_on") % int(q["haggle_off"]))
+		out.append(tx("d_ambush") % [int(q["ambush"]), int(q["ambush_after"])])
+	out.append(tx("d_due") % int(q["due"]))
+	if int(q["over"]) > 0:
+		out.append(tx("d_over") % int(q["over"]))
+	return out
+
+
+## The line under the Haggle key: what it saves now, or why it cannot be used ("" = Haggle not held)
+static func haggle_line(run: RunState, given: Array) -> String:
+	if not holds(run, HAGGLE):
+		return ""
+	var because := haggle_why(run, given)
+	match because:
+		"":
+			return tx("d_haggle_save") % saving(run, given)
+		P07FaithlessChoice.H_USED:
+			return tx("h_used")
+		P07FaithlessChoice.H_NO_AMBUSH:
+			return tx("h_no_ambush")
+		P07FaithlessChoice.H_COVERED:
+			return tx("h_covered")
+		P07FaithlessChoice.H_NO_SAVING:
+			return tx("h_no_saving")
+		P07FaithlessChoice.H_FREE:
+			return tx("h_free")
+	return ""
 #endregion
 
 

@@ -1,7 +1,9 @@
 extends SceneTree
 ## P07-L1-04 截图（隔离存档 `user://test_p07_faithless_run_shot_*`）：正式场景，安德烈乌斯种子 38。
 ## 1 出发页信仰横条点了「无信者」→ 出发 → 升到 6 级 → 普通牌照原样 → 2 6 级质变位：原通用回退 + 谈判、讨个价 →
-## 点谈判 → 升到 12 级 → 3 12 级只剩讨个价 → 4 对照：没点「无信者」的同一位（原提示、只有通用牌）。
+## 点谈判 → 升到 12 级 → 3 12 级只剩讨个价 → 拿讨个价 → 输一场（测试控制：空配装必输）→ 托盘放一把刀 →
+## 5 天平左边一栏（原总报价、托盘、谈判多抵、偷袭、还需补；讨个价能省多少）→ 6 开讨个价 →
+## 7 对照：没点「无信者」的 6 级位（原提示、只有通用牌）。
 ##     xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_faithless_run_shot.gd -- <outdir> [zh|en]
 ## 字号：PACKSDC_TEXT_SIZE=small|medium|large
 const Formal := preload("res://tests/run/p04_formal.gd")
@@ -74,6 +76,18 @@ func _process(_d: float) -> bool:
 		_slot(12)
 	elif _f == 60:
 		shot("3_slot12")
+		var key := _map.level_pick_panel().find_child("Own_01S2", true, false) as Button
+		if key != null:
+			key.pressed.emit()
+		var scr = Flow._to_ransom(_g, [])
+		var knife := ItemInstance.create(_g.flow.run.items.get_def(&"knife"))
+		_g.flow.run.board.try_add(knife, true)
+		print("RANSOM ", scr.deal_panel() != null, " ", scr.offer(knife.uid))
+	elif _f == 80:
+		shot("5_ransom")
+		_g.overlay().set_haggle(true)
+	elif _f == 100:
+		shot("6_haggle_on")
 		Flow._free(_g)
 		_g = Formal.game(root, Flow.PREFIX + "_shot")
 		UiText.lang = lang
@@ -85,8 +99,8 @@ func _process(_d: float) -> bool:
 		_g.flow.pick_spawn(_g.flow.run.map.entry_ids[0])
 		_map = _g.base()
 		_slot(6)
-	elif _f == 80:
-		shot("4_control")
+	elif _f == 120:
+		shot("7_control")
 		Flow._free(_g)
 		return true
 	return false

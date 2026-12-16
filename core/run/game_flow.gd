@@ -1936,11 +1936,17 @@ func close_altar() -> void:
 #region 求饶（256）
 ## 天平上成交：[param coins] 从钱包出，[param given] 是托盘上的道具（屏已经把它们从包里拿出来了，成交就丢掉）。
 ## 返回空串 = 成交；否则是原因（什么都不动）
-func pay_ransom(coins: int, given: Array = []) -> String:
+## P07-L1-04：无信的安德烈乌斯持谈判 / 讨个价时，[param deal] 是天平屏确认的那一刻（[method P07FaithlessRun.stamp]，空 = 不讨价、谈判照样自动算）；
+## 对不上就先拒绝（什么都不动），成交后讨个价真省了钱才扣一次偷袭
+func pay_ransom(coins: int, given: Array = [], deal: Dictionary = {}) -> String:
 	if run == null or run.is_over():
 		return UiText.t("ransom.none")
-	var why := run.events.pay_ransom(coins, given)
+	var plan := P07FaithlessRun.plan(run, given, deal)
+	if String(plan["reason"]) != "":
+		return P07FaithlessRun.tx("stale")
+	var why := run.events.pay_ransom(coins, given, int(plan["credit"]))
 	if why == "":
+		P07FaithlessRun.after_pay(run, plan)
 		save()
 		_flush()
 	return why

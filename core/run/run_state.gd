@@ -1966,6 +1966,8 @@ static func from_dict(
 		var rc = pr.get("content", {})
 		s.events.pending_ransom = {"node": int(pr["node"]), "type": String(pr.get("type", "battle")),
 			"content": (rc as Dictionary).duplicate(true) if rc is Dictionary else {}, "cost": int(pr.get("cost", 1)), "price": int(pr.get("price", 0))}
+		if pr.has(P07FaithlessRun.EVENT_KEY):
+			s.events.pending_ransom[P07FaithlessRun.EVENT_KEY] = String(pr[P07FaithlessRun.EVENT_KEY])     # P07-L1-04：这张天平的事件号读档不重给
 	if int(d.get("battle_scale", 0)) < BATTLE_SCALE:
 		for held in [s.events.pending_battle, s.events.pending_ransom]:
 			if (held as Dictionary).get("content", null) is Dictionary:

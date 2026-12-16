@@ -1029,13 +1029,14 @@ func ransom_weight(coins: int, given: Array) -> int:
 
 ## 成交：从钱包拿 [param coins]，[param given] 里的道具归对方（调用方已经从包里拿出来放在托盘上，成交后丢掉），体力不扣。
 ## 不够开价、钱不够、没有等着的：返回原因，什么都不动
-func pay_ransom(coins: int, given: Array = []) -> String:
+## P07-L1-04：[param credit] = 安德烈乌斯的谈判 / 讨个价在左盘上多抵的（[method P07FaithlessRun.plan] 算好；不找零）
+func pay_ransom(coins: int, given: Array = [], credit: int = 0) -> String:
 	if pending_ransom.is_empty():
 		return UiText.t("ransom.none")
 	coins = maxi(0, coins)
 	if wallet == null or not wallet.can_afford(coins):
 		return UiText.t("ransom.short")
-	if ransom_weight(coins, given) < int(pending_ransom.get("price", 0)):
+	if ransom_weight(coins, given) + maxi(0, credit) < int(pending_ransom.get("price", 0)):
 		return UiText.t("ransom.short")
 	var node := ransom_node()
 	if coins > 0:

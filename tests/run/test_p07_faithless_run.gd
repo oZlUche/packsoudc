@@ -40,10 +40,46 @@ static func _begin(c: TestSupport.Content, f: GameFlow, who: StringName = &"andr
 
 ## A declared faithless Andreus run (the pantheon picker's 「无信者」 first)
 static func _faithless(c: TestSupport.Content) -> RunState:
+	var f := _faithless_flow(c)
+	return f.run if f != null else null
+
+
+static func _faithless_flow(c: TestSupport.Content) -> GameFlow:
 	var f := _flow(c)
 	if not f.choose_god(&""):
 		return null
-	return _begin(c, f)
+	return f if _begin(c, f) != null else null
+
+
+## A faithless Andreus who took [param cards] on the real slots 6, 12, ... in this order; 2000 coins; a lost fight on
+## the scale (the real offer), its total set to [param price] when > 0 (constructed: the card's hand numbers)
+static func _holder(c: TestSupport.Content, cards: Array, price: int = 0) -> GameFlow:
+	var f := _faithless_flow(c)
+	if f == null:
+		return null
+	var run := f.run
+	var lv := LevelModule.of(run)
+	var at := 6
+	_walk(run)
+	for cid in cards:
+		_to_level(lv, at)
+		_walk(run)
+		P07FaithlessRun.take(run, String(cid))
+		at += 6
+	_walk(run)
+	run.wallet.earn(2000)
+	run.hooks.register(&"player_spec", func() -> CombatantSpec: return BattleCompiler.compile_board(null))
+	var node := CS._battle_node(run)
+	run.events.pending_battle = {"node": node.id, "type": "battle", "content": node.content.duplicate(true), "kind": "node"}
+	f.start_battle()
+	f.resume()
+	if price > 0 and not run.events.pending_ransom.is_empty():
+		run.events.pending_ransom["price"] = price
+	return f
+
+
+static func _knife(c: TestSupport.Content) -> ItemInstance:
+	return ItemInstance.create(c.items.get_def(&"knife"))
 
 
 ## Level up to [param to] through the real gain
@@ -234,4 +270,103 @@ static func run_closed(t: TestCase) -> void:
 	run.select_faith(&"brute")
 	t.eq([P07FaithlessRun.why(run), P07FaithlessRun.holds(run, "01P2"), P07FaithlessRun.chosen(run)], [F.F_FAITH, false, ["01P2"] as Array[String]],
 		"后来奉了神：牌暂停（记录留着）")
+	Support.cleanup(PREFIX)
+
+
+static func run_ransom_ways(t: TestCase) -> void:
+	t.begin("P07-L1-04 · A1 求饶四种用法（原价 100、托盘一件刀）：无牌、只谈判、只讨个价、两张都用，各补多少金；讨个价那两种各耗一次偷袭；钱包、实物唯一去向、休息补次")
+	var c := _content()
+	t.eq([0, 1, 2, 3].map(func(k): return int(F.offer_quote(100, [40], k % 2 == 1, k >= 2)["due"])), [60, 40, 20, 0], "卡上手算：原价 100、托盘 40：补 60、40、20、0")
+	var v := 0
+	var rows: Array = []
+	var want: Array = []
+	for way in [[[], false], [["01P2"], false], [["01S2"], true], [["01P2", "01S2"], true]]:
+		var f := _holder(c, way[0], 100)
+		if f == null or f.run.events.pending_ransom.is_empty():
+			t.check(false, "开出天平（%s）" % [way[0]])
+			return
+		var run := f.run
+		var knife := _knife(c)
+		v = run.events.ransom_value_of(knife)
+		var neg := mini(floori(v / 2.0), 25) if (way[0] as Array).has("01P2") else 0
+		var off := 40 if bool(way[1]) else 0
+		want.append([maxi(0, 100 - v - neg - off), 1 if bool(way[1]) else 0])
+		var q := P07FaithlessRun.quote(run, [knife], bool(way[1]))
+		var m0 := run.wallet.balance
+		var a0 := run.skills.uses_of(&"ambush")
+		var why := f.pay_ransom(int(q.get("due", 100 - v)), [knife], P07FaithlessRun.stamp(q) if not q.is_empty() else {})
+		rows.append([m0 - run.wallet.balance, a0 - run.skills.uses_of(&"ambush")])
+		t.check(why == "" and run.events.pending_ransom.is_empty(), "%s：成交（%s）" % [way[0], why])
+		if bool(way[1]):
+			t.eq(P07FaithlessRun._list(run, "haggled").size(), 1, "讨个价记在这一回上")
+			run.skills.on_rest()
+			t.eq(run.skills.uses_of(&"ambush"), a0, "休息点补回 1 次，下一战照常能偷袭")
+	t.eq(rows, want, "刀估 %d：手算各补多少、耗几次偷袭（无牌 / 只谈判 / 只讨个价 / 两张都用）" % v)
+	Support.cleanup(PREFIX)
+
+
+static func run_ransom_guard(t: TestCase) -> void:
+	t.begin("P07-L1-04 · 天平的身份与一次成交：同一张天平一个事件号（合并、存读不变）；换物后旧确认被拒、什么都不动；已抵足不能讨价、自动关；次数不足；重复确认；拒绝不扣次")
+	var c := _content()
+	var f := _holder(c, ["01P2", "01S2"])
+	if f == null or f.run.events.pending_ransom.is_empty():
+		t.check(false, "开出天平")
+		return
+	var run := f.run
+	var id := P07FaithlessRun.event_id(run)
+	t.eq([id, P07FaithlessRun.event_id(run)], ["r1", "r1"], "第一次读天平给事件号，再读不变")
+	var price0 := int(run.events.pending_ransom["price"])
+	var node := run.events.ransom_node()
+	run.events._offer_ransom(node, &"battle", node.content, 1)
+	t.check(int(run.events.pending_ransom["price"]) > price0 and P07FaithlessRun.event_id(run) == id, "又输一场合并到同一张天平：原总报价相加，事件号不变")
+	var back := RunSave.from_text(RunSave.to_text(run), run.items, run.enemies, run.sets)
+	t.eq([P07FaithlessRun.event_id(back, false), int(back.events.pending_ransom["price"]), P07FaithlessRun.chosen(back)], [id, int(run.events.pending_ransom["price"]), ["01P2", "01S2"] as Array[String]],
+		"读档回来：同一个事件号、同一个合并原价、两张牌都在")
+	var k1 := _knife(c)
+	var q := P07FaithlessRun.quote(run, [k1], true)
+	t.check(bool(q["haggle"]) and int(q["saving"]) > 0, "讨个价有资格：少付 %d 金" % int(q.get("saving", 0)))
+	var m0 := run.wallet.balance
+	var a0 := run.skills.uses_of(&"ambush")
+	var k2 := _knife(c)
+	var stale := f.pay_ransom(int(q["due"]), [k1, k2], P07FaithlessRun.stamp(q))
+	t.eq([stale, run.wallet.balance, run.skills.uses_of(&"ambush"), run.events.pending_ransom.is_empty()], [P07FaithlessRun.tx("stale"), m0, a0, false],
+		"托盘换了以后的旧确认：拒绝，钱、次数、天平都不动")
+	var price := int(run.events.pending_ransom["price"])
+	var many: Array = []
+	while P07FaithlessRun._owed(run, many, false) > 0 and many.size() < 200:
+		many.append(_knife(c))
+	t.eq(P07FaithlessRun.haggle_why(run, many), F.H_COVERED, "托盘已抵足：不能讨价（%d 件）" % many.size())
+	var covered := P07FaithlessRun.quote(run, many, true)
+	t.eq([bool(covered["haggle"]), int(covered["due"])], [false, 0], "开着也自动不算：不交偷袭")
+	run.skills.uses_left["ambush"] = 0
+	t.eq(P07FaithlessRun.haggle_why(run, [k1]), F.H_NO_AMBUSH, "偷袭用完：不能讨价")
+	run.skills.uses_left["ambush"] = a0
+	var good := P07FaithlessRun.quote(run, [k1], true)
+	t.eq(f.pay_ransom(int(good["due"]), [k1], P07FaithlessRun.stamp(good)), "", "按当前天平确认：成交")
+	t.eq([m0 - run.wallet.balance, a0 - run.skills.uses_of(&"ambush"), P07FaithlessRun._list(run, "paid"), P07FaithlessRun._list(run, "haggled")],
+		[int(good["due"]), 1, [id], [id]], "只付剩余应付、只扣 1 次偷袭，这一回记一次")
+	t.ne(f.pay_ransom(0, [k1], P07FaithlessRun.stamp(good)), "", "重复确认：没有等着的天平")
+	t.eq(run.skills.uses_of(&"ambush"), a0 - 1, "重复确认不再扣次")
+	t.check(price > 0, "原总报价 %d" % price)
+	# refusing spends nothing
+	var g := _holder(c, ["01S2"])
+	var a1 := g.run.skills.uses_of(&"ambush")
+	P07FaithlessRun.quote(g.run, [_knife(c)], true)
+	g.refuse_ransom()
+	t.eq([g.run.skills.uses_of(&"ambush"), P07FaithlessRun._list(g.run, "haggled")], [a1, []], "不求饶：讨个价不扣次")
+	Support.cleanup(PREFIX)
+
+
+static func run_ransom_a3(t: TestCase) -> void:
+	t.begin("P07-L1-04 · A3 判定口径（1T 9fbddaa9e）：报价 30、谈判在手、单件 18 → 讨价少付 5；再加一件 18 → 已抵足、讨价不省钱；同价只算先放的那一件")
+	t.eq([int(F.offer_quote(30, [18], true, false)["due"]), int(F.offer_quote(30, [18], true, true)["due"])], [5, 0], "单件 18：不讨价补 5，讨价补 0（少付 5）")
+	t.eq([int(F.offer_quote(30, [18, 18], true, false)["due"]), int(F.offer_quote(30, [18, 18], true, true)["due"])], [0, 0], "两件 18：本来就抵足，讨价少付 0")
+	var c := _content()
+	var f := _holder(c, ["01P2"])
+	if f == null or f.run.events.pending_ransom.is_empty():
+		t.check(false, "开出天平")
+		return
+	var a := _knife(c)
+	var b := _knife(c)
+	t.eq([P07FaithlessRun.neg_uid(f.run, [a, b]), P07FaithlessRun.neg_uid(f.run, [b, a])], [a.uid, b.uid], "同价两件：谈判算先放上托盘的那一件")
 	Support.cleanup(PREFIX)
