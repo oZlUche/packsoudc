@@ -100,7 +100,7 @@ const REASONS: Array[String] = [X_STALE, X_NO_ENC, X_OPEN, X_BUSY, X_ENDED, X_FO
 static func fresh(run_id: String, role: String = ANDREUS) -> Dictionary:
 	return {"v": V, "run": run_id, "role": role, "left": START, "cap": START, "keep": 0, "spent": 0,
 		"first_spend_up": -1, "ups_opened": 0, "enemies": {}, "enc": _no_enc(), "enc_no": 0, "ver": 0, "done": {},
-		"rests": [], "ups": {}, "up_order": [], "cards": {}, "hist": []}
+		"rests": [], "ups": {}, "up_order": [], "cards": {}, "map": "", "faith": "", "hist": []}
 
 
 static func _no_enc() -> Dictionary:
