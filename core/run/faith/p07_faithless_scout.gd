@@ -62,14 +62,21 @@ const R_UNKNOWN := "unknown"         # the try left something of that side out, 
 
 
 ## A fight context where no random roll happens: a chance roll answers "not this time", a pick takes the first.
-## Counts the rolls it answered
+## Counts the rolls it answered. QA-Faithless-Scout (ruling 2026-12-16): a pick among two or more is not a known
+## answer, so the first one is kept: [member pick_seq] = the next event number then (events from it on may hang on
+## the pick), [member pick_t] = the fight time then; -1 = none
 class Calm:
 	extends BattleContext
 	var rolls := 0
+	var pick_seq := -1
+	var pick_t := -1
 
 	func roll(_purpose: String, lo: int, hi: int, need: int = -1) -> int:
 		if need < 0:
 			rolls += 1
+			if hi > lo and pick_seq < 0:
+				pick_seq = event_seq
+				pick_t = now
 			return lo
 		if need >= lo and need < hi:
 			rolls += 1
@@ -172,7 +179,7 @@ static func hide_ledger(hits: Array, on: bool) -> Dictionary:
 			out["first_loss_without"] = t
 		if hp - cut > 0 and int(out["first_loss"]) < 0:
 			out["first_loss"] = t
-		rows.append({"t": t, "dot": dot, "hp": hp, "cut": cut, "left": hp - cut, "uid": int(h.get("uid", 0))})
+		rows.append({"t": t, "dot": dot, "hp": hp, "cut": cut, "left": hp - cut, "uid": int(h.get("uid", 0)), "seq": int(h.get("seq", -1))})
 	out["rows"] = rows
 	out["kept"] = bool(out["whole"]) and not bool(out["dot_first"])
 	return out
@@ -181,12 +188,12 @@ static func hide_ledger(hits: Array, on: bool) -> Dictionary:
 ## Try the first [param seconds] of the fight at [param node] with [param rs]'s bag as it is: the real battle rules on
 ## copies of both sides, no random roll happening, nothing settled. {ok, seconds, me_first {uid, t}, foe_first, short
 ## {uid, t} (first own stamina miss), loss {uid, t, dot} (first Health lost), hits (enemy hits on you, time order),
-## ended (when a side fell, -1), rolls (random rolls not made), left_out (enemy items the try leaves out), names
-## {"uid": item id} for both sides}; an empty
-## {uid, t} has t = -1
+## ended (when a side fell, -1), rolls (random rolls not made), pick {seq, t} (the first random pick, see [Calm]),
+## left_out (enemy items the try leaves out), names {"uid": item id} for both sides}; an empty {uid, t} has t = -1.
+## Every event row also has its event number "seq" (ended: "ended_seq")
 static func trial(rs: RunState, node: MapNode, seconds: float) -> Dictionary:
 	var out := {"ok": false, "seconds": seconds, "me_first": {"uid": 0, "t": -1}, "foe_first": {"uid": 0, "t": -1}, "short": {"uid": 0, "t": -1},
-		"loss": {"uid": 0, "t": -1, "dot": false}, "hits": [], "ended": -1, "rolls": 0, "left_out": 0, "names": {}}
+		"loss": {"uid": 0, "t": -1, "dot": false}, "other_loss": {"uid": 0, "t": -1}, "hits": [], "ended": -1, "ended_seq": -1, "rolls": 0, "pick": {"seq": -1, "t": -1}, "left_out": 0, "names": {}}
 	if rs == null or node == null or rs.events == null or not EnemyKit.has_enemy(node.content):
 		return out
 	var ev := rs.events
@@ -229,51 +236,105 @@ static func trial(rs: RunState, node: MapNode, seconds: float) -> Dictionary:
 				if route == DamagePacket.Route.ATTACK and src >= 0 and src != e.side:
 					var first: Dictionary = out["me_first" if src == 0 else "foe_first"]
 					if int(first["t"]) < 0:
-						out["me_first" if src == 0 else "foe_first"] = {"uid": uid, "t": e.time}
+						out["me_first" if src == 0 else "foe_first"] = {"uid": uid, "t": e.time, "seq": e.seq}
 				if e.side != 0:
 					continue
 				var dot := route == DamagePacket.Route.DOT
 				if amount > 0 and int((out["loss"] as Dictionary)["t"]) < 0:
-					out["loss"] = {"uid": uid, "t": e.time, "dot": dot}
+					out["loss"] = {"uid": uid, "t": e.time, "dot": dot, "seq": e.seq}
 				if dot or src == 1:
-					hits.append({"t": e.time, "dot": dot, "hp": amount, "uid": uid})
+					hits.append({"t": e.time, "dot": dot, "hp": amount, "uid": uid, "seq": e.seq})
+				elif amount > 0 and int((out["other_loss"] as Dictionary)["t"]) < 0:
+					out["other_loss"] = {"uid": uid, "t": e.time, "seq": e.seq}     # QA-Faithless-Scout: Health lost to neither (Hiding Place never covers it)
 			BattleEvent.ITEM_SKIPPED:
 				if e.side == 0 and int((out["short"] as Dictionary)["t"]) < 0 \
 						and String(e.payload.get(RuleEngine.SHORT, "")) == String(BattleStats.RES_STAMINA):
-					out["short"] = {"uid": int(e.payload.get("uid", 0)), "t": e.time}
+					out["short"] = {"uid": int(e.payload.get("uid", 0)), "t": e.time, "seq": e.seq}
 			BattleEvent.DIED:
 				if int(out["ended"]) < 0:
 					out["ended"] = e.time
+					out["ended_seq"] = e.seq
 	out["hits"] = hits
 	out["rolls"] = ctx.rolls
+	out["pick"] = {"seq": ctx.pick_seq, "t": ctx.pick_t}
 	out["ok"] = true
 	return out
 
 
-## The three rows 01S3 shows for try [param t]: {first: {who ("me" / "foe" / "both" / ""), state, t}, short: {state, t,
-## uid}, loss: {state, t, uid, dot}}. Unseen rows that depend on enemy items the try left out are unknown
+## QA-Faithless-Scout (acceptance scout-block 1, 3): Peek's first Health lost is the one after Hiding Place, as the bag
+## and the cards stand when it is paid for. [param on] = 01P3 held and the bag ready then. The try's "loss" becomes the
+## first moment Health really goes ([method hide_ledger] over the enemy hits, or Health lost to anything else, whichever
+## comes first); the base answer stays as "loss_base" (what it would be without Hiding Place), "hide" says what it did
+static func with_hide(t: Dictionary, on: bool) -> Dictionary:
+	if not bool(t.get("ok", false)):
+		return t
+	var led := hide_ledger(t.get("hits", []), on)
+	var base: Dictionary = (t.get("loss", {}) as Dictionary).duplicate()
+	var loss := {"uid": 0, "t": -1, "dot": false}
+	for raw in led["rows"]:
+		var row := raw as Dictionary
+		if int(row["left"]) > 0:
+			loss = {"uid": int(row["uid"]), "t": int(row["t"]), "dot": bool(row["dot"]), "seq": int(row.get("seq", -1))}
+			break
+	var other: Dictionary = t.get("other_loss", {"uid": 0, "t": -1})
+	if int(other.get("t", -1)) >= 0 and (int(loss["t"]) < 0 or int(other["t"]) < int(loss["t"])):
+		loss = {"uid": int(other["uid"]), "t": int(other["t"]), "dot": false, "seq": int(other.get("seq", -1))}
+	var out := t.duplicate(true)
+	out["loss_base"] = base
+	out["loss"] = loss
+	out["hide"] = {"on": on, "used": bool(led["used"]), "at": int(led["at"]), "cut": int(led["cut"]), "whole": bool(led["whole"])}
+	return out
+
+
+## The rows 01S3 shows for try [param t]: {first: {who ("me" / "foe" / "both" / ""), state, t, me, foe}, short, loss
+## (+ dot), ended}; me / foe / short / loss / ended are {state, t, uid}. QA-Faithless-Scout (ruling 2026-12-16): a row
+## is unknown when what the try cannot know could change it: enemy items left out (any row: they could strike, slow or
+## tire you), or a random pick (a row that comes after the first one, see [Calm]). "Unseen" only when the whole window
+## ran with neither
 static func scout_rows(t: Dictionary) -> Dictionary:
 	var lacks := int(t.get("left_out", 0)) > 0
-	var me := t.get("me_first", {}) as Dictionary
-	var foe := t.get("foe_first", {}) as Dictionary
-	var a := int(me.get("t", -1))
-	var b := int(foe.get("t", -1))
-	var first := {"who": "", "state": R_SEEN, "t": -1}
-	if a < 0 and b < 0:
-		first["state"] = R_UNKNOWN if lacks else R_UNSEEN
-	elif b < 0 or (a >= 0 and a < b):
-		first = {"who": "me", "state": R_SEEN, "t": a}
-	elif a < 0 or b < a:
-		first = {"who": "foe", "state": R_SEEN, "t": b}
-	else:
-		first = {"who": "both", "state": R_SEEN, "t": a}
-	var sh := t.get("short", {}) as Dictionary
-	var short := {"state": R_SEEN if int(sh.get("t", -1)) >= 0 else R_UNSEEN, "t": int(sh.get("t", -1)), "uid": int(sh.get("uid", 0))}
-	var ls := t.get("loss", {}) as Dictionary
-	var loss := {"state": R_SEEN, "t": int(ls.get("t", -1)), "uid": int(ls.get("uid", 0)), "dot": bool(ls.get("dot", false))}
-	if int(loss["t"]) < 0:
-		loss["state"] = R_UNKNOWN if lacks else R_UNSEEN
-	return {"first": first, "short": short, "loss": loss}
+	var pick := pick_of(t)
+	var cut := int(pick["seq"])
+	var me := _row(t.get("me_first", {}), lacks, cut)
+	var foe := _row(t.get("foe_first", {}), lacks, cut)
+	var first := {"who": "", "state": R_UNKNOWN, "t": -1, "me": me, "foe": foe}
+	var ms := String(me["state"])
+	var fs := String(foe["state"])
+	var a := int(me["t"])
+	var b := int(foe["t"])
+	if ms == R_SEEN and fs == R_SEEN:
+		first.merge({"who": "me" if a < b else ("foe" if b < a else "both"), "state": R_SEEN, "t": mini(a, b)}, true)
+	elif ms == R_SEEN and (fs == R_UNSEEN or int(pick["t"]) > a):
+		first.merge({"who": "me", "state": R_SEEN, "t": a}, true)     # nothing at or before it hangs on the pick
+	elif fs == R_SEEN and (ms == R_UNSEEN or int(pick["t"]) > b):
+		first.merge({"who": "foe", "state": R_SEEN, "t": b}, true)
+	elif ms == R_UNSEEN and fs == R_UNSEEN:
+		first["state"] = R_UNSEEN
+	var loss := _row(t.get("loss", {}), lacks, cut)
+	loss["dot"] = bool((t.get("loss", {}) as Dictionary).get("dot", false))
+	var ended := _row({"t": int(t.get("ended", -1)), "seq": int(t.get("ended_seq", -1))}, lacks, cut)
+	return {"first": first, "short": _row(t.get("short", {}), lacks, cut), "loss": loss, "ended": ended}
+
+
+## The first random pick of try [param t]: {seq, t}, -1 = none. A try kept from before the pick was written down
+## (no "pick") that rolled at all counts as picking from the start: it is not run again
+static func pick_of(t: Dictionary) -> Dictionary:
+	if t.get("pick") is Dictionary:
+		var p := t["pick"] as Dictionary
+		return {"seq": int(p.get("seq", -1)), "t": int(p.get("t", -1))}
+	return {"seq": 0, "t": 0} if int(t.get("rolls", 0)) > 0 else {"seq": -1, "t": -1}
+
+
+## One row: [param ev] {t, uid, seq} seen before event number [param cut] (-1 = no pick) and nothing left out = seen;
+## not there with no pick and nothing left out = unseen; else unknown
+static func _row(ev: Dictionary, lacks: bool, cut: int) -> Dictionary:
+	var at := int(ev.get("t", -1))
+	var row := {"state": R_SEEN, "t": at, "uid": int(ev.get("uid", 0))}
+	if lacks or (cut >= 0 and (at < 0 or int(ev.get("seq", cut)) >= cut)):
+		row["state"] = R_UNKNOWN
+	elif at < 0:
+		row["state"] = R_UNSEEN
+	return row
 #endregion
 
 
@@ -403,7 +464,7 @@ func scout(node_id: int) -> Dictionary:
 	_wait_real(SCOUT_COST)
 	if run.is_over():
 		return {"reason": X_EXPIRED}
-	var t := trial(run, run.map.get_node(node_id), SCOUT_SEC)
+	var t := with_hide(trial(run, run.map.get_node(node_id), SCOUT_SEC), hide_why() == "")
 	var clock := run.travel.clock.total
 	scouts[key] = {"try": t, "sig": layout_sig(run.board), "clock": clock}
 	return {"reason": "", "try": t, "changed": false, "again": false, "clock": clock}

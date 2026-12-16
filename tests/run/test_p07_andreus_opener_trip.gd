@@ -4,8 +4,10 @@
 ## (40 %) with the head start, 01P3 stopping the first fang and the second fang at the same moment still ending the
 ## head start, 1V's ledger over the same fight agreeing with the stand-in; a filled bag (1V's own fill) taking the hide
 ## away: the feint +12 and the head start ended by that blow; Peek first (map time, no ambush use) then the feint with
-## the gap kept: +20 and +3, the first Health lost later than Peek's estimate; the rush (20 %) moving the first fire to
-## the start; the eight ids measured / referenced / gap; the sample, uid counter, random stream and user:// untouched.
+## the gap kept: +20 and +3, the first Health lost at Peek's estimate (QA-Faithless-Scout: 2.0 s with Hiding Place; the
+## old candidate's 1.0 s without it kept as a negative); a gap filled after paying: Peek keeps its paid 2.0 s while the
+## head start ends at the real first loss (1.0 s); the rush (20 %) moving the first fire to the start; the eight ids
+## measured / referenced / gap; the sample, uid counter, random stream and user:// untouched.
 extends RefCounted
 
 const TR := preload("res://core/run/faith/p07_andreus_opener_trip.gd")
@@ -13,6 +15,7 @@ const O := preload("res://core/run/faith/p07_andreus_opener.gd")
 const E := preload("res://core/run/faith/p07_andreus_opener_effect.gd")
 const TOOL := preload("res://tools/p07/p07_faithless_scout.gd")
 const J := preload("res://tools/p07/earth_convert.gd")
+const QA := preload("res://tests/run/test_qa_faithless_scout.gd")
 
 ## The 1V sample's map: spawn 3; battles 2 (marksman) and 14 (pit viper) next to it; event 15 and rest 24 next to 14
 const MARKSMAN := 2
@@ -128,7 +131,7 @@ static func run_trip_a(t: TestCase) -> void:
 
 
 static func run_trip_b(t: TestCase) -> void:
-	t.begin("P07-L2-03 · 同趟 B（探头、抢先、假退、先手、藏身）：先探头（花地图时间、不用偷袭）再决定假退；留空时假退 +20、先手 +3，实际首次掉血晚于探头的估计；毒蛇抢先一步削 20%、首动提前到开战；八个 ID 实测、引用与缺口")
+	t.begin("P07-L2-03 · 同趟 B（探头、抢先、假退、先手、藏身）：先探头（花地图时间、不用偷袭）再决定假退；留空时假退 +20、先手 +3，实际首次掉血与探头估计同为 2.0 秒（不算藏身的 1.0 秒是原候选的负例）；付费后填掉空位：探头仍是付费时的 2.0 秒，先手在实际首扣 1.0 秒中断；毒蛇抢先一步削 20%、首动提前到开战；八个 ID 实测、引用与缺口")
 	var src := TOOL.make_sample()
 	if src == null:
 		t.check(false, "样例")
@@ -139,6 +142,8 @@ static func run_trip_b(t: TestCase) -> void:
 	t.eq(String(look.get("reason", "?")), "", "探头神射手")
 	t.eq([s.run.travel.clock.total - clock, s.ambush_left()], [P07FaithlessScout.SCOUT_COST, 3], "花 1 点地图时间，不用偷袭")
 	var est := int(((look.get("try", {}) as Dictionary).get("loss", {}) as Dictionary).get("t", -1))
+	var base := int(((look.get("try", {}) as Dictionary).get("loss_base", {}) as Dictionary).get("t", -1))
+	t.eq([est, base], [_fx(QA.MARK_LOSS_HIDDEN), _fx(QA.MARK_FIRST_HIT)], "探头（QA-Faithless-Scout 修正版）：留空藏身，预计首次掉血 2.0 秒；不算藏身的对照 1.0 秒")
 	var f := s.fight_at(MARKSMAN, O.C_FEINT)
 	t.eq(String(f.get("reason", "?")), "", "探头后再选假退")
 	if String(f.get("reason", "?")) == "":
@@ -150,9 +155,10 @@ static func run_trip_b(t: TestCase) -> void:
 		var led: Dictionary = f["ledger"]
 		var hu: Dictionary = fight["hide_used"]
 		t.eq([hu.get("at", -1), hu.get("cut", -1), hu.get("left", -1)], [led["at"], led["cut"], led["left"]], "替身与 1V 的账一致")
-		t.check(est >= 0 and TR.first_loss(fight) > est and TR.first_loss(fight) == int(led["first_loss"]),
-			"实际首次掉血 %s 秒晚于探头估计 %s 秒：先手按实战扣血，不读探头" % [StatMath.to_float(TR.first_loss(fight)), StatMath.to_float(est)])
+		t.eq([TR.first_loss(fight), int(led["first_loss"])], [est, est], "实际首次掉血、1V 的账与探头估计同为 %s 秒" % StatMath.to_float(est))
+		t.check(base != TR.first_loss(fight), "负例：原候选的估计（不算藏身，%s 秒）与实战不符" % StatMath.to_float(base))
 		t.eq([f["uses_before"], f["uses_after"]], [3, 3], "假退不用偷袭")
+	_paid_then_filled(t, src)
 	f = s.fight_at(VIPER, O.C_RUSH)
 	t.eq(String(f.get("reason", "?")), "", "毒蛇：抢先一步")
 	if String(f.get("reason", "?")) == "":
@@ -170,6 +176,28 @@ static func run_trip_b(t: TestCase) -> void:
 	t.eq([cov["01P2"]["by"], cov["01P2"]["gap"], cov["01S2"]["gap"], cov["01P2"]["measured"]], ["1T", "ransom", "ransom", ""], "谈判、讨个价：只引用复测版本，旧报价不计入")
 	s.close()
 	src.dispose()
+
+
+## QA-Faithless-Scout (acceptance, L2-03 trip): a lawful difference instead of the old error. A new trip B peeks with
+## the gap kept (2.0 s paid), then fills the gap before the fight: Peek still shows its paid 2.0 s (the bag changed),
+## while the fight has no hide, the first arrow costs Health at 1.0 s and the head start ends there, by that blow
+static func _paid_then_filled(t: TestCase, src: RunState) -> void:
+	var s := _trip(src, PATH_B)
+	var paid := int(((s.scout(MARKSMAN).get("try", {}) as Dictionary).get("loss", {}) as Dictionary).get("t", -1))
+	t.eq(String(s.toggle_fill(TOOL.kit_uid(s.run, &"bandage"))), "", "另一趟 B：探头付费后，用 1V 的构造把绷带放进空位")
+	var again := s.scout(MARKSMAN)
+	t.eq([paid, int(((again.get("try", {}) as Dictionary).get("loss", {}) as Dictionary).get("t", -1)), again.get("changed", false), s.hide_why() != ""],
+		[_fx(QA.MARK_LOSS_HIDDEN), _fx(QA.MARK_LOSS_HIDDEN), true, true], "再看：仍是付费时的 2.0 秒，说背包变了；填满后藏身不生效")
+	var f := s.fight_at(MARKSMAN, O.C_FEINT)
+	t.eq(String(f.get("reason", "?")), "", "填包后假退")
+	if String(f.get("reason", "?")) == "":
+		var fight: Dictionary = f["fight"]
+		var gone := _acts(fight, E.A_GO)
+		var ends := _acts(fight, E.A_PREP_END)
+		t.eq(TR.first_loss(fight), _fx(QA.MARK_FIRST_HIT), "实际首次掉血 1.0 秒，早于探头付费时的 2.0 秒")
+		t.check(not gone.is_empty() and not bool(gone[0]["safe"]) and not ends.is_empty() and int(ends[0]["t"]) == TR.first_loss(fight)
+			and String(ends[0]["why"]) == E.E_HIT and _acts(fight, E.A_PREP).is_empty(), "先手在实际首扣 1.0 秒被那一箭中断，不等探头说的 2.0 秒")
+	s.close()
 
 
 static func run_isolation(t: TestCase) -> void:
