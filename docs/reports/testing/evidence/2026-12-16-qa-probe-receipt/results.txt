@@ -1,0 +1,120 @@
+=== choice.log
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+跳过 0，未覆盖 0
+通过  2347 项断言，3 个套件，耗时 4043 ms
+exit=0
+=== en.log
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+STEP loot screen=4 row={coin}115　This fight +27　Paid in pos=(828.0, 404.0) state=paid balance=115
+STEP spent screen=4 row={coin}105　This fight +27　Paid in pos=(828.0, 404.0) state=paid balance=105
+STEP nine screen=4 row={coin}105　This fight +27　Paid in pos=(828.0, 404.0) state=paid balance=105
+STEP seven screen=4 row={coin}105　This fight +27　Paid in pos=(708.0, 404.0) state=paid balance=105
+STEP reopen screen=4 row={coin}105 pos=(708.0, 404.0) state=left balance=105
+STEP battle screen=3 row={coin}115　This fight +27　Paid in pos=(24.0, 26.0) state=paid balance=115
+WARNING: 12321 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 6308 resources still in use at exit (run with --verbose for details).
+exit=0
+=== focus.log
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+跳过 0，未覆盖 0
+通过  33 项断言，1 个套件，耗时 934 ms
+exit=0
+=== imp77.log
+exit=0
+=== imp88.log
+exit=0
+=== imp90.log
+exit=0
+=== keys.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+zh small steps=1 tab=true selected=feint focused=true unchanged=true pass=true
+en small steps=1 tab=true selected=feint focused=true unchanged=true pass=true
+zh medium steps=1 tab=true selected=feint focused=true unchanged=true pass=true
+en medium steps=1 tab=true selected=feint focused=true unchanged=true pass=true
+zh large steps=1 tab=true selected=feint focused=true unchanged=true pass=true
+en large steps=1 tab=true selected=feint focused=true unchanged=true pass=true
+count=6 bad=0
+exit=0
+=== page.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+page before new payment true view2={ "id": "2:run-1a28127f4c7-ea1515c2:free_mode:0:2", "balance": 128, "state": "settling", "got": 0, "gain": false } oldGain=false log=-1
+same=false sync=40 repeat=false late=false current2=true got=0 actualAccepted=true final=17 rows=2 wallet=128
+page after new payment true log=17 view2={ "id": "2:run-1a28127f4c7-ea1515c2:free_mode:0:2", "balance": 128, "state": "paid", "got": 17, "gain": true }
+page before new payment true view2={ "id": "2:run-1a28127f6ab-a34ebfe3:free_mode:3:2", "balance": 128, "state": "settling", "got": 0, "gain": false } oldGain=false log=-1
+same=true sync=40 repeat=false late=false current2=true got=0 actualAccepted=true final=17 rows=2 wallet=128
+page after new payment true log=17 view2={ "id": "2:run-1a28127f6ab-a34ebfe3:free_mode:3:2", "balance": 128, "state": "paid", "got": 17, "gain": true }
+bad=0
+WARNING: 14962 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4373 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+=== receipt.log
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+跳过 0，未覆盖 0
+通过  125 项断言，3 个套件，耗时 25766 ms
+WARNING: 91359 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 6269 resources still in use at exit (run with --verbose for details).
+exit=0
+=== ten.log
+跳过 0，未覆盖 0
+通过  68 项断言，1 个套件，耗时 9795 ms
+WARNING: 54160 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 4906 resources still in use at exit (run with --verbose for details).
+exit=0
+=== tenwrite.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_tenwrite.gd」的套件：1 个
+ok before=[0, 0, 0] why='' after=[3, 3, 3]
+ok resume=[3, 3, 3]
+blocked before=[0, 0, 0] why='' after=[3, 3, 3]
+blocked resume=[0, 0, 0]
+retry before=[0, 0, 0] why='' after=[3, 3, 3]
+retry='probed' status=[3, 3, 3]
+retry resume=[0, 0, 0]
+chaos={ "ok": true, "why": "", "go": "fight", "pct": 75, "roll": 75, "replay": false } screen=3 pending=false
+resume screen=11 available=true
+chaos={ "ok": true, "why": "", "go": "stay", "pct": 75, "roll": 33, "replay": false } screen=2 pending=false
+resume screen=11 available=true
+chaos={ "ok": true, "why": "", "go": "stay", "pct": 60, "roll": 53, "replay": false } screen=2 pending=false
+resume screen=11 available=true
+chaos={ "ok": true, "why": "", "go": "stay", "pct": 60, "roll": 3, "replay": false } screen=2 pending=false
+resume screen=11 available=true
+最慢套件（仅计方法执行时间）
+  3776.8 ms  41 项  res://tests/run/test_qa_tenwrite.gd
+跳过 0，未覆盖 0
+======================================================
+失败  8 / 41 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [probe blocked] rollback
+  ✗ [probe retry] rollback
+  ✗ [probe retry] retry
+      期望:
+      实际: probed
+  ✗ [probe retry] durable
+      期望: [3, 3, 3]
+      实际: [0, 0, 0]
+  ✗ [chaos 0] rollback
+  ✗ [chaos 1] rollback
+  ✗ [chaos 2] rollback
+  ✗ [chaos 3] rollback
+======================================================
+WARNING: 16309 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4829 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=1
+=== zh.log
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+STEP loot screen=4 row={coin}115　本战 +27　已入账 pos=(828.0, 404.0) state=paid balance=115
+STEP spent screen=4 row={coin}105　本战 +27　已入账 pos=(828.0, 404.0) state=paid balance=105
+STEP nine screen=4 row={coin}105　本战 +27　已入账 pos=(828.0, 404.0) state=paid balance=105
+STEP seven screen=4 row={coin}105　本战 +27　已入账 pos=(708.0, 404.0) state=paid balance=105
+STEP reopen screen=4 row={coin}105 pos=(708.0, 404.0) state=left balance=105
+STEP battle screen=3 row={coin}115　本战 +27　已入账 pos=(24.0, 26.0) state=paid balance=115
+WARNING: 12263 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 6308 resources still in use at exit (run with --verbose for details).
+exit=0
