@@ -83,6 +83,7 @@ const X_ON_SLOT := "on_slot"          # choose on this slot first
 const X_LAST := "last_slot"           # no qual slot left
 const X_CARD := "not_open"            # that card cannot be chosen now (reason in the row)
 const X_BAD_INDEX := "bad_index"
+const X_NO_SKIP := "no_skip"          # the real skip refused (no skip left)
 const X_NO_EVENT := "no_event"
 const X_EVENT_OPEN := "event_open"    # a ransom is waiting: pay or refuse first
 const X_NO_OFFER := "no_offer"        # the real offer did not open (core, free, no ransom)
@@ -411,6 +412,20 @@ func take_generic(i: int) -> Dictionary:
 	if got != &"" and String(st["kind"]) == K_SLOT:
 		record.slots.append({"level": int(st["level"]), "took": String(got), "card": false})
 	return {"reason": "" if got != &"" else X_BAD_INDEX, "id": String(got)}
+
+
+## Skip the slot on show through the real skip (it needs a skip left: the pantheon gives them; the practice can
+## construct one). The slot is spent, nothing comes back for it. {reason}
+func skip_slot() -> Dictionary:
+	if _closed or run == null:
+		return {"reason": X_NO_TRIP}
+	var st := slot_now()
+	if String(st["kind"]) != K_SLOT:
+		return {"reason": X_NOT_SLOT}
+	if not practice_level().skip():
+		return {"reason": X_NO_SKIP}
+	record.slots.append({"level": int(st["level"]), "took": "", "card": false})
+	return {"reason": ""}
 
 
 ## Go on to the next normal qual slot: levels up when nothing is owed; normal picks, the opening slot and

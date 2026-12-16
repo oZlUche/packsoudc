@@ -443,6 +443,18 @@ static func _counters(src: RunState) -> Array[String]:
 	# discount cross and minimum
 	out.append("- 折扣交叉：原价 30，谈判 1 层 + 讨个价 → %s；谈判 2 层 + 讨个价 → %s；从不相加。" % [_q(F.quote(30, 1, true)), _q(F.quote(30, 2, true))])
 	out.append("- 最低费用：原价 1 金用讨个价 → 应付 %d；原价 0（免单）→ 讨个价不给（`%s`）。" % [int(F.quote(1, 0, true)["pay"]), F.H_FREE])
+	# skip: no compensation
+	var k := F.new(src)
+	k.start()
+	k.advance()
+	var no_skip := String(k.skip_slot()["reason"])
+	k.run.faith_skips = 1
+	k.skip_slot()
+	k.advance()
+	var at12 := [String(k.take_card(F.NEG)["reason"]), String(k.take_card(F.HAGGLE)["reason"])]
+	out.append("- 跳过：样例没有跳过次数，真实跳过回 `%s`；构造一次跳过后 6 级那一位用掉、什么也没拿；12 级选谈判 `%s`、再选讨个价 `%s`（不补偿）。" % [no_skip,
+		at12[0] if at12[0] != "" else "ok", at12[1]])
+	k.close()
 	# no open card left / full
 	var full := F.new(src)
 	full.start()

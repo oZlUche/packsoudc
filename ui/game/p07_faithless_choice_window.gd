@@ -59,6 +59,7 @@ const TEXT := {
 	"f_slots": {"zh": "已用质变位：%s", "en": "Qual slots spent: %s"},
 	"f_slot_row": {"zh": "%d 级 %s", "en": "level %d %s"},
 	"f_none": {"zh": "无", "en": "none"},
+	"f_skipped": {"zh": "跳过", "en": "skipped"},
 	"p_slot": {"zh": "第 %d 级质变位：选一张专属牌，或照原样选一张通用牌（只占这一位）", "en": "Level %d qual slot: one character card, or a generic card as usual (this slot only)"},
 	"p_slot_closed": {"zh": "第 %d 级质变位：%s，只能选通用牌", "en": "Level %d qual slot: %s; generic cards only"},
 	"p_full": {"zh": "专属牌已经选满", "en": "character cards are full"},
@@ -422,7 +423,7 @@ func facts() -> Array[String]:
 	lines.append(tx("f_taken") % [plan.record.chosen.size(), P07FaithlessChoice.MAX_CARDS, "、".join(names) if not names.is_empty() else tx("f_none")])
 	var spent: Array[String] = []
 	for s in plan.record.slots:
-		spent.append(tx("f_slot_row") % [int(s["level"]), card_name(String(s["took"]))])
+		spent.append(tx("f_slot_row") % [int(s["level"]), card_name(String(s["took"])) if String(s["took"]) != "" else tx("f_skipped")])
 	lines.append(tx("f_slots") % ("；".join(spent) if not spent.is_empty() else tx("f_none")))
 	return lines
 
