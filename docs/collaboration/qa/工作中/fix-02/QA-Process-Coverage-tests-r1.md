@@ -6,3 +6,21 @@
 - 写入范围：只新增 tests/run/test_p05_7_*.gd、tests/ui/test_p05_7_*.gd 及 .uid、本目录与专属证据；共享测试入口和业务问题交 fix-01
 - 当前：已认领，先核 B8～B11 证据差集，优先补 B10 缺失实账
 - 下一交接点：差集对照表 + 首批 B10 实账用例的可取用测试 SHA，交 fix-01
+
+## B8～B11 证据差集（12-16，按 4f5caab9f 已提交用例对照检验线报告）
+
+「检验探针」= 检验线临时探针，未进仓库，重跑不到；「常驻」= 仓库里的测试方法。
+
+| 项 | 检验线已有证据 | 4f5caab9f 常驻用例 | 缺口与本线处理 |
+|---|---|---|---|
+| B8 配对 | qa-joined 6117448fd 全库 421 定义、126×126 资格表；batch4 a60b4a2d9 cmp 同表；三件同名 | test_p05_transfer run_shields / run_reject / run_kinds / run_owner / run_target_data：样本配对与拒绝 | 全库配对差集只在探针里 → 待补常驻 `test_p05_7_pairs`（独立表手算资格，双向差集） |
+| B9 中断 | qa-joined 五个中断点 −9 杀进程；atomic 写失败 | refresh run_b9、fill / transfer run_save_fail、run_session、run_slot_switch：写失败回滚与重交 | 杀进程类无法在单进程用例里复现，常驻只能覆盖「每一步后存读再交」→ 待评估，交 fix-01 决定是否取 |
+| B10 实账 | refresh 同件出售炼化；batch4 money.txt 仅 magic_staff 四路；joined 双盾转移 | refresh run_b10；economy / spread 全局价差与闭环；ledger 买造卖 | **已补** `test_p05_7_b10`：开着的 12 张配方逐张尘制两件 → 补槽 → 转移，出售 / 炼化混已消耗与重复编号，手算账、重读、对照组差额、反例。仍缺：真料补购来源（买料 → 真料制作 → 转移） |
+| B11 路线 | joined real.txt / trip.txt / dust2.txt 两条实战路线（探针） | 无 P05 加工的常驻实战路线 | 待补常驻 `test_p05_7_routes`（尘制 → 带入战斗 → 撤离 → 入库；自然掉落 → 刷新留旧 → 转移 → 重读 → 再战） |
+
+### 第一批 · test_p05_7_b10
+
+- 命令：`HOME=<隔离> godot --headless -s res://tests/run_tests.gd -- /test_p05_7_b10`，退出 0，408 项；`bash tools/warnings.sh` 共 0 条。日志 `docs/reports/testing/evidence/2026-12-16-fix02-p05-7-tests/b10.log`
+- 走通 11 张（smith_shortsword 白档不能词条加工，按原因跳过）。蓝紫金配方当前未在开着的列表（铁匠铺 / 门槛给够后 StandardCraft 仍关或无尘制路线），未覆盖
+- **一增一减，交检验线核**：smith_festering_blade 尘制两件补槽后炼化，对照组资金 −460、尘 +16。单件尘制实付 150 金 102 尘，炼化得 150 尘（封顶 150），出售得 150 金。即花 150 金换 48 尘的单向兑换；反向（尘制后出售）金归零、尘净亏，未见闭环。按 P05.md §4 不判只增不减，列此待实际反向兑换复核
+- 只新增 `tests/run/test_p05_7_b10.gd` 及 .uid，未改共享入口
