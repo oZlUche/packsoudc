@@ -171,8 +171,9 @@ static func frame_nature_graft_flow(t: TestCase, root: Window) -> void:
 		t.check(w.list_text().contains(W.tx("f_immune") % W.wither()), "%s：对手不吃枯萎写明" % lang)
 		w.fight_key.pressed.emit()
 		text = w.report_text()
-		t.check(text.contains(W.tx("l_not_taken") % ["1.0", W.wither(), "5"]) and text.contains(W.tx("v_not_taken") % W.wither()) and P.lines(w.result["graft"], E.A_FOUND).is_empty(),
-			"%s：免疫：转 5 没落下，不满足" % lang)
+		t.check(text.contains(W.tx("l_immune") % ["1.0", "10", W.wither(), "10", W.renewal()]) and text.contains(W.tx("v_immune") % [W.wither(), W.renewal()])
+			and P.lines(w.result["graft"], E.A_GRAFT).is_empty() and P.lines(w.result["graft"], E.A_FOUND).is_empty(),
+			"%s：QA-Nature-Graft 免疫：一层不转，10 层新生照常留下，不满足" % lang)
 		w.restart_key.pressed.emit()
 		t.eq([w.scene, w.choice, w.result], ["a2_immune", W.GRAFT, {}], "%s：重新开始：同一样本，做法回到转一半" % lang)
 		w.back_key.pressed.emit()

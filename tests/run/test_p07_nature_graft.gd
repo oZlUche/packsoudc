@@ -219,11 +219,13 @@ static func run_a2(t: TestCase) -> void:
 	t.eq([String(en["graft"]["account"]["end"].get("why", "")), P.lines(en["graft"], E.A_END).size()], [C.E_FOUND, 1], "收尾照常一次：满足")
 
 	var im := P.play("a2_immune")
-	var il := P.line(im["graft"], E.A_GRAFT)
-	t.eq([int(il.get("move", 0)), int(il.get("landed", -1))], [5, 0], "免疫：转 5、实际落下 0")
-	t.eq([P.lines(im["graft"], E.A_FOUND).size(), P.lines(im["graft"], E.A_NOT_TAKEN).size()], [0, 1], "不交发现，说没落下")
-	t.eq(String(im["graft"]["account"]["end"].get("why", "")), C.E_NOT_TAKEN, "收尾：没落下")
+	var isk := P.line(im["graft"], E.A_SKIP)
+	t.eq([String(isk.get("why", "")), int(isk.get("n", 0)), int(isk.get("heal", 0))], [C.G_IMMUNE, 10, _fp(10.0)], "QA-Nature-Graft 免疫：这一笔 10 层不转，写明对手不吃")
+	t.eq([P.lines(im["graft"], E.A_GRAFT).size(), P.lines(im["graft"], E.A_FOUND).size(), P.lines(im["graft"], E.A_NOT_TAKEN).size()], [0, 0, 0], "不转、不交发现")
+	t.eq(im["graft"]["renewal"], im["base"]["renewal"], "新生原样留下 10 层，不吞层")
+	t.eq(String(im["graft"]["account"]["end"].get("why", "")), C.E_IMMUNE, "收尾：对手不吃")
 	t.eq(im["graft"]["wither"], [], "敌方身上没有枯萎")
+	t.eq(im["graft"]["sig"], im["base"]["sig"], "其余一模一样")
 
 	for sc in P.SCENES:
 		var again := P.run(sc, P.MODE_GRAFT)

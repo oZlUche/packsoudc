@@ -39,6 +39,8 @@ var swatch := Color(0, 0, 0, 0):
 
 var _colors := {}
 var _boxes := {}
+## 焦点框的颜色（透明 = 不画，签也不拿键盘焦点：默认如此）
+var _ring := Color(0, 0, 0, 0)
 
 
 ## 选项签：[param p_swatch] 给了就是底色签
@@ -81,6 +83,22 @@ static func entry(p_text: String, handler: Callable) -> Button:
 func set_state_ink(state: String, ink: Color) -> void:
 	_colors[state] = ink
 	queue_redraw()
+
+
+## QA-Faithless-Scout：某个窗口自己要键盘焦点时才开 —— 签能拿焦点，拿着时沿边画一道 [param ring] 色的框；
+## 透明 = 关（回到默认：不拿焦点、不画框）。不改石片主题
+func focus_ring(ring: Color) -> void:
+	_ring = ring
+	focus_mode = Control.FOCUS_ALL if ring.a > 0.0 else Control.FOCUS_NONE
+	if not focus_entered.is_connected(queue_redraw):
+		focus_entered.connect(queue_redraw)
+		focus_exited.connect(queue_redraw)
+	queue_redraw()
+
+
+## 焦点框开着吗
+func has_focus_ring() -> bool:
+	return _ring.a > 0.0
 
 
 ## 385（作者定局内石刻）：换一套底 —— [param art] 平时 / 悬停 / 停用，[param on_art] 选中（九宫格边距读同名 json）；
@@ -186,6 +204,8 @@ func text_layout() -> Dictionary:
 func _draw() -> void:
 	if _boxes.is_empty():
 		return
+	if _ring.a > 0.0 and has_focus():
+		draw_rect(Rect2(Vector2.ZERO, size).grow(-1.5), _ring, false, 2.0)
 	var st := _state()
 	var at := text_layout()
 	var f: Font = at["font"]

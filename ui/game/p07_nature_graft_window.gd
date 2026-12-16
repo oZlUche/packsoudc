@@ -104,6 +104,7 @@ const TEXT := {
 	"l_not_taken": {"zh": "%s 秒 · 对手不吃%s，%s 层没有落下", "en": "%s s · the foe takes no %s; the %s do not land"},
 	"l_one": {"zh": "%s 秒 · 实回 %s，只得 %s 层%s，不转，机会留给下一笔", "en": "%s s · %s restored, only %s %s: not given, the chance stays for the next"},
 	"l_no_target": {"zh": "%s 秒 · 实回 %s，对手已不在场：%s 层%s照常留下", "en": "%s s · %s restored, the foe is gone: the %s %s all stay"},
+	"l_immune": {"zh": "%s 秒 · 实回 %s，对手不吃%s：%s 层%s照常留下", "en": "%s s · %s restored, the foe is immune to %s: the %s %s all stay"},
 	"l_guard": {"zh": "%s 秒 · %s用 %s 层%s换 %s 护甲", "en": "%s s · %s turns %s %s into %s armour"},
 	"l_reap": {"zh": "%s 秒 · %s收下对手", "en": "%s s · %s takes the foe"},
 	"l_closed": {"zh": "这一战转不了：没有自然之神的规则", "en": "Not this fight: no nature rule"},
@@ -121,6 +122,7 @@ const TEXT := {
 	"v_one": {"zh": "每笔治疗都只得一层%s，没有可转的：不满足发现条件", "en": "Every heal gave only one %s; there was nothing to give: the discovery condition is not met"},
 	"v_full": {"zh": "生命已满，没有产生%s：不满足发现条件", "en": "Health was full, no %s came: the discovery condition is not met"},
 	"v_no_target": {"zh": "对手已不在场，没人接：%s照常留下，不满足发现条件", "en": "The foe was gone, no one to take it: the %s stayed, the discovery condition is not met"},
+	"v_immune": {"zh": "对手不吃%s，没人接：%s照常留下，不满足发现条件", "en": "The foe is immune to %s, no one to take it: the %s stayed, the discovery condition is not met"},
 	"v_no_heal": {"zh": "这一战没有治疗：不满足发现条件", "en": "No healing this fight: the discovery condition is not met"},
 	"v_keep": {"zh": "你选了保留新生：这一战不转，转出那一场只作对照", "en": "You chose to keep the renewal: nothing is given this fight; the given fight is only for comparison"},
 }
@@ -542,6 +544,8 @@ func time_lines() -> Array[String]:
 			P07NatureGraftEffect.A_SKIP:
 				if String(p["why"]) == P07NatureGraft.G_NO_TARGET:
 					at.append([t, tx("l_no_target") % [ts, num(int(p["heal"])), str(int(p["n"])), renewal()]])
+				elif String(p["why"]) == P07NatureGraft.G_IMMUNE:
+					at.append([t, tx("l_immune") % [ts, num(int(p["heal"])), wither(), str(int(p["n"])), renewal()]])
 				else:
 					at.append([t, tx("l_one") % [ts, num(int(p["heal"])), str(int(p["n"])), renewal()]])
 			P07NatureGraftEffect.A_GRAFT:
@@ -653,6 +657,8 @@ func verdict_line() -> String:
 			return tx("v_full") % renewal()
 		P07NatureGraft.E_NO_TARGET:
 			return tx("v_no_target") % renewal()
+		P07NatureGraft.E_IMMUNE:
+			return tx("v_immune") % [wither(), renewal()]
 	return tx("v_no_heal")
 #endregion
 
@@ -683,11 +689,26 @@ func _flow(box: Node, nm: String) -> HFlowContainer:
 	return flow
 
 
+## QA-Nature-Graft (as QA-Faithless-Scout and QA-Brute-Delay): this window's chips only, not the stone theme. A chosen chip
+## reads in light ink on its dark stone; every chip takes keyboard focus and shows a gold ring then
 func _chip(flow: HFlowContainer, text: String, on: bool, cb: Callable) -> Button:
-	var b := StoneChip.make(text, cb)
+	var b := StoneChip.make(text, cb) as StoneChip
 	b.set_pressed_no_signal(on)
+	b.set_state_ink("on", INK)
+	b.focus_ring(GOLD)
 	flow.add_child(b)
 	return b
+
+
+## The chips the list shows now: "g<group>", "s<sample>", "h<healing>", "t<situation>", "c<choice>"
+func chips() -> Dictionary:
+	var out := {}
+	for pair in [["g", group_keys], ["s", scene_keys], ["h", source_keys], ["t", situation_keys], ["c", choice_keys]]:
+		for k in (pair[1] as Dictionary):
+			var b: Variant = (pair[1] as Dictionary)[k]
+			if is_instance_valid(b) and b is StoneChip:
+				out[String(pair[0]) + String(k)] = b
+	return out
 
 
 func _refresh_list() -> void:
@@ -786,7 +807,15 @@ func _refresh() -> void:
 		return
 	_keep_left = (_list.get_parent() as ScrollContainer).scroll_vertical
 	_anchor = null
+	var focused := ""
+	var keys := chips()
+	for k in keys:
+		if (keys[k] as Control).has_focus():
+			focused = String(k)
 	_refresh_list()
+	keys = chips()
+	if focused != "" and keys.has(focused) and is_inside_tree():
+		(keys[focused] as Control).grab_focus()     # the list is built again: the focus stays on the same chip
 	_refresh_right()
 	(_right.get_parent() as ScrollContainer).scroll_vertical = 0     # results start at the top
 	_follow = 6
