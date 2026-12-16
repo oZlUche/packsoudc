@@ -45,3 +45,7 @@
 ### 12 月 16 日 · L1-11 A2 新证据
 
 [#1605](https://github.com/oZlUche/packsoudc/pull/1605) `59d9f7595` · [命令和范围](../../../reports/testing/2026-12-16-graft-live-brutus-load.md)。[工具](https://github.com/oZlUche/packsoudc/blob/59d9f7595c18b317537bec741e1f767dba13f286/tools/p07/p07_nature_graft_run_shot.gd#L102-L112) 中英三档各在 102、112 行选牌时触发相同回调报错，分别为重开后、接受后。相较 A1 增加第二次。随后均有实际落层和发现记录，未核真人点击。
+
+### 12 月 16 日 · 让手 A1 同一选牌回调
+
+[#1618](https://github.com/oZlUche/packsoudc/pull/1618) `9ed981605` · [命令](../../../reports/testing/2026-12-16-yield-plan-brutus-window.md)。中英三档在[重开选首张与接受后选首张](https://github.com/oZlUche/packsoudc/blob/9ed981605dd0b5cf2e63d4e3d9452e2f08fe5338/tools/p07/p07_skill_yield_run_shot.gd#L89-L99) 两处触发同一 Lambda capture 错误，调用仍经 level_pick_panel.gd:438、p07_faithless_run.gd:225 到 level_module.gd:424。选件仍能存下。请随原单核实，技巧战记格式另归 [QA-Skill-Log](QA-Skill-Log.md)。

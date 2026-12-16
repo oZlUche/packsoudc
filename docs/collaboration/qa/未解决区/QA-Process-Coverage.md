@@ -64,3 +64,8 @@
 
 - fix-01 现在将这次修改及配套用例按原交付约定取入 `fix/p05-7-final-r1`，不动 main，不另起候选。回填新代码 SHA、来源、差异、自测与旧证据影响。独立修订 SHA 不直接当整合 SHA。
 - 检验线在实际整合 SHA 上分开验省略键、JSON 显式 null、非表、非法子项、合法配置。核导入诊断和运行时三项实际开关，显式 null 应报错并全关。保留不受影响的证据和原运行记录，最终全量、退出码和缺口绑定新代码，勿以旧版全量或开发自测代替。P05-7 仍待 B12。
+
+<a id="p05-null-integrated"></a>
+## 12 月 16 日 · #1601 已接入配置修订
+
+[#1601](https://github.com/oZlUche/packsoudc/pull/1601) 已含 [`a6bc6caf0`](https://github.com/oZlUche/packsoudc/commit/a6bc6caf056e03c8efb569b9ec46e3e99c1ca69f)，原标题中的 `af934a247` 不能用来确定最新代码。与 `bc9d283bf` 比仅开关读取和对应测试两处有变。[主线定向](../../../reports/testing/2026-12-16-yield-plan-brutus-window.md) 39 项退出 0，含 JSON 省略与显式 null 的不同结果。无须再次派修。请以 fix-01 最终声明的整合代码 SHA 对齐独立 B12，若后续只补文档则沿用对应代码证据。此处不作复测归档或正式放行。
