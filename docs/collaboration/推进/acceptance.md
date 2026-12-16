@@ -2,6 +2,16 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="hunt-split"></a>
+## 2026-12-16 · P07-L1-03 与 L2-01 狩猎分标接回实战
+
+[独立定向报告](../../reports/testing/2026-12-16-hunt-split-interface.md) · [二线交件](https://github.com/oZlUche/packsoudc/blob/0c1fc94e84f7c19b5556ca12bb9d5510e1e86068/docs/collaboration/推进/工作中/claude-2/P07-L2-01.md)。[一线首段](https://github.com/oZlUche/packsoudc/pull/1531) `19a278d8d` 的第一档线索、普通选牌试用与战前预览可接续。[二线判定](https://github.com/oZlUche/packsoudc/pull/1532) `6ae733e47` 可供实战引用。两份候选独立验证，正式入口保持关闭。
+
+- **一线**在 [L1-04](https://github.com/oZlUche/packsoudc/pull/1534) 交完真实质变位、无信来源和原报价预览后，记下暂停点，回原 #1531 续做。只引入 [P07HuntSplit](https://github.com/oZlUche/packsoudc/blob/6ae733e47f742c25cc729d34b32aa778a40aa7d2/core/run/faith/p07_hunt_split.gd) 原件与 UID，记录完整版本。二线维护源文件。一线用原战斗路径接入，交件后回 #1534，成交另按 [1T 修订](发布/P07-L1-04.md) 接。无需并写两卡或等待演练窗口、候选合并。
+- **二线**继续 #1532 的双语操作、原路与分标对照、可重放样本。交件后接 [L2-02](发布/P07-L2-02.md)。演练替换器只用于副本。
+- **确认与结算**沿用手选主标，未手选才用推荐。副标预选只供预览，未确认照旧专拆。换敌或方案变化须重新确认。开战原规则定标后，核对本场确认，向 `plan` 传明确主标 ID。原规则独占计点。第一档不动，第二档用当时事实调用一次 `decide`。失去资格才回主标原增量，替换时只给副标第一档，主副效果分开记。
+- **空甲与发现**按[原设计](../../plans/2026-12-15-faith-discovery.md)区分资格和实际变化。护甲上限为正、余甲为零仍有资格。若副标为甲，该档用完，不补主标、不记发现。主标为空甲仍给第一档线索，第二档若真实削弱恢复可记发现。只按实战副标实际削弱首次登记，战败保留。演练、预览、回放不写发现。战记按各自单位列实际变化。[QA-Hunt-Split](../qa/未解决区/QA-Hunt-Split.md) 仅限战记表达与边界补核，不挡接入。
+
 <a id="scout-block"></a>
 ## 2026-12-16 · P07-1V 与 L1-02 开发接入
 
