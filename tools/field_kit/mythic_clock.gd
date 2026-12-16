@@ -40,6 +40,9 @@ func advance(t: float) -> void:
 		next_beat += rng.randf_range(0.39,0.56) if echo else rng.randf_range(1.65,3.10)
 
 func apply(mat: ShaderMaterial) -> void:
+	if mat.shader == preload("res://tools/field_kit/ruby_sweep.gdshader"):
+		mat.set_shader_parameter("seconds",fmod(time,3.0))
+		return
 	if mat.shader != preload("res://tools/field_kit/mythic.gdshader"):
 		# Historical materials retain their own 24 s time base.
 		mat.set_shader_parameter("seconds",fmod(time,24.0))

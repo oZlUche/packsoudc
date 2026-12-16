@@ -30,7 +30,7 @@ func _init() -> void:
 			var def := load("res://data/items/"+id+".tres") as ItemDef
 			var raw := Bake.cut(sheet,key,i)
 			if id in ["marble_head","blood_ruby"]:
-				var master := "ruby" if id == "blood_ruby" else id
+				var master := "ruby_sweep" if id == "blood_ruby" else id
 				var head := Image.load_from_file("res://tools/field_kit/masters/"+master+".png")
 				if head == null:
 					quit(1)

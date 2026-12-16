@@ -43,4 +43,21 @@
 - 先按 ItemShape 标出缺口。轮廓和接触阴影都不能进入空格，靠缺口的部分留出间距。用同色邻物、异色邻物和全部填入三种情况检查。允许玩家主动拼出组合感，悬停反馈只应突出当前道具的真实形状。
 - 神话道具先看静态稿，再开局部动效。主要识别特征须保留在静态贴图里。固定外轮廓、接触阴影和相邻物品，以实机格宽检查动效是否引入模糊或越界。
 - oddities.tscn 默认对照填装前后。用 --before 指向从 591ec0b27 导出的基线根目录，可在两只同样装有 53 件道具的包内对照。导出命令见[实测报告](../../docs/reports/testing/2026-12-15-pulse.md)。
-- 血色红宝石由相邻切面的明暗拼出心脏轮廓，避免独立描边或器官纹理。高光沿切面传递，切面交点不动。oddities.tscn 用 --before-motion 对照 d802d2d03，默认随机，复现见[切面脉搏报告](../../docs/reports/testing/2026-12-15-facets.md)。
+- 血色红宝石由相邻切面的明暗拼出心脏轮廓，避免独立描边或器官纹理。高光沿切面传递，切面交点不动。oddities.tscn 用 --before-motion 对照 d802d2d03，历史随机版复现见[切面脉搏报告](../../docs/reports/testing/2026-12-15-facets.md)。
+
+## 血色红宝石定稿与六件贵重品
+
+血色红宝石采用 D。1.5 倍速入射，心形附近加速，心形切面用 30% 时间亮起、70% 回落，3 秒一次。外缘反光系数为 0.8。四组对照仍可在 `ruby_sweep.tscn` 查看。过去的随机脉搏仅作历史参考。
+
+游戏中 `ItemPainter.draw_art` 对血色红宝石使用 `ui/inventory/blood_ruby.gd` 的共享渲染纹理。只在首次绘制相应尺寸时创建，60 和 160 像素各最多一份。背包、商店、拖拽等沿用原绘制顺序和着色。纯无头模式回退到静态贴图。运行 `bake_ruby_sweep.gd` 从 `masters/ruby_sweep.png` 同步生成对照和成品两档 PNG。
+
+六件一格贵重品的独立母图及[绘画提示词](masters/valuables_six/prompts.md)存放于 `masters/valuables_six/`。先检查母图和小尺寸辨识度，确认后再写回。以下命令从仓库根目录执行。
+
+```sh
+godot --headless --script res://tools/field_kit/bake_valuables_six.gd
+godot --headless --script res://tools/field_kit/bake_valuables_six.gd -- --write
+godot --headless --import
+godot --rendering-method gl_compatibility --resolution 1600x1000 res://tools/field_kit/valuables_six.tscn
+```
+
+验收外部分支时可用 `-- --source <母图目录>`，默认只校验。试装采用与前几批相同的亚麻底板和实际 InventoryView，关掉稀有度底色。空格轮换 80、60、48 像素，摆位由游戏物品定义校验。六件均沿用原有 ID 和占格。

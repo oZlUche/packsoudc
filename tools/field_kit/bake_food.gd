@@ -137,6 +137,8 @@ static func _fit(raw: Image, size_px: Vector2i, px: int, fill: float, id: String
 
 # The masks below refer to the opaque crop, before fitting or adding shadows.
 const METALS := {
+	"brass_compass":"gold", "silver_brooch":"silver",
+	"bronze_official_seal":"bronze", "gilded_ring":"gold",
 	"golden_laurel":"gold", "golden_peacock":"gold", "golden_colossus":"gold",
 	"golden_chariot":"gold", "bronze_ritual_vessel":"bronze", "gilded_bust":"gold",
 	"gold_nugget":"gold", "gold_bar":"gold", "golden_cicada":"gold",
@@ -150,10 +152,14 @@ static func _metal_pixel(id: String, kind: String, c: Color, uv: Vector2) -> boo
 	if c.a < 0.6 or c.r < 0.34:
 		return false
 	if kind == "silver":
+		# Keep the brooch's blue cabochon out of the silver highlight pass.
+		if id == "silver_brooch" and c.b > c.r*1.25:
+			return false
 		return c.b > c.r*0.55
 	if c.r < c.g*1.07 or c.g < c.r*0.48 or c.b > c.g*0.72:
 		return false
 	match id:
+		"brass_compass": return ((uv-Vector2(0.5,0.565))*Vector2(1.0,1.26)).length() > 0.41
 		"pearl_pendant": return uv.y < 0.41
 		"ale": return uv.y > 0.55 and uv.y < 0.76 and uv.x < 0.66 and c.r > 0.70
 		"mead": return uv.y < 0.13 or uv.y > 0.79

@@ -122,8 +122,11 @@ func _ready() -> void:
 static func make_effect(def: ItemDef, source: Image = null, motion: Shader = MOTION) -> Sprite2D:
 	var sprite := Sprite2D.new()
 	var mat := ShaderMaterial.new()
-	mat.shader = motion
-	mat.set_shader_parameter("kind",MYTHS.find(String(def.id)))
+	if def.id == &"blood_ruby" and motion == MOTION:
+		mat.shader = preload("res://tools/field_kit/ruby_sweep.gdshader")
+	else:
+		mat.shader = motion
+		mat.set_shader_parameter("kind",MYTHS.find(String(def.id)))
 	sprite.material = mat
 	var img := source if source != null else ItemPainter.art_of(def,160).get_image()
 	img.generate_mipmaps()

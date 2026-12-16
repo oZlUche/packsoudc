@@ -14,6 +14,8 @@ const RARITY_COLORS: Array[Color] = [
 ]
 
 
+const RubyReflection := preload("res://ui/inventory/blood_ruby.gd")
+
 ## 201：道具图（`assets/items/<id>.png`，60 px / 格；`@2x/<id>.png`，160 px / 格）。画布 = 形状 rot 0 的包围盒，格外透明
 const ART_DIR := "res://assets/items/"
 const ART_MANIFEST := "res://assets/items/manifest.json"
@@ -172,6 +174,8 @@ static func draw_art(
 	var tex := art_of(def, cell, variant)
 	if tex == null:
 		return false
+	if def.id == &"blood_ruby":
+		tex = RubyReflection.texture_for(canvas, tex)
 	canvas.draw_set_transform_matrix(base * art_transform(def, rot, anchor, cell))
 	canvas.draw_texture_rect(tex, Rect2(Vector2.ZERO, Vector2(def.shape.size_rotated(0)) * cell), false, modulate)
 	canvas.draw_set_transform_matrix(base)

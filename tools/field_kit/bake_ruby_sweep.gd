@@ -16,7 +16,8 @@ func _init() -> void:
 	Bake._paint(icon,brush,"blood_ruby")
 	for px in [60,160]:
 		var img := Bake._fit(icon,Vector2i.ONE*px,px,0.75,"blood_ruby")
-		if img.save_png(ROOT+"ruby_sweep_%d.png" % px) != OK:
+		var path := "res://assets/items/"+("@2x/" if px == 160 else "")+"blood_ruby.png"
+		if img.save_png(ROOT+"ruby_sweep_%d.png" % px) != OK or img.save_png(path) != OK:
 			quit(1)
 			return
 	print("SWEEP_BAKE_OK ",bounds)
