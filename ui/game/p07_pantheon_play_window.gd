@@ -78,7 +78,13 @@ func start() -> void:
 	var available := Vector2(get_parent().get_viewport().get_visible_rect().size)
 	popup_centered(Vector2i(Vector2(DESIGN) * minf(1.0, minf(available.x / DESIGN.x, available.y / DESIGN.y) * 0.94)))
 	var first := try_key(StringName(String(_keys.keys()[0]))) if not _keys.is_empty() else back_key
-	first.grab_focus.call_deferred()
+	_focus_later.call_deferred(first)
+
+
+## 开窗后的第一下焦点：那时那一格可能已经拿掉了（P07-L1-13 分组目录会拿掉失效的行），不在树里就不抢
+func _focus_later(key: Control) -> void:
+	if is_instance_valid(key) and key.is_inside_tree() and key.is_visible_in_tree():
+		key.grab_focus()
 
 
 func _row(r: Dictionary) -> Control:
