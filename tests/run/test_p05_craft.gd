@@ -90,7 +90,7 @@ static func run_rules(t: TestCase) -> void:
 	var want := WHITE_GREEN.duplicate()
 	want.sort()
 	t.eq(listed.filter(func(id: String) -> bool: return items.get_def(_recipe(id).output).rarity <= 1), want, "白绿放行的正好是这 8 张（蓝档见 test_p05_blue）")
-	t.check(not bool(StandardCraft.tier_row(4).get("on", true)), "稀有度 4 这一档关着（紫档 3 见 test_p05_purple）")
+	t.eq(StandardCraft.tier_row(4).get("recipes", []), ["smith_grand_magus_staff"], "稀有度 4 只放大魔导杖（P05-3-gold；原「关着」迁到 test_p05_gold.run_off 关档场景）")
 	for id in ["smith_copper_ingot", "smith_pendulum_blade", "forge_flame_composite_bow"]:
 		var rec := _recipe(id)
 		if rec != null:

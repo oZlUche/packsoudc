@@ -1035,6 +1035,7 @@ func standard_craft(id: StringName, mode: String, quote: String = "") -> String:
 	for inst in warehouse.items():
 		var it := inst as ItemInstance
 		kept[it.uid] = {"inst": it, "origin": it.origin, "rotation": it.rotation, "page": warehouse.page_of(it.uid)}
+	var order := warehouse.order_snapshot()     # QA-Craft-Order：放回去的会排到末尾、重盖序号 —— 撤回时连顺序一起还原
 	var made := StandardCraft.craft(meta, r, mode, items)
 	if made == null:
 		return UiText.t("smithy.full")
@@ -1049,6 +1050,7 @@ func standard_craft(id: StringName, mode: String, quote: String = "") -> String:
 		var e: Dictionary = kept[uid]
 		if warehouse.get_item(int(uid)) == null:
 			warehouse.place(e["inst"], e["origin"], int(e["rotation"]), int(e["page"]))
+	warehouse.restore_order(order)
 	warehouse.end_batch()
 	meta = MetaState.from_dict(before, items, meta_rules, tech_defs)
 	meta.warehouse = warehouse
