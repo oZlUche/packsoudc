@@ -1,6 +1,8 @@
 ## QA-Faithless-Choice: the faithless practice window with real frames and real mouse clicks, zh / en x text sizes:
 ##     xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/p07/qa_faithless_pay_shot.gd -- [--lang=zh,en] [--tiers=medium,large] [--shot=<dir>]
-## For each language and size: open the practice on the sample run, take Negotiation (level 6) and Haggle (level 12),
+## For each language and size: open the practice on the sample run; at level 6 and level 12 click the card (its named
+## preview with Take it / Cancel must show together without scrolling by hand), Cancel (back to the same spot), click it
+## again and Take it: Negotiation (level 6) and Haggle (level 12);
 ## open a ransom (asked 30), then by clicking with the mouse: put the clay figure on the tray (Negotiation +7, 5 owed,
 ## haggling saves 5), switch Haggle on, add the fine fur (covered: Haggle switches itself off and says so, no ambush
 ## spent), take the fur back (Haggle stays off), switch Haggle on again and press Pay. After every step the Haggle /
@@ -15,7 +17,8 @@ const J := preload("res://tools/p07/earth_convert.gd")
 const F := preload("res://core/run/faith/p07_faithless_choice.gd")
 const W := preload("res://ui/game/p07_faithless_choice_window.gd")
 const WAIT := 8
-const STEPS: Array[String] = ["slot_6", "pick_neg", "take_neg", "slot_12", "pick_haggle", "take_haggle", "ransom", "tray_figure", "haggle_on", "tray_fur",
+const STEPS: Array[String] = ["slot_6", "pick_neg", "cancel_neg", "pick_neg", "take_neg", "slot_12", "pick_haggle", "cancel_haggle",
+	"pick_haggle", "take_haggle", "ransom", "tray_figure", "haggle_on", "tray_fur",
 	"fur_back", "haggle_again", "pay", "late_pay"]
 
 var _langs: Array[String] = ["zh", "en"]
@@ -137,6 +140,17 @@ func _reach(c: Control) -> bool:
 	return false
 
 
+## The line with the picked card's name, Take it and Cancel all lie inside the visible part of the card list
+func _confirm_shown() -> bool:
+	if _w._confirm_head == null or _w.take_key == null or _w.cancel_key == null:
+		return false
+	var view := (_w._list.get_parent() as Control).get_global_rect()
+	for c in [_w._confirm_head, _w.take_key, _w.cancel_key]:
+		if not view.encloses((c as Control).get_global_rect()):
+			return false
+	return true
+
+
 ## A left click at the centre of [param c], pushed into the root window as the mouse would
 func _click(c: Control) -> void:
 	var at := c.get_global_rect().get_center()
@@ -169,8 +183,15 @@ func _do(step: String) -> bool:
 		return false
 	_st["before"] = _books()
 	match step:
-		"slot_6", "slot_12", "pick_neg", "pick_haggle", "take_neg", "take_haggle", "ransom", "tray_figure", "tray_fur", "fur_back", \
-				"haggle_on", "haggle_again":
+		"pick_neg", "pick_haggle":
+			_st["list_at"] = (_w._list.get_parent() as ScrollContainer).scroll_vertical
+			_st["chip"] = key.get_global_rect()
+			_st["rec"] = JSON.stringify(s.record.to_dict())
+			_click(key)
+		"cancel_neg", "cancel_haggle", "take_neg", "take_haggle":
+			_st["confirm_free"] = _confirm_shown()     # Take it / Cancel were already in view (no scrolling by hand)
+			_click(key)
+		"slot_6", "slot_12", "ransom", "tray_figure", "tray_fur", "fur_back", "haggle_on", "haggle_again":
 			_click(key)
 		"pay":
 			_st["shown"] = _row_shown()
@@ -195,6 +216,8 @@ func _key(step: String) -> Control:
 			return _w.advance_key
 		"pick_neg", "pick_haggle":
 			return _w.card_keys[F.NEG if step == "pick_neg" else F.HAGGLE]
+		"cancel_neg", "cancel_haggle":
+			return _w.cancel_key
 		"take_neg", "take_haggle":
 			return _w.take_key
 		"ransom":
@@ -219,11 +242,21 @@ func _check(step: String) -> void:
 		"slot_6", "slot_12":
 			_expect("%s %s: the slot is up, a card key to click" % [t, step], not _w.card_keys.is_empty())
 		"pick_neg", "pick_haggle":
-			_expect("%s %s: card picked, Take shown" % [t, step], _w.selected != "" and _w.take_key != null)
+			var cid := F.NEG if step == "pick_neg" else F.HAGGLE
+			_expect("%s %s: the named preview, Take it and Cancel show together in the card list (scroll %d); nothing taken yet" % [t, step,
+				(_w._list.get_parent() as ScrollContainer).scroll_vertical], _w.selected == cid and _confirm_shown()
+				and _w._confirm_head.text == W.tx("v_head") % _w.card_name(cid) and JSON.stringify(s.record.to_dict()) == _st["rec"])
+			_shoot(step)
+		"cancel_neg", "cancel_haggle":
+			var cid := F.NEG if step == "cancel_neg" else F.HAGGLE
+			var sc := _w._list.get_parent() as ScrollContainer
+			_expect("%s %s: Cancel was in view; back to the same spot (scroll %d -> %d), the card where it was, nothing taken" % [t, step,
+				int(_st["list_at"]), sc.scroll_vertical], bool(_st["confirm_free"]) and _w.selected == "" and sc.scroll_vertical == int(_st["list_at"])
+				and (_w.card_keys[cid] as Control).get_global_rect() == _st["chip"] and JSON.stringify(s.record.to_dict()) == _st["rec"])
 		"take_neg":
-			_expect("%s: Negotiation taken" % t, s.record.chosen.has(String(F.NEG)))
+			_expect("%s: Take it was in view; Negotiation taken" % t, bool(_st["confirm_free"]) and s.record.chosen.has(String(F.NEG)))
 		"take_haggle":
-			_expect("%s: Haggle taken" % t, s.record.chosen.has(String(F.HAGGLE)))
+			_expect("%s: Take it was in view; Haggle taken" % t, bool(_st["confirm_free"]) and s.record.chosen.has(String(F.HAGGLE)))
 		"ransom":
 			_expect("%s: a ransom is open, asked %d" % [t, int(s.event.get("base", 0))], not s.event.is_empty())
 			_expect("%s: ransom: key row whole on the first screen" % t, _row_shown())
@@ -236,9 +269,9 @@ func _check(step: String) -> void:
 			_expect("%s: haggle on: key row whole on the first screen (QA step 13)" % t, _row_shown())
 			_shoot("haggle_on")
 		"tray_fur":
-			_expect("%s: fur added: covered, Haggle switched itself off and says so; key greyed; nothing spent" % t, not s.haggle_on
-				and s.haggle_why() == F.H_COVERED and _w.flash == W.tx("h_covered") and _w.haggle_key.disabled
-				and now["ambush"] == b["ambush"] and now["coins"] == b["coins"])
+			_expect("%s: fur added: covered, Haggle switched itself off; the reason only on its status line; key greyed; nothing spent" % t,
+				not s.haggle_on and s.haggle_why() == F.H_COVERED and _w.flash == "" and _w.report_text().count(W.tx("h_covered")) == 1
+				and _w.haggle_key.disabled and not _w.haggle_key.button_pressed and now["ambush"] == b["ambush"] and now["coins"] == b["coins"])
 			_expect("%s: tray fur: key row whole on the first screen" % t, _row_shown())
 			_shoot("covered")
 		"fur_back":

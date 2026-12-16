@@ -17,8 +17,9 @@ const INK := Color("f6e8cd")
 const GOLD := Color("e8c66a")
 const DIM := Color("b9ab92")
 const SHOWN := 6
-## QA-Faithless-Choice: room kept under the Haggle / Pay / Refuse row when it is scrolled into view, and for how many
-## frames after a refresh the row is brought into view (the wrapped lines and the scroll bar settle over a few frames)
+## QA-Faithless-Choice: room kept around a key row scrolled into view (the Haggle / Pay / Refuse row on the right, the
+## named preview with Take it / Cancel on the left), and for how many frames after a refresh it is brought into view
+## (the wrapped lines and the scroll bar settle over a few frames)
 const KEYS_PAD := 6.0
 const KEYS_FRAMES := 6
 
@@ -111,10 +112,10 @@ const TEXT := {
 	"h_core": {"zh": "讨个价：核心处不能用", "en": "Haggle: not at the core"},
 	"h_paused": {"zh": "讨个价：暂停中", "en": "Haggle: paused"},
 	"h_no_ambush": {"zh": "讨个价：偷袭次数用完了", "en": "Haggle: no ambush use left"},
-	# QA-Faithless-Choice: the zh lines are the acceptance wording; en and the rounding line are drafts for Codex
-	"h_covered": {"zh": "讨个价：已抵足，无需讨价", "en": "Haggle: already covered, no need to haggle"},
-	"h_no_saving": {"zh": "讨个价：这一笔抵不了钱", "en": "Haggle: takes nothing off this one"},
-	"e_haggle_save": {"zh": "用 1 次偷袭，少付 %d 金", "en": "Use 1 ambush to pay %d coins less"},
+	# QA-Faithless-Choice: wording as ruled (acceptance #1530)
+	"h_covered": {"zh": "已抵足，无需讨价", "en": "Already covered."},
+	"h_no_saving": {"zh": "这次讨价省不了钱", "en": "No savings on this offer."},
+	"e_haggle_save": {"zh": "用 1 次偷袭，少付 %d 金", "en": "Use 1 ambush to save %d gold."},
 	"e_next": {"zh": "成交以后：钱包 %d 金，偷袭还剩 %d 次", "en": "After the deal: purse %d coins, %d ambush uses left"},
 	"l_paid": {"zh": "成交：交出 %d 件、补 %d 金（原总报价 %d）%s", "en": "Deal: %d items and %d coins (asked %d)%s"},
 	"u_neg": {"zh": "，谈判多抵 %d", "en": ", Negotiation +%d"},
@@ -173,6 +174,12 @@ var _list: VBoxContainer = null
 var _right: VBoxContainer = null
 var _closed := false
 var _keys_frames := 0
+## QA-Faithless-Choice: what the card list does after the next refresh ("confirm": show the named preview with Take it /
+## Cancel; "back": return to where it stood when the card was clicked), what it does over the settle frames, and that spot
+var _list_mode := ""
+var _list_goal := ""
+var _list_back := 0
+var _confirm_head: Label = null
 
 
 static func tx(key: String) -> String:
@@ -250,6 +257,8 @@ func _column(bg: Control, nm: String, rect: Rect2) -> VBoxContainer:
 func select(id: String) -> void:
 	if _closed:
 		return
+	_list_back = (_list.get_parent() as ScrollContainer).scroll_vertical     # QA-Faithless-Choice: where Cancel returns to
+	_list_mode = "confirm"
 	selected = id
 	flash = ""
 	_refresh()
@@ -257,6 +266,7 @@ func select(id: String) -> void:
 
 func cancel() -> void:
 	selected = ""
+	_list_mode = "back" if _list != null else ""
 	_refresh()
 
 
@@ -305,7 +315,6 @@ func toggle_haggle() -> String:
 	if _closed:
 		return ""
 	var why := plan.set_haggle(not plan.haggle_on)
-	flash = tx("h_" + why) if why != "" else ""
 	_refresh()
 	return why
 
@@ -315,14 +324,10 @@ func toggle_tray(uid: int) -> String:
 	if _closed:
 		return ""
 	var why := ""
-	flash = ""
-	var was := plan.haggle_on
 	if plan.tray.has(uid):
 		plan.take_back(uid)
 	else:
 		why = plan.put(uid)
-	if was and not plan.haggle_on:
-		flash = tx("h_" + plan.haggle_why())     # QA-Faithless-Choice: the tray now covers it, the haggle switched itself off
 	_refresh()
 	return why
 
@@ -635,9 +640,13 @@ func _refresh_list() -> void:
 			b.set_pressed_no_signal(selected == k)
 			generic_keys.append(b)
 			flow.add_child(b)
+	_confirm_head = null
 	if selected != "":
 		for line in preview_lines():
-			_line_in(_list, line, 15, GOLD)
+			var label := _line_in(_list, line, 15, GOLD)
+			if _confirm_head == null:
+				_confirm_head = label     # the line with the card's name
+
 		var row := _flow(_list, "Confirm")
 		take_key = UiTheme.make_stone_button(tx("k_take"), take)
 		cancel_key = UiTheme.make_stone_button(tx("k_cancel"), cancel)
@@ -695,7 +704,9 @@ func _refresh() -> void:
 	(_list.get_parent() as ScrollContainer).scroll_vertical = 0
 	# QA-Faithless-Choice: with a ransom open, the Haggle / Pay / Refuse row must be whole on the first screen;
 	# scroll down only as far as that takes, over the next frames while the column lays out
-	_keys_frames = KEYS_FRAMES if pay_key != null else 0
+	_list_goal = _list_mode
+	_list_mode = ""
+	_keys_frames = KEYS_FRAMES if pay_key != null or _list_goal != "" else 0
 	set_process(_keys_frames > 0)
 
 
@@ -705,6 +716,7 @@ func _process(_delta: float) -> void:
 		return
 	_keys_frames -= 1
 	keys_into_view()
+	list_into_view()
 
 
 ## QA-Faithless-Choice: scroll the right column from the top just far enough that the whole key row shows (stays at
@@ -715,4 +727,23 @@ func keys_into_view() -> void:
 	var sc := _right.get_parent() as ScrollContainer
 	var row := pay_key.get_parent() as Control
 	sc.scroll_vertical = maxi(0, int(ceil(row.position.y + row.size.y + KEYS_PAD - sc.size.y)))
+
+
+## QA-Faithless-Choice: the card list after a card was clicked: scroll so the line with its name, the preview and
+## Take it / Cancel all show (just far enough; if they cannot all fit, the name line goes to the top). After Cancel:
+## back to where the list stood when the card was clicked
+func list_into_view() -> void:
+	if _list == null:
+		return
+	var sc := _list.get_parent() as ScrollContainer
+	match _list_goal:
+		"confirm":
+			if _confirm_head == null or not is_instance_valid(_confirm_head) or take_key == null or not is_instance_valid(take_key):
+				return
+			var row := take_key.get_parent() as Control
+			var top := _confirm_head.position.y - KEYS_PAD
+			var bottom := row.position.y + row.size.y + KEYS_PAD
+			sc.scroll_vertical = maxi(0, int(ceil(minf(top, bottom - sc.size.y))))
+		"back":
+			sc.scroll_vertical = _list_back
 #endregion
