@@ -132,11 +132,12 @@ static func plan(primary: StringName, secondary: StringName, f: Dictionary) -> D
 	var out := {"primary": first, "secondary": &"", "split": false, "reason": P_NONE}
 	if secondary == &"":
 		return out
-	if not (primary in SPLITTABLE) or not (secondary in SPLITTABLE):
+	var named := primary if primary != &"" else first     # left empty: the recommendation is the primary
+	if not (named in SPLITTABLE) or not (secondary in SPLITTABLE):
 		out["reason"] = P_NOT_SPLITTABLE
-	elif primary == secondary:
+	elif named == secondary:
 		out["reason"] = P_SAME
-	elif not applies(primary, f):
+	elif not applies(named, f):
 		out["reason"] = P_PRIMARY_MISSING
 	elif not applies(secondary, f):
 		out["reason"] = P_SECONDARY_MISSING

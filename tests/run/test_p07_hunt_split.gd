@@ -116,6 +116,8 @@ static func run_plan(t: TestCase) -> void:
 		[H.EXPOSED, H.ARMOR, H.EXPOSED, &"", false, H.P_NOT_SPLITTABLE, "暴露不能分标（照原版单目标）"],
 		[H.ARMOR, H.EXPOSED, H.ARMOR, &"", false, H.P_NOT_SPLITTABLE, "暴露不能当副目标"],
 		[H.ARMOR, &"bogus", H.ARMOR, &"", false, H.P_NOT_SPLITTABLE, "不认识的目标"],
+		[&"", H.REGEN, H.ARMOR, H.REGEN, true, H.P_OK, "主目标留空：推荐的护甲当主目标，分标成立"],
+		[&"", H.ARMOR, H.ARMOR, &"", false, H.P_SAME, "主目标留空、副目标就是推荐的那项：同一目标"],
 	]
 	for c in cases:
 		var p := H.plan(c[0], c[1], f)
@@ -125,7 +127,9 @@ static func run_plan(t: TestCase) -> void:
 	t.eq([p1["primary"], p1["split"], p1["reason"]], [H.REGEN, false, H.P_PRIMARY_MISSING], "主目标对手没有：退回推荐、不分标")
 	var p2 := H.plan(H.REGEN, H.TEMPO, regen_only)
 	t.eq([p2["primary"], p2["split"], p2["reason"]], [H.REGEN, false, H.P_SECONDARY_MISSING], "副目标对手没有：照原版练")
+	t.eq(H.plan(&"", H.TEMPO, regen_only)["reason"], H.P_SECONDARY_MISSING, "主目标留空（推荐恢复）、副目标对手没有：照原版")
 	var dummy := P.foe_facts(P.SCENE_DUMMY)
+	t.eq(H.plan(&"", H.REGEN, dummy)["reason"], H.P_NOT_SPLITTABLE, "主目标留空、对手只剩暴露：暴露不能分标")
 	var p3 := H.plan(&"", &"", dummy)
 	t.eq(p3["primary"], H.EXPOSED, "什么都拆不了：原版兜底暴露")
 	t.eq(H.plan(H.ARMOR, H.REGEN, dummy)["reason"], H.P_PRIMARY_MISSING, "空对手上分标不成立")
@@ -183,6 +187,7 @@ static func run_a1(t: TestCase) -> void:
 	t.eq(single["cuts"], {"armor": [f["armor"], f["armor"] - _cut(f["armor_max"], w2)]}, "原版合计：只动护甲")
 	t.check(not single["discovered"], "原版不算分标发现")
 	var split := H.judge(par, H.plan(H.ARMOR, H.REGEN, f), hits, 0, f)
+	t.eq(JSON.stringify(H.judge(par, H.plan(&"", H.REGEN, f), hits, 0, f)["stages"]), JSON.stringify(split["stages"]), "主目标留空（推荐护甲）与写明护甲一样")
 	s1 = _stage(split, 0)
 	s2 = _stage(split, 1)
 	t.eq([s1["target"], s1["before"], s1["after"]], [H.ARMOR, f["armor"], f["armor"] - _cut(f["armor_max"], w1)], "分标第一档与原版一样")
