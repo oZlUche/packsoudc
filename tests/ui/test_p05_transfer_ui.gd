@@ -118,7 +118,7 @@ static func frame_transfer_flow(t: TestCase, root: Window) -> void:
 
 
 static func frame_transfer_fit(t: TestCase, root: Window) -> void:
-	t.begin("P05-6 · 转移纸中英文、小中大三档字号：按键不截字，最终确认时费用、提示、最终键在可视区，纸在页面里")
+	t.begin("P05-6 · 转移纸中英文、小中大三档字号：按键不截字，预览时来源与两键、最终确认时费用、提示、最终键在可视区，纸在页面里")
 	var keep_lang := UiText.lang
 	var keep_size := UiTheme.text_size
 	for lang in ["zh", "en"]:
@@ -142,7 +142,13 @@ static func frame_transfer_fit(t: TestCase, root: Window) -> void:
 			RU._fit(t, [box.button("slot_1"), box.button("take_%d_1" % steel.uid)], tag)
 			box.pick_source(steel.uid, 1)
 			_settle(box)
+			box._reveal_keys()     # QA-Transfer-Preview：预览也一样，排版收敛后把键滚进可视区
+			_settle(box)
 			RU._fit(t, [box.button("review"), box.button("cancel")], tag)
+			var pview := box.scroll_box().get_global_rect()
+			for c in [RU._label_of(box, _who(f, kite, steel)), box.button("review"), box.button("cancel")]:
+				t.check(RU._inside(pview, c), "%s：预览时 %s 在可视区（视口 %s，控件 %s，滚到 %d / %d）" % [tag, (c as Control).get("text") if c != null else "缺", pview,
+					(c as Control).get_global_rect() if c != null else Rect2(), box.scroll_box().scroll_vertical, int(box.scroll_box().get_v_scroll_bar().max_value)])
 			box.review()
 			_settle(box)
 			box._reveal_keys()     # 排版收敛后再滚一次（游戏里由 resized / 滚动范围 changed 信号触发），再排一遍让位置跟上

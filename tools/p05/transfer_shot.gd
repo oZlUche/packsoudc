@@ -76,5 +76,19 @@ func tick(_delta: float) -> bool:
 		var path := "%s/p05_transfer_%s_%s_%d_%s.png" % [_out, _lang, _tier, _i + 1, _steps[_i]]
 		root.get_texture().get_image().save_png(path)
 		print("SHOT ", path)
+		_print_keys()
 		_i += 1
 	return false
+
+
+## QA-Transfer-Preview：截图那一刻，预览 / 确认键在不在转移纸的可视区（视口底、键底、滚动位置）
+func _print_keys() -> void:
+	var box := _box()
+	var view := box.scroll_box().get_global_rect()
+	for key in ["review", "confirm", "cancel"]:
+		var b := box.button(key)
+		if b == null or not b.is_visible_in_tree():
+			continue
+		var r := b.get_global_rect()
+		print("KEYS %s view_bottom=%.2f key_top=%.2f key_bottom=%.2f inside=%s scroll=%d" % [key, view.end.y, r.position.y, r.end.y,
+			str(view.encloses(r)), box.scroll_box().scroll_vertical])
