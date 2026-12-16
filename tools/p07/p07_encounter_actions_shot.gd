@@ -28,7 +28,6 @@ func _initialize() -> void:
 	if args.size() > 1: lang = args[1]
 	if args.size() > 2: narrow_win = args[2] == "narrow"
 	DirAccess.make_dir_recursive_absolute(out)
-	DisplayServer.window_set_size(Vector2i(1280 if narrow_win else 1600, 1000))
 	GameDirector.fades_allowed = false
 	var t := OS.get_environment("PACKSDC_TEXT_SIZE")
 	if t != "":
@@ -61,13 +60,18 @@ func _process(_d: float) -> bool:
 	_f += 1
 	if _f == 5:
 		_g = Formal.game(root, PREFIX)
+		# QA-Action-Menu：建场时窗口按设置重设（图形环境 1600×900）—— 建好再定窗口，取帧用的才是 1600 / 1280 × 1000
+		root.size = Vector2i(1280 if narrow_win else 1600, 1000)
+		print("VIEW ", root.get_visible_rect().size, " EFFECTIVE ", root.get_visible_rect().size.x / UiTheme.text_scale)
 		_flow = _g.flow
 		_flow.settings.earth_trial = true
 		_seen(["god_pick", "level_pick", "free_mode_map"])
+		UiText.lang = lang     # 出发建图前定语言（之后才切会留下建图时的中文，如左下「图例」）
 		_run = Formal.depart(_g, int(Route.ROUTE["seed"]))
 		_seen([_run.chapter.coach_for(&"prebattle"), _run.chapter.coach_for(&"battle"), _run.chapter.coach_for(&"map")])
-		UiText.lang = lang
 		_flow.pick_spawn(int(Route.ROUTE["entry"]))
+		if _g.base() != null and _g.base().has_method("notice_layer"):
+			_g.base().notice_layer().clear()     # 正式出发在出发页选出生点，地图不会说「挑一个出生点」
 		var tough := _run.player_baseline.duplicate() as CombatantBaseline
 		tough.base_stats = tough.base_stats.duplicate()
 		tough.base_stats["max_hp"] = 10000.0
