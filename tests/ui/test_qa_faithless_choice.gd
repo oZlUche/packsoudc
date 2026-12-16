@@ -111,7 +111,7 @@ static func frame_qa_pay_row_shown(t: TestCase, root: Window) -> void:
 					w.haggle_key.pressed.emit()
 				else:
 					(w.tray_keys[_uid(w, 2)] as Button).pressed.emit()
-				t.check(w.is_processing() and w._keys_frames == W.KEYS_FRAMES, "%s %s：刷新后接下来几帧把按键行滚进来" % [tag, step])
+				t.check(w._keys_frames == W.KEYS_FRAMES and w.get_tree().process_frame.is_connected(w._settle_frame), "%s %s：刷新后接下来几帧把按键行滚进来" % [tag, step])
 				for _i in 6:
 					T0._lay_out(stone)
 				w.keys_into_view()
@@ -172,7 +172,7 @@ static func frame_qa_card_confirm(t: TestCase, root: Window) -> void:
 				var at := sc.scroll_vertical
 				var spot := (w.card_keys[cid] as Control).get_global_rect()
 				(w.card_keys[cid] as Button).pressed.emit()
-				t.check(w.is_processing() and w._keys_frames == W.KEYS_FRAMES, "%s %s：点牌后接下来几帧把确认区滚进来" % [tag, cid])
+				t.check(w._keys_frames == W.KEYS_FRAMES and w.get_tree().process_frame.is_connected(w._settle_frame), "%s %s：点牌后接下来几帧把确认区滚进来" % [tag, cid])
 				_settle(w, stone)
 				t.check(_confirm_shown(w) and w._confirm_head.text == W.tx("v_head") % w.card_name(cid),
 					"%s %s：「%s」、预览、就选它、取消一起在左栏可见处（滚 %d）" % [tag, cid, w.card_name(cid), sc.scroll_vertical])

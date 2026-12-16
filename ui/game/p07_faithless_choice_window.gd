@@ -233,6 +233,8 @@ func start() -> void:
 	for k in [advance_key, event_key, reload_key, chapter_key, restart_key, back_key]:
 		controls.add_child(k)
 	close_requested.connect(close_window)
+	if is_inside_tree():
+		get_tree().process_frame.connect(_settle_frame)     # QA-Faithless-Choice (a signal, so windows built on this one keep their own _process)
 	_refresh()
 	var available := Vector2(get_parent().get_viewport().get_visible_rect().size)
 	popup_centered(Vector2i(Vector2(DESIGN) * minf(1.0, minf(available.x / DESIGN.x, available.y / DESIGN.y) * 0.94)))
@@ -707,12 +709,11 @@ func _refresh() -> void:
 	_list_goal = _list_mode
 	_list_mode = ""
 	_keys_frames = KEYS_FRAMES if pay_key != null or _list_goal != "" else 0
-	set_process(_keys_frames > 0)
 
 
-func _process(_delta: float) -> void:
+## QA-Faithless-Choice: each frame while the columns settle after a refresh
+func _settle_frame() -> void:
 	if _keys_frames <= 0:
-		set_process(false)
 		return
 	_keys_frames -= 1
 	keys_into_view()
