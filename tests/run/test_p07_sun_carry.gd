@@ -351,6 +351,82 @@ static func run_effect_numbers(t: TestCase) -> void:
 	t.check(not bool(C.effect_of(wrong, _fp(6.0))["sure"]), "对不上的（另有乘区）：标成计算预览")
 
 
+## s_even's foe with a damage immunity on its own (a real [OnBeforeDamage] + [ModifyDamage] cancel rule, runs after the
+## trial in the same dispatch): [param uses] > 0 = only the first that many hits, else every [param cool] seconds
+static func _immune_foe(uses: int, cool: float) -> CombatantSpec:
+	var saved := ItemInstance._next_uid
+	ItemInstance._next_uid = P.UID_BASE
+	var trig := OnBeforeDamage.new()
+	trig.direction = DamageTrigger.Direction.TAKEN
+	var r := AbilityRule.new()
+	r.trigger = trig
+	if uses > 0:
+		r.cadence = Always.new()
+		var u := UsesCost.new()
+		u.max_uses = uses
+		var costs: Array[Cost] = [u]
+		r.costs = costs
+	else:
+		var cd := CooldownCadence.new()
+		cd.seconds = cool
+		r.cadence = cd
+	var m := ModifyDamage.new()
+	m.cancel = true
+	var fx: Array[CombatEffect] = [m]
+	r.effects = fx
+	var rules: Array[AbilityRule] = [r]
+	var spec := BattleCompiler.compile_board(GridInventory.new(Vector2i(4, 4), 1, false), CombatantBaseline.with_hp(5000.0), [] as Array[StatModifier], rules)
+	ItemInstance._next_uid = saved
+	return spec
+
+
+## s_even (one weapon, receiver a) against [method _immune_foe]: {lines, account, hits [[t, raw, amount, cancelled]], dealt}
+static func _vs_immune(uses: int, cool: float, mode: String) -> Dictionary:
+	var mine := P.me("s_even", "a", mode)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = P.SEED
+	var res := BattleSim.run(mine["spec"] as CombatantSpec, _immune_foe(uses, cool), rng, P.SECONDS)
+	var hits: Array = []
+	var dealt := 0
+	for raw in res.log:
+		var e := raw as BattleEvent
+		if e.name == BattleEvent.DAMAGE and e.side == 1:
+			hits.append([e.time, e.get_int(&"raw"), e.get_int(&"amount"), e.get_bool(&"cancelled")])
+			dealt += e.get_int(&"amount") + e.get_int(&"absorbed")
+	var lines := C.lines_of(res.log)
+	return {"lines": lines, "account": C.account(lines), "hits": hits, "dealt": dealt}
+
+
+static func run_undo(t: TestCase) -> void:
+	t.begin("P07-L2-02 · 取消：让出或取回那一下在借明之后才被对手的免疫取消，就撤回这一步：让出的回到白昼下一下再让，取回的留到这一夜指定件下一下再取；对目标的账照实")
+	# the day's first hit is cancelled: the give is taken back, the next day hit gives
+	var base := _vs_immune(1, 0.0, P.MODE_BASE)
+	var day := _vs_immune(1, 0.0, P.MODE_CARRY)
+	var acts: Array = (day["lines"] as Array).map(func(l) -> String: return "%s@%s" % [String(l["act"]), str(StatMath.to_float(int(l["t"])))])
+	t.check(acts.slice(0, 5) == ["open@0.0", "give@2.6", "undo@2.6", "give@5.2", "landed@5.2"], "白昼第一下被取消：撤回，第二下再让 %s" % str(acts.slice(0, 5)))
+	var undo: Array = _acts(day, C.A_UNDO)
+	t.eq([undo.size(), String(undo[0]["of"]) if not undo.is_empty() else "", int(undo[0]["diff"]) if not undo.is_empty() else 0], [1, String(C.A_GIVE), _fp(5.4)], "撤回的是那一笔让出")
+	var acc: Dictionary = day["account"]
+	t.eq(int(acc["given"]), int(acc["cashed"]) + int(acc["lapsed"]), "撤回后：让出的要么取回要么作废")
+	t.eq(int(day["dealt"]) - int(base["dealt"]), int(acc["gain"]) + int(acc["loss"]), "实收 + 少打 = 两战总伤害之差")
+	t.eq((day["hits"] as Array).map(func(h) -> Array: return [h[0], h[3]]), (base["hits"] as Array).map(func(h) -> Array: return [h[0], h[3]]), "出手时刻和被取消的那几下与原路一样")
+	# the night take is cancelled: kept for the receiver's next hit that same night
+	var base2 := _vs_immune(0, 5.0, P.MODE_BASE)
+	var night := _vs_immune(0, 5.0, P.MODE_CARRY)
+	var cashes: Array = _acts(night, C.A_CASH)
+	var undos: Array = _acts(night, C.A_UNDO)
+	t.check(undos.size() >= 1 and String(undos[0]["of"]) == String(C.A_CASH) and int(undos[0]["t"]) == _fp(7.8), "第 7.8 秒夜里取回那下被取消：撤回")
+	t.check(cashes.size() >= 2 and int(cashes[0]["t"]) == _fp(7.8) and int(cashes[1]["t"]) > _fp(7.8) and int(cashes[1]["t"]) < _fp(12.0)
+		and int(cashes[1]["from_t"]) == _fp(2.6), "留到同一夜指定件下一下再取，取的还是第 2.6 秒那笔")
+	var landed_cash := (night["lines"] as Array).filter(func(l) -> bool: return String(l["act"]) == String(C.A_LANDED) and String(l["of"]) == String(C.A_CASH))
+	t.check(not landed_cash.is_empty() and int(landed_cash[0]["change"]) == _fp(5.4) and int(landed_cash[0]["t"]) == int(cashes[1]["t"] if cashes.size() >= 2 else -1),
+		"被取消的那下不记对目标的影响，再取的那下多打 5.4")
+	var acc2: Dictionary = night["account"]
+	t.eq(int(acc2["given"]), int(acc2["cashed"]) + int(acc2["lapsed"]), "撤回取回后：账照样对得上")
+	t.eq(int(night["dealt"]) - int(base2["dealt"]), int(acc2["gain"]) + int(acc2["loss"]), "实收 + 少打 = 两战总伤害之差")
+	t.check(bool(acc2["discovered"]), "再取的那下真的多打：算发现")
+
+
 static func run_isolation(t: TestCase) -> void:
 	t.begin("P07-L2-02 · 隔离：演练跑完，物品编号计数器、全局随机流、user:// 都不变；同一场打两次一样")
 	var uid0 := ItemInstance._next_uid
