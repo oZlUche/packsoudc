@@ -45,7 +45,8 @@ const X_DROPPED := "dropped"
 const X_NO_MARK := "no_mark"
 const X_UNSEEN := "unseen"
 const X_USED := "used"
-const REASONS: Array[String] = [X_BAD, X_EMPTY, X_NOT_IN, X_TAKEN, X_NOT_TAKEN, X_DROPPED, X_NO_MARK, X_UNSEEN, X_USED]
+const X_HOLD := "hold"
+const REASONS: Array[String] = [X_BAD, X_EMPTY, X_NOT_IN, X_TAKEN, X_NOT_TAKEN, X_DROPPED, X_NO_MARK, X_UNSEEN, X_USED, X_HOLD]
 
 
 #region entries
@@ -111,7 +112,9 @@ static func tier_of(cells: int) -> String:
 #region lock
 ## 锁定一个敌人实例的原池。[param enemy] 敌人身份，[param batch] 原掉落批次，[param entries] 来自 [method entry_of]，
 ## [param base_seed] 调用方给的种子（与正式随机流无关）。同一批次只锁一次：之后的抽取、拿走都在这份状态上
+## 敌人或批次身份为空、或混进了别的批次的东西：这一批先停下（池为空、不能偷），原掉落照原样结算
 static func lock(enemy: String, batch: String, entries: Array, base_seed: int) -> Dictionary:
+	var hold := hold_why(enemy, batch, entries)
 	var items := {}
 	var uids: Array = []
 	var by_uid := {}
@@ -130,12 +133,29 @@ static func lock(enemy: String, batch: String, entries: Array, base_seed: int) -
 		var k: String = by_uid[u]
 		order.append(k)
 		var why := String((items[k] as Dictionary)["why"])
-		if why == "":
-			pool.append(k)
-		else:
+		if why != "":
 			out.append({"key": k, "why": why})
+		elif hold == "":
+			pool.append(k)
 	return {"v": V, "enemy": enemy, "batch": batch, "seed": base_seed, "items": items, "order": order, "pool": pool,
-		"out": out, "taken": [], "dropped": [], "hand": 0, "offers": {}, "mark_seen": false, "known_empty": false, "ver": 0, "hist": []}
+		"out": out, "taken": [], "dropped": [], "hand": 0, "offers": {}, "mark_seen": false, "known_empty": false, "ver": 0, "hist": [],
+		"hold": hold}
+
+
+## 身份不明时给原因（"" = 可以锁定）：敌人、批次为空，或有一件的身份不属于这个批次
+static func hold_why(enemy: String, batch: String, entries: Array) -> String:
+	if enemy == "" or batch == "":
+		return "no_id"
+	for raw in entries:
+		var e := raw as Dictionary
+		if not e.is_empty() and not String(e.get("key", "")).begins_with(batch + "#"):
+			return "mixed"
+	return ""
+
+
+## 这一批停着（身份或归属不明）：不能偷，也不预告；原掉落不受影响
+static func held(s: Dictionary) -> bool:
+	return String(s.get("hold", "")) != ""
 
 
 static func pool_size(s: Dictionary) -> int:
@@ -181,8 +201,8 @@ static func mark_preview(s: Dictionary, marks: int, hidden: bool = false) -> Dic
 		return {"tier": "", "why": X_NO_MARK}
 	if int(s["hand"]) > 0:
 		return {"tier": "", "why": X_USED}
-	if hidden:
-		return {"tier": "", "why": X_UNSEEN, "cause": "hidden"}
+	if hidden or held(s):
+		return {"tier": "", "why": X_UNSEEN, "cause": "hidden" if hidden else X_HOLD}
 	var first := draw(s, 1, 1)
 	if first.is_empty():
 		return {"tier": "", "why": X_UNSEEN, "cause": X_EMPTY}
@@ -348,6 +368,7 @@ const TEXT := {
 		X_NO_MARK: "没有暗记，看不到预告",
 		X_UNSEEN: "暗记看不出什么",
 		X_USED: "暗记只预告第一手",
+		X_HOLD: "这一批现在偷不了",
 		"mark": "暗记：第一手的第一件大小为「%s」",
 	},
 	"en": {
@@ -371,6 +392,7 @@ const TEXT := {
 		X_NO_MARK: "No mark, no hint",
 		X_UNSEEN: "The mark shows nothing",
 		X_USED: "The mark only hints at the first steal",
+		X_HOLD: "This loot can't be stolen right now",
 		"mark": "Mark: the first steal's first item is %s",
 	},
 }

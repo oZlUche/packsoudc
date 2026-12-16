@@ -3,7 +3,8 @@
 ## misses; 84 / 85; 94 / 95; the fifth hand 9 / 10), one item without Eye for Loot and two with it, the unpicked one
 ## staying and showing up again, a miss taking nothing, an empty pool or too few chances paying nothing, the same
 ## request again, a read-back while picking, facing the same enemy again after slipping away, five items down to the
-## floor, a new enemy's first hand, what L2-14 / L2-16 / L1-17 read, the practice, and that nothing outside is touched.
+## floor, a new enemy's first hand, a batch paused when its identity is unclear, what L2-14 / L2-16 / L1-17 read, the practice,
+## and that nothing outside is touched.
 extends RefCounted
 
 const P := preload("res://core/run/faith/p07_theft_pool.gd")
@@ -117,6 +118,28 @@ static func run_empty_left(t: TestCase) -> void:
 	r = H.request(s, _q(s, 1, {"left": 0}))
 	t.eq([r["why"], r["res"]["pay"], r["state"] == s], [H.X_LEFT, 0, true], "no chance left: nothing paid, nothing changed")
 	t.eq(H.request(s, _q(s, 1, {"req": ""}))["why"], H.X_BAD, "a request without a number")
+
+
+## Codex pool-a1 #3: a batch whose identity or owner is unclear is paused (nothing can be stolen or hinted, nothing
+## is paid or written); the original loot is untouched
+static func run_hold(t: TestCase) -> void:
+	var three := _three()
+	var cases := {
+		"no enemy": P.lock("", BATCH, three, 3),
+		"no batch": P.lock("E1", "", three, 3),
+		"another batch mixed in": P.lock("E1", BATCH, three + [P.entry_of_def(_def("salve"), 41, "s1:R1:m1:E2:loot")], 3),
+	}
+	for name in cases:
+		var s: Dictionary = cases[name]
+		var r := H.request(s, _q(s, 1))
+		t.eq([P.held(s), P.pool_size(s), r["ok"], r["why"], r["res"]["pay"], r["state"] == s, P.known_empty(s)],
+			[true, 0, false, H.X_HOLD, 0, true, false], "%s: paused, nothing paid or written, not called empty" % name)
+		t.eq(P.mark_preview(s, 1)["why"], P.X_UNSEEN, "%s: the mark shows nothing (same line as empty or hidden)" % name)
+		t.eq(P.read_back(s)["hold"], s["hold"], "%s: the pause survives a read-back" % name)
+	var ok := P.lock("E1", BATCH, three, 3)
+	t.eq([P.held(ok), P.pool_size(ok), H.snapshot(ok, 0, false)["hold"], H.snapshot(cases["no batch"], 0, false)["hold"]],
+		[false, 3, false, true], "a clear batch is not paused; the snapshot says which is which")
+	t.eq(P.entry((cases["another batch mixed in"] as Dictionary), BATCH + "#11")["id"], "shortsword", "a paused batch still records its items as they were")
 
 
 static func run_reload(t: TestCase) -> void:

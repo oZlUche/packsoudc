@@ -41,7 +41,8 @@ const X_NO_HAND := "no_hand"
 const X_MISSED := "missed"
 const X_PICKED := "picked"
 const X_NOT_OFFERED := "not_offered"
-const REASONS: Array[String] = [X_BAD, X_STALE, X_BUSY, X_LEFT, X_EMPTY, X_NO_HAND, X_MISSED, X_PICKED, X_NOT_OFFERED]
+const X_HOLD := P.X_HOLD
+const REASONS: Array[String] = [X_BAD, X_STALE, X_BUSY, X_LEFT, X_EMPTY, X_NO_HAND, X_MISSED, X_PICKED, X_NOT_OFFERED, X_HOLD]
 
 
 #region rates
@@ -104,6 +105,9 @@ static func request(s0: Dictionary, q: Dictionary) -> Dictionary:
 	var req := String(q.get("req", ""))
 	if req == "":
 		return P._no(s0, X_BAD)
+	# 批次身份不明：停在这里，不付、不计手、不掷，什么都不记
+	if P.held(s0):
+		return P._no(s0, X_HOLD, {"hold": true, "hand": next_hand(s0), "pay": 0})
 	var enc := int(q.get("enc", -1))
 	for h in s0["offers"]:
 		var seen: Dictionary = s0["offers"][h]
@@ -198,7 +202,8 @@ static func snapshot(s: Dictionary, case_n: int = 0, insight: bool = false) -> D
 			"offer": (rec["offer"] as Array).duplicate(), "pick": String(rec["pick"]), "state": String(rec["state"])})
 	return {"enemy": String(s["enemy"]), "batch": String(s["batch"]), "next_hand": next_hand(s),
 		"next_pct": pct(next_hand(s), case_n, insight), "remaining": P.remaining(s), "hands": hands,
-		"dropped": (s["dropped"] as Array).duplicate(), "mark_seen": bool(s["mark_seen"]), "known_empty": P.known_empty(s)}
+		"dropped": (s["dropped"] as Array).duplicate(), "mark_seen": bool(s["mark_seen"]), "known_empty": P.known_empty(s),
+		"hold": P.held(s)}
 #endregion
 
 
@@ -214,6 +219,7 @@ const TEXT := {
 		X_MISSED: "这一手失手了，没东西可选",
 		X_PICKED: "这一手已经选过了",
 		X_NOT_OFFERED: "这件不在这一手的候选里",
+		X_HOLD: "这一批现在偷不了",
 		"rate": "再偷 %d%%",
 		"rate_first": "偷取 %d%%",
 		"rate_case": "（踩点 %d 份%s：%d%% → %d%%）",
@@ -229,6 +235,7 @@ const TEXT := {
 		X_MISSED: "That steal was caught, nothing to pick",
 		X_PICKED: "Already picked for that steal",
 		X_NOT_OFFERED: "That item wasn't offered in that steal",
+		X_HOLD: "This loot can't be stolen right now",
 		"rate": "Steal again %d%%",
 		"rate_first": "Steal %d%%",
 		"rate_case": " (Case the Mark ×%d%s: %d%% → %d%%)",
