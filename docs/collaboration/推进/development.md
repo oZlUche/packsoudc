@@ -1231,3 +1231,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-1R 质变选牌时拿自己的背包试摆（claude-1）
 
 - 候选交出：`collab/p07-1r-live-qual-layout-r1`（父版 1P `a26dcbe62`），认领 `669e0472d`，引入 `17ab2c761`（1M `5e472c5ac` + 1I `136e8e590` 运行依赖），代码 `4aea7252f` + `2ed3cf01e`，PR [#1515](https://github.com/oZlUche/packsoudc/pull/1515) → `collab/p07-1p-try-before-pick-r1`，简报 [2026-12-15-claude-1-P07-1R-pack-layout.md](2026-12-15-claude-1-P07-1R-pack-layout.md)，v11.98。下一单 1S。
+
+## 2026-12-16 · P07-1U 在背包里移动盾时看清谁获得防护（claude-1）
+
+- 候选交出：`collab/p07-1u-earth-drag-r1`（父版 1R `f56dd6229`），认领 `77536e39d`，代码 `37cc7e67a` + `8f82ed584`，PR [#1523](https://github.com/oZlUche/packsoudc/pull/1523) → `collab/p07-1r-live-qual-layout-r1`，简报 [2026-12-16-claude-1-P07-1U-earth-drag.md](2026-12-16-claude-1-P07-1U-earth-drag.md)，v12.00。请 Codex 定文案 4 点（行首、「自身」、0 不带加号、新原因「相邻的盾在休眠」）。下一单 L1-01。
