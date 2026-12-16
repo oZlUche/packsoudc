@@ -1235,4 +1235,4 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-16 · P07-L1-16 战前行动与共享机会 A2（claude-1）
 
 - A2 可测：`collab/p07-l1-16-encounter-actions-r1`，代码 `8cb0dd292` + `780777877`，截图 `6914315e6`，PR [#1655](https://github.com/oZlUche/packsoudc/pull/1655)，简报 [2026-12-16-claude-1-P07-L1-16-more.md](2026-12-16-claude-1-P07-L1-16-more.md)，v12.16 同一行。六张闪避牌（效果接上前只预览）、窄版面「行动」、偷到后「溜走」耗 1、给 L1-17 的偷取接口与给 L1-18 的份数快照。请 Codex 定 2 点。本卡完，接着 L1-17。
-- 返修 QA-Action-Menu（fix-03）：窄版面夹具建场后设窗口、断言有效宽度，PR 待开 → 本分支，简报 [2026-12-16-claude-QA-Action-Menu-Narrow.md](2026-12-16-claude-QA-Action-Menu-Narrow.md)。
+- 返修 QA-Action-Menu（fix-03）：窄版面夹具建场后设窗口、断言有效宽度，PR [#1675](https://github.com/oZlUche/packsoudc/pull/1675) → 本分支，简报 [2026-12-16-claude-QA-Action-Menu-Narrow.md](2026-12-16-claude-QA-Action-Menu-Narrow.md)。
