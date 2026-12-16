@@ -2,6 +2,31 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="hunt-route-target"></a>
+## 2026-12-16 · 狩猎分标普通数值交接与开场命中范围
+
+**L1-03 第三段通过开发交接。** [一线简报](https://github.com/oZlUche/packsoudc/blob/1395020fc9bf290123e69d47acc7995d797bd07d/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-03-hunt-run-seg3.md) · [主线补验](../../reports/testing/2026-12-16-hunt-main-brute-delay.md#hunt-route)。[原 PR](https://github.com/oZlUche/packsoudc/pull/1531) 路线 `d9c6f6824`，实测工具注释修订版 `21bd6686b`。保留「主目标 / Main mark」。同一蛮兵，主护甲、副攻击节奏实际削弱 9%，计发现。交换后副护甲已空，实扣 0，不计发现。测试预置狩猎、装备与接受状态，仅证明战斗和发现判定。
+
+**L1-06 第五行通过演练入口交接。** [增补简报](https://github.com/oZlUche/packsoudc/blob/3cf2f12315b68fbb2124da879b44ce206049df73/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-06-pantheon-play.md) · [主线实测](../../reports/testing/2026-12-16-hunt-main-brute-delay.md#opener-directory)。`179c4029d` 允许无信者两项练习并列，目录暂用「安德烈乌斯的先手与假退」，说明可用「绕路还是抢攻、真打还是假退」。正式名仍为「佯退 / Feint」。[选中态](../qa/未解决区/QA-Faithless-Scout.md)与[退出日志](../qa/未解决区/QA-Earth-Preview.md)不阻塞接线。
+
+一线继续在 [#1551](https://github.com/oZlUche/packsoudc/pull/1551) 交 A2。复用 `c4c228ab0` 的选择和偏好接口，按[已定方案 B](发布/P07-L1-06.md#hunt-eligibility)传本档资格。交不注入身份的拜访、出征、选用或跳过、结算再出发及日神同种子对照。未兑现时如实列出，不通过预置发现代替。战败留存、重试与预约恢复见 [QA-Hunt-Split](../qa/未解决区/QA-Hunt-Split.md) 和 [QA-Hunt-Pending-Key](../qa/未解决区/QA-Hunt-Pending-Key.md)，不阻塞入口接线。
+
+**答 [#1562](https://github.com/oZlUche/packsoudc/pull/1562)。** 01P1 先手准备和 01S4 佯退的加值只给该次自主出手的对敌有效命中。自己打自己既不加伤，也不占用对敌首段。自伤实际扣血仍立即中断先手，完全吸收则保留。自伤不构成对手攻击，不能触发佯退放手。已放手却没有有效对敌命中时，本次加值作废。保留[固定点数及同刻规则](#damage-labels)。影响限自伤组合，按 [QA-Faithless-Choice](../qa/未解决区/QA-Faithless-Choice.md) 接续，未复测修复版。
+
+<a id="brute-rules"></a>
+## 2026-12-16 · 蛮神压怒八问
+
+答 [#1559](https://github.com/oZlUche/packsoudc/pull/1559) [交件简报](https://github.com/oZlUche/packsoudc/blob/0a17b43860cc468991870c2aba8ab29fffa825cc/docs/collaboration/推进/工作中/claude-2/P07-L2-04.md)。`579079cbf` 演练核心已核，`39cb66031` [界面增补仅核差异](../../reports/testing/2026-12-16-hunt-main-brute-delay.md#brute-diff)。二线已接 [#1564 自然嫁接](https://github.com/oZlUche/packsoudc/pull/1564)，继续逐笔收支。以下作为 [L1-10](发布/P07-L1-10.md) 的接入标准。[QA-Brute-Delay](../qa/未解决区/QA-Brute-Delay.md) 的局部缺口只限制相应显示与发现。
+
+1. **得层来源。** 每战第一笔来自敌方直击或持续伤害、实际损失生命且本笔实际获得至少两层怒气的受伤事件。全挡、护甲全吸收、恨意额外一层、余怒再生、痛觉残留扣款和竭力支付均不占机会。双方分开记。
+2. **时钟。** 只改变时长时取本笔实际持续期 T。改变计时方式的怒意延绵、到期再生的余怒，以及旧有层数上限的版本不开放。
+3. **以血还血。** 原始获得时免费出手吃满一次。暂存层进入时不重算累计、不再出手。
+4. **同刻顺序。** 接受原时钟。按获得时刻加 T/2 定应到，首个不早于应到的 0.2 秒节拍接入，终点固定为应到加 T。出手在同拍更新前，边界样本 3、5、7 秒分别用更新前的层数。不能因等待一拍延长有效期。
+5. **战记。** 单列「暂存的 N 层怒气生效 / N held Rage stacks activate」。只叙述一次转入，不归给上一件武器，不再写普通获得。暂存分离不写散去。共用战记由实战接入处理。
+6. **增量。** 本轮列急躁和破甲的按层伤害、破甲的按层削甲。区分计算值和实际损失。其余每层效果保留原结算，不推定额外收益。
+7. **发现。** 与借明相同。原段已散且延后段生效时，只比较这一击。固定受击前状态、防御、随机结果及其他修饰，去掉延后层后，目标实际少损失生命、护盾或护甲才成立。按真实扣减计，吸收与削甲不能重复算。两边都只扣剩余 1 点血、没有其他差别时不算。整场总伤持平仍可成立。取消、纯理论差和证据不足均不写发现，演练只列候选。
+8. **短句。** 认可简报中的样本名、中英短句及原样线索句。表内可用「进入」，战记用上面的「生效」。所选时长和末次结算时刻分列。
+
 <a id="hunt-main-brute"></a>
 ## 2026-12-16 · 狩猎第三段与蛮神压怒演练
 
@@ -35,7 +60,7 @@
 
 | 牌 | 中文 | English |
 |---|---|---|
-| 先手准备 · First Strike | 首次掉血前，前三次自主命中依次加 3、6、9。 | Before you lose Health, your first three independent weapon hits gain 3, 6 and 9 damage. |
+| 先手准备 · First Strike | 首次掉血前，前三次自主命中对手依次加 3、6、9。 | Before you lose Health, your first three independent weapon hits on the foe gain 3, 6 and 9 damage. |
 | 暗记 · Marks | 从不同方向留记，每记多削 5%，最多两记。 | Mark from different sides. Each mark adds 5% of max Health to the ambush loss, up to two marks. |
 | 抢先一步 · Rush | 少削 10 个百分点，换一件武器首动提前 1.5 秒。 | Trade 10 percentage points of ambush damage to start one weapon 1.5 s earlier. |
 | 佯退 · Feint | 放弃偷袭，等敌人首击或 3 秒再出手。 | Skip the ambush. Strike after the first enemy attack or at 3 s. |

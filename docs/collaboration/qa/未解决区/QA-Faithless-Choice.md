@@ -50,3 +50,13 @@
 检验线查现有样本，缺项由修复线补。以非物理、有倍率和防御的首击核加值进入原始伤害且仅结算一次。分别对照攻击途径反击、反伤、付生命和全挡，核佯退触发与先手中断独立。保留同刻 3 秒超时先行负例。随原字形项反馈 SHA 与实测差集，限上述边界，不阻塞其他卡。
 
 [修复线补交](https://github.com/oZlUche/packsoudc/blob/40279a179f93a3c1c1dbc4dcc97582e71133c64d/docs/collaboration/推进/2026-12-16-claude-QA-Faithless-Choice-Opener.md) · [#1562](https://github.com/oZlUche/packsoudc/pull/1562) `9e3f33038`。据修复线，另一件同刻先出手招致反击时曾把 3 秒超时 +12 误判为全挡 +20。已交边界修订及借样 43 项，待检验线复测。保留原候选作负例，核换序、全挡与实扣、同趟只有一次加值。按[裁定 A](../../推进/acceptance.md#damage-labels)保留攻方增伤后加固定值，确认生命支付中断及原因信息不足时的通用文案。主线未复测修复版。
+
+### 12 月 16 日 · 01P1 与 01S4 只加给对手
+
+[修复线简报](https://github.com/oZlUche/packsoudc/blob/eeb4ad5e551518b078b071f8edd187ea2e09be53/docs/collaboration/推进/2026-12-16-claude-QA-Faithless-Choice-Opener.md) · [#1562](https://github.com/oZlUche/packsoudc/pull/1562) [`9ab035fd6`](https://github.com/oZlUche/packsoudc/commit/9ab035fd6a1c06a88267f1a97a7f0f8b82409102) · [主线答复](../../推进/acceptance.md#hunt-route-target)
+
+修复线报告，武器同次自主出手先用攻击途径伤自己，可能让自伤拿走先手。主线静态核对 [hit_why 与共用加值入口](https://github.com/oZlUche/packsoudc/blob/9ab035fd6a1c06a88267f1a97a7f0f8b82409102/core/run/faith/p07_andreus_opener_effect.gd#L212-L271)，该处在记录已处理出手前未检查受击者是否是对手。新样本改用效果途径自伤，未覆盖攻击途径。主线未实跑修复分支或确认正式物品可达性。影响自主命中归属和中断次序。
+
+- 沿用本单。修复线先核实际受击者，不能让同侧、自身或无有效目标的伤害获得先手或佯退加值，也不能占掉该次对敌命中的位置。保留实际失血检测和既有伤害结算。
+- 以同一件同次出手「先攻击自己再攻击对手」对照。自伤全挡时，对敌首段仍可拿先手 +3。自伤实扣 2 时照扣 2 并中断先手，对敌段无先手。只有自伤时不触发佯退放手，也不把本次应失效的佯退加值移到下一次出手。已合法放手时，只给该次有效对敌段加值一次。
+- 排查线保留效果自伤、支付生命、反击、反伤、同刻超时和多段负例。引用的 52 项为修复线自测。补交攻击途径原版与修订版对照、是否有正式物品可触发及实测 SHA。仅限制相应自伤组合，其他路线继续。

@@ -25,3 +25,7 @@
 主线在 [#1548](https://github.com/oZlUche/packsoudc/pull/1548) `5a88b34cc` 运行 `p07_andreus_opener.gd -- --trip`，B 路同一神射手、留空藏身，探头仍报 1.0 秒，实战副本与 1V 账均为 2.0 秒。该版引入 `2a4d9c97e`，不含 #1552。新增证据是[第 153 行](https://github.com/oZlUche/packsoudc/blob/5a88b34cc9f9b063f2860b92c664692e75bcfa57/tests/run/test_p07_andreus_opener_trip.gd#L141-L154)把实际时间严格晚于估算写成了通过条件。直接更新估算会使这一条件失效。
 
 请修复与检验线在采用修正版时同步核 B 路预期、工具表和差集。相同确定条件下，估算和首扣均应为 2.0 秒，基础对照仍为 1.0 秒。另以付费后变更摆法等合法差异证明先手只看实际扣血，不用旧误差作证明。保留原候选作负例，只影响估时展示及相应用例。未在本轮复测 #1552。
+
+### L1-06 · 先手目录接入证据
+
+[#1551](https://github.com/oZlUche/packsoudc/pull/1551) [`179c4029d`](https://github.com/oZlUche/packsoudc/commit/179c4029d079740755f4b5f7ce33e584f1f3fdab) · [主线目录增补](../../../reports/testing/2026-12-16-hunt-main-brute-delay.md#opener-directory)。从万神院第五行打开先手演练，大号中英第 8 帧均见组别和样本选中键深字深底。此次引入二线演练版，未测 [#1558](https://github.com/oZlUche/packsoudc/pull/1558) 修复。沿用本单，合流时核实际取入版本与焦点。

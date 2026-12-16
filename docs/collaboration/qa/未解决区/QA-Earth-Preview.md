@@ -64,3 +64,7 @@
 ### L1-06 · 万神院目录
 
 [#1551](https://github.com/oZlUche/packsoudc/pull/1551) [`0786efbd9`](https://github.com/oZlUche/packsoudc/commit/0786efbd96c02bda27ced4d1540abc42576a0c7b) · [主线实测](../../../reports/testing/2026-12-16-pantheon-and-trip.md)。大号第 5 帧英文狩猎及第 6 帧中文日神的选中按钮深字深底，与已有选中态一并核对。目录定向测试退出 0，有 2 个 CanvasItem RID、27311 个 ObjectDB 实例、5053 个资源残留。图形工具中英各退出 0，各有 5050 个资源、RenderingServer 空值及纹理 RID 退出日志（中 181、英 177）。对照同环境原入口，区分工具清场和多次开关窗口后运行期增长，确认无跨样本状态遗留。未证实影响出发，不阻塞入口开发。
+
+### L1-06 · 第五行增量
+
+[#1551](https://github.com/oZlUche/packsoudc/pull/1551) [`179c4029d`](https://github.com/oZlUche/packsoudc/commit/179c4029d079740755f4b5f7ce33e584f1f3fdab) · [主线目录增补](../../../reports/testing/2026-12-16-hunt-main-brute-delay.md#opener-directory)。新增先手演练后，定向退出 0，2 个 CanvasItem RID、27,397 个实例及 5,132 个资源。大号双语各 9 帧，退出 0，各 5,054 个资源，纹理 RID 中 183、英 177。作为上面目录清场对照的新增样本，套件范围有变化，不据此推断泄漏。选中态归 [QA-Faithless-Scout](QA-Faithless-Scout.md)。
