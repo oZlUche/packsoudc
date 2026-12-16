@@ -1,0 +1,6 @@
+探针（一次性，未提交脚本）：H._me(true) 对 H._foe(护甲上限, 20, 有武器)，_rng(4)，10 秒。DAMAGE 事件 side 1 计数，amount ≤ 0 = 整个被护甲吃掉
+100.0 dmg events 20 zero 9 [["hunt_mark", 0.0], ["hunt_stage1", 6.0], ["hunt_clue", 6.0, value 0], ["hunt_stage2", 7.5]]
+300.0 dmg events 20 zero 20 [["hunt_mark", 0.0]]
+1000.0 dmg events 20 zero 20 [["hunt_mark", 0.0]]
+100000.0 dmg events 20 zero 20 [["hunt_mark", 0.0]]
+结论：拆解只在命中伤到血（amount > 0）时攒点，护甲没打空前不攒点；纯护甲池对手的第一档在实战里落下时护甲总是已空。

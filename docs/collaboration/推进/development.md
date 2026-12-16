@@ -1231,3 +1231,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-16 · P07-L1-03 狩猎分标实战 · 第一段（claude-1）
 
 - 候选交出（暂停点）：`collab/p07-l1-03-hunt-run-r1`（父版 1F `5a9e80cba`），认领 `0b0fd6b57`，代码 `19a278d8d`，PR [#1531](https://github.com/oZlUche/packsoudc/pull/1531) → `collab/p07-1f-earth-memory-r1`，简报 [2026-12-16-claude-1-P07-L1-03-hunt-run.md](2026-12-16-claude-1-P07-L1-03-hunt-run.md)，v12.03。只交真实第一档线索、选牌附「分标」和战前选择预览，L2-01 未交，提交与新结算禁用。请 Codex 定：狩猎正式入口（神殿尚未落成）、护甲第一档常为 −0、攻击节奏实际 −9% 对不上 −10%、文案 5 处。下一单 L1-04。
+
+## 2026-12-16 · QA-Hunt-Split 护甲已空时拆解战记不写「护甲 −0」（修复线）
+
+- 修复交出：`fix/QA-Hunt-Split` → `collab/p07-l1-03-hunt-run-r1`（基线 `4075f86cc`），代码 `28b94f6f4`，简报 [2026-12-16-claude-QA-Hunt-Split.md](2026-12-16-claude-QA-Hunt-Split.md)。
