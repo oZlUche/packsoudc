@@ -108,7 +108,7 @@ static func restore(raw: Variant) -> Dictionary:
 			rows.append({"level": int(s.get("level", 0)), "took": String(s.get("took", "")), "card": bool(s.get("card", false))})
 	var picked: Array = []
 	for c in d.get("chosen", []):
-		if WIRED.has(String(c)) and not picked.has(String(c)):
+		if (WIRED.has(String(c)) or P07AndreusTen.LIVE.has(String(c))) and not picked.has(String(c)):     # P07-L1-18：十牌候选接上的也读回
 			picked.append(String(c))
 	var paid: Array = []
 	for e in d.get("paid", []):
@@ -185,10 +185,17 @@ static func slot(run: RunState) -> Dictionary:
 static func open_cards(run: RunState) -> Array[String]:
 	var out: Array[String] = []
 	var have := chosen(run)
-	for cid in WIRED:
-		if P07FaithlessChoice.has_system(run, cid) and not have.has(cid):
+	var ten := P07AndreusTen.on(run)
+	for cid in wired(run):
+		var sys_ok := P07AndreusTen.has_system(run, cid) if ten else P07FaithlessChoice.has_system(run, cid)
+		if sys_ok and not have.has(cid):
 			out.append(cid)
 	return out
+
+
+## 这一趟实局接上的专属牌：P07-L1-18 十牌候选开着时是 [constant P07AndreusTen.LIVE]，否则 [constant WIRED]
+static func wired(run: RunState) -> Array[String]:
+	return P07AndreusTen.LIVE if P07AndreusTen.on(run) else WIRED
 
 
 ## Cards to show on the pick on show ([] = none: not an open slot)
@@ -211,6 +218,7 @@ static func take(run: RunState, cid: String) -> String:
 	P07FaithlessChoice.spend_slot(lv)
 	(run.faithless_run["chosen"] as Array).append(cid)
 	(run.faithless_run["slots"] as Array).append({"level": int(st["level"]), "took": cid, "card": true})
+	P07AndreusTen.on_taken(run, cid)     # P07-L1-18：暗记从拿牌这一刻起算首次到达
 	lv.level_changed.emit()
 	return ""
 
@@ -422,9 +430,9 @@ static func haggle_line(run: RunState, given: Array) -> String:
 
 #region text
 static func card_name(cid: String) -> String:
-	return tx("c_" + cid)
+	return tx("c_" + cid) if TEXT.has("c_" + cid) else P07AndreusTen.card_name(cid)
 
 
 static func card_rules(cid: String) -> String:
-	return tx("r_" + cid)
+	return tx("r_" + cid) if TEXT.has("r_" + cid) else P07AndreusTen.card_rules(cid)
 #endregion

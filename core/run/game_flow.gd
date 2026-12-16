@@ -1748,6 +1748,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		P07SunRun.start(state, meta)     # P07-L1-05：日神「借明」线索与试用（同一开关，出发时定；账号偏好开局拍下）
 		P07EncounterActions.start(state, settings.save_slot)     # P07-L1-16：固定战点逃跑、留点再挑战、共享次数与「留一手」（同一开关，出发时定）
 		P07TheftSettlement.start(state)     # P07-L1-17：偷取接真实掉落（同一开关）
+		P07AndreusTen.start(state)     # P07-L1-18：安德烈乌斯十牌的侦察与趁乱脱身（同一开关）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
@@ -2043,9 +2044,11 @@ func escape_battle(view: Dictionary = {}) -> Dictionary:
 	if run == null:
 		return {"ok": false, "why": P07EncounterActions.X_OFF}
 	var v := view if not view.is_empty() else escape_view()
+	var node := P07EncounterActions.pending_fixed(run)
 	var res := P07EncounterActions.escape(run, v)
 	if not bool(res["ok"]) or bool(res["replay"]):
 		return res
+	P07AndreusTen.acted(run, node)     # P07-L1-18：对它出过手，之后不能再探
 	if String(res["outcome"]) == P07ActionLedger.O_STAY:
 		if recorder != null:
 			recorder.record(run)
@@ -2068,7 +2071,10 @@ func steal_view() -> Dictionary:
 func steal(v: Dictionary) -> Dictionary:
 	if run == null:
 		return {"ok": false, "why": P07TheftSettlement.X_OFF}
+	var node := P07EncounterActions.pending_fixed(run)
 	var res := P07TheftSettlement.steal(run, v)
+	if bool(res.get("ok", false)) and not bool(res.get("empty", false)):
+		P07AndreusTen.acted(run, node)     # P07-L1-18：偷过就不能再探
 	if bool(res.get("ok", false)) or bool(res.get("empty", false)):
 		save()
 	if not bool(res.get("replay", false)) and (bool(res.get("empty", false)) or (bool(res.get("ok", false)) and not bool(res.get("hit", false)))):
@@ -2094,6 +2100,46 @@ func steal_pick(key: String) -> ItemInstance:
 	save()
 	_flush()
 	return inst
+
+
+## P07-L1-18：战前屏「趁乱脱身」那一键的样子（[method P07AndreusTen.chaos_view]；不给 = shown 为 false）
+func chaos_view() -> Dictionary:
+	if run == null:
+		return {"shown": false}
+	return P07AndreusTen.chaos_view(run)
+
+
+## P07-L1-18：按「趁乱脱身」（[param v] = 按下时那一页的样子）。成功：留在点上、所得照留、存档回地图；
+## 失败：立刻开战（不再给溜走或假退）。同一确认再按只回第一次的结果。返回 [method P07AndreusTen.chaos] 的结果
+func chaos_escape(v: Dictionary) -> Dictionary:
+	if run == null:
+		return {"ok": false, "why": P07AndreusTen.X_OFF}
+	var res := P07AndreusTen.chaos(run, v)
+	if not bool(res["ok"]) or bool(res["replay"]):
+		return res
+	if String(res["go"]) == P07EscapeOddsTry.GO_STAY:
+		if recorder != null:
+			recorder.record(run)
+		save()
+		_flush()
+	else:
+		save()
+		start_battle()
+	return res
+
+
+## P07-L1-18：地图上站在目标旁边付 [param n] 点探头（[method P07AndreusTen.probe]）。付了：存档；猎手追上来先打猎手，
+## 倒计时归零照原样判负。返回空串 = 付了
+func ten_probe(target_id: int, n: int) -> String:
+	if run == null or run.map == null or not run.map.has_node(target_id):
+		return P07AndreusTen.X_OFF
+	var why := P07AndreusTen.probe(run, run.map.get_node(target_id), n)
+	if why != "":
+		return why
+	if not run.is_over():
+		save()
+	_flush()
+	return ""
 
 
 ## P07-L1-16：脱身后还站在点上，按「再次挑战」：这一场重新等着开打（战前屏，新一次接敌）。返回空串 = 开了

@@ -1004,6 +1004,7 @@ func _after_move() -> void:
 	_maybe_level_pick()     # 372：走进更深一环升了级
 	_maybe_dig.call_deferred()     # 大地之神【发掘】还欠着（叠层收掉回到地图）
 	_refresh_stay()     # P07-L1-16
+	_refresh_probe()     # P07-L1-18
 
 
 ## P07-L1-16：脱身后还站在固定战点上 =「已脱身 · 敌人仍在」+「再次挑战」；走开了、又等着开打了就收掉
@@ -1020,6 +1021,24 @@ func _refresh_stay() -> void:
 	if _stay == null or not is_instance_valid(_stay):
 		_stay = P07EncounterActionsStay.new(flow)
 		add_child(_stay)
+
+
+## P07-L1-18：站在目标旁边、持探头 = 底部「探头」那块；每次刷新按现在的样子重建（付过、走开、目标打完就变或收掉）
+var _probe: P07AndreusTenProbe = null
+
+
+func _refresh_probe() -> void:
+	if _probe != null and is_instance_valid(_probe):
+		_probe.queue_free()
+	_probe = null
+	if _run != null and P07AndreusTenProbe.wanted(_run):
+		_probe = P07AndreusTenProbe.new(flow)
+		add_child(_probe)
+
+
+## P07-L1-18：地图上那块「探头」（测试看；没有 = null）
+func probe_box() -> P07AndreusTenProbe:
+	return _probe if _probe != null and is_instance_valid(_probe) and not _probe.is_queued_for_deletion() else null
 
 
 ## P07-L1-16：地图上那块「已脱身」（测试看；没有 = null）

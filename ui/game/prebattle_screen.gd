@@ -55,6 +55,9 @@ var _hunt_page: Control = null
 var _steal_btn: Button = null
 var _steal_view: Dictionary = {}
 var _theft_page: Control = null
+var _chaos_btn: Button = null     # P07-L1-18
+var _chaos_view: Dictionary = {}
+var _ten_note: P07AndreusTenNote = null
 var _sun_btn: Button = null     # P07-L1-05
 var _sun_page: Control = null
 var _inv: Control
@@ -178,6 +181,18 @@ func open(payload: Dictionary) -> void:
 			_steal_btn.disabled = true
 			_steal_btn.tooltip_text = steal_why
 		buttons.add_child(_steal_btn)
+	# P07-L1-18：趁乱脱身 —— 持牌、偷到并整理回原页后试一次（不耗次数），和耗 1 次的溜走分开
+	_chaos_view = flow.chaos_view()
+	if bool(_chaos_view.get("shown", false)):
+		_chaos_btn = _button(P07AndreusTen.tx("chaos_key") % int(_chaos_view["pct"]), func(): chaos_try(), 14)
+		_chaos_btn.name = "ChaosKey"
+		_chaos_btn.tooltip_text = P07AndreusTen.tx("chaos_line") % [int(_chaos_view["cells"]), int(_chaos_view["weight"]),
+			int(_chaos_view["capacity"])]
+		var chaos_why := String(_chaos_view["why"])
+		if chaos_why != "":
+			_chaos_btn.disabled = true
+			_chaos_btn.tooltip_text = P07AndreusTen.chaos_why_text(chaos_why)
+		buttons.add_child(_chaos_btn)
 	# 256：偷袭 —— 战前屏的平石键，按下 = 用掉一次 + 开战
 	var amb := flow.prebattle_skill()
 	if amb != null:
@@ -218,7 +233,7 @@ func open(payload: Dictionary) -> void:
 	elif flow.retreat_reason() == "":
 		_retreat_btn = _make_art_key(RETREAT_ART, UiText.t("pre.retreat"), UiText.t("pre.retreat_tip"), func(): retreat())
 		corner.add_child(_retreat_btn)
-	if P07EncounterActions.on(flow.run) and narrow() and (_ambush_btn != null or _steal_btn != null):
+	if P07EncounterActions.on(flow.run) and narrow() and (_ambush_btn != null or _steal_btn != null or _chaos_btn != null):
 		_fold_actions(corner)     # P07-L1-16 A2：窄屏把偷袭、偷取（L1-17）收进「行动」，逃跑留在原处
 	foot.add_child(corner)
 	buttons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -227,6 +242,9 @@ func open(payload: Dictionary) -> void:
 	mirror.custom_minimum_size = Vector2(RETREAT_W, 0)
 	mirror.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	foot.add_child(mirror)
+	_ten_note = P07AndreusTenNote.for_page(flow.run, flow.run.events.pending_battle_node())     # P07-L1-18：洞察与暗记预告
+	if _ten_note != null:
+		col.add_child(_ten_note)
 	col.add_child(foot)
 	flow.run.board.changed.connect(_refresh)
 	var belt := BeltModule.of(flow.run)
@@ -344,6 +362,7 @@ func _fold_actions(corner: VBoxContainer) -> void:
 	if _chances != null:
 		_chances.get_parent().visible = false
 	_actions.hold(_steal_btn)
+	_actions.hold(_chaos_btn)     # P07-L1-18
 	_actions.hold(_ambush_btn)
 	corner.add_child(_actions)
 	corner.move_child(_actions, 0)     # 逃跑键之上
@@ -567,6 +586,22 @@ func sun_pick() -> P07SunRunPick:
 
 
 ## 两排属性签（测试看）
+## P07-L1-18：按「趁乱脱身」：交给 [method GameFlow.chaos_escape]（成功回地图，失败立刻开战）
+func chaos_try() -> Dictionary:
+	if _chaos_btn == null or _chaos_btn.disabled:
+		return {"ok": false}
+	_chaos_btn.disabled = true     # 一页只按一次
+	return flow.chaos_escape(_chaos_view)
+
+
+func chaos_button() -> Button:
+	return _chaos_btn
+
+
+func ten_note() -> P07AndreusTenNote:
+	return _ten_note
+
+
 ## P07-L1-17：按「偷取」：交给 [method GameFlow.steal]。偷中 = 弹选物；失手 / 查空 = 这一页重排（流程那边）
 func steal_try() -> Dictionary:
 	if _steal_btn == null or _steal_btn.disabled:
