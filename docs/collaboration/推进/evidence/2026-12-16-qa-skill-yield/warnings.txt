@@ -1,0 +1,6 @@
+/tmp/gy/warnings_yield.sh: line 13: /tmp/gy/_godot.sh: No such file or directory
+共 3 条
+    3  INTEGER_DIVISION
+res://tools/field_kit/bake.gd:21  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake.gd:24  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake.gd:45  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
