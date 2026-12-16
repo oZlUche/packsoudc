@@ -40,6 +40,10 @@ var _keys_pad: Control = null
 var _auto_scroll := -1
 var _player_scrolled := false
 var _setting := false
+## QA-Transfer-Preview（取消返回焦点）：刚从最终确认退回预览（取消或确认失败）—— 重建后把焦点放回「查看消耗」
+var _back_from_review := false
+## 这一次重建是不是那种退回（[method rebuild] 开头从上一项取出并清掉，别的重建不会误抢焦点）
+var _focus_review_now := false
 ## 最终确认时默认拿焦点的键（空 = 没指定）
 var focus_key := ""
 var _buttons: Dictionary = {}
@@ -99,6 +103,7 @@ func review() -> void:
 func cancel() -> void:
 	if reviewing:
 		reviewing = false
+		_back_from_review = true
 	else:
 		_clear_source()
 	rebuild()
@@ -117,6 +122,7 @@ func confirm() -> String:
 	else:
 		said.emit(why)
 		reviewing = false
+		_back_from_review = true
 	rebuild()
 	return why
 
@@ -147,6 +153,8 @@ func rebuild() -> void:
 	_auto_scroll = -1
 	_player_scrolled = false
 	focus_key = ""
+	_focus_review_now = _back_from_review
+	_back_from_review = false
 	(get_child(0) as ScrollContainer).scroll_vertical = 0     # 预览 / 确认区都在右栏最上，从顶上看
 	var target := flow.meta.warehouse.get_item(uid) if uid >= 0 else null
 	if target == null:
@@ -288,6 +296,9 @@ func _preview(col: VBoxContainer, target: ItemInstance) -> void:
 		_buttons["review"] = look
 		keys.add_child(look)
 		keys.add_child(no)
+		if _focus_review_now:     # 从最终确认退回：焦点回到「查看消耗」（按不了就放在取消），键盘不会掉到侧栏
+			focus_key = "cancel" if look.disabled else "review"
+			_focus.call_deferred(no if look.disabled else look)
 	area.add_child(keys)
 	_keys_row = keys     # QA-Transfer-Preview：预览和最终确认一样，排版稳了把键滚进可视区
 	var pad := Control.new()     # 键下垫几像素：滚动按整像素摆，视口高带小数会把最底那 1 像素切掉

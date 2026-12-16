@@ -267,3 +267,81 @@ static func _who_frames(t: TestCase, root: Window) -> void:
 	UiText.lang = keep_lang
 	UiTheme.set_text_size(keep_size)
 	t.release()
+
+
+## QA-Transfer-Preview（取消返回焦点）：最终确认按取消、或确认失败退回预览后，焦点回到「查看消耗」（那键按不了就在取消），
+## 键盘下一步还在转移纸里、不掉到侧栏；普通进预览（选来源）不抢焦点（中、英，真实帧）
+static func wait_transfer_back_focus(t: TestCase, root: Window) -> void:
+	t.begin("QA-Transfer-Preview · 取消返回焦点（中、英，真实帧）：最终确认取消 / 确认失败退回预览，焦点回「查看消耗」，按不了就在取消；选来源进预览不抢焦点")
+	t.check(root != null and root.is_inside_tree(), "有窗口可跑真实帧")
+	t.hold()
+	_back_focus(t, root)
+
+
+static func _back_focus(t: TestCase, root: Window) -> void:
+	var tree := root.get_tree()
+	var keep_lang := UiText.lang
+	for lang in ["zh", "en"]:
+		UiText.lang = lang
+		ItemInstance.reset_uid_counter()
+		var f := W178._flow()
+		var got := _setup(f)
+		var kite: ItemInstance = got[0]
+		var steel: ItemInstance = got[1]
+		var s: Control = W178._screen(f, root)
+		s.show_tab("smithy")
+		var p = s.smithy_panel()
+		p.show_group("transfer")
+		var box: TransferBox = p.transfer_box()
+		box.pick_item(kite.uid)
+		box.pick_slot(1)
+		box.pick_source(steel.uid, 1)
+		for _i in 3:
+			await tree.process_frame
+		t.eq(box.focus_key, "", "%s：选来源进预览不抢焦点" % lang)
+		box.button("review").pressed.emit()
+		for _i in 3:
+			await tree.process_frame
+		t.check(_owner(box) == box.button("cancel"), "%s：最终确认默认焦点在取消" % lang)
+		box.button("cancel").pressed.emit()
+		for _i in 3:
+			await tree.process_frame
+		var look := box.button("review")
+		t.check(box.button("confirm") == null and look != null and not look.disabled, "%s：取消回到预览，「查看消耗」能按" % lang)
+		t.eq(box.focus_key, "review", "%s：取消退回后 focus_key = review" % lang)
+		t.check(_owner(box) == look, "%s：取消退回后焦点在「查看消耗」（实际 %s）" % [lang, _owner(box)])
+		var nxt := look.find_next_valid_focus() if look != null else null
+		t.check(nxt != null and box.is_ancestor_of(nxt), "%s：Tab 下一步还在转移纸里（%s），不掉到侧栏" % [lang, nxt])
+		t.check(nxt == box.button("cancel"), "%s：Tab 下一步是取消" % lang)
+		# 确认失败（报价变了）退回预览：重算后能再看消耗 → 焦点回「查看消耗」
+		look.pressed.emit()
+		box.quote = "stale"
+		var why := box.confirm()
+		for _i in 3:
+			await tree.process_frame
+		t.check(why != "" and box.button("confirm") == null and box.button("review") != null and not box.button("review").disabled, "%s：报价变了，确认失败退回预览，能再看" % lang)
+		t.check(_owner(box) == box.button("review") and box.focus_key == "review", "%s：确认失败退回后焦点在「查看消耗」" % lang)
+		# 确认失败（钱不够）退回预览：「查看消耗」压灰 → 焦点放在取消
+		box.button("review").pressed.emit()
+		f.meta.funds = 0
+		why = box.confirm()
+		for _i in 3:
+			await tree.process_frame
+		t.check(why != "" and box.button("review") != null and box.button("review").disabled, "%s：钱不够，确认失败退回预览，「查看消耗」压灰" % lang)
+		t.check(_owner(box) == box.button("cancel") and box.focus_key == "cancel", "%s：「查看消耗」按不了，焦点放在取消" % lang)
+		t.eq([f.meta.dust, f.meta.process_ops, f.meta.transfer_ops, f.meta.warehouse.has_item(steel.uid)], [1000, 0, 0, true], "%s：两次失败都没扣、没吃" % lang)
+		# 退回之后再换来源：普通重建不再抢焦点
+		f.meta.funds = 1000
+		box.pick_source(steel.uid, 1)
+		for _i in 3:
+			await tree.process_frame
+		t.eq(box.focus_key, "", "%s：退回之后的普通重建不抢焦点" % lang)
+		s.queue_free()
+		W178._cleanup()
+		await tree.process_frame
+	UiText.lang = keep_lang
+	t.release()
+
+
+static func _owner(box: Control) -> Control:
+	return box.get_viewport().gui_get_focus_owner() if box.is_inside_tree() else null
