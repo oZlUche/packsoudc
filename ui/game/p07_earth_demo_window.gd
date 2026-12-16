@@ -212,6 +212,8 @@ var _gap_cells: Array = []
 var _gap_theirs: Array = []
 ## P07-1O: the optional goal is open (free trial only; never kept across windows)
 var goal_open := false
+## P07-L1-06：这个入口允许开题（万神院双盾、1C 免费页 = 是；选牌借盾 = 否，见 [method EarthTrialBox.open_try]）
+var allow_goal := true
 var goal_key: Button = null
 var again_key: Button = null
 ## the goal picked A as the hint source (folding the goal drops that pick)
@@ -359,6 +361,8 @@ func show_route(r: int) -> void:
 	if _uid != 0 or core == null or core.is_closed() or (free_only and r != FREE):
 		_dress_route()
 		return
+	if r != FREE and goal_open:
+		fold_goal()     # P07-L1-06：进模拟页不带入题目
 	route = r
 	trial = current()
 	_run = trial._run
@@ -443,6 +447,7 @@ func _refresh() -> void:
 	reset_key.disabled = trial._history.is_empty() and P07EarthDemo.at_start(trial)
 	rule_key.set_pressed_no_signal(core.shared)
 	goal_key.set_pressed_no_signal(goal_open)
+	goal_key.visible = allow_goal     # P07-L1-06：不许开题的入口连键都不给
 	var home: Node = _free_row if goal_open else _shelf
 	if again_key.get_parent() != home:
 		again_key.reparent(home, false)
@@ -643,7 +648,7 @@ func _flip_goal() -> void:
 
 ## Open the goal on the layout on show; A becomes the hint source when none is picked
 func open_goal() -> void:
-	if _uid != 0 or core == null or core.is_closed() or route != FREE:
+	if _uid != 0 or core == null or core.is_closed() or route != FREE or not allow_goal:
 		return
 	goal_open = true
 	if hint_uid == GridInventory.EMPTY_UID:

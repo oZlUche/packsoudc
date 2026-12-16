@@ -120,6 +120,7 @@ func open_try() -> P07EarthDemoWindow:
 	var w := PickTry.new()
 	w.core = P07EarthDemo.new(flow.run.items, "pick")
 	w.free_only = true
+	w.allow_goal = false     # P07-L1-06：选牌借盾不出题（1O 裁定，按入口而不是只看 free_only）
 	w.demo = true
 	w.done_key = "earth_trial.back"
 	_try_at = _situation()
