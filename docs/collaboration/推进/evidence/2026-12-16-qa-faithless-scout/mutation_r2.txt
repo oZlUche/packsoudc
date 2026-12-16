@@ -1,0 +1,10 @@
+QA-Faithless-Scout 第二轮变异（代码 8b56a96f0，每次临时改一处，跑 qa_faithless_scout 两个套件 57 条，跑完还原）
+
+M1 scout_rows 不看随机挑选（P07FaithlessScout._row 只看缺配置）
+   失败 11 / 57：核心的随机挑选用例（run_pick_cases）与界面的探头文字（frame_peek_texts 中英）
+M2 演练窗不给选中的签换浅字（去掉 set_state_ink("on", INK)）
+   失败 2 / 57：frame_chip_state 中、英「选中浅字，未选、悬停、不可用照旧」
+M3 重建两栏后不把焦点还给同一个签（去掉 grab_focus）
+   失败 2 / 57：frame_chip_state 中、英「两栏重建，新签选中、焦点还在它上面」
+
+还原后：通过 57 / 57
