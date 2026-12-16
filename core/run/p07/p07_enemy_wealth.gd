@@ -1,0 +1,88 @@
+class_name P07EnemyWealth
+extends RefCounted
+## P07-L1-14 敌人身家（docs/collaboration/推进/发布/P07-L1-14.md，设计 docs/plans/2026-12-16-andreus-wealth.md 第 1 节）。
+##
+## 走到战点之前看懂这一战值多少钱（卡面的说法在字库外，界面暂写「敌人身家」，交 Codex 定）：一个只读查询，从公开敌情算出收益行，三态 ——
+## - 隐藏 [constant HIDDEN]：没有敌人、敌情没揭示、点已经用过（打赢了 / 只剩地面物）。什么都不给，连空行也不给
+## - 仅基础 [constant BASE]：敌人看得见，但到手前修正还会变（大地【万象】：路上或这个点会多一种没见过的点）：只给基础额
+## - 可预计 [constant EXPECTED]：修正已定：基础 → 军功后 → 钱包加成后，两次各自取整（同 [method NodeEvents._pay_battle_reward] 与 [method Wallet.earn]）
+## 基础额 = [method NodeEvents.ransom_price] 取倍数 1（同一份强度、深度、难度；求饶价也从基础算：30 × 3 = 90，不是 40 × 3）。
+## 不发钱、不写钱包、不动时钟与随机流、不建物品。候选开关（[member GameSettings.earth_trial]）关着时地图照旧。
+
+const HIDDEN := &"hidden"
+const BASE := &"base"
+const EXPECTED := &"expected"
+
+const TEXT := {
+	"wealth": {"zh": "敌人身家　%s", "en": "Foe's wealth: %s"},
+	"expect": {"zh": "　预计到手 %s", "en": " · Expected: %s"},
+	"chain": {"zh": "基础 %d → 军功后 %d → 钱包加成后 %d", "en": "Base %d → after merit %d → after purse bonus %d"},
+}
+
+
+static func tx(key: String) -> String:
+	return UiText.pick(TEXT[key], key) if TEXT.has(key) else key
+
+
+## 这一点的收益行：`{state, base, merit, wallet, mult, pct}`（金币都是整数；隐藏时数都是 0）。
+## [param path] = 走过去的路（[method MapScreen.preview_path]，含终点），用来判断大地【万象】到手前会不会变；空 = 只看这个点
+static func of(run: RunState, node_id: int, path: Array = []) -> Dictionary:
+	var out := {"state": HIDDEN, "base": 0, "merit": 0, "wallet": 0, "mult": 1.0, "pct": 0.0}
+	if run == null or run.map == null or not run.map.has_node(node_id) or run.economy == null:
+		return out
+	var node := run.map.get_node(node_id)
+	if NodeTooltip.category_of(node) != "battle" or not EnemyKit.has_enemy(node.content) or not run.intel_visible(node_id):
+		return out
+	var base := base_of(run, node)
+	var mult := run.hooks.run_context().battle_reward_mult
+	var pct := 0.0
+	if run.wallet != null and run.wallet.bonus_pct.is_valid():
+		pct = maxf(0.0, float(run.wallet.bonus_pct.call(&"battle")))
+	var merit := int(roundf(float(base) * mult))     # 同 NodeEvents._pay_battle_reward
+	var wallet := roundi(merit * (1.0 + pct / 100.0)) if merit > 0 and pct > 0.0 else merit     # 同 Wallet.earn
+	out["base"] = base
+	out["mult"] = mult
+	out["pct"] = pct
+	out["state"] = EXPECTED if settled(run, node_id, path) else BASE
+	if out["state"] == EXPECTED:
+		out["merit"] = merit
+		out["wallet"] = wallet
+	return out
+
+
+## 基础额：打赢那一下 [NodeEvents] 用的同一份（强度、这个点的深度、章节难度）
+static func base_of(run: RunState, node: MapNode) -> int:
+	if run.events != null and run.events.economy != null:
+		return run.events.ransom_price(node, node.content, 1.0)
+	var depth: float = EnemyPlacer.depths_of(run.map).get(node.id, 0.0)
+	return run.economy.battle_reward(int(node.content.get("strength", 0)), depth, run.chapter.difficulty if run.chapter != null else 0)
+
+
+## 修正到手前还会不会变：奉大地且有【万象】时，路上（含这个点）有没见过的点的类型 = 会变
+static func settled(run: RunState, node_id: int, path: Array = []) -> bool:
+	var lv := LevelModule.of(run)
+	if lv == null or lv.god() != &"earth" or not lv.has_card(EarthHeavenPerk.MYRIAD):
+		return true
+	var seen: Variant = lv.god_state.get(EarthHeavenPerk.TYPES_KEY, [])
+	var ids: Array = path.duplicate()
+	if not ids.has(node_id):
+		ids.append(node_id)
+	for id in ids:
+		if not run.map.has_node(int(id)):
+			continue
+		var kind := String(NodeEvents.effective_type(run.map.get_node(int(id))))
+		if kind != "" and not (seen is Array and (seen as Array).has(kind)):
+			return false
+	return true
+
+
+## 浮窗里的收益行（`[coin=N]` 由界面换成金币图）：隐藏 = 空串（不留空行）；仅基础 = 一行；可预计且有修正 = 「预计到手」+ 三个数一行
+static func lines(w: Dictionary) -> String:
+	if StringName(String(w.get("state", HIDDEN))) == HIDDEN:
+		return ""
+	var base := int(w["base"])
+	var line := tx("wealth") % CoinShort.coin(base)
+	if StringName(String(w["state"])) == EXPECTED and int(w["wallet"]) != base:
+		line += tx("expect") % CoinShort.coin(int(w["wallet"]))
+		line += "\n" + tx("chain") % [base, int(w["merit"]), int(w["wallet"])]
+	return line

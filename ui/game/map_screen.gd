@@ -1113,6 +1113,9 @@ func _update_tooltip(id: int) -> void:
 		return
 	# 101 第 5 刀：浮窗文字里的样式码（`{c:hp}`）—— 169 起由悬浮窗按自己的底换成真颜色（浅纸暗字）
 	var text := NodeTooltip.text_for(_run, _run.chapter, node)
+	var wealth := wealth_line(id)     # P07-L1-14：敌人信息下、行动代价上一行金币（敌情隐藏时是空串，不留空行）
+	if wealth != "":
+		text += "\n" + wealth
 	_tip.show_text(text + ("\n" + stash if stash != "" else ""), get_global_mouse_position(), null)     # 作者 11-30：浮窗不再画对手棋盘缩略图
 
 
@@ -1172,10 +1175,27 @@ func enemy_preview(id: int) -> String:
 		line += "　预计掉 %.1f 件，珍宝 %.0f%%" % [
 			DropResolver.expected_count(content, _run.drop_rule, ctx, flow.items, ntype == &"core", ntype == &"elite", NodeEvents.is_regular(ntype)),
 			DropResolver.treasure_chance(_run.drop_rule, ctx) * 100.0]
-	if _run.economy != null:
+	if _run.economy != null and wealth_on():     # P07-L1-14：旧摘要与浮窗同一份基础额
+		line += UiText.t("map.enemy_reward") % P07EnemyWealth.base_of(_run, _run.map.get_node(id))
+	elif _run.economy != null:
 		var depth: float = EnemyPlacer.depths_of(_run.map).get(id, 0.0)
 		line += UiText.t("map.enemy_reward") % _run.economy.battle_reward(int(content.get("strength", 0)), depth, _run.chapter.difficulty)
 	return line
+
+
+## P07-L1-14 敌人身家候选开着没有（同 P07 其他候选的开关）
+func wealth_on() -> bool:
+	return flow != null and flow.settings != null and flow.settings.earth_trial
+
+
+## P07-L1-14：这个点的收益行（[P07EnemyWealth]，只读）；悬停、钉住、手柄聚焦都走 [method _update_tooltip] 这一处
+func enemy_wealth(id: int) -> Dictionary:
+	return P07EnemyWealth.of(_run, id, preview_path(id)) if wealth_on() and _run != null else {"state": P07EnemyWealth.HIDDEN}
+
+
+## 浮窗里那一行（金币图已换好）；隐藏或开关关着 = 空串
+func wealth_line(id: int) -> String:
+	return CoinLabel.inline_bbcode(P07EnemyWealth.lines(enemy_wealth(id)), PREVIEW_COIN_PX) if wealth_on() else ""
 
 
 ## 150：读数都在组件里；这里只叫宿主整体刷一遍（组件也各自订了信号），外加地图上撤离点的关闭标记
