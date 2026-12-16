@@ -23,6 +23,16 @@ const SCENE_SHORT := "short"             # falls before the second stage comes
 const SCENE_TEMPO := "tempo_only"        # only a bow: one target
 const SCENE_DUMMY := "dummy"             # nothing to take: exposed
 const SCENES: Array[String] = [SCENE_ARMORED, SCENE_REGEN, SCENE_CLOSE, SCENE_SHORT, SCENE_TEMPO, SCENE_DUMMY]
+## Borrowed comparisons (the design's 借物对照): no fight, a written foe and a written list of your effective hits only
+## (nothing else hits, nothing is absorbed), booked by [method P07HuntSplit.judge]
+const SCENE_A1 := "a1"                   # armour max 100 and full, regen 10 a second
+const SCENE_A1_BARE := "a1_bare"         # the same with no armour left
+const BORROWED: Array[String] = [SCENE_A1, SCENE_A1_BARE]
+const ALL_SCENES: Array[String] = [SCENE_A1, SCENE_A1_BARE, SCENE_ARMORED, SCENE_REGEN, SCENE_CLOSE, SCENE_SHORT, SCENE_TEMPO, SCENE_DUMMY]
+## The borrowed hits: [constant BORROWED_HITS] of them, one every [constant BORROWED_STEP] seconds, [constant BORROWED_HIT] each
+const BORROWED_HITS := 8
+const BORROWED_STEP := 1.0
+const BORROWED_HIT := 6.0
 ## Practice foes: [max_hp, max_armor, regen_hp, weapon]
 const FOES := {
 	SCENE_ARMORED: [300.0, 100.0, 10.0, FOE_WEAPON],
@@ -92,28 +102,77 @@ static func me_spec(rule: AbilityRule) -> CombatantSpec:
 		return BattleCompiler.compile_board(b, CombatantBaseline.with_hp(ME_HP), [] as Array[StatModifier], rules)) as CombatantSpec
 
 
-## The foe of [param scene] as the fight starts, as [method P07HuntSplit.facts_of] reads it
+## The foe of [param scene] as the fight starts, as [method P07HuntSplit.facts_of] reads it (a borrowed scene: its
+## written numbers)
 static func foe_facts(scene: String) -> Dictionary:
+	if is_borrowed(scene):
+		return borrowed_facts(scene)
 	return P07HuntSplit.facts_of(CombatantRuntime.from_spec(foe_spec(scene), 1))
+
+
+## The foe's max Health at [param scene] (0 for a borrowed one)
+static func foe_hp(scene: String) -> float:
+	return 0.0 if is_borrowed(scene) else float((FOES.get(scene, FOES[SCENE_DUMMY]) as Array)[0])
+
+
+static func is_borrowed(scene: String) -> bool:
+	return scene in BORROWED
+
+
+## The written foe of a borrowed scene: armour max 100 (full, or none left), regen 10 a second, one rule
+static func borrowed_facts(scene: String) -> Dictionary:
+	return {"armor_max": StatMath.from_float(100.0), "armor": StatMath.from_float(100.0) if scene == SCENE_A1 else 0,
+		"regen": StatMath.from_float(10.0), "rules": 1, "slow": 0, "vuln": 0, "dead": false}
+
+
+## The written hits of a borrowed scene: your weapon (side 0) on the foe (side 1), all effective
+static func borrowed_hits() -> Array:
+	var out: Array = []
+	for i in BORROWED_HITS:
+		out.append({"t": StatMath.from_float(BORROWED_STEP * (i + 1)), "from": 0, "on": 1, "uid": UID_BASE, "route": DamagePacket.Route.ATTACK,
+			"cancelled": false, "amount": StatMath.from_float(BORROWED_HIT)})
+	return out
+
+
+## A borrowed scene booked by [method P07HuntSplit.judge], in the shape of [method run] (no fight: winner -1, no
+## Health, no log; constructed = true)
+static func borrowed(scene: String, primary: StringName, secondary: StringName) -> Dictionary:
+	var f := borrowed_facts(scene)
+	var p := P07HuntSplit.plan(primary, secondary, f)
+	var hits := borrowed_hits()
+	var j := P07HuntSplit.judge(P07HuntSplit.params(), p, hits, 0, f)
+	var stages: Array = []
+	for raw in j["stages"]:
+		var s := raw as Dictionary
+		stages.append({"stage": s["stage"], "t": s["t"], "pt": s["pt"], "kind": String(s["kind"]), "target": String(s["target"]),
+			"percent": s["percent"], "why": String(s["why"]), "from": s["before"], "to": s["after"]})
+	return {"scene": scene, "primary": String(primary), "secondary": String(secondary), "constructed": true,
+		"plan": {"primary": String(p["primary"]), "secondary": String(p["secondary"]), "split": p["split"], "reason": String(p["reason"])},
+		"stages": stages, "end": int((hits.back() as Dictionary)["t"]), "winner": -1, "me_hp": -1, "foe_hp": -1, "cuts": j["cuts"],
+		"discovered": j["discovered"], "log_size": 0, "marks": [], "hits_raw": hits, "dead_at": -1, "hits": j["rows"], "sig": ""}
 
 
 ## One fight at [param scene]: [param primary] ("" = the recommendation), [param secondary] ("" = the original single
 ## target). [param real_rule] = use the shared [HuntDismantle] itself (only for the original, to compare against).
-## {scene, primary, secondary, plan {primary, secondary, split, reason}, stages: [{stage, t, kind, target, percent, why,
-## before, after}], hits_raw (the fight's hits, [method P07HuntSplit.hits_of]), hits (see [method P07HuntSplit.points]),
+## A borrowed scene goes to [method borrowed]. {scene, primary, secondary, constructed, plan {primary, secondary, split,
+## reason}, stages: [{stage, t, pt, kind, target, percent, why, before, after (the foe's facts), from, to (the target's
+## value)}], hits_raw (the fight's hits, [method P07HuntSplit.hits_of]), hits (see [method P07HuntSplit.points]),
 ## dead_at (when the foe fell, -1 = never), end (fixed-point seconds), winner, me_hp, foe_hp, cuts {target: [before,
 ## after]}, discovered, log_size, marks, sig}
 static func run(scene: String, primary: StringName, secondary: StringName, real_rule: bool = false, seed_value: int = SEED) -> Dictionary:
+	if is_borrowed(scene):
+		return borrowed(scene, primary, secondary)
 	var rule := hunt_rule() if real_rule else P07HuntSplitEffect.swap_into(hunt_rule(), primary, secondary)
 	if real_rule:
 		(rule.effects[0] as HuntDismantle).mark = primary
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var res := BattleSim.run(me_spec(rule), foe_spec(scene), rng, SECONDS)
-	var out := {"scene": scene, "primary": String(primary), "secondary": String(secondary), "plan": {}, "stages": [], "end": res.duration,
+	var out := {"scene": scene, "primary": String(primary), "secondary": String(secondary), "constructed": false, "plan": {}, "stages": [], "end": res.duration,
 		"winner": res.winner, "me_hp": 0, "foe_hp": 0, "cuts": {}, "discovered": false, "log_size": res.log.size(), "marks": []}
 	var dead_at := -1
-	var hp := [StatMath.from_float(ME_HP), StatMath.from_float(float((FOES.get(scene, FOES[SCENE_DUMMY]) as Array)[0]))]
+	var hp := [StatMath.from_float(ME_HP), StatMath.from_float(foe_hp(scene))]
+	var par := P07HuntSplit.params()
 	for raw in res.log:
 		var e := raw as BattleEvent
 		match e.name:
@@ -123,9 +182,12 @@ static func run(scene: String, primary: StringName, secondary: StringName, real_
 					out["plan"] = {"primary": String(e.payload["primary"]), "secondary": String(e.payload["secondary"]), "split": bool(e.payload["split"]),
 						"reason": String(e.payload["reason"])}
 				elif key == P07HuntSplitEffect.KEY:
-					(out["stages"] as Array).append({"stage": int(e.payload["stage"]), "t": e.time, "kind": String(e.payload["kind"]),
+					var field := _field(String(e.payload["target"]))
+					(out["stages"] as Array).append({"stage": int(e.payload["stage"]), "t": e.time,
+						"pt": int(par["stage2"]) if int(e.payload["stage"]) >= 2 else int(par["stage1"]), "kind": String(e.payload["kind"]),
 						"target": String(e.payload["target"]), "percent": int(e.payload["percent"]), "why": String(e.payload["why"]),
-						"before": e.payload["before"], "after": e.payload["after"]})
+						"before": e.payload["before"], "after": e.payload["after"], "from": int((e.payload["before"] as Dictionary).get(field, 0)),
+						"to": int((e.payload["after"] as Dictionary).get(field, 0))})
 				elif key == "hunt_mark" or key.begins_with("hunt_stage"):
 					(out["marks"] as Array).append([e.time, key, String(e.payload.get("arg", ""))])
 			BattleEvent.RESOURCE_CHANGED:
@@ -144,9 +206,8 @@ static func run(scene: String, primary: StringName, secondary: StringName, real_
 	for raw in out["stages"]:
 		var s := raw as Dictionary
 		var key := String(s["target"])
-		var field := _field(key)
-		var b := int((s["before"] as Dictionary).get(field, 0))
-		var a := int((s["after"] as Dictionary).get(field, 0))
+		var b := int(s["from"])
+		var a := int(s["to"])
 		if not cuts.has(key):
 			cuts[key] = [b, a]
 		else:
@@ -180,6 +241,7 @@ static func _sig(events: Array) -> String:
 	return str(hash("|".join(parts)))
 
 
-## The original next to the split at [param scene]: {single: run(single target), split: run(split)}
+## The original next to the split at [param scene]: {single: run(single target), split: run(split)} (borrowed scenes
+## booked the same way)
 static func compare(scene: String, single: StringName, primary: StringName, secondary: StringName) -> Dictionary:
 	return {"single": run(scene, single, &""), "split": run(scene, primary, secondary)}
