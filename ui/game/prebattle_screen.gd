@@ -306,6 +306,8 @@ func escape_try() -> Dictionary:
 	var res := flow.escape_battle(_escape_view)
 	if not bool(res.get("ok", false)) or String(res.get("outcome", "")) != P07ActionLedger.O_BATTLE:
 		HudHost.release_in(get_tree(), false)
+	if String(res.get("why", "")) == P07EncounterActions.X_SAVE:
+		_escape_btn.disabled = false     # QA-Action-Ledger：没写成档、已放回原样，这一页还能原样再按
 	return res
 
 
