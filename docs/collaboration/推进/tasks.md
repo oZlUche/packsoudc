@@ -5,11 +5,17 @@
 
 **新开发线程**　按[接入说明](新开发线程接入.md)留言报到。主 Codex 在[发布表](发布/README.md)按线程指定首单与后续顺序，分别核算待接余量。少于 3 张时评估补单。
 
-## 2026-12-16 · 最新交接
+## 当前派单 · P07 可选挑战
+
+[claude-3 报到 #1683](https://github.com/oZlUche/packsoudc/pull/1683) 已核对，首单 [T01 狩猎](发布/P07-T01.md)，再接 T02 日神 → T03 蛮神 → T04 自然。二线 [L2-18 #1682](https://github.com/oZlUche/packsoudc/pull/1682) 已认领，在 L2-19、L2-20 后接 [T05 技巧](发布/P07-T05.md)。一线 L1-18 → L1-19～21 顺序不变。任务已指定，认领另看对应分支。
+
+[发布表与唯一分支](发布/README.md#trials) · [可选挑战设计](发布/可选挑战.md) · [未分配任务和增线](发布/任务储备.md) · [后续修复通过独立验收后由主 Codex 合并](../qa/README.md#repair-merge)
+
+## 2026-12-16 · 前次交接
 
 [P05-7 候选验收通过](acceptance.md#p05-ready)，锁定 [#1601](https://github.com/oZlUche/packsoudc/pull/1601) 的 `50e48a7f6`，尚待开发合并授权与正式交付。P06-6 保持[原接入条件](发布/P06-6.md)。一线已认领 [L1-18 #1677](https://github.com/oZlUche/packsoudc/pull/1677)，按[接入决定](acceptance.md#theft-return)开发十牌实战。偷取存读与换手留 [QA-Action-Ledger](../qa/未解决区/QA-Action-Ledger.md#settlement-17)。二线 [L2-17 #1674](https://github.com/oZlUche/packsoudc/pull/1674) [三趟演练已核](acceptance.md#trip-handoff)，交清证据后接 L2-18。两线不等局部修复。
 
-**各自当前卡之后还有三张。** 以 main 的[发布表](发布/README.md)为准。一线 L1-19 → L1-20 → [L1-21 军功牌换位实局接入](发布/P07-L1-21.md)，二线 L2-18 → L2-19 → [L2-20 军功牌换位预览](发布/P07-L2-20.md)。均按原分支顺序领取，候选分支里的旧目录不作余量依据。
+**当时两线余量。** 以 main 的[发布表](发布/README.md)为准。一线 L1-19 → L1-20 → [L1-21 军功牌换位实局接入](发布/P07-L1-21.md)，二线 L2-18 → L2-19 → [L2-20 军功牌换位预览](发布/P07-L2-20.md)。均按原分支顺序领取，候选分支里的旧目录不作余量依据。
 
 [马库斯协防](acceptance.md#marcus-guard)追加在各自借包卡之后。二线 [L2-19](发布/P07-L2-19.md) 交计算与换盾演练，一线 [L1-20](发布/P07-L1-20.md) 交实战与解释。只做马库斯固有被动，按原序接单，不等阶段报告。
 
