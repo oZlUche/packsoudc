@@ -49,7 +49,10 @@ const TEXT := {
 	"t_live": {"zh": "可出征", "en": "In expeditions"},
 	"t_role": {"zh": "角色演练", "en": "Character practice"},
 	"t_found": {"zh": "已发现", "en": "Discovered"},
-	"t_prefer": {"zh": "已选用", "en": "In use"},
+	"t_prefer": {"zh": "偏好已开", "en": "Preference on"},
+	"hunt_known": {"zh": "已发现【分标】", "en": "Discovered [Split the Mark]"},
+	"hunt_join": {"zh": "奉狩猎时在选牌处给出", "en": "Offer it at level picks with the Hunt"},
+	"hunt_visit": {"zh": "狩猎使用通用选牌，拆解后可试用分标", "en": "The Hunt uses the general level cards. After a Dismantle you can try Split the Mark."},
 }
 
 
@@ -107,9 +110,13 @@ static func tags(flow: GameFlow, id: StringName) -> Array[String]:
 			if P07EarthMemory.prefer(flow.meta):
 				out.append(TAG_USED)
 		HUNT:
-			out.append(TAG_LIVE if Pantheon.temple_ready(HUNT) else TAG_PRACTICE)
+			out.append(TAG_LIVE if flow.temple_ready(HUNT) else TAG_PRACTICE)     # 本档资格（裁定 B）：开关开着、定义在、没显式关
+			if P07HuntRun.discovered(flow.meta):
+				out.append(TAG_FOUND)
+			if P07HuntRun.prefer(flow.meta):
+				out.append(TAG_USED)
 		SUN:
-			out.append(TAG_LIVE if Pantheon.temple_ready(SUN) else TAG_PRACTICE)
+			out.append(TAG_LIVE if flow.temple_ready(SUN) else TAG_PRACTICE)
 			if P07SunRun.discovered(flow.meta):
 				out.append(TAG_FOUND)
 			if P07SunRun.prefer(flow.meta):

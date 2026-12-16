@@ -1123,9 +1123,52 @@ func pantheon_listed() -> bool:
 	return profile != SliceProfile.SLICE and Pantheon.arrived(meta)
 
 
+## P07-L1-06（裁定 B）：这一档另外认定就绪的神，显式传给 [Pantheon] 的就绪、拜访、选择、出发与局内可改信范围。
+## 现在只有狩猎：狩猎没有专属牌（[method Pantheon.temple_ready] 原规则不认），实战靠原拆解能力 + 普通选牌附「分标」。
+## 定义缺失、牌表显式关掉（`closed_gods`）都不给；候选开关开着才给新的；开关关着只给本档已确认、还没结清的狩猎拜访（续本次，不开新的）
+func faith_ready() -> Array[StringName]:
+	var out: Array[StringName] = []
+	if meta == null or not faith_defs.has(P07HuntRun.HUNT) or LevelRules.load_rules().closed_gods.has(P07HuntRun.HUNT):
+		return out
+	if (settings != null and settings.earth_trial) or meta.visiting == P07HuntRun.HUNT:
+		out.append(P07HuntRun.HUNT)
+	return out
+
+
+## 以下几个是 [Pantheon] 带本档资格的读法（界面与执行都用它们，切档 / 关开关后自然重核）
+func temple_ready(faith_id: StringName) -> bool:
+	return Pantheon.temple_ready(faith_id, faith_ready())
+
+
+func god_open(faith_id: StringName) -> bool:
+	return Pantheon.god_open(meta, faith_id, faith_ready())
+
+
+func faith_choice() -> StringName:
+	return Pantheon.choice(meta, faith_ready())
+
+
+func can_visit(faith_id: StringName) -> bool:
+	return meta != null and Pantheon.can_unlock(meta, faith_id, faith_ready())
+
+
+func can_visit_any() -> bool:
+	return meta != null and Pantheon.can_unlock_any(meta, faith_ready())
+
+
+## 【确认拜访】（执行时按当前档重核）
+func visit_god(faith_id: StringName) -> bool:
+	return meta != null and Pantheon.visit(meta, faith_id, faith_ready())
+
+
+## P07-L1-06：本档有一趟已确认的狩猎拜访，但现在奉不了（定义缺了 / 显式关了）：不让出发（拜访与占用的机会照留，恢复后接着走）
+func visit_blocked() -> bool:
+	return meta != null and meta.visiting == P07HuntRun.HUNT and Pantheon.arrived(meta) and not god_open(meta.visiting)
+
+
 ## 377：在万神院选下一局奉谁（空 = 以人为本）。返回选没选上（选上就存）
 func choose_god(faith_id: StringName) -> bool:
-	if not pantheon_listed() or not Pantheon.choose(meta, faith_id):
+	if not pantheon_listed() or not Pantheon.choose(meta, faith_id, faith_ready()):
 		return false
 	P07FaithlessRun.note_choice(meta, faith_id)     # P07-L1-04：记下这次是不是明确选了无信者
 	save_meta()
@@ -1667,8 +1710,11 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		faith = &""
 	elif not tutorial_chapters().has(chapter):
 		if Pantheon.arrived(meta):
-			access = Pantheon.access(meta)
-			faith = Pantheon.choice(meta)
+			if visit_blocked():
+				push_warning("GameFlow.begin：拜访的狩猎现在奉不了（定义或牌表关了），拜访照留")
+				return null
+			access = Pantheon.access(meta, faith_ready())
+			faith = Pantheon.choice(meta, faith_ready())
 	var taken: Array[ItemInstance] = []
 	for uid in from_warehouse:
 		var inst := meta.warehouse.get_item(uid)
@@ -1748,6 +1794,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		P07EarthAvoid.start(state, meta)     # P07-L1-01：万神院「下次暂避」在这里复制进本趟，之后再改只管下一趟
 		P07HuntRun.start(state, meta)     # P07-L1-03：狩猎「分标」线索与试用（同一开关，出发时定）
 		P07SunRun.start(state, meta)     # P07-L1-05：日神「借明」线索与试用（同一开关，出发时定；账号偏好开局拍下）
+	elif state.selected_faith == P07HuntRun.HUNT and meta.visiting == P07HuntRun.HUNT and not tutorial_chapters().has(chapter):
+		P07HuntRun.start(state, meta)     # P07-L1-06：确认拜访后关了开关，这一趟狩猎照原承诺带上分标（不开别的候选）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
@@ -2210,7 +2258,7 @@ func earth_memory_prefer(value: bool) -> bool:
 
 ## P07-L1-01：万神院大地页给不给「下次暂避」（候选开关开着、大地神殿已开）
 func earth_avoid_open() -> bool:
-	return settings != null and settings.earth_trial and meta != null and Pantheon.god_open(meta, P07EarthAvoid.GOD)
+	return settings != null and settings.earth_trial and meta != null and god_open(P07EarthAvoid.GOD)
 
 
 ## P07-L1-01：点一张（同一张再点取消、另一张替换、&"" 恢复默认）。写盘成了才算数，写不成退回原值。
@@ -2343,8 +2391,8 @@ func _settle_run() -> void:
 		if formal_run():
 			if result.is_extracted():
 				meta.commissions.formal_extractions += 1     # 377：万神院按成功撤离的局数来
-			if meta.visiting != &"" and run != null and run.faith_enabled:
-				last_visited = Pantheon.finish_visit(meta)     # 396 第十节：拜访的那一局打完（胜负都算），这位神永久解锁
+			if meta.visiting != &"" and run != null and run.faith_enabled and (meta.visiting != P07HuntRun.HUNT or run.selected_faith == P07HuntRun.HUNT):
+				last_visited = Pantheon.finish_visit(meta)     # P07-L1-06：狩猎拜访只由奉狩猎出发的那一局结清     # 396 第十节：拜访的那一局打完（胜负都算），这位神永久解锁
 			last_arrived = Commissions.arrive(meta.commissions, meta.runs)     # 342 B3：教程后第一次正式探索结算，后来的几方来营地
 			if facility_open(&"nursery"):
 				Nursery.advance(meta, result.run_id)     # 342 B3：苗圃推进一格（同一局只推一次）

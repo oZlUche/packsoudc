@@ -62,8 +62,8 @@ static func frame_directory(t: TestCase, root: Window) -> void:
 			R._free(g)
 			continue
 		t.eq(w.ids(), [&"earth", &"hunt", &"sun", &"faithless", &"opener"] as Array[StringName], "%s：五行按顺序" % lang)
-		t.not_null(w.row(&"hunt").find_child("Tag_" + P07PantheonPlay.TAG_PRACTICE, true, false), "%s：狩猎标「仅演练」" % lang)
-		t.check(w.row(&"hunt").find_child("Tag_" + P07PantheonPlay.TAG_LIVE, true, false) == null, "%s：狩猎不写可出征" % lang)
+		t.not_null(w.row(&"hunt").find_child("Tag_" + P07PantheonPlay.TAG_LIVE, true, false), "%s：狩猎按本档资格标「可出征」" % lang)
+		t.check(w.row(&"hunt").find_child("Tag_" + P07PantheonPlay.TAG_PRACTICE, true, false) == null, "%s：狩猎不再写仅演练" % lang)
 		t.not_null(w.row(&"faithless").find_child("Tag_" + P07PantheonPlay.TAG_ROLE, true, false), "%s：无信者标「角色演练」" % lang)
 		w.scroll().scroll_vertical = 30
 		var kept := w.scroll().scroll_vertical

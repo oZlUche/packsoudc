@@ -1,5 +1,5 @@
 ## P07-L1-06 万神院免费演练目录 · 核心（[P07PantheonPlay]）：候选开关关着不给目录；开着按顺序列大地 / 狩猎 / 日神 / 无信者；
-## 缺件的身份不列；标签只读账号（狩猎没有专属牌 = 仅演练，日神 / 大地可出征，发现与选用照账号）；无信者样本不碰账号、
+## 缺件的身份不列；标签只读账号（狩猎按本档资格（裁定 B）、日神 / 大地可出征，发现与偏好照账号）；无信者样本不碰账号、
 ## 物品编号原样还回、两次一样
 extends RefCounted
 
@@ -37,7 +37,10 @@ static func run_directory(t: TestCase) -> void:
 	t.eq(_ids(f), [&"earth", &"hunt", &"sun", &"faithless", &"opener"], "五行按顺序（无信者两行：门道、先手与假退）")
 	var before := JSON.stringify(f.meta.to_dict())
 	var hunt := _row(f, &"hunt")
-	t.eq(hunt.get("tags", []), [P07PantheonPlay.TAG_PRACTICE], "狩猎没有专属牌：只标「仅演练」，不写可出征")
+	t.eq(hunt.get("tags", []), [P07PantheonPlay.TAG_LIVE], "狩猎：本档开关开着、定义在 = 可出征（裁定 B，按本档资格；没发现不写发现）")
+	f.meta.hunt_share = {"discovered": true, "prefer": true}
+	t.eq(_row(f, &"hunt").get("tags", []), [P07PantheonPlay.TAG_LIVE, P07PantheonPlay.TAG_FOUND, P07PantheonPlay.TAG_USED], "狩猎发现与偏好照账号写")
+	f.meta.hunt_share = {}
 	t.eq(_row(f, &"sun").get("tags", []), [P07PantheonPlay.TAG_LIVE], "日神：可出征，没发现不写发现")
 	t.eq(_row(f, &"earth").get("tags", []), [P07PantheonPlay.TAG_LIVE], "大地：可出征，没发现不写发现")
 	t.eq(_row(f, &"faithless").get("tags", []), [P07PantheonPlay.TAG_ROLE], "无信者：角色演练，不是神")
