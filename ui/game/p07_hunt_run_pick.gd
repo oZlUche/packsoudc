@@ -41,6 +41,7 @@ func _init(p_run: RunState, p_foe: CombatantRuntime, p_stage1: int = 3, p_stage2
 ## 换副目标（空 = 默认第一个）。返回这一刻的预览
 func select(second: String) -> Dictionary:
 	current = P07HuntRun.plan(foe, second, stage1, stage2, main)
+	var had := PickKey.focused_name(_body)     # QA-Faithless-Scout：重建后焦点回到原来那枚签
 	for c in _body.get_children():
 		_body.remove_child(c)
 		c.queue_free()
@@ -55,9 +56,7 @@ func select(second: String) -> Dictionary:
 		row.alignment = BoxContainer.ALIGNMENT_CENTER
 		_body.add_child(row)
 		for m in mains:
-			var on := String(m) == String(current["main"])
-			var k := UiTheme.flat_key(UiText.t("hunt.mark_" + String(m)), UiTheme.PAPER, LevelPickPanel.KEY_HOVER if on else LevelPickPanel.KEY_LINE,
-				LevelPickPanel.KEY_HOVER, UiTheme.INK if on else UiTheme.INK_SOFT, KEY_SIZE, 15)
+			var k := PickKey.make(UiText.t("hunt.mark_" + String(m)), String(m) == String(current["main"]), KEY_SIZE, 15)     # 已选深底浅字，悬停只换线，焦点外框（acceptance#star-window-pick）
 			k.name = "HuntMain_" + String(m)
 			k.pressed.connect(pick_main.bind(String(m)))
 			row.add_child(k)
@@ -69,9 +68,7 @@ func select(second: String) -> Dictionary:
 		keys.alignment = BoxContainer.ALIGNMENT_CENTER
 		_body.add_child(keys)
 		for m in current["options"]:
-			var on := String(m) == String(current["second"])
-			var k := UiTheme.flat_key(UiText.t("hunt.mark_" + String(m)), UiTheme.PAPER, LevelPickPanel.KEY_HOVER if on else LevelPickPanel.KEY_LINE,
-				LevelPickPanel.KEY_HOVER, UiTheme.INK if on else UiTheme.INK_SOFT, KEY_SIZE, 15)
+			var k := PickKey.make(UiText.t("hunt.mark_" + String(m)), String(m) == String(current["second"]), KEY_SIZE, 15)     # 定了也实心
 			k.name = "HuntSecond_" + String(m)
 			k.disabled = chosen != ""     # 定了先取消再换
 			k.pressed.connect(select.bind(String(m)))
@@ -104,6 +101,7 @@ func select(second: String) -> Dictionary:
 	shut.name = "HuntClose"
 	shut.pressed.connect(func() -> void: closed.emit())
 	foot.add_child(shut)
+	PickKey.refocus(_body, had)
 	return current
 
 
