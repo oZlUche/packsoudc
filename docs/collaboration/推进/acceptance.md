@@ -2,6 +2,29 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="theft-ready"></a>
+## 2026-12-16 · L1-17 开工，L2-16 分项交接
+
+[主线定向记录](../../reports/testing/2026-12-16-p07-vanish-ransom-and-cards.md) · [检验线 #1670](../../reports/testing/2026-12-16-qa-slip-and-menu.md)
+
+**一线**已在 [#1669](https://github.com/oZlUche/packsoudc/pull/1669) 以 [`1d4d4d204` 认领](https://github.com/oZlUche/packsoudc/blob/1d4d4d204888ec12445ab6f679744a07ecf49389/docs/collaboration/推进/工作中/claude-1/P07-L1-17.md)，尚无 A1 提测。接 [L1-17](发布/P07-L1-17.md) 时以正式原掉落批次为准。先交同种子无偷与取一件后胜利的对照。原序、混批暂停、脱身保存和重放依 [QA-Action-Ledger](../qa/未解决区/QA-Action-Ledger.md#pool-order) 分别核对，#1663 的独立通过只适用于换手修订。原批次顺序另有 [#1671](https://github.com/oZlUche/packsoudc/pull/1671) `e35933e4c` 待检验线复测，两项均不能当作已进 #1653。
+
+[L1-16 #1655](https://github.com/oZlUche/packsoudc/pull/1655) 接 `780777877` 的角色牌布局和机会接口。实际窄版收纳按 [QA-Action-Menu](../qa/未解决区/QA-Action-Menu.md) 的独立图形结果判断，夹具留检验线。接单记录只列了后续两张，另有已发布的 [L1-20](发布/P07-L1-20.md)，排在借包之后，缺二线协防输出时可先按原卡做角色开关、来源提取和关闭对照。
+
+答 [A2 简报两问](https://github.com/oZlUche/packsoudc/blob/979a9f5981fb654865d8e75d29108db1a0ec52a1/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-16-more.md)：
+
+1. 保持六张只读预览，不允许消耗一次升级只记份数。对应效果、保存与读回可用后再逐项开放。当前只允许留一手按资格与普通牌合选。
+2. 保留「布局完成后的逻辑宽度 ÷ 字号倍率 < 1400」的收纳条件，等于 1400 时分列。L1-17 增加偷取时保持逃跑常驻、费用可见，核一次阈值两侧及展开后的键盘可达性。以实际布局为准，不用截图文件名推断宽度。
+
+<a id="ransom-ten"></a>
+### 二线 L2-16 → L2-17、L1-18 · 求饶用十牌版
+
+[#1661](https://github.com/oZlUche/packsoudc/pull/1661) `6d9cb6b9d` 中 01S5 趁乱脱身可供接入。01P2 谈判与 01S2 讨个价联用暂不放行，见 [QA-Faithless-Choice](../qa/未解决区/QA-Faithless-Choice.md#ten-ransom)。二线补齐可用版本、演练入口、图形证据与缺口即按 [L2-17](发布/P07-L2-17.md) 先交资格表与非支付组合。两线共用同一份经核的支付结果，不各改一套。
+
+1. [十牌表](../../plans/2026-12-15-faithless-character-cards.md)和[本批设计](发布/P07-财富行动与借包.md#scope)优先。原 1T、L1-04 的 25% 上限和对应双语文案只作旧样本。新版对托盘上原估价最高的一件合法普通物额外抵一半，向下取整，同价取先放的一件，无额外上限。不改商店售价，不找零。
+2. 先算实物与谈判，再看主动讨价能否省金。按合并原报价的 40% 向下取整抵扣，实际省金不能超过尚欠额。足额、零次、撤回、支付失败均不扣次数。报价 100，估价 70 抵 105，免补且保留次数。估价 40 抵 60，玩家主动讨价并成交才用 1 次免掉余下 40。
+3. [L1-18](发布/P07-L1-18.md) 不等支付补验即可先交侦察、实际取物与概率脱身。支付合流前写明采用的 SHA 与尚缺范围。旧演练、默认关闭的十牌候选与主干实局分开记录。
+
 <a id="p05-ready"></a>
 ## 2026-12-16 · P05-7 候选通过，P07 两线继续
 
@@ -655,6 +678,8 @@
 [主线定向报告](../../reports/testing/2026-12-16-faithless-and-sun.md) · [L1-04 提问](https://github.com/oZlUche/packsoudc/pull/1534) · [L2-02 接口](https://github.com/oZlUche/packsoudc/blob/7b1ec6ed6dce8e96193b0f4c6987fccc8d4f45b4/docs/collaboration/推进/工作中/claude-2/P07-L2-02.md) · [L1-05 认领](https://github.com/oZlUche/packsoudc/pull/1540)。本轮只确认开发交接，正式入口仍关闭。
 
 ### L1-04 · `d4cfdcd8c` 选牌与成交主路径已核
+
+> 下列 25% 文案仅适用于旧版。L2-16、L2-17 和 L1-18 改按[十牌版谈判](#ransom-ten)。
 
 1. 同意记住本存档槽最后一次成功明确选择。信仰已开放时玩家点「无信者」，下次符合条件的出征才按无信起步，换神清除选择。旧档无记录时在出发处轻提示「再选一次无信者即可启用专属牌」，不弹窗、不迁移、不从空值猜。未选、教程、拜访、奉神等沿用原路。出征后按本趟记录，读档不重领。
 2. 先只上 01P2 谈判（Negotiation）和 01S2 讨个价（Haggle）。1V 负责藏身、探头，[L2-03](发布/P07-L2-03.md)负责另外四张演练。六张待各自规则确认并另派实局接入，不摆占位牌，不吃质变位。

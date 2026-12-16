@@ -5,7 +5,9 @@
 
 ## 2026-12-16 · 最新交接
 
-[P05-7 候选验收通过](acceptance.md#p05-ready)，锁定 [#1601](https://github.com/oZlUche/packsoudc/pull/1601) 的 `50e48a7f6`，尚待开发合并授权与正式交付。P06-6 保持[原接入条件](发布/P06-6.md)。一线 [L1-16](acceptance.md#actions-menu) 交清 A2 即接 [L1-17](发布/P07-L1-17.md)，二线 [L2-15](acceptance.md#take-one) 选物可供接入，已接 [L2-16](acceptance.md#odds-a1)，继续脱身与求饶演练，交完接 [L2-17](发布/P07-L2-17.md)。两线按[原顺序](发布/README.md)独立推进，不等局部修复。
+[P05-7 候选验收通过](acceptance.md#p05-ready)，锁定 [#1601](https://github.com/oZlUche/packsoudc/pull/1601) 的 `50e48a7f6`，尚待开发合并授权与正式交付。P06-6 保持[原接入条件](发布/P06-6.md)。一线已[认领 L1-17](https://github.com/oZlUche/packsoudc/pull/1669)，先交[同敌原批次与胜利结算](acceptance.md#theft-ready)。二线 [L2-16](acceptance.md#ransom-ten) 分开交脱身与求饶，交清可用部分直接接 [L2-17](发布/P07-L2-17.md)。[检验线](../qa/未解决区/QA-Faithless-Choice.md#ten-ransom)接求饶抵价差异。两线不等局部修复。
+
+**各自当前卡之后还有三张。** 以 main 的[发布表](发布/README.md)为准。一线 L1-18 → L1-19 → L1-20，二线 L2-17 → L2-18 → L2-19。均按原分支顺序领取，候选分支里的旧目录不作余量依据。
 
 [马库斯协防](acceptance.md#marcus-guard)追加在各自借包卡之后。二线 [L2-19](发布/P07-L2-19.md) 交计算与换盾演练，一线 [L1-20](发布/P07-L1-20.md) 交实战与解释。只做马库斯固有被动，按原序接单，不等阶段报告。
 
