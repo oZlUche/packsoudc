@@ -14,6 +14,7 @@ const C := preload("res://core/run/faith/p07_andreus_combos.gd")
 const P := preload("res://core/run/faith/p07_theft_pool.gd")
 const L := preload("res://core/run/faith/p07_action_ledger.gd")
 const T := preload("res://core/run/faith/p07_escape_odds_try.gd")
+const O := preload("res://core/run/faith/p07_escape_odds.gd")
 const F := preload("res://core/run/faith/p07_faithless_choice.gd")
 ## 偷取用的固定掉落：三件单格（两把小刀、一壶酒）、一件两格（短剑）、金条不进池
 const SPOILS := ["knife", "knife", "ale", "shortsword", "gold_bar"]
@@ -334,6 +335,13 @@ static func run_chaos(t: TestCase) -> void:
 	var od := T.odds_of({"cells": cells, "weight": run.carry_weight(), "capacity": run.carry_capacity(), "rules": run.encumbrance, "probe": 0})
 	t.eq([String(v["why"]), int(v["pct"]), int(v["cells"])], ["", int(od["pct"]), cells], "回原页：可试，%d%%（%d 格、负重 %d/%d）" % [
 		int(v["pct"]), cells, run.carry_weight(), run.carry_capacity()])
+	# 卡面核对：轻装单格加探头 85%，再拿一单格 70%，超重四格无探头 20%（本章真实档位与上限）
+	var cap := run.carry_capacity()
+	var heavy := int(O.level_starts(cap, run.encumbrance)[1]) if run.encumbrance != null else cap * 3
+	var card := []
+	for q in [[1, 0, 2], [2, 0, 2], [4, heavy, 0]]:
+		card.append(int(T.odds_of({"cells": q[0], "weight": q[1], "capacity": cap, "rules": run.encumbrance, "probe": q[2]})["pct"]))
+	t.eq(card, [85, 70, 20], "卡面：轻装单格加探头 85%、两格 70%、超重四格无探头 20%（上限 %d、超重起 %d）" % [cap, heavy])
 	P07AndreusTen._foe_for(run, node)["probe"] = 2
 	var v2 := f.chaos_view()
 	t.eq(int(v2["pct"]), mini(O_cap(), int(od["pct"]) + 10), "探过：+10 只一次")
@@ -363,7 +371,7 @@ static func run_chaos(t: TestCase) -> void:
 
 
 static func O_cap() -> int:
-	return preload("res://core/run/faith/p07_escape_odds.gd").CAP
+	return O.CAP
 
 
 static func run_off(t: TestCase) -> void:
