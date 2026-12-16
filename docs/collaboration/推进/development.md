@@ -1231,3 +1231,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-16 · P07-L1-07 A1 安德烈乌斯【藏身】：留空值不值（claude-1）
 
 - 候选交出：`collab/p07-l1-07-andreus-scout-run-r1`（基线 `3c2bc9731`），认领 `0cfe4f0ba`，可测 `cc9a8c266`（核心 `2b54fb293`），PR [#1566](https://github.com/oZlUche/packsoudc/pull/1566) → `collab/p07-l1-06-pantheon-play-r1`，简报 [2026-12-16-claude-1-P07-L1-07-andreus-hide.md](2026-12-16-claude-1-P07-L1-07-andreus-hide.md)。A2 探头等 QA-Faithless-Scout 已核 SHA。
+
+## 2026-12-16 · QA-Faithless-Scout L1-07 藏身：首次掉血账目、按需标块、牌面图标（修复线）
+
+- `fix/QA-Faithless-Scout-Hide` → `collab/p07-l1-07-andreus-scout-run-r1`，可测 `bbdfe6303`，简报 [2026-12-16-claude-QA-Faithless-Scout-Hide.md](2026-12-16-claude-QA-Faithless-Scout-Hide.md)。

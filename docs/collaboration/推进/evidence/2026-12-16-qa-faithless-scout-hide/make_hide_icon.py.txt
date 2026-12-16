@@ -1,0 +1,27 @@
+# Draws assets/ui/level/faithless_01P3.png (+ @2x): a bag holding a free 2x2 of cells (white on clear, tinted in game)
+import sys
+from PIL import Image, ImageDraw
+root = sys.argv[1]
+S = 4                      # draw at 4x of the 112 px @2x size, then shrink
+W = 112 * S
+im = Image.new("RGBA", (W, W), (255, 255, 255, 0))
+d = ImageDraw.Draw(im)
+white = (255, 255, 255, 255)
+def r(v): return int(round(v * S))
+stroke = 8
+# handle
+d.rounded_rectangle([r(42), r(8), r(70), r(30)], radius=r(7), outline=white, width=r(stroke))
+# body
+d.rounded_rectangle([r(18), r(24), r(94), r(106)], radius=r(16), outline=white, width=r(stroke))
+# the free 2x2: four empty cells
+cell, gap = 22, 6
+x0 = 56 - (2 * cell + gap) / 2
+y0 = 65 - (2 * cell + gap) / 2 + 2
+for i in range(2):
+    for j in range(2):
+        x = x0 + i * (cell + gap)
+        y = y0 + j * (cell + gap)
+        d.rounded_rectangle([r(x), r(y), r(x + cell), r(y + cell)], radius=r(4), outline=white, width=r(5))
+big = im.resize((112, 112), Image.LANCZOS)
+big.save(f"{root}/assets/ui/level/@2x/faithless_01P3.png")
+big.resize((56, 56), Image.LANCZOS).save(f"{root}/assets/ui/level/faithless_01P3.png")

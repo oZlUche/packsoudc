@@ -171,13 +171,21 @@ static func frame_ledger(t: TestCase, root: Window) -> void:
 	var lk: Dictionary = kit["ledger"]
 	t.eq([lk["ready"], le["ready"], lf["ready"]], [false, true, false], "战记开场那句：只有留空那趟写")
 	t.check(bool(le["used"]), "留空那趟：对方第一次直接命中用掉了藏身")
-	var fe: Dictionary = le["first_hp"]
-	var ff: Dictionary = lf["first_hp"]
+	# QA-Faithless-Scout L1-07: compare the foe's first hit (first_hit), not the first HP loss; the warded segment is first_ward
+	var fe: Dictionary = le["first_hit"]
+	var ff: Dictionary = lf["first_hit"]
 	t.eq([fe.get("at", -1), fe.get("raw", -1), fe.get("block", -1), fe.get("absorbed", -1)], [ff.get("at", -2), ff.get("raw", -2), ff.get("block", -2), ff.get("absorbed", -2)],
 		"同一个敌人、同一刻第一下：原伤、格挡、护甲都一样")
 	var cap := StatMath.from_float(P07AndreusScoutRun.CAP)
 	var would := int(ff.get("amount", 0))
-	t.eq([int(le["warded"]), int(fe.get("amount", -1))], [mini(cap, would), would - mini(cap, would)], "那一下：抵消 min(18, 本该掉的)，实际掉剩下的")
+	var fw: Dictionary = le["first_ward"]
+	t.eq([int(le["warded"]), int(fw.get("warded", -1)), int(fw.get("amount", -1)), fw.get("seq", -1)], [mini(cap, would), mini(cap, would), would - mini(cap, would), fe.get("seq", -2)],
+		"那一下：就是对方第一下，抵消 min(18, 本该掉的)，实际掉剩下的")
+	var he: Dictionary = le["first_hp"]
+	var hf: Dictionary = lf["first_hp"]
+	t.eq([int(he.get("amount", 0)) > 0, hf.get("seq", -1) == ff.get("seq", -2) if would > 0 else true], [true, true], "首次掉血只记真正扣血的一段：留空那趟不是整下抵掉的那下，填格那趟就是对方第一下")
+	if would <= cap:
+		t.check(int(he.get("seq", -1)) > int(fw.get("seq", -1)), "留空那趟第一下整下抵掉：首次掉血排在抵消之后")
 	t.eq(int(lf["hp_lost"]) - int(le["hp_lost"]), int(le["warded"]), "整场：留空那趟少掉的生命正好是抵消的那一下")
 	t.eq([empty["winner"], empty["time"]], [filled["winner"], filled["time"]], "胜负、打了多久一样")
 	Support.cleanup(PREFIX)
@@ -213,7 +221,7 @@ static func frame_prebattle(t: TestCase, root: Window) -> void:
 		return
 	t.eq([note.line.text, note.line.theme_type_variation], [P07AndreusScoutRun.tx("w_no_block"), UiTheme.LABEL_WARN], "起手：没有哪只包留着 2×2（提醒色）")
 	_clear_block(t, run, "prebattle")
-	t.eq([note.line.text, note.line.theme_type_variation], [P07AndreusScoutRun.tx("w_ready"), UiTheme.LABEL_DIM], "丢绷带、横放小刀：这样开战就生效（淡字）")
+	t.eq([note.line.text, note.line.theme_type_variation], [P07AndreusScoutRun.tx("w_ready"), &""], "丢绷带、横放小刀：这样开战就生效（正文字色，QA-Faithless-Scout）")
 	var ale := ItemInstance.create(_inert(flow.items))
 	t.check(run.board.place(ale, HOLE, 0), "空位里放一件")
 	t.eq(note.line.text, P07AndreusScoutRun.tx("w_no_block"), "填一格：又不算")

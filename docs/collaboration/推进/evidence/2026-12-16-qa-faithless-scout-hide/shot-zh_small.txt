@@ -1,0 +1,11 @@
+PICK true
+SHOT p07_hide_zh_small_1_slot6.png
+WALK true
+SHOT p07_hide_zh_small_2_prebattle_none.png
+SHOT p07_hide_zh_small_3_prebattle_ready.png
+MARKED { "bag": 2, "at": (4, 1) }
+SHOT p07_hide_zh_small_3b_prebattle_marks.png
+MARKED MANY { "bag": 2, "at": (4, 0) } true
+SHOT p07_hide_zh_small_3c_prebattle_many.png
+KNIFE BACK true
+SHOT p07_hide_zh_small_4_battle_log.png

@@ -44,6 +44,10 @@ const TEXT := {
 	"c_01P2": {"zh": "谈判", "en": "Negotiation"},
 	"c_01S2": {"zh": "讨个价", "en": "Haggle"},
 	"c_01P3": {"zh": "藏身", "en": "Hiding Place"},     # P07-L1-07
+	# QA-Faithless-Scout (L1-07 card face, after #1545): the face says Passive / Active, not only the colour or the medallion
+	"k_01P2": {"zh": "常驻", "en": "Passive"},
+	"k_01P3": {"zh": "常驻", "en": "Passive"},
+	"k_01S2": {"zh": "主动", "en": "Active"},
 	"r_01P3": {"zh": "开战时同一只包里有一块连续 2×2 空位：对方第一次直接命中在格挡与护甲之后仍要扣的生命，最多抵消 18。多块空位只算一次",
 		"en": "If one bag has a free 2×2 when a fight starts, the first enemy direct hit that still costs Health after Block and Armor loses up to 18. Several free blocks count once"},
 	"r_01P2": {"zh": "每次求饶，托盘上原估价最高的一件合法普通实物按 1.5 倍抵价；多抵的部分最多为原总报价的 25%。不改售价，不找零",
@@ -430,4 +434,15 @@ static func card_name(cid: String) -> String:
 
 static func card_rules(cid: String) -> String:
 	return tx("r_" + cid)
+
+
+## Passive / Active (QA-Faithless-Choice #1545; QA-Faithless-Scout adds Hiding Place)
+static func card_kind(cid: String) -> String:
+	return tx("k_" + cid)
+
+
+## The art in the medallion (QA-Faithless-Choice #1545: Negotiation = scales, Haggle = ambush mark with coins;
+## QA-Faithless-Scout: Hiding Place = a bag with a free 2x2 of cells)
+static func card_icon(cid: String) -> String:
+	return "level/faithless_" + cid
 #endregion
