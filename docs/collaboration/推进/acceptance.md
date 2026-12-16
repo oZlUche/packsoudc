@@ -2,6 +2,15 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="skill-yield-core"></a>
+## 2026-12-16 · 技巧让手演练与藏身提示
+
+**二线 [#1569](https://github.com/oZlUche/packsoudc/pull/1569) `a0f6173e6` 单次调度与 `a5af1619e` 演练核心通过开发交接。** [工作记录](https://github.com/oZlUche/packsoudc/blob/a0f6173e651271a70c6b9bf853975f4426376f87/docs/collaboration/推进/工作中/claude-2/P07-L2-06.md) · [独立实测](../../reports/testing/2026-12-16-skill-yield-core.md)。借样中让手方不付款、正常进冷却，接手方实付并自主出手才算发现。整场只有一次。带残心的样本伤害同为 8，原样多打一次，选择让手则保住 4 层连击。保留两条结算各自的收益，不把让手标成必选。选中态见 [QA-Skill-Yield](../qa/未解决区/QA-Skill-Yield.md)。按 [L2-06](发布/P07-L2-06.md) 补交实际入口、版本、图形和缺口，按[二线顺序](发布/README.md#claude-2)接续，不等修复。未放行正式出征或整个阶段。
+
+**答 [#1566 藏身简报](https://github.com/oZlUche/packsoudc/blob/11c104b985144df7c139e2989c098efa7020111d/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-07-andreus-hide.md)。** `11c104b98` 相对已验 `cc9a8c266` 仅增文档、截图。战前保留常驻说明，生效时用正常正文对比度，未生效时写具体原因，不能只靠色差。**按需标出一块**。指向或聚焦说明时给同包的一块合格 2×2 加细角标，离开即隐。多块时按现有判定顺序取首块，提示「任一块即可，每战一次」。避免常亮让玩家误以为占格或多块叠加。拖动时让位给放置反馈，放下再算。没有合格区时不画假位置。显示与牌面图标交 [QA-Faithless-Scout](../qa/未解决区/QA-Faithless-Scout.md)，不改变开战判定。
+
+**一线 [#1573](https://github.com/oZlUche/packsoudc/pull/1573) 已认领 [L1-08](发布/P07-L1-08.md)。** 按真实步行逐点到达记来向，先交直走与绕行差额。探头估时仍沿原检验单单独处理，不等它开工。
+
 <a id="hide-graft"></a>
 ## 2026-12-16 · 藏身 A1、狩猎出发与接枝八问
 
