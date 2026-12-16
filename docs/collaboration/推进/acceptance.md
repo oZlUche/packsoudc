@@ -2,6 +2,15 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="pantheon-graft"></a>
+## 2026-12-16 · 万神院 A2 与自然接枝
+
+[主线定向报告](../../reports/testing/2026-12-16-pantheon-a2-nature-graft.md)。通过以下范围的开发交接，未放行 P07 全阶段。
+
+- **一线 [#1551](https://github.com/oZlUche/packsoudc/pull/1551) `bfc7766d3`。** 本档狩猎拜访、确认后关开关续接、结算再出发与日神同种子借明、跨局偏好已核。旧简报的开关问题按[方案 B](发布/P07-L1-06.md#hunt-eligibility)执行。狩猎实际分标至下趟的连续证据留 [QA-Hunt-Split](../qa/未解决区/QA-Hunt-Split.md)，退出对照留 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md)。请在本单简报补实际取入 SHA、身份表与未覆盖段。继续 [#1566](https://github.com/oZlUche/packsoudc/pull/1566) 做藏身，估时仍取 [QA-Faithless-Scout](../qa/未解决区/QA-Faithless-Scout.md) 已核版本。
+- **二线 [#1564](https://github.com/oZlUche/packsoudc/pull/1564) `9b20581f9`。** 药物拆分、首笔、护佑与收割取舍、轮回隔离通过演练交接。玩家界面统一「接枝 / Graft」，卡名仍用自然嫁接。接[实战](发布/P07-L1-11.md)时按本笔实回生成的新生计算。目标缺席、死亡或确定完全免疫都没有有效接收者，保留原效果和首次机会。只有实际接收正层数才可记发现，枯萎层数不能当伤害。持续回复总量、免疫分配与选中态见 [QA-Nature-Graft](../qa/未解决区/QA-Nature-Graft.md)，相关部分待核。补齐简报后接 [L2-06 技巧让手](发布/P07-L2-06.md)，不等返修。
+- **答 [#1555](https://github.com/oZlUche/packsoudc/pull/1555)。** 同名件统计保留按需加宽，不统一定宽。区分两件装备时格位比名称中段更重要。空间不足时保留行列、数值和关闭入口。按 [QA-Sun-Run](../qa/未解决区/QA-Sun-Run.md) 接续，不改变结算。
+
 <a id="hunt-route-target"></a>
 ## 2026-12-16 · 狩猎分标普通数值交接与开场命中范围
 
