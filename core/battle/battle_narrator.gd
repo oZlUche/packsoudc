@@ -228,7 +228,7 @@ class _Narration:
 		var fx := uid <= 0 and origin != "" and not reacted     # 451：神牌、状态、其他效果打的 —— 写出处，不写「天生」；一下自成一组
 		var g := _react if reacted else (_open(src, uid) if fx else _group_of(src, uid))
 		var actor := _who(src)
-		var item := _origin_name(origin) if fx else _item(src, uid, int(g["step"]))
+		var item := _origin_name(origin) if fx else _item(src, uid, int(g["step"]), true)
 		var body := ""
 		if cancelled:
 			body = UiText.t("log.cancelled") % [actor, item]
@@ -334,11 +334,15 @@ class _Narration:
 			return "【%s】" % _buff(StringName(origin.substr(5)))
 		return DamageMeter.label(DamageMeter.EFFECT, origin, {}, result.buffs)
 
-	func _item(side: int, uid: int, step: int) -> String:
+	## [param at]：QA-Sun-Run / damage-labels —— 开战时这一方有同名多件的，名字后带开战时的格（普通命中句用；没记位置照原名）
+	func _item(side: int, uid: int, step: int, at: bool = false) -> String:
 		if uid <= 0:
 			return UiText.t("battle.innate")
 		var table: Dictionary = item_names[side] if side >= 0 and side < item_names.size() and item_names[side] is Dictionary else {}
 		var label := String(table.get(uid, "?"))
+		var cells: Dictionary = twins[side] if at and side >= 0 and side < twins.size() and twins[side] is Dictionary else {}
+		if cells.has(uid):
+			label = P07SunRunText.where(label, cells[uid] as Vector2i)
 		var held: Dictionary = loads[side] if side >= 0 and side < loads.size() and loads[side] is Dictionary else {}
 		var beads: Array = held.get(uid, [])
 		if step >= 0 and not beads.is_empty():
@@ -347,11 +351,7 @@ class _Narration:
 
 	## QA-Sun-Run：借明那几句里的装备名。开战时这一方有同名的，按开战时的位置写「名字（r 行 c 列）」；没记位置照原名
 	func _sun_item(side: int, uid: int) -> String:
-		var label := _item(side, uid, -1)
-		var table: Dictionary = twins[side] if side >= 0 and side < twins.size() and twins[side] is Dictionary else {}
-		if uid <= 0 or not table.has(uid):
-			return label
-		return P07SunRunText.where(label, table[uid] as Vector2i)
+		return _item(side, uid, -1, true)
 
 	func _paint(s: String, style: String) -> String:
 		return "[color=%s%s]%s[/color]" % [TextTemplate.STYLE_PREFIX, style, s]

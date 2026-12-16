@@ -188,13 +188,26 @@ static func frame_board_mark(t: TestCase, root: Window) -> void:
 
 
 ## A battle with Borrowed Light lines only: [param a] gives up 1.5, waiting for [param b]; [param b] takes it back
-static func _carry_result(a: int, b: int) -> BattleResult:
+## 背包里没有第三件时，代替「只有一件」的那件（不在棋盘上，也就不在同名表里）
+const LONE_UID := 987654321
+const LONE_NAME := "Lone"
+
+
+static func _carry_result(a: int, b: int, hits: Array = []) -> BattleResult:
 	var r := BattleResult.new()
 	var diff := StatMath.from_float(1.5)
 	r.log = [BattleEvent.make(BattleEvent.EFFECT_RESOLVED, StatMath.from_float(1.0), 0, {"effect": P07SunRunText.CARRY_KEY, "act": "give", "uid": a, "recv": b, "diff": diff}),
 		BattleEvent.make(BattleEvent.EFFECT_RESOLVED, StatMath.from_float(4.0), 0, {"effect": P07SunRunText.CARRY_KEY, "act": "cash", "uid": b, "diff": diff})] as Array[BattleEvent]
+	for i in hits.size():     # damage-labels：本方几件各打一下 9 点物理（普通命中句、伤害统计）
+		r.log.append(BattleEvent.make(BattleEvent.DAMAGE, StatMath.from_float(2.0 + i), 1, {"uid": int(hits[i]), "source_side": 0, "type": "physical",
+			"raw": StatMath.from_float(9.0), "amount": StatMath.from_float(9.0), "absorbed": 0, "route": DamagePacket.Route.ATTACK}))
 	r.duration = StatMath.from_float(6.0)
 	return r
+
+
+## 普通命中句「谁使用什么造成了」那半句（数字之前）
+static func _hit_head(actor: String, label: String) -> String:
+	return (UiText.t("log.hit") % [actor, label, "§", "§"]).split("§")[0]
 
 
 static func _text(ls: Array) -> String:
@@ -234,6 +247,16 @@ static func run_log_twins(t: TestCase) -> void:
 		if solo != null:
 			var one := _text(BattleNarrator.lines(_carry_result(solo.uid, b.uid), ["我", "对手"], [names, {}], [], [twins, {}]))
 			t.check(one.contains(P07SunRunText.tx("l_give") % [Names.of_item(solo), "1.5", P07SunRunText.where(Names.of_item(b), at_b)]), "%s：只有一把的照原名" % lang)
+		var one_uid := solo.uid if solo != null else LONE_UID     # 背包里没有别的件时，用一件不在棋盘上的代替「只有一件」
+		var one_name := Names.of_item(solo) if solo != null else LONE_NAME
+		names[one_uid] = one_name
+		var hits := [a.uid, b.uid, one_uid]
+		var hit_text := _text(BattleNarrator.lines(_carry_result(a.uid, b.uid, hits), ["我", "对手"], [names, {}], [], [twins, {}]))
+		t.check(hit_text.contains(_hit_head("我", P07SunRunText.where(Names.of_item(a), at_a))) and hit_text.contains(_hit_head("我", P07SunRunText.where(Names.of_item(b), at_b))),
+			"%s：普通命中句同名两把也带开战时的格" % lang)
+		t.check(hit_text.contains(_hit_head("我", one_name)), "%s：普通命中句只有一件的照原名" % lang)
+		var hit_old := _text(BattleNarrator.lines(_carry_result(a.uid, b.uid, hits), ["我", "对手"], [names, {}]))
+		t.check(hit_old.contains(_hit_head("我", Names.of_item(a))) and not hit_old.contains(P07SunRunText.where(Names.of_item(a), at_a)), "%s：没记位置的旧战记命中句照原名" % lang)
 	UiText.lang = was
 	names = {a.uid: Names.of_item(a), b.uid: Names.of_item(b)}
 	run.board.remove(a.uid)
@@ -252,7 +275,7 @@ static func run_log_twins(t: TestCase) -> void:
 
 
 static func frame_view_twins(t: TestCase, root: Window) -> void:
-	t.begin("QA-Sun-Run 战记 · 战斗界面：放上开战时那张棋盘后，战记的借明句带位置；没放棋盘照原名")
+	t.begin("QA-Sun-Run 战记 · 战斗界面：放上开战时那张棋盘后，战记的借明句与伤害统计逐件行带位置；没放棋盘照原名；只辨本方")
 	var s := _setup()
 	var f: GameFlow = s["flow"]
 	var run := f.run
@@ -275,8 +298,56 @@ static func frame_view_twins(t: TestCase, root: Window) -> void:
 	var on := _text(view.log_lines())
 	t.check(on.contains(P07SunRunText.tx("l_give") % [P07SunRunText.where(Names.of_item(a), a.origin), "1.5", P07SunRunText.where(Names.of_item(b), b.origin)]),
 		"放上开战时的棋盘：让出者与取回者各带位置")
+	view.set_board(1, run.board)
+	t.eq(view.where_of(1, a.uid, "x"), "x", "对方那张棋盘不记（只辨本方）")
 	root.remove_child(view)
 	view.queue_free()
+
+	# damage-labels：伤害统计逐件行用同一张开战位置表；汇总行不拆；没放棋盘照原名
+	var solo: ItemInstance = s["solo"]
+	var one_uid := solo.uid if solo != null else LONE_UID
+	var one_name := Names.of_item(solo) if solo != null else LONE_NAME
+	var hits := [a.uid, b.uid, one_uid]
+	var names := {a.uid: Names.of_item(a), b.uid: Names.of_item(b), one_uid: one_name}
+	for board_on in [false, true]:
+		var v := BattleView.new()
+		root.add_child(v)
+		var res := _carry_result(a.uid, b.uid, hits)
+		v.play(res, ["我", "对手"])
+		v.set_item_names(0, names)
+		if board_on:
+			v.set_board(0, run.board)
+		v.meter.reset()
+		for e in res.log:
+			v.meter.feed(e)
+		var mw := DamageMeterWindow.new()
+		mw.item_names = names
+		mw.open = true
+		root.add_child(mw)
+		mw.attach(v)
+		mw.refresh()
+		var shown: Array = []     # 每行「名字 + 位置」（位置是名字后面单独一块、不截断的字）
+		for h in mw.find_children("*", "HBoxContainer", true, false):
+			var parts := (h as Node).get_children().filter(func(c: Node) -> bool: return c is Label)
+			if parts.is_empty():
+				continue
+			var full := (parts[0] as Label).text
+			var at := (h as Node).get_node_or_null("Cell") as Label
+			if at != null:
+				full += at.text
+				var nl := parts[0] as Label
+				t.check(not at.clip_text and not nl.clip_text and nl.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING, "伤害统计 · 带位置的那行名字和位置都不截断（%s）" % full)
+			shown.append(full)
+		var want_a := P07SunRunText.where(Names.of_item(a), a.origin) if board_on else Names.of_item(a)
+		var want_b := P07SunRunText.where(Names.of_item(b), b.origin) if board_on else Names.of_item(b)
+		var tag := "放上开战棋盘" if board_on else "没放棋盘（旧记录）"
+		t.check(shown.has(want_a) and shown.has(want_b), "伤害统计 · %s：同名两把的逐件行写「%s」「%s」" % [tag, want_a, want_b])
+		t.check(shown.has(one_name), "伤害统计 · %s：只有一件的照原名" % tag)
+		t.check(shown.has(UiText.t("meter." + String(DamageMeter.ITEM))), "伤害统计 · %s：汇总行照旧一行" % tag)
+		root.remove_child(mw)
+		mw.queue_free()
+		root.remove_child(v)
+		v.queue_free()
 	UiText.lang = was
 	run.dispose()
 	Support.cleanup(PREFIX)

@@ -305,7 +305,7 @@ func set_board(side: int, board: GridInventory) -> void:
 		return
 	var view := _boards[side]
 	view.inventory = board
-	_twins[side] = P07SunRunText.twins(board)     # 编译时那张棋盘 = 开战锁定的位置
+	_twins[side] = P07SunRunText.twins(board) if side == 0 else {}     # 编译时那张棋盘 = 开战锁定的位置；damage-labels 只辨本方
 	_lines_dirty = true
 	_board_slots[side].custom_minimum_size = view.custom_minimum_size * board_scale()
 	view.scale = Vector2.ONE * board_scale()
@@ -426,6 +426,12 @@ func overlay(side: int) -> CooldownOverlay:
 
 ## 告诉回放某一方的 uid 叫什么名字。日志里只有 uid —— 名字纯属表现层的事，
 ## 塞进日志只会让每条事件都背着一串用不上的字符串。
+## QA-Sun-Run / damage-labels：[param label] 是 [param side] 的 [param uid] 的名字；开战时本方有同名多件的，带上开战时的格（伤害统计逐件行用）
+func where_of(side: int, uid: int, label: String) -> String:
+	var cells: Dictionary = _twins[side] if side >= 0 and side < _twins.size() else {}
+	return P07SunRunText.where(label, cells[uid] as Vector2i) if cells.has(uid) else label
+
+
 func set_item_names(side: int, names: Dictionary) -> void:
 	if side >= 0 and side < _panels.size():
 		_panels[side].item_names = names
