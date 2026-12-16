@@ -1230,4 +1230,5 @@ bash tools/warnings.sh           # 共 0 条
 
 ## 2026-12-16 · P07-L1-14 敌人财富与装备预览（claude-1）
 
-- A1 走到战点之前看懂这一战值多少钱：可测 `f9ba0e0e2`，PR [#1640](https://github.com/oZlUche/packsoudc/pull/1640) → `collab/p07-l1-06-pantheon-play-r1`，简报 [2026-12-16-claude-1-P07-L1-14-wealth.md](2026-12-16-claude-1-P07-L1-14-wealth.md)，v12.14。A2 开发中。
+- A1 走到战点之前看懂这一战值多少钱：可测 `f9ba0e0e2`，PR [#1640](https://github.com/oZlUche/packsoudc/pull/1640) → `collab/p07-l1-06-pantheon-play-r1`，简报 [2026-12-16-claude-1-P07-L1-14-wealth.md](2026-12-16-claude-1-P07-L1-14-wealth.md)，v12.14。
+- A2 钉住浮窗后看见敌人的只读棋盘（放不下 / 挡点 / 出屏转侧栏）：可测 `098dcef60`，截图 `a776c9db1`，简报 [2026-12-16-claude-1-P07-L1-14-board.md](2026-12-16-claude-1-P07-L1-14-board.md)。本卡交完，接 L1-15。
