@@ -819,6 +819,7 @@ func _chip(flow: HFlowContainer, text: String, on: bool, cb: Callable, disabled:
 	b.custom_minimum_size.x = ceilf(need + StoneChip.PAD_X * 2.0 + 4.0)
 	(b as StoneChip).set_state_ink("on", INK)
 	b.disabled = disabled
+	(b as StoneChip).focus_ring(GOLD if not disabled else Color(0, 0, 0, 0))     # QA-Action-Feint：能按的签拿键盘焦点、拿着画金框；置灰的不拿（Tab 走到的 = 能提交的）
 	flow.add_child(b)
 	return b
 
