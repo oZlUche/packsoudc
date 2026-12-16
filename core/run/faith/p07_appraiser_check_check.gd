@@ -1,13 +1,14 @@
 ## P07-L2-12: each card three ways: no card, held but not used, used. A card "not used" plays a scene where its
 ## condition is not met; "used" plays the scene where it is. Held-but-unused must equal no card; used must differ
-## from no card in the same scene. [method eight_ids] lists what was tested against the eight ids (A1 covers the five
-## look cards; the appraisal cards come with A2).
+## from no card in the same scene. [method eight_ids] lists what was tested against the eight ids (A1: the five look
+## cards; A2: the three appraisal cards).
 class_name P07AppraiserCheckCheck
 extends RefCounted
 
 const R := preload("res://core/run/faith/p07_appraiser_check.gd")
 const K := preload("res://core/run/faith/p07_appraiser_check_cards.gd")
 const P := preload("res://core/run/faith/p07_appraiser_check_practice.gd")
+const A := preload("res://core/run/faith/p07_appraiser_check_appraise.gd")
 
 ## card → [metric, what the "used" scene does]
 const THREE := {
@@ -16,8 +17,13 @@ const THREE := {
 	"08P3": ["dealt", "three prechecks, then a fight: the weapons hit harder"],
 	"08P4": ["chance", "three different pieces prechecked: the next ordinary search"],
 	"08S4": ["ranges", "a precheck of the mail with its space range asked"],
+	"08S1": ["space_permille", "the appraisal of broadsword A's slot with the space category named"],
+	"08S2": ["results", "the appraisal of broadsword A's slot with two results side by side"],
+	"08S3": ["results_seen", "the first result refused, then broadsword C looked at"],
 }
 const A1_IDS: Array[String] = ["08P1", "08P2", "08P3", "08P4", "08S4"]
+const A2_IDS: Array[String] = ["08S1", "08S2", "08S3"]
+const ALL_IDS: Array[String] = ["08P1", "08P2", "08P3", "08P4", "08S1", "08S2", "08S3", "08S4"]
 
 
 ## One scene for [param card] with [param cards] held; [param use] = the scene where it plays. Returns the metric
@@ -53,6 +59,29 @@ static func scene(card: String, cards: Array, use: bool) -> int:
 				if not ((c as Dictionary)["s4"] as Dictionary).is_empty():
 					n += 1
 			return n
+		"08S1":
+			var u := p.uid_of("sw_a")
+			var look: Dictionary = p.appraise_look(u, 0, {"s1": "space"} if use else {})
+			if String(look["why"]) != R.X_OK:
+				look = p.appraise_look(u, 0)
+			var space := 0.0
+			for row in look["rows"]:
+				if String((row as Dictionary)["cat"]) == "space":
+					space += float((row as Dictionary)["p"])
+			return int(round(space * 1000.0))
+		"08S2":
+			var u := p.uid_of("sw_a")
+			if not use or p.appraise(u, 0, {"s2": true}) != R.X_OK:
+				p.appraise(u, 0)
+			return A.shown(p.record).size()
+		"08S3":
+			var u := p.uid_of("sw_a")
+			p.appraise(u, 0)
+			var seen := A.shown(p.record).size()
+			p.appraise_take(-1)
+			if use and p.appraise_other(p.uid_of("sw_c"), 0) == R.X_OK:
+				seen += A.shown(p.record).size()
+			return seen
 	return 0
 
 
