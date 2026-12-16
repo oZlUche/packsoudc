@@ -92,6 +92,8 @@ var result: RunResult = null
 var last_absorbed: Dictionary = {}
 ## P07-1F：这一局结算时把「分担防护」新记进了账号
 var last_earth_found: bool = false
+## P07-L1-03：这一局结算时把「分标」新记进了账号
+var last_hunt_found: bool = false
 ## 统一教程 B：这一局结算时发的教程固定奖励（[method TutorialRewards.claim] 的返回；没发 = 空），结算屏摆一张小纸
 var last_tutorial_reward: Dictionary = {}
 ## 336：这一局并进局外的委托（[method Commissions.merge_run] 的返回 + `rows`：这一局记下的每条），结算屏的「委托」段读它
@@ -1739,6 +1741,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	JimiePath.plant(state)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核
 	if settings != null and settings.earth_trial and not tutorial_chapters().has(chapter):
 		P07EarthTrial.start(state, settings.save_slot, meta)     # P07-1E / 1F（带账号发现与偏好）：候选开关开着才有「分担防护」试用（出发时定，旧局没有）
+		P07HuntRun.start(state, meta)     # P07-L1-03：狩猎「分标」线索与试用（同一开关，出发时定）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
@@ -2060,6 +2063,60 @@ func earth_trial_answer(w: String, accept: bool) -> String:
 	return why
 
 
+## P07-L1-03：现在这次普通选牌要不要附狩猎「分标」试用。返回窗口键；不附 = 空串
+func hunt_run_offer() -> String:
+	if run == null or run.is_over():
+		return ""
+	var w := P07HuntRun.offer(run)
+	if w != "":
+		save()
+	return w
+
+
+## P07-L1-03：跳过 / 接受这一时机的「分标」试用
+func hunt_run_answer(w: String, accept: bool) -> String:
+	if run == null or run.is_over():
+		return ""
+	var why := P07HuntRun.answer(run, w, accept)
+	save()
+	return why
+
+
+## P07-L1-03：战前确认分标（副目标 [param second]，主目标 [param main] 空 = 原推荐）。返回原因（[constant P07HuntRun.REASON_SET] = 定了）
+func hunt_run_submit(second: String, main: String = "") -> String:
+	if run == null or run.is_over():
+		return ""
+	var why := P07HuntRun.submit(run, second, main)
+	if why == P07HuntRun.REASON_SET:
+		save()
+	return why
+
+
+## P07-L1-03：取消战前定的分标（不消耗）
+func hunt_run_cancel() -> void:
+	if run != null:
+		P07HuntRun.cancel(run)
+		save()
+
+
+## P07-L1-03：狩猎「已发现【分标】」能不能在万神院读写（候选开关开着、账号已发现）—— 给 L1-06 的入口用
+func hunt_memory_open() -> bool:
+	return settings != null and settings.earth_trial and P07HuntRun.discovered(meta)
+
+
+## P07-L1-03：开 / 关「下趟奉狩猎时可选用」。写不成就退回原值，返回成没成（不追改在途远征）
+func hunt_memory_prefer(value: bool) -> bool:
+	if not hunt_memory_open():
+		return false
+	var old := meta.hunt_share.duplicate()
+	if not P07HuntRun.set_prefer(meta, value) or old == meta.hunt_share:
+		return true
+	if save_meta():
+		return true
+	meta.hunt_share = old
+	return false
+
+
 ## P07-1F：这一次给的是「选用」（发现过、开了偏好），不是第一次的试用
 func earth_trial_again() -> bool:
 	return P07EarthMemory.preferred(run)
@@ -2181,6 +2238,7 @@ func _settle_run() -> void:
 		last_tutorial_reward = {}
 		last_commissions = {}
 		last_earth_found = false
+		last_hunt_found = false
 		last_arrived = []
 		last_visited = &""
 		# 2026-10-22（作者定）：行囊给的「战败保住几成钱」由 absorb 在战败分支里兑现
@@ -2192,6 +2250,7 @@ func _settle_run() -> void:
 			return
 		_record_core_clear()     # 无战利品或中途写盘失败时，与结算同一次提交
 		last_earth_found = P07EarthMemory.commit(meta, run)     # P07-1F：本局确实发现了「分担防护」就记进账号（和结算同一次落盘，战败也留）
+		last_hunt_found = P07HuntRun.commit(meta, run)     # P07-L1-03：「分标」同上
 		_merge_commissions()     # 336：委托进度和这一局同一次结算
 		if formal_run():
 			if result.is_extracted():
@@ -2278,7 +2337,11 @@ func close_search() -> bool:
 
 ## 084：战前准备屏上按了「开战」：真打，然后接着看回放、战利品。没有等着的一场返回 false
 func start_battle() -> bool:
-	if run == null or not run.events.start_pending_battle():
+	if run == null:
+		return false
+	P07HuntRun.arm(run)     # P07-L1-03：战前确认的分标在开战这一刻锁定（对手换了不算）
+	if not run.events.start_pending_battle():
+		P07HuntRun.disarm(run)
 		return false
 	_flush()
 	return true
@@ -2597,6 +2660,8 @@ func _adopt(state: RunState) -> void:
 		var replay_path := _record_replay(state, node, r, won)     # 472：本局回放簿
 		var earth := P07EarthEvents.receive(state, settings.save_slot, ev.last_battle, won) if settings != null and settings.earth_trial else []     # P07-1D
 		var earth_found := P07EarthTrial.on_battle(state, earth)     # P07-1E：普通 / 试用后传递交 1B；首次因试用多得防护 = 新发现
+		P07HuntRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-03：狩猎第一档的线索、分标的发现（只认真实战斗交来的结果）
+		P07HuntRun.disarm(state)     # 这一场打完，锁定作废
 		_push({"screen": Screen.BATTLE, "node": node, "result": r, "won": won, "new_reactions": fresh,
 			"speaker": speaker, "bark_memory": bark_before, "bark_mid": BarkDef.mid_lines(b_type),
 			"player": ev.last_battle.get("player", null), "enemy": ev.last_battle.get("enemy", null),

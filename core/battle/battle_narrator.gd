@@ -151,6 +151,10 @@ class _Narration:
 					_react = _alone(i, e, UiText.t("log.reaction") % [_who(e.side), _paint(label, c)])
 				elif effect == "undying":
 					_alone(i, e, UiText.t("log.undying") % _who(e.side))
+				elif effect == SkillMomentum.MECHANIC and String(e.payload.get("key", "")) == HuntDismantle.CLUE_KEY:     # P07-L1-03：分标线索（拆了什么、实际多少、还有什么可拆）
+					_alone(i, e, HuntDismantle.clue_text(e.payload))
+				elif effect == SkillMomentum.MECHANIC and String(e.payload.get("key", "")) == HuntDismantle.SPLIT_KEY:     # P07-L1-03：分标第二档（两个目标各自的实际值）
+					_alone(i, e, HuntDismantle.split_text(e.payload))
 				elif effect == SkillMomentum.MECHANIC:     # 信仰重构 C / D：信仰机制发生的那一下（连携、烈日……）
 					var body := UiText.t("log." + String(e.payload.get("key", "")))
 					if e.payload.has("arg"):

@@ -1227,3 +1227,11 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-1F 战败后仍记得发现，由玩家选择下次是否加入（claude-1）
 
 - 候选交出：`collab/p07-1f-earth-memory-r1`（父版 1E `77cf03179`），认领 `7ff4084da`，代码 `510ef4f48`，PR [#1502](https://github.com/oZlUche/packsoudc/pull/1502) → `collab/p07-1e-earth-trial-r1`，简报 [2026-12-15-claude-1-P07-1F-earth-memory.md](2026-12-15-claude-1-P07-1F-earth-memory.md)，v11.95。请 Codex 定 3 点（文案、选用是否开局直接加入、开关位置）。下一单 1N。
+
+## 2026-12-16 · P07-L1-03 狩猎分标实战（claude-1）
+
+- 候选交出：`collab/p07-l1-03-hunt-run-r1`（父版 1F `5a9e80cba`），认领 `0b0fd6b57`，第一段 `19a278d8d`，第二段接 L2-01 `4075f86cc`（**可测**），PR [#1531](https://github.com/oZlUche/packsoudc/pull/1531) → `collab/p07-1f-earth-memory-r1`，简报 [2026-12-16-claude-1-P07-L1-03-hunt-run.md](2026-12-16-claude-1-P07-L1-03-hunt-run.md)，v12.03。确认绑这一场、开战锁定、第二档改落副目标第一档、战记写实际值、真拆掉才记发现；正式路线种子 38 第 38 号精英点。请 Codex 定：狩猎正式入口、护甲第一档常为 −0、攻击节奏 −9% 对 −10%、改落时发 `hunt_split` 还是也发 `hunt_stage2`、文案。下一单 L1-04。
+
+## 2026-12-16 · P07-L1-03 第三段：手选主标、狩猎发现与偏好（claude-1）
+
+- 同分支 `collab/p07-l1-03-hunt-run-r1`，代码 `c4c228ab0` + `d9c6f6824`，PR [#1531](https://github.com/oZlUche/packsoudc/pull/1531)，简报 [2026-12-16-claude-1-P07-L1-03-hunt-run-seg3.md](2026-12-16-claude-1-P07-L1-03-hunt-run-seg3.md)。
