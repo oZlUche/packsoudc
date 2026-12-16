@@ -861,6 +861,10 @@ const TEXT := {
 	"log.stamina_short": {"zh": "%s的%s耐力不够，没能出手", "en": "%s's %s lacked Stamina and did not act"},     # P04-4（A9）
 	"log.down": {"zh": "%s倒下了", "en": "%s fell"},
 	"log.skill_combo": {"zh": "%s打出了连携", "en": "%s landed a combo"},
+	"log.skill_refire": {"zh": "%s触发了【大巧若拙】，断连的武器追加出手。", "en": "%s triggers Artless Art. The weapon that broke the combo attacks again."},     # QA-Skill-Log：#1618 定稿
+	"log.skill_zanshin": {"zh": "%s触发了【残心】，一件随机武器追加出手。", "en": "%s triggers Zanshin. A random weapon attacks again."},
+	"log.skill_gap": {"zh": "%s触发了【寻隙】，本次攻击无视护甲。", "en": "%s triggers Find the Gap. This attack ignores armor."},
+	"log.skill_soft": {"zh": "%s触发了【化刚为巧】，暴击追加伤害。", "en": "%s triggers Force into Finesse. The critical hit deals extra damage."},
 	"log.hunt_mark": {"zh": "%s盯上了对手的%s", "en": "%s marked the foe's %s"},
 	"log.hunt_stage1": {"zh": "%s拆掉了对手的一截%s", "en": "%s took apart some of the foe's %s"},
 	"log.hunt_stage2": {"zh": "%s把对手的%s拆到了第二档", "en": "%s broke the foe's %s down to the second stage"},
