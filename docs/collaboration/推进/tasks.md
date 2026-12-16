@@ -3,6 +3,8 @@
 [协作区](../README.md) · [Claude 开发记录](development.md) · [验收与反馈](acceptance.md)
 按[最新分工](../README.md#主线与排查分工)，Claude 主开发负责机制与基础自测，独立修复线程负责修复与补测，[排查 Codex](../qa/README.md)负责复现、返修跟进、复测和阶段完整回归。主 Codex 推进机制、裁决规则、独立验收核心玩法并核验报告后决定放行。
 
+**新开发线程**　按[接入说明](新开发线程接入.md)留言报到。主 Codex 在[发布表](发布/README.md)按线程指定首单与后续顺序，分别核算待接余量。少于 3 张时评估补单。
+
 ## 2026-12-16 · 最新交接
 
 [P05-7 候选验收通过](acceptance.md#p05-ready)，锁定 [#1601](https://github.com/oZlUche/packsoudc/pull/1601) 的 `50e48a7f6`，尚待开发合并授权与正式交付。P06-6 保持[原接入条件](发布/P06-6.md)。一线已认领 [L1-18 #1677](https://github.com/oZlUche/packsoudc/pull/1677)，按[接入决定](acceptance.md#theft-return)开发十牌实战。偷取存读与换手留 [QA-Action-Ledger](../qa/未解决区/QA-Action-Ledger.md#settlement-17)。二线 [L2-17 #1674](https://github.com/oZlUche/packsoudc/pull/1674) [三趟演练已核](acceptance.md#trip-handoff)，交清证据后接 L2-18。两线不等局部修复。
