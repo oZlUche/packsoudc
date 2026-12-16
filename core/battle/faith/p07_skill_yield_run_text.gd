@@ -15,6 +15,10 @@ const TEXT := {
 	"l_found": {"zh": "%s接手出手，实付 %s 耐力，剩 %s。", "en": "%s takes the turn, paying %s Stamina, %s left."},
 	"l_missed": {"zh": "%s没有接着出手。", "en": "%s didn't take the turn."},
 	"l_end": {"zh": "这一场没有让手：%s。", "en": "No yield this fight: %s."},
+	# QA-Skill-Log（L1-12 A2）：两件同名时战记里的写法 —— 开战时格位；旧记录没有格位写让出方 / 接手方
+	"n_at": {"zh": "%s（%d, %d）", "en": "%s (%d, %d)"},
+	"n_yielder": {"zh": "%s（让出方）", "en": "%s (giving way)"},
+	"n_receiver": {"zh": "%s（接手方）", "en": "%s (taking the turn)"},
 	# 为什么不行 / 为什么没让
 	"w_same_item": {"zh": "两件是同一件", "en": "Both are the same item"},
 	"w_missing": {"zh": "不在背包里", "en": "Not in the bag"},
@@ -58,6 +62,26 @@ static func secs(v: int) -> String:
 ## 为什么不行 / 为什么没让（L2-06 的原因）
 static func why_text(why: String) -> String:
 	return tx("w_" + why) if TEXT.has("w_" + why) else tx("w_other")
+
+
+## 开 / 没开那一行定下这一场两件在战记里的叫法（uid → 名）：异名照旧；同名按载荷里开战时的格位（y_at / r_at），
+## 没有格位（旧记录、演练）写让出方 / 接手方。不是让手的开 / 没开行给空表
+static func labels(p: Dictionary, name_of: Callable) -> Dictionary:
+	if not handles(p) or not (String(p.get("act", "")) in ["open", "closed"]):
+		return {}
+	var y := int(p.get("yielder", 0))
+	var r := int(p.get("receiver", 0))
+	if y == 0 or r == 0 or y == r:
+		return {}
+	var ny := String(name_of.call(y))
+	var nr := String(name_of.call(r))
+	if ny != nr:
+		return {}
+	var ya: Variant = p.get("y_at", null)
+	var ra: Variant = p.get("r_at", null)
+	if ya is Array and ra is Array and (ya as Array).size() == 2 and (ra as Array).size() == 2 and ya != ra:
+		return {y: tx("n_at") % [ny, int(ya[0]), int(ya[1])], r: tx("n_at") % [nr, int(ra[0]), int(ra[1])]}
+	return {y: tx("n_yielder") % ny, r: tx("n_receiver") % nr}
 
 
 ## 战记的一句（[param name_of] uid → 道具名）。不写的（逐刻的「没让」、让过之后的结束）返回空串

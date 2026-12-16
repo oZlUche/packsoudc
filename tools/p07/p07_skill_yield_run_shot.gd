@@ -4,7 +4,7 @@ extends SceneTree
 ## 下次接受 → 3 接受后的选牌（不再附）→ 4 下一场战前屏多「让手」键 → 5 弹窗：列格位、出手顺序、耗耐力与冷却 →
 ## 6 同一件：拒绝并写原因 → 7 合法的一对 → 定下 → 8 战前屏键上写「X 让给 Y」。
 ## A2（另开一局，测试控制耐力上限 10，冷却不动）：定「匕首（4, 0）让给 匕首（5, 1）」开打 → 9 战斗屏停在让出那一刻（战记那两句）→
-## 10 下一处战前屏弹窗写上一场 → 11 战败结算后万神院「已发现【让手】」一行。
+## 9b 战记滚到接手那一行 → 10 下一处战前屏弹窗写上一场 → 11 战败结算后万神院「已发现【让手】」一行。
 ## 测试控制：生命上限调到 10000（为连打几场），A1 出手、耐力、连击都不碰。
 ##     xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_skill_yield_run_shot.gd -- <outdir> [zh|en]
 ## 字号：PACKSDC_TEXT_SIZE=small|medium|large
@@ -149,6 +149,9 @@ func _process(_d: float) -> bool:
 		_scroll_log(P07SkillYieldRunText.tx("l_yield").split("%s")[1])
 	if _f == 185:
 		shot("9_battle")
+		_scroll_log(P07SkillYieldRunText.tx("l_found").split("%s")[1])     # QA-Skill-Log：再滚到接手那一行（实付与剩余）
+	if _f == 195:
+		shot("9b_found")
 		Support.settle(_flow)
 		var pre = Flow.walk_to_prebattle(_g, _flow)
 		if pre != null:
