@@ -1,0 +1,38 @@
+# QA-Action-Ledger pool-order · fix-01 自测（2026-12-16 UTC）
+
+代码 e35933e4c（分支 fix/QA-Action-Ledger-Pool-Order，基于 #1653 头 7cc5550f6）。Godot 4.7.1 headless。
+
+== 修复后 -- /test_p07_theft_pool.gd
+通过  57 项断言，1 个套件，耗时 612 ms
+（7cc5550f6 上同套件 40 项；新增 run_original_order 16 项 + run_repeat 1 项）
+
+== 新用例跑在旧 p07_theft_pool.gd（7cc5550f6）上
+失败  11 / 57 项断言未通过，另有 0 项未覆盖
+✗ [run_repeat] the batch order itself is kept as it came (QA-Action-Ledger pool-order: the win settles in it)
+✗ [run_original_order] as is: batch 14, 12, 11 settles in that order; draw table by uid
+✗ [run_original_order] as is: 11 taken -> the win gives 14, 12 (not 12, 14); what is left keeps the batch order
+✗ [run_original_order] as is: 14, bag 13, 12 after 11 is taken
+✗ [run_original_order] as is: mixed batch with uid 11 twice is held; the win gives both, each its own item, in batch order ["s1:R1:m1:E1:loot#11", "s1:R1:m1:E9:loot#11"]
+✗ [run_original_order] as is: mixed batch with uid 11 twice is held; the win gives both, each its own item, in batch order ["s1:R1:m1:E9:loot#11", "s1:R1:m1:E1:loot#11"]
+✗ [run_original_order] read back: batch 14, 12, 11 settles in that order; draw table by uid
+✗ [run_original_order] read back: 11 taken -> the win gives 14, 12 (not 12, 14); what is left keeps the batch order
+✗ [run_original_order] read back: 14, bag 13, 12 after 11 is taken
+✗ [run_original_order] read back: mixed batch with uid 11 twice is held; the win gives both, each its own item, in batch order ["s1:R1:m1:E1:loot#11", "s1:R1:m1:E9:loot#11"]
+✗ [run_original_order] read back: mixed batch with uid 11 twice is held; the win gives both, each its own item, in batch order ["s1:R1:m1:E9:loot#11", "s1:R1:m1:E1:loot#11"]
+（20 个种子「抽取与原批次先后无关」一项在旧代码上也通过：旧代码本来就按编号排抽取表，本修复不改抽取）
+
+== -- theft_pool（三套件）
+通过  1316 项断言，3 个套件，耗时 7644 ms
+
+== 演练回放 tools/p07/p07_theft_pool.gd --replay
+-- zh
+REPLAY OK · 40 steps · 0 mismatches
+-- en
+REPLAY OK · 40 steps · 0 mismatches
+-- --a2
+隔离核对：随机流 不变 · 物品编号 不变 · user:// 不变
+
+== --table 输出与旧代码逐字相同（diff 为空）
+
+== 静态告警（1372 个脚本）
+只有基线 tools/field_kit/bake.gd 3 条 INTEGER_DIVISION（本分支的 main 基线，#1364 未合），本修复 0 条
