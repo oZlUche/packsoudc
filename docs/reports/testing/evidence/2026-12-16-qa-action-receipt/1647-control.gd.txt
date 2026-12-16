@@ -1,0 +1,10 @@
+extends SceneTree
+const L=preload("res://core/run/faith/p07_action_ledger.gd")
+func _initialize():
+ var s=L.enter(L.fresh("R1"),"e").state
+ var q={"enc":1,"req":"x","ver":s.ver,"act":L.A_FREE}
+ var r=L.request(s,q)
+ var diff=L.enter(r.state,"other")
+ var again=L.request(L.read_back(diff.state),q)
+ print(r.ok," swap=",diff.ok," retry=",again.ok," why=",again.why)
+ quit(1 if again.ok or not diff.ok else 0)
