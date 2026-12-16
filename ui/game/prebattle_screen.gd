@@ -575,6 +575,8 @@ func steal_try() -> Dictionary:
 	var res := flow.steal(_steal_view)
 	if bool(res.get("ok", false)) and bool(res.get("hit", false)):
 		open_steal_pick(res["offer"])
+	elif String(res.get("why", "")) == P07TheftSettlement.X_SAVE:
+		_steal_btn.disabled = false     # QA-Action-Ledger：没写成档、已放回原样，这一页还能原样再按
 	elif not bool(res.get("ok", false)) and not bool(res.get("empty", false)):
 		_steal_btn.disabled = false
 		_steal_btn.tooltip_text = P07TheftSettlement.tx("no")
@@ -592,8 +594,14 @@ func open_steal_pick(offer: Array) -> P07TheftSettlementPick:
 	_theft_page.get_child(0).add_child(frame)
 	var pick := P07TheftSettlementPick.new(flow.run, offer)
 	frame.content.add_child(pick)
-	pick.taken.connect(func(key: String) -> void: flow.steal_pick(key))
+	pick.taken.connect(_on_steal_taken)
 	return pick
+
+
+## 选物交给流程；没拿成（写档没成功，已放回原样）：这一块还能再选
+func _on_steal_taken(key: String) -> void:
+	if flow.steal_pick(key) == null and steal_pick() != null:
+		steal_pick().allow_retry()
 
 
 func steal_pick() -> P07TheftSettlementPick:

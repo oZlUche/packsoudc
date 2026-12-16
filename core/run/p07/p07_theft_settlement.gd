@@ -23,6 +23,8 @@ const STAMPED := &"p07_theft_stamped"
 const X_OFF := "off"
 const X_NOT_HERE := "not_here"
 const X_STALE := "stale"
+## QA-Action-Ledger：这一手 / 这次选物写档没成功，已放回原样（可原样再按）
+const X_SAVE := "save_failed"
 const X_HOLD := P.X_HOLD
 const X_EMPTY := P.X_EMPTY
 const X_NO_HAND := H.X_NO_HAND
