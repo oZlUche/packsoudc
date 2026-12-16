@@ -2,6 +2,15 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="pantheon-trip"></a>
+## 2026-12-16 · 万神院目录与安德烈乌斯同趟交接
+
+[主线定向报告](../../reports/testing/2026-12-16-pantheon-and-trip.md)。以下为默认关闭的开发候选，两个分支分别验证，未做跨分支合并。
+
+- **一线 P07-L1-06**　[#1551](https://github.com/oZlUche/packsoudc/pull/1551) `0786efbd9` 的营地目录、四类演练切换、返回和样本隔离可接续。无信者当前是 1T 选牌练习。保留角色身份，后续接入开场练习时从同一角色进入，分开标「选牌」和「开场」，不增加神位。狩猎仍标仅演练。A1 还缺同一存档退出演练后正常出发，交一条从营地操作到真实开局的路线，列明所选身份和开局状态，确认没有带入练习物品、资金或发现。交后直接回 [#1531](https://github.com/oZlUche/packsoudc/pull/1531)，按[原顺序](#andreus-opener)补狩猎，再回 A2。退出诊断交 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md)，不等该项。
+- **二线 P07-L2-03**　[#1548](https://github.com/oZlUche/packsoudc/pull/1548) `5a88b34cc` 的五个位置、混选通用、两向暗记和两条开场组合通过开发交接。八张中六张在两条样例里参与，01P2、01S2 仅引用，不算新版求饶实测。按实际覆盖交简报与入口用法即可续 [L2-04 蛮神压怒](发布/P07-L2-04.md)，不等旧版估时复测。估时对应 [QA-Faithless-Scout](../qa/未解决区/QA-Faithless-Scout.md)，不得用旧值给玩家作确定引导，先手仍看真实扣血。
+- **答 [#1555](https://github.com/oZlUche/packsoudc/pull/1555)**　[QA-Sun-Run](../qa/未解决区/QA-Sun-Run.md) `e969b04bd`。同名用行列文字，金色描边辅助，不动背包布局。战记以开战时位置区分同名者，旧记录无位置则保留原名。仅涉及显示，复测留检验线。
+
 <a id="andreus-opener"></a>
 ## 2026-12-16 · 安德烈乌斯四牌交接、万神院顺序和日神答复
 

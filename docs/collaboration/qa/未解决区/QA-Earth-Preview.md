@@ -60,3 +60,7 @@
 ## L1-02 · 试用和落点补验 · 2026-12-16
 
 [#1528](https://github.com/oZlUche/packsoudc/pull/1528) `d82b3d9e5` · [开发记录](https://github.com/oZlUche/packsoudc/blob/b7a66b2b4909ecebeb9e015376df57bf70cae7f7/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-02-earth-block.md) · [主线实测](../../../reports/testing/2026-12-16-scout-and-block.md)。实际第三盾 9 与采用后并列，补第三层严格高于两者的对照，可用独立受控加成。另核加固或破绽、休眠目标换位后再战、关开关和 1F 合流选用提示。最高值相同只省略落点的最高值，仍解释传递。试用页保留相等对照。图形工具退出的纹理、RID 与 RenderingServer 日志按前项合查，不与玩家战斗结果混计。
+
+### L1-06 · 万神院目录
+
+[#1551](https://github.com/oZlUche/packsoudc/pull/1551) [`0786efbd9`](https://github.com/oZlUche/packsoudc/commit/0786efbd96c02bda27ced4d1540abc42576a0c7b) · [主线实测](../../../reports/testing/2026-12-16-pantheon-and-trip.md)。大号第 5 帧英文狩猎及第 6 帧中文日神的选中按钮深字深底，与已有选中态一并核对。目录定向测试退出 0，有 2 个 CanvasItem RID、27311 个 ObjectDB 实例、5053 个资源残留。图形工具中英各退出 0，各有 5050 个资源、RenderingServer 空值及纹理 RID 退出日志（中 181、英 177）。对照同环境原入口，区分工具清场和多次开关窗口后运行期增长，确认无跨样本状态遗留。未证实影响出发，不阻塞入口开发。
