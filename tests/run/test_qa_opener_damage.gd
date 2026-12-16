@@ -19,7 +19,8 @@ static func _fp(v: float) -> int:
 	return StatMath.from_float(v)
 
 
-## 短剑借数副本：{dmg, cd, cost, type（伤害类型）, hp_cost（改成付生命）, self_hit（出手时先以效果途径伤自己这么多，再打对方）}
+## 短剑借数副本：{dmg, cd, cost, type（伤害类型）, hp_cost（改成付生命）, self_hit（出手时先以效果途径伤自己这么多，再打对方）,
+## self_attack（同上，但走攻击途径）, self_only（这件只打自己，攻击途径）}
 static func _weapon(nums: Dictionary) -> ItemDef:
 	var d := P.borrowed(P.BORROW, {"dmg": float(nums.get("dmg", 10.0)), "cd": float(nums.get("cd", 1.0)), "cost": float(nums.get("cost", 5.0))})
 	for r in d.combat.rules:
@@ -55,6 +56,26 @@ static func _weapon(nums: Dictionary) -> ItemDef:
 			var fx: Array[CombatEffect] = [hurt]
 			fx.append_array(rr.effects)
 			rr.effects = fx
+		if nums.has("self_attack"):
+			var hit_me := DealDamage.new()
+			hit_me.target = CombatEffect.Target.SELF
+			hit_me.damage_stat = &""
+			hit_me.amount = float(nums["self_attack"])
+			hit_me.direct_override = 1     # 攻击途径：hunt-route-target 要对照的那种
+			var fx2: Array[CombatEffect] = [hit_me]
+			fx2.append_array(rr.effects)
+			rr.effects = fx2
+		if bool(nums.get("self_only", false)):
+			var only: Array[CombatEffect] = []
+			for f in rr.effects:
+				if f is DealDamage:
+					var dd := (f as DealDamage).duplicate() as DealDamage
+					dd.target = CombatEffect.Target.SELF
+					dd.direct_override = 1
+					only.append(dd)
+				else:
+					only.append(f as CombatEffect)
+			rr.effects = only
 	return d
 
 
@@ -325,4 +346,44 @@ static func _as_line(l: Dictionary) -> Dictionary:
 	var o := l.duplicate()
 	o["what"] = "line"
 	return o
+
+
+## 我方挨的、我方自己打的那几包（自伤）
+static func _self_hits(out: Dictionary) -> Array:
+	return (out["taken"] as Array).filter(func(h: Dictionary) -> bool: return int(h["src"]) == 0)
+
+
+## hunt-route-target：先手与佯退只给该次自主出手打到对手的有效命中；自伤不加伤、不占位置，实扣仍断先手，不放佯退
+static func run_self_hit(t: TestCase) -> void:
+	t.begin("QA-Faithless-Choice · hunt-route-target：同一下先用攻击打自己再打对手——自伤不拿加值、不占对敌首段；自伤全挡先手不断、实扣即断；只打到自己时佯退加值作废，不挪到下一次")
+	var foe_hit := {"items": [["e1", _weapon({"dmg": 15.0, "cd": 1.2})]]}
+	var guard := _fight({"items": _feint_me({"dmg": 4.0, "cd": 0.5, "cost": 2.0, "self_attack": 2.0})["items"],
+		"rules": [_axis(StatAxes.BLOCK, 8, CombatEffect.Target.SELF)], "opener": {"prep": true, "feint": "a"}}, foe_hit)
+	var gs := _self_hits(guard)
+	t.check(not gs.is_empty() and int(gs[0]["t"]) == _fp(0.5) and int(gs[0]["raw"]) == _fp(2.0) and int(gs[0]["block"]) == _fp(2.0) and int(gs[0]["amount"]) == 0,
+		"0.5 秒自伤 2 走攻击途径、被格挡全挡，原始仍是 2（没加先手）")
+	var gp := P.line(guard, E.A_PREP)
+	t.eq([int(gp.get("uid", 0)), int(gp.get("bonus", 0)), int(gp.get("t", -1)), int(_nth(guard, "b")["raw"])], [int(guard["uids"]["b"]), 3, _fp(0.5), _fp(7.0)], "对敌那一段照拿先手 +3（4 + 3）")
+	t.check(P.line(guard, E.A_PREP_END).is_empty() or int(P.line(guard, E.A_PREP_END)["t"]) > _fp(0.5), "自伤全挡：先手不断")
+	t.check(P.line(guard, E.A_GO).is_empty() or int(P.line(guard, E.A_GO)["t"]) == _fp(1.2), "自伤不是对手攻击：不放佯退（等到 1.2 秒敌方首击）")
+
+	var hurt := _fight(_feint_me({"dmg": 4.0, "cd": 0.5, "cost": 2.0, "self_attack": 2.0}), foe_hit)
+	var he := P.line(hurt, E.A_PREP_END)
+	t.eq([he.get("why"), int(he.get("t", -1)), int(he.get("amount", -1)), int(he.get("used", -1))], [E.E_SEEN, _fp(0.5), _fp(2.0), 0], "自伤实扣 2：对敌那一段之前就断（生命减少），一次没用")
+	t.eq([P.lines(hurt, E.A_PREP).size(), int(_nth(hurt, "b")["raw"]), int(_self_hits(hurt)[0]["raw"])], [0, _fp(4.0), _fp(2.0)], "对敌段无先手，自伤也没加")
+	t.eq(P.lines(hurt, E.A_PREP_END).size(), 1, "后到的自伤事件不再提示")
+	t.eq(int(P.line(hurt, E.A_GO).get("t", -1)), _fp(1.2), "自伤不放佯退：等到 1.2 秒敌方首击")
+
+	var feint := _fight(_feint_me({"dmg": 4.0, "cd": 9.0, "cost": 2.0}).merged({"items": [["a", _weapon({"dmg": 10.0, "cd": 2.4, "self_attack": 2.0})]]}, true), _late_foe())
+	var fh := P.lines(feint, E.A_HIT)
+	t.eq([fh.size(), fh[0].get("by") if not fh.is_empty() else "", int(fh[0].get("bonus", 0)) if not fh.is_empty() else 0], [1, E.BY_TIME, 12], "佯退那件 3 秒超时出手：只加一次 +12")
+	t.eq([int(_nth(feint, "a")["raw"]), int(_self_hits(feint)[0]["raw"])], [_fp(22.0), _fp(2.0)], "+12 落在对敌那一段（10 + 12），自伤那一下仍是 2")
+	t.check(P.line(feint, E.A_GO).is_empty(), "自伤不放手")
+
+	var only := _fight(_feint_me({"dmg": 4.0, "cd": 9.0, "cost": 2.0}).merged({"items": [["a", _weapon({"dmg": 10.0, "cd": 2.4, "self_only": true})]]}, true), _late_foe())
+	var of := P.line(only, E.A_FAIL)
+	t.eq([of.get("why"), of.get("by"), int(of.get("t", -1))], [E.F_NO_HIT, E.BY_TIME, _fp(3.0)], "这件只打到自己：3 秒那次没有对敌命中，佯退加值作废")
+	t.eq([P.lines(only, E.A_HIT).size(), P.lines(only, E.A_GO).size()], [0, 0], "没有加值，也没有被自己放手")
+	var later: Array = _self_hits(only).filter(func(h: Dictionary) -> bool: return int(h["t"]) > _fp(3.0))
+	t.check(not later.is_empty() and int(later[0]["raw"]) == _fp(10.0), "下一次出手原样 10，作废的加值不挪过去")
 

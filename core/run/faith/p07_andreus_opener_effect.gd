@@ -52,6 +52,7 @@ const H_NOT_ATTACK := &"not_attack"
 const H_NO_ITEM := &"no_item"
 const H_NOT_WEAPON := &"not_weapon"
 const H_NOT_AUTO := &"not_auto"
+const H_NOT_FOE := &"not_foe"      # hunt-route-target: only hits on the foe count (a hit on yourself neither gets a bonus nor takes the slot)
 const H_REPEAT := &"repeat"
 const H_STOPPED := &"stopped"
 
@@ -207,7 +208,7 @@ static func fire_of(battle: BattleContext, p: DamagePacket) -> Dictionary:
 	return {}
 
 
-## Why [param p] (from [param who]) is not the first part of an autonomous weapon fire (&"" = it is). [param seen]
+## Why [param p] (from [param who]) is not the first part, on the foe, of an autonomous weapon fire (&"" = it is). [param seen]
 ## {uid: fire seq} remembers the fires met already (updated here); [param fire] gets the fire found
 static func hit_why(battle: BattleContext, who: CombatantRuntime, p: DamagePacket, seen: Dictionary, fire: Dictionary) -> StringName:
 	if not p.is_attack():
@@ -216,6 +217,8 @@ static func hit_why(battle: BattleContext, who: CombatantRuntime, p: DamagePacke
 		return H_NO_ITEM
 	if not who.tags_of(p.source_uid).has(&"weapon"):
 		return H_NOT_WEAPON
+	if p.victim == null or p.victim.side == who.side:
+		return H_NOT_FOE
 	var f := fire_of(battle, p)
 	fire.merge(f, true)
 	if f.is_empty() or String(f["kind"]) != String(RuleEngine.KIND_AUTO):
