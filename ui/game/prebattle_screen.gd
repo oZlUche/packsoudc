@@ -476,7 +476,8 @@ func open_yield_pick() -> P07SkillYieldRunPick:
 	var judge := func(y: int, r: int) -> String:
 		var w := P07SkillYieldRun.pair_why(run, y, r)
 		return "" if w == "" else P07SkillYieldRun.why_text(w)
-	var pick := P07SkillYieldRunPick.new(P07SkillYieldRun.rows(run), judge, P07SkillYieldRun.plan_now(run), P07SkillYieldRun.plan_stale(run))
+	var pick := P07SkillYieldRunPick.new(P07SkillYieldRun.rows(run), judge, P07SkillYieldRun.plan_now(run), P07SkillYieldRun.plan_stale(run),
+		P07SkillYieldRun.last_line(run))
 	frame.content.add_child(pick)
 	pick.closed.connect(close_yield_pick)
 	pick.submitted.connect(func(y: int, r: int) -> void:

@@ -99,7 +99,7 @@ static func _run() -> RunState:
 static func run_state(t: TestCase) -> void:
 	t.begin("P07-L1-12 · A1 本局状态：跳过 / 接受、过期窗口、改信作废试用与计划、存读与坏档")
 	var run := _run()
-	t.eq(run.skill_yield_run.keys(), ["v", "run_key", "faith", "prefer", "clue", "clues", "offer_window", "skipped_window", "trial_run", "seen", "plan", "last", "discovered", "found"], "出发建状态")
+	t.eq(run.skill_yield_run.keys(), ["v", "run_key", "faith", "prefer", "clue", "clues", "offer_window", "skipped_window", "trial_run", "seen", "plan", "armed", "last", "discovered", "found"], "出发建状态")
 	t.check(Run.clue_on(run) and not Run.active(run), "奉技巧、还没接受")
 	run.skill_yield_run["offer_window"] = "w1"
 	t.eq(Run.answer(run, "w0", true), Run.REASON_STALE, "过期窗口：不认")

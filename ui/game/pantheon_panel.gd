@@ -85,6 +85,8 @@ func refresh() -> void:
 			prefs.add_child(_memory_row())     # P07-1F
 		if sun_memory_open():
 			prefs.add_child(_sun_memory_row())     # P07-L1-05
+		if skill_memory_open():
+			prefs.add_child(_skill_memory_row())     # P07-L1-12
 		if avoid_open():
 			prefs.add_child(_avoid_row())
 		if prefs.get_child_count() > 0:
@@ -401,6 +403,40 @@ func _memory_row() -> Control:
 	chip.set_pressed_no_signal(P07EarthMemory.prefer(flow.meta))
 	row.add_child(chip)
 	return p
+
+
+## P07-L1-12：「已发现【让手】」那一行给不给（候选开关开着、账号已发现）
+func skill_memory_open() -> bool:
+	return mode == VIEW and flow != null and flow.skill_memory_open()
+
+
+## P07-L1-12：已发现那一行 + 「奉技巧时在选牌处给出」开关（默认关；改了只管下一趟起，只是建议），同日神那一行
+func _skill_memory_row() -> Control:
+	var p := PanelContainer.new()
+	p.name = "SkillMemory"
+	UiTheme.stone(p, UiTheme.ART_STONE_SLATE)
+	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var pad := UiTheme.margins(MarginContainer.new(), 28, 6, 28, 6)
+	p.add_child(pad)
+	var row := UiTheme.hbox(16)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	pad.add_child(row)
+	var known := UiTheme.fixed_color(UiTheme.make_label(P07SkillYieldRun.tx("known"), 20, UiTheme.STONE_GOLD), UiTheme.STONE_GOLD)
+	known.name = "Known"
+	row.add_child(known)
+	var chip := StoneChip.toggle(P07SkillYieldRun.tx("join"), func(): set_skill_memory(not P07SkillYieldRun.prefer(flow.meta)))
+	chip.name = "Join"
+	chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	chip.set_pressed_no_signal(P07SkillYieldRun.prefer(flow.meta))
+	row.add_child(chip)
+	return p
+
+
+## P07-L1-12：开 / 关「让手」的选用。返回成没成
+func set_skill_memory(value: bool) -> bool:
+	var ok := flow != null and flow.skill_memory_prefer(value)
+	refresh()
+	return ok
 
 
 ## P07-L1-05：「已发现【借明】」那一行给不给（候选开关开着、账号已发现）

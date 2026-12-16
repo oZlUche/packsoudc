@@ -23,10 +23,13 @@ var receiver := 0
 var has_plan := false
 ## 定过的两件挪了或换了（写一句提示）
 var stale := false
+## 上一场的账一句（空 = 不写）
+var last := ""
 var _body: VBoxContainer = null
 
 
-func _init(p_rows: Array, p_judge: Callable, plan: Dictionary = {}, p_stale: bool = false) -> void:
+func _init(p_rows: Array, p_judge: Callable, plan: Dictionary = {}, p_stale: bool = false, p_last: String = "") -> void:
+	last = p_last
 	rows = p_rows
 	judge = p_judge
 	stale = p_stale
@@ -92,6 +95,8 @@ func _build() -> void:
 		_body.remove_child(c)
 		c.queue_free()
 	_body.add_child(_line(P07SkillYieldRun.tx("pick_lead"), UiTheme.INK, "YieldLead"))
+	if last != "":
+		_body.add_child(_line(last, UiTheme.INK, "YieldLast"))
 	if stale:
 		_body.add_child(_line(P07SkillYieldRun.tx("stale"), UiTheme.INK, "YieldStale"))
 	if rows.size() < 2:

@@ -3,13 +3,16 @@ extends SceneTree
 ## 出生点 7 → 依次打战斗点到一场记下让手线索 → 1 普通选牌下面附的「让手」（复述两件与连击）→ 跳过 → 2 同一时机重开：不再附 →
 ## 下次接受 → 3 接受后的选牌（不再附）→ 4 下一场战前屏多「让手」键 → 5 弹窗：列格位、出手顺序、耗耐力与冷却 →
 ## 6 同一件：拒绝并写原因 → 7 合法的一对 → 定下 → 8 战前屏键上写「X 让给 Y」。
-## 测试控制：生命上限调到 10000（为连打几场），出手、耐力、连击都不碰。
+## A2（另开一局，测试控制耐力上限 10，冷却不动）：定「匕首（4, 0）让给 匕首（5, 1）」开打 → 9 战斗屏停在让出那一刻（战记那两句）→
+## 10 下一处战前屏弹窗写上一场 → 11 战败结算后万神院「已发现【让手】」一行。
+## 测试控制：生命上限调到 10000（为连打几场），A1 出手、耐力、连击都不碰。
 ##     xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_skill_yield_run_shot.gd -- <outdir> [zh|en]
 ## 字号：PACKSDC_TEXT_SIZE=small|medium|large
 const Formal := preload("res://tests/run/p04_formal.gd")
 const Support := preload("res://tests/run/flow_support.gd")
 const Route := preload("res://tests/ui/test_p07_1e_share_route.gd")
 const Flow := preload("res://tests/ui/test_p07_skill_yield_run_flow.gd")
+const PantheonPanelScript := preload("res://ui/game/pantheon_panel.gd")
 const PREFIX := "p07_skill_yield_run_shot"
 var out := ""
 var lang := "zh"
@@ -23,6 +26,8 @@ var _pre
 var _pick: P07SkillYieldRunPick = null
 var _a := 0
 var _b := 0
+var _live := {}
+var _pan: Control = null
 
 
 func _initialize() -> void:
@@ -125,6 +130,69 @@ func _process(_d: float) -> bool:
 	if _f == 165:
 		shot("8_set")
 		Route._free(_g)
+		_live = Flow._live(TestCase.new(), root, PREFIX + "_a2", Flow.CONTROL_STAMINA, lang)
+		if _live.is_empty():
+			print("NO LIVE")
+			Support.cleanup(PREFIX)
+			quit(1)
+			return false
+		_g = _live["g"]
+		_flow = _live["flow"]
+		_run = _live["run"]
+		_map = _g.base()
+		if _map != null and _map.has_method("notice_layer"):
+			_map.notice_layer().clear()     # 出生点在流程上定了，收掉「挑一个出生点」
+		var acc := P07SkillYieldRun.account_of(_live["result"], int(_live["y"]), int(_live["r"]))
+		print("LIVE ", acc)
+		_seek(StatMath.to_float(int(acc["yield_at"])) + 0.05)
+	if _f == 175:
+		_scroll_log(P07SkillYieldRunText.tx("l_yield").split("%s")[1])
+	if _f == 185:
+		shot("9_battle")
+		Support.settle(_flow)
+		var pre = Flow.walk_to_prebattle(_g, _flow)
+		if pre != null:
+			pre.open_yield_pick()
+		print("LAST ", P07SkillYieldRun.last_line(_run))
+	if _f == 205:
+		shot("10_last")
+		_run.fail(&"test")
+		_flow.resume()
+		print("FOUND ", _flow.last_skill_found, " ", _flow.meta.skill_share)
+		for c in root.get_children():     # 结算屏收到后面：只看万神院那一块
+			if c is CanvasItem:
+				(c as CanvasItem).visible = false
+		_pan = PantheonPanelScript.new()
+		_pan.setup(_flow, PantheonPanelScript.VIEW)
+		root.add_child(_pan)
+	if _f == 225:
+		shot("11_pantheon")
+		_pan.free()
+		Route._free(_g)
 		Support.cleanup(PREFIX)
 		quit(0)
 	return false
+
+
+func _seek(at: float) -> void:
+	var screen = _g.overlay()
+	if screen != null and screen.screen == GameFlow.Screen.BATTLE and screen.view() != null:
+		screen.view().seek(at)
+
+
+## 战记栏滚到写着 [param head] 的那一行
+func _scroll_log(head: String) -> void:
+	var screen = _g.overlay()
+	var box: Control = screen.view().log_box() if screen != null and screen.screen == GameFlow.Screen.BATTLE and screen.view() != null else null
+	if box == null or head == "":
+		return
+	for l in box.find_children("*", "RichTextLabel", true, false):
+		var rtl := l as RichTextLabel
+		var rows := rtl.get_parsed_text().split("\n")
+		for i in rows.size():
+			if rows[i].contains(head):
+				print("LOGLINE ", i, " ", rows[i])
+				rtl.scroll_to_line(i)
+				for sc in box.find_children("*", "ScrollContainer", true, false):
+					(sc as ScrollContainer).scroll_vertical = int(rtl.get_line_offset(i))
+				return

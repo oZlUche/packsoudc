@@ -45,15 +45,12 @@ const TEXT := {
 	"close": {"zh": "关闭", "en": "Close"},
 	"set": {"zh": "这一场：%s", "en": "This fight: %s"},
 	"none": {"zh": "背包里没有能让手的两件武器。", "en": "No two weapons here can yield."},
+	"known": {"zh": "已发现【让手】", "en": "Discovered [Yield]"},
+	"join": {"zh": "奉技巧时在选牌处给出", "en": "Offer it at level picks with Skill"},
+	"last_found": {"zh": "上一场：%s让出这一次，%s接手出手，实付 %s 耐力。", "en": "Last fight: %s gave way once and %s took the turn, paying %s Stamina."},
+	"last_missed": {"zh": "上一场：%s让出了这一次，但%s没有接着出手。", "en": "Last fight: %s gave way, but %s didn't take the turn."},
+	"last_none": {"zh": "上一场没有让手：%s。", "en": "No yield last fight: %s."},
 	"stale": {"zh": "上次定的两件已经挪动或换掉，请重新选。", "en": "The two you set have moved or changed. Pick again."},
-	"w_same_item": {"zh": "两件是同一件", "en": "Both are the same item"},
-	"w_missing": {"zh": "不在背包里", "en": "Not in the bag"},
-	"w_not_weapon": {"zh": "不是武器", "en": "Not a weapon"},
-	"w_not_cooldown": {"zh": "不按冷却自己出手", "en": "Doesn't strike on its own cooldown"},
-	"w_not_auto": {"zh": "已停止自主出手", "en": "Has stopped striking on its own"},
-	"w_not_plain": {"zh": "消耗不只是耐力", "en": "Costs more than Stamina"},
-	"w_order": {"zh": "让出的那件要排在前面", "en": "The one giving way must come first"},
-	"w_no_skill": {"zh": "没有【连击】", "en": "No [Combo]"},
 }
 
 const REASON_NOT_SKILL := "not_skill"
@@ -72,7 +69,7 @@ static func start(run: RunState, meta: MetaState = null) -> void:
 	if run == null:
 		return
 	run.skill_yield_run = {"v": 1, "run_key": run.run_id, "faith": String(run.active_faith_id()), "prefer": prefer(meta), "clue": {}, "clues": 0,
-		"offer_window": "", "skipped_window": "", "trial_run": "", "seen": [], "plan": {}, "last": {}, "discovered": false, "found": ""}
+		"offer_window": "", "skipped_window": "", "trial_run": "", "seen": [], "plan": {}, "armed": {}, "last": {}, "discovered": false, "found": ""}
 
 
 static func mine(run: RunState) -> bool:
@@ -101,6 +98,7 @@ static func on_faith(run: RunState) -> void:
 		run.skill_yield_run["trial_run"] = ""
 		run.skill_yield_run["offer_window"] = ""
 		run.skill_yield_run["plan"] = {}
+		run.skill_yield_run["armed"] = {}
 
 
 ## 读档：只认这些键和类型，坏了当没有
@@ -113,18 +111,41 @@ static func load_state(raw: Variant) -> Dictionary:
 	var s := {"v": 1, "run_key": String(d["run_key"]), "faith": String(d.get("faith", "")),
 		"prefer": typeof(d.get("prefer")) == TYPE_BOOL and bool(d["prefer"]), "clue": {}, "clues": maxi(0, int(d.get("clues", 0))),
 		"offer_window": String(d.get("offer_window", "")), "skipped_window": String(d.get("skipped_window", "")),
-		"trial_run": String(d.get("trial_run", "")), "seen": [], "plan": {}, "last": {},
+		"trial_run": String(d.get("trial_run", "")), "seen": [], "plan": {}, "armed": {}, "last": {},
 		"discovered": typeof(d.get("discovered")) == TYPE_BOOL and bool(d["discovered"]), "found": String(d.get("found", ""))}
 	if d.get("clue", null) is Dictionary and not (d["clue"] as Dictionary).is_empty():
 		s["clue"] = _clue_of(d["clue"])
 	var p: Variant = d.get("plan", null)
 	if p is Dictionary and (p as Dictionary).get("yielder", null) is Dictionary and (p as Dictionary).get("receiver", null) is Dictionary:
 		s["plan"] = {"yielder": _piece_of(p["yielder"]), "receiver": _piece_of(p["receiver"])}
-	if d.get("last", null) is Dictionary:
-		s["last"] = (d["last"] as Dictionary).duplicate(true)
+	var a: Variant = d.get("armed", null)
+	if a is Dictionary and int((a as Dictionary).get("yielder", 0)) != 0 and int((a as Dictionary).get("receiver", 0)) != 0:
+		s["armed"] = {"yielder": int(a["yielder"]), "receiver": int(a["receiver"])}
+	if d.get("last", null) is Dictionary and not (d["last"] as Dictionary).is_empty():
+		s["last"] = _last_of(d["last"])
 	for k in d.get("seen", []):
 		(s["seen"] as Array).append(str(k))
 	return s
+
+
+## 一场的账读回（JSON 里的数都成了浮点：按键认回类型）
+static func _last_of(x: Dictionary) -> Dictionary:
+	var out := {}
+	for k in ["opened", "closed", "yield_at", "found", "missed", "passes", "end_why", "together", "paid", "left", "yielder", "receiver", "have", "ny", "nr", "next", "combo", "extra", "battle"]:
+		match k:
+			"opened", "found", "missed":
+				out[k] = typeof(x.get(k)) == TYPE_BOOL and bool(x[k])
+			"closed", "end_why", "battle":
+				out[k] = String(x.get(k, ""))
+			"passes":
+				var passes: Array = []
+				for p in x.get("passes", []):
+					if p is Array and (p as Array).size() >= 2:
+						passes.append([int(p[0]), String(p[1])])
+				out[k] = passes
+			_:
+				out[k] = int(x.get(k, 0 if k in ["together", "paid", "yielder", "receiver", "extra"] else -1))
+	return out
 
 
 static func _side_of(w: Variant) -> Dictionary:
@@ -155,6 +176,22 @@ static func prefer(meta: MetaState) -> bool:
 
 static func preferred(run: RunState) -> bool:
 	return mine(run) and bool(run.skill_yield_run.get("prefer", false))
+
+
+## 万神院开关「下趟奉技巧时在选牌处给出」（只建议：不自动生效）。没发现过 = 改不了
+static func set_prefer(meta: MetaState, value: bool) -> bool:
+	if not discovered(meta):
+		return false
+	meta.skill_share = {"discovered": true, "prefer": value}
+	return true
+
+
+## 结算：本局确实发现了、账号还没有，就记上（不动偏好）。返回这一次是不是新记下
+static func commit(meta: MetaState, run: RunState) -> bool:
+	if meta == null or not mine(run) or not bool(run.skill_yield_run.get("discovered", false)) or discovered(meta):
+		return false
+	meta.skill_share = {"discovered": true, "prefer": false}
+	return true
 #endregion
 
 
@@ -207,6 +244,7 @@ static func receive(run: RunState, result: BattleResult, battle_key: String) -> 
 		return {}     # 同一结果再收一遍：认得，不重记
 	seen.append(battle_key)
 	if active(run):
+		_record(run, result, battle_key)
 		return {}
 	var me := _runtime(run)
 	var c := clue_of(result, func(uid: int) -> bool: return SkillMomentum.is_weapon(me, uid))
@@ -242,6 +280,97 @@ static func clue_line(run: RunState, c: Dictionary) -> String:
 	var a: Dictionary = c["a"]
 	var b: Dictionary = c["b"]
 	return tx("clue_short") % [side_name(run, a), int(a["fires"]), side_name(run, b), int(b["fires"]), int(c["combo"])]
+#endregion
+
+
+#region A2 实战：开战锁定、编译、账与发现
+## 开战这一刻锁定定下的那一对（[method GameFlow.start_battle] 调）：本趟接受了、计划还算数（同一件、同一格、同一朝向）。
+## 计划本身留着，下一场照样用；返回锁定的（没有 = 空）
+static func arm(run: RunState) -> Dictionary:
+	if not active(run):
+		return {}
+	var p := plan_now(run)
+	run.skill_yield_run["armed"] = {} if p.is_empty() else {"yielder": int(p["yielder"]["uid"]), "receiver": int(p["receiver"]["uid"])}
+	return run.skill_yield_run["armed"]
+
+
+## 正在打的这一场锁定的那一对（没有 = 空）
+static func armed(run: RunState) -> Dictionary:
+	return run.skill_yield_run.get("armed", {}) if active(run) else {}
+
+
+## 一场打完（不管有没有交到 [method receive]）：锁定作废
+static func disarm(run: RunState) -> void:
+	if mine(run):
+		run.skill_yield_run["armed"] = {}
+
+
+## 编译（[method RunState.compile_player] 真打时调）：锁定了就把 L2-06 的让手放上这一方（让出方的冷却换成让手副本、账目规则放最后）。返回放没放
+static func attach_armed(run: RunState, spec: CombatantSpec) -> bool:
+	var a := armed(run)
+	if a.is_empty() or spec == null:
+		return false
+	P07SkillYield.attach(spec, int(a["yielder"]), int(a["receiver"]))
+	return true
+
+
+## 一场的让手账（只认那场战记里让手自己写的行）：L2-06 [method P07SkillYield.account] 之外加
+## yielder / receiver、让出那一刻的耐力与两边需求（have / ny / nr）、让出方下一次就绪（next）、接手出手后的连击层数（combo）、
+## 那一刻的追加出手次数（extra）。没打开 = opened false
+static func account_of(result: BattleResult, yielder: int, receiver: int) -> Dictionary:
+	var lines := P07SkillYield.lines_of(result.log if result != null else [])
+	var acc := P07SkillYield.account(lines)
+	var y := P07SkillYield.line_of(lines, P07SkillYield.A_YIELD)
+	acc["yielder"] = yielder
+	acc["receiver"] = receiver
+	for k in ["have", "ny", "nr", "next"]:
+		acc[k] = int(y.get(k, -1))
+	acc["combo"] = -1
+	acc["extra"] = 0
+	var at := int(acc["yield_at"])
+	if at >= 0 and result != null:
+		for raw in result.log:
+			var e := raw as BattleEvent
+			if e == null or e.side != 0 or e.time > at:
+				continue
+			if e.time == at and e.name == BattleEvent.ITEM_FIRED and String(e.payload.get("kind", "")) != String(RuleEngine.KIND_AUTO):
+				acc["extra"] = int(acc["extra"]) + 1
+			elif (e.name == BattleEvent.STATUS_STACKED or e.name == BattleEvent.STATUS_UNSTACKED) and e.get_name(&"buff") == SkillMomentum.BUFF_ID:
+				acc["combo"] = e.get_int(&"stacks")
+	return acc
+
+
+## 接受后的一场（按战斗键去重后调）：锁定了 = 记这一场的账；接手方实付并自主出手 = 本局发现（只记第一次）
+static func _record(run: RunState, result: BattleResult, battle_key: String) -> void:
+	var a: Dictionary = run.skill_yield_run.get("armed", {})
+	if a.is_empty():
+		return
+	var acc := account_of(result, int(a["yielder"]), int(a["receiver"]))
+	acc["battle"] = battle_key
+	run.skill_yield_run["last"] = acc
+	if bool(acc["found"]) and not bool(run.skill_yield_run.get("discovered", false)):
+		run.skill_yield_run["discovered"] = true
+		run.skill_yield_run["found"] = battle_key
+
+
+## 上一场的账一句（战前屏写；没有 = 空串）
+static func last_line(run: RunState) -> String:
+	if not active(run):
+		return ""
+	var acc: Dictionary = run.skill_yield_run.get("last", {})
+	if acc.is_empty():
+		return ""
+	var names := {}
+	for r in rows(run):
+		names[int(r["uid"])] = String(r["label"])
+	var yn := String(names.get(int(acc.get("yielder", 0)), "?"))
+	var rn := String(names.get(int(acc.get("receiver", 0)), "?"))
+	if bool(acc.get("found", false)):
+		return tx("last_found") % [yn, rn, TextTemplate.num(StatMath.to_float(int(acc.get("paid", 0))))]
+	if int(acc.get("yield_at", -1)) >= 0:
+		return tx("last_missed") % [yn, rn]
+	var why := String(acc.get("closed", "")) if String(acc.get("closed", "")) != "" else String(acc.get("end_why", ""))
+	return tx("last_none") % why_text(why)
 #endregion
 
 
@@ -326,7 +455,7 @@ static func pair_why(run: RunState, yielder: int, receiver: int) -> String:
 
 ## 拒绝写成玩家看的字
 static func why_text(why: String) -> String:
-	return tx("w_" + why) if TEXT.has("w_" + why) else tx("w_missing")
+	return P07SkillYieldRunText.why_text(why)
 
 
 ## 定下这一对（不行就不动，返回原因；"" = 定下了）

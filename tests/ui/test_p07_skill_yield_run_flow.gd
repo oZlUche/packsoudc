@@ -3,6 +3,8 @@
 ## 跳过：三张牌不变、局内随机流不动、同一时机重开不再弹 → 读档后下一次普通选牌再附 → 接受：本趟有效、存盘 →
 ## 下一场战前屏多「让手」键：列武器的格位、出手顺序、耗耐力与冷却；同一件、后面的让给前面的都拒绝并写原因；换方向、定下（存盘）、
 ## 取消；同名的另一件换上原位不沿用、挪位置不沿用 → 改信离开技巧：试用与计划作废、战前屏没有键。
+## A2：定「匕首（4, 0）让给 匕首（5, 1）」开打 —— 真实装备（满耐力）：0.6 秒两件同刻就绪但耐力够两件，不让、不发现，战记写原因；
+## 测试控制只把耐力上限调到 10（冷却一律不动）：真的让出、接手实付并自主出手 → 本局发现 → 战败结算记进账号 → 万神院一行与偏好（只建议）。
 extends RefCounted
 
 const Formal := preload("res://tests/run/p04_formal.gd")
@@ -10,6 +12,11 @@ const Support := preload("res://tests/run/flow_support.gd")
 const R := preload("res://tests/ui/test_p07_1e_share_route.gd")
 const PREFIX := "p07_skill_yield_run"
 const SKILL := &"skill"
+const PantheonPanelScript := preload("res://ui/game/pantheon_panel.gd")
+## A2 正式路线的那一对（战前屏按出手顺序的行号）：匕首（4, 0）让给 匕首（5, 1）
+const PAIR := [1, 3]
+## A2 测试控制：耐力上限（冷却不动）
+const CONTROL_STAMINA := 10.0
 
 
 ## 打一处还没去过的战斗点（普通战斗先，其次精英），返回进战斗屏的载荷
@@ -66,8 +73,10 @@ static func walk_to_prebattle(g: Node, flow: GameFlow) -> Variant:
 
 
 ## 出发奉技巧、走到出生点，打到写出线索为止：{g, flow, run, clue, fought}（出发失败 = 空）
-static func depart_to_clue(t: TestCase, root: Window, prefix: String = PREFIX) -> Dictionary:
+static func depart_to_clue(t: TestCase, root: Window, prefix: String = PREFIX, lang: String = "") -> Dictionary:
 	var g := Formal.game(root, prefix)
+	if lang != "":
+		UiText.lang = lang     # 截图工具：中英文（游戏一建好就按设置文件设回默认语言）
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = true
 	t.check(Formal.open_temple(flow, SKILL), "技巧神殿开着")
@@ -252,4 +261,139 @@ static func frame_off(t: TestCase, root: Window) -> void:
 		R._free(g)
 		return
 	t.eq([run.skill_yield_run, run.to_dict().has("skill_yield_run")], [{}, false], "没有状态、存档不写键")
+	R._free(g)
+
+
+## 接受让手、定那一对、按「开战」打下一处战斗：{g, flow, run, result, y, r, pre_line}（走不到 = 空）。[param stamina] > 0 = 测试控制耐力上限
+static func _live(t: TestCase, root: Window, prefix: String, stamina: float, lang: String = "") -> Dictionary:
+	var s := depart_to_clue(t, root, prefix, lang)
+	if s.is_empty():
+		return {}
+	var g: Node = s["g"]
+	var flow: GameFlow = s["flow"]
+	var run: RunState = s["run"]
+	if (s["clue"] as Dictionary).is_empty() or run.is_over():
+		t.check(false, "走到线索")
+		R._free(g)
+		return {}
+	run.skill_yield_run["offer_window"] = "t"     # 测试控制：选牌附属位的接受在 frame_route 走过，这里直接按同一入口接受
+	flow.skill_yield_run_answer("t", true)
+	if stamina > 0.0:
+		var b := run.player_baseline.duplicate() as CombatantBaseline
+		b.base_stats = b.base_stats.duplicate()
+		b.base_stats[BattleStats.MAX_STAMINA] = stamina
+		run.player_baseline = b
+	var pre = walk_to_prebattle(g, flow)
+	t.not_null(pre, "走到下一处战斗的战前屏")
+	if pre == null:
+		R._free(g)
+		return {}
+	var rows := P07SkillYieldRun.rows(run)
+	var y := int(rows[PAIR[0]]["uid"])
+	var r := int(rows[PAIR[1]]["uid"])
+	t.eq(flow.skill_yield_set(y, r), "", "定下 %s" % P07SkillYieldRun.pair_text(run, y, r))
+	var payload := {}
+	var grab := func(sc: int, p: Dictionary) -> void:
+		if sc == GameFlow.Screen.BATTLE and payload.is_empty():
+			payload.merge(p)
+	flow.screen_changed.connect(grab)
+	pre.start_battle()
+	flow.screen_changed.disconnect(grab)
+	var res: BattleResult = payload.get("result", null)
+	t.not_null(res, "打完一场")
+	return {"g": g, "flow": flow, "run": run, "result": res, "y": y, "r": r}
+
+
+static func frame_live(t: TestCase, root: Window) -> void:
+	t.begin("P07-L1-12 · A2 正式背包：匕首（4, 0）让给 匕首（5, 1）—— 真实装备满耐力：同刻就绪但耐力够两件，不让、不发现，战记写原因；计划下一场照用")
+	var s := _live(t, root, PREFIX + "_live", 0.0)
+	if s.is_empty() or s["result"] == null:
+		return
+	var run: RunState = s["run"]
+	var res: BattleResult = s["result"]
+	var acc := P07SkillYieldRun.account_of(res, int(s["y"]), int(s["r"]))
+	var last: Dictionary = run.skill_yield_run["last"]
+	t.check(not last.is_empty() and String(last.get("battle", "")) != "", "本局记了这一场的账")
+	last = last.duplicate()
+	last.erase("battle")
+	t.eq(last, acc, "本局记的账和那场战记重读的一致")
+	t.eq([acc["opened"], acc["closed"], int(acc["together"]) > 0, acc["yield_at"], acc["found"], acc["end_why"]],
+		[true, "", true, -1, false, String(P07SkillYield.R_BOTH)], "真实装备：开了，同时就绪 %d 次（首次 %s 秒），耐力够两件 → 不让" % [int(acc["together"]), P07SkillYieldRunText.secs(int((acc["passes"] as Array)[0][0]) if not (acc["passes"] as Array).is_empty() else -1)])
+	t.check(not bool(run.skill_yield_run["discovered"]), "没让：不发现")
+	var said: Array = []
+	for raw in res.log:
+		var e := raw as BattleEvent
+		if e.name == BattleEvent.EFFECT_RESOLVED and P07SkillYieldRunText.handles(e.payload):
+			var line := P07SkillYieldRunText.log_text(e.payload, func(_uid: int) -> String: return "x")
+			if line != "":
+				said.append(line)
+	t.eq(said, [P07SkillYieldRunText.tx("l_open") % ["x", "x"], P07SkillYieldRunText.tx("l_end") % P07SkillYieldRunText.why_text(String(P07SkillYield.R_BOTH))], "战记两句：开了、没让的原因")
+	t.eq(run.skill_yield_run["armed"], {}, "打完：锁定作废")
+	t.check(not P07SkillYieldRun.plan_now(run).is_empty(), "计划留着，下一场照用")
+	R._free(s["g"])
+
+
+static func frame_found(t: TestCase, root: Window) -> void:
+	t.begin("P07-L1-12 · A2 测试控制耐力上限 10（冷却不动）：真的让出、接手实付并自主出手 → 本局发现 → 战败结算记进账号 → 万神院一行、偏好只建议")
+	var s := _live(t, root, PREFIX + "_found", CONTROL_STAMINA)
+	if s.is_empty() or s["result"] == null:
+		return
+	var g: Node = s["g"]
+	var flow: GameFlow = s["flow"]
+	var run: RunState = s["run"]
+	var res: BattleResult = s["result"]
+	var acc := P07SkillYieldRun.account_of(res, int(s["y"]), int(s["r"]))
+	t.eq([acc["found"], int(acc["yield_at"]) >= 0, int(acc["paid"]) > 0, int(acc["ny"]) > 0, int(acc["nr"]) > 0], [true, true, true, true, true],
+		"让出在 %s 秒：有 %s，两件要 %s + %s，接手实付 %s、剩 %s，让出方下次 %s 秒" % [P07SkillYieldRunText.secs(int(acc["yield_at"])), P07SkillYieldRunText.num(int(acc["have"])),
+		P07SkillYieldRunText.num(int(acc["ny"])), P07SkillYieldRunText.num(int(acc["nr"])), P07SkillYieldRunText.num(int(acc["paid"])), P07SkillYieldRunText.num(int(acc["left"])), P07SkillYieldRunText.secs(int(acc["next"]))])
+	t.check(int(acc["have"]) >= int(acc["ny"]) and int(acc["have"]) >= int(acc["nr"]) and int(acc["have"]) < int(acc["ny"]) + int(acc["nr"]), "那一刻：单独各付得起、合计不够")
+	t.eq(int(acc["left"]), int(acc["have"]) - int(acc["paid"]), "剩下的 = 那一刻的耐力 − 接手实付")
+	var y := int(s["y"])
+	var at := int(acc["yield_at"])
+	var y_fired := 0
+	var y_skipped := 0
+	for raw in res.log:
+		var e := raw as BattleEvent
+		if e.time == at and e.side == 0 and e.get_int(&"uid") == y:
+			if e.name == BattleEvent.ITEM_FIRED:
+				y_fired += 1
+			elif e.name == BattleEvent.ITEM_SKIPPED:
+				y_skipped += 1
+	t.eq([y_fired, y_skipped], [0, 0], "让出方那一刻没有出手、也不算缺耐")
+	t.check(int(acc["next"]) > at, "让出方照常进冷却：下次就绪在后面")
+	t.eq([run.skill_yield_run["discovered"], run.skill_yield_run["found"]], [true, run.skill_yield_run["last"]["battle"]], "本局发现（那一场）")
+	t.eq(flow.meta.skill_share, {}, "局内发现：结算前账号不动")
+	var pre_line := P07SkillYieldRun.last_line(run)
+	t.check(pre_line.contains(P07SkillYieldRunText.num(int(acc["paid"]))), "战前屏写上一场：%s" % pre_line)
+	run.fail(&"test")
+	flow.resume()
+	t.check(flow.last_skill_found, "战败结算：记进账号")
+	t.eq(flow.meta.skill_share, {"discovered": true, "prefer": false}, "已发现、偏好默认关")
+	var back := MetaSave.read(flow.items, flow.meta_path)
+	t.eq(back.skill_share if back != null else {}, {"discovered": true, "prefer": false}, "落盘")
+	var panel = PantheonPanelScript.new()
+	panel.setup(flow, PantheonPanelScript.VIEW)
+	root.add_child(panel)
+	var row := panel.find_child("SkillMemory", true, false)
+	t.not_null(row, "万神院：有「已发现【让手】」那一行")
+	if row != null:
+		t.eq((row.find_child("Known", true, false) as Label).text, P07SkillYieldRun.tx("known"), "「已发现【让手】」")
+	t.check(panel.set_skill_memory(true) and P07SkillYieldRun.prefer(flow.meta), "打开：账号记偏好")
+	panel.free()
+	t.check(Formal.open_temple(flow, SKILL), "技巧神殿开着")
+	var next := Formal.depart(g, int(R.ROUTE["seed"]), &"", -1, SKILL)
+	if next == null:
+		t.check(false, "下一趟出发")
+		R._free(g)
+		return
+	t.check(P07SkillYieldRun.preferred(next) and not P07SkillYieldRun.active(next), "下一趟：偏好拍下，不自动生效")
+	t.check(flow.pick_spawn(int(R.ROUTE["entry"])), "出生点")
+	var map = g.base()
+	_to_normal_pick(LevelModule.of(next))
+	map.show_level_pick()
+	var box: P07SkillYieldRunBox = map.skill_yield_run_box()
+	t.not_null(box, "第一次普通选牌直接附")
+	if box != null:
+		t.eq([(box.find_child("YieldTitle", true, false) as Label).text, (box.find_child("YieldAccept", true, false) as Button).text],
+			[P07SkillYieldRun.tx("title_again"), P07SkillYieldRun.tx("use")], "写「选用【让手】」，键是「选用」")
 	R._free(g)

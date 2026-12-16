@@ -163,6 +163,11 @@ class _Narration:
 						_put(i, e, _sun_g, said)
 					elif said != "":
 						_sun_g = _alone(i, e, said)
+				elif P07SkillYieldRunText.handles(e.payload):     # P07-L1-12：让手的开 / 没开、让出、接手、没让的原因
+					var yield_side := e.side
+					var yield_said := P07SkillYieldRunText.log_text(e.payload, func(uid: int) -> String: return _item(yield_side, uid, -1))
+					if yield_said != "":
+						_alone(i, e, yield_said)
 				elif effect == SkillMomentum.MECHANIC:     # 信仰重构 C / D：信仰机制发生的那一下（连携、烈日……）
 					var body := UiText.t("log." + String(e.payload.get("key", "")))
 					if e.payload.has("arg"):
