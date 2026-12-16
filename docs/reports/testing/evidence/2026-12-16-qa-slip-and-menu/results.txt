@@ -1,0 +1,169 @@
+=== 1655.log
+跳过 0，未覆盖 0
+失败  1 / 184 项断言未通过，另有 0 项未覆盖
+  ✗ [P07-L1-16 A2 · 窄版面（大字号）：偷袭收进「行动 3/3」，逃跑留在角上；中字号不收] 大字号：有「行动」（不应为 null）
+exit=1
+=== 1663.log
+跳过 0，未覆盖 0
+通过  1305 项断言，3 个套件，耗时 8734 ms
+exit=0
+=== 1666.log
+跳过 0，未覆盖 0
+通过  266 项断言，1 个套件，耗时 20073 ms
+exit=0
+=== en-1280.log
+settled en large physical=(1600, 900) logical=(1777.0, 1000.0) scale=1.25 narrow=false menu=false escape=true ambush=true
+exit=0
+=== en-1600.log
+settled en large physical=(1600, 900) logical=(1777.0, 1000.0) scale=1.25 narrow=false menu=false escape=true ambush=true
+exit=0
+=== en-mid.log
+settled en medium physical=(1600, 900) logical=(1777.0, 1000.0) scale=1.125 narrow=false menu=false escape=true ambush=true
+exit=0
+=== hand.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+first=true hand=1 offer=["s1:R1:m1:E1:loot#13", "s1:R1:m1:E1:loot#12"] pay=1
+{  } ok=true why= replay=true offer=["s1:R1:m1:E1:loot#13", "s1:R1:m1:E1:loot#12"] same=true pass=true
+{ "hand": 2 } ok=false why=stale replay=<null> offer=<null> same=true pass=true
+{ "hand": 2, "req": "new" } ok=false why=busy replay=<null> offer=<null> same=true pass=true
+{ "enc": 2 } ok=false why=stale replay=<null> offer=<null> same=true pass=true
+{ "eye": false, "case": 3 } ok=true why= replay=true offer=["s1:R1:m1:E1:loot#13", "s1:R1:m1:E1:loot#12"] same=true pass=true
+{  } ok=true why= replay=true offer=["s1:R1:m1:E1:loot#13", "s1:R1:m1:E1:loot#12"] same=true pass=true
+{ "hand": 2 } ok=false why=stale replay=<null> offer=<null> same=true pass=true
+{ "hand": 2, "req": "new" } ok=false why=busy replay=<null> offer=<null> same=true pass=true
+{ "enc": 2 } ok=false why=stale replay=<null> offer=<null> same=true pass=true
+{ "eye": false, "case": 3 } ok=true why= replay=true offer=["s1:R1:m1:E1:loot#13", "s1:R1:m1:E1:loot#12"] same=true pass=true
+bad=0
+exit=0
+=== key-en.log
+CHECK list scroll=0 review=false cancel=false funds=1000 dust=1000 src=true ops=0
+CHECK slot scroll=0 review=false cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=44
+KEYS cancel view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=44
+CHECK preview scroll=44 review=false cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=44
+KEYS cancel view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=44
+CHECK focus scroll=44 review=true cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS confirm view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=201
+KEYS cancel view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=201
+CHECK review scroll=201 review=false cancel=true funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=44
+KEYS cancel view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=44
+CHECK back scroll=44 review=true cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=44
+KEYS cancel view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=44
+CHECK tab scroll=44 review=false cancel=true funds=1000 dust=1000 src=true ops=0
+exit=0
+=== key-zh.log
+CHECK list scroll=0 review=false cancel=false funds=1000 dust=1000 src=true ops=0
+CHECK slot scroll=0 review=false cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=912.29 key_top=753.90 key_bottom=827.90 inside=true scroll=0
+KEYS cancel view_bottom=912.29 key_top=753.90 key_bottom=827.90 inside=true scroll=0
+CHECK preview scroll=0 review=false cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=912.29 key_top=753.90 key_bottom=827.90 inside=true scroll=0
+KEYS cancel view_bottom=912.29 key_top=753.90 key_bottom=827.90 inside=true scroll=0
+CHECK focus scroll=0 review=true cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS confirm view_bottom=912.29 key_top=826.90 key_bottom=900.90 inside=true scroll=121
+KEYS cancel view_bottom=912.29 key_top=826.90 key_bottom=900.90 inside=true scroll=121
+CHECK review scroll=121 review=false cancel=true funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=912.29 key_top=753.90 key_bottom=827.90 inside=true scroll=0
+KEYS cancel view_bottom=912.29 key_top=753.90 key_bottom=827.90 inside=true scroll=0
+CHECK back scroll=0 review=true cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=912.29 key_top=753.90 key_bottom=827.90 inside=true scroll=0
+KEYS cancel view_bottom=912.29 key_top=753.90 key_bottom=827.90 inside=true scroll=0
+CHECK tab scroll=0 review=false cancel=true funds=1000 dust=1000 src=true ops=0
+exit=0
+=== post-en-1280.log
+before game (1280, 1000) logical=(1600.0, 1250.0)
+after game (1600, 900) logical=(1777.0, 1000.0)
+settled en large physical=(1280, 1000) logical=(1600.0, 1250.0) scale=1.25 narrow=true menu=true escape=true ambush=false
+open=true ambush=true escape=true
+exit=0
+=== post-en-1600.log
+before game (1600, 1000) logical=(1600.0, 1000.0)
+after game (1600, 900) logical=(1777.0, 1000.0)
+settled en large physical=(1600, 1000) logical=(1600.0, 1000.0) scale=1.25 narrow=true menu=true escape=true ambush=false
+open=true ambush=true escape=true
+exit=0
+=== post-en-mid.log
+before game (1600, 1000) logical=(1600.0, 1000.0)
+after game (1600, 900) logical=(1777.0, 1000.0)
+settled en medium physical=(1600, 1000) logical=(1600.0, 1000.0) scale=1.125 narrow=false menu=false escape=true ambush=true
+exit=0
+=== post-zh-1280.log
+before game (1280, 1000) logical=(1600.0, 1250.0)
+after game (1600, 900) logical=(1777.0, 1000.0)
+settled zh large physical=(1280, 1000) logical=(1600.0, 1250.0) scale=1.25 narrow=true menu=true escape=true ambush=false
+open=true ambush=true escape=true
+exit=0
+=== post-zh-1600.log
+before game (1600, 1000) logical=(1600.0, 1000.0)
+after game (1600, 900) logical=(1777.0, 1000.0)
+settled zh large physical=(1600, 1000) logical=(1600.0, 1000.0) scale=1.25 narrow=true menu=true escape=true ambush=false
+open=true ambush=true escape=true
+exit=0
+=== post-zh-mid.log
+before game (1600, 1000) logical=(1600.0, 1000.0)
+after game (1600, 900) logical=(1777.0, 1000.0)
+settled zh medium physical=(1600, 1000) logical=(1600.0, 1000.0) scale=1.125 narrow=false menu=false escape=true ambush=true
+exit=0
+=== slip.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa_slip.gd」的套件：1 个
+fail=false got={ "ok": true, "why": "", "act": "slip", "outcome": "stay", "pct": 100, "roll": -1, "replay": false } left=1 pending=false map=true
+{  } result={ "ok": true, "why": "", "act": "slip", "outcome": "stay", "pct": 100, "roll": -1, "replay": true } left=1
+{ "act": "fight" } result={ "ok": true, "why": "", "act": "fight", "outcome": "stay", "pct": 100, "roll": -1, "replay": true } left=1
+{ "ver": 5 } result={ "ok": true, "why": "", "act": "slip", "outcome": "stay", "pct": 100, "roll": -1, "replay": true } left=1
+{ "enc": 2 } result={ "ok": true, "why": "", "act": "slip", "outcome": "stay", "pct": 100, "roll": -1, "replay": true } left=1
+resume left=1 pending=false map=true
+fail=true got={ "ok": true, "why": "", "act": "slip", "outcome": "stay", "pct": 100, "roll": -1, "replay": false } left=1 pending=false map=true
+retry={ "ok": true, "why": "", "act": "slip", "outcome": "stay", "pct": 100, "roll": -1, "replay": true } left=1
+resume left=2 pending=true map=false
+最慢套件（仅计方法执行时间）
+  1825.3 ms  13 项  res://tests/run/test_qa_slip.gd
+跳过 0，未覆盖 0
+
+======================================================
+失败  5 / 13 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [slip write fail=false] replay
+      期望: false
+      实际: true
+  ✗ [slip write fail=false] replay
+      期望: false
+      实际: true
+  ✗ [slip write fail=false] replay
+      期望: false
+      实际: true
+  ✗ [slip write fail=true] rollback
+  ✗ [slip write fail=true] durable
+======================================================
+WARNING: 15355 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4829 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=1
+=== win.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+win { "ok": true, "why": "", "res": { "loot": 2 } } loot ["A#12", "A#14"]
+hold=false take=true items=["A#14", "A#12", "A#11"] order=["A#11", "A#12", "A#14"] want=["A#14", "A#12"] got=["A#12", "A#14"]
+win { "ok": true, "why": "", "res": { "loot": 2 } } loot ["A#12", "A#14"]
+hold=false take=true items=["A#11", "A#12", "A#14"] order=["A#11", "A#12", "A#14"] want=["A#14", "A#12"] got=["A#12", "A#14"]
+win { "ok": true, "why": "", "res": { "loot": 2 } } loot ["B#11", "B#11"]
+hold=true take=false items=["A#11", "B#11"] order=["B#11", "B#11"] want=["A#11", "B#11"] got=["B#11", "B#11"]
+win { "ok": true, "why": "", "res": { "loot": 2 } } loot ["B#11", "B#11"]
+hold=true take=false items=["A#11", "B#11"] order=["B#11", "B#11"] want=["A#11", "B#11"] got=["B#11", "B#11"]
+bad=4
+exit=1
+=== zh-1280.log
+settled zh large physical=(1600, 900) logical=(1777.0, 1000.0) scale=1.25 narrow=false menu=false escape=true ambush=true
+exit=0
+=== zh-1600.log
+settled zh large physical=(1600, 900) logical=(1777.0, 1000.0) scale=1.25 narrow=false menu=false escape=true ambush=true
+exit=0
+=== zh-mid.log
+settled zh medium physical=(1600, 900) logical=(1777.0, 1000.0) scale=1.125 narrow=false menu=false escape=true ambush=true
+exit=0
