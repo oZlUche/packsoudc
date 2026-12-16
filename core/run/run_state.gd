@@ -1577,6 +1577,7 @@ func _wire_events() -> void:
 		skills.prepare_battle(me, enemy)     # 开打前：立了旗的技能改双方的战斗单位
 		P07AndreusTen.ambush_restore(self, raid)
 		P07AndreusTen.before_battle(self, enemy, type)     # P07-L1-18：洞察让敌方首动推迟
+		P07AndreusTen.dodge_before(self, me, type)     # P07-L1-18 A2：安德烈乌斯的【闪避】（假退、躲藏、先手准备、普通升级五张）
 		EarthHeavenPerk.consume_jade(self))     # 大地之神【玉石俱焚】：伤害已经编进去了，这一下把那件消耗掉
 	faith_power = FaithPower.new()
 	faith_power.setup(self)

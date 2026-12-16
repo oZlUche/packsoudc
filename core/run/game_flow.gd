@@ -2128,6 +2128,13 @@ func chaos_escape(v: Dictionary) -> Dictionary:
 	return res
 
 
+## P07-L1-18 A2：按「假退迎战」：这一场带两次必闪（[method P07AndreusTen.arm_feint]；收掉已立旗的偷袭，不扣次），然后开战
+func feint_fight() -> bool:
+	if run == null or run.events.pending_battle.is_empty() or not P07AndreusTen.arm_feint(run):
+		return false
+	return start_battle()
+
+
 ## P07-L1-18：地图上站在目标旁边付 [param n] 点探头（[method P07AndreusTen.probe]）。付了：存档；猎手追上来先打猎手，
 ## 倒计时归零照原样判负。返回空串 = 付了
 func ten_probe(target_id: int, n: int) -> String:

@@ -57,6 +57,7 @@ var _steal_view: Dictionary = {}
 var _theft_page: Control = null
 var _chaos_btn: Button = null     # P07-L1-18
 var _chaos_view: Dictionary = {}
+var _feint_btn: Button = null     # P07-L1-18 A2
 var _ten_note: P07AndreusTenNote = null
 var _sun_btn: Button = null     # P07-L1-05
 var _sun_page: Control = null
@@ -194,6 +195,12 @@ func open(payload: Dictionary) -> void:
 			_chaos_btn.text = P07AndreusTen.tx("chaos_name")     # 还不能按：不写概率
 			_chaos_btn.tooltip_text = P07AndreusTen.chaos_why_text(chaos_why)
 		buttons.add_child(_chaos_btn)
+	# P07-L1-18 A2：假退迎战 —— 持牌就给（普通迎战、偷后迎战、偷取失手后都可），前两次来袭必闪，与偷袭互斥，不扣次
+	if P07AndreusTen.holds(flow.run, P07AndreusTen.FEINT) and not flow.run.events.pending_battle.is_empty():
+		_feint_btn = _button(P07AndreusTen.tx("feint_key"), func(): feint_try(), 14)
+		_feint_btn.name = "FeintKey"
+		_feint_btn.tooltip_text = P07AndreusTen.tx("feint_tip")
+		buttons.add_child(_feint_btn)
 	# 256：偷袭 —— 战前屏的平石键，按下 = 用掉一次 + 开战
 	var amb := flow.prebattle_skill()
 	if amb != null:
@@ -234,7 +241,7 @@ func open(payload: Dictionary) -> void:
 	elif flow.retreat_reason() == "":
 		_retreat_btn = _make_art_key(RETREAT_ART, UiText.t("pre.retreat"), UiText.t("pre.retreat_tip"), func(): retreat())
 		corner.add_child(_retreat_btn)
-	if P07EncounterActions.on(flow.run) and narrow() and (_ambush_btn != null or _steal_btn != null or _chaos_btn != null):
+	if P07EncounterActions.on(flow.run) and narrow() and (_ambush_btn != null or _steal_btn != null or _chaos_btn != null or _feint_btn != null):
 		_fold_actions(corner)     # P07-L1-16 A2：窄屏把偷袭、偷取（L1-17）收进「行动」，逃跑留在原处
 	foot.add_child(corner)
 	buttons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -364,6 +371,7 @@ func _fold_actions(corner: VBoxContainer) -> void:
 		_chances.get_parent().visible = false
 	_actions.hold(_steal_btn)
 	_actions.hold(_chaos_btn)     # P07-L1-18
+	_actions.hold(_feint_btn)
 	_actions.hold(_ambush_btn)
 	corner.add_child(_actions)
 	corner.move_child(_actions, 0)     # 逃跑键之上
@@ -593,6 +601,18 @@ func chaos_try() -> Dictionary:
 		return {"ok": false}
 	_chaos_btn.disabled = true     # 一页只按一次
 	return flow.chaos_escape(_chaos_view)
+
+
+## P07-L1-18 A2：按「假退迎战」：交给 [method GameFlow.feint_fight]（两次必闪、收掉偷袭、开战）
+func feint_try() -> bool:
+	if _feint_btn == null or _feint_btn.disabled:
+		return false
+	_feint_btn.disabled = true
+	return flow.feint_fight()
+
+
+func feint_button() -> Button:
+	return _feint_btn
 
 
 func chaos_button() -> Button:

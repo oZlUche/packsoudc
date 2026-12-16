@@ -122,13 +122,10 @@ static func frame_keep(t: TestCase, root: Window) -> void:
 			R._free(g)
 			continue
 		var light := cards[1] as Button
-		t.eq([light.disabled, light.find_child("Preview", true, false) != null, (cards[0] as Button).disabled], [true, true, false],
-			"%s：六张只给预览（灰、写着暂不能选），「留一手」可选" % lang)
+		t.eq([light.disabled, light.find_child("Preview", true, false) != null, (cards[0] as Button).disabled], [false, false, false],
+			"%s：七张都可选（L1-18 A2 接上实战）" % lang)
 		t.eq((light.find_child("Body", true, false) as Label).text, ("开场闪避 1 → 2 层" if lang == "zh" else "Opening Dodge 1 → 2 layers"),
 			"%s：轻步从自带的 1 层起算" % lang)
-		var before_preview := lv.picks_done
-		panel.choose_role("light_step")
-		t.eq(lv.picks_done, before_preview, "%s：按预览牌不占这次选牌" % lang)
 		var card := cards[0]
 		var body := (card.find_child("Body", true, false) as Label).text
 		t.eq(body, ("随机应变上限和剩余各加一\n2/3 → 3/4" if lang == "zh" else "Wits cap and Wits left +1 each\n2/3 → 3/4"), "%s：前后值" % lang)

@@ -30,8 +30,13 @@ const MARK := "01P4"
 const EYE := "01P5"
 const PROBE := "01S3"
 const CHAOS := "01S5"
-## 本卡接上实局的专属牌（表序）。其余四张（01P1、01P3、01S1、01S4）A2 接实战后再列
-const LIVE: Array[String] = ["01P2", "01P4", "01P5", "01S2", "01S3", "01S5"]
+const HEAD := "01P1"
+const HIDE := "01P3"
+const FEINT := "01S4"
+## 本卡接上实局的专属牌（表序）。A2 接上先手准备、躲藏、假退；抢先一步（01S1）接上前不列
+const LIVE: Array[String] = ["01P1", "01P2", "01P3", "01P4", "01P5", "01S2", "01S3", "01S4", "01S5"]
+const LC := preload("res://core/run/faith/p07_action_ledger_cards.gd")
+const D := preload("res://core/run/faith/p07_andreus_combos_dodge.gd")
 ## 不给暗记的点（战点、搜索点、未揭开的点）
 const NOT_MARK: Array[StringName] = [&"battle", &"elite", &"core", &"search", &"random"]
 
@@ -432,6 +437,67 @@ static func chaos(run: RunState, v: Dictionary) -> Dictionary:
 #endregion
 
 
+#region dodge
+## A2：这一场【闪避】的开战快照（[method P07AndreusCombosDodge.fresh] 的键）。安德烈乌斯（任何信仰，开关开着）才有；
+## 其他角色 {}。[param feint] 这一场是不是假退迎战
+static func dodge_setup(run: RunState, feint: bool = false) -> Dictionary:
+	if not on(run) or not P07EncounterActions.is_andreus(run) or run.travel == null:
+		return {}
+	var led := P07EncounterActions.ledger(run)
+	var node := run.map.get_node(run.travel.current_id) if run.map.has_node(run.travel.current_id) else null
+	var o := {"light": LC.copies(led, LC.C_LIGHT), "rat": LC.copies(led, LC.C_SCURRY), "lean": LC.copies(led, LC.C_MOMENTUM),
+		"see": LC.copies(led, LC.C_SEE), "wait": LC.copies(led, LC.C_SEIZE), "insight": insight(run, node) if node != null else 0,
+		"feint": feint and holds(run, FEINT), "hide": hide_now(run) if holds(run, HIDE) else 0, "head": holds(run, HEAD),
+		"seed": hash("%d|dodge|%d|%d" % [run.run_seed, run.travel.current_id, run.travel.clock.total])}
+	return o
+
+
+## 躲藏：现在背包里的空格与负重算出的常驻百分点（整理时预览，开战锁定）
+static func hide_now(run: RunState) -> int:
+	return int(hide_of(run)["pct"])
+
+
+static func hide_of(run: RunState) -> Dictionary:
+	var free: Array = []
+	if run.board != null:
+		for y in run.board.size.y:
+			for x in run.board.size.x:
+				var c := Vector2i(x, y)
+				if run.board.is_covered(c) and run.board.cell_uid(c) == GridInventory.EMPTY_UID:
+					free.append(c)
+	return D.hide_pct(free, [], run.carry_weight(), run.carry_capacity())
+
+
+## 战前屏那一行：「必闪 ×2 · 闪避 45%（5 层 25% ＋ 躲藏 20%）」（没有 = ""）
+static func dodge_line(run: RunState, feint: bool = false) -> String:
+	var o := dodge_setup(run, feint)
+	if o.is_empty():
+		return ""
+	return String(D.panel(D.fresh(o), UiText.lang)["line"])
+
+
+## 假退迎战：这一场带两次必闪；与偷袭互斥（按下就收掉已立旗的偷袭），不扣次、不选武器
+static func arm_feint(run: RunState) -> bool:
+	if not holds(run, FEINT) or run.skills == null:
+		return false
+	run.skills.armed.erase(String(P07EncounterActions.AMBUSH))
+	run.andreus_ten["feint"] = true
+	return true
+
+
+## 开打前（[method RunHooks.before_battle]，偷袭扣血之后）：安德烈乌斯带上【闪避】那条规则；假退的旗用掉
+static func dodge_before(run: RunState, me: CombatantSpec, type: StringName) -> void:
+	var feint := bool(run.andreus_ten.get("feint", false)) if on(run) else false
+	if on(run):
+		run.andreus_ten.erase("feint")
+	if me == null or type == &"":
+		return
+	var o := dodge_setup(run, feint)
+	if not o.is_empty():
+		me.set_rules.append(P07AndreusTenDodge.rule_for(o))
+#endregion
+
+
 #region snapshot
 ## 给检验线 / A2：这个目标的侦察与趁乱脱身记录
 static func snapshot(run: RunState, node: MapNode) -> Dictionary:
@@ -472,6 +538,8 @@ const TEXT := {
 	P.TIER_BIG: {"zh": "四格以上的大件", "en": "a big item (four cells or more)"},
 	"chaos_key": {"zh": "趁乱脱身 %d%%", "en": "Vanish %d%%"},
 	"chaos_name": {"zh": "趁乱脱身", "en": "Vanish"},
+	"feint_key": {"zh": "假退迎战", "en": "Feint and fight"},
+	"feint_tip": {"zh": "前两次来袭必闪。不耗随机应变，不能和偷袭一起用", "en": "The first two attacks surely miss. No Wits spent; not with an ambush"},
 	"chaos_line": {"zh": "本次偷得 %d 格 · 负重 %d/%d", "en": "Stolen %d cells · Load %d/%d"},
 }
 

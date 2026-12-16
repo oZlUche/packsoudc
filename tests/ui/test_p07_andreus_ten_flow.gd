@@ -94,7 +94,7 @@ static func frame_page(t: TestCase, root: Window) -> void:
 	t.check(Support.walk_to(flow, tgt.id, GameFlow.Screen.PREBATTLE), "走进目标 %d" % tgt.id)
 	var pre = g.overlay()
 	var note: P07AndreusTenNote = pre.ten_note() if pre != null else null
-	t.eq(note.lines() if note != null else [], ["洞察 2/5 · 敌方首击晚 0.8 秒"], "侦察一行")
+	t.eq(note.lines() if note != null else [], ["闪避 5%（1 层 5%）", "洞察 2/5 · 敌方首击晚 0.8 秒"], "侦察一行：闪避、洞察")
 	var key: Button = pre.chaos_button() if pre != null else null
 	t.not_null(key, "有「趁乱脱身」")
 	if key == null:
@@ -143,3 +143,39 @@ static func frame_off(t: TestCase, root: Window) -> void:
 	var pre = g.overlay()
 	t.eq([pre.ten_note() if pre != null else null, pre.chaos_button() if pre != null else null], [null, null], "没有侦察一行、没有趁乱脱身")
 	R._free(g)
+
+
+static func frame_feint(t: TestCase, root: Window) -> void:
+	t.begin("P07-L1-18 A2 · 战前屏「假退迎战」：持牌才有；侦察一行写「闪避」；按下收掉偷袭旗、不耗随机应变、直接开战，假退的旗用掉")
+	var was := UiText.lang
+	var got := _beside(root, true)
+	t.check(not got.is_empty(), "出发、站到目标旁边")
+	if got.is_empty():
+		return
+	UiText.lang = "zh"
+	var g: Node = got[0]
+	var flow: GameFlow = g.flow
+	var run := flow.run
+	TT._hold(run, ["01S4"])
+	var tgt: MapNode = got[3]
+	t.check(Support.walk_to(flow, tgt.id, GameFlow.Screen.PREBATTLE), "走进目标")
+	var pre = g.overlay()
+	var key: Button = pre.feint_button() if pre != null else null
+	t.eq([key.text if key != null else "", key.disabled if key != null else true], ["假退迎战", false], "有「假退迎战」")
+	var note: P07AndreusTenNote = pre.ten_note() if pre != null else null
+	t.eq(note.lines()[0] if note != null else "", "闪避 5%（1 层 5%）", "侦察一行先写闪避")
+	run.skills.armed.append(String(P07EncounterActions.AMBUSH))
+	var left := P07EncounterActions.chances(run)
+	t.check(pre.feint_try(), "按下：开战")
+	t.eq([run.skills.armed.has(String(P07EncounterActions.AMBUSH)), P07EncounterActions.chances(run), run.andreus_ten.has("feint"),
+		flow.screen != GameFlow.Screen.PREBATTLE], [false, left, false, true], "偷袭旗收掉、次数不变、旗用掉、离开战前屏")
+	R._free(g)
+	# 没持牌：没有
+	var plain := _beside(root, true)
+	if not plain.is_empty():
+		TT._hold((plain[0] as Node).flow.run, ["01P4"])
+		t.check(Support.walk_to((plain[0] as Node).flow, (plain[3] as MapNode).id, GameFlow.Screen.PREBATTLE), "另一局走进目标")
+		var p2 = (plain[0] as Node).overlay()
+		t.is_null(p2.feint_button() if p2 != null else null, "没持假退：没有这个键")
+		R._free(plain[0])
+	UiText.lang = was

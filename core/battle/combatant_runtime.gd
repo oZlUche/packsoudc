@@ -55,6 +55,9 @@ var only_damage_type: StringName = &""
 ## 426：元素之躯（[member CombatantSpec.element_body]）；另外两种元素的倍率（定点）
 var element_body: StringName = &""
 var element_body_factor: int = StatMath.ONE
+## P07-L1-07（安德烈乌斯【藏身】）：对方第一次直接命中、过完格挡与护甲后仍要扣的生命，最多抵消这么多（定点）；
+## 抵消一次就清零（抵得比它少也清），全挡、持续伤害不碰它。开战规则设，0 = 没有
+var hit_ward: int = 0
 
 var _merged: StatSet = null
 var _merged_items: Dictionary = {}

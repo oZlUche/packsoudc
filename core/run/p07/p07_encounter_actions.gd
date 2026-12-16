@@ -31,7 +31,9 @@ const ANDREUS := &"andreus"
 const AMBUSH := &"ambush"
 ## Role cards whose effect is wired (taking them spends the pick). The other six of L2-14 are offered as a read-only
 ## preview until their effects are wired (battle: L1-18; case the mark: L1-17): shown, never taken, no pick spent
-const LIVE_CARDS: Array[String] = [C.C_KEEP]
+## P07-L1-18 A2: the five dodge cards are wired into battle ([P07AndreusTenDodge]) and case the mark into the second hand
+## (L1-17): all seven can be taken now
+const LIVE_CARDS: Array[String] = [C.C_KEEP, C.C_LIGHT, C.C_SCURRY, C.C_MOMENTUM, C.C_SEE, C.C_SEIZE, C.C_CASE]
 ## Andreus' inherent opening dodge layers (the light step base); no other opening source exists yet
 const OPENING_BASE := 1
 

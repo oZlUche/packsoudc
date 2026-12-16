@@ -1,4 +1,4 @@
-## P07-L1-18 A1：战前屏的侦察一行（安德烈乌斯十牌）。浅石小格上写这个目标的洞察（与敌方首击推迟）和暗记的预告；
+## P07-L1-18：战前屏的侦察一行（安德烈乌斯十牌）。浅石小格上写【闪避】（A2）、这个目标的洞察（与敌方首击推迟）和暗记的预告；
 ## 都没有就不建。只读 [P07AndreusTen]，不改局。
 class_name P07AndreusTenNote
 extends PanelContainer
@@ -11,6 +11,9 @@ static func for_page(run: RunState, node: MapNode) -> P07AndreusTenNote:
 	if not P07AndreusTen.on(run) or node == null:
 		return null
 	var rows: Array[String] = []
+	var dodge := P07AndreusTen.dodge_line(run)     # A2：【闪避】那一行（假退要按了才算，这里不含）
+	if dodge != "":
+		rows.append(dodge)
 	var n := P07AndreusTen.insight(run, node)
 	if n > 0:
 		rows.append(P07AndreusTen.insight_line(n))
