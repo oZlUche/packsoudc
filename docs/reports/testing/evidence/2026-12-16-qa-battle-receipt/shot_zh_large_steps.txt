@@ -1,0 +1,6 @@
+STEP loot screen=4 row={coin}115　本战 +27　已入账 pos=(828.0, 404.0) state=paid balance=115
+STEP spent screen=4 row={coin}105　本战 +27　已入账 pos=(828.0, 404.0) state=paid balance=105
+STEP nine screen=4 row={coin}105　本战 +27　已入账 pos=(828.0, 404.0) state=paid balance=105
+STEP seven screen=4 row={coin}105　本战 +27　已入账 pos=(708.0, 404.0) state=paid balance=105
+STEP reopen screen=4 row={coin}105 pos=(708.0, 404.0) state=left balance=105
+STEP battle screen=3 row={coin}115　本战 +27　已入账 pos=(24.0, 26.0) state=paid balance=115

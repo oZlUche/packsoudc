@@ -91,16 +91,17 @@ static func open(run: RunState, node: MapNode, last_battle: Dictionary = {}) -> 
 	return id
 
 
-## 支付点交来这一场的钱：[param paid] = {base, merit, before, got, after}（[signal NodeEvents.battle_paid]）。
-## 只填「结算中」那一笔（同一个点）；已经入过账的再交一遍不重记，返回 false。没先锁定（不经 [method open] 的胜利）就现锁一笔再填
+## 支付点交来这一场的钱：[param paid] = {receipt, base, merit, before, got, after}（[signal NodeEvents.battle_paid]）。
+## receipt = 打赢时 [method open] 给的结算身份（挂在 [member NodeEvents.last_battle] 上随支付交回）：只填这一笔。
+## 找不到、点不对、已经入过账（重复回调 / 跨场晚到）一律不收，返回 false；从不因为一笔支付新建账、不切走当前这一笔。
+## 不带身份的调用只认最近锁定、同一个点、还没入账的那一笔
 static func pay(run: RunState, node: MapNode, paid: Dictionary) -> bool:
 	if not mine(run) or node == null:
 		return false
-	var row := _find(run, String(run.battle_receipt.get("current", "")))
-	if not row.is_empty() and int(row["node"]) == node.id and bool(row["filled"]):
-		return false     # 重复回调：这一笔已经入过账
-	if row.is_empty() or int(row["node"]) != node.id:
-		row = _find(run, open(run, node))
+	var id := String(paid.get("receipt", ""))
+	var row := _find(run, id if id != "" else String(run.battle_receipt.get("current", "")))
+	if row.is_empty() or int(row["node"]) != node.id or bool(row["filled"]):
+		return false
 	for k in ["base", "merit", "got", "before", "after"]:
 		row[k] = int(paid.get(k, 0))
 	row["filled"] = true
