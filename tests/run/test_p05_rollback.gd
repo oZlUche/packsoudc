@@ -38,10 +38,26 @@ static func run_switch(t: TestCase) -> void:
 	var off := _closed(["fill"])
 	t.eq([_opens(off), ItemAffixes.process_open_problems(off).size()], [[true, false, true], 0], "只关补一条：只有它关")
 	for bad in [[[1], [false, false, false], "不是表：全关"], [{"refresh": 1}, [false, true, true], "值不是真假：那一项按关"],
-			[{"melt": true}, [true, true, true], "不认识的项：不影响三项"]]:
+			[{"melt": true}, [true, true, true], "不认识的项：不影响三项"],
+			[null, [false, false, false], "写了空值（和不写不同）：全关"], [{"refresh": null}, [false, true, true], "子项写了空值：那一项按关"]]:
 		var r := real.duplicate(true)
 		r["process_open"] = bad[0]
 		t.eq([_opens(r), ItemAffixes.process_open_problems(r).size()], [bad[1], 1], "%s，导入报 1 条" % bad[2])
+	# 照文件读一遍：JSON 里显式写 null 和省略这个键要分开（规则表就是 JSON.parse 出来的）
+	var text := JSON.stringify(bare)
+	var omit: Dictionary = JSON.parse_string(text)
+	var nul: Dictionary = JSON.parse_string(text.substr(0, text.length() - 1) + ",\"process_open\":null}")
+	t.eq([omit.has("process_open"), nul.has("process_open"), nul["process_open"]], [false, true, null], "从文本读：省略没有键，显式空值有键")
+	var ctx := ContentImporter.Context.new()
+	var c := R._content()
+	for id in c.items.all_ids():
+		ctx.items[id] = c.items.get_def(id)
+	var rep_omit := ImportReport.new()
+	ContentImporter.validate_affix_rules(ctx, rep_omit, omit)
+	var rep_nul := ImportReport.new()
+	ContentImporter.validate_affix_rules(ctx, rep_nul, nul)
+	t.eq([rep_omit.ok(), rep_nul.ok(), rep_nul.to_text().contains("process_open")], [true, false, true], "导入：省略通过；显式空值报错并点名 process_open")
+	t.eq([_opens(omit), _opens(nul)], [[true, true, true], [false, false, false]], "读规则：省略全开；显式空值全关")
 
 
 static func run_closed(t: TestCase) -> void:

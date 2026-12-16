@@ -356,24 +356,24 @@ const PROCESS_KINDS: Array[String] = ["refresh", "fill", "transfer"]
 
 
 ## P05-7 回退：这一项加工现在开不开新的一次（规则表 `process_open`，{refresh, fill, transfer} → 真 / 假）。
-## 表里没有这一项 = 全开（旧配置照旧）；写了但不是真假 = 关。关了只是不再报价、不再提交新的一次：
+## 表里没有这个键 = 全开（旧配置照旧）；写了但不是表（含空值）或某项不是真假 = 关。关了只是不再报价、不再提交新的一次：
 ## 读档、已有词条和锁位、已付的结果、刷新待选的结清都照旧
 static func process_open(kind: String, r: Dictionary = rules()) -> bool:
-	var sw: Variant = r.get("process_open", null)
-	if sw == null:
+	if not r.has("process_open"):
 		return true
+	var sw: Variant = r["process_open"]
 	if not (sw is Dictionary):
 		return false
 	var v: Variant = (sw as Dictionary).get(kind, true)
 	return v is bool and bool(v)
 
 
-## 导入检查：`process_open` 可以不写；写了就得是表，键只许三项加工，值只许真假。返回问题清单
+## 导入检查：`process_open` 可以不写；写了就得是表（空值也算写了），键只许三项加工，值只许真假。返回问题清单
 static func process_open_problems(r: Dictionary = rules()) -> Array[String]:
 	var out: Array[String] = []
-	var sw: Variant = r.get("process_open", null)
-	if sw == null:
+	if not r.has("process_open"):
 		return out
+	var sw: Variant = r["process_open"]
 	if not (sw is Dictionary):
 		out.append("process_open：要 {refresh, fill, transfer} → 真 / 假（现在 %s）" % JSON.stringify(sw))
 		return out
