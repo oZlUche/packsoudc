@@ -1234,4 +1234,5 @@ bash tools/warnings.sh           # 共 0 条
 
 ## 2026-12-16 · P07-L1-13 万神院分组演练与原位返回（claude-1）
 
-- A1 找到想练的玩法：可测 `1d0d9738c`，PR [#1630](https://github.com/oZlUche/packsoudc/pull/1630) → `collab/p07-l1-06-pantheon-play-r1`，简报 [2026-12-16-claude-1-P07-L1-13-groups.md](2026-12-16-claude-1-P07-L1-13-groups.md)，v12.13。A2 开发中。
+- A1 找到想练的玩法：可测 `1d0d9738c`，PR [#1630](https://github.com/oZlUche/packsoudc/pull/1630) → `collab/p07-l1-06-pantheon-play-r1`，简报 [2026-12-16-claude-1-P07-L1-13-groups.md](2026-12-16-claude-1-P07-L1-13-groups.md)，v12.13。
+- A2 连续比较：引入 `5d8bc700a`（压怒、接枝、让手、占星师、拾荒者；跳过旧版马库斯），可测 `371016350`，简报 [2026-12-16-claude-1-P07-L1-13-more.md](2026-12-16-claude-1-P07-L1-13-more.md)。
