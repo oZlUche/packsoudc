@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory)][ValidatePattern('^[0-9]{3}$')][string]$Batch,
     [Parameter(Mandatory)][string]$Godot,
     [Parameter(Mandatory)][string]$Evidence,
-    [ValidateSet('Before','Check','After')][string]$Phase='Check'
+    [ValidateSet('Before','Check','After','Review')][string]$Phase='Check'
 )
 $ErrorActionPreference='Stop'
 if (!(Test-Path -LiteralPath 'project.godot')) { throw 'Run from the Godot project root.' }
@@ -34,20 +34,35 @@ if ($Phase -eq 'Check') {
 foreach ($px in 80,60,48) {
     if (!(Test-Path -LiteralPath "$dir/before/mixed-$px.png")) { throw 'Capture Before first.' }
 }
-Invoke-FieldKitGodot 'bake' "$bake --write" "BATCH_BAKE_OK files=$($items.Count*2) write=true"
-Invoke-FieldKitGodot 'import' '--headless --import' ''
-Invoke-FieldKitGodot 'after/proof' "$scene -- --batch $Batch --proof `"$dir/after`"" 'MIXED_OK'
+if ($Phase -eq 'After') {
+    Invoke-FieldKitGodot 'bake' "$bake --write" "BATCH_BAKE_OK files=$($items.Count*2) write=true"
+    Invoke-FieldKitGodot 'import' '--headless --import' ''
+    Invoke-FieldKitGodot 'after/proof' "$scene -- --batch $Batch --proof `"$dir/after`"" 'MIXED_OK'
+}
+$issues = @()
 Add-Type -AssemblyName System.Drawing
 $allowed = @{}
+$gaps = @{}
 foreach ($item in $items) {
     $rows = $item.mask.Split('/')
     for ($y=0; $y -lt $rows.Count; $y++) {
         for ($x=0; $x -lt $rows[$y].Length; $x++) {
-            if ($rows[$y][$x] -eq '#') { $allowed[([int]$item.y+$y)*9+[int]$item.x+$x]=$item.id }
+            $cell=([int]$item.y+$y)*9+[int]$item.x+$x
+            if ($rows[$y][$x] -eq '#') { $allowed[$cell]=$item.id } else { $gaps[$cell]=$item.id }
         }
     }
 }
+if ($gaps.Count) {
+    # Old icons may have edge residue in unused cells. Render the same neighbors in isolation.
+    New-Item -ItemType Directory -Force "$dir/control" | Out-Null
+    Invoke-FieldKitGodot 'control/proof' "$scene -- --batch $Batch --neighbors-only --proof `"$dir/control`"" 'MIXED_OK'
+}
 foreach ($px in 80,60,48) {
+    $outside = 0
+    $overlap = 0
+    $unexplained = 0
+    $control = $null
+    $samples = @()
     $changed = @{}
     $ids = @{}
     $w=9*$px
@@ -56,6 +71,7 @@ foreach ($px in 80,60,48) {
     $oy=[int](508-$h/2)
     $a=[Drawing.Bitmap]::new("$dir/before/mixed-$px.png")
     $b=[Drawing.Bitmap]::new("$dir/after/mixed-$px.png")
+    if ($gaps.Count) { $control=[Drawing.Bitmap]::new("$dir/control/mixed-$px.png") }
     $pair=[Drawing.Bitmap]::new(($w*2+80),($h+96))
     $canvas=[Drawing.Graphics]::FromImage($pair)
     $canvas.Clear([Drawing.Color]::FromArgb(33,29,26))
@@ -75,18 +91,41 @@ foreach ($px in 80,60,48) {
         $pair.Save("$dir/bags-$px.png",[Drawing.Imaging.ImageFormat]::Png)
         for ($y=0; $y -lt $h; $y++) {
             for ($x=0; $x -lt $w; $x++) {
-                if ($a.GetPixel(($ox+$x),($oy+$y)).ToArgb() -eq $b.GetPixel(($ox+$x),($oy+$y)).ToArgb()) { continue }
                 $cell=[int]([math]::Floor($y/$px)*9+[math]::Floor($x/$px))
-                if (!$allowed.ContainsKey($cell)) { throw "Changed neighbor at $x,$y ($px px)" }
+                $target=$allowed.ContainsKey($cell)
+                $current=$b.GetPixel(($ox+$x),($oy+$y)).ToArgb()
+                if (!$target -and $control -and $current -ne $control.GetPixel(($ox+$x),($oy+$y)).ToArgb()) {
+                    $overlap++
+                }
+                if ($a.GetPixel(($ox+$x),($oy+$y)).ToArgb() -eq $current) { continue }
+                if (!$target) {
+                    $outside++
+                    if (!$gaps.ContainsKey($cell)) { $unexplained++ }
+                    if ($outside -le 16) {
+                        $left=$a.GetPixel(($ox+$x),($oy+$y))
+                        $right=$b.GetPixel(($ox+$x),($oy+$y))
+                        $samples+="Neighbor at $x,$y changed from $left to $right"
+                    }
+                    continue
+                }
                 $changed[$cell]=$true
                 $ids[$allowed[$cell]]=$true
             }
         }
     } finally {
+        if ($control) { $control.Dispose() }
         $a.Dispose(); $b.Dispose(); $font.Dispose(); $format.Dispose(); $canvas.Dispose(); $pair.Dispose()
     }
-    if ($ids.Count -ne $items.Count) { throw "Some icons did not change at $px px" }
-    "$px px, $($changed.Count) cells, $($ids.Count) items" | Tee-Object -FilePath "$dir/diff-$px.log"
+    if ($ids.Count -ne $items.Count) { $issues+="Some icons did not change at $px px" }
+    if ($unexplained) { $issues+="$unexplained differences outside the batch at $px px" }
+    if ($overlap) { $issues+="$overlap pixels differ from isolated neighbors at $px px" }
+    if ($outside -and !$overlap -and !$unexplained) {
+        Write-Warning "Old image differed from clean neighbors in $outside gap pixels at $px px; review diff log."
+    }
+    $summary="$px px, $($changed.Count) target cells, $($ids.Count) items, $outside changed neighbor pixels, $overlap mismatches with isolated neighbors"
+    @($summary) + $samples | Tee-Object -FilePath "$dir/diff-$px.log"
 }
 Invoke-FieldKitGodot 'tests' '--headless --script res://tests/run_tests.gd -- test_item_art_201.gd test_blessed_art_205.gd test_board_art.gd' ''
 Get-Content "$dir/tests.log" -Encoding UTF8 -Tail 8
+# Keep the zero-difference rule, but collect all three sizes and test results before failing.
+if ($issues.Count) { throw ($issues -join ', ') }

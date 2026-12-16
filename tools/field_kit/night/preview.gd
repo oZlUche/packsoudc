@@ -42,6 +42,14 @@ func _populate() -> bool:
 			if grid.cell_uid(cell) == GridInventory.EMPTY_UID:
 				if not grid.place(ItemInstance.create(db.get_def("dried_fruit")),cell):
 					return false
+	# Diagnostic pass: preserve the exact positions of all unrelated items.
+	if "--neighbors-only" in OS.get_cmdline_user_args():
+		var original := grid.items().size()
+		for inst in grid.items():
+			if group.has(String(inst.def.id)) and not grid.remove(inst.uid):
+				return false
+		if grid.items().size() != original-targets:
+			return false
 	return true
 
 func _set_cell_size(index: int) -> void:

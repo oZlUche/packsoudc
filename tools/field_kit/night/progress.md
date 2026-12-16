@@ -7,3 +7,4 @@
 | 001 | [珍藏工艺品](../../../docs/reports/testing/2026-12-17-field-kit-001.md) | 98478e7ce | 9 | 74 / 426 |
 | 002 | [棋盘、画卷与贵重品](../../../docs/reports/testing/2026-12-17-field-kit-002.md) | d2d1620d1 | 7 | 81 / 426 |
 | 003 | [信物与失效状态](../../../docs/reports/testing/2026-12-17-field-kit-003.md) | 895593814 | 8 | 89 / 426 |
+| 004 | [香炉、灯具与彩绘陶罐](../../../docs/reports/testing/2026-12-17-field-kit-004.md) | ceeabd5a3 | 5 | 94 / 426 |
