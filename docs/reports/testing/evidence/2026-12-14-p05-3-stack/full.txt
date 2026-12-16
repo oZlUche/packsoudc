@@ -1,0 +1,6 @@
+1576bdcf8 · bash tools/test.sh --full
+通过  61471 项断言，447 个套件，耗时 1160184 ms
+SCRIPT ERROR 数量 0
+非预期 ERROR 数量 0
+EXIT=0
+EXIT=0

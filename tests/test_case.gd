@@ -8,6 +8,16 @@ var skips: Array[String] = []
 var gaps: Array[String] = []
 var failures: Array[String] = []
 var _suite: String = ""
+## 还在跑真实帧的用例数（wait_ 用例里起协程等帧时 hold()，收尾 release()；运行器等它归零再跑下一个 / 出报告）
+var waiting: int = 0
+
+
+func hold() -> void:
+	waiting += 1
+
+
+func release() -> void:
+	waiting = maxi(0, waiting - 1)
 
 
 func begin(suite: String) -> void:

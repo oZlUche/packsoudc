@@ -1,0 +1,3647 @@
+{
+  "version": 9,
+  "seed": 38,
+  "run_id": "run-1a2740cc7bd-d1a9c5d1",
+  "departed": true,
+  "chapter": "free_mode",
+  "character": "andreus",
+  "map_scale": "",
+  "resource_pick": false,
+  "difficulty": "normal",
+  "difficulty_rules": "{\"@script\":\"res://core/run/difficulty_def.gd\",\"advanced_percent\":0,\"advanced_skip_first\":2,\"allow_true_damage\":false,\"boss_hp_percent\":0,\"boss_speed_percent\":0,\"boss_upgrades\":{},\"challenge\":\"\",\"challenges\":{},\"countdown_percent\":0,\"description\":\"没有额外机制。\",\"descriptions\":{\"en\":\"No extra mechanics.\"},\"display_name\":\"普通\",\"display_names\":{\"en\":\"Normal\"},\"effects\":[],\"elite_extra_items\":0,\"elite_rarity\":-1,\"enemy_hp_percent\":0,\"enemy_stamina_percent\":0,\"enemy_weapon_quality\":0,\"gear_cap_battle\":0,\"gear_cap_elite\":0,\"grants_unlock\":\"\",\"guard_core\":{},\"held_floor_percent\":-1,\"hunter_chase_percent\":0,\"hunter_chase_window\":0,\"hunter_damage_percent\":0,\"hunter_hp_percent\":0,\"hunter_loss_extra\":0,\"id\":\"normal\",\"intel_range\":0,\"level\":0,\"mechanics\":[],\"no_paid_extract\":false,\"requires_unlock\":\"\",\"rest_keep_percent\":100,\"search_floors\":{}}",
+  "intel_seen": [],
+  "hunters": {},
+  "erosion": {},
+  "phase": 1,
+  "end_reason": "",
+  "map": {
+    "version": 1,
+    "layout_kind": "ring",
+    "layout_meta": {
+      "ring_count": 6,
+      "ring_slots": {
+        "6": 19,
+        "5": 16,
+        "4": 16,
+        "3": 12,
+        "2": 6,
+        "1": 6
+      },
+      "edge_max_ring_offset": 1,
+      "edge_max_slot_offset": 1,
+      "edge_max_arc_span": 3,
+      "fill_cap": 0.9,
+      "zone_rules": {
+        "min_size": 3,
+        "max_size": 9,
+        "max_gates_by_size": {
+          "4": 2,
+          "6": 3,
+          "9": 4
+        }
+      },
+      "pivot_links": [
+        [
+          31,
+          32,
+          0,
+          1
+        ],
+        [
+          39,
+          40,
+          2,
+          0
+        ]
+      ],
+      "pivot_arcs": [
+        {
+          "routes": [
+            1,
+            2
+          ],
+          "node_ids": [
+            34,
+            35,
+            36
+          ]
+        }
+      ],
+      "type_rules": {
+        "quota": {
+          "6": {
+            "elite": [
+              0,
+              2
+            ],
+            "rest": [
+              0,
+              1
+            ],
+            "shop": [
+              0,
+              1
+            ]
+          },
+          "5": {
+            "elite": [
+              0,
+              2
+            ],
+            "rest": [
+              0,
+              1
+            ],
+            "shop": [
+              0,
+              1
+            ]
+          },
+          "4": {
+            "elite": [
+              0,
+              2
+            ],
+            "rest": [
+              0,
+              1
+            ],
+            "shop": [
+              0,
+              1
+            ]
+          },
+          "3": {
+            "elite": [
+              0,
+              2
+            ],
+            "rest": [
+              0,
+              1
+            ],
+            "shop": [
+              0,
+              1
+            ]
+          },
+          "2": {
+            "elite": [
+              0,
+              2
+            ],
+            "rest": [
+              0,
+              1
+            ],
+            "shop": [
+              0,
+              1
+            ]
+          },
+          "1": {
+            "elite": [
+              0,
+              2
+            ],
+            "rest": [
+              0,
+              1
+            ],
+            "shop": [
+              0,
+              1
+            ]
+          }
+        },
+        "coverage": {
+          "rest": 3,
+          "shop": 6
+        },
+        "no_haven_in_danger_above": 1,
+        "no_adjacent": [
+          [
+            "elite",
+            "elite"
+          ],
+          [
+            "shop",
+            "shop"
+          ],
+          [
+            "rest",
+            "rest"
+          ]
+        ],
+        "mandatory_types": [
+          "elite",
+          "shop",
+          "rest"
+        ],
+        "extract_band": [
+          3,
+          4
+        ],
+        "extract_min_count": 2,
+        "extract_min_distance": 4,
+        "spawn_typed_entries": true,
+        "node_range": [
+          45,
+          50
+        ],
+        "zone_min": {
+          "elite": 1,
+          "search": 1
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": 0,
+        "type": "core",
+        "danger": 0,
+        "zone": 0,
+        "tier": 6,
+        "erosion_band": 6,
+        "content_seed": 1649977932,
+        "content": {
+          "enemy": "core_guardian",
+          "strength": 3,
+          "board": [
+            8,
+            6
+          ],
+          "items": [
+            {
+              "id": "war_pack",
+              "at": [
+                0,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "bag_leather",
+              "at": [
+                4,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "sack",
+              "at": [
+                0,
+                3
+              ],
+              "rot": 0
+            },
+            {
+              "id": "sack",
+              "at": [
+                2,
+                3
+              ],
+              "rot": 0
+            },
+            {
+              "id": "bag_long",
+              "at": [
+                7,
+                0
+              ],
+              "rot": 1
+            },
+            {
+              "id": "bag_small",
+              "at": [
+                4,
+                3
+              ],
+              "rot": 0
+            },
+            {
+              "id": "mithril_sword",
+              "at": [
+                2,
+                1
+              ],
+              "rot": 3
+            },
+            {
+              "id": "club",
+              "at": [
+                5,
+                0
+              ],
+              "rot": 1
+            },
+            {
+              "id": "granite_maul",
+              "at": [
+                2,
+                3
+              ],
+              "rot": 0
+            },
+            {
+              "id": "great_club",
+              "at": [
+                0,
+                0
+              ],
+              "rot": 1
+            },
+            {
+              "id": "longsword",
+              "at": [
+                1,
+                2
+              ],
+              "rot": 0
+            },
+            {
+              "id": "quartz_cluster",
+              "at": [
+                5,
+                3
+              ],
+              "rot": 1,
+              "charges": 1
+            },
+            {
+              "id": "arc_coil_core",
+              "at": [
+                0,
+                5
+              ],
+              "rot": 1
+            },
+            {
+              "id": "bitter_root",
+              "at": [
+                3,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "flint",
+              "at": [
+                7,
+                2
+              ],
+              "rot": 0,
+              "carried": true
+            }
+          ]
+        },
+        "state": 0,
+        "layout": {
+          "ring": 0,
+          "order": 0,
+          "kind": "core"
+        }
+      },
+      {
+        "id": 1,
+        "type": "search",
+        "danger": 0,
+        "zone": 0,
+        "tier": 0,
+        "erosion_band": 0,
+        "content_seed": 3214522436,
+        "content": {},
+        "state": 0,
+        "layout": {
+          "ring": 6,
+          "order": 0,
+          "kind": "outskirts"
+        },
+        "produce": {
+          "beast_part": 1.5,
+          "mineral": 1.2,
+          "plant": 2.0
+        }
+      },
+      {
+        "id": 2,
+        "type": "battle",
+        "danger": 0,
+        "zone": 0,
+        "tier": 0,
+        "erosion_band": 0,
+        "content_seed": 1567638704,
+        "content": {
+          "enemy": "butcher",
+          "strength": 0,
+          "board": [
+            5,
+            3
+          ],
+          "items": [
+            {
+              "id": "bag_leather",
+              "at": [
+                0,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "sack",
+              "at": [
+                3,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "knife",
+              "at": [
+                2,
+                1
+              ],
+              "rot": 0
+            },
+            {
+              "id": "felling_axe",
+              "at": [
+                3,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "hand_axe",
+              "at": [
+                1,
+                0
+              ],
+              "rot": 0
+            }
+          ]
+        },
+        "state": 0,
+        "layout": {
+          "ring": 6,
+          "order": 2,
+          "kind": "outskirts",
+          "near_style": "combat"
+        },
+        "produce": {
+          "beast_part": 1.5,
+          "mineral": 1.2,
+          "plant": 2.0
+        }
+      },
+      {
+        "id": 3,
+        "type": "chest",
+        "danger": 0,
+        "zone": 0,
+        "tier": 0,
+        "erosion_band": 0,
+        "content_seed": 3563100670,
+        "content": {
+          "chest": {
+            "rarity": 0,
+            "skin": "imperial_camp"
+          }
+        },
+        "state": 0,
+        "layout": {
+          "ring": 6,
+          "order": 3,
+          "kind": "outskirts",
+          "near_style": "search"
+        },
+        "produce": {
+          "beast_part": 1.5,
+          "mineral": 1.2,
+          "plant": 2.0
+        }
+      },
+      {
+        "id": 4,
+        "type": "spawn",
+        "danger": 0,
+        "zone": 0,
+        "tier": 0,
+        "erosion_band": 0,
+        "content_seed": 1413526991,
+        "content": {},
+        "state": 1,
+        "layout": {
+          "ring": 6,
+          "order": 5,
+          "kind": "outskirts"
+        },
+        "produce": {
+          "beast_part": 1.5,
+          "mineral": 1.2,
+          "plant": 2.0
+        }
+      },
+      {
+        "id": 5,
+        "type": "search",
+        "danger": 0,
+        "zone": 0,
+        "tier": 0,
+        "erosion_band": 0,
+        "content_seed": 2319640759,
+        "content": {
+          "event": "search_default"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 6,
+          "order": 7,
+          "kind": "outskirts"
+        },
+        "produce": {
+          "beast_part": 1.5,
+          "mineral": 1.2,
+          "plant": 2.0
+        }
+      },
+      {
+        "id": 6,
+        "type": "search",
+        "danger": 0,
+        "zone": 0,
+        "tier": 0,
+        "erosion_band": 0,
+        "content_seed": 375509291,
+        "content": {
+          "search_kind": "grove",
+          "resource_kinds": [
+            "mine",
+            "grove",
+            "remains"
+          ],
+          "event": "search_default"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 6,
+          "order": 9,
+          "kind": "outskirts",
+          "near_style": "search"
+        },
+        "produce": {
+          "beast_part": 1.5,
+          "mineral": 1.2,
+          "plant": 2.0
+        }
+      },
+      {
+        "id": 7,
+        "type": "search",
+        "danger": 0,
+        "zone": 0,
+        "tier": 0,
+        "erosion_band": 0,
+        "content_seed": 715937020,
+        "content": {},
+        "state": 0,
+        "layout": {
+          "ring": 6,
+          "order": 11,
+          "kind": "outskirts"
+        },
+        "produce": {
+          "beast_part": 1.5,
+          "mineral": 1.2,
+          "plant": 2.0
+        }
+      },
+      {
+        "id": 8,
+        "type": "search",
+        "danger": 0,
+        "zone": 0,
+        "tier": 0,
+        "erosion_band": 0,
+        "content_seed": 682225279,
+        "content": {
+          "search_kind": "mine",
+          "resource_kinds": [
+            "mine",
+            "grove",
+            "remains"
+          ],
+          "event": "search_default"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 6,
+          "order": 13,
+          "kind": "outskirts",
+          "near_style": "mixed"
+        },
+        "produce": {
+          "beast_part": 1.5,
+          "mineral": 1.2,
+          "plant": 2.0
+        }
+      },
+      {
+        "id": 9,
+        "type": "event",
+        "danger": 0,
+        "zone": 0,
+        "tier": 0,
+        "erosion_band": 0,
+        "content_seed": 2854317442,
+        "content": {
+          "event": "event_cache"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 6,
+          "order": 15,
+          "kind": "outskirts",
+          "near_style": "mixed"
+        },
+        "produce": {
+          "beast_part": 1.5,
+          "mineral": 1.2,
+          "plant": 2.0
+        }
+      },
+      {
+        "id": 10,
+        "type": "elite",
+        "danger": 0,
+        "zone": 0,
+        "tier": 0,
+        "erosion_band": 0,
+        "content_seed": 2243237254,
+        "content": {
+          "enemy": "raider",
+          "strength": 1,
+          "board": [
+            6,
+            4
+          ],
+          "items": [
+            {
+              "id": "sack",
+              "at": [
+                0,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "sack",
+              "at": [
+                2,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "bag_small",
+              "at": [
+                4,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "knife",
+              "at": [
+                0,
+                1
+              ],
+              "rot": 0
+            },
+            {
+              "id": "salve",
+              "at": [
+                3,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "shortbow",
+              "at": [
+                1,
+                1
+              ],
+              "rot": 3
+            },
+            {
+              "id": "twin_axes",
+              "at": [
+                4,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "linen_bolt",
+              "at": [
+                0,
+                0
+              ],
+              "rot": 0,
+              "carried": true
+            }
+          ],
+          "build": "knife_and_salve"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 6,
+          "order": 17,
+          "kind": "outskirts",
+          "near_style": "combat"
+        },
+        "produce": {
+          "beast_part": 1.5,
+          "mineral": 1.2,
+          "plant": 2.0
+        }
+      },
+      {
+        "id": 11,
+        "type": "battle",
+        "danger": 0,
+        "zone": 0,
+        "tier": 1,
+        "erosion_band": 1,
+        "content_seed": 1989129205,
+        "content": {
+          "enemy": "assassin",
+          "strength": 0,
+          "board": [
+            5,
+            3
+          ],
+          "items": [
+            {
+              "id": "bag_leather",
+              "at": [
+                0,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "sack",
+              "at": [
+                3,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "knife",
+              "at": [
+                3,
+                1
+              ],
+              "rot": 1
+            },
+            {
+              "id": "knife",
+              "at": [
+                2,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "hand_axe",
+              "at": [
+                1,
+                2
+              ],
+              "rot": 1
+            }
+          ]
+        },
+        "state": 0,
+        "layout": {
+          "ring": 5,
+          "order": 0,
+          "kind": "ruins",
+          "near_style": "combat"
+        },
+        "produce": {
+          "crafted": 2.0,
+          "mineral": 1.5
+        }
+      },
+      {
+        "id": 12,
+        "type": "search",
+        "danger": 0,
+        "zone": 0,
+        "tier": 1,
+        "erosion_band": 1,
+        "content_seed": 3587468830,
+        "content": {
+          "search_kind": "remains",
+          "resource_kinds": [
+            "mine",
+            "grove",
+            "remains"
+          ],
+          "event": "search_default"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 5,
+          "order": 2,
+          "kind": "ruins"
+        },
+        "produce": {
+          "crafted": 2.0,
+          "mineral": 1.5
+        }
+      },
+      {
+        "id": 13,
+        "type": "search",
+        "danger": 0,
+        "zone": 0,
+        "tier": 1,
+        "erosion_band": 1,
+        "content_seed": 4258766945,
+        "content": {
+          "event": "search_default",
+          "bless_rng": "-5341929275344503757",
+          "searches": 2,
+          "search_rng": "2057778156145514923"
+        },
+        "state": 1,
+        "layout": {
+          "ring": 5,
+          "order": 4,
+          "kind": "ruins"
+        },
+        "produce": {
+          "crafted": 2.0,
+          "mineral": 1.5
+        }
+      },
+      {
+        "id": 14,
+        "type": "rest",
+        "danger": 0,
+        "zone": 0,
+        "tier": 1,
+        "erosion_band": 1,
+        "content_seed": 2817720869,
+        "content": {
+          "event": "rest_default"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 5,
+          "order": 5,
+          "kind": "ruins"
+        },
+        "produce": {
+          "crafted": 2.0,
+          "mineral": 1.5
+        }
+      },
+      {
+        "id": 15,
+        "type": "search",
+        "danger": 0,
+        "zone": 0,
+        "tier": 1,
+        "erosion_band": 1,
+        "content_seed": 4111949353,
+        "content": {
+          "event": "search_default"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 5,
+          "order": 7,
+          "kind": "ruins"
+        },
+        "produce": {
+          "crafted": 2.0,
+          "mineral": 1.5
+        }
+      },
+      {
+        "id": 16,
+        "type": "search",
+        "danger": 0,
+        "zone": 0,
+        "tier": 1,
+        "erosion_band": 1,
+        "content_seed": 1456779876,
+        "content": {
+          "search_kind": "mine",
+          "resource_kinds": [
+            "mine",
+            "grove",
+            "remains"
+          ],
+          "event": "search_default"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 5,
+          "order": 8,
+          "kind": "ruins"
+        },
+        "produce": {
+          "crafted": 2.0,
+          "mineral": 1.5
+        }
+      },
+      {
+        "id": 17,
+        "type": "event",
+        "danger": 0,
+        "zone": 0,
+        "tier": 1,
+        "erosion_band": 1,
+        "content_seed": 3086745172,
+        "content": {
+          "event": "event_cache"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 5,
+          "order": 10,
+          "kind": "ruins"
+        },
+        "produce": {
+          "crafted": 2.0,
+          "mineral": 1.5
+        }
+      },
+      {
+        "id": 18,
+        "type": "search",
+        "danger": 0,
+        "zone": 0,
+        "tier": 1,
+        "erosion_band": 1,
+        "content_seed": 2132044773,
+        "content": {
+          "event": "search_default"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 5,
+          "order": 12,
+          "kind": "ruins"
+        },
+        "produce": {
+          "crafted": 2.0,
+          "mineral": 1.5
+        }
+      },
+      {
+        "id": 19,
+        "type": "random",
+        "danger": 0,
+        "zone": 0,
+        "tier": 1,
+        "erosion_band": 1,
+        "content_seed": 3351007532,
+        "content": {},
+        "state": 0,
+        "layout": {
+          "ring": 5,
+          "order": 13,
+          "kind": "ruins",
+          "near_style": "combat"
+        },
+        "produce": {
+          "crafted": 2.0,
+          "mineral": 1.5
+        }
+      },
+      {
+        "id": 20,
+        "type": "battle",
+        "danger": 0,
+        "zone": 0,
+        "tier": 1,
+        "erosion_band": 1,
+        "content_seed": 3355736411,
+        "content": {
+          "enemy": "smuggler",
+          "strength": 0,
+          "board": [
+            5,
+            3
+          ],
+          "items": [
+            {
+              "id": "sack",
+              "at": [
+                0,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "sack",
+              "at": [
+                2,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "knife",
+              "at": [
+                3,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "crude_bow",
+              "at": [
+                1,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "shortsword",
+              "at": [
+                0,
+                0
+              ],
+              "rot": 0
+            }
+          ]
+        },
+        "state": 0,
+        "layout": {
+          "ring": 5,
+          "order": 15,
+          "kind": "ruins"
+        },
+        "produce": {
+          "crafted": 2.0,
+          "mineral": 1.5
+        }
+      },
+      {
+        "id": 21,
+        "type": "event",
+        "danger": 0,
+        "zone": 0,
+        "tier": 2,
+        "erosion_band": 2,
+        "content_seed": 3215327370,
+        "content": {
+          "event": "event_rift"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 4,
+          "order": 0,
+          "kind": "depths",
+          "near_style": "combat"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 22,
+        "type": "search",
+        "danger": 0,
+        "zone": 0,
+        "tier": 2,
+        "erosion_band": 2,
+        "content_seed": 253570006,
+        "content": {
+          "event": "search_default"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 4,
+          "order": 2,
+          "kind": "depths",
+          "near_style": "search"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 23,
+        "type": "search",
+        "danger": 0,
+        "zone": 0,
+        "tier": 2,
+        "erosion_band": 2,
+        "content_seed": 1039305175,
+        "content": {
+          "event": "search_default"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 4,
+          "order": 3,
+          "kind": "depths"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 24,
+        "type": "event",
+        "danger": 0,
+        "zone": 0,
+        "tier": 2,
+        "erosion_band": 2,
+        "content_seed": 3502221931,
+        "content": {
+          "event": "event_stuck_cart"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 4,
+          "order": 5,
+          "kind": "depths",
+          "near_style": "search"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 25,
+        "type": "search",
+        "danger": 0,
+        "zone": 0,
+        "tier": 2,
+        "erosion_band": 2,
+        "content_seed": 3250662212,
+        "content": {
+          "event": "search_default"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 4,
+          "order": 6,
+          "kind": "depths",
+          "near_style": "search"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 26,
+        "type": "battle",
+        "danger": 0,
+        "zone": 0,
+        "tier": 2,
+        "erosion_band": 2,
+        "content_seed": 3838889483,
+        "content": {
+          "enemy": "berserker",
+          "strength": 1,
+          "board": [
+            9,
+            5
+          ],
+          "items": [
+            {
+              "id": "bag_leather",
+              "at": [
+                0,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "bag_leather",
+              "at": [
+                3,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "bag_leather",
+              "at": [
+                6,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "bag_small",
+              "at": [
+                0,
+                3
+              ],
+              "rot": 0
+            },
+            {
+              "id": "bag_small",
+              "at": [
+                2,
+                3
+              ],
+              "rot": 0
+            },
+            {
+              "id": "scimitar",
+              "at": [
+                0,
+                1
+              ],
+              "rot": 1
+            },
+            {
+              "id": "warhammer",
+              "at": [
+                4,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "salted_meat",
+              "at": [
+                8,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "salted_meat",
+              "at": [
+                1,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "seasoned_timber",
+              "at": [
+                6,
+                1
+              ],
+              "rot": 0,
+              "carried": true
+            }
+          ],
+          "build": "hammer_and_hide"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 4,
+          "order": 8,
+          "kind": "depths",
+          "near_style": "search"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 27,
+        "type": "battle",
+        "danger": 0,
+        "zone": 0,
+        "tier": 2,
+        "erosion_band": 2,
+        "content_seed": 2980723622,
+        "content": {
+          "enemy": "apprentice_mage",
+          "strength": 1,
+          "board": [
+            6,
+            4
+          ],
+          "items": [
+            {
+              "id": "bag_leather",
+              "at": [
+                0,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "tool_roll",
+              "at": [
+                3,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "magic_staff",
+              "at": [
+                0,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "fire_crystal_low",
+              "at": [
+                1,
+                0
+              ],
+              "rot": 0,
+              "charges": 17
+            },
+            {
+              "id": "ice_crystal_low",
+              "at": [
+                4,
+                0
+              ],
+              "rot": 0,
+              "charges": 21
+            },
+            {
+              "id": "smoky_crystal",
+              "at": [
+                2,
+                1
+              ],
+              "rot": 0
+            },
+            {
+              "id": "flint",
+              "at": [
+                1,
+                1
+              ],
+              "rot": 0,
+              "carried": true
+            }
+          ],
+          "build": "misplaced_crystals"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 4,
+          "order": 10,
+          "kind": "depths",
+          "near_style": "mixed"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 28,
+        "type": "rest",
+        "danger": 0,
+        "zone": 0,
+        "tier": 2,
+        "erosion_band": 2,
+        "content_seed": 337024480,
+        "content": {
+          "event": "rest_default"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 4,
+          "order": 11,
+          "kind": "depths"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 29,
+        "type": "battle",
+        "danger": 0,
+        "zone": 0,
+        "tier": 2,
+        "erosion_band": 2,
+        "content_seed": 390072038,
+        "content": {
+          "enemy": "ember_wisp",
+          "strength": 1,
+          "board": [
+            4,
+            3
+          ],
+          "items": [
+            {
+              "id": "fire_crystal_low",
+              "at": [
+                1,
+                2
+              ],
+              "rot": 0,
+              "charges": 4
+            },
+            {
+              "id": "fire_crystal_low",
+              "at": [
+                0,
+                1
+              ],
+              "rot": 0,
+              "charges": 21
+            },
+            {
+              "id": "crystal_shards",
+              "at": [
+                2,
+                0
+              ],
+              "rot": 0,
+              "carried": true
+            },
+            {
+              "id": "crystal_shards",
+              "at": [
+                3,
+                1
+              ],
+              "rot": 0,
+              "carried": true
+            }
+          ],
+          "wild": true
+        },
+        "state": 0,
+        "layout": {
+          "ring": 4,
+          "order": 13,
+          "kind": "depths"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 30,
+        "type": "extract",
+        "danger": 0,
+        "zone": 0,
+        "tier": 2,
+        "erosion_band": 2,
+        "content_seed": 1009878582,
+        "content": {
+          "event": "extract_default",
+          "closes_at": 30
+        },
+        "state": 0,
+        "layout": {
+          "ring": 4,
+          "order": 14,
+          "kind": "depths"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 31,
+        "type": "battle",
+        "danger": 0,
+        "zone": 0,
+        "tier": 3,
+        "erosion_band": 3,
+        "content_seed": 1292602911,
+        "content": {
+          "enemy": "witch_doctor",
+          "strength": 1,
+          "board": [
+            6,
+            4
+          ],
+          "items": [
+            {
+              "id": "bag_leather",
+              "at": [
+                0,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "bag_leather",
+              "at": [
+                3,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "bandage",
+              "at": [
+                4,
+                2
+              ],
+              "rot": 0
+            },
+            {
+              "id": "poison_vial",
+              "at": [
+                2,
+                1
+              ],
+              "rot": 0
+            },
+            {
+              "id": "poison_vial",
+              "at": [
+                1,
+                2
+              ],
+              "rot": 0
+            },
+            {
+              "id": "poison_vial",
+              "at": [
+                0,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "pine_resin",
+              "at": [
+                0,
+                2
+              ],
+              "rot": 0,
+              "carried": true
+            }
+          ],
+          "build": "vials_only"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 3,
+          "order": 0,
+          "kind": "core_ring"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 32,
+        "type": "search",
+        "danger": 0,
+        "zone": 0,
+        "tier": 3,
+        "erosion_band": 3,
+        "content_seed": 2645314457,
+        "content": {
+          "event": "search_default"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 3,
+          "order": 2,
+          "kind": "core_ring"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 33,
+        "type": "search",
+        "danger": 0,
+        "zone": 0,
+        "tier": 3,
+        "erosion_band": 3,
+        "content_seed": 2926595599,
+        "content": {
+          "event": "search_default"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 3,
+          "order": 4,
+          "kind": "core_ring"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 34,
+        "type": "extract",
+        "danger": 0,
+        "zone": 0,
+        "tier": 3,
+        "erosion_band": 3,
+        "content_seed": 1402990835,
+        "content": {
+          "fee": 50,
+          "event": "extract_default"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 3,
+          "order": 5,
+          "kind": "core_ring"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 35,
+        "type": "shop",
+        "danger": 0,
+        "zone": 0,
+        "tier": 3,
+        "erosion_band": 3,
+        "content_seed": 2766497886,
+        "content": {},
+        "state": 0,
+        "layout": {
+          "ring": 3,
+          "order": 7,
+          "kind": "core_ring"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 36,
+        "type": "event",
+        "danger": 2,
+        "zone": 1,
+        "tier": 3,
+        "erosion_band": 3,
+        "content_seed": 103229936,
+        "content": {
+          "event": "event_cracked_foundry"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 3,
+          "order": 9,
+          "kind": "core_ring"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 37,
+        "type": "rest",
+        "danger": 0,
+        "zone": 0,
+        "tier": 3,
+        "erosion_band": 3,
+        "content_seed": 2148603106,
+        "content": {
+          "event": "rest_default"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 3,
+          "order": 10,
+          "kind": "core_ring"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 38,
+        "type": "elite",
+        "danger": 0,
+        "zone": 0,
+        "tier": 4,
+        "erosion_band": 4,
+        "content_seed": 889082101,
+        "content": {
+          "enemy": "executioner",
+          "strength": 2,
+          "board": [
+            6,
+            5
+          ],
+          "items": [
+            {
+              "id": "bag_leather",
+              "at": [
+                0,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "bag_leather",
+              "at": [
+                3,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "sack",
+              "at": [
+                0,
+                3
+              ],
+              "rot": 1
+            },
+            {
+              "id": "bag_small",
+              "at": [
+                3,
+                3
+              ],
+              "rot": 0
+            },
+            {
+              "id": "fanny_pack",
+              "at": [
+                5,
+                3
+              ],
+              "rot": 1
+            },
+            {
+              "id": "executioner_axe",
+              "at": [
+                0,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "chain_mail",
+              "at": [
+                3,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "bandage_roll",
+              "at": [
+                3,
+                2
+              ],
+              "rot": 0
+            },
+            {
+              "id": "club",
+              "at": [
+                4,
+                2
+              ],
+              "rot": 0
+            },
+            {
+              "id": "leather_armor",
+              "at": [
+                0,
+                3
+              ],
+              "rot": 0
+            },
+            {
+              "id": "antidote_kit",
+              "at": [
+                3,
+                3
+              ],
+              "rot": 0
+            }
+          ],
+          "build": "headsman"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 2,
+          "order": 0,
+          "kind": "inner"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 39,
+        "type": "shop",
+        "danger": 0,
+        "zone": 0,
+        "tier": 4,
+        "erosion_band": 4,
+        "content_seed": 1840218064,
+        "content": {},
+        "state": 0,
+        "layout": {
+          "ring": 2,
+          "order": 1,
+          "kind": "inner"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 40,
+        "type": "rest",
+        "danger": 0,
+        "zone": 0,
+        "tier": 4,
+        "erosion_band": 4,
+        "content_seed": 1725951809,
+        "content": {
+          "event": "rest_default"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 2,
+          "order": 2,
+          "kind": "inner"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 41,
+        "type": "event",
+        "danger": 0,
+        "zone": 0,
+        "tier": 4,
+        "erosion_band": 4,
+        "content_seed": 3144637339,
+        "content": {
+          "event": "event_marked_reward"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 2,
+          "order": 4,
+          "kind": "inner"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 42,
+        "type": "search",
+        "danger": 2,
+        "zone": 1,
+        "tier": 4,
+        "erosion_band": 4,
+        "content_seed": 2346011746,
+        "content": {
+          "event": "search_default"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 2,
+          "order": 5,
+          "kind": "inner"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 43,
+        "type": "battle",
+        "danger": 0,
+        "zone": 0,
+        "tier": 5,
+        "erosion_band": 5,
+        "content_seed": 2217974657,
+        "content": {
+          "enemy": "thunder_vulture",
+          "strength": 2,
+          "board": [
+            6,
+            4
+          ],
+          "items": [
+            {
+              "id": "beast_claw",
+              "at": [
+                1,
+                0
+              ],
+              "rot": 1
+            },
+            {
+              "id": "beast_tusk_root",
+              "at": [
+                0,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "thunder_plume",
+              "at": [
+                4,
+                0
+              ],
+              "rot": 1
+            },
+            {
+              "id": "thunder_plume",
+              "at": [
+                1,
+                2
+              ],
+              "rot": 0
+            },
+            {
+              "id": "thunder_plume",
+              "at": [
+                2,
+                2
+              ],
+              "rot": 0
+            },
+            {
+              "id": "thunder_plume",
+              "at": [
+                3,
+                2
+              ],
+              "rot": 1
+            }
+          ],
+          "wild": true
+        },
+        "state": 0,
+        "layout": {
+          "ring": 1,
+          "order": 0,
+          "kind": "inner"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 44,
+        "type": "event",
+        "danger": 0,
+        "zone": 0,
+        "tier": 5,
+        "erosion_band": 5,
+        "content_seed": 3155497802,
+        "content": {
+          "event": "event_rest_spot"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 1,
+          "order": 1,
+          "kind": "inner"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 45,
+        "type": "battle",
+        "danger": 0,
+        "zone": 0,
+        "tier": 5,
+        "erosion_band": 5,
+        "content_seed": 2937480387,
+        "content": {
+          "enemy": "marksman",
+          "strength": 2,
+          "board": [
+            7,
+            5
+          ],
+          "items": [
+            {
+              "id": "bag_long",
+              "at": [
+                0,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "bag_long",
+              "at": [
+                4,
+                0
+              ],
+              "rot": 1
+            },
+            {
+              "id": "bag_leather",
+              "at": [
+                0,
+                1
+              ],
+              "rot": 0
+            },
+            {
+              "id": "bag_small",
+              "at": [
+                5,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "blessed_longbow",
+              "at": [
+                2,
+                0
+              ],
+              "rot": 1
+            },
+            {
+              "id": "arrows",
+              "at": [
+                4,
+                1
+              ],
+              "rot": 0
+            },
+            {
+              "id": "serrated_arrows",
+              "at": [
+                5,
+                1
+              ],
+              "rot": 0
+            },
+            {
+              "id": "light_crossbow",
+              "at": [
+                1,
+                2
+              ],
+              "rot": 0
+            },
+            {
+              "id": "toad_leg",
+              "at": [
+                4,
+                2
+              ],
+              "rot": 0,
+              "carried": true
+            }
+          ],
+          "build": "quiver_full"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 1,
+          "order": 2,
+          "kind": "inner"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 46,
+        "type": "shop",
+        "danger": 0,
+        "zone": 0,
+        "tier": 5,
+        "erosion_band": 5,
+        "content_seed": 857228366,
+        "content": {},
+        "state": 0,
+        "layout": {
+          "ring": 1,
+          "order": 3,
+          "kind": "inner"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      },
+      {
+        "id": 47,
+        "type": "elite",
+        "danger": 2,
+        "zone": 1,
+        "tier": 5,
+        "erosion_band": 5,
+        "content_seed": 3969142069,
+        "content": {
+          "enemy": "adept_mage",
+          "strength": 3,
+          "board": [
+            8,
+            6
+          ],
+          "items": [
+            {
+              "id": "bag_leather",
+              "at": [
+                0,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "sack",
+              "at": [
+                3,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "bag_long",
+              "at": [
+                5,
+                0
+              ],
+              "rot": 1
+            },
+            {
+              "id": "tool_roll",
+              "at": [
+                6,
+                0
+              ],
+              "rot": 1
+            },
+            {
+              "id": "mage_staff",
+              "at": [
+                1,
+                0
+              ],
+              "rot": 0
+            },
+            {
+              "id": "fire_crystal",
+              "at": [
+                0,
+                0
+              ],
+              "rot": 1,
+              "charges": 14
+            },
+            {
+              "id": "ice_crystal",
+              "at": [
+                5,
+                0
+              ],
+              "rot": 0,
+              "charges": 12
+            },
+            {
+              "id": "strong_salve",
+              "at": [
+                5,
+                1
+              ],
+              "rot": 0
+            },
+            {
+              "id": "fire_crystal",
+              "at": [
+                4,
+                1
+              ],
+              "rot": 1,
+              "charges": 17
+            },
+            {
+              "id": "fire_crystal_low",
+              "at": [
+                2,
+                1
+              ],
+              "rot": 0,
+              "charges": 4
+            },
+            {
+              "id": "fire_crystal",
+              "at": [
+                2,
+                0
+              ],
+              "rot": 0,
+              "charges": 27
+            },
+            {
+              "id": "lightning_crystal",
+              "at": [
+                5,
+                2
+              ],
+              "rot": 0,
+              "charges": 8
+            },
+            {
+              "id": "dried_herbs",
+              "at": [
+                2,
+                2
+              ],
+              "rot": 0,
+              "carried": true
+            },
+            {
+              "id": "flint",
+              "at": [
+                3,
+                2
+              ],
+              "rot": 0,
+              "carried": true
+            }
+          ],
+          "build": "fire_ice"
+        },
+        "state": 0,
+        "layout": {
+          "ring": 1,
+          "order": 5,
+          "kind": "inner"
+        },
+        "produce": {
+          "crystal": 2.0,
+          "magic": 2.0,
+          "mineral": 1.2
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": 4,
+        "to": 5,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 1,
+        "to": 20,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 5,
+        "to": 15,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 7,
+        "to": 17,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 15,
+        "to": 14,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 14,
+        "to": 13,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 17,
+        "to": 18,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 20,
+        "to": 30,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 13,
+        "to": 23,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 18,
+        "to": 28,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 30,
+        "to": 37,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 23,
+        "to": 32,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 28,
+        "to": 36,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 37,
+        "to": 31,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 31,
+        "to": 32,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 32,
+        "to": 33,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 33,
+        "to": 34,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 34,
+        "to": 35,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 35,
+        "to": 36,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 31,
+        "to": 38,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 36,
+        "to": 41,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 38,
+        "to": 39,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 41,
+        "to": 40,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 40,
+        "to": 39,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 39,
+        "to": 43,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 40,
+        "to": 46,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 43,
+        "to": 44,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 46,
+        "to": 45,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 44,
+        "to": 0,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 45,
+        "to": 0,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 36,
+        "to": 42,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 42,
+        "to": 47,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 46,
+        "to": 47,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 47,
+        "to": 43,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 43,
+        "to": 0,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 46,
+        "to": 0,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 47,
+        "to": 0,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 38,
+        "to": 43,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 39,
+        "to": 44,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 40,
+        "to": 45,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 40,
+        "to": 44,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 41,
+        "to": 46,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 41,
+        "to": 47,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 36,
+        "to": 37,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 32,
+        "to": 39,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 33,
+        "to": 40,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 34,
+        "to": 40,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 35,
+        "to": 41,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 21,
+        "to": 22,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 22,
+        "to": 23,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 28,
+        "to": 29,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 29,
+        "to": 30,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 21,
+        "to": 31,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 22,
+        "to": 32,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 24,
+        "to": 33,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 25,
+        "to": 34,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 26,
+        "to": 34,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 27,
+        "to": 35,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 29,
+        "to": 37,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 29,
+        "to": 36,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 11,
+        "to": 12,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 15,
+        "to": 16,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 16,
+        "to": 17,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 19,
+        "to": 20,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 11,
+        "to": 21,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 12,
+        "to": 22,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 14,
+        "to": 24,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 14,
+        "to": 25,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 15,
+        "to": 25,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 15,
+        "to": 26,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 16,
+        "to": 26,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 17,
+        "to": 27,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 19,
+        "to": 29,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 20,
+        "to": 21,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 3,
+        "to": 4,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 5,
+        "to": 6,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 7,
+        "to": 8,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 8,
+        "to": 9,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 9,
+        "to": 10,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 10,
+        "to": 1,
+        "directed": false,
+        "kind": "tangential",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 1,
+        "to": 11,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 2,
+        "to": 12,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 3,
+        "to": 12,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 4,
+        "to": 13,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 4,
+        "to": 14,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 5,
+        "to": 14,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 6,
+        "to": 16,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 7,
+        "to": 16,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 8,
+        "to": 17,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 8,
+        "to": 18,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 9,
+        "to": 19,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 9,
+        "to": 18,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      },
+      {
+        "from": 10,
+        "to": 20,
+        "directed": false,
+        "kind": "radial",
+        "action_cost": 1,
+        "layout": {}
+      }
+    ],
+    "entry_ids": [
+      4
+    ],
+    "goal_ids": [
+      0
+    ],
+    "zones": [
+      {
+        "node_ids": [
+          36,
+          42,
+          47
+        ],
+        "gate_ids": [
+          36,
+          47
+        ],
+        "id": 1
+      }
+    ],
+    "routes": [
+      {
+        "entry_id": 4,
+        "style": "search",
+        "ends_at": "extract",
+        "node_ids": [
+          4,
+          5,
+          15,
+          14,
+          13,
+          23,
+          32,
+          33,
+          34
+        ],
+        "zone_ids": [],
+        "exit_ids": [
+          35
+        ],
+        "risk_x100": 240,
+        "reward_x100": 390
+      }
+    ]
+  },
+  "travel": {
+    "current": 13,
+    "history": [
+      4,
+      13
+    ],
+    "clock": {
+      "total": 2
+    },
+    "arrivals": [
+      4,
+      13
+    ],
+    "distance": 1,
+    "exploration": 1,
+    "paid_steps": 1
+  },
+  "vitality": {
+    "current": 3,
+    "max": 3
+  },
+  "wallet": {
+    "balance": 100
+  },
+  "board": {
+    "id": 1,
+    "size": [
+      7,
+      6
+    ],
+    "requires_bag": true,
+    "blocked": [],
+    "items": [
+      {
+        "uid": 1,
+        "def": "bag_leather",
+        "rot": 0,
+        "origin": [
+          0,
+          0
+        ],
+        "seq": 1,
+        "state": {
+          "basis": 45
+        }
+      },
+      {
+        "uid": 2,
+        "def": "bag_leather",
+        "rot": 0,
+        "origin": [
+          3,
+          0
+        ],
+        "seq": 2,
+        "state": {
+          "basis": 45
+        }
+      },
+      {
+        "uid": 3,
+        "def": "shortsword",
+        "rot": 0,
+        "origin": [
+          0,
+          0
+        ],
+        "seq": 3,
+        "state": {
+          "basis": 15
+        }
+      },
+      {
+        "uid": 4,
+        "def": "salve",
+        "rot": 0,
+        "origin": [
+          1,
+          0
+        ],
+        "seq": 4,
+        "state": {
+          "basis": 12
+        }
+      },
+      {
+        "uid": 5,
+        "def": "bandage",
+        "rot": 0,
+        "origin": [
+          2,
+          0
+        ],
+        "seq": 5,
+        "state": {
+          "basis": 5
+        }
+      },
+      {
+        "uid": 9,
+        "def": "salve",
+        "rot": 0,
+        "origin": [
+          1,
+          1
+        ],
+        "seq": 9,
+        "state": {
+          "basis": 12
+        }
+      },
+      {
+        "uid": 10,
+        "def": "shortsword",
+        "rot": 1,
+        "origin": [
+          1,
+          2
+        ],
+        "seq": 10,
+        "state": {
+          "basis": 15
+        }
+      },
+      {
+        "uid": 11,
+        "def": "whetstone",
+        "rot": 1,
+        "origin": [
+          2,
+          1
+        ],
+        "seq": 11,
+        "state": {
+          "basis": 24
+        }
+      },
+      {
+        "uid": 43,
+        "def": "steel_round_shield",
+        "rot": 0,
+        "origin": [
+          4,
+          0
+        ],
+        "seq": 13,
+        "state": {
+          "affixes": {
+            "v": 1,
+            "src": "search",
+            "slots": 2,
+            "rolls": [
+              {
+                "id": "edge",
+                "value": 1
+              },
+              {
+                "id": "flat",
+                "value": 1
+              }
+            ]
+          },
+          "temp_layer": {
+            "kind": "earth_guard",
+            "faith": "earth"
+          }
+        }
+      }
+    ],
+    "place_seq": 13
+  },
+  "storage": {
+    "id": 2,
+    "capacity": 0,
+    "items": [
+      {
+        "uid": 41,
+        "def": "flint",
+        "rot": 0,
+        "origin": [
+          0,
+          0
+        ],
+        "seq": 0,
+        "state": {}
+      },
+      {
+        "uid": 42,
+        "def": "clay_pot",
+        "rot": 0,
+        "origin": [
+          0,
+          0
+        ],
+        "seq": 0,
+        "state": {}
+      },
+      {
+        "uid": 44,
+        "def": "bloodthirst_twin_blades",
+        "rot": 0,
+        "origin": [
+          0,
+          0
+        ],
+        "seq": 0,
+        "state": {}
+      },
+      {
+        "uid": 6,
+        "def": "ration",
+        "rot": 0,
+        "origin": [
+          0,
+          0
+        ],
+        "seq": 6,
+        "state": {
+          "basis": 5
+        }
+      },
+      {
+        "uid": 7,
+        "def": "knife",
+        "rot": 0,
+        "origin": [
+          0,
+          0
+        ],
+        "seq": 7,
+        "state": {
+          "basis": 10
+        }
+      },
+      {
+        "uid": 8,
+        "def": "bandage",
+        "rot": 0,
+        "origin": [
+          0,
+          0
+        ],
+        "seq": 8,
+        "state": {
+          "basis": 5
+        }
+      },
+      {
+        "uid": 12,
+        "def": "cleaver",
+        "rot": 2,
+        "origin": [
+          0,
+          0
+        ],
+        "seq": 12,
+        "state": {
+          "quality": 1,
+          "basis": 36
+        }
+      }
+    ],
+    "spots": [
+      [
+        0.0199999995529652,
+        0.942499995231628
+      ],
+      [
+        0.0575000010430813,
+        0.904999971389771
+      ],
+      [
+        0.207500010728836,
+        0.904999971389771
+      ],
+      [
+        0.132500007748604,
+        0.942499995231628
+      ],
+      [
+        0.320000022649765,
+        0.904999971389771
+      ],
+      [
+        0.357500016689301,
+        0.942499995231628
+      ],
+      [
+        0.395000010728836,
+        0.904999971389771
+      ]
+    ]
+  },
+  "rng": {
+    "seed": 38,
+    "counters": {}
+  },
+  "events": {
+    "searches_closed": 2,
+    "last_handled": 13,
+    "pending": {},
+    "losses_forgiven": 0,
+    "pending_battle": {},
+    "pending_ransom": {},
+    "held_option": {},
+    "search_haul": null
+  },
+  "skills": {
+    "uses": {
+      "ambush": 3,
+      "ransom": -1
+    },
+    "cooldowns": {
+      "ambush": 0,
+      "ransom": 0
+    },
+    "armed": [],
+    "evade_left": 0
+  },
+  "faith_selection": {
+    "selected_id": "earth"
+  },
+  "faith_access": {
+    "enabled": true,
+    "bless": false,
+    "xp_bonus": 0.0,
+    "opening_extra": false,
+    "rerolls": 0,
+    "skips": 0,
+    "convert": false,
+    "temples": [
+      "earth"
+    ],
+    "converted": false
+  },
+  "faith_power": {},
+  "faith_history": [],
+  "owned_uids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "item_sources": {
+    "1": {
+      "source": "character",
+      "def": "bag_leather",
+      "source_uid": 45
+    },
+    "2": {
+      "source": "character",
+      "def": "bag_leather",
+      "source_uid": 46
+    },
+    "3": {
+      "source": "warehouse",
+      "def": "shortsword",
+      "source_uid": 1
+    },
+    "4": {
+      "source": "warehouse",
+      "def": "salve",
+      "source_uid": 2
+    },
+    "5": {
+      "source": "warehouse",
+      "def": "bandage",
+      "source_uid": 3
+    },
+    "6": {
+      "source": "warehouse",
+      "def": "ration",
+      "source_uid": 4
+    },
+    "7": {
+      "source": "warehouse",
+      "def": "knife",
+      "source_uid": 5
+    },
+    "8": {
+      "source": "warehouse",
+      "def": "bandage",
+      "source_uid": 6
+    },
+    "9": {
+      "source": "warehouse",
+      "def": "salve",
+      "source_uid": 7
+    },
+    "10": {
+      "source": "warehouse",
+      "def": "shortsword",
+      "source_uid": 8
+    },
+    "11": {
+      "source": "warehouse",
+      "def": "whetstone",
+      "source_uid": 9
+    },
+    "12": {
+      "source": "warehouse",
+      "def": "cleaver",
+      "source_uid": 10
+    },
+    "41": {
+      "source": "search",
+      "def": "flint"
+    },
+    "42": {
+      "source": "search",
+      "def": "clay_pot"
+    },
+    "43": {
+      "source": "search",
+      "def": "steel_round_shield"
+    },
+    "44": {
+      "source": "search",
+      "def": "bloodthirst_twin_blades"
+    }
+  },
+  "trades": [],
+  "acquired_ids": [
+    "bag_leather",
+    "shortsword",
+    "salve",
+    "bandage",
+    "ration",
+    "knife",
+    "whetstone",
+    "cleaver"
+  ],
+  "placed_ids": [
+    "steel_round_shield"
+  ],
+  "lore": {
+    "recipes": [],
+    "items": [
+      "steel_round_shield"
+    ]
+  },
+  "pending_loot": null,
+  "boss_cleared": false,
+  "tally": {
+    "battles_won": 0,
+    "battles_lost": 0,
+    "elite_won": 0,
+    "boss_won": 0,
+    "searches": 1,
+    "crafts": 0
+  },
+  "searched_nodes": [
+    13
+  ],
+  "buffs": {
+    "meta": []
+  },
+  "battle_scale": 388,
+  "modules": {
+    "safe": {
+      "inventory": {
+        "id": 3,
+        "size": [
+          3,
+          3
+        ],
+        "requires_bag": false,
+        "blocked": [],
+        "items": [],
+        "place_seq": 0
+      },
+      "locked": false,
+      "sealed": []
+    },
+    "node_storage": {
+      "nodes": {},
+      "spots": {}
+    },
+    "crafting": {},
+    "buff": {
+      "map": []
+    },
+    "altar": {
+      "rituals": {},
+      "stat_bonus": {},
+      "axis_bonus": {},
+      "used": []
+    },
+    "countdown": {
+      "carry_value": 139
+    },
+    "belt": {
+      "stacks": {}
+    },
+    "wear": {},
+    "growth": {},
+    "honor": {},
+    "commission": {
+      "tracked": [],
+      "rows": []
+    },
+    "meal": {},
+    "level": {
+      "xp": 8.0,
+      "picks_done": 0,
+      "qual_done": 1,
+      "level_seen": 1,
+      "taken": {},
+      "removed": [],
+      "offer": [],
+      "offer_qual": false,
+      "draws": 1,
+      "rerolls_used": 0,
+      "removals_used": 0,
+      "skips_used": 0,
+      "depth_reached": 1,
+      "pending_searches": 0,
+      "history": [
+        {
+          "step": 1,
+          "source": "depth",
+          "gained": 8.0,
+          "total": 8.0,
+          "level": 1
+        }
+      ],
+      "god_state": {
+        "earth_types": [
+          "search"
+        ]
+      }
+    },
+    "food": {}
+  },
+  "temp_issued": {
+    "earth_guard": {
+      "uid": 43,
+      "def": "steel_round_shield"
+    }
+  },
+  "build_sample": 1,
+  "content_stamp": "e856a37c1eb4"
+}

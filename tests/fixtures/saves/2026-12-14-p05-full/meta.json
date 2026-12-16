@@ -1,0 +1,788 @@
+{
+  "version": 10,
+  "warehouse": {
+    "pages": [
+      {
+        "id": 200,
+        "size": [
+          10,
+          8
+        ],
+        "requires_bag": false,
+        "blocked": [],
+        "items": [
+          {
+            "uid": 1,
+            "def": "shortsword",
+            "rot": 0,
+            "origin": [
+              0,
+              0
+            ],
+            "seq": 1,
+            "state": {}
+          },
+          {
+            "uid": 2,
+            "def": "salve",
+            "rot": 0,
+            "origin": [
+              1,
+              0
+            ],
+            "seq": 2,
+            "state": {}
+          },
+          {
+            "uid": 3,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              2,
+              0
+            ],
+            "seq": 3,
+            "state": {}
+          },
+          {
+            "uid": 4,
+            "def": "ration",
+            "rot": 0,
+            "origin": [
+              3,
+              0
+            ],
+            "seq": 4,
+            "state": {}
+          },
+          {
+            "uid": 5,
+            "def": "knife",
+            "rot": 0,
+            "origin": [
+              4,
+              0
+            ],
+            "seq": 5,
+            "state": {}
+          },
+          {
+            "uid": 6,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              5,
+              0
+            ],
+            "seq": 6,
+            "state": {}
+          },
+          {
+            "uid": 7,
+            "def": "salve",
+            "rot": 0,
+            "origin": [
+              6,
+              0
+            ],
+            "seq": 7,
+            "state": {}
+          },
+          {
+            "uid": 8,
+            "def": "shortsword",
+            "rot": 0,
+            "origin": [
+              7,
+              0
+            ],
+            "seq": 8,
+            "state": {}
+          },
+          {
+            "uid": 9,
+            "def": "whetstone",
+            "rot": 0,
+            "origin": [
+              8,
+              0
+            ],
+            "seq": 9,
+            "state": {}
+          },
+          {
+            "uid": 10,
+            "def": "cleaver",
+            "rot": 0,
+            "origin": [
+              1,
+              1
+            ],
+            "seq": 10,
+            "state": {
+              "quality": 1
+            }
+          },
+          {
+            "uid": 11,
+            "def": "longsword",
+            "rot": 0,
+            "origin": [
+              9,
+              0
+            ],
+            "seq": 11,
+            "state": {
+              "quality": 2
+            }
+          },
+          {
+            "uid": 12,
+            "def": "shortsword",
+            "rot": 0,
+            "origin": [
+              3,
+              1
+            ],
+            "seq": 12,
+            "state": {}
+          },
+          {
+            "uid": 13,
+            "def": "round_shield",
+            "rot": 0,
+            "origin": [
+              5,
+              1
+            ],
+            "seq": 13,
+            "state": {
+              "affixes": {
+                "v": 1,
+                "src": "search",
+                "slots": 1,
+                "rolls": [
+                  {
+                    "id": "flat",
+                    "value": 1
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "uid": 14,
+            "def": "leather_armor",
+            "rot": 0,
+            "origin": [
+              0,
+              3
+            ],
+            "seq": 14,
+            "state": {
+              "affixes": {
+                "v": 1,
+                "src": "search",
+                "slots": 1,
+                "rolls": [
+                  {
+                    "id": "room",
+                    "value": 16
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "uid": 15,
+            "def": "scimitar",
+            "rot": 0,
+            "origin": [
+              7,
+              2
+            ],
+            "seq": 15,
+            "state": {
+              "affixes": {
+                "v": 1,
+                "src": "search",
+                "slots": 1,
+                "rolls": [
+                  {
+                    "id": "pct",
+                    "value": 5
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "uid": 16,
+            "def": "kite_shield_earth",
+            "rot": 0,
+            "origin": [
+              4,
+              3
+            ],
+            "seq": 16,
+            "state": {}
+          },
+          {
+            "uid": 17,
+            "def": "battle_axe",
+            "rot": 0,
+            "origin": [
+              6,
+              3
+            ],
+            "seq": 17,
+            "state": {
+              "enchant": {
+                "trigger": "metal",
+                "direction": "weapon",
+                "rate": 0,
+                "effect": "bone",
+                "target": "default",
+                "tier": 1,
+                "magnitude": 3,
+                "element": "",
+                "from": [
+                  "knife",
+                  "antler",
+                  "knife"
+                ]
+              }
+            }
+          },
+          {
+            "uid": 18,
+            "def": "chain_mail",
+            "rot": 1,
+            "origin": [
+              8,
+              4
+            ],
+            "seq": 18,
+            "state": {
+              "affixes": {
+                "v": 1,
+                "src": "search",
+                "slots": 2,
+                "rolls": [
+                  {
+                    "id": "room",
+                    "value": 16
+                  },
+                  {
+                    "id": "flat",
+                    "value": 8
+                  }
+                ]
+              },
+              "locked": true
+            }
+          },
+          {
+            "uid": 19,
+            "def": "knife",
+            "rot": 0,
+            "origin": [
+              3,
+              4
+            ],
+            "seq": 19,
+            "state": {
+              "locked": true
+            }
+          },
+          {
+            "uid": 20,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              2,
+              2
+            ],
+            "seq": 20,
+            "state": {}
+          },
+          {
+            "uid": 21,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              4,
+              2
+            ],
+            "seq": 21,
+            "state": {}
+          },
+          {
+            "uid": 22,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              0,
+              5
+            ],
+            "seq": 22,
+            "state": {}
+          },
+          {
+            "uid": 23,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              1,
+              5
+            ],
+            "seq": 23,
+            "state": {}
+          },
+          {
+            "uid": 24,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              2,
+              5
+            ],
+            "seq": 24,
+            "state": {}
+          },
+          {
+            "uid": 25,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              7,
+              5
+            ],
+            "seq": 25,
+            "state": {}
+          },
+          {
+            "uid": 26,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              0,
+              6
+            ],
+            "seq": 26,
+            "state": {}
+          },
+          {
+            "uid": 27,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              1,
+              6
+            ],
+            "seq": 27,
+            "state": {}
+          },
+          {
+            "uid": 28,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              2,
+              6
+            ],
+            "seq": 28,
+            "state": {}
+          },
+          {
+            "uid": 29,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              3,
+              6
+            ],
+            "seq": 29,
+            "state": {}
+          },
+          {
+            "uid": 30,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              4,
+              6
+            ],
+            "seq": 30,
+            "state": {}
+          },
+          {
+            "uid": 31,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              5,
+              6
+            ],
+            "seq": 31,
+            "state": {}
+          },
+          {
+            "uid": 32,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              6,
+              6
+            ],
+            "seq": 32,
+            "state": {}
+          },
+          {
+            "uid": 33,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              7,
+              6
+            ],
+            "seq": 33,
+            "state": {}
+          },
+          {
+            "uid": 34,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              0,
+              7
+            ],
+            "seq": 34,
+            "state": {}
+          },
+          {
+            "uid": 35,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              1,
+              7
+            ],
+            "seq": 35,
+            "state": {}
+          },
+          {
+            "uid": 36,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              2,
+              7
+            ],
+            "seq": 36,
+            "state": {}
+          },
+          {
+            "uid": 37,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              3,
+              7
+            ],
+            "seq": 37,
+            "state": {}
+          },
+          {
+            "uid": 38,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              4,
+              7
+            ],
+            "seq": 38,
+            "state": {}
+          },
+          {
+            "uid": 39,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              5,
+              7
+            ],
+            "seq": 39,
+            "state": {}
+          },
+          {
+            "uid": 40,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              6,
+              7
+            ],
+            "seq": 40,
+            "state": {}
+          },
+          {
+            "uid": 41,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              7,
+              7
+            ],
+            "seq": 41,
+            "state": {}
+          },
+          {
+            "uid": 42,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              8,
+              7
+            ],
+            "seq": 42,
+            "state": {}
+          },
+          {
+            "uid": 43,
+            "def": "flint",
+            "rot": 0,
+            "origin": [
+              9,
+              7
+            ],
+            "seq": 43,
+            "state": {}
+          }
+        ],
+        "place_seq": 43
+      }
+    ]
+  },
+  "board": null,
+  "codex": {},
+  "discovered_fusion_recipes": [],
+  "seen_item_ids": [],
+  "active_buffs": [],
+  "unlocks": [
+    "prologue_done",
+    "prologue2_done"
+  ],
+  "core_clears": [],
+  "pending_maps": [],
+  "keepsakes": [
+    "spyglass"
+  ],
+  "bags": {},
+  "bag_grants": [],
+  "favorites": [],
+  "next_uid": 45,
+  "funds": 981,
+  "score": 0,
+  "runs": 0,
+  "extractions": 0,
+  "deaths": 0,
+  "best_value": 0,
+  "best_run": {},
+  "last_character": "",
+  "last_carry": [],
+  "last_carry_funds": 0,
+  "tidy_sort": 0,
+  "history": [],
+  "achievements": {},
+  "chapter_extractions": {},
+  "boss_kills": 0,
+  "battles_won": 0,
+  "seen_rules": [],
+  "reactions_seen": [],
+  "coach_seen": [],
+  "coach_done": [],
+  "briefing_seen": [],
+  "flags": {
+    "pantheon_migrated": 1,
+    "pantheon_temples_migrated": 1,
+    "tutorial_asked": 1,
+    "prologue_skipped": 1
+  },
+  "tech_levels": {},
+  "tech_deposits": {},
+  "market_stock": [
+    {
+      "id": "tower_shield",
+      "sold": false,
+      "locked": false
+    },
+    {
+      "id": "viper_gall",
+      "sold": false,
+      "locked": false
+    },
+    {
+      "id": "wound_salt",
+      "sold": false,
+      "locked": false
+    },
+    {
+      "id": "dense_basalt",
+      "sold": false,
+      "locked": false
+    }
+  ],
+  "market_seed": 1,
+  "market_refreshes": 0,
+  "market_stall": "",
+  "npc_said": {},
+  "bark_memory": {},
+  "npc_done": {},
+  "insight": 0,
+  "insight_earned": 0,
+  "insight_spent": 0,
+  "settled_runs": [],
+  "departed_run": "-",
+  "migration_log": [],
+  "tracked_tech": "",
+  "tutorial_ledger": {
+    "1/start": {
+      "state": "completed",
+      "funds": 0,
+      "items": [
+        "bag_leather",
+        "bag_leather",
+        "shortsword",
+        "salve",
+        "bandage",
+        "ration"
+      ]
+    },
+    "1/prologue": {
+      "state": "skipped",
+      "funds": 100,
+      "items": [
+        "knife",
+        "bandage",
+        "salve"
+      ]
+    },
+    "1/prologue_2": {
+      "state": "skipped",
+      "funds": 150,
+      "items": [
+        "shortsword",
+        "whetstone"
+      ]
+    }
+  },
+  "reward_pending": [],
+  "commissions": {
+    "rep": {},
+    "signed": {},
+    "entries": {
+      "greylamp_check_scale": {
+        "stage": 0,
+        "progress": 0,
+        "keys": [],
+        "pick": "",
+        "state": "taken",
+        "times": 0,
+        "seq": 1
+      },
+      "legion_forge_token": {
+        "stage": 0,
+        "progress": 0,
+        "keys": [],
+        "pick": "",
+        "state": "taken",
+        "times": 0,
+        "seq": 2
+      },
+      "society_first_survey": {
+        "stage": 0,
+        "progress": 0,
+        "keys": [],
+        "pick": "",
+        "state": "taken",
+        "times": 0,
+        "seq": 3
+      }
+    },
+    "mutex": {},
+    "receipts": [],
+    "clues": [],
+    "grants": {},
+    "gated": true,
+    "notes": {},
+    "pins": [],
+    "note_seq": 0,
+    "board_init": false,
+    "arrived": {},
+    "formal_extractions": 0,
+    "node_news": [],
+    "gifts_claimed": {}
+  },
+  "nursery": {
+    "fields": [
+      {
+        "id": 110,
+        "size": [
+          4,
+          4
+        ],
+        "requires_bag": false,
+        "blocked": [],
+        "items": [],
+        "place_seq": 0
+      }
+    ],
+    "growth": {},
+    "last_run": "",
+    "seq": 0
+  },
+  "dust": 40,
+  "tickets": {},
+  "forged_recipes": [],
+  "canteen": {
+    "store": {
+      "id": 103,
+      "size": [
+        6,
+        6
+      ],
+      "requires_bag": false,
+      "blocked": [],
+      "items": [],
+      "place_seq": 0,
+      "only_tags": [
+        "ingredient"
+      ]
+    },
+    "pot": {
+      "id": 104,
+      "size": [
+        4,
+        4
+      ],
+      "requires_bag": false,
+      "blocked": [],
+      "items": [],
+      "place_seq": 0,
+      "only_tags": [
+        "ingredient"
+      ]
+    },
+    "moved_legacy": false,
+    "menus": [],
+    "active": -1,
+    "eaten": false,
+    "last": {}
+  },
+  "pantheon_choice": "",
+  "gods_worshipped": [],
+  "temples": [],
+  "visiting": "",
+  "content_stamp": "e856a37c1eb4"
+}

@@ -1,0 +1,1345 @@
+id	source	scope	initial	exclusion
+armor_piercer	search	listed	2-3	不在词条清单里
+armor_piercer	loot	listed	2-3	不在词条清单里
+armor_piercer	high_risk	listed	2-3	不在词条清单里
+armor_piercer	core	listed	2-3	不在词条清单里
+armor_piercer	event	listed	2-3	不在词条清单里
+armor_piercer	dust	category	0-0	
+armor_piercer	real	category	1-1	
+armor_piercer	legacy	category	0-0	
+bag_leather	search	listed	0-0	不在词条清单里
+bag_leather	loot	listed	0-0	不在词条清单里
+bag_leather	high_risk	listed	0-0	不在词条清单里
+bag_leather	core	listed	0-0	不在词条清单里
+bag_leather	event	listed	0-0	不在词条清单里
+bag_leather	dust	category	0-0	是包
+bag_leather	real	category	0-0	是包
+bag_leather	legacy	category	0-0	是包
+bag_long	search	listed	0-0	不在词条清单里
+bag_long	loot	listed	0-0	不在词条清单里
+bag_long	high_risk	listed	0-0	不在词条清单里
+bag_long	core	listed	0-0	不在词条清单里
+bag_long	event	listed	0-0	不在词条清单里
+bag_long	dust	category	0-0	是包
+bag_long	real	category	0-0	是包
+bag_long	legacy	category	0-0	是包
+bag_small	search	listed	0-0	不在词条清单里
+bag_small	loot	listed	0-0	不在词条清单里
+bag_small	high_risk	listed	0-0	不在词条清单里
+bag_small	core	listed	0-0	不在词条清单里
+bag_small	event	listed	0-0	不在词条清单里
+bag_small	dust	category	0-0	是包
+bag_small	real	category	0-0	是包
+bag_small	legacy	category	0-0	是包
+barbarian_scimitar	search	listed	1-2	不在词条清单里
+barbarian_scimitar	loot	listed	1-2	不在词条清单里
+barbarian_scimitar	high_risk	listed	1-2	不在词条清单里
+barbarian_scimitar	core	listed	1-2	不在词条清单里
+barbarian_scimitar	event	listed	1-2	不在词条清单里
+barbarian_scimitar	dust	category	0-0	
+barbarian_scimitar	real	category	1-1	
+barbarian_scimitar	legacy	category	0-0	
+battle_axe	search	listed	1-1	
+battle_axe	loot	listed	1-1	
+battle_axe	high_risk	listed	1-1	
+battle_axe	core	listed	1-1	
+battle_axe	event	listed	1-1	
+battle_axe	dust	category	0-0	
+battle_axe	real	category	1-1	
+battle_axe	legacy	category	0-0	
+belt_potion	search	listed	1-1	不在词条清单里
+belt_potion	loot	listed	1-1	不在词条清单里
+belt_potion	high_risk	listed	1-1	不在词条清单里
+belt_potion	core	listed	1-1	不在词条清单里
+belt_potion	event	listed	1-1	不在词条清单里
+belt_potion	dust	category	0-0	是包
+belt_potion	real	category	1-1	是包
+belt_potion	legacy	category	0-0	是包
+bengshan	search	listed	0-0	不在词条清单里
+bengshan	loot	listed	0-0	不在词条清单里
+bengshan	high_risk	listed	0-0	不在词条清单里
+bengshan	core	listed	0-0	不在词条清单里
+bengshan	event	listed	0-0	不在词条清单里
+bengshan	dust	category	0-0	红装独立，不入池
+bengshan	real	category	0-0	红装独立，不入池
+bengshan	legacy	category	0-0	红装独立，不入池
+bengshan_lesser	search	listed	0-0	不在词条清单里
+bengshan_lesser	loot	listed	0-0	不在词条清单里
+bengshan_lesser	high_risk	listed	0-0	不在词条清单里
+bengshan_lesser	core	listed	0-0	不在词条清单里
+bengshan_lesser	event	listed	0-0	不在词条清单里
+bengshan_lesser	dust	category	0-0	红装独立，不入池
+bengshan_lesser	real	category	0-0	红装独立，不入池
+bengshan_lesser	legacy	category	0-0	红装独立，不入池
+berserker_twin_axes	search	listed	2-3	不在词条清单里
+berserker_twin_axes	loot	listed	2-3	不在词条清单里
+berserker_twin_axes	high_risk	listed	2-3	不在词条清单里
+berserker_twin_axes	core	listed	2-3	不在词条清单里
+berserker_twin_axes	event	listed	2-3	不在词条清单里
+berserker_twin_axes	dust	category	0-0	
+berserker_twin_axes	real	category	1-1	
+berserker_twin_axes	legacy	category	0-0	
+blessed_longbow	search	listed	2-3	不在词条清单里
+blessed_longbow	loot	listed	2-3	不在词条清单里
+blessed_longbow	high_risk	listed	2-3	不在词条清单里
+blessed_longbow	core	listed	2-3	不在词条清单里
+blessed_longbow	event	listed	2-3	不在词条清单里
+blessed_longbow	dust	category	0-0	独有、赐福版、信仰物、封存或特殊道具
+blessed_longbow	real	category	1-1	独有、赐福版、信仰物、封存或特殊道具
+blessed_longbow	legacy	category	0-0	独有、赐福版、信仰物、封存或特殊道具
+blessed_shield	search	listed	2-3	不在词条清单里
+blessed_shield	loot	listed	2-3	不在词条清单里
+blessed_shield	high_risk	listed	2-3	不在词条清单里
+blessed_shield	core	listed	2-3	不在词条清单里
+blessed_shield	event	listed	2-3	不在词条清单里
+blessed_shield	dust	category	0-0	独有、赐福版、信仰物、封存或特殊道具
+blessed_shield	real	category	1-1	独有、赐福版、信仰物、封存或特殊道具
+blessed_shield	legacy	category	0-0	独有、赐福版、信仰物、封存或特殊道具
+bloodbone_spike	search	listed	2-3	不在词条清单里
+bloodbone_spike	loot	listed	2-3	不在词条清单里
+bloodbone_spike	high_risk	listed	2-3	不在词条清单里
+bloodbone_spike	core	listed	2-3	不在词条清单里
+bloodbone_spike	event	listed	2-3	不在词条清单里
+bloodbone_spike	dust	category	0-0	
+bloodbone_spike	real	category	1-1	
+bloodbone_spike	legacy	category	0-0	
+bloodletter	search	listed	1-2	不在词条清单里
+bloodletter	loot	listed	1-2	不在词条清单里
+bloodletter	high_risk	listed	1-2	不在词条清单里
+bloodletter	core	listed	1-2	不在词条清单里
+bloodletter	event	listed	1-2	不在词条清单里
+bloodletter	dust	category	0-0	
+bloodletter	real	category	1-1	
+bloodletter	legacy	category	0-0	
+bloodoath_axe	search	listed	2-3	不在词条清单里
+bloodoath_axe	loot	listed	2-3	不在词条清单里
+bloodoath_axe	high_risk	listed	2-3	不在词条清单里
+bloodoath_axe	core	listed	2-3	不在词条清单里
+bloodoath_axe	event	listed	2-3	不在词条清单里
+bloodoath_axe	dust	category	0-0	
+bloodoath_axe	real	category	1-1	
+bloodoath_axe	legacy	category	0-0	
+bloodoath_scimitar	search	listed	2-3	不在词条清单里
+bloodoath_scimitar	loot	listed	2-3	不在词条清单里
+bloodoath_scimitar	high_risk	listed	2-3	不在词条清单里
+bloodoath_scimitar	core	listed	2-3	不在词条清单里
+bloodoath_scimitar	event	listed	2-3	不在词条清单里
+bloodoath_scimitar	dust	category	0-0	
+bloodoath_scimitar	real	category	1-1	
+bloodoath_scimitar	legacy	category	0-0	
+bloodsipper_scimitar	search	listed	2-3	不在词条清单里
+bloodsipper_scimitar	loot	listed	2-3	不在词条清单里
+bloodsipper_scimitar	high_risk	listed	2-3	不在词条清单里
+bloodsipper_scimitar	core	listed	2-3	不在词条清单里
+bloodsipper_scimitar	event	listed	2-3	不在词条清单里
+bloodsipper_scimitar	dust	category	0-0	
+bloodsipper_scimitar	real	category	1-1	
+bloodsipper_scimitar	legacy	category	0-0	
+bloodthirst_twin_blades	search	listed	2-3	不在词条清单里
+bloodthirst_twin_blades	loot	listed	2-3	不在词条清单里
+bloodthirst_twin_blades	high_risk	listed	2-3	不在词条清单里
+bloodthirst_twin_blades	core	listed	2-3	不在词条清单里
+bloodthirst_twin_blades	event	listed	2-3	不在词条清单里
+bloodthirst_twin_blades	dust	category	0-0	
+bloodthirst_twin_blades	real	category	1-1	
+bloodthirst_twin_blades	legacy	category	0-0	
+bone_battle_axe	search	listed	1-2	不在词条清单里
+bone_battle_axe	loot	listed	1-2	不在词条清单里
+bone_battle_axe	high_risk	listed	1-2	不在词条清单里
+bone_battle_axe	core	listed	1-2	不在词条清单里
+bone_battle_axe	event	listed	1-2	不在词条清单里
+bone_battle_axe	dust	category	0-0	
+bone_battle_axe	real	category	1-1	
+bone_battle_axe	legacy	category	0-0	
+bone_broadsword	search	listed	1-2	
+bone_broadsword	loot	listed	1-2	
+bone_broadsword	high_risk	listed	1-2	
+bone_broadsword	core	listed	1-2	
+bone_broadsword	event	listed	1-2	
+bone_broadsword	dust	category	0-0	
+bone_broadsword	real	category	1-1	
+bone_broadsword	legacy	category	0-0	
+bone_great_axe	search	listed	1-2	不在词条清单里
+bone_great_axe	loot	listed	1-2	不在词条清单里
+bone_great_axe	high_risk	listed	1-2	不在词条清单里
+bone_great_axe	core	listed	1-2	不在词条清单里
+bone_great_axe	event	listed	1-2	不在词条清单里
+bone_great_axe	dust	category	0-0	
+bone_great_axe	real	category	1-1	
+bone_great_axe	legacy	category	0-0	
+bone_great_club	search	listed	1-2	不在词条清单里
+bone_great_club	loot	listed	1-2	不在词条清单里
+bone_great_club	high_risk	listed	1-2	不在词条清单里
+bone_great_club	core	listed	1-2	不在词条清单里
+bone_great_club	event	listed	1-2	不在词条清单里
+bone_great_club	dust	category	0-0	
+bone_great_club	real	category	1-1	
+bone_great_club	legacy	category	0-0	
+bone_greatsword	search	listed	1-2	不在词条清单里
+bone_greatsword	loot	listed	1-2	不在词条清单里
+bone_greatsword	high_risk	listed	1-2	不在词条清单里
+bone_greatsword	core	listed	1-2	不在词条清单里
+bone_greatsword	event	listed	1-2	不在词条清单里
+bone_greatsword	dust	category	0-0	
+bone_greatsword	real	category	1-1	
+bone_greatsword	legacy	category	0-0	
+bone_pole_axe	search	listed	1-2	不在词条清单里
+bone_pole_axe	loot	listed	1-2	不在词条清单里
+bone_pole_axe	high_risk	listed	1-2	不在词条清单里
+bone_pole_axe	core	listed	1-2	不在词条清单里
+bone_pole_axe	event	listed	1-2	不在词条清单里
+bone_pole_axe	dust	category	0-0	
+bone_pole_axe	real	category	1-1	
+bone_pole_axe	legacy	category	0-0	
+bone_spear	search	listed	1-2	
+bone_spear	loot	listed	1-2	
+bone_spear	high_risk	listed	1-2	
+bone_spear	core	listed	1-2	
+bone_spear	event	listed	1-2	
+bone_spear	dust	category	0-0	
+bone_spear	real	category	1-1	
+bone_spear	legacy	category	0-0	
+bone_twin_axes	search	listed	1-2	不在词条清单里
+bone_twin_axes	loot	listed	1-2	不在词条清单里
+bone_twin_axes	high_risk	listed	1-2	不在词条清单里
+bone_twin_axes	core	listed	1-2	不在词条清单里
+bone_twin_axes	event	listed	1-2	不在词条清单里
+bone_twin_axes	dust	category	0-0	
+bone_twin_axes	real	category	1-1	
+bone_twin_axes	legacy	category	0-0	
+bonecrusher_maul	search	listed	2-3	不在词条清单里
+bonecrusher_maul	loot	listed	2-3	不在词条清单里
+bonecrusher_maul	high_risk	listed	2-3	不在词条清单里
+bonecrusher_maul	core	listed	2-3	不在词条清单里
+bonecrusher_maul	event	listed	2-3	不在词条清单里
+bonecrusher_maul	dust	category	0-0	
+bonecrusher_maul	real	category	1-1	
+bonecrusher_maul	legacy	category	0-0	
+bonefang_dagger	search	listed	1-2	不在词条清单里
+bonefang_dagger	loot	listed	1-2	不在词条清单里
+bonefang_dagger	high_risk	listed	1-2	不在词条清单里
+bonefang_dagger	core	listed	1-2	不在词条清单里
+bonefang_dagger	event	listed	1-2	不在词条清单里
+bonefang_dagger	dust	category	0-0	
+bonefang_dagger	real	category	1-1	
+bonefang_dagger	legacy	category	0-0	
+bonefang_twin_blades	search	listed	1-2	不在词条清单里
+bonefang_twin_blades	loot	listed	1-2	不在词条清单里
+bonefang_twin_blades	high_risk	listed	1-2	不在词条清单里
+bonefang_twin_blades	core	listed	1-2	不在词条清单里
+bonefang_twin_blades	event	listed	1-2	不在词条清单里
+bonefang_twin_blades	dust	category	0-0	
+bonefang_twin_blades	real	category	1-1	
+bonefang_twin_blades	legacy	category	0-0	
+boneiron_club	search	listed	2-3	不在词条清单里
+boneiron_club	loot	listed	2-3	不在词条清单里
+boneiron_club	high_risk	listed	2-3	不在词条清单里
+boneiron_club	core	listed	2-3	不在词条清单里
+boneiron_club	event	listed	2-3	不在词条清单里
+boneiron_club	dust	category	0-0	
+boneiron_club	real	category	1-1	
+boneiron_club	legacy	category	0-0	
+bonesteel_broadsword	search	listed	2-3	不在词条清单里
+bonesteel_broadsword	loot	listed	2-3	不在词条清单里
+bonesteel_broadsword	high_risk	listed	2-3	不在词条清单里
+bonesteel_broadsword	core	listed	2-3	不在词条清单里
+bonesteel_broadsword	event	listed	2-3	不在词条清单里
+bonesteel_broadsword	dust	category	0-0	
+bonesteel_broadsword	real	category	1-1	
+bonesteel_broadsword	legacy	category	0-0	
+bonesteel_greatsword	search	listed	2-3	不在词条清单里
+bonesteel_greatsword	loot	listed	2-3	不在词条清单里
+bonesteel_greatsword	high_risk	listed	2-3	不在词条清单里
+bonesteel_greatsword	core	listed	2-3	不在词条清单里
+bonesteel_greatsword	event	listed	2-3	不在词条清单里
+bonesteel_greatsword	dust	category	0-0	
+bonesteel_greatsword	real	category	1-1	
+bonesteel_greatsword	legacy	category	0-0	
+bonesteel_spear	search	listed	2-3	不在词条清单里
+bonesteel_spear	loot	listed	2-3	不在词条清单里
+bonesteel_spear	high_risk	listed	2-3	不在词条清单里
+bonesteel_spear	core	listed	2-3	不在词条清单里
+bonesteel_spear	event	listed	2-3	不在词条清单里
+bonesteel_spear	dust	category	0-0	
+bonesteel_spear	real	category	1-1	
+bonesteel_spear	legacy	category	0-0	
+brass_plating	search	listed	1-1	
+brass_plating	loot	listed	1-1	
+brass_plating	high_risk	listed	1-1	
+brass_plating	core	listed	1-1	
+brass_plating	event	listed	1-1	
+brass_plating	dust	category	0-0	
+brass_plating	real	category	1-1	
+brass_plating	legacy	category	0-0	
+broadsword	search	listed	1-1	
+broadsword	loot	listed	1-1	
+broadsword	high_risk	listed	1-1	
+broadsword	core	listed	1-1	
+broadsword	event	listed	1-1	
+broadsword	dust	category	0-0	
+broadsword	real	category	1-1	
+broadsword	legacy	category	0-0	
+chain_mail	search	listed	1-2	
+chain_mail	loot	listed	1-2	
+chain_mail	high_risk	listed	1-2	
+chain_mail	core	listed	1-2	
+chain_mail	event	listed	1-2	
+chain_mail	dust	category	0-0	
+chain_mail	real	category	1-1	
+chain_mail	legacy	category	0-0	
+chana	search	listed	0-0	不在词条清单里
+chana	loot	listed	0-0	不在词条清单里
+chana	high_risk	listed	0-0	不在词条清单里
+chana	core	listed	0-0	不在词条清单里
+chana	event	listed	0-0	不在词条清单里
+chana	dust	category	0-0	红装独立，不入池
+chana	real	category	0-0	红装独立，不入池
+chana	legacy	category	0-0	红装独立，不入池
+chana_lesser	search	listed	0-0	不在词条清单里
+chana_lesser	loot	listed	0-0	不在词条清单里
+chana_lesser	high_risk	listed	0-0	不在词条清单里
+chana_lesser	core	listed	0-0	不在词条清单里
+chana_lesser	event	listed	0-0	不在词条清单里
+chana_lesser	dust	category	0-0	红装独立，不入池
+chana_lesser	real	category	0-0	红装独立，不入池
+chana_lesser	legacy	category	0-0	红装独立，不入池
+cleaver	search	listed	1-1	
+cleaver	loot	listed	1-1	
+cleaver	high_risk	listed	1-1	
+cleaver	core	listed	1-1	
+cleaver	event	listed	1-1	
+cleaver	dust	category	0-0	
+cleaver	real	category	1-1	
+cleaver	legacy	category	0-0	
+club	search	listed	0-0	不在词条清单里
+club	loot	listed	0-0	不在词条清单里
+club	high_risk	listed	0-0	不在词条清单里
+club	core	listed	0-0	不在词条清单里
+club	event	listed	0-0	不在词条清单里
+club	dust	category	0-0	
+club	real	category	0-0	
+club	legacy	category	0-0	
+composite_bow	search	listed	2-3	不在词条清单里
+composite_bow	loot	listed	2-3	不在词条清单里
+composite_bow	high_risk	listed	2-3	不在词条清单里
+composite_bow	core	listed	2-3	不在词条清单里
+composite_bow	event	listed	2-3	不在词条清单里
+composite_bow	dust	category	0-0	
+composite_bow	real	category	1-1	
+composite_bow	legacy	category	0-0	
+crude_bow	search	listed	0-0	不在词条清单里
+crude_bow	loot	listed	0-0	不在词条清单里
+crude_bow	high_risk	listed	0-0	不在词条清单里
+crude_bow	core	listed	0-0	不在词条清单里
+crude_bow	event	listed	0-0	不在词条清单里
+crude_bow	dust	category	0-0	
+crude_bow	real	category	0-0	
+crude_bow	legacy	category	0-0	
+decapitator_blade	search	listed	1-2	不在词条清单里
+decapitator_blade	loot	listed	1-2	不在词条清单里
+decapitator_blade	high_risk	listed	1-2	不在词条清单里
+decapitator_blade	core	listed	1-2	不在词条清单里
+decapitator_blade	event	listed	1-2	不在词条清单里
+decapitator_blade	dust	category	0-0	
+decapitator_blade	real	category	1-1	
+decapitator_blade	legacy	category	0-0	
+dragonbone_siege_spear	search	listed	2-3	不在词条清单里
+dragonbone_siege_spear	loot	listed	2-3	不在词条清单里
+dragonbone_siege_spear	high_risk	listed	2-3	不在词条清单里
+dragonbone_siege_spear	core	listed	2-3	不在词条清单里
+dragonbone_siege_spear	event	listed	2-3	不在词条清单里
+dragonbone_siege_spear	dust	category	0-0	
+dragonbone_siege_spear	real	category	1-1	
+dragonbone_siege_spear	legacy	category	0-0	
+dragonscale_armor	search	listed	2-3	不在词条清单里
+dragonscale_armor	loot	listed	2-3	不在词条清单里
+dragonscale_armor	high_risk	listed	2-3	不在词条清单里
+dragonscale_armor	core	listed	2-3	不在词条清单里
+dragonscale_armor	event	listed	2-3	不在词条清单里
+dragonscale_armor	dust	category	0-0	
+dragonscale_armor	real	category	1-1	
+dragonscale_armor	legacy	category	0-0	
+dragoon_lance	search	listed	2-3	不在词条清单里
+dragoon_lance	loot	listed	2-3	不在词条清单里
+dragoon_lance	high_risk	listed	2-3	不在词条清单里
+dragoon_lance	core	listed	2-3	不在词条清单里
+dragoon_lance	event	listed	2-3	不在词条清单里
+dragoon_lance	dust	category	0-0	
+dragoon_lance	real	category	1-1	
+dragoon_lance	legacy	category	0-0	
+duanshui	search	listed	0-0	不在词条清单里
+duanshui	loot	listed	0-0	不在词条清单里
+duanshui	high_risk	listed	0-0	不在词条清单里
+duanshui	core	listed	0-0	不在词条清单里
+duanshui	event	listed	0-0	不在词条清单里
+duanshui	dust	category	0-0	红装独立，不入池
+duanshui	real	category	0-0	红装独立，不入池
+duanshui	legacy	category	0-0	红装独立，不入池
+duanshui_lesser	search	listed	0-0	不在词条清单里
+duanshui_lesser	loot	listed	0-0	不在词条清单里
+duanshui_lesser	high_risk	listed	0-0	不在词条清单里
+duanshui_lesser	core	listed	0-0	不在词条清单里
+duanshui_lesser	event	listed	0-0	不在词条清单里
+duanshui_lesser	dust	category	0-0	红装独立，不入池
+duanshui_lesser	real	category	0-0	红装独立，不入池
+duanshui_lesser	legacy	category	0-0	红装独立，不入池
+duelist_rapier	search	listed	2-3	不在词条清单里
+duelist_rapier	loot	listed	2-3	不在词条清单里
+duelist_rapier	high_risk	listed	2-3	不在词条清单里
+duelist_rapier	core	listed	2-3	不在词条清单里
+duelist_rapier	event	listed	2-3	不在词条清单里
+duelist_rapier	dust	category	0-0	
+duelist_rapier	real	category	1-1	
+duelist_rapier	legacy	category	0-0	
+etched_rune_bag	search	listed	1-2	不在词条清单里
+etched_rune_bag	loot	listed	1-2	不在词条清单里
+etched_rune_bag	high_risk	listed	1-2	不在词条清单里
+etched_rune_bag	core	listed	1-2	不在词条清单里
+etched_rune_bag	event	listed	1-2	不在词条清单里
+etched_rune_bag	dust	category	0-0	是包
+etched_rune_bag	real	category	1-1	是包
+etched_rune_bag	legacy	category	0-0	是包
+execution_blade	search	listed	2-3	不在词条清单里
+execution_blade	loot	listed	2-3	不在词条清单里
+execution_blade	high_risk	listed	2-3	不在词条清单里
+execution_blade	core	listed	2-3	不在词条清单里
+execution_blade	event	listed	2-3	不在词条清单里
+execution_blade	dust	category	0-0	
+execution_blade	real	category	1-1	
+execution_blade	legacy	category	0-0	
+executioner_axe	search	listed	2-3	不在词条清单里
+executioner_axe	loot	listed	2-3	不在词条清单里
+executioner_axe	high_risk	listed	2-3	不在词条清单里
+executioner_axe	core	listed	2-3	不在词条清单里
+executioner_axe	event	listed	2-3	不在词条清单里
+executioner_axe	dust	category	0-0	
+executioner_axe	real	category	1-1	
+executioner_axe	legacy	category	0-0	
+fanny_pack	search	listed	1-1	不在词条清单里
+fanny_pack	loot	listed	1-1	不在词条清单里
+fanny_pack	high_risk	listed	1-1	不在词条清单里
+fanny_pack	core	listed	1-1	不在词条清单里
+fanny_pack	event	listed	1-1	不在词条清单里
+fanny_pack	dust	category	0-0	是包
+fanny_pack	real	category	1-1	是包
+fanny_pack	legacy	category	0-0	是包
+felling_axe	search	listed	0-0	不在词条清单里
+felling_axe	loot	listed	0-0	不在词条清单里
+felling_axe	high_risk	listed	0-0	不在词条清单里
+felling_axe	core	listed	0-0	不在词条清单里
+felling_axe	event	listed	0-0	不在词条清单里
+felling_axe	dust	category	0-0	
+felling_axe	real	category	0-0	
+felling_axe	legacy	category	0-0	
+festering_blade	search	listed	2-3	不在词条清单里
+festering_blade	loot	listed	2-3	不在词条清单里
+festering_blade	high_risk	listed	2-3	不在词条清单里
+festering_blade	core	listed	2-3	不在词条清单里
+festering_blade	event	listed	2-3	不在词条清单里
+festering_blade	dust	category	0-0	
+festering_blade	real	category	1-1	
+festering_blade	legacy	category	0-0	
+flame_berserker_twin_axes	search	listed	3-4	不在词条清单里
+flame_berserker_twin_axes	loot	listed	3-4	不在词条清单里
+flame_berserker_twin_axes	high_risk	listed	3-4	不在词条清单里
+flame_berserker_twin_axes	core	listed	3-4	不在词条清单里
+flame_berserker_twin_axes	event	listed	3-4	不在词条清单里
+flame_berserker_twin_axes	dust	category	0-0	
+flame_berserker_twin_axes	real	category	1-1	
+flame_berserker_twin_axes	legacy	category	0-0	
+flame_bonesteel_broadsword	search	listed	3-4	不在词条清单里
+flame_bonesteel_broadsword	loot	listed	3-4	不在词条清单里
+flame_bonesteel_broadsword	high_risk	listed	3-4	不在词条清单里
+flame_bonesteel_broadsword	core	listed	3-4	不在词条清单里
+flame_bonesteel_broadsword	event	listed	3-4	不在词条清单里
+flame_bonesteel_broadsword	dust	category	0-0	
+flame_bonesteel_broadsword	real	category	1-1	
+flame_bonesteel_broadsword	legacy	category	0-0	
+flame_bonesteel_spear	search	listed	3-4	不在词条清单里
+flame_bonesteel_spear	loot	listed	3-4	不在词条清单里
+flame_bonesteel_spear	high_risk	listed	3-4	不在词条清单里
+flame_bonesteel_spear	core	listed	3-4	不在词条清单里
+flame_bonesteel_spear	event	listed	3-4	不在词条清单里
+flame_bonesteel_spear	dust	category	0-0	
+flame_bonesteel_spear	real	category	1-1	
+flame_bonesteel_spear	legacy	category	0-0	
+flame_composite_bow	search	listed	3-4	不在词条清单里
+flame_composite_bow	loot	listed	3-4	不在词条清单里
+flame_composite_bow	high_risk	listed	3-4	不在词条清单里
+flame_composite_bow	core	listed	3-4	不在词条清单里
+flame_composite_bow	event	listed	3-4	不在词条清单里
+flame_composite_bow	dust	category	0-0	
+flame_composite_bow	real	category	1-1	
+flame_composite_bow	legacy	category	0-0	
+flame_execution_blade	search	listed	3-4	不在词条清单里
+flame_execution_blade	loot	listed	3-4	不在词条清单里
+flame_execution_blade	high_risk	listed	3-4	不在词条清单里
+flame_execution_blade	core	listed	3-4	不在词条清单里
+flame_execution_blade	event	listed	3-4	不在词条清单里
+flame_execution_blade	dust	category	0-0	
+flame_execution_blade	real	category	1-1	
+flame_execution_blade	legacy	category	0-0	
+flame_executioner_axe	search	listed	3-4	不在词条清单里
+flame_executioner_axe	loot	listed	3-4	不在词条清单里
+flame_executioner_axe	high_risk	listed	3-4	不在词条清单里
+flame_executioner_axe	core	listed	3-4	不在词条清单里
+flame_executioner_axe	event	listed	3-4	不在词条清单里
+flame_executioner_axe	dust	category	0-0	
+flame_executioner_axe	real	category	1-1	
+flame_executioner_axe	legacy	category	0-0	
+flame_fang	search	listed	3-4	不在词条清单里
+flame_fang	loot	listed	3-4	不在词条清单里
+flame_fang	high_risk	listed	3-4	不在词条清单里
+flame_fang	core	listed	3-4	不在词条清单里
+flame_fang	event	listed	3-4	不在词条清单里
+flame_fang	dust	category	0-0	
+flame_fang	real	category	1-1	
+flame_fang	legacy	category	0-0	
+flame_meteor_maul	search	listed	3-4	不在词条清单里
+flame_meteor_maul	loot	listed	3-4	不在词条清单里
+flame_meteor_maul	high_risk	listed	3-4	不在词条清单里
+flame_meteor_maul	core	listed	3-4	不在词条清单里
+flame_meteor_maul	event	listed	3-4	不在词条清单里
+flame_meteor_maul	dust	category	0-0	
+flame_meteor_maul	real	category	1-1	
+flame_meteor_maul	legacy	category	0-0	
+flaying_hooks	search	listed	2-3	不在词条清单里
+flaying_hooks	loot	listed	2-3	不在词条清单里
+flaying_hooks	high_risk	listed	2-3	不在词条清单里
+flaying_hooks	core	listed	2-3	不在词条清单里
+flaying_hooks	event	listed	2-3	不在词条清单里
+flaying_hooks	dust	category	0-0	
+flaying_hooks	real	category	1-1	
+flaying_hooks	legacy	category	0-0	
+frost_bloodoath_axe	search	listed	3-4	不在词条清单里
+frost_bloodoath_axe	loot	listed	3-4	不在词条清单里
+frost_bloodoath_axe	high_risk	listed	3-4	不在词条清单里
+frost_bloodoath_axe	core	listed	3-4	不在词条清单里
+frost_bloodoath_axe	event	listed	3-4	不在词条清单里
+frost_bloodoath_axe	dust	category	0-0	
+frost_bloodoath_axe	real	category	1-1	
+frost_bloodoath_axe	legacy	category	0-0	
+frost_bonesteel_greatsword	search	listed	3-4	不在词条清单里
+frost_bonesteel_greatsword	loot	listed	3-4	不在词条清单里
+frost_bonesteel_greatsword	high_risk	listed	3-4	不在词条清单里
+frost_bonesteel_greatsword	core	listed	3-4	不在词条清单里
+frost_bonesteel_greatsword	event	listed	3-4	不在词条清单里
+frost_bonesteel_greatsword	dust	category	0-0	
+frost_bonesteel_greatsword	real	category	1-1	
+frost_bonesteel_greatsword	legacy	category	0-0	
+frost_dragoon_lance	search	listed	3-4	不在词条清单里
+frost_dragoon_lance	loot	listed	3-4	不在词条清单里
+frost_dragoon_lance	high_risk	listed	3-4	不在词条清单里
+frost_dragoon_lance	core	listed	3-4	不在词条清单里
+frost_dragoon_lance	event	listed	3-4	不在词条清单里
+frost_dragoon_lance	dust	category	0-0	
+frost_dragoon_lance	real	category	1-1	
+frost_dragoon_lance	legacy	category	0-0	
+frost_fang	search	listed	3-4	不在词条清单里
+frost_fang	loot	listed	3-4	不在词条清单里
+frost_fang	high_risk	listed	3-4	不在词条清单里
+frost_fang	core	listed	3-4	不在词条清单里
+frost_fang	event	listed	3-4	不在词条清单里
+frost_fang	dust	category	0-0	
+frost_fang	real	category	1-1	
+frost_fang	legacy	category	0-0	
+grand_magus_staff	search	listed	3-4	
+grand_magus_staff	loot	listed	3-4	
+grand_magus_staff	high_risk	listed	3-4	
+grand_magus_staff	core	listed	3-4	
+grand_magus_staff	event	listed	3-4	
+grand_magus_staff	dust	category	0-0	
+grand_magus_staff	real	category	1-1	
+grand_magus_staff	legacy	category	0-0	
+granite_maul	search	listed	1-2	不在词条清单里
+granite_maul	loot	listed	1-2	不在词条清单里
+granite_maul	high_risk	listed	1-2	不在词条清单里
+granite_maul	core	listed	1-2	不在词条清单里
+granite_maul	event	listed	1-2	不在词条清单里
+granite_maul	dust	category	0-0	
+granite_maul	real	category	1-1	
+granite_maul	legacy	category	0-0	
+great_axe	search	listed	1-1	不在词条清单里
+great_axe	loot	listed	1-1	不在词条清单里
+great_axe	high_risk	listed	1-1	不在词条清单里
+great_axe	core	listed	1-1	不在词条清单里
+great_axe	event	listed	1-1	不在词条清单里
+great_axe	dust	category	0-0	
+great_axe	real	category	1-1	
+great_axe	legacy	category	0-0	
+great_club	search	listed	1-1	不在词条清单里
+great_club	loot	listed	1-1	不在词条清单里
+great_club	high_risk	listed	1-1	不在词条清单里
+great_club	core	listed	1-1	不在词条清单里
+great_club	event	listed	1-1	不在词条清单里
+great_club	dust	category	0-0	
+great_club	real	category	1-1	
+great_club	legacy	category	0-0	
+greatsword	search	listed	1-1	不在词条清单里
+greatsword	loot	listed	1-1	不在词条清单里
+greatsword	high_risk	listed	1-1	不在词条清单里
+greatsword	core	listed	1-1	不在词条清单里
+greatsword	event	listed	1-1	不在词条清单里
+greatsword	dust	category	0-0	
+greatsword	real	category	1-1	
+greatsword	legacy	category	0-0	
+guanri	search	listed	0-0	不在词条清单里
+guanri	loot	listed	0-0	不在词条清单里
+guanri	high_risk	listed	0-0	不在词条清单里
+guanri	core	listed	0-0	不在词条清单里
+guanri	event	listed	0-0	不在词条清单里
+guanri	dust	category	0-0	红装独立，不入池
+guanri	real	category	0-0	红装独立，不入池
+guanri	legacy	category	0-0	红装独立，不入池
+guanri_lesser	search	listed	0-0	不在词条清单里
+guanri_lesser	loot	listed	0-0	不在词条清单里
+guanri_lesser	high_risk	listed	0-0	不在词条清单里
+guanri_lesser	core	listed	0-0	不在词条清单里
+guanri_lesser	event	listed	0-0	不在词条清单里
+guanri_lesser	dust	category	0-0	红装独立，不入池
+guanri_lesser	real	category	0-0	红装独立，不入池
+guanri_lesser	legacy	category	0-0	红装独立，不入池
+halberd	search	listed	1-2	不在词条清单里
+halberd	loot	listed	1-2	不在词条清单里
+halberd	high_risk	listed	1-2	不在词条清单里
+halberd	core	listed	1-2	不在词条清单里
+halberd	event	listed	1-2	不在词条清单里
+halberd	dust	category	0-0	
+halberd	real	category	1-1	
+halberd	legacy	category	0-0	
+hand_axe	search	listed	0-0	不在词条清单里
+hand_axe	loot	listed	0-0	不在词条清单里
+hand_axe	high_risk	listed	0-0	不在词条清单里
+hand_axe	core	listed	0-0	不在词条清单里
+hand_axe	event	listed	0-0	不在词条清单里
+hand_axe	dust	category	0-0	
+hand_axe	real	category	0-0	
+hand_axe	legacy	category	0-0	
+hand_crossbow	search	listed	0-0	不在词条清单里
+hand_crossbow	loot	listed	0-0	不在词条清单里
+hand_crossbow	high_risk	listed	0-0	不在词条清单里
+hand_crossbow	core	listed	0-0	不在词条清单里
+hand_crossbow	event	listed	0-0	不在词条清单里
+hand_crossbow	dust	category	0-0	
+hand_crossbow	real	category	0-0	
+hand_crossbow	legacy	category	0-0	
+hardwood_spear	search	listed	1-2	不在词条清单里
+hardwood_spear	loot	listed	1-2	不在词条清单里
+hardwood_spear	high_risk	listed	1-2	不在词条清单里
+hardwood_spear	core	listed	1-2	不在词条清单里
+hardwood_spear	event	listed	1-2	不在词条清单里
+hardwood_spear	dust	category	0-0	
+hardwood_spear	real	category	1-1	
+hardwood_spear	legacy	category	0-0	
+heavy_crossbow	search	listed	2-3	不在词条清单里
+heavy_crossbow	loot	listed	2-3	不在词条清单里
+heavy_crossbow	high_risk	listed	2-3	不在词条清单里
+heavy_crossbow	core	listed	2-3	不在词条清单里
+heavy_crossbow	event	listed	2-3	不在词条清单里
+heavy_crossbow	dust	category	0-0	
+heavy_crossbow	real	category	1-1	
+heavy_crossbow	legacy	category	0-0	
+herb_pouch	search	listed	1-1	不在词条清单里
+herb_pouch	loot	listed	1-1	不在词条清单里
+herb_pouch	high_risk	listed	1-1	不在词条清单里
+herb_pouch	core	listed	1-1	不在词条清单里
+herb_pouch	event	listed	1-1	不在词条清单里
+herb_pouch	dust	category	0-0	是包
+herb_pouch	real	category	1-1	是包
+herb_pouch	legacy	category	0-0	是包
+hierophant_staff	search	listed	2-3	不在词条清单里
+hierophant_staff	loot	listed	2-3	不在词条清单里
+hierophant_staff	high_risk	listed	2-3	不在词条清单里
+hierophant_staff	core	listed	2-3	不在词条清单里
+hierophant_staff	event	listed	2-3	不在词条清单里
+hierophant_staff	dust	category	0-0	
+hierophant_staff	real	category	1-1	
+hierophant_staff	legacy	category	0-0	
+hook_glaive	search	listed	2-3	不在词条清单里
+hook_glaive	loot	listed	2-3	不在词条清单里
+hook_glaive	high_risk	listed	2-3	不在词条清单里
+hook_glaive	core	listed	2-3	不在词条清单里
+hook_glaive	event	listed	2-3	不在词条清单里
+hook_glaive	dust	category	0-0	
+hook_glaive	real	category	1-1	
+hook_glaive	legacy	category	0-0	
+horn_bow	search	listed	1-2	不在词条清单里
+horn_bow	loot	listed	1-2	不在词条清单里
+horn_bow	high_risk	listed	1-2	不在词条清单里
+horn_bow	core	listed	1-2	不在词条清单里
+horn_bow	event	listed	1-2	不在词条清单里
+horn_bow	dust	category	0-0	
+horn_bow	real	category	1-1	
+horn_bow	legacy	category	0-0	
+horse_halberd	search	listed	2-3	不在词条清单里
+horse_halberd	loot	listed	2-3	不在词条清单里
+horse_halberd	high_risk	listed	2-3	不在词条清单里
+horse_halberd	core	listed	2-3	不在词条清单里
+horse_halberd	event	listed	2-3	不在词条清单里
+horse_halberd	dust	category	0-0	
+horse_halberd	real	category	1-1	
+horse_halberd	legacy	category	0-0	
+hunting_bag	search	listed	1-2	不在词条清单里
+hunting_bag	loot	listed	1-2	不在词条清单里
+hunting_bag	high_risk	listed	1-2	不在词条清单里
+hunting_bag	core	listed	1-2	不在词条清单里
+hunting_bag	event	listed	1-2	不在词条清单里
+hunting_bag	dust	category	0-0	是包
+hunting_bag	real	category	1-1	是包
+hunting_bag	legacy	category	0-0	是包
+imperial_sword	search	listed	3-4	不在词条清单里
+imperial_sword	loot	listed	3-4	不在词条清单里
+imperial_sword	high_risk	listed	3-4	不在词条清单里
+imperial_sword	core	listed	3-4	不在词条清单里
+imperial_sword	event	listed	3-4	不在词条清单里
+imperial_sword	dust	category	0-0	
+imperial_sword	real	category	1-1	
+imperial_sword	legacy	category	0-0	
+iron_spear	search	listed	1-2	不在词条清单里
+iron_spear	loot	listed	1-2	不在词条清单里
+iron_spear	high_risk	listed	1-2	不在词条清单里
+iron_spear	core	listed	1-2	不在词条清单里
+iron_spear	event	listed	1-2	不在词条清单里
+iron_spear	dust	category	0-0	
+iron_spear	real	category	1-1	
+iron_spear	legacy	category	0-0	
+ironwood_broadsword	search	listed	1-2	不在词条清单里
+ironwood_broadsword	loot	listed	1-2	不在词条清单里
+ironwood_broadsword	high_risk	listed	1-2	不在词条清单里
+ironwood_broadsword	core	listed	1-2	不在词条清单里
+ironwood_broadsword	event	listed	1-2	不在词条清单里
+ironwood_broadsword	dust	category	0-0	
+ironwood_broadsword	real	category	1-1	
+ironwood_broadsword	legacy	category	0-0	
+ironwood_steel_sword	search	listed	2-3	不在词条清单里
+ironwood_steel_sword	loot	listed	2-3	不在词条清单里
+ironwood_steel_sword	high_risk	listed	2-3	不在词条清单里
+ironwood_steel_sword	core	listed	2-3	不在词条清单里
+ironwood_steel_sword	event	listed	2-3	不在词条清单里
+ironwood_steel_sword	dust	category	0-0	
+ironwood_steel_sword	real	category	1-1	
+ironwood_steel_sword	legacy	category	0-0	
+jimie	search	listed	0-0	不在词条清单里
+jimie	loot	listed	0-0	不在词条清单里
+jimie	high_risk	listed	0-0	不在词条清单里
+jimie	core	listed	0-0	不在词条清单里
+jimie	event	listed	0-0	不在词条清单里
+jimie	dust	category	0-0	红装独立，不入池
+jimie	real	category	0-0	红装独立，不入池
+jimie	legacy	category	0-0	红装独立，不入池
+jimie_lesser	search	listed	0-0	不在词条清单里
+jimie_lesser	loot	listed	0-0	不在词条清单里
+jimie_lesser	high_risk	listed	0-0	不在词条清单里
+jimie_lesser	core	listed	0-0	不在词条清单里
+jimie_lesser	event	listed	0-0	不在词条清单里
+jimie_lesser	dust	category	0-0	红装独立，不入池
+jimie_lesser	real	category	0-0	红装独立，不入池
+jimie_lesser	legacy	category	0-0	红装独立，不入池
+kite_shield	search	listed	1-2	
+kite_shield	loot	listed	1-2	
+kite_shield	high_risk	listed	1-2	
+kite_shield	core	listed	1-2	
+kite_shield	event	listed	1-2	
+kite_shield	dust	category	0-0	
+kite_shield	real	category	1-1	
+kite_shield	legacy	category	0-0	
+knife	search	listed	0-0	
+knife	loot	listed	0-0	
+knife	high_risk	listed	0-0	
+knife	core	listed	0-0	
+knife	event	listed	0-0	
+knife	dust	category	0-0	
+knife	real	category	0-0	
+knife	legacy	category	0-0	
+knight_plate	search	listed	2-3	
+knight_plate	loot	listed	2-3	
+knight_plate	high_risk	listed	2-3	
+knight_plate	core	listed	2-3	
+knight_plate	event	listed	2-3	
+knight_plate	dust	category	0-0	
+knight_plate	real	category	1-1	
+knight_plate	legacy	category	0-0	
+leather_armor	search	listed	1-1	
+leather_armor	loot	listed	1-1	
+leather_armor	high_risk	listed	1-1	
+leather_armor	core	listed	1-1	
+leather_armor	event	listed	1-1	
+leather_armor	dust	category	0-0	
+leather_armor	real	category	1-1	
+leather_armor	legacy	category	0-0	
+legion_tower_shield	search	listed	2-3	不在词条清单里
+legion_tower_shield	loot	listed	2-3	不在词条清单里
+legion_tower_shield	high_risk	listed	2-3	不在词条清单里
+legion_tower_shield	core	listed	2-3	不在词条清单里
+legion_tower_shield	event	listed	2-3	不在词条清单里
+legion_tower_shield	dust	category	0-0	
+legion_tower_shield	real	category	1-1	
+legion_tower_shield	legacy	category	0-0	
+light_crossbow	search	listed	1-1	不在词条清单里
+light_crossbow	loot	listed	1-1	不在词条清单里
+light_crossbow	high_risk	listed	1-1	不在词条清单里
+light_crossbow	core	listed	1-1	不在词条清单里
+light_crossbow	event	listed	1-1	不在词条清单里
+light_crossbow	dust	category	0-0	
+light_crossbow	real	category	1-1	
+light_crossbow	legacy	category	0-0	
+lone_king_pack	search	listed	1-2	不在词条清单里
+lone_king_pack	loot	listed	1-2	不在词条清单里
+lone_king_pack	high_risk	listed	1-2	不在词条清单里
+lone_king_pack	core	listed	1-2	不在词条清单里
+lone_king_pack	event	listed	1-2	不在词条清单里
+lone_king_pack	dust	category	0-0	是包
+lone_king_pack	real	category	1-1	是包
+lone_king_pack	legacy	category	0-0	是包
+long_spear	search	listed	1-1	不在词条清单里
+long_spear	loot	listed	1-1	不在词条清单里
+long_spear	high_risk	listed	1-1	不在词条清单里
+long_spear	core	listed	1-1	不在词条清单里
+long_spear	event	listed	1-1	不在词条清单里
+long_spear	dust	category	0-0	
+long_spear	real	category	1-1	
+long_spear	legacy	category	0-0	
+longbow	search	listed	1-2	不在词条清单里
+longbow	loot	listed	1-2	不在词条清单里
+longbow	high_risk	listed	1-2	不在词条清单里
+longbow	core	listed	1-2	不在词条清单里
+longbow	event	listed	1-2	不在词条清单里
+longbow	dust	category	0-0	
+longbow	real	category	1-1	
+longbow	legacy	category	0-0	
+longsword	search	listed	1-1	不在词条清单里
+longsword	loot	listed	1-1	不在词条清单里
+longsword	high_risk	listed	1-1	不在词条清单里
+longsword	core	listed	1-1	不在词条清单里
+longsword	event	listed	1-1	不在词条清单里
+longsword	dust	category	0-0	
+longsword	real	category	1-1	
+longsword	legacy	category	0-0	
+mage_staff	search	listed	1-2	不在词条清单里
+mage_staff	loot	listed	1-2	不在词条清单里
+mage_staff	high_risk	listed	1-2	不在词条清单里
+mage_staff	core	listed	1-2	不在词条清单里
+mage_staff	event	listed	1-2	不在词条清单里
+mage_staff	dust	category	0-0	
+mage_staff	real	category	1-1	
+mage_staff	legacy	category	0-0	
+magic_staff	search	listed	1-1	不在词条清单里
+magic_staff	loot	listed	1-1	不在词条清单里
+magic_staff	high_risk	listed	1-1	不在词条清单里
+magic_staff	core	listed	1-1	不在词条清单里
+magic_staff	event	listed	1-1	不在词条清单里
+magic_staff	dust	category	0-0	
+magic_staff	real	category	1-1	
+magic_staff	legacy	category	0-0	
+magus_staff	search	listed	2-3	不在词条清单里
+magus_staff	loot	listed	2-3	不在词条清单里
+magus_staff	high_risk	listed	2-3	不在词条清单里
+magus_staff	core	listed	2-3	不在词条清单里
+magus_staff	event	listed	2-3	不在词条清单里
+magus_staff	dust	category	0-0	
+magus_staff	real	category	1-1	
+magus_staff	legacy	category	0-0	
+meteor_maul	search	listed	2-3	不在词条清单里
+meteor_maul	loot	listed	2-3	不在词条清单里
+meteor_maul	high_risk	listed	2-3	不在词条清单里
+meteor_maul	core	listed	2-3	不在词条清单里
+meteor_maul	event	listed	2-3	不在词条清单里
+meteor_maul	dust	category	0-0	
+meteor_maul	real	category	1-1	
+meteor_maul	legacy	category	0-0	
+mithril_sword	search	listed	2-3	不在词条清单里
+mithril_sword	loot	listed	2-3	不在词条清单里
+mithril_sword	high_risk	listed	2-3	不在词条清单里
+mithril_sword	core	listed	2-3	不在词条清单里
+mithril_sword	event	listed	2-3	不在词条清单里
+mithril_sword	dust	category	0-0	
+mithril_sword	real	category	1-1	
+mithril_sword	legacy	category	0-0	
+monster_hunter_spear	search	listed	2-3	不在词条清单里
+monster_hunter_spear	loot	listed	2-3	不在词条清单里
+monster_hunter_spear	high_risk	listed	2-3	不在词条清单里
+monster_hunter_spear	core	listed	2-3	不在词条清单里
+monster_hunter_spear	event	listed	2-3	不在词条清单里
+monster_hunter_spear	dust	category	0-0	
+monster_hunter_spear	real	category	1-1	
+monster_hunter_spear	legacy	category	0-0	
+oathkeeper_sword	search	listed	2-3	不在词条清单里
+oathkeeper_sword	loot	listed	2-3	不在词条清单里
+oathkeeper_sword	high_risk	listed	2-3	不在词条清单里
+oathkeeper_sword	core	listed	2-3	不在词条清单里
+oathkeeper_sword	event	listed	2-3	不在词条清单里
+oathkeeper_sword	dust	category	0-0	
+oathkeeper_sword	real	category	1-1	
+oathkeeper_sword	legacy	category	0-0	
+pendulum_blade	search	listed	1-2	不在词条清单里
+pendulum_blade	loot	listed	1-2	不在词条清单里
+pendulum_blade	high_risk	listed	1-2	不在词条清单里
+pendulum_blade	core	listed	1-2	不在词条清单里
+pendulum_blade	event	listed	1-2	不在词条清单里
+pendulum_blade	dust	category	0-0	
+pendulum_blade	real	category	1-1	
+pendulum_blade	legacy	category	0-0	
+plate_cuirass	search	listed	1-2	不在词条清单里
+plate_cuirass	loot	listed	1-2	不在词条清单里
+plate_cuirass	high_risk	listed	1-2	不在词条清单里
+plate_cuirass	core	listed	1-2	不在词条清单里
+plate_cuirass	event	listed	1-2	不在词条清单里
+plate_cuirass	dust	category	0-0	
+plate_cuirass	real	category	1-1	
+plate_cuirass	legacy	category	0-0	
+poisoned_knife	search	listed	2-3	不在词条清单里
+poisoned_knife	loot	listed	2-3	不在词条清单里
+poisoned_knife	high_risk	listed	2-3	不在词条清单里
+poisoned_knife	core	listed	2-3	不在词条清单里
+poisoned_knife	event	listed	2-3	不在词条清单里
+poisoned_knife	dust	category	0-0	
+poisoned_knife	real	category	1-1	
+poisoned_knife	legacy	category	0-0	
+pole_axe	search	listed	1-1	不在词条清单里
+pole_axe	loot	listed	1-1	不在词条清单里
+pole_axe	high_risk	listed	1-1	不在词条清单里
+pole_axe	core	listed	1-1	不在词条清单里
+pole_axe	event	listed	1-1	不在词条清单里
+pole_axe	dust	category	0-0	
+pole_axe	real	category	1-1	
+pole_axe	legacy	category	0-0	
+poxiao	search	listed	0-0	不在词条清单里
+poxiao	loot	listed	0-0	不在词条清单里
+poxiao	high_risk	listed	0-0	不在词条清单里
+poxiao	core	listed	0-0	不在词条清单里
+poxiao	event	listed	0-0	不在词条清单里
+poxiao	dust	category	0-0	红装独立，不入池
+poxiao	real	category	0-0	红装独立，不入池
+poxiao	legacy	category	0-0	红装独立，不入池
+poxiao_lesser	search	listed	0-0	不在词条清单里
+poxiao_lesser	loot	listed	0-0	不在词条清单里
+poxiao_lesser	high_risk	listed	0-0	不在词条清单里
+poxiao_lesser	core	listed	0-0	不在词条清单里
+poxiao_lesser	event	listed	0-0	不在词条清单里
+poxiao_lesser	dust	category	0-0	红装独立，不入池
+poxiao_lesser	real	category	0-0	红装独立，不入池
+poxiao_lesser	legacy	category	0-0	红装独立，不入池
+quenched_dagger	search	listed	1-1	
+quenched_dagger	loot	listed	1-1	
+quenched_dagger	high_risk	listed	1-1	
+quenched_dagger	core	listed	1-1	
+quenched_dagger	event	listed	1-1	
+quenched_dagger	dust	category	0-0	
+quenched_dagger	real	category	1-1	
+quenched_dagger	legacy	category	0-0	
+quickcast_wand	search	listed	2-3	不在词条清单里
+quickcast_wand	loot	listed	2-3	不在词条清单里
+quickcast_wand	high_risk	listed	2-3	不在词条清单里
+quickcast_wand	core	listed	2-3	不在词条清单里
+quickcast_wand	event	listed	2-3	不在词条清单里
+quickcast_wand	dust	category	0-0	
+quickcast_wand	real	category	1-1	
+quickcast_wand	legacy	category	0-0	
+quiver	search	listed	1-1	不在词条清单里
+quiver	loot	listed	1-1	不在词条清单里
+quiver	high_risk	listed	1-1	不在词条清单里
+quiver	core	listed	1-1	不在词条清单里
+quiver	event	listed	1-1	不在词条清单里
+quiver	dust	category	0-0	是包
+quiver	real	category	1-1	是包
+quiver	legacy	category	0-0	是包
+repeating_crossbow	search	listed	2-3	不在词条清单里
+repeating_crossbow	loot	listed	2-3	不在词条清单里
+repeating_crossbow	high_risk	listed	2-3	不在词条清单里
+repeating_crossbow	core	listed	2-3	不在词条清单里
+repeating_crossbow	event	listed	2-3	不在词条清单里
+repeating_crossbow	dust	category	0-0	
+repeating_crossbow	real	category	1-1	
+repeating_crossbow	legacy	category	0-0	
+riposte_buckler	search	listed	2-3	
+riposte_buckler	loot	listed	2-3	
+riposte_buckler	high_risk	listed	2-3	
+riposte_buckler	core	listed	2-3	
+riposte_buckler	event	listed	2-3	
+riposte_buckler	dust	category	0-0	
+riposte_buckler	real	category	1-1	
+riposte_buckler	legacy	category	0-0	
+round_shield	search	listed	1-1	
+round_shield	loot	listed	1-1	
+round_shield	high_risk	listed	1-1	
+round_shield	core	listed	1-1	
+round_shield	event	listed	1-1	
+round_shield	dust	category	0-0	
+round_shield	real	category	1-1	
+round_shield	legacy	category	0-0	
+rune_pouch	search	listed	3-4	不在词条清单里
+rune_pouch	loot	listed	3-4	不在词条清单里
+rune_pouch	high_risk	listed	3-4	不在词条清单里
+rune_pouch	core	listed	3-4	不在词条清单里
+rune_pouch	event	listed	3-4	不在词条清单里
+rune_pouch	dust	category	0-0	是包
+rune_pouch	real	category	1-1	是包
+rune_pouch	legacy	category	0-0	是包
+sack	search	listed	0-0	不在词条清单里
+sack	loot	listed	0-0	不在词条清单里
+sack	high_risk	listed	0-0	不在词条清单里
+sack	core	listed	0-0	不在词条清单里
+sack	event	listed	0-0	不在词条清单里
+sack	dust	category	0-0	是包
+sack	real	category	0-0	是包
+sack	legacy	category	0-0	是包
+scimitar	search	listed	1-1	
+scimitar	loot	listed	1-1	
+scimitar	high_risk	listed	1-1	
+scimitar	core	listed	1-1	
+scimitar	event	listed	1-1	
+scimitar	dust	category	0-0	
+scimitar	real	category	1-1	
+scimitar	legacy	category	0-0	
+serpent_fang_bow	search	listed	2-3	不在词条清单里
+serpent_fang_bow	loot	listed	2-3	不在词条清单里
+serpent_fang_bow	high_risk	listed	2-3	不在词条清单里
+serpent_fang_bow	core	listed	2-3	不在词条清单里
+serpent_fang_bow	event	listed	2-3	不在词条清单里
+serpent_fang_bow	dust	category	0-0	
+serpent_fang_bow	real	category	1-1	
+serpent_fang_bow	legacy	category	0-0	
+short_spear	search	listed	1-1	不在词条清单里
+short_spear	loot	listed	1-1	不在词条清单里
+short_spear	high_risk	listed	1-1	不在词条清单里
+short_spear	core	listed	1-1	不在词条清单里
+short_spear	event	listed	1-1	不在词条清单里
+short_spear	dust	category	0-0	
+short_spear	real	category	1-1	
+short_spear	legacy	category	0-0	
+shortbow	search	listed	1-1	不在词条清单里
+shortbow	loot	listed	1-1	不在词条清单里
+shortbow	high_risk	listed	1-1	不在词条清单里
+shortbow	core	listed	1-1	不在词条清单里
+shortbow	event	listed	1-1	不在词条清单里
+shortbow	dust	category	0-0	
+shortbow	real	category	1-1	
+shortbow	legacy	category	0-0	
+shortsword	search	listed	0-0	
+shortsword	loot	listed	0-0	
+shortsword	high_risk	listed	0-0	
+shortsword	core	listed	0-0	
+shortsword	event	listed	0-0	
+shortsword	dust	category	0-0	
+shortsword	real	category	0-0	
+shortsword	legacy	category	0-0	
+shuangsheng	search	listed	0-0	不在词条清单里
+shuangsheng	loot	listed	0-0	不在词条清单里
+shuangsheng	high_risk	listed	0-0	不在词条清单里
+shuangsheng	core	listed	0-0	不在词条清单里
+shuangsheng	event	listed	0-0	不在词条清单里
+shuangsheng	dust	category	0-0	红装独立，不入池
+shuangsheng	real	category	0-0	红装独立，不入池
+shuangsheng	legacy	category	0-0	红装独立，不入池
+shuangsheng_lesser	search	listed	0-0	不在词条清单里
+shuangsheng_lesser	loot	listed	0-0	不在词条清单里
+shuangsheng_lesser	high_risk	listed	0-0	不在词条清单里
+shuangsheng_lesser	core	listed	0-0	不在词条清单里
+shuangsheng_lesser	event	listed	0-0	不在词条清单里
+shuangsheng_lesser	dust	category	0-0	红装独立，不入池
+shuangsheng_lesser	real	category	0-0	红装独立，不入池
+shuangsheng_lesser	legacy	category	0-0	红装独立，不入池
+siege_hammer	search	listed	1-2	不在词条清单里
+siege_hammer	loot	listed	1-2	不在词条清单里
+siege_hammer	high_risk	listed	1-2	不在词条清单里
+siege_hammer	core	listed	1-2	不在词条清单里
+siege_hammer	event	listed	1-2	不在词条清单里
+siege_hammer	dust	category	0-0	
+siege_hammer	real	category	1-1	
+siege_hammer	legacy	category	0-0	
+siege_spear	search	listed	1-2	不在词条清单里
+siege_spear	loot	listed	1-2	不在词条清单里
+siege_spear	high_risk	listed	1-2	不在词条清单里
+siege_spear	core	listed	1-2	不在词条清单里
+siege_spear	event	listed	1-2	不在词条清单里
+siege_spear	dust	category	0-0	
+siege_spear	real	category	1-1	
+siege_spear	legacy	category	0-0	
+silent_blade	search	listed	2-3	不在词条清单里
+silent_blade	loot	listed	2-3	不在词条清单里
+silent_blade	high_risk	listed	2-3	不在词条清单里
+silent_blade	core	listed	2-3	不在词条清单里
+silent_blade	event	listed	2-3	不在词条清单里
+silent_blade	dust	category	0-0	
+silent_blade	real	category	1-1	
+silent_blade	legacy	category	0-0	
+spiked_club	search	listed	1-2	不在词条清单里
+spiked_club	loot	listed	1-2	不在词条清单里
+spiked_club	high_risk	listed	1-2	不在词条清单里
+spiked_club	core	listed	1-2	不在词条清单里
+spiked_club	event	listed	1-2	不在词条清单里
+spiked_club	dust	category	0-0	
+spiked_club	real	category	1-1	
+spiked_club	legacy	category	0-0	
+steel_axe	search	listed	1-2	不在词条清单里
+steel_axe	loot	listed	1-2	不在词条清单里
+steel_axe	high_risk	listed	1-2	不在词条清单里
+steel_axe	core	listed	1-2	不在词条清单里
+steel_axe	event	listed	1-2	不在词条清单里
+steel_axe	dust	category	0-0	
+steel_axe	real	category	1-1	
+steel_axe	legacy	category	0-0	
+steel_bow	search	listed	2-3	不在词条清单里
+steel_bow	loot	listed	2-3	不在词条清单里
+steel_bow	high_risk	listed	2-3	不在词条清单里
+steel_bow	core	listed	2-3	不在词条清单里
+steel_bow	event	listed	2-3	不在词条清单里
+steel_bow	dust	category	0-0	
+steel_bow	real	category	1-1	
+steel_bow	legacy	category	0-0	
+steel_broadsword	search	listed	1-2	不在词条清单里
+steel_broadsword	loot	listed	1-2	不在词条清单里
+steel_broadsword	high_risk	listed	1-2	不在词条清单里
+steel_broadsword	core	listed	1-2	不在词条清单里
+steel_broadsword	event	listed	1-2	不在词条清单里
+steel_broadsword	dust	category	0-0	
+steel_broadsword	real	category	1-1	
+steel_broadsword	legacy	category	0-0	
+steel_crossbow	search	listed	1-2	不在词条清单里
+steel_crossbow	loot	listed	1-2	不在词条清单里
+steel_crossbow	high_risk	listed	1-2	不在词条清单里
+steel_crossbow	core	listed	1-2	不在词条清单里
+steel_crossbow	event	listed	1-2	不在词条清单里
+steel_crossbow	dust	category	0-0	
+steel_crossbow	real	category	1-1	
+steel_crossbow	legacy	category	0-0	
+steel_great_axe	search	listed	1-2	不在词条清单里
+steel_great_axe	loot	listed	1-2	不在词条清单里
+steel_great_axe	high_risk	listed	1-2	不在词条清单里
+steel_great_axe	core	listed	1-2	不在词条清单里
+steel_great_axe	event	listed	1-2	不在词条清单里
+steel_great_axe	dust	category	0-0	
+steel_great_axe	real	category	1-1	
+steel_great_axe	legacy	category	0-0	
+steel_greatsword	search	listed	1-2	不在词条清单里
+steel_greatsword	loot	listed	1-2	不在词条清单里
+steel_greatsword	high_risk	listed	1-2	不在词条清单里
+steel_greatsword	core	listed	1-2	不在词条清单里
+steel_greatsword	event	listed	1-2	不在词条清单里
+steel_greatsword	dust	category	0-0	
+steel_greatsword	real	category	1-1	
+steel_greatsword	legacy	category	0-0	
+steel_round_shield	search	listed	1-2	
+steel_round_shield	loot	listed	1-2	
+steel_round_shield	high_risk	listed	1-2	
+steel_round_shield	core	listed	1-2	
+steel_round_shield	event	listed	1-2	
+steel_round_shield	dust	category	0-0	
+steel_round_shield	real	category	1-1	
+steel_round_shield	legacy	category	0-0	
+steel_spear	search	listed	1-2	不在词条清单里
+steel_spear	loot	listed	1-2	不在词条清单里
+steel_spear	high_risk	listed	1-2	不在词条清单里
+steel_spear	core	listed	1-2	不在词条清单里
+steel_spear	event	listed	1-2	不在词条清单里
+steel_spear	dust	category	0-0	
+steel_spear	real	category	1-1	
+steel_spear	legacy	category	0-0	
+steel_stiletto	search	listed	1-2	不在词条清单里
+steel_stiletto	loot	listed	1-2	不在词条清单里
+steel_stiletto	high_risk	listed	1-2	不在词条清单里
+steel_stiletto	core	listed	1-2	不在词条清单里
+steel_stiletto	event	listed	1-2	不在词条清单里
+steel_stiletto	dust	category	0-0	
+steel_stiletto	real	category	1-1	
+steel_stiletto	legacy	category	0-0	
+steel_twin_axes	search	listed	1-2	不在词条清单里
+steel_twin_axes	loot	listed	1-2	不在词条清单里
+steel_twin_axes	high_risk	listed	1-2	不在词条清单里
+steel_twin_axes	core	listed	1-2	不在词条清单里
+steel_twin_axes	event	listed	1-2	不在词条清单里
+steel_twin_axes	dust	category	0-0	
+steel_twin_axes	real	category	1-1	
+steel_twin_axes	legacy	category	0-0	
+steel_twin_blades	search	listed	1-2	不在词条清单里
+steel_twin_blades	loot	listed	1-2	不在词条清单里
+steel_twin_blades	high_risk	listed	1-2	不在词条清单里
+steel_twin_blades	core	listed	1-2	不在词条清单里
+steel_twin_blades	event	listed	1-2	不在词条清单里
+steel_twin_blades	dust	category	0-0	
+steel_twin_blades	real	category	1-1	
+steel_twin_blades	legacy	category	0-0	
+stone_maul	search	listed	1-1	不在词条清单里
+stone_maul	loot	listed	1-1	不在词条清单里
+stone_maul	high_risk	listed	1-1	不在词条清单里
+stone_maul	core	listed	1-1	不在词条清单里
+stone_maul	event	listed	1-1	不在词条清单里
+stone_maul	dust	category	0-0	
+stone_maul	real	category	1-1	
+stone_maul	legacy	category	0-0	
+studded_leather	search	listed	1-2	不在词条清单里
+studded_leather	loot	listed	1-2	不在词条清单里
+studded_leather	high_risk	listed	1-2	不在词条清单里
+studded_leather	core	listed	1-2	不在词条清单里
+studded_leather	event	listed	1-2	不在词条清单里
+studded_leather	dust	category	0-0	
+studded_leather	real	category	1-1	
+studded_leather	legacy	category	0-0	
+studded_satchel	search	listed	1-2	不在词条清单里
+studded_satchel	loot	listed	1-2	不在词条清单里
+studded_satchel	high_risk	listed	1-2	不在词条清单里
+studded_satchel	core	listed	1-2	不在词条清单里
+studded_satchel	event	listed	1-2	不在词条清单里
+studded_satchel	dust	category	0-0	是包
+studded_satchel	real	category	1-1	是包
+studded_satchel	legacy	category	0-0	是包
+throat_cutter	search	listed	2-3	不在词条清单里
+throat_cutter	loot	listed	2-3	不在词条清单里
+throat_cutter	high_risk	listed	2-3	不在词条清单里
+throat_cutter	core	listed	2-3	不在词条清单里
+throat_cutter	event	listed	2-3	不在词条清单里
+throat_cutter	dust	category	0-0	
+throat_cutter	real	category	1-1	
+throat_cutter	legacy	category	0-0	
+thunder_bloodthirst_twin_blades	search	listed	3-4	不在词条清单里
+thunder_bloodthirst_twin_blades	loot	listed	3-4	不在词条清单里
+thunder_bloodthirst_twin_blades	high_risk	listed	3-4	不在词条清单里
+thunder_bloodthirst_twin_blades	core	listed	3-4	不在词条清单里
+thunder_bloodthirst_twin_blades	event	listed	3-4	不在词条清单里
+thunder_bloodthirst_twin_blades	dust	category	0-0	
+thunder_bloodthirst_twin_blades	real	category	1-1	
+thunder_bloodthirst_twin_blades	legacy	category	0-0	
+thunder_boneiron_club	search	listed	3-4	不在词条清单里
+thunder_boneiron_club	loot	listed	3-4	不在词条清单里
+thunder_boneiron_club	high_risk	listed	3-4	不在词条清单里
+thunder_boneiron_club	core	listed	3-4	不在词条清单里
+thunder_boneiron_club	event	listed	3-4	不在词条清单里
+thunder_boneiron_club	dust	category	0-0	
+thunder_boneiron_club	real	category	1-1	
+thunder_boneiron_club	legacy	category	0-0	
+thunder_heavy_crossbow	search	listed	3-4	不在词条清单里
+thunder_heavy_crossbow	loot	listed	3-4	不在词条清单里
+thunder_heavy_crossbow	high_risk	listed	3-4	不在词条清单里
+thunder_heavy_crossbow	core	listed	3-4	不在词条清单里
+thunder_heavy_crossbow	event	listed	3-4	不在词条清单里
+thunder_heavy_crossbow	dust	category	0-0	
+thunder_heavy_crossbow	real	category	1-1	
+thunder_heavy_crossbow	legacy	category	0-0	
+thunder_horse_halberd	search	listed	3-4	不在词条清单里
+thunder_horse_halberd	loot	listed	3-4	不在词条清单里
+thunder_horse_halberd	high_risk	listed	3-4	不在词条清单里
+thunder_horse_halberd	core	listed	3-4	不在词条清单里
+thunder_horse_halberd	event	listed	3-4	不在词条清单里
+thunder_horse_halberd	dust	category	0-0	
+thunder_horse_halberd	real	category	1-1	
+thunder_horse_halberd	legacy	category	0-0	
+thunder_siege_spear	search	listed	3-4	不在词条清单里
+thunder_siege_spear	loot	listed	3-4	不在词条清单里
+thunder_siege_spear	high_risk	listed	3-4	不在词条清单里
+thunder_siege_spear	core	listed	3-4	不在词条清单里
+thunder_siege_spear	event	listed	3-4	不在词条清单里
+thunder_siege_spear	dust	category	0-0	
+thunder_siege_spear	real	category	1-1	
+thunder_siege_spear	legacy	category	0-0	
+tibia_violence	search	listed	1-1	不在词条清单里
+tibia_violence	loot	listed	1-1	不在词条清单里
+tibia_violence	high_risk	listed	1-1	不在词条清单里
+tibia_violence	core	listed	1-1	不在词条清单里
+tibia_violence	event	listed	1-1	不在词条清单里
+tibia_violence	dust	category	0-0	独有、赐福版、信仰物、封存或特殊道具
+tibia_violence	real	category	1-1	独有、赐福版、信仰物、封存或特殊道具
+tibia_violence	legacy	category	0-0	独有、赐福版、信仰物、封存或特殊道具
+tool_roll	search	listed	1-1	不在词条清单里
+tool_roll	loot	listed	1-1	不在词条清单里
+tool_roll	high_risk	listed	1-1	不在词条清单里
+tool_roll	core	listed	1-1	不在词条清单里
+tool_roll	event	listed	1-1	不在词条清单里
+tool_roll	dust	category	0-0	是包
+tool_roll	real	category	1-1	是包
+tool_roll	legacy	category	0-0	是包
+tower_shield	search	listed	1-1	
+tower_shield	loot	listed	1-1	
+tower_shield	high_risk	listed	1-1	
+tower_shield	core	listed	1-1	
+tower_shield	event	listed	1-1	
+tower_shield	dust	category	0-0	
+tower_shield	real	category	1-1	
+tower_shield	legacy	category	0-0	
+treasure_satchel	search	listed	2-3	不在词条清单里
+treasure_satchel	loot	listed	2-3	不在词条清单里
+treasure_satchel	high_risk	listed	2-3	不在词条清单里
+treasure_satchel	core	listed	2-3	不在词条清单里
+treasure_satchel	event	listed	2-3	不在词条清单里
+treasure_satchel	dust	category	0-0	是包
+treasure_satchel	real	category	1-1	是包
+treasure_satchel	legacy	category	0-0	是包
+twin_axes	search	listed	1-1	不在词条清单里
+twin_axes	loot	listed	1-1	不在词条清单里
+twin_axes	high_risk	listed	1-1	不在词条清单里
+twin_axes	core	listed	1-1	不在词条清单里
+twin_axes	event	listed	1-1	不在词条清单里
+twin_axes	dust	category	0-0	
+twin_axes	real	category	1-1	
+twin_axes	legacy	category	0-0	
+twin_blades	search	listed	1-1	
+twin_blades	loot	listed	1-1	
+twin_blades	high_risk	listed	1-1	
+twin_blades	core	listed	1-1	
+twin_blades	event	listed	1-1	
+twin_blades	dust	category	0-0	
+twin_blades	real	category	1-1	
+twin_blades	legacy	category	0-0	
+vanguard_greatsword	search	listed	2-3	不在词条清单里
+vanguard_greatsword	loot	listed	2-3	不在词条清单里
+vanguard_greatsword	high_risk	listed	2-3	不在词条清单里
+vanguard_greatsword	core	listed	2-3	不在词条清单里
+vanguard_greatsword	event	listed	2-3	不在词条清单里
+vanguard_greatsword	dust	category	0-0	
+vanguard_greatsword	real	category	1-1	
+vanguard_greatsword	legacy	category	0-0	
+veteran_twin_blades	search	listed	2-3	不在词条清单里
+veteran_twin_blades	loot	listed	2-3	不在词条清单里
+veteran_twin_blades	high_risk	listed	2-3	不在词条清单里
+veteran_twin_blades	core	listed	2-3	不在词条清单里
+veteran_twin_blades	event	listed	2-3	不在词条清单里
+veteran_twin_blades	dust	category	0-0	
+veteran_twin_blades	real	category	1-1	
+veteran_twin_blades	legacy	category	0-0	
+viper_twin_stingers	search	listed	2-3	不在词条清单里
+viper_twin_stingers	loot	listed	2-3	不在词条清单里
+viper_twin_stingers	high_risk	listed	2-3	不在词条清单里
+viper_twin_stingers	core	listed	2-3	不在词条清单里
+viper_twin_stingers	event	listed	2-3	不在词条清单里
+viper_twin_stingers	dust	category	0-0	
+viper_twin_stingers	real	category	1-1	
+viper_twin_stingers	legacy	category	0-0	
+war_pack	search	listed	3-4	不在词条清单里
+war_pack	loot	listed	3-4	不在词条清单里
+war_pack	high_risk	listed	3-4	不在词条清单里
+war_pack	core	listed	3-4	不在词条清单里
+war_pack	event	listed	3-4	不在词条清单里
+war_pack	dust	category	0-0	是包
+war_pack	real	category	1-1	是包
+war_pack	legacy	category	0-0	是包
+warding_staff	search	listed	2-3	不在词条清单里
+warding_staff	loot	listed	2-3	不在词条清单里
+warding_staff	high_risk	listed	2-3	不在词条清单里
+warding_staff	core	listed	2-3	不在词条清单里
+warding_staff	event	listed	2-3	不在词条清单里
+warding_staff	dust	category	0-0	
+warding_staff	real	category	1-1	
+warding_staff	legacy	category	0-0	
+warhammer	search	listed	1-1	不在词条清单里
+warhammer	loot	listed	1-1	不在词条清单里
+warhammer	high_risk	listed	1-1	不在词条清单里
+warhammer	core	listed	1-1	不在词条清单里
+warhammer	event	listed	1-1	不在词条清单里
+warhammer	dust	category	0-0	
+warhammer	real	category	1-1	
+warhammer	legacy	category	0-0	
+zhuixing	search	listed	0-0	不在词条清单里
+zhuixing	loot	listed	0-0	不在词条清单里
+zhuixing	high_risk	listed	0-0	不在词条清单里
+zhuixing	core	listed	0-0	不在词条清单里
+zhuixing	event	listed	0-0	不在词条清单里
+zhuixing	dust	category	0-0	红装独立，不入池
+zhuixing	real	category	0-0	红装独立，不入池
+zhuixing	legacy	category	0-0	红装独立，不入池
+zhuixing_lesser	search	listed	0-0	不在词条清单里
+zhuixing_lesser	loot	listed	0-0	不在词条清单里
+zhuixing_lesser	high_risk	listed	0-0	不在词条清单里
+zhuixing_lesser	core	listed	0-0	不在词条清单里
+zhuixing_lesser	event	listed	0-0	不在词条清单里
+zhuixing_lesser	dust	category	0-0	红装独立，不入池
+zhuixing_lesser	real	category	0-0	红装独立，不入池
+zhuixing_lesser	legacy	category	0-0	红装独立，不入池

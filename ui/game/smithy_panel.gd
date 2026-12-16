@@ -25,6 +25,12 @@ const COLS := 5
 const ROWS := 2
 ## 453（作者 12-05）：左列最后一颗【补箭】—— 不是配方大类，格子区列仓库里没满的箭捆（[Fletching]）
 const FLETCH := "fletch"
+## P05-4：再下面一颗【词条刷新】—— 格子区列仓库里带词条的装备，砧的位置换成 [RefreshBox]
+const REFRESH := "refresh"
+## P05-5：再下面一颗【补一条】—— 格子区列仓库里能做普通加工的装备（零条的也列），砧的位置换成 [FillBox]
+const FILL := "fill"
+## P05-6：再下面一颗【词条转移】—— 格子区列仓库里带词条、能做普通加工的装备（选要保留的那件），砧的位置换成 [TransferBox]
+const TRANSFER := "transfer"
 
 var flow: GameFlow = null
 var font: Font = null
@@ -44,6 +50,12 @@ var _fletch_cost: CoinLabel = null
 var _fletch_all: Button = null
 ## 453：补箭格 → 箭捆 uid
 var _arrow_uids: Dictionary = {}
+## P05-4：刷新页签砧位上的那块纸
+var _refresh: RefreshBox = null
+## P05-5：补一条页签砧位上的那块纸
+var _fill: FillBox = null
+## P05-6：词条转移页签砧位上的那块纸
+var _transfer: TransferBox = null
 var _scroll: RecipeScroll = null
 ## 大类 → 左列那颗键
 var _group_keys: Dictionary = {}
@@ -54,6 +66,10 @@ var _group := ""
 var _open: StringName = &""
 ## 354：打开的这张哪几项用尘补：键（同 [method Smithy.have]）→ 件数
 var _dust: Dictionary = {}
+## P05-3：打开的配方在标准制作清单里时选的做法（空 = 补缺，原来的「仅补缺料」，默认）
+var _mode := ""
+## U2 / U3：卷轴上正显示的那份标准制作报价的指纹（[method StandardCraft.quote_key]）；提交时交给 [method GameFlow.standard_craft] 比对
+var _quote := ""
 ## 354：钱牌下面的现有尘数（炼金开了才露）
 var _dust_have: PanelContainer = null
 var _dust_have_label: Label = null
@@ -86,6 +102,15 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	var fk := CatKey.make(UiText.t("smithy.group_" + FLETCH), show_group.bind(FLETCH))     # 453
 	_keys.add_child(fk)
 	_group_keys[FLETCH] = fk
+	var rk := CatKey.make(UiText.t("smithy.group_" + REFRESH), show_group.bind(REFRESH))     # P05-4
+	_keys.add_child(rk)
+	_group_keys[REFRESH] = rk
+	var lk := CatKey.make(UiText.t("smithy.group_" + FILL), show_group.bind(FILL))     # P05-5
+	_keys.add_child(lk)
+	_group_keys[FILL] = lk
+	var tk := CatKey.make(UiText.t("smithy.group_" + TRANSFER), show_group.bind(TRANSFER))     # P05-6
+	_keys.add_child(tk)
+	_group_keys[TRANSFER] = tk
 	_shelf = RecipeCell.shelf()     # 格子区：素框 + 浅内垫（227 规矩）
 	_stage.add_child(_shelf)
 	_pane = ScrollContainer.new()
@@ -103,6 +128,7 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	_stage.add_child(_empty)     # 这一类还没有配方：一块签压在空格子区正中
 	_scroll = RecipeScroll.make(font, func(): request_forge(_open))
 	_scroll.on_dust_toggle = toggle_dust
+	_scroll.mode_picked.connect(pick_mode)
 	_dust_have = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 10, 2, 10, 2)     # 354
 	_dust_have.name = "DustHave"
 	UiTheme.set_tone(_dust_have, UiTheme.tone_of(UiTheme.PANEL_PARCHMENT))
@@ -125,10 +151,19 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	fb.add_child(_fletch_all)
 	_fletch_bar.add_child(fb)
 	_stage.add_child(_fletch_bar)
+	_refresh = RefreshBox.make(flow, font)     # P05-4
+	_refresh.said.connect(func(text: String): NoticeLayer.post(self, text))
+	_stage.add_child(_refresh)
+	_fill = FillBox.make(flow, font)     # P05-5
+	_fill.said.connect(func(text: String): NoticeLayer.post(self, text))
+	_stage.add_child(_fill)
+	_transfer = TransferBox.make(flow, font)     # P05-6
+	_transfer.said.connect(func(text: String): NoticeLayer.post(self, text))
+	_stage.add_child(_transfer)
 	npc = NpcBadge.make(NpcDef.BLACKSMITH, flow.meta, flow.items)     # 282
 	npc.on_given = _say_given
 	_stage.add_child(npc)
-	_group = SmithRecipeDef.GROUPS[0]
+	_group = REFRESH if not flow.meta.process_pending.is_empty() else SmithRecipeDef.GROUPS[0]     # P05-4：有待选直接回到刷新页签
 	flow.meta.changed.connect(rebuild)
 	flow.meta.warehouse.changed.connect(rebuild)
 	rebuild()
@@ -158,6 +193,7 @@ func open_recipe(id: StringName) -> void:
 		_group = r.group
 	_open = &"" if _open == id else id
 	_dust.clear()
+	_mode = ""
 	rebuild()
 
 
@@ -181,18 +217,27 @@ func rebuild() -> void:
 		if rd == null:
 			continue
 		var why := Smithy.can_forge(flow.meta, rd, flow.items)
+		var lit_ := why == "" or StandardCraft.listed(rd, flow.items) and StandardCraft.MODES.any(
+			func(m: String) -> bool: return String(StandardCraft.plan(flow.meta, rd, m, flow.items)["why"]) == "")     # P05-3：标准制作哪种做法能做也算亮
 		any[rd.group] = true
-		if why == "":
+		if lit_:
 			ready_[rd.group] = true
+			why = ""
 		if rd.group == _group:
 			mine.append(rd)
 			whys[rd.id] = why
 	var fletching := _group == FLETCH
+	var refreshing := _group == REFRESH
+	var filling := _group == FILL
+	var transferring := _group == TRANSFER
 	var arrows := Fletching.bundles(flow.meta)
+	var affixed := refresh_items()
+	var fillable := fill_items()
+	var keepable := transfer_items()
 	UiTheme.clear_children(_grid)
 	_cells.clear()
 	_arrow_uids.clear()
-	var shown := arrows.size() if fletching else mine.size()
+	var shown := keepable.size() if transferring else fillable.size() if filling else (affixed.size() if refreshing else (arrows.size() if fletching else mine.size()))
 	var slots := maxi(COLS * ROWS, ceili(shown / float(COLS)) * COLS)
 	@warning_ignore("integer_division")
 	var rows := slots / COLS
@@ -200,7 +245,13 @@ func rebuild() -> void:
 	var open_recipe_def: SmithRecipeDef = null
 	for i in slots:
 		var cell_: RecipeCell = null
-		if i < shown and fletching:
+		if i < shown and transferring:
+			cell_ = _transfer_cell(keepable[i], i)
+		elif i < shown and filling:
+			cell_ = _fill_cell(fillable[i], i)
+		elif i < shown and refreshing:
+			cell_ = _refresh_cell(affixed[i], i)
+		elif i < shown and fletching:
 			cell_ = _arrow_cell(arrows[i], i)
 		elif i < shown:
 			var rd := mine[i]
@@ -226,12 +277,12 @@ func rebuild() -> void:
 	for g in _group_keys:
 		var key := _group_keys[g] as Button
 		key.set_pressed_no_signal(g == _group)
-		key.disabled = not any.has(g) and g != _group and g != FLETCH     # 453：补箭键一直能点（没箭可补就压灰）
+		key.disabled = not any.has(g) and g != _group and g != FLETCH and g != REFRESH and g != FILL and g != TRANSFER     # 453：补箭键一直能点（没箭可补就压灰）；P05-4 刷新同
 		if key is CatKey:
-			(key as CatKey).dim = arrows.is_empty() if g == FLETCH else not ready_.has(g)
+			(key as CatKey).dim = keepable.is_empty() if g == TRANSFER else fillable.is_empty() if g == FILL else affixed.is_empty() if g == REFRESH else (arrows.is_empty() if g == FLETCH else not ready_.has(g))
 		key.queue_redraw()
 	_empty.visible = shown == 0
-	_empty_label.text = UiText.t("fletch.empty" if fletching else "smithy.group_empty")
+	_empty_label.text = UiText.t("transfer.list_empty" if transferring else "fill.list_empty" if filling else "refresh.list_empty" if refreshing else ("fletch.empty" if fletching else "smithy.group_empty"))
 	_fletch_bar.visible = fletching and not arrows.is_empty()
 	if _fletch_bar.visible:
 		var total := Fletching.total_cost(flow.meta, flow.market())
@@ -244,8 +295,20 @@ func rebuild() -> void:
 		_dust.clear()
 	_dust_have.visible = flow.alchemy_open()
 	_dust_have_label.text = str(flow.meta.dust)
-	_scroll.visible = open_recipe_def != null
-	if open_recipe_def != null:
+	_scroll.visible = open_recipe_def != null and not refreshing and not filling and not transferring
+	_refresh.visible = refreshing
+	if refreshing:
+		_refresh.rebuild()
+	_fill.visible = filling
+	if filling:
+		_fill.rebuild()
+	_transfer.visible = transferring
+	if transferring:
+		_transfer.rebuild()
+	if open_recipe_def != null and _mode != "" and StandardCraft.listed(open_recipe_def, flow.items):
+		_show_standard(open_recipe_def)
+	elif open_recipe_def != null:
+		_scroll.show_standard(StandardCraft.listed(open_recipe_def, flow.items))
 		var mat_defs := {}     # 279：材料格画仓库里会被扣的那件（310：格序号 → ItemDef）
 		var picks := Smithy.slot_picks(flow.meta, open_recipe_def)
 		for i in picks.size():
@@ -287,6 +350,13 @@ func _place() -> void:
 	_empty.position = (gr.get_center() - _empty.size * 0.5).floor()
 	var sr := _stage.to_local_rect(lay.get("scroll", {}))
 	_place_fletch_bar()
+	var rx := maxf(sr.position.x, kr.end.x + 8.0)     # P05-4：刷新纸不盖左列的木牌（刷新键在最下面）
+	_refresh.position = Vector2(rx, sr.position.y)
+	_refresh.size = Vector2(sr.end.x - rx, sr.size.y)
+	_fill.position = _refresh.position     # P05-5：同一块砧位
+	_fill.size = _refresh.size
+	_transfer.position = _refresh.position     # P05-6：同一块砧位
+	_transfer.size = _refresh.size
 	_scroll.fit(k)
 	_scroll.position = sr.position
 	_scroll.size = sr.size
@@ -303,6 +373,102 @@ func _place_fletch_bar() -> void:
 	var sr := _stage.to_local_rect(_stage.layout().get("scroll", {}))
 	_fletch_bar.reset_size()
 	_fletch_bar.position = Vector2(sr.get_center().x - _fletch_bar.size.x * 0.5, sr.position.y + 8.0).floor()
+
+
+## P05-4：仓库里带词条的装备（按 uid），刷新页签的格子区列这些
+func refresh_items() -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	for raw in flow.meta.warehouse.items():
+		var it := raw as ItemInstance
+		if it != null and it.def != null and not (ItemAffixes.of(it).get("rolls", []) as Array).is_empty():
+			out.append(it)
+	out.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.uid < b.uid)
+	return out
+
+
+## P05-4：一件带词条的装备一格：能刷新的亮着，不能的压灰（悬浮窗写原因）；点它在砧位上看词条
+func _refresh_cell(inst: ItemInstance, i: int) -> RecipeCell:
+	var key := StringName("refresh_%d" % i)
+	var name_ := Names.of_item(inst)
+	var c := RecipeCell.make(key, inst.def, name_, _cell_px, _cell_k)
+	var why := AffixRefresh.item_why(flow.meta, inst, flow.items)
+	c.lit = why == ""
+	c.tooltip_text = name_ + ("\n" + why if why != "" else "")
+	c.selected = _refresh.uid == inst.uid
+	var u := inst.uid
+	c.clicked.connect(func(_c: RecipeCell):
+		_refresh.pick_item(u)
+		rebuild())
+	_cells[key] = c
+	return c
+
+
+func refresh_box() -> RefreshBox:
+	return _refresh
+
+
+## P05-5：仓库里能做普通加工的装备（零条的也列；按 uid），补一条页签的格子区列这些
+func fill_items() -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	for raw in flow.meta.warehouse.items():
+		var it := raw as ItemInstance
+		if AffixFill.listed(it):
+			out.append(it)
+	out.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.uid < b.uid)
+	return out
+
+
+## P05-5：一件一格：现在能补的亮着，不能的（满了、没候选、锁着…）压灰，悬浮窗写原因；点它在砧位上看
+func _fill_cell(inst: ItemInstance, i: int) -> RecipeCell:
+	var key := StringName("fill_%d" % i)
+	var name_ := Names.of_item(inst)
+	var c := RecipeCell.make(key, inst.def, name_, _cell_px, _cell_k)
+	var p := AffixFill.plan(flow.meta, inst.uid, flow.items)
+	var why := String(p["why"])
+	var shortage := why == UiText.t("refresh.no_funds") or why == UiText.t("refresh.no_dust")     # 钱尘不够照样亮（点开看要多少）
+	c.lit = why == "" or shortage
+	c.tooltip_text = name_ + "\n" + UiText.t("fill.slots") % [(ItemAffixes.of(inst).get("rolls", []) as Array).size(), ItemAffixes.process_cap(inst.def)] + ("\n" + why if why != "" else "")
+	c.selected = _fill.uid == inst.uid
+	var u := inst.uid
+	c.clicked.connect(func(_c: RecipeCell):
+		_fill.pick_item(u)
+		rebuild())
+	_cells[key] = c
+	return c
+
+
+func fill_box() -> FillBox:
+	return _fill
+
+
+## P05-6：仓库里带词条、能做普通加工的装备（按 uid），词条转移页签的格子区列这些（选要保留的那件）
+func transfer_items() -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	for it in fill_items():
+		if not (ItemAffixes.of(it).get("rolls", []) as Array).is_empty():
+			out.append(it)
+	return out
+
+
+## P05-6：一件一格：能当保留件的亮着，不能的压灰、悬浮窗写原因；点它在砧位上选位
+func _transfer_cell(inst: ItemInstance, i: int) -> RecipeCell:
+	var key := StringName("transfer_%d" % i)
+	var name_ := Names.of_item(inst)
+	var c := RecipeCell.make(key, inst.def, name_, _cell_px, _cell_k)
+	var why := AffixTransfer.item_why(flow.meta, inst)
+	c.lit = why == ""
+	c.tooltip_text = name_ + ("\n" + why if why != "" else "")
+	c.selected = _transfer.uid == inst.uid
+	var u := inst.uid
+	c.clicked.connect(func(_c: RecipeCell):
+		_transfer.pick_item(u)
+		rebuild())
+	_cells[key] = c
+	return c
+
+
+func transfer_box() -> TransferBox:
+	return _transfer
 
 
 ## 453：一捆没满的箭一格：画箭的图，名字带前缀（半捆木箭），悬浮窗写剩几支、补满要几枚
@@ -368,6 +534,53 @@ func _aim_pointer() -> void:
 	_scroll.pointer_x = c.get_global_rect().get_center().x - _scroll.get_global_rect().position.x
 
 
+## P05-3：清单里的配方按选的做法报价（[method StandardCraft.plan]，预览和提交共用）：材料格画会扣的真料件数和尘补件数，尘、说明、打造键跟着报价
+func _show_standard(r: SmithRecipeDef) -> void:
+	_dust.clear()
+	var p := StandardCraft.plan(flow.meta, r, _mode, flow.items)
+	var used := {}
+	var mat_defs := {}
+	var picks: Dictionary = p["picks"]
+	for key in picks:
+		var uids: Array = picks[key]
+		used[key] = uids.size()
+		if key.begins_with("slot:") and not uids.is_empty():
+			var inst := flow.meta.warehouse.get_item(int(uids[0]))
+			if inst != null:
+				mat_defs[int(key.substr(5))] = inst.def
+	var lines := {}
+	var dust: Dictionary = p["dust"]
+	for key in dust:
+		lines[key] = {"cost": Alchemy.line_cost(r, key, flow.items), "n": int(dust[key])}
+	var why := String(p["why"])
+	_quote = StandardCraft.quote_key(p)
+	if why != "" and _mode != StandardCraft.MODE_DUST:
+		used = Smithy.have(flow.meta, r)     # 做不了：素材格照实写仓库里有几件（看得出缺哪样）
+	_scroll.show_recipe(r, flow.items, used, why, mat_defs, lines, int(p["dust_cost"]))
+	var note := String(p["notice"])
+	var held := StandardCraft.held_text(p.get("held", {}))
+	if held != "":
+		note = held if note == "" else "%s · %s" % [note, held]
+	_scroll.show_standard(true, _mode, why if why != "" else note)
+
+
+## 测试看：卷轴上这份报价的指纹
+func shown_quote() -> String:
+	return _quote
+
+
+## P05-3：选做法（标准制作那一行的键；空 = 补缺）
+func pick_mode(mode: String) -> void:
+	var r := SmithRecipeDef.find(flow.smith_recipes, _open) if _open != &"" else null
+	_mode = mode if StandardCraft.MODES.has(mode) and r != null and StandardCraft.listed(r, flow.items) else ""     # 清单外的没有做法，留补缺
+	_dust.clear()
+	rebuild()
+
+
+func craft_mode() -> String:
+	return _mode
+
+
 ## 354：能用尘补的几项（会打且打造过、这项缺、能补）：键 → {"cost", "n"}；顺手把 [member _dust] 里不再缺的去掉、多的压到缺几件
 func dust_lines(r: SmithRecipeDef, got: Dictionary) -> Dictionary:
 	var out := {}
@@ -397,6 +610,8 @@ func toggle_dust(key: String) -> void:
 	if _open == &"":
 		return
 	var r := SmithRecipeDef.find(flow.smith_recipes, _open)
+	if _mode != "":
+		return     # P05-3：标准制作的尘由做法决定，不逐样点
 	if _dust.has(key):
 		_dust.erase(key)
 	elif r != null:
@@ -414,6 +629,9 @@ func request_forge(id: StringName) -> void:
 	var r := SmithRecipeDef.find(flow.smith_recipes, id)
 	if r == null:
 		return
+	if id == _open and _mode != "" and StandardCraft.listed(r, flow.items):
+		forge(id)     # P05-3：标准制作按价值最低自动配料，不弹选料窗
+		return
 	var dust := _dust if id == _open else {}
 	if Smithy.line_keys(r).any(func(k: String) -> bool: return Smithy.line_need(r, k, dust) > 0):
 		pick_requested.emit(id)
@@ -425,9 +643,12 @@ func request_forge(id: StringName) -> void:
 func forge(id: StringName, picks: Dictionary = {}) -> String:
 	var r := SmithRecipeDef.find(flow.smith_recipes, id)
 	var def := flow.items.get_def(r.output) if r != null else null
-	var why := flow.forge(id, _dust if id == _open else {}, picks)
+	var std := r != null and id == _open and _mode != "" and StandardCraft.listed(r, flow.items)
+	var why := flow.standard_craft(id, _mode, _quote) if std else flow.forge(id, _dust if id == _open else {}, picks)
 	if why == "":
 		_dust.clear()
+	if std and why != "":
+		rebuild()     # U2 / U3：报价过期、存盘失败撤回后，卷轴照仓库现状重新报价
 	var name_ := Names.of(def) if def != null else String(id)
 	NoticeLayer.post(self, UiText.t("smithy.forged") % name_ if why == "" else UiText.t("smithy.cant") % [name_, why])
 	if why == "":

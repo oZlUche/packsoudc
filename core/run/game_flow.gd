@@ -1014,6 +1014,170 @@ func forge(id: StringName, dust: Dictionary = {}, picks: Dictionary = {}) -> Str
 	return why
 
 
+## P05-3 标准制作（清单里开放的白绿配方）：[param mode] = [constant StandardCraft.MODE_DUST] / REAL / MIXED，真料按价值最低补满（[method StandardCraft.auto_picks]）。
+## 返回空串 = 做了（存盘），否则是原因；报价和提交共用 [method StandardCraft.plan]。
+## U2 / U3（Codex 答复）：[param quote] = 玩家看到的那份报价的指纹（[method StandardCraft.quote_key]）。提交时重读，指纹变了（要扣的实物、件数、工钱、尘不一样）
+## 就不提交、返回 craft.quote_changed，界面刷新报价让玩家再看一眼；不给 = 不比（测试、旧调用）。
+## 存盘失败：整份局外回到提交前（钱、尘、仓库原物原位、制作次数、首制记录、委托进度），返回 craft.save_failed
+func standard_craft(id: StringName, mode: String, quote: String = "") -> String:
+	var r := SmithRecipeDef.find(smith_recipes, id)
+	if r == null:
+		return UiText.t("smithy.no_recipe")
+	var p := StandardCraft.plan(meta, r, mode, items)
+	if quote != "" and StandardCraft.quote_key(p) != quote:
+		return UiText.t("craft.quote_changed")
+	var why := String(p["why"])
+	if why != "":
+		return why
+	var before := meta.to_dict()
+	var warehouse := meta.warehouse
+	var kept := {}
+	for inst in warehouse.items():
+		var it := inst as ItemInstance
+		kept[it.uid] = {"inst": it, "origin": it.origin, "rotation": it.rotation, "page": warehouse.page_of(it.uid)}
+	var order := warehouse.order_snapshot()     # QA-Craft-Order：放回去的会排到末尾、重盖序号 —— 撤回时连顺序一起还原
+	var made := StandardCraft.craft(meta, r, mode, items)
+	if made == null:
+		return UiText.t("smithy.full")
+	_credit_forge(id, made)
+	if save_meta():
+		return ""
+	# 写不进去：回到提交前。仓库对象留着（界面绑着它），把吃掉的原物放回原格、拿走做出来的
+	warehouse.begin_batch()
+	if warehouse.get_item(made.uid) != null:
+		warehouse.remove(made.uid)
+	for uid in kept:
+		var e: Dictionary = kept[uid]
+		if warehouse.get_item(int(uid)) == null:
+			warehouse.place(e["inst"], e["origin"], int(e["rotation"]), int(e["page"]))
+	warehouse.restore_order(order)
+	warehouse.end_batch()
+	meta = MetaState.from_dict(before, items, meta_rules, tech_defs)
+	meta.warehouse = warehouse
+	meta.changed.emit()
+	return UiText.t("craft.save_failed")
+
+
+## P05-4 单槽刷新（[AffixRefresh]）：付费重抽仓库里 [param uid] 的第 [param at] 位。[param quote] = 玩家看到的报价指纹（[method AffixRefresh.plan]）。
+## 返回空串 = 已付费、待选已存盘（[member MetaState.process_pending]）；否则原因，什么也没动。
+## 同一请求再交一次（双击、读档重交）：返回空串，沿用已存待选，不重抽不重扣。存盘失败：钱、尘、锁位、操作号、待选、目标词条回到提交前
+func refresh_affix(uid: int, at: int, quote: String) -> String:
+	if meta == null:
+		return UiText.t("refresh.no_item")
+	var pend := meta.process_pending
+	# QA-Refresh-Quote：重交只认提交时那份完整报价（精确相等）；别的报价、截断前缀都按「还有待选」拒绝
+	if not pend.is_empty() and int(pend.get("uid", -1)) == uid and int(pend.get("slot", -1)) == at \
+			and quote != "" and quote == String(pend.get("key", "")):
+		return ""
+	var inst := meta.warehouse.get_item(uid)
+	var keep := _refresh_snapshot(inst)
+	var why := AffixRefresh.submit(meta, uid, at, quote, items)
+	if why != "":
+		return why
+	if save_meta():
+		return ""
+	_refresh_restore(inst, keep)
+	return UiText.t("refresh.save_failed")
+
+
+## P05-4：选「换用新词条」（[param take_new]）或「保留原词条」。核验操作号、物品、快照；写失败回到原待选（留旧不退费、不解锁）
+func choose_refresh(op: int, take_new: bool) -> String:
+	if meta == null:
+		return UiText.t("refresh.no_pending")
+	var inst := AffixRefresh.pending_target(meta)
+	var keep := _refresh_snapshot(inst)
+	var why := AffixRefresh.choose(meta, op, take_new, items)
+	if why != "":
+		return why
+	if save_meta():
+		return ""
+	_refresh_restore(inst, keep)
+	return UiText.t("refresh.save_failed")
+
+
+func _refresh_snapshot(inst: ItemInstance) -> Dictionary:
+	var holds := {}     # 所有件上的待选保护（冲突时凭据可能在别的件上：写失败要一并恢复）
+	for raw in meta.warehouse.items():
+		var it := raw as ItemInstance
+		if it != null and (it.state.has(AffixRefresh.HOLD_KEY) or it.state.has(AffixRefresh.GUARD_KEY)):
+			holds[it.uid] = {"hold": it.state.get(AffixRefresh.HOLD_KEY), "guard": it.state.has(AffixRefresh.GUARD_KEY), "has": it.state.has(AffixRefresh.HOLD_KEY)}
+	return {"funds": meta.funds, "dust": meta.dust, "ops": meta.process_ops, "pending": meta.process_pending.duplicate(true),
+		"state": inst.state.duplicate(true) if inst != null else {}, "holds": holds}
+
+
+func _refresh_restore(inst: ItemInstance, keep: Dictionary) -> void:
+	meta.funds = int(keep["funds"])
+	meta.dust = int(keep["dust"])
+	meta.process_ops = int(keep["ops"])
+	meta.process_pending = keep["pending"]
+	if inst != null:
+		inst.state = keep["state"]
+	var holds: Dictionary = keep.get("holds", {})
+	for raw in meta.warehouse.items():
+		var it := raw as ItemInstance
+		if it == null or it == inst:
+			continue
+		it.state.erase(AffixRefresh.HOLD_KEY)
+		it.state.erase(AffixRefresh.GUARD_KEY)
+		if holds.has(it.uid):
+			var h: Dictionary = holds[it.uid]
+			if bool(h["has"]):
+				it.state[AffixRefresh.HOLD_KEY] = h["hold"].duplicate(true) if h["hold"] is Dictionary else h["hold"]
+			if bool(h["guard"]):
+				it.state[AffixRefresh.GUARD_KEY] = true
+	meta.changed.emit()
+
+
+## P05-5 补空槽（[AffixFill]）：付费给仓库里 [param uid] 末尾随机追加一条，直接生效。[param quote] = 玩家看到的报价指纹（[method AffixFill.plan]）。
+## 返回 {why（空 = 已补上并存盘）, roll {id, value, src}, at}。不成什么也没动；已落盘的旧请求再交（双击、读档重交）报「已经做过了」，不重扣不续补。
+## 存盘失败：钱、尘、两个计数、这件的词条回到提交前（同一报价再交抽到同一条）
+func fill_affix(uid: int, quote: String) -> Dictionary:
+	if meta == null:
+		return {"why": UiText.t("refresh.no_item")}
+	var inst := meta.warehouse.get_item(uid)
+	var keep := {"funds": meta.funds, "dust": meta.dust, "ops": meta.process_ops, "fills": meta.fill_ops,
+		"state": inst.state.duplicate(true) if inst != null else {}}
+	var out := AffixFill.submit(meta, uid, quote, items)
+	if String(out["why"]) != "":
+		return out
+	if save_meta():
+		return out
+	meta.funds = int(keep["funds"])
+	meta.dust = int(keep["dust"])
+	meta.process_ops = int(keep["ops"])
+	meta.fill_ops = int(keep["fills"])
+	inst.state = keep["state"]
+	meta.changed.emit()
+	return {"why": UiText.t("refresh.save_failed")}
+
+## P05-6 词条转移（[AffixTransfer]）：把仓库里 [param source_uid] 第 [param s] 条换进 [param target_uid] 第 [param t] 位，来源整件消耗。
+## [param quote] = 玩家看到的报价指纹（[method AffixTransfer.plan]）。返回 {why（空 = 已转并存盘）, old, new, at}；不成什么也没动。
+## 存盘失败：余额、计数、目标状态、来源实物（原页、原位、原朝向）、仓库顺序与置入序号全回原态，不生成替代件
+func transfer_affix(target_uid: int, t: int, source_uid: int, s: int, quote: String) -> Dictionary:
+	if meta == null:
+		return {"why": UiText.t("refresh.no_item")}
+	var target := meta.warehouse.get_item(target_uid)
+	var source := meta.warehouse.get_item(source_uid)
+	var keep := {"funds": meta.funds, "dust": meta.dust, "ops": meta.process_ops, "transfers": meta.transfer_ops,
+		"target": target.state.duplicate(true) if target != null else {}, "order": meta.warehouse.order_snapshot(),
+		"page": meta.warehouse.page_of(source_uid), "origin": source.origin if source != null else Vector2i.ZERO,
+		"rot": source.rotation if source != null else 0}
+	var out := AffixTransfer.submit(meta, target_uid, t, source_uid, s, quote, items)
+	if String(out["why"]) != "":
+		return out
+	if save_meta():
+		return out
+	meta.funds = int(keep["funds"])
+	meta.dust = int(keep["dust"])
+	meta.process_ops = int(keep["ops"])
+	meta.transfer_ops = int(keep["transfers"])
+	target.state = keep["target"]
+	if not meta.warehouse.has_item(source_uid):
+		meta.warehouse.place(source, keep["origin"], int(keep["rot"]), int(keep["page"]))
+	meta.warehouse.restore_order(keep["order"])
+	meta.changed.emit()
+	return {"why": UiText.t("refresh.save_failed")}
+
 ## 453：铁匠铺【补箭】—— 补满仓库里的一捆箭（[param uid]）；返回空串 = 补了（存盘），否则是原因
 func refill_arrows(uid: int) -> String:
 	var why := Fletching.refill(meta, market(), uid)
@@ -1667,6 +1831,9 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		var inst := meta.warehouse.get_item(uid)
 		if inst == null or inst.def == null or taken.has(inst):
 			continue
+		if AffixRefresh.held(inst):
+			push_warning("GameFlow.begin：%d 是刷新待选的目标，不带出" % uid)     # P05-4
+			return null
 		taken.append(inst)
 	if difficulty != null and not unlocked(difficulty.requires_unlock):
 		return null     # 没解锁的难度开不了（界面本来就不列，这里是兜底）
@@ -1780,6 +1947,9 @@ func start_refusal(chapter: ChapterDef, layout: Array, preset: LoadoutDef) -> St
 		return "章节 %s 还没开：先击败前一张主图的核心" % chapter.id
 	if preset != null and not presets(chapter).has(preset):
 		return "预设 %s 不属于章节 %s" % [preset.id, chapter.id]
+	for row in layout:     # P05-4：刷新待选的目标不能带出
+		if row is Dictionary and (row.get("state", {}) is Dictionary) and ((row.get("state", {}) as Dictionary).has(AffixRefresh.HOLD_KEY) or (row.get("state", {}) as Dictionary).has(AffixRefresh.GUARD_KEY)):
+			return "刷新待选的目标不能带出"
 	if chapter.allow_carry_in or layout.is_empty() or items == null:
 		return ""
 	var left := {}

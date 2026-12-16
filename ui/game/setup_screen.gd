@@ -1534,6 +1534,8 @@ func _allow_drop(inst: ItemInstance, target: ItemContainer) -> bool:
 		return _pending.has(inst.uid)
 	if target == flow.meta.rack:
 		return BagRack.holds(inst.def) and not _preset_uids.has(inst.uid)     # 225：包架只收包，预设套的包留在棋盘上
+	if target == board and AffixRefresh.held(inst):
+		return false     # P05-4：刷新待选的目标不能带出
 	if target == board and _pending.has(inst.uid):
 		var c := chapter()
 		return c == null or c.allow_carry_in

@@ -49,6 +49,12 @@ var bag_grants: Array[StringName] = []
 var codex: Dictionary = {}
 ## 305：玩家知道的合成配方与认识的道具（[Lore]；和图鉴计数分开）。一局学到的在局终并进来
 var lore: Lore = Lore.new()
+## P05-3 蓝档（Codex 执行单）：在局里实际探索发现过的定义（id → true）—— 普通搜索翻出、正常战利品。和图鉴、[member lore] 分开：
+## 图鉴带出才点亮、打造也会点亮，lore 摆进背包、自己造也会记，都证明不了探索过。老档没有这份记录：不猜，按没发现过算（原有铁匠铺那条路不受影响）
+var found_defs: Dictionary = {}
+## P05-3 紫档（Codex 成功带出裁决）：认证过「局里找到并随身撤离带出」的定义（id → true）。只从 [member RunResult.extracted_found] 并进来；
+## 旧档没有 = 没带出过（不按图鉴、发现、首制猜）。紫档门槛 extracted 查它（[method StandardCraft.gate_why]）
+var extracted_defs: Dictionary = {}
 ## 175：引发过的元素反应（id）—— 百科的反应页点亮。打完一场由 [method note_reactions] 记
 var reactions_seen: Array[StringName] = []
 ## 激活的局外 buff（id）。谁来改它不写死：现在是局外屏的开关列表占位，将来是任务系统、局外科技
@@ -164,6 +170,19 @@ var dust: int = 0
 var tickets: Dictionary = {}
 ## 354：用铁匠铺打造过的配方 id（[method Smithy.forge] 记；用尘补料的那次也算）。358：v8 以前的老档迁移时按图鉴补（[method MetaMigrations._v8_to_v9]）
 var forged_recipes: Array[StringName] = []
+## P05-3：标准制作提交过几次（每次成功提交 +1；真料初始词条的随机按它派生，预览不动它）。0 不写键，老档逐字节不变
+var craft_ops: int = 0
+## P05-4：词条加工提交过几次（与 craft_ops 分开；刷新的随机按它派生，预览不动它）。0 不写键
+var process_ops: int = 0
+## P05-4：已付费、还没选「保留 / 换新」的那一笔刷新（[AffixRefresh]）；每个存档最多一笔，空 = 没有。不进奖励队列
+var process_pending: Dictionary = {}
+## P05-5：其中补槽成功几次（[AffixFill]；补槽的随机按它派生，刷新按 process_ops − fill_ops）。0 不写键，老档缺省 0；大于 process_ops 视为计数坏了，加工都拒绝
+var fill_ops: int = 0
+## P05-6：其中转移成功几次（[AffixTransfer]；刷新按 process_ops − fill_ops − transfer_ops 取种）。0 不写键，老档缺省 0
+var transfer_ops: int = 0
+## QA-Transfer-Session：这次读档的标识（第一次报价时随机生成，只在内存里，不存盘）。报价带上它：
+## 换档、重读同一档（包括 1→2→1）都是新的 MetaState，旧报价对不上。空 = 还没生成
+var save_id: String = ""
 ## 355：灰灯食堂 —— 食材仓库与锅（[Canteen]；没开放时空着，开放后 [method GameFlow.sync_canteen] 按档调大小）
 var canteen: Canteen = Canteen.new()
 var _next_uid: int = 1
@@ -396,7 +415,11 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 	if result.boss_cleared:
 		boss_kills += 1
 	lore.merge(result.lore)     # 305：死了也记得（知识不随东西丢）
+	for id in result.found:     # P05-3 蓝档：发现也是死了也记得（没带出也算发现过）
+		found_defs[String(id)] = true
 	if result.is_extracted():
+		for id in result.extracted_found:     # P05-3 紫档：只收认证过的
+			extracted_defs[String(id)] = true
 		extractions += 1
 		if result.chapter_id != &"":
 			chapter_extractions[String(result.chapter_id)] = chapter_extractions_of(result.chapter_id) + 1
@@ -990,11 +1013,57 @@ func spend_insight(amount: int) -> bool:
 
 
 #region 存档
+## P05-3 蓝档：发现过的定义 id，排好序（存档逐字节稳定）
+func found_list() -> Array[String]:
+	var out: Array[String] = []
+	for k in found_defs:
+		out.append(String(k))
+	out.sort()
+	return out
+
+
+## P05-3 紫档：认证带出过的定义 id，排好序
+func extracted_list() -> Array[String]:
+	var out: Array[String] = []
+	for k in extracted_defs:
+		out.append(String(k))
+	out.sort()
+	return out
+
+
+
+## QA-Transfer-Owner：编号 [param uid] 在局外各处一共有几件（仓库各页、局外棋盘、待领奖励、食堂仓库与锅）
+func uid_count(uid: int) -> int:
+	var n := 0
+	var lists: Array = []
+	if warehouse != null:
+		lists.append(warehouse.items())
+	if board != null:
+		lists.append(board.items())
+	lists.append(reward_pending)
+	if canteen != null and canteen.store != null:
+		lists.append(canteen.store.items())
+	if canteen != null and canteen.pot != null:
+		lists.append(canteen.pot.items())
+	for arr in lists:
+		for raw in arr:
+			if raw is ItemInstance and (raw as ItemInstance).uid == uid:
+				n += 1
+	return n
+
+
+## 这次读档的标识；还没有就生成一个（只在内存里，从不存盘）
+func session_id() -> String:
+	if save_id == "":
+		save_id = Crypto.new().generate_random_bytes(12).hex_encode()
+	return save_id
+
+
 func to_dict() -> Dictionary:
 	var board_dict: Variant = null     # 搬空了留着显示的空棋盘不存（读回来也是没有）
 	if has_pending_board():
 		board_dict = board.to_dict()
-	return {
+	var out := {
 		"version": SAVE_VERSION,
 		"warehouse": warehouse.to_dict(),
 		"board": board_dict,
@@ -1051,6 +1120,21 @@ func to_dict() -> Dictionary:
 		"visiting": String(visiting),     # 396 第十节：同上
 		# 120：tech_buffs、safe_bonus 和仓库页数（163）都由 tech_levels 推算，不入档（字段去掉、不升版本，098）
 	}
+	if craft_ops > 0:
+		out["craft_ops"] = craft_ops     # P05-3：只加带默认值的字段，不升版
+	if process_ops > 0:
+		out["process_ops"] = process_ops     # P05-4：同上
+	if fill_ops != 0:
+		out["fill_ops"] = fill_ops     # P05-5：同上
+	if transfer_ops != 0:
+		out["transfer_ops"] = transfer_ops     # P05-6：同上
+	if not process_pending.is_empty():
+		out["process_pending"] = process_pending.duplicate(true)     # P05-4：同上
+	if not found_defs.is_empty():
+		out["found_defs"] = found_list()     # P05-3 蓝档：没有不写键（老档逐字节不变）
+	if not extracted_defs.is_empty():
+		out["extracted_defs"] = extracted_list()     # P05-3 紫档：同上
+	return out
 
 
 static func _names_of(ids: Array[StringName]) -> Array:
@@ -1198,6 +1282,10 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.departed_run = String(d.get("departed_run", ""))
 	for id in d.get("settled_runs", []):     # 319
 		m.settled_runs.append(String(id))
+	for id in d.get("found_defs", []):     # P05-3 蓝档：老档没有 = 没记过
+		m.found_defs[String(id)] = true
+	for id in d.get("extracted_defs", []):     # P05-3 紫档：老档没有 = 没带出过（不猜）
+		m.extracted_defs[String(id)] = true
 	for row in d.get("migration_log", []):
 		if row is Dictionary:
 			m.migration_log.append(MapGraph.normalize(row))
@@ -1217,6 +1305,12 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.commissions = CommissionBook.from_dict(d.get("commissions", null))     # 336：老档没有 = 全空
 	m.nursery = Nursery.from_dict(d.get("nursery", null), items)     # 342 B3；作者 11-21：每片地是一块棋盘
 	m.dust = maxi(0, int(d.get("dust", 0)))     # 354
+	m.craft_ops = maxi(0, int(d.get("craft_ops", 0)))     # P05-3
+	m.process_ops = maxi(0, int(d.get("process_ops", 0)))     # P05-4：老档没有 = 从未加工
+	m.transfer_ops = int(d.get("transfer_ops", 0))     # P05-6：同上，不夹取
+	m.fill_ops = int(d.get("fill_ops", 0))     # P05-5：老档没有 = 0；不夹取（坏值留给 [method AffixFill.counts_ok] 拒绝加工）
+	var pend: Variant = d.get("process_pending", {})
+	m.process_pending = AffixRefresh.ints(pend) if pend is Dictionary else {}     # 读回来的整数值是浮点，换回整数
 	var tk = d.get("tickets", {})     # 作者 11-28：券记张数；老档没有 = 空，摆在仓库里的下面收进来
 	if tk is Dictionary:
 		for k in tk:
@@ -1264,5 +1358,6 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		for inst in held:
 			if (inst as ItemInstance).def != null:
 				m.lore.meet((inst as ItemInstance).def.id)
+	AffixRefresh.reconcile(m)     # P05-4：保护标记只留在待选目标上
 	return m
 #endregion

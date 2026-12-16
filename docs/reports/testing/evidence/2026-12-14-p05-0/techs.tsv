@@ -1,0 +1,19 @@
+tech	tree	requires	levels	tier_costs	effect	effect_detail
+bargain	mechanism		1	0金/1洞察/	TechRunBuff	buffs=[&"tech_bargain_1"]
+board_cols	stat	hauling	2	1500金/0洞察/permafrost_marrow×1;rope_coil×2;tanned_leather×2 | 3000金/0洞察/hardwood_plank×2;miasma_source×1;rivet_box×2;tanned_leather×3;tapestry×1	TechBoardSize	cols=1;rows=0
+board_rows	stat	safe_box	2	1500金/0洞察/molten_scale×1;rope_coil×2;tanned_leather×2 | 3000金/0洞察/hardwood_plank×2;rivet_box×2;tanned_leather×3;tapestry×1;unclotting_blood×1	TechBoardSize	cols=0;rows=1
+endurance	stat		2	200金/0洞察/ | 500金/0洞察/	TechRunBuff	buffs=[&"tech_endurance_1", &"tech_endurance_2"]
+hauling	stat	endurance	3	300金/0洞察/ | 700金/0洞察/beast_hide×1;rope_coil×2 | 1200金/0洞察/hardwood_plank×1;tanned_leather×2;thunder_plume×2	TechRunBuff	buffs=[&"tech_hauling_1", &"tech_hauling_2", &"tech_hauling_3"]
+level_remove	mechanism		2	0金/2洞察/ | 0金/3洞察/	TechRunBuff	buffs=[&"tech_level_remove_1", &"tech_level_remove_2"]
+market	mechanism	bargain	2	0金/2洞察/ | 0金/3洞察/	TechFacility	facility=market
+mithril_smelting	mechanism	smithy	1	0金/2洞察/	TechRecipes	tech=mithril_smelting
+pack	mechanism		3	0金/1洞察/ | 0金/2洞察/ | 0金/3洞察/	TechRunBuff	buffs=[&"tech_pack_1", &"tech_pack_2", &"tech_pack_3"]
+safe_box	stat	warehouse	2	300金/0洞察/ | 600金/0洞察/nail_keg×1;silk_bolt×1;steel_ingot×1	TechSafeSize	cols=1;rows=1
+scouting	mechanism	thorough_search	1	0金/2洞察/	TechRunBuff	buffs=[&"tech_scouting_1"]
+shop_refresh	mechanism	bargain	1	0金/2洞察/	TechRunBuff	buffs=[&"tech_shop_refresh_1"]
+sinew	stat	endurance	3	300金/0洞察/ | 700金/0洞察/ | 1200金/0洞察/bonesplit_claw×1;copper_ingot×2	TechRunBuff	buffs=[&"tech_sinew_1", &"tech_sinew_2", &"tech_sinew_3"]
+smithy	mechanism		2	0金/1洞察/ | 0金/3洞察/	TechFacility	facility=smithy
+staffcraft	mechanism	smithy	3	0金/1洞察/ | 0金/2洞察/ | 0金/3洞察/	TechRecipes	tech=staffcraft
+thorough_search	mechanism		2	0金/1洞察/ | 0金/2洞察/	TechRunBuff	buffs=[&"tech_thorough_search_1", &"tech_thorough_search_2"]
+undaunted	stat	sinew	1	800金/0洞察/bone_dice×1;hardwood_plank×2;steel_ingot×2	TechRunBuff	buffs=[&"tech_undaunted_1"]
+warehouse	stat		6	100金/0洞察/ | 200金/0洞察/ | 400金/0洞察/ | 600金/0洞察/steel_ingot×2 | 900金/0洞察/hardwood_plank×2;nail_keg×1;steel_ingot×3 | 1300金/0洞察/hardwood_plank×3;mithril_ingot×2;rivet_box×2;steel_ingot×4	TechWarehousePages	pages=1
