@@ -11,3 +11,4 @@
 | 005 | [异形雕像、玉器与银饰](../../../docs/reports/testing/2026-12-17-field-kit-005.md) | 222af1207 | 7 | 101 / 426 |
 | 006 | [瓜果、蔬菜与谷物](../../../docs/reports/testing/2026-12-17-field-kit-006.md) | 588658a73 | 10 | 111 / 426 |
 | 007 | [根茎、麦穗与香草](../../../docs/reports/testing/2026-12-17-field-kit-007.md) | 029db0d93 | 12 | 123 / 426 |
+| 008 | [矿石与金属](../../../docs/reports/testing/2026-12-17-field-kit-008.md) | a48d3cb59 | 11 | 134 / 426 |
