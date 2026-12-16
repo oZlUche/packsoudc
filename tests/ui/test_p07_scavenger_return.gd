@@ -142,6 +142,7 @@ static func frame_scavenger_return_flow(t: TestCase, root: Window) -> void:
 		t.check(w.report_text().contains(W.tx("at_split")), "%s：逐件去向里写着拆掉" % lang)
 		t.check(_press(w.switch_keys, "encounter") and _steps(w, [2]) and w.practice.travel().is_holding() and _on(w, 2) == 0 and w.choice_keys.has("end"),
 			"%s：强制遭遇先发生：地上还没有" % lang)
+		t.check(not w.message.contains(W.tx("m_found").split("%")[0]) and not w.report_text().contains(W.tx("g_batch")), "%s：遭遇中不提找到了什么" % lang)
 		var held: Array = (w.practice.batch(2)["uids"] as Array).duplicate()
 		t.check(_press(w.choice_keys, "end") and _on(w, 2) == held.size(), "%s：遭遇结束，同一批落在 2 号" % lang)
 		t.check(_press(w.walk_keys, 8) and int(w.practice.record["battles"].back()["shield"]) == w.practice.shield_now() and w.practice.shield_now() >= 6,

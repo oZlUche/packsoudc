@@ -84,7 +84,7 @@ static func new_record() -> Dictionary:
 		"chapter": 1, "judged": {}, "hits": {}, "misses": {}, "returns": {},
 		"p2": {"count": {}, "stored": 0, "redeemed": {}, "got": 0, "used": 0, "full": 0},
 		"p4": {}, "battles": [], "batches": [], "trace": {}, "waiting": {}, "marks": [],
-		"pending": {}, "walk": {"route": [], "stop": true}, "pocket": false, "encounters": [],
+		"pending": {}, "after": {}, "walk": {"route": [], "stop": true}, "pocket": false, "encounters": [],
 		"next_uid": UID_BASE, "log": [],
 	}
 
@@ -294,11 +294,13 @@ func _judge(id: int, hold: bool) -> void:
 	var chance := R.chance_of(pocket)
 	var hit := R.roll(R.stream(seed_base, chapter(), id, "first"), chance)
 	(record["judged"] as Dictionary)[k] = {"id": id, "chapter": chapter(), "result": "", "pocket": pocket, "chance": chance, "again": ""}
-	_log({"act": "judge", "id": id, "chance": chance, "pocket": pocket, "hit": hit})
+	_log({"act": "judge", "id": id, "chance": chance, "pocket": pocket, "hit": hit, "hold": hold})
 	if hit:
 		_hit(id, hold)
+	elif holds(K.S2) and hold:
+		record["after"] = {"kind": "again", "node": id}     # the empty return is shown once the encounter is over
 	elif holds(K.S2):
-		record["pending"] = {"kind": "again", "node": id, "hold": hold}
+		record["pending"] = {"kind": "again", "node": id, "hold": false}
 	else:
 		_miss(id)
 
@@ -382,14 +384,18 @@ func _hit(id: int, hold: bool) -> void:
 	var row := {"n": n, "chapter": chapter(), "node": id, "uids": uids, "state": "new", "swap": "", "split": []}
 	(record["batches"] as Array).append(row)
 	_log({"act": "hit", "id": id, "uids": uids.duplicate(), "hits": hits()})
-	var choose := (holds(K.S1) and swap_offer(n) != "") or (holds(K.S3) and not split_offers(n).is_empty())
-	if choose:
+	if hold:
+		row["state"] = "held"     # shown (and chosen over) once the encounter is over
+	elif _can_choose(n):
 		row["state"] = "choose"
-		record["pending"] = {"kind": "batch", "batch": n, "hold": hold}
-	elif hold:
-		row["state"] = "held"
+		record["pending"] = {"kind": "batch", "batch": n, "hold": false}
 	else:
 		_land(n)
+
+
+## 07S1 or 07S3 has something to offer on batch [param n]
+func _can_choose(n: int) -> bool:
+	return (holds(K.S1) and swap_offer(n) != "") or (holds(K.S3) and not split_offers(n).is_empty())
 
 
 ## A new found item (temporary uid), written down before it is shown
@@ -650,10 +656,21 @@ func end_encounter() -> Dictionary:
 	travel().finish_arrival()
 	(record["encounters"] as Array).erase(id)
 	var land0 := _landed_count()
+	_log({"act": "encounter_over", "id": id})
+	var after: Dictionary = record["after"]
+	if String(after.get("kind", "")) == "again":
+		record["after"] = {}
+		record["pending"] = {"kind": "again", "node": int(after["node"]), "hold": false}
+		_log({"act": "after", "id": id, "what": "again"})
 	for b in record["batches"]:
 		if int(b["node"]) == id and String(b["state"]) == "held":
-			_land(int(b["n"]))
-	_log({"act": "encounter_over", "id": id})
+			var n := int(b["n"])
+			if _can_choose(n):
+				b["state"] = "choose"
+				record["pending"] = {"kind": "batch", "batch": n, "hold": false}
+				_log({"act": "after", "id": id, "what": "choose"})
+			else:
+				_land(n)
 	return {"why": X_OK, "landed": _landed_count() - land0}
 #endregion
 

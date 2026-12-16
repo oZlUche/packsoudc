@@ -43,6 +43,18 @@ static func miss_seed() -> int:
 	return -1
 
 
+## The first seed whose batch at [constant AT] has a green with two whites to split into
+static func split_seed() -> int:
+	var pool := M.pool_of(M.LOOP)
+	for x in range(1, 30000):
+		if first(x, AT) >= R.CHANCE:
+			continue
+		for row in drawn(x, AT):
+			if int(row["rarity"]) == 1 and not R.split_for(row["cls"], sell(row["id"]), pool, M.items(), M.econ(), RandomNumberGenerator.new()).is_empty():
+				return x
+	return -1
+
+
 static func back(p: P) -> Array:
 	return [p.step_to(AT), p.step_to(0), p.step_to(AT)]
 
@@ -194,19 +206,16 @@ static func run_swap(t: TestCase) -> void:
 	var wp := P.open(M.LOOP, [K.S1], {"seed": white})
 	back(wp)
 	t.eq(M.items().get_def(StringName(wp.swap_offer(0))).rarity, 0, "全白的一批只换白色工料")
-	var s3 := P.open(M.LOOP, [K.S3], {"seed": s})
+	var sp := split_seed()
+	var s3 := P.open(M.LOOP, [K.S3], {"seed": sp})
 	back(s3)
-	if not s3.pending().is_empty():
-		t.eq(String(s3.swap_batch()["why"]), P.X_NOT_HELD, "没拿 07S1 不能换")
-	var both := P.open(M.LOOP, [K.S1, K.S3], {"seed": s})
+	t.eq([String(s3.pending().get("kind", "")), String(s3.swap_batch()["why"])], ["batch", P.X_NOT_HELD], "只拿 07S3：等拆件时不能整批换")
+	var both := P.open(M.LOOP, [K.S1, K.S3], {"seed": sp})
 	back(both)
 	var offers := both.split_offers(0)
-	if not offers.is_empty():
-		var g := int(offers.keys()[0])
-		t.eq(String(both.split_item(g)["why"]), "", "两张都拿：拆了一件")
-		t.eq(String(both.swap_batch()["why"]), P.X_NO_PENDING, "拆过就不能再整批换")
-	else:
-		t.check(true, "这一批没有可拆的绿件，互斥另见 run_split")
+	t.check(not offers.is_empty() and both.swap_offer(0) != "", "两张都拿：可拆也可换（种子 %d）" % sp)
+	t.eq(String(both.split_item(int(offers.keys()[0]))["why"]) if not offers.is_empty() else "none", "", "两张都拿：拆了一件")
+	t.eq(String(both.swap_batch()["why"]), P.X_NO_PENDING, "拆过就不能再整批换")
 
 
 static func run_split(t: TestCase) -> void:
@@ -417,7 +426,7 @@ static func run_trace(t: TestCase) -> void:
 
 
 static func run_save(t: TestCase) -> void:
-	t.begin("存退：等换一包 / 拆件选择时存退一字不差；读回后选同样的结果一样；减少动态设置跟着存")
+	t.begin("存退：等换一包 / 拆件选择时存退一字不差；读回后选同样的结果一样；减少动态设置跟着存；强制遭遇时换不换、再找一遍都等遭遇结束")
 	var s := hit_seed(func(b: Array) -> bool: return b.any(func(x: Dictionary) -> bool: return int(x["rarity"]) == 1))
 	var p := P.open(M.LOOP, [K.S1, K.S3], {"seed": s, "reduced": true})
 	back(p)
@@ -432,13 +441,29 @@ static func run_save(t: TestCase) -> void:
 	held.step_to(0)
 	held.set_encounter(AT)
 	held.step_to(AT)
-	t.eq([String(held.pending().get("kind", "")), bool(held.pending()["hold"])], ["batch", true], "遭遇中也先选")
-	held.keep_batch()
-	t.eq([String(held.batch(0)["state"]), held.ground_of(AT).item_count()], ["held", 0], "选完等遭遇结束")
+	t.eq([held.pending(), String(held.batch(0)["state"]), held.ground_of(AT).item_count()], [{}, "held", 0], "遭遇中不先选：这一批记下，等遭遇结束")
 	var h2 := P.restore(JSON.parse_string(JSON.stringify(held.to_dict())))
 	held.end_encounter()
 	h2.end_encounter()
-	t.eq([JSON.stringify(h2.to_dict()) == JSON.stringify(held.to_dict()), held.ground_of(AT).item_count() > 0], [true, true], "遭遇结束后落地，存退的一样")
+	t.eq([String(held.pending().get("kind", "")), String(held.batch(0)["state"]), held.ground_of(AT).item_count()], ["batch", "choose", 0], "遭遇结束才选换不换")
+	held.keep_batch()
+	h2.keep_batch()
+	t.eq([JSON.stringify(h2.to_dict()) == JSON.stringify(held.to_dict()), held.ground_of(AT).item_count() > 0], [true, true], "选完落地，存退的一样")
+	var s2 := 0
+	for x in range(1, 30000):
+		if first(x, AT) >= R.CHANCE:
+			s2 = x
+			break
+	var again := P.open(M.LOOP, [K.S2], {"seed": s2})
+	again.step_to(AT)
+	again.step_to(0)
+	again.set_encounter(AT)
+	again.step_to(AT)
+	t.eq([again.pending(), String(again.record["after"].get("kind", ""))], [{}, "again"], "遭遇中没找到：再找一遍也等遭遇结束")
+	var a2 := P.restore(JSON.parse_string(JSON.stringify(again.to_dict())))
+	again.end_encounter()
+	a2.end_encounter()
+	t.eq([String(again.pending().get("kind", "")), String(a2.pending().get("kind", ""))], ["again", "again"], "遭遇结束后才问再找一遍，存退的一样")
 
 
 ## One card: what a trip with no card, the card held but not used, and the card used come to

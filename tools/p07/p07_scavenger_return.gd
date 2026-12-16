@@ -18,8 +18,8 @@ const K := preload("res://core/run/faith/p07_scavenger_return_cards.gd")
 const W := preload("res://ui/game/p07_scavenger_return_window.gd")
 const STEPS: Array[String] = ["start", "first_visits", "back_1", "pick_1", "put_1", "empty", "crowded", "crowded_pick",
 	"trip_a", "a_first", "a_swap_view", "a_swap", "a_pick", "a_pass_9", "a_again_4", "a_again_miss_2", "a_redeem_1",
-	"a_full", "a_chapter_2", "a_pocket_2", "trip_b", "b_first", "b_walk", "b_walk_on", "b_split", "b_encounter",
-	"b_encounter_end", "b_fight_8", "restart", "close_window"]
+	"a_full", "a_ledger", "a_chapter_2", "a_pocket_2", "trip_b", "b_first", "b_walk", "b_walk_on", "b_split", "b_encounter",
+	"b_encounter_end", "b_fight_8", "b_ledger", "restart", "close_window"]
 const TRIP_A: Array[String] = ["07S2", "07S1", "07P2", "07P3", "07S4"]
 const TRIP_B: Array[String] = ["07P1", "07P4", "07S3", "generic", "generic"]
 ## The seeds the replay uses: the default one, trip B's (hits at 4, 5 and 2; a green to split at 5), the crowded one
@@ -295,6 +295,11 @@ func _do(step: String) -> void:
 			_show()
 			_expect("three finds: the pockets cannot be turned out", _w.message == W.tx("m_refuse") % W.why_text(P.X_FULL))
 			_expect("every node reached says why a walk back does not look", _says(W.why_text(R.J_FULL)) or _says(W.why_text(R.J_JUDGED)))
+		"a_ledger", "b_ledger":
+			for c in _w._right.get_children():     # the account at the top, then the reasons and the trace
+				if c is Label and (c as Label).text == W.tx("g_ledger"):
+					(_w._right.get_parent() as ScrollContainer).scroll_vertical = int((c as Label).position.y)
+			_expect("the account and the trace are on the right", _says(W.tx("g_ledger")) and _says(W.tx("g_trace")))
 		"a_chapter_2":
 			var left: Array = []
 			for u in _w.practice.record["trace"]:
@@ -351,8 +356,8 @@ func _do(step: String) -> void:
 			_press(_w.switch_keys, "encounter")
 			_steps([2])
 			_show()
-			_expect("an encounter at 2 first: found, nothing on the ground yet", _w.practice.travel().is_holding() and _ground(2) == 0 and _w.choice_keys.has("end")
-				and _w.message.contains(W.tx("m_later")))
+			_expect("an encounter at 2 first: nothing on the ground yet, nothing said about a find", _w.practice.travel().is_holding() and _ground(2) == 0
+				and _w.choice_keys.has("end") and not _w.message.contains(W.tx("m_found").split("%")[0]) and _w.practice.batch(2)["state"] == "held")
 		"b_encounter_end":
 			_press(_w.choice_keys, "end")
 			_show()

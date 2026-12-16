@@ -84,6 +84,8 @@ func _draw() -> void:
 			draw_circle(c, RADIUS, HERE if id == practice.here() else FILL)
 			draw_arc(c, RADIUS, 0.0, TAU, 32, ring, 3.0 if why == R.J_OK else 1.5)
 		var res := String(practice.judged_of(id).get("result", ""))
+		if practice.travel().is_holding() and id == int((practice.travel().held["intent"] as MoveIntent).to_id):
+			res = ""     # a forced encounter first: what was found here is not shown yet
 		var dot := c + Vector2(-RADIUS, -RADIUS)
 		if res == "hit":
 			draw_circle(dot, 5.0, GOLD)

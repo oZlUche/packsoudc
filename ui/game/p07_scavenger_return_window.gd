@@ -81,7 +81,7 @@ const TEXT := {
 	"k_swap": {"zh": "换成%s", "en": "Swap for %s"},
 	"k_split": {"zh": "拆开%s", "en": "Split %s"},
 	"g_encounter": {"zh": "遭遇中", "en": "Encounter"},
-	"encounter_line": {"zh": "%d 号先遇上了一场遭遇，结束后再看这里找到的东西。", "en": "An encounter at %d first; what was found here shows once it is over."},
+	"encounter_line": {"zh": "%d 号遇上了一场遭遇。", "en": "An encounter at %d."},
 	"k_end_encounter": {"zh": "结束遭遇", "en": "End the encounter"},
 	"g_ground": {"zh": "%d 号地上", "en": "Ground at %d"},
 	"ground_none": {"zh": "地上什么都没有", "en": "Nothing on the ground"},
@@ -119,7 +119,6 @@ const TEXT := {
 	"m_found": {"zh": "获得了%s，已落在地上。", "en": "Found %s, on the ground now."},
 	"m_wait": {"zh": "还有 %d 件等地上腾出地方。", "en": "Waiting for room on the ground: %d."},
 	"m_settle": {"zh": "等着的 %d 件落在地上了。", "en": "Landed from the wait: %d."},
-	"m_later": {"zh": "遭遇过后再看这里找到的东西。", "en": "What was found here shows after the encounter."},
 	"m_store": {"zh": "【记路】记下一份。", "en": "Mark the Way stores one."},
 	"m_store_full": {"zh": "【记路】已经存着一份。", "en": "Mark the Way already holds one."},
 	"m_old": {"zh": "【旧地】：之后的战斗开场盾 %d。", "en": "Old Ground: later fights open with %d shield."},
@@ -236,6 +235,10 @@ var _anchor: Control = null
 var _keep_left := 0
 ## What landed with the last action ([{uid, delay, fall}]), for the ground strip
 var _landed: Array = []
+## What a return under a forced encounter turned up, said once the encounter is over
+var _deferred: Array = []
+## The record lines about a return's find, held back while its encounter lasts
+const FIND_ACTS: Array[String] = ["judge", "miss", "empty", "store", "store_full", "hit", "redeem"]
 
 
 static func tx(key: String) -> String:
@@ -336,6 +339,7 @@ func pick_sample(s: String, cards: Array = []) -> void:
 	sample = s if SAMPLES.has(s) else M.LOOP
 	practice = P.open(sample, cards, {"reduced": reduced, "seed": seed_base})
 	message = ""
+	_deferred = []
 	force_next = false
 	_landed = []
 	_refresh()
@@ -380,6 +384,18 @@ func _act(act: Callable) -> Variant:
 	var n0 := (practice.record["log"] as Array).size()
 	var r: Variant = act.call()
 	var lines: Array = (practice.record["log"] as Array).slice(n0)
+	var at := held_at()
+	if at >= 0:
+		var shown: Array = []
+		for line in lines:
+			if FIND_ACTS.has(String(line["act"])) and int(line.get("id", -1)) == at:
+				_deferred.append(line)
+			else:
+				shown.append(line)
+		lines = shown
+	elif not _deferred.is_empty():
+		lines.append_array(_deferred)
+		_deferred = []
 	var why := String(r.get("why", "")) if r is Dictionary else String(r)
 	message = tx("m_refuse") % why_text(why) if why != "" else message_of(lines)
 	_landed = landed_of(lines)
@@ -523,6 +539,13 @@ func close_window() -> void:
 
 func is_closed() -> bool:
 	return _closed
+
+
+## The node a forced encounter holds you at (-1 = none): what was found there is not shown yet
+func held_at() -> int:
+	if practice == null or not practice.travel().is_holding():
+		return -1
+	return int((practice.travel().held["intent"] as MoveIntent).to_id)
 #endregion
 
 
@@ -587,11 +610,6 @@ func message_of(lines: Array) -> String:
 				parts.append(tx("m_over"))
 			"walk_stop":
 				parts.append(tx("m_stopped") % int(line["at"]))
-	if practice.travel().is_holding() and practice.pending().is_empty():
-		for b in practice.record["batches"]:
-			if String(b["state"]) == "held":
-				parts.append(tx("m_later"))
-				break
 	return tx("sep").join(PackedStringArray(parts))
 
 
@@ -627,7 +645,9 @@ func slots_line() -> String:
 
 
 func status_line() -> String:
-	return tx("status") % [practice.chapter(), practice.hits(), R.MAX_HITS, practice.here(), practice.clock()]
+	var at := held_at()
+	var hidden := 1 if at >= 0 and String(practice.judged_of(at).get("result", "")) == "hit" else 0
+	return tx("status") % [practice.chapter(), practice.hits() - hidden, R.MAX_HITS, practice.here(), practice.clock()]
 
 
 func ledger_lines() -> Array:
@@ -972,6 +992,8 @@ func _refresh_right() -> void:
 		for inst in practice.bag.items():
 			var u := (inst as ItemInstance).uid
 			put_keys[u] = _chip(bf, tx("k_put") % _name_of_uid(u), false, func(): put(u))
+	if held_at() >= 0:
+		return     # the account, the reasons, the trace and the record wait for the encounter to end
 	_line_in(_right, tx("g_ledger"), 17, GOLD)
 	for s in ledger_lines():
 		_line_in(_right, s, 14, INK)
