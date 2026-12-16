@@ -57,7 +57,7 @@
 | 一线 | [P07-L1-10 蛮神压怒的真实试用](P07-L1-10.md) | 先接真实得层线索，兑现取 L2-04 | `collab/p07-l1-10-brute-delay-run-r1` |
 | 一线 | [P07-L1-11 自然嫁接的真实试用](P07-L1-11.md) | [A2 药物转向已核](../acceptance.md#graft-brutus)，其余待检验 | `collab/p07-l1-11-nature-graft-run-r1` |
 | 一线 | [P07-L1-12 技巧让手的真实试用](P07-L1-12.md) | [#1618 已接](https://github.com/oZlUche/packsoudc/pull/1618)，[选件 A1 已核](../acceptance.md#yield-load)，接 A2 | `collab/p07-l1-12-skill-yield-run-r1` |
-| 一线 | [P07-L1-13 万神院分组演练与原位返回](P07-L1-13.md) | 先在已有五项上做分组与原位返回 | `collab/p07-l1-13-pantheon-groups-r1` |
+| 一线 | [P07-L1-13 万神院分组演练与原位返回](P07-L1-13.md) | 先在已有五项上做分组与原位返回，跳过旧版马库斯 | `collab/p07-l1-13-pantheon-groups-r1` |
 | 一线 | [P07-L1-14 敌人财富与装备预览](P07-L1-14.md) | 独立读取公开敌情与收益 | `collab/p07-l1-14-enemy-wealth-r1` |
 | 一线 | [P07-L1-15 战后金币实收与余额](P07-L1-15.md) | 先读真实钱包交易，预估可后接 | `collab/p07-l1-15-battle-receipt-r1` |
 | 一线 | [P07-L1-16 战前行动与共享机会](P07-L1-16.md) | 先接旧偷袭和普通脱身 | `collab/p07-l1-16-encounter-actions-r1` |
@@ -66,9 +66,9 @@
 | 一线 | [P07-L1-19 三名基础角色每趟借包](P07-L1-19.md) | 独立核出征准备和回收 | `collab/p07-l1-19-expedition-bags-r1` |
 | 二线 | [P07-L2-07 占星师改星演练](P07-L2-07.md) | [#1576 已接](https://github.com/oZlUche/packsoudc/pull/1576)，先交目标与替代概率 | `collab/p07-l2-07-star-reroll-r1` |
 | 二线 | [P07-L2-08 拾荒者折返演练](P07-L2-08.md) | 独立回访与地面物副本 | `collab/p07-l2-08-scavenger-return-r1` |
-| 二线 | [P07-L2-09 马库斯军功牌布阵演练](P07-L2-09.md) | [调序已核，八问已答](../acceptance.md#graft-brutus) | `collab/p07-l2-09-marcus-formation-r1` |
-| 二线 | [P07-L2-10 布鲁图斯轻装与压舱演练](P07-L2-10.md) | [#1617](https://github.com/oZlUche/packsoudc/pull/1617) [演练已核](../acceptance.md#yield-load)，交记录后接园丁 | `collab/p07-l2-10-brutus-load-r1` |
-| 二线 | [P07-L2-11 园丁采集与留籽演练](P07-L2-11.md) | 先交作物来源和吃留对照 | `collab/p07-l2-11-gardener-seed-r1` |
+| 二线 | [P07-L2-09 马库斯军功牌布阵演练](P07-L2-09.md) | [旧版已交，不接入万神院](../acceptance.md#marcus-passive) | `collab/p07-l2-09-marcus-formation-r1` |
+| 二线 | [P07-L2-10 布鲁图斯轻装与压舱演练](P07-L2-10.md) | [#1617](https://github.com/oZlUche/packsoudc/pull/1617) [已交，A2 八问已答](../acceptance.md#brutus-a2) | `collab/p07-l2-10-brutus-load-r1` |
+| 二线 | [P07-L2-11 园丁采集与留籽演练](P07-L2-11.md) | [#1626 已接](https://github.com/oZlUche/packsoudc/pull/1626)，先交作物来源和吃留对照 | `collab/p07-l2-11-gardener-seed-r1` |
 | 二线 | [P07-L2-12 鉴宝师预查与鉴定演练](P07-L2-12.md) | 先交预查与唯一身份 | `collab/p07-l2-12-appraiser-check-r1` |
 | 二线 | [P07-L2-13 固定战点逃跑与行动选择](P07-L2-13.md) | 独立交可用性与互斥表 | `collab/p07-l2-13-action-choice-r1` |
 | 二线 | [P07-L2-14 留一手与休息补次演练](P07-L2-14.md) | 独立交扣次和读回规则 | `collab/p07-l2-14-action-ledger-r1` |
