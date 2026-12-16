@@ -15,9 +15,9 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 | 7 | [QA-Bag-Access](QA-Bag-Access.md) | 2A 新包进入正数保底位及取得路线覆盖 | 正数位抽样通过，待补验 |
 | 8 | [QA-Earth-Hint-Shot](QA-Earth-Hint-Shot.md) | 双盾截图回放收尾越界 | 工具待修复 |
 | 9 | [QA-Departure-Funds](QA-Departure-Funds.md) | 英文大号出发按钮遮挡携款选项 | 待核对来源、点击和修复 |
-| 10 | [QA-Earth-Preview](QA-Earth-Preview.md) | 1H、1I、1K、1L、1M、1O、1P、1Q、1R 后续发牌、甄选读回、选中态与赠物、科技重选、有声、已有档与窗口切换 | 待检查与补验 |
-| 11 | [QA-Earth-Facts](QA-Earth-Facts.md) | 1E、1F、1P 选牌遮挡待核、战后反馈遮挡，1E 合流时补核右侧首次发现 | #1499 已交，待复测 |
-| 12 | [QA-Earth-Convert](QA-Earth-Convert.md) | 1J 甄选、短池、商店锁定与发掘后续，1N 旧确认、件数和限次提示 | 待修订与补验 |
+| 10 | [QA-Earth-Preview](QA-Earth-Preview.md) | 1H、1I、1K、1L、1M、1O、1P、1Q、1R、1S 合流挑战、后续发牌、甄选读回、选中态与赠物、科技重选、有声、已有档与窗口切换 | 待检查与补验 |
+| 11 | [QA-Earth-Facts](QA-Earth-Facts.md) | 1E、1F、1P、1S 跨局提示与选牌遮挡待核、战后反馈遮挡，1E 合流时补核右侧首次发现 | #1499 已交，待复测 |
+| 12 | [QA-Earth-Convert](QA-Earth-Convert.md) | 1J 甄选、短池、商店锁定与发掘后续，1N 旧确认、件数和限次提示，1S 改信文案与补选 | 待修订与补验 |
 
 #1503 修复候选已复测 · [待核重访](../已复测/QA-Recovery-Identity.md) · [容器错号](../已复测/QA-Parcel-Box-ID.md) · [独立复测](../../../reports/testing/2026-12-15-qa-held-recheck.md)
 

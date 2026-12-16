@@ -37,3 +37,7 @@
 
 - 1R `f56dd6229` [选牌对照](https://github.com/oZlUche/packsoudc/blob/f56dd6229/tests/ui/test_p07_1r_pack_layout.gd#L178-L194) 实选后仅在 pending 大于零时取下一批，否则两边可同为 []。现场开局只有一笔欠选。请使两局继续到下一次真正发牌，先证实非空再比 ID、消耗与随机流。角色字段也应与独立输入核对，现断言两侧都来自 run.character_id。补切槽、读回、滚动和同页延迟关闭事件，保留原负例。
 - 1Q `713b71b94` [二线简报](https://github.com/oZlUche/packsoudc/blob/fd249c0eb/docs/collaboration/推进/工作中/claude-2/P07-1Q.md) 报告拿过甄选后 RunSave 文本往返使 god_state.gift_n 从 1 变为 1.0，整字典比较可能不同。请区分序列化表示与实际资格、次数或续局变化。仅有类型差异时明确比较口径，不擅改旧档。补大号字滚动、选中牌反差、甄选与初种重选拒绝。正式配置尚未接入，不按正式入口缺陷计。
+
+## 1S · 2026-12-16
+
+[#1518](https://github.com/oZlUche/packsoudc/pull/1518) `e99b51927` · [主线实测](../../../reports/testing/2026-12-16-earth-run.md)。当前候选未含 [1O](https://github.com/oZlUche/packsoudc/pull/1509) 挑战模块，接线由 L1-06 做一次。请在该合流版补核万神院与 1C 免费页开题后退出，模拟、普通借盾和质变试摆均不带题、示例或标记。借盾说明按[原裁定](../../推进/acceptance.md#pick-challenge)缩短。图形工具退出有纹理与 RenderingServer 清理日志，请核对与既有基线的差异，暂未认定为游戏问题。
