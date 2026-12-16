@@ -31,3 +31,10 @@
 ## 1S · 2026-12-16
 
 [#1518](https://github.com/oZlUche/packsoudc/pull/1518) `e99b51927` · [主线实测](../../../reports/testing/2026-12-16-earth-run.md)。英文大号快速再出发同样看到[上一局改信条与出生点横幅](https://github.com/oZlUche/packsoudc/blob/e99b51927a662ff51bc5b4f6dbc8a13847262603/docs/reports/testing/evidence/2026-12-15-p07-1s-earth-run/p07_1s_en_large_3_again.jpg)，本轮回放六组均有提议且未激活。请对照真实结算返回基地再出征与工具短间隔，核对是否串局、挡输入。新局不保留旧改信条，选牌期间让出标题，保留有效提示。仅辅助路径可达时修工具并记录差别。
+
+## L1-02 · 有效格挡明细 · 2026-12-16
+
+[#1528](https://github.com/oZlUche/packsoudc/pull/1528) `d82b3d9e5c07f259cf916780f0f5875b5d232c99` · [主线实测](../../../reports/testing/2026-12-16-scout-and-block.md) · [英文大号第 2 帧](https://github.com/oZlUche/packsoudc/blob/b7a66b2b4909ecebeb9e015376df57bf70cae7f7/docs/reports/testing/evidence/2026-12-16-p07-l1-02-earth-block/p07_l1_02_en_large_2_after_battle.jpg)。新证据与原战后遮挡同项处理，勿另起重复修复。
+
+- 种子 38，1600×900，战后展开明细，主线复跑看到反馈框与时间轴、继续卷轴左侧有重叠，未测点击。请核实层级、文字和命中区域，展开与收起时回放、时间轴、继续均应可读可用。保留来源、接收者、次数和点数。
+- 对照一场**全场没有抵挡**与有抵挡的真实战斗。当前真实样例是同场两层，一层挡下 51 次，另一层未触发。无受击另有构造记录。补缺失结果、部分命中缺归属和完整零次的区分。缺证据不写未触发或完整合计。
