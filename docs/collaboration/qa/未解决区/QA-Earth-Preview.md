@@ -130,3 +130,8 @@
 ## L1-14 地图收益预览退出样本
 
 [#1640](https://github.com/oZlUche/packsoudc/pull/1640) `f9ba0e0e2`，[独立定向报告](../../../reports/testing/2026-12-16-enemy-wealth-a1.md)。图形定向退出 0，48009 个 ObjectDB 实例、5550 个资源残留。六组取帧各退出 0，11279～11387 个实例、各 5549 个资源，伴随纹理与 RID 日志。沿用本单核退出与生命周期，尚无持续增长结论。
+
+<a id="pin-a2"></a>
+## L1-14 A2 · 钉住敌盘退出样本
+
+[#1640](https://github.com/oZlUche/packsoudc/pull/1640) `00ae9b70b`，[定向报告](../../../reports/testing/2026-12-16-action-choice-and-pinned-board.md)。图形定向退出 0，53260 个 ObjectDB 实例、5551 个资源残留。中英三档六组取帧各退出 0，11288～11396 个实例、各 5558 个资源，伴纹理和 RID 等日志。工具本次新增钉住与侧栏两步，不能与旧四步样本直接相减认定新增泄漏。

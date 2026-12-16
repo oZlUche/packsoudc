@@ -16,3 +16,8 @@
 2. 采用 B 的独立临时编号。保持同一预览棋盘内唯一、稳定顺序和实际品质、旋转、充能与合法摆放。复用现行编译与修正，不将预览实例写入战斗、掉落、存档或后续交易。不要在创建后倒拨全局计数器，避免覆盖期间合法分配的编号。无需为正确性引入缓存。真实战斗与战后容器继续正常分配。
 3. 由相同起点比较不看、首次查看、20 次移开再移入、节点切换。首次查看之前取基准，结束后比较计数器、下一件真实物品编号、钱包、倒计时、随机流、地图和存档。另核无敌情、已清敌、同名异件、增援撤销与改点，属性展示与真实编译一致。钉住、手柄和 A2 敌盘按实际可用入口补验。
 4. 保留修前失败与修后对照，注明分支、修复 PR、代码 SHA、Godot 4.7.1 命令和退出码、覆盖缺口。由排查 Codex 在本单复测归档。尚无修复结论。
+
+<a id="pin-a2"></a>
+## L1-14 A2 · 候选新增两处计数回拨
+
+[#1640](https://github.com/oZlUche/packsoudc/pull/1640) `00ae9b70b`。[构造只读盘](https://github.com/oZlUche/packsoudc/blob/00ae9b70bfe3a721dc8de8ddd3daa8742260da3a/core/run/p07/p07_enemy_wealth.gd#L115-L121)及[重画标题](https://github.com/oZlUche/packsoudc/blob/00ae9b70bfe3a721dc8de8ddd3daa8742260da3a/ui/game/p07_enemy_wealth_pin.gd#L42-L47)均先取正式编号，再写回旧值。与 [#1643](https://github.com/oZlUche/packsoudc/pull/1643) 确定的独立编号方案冲突。[用例](https://github.com/oZlUche/packsoudc/blob/00ae9b70bfe3a721dc8de8ddd3daa8742260da3a/tests/ui/test_p07_enemy_wealth_flow.gd#L139-L150)只核进入展开前后的净增量，无法证明期间未取正式号。尚未观察到正式物品重号。候选侧两处应与共享修复一致，核连续刷新、侧栏及下一次真实创建，保证未回拨、未复用正式身份。共用入口与本支接线分开交付，不把 A2 带进 main 修复。沿用本单，不重复分派。
