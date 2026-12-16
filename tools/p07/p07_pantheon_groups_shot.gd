@@ -1,7 +1,7 @@
 extends SceneTree
 ## P07-L1-13 截图（隔离存档 `user://p07_pantheon_groups_shot_*`，候选开关在本工具里打开，不改设置文件）：
 ## 营地万神院页 → 1 分组目录（神明组，焦点在第一项）→ 2 点「无信角色」→ 3 开先手与假退演练 → 4 关掉：回到无信角色组、焦点在那一行 →
-## 5 点「神明」、开狩猎 → 6 关掉：回到神明组狩猎那一行 → 7 开日神时日神定义没了（构造），关掉：那一行拿掉、焦点给狩猎。
+## 5 点「神明」、开狩猎 → 6 关掉：回到神明组狩猎那一行 → 7 开日神时日神定义没了（构造），关掉：那一行拿掉、焦点给同组最近的一项（A2 起是压怒）。
 ##     xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_pantheon_groups_shot.gd -- <outdir> [zh|en]
 ## 字号：PACKSDC_TEXT_SIZE=small|medium|large
 const Formal := preload("res://tests/run/p04_formal.gd")
@@ -90,7 +90,8 @@ func _do(s: String, n: int) -> void:
 			_dir.try_key(&"sun").pressed.emit()
 			_flow.faith_defs.erase(&"sun")     # 构造：演练开着时日神定义没了
 			await _close_practice()
-			print("GONE ", _dir.shown(), " ", _dir.try_key(&"hunt").has_focus())
+			var owner := _dir.gui_get_focus_owner()
+			print("GONE ", _dir.shown(), " ", String(owner.get_parent().get_parent().get_parent().name) if owner != null else "")
 	for i in 4:
 		await process_frame
 	shot("%d_%s" % [n, s])

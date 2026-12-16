@@ -66,7 +66,7 @@ func start() -> void:
 	_list = UiTheme.vbox(10)
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(_list)
-	for r in P07PantheonPlay.rows(flow):
+	for r in _source():
 		_list.add_child(_row(r))
 	var foot := UiTheme.hbox(10)
 	foot.alignment = BoxContainer.ALIGNMENT_END
@@ -79,6 +79,11 @@ func start() -> void:
 	popup_centered(Vector2i(Vector2(DESIGN) * minf(1.0, minf(available.x / DESIGN.x, available.y / DESIGN.y) * 0.94)))
 	var first := try_key(StringName(String(_keys.keys()[0]))) if not _keys.is_empty() else back_key
 	_focus_later.call_deferred(first)
+
+
+## 目录的行（P07-L1-13 分组目录在这五项之后再加几项）
+func _source() -> Array[Dictionary]:
+	return P07PantheonPlay.rows(flow)
 
 
 ## 开窗后的第一下焦点：那时那一格可能已经拿掉了（P07-L1-13 分组目录会拿掉失效的行），不在树里就不抢
@@ -149,18 +154,7 @@ func open_practice(id: StringName) -> Window:
 	_keep_scroll = _scroll.scroll_vertical
 	exclusive = false     # 一次只有一扇独占窗：目录先让出独占、藏起来，演练窗再开
 	hide()
-	var w: Window = null
-	match id:
-		P07PantheonPlay.EARTH:
-			w = EarthTrialWindow.open(host, flow.items)
-		P07PantheonPlay.HUNT:
-			w = P07HuntSplitWindow.open(host)
-		P07PantheonPlay.SUN:
-			w = P07SunCarryWindow.open(host)
-		P07PantheonPlay.FAITHLESS:
-			w = P07FaithlessChoiceWindow.open(host, P07PantheonPlay.faithless_sample(flow))
-		P07PantheonPlay.OPENER:
-			w = P07AndreusOpenerWindow.open(host, P07PantheonPlay.OPENER_AT)
+	var w := _open_window(host, id)
 	if w == null:
 		_reveal()
 		return null
@@ -168,6 +162,22 @@ func open_practice(id: StringName) -> Window:
 	practice_id = id
 	w.tree_exiting.connect(_back, CONNECT_ONE_SHOT)
 	return w
+
+
+## [param id] 那一项的演练窗（挂在 [param host] 上）；P07-L1-13 分组目录给它加的项另开
+func _open_window(host: Node, id: StringName) -> Window:
+	match id:
+		P07PantheonPlay.EARTH:
+			return EarthTrialWindow.open(host, flow.items)
+		P07PantheonPlay.HUNT:
+			return P07HuntSplitWindow.open(host)
+		P07PantheonPlay.SUN:
+			return P07SunCarryWindow.open(host)
+		P07PantheonPlay.FAITHLESS:
+			return P07FaithlessChoiceWindow.open(host, P07PantheonPlay.faithless_sample(flow))
+		P07PantheonPlay.OPENER:
+			return P07AndreusOpenerWindow.open(host, P07PantheonPlay.OPENER_AT)
+	return null
 
 
 ## 演练窗关掉了：目录回来，焦点回到那一行的【演练】，滚动回原位

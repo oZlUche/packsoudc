@@ -2,6 +2,7 @@ class_name P07PantheonGroupsWindow
 extends P07PantheonPlayWindow
 ## P07-L1-13 万神院「免费演练」分组目录：在 L1-06 目录窗（[P07PantheonPlayWindow]）之上加一排组键（神明 / 无信角色），
 ## 只显示当前组的行；每一行仍是原来那一项（同一 ID、同一【演练】、同一演练窗），多写一句「要选：……」。
+## A2：神明组再加压怒、接枝、让手，无信角色组再加占星师、拾荒者（[constant P07PantheonGroups.EXTRA]），各开各的演练窗。
 ## 点【演练】：记下这一次窗口的组、滚动位置；演练窗关掉后回到那一组、那一格、那一行的【演练】。
 ## 那一项回来时已经不能演练了（开关关了、定义没了）：拿掉那一行，焦点给同组最近的一项；同组空了就换到另一组，组键也拿掉，
 ## 全空只剩【返回】。只读：不写账号、偏好或任何存档。
@@ -14,7 +15,7 @@ var _group_keys := {}
 
 ## 在 [param host]（万神院页）上开分组目录。候选开关关着 / 没有能演练的身份 = null
 static func open_groups(host: Node, p_flow: GameFlow) -> P07PantheonGroupsWindow:
-	if host == null or not P07PantheonPlay.open(p_flow):
+	if host == null or not P07PantheonGroups.open(p_flow):
 		return null
 	var w := P07PantheonGroupsWindow.new()
 	w.flow = p_flow
@@ -46,6 +47,27 @@ func start() -> void:
 		lead.get_parent().add_child(choice)
 	var first: StringName = P07PantheonGroups.groups(flow)[0] if not _group_keys.is_empty() else &""
 	set_group(first, false)     # 第一下焦点由 L1-06 的开窗给（第一项就在神明组）
+
+
+## 行：L1-06 五项 + A2 加的项（[method P07PantheonGroups.all_rows]）
+func _source() -> Array[Dictionary]:
+	return P07PantheonGroups.all_rows(flow)
+
+
+## A2 加的项开各自的演练窗（原样，从卡面指定的那一组场景开）；原五项照 L1-06
+func _open_window(host: Node, id: StringName) -> Window:
+	match id:
+		P07PantheonGroups.BRUTE:
+			return P07BruteDelayWindow.open(host, P07PantheonGroups.AT[id])
+		P07PantheonGroups.NATURE:
+			return P07NatureGraftWindow.open(host, P07PantheonGroups.AT[id])
+		P07PantheonGroups.SKILL:
+			return P07SkillYieldWindow.open(host, P07PantheonGroups.AT[id])
+		P07PantheonGroups.STAR:
+			return P07StarRerollWindow.open(host)
+		P07PantheonGroups.SCAVENGER:
+			return P07ScavengerReturnWindow.open(host)
+	return super._open_window(host, id)
 
 
 ## 换到 [param g] 组：只显示这一组的行，组键按下；[param to_top] = 滚回顶上、焦点给这一组第一项（点组键时）
@@ -121,11 +143,12 @@ func _back() -> void:
 	key.grab_focus()
 
 
-## 资格现读：不能再演练的行和变空的组键拿掉（不留点不了的按钮）
+## 资格现读：不能再演练的行和变空的组键拿掉（不留点不了的按钮）；候选开关关了 = 全拿掉
 func _prune() -> void:
 	var alive: Array[StringName] = []
-	for r in P07PantheonPlay.rows(flow):
-		alive.append(StringName(String(r["id"])))
+	if P07PantheonGroups.open(flow):     # 演练期间候选开关关了：全部拿掉，只剩【返回】
+		for r in P07PantheonGroups.all_rows(flow):
+			alive.append(StringName(String(r["id"])))
 	for id in ids():
 		if not alive.has(id):
 			var r := row(id)

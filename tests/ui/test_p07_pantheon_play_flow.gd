@@ -61,7 +61,7 @@ static func frame_directory(t: TestCase, root: Window) -> void:
 			p.free()
 			R._free(g)
 			continue
-		t.eq(w.ids(), [&"earth", &"hunt", &"sun", &"faithless", &"opener"] as Array[StringName], "%s：五行按顺序" % lang)
+		t.eq(w.ids().slice(0, 5), [&"earth", &"hunt", &"sun", &"faithless", &"opener"] as Array[StringName], "%s：五行按顺序（P07-L1-13 分组目录的新项接在后面）" % lang)
 		t.not_null(w.row(&"hunt").find_child("Tag_" + P07PantheonPlay.TAG_LIVE, true, false), "%s：狩猎按本档资格标「可出征」" % lang)
 		t.check(w.row(&"hunt").find_child("Tag_" + P07PantheonPlay.TAG_PRACTICE, true, false) == null, "%s：狩猎不再写仅演练" % lang)
 		t.not_null(w.row(&"faithless").find_child("Tag_" + P07PantheonPlay.TAG_ROLE, true, false), "%s：无信者标「角色演练」" % lang)
@@ -69,7 +69,7 @@ static func frame_directory(t: TestCase, root: Window) -> void:
 		var kept := w.scroll().scroll_vertical
 		# 每一行：开演练（目录让开）→ 关掉（目录回来、焦点回那一行）
 		var kinds := {&"earth": "EarthTrialWindow", &"hunt": "P07HuntSplitWindow", &"sun": "P07SunCarryWindow", &"faithless": "P07FaithlessChoiceWindow", &"opener": "P07AndreusOpenerWindow"}
-		for id in w.ids():
+		for id in kinds:     # 这五行（P07-L1-13 加的项由它自己的测试走）
 			w.try_key(id).pressed.emit()
 			var pw := w.practice
 			t.check(pw != null and pw.is_inside_tree() and pw.get_script().get_global_name() == kinds[id], "%s：%s 开出自己的演练窗" % [lang, id])
