@@ -113,14 +113,14 @@ static func frame_chaos_save(t: TestCase, root: Window) -> void:
 			R._free(g)
 			continue
 		var note: Label = pre.save_note()
-		t.eq(note.visible, false, "%s：平时没有这一句" % lang)
+		t.eq(note.is_visible_in_tree(), false, "%s：平时没有这一句" % lang)
 		t.check(flow.save(), "%s：先存一次" % lang)
 		var before := W._chaos_state(flow)
 		var tmp := W._block(t, flow)
 		var r: Dictionary = pre.chaos_try()
 		t.eq([bool(r.get("ok", false)), String(r.get("why", ""))], [false, P07AndreusTen.X_SAVE], "%s：没判" % lang)
 		t.eq([g.overlay() == pre, W._chaos_state(flow) == before], [true, true], "%s：原页、原样" % lang)
-		t.eq([note.visible, note.text, key.disabled, key.has_focus()], [true, LINE[lang], false, true], "%s：一句、键可按、焦点在它" % lang)
+		t.eq([note.is_visible_in_tree(), note.text, key.disabled, key.has_focus()], [true, LINE[lang], false, true], "%s：便条上一句、键可按、焦点在它" % lang)
 		var r2: Dictionary = pre.chaos_try()
 		t.eq([String(r2.get("why", "")), note.text, key.disabled, key.has_focus(), W._chaos_state(flow) == before],
 			[P07AndreusTen.X_SAVE, LINE[lang], false, true, true], "%s：再失败：同一句、仍可按、仍原样" % lang)
