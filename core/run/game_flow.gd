@@ -1251,7 +1251,7 @@ func _commit_parcel(plan: Dictionary) -> String:
 
 ## P06-4 r2：回到开过的本局容器（[param req] = 弹窗时记下的原请求；站在那个点上、4B 判 RESTORE 才给看）
 func open_parcel_box(req: Dictionary = {}) -> bool:
-	if run == null or run.parcel_trip.is_empty() or not _parcel_restore(req):
+	if run == null or run.parcel_trip.is_empty() or bool(run.parcel_trip.get(P06ParcelTrip.HELD, false)) or not _parcel_restore(req):     # 待核：不交出容器
 		return false     # 4B 判 RESTORE 才给看（凭据、容器、当点都对得上；取空了的容器也还是它）
 	_go(Screen.LOOT, {"container": run.parcel_box})
 	return true

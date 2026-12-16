@@ -1,0 +1,5 @@
+test_p06_parcel_join: 通过  167 项断言，1 个套件，耗时 17834 ms
+test_p06_parcel_trip: 通过  87 项断言，1 个套件，耗时 18842 ms
+test_p06_parcel_trip_ui: 通过  48 项断言，1 个套件，耗时 8979 ms
+test_p06_entrust: 通过  79 项断言，1 个套件，耗时 7550 ms
+test_qa_parcel_held_view: 通过  71 项断言，1 个套件，耗时 13440 ms

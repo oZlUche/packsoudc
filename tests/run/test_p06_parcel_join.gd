@@ -47,9 +47,7 @@ static func run_route_search(t: TestCase) -> void:
 		t.eq(f.screen, GameFlow.Screen.MAP, "%s：收起回地图" % order)
 		t.check(f.parcel_visible(), "%s：露出「开启遗失包裹」（%s）" % [order, f.parcel_open_why()])
 		var req := f.parcel_request(P06ParcelOpen.CONFIRM)     # 确认框弹出那一刻
-		var before := [f.meta.to_dict(), run.to_dict()]
-		# 「暂不开启」：界面关掉，什么都不交
-		t.eq([f.meta.to_dict(), run.to_dict()], before, "%s：弹出确认、暂不开启都不动" % order)
+		# 「暂不开启」是界面键，局内外与两份存档在真按键前后的对照在 tests/ui/test_p06_parcel_trip_ui.gd frame_ask
 		var total := search.max_total() if search != null else 0
 		if order == "search_first":
 			while search != null and search.can_search():
@@ -189,4 +187,181 @@ static func run_route_branch(t: TestCase) -> void:
 	t.check(keys.size() >= 1 and keys.size() <= 1 + stuffed, "新包只来自这趟实际损失")
 	for inst in run3.parcel_box.items():
 		t.check(not keys.has(P06MapParcels.key_of(r3.run_id, (inst as ItemInstance).uid)), "容器里没拿的 %s 不在新包" % (inst as ItemInstance).def.id)
+	Support.cleanup(PREFIX)
+
+
+## QA-Entrust-Coverage 4B：开包前存档原文（局内、局外）写回盘上，换一个持有方从盘上继续
+static func _rewind(f: GameFlow, disk: Dictionary) -> void:
+	for path in [f.save_path, f.meta_path]:
+		var fa := FileAccess.open(path, FileAccess.WRITE)
+		fa.store_string(String(disk[path]))
+		fa.close()
+
+
+## 局外（仓库、待置入的棋盘）里这种东西有几个（按个数，一摞算几个）
+static func _meta_units(meta: MetaState, id: StringName) -> int:
+	var n := 0
+	for holder in [meta.warehouse, meta.board]:
+		if holder == null:
+			continue
+		for raw in (holder as ItemContainer).items():
+			n += (raw as ItemInstance).stack_count() if (raw as ItemInstance).def.id == id else 0
+	return n
+
+
+static func run_route_partial(t: TestCase) -> void:
+	t.begin("4B 接线 · 部分取件进背包：同一开包前存档分两路（远程托付 / 不托付），存退从盘上继续、站回原点看余量，再败按来源核容器、背包、托付和新包，没拿的不再生")
+	var c = NodeScreens._content()
+	var f := Trip._flow(c, true)
+	var parcel := Trip._seed_parcel(t, f, c)
+	var run := Trip._go(f, c, 63)
+	var at := Trip._at_parcel(run)
+	t.not_null(at, "有落点")
+	if at == null:
+		Support.cleanup(PREFIX)
+		return
+	for raw in run.storage.items():     # 信使背囊（地上）进棋盘，给远程托付次数
+		if (raw as ItemInstance).def.id == GameFlow.MESSENGER_ID:
+			run.equip((raw as ItemInstance).uid)
+	t.check(f.save(), "开包前存档")
+	var disk := {f.save_path: FileAccess.get_file_as_string(f.save_path), f.meta_path: FileAccess.get_file_as_string(f.meta_path)}
+	var count := P06MapParcels.count_of(parcel)
+	var ids: Array = []
+	for e in parcel.get("items", []):
+		ids.append(StringName(String(((e as Dictionary).get("item", {}) as Dictionary).get("def", ""))))
+	for route in ["entrust", "keep"]:
+		_rewind(f, disk)
+		var g := Trip._flow(c, true)
+		t.check(g.continue_run(), "%s：从开包前存档继续" % route)
+		var r0 := g.run
+		t.eq(g.open_parcel(g.parcel_request()), "", "%s：开" % route)
+		var box := r0.parcel_box
+		t.check(box.item_count() >= 2, "%s：容器里不止一件（%d 件 / %d 个）" % [route, box.item_count(), count])
+		var taken: ItemInstance = null
+		for raw in box.items():     # 拿不叠的那件；叠着的一摞留在容器里
+			if not (raw as ItemInstance).def.stackable:
+				taken = raw
+		t.not_null(taken, "%s：容器里有一件不叠的" % route)
+		if taken == null:
+			continue
+		var tid := taken.def.id
+		var uid := taken.uid
+		var left: Array = box.items().filter(func(i: ItemInstance) -> bool: return i.uid != uid)
+		var left_uids: Array = left.map(func(i: ItemInstance) -> int: return i.uid)
+		var left_units := {}
+		for i in left:
+			left_units[(i as ItemInstance).def.id] = int(left_units.get((i as ItemInstance).def.id, 0)) + (i as ItemInstance).stack_count()
+		var held := {}
+		for id in ids:
+			held[id] = _meta_units(g.meta, id)
+		t.check(InventoryService.transfer_auto(box, uid, r0.board), "%s：只拿这一件进背包（棋盘）" % route)
+		t.check(r0.board.has_item(uid) and not box.has_item(uid), "%s：在背包里、容器里没了" % route)
+		if route == "entrust":
+			var plan := g.remote_entrust_plan(uid)
+			t.eq([plan["why"], plan["from"]], ["", "board"], "%s：远程托付预览：能送、从背包来" % route)
+			t.eq(g.remote_entrust(uid, String(plan["key"])), "", "%s：确认送出" % route)
+		t.check(g.save(), "%s：存" % route)
+		var h := Trip._flow(c, true)
+		t.check(h.continue_run(), "%s：退出再进，从盘上继续" % route)
+		var r1 := h.run
+		var sm := SafeModule.of(r1)
+		t.eq(r1.current_node().id, at.id, "%s：还站在原点" % route)
+		t.eq(r1.parcel_box.items().map(func(i: ItemInstance) -> int: return i.uid), left_uids, "%s：容器余量就是没拿的那几件" % route)
+		t.eq(_box_count(r1), count - 1, "%s：容器余 %d 个" % [route, count - 1])
+		if route == "entrust":
+			t.check(sm.is_sealed(uid) and sm.inventory.has_item(uid) and not r1.board.has_item(uid), "%s：那件封存在托付格、不在背包" % route)
+		else:
+			t.check(r1.board.has_item(uid) and not sm.inventory.has_item(uid), "%s：那件还在背包、托付格里没有" % route)
+		h.hide_overlay()
+		t.check(h.open_parcel_box(h.parcel_request(P06ParcelOpen.VIEW)), "%s：站在原点给看余量" % route)
+		t.eq(String(h.last_parcel_decision["action"]), P06ParcelOpen.RESTORE, "%s：4B 判同一个容器" % route)
+		h.hide_overlay()
+		var r := Trip._fail(h, r1)
+		t.check(r != null, "%s：再败" % route)
+		if r == null:
+			continue
+		var fresh := P06MapParcels.of(h.meta, c.chapter.id)
+		var keys: Array = (fresh.get("items", []) as Array).map(func(e: Dictionary) -> String: return String(e["key"]))
+		var want := "entrusted" if route == "entrust" else "lost"
+		t.eq(String(r.destinations.get(uid, {}).get("target", "")), want, "%s：那件结算去向 %s" % [route, want])
+		t.eq(keys.has(P06MapParcels.key_of(r.run_id, uid)), route == "keep", "%s：那件%s新包" % [route, "进" if route == "keep" else "不进"])
+		t.eq(_meta_units(h.meta, tid) - int(held[tid]), 1 if route == "entrust" else 0, "%s：那件%s仓库" % [route, "入账一次进" if route == "entrust" else "不进"])
+		for u in left_uids:
+			t.check(not keys.has(P06MapParcels.key_of(r.run_id, int(u))), "%s：容器里没拿的（uid %d）不进新包" % [route, int(u)])
+		var lost: Array = []     # 这趟实际损失（结算记作 lost 的局内编号）
+		for u in r.destinations:
+			if String((r.destinations[u] as Dictionary).get("target", "")) == "lost":
+				lost.append(P06MapParcels.key_of(r.run_id, int(u)))
+		t.check(not keys.is_empty() and keys.all(func(k: String) -> bool: return lost.has(k)), "%s：新包 %d 条全来自这趟实际损失（容器余物不在其中）" % [route, keys.size()])
+		for id in left_units:
+			if id != tid:
+				t.eq(_meta_units(h.meta, id), int(held[id]), "%s：没拿的 %s 不进仓库" % [route, id])
+	Support.cleanup(PREFIX)
+
+
+const SLOT_ROOT := "user://test_p06_join_slots"
+
+
+static func _slot_files(slots: SaveSlots) -> Dictionary:
+	var out := {}
+	for n in [1, 2]:
+		out["第 %d 位局内档" % n] = FileAccess.get_file_as_string(slots.run_path(n))
+		out["第 %d 位局外档" % n] = FileAccess.get_file_as_string(slots.meta_path(n))
+	return out
+
+
+## 当前位：放一包、开一局（种子 [param seed_]）站到落点上、存档。返回这一局
+static func _slot_at_parcel(t: TestCase, f: GameFlow, c: TestSupport.Content, seed_: int, n: int) -> RunState:
+	Trip._seed_parcel(t, f, c)
+	var run := Trip._go(f, c, seed_)
+	if run == null or Trip._at_parcel(run) == null:
+		return null
+	t.check(f.save() and MetaSave.write(f.meta, f.meta_path) == OK, "第 %d 位：站在落点，局内局外都存了" % n)
+	return run
+
+
+static func run_slot_switch(t: TestCase) -> void:
+	t.begin("4B 接线 · 真切存档位：第 1 位整份复制到第 2 位，第 1 位弹窗时的原请求切到第 2 位再交 → 不开，两位四份档逐字不变；第 2 位自己的请求能开；切回第 1 位原请求照常开")
+	var c = NodeScreens._content()
+	var slots := SaveSlots.new(SLOT_ROOT)
+	for n in range(1, SaveSlots.COUNT + 1):
+		slots.remove(n)
+	var f := Trip._flow(c)
+	f.slots = slots
+	f.use_slot(1)
+	var run1 := _slot_at_parcel(t, f, c, 64, 1)
+	t.not_null(run1, "第 1 位：有落点")
+	if run1 == null:
+		Support.cleanup(PREFIX)
+		return
+	var req := f.parcel_request(P06ParcelOpen.CONFIRM)     # 第 1 位确认框弹出那一刻
+	slots.ensure_dir(2)     # 玩家把第 1 位整份复制到第 2 位：两位一模一样，只差槽号
+	for pair in [[slots.run_path(1), slots.run_path(2)], [slots.meta_path(1), slots.meta_path(2)]]:
+		var fa := FileAccess.open(String(pair[1]), FileAccess.WRITE)
+		fa.store_string(FileAccess.get_file_as_string(String(pair[0])))
+		fa.close()
+	f.use_slot(2)
+	t.eq(f.settings.save_slot, 2, "真切到第 2 位（设置里记的是 2）")
+	t.check(f.continue_run(), "第 2 位继续那一局（站在同一落点）")
+	var here := f.parcel_request(P06ParcelOpen.CONFIRM)
+	var same := req.duplicate(true)
+	same[P06ParcelTrip.SLOT] = here.get(P06ParcelTrip.SLOT)
+	t.eq(int(req[P06ParcelTrip.SLOT]), 1, "原请求记的是第 1 位")
+	t.eq(here, same, "第 2 位此刻的请求除了槽号和原请求一样（只有存档槽能拦）")
+	var files := _slot_files(slots)
+	var mem := [f.meta.to_dict(), f.run.to_dict()]
+	t.eq(f.open_parcel(req), P06ParcelTrip.WHY_STALE, "第 2 位交第 1 位的原请求：不开")
+	t.eq(String(f.last_parcel_decision.get("reason", "")), "slot", "拦在存档槽核对")
+	t.check(f.run.parcel_box == null and f.screen != GameFlow.Screen.LOOT, "第 2 位没有容器、不给看")
+	t.eq(_slot_files(slots), files, "两位四份档逐字不变")
+	t.eq([f.meta.to_dict(), f.run.to_dict()], mem, "第 2 位局内局外内存不变")
+	t.eq(f.open_parcel(here), "", "对照：第 2 位自己的请求能开（拦下原请求的只是槽号）")
+	f.hide_overlay()
+	f.use_slot(1)
+	t.check(f.continue_run(), "切回第 1 位，继续那一局")
+	t.eq(f.open_parcel(req), "", "回到原位，原请求照常开（对照：上面只因换了位才拦）")
+	t.eq(String(f.last_parcel_decision.get("action", "")), P06ParcelOpen.OPEN, "4B 判首次开启")
+	t.check(P06MapParcels.of(f.meta, c.chapter.id).is_empty(), "第 1 位的包取走")
+	for n in range(1, SaveSlots.COUNT + 1):
+		slots.remove(n)
 	Support.cleanup(PREFIX)

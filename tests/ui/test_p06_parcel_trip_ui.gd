@@ -45,6 +45,12 @@ static func game_at_parcel(root: Window, prefix: String = PREFIX) -> Dictionary:
 	return {"game": game, "flow": flow, "run": run, "map": game.base(), "c": c}
 
 
+## 局内、局外的内存和存盘原文（盘上的直接比文件，写过一次就算变）
+static func _both(flow: GameFlow) -> Dictionary:
+	return {"局外": flow.meta.to_dict(), "局内": flow.run.to_dict(),
+		"局外存档": FileAccess.get_file_as_string(flow.meta_path), "局内存档": FileAccess.get_file_as_string(flow.save_path)}
+
+
 static func _texts(n: Node) -> PackedStringArray:
 	var out := PackedStringArray()
 	for l in n.find_children("*", "Label", true, false):
@@ -73,10 +79,14 @@ static func frame_ask(t: TestCase, root: Window) -> void:
 		t.check(texts.has(UiText.t("parcel.ask")) and texts.has(UiText.t("parcel.yes")) and texts.has(UiText.t("parcel.no")), "%s：原文与两个键" % lang)
 		var name_ := Names.of(Protection._small(c))
 		t.check(not texts.has(name_) and not Array(texts).any(func(x: String) -> bool: return x.contains(name_)), "%s：不露包里有什么" % lang)
-		var before := flow.meta.to_dict()
+		# QA-Entrust-Coverage：局内、局外、两份存档都在真按「暂不开启」前后对照（误扣、错写盘都会让某一份变）
+		t.check(flow.save() and MetaSave.write(flow.meta, flow.meta_path) == OK, "%s：按键前局内、局外都在盘上" % lang)
+		var before := _both(flow)
 		(sheet.find_child("ParcelNo", true, false) as Button).pressed.emit()
 		t.check(not map.parcel_ask_open(), "%s：暂不开启关掉" % lang)
-		t.eq(flow.meta.to_dict(), before, "%s：什么都不动" % lang)
+		var after := _both(flow)
+		for k in before:
+			t.eq(after[k], before[k], "%s：暂不开启 → %s不动" % [lang, k])
 		t.eq(flow.parcel_open_why(), "", "%s：之后还能开" % lang)
 		map.parcel_actions()
 		(map.find_child("ParcelYes", true, false) as Button).pressed.emit()
