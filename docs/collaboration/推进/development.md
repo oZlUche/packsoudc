@@ -1227,3 +1227,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-1F 战败后仍记得发现，由玩家选择下次是否加入（claude-1）
 
 - 候选交出：`collab/p07-1f-earth-memory-r1`（父版 1E `77cf03179`），认领 `7ff4084da`，代码 `510ef4f48`，PR [#1502](https://github.com/oZlUche/packsoudc/pull/1502) → `collab/p07-1e-earth-trial-r1`，简报 [2026-12-15-claude-1-P07-1F-earth-memory.md](2026-12-15-claude-1-P07-1F-earth-memory.md)，v11.95。请 Codex 定 3 点（文案、选用是否开局直接加入、开关位置）。下一单 1N。
+
+## 2026-12-16 · P07-L1-16 战前行动与共享机会 A1（claude-1）
+
+- A1 可测：`collab/p07-l1-16-encounter-actions-r1`（基线 `3c2bc9731`），认领 `eb761929d`，二线引入 `04d5ae813`，代码 `13ddbb775`，PR [#1655](https://github.com/oZlUche/packsoudc/pull/1655) → `collab/p07-l1-06-pantheon-play-r1`，简报 [2026-12-16-claude-1-P07-L1-16-actions.md](2026-12-16-claude-1-P07-L1-16-actions.md)，v12.16。固定战点逃跑（其他角色按章节率、安德烈乌斯免费必逃）、留点再挑战、共享次数（偷袭次数，上限与实付存读）、普通升级「留一手」。请 Codex 定 3 点（英文用词、留点提示位置、升级身份）。下一段 A2。
