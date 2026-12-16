@@ -1,0 +1,130 @@
+== star-before ==
+STEP 6/24 battle_only
+     第 1 章 · 剩 2 次 · 站在 0 号 · 时间 0
+ERROR: String formatting error: not all arguments converted during string formatting.
+   at: validated_evaluate (core/variant/variant_op.h:829)
+   GDScript backtrace (most recent call first):
+       [0] _do (res://tools/p07/p07_star_reroll.gd:227)
+       [1] tick (res://tools/p07/p07_star_reroll.gd:118)
+       [2] _process (res://tools/cli_tool.gd:111)
+   ok  battle-only: nothing to change, the weights from slice_ruins.json
+   ok  1 says nothing else it may become
+   ok  2 uses
+REPLAY OK · 24 steps · 0 mismatches
+exit=0
+
+== star-empty ==
+STEP 6/24 battle_only
+     第 1 章 · 剩 2 次 · 站在 0 号 · 时间 0
+   BAD battle-only: nothing to change, the weights from slice_ruins.json
+   ok  1 says nothing else it may become
+   ok  2 uses
+REPLAY FAIL · 24 steps · 1 mismatches
+exit=1
+
+== star-enlarge ==
+STEP 6/24 battle_only
+     Chapter 1 · uses left 2 · at 0 · time 0
+   ok  battle-only: nothing to change, the weights from slice_ruins.json
+   ok  1 says nothing else it may become
+   ok  2 uses
+REPLAY OK · 24 steps · 0 mismatches
+exit=0
+
+== star-enmedium ==
+STEP 6/24 battle_only
+     Chapter 1 · uses left 2 · at 0 · time 0
+   ok  battle-only: nothing to change, the weights from slice_ruins.json
+   ok  1 says nothing else it may become
+   ok  2 uses
+REPLAY OK · 24 steps · 0 mismatches
+exit=0
+
+== star-ensmall ==
+STEP 6/24 battle_only
+     Chapter 1 · uses left 2 · at 0 · time 0
+   ok  battle-only: nothing to change, the weights from slice_ruins.json
+   ok  1 says nothing else it may become
+   ok  2 uses
+REPLAY OK · 24 steps · 0 mismatches
+exit=0
+
+== star-error ==
+STEP 6/24 battle_only
+     第 1 章 · 剩 2 次 · 站在 0 号 · 时间 0
+ERROR: qa_step6
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _do (res://tools/p07/p07_star_reroll.gd:279)
+       [1] tick (res://tools/p07/p07_star_reroll.gd:156)
+       [2] _process (res://tools/cli_tool.gd:111)
+   ok  battle-only: nothing to change, the weights from slice_ruins.json
+   ok  1 says nothing else it may become
+   ok  2 uses
+   BAD battle_only logged no error (1: qa_step6 (variant_utility.cpp:1023 push_error))
+REPLAY FAIL · 24 steps · 1 mismatches
+exit=1
+
+== star-suffix ==
+STEP 6/24 battle_only
+     第 1 章 · 剩 2 次 · 站在 0 号 · 时间 0
+QA injected: 现在不能改星：这张图上现在没有能改的点（仍可选择 1 个地点）
+   ok  battle-only: nothing to change, the weights from slice_ruins.json
+   ok  1 says nothing else it may become
+   ok  2 uses
+REPLAY OK · 24 steps · 0 mismatches
+exit=0
+
+== star-target ==
+STEP 6/24 battle_only
+     第 1 章 · 剩 2 次 · 站在 0 号 · 时间 0
+   BAD battle-only: nothing to change, the weights from slice_ruins.json
+   ok  1 says nothing else it may become
+   ok  2 uses
+REPLAY FAIL · 24 steps · 1 mismatches
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 116 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 66 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=1
+
+== star-wrong ==
+STEP 6/24 battle_only
+     第 1 章 · 剩 2 次 · 站在 0 号 · 时间 0
+   BAD battle-only: nothing to change, the weights from slice_ruins.json
+   ok  1 says nothing else it may become
+   ok  2 uses
+REPLAY FAIL · 24 steps · 1 mismatches
+exit=1
+
+== star-zhlarge ==
+STEP 6/24 battle_only
+     第 1 章 · 剩 2 次 · 站在 0 号 · 时间 0
+   ok  battle-only: nothing to change, the weights from slice_ruins.json
+   ok  1 says nothing else it may become
+   ok  2 uses
+REPLAY OK · 24 steps · 0 mismatches
+exit=0
+
+== star-zhmedium ==
+STEP 6/24 battle_only
+     第 1 章 · 剩 2 次 · 站在 0 号 · 时间 0
+   ok  battle-only: nothing to change, the weights from slice_ruins.json
+   ok  1 says nothing else it may become
+   ok  2 uses
+REPLAY OK · 24 steps · 0 mismatches
+exit=0
+
+== star-zhsmall ==
+STEP 6/24 battle_only
+     第 1 章 · 剩 2 次 · 站在 0 号 · 时间 0
+   ok  battle-only: nothing to change, the weights from slice_ruins.json
+   ok  1 says nothing else it may become
+   ok  2 uses
+REPLAY OK · 24 steps · 0 mismatches
+exit=0

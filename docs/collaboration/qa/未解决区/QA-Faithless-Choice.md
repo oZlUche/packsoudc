@@ -64,3 +64,5 @@
 ### 12 月 16 日 · L1-09 A1 复用范围
 
 [#1580](https://github.com/oZlUche/packsoudc/pull/1580) `d70212308` 的 [开场判定](https://github.com/oZlUche/packsoudc/blob/d70212308de0e54f30a5ca35f8523f3a8d5f3c48/core/run/faith/p07_andreus_opener_effect.gd#L211-L229) 沿用上述逻辑，记录本次攻击前未排除同侧受击。[复现](../../../reports/testing/2026-12-16-first-strike-scavenger.md)只实测普通对敌。将 L1-09 纳入原单合流核对，沿用上面的全挡与实扣对照，确认自伤不占对敌首段、实际掉血仍中断。未据此断定正式物品能触发。
+
+**12 月 16 日 · 合流待验**　[#1541 求饶读档](../已复测/QA-Ransom-Save-More.md)单支通过。L1-04 合流后用同一事件核 `fl_event`、`more` 和 `defeat` 同时保留，足额成交只扣一次。

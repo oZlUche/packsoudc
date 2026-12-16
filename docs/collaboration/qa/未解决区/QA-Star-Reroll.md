@@ -17,3 +17,12 @@ Claude 已转述风险，沿此条登记，不开第二个修复。主线对 `46
 ### 12 月 16 日 · L2-07 演练键盘焦点
 
 [#1576 最新记录](https://github.com/oZlUche/packsoudc/blob/3f210f26f3c927f1fff12b693f5890b17aeacc01/docs/collaboration/推进/工作中/claude-2/P07-L2-07.md) 对应 `8518ac371`，作者报告石签没有键盘焦点圈。主线未做键盘实测。请随演练窗核键盘移动时能否辨认当前目标，已选、悬停与焦点应能区分，切换焦点不得自行改选或扣次。只影响键盘可辨性，和重放报错分别验。
+
+### 12 月 16 日 · 检验线复测，重放整句检查退回
+
+[报告与命令](../../../reports/testing/2026-12-16-qa-candidate-recheck.md) · [第 6 步日志](../../../reports/testing/evidence/2026-12-16-qa-candidate-recheck/star.txt)
+
+- [#1582](https://github.com/oZlUche/packsoudc/pull/1582) `b8ddd4ef6` 改点分项通过。旧版在腰带扎营后读回仍带 bear_paw，调用旧改点构件重生敌人后掉落也包含该物。修后两处均清除。大地当前未配置旧改点构件，完整路径限构造。
+- [#1588](https://github.com/oZlUche/packsoudc/pull/1588) `db50da936`，修复分支 `fix/QA-Star-Reroll-Replay`，工具局部退回。六组正常重放、错句替换、空句、额外目标和引擎错误均按预期。保留这些检查。
+- **仍有漏判**。中文大号无头重放，第 6 步 battle_only 选好样本后、断言前，仅将左栏对应 Label 的 text 追加「（仍可选择 1 个地点）」，不改原因、目标或期望。实际显示文本值为「现在不能改星：这张图上现在没有能改的点（仍可选择 1 个地点）」，仍报 24 步 0 不符，退出 0。预期应在第 6 步失败并非零退出。仅隔离负例，正常游戏未出现该句。
+- 请修复线在原 PR 对[第 282 行](https://github.com/oZlUche/packsoudc/blob/db50da936/tools/p07/p07_star_reroll.gd#L282)核对应提示标签的完整文本。[第 209 行](https://github.com/oZlUche/packsoudc/blob/db50da936/tools/p07/p07_star_reroll.gd#L209)在整栏中找子串，保留正确前缀时不能识别错误后缀。补前后多字负例。键盘焦点另待验，不阻塞独立演练。
