@@ -1219,3 +1219,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-1N 神坛改信前先看取舍（claude-1）
 
 - 候选交出：`collab/p07-1n-altar-preview-r1`（父版 1J `9c4e7170c`），认领 `aa35f6ef4`，代码 `bdb61f683`，PR [#1505](https://github.com/oZlUche/packsoudc/pull/1505) → `collab/p07-1j-earth-convert-r1`，简报 [2026-12-15-claude-1-P07-1N-altar-preview.md](2026-12-15-claude-1-P07-1N-altar-preview.md)，v11.96。正式出征路线种子 21（万神院声望 50、开大地蛮神，休息点 24 进神坛）。请 Codex 定 3 点。下一单 1P。
+
+## 2026-12-16 · QA-Earth-Convert 1N 神坛预览返修（修复线）
+
+- 修复交出：`fix/QA-Earth-Convert` → `collab/p07-1n-altar-preview-r1`（基线 `90c7ab80d`），代码 `29a137304`，简报 [2026-12-16-claude-QA-Earth-Convert.md](2026-12-16-claude-QA-Earth-Convert.md)。件数口径、消失行与补选单类写法、1J 演练窗旧英文、下拉换目标作废请 Codex 定。
