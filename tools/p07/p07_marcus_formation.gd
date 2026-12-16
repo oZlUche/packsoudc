@@ -1,14 +1,53 @@
 ## P07-L2-09 Marcus's phalera practice (nothing is saved, no real run is touched):
+##     godot --path . --script res://tools/p07/p07_marcus_formation.gd                      <- open the practice, click by hand, close to exit
+##     godot --headless --path . --script res://tools/p07/p07_marcus_formation.gd -- --replay [--lang=zh|en]
+##                                                                                         <- auto replay, one line per step
+##     xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_marcus_formation.gd -- --replay --shot=<dir> [--lang=zh|en]
+##                                                                                         <- same replay, one screenshot per step
 ##     godot --headless --path . --script res://tools/p07/p07_marcus_formation.gd -- --table
 ##                                                                                         <- the tables (markdown) on stdout
-## Samples: [P07MarcusFormationPractice] (Marcus as the data has him, real items around the phalera, a borrowed foe).
-## Exit 0 = the tables were written.
+## Samples: [P07MarcusFormationPractice] (Marcus as the data has him, real items around the phalera, a borrowed foe;
+## constructed numbers and stand-ins are named in the scenes). Text size: PACKSDC_TEXT_SIZE=small|medium|large. Exit 0 =
+## the tables were written / every replay step matched. Replay also checks the item uid counter, the global random
+## stream and every file under user:// (logs and caches left out).
 extends CliTool
 
 const F := preload("res://core/run/faith/p07_marcus_formation.gd")
 const E := preload("res://core/run/faith/p07_marcus_formation_effect.gd")
 const P := preload("res://core/run/faith/p07_marcus_formation_practice.gd")
 const K := preload("res://core/run/faith/p07_marcus_formation_cards.gd")
+const W := preload("res://ui/game/p07_marcus_formation_window.gd")
+const STEPS: Array[String] = ["start", "fight_5", "corner", "all_four", "off", "pair", "pair_full", "short", "stagger", "relay_aab",
+	"relay_flip", "twin", "extra", "counter", "cancel", "gear", "edges", "repeat", "slots_full", "restart", "close_window"]
+const SEED := 20261216
+
+var _shot := ""
+var _lang := "zh"
+var _tier := "medium"
+var _replay := false
+var _w: P07MarcusFormationWindow = null
+var _opened := false
+var _host: Control = null
+var _uid0 := 0
+var _frames := 0
+var _i := 0
+var _bad := 0
+var _rand0 := 0
+var _files0 := {}
+
+
+static func user_files(dir := "user://") -> Dictionary:
+	var out := {}
+	var d := DirAccess.open(dir)
+	if d == null:
+		return out
+	for f in d.get_files():
+		var path := dir.path_join(f)
+		out[path] = FileAccess.get_md5(path)
+	for sub in d.get_directories():
+		if not sub in ["logs", "shader_cache", "vulkan", "objectdb_snapshots"] and not sub.begins_with("."):
+			out.merge(user_files(dir.path_join(sub)))
+	return out
 
 
 func run() -> void:
@@ -17,8 +56,170 @@ func run() -> void:
 		print(table())
 		finish(0)
 		return
-	print("usage: --table")
-	finish(1)
+	_shot = String(opts.get("shot", ""))
+	_replay = opts.has("replay") or _shot != ""
+	_lang = String(opts.get("lang", "zh"))
+	UiText.lang = _lang
+	var tier := OS.get_environment("PACKSDC_TEXT_SIZE")
+	if tier != "":
+		_tier = tier
+		UiTheme.pinned_text_size = StringName(tier)
+		UiTheme.set_text_size(StringName(tier))
+	UiTheme.install()
+	root.size = Vector2i(1600, 900)
+	_host = Control.new()
+	_host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(_host)
+	if _shot != "":
+		DirAccess.make_dir_recursive_absolute(_shot)
+
+
+func _open() -> void:
+	_uid0 = ItemInstance._next_uid
+	_files0 = user_files()
+	if _replay:
+		_mute(true)
+	seed(SEED)
+	_rand0 = randi()
+	seed(SEED)
+	_w = P07MarcusFormationWindow.open(_host)
+	if not _replay:
+		_w.tree_exited.connect(func(): finish(0))
+
+
+## Click sounds off / back on (they draw from the global random stream)
+func _mute(on: bool) -> void:
+	var audio := root.get_node_or_null("Audio")
+	if audio != null and "enabled" in audio:
+		audio.set("enabled", not on)
+
+
+func tick(_delta: float) -> bool:
+	if not _opened:
+		_opened = true
+		_open()
+		return false
+	if not _replay:
+		return false
+	_frames += 1
+	var gap := 10 if _shot != "" else 2
+	if _frames % gap == 1:
+		if _i >= STEPS.size():
+			_end()
+			return true
+		_do(STEPS[_i])
+		if _shot == "" or STEPS[_i] == "close_window":
+			_i += 1
+	elif _shot != "" and _frames % gap == 8 and _i < STEPS.size():
+		var path := "%s/p07_l209_%s_%s_%02d_%s.png" % [_shot, _lang, _tier, _i + 1, STEPS[_i]]
+		root.get_texture().get_image().save_png(path)
+		print("SHOT ", path)
+		_i += 1
+	return false
+
+
+func _end() -> void:
+	_expect("item uid counter untouched", ItemInstance._next_uid == _uid0)
+	_expect("global random stream untouched", randi() == _rand0)
+	_expect("files under user:// untouched (%d before, nothing written or added)" % _files0.size(), user_files() == _files0)
+	_mute(false)
+	print("REPLAY %s · %d steps · %d mismatches" % ["OK" if _bad == 0 else "FAIL", STEPS.size(), _bad])
+	finish(0 if _bad == 0 else 1)
+
+
+func _expect(what: String, ok: bool) -> void:
+	if not ok:
+		_bad += 1
+	print("   %s %s" % ["ok " if ok else "BAD", what])
+
+
+func _has(text: String, part: String) -> bool:
+	return text.find(part) >= 0
+
+
+func _do(step: String) -> void:
+	print("STEP ", step)
+	var w := _w
+	match step:
+		"start":
+			_expect("opens on the line layout, fight 1", String(w.state["layout"]) == "line" and int(w.state["fight"]) == 1)
+			_expect("the board shows the four cells touching the phalera", w.touch_line() != "" and is_instance_valid(w.board_view))
+			_expect("before / after rows for fight 1 and fight 5", w.compare_lines().size() == 2)
+		"fight_5":
+			w.pick_fight(5)
+			_expect("fight 5: silver phalera, weapons +5%", _has(w.report_text(), W.tx("src_pct") % 5))
+		"corner":
+			w.pick_layout("corner")
+			_expect("the change of layout is compared against the line", String(w.state["before"]) == "line")
+			_expect("02P4 has no pair in the corner: no cover on any hit", P.lines(w.out, E.A_COVER).is_empty())
+		"all_four":
+			w.pick_fight(1)
+			w.pick_scene("a1_all")
+			_expect("all four layout cards: opening shield and hold the line on the first hit", int(w.out["taken"][0]["shield"]) > 0 and int(w.out["taken"][0]["hold"]) > 0)
+		"off":
+			w.pick_scene("a1_off")
+			_expect("weapons only on the corners: 02S1 closed (not touching)", String(w.out["plan"].get("s1_why", "")) == String(F.W_NOT_NEXT))
+		"pair":
+			w.pick_scene("a2_pair")
+			_expect("four pairs, 12 due, 12 came", P.lines(w.out, E.A_PAIR).size() == 4 and int(w.effect["got"]) == StatMath.from_float(12.0))
+		"pair_full":
+			w.pick_scene("a2_pair_full")
+			_expect("stamina nearly full: less came than was due", int(w.effect["got"]) < int(w.effect["want"]))
+		"short":
+			w.pick_scene("a2_short")
+			_expect("stamina short: more fires with the cards than without", int(w.effect["fires"][0]) > int(w.effect["fires"][1]))
+		"stagger":
+			w.pick_scene("a2_stagger")
+			w.pick_fight(5)
+			var back := P.line(w.out, E.A_STAGGER_BACK)
+			_expect("fight 5: the axe paid 3, 3 comes back", int(back.get("want", 0)) == StatMath.from_float(3.0))
+		"relay_aab":
+			w.pick_fight(1)
+			w.pick_scene("a2_relay_aab")
+			_expect("A, A, B: the relay misses", P.lines(w.out, E.A_RELAY).is_empty() and not P.line(w.out, E.A_RELAY_MISS).is_empty())
+		"relay_flip":
+			w.pick_scene("a2_relay_flip")
+			_expect("the stagger turns the order: +8 on the axe", int(P.line(w.out, E.A_RELAY).get("add", 0)) == StatMath.from_float(8.0))
+		"twin":
+			w.pick_scene("a2_twin")
+			_expect("two swords at once: a pair and a change at 1.0", int(P.line(w.out, E.A_PAIR).get("t", 0)) == StatMath.from_float(1.0))
+		"extra":
+			w.pick_scene("a2_extra")
+			_expect("the extra hit is shown as extra and counts for nothing", _has(w.report_text(), W.tx("kind_extra")) and int(P.line(w.out, E.A_RELAY).get("t", 0)) == StatMath.from_float(1.0))
+		"counter":
+			w.pick_scene("a2_counter")
+			_expect("the counters are shown as counters", _has(w.report_text(), W.tx("kind_chain")))
+		"cancel":
+			w.pick_scene("a2_cancel")
+			_expect("the stopped hit takes its bonus back", _has(w.report_text(), W.tx("src_stopped")))
+		"gear":
+			w.pick_scene("a2_gear")
+			_expect("the axe taken off: three cards do not play", P.lines(w.out, E.A_CLOSED).size() == 3 and _has(w.report_text(), W.why_text("none")))
+		"edges":
+			w.pick_scene("a2_edges")
+			_expect("the block bonus goes at 5.0", int(P.line(w.out, E.A_GUARD_OFF).get("at", 0)) == StatMath.from_float(5.0))
+		"repeat":
+			w.pick_scene("a2_relay")
+			var before := w.report_text()
+			var key: Button = w.chips().get("ps4:axe>sword", null)
+			_expect("the picked order is shown pressed", key != null and key.button_pressed)
+			if key != null:
+				key.pressed.emit()
+				key = w.chips().get("ps4:axe>sword", null)
+				if key != null:
+					key.pressed.emit()
+			_expect("pressing the same order twice: the same fight", w.report_text() == before)
+		"slots_full":
+			w.pick_scene("a2_twin")
+			for c in ["02P2", "02P4", "02S1"]:
+				w.toggle_card(c)
+			_expect("five cards held, the sixth is refused", (w.state["held"] as Array).size() == 5 and w.message == W.tx("m_full"))
+		"restart":
+			w.restart()
+			_expect("start over: back to the opening scene", String(w.state["scene"]) == "a1_line" and int(w.state["fight"]) == 1)
+		"close_window":
+			w.close_window()
+			_expect("closed", w.is_closed())
 
 
 static func n(v: int) -> String:
