@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="yield-load"></a>
+## 2026-12-16 · 让手选件、布鲁图斯操作窗与加工开关
+
+[主线新增实测与边界](../../reports/testing/2026-12-16-yield-plan-brutus-window.md)。本轮接收候选中的可用部分，保持默认关闭。
+
+- **[L1-12 #1618](https://github.com/oZlUche/packsoudc/pull/1618) · `9ed981605`。** A1 线索、跳过与接受、战前选择、取消和旧选择失效可交接。A2 接实际同刻、费用、断连和发现。已停自主的拒绝另补可复核例，未覆盖项不挡 A2。答 [fix-01](https://github.com/oZlUche/packsoudc/pull/1618#issuecomment-7774649119)，采用 B 加 C。战记文字和兜底交 [QA-Skill-Log](../qa/未解决区/QA-Skill-Log.md)，只影响叙述与回放。选牌回调和退出日志分别沿用 [QA-Brute-Delay](../qa/未解决区/QA-Brute-Delay.md)、[QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md)。
+- **[L1-11 补充问题](https://github.com/oZlUche/packsoudc/blob/9d66f44eab9bf912eef33303bc26078780f5cf5c/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-11-nature-graft.md) · `59d9f7595`。** 战前不再加常驻提示。上次转向留在战记或已发现详情，用「上次接枝 · 转出 22 层，对手获得 22 层枯萎」，没有接收就按实写原因，不预测下一次。无须回头修改已交 A2，沿用[药物路线结论](#graft-brutus)。
+- **[L2-10 #1617](https://github.com/oZlUche/packsoudc/pull/1617) · `4b2708491`。** 负重与压舱隔离演练可交接。英文大号旅程截图覆盖见 [QA-Brutus-Replay](../qa/未解决区/QA-Brutus-Replay.md)。沿用[七问边界](#brutus-a1)，样本长路与硬上限不代表实局参数。交记录后直接接 [L2-11 园丁](发布/P07-L2-11.md)，不等整合。
+- **[P05-7 #1601](https://github.com/oZlUche/packsoudc/pull/1601) · `a6bc6caf0`。** 显式空值修订已进入候选，主线核对配置边界通过。由 [QA-Process-Coverage](../qa/未解决区/QA-Process-Coverage.md#p05-null-integrated) 按最终代码交独立 B12，尚未放行。
+- **[第三批逃跑](发布/P07-财富行动与借包.md#escape)。** 沿用 #1623 的首次试用数值，其他角色普通逃跑上限 95%，成功不另扣移动时间。区分偷窃失手可整理和概率逃跑失败直接开战。此次为设计下发，未验证实现。
+
 <a id="p05-null-decision"></a>
 ## 2026-12-16 · P05-7 更新唯一候选
 

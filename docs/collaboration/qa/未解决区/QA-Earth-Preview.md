@@ -104,3 +104,7 @@
 ### 12 月 16 日 · L1-11 A2 新证据
 
 [#1605](https://github.com/oZlUche/packsoudc/pull/1605) `59d9f7595` · [命令和范围](../../../reports/testing/2026-12-16-graft-live-brutus-load.md)。A2 无头 109 项后残留 26819 个 ObjectDB 实例、5130 个资源，图形六组各 12155～12186 个实例、6264 个资源。均退出 0。独立于运行时选牌回调，未推断持续增长。
+
+### 12 月 16 日 · L1-12 退出样本
+
+[#1618](https://github.com/oZlUche/packsoudc/pull/1618) `9ed981605` · [命令](../../../reports/testing/2026-12-16-yield-plan-brutus-window.md)。让手流程无头 21144 个 ObjectDB 实例、5193 个资源残留，独立规则 255 个实例、5 个资源。图形中英三档 12216～12258 个实例、各 6314 个资源。未据此认定持续增长。战记格式与回调各归专单。
