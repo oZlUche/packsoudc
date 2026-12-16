@@ -140,7 +140,13 @@ static func _state_ok(v: Variant) -> bool:
 	if String(active) != "":
 		return false
 	# a waiting record with no chance left should have expired when its last run left
-	return not (status == WAITING and int(s["remaining"]) == 0)
+	if status == WAITING:
+		return int(s["remaining"]) > 0
+	# QA-Window-State: a closed record went through an active window (one charge at least);
+	# it only expires when its last chance left, so an expired record has none remaining
+	if seen.is_empty():
+		return false
+	return status == RECOVERED or int(s["remaining"]) == 0
 
 
 static func _event_ok(v: Variant) -> bool:
