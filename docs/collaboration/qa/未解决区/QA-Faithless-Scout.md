@@ -65,3 +65,9 @@
 ### 12 月 16 日 · L1-09 选牌
 
 [#1580](https://github.com/oZlUche/packsoudc/pull/1580) `2515c3375` 中英大号首帧可见先手准备圆框空白，背景仍提示选择出生点。见[同场牌面](https://github.com/oZlUche/packsoudc/blob/2515c337531f02b4ee6fbdd0bca1b7791d44c9bd/docs/reports/testing/evidence/2026-12-16-p07-l1-09-prep/p07_prep_zh_large_1_slot6.jpg)及[复现](../../../reports/testing/2026-12-16-first-strike-scavenger.md)。沿用原单核专属牌图标和起点提示，区分截图辅助升到 6 级与正常走图。预期牌面可辨，选定出生点后不再提示选择起点。未核合流后是否仍有。
+
+### 12 月 16 日 · L1-09 A2 佯退选件
+
+[#1580](https://github.com/oZlUche/packsoudc/pull/1580) `34bb7febf` · [实测步骤](../../../reports/testing/2026-12-16-feint-scavenger-choices.md) · [中文选件](https://github.com/oZlUche/packsoudc/blob/34bb7febf8747f648f7840ba517ce7eb089a1bb0/docs/reports/testing/evidence/2026-12-16-p07-l1-09-feint/p07_feint_zh_large_3_pick.jpg) · [英文选件](https://github.com/oZlUche/packsoudc/blob/34bb7febf8747f648f7840ba517ce7eb089a1bb0/docs/reports/testing/evidence/2026-12-16-p07-l1-09-feint/p07_feint_en_large_3_pick.jpg)。种子 38 原配，战前打开假退，两个「制式短剑」或「Issue Shortsword」只有同名按钮，玩家无法据此对应背包位置。[选项数据](https://github.com/oZlUche/packsoudc/blob/34bb7febf8747f648f7840ba517ce7eb089a1bb0/core/run/p07/p07_andreus_feint_run.gd#L100-L109)按 UID 区分但只交名称，[按钮](https://github.com/oZlUche/packsoudc/blob/34bb7febf8747f648f7840ba517ce7eb089a1bb0/ui/game/p07_andreus_feint_run_pick.gd#L58-L68)仍给选中和悬停共用边线色。本轮实测 UID 3 的战斗事件正确，未判为错用实物。中英大号仍见背景起点提示和专属牌空圆框，沿上段核。
+
+将此窗纳入本单原有选中方案。重名时加背包位置，当前项唯一实心，悬停和焦点不改确认目标。核切换两把同名物、移除、重开与零次数，位置随重新摆放更新，保持 UID 和失效拒绝。请修复线与检验线处理，无需合并开发分支。
