@@ -6,6 +6,8 @@
 ##                                                                                       <- same replay, one screenshot per step
 ##     godot --headless --path . --script res://tools/p07/p07_andreus_opener.gd -- --table
 ##                                                                                       <- the comparison tables (markdown) on stdout
+##     godot --headless --path . --script res://tools/p07/p07_andreus_opener.gd -- --trip
+##                                                                                       <- the same trip with 1T / 1V (markdown) on stdout
 ## Samples: [P07AndreusOpenerPractice] (Andreus's real ambush and club, borrowed foes, fixed seed). Text size:
 ## PACKSDC_TEXT_SIZE=small|medium|large. Exit 0 = every step matched. Replay also checks the item uid counter, the global
 ## random stream and every file under user:// (logs and caches left out) are untouched.
@@ -15,6 +17,8 @@ const P := preload("res://core/run/faith/p07_andreus_opener_practice.gd")
 const O := preload("res://core/run/faith/p07_andreus_opener.gd")
 const E := preload("res://core/run/faith/p07_andreus_opener_effect.gd")
 const W := preload("res://ui/game/p07_andreus_opener_window.gd")
+const TR := preload("res://core/run/faith/p07_andreus_opener_trip.gd")
+const SCOUT_TOOL := preload("res://tools/p07/p07_faithless_scout.gd")
 const STEPS: Array[String] = ["start", "a1_direct", "a1_side", "a1_rush", "a1_rush_prep", "a2_hide", "a2_full", "a2_edges", "a2_dot",
 	"a2_between", "a2_extra", "a2_short", "map_sides", "map_reveal", "map_others", "restart", "close_window"]
 const SEED := 20261216
@@ -24,6 +28,7 @@ var _lang := "zh"
 var _tier := "medium"
 var _replay := false
 var _table := false
+var _trip := false
 var _w: P07AndreusOpenerWindow = null
 var _gone := false
 var _opened := false
@@ -55,10 +60,11 @@ func run() -> void:
 	_shot = String(opts.get("shot", ""))
 	_replay = opts.has("replay") or _shot != ""
 	_table = opts.has("table")
+	_trip = opts.has("trip")
 	_lang = String(opts.get("lang", "zh"))
 	UiText.lang = _lang
-	if _table:
-		print(table())
+	if _table or _trip:
+		print(table() if _table else trip_table())
 		finish(0)
 		return
 	var tier := OS.get_environment("PACKSDC_TEXT_SIZE")
@@ -97,7 +103,7 @@ func _mute(on: bool) -> void:
 
 
 func tick(_delta: float) -> bool:
-	if _table:
+	if _table or _trip:
 		return true
 	if not _opened:
 		_opened = true
@@ -325,11 +331,11 @@ func _s(fp: int) -> String:
 
 
 ## A fight's own lines and hits, by time, short
-func _fight_text(r: Dictionary) -> String:
+func _fight_text(r: Dictionary, until: float = W.SHOW_SEC) -> String:
 	var parts: PackedStringArray = []
 	for raw in r["order"]:
 		var o := raw as Dictionary
-		if int(o["t"]) > _fp(W.SHOW_SEC):
+		if int(o["t"]) > _fp(until):
 			break
 		var t := _s(int(o["t"]))
 		match String(o["what"]):
@@ -427,5 +433,78 @@ func table() -> String:
 			"<br>".join(view) if not view.is_empty() else "—", fight]))
 	out.append("")
 	out.append("点位：S=0 出生 L=1 事件 R=2 商店 B=3 战点 J=4 岔路 C=5 核心 E=6 精英 U=7 战点 V=8 打过的战点 K=9 搜索")
+	return "\n".join(out)
+
+
+## One trip fight, short: plan, 01P3, the opener's lines and the first Health lost, set against 1V's ledger and Peek
+func _trip_fight(f: Dictionary, est: int) -> Array:
+	if String(f.get("reason", "?")) != "":
+		return ["拒绝 " + String(f.get("reason", "?")), "", "", ""]
+	var p: Dictionary = f["plan"]
+	var fight: Dictionary = f["fight"]
+	var led: Dictionary = f["ledger"]
+	var hu: Dictionary = fight["hide_used"]
+	var plan := "%s %s→%s 削 %d%%（暗记 %d）偷袭 %d→%d" % [String(p["want"]), _n(int(fight["foe_full"])), _n(int(fight["foe_max"])), int(p["pct"]), int(p["marks"]),
+		int(f["uses_before"]), int(f["uses_after"])]
+	var hide := ("在 " + String(f["hide"])) if String(f["hide"]) != "" else ("替身 %ss 挡 %s 剩 %s · 1V 账 %ss 挡 %s 剩 %s" % [_s(int(hu.get("at", -1))), _n(int(hu.get("cut", 0))),
+		_n(int(hu.get("left", 0))), _s(int(led["at"])), _n(int(led["cut"])), _n(int(led["left"]))])
+	var loss := "实际 %ss · 1V 账 %ss%s" % [_s(TR.first_loss(fight)), _s(int(led["first_loss"])), (" · 探头估 %ss" % _s(est)) if est >= 0 else ""]
+	return [plan, hide if String(f["hide"]) == "" else "不生效（%s）" % String(f["hide"]), _fight_text(fight, 2.5), loss]
+
+
+## The same trip with 1T's pick and 1V's hide / peek on the 1V sample: two paths, the fights, the eight ids
+func trip_table() -> String:
+	var out: PackedStringArray = []
+	var src: RunState = SCOUT_TOOL.make_sample()
+	if src == null:
+		return "样例局开不出"
+	out.append("## 同趟组合（1V 样例：安德烈乌斯真实新局与工具包，真实地图；战斗不掷随机）")
+	out.append("")
+	out.append(_row(["路线", "五个位置（等级:所选）", "暗记到达", "战斗", "做法与偷袭", "藏身（替身 · 1V 账）", "这一战前 2.5 秒（时间 出手 → 打出，挨打，牌的记录）", "首次掉血"]))
+	out.append(_row(["---", "---", "---", "---", "---", "---", "---", "---"]))
+	var covers := {}
+	for path in [["A", ["01P4", "01P1", "g", "01P3", "01S4"]], ["B", ["01S3", "01S1", "01S4", "01P1", "01P3"]]]:
+		var s := TR.new(src)
+		s.start()
+		var slots: PackedStringArray = []
+		for r in s.take_path(path[1]):
+			slots.append("%d:%s%s" % [int(r["level"]), String(r["took"]), "" if String(r["reason"]) == "" else "×" + String(r["reason"])])
+		slots.append("之后:%s" % String(s.advance()["reason"]))
+		var walk: PackedStringArray = []
+		if s.held_cards().has("01P4"):
+			for at in [15, 24, 15]:
+				var a := s.arrive(at)
+				walk.append("%d%s +%s" % [at, "" if String(a["why"]) == "" else "(" + String(a["why"]) + ")", str((a["added"] as Array).map(func(x: Array) -> int: return int(x[0])))])
+		var est := -1
+		if s.held_cards().has("01S3"):
+			var look := s.scout(2)
+			est = int(((look.get("try", {}) as Dictionary).get("loss", {}) as Dictionary).get("t", -1))
+		var plan: Array = [[14, "ambush"], [2, "feint"]] if String(path[0]) == "A" else [[2, "feint"], [14, "rush"]]
+		for i in plan.size():
+			if String(path[0]) == "A" and i == 1:
+				s.toggle_fill(SCOUT_TOOL.kit_uid(s.run, &"bandage"))
+			var f := s.fight_at(int(plan[i][0]), String(plan[i][1]))
+			var cells := _trip_fight(f, est if int(plan[i][0]) == 2 else -1)
+			out.append(_row([String(path[0]) if i == 0 else "", " ".join(slots) if i == 0 else "", " · ".join(walk) if i == 0 else "",
+				"%d%s" % [int(plan[i][0]), "（先用构造填包）" if String(path[0]) == "A" and i == 1 else ""], cells[0], cells[1], cells[2], cells[3]]))
+		for row in s.coverage():
+			var c: Dictionary = covers.get(String(row["id"]), {"by": row["by"], "ref": row["ref"], "gap": row["gap"], "m": []})
+			if String(row["measured"]) != "":
+				(c["m"] as Array).append("%s %s" % [String(path[0]), String(row["measured"])])
+			covers[String(row["id"])] = c
+		s.close()
+	src.dispose()
+	out.append("")
+	out.append("## 八个 ID：实测、引用与差集")
+	out.append("")
+	out.append(_row(["ID", "结算方", "本趟实测", "引用", "差集（本趟未覆盖）"]))
+	out.append(_row(["---", "---", "---", "---", "---"]))
+	var gaps := {"": "—", "ransom": "求饶增量按 QA-Faithless-Choice 复测版本单独核对；1T 旧报价不计入；未与本趟组合", "stand_in": "战内用替身（格挡、护甲之后结算；不含承伤倍率与识破），正式战斗由 1V 一侧接入",
+		"walk_built": "到达在副本地图上构造，副本不移动", "estimate": "探头估时按 2a4d9c97e（不含藏身）；QA-Faithless-Scout（#1552）未组合"}
+	for cid in P07FaithlessChoice.card_ids():
+		var c: Dictionary = covers[cid]
+		out.append(_row([cid, String(c["by"]), "；".join(PackedStringArray(c["m"])) if not (c["m"] as Array).is_empty() else "—", String(c["ref"]), String(gaps.get(String(c["gap"]), c["gap"]))]))
+	out.append("")
+	out.append("地图：出生 3；神射手 2、毒蛇 14 与出生相邻；事件 15、休息 24 与毒蛇相邻。藏身按 1V 的真实空位判定，填包用 1V 的构造（绷带）。")
 	return "\n".join(out)
 #endregion

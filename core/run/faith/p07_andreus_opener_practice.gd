@@ -148,22 +148,52 @@ static func baseline_of(row: Dictionary) -> CombatantBaseline:
 	return b
 
 
-## Stand-in for 01P3: the first foe hit that would take Health loses up to [constant HIDE_CAP]
+## Stand-in for 01P3 (the 1V ruling): the first enemy direct hit that would still cost Health after block and armour
+## loses up to [constant HIDE_CAP] of that loss; a hit the defence stops anyway does not use it; damage over time never
+## does. Damage-taken multipliers and "see through" flat cuts are not modelled (the formal hide is settled by 1V's side)
 static func hide_rule() -> AbilityRule:
 	var trig := OnBeforeDamage.new()
 	trig.direction = DamageTrigger.Direction.TAKEN
 	trig.source_filter = DamageTrigger.SourceFilter.ENEMY
 	trig.route_filter = DamageTrigger.RouteFilter.ATTACK
-	var uses := UsesCost.new()
-	uses.max_uses = 1
-	var fx := ModifyDamage.new()
-	fx.flat = -HIDE_CAP
 	var rule := AbilityRule.new()
 	rule.trigger = trig
 	rule.cadence = Always.new()
-	rule.costs.append(uses)
-	rule.effects.append(fx)
+	rule.effects.append(HideAfterDefense.new())
 	return rule
+
+
+## The Health [param p] would cost [param who] after flat / percent changes, block (or aegis) and armour, as the
+## resolver takes them in that order (damage-taken multipliers left out)
+static func loss_after_defence(who: CombatantRuntime, p: DamagePacket) -> int:
+	var amount := p.pending()
+	if p.percent != 0:
+		amount = StatMath.mul(amount, StatMath.ONE + p.percent)
+	amount = maxi(0, amount + p.flat)
+	var block := who.stat(BattleStats.BLOCK, 0) if p.type == DamageTypes.PHYSICAL else 0
+	var aegis := who.aegis_value() if DamageResolver.AEGIS_TYPES.has(p.type) else 0
+	var off := aegis if aegis > maxi(0, block) else block
+	if off > 0:
+		off = mini(off, amount)
+	amount = maxi(0, amount - off)
+	var armour := who.resources.current(BattleStats.RES_ARMOR) if who.resources.has(BattleStats.RES_ARMOR) else 0
+	return maxi(0, amount - maxi(0, armour))
+
+
+class HideAfterDefense extends CombatEffect:
+	const USED := "p07_hide_used"
+
+	func apply(ctx: RuleContext) -> void:
+		var p := ctx.damage()
+		var st := ctx.state()
+		if p == null or p.converting or p.cancelled or p.pure or st.has(USED) or p.route != DamagePacket.Route.ATTACK:
+			return
+		var loss := P07AndreusOpenerPractice.loss_after_defence(ctx.owner, p)
+		if loss <= 0:
+			return
+		var cut := mini(loss, StatMath.from_float(P07AndreusOpenerPractice.HIDE_CAP))
+		p.add_flat(-cut)
+		st[USED] = {"at": ctx.battle.now, "cut": cut, "left": loss - cut}
 
 
 ## The foe's stand-in immunity (tests): the first direct hit on it is stopped whole
@@ -322,15 +352,31 @@ static func run(scene: String, p: Dictionary, seed_value: int = SEED, tune: Dict
 	rng.seed = seed_value
 	var trace := BattleTrace.new()
 	var res := BattleSim.run(mine["spec"] as CombatantSpec, foe_spec, rng, float(tune.get("seconds", SECONDS)), null, trace)
+	var out := read(res, mine["uids"], them["uids"], foe_max, foe_spec.max_hp)
+	out["scene"] = scene
+	out["plan"] = p
+	var rolls: Array = []
+	for row in trace.of_kind(BattleTrace.RNG):
+		rolls.append([int(row["t"]), String((row["data"] as Dictionary).get("purpose", ""))])
+	out["rolls"] = rolls
+	out["sig"] = _sig(res.log)
+	return out
+
+
+## A fight's log read for the practice. [param uids] / [param foe_uids] = {key: item uid} of either side. Returns {uids,
+## foe_uids, foe_full, foe_max, end, winner, my_hp, foe_hp, fires [[t, key, kind, cost]], skipped [[t, key, short]],
+## hits [{t, key, raw, amount, absorbed, block, cancelled, route, src}] (yours), taken (on you, same fields), first
+## {key: t} (first autonomous fire), order (the timeline: fire / skip / hit / heal / line), lines (the opener's own)}
+static func read(res: BattleResult, uids: Dictionary, foe_uids: Dictionary, foe_full: int, foe_max: int) -> Dictionary:
 	var keys := {}
-	for k in (mine["uids"] as Dictionary):
-		keys[int(mine["uids"][k])] = String(k)
+	for k in uids:
+		keys[int(uids[k])] = String(k)
 	var fkeys := {}
-	for k in (them["uids"] as Dictionary):
-		fkeys[int(them["uids"][k])] = String(k)
-	var out := {"scene": scene, "plan": p, "uids": mine["uids"], "foe_uids": them["uids"], "foe_full": foe_max, "foe_max": foe_spec.max_hp,
+	for k in foe_uids:
+		fkeys[int(foe_uids[k])] = String(k)
+	var out := {"uids": uids, "foe_uids": foe_uids, "foe_full": foe_full, "foe_max": foe_max,
 		"end": res.duration, "winner": res.winner, "fires": [], "skipped": [], "hits": [], "taken": [], "first": {}, "order": []}
-	var hp := [0, foe_spec.max_hp]
+	var hp := [0, foe_max]
 	var cost := {0: 0, 1: 0}
 	for raw in res.log:
 		var e := raw as BattleEvent
@@ -363,7 +409,7 @@ static func run(scene: String, p: Dictionary, seed_value: int = SEED, tune: Dict
 			BattleEvent.DAMAGE:
 				var src := e.get_int(&"source_side", -1)
 				var hit := {"t": e.time, "raw": e.get_int(&"raw"), "amount": e.get_int(&"amount"), "absorbed": e.get_int(&"absorbed"),
-					"block": e.get_int(&"block"), "cancelled": e.get_bool(&"cancelled"), "route": e.get_int(&"route")}
+					"block": e.get_int(&"block"), "cancelled": e.get_bool(&"cancelled"), "route": e.get_int(&"route"), "src": src}
 				if src == 0 and e.side == 1:
 					hit["key"] = String(keys.get(e.get_int(&"uid"), "?"))
 					(out["hits"] as Array).append(hit)
@@ -388,11 +434,6 @@ static func run(scene: String, p: Dictionary, seed_value: int = SEED, tune: Dict
 	out["my_hp"] = hp[0]
 	out["foe_hp"] = hp[1]
 	out["lines"] = P07AndreusOpener.lines_of(res.log)
-	var rolls: Array = []
-	for row in trace.of_kind(BattleTrace.RNG):
-		rolls.append([int(row["t"]), String((row["data"] as Dictionary).get("purpose", ""))])
-	out["rolls"] = rolls
-	out["sig"] = _sig(res.log)
 	return out
 
 
