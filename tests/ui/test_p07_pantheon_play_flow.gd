@@ -112,3 +112,42 @@ static func frame_directory(t: TestCase, root: Window) -> void:
 		p.free()
 		R._free(g)
 	UiText.lang = keep_lang
+
+
+static func frame_practice_then_depart(t: TestCase, root: Window) -> void:
+	t.begin("P07-L1-06 · 演练后照常出征：日神、狩猎、无信者各打一场演练再离开；账号不记发现、不开偏好、无信者选择标记不动；随后奉日神出征，本趟借明从头开始")
+	var g := Formal.game(root, PREFIX + "_route")
+	var flow: GameFlow = g.flow
+	flow.settings.earth_trial = true
+	Formal.open_temple(flow, &"sun")
+	var flag0 := flow.meta.flag(P07FaithlessRun.FLAG)
+	var p := _panel(flow, root, PantheonPanelScript.VIEW)
+	var w: P07PantheonPlayWindow = p.open_play()
+	t.not_null(w, "开出目录")
+	if w == null:
+		p.free()
+		R._free(g)
+		return
+	var sun := w.open_practice(&"sun") as P07SunCarryWindow
+	t.check(not sun.fight().is_empty(), "日神演练打了一场对照")
+	_close_practice(sun)
+	var hunt := w.open_practice(&"hunt") as P07HuntSplitWindow
+	t.check(not hunt.fight().is_empty(), "狩猎演练打了一场对照")
+	_close_practice(hunt)
+	var fa := w.open_practice(&"faithless")
+	t.not_null(fa, "无信者演练开过")
+	_close_practice(fa)
+	w.close_window()
+	w.free()
+	p.free()
+	t.eq([flow.meta.sun_share, P07SunRun.discovered(flow.meta), flow.meta.flag(P07FaithlessRun.FLAG)], [{}, false, flag0],
+		"演练不记日神发现、不开偏好；无信者选择标记不动")
+	var run := Formal.depart(g, 38, &"", -1, &"sun")
+	t.not_null(run, "照常出发（奉日神）")
+	if run != null:
+		t.eq(run.selected_faith, &"sun", "奉日神")
+		var sr := run.sun_run
+		t.eq([P07SunRun.mine(run), P07SunRun.preferred(run), int(sr.get("clues", -1)), sr.get("plan", null), bool(sr.get("discovered", true)), String(sr.get("trial_run", "?"))],
+			[true, false, 0, {}, false, ""], "本趟借明从头开始：没有线索、没有偏好提议、没有预定、没有发现、没接受")
+		t.eq(flow.sun_run_offer(), "", "还没见过昼夜线索：普通选牌不附借明（演练不算）")
+	R._free(g)
