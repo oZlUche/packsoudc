@@ -94,3 +94,59 @@ static func frame_try_window(t: TestCase, root: Window) -> void:
 	w._close()
 	R._free(g)
 	Support.cleanup(PREFIX)
+
+
+static func frame_after_battle(t: TestCase, root: Window) -> void:
+	t.begin("P07-L1-02 · 战后明细：一场真实普通传递，钢圆盾那层确有命中，护板那层未触发；点开收起不动本局")
+	UiText.lang = "zh"
+	const U := preload("res://tests/ui/test_p07_1u_earth_drag_ui.gd")
+	var o := U.route(root, PREFIX)
+	var g: Node = o["g"]
+	var flow: GameFlow = o["flow"]
+	var run: RunState = o["run"]
+	if run == null:
+		t.check(false, "1E 路线摆好两面盾")
+		R._free(g)
+		Support.cleanup(PREFIX)
+		return
+	var a: int = (o["a"] as ItemInstance).uid
+	var b: int = (o["b"] as ItemInstance).uid
+	var top := _top(run)
+	var p := R._battle(g, flow, run)
+	var ev: Array = p.get("earth", [])
+	t.eq(ev.size(), 1, "实战：一条普通传递")
+	var screen = g.overlay()
+	var box: BattleFactsBox = screen.view().facts_box() if screen != null and screen.view() != null else null
+	t.not_null(box, "战后事实那一块")
+	if box == null or ev.size() != 1:
+		R._free(g)
+		Support.cleanup(PREFIX)
+		return
+	var key := box.find_child("BlockDetailKey", true, false) as Button
+	var detail := box.find_child("BlockDetail", true, false) as Control
+	t.check(key != null and detail != null and not detail.visible, "大地守护那一行下面有【明细】，默认收着")
+	var before := P.snapshot(run)
+	var disk := FileAccess.get_file_as_string(flow.save_path)
+	if key != null:
+		key.pressed.emit()
+	t.check(detail != null and detail.visible, "点开")
+	var lines: Array = detail.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text) if detail != null else []
+	var steel := Names.of(run.board.get_item(b).def)
+	var plate := Names.of(run.board.get_item(a).def)
+	t.check(lines.size() == 4, "两面盾各两行（%s）" % str(lines))
+	if lines.size() == 4:
+		t.eq(lines[0], P07EarthBlock.tx("detail_layer") % [steel, top - 1, top, "+1"], "钢圆盾：格挡层 %d → %d（大地守护 +1）" % [top - 1, top])
+		t.check(String(lines[1]).begins_with(P07EarthBlock.tx("detail_hit").get_slice("%", 0)), "钢圆盾这一层本场确有命中（%s）" % lines[1])
+		t.check(String(lines[2]).begins_with(plate) and String(lines[2]).ends_with("+1）"), "护板：格挡层变化，大地守护 +1（%s）" % lines[2])
+		t.eq(lines[3], P07EarthBlock.tx("detail_none"), "护板那一层不是最高，本场未触发")
+	var rows: Array = (box.facts().filter(func(f: Dictionary) -> bool: return f.get("kind", "") == PostBattleFacts.EARTH)[0] as Dictionary).get("block", [])
+	if rows.size() == 2:
+		var hits := int(rows[0]["hits"])
+		t.check(hits > 0 and int(rows[0]["blocked"]) > 0 and int(rows[0]["blocked"]) <= hits * top, "命中次数 %d、挡下 %d 点，不超过次数 × 这一层（%d）" % [hits, int(rows[0]["blocked"]), top])
+	if key != null:
+		key.pressed.emit()
+	t.check(detail != null and not detail.visible, "再点收起")
+	t.eq(P.snapshot(run), before, "点开收起：棋盘、编号、局内随机流、试用状态都没动")
+	t.eq(FileAccess.get_file_as_string(flow.save_path), disk, "存档没动")
+	R._free(g)
+	Support.cleanup(PREFIX)

@@ -28,6 +28,11 @@ const TEXT := {
 	"partial": {"zh": "加固、破绽等战斗中的变化战时另算。", "en": "Fortified, Exposed and other in-battle changes count separately."},
 	"other": {"zh": "其他来源", "en": "Another source"},
 	"sep": {"zh": "、", "en": ", "},
+	"detail_key": {"zh": "明细", "en": "Details"},
+	"detail_layer": {"zh": "%s：格挡层 %d → %d（大地守护 %s）", "en": "%s: Block layer %d → %d (Earth Guard %s)"},
+	"detail_hit": {"zh": "本场由这一层挡下 %d 次，共 %d 点", "en": "This layer blocked %d hits for %d this fight"},
+	"detail_none": {"zh": "本场没有用到这一层（未触发）", "en": "This layer wasn't used this fight (not triggered)"},
+	"detail_unknown": {"zh": "这场的记录看不出是哪一层挡的", "en": "This record doesn't say which layer blocked"},
 }
 
 const REASON_OK := "ok"
@@ -223,4 +228,67 @@ static func _label(layer: Dictionary, all: Array) -> String:
 		if int(o["uid"]) != int(layer["uid"]) and String(o["name"]) == n:
 			return UiText.t("fact.earth_at") % [n, int(cell[0]), int(cell[1])]
 	return n
+#endregion
+
+
+#region 战后明细
+## 一条真实传递（[P07EarthEvents] 的事件 [param ev]）在这一场里的明细，只读这一场的编译 [param spec] 与记录 [param result]：
+## 接收者在前、来源在后，每面盾一行 {uid, side: "to"/"from", gain, layer, without, hits, blocked, known}。
+## layer = 这一场它的格挡层（战斗侧取层）；without = 同一份编译拿掉这份大地守护时的层；
+## hits / blocked = 受击记录里生效的正是它这一层的次数与实际减掉的点数（[constant DamageResolver.BLOCK_UID]）；
+## known = 记录里每一次格挡都写了是哪一层（旧记录没有这一项就是假，只报层的变化）。缺编译返回空表
+static func battle_detail(spec: CombatantSpec, result: BattleResult, ev: Dictionary) -> Array:
+	var out: Array = []
+	if spec == null or ev.is_empty():
+		return out
+	var layers := _by_uid(side_of(spec, null))
+	var pairs: Array = [["to", int(ev.get("to", 0)), int(ev.get("to_gain", 0))]]
+	if int(ev.get("from", 0)) != int(ev.get("to", 0)):
+		pairs.append(["from", int(ev.get("from", 0)), int(ev.get("from_gain", 0))])
+	for p in pairs:
+		var uid: int = p[1]
+		var gain: int = p[2]
+		var without := int(layers.get(uid, 0)) if gain == 0 else int(_by_uid(shifted(spec, null, {uid: gain}, {uid: 0})).get(uid, 0))
+		out.append({"uid": uid, "side": p[0], "gain": gain, "layer": int(layers.get(uid, 0)), "without": without, "hits": 0, "blocked": 0, "known": true})
+	if result == null:
+		return out
+	var fixed := {}
+	for i in out.size():
+		fixed[int(out[i]["uid"])] = 0
+	for raw in result.log:
+		var e := raw as BattleEvent
+		if e == null or e.name != BattleEvent.DAMAGE or e.side != 0 or e.get_int(&"block") <= 0:
+			continue
+		if not e.payload.has(DamageResolver.BLOCK_UID):
+			for r in out:
+				r["known"] = false
+			continue
+		var by := e.get_int(DamageResolver.BLOCK_UID, 0)
+		for r in out:
+			if int(r["uid"]) == by:
+				r["hits"] = int(r["hits"]) + 1
+				fixed[by] = int(fixed[by]) + e.get_int(&"block")
+	for r in out:
+		r["blocked"] = StatMath.to_int(int(fixed[int(r["uid"])]))
+	return out
+
+
+static func _by_uid(side: Dictionary) -> Dictionary:
+	var out := {}
+	for l in side.get("layers", []):
+		out[int(l["uid"])] = int(l["value"])
+	return out
+
+
+## 明细的两行：「钢圆盾：格挡层 7 → 9（大地守护 +2）」「本场由这一层挡下 3 次，共 27 点 / 没有用到（未触发）/ 记录看不出」
+static func detail_lines(row: Dictionary, label: String) -> Array[String]:
+	var g := int(row.get("gain", 0))
+	var out: Array[String] = [tx("detail_layer") % [label, int(row.get("without", 0)), int(row.get("layer", 0)), ("+%d" % g) if g >= 0 else str(g)]]
+	if int(row.get("hits", 0)) > 0:
+		out.append(tx("detail_hit") % [int(row["hits"]), int(row.get("blocked", 0))])
+	elif bool(row.get("known", true)):
+		out.append(tx("detail_none"))
+	else:
+		out.append(tx("detail_unknown"))
+	return out
 #endregion

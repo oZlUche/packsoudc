@@ -39,6 +39,7 @@ func show_facts(list: Array[Dictionary], names: Dictionary = {}) -> void:
 			l.set_meta(&"fact", fact)
 			_rows.add_child(l)
 			_wrap(l)
+			_earth_detail(fact, names)     # P07-L1-02
 			continue
 		var b := UiTheme.make_button(PostBattleFacts.text(fact, names), func() -> void: fact_pressed.emit(fact), UiTheme.TIER_PLAIN, FONT)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -48,6 +49,43 @@ func show_facts(list: Array[Dictionary], names: Dictionary = {}) -> void:
 		b.set_meta(&"fact", fact)
 		_rows.add_child(b)
 	visible = not _facts.is_empty()
+
+
+## P07-L1-02：大地守护那一行下面一颗【明细】，点开每面盾两行（格挡层的变化、这一层本场实际挡下多少 / 未触发）；只读这一场的记录
+func _earth_detail(fact: Dictionary, names: Dictionary) -> void:
+	var rows: Array = fact.get("block", [])
+	if rows.is_empty():
+		return
+	var ev: Dictionary = fact.get("earth", {})
+	var box := UiTheme.vbox(0)
+	box.name = "BlockDetail"
+	box.visible = false
+	for r in rows:
+		var row := r as Dictionary
+		var who := PostBattleFacts._name_of(ev, String(row["side"]), names)
+		if PostBattleFacts._name_of(ev, "from", names) == PostBattleFacts._name_of(ev, "to", names):
+			var cell: Array = ev.get(String(row["side"]) + "_cell", [0, 0])
+			who = UiText.t("fact.earth_at") % [who, int(cell[0]), int(cell[1])]
+		for s in P07EarthBlock.detail_lines(row, who):
+			var dl := UiTheme.make_label(s, FONT - 1)
+			dl.name = "BlockDetailLine"
+			box.add_child(dl)
+			_wrap(dl)
+	var key := UiTheme.make_button(P07EarthBlock.tx("detail_key"), func() -> void: _toggle_detail(box), UiTheme.TIER_PLAIN, FONT - 1)
+	key.name = "BlockDetailKey"
+	key.flat = true
+	key.focus_mode = Control.FOCUS_NONE
+	key.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	box.set_meta(&"key", key)
+	_rows.add_child(key)
+	_rows.add_child(box)
+
+
+func _toggle_detail(box: Control) -> void:
+	box.visible = not box.visible
+	var key := box.get_meta(&"key") as Button
+	if key != null:
+		key.text = P07EarthBlock.tx("why_hide" if box.visible else "detail_key")
 
 
 func _rewrap() -> void:

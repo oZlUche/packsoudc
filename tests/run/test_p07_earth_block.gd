@@ -123,3 +123,41 @@ static func run_cases(t: TestCase) -> void:
 	t.eq(run.rng.to_dict() if run.rng != null else {}, seed_before, "随机流不变")
 	run.selected_faith = &"sun"
 	t.eq(P07EarthBlock.for_run(run, int(s["a"]))["reason"], P07EarthBlock.REASON_OFF, "不是奉大地：不比")
+
+
+static func run_detail_records(t: TestCase) -> void:
+	t.begin("P07-L1-02 · 战后明细只读记录：没有受击 = 未触发；旧记录没写是哪一层 = 看不出；生效层是别人 = 不算它")
+	var db := Bags._db()
+	var board := GridInventory.new(Vector2i(7, 7))
+	var a := _put(board, db, BUCKLER, Vector2i(2, 1), true)
+	var b := _put(board, db, STEEL, Vector2i(3, 1))
+	var spec := P07EarthBlock._compile_board(board, false)
+	var ev := {"from": a.uid, "to": b.uid, "from_gain": 1, "to_gain": 1}
+	var res := BattleResult.new()
+	var rows := P07EarthBlock.battle_detail(spec, res, ev)
+	t.eq(rows.map(func(r: Dictionary) -> Array: return [r["side"], r["without"], r["layer"], r["hits"], r["known"]]),
+		[["to", 7, 8, 0, true], ["from", 4, 5, 0, true]], "层：钢圆盾 7 → 8、圆盾 4 → 5；没有受击")
+	t.eq(P07EarthBlock.detail_lines(rows[0], "钢圆盾")[1], P07EarthBlock.tx("detail_none"), "未触发")
+	var hit := BattleEvent.new()
+	hit.name = BattleEvent.DAMAGE
+	hit.side = 0
+	hit.payload = {&"block": StatMath.ONE * 8, DamageResolver.BLOCK_UID: b.uid}
+	var other := BattleEvent.new()
+	other.name = BattleEvent.DAMAGE
+	other.side = 0
+	other.payload = {&"block": StatMath.ONE * 3, DamageResolver.BLOCK_UID: 999}
+	res.log.append(hit)
+	res.log.append(other)
+	rows = P07EarthBlock.battle_detail(spec, res, ev)
+	t.eq([rows[0]["hits"], rows[0]["blocked"], rows[1]["hits"]], [1, 8, 0], "钢圆盾那一层挡下 1 次 8 点；别的层挡的不算")
+	UiText.lang = "zh"
+	t.eq(P07EarthBlock.detail_lines(rows[0], "钢圆盾"), ["钢圆盾：格挡层 7 → 8（大地守护 +1）", "本场由这一层挡下 1 次，共 8 点"], "两行")
+	var old := BattleEvent.new()
+	old.name = BattleEvent.DAMAGE
+	old.side = 0
+	old.payload = {&"block": StatMath.ONE * 5}
+	var legacy := BattleResult.new()
+	legacy.log.append(old)
+	rows = P07EarthBlock.battle_detail(spec, legacy, ev)
+	t.eq(P07EarthBlock.detail_lines(rows[0], "钢圆盾")[1], P07EarthBlock.tx("detail_unknown"), "旧记录：看不出是哪一层")
+	t.eq(P07EarthBlock.battle_detail(null, res, ev), [], "缺编译：不给明细")
