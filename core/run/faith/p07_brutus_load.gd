@@ -16,6 +16,16 @@
 ## The hard cap is checked first: over it no move is made and nothing is charged; the same for a cancelled use, a use
 ## with nothing to gain and too little gold.
 ##
+## A2, keep the goods or stay alive:
+## - 03P4 (ballast): at a fight's start each different carried common item that really takes at least 4 cells: block +1
+##   for the first 6 s, +3 at most.
+## - 03S4 卸货: before a fight pick one carried common non-fight good of at least 2 cells: block +2 for the first 4 s;
+##   it still takes its cells and weight in this fight and is kept after it.
+## - 03S3 喘息: before a normal or elite fight book a loss guard: if lost, the explore vitality lost is 1 less, a
+##   positive loss still costs at least 1; with the 不屈 tech the higher of the two cuts only.
+## - 03P3 硬撑: each explore vitality point really lost to a lost fight that you survive is a layer (5 at most); from
+##   the next fight on, the first time Health drops below 40% and you are alive, Health back by 5 a layer.
+##
 ## Overweight extra time follows the game's own load rules ([EncumbranceRules] standard): a level with a travel
 ## multiplier makes a move cost base x multiplier; the extra is base x (multiplier - 1). The game has no hard cap on
 ## weight, so the practice's hard cap is a labelled sample ([constant NUMBERS] hard_mult x capacity).
@@ -31,6 +41,10 @@ const NUMBERS := {
 	"s1_fee": 1, "s1_cut": 1,                        # 03S1
 	"s2_fee": 3, "s2_cut": 1, "s2_floor": 1,         # 03S2
 	"hard_mult_x10": 25,                             # sample hard cap: capacity x 2.5 (the game has none)
+	"p4_cells": 4, "p4_each": 1, "p4_max": 3,       # 03P4 (block, the first 6 s)
+	"s4_cells": 2, "s4_block": 2,                    # 03S4 (block, the first 4 s)
+	"s3_cut": 1,                                     # 03S3
+	"p3_max": 5, "p3_heal": 5,                       # 03P3
 }
 
 #region why a move or a use is refused ("" = fine)
@@ -43,6 +57,13 @@ const W_NOT_OVER := "not_over"         # 03S1: this move has no overweight extra
 const W_NOT_LIGHT := "not_light"       # 03S2: not below half load
 const W_NO_GAIN := "no_gain"           # 03S2: the base time is 1 already
 const W_NO_GOLD := "no_gold"           # too little gold for the fee
+#endregion
+
+#region why a 03S4 pick or a 03S3 booking is refused ("" = fine)
+const U_NOT_CARRIED := "not_carried"
+const U_FIGHT := "fight"               # a weapon, armour or shield is not a good
+const U_SMALL := "small"               # under 2 cells
+const U_NOT_FIGHT := "not_fight"       # 03S3: only before a normal or elite fight
 #endregion
 
 #region why a walking arrival did not count for 03P2 ("" = counted)
@@ -252,4 +273,62 @@ static func count_why(held: Array, walked: bool, light: bool, origin: String, se
 	if stored >= int(NUMBERS["p2_store"]):
 		return C_STORED
 	return C_OK
+#endregion
+
+
+#region A2: before a fight, after a lost fight
+## 03P4: the counted items (different items of at least 4 cells; rows {key, cells}) and the block (3 at most)
+static func ballast(rows: Array) -> Dictionary:
+	var counted: Array = []
+	for r in rows:
+		var key := String((r as Dictionary).get("key", ""))
+		if int((r as Dictionary).get("cells", 0)) >= int(NUMBERS["p4_cells"]) and not counted.has(key):
+			counted.append(key)
+	return {"counted": counted, "block": mini(counted.size() * int(NUMBERS["p4_each"]), int(NUMBERS["p4_max"]))}
+
+
+## 03S4: can [param row] ({key, cells, fight}) be unloaded; [param carried] = the carried keys
+static func unload_why(held: Array, row: Dictionary, carried: Array) -> String:
+	if not held.has("03S4"):
+		return W_NOT_HELD
+	if not carried.has(String(row.get("key", ""))):
+		return U_NOT_CARRIED
+	if bool(row.get("fight", false)):
+		return U_FIGHT
+	if int(row.get("cells", 0)) < int(NUMBERS["s4_cells"]):
+		return U_SMALL
+	return W_OK
+
+
+## 03S3: can it be booked before a fight of [param kind] ("battle" / "elite" / ...)
+static func breather_why(held: Array, kind: String) -> String:
+	if not held.has("03S3"):
+		return W_NOT_HELD
+	if kind != "battle" and kind != "elite":
+		return U_NOT_FIGHT
+	return W_OK
+
+
+## What a lost fight costs: [param cost] the fight's own loss (0 = none), [param booked] 03S3, [param tech] the 不屈
+## cut. {cost, cut (the one used), by ("" / "s3" / "tech"), lost}
+static func loss_of(cost: int, booked: bool, tech: int = 0) -> Dictionary:
+	if cost <= 0:
+		return {"cost": cost, "cut": 0, "by": "", "lost": 0}
+	var s3 := int(NUMBERS["s3_cut"]) if booked else 0
+	var cut := maxi(s3, maxi(0, tech))
+	var by := ""
+	if cut > 0:
+		by = "s3" if s3 >= maxi(0, tech) and booked else "tech"
+	return {"cost": cost, "cut": cut, "by": by, "lost": maxi(1, cost - cut)}
+
+
+## 03P3: layers after a lost fight that really cost [param lost] and that you [param survived]
+static func layers_after(layers: int, lost: int, survived: bool) -> int:
+	if not survived or lost <= 0:
+		return layers
+	return mini(int(NUMBERS["p3_max"]), layers + lost)
+
+
+static func heal_of(layers: int) -> int:
+	return int(NUMBERS["p3_heal"]) * maxi(0, layers)
 #endregion

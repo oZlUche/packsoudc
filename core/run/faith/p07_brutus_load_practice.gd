@@ -341,10 +341,10 @@ func act(a: Array, auto: bool) -> Dictionary:
 	return {"why": X_BAD}
 
 
-## A sample route with a variant: [constant NONE] no card, [constant HOLD] the A1 trip held but never asked,
-## [constant USE] the same trip asking where it helps
+## A sample route with a variant: [constant NONE] no card, [constant HOLD] the A1 trip (or opts.cards) held but never
+## asked, [constant USE] the same cards asking where they help
 static func run_route(route: String, variant: String, opts: Dictionary = {}) -> P07BrutusLoadPractice:
-	var cards: Array = [] if variant == NONE else K.TRIPS[K.TRIP_ROAD]
+	var cards: Array = [] if variant == NONE else opts.get("cards", K.TRIPS[K.TRIP_ROAD])
 	var p := open(cards, opts)
 	for a in ROUTES.get(route, []):
 		p.act(a, variant == USE)
