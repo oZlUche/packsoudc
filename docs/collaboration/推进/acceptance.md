@@ -2,6 +2,36 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="groups-a1"></a>
+## 2026-12-16 · 万神院分组 A1 与园丁 A2 反馈
+
+- [P07-L1-13 #1630](https://github.com/oZlUche/packsoudc/pull/1630) · `1d0d9738c`。[独立核验](../../reports/testing/2026-12-16-pantheon-groups.md)接收原五项分组、子窗返回与失效回退。选中态和退出样本归 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md#groups-a1)。继续 [A2](发布/P07-L1-13.md)，不等界面修复。尚未放行扩展目录或正式出征。
+- [P07-L2-12 #1637](https://github.com/oZlUche/packsoudc/pull/1637) · `908b17014` 是[认领记录](https://github.com/oZlUche/packsoudc/blob/908b17014ef3bf254d762cf40908c2008b8094d7/docs/collaboration/推进/工作中/claude-2/P07-L2-12.md)，未验鉴宝师。先交同名异件预查、同件两槽只扣一次及合法范围，不接正式加工。
+
+### [L1-13 简报](https://github.com/oZlUche/packsoudc/blob/6f6c87c72212686cba8e2f393043d313256cb813/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-13-groups.md)的选项文案
+
+保留「要选」与 “You choose” 两个提示，状态仍单列。原五行按下表定稿，A2 新增行同样写玩家能决定的动作，不承诺奖励或解锁。
+
+| 行 | 中文 | English |
+|---|---|---|
+| earth | 哪面盾放上支柱，背包怎么摆 | Which shield to put on the pillar and how to pack the bag |
+| hunt | 第一档拆完后，第二档拆哪项能力 | Which enemy ability to dismantle in the second stage |
+| sun | 白天让出的份额，夜里由哪把武器取回 | Which weapon reclaims the daytime share at night |
+| faithless | 选哪张专属牌，求饶天平放什么 | Which character card to take and what to put on the ransom scale |
+| opener | 绕路还是抢攻，真打还是假退 | Whether to detour or rush, then strike or feign retreat |
+
+<a id="garden-a2"></a>
+### [P07-L2-11 园丁 A2 六问](https://github.com/oZlUche/packsoudc/blob/81592b7c5f312d270cc5343ca666d39bada8afbe/docs/collaboration/推进/工作中/claude-2/P07-L2-11.md)
+
+沿用[八问](#garden-rules)和[上轮实测](#yield-garden)。记录 `81592b7c5` 未换代码，本轮只核对 `e00fab63e` 与规则。开发侧快速档退出 1，不能当作独立全量通过。
+
+1. **移栽**按本章普通点亲搜顺序锁前两种可种物。无信角色本章未拿牌也记，后拿牌只追认还在手的合格实物。离手不让第三种补名额，同件重拾恢复，不补发过去收益。
+2. **收种**只交本章自然点亲搜、仍在手的一件，下一章仍带才计。上章传来的同件不能连传，本章新搜到的同种异件可以。
+3. **借土**在普通商店成交后、下一操作前，从本单可种物中指定一件。只认最后一次确认，取消或无效选择保留原目标。替换只撤旧件的借土资格，保留物品与其他独立资格。
+4. **嫁接**确认时消耗本次自然搜索刚取得的一件可种物，指定此前已带的另一种可种实物。消耗件不落地、不入仓、无补偿，不作进食。预览列旧目标，确认才替换，取消不扣，重复回调不再扣。只保留一个本章目标，不改来源和价格。
+5. **熬汤限当前四种**。按自然、留籽、移栽、收种、借土、嫁接排序，同来源按先到，合并同种。扣料前两件须是入囊的不同种实物，单有留籽记录不够。第五种等递补后才可选，扣后再算护盾和混种。简报写「暂不限」，但[现有判定](https://github.com/oZlUche/packsoudc/blob/e00fab63ebc3d6996a8fdc016871807473bd775c/core/run/faith/p07_gardener_seed.gd#L318-L333)已核两件是否入囊，保留该限制。
+6. **尝鲜**同时看原始亲采资格和吃前该件是否入囊。自然亲采经收种带到下章，仍合格且可生吃时按吃的那章算。普通点仍须满足本章移栽。借土和嫁接只给入囊资格，不能赋予亲采身份。仍是持牌后每章每种首次生吃 3 基础经验，最多四种。边界核对交 [QA-Gardener-Eligibility](../qa/未解决区/QA-Gardener-Eligibility.md)，不召回二线。
+
 <a id="yield-garden"></a>
 ## 2026-12-16 · 技巧让手实战与园丁采集
 
@@ -26,7 +56,7 @@
 <a id="marcus-guard"></a>
 ### 马库斯协防
 
-按 [#1631](https://github.com/oZlUche/packsoudc/pull/1631) 和 [#1633](https://github.com/oZlUche/packsoudc/pull/1633) 更新此前的全局提案。当前只下发[马库斯固有协防](../../plans/2026-12-16-marcus.md)，主盾全额、副盾各 40%，与独立来源取高。其他角色、敌方双盾维持原判定。二线 [L2-19](发布/P07-L2-19.md) 交纯计算和演练，一线 [L1-20](发布/P07-L1-20.md) 接实际受击、预览与回放。保留旧 L2-09 的隔离范围。守纪、传递、晋阶留勋与次生专属另排，晚选补偿仍待确认，本批无需等待。
+按 [#1631](https://github.com/oZlUche/packsoudc/pull/1631) 和 [#1633](https://github.com/oZlUche/packsoudc/pull/1633) 更新此前的全局提案。当前只下发[马库斯固有协防](../../plans/2026-12-16-marcus.md)，主盾全额、副盾各 40%，与独立来源取高。其他角色、敌方双盾维持原判定。二线 [L2-19](发布/P07-L2-19.md) 交纯计算和演练，一线 [L1-20](发布/P07-L1-20.md) 接实际受击、预览与回放。保留旧 L2-09 的隔离范围。守纪、传递、晋阶留勋与次生专属另排，按 [#1636](https://github.com/oZlUche/packsoudc/pull/1636)，「论功行赏」晚选逐胜补发已定。取得时只记本趟已跨阶位，以后每胜按银、金、鎏金、桂冠顺序补最早一笔，取当战授勋件。金阶晚选后两胜分别补 7.5% 和 10%，满阶也可补。败、逃、重进不推进，随趟保存，离场清空。同场晋阶与无目标处理仍待定。本批只把四盾方阵作为协防对照，不接授勋和接力。
 
 <a id="brutus-a2"></a>
 ## 2026-12-16 · 布鲁图斯 A2 八问与马库斯演练范围
