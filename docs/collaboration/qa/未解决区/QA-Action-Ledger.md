@@ -53,3 +53,11 @@ P2，限演练结果与后续接入。[脚本、步骤、证据与退出码](../
 - L1-16 #1655 780777877 付费溜走同样写失败报成功，内存回地图剩 1，解除写阻后重试只回放，继续游戏仍待战剩 2。同号换动作、版本、遭遇均错误成功。沿原保存项优先返修，写成功再发布状态和回执，重放前核完整请求。
 
 [独立复测步骤、退出码与证据](../../../reports/testing/2026-12-16-qa-slip-and-menu.md)
+
+<a id="settlement-17"></a>
+### 12 月 16 日 · L1-17 原池接入和写档边界
+
+[#1669](https://github.com/oZlUche/packsoudc/pull/1669) `fb06fdf35`，[正常首手对照](../../../reports/testing/2026-12-16-p07-theft-and-ten-slots.md)。沿原项核以下两点，不重复派单。
+
+- 与 [#1671](https://github.com/oZlUche/packsoudc/pull/1671) 的原池文件相同，[手序文件](https://github.com/oZlUche/packsoudc/blob/fb06fdf35dc597d3f4519dbfa8ffb02f71bcb9af/core/run/faith/p07_theft_pool_hand.gd#L112-L120)仍只比遭遇，未包含 [#1663](https://github.com/oZlUche/packsoudc/pull/1663) 换手判断。请核最终接入版本，保持原序和混批身份，同号异手拒绝，同请求只回原结果。
+- [GameFlow.steal 与 steal_pick](https://github.com/oZlUche/packsoudc/blob/fb06fdf35dc597d3f4519dbfa8ffb02f71bcb9af/core/run/game_flow.gd#L2068-L2095)在改状态后调用 save()，未据返回值决定成功与否。仅静态发现，未复现失败。请沿原保存项核扣次、查空及选物落盘失败时的返回、内存、重试和继续游戏。预期未写成不公布成功、不消耗或重发，重试成功后读回一致。与 L1-16 脱身分别报告。
