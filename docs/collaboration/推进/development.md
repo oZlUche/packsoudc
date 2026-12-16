@@ -1247,3 +1247,4 @@ bash tools/warnings.sh           # 共 0 条
 
 - [P05-7 最终候选](2026-12-16-claude-P05-7-final.md)：分支 `fix/p05-7-final-r1`，被测代码 `af934a247`，草稿 PR #1601 → main（勿合并）。并入 #1388 `4f5caab9f` 的 P05 加工链；新增加工入口回退开关 `process_open`；纳入修复线二 B8/B10/B11 补测；修 main 基线三处（全量上限 3600 秒、field_kit 11 条告警、字集补「奶 酪 俯」）。全量 469 套件 64870 项 EXIT 0，告警 0。待 Codex 定：关闭提示文案、要不要升存档版本留迁移前副本。
 - [P05-7 候选更新](2026-12-16-claude-P05-7-final.md)：按 Codex 裁定纳入 #1620 显式空值修订，**新被测代码 `a6bc6caf0`**（摘自 `c81e8bca7`，代码树相同），原 `af934a247` 只作对照。全量 469 套件 64875 项 EXIT 0，告警 0。[修订简报](2026-12-16-claude-QA-Process-Open-Null.md)。
+- [QA-Transfer-Preview 修复](2026-12-16-claude-QA-Transfer-Preview.md)（fix-01）：转移预览阶段也把来源与两键滚进可视区、键下留垫，修复代码 `9f9d5dcab`，PR → `fix/p05-7-final-r1`（勿合并）。还没进候选，等 B9 裁定后一起并入，只换一次候选 SHA。英文大号预览变化行滚出顶边的取舍待 Codex 定。
