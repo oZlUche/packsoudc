@@ -45,6 +45,11 @@ const TEXT := {
 	"c_01S2": {"zh": "讨个价", "en": "Haggle"},
 	"c_01P1": {"zh": "先手准备", "en": "First Strike"},     # P07-L1-09
 	"c_01S4": {"zh": "假退", "en": "Feint"},     # P07-L1-09 A2：开场裁定第 7 条，正式字缺字期间暂写
+	# QA-Faithless-Scout (L1-09 card face, after #1545 / #1579 / #1583): the face says Passive / Active, not only the colour or the medallion
+	"k_01P1": {"zh": "常驻", "en": "Passive"},
+	"k_01P2": {"zh": "常驻", "en": "Passive"},
+	"k_01S2": {"zh": "主动", "en": "Active"},
+	"k_01S4": {"zh": "主动", "en": "Active"},
 	"r_01S4": {"zh": "放弃偷袭，等敌人首击或 3 秒再出手。", "en": "Skip the ambush. Strike after the first enemy attack or at 3 s."},     # 开场裁定第 8 条
 	"r_01P1": {"zh": "首次掉血前，前三次自主命中对手依次加 3、6、9。", "en": "Before you lose Health, your first three independent weapon hits on the foe gain 3, 6 and 9 damage."},     # 开场裁定第 8 条
 	"r_01P2": {"zh": "每次求饶，托盘上原估价最高的一件合法普通实物按 1.5 倍抵价；多抵的部分最多为原总报价的 25%。不改售价，不找零",
@@ -431,4 +436,15 @@ static func card_name(cid: String) -> String:
 
 static func card_rules(cid: String) -> String:
 	return tx("r_" + cid)
+
+
+## Passive / Active (QA-Faithless-Choice #1545; QA-Faithless-Scout adds First Strike and Feint)
+static func card_kind(cid: String) -> String:
+	return tx("k_" + cid)
+
+
+## The art in the medallion (QA-Faithless-Choice #1545: Negotiation = scales, Haggle = ambush mark with coins;
+## QA-Faithless-Scout: First Strike = a raised blade over an hourglass, Feint = a turn-back arrow)
+static func card_icon(cid: String) -> String:
+	return "level/faithless_" + cid
 #endregion
