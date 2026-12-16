@@ -261,7 +261,7 @@ static func foe_spec(scene: String, tune: Dictionary = {}) -> CombatantSpec:
 
 
 ## One fight: {scene, mode, end, winner, heals [[t, delta, reason]], renewal / wither [[t, delta, stacks]], guards
-## [[t, used]], armor [[t, delta]] (your armour maximum), reaped (t or -1), harvest (stacks or -1), my_hp, foe_hp, lines,
+## [[t, used]], armor [[t, delta]] (your armour maximum), reaped (t or -1), harvest ([t, stacks] or []), my_hp, foe_hp, lines,
 ## account, rolls, sig, log}
 static func run(scene: String, mode: String, seed_value: int = SEED, tune: Dictionary = {}) -> Dictionary:
 	var mine := me(scene, mode, tune)
@@ -274,7 +274,7 @@ static func run(scene: String, mode: String, seed_value: int = SEED, tune: Dicti
 	for r in trace.of_kind(BattleTrace.RNG):
 		rolls.append([int(r["t"]), String((r["data"] as Dictionary).get("purpose", "")), int((r["data"] as Dictionary).get("value", 0))])
 	var out := {"scene": scene, "mode": mode, "end": res.duration, "winner": res.winner, "rolls": rolls, "weapon": mine["weapon"],
-		"healer": mine["healer"], "guards": [], "armor": [], "reaped": -1, "harvest": -1, "fired": 0}
+		"healer": mine["healer"], "guards": [], "armor": [], "reaped": -1, "harvest": [], "fired": 0}
 	var hp := StatMath.from_float(float(row.get("hp", ME_HP)))
 	var foe_hp := StatMath.from_float(float(row.get("foe_hp", FOE_HP)))
 	var lost := 0
@@ -312,13 +312,23 @@ static func run(scene: String, mode: String, seed_value: int = SEED, tune: Dicti
 	out["renewal"] = P07NatureGraft.stacks_of(res.log, 0, NatureCycle.RENEWAL)
 	out["wither"] = P07NatureGraft.stacks_of(res.log, 1, NatureCycle.WITHER)
 	out["harvest_stacks"] = P07NatureGraft.stacks_of(res.log, 1, NatureCycle.HARVEST)
-	var hs: Array = out["harvest_stacks"]
-	out["harvest"] = int(hs[0][2]) if not hs.is_empty() else -1
+	out["harvest"] = harvest_in(out, nature_in(nature_rule(row.get("cards", {}))), res.duration)
 	out["lines"] = P07NatureGraft.lines_of(res.log)
 	out["account"] = P07NatureGraft.account(out["lines"])
 	out["sig"] = "\n".join(sig)
 	out["log"] = res.log
 	return out
+
+
+## The reaping of run [param out] (fight over at [param end]): [t, stacks] at the reaping second, from the wither the foe
+## had then ([] = no Reaping, or the fight was over before it; the status is not shown when the foe falls at once)
+static func harvest_in(out: Dictionary, fx: NatureCycle, end: int) -> Array:
+	if fx == null or fx.harvest_at <= 0.0:
+		return []
+	var at := StatMath.from_float(float(roundi(fx.harvest_at)))
+	if end < at or (end == at and int(out.get("reaped", -1)) != at):
+		return []
+	return [at, P07NatureGraft.harvest_of(fx, stacks_at(out, "wither", at))]
 
 
 ## The parts of a line kept for the same-fight check (the graft's own lines left out; status lines are compared apart)

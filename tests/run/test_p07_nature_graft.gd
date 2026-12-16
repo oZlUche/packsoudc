@@ -176,6 +176,10 @@ static func run_situations(t: TestCase) -> void:
 	t.eq(int(rg["reaped"]), _fp(10.0), "接枝：10 秒收下")
 	t.check(int(rb["reaped"]) != _fp(10.0), "原样：10 秒收不下（%s）" % str(rb["reaped"]))
 	t.eq(P.stacks_at(rg, "wither", _fp(10.0)) - P.stacks_at(rb, "wither", _fp(10.0)), 5, "到 10 秒多出 5 层枯萎")
+	t.eq([rb["harvest"], rg["harvest"]], [[_fp(10.0), 50], [_fp(10.0), 52]], "收割量：原样 50、接枝 52")
+	var shown: Array = rb["harvest_stacks"]
+	t.check(not shown.is_empty() and int(shown[0][0]) == _fp(10.0) and int(shown[0][2]) == 50, "原样那一场显示的收割层数就是 50")
+	t.eq(rg["harvest_stacks"], [], "接枝那一场当场收下，没有显示收割层数")
 
 
 static func run_a2(t: TestCase) -> void:
