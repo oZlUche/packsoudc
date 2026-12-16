@@ -1,0 +1,21 @@
+extends SceneTree
+const R=preload("res://core/run/faith/p07_escape_odds_ransom.gd")
+func _initialize():
+ var bad=0
+ var cards={"neg":true,"haggle":true}
+ for v in [[100,70,1,true,35,0,0],[100,70,0,true,35,0,0],[100,70,1,false,35,0,0],[100,40,1,true,20,0,1],[30,18,1,false,9,3,0],[30,17,1,false,8,5,0]]:
+  var tray=[{"key":"a","value":v[1]}]
+  var p=R.plan(v[0],tray,cards,v[3],v[2],30)
+  var q={"req":"one","price":v[0],"tray":tray,"cards":cards,"haggle_on":v[3]}
+  var x=R.deal(R.fresh(v[2],30),q)
+  var y=R.deal(x.state,q)
+  var ok=[p.neg_extra,p.coins,p.use]==v.slice(4) and x.ok and y.res.replay and y.state==x.state and x.state.coins==30-v[5] and x.state.left==v[2]-v[6]
+  print(v," pass=",ok," why=",p.haggle_why," wallet=",x.state.coins)
+  if not ok:bad+=1
+ var tie=R.plan(100,[{"key":"first","value":17},{"key":"next","value":17}],cards,false,1,30)
+ var s=R.fresh(1,0)
+ var z=R.deal(s,{"req":"low","price":100,"tray":[{"key":"a","value":10}],"cards":cards,"haggle_on":true})
+ print("top=",tie.top_key," bonus=",tie.neg_extra," short=",z.why," unchanged=",s==z.state)
+ if tie.top_key!="first" or tie.neg_extra!=8 or z.ok or s!=z.state:bad+=1
+ print("bad=",bad)
+ quit(1 if bad else 0)

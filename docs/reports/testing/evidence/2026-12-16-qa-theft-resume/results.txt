@@ -1,0 +1,269 @@
+=== coins.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+[100, 70, 1, true, 35, 0, 0] pass=true why=covered wallet=30
+[100, 70, 0, true, 35, 0, 0] pass=true why=no_left wallet=30
+[100, 70, 1, false, 35, 0, 0] pass=true why=covered wallet=30
+[100, 40, 1, true, 20, 0, 1] pass=true why= wallet=30
+[30, 18, 1, false, 9, 3, 0] pass=true why= wallet=27
+[30, 17, 1, false, 8, 5, 0] pass=true why= wallet=25
+top=first bonus=8 short=short unchanged=true
+bad=0
+exit=0
+=== control.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_control.gd」的套件：1 个
+during uid=15 before screen=4 bag=["1:bag_leather", "2:bag_leather"] pending=["15:knife"]
+resume screen=11 bag=["1:bag_leather", "2:bag_leather"] pending=["15:knife"] tidy=1:run-1a280f31bf6-0b56e655:free_mode:13|won#15
+auto uid=15 before screen=11 bag=["1:bag_leather", "2:bag_leather", "15:knife"] pending=[]
+resume screen=11 bag=["1:bag_leather", "2:bag_leather"] pending=["15:knife"] tidy=1:run-1a280f31e2f-3602d9cf:free_mode:13|won#15
+save uid=15 before screen=11 bag=["1:bag_leather", "2:bag_leather", "15:knife"] pending=[]
+resume screen=11 bag=["1:bag_leather", "2:bag_leather", "15:knife"] pending=[] tidy=
+won=["16:crude_bow", "17:hand_axe", "18:copper_ore", "19:tool_roll"]
+discard uid=17 before screen=11 bag=["1:bag_leather", "2:bag_leather"] pending=[]
+resume screen=11 bag=["1:bag_leather", "2:bag_leather"] pending=["17:hand_axe"] tidy=1:run-1a280f321da-8a975442:free_mode:13|won#17
+discard_save uid=15 before screen=11 bag=["1:bag_leather", "2:bag_leather"] pending=[]
+resume screen=11 bag=["1:bag_leather", "2:bag_leather"] pending=[] tidy=
+won=["16:crude_bow", "17:hand_axe", "18:copper_ore", "19:tool_roll"]
+最慢套件（仅计方法执行时间）
+  2837.8 ms  14 项  res://tests/run/test_qa_control.gd
+跳过 0，未覆盖 0
+======================================================
+失败  3 / 14 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [during] loot page
+      期望: 4
+      实际: 11
+  ✗ [auto] settled
+  ✗ [discard] settled
+======================================================
+WARNING: 10870 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4829 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=1
+=== hands.log
+{ "hand": 2 } ok=true why= replay=true offer=["s1:R1:m1:E1:loot#13", "s1:R1:m1:E1:loot#12"] same=true pass=false
+{ "hand": 2 } ok=true why= replay=true offer=["s1:R1:m1:E1:loot#13", "s1:R1:m1:E1:loot#12"] same=true pass=false
+bad=2
+exit=1
+=== menu.log
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+跳过 0，未覆盖 0
+通过  207 项断言，2 个套件，耗时 29201 ms
+WARNING: 55397 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 6305 resources still in use at exit (run with --verbose for details).
+exit=0
+=== odds.log
+|33|放上估价 70 的望远镜，持谈判|完成|1|30|求饶中|1|41|—|
+|34|持讨个价|完成|1|30|求饶中|1|41|—|
+|35|成交（实物足额）|成交：付 0 金，用 0 次随机应变|1|30|已求饶 · 敌人仍在|1|41|—|
+exit=0
+=== oddsimport.log
+exit=0
+=== ordered.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_won_order.gd」的套件：1 个
+pick removed=14 expected=[[15, ["knife", (1, 0), 0, {  }]], [16, ["ale", (2, 0), 0, {  }]], [17, ["gold_bar", (3, 0), 0, {  }]], [18, ["bag_small", (2, 1), 0, {  }]], [19, ["tool_roll", (4, 1), 1, {  }]]] actual=[[15, ["knife", (1, 0), 0, {  }]], [16, ["ale", (2, 0), 0, {  }]], [17, ["gold_bar", (3, 0), 0, {  }]], [18, ["bag_small", (2, 1), 0, {  }]], [19, ["tool_roll", (4, 1), 1, {  }]]]
+loot removed=15 expected=[[14, ["knife", (0, 0), 0, {  }]], [16, ["ale", (2, 0), 0, {  }]], [17, ["gold_bar", (3, 0), 0, {  }]], [18, ["bag_small", (2, 1), 0, {  }]], [19, ["tool_roll", (4, 1), 1, {  }]]] actual=[[14, ["knife", (0, 0), 0, {  }]], [16, ["ale", (2, 0), 0, {  }]], [17, ["gold_bar", (3, 0), 0, {  }]], [18, ["bag_small", (2, 1), 0, {  }]], [19, ["tool_roll", (4, 1), 1, {  }]]]
+back removed=14 expected=[[15, ["knife", (1, 0), 0, {  }]], [16, ["ale", (2, 0), 0, {  }]], [17, ["gold_bar", (3, 0), 0, {  }]], [18, ["bag_small", (2, 1), 0, {  }]], [19, ["tool_roll", (4, 1), 1, {  }]]] actual=[[14, ["knife", (0, 0), 0, {  }]], [18, ["bag_small", (1, 0), 0, {  }]], [19, ["tool_roll", (3, 0), 0, {  }]], [15, ["knife", (3, 1), 0, {  }]], [17, ["gold_bar", (4, 1), 0, {  }]], [16, ["ale", (0, 2), 0, {  }]]]
+最慢套件（仅计方法执行时间）
+  2219.0 ms  12 项  res://tests/run/test_qa_won_order.gd
+跳过 0，未覆盖 0
+======================================================
+失败  1 / 12 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [back] order and identity
+      期望: [[15, ["knife", (1, 0), 0, {  }]], [16, ["ale", (2, 0), 0, {  }]], [17, ["gold_bar", (3, 0), 0, {  }]], [18, ["bag_small", (2, 1), 0, {  }]], [19, ["tool_roll", (4, 1), 1, {  }]]]
+      实际: [[14, ["knife", (0, 0), 0, {  }]], [18, ["bag_small", (1, 0), 0, {  }]], [19, ["tool_roll", (3, 0), 0, {  }]], [15, ["knife", (3, 1), 0, {  }]], [17, ["gold_bar", (4, 1), 0, {  }]], [16, ["ale", (0, 2), 0, {  }]]]
+======================================================
+WARNING: 10494 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4829 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=1
+=== page.log
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+screen=11 pending=1 tidy=1:run-1a280f372f4-ad2a15e3:free_mode:26|won#74 overlay=res://ui/game/prebattle_screen.gd
+跳过 0，未覆盖 0
+失败  1 / 5 项断言未通过，另有 0 项未覆盖
+  ✗ [resume after first selection] resume loot
+WARNING: 11240 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+exit=1
+=== pool.log
+跳过 0，未覆盖 0
+通过  57 项断言，1 个套件，耗时 753 ms
+exit=0
+=== ransom.log
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+跳过 0，未覆盖 0
+通过  1331 项断言，3 个套件，耗时 7360 ms
+exit=0
+=== replayen.log
+REPLAY OK · 36 steps · 0 mismatches
+exit=0
+=== replayzh.log
+REPLAY OK · 36 steps · 0 mismatches
+exit=0
+=== save.log
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+跳过 0，未覆盖 0
+通过  48 项断言，2 个套件，耗时 9029 ms
+WARNING: 32847 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+exit=0
+=== shoten.log
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+VIEW (1600.0, 1250.0) EFFECTIVE 1280.0
+NARROW (1600.0, 1250.0) true
+WARNING: 12309 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 6314 resources still in use at exit (run with --verbose for details).
+exit=0
+=== shotimport.log
+exit=0
+=== shotzh.log
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+VIEW (1600.0, 1250.0) EFFECTIVE 1280.0
+NARROW (1600.0, 1250.0) true
+WARNING: 12230 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 6314 resources still in use at exit (run with --verbose for details).
+exit=0
+=== slip.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_slip.gd」的套件：1 个
+fail=false got={ "ok": true, "why": "", "act": "slip", "outcome": "stay", "pct": 100, "roll": -1, "replay": false } left=1 pending=false map=true
+{  } result={ "ok": true, "why": "", "act": "slip", "outcome": "stay", "pct": 100, "roll": -1, "replay": true } left=1
+{ "act": "fight" } result={ "ok": false, "why": "stale", "act": "fight", "outcome": "", "pct": 100, "roll": -1, "replay": false } left=1
+{ "ver": 5 } result={ "ok": false, "why": "stale", "act": "slip", "outcome": "", "pct": 100, "roll": -1, "replay": false } left=1
+{ "enc": 2 } result={ "ok": false, "why": "stale", "act": "slip", "outcome": "", "pct": 100, "roll": -1, "replay": false } left=1
+resume left=1 pending=false map=true
+fail=true got={ "ok": false, "why": "save_failed", "act": "slip", "outcome": "", "pct": 100, "roll": -1, "replay": false } left=2 pending=true map=false
+retry={ "ok": true, "why": "", "act": "slip", "outcome": "stay", "pct": 100, "roll": -1, "replay": false } left=1
+resume left=1 pending=false map=true
+最慢套件（仅计方法执行时间）
+  1493.2 ms  13 项  res://tests/run/test_qa_slip.gd
+跳过 0，未覆盖 0
+======================================================
+通过  13 项断言，1 个套件，耗时 2270 ms
+======================================================
+WARNING: 15355 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4829 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+=== theft1.log
+跳过 0，未覆盖 0
+通过  54 项断言，1 个套件，耗时 9659 ms
+WARNING: 44151 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 4829 resources still in use at exit (run with --verbose for details).
+exit=0
+=== theft2.log
+跳过 0，未覆盖 0
+通过  54 项断言，1 个套件，耗时 9821 ms
+WARNING: 44151 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 4829 resources still in use at exit (run with --verbose for details).
+exit=0
+=== theftimport.log
+exit=0
+=== theftui.log
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+跳过 0，未覆盖 0
+通过  20 项断言，1 个套件，耗时 11299 ms
+WARNING: 11899 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 6268 resources still in use at exit (run with --verbose for details).
+exit=0
+=== trace.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_trace.gd」的套件：1 个
+one item=11:knife taken=1
+enemy=1:run-1a280f2b27d-fb351c10:free_mode:13 keys=["1:run-1a280f2b27d-fb351c10:free_mode:13"] keep=[12, 13] bag=["1:bag_leather", "2:bag_leather", "11:knife"] storage=[]
+enemy=1:run-1a280f2b27d-fb351c10:free_mode:13 keys=["1:run-1a280f2b27d-fb351c10:free_mode:13"] keep=[12, 13] bag=["1:bag_leather", "2:bag_leather"] storage=[]
+won=["11:knife", "13:tool_roll", "12:gold_bar"]
+many item=15:knife taken=1
+enemy=1:run-1a280f2b4cc-06d9bbc9:free_mode:13 keys=["1:run-1a280f2b4cc-06d9bbc9:free_mode:13"] keep=[14, 16, 17, 18, 19] bag=["1:bag_leather", "2:bag_leather", "15:knife"] storage=[]
+enemy=1:run-1a280f2b4cc-06d9bbc9:free_mode:13 keys=["1:run-1a280f2b4cc-06d9bbc9:free_mode:13"] keep=[14, 16, 17, 18, 19] bag=["1:bag_leather", "2:bag_leather"] storage=[]
+won=["15:knife", "18:bag_small", "19:tool_roll", "14:knife", "17:gold_bar", "16:ale"]
+live item=17:hand_axe taken=1
+enemy=1:run-1a280f2b6b0-1322d308:free_mode:13 keys=["1:run-1a280f2b6b0-1322d308:free_mode:13"] keep=[15, 16, 18, 19] bag=["1:bag_leather", "2:bag_leather", "17:hand_axe"] storage=[]
+enemy=1:run-1a280f2b6b0-1322d308:free_mode:13 keys=["1:run-1a280f2b6b0-1322d308:free_mode:13"] keep=[15, 16, 18, 19] bag=["1:bag_leather", "2:bag_leather"] storage=[]
+won=["17:hand_axe", "16:crude_bow", "19:tool_roll", "15:knife", "18:copper_ore"]
+live item=17:hand_axe taken=1
+enemy=1:run-1a280f2b8be-b8e2b956:free_mode:13 keys=["1:run-1a280f2b8be-b8e2b956:free_mode:13"] keep=[15, 16, 18, 19] bag=["1:bag_leather", "2:bag_leather", "17:hand_axe"] storage=[]
+enemy=1:run-1a280f2b8be-b8e2b956:free_mode:13 keys=["1:run-1a280f2b8be-b8e2b956:free_mode:13"] keep=[15, 16, 18, 19] bag=["1:bag_leather", "2:bag_leather"] storage=[]
+won=["17:hand_axe", "16:crude_bow", "19:tool_roll", "15:knife", "18:copper_ore"]
+live item=16:crude_bow taken=1
+enemy=1:run-1a280f2bac4-7c61b3e5:free_mode:13 keys=["1:run-1a280f2bac4-7c61b3e5:free_mode:13"] keep=[15, 17, 18, 19] bag=["1:bag_leather", "2:bag_leather", "16:crude_bow"] storage=[]
+enemy=1:run-1a280f2bac4-7c61b3e5:free_mode:13 keys=["1:run-1a280f2bac4-7c61b3e5:free_mode:13"] keep=[15, 17, 18, 19] bag=["1:bag_leather", "2:bag_leather"] storage=[]
+won=["16:crude_bow", "17:hand_axe", "19:tool_roll", "15:knife", "18:copper_ore"]
+最慢套件（仅计方法执行时间）
+  3148.7 ms  10 项  res://tests/run/test_qa_trace.gd
+跳过 0，未覆盖 0
+======================================================
+失败  5 / 10 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [one] uid absent
+  ✗ [many] uid absent
+  ✗ [live] uid absent
+  ✗ [live] uid absent
+  ✗ [live] uid absent
+======================================================
+WARNING: 10882 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4829 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=1
+=== tray.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+on=true covered=true off=true coins=30 left=3
+exit=0
+=== trayimport.log
+exit=0
+=== win.log
+hold=false take=true items=["A#14", "A#12", "A#11"] order=["A#14", "A#12", "A#11"] want=["A#14", "A#12"] got=["A#14", "A#12"]
+hold=false take=true items=["A#11", "A#12", "A#14"] order=["A#14", "A#12", "A#11"] want=["A#14", "A#12"] got=["A#14", "A#12"]
+hold=true take=false items=["A#11", "B#11"] order=["A#11", "B#11"] want=["A#11", "B#11"] got=["A#11", "B#11"]
+hold=true take=false items=["A#11", "B#11"] order=["A#11", "B#11"] want=["A#11", "B#11"] got=["A#11", "B#11"]
+bad=0
+exit=0
+=== write.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_theft_write.gd」的套件：1 个
+hit retry=false base=[3, false, [], 0, 0, 11] blocked={ "ok": true, "why": "", "hit": true, "offer": ["1:run-1a280f1f31f-67f70c02:free_mode:13|won#14"], "hand": 1, "pct": 100, "roll": 67, "cost": 1, "replay": false, "empty": false } now=[2, false, ["1:run-1a280f1f31f-67f70c02:free_mode:13|won#14"], 0, 1, 11]
+resume=[3, false, [], 0, 0, 11]
+hit retry=true base=[3, false, [], 0, 0, 11] blocked={ "ok": true, "why": "", "hit": true, "offer": ["1:run-1a280f1f559-47abec2b:free_mode:13|won#16"], "hand": 1, "pct": 100, "roll": 34, "cost": 1, "replay": false, "empty": false } now=[2, false, ["1:run-1a280f1f559-47abec2b:free_mode:13|won#16"], 0, 1, 11]
+retry result={ "ok": true, "why": "", "hit": true, "offer": ["1:run-1a280f1f559-47abec2b:free_mode:13|won#16"], "hand": 1, "pct": 100, "roll": 34, "cost": 1, "replay": true, "empty": false } now=[2, false, ["1:run-1a280f1f559-47abec2b:free_mode:13|won#16"], 0, 1, 11]
+resume=[2, false, ["1:run-1a280f1f559-47abec2b:free_mode:13|won#16"], 0, 1, 11]
+empty retry=false base=[3, false, [], 0, 0, 11] blocked={ "ok": false, "why": "empty", "hit": false, "offer": [], "hand": 1, "pct": 0, "roll": -1, "cost": 0, "replay": false, "empty": true } now=[3, true, [], 0, 1, 11]
+resume=[3, false, [], 0, 0, 11]
+empty retry=true base=[3, false, [], 0, 0, 11] blocked={ "ok": false, "why": "empty", "hit": false, "offer": [], "hand": 1, "pct": 0, "roll": -1, "cost": 0, "replay": false, "empty": true } now=[3, true, [], 0, 1, 11]
+retry result={ "ok": false, "why": "stale" } now=[3, true, [], 0, 1, 11]
+resume=[3, false, [], 0, 0, 11]
+pick retry=false base=[2, false, ["1:run-1a280f1fba7-d80bc7db:free_mode:13|won#15"], 0, 1, 11] blocked=true now=[2, false, [], 1, 1, 4]
+resume=[2, false, ["1:run-1a280f1fba7-d80bc7db:free_mode:13|won#15"], 0, 1, 11]
+pick retry=true base=[2, false, ["1:run-1a280f1fd70-1919a146:free_mode:13|won#16"], 0, 1, 11] blocked=true now=[2, false, [], 1, 1, 4]
+retry result=false now=[2, false, [], 1, 1, 4]
+resume=[2, false, ["1:run-1a280f1fd70-1919a146:free_mode:13|won#16"], 0, 1, 11]
+first={ "ok": true, "why": "", "hit": true, "offer": ["1:run-1a280f1ff34-195dbf4a:free_mode:13|won#14"], "hand": 1, "pct": 100, "roll": 96, "cost": 1, "replay": false, "empty": false } changed={ "ok": true, "why": "", "hit": true, "offer": ["1:run-1a280f1ff34-195dbf4a:free_mode:13|won#14"], "hand": 1, "pct": 100, "roll": 96, "cost": 1, "replay": true, "empty": false }
+最慢套件（仅计方法执行时间）
+  3930.4 ms  37 项  res://tests/run/test_qa_theft_write.gd
+跳过 0，未覆盖 0
+======================================================
+失败  9 / 37 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [hitfalse] rollback
+  ✗ [hittrue] rollback
+  ✗ [emptyfalse] rollback
+  ✗ [emptytrue] rollback
+  ✗ [emptytrue] durability
+      期望: [3, true, [], 0, 1, 11]
+      实际: [3, false, [], 0, 0, 11]
+  ✗ [pickfalse] rollback
+  ✗ [picktrue] rollback
+  ✗ [picktrue] durability
+      期望: [2, false, [], 1, 1, 4]
+      实际: [2, false, ["1:run-1a280f1fd70-1919a146:free_mode:13|won#16"], 0, 1, 11]
+  ✗ [picktrue] wrong hand
+======================================================
+WARNING: 11233 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4830 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=1
