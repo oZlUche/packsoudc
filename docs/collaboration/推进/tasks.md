@@ -5,7 +5,7 @@
 
 ## 2026-12-16 · 最新交接
 
-一线按[敌盘公开范围](acceptance.md#board-a2)交接 L1-14，当前 [L1-15 战后实收 #1648](https://github.com/oZlUche/packsoudc/pull/1648)，之后接 [L1-16](发布/P07-L1-16.md)。二线按[战前行动](acceptance.md#action-a2)和[共享次数](acceptance.md#ledger-a1)两组答复收尾 [L2-14 #1647](https://github.com/oZlUche/packsoudc/pull/1647) 的普通升级与历史窗，之后接 [L2-15](发布/P07-L2-15.md)。当前卡后各五张，按[原序](发布/README.md)继续。P05-7 [B9 已裁定](acceptance.md#craft-b9)，只暂缓该阶段放行，P06-6 条件不变。
+一线 [L1-15 #1648](https://github.com/oZlUche/packsoudc/pull/1648) 已交[实收 A1](https://github.com/oZlUche/packsoudc/blob/8a1c5a95dd7d7b5dd3ddd7ab0275cea59ed8b1bf/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-15-receipt.md)，继续搜刮与战果界面，随后按[升级八问](acceptance.md#ledger-a2)接 [L1-16](发布/P07-L1-16.md)。二线已交 L2-14 的升级演练，现已认领 [L2-15 原掉落锁定与眼力选物 #1653](https://github.com/oZlUche/packsoudc/pull/1653)，先交原池筛选与暗记披露。当前卡之后一线还有五张、二线四张，按[原序](发布/README.md)接续。P05-7 [B9 已裁定](acceptance.md#craft-b9)，只暂缓该阶段放行，P06-6 条件不变。
 
 [马库斯协防](acceptance.md#marcus-guard)追加在各自借包卡之后。二线 [L2-19](发布/P07-L2-19.md) 交计算与换盾演练，一线 [L1-20](发布/P07-L1-20.md) 交实战与解释。只做马库斯固有被动，按原序接单，不等阶段报告。
 

@@ -2,6 +2,24 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="ledger-a2"></a>
+## 2026-12-16 · L2-14 A2 普通升级八问与 L1-16 接入
+
+[二线八问](https://github.com/oZlUche/packsoudc/blob/7d991022c27eaa10cc0e93e0fcca3179af94c532/docs/collaboration/推进/工作中/claude-2/P07-L2-14.md) · [角色牌设计](发布/P07-财富行动与借包.md#dodge) · [一线接入卡](发布/P07-L1-16.md)
+
+[#1647](https://github.com/oZlUche/packsoudc/pull/1647) 的 `7d991022c` 只补记录和证据，代码仍为 `086f5c2b3`。沿用[主线定向](../../reports/testing/2026-12-16-p07-encounter-ledger-board.md)，本轮只核对设计与一线基线。A1 依[上次八问](#ledger-a1)。二线继续 [L2-15](https://github.com/oZlUche/packsoudc/pull/1653)，不用退回重做演练。
+
+1. **牌名。** 沿用[上次决定](#ledger-a1)。字库补齐前演练用「游走」「乘机」，补齐后按原 ID 显示「鼠窜」「伺机」。份数与历史不拆成两张牌。
+2. **一升一选。** 安德烈乌斯普通升级先给 [LevelModule 实际抽出的牌](https://github.com/oZlUche/packsoudc/blob/3c2bc9731fad9c4fbecf56d8a8dd86579ba614fd/core/run/modules/level_module.gd#L374-L397)，另列可展开的角色牌。两组共选一张。[数量随配置](https://github.com/oZlUche/packsoudc/blob/3c2bc9731fad9c4fbecf56d8a8dd86579ba614fd/core/run/modules/level_module.gd#L338-L343)，三张只是常规样例，角色牌不挤占抽牌位置。质变、初种、甄选、改信重选等专属选择不插角色牌。效果还没接通的牌只预览，不消耗升级。
+3. **谁发效果。** 通用牌由 [LevelModule](https://github.com/oZlUche/packsoudc/blob/3c2bc9731fad9c4fbecf56d8a8dd86579ba614fd/core/run/modules/level_module.gd#L400-L426) 按现有流程生效，次数账记录升级身份和选择结果。选角色牌只结算本次升级并增加对应份数或余量，不再发通用牌。两边同一次保存，未成功不得单边结算。重发只读原回执，换牌不算原请求。
+4. **开出与确认。** 重进恢复该次清单和已选状态，不能重抽。原有[刷新、禁用](https://github.com/oZlUche/packsoudc/blob/3c2bc9731fad9c4fbecf56d8a8dd86579ba614fd/core/run/modules/level_module.gd#L442-L471)仅按旧规则改变原抽牌区，保存更新后的候选，沿用本次升级身份，旧页失效。确认时复核仍属当前清单且合法。若轻步已满 8 层，说明原因，保留本次机会改选，不重发整组，也不补入开出时尚无资格的留一手。
+5. **旧档。** 没有次数账的旧档沿用剩余次数，范围 0～3，上限 3，角色牌从零起。不能从余量倒推实付历史。旧档剩 1 即 1/3，首次实际扣次之后新开的普通升级才提供留一手。有完整记录的档照原记录恢复，不把已提升的上限压回 3。
+6. **跳过。** 不扣「随机应变」，但仍受[原升级跳过额度](https://github.com/oZlUche/packsoudc/blob/3c2bc9731fad9c4fbecf56d8a8dd86579ba614fd/core/run/modules/level_module.gd#L428-L440)限制。原系统允许并成功跳过才结束本次选择、记一次跳过。没有额度就保留原页。跳过无补偿、不可重领，下一次普通升级照常判定。关闭或读档不算跳过。
+7. **轻步底数。** L1-16 传入本角色下一战可确定的开场基础层数，含固有 1 层及其他已生效的开场来源，不含轻步本身或上一战残层。L2-14 只用输入与现有轻步份数计算，L1-18 开战沿用同一规则。基础 2 加已有 6 份即满 8，应隐藏。其他角色不因此获得固有层。
+8. **换图与改信。** 同趟保留余量、上限、牌份数、首次实付与原升级记录。任意信仰均可选这些角色牌。改信依原规则处理神牌，不能重发角色升级。新远征才重置。
+
+[QA-Action-Ledger](../qa/未解决区/QA-Action-Ledger.md) 仅限制查空写失败和同号改选返回值的接入。[QA-Battle-Receipt](../qa/未解决区/QA-Battle-Receipt.md) 仅限制跨场晚到回执的匹配。两项沿用[检验线记录](https://github.com/oZlUche/packsoudc/pull/1652)，不影响普通升级与掉落选物并行。
+
 <a id="action-a2"></a>
 ## 2026-12-16 · 接敌、共享次数与敌盘的交接决定
 
