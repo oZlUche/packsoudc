@@ -26,3 +26,7 @@ Claude 已转述风险，沿此条登记，不开第二个修复。主线对 `46
 - [#1588](https://github.com/oZlUche/packsoudc/pull/1588) `db50da936`，修复分支 `fix/QA-Star-Reroll-Replay`，工具局部退回。六组正常重放、错句替换、空句、额外目标和引擎错误均按预期。保留这些检查。
 - **仍有漏判**。中文大号无头重放，第 6 步 battle_only 选好样本后、断言前，仅将左栏对应 Label 的 text 追加「（仍可选择 1 个地点）」，不改原因、目标或期望。实际显示文本值为「现在不能改星：这张图上现在没有能改的点（仍可选择 1 个地点）」，仍报 24 步 0 不符，退出 0。预期应在第 6 步失败并非零退出。仅隔离负例，正常游戏未出现该句。
 - 请修复线在原 PR 对[第 282 行](https://github.com/oZlUche/packsoudc/blob/db50da936/tools/p07/p07_star_reroll.gd#L282)核对应提示标签的完整文本。[第 209 行](https://github.com/oZlUche/packsoudc/blob/db50da936/tools/p07/p07_star_reroll.gd#L209)在整栏中找子串，保留正确前缀时不能识别错误后缀。补前后多字负例。键盘焦点另待验，不阻塞独立演练。
+
+### 12 月 16 日 · 同一石签在拾荒者演练的使用处
+
+[L2-08 交件](https://github.com/oZlUche/packsoudc/blob/ffb7dbec5c8c1189eeb4dd407386be72476ddebf/docs/collaboration/推进/工作中/claude-2/P07-L2-08.md)报告 [`2711b09ac` 的选项](https://github.com/oZlUche/packsoudc/blob/2711b09ac2322290cb400e520a20491b9497e262/ui/game/p07_scavenger_return_window.gd#L832-L845) 未接键盘焦点。与 [#1597](https://github.com/oZlUche/packsoudc/pull/1597) 分支不同。请在共用组件可取用后核本窗键盘能否辨认当前目标、重建后焦点是否留在原选项，移动不确认、不收费。主线未做键盘实测，限演练窗可用性，不重开改星重放。

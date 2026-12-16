@@ -2,6 +2,24 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="clue-and-encounter"></a>
+## 2026-12-16 · 压怒线索、拾荒遭遇和八问
+
+[独立验证与未覆盖范围](../../reports/testing/2026-12-16-brute-clue-scavenger-encounter.md)。两线均按[既有顺序](发布/README.md)继续，只适用于默认关闭的候选。
+
+**[L1-10](https://github.com/oZlUche/packsoudc/pull/1590) · 答[线索简报](https://github.com/oZlUche/packsoudc/blob/2831a696c594ccc5f4b2eea6723ce566b34cad34/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-10-brute-clue.md)。** `a4416ef5e` 线索和 `7f9fcf2f7` 暂存生效主路径通过开发交接。选牌重开和英文图形证据待核。 战记保留来源、失血、得层、散去时刻、期间出手次数及末击，散去后有下一击才写它。战斗先结束就写「战斗结束时怒气还在」。选牌附属位建议「压怒 · 每场首次获得至少 2 层怒气时，暂存一半，单数向下取整」。用上次那一笔说清「先得 3 层，2 秒后再得 2 层，持续 4 秒」（5 层样例），保留试用、跳过和本趟有效。按[原第七条](#brute-rules)，[QA-Brute-Delay](../qa/未解决区/QA-Brute-Delay.md) 暂缓发现写入和依赖它的偏好，局部选牌和截图问题由检验线跟进。请在原单补 A2 交件记录。按 [L1-11](https://github.com/oZlUche/packsoudc/pull/1605) 继续药物治疗路线。退出记录见 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md)。
+
+**[L2-08](https://github.com/oZlUche/packsoudc/pull/1585) · 答[交件八问](https://github.com/oZlUche/packsoudc/blob/ffb7dbec5c8c1189eeb4dd407386be72476ddebf/docs/collaboration/推进/工作中/claude-2/P07-L2-08.md)。** `2711b09ac` 遭遇等待与恢复通过演练交接。 [L2-09](https://github.com/oZlUche/packsoudc/pull/1604) 已接，继续布阵。以下按[角色表](../../plans/2026-12-15-faithless-character-cards.md)和[回头捡](../../plans/2026-12-15-self-reliance.md)用于后续接入。
+
+1. 07S4 沿用「翻口袋」，不改 ID。
+2. 07P4 每章最多六个不同普通点，最高 12 盾。三次成功只封顶拾荒。之后首次步行回访其他合格点仍计旧地，不收费也不再出物。
+3. 07P2 白料取合法白色普通工料。已经存好的一份可跨章，未凑满的落空点和本章已兑次数不跨章。无合法白料时保留储备，不虚扣。
+4. 07S1 换的是整批，包含本次记路兑现的那件。确认前能看清放弃和换得的内容，替换后不返储备。
+5. 07P3 对这次拾荒直接换出、拆出的普通实物同样有效。原物退出，按仍携带的新身份重排最重四件。后续制造、买回不继承。
+6. 已实际抵达才判。强制遭遇期间不展示本次结果、成功增量和选择，保留原点、原批、已付费用与待选项。遭遇取消但仍在本局且抵达有效时，恢复行动前按正常结束展示一次。未抵达不判也不扣。若整趟已结束，按原地面损失规则处理，不补发。读回或重复回调均不重抽。取消分支尚待接入验证。
+7. 首访、特殊点等不判定的步子保留预选，不收额外时间。可主动取消。下个合格点只为首判收费，满额禁用，换章清掉预选。
+8. 保留「回头捡」「找一找」「落地就停」「整批留下」。地面拥挤时写「地上已满，等空位」，拆件动作写「拆开」，确认前显示一绿换两白的实际物品。键盘焦点随[共用石签](../qa/未解决区/QA-Star-Reroll.md)核验。
+
 <a id="feint-scavenger"></a>
 ## 2026-12-16 · 佯退与拾荒者换物
 
