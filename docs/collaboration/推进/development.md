@@ -1236,3 +1236,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-16 · 修复线 QA-Faithless-Scout L1-08 暗记与抢先一步牌面
 
 - `fix/QA-Faithless-Scout-Marks`（基线 `31bd4c5e1`），可测 `5c54d3a2a`：暗记、抢先一步圆章图标与「常驻 / 主动」，截图工具收掉出生点提示，rush_flow 第 149 行告警。简报 [2026-12-16-claude-QA-Faithless-Scout-Marks.md](2026-12-16-claude-QA-Faithless-Scout-Marks.md)。请 Codex 定抢先选武器的选中样式（推荐 A：深底浅字，借明、狩猎一起改）。
+
+## 2026-12-16 · 修复线 抢先、借明、狩猎选中样式
+
+- 修复线 QA-Faithless-Scout 选中样式（方案 A，acceptance#star-window-pick）：共用 `ui/widgets/pick_key.gd`（三条分支同一文件）。抢先 `35b3c934c`（#1583）、借明 `a4d0a97ec`（`fix/QA-Pick-Style-Sun`，叠在 #1555 上）、狩猎 `ddf0adc33`（`fix/QA-Pick-Style-Hunt` → L1-03）。简报 [2026-12-16-claude-QA-Pick-Style.md](2026-12-16-claude-QA-Pick-Style.md)。
