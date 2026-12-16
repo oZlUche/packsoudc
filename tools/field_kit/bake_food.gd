@@ -162,6 +162,7 @@ const METALS := {
 	"brass_compass":"gold", "silver_brooch":"silver",
 	"silver_bar":"silver", "silver_ingot_large":"silver", "silver_goblet":"silver",
 	"silver_platter":"silver", "gilded_relief":"gold",
+	"golden_horn":"gold", "imperial_scepter":"gold", "silver_cane":"silver",
 	"gold_ingot":"gold", "gold_torque":"gold", "gilded_phiale":"gold",
 	"bronze_official_seal":"bronze", "gilded_ring":"gold",
 	"golden_laurel":"gold", "golden_peacock":"gold", "golden_colossus":"gold",
@@ -177,6 +178,8 @@ static func _metal_pixel(id: String, kind: String, c: Color, uv: Vector2) -> boo
 	if c.a < 0.6 or c.r < 0.34:
 		return false
 	if kind == "silver":
+		if id == "silver_cane" and uv.y > 0.19 and uv.y < 0.92:
+			return false
 		# Keep the brooch's blue cabochon out of the silver highlight pass.
 		if id == "silver_brooch" and c.b > c.r*1.25:
 			return false

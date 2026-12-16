@@ -15,13 +15,13 @@ batch	id	name	mask	x	y	fill
 002	silver_cane	银手杖	#/#/#	7	0	0.84
 002	imperial_scepter	帝王权杖	#/#/#	8	0	0.84
 002	wooden_idol	木雕神像	#/#/#	3	1	0.84
-003	beast_king_pact	兽王之契	#	8	0	0.76
-003	beast_king_pact_spent	兽王之契（失效）	#	0	1	0.76
+003	beast_king_pact	兽王之契	#	0	1	0.76
+003	beast_king_pact_spent	兽王之契（失效）	#	1	1	0.76
 003	rally_horn	求援号角	##	0	0	0.81
 003	rally_horn_spent	求援号角（失效）	##	2	0	0.81
 003	spare_mainspring	备用发条	##	4	0	0.81
 003	spare_mainspring_spent	备用发条（失效）	##	6	0	0.81
-003	poxiao_token	破晓的信物	#	1	1	0.76
+003	poxiao_token	破晓的信物	#	8	0	0.76
 003	earth_crystal	大地结晶	#	2	1	0.76
 004	bronze_censer	青铜香炉	#.#/###	0	3	0.93
 004	bronze_lamp_stand	青铜灯架	.#./.#./###	0	0	0.93
