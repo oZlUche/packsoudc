@@ -1232,4 +1232,4 @@ bash tools/warnings.sh           # 共 0 条
 
 - A1 要不要少留新生：可测 `e251d672a`，PR [#1605](https://github.com/oZlUche/packsoudc/pull/1605) → `collab/p07-l1-06-pantheon-play-r1`，简报 [2026-12-16-claude-1-P07-L1-11-nature-clue.md](2026-12-16-claude-1-P07-L1-11-nature-clue.md)，v12.11。
 - A2 将一半转给对方：可测 `59d9f7595`，简报 [2026-12-16-claude-1-P07-L1-11-nature-graft.md](2026-12-16-claude-1-P07-L1-11-nature-graft.md)。下一单 L1-12。
-- 返修 QA-Nature-Graft（fix-03）：英文新生统一 Rebirth、截图工具出发前定语言，PR 待开 → 本分支，简报 [2026-12-16-claude-QA-Nature-Graft-L1-11-Rebirth.md](2026-12-16-claude-QA-Nature-Graft-L1-11-Rebirth.md)。
+- 返修 QA-Nature-Graft（fix-03）：英文新生统一 Rebirth、截图工具出发前定语言，PR [#1634](https://github.com/oZlUche/packsoudc/pull/1634) → 本分支，简报 [2026-12-16-claude-QA-Nature-Graft-L1-11-Rebirth.md](2026-12-16-claude-QA-Nature-Graft-L1-11-Rebirth.md)。
