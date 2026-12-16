@@ -47,6 +47,8 @@ var _belt_row: HBoxContainer = null
 var _hunt_btn: Button = null     # P07-L1-03
 var _hunt_page: Control = null
 var _sun_btn: Button = null     # P07-L1-05
+var _feint_btn: Button = null     # P07-L1-09 A2
+var _feint_page: Control = null
 var _sun_page: Control = null
 var _inv: Control
 ## 157：两边的名牌
@@ -163,6 +165,10 @@ func open(payload: Dictionary) -> void:
 	if amb != null:
 		_ambush_btn = _make_art_key(AMBUSH_ART, UiText.t("pre.ambush"), amb.describe(), func(): ambush())
 		buttons.add_child(_ambush_btn)
+	if P07AndreusFeintRun.feint_open(flow.run):     # P07-L1-09 A2：拿着 01S4、普通战斗 —— 多一枚「假退」（没有偷袭次数也给）
+		_feint_btn = _button(P07AndreusFeintRun.tx("key"), func(): open_feint_pick(), 14)
+		_feint_btn.name = "FeintKey"
+		buttons.add_child(_feint_btn)
 	for c in buttons.get_children():
 		(c as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER     # 旗比按钮高：别的按钮不跟着拉长
 	# 248：「退回」放在左下角（战旗居中，右边垫一块同宽的空位让它不偏）；地图上看得见的战斗 / 精英点才有
@@ -510,6 +516,56 @@ func hunt_button() -> Button:
 
 func hunt_pick() -> P07HuntRunPick:
 	return _hunt_page.find_child("HuntRunPick", true, false) as P07HuntRunPick if _hunt_page != null else null
+
+
+## P07-L1-09 A2：弹「假退」（遮罩 + 石板）。返回那一块（没拿牌 / 不是普通战斗 = null）
+func open_feint_pick() -> P07AndreusFeintRunPick:
+	if not P07AndreusFeintRun.feint_open(flow.run):
+		return null
+	if _feint_page != null:
+		return feint_pick()
+	_feint_page = _shade(0.72, true)
+	_feint_page.name = "FeintRunPage"
+	_feint_page.z_index = 10     # 遮罩建出来就已经加进本屏（[method _shade]）
+	var frame := _modal_panel(P07AndreusFeintRun.tx("title"), 28)
+	_feint_page.get_child(0).add_child(frame)
+	var pick := P07AndreusFeintRunPick.new(P07AndreusFeintRun.feint_rows(flow.run))
+	frame.content.add_child(pick)
+	pick.closed.connect(close_feint_pick)
+	pick.submitted.connect(func(uid: int) -> void: feint(uid))
+	return pick
+
+
+## 「假退开战」：交给 [method GameFlow.feint_battle]（再核一次、直接开战）。返回空串 = 打了；不行把原因写回那一块
+func feint(uid: int) -> String:
+	var why := can_start()
+	if why == "":
+		HudHost.hold_in(get_tree())     # 同「开战」：顶栏等回放看完再变
+		why = flow.feint_battle(uid)
+		if why != "":
+			HudHost.release_in(get_tree(), false)
+	if why != "":
+		var pick := feint_pick()
+		if pick != null:
+			pick.data["why"] = why
+			pick.sent = false
+			pick.select(pick.current)
+	return why
+
+
+func close_feint_pick() -> void:
+	if _feint_page != null:
+		_feint_page.queue_free()
+		_feint_page = null
+
+
+## 测试用：「假退」键 / 选择那一块
+func feint_button() -> Button:
+	return _feint_btn
+
+
+func feint_pick() -> P07AndreusFeintRunPick:
+	return _feint_page.find_child("FeintRunPick", true, false) as P07AndreusFeintRunPick if _feint_page != null else null
 
 
 func enemy_strip() -> StatsStrip:

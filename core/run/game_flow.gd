@@ -2005,6 +2005,21 @@ func ambush_battle() -> String:
 	return "" if start_battle() else UiText.t("pre.no_battle")
 
 
+## P07-L1-09 A2：战前屏「假退」确认：开战前再核一次（牌、普通战斗、选的那件现在还行不行），放弃这一场偷袭直接开战
+## （不扣偷袭次数，没次数也能用）。返回空串 = 打了；否则是原因，什么都不动
+func feint_battle(uid: int) -> String:
+	if run == null or run.events == null or run.events.pending_battle.is_empty():
+		return UiText.t("pre.no_battle")
+	var why := P07AndreusFeintRun.why_text(P07AndreusFeintRun.feint_plan(run, uid))
+	if why != "":
+		return why
+	P07AndreusFeintRun.arm(run, uid)
+	if start_battle():
+		return ""
+	P07AndreusFeintRun.disarm(run)
+	return UiText.t("pre.no_battle")
+
+
 ## 136：战前准备屏上按「溜走」：这一场不打（点用过、没战利品、不扣体力），然后往下走（回地图或下一屏）。返回空串 = 溜了，否则是原因
 func slip_battle() -> String:
 	var d := slip_skill()

@@ -29,7 +29,7 @@ const VERSION := 1
 ## MetaState flag: the pantheon picker's 「无信者」 was the last explicit pick (a god pick clears it)
 const FLAG := &"p07_faithless_pick"
 ## Cards of Andreus's table the real run settles (01P2 Negotiation, 01S2 Haggle); in table order
-const WIRED: Array[String] = ["01P1", "01P2", "01S2"]     # P07-L1-09：01P1 先手准备
+const WIRED: Array[String] = ["01P1", "01P2", "01S2", "01S4"]     # P07-L1-09：01P1 先手准备、01S4（暂写「假退」）
 ## Why: no record on this run (an older save, or a run started before this card)
 const R_OLD := "old_save"
 const NEG := "01P2"
@@ -44,6 +44,8 @@ const TEXT := {
 	"c_01P2": {"zh": "谈判", "en": "Negotiation"},
 	"c_01S2": {"zh": "讨个价", "en": "Haggle"},
 	"c_01P1": {"zh": "先手准备", "en": "First Strike"},     # P07-L1-09
+	"c_01S4": {"zh": "假退", "en": "Feint"},     # P07-L1-09 A2：开场裁定第 7 条，正式字缺字期间暂写
+	"r_01S4": {"zh": "放弃偷袭，等敌人首击或 3 秒再出手。", "en": "Skip the ambush. Strike after the first enemy attack or at 3 s."},     # 开场裁定第 8 条
 	"r_01P1": {"zh": "首次掉血前，前三次自主命中对手依次加 3、6、9。", "en": "Before you lose Health, your first three independent weapon hits on the foe gain 3, 6 and 9 damage."},     # 开场裁定第 8 条
 	"r_01P2": {"zh": "每次求饶，托盘上原估价最高的一件合法普通实物按 1.5 倍抵价；多抵的部分最多为原总报价的 25%。不改售价，不找零",
 		"en": "On every ransom, the tray item of the highest value counts 1.5 times; the extra is at most 25% of the original total. Sale prices stay; no change"},
