@@ -10,6 +10,7 @@ const R := preload("res://tests/ui/test_p07_1e_share_route.gd")
 const Clue := preload("res://core/run/p07/p07_nature_graft_run_clue.gd")
 const PREFIX := "p07_nature_graft_run"
 const NATURE := &"nature"
+const PantheonPanelScript := preload("res://ui/game/pantheon_panel.gd")
 
 
 ## 打一处还没去过的战斗点（普通战斗先，其次精英），返回进战斗屏的载荷
@@ -175,4 +176,110 @@ static func frame_off(t: TestCase, root: Window) -> void:
 		R._free(g)
 		return
 	t.eq([run.nature_graft_run, _clue_rules(run), run.to_dict().has("nature_graft_run")], [{}, 0, false], "没有状态、没有线索规则、存档不写键")
+	R._free(g)
+
+
+static func frame_live(t: TestCase, root: Window) -> void:
+	t.begin("P07-L1-11 · A2 正式背包：线索后接受接枝 → 之后的一场编进接枝两条 → 第一次合格治疗转出一半化作对手枯萎、实回不变 → 战记写出 → 只有对手接住才记发现")
+	var s := depart_to_clue(t, root)
+	if s.is_empty():
+		return
+	var g: Node = s["g"]
+	var flow: GameFlow = s["flow"]
+	var run: RunState = s["run"]
+	if (s["clue"] as Dictionary).is_empty() or run.is_over():
+		t.check(false, "走到线索")
+		R._free(g)
+		return
+	var map = g.base()
+	var lv := LevelModule.of(run)
+	_to_normal_pick(lv)
+	map.show_level_pick()
+	var box: P07NatureGraftRunBox = map.nature_graft_run_box()
+	t.not_null(box, "选牌附「接枝」")
+	if box != null:
+		box.answer(true)
+	map.level_pick_panel().choose(0)
+	map.close_level_pick()
+	t.check(P07NatureGraftRun.active(run), "接受：本趟有效")
+	var n := 0
+	for r in run.compile_player(true).set_rules:
+		if P07NatureGraftEffect.of(r) != null:
+			n += 1
+	t.eq([n, _clue_rules(run)], [2, 0], "编进接枝两条、不再放线索规则")
+	var acc := {}
+	var res: BattleResult = null
+	var fought := 0
+	while int(acc.get("move", 0)) <= 0 and fought < 4 and not run.is_over():
+		fought += 1
+		var p := _battle(g, flow, run)
+		if p.is_empty():
+			break
+		res = p.get("result", null)
+		acc = P07NatureGraftRun.account(res)
+		Support.settle(flow)
+	t.check(int(acc.get("move", 0)) > 0, "第 %d 场：接枝转出了 %d 层（本笔 %d 层，自留 %d）" % [fought, int(acc.get("move", 0)), int(acc.get("n", 0)), int(acc.get("keep", 0))])
+	if res == null or acc.is_empty():
+		R._free(g)
+		return
+	var parts := P07NatureGraft.split(int(acc["n"]))
+	t.eq([acc["keep"], acc["move"]], [parts["keep"], parts["move"]], "自留 = N − N/2、转出 = N/2（向下取整）")
+	var heals := P07NatureGraft.heals_of(res.log, 0)
+	var need := StatMath.from_float(float(acc["n"]) - 1.0)
+	t.check(heals.any(func(h: Array) -> bool: return int(h[1]) >= need), "实回照旧：这一场有一次治疗实际回上的生命够 %d 层" % int(acc["n"]))
+	var wither := P07NatureGraft.stacks_of(res.log, 1, NatureCycle.WITHER)
+	t.eq(int(acc["landed"]) > 0, wither.any(func(w: Array) -> bool: return int(w[1]) > 0), "对手接住与否和对手枯萎那几行一致")
+	var lines: Array = []
+	for l in BattleNarrator.lines(res, ["a", "b"], [CombatantSpec.item_names(null, flow.items), {}]):
+		lines.append(BattleNarrator.plain(l))
+	var graft_line := P07NatureGraftRunText.tx("graft") % [int(acc["n"]), int(acc["keep"]), int(acc["move"])]
+	t.check(lines.any(func(x: String) -> bool: return x.ends_with(graft_line)), "战记写转出：%s" % graft_line)
+	t.eq([bool(run.nature_graft_run["discovered"]), (run.nature_graft_run["last"] as Dictionary).get("landed")], [bool(acc["found"]), acc["landed"]],
+		"本局：发现只照这一场的账（对手接住 %d 层）" % int(acc["landed"]))
+	t.eq(P07NatureGraftRun.load_state(_disk(flow)), run.nature_graft_run, "存盘读回一致")
+	R._free(g)
+
+
+static func frame_pantheon(t: TestCase, root: Window) -> void:
+	t.begin("P07-L1-11 · 万神院：账号没发现不显示自然那一行；发现后显示「已发现【接枝】」+ 开关，开关写账号并落盘；开着偏好的下一趟直接「选用」")
+	var g := Formal.game(root, PREFIX + "_pan")
+	var flow: GameFlow = g.flow
+	flow.settings.earth_trial = true
+	var panel = PantheonPanelScript.new()
+	panel.setup(flow, PantheonPanelScript.VIEW)
+	root.add_child(panel)
+	t.check(panel.find_child("NatureMemory", true, false) == null, "没发现：没有那一行")
+	panel.free()
+	flow.meta.nature_share = {"discovered": true, "prefer": false}     # 测试控制：账号已发现（发现的来路在核心测试与上一帧里）
+	panel = PantheonPanelScript.new()
+	panel.setup(flow, PantheonPanelScript.VIEW)
+	root.add_child(panel)
+	var row := panel.find_child("NatureMemory", true, false)
+	t.not_null(row, "发现后：有那一行")
+	if row != null:
+		t.eq((row.find_child("Known", true, false) as Label).text, P07NatureGraftRun.tx("known"), "「已发现【接枝】」")
+	t.check(panel.set_nature_memory(true) and P07NatureGraftRun.prefer(flow.meta), "打开：账号记偏好")
+	var back := MetaSave.read(flow.items, flow.meta_path)
+	t.eq(back.nature_share if back != null else {}, {"discovered": true, "prefer": true}, "落盘")
+	panel.free()
+	t.check(Formal.open_temple(flow, NATURE), "自然神殿开着")
+	var run := Formal.depart(g, int(R.ROUTE["seed"]), &"", -1, NATURE)
+	if run == null:
+		t.check(false, "出发奉自然")
+		R._free(g)
+		return
+	t.check(P07NatureGraftRun.preferred(run) and (run.nature_graft_run["clue"] as Dictionary).is_empty(), "下一趟开局拍下偏好，还没见过线索")
+	t.check(flow.pick_spawn(int(R.ROUTE["entry"])), "出生点")
+	var map = g.base()
+	_to_normal_pick(LevelModule.of(run))
+	map.show_level_pick()
+	var box: P07NatureGraftRunBox = map.nature_graft_run_box()
+	t.not_null(box, "第一次普通选牌直接附")
+	if box != null:
+		t.eq((box.find_child("GraftTitle", true, false) as Label).text, P07NatureGraftRun.tx("title_again"), "写「选用【接枝】」")
+		t.eq((box.find_child("GraftAccept", true, false) as Button).text, P07NatureGraftRun.tx("use"), "键是「选用」")
+		t.is_null(box.find_child("GraftPreview", true, false), "没见过线索：不编造「自留几层」")
+		box.answer(true)
+	t.check(P07NatureGraftRun.active(run), "选用：本趟有效")
+	map.close_level_pick()
 	R._free(g)

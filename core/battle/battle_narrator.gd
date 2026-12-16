@@ -163,8 +163,10 @@ class _Narration:
 						_put(i, e, _sun_g, said)
 					elif said != "":
 						_sun_g = _alone(i, e, said)
-				elif P07NatureGraftRunText.handles(e.payload):     # P07-L1-11：接枝线索（来源、额定、实回、本笔新生、会让出几层）
-					_alone(i, e, P07NatureGraftRunText.log_text(e.payload))
+				elif P07NatureGraftRunText.handles(e.payload):     # P07-L1-11：接枝线索（来源、额定、实回、本笔新生、会让出几层）；接枝本身的转出、没接住、没有对象
+					var graft_said := P07NatureGraftRunText.log_text(e.payload)
+					if graft_said != "":
+						_alone(i, e, graft_said)
 				elif effect == SkillMomentum.MECHANIC:     # 信仰重构 C / D：信仰机制发生的那一下（连携、烈日……）
 					var body := UiText.t("log." + String(e.payload.get("key", "")))
 					if e.payload.has("arg"):
