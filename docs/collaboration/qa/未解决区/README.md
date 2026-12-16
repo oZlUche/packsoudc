@@ -15,11 +15,11 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 | 7 | [QA-Bag-Access](QA-Bag-Access.md) | 2A 新包进入正数保底位及取得路线覆盖 | 正数位抽样通过，待补验 |
 | 8 | [QA-Earth-Hint-Shot](QA-Earth-Hint-Shot.md) | 双盾截图回放收尾越界 | 工具待修复 |
 | 9 | [QA-Departure-Funds](QA-Departure-Funds.md) | 英文大号出发按钮遮挡携款选项 | 待核对来源、点击和修复 |
-| 10 | [QA-Earth-Preview](QA-Earth-Preview.md) | 1H、1I、1K、1L、1M、1O、1P、1Q、1R、1S、1U、L1-01、L1-02、L1-06 五行目录与 A2 退出与选中态、L1-07、08、09 退出样本、特殊状态、暂避接线、拖动长提示及换局、合流挑战、后续发牌、甄选读回、选中态与赠物、科技重选、有声、已有档与窗口切换 | 待检查与补验 |
+| 10 | [QA-Earth-Preview](QA-Earth-Preview.md) | 1H、1I、1K、1L、1M、1O、1P、1Q、1R、1S、1U、L1-01、L1-02、L1-06 五行目录与 A2 退出与选中态、L1-07、08、09（含佯退）退出样本、特殊状态、暂避接线、拖动长提示及换局、合流挑战、后续发牌、甄选读回、选中态与赠物、科技重选、有声、已有档与窗口切换 | 待检查与补验 |
 | 11 | [QA-Earth-Facts](QA-Earth-Facts.md) | 1E、1F、1P、1S、L1-02 明细与继续、跨局提示与选牌遮挡待核、战后反馈遮挡，1E 合流时补核右侧首次发现 | #1499 已交，待复测 |
 | 12 | [QA-Earth-Convert](QA-Earth-Convert.md) | 1J 甄选、短池、商店锁定与发掘后续，1N 旧确认、件数和限次提示，1S 改信文案与补选 | 待修订与补验 |
 | 13 | [QA-Faithless-Choice](QA-Faithless-Choice.md) | 1T 足额扣次、选牌与付款可达性、佯退字形、L2-03 [#1562](https://github.com/oZlUche/packsoudc/pull/1562) 自伤命中归属待修订（含 L1-09 复用范围），同刻反击与伤害样本待核 | [#1530](https://github.com/oZlUche/packsoudc/pull/1530) 待复测，选牌待核，L1-04 [#1545](https://github.com/oZlUche/packsoudc/pull/1545) 已交第二轮，待核实际扣款、旧确认及退出日志 |
-| 14 | [QA-Faithless-Scout](QA-Faithless-Scout.md) | 1V 探头首次掉血、L2-03 同趟估时断言与两处选中态，含 L1-06 接入、L1-07 全挡账目、空格提示及牌面图标、L1-08 暗记显示、抢先边界与测试警告，含抢先、借明和狩猎选中样式、L1-09 选牌图标和起点提示 | [#1552](https://github.com/oZlUche/packsoudc/pull/1552) 及 [#1560](https://github.com/oZlUche/packsoudc/pull/1560) 同趟估时、[#1558](https://github.com/oZlUche/packsoudc/pull/1558) 选中态交检验线，随机目标待核 |
+| 14 | [QA-Faithless-Scout](QA-Faithless-Scout.md) | 1V 探头首次掉血、L2-03 同趟估时断言与两处选中态，含 L1-06 接入、L1-07 全挡账目、空格提示及牌面图标、L1-08 暗记显示、抢先边界与测试警告，含抢先、借明和狩猎选中样式、L1-09 选牌图标、起点提示及佯退同名选件 | [#1552](https://github.com/oZlUche/packsoudc/pull/1552) 及 [#1560](https://github.com/oZlUche/packsoudc/pull/1560) 同趟估时、[#1558](https://github.com/oZlUche/packsoudc/pull/1558) 选中态交检验线，随机目标待核 |
 | 15 | [QA-Hunt-Split](QA-Hunt-Split.md) | 狩猎空甲战记、攻速说明、实扣、确认、战斗提示与分标到档计数 | [#1536](https://github.com/oZlUche/packsoudc/pull/1536) 空甲待复核，L1-06 出发拦截提示、连续分标、跨局与写失败待核，不挡开发 |
 | 16 | [QA-Ransom-Save-More](QA-Ransom-Save-More.md) | 求饶合并损失与战败原因读回 | [#1541](https://github.com/oZlUche/packsoudc/pull/1541) 已交，待排查线复测，勿重复领修 |
 | 17 | [QA-Sun-Run](QA-Sun-Run.md) | 借明同名装备辨认与预览隔离 | [#1555](https://github.com/oZlUche/packsoudc/pull/1555) 借明句已交，普通战记与统计已补，按需加宽，待复测 |

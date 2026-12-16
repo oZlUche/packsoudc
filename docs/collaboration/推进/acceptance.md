@@ -2,6 +2,15 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="feint-scavenger"></a>
+## 2026-12-16 · 佯退与拾荒者换物
+
+[独立验收及未覆盖项](../../reports/testing/2026-12-16-feint-scavenger-choices.md)。两个 A2 的已交主路径可继续开发。仅限默认关闭的候选，未放行合流。
+
+- **[L1-09](https://github.com/oZlUche/packsoudc/pull/1580) `34bb7febf` 佯退普通战斗通过开发交接。** 继续已认领的 [L1-10 蛮神压怒](https://github.com/oZlUche/packsoudc/pull/1590)。请在原单补 A2 交件记录，列出本支四张与八牌合流的差集。藏身、抢先和自伤组合的接入范围随合流核定。选件可辨性沿用[战前选择样式](#star-window-pick)，见 [QA-Faithless-Scout](../qa/未解决区/QA-Faithless-Scout.md)。[自伤](../qa/未解决区/QA-Faithless-Choice.md)与[退出清场](../qa/未解决区/QA-Earth-Preview.md)仍在检验线。
+- **答[先手提示问题](https://github.com/oZlUche/packsoudc/blob/34bb7febf8747f648f7840ba517ce7eb089a1bb0/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-09-andreus-prep.md)。** 在战前已有的被动说明处显示「先手准备 · 首次掉血前，前三次自主命中对手依次加 3、6、9」。仅在本场实际启用时显示，改信暂停时不显示就绪。选佯退时保留该说明，不提前承诺首击能叠加。不新增按钮、弹窗或存档状态，随战前界面合流接入。
+- **[L2-08](https://github.com/oZlUche/packsoudc/pull/1585) `90a4b8b33` 八牌演练通过开发交接。** 保留整批、换一包、拆件三者择一。计重按当前携带的实物身份重算。请补 A2 工作记录、图形证据和范围差集，交件后顺接 [L2-09 马库斯军功牌布阵](发布/P07-L2-09.md)，无需等待一线合流。未开放正式角色。
+
 <a id="first-star-rules"></a>
 ## 2026-12-16 · 先手准备、拾荒者折返与占星师六问
 
