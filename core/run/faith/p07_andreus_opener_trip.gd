@@ -39,7 +39,7 @@ const COVER := {
 	"01P4": {"by": "L2-03", "ref": "tests/run/test_p07_andreus_opener.gd (routes)", "gap": "walk_built"},
 	"01S1": {"by": "L2-03", "ref": "tests/run/test_p07_andreus_opener.gd (A1)", "gap": ""},
 	"01S2": {"by": "1T", "ref": "QA-Faithless-Choice retest (#1530 9fbddaa9e)", "gap": "ransom"},
-	"01S3": {"by": "1V", "ref": "tests/run/test_p07_faithless_scout.gd (peek); QA-Faithless-Scout (#1552)", "gap": "estimate"},
+	"01S3": {"by": "1V", "ref": "tests/run/test_p07_faithless_scout.gd (peek); tests/run/test_qa_faithless_scout.gd (QA-Faithless-Scout #1552)", "gap": "estimate"},
 	"01S4": {"by": "L2-03", "ref": "tests/run/test_p07_andreus_opener.gd (A2)", "gap": ""},
 }
 

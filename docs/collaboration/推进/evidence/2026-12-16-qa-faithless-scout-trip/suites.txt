@@ -1,0 +1,22 @@
+QA-Faithless-Scout · L2-03 同趟（代码 cb9de82dd，基线 8bdae2ce9）
+
+## 引入修正版前（只换 1V 文件、未改同趟用例）
+失败  1 / 839 项断言未通过，另有 0 项未覆盖
+  ✗ [P07-L2-03 · 同趟 B（探头、抢先、假退、先手、藏身）：先探头（花地图时间、不用偷袭）再决定假退；留空时假退 +20、先手 +3，实际首次掉血晚于探头的估计；毒蛇抢先一步削 20%、首动提前到开战；八个 ID 实测、引用与缺口] 实际首次掉血 2.0 秒晚于探头估计 2.0 秒：先手按实战扣血，不读探头
+
+## 改完后：andreus（L2-03 核心、同趟、界面）
+  3913.7 ms  55 项  res://tests/run/test_p07_andreus_opener_trip.gd
+  2120.2 ms  603 项  res://tests/ui/test_p07_andreus_opener.gd
+  1081.0 ms  188 项  res://tests/run/test_p07_andreus_opener.gd
+通过  846 项断言，3 个套件，耗时 8289 ms
+
+## faithless（引入的 1T、1V 与修复线测试）
+  6906.5 ms  146 项  res://tests/run/test_p07_faithless_choice.gd
+  6542.0 ms  116 项  res://tests/run/test_p07_faithless_scout.gd
+  5441.4 ms  353 项  res://tests/ui/test_p07_faithless_choice.gd
+  4367.8 ms  370 项  res://tests/ui/test_p07_faithless_scout.gd
+  2482.2 ms  25 项  res://tests/ui/test_qa_faithless_scout_ui.gd
+通过  1042 项断言，6 个套件，耗时 28304 ms
+
+## 工具：--trip 见 trip.md；--replay 中文 17 步 0 不符
+## tools/check_scripts.gd 无解析错误；tools/warnings.sh 共 3 条，全是基线 bake.gd（#1364）

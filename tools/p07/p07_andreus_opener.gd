@@ -440,7 +440,7 @@ func table() -> String:
 
 
 ## One trip fight, short: plan, 01P3, the opener's lines and the first Health lost, set against 1V's ledger and Peek
-func _trip_fight(f: Dictionary, est: int) -> Array:
+func _trip_fight(f: Dictionary, est: int, base: int = -1) -> Array:
 	if String(f.get("reason", "?")) != "":
 		return ["拒绝 " + String(f.get("reason", "?")), "", "", ""]
 	var p: Dictionary = f["plan"]
@@ -451,7 +451,8 @@ func _trip_fight(f: Dictionary, est: int) -> Array:
 		int(f["uses_before"]), int(f["uses_after"])]
 	var hide := ("在 " + String(f["hide"])) if String(f["hide"]) != "" else ("替身 %ss 挡 %s 剩 %s · 1V 账 %ss 挡 %s 剩 %s" % [_s(int(hu.get("at", -1))), _n(int(hu.get("cut", 0))),
 		_n(int(hu.get("left", 0))), _s(int(led["at"])), _n(int(led["cut"])), _n(int(led["left"]))])
-	var loss := "实际 %ss · 1V 账 %ss%s" % [_s(TR.first_loss(fight)), _s(int(led["first_loss"])), (" · 探头估 %ss" % _s(est)) if est >= 0 else ""]
+	var loss := "实际 %ss · 1V 账 %ss%s%s" % [_s(TR.first_loss(fight)), _s(int(led["first_loss"])), (" · 探头估 %ss" % _s(est)) if est >= 0 else "",
+		(" （不算藏身 %ss）" % _s(base)) if base >= 0 and base != est else ""]
 	return [plan, hide if String(f["hide"]) == "" else "不生效（%s）" % String(f["hide"]), _fight_text(fight, 2.5), loss]
 
 
@@ -479,15 +480,17 @@ func trip_table() -> String:
 				var a := s.arrive(at)
 				walk.append("%d%s +%s" % [at, "" if String(a["why"]) == "" else "(" + String(a["why"]) + ")", str((a["added"] as Array).map(func(x: Array) -> int: return int(x[0])))])
 		var est := -1
+		var base := -1
 		if s.held_cards().has("01S3"):
 			var look := s.scout(2)
 			est = int(((look.get("try", {}) as Dictionary).get("loss", {}) as Dictionary).get("t", -1))
+			base = int(((look.get("try", {}) as Dictionary).get("loss_base", {}) as Dictionary).get("t", -1))
 		var plan: Array = [[14, "ambush"], [2, "feint"]] if String(path[0]) == "A" else [[2, "feint"], [14, "rush"]]
 		for i in plan.size():
 			if String(path[0]) == "A" and i == 1:
 				s.toggle_fill(SCOUT_TOOL.kit_uid(s.run, &"bandage"))
 			var f := s.fight_at(int(plan[i][0]), String(plan[i][1]))
-			var cells := _trip_fight(f, est if int(plan[i][0]) == 2 else -1)
+			var cells := _trip_fight(f, est if int(plan[i][0]) == 2 else -1, base if int(plan[i][0]) == 2 else -1)
 			out.append(_row([String(path[0]) if i == 0 else "", " ".join(slots) if i == 0 else "", " · ".join(walk) if i == 0 else "",
 				"%d%s" % [int(plan[i][0]), "（先用构造填包）" if String(path[0]) == "A" and i == 1 else ""], cells[0], cells[1], cells[2], cells[3]]))
 		for row in s.coverage():
@@ -503,7 +506,7 @@ func trip_table() -> String:
 	out.append(_row(["ID", "结算方", "本趟实测", "引用", "差集（本趟未覆盖）"]))
 	out.append(_row(["---", "---", "---", "---", "---"]))
 	var gaps := {"": "—", "ransom": "求饶增量按 QA-Faithless-Choice 复测版本单独核对；1T 旧报价不计入；未与本趟组合", "stand_in": "战内用替身（格挡、护甲之后结算；不含承伤倍率与识破），正式战斗由 1V 一侧接入",
-		"walk_built": "到达在副本地图上构造，副本不移动", "estimate": "探头估时按 2a4d9c97e（不含藏身）；QA-Faithless-Scout（#1552）未组合"}
+		"walk_built": "到达在副本地图上构造，副本不移动", "estimate": "探头估时按 QA-Faithless-Scout 修正版（#1552 8b56a96f0，含藏身；随机挑选后的行写未知，本趟没有随机挑选）；#1552 待排查线复测"}
 	for cid in P07FaithlessChoice.card_ids():
 		var c: Dictionary = covers[cid]
 		out.append(_row([cid, String(c["by"]), "；".join(PackedStringArray(c["m"])) if not (c["m"] as Array).is_empty() else "—", String(c["ref"]), String(gaps.get(String(c["gap"]), c["gap"]))]))
