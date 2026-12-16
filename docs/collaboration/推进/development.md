@@ -1215,3 +1215,4 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-0 大地免费试摆（claude-1）
 
 - 候选交出：`collab/p07-0-earth`，代码 `e60911562`（核心）+ `19b94710e`（界面）+ 字集修正，简报 [2026-12-15-claude-P07-0-earth.md](2026-12-15-claude-P07-0-earth.md)。
+- QA-Action-Feint 键盘可达 r1（fix-06）：代码 `d48243261`，分支 `fix/QA-Action-Feint-Focus-r1` → `collab/p07-l2-13-action-choice-r1`，[简报](2026-12-16-claude-QA-Action-Feint-Focus.md)。
