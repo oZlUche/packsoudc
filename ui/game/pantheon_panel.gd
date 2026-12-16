@@ -372,7 +372,7 @@ func play_open() -> bool:
 func open_play() -> P07PantheonPlayWindow:
 	if not play_open():
 		return null
-	var w := P07PantheonPlayWindow.open(self, flow)
+	var w: P07PantheonPlayWindow = P07PantheonGroupsWindow.open_groups(self, flow)     # P07-L1-13：同一入口、同一目录，多一排组键
 	if w != null:
 		w.on_close = _play_closed
 	return w

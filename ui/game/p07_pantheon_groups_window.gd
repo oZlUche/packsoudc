@@ -1,0 +1,140 @@
+class_name P07PantheonGroupsWindow
+extends P07PantheonPlayWindow
+## P07-L1-13 万神院「免费演练」分组目录：在 L1-06 目录窗（[P07PantheonPlayWindow]）之上加一排组键（神明 / 无信角色），
+## 只显示当前组的行；每一行仍是原来那一项（同一 ID、同一【演练】、同一演练窗），多写一句「要选：……」。
+## 点【演练】：记下这一次窗口的组、滚动位置；演练窗关掉后回到那一组、那一格、那一行的【演练】。
+## 那一项回来时已经不能演练了（开关关了、定义没了）：拿掉那一行，焦点给同组最近的一项；同组空了就换到另一组，组键也拿掉，
+## 全空只剩【返回】。只读：不写账号、偏好或任何存档。
+
+## 正在看的组
+var group: StringName = &""
+var _bar: HBoxContainer = null
+var _group_keys := {}
+
+
+## 在 [param host]（万神院页）上开分组目录。候选开关关着 / 没有能演练的身份 = null
+static func open_groups(host: Node, p_flow: GameFlow) -> P07PantheonGroupsWindow:
+	if host == null or not P07PantheonPlay.open(p_flow):
+		return null
+	var w := P07PantheonGroupsWindow.new()
+	w.flow = p_flow
+	host.add_child(w)
+	w.start()
+	return w
+
+
+func start() -> void:
+	super.start()
+	name = "PantheonPlay"     # 同 L1-06：入口与测试认同一个名字
+	_bar = UiTheme.hbox(10)
+	_bar.name = "Groups"
+	_bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	var col := _scroll.get_parent()
+	col.add_child(_bar)
+	col.move_child(_bar, _scroll.get_index())
+	for g in P07PantheonGroups.groups(flow):
+		var k := StoneChip.entry(P07PantheonGroups.tx("g_" + String(g)), set_group.bind(g))
+		k.name = "Group_" + String(g)
+		k.focus_mode = Control.FOCUS_ALL
+		_bar.add_child(k)
+		_group_keys[g] = k
+	for id in ids():
+		var lead := row(id).find_child("Line", true, false) as Label
+		var choice := UiTheme.fixed_color(UiTheme.make_label(P07PantheonGroups.tx("choice") % P07PantheonGroups.tx("c_" + String(id)), 18, GOLD), GOLD)
+		choice.name = "Choice"
+		choice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lead.get_parent().add_child(choice)
+	var first: StringName = P07PantheonGroups.groups(flow)[0] if not _group_keys.is_empty() else &""
+	set_group(first, false)     # 第一下焦点由 L1-06 的开窗给（第一项就在神明组）
+
+
+## 换到 [param g] 组：只显示这一组的行，组键按下；[param to_top] = 滚回顶上、焦点给这一组第一项（点组键时）
+func set_group(g: StringName, to_top: bool = true) -> void:
+	if not _group_keys.has(g):
+		return
+	group = g
+	for k in _group_keys:
+		(_group_keys[k] as Button).set_pressed_no_signal(k == g)
+	for id in ids():
+		row(id).visible = P07PantheonGroups.group_of(id) == g
+	if to_top:
+		_scroll.scroll_vertical = 0
+		var key := _first_key()
+		if key != null:
+			key.grab_focus()
+
+
+func group_key(g: StringName) -> Button:
+	return _group_keys.get(g, null) as Button
+
+
+## 组键（按顺序）
+func group_ids() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for k in _group_keys:
+		out.append(StringName(String(k)))
+	return out
+
+
+## 当前组看得见的行（按顺序）
+func shown() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id in ids():
+		if P07PantheonGroups.group_of(id) == group:
+			out.append(id)
+	return out
+
+
+func _first_key() -> Button:
+	var s := shown()
+	return try_key(s[0]) if not s.is_empty() else back_key
+
+
+## 开 [param id] 的演练前先停在它那一组（键盘或测试直接按到别组的行也一样），再按 L1-06 的走法开
+func open_practice(id: StringName) -> Window:
+	if not _closed and practice == null and _keys.has(id) and P07PantheonGroups.group_of(id) != group:
+		set_group(P07PantheonGroups.group_of(id), false)
+	return super.open_practice(id)
+
+
+## 演练窗关掉了：重读资格，拿掉失效的行与空组；回到原来的组与滚动位置，焦点回那一项，失效就给同组最近的一项
+func _back() -> void:
+	var id := practice_id
+	var g := group
+	practice = null
+	practice_id = &""
+	if _closed or not is_inside_tree():
+		return
+	_prune()
+	_reveal()
+	var to := P07PantheonGroups.nearest(id, ids())
+	if to == &"" and not _group_keys.has(g):
+		var left := group_ids()
+		if not left.is_empty():
+			set_group(left[0], true)
+			return
+		back_key.grab_focus()
+		return
+	set_group(g, false)
+	_scroll.scroll_vertical = _keep_scroll
+	var key := try_key(to) if to != &"" else back_key
+	key.grab_focus()
+
+
+## 资格现读：不能再演练的行和变空的组键拿掉（不留点不了的按钮）
+func _prune() -> void:
+	var alive: Array[StringName] = []
+	for r in P07PantheonPlay.rows(flow):
+		alive.append(StringName(String(r["id"])))
+	for id in ids():
+		if not alive.has(id):
+			var r := row(id)
+			r.get_parent().remove_child(r)
+			r.queue_free()
+			_keys.erase(id)
+	for g in group_ids():
+		if not ids().any(func(x: StringName) -> bool: return P07PantheonGroups.group_of(x) == g):
+			var k := group_key(g)
+			_bar.remove_child(k)
+			k.queue_free()
+			_group_keys.erase(g)
