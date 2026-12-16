@@ -21,3 +21,5 @@ P3 · 在 test_p07_action_choice_ui.gd 副本进入 caught 后读取 w.act_keys[
 ## 12 月 16 日 · 键盘焦点独立复测通过
 
 [#1690](https://github.com/oZlUche/packsoudc/pull/1690) d48243261，头 c4a03dd71，目标 collab/p07-l2-13-action-choice-r1。33 项焦点、2347 项原选择断言均通过。另以引擎键盘事件核中英三档，失手后从开战按一次 Tab 到假退，回车只选中并打开确认栏，重建后保留焦点。移动及选中均未提交。各命令退出 0。合并交主线，正式地图和实机不在本次演练内。[独立报告及证据](../../../reports/testing/2026-12-16-qa-probe-receipt.md)
+
+主 Codex 依据[独立复测](../../../reports/testing/2026-12-16-qa-probe-receipt.md)核对 [#1690](https://github.com/oZlUche/packsoudc/pull/1690)，代码至头 `c4a03dd71` 仅追加资料。已按该头合回 `collab/p07-l2-13-action-choice-r1`，合并提交 [a3a5a5d12](https://github.com/oZlUche/packsoudc/commit/a3a5a5d12e63bf732d2d9b261a375f793dbf578b)，GitHub 已确认 merged，[相对被测头的文件差异](https://github.com/oZlUche/packsoudc/compare/c4a03dd71c48b2e82f0b21e453c1818f79902f74...a3a5a5d12e63bf732d2d9b261a375f793dbf578b) 为零。限演练窗。未合入 main。

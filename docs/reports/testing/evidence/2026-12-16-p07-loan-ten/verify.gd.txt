@@ -1,0 +1,47 @@
+extends SceneTree
+const L = preload("res://core/run/faith/p07_loan_layout.gd")
+var bad := 0
+var count := 0
+
+func check(what, got, want):
+	count += 1
+	print(what, " => ", got, " expected ", want)
+	if got != want:
+		bad += 1
+
+func _initialize():
+	var db := ItemDatabase.new()
+	db.load_dir()
+	for who in ["andreus","marcus","brutus"]:
+		var s := L.fresh(load("res://data/characters/"+who+".tres"), 7)
+		var n = 22 if who=="brutus" else 17
+		var room = L.room(s,db)
+		check(who,[room.raw,room.free,room.real_free,L.audit(s,db).real_ok],[n,n,n,true])
+		if who=="marcus":
+			var r=L.enter_run(s).state
+			var moved=L.move_item(r,db,r.items[0].uid,Vector2i(1,2))
+			check("pin in bag",[moved.ok,L.room(moved.state,db).free],[true,16])
+			check("pin back",L.room(L.move_item(moved.state,db,r.items[0].uid,Vector2i(3,2)).state,db).free,17)
+	var ch=load("res://data/characters/andreus.tres")
+	var a=L.fresh(ch,7,[{"uid":804,"id":&"bag_leather"}])
+	a=L.add_kit(a,db,&"salve",Vector2i(5,1)).state
+	var before=a.duplicate(true)
+	var pv=L.unload_preview(a,db,"C")
+	check("preview success",[pv.ok,a==before,pv.moves[0].to],[true,true,Vector2i(0,1)])
+	var u=L.unload(a,db,"C")
+	check("commit and preview",[u.ok,u.state.items[0].at==pv.moves[0].to,L.room(u.state,db).free],[true,true,12])
+	check("undo",L.undo(u.state).state==before,true)
+	var own=L.swap_own(a,db,"A",804).state
+	check("same kind swap",[L.carried(own).owns[0].uid,L.carried(own).left[0].loan,own.items==before.items],[804,"t7:A",true])
+	var back=L.restore(own,db).state
+	check("restore",[back.own[0].uid,L.carried(back).loans.size(),back.items==before.items],[804,3,true])
+	var f=L.fresh(ch,8)
+	for xy in L.room(f,db).free_cells:
+		f=L.add_kit(f,db,&"salve",xy).state
+	var frozen=f.duplicate(true)
+	var reject=L.unload_preview(f,db,"A")
+	check("full preview",[reject.ok,reject.why,f==frozen,f.items.size()],[false,"no_room",true,17])
+	var refused=L.unload(f,db,"A")
+	check("full unload",[refused.ok,refused.why,refused.state==frozen,f==frozen],[false,"no_room",true,true])
+	print("CHECKS=",count," DIFFERENCES=",bad)
+	quit(1 if bad else 0)

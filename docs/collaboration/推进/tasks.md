@@ -7,7 +7,11 @@
 
 ## 当前派单 · P07 可选挑战
 
-[claude-3 报到 #1683](https://github.com/oZlUche/packsoudc/pull/1683) 已核对，[T01 狩猎](发布/P07-T01.md) 已由该会话在 [#1687](https://github.com/oZlUche/packsoudc/pull/1687) 认领，再接 T02 日神 → T03 蛮神 → T04 自然。二线 [L2-18 #1682](https://github.com/oZlUche/packsoudc/pull/1682) 已认领，在 L2-19、L2-20 后接 [T05 技巧](发布/P07-T05.md)。一线 L1-18 按[十牌五项裁定](acceptance.md#combo-events)接线，之后接 L1-19～21。
+[十牌、借包与狩猎的十一项答复](acceptance.md#loan-ten) · [定向报告](../../reports/testing/2026-12-16-p07-loan-ten.md)。L1-18 继续实战 A2，L2-18 的演练可供 L1-19 接线，二线交件后接 L2-19。三线 T01 独立挑战通过，现已接 T02。正式入口、真实借还与阶段放行另核。
+
+[claude-3 报到 #1683](https://github.com/oZlUche/packsoudc/pull/1683) 已核对，[T01 狩猎](发布/P07-T01.md) 已由该会话在 [#1687](https://github.com/oZlUche/packsoudc/pull/1687) 交件，已接 [T02 日神 #1694](https://github.com/oZlUche/packsoudc/pull/1694)，再接 T03 蛮神 → T04 自然 → [T06 目标选单](发布/P07-T06.md)。二线 [L2-18 #1682](https://github.com/oZlUche/packsoudc/pull/1682) 已认领，在 L2-19、L2-20 后接 [T05 技巧](发布/P07-T05.md)。一线 L1-18 按[十牌五项裁定](acceptance.md#combo-events)接线，之后接 L1-19～21。
+
+按 [#1694 认领](https://github.com/oZlUche/packsoudc/pull/1694) 更新。三线待接从 2 张补到 3 张。T06 单独从大地双盾起步，顺位在 T04 后，不等二线 T05。三线交独立选单，一线保留公共接入。三个线程当前各有 3 张待接，未派草案 1 张、可独立开工储备和预留均为 0，未请求增线。
 
 [发布表与唯一分支](发布/README.md#trials) · [可选挑战设计](发布/可选挑战.md) · [未分配任务和增线](发布/任务储备.md) · [后续修复通过独立验收后由主 Codex 合并](../qa/README.md#repair-merge)
 

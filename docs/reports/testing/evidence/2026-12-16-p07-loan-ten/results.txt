@@ -1,0 +1,188 @@
+=== suite.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/run/test_p07_loan_layout」的套件：1 个
+最慢套件（仅计方法执行时间）
+  1719.7 ms  211 项  res://tests/run/test_p07_loan_layout.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  211 项断言，1 个套件，耗时 1981 ms
+======================================================
+=== table.log
+隔离核对：随机流 不变 · 物品编号 不变 · user:// 不变 · 不符 0 处
+=== probe.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+andreus => [17, 17, 17, true] expected [17, 17, 17, true]
+marcus => [17, 17, 17, true] expected [17, 17, 17, true]
+pin in bag => [true, 16] expected [true, 16]
+pin back => 17 expected 17
+brutus => [22, 22, 22, true] expected [22, 22, 22, true]
+preview success => [true, true, (0, 1)] expected [true, true, (0, 1)]
+commit and preview => [true, true, 12] expected [true, true, 12]
+undo => true expected true
+same kind swap => [804, "t7:A", true] expected [804, "t7:A", true]
+restore => [804, 3, true] expected [804, 3, true]
+full preview => [false, "no_room", true, 17] expected [false, "no_room", true, 17]
+full unload => [false, "no_room", true, true] expected [false, "no_room", true, true]
+CHECKS=12 DIFFERENCES=0
+=== ten.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/test_p07_andreus_ten」的套件：2 个
+ERROR: String formatting error: unsupported format character.
+   at: validated_evaluate (core/variant/variant_op.h:770)
+   GDScript backtrace (most recent call first):
+       [0] run_chaos (res://tests/run/test_p07_andreus_ten.gd:344)
+       [1] _invoke (res://tests/run_tests.gd:103)
+       [2] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  8930.9 ms  32 项  res://tests/ui/test_p07_andreus_ten_flow.gd
+  7049.5 ms  69 项  res://tests/run/test_p07_andreus_ten.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  101 项断言，2 个套件，耗时 16816 ms
+======================================================
+WARNING: 60621 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5655 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 147 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 93 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+=== shots.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+CHOOSE { "why": "", "n": 2, "left": 60, "after": 58, "insight": 1, "gain": 2 }
+SHOT <shots>/p07_l118_zh_medium_1_probe_cost.png
+CONFIRM 
+SHOT <shots>/p07_l118_zh_medium_2_probe_done.png
+WALK 20 true
+SHOT <shots>/p07_l118_zh_medium_3_prebattle.png
+STEAL { "ok": true, "why": "", "hit": true, "offer": ["1:<run>:free_mode:20|won#61"], "hand": 1, "pct": 100, "roll": 18, "cost": 1, "replay": false, "empty": false }
+SHOT <shots>/p07_l118_zh_medium_4_pick.png
+SHOT <shots>/p07_l118_zh_medium_5_chaos.png
+CHAOS { "ok": true, "why": "", "go": "stay", "pct": 70, "roll": 33, "replay": false }
+SHOT <shots>/p07_l118_zh_medium_6_after.png
+ERROR: 2 shaders of type CanvasShaderGLES3 were never freed
+   at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:838)
+ERROR: Texture with GL ID of 20: leaked 2814468 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)
+WARNING: 11494 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5661 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 2 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 241 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 157 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+=== A2.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/test_p07_loan_layout」的套件：3 个
+最慢套件（仅计方法执行时间）
+  9722.5 ms  904 项  res://tests/ui/test_p07_loan_layout_ui.gd
+  1717.2 ms  215 项  res://tests/run/test_p07_loan_layout.gd
+  1242.8 ms  134 项  res://tests/run/test_p07_loan_layout_trip.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  1253 项断言，3 个套件，耗时 14438 ms
+======================================================
+=== probe3.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+andreus => [17, 17, 17, true] expected [17, 17, 17, true]
+marcus => [17, 17, 17, true] expected [17, 17, 17, true]
+pin in bag => [true, 16] expected [true, 16]
+pin back => 17 expected 17
+brutus => [22, 22, 22, true] expected [22, 22, 22, true]
+preview success => [true, true, (0, 1)] expected [true, true, (0, 1)]
+commit and preview => [true, true, 12] expected [true, true, 12]
+undo => true expected true
+same kind swap => [804, "t7:A", true] expected [804, "t7:A", true]
+restore => [804, 3, true] expected [804, 3, true]
+full preview => [false, "no_room", true, 17] expected [false, "no_room", true, 17]
+full unload => [false, "no_room", true, true] expected [false, "no_room", true, true]
+CHECKS=12 DIFFERENCES=0
+=== routes.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+# P07-L2-18 每趟借包 · A2 表（五条样例路线）
+
+每条路线在一份独立的账号副本上走完（`P07LoanLayoutPractice` → `P07LoanLayoutTrip`）。仓库、包架、图鉴、托付与遗失包都是副本或模拟，标「模拟」；借包回收与留图不补发是本卡自己的规则。
+
+## 总览
+|路线|步数|按预期拒绝|借出记录（结束时）|结算次数|每次结算的去向差集|
+|---|---:|---|---:|---:|---|
+|马库斯 · 新存档首趟撤离|15|13 settled、14 settled|1|1|全空|
+|马库斯 · 老存档换首赠皮革包|8|5 loan、7 settled|1|1|全空|
+|安德烈乌斯 · 老存档托付、丢包、战败|14|5 loan、6 loan、7 loan、10 not_empty、13 settled|1|1|全空|
+|布鲁图斯 · 准备页卸包、恢复、放弃|10|—|1|1|全空|
+|布鲁图斯 · 老存档里没走完的远征|5|—|1|2|全空、全空|
+隔离核对：随机流 不变 · 物品编号 不变 · user:// 不变 · 不符 0 处
+=== zh.log
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 59 steps · 0 mismatches
+=== en.log
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 59 steps · 0 mismatches
+
+=== T01 huntTest, huntTable (selected), huntEn, huntZh
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/test_p07_trial_hunt」的套件：2 个
+最慢套件（仅计方法执行时间）
+  1303.8 ms  902 项  res://tests/ui/test_p07_trial_hunt.gd
+  1199.6 ms  83 项  res://tests/run/test_p07_trial_hunt.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  985 项断言，2 个套件，耗时 3019 ms
+======================================================
+| iso_full | 隔离 | short | armor | regen | 3.0s stage1 armor 100→90 | — | 10 | 0 | 否 | short |
+| iso_full | 隔离 | short | regen | armor | 3.0s stage1 regen 10→9 | — | 0 | 1 | 否 | short |
+| iso_full | 隔离 | long | armor | regen | 3.0s stage1 armor 100→90 | 6.0s replace regen 10→9 | 10 | 1 | 是 |  |
+| iso_full | 隔离 | long | regen | armor | 3.0s stage1 regen 10→9 | 6.0s replace armor 100→90 | 10 | 1 | 是 |  |
+| iso_bare | 隔离 | short | armor | regen | 3.0s stage1 armor 0→0 | — | 0 | 0 | 否 | short,empty_armor |
+| iso_bare | 隔离 | short | regen | armor | 3.0s stage1 regen 10→9 | — | 0 | 1 | 否 | short |
+| iso_bare | 隔离 | long | armor | regen | 3.0s stage1 armor 0→0 | 6.0s replace regen 10→9 | 0 | 1 | 否 | empty_armor |
+| iso_bare | 隔离 | long | regen | armor | 3.0s stage1 regen 10→9 | 6.0s replace armor 0→0 | 0 | 1 | 否 | empty_armor |
+| iso_fade | 隔离 | short | armor | regen | 3.0s stage1 armor 100→90 | — | 10 | 0 | 否 | short |
+| iso_fade | 隔离 | short | regen | armor | 3.0s stage1 regen 10→9 | — | 0 | 1 | 否 | short |
+| iso_fade | 隔离 | long | armor | regen | 3.0s stage1 armor 100→90 | 6.0s original armor 90→80 | 20 | 0 | 否 | second_gone |
+| iso_fade | 隔离 | long | regen | armor | 3.0s stage1 regen 10→9 | 6.0s replace armor 100→90 | 10 | 1 | 是 |  |
+| pierce | 实战 | short | armor | regen | 2.1s stage1 armor 100→90 | — | 10 | 0 | 否 | short |
+| pierce | 实战 | short | regen | armor | 2.1s stage1 regen 10→9 | — | 0 | 1 | 否 | short |
+| pierce | 实战 | long | armor | regen | 2.1s stage1 armor 100→90 | 4.2s replace regen 10→9 | 10 | 1 | 是 |  |
+| pierce | 实战 | long | regen | armor | 2.1s stage1 regen 10→9 | 4.2s replace armor 100→90 | 10 | 1 | 是 |  |
+| armored | 实战 | short | armor | regen | — | — | 0 | 0 | 否 | no_stage |
+| armored | 实战 | short | regen | armor | — | — | 0 | 0 | 否 | no_stage |
+| armored | 实战 | long | armor | regen | 17.1s stage1 armor 0→0 | 19.8s replace regen 10→9 | 0 | 1 | 否 | empty_armor |
+| armored | 实战 | long | regen | armor | 17.1s stage1 regen 10→9 | 19.8s replace armor 0→0 | 0 | 1 | 否 | empty_armor |
+===huntEn
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 20 steps · 0 mismatches
+===huntZh
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 20 steps · 0 mismatches

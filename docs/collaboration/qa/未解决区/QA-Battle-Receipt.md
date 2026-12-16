@@ -28,3 +28,5 @@ P2，限晚到回执接入。#1648 1f0f8e8aa，[复现与输出](../../../report
 [#1688](https://github.com/oZlUche/packsoudc/pull/1688) cf07e13c3，头 52db1a747，目标 collab/p07-l1-15-battle-receipt-r1。图形 125 项通过，原探针同点异点皆拒绝旧 40，不扩账，后战只记 17。大字号中英支出帧与日志余额同为 105，战果仍为 +27。各命令退出 0，交主线核合并。保留合流时的八列、窄屏、操作遮挡与逃跑重入实付补验，不重复领修匹配逻辑。
 
 [独立报告及证据](../../../reports/testing/2026-12-16-qa-probe-receipt.md)
+
+主 Codex 依据[独立复测](../../../reports/testing/2026-12-16-qa-probe-receipt.md)核对 [#1688](https://github.com/oZlUche/packsoudc/pull/1688)，代码至头 `52db1a747` 仅追加资料。已按该头合回 `collab/p07-l1-15-battle-receipt-r1`，合并提交 [c70b2a1c2](https://github.com/oZlUche/packsoudc/commit/c70b2a1c24f79b4c7debd32f6262652f14fb2bea)，GitHub 已确认 merged，[相对被测头的文件差异](https://github.com/oZlUche/packsoudc/compare/52db1a7472e460c26ad7c2ddc0c4496afa6c7c70...c70b2a1c24f79b4c7debd32f6262652f14fb2bea) 为零。保留上列合流补验。未合入 main。
