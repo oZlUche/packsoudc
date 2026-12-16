@@ -1,0 +1,21 @@
+# 47ce52e27：含 nature 的套件与用到石签的套件 + 解析检查
+# 含 nature 的套件
+  3475.3 ms  615 项  res://tests/ui/test_p07_nature_graft.gd
+  1801.8 ms  177 项  res://tests/run/test_p07_nature_graft.gd
+  473.0 ms  25 项  res://tests/ui/test_qa_nature_graft_chip_ui.gd
+  127.1 ms  23 项  res://tests/run/test_qa_nature_graft.gd
+  65.5 ms  21 项  res://tests/battle/test_faith_nature.gd
+通过  861 项断言，5 个套件，耗时 6896 ms
+# test_stone_chips
+通过  197 项断言，1 个套件，耗时 5721 ms
+# test_bag_window_232
+通过  71 项断言，1 个套件，耗时 2439 ms
+# test_encyclopedia
+通过  1019 项断言，1 个套件，耗时 8660 ms
+# test_altar
+通过  88 项断言，1 个套件，耗时 8056 ms
+# test_theme
+通过  182 项断言，1 个套件，耗时 202 ms
+# check_scripts
+已加载 1373 个脚本；解析失败的话，上方会有引擎自己打的报错。
+EXIT=0

@@ -1,0 +1,208 @@
+# replay-zh（PACKSDC_TEXT_SIZE=large，EXIT 0）
+STEP 1/18 start
+   ok  opens at one heal, heals 10, a potion, no card, marked as practice; the choice to give
+   ok  two groups, five samples, two sources, three situations, two choices
+   ok  the real nature rule shown: 1 renewal per Health restored, 1 wither per Health lost; no boon; borrowed said
+SHOT /tmp/gg/shots_zh/p07_l205_zh_large_01_start.png
+STEP 2/18 a1_ten
+     | 1.0 秒 · 治疗 | 10 | 新生 +10 | 新生 +5 / 转为枯萎 5 |
+     | 新生共得 | 10 | 10 | 5 |
+     | 对手枯萎 |  | 120 | 120 · 转来 5 |
+     | 你失去的生命 |  | 20 | 20 |
+     | 结局 |  | 打满 12 秒 | 打满 12 秒 |
+     1.0 秒 · 实回 10，5 层【新生】转为【枯萎】，留下 5 层
+     1.0 秒 · 对手身上实际落下 5 层【枯萎】
+     这一战没有【护佑】：少留的【新生】不会少换护甲
+   两场的治疗、伤害、出手一模一样；转出那一场只多了落下的【枯萎】 · 本次演练满足发现条件：1.0 秒那笔实回 10，5 层【新生】转为【枯萎】，对手身上实际落下 5 层
+   ok  1 s potion restores 10: kept 10 as is, 5 kept + 5 given
+   ok  said as restored 10, 5 renewal turned to wither, 5 stay; 5 really landed
+   ok  no guard said; the fights the same; found
+SHOT /tmp/gg/shots_zh/p07_l205_zh_large_02_a1_ten.png
+STEP 3/18 a1_one
+     | 1.0 秒 · 治疗 | 1 | 新生 +1 | 新生 +1 |
+     | 新生共得 | 1 | 1 | 1 |
+     | 对手枯萎 |  | 120 | 120 |
+     | 你失去的生命 |  | 1 | 1 |
+     | 结局 |  | 打满 12 秒 | 打满 12 秒 |
+     1.0 秒 · 实回 1，只得 1 层【新生】，不转，机会留给下一笔
+   两场一模一样：这一战没有转出的【枯萎】落下 · 每笔治疗都只得一层【新生】，没有可转的：不满足发现条件
+   ok  missing only 1: one stack, not given, the chance kept
+SHOT /tmp/gg/shots_zh/p07_l205_zh_large_03_a1_one.png
+STEP 4/18 a1_full
+     | 新生共得 | 0 | 0 | 0 |
+     | 对手枯萎 |  | 120 | 120 |
+     | 你失去的生命 |  | 0 | 0 |
+     | 结局 |  | 打满 12 秒 | 打满 12 秒 |
+   两场一模一样：这一战没有转出的【枯萎】落下 · 生命已满，没有产生【新生】：不满足发现条件
+   ok  full: the potion is used, nothing restored, no heal row
+SHOT /tmp/gg/shots_zh/p07_l205_zh_large_04_a1_full.png
+STEP 5/18 a1_five
+     | 1.0 秒 · 治疗 | 5 | 新生 +5 | 新生 +3 / 转为枯萎 2 |
+     | 新生共得 | 5 | 5 | 3 |
+     | 对手枯萎 |  | 120 | 120 · 转来 2 |
+     | 你失去的生命 |  | 20 | 20 |
+     | 结局 |  | 打满 12 秒 | 打满 12 秒 |
+     1.0 秒 · 实回 5，2 层【新生】转为【枯萎】，留下 3 层
+     1.0 秒 · 对手身上实际落下 2 层【枯萎】
+     这一战没有【护佑】：少留的【新生】不会少换护甲
+   两场的治疗、伤害、出手一模一样；转出那一场只多了落下的【枯萎】 · 本次演练满足发现条件：1.0 秒那笔实回 5，2 层【新生】转为【枯萎】，对手身上实际落下 2 层
+   ok  restores 5: 3 stay, 2 given and landed
+SHOT /tmp/gg/shots_zh/p07_l205_zh_large_05_a1_five.png
+STEP 6/18 a1_later
+     | 1.0 秒 · 治疗 | 1 | 新生 +1 | 新生 +1 |
+     | 3.0 秒 · 治疗 | 10 | 新生 +10 | 新生 +5 / 转为枯萎 5 |
+     | 新生共得 | 11 | 11 | 6 |
+     | 对手枯萎 |  | 120 | 120 · 转来 5 |
+     | 你失去的生命 |  | 21 | 21 |
+     | 结局 |  | 打满 12 秒 | 打满 12 秒 |
+     1.0 秒 · 实回 1，只得 1 层【新生】，不转，机会留给下一笔
+     3.0 秒 · 实回 10，5 层【新生】转为【枯萎】，留下 5 层
+     3.0 秒 · 对手身上实际落下 5 层【枯萎】
+     这一战没有【护佑】：少留的【新生】不会少换护甲
+   两场的治疗、伤害、出手一模一样；转出那一场只多了落下的【枯萎】 · 本次演练满足发现条件：3.0 秒那笔实回 10，5 层【新生】转为【枯萎】，对手身上实际落下 5 层
+   ok  1 s one stack not given; 3 s 10 → 5 and 5
+SHOT /tmp/gg/shots_zh/p07_l205_zh_large_06_a1_later.png
+STEP 7/18 a1_regen
+   ok  regeneration said; nothing fought
+     | 1.5 秒 · 回复 | 7.5 | 新生 +7 | 新生 +4 / 转为枯萎 3 |
+     | 2.0 秒 · 回复 | 2.5 | 新生 +3 | 新生 +3 |
+     | 2.5 秒 · 回复 | 2.5 | 新生 +2 | 新生 +2 |
+     | 3.0 秒 · 回复 | 2.5 | 新生 +3 | 新生 +3 |
+     | 新生共得 | 15 | 15 | 12 |
+     | 对手枯萎 |  | 120 | 120 · 转来 3 |
+     | 你失去的生命 |  | 20 | 20 |
+     | 结局 |  | 打满 12 秒 | 打满 12 秒 |
+     1.5 秒 · 实回 7.5，3 层【新生】转为【枯萎】，留下 4 层
+     1.5 秒 · 对手身上实际落下 3 层【枯萎】
+     这一战没有【护佑】：少留的【新生】不会少换护甲
+   两场的治疗、伤害、出手一模一样；转出那一场只多了落下的【枯萎】 · 本次演练满足发现条件：1.5 秒那笔实回 7.5，3 层【新生】转为【枯萎】，对手身上实际落下 3 层
+   ok  every heal row is regeneration; the first of two or more is split in half
+   ok  said the way the potion is; the fights the same; found
+SHOT /tmp/gg/shots_zh/p07_l205_zh_large_07_a1_regen.png
+STEP 8/18 a1_guard
+   ok  Sheltering Bark shown by name
+     | 1.0 秒 · 治疗 | 10 | 新生 +10 | 新生 +5 / 转为枯萎 5 |
+     | 新生共得 | 10 | 10 | 5 |
+     | 对手枯萎 |  | 120 | 120 · 转来 5 |
+     | 【护佑】 |  | 10.0 秒用 10 层换 5 护甲 | 10.0 秒用 5 层换 2.5 护甲 |
+     | 你失去的生命 |  | 45 | 47.5 |
+     | 结局 |  | 打满 12 秒 | 打满 12 秒 |
+     1.0 秒 · 实回 10，5 层【新生】转为【枯萎】，留下 5 层
+     1.0 秒 · 对手身上实际落下 5 层【枯萎】
+     10.0 秒 · 【护佑】用 5 层【新生】换 2.5 护甲
+     接下来一次【护佑】（10.0 秒）：少用 5 层【新生】，少换 2.5 护甲
+   两场的治疗一样，10.0 秒前一模一样；之后的差别来自少留的【新生】 · 本次演练满足发现条件：1.0 秒那笔实回 10，5 层【新生】转为【枯萎】，对手身上实际落下 5 层
+   ok  the 10 s guard: 10 stacks into 5 armour as is, 5 into 2.5 given
+   ok  the 11 s blow costs 2.5 more; the fights part at 10 s
+SHOT /tmp/gg/shots_zh/p07_l205_zh_large_08_a1_guard.png
+STEP 9/18 a1_harvest
+     | 1.0 秒 · 治疗 | 10 | 新生 +10 | 新生 +5 / 转为枯萎 5 |
+     | 新生共得 | 10 | 10 | 5 |
+     | 对手枯萎 |  | 120 | 100 · 转来 5 |
+     | 【收割】量 |  | 10.0 秒 50 | 10.0 秒 52 |
+     | 你失去的生命 |  | 20 | 20 |
+     | 结局 |  | 对手 12.0 秒倒下 | 对手 10.0 秒倒下 |
+     1.0 秒 · 实回 10，5 层【新生】转为【枯萎】，留下 5 层
+     1.0 秒 · 对手身上实际落下 5 层【枯萎】
+     10.0 秒 · 【收割】收下对手
+     这一战没有【护佑】：少留的【新生】不会少换护甲
+     【收割】（10.0 秒）：多 5 层【枯萎】，收割量 50 → 52
+   两场的治疗一样，10.0 秒前一模一样；之后的差别来自少留的【新生】 · 本次演练满足发现条件：1.0 秒那笔实回 10，5 层【新生】转为【枯萎】，对手身上实际落下 5 层
+   ok  5 more wither at 10 s: reaping 50 → 52, the foe taken at 10 s (12 s as is)
+SHOT /tmp/gg/shots_zh/p07_l205_zh_large_09_a1_harvest.png
+STEP 10/18 a1_keep
+   ok  the choice clears the fight
+     | 1.0 秒 · 治疗 | 10 | 新生 +10 | 新生 +5 / 转为枯萎 5 |
+     | 新生共得 | 10 | 10 | 5 |
+     | 对手枯萎 |  | 120 | 120 · 转来 5 |
+     | 你失去的生命 |  | 20 | 20 |
+     | 结局 |  | 打满 12 秒 | 打满 12 秒 |
+     1.0 秒 · 实回 10，5 层【新生】转为【枯萎】，留下 5 层
+     1.0 秒 · 对手身上实际落下 5 层【枯萎】
+     这一战没有【护佑】：少留的【新生】不会少换护甲
+   两场的治疗、伤害、出手一模一样；转出那一场只多了落下的【枯萎】 · 本次演练满足发现条件：1.0 秒那笔实回 10，5 层【新生】转为【枯萎】，对手身上实际落下 5 层
+   ok  keep: said, and the kept column marked as the choice
+SHOT /tmp/gg/shots_zh/p07_l205_zh_large_10_a1_keep.png
+STEP 11/18 a2_twice
+   ok  edge cases: six samples, no source or situation keys
+     | 1.0 秒 · 治疗 | 10 | 新生 +10 | 新生 +5 / 转为枯萎 5 |
+     | 3.0 秒 · 治疗 | 10 | 新生 +10 | 新生 +10 |
+     | 新生共得 | 20 | 20 | 15 |
+     | 对手枯萎 |  | 120 | 120 · 转来 5 |
+     | 你失去的生命 |  | 40 | 40 |
+     | 结局 |  | 打满 12 秒 | 打满 12 秒 |
+     1.0 秒 · 实回 10，5 层【新生】转为【枯萎】，留下 5 层
+     1.0 秒 · 对手身上实际落下 5 层【枯萎】
+     这一战没有【护佑】：少留的【新生】不会少换护甲
+   两场的治疗、伤害、出手一模一样；转出那一场只多了落下的【枯萎】 · 本次演练满足发现条件：1.0 秒那笔实回 10，5 层【新生】转为【枯萎】，对手身上实际落下 5 层
+   ok  two heals of 10: only the first given, the second 10 and 10
+SHOT /tmp/gg/shots_zh/p07_l205_zh_large_11_a2_twice.png
+STEP 12/18 a2_cycle
+   ok  Cycle shown by name
+     | 1.0 秒 · 治疗 | 10 | 新生 +10 | 新生 +5 / 转为枯萎 5 |
+     | 新生共得 | 10 | 34 | 29 |
+     | 对手枯萎 |  | 122 | 121 · 转来 5 |
+     | 你失去的生命 |  | 20 | 20 |
+     | 结局 |  | 打满 12 秒 | 打满 12 秒 |
+     1.0 秒 · 实回 10，5 层【新生】转为【枯萎】，留下 5 层
+     1.0 秒 · 对手身上实际落下 5 层【枯萎】
+     这一战没有【护佑】：少留的【新生】不会少换护甲
+   两场的治疗、伤害、出手一模一样；转出那一场只多了落下的【枯萎】 · 本次演练满足发现条件：1.0 秒那笔实回 10，5 层【新生】转为【枯萎】，对手身上实际落下 5 层
+   ok  given once, no recursion: renewal after 1 s the same as is, the fights the same
+SHOT /tmp/gg/shots_zh/p07_l205_zh_large_12_a2_cycle.png
+STEP 13/18 a2_no_guard
+     | 1.0 秒 · 治疗 | 10 | 新生 +10 | 新生 +5 / 转为枯萎 5 |
+     | 新生共得 | 10 | 10 | 5 |
+     | 对手枯萎 |  | 120 | 120 · 转来 5 |
+     | 你失去的生命 |  | 50 | 50 |
+     | 结局 |  | 打满 12 秒 | 打满 12 秒 |
+     1.0 秒 · 实回 10，5 层【新生】转为【枯萎】，留下 5 层
+     1.0 秒 · 对手身上实际落下 5 层【枯萎】
+     这一战没有【护佑】：少留的【新生】不会少换护甲
+   两场的治疗、伤害、出手一模一样；转出那一场只多了落下的【枯萎】 · 本次演练满足发现条件：1.0 秒那笔实回 10，5 层【新生】转为【枯萎】，对手身上实际落下 5 层
+   ok  no guard: said, the 11 s blow the same, found
+SHOT /tmp/gg/shots_zh/p07_l205_zh_large_13_a2_no_guard.png
+STEP 14/18 a2_no_target
+   ok  the drain said
+     | 2.0 秒 · 治疗 | 10 | 新生 +10 | 新生 +10 |
+     | 新生共得 | 10 | 10 | 10 |
+     | 对手枯萎 |  | 0 | 0 |
+     | 你失去的生命 |  | 20 | 20 |
+     | 结局 |  | 对手 2.0 秒倒下 | 对手 2.0 秒倒下 |
+     2.0 秒 · 实回 10，对手已不在场：10 层【新生】照常留下
+   两场一模一样：这一战没有转出的【枯萎】落下 · 对手已不在场，没人接：【新生】照常留下，不满足发现条件
+   ok  the killing blow's drain: the foe is gone, the renewal stays
+SHOT /tmp/gg/shots_zh/p07_l205_zh_large_14_a2_no_target.png
+STEP 15/18 a2_end
+     | 1.0 秒 · 治疗 | 10 | 新生 +10 | 新生 +5 / 转为枯萎 5 |
+     | 新生共得 | 10 | 10 | 5 |
+     | 对手枯萎 |  | 40 | 40 · 转来 5 |
+     | 【护佑】 |  | 没来得及 | 没来得及 |
+     | 你失去的生命 |  | 20 | 20 |
+     | 结局 |  | 对手 6.0 秒倒下 | 对手 6.0 秒倒下 |
+     1.0 秒 · 实回 10，5 层【新生】转为【枯萎】，留下 5 层
+     1.0 秒 · 对手身上实际落下 5 层【枯萎】
+     【护佑】还没到，战斗就结束了：少留的【新生】没来得及少换护甲
+   两场的治疗、伤害、出手一模一样；转出那一场只多了落下的【枯萎】 · 本次演练满足发现条件：1.0 秒那笔实回 10，5 层【新生】转为【枯萎】，对手身上实际落下 5 层
+   ok  the foe falls at 6 s before the guard: never came, found
+SHOT /tmp/gg/shots_zh/p07_l205_zh_large_15_a2_end.png
+STEP 16/18 a2_immune
+   ok  the immunity said
+     | 1.0 秒 · 治疗 | 10 | 新生 +10 | 新生 +10 |
+     | 新生共得 | 10 | 10 | 10 |
+     | 对手枯萎 |  | 0 | 0 |
+     | 你失去的生命 |  | 20 | 20 |
+     | 结局 |  | 打满 12 秒 | 打满 12 秒 |
+     1.0 秒 · 实回 10，对手不吃【枯萎】：10 层【新生】照常留下
+   两场一模一样：这一战没有转出的【枯萎】落下 · 对手不吃【枯萎】，没人接：【新生】照常留下，不满足发现条件
+   ok  QA-Nature-Graft: immune, so nothing given, the 10 stay: not found
+SHOT /tmp/gg/shots_zh/p07_l205_zh_large_16_a2_immune.png
+STEP 17/18 restart
+   ok  start over: same sample, nothing fought, the choice to give
+SHOT /tmp/gg/shots_zh/p07_l205_zh_large_17_restart.png
+STEP 18/18 close_window
+   ok  back closes the practice
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (1 before, nothing written or added)
+REPLAY OK · 18 steps · 0 mismatches

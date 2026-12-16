@@ -39,6 +39,8 @@ var swatch := Color(0, 0, 0, 0):
 
 var _colors := {}
 var _boxes := {}
+## 焦点框的颜色（透明 = 不画，签也不拿键盘焦点：默认如此）
+var _ring := Color(0, 0, 0, 0)
 
 
 ## 选项签：[param p_swatch] 给了就是底色签
@@ -81,6 +83,22 @@ static func entry(p_text: String, handler: Callable) -> Button:
 func set_state_ink(state: String, ink: Color) -> void:
 	_colors[state] = ink
 	queue_redraw()
+
+
+## QA-Faithless-Scout：某个窗口自己要键盘焦点时才开 —— 签能拿焦点，拿着时沿边画一道 [param ring] 色的框；
+## 透明 = 关（回到默认：不拿焦点、不画框）。不改石片主题
+func focus_ring(ring: Color) -> void:
+	_ring = ring
+	focus_mode = Control.FOCUS_ALL if ring.a > 0.0 else Control.FOCUS_NONE
+	if not focus_entered.is_connected(queue_redraw):
+		focus_entered.connect(queue_redraw)
+		focus_exited.connect(queue_redraw)
+	queue_redraw()
+
+
+## 焦点框开着吗
+func has_focus_ring() -> bool:
+	return _ring.a > 0.0
 
 
 ## 385（作者定局内石刻）：换一套底 —— [param art] 平时 / 悬停 / 停用，[param on_art] 选中（九宫格边距读同名 json）；
@@ -165,27 +183,43 @@ func _state() -> String:
 	return UiDraw.button_state(self)
 
 
+## 当前这一态画字用的字体、起点 x、对齐与限宽（-1 = 不限）。
+## 宽按粗体留，平时用常规体画；常规体的数字、空格可能比粗体宽一两像素，签刚好最小宽时放不下：
+## 这时选项签整句居中往两边让、开关行不限宽，不让末尾的词被裁掉。目录条照旧限宽（长标题本来就裁）
+func text_layout() -> Dictionary:
+	var st := _state()
+	var f := UiPalette.cjk_font_bold() if st == "on" else UiPalette.cjk_font()
+	var left := get_theme_stylebox("normal").get_margin(SIDE_LEFT)
+	if is_entry:
+		return {"font": f, "x": left, "align": HORIZONTAL_ALIGNMENT_LEFT, "width": size.x - left - 8.0}
+	var w := size.x - left - PAD_X
+	var tw := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size()).x
+	if check:
+		return {"font": f, "x": left, "align": HORIZONTAL_ALIGNMENT_LEFT, "width": w if tw <= w else -1.0}
+	if tw <= w:
+		return {"font": f, "x": left, "align": HORIZONTAL_ALIGNMENT_CENTER, "width": w}
+	return {"font": f, "x": left - ceilf((tw - w) * 0.5), "align": HORIZONTAL_ALIGNMENT_LEFT, "width": -1.0}
+
+
 func _draw() -> void:
 	if _boxes.is_empty():
 		return
+	if _ring.a > 0.0 and has_focus():
+		draw_rect(Rect2(Vector2.ZERO, size).grow(-1.5), _ring, false, 2.0)
 	var st := _state()
-	var bold := st == "on"
-	var f := UiPalette.cjk_font_bold() if bold else UiPalette.cjk_font()
-	var box := get_theme_stylebox("normal")
-	var left := box.get_margin(SIDE_LEFT)
+	var at := text_layout()
+	var f: Font = at["font"]
+	var align: HorizontalAlignment = at["align"]
 	var fs := _font_size()
 	var y := size.y * 0.5 + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5
+	draw_string(f, Vector2(float(at["x"]), y), text, align, float(at["width"]), fs, _colors[st])
 	if is_entry:
-		draw_string(f, Vector2(left, y), text, HORIZONTAL_ALIGNMENT_LEFT, size.x - left - 8.0, fs, _colors[st])
 		return
 	if check:
-		draw_string(f, Vector2(left, y), text, HORIZONTAL_ALIGNMENT_LEFT, size.x - left - PAD_X, fs, _colors[st])
 		var tex := UiTheme.art_cached(CHECK_ART + ("on" if button_pressed else "off"))
 		if tex != null:
 			draw_texture(tex, Vector2(CHECK_X - 6.0, (size.y - tex.get_size().y) * 0.5))
 		return
-	var w := size.x - left - PAD_X
-	draw_string(f, Vector2(left, y), text, HORIZONTAL_ALIGNMENT_CENTER, w, fs, _colors[st])
 	if swatch.a > 0.0:
 		var r := Rect2(SWATCH_AT, Vector2(SWATCH, SWATCH))
 		draw_rect(r, swatch)
