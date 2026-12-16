@@ -1,0 +1,30 @@
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+PICK true
+SHOT /tmp/gm/shots/p07_rush_en_large_1_slot12.png
+CLUB true MARKS [{ "at": 26, "from": [16, 15], "n": 2, "extra": 10, "pct": 40 }]
+SHOT /tmp/gm/shots/p07_rush_en_large_2_prebattle.png
+SHOT /tmp/gm/shots/p07_rush_en_large_3_pick.png
+SHOT /tmp/gm/shots/p07_rush_en_large_4_battle.png
+ERROR: 3 shaders of type CanvasShaderGLES3 were never freed
+ERROR: Texture with GL ID of 20: leaked 2814468 bytes.
+ERROR: Texture with GL ID of 21: leaked 3145725 bytes.
+ERROR: Texture with GL ID of 22: leaked 925508 bytes.
+ERROR: Texture with GL ID of 23: leaked 952080 bytes.
+ERROR: Texture with GL ID of 24: leaked 1865420 bytes.
+ERROR: Texture with GL ID of 25: leaked 977444 bytes.
+ERROR: Texture with GL ID of 26: leaked 1035932 bytes.
+ERROR: Texture with GL ID of 27: leaked 1875624 bytes.
+ERROR: Texture with GL ID of 31: leaked 21844 bytes.
+ERROR: Texture with GL ID of 32: leaked 196600 bytes.
+ERROR: Texture with GL ID of 33: leaked 349524 bytes.
+ERROR: Texture with GL ID of 34: leaked 12280 bytes.
+ERROR: Texture with GL ID of 35: leaked 8188 bytes.
+ERROR: Texture with GL ID of 36: leaked 81912 bytes.
+ERROR: Texture with GL ID of 37: leaked 49144 bytes.
+ERROR: Texture with GL ID of 38: leaked 87380 bytes.
+ERROR: Texture with GL ID of 39: leaked 49144 bytes.
+ERROR: Texture with GL ID of 40: leaked 87380 bytes.
+ERROR: Texture with GL ID of 41: leaked 170628 bytes.
+ERROR: Texture with GL ID of 42: leaked 90108 bytes.
+ERROR: Texture with GL ID of 43: leaked 36976 bytes.
+ERROR: Texture with GL ID of 44: leaked 36976 bytes.

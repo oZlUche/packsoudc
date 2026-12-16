@@ -1,0 +1,48 @@
+# Draws assets/ui/level/faithless_01P4.png (Marks: two short arrows from two sides onto one notch) and
+# faithless_01S1.png (Rush: a dial with a forward double chevron), white on clear, + @2x; tinted in game
+import sys, math
+from PIL import Image, ImageDraw
+root = sys.argv[1]
+S = 4
+W = 112 * S
+white = (255, 255, 255, 255)
+def r(v): return int(round(v * S))
+
+def save(im, cid):
+    big = im.resize((112, 112), Image.LANCZOS)
+    big.save(f"{root}/assets/ui/level/@2x/faithless_{cid}.png")
+    big.resize((56, 56), Image.LANCZOS).save(f"{root}/assets/ui/level/faithless_{cid}.png")
+
+def arrow(d, tail, head, width, wing):
+    (x0, y0), (x1, y1) = tail, head
+    ang = math.atan2(y1 - y0, x1 - x0)
+    d.line([r(x0), r(y0), r(x1), r(y1)], fill=white, width=r(width))
+    for s in (1, -1):
+        a = ang + math.pi - s * math.radians(38)
+        d.line([r(x1), r(y1), r(x1 + wing * math.cos(a)), r(y1 + wing * math.sin(a))], fill=white, width=r(width))
+    d.ellipse([r(x1 - width / 2), r(y1 - width / 2), r(x1 + width / 2), r(y1 + width / 2)], fill=white)
+
+# Marks
+im = Image.new("RGBA", (W, W), (255, 255, 255, 0))
+d = ImageDraw.Draw(im)
+cx, cy = 56, 56
+k = 16          # the notch: an X scratch
+d.line([r(cx - k), r(cy - k), r(cx + k), r(cy + k)], fill=white, width=r(11))
+d.line([r(cx - k), r(cy + k), r(cx + k), r(cy - k)], fill=white, width=r(11))
+arrow(d, (3, 56), (29, 56), 9, 17)          # from the left
+arrow(d, (109, 56), (83, 56), 9, 17)        # from the right
+save(im, "01P4")
+
+# Rush
+im = Image.new("RGBA", (W, W), (255, 255, 255, 0))
+d = ImageDraw.Draw(im)
+cx, cy, rad = 38, 60, 30
+d.ellipse([r(cx - rad), r(cy - rad), r(cx + rad), r(cy + rad)], outline=white, width=r(8))
+d.rounded_rectangle([r(cx - 7), r(cy - rad - 14), r(cx + 7), r(cy - rad - 4)], radius=r(3), fill=white)   # crown
+d.line([r(cx), r(cy), r(cx), r(cy - 20)], fill=white, width=r(7))          # hand
+d.line([r(cx), r(cy), r(cx + 14), r(cy + 8)], fill=white, width=r(7))
+for off in (0, 17):                                                         # forward chevrons
+    x = 89 + off
+    d.line([r(x - 10), r(cy - 18), r(x + 4), r(cy)], fill=white, width=r(8))
+    d.line([r(x + 4), r(cy), r(x - 10), r(cy + 18)], fill=white, width=r(8))
+save(im, "01S1")

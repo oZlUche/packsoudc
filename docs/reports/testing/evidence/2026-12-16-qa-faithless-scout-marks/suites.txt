@@ -1,0 +1,21 @@
+== t_card
+只跑含「/test_qa_marks_card_ui.gd」的套件：1 个
+通过  17 项断言，1 个套件，耗时 192 ms
+== t_faithless
+只跑含「faithless」的套件：5 个
+通过  637 项断言，5 个套件，耗时 48272 ms
+== t_andreus_rush_run
+只跑含「andreus_rush_run」的套件：2 个
+通过  111 项断言，2 个套件，耗时 27061 ms
+== t_andreus_opener
+只跑含「andreus_opener」的套件：1 个
+通过  188 项断言，1 个套件，耗时 1559 ms
+== t_rushflow
+只跑含「/test_p07_andreus_rush_run_rush_flow.gd」的套件：1 个
+通过  50 项断言，1 个套件，耗时 15021 ms
+== check_scripts EXIT 0
+已加载 1484 个脚本；解析失败的话，上方会有引擎自己打的报错。
+== 选中样式（合入一线 81add90f8 后）
+通过  9 项断言，1 个套件（test_qa_pick_style_rush）
+通过  111 项断言，2 个套件（andreus_rush_run）
+抢先截图工具中英大号 EXIT 0：p07_rush_*_large_3_pick_style.jpg

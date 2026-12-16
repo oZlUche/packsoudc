@@ -45,6 +45,11 @@ const TEXT := {
 	"c_01S2": {"zh": "讨个价", "en": "Haggle"},
 	"c_01P4": {"zh": "暗记", "en": "Marks"},     # P07-L1-08
 	"c_01S1": {"zh": "抢先一步", "en": "Rush"},     # P07-L1-08 A2
+	# QA-Faithless-Scout (L1-08 card face, after #1545 / #1579): the face says Passive / Active, not only the colour or the medallion
+	"k_01P2": {"zh": "常驻", "en": "Passive"},
+	"k_01P4": {"zh": "常驻", "en": "Passive"},
+	"k_01S1": {"zh": "主动", "en": "Active"},
+	"k_01S2": {"zh": "主动", "en": "Active"},
 	"r_01S1": {"zh": "少削 10 个百分点，换一件武器首动提前 1.5 秒。", "en": "Trade 10 percentage points of ambush damage to start one weapon 1.5 s earlier."},     # 开场裁定第 8 条
 	"r_01P4": {"zh": "从不同方向留记，每记多削 5%，最多两记。", "en": "Mark from different sides. Each mark adds 5% of max Health to the ambush loss, up to two marks."},
 	"r_01P2": {"zh": "每次求饶，托盘上原估价最高的一件合法普通实物按 1.5 倍抵价；多抵的部分最多为原总报价的 25%。不改售价，不找零",
@@ -431,4 +436,15 @@ static func card_name(cid: String) -> String:
 
 static func card_rules(cid: String) -> String:
 	return tx("r_" + cid)
+
+
+## Passive / Active (QA-Faithless-Choice #1545; QA-Faithless-Scout adds Marks and Rush)
+static func card_kind(cid: String) -> String:
+	return tx("k_" + cid)
+
+
+## The art in the medallion (QA-Faithless-Choice #1545: Negotiation = scales, Haggle = ambush mark with coins;
+## QA-Faithless-Scout: Marks = two short arrows from two sides onto one notch, Rush = a dial with a forward arrow)
+static func card_icon(cid: String) -> String:
+	return "level/faithless_" + cid
 #endregion
