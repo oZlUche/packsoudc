@@ -1,0 +1,18 @@
+# QA-Enemy-Preview-UID · 查看敌情不应消耗正式物品编号
+
+2026-12-16 · [队列](README.md) · [L1-14 设计决定](../../推进/acceptance.md#wealth-a1) · [定向报告](../../../reports/testing/2026-12-16-enemy-wealth-a1.md)
+
+**状态**　待排查 Codex 核实并分派。影响地图浮窗、旧摘要和复用同一估算的只读预览。仅暂缓整窗无副作用的签收，A2、战后入账和其他机制继续。fix-01 转述了问题，仍优先 P05 整合。由检验线统一派一次，避免两线各改一份。
+
+## 来源与证据
+
+- [#1640 评论](https://github.com/oZlUche/packsoudc/pull/1640#issuecomment-7779404018)，开发分支 `collab/p07-l1-14-enemy-wealth-r1`，基线 `3c2bc9731`，代码 `f9ba0e0e2`。开发侧报告种子 38，出生点 7，战点 26 狂战士。进出悬停一次物品编号增加 10，20 次增加 200。这两个增量是引用，尚无主线独立测量或实际存档损坏证据。
+- 静读 main `b4fb92b53`。[浮窗](https://github.com/oZlUche/packsoudc/blob/b4fb92b53fe771b0e6b932797376c59a03797847/ui/game/map_screen.gd#L1109-L1111)经[节点文本](https://github.com/oZlUche/packsoudc/blob/b4fb92b53fe771b0e6b932797376c59a03797847/core/run/node_tooltip.gd#L59-L70)调用[敌情模板](https://github.com/oZlUche/packsoudc/blob/b4fb92b53fe771b0e6b932797376c59a03797847/core/text/text_template.gd#L428-L458)。[旧摘要](https://github.com/oZlUche/packsoudc/blob/b4fb92b53fe771b0e6b932797376c59a03797847/ui/game/map_screen.gd#L1153-L1162)也会经[属性摘要](https://github.com/oZlUche/packsoudc/blob/b4fb92b53fe771b0e6b932797376c59a03797847/core/enemies/enemy_kit.gd#L263-L269)走到 [spec_of](https://github.com/oZlUche/packsoudc/blob/b4fb92b53fe771b0e6b932797376c59a03797847/core/enemies/enemy_kit.gd#L124-L141)。[重建棋盘](https://github.com/oZlUche/packsoudc/blob/b4fb92b53fe771b0e6b932797376c59a03797847/core/enemies/enemy_kit.gd#L21-L53)使用[正式创建入口](https://github.com/oZlUche/packsoudc/blob/b4fb92b53fe771b0e6b932797376c59a03797847/core/inventory/item_instance.gd#L36-L44)，会推进全局计数。需分别核两入口的实际触发条件。
+- [候选窗口用例](https://github.com/oZlUche/packsoudc/blob/f9ba0e0e2ee075382dbb94bb58535cf66a206c14/tests/ui/test_p07_enemy_wealth_flow.gd#L78-L91)在完整悬停循环后才取编号基准，后续断言仅覆盖收益查询和格式化。不能把该断言作为整窗只读证据。影响后续真实创建件的编号及同种子记录对照，未证明伤害、收益或掉落发生变化。
+
+## 修复与复测约定
+
+1. 先对照 main 和开发基线，分开记完整浮窗、旧摘要、纯收益行。确认共享旧路径在 main 即可触发后，从最新 main 单独切 `fix/QA-Enemy-Preview-UID`，仅带共享修复与用例，按保护走 PR。若仅候选可复现，回实际来源分支，不夹带未合候选。
+2. 采用 B 的独立临时编号。保持同一预览棋盘内唯一、稳定顺序和实际品质、旋转、充能与合法摆放。复用现行编译与修正，不将预览实例写入战斗、掉落、存档或后续交易。不要在创建后倒拨全局计数器，避免覆盖期间合法分配的编号。无需为正确性引入缓存。真实战斗与战后容器继续正常分配。
+3. 由相同起点比较不看、首次查看、20 次移开再移入、节点切换。首次查看之前取基准，结束后比较计数器、下一件真实物品编号、钱包、倒计时、随机流、地图和存档。另核无敌情、已清敌、同名异件、增援撤销与改点，属性展示与真实编译一致。钉住、手柄和 A2 敌盘按实际可用入口补验。
+4. 保留修前失败与修后对照，注明分支、修复 PR、代码 SHA、Godot 4.7.1 命令和退出码、覆盖缺口。由排查 Codex 在本单复测归档。尚无修复结论。

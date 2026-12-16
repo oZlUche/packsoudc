@@ -36,7 +36,7 @@
 | 6 | [QA-Bag-Access](QA-Bag-Access.md) | 2A 新包进入正数保底位及取得路线覆盖 | 正数位抽样通过，待补验 |
 | 7 | [QA-Earth-Hint-Shot](QA-Earth-Hint-Shot.md) | 双盾截图回放收尾越界 | [#1460](https://github.com/oZlUche/packsoudc/pull/1460) 待复测末帧与错误处理 |
 | 8 | [QA-Departure-Funds](QA-Departure-Funds.md) | 英文大号出发按钮遮挡携款选项 | [#1472](https://github.com/oZlUche/packsoudc/pull/1472) 待复测来源、布局与点击 |
-| 9 | [QA-Earth-Preview](QA-Earth-Preview.md) | 1H、1I、1K、1L、1M、1O、1P、1Q、1R、1S、1U、L1-01、L1-02、L1-06 五行目录与 A2 退出与选中态、L1-07、08、09（含佯退）、10、11（含 A2）、12 退出样本、[L1-13 组签与退出](QA-Earth-Preview.md#groups-a1)、[十项最近行与键盘](QA-Earth-Preview.md#groups-more)、特殊状态、暂避接线、拖动长提示及换局、合流挑战、后续发牌、甄选读回、选中态与赠物、科技重选、有声、已有档与窗口切换 | 待检查与补验 |
+| 9 | [QA-Earth-Preview](QA-Earth-Preview.md) | 1H、1I、1K、1L、1M、1O、1P、1Q、1R、1S、1U、L1-01、L1-02、L1-06 五行目录与 A2 退出与选中态、L1-07、08、09（含佯退）、10、11（含 A2）、12 退出样本、[L1-13 组签与退出](QA-Earth-Preview.md#groups-a1)、[十项最近行与键盘](QA-Earth-Preview.md#groups-more)、[L1-14 退出](QA-Earth-Preview.md#wealth-a1)、特殊状态、暂避接线、拖动长提示及换局、合流挑战、后续发牌、甄选读回、选中态与赠物、科技重选、有声、已有档与窗口切换 | 待检查与补验 |
 | 10 | [QA-Earth-Facts](QA-Earth-Facts.md) | 1E、1F、1P、1S、L1-02 明细与继续、跨局提示与选牌遮挡待核、战后反馈遮挡，1E 合流时补核右侧首次发现 | #1499 已交，待复测 |
 | 11 | [QA-Earth-Convert](QA-Earth-Convert.md) | 1J 甄选、短池、商店锁定与发掘后续，1N 旧确认、件数和限次提示，1S 改信文案与补选 | 1N [#1553](https://github.com/oZlUche/packsoudc/pull/1553) 待复测，其余待补验 |
 | 12 | [QA-Faithless-Choice](QA-Faithless-Choice.md) | 1T 足额扣次、选牌与付款可达性、佯退字形、L2-03 [#1562](https://github.com/oZlUche/packsoudc/pull/1562) 自伤命中归属待修订（含 L1-09 复用范围），同刻反击与伤害样本待核 | [#1530](https://github.com/oZlUche/packsoudc/pull/1530) 待复测，选牌待核，L1-04 [#1545](https://github.com/oZlUche/packsoudc/pull/1545) 已交第二轮，待核实际扣款、旧确认及退出日志 |
@@ -49,8 +49,10 @@
 | 19 | [QA-Star-Reroll](QA-Star-Reroll.md) | 共用改点旧敌人字段、演练调试警告及第 6 步重放格式错误、键盘焦点 | [#1582](https://github.com/oZlUche/packsoudc/pull/1582) 改点分项通过，[#1588](https://github.com/oZlUche/packsoudc/pull/1588) 重放矛盾后缀漏判退回，焦点待核（含 L2-08 石签） |
 | 20 | [QA-Skill-Log](QA-Skill-Log.md) | 技巧战记键名与格式错误 | [#1618](https://github.com/oZlUche/packsoudc/pull/1618#issuecomment-7774649119) 已定显示规则，[补同名格位与实付取帧](QA-Skill-Log.md#yield-live)，检验线分派，不占 P05 候选 |
 | 21 | [QA-Brutus-Replay](QA-Brutus-Replay.md) | 布鲁图斯旅程账的英文大号取帧 | [#1617](https://github.com/oZlUche/packsoudc/pull/1617) 第 27、28 帧相同，核后续补帧与滚动范围 |
-| 22 | [QA-Character-Glyphs](QA-Character-Glyphs.md) | 园丁与布鲁图斯正式名称字集 | 核正式接入字集与中英三档，临时演练别名不挡开发 |
+| 22 | [QA-Character-Glyphs](QA-Character-Glyphs.md) | 园丁、布鲁图斯和[敌人财富](QA-Character-Glyphs.md#wealth-a1)正式名称字集 | 核正式接入字集与中英三档，临时演练别名不挡开发 |
 | 23 | [QA-Gardener-Eligibility](QA-Gardener-Eligibility.md) | 园丁尝鲜的亲采条件、熬汤四种上限 | 待核边界，未判实局缺陷，不影响鉴宝师与 P05 整合 |
+| 24 | [QA-Enemy-Preview-UID](QA-Enemy-Preview-UID.md) | 敌情浮窗和旧摘要估算占用正式物品编号 | [#1640 反馈](https://github.com/oZlUche/packsoudc/pull/1640#issuecomment-7779404018) 已裁定预览独立编号，检验线核基线并分派。暂缓整窗只读签收，不打断 P05 和两线开发 |
+| 25 | [QA-Enemy-Wealth-Refresh](QA-Enemy-Wealth-Refresh.md) | L1-14 改加成后，六组取帧中五组浮窗仍只见基础额 | 待区分取帧时序、钉住和实际刷新，仅保留动态展示待验 |
 
 [12 月 16 日候选复测](../../../reports/testing/2026-12-16-qa-candidate-recheck.md) · [#1516 托付](../已复测/QA-Entrust-Stack.md) · [#1541 求饶](../已复测/QA-Ransom-Save-More.md) · [#1547 战前分标](../已复测/QA-Hunt-Pending-Key.md) · 合流后按原覆盖单补差异。
 
