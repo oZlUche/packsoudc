@@ -1746,6 +1746,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		P07EarthAvoid.start(state, meta)     # P07-L1-01：万神院「下次暂避」在这里复制进本趟，之后再改只管下一趟
 		P07HuntRun.start(state)     # P07-L1-03：狩猎「分标」线索与试用（同一开关，出发时定）
 		P07SunRun.start(state, meta)     # P07-L1-05：日神「借明」线索与试用（同一开关，出发时定；账号偏好开局拍下）
+		P07BruteDelayRun.start(state)     # P07-L1-10：蛮神「压怒」线索与试用（同一开关，出发时定）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
@@ -2098,6 +2099,25 @@ func hunt_run_answer(w: String, accept: bool) -> String:
 	if run == null or run.is_over():
 		return ""
 	var why := P07HuntRun.answer(run, w, accept)
+	save()
+	return why
+
+
+## P07-L1-10：现在这次普通选牌要不要附蛮神「压怒」。返回窗口键；不附 = 空串
+func brute_delay_run_offer() -> String:
+	if run == null or run.is_over():
+		return ""
+	var w := P07BruteDelayRun.offer(run)
+	if w != "":
+		save()
+	return w
+
+
+## P07-L1-10：跳过 / 接受这一时机的「压怒」
+func brute_delay_run_answer(w: String, accept: bool) -> String:
+	if run == null or run.is_over():
+		return ""
+	var why := P07BruteDelayRun.answer(run, w, accept)
 	save()
 	return why
 
@@ -2732,6 +2752,7 @@ func _adopt(state: RunState) -> void:
 		P07HuntRun.disarm(state)     # 这一场打完，锁定作废
 		P07SunRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-05：昼夜线索、借明的账与发现（只认真实战斗交来的结果）
 		P07SunRun.disarm(state)     # 这一场打完，锁定作废
+		P07BruteDelayRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-10：压怒线索（只认真实战斗交来的结果）
 		_push({"screen": Screen.BATTLE, "node": node, "result": r, "won": won, "new_reactions": fresh,
 			"speaker": speaker, "bark_memory": bark_before, "bark_mid": BarkDef.mid_lines(b_type),
 			"player": ev.last_battle.get("player", null), "enemy": ev.last_battle.get("enemy", null),

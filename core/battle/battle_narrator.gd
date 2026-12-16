@@ -163,6 +163,9 @@ class _Narration:
 						_put(i, e, _sun_g, said)
 					elif said != "":
 						_sun_g = _alone(i, e, said)
+				elif P07BruteDelayRunText.handles(e.payload):     # P07-L1-10：压怒线索（来源、层数、散去、期间和散去后的出手）
+					var rage_side := e.side
+					_alone(i, e, P07BruteDelayRunText.log_text(e.payload, func(uid: int) -> String: return _item(rage_side, uid, -1)))
 				elif effect == SkillMomentum.MECHANIC:     # 信仰重构 C / D：信仰机制发生的那一下（连携、烈日……）
 					var body := UiText.t("log." + String(e.payload.get("key", "")))
 					if e.payload.has("arg"):
