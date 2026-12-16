@@ -90,7 +90,7 @@ const TEXT := {
 	"l_enter": {"zh": "%s 秒 · 暂存的 %s 层进入，持续到 %s 秒", "en": "%s s · the %s held stacks come in, until %s s"},
 	"l_now_end": {"zh": "%s 秒 · 即时那部分散了", "en": "%s s · the part working at once fades"},
 	"l_held_end": {"zh": "%s 秒 · 暂存那部分散了", "en": "%s s · the held part fades"},
-	"l_found": {"zh": "%s 秒 · 这一击按层多算 %s，对手实际多掉 %s", "en": "%s s · the held stacks add %s to this hit; the foe really loses %s more"},
+	"l_found": {"zh": "%s 秒 · 这一击按层多算 %s，对手实际多掉%s", "en": "%s s · the held stacks add %s to this hit; the foe really loses %s more"},
 	"l_no_effect": {"zh": "%s 秒 · 这一击没打进去，不算", "en": "%s s · this hit did not land; it does not count"},
 	"l_no_same": {"zh": "%s 秒 · 这一击按层多算 %s，去掉暂存的层对手也掉得一样多，不算", "en": "%s s · the held stacks add %s to this hit, but the foe loses just as much without them; it does not count"},
 	"l_no_unsure": {"zh": "%s 秒 · 这一击按层多算 %s，不计入发现", "en": "%s s · the held stacks add %s to this hit; not counted as a discovery"},
@@ -115,7 +115,7 @@ const TEXT := {
 	"chk_strikes": {"zh": "；%s都出手 %s 次", "en": "; %s struck %s times in both"},
 	"chk_same": {"zh": "两场一模一样（这一战没有压怒）", "en": "Both fights are the same (nothing was held this fight)"},
 	"chk_bad": {"zh": "两场的得层、出手或随机不一样", "en": "The fights' gains, strikes or random draws differ"},
-	"v_found": {"zh": "本次演练满足发现条件：%s 秒那一击，原样的怒气已经散了，暂存的层让对手多掉 %s", "en": "This practice meets the discovery condition: at %s s the rage would have faded, and the held stacks made the foe lose %s more"},
+	"v_found": {"zh": "本次演练满足发现条件：%s 秒那一击，原样的怒气已经散了，暂存的层让对手多掉%s", "en": "This practice meets the discovery condition: at %s s the rage would have faded, and the held stacks made the foe lose %s more"},
 	"v_no_hit": {"zh": "暂存的层进来了，可原样散去后没有一击因此多打：不满足发现条件", "en": "The held stacks came in, but no hit after the rage would have faded did more: the discovery condition is not met"},
 	"v_bare": {"zh": "现在没有按怒气增伤的效果：层数变了，伤害没变，不满足发现条件", "en": "Nothing here does more damage per stack: the stacks changed, the damage did not. The discovery condition is not met"},
 	"v_not_in": {"zh": "暂存的层没能进入：不满足发现条件", "en": "The held stacks never came in: the discovery condition is not met"},
@@ -618,11 +618,26 @@ func _flow(box: Node, nm: String) -> HFlowContainer:
 	return flow
 
 
+## QA-Brute-Delay (as QA-Faithless-Scout, ruling 2026-12-16): this window's chips only, not the stone theme. A chosen chip
+## reads in light ink on its dark stone; every chip takes keyboard focus and shows a gold ring then
 func _chip(flow: HFlowContainer, text: String, on: bool, cb: Callable) -> Button:
-	var b := StoneChip.make(text, cb)
+	var b := StoneChip.make(text, cb) as StoneChip
 	b.set_pressed_no_signal(on)
+	b.set_state_ink("on", INK)
+	b.focus_ring(GOLD)
 	flow.add_child(b)
 	return b
+
+
+## The chips the list shows now: "g<group>", "s<sample>", "r<rhythm>", "l<length>", "c<choice>"
+func chips() -> Dictionary:
+	var out := {}
+	for pair in [["g", group_keys], ["s", scene_keys], ["r", rhythm_keys], ["l", length_keys], ["c", choice_keys]]:
+		for k in (pair[1] as Dictionary):
+			var b: Variant = (pair[1] as Dictionary)[k]
+			if is_instance_valid(b) and b is StoneChip:
+				out[String(pair[0]) + String(k)] = b
+	return out
 
 
 func _refresh_list() -> void:
@@ -722,7 +737,15 @@ func _refresh() -> void:
 		return
 	_keep_left = (_list.get_parent() as ScrollContainer).scroll_vertical
 	_anchor = null
+	var focused := ""
+	var keys := chips()
+	for k in keys:
+		if (keys[k] as Control).has_focus():
+			focused = String(k)
 	_refresh_list()
+	keys = chips()
+	if focused != "" and keys.has(focused) and is_inside_tree():
+		(keys[focused] as Control).grab_focus()     # the list is built again: the focus stays on the same chip
 	_refresh_right()
 	(_right.get_parent() as ScrollContainer).scroll_vertical = 0     # results start at the top
 	_follow = 6
