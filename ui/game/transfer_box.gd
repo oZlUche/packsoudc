@@ -31,8 +31,10 @@ var quote := ""
 var done := ""
 var _body: VBoxContainer = null
 var _area: VBoxContainer = null
-## 最终确认那一行键（排版或滚动范围一变就把它滚进可视区）
+## 预览 / 最终确认那一行键（排版或滚动范围一变就把它滚进可视区）
 var _keys_row: Control = null
+## 键下面那块垫子（滚动时连它一起露出来）
+var _keys_pad: Control = null
 ## 最终确认时默认拿焦点的键（空 = 没指定）
 var focus_key := ""
 var _buttons: Dictionary = {}
@@ -135,6 +137,7 @@ func rebuild() -> void:
 	_buttons.clear()
 	_area = null
 	_keys_row = null
+	_keys_pad = null
 	focus_key = ""
 	(get_child(0) as ScrollContainer).scroll_vertical = 0     # 预览 / 确认区都在右栏最上，从顶上看
 	var target := flow.meta.warehouse.get_item(uid) if uid >= 0 else null
@@ -271,7 +274,6 @@ func _preview(col: VBoxContainer, target: ItemInstance) -> void:
 		keys.add_child(ok)
 		focus_key = "cancel"
 		_focus.call_deferred(no)     # 默认焦点在取消
-		_keys_row = keys
 	else:
 		var look := UiTheme.make_stone_button(UiText.t("transfer.view_cost"), func(): review(), true)
 		look.disabled = why != ""
@@ -279,10 +281,11 @@ func _preview(col: VBoxContainer, target: ItemInstance) -> void:
 		keys.add_child(look)
 		keys.add_child(no)
 	area.add_child(keys)
-	if reviewing:     # 键下垫几像素：滚到底时内容按整像素摆，视口高带小数会把最底那 1 像素切掉
-		var pad := Control.new()
-		pad.custom_minimum_size = Vector2(0, 6)
-		area.add_child(pad)
+	_keys_row = keys     # QA-Transfer-Preview：预览和最终确认一样，排版稳了把键滚进可视区
+	var pad := Control.new()     # 键下垫几像素：滚动按整像素摆，视口高带小数会把最底那 1 像素切掉
+	pad.custom_minimum_size = Vector2(0, 6)
+	area.add_child(pad)
+	_keys_pad = pad
 
 
 ## 最终确认区：锁位、随整件消失的、放弃的回收额、费用与付后余额、不可撤销提示
@@ -321,11 +324,17 @@ func where_of(inst: ItemInstance) -> String:
 	return UiText.t("transfer.where") % [flow.meta.warehouse.page_of(inst.uid) + 1, inst.origin.x + 1, inst.origin.y + 1]
 
 
-## 最终确认时：费用、提示在键的上方紧挨着，键滚进可视区时它们一起露出来
+## 预览 / 最终确认：键（连同下面的垫子）滚进可视区；来源、费用、提示在键的上方紧挨着，一起露出来。
+## 放得下就不动（停在顶上）。预览时键在右栏，左栏可能更高，所以按键的实际位置滚，不直接滚到底
 func _reveal_keys() -> void:
-	if _keys_row != null and is_instance_valid(_keys_row) and _keys_row.is_inside_tree():
-		var bar := scroll_box().get_v_scroll_bar()     # 键（连同下面的垫子）排在最底：直接滚到底
-		scroll_box().scroll_vertical = int(ceil(bar.max_value - bar.page))
+	if _keys_row == null or not is_instance_valid(_keys_row) or not _keys_row.is_inside_tree():
+		return
+	var last: Control = _keys_pad if _keys_pad != null and is_instance_valid(_keys_pad) and _keys_pad.is_inside_tree() else _keys_row
+	var box := scroll_box()
+	var bar := box.get_v_scroll_bar()
+	var bottom := last.get_global_rect().end.y - _body.get_global_rect().position.y     # 内容里的位置，和现在滚到哪无关
+	var top := int(ceil(bar.max_value - bar.page))
+	box.scroll_vertical = clampi(int(ceil(bottom - bar.page)), 0, maxi(top, 0))
 
 
 func scroll_box() -> ScrollContainer:
