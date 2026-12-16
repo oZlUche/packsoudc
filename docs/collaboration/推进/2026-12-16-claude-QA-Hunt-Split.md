@@ -2,7 +2,7 @@
 
 - 来源：[QA-Hunt-Split](https://github.com/oZlUche/packsoudc/blob/main/docs/collaboration/qa/未解决区/QA-Hunt-Split.md) 「已核实的显示问题」（main `0d423febc` 收录），裁定 [acceptance#hunt-split](https://github.com/oZlUche/packsoudc/blob/main/docs/collaboration/推进/acceptance.md#hunt-split)。
 - 分支：`fix/QA-Hunt-Split`，从一线 `collab/p07-l1-03-hunt-run-r1` 当前头 `4075f86cc`（记录点名 `19a278d8d`，第二段已在其上）切出，PR 回该分支。不改一线开发分支本身。
-- 代码 + 测试：`28b94f6f4`。
+- 代码 + 测试：第一轮 `28b94f6f4`；第二轮（按 Codex [#1537](https://github.com/oZlUche/packsoudc/pull/1537) 裁定）`86bbe9fc7`，见文末「第二轮」。第一轮里「残甲 0.4 写已空」「旧线索护甲 0 按已空写」两处已被第二轮取代。
 - 证据：[evidence/2026-12-16-qa-hunt-split/](evidence/2026-12-16-qa-hunt-split/)。
 - 同一记录里「同路径待核」各条归检验线：
   - #1532 `plan` 主标空、副标非空，二线已在 #1532 自己改（`5e1957b67`）。
@@ -69,3 +69,52 @@
 
 - 没跑全量。
 - 一线的中英三档截图没重出，旧图里仍是「护甲 −0」。图形工具 `tools/p07/p07_hunt_run_shot.gd` 没改，重跑即为新字。
+
+## 第二轮（Codex #1537 裁定，main `8bdc89f76`）
+
+裁定要点：攒点规则不改；空甲英文定为 "Armor depleted. No armor removed this stage."；显示取整为 0 不算已空；没有可靠空甲标记的旧记录写「本档未削减护甲」；真拆到的小数按精度写；首档、分标两处都核；神坛说明去掉「一半第一档」，写明按层折算和实际效果，不改战斗参数。
+
+改动（代码 + 测试 `86bbe9fc7`）：
+
+- `core/battle/faith/hunt_dismantle.gd`：
+  - 空甲改按定点值判定：落下那一刻护甲 `<= 0` 才算已空（不再按显示取整）。
+  - 另记这一截按定点精度拆掉多少（`armor_exact`），线索载荷加 `exact`。
+  - `_amount`：已空写「护甲已空，本档未削减」；拆到不足 1 点写「护甲 −0.4」；没拆到又没有空甲标记（旧线索）写「本档未削减护甲」。英文整句自带句号，套进模板前去掉，避免标点重叠。
+  - 新增 `layers_for(axis, 成数)` / `step_of(axis)`，`_more_stacks` 改用 `layers_for`（算法不变）。
+- `core/run/p07/p07_hunt_run_split.gd`：分标载荷加 `main_exact`、`exact`。
+- `core/run/faith/perks/hunt_dismantle_perk.gd` + `core/text/ui_text.gd`：神坛三句说明。
+  - 总说明：「到 %d 点拆到第一档」（去掉「一半第一档」）。
+  - 第一档：「拆解到 3 点：标记的那项削弱 10%（攻击节奏按每层 3% 折成 3 层，实际 −9%；暴露：受到的伤害 +5%）」。
+  - 第二档：「拆解到 6 点：第二档，总计削弱 20%（攻击节奏折成 7 层，实际共 −21%；暴露 10%）」。
+  - 层数与幅度由 `layers_for` 算出，和实战落层同一个函数；战斗参数（10/20/5/10、3/6 点）不动。
+  - 这三句的中文措辞和英文都是草稿，请 Codex 定。
+
+| 当前护甲（上限 100，拆 10%） | 拆掉 | 战记 |
+|---|---|---|
+| 满甲 100 | 10 | 「护甲 −10」 |
+| 少量甲 3 | 3 | 「护甲 −3」 |
+| 空甲 0 | 0 | 「护甲已空，本档未削减」 / "Armor depleted. No armor removed this stage." |
+| 残甲 0.4（显示为 0，未空） | 0.4 | 「护甲 −0.4」 |
+| 旧线索，护甲 0、无空甲标记 | — | 「本档未削减护甲」 / "No armor removed this stage." |
+
+结果：
+
+| 情况 | 结果 |
+|---|---|
+| `tests/run_tests.gd -- hunt`（8 套件） | 2629 条通过（[suites_after_r2.txt](evidence/2026-12-16-qa-hunt-split/suites_after_r2.txt)） |
+| 反证：空甲按显示取整判 | 2 条失败（残甲 0.4，[mutation_r2_rounded_empty.txt](evidence/2026-12-16-qa-hunt-split/mutation_r2_rounded_empty.txt)） |
+| 反证：旧线索护甲 0 当已空 | 2 条失败（中英旧线索，[mutation_r2_old_as_empty.txt](evidence/2026-12-16-qa-hunt-split/mutation_r2_old_as_empty.txt)） |
+| 反证：神坛写名义 10% / 20%，不写折层结果 | 4 条失败（中英两档，[mutation_r2_altar_nominal.txt](evidence/2026-12-16-qa-hunt-split/mutation_r2_altar_nominal.txt)） |
+
+`tools/check_scripts.gd` 无解析错误，`tools/warnings.sh` 除基线 `bake.gd` 外 0 条，字表无缺字。
+
+第二轮仍未做（待统一验证）：没跑全量；一线中英三档截图没重出。
+
+第二档复核：总计 20% → 7 层 = 实际 −21%，比第一档多 4 层（`run_altar_text` 断言实战第一档线索 9、第二档轴层合计 −7）。
+
+同一记录里另几条没接，记录原文都是「请核实 / 核对」，归检验线：
+
+- 提交时副标不在选项会回填首项（`p07_hunt_run.gd` L212-231）：先由检验线核实能否静默改选。确认是缺陷再回修复线；这段代码也是一线 L1-03 正在改的地方，届时与一线对齐。
+- 处刑者战记图上的交易提示残留：先由检验线区分是工具残留还是玩家可见。
+- 恢复、减速触顶时的前后值与发现事实：检验线核对。
+

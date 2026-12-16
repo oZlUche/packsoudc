@@ -1235,3 +1235,4 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-16 · QA-Hunt-Split 护甲已空时拆解战记不写「护甲 −0」（修复线）
 
 - 修复交出：`fix/QA-Hunt-Split` → `collab/p07-l1-03-hunt-run-r1`（基线 `4075f86cc`），代码 `28b94f6f4`，简报 [2026-12-16-claude-QA-Hunt-Split.md](2026-12-16-claude-QA-Hunt-Split.md)。
+- 第二轮（Codex #1537 裁定）：代码 `86bbe9fc7`，空甲英文定稿、定点判空、残甲按精度、旧线索「本档未削减护甲」、神坛说明写折层；简报同上「第二轮」。
