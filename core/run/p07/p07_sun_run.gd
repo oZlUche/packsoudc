@@ -22,7 +22,7 @@ extends RefCounted
 
 const SUN := &"sun"
 ## 借明真的改伤害（第一段只预览：false）
-const LIVE := false
+const LIVE := true
 ## 线索那条战记的 effect
 const CLUE_KEY := P07SunRunText.CLUE_KEY
 

@@ -10,6 +10,8 @@ const Support := preload("res://tests/run/flow_support.gd")
 const R := preload("res://tests/ui/test_p07_1e_share_route.gd")
 const PREFIX := "p07_sun_run"
 const SUN := &"sun"
+## 种子 38：兑现之后去的短战（白昼就打完）
+const SHORT_NODE := 27
 const PantheonPanelScript := preload("res://ui/game/pantheon_panel.gd")
 
 
@@ -58,6 +60,39 @@ static func _battle(g: Node, flow: GameFlow, run: RunState) -> Dictionary:
 	return payload
 
 
+## 下一处还没去过、有敌人的 [param kind] 点（离当前最近的）
+static func _next_of(run: RunState, kind: StringName) -> int:
+	var dist := MapNavigator.distance_map(run.map, run.travel.current_id)
+	var best := -1
+	for id in run.map.node_ids():
+		var n := run.map.get_node(id)
+		if n.type == kind and not n.is_visited() and EnemyKit.has_enemy(n.content) and dist.has(id):
+			if best < 0 or int(dist[id]) < int(dist[best]):
+				best = id
+	return best
+
+
+## 战前屏开战（已确认 [param chosen]），返回这一场借明的账；核对接上了、接收的是那件、打完清锁定
+static func _go(t: TestCase, flow: GameFlow, pre, chosen: int, tag: String) -> Dictionary:
+	var payload := {}
+	var grab := func(sc: int, p: Dictionary) -> void:
+		if sc == GameFlow.Screen.BATTLE and payload.is_empty():
+			payload.merge(p)
+	flow.screen_changed.connect(grab)
+	t.check(pre.start_battle(), "%s：开战" % tag)
+	flow.screen_changed.disconnect(grab)
+	var res: BattleResult = payload.get("result", null)
+	var lines := P07SunCarry.lines_of(res.log) if res != null else []
+	t.check(not lines.is_empty() and String(lines[0]["act"]) == "open" and int(lines[0]["recv"]) == chosen, "%s：日神后面接了借明，接收的是选的那件" % tag)
+	var dry: bool = bool(lines[0].get("dry", true)) if not lines.is_empty() else true
+	t.eq(dry, not P07SunRun.LIVE, "%s：实打" % tag)
+	var acc := P07SunCarry.account(lines)
+	t.check(int(acc["given"]) == int(acc["cashed"]) + int(acc["lapsed"]), "%s：让出的 = 取回的 + 作废的（%s / %s / %s）" % [tag, acc["given"], acc["cashed"], acc["lapsed"]])
+	var run := flow.run
+	t.eq([run.sun_run["plan"], run.sun_run["armed"]], [{}, {}], "%s：打完，定的与锁定都清掉" % tag)
+	return acc
+
+
 static func _to_normal_pick(lv: LevelModule) -> void:
 	var guard := 0
 	while lv.pending() > 0 and P07SunRun.window_of(lv) == "" and guard < 10:
@@ -70,7 +105,7 @@ static func _to_normal_pick(lv: LevelModule) -> void:
 
 
 static func frame_route(t: TestCase, root: Window) -> void:
-	t.begin("P07-L1-05 · 正式背包：奉日神 → 实战写昼夜线索 → 选牌附「借明」→ 跳过不重弹 → 下次接受 → 战前屏选武器确认 → 开战接借明，战记有让出与结局，打完清锁定")
+	t.begin("P07-L1-05 · 正式背包：奉日神 → 实战写昼夜线索 → 选牌附「借明」→ 跳过不重弹 → 下次接受 → 战前屏选武器确认 → 普通点夜里取回、记发现 → 短战一笔未兑现")
 	var g := Formal.game(root, PREFIX)
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = true
@@ -146,6 +181,7 @@ static func frame_route(t: TestCase, root: Window) -> void:
 		R._free(g)
 		return
 	t.not_null(pre.sun_button(), "多一枚「借明」键")
+	var before_state := JSON.stringify(run.to_dict())
 	var pick: P07SunRunPick = pre.open_sun_pick()
 	t.not_null(pick, "弹选择")
 	if pick == null:
@@ -154,8 +190,7 @@ static func frame_route(t: TestCase, root: Window) -> void:
 	var rec := P07SunRun.receivers(run)
 	t.eq(rec["why"], "", "这一场昼夜对照不含混")
 	t.eq(pick.find_children("SunWeapon_*", "Button", true, false).size(), (rec["rows"] as Array).size(), "背包里的武器一件一键")
-	var before_state := JSON.stringify(run.to_dict())
-	t.eq(JSON.stringify(run.to_dict()), before_state, "看选择不改局内状态")
+	t.eq(JSON.stringify(run.to_dict()), before_state, "打开选择不改局内状态")
 	var ok := pick.find_child("SunConfirm", true, false) as Button
 	t.check(ok != null and not ok.disabled, "「确认借明」可以按")
 	if ok != null:
@@ -166,22 +201,27 @@ static func frame_route(t: TestCase, root: Window) -> void:
 	var disk := JSON.parse_string(FileAccess.get_file_as_string(flow.save_path)) as Dictionary
 	t.eq(int(((disk.get("run", disk) as Dictionary).get("sun_run", {}) as Dictionary).get("plan", {}).get("uid", 0)) if disk != null else 0, chosen, "确认即存盘")
 	pre.close_sun_pick()
-	var payload := {}
-	var grab := func(sc: int, p: Dictionary) -> void:
-		if sc == GameFlow.Screen.BATTLE and payload.is_empty():
-			payload.merge(p)
-	flow.screen_changed.connect(grab)
-	t.check(pre.start_battle(), "开战")
-	flow.screen_changed.disconnect(grab)
-	var res: BattleResult = payload.get("result", null)
-	var lines := P07SunCarry.lines_of(res.log) if res != null else []
-	t.check(not lines.is_empty() and String(lines[0]["act"]) == "open" and int(lines[0]["recv"]) == chosen, "日神后面接了借明，接收的是选的那件")
-	t.eq(bool(lines[0].get("dry", true)) if not lines.is_empty() else null, not P07SunRun.LIVE, "预览 / 实打照开关")
-	var acc := P07SunCarry.account(lines)
-	t.check(int(acc["given"]) == 0 or int(acc["given"]) == int(acc["cashed"]) + int(acc["lapsed"]), "让出的 = 取回的 + 作废的")
-	t.eq([run.sun_run["plan"], run.sun_run["armed"]], [{}, {}], "打完：定的与锁定都清掉")
-	t.eq(String((run.sun_run["last"] as Dictionary).get("battle", "")) != "", true, "记下这一场的账")
-	t.eq(bool(run.sun_run["discovered"]), bool(acc["discovered"]), "发现照账（%s）" % ["有" if acc["discovered"] else "无"])
+	var acc2 := _go(t, flow, pre, chosen, "兑现路线（普通战斗点 %d）" % target)
+	t.check(int(acc2.get("cashed", 0)) > 0 and int(acc2.get("gain", 0)) > 0 and bool(acc2.get("sure", false)), "夜里取回、目标确实多损失")
+	t.check(bool(run.sun_run["discovered"]) and String(run.sun_run["found"]) != "", "兑现：记发现")
+	var last: Dictionary = run.sun_run["last"]
+	t.eq([last.get("given", -1), last.get("cashed", -1), last.get("gain", -1)], [acc2["given"], acc2["cashed"], acc2["gain"]], "记下这一场的账（战前屏「上一场」那一句照它写）")
+	Support.settle(flow)
+	# 未兑现路线：短战，白昼让出后没进黑夜就打完
+	t.check(Support.walk_to(flow, SHORT_NODE, GameFlow.Screen.PREBATTLE), "走到战斗点 %d" % SHORT_NODE)
+	pre = g.overlay()
+	if pre == null or pre.screen != GameFlow.Screen.PREBATTLE or run.is_over():
+		t.check(false, "到了战斗点 %d 的战前屏" % SHORT_NODE)
+		R._free(g)
+		return
+	pick = pre.open_sun_pick()
+	t.check(pick != null and pick.find_child("SunLast", true, false) != null, "战前屏写上一场的账")
+	(pick.find_child("SunConfirm", true, false) as Button).pressed.emit()
+	chosen = int(P07SunRun.plan_now(run).get("uid", 0))
+	pre.close_sun_pick()
+	var acc := _go(t, flow, pre, chosen, "未兑现路线（战斗点 %d）" % SHORT_NODE)
+	t.check(int(acc.get("given", 0)) > 0 and int(acc.get("cashed", -1)) == 0 and int(acc.get("lapsed", 0)) == int(acc.get("given", 0)), "白昼让出了，没进黑夜就打完：一笔未兑现，作废")
+	t.check(bool(run.sun_run["discovered"]) and int((run.sun_run["last"] as Dictionary).get("cashed", -1)) == 0, "未兑现这一场不改已有发现、账照这一场")
 	R._free(g)
 
 
