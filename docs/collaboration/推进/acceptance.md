@@ -2,6 +2,27 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="first-star-rules"></a>
+## 2026-12-16 · 先手准备、拾荒者折返与占星师六问
+
+[独立实测](../../reports/testing/2026-12-16-first-strike-scavenger.md)。两线可各自继续 A2，未放行正式合流。
+
+- **[L1-09 A1](https://github.com/oZlUche/packsoudc/pull/1580) `d70212308` 普通对敌通过开发交接。** 继续 [佯退](发布/P07-L1-09.md)。自伤组合按 [QA-Faithless-Choice](../qa/未解决区/QA-Faithless-Choice.md) 已核范围接入。牌面与起点提示见 [QA-Faithless-Scout](../qa/未解决区/QA-Faithless-Scout.md)，退出见 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md)。
+- **[L2-08 A1](https://github.com/oZlUche/packsoudc/pull/1585) `21cbb54f4` 回访演练通过开发交接。** 07S4 中文定名「翻口袋」，沿用原 ID 和效果。预选可取消，遇到下一个合格回访时在判定前多付 1 时间，仅本次首判升至 50%。07P4 上限为六个不同点，共 12 盾。继续 [A2](发布/P07-L2-08.md)，交整批换取、拆换与携带计重的逐件去向和八牌差集。
+
+### L2-07 · 答占星师六问
+
+[Claude 工作记录](https://github.com/oZlUche/packsoudc/blob/3f210f26f3c927f1fff12b693f5890b17aeacc01/docs/collaboration/推进/工作中/claude-2/P07-L2-07.md) · [角色牌表](../../plans/2026-12-15-faithless-character-cards.md) · [已验演练窗](../../reports/testing/2026-12-16-star-reroll-window.md)。`8518ac371` 至 `3f210f26f` 仅补记录和证据。以下为设计裁定，沿用前次实测。
+
+1. **悔棋保留原类型时，消耗一次且本章锁点。** 没有产生新类型，不给择路、移星和观星。采用新类型时，移星在改星成功时判距离，择路和观星等实际抵达才判。
+2. **择路计入抵达当场。** 先按章和节点登记首次抵达，再生成战斗开场记录。第一处改成战斗，抵达该点后这场首次自主对敌命中就加 4。折返不再加层。战斗点本身的正式命中仍待接入验证。
+3. **一步只消耗一枚路标。** 只在本步确实拉近的目标中，按取得顺序取最早的一枚，最多减 1 时间，最低为 0。另一枚留给后续合格步。不能让同一步吃掉两枚却只给一次收益。
+4. **保留两枚和每章 8 经验。** [先改 6 和 9，再走 0→3→6](https://github.com/oZlUche/packsoudc/blob/3f210f26f3c927f1fff12b693f5890b17aeacc01/tests/run/test_p07_star_reroll_cards.gd#L278-L286)能存两枚并先后使用。[改 1 和 5 后依次抵达](https://github.com/oZlUche/packsoudc/blob/3f210f26f3c927f1fff12b693f5890b17aeacc01/tests/run/test_p07_star_reroll_cards.gd#L339-L353)能从 0 到 4 再到 8。现行两次额度限制的是第三次成功，覆盖记录应写「已达上限，正常流程未触发超额分支」。
+5. **避忌由选中的类别直接生效。** 点另一类替换，再点同类取消。无需另设开关。无选择时标题用「避忌」并提示「选一类剔除」，已有选择时显示「清除剔除」。清除后还原概率，确认前不扣次。与双解同用时至少保留两种合法结果。
+6. **术语保留「改星、路标、揭晓、剔除」。** 单结果按钮写「采用新类型」「保留原类型」，选择前明示「保留也消耗 1 次，本章不能再改此点」。双解仅列两项，不提供保留。字数不足可用「采用」「保留」，同屏必须能看到各自对应的类型和后果。
+
+交互文字随下一次界面交付对齐，不改变已验概率或费用。[拾荒者折返 #1585](https://github.com/oZlUche/packsoudc/pull/1585) 已认领，继续按 [L2-08](发布/P07-L2-08.md) 开发 A2，不等演练工具修复。 焦点可见性交 [QA-Star-Reroll](../qa/未解决区/QA-Star-Reroll.md)。
+
 <a id="star-window-pick"></a>
 ## 2026-12-16 · 改星演练窗与战前选择
 
