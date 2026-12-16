@@ -135,8 +135,8 @@ const TEXT := {
 	"y_hit": {"zh": "直接攻击让你掉了生命", "en": "a direct blow took Health"},
 	"y_dot": {"zh": "持续伤害让你掉了生命", "en": "damage over time took Health"},
 	"y_other": {"zh": "别的伤害让你掉了生命", "en": "other damage took Health"},
-	"y_cost": {"zh": "付了生命代价", "en": "a Health cost was paid"},
-	"y_hp_lower": {"zh": "生命比先前少了", "en": "Health was lower than before"},
+	"l_prep_paid": {"zh": "%s 秒 · 支付生命，先手中断，余下 %s 次作废", "en": "%s s · Health spent. First Strike interrupted. Unused: %s"},
+	"l_prep_lost": {"zh": "%s 秒 · 生命减少，先手中断，余下 %s 次作废", "en": "%s s · Health lost. First Strike interrupted. Unused: %s"},
 	"l_fail_short": {"zh": "%s 秒 · 假退出手时%s不够：照原样失败，没有加伤；冷却从这次尝试重算", "en": "%s s · short of %s when the feint fires: it fails as usual with no bonus; the cooldown starts from this try"},
 	"l_fail_nohit": {"zh": "%s 秒 · 假退那一下没有命中，加伤作废", "en": "%s s · the feint's fire landed no hit; the bonus is lost"},
 	"l_lapse": {"zh": "战斗结束时假退还没出手", "en": "The fight ended before the feint fired"},
@@ -632,6 +632,10 @@ func _act(o: Dictionary, t: String) -> String:
 		P07AndreusOpenerEffect.A_PREP_END:
 			if String(o["why"]) == P07AndreusOpenerEffect.E_DONE:
 				return tx("l_prep_done") % t
+			if String(o["why"]) == P07AndreusOpenerEffect.E_COST:     # damage-labels：能确定是支付
+				return tx("l_prep_paid") % [t, int(o["left"])]
+			if String(o["why"]) == P07AndreusOpenerEffect.E_SEEN:     # 只有生命差，不猜来源
+				return tx("l_prep_lost") % [t, int(o["left"])]
 			return tx("l_prep_end") % [t, tx("y_" + String(o["why"])), int(o["left"])]
 		P07AndreusOpenerEffect.A_FAIL:
 			if String(o["why"]) == P07AndreusOpenerEffect.F_SHORT:

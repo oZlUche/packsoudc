@@ -9,6 +9,7 @@ extends RefCounted
 const O := preload("res://core/run/faith/p07_andreus_opener.gd")
 const E := preload("res://core/run/faith/p07_andreus_opener_effect.gd")
 const P := preload("res://core/run/faith/p07_andreus_opener_practice.gd")
+const W := preload("res://ui/game/p07_andreus_opener_window.gd")
 
 const SECONDS := 8.0
 const FOE_HP := 500.0
@@ -18,7 +19,7 @@ static func _fp(v: float) -> int:
 	return StatMath.from_float(v)
 
 
-## 短剑借数副本：{dmg, cd, cost, type（伤害类型）, hp_cost（改成付生命）}
+## 短剑借数副本：{dmg, cd, cost, type（伤害类型）, hp_cost（改成付生命）, self_hit（出手时先以效果途径伤自己这么多，再打对方）}
 static func _weapon(nums: Dictionary) -> ItemDef:
 	var d := P.borrowed(P.BORROW, {"dmg": float(nums.get("dmg", 10.0)), "cd": float(nums.get("cd", 1.0)), "cost": float(nums.get("cost", 5.0))})
 	for r in d.combat.rules:
@@ -45,6 +46,15 @@ static func _weapon(nums: Dictionary) -> ItemDef:
 				else:
 					costs.append(c as Cost)
 			rr.costs = costs
+		if nums.has("self_hit"):
+			var hurt := DealDamage.new()
+			hurt.target = CombatEffect.Target.SELF
+			hurt.damage_stat = &""
+			hurt.amount = float(nums["self_hit"])
+			hurt.direct_override = 0     # 效果途径（不是攻击）：不算一次命中
+			var fx: Array[CombatEffect] = [hurt]
+			fx.append_array(rr.effects)
+			rr.effects = fx
 	return d
 
 
@@ -204,12 +214,14 @@ static func run_bonus_raw(t: TestCase) -> void:
 	t.eq([int(ph["raw"]), int(ph["block"]), int(ph["amount"])], [int(rh["raw"]), int(rh["block"]), int(rh["amount"])], "物理 10 + 3 对格挡 5：和原伤 13 一样挡 5、掉 8，不绕过格挡")
 	t.eq([int(ph["block"]), int(ph["amount"])], [_fp(5.0), _fp(8.0)], "数值：挡 5，掉 8")
 
-	# 攻方自己的类型增伤（炽烈）在受伤前之前乘原始伤害，加值在受伤前才加进去：现状不吃这一乘区（请 Codex 定，见简报）
+	# damage-labels 裁定 A：牌面固定点数在武器与攻方增伤之后加入，再一起过守方倍率与防御
 	var blaze: Array = vul.duplicate()
 	blaze.append(_axis(StatAxes.FIRE_DAMAGE, 5, CombatEffect.Target.SELF))
 	var bon := _fight({"items": [["a", _weapon({"dmg": 10.0, "type": "fire"})]], "rules": blaze, "opener": {"prep": true}}, armored)
 	var bref := _fight({"items": [["a", _weapon({"dmg": 13.0, "type": "fire"})]], "rules": blaze}, armored)
-	t.eq([int(_nth(bon, "a")["raw"]), int(_nth(bref, "a")["raw"])], [_fp(14.5), _fp(14.95)], "现状（待 Codex 定）：【炽烈】15% 只放大原伤 10，+3 不放大：14.5；原伤 13 是 14.95")
+	t.eq([int(_nth(bon, "a")["raw"]), int(_nth(bref, "a")["raw"])], [_fp(14.5), _fp(14.95)], "裁定 A：【炽烈】15% 只放大原伤 10，+3 在其后加入：守方前 14.5（原伤 13 是 14.95）")
+	var bh := _nth(bon, "a")
+	t.eq([int(bh["absorbed"]), int(bh["amount"])], [_fp(4.0), _fp(11.95)], "之后照常过易伤 +10% 与护甲 4：掉 11.95")
 
 
 ## 第 4、6 条：反击按攻击途径能放出假退；掉没掉血定 +12 / +20；先手只看实际掉血，两者各判各的
@@ -254,7 +266,8 @@ static func run_reflect_and_cost(t: TestCase) -> void:
 	var paid := _fight(_feint_me({"dmg": 4.0, "cd": 0.5, "hp_cost": 3.0}), {"items": [["e1", _weapon({"dmg": 15.0, "cd": 1.2})]]})
 	var pe := P.line(paid, E.A_PREP_END)
 	t.eq([int(pe.get("t", -1)), int(pe.get("used", -1)), int(pe.get("amount", -1))], [_fp(0.5), 0, _fp(3.0)], "0.5 秒付 3 生命：先手中断，一次没用")
-	t.check([E.E_COST, E.E_SEEN].has(String(pe.get("why", ""))), "原因：付生命（现状写成「生命比先前少了」，见简报）")
+	t.eq(String(pe.get("why", "")), E.E_COST, "扣血当刻就认得出是支付（不等后到的事件）")
+	t.eq(P.lines(paid, E.A_PREP_END).size(), 1, "只中断一次，不重复提示")
 	t.eq([P.lines(paid, E.A_PREP).size(), int(_nth(paid, "b")["raw"])], [0, _fp(4.0)], "付了生命之后的那一下不加")
 	var pg := P.line(paid, E.A_GO)
 	t.eq([int(pg.get("t", -1)), int(pg.get("src_uid", 0)), pg.get("safe")], [_fp(1.2), int(paid["foe_uids"]["e1"]), false], "付生命不放假退：等到 1.2 秒敌方首击")
@@ -280,3 +293,36 @@ static func run_edge_3s(t: TestCase) -> void:
 			t.eq([hit.get("by"), int(hit.get("bonus", 0)), int(out["first"]["a"])], [E.BY_TIME, 12, _fp(3.0)], "%s：3 秒超时出手 +12" % tag)
 			t.check(P.line(out, E.A_GO).is_empty(), "%s：3 秒那一下反击不放手" % tag)
 			t.eq(P.lines(out, E.A_HIT).size(), 1, "%s：假退只加一次" % tag)
+
+
+## damage-labels「付生命」：扣血当刻中断，能确定是支付写「支付生命，先手中断」；只有生命差（同一下先打了自己）写「生命减少，先手中断」
+static func run_paid_or_lost(t: TestCase) -> void:
+	t.begin("QA-Faithless-Choice · damage-labels：付生命当刻中断并写「支付生命」；同一下先伤到自己只看得出生命差，写「生命减少」，不猜来源、不重复")
+	var lost := _fight(_feint_me({"dmg": 4.0, "cd": 0.5, "cost": 2.0, "self_hit": 2.0}), {"items": [["e1", _weapon({"dmg": 15.0, "cd": 1.2})]]})
+	var le := P.line(lost, E.A_PREP_END)
+	t.eq([le.get("why"), int(le.get("t", -1)), int(le.get("amount", -1)), int(le.get("used", -1))], [E.E_SEEN, _fp(0.5), _fp(2.0), 0],
+		"第二件出手先伤自己 2 再打：受伤前只看得出少了 2，记生命减少")
+	t.eq(P.lines(lost, E.A_PREP_END).size(), 1, "后到的伤害事件不再提示")
+	t.eq(P.lines(lost, E.A_PREP).size(), 0, "那一下不加")
+	var paid := _fight(_feint_me({"dmg": 4.0, "cd": 0.5, "hp_cost": 3.0}), {"items": [["e1", _weapon({"dmg": 15.0, "cd": 1.2})]]})
+	var w = W.new()
+	var was := UiText.lang
+	for lang in ["zh", "en"]:
+		UiText.lang = lang
+		var p_text: String = w._line(_as_line(P.line(paid, E.A_PREP_END)))
+		var l_text: String = w._line(_as_line(le))
+		t.eq([p_text, l_text], [W.tx("l_prep_paid") % [W.secs(_fp(0.5)), 3], W.tx("l_prep_lost") % [W.secs(_fp(0.5)), 3]], "%s：演练写法" % lang)
+	UiText.lang = "zh"
+	t.check(String(w._line(_as_line(P.line(paid, E.A_PREP_END)))).contains("支付生命，先手中断") and String(w._line(_as_line(le))).contains("生命减少，先手中断"), "中文用裁定原句")
+	UiText.lang = "en"
+	t.check(String(w._line(_as_line(P.line(paid, E.A_PREP_END)))).contains("Health spent. First Strike interrupted.") and String(w._line(_as_line(le))).contains("Health lost. First Strike interrupted."), "英文用裁定原句")
+	UiText.lang = was
+	w.free()
+
+
+## 一条开场记录当作演练时间线的一行
+static func _as_line(l: Dictionary) -> Dictionary:
+	var o := l.duplicate()
+	o["what"] = "line"
+	return o
+
