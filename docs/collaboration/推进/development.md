@@ -1211,3 +1211,7 @@ bash tools/warnings.sh           # 共 0 条
 - 实机：只有云端软件渲染。
 - 负重档（A11 用的测试流程开局没有负重上限）。
 - 两项历史问题（劈心动画、战斗飘字 339 偶发重叠）按 C 不在本 PR 修，等作者决定。
+
+## 2026-12-16 · 求饶天平读档丢第二笔与战败原因（修复线）
+
+- 修复交出：`fix/ransom-save-more` → main（基线 `7fee1063b`），代码 `0f8e2ad56`，简报 [2026-12-16-claude-ransom-save-more.md](2026-12-16-claude-ransom-save-more.md)。来源为一线报告，未建检验记录。
