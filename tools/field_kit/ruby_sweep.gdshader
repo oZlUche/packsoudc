@@ -11,10 +11,11 @@ float edge(vec2 a, vec2 b, vec2 p) {
 	return dot(vec2(-d.y,d.x),p-a);
 }
 
-float plane(vec2 p, float w, vec2 a, vec2 b, vec2 c, vec2 center, float gain) {
+// Return lighting and coverage together, using the same cuts for the inner pass.
+vec2 plane(vec2 p, float w, vec2 a, vec2 b, vec2 c, vec2 center, float gain) {
 	float dist = min(edge(a,b,p),min(edge(b,c,p),edge(c,a,p)));
 	float cover = smoothstep(-w,w,dist);
-	return cover*(0.21+facet_response(center,gain));
+	return vec2(cover*(0.21+facet_response(center,gain)),cover);
 }
 
 void fragment() {
@@ -31,7 +32,7 @@ void fragment() {
 	vec2 s = vec2(949,641), m = vec2(376,700), q = vec2(692,729);
 	vec2 tip = vec2(707,920), t = vec2(578,719);
 	vec2 left = vec2(407,420), right = vec2(831,447);
-	float light =
+	vec2 light =
 		plane(p,w,a,b,g,left,0.90)+plane(p,w,b,d,g,left,0.90)
 		+plane(p,w,d,e,g,left,0.90)+plane(p,w,e,f,g,left,0.90)
 		+plane(p,w,g,f,n,vec2(578,465),0.91)
@@ -48,6 +49,6 @@ void fragment() {
 		+plane(p,w,r,s,tip,vec2(828,712),0.79)
 		+plane(p,w,m,t,tip,vec2(550,778),0.67)
 		+plane(p,w,t,q,tip,vec2(659,788),0.94);
-	c.rgb = illuminate(c.rgb,p,light);
+	c.rgb = illuminate(c.rgb,p,light.x,clamp(light.y,0.0,1.0));
 	COLOR = c;
 }

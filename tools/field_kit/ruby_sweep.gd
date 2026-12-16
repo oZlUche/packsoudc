@@ -4,8 +4,8 @@ extends Control
 const FONT := preload("res://assets/fonts/serif_regular.otf")
 const Art := preload("res://tools/field_kit/art.gd")
 const SWEEP := preload("res://tools/field_kit/ruby_sweep.gdshader")
-const LABELS := ["A    宽光单扫", "C    往返双扫", "D    同向双扫"]
-const MODES := [1,3,4]
+const LABELS := ["A    宽光单扫", "D1    全幅双扫", "D2    内部回光"]
+const MODES := [1,4,5]
 const SLOTS := {
 	"gold_bar": Vector2i(0,0), "dried_fruit": Vector2i(2,0), "meat_stew": Vector2i(3,0),
 	"ale": Vector2i(0,1), "blood_ruby": Vector2i(2,1), "imperial_seal": Vector2i(3,1),
@@ -119,7 +119,7 @@ func _draw() -> void:
 	_label(state+"     ·     空格 暂停或继续     ·     S 变速     ·     V 切换格宽     ·     左右键逐帧",800,935,20,"c5ac8b")
 
 func _capture(dir: String, record: bool) -> void:
-	var samples := [0.0,0.62,0.70,0.78,0.90,1.02,1.10,1.65,1.18,0.70]
+	var samples := [0.0,0.62,0.70,0.78,0.90,1.04,1.10,1.65,1.16,1.20,1.00,1.16]
 	var frames := dir.path_join("frames")
 	if record:
 		DirAccess.make_dir_recursive_absolute(frames)
