@@ -83,8 +83,8 @@ static func run_clue_battle(t: TestCase) -> void:
 	t.eq(c.size(), 1, "有护甲的对手：一条线索")
 	if c.size() == 1:
 		var p: Dictionary = (c[0] as BattleEvent).payload
-		t.eq([p["mark"], p["value"], p["others"]], ["armor", 0, ["regen", "tempo"]], "护甲早已打空：实际 −0（照实）；还有恢复、攻击节奏")
-		t.eq(HuntDismantle.clue_text(p), "拆解第一档：护甲 −0。对手还有恢复、攻击节奏可拆", "战记那一句")
+		t.eq([p["mark"], p["value"], p["empty"], p["others"]], ["armor", 0, true, ["regen", "tempo"]], "护甲早已打空：实际 0（照实），标明已空；还有恢复、攻击节奏")
+		t.eq(HuntDismantle.clue_text(p), "拆解第一档：护甲已空，本档未削减。对手还有恢复、攻击节奏可拆", "战记那一句（QA-Hunt-Split：不写「护甲 −0」）")
 	UiText.lang = "en"
 	t.check(HuntDismantle.clue_text({"mark": "regen", "value": 2, "others": ["tempo"]}).begins_with("Dismantle stage 1: Recovery −2/s."), "英文")
 	UiText.lang = was
@@ -295,7 +295,7 @@ static func run_split_battle(t: TestCase) -> void:
 	if lines.size() == 1:
 		var p: Dictionary = lines[0]
 		t.eq([p["kind"], p["main"], p["target"], p["value"], p["main_value"]], ["replace", "armor", "regen", 2, 0], "改落恢复：每秒 −2（20 的 10% 向上取整）；主目标护甲第一档实际 −0")
-		t.eq(HuntDismantle.split_text(p), "分标第二档：每秒恢复 −2（副目标第一档）。主目标停在第一档：护甲 −0", "战记那一句：两个单位各写各的")
+		t.eq(HuntDismantle.split_text(p), "分标第二档：每秒恢复 −2（副目标第一档）。主目标停在第一档：护甲已空，本档未削减", "战记那一句：两个单位各写各的（QA-Hunt-Split：主目标护甲已空不写 −0）")
 	t.eq(_axis(split, StatAxes.REGEN_HP), -2, "恢复轴：只落 −2（副目标第一档）")
 	t.eq(_axis(plain, StatAxes.REGEN_HP), 0, "对照：原拆解不碰恢复")
 	var judge := P07HuntSplit.judge(P07HuntSplit.params(), P07HuntSplit.plan(&"armor", &"regen", P07HuntSplit.facts_of(CombatantRuntime.from_spec(foe, 1))),

@@ -50,11 +50,12 @@ func _reach(ctx: RuleContext, foe: CombatantRuntime, stage: int) -> void:
 	var d := P07HuntSplit.decide(numbers(), p, stage, P07HuntSplit.facts_of(foe))
 	var main := String(raw["primary"])
 	var line := {"effect": SkillMomentum.MECHANIC, "key": SPLIT_KEY, "kind": String(d["kind"]), "main": main,
-		"main_value": int(st.get("done1", 0)), "second": String(raw["secondary"]), "why": String(d["why"])}
+		"main_value": int(st.get("done1", 0)), "main_empty": bool(st.get("empty1", false)), "second": String(raw["secondary"]), "why": String(d["why"])}
 	if String(d["kind"]) != P07HuntSplit.D_REPLACE:
 		super._reach(ctx, foe, stage)
 		line["target"] = main
 		line["value"] = int(st.get("done2", 0))
+		line["empty"] = bool(st.get("empty2", false))
 		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, line)
 		return
 	st["stage"] = stage
@@ -67,4 +68,5 @@ func _reach(ctx: RuleContext, foe: CombatantRuntime, stage: int) -> void:
 	var done := _land(ctx, foe, m, side, total, delta) if delta > 0 else 0
 	line["target"] = String(m)
 	line["value"] = done
+	line["empty"] = m == ARMOR and bool(side.get("armor_was_empty", false))     # QA-Hunt-Split
 	ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, line)
