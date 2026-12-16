@@ -75,3 +75,36 @@
 1. 位置写法「（1 行 1 列）」/ "(row 1, col 1)" 是草稿。行、列按整块背包的格从左上数，背包本身没有标号，玩家要自己数格。
 2. 高亮借的是背包原有的框选描边，金色、细线。选择块挡住的格子（背包右半）上的描边会被盖住。若要更醒目，或要把背包提到选择块旁，请定。
 3. 战记里「让出 / 取回」等行如果带武器名，同名时同样分不清，不在这次范围内。
+
+## 补：战记同名武器（Codex 裁定 2026-12-16）
+
+裁定见 [QA-Sun-Run](https://github.com/oZlUche/packsoudc/blob/main/docs/collaboration/qa/未解决区/QA-Sun-Run.md)「2026-12-16 · 同名位置与战记口径」第 3 条：战记里同名武器按开战锁定时各自的位置区分，分别对应实际让出者与取回者；不从战后背包反查；旧战记缺当时位置照原名；只补显示。
+
+代码 `b7d8d01ba`：
+
+- `core/battle/faith/p07_sun_run_text.gd`：
+  - 「（1 行 1 列）」的写法移到这里（`where`），选择键和战记共用一份。
+  - 新 `twins(board)`：一张棋盘上名字不止一件的，记下实例编号到左上格。
+- `core/run/p07/p07_sun_run.gd`：`label_of` 改用上面两个，结果不变。
+- `core/battle/battle_narrator.gd`：`lines` 多收一个 `twins`（每方一张表）。借明各句（让出、取回、作废等）写武器名时，若该方的表里有这件，就在名字后带开战时的格。没给表时照原名。
+- `ui/battle/battle_view.gd`：`set_board` 拿到的就是编译时那张棋盘（实战取 `CombatantSpec.board`，回放取存下的那张），在这一刻记下 `twins`，之后背包怎么挪都不影响。回放旧战记没有存棋盘时不调 `set_board`，照原名。
+- 只改显示：选件、结算、存档、旧战记都不动。伤害统计和「使用 X 造成伤害」这类句子不在本次范围（见下）。
+
+测试 `tests/ui/test_qa_sun_run_name.gd` 新增两段：
+
+- `run_log_twins`：中英各一遍。同名两把一让一取时两边各带格，让出者、取回者不对调；只有一把的照原名；不给表（旧战记）照原名；战后把让出的那把挪到别格，战记仍写开战时的格。
+- `frame_view_twins`：战斗界面没放棋盘时照原名，放上开战那张棋盘后两边带格。
+
+变异：
+
+- 战记不看表、永远写原名：41 项里 4 项失败，见 [mutation_log_plain.txt](evidence/2026-12-16-qa-sun-run-name/mutation_log_plain.txt)。
+- 战斗界面不记表：41 项里 1 项失败，见 [mutation_log_view.txt](evidence/2026-12-16-qa-sun-run-name/mutation_log_view.txt)。
+
+相关套件见 [suites_log.txt](evidence/2026-12-16-qa-sun-run-name/suites_log.txt)：`qa_sun_run_name` 41、`sun_run` 176、`replay_book_472` 47、`jimie_trial_281` 40、`p04_facts` 77、`narrator` 55、`prebattle` 109，全部通过。`check_scripts` EXIT 0。warnings 本次 0 条，另有 3 条是 bake.gd 旧有的（#1364）。
+
+截图：一线工具种子 38 第 6 帧，中英大字号，战记写「制式短剑（1 行 1 列）在夜里取回 0.6。」/ "Issue Shortsword (row 1, col 1) takes back 0.6 in the night."，见证据目录 `p07_sun_*_large_6_cash_log.jpg`。这一场让出的是匕首，只有一把，照原名。
+
+### 留给 Codex
+
+同一张图里，左侧伤害统计列了两行「制式短剑」，战记的「安德烈乌斯使用制式短剑造成了 9 物理伤害」也分不清是哪一把。这两处不属于借明战记，本次没改。要不要同样带格，请 Codex 定。
+
