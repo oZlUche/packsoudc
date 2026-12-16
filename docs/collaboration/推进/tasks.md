@@ -12,12 +12,12 @@
 | [一线](发布/README.md#claude-1) | [1S #1518](https://github.com/oZlUche/packsoudc/pull/1518) → [1U 核心已核](acceptance.md#earth-drag) | [L1-01](发布/P07-L1-01.md) [核心已核](acceptance.md#earth-avoid) → [L1-02](发布/P07-L1-02.md) [主路径已核](acceptance.md#scout-block) → [L1-03](发布/P07-L1-03.md) [本局结算已核](acceptance.md#hunt-combat) → [L1-04](发布/P07-L1-04.md) [两牌主路径已核](acceptance.md#sun-and-faithless) → [L1-05](发布/P07-L1-05.md) [本局兑现已核](acceptance.md#sun-live) → [L1-06](发布/P07-L1-06.md) [A2 入口已核](acceptance.md#pantheon-graft) |
 | [二线](发布/README.md#claude-2) | [1T 演练已核](acceptance.md#faithless-choice) → [1V](发布/P07-1V.md) [部分通过](acceptance.md#scout-block) | [L2-01](发布/P07-L2-01.md) [演练已核](acceptance.md#hunt-combat) → [L2-02](发布/P07-L2-02.md) [借明演练已核](acceptance.md#sun-and-faithless) → [L2-03](发布/P07-L2-03.md) [同趟组合已核](acceptance.md#pantheon-trip) → [L2-04](发布/P07-L2-04.md) → [L2-05](发布/P07-L2-05.md) → [L2-06](发布/P07-L2-06.md) |
 
-[让手演练与藏身提示裁定](acceptance.md#skill-yield-core)。一线 [#1573](https://github.com/oZlUche/packsoudc/pull/1573) 已接 [L1-08 绕路与抢先](发布/P07-L1-08.md)，先交步行到达与来向。探头估时单独等检验，未核不收费。二线 [#1569](https://github.com/oZlUche/packsoudc/pull/1569) [技巧让手](发布/P07-L2-06.md) 已核单次调度及演练核心，补齐简报后按发布区接续。[藏身、狩猎与接枝](acceptance.md#hide-graft)、[万神院 A2](acceptance.md#pantheon-graft)和[压怒八问](acceptance.md#brute-rules)仍适用。
+[暗记验收和让手六问](acceptance.md#rush-yield)。一线 [#1573](https://github.com/oZlUche/packsoudc/pull/1573) 暗记 A1 主路径已核，继续抢先。探头未核不开放付费估时。二线 [#1569](https://github.com/oZlUche/packsoudc/pull/1569) 已交让手简报，[#1576](https://github.com/oZlUche/packsoudc/pull/1576) 已接占星师。保留[藏身提示](acceptance.md#skill-yield-core)与[狩猎和接枝裁定](acceptance.md#hide-graft)。本轮追加一线两单、二线三单。以下按[发布区](发布/README.md)独立认领。
 
 ### 12 月 16 日 · 后续候选
 
-- 一线交 A2 可用部分后，[L1-07 安德烈乌斯留空与探头实战](发布/P07-L1-07.md) → [L1-08 安德烈乌斯绕路与抢先实战](发布/P07-L1-08.md) → [L1-09 安德烈乌斯先手与佯退实战](发布/P07-L1-09.md) → [L1-10 蛮神压怒的真实试用](发布/P07-L1-10.md) → [L1-11 自然嫁接的真实试用](发布/P07-L1-11.md)。
-- 二线交 L2-04 后，先接 [L2-05 自然](发布/P07-L2-05.md) → [L2-06 技巧](发布/P07-L2-06.md) → [L2-07 占星师改星演练](发布/P07-L2-07.md) → [L2-08 拾荒者折返演练](发布/P07-L2-08.md) → [L2-09 马库斯军功牌布阵演练](发布/P07-L2-09.md)。
+- 一线交 A2 可用部分后，[L1-07 安德烈乌斯留空与探头实战](发布/P07-L1-07.md) → [L1-08 安德烈乌斯绕路与抢先实战](发布/P07-L1-08.md) → [L1-09 安德烈乌斯先手与佯退实战](发布/P07-L1-09.md) → [L1-10 蛮神压怒的真实试用](发布/P07-L1-10.md) → [L1-11 自然嫁接的真实试用](发布/P07-L1-11.md) → [L1-12 技巧让手的真实试用](发布/P07-L1-12.md) → [L1-13 万神院分组演练与原位返回](发布/P07-L1-13.md)。
+- 二线交 L2-04 后，先接 [L2-05 自然](发布/P07-L2-05.md) → [L2-06 技巧](发布/P07-L2-06.md) → [L2-07 占星师改星演练](发布/P07-L2-07.md) → [L2-08 拾荒者折返演练](发布/P07-L2-08.md) → [L2-09 马库斯军功牌布阵演练](发布/P07-L2-09.md) → [L2-10 布鲁图斯轻装与压舱演练](发布/P07-L2-10.md) → [L2-11 园丁采集与留籽演练](发布/P07-L2-11.md) → [L2-12 鉴宝师预查与鉴定演练](发布/P07-L2-12.md)。
 - 按[分支表](发布/README.md)逐单认领。缺少依赖时先交可独立部分，按顺序接下一张，正式开放另验。
 
 一线做出征、战斗和万神院入口，二线做独立规则与可操作演练。按 01 组修订衔接求饶、藏身和探头，保留原认领。上游先交可测接口，缺接口先做卡内独立段。每线只写一单，交件后直接继续。两线不互等。仅授权默认关闭的开发候选。[P06-6](发布/P06-6.md) 条件齐后仍由一线在下一交接点优先接回。
