@@ -16,10 +16,13 @@ extends FaithPerk
 @export var loot_bias: int = 20
 
 
-func compile_into(input: CompileInput, _board: GridInventory, _run: RunState) -> void:
+func compile_into(input: CompileInput, _board: GridInventory, run: RunState) -> void:
 	if part != 0:
 		return
-	input.rules.append(rule_at())
+	var rule := rule_at()
+	if P07HuntRun.clue_on(run):     # P07-L1-03：候选开关开着的那一局，第一档另记一条分标线索
+		(rule.effects[0] as HuntDismantle).clue = true
+	input.rules.append(rule)
 
 
 func rule_at() -> AbilityRule:

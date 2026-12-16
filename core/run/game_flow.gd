@@ -1739,6 +1739,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	JimiePath.plant(state)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核
 	if settings != null and settings.earth_trial and not tutorial_chapters().has(chapter):
 		P07EarthTrial.start(state, settings.save_slot, meta)     # P07-1E / 1F（带账号发现与偏好）：候选开关开着才有「分担防护」试用（出发时定，旧局没有）
+		P07HuntRun.start(state)     # P07-L1-03：狩猎「分标」线索与试用（同一开关，出发时定）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
@@ -2056,6 +2057,25 @@ func earth_trial_answer(w: String, accept: bool) -> String:
 	if run == null or run.is_over():
 		return ""
 	var why := P07EarthTrial.answer(run, w, accept)
+	save()
+	return why
+
+
+## P07-L1-03：现在这次普通选牌要不要附狩猎「分标」试用。返回窗口键；不附 = 空串
+func hunt_run_offer() -> String:
+	if run == null or run.is_over():
+		return ""
+	var w := P07HuntRun.offer(run)
+	if w != "":
+		save()
+	return w
+
+
+## P07-L1-03：跳过 / 接受这一时机的「分标」试用
+func hunt_run_answer(w: String, accept: bool) -> String:
+	if run == null or run.is_over():
+		return ""
+	var why := P07HuntRun.answer(run, w, accept)
 	save()
 	return why
 
@@ -2597,6 +2617,7 @@ func _adopt(state: RunState) -> void:
 		var replay_path := _record_replay(state, node, r, won)     # 472：本局回放簿
 		var earth := P07EarthEvents.receive(state, settings.save_slot, ev.last_battle, won) if settings != null and settings.earth_trial else []     # P07-1D
 		var earth_found := P07EarthTrial.on_battle(state, earth)     # P07-1E：普通 / 试用后传递交 1B；首次因试用多得防护 = 新发现
+		P07HuntRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-03：狩猎第一档的线索（只认真实战斗交来的结果）
 		_push({"screen": Screen.BATTLE, "node": node, "result": r, "won": won, "new_reactions": fresh,
 			"speaker": speaker, "bark_memory": bark_before, "bark_mid": BarkDef.mid_lines(b_type),
 			"player": ev.last_battle.get("player", null), "enemy": ev.last_battle.get("enemy", null),

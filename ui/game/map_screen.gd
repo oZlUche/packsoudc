@@ -1585,6 +1585,13 @@ func show_level_pick() -> bool:
 		lv.picked.connect(func(_card: StringName) -> void:
 			if is_instance_valid(box):
 				box.queue_free(), CONNECT_ONE_SHOT)     # 这一时机选完了牌：这一块跟着收（没答 = 这次不试，下次普通选牌再给）
+	var hunt := flow.hunt_run_offer()     # P07-L1-03：奉狩猎、见过第一档线索后，普通选牌附一块可跳过的「分标」试用
+	if hunt != "":
+		var hbox := P07HuntRunBox.new(flow, hunt)
+		panel.add_child(hbox)
+		lv.picked.connect(func(_card: StringName) -> void:
+			if is_instance_valid(hbox):
+				hbox.queue_free(), CONNECT_ONE_SHOT)
 	if CoachOverlay.due(flow, LEVEL_COACH):
 		_show_level_coach.call_deferred()     # 377：第一次升级讲一遍三选一（等这一帧排好版再指）
 	return true
@@ -1708,6 +1715,11 @@ func level_pick_open() -> bool:
 ## P07-1E：选牌框下那一块试用（没附 / 已经答了 = null）
 func earth_trial_box() -> EarthTrialBox:
 	return _level_pick.find_child("EarthTrial", true, false) as EarthTrialBox if _level_pick != null else null
+
+
+## P07-L1-03：选牌框下那一块「分标」试用（没附 / 已经答了 = null）
+func hunt_run_box() -> P07HuntRunBox:
+	return _level_pick.find_child("HuntRun", true, false) as P07HuntRunBox if _level_pick != null else null
 
 
 func level_pick_panel() -> LevelPickPanel:

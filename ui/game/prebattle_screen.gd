@@ -44,6 +44,8 @@ const RETREAT_ART := "battle/retreat_key"
 const RETREAT_W := 112.0
 ## 147：腰带里能在这儿用的（烟雾弹）一件一个按钮
 var _belt_row: HBoxContainer = null
+var _hunt_btn: Button = null     # P07-L1-03
+var _hunt_page: Control = null
 var _inv: Control
 ## 157：两边的名牌
 var _enemy_plate_node: Nameplate = null
@@ -138,6 +140,11 @@ func open(payload: Dictionary) -> void:
 			pb.tooltip_text = String(a["why"]) if pb.disabled else perk.describe()
 			pb.set_meta("perk_option", option)
 			buttons.add_child(pb)
+	# P07-L1-03：本趟接受了狩猎「分标」试用 —— 多一枚「分标」键，按下弹选择预览（二线判定接通前只能看，不改这一场）
+	if P07HuntRun.active(flow.run):
+		_hunt_btn = _button(P07HuntRun.tx("key"), func(): open_hunt_pick(), 14)
+		_hunt_btn.name = "HuntRunKey"
+		buttons.add_child(_hunt_btn)
 	# 136：脱身（安德烈乌斯）：这一场不打。166 补充一：主动技能藏着时不建
 	var slip := flow.slip_skill()
 	if slip != null and not RunSkills.ACTIVE_HIDDEN:
@@ -406,6 +413,42 @@ func _strip_gap() -> Control:
 
 
 ## 两排属性签（测试看）
+## P07-L1-03：弹「狩猎 · 分标」选择预览（遮罩 + 石板）。返回那一块（没开试用 / 没有对手 = null）
+func open_hunt_pick() -> P07HuntRunPick:
+	if not P07HuntRun.active(flow.run):
+		return null
+	if _hunt_page != null:
+		return hunt_pick()
+	var foe := P07HuntRun.foe_of(flow.run)
+	if foe == null:
+		return null
+	_hunt_page = _shade(0.72, true)
+	_hunt_page.name = "HuntRunPage"
+	_hunt_page.z_index = 10     # 遮罩建出来就已经加进本屏（[method _shade]）
+	var frame := _modal_panel(P07HuntRun.tx("plan_title"), 28)
+	_hunt_page.get_child(0).add_child(frame)
+	var st := P07HuntRun.stages(flow.run)
+	var pick := P07HuntRunPick.new(flow.run, foe, st.x, st.y)
+	frame.content.add_child(pick)
+	pick.closed.connect(close_hunt_pick)
+	return pick
+
+
+func close_hunt_pick() -> void:
+	if _hunt_page != null:
+		_hunt_page.queue_free()
+		_hunt_page = null
+
+
+## 测试用：「分标」键 / 预览那一块
+func hunt_button() -> Button:
+	return _hunt_btn
+
+
+func hunt_pick() -> P07HuntRunPick:
+	return _hunt_page.find_child("HuntRunPick", true, false) as P07HuntRunPick if _hunt_page != null else null
+
+
 func enemy_strip() -> StatsStrip:
 	return _enemy_strip
 
