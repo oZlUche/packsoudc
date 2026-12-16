@@ -71,6 +71,11 @@ func take(key: String) -> void:
 	taken.emit(key)
 
 
+## QA-Action-Ledger：这次没拿成（流程放回了原样）：可以再选一次
+func allow_retry() -> void:
+	_sent = false
+
+
 func tiles() -> Array[Button]:
 	var out: Array[Button] = []
 	for c in find_children("Take_*", "Button", true, false):

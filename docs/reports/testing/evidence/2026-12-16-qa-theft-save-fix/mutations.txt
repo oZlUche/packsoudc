@@ -1,0 +1,16 @@
+== steal_ignore_save / test_qa_theft_save exit 1 失败  8 / 39 项断言未通过，另有 0 项未覆盖
+== steal_ignore_save / test_p07_theft_pool_hand exit 0 通过  69 项断言，1 个套件，耗时 296 ms
+== pick_ignore_save / test_qa_theft_save exit 1 失败  4 / 40 项断言未通过，另有 0 项未覆盖
+== pick_ignore_save / test_p07_theft_pool_hand exit 0 通过  69 项断言，1 个套件，耗时 328 ms
+== no_theft_restore / test_qa_theft_save exit 1 失败  8 / 40 项断言未通过，另有 0 项未覆盖
+== no_theft_restore / test_p07_theft_pool_hand exit 0 通过  69 项断言，1 个套件，耗时 323 ms
+== no_loot_restore / test_qa_theft_save exit 1 失败  1 / 41 项断言未通过，另有 0 项未覆盖
+== no_loot_restore / test_p07_theft_pool_hand exit 0 通过  69 项断言，1 个套件，耗时 297 ms
+== no_tidy_first / test_qa_theft_save exit 1 失败  2 / 41 项断言未通过，另有 0 项未覆盖
+== no_tidy_first / test_p07_theft_pool_hand exit 0 通过  69 项断言，1 个套件，耗时 304 ms
+== no_tidy_save / test_qa_theft_save exit 1 失败  4 / 41 项断言未通过，另有 0 项未覆盖
+== no_tidy_save / test_p07_theft_pool_hand exit 0 通过  69 项断言，1 个套件，耗时 328 ms
+== old_hand_check / test_qa_theft_save exit 0 通过  41 项断言，1 个套件，耗时 4254 ms
+== old_hand_check / test_p07_theft_pool_hand exit 1 失败  2 / 69 项断言未通过，另有 0 项未覆盖
+== no_allow_retry / test_qa_theft_save_ui 失败  1 / 13 项断言未通过，另有 0 项未覆盖
+== no_save_branch_in_steal_try / test_qa_theft_save_ui 失败  1 / 14 项断言未通过，另有 0 项未覆盖
