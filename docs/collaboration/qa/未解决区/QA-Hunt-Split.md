@@ -24,3 +24,11 @@
 - [神坛说明](https://github.com/oZlUche/packsoudc/blob/4075f86cc33560e815e595c681c5a5890ee997de/core/text/ui_text.gd#L1474-L1477) 按档位标称比例显示，基础说明仍写「一半第一档」。[实战换算](https://github.com/oZlUche/packsoudc/blob/4075f86cc33560e815e595c681c5a5890ee997de/core/battle/faith/hunt_dismantle.gd#L200-L205) 按层取整，实测首档及分标副攻速均为 3 层即 9%。请统一中英文说明，标清按层取整及实际效果，复核原第二档总量和层差，勿修改战斗参数。恢复与减速触顶时将变化前后值和发现事实一起核对。
 - [当前提交](https://github.com/oZlUche/packsoudc/blob/4075f86cc33560e815e595c681c5a5890ee997de/core/run/p07/p07_hunt_run.gd#L212-L231) 在副标不在选项时会回填首项，提交复用预览逻辑。请核实空值、伪造或过期副标能否静默改选。确认应绑定所见主副标和本场，变化时拒绝并刷新，不自动确认替代项。二线 `5e1957b67` 已调整空主标的推荐解析，注意区别空副标。
 - [处刑者战记图](https://github.com/oZlUche/packsoudc/blob/4075f86cc33560e815e595c681c5a5890ee997de/docs/reports/testing/evidence/2026-12-16-p07-l1-03/p07_hunt_zh_large_7_split_log.jpg) 对应步骤 7。主线中文大字复跑时，在战斗上方看到含「双方自动补差价」的交易提示，左侧伤害统计盖到一部分战记。请区分工具残留与玩家可见界面，验证离开交易后战斗不留提示、战记可读。未确认发生于普通游玩。
+
+## 2026-12-16 · 分标与专拆的事件边界
+
+[规则决定](../../推进/acceptance.md#hunt-events)。以下为交接源码差异，尚无实战多发掉落的证据。与 #1536 的空甲显示修订分开核对，沿用本单。
+
+- [实战 `4075f86cc`](https://github.com/oZlUche/packsoudc/blob/4075f86cc33560e815e595c681c5a5890ee997de/core/run/p07/p07_hunt_run_split.gd#L44-L70) 改拆只发 `hunt_split`。回退走原第二档并附解释。[掉落判断](https://github.com/oZlUche/packsoudc/blob/4075f86cc33560e815e595c681c5a5890ee997de/core/run/faith/perks/hunt_dismantle_perk.gd#L51-L55) 当前只判断计数和是否为正。[演练 `5e1957b67`](https://github.com/oZlUche/packsoudc/blob/5e1957b670730b794365c282b87ef1e2bd15bba5/core/run/faith/p07_hunt_split_effect.gd#L68-L109) 每档都有同名明细，改拆还发 `hunt_stage2`。直接共用会把副目标第一档说成第二档，也可能将演练第一档误计为已到第二档。
+- 请检验线与修复线统一演练事件。用独立演练明细或隔离读取，保留原对照表的目标、前后值与原因。改拆不再报副目标到第二档，回退解释不另算一次。核对同场重复收件、回放、非本方、仅第一档、开战前无效、中途失效、空甲和真实削弱的差异。
+- 对比胜利后的专拆、分标与回退，按原条件核一次类别权重，件数不增，未到档与战败不因本机制增加权重。演练不写真实掉落、发现或进度。实战零削弱不记发现，真实副标削弱即使战败也保留。修订与复核 SHA 由检验线补入。

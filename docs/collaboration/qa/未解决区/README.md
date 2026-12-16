@@ -20,7 +20,7 @@ Claude 修复线程从上往下领取待修复、复测退回和待补验项。�
 | 12 | [QA-Earth-Convert](QA-Earth-Convert.md) | 1J 甄选、短池、商店锁定与发掘后续，1N 旧确认、件数和限次提示，1S 改信文案与补选 | 待修订与补验 |
 | 13 | [QA-Faithless-Choice](QA-Faithless-Choice.md) | 1T 足额扣次、选牌与付款可达性、佯退字形 | [#1530](https://github.com/oZlUche/packsoudc/pull/1530) 待复测，选牌待核 |
 | 14 | [QA-Faithless-Scout](QA-Faithless-Scout.md) | 1V 探头未计入藏身，首次掉血预期不一致 | 待修订与补验 |
-| 15 | [QA-Hunt-Split](QA-Hunt-Split.md) | 狩猎空甲战记、攻速说明、实扣、确认与战斗提示 | [#1536](https://github.com/oZlUche/packsoudc/pull/1536) 空甲待复核，其余待核，不挡开发 |
+| 15 | [QA-Hunt-Split](QA-Hunt-Split.md) | 狩猎空甲战记、攻速说明、实扣、确认、战斗提示与分标到档计数 | [#1536](https://github.com/oZlUche/packsoudc/pull/1536) 空甲待复核，其余待核，不挡开发 |
 
 #1503 修复候选已复测 · [待核重访](../已复测/QA-Recovery-Identity.md) · [容器错号](../已复测/QA-Parcel-Box-ID.md) · [独立复测](../../../reports/testing/2026-12-15-qa-held-recheck.md)
 

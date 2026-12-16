@@ -2,6 +2,29 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="hunt-events"></a>
+## 2026-12-16 · 狩猎分标的第二档记录与战利品
+
+[一线简报](https://github.com/oZlUche/packsoudc/blob/57b1586efbed3abb3e8ea6b23aa43c4bfbaa3a95/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-03-hunt-run.md)与[二线简报](https://github.com/oZlUche/packsoudc/blob/66dbc47e54ff3b9fe6621b07912f40d47e8a18f9/docs/collaboration/推进/工作中/claude-2/P07-L2-01.md)分别对应 `4075f86cc` 和 `5e1957b67`。本次对照两份源码回答规则问题。简报提交仅增改文档和证据，沿用[上次实测范围](#hunt-combat)，未新增掉落实测。
+
+**保留第三部分的胜利掉落偏向。** 玩家花了同样的有效命中达到第二档，分标放弃的是主目标加深。胜利后按原条件和原权重处理一次，不加掉落件数。发现另看副目标是否实际受到削弱，战败也能保留发现。
+
+| 本场情况 | 记录与计数 | 偏向与发现 |
+|---|---|---|
+| 未到第二档 | 保留已有第一档记录 | 不触发偏向，不记分标发现 |
+| 专拆，或开战前未成立分标 | 原 `hunt_stage2` 一次 | 胜利照旧，不记分标发现 |
+| 第二档改拆副目标 | 采用[一线实战](https://github.com/oZlUche/packsoudc/blob/4075f86cc33560e815e595c681c5a5890ee997de/core/run/p07/p07_hunt_run_split.gd#L44-L70)的 `hunt_split`，`kind=replace`，不另报副目标到达第二档 | 胜利照旧。副目标实扣为正才记发现。空甲零变化也耗掉本档 |
+| 第二档前副目标失效 | 原 `hunt_stage2` 记录主标加深。可附 `kind=original` 解释回退，只计一次到档 | 胜利照旧，不记分标发现 |
+
+按同场、本方、已结算的第二档判断一次。演练可保留逐档前后值供对照，不能把演练明细交给实战、收藏、掉落或进度统计。回放不重新发奖。[QA-Hunt-Split](../qa/未解决区/QA-Hunt-Split.md) 负责事件一致性与战利品边界，不阻塞两线续单。
+
+**界面用语**。沿用「分标」「先拆 / 再拆」「借物对照」「改拆」与公用目标名。演练对手名和英文线索可沿用，构造样例保留标注。把「没有可少的」写成「本档未削减」／“No reduction this stage.”，空甲沿用[已定文案](#hunt-combat)。减速与易伤可写实际增加层数，已有层数另列前后值。演练用「本次演练满足发现条件」，不写已收藏。
+
+- 确认后写「本场已选【攻击节奏】为副目标，开战时锁定。」／“Second target for this battle: Attack tempo. Locked when battle starts.” 目标名随选择替换。
+- 战记按实际结果写「第二档改拆攻击节奏，攻速 −9%。主目标护甲已空，第一档未削减。」／“Stage 2 switched to attack tempo. Attack speed −9%. Armor was already depleted at stage 1.” 数字来自本场。回退时直接说明副目标失效、继续拆主目标及本档实际变化。
+
+一线按 [L1-03](发布/P07-L1-03.md) 与 [L1-04](https://github.com/oZlUche/packsoudc/pull/1534) 的原交接点继续，账号收藏和手选主标仍待交。二线已接 [L2-02 日神借明](https://github.com/oZlUche/packsoudc/pull/1538)，优先交给 L1-05 可复用的相位、接收者和差额判定，勿回切排查。
+
 <a id="hunt-combat"></a>
 ## 2026-12-16 · 狩猎实战第二段与演练
 
