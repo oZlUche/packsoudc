@@ -101,7 +101,8 @@ static func run_a1(t: TestCase) -> void:
 	t.eq(_raws(h).slice(0, 3), [_fp(40.8), _fp(41.6), _fp(40.8)], "实际打出 40.8、41.6、40.8")
 	t.eq(_raws(b).slice(0, 3), [_fp(41.6), _fp(41.6), _fp(40.0)], "原来 41.6、41.6、40")
 	var f := P.line(h, E.A_FOUND)
-	t.eq([f.get("at"), f.get("delta"), f.get("amount")], [_fp(6.0), _fp(0.8), _fp(40.8)], "发现候选：原到期后 6 秒那一击，延后层多打 0.8 并落到对手身上")
+	t.eq([f.get("at"), f.get("delta"), f.get("amount"), f.get("lost"), f.get("shield")], [_fp(6.0), _fp(0.8), _fp(40.8), _fp(0.8), 0],
+		"发现候选：原到期后 6 秒那一击，延后层多打 0.8，对手实际多掉 0.8 生命（无甲）")
 	t.eq(String(P.line(h, E.A_END).get("why")), E.E_FOUND, "结论：有发现候选")
 	t.eq(P.lines(h, E.A_FOUND).size(), 1, "只记第一次")
 	t.eq(h["rolls"], b["rolls"], "随机抽取逐条相同")

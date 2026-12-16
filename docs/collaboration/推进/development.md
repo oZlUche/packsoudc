@@ -1215,3 +1215,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-0 大地免费试摆（claude-1）
 
 - 候选交出：`collab/p07-0-earth`，代码 `e60911562`（核心）+ `19b94710e`（界面）+ 字集修正，简报 [2026-12-15-claude-P07-0-earth.md](2026-12-15-claude-P07-0-earth.md)。
+
+## 2026-12-16 · QA-Brute-Delay 压怒发现按同一击实际差额（修复线）
+
+- `fix/QA-Brute-Delay` → `collab/p07-l2-04-brute-delay-r1`，可测 `f67068d36`，简报 [2026-12-16-claude-QA-Brute-Delay.md](2026-12-16-claude-QA-Brute-Delay.md)。

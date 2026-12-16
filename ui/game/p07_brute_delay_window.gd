@@ -90,8 +90,14 @@ const TEXT := {
 	"l_enter": {"zh": "%s 秒 · 暂存的 %s 层进入，持续到 %s 秒", "en": "%s s · the %s held stacks come in, until %s s"},
 	"l_now_end": {"zh": "%s 秒 · 即时那部分散了", "en": "%s s · the part working at once fades"},
 	"l_held_end": {"zh": "%s 秒 · 暂存那部分散了", "en": "%s s · the held part fades"},
-	"l_found": {"zh": "%s 秒 · 这一击靠暂存的层多打 %s", "en": "%s s · this hit does %s more from the held stacks"},
+	"l_found": {"zh": "%s 秒 · 这一击按层多算 %s，对手实际多掉%s", "en": "%s s · the held stacks add %s to this hit; the foe really loses %s more"},
 	"l_no_effect": {"zh": "%s 秒 · 这一击没打进去，不算", "en": "%s s · this hit did not land; it does not count"},
+	"l_no_same": {"zh": "%s 秒 · 这一击按层多算 %s，去掉暂存的层对手也掉得一样多，不算", "en": "%s s · the held stacks add %s to this hit, but the foe loses just as much without them; it does not count"},
+	"l_no_unsure": {"zh": "%s 秒 · 这一击按层多算 %s，不计入发现", "en": "%s s · the held stacks add %s to this hit; not counted as a discovery"},
+	"p_hp": {"zh": "生命 %s", "en": "%s Health"},
+	"p_armor": {"zh": "护甲 %s", "en": "%s Armor"},
+	"p_and": {"zh": "、", "en": " and "},
+	"p_bonus": {"zh": "对护甲多扣 %d%%", "en": "%d%% more against Armor"},
 	"l_lapse_dead": {"zh": "%s 秒 · 暂存的 %s 层还没进入，你已倒下", "en": "%s s · you are down before the %s held stacks come in"},
 	"l_lapse_end": {"zh": "%s 秒 · 战斗结束，暂存的 %s 层没进入，不带到下一战", "en": "%s s · the fight is over before the %s held stacks come in; nothing is carried over"},
 	"l_closed": {"zh": "这一战压不了：%s", "en": "Not this fight: %s"},
@@ -109,7 +115,7 @@ const TEXT := {
 	"chk_strikes": {"zh": "；%s都出手 %s 次", "en": "; %s struck %s times in both"},
 	"chk_same": {"zh": "两场一模一样（这一战没有压怒）", "en": "Both fights are the same (nothing was held this fight)"},
 	"chk_bad": {"zh": "两场的得层、出手或随机不一样", "en": "The fights' gains, strikes or random draws differ"},
-	"v_found": {"zh": "本次演练满足发现条件：%s 秒那一击，原样的怒气已经散了，暂存的层让它多打 %s", "en": "This practice meets the discovery condition: at %s s the rage would have faded, and the held stacks made that hit do %s more"},
+	"v_found": {"zh": "本次演练满足发现条件：%s 秒那一击，原样的怒气已经散了，暂存的层让对手多掉%s", "en": "This practice meets the discovery condition: at %s s the rage would have faded, and the held stacks made the foe lose %s more"},
 	"v_no_hit": {"zh": "暂存的层进来了，可原样散去后没有一击因此多打：不满足发现条件", "en": "The held stacks came in, but no hit after the rage would have faded did more: the discovery condition is not met"},
 	"v_bare": {"zh": "现在没有按怒气增伤的效果：层数变了，伤害没变，不满足发现条件", "en": "Nothing here does more damage per stack: the stacks changed, the damage did not. The discovery condition is not met"},
 	"v_not_in": {"zh": "暂存的层没能进入：不满足发现条件", "en": "The held stacks never came in: the discovery condition is not met"},
@@ -308,6 +314,22 @@ static func secs(fp: int) -> String:
 	return "%.1f" % StatMath.to_float(fp)
 
 
+## QA-Brute-Delay: what a hit line reckons the held stacks add (damage, else the armour bonus in percent)
+static func reckoned(line: Dictionary) -> String:
+	var d := int(line.get("delta", 0))
+	return num(d) if d > 0 or int(line.get("armor", 0)) <= 0 else tx("p_bonus") % int(line["armor"])
+
+
+## QA-Brute-Delay: what the target really lost more in a found hit: "Health x", "Armor y" or both
+static func really(line: Dictionary) -> String:
+	var parts: Array[String] = []
+	if int(line.get("lost", 0)) > 0:
+		parts.append(tx("p_hp") % num(int(line["lost"])))
+	if int(line.get("shield", 0)) > 0:
+		parts.append(tx("p_armor") % num(int(line["shield"])))
+	return tx("p_and").join(parts) if not parts.is_empty() else num(0)
+
+
 static func signed(fp: int) -> String:
 	if fp == 0:
 		return "0"
@@ -488,9 +510,15 @@ func time_lines() -> Array[String]:
 				out.append(tx("l_held_end") % t)
 			P07BruteDelayEffect.A_FOUND:
 				if has_source():
-					out.append(tx("l_found") % [secs(int(p["at"])), num(int(p["delta"]))])
+					out.append(tx("l_found") % [secs(int(p["at"])), reckoned(p), really(p)])
 			P07BruteDelayEffect.A_NO_EFFECT:
-				out.append(tx("l_no_effect") % secs(int(p["at"])))
+				match String(p.get("why", "")):
+					P07BruteDelayEffect.W_SAME:
+						out.append(tx("l_no_same") % [secs(int(p["at"])), reckoned(p)])
+					P07BruteDelayEffect.W_UNSURE:
+						out.append(tx("l_no_unsure") % [secs(int(p["at"])), reckoned(p)])
+					_:
+						out.append(tx("l_no_effect") % secs(int(p["at"])))
 			P07BruteDelayEffect.A_LAPSE:
 				out.append(tx("l_lapse_dead" if String(p["why"]) == P07BruteDelay.L_DEAD else "l_lapse_end") % [t, str(int(p["later"]))])
 	return out
@@ -551,7 +579,7 @@ func verdict_line() -> String:
 		return ""
 	var f: Dictionary = acc["found"]
 	if not f.is_empty() and has_source():
-		return tx("v_found") % [secs(int(f["at"])), num(int(f["delta"]))]
+		return tx("v_found") % [secs(int(f["at"])), really(f)]
 	var end := P07BruteDelayPractice.line(result["held"], P07BruteDelayEffect.A_END)
 	match String(end.get("why", "")):
 		P07BruteDelayEffect.E_NO_SOURCE:
@@ -590,11 +618,26 @@ func _flow(box: Node, nm: String) -> HFlowContainer:
 	return flow
 
 
+## QA-Brute-Delay (as QA-Faithless-Scout, ruling 2026-12-16): this window's chips only, not the stone theme. A chosen chip
+## reads in light ink on its dark stone; every chip takes keyboard focus and shows a gold ring then
 func _chip(flow: HFlowContainer, text: String, on: bool, cb: Callable) -> Button:
-	var b := StoneChip.make(text, cb)
+	var b := StoneChip.make(text, cb) as StoneChip
 	b.set_pressed_no_signal(on)
+	b.set_state_ink("on", INK)
+	b.focus_ring(GOLD)
 	flow.add_child(b)
 	return b
+
+
+## The chips the list shows now: "g<group>", "s<sample>", "r<rhythm>", "l<length>", "c<choice>"
+func chips() -> Dictionary:
+	var out := {}
+	for pair in [["g", group_keys], ["s", scene_keys], ["r", rhythm_keys], ["l", length_keys], ["c", choice_keys]]:
+		for k in (pair[1] as Dictionary):
+			var b: Variant = (pair[1] as Dictionary)[k]
+			if is_instance_valid(b) and b is StoneChip:
+				out[String(pair[0]) + String(k)] = b
+	return out
 
 
 func _refresh_list() -> void:
@@ -694,7 +737,15 @@ func _refresh() -> void:
 		return
 	_keep_left = (_list.get_parent() as ScrollContainer).scroll_vertical
 	_anchor = null
+	var focused := ""
+	var keys := chips()
+	for k in keys:
+		if (keys[k] as Control).has_focus():
+			focused = String(k)
 	_refresh_list()
+	keys = chips()
+	if focused != "" and keys.has(focused) and is_inside_tree():
+		(keys[focused] as Control).grab_focus()     # the list is built again: the focus stays on the same chip
 	_refresh_right()
 	(_right.get_parent() as ScrollContainer).scroll_vertical = 0     # results start at the top
 	_follow = 6

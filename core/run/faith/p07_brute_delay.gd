@@ -161,6 +161,81 @@ static func plain_stacks(active: int, later: int, now_alive: bool, held_alive: b
 #endregion
 
 
+#region the same hit (QA-Brute-Delay)
+## What the target was like just before own hit [param p] (taken in the hit's own before-damage step, which runs at the
+## same moment as the rest of the hit): Health, armour (-1 = none), and the factors of the target that scale the hit
+static func look_of(p: DamagePacket) -> Dictionary:
+	var v := p.victim
+	if v == null:
+		return {}
+	return {"hp0": v.resources.current(BattleStats.RES_HP),
+		"armor0": v.resources.current(BattleStats.RES_ARMOR) if v.resources.has(BattleStats.RES_ARMOR) else -1,
+		"type": String(p.type), "taken": v.axis_factor(StatAxes.DAMAGE_TAKEN), "by_type": v.taken_by_type_percent(p.type),
+		"elem": DamageResolver.element_body_hits(v, p.type), "elem_f": v.element_body_factor}
+
+
+## What hit [param p] does to its target from [param raw] with armour bonus [param bonus] (the hit's own percent, flat,
+## the block or aegis it met, the target's factors in [param look], the armour rule): {final, armor, hp}.
+## The same steps as [method DamageResolver.resolve] from the amount on; the hit itself is not changed
+static func hit_of(p: DamagePacket, look: Dictionary, raw: int, bonus: int) -> Dictionary:
+	var a := maxi(0, raw)
+	if p.percent != 0:
+		a = StatMath.mul(a, StatMath.ONE + p.percent)
+	a = maxi(0, a + p.flat)
+	if a > 0 and p.is_attack():
+		a = maxi(0, a - (p.block + p.aegis))     # the cut the hit really met: when it took the whole hit, any smaller hit is gone too
+	if a > 0:
+		var taken := int(look["taken"])
+		if taken < StatMath.ONE and p.ignore_reduction > 0:
+			taken = StatMath.ONE - StatMath.mul(StatMath.ONE - taken, StatMath.from_percent(maxi(0, 100 - p.ignore_reduction)))
+		if taken != StatMath.ONE:
+			a = maxi(0, StatMath.mul(a, taken))
+		var by_type := float(look["by_type"])
+		if by_type != 0.0:
+			a = maxi(0, StatMath.mul(a, StatMath.ONE + StatMath.from_float(by_type / 100.0)))
+		if bool(look["elem"]):
+			a = maxi(0, StatMath.mul(a, int(look["elem_f"])))
+	var armor := 0
+	var to_hp := a
+	var armor0 := int(look["armor0"])
+	if a > 0 and p.def().armor_absorbable and not p.penetration and armor0 >= 0:
+		var boosted := a
+		if bonus > 0:
+			boosted = StatMath.mul(a, StatMath.ONE + StatMath.from_percent(bonus))
+		var take := mini(armor0, boosted)
+		if take > 0:
+			armor = take
+		if boosted != a and take > 0:
+			@warning_ignore("integer_division")
+			to_hp = a - mini(a, (take * a) / maxi(1, boosted))
+		else:
+			to_hp = a - armor
+	return {"final": a, "armor": armor, "hp": mini(int(look["hp0"]), to_hp) if to_hp > 0 else 0}
+
+
+## What the held stacks really changed in landed hit [param p]: the hit worked out again with [param delta] less damage and
+## [param cut] less armour bonus, on the same target as in [param look]. {sure, hp, armor, whole}: hp / armor = how much
+## more Health / armour the target lost because of them (fixed point); whole = what the hit took in all.
+## Not sure (nothing is claimed) when the hit is not as worked out (the target held on at 0 Health, part of the Health
+## comes later, the type or the target changed in between, a heal) or [param look] is missing
+static func same_hit(p: DamagePacket, look: Dictionary, delta: int, cut: int) -> Dictionary:
+	var out := {"sure": false, "hp": 0, "armor": 0, "whole": 0}
+	if p == null or look.is_empty() or p.cancelled or p.inverted or p.pure or p.defer_percent > 0 or p.deferred > 0:
+		return out
+	if String(p.type) != String(look.get("type", "")):
+		return out
+	var real := hit_of(p, look, p.raw, p.armor_bonus)
+	out["whole"] = -p.applied + p.absorbed
+	if int(real["final"]) != p.final or int(real["armor"]) != p.absorbed or int(real["hp"]) != -p.applied:
+		return out
+	var plain := hit_of(p, look, maxi(0, p.raw - maxi(0, delta)), maxi(0, p.armor_bonus - maxi(0, cut)))
+	out["sure"] = true
+	out["hp"] = maxi(0, int(real["hp"]) - int(plain["hp"]))
+	out["armor"] = maxi(0, int(real["armor"]) - int(plain["armor"]))
+	return out
+#endregion
+
+
 #region reading a fight
 ## The trial's lines of a fight log ([constant BattleEvent.EFFECT_RESOLVED] with "effect" = [constant KEY]):
 ## [{t, act, ...}]
