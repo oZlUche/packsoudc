@@ -36,8 +36,9 @@ const SPLIT_KEY := "hunt_split"
 ## P07-L1-03 线索的局部文字（中 / 英）
 const CLUE_TEXT := {
 	"armor": {"zh": "护甲 −%d", "en": "Armor −%d"},
-	# QA-Hunt-Split：护甲已经打空时这一档拆不到东西，不写「护甲 −0」（zh 照验收原话；en 为草稿，待 Codex 定）
-	"armor_empty": {"zh": "护甲已空，本档未削减", "en": "Armor already empty, none taken this stage"},
+	# QA-Hunt-Split（验收定稿）：护甲真的是 0 时这一档拆不到东西；没有可靠空甲标记、也没拆到时只说本档未削减
+	"armor_empty": {"zh": "护甲已空，本档未削减", "en": "Armor depleted. No armor removed this stage."},
+	"armor_none": {"zh": "本档未削减护甲", "en": "No armor removed this stage."},
 	"regen": {"zh": "每秒恢复 −%d", "en": "Recovery −%d/s"},
 	"tempo": {"zh": "攻击速度 −%d%%", "en": "Attack speed −%d%%"},
 	"exposed": {"zh": "受到伤害 +%d%%", "en": "Damage taken +%d%%"},
@@ -126,12 +127,14 @@ func _reach(ctx: RuleContext, foe: CombatantRuntime, stage: int) -> void:
 		return
 	var done := _land(ctx, foe, m, st, total, delta)     # P07-L1-03：这一档实际拆掉多少（线索用）
 	st["done%d" % stage] = done
-	var empty := m == ARMOR and bool(st.get("armor_was_empty", false))     # QA-Hunt-Split：落下时护甲已经空了
+	var empty := m == ARMOR and bool(st.get("armor_was_empty", false))     # QA-Hunt-Split：落下时护甲真的是 0
+	var exact := float(st.get("armor_exact", 0.0)) if m == ARMOR else float(done)     # QA-Hunt-Split：护甲按定点精度拆掉多少
 	st["empty%d" % stage] = empty
+	st["exact%d" % stage] = exact
 	ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": SkillMomentum.MECHANIC, "key": "hunt_stage%d" % stage, "arg": "hunt.mark_" + String(m)})
 	if clue and stage == 1:
 		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": SkillMomentum.MECHANIC, "key": CLUE_KEY, "mark": String(m),
-			"value": done, "empty": empty, "others": others(m, foe)})
+			"value": done, "empty": empty, "exact": exact, "others": others(m, foe)})
 
 
 ## 把 [param m] 这一截削弱（比上一档多出来的 [param delta] 成，累计 [param total] 成）落到 [param foe] 身上；[param st] 记着这个目标的轴层数。
@@ -140,13 +143,16 @@ func _land(ctx: RuleContext, foe: CombatantRuntime, m: StringName, st: Dictionar
 	var done := 0
 	match m:
 		ARMOR:
-			# QA-Hunt-Split：落下这一刻护甲（按显示取整）已经是 0 = 已空；只量这一截拆掉的，这一下被护甲吸收的伤害不算
-			st["armor_was_empty"] = StatMath.to_int(foe.resources.current(BattleStats.RES_ARMOR)) <= 0
+			# QA-Hunt-Split：落下这一刻护甲（定点值，不按显示取整）真的是 0 = 已空；只量这一截拆掉的（定点精度另记），
+			# 这一下被护甲吸收的伤害不算
+			var had := foe.resources.current(BattleStats.RES_ARMOR)
+			st["armor_was_empty"] = had <= 0
+			st["armor_exact"] = 0.0
 			var cut := StatMath.mul(foe.resources.maximum(BattleStats.RES_ARMOR), StatMath.from_percent(delta))
 			if cut > 0:
-				var had := foe.resources.current(BattleStats.RES_ARMOR)
 				foe.resources.change(BattleStats.RES_ARMOR, -cut, BattleEvent.REASON_DAMAGE)
 				done = StatMath.to_int(had - foe.resources.current(BattleStats.RES_ARMOR))
+				st["armor_exact"] = StatMath.to_float(had - foe.resources.current(BattleStats.RES_ARMOR))
 		REGEN:
 			var regen := foe.stat(BattleStats.REGEN_HP, 0)
 			var flat := ceili(StatMath.to_float(StatMath.mul(regen, StatMath.from_percent(delta))))
@@ -182,24 +188,29 @@ static func split_text(payload: Dictionary) -> String:
 	var target := String(payload.get("target", ""))
 	if String(payload.get("kind", "")) != "replace":
 		return clue_tx("split_gone") % [UiText.t("hunt.mark_" + String(payload.get("second", ""))), UiText.t("hunt.mark_" + main)]
-	var v := int(payload.get("value", 0))
-	var mv := int(payload.get("main_value", 0))
-	return clue_tx("split") % [_amount(target, v, bool(payload.get("empty", v <= 0))), _amount(main, mv, bool(payload.get("main_empty", mv <= 0)))]
+	return clue_tx("split") % [_amount(target, int(payload.get("value", 0)), bool(payload.get("empty", false)), float(payload.get("exact", 0.0))),
+		_amount(main, int(payload.get("main_value", 0)), bool(payload.get("main_empty", false)), float(payload.get("main_exact", 0.0)))]
 
 
-## 一个目标的实际值，各用各的单位。护甲已空（[param empty]）写「护甲已空，本档未削减」（QA-Hunt-Split）
-static func _amount(m: String, v: int, empty: bool = false) -> String:
-	if m == String(ARMOR) and empty:
-		return clue_tx("armor_empty")
+## 一个目标的实际值，各用各的单位（QA-Hunt-Split，护甲）：真的已空（[param empty]）写「护甲已空，本档未削减」；
+## 拆到不足 1 点按定点精度写（[param exact]）；没拆到、又没有可靠的空甲标记（旧线索）写「本档未削减护甲」。
+## 英文整句自带句号，套进模板前去掉，免得和模板的标点重叠
+static func _amount(m: String, v: int, empty: bool = false, exact: float = 0.0) -> String:
+	if m == String(ARMOR):
+		if empty:
+			return clue_tx("armor_empty").trim_suffix(".")
+		if v <= 0 and exact > 0.0:
+			return clue_tx("armor").replace("%d", String.num(exact, 4))
+		if v <= 0:
+			return clue_tx("armor_none").trim_suffix(".")
 	return clue_tx(m) % v if CLUE_TEXT.has(m) else UiText.t("hunt.mark_" + m)
 
 
 ## 战记里那一句：「拆解第一档：护甲 −10。对手还有恢复可拆」/「……这名对手没有第二种可拆的本领」；
-## 护甲已空：「拆解第一档：护甲已空，本档未削减。对手还有……」
+## 护甲已空：「拆解第一档：护甲已空，本档未削减。对手还有……」；拆到 0.4：「护甲 −0.4」；旧线索没拆到：「本档未削减护甲」
 static func clue_text(payload: Dictionary) -> String:
 	var m := String(payload.get("mark", ""))
-	var v := int(payload.get("value", 0))
-	var s := clue_tx("head") % _amount(m, v, bool(payload.get("empty", v <= 0)))     # 没有 empty 的旧线索：护甲 0 按已空写
+	var s := clue_tx("head") % _amount(m, int(payload.get("value", 0)), bool(payload.get("empty", false)), float(payload.get("exact", 0.0)))
 	var rest: Array = payload.get("others", [])
 	if rest.is_empty():
 		return s + clue_tx("none")
@@ -211,11 +222,21 @@ static func clue_text(payload: Dictionary) -> String:
 
 ## 轴的层数按**总量**折（至少 1 层），减去已经落下的 —— 分两档落不会因为各自取整少一层
 static func _more_stacks(st: Dictionary, axis: StringName, total_percent: int) -> int:
-	var step := float(StatAxes.info(axis).get("step", 1.0))
-	var want := maxi(1, roundi(float(total_percent) / step))
+	var want := layers_for(axis, total_percent)
 	var had := int(st.get("stacks", 0))
 	st["stacks"] = want
 	return maxi(0, want - had)
+
+
+## 累计 [param total_percent] 成在 [param axis] 上折成几层（至少 1 层，按每层幅度四舍五入）。
+## QA-Hunt-Split：神坛说明照这个写实际效果（攻击节奏每层 3%：10% → 3 层 = 9%，20% → 7 层 = 21%）
+static func layers_for(axis: StringName, total_percent: int) -> int:
+	return maxi(1, roundi(float(total_percent) / float(StatAxes.info(axis).get("step", 1.0))))
+
+
+## [param axis] 每层幅度（%）
+static func step_of(axis: StringName) -> float:
+	return float(StatAxes.info(axis).get("step", 1.0))
 
 
 ## 到第 [param stage] 档时这个标记一共削弱几成

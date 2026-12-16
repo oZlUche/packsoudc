@@ -57,10 +57,13 @@ func modify_loot(ctx: LootContext, _node_type: StringName) -> void:
 
 func _summary() -> String:
 	match part:
-		1:
-			return UiText.t("perk.hunt_1") % [stage1, weaken1, exposed1]
+		1:     # QA-Hunt-Split：攻击节奏按层结算，写明折成几层、实际多少（不改战斗参数）
+			var step := HuntDismantle.step_of(StatAxes.ATTACK_SPEED)
+			var n1 := HuntDismantle.layers_for(StatAxes.ATTACK_SPEED, weaken1)
+			return UiText.t("perk.hunt_1") % [stage1, weaken1, TextTemplate.num(step), n1, TextTemplate.num(n1 * step), exposed1]
 		2:
-			return UiText.t("perk.hunt_2") % [stage2, weaken2, exposed2]
+			var n2 := HuntDismantle.layers_for(StatAxes.ATTACK_SPEED, weaken2)
+			return UiText.t("perk.hunt_2") % [stage2, weaken2, n2, TextTemplate.num(n2 * HuntDismantle.step_of(StatAxes.ATTACK_SPEED)), exposed2]
 		3:
 			return UiText.t("perk.hunt_3")
 	return UiText.t("perk.hunt") % [TextTemplate.num(point_gap_sec), stage1]
