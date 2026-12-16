@@ -45,3 +45,11 @@
 [#1573](https://github.com/oZlUche/packsoudc/pull/1573) `794735c89` · [实测路径与命令](../../../reports/testing/2026-12-16-andreus-marks.md)。中英大号自动图形第一帧暗记牌面圆框为空，第二帧走图后仍见选择出生点提示。与 L1-07 同类，补在本单，核 #1545 接入后是否仍缺图标，区分辅助走图和实际鼠标进入。暗记用来自两侧的短箭头识别。核缩放后额外百分点和合计是否可读、单向和双向签不挡操作。未确认常规手动流程残留提示。
 
 排查线补差集，核中断前后实到步、传送不加、改信、真实换章与核心点。换敌和搜索遭遇等已有构造样本，见报告。显示问题不挡 A2。
+
+### 12 月 16 日 · L1-08 抢先补验
+
+[#1573](https://github.com/oZlUche/packsoudc/pull/1573) `4b89d7e6c` · [主线定向记录](../../../reports/testing/2026-12-16-rush-star-core.md)。将原暗记的第三来向封顶与传送差集一并保留。抢先补核短首动不早于零、同名实例只改选中件、耐力与弹药照原规则、改信及存退后不能沿用失效选择。看板纸签沿用同级尺寸和字号设置，核小屏缩放及中英三档。
+
+调试加载 [rush_flow 第 149 行](https://github.com/oZlUche/packsoudc/blob/4b89d7e6c2e05fbf08e786e05ba7d49430531385/tests/ui/test_p07_andreus_rush_run_rush_flow.gd#L149) 报 result 与外层后声明变量同名，正常套件退出 0。只核该警告是否仍在，勿将测试变量警告判为战斗错误。
+
+[中英大号可对照的第 3 帧](https://github.com/oZlUche/packsoudc/tree/31bd4c5e1db882016c47d94a10673614e503c47b/docs/reports/testing/evidence/2026-12-16-p07-l1-08-rush/)两件装备按钮的选中差别较小，核是否能在确认前明确指出当前实物。实测第 1、2 帧仍见出生点提示，第 1 帧三张专属牌空圆，沿原单核合流效果。

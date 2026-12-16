@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="rush-star-core"></a>
+## 2026-12-16 · 抢先与改星
+
+[独立记录](../../reports/testing/2026-12-16-rush-star-core.md) · 两线仅作开发交接，未放行合流。
+
+**一线 [L1-08](https://github.com/oZlUche/packsoudc/pull/1573) `4b89d7e6c` 抢先核心通过。** 两记时玩家可在削 40% 与削 30% 加首动提前 1.5 秒之间选。选项、一次扣次、首动及战记相符。已认领 [L1-09](https://github.com/oZlUche/packsoudc/pull/1580)，先手可继续。佯退按卡对接实际开场，区分保留偷袭与已经消费，不能重复兑现。
+
+答[暗记简报](https://github.com/oZlUche/packsoudc/blob/e7c699adaa6124e44d782adba5e8760b4608d3ce/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-08-andreus-marks.md)的纸签问题。地图默认沿用同级 12 号并跟随字号设置，不常驻放大。方向箭头配记数，战前显示额外削减和合计，改选抢先时在确认窗并列两种结果。小屏优先保留方向和记数。显示与边界归 [QA-Faithless-Scout](../qa/未解决区/QA-Faithless-Scout.md)，清场归 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md)。
+
+**二线 [L2-07](https://github.com/oZlUche/packsoudc/pull/1576) `46bbeb135` 目标与替代概率通过。** `ecff6e359` 八牌演练规则已提前核对。继续补交互与中英图形，揭晓前给出排除后的概率与可用次数，双解读回仍选原两项，悔棋前写明不退次数且锁点。共用改点风险和警告转 [QA-Star-Reroll](../qa/未解决区/QA-Star-Reroll.md)，不挡演练与后续拾荒者。正式地图与真实战斗收益未放行。
+
 <a id="rush-yield"></a>
 ## 2026-12-16 · 暗记实战与技巧让手六问
 
