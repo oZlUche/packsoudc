@@ -68,3 +68,7 @@
 ### L1-06 · 第五行增量
 
 [#1551](https://github.com/oZlUche/packsoudc/pull/1551) [`179c4029d`](https://github.com/oZlUche/packsoudc/commit/179c4029d079740755f4b5f7ce33e584f1f3fdab) · [主线目录增补](../../../reports/testing/2026-12-16-hunt-main-brute-delay.md#opener-directory)。新增先手演练后，定向退出 0，2 个 CanvasItem RID、27,397 个实例及 5,132 个资源。大号双语各 9 帧，退出 0，各 5,054 个资源，纹理 RID 中 183、英 177。作为上面目录清场对照的新增样本，套件范围有变化，不据此推断泄漏。选中态归 [QA-Faithless-Scout](QA-Faithless-Scout.md)。
+
+### 12 月 16 日 · 万神院 A2 的退出对照
+
+[#1551](https://github.com/oZlUche/packsoudc/pull/1551) `bfc7766d3` · [本轮范围](../../../reports/testing/2026-12-16-pantheon-a2-nature-graft.md#hunt)。4 套件退出 0，有 2 个 CanvasItem RID、75,292 个 ObjectDB 实例、5,215 个资源。中英大号重放各 10 帧，各有 5,055 个资源，实例分别为 20,975 和 20,959。新套件增加同种子对战和多次存读，勿将不同套件间的总量差直接认作运行期增长。并入原清场对照。
