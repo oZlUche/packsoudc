@@ -1215,3 +1215,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-0 大地免费试摆（claude-1）
 
 - 候选交出：`collab/p07-0-earth`，代码 `e60911562`（核心）+ `19b94710e`（界面）+ 字集修正，简报 [2026-12-15-claude-P07-0-earth.md](2026-12-15-claude-P07-0-earth.md)。
+
+## 2026-12-16 · QA-Action-Ledger pool-order（fix-01）
+
+- [L2-15 原池结算顺序与混批同号身份](2026-12-16-claude-QA-Action-Ledger-Pool-Order.md)：`lock` 保留原批次顺序、按完整身份建抽取表；胜利按原序发、混批暂停一件不丢，普通批次抽取不变。代码 `e35933e4c`，分支 `fix/QA-Action-Ledger-Pool-Order` → `collab/p07-l2-15-theft-pool-r1`，勿合并。
