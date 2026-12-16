@@ -193,11 +193,11 @@ func _scroll_exact(act: String) -> void:
 	var whole := (UiText.t("log.time") % StatMath.to_float(int(row["t"]))) + "  " + P07BruteDelayRunText.log_text(row, func(_i: int) -> String: return "")
 	var hits: Array = []
 	for l in box.find_children("*", "RichTextLabel", true, false):
-		var rtl := l as RichTextLabel
-		var rows := rtl.get_parsed_text().split("\n")
+		var label := l as RichTextLabel
+		var rows := label.get_parsed_text().split("\n")
 		for i in rows.size():
 			if rows[i].strip_edges() == whole:
-				hits.append([rtl, i])
+				hits.append([label, i])
 	if hits.size() != 1:
 		_miss(act, "%d rows read \"%s\"" % [hits.size(), whole])
 		return
