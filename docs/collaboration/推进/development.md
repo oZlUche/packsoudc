@@ -1227,3 +1227,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-1F 战败后仍记得发现，由玩家选择下次是否加入（claude-1）
 
 - 候选交出：`collab/p07-1f-earth-memory-r1`（父版 1E `77cf03179`），认领 `7ff4084da`，代码 `510ef4f48`，PR [#1502](https://github.com/oZlUche/packsoudc/pull/1502) → `collab/p07-1e-earth-trial-r1`，简报 [2026-12-15-claude-1-P07-1F-earth-memory.md](2026-12-15-claude-1-P07-1F-earth-memory.md)，v11.95。请 Codex 定 3 点（文案、选用是否开局直接加入、开关位置）。下一单 1N。
+
+## 2026-12-15 · P07-1S 同一趟里试摆、选用和改信（claude-1）
+
+- 候选交出：`collab/p07-1s-earth-run-r1`（父版 1F `5a9e80cba`），认领 `c7935f3f5`，引入 1K/1P/1M/1I/1R/1J/1N（`8201ab681`…`b18532579`，来源见简报），本卡代码 `83f6c00d6` + `215280e4b`，PR [#1518](https://github.com/oZlUche/packsoudc/pull/1518) → `collab/p07-1f-earth-memory-r1`，简报 [2026-12-15-claude-1-P07-1S-earth-run.md](2026-12-15-claude-1-P07-1S-earth-run.md)，v11.99。请 Codex 定神坛预览新增两行的措辞。下一单按看板（P06-6 条件齐时切回）。
