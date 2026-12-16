@@ -62,7 +62,7 @@ const TEXT := {
 	"k_yes": {"zh": "确认", "en": "Confirm"},
 	"k_no": {"zh": "取消", "en": "Cancel"},
 	"g_pick": {"zh": "偷到了", "en": "Stolen"},
-	"item": {"zh": "%s（%d 格，重 %d）", "en": "%s (%d cells, weight %d)"},
+	"item": {"zh": "%s（%d 格，重 %d）", "en": "%s (cells %d, weight %d)"},
 	"k_take": {"zh": "拿走", "en": "Take it"},
 	"g_tidy": {"zh": "整理（丢掉的不退次数、不回到敌人身上）", "en": "Tidy (what is dropped gives nothing back)"},
 	"k_drop": {"zh": "丢掉 %s", "en": "Drop %s"},
