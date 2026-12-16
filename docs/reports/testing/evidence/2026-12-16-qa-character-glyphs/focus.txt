@@ -1,0 +1,4 @@
+通过  224 项断言，2 个套件，耗时 562 ms
+SCRIPT ERROR 数量 0
+EXIT=0
+EXIT=0
