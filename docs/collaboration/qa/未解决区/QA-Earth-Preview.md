@@ -154,3 +154,8 @@
 ### 12 月 16 日 · L1-16 A2 退出样本
 
 [#1655](https://github.com/oZlUche/packsoudc/pull/1655) `8cb0dd292`，定向退出 1（[菜单断言](QA-Action-Menu.md)），ObjectDB 55391、资源 6305，另有着色器、纹理与 RID 清理日志。中英大号取帧均退出 0，各剩 6316 个资源。沿原项记录，不据退出样本推断局内增长。
+
+<a id="theft-exit"></a>
+### 12 月 16 日 · L1-17 首手退出样本
+
+[#1669](https://github.com/oZlUche/packsoudc/pull/1669) `fb06fdf35`，[定向步骤](../../../reports/testing/2026-12-16-p07-theft-and-ten-slots.md)。Godot 4.7.1 无头单套件 38 项通过，退出 0，ObjectDB 27779、仍在用资源 4829。请沿退出项对照基线，核退出清理及重复运行变化。只记退出证据，未证明局内持续增长。
