@@ -1219,3 +1219,19 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P06-3 r2 每张地图一个遗失包裹（claude-1）
 
 - 候选交出：`collab/p06-3-map-parcels-r2`（基线 `5b83712af`），代码 `d0d26b5ef`，PR [#1454](https://github.com/oZlUche/packsoudc/pull/1454) → `collab/p06-2-protection`，简报 [2026-12-15-claude-1-P06-3-r2-map-parcels.md](2026-12-15-claude-1-P06-3-r2-map-parcels.md)。请 Codex 定 4 点（切片是否参与、券算不可保留、明细文字、写盘失败语义）。
+
+## 2026-12-15 · P06-4 r2 找到包裹，由玩家决定是否开启（claude-1）
+
+- 候选交出：`collab/p06-4-open-parcel-r2`（基线 `94b846a8d`），代码 `98877242d` + `085ff7045`，PR [#1466](https://github.com/oZlUche/packsoudc/pull/1466) → `collab/p06-3-map-parcels-r2`，简报 [2026-12-15-claude-1-P06-4-r2-open-parcel.md](2026-12-15-claude-1-P06-4-r2-open-parcel.md)。4B 仍是草稿未引入。请 Codex 定 4 点（措辞、调查画法、4B 接入方式、两文件写盘顺序）。
+
+## 2026-12-15 · QA-Recovery-Identity（4 r2）开包装不全不再删包、只记已开不再删来源（修复线）
+
+- 修复交出：`fix/QA-Recovery-Identity-r2` → `collab/p06-4-open-parcel-r2`，简报 [2026-12-15-claude-QA-Recovery-Identity-r2.md](2026-12-15-claude-QA-Recovery-Identity-r2.md)。
+
+## 2026-12-15 · P06-4 r2 接入 4B 开包判定（claude-1）
+
+- 回 [#1466](https://github.com/oZlUche/packsoudc/pull/1466) 追加：父版 `7ff68a294`（含检验线 QA-Recovery-Identity 修复与退回一），4B 快照 `bcff21965` 引入 `06612450c`，接线代码 `2cb5d1105` + `1cb79155c`，简报 [2026-12-15-claude-1-P06-4-r2-join-4b.md](2026-12-15-claude-1-P06-4-r2-join-4b.md)，v11.93。下一单 P07-1E。
+
+## 2026-12-15 · QA-Recovery-Identity 合流退回 + QA-Parcel-Box-ID + QA-Entrust-Coverage（修复线）
+
+- 修复交出：`fix/QA-Parcel-Held-View` → `collab/p06-4-open-parcel-r2`，代码 `b5a9bd650`，简报 [2026-12-15-claude-QA-Parcel-Held-View.md](2026-12-15-claude-QA-Parcel-Held-View.md)。

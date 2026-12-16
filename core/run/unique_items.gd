@@ -32,6 +32,8 @@ static func owned_ids(meta: MetaState, run: RunState = null, items: ItemDatabase
 				_add_insts(out, stored.nodes[k])
 		if run.pending_loot != null:
 			_add_insts(out, run.pending_loot.items())
+		if run.parcel_box != null:
+			_add_insts(out, run.parcel_box.items())     # P06-4 r2：开过的遗失包裹里剩下的
 		var ev := run.events
 		if ev != null:
 			if ev.current_search != null and ev.current_search.haul_box != null:

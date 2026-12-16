@@ -155,6 +155,10 @@ var build_sample: bool = false
 var build_sample_version: int = 0
 ## P06-3 r2：出发时 P06 试验开着（结算按出发状态收尾：中途关了照样按真实失败覆盖同图包裹）。没开不写键
 var p06_parcel: bool = false
+## P06-4 r2：这一趟的遗失包裹（落点、是否已开，[P06ParcelTrip]）。出发时这张图没包为空、不写键
+var parcel_trip: Dictionary = {}
+## P06-4 r2：开过的包裹在这一局里的容器（不算玩家的东西：取出来的才是；离开本局余物清掉）。没开为 null、不写键
+var parcel_box: GridInventory = null
 ## P04：正常战利品已经提交过几次（词条种子的「提交次数」）。没有不写键
 var loot_commits: int = 0
 ## 104：这一局获得过 / 置入过棋盘的道具种类（定义 id → true），给载荷的 first_in_run。跟着存档
@@ -1794,6 +1798,7 @@ func to_dict() -> Dictionary:
 		out["build_sample"] = build_sample_version
 	if p06_parcel:
 		out["p06_parcel"] = true     # P06-3 r2
+	P06ParcelTrip.to_save(self, out)     # P06-4 r2
 	if loot_commits > 0:
 		out["loot_commits"] = loot_commits
 	return out
@@ -2015,6 +2020,7 @@ static func from_dict(
 	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1
 	s.build_sample = s.build_sample_version > 0
 	s.p06_parcel = d.get("p06_parcel", false) == true     # P06-3 r2：只认 true
+	P06ParcelTrip.from_save(s, d, p_items)     # P06-4 r2
 	s.events.resume_search_rng = s.build_sample
 	s.loot_commits = int(d.get("loot_commits", 0))
 	for inst in s._owned_now():
