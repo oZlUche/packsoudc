@@ -92,6 +92,26 @@ static func search_tiers(items: ItemDatabase, r: Dictionary = rules()) -> Dictio
 			return {}
 		out[id] = int(r["tier"])
 	return out
+
+
+## QA-Bag-Save：局内存档里记的放行名单。只认配置名单里的包（是包、不是独有）、档位 = 配置档位；
+## 格式不对或任何一项不认，整份不认（这一局不放行）。不看开关：合法开局快照在来源关掉后照样读。配置本身有错也整份不认
+static func read_snapshot(raw: Variant, items: ItemDatabase, r: Dictionary = rules()) -> Dictionary:
+	var out := {}
+	if not (raw is Dictionary) or items == null or not (r.get("errors", []) as Array).is_empty():
+		return out
+	var ids: Array = r.get("ids", [])
+	var tier := int(r.get("tier", -1))
+	for k in raw:
+		var v: Variant = (raw as Dictionary)[k]
+		var whole := v is int or (v is float and is_equal_approx(float(v), roundf(float(v))))
+		if not (k is String or k is StringName) or not whole or int(v) != tier or not ids.has(StringName(String(k))):
+			return {}
+		var d := items.get_def(StringName(String(k)))
+		if d == null or not d.is_bag or d.is_unique():
+			return {}
+		out[StringName(String(k))] = tier
+	return out
 #endregion
 
 

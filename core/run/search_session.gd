@@ -444,7 +444,9 @@ static func candidates(p_rules: SearchRules, p_items: ItemDatabase, rarity_cap: 
 			out.append(id)
 	for id in p_tier:
 		var sid := StringName(id)
-		if not out.has(sid) and p_items.get_def(sid) != null and (rarity_cap < 0 or int(p_tier[id]) <= rarity_cap):
+		var td := p_items.get_def(sid)
+		# QA-Bag-Save：只放行非独有的包（和 P06BagAccess.search_tiers 同一条），别的定义不借这条路进普通池
+		if not out.has(sid) and td != null and td.is_bag and not td.is_unique() and (rarity_cap < 0 or int(p_tier[id]) <= rarity_cap):
 			out.append(sid)
 	Ids.sort(out)
 	return out

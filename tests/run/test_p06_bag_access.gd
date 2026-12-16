@@ -180,8 +180,8 @@ static func run_flow_switch(t: TestCase) -> void:
 	legacy.erase("p06_bags")
 	var old := RunState.from_dict(legacy, run.chapter, c.items, c.enemies, c.sets)
 	t.check(old != null and old.p06_bags.is_empty(), "缺键的旧局不补开")
-	t.eq(RunState.read_p06_bags({"messenger_pack": 9, "": 2, "sacrifice_box": 2.5, "lone_king_pack": 2}, true), {&"lone_king_pack": 2}, "存档里格式不对的条目不认")
-	t.eq(RunState.read_p06_bags({"messenger_pack": 2}, false), {}, "不是构筑小样的局不认")
+	t.eq(RunState.read_p06_bags({"messenger_pack": 9, "": 2, "sacrifice_box": 2.5, "lone_king_pack": 2}, true, c.items), {}, "存档里有格式不对或名单外的条目：整份不认（QA-Bag-Save）")
+	t.eq(RunState.read_p06_bags({"messenger_pack": 2}, false, c.items), {}, "不是构筑小样的局不认")
 	_on()
 	var normal: MapNode = null
 	var res: MapNode = null

@@ -1633,18 +1633,10 @@ func _merchant_owns(uid: int) -> bool:
 
 ## 来源不代表所有权。成交前即使已经拖到棋盘，货物也仍属于商人。
 ## P06-2A：存档里的放行名单 → id → 档位（0～4 的整数）。不是构筑小样的局、格式不对的条目一律不认
-static func read_p06_bags(raw: Variant, sample: bool) -> Dictionary:
-	var out := {}
-	if not sample or not (raw is Dictionary):
-		return out
-	for k in raw:
-		var v: Variant = (raw as Dictionary)[k]
-		if not (k is String or k is StringName) or String(k) == "":
-			continue
-		var whole := v is int or (v is float and is_equal_approx(float(v), roundf(float(v))))
-		if whole and int(v) >= 0 and int(v) <= 4:
-			out[StringName(String(k))] = int(v)
-	return out
+static func read_p06_bags(raw: Variant, sample: bool, p_items: ItemDatabase) -> Dictionary:
+	if not sample:
+		return {}
+	return P06BagAccess.read_snapshot(raw, p_items)     # QA-Bag-Save：按配置名单与档位核对，异常项整份不认
 
 
 func record_source(item: ItemInstance, source: String, parents: Array = [], source_uid: int = -1) -> void:
@@ -2036,7 +2028,7 @@ static func from_dict(
 	s.build_sample = s.build_sample_version > 0
 	s.events.resume_search_rng = s.build_sample
 	s.loot_commits = int(d.get("loot_commits", 0))
-	s.p06_bags = read_p06_bags(d.get("p06_bags", {}), s.build_sample)
+	s.p06_bags = read_p06_bags(d.get("p06_bags", {}), s.build_sample, s.items)
 	for inst in s._owned_now():
 		var why := TempLayers.sanitize(inst as ItemInstance)
 		if not why.is_empty():
