@@ -6,3 +6,7 @@
 - **证据**　[动作表](https://github.com/oZlUche/packsoudc/blob/9971cfb758f860a24b12be415a5f003bce986364/core/run/faith/p07_action_choice.gd#L243-L253)只按角色与持牌添加假退迎战。搜索、伏击和猎手的原流程排除条件只用于偷取。[开关对照](https://github.com/oZlUche/packsoudc/blob/9971cfb758f860a24b12be415a5f003bce986364/tests/run/test_p07_action_choice.gd#L85-L91)没有带牌，[持牌遍历](https://github.com/oZlUche/packsoudc/blob/9971cfb758f860a24b12be415a5f003bce986364/tests/run/test_p07_action_choice.gd#L260-L275)检查副作用，没有核按钮。100 项通过仍未覆盖此组合。此处静读，检验线核实实际输出与可达性。
 - **预期**　给安德烈乌斯带 01S4，初到、可开战。分别对照开关两侧、未持牌、只持本牌、同时持 01S5。搜索遭遇、伏击、猎手不得多出假退或第二次离开机会。普通与精英固定战点允许，核心与强制剧情按主线第 3 问。原偷袭资格要独立保留。再核偷取失手可选、概率脱身失败直接开战无二选、零次、选物中和整理中。数量、焦点、快捷键与实际可提交动作一致。
 - **交接**　排查 Codex 先对照 A2 后续提交，从候选另派修复和补测，已覆盖则只补证据。不抢开发分支，不改旧演练，不带入 P05。附前后同输入表、SHA、Godot 4.7.1 命令、退出码及未接场景，复测归本单。字形「佯」沿用 [QA-Faithless-Choice](QA-Faithless-Choice.md)。
+
+## 12 月 16 日 · 独立定向
+
+[#1642](https://github.com/oZlUche/packsoudc/pull/1642) 9971cfb75，42 组初到组合，另测 6 个零次阶段。搜索、被伏击、猎手持 01S4（含叠持 01S5）多列可用 feint，共 6 例，退出 1。限 A1 演练表，局部处理。建议 A2 按正常备战入口过滤，保留原偷袭。强制开战绕过选择页，核偷取失手例外。待 A2 交代码后对照，修复分支、PR 与复测待回填。[输入、命令及范围](../../../reports/testing/2026-12-16-qa-4b-feint.md)。

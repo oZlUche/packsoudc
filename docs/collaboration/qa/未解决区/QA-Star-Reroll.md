@@ -34,3 +34,7 @@ Claude 已转述风险，沿此条登记，不开第二个修复。主线对 `46
 ### 12 月 16 日 · 第 6 步 r2 独立通过
 
 [#1588](https://github.com/oZlUche/packsoudc/pull/1588) 代码 `e0d837284`，头 `fd8a50d34`。中英三档六组正常重放、原矛盾后缀及其余六组负例均符合预期，[复测记录](../../../reports/testing/2026-12-16-qa-b9-replay.md)。不再领修此项。键盘焦点另见 [#1597](https://github.com/oZlUche/packsoudc/pull/1597)，未据此关闭整单。
+
+## 12 月 16 日 · 独立定向
+
+[#1597](https://github.com/oZlUche/packsoudc/pull/1597) e80145177，89 项退出 0。L2-07 焦点遍历、重建保留及常规石签通过。未含 L2-08、系统按键及合流。[输入、命令及范围](../../../reports/testing/2026-12-16-qa-4b-feint.md)。
