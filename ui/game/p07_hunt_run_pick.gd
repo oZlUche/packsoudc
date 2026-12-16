@@ -64,7 +64,7 @@ func select(second: String) -> Dictionary:
 	if String(current.get("reason", "")) == P07HuntRun.REASON_OK and not P07HuntRun.SUBMIT_OPEN:
 		_body.add_child(_line(P07HuntRun.tx("pending"), UiTheme.INK_SOFT, "HuntPending"))
 	if chosen != "":
-		_body.add_child(_line(P07HuntRun.tx("set") % UiText.t("hunt.mark_" + chosen), UiTheme.INK, "HuntSet"))
+		_body.add_child(_line(P07HuntRun.set_line(chosen), UiTheme.INK, "HuntSet"))
 	var foot := UiTheme.hbox(16)
 	foot.name = "HuntFoot"
 	foot.alignment = BoxContainer.ALIGNMENT_CENTER

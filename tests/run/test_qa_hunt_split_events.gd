@@ -24,6 +24,17 @@ static func run_split_lines(t: TestCase) -> void:
 	UiText.lang = was
 
 
+static func run_set_line(t: TestCase) -> void:
+	t.begin("QA-Hunt-Split · 确认后那句按验收定稿：目标名随选择替换（中文【】、英文冒号后首字母大写）")
+	var was := UiText.lang
+	UiText.lang = "zh"
+	t.eq([P07HuntRun.set_line("tempo"), P07HuntRun.set_line("regen")], ["本场已选【攻击节奏】为副目标，开战时锁定。", "本场已选【恢复】为副目标，开战时锁定。"], "中文")
+	UiText.lang = "en"
+	t.eq([P07HuntRun.set_line("tempo"), P07HuntRun.set_line("armor")],
+		["Second target for this battle: Attack tempo. Locked when battle starts.", "Second target for this battle: Armor. Locked when battle starts."], "英文（裁定原文）")
+	UiText.lang = was
+
+
 static func run_discovery(t: TestCase) -> void:
 	t.begin("QA-Hunt-Split · 发现：改拆后副目标实扣为正才记（残甲 0.4 也算），空甲零变化、回退不记；非本方不收；同一结果再交不重记")
 	for c in [["零变化", {"value": 0, "empty": true, "exact": 0.0}, "replace", 0, false], ["残甲 0.4", {"value": 0, "empty": false, "exact": 0.4}, "replace", 0, true],

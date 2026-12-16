@@ -215,7 +215,7 @@ static func frame_pick_panel(t: TestCase, root: Window) -> void:
 	pick.submitted.connect(func(x: String) -> void: sent[0] = x)
 	ok.pressed.emit()
 	t.eq(sent[0], "tempo", "确认：交出副目标攻击节奏")
-	t.eq((pick.find_child("HuntSet", true, false) as Label).text if pick.find_child("HuntSet", true, false) != null else "", "这一场已定：第二档改拆攻击节奏。开战时锁定。", "写明这一场已定")
+	t.eq((pick.find_child("HuntSet", true, false) as Label).text if pick.find_child("HuntSet", true, false) != null else "", "本场已选【攻击节奏】为副目标，开战时锁定。", "写明这一场已定（QA-Hunt-Split：验收定稿）")
 	t.check(pick.find_children("HuntSecond_*", "Button", true, false).all(func(b: Button) -> bool: return b.disabled), "定了：副目标键先灰（取消再换）")
 	var undo := pick.find_child("HuntCancel", true, false) as Button
 	t.not_null(undo, "「取消分标」")
