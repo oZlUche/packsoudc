@@ -36,6 +36,8 @@ const SPLIT_KEY := "hunt_split"
 ## P07-L1-03 线索的局部文字（中 / 英）
 const CLUE_TEXT := {
 	"armor": {"zh": "护甲 −%d", "en": "Armor −%d"},
+	# QA-Hunt-Split：护甲已经打空时这一档拆不到东西，不写「护甲 −0」（zh 照验收原话；en 为草稿，待 Codex 定）
+	"armor_empty": {"zh": "护甲已空，本档未削减", "en": "Armor already empty, none taken this stage"},
 	"regen": {"zh": "每秒恢复 −%d", "en": "Recovery −%d/s"},
 	"tempo": {"zh": "攻击速度 −%d%%", "en": "Attack speed −%d%%"},
 	"exposed": {"zh": "受到伤害 +%d%%", "en": "Damage taken +%d%%"},
@@ -124,10 +126,12 @@ func _reach(ctx: RuleContext, foe: CombatantRuntime, stage: int) -> void:
 		return
 	var done := _land(ctx, foe, m, st, total, delta)     # P07-L1-03：这一档实际拆掉多少（线索用）
 	st["done%d" % stage] = done
+	var empty := m == ARMOR and bool(st.get("armor_was_empty", false))     # QA-Hunt-Split：落下时护甲已经空了
+	st["empty%d" % stage] = empty
 	ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": SkillMomentum.MECHANIC, "key": "hunt_stage%d" % stage, "arg": "hunt.mark_" + String(m)})
 	if clue and stage == 1:
 		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": SkillMomentum.MECHANIC, "key": CLUE_KEY, "mark": String(m),
-			"value": done, "others": others(m, foe)})
+			"value": done, "empty": empty, "others": others(m, foe)})
 
 
 ## 把 [param m] 这一截削弱（比上一档多出来的 [param delta] 成，累计 [param total] 成）落到 [param foe] 身上；[param st] 记着这个目标的轴层数。
@@ -136,6 +140,8 @@ func _land(ctx: RuleContext, foe: CombatantRuntime, m: StringName, st: Dictionar
 	var done := 0
 	match m:
 		ARMOR:
+			# QA-Hunt-Split：落下这一刻护甲（按显示取整）已经是 0 = 已空；只量这一截拆掉的，这一下被护甲吸收的伤害不算
+			st["armor_was_empty"] = StatMath.to_int(foe.resources.current(BattleStats.RES_ARMOR)) <= 0
 			var cut := StatMath.mul(foe.resources.maximum(BattleStats.RES_ARMOR), StatMath.from_percent(delta))
 			if cut > 0:
 				var had := foe.resources.current(BattleStats.RES_ARMOR)
@@ -176,17 +182,24 @@ static func split_text(payload: Dictionary) -> String:
 	var target := String(payload.get("target", ""))
 	if String(payload.get("kind", "")) != "replace":
 		return clue_tx("split_gone") % [UiText.t("hunt.mark_" + String(payload.get("second", ""))), UiText.t("hunt.mark_" + main)]
-	return clue_tx("split") % [_amount(target, int(payload.get("value", 0))), _amount(main, int(payload.get("main_value", 0)))]
+	var v := int(payload.get("value", 0))
+	var mv := int(payload.get("main_value", 0))
+	return clue_tx("split") % [_amount(target, v, bool(payload.get("empty", v <= 0))), _amount(main, mv, bool(payload.get("main_empty", mv <= 0)))]
 
 
-static func _amount(m: String, v: int) -> String:
+## 一个目标的实际值，各用各的单位。护甲已空（[param empty]）写「护甲已空，本档未削减」（QA-Hunt-Split）
+static func _amount(m: String, v: int, empty: bool = false) -> String:
+	if m == String(ARMOR) and empty:
+		return clue_tx("armor_empty")
 	return clue_tx(m) % v if CLUE_TEXT.has(m) else UiText.t("hunt.mark_" + m)
 
 
-## 战记里那一句：「拆解第一档：护甲 −10。对手还有恢复可拆」/「……这名对手没有第二种可拆的本领」
+## 战记里那一句：「拆解第一档：护甲 −10。对手还有恢复可拆」/「……这名对手没有第二种可拆的本领」；
+## 护甲已空：「拆解第一档：护甲已空，本档未削减。对手还有……」
 static func clue_text(payload: Dictionary) -> String:
 	var m := String(payload.get("mark", ""))
-	var s := clue_tx("head") % _amount(m, int(payload.get("value", 0)))
+	var v := int(payload.get("value", 0))
+	var s := clue_tx("head") % _amount(m, v, bool(payload.get("empty", v <= 0)))     # 没有 empty 的旧线索：护甲 0 按已空写
 	var rest: Array = payload.get("others", [])
 	if rest.is_empty():
 		return s + clue_tx("none")
