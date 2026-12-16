@@ -75,7 +75,7 @@ const TEXT := {
 	"h_mine": {"zh": "%s（你的选择）", "en": "%s (your choice)"},
 	"c_at": {"zh": "%s 秒", "en": "%s s"},
 	"c_hit": {"zh": "%s 层 · %s", "en": "%s stacks · %s"},
-	"c_wait": {"zh": "（暂存 %s）", "en": " (%s held)"},
+	"c_wait": {"zh": "\n暂存 %s", "en": "\n%s held"},
 	"c_none": {"zh": "—", "en": "—"},
 	"row_dealt": {"zh": "共打出", "en": "Total dealt"},
 	"row_end": {"zh": "结局", "en": "Outcome"},
@@ -455,7 +455,7 @@ func end_cell(r: Dictionary) -> String:
 			return tx("c_foe_down") % secs(int(r["end"]))
 		1:
 			return tx("c_me_down") % secs(int(r["end"]))
-	return tx("c_full") % secs(int(r["end"]))
+	return tx("c_full") % _f(float(row().get("seconds", P07BruteDelayPractice.SECONDS)))     # the length picked (the fight's last beat can fall just before it)
 
 
 ## The held fight's gains and its own lines, by time, in words

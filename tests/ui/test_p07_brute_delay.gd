@@ -102,6 +102,7 @@ static func frame_brute_delay_flow(t: TestCase, root: Window) -> void:
 		w.fight_key.pressed.emit()
 		text = w.report_text()
 		t.check(_stacks(w, "held") == [4] and text.contains(W.tx("v_no_hit")) and text.contains(W.tx("n_down") % "0.8"), "%s：慢手又提前结束：只出手一次，如实写净少 0.8" % lang)
+		t.eq(_col(w, 1)[-1], W.tx("c_full") % "4.5", "%s：结局写所选的 4.5 秒" % lang)
 		(w.scene_keys["a1_odd"] as Button).pressed.emit()
 		t.eq([w.scene, w.rhythm, w.length, w.choice, w.result], ["a1_odd", P.RHYTHM_FAST, P.LENGTH_FULL, W.HOLD, {}], "%s：换样本：快手、打满、压一半，结果清掉" % lang)
 		(w.length_keys[P.LENGTH_EARLY] as Button).pressed.emit()

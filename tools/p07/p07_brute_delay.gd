@@ -227,7 +227,8 @@ func _do(step: String) -> void:
 			_fight()
 			_expect("over at 4.5 s: 8, 8 → 4, 8; the held stacks came in but never paid", _stacks("base") == [8, 8] and _stacks("held") == [4, 8]
 				and _verdict("v_no_hit"))
-			_expect("a real cost said honestly: 0.8 less in all", _says(W.tx("n_down") % "0.8") and String(_w.table_rows()[2][3]) == "-0.8")
+			_expect("a real cost said honestly: 0.8 less in all; ran the full 4.5 s picked", _says(W.tx("n_down") % "0.8") and String(_w.table_rows()[2][3]) == "-0.8"
+				and String(_w.table_rows()[3][1]) == W.tx("c_full") % "4.5")
 		"a1_odd":
 			_press(_w.scene_keys, "a1_odd")
 			_expect("a new sample: fast, full again", _w.rhythm == P.RHYTHM_FAST and _w.length == P.LENGTH_FULL)
@@ -391,7 +392,7 @@ func _end_text(r: Dictionary) -> String:
 			return "对手 %ss 倒" % _s(int(r["end"]))
 		1:
 			return "你 %ss 倒" % _s(int(r["end"]))
-	return "打满 %ss" % _s(int(r["end"]))
+	return "未分胜负（末拍 %ss）" % _s(int(r["end"]))
 
 
 ## The comparison tables: every sample (A1 with every rhythm and length), real cards
