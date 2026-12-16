@@ -8,3 +8,4 @@
 | 002 | [棋盘、画卷与贵重品](../../../docs/reports/testing/2026-12-17-field-kit-002.md) | d2d1620d1 | 7 | 81 / 426 |
 | 003 | [信物与失效状态](../../../docs/reports/testing/2026-12-17-field-kit-003.md) | 895593814 | 8 | 89 / 426 |
 | 004 | [香炉、灯具与彩绘陶罐](../../../docs/reports/testing/2026-12-17-field-kit-004.md) | ceeabd5a3 | 5 | 94 / 426 |
+| 005 | [异形雕像、玉器与银饰](../../../docs/reports/testing/2026-12-17-field-kit-005.md) | 222af1207 | 7 | 101 / 426 |
