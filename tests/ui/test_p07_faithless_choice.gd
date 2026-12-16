@@ -34,6 +34,11 @@ static func _has(text: String, key: String) -> bool:
 	return text.contains(best)
 
 
+## No doubled brackets and no literal doubled percent sign
+static func _clean(text: String) -> bool:
+	return not text.contains("【【") and not text.contains("】】") and not text.contains("%" + "%")
+
+
 static func _mute(root: Node, on: bool) -> void:
 	var audio := root.get_tree().root.get_node_or_null("Audio")
 	if audio != null and "enabled" in audio:
@@ -85,6 +90,7 @@ static func frame_choice_flow(t: TestCase, root: Window) -> void:
 		text = w.list_text()
 		t.check(text.contains(W.tx("v_head") % w.card_name("01P2")) and _has(text, "v_now_neg") and _has(text, "v_next_neg") and _has(text, "v_cost"),
 			"%s：点谈判：写现在不用花、下次起每次求饶自动、只占这一位" % lang)
+		t.check(_clean(text), "%s：点谈判：字里没有双括号、双百分号" % lang)
 		t.check(w.take_key != null and w.cancel_key != null and w.plan.record.chosen.is_empty(), "%s：有「就选它」「取消」，还没选" % lang)
 		w.cancel_key.pressed.emit()
 		t.check(w.selected == "" and w.take_key == null and w.card_keys.size() == 2 and w.plan.record.slots.is_empty(), "%s：取消：不占位，牌键还在" % lang)
@@ -125,6 +131,7 @@ static func frame_choice_flow(t: TestCase, root: Window) -> void:
 		t.check(not w.haggle_key.disabled and _has(w.report_text(), "e_haggle_off") and w.tray_keys.size() == 2, "%s：有讨个价：键能按，这一次还没用；托盘键剩两件" % lang)
 		(w.tray_keys[TOOL.good_uid(w.plan.run, TOOL.GOODS[1][0])] as Button).pressed.emit()
 		t.check(_has(w.report_text(), "e_neg_cap"), "%s：陶俑放上：谈判到了 25%% 的上限" % lang)
+		t.check(_clean(w.report_text()) and _clean(w.list_text()), "%s：陶俑放上：两栏字里没有双括号、双百分号" % lang)
 		w.haggle_key.pressed.emit()
 		q = w.plan.current_quote()
 		text = w.report_text()
