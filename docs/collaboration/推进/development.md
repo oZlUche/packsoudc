@@ -1235,3 +1235,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-16 · P07-L1-03 第三段：手选主标、狩猎发现与偏好（claude-1）
 
 - 同分支 `collab/p07-l1-03-hunt-run-r1`，代码 `c4c228ab0` + `d9c6f6824`，PR [#1531](https://github.com/oZlUche/packsoudc/pull/1531)，简报 [2026-12-16-claude-1-P07-L1-03-hunt-run-seg3.md](2026-12-16-claude-1-P07-L1-03-hunt-run-seg3.md)。
+
+## 2026-12-16 · 修复线 抢先、借明、狩猎选中样式
+
+- 修复线 QA-Faithless-Scout 选中样式（方案 A，acceptance#star-window-pick）：共用 `ui/widgets/pick_key.gd`（三条分支同一文件）。抢先 `35b3c934c`（#1583）、借明 `a4d0a97ec`（`fix/QA-Pick-Style-Sun`，叠在 #1555 上）、狩猎 `ddf0adc33`（`fix/QA-Pick-Style-Hunt` → L1-03）。简报 [2026-12-16-claude-QA-Pick-Style.md](2026-12-16-claude-QA-Pick-Style.md)。

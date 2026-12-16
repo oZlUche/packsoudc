@@ -1,0 +1,3 @@
+test_qa_pick_style_hunt: 通过  9 项断言，1 个套件，耗时 2921 ms
+hunt_run: 通过  185 项断言，4 个套件，耗时 37295 ms
+狩猎截图工具中英大号 EXIT 0
