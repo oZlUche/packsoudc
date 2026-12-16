@@ -54,6 +54,18 @@ const A1_SCENES: Array[String] = ["a1_fast", "a1_slow", "a1_short", "a1_odd", "a
 const A2_SCENES: Array[String] = ["a2_block", "a2_one", "a2_second", "a2_overlap", "a2_edge", "a2_dead", "a2_end", "a2_blood",
 	"a2_lasting", "a2_linger"]
 
+## The window's A1 samples: the rhythm and the fight's length are picked on top ([method tune_of]); a1_slow, a1_short and
+## a1_odd_short are the same fights as presets
+const PICK_A1: Array[String] = ["a1_fast", "a1_odd", "a1_bare"]
+const RHYTHM_FAST := "fast"
+const RHYTHM_SLOW := "slow"
+## Your weapon's cooldown by rhythm
+const RHYTHMS := {RHYTHM_FAST: 2.0, RHYTHM_SLOW: 2.6}
+const LENGTH_FULL := "full"
+const LENGTH_EARLY := "early"
+## The fight's length by choice (early = it ends before the held part is spent)
+const LENGTHS := {LENGTH_FULL: 8.0, LENGTH_EARLY: 4.5}
+
 static var _items: ItemDatabase = null
 
 
@@ -78,6 +90,26 @@ static func group_of(scene: String) -> String:
 
 static func cards_of(scene: String) -> Dictionary:
 	return row_of(scene).get("cards", {"temper": 1})
+
+
+## The samples a window lists for [param group]
+static func picks_of(group: String) -> Array[String]:
+	return A2_SCENES if group == GROUP_A2 else PICK_A1
+
+
+## The overrides for [param scene] fought at [param rhythm] ([constant RHYTHMS]) for [param length] ([constant LENGTHS]);
+## A2 samples are fixed ({})
+static func tune_of(scene: String, rhythm: String, length: String) -> Dictionary:
+	if group_of(scene) != GROUP_A1:
+		return {}
+	var nums: Array = row_of(scene).get("me", [40.0, 2.0])
+	return {"me": [float(nums[0]), float(RHYTHMS.get(rhythm, RHYTHMS[RHYTHM_FAST]))], "seconds": float(LENGTHS.get(length, LENGTHS[LENGTH_FULL]))}
+
+
+## A card's shown name ([constant CARDS] short name)
+static func card_name(short: String) -> String:
+	var def: Resource = load(ContentPaths.RUN_BUFFS.path_join(String(CARDS[short]) + ".tres")) if CARDS.has(short) else null
+	return Names.of(def) if def != null else short
 
 
 static func seconds_of(scene: String) -> float:

@@ -134,6 +134,24 @@ static func run_a1(t: TestCase) -> void:
 	t.eq(bare["held"]["sig"], bare["base"]["sig"], "除压怒自己的行外，和原路一模一样")
 
 
+static func run_tunes(t: TestCase) -> void:
+	t.begin("P07-L2-04 · 可选节奏：窗口在 A1 样本上选快手 / 慢手、打满 / 提前结束，与预设的同一战一模一样；A2 不可调")
+	t.eq(P.picks_of(P.GROUP_A1), ["a1_fast", "a1_odd", "a1_bare"] as Array[String], "A1 窗口样本：8 层、5 层、无增伤牌")
+	t.eq(P.picks_of(P.GROUP_A2), P.A2_SCENES, "A2 窗口样本即全部边界样本")
+	for row in [["a1_fast", P.RHYTHM_SLOW, P.LENGTH_FULL, "a1_slow"], ["a1_fast", P.RHYTHM_FAST, P.LENGTH_EARLY, "a1_short"],
+			["a1_odd", P.RHYTHM_FAST, P.LENGTH_EARLY, "a1_odd_short"], ["a1_fast", P.RHYTHM_FAST, P.LENGTH_FULL, "a1_fast"]]:
+		var tune := P.tune_of(String(row[0]), String(row[1]), String(row[2]))
+		var a := P.run(String(row[0]), P.MODE_HELD, P.SEED, tune)
+		var b := P.run(String(row[3]), P.MODE_HELD)
+		t.eq([a["sig"], a["lines"], a["end"]], [b["sig"], b["lines"], b["end"]], "%s + %s / %s = %s" % row)
+	var slow_early := P.play("a1_fast", P.SEED, P.tune_of("a1_fast", P.RHYTHM_SLOW, P.LENGTH_EARLY))
+	t.eq([_stacks(slow_early["base"]), _stacks(slow_early["held"])], [[8], [4]], "慢手 + 提前结束：只出手一次 8 → 4，延后层来不及用")
+	t.eq(String(P.line(slow_early["held"], E.A_END).get("why")), E.E_NO_HIT, "如实写没兑现")
+	t.eq(P.tune_of("a2_edge", P.RHYTHM_SLOW, P.LENGTH_EARLY), {}, "A2 样本不调")
+	t.eq([P.card_name("temper"), P.card_name("blood")], [Names.of(load("res://data/run_buffs/god_brute_damage.tres")), Names.of(load("res://data/run_buffs/god_brute_blood.tres"))],
+		"牌名取真实恩赐")
+
+
 static func run_a2(t: TestCase) -> void:
 	t.begin("P07-L2-04 · A2：全挡、仅一层、第二笔合格、多来源重叠、恰逢进场与到期、阵亡、提前结束、以血还血、冲突牌；获得次数与额外事件不变")
 	var block := P.play("a2_block")
