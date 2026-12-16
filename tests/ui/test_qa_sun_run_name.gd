@@ -1,0 +1,138 @@
+## QA-Sun-Run「同名装备辨认」：背包里同名的武器不止一件时，借明选择键、已定那一句、战前屏的键都带上它此刻所在的格
+## （左上角那一格，从 1 数行、列）；只有一件的照旧只写名字。绑定仍按实例编号：挪了位置显示新格，
+## 拿出背包就不算已定，不会换成同名的另一件，放回原件又算。
+extends RefCounted
+
+const Support := preload("res://tests/run/flow_support.gd")
+const NodeScreens := preload("res://tests/ui/test_node_screens.gd")
+const PREFIX := "qa_sun_run_name"
+
+
+## 奉日神、接受了借明的一局，背包里放两把同名武器。返回 {flow, a, b, solo}（a、b 同名，solo 另一件只有一把的武器，没有 = null）
+static func _setup() -> Dictionary:
+	var c = NodeScreens._content()
+	var f := Support.flow(c, PREFIX)
+	if f.faith_defs.is_empty():
+		f.faith_defs = FaithDef.load_all()
+	f.begin(c.chapter, NodeScreens._kit(c), 38)
+	f.pick_spawn(f.run.map.entry_ids[0])
+	var run := f.run
+	Support.follow(run, &"sun")
+	P07SunRun.start(run)
+	run.sun_run["trial_run"] = run.run_id
+	var rows: Array = P07SunRun.receivers(run)["rows"]
+	var a: ItemInstance = null
+	for row in rows:
+		if a == null:
+			a = run.board.get_item(int(row["uid"]))
+	var b: ItemInstance = ItemInstance.create(a.def) if a != null else null
+	if b != null and not run.board.try_add(b, true):
+		b = null
+	var solo: ItemInstance = null
+	for row in P07SunRun.receivers(run)["rows"]:
+		var it := run.board.get_item(int(row["uid"]))
+		if solo == null and it != null and it.def != a.def:
+			solo = it
+	return {"flow": f, "a": a, "b": b, "solo": solo}
+
+
+static func _where(it: ItemInstance) -> String:
+	return P07SunRun.tx("where") % [Names.of_item(it), it.origin.y + 1, it.origin.x + 1]
+
+
+static func run_labels(t: TestCase) -> void:
+	t.begin("QA-Sun-Run 同名辨认 · 同名的两把各带所在格、互不相同；只有一把的只写名字；挪位写新格")
+	var s := _setup()
+	var f: GameFlow = s["flow"]
+	var run := f.run
+	var a: ItemInstance = s["a"]
+	var b: ItemInstance = s["b"]
+	t.check(a != null and b != null, "背包里两把同名武器")
+	if a == null or b == null:
+		run.dispose()
+		Support.cleanup(PREFIX)
+		return
+	var was := UiText.lang
+	for lang in ["zh", "en"]:
+		UiText.lang = lang
+		t.eq(P07SunRun.label_of(run.board, a), _where(a), "%s：第一把带格（%s）" % [lang, _where(a)])
+		t.eq(P07SunRun.label_of(run.board, b), _where(b), "%s：第二把带格（%s）" % [lang, _where(b)])
+		t.check(P07SunRun.label_of(run.board, a) != P07SunRun.label_of(run.board, b), "%s：两把能分开" % lang)
+		if s["solo"] != null:
+			t.eq(P07SunRun.label_of(run.board, s["solo"]), Names.of_item(s["solo"]), "%s：只有一把的只写名字" % lang)
+	UiText.lang = was
+	var rows: Array = P07SunRun.receivers(run)["rows"]
+	var by_uid := {}
+	for row in rows:
+		by_uid[int(row["uid"])] = row
+	t.check(by_uid.has(a.uid) and by_uid.has(b.uid), "两把都列出来")
+	if by_uid.has(a.uid) and by_uid.has(b.uid):
+		t.eq([by_uid[a.uid]["name"], by_uid[a.uid]["label"], by_uid[b.uid]["label"]], [Names.of_item(a), _where(a), _where(b)], "列出来的：名字照旧，叫法带格")
+	# 挪到别处：写新格
+	var spot := Vector2i(-1, -1)
+	var at := a.origin
+	if run.board.remove(a.uid) != null:
+		for y in run.board.size.y:
+			for x in run.board.size.x:
+				if spot.x < 0 and Vector2i(x, y) != at and run.board.can_place_item(a, Vector2i(x, y), a.rotation):
+					spot = Vector2i(x, y)
+		t.check(spot.x >= 0 and run.board.place(a, spot, a.rotation), "第一把挪到 %s" % str(spot))
+		t.eq(P07SunRun.label_of(run.board, a), _where(a), "挪了：写新格")
+		t.check(_where(a) != P07SunRun.tx("where") % [Names.of_item(a), at.y + 1, at.x + 1], "新格和原格不一样")
+	run.dispose()
+	Support.cleanup(PREFIX)
+
+
+static func run_plan_binds_uid(t: TestCase) -> void:
+	t.begin("QA-Sun-Run 同名辨认 · 已定第二把：战前屏写第二把的格；拿出背包不算已定、不换成第一把；放回又算")
+	var s := _setup()
+	var f: GameFlow = s["flow"]
+	var run := f.run
+	var a: ItemInstance = s["a"]
+	var b: ItemInstance = s["b"]
+	if a == null or b == null:
+		t.check(false, "背包里两把同名武器")
+		run.dispose()
+		Support.cleanup(PREFIX)
+		return
+	run.events.pending_battle = {"node": run.travel.current_id, "content": {"qa": 1}}
+	run.sun_run["plan"] = {"battle": P07SunRun.pending_key(run), "uid": b.uid, "name": Names.of_item(b)}
+	t.eq(P07SunRun.plan_label(run), _where(b), "已定第二把：写第二把的格")
+	var origin := b.origin
+	var rot := b.rotation
+	t.not_null(run.board.remove(b.uid), "第二把拿出背包")
+	t.check(P07SunRun.plan_now(run).is_empty() and P07SunRun.plan_label(run) == "", "拿出：不算已定")
+	t.check(P07SunRun.plan_label(run) != _where(a), "不换成同名的第一把")
+	t.check(run.board.place(b, origin, rot), "放回原处")
+	t.eq([int(P07SunRun.plan_now(run).get("uid", 0)), P07SunRun.plan_label(run)], [b.uid, _where(b)], "放回：还是第二把")
+	run.dispose()
+	Support.cleanup(PREFIX)
+
+
+static func frame_pick_keys(t: TestCase, root: Window) -> void:
+	t.begin("QA-Sun-Run 同名辨认 · 选择键与已定那一句用带格的叫法；选第二把交出第二把的编号")
+	var was := UiText.lang
+	UiText.lang = "en"
+	var data := {"why": "", "basic": 15.0, "rows": [
+		{"uid": 11, "name": "Issue Shortsword", "label": "Issue Shortsword (row 1, col 1)", "why": ""},
+		{"uid": 12, "name": "Knife", "label": "Knife", "why": ""},
+		{"uid": 13, "name": "Issue Shortsword", "label": "Issue Shortsword (row 4, col 2)", "why": ""}]}
+	var pick := P07SunRunPick.new(data)
+	root.add_child(pick)
+	var texts := [11, 12, 13].map(func(u: int) -> String:
+		var k := pick.find_child("SunWeapon_%d" % u, true, false) as Button
+		return k.text if k != null else "")
+	t.eq(texts, ["Issue Shortsword (row 1, col 1)", "Knife", "Issue Shortsword (row 4, col 2)"], "三枚键：同名的带格")
+	(pick.find_child("SunWeapon_13", true, false) as Button).pressed.emit()
+	var sent := [0]
+	pick.submitted.connect(func(x: int) -> void: sent[0] = x)
+	(pick.find_child("SunConfirm", true, false) as Button).pressed.emit()
+	t.eq(sent[0], 13, "交出第二把的编号")
+	var set_line := pick.find_child("SunSet", true, false) as Label
+	t.eq(set_line.text if set_line != null else "", P07SunRun.tx("set") % "Issue Shortsword (row 4, col 2)", "已定那一句写第二把的格")
+	pick.free()
+	var old := P07SunRunPick.new({"why": "", "basic": 15.0, "rows": [{"uid": 5, "name": "Knife", "why": ""}]})
+	root.add_child(old)
+	t.eq((old.find_child("SunWeapon_5", true, false) as Button).text, "Knife", "没有叫法的旧数据：照旧写名字")
+	old.free()
+	UiText.lang = was

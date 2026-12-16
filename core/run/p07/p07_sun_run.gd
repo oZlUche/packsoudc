@@ -45,6 +45,7 @@ const TEXT := {
 	"close": {"zh": "收起", "en": "Close"},
 	"key": {"zh": "借明", "en": "Borrow"},
 	"key_set": {"zh": "借明：%s", "en": "Borrow: %s"},
+	"where": {"zh": "%s（%d 行 %d 列）", "en": "%s (row %d, col %d)"},     # QA-Sun-Run 同名辨认：措辞为草稿
 	"last": {"zh": "上一场：让出 %s，取回 %s，对目标多造成 %s。", "en": "Last fight: gave up %s, took back %s, %s more to the target."},
 	"known": {"zh": "已发现【借明】", "en": "Discovered [Borrowed Light]"},
 	"join": {"zh": "奉日神时在选牌处给出", "en": "Offer it at level picks with the Sun"},
@@ -285,9 +286,33 @@ static func receivers(run: RunState) -> Dictionary:
 		var it := inst as ItemInstance
 		if it == null or it.def == null or not who.item_base.has(it.uid) or not who.tags_of(it.uid).has(&"weapon"):
 			continue
-		rows.append({"uid": it.uid, "name": Names.of_item(it), "why": String(P07SunCarry.receiver_why(who, it.uid))})
+		rows.append({"uid": it.uid, "name": Names.of_item(it), "label": label_of(run.board, it), "why": String(P07SunCarry.receiver_why(who, it.uid))})
 	out["rows"] = rows
 	return out
+
+
+## 给玩家看的那件的叫法：背包里同名的不止一件时带上它此刻所在的格（左上角那一格，从 1 数行、列），好和背包对上。
+## 只是显示：绑定、存档、核对一律按实例编号，挪了位置下次显示新位置，原件不在了不会换成同名的另一件
+static func label_of(board: GridInventory, inst: ItemInstance) -> String:
+	if inst == null:
+		return ""
+	var shown := Names.of_item(inst)
+	var same := 0
+	if board != null:
+		for other in board.items():
+			if other is ItemInstance and Names.of_item(other) == shown:
+				same += 1
+	if same <= 1:
+		return shown
+	return tx("where") % [shown, inst.origin.y + 1, inst.origin.x + 1]
+
+
+## 已定的那件此刻的叫法（[method plan_now] 空 = 空串）
+static func plan_label(run: RunState) -> String:
+	var p := plan_now(run)
+	if p.is_empty():
+		return ""
+	return label_of(run.board, run.board.get_item(int(p.get("uid", 0))))
 
 
 ## 这一局神坛里日神的核心 perk（没奉日神 = null）

@@ -62,7 +62,7 @@ func select(uid: int) -> int:
 			var wid := int(row["uid"])
 			var ok := String(row["why"]) == ""
 			var on := wid == current
-			var k := UiTheme.flat_key(String(row["name"]), UiTheme.PAPER, LevelPickPanel.KEY_HOVER if on else LevelPickPanel.KEY_LINE,
+			var k := UiTheme.flat_key(String(row.get("label", row["name"])), UiTheme.PAPER, LevelPickPanel.KEY_HOVER if on else LevelPickPanel.KEY_LINE,
 				LevelPickPanel.KEY_HOVER, UiTheme.INK if on else UiTheme.INK_SOFT, KEY_SIZE, 15)
 			k.name = "SunWeapon_%d" % wid
 			k.disabled = not ok or chosen > 0     # 定了先取消再换
@@ -109,10 +109,11 @@ func _can(uid: int) -> bool:
 	return false
 
 
+## 那件的叫法：同名的带所在格（[method P07SunRun.label_of]），旧数据没有就用名字
 func _name_of(uid: int) -> String:
 	for row in data.get("rows", []):
 		if int(row["uid"]) == uid:
-			return String(row["name"])
+			return String(row.get("label", row["name"]))
 	return "?"
 
 

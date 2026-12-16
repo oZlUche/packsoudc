@@ -197,7 +197,7 @@ static func frame_route(t: TestCase, root: Window) -> void:
 		ok.pressed.emit()
 	var chosen := int(P07SunRun.plan_now(run).get("uid", 0))
 	t.eq(chosen, pick.chosen, "确认：绑在这一场")
-	t.eq(pre.sun_button().text, P07SunRun.tx("key_set") % String(P07SunRun.plan_now(run).get("name", "")), "战前屏的键写上那件")
+	t.eq(pre.sun_button().text, P07SunRun.tx("key_set") % P07SunRun.plan_label(run), "战前屏的键写上那件（同名的带所在格，QA-Sun-Run）")
 	var disk := JSON.parse_string(FileAccess.get_file_as_string(flow.save_path)) as Dictionary
 	t.eq(int(((disk.get("run", disk) as Dictionary).get("sun_run", {}) as Dictionary).get("plan", {}).get("uid", 0)) if disk != null else 0, chosen, "确认即存盘")
 	pre.close_sun_pick()

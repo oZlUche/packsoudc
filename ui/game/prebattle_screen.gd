@@ -362,6 +362,8 @@ func _refresh() -> void:
 	var spec := flow.run.events.pending_battle_spec() if flow.run != null else null
 	if spec != null:
 		_enemy_strip.refresh(spec, null)     # battle_stats v2：原来那行「生命 / DPS」和「免疫」都归进敌人那排签（免疫在特殊能力签的悬浮窗里）
+	if _sun_btn != null:
+		_sun_btn.text = _sun_label()     # QA-Sun-Run：挪了位置写新格，拿出背包回到「借明」
 	_even_columns()
 	var why := can_start()
 	_start_btn.disabled = why != ""
@@ -438,7 +440,7 @@ func open_sun_pick() -> P07SunRunPick:
 ## 「借明」键上的字：定了写那件的名字
 func _sun_label() -> String:
 	var p := P07SunRun.plan_now(flow.run)
-	return P07SunRun.tx("key_set") % String(p["name"]) if not p.is_empty() else P07SunRun.tx("key")
+	return P07SunRun.tx("key_set") % P07SunRun.plan_label(flow.run) if not p.is_empty() else P07SunRun.tx("key")     # QA-Sun-Run：同名的带所在格
 
 
 func close_sun_pick() -> void:
