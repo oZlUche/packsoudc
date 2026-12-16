@@ -2,12 +2,15 @@
 ## [method P07HuntSplit.decide] and applies that one decision (the original deepening, or the secondary's first stage).
 ## This is also the sample of where a runtime replaces it: the mark chosen at the fight start gets a secondary
 ## ([method P07HuntSplit.plan]), and [method HuntDismantle._reach] at stage 2 is the one place the decision lands.
-## Every stage writes a "hunt_split" mechanic line with the foe's facts before and after, so a log can be booked.
+## Every stage writes a practice-only booking line ([constant KEY]) with the foe's facts before and after, so a log can be booked.
+## QA-Hunt-Split (acceptance hunt-events): the booking key is the practice's own, never the live "hunt_split" or "hunt_stage2",
+## so a practice log can never be read as a live split, a reached second stage, loot, a discovery or progress; a switched
+## second stage does not report the secondary at stage 2.
 ## Used only by the practice on copies; the shared rule and its data are not changed.
 class_name P07HuntSplitEffect
 extends HuntDismantle
 
-const KEY := "hunt_split"
+const KEY := "hunt_split_practice"
 
 ## The second target ("" = the original single target)
 @export var secondary: StringName = &""
@@ -106,4 +109,4 @@ func _reach_secondary(ctx: RuleContext, foe: CombatantRuntime, d: Dictionary) ->
 			ShiftAxis.shift(ctx.battle, foe, StatAxes.REGEN_HP, -maxi(1, flat), false)
 		TEMPO:
 			ShiftAxis.shift(ctx.battle, foe, StatAxes.ATTACK_SPEED, -_more_stacks(side, StatAxes.ATTACK_SPEED, total), false)
-	ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": SkillMomentum.MECHANIC, "key": "hunt_stage2", "arg": "hunt.mark_" + String(m)})
+	# QA-Hunt-Split: no "hunt_stage2" here, the secondary only reached its first stage (the booking line says it)

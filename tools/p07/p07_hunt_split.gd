@@ -248,7 +248,7 @@ func _do(step: String) -> void:
 			_press(_w.scene_keys, P07HuntSplitPractice.SCENE_A1_BARE)
 			var r := _fight()
 			_expect("no armor left: both of the original's stages take nothing", _says(P07HuntSplitWindow.tx("sum_line") % P07HuntSplitWindow.tx("sum_none"))
-				and _stage_of(r["single"], 2)["to"] == 0 and _has("st_nothing"))
+				and _stage_of(r["single"], 2)["to"] == 0 and _has("st_armor_empty"))
 			_expect("the split's second stage really takes recovery: found", bool(r["split"]["discovered"]) and _says(_sum([[P07HuntSplit.REGEN, _regen_loss(ten, w1)]])))
 		"bare_swap":
 			_w.swap_key.pressed.emit()

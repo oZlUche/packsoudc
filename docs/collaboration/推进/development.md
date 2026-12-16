@@ -1215,3 +1215,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-0 大地免费试摆（claude-1）
 
 - 候选交出：`collab/p07-0-earth`，代码 `e60911562`（核心）+ `19b94710e`（界面）+ 字集修正，简报 [2026-12-15-claude-P07-0-earth.md](2026-12-15-claude-P07-0-earth.md)。
+
+## 2026-12-16 · QA-Hunt-Split 演练分标事件与实战分开（修复线）
+
+- 修复交出：`fix/QA-Hunt-Split-practice` → `collab/p07-l2-01-hunt-split-r1`（基线 `66dbc47e5`），代码 `cac530d2f`，简报 [2026-12-16-claude-QA-Hunt-Split-practice.md](2026-12-16-claude-QA-Hunt-Split-practice.md)。

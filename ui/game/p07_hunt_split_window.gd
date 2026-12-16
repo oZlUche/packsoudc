@@ -82,7 +82,9 @@ const TEXT := {
 	"k_stage1": {"zh": "第一档", "en": "stage 1"},
 	"k_original": {"zh": "第二档加深", "en": "stage 2, deeper"},
 	"k_replace": {"zh": "第二档改拆", "en": "stage 2, switched"},
-	"st_nothing": {"zh": "（没有可少的）", "en": " (nothing left to take)"},
+	# QA-Hunt-Split（验收 hunt-events 用语）：没少写「本档未削减」，空甲沿用已定的空甲句
+	"st_nothing": {"zh": "（本档未削减）", "en": " (No reduction this stage.)"},
+	"st_armor_empty": {"zh": "（护甲已空，本档未削减）", "en": " (Armor depleted. No armor removed this stage.)"},
 	"st_gone": {"zh": "（再拆的一项已经不在，照原版）", "en": " (the second target was gone: the original)"},
 	"st_none": {"zh": "一档都没到", "en": "No stage reached"},
 	"u_regen": {"zh": "%s/秒", "en": "%s/s"},
@@ -108,8 +110,9 @@ const TEXT := {
 	"c_tempo": {"zh": "【减速】×%d", "en": "Slow ×%d"},
 	"c_exposed": {"zh": "【易伤】×%d", "en": "Vulnerable ×%d"},
 	"c_next": {"zh": "%s已拆一层。下一层可改拆%s。", "en": "%s is down one layer. The next layer could go to %s."},
-	"v_found": {"zh": "发现：第 %d 点真的削弱了%s", "en": "Found: point %d really weakened %s"},
-	"v_empty": {"zh": "第二档改拆%s，可它已经没有可少的：不算发现", "en": "Stage 2 went to %s, but there was nothing to take: not a discovery"},
+	# QA-Hunt-Split：演练只说满足发现条件，不说已发现、已收藏（草稿，待 Codex 定）
+	"v_found": {"zh": "本次演练满足发现条件：第 %d 点真的削弱了%s", "en": "This practice meets the discovery condition: point %d really weakened %s"},
+	"v_empty": {"zh": "第二档改拆%s，本档未削减：不满足发现条件", "en": "Stage 2 switched to %s. No reduction this stage: the discovery condition is not met"},
 	"v_gone": {"zh": "到第二档时%s已经不在：照原版加深，没有两头拿", "en": "%s was gone by stage 2: the original deepening, never both"},
 	"v_short": {"zh": "这一战没到第二档就结束了：分标和原版一样", "en": "The fight ended before stage 2: the split is the same as the original"},
 }
@@ -372,7 +375,7 @@ func stage_lines(r: Dictionary) -> Array[String]:
 		var m := StringName(String(s["target"]))
 		var line := tx("st_line") % [secs(int(s["t"])), int(s["pt"]), tx("k_" + String(s["kind"])), target_name(m), value_of(m, int(s["from"])), value_of(m, int(s["to"]))]
 		if int(s["from"]) == int(s["to"]):
-			line += tx("st_nothing")
+			line += tx("st_armor_empty") if m == P07HuntSplit.ARMOR and int(s["from"]) <= 0 else tx("st_nothing")
 		if String(s["why"]) == P07HuntSplit.W_GONE:
 			line += tx("st_gone")
 		out.append(line)
