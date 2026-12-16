@@ -1,0 +1,18 @@
+extends SceneTree
+const P=preload("res://core/run/faith/p07_theft_pool.gd")
+const E=preload("res://tests/run/test_god_earth.gd")
+func _initialize():
+ var run=E.G._start(74,&"earth")
+ run.board=GridInventory.new(Vector2i(7,7),RunState.BOARD_ID,false)
+ var it=ItemInstance.create(run.items.get_def(&"shortsword"))
+ run.board.place(it,Vector2i.ZERO)
+ var a=P.entry_of(it,"b")
+ var before=P.lock("E1","b",[a],7)
+ LevelModule.of(run).taken["god_earth_stone"]=1
+ var node=E._node(run,&"battle")
+ print("ground=",EarthHeaven.roles(run.board)," node=",node," before=",before.pool)
+ EarthHeavenPerk.new().on_node_entered(run,node,true)
+ var entry=P.entry_of(it,"b")
+ var after=P.lock("E1","b",[entry],7)
+ print("uid=",it.uid," stone=",it.is_stone()," locked=",it.is_locked_by_player()," why=",entry.why," after=",after.pool)
+ quit(0 if it.is_stone() and before.pool.size()==1 and after.pool.is_empty() and entry.why==P.OUT_GUARDED else 1)

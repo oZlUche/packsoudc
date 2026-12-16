@@ -43,3 +43,5 @@
 ### 12 月 16 日 · L1-15 战果页也见出生点提示
 
 [开发简报](https://github.com/oZlUche/packsoudc/blob/946767ff8b9695a0c57b49cbc1f16b810b88e855/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-15-row.md)与[主线取帧](../../../reports/testing/2026-12-16-p07-loot-receipt-and-theft-pool.md)均在 `36ba07fd2` 第 6 步观察到。工具另起一局立即选点开战，构造无物可搜，中英大号战果页顶部仍有「挑一个出生点」或「Pick a starting point」。沿本单对照正常选点和工具时序，确认提示会撤下且不挡输入。只确认该帧可见，未定为实局残留。
+
+[检验线复核](../../../reports/testing/2026-12-16-qa-hand-page.md) 36ba07fd2 中英文工具第 6 步提示随后撤下。英文正常选点对照也撤下，告示层及卷轴忽略鼠标，后续移动成功。未见持续残留，未做真实指针操作。
