@@ -242,6 +242,9 @@ func _do(step: String) -> void:
 			_expect("a change of choice clears the fight", _w.result.is_empty() and _has("e_none"))
 			_w.go_key.pressed.emit()
 			_expect("the same sample as a plain ambush: 120, first fire 2.4", _row_of("row_foe")[1] == W.num(_fp(120.0)) and _row_of("row_first")[1] == _sec(2.4))
+			_press(_w.want_keys, O.C_RUSH)
+			_w.go_key.pressed.emit()
+			_expect("back to the rush (the step's picture shows it)", _row_of("row_foe")[1] == W.num(_fp(140.0)) and _row_of("row_first")[1] == _sec(0.9))
 		"a1_rush_prep":
 			_fight("a1_rush_prep")
 			var preps := P.lines(_mine(), E.A_PREP)
