@@ -153,6 +153,8 @@ func open_practice(id: StringName) -> Window:
 			w = P07SunCarryWindow.open(host)
 		P07PantheonPlay.FAITHLESS:
 			w = P07FaithlessChoiceWindow.open(host, P07PantheonPlay.faithless_sample(flow))
+		P07PantheonPlay.OPENER:
+			w = P07AndreusOpenerWindow.open(host, P07PantheonPlay.OPENER_AT)
 	if w == null:
 		_reveal()
 		return null

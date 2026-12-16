@@ -29,12 +29,12 @@ static func _row(f: GameFlow, id: StringName) -> Dictionary:
 
 
 static func run_directory(t: TestCase) -> void:
-	t.begin("P07-L1-06 · 目录：开关关着不给；开着四个身份按顺序；缺件不列；只读账号")
+	t.begin("P07-L1-06 · 目录：开关关着不给；开着五行按顺序；缺件不列；只读账号")
 	var f := _flow()
 	t.check(not f.settings.earth_trial and not P07PantheonPlay.open(f), "候选开关默认关：没有目录")
 	f.settings.earth_trial = true
 	t.check(P07PantheonPlay.open(f), "开着：有目录")
-	t.eq(_ids(f), [&"earth", &"hunt", &"sun", &"faithless"], "四个身份按顺序")
+	t.eq(_ids(f), [&"earth", &"hunt", &"sun", &"faithless", &"opener"], "五行按顺序（无信者两行：门道、先手与假退）")
 	var before := JSON.stringify(f.meta.to_dict())
 	var hunt := _row(f, &"hunt")
 	t.eq(hunt.get("tags", []), [P07PantheonPlay.TAG_PRACTICE], "狩猎没有专属牌：只标「仅演练」，不写可出征")
@@ -42,6 +42,8 @@ static func run_directory(t: TestCase) -> void:
 	t.eq(_row(f, &"earth").get("tags", []), [P07PantheonPlay.TAG_LIVE], "大地：可出征，没发现不写发现")
 	t.eq(_row(f, &"faithless").get("tags", []), [P07PantheonPlay.TAG_ROLE], "无信者：角色演练，不是神")
 	t.eq(_row(f, &"faithless").get("name", ""), UiText.t("pantheon.humanist"), "无信者那一行用万神院的「无信者」")
+	t.eq([_row(f, &"opener").get("tags", []), _row(f, &"opener").get("name", "")], [[P07PantheonPlay.TAG_ROLE], UiText.t("pantheon.humanist")], "先手与假退：也是无信者的角色演练")
+	t.check(_row(f, &"opener").get("line", "") != _row(f, &"faithless").get("line", ""), "无信者两行各写各的演练")
 	t.eq(_row(f, &"sun").get("name", ""), Names.of(f.faith_defs[&"sun"]), "神那一行用神的名字")
 	f.meta.sun_share = {"discovered": true, "prefer": true}
 	f.meta.earth_share = {"discovered": true, "prefer": false}
@@ -54,15 +56,15 @@ static func run_directory(t: TestCase) -> void:
 	# 缺件：没有神的定义 → 狩猎、日神不列；没有安德烈乌斯 → 无信者不列；没有盾 → 大地不列
 	var keep_defs := f.faith_defs
 	f.faith_defs = {}
-	t.eq(_ids(f), [&"earth", &"faithless"], "没有神的定义：狩猎、日神不列")
+	t.eq(_ids(f), [&"earth", &"faithless", &"opener"], "没有神的定义：狩猎、日神不列")
 	f.faith_defs = keep_defs
 	var keep_chars := f.characters
 	f.characters = [] as Array[CharacterDef]
-	t.eq(_ids(f), [&"earth", &"hunt", &"sun"], "没有安德烈乌斯：无信者不列")
+	t.eq(_ids(f), [&"earth", &"hunt", &"sun"], "没有安德烈乌斯：无信者两行都不列")
 	f.characters = keep_chars
 	var keep_items := f.items
 	f.items = ItemDatabase.new()
-	t.eq(_ids(f), [&"hunt", &"sun"], "物品表空：大地与无信者都不列")
+	t.eq(_ids(f), [&"hunt", &"sun", &"opener"], "物品表空：大地与无信者门道不列（先手演练自带样本，照列）")
 	f.items = keep_items
 	f.faith_defs = {}
 	f.characters = [] as Array[CharacterDef]

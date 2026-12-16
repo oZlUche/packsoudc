@@ -33,7 +33,7 @@ static func _close_practice(w: Window) -> void:
 
 
 static func frame_directory(t: TestCase, root: Window) -> void:
-	t.begin("P07-L1-06 · 万神院免费演练目录（中、英）：入口、四行、开演练让开、关掉回来回焦点、样本隔离、返回；全程不写账号与存档")
+	t.begin("P07-L1-06 · 万神院免费演练目录（中、英）：入口、五行、开演练让开、关掉回来回焦点、样本隔离、返回；全程不写账号与存档")
 	var keep_lang := UiText.lang
 	for lang in ["zh", "en"]:
 		UiText.lang = lang
@@ -61,14 +61,14 @@ static func frame_directory(t: TestCase, root: Window) -> void:
 			p.free()
 			R._free(g)
 			continue
-		t.eq(w.ids(), [&"earth", &"hunt", &"sun", &"faithless"] as Array[StringName], "%s：四行按顺序" % lang)
+		t.eq(w.ids(), [&"earth", &"hunt", &"sun", &"faithless", &"opener"] as Array[StringName], "%s：五行按顺序" % lang)
 		t.not_null(w.row(&"hunt").find_child("Tag_" + P07PantheonPlay.TAG_PRACTICE, true, false), "%s：狩猎标「仅演练」" % lang)
 		t.check(w.row(&"hunt").find_child("Tag_" + P07PantheonPlay.TAG_LIVE, true, false) == null, "%s：狩猎不写可出征" % lang)
 		t.not_null(w.row(&"faithless").find_child("Tag_" + P07PantheonPlay.TAG_ROLE, true, false), "%s：无信者标「角色演练」" % lang)
 		w.scroll().scroll_vertical = 30
 		var kept := w.scroll().scroll_vertical
 		# 每一行：开演练（目录让开）→ 关掉（目录回来、焦点回那一行）
-		var kinds := {&"earth": "EarthTrialWindow", &"hunt": "P07HuntSplitWindow", &"sun": "P07SunCarryWindow", &"faithless": "P07FaithlessChoiceWindow"}
+		var kinds := {&"earth": "EarthTrialWindow", &"hunt": "P07HuntSplitWindow", &"sun": "P07SunCarryWindow", &"faithless": "P07FaithlessChoiceWindow", &"opener": "P07AndreusOpenerWindow"}
 		for id in w.ids():
 			w.try_key(id).pressed.emit()
 			var pw := w.practice
@@ -94,6 +94,15 @@ static func frame_directory(t: TestCase, root: Window) -> void:
 		sun = w.open_practice(&"sun") as P07SunCarryWindow
 		t.eq([sun.group, sun.scene], [sun_default, "s_even"], "%s：再开日神回到默认（上一次的选择不带过来）" % lang)
 		_close_practice(sun)
+		var op := w.open_practice(&"opener") as P07AndreusOpenerWindow
+		t.eq(op.scene, P07PantheonPlay.OPENER_AT, "%s：先手演练从第一组场景开" % lang)
+		var op_other := P07AndreusOpenerWindow.scenes_of("a2")
+		op.pick_scene(op_other[0])
+		t.check(op.scene != P07PantheonPlay.OPENER_AT, "%s：先手演练换了一组" % lang)
+		_close_practice(op)
+		op = w.open_practice(&"opener") as P07AndreusOpenerWindow
+		t.eq(op.scene, P07PantheonPlay.OPENER_AT, "%s：再开先手演练回到第一组" % lang)
+		_close_practice(op)
 		var fa := w.open_practice(&"faithless") as P07FaithlessChoiceWindow
 		var plan_a := fa.plan
 		_close_practice(fa)

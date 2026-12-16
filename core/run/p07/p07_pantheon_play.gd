@@ -7,6 +7,7 @@ extends RefCounted
 ## - 狩猎：L2-01 分标演练 [P07HuntSplitWindow]（狩猎没有专属牌、神殿不能拜访：只标「仅演练」）
 ## - 日神：L2-02 借明演练 [P07SunCarryWindow]
 ## - 无信者：1T 安德烈乌斯的专属门道演练 [P07FaithlessChoiceWindow]（角色演练，不是神；样本见 [method faithless_sample]）
+## - 无信者第二行：L2-03 安德烈乌斯先手与假退演练 [P07AndreusOpenerWindow]（自带样本，从第一组场景开）
 ## 目录只读：不写账号、出征配置、物品、奖励、发现或偏好；偏好仍在万神院原来那一行，另一次明确操作才存。
 ## 候选开关（[member GameSettings.earth_trial]）关着不给目录；某个身份的演练缺件就不列这一行（不放点不了的按钮）。
 
@@ -14,8 +15,11 @@ const EARTH := &"earth"
 const HUNT := &"hunt"
 const SUN := &"sun"
 const FAITHLESS := &"faithless"
+const OPENER := &"opener"
 ## 目录顺序
-const IDS: Array[StringName] = [EARTH, HUNT, SUN, FAITHLESS]
+const IDS: Array[StringName] = [EARTH, HUNT, SUN, FAITHLESS, OPENER]
+## 先手演练从这一组场景开（同 L2-03 窗口的默认）
+const OPENER_AT := "a1_side"
 ## 无信者样本：免费模式章节、真实安德烈乌斯、固定种子、带这些金币（同 1T 演练工具的样本，构造）
 const SAMPLE_CHAPTER := "free_mode"
 const SAMPLE_SEED := 7
@@ -40,6 +44,7 @@ const TEXT := {
 	"m_hunt": {"zh": "【分标】：拆解的第二档改拆另一样本领", "en": "[Split the Mark]: stage two takes apart another ability"},
 	"m_sun": {"zh": "【借明】：白昼让出，黑夜取回", "en": "[Borrowed Light]: give it up by day, take it back at night"},
 	"m_faithless": {"zh": "安德烈乌斯的门道：专属牌与求饶天平", "en": "Andreus's ways: own cards and the ransom scale"},
+	"m_opener": {"zh": "安德烈乌斯的先手与假退：绕路还是抢攻、真打还是假退", "en": "Andreus's opener and feint: detour, rush, fake retreat"},
 	"t_practice_only": {"zh": "仅演练", "en": "Practice only"},
 	"t_live": {"zh": "可出征", "en": "In expeditions"},
 	"t_role": {"zh": "角色演练", "en": "Character practice"},
@@ -78,12 +83,14 @@ static func ready(flow: GameFlow, id: StringName) -> bool:
 			return flow.faith_defs.has(id)
 		FAITHLESS:
 			return _character(flow) != null and flow.items != null and SAMPLE_GOODS.all(func(g: Array) -> bool: return flow.items.get_def(g[0]) != null)     # 样本的货缺了就不列（求饶天平没东西可放）
+		OPENER:
+			return _character(flow) != null     # 演练自带对手与地图，只要安德烈乌斯在
 	return false
 
 
 ## 一行的名字：神的名字 / 无信者
 static func name_of(flow: GameFlow, id: StringName) -> String:
-	if id == FAITHLESS:
+	if id == FAITHLESS or id == OPENER:
 		return UiText.t("pantheon.humanist")
 	var def := flow.faith_defs.get(id, null) as FaithDef
 	return Names.of(def) if def != null else String(id)
@@ -107,7 +114,7 @@ static func tags(flow: GameFlow, id: StringName) -> Array[String]:
 				out.append(TAG_FOUND)
 			if P07SunRun.prefer(flow.meta):
 				out.append(TAG_USED)
-		FAITHLESS:
+		FAITHLESS, OPENER:
 			out.append(TAG_ROLE)
 	return out
 

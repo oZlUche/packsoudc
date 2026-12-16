@@ -6,7 +6,7 @@ extends SceneTree
 ## 字号：PACKSDC_TEXT_SIZE=small|medium|large
 const Formal := preload("res://tests/run/p04_formal.gd")
 const PREFIX := "p07_pantheon_play_shot"
-const STEPS := ["page", "directory", "earth", "back", "hunt", "sun", "faithless", "closed"]
+const STEPS := ["page", "directory", "earth", "back", "hunt", "sun", "faithless", "opener", "closed"]
 var out := ""
 var lang := "zh"
 var tier := "medium"
@@ -80,7 +80,7 @@ func _do(s: String, n: int) -> void:
 				key.grab_focus()
 		"directory":
 			_dir = _panel.open_play()
-		"earth", "hunt", "sun", "faithless":
+		"earth", "hunt", "sun", "faithless", "opener":
 			await _close_practice()
 			print("OPEN ", s, " ", _dir.open_practice(StringName(s)) != null)
 		"back":
