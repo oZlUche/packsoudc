@@ -47,9 +47,9 @@
 | 二线 | [P07-L2-02 日神借明演练](P07-L2-02.md) | 可独立接，先交一线接口 | `collab/p07-l2-02-sun-carry-r1` |
 | 二线 | [P07-L2-03 安德烈乌斯的先手与佯退](P07-L2-03.md) | [开场已核，八问已答](../acceptance.md#opener-rules) | `collab/p07-l2-03-andreus-opener-r1` |
 | 二线 | [P07-L2-04 蛮神压怒演练](P07-L2-04.md) | [演练已交，八问已答](../acceptance.md#brute-rules) | `collab/p07-l2-04-brute-delay-r1` |
-| 二线 | [P07-L2-05 自然嫁接演练](P07-L2-05.md) | [接枝演练核心已核](../acceptance.md#pantheon-graft) | `collab/p07-l2-05-nature-graft-r1` |
-| 二线 | [P07-L2-06 技巧让手演练](P07-L2-06.md) | 可独立接 | `collab/p07-l2-06-skill-yield-r1` |
-| 一线 | [P07-L1-07 安德烈乌斯留空与探头实战](P07-L1-07.md) | [#1566 已接](https://github.com/oZlUche/packsoudc/pull/1566)，先交藏身，估时只接检验通过版 | `collab/p07-l1-07-andreus-scout-run-r1` |
+| 二线 | [P07-L2-05 自然嫁接演练](P07-L2-05.md) | [接枝核心已核，八问已答](../acceptance.md#hide-graft) | `collab/p07-l2-05-nature-graft-r1` |
+| 二线 | [P07-L2-06 技巧让手演练](P07-L2-06.md) | [#1569 已接](https://github.com/oZlUche/packsoudc/pull/1569)，先交调度对照 | `collab/p07-l2-06-skill-yield-r1` |
+| 一线 | [P07-L1-07 安德烈乌斯留空与探头实战](P07-L1-07.md) | [#1566 已接](https://github.com/oZlUche/packsoudc/pull/1566)，[藏身核心已核](../acceptance.md#hide-graft)，估时只接检验通过版 | `collab/p07-l1-07-andreus-scout-run-r1` |
 | 一线 | [P07-L1-08 安德烈乌斯绕路与抢先实战](P07-L1-08.md) | 可从地图到达和偷袭入口独立做 | `collab/p07-l1-08-andreus-rush-run-r1` |
 | 一线 | [P07-L1-09 安德烈乌斯先手与佯退实战](P07-L1-09.md) | 先独立验首击顺序，再接藏身、抢先 | `collab/p07-l1-09-andreus-feint-run-r1` |
 | 一线 | [P07-L1-10 蛮神压怒的真实试用](P07-L1-10.md) | 先接真实得层线索，兑现取 L2-04 | `collab/p07-l1-10-brute-delay-run-r1` |

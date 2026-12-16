@@ -26,9 +26,9 @@ Godot `4.7.1.stable.official.a13da4feb`。根分区满，在内存盘分别导�
 ## L1-06 · 拜访与同种子对照
 
 - [狩猎入口](https://github.com/oZlUche/packsoudc/blob/bfc7766d305cf56225942414d4597ff5a90b0cb7/tests/run/test_p07_pantheon_play_hunt.gd)。准备教程已过、万神院已到、有一次机会的测试档。两档一开一关，未修改全局资格。开档拜访耗一次，确认后关闭仍按狩猎出发，带分标状态，未开启大地或借明。局中保存、关开关读回仍保留身份。结清一次，关闭时不可新选，重开保留解锁。另走开关保持开启、拜访、出发、结算和再次选择狩猎。无信者出发不结清狩猎。定义缺失用例拒绝出发、保留已占机会，恢复后可续，日志中的 GameFlow.begin 警告符合负例。
-- [日神对照](https://github.com/oZlUche/packsoudc/blob/bfc7766d305cf56225942414d4597ff5a90b0cb7/tests/ui/test_p07_pantheon_play_sun.gd)。种子 38，第 26 点狂战士，两边均接受试用，战前分别不指定和指定接收者。均在 11.83 秒获胜。不指定无借明记录和发现。指定后实例 7 白天少 6，实例 3 夜间多 6，实例 10 不变，总量持平，夜击产生实际差额，记发现。撤离结算后读档开偏好，再奉日神出发，推进至普通选牌，只有借明建议，跳过后原三张不变，仍能选牌。
+- [日神对照](https://github.com/oZlUche/packsoudc/blob/bfc7766d305cf56225942414d4597ff5a90b0cb7/tests/ui/test_p07_pantheon_play_sun.gd)。[两组都将测试角色生命上限设为 10,000](https://github.com/oZlUche/packsoudc/blob/bfc7766d305cf56225942414d4597ff5a90b0cb7/tests/ui/test_p07_pantheon_play_sun.gd#L43)，使战斗持续到黑夜。只验证机制与差额，不能推断普通血量下的胜负。种子 38，第 26 点狂战士，两边均接受试用，战前分别不指定和指定接收者。均在 11.83 秒获胜。不指定无借明记录和发现。指定后实例 7 白天少 6，实例 3 夜间多 6，实例 10 不变，总量持平，夜击产生实际差额，记发现。撤离结算后读档开偏好，再奉日神出发，推进至普通选牌，只有借明建议，跳过后原三张不变，仍能选牌。
 - 图形各 10 帧，五个演练均成功打开，双语退出 0。目检 01 拜访与 03 目录，狩猎标明通用牌与分标，日神和狩猎两条偏好可区分。可对照一线[英文拜访图](https://github.com/oZlUche/packsoudc/blob/bfc7766d305cf56225942414d4597ff5a90b0cb7/docs/reports/testing/evidence/2026-12-16-p07-l1-06/p07_play_en_large_1_visit.jpg)。
-- [范围缺口](../../collaboration/qa/未解决区/QA-Hunt-Split.md)。狩猎入口测试走一步后强制撤离，图形预置已发现，日神用测试辅助推进选牌。未将上次预置试用的种子 5 与本次拜访拼成一条完整实局。战败与写失败、显式禁用、跨局实际分标仍待核。
+- [范围缺口](../../collaboration/qa/未解决区/QA-Hunt-Split.md)。狩猎入口测试经 begin_direct 调用 begin，未点出发页按钮。走一步后强制撤离，图形预置已发现，日神用测试辅助推进选牌。未将上次预置试用的种子 5 与本次拜访拼成一条完整实局。战败与写失败、显式禁用、跨局实际分标仍待核。
 
 <a id="graft"></a>
 ## L2-05 · 接枝的实际取舍
