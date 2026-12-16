@@ -196,5 +196,5 @@ static func load_state(raw: Variant) -> Dictionary:
 			for x in s[k]:
 				a.append(String(x))
 			s[k] = a
-	return s
+	return s if P07EarthDiscovery.valid_state(s) else {}     # QA-Earth-Discovery 1F: a damaged state = old path (no trial), never half-trusted
 #endregion

@@ -119,15 +119,19 @@ static func on_faith(run: RunState) -> void:
 	run.earth_pref["offer"] = ""
 
 
-## 读档：只认这几个键和类型，坏了当没有
-static func load_pref(raw: Variant) -> Dictionary:
-	if not (raw is Dictionary) or not bool((raw as Dictionary).get("prefer", false)):
+## 读档：只认这几个键和类型，坏了当没有。
+## QA-Earth-Discovery 1F: prefer must be a real bool true, and this run's 1B state [param trial] must also say
+## discovered + prefer (the snapshot taken at departure); if the two disagree the run has no preference.
+static func load_pref(raw: Variant, trial: Dictionary = {}) -> Dictionary:
+	if not (raw is Dictionary) or typeof((raw as Dictionary).get("prefer")) != TYPE_BOOL or not bool((raw as Dictionary)["prefer"]):
+		return {}
+	if typeof(trial.get("prefer")) != TYPE_BOOL or not bool(trial["prefer"]) or typeof(trial.get("discovered")) != TYPE_BOOL or not bool(trial["discovered"]):
 		return {}
 	var d: Dictionary = raw
 	var p := PREF.duplicate()
 	p["prefer"] = true
-	p["offer"] = String(d.get("offer", ""))
-	p["skipped"] = String(d.get("skipped", ""))
+	p["offer"] = String(d["offer"]) if d.get("offer") is String else ""
+	p["skipped"] = String(d["skipped"]) if d.get("skipped") is String else ""
 	p["joined"] = typeof(d.get("joined")) == TYPE_BOOL and bool(d["joined"])
 	return p
 #endregion
