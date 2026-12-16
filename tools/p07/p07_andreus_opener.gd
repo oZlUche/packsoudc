@@ -160,6 +160,7 @@ func _says(text: String) -> bool:
 func _press(keys: Dictionary, k: Variant) -> void:
 	var b: Button = keys.get(k, null)
 	if b != null and not b.disabled:
+		b.grab_focus()     # QA-Faithless-Scout: as by keyboard, the ring shows on the chip
 		b.pressed.emit()
 	else:
 		_expect("key %s on screen" % str(k), false)
