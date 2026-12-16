@@ -1739,6 +1739,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	JimiePath.plant(state)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核
 	if settings != null and settings.earth_trial and not tutorial_chapters().has(chapter):
 		P07EarthTrial.start(state, settings.save_slot, meta)     # P07-1E / 1F（带账号发现与偏好）：候选开关开着才有「分担防护」试用（出发时定，旧局没有）
+		P07EarthAvoid.start(state, meta)     # P07-L1-01：万神院「下次暂避」在这里复制进本趟，之后再改只管下一趟
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
@@ -2083,6 +2084,26 @@ func earth_memory_prefer(value: bool) -> bool:
 		return true
 	meta.earth_share = old
 	return false
+
+
+## P07-L1-01：万神院大地页给不给「下次暂避」（候选开关开着、大地神殿已开）
+func earth_avoid_open() -> bool:
+	return settings != null and settings.earth_trial and meta != null and Pantheon.god_open(meta, P07EarthAvoid.GOD)
+
+
+## P07-L1-01：点一张（同一张再点取消、另一张替换、&"" 恢复默认）。写盘成了才算数，写不成退回原值。
+## 返回原因："" = 改好了（或没变），"save_failed" = 没写成（账号不变，可重试），其余为 1Q 的不能暂避原因
+func earth_avoid_choose(cid: StringName) -> String:
+	if not earth_avoid_open():
+		return "closed"
+	var old := meta.earth_avoid.duplicate(true)
+	var got := P07EarthAvoid.choose(meta, cid, LevelRules.load_rules())
+	if String(got["reason"]) != "" or not bool(got["changed"]):
+		return String(got["reason"])
+	if save_meta():
+		return ""
+	meta.earth_avoid = old
+	return "save_failed"
 
 
 ## P07-1E：当前摆法下试用会怎样（选牌框下那一块的内容）
