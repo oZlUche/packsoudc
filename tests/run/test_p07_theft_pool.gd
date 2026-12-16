@@ -145,7 +145,10 @@ static func run_repeat(t: TestCase) -> void:
 	var shuffled := entries.duplicate()
 	shuffled.reverse()
 	var s2 := P.lock("E1", BATCH, shuffled, 424242)
-	t.eq([s2["order"], P.draw(s2, 1, 2)], [s["order"], first[0]], "the order is the batch's uid order, whatever order the copies come in")
+	var flipped: Array = (s["order"] as Array).duplicate()
+	flipped.reverse()
+	t.eq([s2["pool"], P.draw(s2, 1, 2)], [s["pool"], first[0]], "the draw table is the batch's uid order, whatever order the copies come in")
+	t.eq(s2["order"], flipped, "the batch order itself is kept as it came (QA-Action-Ledger pool-order: the win settles in it)")
 	t.eq(P.draw(P.lock("E1", BATCH, entries, 424243), 1, 5) != P.draw(s, 1, 5) or P.draw(P.lock("E1", BATCH, entries, 424244), 1, 5) != P.draw(s, 1, 5),
 		true, "another seed can give another order")
 	var mid: Dictionary = P.take(s, String(first[0][0]), 1, 1)["state"]
@@ -197,6 +200,54 @@ static func run_handoff(t: TestCase) -> void:
 			if not (P.TEXT[lang] as Dictionary).has(key):
 				missing.append([lang, key])
 	t.eq(missing, [], "every reason, kept-out kind and size tier has zh and en text")
+
+
+## QA-Action-Ledger pool-order: the win hands back the original batch in its own order minus what was taken; the draw
+## table is uid order (ties by batch position) and doesn't depend on the batch order; a mixed batch with the same uid
+## under two batches is held and both identities come back whole. Each as is and after a read-back
+static func run_original_order(t: TestCase) -> void:
+	var k14 := P.key_of(BATCH, 14)
+	var k13 := P.key_of(BATCH, 13)
+	var k12 := P.key_of(BATCH, 12)
+	var k11 := P.key_of(BATCH, 11)
+	var keys := func(rows: Array) -> Array: return rows.map(func(e): return e["key"])
+	for how in ["as is", "read back"]:
+		var s := P.lock("E1", BATCH, [_e("shortsword", 14), _e("salve", 12), _e("shortsword", 11)], 5)
+		if how == "read back":
+			s = P.read_back(s)
+		t.eq([keys.call(P.settle(s)), s["pool"]], [[k14, k12, k11], [k11, k12, k14]], "%s: batch 14, 12, 11 settles in that order; draw table by uid" % how)
+		var got := P.take(s, k11, 1, 1)
+		var after: Dictionary = got["state"] if how == "as is" else P.read_back(got["state"])
+		t.eq([got["ok"], keys.call(P.settle(after)), keys.call(P.remaining(after))], [true, [k14, k12], [k14, k12]],
+			"%s: 11 taken -> the win gives 14, 12 (not 12, 14); what is left keeps the batch order" % how)
+		# an item kept out of the pool keeps its place in the batch
+		var s2 := P.lock("E1", BATCH, [_e("shortsword", 14), _e("bag_small", 13), _e("salve", 12), _e("shortsword", 11)], 5)
+		s2 = P.take(s2, k11, 1, 1)["state"]
+		if how == "read back":
+			s2 = P.read_back(s2)
+		t.eq(keys.call(P.settle(s2)), [k14, k13, k12], "%s: 14, bag 13, 12 after 11 is taken" % how)
+		# the draw doesn't depend on the order the batch came in
+		var same := true
+		for sd in 20:
+			var up := P.lock("E1", BATCH, [_e("shortsword", 11), _e("salve", 12), _e("shortsword", 14)], sd)
+			var down := P.lock("E1", BATCH, [_e("shortsword", 14), _e("salve", 12), _e("shortsword", 11)], sd)
+			if how == "read back":
+				down = P.read_back(down)
+			same = same and up["pool"] == down["pool"] and P.draw(up, 1, 3) == P.draw(down, 1, 3) and P.draw(up, 2, 2) == P.draw(down, 2, 2)
+		t.check(same, "%s: 20 seeds, the same draws whichever order the batch came in" % how)
+		# mixed batch: A#11 in this batch, B#11 from another batch -> held, nothing to steal, the original loot comes back whole
+		var other := "s1:R1:m1:E9:loot"
+		var a := _e("shortsword", 11)
+		var b := P.entry_of_def(_def("salve"), 11, other)
+		for pair in [[a, b], [b, a]]:
+			var m := P.lock("E1", BATCH, pair, 5)
+			if how == "read back":
+				m = P.read_back(m)
+			var want: Array = [String((pair[0] as Dictionary)["key"]), String((pair[1] as Dictionary)["key"])]
+			var ids: Array = P.settle(m).map(func(e): return e["id"])
+			t.eq([P.held(m), m["pool"], keys.call(P.settle(m)), ids], [true, [], want, [(pair[0] as Dictionary)["id"], (pair[1] as Dictionary)["id"]]],
+				"%s: mixed batch with uid 11 twice is held; the win gives both, each its own item, in batch order %s" % [how, want])
+			t.eq(P.take(m, String(a["key"]), 1, 1)["why"], P.X_NOT_IN, "%s: nothing can be taken from a held batch" % how)
 
 
 static func run_clean(t: TestCase) -> void:
