@@ -2,6 +2,44 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="groups-more"></a>
+## 2026-12-16 · 万神院十项演练与鉴宝师预查
+
+[独立定向报告](../../reports/testing/2026-12-16-pantheon-more-appraiser.md)。只接收以下已测核心，不放行阶段或正式角色。两个候选继续默认关闭。
+
+- **[L1-13 #1630](https://github.com/oZlUche/packsoudc/pull/1630) · `371016350`**。十个入口、跨组连试、退出后同种子出发可交接。目录回退、可见焦点、按键与定稿文案留 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md#groups-more)，英文术语留 [QA-Nature-Graft](../qa/未解决区/QA-Nature-Graft.md#groups-more)。一线已在 [#1640](https://github.com/oZlUche/packsoudc/pull/1640) [认领 L1-14](https://github.com/oZlUche/packsoudc/blob/1794c93a376d203a283708f00378e43de7d5d352/docs/collaboration/推进/工作中/claude-1/P07-L1-14.md)，`1794c93a3` 无可测实现，继续敌情预览。
+- **[L2-12 #1637](https://github.com/oZlUche/packsoudc/pull/1637) · `9fe902d49`、`64500848d`、`2cb10e186`**。接收预查样本、唯一鉴定、读回与操作窗。二线补齐记录后直接接 [L2-13](发布/P07-L2-13.md)，先交固定战点逃跑与行动选择，不等阶段报告。候选表内的八个 ID 不代表正式地图与 P05 已接通。
+- **[#1639](https://github.com/oZlUche/packsoudc/pull/1639)** 更新了[布鲁图斯讨论稿](../../plans/2026-12-16-brutus.md)与[马库斯牌面](../../plans/2026-12-16-marcus.md)。布鲁图斯仍按 22 格借包，三路提案不覆盖旧演练。马库斯续单仍只接固有协防，后续牌不进本轮，不恢复旧版主动入口。
+
+### [L1-13 A2 简报](https://github.com/oZlUche/packsoudc/blob/9cf3fe756b56c9e949355cea5f6d5303af893f0f/docs/collaboration/推进/2026-12-16-claude-1-P07-L1-13-more.md)的两项决定
+
+**合流后按当前档真实资格显示。** 本分支新增五项仍标「仅演练」。L1-06 合流时，压怒、接枝和让手各自接通且当前档能从正式入口出发才显示「可出征」。查询与出征共用同一资格，重开和换档重读。缺接线、关闭对应候选或不满足资格都不提前亮。发现、选用和可出征分别判断，演练不写入。占星师、拾荒者沿用「角色演练」和「仅演练」，保留当前名字。合流核同一档开关前后、两档不同资格和演练返回，不要求两线停工等合流。
+
+**新增五行**沿用[原五行](#groups-a1)结构，玩法行讲效果，选择行讲动作。沿用已有 ID。占星师只有出现多个结果时才提示择一。
+
+| ID | 玩法 | 要选 | English summary | You choose |
+|---|---|---|---|---|
+| brute | 压怒可留一半怒气稍后释放 | 现在用，还是留一半 | Hold the Rage saves half your rage for later | Use it now or save half |
+| nature | 接枝可将治疗产生的一半新生转给对手 | 全部自留，还是转一半 | Graft can transfer half the Rebirth from healing to your foe | Keep it all or transfer half |
+| skill | 让手改变同时就绪的两件武器的出手顺序 | 谁先出手，谁等一等 | Give Way changes the order of two weapons ready at once | Which weapon acts first and which waits |
+| star | 改星可改变地图节点类型 | 改哪个点，多项结果时留哪项 | Change the type of a map node | Which node to change and, if offered a choice, which result to keep |
+| scavenger | 回头捡可以重访旧地找东西 | 走哪条路，整批留、换包还是拆件 | Revisit an old spot to search again | Which route to take and whether to keep, swap or split the find |
+
+<a id="appraiser-a1"></a>
+### [P07-L2-12 鉴宝师九问](https://github.com/oZlUche/packsoudc/blob/b47f09b9be96f445c4d7e2aa457c2dc9a0d60387/docs/collaboration/推进/工作中/claude-2/P07-L2-12.md)
+
+按[角色数值表](../../plans/2026-12-15-character-values.md)、[专属牌](../../plans/2026-12-15-faithless-character-cards.md)和[演练卡](发布/P07-L2-12.md)裁定。预查解决「这件值得鉴定吗」，鉴定才揭晓候选。以下只约束本次演练。
+
+1. **同件再看**。按本趟实例和槽位留档。全是已看槽时只回看，跨章仍免费，不触发 08S4 或 08P4。含新槽才扣一次，双样可同件一新一旧，不能跨件。无合法候选、取消和重复回调都不扣。
+2. **玩家选槽**。随机指槽的词条性质。默认玩家指定一个合法随机槽，08P2 最多同时指定两个不同合法槽。固定槽不可选。预查不抽取、不锁定后续鉴定结果。
+3. **行家按章去重**。本章同件的第二个新槽会耗预查次数，但不再降遇敌率。换章清零，查这件此前没看过的槽可在新章记一次。只影响后续普通搜索，每件减 1 个百分点，上限 3，最低 0。
+4. **看底价**。允许显示按该件本体折算的增量范围，标明属性和单位。18 的 5% 折算为 0.9，不先按战斗整数舍入。只在所选槽、所选类别的合法候选里求上下限，不混算装备区临时加成，不显示抽中项。
+5. **加工和预查分开**。加工样本须明示只记录加工历史。加工后仍可查剩余合法槽，失去 08P3 和皮箱鉴定资格。采用新条记一次刷新，保留原条不记刷新，已揭晓都消耗本趟鉴定。正式加工服务未接，禁止写回实物。
+6. **新发现**。本卡只认本趟搜索自然生成、仍持有的合格实例。仓库带入、商店购买、赠送均不算。拾回同件沿用记录，同名异件各自计算。资格只用于演练，不另设售价。
+7. **专看一类**。按本趟地图实际可产出的合格物及合法随机词条类别给选择，不按当前背包或预先抽出的掉落决定。全白无随机槽或无合法类别时隐藏。选定后整趟固定，仅预查且装备中实际启用的该类随机词条生效。
+8. **开场盾**。沿用格挡、护甲后的临时盾，每件最多一次，每件 3、最多 12，每战重建。无剩余生命伤害时不消耗，战后不带走。
+9. **普通装备**指第 6 条中能正常装备和加工的常规物品，无特定稀有度限制。08P3 还要求已预查、实际装备且取得后没有词条加工，每件加 2% 武器直接伤害，最多四件。卸下立即失效，换上同名未查件不继承。
+
 <a id="groups-a1"></a>
 ## 2026-12-16 · 万神院分组 A1 与园丁 A2 反馈
 
