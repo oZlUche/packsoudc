@@ -773,6 +773,9 @@ func compile_player(preview := false) -> CombatantSpec:
 	var spec := BattleCompiler.compile(board, input)
 	if active_faith_id() == &"skill":
 		SkillMomentumPerk.graft_fist(self, spec, input, preview)     # 396 技巧之神【徒手大师】：没有武器就有【拳头】
+	var opener := P07AndreusFeintRun.rule(self)     # P07-L1-09：安德烈乌斯先手准备（明确无信、拿着 01P1 才有）
+	if opener != null:
+		spec.set_rules.append(opener)
 	spec.passives = BattlePassives.of(self, input)     # 103：常驻加成也进 buff 栏（编译带的轴层数一起）
 	return spec
 
