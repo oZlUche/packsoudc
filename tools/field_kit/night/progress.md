@@ -13,3 +13,4 @@
 | 007 | [根茎、麦穗与香草](../../../docs/reports/testing/2026-12-17-field-kit-007.md) | 029db0d93 | 12 | 123 / 426 |
 | 008 | [矿石与金属](../../../docs/reports/testing/2026-12-17-field-kit-008.md) | a48d3cb59 | 11 | 134 / 426 |
 | 009 | [陶器与杂货](../../../docs/reports/testing/2026-12-17-field-kit-009.md) | 93d730b70 | 11 | 145 / 426 |
+| 010 | [织物、皮料与木材](../../../docs/reports/testing/2026-12-17-field-kit-010.md) | 51c67774f | 12 | 157 / 426 |
