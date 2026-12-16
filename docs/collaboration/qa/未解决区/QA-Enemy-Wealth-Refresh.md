@@ -1,0 +1,10 @@
+# QA-Enemy-Wealth-Refresh · 同一战点修正后仍只显示基础额
+
+2026-12-16 · [队列](README.md) · [主线报告与命令](../../../reports/testing/2026-12-16-enemy-wealth-a1.md) · [设计决定](../../推进/acceptance.md#wealth-a1)
+
+**待检验线核实。** [#1640](https://github.com/oZlUche/packsoudc/pull/1640) 的 `collab/p07-l1-14-enemy-wealth-r1`，代码 [f9ba0e0e2](https://github.com/oZlUche/packsoudc/commit/f9ba0e0e2ee075382dbb94bb58535cf66a206c14)。影响预计到手的展示和证据可信度。不据此判定真实战斗少发钱。与[预览占号](QA-Enemy-Preview-UID.md)分开跟进。
+
+1. 主线在 Godot 4.7.1 图形环境执行[取帧工具](https://github.com/oZlUche/packsoudc/blob/f9ba0e0e2ee075382dbb94bb58535cf66a206c14/tools/p07/p07_enemy_wealth_shot.gd#L87-L125)。种子 38，起点 7，节点 26。首帧基础 27，再构造军功 ×1.2 和战斗钱包 +10%，移出并重新悬停同一点。六组查询均为 `expected`，应见基础 27、预计 35，明细 27 → 32 → 35。
+2. 本次六次进程均退出 0。[窗口用例](https://github.com/oZlUche/packsoudc/blob/f9ba0e0e2ee075382dbb94bb58535cf66a206c14/tests/ui/test_p07_enemy_wealth_flow.gd#L62-L78)的直接回调断言通过，但在第二张图及第二条 `TIP 26`，中文三档和英文中、大档只显示 27，英文小档显示完整链。对应日志与 PNG 见报告。仅说明这批样本的差异，不能按语言或字号直接定因。
+3. 检验线在同一版对照回调、真实指针移出重入、自动或主动钉住、聚焦和改点，记录修改前后的实际钉住状态、查询、浮窗文字及渲染后帧。区分构造修正、真实可变加成和取帧时序，先查同分支后续交件，避免与 A2 同改。若只影响工具，补状态断言和可重复证据。若正常可达，按来源分派单一修复，保留正式玩法关闭对照。
+4. 预期在信息确定时给出当前预计值，未知修正退回基础，隐藏或清敌不残留旧数。补齐中英三档对照、实测 SHA、命令、退出码、缺口与修复 PR，检验线独立复测归档。A2 和下游纯计算继续。

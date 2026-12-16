@@ -125,3 +125,8 @@
 - **输入与文案**。[流程用例](https://github.com/oZlUche/packsoudc/blob/371016350cd70d4f1f04886256c5a2c41d2f2f8f/tests/ui/test_p07_pantheon_groups_flow.gd#L181-L211)直接发按钮信号和关闭请求。请补真实按键移动到中段、确认、返回，记录非零滚动值及焦点，核末行和跨档。对照[五行定稿](../../推进/acceptance.md#groups-a1)与[当前旧文案](https://github.com/oZlUche/packsoudc/blob/371016350cd70d4f1f04886256c5a2c41d2f2f8f/core/run/p07/p07_pantheon_groups.gd#L38-L42)同步，接枝词汇见[原单](QA-Nature-Graft.md#groups-more)。
 - **可见焦点**。中英大号 [第 1 帧](https://github.com/oZlUche/packsoudc/blob/9b37cb1bfa9b13711249f1ab8714aa448f27f352/docs/reports/testing/evidence/2026-12-16-p07-l1-13-more/p07_groups_more_en_large_1_gods_last.jpg)可见让手按钮。工具由角色组直接触发让手，关闭后日志为 `BACK skill gods true`，但[英文第 8 帧](https://github.com/oZlUche/packsoudc/blob/9b37cb1bfa9b13711249f1ab8714aa448f27f352/docs/reports/testing/evidence/2026-12-16-p07-l1-13-more/p07_groups_more_en_large_8_back_skill.jpg)和[中文第 8 帧](https://github.com/oZlUche/packsoudc/blob/9b37cb1bfa9b13711249f1ab8714aa448f27f352/docs/reports/testing/evidence/2026-12-16-p07-l1-13-more/p07_groups_more_zh_large_8_back_skill.jpg)都看不到让手行。第 1、4 帧末行按钮可见也不保证下方的选择说明完整。请区分强制发信号与实际按键可达路径，返回时优先确保目标按钮可见，再尽量保留滚动。该样本不能直接证明正常键盘操作必现。
 - **退出对照**。本次图形三套定向退出 0，27357 个 ObjectDB 实例、5132 个资源残留。六次取帧各退出 0，20606～20639 个实例、各 4860 个资源，伴纹理、RID 等退出日志。沿用原单，不据静态残留数断言运行中增长。
+
+<a id="wealth-a1"></a>
+## L1-14 地图收益预览退出样本
+
+[#1640](https://github.com/oZlUche/packsoudc/pull/1640) `f9ba0e0e2`，[独立定向报告](../../../reports/testing/2026-12-16-enemy-wealth-a1.md)。图形定向退出 0，48009 个 ObjectDB 实例、5550 个资源残留。六组取帧各退出 0，11279～11387 个实例、各 5549 个资源，伴随纹理与 RID 日志。沿用本单核退出与生命周期，尚无持续增长结论。

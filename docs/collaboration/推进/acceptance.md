@@ -2,6 +2,29 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="wealth-a1"></a>
+## 2026-12-16 · 战点金币预览与鉴宝师鉴定
+
+**[P07-L1-14 #1640](https://github.com/oZlUche/packsoudc/pull/1640) · `f9ba0e0e2`**。[独立定向报告](../../reports/testing/2026-12-16-enemy-wealth-a1.md)。接收纯收益查询、已知零值和情报隐藏。L1-15、16 可取 [P07EnemyWealth](https://github.com/oZlUche/packsoudc/blob/f9ba0e0e2ee075382dbb94bb58535cf66a206c14/core/run/p07/p07_enemy_wealth.gd) 与[规则用例](https://github.com/oZlUche/packsoudc/blob/f9ba0e0e2ee075382dbb94bb58535cf66a206c14/tests/run/test_p07_enemy_wealth.gd)作预估对照。实际入账读交易，求饶按基础。继续 A2，不等以下局部核实。候选默认关闭，尚未签收整窗或正式接入。
+
+- [答 fix-01](https://github.com/oZlUche/packsoudc/pull/1640#issuecomment-7779404018)选 **B，预览单独分配临时编号**。看情报不应改变下一件真实物品的身份。预览盘内编号唯一、顺序稳定，禁止回拨正式计数器，真实战斗和掉落规则不动。影响整窗只读签收，交 [QA-Enemy-Preview-UID](../qa/未解决区/QA-Enemy-Preview-UID.md)。原修复线仍优先 P05。
+- **显示**。候选允许「敌人身家」与「Foe's wealth」，正式中文用「敌人财富」，字集并入 [QA-Character-Glyphs](../qa/未解决区/QA-Character-Glyphs.md#wealth-a1)。基础额常显于公开且有效的敌情，有确定修正加预计到手，展开或聚焦列三步金额，取整后相同也能查明细。条件未定只给基础，清敌或隐藏撤下。变化后的显示留 [QA-Enemy-Wealth-Refresh](../qa/未解决区/QA-Enemy-Wealth-Refresh.md)，退出样本归 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md#wealth-a1)。
+
+<a id="appraiser-a2"></a>
+### [P07-L2-12 #1637](https://github.com/oZlUche/packsoudc/pull/1637) · [鉴定九问](https://github.com/oZlUche/packsoudc/blob/0b4a9954082c2cda47ac976dbebc25eded803a26/docs/collaboration/推进/工作中/claude-2/P07-L2-12.md)
+
+[角色数值表](../../plans/2026-12-15-character-values.md)、[专属牌 08](../../plans/2026-12-15-faithless-character-cards.md)与[预查裁定](#appraiser-a1)共同适用。沿用 [`64500848d` 与 `2cb10e186` 独立核验](../../reports/testing/2026-12-16-pantheon-more-appraiser.md)。`0b4a99540` 追加记录和证据。开发侧快速档报 62454 项断言通过，但进程退出 1，独占窗口与 bake 警告由开发侧归为基线，不作独立全量通过证明。演练完成后直接接 [L2-13](发布/P07-L2-13.md)。
+
+1. **鉴定资格**。限本趟搜索自然生成、仍持有、未加工、皮箱可容纳的合格装备。至少有一个可替换的非固定随机槽，沿用来源和加工限制。无需先花预查次数。带入、购买和赠送排除。
+2. **选槽**。由玩家点一个合法随机槽。名称含「固定」的数值词条与不可替换的固定槽分开判断，以槽位约束为准。
+3. **原权重**。先排除原条、重复、互斥和超限项，再用现有类别权重在有候选的类别间分配，类内均分。无合法替代不扣次数。
+4. **定向与并排**。08S1 与 08S2 可同用。指定类原权重翻倍后，同一槽按调整后的候选权重不放回抽两条。少于两条禁并排，不能静默扣次改抽一条。
+5. **另看一件**。首轮用了定向、并排也可在拒绝后用 08S3。放弃全部初选，换另一合法实例，玩家选槽，按原权重抽一条。不得回选、再叠特殊牌或再换。没有目标可直接结束。
+6. **待定**。揭晓前取消免费，揭晓即用掉本趟一次。明确选择采用或留原条前暂停换章、预查、开战等推进动作。关窗或存退不替玩家作决定，恢复待定，另看机会也只结算一次。
+7. **重放**。允许按本趟、稳定实例、槽位和轮次派生独立随机流。相同输入重放一致，读回已揭晓记录直接复用。不同输入允许抽到同一结果，不为制造差异重抽。预查不锁定鉴定。
+8. **历史**。采用记一次刷新，原件身份和既有历史保留，08P3 立即失效。留原条不记加工。正式服务无法持久记录时只开放预查，演练不写回实物。
+9. **皮箱**。演练可固定镜在箱中，按 3×2 中镜占一格、其余位置可合法旋转放入判定。正式接入必须核实际格位，不能只数面积。镜可移动，离箱暂停皮箱鉴定，放回不补次数，不能借移镜清掉待定。镜离箱、真实装箱与加工持久化留正式接入验证，不要求本卡补做实局。
+
 <a id="groups-more"></a>
 ## 2026-12-16 · 万神院十项演练与鉴宝师预查
 
