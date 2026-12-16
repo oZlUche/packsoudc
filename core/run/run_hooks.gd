@@ -40,6 +40,7 @@ const NAMES := {
 	&"skill_ready": "RunState：局内技能现在能不能用（136：空串 = 能，否则是原因）",
 	&"red_hold": "RunState：核心 BOSS 开战前掷红武劣化版持有（281，[RedSources]）",
 	&"red_drop": "RunState：打赢了掷持有的劣化版掉不掉（281）",
+	&"won_corpse": "RunState：打赢了交出的尸体（P07-L1-17：偷过的敌人给锁定的原批次去掉偷走的）",
 	&"commission_can": "CommissionModule：这个撤离点能不能查验 / 交信（336）",
 	&"commission_act": "CommissionModule：查验 / 交信，返回记上的那几份（336）",
 	&"level_pray": "LevelModule：在这座神坛前祷告一次，返回加了几点经验值（372）",
@@ -163,6 +164,11 @@ func red_hold(node: MapNode, type: StringName, content: Dictionary) -> void:
 func red_drop(node: MapNode, content: Dictionary, rolled: Dictionary) -> void:
 	if has(&"red_drop"):
 		_at(&"red_drop").call(node, content, rolled)
+
+
+## P07-L1-17：打赢后交出的尸体（没接 = 原样）
+func won_corpse(node: MapNode, corpse: GridInventory) -> GridInventory:
+	return _at(&"won_corpse").call(node, corpse) as GridInventory if has(&"won_corpse") else corpse
 #endregion
 
 

@@ -42,10 +42,19 @@ const AMBUSH_ART := "battle/ambush_key"
 var _retreat_btn: IconButton = null
 const RETREAT_ART := "battle/retreat_key"
 const RETREAT_W := 112.0
+## P07-L1-16：「逃跑 N%」键（用「退回」的石键图）、建页时的样子（确认时原样交回）、共享次数那一行
+var _escape_btn: IconButton = null
+var _escape_view: Dictionary = {}
+var _chances: Label = null
+const ESCAPE_FONT := 15
 ## 147：腰带里能在这儿用的（烟雾弹）一件一个按钮
 var _belt_row: HBoxContainer = null
 var _hunt_btn: Button = null     # P07-L1-03
 var _hunt_page: Control = null
+## P07-L1-17：「偷取」键、按下时那一页的样子、选物那一块
+var _steal_btn: Button = null
+var _steal_view: Dictionary = {}
+var _theft_page: Control = null
 var _sun_btn: Button = null     # P07-L1-05
 var _sun_page: Control = null
 var _inv: Control
@@ -158,6 +167,17 @@ func open(payload: Dictionary) -> void:
 		_slip_btn = _button("", func(): slip_battle(), 14)
 		_slip_btn.tooltip_text = slip.describe()
 		buttons.add_child(_slip_btn)
+	# P07-L1-17：偷取 —— 普通固定战点、安德烈乌斯：从敌人身上拿一件（打赢后不再掉）
+	_steal_view = flow.steal_view()
+	if bool(_steal_view.get("shown", false)):
+		_steal_btn = _button(P07TheftSettlement.tx("steal") % int(_steal_view["pct"]), func(): steal_try(), 14)
+		_steal_btn.name = "StealKey"
+		_steal_btn.tooltip_text = P07TheftSettlement.tx("steal_tip")
+		var steal_why := String(_steal_view["why"])
+		if steal_why != "":
+			_steal_btn.disabled = true
+			_steal_btn.tooltip_text = steal_why
+		buttons.add_child(_steal_btn)
 	# 256：偷袭 —— 战前屏的平石键，按下 = 用掉一次 + 开战
 	var amb := flow.prebattle_skill()
 	if amb != null:
@@ -170,9 +190,36 @@ func open(payload: Dictionary) -> void:
 	var corner := VBoxContainer.new()
 	corner.alignment = BoxContainer.ALIGNMENT_END
 	corner.custom_minimum_size = Vector2(RETREAT_W, 0)
-	if flow.retreat_reason() == "":
+	_escape_view = flow.escape_view()     # P07-L1-16：这一趟的固定战点 —— 「退回」的位置改为「逃跑」
+	if P07EncounterActions.on(flow.run) and P07EncounterActions.has_pool(flow.run):
+		var ch := P07EncounterActions.chances(flow.run)
+		_chances = UiTheme.make_label(P07EncounterActions.tx("chances") % [ch.x, ch.y], 14, UiTheme.INK)
+		_chances.name = "EncounterChances"
+		_chances.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var plate := PanelContainer.new()     # 浅石小格上（不是裸字），同选牌框的标题格
+		plate.theme_type_variation = UiTheme.PANEL_HUD_WELL
+		UiTheme.apply_tone(plate, UiTheme.PANEL_HUD_WELL)
+		plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		plate.add_child(_chances)
+		corner.add_child(plate)
+	if bool(_escape_view.get("shown", false)):
+		var sure := bool(_escape_view["sure"])
+		var slip_away := String(_escape_view["act"]) == P07ActionLedger.A_SLIP     # A2：这次偷到了东西 = 保证溜走，耗 1
+		_escape_btn = _make_art_key(RETREAT_ART, P07EncounterActions.tx("slip" if slip_away else "escape") % int(_escape_view["pct"]),
+			P07EncounterActions.tx("slip_tip" if slip_away else ("escape_sure_tip" if sure else "escape_tip")), func(): escape_try())
+		_escape_btn.name = "EscapeKey"
+		_escape_btn.art_label_size = mini(_escape_btn.art_label_size, ESCAPE_FONT)
+		var why := String(_escape_view["why"])
+		if why != "":
+			_escape_btn.disabled = true
+			_escape_btn.tooltip_text = why
+		corner.add_child(_escape_btn)
+	elif flow.retreat_reason() == "":
 		_retreat_btn = _make_art_key(RETREAT_ART, UiText.t("pre.retreat"), UiText.t("pre.retreat_tip"), func(): retreat())
 		corner.add_child(_retreat_btn)
+	if P07EncounterActions.on(flow.run) and narrow() and (_ambush_btn != null or _steal_btn != null):
+		_fold_actions(corner)     # P07-L1-16 A2：窄屏把偷袭、偷取（L1-17）收进「行动」，逃跑留在原处
 	foot.add_child(corner)
 	buttons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(buttons)
@@ -190,6 +237,9 @@ func open(payload: Dictionary) -> void:
 	_fit_duel_panel()
 	_maybe_coach.call_deferred()
 	_unfurl_flag.call_deferred()
+	var waiting := P07TheftSettlement.open_offer(flow.run)
+	if not waiting.is_empty():
+		open_steal_pick(waiting)     # P07-L1-17：偷中了还没选（读档回来）：先选
 
 
 ## 231：进场时「开战」战旗从挂杆往下展开（排版定了再展；灰着的旗不摆）
@@ -265,6 +315,57 @@ func retreat_button() -> IconButton:
 	return _retreat_btn
 
 
+## P07-L1-16：按「逃跑」。成功回地图（人留在点上）；没逃掉直接开战。同一页再按只回第一次的结果。返回结果（键灰着 = 空）
+func escape_try() -> Dictionary:
+	if _escape_btn == null or _escape_btn.disabled:
+		return {}
+	_escape_btn.disabled = true     # 一页只确认一次
+	HudHost.hold_in(get_tree())     # 没逃掉就是开战：同「开战」，顶栏等回放看完再变
+	var res := flow.escape_battle(_escape_view)
+	if not bool(res.get("ok", false)) or String(res.get("outcome", "")) != P07ActionLedger.O_BATTLE:
+		HudHost.release_in(get_tree(), false)
+	return res
+
+
+## P07-L1-16 A2：按字号折算后的版面宽比这窄就把行动收进一个键（画面宽固定 1600 起：大字号 1600 / 1.25 = 1280 算窄）
+const NARROW_W := 1400.0
+var _actions: P07EncounterActionsMenu = null
+
+
+func narrow() -> bool:
+	var w := get_viewport_rect().size.x if is_inside_tree() else float(DisplayServer.window_get_size().x)
+	return w / maxf(UiTheme.text_scale, 0.01) < NARROW_W
+
+
+## 「行动 2/3」：随机应变那一行让位给它，偷袭进它的列表；逃跑 / 溜走留在角上（两块棋盘、两排属性签不动）
+func _fold_actions(corner: VBoxContainer) -> void:
+	var ch := P07EncounterActions.chances(flow.run)
+	_actions = P07EncounterActionsMenu.new(P07EncounterActions.tx("actions") % [ch.x, ch.y], P07EncounterActions.tx("actions_tip"))
+	if _chances != null:
+		_chances.get_parent().visible = false
+	_actions.hold(_steal_btn)
+	_actions.hold(_ambush_btn)
+	corner.add_child(_actions)
+	corner.move_child(_actions, 0)     # 逃跑键之上
+
+
+func actions_menu() -> P07EncounterActionsMenu:
+	return _actions
+
+
+## P07-L1-16：这一屏的「逃跑」键、共享次数那一行（测试看；没有 = null）
+func escape_button() -> IconButton:
+	return _escape_btn
+
+
+func chances_label() -> Label:
+	return _chances
+
+
+func escape_view() -> Dictionary:
+	return _escape_view
+
+
 ## 248 / 256：一颗四态整图的平石键（退回、偷袭），字照 `<art>.json` 的 `text_rect` 写
 func _make_art_key(art: String, label: String, tip: String, handler: Callable) -> IconButton:
 	var b := IconButton.make_art(UiTheme.asset_root + art.get_base_dir() + "/", art.get_file(), label, tip, handler)
@@ -298,6 +399,8 @@ func ambush_reason() -> String:
 	if amb == null:
 		return UiText.t("log.no_skill")
 	var why := can_start()
+	if why == "":
+		why = P07EncounterActions.ambush_why(flow.run)     # P07-L1-16 A2：这次已偷到 / 失手被缠：本场不再偷袭
 	return why if why != "" else flow.run.skills.can_use(amb.id)
 
 
@@ -464,6 +567,43 @@ func sun_pick() -> P07SunRunPick:
 
 
 ## 两排属性签（测试看）
+## P07-L1-17：按「偷取」：交给 [method GameFlow.steal]。偷中 = 弹选物；失手 / 查空 = 这一页重排（流程那边）
+func steal_try() -> Dictionary:
+	if _steal_btn == null or _steal_btn.disabled:
+		return {}
+	_steal_btn.disabled = true     # 一页只按一次（结果出来前不再发）
+	var res := flow.steal(_steal_view)
+	if bool(res.get("ok", false)) and bool(res.get("hit", false)):
+		open_steal_pick(res["offer"])
+	elif not bool(res.get("ok", false)) and not bool(res.get("empty", false)):
+		_steal_btn.disabled = false
+		_steal_btn.tooltip_text = P07TheftSettlement.tx("no")
+	return res
+
+
+## P07-L1-17：偷中之后选拿哪一件（遮罩 + 石板，不能关）。返回那一块
+func open_steal_pick(offer: Array) -> P07TheftSettlementPick:
+	if _theft_page != null:
+		return steal_pick()
+	_theft_page = _shade(0.72, true)
+	_theft_page.name = "TheftPage"
+	_theft_page.z_index = 10
+	var frame := _modal_panel(P07TheftSettlement.tx("pick_title"), 28)
+	_theft_page.get_child(0).add_child(frame)
+	var pick := P07TheftSettlementPick.new(flow.run, offer)
+	frame.content.add_child(pick)
+	pick.taken.connect(func(key: String) -> void: flow.steal_pick(key))
+	return pick
+
+
+func steal_pick() -> P07TheftSettlementPick:
+	return _theft_page.find_child("TheftPick", true, false) as P07TheftSettlementPick if _theft_page != null else null
+
+
+func steal_button() -> Button:
+	return _steal_btn
+
+
 ## P07-L1-03：弹「狩猎 · 分标」选择预览（遮罩 + 石板）。返回那一块（没开试用 / 没有对手 = null）
 func open_hunt_pick() -> P07HuntRunPick:
 	if not P07HuntRun.active(flow.run):

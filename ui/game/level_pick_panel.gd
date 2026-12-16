@@ -52,6 +52,8 @@ var tip: HoverTip = null
 var layout_run: RunState = null
 var layout_key: Button = null
 var layout_window: P07EarthLayoutWindow = null
+## P07-L1-16：普通牌下面那一排角色牌（没有可选的就藏着）
+var role_box: P07EncounterActionsCards = null
 var _layout_row: HBoxContainer
 var _layout_note: Label
 ## 上一次因为本局有变化关掉了试摆：这一行写「请重新试摆」（下一次开窗或换批就清掉）
@@ -74,6 +76,8 @@ func _init(p_level: LevelModule) -> void:
 	_cards = UiTheme.hbox(16)
 	_cards.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(_cards)
+	role_box = P07EncounterActionsCards.new(self)     # P07-L1-16：角色牌（「留一手」）在普通牌下面，可展开，和普通牌合选一张
+	add_child(role_box)
 	_keys = UiTheme.hbox(16)
 	_keys.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(_keys)
@@ -159,6 +163,8 @@ func rebuild() -> void:
 		_cards.add_child(_card(i, ids[i]))
 	if own:
 		P07FaithlessRunCards.add_to(self, _cards)
+	if role_box != null:
+		role_box.refresh()
 	_reroll.visible = level.rerolls_total() > 0     # 434：万神院没开【重选】就不摆
 	_reroll.text = UiText.t("level.reroll") % level.rerolls_left()
 	_reroll.disabled = level.rerolls_left() <= 0 or seed_pick
@@ -435,8 +441,17 @@ func choose(i: int) -> void:
 		removing = false
 		level.remove(i)
 	else:
+		P07EncounterActions.note_generic(level, i)     # P07-L1-16：开着角色牌的这一次记下选了哪张普通牌
 		P07FaithlessRun.pick_generic(level, i)     # P07-L1-04：专属牌位上选通用牌记一笔，别处同 level.pick
 	_after()
+
+
+## P07-L1-16：拿角色牌 [param card]（占这一次普通选牌，不发普通牌）。页面认的那一次选牌已经过去了就不拿
+func choose_role(card: String) -> void:
+	if level == null or removing or layout_open() or role_box == null:
+		return
+	if P07EncounterActions.take(level, role_box.up, card) == "":
+		_after()
 
 
 ## P07-L1-04：拿安德烈乌斯的专属牌 [param cid]（占这一个质变位）
@@ -458,7 +473,9 @@ func reroll() -> void:
 func skip() -> void:
 	if layout_open():
 		return
+	var up := P07EncounterActions.up_id(level)     # P07-L1-16：跳过成了，角色牌那边记这一次跳过（下次照常判定）
 	if level != null and P07FaithlessRun.skip(level):
+		P07EncounterActions.note_skip(level.run_state(), up)
 		removing = false
 		_after()
 

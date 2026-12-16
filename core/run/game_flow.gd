@@ -1746,6 +1746,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		P07EarthAvoid.start(state, meta)     # P07-L1-01：万神院「下次暂避」在这里复制进本趟，之后再改只管下一趟
 		P07HuntRun.start(state)     # P07-L1-03：狩猎「分标」线索与试用（同一开关，出发时定）
 		P07SunRun.start(state, meta)     # P07-L1-05：日神「借明」线索与试用（同一开关，出发时定；账号偏好开局拍下）
+		P07EncounterActions.start(state, settings.save_slot)     # P07-L1-16：固定战点逃跑、留点再挑战、共享次数与「留一手」（同一开关，出发时定）
+		P07TheftSettlement.start(state)     # P07-L1-17：偷取接真实掉落（同一开关）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
@@ -2023,7 +2025,85 @@ func retreat_reason() -> String:
 		return UiText.t("log.no_run")
 	if run.chapter != null and run.chapter.skip_setup:
 		return UiText.t("pre.no_retreat")
+	if P07EncounterActions.pending_fixed(run) != null:
+		return UiText.t("pre.no_retreat")     # P07-L1-16：这一趟的固定战点改为「逃跑」（[method escape_battle]）
 	return run.events.retreat_reason()
+
+
+## P07-L1-16：战前屏「逃跑」那一键现在的样子（[method P07EncounterActions.escape_view]；不给 = shown 为 false，照旧「退回」）
+func escape_view() -> Dictionary:
+	if run == null:
+		return {"shown": false}
+	return P07EncounterActions.escape_view(run)
+
+
+## P07-L1-16：按「逃跑」（[param view] = 这一页建起时的 [method escape_view]，空 = 现在的）。成功：等着的一场清掉、人留在点上、
+## 存档、回地图；没逃掉：立刻开战。同一个确认再按一次只回第一次的结果。返回 [method P07EncounterActions.escape] 的结果
+func escape_battle(view: Dictionary = {}) -> Dictionary:
+	if run == null:
+		return {"ok": false, "why": P07EncounterActions.X_OFF}
+	var v := view if not view.is_empty() else escape_view()
+	var res := P07EncounterActions.escape(run, v)
+	if not bool(res["ok"]) or bool(res["replay"]):
+		return res
+	if String(res["outcome"]) == P07ActionLedger.O_STAY:
+		if recorder != null:
+			recorder.record(run)
+		save()
+		_flush()
+	else:
+		start_battle()     # 没逃掉：直接开战，不另罚、不再给第二个选择
+	return res
+
+
+## P07-L1-17：战前屏「偷取」那一键现在的样子（[method P07TheftSettlement.view]；不给 = shown 为 false）
+func steal_view() -> Dictionary:
+	if run == null:
+		return {"shown": false}
+	return P07TheftSettlement.view(run)
+
+
+## P07-L1-17：按下「偷取」（[param v] = 按下时那一页的样子）。偷中 = 给候选（选物由 [method steal_pick]）；失手 = 被抓，
+## 只能迎战；查空 = 不扣不掷。写下后存档。同一确认再按只回第一次的结果
+func steal(v: Dictionary) -> Dictionary:
+	if run == null:
+		return {"ok": false, "why": P07TheftSettlement.X_OFF}
+	var res := P07TheftSettlement.steal(run, v)
+	if bool(res.get("ok", false)) or bool(res.get("empty", false)):
+		save()
+	if not bool(res.get("replay", false)) and (bool(res.get("empty", false)) or (bool(res.get("ok", false)) and not bool(res.get("hit", false)))):
+		_go(Screen.PREBATTLE, _prebattle_payload())     # 查空 / 失手被抓：这一页重排（偷取灰掉；被抓只剩开战）
+	return res
+
+
+## P07-L1-17：从这一手的候选里拿 [param key]：这件放进战利品让玩家收进背包（整理），收完回到战前屏（同一敌人）。
+## 返回拿到的实例（没拿成 = null）
+func steal_pick(key: String) -> ItemInstance:
+	if run == null:
+		return null
+	var inst := P07TheftSettlement.pick(run, key)
+	if inst == null:
+		return null
+	var haul := run.node_rules.search.haul_board if run.node_rules != null and run.node_rules.search != null else Vector2i(6, 4)
+	var box := GridInventory.new(haul, 0, false)
+	var guard := 0
+	while not box.try_add(inst) and guard < 16:
+		guard += 1
+		box = GridInventory.new(box.size + Vector2i(1, 1), 0, false)
+	run._offer_loot(box, false)     # 锁定时已编号、上过词条：不再上一次
+	save()
+	_flush()
+	return inst
+
+
+## P07-L1-16：脱身后还站在点上，按「再次挑战」：这一场重新等着开打（战前屏，新一次接敌）。返回空串 = 开了
+func rechallenge() -> String:
+	if run == null:
+		return P07EncounterActions.X_OFF
+	var why := P07EncounterActions.rechallenge(run)
+	if why == "":
+		_flush()
+	return why
 
 
 ## 248：按「退回」：这一场先不打，人退回上一个点（照走一步），然后往下走（回地图，或退回去那一步引出的下一屏）。返回空串 = 退了
@@ -2570,6 +2650,7 @@ func take_all_loot() -> int:
 func discard_loot() -> void:
 	if run == null:
 		return
+	P07TheftSettlement.dropped(run)     # P07-L1-17：偷到的那件正在整理：不要了（不回池、不退次数）
 	var held := _loot_uids()
 	run.discard_loot()
 	_after_loot(held)
@@ -2578,6 +2659,8 @@ func discard_loot() -> void:
 ## 这一份待拾取处理完了（拿完 / 全拿 / 不要了）：忘掉它里面「亮过」的，往下走
 func _after_loot(held: Array[int]) -> void:
 	_forget_seen(held)
+	if run.pending_loot == null:
+		P07TheftSettlement.after_loot(run)     # P07-L1-17：偷到的那件收完了：回到战前屏（同一敌人）
 	_flush()
 
 
