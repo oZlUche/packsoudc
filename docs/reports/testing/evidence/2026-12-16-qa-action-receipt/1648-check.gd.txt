@@ -1,0 +1,31 @@
+extends SceneTree
+const T=preload("res://tests/run/test_p07_battle_receipt.gd")
+const B=preload("res://core/run/p07/p07_battle_receipt.gd")
+func _initialize():
+ var bad=0
+ for same in [false,true]:
+  var run=T._run(51,88)
+  var node=T._foe(run)
+  T._flat(run,30)
+  T._mods(run,1.2,10.0)
+  var capture=[]
+  run.events.battle_paid.connect(func(n,d):capture.append(d.duplicate(true)))
+  T._fight(run,node)
+  var one=B.current(run)
+  var old=capture[0]
+  var repeat=B.pay(run,node,old)
+  B.leave(run,one.id)
+  var next=node
+  if not same:
+   for id in run.map.node_ids():
+    if id!=node.id:
+     next=run.map.get_node(id)
+     break
+  var two=B.open(run,next)
+  var late=B.pay(run,node,old)
+  var now=B.current(run)
+  var correct=B.pay(run,next,{"got":17,"base":17,"merit":17,"before":128,"after":145})
+  print("same=",same," sync=",one.got," repeat=",repeat," late=",late," current2=",two==now.id," got=",now.got," actualAccepted=",correct," final=",B.current(run).got," rows=",run.battle_receipt.book.size()," wallet=",run.wallet.balance)
+  if late or not correct or repeat or two!=now.id or run.battle_receipt.book.size()!=2: bad+=1
+ print("bad=",bad)
+ quit(1 if bad else 0)

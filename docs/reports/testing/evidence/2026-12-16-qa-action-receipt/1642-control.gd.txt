@@ -1,0 +1,11 @@
+extends SceneTree
+const P=preload("res://core/run/faith/p07_action_choice_practice.gd")
+const R=preload("res://core/run/faith/p07_action_choice.gd")
+func _initialize():
+ var p=P.open()
+ var v=p.ver()
+ var one=p.request(R.A_FREE,"x",v)
+ var changed=p.swap_enemy()
+ var r=P.from_dict(p.to_dict()).request(R.A_FREE,"x",v)
+ print(one.ok," swap=",changed," retry=",r.ok," why=",r.why)
+ quit(1 if r.ok or not one.ok else 0)

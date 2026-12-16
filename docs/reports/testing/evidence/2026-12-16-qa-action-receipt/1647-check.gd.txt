@@ -1,0 +1,39 @@
+extends SceneTree
+const L=preload("res://core/run/faith/p07_action_ledger.gd")
+const C=preload("res://core/run/faith/p07_action_ledger_cards.gd")
+const P=preload("res://core/run/faith/p07_action_ledger_practice.gd")
+var bad=0
+func test(tag,ok,detail):
+ print(tag," ",ok," ",detail)
+ if not ok: bad+=1
+func _initialize():
+ var s=L.enter(L.fresh("R1"),"e").state
+ var q={"enc":1,"req":"a","ver":s.ver,"act":L.A_STEAL,"input":L.IN_HIT,"hand":1,"empty":true}
+ var e=L.request(s,q)
+ for write in [false,true]:
+  var r=L.attempt(s,e,write)
+  test("empty "+str(write), (r.state==s and r.why==L.X_WRITE) if not write else (r.why==L.X_EMPTY and L.enemy(r.state).known_empty),[r.why,s.ver,r.state.ver,r.state.left,L.enemy(r.state).hands])
+ var p=P.open()
+ p.enter("e")
+ var before=p.s.duplicate(true)
+ p.fail_next=true
+ var fail=p.confirm(L.A_STEAL,{"empty":true})
+ test("practice",p.s==before,[fail.why,fail.state==before,p.s==before])
+ var retry=p.resend_same()
+ test("retry",L.enemy(p.s).known_empty,[retry.why,p.s.ver,p.s.left])
+ q.empty=false
+ q.item="x"
+ var first=L.request(s,q)
+ for state in [first.state,L.read_back(first.state)]:
+  for diff in [{},{"input":L.IN_MISS},{"act":L.A_FIGHT},{"hand":2},{"item":"y"}]:
+   var a=q.duplicate()
+   a.merge(diff,true)
+   var r=L.request(state,a)
+   test(str(diff),r.ok==(diff.is_empty() or diff.has("input")) and state==r.state,[r.ok,r.res.get("replay"),r.res.get("outcome"),r.state.left])
+ var start=C.open_up(L.fresh("R1"),"u",{}).state
+ var picked=C.pick(start,"u",C.C_LIGHT,"one")
+ for card in [C.C_LIGHT,C.C_CASE]:
+  var r=C.pick(L.read_back(picked.state),"u",card,"one")
+  test(card,r.ok==(card==C.C_LIGHT),[r.ok,r.res.get("pick"),r.state==picked.state])
+ print("bad=",bad)
+ quit(1 if bad else 0)
