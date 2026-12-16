@@ -1,0 +1,11 @@
+test_qa_theft_save              通过 41
+test_qa_theft_save_ui           通过 14
+test_p07_theft_settlement       通过 54
+test_p07_theft_settlement_flow  通过 20
+test_p07_theft_pool             通过 57
+test_p07_theft_pool_hand        通过 69（含 #1663 b9e569ae1 搬来的换手用例）
+test_p07_encounter_actions      通过 129
+test_p07_encounter_actions_flow 通过 60
+test_p07_action_ledger          通过 64
+test_save_reliability_173       通过 123
+test_fonts_168                  通过 42
