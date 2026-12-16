@@ -47,6 +47,7 @@ var _belt_row: HBoxContainer = null
 var _hunt_btn: Button = null     # P07-L1-03
 var _hunt_page: Control = null
 var _sun_btn: Button = null     # P07-L1-05
+var _hide_note: P07AndreusScoutRunNote = null     # P07-L1-07
 var _sun_page: Control = null
 var _inv: Control
 ## 157：两边的名牌
@@ -110,6 +111,9 @@ func open(payload: Dictionary) -> void:
 	_player_strip = _inv.detach_strip()
 	_player_strip.use_inlay(true, StatsStrip.ORDER_PLAYER)
 	_right.add_child(_player_strip)
+	_hide_note = P07AndreusScoutRunNote.make(flow.run)     # P07-L1-07：选了【藏身】才有，整包时跟着变
+	if _hide_note != null:
+		_right.add_child(_hide_note)
 	row.move_child(_right, 0)     # 自己那列放最左，中缝其次，对手那列在右
 	row.move_child(_lane, 1)
 
@@ -377,6 +381,8 @@ func _refresh() -> void:
 	(_start_btn as IconButton).sync_art()
 	_why.text = why if why != "" else (UiText.t("pre.no_attacker") if unarmed() else "")
 	_why_note.visible = _why.text != ""     # 空着不占地方
+	if _hide_note != null:
+		_hide_note.refresh()
 	if _slip_btn != null:
 		var slip := flow.slip_skill()
 		var left := flow.run.skills.uses_of(slip.id)
@@ -571,3 +577,8 @@ static func _union(parts: Array) -> Rect2:
 		out = r if out.size == Vector2.ZERO else out.merge(r)
 	return out
 #endregion
+
+
+## P07-L1-07：【藏身】那一行（这一趟没选 = null）
+func hide_note() -> P07AndreusScoutRunNote:
+	return _hide_note

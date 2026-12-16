@@ -163,6 +163,10 @@ class _Narration:
 						_put(i, e, _sun_g, said)
 					elif said != "":
 						_sun_g = _alone(i, e, said)
+				elif P07AndreusScoutRunText.handles(e.payload):     # P07-L1-07：安德烈乌斯【藏身】开战留空、抵消了多少
+					var hide_said := P07AndreusScoutRunText.log_text(e.payload)
+					if hide_said != "":
+						_alone(i, e, hide_said)
 				elif effect == SkillMomentum.MECHANIC:     # 信仰重构 C / D：信仰机制发生的那一下（连携、烈日……）
 					var body := UiText.t("log." + String(e.payload.get("key", "")))
 					if e.payload.has("arg"):

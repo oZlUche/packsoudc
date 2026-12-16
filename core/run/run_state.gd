@@ -770,6 +770,9 @@ func compile_player(preview := false) -> CombatantSpec:
 	input.faith = FaithTags.tag_of(active_faith_id())     # 信仰重构 A：有效信仰显式进编译输入
 	if P07EarthTrial.active(self):     # P07-1E：本趟接受了「分担防护」试用
 		input.earth_share = P07EarthTrial.shared_grants
+	var hide := P07AndreusScoutRun.rule_for(self)     # P07-L1-07：安德烈乌斯【藏身】，按开战这一刻的摆法判
+	if hide != null:
+		input.rules.append(hide)
 	var spec := BattleCompiler.compile(board, input)
 	if active_faith_id() == &"skill":
 		SkillMomentumPerk.graft_fist(self, spec, input, preview)     # 396 技巧之神【徒手大师】：没有武器就有【拳头】
