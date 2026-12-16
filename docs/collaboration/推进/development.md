@@ -1219,3 +1219,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-16 · P07-L1-04 无信者实局质变与谈判（claude-1）
 
 - 候选交出：`collab/p07-l1-04-faithless-run-r1`（父版 1J `9c4e7170c`），认领 `974a39676`，首交 `e6a8775d1`（无信来源 + 真实质变位），两牌 `d4cfdcd8c`（**可测**），PR [#1534](https://github.com/oZlUche/packsoudc/pull/1534) → `collab/p07-1j-earth-convert-r1`，简报 [2026-12-16-claude-1-P07-L1-04-faithless-run.md](2026-12-16-claude-1-P07-L1-04-faithless-run.md)，v12.04。1T 判定取 #1530 `9fbddaa9e`。请 Codex 定：明确无信的入口（局外旗，老玩家要再点一次）、其余六张牌、专属牌图标、文案。下一单 L1-05。
+
+## 2026-12-16 · QA-Faithless-Choice L1-04 实局接入增量（修复线）
+
+- 修复交出：`fix/QA-Faithless-Run` → `collab/p07-l1-04-faithless-run-r1`（基线 `9c90c0fe8`），代码 `2befeea21`（默认关闭）+ `817d79a7c`（牌面图标、常驻 / 主动、首行、天平左栏），简报 [2026-12-16-claude-QA-Faithless-Run.md](2026-12-16-claude-QA-Faithless-Run.md)。详情第二行、Passive / Active、Cancel haggle 是草稿，请 Codex 定。
