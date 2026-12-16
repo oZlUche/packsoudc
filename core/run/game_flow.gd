@@ -1746,6 +1746,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		P07EarthAvoid.start(state, meta)     # P07-L1-01：万神院「下次暂避」在这里复制进本趟，之后再改只管下一趟
 		P07HuntRun.start(state)     # P07-L1-03：狩猎「分标」线索与试用（同一开关，出发时定）
 		P07SunRun.start(state, meta)     # P07-L1-05：日神「借明」线索与试用（同一开关，出发时定；账号偏好开局拍下）
+		P07BattleReceipt.start(state, settings.save_slot)     # P07-L1-15：战后金币实收与余额（同一开关，出发时定）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):

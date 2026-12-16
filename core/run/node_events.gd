@@ -35,6 +35,9 @@ signal search_closed(node: MapNode, haul: GridInventory, reason: StringName)
 signal rested(node: MapNode, restored: int)
 ## 打赢了进账多少（6.6）
 signal rewarded(node: MapNode, amount: int)
+## P07-L1-15：胜利发奖的真实一笔 —— {base 基础, merit 战斗修正后（[signal rewarded] 的那个数）, before 入账前余额, got 钱包实际增量（含钱包加成）, after 入账后余额}。
+## 在 [signal rewarded] 之前发；不改 rewarded 原来的意思
+signal battle_paid(node: MapNode, paid: Dictionary)
 ## 商店开门。session 为 null = 这一章没有经济规则，店是空的
 signal shop_opened(node: MapNode, session: ShopSession)
 signal shop_closed(node: MapNode)
@@ -721,9 +724,11 @@ func smite_pending_battle() -> bool:
 func _pay_battle_reward(node: MapNode, content: Dictionary) -> void:
 	if wallet == null or economy == null:
 		return
-	var amount := economy.battle_reward(int(content.get("strength", 0)), _depth_of(node), difficulty)
-	amount = int(roundf(float(amount) * hooks.run_context().battle_reward_mult))
-	wallet.earn(amount, &"battle")
+	var base := economy.battle_reward(int(content.get("strength", 0)), _depth_of(node), difficulty)
+	var amount := int(roundf(float(base) * hooks.run_context().battle_reward_mult))
+	var before := wallet.balance
+	var got := wallet.earn(amount, &"battle")
+	battle_paid.emit(node, {"base": base, "merit": amount, "before": before, "got": got, "after": before + got})     # P07-L1-15：钱包的返回值才是实收
 	rewarded.emit(node, amount)
 
 

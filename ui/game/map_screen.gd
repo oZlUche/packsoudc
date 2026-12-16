@@ -855,7 +855,7 @@ func _adopt() -> void:
 		_run.hunters.metric.set_positions(_run.map_positions)
 	_refresh_hunter_marks()
 	var ev := _run.events
-	ev.rewarded.connect(func(_n: MapNode, amount: int): _note("　进账 %d 币" % amount))
+	ev.rewarded.connect(func(n: MapNode, amount: int): _note("　进账 %d 币" % P07BattleReceipt.log_amount(_run, n, amount)))     # P07-L1-15：候选开着写钱包实收
 	ev.ticket_won.connect(func(_n: MapNode, id: StringName):     # 作者 11-28：券直接进券夹，看不见掉落就提示一句
 		_hud_host.notice(UiText.t("notice.ticket_won") % Names.of(_run.items.get_def(id)), false))
 	ev.revealed.connect(func(n: MapNode, type: StringName):
