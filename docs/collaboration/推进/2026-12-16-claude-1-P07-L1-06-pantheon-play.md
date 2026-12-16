@@ -34,6 +34,7 @@
   - 狩猎之神 · 仅演练 ——【分标】：拆解的第二档改拆另一样本领 → `P07HuntSplitWindow`
   - 日神 · 可出征 ·（已发现）·（已选用）——【借明】：白昼让出，黑夜取回 → `P07SunCarryWindow`
   - 无信者 · 角色演练 —— 安德烈乌斯的门道：专属牌与求饶天平 → `P07FaithlessChoiceWindow`
+  - 无信者 · 角色演练 —— 安德烈乌斯的先手与假退：绕路还是抢攻、真打还是假退 → L2-03 `P07AndreusOpenerWindow.open(host, "a1_side")`（增补，见末节）
 - 标签只读账号：狩猎没有专属牌、神殿不能拜访，只标「仅演练」，不写可出征、不写解锁。日神 / 大地的发现与选用照账号写，偏好仍在万神院原来那一行改（另一次明确操作才存），目录不碰。
 - 缺件不列（不放点不了的键）：没有神的定义不列神；没有安德烈乌斯或样本的货不列无信者；没有盾不列大地；一个都没有就没有入口。
 - 点【演练】：目录先让出独占并藏起来，该身份自己的演练窗挂在万神院页上（不叠在目录里）。演练窗关掉，目录回来，焦点回到刚才那一行的【演练】，滚动回原位。一次只开一扇演练。【返回】连同开着的演练一起关，焦点回到「免费演练」键。
@@ -55,7 +56,7 @@
 - 合流后跑过的相关套件（全过）：借明 135、分标实战 121、无信者 118、暂避 95、格挡 78、1U 101、1R 40、1S 41、挑战 331、分层 12、存档 311、万神院 226、狩猎 121、神坛 102、分标演练 855、借明演练 812、无信者演练 499、改信演练 585。
 - 全量：`GODOT=/usr/local/bin/godot bash tools/test.sh --full`（独立工作树、`3c2bc9731`）：在 `0786efbd9`（之后只加了一个界面测试）上通过 67052 项断言 / 482 个套件，SCRIPT ERROR 0，耗时 1277 s；EXIT=1 只来自基线：5 条独占窗口 ERROR（#1395）与 3 条 bake.gd 告警。
 - 告警：`bash tools/warnings.sh` 共 3 条（`tools/field_kit/bake.gd` 三处，基线 #1364），本卡 0。
-- 截图：`tools/p07/p07_pantheon_play_shot.gd`，中英 × 小中大 48 张（960 宽 JPG）：[evidence/2026-12-16-p07-l1-06](../../reports/testing/evidence/2026-12-16-p07-l1-06/)。每套 8 张：页面 → 目录 → 大地 → 回目录 → 狩猎 → 日神 → 无信者 → 返回后的页面。
+- 截图：`tools/p07/p07_pantheon_play_shot.gd`，中英 × 小中大 54 张（960 宽 JPG）：[evidence/2026-12-16-p07-l1-06](../../reports/testing/evidence/2026-12-16-p07-l1-06/)。每套 9 张：页面 → 目录 → 大地 → 回目录 → 狩猎 → 日神 → 无信者 → 先手与假退 → 返回后的页面。
   ```
   PACKSDC_TEXT_SIZE=medium xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_pantheon_play_shot.gd -- <outdir> zh
   ```
@@ -68,4 +69,14 @@
    - B：`temple_ready / god_open / can_unlock / choice / access` 都加一个可选参数，由 `GameFlow` 传（改动面大，但没有全局状态）。
    另外请定：拜访狩猎途中关掉开关时怎么办（现状会让 `choice` 回到无信者、那一趟不奉狩猎，结束照样 `finish_visit` 解锁）。卡上要求「已有拜访要能照原承诺完成」，A / B 都需要一条规则：开关关着时，已在拜访的狩猎仍算就绪直到这次拜访结算？
 2. 目录与标签措辞（「免费演练」「演练随时重来，不影响存档、发现与出征」「仅演练 / 可出征 / 角色演练 / 已发现 / 已选用」与四句玩法）为本卡暂写，请定稿。
-3. 1V 首次掉血预测按卡未引入；无信者目录只给 1T 演练。
+3. 1V 首次掉血预测按卡未引入；无信者目录给 1T 门道演练与 L2-03 先手与假退演练两行（后者为增补，见下）。
+
+## 增补：无信者第二行（L2-03 先手与假退演练）
+
+- 来源：二线 L2-03 `collab/p07-l2-03-andreus-opener-r1` 的 `010b3c92c`（交付说明 `8bdae2ce9` 写明给 L1-06 的接口 `P07AndreusOpenerWindow.open(host, at="a1_side")`）。按新文件原样取：`core/run/faith/p07_andreus_opener.gd`、`_effect.gd`、`_practice.gd`、`ui/game/p07_andreus_opener_window.gd` 与两份测试。
+- 没取：`p07_andreus_opener_trip.gd` 与它的测试、`tools/p07/p07_andreus_opener.gd`（都要 1V 的 `P07FaithlessScout`，本卡不引入 1V）；L2-03 自带的 `p07_faithless_choice.gd` 与本分支的不同，保留本分支（1T #1530 头）。
+- 目录：`P07PantheonPlay.OPENER`（第五行，标「角色演练」、名字同无信者）；演练自带对手与地图，只要安德烈乌斯在就列（物品表空也列）。每次从 `a1_side` 开，换组后关掉再开回到第一组。
+- 自测：`test_p07_pantheon_play` + `test_p07_pantheon_play_flow` 136 项（+20：五行顺序、两行无信者标签与玩法各写、缺件规则、先手演练开出 / 让开 / 回焦点 / 样本隔离）；`test_p07_andreus_opener`（run + ui）791 项全过；告警共 3 条（基线）。
+- 截图：重拍 54 张（每套多一张「8_opener」，原「8_closed」改为「9_closed」）。
+- 全量：本增补只加演练窗与目录一行，未另跑全量（上次全量见「自测」）。
+- 请 Codex 定：第五行措辞「安德烈乌斯的先手与假退：绕路还是抢攻、真打还是假退」为暂写。
