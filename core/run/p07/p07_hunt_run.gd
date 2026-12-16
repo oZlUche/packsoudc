@@ -41,7 +41,8 @@ const TEXT := {
 	"key": {"zh": "分标", "en": "Split"},
 	"key_set": {"zh": "分标：%s", "en": "Split: %s"},
 	"close": {"zh": "收起", "en": "Close"},
-	"set": {"zh": "这一场已定：第二档改拆%s。开战时锁定。", "en": "Set for this fight: stage 2 takes apart %s instead. Locked when the fight starts."},
+	# QA-Hunt-Split（验收 hunt-events 定稿）：确认后那句，目标名随选择替换
+	"set": {"zh": "本场已选【%s】为副目标，开战时锁定。", "en": "Second target for this battle: %s. Locked when battle starts."},
 	"cancel": {"zh": "取消分标", "en": "Cancel split"},
 }
 
@@ -150,7 +151,9 @@ static func receive(run: RunState, result: BattleResult, battle_key: String) -> 
 				"others": (e.payload.get("others", []) as Array).map(func(x) -> String: return String(x)), "battle": battle_key}
 		elif key == HuntDismantle.SPLIT_KEY:
 			run.hunt_run["splits"] = int(run.hunt_run.get("splits", 0)) + 1
-			if String(e.payload.get("kind", "")) == P07HuntSplit.D_REPLACE and int(e.payload.get("value", 0)) > 0 and not bool(run.hunt_run.get("discovered", false)):
+			# QA-Hunt-Split：副目标实扣为正才算（不足 1 点的残甲按定点精度 `exact` 也算），空甲零变化不算
+			var real := int(e.payload.get("value", 0)) > 0 or float(e.payload.get("exact", 0.0)) > 0.0
+			if String(e.payload.get("kind", "")) == P07HuntSplit.D_REPLACE and real and not bool(run.hunt_run.get("discovered", false)):
 				run.hunt_run["discovered"] = true     # 改落副目标、真的拆掉了东西：发现（只记第一次）
 				run.hunt_run["found"] = battle_key
 	seen.append(battle_key)
@@ -297,6 +300,12 @@ static func submit(run: RunState, second: String) -> String:
 static func cancel(run: RunState) -> void:
 	if mine(run):
 		run.hunt_run["plan"] = {}
+
+
+## 确认后那一句（QA-Hunt-Split，验收定稿）：「本场已选【攻击节奏】为副目标，开战时锁定。」；英文目标名在冒号后，首字母大写
+static func set_line(second: String) -> String:
+	var named := UiText.t("hunt.mark_" + second)
+	return tx("set") % (named.left(1).to_upper() + named.substr(1))
 
 
 ## 这一场已定的分标（对手换了 = 不算，返回空）

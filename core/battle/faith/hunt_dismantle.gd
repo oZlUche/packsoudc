@@ -46,8 +46,13 @@ const CLUE_TEXT := {
 	"other": {"zh": "对手还有%s可拆", "en": "The foe still has %s to take apart"},
 	"none": {"zh": "这名对手没有第二种可拆的本领", "en": "This foe has nothing else to take apart"},
 	"or": {"zh": "、", "en": " and "},
-	"split": {"zh": "分标第二档：%s（副目标第一档）。主目标停在第一档：%s", "en": "Split, stage 2: %s (second mark, stage 1). The main mark stays at stage 1: %s"},
-	"split_gone": {"zh": "分标没成：对手的%s已经没有可拆的了，第二档照原加深%s", "en": "Split failed: the foe's %s had nothing left to take apart, so stage 2 deepened %s as usual"},
+	# QA-Hunt-Split（验收 hunt-events）：分标第二档按本场实际写。改拆：「第二档改拆攻击节奏，攻击速度 −9%。主目标护甲已空，第一档未削减。」；
+	# 回退：直接说副目标失效、继续拆主目标和本档实际变化。主目标空甲句照裁定原文，其余为草稿，待 Codex 定
+	"split": {"zh": "第二档改拆%s，%s。%s", "en": "Stage 2 switched to %s. %s. %s"},
+	"split_main": {"zh": "主目标第一档：%s。", "en": "Main target at stage 1: %s."},
+	"split_main_empty": {"zh": "主目标护甲已空，第一档未削减。", "en": "Armor was already depleted at stage 1."},
+	"split_main_none": {"zh": "主目标第一档未削减。", "en": "No reduction on the main target at stage 1."},
+	"split_gone": {"zh": "副目标%s已失效，第二档继续拆%s，%s。", "en": "The second target (%s) is gone. Stage 2 stays on %s. %s."},
 }
 
 static var _buff: BuffDef = null
@@ -182,14 +187,28 @@ static func clue_tx(key: String) -> String:
 	return UiText.pick(CLUE_TEXT.get(key, null), key)
 
 
-## 分标第二档那一句：两个目标各自的实际值，各用各的单位，不相加
+## 分标第二档那一句：两个目标各自的实际值，各用各的单位，不相加（QA-Hunt-Split：按本场实际结果写）。
+## 改拆：「第二档改拆攻击节奏，攻击速度 −9%。主目标护甲已空，第一档未削减。」；
+## 回退（副目标到第二档时已失效）：「副目标恢复已失效，第二档继续拆护甲，护甲 −10。」
 static func split_text(payload: Dictionary) -> String:
 	var main := String(payload.get("main", ""))
-	var target := String(payload.get("target", ""))
+	var target := String(payload.get("target", main))
+	var now := _amount(target, int(payload.get("value", 0)), bool(payload.get("empty", false)), float(payload.get("exact", 0.0)))
 	if String(payload.get("kind", "")) != "replace":
-		return clue_tx("split_gone") % [UiText.t("hunt.mark_" + String(payload.get("second", ""))), UiText.t("hunt.mark_" + main)]
-	return clue_tx("split") % [_amount(target, int(payload.get("value", 0)), bool(payload.get("empty", false)), float(payload.get("exact", 0.0))),
-		_amount(main, int(payload.get("main_value", 0)), bool(payload.get("main_empty", false)), float(payload.get("main_exact", 0.0)))]
+		return clue_tx("split_gone") % [UiText.t("hunt.mark_" + String(payload.get("second", ""))), UiText.t("hunt.mark_" + target), now]
+	return clue_tx("split") % [UiText.t("hunt.mark_" + target), now, _main_part(payload)]
+
+
+## 分标那一句里主目标停在第一档的那半句：真空甲照裁定原文；拆到了写实际值；旧载荷没拆到、又没有空甲标记，只说未削减
+static func _main_part(payload: Dictionary) -> String:
+	var main := String(payload.get("main", ""))
+	var v := int(payload.get("main_value", 0))
+	var exact := float(payload.get("main_exact", 0.0))
+	if main == String(ARMOR) and bool(payload.get("main_empty", false)):
+		return clue_tx("split_main_empty")
+	if v <= 0 and exact <= 0.0:
+		return clue_tx("split_main_none")
+	return clue_tx("split_main") % _amount(main, v, false, exact)
 
 
 ## 一个目标的实际值，各用各的单位（QA-Hunt-Split，护甲）：真的已空（[param empty]）写「护甲已空，本档未削减」；
