@@ -1121,6 +1121,7 @@ func pantheon_listed() -> bool:
 func choose_god(faith_id: StringName) -> bool:
 	if not pantheon_listed() or not Pantheon.choose(meta, faith_id):
 		return false
+	P07FaithlessRun.note_choice(meta, faith_id)     # P07-L1-04：记下这次是不是明确选了无信者
 	save_meta()
 	return true
 
@@ -1732,6 +1733,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	_adopt(state)
 	state.set_resource_pick(bias_open() and not tutorial_chapters().has(chapter))     # 456：倾向开了，资源点上自己选
 	state.choose_starting_faith(faith)     # 信仰重构 A：开局屏显式选的神（没选 = 不奉神；不按载入顺序猜）；377：万神院里选的
+	P07FaithlessRun.start(state, P07FaithlessRun.declared(meta, state.selected_faith, faith_open(), tutorial_chapters().has(chapter)))     # P07-L1-04：出征身份
 	if state.selected_faith != &"" and Pantheon.arrived(meta):
 		Pantheon.note_worship(meta, state.selected_faith)
 	JimiePath.plant(state)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核
@@ -1934,11 +1936,17 @@ func close_altar() -> void:
 #region 求饶（256）
 ## 天平上成交：[param coins] 从钱包出，[param given] 是托盘上的道具（屏已经把它们从包里拿出来了，成交就丢掉）。
 ## 返回空串 = 成交；否则是原因（什么都不动）
-func pay_ransom(coins: int, given: Array = []) -> String:
+## P07-L1-04：无信的安德烈乌斯持谈判 / 讨个价时，[param deal] 是天平屏确认的那一刻（[method P07FaithlessRun.stamp]，空 = 不讨价、谈判照样自动算）；
+## 对不上就先拒绝（什么都不动），成交后讨个价真省了钱才扣一次偷袭
+func pay_ransom(coins: int, given: Array = [], deal: Dictionary = {}) -> String:
 	if run == null or run.is_over():
 		return UiText.t("ransom.none")
-	var why := run.events.pay_ransom(coins, given)
+	var plan := P07FaithlessRun.plan(run, given, deal)
+	if String(plan["reason"]) != "":
+		return P07FaithlessRun.tx("stale")
+	var why := run.events.pay_ransom(coins, given, int(plan["credit"]))
 	if why == "":
+		P07FaithlessRun.after_pay(run, plan)
 		save()
 		_flush()
 	return why

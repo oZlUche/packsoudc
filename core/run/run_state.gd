@@ -128,6 +128,8 @@ var faith_skips := 0
 var faith_convert := false
 var faith_temples: Array[StringName] = []
 var faith_converted := false
+## P07-L1-04：无信者这一趟的出征身份与专属牌记录（[P07FaithlessRun]）。空 = 旧档或没建（不猜成无信）
+var faithless_run: Dictionary = {}
 ## 报告 377：开局模块输入里信仰开关那一格的键（`{"enabled", "bless", "xp_bonus"}`）
 const FAITH_INPUT := &"faith_access"
 ## 432：开局模块输入里科技给角色棋盘加的列、行（{"bonus": [列, 行]}，[method GameFlow.character_board_size]）
@@ -1792,6 +1794,8 @@ func to_dict() -> Dictionary:
 		out["build_sample"] = build_sample_version
 	if loot_commits > 0:
 		out["loot_commits"] = loot_commits
+	if not faithless_run.is_empty():
+		out["faithless_run"] = faithless_run.duplicate(true)     # P07-L1-04：没有不写键，旧档逐字节不变
 	return out
 
 
@@ -1888,6 +1892,7 @@ static func from_dict(
 	s.difficulty_id = StringName(String(d.get("difficulty", "")))
 	s.difficulty_rules = String(d.get("difficulty_rules", ""))
 	s._read_faith_access(d.get("faith_access", {}))     # 377：老档没有 = 照旧有信仰、有赐福
+	s.faithless_run = P07FaithlessRun.restore(d.get("faithless_run", null))     # P07-L1-04
 	for raw in d.get("intel_seen", []):     # 360 A11；旧档没有 = 空（开局之后走一步就补上）
 		s.intel_seen[int(raw)] = true
 	s.hunters_saved = d.get("hunters", {}) if d.get("hunters", {}) is Dictionary else {}
@@ -1961,6 +1966,8 @@ static func from_dict(
 		var rc = pr.get("content", {})
 		s.events.pending_ransom = {"node": int(pr["node"]), "type": String(pr.get("type", "battle")),
 			"content": (rc as Dictionary).duplicate(true) if rc is Dictionary else {}, "cost": int(pr.get("cost", 1)), "price": int(pr.get("price", 0))}
+		if pr.has(P07FaithlessRun.EVENT_KEY):
+			s.events.pending_ransom[P07FaithlessRun.EVENT_KEY] = String(pr[P07FaithlessRun.EVENT_KEY])     # P07-L1-04：这张天平的事件号读档不重给
 	if int(d.get("battle_scale", 0)) < BATTLE_SCALE:
 		for held in [s.events.pending_battle, s.events.pending_ransom]:
 			if (held as Dictionary).get("content", null) is Dictionary:

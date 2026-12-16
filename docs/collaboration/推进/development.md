@@ -1215,3 +1215,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-0 大地免费试摆（claude-1）
 
 - 候选交出：`collab/p07-0-earth`，代码 `e60911562`（核心）+ `19b94710e`（界面）+ 字集修正，简报 [2026-12-15-claude-P07-0-earth.md](2026-12-15-claude-P07-0-earth.md)。
+
+## 2026-12-16 · P07-L1-04 无信者实局质变与谈判（claude-1）
+
+- 候选交出：`collab/p07-l1-04-faithless-run-r1`（父版 1J `9c4e7170c`），认领 `974a39676`，首交 `e6a8775d1`（无信来源 + 真实质变位），两牌 `d4cfdcd8c`（**可测**），PR [#1534](https://github.com/oZlUche/packsoudc/pull/1534) → `collab/p07-1j-earth-convert-r1`，简报 [2026-12-16-claude-1-P07-L1-04-faithless-run.md](2026-12-16-claude-1-P07-L1-04-faithless-run.md)，v12.04。1T 判定取 #1530 `9fbddaa9e`。请 Codex 定：明确无信的入口（局外旗，老玩家要再点一次）、其余六张牌、专属牌图标、文案。下一单 L1-05。
