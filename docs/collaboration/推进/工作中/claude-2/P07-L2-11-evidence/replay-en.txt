@@ -1,0 +1,80 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+01 start
+   ok  marked practice only
+   ok  the pouch half, three pieces brought along or given, nothing counts
+02 search_n2
+   ok  three black beans: one kind, 3
+03 search_n3
+   ok  four kinds, 12, mix +12 shown
+04 eat_bean
+   ok  a black bean is not eaten raw: refused, nothing changed
+05 eat_last
+   ok  the only honeydew eaten: kept by 06P2, 3 experience by 06P4, still 12
+06 cook_bean
+   ok  a bean cooked (sample): its kind kept as the second
+07 sell
+   ok  the scallion sold: 3 kinds, 9, a coin in
+08 drop
+   ok  the yam put down: 6, it is on the ground here
+09 pick
+   ok  the same yam picked up: 9 again
+10 soup_pick
+   ok  soup preview: bean 4 and yam 7, the yam's kind would go (06P2 has two already), 9 → 6
+   ok  the preview changed nothing
+11 soup_fight
+   ok  soup, then the fight: 2 kinds, shield 6, soup +24, mix +4 on it
+12 cancel
+   ok  cancelled: nothing changed
+13 save
+   ok  saved
+14 fight
+   ok  a second fight: 2 kinds, 6
+15 read_back
+   ok  read back as saved: one fight
+16 undo
+   ok  undo the soup fight: the bean and the yam in hand again, 9
+17 keep
+   ok  the keep cards, nothing done
+18 soil_ask
+   ok  borrowed soil preview: the bean would count, nothing lapses
+19 soil
+   ok  borrowed soil on the bean: 3
+20 soil_swap
+   ok  preview: the bean would lapse
+21 soil_swap_yes
+   ok  only the last one counts: the pomelo, still 3
+22 graft_ask
+   ok  graft preview: a fresh bean given up, the pear that was a gift would count, 6 → 9
+23 graft
+   ok  grafted: beans, pomelo, pear: 9
+24 transplant
+   ok  06P3: cabbage and mint from an ordinary point count, rice does not; four kinds, 12
+25 cap
+   ok  eight kinds counted, four kept: 12; the rest past four
+26 hand_ask
+   ok  hand-on preview: next chapter the honeydew alone, 3
+27 hand
+   ok  chapter 2, the honeydew handed on: 3
+28 entrust
+   ok  entrusted: 0
+29 fight_mix
+   ok  mix: the salve 45, then 12 more
+30 fight_full
+   ok  a heal at full Health first: not effective, the mix waits
+31 fight_soup
+   ok  soup below half: 24
+32 fight_half
+   ok  exactly half: nothing
+33 fight_lethal
+   ok  lethal: the soup does nothing
+34 eight
+   ok  the eight ids: tested 8, diff empty
+35 restart
+   ok  start over: the pouch half, nothing done
+36 close_window
+   ok  back closes the window
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 36 steps · 0 mismatches
