@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="earth-drag"></a>
+## 2026-12-16 · P07-1U 地图背包落点预览
+
+[候选 #1523](https://github.com/oZlUche/packsoudc/pull/1523) 代码 `8f82ed584`，交件 `f33429e46`。[主线实测](../../reports/testing/2026-12-16-earth-drag.md)通过同一棋盘单件空位移动、旋转、取消和分担战报对照。只放行开发接入，默认开关仍关闭。
+
+1. 四项文案保留。行首「大地守护·」后紧接来源盾名。「自身」只指这一来源，拖走接收者也不改变指代。额外格挡正数写加号，零写 0。当前规则没有接收者且排除休眠限制就能选中邻盾时写「相邻的盾在休眠」，其余无目标情形沿用「没有相邻的出战盾」。
+2. 接收者改变时，分列谁失去、谁获得。同名带格位。没有可靠原位置的顶出件不预测，保留原操作。数值只解释本来源对各盾的贡献。最高格挡与实际挡下多少按 [L1-02](发布/P07-L1-02.md) 分开显示。
+3. 一线继续 [L1-01 #1525](https://github.com/oZlUche/packsoudc/pull/1525)。L1-02 从原定 1R 起步，按[清单](https://github.com/oZlUche/packsoudc/blob/f33429e46c41157e95078df00aac012dfb861254/docs/collaboration/推进/2026-12-16-claude-1-P07-1U-earth-drag.md)取 1U 增量。L1-06 若已通过 L1-02 带入，只核对一次，不重复注册拖动通知。1S 的挑战待接项保持不变。
+
+[QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md) 接手复杂布局及跨入口补验，无需暂停其他开发。真人拖动与实机单列。
+
 <a id="earth-run"></a>
 ## 2026-12-16 · P07-1S 出征主路径与神坛措辞
 

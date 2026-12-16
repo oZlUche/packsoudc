@@ -41,3 +41,10 @@
 ## 1S · 2026-12-16
 
 [#1518](https://github.com/oZlUche/packsoudc/pull/1518) `e99b51927` · [主线实测](../../../reports/testing/2026-12-16-earth-run.md)。当前候选未含 [1O](https://github.com/oZlUche/packsoudc/pull/1509) 挑战模块，接线由 L1-06 做一次。请在该合流版补核万神院与 1C 免费页开题后退出，模拟、普通借盾和质变试摆均不带题、示例或标记。借盾说明按[原裁定](../../推进/acceptance.md#pick-challenge)缩短。图形工具退出有纹理与 RenderingServer 清理日志，请核对与既有基线的差异，暂未认定为游戏问题。
+
+## 1U · 2026-12-16
+
+[#1523](https://github.com/oZlUche/packsoudc/pull/1523) `8f82ed584`，交件 `f33429e46`。[主线实测](../../../reports/testing/2026-12-16-earth-drag.md) · [英文大号参照](https://github.com/oZlUche/packsoudc/blob/f33429e46c41157e95078df00aac012dfb861254/docs/reports/testing/evidence/2026-12-16-p07-1u-earth-drag/p07_1u_en_large_3_upright.jpg)。沿用预览条目，以下待核，未确认异常。
+
+- 竖放原因接近属性栏。按[展示逻辑](https://github.com/oZlUche/packsoudc/blob/f33429e46c41157e95078df00aac012dfb861254/core/run/p07/earth_drag.gd) 对照多来源、同名坐标、超两来源省略及靠屏幕边缘，核对失去和获得对象可辨、拒绝原因优先。有效格挡另显示，不把各层相加。
+- 大地格和休眠只验过规则样本。补真实可达布局、拖动中切局、跨容器或顶出直接上手不残留数值。不能构造真实休眠时标明限制。图形工具退出的纹理和 RenderingServer 日志与已有 1S 工具记录一起辨别。只有实际污染状态才暂停相关接线。
