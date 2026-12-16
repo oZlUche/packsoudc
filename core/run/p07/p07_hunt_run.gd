@@ -274,7 +274,9 @@ static func pending_key(run: RunState) -> String:
 	if run == null or run.events == null or run.events.pending_battle.is_empty():
 		return ""
 	var pb: Dictionary = run.events.pending_battle
-	return "%d|%d" % [int(pb.get("node", -1)), hash(JSON.stringify(pb.get("content", {})))]
+	# 修复线 12-16：读档后对手内容里的整数是浮点（1 → 1.0），先按存读同样走一遍 JSON 再算，存前存后同一个标识
+	var plain = JSON.parse_string(JSON.stringify(pb.get("content", {})))
+	return "%d|%d" % [int(pb.get("node", -1)), hash(JSON.stringify(plain))]
 
 
 ## 战前确认分标：按对手此刻的本领核对，合法就把副目标绑到这一场。返回原因（[constant REASON_SET] = 定了）
