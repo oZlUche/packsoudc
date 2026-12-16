@@ -120,15 +120,19 @@ static func run_estimate(t: TestCase) -> void:
 static func run_text(t: TestCase) -> void:
 	var missing: Array = []
 	for lang in ["zh", "en"]:
-		for key in O.REASONS + O.CELL_TIERS + O.LOAD_ROWS + [O.LOAD_OFF, O.LOAD_NO_CAP, "card", "rate", "rate_est", "parts", "probe", "load"]:
+		for key in O.REASONS + O.CELL_TIERS + O.LOAD_ROWS + [O.LOAD_OFF, O.LOAD_NO_CAP, "card", "rate", "rate_est", "parts", "probe", "load", "load_next", "load_no_cap", "detail", "detail_step"]:
 			if not (O.TEXT[lang] as Dictionary).has(key):
 				missing.append([lang, key])
 	t.eq(missing, [], "every key has zh and en text")
-	t.eq(O.line(O.odds(_q(1, 57, {"probe": 1})), _std(), "zh"), "趁乱脱身 85%（轻装 · 偷到 1 格 · 基础 75% · 探头 +10%）", "zh line")
-	t.eq(O.line(O.odds(_q(4, 90)), _std(), "en"), "Vanish in the Fuss 20% (Overloaded · 4 cells stolen · base 20%)", "en line")
-	t.eq(O.line(O.estimate(_q(1, 50), {"cells": 3, "weight": 9}), _std(), "zh"), "趁乱脱身约 35%（吃力 · 偷到 4 格 · 基础 35%）", "estimate line")
-	t.eq(O.line(O.odds(_q(2, 10, {"capacity": 0})), _std(), "zh"), "趁乱脱身 50%（上限无效 · 偷到 2 格 · 基础 50%）", "no valid capacity line")
+	t.eq(O.line(O.odds(_q(1, 57, {"probe": 1})), _std(), "zh"), "趁乱脱身 85% · 负重 57 · 轻装（58 起吃力） · 偷到 1 格 · 基础 75% · 探头 +10%", "zh line: weight, level and where the next one starts (Codex action-a1 #8)")
+	t.eq(O.line(O.odds(_q(4, 90)), _std(), "en"), "Vanish in the Fuss 20% · load 90 · Overloaded (Immobile from 106) · cells stolen: 4 · base 20%", "en line")
+	t.eq(O.line(O.estimate(_q(1, 50), {"cells": 3, "weight": 9}), _std(), "zh"), "趁乱脱身约 35% · 负重 59 · 吃力（77 起超重） · 偷到 4 格 · 基础 35%", "estimate line")
+	t.eq(O.line(O.odds(_q(2, 10, {"capacity": 0})), _std(), "zh"), "趁乱脱身 50% · 负重 10 · 上限无效 · 偷到 2 格 · 基础 50%", "no valid capacity line")
 	t.eq(O.line(O.odds(_q(0, 10)), _std(), "en"), "Nothing stolen in this fight yet", "nothing stolen")
+	t.eq(O.line(O.odds(_q(1, 120)), _std(), "zh"), "趁乱脱身 50% · 负重 120 · 寸步难行 · 偷到 1 格 · 基础 50%", "the top level has no next one")
+	t.eq(O.line(O.odds(_q(1, 120, {"rules": null})), _std(), "zh"), "趁乱脱身 65% · 不算负重 · 偷到 1 格 · 基础 65%", "load off")
+	t.eq(O.detail(O.odds(_q(1, 55)), _std(), "zh"), "负重上限 48：58 起吃力、77 起超重、106 起寸步难行", "details give the capacity and every step")
+	t.eq(O.detail(O.odds(_q(1, 55, {"capacity": 30})), _std(), "en"), "Load capacity 30: Burdened from 37, Overloaded from 49, Immobile from 67", "en details follow the capacity")
 
 
 static func run_clean(t: TestCase) -> void:

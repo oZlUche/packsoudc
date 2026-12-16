@@ -160,9 +160,13 @@ const TEXT := {
 		X_NONE: "这次还没偷到东西",
 		"rate": "趁乱脱身 %d%%",
 		"rate_est": "趁乱脱身约 %d%%",
-		"parts": "（%s · 偷到 %d 格 · 基础 %d%%%s）",
+		"parts": " · %s · 偷到 %d 格 · 基础 %d%%%s",
 		"probe": " · 探头 +%d%%",
-		"load": "负重 %d/%d",
+		"load": "负重 %d · %s",
+		"load_next": "负重 %d · %s（%d 起%s）",
+		"load_no_cap": "负重 %d · 上限无效",
+		"detail": "负重上限 %d：%s",
+		"detail_step": "%d 起%s",
 	},
 	"en": {
 		"card": "Vanish in the Fuss",
@@ -177,9 +181,13 @@ const TEXT := {
 		X_NONE: "Nothing stolen in this fight yet",
 		"rate": "Vanish in the Fuss %d%%",
 		"rate_est": "Vanish in the Fuss about %d%%",
-		"parts": " (%s · %d cells stolen · base %d%%%s)",
+		"parts": " · %s · cells stolen: %d · base %d%%%s",
 		"probe": " · probe +%d%%",
-		"load": "load %d/%d",
+		"load": "load %d · %s",
+		"load_next": "load %d · %s (%s from %d)",
+		"load_no_cap": "load %d · no valid capacity",
+		"detail": "Load capacity %d: %s",
+		"detail_step": "%s from %d",
 	},
 }
 
@@ -189,18 +197,47 @@ static func text(key: String, lang: String = "zh") -> String:
 	return String(t.get(key, key))
 
 
-## 负重那一段：按档位时用章节档位自己的名字（第 0 级「轻装」），关闭 / 无效时说明原因
+## 负重那一段（Codex action-a1 第 8 答：数值和档位都写，如「负重 55 · 轻装（58 起吃力）」）：按章节档位给下一级从多少起；
+## 最高一级只写名字；不算负重 / 上限无效说明原因
 static func load_name(r: Dictionary, rules: EncumbranceRules, lang: String = "zh") -> String:
 	var why := String(r["load_why"])
-	if why != LOAD_BY_LEVEL:
-		return text(why, lang)
-	var level := int(r["level"])
+	if why == LOAD_OFF:
+		return text(LOAD_OFF, lang)
+	if why == LOAD_NO_CAP:
+		return text("load_no_cap", lang) % int(r["weight"])
+	var level := maxi(0, int(r["level"]))
+	var here := level_name(rules, level, lang)
+	var starts := level_starts(int(r["capacity"]), rules)
+	if level >= starts.size():
+		return text("load", lang) % [int(r["weight"]), here]
+	var next := level_name(rules, level + 1, lang)
+	if lang == "en":
+		return text("load_next", lang) % [int(r["weight"]), here, next, starts[level]]
+	return text("load_next", lang) % [int(r["weight"]), here, starts[level], next]
+
+
+## 第 [param level] 级的名字：第 0 级「轻装」，其余用章节档位自己的名字
+static func level_name(rules: EncumbranceRules, level: int, lang: String = "zh") -> String:
 	if level <= 0 or rules == null or rules.row(level) == null:
 		return text(LOAD_LIGHT, lang)
 	return Names.of(rules.row(level), lang)
 
 
-## 一行给玩家看的概率（「趁乱脱身 75%（轻装 · 偷到 1 格 · 基础 75%）」）；0 格给原因
+## 详情：上限与每一级从多少起（「负重上限 48：58 起吃力、77 起超重、106 起寸步难行」）；不算负重 / 上限无效同 [method load_name]
+static func detail(r: Dictionary, rules: EncumbranceRules, lang: String = "zh") -> String:
+	if String(r["load_why"]) != LOAD_BY_LEVEL:
+		return load_name(r, rules, lang)
+	var steps := PackedStringArray()
+	var starts := level_starts(int(r["capacity"]), rules)
+	for i in starts.size():
+		if lang == "en":
+			steps.append(text("detail_step", lang) % [level_name(rules, i + 1, lang), starts[i]])
+		else:
+			steps.append(text("detail_step", lang) % [starts[i], level_name(rules, i + 1, lang)])
+	return text("detail", lang) % [int(r["capacity"]), ("、" if lang == "zh" else ", ").join(steps)]
+
+
+## 一行给玩家看的概率（「趁乱脱身 75% · 负重 55 · 轻装（58 起吃力） · 偷到 1 格 · 基础 75%」）；0 格给原因
 static func line(r: Dictionary, rules: EncumbranceRules, lang: String = "zh") -> String:
 	if String(r["why"]) != X_OK:
 		return text(String(r["why"]), lang)
