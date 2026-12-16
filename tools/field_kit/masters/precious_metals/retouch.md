@@ -31,3 +31,9 @@ Only widen the two thin vertical sections of the stem of this silver goblet by 1
 按两端镶座中心分别合成红宝石，保留一圈金边。中心横截面两颗红色部分合计由 116 像素增至 140 像素。
 
 Only enlarge the red round ruby inside each of the two circular gold finials by 20 percent in diameter. Keep each ruby surrounded by a thin complete gold bezel. Keep all other dimensions, gold reflections, band and contour unchanged. Surgical retouch of this exact image. Keep the same transparent canvas, margins, silhouette, angle, scale, texture and colors. No new highlights, shadows or background.
+
+## glazed_inkstone 实机复核后改稿
+
+以 `a32258921` 的釉彩砚母图为 imagegen 输入。原三道细弧在 48 像素下近似抓痕，改为中下部偏左的一片干涸墨渍。将生成的墨渍等比缩至约 69%，以原砚堂青釉纹理补去外围旧痕，只在砚堂内羽化合成。墨渍约占砚堂宽度六成、高度四成，左侧浓黑，右侧渐淡透底。已对比 48 像素缩略图，逐像素确认选区外与全图透明通道无变化。
+
+Edit only the interior grinding surface of this exact green inkstone. Completely remove all three narrow claw scratches. Replace them with ONE BROAD, conspicuous, asymmetrical rubbed-out patch of dry carbon ink residue from repeatedly grinding an ink stick. Center the patch slightly left of center in the lower middle of the recessed green field. Its overall footprint is 60% of the inner field width by 40% of its height. A small distinctly almost-black matte area of concentrated pigment off-center left breaks up into smoky charcoal gray drag marks and feathered irregular powdery dry-brush grain, with many broken flecks and gaps showing the green glaze through. Strong tonal variation and a broad dark mass legible at 48px, edges diffuse and ragged. No parallel strokes, scratches, rings, symbols, calligraphy, defined outline, solid closed shape, liquid, shine, waterline or pool. Keep the rest pixel-identical including overhead angle, black inkstick, gold dot, flowers, green rim, transparent margins and square canvas.
