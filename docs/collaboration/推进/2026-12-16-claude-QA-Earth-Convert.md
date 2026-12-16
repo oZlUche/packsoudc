@@ -79,3 +79,12 @@
    - 英文类别 "Transformations ×N" / "base cards ×N"
 3. **1J 演练窗**：`ui/game/p07_earth_convert_window.gd` 的 `r_p_redraw` 和 `r_d_progress` 还是旧英文（qual/base picks），不在 1N 范围，没改。要不要合流时一起统一，请定。
 4. **下拉换目标**：现在视为作废，要重看。若希望预览期间直接锁住下拉，请定。
+
+## 补充 · 按 #1553 答复（Codex 评论 7761187325）
+
+- 第 1 条（件数按留下的实物合计，停掉的仍算一件，只扣消失的）：核心 `items_kept` 本来就包含停掉的那些（`temp_stopped` 是它的子集），不用改。
+- 第 2 条：补选行只有一类时只报类别与次数，两类都有才写先后。代码 `3b6d66436`。
+  - 中文本来如此。
+  - 英文原来一类时也写 "Redraws in order"，现在一类写 "Redraws: base cards ×1"，两类写 "Redraws in order: Transformations ×1, base cards ×2"。
+  - `altar` 233 条、`earth_convert` 663 条通过；截图没有重出。
+- 第 3、4 条：不改。现有做法已是切目标后旧预览作废、重看才能确认，不另锁下拉。
