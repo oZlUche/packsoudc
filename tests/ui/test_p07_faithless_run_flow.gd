@@ -207,7 +207,8 @@ static func frame_ransom(t: TestCase, root: Window) -> void:
 	key.pressed.emit()
 	var q2: Dictionary = scr.deal_quote()
 	t.eq([scr.haggle_on, before - int(q2["due"])], [true, save], "开讨个价：还需补的少了 %d" % save)
-	t.check(_lines(scr).has(P07FaithlessRun.tx("d_ambush") % [int(q2["ambush"]), int(q2["ambush"]) - 1]), "偷袭 %d → 成交后 %d" % [int(q2["ambush"]), int(q2["ambush"]) - 1])
+	t.eq((scr.deal_panel().find_child("HaggleAmbush", true, false) as Label).text, P07FaithlessRun.tx("d_ambush") % [int(q2["ambush"]), int(q2["ambush"]) - 1],
+		"讨个价旁边：偷袭 %d → 成交后 %d（QA-Faithless-Choice：中段并排）" % [int(q2["ambush"]), int(q2["ambush"]) - 1])
 	scr.set_coins(int(q2["due"]))
 	var m0 := run.wallet.balance
 	var a0 := run.skills.uses_of(&"ambush")

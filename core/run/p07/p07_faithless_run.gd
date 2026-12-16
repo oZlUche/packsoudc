@@ -43,10 +43,14 @@ const X_STALE := "stale"
 const TEXT := {
 	"c_01P2": {"zh": "谈判", "en": "Negotiation"},
 	"c_01S2": {"zh": "讨个价", "en": "Haggle"},
-	"r_01P2": {"zh": "每次求饶，托盘上原估价最高的一件合法普通实物按 1.5 倍抵价；多抵的部分最多为原总报价的 25%。不改售价，不找零",
-		"en": "On every ransom, the tray item of the highest value counts 1.5 times; the extra is at most 25% of the original total. Sale prices stay; no change"},
-	"r_01S2": {"zh": "求饶天平打开时：可交出 1 次剩余偷袭，抵原总报价的 40%。成交才扣；不足、撤回或拒绝不扣",
-		"en": "When the ransom scale opens: give up one ambush use left to cover 40% of the original total. Spent only on a deal; not when short, withdrawn or refused"},
+	# QA-Faithless-Choice（验收 sun-and-faithless 第 4 条）：首行照裁定原文；第二行是详情（向下取整、同价先放者、不找零），措辞为草稿
+	"r_01P2": {"zh": "托盘中最值钱的一件多抵一半，最多抵原报价的 25%\n向下取整；同价时算先放上托盘的那件；不找零",
+		"en": "Top tray item adds half its value, capped at 25% of the asking price.\nRounded down; among equal values, the one put on first counts; no change."},
+	"r_01S2": {"zh": "成交时用 1 次偷袭，最多抵原报价的 40%\n向下取整；成交才扣，不足、撤回或拒绝不扣；不找零",
+		"en": "Spend 1 Ambush on a deal to cover up to 40% of the asking price.\nRounded down; spent only on a deal, not when short, withdrawn or refused; no change."},
+	# QA-Faithless-Choice（同上第 3 条）：牌面写常驻 / 主动，不只凭颜色或圆章辨认
+	"k_01P2": {"zh": "常驻", "en": "Passive"},
+	"k_01S2": {"zh": "主动", "en": "Active"},
 	"ribbon": {"zh": "专属", "en": "Own"},
 	"d_head": {"zh": "安德烈乌斯的门道", "en": "Andreus's ways"},
 	"d_price": {"zh": "原总报价 %d 金", "en": "Asked in all: %d coins"},
@@ -60,7 +64,7 @@ const TEXT := {
 	"d_due": {"zh": "还需补 %d 金", "en": "%d coins still to add"},
 	"d_over": {"zh": "多出 %d，不找零", "en": "%d over, no change"},
 	"k_haggle": {"zh": "讨个价", "en": "Haggle"},
-	"k_haggle_off": {"zh": "不讨价", "en": "No haggle"},
+	"k_haggle_off": {"zh": "取消讨价", "en": "Cancel haggle"},     # QA-Faithless-Choice（验收第 5 条）：「讨个价 / 取消讨价」
 	"h_used": {"zh": "讨个价：这一回已经用过", "en": "Haggle: used on this one already"},
 	"h_no_ambush": {"zh": "讨个价：偷袭次数用完了", "en": "Haggle: no ambush use left"},
 	"h_covered": {"zh": "已抵足，无需讨价", "en": "Already covered."},
@@ -370,7 +374,9 @@ static func after_pay(run: RunState, made: Dictionary) -> void:
 		_list(run, "paid").append(id)
 
 
-## Player-facing lines for the scale (the screen shows them in order)
+## Player-facing lines at the top of the scale's column (QA-Faithless-Choice, ruling 5): the asking price, the tray, and
+## Negotiation's item by name with what it adds. The Haggle row ([method haggle_line], [method ambush_line]) sits in the
+## middle and what is still owed ([method due_lines]) at the bottom
 static func lines(run: RunState, q: Dictionary, given: Array) -> Array[String]:
 	var out: Array[String] = []
 	if q.is_empty():
@@ -388,10 +394,21 @@ static func lines(run: RunState, q: Dictionary, given: Array) -> Array[String]:
 		else:
 			var capped := int(q["neg_extra"]) < floori(float(int(q["top"]) * P07FaithlessChoice.NEG_EXTRA_PCT) / 100.0)
 			out.append(tx("d_neg") % [named, int(q["neg_extra"])] + (tx("d_neg_cap") if capped else ""))
-	if holds(run, HAGGLE):
-		if bool(q["haggle"]):
-			out.append(tx("d_haggle_on") % int(q["haggle_off"]))
-		out.append(tx("d_ambush") % [int(q["ambush"]), int(q["ambush_after"])])
+	return out
+
+
+## Ambush uses now and after the deal, next to the Haggle key ("" = Haggle not held)
+static func ambush_line(run: RunState, q: Dictionary) -> String:
+	if q.is_empty() or not holds(run, HAGGLE):
+		return ""
+	return tx("d_ambush") % [int(q["ambush"]), int(q["ambush_after"])]
+
+
+## The bottom of the column: what is still owed (and what is over, no change)
+static func due_lines(q: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	if q.is_empty():
+		return out
 	out.append(tx("d_due") % int(q["due"]))
 	if int(q["over"]) > 0:
 		out.append(tx("d_over") % int(q["over"]))
@@ -427,4 +444,14 @@ static func card_name(cid: String) -> String:
 
 static func card_rules(cid: String) -> String:
 	return tx("r_" + cid)
+
+
+## 常驻 / 主动（QA-Faithless-Choice）
+static func card_kind(cid: String) -> String:
+	return tx("k_" + cid)
+
+
+## 圆章里的图（QA-Faithless-Choice）：谈判 = 天平，讨个价 = 偷袭标记配金币；拼自现有的求饶天平、偷袭与金币图
+static func card_icon(cid: String) -> String:
+	return "level/faithless_" + cid
 #endregion
