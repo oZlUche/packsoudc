@@ -39,7 +39,7 @@ static func fresh(faith: String = SUN) -> Dictionary:
 	return {"v": V, "faith": faith if faith in [SUN, HUNT] else SUN, "weapons": [
 		{"uid": UID_FIRST + 1, "id": "shortsword", "name": "制式短剑", "why": ""},
 		{"uid": UID_FIRST + 2, "id": "shortsword", "name": "制式短剑", "why": ""},
-		{"uid": UID_FIRST + 3, "id": "crossbow", "name": "弩", "why": "receiver_gone"}],
+		{"uid": UID_FIRST + 3, "id": "hand_crossbow", "name": "手弩", "why": "receiver_gone"}],
 		"intents": B.empty_intents(), "undo": [], "at": 0, "foe": "", "open": false, "override": {}, "log": [], "n_uid": UID_FIRST + 4}
 
 
