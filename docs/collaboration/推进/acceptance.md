@@ -2,6 +2,32 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="six-trials"></a>
+## P07 · 六题接线与三线接力
+
+[本轮独立核验](../../reports/testing/2026-12-17-p07-six-trials.md) · [前轮实测](../../reports/testing/2026-12-17-p07-rounds-star-headstart.md) · [在做与接续](发布/README.md#trials)
+
+### [T07 #1749](https://github.com/oZlUche/packsoudc/blob/df24dbea0b6f13a3a0397ed03567f367735c91c1/docs/collaboration/推进/工作中/claude-1/P07-T07.md) 与 [T19 #1759](https://github.com/oZlUche/packsoudc/blob/9dea05b5a47d9f0a2014d2d5d6fafc9504ff2b30/docs/collaboration/推进/工作中/claude-1/P07-T19.md)
+
+接受 T07 目录往返交件。647349503 至 df24dbea0 只补说明和证据。L1-23 两个马库斯入口的临时合流为开发者对照，保留兼容要求。本轮四个神明组件同版预检通过，可安排 [T17](发布/P07-T17.md)，六题入口仍待开发。退出清理沿 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md#t17-host)。一线已接 T19，接续 T22 → T25 → T17，旧会话提到的余量已更新。
+
+### [T16 #1752](https://github.com/oZlUche/packsoudc/blob/b406dd5459374d78ed75c1130d2cfb88a6ce9f72/docs/collaboration/推进/工作中/claude-2/P07-T16.md) · 9772c80ea，交件 b406dd545
+
+接受改星演练交件。关窗再开保留已确认的改点、余次和待选结果，去掉临时草稿，目标收起，按读回记录重算结果。另一个种子也能作为目标题，四种边界只演练，不给达标或解题提示。金圈只标本题允许的 1、6，改后用青圈并写「已改」。5 号仍按原规则可改，题内解释限制。出发后键上可以写「已出发」，节点号与已改信息保留，距离在规划查看时显示。[QA-Trial-Viewport](../qa/未解决区/QA-Trial-Viewport.md#t16-input) 限无头输入，图形路径照常推进。
+
+### [T21 #1760](https://github.com/oZlUche/packsoudc/blob/0bf15ca606f39a934fd44e9d1a6cf7b472298b5f/docs/collaboration/推进/工作中/claude-2/P07-T21.md) · A1 和后续判定
+
+1. 同意用轻步作固定对照，前提是合法且不改变该样本的费用和余量。其他合法牌或通用牌照常可选，结果按实际回执。
+2. 取消只退确认，不补、不耗休息，仍可选休息或跳过。跳过才结束这次选择。
+3. 在保证溜走结算时锁定该次遭遇号、当时仍持有的两件不同实物、实付和余额。再挑战形成新遭遇，不能拿新物补前次缺口，也不能覆盖已达标结果。
+4. 先列缺物。两件在身且还在原页时才提示付不起，已免费离场、迎战或被迫开战时说明方式，付费成功后再报余量差几次。二线交清后接 T24 → T27 → T30。
+
+### [T23 #1754](https://github.com/oZlUche/packsoudc/blob/fe399ddbf7b1ecd351fd00ffefca93ffbdb4f827/docs/collaboration/推进/工作中/claude-3/P07-T23.md) 与 [T26 #1758](https://github.com/oZlUche/packsoudc/blob/347904fb789e26f4ec51c4edb3ae8bbfd0dd5069/docs/collaboration/推进/工作中/claude-3/P07-T26.md)
+
+接受 T23 演练交件。4551efabd 至 fe399ddbf 仅补记录和证据。预测可列 +0、+3、+6、+9，揭晓后比较，不参与达标。退一步按揭晓或重发记录撤销，不改猜测，换样本清掉旧记录。边界只对照，即使原防御已全挡、两边第二击都加 6 也不判目标。题名与按键可用，目标句建议「用识破挡住来袭，不掉生命，让两次自主命中分别加 3 和 6。」固定抽样排除闪避须标明是演练条件。[QA-Faithless-Scout](../qa/未解决区/QA-Faithless-Scout.md#t23-input) 仅核输入回执。三线继续 T26，接续 T28 → T29 → T31。
+
+本次按演练开发交接处理。各候选保持原目标，未合并开发或放行阶段整合。
+
 <a id="ransom-case"></a>
 ## P07 · 求饶交件与三线在做候选
 
