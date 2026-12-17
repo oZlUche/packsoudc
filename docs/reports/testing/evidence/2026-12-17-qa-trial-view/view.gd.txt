@@ -1,0 +1,82 @@
+extends SceneTree
+var out
+var host
+func _initialize():
+	call_deferred("run")
+func settle():
+	for i in 5:await process_frame
+func shot(tag):
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(out+"/"+tag+".png")
+func press(w,b):
+	var local=b.get_global_rect().get_center()
+	var pos=Vector2(w.position)+w.get_final_transform()*local
+	var ev=InputEventMouseMotion.new()
+	ev.position=pos
+	root.push_input(ev,true)
+	print("click ",b.text," pos=",pos," hit=",w.gui_get_hovered_control()==b," local=",local)
+	for down in [true,false]:
+		var e=InputEventMouseButton.new()
+		e.button_index=MOUSE_BUTTON_LEFT
+		e.position=pos
+		e.pressed=down
+		root.push_input(e,true)
+func run():
+	out=OS.get_cmdline_user_args()[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	root.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED
+	root.size=Vector2i(900,850)
+	host=Control.new()
+	root.add_child(host)
+	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	UiText.lang="zh"
+	var db=ItemDatabase.new()
+	db.load_dir()
+	await settle()
+	for tier in [&"medium",&"large"]:
+		UiTheme.set_text_size(tier)
+		UiTheme.refresh()
+		var row=HBoxContainer.new()
+		host.add_child(row)
+		row.position=Vector2(20,6)
+		for i in [1,2,3]:
+			row.add_child(StoneChip.make("探 "+str(i),func():pass))
+		await settle()
+		for b in row.get_children():
+			var space=b.size.x-b.get_theme_stylebox("normal").get_margin(SIDE_LEFT)-StoneChip.PAD_X
+			var need=UiPalette.cjk_font().get_string_size(b.text,HORIZONTAL_ALIGNMENT_LEFT,-1,b._font_size()).x
+			print("chip ",tier," ",b.text," size=",b.size," inner=",space," need=",need," fs=",b._font_size()," font=",UiPalette.cjk_font().resource_path)
+		await shot(str(tier)+"_chip")
+		var w=EarthTrialWindow.open(host,db)
+		await settle()
+		print("legacy ",tier," root=",root.size," win=",w.size," pos=",w.position," transform=",w.get_final_transform())
+		await shot(str(tier)+"_old")
+		var k=w.card_keys.keys().back()
+		var before=w.earth().has_card(k)
+		press(w,w.card_keys[k])
+		await settle()
+		print("toggle=",before!=w.earth().has_card(k))
+		press(w,w.controls.get_child(-1))
+		await settle()
+		print("closed=",not is_instance_valid(w))
+		if is_instance_valid(w):w._close()
+		await settle()
+		var p=P07TrialScoutWindow.open(host,"two_ways",Vector2(900,0))
+		await settle()
+		print("scout ",tier," win=",p.size," pos=",p.position," panel=",p.get_child(0).scale)
+		press(p,p.place_keys["A"])
+		await settle()
+		await shot(str(tier)+"_new")
+		for i in [1,2,3]:
+			var b=p.peek_keys[i]
+			print("peek ",i," width=",b.size.x)
+			press(p,b)
+			await settle()
+			print("quote=",p.trial["quote"])
+		press(p,p.back_key)
+		await settle()
+		print("returned=",not is_instance_valid(p))
+		if is_instance_valid(p):p.close_window()
+		row.queue_free()
+		await settle()
+	quit(0)

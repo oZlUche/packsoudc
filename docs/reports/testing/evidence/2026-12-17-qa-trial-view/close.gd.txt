@@ -1,0 +1,57 @@
+extends SceneTree
+var out
+var host
+func _initialize():
+	call_deferred("run")
+func settle():
+	for i in 10:await process_frame
+func shot(tag):
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(out+"/"+tag+".png")
+func press(w,b):
+	var local=b.get_global_rect().get_center()
+	var pos=Vector2(w.position)+w.get_final_transform()*local
+	var ev=InputEventMouseMotion.new()
+	ev.position=pos
+	root.push_input(ev,true)
+	print("click ",b.text," pos=",pos," hit=",w.gui_get_hovered_control()==b," local=",local)
+	for down in [true,false]:
+		var e=InputEventMouseButton.new()
+		e.button_index=MOUSE_BUTTON_LEFT
+		e.position=pos
+		e.pressed=down
+		root.push_input(e,true)
+func run():
+	out=OS.get_cmdline_user_args()[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	root.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED
+	root.size=Vector2i(900,850)
+	host=Control.new()
+	root.add_child(host)
+	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	UiText.lang="zh"
+	var db=ItemDatabase.new()
+	db.load_dir()
+	await settle()
+	UiTheme.set_text_size(&"large")
+	UiTheme.refresh()
+	for kind in ["earth","scout"]:
+		var w=EarthTrialWindow.open(host,db) if kind=="earth" else P07TrialScoutWindow.open(host,"two_ways",Vector2(900,0))
+		await settle()
+		await shot(kind)
+		var pos=Vector2(w.position)+Vector2(w.size.x-10,-10)
+		print(kind," pos=",pos," window=",w.position," size=",w.size)
+		var ev=InputEventMouseMotion.new()
+		ev.position=pos
+		root.push_input(ev,true)
+		for down in [true,false]:
+			var e=InputEventMouseButton.new()
+			e.position=pos
+			e.button_index=MOUSE_BUTTON_LEFT
+			e.pressed=down
+			root.push_input(e,true)
+		await settle()
+		print("close x ",kind," ",not is_instance_valid(w))
+		if is_instance_valid(w):w.queue_free()
+		await settle()
+	quit(0)

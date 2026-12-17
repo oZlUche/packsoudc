@@ -1,0 +1,24 @@
+extends SceneTree
+const T=preload("res://core/run/faith/p07_trial_guard.gd")
+func _initialize():
+	call_deferred("run")
+func run():
+	var bad=0
+	for lang in ["zh","en"]:
+		UiText.lang=lang
+		var host=Control.new()
+		root.add_child(host)
+		host.size=Vector2(1280,1000)
+		var w=P07TrialGuardWindow.open(host)
+		w.try_key.pressed.emit()
+		w.swap_keys["12"].pressed.emit()
+		w.take_keys[1].pressed.emit()
+		var slots=w.state["places"].duplicate()
+		for who in [T.MARCUS,T.OTHER_CH,T.MARCUS]:
+			if w.state["ch"]!=who:w.ch_keys[who].pressed.emit()
+			w.confirm_key.pressed.emit()
+			print(lang," ",who," ",w.state["places"]," ",w.verdict_line()," hint_off=",w.hint_key.disabled)
+			if slots!=w.state["places"] or w.result["look"]["met"]!=(who==T.MARCUS) or not w.hint_key.disabled:bad+=1
+		host.queue_free()
+		await process_frame
+	quit(bad)

@@ -60,8 +60,9 @@
 | 29 | [QA-Battle-Receipt](QA-Battle-Receipt.md) | L1-15 跨场晚到的入账归属 | #1688 已合回 L1-15，合流后补布局、操作及重入 |
 | 30 | [QA-Trial-Picker-Fit](QA-Trial-Picker-Fit.md) | T06 固定返回键和滚动可见性 | 015745c70 可见性及实点通过，P3 返回提示已复现，待 T07 |
 | 31 | [QA-Guard-Join](QA-Guard-Join.md) | L1-20 候选合流 | #1716 两处文档冲突，整合时保留双方记录，开发可继续 |
-| 32 | [QA-Trial-Guard-Contrast](QA-Trial-Guard-Contrast.md) | T09 其他角色的对照判词 | #1722 已跟改 eacd4bb26，P3，待检验线复核 |
-| 33 | [QA-Trial-Viewport](QA-Trial-Viewport.md) | T08 转述固定窗裁切和短按钮数字 | #1723 32ad55e2c 已局部处理，其他窗口待核 |
+| 33 | [QA-Trial-Viewport](QA-Trial-Viewport.md) | T08 转述固定窗裁切和短按钮数字 | P2 单盾裁切、P3 共享短字丢数字已复现，待修。T08 局部通过 |
+
+[32 · QA-Trial-Guard-Contrast](../已复测/QA-Trial-Guard-Contrast.md) 在 #1722 2c613451f 复测通过。
 
 [31 · QA-Loan-Ten-Checks](../已复测/QA-Loan-Ten-Checks.md) 在 #1697、#1701 分别通过。[独立复测与证据](../../../reports/testing/2026-12-17-qa-ten-write.md)。
 
