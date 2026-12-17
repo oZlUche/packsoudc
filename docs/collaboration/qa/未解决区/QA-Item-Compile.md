@@ -8,3 +8,5 @@
 2. **走步输入是否保留资格。** [规则](https://github.com/oZlUche/packsoudc/blob/52186128591c2e305bc75c2ea5c1722bd134547f/core/inventory/mod_08/mod08_item_rules.gd#L52-L58)读取 dormant，[候选 apply_steps](https://github.com/oZlUche/packsoudc/blob/52186128591c2e305bc75c2ea5c1722bd134547f/core/inventory/mod_08/mod08_item_host.gd#L93-L101)只传编号和 fuel。与[指定版本 growing](https://github.com/oZlUche/packsoudc/blob/df2d6ca138275d45968c9062003f9a6664679746/core/run/modules/growth_module.gd#L61-L91)对照休眠、未完整入包、正常与加速样本，防止不合资格道具长步。区分替身简化和真实提交，只有实际缺口才派修。预期暂停期间不累计、不补算。
 
 仅影响这些组合的接入结论。回填实际头、基线、命令和对照，后续修复与复测沿本单。
+
+[二线新交件 f2598a213](https://github.com/oZlUche/packsoudc/blob/f2598a213800ac7ad8a643f27ab058151468f8ba/docs/collaboration/推进/工作中/claude-2/MOD-08.md) 已将独行与词条拆键并新增 run_solo_bags 和 run_steps_eligibility。开发报告 136 项含分层。主线只独立核过本头分层 12 项。请检验线按新头与接入版对照这两条原差集，已覆盖的直接引用，不重复派修。

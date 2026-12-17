@@ -8,3 +8,7 @@
 - **06S1**。交件称不限，[入囊](https://github.com/oZlUche/packsoudc/blob/e00fab63ebc3d6996a8fdc016871807473bd775c/core/run/faith/p07_gardener_seed.gd#L146-L171)、[实例判断](https://github.com/oZlUche/packsoudc/blob/e00fab63ebc3d6996a8fdc016871807473bd775c/core/run/faith/p07_gardener_seed.gd#L223-L227)和[熬汤](https://github.com/oZlUche/packsoudc/blob/e00fab63ebc3d6996a8fdc016871807473bd775c/core/run/faith/p07_gardener_seed.gd#L318-L333)静态看已限前四种。对照第五种配第一种不可提交且无扣料、前四种中两件异种可用，前项确实离囊后递补者才可用。单有留籽记录不作实物。核窗口和实际扣料一致，已有证据可直接引用，不放宽规则。
 
 由检验线记录可达条件、同版用例与结论。若确认偏差，只交对应修复线程。若已覆盖，附实测证据关闭相应项。
+
+### T36 交件补充 · 06P2 历史与生效
+
+[#1809](https://github.com/oZlUche/packsoudc/pull/1809) 代码 8e812ae49 的[主线对照](../../../reports/testing/2026-12-17-soup-soil-workshop.md)中，未持牌熬汤只剩 3 盾，持牌留两种得 9 盾。[note_kept](https://github.com/oZlUche/packsoudc/blob/81592b7c5f312d270cc5343ca666d39bada8afbe/core/run/faith/p07_gardener_seed.gd#L273-L283) 记录历史时未读持牌，计入另判。沿本单核读回、重开及换章时不会把未持牌的历史当成可用名额或实物。无收益偏差则仅记历史字段语义。T38 亲采同种优先时不重复计，购买目标仍有效。以上不替代原四种上限验证。
