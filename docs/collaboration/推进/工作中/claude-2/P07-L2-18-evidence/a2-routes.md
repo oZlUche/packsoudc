@@ -7,8 +7,8 @@
 |---|---:|---|---:|---:|---|
 |马库斯 · 新存档首趟撤离|15|13 settled、14 settled|1|1|全空|
 |马库斯 · 老存档换首赠皮革包|8|5 loan、7 settled|1|1|全空|
-|安德烈乌斯 · 老存档托付、丢包、战败|14|5 loan、6 loan、7 loan、10 not_empty、13 settled|1|1|全空|
-|布鲁图斯 · 准备页卸包、恢复、放弃|10|—|1|1|全空|
+|安德烈乌斯 · 老存档托付、保护、丢包、战败|17|6 loan、7 loan、8 loan、9 loan、13 not_empty、16 settled|1|1|全空|
+|布鲁图斯 · 卸包、恢复、放弃、换自购包|13|—|1|1|全空|
 |布鲁图斯 · 老存档里没走完的远征|5|—|1|2|全空、全空|
 
 ## 马库斯 · 新存档首趟撤离
@@ -72,39 +72,43 @@
 
 去向差集（每类件数）：lent_not_back 0 · back_not_lent 0 · loan_kept 0 · own_taken 0 · issued_twice 0 · back_twice 0 · rows_off 0
 
-## 安德烈乌斯 · 老存档托付、丢包、战败
-老存档：带两件样例物品出发；借包拒绝出售、拆解、托付；托付一件物品送回；装着东西的 A 不能丢、空的 C 留在地图上；战败后物品遗失，借包照常收回，C 不补发。
+## 安德烈乌斯 · 老存档托付、保护、丢包、战败
+老存档：带三件样例物品出发；借包拒绝出售、拆解、托付、保护；物品可以照常处理（模拟）；托付一件送回、保护一件；装着东西的 A 不能丢、空的 C 留在地图上；战败后受保护的那件回仓库、其余遗失，借包照常收回，C 不补发。
 
 |#|步骤|英文|结果|阶段|借出记录|
 |---:|---|---|---|---|---:|
 |1|打开出征准备|Open the preparation page|做到|prep|0|
 |2|带上伤药|Pack Salve|做到|prep|0|
 |3|带上口粮|Pack Ration|做到|prep|0|
-|4|出发|Set out|做到|run|1|
-|5|试：出售 A 皮革包|Try: sell A Leather Bag|拒绝：借来的包不能这样处理|run|1|
-|6|试：拆解 A 皮革包|Try: dismantle A Leather Bag|拒绝：借来的包不能这样处理|run|1|
-|7|试：托付送回 A 皮革包|Try: send home A Leather Bag|拒绝：借来的包不能这样处理|run|1|
-|8|试：出售 伤药|Try: sell Salve|做到|run|1|
-|9|托付送回伤药|Send Salve home|做到|run|1|
-|10|把空的 A 留在地图上|Leave the empty A on the map|拒绝：包里还有东西|run|1|
-|11|把空的 C 留在地图上|Leave the empty C on the map|做到|run|1|
-|12|战败|Defeat|做到|over|1|
-|13|再结算一次|Settle once more|拒绝：这一趟已经结算过|over|1|
-|14|打开出征准备|Open the preparation page|做到|prep|1|
+|4|带上制式短剑|Pack Issue Shortsword|做到|prep|0|
+|5|出发|Set out|做到|run|1|
+|6|试：出售 A 皮革包|Try: sell A Leather Bag|拒绝：借来的包不能这样处理|run|1|
+|7|试：拆解 A 皮革包|Try: dismantle A Leather Bag|拒绝：借来的包不能这样处理|run|1|
+|8|试：托付送回 A 皮革包|Try: send home A Leather Bag|拒绝：借来的包不能这样处理|run|1|
+|9|试：保护 A 皮革包|Try: protect A Leather Bag|拒绝：借来的包不能这样处理|run|1|
+|10|试：出售 伤药|Try: sell Salve|做到|run|1|
+|11|托付送回伤药|Send Salve home|做到|run|1|
+|12|保护口粮|Protect Ration|做到|run|1|
+|13|把空的 A 留在地图上|Leave the empty A on the map|拒绝：包里还有东西|run|1|
+|14|把空的 C 留在地图上|Leave the empty C on the map|做到|run|1|
+|15|战败|Defeat|做到|over|1|
+|16|再结算一次|Settle once more|拒绝：这一趟已经结算过|over|1|
+|17|打开出征准备|Open the preparation page|做到|prep|1|
 
-第 12 步结算（战败）：
+第 15 步结算（战败）：
 
 |编号|物品|类别|来源|结算前位置|去向|模拟|
 |---:|---|---|---|---|---|---|
-|9006|口粮|物品|自带|A|战败遗失|是|
+|9006|口粮|物品|自带|A|受保护，战败也带回仓库|是|
+|9003|制式短剑|物品|自带|A|战败遗失|是|
 |536870913|皮革包|借包|t1:A|A|回收|—|
 |536870914|小背包|借包|t1:B|B|回收|—|
 |536870915|小背包|借包|t1:C|地图上|留在地图上，不补发|—|
 
 去向差集（每类件数）：lent_not_back 0 · back_not_lent 0 · loan_kept 0 · own_taken 0 · issued_twice 0 · back_twice 0 · rows_off 0
 
-## 布鲁图斯 · 准备页卸包、恢复、放弃
-准备页里卸 C 再放回、卸 B、恢复推荐、撤销、关闭放弃，再打开重新借；出发后撤离。
+## 布鲁图斯 · 卸包、恢复、放弃、换自购包
+新存档，包架上有一只自购皮革包。准备页里卸 C 再放回、卸 B、恢复推荐、撤销、关闭放弃，再打开重新借；B 换成自购皮革包（同种包）后出发，B 按原规则可以出售（模拟）；撤离时自购包回包架、两只借包收回、出发时卸下的借包当场归还；下一趟重新借三只。
 
 |#|步骤|英文|结果|阶段|借出记录|
 |---:|---|---|---|---|---:|
@@ -116,16 +120,20 @@
 |6|撤销|Undo|做到|prep|0|
 |7|关闭准备页（放弃本趟准备）|Close the page, give it up|做到|—|0|
 |8|打开出征准备|Open the preparation page|做到|prep|0|
-|9|出发|Set out|做到|run|1|
-|10|撤离|Extract|做到|over|1|
+|9|B 换成自有皮革包|Own Leather Bag in B|做到|prep|0|
+|10|出发|Set out|做到|run|1|
+|11|试：出售 B 皮革包|Try: sell B Leather Bag|做到|run|1|
+|12|撤离|Extract|做到|over|1|
+|13|打开出征准备|Open the preparation page|做到|prep|1|
 
-第 10 步结算（撤离）：
+第 12 步结算（撤离）：
 
 |编号|物品|类别|来源|结算前位置|去向|模拟|
 |---:|---|---|---|---|---|---|
 |536870913|皮革包|借包|t1:A|A|回收|—|
-|536870914|皮革包|借包|t1:B|B|回收|—|
+|9001|皮革包|自有包|自购|B|回包架|是|
 |536870915|小背包|借包|t1:C|C|回收|—|
+|536870914|皮革包|借包|t1:B|出发时卸下|出发时没带，当场归还|—|
 
 去向差集（每类件数）：lent_not_back 0 · back_not_lent 0 · loan_kept 0 · own_taken 0 · issued_twice 0 · back_twice 0 · rows_off 0
 
