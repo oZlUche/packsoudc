@@ -1239,3 +1239,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-17 · QA-Action-Ledger probe-focus：L1-18 探头块可用键盘（fix-01）
 
 - 修复交出：`fix/QA-Action-Ledger-Probe-Focus-r1`（基于 #1699 合流头 `30315d752`），认领 `d32c31856`，代码 `1c6d44fb7`，PR → `fix/QA-Action-Ledger-Ten-Write-r1`（叠在 #1699 上，勿合并），简报 [2026-12-17-claude-QA-Action-Ledger-Probe-Focus.md](2026-12-17-claude-QA-Action-Ledger-Probe-Focus.md)。档位键改用 PickKey（已选深底、焦点外框），确认加同样外框（FocusRing），灰的跳过；失败退回后焦点回原目标确认，开着弹窗不抢。
+
+## 2026-12-16 · P07-L1-18 安德烈乌斯十牌实战联动 A2（claude-1）
+
+- A2 可测：`c7e9b3f14`（闪避 `caba6e02f`、求饶天平 `fde1f965c`、抢先一步 `649f8fb05`、首击预演 `0bc0ffa00`、地图对照 `0c8c23a2a`、图 24 张），PR [#1677](https://github.com/oZlUche/packsoudc/pull/1677)，简报 [2026-12-16-claude-1-P07-L1-18-more.md](2026-12-16-claude-1-P07-L1-18-more.md)。十张都列；闪避接实战（六张闪避牌可拿）、假退迎战、躲藏、先手准备、抢先一步；求饶天平十牌版；首击预演；A—E—B 真实地图。4 个问题等 Codex。本线下一张 L1-19。

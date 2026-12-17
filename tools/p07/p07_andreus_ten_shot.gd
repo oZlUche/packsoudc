@@ -4,7 +4,9 @@ extends SceneTree
 ## 挪到目标旁边：1 地图底部「探头」选「付 2」看代价 → 确认 → 2「已探 2」→ 走进目标：
 ## 3 战前屏侦察两行（洞察 3/5、暗记预告首件）、「趁乱脱身」灰 → 偷中：4「拿走哪一件」→ 拿走收进背包 →
 ## 5 回原页「趁乱脱身 N%」可按 → 按下：6 留点回地图或开战。
-##     xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_andreus_ten_shot.gd -- <outdir> [zh|en]
+## A2（第三个参数 a2）：另持先手准备、躲藏、假退、抢先一步 → 1 探头代价行带敌方首击秒数、3 战前屏闪避一行与
+## 「假退迎战」「抢先一步」两键 → 按「假退迎战」：4 开打后的战斗屏。
+##     xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_andreus_ten_shot.gd -- <outdir> [zh|en] [a2]
 ## 字号：PACKSDC_TEXT_SIZE=small|medium|large
 const Formal := preload("res://tests/run/p04_formal.gd")
 const Support := preload("res://tests/run/flow_support.gd")
@@ -13,6 +15,7 @@ const TT := preload("res://tests/run/test_p07_andreus_ten.gd")
 const PREFIX := "p07_andreus_ten_shot"
 var out := ""
 var lang := "zh"
+var a2 := false
 var tier := "medium"
 var _f := 0
 var _g: Node
@@ -26,6 +29,7 @@ func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0: out = args[0]
 	if args.size() > 1: lang = args[1]
+	if args.size() > 2: a2 = args[2] == "a2"
 	DirAccess.make_dir_recursive_absolute(out)
 	DisplayServer.window_set_size(Vector2i(1600, 1000))
 	GameDirector.fades_allowed = false
@@ -37,7 +41,7 @@ func _initialize() -> void:
 
 
 func shot(n: String) -> void:
-	var p := "%s/p07_l118_%s_%s_%s.png" % [out, lang, tier, n]
+	var p := "%s/p07_l118%s_%s_%s_%s.png" % [out, "a2" if a2 else "", lang, tier, n]
 	root.get_texture().get_image().save_png(p)
 	print("SHOT ", p)
 
@@ -63,7 +67,7 @@ func _process(_d: float) -> bool:
 		tough.base_stats = tough.base_stats.duplicate()
 		tough.base_stats["max_hp"] = 10000.0
 		_run.player_baseline = tough
-		TT._hold(_run, ["01P4", "01S3", "01S5"])
+		TT._hold(_run, ["01P4", "01S3", "01S5", "01P1", "01P3", "01S4", "01S1"] if a2 else ["01P4", "01S3", "01S5"])
 		var tri := TT._triple(_run)
 		_tgt = tri[2]
 		P07AndreusTen._foe_for(_run, _tgt)["marks"] = [(tri[1] as MapNode).id]     # 构造：一处暗记
@@ -86,7 +90,18 @@ func _process(_d: float) -> bool:
 		_pre = _g.overlay()
 	if _f == 55:
 		shot("3_prebattle")
-		print("STEAL ", _pre.steal_try())
+		if a2:
+			print("FEINT ", _pre.feint_try())
+		else:
+			print("STEAL ", _pre.steal_try())
+	if a2 and _f == 95:
+		shot("4_feint_battle")
+	if a2 and _f == 96:
+		Route._free(_g)
+		Support.cleanup(PREFIX)
+		quit(0)
+	if a2:
+		return false
 	if _f == 75:
 		shot("4_pick")
 		var pick: P07TheftSettlementPick = _pre.steal_pick()

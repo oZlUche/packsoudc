@@ -130,6 +130,10 @@ func choose(target: int, n: int) -> Dictionary:
 			int(q["insight"]) + int(q["gain"])]
 	else:
 		line.text = P07AndreusTen.tx("probe_cost_free") % [int(q["insight"]), int(q["insight"]) + int(q["gain"])]
+	var first := P07AndreusTen.foe_first(flow.run, row["node"])     # 预演：敌方首击从几秒到几秒
+	if first >= 0:
+		line.text += " · " + P07AndreusTen.tx("first_at") % [P07AndreusTen._secs(first + P07AndreusTenInsight.delay_of(int(q["insight"]))),
+			P07AndreusTen._secs(first + P07AndreusTenInsight.delay_of(int(q["insight"]) + int(q["gain"])))]
 	line.visible = true
 	(row["ok"] as Button).disabled = String(q["why"]) != ""
 	FocusRing.sync(row["ok"])
