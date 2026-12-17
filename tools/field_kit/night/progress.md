@@ -15,3 +15,4 @@
 | 009 | [陶器与杂货](../../../docs/reports/testing/2026-12-17-field-kit-009.md) | 93d730b70 | 11 | 145 / 426 |
 | 010 | [织物、皮料与木材](../../../docs/reports/testing/2026-12-17-field-kit-010.md) | 51c67774f | 12 | 157 / 426 |
 | 011 | [火焰、冰霜、闪电与清明魔晶](../../../docs/reports/testing/2026-12-17-field-kit-011.md) | e1f5b022c | 10 | 167 / 426 |
+| 012 | [晶石与自然材料](../../../docs/reports/testing/2026-12-17-field-kit-012.md) | a3f02459c | 11 | 178 / 426 |
