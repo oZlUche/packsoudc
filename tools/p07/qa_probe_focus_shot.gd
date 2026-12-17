@@ -40,7 +40,7 @@ func shot(n: String) -> void:
 	var p := "%s/qa_probe_focus_%s_%s_%s.png" % [out, lang, tier, n]
 	root.get_texture().get_image().save_png(p)
 	var f := root.gui_get_focus_owner()
-	print("SHOT ", p, " viewport ", root.get_visible_rect().size, " text_scale ", UiTheme.text_scale, " focus ", f.name if f != null else "-")
+	print("SHOT ", p, " viewport ", root.get_visible_rect().size, " text_scale ", UiTheme.text_scale, " focus ", String(f.name) if f != null else "-")
 
 
 func _seen(ids: Array) -> void:
@@ -105,7 +105,7 @@ func _process(_d: float) -> bool:
 		_tmp = ProjectSettings.globalize_path(AtomicFile.tmp_path(_flow.save_path))
 		print("BLOCK ", DirAccess.make_dir_recursive_absolute(_tmp))
 		var at := root.gui_get_focus_owner() as BaseButton
-		print("ENTER ON ", at.name if at != null else "-")
+		print("ENTER ON ", String(at.name) if at != null else "-")
 		if at != null:
 			at.pressed.emit()
 	if _f == 50:
