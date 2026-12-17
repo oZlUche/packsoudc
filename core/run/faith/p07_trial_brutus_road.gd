@@ -83,9 +83,9 @@ static func make(key: String) -> P07TrialBrutusRoad:
 	p.cap_key = P07BrutusLoadMaps.CAP_BRUTUS
 	p.faithless = true
 	var g := graph_for(p.spec)
-	var tr := MapTravel.new(g, ActionClock.new())
-	tr.start_at(START)
-	p.world = {"graph": g, "travel": tr, "origins": (p.spec["origins"] as Dictionary).duplicate()}
+	var trv := MapTravel.new(g, ActionClock.new())
+	trv.start_at(START)
+	p.world = {"graph": g, "travel": trv, "origins": (p.spec["origins"] as Dictionary).duplicate()}
 	p.record = new_record(int(p.spec["gold"]), [])
 	var grounds := {}
 	for node in p.spec["goods"]:
