@@ -59,3 +59,7 @@ P2 · #1693 9b9b6d106 原范围通过。free_mode 种子 38 普通节点 2 暂�
 ### 2026-12-17 · [检验线补验](../../../reports/testing/2026-12-17-qa-prebattle-picker.md)
 
 #1721 f5cf0bda6，头 74e1f628a → main。原种子 38 连读与退回通过。图形种子 2，7 → 17，退回重进，敌盘三件为稳定预览编号，正式下一号 7，开战后 12。战前临时盘分项通过，L1-14 钉住另核。
+
+### 12 月 17 日 · 战前临时盘已合入 main
+
+主 Codex 核对[检验线 #1726](../../../reports/testing/2026-12-17-qa-prebattle-picker.md)与 [#1721](https://github.com/oZlUche/packsoudc/pull/1721)。`f5cf0bda6` 至 `74e1f628a942399b9480fdd0d1a75ae0ecdb17bc` 只补交接资料。绑定后者合回原目标 main，回读已合并 [96d711fb6](https://github.com/oZlUche/packsoudc/commit/96d711fb69ffff07c82652a5aabe34d2b0077c0d)，合并树与受测头的非文档内容一致。只结战前临时盘分项，备用显示入口未测，钉住按原单另核。

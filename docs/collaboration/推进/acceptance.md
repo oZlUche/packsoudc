@@ -2,6 +2,15 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="honor-scout-guard"></a>
+## P07 · 军功牌换位、侦察和守卫演练
+
+[独立定向报告](../../reports/testing/2026-12-17-p07-honor-scout-guard.md) · [接续顺序](发布/README.md#trials)。三项均可继续开发，各自交清后按发布表接下一单，不等待其他候选合并。
+
+- [L1-21 A1](https://github.com/oZlUche/packsoudc/pull/1724) `6fa09d786` 的实际背包换位、取消和旧预测清除通过。A2 继续借包、跨阶、键盘与图形。退出日志并入 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md#honor-exit)，不影响 L1-22 的既定基线。
+- [T08 A2](https://github.com/oZlUche/packsoudc/pull/1723) `d1f2f8d76` 及窗口更新 `32ad55e2c` 的同秒、抢先、预算边界和重进通过。保留本题严格先动，正式战斗调度不变。交清后接 T10。
+- [T09 A2](https://github.com/oZlUche/packsoudc/pull/1722) `0bff31591` 的空位、同值来源和失效占位通过。其他角色仅供对照，判词由 [QA-Trial-Guard-Contrast](../qa/未解决区/QA-Trial-Guard-Contrast.md) 跟进，交清后接 T11。
+
 <a id="trial-bridge"></a>
 ## P07 · 协防显示、让手、目标选单与留盾位
 
