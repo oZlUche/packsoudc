@@ -52,7 +52,7 @@
 | `godot --headless --path . --script res://tools/mod_40_gear_effects.gd` | 四态 / 上限 / 布局 × 四种开关 + 五场开战回执 | 0 |
 | 警告收集（手动跑收集端 + `check_scripts.gd`） | 只有基线 3 条 `bake.gd`，本卡 0 | — |
 | 字集核对 | 无缺字（「习 / 争 / 席」改写） | — |
-| `bash tools/test.sh`（快速层，`7a9fba706` 独立工作树） | 见补记 | — |
+| `bash tools/test.sh`（快速层，`7a9fba706` 独立工作树） | 通过 63279 项断言、447 个套件；退出码 1 只来自基线（3 条 `bake.gd` 整除警告 + 5 条「child window exclusive」错误） | 1（基线） |
 
 ### 未覆盖 / 待验
 
