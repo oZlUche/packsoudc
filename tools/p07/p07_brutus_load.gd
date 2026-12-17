@@ -38,6 +38,7 @@ var _w: P07BrutusLoadWindow = null
 var _opened := false
 var _host: Control = null
 var _uid0 := 0
+var _left0 := 0
 var _frames := 0
 var _i := 0
 var _bad := 0
@@ -119,12 +120,60 @@ func tick(_delta: float) -> bool:
 		_do(STEPS[_i])
 		if _shot == "" or STEPS[_i] == "close_window":
 			_i += 1
+	elif _shot != "" and _frames % gap == 4 and _i < STEPS.size() and REVEAL.has(STEPS[_i]):
+		_reveal()
 	elif _shot != "" and _frames % gap == 8 and _i < STEPS.size():
+		if REVEAL.has(STEPS[_i]):
+			_expect("shot shows the run of fights and the 03S3 book key", _shown(_trip_head()) and _shown(_w.trip_keys.get("book", null)))
 		var path := "%s/p07_l210_%s_%s_%02d_%s.png" % [_shot, _lang, _tier, _i + 1, STEPS[_i]]
 		root.get_texture().get_image().save_png(path)
 		print("SHOT ", path)
+		if REVEAL.has(STEPS[_i]):
+			_unreveal()
 		_i += 1
 	return false
+
+
+## QA-Brutus-Replay: the run-of-fights steps are judged by the lower half of both columns ("The run of fights" on the right,
+## the 03S3 book key on the left); scroll both there before the shot (the window keeps the left scroll through _keep_left)
+const REVEAL: Array[String] = ["trip", "no_book", "trip_real"]
+
+
+func _reveal() -> void:
+	_left0 = _w._keep_left
+	var head := _trip_head()
+	if head != null:
+		(_w._right.get_parent() as ScrollContainer).scroll_vertical = int(head.global_position.y - _w._right.global_position.y) - 8
+	var key: Control = _w.trip_keys.get("book", null)
+	if key != null:
+		var sc := _w._list.get_parent() as ScrollContainer
+		var y := int(key.global_position.y - _w._list.global_position.y + key.size.y) - int(sc.size.y) + 24
+		_w._keep_left = maxi(y, 0)
+		sc.scroll_vertical = _w._keep_left
+
+
+## Back to the left scroll the step had, so later steps shoot as before
+func _unreveal() -> void:
+	_w._keep_left = _left0
+	(_w._list.get_parent() as ScrollContainer).scroll_vertical = _left0
+
+
+## The "The run of fights" heading in the report column
+func _trip_head() -> Control:
+	for c in _w._right.get_children():
+		if c is Label and (c as Label).text == W.tx("g_trip"):
+			return c
+	return null
+
+
+## Wholly inside its scroll view
+func _shown(c: Control) -> bool:
+	if c == null:
+		return false
+	var p := c.get_parent()
+	while p != null and not p is ScrollContainer:
+		p = p.get_parent()
+	return p != null and (p as ScrollContainer).get_global_rect().encloses(c.get_global_rect())
 
 
 func _end() -> void:
