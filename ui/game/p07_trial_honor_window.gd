@@ -61,6 +61,8 @@ const TEXT := {
 	"x_none": {"zh": "没有", "en": "none"},
 	"x_and": {"zh": "、", "en": ", "},
 	"n_refused": {"zh": "%s：不能放在这里：%s。盘面没有变。", "en": "%s: can't go there: %s. The board is unchanged."},
+	"n_here": {"zh": "这一格现在：%s", "en": "This cell as it stands: %s"},
+	"x_here_met": {"zh": "K3、K4 都受益，空格 %d", "en": "K3 and K4 both gain, %d free cells"},
 	"n_dropped": {"zh": "上一次的结论不再算。", "en": "The last result no longer stands."},
 	"e_confirm": {"zh": "按【确认落点】看原样与试摆两列。", "en": "Press [Confirm spot] to compare the start with your spot."},
 	"v_met": {"zh": "达成：军功牌放在 %s，K3、K4 都受益，空格 %d。", "en": "Done: the Phalera on %s, K3 and K4 both gain, %d free cells."},
@@ -481,6 +483,20 @@ func refused_line() -> String:
 	return line + (("" if lang() == "zh" else " ") + tx("n_dropped") if bool(refused.get("dropped", false)) else "")
 
 
+## Confirming the spot the Phalera already stands on is refused; with the goal open, this line judges that spot as it
+## stands (read-only, the same board and points), e.g. the gold start still misses K4
+func here_line() -> String:
+	if refused.is_empty() or String(refused["why"]) != P07TrialHonor.WHY_SAME or not goal_open:
+		return ""
+	var look := P07TrialHonor.judge(pointed(), sample())
+	if bool(look["met"]):
+		return tx("n_here") % (tx("x_here_met") % int(look["free"]))
+	var gaps: Array = []
+	for g in look["gaps"]:
+		gaps.append(gap_text(String(g), look))
+	return tx("n_here") % _join(gaps)
+
+
 ## One column of the comparison
 func column(v: Dictionary, head: String) -> Array[String]:
 	var out: Array[String] = [head % cell_text(v["at"])]
@@ -784,6 +800,9 @@ func _refresh_right() -> void:
 	var no := refused_line()
 	if no != "":
 		_line_in(_right, no, 15, GOLD)
+	var here := here_line()
+	if here != "":
+		_line_in(_right, here, 15, INK)
 	var verdict := verdict_line()
 	if verdict != "":
 		_line_in(_right, verdict, 16, GOOD if bool(result["look"]["met"]) and goal_open else GOLD)

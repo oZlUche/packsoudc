@@ -351,6 +351,10 @@ func _do(step: String) -> void:
 			_expect("back to gold: the phalera kept on (0,2) with its history; the result cleared", _w.sample() == H.S_GOLD and _at() == Vector2i(0, 2)
 				and _hist() == [S.PIN_AT] and _clean())
 			_expect("same cell at 8: K3 and K4 both lit", _w.point_line() == W.tx("p_same") % ["(0,2)", 5, _clip(3), _j([_t("K3"), _t("K4")]), 4])
+			_confirm()
+			_expect("confirming the spot it stands on: refused as the same spot; the line under it judges that spot at gold: done",
+				_w.result.is_empty() and _w.refused_line() == W.tx("n_refused") % ["(0,2)", P.text(P.WHY_SAME, W.lang())]
+				and _w.here_line() == W.tx("n_here") % (W.tx("x_here_met") % 4) and _at() == Vector2i(0, 2))
 		"bench":
 			_press(_w.sample_keys[H.S_BENCH])
 			_click(Vector2i(0, 2))

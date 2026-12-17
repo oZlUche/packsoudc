@@ -118,6 +118,9 @@ static func frame_trial_honor_flow(t: TestCase, root: Window) -> void:
 		t.check(w.drill_line() != "" and w.report_text().contains(w.drill_line()), "%s：操练另起一行，说明不算本题受益" % tag)
 		# 目标
 		t.check(_press(w.try_key) and w.goal_open and w.list_text().contains(W.tx("goal") % H.NEED_FREE) and _clean(w), "%s：试一试展开目标，不动选择" % tag)
+		t.check(_press(w.confirm_key) and w.result.is_empty() and w.here_line() == W.tx("n_here") % (W.tx("gap_miss") % "K4"),
+			"%s：起点确认原处被拒，另写原样还少 K4" % tag)
+		w.reset()
 		# 键盘：方向键走格，焦点同格
 		w.cell_keys[S.PIN_AT].grab_focus()
 		var trail: Array = []
@@ -156,6 +159,7 @@ static func frame_trial_honor_flow(t: TestCase, root: Window) -> void:
 		# 原位与已占
 		t.check(_press(w.confirm_key) and w.result.is_empty() and w.refused_line().begins_with(W.tx("n_refused") % ["(0,1)", why.call(P.WHY_SAME)]),
 			"%s：原位被拒" % tag)
+		t.eq(w.here_line(), W.tx("n_here") % (W.tx("x_here_met") % 4), "%s：原位被拒时另写这一格现在的判定" % tag)
 		t.check(_try(w, Vector2i(2, 2)) and w.result.is_empty() and w.refused_line() == W.tx("n_refused") % ["(2,2)", why.call(P.WHY_TAKEN)]
 			and w.report_text().begins_with(w.refused_line()), "%s：已占被拒，原因写在最上面" % tag)
 		t.check(w.state["at"] == Vector2i(0, 1) and (w.state["history"] as Array).size() == 2, "%s：被拒不改盘面与历史" % tag)
