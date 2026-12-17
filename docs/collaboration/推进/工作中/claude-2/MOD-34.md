@@ -9,7 +9,7 @@
 - 目标：沿用 MOD-30 的 `action.feint` 键名控制新佯退资格，借势回耐独立一键；沿用 P07AndreusCombosDodge.fresh、foe；不改 MOD-30 选单，不引入其代码。
 - 写入范围：本记录、同级 `MOD-34-evidence/`、新增 `core/run/mod_34/`、`tests/**/test_mod_34_*`、`tools/mod_34_*` 与对应 UID。
 - 交件点：A1 两键与战前固定方案 → A2 T22 四事件锁定复算与逐事件回执。
-- 余量：本卡后二线还有 MOD-38（待接 1）。
+- 余量：本卡后二线还有 MOD-38 → MOD-46（待接 2）。
 
 ## 交件记录（A1 + A2）
 
