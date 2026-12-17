@@ -3497,6 +3497,31 @@ func to_dict() / restore(d)              # 自己的状态，进 run.to_dict()["
 
 #### 模块开关与暂停
 
+**开关速查 / Module switch reference**
+
+| ID | 中文 | English | 可局中暂停 / Can pause mid-run |
+|---|---|---|---|
+| `safe` | **撤离点托付**。托付的物品即使战败也能带回。 | **Extraction safekeeping**. Entrusted items return to base even on defeat. | 否 / No |
+| `node_storage` | **节点地面暂存**。重访时找回留在该点的物品，撤离时不会自动带出。 | **Ground storage by node**. Items stay at that node for later visits and do not leave with you. | 否 / No |
+| `crafting` | **局内合成**。按配方将两件物品合成一件，锻造另计。 | **In-run crafting**. Combine two items using a recipe. Forging is separate. | 否 / No |
+| `altar` | **神坛与赐福**。控制献祭、赐福和神坛处理的信仰效果，信仰选择另管。 | **Altars and blessings**. Controls offerings, blessings and altar-based perks. Faith selection is separate. | 否 / No |
+| `countdown` | **出征倒计时**。控制行动点耗尽判负和定时关闭撤离点，关闭后行动仍计步。 | **Run time limit**. Controls timeout defeat and timed exit closures. Actions still advance the clock when off. | 否 / No |
+| `growth` | **自然生长**。道具随行动点生长、扎根，战斗胜利加点见 honor。 | **Natural growth**. Items grow and take root as actions pass. Victory points use honor. | 否 / No |
+| `commission` | **局内委托**。记录本局委托进度，包括撤离点查验和交信。 | **Commission tracking**. Tracks commission progress, including inspections and letter deliveries at exits. | 否 / No |
+| `meal` | **出征前用餐**。每到一个未访问过的节点，食堂餐的饱腹度减一，局内吃道具见 food。 | **Pre-run canteen meal**. Canteen satiety drops on first visits to new nodes. For edible items, see food. | 否 / No |
+| `level` | **局内升级**。管理本局经验、升级选牌和祷告，局外科技另管。 | **In-run leveling**. Controls run XP, level-up card choices and prayers. Base research is separate. | 否 / No |
+| `hunters` | **猎手追击**。控制难度配置的猎手生成、移动和遭遇，普通敌人另管。 | **Hunter encounters**. Controls hunter spawns, movement and encounters for this difficulty. Regular enemies are separate. | 否 / No |
+| `erosion` | **地图侵蚀**。控制侵蚀扩散、预警和受侵蚀节点效果，出征时限见 countdown。 | **Map erosion**. Controls erosion spread, warnings and affected node effects. For the run limit, see countdown. | 否 / No |
+| `wear` | **战后耐久消耗**。暂停时参战供给品不扣使用次数，已消耗的次数不返还。 | **Post-battle wear**. Items used to supply a battle keep their remaining charges while paused. Spent charges stay spent. | 是 / Yes |
+| `honor` | **胜利军功**。暂停时胜利不再给军功牌加点，已有点数和阶级保留。 | **Victory honors**. Medals earn no points for victories while paused. Existing points and ranks remain. | 是 / Yes |
+| `belt` | **腰带随身技能**。暂停时不能发放或使用腰带技能，已存次数保留。 | **Belt skills**. Pausing blocks skill grants and use while preserving stored charges. | 是 / Yes |
+| `buff` | **地图增益**。暂停时地图增益失效且剩余步数冻结，局外加成另管。 | **Map buffs**. Pausing suspends map buffs and freezes their timers. Base bonuses are separate. | 是 / Yes |
+| `food` | **局内进食**。暂停时不能吃道具，已吃食物的效果暂停、剩余步数冻结。 | **Eating during a run**. Pausing blocks eating and suspends food effects without consuming their remaining action points. | 是 / Yes |
+
+开局设为 `false` 会跳过安装，设为 `true` 或省略则沿用章节和难度清单。只有表中标为“是”的模块可以在安装后用 `set_module_enabled` 暂停和恢复。
+
+Setting a switch to `false` before departure skips installation. Use `true` or omit the key to follow the chapter and difficulty. Only installed modules marked Yes support pause and resume via `set_module_enabled`.
+
 ```gdscript
 # 出发前设置，下一局不装猎手和耐久。未指定的模块沿用章节与难度清单。
 flow.module_switches = {"hunters": false, "wear": false}

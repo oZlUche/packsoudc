@@ -22,7 +22,61 @@ signal tutorial_ask
 @warning_ignore("unused_signal")
 signal empty_slot_settled
 
-## 下一局的模块开关。只过滤章节和难度原本提供的玩法，不会强装。
+## 出发前按 ID 设置，例如 `module_switches = {"wear": false}`。续玩沿用存档。
+## Set overrides before departure. Resuming a run uses its saved settings.
+## false 禁用，true 或省略沿用章节与难度清单。请使用布尔值，字符串会被当作关闭。
+## false disables a module. true or omission follows the chapter and difficulty. Strings disable it.
+##
+## 标准模块，仅开局设置 / Standard modules, set before departure only
+## [code]safe[/code] 撤离点托付 / Extraction safekeeping[br]
+## 托付的物品即使战败也能带回。 Entrusted items return to base even on defeat.
+##
+## [code]node_storage[/code] 节点地面暂存 / Ground storage by node[br]
+## 重访时找回留在该点的物品，撤离时不会自动带出。 Items stay at that node for later visits and do not leave with you.
+##
+## [code]crafting[/code] 局内合成 / In-run crafting[br]
+## 按配方将两件物品合成一件，锻造另计。 Combine two items using a recipe. Forging is separate.
+##
+## [code]altar[/code] 神坛与赐福 / Altars and blessings[br]
+## 控制献祭、赐福和神坛处理的信仰效果，信仰选择另管。 Controls offerings, blessings and altar-based perks. Faith selection is separate.
+##
+## [code]countdown[/code] 出征倒计时 / Run time limit[br]
+## 控制行动点耗尽判负和定时关闭撤离点，关闭后行动仍计步。 Controls timeout defeat and timed exit closures. Actions still advance the clock when off.
+##
+## [code]growth[/code] 自然生长 / Natural growth[br]
+## 道具随行动点生长、扎根，战斗胜利加点见 honor。 Items grow and take root as actions pass. Victory points use honor.
+##
+## [code]commission[/code] 局内委托 / Commission tracking[br]
+## 记录本局委托进度，包括撤离点查验和交信。 Tracks commission progress, including inspections and letter deliveries at exits.
+##
+## [code]meal[/code] 出征前用餐 / Pre-run canteen meal[br]
+## 每到一个未访问过的节点，食堂餐的饱腹度减一，局内吃道具见 food。 Canteen satiety drops on first visits to new nodes. For edible items, see food.
+##
+## [code]level[/code] 局内升级 / In-run leveling[br]
+## 管理本局经验、升级选牌和祷告，局外科技另管。 Controls run XP, level-up card choices and prayers. Base research is separate.
+##
+## 难度机制，仅开局设置 / Difficulty mechanics, set before departure only
+## [code]hunters[/code] 猎手追击 / Hunter encounters[br]
+## 控制难度配置的猎手生成、移动和遭遇，普通敌人另管。 Controls hunter spawns, movement and encounters for this difficulty. Regular enemies are separate.
+##
+## [code]erosion[/code] 地图侵蚀 / Map erosion[br]
+## 控制侵蚀扩散、预警和受侵蚀节点效果，出征时限见 countdown。 Controls erosion spread, warnings and affected node effects. For the run limit, see countdown.
+##
+## 也可在局中暂停和恢复 / Also pausable and resumable during a run
+## [code]wear[/code] 战后耐久消耗 / Post-battle wear[br]
+## 暂停时参战供给品不扣使用次数，已消耗的次数不返还。 Items used to supply a battle keep their remaining charges while paused. Spent charges stay spent.
+##
+## [code]honor[/code] 胜利军功 / Victory honors[br]
+## 暂停时胜利不再给军功牌加点，已有点数和阶级保留。 Medals earn no points for victories while paused. Existing points and ranks remain.
+##
+## [code]belt[/code] 腰带随身技能 / Belt skills[br]
+## 暂停时不能发放或使用腰带技能，已存次数保留。 Pausing blocks skill grants and use while preserving stored charges.
+##
+## [code]buff[/code] 地图增益 / Map buffs[br]
+## 暂停时地图增益失效且剩余步数冻结，局外加成另管。 Pausing suspends map buffs and freezes their timers. Base bonuses are separate.
+##
+## [code]food[/code] 局内进食 / Eating during a run[br]
+## 暂停时不能吃道具，已吃食物的效果暂停、剩余步数冻结。 Pausing blocks eating and suspends food effects without consuming their remaining action points.
 var module_switches: Dictionary = {}
 
 var items: ItemDatabase = null
