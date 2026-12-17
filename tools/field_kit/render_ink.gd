@@ -105,11 +105,11 @@ func _redraw(base: Image, id: String, cell: int, direct := false) -> Image:
 	# Register the join between head and handle at the mask boundary.
 	# Pairs are source pixel row and destination grid row.
 	var joins := {
-		"bronze_censer": Vector2i(190,1),
+		"bronze_censer": Vector2i(203,1),
 		"golden_horse": Vector2i(257,1),
-		"decapitator_blade": Vector2i(684,4),
-		"execution_blade": Vector2i(687,4),
-		"flame_execution_blade": Vector2i(687,4),
+		"decapitator_blade": Vector2i(644,4),
+		"execution_blade": Vector2i(644,4),
+		"flame_execution_blade": Vector2i(644,4),
 	}
 	if direct and id in joins:
 		var join: Vector2i = joins[id]
