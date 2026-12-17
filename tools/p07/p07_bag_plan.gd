@@ -135,6 +135,8 @@ func _window(opts: Dictionary) -> void:
 func _open() -> void:
 	_opener.grab_focus()
 	_w = P07BagPlanWindow.open(_host)
+	_fit()
+	_expect("window has a real size before any key (%s, %s), its transform is invertible" % [_w.size, _w.get_final_transform()], _keys_ok())
 	if not _replay:
 		_w.tree_exited.connect(func(): finish(0))
 
@@ -198,6 +200,23 @@ func _press(nm: String) -> void:
 		b.pressed.emit()
 	else:
 		_expect("key %s on screen and enabled" % nm, false)
+
+
+## QA-Trial-Viewport MOD-02 (local copy of the shared rule, 推进/验证方式.md#window-input): under --headless the
+## engine leaves a popup_centered sub-window at 1x1, so the scaled content transform is singular and push_input
+## reports det == 0. Only headless and only a degenerate window gets the size open() asked for; a real size is kept.
+func _fit() -> void:
+	if _keys_ok() or DisplayServer.get_name() != "headless":
+		return
+	var avail := Vector2(_host.get_viewport().get_visible_rect().size)
+	var d := Vector2(W.DESIGN)
+	_w.size = Vector2i(d * minf(1.0, minf(avail.x / d.x, avail.y / d.y) * 0.94))
+	_w.position = Vector2i((avail - Vector2(_w.size)) * 0.5)
+
+
+## Keys only go in through a real-sized window with an invertible transform
+func _keys_ok() -> bool:
+	return _w.size.x > 1 and _w.size.y > 1 and _w.get_final_transform().determinant() != 0.0
 
 
 func _key(action: String) -> void:
