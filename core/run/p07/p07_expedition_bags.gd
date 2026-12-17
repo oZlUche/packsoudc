@@ -1,4 +1,4 @@
-## P07-L1-19：三名基础角色每趟借包（候选开关开着才有）。
+## P07-L1-19：三名基础角色每趟借包（本卡候选开关 [member GameSettings.expedition_bags] 开着才有）。
 ##
 ## 开局第二页按角色把三只借包摆在推荐位（安德烈乌斯 7×6、马库斯 8×6、布鲁图斯 9×6，见 [constant L.PLANS]）。借包是这一趟
 ## 借的：实例的 [member ItemInstance.state] 记 [constant KEY] = 「t<趟>:<槽>」，凭这个认，不凭定义（自有同款包不会被当成借包）。

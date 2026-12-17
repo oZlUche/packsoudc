@@ -1838,7 +1838,7 @@ func lock_reason(_ch: CharacterDef) -> String:
 
 ## P07-L1-19：这名角色这一页给不给借包（候选开关开着、不是教程章、三名基础角色之一）
 func loans_on(ch: CharacterDef) -> bool:
-	return flow != null and flow.settings != null and P07ExpeditionBags.on(flow.settings.earth_trial, ch, flow.tutorial_chapters().has(chapter()))
+	return flow != null and flow.settings != null and P07ExpeditionBags.on(flow.settings.expedition_bags, ch, flow.tutorial_chapters().has(chapter()))
 
 
 ## P07-L1-19：棋盘下面那一块（没开 = null）

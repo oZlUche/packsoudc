@@ -1,5 +1,5 @@
 extends SceneTree
-## P07-L1-19 A1 截图（隔离存档 `user://p07_expedition_bags_shot_*`，候选开关在本工具里打开，不改设置文件）：魔法废墟开局页 →
+## P07-L1-19 A1 截图（隔离存档 `user://p07_expedition_bags_shot_*`，候选开关「每趟借包」在本工具里打开，不改设置文件）：魔法废墟开局页 →
 ## 1 选人页安德烈乌斯（推荐摆法、可用格数、进阶说明）→ 2 第二页安德烈乌斯三只借包与「每趟借包」→ 3 按「卸下」小包 C 的预览 →
 ## 4 马库斯（旧档首赠在包架，「换自有」可按）→ 5 换上自有皮革包 → 6 布鲁图斯 22 格。
 ##     xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_expedition_bags_shot.gd -- <outdir> [zh|en]
@@ -50,7 +50,7 @@ func _process(_d: float) -> bool:
 	if _f == 5:
 		_g = Formal.game(root, PREFIX)
 		_flow = _g.flow
-		_flow.settings.earth_trial = true
+		_flow.settings.expedition_bags = true
 		_flow.meta.coach_seen.append("god_pick")
 		for c in _flow.characters:
 			if c.id == &"marcus":

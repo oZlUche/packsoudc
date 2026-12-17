@@ -5,6 +5,7 @@ var _auto_close_btn: Button = null
 var _tooltip_btn: Button = null
 var _pace_btn: Button = null
 var _earth_trial_btn: Button = null
+var _bags_btn: Button = null
 var _unlock_all_btn: Button = null
 ## 标题牌：告示卷排在它下面（[method notice_top]）
 var _plate: Control = null
@@ -116,6 +117,8 @@ func open(_payload: Dictionary) -> void:
 		dev.add_child(_pace_btn)
 		_earth_trial_btn = StoneChip.toggle("大地试摆入口", _flip.bind(&"earth_trial"))     # P07-0 试验开关：万神院页给「免费试摆」
 		dev.add_child(_earth_trial_btn)
+		_bags_btn = StoneChip.toggle("每趟借包", _flip.bind(&"expedition_bags"))     # P07-L1-19 候选开关
+		dev.add_child(_bags_btn)
 		dev.add_child(_wrapped("节点浮窗按章节开放（第二章才开），这里能强制打开先看效果。", 12, UiPalette.DIM, 500))
 		_tooltip_btn = StoneChip.toggle("节点浮窗预览", _flip.bind(&"node_tooltips_preview"))
 		dev.add_child(_tooltip_btn)
@@ -383,6 +386,8 @@ func _refresh() -> void:
 		_debug_btn.set_pressed_no_signal(flow.settings.debug_mode)
 		if _earth_trial_btn != null:
 			_earth_trial_btn.set_pressed_no_signal(flow.settings.earth_trial)
+		if _bags_btn != null:
+			_bags_btn.set_pressed_no_signal(flow.settings.expedition_bags)
 		_debug_btn.text = "调试模式：%s" % ("开" if flow.settings.debug_mode else "关")
 	if _pace_btn != null:
 		_pace_btn.set_pressed_no_signal(flow.settings.faith_pace_shown)

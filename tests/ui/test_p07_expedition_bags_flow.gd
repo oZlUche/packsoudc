@@ -17,7 +17,7 @@ static func _free(g: Node) -> void:
 static func _setup(root: Window, who: StringName, on: bool, old_gift := false) -> Array:
 	var g := Formal.game(root, PREFIX)
 	var flow: GameFlow = g.flow
-	flow.settings.earth_trial = on
+	flow.settings.expedition_bags = on
 	if old_gift:
 		var ch := _ch(flow, who)
 		flow.meta.grant_starting_bags(ch, flow.items)     # 旧档：首赠早领过了，在包架上
