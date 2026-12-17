@@ -1,0 +1,22 @@
+extends SceneTree
+const T=preload("res://core/run/faith/p07_trial_initiative.gd")
+const W=preload("res://ui/game/p07_trial_initiative_window.gd")
+func _initialize():
+	call_deferred("probe")
+func probe():
+	root.size=Vector2i(1600,1000)
+	UiTheme.install()
+	for lang in ["zh","en"]:
+		UiText.lang=lang
+		for scene in [T.SC_DOT,T.SC_MAIN]:
+			var w=W.open(root,scene)
+			for i in 5:await process_frame
+			w.set_pick("plain")
+			w.reveal_all()
+			for i in 7:await process_frame
+			print("case ",lang," ",scene," ",w.report_text().replace("\n"," / "))
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(OS.get_cmdline_user_args()[0]+"/"+lang+scene+".png")
+			w.close_window()
+			for i in 4:await process_frame
+	quit()

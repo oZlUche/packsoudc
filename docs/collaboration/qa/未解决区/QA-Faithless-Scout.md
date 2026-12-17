@@ -110,3 +110,7 @@
 ### 12 月 17 日 · T26 首动说明 P3 待修
 
 [#1758](https://github.com/oZlUche/packsoudc/pull/1758) 0c65ed3bd [中英独立复现](../../../reports/testing/2026-12-17-qa-keys-clock.md)。只受持续伤害 → 普通偷袭 → 全部揭晓，事件明确尚未出手，摘要却称敌早 1.2 秒。普通样本实际出手对照正常。建议在演练窗 first_line 及相关提示区分预计与实际首动，补中英两组断言，保留 +8、+4 和正式判定。待派单、分支、PR 及复测。
+
+### 12 月 17 日 · T26 首动说明独立通过
+
+fix-06 [#1776](https://github.com/oZlUche/packsoudc/pull/1776) fix/QA-Faithless-Scout-T26-r1，f3a78ee36 → e64440851。[中英大字、窄版和同刻对照](../../../reports/testing/2026-12-17-qa-three-rechecks.md)符合主线方案 A。持续伤害不记自主出手，未揭晓与全程未出手分开。仅关闭该分支复测，待合流。其他字号、真人与实机未测。
