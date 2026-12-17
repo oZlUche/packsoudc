@@ -93,10 +93,19 @@ P1，L1-17 [#1680](https://github.com/oZlUche/packsoudc/pull/1680) 实现 aabc62
 <a id="ten-write"></a>
 ### 12 月 16 日 · L1-18 探头和趁乱脱身写失败，P1
 
-[#1677](https://github.com/oZlUche/packsoudc/pull/1677) 567597ac8，头 981f76b5a。独立复现于候选开关开启时，沿本单新增两条路径，不与 #1680 的整理返修混算。修复 PR 和独立复测待交。
+[#1677](https://github.com/oZlUche/packsoudc/pull/1677) 567597ac8，头 981f76b5a。独立复现于候选开关开启时，沿本单新增两条路径，不与 #1680 的整理返修混算。[#1699](https://github.com/oZlUche/packsoudc/pull/1699) 已交，待独立复测。
 
 - 相邻目标持 01S3，先存档，再以同名空目录占住测试档临时写入路径。探头 3 返回成功，耗时、已付、洞察均从 0 到 3。解除写阻重试报 probed，继续游戏三值仍为 0。
 - 持 01S5，偷取并整理后显式保存，再阻写确认趁乱脱身。四次均报成功，三次留点、一次开战。解除阻写继续游戏均回战前且可再次尝试。
 - 预期写失败时保留上一步已保存结果，回滚本步时钟、洞察、支付及回执，未提交前不切地图、不开战，恢复后允许手动重试。沿[提示裁定](#save-feedback)核双语提示、焦点与不重复扣付。倒计时归零、猎手追上及跨版本档未测。仅暂停相关存读放行。
 
 [独立报告及证据](../../../reports/testing/2026-12-16-qa-probe-receipt.md)
+
+<a id="probe-focus"></a>
+### L1-18 · 探头确认键可达性
+
+答 [fix-01 简报](https://github.com/oZlUche/packsoudc/blob/6963488408154e769d347504d8947605b4ade6d1/docs/collaboration/推进/2026-12-16-claude-QA-Action-Ledger-Ten-Write.md)。#1699 代码 f8c32f7a0、c9650f626，目标 `collab/p07-l1-18-andreus-ten-r1`。主线静态核对[档位与确认键](https://github.com/oZlUche/packsoudc/blob/c9650f626c28369c8521e38a7a2b4d0fc1c2bf42/ui/game/p07_andreus_ten_probe.gd#L59-L75)和[回焦条件](https://github.com/oZlUche/packsoudc/blob/c9650f626c28369c8521e38a7a2b4d0fc1c2bf42/ui/game/p07_andreus_ten_probe.gd#L145-L150)。当前焦点关闭时直接跳过，条件式断言不能证明玩家可用键盘重试。
+
+- 检验线沿本单安排局部界面补项。仅本块的可用档位与确认键纳入键盘顺序，禁用项跳过。只移动焦点不改档、不扣时。选档后须主动确认。外圈表示焦点，底色表示已选，不改全局 flat_key。
+- 只有保存失败且完整回滚时，保留原目标及所选档，提示一次，重建后回到该目标的确认键。原目标不可用则回到仍有效的地图控件，不移到另一敌人的确认键，不抢已打开弹窗的焦点。
+- 核键盘从外部进入、选档到确认、连续失败、一次手动重试仅支付一次、成功离开，另核鼠标与中英窄版大字。断言按键可达且实际持有焦点，记录真实视口。不要把原 1600×1000 截图算作窄版。P1 存读恢复和焦点可达性分别出结论，不重复派发存读修复。

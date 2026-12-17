@@ -21,3 +21,10 @@
 ## L1-14 A2 · 候选新增两处计数回拨
 
 [#1640](https://github.com/oZlUche/packsoudc/pull/1640) `00ae9b70b`。[构造只读盘](https://github.com/oZlUche/packsoudc/blob/00ae9b70bfe3a721dc8de8ddd3daa8742260da3a/core/run/p07/p07_enemy_wealth.gd#L115-L121)及[重画标题](https://github.com/oZlUche/packsoudc/blob/00ae9b70bfe3a721dc8de8ddd3daa8742260da3a/ui/game/p07_enemy_wealth_pin.gd#L42-L47)均先取正式编号，再写回旧值。与 [#1643](https://github.com/oZlUche/packsoudc/pull/1643) 确定的独立编号方案冲突。[用例](https://github.com/oZlUche/packsoudc/blob/00ae9b70bfe3a721dc8de8ddd3daa8742260da3a/tests/ui/test_p07_enemy_wealth_flow.gd#L139-L150)只核进入展开前后的净增量，无法证明期间未取正式号。尚未观察到正式物品重号。候选侧两处应与共享修复一致，核连续刷新、侧栏及下一次真实创建，保证未回拨、未复用正式身份。共用入口与本支接线分开交付，不把 A2 带进 main 修复。沿用本单，不重复分派。
+
+### 战前准备屏边界
+
+[修复线交接](https://github.com/oZlUche/packsoudc/blob/9b9b6d106e4aba2cb77aed8bdaf34f2302db5fd2/docs/collaboration/推进/2026-12-16-claude-QA-Enemy-Preview-UID.md) · [#1693](https://github.com/oZlUche/packsoudc/pull/1693) 代码 420ae7f4a，头 9b9b6d106 仅补资料。该修复只交地图浮窗和旧摘要，不因战前准备屏另有入口扩大这次范围。
+
+- `pending_battle_board` 如果是已生成并交给本场战斗复用的正式实例，允许首次真实创建分配身份，后续查看、刷新不能重新分配。若只是为显示临时重建，沿用独立预览编号。以实例实际归属为准，不能只凭即将开战判断。
+- 检验线按此区分首次创建与重画，核多次进出、取消和实际开战的正式编号变化。未核实前保留待查，不认定战前屏已出错。上列 L1-14 候选接线由检验线协调修复，沿用原单。
