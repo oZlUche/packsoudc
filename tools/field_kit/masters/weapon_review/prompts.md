@@ -150,3 +150,10 @@ One isolated strung bow, original hand painted fantasy RPG inventory icon. Ortho
 
 Traditional elegant slender tall recurve archery longbow of the forest deity. Pale golden branching antler engravings along the wooden arc, small emeralds, ochre leather grip. Overall width 34 percent of total height.
 One isolated strung bow, original hand painted fantasy RPG inventory icon. Orthographic plan view flat on a horizontal plane, 90 degrees overhead. Vertical reversed D. Powerful smooth arch bulges LEFT with central grip on LEFT, both tips pointing RIGHT. A clearly visible slim continuous dark warm brown bowstring (1.2 percent of bow height, thin but solid) stretched perfectly straight vertically on the RIGHT tied to both tips. Bold dark warm brown outline, simple gouache brushwork, rich midtones, restrained highlights. Transparent interior and background, full silhouette with clear margins. No arrows, square bends, shadows, glow, frame or text.
+
+## 双持武器 · twin_blades steel_twin_blades
+
+内置 imagegen 透明背景。左右各一对，按整对分离，清理外雾并居中补透明边，保留原始比例和间距。
+
+Wide landscape 3:2 sheet. Four compact chunky short knives with wide single edged blades. Each knife is FOUR times taller than its small horizontal guard is wide. LEFT two identical light iron grey blades with sloping points, plain dark iron guards and honey wood grips with tan bindings. RIGHT two matching finely forged blue grey steel blades with polished narrow edges, a shallow fuller, small brass guards and dark chestnut wrapped leather grips.
+Original hand-painted fantasy RPG inventory sheet on true transparent background. EXACTLY FOUR items in ONE row, grouped two on left and two on right. Four evenly spaced columns with ample transparent air between each item. All four absolutely vertical and parallel like ||  ||, equal height, aligned tops and bottoms, handles straight down, no crossing, no tilt. Flat orthographic plan view directly overhead 90 degrees. Thick dark warm brown hand inked outlines, rich gouache color blocks, subtle brush strokes, medium values, restrained satin highlights. Complete silhouettes with margins. No cast shadows, glow, text, frame or scenery.
