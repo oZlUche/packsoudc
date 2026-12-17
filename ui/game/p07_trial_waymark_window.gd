@@ -64,7 +64,7 @@ const TEXT := {
 	"walk": {"zh": "本章已走 %s 步，走路用时 %s，用掉路标 %s 枚", "en": "This chapter: %s steps, walking time %s, waymarks used %s"},
 	"k_try": {"zh": "试一试", "en": "Try it"},
 	"k_fold": {"zh": "收起目标", "en": "Hide goal"},
-	"goal": {"zh": "目标：恰好走两步停在 6 号，路上真的用掉两枚不同的路标，走路用时合计为 0。不要求改成哪种点。", "en": "Goal: reach node 6 in exactly two steps, really using two different waymarks on the way, walking time adding up to 0. No node type is asked for."},
+	"goal": {"zh": "目标：恰好走两步停在 6 号，路上真的用掉两枚不同的路标，走路用时合计为 0。不要求改成哪种点。仅本题把改星都放在起点规划。", "en": "Goal: reach node 6 in exactly two steps, really using two different waymarks on the way, walking time adding up to 0. No node type is asked for. Only this practice plans every change at the start."},
 	"k_retry": {"zh": "重开", "en": "Retry"},
 	"k_undo": {"zh": "退一步", "en": "Step back"},
 	"k_hint": {"zh": "提示", "en": "Hint"},
