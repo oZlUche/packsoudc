@@ -48,9 +48,9 @@ function item(id) {
   const mask = Array.from({length:h},(_,y)=>Array.from({length:w},(_,x)=>
     cells.some(c=>c[0]===x && c[1]===y) ? '#' : '.').join('')).join('/');
   // Sword guards extend 0.175 cells on either side plus transparent margins.
-  const club = ['boneiron_club','thunder_boneiron_club'].includes(id);
+  const club = ['bone_great_club','boneiron_club','thunder_boneiron_club'].includes(id);
   const artWidth = club || ['imperial_sword','mithril_sword'].includes(id) ? 1.4 : w;
-  if(artWidth!==w) assert.equal(mask,club?'#/#/#/#/#/#':'#/#/#/#',id);
+  if(artWidth!==w) assert.equal(mask,id==='bone_great_club'?'#/#/#/#/#':club?'#/#/#/#/#/#':'#/#/#/#',id);
   verifyArt(id,artWidth,h);
   const alts = (manifest.variants[id]||[]).slice().sort((a,b)=>a.startsWith('c')?b.localeCompare(a):a.localeCompare(b))
     .map(v=>{

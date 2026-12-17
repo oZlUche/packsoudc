@@ -107,7 +107,7 @@ func _init() -> void:
 			_finish_weapon(icon,refit)
 		for px: int in [60,160]:
 			var canvas := Vector2i(ItemPainter.art_rect(def, px).size.round())
-			var fitted := canvas if base_id in ["boneiron_club", "thunder_boneiron_club"] else span*px
+			var fitted := canvas if base_id in ["bone_great_club", "boneiron_club", "thunder_boneiron_club"] else span*px
 			var result := Bake._fit(icon,fitted,px,fills[id],base_id)
 			if refit:
 				# Keep a continuous warm edge on the lighter bone and steel.

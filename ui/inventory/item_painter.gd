@@ -108,11 +108,11 @@ static func art_id_of(def: ItemDef) -> StringName:
 	return &""
 
 
-## 护手和骨铁大棒的铸件两侧各留 0.20 格（含抗锯齿）。棋盘命中仍按实际占格。
+## 护手和大棒的棒头两侧各留 0.20 格（含抗锯齿）。棋盘命中仍按实际占格。
 static func art_rect(def: ItemDef, cell: float) -> Rect2:
 	var rect := Rect2(Vector2.ZERO, Vector2(def.shape.size_rotated(0)) * cell)
 	var id := def.blessed_of if def.is_blessed() else def.id
-	if id in [&"imperial_sword", &"mithril_sword", &"boneiron_club", &"thunder_boneiron_club"]:
+	if id in [&"imperial_sword", &"mithril_sword", &"bone_great_club", &"boneiron_club", &"thunder_boneiron_club"]:
 		rect = rect.grow_individual(0.20 * cell, 0, 0.20 * cell, 0)
 	return rect
 

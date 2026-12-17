@@ -24,7 +24,7 @@ const ORTHO := {
 	"plan_kit": ["","","bitter_root","dried_fruit","salted_meat"],
 }
 # Optical adjustment in 60 px cell units. Never bake border padding into sprites.
-const OPTICAL := {"roast_meat_0":Vector2(0.5,-1), "bone_great_club":Vector2(-14,0)}
+const OPTICAL := {"roast_meat_0":Vector2(0.5,-1)}
 const SCALE := {"bandage":0.71,"bandage_roll":0.77,"salve":0.75,"poison_vial":0.74,"bitter_root":0.86,
 	"roast_meat_0":0.72,"roast_meat_1":0.77,"roast_meat_2":0.79,
 	"roast_meat_4":0.86,"dried_fruit":0.71,"ration":0.74,"salted_meat":0.78,"sealed_wine_jar":0.90}

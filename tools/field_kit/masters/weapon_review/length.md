@@ -38,21 +38,23 @@ Wide landscape. Four great war hammers. Top heads are large horizontal blocks ce
 
 六件参考按本节和同目录的单件母稿绘制。共用提示词里的竖直指整件道具正交投影的朝向。画柄前先选定材料、加工方式、棒头与柄的连接位置，再分别决定骨干或木柄的曲线、握位宽度和头部长度。
 
-- 天然骨件先选一种明确的长骨。兽骨大棒用股骨形，圆头通过短颈偏向一侧，下端有一对钝圆突起。粗骨干只带一道很浅的弧，轮廓沿长度逐渐收放。避免蛇形、反向弯折、脊椎式分节或纤细的法杖柄。
+- 天然骨件先选一种明确的长骨。兽骨大棒沿用骨铁大棒的长骨轮廓，宽钝骨端自然过渡到骨干，下端有一对钝圆突起。只在下端交叠两圈粗布，无加固件，占 1×5。粗骨干只带一道很浅的弧，轮廓沿长度逐渐收放。避免蛇形、反向弯折、脊椎式分节或纤细的法杖柄。
 - 原木保留枝桩、木结和轻微偏斜。削制大棒采用加粗棒球棍轮廓，整木圆头，木纹顺着连续弧线渐收至握把。两件木棒均为 1×5。
-- 对称铸造的钉头大棒让顶钉、锤身、柄和尾帽共轴，球头上短钉沿半径成对排列，前两行各占三格，以下三行各占中间一格。骨铁混合物以安装处为局部中轴，只保留加固用的铁箍和短钉，下面的骨干仍有自然弧度。偏锋武器需看原型和用途，不能把这一条套到斧、镰等单侧刃上。
+- 对称铸造的钉头大棒让顶钉、锤身、柄和尾帽共轴，球头两侧短钉成对排列，底部平接宽金属托座，再逐渐收至细柄，前两行各占三格，以下三行各占中间一格。骨铁混合物以安装处为局部中轴，只保留加固用的铁箍和短钉，下面的骨干仍有自然弧度。偏锋武器需看原型和用途，不能把这一条套到斧、镰等单侧刃上。
 - 缩至每格 60 像素时同时看头部、颈部、握把三个位置。握柄长度与粗细独立决定，缩短握柄时不要顺带加粗。雷纹以骨面放电痕迹表现，主纹在骨端和骨干上以长直段锐折，少数短分支渐细，留出大块骨白，铁箍处遮断。保持骨端钝圆，禁用独立闪电徽标、尖叉和装饰铜环。先看剪影，再看纹理。
 - 输出前在棋盘上把小件塞进实际空格，检查内弧、骨端和突出物。比较时保持格宽相同，按实际占格显示原长。
+
+木大棒与雷纹骨铁大棒已定稿。后续同批处理其他武器时，保留这两件的母稿与成图。
 
 ### 可复用的单件补充提示词
 
 Choose the construction before drawing. Use a sturdy continuous shaft with a substantial neck beneath the striking head. Design the length of the head and the thickness of the grip individually. Keep the whole icon upright in a flat frontal orthographic view. Preserve thick, clearly legible silhouettes at inventory scale.
 
-**兽骨大棒** Use a single robust animal femur. A round upper head projects to one side on a short thick neck, with a second low bump opposite. The stout shaft has a single shallow bow, broadening into two rounded condyles at the lower end. A short leather cross wrap follows the shaft. Avoid S curves and articulated joints.
+**兽骨大棒** Use the same rounded, sloping tibia head and gently bowed solid shaft as the iron-bound bone club. Only two short overlapping turns of plain cloth near the lower end. No fittings, studs or reinforcement.
 
 **棍棒与大棒** A partly trimmed branch keeps a slight natural bend, a stout shaft and a short sawn twig. For the carved club use a stout baseball bat silhouette with a rounded oak barrel flowing smoothly into a moderately thick wrapped grip about one third of the barrel width. Continuous grain, no shoulder, no fittings.
 
-**钉头大棒** A compact spherical faceted iron ball with short radial spikes, a brass collar and a straight red leather grip. Keep the spiked diameter at two cells. Keep the head, ferrule and pommel on one vertical axis.
+**钉头大棒** A compact spherical faceted iron ball with short radial spikes, a broad flat metal socket seated flush against the ball and a slim straight red leather grip. Flare the socket to three times the shaft width. No bottom spike. Keep the spiked diameter at two cells. Keep the head, ferrule and pommel on one vertical axis.
 
 **骨铁大棒与雷纹骨铁大棒** Follow the shallow bow of a single solid bone under the leather. Keep machined details symmetrical about the local collar center. Use a broad iron cuff and short studs for the ordinary version. For both variants use a functional studded iron clamp only. Preserve the rounded joint. On the thunder variant, draw a single main lightning trace with strong angular deflections on each exposed ivory surface, only two or three tapering branches, no fine filaments. No emblem, ornamental rings, wings or forked ends.
 

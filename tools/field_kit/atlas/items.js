@@ -56,7 +56,7 @@ const inventory = [
   {"id":"bone_charm_bits","name":"碎骨串","kind":"素材","r":2,"mask":"#","alts":[]},
   {"id":"bone_dice","name":"骨骰子","kind":"素材","r":3,"mask":"#","alts":[]},
   {"id":"bone_great_axe","name":"兽骨巨斧","kind":"武器","r":2,"mask":"###/###/.#./.#./.#./.#.","alts":[],"weight":26,"value":188},
-  {"id":"bone_great_club","name":"兽骨大棒","kind":"武器","r":2,"mask":"##/#./#./#./#.","alts":[],"weight":25,"value":184},
+  {"id":"bone_great_club","name":"兽骨大棒","kind":"武器","r":2,"mask":"#/#/#/#/#","alts":[],"weight":25,"value":184,"artWidth":1.4},
   {"id":"bone_greatsword","name":"骨柄双手剑","kind":"武器","r":2,"mask":".#./.#./.#./.#./###/.#.","alts":[],"weight":28,"value":204},
   {"id":"bone_pole_axe","name":"骨柄长柄斧","kind":"武器","r":2,"mask":"#/#/#/#/#/#","alts":[],"weight":5,"value":135},
   {"id":"bone_spear","name":"骨矛","kind":"武器","r":2,"mask":"#/#/#/#/#","alts":[],"weight":5,"value":135},

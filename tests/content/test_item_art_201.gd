@@ -105,7 +105,7 @@ static func run_canvas(t: TestCase) -> void:
 		for pair in [["", CELL_1X], ["@2x/", CELL_2X]]:
 			var img := _image(ItemPainter.ART_DIR + String(pair[0]) + String(id) + ".png")
 			var px: int = pair[1]
-			var club: bool = id in [&"boneiron_club", &"thunder_boneiron_club"]
+			var club: bool = id in [&"bone_great_club", &"boneiron_club", &"thunder_boneiron_club"]
 			var pad := px / 5 if club or id in [&"imperial_sword", &"mithril_sword"] else 0
 			var expected := box * px + Vector2i(2 * pad, 0)
 			if img == null or img.get_size() != expected:
@@ -114,7 +114,7 @@ static func run_canvas(t: TestCase) -> void:
 			if club:
 				for x in [0, expected.x - pad]:
 					var band := img.get_region(Rect2i(x, 0, pad, expected.y)).get_used_rect()
-					t.check(band.size.x <= 0.15*px, "%s 骨柄和铸件不超出每侧预留空间" % id)
+					t.check(band.size.x <= 0.15*px, "%s 棒头和铸件不超出每侧预留空间" % id)
 				img = img.get_region(Rect2i(pad, 0, px, expected.y))
 			elif pad:
 				for x in [0, expected.x - pad]:
@@ -195,9 +195,9 @@ static func run_rotation(t: TestCase) -> void:
 			continue
 		var def: ItemDef = c.items.get_def(id)
 		var img := _image(ItemPainter.ART_DIR + String(id) + ".png")
-		if id in [&"boneiron_club", &"thunder_boneiron_club"]:
-			t.eq(def.shape.size_rotated(0), Vector2i(1, 6), "骨铁大棒按一列放置")
-			img = img.get_region(Rect2i(12, 0, 60, 360))
+		if id in [&"bone_great_club", &"boneiron_club", &"thunder_boneiron_club"]:
+			t.eq(def.shape.size_rotated(0), Vector2i(1, 5 if id == &"bone_great_club" else 6), "大棒按一列放置")
+			img = img.get_region(Rect2i(12, 0, 60, img.get_height()))
 		elif id in [&"imperial_sword", &"mithril_sword"]:
 			t.eq(def.shape.size_rotated(0), Vector2i(1, 4), "护手不加格")
 			img = img.get_region(Rect2i(12, 0, 60, 240))
