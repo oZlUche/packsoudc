@@ -172,6 +172,13 @@ var tickets: Dictionary = {}
 var forged_recipes: Array[StringName] = []
 ## P05-3：标准制作提交过几次（每次成功提交 +1；真料初始词条的随机按它派生，预览不动它）。0 不写键，老档逐字节不变
 var craft_ops: int = 0
+## P05-4：词条加工提交过几次（与 craft_ops 分开；刷新的随机按它派生，预览不动它）。0 不写键
+var process_ops: int = 0
+## P05-4：已付费、还没选「保留 / 换新」的那一笔刷新（[AffixRefresh]）；每个存档最多一笔，空 = 没有。不进奖励队列
+var process_pending: Dictionary = {}
+## QA-Transfer-Session：这次读档的标识（第一次报价时随机生成，只在内存里，不存盘）。报价带上它：
+## 换档、重读同一档（包括 1→2→1）都是新的 MetaState，旧报价对不上。空 = 还没生成
+var save_id: String = ""
 ## 355：灰灯食堂 —— 食材仓库与锅（[Canteen]；没开放时空着，开放后 [method GameFlow.sync_canteen] 按档调大小）
 var canteen: Canteen = Canteen.new()
 var _next_uid: int = 1
@@ -1020,6 +1027,34 @@ func extracted_list() -> Array[String]:
 	return out
 
 
+
+## QA-Transfer-Owner：编号 [param uid] 在局外各处一共有几件（仓库各页、局外棋盘、待领奖励、食堂仓库与锅）
+func uid_count(uid: int) -> int:
+	var n := 0
+	var lists: Array = []
+	if warehouse != null:
+		lists.append(warehouse.items())
+	if board != null:
+		lists.append(board.items())
+	lists.append(reward_pending)
+	if canteen != null and canteen.store != null:
+		lists.append(canteen.store.items())
+	if canteen != null and canteen.pot != null:
+		lists.append(canteen.pot.items())
+	for arr in lists:
+		for raw in arr:
+			if raw is ItemInstance and (raw as ItemInstance).uid == uid:
+				n += 1
+	return n
+
+
+## 这次读档的标识；还没有就生成一个（只在内存里，从不存盘）
+func session_id() -> String:
+	if save_id == "":
+		save_id = Crypto.new().generate_random_bytes(12).hex_encode()
+	return save_id
+
+
 func to_dict() -> Dictionary:
 	var board_dict: Variant = null     # 搬空了留着显示的空棋盘不存（读回来也是没有）
 	if has_pending_board():
@@ -1083,6 +1118,10 @@ func to_dict() -> Dictionary:
 	}
 	if craft_ops > 0:
 		out["craft_ops"] = craft_ops     # P05-3：只加带默认值的字段，不升版
+	if process_ops > 0:
+		out["process_ops"] = process_ops     # P05-4：同上
+	if not process_pending.is_empty():
+		out["process_pending"] = process_pending.duplicate(true)     # P05-4：同上
 	if not found_defs.is_empty():
 		out["found_defs"] = found_list()     # P05-3 蓝档：没有不写键（老档逐字节不变）
 	if not extracted_defs.is_empty():
@@ -1259,6 +1298,9 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.nursery = Nursery.from_dict(d.get("nursery", null), items)     # 342 B3；作者 11-21：每片地是一块棋盘
 	m.dust = maxi(0, int(d.get("dust", 0)))     # 354
 	m.craft_ops = maxi(0, int(d.get("craft_ops", 0)))     # P05-3
+	m.process_ops = maxi(0, int(d.get("process_ops", 0)))     # P05-4：老档没有 = 从未加工
+	var pend: Variant = d.get("process_pending", {})
+	m.process_pending = AffixRefresh.ints(pend) if pend is Dictionary else {}     # 读回来的整数值是浮点，换回整数
 	var tk = d.get("tickets", {})     # 作者 11-28：券记张数；老档没有 = 空，摆在仓库里的下面收进来
 	if tk is Dictionary:
 		for k in tk:
@@ -1306,5 +1348,6 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		for inst in held:
 			if (inst as ItemInstance).def != null:
 				m.lore.meet((inst as ItemInstance).def.id)
+	AffixRefresh.reconcile(m)     # P05-4：保护标记只留在待选目标上
 	return m
 #endregion

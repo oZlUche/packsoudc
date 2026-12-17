@@ -158,7 +158,7 @@ const LOCKED_KEY := "locked"
 
 
 func is_locked_by_player() -> bool:
-	return bool(state.get(LOCKED_KEY, false)) or is_stone()
+	return bool(state.get(LOCKED_KEY, false)) or is_stone() or state.has(AffixRefresh.HOLD_KEY) or state.has(AffixRefresh.GUARD_KEY)     # P05-4：刷新待选的目标同样保护（玩家解锁解不开）
 
 
 ## 大地之神【基石】：这一件动不了、丢不掉、不能合成（只在这一局里，[method close_run] 去掉）。没成基石不写键

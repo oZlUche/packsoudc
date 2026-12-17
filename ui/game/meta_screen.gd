@@ -1183,6 +1183,8 @@ func middle_width(p_screen: Vector2) -> float:
 func initial_tab(payload: Dictionary) -> String:
 	if payload.has("result") and flow.meta.has_pending_board():
 		return "warehouse"
+	if not flow.meta.process_pending.is_empty():
+		return "smithy"     # P05-4：上次刷新付了费还没选 —— 回基地直接到铁匠铺刷新页签接着选
 	if _commissions != null and Commissions.FACILITIES.any(func(fac: StringName) -> bool: return not flow.facility_open(fac)):
 		_commissions.show_sub("story")
 		return "commissions"
