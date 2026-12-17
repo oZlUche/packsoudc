@@ -11,11 +11,11 @@ static func run_members(t: TestCase) -> void:
 	var all: Array = []
 	for g in G.GROUPS:
 		all.append_array(G.MEMBERS[g])
-	var want: Array = Array(P07PantheonPlay.IDS) + Array(G.EXTRA)
+	var want: Array = Array(P07PantheonPlay.IDS) + Array(G.EXTRA) + Array(P07PantheonMarcus.IDS)     # L1-23：角色组并列马库斯两项
 	all.sort()
 	want.sort()
-	t.eq(all, want, "两组合起来 = 目录五项 + A2 五项")
-	t.eq(G.GROUPS.map(func(g: StringName) -> int: return (G.MEMBERS[g] as Array).size()), [6, 4], "神明六项、角色四项")
+	t.eq(all, want, "两组合起来 = 目录五项 + A2 五项 + L1-23 两项")
+	t.eq(G.GROUPS.map(func(g: StringName) -> int: return (G.MEMBERS[g] as Array).size()), [6, 6], "神明六项、角色四项 + L1-23 马库斯两项")
 	for id in want:
 		var n := G.GROUPS.filter(func(g: StringName) -> bool: return (G.MEMBERS[g] as Array).has(id)).size()
 		t.eq(n, 1, "%s 只在一组" % id)
