@@ -1,0 +1,56 @@
+extends RefCounted
+const H=preload("res://tests/run/test_mod_45_garden_meal.gd")
+const M=preload("res://core/run/mod_45/mod45_meal.gd")
+const R=H.R
+const CARDS=["06S1","06P2","06P4"]
+static func back(p,c,r):
+	var a=Mod45Run.round_trip(p,c,r)
+	return Mod45Run.round_trip(a[0],a[1],a[2])
+static func run_base(t:TestCase):
+	t.begin("garden")
+	var present=Mod45Keys.present36()
+	for mode in (["on","off"] if present else ["absent"]):
+		var off=[] if mode!="off" else [Mod45Keys.SOUP]
+		var c=H._cfg(off)
+		var p=H._n4(CARDS,c)
+		var r=M.fresh_rec()
+		var first=M.fight(p,c,r,{"id":"qa"})
+		var a=back(p,c,r)
+		var snap=H._snap(a[0])
+		var again=M.fight(a[0],a[1],a[2],{"id":"qa"})
+		print(mode," fight=",first.why," count=",p.record.fights.size()," replay=",again.replay)
+		t.eq([first.why,p.record.fights.size()],["",1],"plain")
+		t.eq([again.replay,H._snap(a[0])==snap],[true,true],"replay")
+		for taste in [true,false]:
+			var cfg=H._cfg(off if taste else off+[Mod21Keys.TASTE])
+			var q=H._n4(CARDS,cfg)
+			var rec=M.fresh_rec()
+			var e=M.eat(q,cfg,rec,6)
+			var b=back(q,cfg,rec)
+			var old=H._snap(b[0])
+			var retry=M.eat(b[0],b[1],b[2],6)
+			print(mode," taste=",taste," eat=",e.why," xp=",e.xp," gone=",M.row(q,cfg,6).gone," seed=",R.kept(q.record,1)," retry=",retry.why)
+			t.eq([e.why,e.xp,M.row(q,cfg,6).gone],["",3 if taste else 0,"eaten"],"eat")
+			t.check(retry.why!="" and H._snap(b[0])==old,"retry no write")
+			if not present:t.eq(R.kept(b[0].record,1),[],"no new seed")
+		var f=H._n4(CARDS,c)
+		var rec2=M.fresh_rec()
+		var before=JSON.stringify(Mod45Run.save(f,c,rec2))
+		var lk=M.look(f,c,5,6)
+		var bad=M.fight(f,c,rec2,{"id":"bad","soup":[5,5] if mode=="on" else [5,6]})
+		t.check(bad.why!="" and before==JSON.stringify(Mod45Run.save(f,c,rec2)),"reject atomic")
+		if mode!="on":t.check(lk.why!="","look reject")
+		if mode=="on":
+			M.eat(f,c,rec2,6)
+			M.fight(f,c,rec2,{"id":"prior"})
+			var file=FileAccess.open("user://prior.json",FileAccess.WRITE)
+			file.store_string(JSON.stringify(Mod45Run.save(f,c,rec2)))
+			file.close()
+	if not present:
+		var a=Mod45Run.restore(JSON.parse_string(FileAccess.get_file_as_string("res://prior.json")))
+		var b=back(a[0],a[1],a[2])
+		var old=H._snap(b[0])
+		var re=M.fight(b[0],b[1],b[2],{"id":"prior"})
+		print("prior seed=",R.kept(b[0].record,1)," replay=",re.replay," why=",re.why)
+		t.eq(R.kept(b[0].record,1),["mountain_pear"],"old seed")
+		t.check(re.replay and old==H._snap(b[0]),"prior replay")
