@@ -2,6 +2,16 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="garden-fallback"></a>
+## 12 月 17 日 · MOD-45 作物移交答复
+
+[#1884](https://github.com/oZlUche/packsoudc/pull/1884) 已交。[主线复跑与对照](../../reports/testing/2026-12-17-garden-fallback.md) · [检验原单](../qa/未解决区/QA-Entrust-Coverage.md#garden-fallback)
+
+1. 未经接枝的赠梨不能直接入汤。已合法完成 06S4 且仍在有效期内的赠梨按原服务入囊、可下锅，单靠接枝不发尝鲜经验。
+2. 预览与提交按 UID 对应，同名同来源换件也拒。非布尔值只停对应项并记 invalid，缺键仍按原默认。
+3. 缺 MOD-36 时，普通开战和生吃须保持可用。带汤请求不能偷换成普通开战。已交检验线协调修复，三线不重复返工。配套缺 T36 窗口和工具的两项继续单列未测。
+4. 三线已领 [#1888](https://github.com/oZlUche/packsoudc/pull/1888)，按 47 → 49 → 50 → [51](发布/模块化核查与分批改造.md#m51) 接续。修复不挡独立开发。
+
 <a id="gear-ransom-feint"></a>
 ## 12 月 17 日 · 佯退、鉴宝和求饶交接
 
