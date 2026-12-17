@@ -13,6 +13,9 @@ const BOTTOM := 150.0
 var flow: GameFlow = null
 var _rows: Dictionary = {}     # 目标点号 → {node, head, keys, ok, line, note}
 var _pick: Dictionary = {}     # 目标点号 → 选的点数
+## QA-Action-Ledger probe-focus r2：地图上开着遮罩弹窗时为真（地图给；没给 = 不拦）。档位、「确认」被按下时先看它，
+## 开着就不选档、不付（失败重建后程序自己选回原档走 [method failed]，不受它管）
+var blocked := Callable()
 
 
 func _init(p_flow: GameFlow) -> void:
@@ -67,7 +70,7 @@ func _row(t: MapNode) -> Control:
 	ok.disabled = true
 	FocusRing.add(ok)     # QA-Action-Ledger probe-focus：灰着不进键盘顺序，亮了才进
 	ok.visible = paid <= 0
-	ok.pressed.connect(func(): confirm(t.id))
+	ok.pressed.connect(_tap_ok.bind(t.id))
 	head.add_child(ok)
 	var line := UiTheme.make_label("", 13, UiTheme.INK)
 	line.name = "Cost"
@@ -92,7 +95,7 @@ func _pay_key(t: MapNode, n: int, on: bool) -> Button:
 		k.disabled = true
 		k.tooltip_text = P07AndreusTen.tx(why)
 		k.focus_mode = Control.FOCUS_NONE
-	k.pressed.connect(func(): choose(t.id, n))
+	k.pressed.connect(_tap_pay.bind(t.id, n))
 	return k
 
 
@@ -192,6 +195,20 @@ func _back_to(row: Dictionary) -> Button:
 		if spare == null:
 			spare = b
 	return spare
+
+
+func _busy() -> bool:
+	return blocked.is_valid() and bool(blocked.call())
+
+
+func _tap_pay(target: int, n: int) -> void:
+	if not _busy():
+		choose(target, n)
+
+
+func _tap_ok(target: int) -> void:
+	if not _busy():
+		confirm(target)
 
 
 func _ready() -> void:

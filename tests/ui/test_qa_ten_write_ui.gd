@@ -16,16 +16,7 @@ const LINE := {"zh": "保存失败，本次操作未生效。请重试。", "en"
 
 ## 出发时欠着的选牌先选掉（不然地图一重建就先弹选牌，探头块按裁定不抢弹窗的焦点）；选完再持一次十牌，收起这一屏的选牌
 static func _settle(g: Node) -> void:
-	var run: RunState = g.flow.run
-	var lv := LevelModule.of(run)
-	var guard := 0
-	while lv != null and lv.pending() > 0 and guard < 12 and lv.pick(0) != &"":
-		guard += 1
-	TT._hold(run, TF.CARDS)
-	var map = g.base()
-	if map != null and map.has_method("_drop_level_pick"):
-		map._drop_level_pick()
-		map.refresh()
+	TF._no_pick(g)
 
 
 ## 上一次跑挂在挡写之后（没撤掉）：先撤，免得出发就写不了档、连累同前缀的套件

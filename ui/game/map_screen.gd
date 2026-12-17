@@ -387,7 +387,64 @@ func _say_commissions(got: Array, plain: String) -> void:
 func _shade(alpha: float = 0.7, centered: bool = false) -> ColorRect:
 	if _tip != null:
 		_tip.hide_tip()
-	return super(alpha, centered)
+	var shade := super(alpha, centered)
+	shade.set_meta(MODAL_SHADE, true)
+	if not child_exiting_tree.is_connected(_on_child_out):
+		child_exiting_tree.connect(_on_child_out)
+		child_entered_tree.connect(_on_child_in)
+	trap_focus()
+	return shade
+
+
+## QA-Action-Ledger probe-focus r2：遮罩弹窗（选牌、确认、暂停、规则、询问、背包浮窗……都走 [method _shade]）开着时，
+## 键盘焦点只留在最上面那一个里：本屏其余整块（地图、读数、探头块、底下压着的弹窗）停用焦点，弹窗都收了再还原。
+## 鼠标本来就被遮罩挡着；教学浮层（[CoachOverlay]）自己管，不动它
+const MODAL_SHADE := &"modal_shade"
+var _focus_off: Array[Control] = []
+
+
+## 最上面那个还开着的遮罩弹窗（没有 = null；[param gone] = 正要离开的那个，不算）
+func _top_shade(gone: Node = null) -> Control:
+	var top: Control = null
+	for c in get_children():
+		if c != gone and c is Control and c.has_meta(MODAL_SHADE) and not c.is_queued_for_deletion():
+			top = c
+	return top
+
+
+## 地图上有没有开着的遮罩弹窗（探头块按键先看这个）
+func shade_open() -> bool:
+	return _top_shade() != null
+
+
+## 按现在开着的遮罩弹窗重排焦点：先还原上次停用的，再把最上面那个以外的整块停用；焦点若在停用的那几块里就放掉
+func trap_focus(gone: Node = null) -> void:
+	for c in _focus_off:
+		if is_instance_valid(c):
+			c.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
+	_focus_off.clear()
+	var top := _top_shade(gone)
+	if top == null:
+		return
+	for c in get_children():
+		if c == top or c == gone or not c is Control or c is CoachOverlay:
+			continue
+		(c as Control).focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+		_focus_off.append(c)
+	var vp := get_viewport()
+	var f := vp.gui_get_focus_owner() if vp != null else null
+	if f != null and is_ancestor_of(f) and not top.is_ancestor_of(f):
+		f.release_focus()
+
+
+func _on_child_out(n: Node) -> void:
+	if n.has_meta(MODAL_SHADE) or not _focus_off.is_empty():
+		trap_focus(n)
+
+
+func _on_child_in(n: Node) -> void:
+	if not n.has_meta(MODAL_SHADE) and shade_open():
+		trap_focus()     # 弹窗开着时底下新加的一块（比如探头块随刷新重建）也跟着停用
 
 
 ## 背包整理面板叠在地图上，再按一次收起。084：是能拖着走的浮窗，关掉再开还在上次放的位置
@@ -1036,6 +1093,7 @@ func _refresh_probe() -> void:
 	_probe = null
 	if _run != null and P07AndreusTenProbe.wanted(_run):
 		_probe = P07AndreusTenProbe.new(flow)
+		_probe.blocked = shade_open     # probe-focus r2：开着遮罩弹窗时档位、「确认」按了不算
 		add_child(_probe)
 
 
