@@ -149,6 +149,7 @@ static func frame_seed_fit(t: TestCase, root: Window) -> void:
 			for k in w.controls.get_children():
 				t.check(frame.encloses((k as Control).get_global_rect()), "%s：「%s」在窗口里" % [tag, (k as Button).text])
 			var left := w._list.get_parent() as Control
+			t.check(left.get_global_rect().end.x <= (w._right.get_parent() as Control).get_global_rect().position.x + 0.5, "%s：左栏没被撑宽、不压右栏" % tag)
 			for k in w.piece_keys.values() + w.card_keys:
 				t.check((k as Control).get_global_rect().end.x <= left.get_global_rect().end.x + 0.5, "%s：「%s」不出左栏" % [tag, (k as Button).text])
 			w.close_window()

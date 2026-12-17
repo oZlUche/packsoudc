@@ -14,8 +14,8 @@ const T := preload("res://core/run/faith/p07_trial_seed.gd")
 const R := preload("res://core/run/faith/p07_gardener_seed.gd")
 
 const DESIGN := Vector2i(1180, 740)
-const LIST_RECT := Rect2(26, 60, 560, 586)
-const REPORT_RECT := Rect2(606, 60, 552, 586)
+const LIST_RECT := Rect2(26, 60, 596, 586)
+const REPORT_RECT := Rect2(636, 60, 522, 586)
 const INK := Color("f6e8cd")
 const GOLD := Color("e8c66a")
 const DIM := Color("b9ab92")
@@ -31,7 +31,7 @@ const TEXT := {
 		"en": "Known: a fixed search sample. In chapter one only the natural point %s was searched: a big pumpkin, a red berry cluster and a mountain pear picked by hand; you also brought a black bean and a honey pomelo, and were given a mountain pear. The next fight's temporary shield is %s a counting crop kind."},
 	"rule": {"zh": "%s：本章在计的作物被吃掉或下锅时，前两种留下种类（不生成物品），之后仍按在计算。", "en": "%s: when a counting crop is eaten or cooked this chapter, the first two kinds keep their seed (no item is made) and still count."},
 	"g_pieces": {"zh": "手里和吃掉的（点一下只预览）", "en": "In hand and eaten (a press only previews)"},
-	"piece": {"zh": "#%s %s · %s · 第 %s 章 · %s", "en": "#%s %s · %s · ch %s · %s"},
+	"piece": {"zh": "#%s %s · %s · 第 %s 章 · %s", "en": "#%s %s · %s · ch%s · %s"},
 	"src_natural": {"zh": "亲采", "en": "picked"},
 	"src_plain": {"zh": "亲搜", "en": "searched"},
 	"src_own": {"zh": "自带", "en": "brought"},
@@ -42,7 +42,7 @@ const TEXT := {
 	"st_eaten": {"zh": "已吃", "en": "eaten"},
 	"st_held": {"zh": "还在手里", "en": "still carried"},
 	"st_gone": {"zh": "不在手", "en": "gone"},
-	"st_not": {"zh": "不计", "en": "does not count"},
+	"st_not": {"zh": "不计", "en": "uncounted"},
 	"pv": {"zh": "预览 #%s %s（%s）：%s；盾 %s → %s；留籽 %s → %s", "en": "Preview #%s %s (%s): %s; shield %s → %s; seeds %s → %s"},
 	"pv_counted": {"zh": "现在在计", "en": "counting now"},
 	"pv_not": {"zh": "现在不计", "en": "not counting now"},
@@ -525,6 +525,10 @@ func _refresh_list() -> void:
 		b.set_pressed_no_signal(uid == int(_snap["pick"]))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		# a long line must not widen the column over the report: trim it, the full line stays as the tooltip
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		b.custom_minimum_size.x = 1.0
+		b.tooltip_text = b.text
 		box.add_child(b)
 		piece_keys[uid] = b
 	var pv := preview_line()
