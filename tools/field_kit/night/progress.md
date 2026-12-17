@@ -33,3 +33,4 @@
 | 014 | [特殊食材](../../../docs/reports/testing/2026-12-17-field-kit-014.md) | 805d58544 | 11 | 201 / 426 |
 | 015 | [兽材与饰物](../../../docs/reports/testing/2026-12-17-field-kit-015.md) | 1345a41f3 | 11 | 212 / 426 |
 | 016 | [奇幻机械与魔核](../../../docs/reports/testing/2026-12-17-field-kit-016.md) | aa7529445 | 10 | 222 / 426 |
+| 017 | [炼金材料与毒泥补图](../../../docs/reports/testing/2026-12-17-field-kit-017.md) | 7831c4400 | 11 | 233 / 426 |
