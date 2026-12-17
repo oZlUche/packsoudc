@@ -106,6 +106,14 @@ var mod07: Mod07Config = Mod07Config.from({})
 var ground_kept: NodeStorageModule = null
 ## 本局开关表版本（MOD-04）。旧档读回为 0，按 v1 的 16 个 ID 解释；下一次存档写当前版本。
 var module_manifest: int = RunModuleManifest.VERSION
+## MOD-10 接 MOD-08：物品构筑开关的本趟快照（[Mod08ItemKeys]）。开局与正式续玩按共享设置，回放按存档快照
+var mod08: Dictionary = Mod08ItemKeys.snapshot({})
+## MOD-10 接 MOD-09：进度与辅助开关的本趟冻结配置（[Mod09Config]），同上
+var mod09: Mod09Config = Mod09Config.from({})
+## MOD-10：每场胜利的进度事件号（回放、统计只写一次），随本局存档
+var mod09_ledger: Mod09Ledger = Mod09Ledger.new()
+## MOD-10：存档里关着、这次续玩开着的物品键（生长从当前位置重建追踪，不补算停用期间的离板清零）
+var mod08_resuming: Array[String] = []
 ## 101：要离开当前这个点了（走一步 / 被事件挪走，**在真正动之前**发）。模块订阅它做「走开就……」的事 ——
 ## 保险箱关上、留在这个点的东西留下。参数是正要离开的点
 signal leaving(node_id: int)
@@ -702,6 +710,8 @@ func buff_context() -> RunContext:
 
 func _read_switches(raw: Variant) -> void:
 	mod07 = Mod07Config.from(raw)
+	mod08 = Mod08ItemKeys.snapshot(raw, {"modules": raw})
+	mod09 = Mod09Config.from(raw)
 	if raw is Dictionary:
 		for key in raw:
 			if (key is String or key is StringName) and not String(key).is_empty():
@@ -725,6 +735,21 @@ func resuming_module(mid: StringName) -> bool:
 
 func module_paused(mid: StringName) -> bool:
 	return _paused.has(String(mid))
+
+
+## MOD-10：这一趟某个物品构筑键（items.*）开没开；没登记的键沿用原基线（开）
+func item_on(key: String) -> bool:
+	return Mod08ItemKeys.on(mod08, key)
+
+
+## MOD-10：这一趟某个进度与辅助键（progress.* / assist.*）开没开
+func progress_on(key: StringName) -> bool:
+	return mod09.on(key)
+
+
+## MOD-10：普通经验（战斗、走深、祷告、事件）能不能加；信仰与祭品经验不归 progress.xp
+func xp_allowed(source: StringName) -> bool:
+	return progress_on(Mod09Keys.XP) or not [&"battle", &"depth", &"prayer", &"event"].has(source)
 
 
 ## 各机制用自己的有效行动点。共享时钟照走，连续存退也只扣一次暂停时长。
@@ -892,8 +917,9 @@ func has_buff_tag(tag: StringName) -> bool:
 ## 082：技能的基线加成盖到基线上，信力的阶传给编译器解锁信仰道具的功能）
 func compile_player(preview := false) -> CombatantSpec:
 	var active := active_buff_defs()
-	var mods: Array[StatModifier] = tracker.combat_mods() if tracker != null else [] as Array[StatModifier]
-	var rules: Array[AbilityRule] = tracker.combat_rules() if tracker != null else [] as Array[AbilityRule]
+	var sets_on := item_on(Mod08ItemKeys.SETS)     # MOD-10：套装关 = 不给套装修饰与规则（套装统计照旧）
+	var mods: Array[StatModifier] = tracker.combat_mods() if tracker != null and sets_on else [] as Array[StatModifier]
+	var rules: Array[AbilityRule] = tracker.combat_rules() if tracker != null and sets_on else [] as Array[AbilityRule]
 	mods.append_array(RunBuffs.combat_mods(active))
 	rules.append_array(RunBuffs.combat_rules(active))
 	if character != null:
@@ -933,7 +959,8 @@ func compile_player(preview := false) -> CombatantSpec:
 		input.shift_axis(StatAxes.REGEN_HP_PCT, roundi(fruit_hp.y))
 	OrganTraits.apply(input, self)     # 395：吃下的器官（蛮神直接吃的 + 那顿饭里的）
 	input.faith = FaithTags.tag_of(active_faith_id())     # 信仰重构 A：有效信仰显式进编译输入
-	var spec := BattleCompiler.compile(board, input)
+	# MOD-10：词条、独行、阶段加成任一关 = 编译一块克隆棋盘拿掉那层（原实例与扎根不动）
+	var spec := BattleCompiler.compile(Mod08ItemHost.view_board(board, mod08) if board != null else board, input)
 	if active_faith_id() == &"skill":
 		SkillMomentumPerk.graft_fist(self, spec, input, preview)     # 396 技巧之神【徒手大师】：没有武器就有【拳头】
 	spec.passives = BattlePassives.of(self, input)     # 103：常驻加成也进 buff 栏（编译带的轴层数一起）
@@ -1310,8 +1337,8 @@ func _search_found(_found: Array[StringName], _met: Dictionary, node: MapNode) -
 
 ## P04：给这次提交的新实物各生成一次词条（只在构筑小样的新局里）。序号按摆放位置和定义排，不看编号
 func _stamp_new(fresh: Array, source: String, node_id: int, commit: int) -> void:
-	if not build_sample or items == null:
-		return
+	if not build_sample or items == null or not item_on(Mod08ItemKeys.AFFIX_NEW):
+		return     # MOD-10：新词条关 = 新实物不打词条、不动词条随机流；旧词条不动
 	var rows: Array = fresh.duplicate()
 	rows.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool:
 		if a.origin.y != b.origin.y:
@@ -1688,7 +1715,8 @@ func _wire_events() -> void:
 	events.search_opened.connect(func(n: MapNode, s: SearchSession):
 		if s != null:
 			s.searched.connect(_search_found.bind(n))     # P04：普通搜索的新实物记来源、生成词条
-			if build_sample and s.kind == SearchSession.KIND_SEARCH and not s.detached and not ResourceNodes.is_resource(n):
+			if build_sample and s.kind == SearchSession.KIND_SEARCH and not s.detached and not ResourceNodes.is_resource(n) \
+					and item_on(Mod08ItemKeys.EXTRA_BAGS):     # MOD-10：额外背包关只停新投放，随机流续抽仍看原开关
 				s.extra_ids = ItemAffixes.search_bags()     # Q-P04-1：正式废墟新局普通搜索蓝档放行孤王行囊与铆钉挎包
 		if s == null or not s.detached:
 			_tally_search(n))     # 发掘那一次不算搜过这个点
@@ -1969,6 +1997,9 @@ func to_dict() -> Dictionary:
 		"paused_modules": _paused.keys(),
 		"held_hunter": _held_hunter.duplicate(true),
 		"mod07": mod07.to_dict(),
+		"mod08": mod08.duplicate(true),     # MOD-10：物品构筑开关快照
+		"mod09": mod09.to_dict(),     # MOD-10：进度与辅助开关快照
+		"mod09_ledger": mod09_ledger.to_dict(),     # MOD-10：本局已写过回放与统计的胜利事件号
 		"mod06": module_inputs.get(Mod06Run.INPUT, {}),     # MOD-07：地图开关这一趟的快照（建图时冻结）
 		"ground_kept": ground_kept.to_dict() if ground_kept != null and not ground_kept.nodes.is_empty() else {},
 		"module_skipped": _saved_skips(),
@@ -2117,6 +2148,17 @@ static func from_dict(
 		s.module_inputs[Mod06Run.INPUT] = (d.mod06 as Dictionary).duplicate(true)
 	if not current_switches is Dictionary and d.get("mod07") is Dictionary:
 		s.mod07 = Mod07Config.from(d.mod07)
+	if d.get("mod08") is Dictionary:
+		if current_switches is Dictionary:
+			for key in Mod08ItemKeys.keys():
+				if not Mod08ItemKeys.on(d.mod08, key) and s.item_on(key):
+					s.mod08_resuming.append(key)     # MOD-10：停用期间的位置变化不补算
+		else:
+			s.mod08 = (d.mod08 as Dictionary).duplicate(true)
+	if not current_switches is Dictionary and d.get("mod09") is Dictionary:
+		s.mod09 = Mod09Config.from_dict(d.mod09)
+	if d.get("mod09_ledger") is Dictionary:
+		s.mod09_ledger = Mod09Ledger.from_dict(d.mod09_ledger)
 	if d.get("ground_kept") is Dictionary and not (d.ground_kept as Dictionary).is_empty():
 		s.ground_kept = NodeStorageModule.new()
 		s.ground_kept._run = s

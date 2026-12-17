@@ -29,8 +29,8 @@ func install(run: RunState) -> void:
 
 
 func _on_battle_finished(_node: MapNode, _result: BattleResult, won: bool) -> void:
-	if paused:
-		return
+	if paused or not _run.item_on(Mod08ItemKeys.HONOR):
+		return     # MOD-10：军功关 = 胜利不加点，已有点数与阶级保留
 	if not won or _run.board == null:
 		return
 	var type := StringName(String(_run.events.last_battle.get("type", "battle")))

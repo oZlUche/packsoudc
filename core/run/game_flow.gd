@@ -811,7 +811,13 @@ func _sync_achievements() -> Achievements:
 ## 看有没有新完成的成就（完成了记进局外、给它许诺的解锁、攒一句通知）；改了就存。返回新完成的。
 ## 「全部解锁」开着不计（作者定 10.2 第 4 条）；一局结算之后与读档之后各算一次
 func check_achievements() -> Array[AchievementDef]:
-	var got := _sync_achievements().check()
+	var got: Array[AchievementDef] = []
+	if settle_on(Mod10Settle.KEY_ACHIEVEMENTS):     # MOD-10：成就关 = 不检查、不授予；补发难度解锁照常
+		var ach := _sync_achievements()
+		if not settle_on(Mod10Settle.KEY_CODEX):
+			ach.defs = achievement_defs.filter(func(d: AchievementDef) -> bool: return d != null and not Mod09Keys.CODEX_KINDS.has(d.kind))     # 图鉴关：要图鉴事实的成就暂停
+		got = ach.check()
+		ach.defs = achievement_defs
 	if not backfill_difficulty_unlocks().is_empty() and got.is_empty():
 		save_meta()
 	if not got.is_empty():
@@ -2345,6 +2351,8 @@ func settle_on(key: String) -> bool:
 		return not (v is bool) or v
 	if key.begins_with("camp."):
 		return camp_on(key)
+	if run != null and (key.begins_with("progress.") or key.begins_with("assist.")):
+		return run.progress_on(StringName(key))     # MOD-10：进度键按这一趟冻结的 09 配置
 	var raw: Variant = module_switches.get(key, true) if module_switches is Dictionary else true
 	return not (raw is bool) or raw
 
@@ -2401,8 +2409,7 @@ func _settle_run() -> void:
 		# 241：在这一档难度撤离一次，开下一档
 		if result.is_extracted() and run != null and run.difficulty != null and run.difficulty.grants_unlock != &"":
 			meta.grant_unlock(run.difficulty.grants_unlock)
-		if settle_runs(Mod10Settle.ACHIEVEMENTS):
-			check_achievements()     # 091：这一局的账记完了，看成就
+		check_achievements()     # 091：这一局的账记完了，看成就（MOD-10：成就开关在里面问，补发难度解锁照常）
 		if recorder != null and settle_runs(Mod10Settle.RUN_RECORD):
 			recorder.record_run(result, run)     # 242：对局结果进 runs.jsonl（带版本号）
 		if writable():
@@ -2782,9 +2789,14 @@ func _adopt(state: RunState) -> void:
 		var bark_before: Dictionary = (meta.bark_memory.get(String(speaker), {}) as Dictionary).duplicate() if meta != null and speaker != &"" and BarkDef.remembers(b_type) else {}
 		if meta != null and r != null and speaker != &"" and BarkDef.remembers(b_type):
 			meta.note_bark(speaker, BarkScript.remember(r.log, won, r.buffs))
-		if settle_runs(Mod10Settle.DAMAGE_STATS):
-			_record_damage(state, node, r, won)     # 435：伤害统计写进这一局的文件（跳过回放也写）
-		var replay_path := _record_replay(state, node, r, won) if settle_runs(Mod10Settle.REPLAY) else ""     # 472：本局回放簿
+		# MOD-10：同一场（事件号）回放与统计只写一次；关着的那项不写，重开不补
+		var replay_path := ""
+		var prog_ev := Mod09Ledger.battle_id(state.run_id, state.travel.history.size() if state.travel != null else 0) + ":" + str(ev.last_battle.get("battle_id", ""))
+		if state.mod09_ledger.claim(prog_ev):
+			if settle_runs(Mod10Settle.DAMAGE_STATS):
+				_record_damage(state, node, r, won)     # 435：伤害统计写进这一局的文件（跳过回放也写）
+			if settle_runs(Mod10Settle.REPLAY):
+				replay_path = _record_replay(state, node, r, won)     # 472：本局回放簿
 		_push({"screen": Screen.BATTLE, "node": node, "result": r, "won": won, "new_reactions": fresh,
 			"speaker": speaker, "bark_memory": bark_before, "bark_mid": BarkDef.mid_lines(b_type),
 			"player": ev.last_battle.get("player", null), "enemy": ev.last_battle.get("enemy", null),

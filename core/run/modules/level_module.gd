@@ -166,8 +166,8 @@ func mult() -> float:
 
 ## 加经验值：[param raw] 是没乘难度系数的数。返回实际加了多少（乘过的）
 func gain(raw: float, source: StringName, detail: String = "") -> float:
-	if paused:
-		return 0.0
+	if paused or (_run != null and not _run.xp_allowed(source)):
+		return 0.0     # MOD-10：普通经验关 = 战斗、走深、祷告、事件不加；已有等级与欠选不动
 	if raw <= 0.0:
 		return 0.0
 	var got := raw * mult()
@@ -901,8 +901,8 @@ func echo_def() -> RunBuffDef:
 #region 神坛祷告
 ## 这座神坛还能祷告几次
 func prayers_left(node: MapNode) -> int:
-	if paused:
-		return 0
+	if paused or (_run != null and not _run.xp_allowed(SRC_PRAYER)):
+		return 0     # MOD-10：纯经验祷告不可用：选项不出、不扣时
 	if node == null or (_run != null and not _run.faith_enabled):     # 377：万神院来之前休息点没有神坛
 		return 0
 	return maxi(0, rules().prayers_per_altar - int(node.content.get("altar_prayers", 0)))
