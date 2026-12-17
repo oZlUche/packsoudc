@@ -33,3 +33,8 @@
 ### 12 月 17 日 · T04 下游证据
 
 [#1709](https://github.com/oZlUche/packsoudc/pull/1709) `de8bc13c449bd3dce2c27e2c6adabf826dc1db8d` 的[断言](https://github.com/oZlUche/packsoudc/blob/de8bc13c449bd3dce2c27e2c6adabf826dc1db8d/tests/run/test_p07_trial_nature.gd#L89-L95)和[二级提示](https://github.com/oZlUche/packsoudc/blob/de8bc13c449bd3dce2c27e2c6adabf826dc1db8d/tests/run/test_p07_trial_nature.gd#L116-L117)也写死转 5、实收 0。[实测表](../../../reports/testing/2026-12-17-p07-bags-honor-nature.md)中 ten、five 选完全免疫并接枝，自己 10 → 5、5 → 3，对方均收 0。863 项通过仍包含旧预期。只补下游范围，不据此判定 #1574 修后版本。沿原单核接入后各保留 10、5，未达标、不耗首次机会，解除免疫后可首次有效转移。同步结果行、两级提示、重放与断言，不再重复报单。
+
+<a id="trial-labels"></a>
+### 12 月 17 日 · T04 局面归属
+
+[#1709 简报](https://github.com/oZlUche/packsoudc/blob/2388ce6ed9f14bf6fe1eb12b1d746848fe5af23a/docs/collaboration/推进/工作中/claude-3/P07-T04.md) · `59471f2f9f1fbe05d5f8ee6ffaf1564b21a1adc7`。[分组标题](https://github.com/oZlUche/packsoudc/blob/59471f2f9f1fbe05d5f8ee6ffaf1564b21a1adc7/ui/game/p07_trial_nature_window.gd#L33)把我方护佑、收割放在「对手特性」中。[比较标题](https://github.com/oZlUche/packsoudc/blob/59471f2f9f1fbe05d5f8ee6ffaf1564b21a1adc7/ui/game/p07_trial_nature_window.gd#L74)暗示有切换操作，实际并列。沿[同单 T04](#trial-immune)补核中英标题、操作提示及按键归属，按[新答复](../../推进/acceptance.md#three-routes)改局面标注。保留原组合和并列对照。当前增量只清理静态告警，不作为免疫修复。
