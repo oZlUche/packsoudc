@@ -117,3 +117,11 @@ MOD-03 A2 的增长、其他候选清理和原有跨章等范围沿本单继续�
 ## 12 月 17 日 · MOD-04 A1/A2 退出清理与存读
 
 [#1804](https://github.com/oZlUche/packsoudc/pull/1804) A1 `b6a97f94b` 清单和导出工具三轮对象增长，释放 RunState 后明显收敛。A2 `8c55ae941` 125 项及扩展 53 项通过，托付 UID 和未知兄弟键保留。续玩和全关撤离测试退出残留，补释放后均干净。交原线补测试和工具清理，待主线确认清除范围、回放版本策略。[复现与对照](../../../reports/testing/2026-12-17-qa-taste-manifest.md)。
+
+<a id="role-48"></a>
+## 12 月 17 日 · 模块用例补证
+
+[主线命令、版本与结果](../../../reports/testing/2026-12-17-role-switches.md)。沿本单交检验与修复线，04 的已知清理不重复开单。
+
+- [MOD-07 #1825](https://github.com/oZlUche/packsoudc/pull/1825) 候选 collab/mod-07-run-r1，1ba9257d4。[run_food_roast](https://github.com/oZlUche/packsoudc/blob/1ba9257d4fe9b4ef04ad53a4536393b616ea6c46/tests/run/test_mod_07_run.gd#L177-L183) 以同一表达式对照自身，第二组放置未核返回，182 行报 uid 3 已在本容器中。仅留关烤制不改生食的证据缺口。请核两边成功放入且实例与查询一致，以独立预期对照可吃和不可吃样本，验证实际消耗与拒绝不变，保留单烤与全烤断言。未确认游戏故障。
+- [MOD-15 #1824](https://github.com/oZlUche/packsoudc/pull/1824) 候选 collab/mod-15-wealth-views-r1，b0fa88021 与 L1-14 77c255f0d 同目录探针，各退出 0 仍分别残留 51710 / 4374 和 14882 / 4368 个实例 / 资源。请对照两版临时局的释放、重复运行趋势及退出日志，不改结算与支付。仅保留测试清理，未认定实局泄漏。
