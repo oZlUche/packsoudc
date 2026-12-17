@@ -41,7 +41,7 @@ static func run_flow(t: TestCase) -> void:
 	t.eq([_v(T.chances(s)), s["phase"], T.offer(s).has(C.C_KEEP)], [[2, 3], T.P_UP, true], "after the ambush and the win: 2/3, the upgrade offers keep one back")
 	t.eq(T.confirm(s, L.A_STEAL)["why"], T.X_PHASE, "no steal before the upgrade and the rest")
 	s = T.pick(s, C.C_KEEP)["state"]
-	t.eq([_v(T.chances(s)), T.pick(s, C.C_LIGHT)["why"]], [[3, 4], T.X_PHASE], "keep one back: 3/4; the upgrade is done")
+	t.eq([_v(T.chances(s)), T.pick(s, C.C_LIGHT)["why"]], [[3, 4], C.X_PICKED], "keep one back: 3/4; the upgrade is done")
 	s = T.rest(s)["state"]
 	t.eq([_v(T.chances(s)), s["phase"]], [[4, 4], T.P_ENEMY], "the rest: 4/4, at the second enemy")
 	var a := T.confirm(s, L.A_STEAL)

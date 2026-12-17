@@ -155,11 +155,11 @@ static func _adopt(s0: Dictionary, step: Dictionary) -> Dictionary:
 
 #region upgrade and rest
 ## Take [param card] on the upgrade (one of the offered seven or a generic card)
+## After the upgrade is decided the ledger answers itself: the same pick again is its first answer (nothing granted
+## again), another pick or a skip is refused
 static func pick(s0: Dictionary, card: String) -> Dictionary:
-	if String(s0["phase"]) != P_UP:
-		return _no(s0, X_PHASE)
-	var r := _adopt(s0, C.pick(s0["led"], UP, card, "t21:pick"))
-	if not bool(r["ok"]):
+	var r := _adopt(s0, C.pick(s0["led"], UP, card, "t21:pick:" + card))
+	if not bool(r["ok"]) or String(s0["phase"]) != P_UP:
 		return r
 	var s: Dictionary = r["state"]
 	s["phase"] = P_REST
@@ -168,10 +168,8 @@ static func pick(s0: Dictionary, card: String) -> Dictionary:
 
 
 static func skip_up(s0: Dictionary) -> Dictionary:
-	if String(s0["phase"]) != P_UP:
-		return _no(s0, X_PHASE)
 	var r := _adopt(s0, C.skip(s0["led"], UP))
-	if not bool(r["ok"]):
+	if not bool(r["ok"]) or String(s0["phase"]) != P_UP:
 		return r
 	var s: Dictionary = r["state"]
 	s["phase"] = P_REST
