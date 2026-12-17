@@ -69,9 +69,9 @@ func spent() -> int:
 
 func spent_at(total: int) -> int:
 	var pct := _run.difficulty.countdown_percent if _run != null and _run.difficulty != null else 0
-	@warning_ignore("integer_division")
 	if _run != null:
 		total = _run.module_actions(ID, total)
+	@warning_ignore("integer_division")
 	return total * (100 + maxi(0, pct)) / 100
 
 
