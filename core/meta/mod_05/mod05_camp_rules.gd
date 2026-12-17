@@ -74,7 +74,9 @@ const ACTIONS: Dictionary = {
 		"check": "GameFlow.sync_commissions", "submit": "auto_take + NoticeBoard.first_fill"},
 	"commission.board": {"key": K.COMMISSIONS, "phase": SETTLE, "off": OFF_SKIP, "facility": false,
 		"check": "GameFlow._settle_run", "submit": "NoticeBoard.refresh"},
-	"commission.arrive": {"key": K.COMMISSIONS, "phase": SETTLE, "off": OFF_SKIP, "facility": false,
+	# 到来是剧情事实：GameFlow._settle_run 只看宿主原前提（正式局）就调 Commissions.arrive，不看营地键。
+	# 关委托时到来照记、起始声望照给；它带来的信等委托开了再同步（commission.sync）。QA-Entrust-Coverage#mod10-a2（#1797 同源）
+	"commission.arrive": {"key": "", "phase": SETTLE, "off": OFF_KEEP, "facility": false,
 		"check": "GameFlow._settle_run", "submit": "Commissions.arrive"},
 	"commission.merge": {"key": K.COMMISSIONS, "phase": SETTLE, "off": OFF_SKIP, "facility": false,
 		"check": "GameFlow._settle_run", "submit": "_merge_commissions"},
