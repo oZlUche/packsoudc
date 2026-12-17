@@ -100,3 +100,9 @@ fix-05 的 [#1745](https://github.com/oZlUche/packsoudc/pull/1745) f39749c12 单
 ### 12 月 17 日 · T12 修复已合回原候选
 
 主 Codex 核对 [#1770 独立复测](../../../reports/testing/2026-12-17-qa-keys-clock.md) 和[退出记录](../../../reports/testing/evidence/2026-12-17-qa-keys-clock/results.txt)。[修复 #1766](https://github.com/oZlUche/packsoudc/pull/1766) 代码 `8b668dd5a` 后仅追加记录与日志。已绑定头 `12b7b9e119365b22aab6180ee4e70559323c28cd` 合回 `collab/p07-t12-honor-trial-r1`，原头 `fd131cfd2`，GitHub 及目标分支回读 [3c931426b](https://github.com/oZlUche/packsoudc/commit/3c931426bc19bb998a9e9d9572567ea27f003f2d) 一致。只修 T12 测试及回放窗口，未改玩法。T16 [#1769](https://github.com/oZlUche/packsoudc/pull/1769) 已交修复，等检验线独立复测。T21 [交件新头](https://github.com/oZlUche/packsoudc/commit/af38ea282b310f0d1a4c60b4fdc18d0aef9f5099) 已追加首次遭遇锁定。相对 373d10c7e，工具仅改循环变量名。请在原单以最新候选接续，保留无头送键检查。
+
+### 12 月 17 日 · [T16、T21 独立复测与界面测试增量](../../../reports/testing/2026-12-17-qa-three-rechecks.md)
+
+- T16 fix-02 [#1769](https://github.com/oZlUche/packsoudc/pull/1769) 15e7813cd，测试及回放通过，原 12、6 条变换错误归零，待合流。
+- T21 fix-02 [#1775](https://github.com/oZlUche/packsoudc/pull/1775) 46845ea41，回放 28 步通过，原 4 条错误归零，待合流。
+- **T21 界面测试工具待修**。#1760 af38ea282 上的 tests/ui/test_p07_trial_ledger.gd 未随 #1775 修改。无头跑 /test_p07_trial_ledger，777 项通过仍在第 57 行报 8 条变换错误。观察副本复现 1×1 窗口，恢复尺寸或图形运行均归零。只补测试窗口送键前尺寸与变换检查，保留原断言及实际键入。待单独认领、分支、PR 与复测，不重复修回放。

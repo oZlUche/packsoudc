@@ -1,0 +1,9 @@
+extends "res://tools/p07/p07_trial_star.gd"
+func _key(action:String):
+	print("key ",action," size=",_w.size," det=",_w.get_final_transform().determinant()," focus=",_focus_name())
+	for down in [true,false]:
+		if not is_instance_valid(_w) or _w.is_queued_for_deletion():break
+		var ev=InputEventKey.new()
+		ev.keycode=KEY_ENTER if action=="ui_accept" else KEY_ESCAPE
+		ev.pressed=down
+		_w.push_input(ev)

@@ -1,0 +1,269 @@
+## clock.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+case zh dot 已揭晓 4 / 4 / 原样（普通偷袭）： / 0.0 秒 偷袭：削 30%，敌人剩 140（不算自主命中） / 1.2 秒 敌方只受持续伤害：还没自主出手 / 2.4 秒 自主命中：敌方还没出手，乘机 +8 / 4.5 秒 自主命中：乘机已用过，+0 / 预计首动：我 2.4 秒 · 敌 1.2 秒（敌早 1.2 秒） / 实际首动：我 2.4 秒 · 敌 未自主出手（我先出手） / 乘机加伤：+8 / +0，合计 +8 / 你的选择（普通偷袭）： / 0.0 秒 偷袭：削 30%，敌人剩 140（不算自主命中） / 1.2 秒 敌方只受持续伤害：还没自主出手 / 2.4 秒 自主命中：敌方还没出手，乘机 +8 / 4.5 秒 自主命中：乘机已用过，+0 / 预计首动：我 2.4 秒 · 敌 1.2 秒（敌早 1.2 秒） / 实际首动：我 2.4 秒 · 敌 未自主出手（我先出手） / 乘机加伤：+8 / +0，合计 +8 / 两栏对照：偷袭少削 0 生命 · 预计首动差多 0.0 秒 · 乘机多 0 / 对照（不判题）：原样 乘机 +8；你的 乘机 +8。
+case zh main 已揭晓 4 / 4 / 原样（普通偷袭）： / 0.0 秒 偷袭：削 30%，敌人剩 140（不算自主命中） / 1.2 秒 敌方出手：抽样 99 没闪过 / 2.4 秒 自主命中：敌方已出手，乘机 +4 / 4.5 秒 自主命中：乘机已用过，+0 / 预计首动：我 2.4 秒 · 敌 1.2 秒（敌早 1.2 秒） / 实际首动：我 2.4 秒 · 敌 1.2 秒（敌早 1.2 秒） / 乘机加伤：+4 / +0，合计 +4 / 你的选择（普通偷袭）： / 0.0 秒 偷袭：削 30%，敌人剩 140（不算自主命中） / 1.2 秒 敌方出手：抽样 99 没闪过 / 2.4 秒 自主命中：敌方已出手，乘机 +4 / 4.5 秒 自主命中：乘机已用过，+0 / 预计首动：我 2.4 秒 · 敌 1.2 秒（敌早 1.2 秒） / 实际首动：我 2.4 秒 · 敌 1.2 秒（敌早 1.2 秒） / 乘机加伤：+4 / +0，合计 +4 / 两栏对照：偷袭少削 0 生命 · 预计首动差多 0.0 秒 · 乘机多 0
+case en dot Shown 4 / 4 / Original (plain ambush): / 0.0 s ambush: cuts 30%, 140 life left (not an own hit) / 1.2 s the foe only takes damage over time: no act of its own yet / 2.4 s own hit: the foe has not acted, Wait +8 / 4.5 s own hit: Wait already used, +0 / Expected first acts: me 2.4 s · foe 1.2 s (foe 1.2 s earlier) / Actual first acts: me 2.4 s · foe has not acted (me first) / Wait extra: +8 / +0, +8 in all / Your pick (plain ambush): / 0.0 s ambush: cuts 30%, 140 life left (not an own hit) / 1.2 s the foe only takes damage over time: no act of its own yet / 2.4 s own hit: the foe has not acted, Wait +8 / 4.5 s own hit: Wait already used, +0 / Expected first acts: me 2.4 s · foe 1.2 s (foe 1.2 s earlier) / Actual first acts: me 2.4 s · foe has not acted (me first) / Wait extra: +8 / +0, +8 in all / Side by side: the ambush cuts 0 less · 0.0 s more expected lead · Wait 0 more / Compared (no verdict): original Wait +8; yours Wait +8.
+case en main Shown 4 / 4 / Original (plain ambush): / 0.0 s ambush: cuts 30%, 140 life left (not an own hit) / 1.2 s foe acts: roll 99, not dodged / 2.4 s own hit: the foe has acted, Wait +4 / 4.5 s own hit: Wait already used, +0 / Expected first acts: me 2.4 s · foe 1.2 s (foe 1.2 s earlier) / Actual first acts: me 2.4 s · foe 1.2 s (foe 1.2 s earlier) / Wait extra: +4 / +0, +4 in all / Your pick (plain ambush): / 0.0 s ambush: cuts 30%, 140 life left (not an own hit) / 1.2 s foe acts: roll 99, not dodged / 2.4 s own hit: the foe has acted, Wait +4 / 4.5 s own hit: Wait already used, +0 / Expected first acts: me 2.4 s · foe 1.2 s (foe 1.2 s earlier) / Actual first acts: me 2.4 s · foe 1.2 s (foe 1.2 s earlier) / Wait extra: +4 / +0, +4 in all / Side by side: the ambush cuts 0 less · 0.0 s more expected lead · Wait 0 more
+exit=0
+## graphical.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+只跑含「test_qa_ledger_window.gd」的套件：1 个
+key ui_accept true size=(1180, 740) det=1.0 focus=@Button@78
+key ui_accept false size=(1180, 740) det=1.0 focus=@Button@78
+key ui_cancel true size=(1180, 740) det=1.0 focus=@Button@1633
+key ui_cancel false size=(1180, 740) det=1.0 focus=-
+key ui_accept true size=(1180, 740) det=1.0 focus=@Button@1722
+key ui_accept false size=(1180, 740) det=1.0 focus=@Button@1722
+key ui_cancel true size=(1180, 740) det=1.0 focus=@Button@3277
+key ui_cancel false size=(1180, 740) det=1.0 focus=-
+跳过 0，未覆盖 0
+通过  687 项断言，1 个套件，耗时 4891 ms
+exit=0
+## gui1769.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+   ok  nothing picked: the free look explained; focus on point 1; undo and hint off
+   ok  keyboard: accept on 6 picks it; focus stays on it through the refresh; the hint goes
+   ok  [Back] closes; the opener has its focus back
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+   ok  the second taken with the keyboard: 1 is shop now
+   ok  the pad's back closes the trial and gives the opener its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 21 steps · 0 mismatches
+exit=0
+## gui1775.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+   ok  focus on the first card
+   ok  keep one back by the keyboard: 3/4, the rest is next, focus on it
+   ok  tidied: hand 2 open, free escape closed
+   ok  closed: the opener has its focus back
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+   ok  the pad's back closes it; the opener has its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 28 steps · 0 mismatches
+exit=0
+## gui1776.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+   ok  keyboard: the pick, the guess, Next, then Send again after Reveal all
+   ok  Back: the window goes, focus back on the opener
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 19 steps · 0 mismatches
+exit=0
+## imp1769.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp1775.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp1776.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## key1769.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+   ok  nothing picked: the free look explained; focus on point 1; undo and hint off
+key ui_accept size=(1180, 740) det=1.0 focus=point:6
+   ok  keyboard: accept on 6 picks it; focus stays on it through the refresh; the hint goes
+   ok  [Back] closes; the opener has its focus back
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+key ui_accept size=(1180, 740) det=1.0 focus=take:1
+   ok  the second taken with the keyboard: 1 is shop now
+key ui_cancel size=(1180, 740) det=1.0 focus=end
+   ok  the pad's back closes the trial and gives the opener its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 21 steps · 0 mismatches
+exit=0
+## key1775.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+   ok  focus on the first card
+key ui_accept size=(1180, 740) det=1.0 focus=keep
+   ok  keep one back by the keyboard: 3/4, the rest is next, focus on it
+   ok  tidied: hand 2 open, free escape closed
+   ok  closed: the opener has its focus back
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+key ui_cancel size=(1180, 740) det=1.0 focus=keep
+   ok  the pad's back closes it; the opener has its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 28 steps · 0 mismatches
+exit=0
+## narrow.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+step zh dot 0 实际首动：我 未到 · 敌 未到
+step zh dot 1 实际首动：我 未到 · 敌 未到
+step zh dot 2 实际首动：我 未到 · 敌 未到
+step zh dot 3 实际首动：我 2.4 秒 · 敌 未到
+step zh dot 4 实际首动：我 2.4 秒 · 敌 未自主出手（我先出手）
+step zh main 0 实际首动：我 未到 · 敌 未到
+step zh main 1 实际首动：我 未到 · 敌 未到
+step zh main 2 实际首动：我 未到 · 敌 1.2 秒
+step zh main 3 实际首动：我 2.4 秒 · 敌 1.2 秒（敌早 1.2 秒）
+step zh main 4 实际首动：我 2.4 秒 · 敌 1.2 秒（敌早 1.2 秒）
+step en dot 0 Actual first acts: me not yet · foe not yet
+step en dot 1 Actual first acts: me not yet · foe not yet
+step en dot 2 Actual first acts: me not yet · foe not yet
+step en dot 3 Actual first acts: me 2.4 s · foe not yet
+step en dot 4 Actual first acts: me 2.4 s · foe has not acted (me first)
+step en main 0 Actual first acts: me not yet · foe not yet
+step en main 1 Actual first acts: me not yet · foe not yet
+step en main 2 Actual first acts: me not yet · foe 1.2 s
+step en main 3 Actual first acts: me 2.4 s · foe 1.2 s (foe 1.2 s earlier)
+step en main 4 Actual first acts: me 2.4 s · foe 1.2 s (foe 1.2 s earlier)
+checks=106 bad=0
+exit=0
+shots1776/endot.png 6a56b5fb48681318fd92e52d78c5d41f33715e01fabfa6d9dede194b88ff655f
+shots1776/enmain.png e1dd5749f056e62c05dcf59e137f1ea725d67dbadaaa68c22b0ccc0c94c26ca7
+shots1776/narrowendot.png 96cd182784ab79194fbe0b591815c49773029aba21ec3de0e406cd63579b1daa
+shots1776/narrowenmain.png a5261add6feca1dd26735b1ad8a767e0acc5cc65c1a27bef1807dd1bee4aa7f5
+shots1776/narrowzhdot.png 1f7c46afa8cd0126e75487efea8dc0f85ac31f17aec6a756a9734a6e62b6a887
+shots1776/narrowzhmain.png b1893108196fb99998848d52bd02ce2515f31e6f23aa8b6a30d61ae8c76413af
+shots1776/zhdot.png ac8c267f354cddc9f74d300165160d3217db47bfc16fd0d2474a89079bab005b
+shots1776/zhmain.png 35f7064e399738fe407c2fa86c844633f8f2579450c77e1166ad05ef88e6025b
+## sized.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_ledger_window.gd」的套件：1 个
+key ui_accept true size=(1180, 740) det=1.0 focus=@Button@78
+key ui_accept false size=(1180, 740) det=1.0 focus=@Button@78
+key ui_cancel true size=(1180, 740) det=1.0 focus=@Button@1633
+key ui_cancel false size=(1180, 740) det=1.0 focus=-
+key ui_accept true size=(1180, 740) det=1.0 focus=@Button@1722
+key ui_accept false size=(1180, 740) det=1.0 focus=@Button@1722
+key ui_cancel true size=(1180, 740) det=1.0 focus=@Button@3277
+key ui_cancel false size=(1180, 740) det=1.0 focus=-
+跳过 0，未覆盖 0
+通过  687 项断言，1 个套件，耗时 4728 ms
+exit=0
+## small.log det == 0: 8 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_ledger_window.gd」的套件：1 个
+key ui_accept true size=(1, 1) det=0.0 focus=@Button@78
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_qa_ledger_window.gd:58)
+key ui_accept false size=(1, 1) det=0.0 focus=@Button@78
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_qa_ledger_window.gd:58)
+key ui_cancel true size=(1, 1) det=0.0 focus=@Button@1633
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_qa_ledger_window.gd:58)
+key ui_cancel false size=(1, 1) det=0.0 focus=-
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_qa_ledger_window.gd:58)
+key ui_accept true size=(1, 1) det=0.0 focus=@Button@1722
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_qa_ledger_window.gd:58)
+key ui_accept false size=(1, 1) det=0.0 focus=@Button@1722
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_qa_ledger_window.gd:58)
+key ui_cancel true size=(1, 1) det=0.0 focus=@Button@3277
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_qa_ledger_window.gd:58)
+key ui_cancel false size=(1, 1) det=0.0 focus=-
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_qa_ledger_window.gd:58)
+跳过 0，未覆盖 0
+通过  687 项断言，1 个套件，耗时 5275 ms
+exit=0
+## suite1769.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「/test_p07_trial_star」的套件：3 个
+跳过 0，未覆盖 0
+通过  1125 项断言，3 个套件，耗时 26995 ms
+exit=0
+## suite1775.log det == 0: 8 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「/test_p07_trial_ledger」的套件：3 个
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_p07_trial_ledger.gd:57)
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_p07_trial_ledger.gd:57)
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_p07_trial_ledger.gd:57)
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_p07_trial_ledger.gd:57)
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_p07_trial_ledger.gd:57)
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_p07_trial_ledger.gd:57)
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_p07_trial_ledger.gd:57)
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_p07_trial_ledger.gd:57)
+跳过 0，未覆盖 0
+通过  777 项断言，3 个套件，耗时 4400 ms
+exit=0
+## suite1776.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「/test_p07_trial_initiative、/test_qa_t26_actual_first_ui」的套件：3 个
+跳过 0，未覆盖 0
+通过  378 项断言，3 个套件，耗时 2605 ms
+exit=0
+## tie.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+tie zh tie_me 实际首动：我 1.2 秒 · 敌 1.2 秒（同刻） waits=[8, 0]
+tie zh tie_foe 实际首动：我 1.2 秒 · 敌 1.2 秒（同刻） waits=[4, 0]
+tie en tie_me Actual first acts: me 1.2 s · foe 1.2 s (same moment) waits=[8, 0]
+tie en tie_foe Actual first acts: me 1.2 s · foe 1.2 s (same moment) waits=[4, 0]
+tie bad=0
+exit=0
+## zh1769.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+   ok  nothing picked: the free look explained; focus on point 1; undo and hint off
+   ok  keyboard: accept on 6 picks it; focus stays on it through the refresh; the hint goes
+   ok  [Back] closes; the opener has its focus back
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+   ok  the second taken with the keyboard: 1 is shop now
+   ok  the pad's back closes the trial and gives the opener its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 21 steps · 0 mismatches
+exit=0
+## zh1775.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+   ok  focus on the first card
+   ok  keep one back by the keyboard: 3/4, the rest is next, focus on it
+   ok  tidied: hand 2 open, free escape closed
+   ok  closed: the opener has its focus back
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+   ok  the pad's back closes it; the opener has its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 28 steps · 0 mismatches
+exit=0
+## zh1776.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+   ok  keyboard: the pick, the guess, Next, then Send again after Reveal all
+   ok  Back: the window goes, focus back on the opener
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 19 steps · 0 mismatches
+exit=0
