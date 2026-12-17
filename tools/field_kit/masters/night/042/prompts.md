@@ -15,3 +15,19 @@ Unite the three peaks of this newly illustrated mountain hammer into a SINGLE ma
 ## boneiron_club bonesteel_greatsword
 
 Wide 2:1 sheet with TWO separate square fantasy icons side by side, big transparent gutter. Single colossal upright item in each, handles down, perfectly vertical, fill height. LEFT a huge ivory knucklebone club with a massive bulbous upper end, heavy dark iron bands with pyramid studs, tapered bone shaft and leather handle. RIGHT a massive broad straight blue steel greatsword with silver bevels, triangular point and a sweeping wide guard made of ivory tusks, ivory grip and steel pommel. Wide strong shoulders, generous clear side margins.
+
+## 满格返修（以下替代对应旧图）
+
+内置 imagegen，透明背景。各组提示词末尾追加公共段落。首组取右图并抬高两侧山脊。第二组从左至右分切，校准剑肩和护手位置。
+
+### 公共段落
+
+Orthographic plan view, camera directly overhead looking vertically down 90 degrees. Top face only. Objects laid flat, each overall composition upright, zero roll. No foreshortening, isometric or three-quarter view. Original fantasy inventory icons in a hand-painted field journal. Continuous warm very dark brown ink outline 4% of short dimension, finer interior lines. Bold simple gouache blocks with sparse dry brushing, warm restrained highlights, large dark facets with grouped broad and narrow broken reflections on metal. No long white glints. Clear silhouettes at 48px per cell. True transparent background with clear gutters and margins around each complete item. No shadow, glow, frame, text, UI, badges, hands, characters, effects, splatter or loose decoration.
+
+### bengshan bengshan_lesser
+
+Wide 2:1 sheet TWO separate square fantasy inventory icons side by side, wide transparent gutter. Each a single massive upright item with a nearly square footprint, directly overhead. Fill all four corners of each square with substantial connected material. Both have a short vertical center grip at bottom between two long downward wings ending almost level with the grip bottom. Two versions of the same BLACK BASALT MOUNTAIN WARHAMMER with jagged peaks and thin matte gold mineral veins, bronze socket and short brown leather grip. Head shaped like a huge inverted U, a towering central mountain peak with massive black angular crags on both sides plunging down all the way to the bottom left and bottom right, framing the grip like two long heavy dark stone fangs. LEFT the two long lateral rock columns hover separated from central peak by broad clear gaps. RIGHT the same form but one continuous monolithic connected U-shaped rock head.
+
+### boneiron_club bonesteel_greatsword
+
+Wide 2:1 sheet TWO separate square fantasy inventory icons side by side, wide transparent gutter. Each a single massive upright item with a nearly square footprint, directly overhead. Fill all four corners of each square with substantial connected material. Both have a short vertical center grip at bottom between two long downward wings ending almost level with the grip bottom. LEFT enormous ivory knucklebone club with riveted black iron bands, and two huge ivory tusks attached at the very top of the club sweeping outward then DOWN all the way to the bottom left and bottom right like mammoth tusks around a brown grip. RIGHT colossal steel greatsword with very broad triangular blue steel blade flaring to wide shoulders near its tip, a huge ivory horn crossguard reaching both sides and curving DOWN to flank the short ivory grip all the way to bottom corners.
