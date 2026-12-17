@@ -613,7 +613,7 @@ static func _secs(t: int) -> String:
 static func foe_first(run: RunState, node: MapNode) -> int:
 	if run == null or node == null or not EnemyKit.has_enemy(node.content):
 		return -1
-	var enemy := EnemyKit.spec_of(node.content, run.enemies, run.events.pool, run.items)
+	var enemy := EnemyKit.spec_of(node.content, run.enemies, run.events.pool, run.items, true)     # QA-Enemy-Preview-UID ten-first：只读预览，不占正式物品编号
 	if enemy == null:
 		return -1
 	var rng := RandomNumberGenerator.new()
