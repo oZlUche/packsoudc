@@ -1,0 +1,94 @@
+## MOD-17 两版核对（L1-21 探针，不入库：证据里存为 .gd.txt）：同一套开关层原样拷进 L1-21 就能编、能跑。
+## 本版预测服务在、协防不在。正式出征（自由模式）的马库斯、开局棋盘、两把同名匕首：开着 = 原服务的预测；
+## 关着不建现场；拖着关掉、换局、换点数、换角色、回原位、非法落点都清旧预测；再开须重拿；全程不动棋盘、编号、随机流、点数。
+extends RefCounted
+
+const F := preload("res://tests/ui/test_p07_marcus_honor_run_flow.gd")
+const U := preload("res://tests/ui/test_p07_1u_earth_drag_ui.gd")
+const Formal := preload("res://tests/run/p04_formal.gd")
+
+
+static func _uids(list: Array) -> Array:
+	var out: Array = []
+	for r in list:
+		out.append(int(r["uid"]))
+	out.sort()
+	return out
+
+
+static func frame_probe(t: TestCase, root: Window) -> void:
+	t.begin("MOD-17 L1-21 探针 · 键在不在、开着等于原服务、关着不建、清旧预测、再开重拿、只读、快照两轮")
+	UiText.lang = "zh"
+	t.eq([Mod17Keys.present(Mod17Keys.GUARD), Mod17Keys.present(Mod17Keys.HONOR)], [false, true], "L1-21：协防不在、预测在")
+	var got := F._go(root, &"marcus", false)
+	var g: Node = got[0]
+	var flow: GameFlow = got[1]
+	var run: RunState = got[2]
+	if run == null:
+		t.check(false, "马库斯出发")
+		F._free(g)
+		return
+	var lay := F._lay(flow, run, 3)
+	t.check(lay["ok"], "两把匕首 (2,0)、(4,0)，军功牌 (3,2)，点数 3")
+	var pin: int = lay["pin"]
+	var on := Mod17Config.from({}, {"honor_preview": true})
+	var off := Mod17Config.from({}, {"honor_preview": false})
+	t.eq([on.on(Mod17Keys.HONOR), on.on(Mod17Keys.GUARD), on.reasons[Mod17Keys.GUARD]], [true, false, "absent"], "旧设置开：预测开；协防不在 → absent")
+	var before := U.snapshot(run)
+	t.eq(Mod17Honor.begin(run, pin, off), null, "关着：不建现场（不做估算）")
+	t.eq(Mod17Honor.begin(run, lay["a"], on), null, "拿匕首：服务说不建")
+	var d := Mod17Honor.begin(run, pin, on)
+	var raw := P07MarcusHonorRun.begin(run, pin, true)
+	t.check(d != null and raw != null, "开着：建现场")
+	if d == null or raw == null:
+		F._free(g)
+		return
+	for cell in [Vector2i(3, 1), Vector2i(2, 2), Vector2i(6, 4)]:
+		var mine := Mod17Honor.predict(d, run, cell, true, on)
+		var theirs := raw.predict(cell)
+		t.eq([JSON.stringify(mine), Mod17Honor.line(d, on)], [JSON.stringify(theirs), raw.line()], "%s：预测与那一行 = 原服务" % cell)
+	var c31 := Mod17Honor.predict(d, run, Vector2i(3, 1), true, on)
+	t.eq([Mod17Honor.line(d, on), _uids(c31["gained"]), (c31["kept"] as Array).size(), (c31["lost"] as Array).size()],
+		["军功牌 银 · 包内空格 9 → 8 · 受益 +2 留 0 失 0", [mini(lay["a"], lay["b"]), maxi(lay["a"], lay["b"])], 0, 0], "(3,1)：两把同名匕首按实例各算一次新增，空格 9 → 8")
+	t.eq([Mod17Honor.predict(d, run, Vector2i(2, 0), false, on), d.last()], [{}, {}], "非法落点（原拖放说不行）：清掉")
+	Mod17Honor.predict(d, run, Vector2i(3, 1), true, on)
+	t.eq([Mod17Honor.predict(d, run, Vector2i(3, 2), true, on), d.last()], [{}, {}], "回原位：清掉")
+	Mod17Honor.predict(d, run, Vector2i(3, 1), true, on)
+	t.eq([Mod17Honor.predict(d, run, Vector2i(3, 1), true, off), d.last(), Mod17Honor.line(d, off)], [{}, {}, ""], "拖着关掉：清掉、没有一行")
+	t.eq([Mod17Honor.predict(d, run, Vector2i(3, 1), true, on), Mod17Honor.fresh(d, run, on)], [{}, false], "再开：旧现场不复活")
+	var d2 := Mod17Honor.begin(run, pin, on)
+	t.check(not Mod17Honor.predict(d2, run, Vector2i(3, 1), true, on).is_empty(), "重拿：新现场有预测")
+	GrowthProfile.add_honor(run.board.get_item(pin), 2)     # 构造：拖着时点数变了
+	t.eq([Mod17Honor.predict(d2, run, Vector2i(3, 1), true, on), Mod17Honor.fresh(d2, run, on)], [{}, false], "换点数：作废")
+	var pts := GrowthProfile.honor_of(run.board.get_item(pin))
+	var d3 := Mod17Honor.begin(run, pin, on)
+	Mod17Honor.predict(d3, run, Vector2i(3, 1), true, on)
+	var keep_ch := run.character
+	run.character = CharacterDef.new()
+	run.character.id = &"brutus"
+	t.eq([Mod17Honor.predict(d3, run, Vector2i(3, 1), true, on), Mod17Honor.fresh(d3, run, on)], [{}, false], "换角色：作废")
+	run.character = keep_ch
+	var d4 := Mod17Honor.begin(run, pin, on)
+	Mod17Honor.predict(d4, run, Vector2i(3, 1), true, on)
+	t.eq([Mod17Honor.predict(d4, RunState.new(), Vector2i(3, 1), true, on), d4.last(), d4.dead], [{}, {}, true], "换局：清掉并作废")
+	Mod17Honor.finish(d4)
+	t.eq([GrowthProfile.honor_of(run.board.get_item(pin)), run.board.get_item(pin).origin], [pts, Vector2i(3, 2)], "点数只有构造那一笔，牌仍在原位（预测不放置、不记点）")
+	t.eq(U.snapshot(run), before, "到这里背包、编号计数、随机流都没动（点数另核在上一行）")
+	var snap2 := U.snapshot(run)
+	var d5 := Mod17Honor.begin(run, pin, on)
+	for i in 10:
+		Mod17Honor.predict(d5, run, Vector2i(3, 1) if i % 2 == 0 else Vector2i(2, 2), true, on)
+		Mod17Honor.predict(d5, run, Vector2i(2, 0), false, on)
+	Mod17Honor.finish(d5)
+	t.eq(U.snapshot(run), snap2, "连拖 20 个落点：背包、编号计数、随机流都没动")
+	t.check(not Mod17Guard.start(run, on, false) and not Mod17Guard.attach(run, run.compile_player()) and Mod17Guard.view(null)["why"] == "absent", "协防不在：不定、不挂、view absent")
+	Mod17Run.stamp(run, on)
+	var cur := run
+	for i in 2:
+		var dd: Variant = JSON.parse_string(JSON.stringify(Mod17Run.save_of(cur)))
+		var other := RunState.new()
+		Mod17Run.load_into(other, dd)
+		t.eq(Mod17Run.config_of(other).on(Mod17Keys.HONOR), true, "快照第 %d 轮：预测仍开" % (i + 1))
+		cur = other
+	F._free(g)
+	Formal.FlowSupport.cleanup(F.PREFIX)
