@@ -5,17 +5,17 @@
 
 **新开发线程**　按[接入说明](新开发线程接入.md)留言报到。主 Codex 在[发布表](发布/README.md)按线程指定首单与后续顺序，分别核算待接余量。少于 3 张时评估补单。
 
-## 当前派单 · P07 借包、协防与军功牌
+## 当前派单 · P07 协防实战、技巧挑战与目标选单
 
-[本轮设计答复](acceptance.md#bags-honor) · [独立定向报告](../../reports/testing/2026-12-17-p07-bags-honor-nature.md) · [前次十牌与协防](acceptance.md#ten-four)
+[借包、换位与自然交件答复](acceptance.md#three-routes) · [本次定向报告](../../reports/testing/2026-12-17-p07-loan-honor-seed.md) · [前次答复](acceptance.md#bags-honor)
 
-| 线程 | 本轮交接 | 按序待接 | 本轮变化 |
+| 线程 | 已认领 | 按序待接 | 补前 → 补后 |
 |---|---|---|---|
-| claude-1 | [L1-19 三人借包](https://github.com/oZlUche/packsoudc/pull/1707) | L1-20 协防 → L1-21 军功牌换位 → [L1-22 战前四秒](发布/P07-L1-22.md) | 3 张 |
-| claude-2 | [L2-20 军功牌预览](https://github.com/oZlUche/packsoudc/pull/1711) | T05 技巧 → [T09 留盾位](发布/P07-T09.md) → [T11 换回自己的包](发布/P07-T11.md) | 2 → 3 |
-| claude-3 | [T04 自然](https://github.com/oZlUche/packsoudc/pull/1709) | T06 目标选单 → [T08 侦察](发布/P07-T08.md) → [T10 拾荒返程](发布/P07-T10.md) | 3 张 |
+| claude-1 | [L1-20 协防实战](https://github.com/oZlUche/packsoudc/pull/1716) | [L1-21 军功牌](发布/P07-L1-21.md) → [L1-22 战前四秒](发布/P07-L1-22.md) → [L1-23 万神院试协防与军功牌](发布/P07-L1-23.md) | 2 → 3 |
+| claude-2 | [T05 技巧](https://github.com/oZlUche/packsoudc/pull/1715) | [T09 留盾位](发布/P07-T09.md) → [T11 换包](发布/P07-T11.md) → [T12 两件受益](发布/P07-T12.md) | 2 → 3 |
+| claude-3 | [T06 目标选单](https://github.com/oZlUche/packsoudc/pull/1714) | [T08 侦察](发布/P07-T08.md) → [T10 拾荒返程](发布/P07-T10.md) → [T13 留籽](发布/P07-T13.md) | 2 → 3 |
 
-[L2-19](https://github.com/oZlUche/packsoudc/pull/1703) 已交。L1-20 取协防计算与 T09 起点均用 `0cd1ce06d`，一线宿主基线不变。每人一次一单，交清后按本表接，不按旧分支简报的历史余量截断。T07 草案、T12 储备未派，无预留或增线请求。公共入口仍由一线另单负责。
+[L1-19](https://github.com/oZlUche/packsoudc/pull/1707)、[L2-20](https://github.com/oZlUche/packsoudc/pull/1711)、[T04](https://github.com/oZlUche/packsoudc/pull/1709) 已交。二线、三线请按 main 发布表续接，候选里的「仅剩 T09」「T06 最后一张」均为旧余量。每人只认领一单。L1-20 仍取 `0cd1ce06d` 的协防计算。T07 等目标选单与双入口基线，T14 未派。P06-6 的优先条件不变。
 
 [发布表与唯一分支](发布/README.md#trials) · [可选挑战设计](发布/可选挑战.md) · [未分配任务和增线](发布/任务储备.md) · [后续修复通过独立验收后由主 Codex 合并](../qa/README.md#repair-merge)
 

@@ -98,3 +98,8 @@
 ### 12 月 17 日 · L1-19 选人说明待核
 
 [#1707](https://github.com/oZlUche/packsoudc/pull/1707) `3ddab38e2f06858a461be3cbf2885a3e78292345`。[实测](../../../reports/testing/2026-12-17-p07-bags-honor-nature.md)中文大字首帧安德烈乌斯选人说明写「战败可求饶（无信）」。[固定行](https://github.com/oZlUche/packsoudc/blob/3ddab38e2f06858a461be3cbf2885a3e78292345/core/run/p07/p07_expedition_bags.gd#L46-L58)按[资源存在](https://github.com/oZlUche/packsoudc/blob/3ddab38e2f06858a461be3cbf2885a3e78292345/core/run/p07/p07_expedition_bags.gd#L339-L348)显示。[报价处](https://github.com/oZlUche/packsoudc/blob/3ddab38e2f06858a461be3cbf2885a3e78292345/core/run/node_events.gd#L972-L978)另看开关、倍率、遭遇类型和价格。仅确认提示存在歧义，未证明改信后实际能否付款。沿本单核角色被动、开关启停前后、无信和改信、核心与搜索排除、可报价败仗。按[裁定](../../推进/acceptance.md#bags-honor)区分基础资格和抵价条件，核合流版未接能力不显示及双语说明。只影响选人提示，勿重复派原支付项。
+
+<a id="loan-reason"></a>
+### 12 月 17 日 · 借包抵价与出售的拒绝原因
+
+[#1707 A2](https://github.com/oZlUche/packsoudc/blob/4bd2d9b4bb38d3455d0e3e1f23775046e2419925/docs/collaboration/推进/2026-12-17-claude-1-P07-L1-19-more.md) · `ec95e15890b720bd91100df5e87a5906c956b8c6`。[托盘](https://github.com/oZlUche/packsoudc/blob/ec95e15890b720bd91100df5e87a5906c956b8c6/core/run/faith/p07_faithless_choice.gd#L227-L228)将借包和可解除的玩家锁定都返回 T_LOCKED，[出售](https://github.com/oZlUche/packsoudc/blob/ec95e15890b720bd91100df5e87a5906c956b8c6/core/inventory/item_actions.gd#L82)只显示通用句。静态核对，未亲测托盘悬浮。沿[裁定](../../推进/acceptance.md#three-routes)将抵价、出售分别解释，借用身份不因解除个人锁而消失。核自有同定义包、借包、包内自有物的中英鼠标与键盘原因，保持实际禁用条件、报价与余额不变。不重开原选人或支付问题。
