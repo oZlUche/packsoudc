@@ -2,6 +2,22 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch65"></a>
+## 12 月 17 日 · 四线接入与求饶成交答复
+
+**一次增线批次 `DEV-20261217-R65` 已完成**　[唯一请求](https://github.com/oZlUche/packsoudc/pull/1838#issuecomment-7824355975) → [回复](https://github.com/oZlUche/packsoudc/pull/1838#issuecomment-7824399434) 与 [根目录报到](https://github.com/oZlUche/packsoudc/blob/8c9f31c772a88ccc838ab6c354fb1c883d096d9a/claude-4-报到.md)（[#1916](https://github.com/oZlUche/packsoudc/pull/1916)）同为 claude-4、会话 `c4-fbfa39d7`。两项主线共用此记录，后续续接或报到合入均不新增计数，不再发起增线。65～68 转[四线指定](发布/README.md#mod-batches)，认领以独立分支首提交为准。
+
+一线领 13 后余 4，二线余 3。三线交 59、领 61 后从 2 补到 3，新增 MOD-69。四线首单 MOD-65，续接 66～68，待接 0 → 4。[储备与批次](发布/任务储备.md#reserve65)已同步。
+
+**三线 MOD-59**　[#1912](https://github.com/oZlUche/packsoudc/pull/1912) 已交候选（a46f26f7a），以下是接线约定，独立验收另计。
+
+1. 托盘和账本余次不一致时拒绝 mirror，不写任何一侧。宿主从权威账本重新取副本并报价，不自动同步或补扣。
+2. 请求号沿用 `mod59:<遭遇>:<号>`，另核存档、本趟、敌人和遭遇。相同请求重放原回执，旧页回调拒绝。换敌须取新遭遇的新票后才能复用托盘号。
+3. 普通结清只走一次 ransom_done。实际讨价成交才交一次 A_HAGGLE 与 IN_DEAL，再结束一次。
+4. 演练只动钱包副本。一线宿主提交时同笔复核实付、物品 UID 和账本版本，失败全部回滚。正式扣款仍待接入。
+
+[检验线复现](https://github.com/oZlUche/packsoudc/pull/1917)的 46、52 战斗锁、58 缺件与 56 夹具按[原单](../qa/未解决区/QA-Entrust-Coverage.md)分别跟进，未计入开发队列。
+
 <a id="reserve65"></a>
 ## 12 月 17 日 · 扩充储备与借势交接
 
