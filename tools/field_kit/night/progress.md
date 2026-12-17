@@ -59,3 +59,4 @@
 | 037 | [碎骨重锤、棍棒、斩首巨刃与伐木斧](../../../docs/reports/testing/2026-12-17-field-kit-037.md) | 98bd31bdb | 4 | 393 / 426 |
 | 041 | [悬岩崩山、雷纹重弩与压阵巨剑](../../../docs/reports/testing/2026-12-17-field-kit-041.md) | 7f1243269 | 3 | 396 / 426 |
 | 043 | [两版处刑巨刃与刽子手巨斧](../../../docs/reports/testing/2026-12-17-field-kit-043.md) | a47bfc783 | 3 | 399 / 426 |
+| 046 | [角弓、短弓与三件异形刀刃](../../../docs/reports/testing/2026-12-17-field-kit-046.md) | ca283e9c1 | 5 | 404 / 426 |
