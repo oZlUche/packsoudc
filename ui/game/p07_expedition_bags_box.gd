@@ -35,7 +35,7 @@ func rebuild() -> void:
 	if flow == null or board == null or ch == null:
 		return
 	var r := P07ExpeditionBags.room(board, ch, flow.meta, flow.items, off)
-	var title := UiTheme.make_label(P07ExpeditionBags.tx("title") + " · " + P07ExpeditionBags.tx("room") % int(r["free"]), 15, UiTheme.INK)
+	var title := UiTheme.make_label(P07ExpeditionBags.tx("title") + " · " + P07ExpeditionBags.tx("room") % int(r["free"]), 15, UiPalette.FG)
 	title.name = "BagsRoom"
 	title.tooltip_text = P07ExpeditionBags.tx("room_tip")
 	title.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -50,7 +50,7 @@ func rebuild() -> void:
 	back.tooltip_text = P07ExpeditionBags.tx("restore_tip")
 	foot.add_child(back)
 	if _note != "":
-		var n := UiTheme.make_wrapped(_note, 13, UiTheme.INK_SOFT, WIDTH)
+		var n := UiTheme.make_wrapped(_note, 13, UiPalette.DIM, WIDTH)
 		n.name = "BagsNote"
 		add_child(n)
 
@@ -62,7 +62,7 @@ func _slot_row(slot: String, row: Dictionary) -> HBoxContainer:
 	var kind := String(now["kind"])
 	var who := Names.of(flow.items.get_def(row["id"]))
 	var tag := P07ExpeditionBags.tx("own") if kind == P07ExpeditionBags.L.OWN else P07ExpeditionBags.tx("loan")
-	var label := UiTheme.make_label("%s · %s（%d）" % [tag, who, int(row["cells"])], 14, UiTheme.INK if kind != "off" else UiTheme.INK_SOFT)
+	var label := UiTheme.make_label("%s · %s（%d）" % [tag, who, int(row["cells"])], 14, UiPalette.FG if kind != "off" else UiPalette.DIM)
 	label.name = "SlotName_" + slot
 	label.custom_minimum_size.x = 220
 	line.add_child(label)
@@ -90,7 +90,7 @@ func _preview_rows() -> VBoxContainer:
 		text = P07ExpeditionBags.tx("no_moves")
 	else:
 		text = P07ExpeditionBags.tx("moves") % _names(moves)
-	var l := UiTheme.make_wrapped(text, 13, UiTheme.INK, WIDTH)
+	var l := UiTheme.make_wrapped(text, 13, UiPalette.FG, WIDTH)
 	l.name = "UnloadLines"
 	box.add_child(l)
 	var keys := UiTheme.hbox(10)
