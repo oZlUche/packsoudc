@@ -14,6 +14,28 @@
 
 修改道具定义、类别标签或状态后，在仓库根目录用 Node.js 运行 `node tools/field_kit/atlas/build.mjs` 更新元数据。运行 `node tools/field_kit/atlas/build.mjs --check` 可只读复核数据和双档画布尺寸。绘制规范和运行时贴图不受此工具影响。
 
+## 全道具共用画风
+
+按同一套偏卡通的手绘语言处理食物、武器、装备、素材、容器和状态图。外轮廓用深暖棕，内部结构线细一级。先用大形分清受光面与背光面，再保留少量顺着结构走的笔触。相同格宽下，斧刃和杯箍使用相近的笔触尺度。细节用来说明用途，例如空心锁环、钉头和缠带。避免一件靠大量划痕塑形、邻件只有平涂剪影。正交观察方向、占格和压印规则仍然适用。
+
+新增母稿先与 [麦酒](masters/style/ale.png)、[钢斧](masters/style/steel_axe.png) 同格宽检查。观察 40 像素的轮廓、60 像素的笔触与 80 像素的细节，再与其他类别混放。不要只比较同一批刚画好的道具。
+
+### 离线渲染
+
+生产目录存放最终成图。使用 Godot 4.7.2 的 Compatibility 渲染器执行 [render_ink.gd](render_ink.gd)，需图形设备。游戏运行时没有额外的全屏滤镜。输入是未经 [统一渲染](inventory_ink.gdshader) 的双档图，保留其透明通道。若有同名的 `masters/style/<id>.png`，则用该透明原画替换主体，沿用旧图主体的外接矩形并补接触阴影。新增异形武器应先检查留空格和握位，不能直接套用矩形原画。
+
+本次基线为 `955b9e91c968f01bfc06d4d0301ab9958a8d88a5`。以下命令在仓库根目录执行，使用独立的临时目录。请勿拿已统一渲染的生产图再次作为输入。若重新运行早期分批烘焙，将新原始烘焙结果放在输入目录对应位置，再运行本步骤，验收后只同步目标图及其高清版本。后续新增 ID 时在输入目录补齐其两档原图。
+
+```powershell
+$work = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $work
+git archive --format=zip --output="$work/source.zip" 955b9e91c968f01bfc06d4d0301ab9958a8d88a5 assets/items
+Expand-Archive -LiteralPath "$work/source.zip" -DestinationPath $work
+godot --rendering-method gl_compatibility --resolution 256x256 --audio-driver Dummy --script res://tools/field_kit/render_ink.gd -- "$work/assets/items" "$work/output"
+```
+
+验收先看输出计数和错误日志，确认图集中的所有 ID 与状态均有 60、160 两档，再核对未换母稿图的透明度、换稿图的主体位置与空格。接回生产目录后执行 `node tools/field_kit/atlas/build.mjs --check`、Godot 重新导入及道具图回归。
+
 ## 开画前锁定观察方向
 
 每件道具先确定 ID、原始占格、辨识特征、观察方向、摆放主轴、必要厚度。旧图用于理解语义，生成时只提供文字。按观察方向分组，禁止用同一句“正交投影”替代方向说明。商店、战利品、仓库、容器和玩家背包共用同一方向。
