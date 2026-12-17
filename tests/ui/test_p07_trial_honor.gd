@@ -55,6 +55,23 @@ static func _press(b: Button) -> bool:
 	return true
 
 
+## QA-Trial-Viewport T12: under --headless the engine leaves a popup_centered sub-window at 1x1, so the
+## window's scaled content transform is singular and push_input reports det == 0. Give the window the size
+## open() asked for (same formula); a window that already has a real size (graphics run) is left alone.
+static func _fit(w: Window) -> void:
+	if w.size.x > 1 and w.size.y > 1 and w.get_final_transform().determinant() != 0.0:
+		return
+	var avail := Vector2(w.get_parent().get_viewport().get_visible_rect().size)
+	var d := Vector2(W.DESIGN)
+	w.size = Vector2i(d * minf(1.0, minf(avail.x / d.x, avail.y / d.y) * 0.94))
+	w.position = Vector2i((avail - Vector2(w.size)) * 0.5)
+
+
+## Keys only go in through an invertible window transform
+static func _keys_ok(w: Window) -> bool:
+	return w.size.x > 1 and w.size.y > 1 and w.get_final_transform().determinant() != 0.0
+
+
 static func _key(w: Window, action: String) -> void:
 	var ev := InputEventAction.new()
 	ev.action = action
@@ -106,6 +123,8 @@ static func frame_trial_honor_flow(t: TestCase, root: Window) -> void:
 		if w == null:
 			t.check(false, "%s：开出挑战窗" % tag)
 			continue
+		_fit(w)
+		t.check(_keys_ok(w), "%s：送键前窗口有实际尺寸、变换可逆（%s）" % [tag, w.size])
 		var why := func(k: String) -> String: return P.text(k, W.lang())
 		var tm := func(short: String) -> String: return W.tx("x_target_mark") % short
 		t.eq([w._badge.text, w.title], [W.tx("badge"), W.tx("title")], "%s：标明仅演练、不计分不发奖不记发现、军功点数是样本" % tag)
@@ -205,6 +224,7 @@ static func frame_trial_honor_flow(t: TestCase, root: Window) -> void:
 			t.check(w.is_closed() and opener.has_focus(), "%s：手柄返回关窗，焦点回到打开它的键" % tag)
 		_close(w)
 		var again: P07TrialHonorWindow = W.open(root)
+		_fit(again)
 		t.check(again.sample() == H.S_GOLD and again.state["at"] == S.PIN_AT and (again.state["history"] as Array).is_empty()
 			and not again.goal_open and _clean(again), "%s：重开从金阶起点重来" % tag)
 		_close(again)
