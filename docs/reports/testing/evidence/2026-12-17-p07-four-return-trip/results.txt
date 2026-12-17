@@ -1,0 +1,368 @@
+Godot 4.7.1 · 每个进程的退出码、套件与回放摘录、帧名及表格。末九位为检出提交短 SHA。
+import25a1bfa29f5 0
+test25a1bfa29f5 0
+table25a1bfa29f5 0
+import25793e6bf30 0
+test25793e6bf30 0
+table25793e6bf30 0
+zh25793e6bf30 0
+en25793e6bf30 0
+import2521d9d2b02 0
+test2521d9d2b02 0
+zh2521d9d2b02 0
+en2521d9d2b02 0
+test2521d9d2b02.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  7366.7 ms  1505 项  res://tests/ui/test_p07_trial_packing.gd
+  320.3 ms  95 项  res://tests/run/test_p07_trial_packing.gd
+  22.2 ms  82 项  res://tests/run/test_p07_trial_packing_trip.gd
+跳过 0，未覆盖 0
+通过  1682 项断言，3 个套件，耗时 9090 ms
+test25793e6bf30.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  10267.6 ms  388 项  res://tests/ui/test_p07_trial_return.gd
+  2600.4 ms  59 项  res://tests/run/test_p07_trial_return.gd
+跳过 0，未覆盖 0
+通过  447 项断言，2 个套件，耗时 13530 ms
+test25a1bfa29f5.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  821.3 ms  83 项  res://tests/run/test_p07_four_second.gd
+跳过 0，未覆盖 0
+通过  83 项断言，1 个套件，耗时 1363 ms
+WARNING: 10479 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 4836 resources still in use at exit (run with --verbose for details).
+zh2521d9d2b02.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+STEP 1/32 start
+   ok  opens on the swap sample, trip 1's preparation page; marked as practice; goal folded; nothing confirmed
+   ok  built for the trial, said so: the warehouse's shortsword across A and B, the salve in C
+   ok  three lent bags, two own leather bags on the rack, 18 free cells by hand and on the real board
+   ok  the board: A A, the shortsword over three cells, B, the salve, C on the first bag row
+   ok  undo and hint off; focus on [Confirm]
+   ok  main window (1600, 900), seen as (1777.0, 1000.0); the window ([P: (298, 130), S: (1, 1)]) sits inside what is seen
+STEP 2/32 try
+   ok  the goal line opens (at least 18 free); nothing changes
+STEP 3/32 confirm_start
+   ok  the start: B is still lent; the same two goods; 18 → 18
+STEP 4/32 hint1
+   ok  hint 1: look at B
+STEP 5/32 hint2
+   ok  hint 2: in place against taking off; the choice unchanged; no third level
+STEP 6/32 pick_a
+   ok  A picked: the shortsword lights up (B holds it too); both own bags offered; nothing changed; the result stays
+STEP 7/32 swap_a
+   ok  preview first: nothing changed yet
+   ok  A is own 1: B still lent, A should stay lent
+STEP 8/32 undo_a
+   ok  undo: A is the same lent bag again, own 1 back on the rack, nothing confirmed
+STEP 9/32 preview_b
+   ok  preview of B → own 1: the shortsword stays, A holds it too, lent B back to the preparation page; nothing changed
+STEP 10/32 cancel_b
+   ok  cancel: no preview, nothing changed
+STEP 11/32 swap_b_1
+   ok  B is own 1: done; lent B back to the preparation page, not taken back on leaving; the same goods
+STEP 12/32 undo_b
+   ok  undo: B lent again
+STEP 13/32 sword_to_a
+   ok  the shortsword two cells left: only in A now
+STEP 14/32 swap_b_2
+   ok  an empty B swapped for own 2: only the shortsword misses
+STEP 15/32 sword_back
+   ok  the shortsword across A and B again: done with own 2
+STEP 16/32 restore
+   ok  back to the plan: three lent bags, both own bags offered again, goods where they were
+STEP 17/32 unload_b
+   ok  preview: the shortsword would move into A
+   ok  B taken off: no bag on B, the shortsword only in A, 9 free
+STEP 18/32 put_back_b
+   ok  B put back: the same lent bag on its spot; the shortsword stays in A
+STEP 19/32 reset
+   ok  start over: the sample's start, nothing to undo
+STEP 20/32 depart_plan
+   ok  before setting out: A lent, B own 1, C lent go; lent B stays on the preparation page; own 2 stays on the rack
+STEP 21/32 depart
+   ok  set out on the copy: under way; no confirm, no undo
+STEP 22/32 save
+   ok  saved and read back: the same bags
+STEP 23/32 extract
+   ok  leaving: the goods first, then A and C taken back, B returned on setting out, own 1 back on the rack; all accounted for
+STEP 24/32 again
+   ok  settle again: refused, nothing changes
+STEP 25/32 load_again
+   ok  read back after settling: refused, nothing changes
+STEP 26/32 next
+   ok  the next trip: new lent bags t2, both own bags offered, the goal is about trip 1 only
+STEP 27/32 full
+   ok  the full sample: every bag cell taken, a bought small bag on the rack as own 3
+STEP 28/32 full_unload_c
+   ok  taking C off: the preview says three goods have no room; only [Cancel]
+   ok  cancel: nothing lost, nothing changed
+STEP 29/32 full_kinds
+   ok  B for the small own 3: refused at once, the board unchanged
+   ok  C for own 3 in place: the three goods in C stay
+   ok  undo: C lent again
+STEP 30/32 full_swap_b
+   ok  B for own 1 in place with every cell taken: done (0 free, as at the start)
+STEP 31/32 fold
+   ok  goal folded: the comparison stays, no verdict, no hints
+STEP 32/32 close_window
+   ok  back closes the trial and gives the opener its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 32 steps · 0 mismatches
+zh25793e6bf30.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+STEP 01 open
+   ok  window open: first roll 35–50%, at 8, 5 left, goal folded, nothing judged
+STEP 02 goal
+   ok  Try it: the goal line shows
+STEP 03 plain
+   ok  as it is: road 3, no extra, judged once, nothing: not found
+STEP 04 pocket
+   ok  pockets first: the line shows the pay; found; no second try offered; 1 more: met
+STEP 05 late_wait
+   ok  waiting for the miss here: pays 1, still nothing: not found
+STEP 06 wait_sample
+   ok  first over 50%, second under 20%: wait for the miss, pay 1, found: met
+STEP 07 both_hints
+   ok  both: found but 2 more: over time; two hint levels
+STEP 08 dry
+   ok  both miss: no third try; not found and over time at once
+STEP 09 lucky
+   ok  found as it is: nothing spent, met; both sides found the same batch
+STEP 10 walk
+   ok  walk to 5 stops where it landed at 4; stopped, 5 not reached
+STEP 11 detour_pocket
+   ok  pockets over first visits 9 and 5 stay set; 4 then refused (no time)
+STEP 12 third
+   ok  two finds before: this is the third
+STEP 13 full
+   ok  three finds: pockets grey and refused; no chance by the real reason
+STEP 14 empty
+   ok  empty pool: judged and paid, nothing to find
+STEP 15 tight
+   ok  just enough time: pockets and again refused (no time), letting it be is free; extra 0, 0 left
+STEP 16 cancel
+   ok  cancel pockets: free; a second cancel refused
+STEP 17 undo
+   ok  undo three times: back at 4, the empty return waiting again, no result
+STEP 18 leave
+   ok  Back: the window goes, focus back on the opener
+STEP 19 reenter
+   ok  open again: a fresh start (at 8, goal folded, nothing judged)
+STEP 20 close
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 20 steps · 0 mismatches
+en2521d9d2b02.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+STEP 1/32 start
+   ok  opens on the swap sample, trip 1's preparation page; marked as practice; goal folded; nothing confirmed
+   ok  built for the trial, said so: the warehouse's shortsword across A and B, the salve in C
+   ok  three lent bags, two own leather bags on the rack, 18 free cells by hand and on the real board
+   ok  the board: A A, the shortsword over three cells, B, the salve, C on the first bag row
+   ok  undo and hint off; focus on [Confirm]
+   ok  main window (1280, 1000), seen as (1600.0, 1250.0); the window ([P: (210, 255), S: (1180, 740)]) sits inside what is seen
+SHOT p07_t11_en_large_1280x1000_01_start.png
+STEP 2/32 try
+   ok  the goal line opens (at least 18 free); nothing changes
+SHOT p07_t11_en_large_1280x1000_02_try.png
+STEP 3/32 confirm_start
+   ok  the start: B is still lent; the same two goods; 18 → 18
+SHOT p07_t11_en_large_1280x1000_03_confirm_start.png
+STEP 4/32 hint1
+   ok  hint 1: look at B
+SHOT p07_t11_en_large_1280x1000_04_hint1.png
+STEP 5/32 hint2
+   ok  hint 2: in place against taking off; the choice unchanged; no third level
+SHOT p07_t11_en_large_1280x1000_05_hint2.png
+STEP 6/32 pick_a
+   ok  A picked: the shortsword lights up (B holds it too); both own bags offered; nothing changed; the result stays
+SHOT p07_t11_en_large_1280x1000_06_pick_a.png
+STEP 7/32 swap_a
+   ok  preview first: nothing changed yet
+   ok  A is own 1: B still lent, A should stay lent
+SHOT p07_t11_en_large_1280x1000_07_swap_a.png
+STEP 8/32 undo_a
+   ok  undo: A is the same lent bag again, own 1 back on the rack, nothing confirmed
+SHOT p07_t11_en_large_1280x1000_08_undo_a.png
+STEP 9/32 preview_b
+   ok  preview of B → own 1: the shortsword stays, A holds it too, lent B back to the preparation page; nothing changed
+SHOT p07_t11_en_large_1280x1000_09_preview_b.png
+STEP 10/32 cancel_b
+   ok  cancel: no preview, nothing changed
+SHOT p07_t11_en_large_1280x1000_10_cancel_b.png
+STEP 11/32 swap_b_1
+   ok  B is own 1: done; lent B back to the preparation page, not taken back on leaving; the same goods
+SHOT p07_t11_en_large_1280x1000_11_swap_b_1.png
+STEP 12/32 undo_b
+   ok  undo: B lent again
+SHOT p07_t11_en_large_1280x1000_12_undo_b.png
+STEP 13/32 sword_to_a
+   ok  the shortsword two cells left: only in A now
+SHOT p07_t11_en_large_1280x1000_13_sword_to_a.png
+STEP 14/32 swap_b_2
+   ok  an empty B swapped for own 2: only the shortsword misses
+SHOT p07_t11_en_large_1280x1000_14_swap_b_2.png
+STEP 15/32 sword_back
+   ok  the shortsword across A and B again: done with own 2
+SHOT p07_t11_en_large_1280x1000_15_sword_back.png
+STEP 16/32 restore
+   ok  back to the plan: three lent bags, both own bags offered again, goods where they were
+SHOT p07_t11_en_large_1280x1000_16_restore.png
+STEP 17/32 unload_b
+   ok  preview: the shortsword would move into A
+   ok  B taken off: no bag on B, the shortsword only in A, 9 free
+SHOT p07_t11_en_large_1280x1000_17_unload_b.png
+STEP 18/32 put_back_b
+   ok  B put back: the same lent bag on its spot; the shortsword stays in A
+SHOT p07_t11_en_large_1280x1000_18_put_back_b.png
+STEP 19/32 reset
+   ok  start over: the sample's start, nothing to undo
+SHOT p07_t11_en_large_1280x1000_19_reset.png
+STEP 20/32 depart_plan
+   ok  before setting out: A lent, B own 1, C lent go; lent B stays on the preparation page; own 2 stays on the rack
+SHOT p07_t11_en_large_1280x1000_20_depart_plan.png
+STEP 21/32 depart
+   ok  set out on the copy: under way; no confirm, no undo
+SHOT p07_t11_en_large_1280x1000_21_depart.png
+STEP 22/32 save
+   ok  saved and read back: the same bags
+SHOT p07_t11_en_large_1280x1000_22_save.png
+STEP 23/32 extract
+   ok  leaving: the goods first, then A and C taken back, B returned on setting out, own 1 back on the rack; all accounted for
+SHOT p07_t11_en_large_1280x1000_23_extract.png
+STEP 24/32 again
+   ok  settle again: refused, nothing changes
+SHOT p07_t11_en_large_1280x1000_24_again.png
+STEP 25/32 load_again
+   ok  read back after settling: refused, nothing changes
+SHOT p07_t11_en_large_1280x1000_25_load_again.png
+STEP 26/32 next
+   ok  the next trip: new lent bags t2, both own bags offered, the goal is about trip 1 only
+SHOT p07_t11_en_large_1280x1000_26_next.png
+STEP 27/32 full
+   ok  the full sample: every bag cell taken, a bought small bag on the rack as own 3
+SHOT p07_t11_en_large_1280x1000_27_full.png
+STEP 28/32 full_unload_c
+   ok  taking C off: the preview says three goods have no room; only [Cancel]
+   ok  cancel: nothing lost, nothing changed
+SHOT p07_t11_en_large_1280x1000_28_full_unload_c.png
+STEP 29/32 full_kinds
+   ok  B for the small own 3: refused at once, the board unchanged
+   ok  C for own 3 in place: the three goods in C stay
+   ok  undo: C lent again
+SHOT p07_t11_en_large_1280x1000_29_full_kinds.png
+STEP 30/32 full_swap_b
+   ok  B for own 1 in place with every cell taken: done (0 free, as at the start)
+SHOT p07_t11_en_large_1280x1000_30_full_swap_b.png
+STEP 31/32 fold
+   ok  goal folded: the comparison stays, no verdict, no hints
+SHOT p07_t11_en_large_1280x1000_31_fold.png
+STEP 32/32 close_window
+   ok  back closes the trial and gives the opener its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 32 steps · 0 mismatches
+en25793e6bf30.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+STEP 01 open
+   ok  narrow room: window 846 px wide ≤ 900
+   ok  window open: first roll 35–50%, at 8, 5 left, goal folded, nothing judged
+SHOT p07_t10_en_large_narrow_01_open.png
+STEP 02 goal
+   ok  Try it: the goal line shows
+STEP 03 plain
+   ok  as it is: road 3, no extra, judged once, nothing: not found
+STEP 04 pocket
+   ok  pockets first: the line shows the pay; found; no second try offered; 1 more: met
+SHOT p07_t10_en_large_narrow_04_pocket.png
+STEP 05 late_wait
+   ok  waiting for the miss here: pays 1, still nothing: not found
+SHOT p07_t10_en_large_narrow_05_late_wait.png
+STEP 06 wait_sample
+   ok  first over 50%, second under 20%: wait for the miss, pay 1, found: met
+SHOT p07_t10_en_large_narrow_06_wait_sample.png
+STEP 07 both_hints
+   ok  both: found but 2 more: over time; two hint levels
+SHOT p07_t10_en_large_narrow_07_both_hints.png
+STEP 08 dry
+   ok  both miss: no third try; not found and over time at once
+SHOT p07_t10_en_large_narrow_08_dry.png
+STEP 09 lucky
+   ok  found as it is: nothing spent, met; both sides found the same batch
+STEP 10 walk
+   ok  walk to 5 stops where it landed at 4; stopped, 5 not reached
+SHOT p07_t10_en_large_narrow_10_walk.png
+STEP 11 detour_pocket
+   ok  pockets over first visits 9 and 5 stay set; 4 then refused (no time)
+STEP 12 third
+   ok  two finds before: this is the third
+STEP 13 full
+   ok  three finds: pockets grey and refused; no chance by the real reason
+SHOT p07_t10_en_large_narrow_13_full.png
+STEP 14 empty
+   ok  empty pool: judged and paid, nothing to find
+SHOT p07_t10_en_large_narrow_14_empty.png
+STEP 15 tight
+   ok  just enough time: pockets and again refused (no time), letting it be is free; extra 0, 0 left
+SHOT p07_t10_en_large_narrow_15_tight.png
+STEP 16 cancel
+   ok  cancel pockets: free; a second cancel refused
+STEP 17 undo
+   ok  undo three times: back at 4, the empty return waiting again, no result
+STEP 18 leave
+   ok  Back: the window goes, focus back on the opener
+STEP 19 reenter
+   ok  open again: a fresh start (at 8, goal folded, nothing judged)
+SHOT p07_t10_en_large_narrow_19_reenter.png
+STEP 20 close
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 20 steps · 0 mismatches
+| 样本 | 输入 | 估算四行 | 同条件确定性战斗 | 一致 |
+|---|---|---|---|---|
+| 敌 1.2 / 我 2.0，洞察 0 | 冷却 我[2.0] 敌[1.2] · 耐力 100.0/回 0.0 · 格挡 0.0 · 洞察 0 · 抢先 否 | 敌方首动 · 1.2 秒 · foe_spear · 同拍第 1<br>我方首动 · 2.0 秒 · my_axe<br>首次缺耐 · 前 4 秒未见<br>首次掉血 · 1.2 秒 · foe_spear · 扣 10.0 · 同拍第 2 | 敌方首动 1.2<br>我方首动 2.0<br>首次缺耐 —<br>首次掉血 1.2 | 是 |
+| 洞察 1 | 冷却 我[2.0] 敌[1.2] · 耐力 100.0/回 0.0 · 格挡 0.0 · 洞察 1 · 抢先 否 | 敌方首动 · 1.6 秒 · foe_spear · 洞察推迟 0.4 秒 · 同拍第 1<br>我方首动 · 2.0 秒 · my_axe<br>首次缺耐 · 前 4 秒未见<br>首次掉血 · 1.6 秒 · foe_spear · 扣 10.0 · 同拍第 2 | 敌方首动 1.6<br>我方首动 2.0<br>首次缺耐 —<br>首次掉血 1.6 | 是 |
+| 洞察 2（同拍） | 冷却 我[2.0] 敌[1.2] · 耐力 100.0/回 0.0 · 格挡 0.0 · 洞察 2 · 抢先 否 | 敌方首动 · 2.0 秒 · foe_spear · 洞察推迟 0.8 秒 · 同拍第 2<br>我方首动 · 2.0 秒 · my_axe · 同拍第 1<br>首次缺耐 · 前 4 秒未见<br>首次掉血 · 2.0 秒 · foe_spear · 扣 10.0 · 同拍第 3 | 敌方首动 2.0<br>我方首动 2.0<br>首次缺耐 —<br>首次掉血 2.0 | 是 |
+| 洞察 3 | 冷却 我[2.0] 敌[1.2] · 耐力 100.0/回 0.0 · 格挡 0.0 · 洞察 3 · 抢先 否 | 敌方首动 · 2.4 秒 · foe_spear · 洞察推迟 1.2 秒 · 同拍第 1<br>我方首动 · 2.0 秒 · my_axe<br>首次缺耐 · 前 4 秒未见<br>首次掉血 · 2.4 秒 · foe_spear · 扣 10.0 · 同拍第 2 | 敌方首动 2.4<br>我方首动 2.0<br>首次缺耐 —<br>首次掉血 2.4 | 是 |
+| 我 1.0、1.8，抢先 | 冷却 我[1.0, 1.8] 敌[3.0] · 耐力 100.0/回 0.0 · 格挡 0.0 · 洞察 0 · 抢先 是 | 敌方首动 · 3.0 秒 · foe_club · 同拍第 1<br>我方首动 · 0.0 秒 · my_knife · 抢先提前 1.0 秒<br>首次缺耐 · 前 4 秒未见<br>首次掉血 · 3.0 秒 · foe_club · 扣 5.0 · 同拍第 2 | 敌方首动 3.0<br>我方首动 0.0<br>首次缺耐 —<br>首次掉血 3.0 | 是 |
+| 我 1.0、1.0 同拍，抢先 | 冷却 我[1.0, 1.0] 敌[3.0] · 耐力 100.0/回 0.0 · 格挡 0.0 · 洞察 0 · 抢先 是 | 敌方首动 · 3.0 秒 · foe_club · 同拍第 1<br>我方首动 · 0.0 秒 · my_a · 抢先提前 1.0 秒<br>首次缺耐 · 前 4 秒未见<br>首次掉血 · 3.0 秒 · foe_club · 扣 5.0 · 同拍第 2 | 敌方首动 3.0<br>我方首动 0.0<br>首次缺耐 —<br>首次掉血 3.0 | 是 |
+| 无合格武器，抢先 | 冷却 我[] 敌[3.0] · 耐力 100.0/回 0.0 · 格挡 0.0 · 洞察 0 · 抢先 是 | 敌方首动 · 3.0 秒 · foe_club · 同拍第 1<br>我方首动 · 前 4 秒未见<br>首次缺耐 · 前 4 秒未见<br>首次掉血 · 3.0 秒 · foe_club · 扣 5.0 · 同拍第 2 | 敌方首动 3.0<br>我方首动 —<br>首次缺耐 —<br>首次掉血 3.0 | 是 |
+| 两件同拍，耐力 6 只够一件 | 冷却 我[1.0, 1.0] 敌[3.5] · 耐力 6.0/回 0.0 · 格挡 0.0 · 洞察 0 · 抢先 否 | 敌方首动 · 3.5 秒 · foe_club · 同拍第 1<br>我方首动 · 1.0 秒 · my_a · 同拍第 1<br>首次缺耐 · 1.0 秒 · my_b · 耐力剩 1.0 · 同拍第 2<br>首次掉血 · 3.5 秒 · foe_club · 扣 5.0 · 同拍第 2 | 敌方首动 3.5<br>我方首动 1.0<br>首次缺耐 1.0<br>首次掉血 3.5 | 是 |
+| 换序重算 | 冷却 我[1.0, 1.0] 敌[3.5] · 耐力 6.0/回 0.0 · 格挡 0.0 · 洞察 0 · 抢先 否 | 敌方首动 · 3.5 秒 · foe_club · 同拍第 1<br>我方首动 · 1.0 秒 · my_b · 同拍第 1<br>首次缺耐 · 1.0 秒 · my_a · 耐力剩 1.0 · 同拍第 2<br>首次掉血 · 3.5 秒 · foe_club · 扣 5.0 · 同拍第 2 | 敌方首动 3.5<br>我方首动 1.0<br>首次缺耐 1.0<br>首次掉血 3.5 | 是 |
+| 耐力 10、每秒回 10 | 冷却 我[1.0, 1.0] 敌[3.5] · 耐力 10.0/回 10.0 · 格挡 0.0 · 洞察 0 · 抢先 否 | 敌方首动 · 3.5 秒 · foe_club · 同拍第 1<br>我方首动 · 1.0 秒 · my_a<br>首次缺耐 · 前 4 秒未见<br>首次掉血 · 3.5 秒 · foe_club · 扣 5.0 · 同拍第 2 | 敌方首动 3.5<br>我方首动 1.0<br>首次缺耐 —<br>首次掉血 3.5 | 是 |
+| 格挡 6：第一下全挡，第二下扣血 | 冷却 我[2.5] 敌[1.0, 1.5] · 耐力 100.0/回 0.0 · 格挡 6.0 · 洞察 0 · 抢先 否 | 敌方首动 · 1.0 秒 · foe_jab<br>我方首动 · 2.5 秒 · my_axe<br>首次缺耐 · 前 4 秒未见<br>首次掉血 · 1.5 秒 · foe_hammer · 扣 14.0 · 前 1 下全挡 | 敌方首动 1.0<br>我方首动 2.5<br>首次缺耐 —<br>首次掉血 1.5 | 是 |
+| 掉血恰在 4.0 秒 | 冷却 我[2.5] 敌[1.0, 4.0] · 耐力 100.0/回 0.0 · 格挡 6.0 · 洞察 0 · 抢先 否 | 敌方首动 · 1.0 秒 · foe_jab<br>我方首动 · 2.5 秒 · my_axe<br>首次缺耐 · 前 4 秒未见<br>首次掉血 · 4.0 秒 · foe_hammer · 扣 14.0 · 前 4 下全挡 | 敌方首动 1.0<br>我方首动 2.5<br>首次缺耐 —<br>首次掉血 4.0 | 是 |
+| 晚一个时间单位 4.0001 秒 | 冷却 我[2.5] 敌[1.0, 4.0001] · 耐力 100.0/回 0.0 · 格挡 6.0 · 洞察 0 · 抢先 否 | 敌方首动 · 1.0 秒 · foe_jab<br>我方首动 · 2.5 秒 · my_axe<br>首次缺耐 · 前 4 秒未见<br>首次掉血 · 前 4 秒未见 | 敌方首动 1.0<br>我方首动 2.5<br>首次缺耐 —<br>首次掉血 — | 是 |
+| 缺伤害信息（锤子伤害未公开） | 冷却 我[2.5] 敌[1.0, 1.5] · 耐力 100.0/回 0.0 · 格挡 6.0 · 洞察 0 · 抢先 否 | 敌方首动 · 1.0 秒 · foe_jab<br>我方首动 · 2.5 秒 · my_axe<br>首次缺耐 · 前 4 秒未见<br>首次掉血 · 未知 | 敌方首动 1.0<br>我方首动 2.5<br>首次缺耐 —<br>首次掉血 1.5 | 是 |
+
+不计暴击、概率效果、闪避和隐藏阶段
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+| sample | acts | fee | extra | left | judged | again | found | hits | verdict | gaps |
+|---|---|---:|---:|---:|---:|---:|---|---:|---|---|
+| late | [4, "pass", 5, 6] | 3 | 0 | 2 | 1 | 0 |  | 0 | not_yet | not_found |
+| late | ["arm", 4, 5, 6] | 3 | 1 | 1 | 1 | 0 | clay_pot | 1 | met |  |
+| late | [4, "again", 5, 6] | 3 | 1 | 1 | 1 | 1 |  | 0 | not_yet | not_found |
+| wait | [4, "again", 5, 6] | 3 | 1 | 1 | 1 | 1 | clay_bowls | 1 | met |  |
+| wait | ["arm", 4, "again", 5, 6] | 3 | 2 | 0 | 1 | 1 | clay_bowls | 1 | not_yet | over |
+| wait | ["arm", 4, "pass", 5, 6] | 3 | 1 | 1 | 1 | 0 |  | 0 | not_yet | not_found |
+| dry | ["arm", 4, "again", 5, 6] | 3 | 2 | 0 | 1 | 1 |  | 0 | not_yet | not_found, over |
+| dry | [4, "pass", 5, 6] | 3 | 0 | 2 | 1 | 0 |  | 0 | not_yet | not_found |
+| lucky | [4, 5, 6] | 3 | 0 | 2 | 1 | 0 | bandage, pine_resin | 1 | met |  |
+| lucky | ["arm", 4, 5, 6] | 3 | 1 | 1 | 1 | 0 | bandage, pine_resin | 1 | met |  |
+| lucky | ["walk:5", "on", 6] | 3 | 0 | 2 | 1 | 0 | bandage, pine_resin | 1 | met |  |
+| third | [4, 5, 6] | 3 | 0 | 2 | 1 | 0 | bandage, pine_resin | 3 | met |  |
+| full | [4, 5, 6] | 3 | 0 | 2 | 0 | 0 |  | 3 | not_yet | no_chance |
+| empty | ["arm", 4, 5, 6] | 3 | 1 | 1 | 1 | 0 |  | 0 | not_yet | not_found |
+| tight | [4, "pass", 5, 6] | 3 | 0 | 0 | 1 | 0 |  | 0 | not_yet | not_found |
+| late | [9, 5, 4, "pass", 5, 6] | 3 | 2 | 0 | 2 | 0 | iron_ore | 1 | not_yet | over |

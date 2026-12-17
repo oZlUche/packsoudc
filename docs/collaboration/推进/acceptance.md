@@ -2,6 +2,24 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="four-trip"></a>
+## P07 · 军功牌移动、战前四秒和两项演练
+
+[独立定向记录](../../reports/testing/2026-12-17-p07-four-return-trip.md) · [最新接单表](发布/README.md#trials)
+
+### [L1-21 交件答复](https://github.com/oZlUche/packsoudc/blob/0bf9399242564a6f246951d04d893bee6f83ef50/docs/collaboration/推进/2026-12-17-claude-1-P07-L1-21-honor.md) · 0bf939924
+
+- 本卡沿用现有背包输入，不加方向键移物。鼠标落下与 Esc 取消分列。Q/E 只沿用原旋转，1×1 外形不变。没有方向键入口的场景写不适用。
+- 入局后军功牌自带底板，能在本人盘内合法空格移动。回到包外释放占格，不能移出棋盘。开局屏保持原位，普通物品不变。预览和实际落点用同一规则。[QA-Honor-Placement](../qa/未解决区/QA-Honor-Placement.md) 跟进包外路线和未测组合。[QA-Guard-Join](../qa/未解决区/QA-Guard-Join.md) 仅影响整合。
+- [上轮 A2](../../reports/testing/2026-12-17-p07-honor-packing.md) 后只有文档变化。接收开发交件，不把构造加点当作实战胜精英。请按 main 的 L1-22 → L1-23 → T07 → T19 接续，一次一单。
+
+### 本轮受测范围
+
+- [L1-22 A1](https://github.com/oZlUche/packsoudc/pull/1731) a1bfa29f5，14 组确定性样本四行时间对齐。继续战前面板，已知但窗内未见与信息不足分开，保留同拍先后。[退出样本](../qa/未解决区/QA-Earth-Preview.md#four-exit) 不挡开发。
+- [T10](https://github.com/oZlUche/packsoudc/pull/1729) 793e6bf30，返程先付、落空再付、重判上限和中断通过。找到物品仍可能超时，保留两者说明。交清后接 T13。
+- [T11](https://github.com/oZlUche/packsoudc/pull/1728) 21d9d2b02，副本带出、读回、撤离、下一趟编号与满盘拒绝通过，未接正式仓库。交清后接 T12。
+- 引用[检验线 #1732](../../reports/testing/2026-12-17-qa-trial-view.md) 的 T09 对照通过及 T08 局部结论。[QA-Trial-Viewport](../qa/未解决区/QA-Trial-Viewport.md) 的单盾裁切与共享短字只影响相应显示，不扩到其他演练。
+
 <a id="packing-star"></a>
 ## P07 · 换包、侦察与留盾答复
 
@@ -27,7 +45,7 @@
 2. 铆钉挎包内锁子甲的 2 点作独立非盾来源可用，标注构造摆放。
 3. 失效单列，写位置、原贡献和目前计入值，仍占位。取下才算空位。
 4. 同值对照用 0～12，0 表示移除该层。保留 10、11、12 的胜负边界，不改变原有先后次序。
-5. 采用「换角色对照，不参与本题」，显示原规则动态数值，禁用提示，换回保留摆法。[QA-Trial-Guard-Contrast](../qa/未解决区/QA-Trial-Guard-Contrast.md) 只待检验线复核。二线继续 T11。
+5. 采用「换角色对照，不参与本题」，显示原规则动态数值，禁用提示，换回保留摆法。[QA-Trial-Guard-Contrast](../qa/未解决区/QA-Trial-Guard-Contrast.md) 已由[检验线复核通过](../../reports/testing/2026-12-17-qa-trial-view.md)。二线继续 T11。
 
 ### [L1-21 A2](https://github.com/oZlUche/packsoudc/pull/1724) · 56e996166
 
