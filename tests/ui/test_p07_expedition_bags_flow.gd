@@ -123,3 +123,83 @@ static func frame_off(t: TestCase, root: Window) -> void:
 	t.eq([flow.meta.bag_grants.has(&"andreus"), _loans(setup.board), setup.loans_box()], [true, [], null], "发了首赠、没有借包")
 	t.eq(setup.board.bags().size(), 2, "两只首赠皮革包在棋盘上")
 	_free(g)
+
+
+static func _trips(flow: GameFlow, who: String) -> int:
+	return int((flow.meta.expedition_bags.get("trips", {}) as Dictionary).get(who, 0))
+
+
+static func _disk(flow: GameFlow) -> MetaState:
+	return MetaSave.read(flow.items, flow.meta_path)
+
+
+static func frame_depart(t: TestCase, root: Window) -> void:
+	t.begin("P07-L1-19 A2 · 正式出征：取消准备、换章不记；写档失败整份退回、重试只记一次；读档继续不重记；撤离后空借包收回、装货的借包垫货，置入后不进包架仓库；下一趟第 2 趟")
+	var got := _setup(root, &"brutus", true)
+	var g: Node = got[0]
+	var flow: GameFlow = got[1]
+	var setup = got[2]
+	setup.choose_character(0 if setup._characters[0].id != &"brutus" else 1)     # 反复进出、换角色
+	for i in setup._characters.size():
+		if setup._characters[i].id == &"brutus":
+			setup.choose_character(i)
+	t.eq([_trips(flow, "brutus"), flow.meta.expedition_bags.get("runs", []).size()], [0, 0], "准备页来回：不记")
+	var tmp := ProjectSettings.globalize_path(AtomicFile.tmp_path(flow.meta_path))
+	t.eq(DirAccess.make_dir_absolute(tmp), OK, "用同名目录挡住局外写入")
+	t.check(not Formal.FlowSupport.depart(setup), "出发写档失败")
+	t.eq([_trips(flow, "brutus"), flow.run == null], [0, true], "整份退回：没记一趟，也没进局")
+	t.eq(DirAccess.remove_absolute(tmp), OK, "撤去故障")
+	t.check(Formal.FlowSupport.depart(setup), "重试出发")
+	var run := flow.run
+	if run == null:
+		_free(g)
+		return
+	var rec := P07ExpeditionBags.record_of(flow.meta, run.run_id)
+	t.eq([_trips(flow, "brutus"), rec.get("trip"), rec.get("slots")], [1, 1, ["A", "B", "C"]], "记一趟：第 1 趟带 A、B、C")
+	t.eq(_disk(flow).expedition_bags, flow.meta.expedition_bags, "盘上同一份")
+	t.eq(_loans(run.board), ["A", "B", "C"], "局内棋盘上是这三只借包（带标记）")
+	var a := P07ExpeditionBags.loan_on(run.board, "A")
+	var knife := ItemInstance.create(flow.items.get_def(&"knife"))
+	t.check(a != null and run.board.place(knife, a.origin, 0), "小刀放进借包 A")
+	t.check(flow.save(), "局内存档")
+	var run_id := run.run_id
+	_free(g)
+	var g2 := Formal.game(root, PREFIX, true)
+	var f2: GameFlow = g2.flow
+	f2.settings.expedition_bags = true
+	t.check(f2.continue_run(), "读档继续同一局")
+	if f2.run == null:
+		_free(g2)
+		return
+	t.eq([f2.run.run_id, _trips(f2, "brutus"), f2.meta.expedition_bags.get("runs", []).size()], [run_id, 1, 1], "读档：不重记")
+	t.eq(_loans(f2.run.board), ["A", "B", "C"], "借包标记随局内档存读")
+	f2.run.force_extract()
+	f2.resume()
+	var back := f2.meta.board
+	t.check(back != null, "带回来的棋盘")
+	if back != null:
+		t.eq(_loans(back), ["A"], "空借包 B、C 收回，A 垫着小刀")
+	var leaked := 0
+	for it in f2.meta.rack.items() + f2.meta.warehouse.items():
+		if P07ExpeditionBags.is_loan(it):
+			leaked += 1
+	t.eq([leaked, int(f2.meta.codex.get("bag_small", 0))], [0, 0], "借包不进包架仓库、不补图鉴")
+	var knives := func() -> int: return f2.meta.warehouse.items().filter(func(i: Variant) -> bool: return (i as ItemInstance).def.id == &"knife").size()
+	var had: int = knives.call()
+	var out := f2.meta.store_all()
+	t.eq([int(out["left"]), f2.meta.has_pending_board()], [0, false], "一键置入：小刀入库、借包收回，棋盘清空")
+	t.eq(int(knives.call()), had + 1, "小刀进了仓库（%d → %d）" % [had, int(knives.call())])
+	f2.new_run()
+	var s2 = g2.base()
+	for i in s2._chapters.size():
+		if s2._chapters[i].id == &"free_mode":
+			s2.choose_chapter(i)
+	for i in s2._characters.size():
+		if s2._characters[i].id == &"brutus":
+			s2.choose_character(i)
+	var tag := P07ExpeditionBags.tag_of(P07ExpeditionBags.loan_on(s2.board, "A"))
+	t.eq(tag, "t2:A", "下一趟准备页：第 2 趟的借包")
+	t.check(Formal.FlowSupport.depart(s2), "第二趟出发")
+	t.eq(_trips(f2, "brutus"), 2, "第 2 趟记上")
+	_free(g2)
+	Formal.FlowSupport.cleanup(PREFIX)

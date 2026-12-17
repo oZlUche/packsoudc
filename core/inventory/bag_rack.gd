@@ -16,6 +16,13 @@ func accepts(def: ItemDef) -> bool:
 	return holds(def)
 
 
+## P07-L1-19：借包不进包架（还回去，不归玩家）
+func insert(inst: ItemInstance, at: int = -1, spot: Vector2 = NO_SPOT) -> bool:
+	if P07ExpeditionBags.is_loan(inst):
+		return false
+	return super(inst, at, spot)
+
+
 ## 包架上不画落点（[ItemStash] 的落点只给地上用）
 func next_free_spot(_inst: ItemInstance) -> Vector2:
 	return NO_SPOT

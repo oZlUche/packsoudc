@@ -106,7 +106,7 @@ func count_item(id: StringName, where: int = 2, tag: StringName = &"", takeable_
 
 ## 事件方案 2026-11-11 §2.6：事件能不能把这件拿走 —— 玩家锁定的（230：锁住的不献祭）、独一的（281）不拿，包默认不拿（包没了里面全散）
 static func takeable(inst: ItemInstance, include_bags: bool = false) -> bool:
-	return inst != null and not inst.is_locked_by_player() and not inst.def.has_tag(&"unique") and (include_bags or not inst.def.is_bag)
+	return inst != null and not inst.is_locked_by_player() and not inst.def.has_tag(&"unique") and (include_bags or not inst.def.is_bag) and not P07ExpeditionBags.is_loan(inst)     # P07-L1-19：借包本体事件拿不走
 
 
 func containers(where: int) -> Array:

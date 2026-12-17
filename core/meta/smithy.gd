@@ -128,7 +128,7 @@ static func line_need(recipe: SmithRecipeDef, key: String, dust: Dictionary = {}
 
 ## 这件能不能顶这一行
 static func line_fits(recipe: SmithRecipeDef, key: String, inst: ItemInstance) -> bool:
-	if recipe == null or inst == null or inst.def == null or inst.is_locked_by_player():
+	if recipe == null or inst == null or inst.def == null or inst.is_locked_by_player() or P07ExpeditionBags.is_loan(inst):     # P07-L1-19：借包本体不加工
 		return false
 	if key.begins_with("slot:"):
 		var i := int(key.substr(5))

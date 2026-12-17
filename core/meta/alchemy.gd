@@ -42,6 +42,8 @@ static func dust_value_of(inst: ItemInstance) -> int:
 static func why_not(inst: ItemInstance, _r: AlchemyRules = null) -> String:
 	if inst == null or inst.def == null or inst.is_locked_by_player():
 		return WHY_LOCKED
+	if P07ExpeditionBags.is_loan(inst):     # P07-L1-19：借包本体不拆（兜底：借包本来进不了仓库）
+		return WHY_LOCKED
 	return ""
 
 

@@ -19,6 +19,8 @@ const KEY := "p07_loan"
 const OWN_SLOT := "own:"
 
 const ADVANCED := &"andreus"
+## 账号里留最近几趟的出征记录（去重凭 run_id）
+const RUNS_MAX := 20
 
 const TEXT := {
 	"title": ["每趟借包", "Loaned bags"],
@@ -41,6 +43,7 @@ const TEXT := {
 	"hearts": ["%d 颗心", "%d hearts"],
 	"no_stack": ["首趟只借，不另送包", "Loans only; no gift bag on top"],
 	"plan": ["推荐摆法", "Recommended layout"],
+	"loan_body": ["借来的包，不能这样处理", "A loaned bag can't be handled this way"],
 }
 ## 进阶角色的说明行：卡号 → 那一行。没接进这个版本的玩法不写（[method advanced_lines]）
 const ADVANCED_TEXT := {
@@ -107,7 +110,35 @@ static func load_state(d: Variant) -> Dictionary:
 			var n: Variant = raw[k]
 			if (n is int or n is float) and int(n) >= 0 and L.PLANS.has(String(k)):
 				trips[String(k)] = int(n)
-	return {"trips": trips} if not trips.is_empty() else {}
+	var runs: Array = []
+	var raw_runs: Variant = (d as Dictionary).get("runs", [])
+	if raw_runs is Array:
+		for r in raw_runs:
+			var row := _run_row(r)
+			if not row.is_empty():
+				runs.append(row)
+	var out := {}
+	if not trips.is_empty():
+		out["trips"] = trips
+	if not runs.is_empty():
+		out["runs"] = runs.slice(maxi(0, runs.size() - RUNS_MAX))
+	return out
+
+
+## 一条出征记录读回：{run 非空, ch 三角色之一, trip ≥ 1, slots 字符串数组}；坏的 = 空
+static func _run_row(r: Variant) -> Dictionary:
+	if not (r is Dictionary):
+		return {}
+	var row := r as Dictionary
+	var n: Variant = row.get("trip", 0)
+	if String(row.get("run", "")) == "" or not L.PLANS.has(String(row.get("ch", ""))) or not (n is int or n is float) or int(n) < 1:
+		return {}
+	var slots: Array = []
+	var raw: Variant = row.get("slots", [])
+	if raw is Array:
+		for s in raw:
+			slots.append(String(s))
+	return {"run": String(row["run"]), "ch": String(row["ch"]), "trip": int(n), "slots": slots}
 
 
 ## 推荐摆法：[{slot, id, at, cells}]，cap = 原始可用格数（没算补给和预设）
@@ -347,4 +378,66 @@ static func advanced_lines(ch: CharacterDef) -> Array[String]:
 			var row: Array = ADVANCED_TEXT[key]
 			out.append(String(row[1] if UiText.lang == "en" else row[0]))
 	return out
+#endregion
+
+
+#region A2 出征记账、离场回收、本体拒绝
+## 正式出征这一刻记一趟：这名角色的趟数 +1，留一条 {run, ch, trip, slots}（棋盘上实际带走的借包槽）。
+## 同一个 [param run_id] 再来不重记（返回原来那条）；取消准备、反复进出、换章、读档都不走这里，所以不多发。
+## 写档失败由出发那一步整份退回（[method GameFlow.begin] 的 before）
+static func depart(meta: MetaState, ch: CharacterDef, run_id: String, board: GridInventory) -> Dictionary:
+	if meta == null or not applies(ch):
+		return {}
+	for r in meta.expedition_bags.get("runs", []):
+		if run_id != "" and String((r as Dictionary).get("run", "")) == run_id:
+			return r
+	var slots: Array = []
+	if board != null:
+		for inst in board.items():
+			if is_loan(inst as ItemInstance):
+				slots.append(slot_of(inst as ItemInstance))
+	slots.sort()
+	var trip := next_trip(meta, ch)
+	var rec := {"run": run_id, "ch": String(ch.id), "trip": trip, "slots": slots}
+	var d := meta.expedition_bags.duplicate(true)
+	var trips: Dictionary = d.get("trips", {})
+	trips[String(ch.id)] = trip
+	d["trips"] = trips
+	var runs: Array = d.get("runs", [])
+	runs.append(rec)
+	d["runs"] = runs.slice(maxi(0, runs.size() - RUNS_MAX))
+	meta.expedition_bags = d
+	return rec
+
+
+## 这一局的出征记录（没有 = 空）
+static func record_of(meta: MetaState, run_id: String) -> Dictionary:
+	if meta == null or run_id == "":
+		return {}
+	for r in meta.expedition_bags.get("runs", []):
+		if String((r as Dictionary).get("run", "")) == run_id:
+			return r
+	return {}
+
+
+## 收回空借包：[param board] 上没装东西的借包拿走（不进包架、仓库、图鉴）。装着东西的留着垫货，等货搬走再收。返回收了几只
+static func sweep(board: GridInventory) -> int:
+	if board == null:
+		return 0
+	var n := 0
+	for inst in board.items():
+		var it := inst as ItemInstance
+		if is_loan(it) and not board.is_bag_with_contents(it.uid) and board.remove(it.uid) != null:
+			n += 1
+	return n
+
+
+## 战败遗失、补图鉴这类「归玩家」的名单：借包本体去掉，包里的正常物照留（给 P06 遗失包按同一条用）
+static func owned_only(items: Array) -> Array:
+	return items.filter(func(i: Variant) -> bool: return not is_loan(i as ItemInstance))
+
+
+## 出售、拆解、加工、交货、托付、变形碰到借包本体时给玩家看的那句（不是借包 = 空）
+static func refuse(inst: ItemInstance) -> String:
+	return tx("loan_body") if is_loan(inst) else ""
 #endregion

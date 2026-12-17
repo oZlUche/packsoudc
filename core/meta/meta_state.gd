@@ -370,6 +370,8 @@ func grant_starting_bags(ch: CharacterDef, items: ItemDatabase) -> int:
 func put_bag(inst: ItemInstance) -> bool:
 	if inst == null or not BagRack.holds(inst.def):
 		return false
+	if P07ExpeditionBags.is_loan(inst):
+		return true     # P07-L1-19：借包「回包架」= 还回去，不进包架
 	_next_uid = maxi(_next_uid, inst.uid + 1)
 	return rack.insert(inst)
 
@@ -377,7 +379,7 @@ func put_bag(inst: ItemInstance) -> bool:
 ## 卖包架上的一只（基地出售页双击）：按定价的 [param ratio] 进钱。返回得了多少；没这只 -1
 func sell_bag(uid: int, ratio: float = 0.5) -> int:
 	var inst := rack.get_item(uid)
-	if inst == null or inst.is_locked_by_player():
+	if inst == null or inst.is_locked_by_player() or P07ExpeditionBags.is_loan(inst):
 		return -1
 	var price := sell_price_of(inst, ratio)
 	rack.remove(uid)
@@ -412,7 +414,8 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 			chapter_extractions[String(result.chapter_id)] = chapter_extractions_of(result.chapter_id) + 1
 		# 图鉴：每件各计一次（包也算），第一次带出算点亮
 		for inst in result.carried:
-			_record_codex(inst, got)
+			if not P07ExpeditionBags.is_loan(inst):     # P07-L1-19：借包不补图鉴
+				_record_codex(inst, got)
 		# 棋盘原样带回，uid 重新编号。225：包也带回来、照旧铺着（这块棋盘就要求包），置入时包进包架；
 		# 没带包回来的照旧是不要求包的格子
 		var size := result.board_size if result.board_size.x > 0 and result.board_size.y > 0 else RunState.BOARD_SIZE
@@ -434,9 +437,12 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 				got["items"] = int(got["items"]) + 1
 			elif keeps(inst.def) and warehouse.rescue(inst) >= 0:
 				got["items"] = int(got["items"]) + 1
+			elif P07ExpeditionBags.is_loan(inst):
+				pass     # P07-L1-19：铺不回的借包直接还回去（不进包架、仓库）
 			else:
 				push_warning("MetaState.absorb: %s 放不回带回来的棋盘，丢弃" % inst.def.id)
 		back.end_batch()
+		P07ExpeditionBags.sweep(back)     # P07-L1-19：空借包当场收回；装着东西的留着垫货，货搬走再收
 		if board != null and board.item_count() > 0:
 			# 上一次带回来的还没清（正常流程不会：没清空开不了新局）；并进去，一件不丢
 			InventoryService.transfer_all(board, back)
@@ -465,6 +471,8 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 		var size2 := result.board_size if result.board_size.x > 0 and result.board_size.y > 0 else RunState.BOARD_SIZE
 		var back2 := board if board != null else GridInventory.new(size2, BOARD_ID, false)
 		for inst in result.safe_items:
+			if P07ExpeditionBags.is_loan(inst):
+				continue     # P07-L1-19：借包不托付、不补图鉴（托付页本来就不收包，这里兜底）
 			_record_codex(inst, got)
 			if pocket(inst):
 				got["items"] = int(got["items"]) + 1
@@ -846,7 +854,7 @@ func mark_rules_seen(chapter_id: StringName) -> void:
 ## 091（作者定）：基地商店 —— 卖掉仓库里的一件，按定价的 [param ratio] 进钱（钱现在还没处花，先攒着）。返回得了多少；没这件 -1
 func sell_item(uid: int, ratio: float = 0.5) -> int:
 	var inst := warehouse.get_item(uid)
-	if inst == null or inst.is_locked_by_player() or inst.def.is_unique() or inst.def.is_ticket() or inst.def.is_commission():     # 230：锁住的不卖；281：独一的不卖
+	if inst == null or inst.is_locked_by_player() or inst.def.is_unique() or inst.def.is_ticket() or inst.def.is_commission() or P07ExpeditionBags.is_loan(inst):     # 230：锁住的不卖；281：独一的不卖
 		return -1
 	var price := sell_price_of(inst, ratio)
 	warehouse.remove(uid)
