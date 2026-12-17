@@ -42,3 +42,4 @@
 | 023 | [九件收纳包与跨包混装](../../../docs/reports/testing/2026-12-17-field-kit-023.md) | 181e25bc5 | 9 | 275 / 426 |
 | 024 | [六件行囊与孤王行囊补图](../../../docs/reports/testing/2026-12-17-field-kit-024.md) | 8f64ccbc5 | 6 | 281 / 426 |
 | 025 | [军用行囊](../../../docs/reports/testing/2026-12-17-field-kit-025.md) | b36ca93df | 1 | 282 / 426 |
+| 026 | [六组箭束](../../../docs/reports/testing/2026-12-17-field-kit-026.md) | 69577bd43 | 6 | 288 / 426 |
