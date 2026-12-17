@@ -82,3 +82,64 @@ bash tools/warnings.sh
 - A2（整理、遇敌重验、开战锁定、战后清本场覆盖、三场连续等）等 MOD-02 交出可取文件后做。
 - 开发区八行没做中英三档图形与键鼠（开发区只有中文、只在开发包）；额外弹窗 0、玩家必要点击 0。
 - 清单里逐张的具体触发时机（kind 为 god 的 187 张）。
+
+## 交件 A2（r1）
+
+- 按 [acceptance#bag-to-run](../../acceptance.md#bag-to-run) 只取一次：`856e7655b` 从 MOD-02 `ba77d580d` 取 `core/run/p07/p07_bag_plan.gd`（运行时接口）及 UID；测试依赖带入 `p07_bag_plan_practice.gd` 与 `tests/run/test_p07_bag_plan{,_a2}.gd`（含 UID）。8 个文件与 `ba77d580d` 逐字节一致（`git hash-object` 对 blob），`p07_bag_plan.gd` 在 `ba77d580d` 与交件头 `e5b4731a2` 之间无差异。演练窗口、MOD-02 工具与 UI 测试没取，演练窗不充当实局入口。
+- **A2 代码 SHA = `03a91e9b2`**（`f37a3176b` 功能与测试；`6a4f6b15c` 补两个新文件的 UID；`03a91e9b2` 预设窗改用 UiTheme 组件、参数与测试变量改名）。
+
+### 接线（实局）
+
+| 文件 | 改了什么 |
+|---|---|
+| `core/run/run_state.gd` | 新 `bag_plan`：`intents`（P07BagPlan 意向形式）+ `off`（{battle, sun, hunt}，只管那一场）；没有不写键；读档 `load_bag_plan` 经 `intents_of` 校验，旧档缺键 = 空，坏值当没有；新趟为空 |
+| `core/run/game_flow.gd` | `bag_plan_intents / bag_plan_set`（背包里改，没遇敌也能存，每下存档）；`bag_plan_override`（本场改动 = 原模块已绑这一场的 plan，或「本场不用」）；`bag_plan_rows` = `facts_of → resolve`；`bag_plan_off`（本场不用 / 撤回）；`bag_plan_apply`：开战那一刻来源为背包预设且合法的项用 `submit_args` 交原模块 `P07SunRun.submit / P07HuntRun.submit`，随后原有 `arm` 锁定；`bag_plan_locked` 只读记录开战那刻的方案与锁定值；战后（跳过回放也走）清 `off`；战前另选一项时清它的「本场不用」 |
+| `ui/game/bag_window.gd` | 接受了借明或分标的一趟：背包窗多一枚「战术预设」签，开预设窗 |
+| 新 `ui/game/p07_bag_plan_run.gd` | `P07BagPlanRun`：借明按实例（名字后 #编号区分同名件）、分标主 / 副目标偏好按按下先后排序；撤销、清空、收起；只改意向，不花费、不提交；另给战前键文字 `key_hint` 与「本场不用 / 恢复背包预设」键 `off_key` |
+| `ui/game/prebattle_screen.gd` | 借明 / 分标键：本场选定照原样；否则写背包预设结果加「（背包预设）」或「本场不用」；弹出选择的底行多一枚「本场不用 / 恢复背包预设」（只在这一项有预设或已设本场不用时出现）；换装时键文字跟着重验 |
+
+战斗公式、正式牌池、日神 / 狩猎规则、MOD-02 原件都没动。普通遭遇：战前不弹任何窗，焦点与按钮照旧，按一次「开战」即按方案锁定（额外弹窗 0、额外必点 0）；「只改本场」收在原有借明 / 分标键弹出的那一块里（默认收起）。
+
+### 结果
+
+`tests/run/test_mod03_bag_plan.gd` 54 项、`tests/ui/test_mod03_bag_plan_ui.gd` 31 项通过（`03a91e9b2` 复跑）；原有 `test_p07_bag_plan*`、`test_mod03_faith`、`test_p07_sun_run*`、`test_p07_hunt_run*`、`test_layering` 8 套件 352 项通过。
+
+| 场景 | 实际结果 |
+|---|---|
+| 三场连战（借明，背包只配一次指定同名第二把） | 第 1、2 场来源 背包预设，开战锁定第二把（uid 8）；第 3 场前拿走那一把 → 原规则（`gone`），锁定为空，不转绑同名第一把，直接开战；每场打完锁定作废，预设原样留着。日志 `MOD03_A2_THREE [[1,"bag","",8,1,false],[2,"bag","",8,1,false],[3,"rule","gone",0,1,false]]`（场次、来源、原因、锁定 uid、到开战的点击、残留本场不用） |
+| 本场改动 | 战前另选第一把 → 来源 本场改过；撤销 → 回背包第二把；本场不用 → 原规则（不回退背包），存读一样；恢复 → 背包；本场不用后又另选再撤销 → 回背包 |
+| 同一点换对手 | 换成另一名对手的键不同 → 旧本场不用不算，按新对手重算背包；回到原对手那一场的改动还绑着 |
+| 本场不用开战 | 锁定为空（原规则）；打完清掉 `off`，下一场回背包预设 |
+| 分标（种子 143～162 找两样本领以上的对手） | 只排主目标 → 不拆分、不代选；排副目标 → 原推荐主目标 + 第一个合法副目标，开战锁定一致；主目标偏好对手没有 → 原规则；不认识的本领丢掉 |
+| 存读 | 没有预设不写键；存读原样；旧档缺键 = 空；6 种坏值当没有；清空不留键；新出发为空 |
+| 无预设 | `bag_plan_apply` 什么都不交；两局同种子打完逐项一致（旧路） |
+| 不支付 | 有预设时开战交给原模块：除这一场的借明外，钱、体力、腰带、技能次数、信仰、实例编号、随机流都不变（消耗型的偷袭、脱身、信仰动作都不被预设触发） |
+| 续玩同种子 | 存档 → 另一个 GameFlow `continue_run` 读回：预设一样、同一遭遇方案一样（不重扣、不再问）；两边开战锁定一样，打完整局 `to_dict` 逐项一致（战报、掉落；同进程两局共用实例号计数，读回那局从同一处数起） |
+| 界面（真实正式局） | 背包窗有「战术预设」签；预设窗「不指定」+ 每件武器一键，同名两把 #33 / #34；指定第二把即存盘；改一把再撤销、清空再撤销都回到第二把；不动随机流；战前键「借明：长剑（背包预设）」；展开里「本场不用」→ 键「借明：本场不用」→ 再展开「恢复背包预设」；按一次「开战」就打、额外弹窗 0；开战锁定第二把；打完本场改动与锁定清掉、预设留着 |
+
+截图（[a2/](MOD-03-evidence/a2/)，缩到 960 宽）：`tools/mod03/bag_plan_shot.gd`，日神 / 狩猎 × 中英 × 小中大（1600×1000）+ 英文大字窄窗 1280×800，每组 5 张：背包窗、预设窗、战前键、展开改本场、本场不用后。狩猎那张图上的对手只有一种本领，键照原规则写「分标」，展开说明原因。
+
+### 命令（Godot 4.7.1.stable.official.a13da4feb）
+
+| 命令 | 结果 |
+|---|---|
+| `godot --headless --path . --script res://tests/run_tests.gd -- /run/test_mod03_bag_plan` | 54 项通过，退出 0（[run_test.txt](MOD-03-evidence/a2/run_test.txt)） |
+| `xvfb-run -a godot --path . --rendering-driver opengl3 --audio-driver Dummy --script res://tests/run_tests.gd -- /ui/test_mod03_bag_plan_ui` | 31 项通过，退出 0（[ui_test.txt](MOD-03-evidence/a2/ui_test.txt)） |
+| `godot --headless --path . --script res://tests/run_tests.gd -- /run/test_p07_bag_plan /run/test_mod03 /run/test_p07_sun_run /run/test_p07_hunt_run /test_layering` | 8 套件 352 项通过 |
+| `PACKSDC_TEXT_SIZE=<small/medium/large> xvfb-run -a -s '-screen 0 1920x1200x24' godot --path . --rendering-driver opengl3 --audio-driver Dummy -s res://tools/mod03/bag_plan_shot.gd -- <目录> <zh/en> [1600x1000/1280x800] <sun/hunt>` | 14 组退出 0，各 5 张 |
+| 全量 `GODOT=/usr/local/bin/godot bash tools/test.sh --full`（`6a4f6b15c` 的 detached worktree） | 515 套件 78362 项，1 项未过：`test_theme` 的 add_theme_ 棘轮（80 处 > 75，新预设窗 5 处）；SCRIPT ERROR 0；非预期 ERROR 5 条都是基线的 exclusive 窗口；警告收集器那一轮没连上。`03a91e9b2` 改用 `UiTheme.vbox / hflow` 与石板内边距后，`test_theme`、两套本卡测试共 267 项通过 |
+| `GODOT=/usr/local/bin/godot bash tools/warnings.sh`（`03a91e9b2`） | 只有基线 3 条 bake.gd INTEGER_DIVISION，退出 3 |
+
+### 未覆盖
+
+- 真人和实机；手柄（预设窗是开发风格的普通按钮，键盘可点，未做手柄焦点链）。
+- 狩猎那张截图图上的对手只有一种本领，键照原规则；能拆分的对手由 `run_hunt`（种子 143～162）在实局覆盖，未截图。
+- 演练（MOD-02 面板）与实战分开：本卡只验实战接线；演练窗口按 Codex 裁决不作实局入口。
+
+### A2 问 Codex
+
+1. 背包里的入口：放在地图背包窗查看方式那排小签里（「战术预设」，只在接受了借明或分标的一趟出现），开独立小窗。是否可以？还是要并进角色卡右栏？
+2. 「本场不用 / 恢复背包预设」放在原借明 / 分标弹出那一块的底行，只在这一项有背包预设或已设本场不用时出现；没有预设时原来的「取消」就等于原规则。是否可以？
+3. 开战那一刻由背包预设交给原模块 `submit`：存档里这一场的 plan 会和玩家战前亲手确认的一样写进 `sun_run.plan / hunt_run.plan` 再锁定。来源只在 `GameFlow.bag_plan_locked`（不存档）里分得清。战报要不要另记来源？
+4. 分标预设只排主目标、不排副目标时不生效（按二线 A1 裁决「只排主目标时不拆分」）。预设窗现在不拦这种排法，只在摘要写「照原规则」。是否要在窗里明说？
+
