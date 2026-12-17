@@ -1,0 +1,60 @@
+## MOD-15 两版核对（L1-14 探针，不入库：证据里存为 .gd.txt）：同一套开关层原样拷进 L1-14 就能编、能跑。
+## 本版身家服务在、实收不在。开着 = 原服务的数；关着 = 隐藏、空行、旧摘要；连看、换路径、存读快照都不动奖励、时钟、随机流、编号。
+extends RefCounted
+
+const G := preload("res://tests/run/test_god_cards_388.gd")
+const W := preload("res://core/run/p07/p07_enemy_wealth.gd")
+const T := preload("res://tests/run/test_p07_enemy_wealth.gd")
+
+
+static func run_probe(t: TestCase) -> void:
+	t.begin("MOD-15 L1-14 探针 · 键在不在、开着等于原服务、关着隐藏与旧摘要、只读、快照来回")
+	t.eq([Mod15Keys.present(Mod15Keys.WEALTH), Mod15Keys.present(Mod15Keys.RECEIPT)], [true, false], "L1-14：身家在、实收不在")
+	var run := G._start(81)
+	var node := T._foe(run) if run != null else null
+	if node == null:
+		t.check(false, "开局图上有战斗点")
+		return
+	T._mods(run, 1.2, 10.0)
+	var on := Mod15Config.from({})
+	var off := Mod15Config.pick(false, true)
+	t.eq([on.on(Mod15Keys.WEALTH), on.on(Mod15Keys.RECEIPT), on.reasons[Mod15Keys.RECEIPT]], [true, false, "absent"], "默认：身家开；实收不在 → 关、absent")
+	var raw := W.of(run, node.id)
+	var v := Mod15Wealth.view(run, node.id, [], on)
+	var expect := raw.duplicate()
+	expect["why"] = ""
+	t.eq(v, expect, "开：收益行 = 原服务 of（多一个空 why）")
+	t.eq(Mod15Wealth.line(run, node.id, [], on), W.lines(raw), "开：浮窗那一行 = 原服务")
+	t.eq(Mod15Wealth.signature(run, node.id, [], on), W.signature(run, node.id), "开：签名 = 原服务")
+	t.eq(Mod15Wealth.summary_reward(run, node, on), W.base_of(run, node), "开：摘要 = 原服务基础额")
+	var old := run.economy.battle_reward(int(node.content.get("strength", 0)), EnemyPlacer.depths_of(run.map).get(node.id, 0.0), run.chapter.difficulty)
+	var h := Mod15Wealth.view(run, node.id, [], off)
+	t.eq([h["state"], h["why"], Mod15Wealth.line(run, node.id, [], off), Mod15Wealth.signature(run, node.id, [], off), Mod15Wealth.summary_reward(run, node, off)],
+		[&"hidden", "disabled", "", "", old], "关：隐藏、空行、空签名、摘要写原来的数")
+	var cd := CountdownModule.of(run)
+	var snap := func() -> Array:
+		return [run.wallet.balance, cd.left() if cd != null else -1, JSON.stringify(run.rng.to_dict()), ItemInstance._next_uid, JSON.stringify(run.map.to_dict())]
+	var before: Array = snap.call()
+	var first := JSON.stringify(Mod15Wealth.view(run, node.id, [], on))
+	var same := 0
+	var ids := run.map.node_ids()
+	ids.sort()
+	for i in 20:
+		if JSON.stringify(Mod15Wealth.view(run, node.id, [], on)) == first:
+			same += 1
+		Mod15Wealth.view(run, node.id, [ids[i % ids.size()]], on)     # 换路径看
+		Mod15Wealth.view(run, node.id, [], off)
+		Mod15Wealth.line(run, node.id, [], on)
+	t.eq(same, 20, "连看 20 次（夹着换路径、关着看）：同一份")
+	t.eq(snap.call(), before, "钱包、倒计时、随机流、物品编号、地图都没动")
+	Mod15Run.stamp(run, off)
+	var d: Variant = JSON.parse_string(JSON.stringify(Mod15Run.save_of(run)))
+	var other := G._start(81)
+	T._mods(other, 1.2, 10.0)
+	Mod15Run.load_into(other, d)
+	var back := Mod15Run.config_of(other)
+	t.eq([back.on(Mod15Keys.WEALTH), Mod15Wealth.summary_reward(other, other.map.get_node(node.id), back)], [false, old], "快照来回：仍关、摘要仍原来的数")
+	t.eq(W.of(other, node.id), raw, "同种子另一局：原服务的数不变（开关不改奖励）")
+	t.check(not Mod15Receipt.start(run, 2, on) and Mod15Receipt.view(run, "", on).is_empty() and Mod15Receipt.log_amount(run, node, 36, on) == 36 and Mod15Receipt.open(run, node, {}, on) == "",
+		"实收不在：不建账、界面空、日志写原数、不开新一笔")
+	t.check(not Mod15Receipt.pay(run, node, {"got": 1}) and not Mod15Receipt.leave(run, "x"), "实收不在：支付 / 离开没有服务可落，安静返回")
