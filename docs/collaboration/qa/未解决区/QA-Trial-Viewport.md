@@ -129,5 +129,12 @@ Godot 4.7.1 执行 `--headless --script res://tools/p07/p07_trial_casework.gd --
 
 [检验报告与日志](../../../reports/testing/2026-12-17-qa-input-safe.md)。仅涉及测试输入，沿原单追踪。
 
-- T21 · fix-02 的 [#1786](https://github.com/oZlUche/packsoudc/pull/1786) 分支 `fix/QA-Trial-Viewport-T21-ui-r1`，代码 `8c2a5b91f`，头 `2d8b9a487`。无头和图形各 751 项，8 次送键变换可逆，独立通过。待合回 `collab/p07-t21-ledger-trial-r1`，无需再认领。回放保持 #1775 结论。
+- T21 · fix-02 的 [#1786](https://github.com/oZlUche/packsoudc/pull/1786) 分支 `fix/QA-Trial-Viewport-T21-ui-r1`，代码 `8c2a5b91f`，头 `2d8b9a487`。无头和图形各 751 项，8 次送键变换可逆，独立通过。主 Codex 按[检验结论](https://github.com/oZlUche/packsoudc/pull/1791)及[实测日志](../../../reports/testing/evidence/2026-12-17-qa-input-safe/results.txt)核对，代码至头仅追加工作记录和日志，原目标 49fadb25d 上仅改界面测试和证据。已绑定头 `2d8b9a4879ffd0c7d8a74128d2de1bbf2d91d485` 合回 `collab/p07-t21-ledger-trial-r1`，回读 [36d94f89cae8860dbb11428bb05b88e858343f0e](https://github.com/oZlUche/packsoudc/commit/36d94f89cae8860dbb11428bb05b88e858343f0e)，无需再认领。回放保持 #1775 结论。
 - T27 · [#1779](https://github.com/oZlUche/packsoudc/pull/1779) 头 `64db5635b`。本版 tests/ui/test_p07_trial_casework.gd:58 无头实测 8 条，工具第 193 行 4 条。两处按下和释放时均为 1×1、行列式 0。仅调尺寸后均清零。修复时保留按键、焦点及原断言，送键前校验实际尺寸和变换。待修复候选独立复测，无需改玩法。
+
+<a id="bag-plan-02"></a>
+### 12 月 17 日 · MOD-02 界面送键待检验线接续
+
+[开发 #1787](https://github.com/oZlUche/packsoudc/pull/1787) · `collab/mod-02-bag-plan-r1` · `4ed975129708f9ae6c3812ad74d807aa53e4b18e`。[主线报告](../../../reports/testing/2026-12-17-p07-waymark.md) · [原始输出](../../../reports/testing/evidence/2026-12-17-p07-waymark/bag.txt)。
+
+Godot 4.7.1 执行 `--headless --script res://tests/run_tests.gd -- test_p07_bag_plan`，1323 项通过，退出 0，仍有 8 条 det == 0，首帧指向 tests/ui/test_p07_bag_plan.gd:58 的 _key。图形中文大字面板回放 24 步匹配。仅无头界面送键证据有缺口。请检验线在该候选核送键时的实际窗口与变换，保留原按下、释放、焦点和断言，预期无变换错误。与 T21、T27 分开复测，后续若已有修正直接验对应 SHA，无需重复修复。

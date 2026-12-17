@@ -31,3 +31,10 @@ run_route_search 生成 before 后没有执行取消就再次取值，不能证�
 ## 12 月 16 日 · 独立定向
 
 [#1600](https://github.com/oZlUche/packsoudc/pull/1600) 35c2e0e55，215 项退出 0。部分取件双路线、真实切槽、实际取消四份快照通过。整摞留在容器，手动拆摞无入口。跨章和最终合流待验。[输入、命令及范围](../../../reports/testing/2026-12-16-qa-4b-feint.md)。
+
+<a id="mod01-exit"></a>
+### MOD-01 · 12 月 17 日 · 保护套件退出残留待核
+
+[#1785](https://github.com/oZlUche/packsoudc/pull/1785) · `collab/mod-01-protection-r1` · `aae1058ed159c0ea0732a1e6068a48a16125a974`。[独立核验与命令](../../../reports/testing/2026-12-17-p07-waymark.md) · [两组日志](../../../reports/testing/evidence/2026-12-17-p07-waymark/protection.txt)。
+
+Godot 4.7.1 无头筛选 test_mod01 和 test_p06 test_settings 分别通过 125、843 项，退出 0。退出时分别残留对象 75857、153816 和资源 4201、6177，后者另有分配器及 RID 错误。仅影响退出清理结论，不能据此推定正式游戏泄漏或某一开关导致。请检验线对照 ea5163fb6 与同组旧用例，区分既有基线、测试收尾和真实运行残留。期望释放临时局及资源，保留写失败和重复提交负例与原断言。若已有同因记录并回原项。

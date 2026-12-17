@@ -1,0 +1,172 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_p07_trial_waymark」的套件：2 个
+最慢套件（仅计方法执行时间）
+  5515.9 ms  376 项  res://tests/ui/test_p07_trial_waymark.gd
+  3421.7 ms  39 项  res://tests/run/test_p07_trial_waymark.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  415 项断言，2 个套件，耗时 9539 ms
+======================================================
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+起点目标：[{ "id": 1, "type": "battle", "dist": 1, "why": "", "why_far": "" }, { "id": 5, "type": "event", "dist": 2, "why": "", "why_far": "" }, { "id": 6, "type": "battle", "dist": 2, "why": "", "why_far": "" }, { "id": 8, "type": "search", "dist": 3, "why": "progress", "why_far": "progress" }, { "id": 9, "type": "rest", "dist": 3, "why": "needs_far", "why_far": "" }]
+起点出路：[1, 2, 3, 18]
+
+| way | acts | mine | original (no 04P2) | verdict |
+|---|---|---|---|---|
+| six_nine | [["confirm", 6, false], ["confirm", 9, true], ["step", 3], ["step", 6]] | at 6 | steps 2 | used [6, 9] | time 0 | clock 0 | left 0 | marks 0 | at 6, time 2, clock 2 | met [] |
+| nine_six | [["confirm", 9, true], ["confirm", 6, false], ["step", 3], ["step", 6]] | at 6 | steps 2 | used [9, 6] | time 0 | clock 0 | left 0 | marks 0 | at 6, time 2, clock 2 | met [] |
+| six_only | [["confirm", 6, false], ["step", 3], ["step", 6]] | at 6 | steps 2 | used [6] | time 1 | clock 1 | left 1 | marks 0 | at 6, time 2, clock 2 | not_yet ["marks", "time"] |
+| one_only | [["confirm", 1, false], ["step", 3], ["step", 6]] | at 6 | steps 2 | used [] | time 2 | clock 2 | left 1 | marks 0 | at 6, time 2, clock 2 | not_yet ["marks", "time"] |
+| six_back | [["confirm", 6, false], ["step", 2], ["step", 0]] | at 0 | steps 2 | used [6] | time 1 | clock 1 | left 1 | marks 0 | at 0, time 2, clock 2 | not_yet ["where", "marks", "time"] |
+
+A2：每一项是「动作 → 结果」
+- 9 号不开远引预览：needs_far；开远引：3 条边
+- 1 号（1 条边）改星：at 0 | steps 0 | used [] | time 0 | clock 0 | left 1 | marks 0
+- 8 号（动过）确认：progress
+- 起点直接走 6 号：no_road；走到原地：stay
+- 改 6 后同一次确认再发：replay，动作数 1
+- 改 6 后读回：at 0 | steps 0 | used [] | time 0 | clock 0 | left 1 | marks 1
+- 改 6 后换章：at 0 | steps 0 | used [] | time 0 | clock 0 | left 2 | marks 0
+- 改满两次后再改 5 号：no_uses
+- 悔棋样本揭晓：["search"]；保留原类型：at 0 | steps 0 | used [] | time 0 | clock 0 | left 1 | marks 0
+- 悔棋样本两张都采用后同路：at 6 | steps 2 | used [6, 9] | time 0 | clock 0 | left 0 | marks 0，compare
+- 重开后旧副本回调：stale
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+STEP 01 open
+   ok  window open: at 0, two changes, no waymark, five targets, the map shows, goal folded
+STEP 02 goal
+   ok  Try it: the goal line shows
+STEP 03 preview
+   ok  6 picked: two edges, chances only, nothing spent
+STEP 04 far_need
+   ok  9 without Far Reach: cannot confirm (exactly three edges)
+STEP 05 six
+   ok  6 changed from two edges: one waymark, one change left
+STEP 06 six_nine
+   ok  six_nine: 6 in two steps, two different waymarks, time 0: met; original time 2
+STEP 07 nine_six
+   ok  nine_six: 6 in two steps, two different waymarks, time 0: met; original time 2
+STEP 08 six_only
+   ok  one waymark only: time 1, not met (marks, time)
+STEP 09 one_only
+   ok  1 is one edge: no waymark at all
+STEP 10 six_back
+   ok  away and back: the step back uses the waymark, still at 0
+STEP 11 hints
+   ok  hint 1: where / steps / time / waymarks; hint 2: distances step by step
+STEP 12 no_road
+   ok  no road from 0 to 6: refused, nothing moved
+STEP 13 regret_shown
+   ok  with Take Back: a single result waits, take or keep
+STEP 14 regret_keep
+   ok  kept the old type: no waymark, the use counts
+STEP 15 regret_route
+   ok  Take Back sample, both taken: the same walk, compared only
+STEP 16 resend
+   ok  the same confirm again: nothing recorded
+STEP 17 save
+   ok  read back after a step: at 3, the waymark used stays used
+STEP 18 chapter
+   ok  next chapter: the unused waymark lapses
+STEP 19 stale
+   ok  an older copy's callback: refused, the new copy unchanged
+STEP 20 undo
+   ok  step back: at 3 again, one waymark left
+STEP 21 focus
+   ok  keyboard: target, Far Reach, confirm → a step, step → step to 6, sample chip
+STEP 22 leave
+   ok  Back: the window goes, focus back on the opener
+STEP 23 reopen
+   ok  open again: a fresh start (goal folded, nothing done)
+STEP 24 close
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 24 steps · 0 mismatches
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+STEP 01 open
+   ok  narrow room: window 846 px wide ≤ 900
+   ok  window open: at 0, two changes, no waymark, five targets, the map shows, goal folded
+SHOT $TMPDIR/en/p07_t34_en_large_narrow_01_open.png
+STEP 02 goal
+   ok  Try it: the goal line shows
+STEP 03 preview
+   ok  6 picked: two edges, chances only, nothing spent
+SHOT $TMPDIR/en/p07_t34_en_large_narrow_03_preview.png
+STEP 04 far_need
+   ok  9 without Far Reach: cannot confirm (exactly three edges)
+SHOT $TMPDIR/en/p07_t34_en_large_narrow_04_far_need.png
+STEP 05 six
+   ok  6 changed from two edges: one waymark, one change left
+STEP 06 six_nine
+   ok  six_nine: 6 in two steps, two different waymarks, time 0: met; original time 2
+SHOT $TMPDIR/en/p07_t34_en_large_narrow_06_six_nine.png
+STEP 07 nine_six
+   ok  nine_six: 6 in two steps, two different waymarks, time 0: met; original time 2
+STEP 08 six_only
+   ok  one waymark only: time 1, not met (marks, time)
+SHOT $TMPDIR/en/p07_t34_en_large_narrow_08_six_only.png
+STEP 09 one_only
+   ok  1 is one edge: no waymark at all
+STEP 10 six_back
+   ok  away and back: the step back uses the waymark, still at 0
+SHOT $TMPDIR/en/p07_t34_en_large_narrow_10_six_back.png
+STEP 11 hints
+   ok  hint 1: where / steps / time / waymarks; hint 2: distances step by step
+SHOT $TMPDIR/en/p07_t34_en_large_narrow_11_hints.png
+STEP 12 no_road
+   ok  no road from 0 to 6: refused, nothing moved
+SHOT $TMPDIR/en/p07_t34_en_large_narrow_12_no_road.png
+STEP 13 regret_shown
+   ok  with Take Back: a single result waits, take or keep
+SHOT $TMPDIR/en/p07_t34_en_large_narrow_13_regret_shown.png
+STEP 14 regret_keep
+   ok  kept the old type: no waymark, the use counts
+SHOT $TMPDIR/en/p07_t34_en_large_narrow_14_regret_keep.png
+STEP 15 regret_route
+   ok  Take Back sample, both taken: the same walk, compared only
+SHOT $TMPDIR/en/p07_t34_en_large_narrow_15_regret_route.png
+STEP 16 resend
+   ok  the same confirm again: nothing recorded
+STEP 17 save
+   ok  read back after a step: at 3, the waymark used stays used
+STEP 18 chapter
+   ok  next chapter: the unused waymark lapses
+SHOT $TMPDIR/en/p07_t34_en_large_narrow_18_chapter.png
+STEP 19 stale
+   ok  an older copy's callback: refused, the new copy unchanged
+STEP 20 undo
+   ok  step back: at 3 again, one waymark left
+STEP 21 focus
+   ok  keyboard: target, Far Reach, confirm → a step, step → step to 6, sample chip
+STEP 22 leave
+   ok  Back: the window goes, focus back on the opener
+STEP 23 reopen
+   ok  open again: a fresh start (goal folded, nothing done)
+STEP 24 close
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 24 steps · 0 mismatches
+14ffaa917348fbb2ab7527ca96473ff133a5ed94021a1f19abb0bb1ef431e51b  en/p07_t34_en_large_narrow_01_open.png
+28d18ee163945195569fdb12cec93fd877f515acf743e8e8be21878e77ec64a6  en/p07_t34_en_large_narrow_03_preview.png
+00d26287ffabce3fc9a1610e40c868b1e3d1445b7a5529bf46a872b80402b45e  en/p07_t34_en_large_narrow_04_far_need.png
+03971f5f6f7faf9cd5afa4e1f80e41afbcc8a37bd22b685d155a80ce9562bd2a  en/p07_t34_en_large_narrow_06_six_nine.png
+54449ca76d06e539138f71849d19c7a1bfe3ae27e2de619491b7da502f8553f7  en/p07_t34_en_large_narrow_08_six_only.png
+7b26ae41ce0a5625212a9c917ee0d653b8f1f5e63d465b83abb5f098ff4af681  en/p07_t34_en_large_narrow_10_six_back.png
+9f17c5a147cc4a7fc03a630f2f3a59c070ebb8ba4daff368f329def4bb7abdc6  en/p07_t34_en_large_narrow_11_hints.png
+4603efc692198d6340b089f6647fd35fd9c6942da1f376fe39a10444ad03d0ca  en/p07_t34_en_large_narrow_12_no_road.png
+736bb70ad9cc83117a2edd42d0ed5c1987d71a21877607afff5e648091a189ab  en/p07_t34_en_large_narrow_13_regret_shown.png
+9558061eae94375f0b64005ecf5ab3a0052bc37e2697b1005c0c68335aecc8a3  en/p07_t34_en_large_narrow_14_regret_keep.png
+91d40483ec39a44c4ac88aec2c8643704815abf68247a434474923509e46f0f0  en/p07_t34_en_large_narrow_15_regret_route.png
+61756a4cbee08f50d07e622166aea0c8d1a391438d7851d6fed5a94e420932a6  en/p07_t34_en_large_narrow_18_chapter.png
