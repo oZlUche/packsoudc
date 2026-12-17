@@ -517,25 +517,25 @@ func judge() -> Dictionary:
 
 
 ## Hints, one level at a time: 1 = where the first fight was and how much shield is missing (two lines), 2 = the
-## rule that sets it. [{code, args}]; never names a node to change
+## rule that sets it. [{level, code, args}]; never names a node to change
 func hint(level: int) -> Array:
 	var out: Array = []
 	if level <= 0 or not goal():
 		return out
 	var j := judge()
 	if String(j["state"]) == V_PLAN:
-		out.append({"code": "walk", "args": []})
+		out.append({"level": 1, "code": "walk", "args": []})
 	else:
 		if int(j["node"]) == GOAL_NODE:
-			out.append({"code": "where_ok", "args": [GOAL_NODE]})
+			out.append({"level": 1, "code": "where_ok", "args": [GOAL_NODE]})
 		else:
-			out.append({"code": "where_early", "args": [int(j["node"]), GOAL_NODE]})
+			out.append({"level": 1, "code": "where_early", "args": [int(j["node"]), GOAL_NODE]})
 		if int(j["short"]) > 0:
-			out.append({"code": "short", "args": [int(j["shield"]), NEED, int(j["short"])]})
+			out.append({"level": 1, "code": "short", "args": [int(j["shield"]), NEED, int(j["short"])]})
 		else:
-			out.append({"code": "enough", "args": [int(j["shield"]), NEED]})
+			out.append({"level": 1, "code": "enough", "args": [int(j["shield"]), NEED]})
 	if level >= 2:
-		out.append({"code": "rule", "args": [int(K.NUMBERS["p3_first"]), int(K.NUMBERS["p3_later"])]})
+		out.append({"level": 2, "code": "rule", "args": [int(K.NUMBERS["p3_first"]), int(K.NUMBERS["p3_later"])]})
 	return out
 #endregion
 
@@ -620,5 +620,153 @@ static func chances_a1(seed_used: int = P.SEED) -> Array:
 		var lk := t.look(int(id))
 		out.append({"id": int(id), "from": String(lk["from"]), "total": float(lk["total"]), "chances": lk["chances"], "out": lk["out"],
 			"why": String(lk["why"])})
+	return out
+#endregion
+
+
+#region A2: steps and boundaries
+## Run [param steps] from a fresh [param at]. A step: [op, arg]; ops: pick, cancel, confirm (a new request for the
+## pick shown), again (the last request once more), stale (a request for the pick before the last change), choose,
+## end, step, back, walk, reset, reload (save, a JSON round trip, read back), switch.
+## {trial, whys (one per step), got {...} (see [method got_of])}
+static func run_steps(steps: Array, at: String = S_STD) -> Dictionary:
+	var t := fresh(at)
+	var start := JSON.stringify(t.practice.graph().to_dict())
+	var whys: Array = []
+	var draws: Array = []
+	var repeat := false
+	var same_back := true
+	var last_req := {}
+	var vers: Array = [t.ver]
+	var k := 0
+	for raw in steps:
+		var st: Array = raw
+		var op := String(st[0])
+		var r := {}
+		match op:
+			"pick":
+				r = t.pick(int(st[1]))
+			"cancel":
+				r = t.cancel()
+			"confirm":
+				k += 1
+				last_req = {"id": "s%d" % k, "ver": t.ver}
+				r = t.confirm(last_req)
+				if bool(r["ok"]) and not bool(r["res"].get("repeat", false)):
+					draws.append("%d:%s" % [int(r["res"]["id"]), "/".join(PackedStringArray(r["res"]["types"]))])
+			"again":
+				r = t.confirm(last_req)
+				repeat = repeat or bool(r["res"].get("repeat", false))
+			"stale":
+				k += 1
+				r = t.confirm({"id": "s%d" % k, "ver": int(vers[maxi(0, vers.size() - 2)])})
+			"choose":
+				r = t.choose(int(st[1]))
+			"end":
+				r = t.end_plan()
+			"step":
+				r = t.step()
+			"back":
+				r = t.back()
+			"walk":
+				r = t.walk_all()
+			"reset":
+				r = t.reset()
+			"reload":
+				var before := JSON.stringify([t.practice.record["changed"], t.practice.pending(), t.left(), t.phase])
+				t = load_back(JSON.parse_string(JSON.stringify(t.save())))
+				var after := JSON.stringify([t.practice.record["changed"], t.practice.pending(), t.left(), t.phase])
+				same_back = same_back and before == after
+				r = _done()
+			"switch":
+				r = t.switch(String(st[1]))
+		whys.append(String(r.get("why", "")))
+		if vers.back() != t.ver:
+			vers.append(t.ver)
+	var got := got_of(t)
+	got["draws"] = draws
+	got["repeat"] = repeat
+	got["same_back"] = same_back
+	got["graph_same"] = JSON.stringify(t.practice.graph().to_dict()) == start
+	return {"trial": t, "whys": whys, "got": got}
+
+
+## What a row checks, read from the trial: uses left, verdict, first fight node and shield, later fights' shields,
+## changed nodes, nodes arrived at, fight rows, arrivals logged, a result waiting, the phase
+static func got_of(t: P07TrialStar) -> Dictionary:
+	var j := t.judge()
+	var later: Array = []
+	for b in j["later"]:
+		later.append(int(b["shield"]))
+	var changed: Array = []
+	for c in j["changed"]:
+		changed.append(int(c["id"]))
+	var arrivals := 0
+	for line in t.practice.record.get("log", []):
+		if String((line as Dictionary).get("act", "")) == "arrive_changed":
+			arrivals += 1
+	return {"left": t.left(), "state": String(j["state"]), "met": bool(j["met"]), "node": int(j["node"]),
+		"shield": int(j["shield"]), "later": later, "changed": changed, "arrived": j["arrived"],
+		"fights": (t.practice.record["battles"] as Array).size(), "arrivals": arrivals,
+		"pending": not t.practice.pending().is_empty(), "phase": t.phase, "here": t.here()}
+
+
+## A2 rows: {name, sample, steps, whys, want {...}}. A want key "draws_repeat": every confirm drew the same.
+const A2 := [
+	{"name": "cancel_free", "sample": S_STD, "steps": [["pick", 1], ["cancel"], ["end"], ["walk"]],
+		"whys": ["", "", "", ""], "want": {"left": 2, "state": V_EARLY, "node": 1, "shield": 16, "changed": []}},
+	{"name": "no_undo_after_reveal", "sample": S_STD, "steps": [["pick", 1], ["confirm"], ["cancel"]],
+		"whys": ["", "", X_NO_DRAFT], "want": {"left": 1, "changed": [1], "state": V_PLAN}},
+	{"name": "read_back_locked", "sample": S_STD, "steps": [["pick", 1], ["confirm"], ["reload"], ["pick", 1], ["end"], ["walk"]],
+		"whys": ["", "", "", R.N_CHANGED, "", ""], "want": {"left": 1, "changed": [1], "same_back": true, "state": V_MET, "node": 11, "shield": 8}},
+	{"name": "retry_same_seed", "sample": S_STD, "steps": [["pick", 1], ["confirm"], ["reset"], ["pick", 1], ["confirm"]],
+		"whys": ["", "", "", "", ""], "want": {"left": 1, "changed": [1], "draws_repeat": true}},
+	{"name": "two_waits_read_back", "sample": S_TWO, "steps": [["pick", 1], ["confirm"], ["reload"], ["end"], ["choose", 0], ["end"], ["walk"]],
+		"whys": ["", "", "", R.W_PENDING, "", "", ""], "want": {"left": 1, "changed": [1], "same_back": true, "pending": false, "state": V_MET, "met": false}},
+	{"name": "later_fight", "sample": S_STD, "steps": [["pick", 6], ["confirm"], ["end"], ["walk"]],
+		"whys": ["", "", "", ""], "want": {"state": V_EARLY, "node": 1, "shield": 8, "later": [4], "fights": 2}},
+	{"name": "later_fight_none", "sample": S_STD, "steps": [["end"], ["walk"]],
+		"whys": ["", ""], "want": {"state": V_EARLY, "node": 1, "shield": 16, "later": [8], "fights": 2}},
+	{"name": "arrive_back_again", "sample": S_STD, "steps": [["pick", 1], ["confirm"], ["end"], ["step"], ["back"], ["step"], ["walk"]],
+		"whys": ["", "", "", "", "", "", ""], "want": {"arrived": [1], "arrivals": 1, "fights": 1, "state": V_MET, "node": 11}},
+	{"name": "fight_back_again", "sample": S_STD, "steps": [["end"], ["step"], ["back"], ["step"], ["walk"]],
+		"whys": ["", "", "", "", ""], "want": {"fights": 2, "state": V_EARLY, "node": 1, "shield": 16, "later": [8]}},
+	{"name": "repeat_click", "sample": S_STD, "steps": [["pick", 1], ["pick", 1], ["confirm"], ["again"], ["pick", 1]],
+		"whys": ["", "", "", "", R.N_CHANGED], "want": {"left": 1, "repeat": true, "changed": [1]}},
+	{"name": "stale", "sample": S_STD, "steps": [["pick", 1], ["pick", 6], ["stale"]],
+		"whys": ["", "", X_STALE], "want": {"left": 2, "changed": []}},
+	{"name": "protected", "sample": S_STD, "steps": [["pick", 14], ["pick", 17], ["confirm"]],
+		"whys": [R.N_HUNTER, R.N_ANCHOR, X_NO_PICK], "want": {"left": 2, "changed": [], "graph_same": true}},
+	{"name": "too_far", "sample": S_STD, "steps": [["pick", 11], ["pick", 19], ["pick", 5]],
+		"whys": [R.N_FAR, R.N_NEEDS_FAR, X_OFF], "want": {"left": 2, "graph_same": true}},
+	{"name": "walk_first", "sample": S_STD, "steps": [["step"], ["pick", 1], ["end"], ["pick", 1], ["confirm"]],
+		"whys": [X_PLANNING, "", "", X_WALKING, X_WALKING], "want": {"left": 2, "changed": [], "phase": PH_WALK}},
+	{"name": "battle_only", "sample": S_ONLY, "steps": [["pick", 1], ["pick", 3], ["confirm"]],
+		"whys": [R.N_NO_CANDIDATE, R.N_NO_CANDIDATE, X_NO_PICK], "want": {"left": 2, "changed": [], "graph_same": true}},
+	{"name": "special_only", "sample": S_SPECIAL, "steps": [["pick", 1], ["pick", 4], ["confirm"]],
+		"whys": [R.N_SPECIAL, R.N_SPECIAL, X_NO_PICK], "want": {"left": 2, "changed": [], "graph_same": true}},
+	{"name": "build_fail", "sample": S_FAIL, "steps": [["pick", 10], ["confirm"], ["confirm"]],
+		"whys": ["", P.X_BUILD, P.X_BUILD], "want": {"left": 2, "changed": [], "graph_same": true}},
+]
+
+
+## What a row missed: [key, want, got] (empty = met)
+static func misses(row: Dictionary) -> Array:
+	var ran := run_steps(row["steps"], String(row["sample"]))
+	var out: Array = []
+	if str(ran["whys"]) != str(row["whys"]):
+		out.append(["whys", row["whys"], ran["whys"]])
+	var got: Dictionary = ran["got"]
+	var want: Dictionary = row["want"]
+	for k in want:
+		if k == "draws_repeat":
+			var d: Array = got["draws"]
+			var same := d.size() >= 2
+			for x in d:
+				same = same and x == d[0]
+			if same != bool(want[k]):
+				out.append([k, want[k], d])
+		elif str(got.get(k, null)) != str(want[k]):
+			out.append([k, want[k], got.get(k, null)])
 	return out
 #endregion
