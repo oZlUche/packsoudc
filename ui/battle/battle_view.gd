@@ -264,7 +264,9 @@ static func block_tip(p_panel: CombatantPanel) -> String:
 
 static func block_tip_parts(p_panel: CombatantPanel) -> Dictionary:
 	var lines: Array[String] = []
-	for i in p_panel.block_layers.size():
+	if not p_panel.block_pick.is_empty():     # P07-L1-20：马库斯协防 —— 主盾、副盾折算、其他来源、生效
+		lines.append_array(P07MarcusGuardRun.lines(p_panel.block_pick, p_panel.item_names))
+	for i in (0 if not p_panel.block_pick.is_empty() else p_panel.block_layers.size()):
 		var l: Dictionary = p_panel.block_layers[i]
 		var who := UiText.t("battle.innate") if String(l["id"]) == "innate" else String(p_panel.item_names.get(int(l["uid"]), l["id"]))
 		lines.append("%s %d%s" % [who, int(l["value"]), UiText.t("battle.block_active") if i == 0 else UiText.t("battle.block_spare")])

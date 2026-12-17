@@ -115,7 +115,10 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 	card.tip = panel.tip
 	_canvas.add_child(card)
 	card.refresh(run)
-	run.board.changed.connect(card.refresh.bind(run))     # 局外 / 一局里的加成跟包无关，但开着窗时便宜地跟一下
+	run.board.changed.connect(card.refresh.bind(run))
+	if panel.guard_note != null:     # P07-L1-20：协防那一行挪到人物卡下面（棋盘下的数值栏已经贴着窗底）
+		panel.guard_note.get_parent().remove_child(panel.guard_note)
+		_canvas.add_child(panel.guard_note)     # 局外 / 一局里的加成跟包无关，但开着窗时便宜地跟一下
 	body_board = BodyPanel.new().setup(font)     # 465 试做
 	_canvas.add_child(body_board)
 	favor = FavorPanel.new()     # 388：奉神时右边加一栏神恩
@@ -300,6 +303,8 @@ func _layout() -> void:
 	nameplate.custom_minimum_size = Vector2(want_plate.x / k, 0.0)
 	nameplate.size = Vector2(want_plate.x / k, want_plate.y / k)
 	card.position = Vector2(col_x, float(plate.get("y", 78)) + want_plate.y + CARD_GAP)
+	if panel.guard_note != null and panel.guard_note.get_parent() == _canvas:
+		panel.guard_note.position = card.position + Vector2(0.0, card.get_combined_minimum_size().y + CARD_GAP)
 	var right_x := col_x + float(col.get("width", 272))
 	if body_board != null:
 		body_board.position = Vector2(right_x + BODY_GAP, float(plate.get("y", 78)) - 18.0)

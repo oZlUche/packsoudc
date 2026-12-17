@@ -64,3 +64,75 @@ static func off_pick(rt: CombatantRuntime, shields: Dictionary) -> Dictionary:
 	r["value"] = int(r["win"])
 	r["uid"] = int(r["win_uid"])
 	return r
+
+
+#region A2 玩家看得见的差额
+const TEXT := {
+	"title": ["协防", "Guard"],
+	"note": ["格挡 %s · 原规则 %s", "Block %s · normal rule %s"],
+	"main": ["主盾 %s %s（全额）", "Main shield %s %s (full)"],
+	"second": ["副盾 %s %s → +%s", "Second shield %s %s → +%s"],
+	"seconds": ["副盾合计 %s × 40%% = %s", "Second shields %s × 40%% = %s"],
+	"group": ["盾组 %s", "Shield group %s"],
+	"other": ["其他来源 %s %s", "Other source %s %s"],
+	"won_group": ["生效：盾组 %s（主盾 %s）", "In effect: shield group %s (main %s)"],
+	"won_other": ["当前由其他来源提供格挡：%s %s", "Block comes from another source now: %s %s"],
+	"none": ["没有格挡", "No Block"],
+	"rule": ["只对马库斯本人：最高的一面盾全额，其余每面按自身格挡的 40% 计入，再与其他来源取高；加固、破绽另加一次。", "Marcus only: the highest shield counts in full, every other shield adds 40% of its own Block, then the group is compared with other sources. Fortified and Exposed apply once."],
+	"innate": ["天生", "Innate"],
+	"temp": ["临时", "Temporary"],
+	"faith": ["信仰", "Faith"],
+}
+
+
+static func tx(key: String) -> String:
+	var row: Array = TEXT.get(key, ["", ""])
+	return String(row[1] if UiText.lang == "en" else row[0])
+
+
+## 一个编译结果（预览与真打同一条）此刻的协防对照：{on, value, off_value, pick, off}（value / off_value 是整点，
+## 按战斗内核的取整）。没挂规则（不是马库斯、开关没开）on = false，value = off_value = 原规则
+static func view_of(spec: CombatantSpec) -> Dictionary:
+	if spec == null:
+		return {"on": false, "value": 0, "off_value": 0, "pick": {}, "off": {}}
+	var rt := CombatantRuntime.from_spec(spec, 0)
+	var shields := shields_of(spec)
+	var off := off_pick(rt, shields)
+	var on := rt.block_rule.is_valid()
+	var pick := rt.block_pick() if on else off
+	return {"on": on, "value": StatMath.to_int(int(pick.get("value", 0))), "off_value": StatMath.to_int(int(off.get("value", 0))),
+		"pick": pick, "off": off}
+
+
+## 来源的显示名：物品层用 [param names]（uid → 名字），天生 / 临时 / 信仰用固定词
+static func name_of(uid: int, id: StringName, names: Dictionary) -> String:
+	if uid > 0:
+		return String(names.get(uid, id))
+	if String(id) == "innate" or uid == 0:
+		return tx("innate")
+	return String(names.get(uid, tx("temp")))
+
+
+## 明细行（悬浮窗、回放、战前都用这一份）：主盾、各副盾折算、副盾合计、其他来源、生效
+static func lines(pick: Dictionary, names: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	if pick.is_empty() or (int(pick.get("main", -1)) < 0 and int(pick.get("other_value", 0)) <= 0):
+		out.append(tx("none"))
+		return out
+
+	if int(pick.get("main", -1)) >= 0:
+		out.append(tx("main") % [name_of(int(pick["main"]), pick.get("main_id", &""), names), G.shown(int(pick["main_value"]))])
+		for s in pick.get("seconds", []):
+			var row := s as Dictionary
+			out.append(tx("second") % [name_of(int(row["uid"]), row.get("id", &""), names), G.shown(int(row["value"])), G.shown(int(row["part"]))])
+		if (pick.get("seconds", []) as Array).size() > 1:
+			out.append(tx("seconds") % [G.shown(int(pick["second_sum"])), G.shown(int(pick["second_part"]))])
+		out.append(tx("group") % G.shown(int(pick["group"])))
+	if int(pick.get("other_value", 0)) > 0:
+		out.append(tx("other") % [name_of(int(pick["other_uid"]), pick.get("other_id", &""), names), G.shown(int(pick["other_value"]))])
+	if String(pick.get("win_from", "")) == G.WIN_GROUP:
+		out.append(tx("won_group") % [G.shown(int(pick["win"])), name_of(int(pick["main"]), pick.get("main_id", &""), names)])
+	elif String(pick.get("win_from", "")) == G.WIN_OTHER:
+		out.append(tx("won_other") % [name_of(int(pick["other_uid"]), pick.get("other_id", &""), names), G.shown(int(pick["other_value"]))])
+	return out
+#endregion

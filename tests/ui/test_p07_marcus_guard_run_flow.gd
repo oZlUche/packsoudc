@@ -86,3 +86,119 @@ static func frame_off(t: TestCase, root: Window) -> void:
 			t.eq([rt.block_rule.is_valid(), rt.stat_int(BattleStats.BLOCK)], [false, 5], "%s：原规则 5" % row[0])
 		_free(g)
 	Formal.FlowSupport.cleanup(PREFIX)
+
+
+const InventoryPanelScript := preload("res://ui/game/inventory_panel.gd")
+
+
+## 这一局地图上第一个普通战斗点的敌人（真实内容），没有 = null
+static func _foe(flow: GameFlow, run: RunState) -> CombatantSpec:
+	for id in run.map.node_ids():
+		var n: MapNode = run.map.get_node(id)
+		if n.type == &"battle" and not n.content.is_empty():
+			return EnemyKit.spec_of(n.content, flow.enemies, run.events.pool, flow.items)
+	return null
+
+
+## 一场真打：玩家第一次被直接打中时实际挡掉的点数与记的来源（回放读的就是这份日志）
+static func _first_block(me: CombatantSpec, foe: CombatantSpec) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var result := BattleSim.run(me, foe, rng)
+	for e in result.log:
+		var ev := e as BattleEvent
+		if ev.name == BattleEvent.DAMAGE and ev.side == 0 and int(ev.payload.get("block", 0)) > 0:
+			return {"block": StatMath.to_int(int(ev.payload["block"])), "uid": int(ev.payload.get(DamageResolver.BLOCK_UID, -999)),
+				"amount": StatMath.to_int(int(ev.payload.get("amount", 0))), "initial": result.initial}
+	return {"initial": result.initial}
+
+
+static func frame_preview(t: TestCase, root: Window) -> void:
+	t.begin("P07-L1-20 A2 · 背包棋盘下「协防 · 格挡 N · 原规则 M」随装备挪动刷新，停上去看主盾、副盾折算、生效；布鲁图斯没有这一行")
+	var got := _go(root, &"marcus", true)
+	var g: Node = got[0]
+	var flow: GameFlow = got[1]
+	var run: RunState = got[2]
+	if run == null:
+		t.check(false, "马库斯出发")
+		_free(g)
+		return
+	UiText.lang = "zh"
+	var panel = InventoryPanelScript.new()
+	panel.setup(run, g.font if g.get("font") != null else ThemeDB.fallback_font)
+	root.add_child(panel)
+	var note: P07MarcusGuardRunNote = panel.guard_note
+	t.check(note != null, "马库斯这一局：棋盘下有协防一行")
+	if note == null:
+		panel.free()
+		_free(g)
+		return
+	t.check(not note.visible or note.line_text().contains("原规则"), "没盾时：%s" % note.line_text())
+	var a := ItemInstance.create(flow.items.get_def(&"round_shield"))
+	run.board.try_add(a, true)
+	t.eq(note.line_text(), "协防 · 格挡 5 · 原规则 5", "放进一面圆盾：5 / 5")
+	var b := ItemInstance.create(flow.items.get_def(&"round_shield"))
+	run.board.try_add(b, true)
+	t.eq(note.line_text(), "协防 · 格挡 7 · 原规则 5", "再放一面：7 / 5")
+	var tip := note.tip_text()
+	t.check(tip.contains("主盾") and tip.contains("副盾") and tip.contains("+2") and tip.contains("生效：盾组 7") and tip.contains("只对马库斯本人"), "悬浮窗：%s" % tip)
+	run.board.remove(b.uid)
+	t.eq(note.line_text(), "协防 · 格挡 5 · 原规则 5", "拿走一面：回到 5（预览不改装备）")
+	t.eq(run.board.get_item(a.uid) != null, true, "剩下那面还在原处")
+	panel.free()
+	_free(g)
+	var got2 := _go(root, &"brutus", true)
+	var g2: Node = got2[0]
+	if got2[2] != null:
+		var p2 = InventoryPanelScript.new()
+		p2.setup(got2[2], ThemeDB.fallback_font)
+		root.add_child(p2)
+		t.eq(p2.guard_note, null, "布鲁图斯：没有这一行")
+		p2.free()
+	_free(g2)
+	Formal.FlowSupport.cleanup(PREFIX)
+
+
+static func frame_battle(t: TestCase, root: Window) -> void:
+	t.begin("P07-L1-20 A2 · 真打一场（地图上第一个普通战斗点的真实敌人）：首次被直接打中时开协防挡得更多、记主盾；回放面板写格挡 7 与明细")
+	var got := _go(root, &"marcus", true)
+	var g: Node = got[0]
+	var flow: GameFlow = got[1]
+	var run: RunState = got[2]
+	if run == null:
+		t.check(false, "马库斯出发")
+		_free(g)
+		return
+	UiText.lang = "zh"
+	for i in 2:
+		run.board.try_add(ItemInstance.create(flow.items.get_def(&"round_shield")), true)
+	var foe := _foe(flow, run)
+	t.check(foe != null, "找到真实敌人")
+	if foe == null:
+		_free(g)
+		return
+	var me := run.compile_player()
+	var on := _first_block(me, foe)
+	var me_off := run.compile_player()
+	me_off.block_rule = Callable()     # 关闭对照：同一份装备、同一个敌人、同一颗种子
+	var off := _first_block(me_off, _foe(flow, run))
+	t.check(on.has("block") and off.has("block"), "两边都被直接打中过（开 %s / 关 %s）" % [on.get("block", "-"), off.get("block", "-")])
+	if on.has("block") and off.has("block"):
+		t.eq([off["block"], on["block"]], [mini(5, int(off["amount"]) + int(off["block"])), mini(7, int(on["amount"]) + int(on["block"]))], "首击：关挡 min(5, 伤害)，开挡 min(7, 伤害)")
+		var mainu := int(P07MarcusGuardRun.view_of(me)["pick"]["main"])
+		t.eq(on["uid"], mainu, "开：记主盾（只记一次）")
+	var panel := CombatantPanel.new()
+	root.add_child(panel)
+	panel.item_names = CombatantSpec.item_names(me, flow.items)
+	panel.reset((on["initial"]["sides"] as Array)[0])
+	t.eq(panel.block_value(), 7, "回放面板：格挡 7")
+	var text := Glossary.strip_bbcode(BattleView.block_tip(panel))
+	t.check(text.contains("主盾") and text.contains("副盾") and text.contains("生效：盾组 7") and not text.contains("备用"), "回放悬浮窗：%s" % text)
+	var plain := CombatantPanel.new()
+	root.add_child(plain)
+	plain.reset((off["initial"]["sides"] as Array)[0])
+	t.eq([plain.block_value(), plain.block_pick.is_empty()], [5, true], "关闭对照的回放：5，没有协防明细")
+	panel.queue_free()
+	plain.queue_free()
+	_free(g)
+	Formal.FlowSupport.cleanup(PREFIX)

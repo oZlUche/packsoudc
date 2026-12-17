@@ -25,6 +25,8 @@ var tip: HoverTip
 var fuse_note: FuseNote = null
 ## 216：棋盘下的数值栏（容器屏把它摘出去摆到「全部拾取」那一行，[method detach_strip]）
 var strip: StatsStrip
+## P07-L1-20：马库斯协防那一行（这一局有协防才建，[P07MarcusGuardRunNote]）
+var guard_note: P07MarcusGuardRunNote = null
 var _strip_box: MarginContainer
 ## 255 补充一：棋盘坐的九格宽位子（[method hold_nine] 之后才有）
 var nine: BoardNine = null
@@ -186,6 +188,9 @@ func _build() -> void:
 	strip = StatsStrip.new()
 	strip.set_width(strip_width())
 	_strip_box.add_child(strip)
+	if P07MarcusGuardRun.active(_run):
+		guard_note = P07MarcusGuardRunNote.new()     # P07-L1-20：挪动装备时跟着数值栏一起刷新
+		left.add_child(guard_note)
 
 	if _drag == null:
 		_drag = DragLayer.new()
@@ -217,6 +222,8 @@ func _build() -> void:
 	tip.watch(board_view)
 	tip.quiet_on(self, _quiet_check)
 	strip.tip = tip
+	if guard_note != null:
+		guard_note.tip = tip
 	board_view.item_double_clicked.connect(quick_move)
 	board_view.actions_for = board_actions     # 230：右键 = 钉住悬浮窗（信物奉为主信仰改成按钮）
 	_guard_ground_exit()
@@ -631,7 +638,10 @@ func _refresh_readout() -> void:
 	_refresh_earth()
 	if strip != null:
 		strip.set_width(strip_width())
-		strip.refresh(_run.compile_player(), _run)     # 129：超重那张的档名变色由数值栏管
+		var spec := _run.compile_player()
+		strip.refresh(spec, _run)     # 129：超重那张的档名变色由数值栏管
+		if guard_note != null:
+			guard_note.show_spec(spec, _run.items)     # P07-L1-20
 
 
 ## 419：奉大地之神时描出大地 / 穹顶 / 支柱（支柱拿了【支柱】牌才有）、基石的加成行
