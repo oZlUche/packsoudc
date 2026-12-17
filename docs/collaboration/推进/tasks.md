@@ -5,7 +5,9 @@
 
 **新开发线程**　按[接入说明](新开发线程接入.md)留言报到。主 Codex 在[发布表](发布/README.md)按线程指定首单与后续顺序，分别核算待接余量。少于 3 张时评估补单。
 
-## 当前派单 · P07 万神院往返、改星和先手准备
+## 当前派单 · P07 偷取、行动余量与偷袭先手
+
+[三线交件与设计答复](acceptance.md#six-trials) · [同版预检与本轮定向](../../reports/testing/2026-12-17-p07-six-trials.md)
 
 [求饶交件与设计答复](acceptance.md#ransom-case) · [三项定向核验](../../reports/testing/2026-12-17-p07-rounds-star-headstart.md)
 
@@ -17,11 +19,11 @@
 
 | 线程 | 已认领 | 按序待接 | 补前 → 补后 |
 |---|---|---|---|
-| claude-1 | [T07 大地与狩猎往返](https://github.com/oZlUche/packsoudc/pull/1749) | [T19 战后留下伤药](发布/P07-T19.md) → [T22 佯退与必闪](发布/P07-T22.md) → [T25 赶在来袭前补回闪避](发布/P07-T25.md) | 3 → 3 |
-| claude-2 | [T16 改星留盾](https://github.com/oZlUche/packsoudc/pull/1752) | [T21 留一次机会](发布/P07-T21.md) → [T24 留货与闪避](发布/P07-T24.md) → [T27 第二手九成](发布/P07-T27.md) | 3 → 3 |
-| claude-3 | [T23 先手准备](https://github.com/oZlUche/packsoudc/pull/1754) | [T26 偷袭削血还是抢先命中](发布/P07-T26.md) → [T28 原地再挑战](发布/P07-T28.md) → [T29 三次预查降低搜索遇敌率](发布/P07-T29.md) | 2 → 3 |
+| claude-1 | [T19 战后留下伤药](https://github.com/oZlUche/packsoudc/pull/1759) | [T22 佯退与必闪](发布/P07-T22.md) → [T25 补回闪避](发布/P07-T25.md) → [T17 万神院六题入口](发布/P07-T17.md) | 2 → 3 |
+| claude-2 | [T21 留一次机会](https://github.com/oZlUche/packsoudc/pull/1760) | [T24 留货与闪避](发布/P07-T24.md) → [T27 第二手九成](发布/P07-T27.md) → [T30 鉴定双选](发布/P07-T30.md) | 2 → 3 |
+| claude-3 | [T26 偷袭削血还是抢先命中](https://github.com/oZlUche/packsoudc/pull/1758) | [T28 原地再挑战](发布/P07-T28.md) → [T29 预查降风险](发布/P07-T29.md) → [T31 放弃初选换件](发布/P07-T31.md) | 2 → 3 |
 
-[T20 已交](https://github.com/oZlUche/packsoudc/pull/1751)。三线的 T28 已在 [#1753](https://github.com/oZlUche/packsoudc/pull/1753) 发布，接在 T26 后。T29 独立取 L2-12。T17 等目录，T30 未派。P06-6 原条件保留。
+T07、T16、T23 已交件。前两线为同号接力。T19 记录所称「最后一张」已过期，一线无需等单。T17 由一线负责公共入口。T30、T31 各取 L2-12 的独立副本，互不写对方文件。P06-6 原条件保留。
 
 [发布表与唯一分支](发布/README.md#trials) · [可选挑战设计](发布/可选挑战.md) · [未分配任务和增线](发布/任务储备.md) · [后续修复通过独立验收后由主 Codex 合并](../qa/README.md#repair-merge)
 

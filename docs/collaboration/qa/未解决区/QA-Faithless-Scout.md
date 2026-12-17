@@ -92,3 +92,8 @@
 ### 12 月 17 日 · 战前四秒取帧补证
 
 [L1-22 #1731](https://github.com/oZlUche/packsoudc/pull/1731) 4f2bbd73f，[命令与输出](../../../reports/testing/2026-12-17-p07-honor-seed.md)。目标 20 已显示开战键，中文大号窄版工具第 3、5 帧的两盘之间仍见「挑一个出生点」。预期选完出生点后收起。请沿既有记录核正常进入与工具快进的差异，未确认正式流程受影响。
+
+<a id="t23-input"></a>
+### T23 失血与抽样 · 12 月 17 日
+
+[三线交件](https://github.com/oZlUche/packsoudc/blob/fe399ddbf7b1ecd351fd00ffefca93ffbdb4f827/docs/collaboration/推进/工作中/claude-3/P07-T23.md)，代码 4551efabd，底层 937d14acf。反馈 other_loss 仅给 loss，未给 loss_in，演练以事件 amount 兜底。请核自损输入、实际扣血和展示的一致性。另核同一来袭两侧显式取 99 排除固有闪避与不指定 roll 的种子分支，避免随机变化误判为洞察差异。不要求改正式概率。主线前轮核过固定样本，未确认其他调用方受影响。 [本轮证据](../../../reports/testing/2026-12-17-p07-six-trials.md)
