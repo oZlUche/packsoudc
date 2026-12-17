@@ -215,7 +215,7 @@ batch	id	name	mask	x	y	fill
 024	treasure_satchel	百宝囊	###/###	5	2	0.95
 024	bag_leather	皮革包	###/###/###	0	0	0.95
 024	bag_long	长条包	####	0	3	0.95
-025	war_pack	军用行囊	####/####/####	0	0	0.87
+025	war_pack	军用行囊	####/####/####	0	0	0.95
 026	arrows	木箭	#	0	0	0.76
 026	fire_arrows	火箭	#	1	0	0.76
 026	iron_arrows	铁箭	#	2	0	0.76
