@@ -157,7 +157,7 @@ static func run_tier_off(t: TestCase) -> void:
 	f.meta.dust = 100000
 	var white := _tier_recipe(f.items, 0)
 	var green := _tier_recipe(f.items, 1)
-	t.check(white != null and green != null, "白、绿各找到一张（%s / %s）" % [white.id if white else "-", green.id if green else "-"])
+	t.check(white != null and green != null, "白、绿各找到一张")
 	for rec in [white, green]:
 		if rec.tech != &"":
 			f.meta.tech_levels[String(rec.tech)] = rec.tech_level

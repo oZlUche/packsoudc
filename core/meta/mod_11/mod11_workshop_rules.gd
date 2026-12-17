@@ -22,7 +22,7 @@ const ENTRIES: Array[Dictionary] = [
 	{"entry": "craft.standard", "key": S.TIER_PREFIX + "N", "have": "StandardCraft.why_closed / plan / craft (tiers.N.on)", "missing": ""},
 	{"entry": "craft.smithy", "key": "", "have": "Smithy.forge (not tiered; never closed by these keys)", "missing": ""},
 	{"entry": "dev override", "key": "*", "have": "", "missing": "host reader for dev overrides (rule layer takes them as input only)"},
-	{"entry": "ui: smithy refresh / fill / transfer tabs", "key": "*", "have": "process_open read by panels via plan why", "missing": "first-lock reason text in RefreshBox"},
+	{"entry": "ui: smithy refresh / fill / transfer tabs", "key": "*", "have": "process_open read by panels via plan why", "missing": "first-lock reason text in the smithy refresh box (ui)"},
 ]
 
 

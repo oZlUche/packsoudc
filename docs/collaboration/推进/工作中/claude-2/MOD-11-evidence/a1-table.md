@@ -68,4 +68,4 @@
 | craft.standard | workshop.tier.N | StandardCraft.why_closed / plan / craft (tiers.N.on) |  |
 | craft.smithy |  | Smithy.forge (not tiered; never closed by these keys) |  |
 | dev override | * |  | host reader for dev overrides (rule layer takes them as input only) |
-| ui: smithy refresh / fill / transfer tabs | * | process_open read by panels via plan why | first-lock reason text in RefreshBox |
+| ui: smithy refresh / fill / transfer tabs | * | process_open read by panels via plan why | first-lock reason text in the smithy refresh box (ui) |
