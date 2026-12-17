@@ -158,6 +158,9 @@ var loot_commits: int = 0
 ## 104：这一局获得过 / 置入过棋盘的道具种类（定义 id → true），给载荷的 first_in_run。跟着存档
 var acquired_ids: Dictionary = {}
 var placed_ids: Dictionary = {}
+## P05-3 蓝档（Codex 执行单 P05-3-blue.md）：这一局「实际探索发现」过的定义（id → true）—— 只有普通搜索真翻出来的实物、正常战利品新提交的那一份。
+## 商店、制作、仓库带入、预览、回放、读档重提交都不算。局终（撤离、战败都算）由 [method MetaState.absorb] 并进 [member MetaState.found_defs]。跟着存档
+var found_ids: Dictionary = {}
 ## 305：这一局学到的（合成成功的配方、进过背包或自己造出的道具）；局终由 [method MetaState.absorb] 并进局外。跟着存档
 var lore: Lore = Lore.new()
 var hunters_saved: Dictionary = {}
@@ -1125,6 +1128,7 @@ func _search_found(_found: Array[StringName], _met: Dictionary, node: MapNode) -
 		return
 	for inst in session.last_new:
 		record_source(inst, "search")
+		note_found(inst)
 	_stamp_new(session.last_new, "search", node.id if node != null else -1, session.searches_done - 1)
 
 
@@ -1148,6 +1152,8 @@ func _offer_loot(container: GridInventory, fresh: bool = true) -> void:
 		return
 	for item in container.items():
 		record_source(item, "loot")
+		if fresh:
+			note_found(item)     # 只记新提交的那一份；读档时把搜索收获重新挂成待拾取（fresh = false）不算
 	if fresh:
 		_stamp_new(container.items(), "loot", travel.current_id if travel != null else -1, loot_commits)
 		loot_commits += 1
@@ -1627,6 +1633,12 @@ func _merchant_owns(uid: int) -> bool:
 	return events != null and events.current_shop != null and events.current_shop.is_merchants(uid)
 
 
+## P05-3 蓝档：按定义记一次「探索发现」（[member found_ids]）
+func note_found(item: ItemInstance) -> void:
+	if item != null and item.def != null:
+		found_ids[String(item.def.id)] = true
+
+
 ## 来源不代表所有权。成交前即使已经拖到棋盘，货物也仍属于商人。
 func record_source(item: ItemInstance, source: String, parents: Array = [], source_uid: int = -1) -> void:
 	var key := str(item.uid)
@@ -1792,6 +1804,8 @@ func to_dict() -> Dictionary:
 		out["build_sample"] = build_sample_version
 	if loot_commits > 0:
 		out["loot_commits"] = loot_commits
+	if not found_ids.is_empty():
+		out["found_ids"] = found_ids.keys()     # P05-3 蓝档：没有不写键
 	return out
 
 
@@ -2004,6 +2018,8 @@ static func from_dict(
 		s.acquired_ids[String(k)] = true
 	for k in d.get("placed_ids", []):
 		s.placed_ids[String(k)] = true
+	for k in d.get("found_ids", []):     # P05-3 蓝档：老档没有 = 这一局还没记过（不猜）
+		s.found_ids[String(k)] = true
 	s.lore = Lore.from_dict(d.get("lore", null))
 	s.item_sources = d.get("item_sources", {}).duplicate(true)
 	s.trades = d.get("trades", []).duplicate(true)

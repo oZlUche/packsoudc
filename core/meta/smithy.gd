@@ -210,6 +210,9 @@ static func can_forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDataba
 		var closed := StandardCraft.why_closed(meta, recipe, items)
 		if closed != "":
 			return closed
+		for key in StandardCraft.real_keys(recipe):     # 蓝档（二）：必须实物的行，直接调铁匠铺也不能尘补
+			if int(dust.get(key, 0)) > 0:
+				return UiText.t("craft.need_real") % StandardCraft.line_name(recipe, key, items)
 	if not knows(meta, recipe):
 		return need_tech_text(recipe)
 	if recipe.level > level(meta):
