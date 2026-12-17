@@ -1,0 +1,14 @@
+from pathlib import Path
+for name,src,dest in [('w','tests/ui/test_p07_trial_star.gd','g1752/tests/ui/test_qa_t16.gd'),('_w','tools/p07/p07_trial_star.gd','replay.gd')]:
+ s=Path('g1752',src).read_text()
+ out=[]
+ for l in s.splitlines():
+  t=l.strip()
+  i=l[:len(l)-len(t)]
+  if t==name+'.push_input(ev)':
+   out.append(i+'print("key ",action," ",down," size=",@.size," det=",@.get_final_transform().determinant()," focus=",@.gui_get_focus_owner().name if @.gui_get_focus_owner() else "-")'.replace('@',name))
+  out.append(l)
+  if '= W.open(' in t or '= P07TrialStarWindow.open(' in t:
+   out.append(i+'print("open ",@.size," det=",@.get_final_transform().determinant())'.replace('@',name))
+   out.append(i+'if OS.get_environment("QA_SIZE")=="1":@.size=Vector2i(1180,740)'.replace('@',name))
+ Path(dest).write_text('\n'.join(out)+'\n')
