@@ -1,0 +1,602 @@
+{
+  "cast": {
+    "丙": {
+      "def": "longsword",
+      "uid": 10
+    },
+    "乙": {
+      "def": "iron_ore",
+      "uid": 9
+    },
+    "匣": {
+      "def": "bag_small",
+      "uid": 7
+    },
+    "甲": {
+      "def": "bandage",
+      "uid": 8
+    }
+  },
+  "chapter": "free_mode",
+  "previews": {
+    "bare": {
+      "box": -1,
+      "counts": {
+        "bag_leather": 2,
+        "bag_small": 1,
+        "bandage": 2,
+        "iron_ore": 1,
+        "longsword": 1,
+        "ration": 1,
+        "salve": 1,
+        "shortsword": 1
+      },
+      "lost_bag": -1,
+      "outcome": "defeated",
+      "rows": [
+        {
+          "cat": "lost",
+          "def": "bag_leather",
+          "n": 1,
+          "name": "皮革包",
+          "sim": false,
+          "uid": 1,
+          "where": "board",
+          "why": "left"
+        },
+        {
+          "cat": "lost",
+          "def": "bag_leather",
+          "n": 1,
+          "name": "皮革包",
+          "sim": false,
+          "uid": 2,
+          "where": "board",
+          "why": "left"
+        },
+        {
+          "cat": "lost",
+          "def": "shortsword",
+          "n": 1,
+          "name": "制式短剑",
+          "sim": false,
+          "uid": 3,
+          "where": "board:bag1",
+          "why": "left"
+        },
+        {
+          "cat": "lost",
+          "def": "salve",
+          "n": 1,
+          "name": "伤药",
+          "sim": false,
+          "uid": 4,
+          "where": "board:bag1",
+          "why": "left"
+        },
+        {
+          "cat": "lost",
+          "def": "bandage",
+          "n": 1,
+          "name": "纱布",
+          "sim": false,
+          "uid": 5,
+          "where": "board:bag1",
+          "why": "left"
+        },
+        {
+          "cat": "lost",
+          "def": "ration",
+          "n": 1,
+          "name": "口粮",
+          "sim": false,
+          "uid": 6,
+          "where": "board:bag2",
+          "why": "left"
+        },
+        {
+          "cat": "lost",
+          "def": "bag_small",
+          "n": 1,
+          "name": "小背包",
+          "sim": false,
+          "uid": 7,
+          "where": "board",
+          "why": "left"
+        },
+        {
+          "cat": "kept",
+          "def": "bandage",
+          "n": 1,
+          "name": "纱布",
+          "sim": false,
+          "uid": 8,
+          "where": "safe",
+          "why": "entrusted"
+        },
+        {
+          "cat": "lost",
+          "def": "iron_ore",
+          "n": 1,
+          "name": "铁矿石",
+          "sim": false,
+          "uid": 9,
+          "where": "board:bag7",
+          "why": "left"
+        },
+        {
+          "cat": "lost",
+          "def": "longsword",
+          "n": 1,
+          "name": "长剑",
+          "sim": false,
+          "uid": 10,
+          "where": "board",
+          "why": "left"
+        }
+      ],
+      "sim": [],
+      "totals": {
+        "kept": 1,
+        "lost": 9
+      }
+    },
+    "defeated": {
+      "box": 7,
+      "counts": {
+        "bag_leather": 2,
+        "bag_small": 1,
+        "bandage": 2,
+        "iron_ore": 1,
+        "longsword": 1,
+        "ration": 1,
+        "salve": 1,
+        "shortsword": 1
+      },
+      "lost_bag": 10,
+      "outcome": "defeated",
+      "rows": [
+        {
+          "cat": "lost",
+          "def": "bag_leather",
+          "n": 1,
+          "name": "皮革包",
+          "sim": false,
+          "uid": 1,
+          "where": "board",
+          "why": "not_listed"
+        },
+        {
+          "cat": "lost",
+          "def": "bag_leather",
+          "n": 1,
+          "name": "皮革包",
+          "sim": false,
+          "uid": 2,
+          "where": "board",
+          "why": "not_listed"
+        },
+        {
+          "cat": "lost",
+          "def": "shortsword",
+          "n": 1,
+          "name": "制式短剑",
+          "sim": false,
+          "uid": 3,
+          "where": "board:bag1",
+          "why": "not_listed"
+        },
+        {
+          "cat": "lost",
+          "def": "salve",
+          "n": 1,
+          "name": "伤药",
+          "sim": false,
+          "uid": 4,
+          "where": "board:bag1",
+          "why": "not_listed"
+        },
+        {
+          "cat": "lost",
+          "def": "bandage",
+          "n": 1,
+          "name": "纱布",
+          "sim": false,
+          "uid": 5,
+          "where": "board:bag1",
+          "why": "not_listed"
+        },
+        {
+          "cat": "lost",
+          "def": "ration",
+          "n": 1,
+          "name": "口粮",
+          "sim": false,
+          "uid": 6,
+          "where": "board:bag2",
+          "why": "not_listed"
+        },
+        {
+          "cat": "lost",
+          "def": "bag_small",
+          "n": 1,
+          "name": "小背包",
+          "sim": true,
+          "uid": 7,
+          "where": "board",
+          "why": "box_used"
+        },
+        {
+          "cat": "kept",
+          "def": "bandage",
+          "n": 1,
+          "name": "纱布",
+          "sim": false,
+          "uid": 8,
+          "where": "safe",
+          "why": "entrusted"
+        },
+        {
+          "cat": "kept",
+          "def": "iron_ore",
+          "n": 1,
+          "name": "铁矿石",
+          "sim": true,
+          "uid": 9,
+          "where": "board:bag7",
+          "why": "sacrifice"
+        },
+        {
+          "cat": "recoverable",
+          "def": "longsword",
+          "n": 1,
+          "name": "长剑",
+          "sim": true,
+          "uid": 10,
+          "where": "board",
+          "why": "lost_bag"
+        }
+      ],
+      "sim": [
+        "匣 = 编号 [7]（模拟输入，初试只认一个：7）",
+        "遗失行囊名单（模拟配置）：longsword"
+      ],
+      "totals": {
+        "kept": 2,
+        "lost": 7,
+        "recoverable": 1
+      }
+    },
+    "extracted": {
+      "box": -1,
+      "counts": {
+        "bag_leather": 2,
+        "bag_small": 1,
+        "bandage": 2,
+        "iron_ore": 1,
+        "longsword": 1,
+        "ration": 1,
+        "salve": 1,
+        "shortsword": 1
+      },
+      "lost_bag": -1,
+      "outcome": "extracted",
+      "rows": [
+        {
+          "cat": "carried",
+          "def": "bag_leather",
+          "n": 1,
+          "name": "皮革包",
+          "sim": false,
+          "uid": 1,
+          "where": "board",
+          "why": "carried"
+        },
+        {
+          "cat": "carried",
+          "def": "bag_leather",
+          "n": 1,
+          "name": "皮革包",
+          "sim": false,
+          "uid": 2,
+          "where": "board",
+          "why": "carried"
+        },
+        {
+          "cat": "carried",
+          "def": "shortsword",
+          "n": 1,
+          "name": "制式短剑",
+          "sim": false,
+          "uid": 3,
+          "where": "board:bag1",
+          "why": "carried"
+        },
+        {
+          "cat": "carried",
+          "def": "salve",
+          "n": 1,
+          "name": "伤药",
+          "sim": false,
+          "uid": 4,
+          "where": "board:bag1",
+          "why": "carried"
+        },
+        {
+          "cat": "carried",
+          "def": "bandage",
+          "n": 1,
+          "name": "纱布",
+          "sim": false,
+          "uid": 5,
+          "where": "board:bag1",
+          "why": "carried"
+        },
+        {
+          "cat": "carried",
+          "def": "ration",
+          "n": 1,
+          "name": "口粮",
+          "sim": false,
+          "uid": 6,
+          "where": "board:bag2",
+          "why": "carried"
+        },
+        {
+          "cat": "carried",
+          "def": "bag_small",
+          "n": 1,
+          "name": "小背包",
+          "sim": false,
+          "uid": 7,
+          "where": "board",
+          "why": "carried"
+        },
+        {
+          "cat": "kept",
+          "def": "bandage",
+          "n": 1,
+          "name": "纱布",
+          "sim": false,
+          "uid": 8,
+          "where": "safe",
+          "why": "entrusted"
+        },
+        {
+          "cat": "carried",
+          "def": "iron_ore",
+          "n": 1,
+          "name": "铁矿石",
+          "sim": false,
+          "uid": 9,
+          "where": "board:bag7",
+          "why": "carried"
+        },
+        {
+          "cat": "carried",
+          "def": "longsword",
+          "n": 1,
+          "name": "长剑",
+          "sim": false,
+          "uid": 10,
+          "where": "board",
+          "why": "carried"
+        }
+      ],
+      "sim": [
+        "匣 = 编号 [7]（模拟输入，初试只认一个：7）",
+        "遗失行囊名单（模拟配置）：longsword"
+      ],
+      "totals": {
+        "carried": 9,
+        "kept": 1
+      }
+    },
+    "second_defeated": {
+      "box": -1,
+      "counts": {
+        "bag_leather": 2,
+        "bandage": 1,
+        "longsword": 1,
+        "ration": 1,
+        "salve": 1,
+        "shortsword": 1
+      },
+      "lost_bag": 10,
+      "outcome": "defeated",
+      "rows": [
+        {
+          "cat": "lost",
+          "def": "bag_leather",
+          "n": 1,
+          "name": "皮革包",
+          "sim": false,
+          "uid": 1,
+          "where": "board",
+          "why": "not_listed"
+        },
+        {
+          "cat": "lost",
+          "def": "bag_leather",
+          "n": 1,
+          "name": "皮革包",
+          "sim": false,
+          "uid": 2,
+          "where": "board",
+          "why": "not_listed"
+        },
+        {
+          "cat": "lost",
+          "def": "shortsword",
+          "n": 1,
+          "name": "制式短剑",
+          "sim": false,
+          "uid": 3,
+          "where": "board:bag1",
+          "why": "not_listed"
+        },
+        {
+          "cat": "lost",
+          "def": "salve",
+          "n": 1,
+          "name": "伤药",
+          "sim": false,
+          "uid": 4,
+          "where": "board:bag1",
+          "why": "not_listed"
+        },
+        {
+          "cat": "lost",
+          "def": "bandage",
+          "n": 1,
+          "name": "纱布",
+          "sim": false,
+          "uid": 5,
+          "where": "board:bag1",
+          "why": "not_listed"
+        },
+        {
+          "cat": "lost",
+          "def": "ration",
+          "n": 1,
+          "name": "口粮",
+          "sim": false,
+          "uid": 6,
+          "where": "board:bag2",
+          "why": "not_listed"
+        },
+        {
+          "cat": "recoverable",
+          "def": "longsword",
+          "n": 1,
+          "name": "长剑",
+          "sim": true,
+          "uid": 10,
+          "where": "board",
+          "why": "lost_bag"
+        }
+      ],
+      "sim": [
+        "遗失行囊名单（模拟配置）：longsword",
+        "上一份遗失行囊：编号 10，retrieved（模拟输入；取回过的不复活）"
+      ],
+      "totals": {
+        "lost": 6,
+        "recoverable": 1
+      }
+    },
+    "second_extracted": {
+      "box": -1,
+      "counts": {
+        "bag_leather": 2,
+        "bandage": 1,
+        "longsword": 1,
+        "ration": 1,
+        "salve": 1,
+        "shortsword": 1
+      },
+      "lost_bag": -1,
+      "outcome": "extracted",
+      "rows": [
+        {
+          "cat": "carried",
+          "def": "bag_leather",
+          "n": 1,
+          "name": "皮革包",
+          "sim": false,
+          "uid": 1,
+          "where": "board",
+          "why": "carried"
+        },
+        {
+          "cat": "carried",
+          "def": "bag_leather",
+          "n": 1,
+          "name": "皮革包",
+          "sim": false,
+          "uid": 2,
+          "where": "board",
+          "why": "carried"
+        },
+        {
+          "cat": "carried",
+          "def": "shortsword",
+          "n": 1,
+          "name": "制式短剑",
+          "sim": false,
+          "uid": 3,
+          "where": "board:bag1",
+          "why": "carried"
+        },
+        {
+          "cat": "carried",
+          "def": "salve",
+          "n": 1,
+          "name": "伤药",
+          "sim": false,
+          "uid": 4,
+          "where": "board:bag1",
+          "why": "carried"
+        },
+        {
+          "cat": "carried",
+          "def": "bandage",
+          "n": 1,
+          "name": "纱布",
+          "sim": false,
+          "uid": 5,
+          "where": "board:bag1",
+          "why": "carried"
+        },
+        {
+          "cat": "carried",
+          "def": "ration",
+          "n": 1,
+          "name": "口粮",
+          "sim": false,
+          "uid": 6,
+          "where": "board:bag2",
+          "why": "carried"
+        },
+        {
+          "cat": "carried",
+          "def": "longsword",
+          "n": 1,
+          "name": "长剑",
+          "sim": false,
+          "uid": 10,
+          "where": "board",
+          "why": "carried"
+        }
+      ],
+      "sim": [
+        "遗失行囊名单（模拟配置）：longsword",
+        "上一份遗失行囊：编号 10，retrieved（模拟输入；取回过的不复活）"
+      ],
+      "totals": {
+        "carried": 7
+      }
+    }
+  },
+  "second_seed": 2,
+  "seed": 1,
+  "sim": {
+    "box_uids": [
+      7
+    ],
+    "lost_pool": [
+      "longsword"
+    ]
+  },
+  "sim_second": {
+    "lost_pool": [
+      "longsword"
+    ],
+    "old_record": {
+      "state": "retrieved",
+      "uid": 10
+    }
+  },
+  "unchanged_after_preview": true,
+  "version": "4.7.1-stable (official)"
+}
