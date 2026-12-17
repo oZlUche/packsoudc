@@ -32,14 +32,14 @@ const SHIELDS := "earth_shields"
 
 ## 每项：硬依赖、负责模块、持久化、关掉时怎样（默认都关 = 现行默认）
 const SPECS := {
-	EARTH_TRIAL: {"needs": [DEF_EARTH], "owner": "P07EarthTrial / P07EarthEvents / P07EarthMemory / P07AltarPreview",
+	EARTH_TRIAL: {"needs": [DEF_EARTH], "owner": "P07EarthTrial / P07EarthEvents / P07EarthMemory / 神坛改信预览",
 		"persist": "run.earth_trial, meta.earth_share", "off": "不附「分担防护」试用；万神院不给大地偏好行；神坛不给大地改信行；账号发现与偏好原样留着"},
 	EARTH_AVOID: {"needs": [DEF_EARTH], "owner": "P07EarthAvoid", "persist": "meta.earth_avoid, run.earth_avoid",
 		"off": "万神院不给「下次暂避」；已选的原样留着，下一趟不复制进来"},
 	HUNT_TRIAL: {"needs": [DEF_HUNT], "owner": "P07HuntRun / GameFlow.faith_ready", "persist": "run.hunt_run, meta.hunt_share, meta.visiting",
 		"off": "不给新的狩猎拜访与分标试用；已确认的拜访照原承诺带完这一趟"},
 	SUN_TRIAL: {"needs": [DEF_SUN], "owner": "P07SunRun", "persist": "run.sun_run, meta.sun_share", "off": "不给借明线索与试用；偏好原样留着"},
-	EARTH_PRACTICE: {"needs": [SHIELDS], "owner": "P07PantheonPlay(earth) / PantheonPanel 免费试摆", "persist": "-", "off": "目录不列大地行，万神院页不给「免费试摆」"},
+	EARTH_PRACTICE: {"needs": [SHIELDS], "owner": "P07PantheonPlay(earth) / 万神院页免费试摆", "persist": "-", "off": "目录不列大地行，万神院页不给「免费试摆」"},
 	HUNT_PRACTICE: {"needs": [DEF_HUNT], "owner": "P07PantheonPlay(hunt)", "persist": "-", "off": "目录不列狩猎行"},
 	SUN_PRACTICE: {"needs": [DEF_SUN], "owner": "P07PantheonPlay(sun)", "persist": "-", "off": "目录不列日神行"},
 	CATALOG: {"needs": [], "owner": "P07PantheonPlay / P07PantheonGroups（无信者、先手与分组里的其余角色行）", "persist": "-",
