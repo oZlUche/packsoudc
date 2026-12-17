@@ -49,8 +49,8 @@ static func run_three_groups(t: TestCase) -> void:
 	t.eq(got, [int(T.preview(T.fresh())["pct"]), int(T.preview(_swapped())["pct"]), int(T.preview(_unloaded())["pct"])], "the same as T24's own preview")
 	var rows := {}
 	for k in [["hide_off", _res(false, true)], ["light_off", _res(true, false)], ["both_off", _res(false, false)]]:
-		var st := R.start(k[1], R.trial_input(_swapped()))
-		rows[k[0]] = [int(st["pct"]), int(st["hide"]), int(st["base_layers"]), int(st["extra_layers"])]
+		var sk := R.start(k[1], R.trial_input(_swapped()))
+		rows[k[0]] = [int(sk["pct"]), int(sk["hide"]), int(sk["base_layers"]), int(sk["extra_layers"])]
 	t.eq(rows["hide_off"], [25, 0, 1, 4], "light swap, hide off: 25 = 0 standing + 5 layers (1 own + 4 light)")
 	t.eq(rows["light_off"], [25, 20, 1, 0], "light swap, light step off: 25 = 20 standing + 1 own layer")
 	t.eq(rows["both_off"], [5, 0, 1, 0], "both off: 5, the own layer kept")
