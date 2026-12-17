@@ -28,7 +28,10 @@ func _init(p_flow: GameFlow, p_dev: Dictionary = {}) -> void:
 
 
 func cfg() -> Dictionary:
-	return K.resolve(flow.settings.expedition_bags if flow != null and flow.settings != null else null, dev)
+	var legacy: Variant = null
+	if flow != null and flow.settings != null:
+		legacy = flow.settings.expedition_bags
+	return K.resolve(legacy, dev)
 
 
 func eff_for(ch: CharacterDef, chapter: ChapterDef) -> Dictionary:
