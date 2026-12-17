@@ -1,7 +1,7 @@
 ## P07-T14 challenge window "the last precheck" on [P07TrialAppraiser]: the chapter's last precheck, the appraisal
-## kept. Left: the starts and the contrasts, the facts (chapter, prechecks left, the appraisal, Two samples held), the
-## pieces with their slots (press a slot to pick it, again to drop it; a piece's slots only), unload / put back, a
-## same-name piece in its place, the next chapter, [Try it] and the goal. Right: a refusal on top, the verdict, what is
+## kept. Left: the starts and the contrasts, [Try it] and the goal, the facts (chapter, prechecks left, the appraisal,
+## Two samples held), the pieces with their slots (press a slot to pick it, again to drop it; a piece's slots only),
+## unload / put back, a same-name piece in its place, the next chapter. Right: a refusal on top, the verdict, what is
 ## picked (legality, cost, what is left: never a category or a count), the last precheck's result (each slot's
 ## categories and counts, only after confirming), this trial's prechecks, the hints. Keys: [Confirm precheck],
 ## [Clear selection], [Retry], [Hint], [Back]; the pad's back (ui_cancel) closes the window. Reopening on a kept state
@@ -590,6 +590,11 @@ func _refresh_list() -> void:
 		if at in P07TrialAppraiser.MAIN:
 			continue
 		sample_keys[at] = _chip(others, tx("s_" + at), at == sample(), func(): pick_sample(at))
+	var goal_row := _flow(_list, "Goal")
+	try_key = UiTheme.make_stone_button(tx("k_fold") if goal_open else tx("k_try"), toggle_goal)
+	goal_row.add_child(try_key)
+	if goal_open:
+		_line_in(_list, tx("goal") if sample() in P07TrialAppraiser.GOAL else tx("goal_none"), 16, GOLD)
 	for line in fact_lines():
 		_line_in(_list, line, 15, INK)
 	_line_in(_list, tx("g_pieces"), 17, GOLD)
@@ -619,10 +624,6 @@ func _refresh_list() -> void:
 	var more := _flow(_list, "More")
 	next_key = UiTheme.make_stone_button(tx("k_next"), next_chapter)
 	more.add_child(next_key)
-	try_key = UiTheme.make_stone_button(tx("k_fold") if goal_open else tx("k_try"), toggle_goal)
-	more.add_child(try_key)
-	if goal_open:
-		_line_in(_list, tx("goal") if sample() in P07TrialAppraiser.GOAL else tx("goal_none"), 16, GOLD)
 
 
 func _refresh_right() -> void:
