@@ -43,7 +43,16 @@ const SWORD_IN_A := Vector2i(0, 1)
 const SWORD_IN_B := Vector2i(3, 1)
 
 const S_SWAP := "swap"
-const ORDER := [S_SWAP]
+## A2: the same start with every bag cell taken (constructed warehouse goods fill A, B and C; a bought small bag waits
+## on the rack as own bag 3). Taking a bag off finds no spot for what is inside; swapping in place still works.
+const S_FULL := "full"
+const ORDER := [S_SWAP, S_FULL]
+## The full sample's fillers: [id, anchor, turn]. Bandage 9005 and ration 9006 are the account's own warehouse items;
+## the others are added to the warehouse copy first (constructed, numbered on from the account's counter), so leaving
+## brings back exactly what set out.
+const FILL := [[&"copper_ingot", Vector2i(0, 1), 0], [&"beast_hide", Vector2i(0, 2), 0], [&"ration", Vector2i(5, 1), 0],
+	[&"chain_mail", Vector2i(3, 2), 0], [&"bandage", Vector2i(7, 1), 0], [&"copper_ingot", Vector2i(6, 2), 0]]
+const BOUGHT := &"bag_small"
 
 ## What still keeps the goal from being met, in this order
 const G_LAYOUT := "layout"
@@ -90,15 +99,44 @@ static func fresh(sample: String = S_SWAP, items: ItemDatabase = null) -> Dictio
 	if not sample in ORDER:
 		return {}
 	var d := items if items != null else db()
-	var acc: Dictionary = T.open(T.account(character(), true))["acc"]
+	var acc: Dictionary = T.account(character(), true)
+	var made: Array = [{"uid": SWORD_UID, "id": SWORD, "at": SWORD_AT, "rot": SWORD_ROT, "src": "store"},
+		{"uid": SALVE_UID, "id": SALVE, "at": SALVE_AT, "rot": 0, "src": "store"}]
+	if sample == S_FULL:
+		var bag_uid := _next_own(acc)
+		(acc["rack"] as Array).append({"uid": bag_uid, "id": BOUGHT, "src": "bought"})
+		(acc["bought"] as Array).append(bag_uid)
+		for f in FILL:
+			var uid := _store_uid(acc, StringName(f[0]), made)
+			var src := "store"
+			if uid == 0:
+				uid = _next_own(acc)
+				(acc["store"] as Array).append({"uid": uid, "id": StringName(f[0]), "src": L.SRC_OWN})
+				src = "made"
+			made.append({"uid": uid, "id": StringName(f[0]), "at": f[1], "rot": int(f[2]), "src": src})
+	acc = T.open(acc)["acc"]
 	var lay: Dictionary = acc["trip"]["lay"]
-	lay = L.add_kit(lay, d, SWORD, SWORD_AT, SWORD_ROT, L.SRC_OWN, SWORD_UID)["state"]
-	lay = L.add_kit(lay, d, SALVE, SALVE_AT, 0, L.SRC_OWN, SALVE_UID)["state"]
+	for m in made:
+		lay = L.add_kit(lay, d, StringName(m["id"]), m["at"], int(m["rot"]), L.SRC_OWN, int(m["uid"]))["state"]
 	lay["hist"] = []
 	acc["trip"]["lay"] = lay
-	return {"v": 1, "sample": sample, "acc": acc,
-		"made": [{"uid": SWORD_UID, "id": SWORD, "at": SWORD_AT, "rot": SWORD_ROT},
-			{"uid": SALVE_UID, "id": SALVE, "at": SALVE_AT, "rot": 0}]}
+	var s := {"v": 1, "sample": sample, "acc": acc, "made": made, "need": 0}
+	s["need"] = int(L.room(lay, d)["free"])
+	return s
+
+
+static func _next_own(acc: Dictionary) -> int:
+	var n := int(acc["next"])
+	acc["next"] = n + 1
+	return n
+
+
+## The warehouse copy's item of [param id] not yet used by [param made] (0 = none left)
+static func _store_uid(acc: Dictionary, id: StringName, made: Array) -> int:
+	for e in acc["store"]:
+		if StringName(e["id"]) == id and not made.any(func(m): return int(m["uid"]) == int(e["uid"])):
+			return int(e["uid"])
+	return 0
 
 
 static func lay_of(s: Dictionary) -> Dictionary:
@@ -261,7 +299,7 @@ static func look(s: Dictionary, items: ItemDatabase = null) -> Dictionary:
 		"room": {"raw": int(rm["raw"]), "used": int(rm["used"]), "free": int(rm["free"]), "real_free": int(rm["real_free"])},
 		"legal": bool(a["ok"]) and bool(a["real_ok"]), "audit": a["rows"], "real_bad": a["real_bad"],
 		"goods_ok": start_goods == now_goods, "missing": _minus(start_goods, now_goods), "extra": _minus(now_goods, start_goods),
-		"sword_on": _sword_on(goods)}
+		"sword_on": _sword_on(goods), "need": int(s.get("need", NEED_FREE))}
 	r["gaps"] = gaps_of(r)
 	r["met"] = (r["gaps"] as Array).is_empty()
 	return r
@@ -321,7 +359,7 @@ static func gaps_of(r: Dictionary) -> Array:
 			break
 	if String(r["sword_on"]) != "A+B":
 		out.append(G_SWORD)
-	if int(r["room"]["free"]) < NEED_FREE:
+	if int(r["room"]["free"]) < int(r["need"]):
 		out.append(G_ROOM)
 	return out
 
@@ -426,7 +464,7 @@ static func hint(r: Dictionary, level: int) -> Array:
 			G_SWORD:
 				out.append({"key": "sword", "level": 1, "uid": SWORD_UID, "on": String(r["sword_on"])})
 			G_ROOM:
-				out.append({"key": "room", "level": 1, "free": int(r["room"]["free"]), "need": NEED_FREE})
+				out.append({"key": "room", "level": 1, "free": int(r["room"]["free"]), "need": int(r["need"])})
 	if level < 2:
 		return out
 	if gaps.has(G_B_LOAN) or gaps.has(G_B_OFF) or gaps.has(G_KEEP) or gaps.has(G_ROOM):
