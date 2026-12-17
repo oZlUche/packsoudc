@@ -51,3 +51,7 @@ P2 · #1693 9b9b6d106 原范围通过。free_mode 种子 38 普通节点 2 暂�
 ### 2026-12-17 · 首击预演返修通过
 
 [#1718](https://github.com/oZlUche/packsoudc/pull/1718) 修复 d71271d2e，头 9658f0ce9，目标 collab/p07-l1-18-andreus-ten-r1 的 534e8544e。[独立复测](../../../reports/testing/2026-12-17-qa-probe-r2.md) 切档、刷新、合入 #1699 补丁后的两次失败重建和重试读回，正式下一号始终 40。首击预演与实战一致。仅关闭 L1-18 首击预演分项，战前临时盘与 L1-14 钉住仍留本单。
+
+### 2026-12-17 · 主线合并回读
+
+据 [#1719 独立复测](../../../reports/testing/2026-12-17-qa-probe-r2.md)，核对 d71271d2e 至 9658f0ce9 仅补交件资料。[#1718](https://github.com/oZlUche/packsoudc/pull/1718) 已合回 `collab/p07-l1-18-andreus-ten-r1`，合并 [a782636c27f2c76e5e9bc1b38beec69e9328bd1f](https://github.com/oZlUche/packsoudc/commit/a782636c27f2c76e5e9bc1b38beec69e9328bd1f)，文件树与修复头一致。后续 [#1699 的组合核对](QA-Action-Ledger.md#probe-mouse) 已完成。战前临时盘及钉住仍由本单跟进。
