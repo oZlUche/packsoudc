@@ -76,7 +76,7 @@ static func tx(key: String) -> String:
 #region 规则
 ## 这一刻、选中 [param target] 时，改信行要不要换成「查看改信」
 static func applies(flow: GameFlow, target: StringName) -> bool:
-	if flow == null or flow.settings == null or not flow.settings.earth_trial or flow.run == null:
+	if flow == null or flow.run == null or not flow.run.faith_on(P07FaithSwitches.EARTH_TRIAL):     # MOD-03：这一局的大地试用快照
 		return false
 	var run := flow.run
 	var altar := AltarModule.of(run)

@@ -1130,7 +1130,7 @@ func faith_ready() -> Array[StringName]:
 	var out: Array[StringName] = []
 	if meta == null or not faith_defs.has(P07HuntRun.HUNT) or LevelRules.load_rules().closed_gods.has(P07HuntRun.HUNT):
 		return out
-	if (settings != null and settings.earth_trial) or meta.visiting == P07HuntRun.HUNT:
+	if faith_switch(P07FaithSwitches.HUNT_TRIAL) or meta.visiting == P07HuntRun.HUNT:     # MOD-03：狩猎试用一项
 		out.append(P07HuntRun.HUNT)
 	return out
 
@@ -1789,13 +1789,20 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if state.selected_faith != &"" and Pantheon.arrived(meta):
 		Pantheon.note_worship(meta, state.selected_faith)
 	JimiePath.plant(state)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核
-	if settings != null and settings.earth_trial and not tutorial_chapters().has(chapter):
-		P07EarthTrial.start(state, settings.save_slot, meta)     # P07-1E / 1F（带账号发现与偏好）：候选开关开着才有「分担防护」试用（出发时定，旧局没有）
-		P07EarthAvoid.start(state, meta)     # P07-L1-01：万神院「下次暂避」在这里复制进本趟，之后再改只管下一趟
-		P07HuntRun.start(state, meta)     # P07-L1-03：狩猎「分标」线索与试用（同一开关，出发时定）
-		P07SunRun.start(state, meta)     # P07-L1-05：日神「借明」线索与试用（同一开关，出发时定；账号偏好开局拍下）
-	elif state.selected_faith == P07HuntRun.HUNT and meta.visiting == P07HuntRun.HUNT and not tutorial_chapters().has(chapter):
-		P07HuntRun.start(state, meta)     # P07-L1-06：确认拜访后关了开关，这一趟狩猎照原承诺带上分标（不开别的候选）
+	# MOD-03：组合入口读一次三神试用配置、验依赖，给这一局拍快照；四项各自独立（关一项不影响其余）
+	var faith_snap := P07FaithSwitches.snapshot(P07FaithSwitches.resolve(settings, faith_services()))
+	state.faith_switches = faith_snap
+	if not tutorial_chapters().has(chapter):
+		if P07FaithSwitches.on_in(faith_snap, P07FaithSwitches.EARTH_TRIAL):
+			P07EarthTrial.start(state, settings.save_slot if settings != null else 0, meta)     # P07-1E / 1F（带账号发现与偏好）：「分担防护」试用（出发时定，旧局没有）
+		if P07FaithSwitches.on_in(faith_snap, P07FaithSwitches.EARTH_AVOID):
+			P07EarthAvoid.start(state, meta)     # P07-L1-01：万神院「下次暂避」在这里复制进本趟，之后再改只管下一趟
+		if P07FaithSwitches.on_in(faith_snap, P07FaithSwitches.HUNT_TRIAL):
+			P07HuntRun.start(state, meta)     # P07-L1-03：狩猎「分标」线索与试用（出发时定）
+		elif state.selected_faith == P07HuntRun.HUNT and meta.visiting == P07HuntRun.HUNT:
+			P07HuntRun.start(state, meta)     # P07-L1-06：确认拜访后关了开关，这一趟狩猎照原承诺带上分标（不开别的候选）
+		if P07FaithSwitches.on_in(faith_snap, P07FaithSwitches.SUN_TRIAL):
+			P07SunRun.start(state, meta)     # P07-L1-05：日神「借明」线索与试用（出发时定；账号偏好开局拍下）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
@@ -2197,7 +2204,7 @@ func sun_run_cancel() -> void:
 
 ## P07-L1-05：万神院给不给「已发现【借明】」那一行（候选开关开着、账号已发现）
 func sun_memory_open() -> bool:
-	return settings != null and settings.earth_trial and P07SunRun.discovered(meta)
+	return faith_switch(P07FaithSwitches.SUN_TRIAL) and P07SunRun.discovered(meta)
 
 
 ## P07-L1-05：开 / 关「下趟奉日神时可选用」。写不成就退回原值，返回成没成（不追改在途远征）
@@ -2215,7 +2222,7 @@ func sun_memory_prefer(value: bool) -> bool:
 
 ## P07-L1-03：狩猎「已发现【分标】」能不能在万神院读写（候选开关开着、账号已发现）—— 给 L1-06 的入口用
 func hunt_memory_open() -> bool:
-	return settings != null and settings.earth_trial and P07HuntRun.discovered(meta)
+	return faith_switch(P07FaithSwitches.HUNT_TRIAL) and P07HuntRun.discovered(meta)
 
 
 ## P07-L1-03：开 / 关「下趟奉狩猎时可选用」。写不成就退回原值，返回成没成（不追改在途远征）
@@ -2238,7 +2245,7 @@ func earth_trial_again() -> bool:
 
 ## P07-1F：万神院大地页给不给「分担防护」的加入开关（候选开关开着、账号已发现）
 func earth_memory_open() -> bool:
-	return settings != null and settings.earth_trial and P07EarthMemory.discovered(meta)
+	return faith_switch(P07FaithSwitches.EARTH_TRIAL) and P07EarthMemory.discovered(meta)
 
 
 ## P07-1F：开 / 关「下趟奉大地时可选用」。写不成就退回原值，返回成没成（不追改在途远征）
@@ -2258,7 +2265,7 @@ func earth_memory_prefer(value: bool) -> bool:
 
 ## P07-L1-01：万神院大地页给不给「下次暂避」（候选开关开着、大地神殿已开）
 func earth_avoid_open() -> bool:
-	return settings != null and settings.earth_trial and meta != null and god_open(P07EarthAvoid.GOD)
+	return faith_switch(P07FaithSwitches.EARTH_AVOID) and meta != null and god_open(P07EarthAvoid.GOD)
 
 
 ## P07-L1-01：点一张（同一张再点取消、另一张替换、&"" 恢复默认）。写盘成了才算数，写不成退回原值。
@@ -2274,6 +2281,17 @@ func earth_avoid_choose(cid: StringName) -> String:
 		return ""
 	meta.earth_avoid = old
 	return "save_failed"
+
+
+## MOD-03：营地里此刻这一项开没开（演练入口、万神院页的偏好与暂避行、拜访资格；按此刻配置，不是这一局的快照）
+func faith_switch(id: String) -> bool:
+	return P07FaithSwitches.on_now(settings, id, faith_services())
+
+
+## MOD-03：三神开关用到的依赖此刻在不在（缺了只停相关那一项）
+func faith_services() -> Dictionary:
+	return {P07FaithSwitches.DEF_EARTH: faith_defs.has(&"earth"), P07FaithSwitches.DEF_HUNT: faith_defs.has(P07HuntRun.HUNT),
+		P07FaithSwitches.DEF_SUN: faith_defs.has(&"sun"), P07FaithSwitches.SHIELDS: items != null and EarthTrial.available(items)}
 
 
 ## P07-1E：当前摆法下试用会怎样（选牌框下那一块的内容）
@@ -2796,7 +2814,7 @@ func _adopt(state: RunState) -> void:
 			meta.note_bark(speaker, BarkScript.remember(r.log, won, r.buffs))
 		_record_damage(state, node, r, won)     # 435：伤害统计写进这一局的文件（跳过回放也写）
 		var replay_path := _record_replay(state, node, r, won)     # 472：本局回放簿
-		var earth := P07EarthEvents.receive(state, settings.save_slot, ev.last_battle, won) if settings != null and settings.earth_trial else []     # P07-1D
+		var earth := P07EarthEvents.receive(state, settings.save_slot, ev.last_battle, won) if settings != null and state.faith_on(P07FaithSwitches.EARTH_TRIAL) else []     # P07-1D（MOD-03：按这一局的快照）
 		var earth_found := P07EarthTrial.on_battle(state, earth)     # P07-1E：普通 / 试用后传递交 1B；首次因试用多得防护 = 新发现
 		P07HuntRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-03：狩猎第一档的线索、分标的发现（只认真实战斗交来的结果）
 		P07HuntRun.disarm(state)     # 这一场打完，锁定作废

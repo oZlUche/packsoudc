@@ -4,7 +4,11 @@ extends GameScreen
 var _auto_close_btn: Button = null
 var _tooltip_btn: Button = null
 var _pace_btn: Button = null
-var _earth_trial_btn: Button = null
+## MOD-03：三神试用与演练入口的独立开关（开发区；id → 键）
+var _faith_keys: Dictionary = {}
+const FAITH_NAMES := {P07FaithSwitches.EARTH_TRIAL: "大地试用", P07FaithSwitches.EARTH_AVOID: "大地暂避", P07FaithSwitches.HUNT_TRIAL: "狩猎试用",
+	P07FaithSwitches.SUN_TRIAL: "日神试用", P07FaithSwitches.EARTH_PRACTICE: "大地演练", P07FaithSwitches.HUNT_PRACTICE: "狩猎演练",
+	P07FaithSwitches.SUN_PRACTICE: "日神演练", P07FaithSwitches.CATALOG: "其余角色演练"}
 var _unlock_all_btn: Button = null
 ## 标题牌：告示卷排在它下面（[method notice_top]）
 var _plate: Control = null
@@ -114,8 +118,11 @@ func open(_payload: Dictionary) -> void:
 		dev.add_child(_debug_btn)
 		_pace_btn = StoneChip.toggle("信力记录", _flip.bind(&"faith_pace_shown"))     # 301：结算页左下角那一行
 		dev.add_child(_pace_btn)
-		_earth_trial_btn = StoneChip.toggle("大地试摆入口", _flip.bind(&"earth_trial"))     # P07-0 试验开关：万神院页给「免费试摆」
-		dev.add_child(_earth_trial_btn)
+		dev.add_child(_wrapped("三神试用与演练分开开关：试用下一趟出发才生效，演练入口随开随看。每行写配的值、实际值和原因。", 12, UiPalette.DIM, 500))
+		for id in P07FaithSwitches.IDS:
+			var key := StoneChip.toggle(String(FAITH_NAMES[id]), flip_faith.bind(id))
+			_faith_keys[id] = key
+			dev.add_child(key)
 		dev.add_child(_wrapped("节点浮窗按章节开放（第二章才开），这里能强制打开先看效果。", 12, UiPalette.DIM, 500))
 		_tooltip_btn = StoneChip.toggle("节点浮窗预览", _flip.bind(&"node_tooltips_preview"))
 		dev.add_child(_tooltip_btn)
@@ -240,6 +247,15 @@ func _flip(field: StringName) -> void:
 	if flow.settings == null:
 		return
 	flow.settings.set(field, not flow.settings.get(field))
+	flow.save_settings()
+	_refresh()
+
+
+## MOD-03：翻一项三神开关（写独立键，存设置）
+func flip_faith(id: String) -> void:
+	if flow.settings == null:
+		return
+	P07FaithSwitches.inject(flow.settings, id, not bool(P07FaithSwitches.configured(flow.settings, id)["value"]))
 	flow.save_settings()
 	_refresh()
 
@@ -381,8 +397,11 @@ func _refresh() -> void:
 		_trace_btn.text = "战斗日志：%s" % ("开" if flow.settings.battle_trace else "关")
 	if _debug_btn != null:
 		_debug_btn.set_pressed_no_signal(flow.settings.debug_mode)
-		if _earth_trial_btn != null:
-			_earth_trial_btn.set_pressed_no_signal(flow.settings.earth_trial)
+		for row in P07FaithSwitches.report(flow.settings, {}, flow.faith_services()):
+			var key: Button = _faith_keys.get(row[0], null)
+			if key != null:
+				key.set_pressed_no_signal(bool(row[1]))
+				key.text = "%s：%s（实际%s · %s）" % [FAITH_NAMES[row[0]], "开" if row[1] else "关", "开" if row[2] else "关", row[3]]
 		_debug_btn.text = "调试模式：%s" % ("开" if flow.settings.debug_mode else "关")
 	if _pace_btn != null:
 		_pace_btn.set_pressed_no_signal(flow.settings.faith_pace_shown)

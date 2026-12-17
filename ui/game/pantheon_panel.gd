@@ -355,7 +355,7 @@ class Halo extends Control:
 
 ## P07-0：万神院页给不给「免费试摆」入口（试验开关 + 盾与示例牌都在内容里）
 func trial_open() -> bool:
-	return mode == VIEW and flow != null and flow.settings != null and flow.settings.earth_trial and EarthTrial.available(flow.items)
+	return mode == VIEW and flow != null and flow.faith_switch(P07FaithSwitches.EARTH_PRACTICE)     # MOD-03：大地演练一项（依赖里含盾与示例牌）
 
 
 ## P07-0：开大地免费试摆（只读，不动存档）
