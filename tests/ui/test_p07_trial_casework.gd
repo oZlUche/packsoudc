@@ -50,6 +50,23 @@ static func _press(w: P07TrialCaseworkWindow, nm: String) -> bool:
 	return true
 
 
+## QA-Trial-Viewport T27: under --headless the engine leaves a popup_centered sub-window at 1x1, so the
+## window's scaled content transform is singular and push_input reports det == 0. Give the window the size
+## open() asked for (same formula); a window that already has a real size (graphics run) is left alone.
+static func _fit(w: Window) -> void:
+	if _keys_ok(w):
+		return
+	var avail := Vector2(w.get_parent().get_viewport().get_visible_rect().size)
+	var d := Vector2(W.DESIGN)
+	w.size = Vector2i(d * minf(1.0, minf(avail.x / d.x, avail.y / d.y) * 0.94))
+	w.position = Vector2i((avail - Vector2(w.size)) * 0.5)
+
+
+## Keys only go in through an invertible window transform
+static func _keys_ok(w: Window) -> bool:
+	return w.size.x > 1 and w.size.y > 1 and w.get_final_transform().determinant() != 0.0
+
+
 static func _key(w: Window, action: String) -> void:
 	for down in [true, false]:
 		var ev := InputEventAction.new()
@@ -102,6 +119,8 @@ static func frame_trial_casework_flow(t: TestCase, root: Window) -> void:
 			if w == null:
 				t.check(false, "%s：开出挑战窗" % tag)
 				continue
+			_fit(w)
+			t.check(_keys_ok(w), "%s 第 %d 次打开：送键前窗口有实际尺寸、变换可逆（%s）" % [tag, n + 1, w.size])
 			t.check(w.title == W.tx("title") and w._badge.text == W.tx("badge") and w.state == T.fresh() and not w.goal_open
 				and w.refused == "" and w.verdict_line() == "" and w.list_text().contains(W.tx("insight_on")), "%s 第 %d 次打开：标明演练，新起点，有洞察，目标收起" % [tag, n + 1])
 			t.eq([w.state["left"], _focus(w)], [3, "steal"], "%s：3/3，焦点在偷取" % tag)
