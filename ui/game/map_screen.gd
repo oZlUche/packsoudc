@@ -88,7 +88,7 @@ func open(payload: Dictionary) -> void:
 	_adopt()
 	var failed: Dictionary = payload.get("probe_failed", {})
 	if not failed.is_empty() and probe_box() != null:
-		probe_box().failed(int(failed["target"]), int(failed["n"]))     # QA-Action-Ledger ten-write：探头没写成档、整局已退回
+		probe_box().failed(int(failed["target"]), int(failed["n"]), not _modal_open())     # QA-Action-Ledger ten-write：探头没写成档、整局已退回（probe-focus：开着弹窗不抢焦点）
 	notice_layer().set_top(notice_top())     # 235：上一屏留下的告示卷（开局屏的「先挑出生点」）也让开日晷
 	var reveal: Dictionary = payload.get("reveal", {})
 	if reveal_allowed(reveal):
@@ -387,7 +387,73 @@ func _say_commissions(got: Array, plain: String) -> void:
 func _shade(alpha: float = 0.7, centered: bool = false) -> ColorRect:
 	if _tip != null:
 		_tip.hide_tip()
-	return super(alpha, centered)
+	var shade := super(alpha, centered)
+	shade.set_meta(MODAL_SHADE, true)
+	if not child_exiting_tree.is_connected(_on_child_out):
+		child_exiting_tree.connect(_on_child_out)
+		child_entered_tree.connect(_on_child_in)
+	trap_focus()
+	return shade
+
+
+## QA-Action-Ledger probe-focus r2：遮罩弹窗（选牌、确认、暂停、规则、询问、背包浮窗……都走 [method _shade]）开着时，
+## 键盘焦点只留在最上面那一个里：本屏其余整块（地图、读数、探头块、底下压着的弹窗）停用焦点，弹窗都收了再还原。
+## 鼠标本来就被遮罩挡着；教学浮层（[CoachOverlay]）自己管，不动它
+const MODAL_SHADE := &"modal_shade"
+var _focus_off: Array[Control] = []
+
+
+## 最上面那个还开着的遮罩弹窗（没有 = null；[param gone] = 正要离开的那个，不算）
+func _top_shade(gone: Node = null) -> Control:
+	var top: Control = null
+	for c in get_children():
+		if c != gone and c is Control and c.has_meta(MODAL_SHADE) and not c.is_queued_for_deletion():
+			top = c
+	return top
+
+
+## 地图上有没有开着的遮罩弹窗（探头块按键先看这个）
+func shade_open() -> bool:
+	return _top_shade() != null
+
+
+## 按现在开着的遮罩弹窗重排焦点：先还原上次停用的，再把最上面那个以外的整块停用；焦点若在停用的那几块里就放掉
+func trap_focus(gone: Node = null) -> void:
+	for c in _focus_off:
+		if is_instance_valid(c):
+			c.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
+	_focus_off.clear()
+	var top := _top_shade(gone)
+	if top == null:
+		return
+	for c in get_children():
+		if c == top or c == gone or not c is Control or c is CoachOverlay:
+			continue
+		(c as Control).focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+		_focus_off.append(c)
+	var vp := get_viewport()
+	var f := vp.gui_get_focus_owner() if vp != null else null
+	if f != null and is_ancestor_of(f) and not top.is_ancestor_of(f):
+		f.release_focus()
+
+
+## probe-focus r2：弹窗开着时刷新重建的底部小块（探头、已脱身）原先加在最后、压到弹窗上面（也接得到鼠标）：挪到最底下那个遮罩下面
+func _below_shades(c: Node) -> void:
+	for s in get_children():
+		if s != c and s.has_meta(MODAL_SHADE) and not s.is_queued_for_deletion():
+			if c.get_index() > s.get_index():
+				move_child(c, s.get_index())
+			return
+
+
+func _on_child_out(n: Node) -> void:
+	if n.has_meta(MODAL_SHADE) or not _focus_off.is_empty():
+		trap_focus(n)
+
+
+func _on_child_in(n: Node) -> void:
+	if not n.has_meta(MODAL_SHADE) and shade_open():
+		trap_focus()     # 弹窗开着时底下新加的一块（比如探头块随刷新重建）也跟着停用
 
 
 ## 背包整理面板叠在地图上，再按一次收起。084：是能拖着走的浮窗，关掉再开还在上次放的位置
@@ -1024,6 +1090,7 @@ func _refresh_stay() -> void:
 	if _stay == null or not is_instance_valid(_stay):
 		_stay = P07EncounterActionsStay.new(flow)
 		add_child(_stay)
+		_below_shades(_stay)
 
 
 ## P07-L1-18：站在目标旁边、持探头 = 底部「探头」那块；每次刷新按现在的样子重建（付过、走开、目标打完就变或收掉）
@@ -1036,7 +1103,14 @@ func _refresh_probe() -> void:
 	_probe = null
 	if _run != null and P07AndreusTenProbe.wanted(_run):
 		_probe = P07AndreusTenProbe.new(flow)
+		_probe.blocked = shade_open     # probe-focus r2：开着遮罩弹窗时档位、「确认」按了不算
 		add_child(_probe)
+		_below_shades(_probe)
+
+
+## QA-Action-Ledger probe-focus：地图上开着要先处理的弹窗（背包、确认、暂停、规则、询问、选牌、教学）
+func _modal_open() -> bool:
+	return _bag != null or _confirm != null or _pause != null or _rules != null or _ask != null or _level_pick != null or _coach != null
 
 
 ## P07-L1-18：地图上那块「探头」（测试看；没有 = null）

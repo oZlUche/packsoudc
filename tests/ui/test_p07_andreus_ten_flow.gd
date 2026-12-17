@@ -29,6 +29,21 @@ static func _beside(root: Window, on: bool) -> Array:
 	return [g, tri[0], tri[1], tri[2]]
 
 
+## QA-Action-Ledger probe-focus r2：遮罩弹窗（选牌等）开着时探头块的档和「确认」按了不算（真机里遮罩本来就挡着鼠标）。
+## 出发、传送攒下的选牌先选掉，持回十牌，收起选牌窗，再按探头块
+static func _no_pick(g: Node) -> void:
+	var run: RunState = g.flow.run
+	var lv := LevelModule.of(run)
+	var guard := 0
+	while lv != null and lv.pending() > 0 and guard < 12 and lv.pick(0) != &"":
+		guard += 1
+	TT._hold(run, CARDS)
+	var map = g.base()
+	if map != null and map.has_method("_drop_level_pick"):
+		map._drop_level_pick()
+		map.refresh()
+
+
 static func frame_probe(t: TestCase, root: Window) -> void:
 	t.begin("P07-L1-18 A1 · 地图「探头」：选点数先看代价，确认才付；倒计时少付的点数、洞察等量；付过只写「已探」（中英）")
 	var was := UiText.lang
@@ -42,6 +57,7 @@ static func frame_probe(t: TestCase, root: Window) -> void:
 		var flow: GameFlow = g.flow
 		var run := flow.run
 		var tgt: MapNode = got[3]
+		_no_pick(g)
 		var map = g.base()
 		map.refresh()
 		var box: P07AndreusTenProbe = map.probe_box()

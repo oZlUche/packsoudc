@@ -1,0 +1,86 @@
+probe-focus r2 真按键对照（tools/p07/qa_probe_modal_shot.gd，Input.parse_input_event 跨帧派发；xvfb 1920×1200，窗口 1600×1000 → 视口 1777×1000，大字 1.25）
+焦点标注：地图 = 地图上（没有弹窗）；地图背后 = 选牌窗开着时落在它背后；选牌窗 = 选牌窗里；- = 没有焦点。time/paid 为相对开头的耗时与已探
+
+== 修后 zh 大字
+KEY Tab → focus Pay2(地图) time+0 paid 0
+KEY Enter → focus Pay2(地图) time+0 paid 0
+KEY Tab → focus Pay3(地图) time+0 paid 0
+KEY Tab → focus Confirm(地图) time+0 paid 0
+SHOT qa_probe_modal_zh_large_1_on_confirm.png viewport (1777.0, 1000.0) text_scale 1.25 focus Confirm(地图) time+0 paid 0
+SAVE true
+BLOCK 0
+OWE PICK 5
+PICK SHOWN true → 收起
+BEFORE ENTER focus Confirm(地图) time+0 paid 0 map 1241765660036
+KEY Enter → focus Confirm(地图) time+0 paid 0
+REBUILT map 1397173014646 level_pick true shade_open true
+SHOT qa_probe_modal_zh_large_2_failed_pick_open.png viewport (1777.0, 1000.0) text_scale 1.25 focus - time+0 paid 0
+KEY Tab → focus - time+0 paid 0
+KEY Tab → focus - time+0 paid 0
+KEY Tab → focus - time+0 paid 0
+KEY Tab → focus - time+0 paid 0
+KEY Tab → focus - time+0 paid 0
+KEY Tab → focus - time+0 paid 0
+KEY Enter → focus - time+0 paid 0
+SHOT qa_probe_modal_zh_large_3_pick_open_after_keys.png viewport (1777.0, 1000.0) text_scale 1.25 focus - time+0 paid 0
+UNBLOCK 0
+KEY Enter → focus - time+0 paid 0
+AFTER UNBLOCK + ENTER UNDER PICK time+0 paid 0
+KEY Enter → focus Confirm(地图) time+0 paid 0
+SHOT qa_probe_modal_zh_large_4_closed_paid_once.png viewport (1777.0, 1000.0) text_scale 1.25 focus - time+2 paid 2
+
+== 修后 en 大字
+KEY Tab → focus Pay2(地图) time+0 paid 0
+KEY Enter → focus Pay2(地图) time+0 paid 0
+KEY Tab → focus Pay3(地图) time+0 paid 0
+KEY Tab → focus Confirm(地图) time+0 paid 0
+SHOT qa_probe_modal_en_large_1_on_confirm.png viewport (1777.0, 1000.0) text_scale 1.25 focus Confirm(地图) time+0 paid 0
+SAVE true
+BLOCK 0
+OWE PICK 5
+PICK SHOWN true → 收起
+BEFORE ENTER focus Confirm(地图) time+0 paid 0 map 1241765660036
+KEY Enter → focus Confirm(地图) time+0 paid 0
+REBUILT map 1406870245251 level_pick true shade_open true
+SHOT qa_probe_modal_en_large_2_failed_pick_open.png viewport (1777.0, 1000.0) text_scale 1.25 focus - time+0 paid 0
+KEY Tab → focus - time+0 paid 0
+KEY Tab → focus - time+0 paid 0
+KEY Tab → focus - time+0 paid 0
+KEY Tab → focus - time+0 paid 0
+KEY Tab → focus - time+0 paid 0
+KEY Tab → focus - time+0 paid 0
+KEY Enter → focus - time+0 paid 0
+SHOT qa_probe_modal_en_large_3_pick_open_after_keys.png viewport (1777.0, 1000.0) text_scale 1.25 focus - time+0 paid 0
+UNBLOCK 0
+KEY Enter → focus - time+0 paid 0
+AFTER UNBLOCK + ENTER UNDER PICK time+0 paid 0
+KEY Enter → focus Confirm(地图) time+0 paid 0
+SHOT qa_probe_modal_en_large_4_closed_paid_once.png viewport (1777.0, 1000.0) text_scale 1.25 focus - time+2 paid 2
+
+== 改前对照 zh 大字（同一工具；map_screen 不停用背后焦点、探头按下不看弹窗 = r1 行为；那一版探头块重建后压在选牌窗上面）
+KEY Tab → focus Pay2(地图) time+0 paid 0
+KEY Enter → focus Pay2(地图) time+0 paid 0
+KEY Tab → focus Pay3(地图) time+0 paid 0
+KEY Tab → focus Confirm(地图) time+0 paid 0
+SHOT qa_probe_modal_zh_large_1_on_confirm.png viewport (1777.0, 1000.0) text_scale 1.25 focus Confirm(地图) time+0 paid 0
+SAVE true
+BLOCK 0
+OWE PICK 5
+PICK SHOWN true → 收起
+BEFORE ENTER focus Confirm(地图) time+0 paid 0 map 1241765660036
+KEY Enter → focus Confirm(地图) time+0 paid 0
+REBUILT map 1391317766023 level_pick true shade_open true
+SHOT qa_probe_modal_zh_large_2_failed_pick_open.png viewport (1777.0, 1000.0) text_scale 1.25 focus - time+0 paid 0
+KEY Tab → focus @Button@3013(地图背后) time+0 paid 0
+KEY Tab → focus Pay1(地图背后) time+0 paid 0
+KEY Tab → focus Pay2(地图背后) time+0 paid 0
+KEY Tab → focus Pay3(地图背后) time+0 paid 0
+KEY Tab → focus Confirm(地图背后) time+0 paid 0
+KEY Tab → focus Pay1(地图背后) time+0 paid 0
+KEY Enter → focus Pay1(地图背后) time+0 paid 0
+SHOT qa_probe_modal_zh_large_3_pick_open_after_keys.png viewport (1777.0, 1000.0) text_scale 1.25 focus Pay1(地图背后) time+0 paid 0
+UNBLOCK 0
+KEY Enter → focus Pay1(地图背后) time+0 paid 0
+AFTER UNBLOCK + ENTER UNDER PICK time+0 paid 0
+KEY Enter → focus Confirm(地图) time+0 paid 0
+SHOT qa_probe_modal_zh_large_4_closed_paid_once.png viewport (1777.0, 1000.0) text_scale 1.25 focus - time+2 paid 2

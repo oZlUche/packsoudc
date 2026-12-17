@@ -1236,6 +1236,11 @@ bash tools/warnings.sh           # 共 0 条
 
 - 修复交出：`fix/QA-Action-Ledger-Ten-Write-r1`（基于 L1-18 `981f76b5a`），认领 `d3d3d1895`，代码 `f8c32f7a0` + `c9650f626`，PR → `collab/p07-l1-18-andreus-ten-r1`（勿合并），简报 [2026-12-16-claude-QA-Action-Ledger-Ten-Write.md](2026-12-16-claude-QA-Action-Ledger-Ten-Write.md)。趁乱脱身写失败放回次数账、十牌记录与待战；探头写失败整局退回付之前并重建地图；两处按 save-feedback 就地提示。请 Codex 定探头块键盘焦点（简报 §4）。
 
+## 2026-12-17 · QA-Action-Ledger probe-focus：L1-18 探头块可用键盘（fix-01）
+
+- 修复交出：`fix/QA-Action-Ledger-Probe-Focus-r1`（基于 #1699 合流头 `30315d752`），认领 `d32c31856`，代码 `1c6d44fb7`，PR → `fix/QA-Action-Ledger-Ten-Write-r1`（叠在 #1699 上，勿合并），简报 [2026-12-17-claude-QA-Action-Ledger-Probe-Focus.md](2026-12-17-claude-QA-Action-Ledger-Probe-Focus.md)。档位键改用 PickKey（已选深底、焦点外框），确认加同样外框（FocusRing），灰的跳过；失败退回后焦点回原目标确认，开着弹窗不抢。
+- r2 退回修订（检验线 #ten-join：选牌窗开着时键盘还能付）：认领 `1df2d63f9`，代码 `c941e0f4c` + `40f709dee`，工具 `0009064f2`。地图遮罩弹窗开着时最上层以外整块停用焦点，探头档与确认按下先看弹窗。弹窗开着时重建的探头块挪到遮罩下。frame_modal 57 项，相邻 22 套件 1345 项、快速档 68288 项通过，真按键工具 tools/p07/qa_probe_modal_shot.gd。[简报 §6](2026-12-17-claude-QA-Action-Ledger-Probe-Focus.md#6-r2--退回修订选牌窗开着时键盘还能付)，PR [#1708](https://github.com/oZlUche/packsoudc/pull/1708)，勿合并。
+
 ## 2026-12-16 · P07-L1-18 安德烈乌斯十牌实战联动 A2（claude-1）
 
 - A2 可测：`c7e9b3f14`（闪避 `caba6e02f`、求饶天平 `fde1f965c`、抢先一步 `649f8fb05`、首击预演 `0bc0ffa00`、地图对照 `0c8c23a2a`、图 24 张），PR [#1677](https://github.com/oZlUche/packsoudc/pull/1677)，简报 [2026-12-16-claude-1-P07-L1-18-more.md](2026-12-16-claude-1-P07-L1-18-more.md)。十张都列；闪避接实战（六张闪避牌可拿）、假退迎战、躲藏、先手准备、抢先一步；求饶天平十牌版；首击预演；A—E—B 真实地图。4 个问题等 Codex。本线下一张 L1-19。
