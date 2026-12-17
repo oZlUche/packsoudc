@@ -1,0 +1,207 @@
+## fixture.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_safe_roundtrip」的套件：1 个
+initial board=0
+transfer uid=2
+0 uid=2 board=0 safe=1 locked=false honor={ "configured": true, "enabled": false, "reason": "paused", "can_pause": true }
+1 uid=2 board=0 safe=1 locked=false honor={ "configured": true, "enabled": true, "reason": "", "can_pause": true }
+2 uid=2 board=0 safe=1 locked=false honor={ "configured": true, "enabled": true, "reason": "", "can_pause": true }
+跳过 0，未覆盖 0
+失败  3 / 15 项断言未通过，另有 0 项未覆盖
+  ✗ [safe ownership across pause and resume] single owner
+  ✗ [safe ownership across pause and resume] single owner
+  ✗ [safe ownership across pause and resume] single owner
+exit=1
+## gui1779.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+只跑含「/test_p07_trial_casework.gd」的套件：2 个
+跳过 0，未覆盖 0
+通过  919 项断言，2 个套件，耗时 7337 ms
+exit=0
+## gui1786.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+只跑含「/test_p07_trial_ledger.gd」的套件：2 个
+跳过 0，未覆盖 0
+通过  751 项断言，2 个套件，耗时 6452 ms
+exit=0
+## imp1779.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp1786.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp1789.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## probe1779.log det == 0: 8 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_input_」的套件：1 个
+key ui_accept pressed=true size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_qa_input_casework.gd:59)
+key ui_accept pressed=false size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_qa_input_casework.gd:59)
+key ui_cancel pressed=true size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_qa_input_casework.gd:59)
+key ui_cancel pressed=false size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_qa_input_casework.gd:59)
+key ui_accept pressed=true size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_qa_input_casework.gd:59)
+key ui_accept pressed=false size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_qa_input_casework.gd:59)
+key ui_cancel pressed=true size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_qa_input_casework.gd:59)
+key ui_cancel pressed=false size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_qa_input_casework.gd:59)
+跳过 0，未覆盖 0
+通过  883 项断言，1 个套件，耗时 4639 ms
+exit=0
+## probe1786.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_input_」的套件：1 个
+key ui_accept pressed=true size=(1180, 740) det=1.0
+key ui_accept pressed=false size=(1180, 740) det=1.0
+key ui_cancel pressed=true size=(1180, 740) det=1.0
+key ui_cancel pressed=false size=(1180, 740) det=1.0
+key ui_accept pressed=true size=(1180, 740) det=1.0
+key ui_accept pressed=false size=(1180, 740) det=1.0
+key ui_cancel pressed=true size=(1180, 740) det=1.0
+key ui_cancel pressed=false size=(1180, 740) det=1.0
+跳过 0，未覆盖 0
+通过  691 项断言，1 个套件，耗时 5777 ms
+exit=0
+## replay.log det == 0: 4 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+key ui_accept pressed=true size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+       [0] _key (/tmp/qa1789/trace.gd:194)
+key ui_accept pressed=false size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+       [0] _key (/tmp/qa1789/trace.gd:194)
+key ui_cancel pressed=true size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+       [0] _key (/tmp/qa1789/trace.gd:194)
+key ui_cancel pressed=false size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+       [0] _key (/tmp/qa1789/trace.gd:194)
+REPLAY OK · 27 steps · 0 mismatches
+exit=0
+## safe.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_safe_roundtrip」的套件：1 个
+transfer uid=-1
+0 uid=-1 board=0 safe=0 locked=false honor={ "configured": true, "enabled": false, "reason": "paused", "can_pause": true }
+1 uid=-1 board=0 safe=0 locked=false honor={ "configured": true, "enabled": true, "reason": "", "can_pause": true }
+2 uid=-1 board=0 safe=0 locked=false honor={ "configured": true, "enabled": true, "reason": "", "can_pause": true }
+跳过 0，未覆盖 0
+失败  5 / 13 项断言未通过，另有 0 项未覆盖
+  ✗ [safe ownership across pause and resume] transfer
+  ✗ [safe ownership across pause and resume] lock
+  ✗ [safe ownership across pause and resume] single owner
+  ✗ [safe ownership across pause and resume] single owner
+  ✗ [safe ownership across pause and resume] single owner
+exit=1
+## sealed.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_safe_roundtrip」的套件：1 个
+initial board=0
+transfer uid=2
+0 uid=2 board=0 safe=1 sealed=true honor={ "configured": true, "enabled": false, "reason": "paused", "can_pause": true }
+1 uid=2 board=0 safe=1 sealed=true honor={ "configured": true, "enabled": true, "reason": "", "can_pause": true }
+2 uid=2 board=0 safe=1 sealed=true honor={ "configured": true, "enabled": true, "reason": "", "can_pause": true }
+跳过 0，未覆盖 0
+通过  15 项断言，1 个套件，耗时 1628 ms
+exit=0
+## sized.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+key ui_accept pressed=true size=(1180, 740) det=1.0
+key ui_accept pressed=false size=(1180, 740) det=1.0
+key ui_cancel pressed=true size=(1180, 740) det=1.0
+key ui_cancel pressed=false size=(1180, 740) det=1.0
+REPLAY OK · 27 steps · 0 mismatches
+exit=0
+## sizedui.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_sized_casework」的套件：1 个
+key ui_accept pressed=true size=(1180, 740) det=1.0
+key ui_accept pressed=false size=(1180, 740) det=1.0
+key ui_cancel pressed=true size=(1180, 740) det=1.0
+key ui_cancel pressed=false size=(1180, 740) det=1.0
+key ui_accept pressed=true size=(1180, 740) det=1.0
+key ui_accept pressed=false size=(1180, 740) det=1.0
+key ui_cancel pressed=true size=(1180, 740) det=1.0
+key ui_cancel pressed=false size=(1180, 740) det=1.0
+跳过 0，未覆盖 0
+通过  883 项断言，1 个套件，耗时 4812 ms
+exit=0
+## suite1779.log det == 0: 8 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「/test_p07_trial_casework.gd」的套件：2 个
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_p07_trial_casework.gd:58)
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_p07_trial_casework.gd:58)
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_p07_trial_casework.gd:58)
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_p07_trial_casework.gd:58)
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_p07_trial_casework.gd:58)
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_p07_trial_casework.gd:58)
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_p07_trial_casework.gd:58)
+ERROR: Condition "det == 0" is true.
+       [0] _key (res://tests/ui/test_p07_trial_casework.gd:58)
+跳过 0，未覆盖 0
+通过  919 项断言，2 个套件，耗时 6062 ms
+exit=0
+## suite1786.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「/test_p07_trial_ledger.gd」的套件：2 个
+跳过 0，未覆盖 0
+通过  751 项断言，2 个套件，耗时 5439 ms
+exit=0
+## vis1779.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+只跑含「test_qa_input_」的套件：1 个
+key ui_accept pressed=true size=(1180, 740) det=1.0
+key ui_accept pressed=false size=(1180, 740) det=1.0
+key ui_cancel pressed=true size=(1180, 740) det=1.0
+key ui_cancel pressed=false size=(1180, 740) det=1.0
+key ui_accept pressed=true size=(1180, 740) det=1.0
+key ui_accept pressed=false size=(1180, 740) det=1.0
+key ui_cancel pressed=true size=(1180, 740) det=1.0
+key ui_cancel pressed=false size=(1180, 740) det=1.0
+跳过 0，未覆盖 0
+通过  883 项断言，1 个套件，耗时 6131 ms
+exit=0
+## vis1786.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+只跑含「test_qa_input_」的套件：1 个
+key ui_accept pressed=true size=(1180, 740) det=1.0
+key ui_accept pressed=false size=(1180, 740) det=1.0
+key ui_cancel pressed=true size=(1180, 740) det=1.0
+key ui_cancel pressed=false size=(1180, 740) det=1.0
+key ui_accept pressed=true size=(1180, 740) det=1.0
+key ui_accept pressed=false size=(1180, 740) det=1.0
+key ui_cancel pressed=true size=(1180, 740) det=1.0
+key ui_cancel pressed=false size=(1180, 740) det=1.0
+跳过 0，未覆盖 0
+通过  691 项断言，1 个套件，耗时 4790 ms
+exit=0

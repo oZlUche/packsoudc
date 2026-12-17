@@ -1,0 +1,10 @@
+from pathlib import Path
+for n,t in [(1786,'ledger'),(1779,'casework')]:
+ base=Path(f'g{n}/tests/ui')
+ s=(base/f'test_p07_trial_{t}.gd').read_text()
+ def instrument(s,w):
+  k=w+'.push_input(ev)'
+  return s.replace(k,f'print("key ",action," pressed=",ev.pressed," size=",{w}.size," det=",{w}.get_final_transform().determinant())\n\t\t'+k)
+ (base/f'test_qa_input_{t}.gd').write_text(instrument(s,'w'))
+p=Path('g1779/tools/p07/p07_trial_casework.gd')
+Path('trace.gd').write_text(instrument(p.read_text(),'_w'))

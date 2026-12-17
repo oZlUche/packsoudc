@@ -123,3 +123,11 @@ T21 界面测试的 8 条变换错误仍按本单上节处理。后续以 49fadb
 [#1779](https://github.com/oZlUche/packsoudc/pull/1779) 的 [082429b9e](https://github.com/oZlUche/packsoudc/commit/082429b9efd6a059a62f03ed2961f847ae7c7168)，交件头 64db5635b。原目标候选 `collab/p07-t27-casework-trial-r1`。[主线实测](../../../reports/testing/2026-12-17-p07-six-menu.md)及[回放栈](../../../reports/testing/evidence/2026-12-17-p07-six-menu/casework.txt)。
 
 Godot 4.7.1 执行 `--headless --script res://tools/p07/p07_trial_casework.gd -- --replay --lang=zh`，27 步匹配且退出 0，仍从第 193 行 _key 报 4 条 det == 0。英文大字图形同路径没有该错误。开发者另报旧版 3760771bb 界面测试 5 条，尚未独立核实该入口在新代码上的数量。请对照送键前尺寸与变换，分别核工具与界面套件，保留实际按键和原断言，期望均无变换错误。仅影响无头输入验证。与 T21 #1786 分开，不改偷取规则或正式战斗。
+
+<a id="input-1786"></a>
+### 12 月 17 日 · T21 界面独立通过，T27 两处待修
+
+[检验报告与日志](../../../reports/testing/2026-12-17-qa-input-safe.md)。仅涉及测试输入，沿原单追踪。
+
+- T21 · fix-02 的 [#1786](https://github.com/oZlUche/packsoudc/pull/1786) 分支 `fix/QA-Trial-Viewport-T21-ui-r1`，代码 `8c2a5b91f`，头 `2d8b9a487`。无头和图形各 751 项，8 次送键变换可逆，独立通过。待合回 `collab/p07-t21-ledger-trial-r1`，无需再认领。回放保持 #1775 结论。
+- T27 · [#1779](https://github.com/oZlUche/packsoudc/pull/1779) 头 `64db5635b`。本版 tests/ui/test_p07_trial_casework.gd:58 无头实测 8 条，工具第 193 行 4 条。两处按下和释放时均为 1×1、行列式 0。仅调尺寸后均清零。修复时保留按键、焦点及原断言，送键前校验实际尺寸和变换。待修复候选独立复测，无需改玩法。
