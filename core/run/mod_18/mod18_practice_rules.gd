@@ -66,8 +66,8 @@ static func visible_ids(flow: GameFlow, res: Dictionary) -> Array[StringName]:
 	return _ids(all_rows(flow, res)) if P07PantheonGroups.open(flow) else [] as Array[StringName]
 
 
-static func _ids(rows: Array) -> Array[StringName]:
+static func _ids(list: Array) -> Array[StringName]:
 	var out: Array[StringName] = []
-	for r in rows:
+	for r in list:
 		out.append(StringName(String(r["id"])))
 	return out
