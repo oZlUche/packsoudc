@@ -1,0 +1,113 @@
+## 仅在开发设置中创建。开关表示跨存档的偏好，状态文字表示当前局实际提供的能力。
+extends VBoxContainer
+
+const MODULES := {
+	&"safe": ["撤离点托付 / Safekeeping", "暂停收件。已托付的物品即使战败也能带回。", "Pause new deposits. Entrusted items still return to base on defeat."],
+	&"node_storage": ["节点暂存 / Ground storage", "暂停按地点存取地面物品。原物留在原节点。", "Pause ground storage and retrieval. Stored items stay at their original nodes."],
+	&"crafting": ["局内合成 / Crafting", "控制两件道具的配方合成，锻造不受影响。", "Toggle two-item recipes during a run. Forging is unaffected."],
+	&"belt": ["腰带技能 / Belt skills", "暂停领取和使用腰带技能，保留剩余次数。", "Pause grants and use of belt skills. Keep remaining charges."],
+	&"countdown": ["出征倒计时 / Run timer", "暂停超时判负和定时关闭出口，其他机制仍计步。", "Freeze the time limit and timed exit closures. Other action counters continue."],
+	&"erosion": ["地图侵蚀 / Map erosion", "暂停侵蚀推进、预警和伤害，恢复时不补算步数。", "Freeze erosion, warnings and damage. Paused actions never count toward the next wave."],
+	&"hunters": ["猎手追击 / Hunters", "暂停猎手生成、移动和遭遇，保留位置。普通敌人照常出现。", "Freeze hunter spawns, movement and encounters. Keep positions. Regular enemies remain."],
+	&"commission": ["局内委托 / Commissions", "暂停记录新进度、查验和交信，保留已完成的记录。", "Pause new progress, inspections and letter deliveries. Completed records are kept."],
+	&"growth": ["自然生长 / Item growth", "暂停按行动点生长和扎根。战斗胜利加点由军功控制。", "Pause growth and rooting per action. Victory points use the Honors switch."],
+	&"honor": ["胜利军功 / Honors", "暂停获胜加点，军功牌已有点数和阶级保留。", "Stop awarding points for wins. Medals keep their points and ranks."],
+	&"wear": ["耐久消耗 / Item wear", "暂停战后供给品扣次，不返还已消耗的次数。", "Stop post-battle charge loss on supplies. Spent charges stay spent."],
+	&"level": ["局内升级 / Leveling", "暂停经验、升级选牌和祷告，保留等级和已选牌。", "Pause XP gains, card picks and prayers. Keep levels and chosen cards."],
+	&"buff": ["地图增益 / Map buffs", "暂停地图增益的效果和计时，局外加成不受影响。", "Suspend map buffs and their timers. Base bonuses remain active."],
+	&"altar": ["神坛与赐福 / Altars", "暂停献祭、赐福和神坛提供的信仰效果，保留信仰选择。", "Pause offerings, blessings and altar perks. Keep the selected faith."],
+	&"meal": ["食堂餐 / Canteen meal", "暂停出征前用餐的加成和饱腹消耗。局内吃道具另设。", "Freeze pre-run meal bonuses and satiety. Eating items uses a separate switch."],
+	&"food": ["局内进食 / Eating items", "暂停吃道具，已吃食物的效果和剩余步数一起冻结。", "Pause eating during a run. Freeze active food effects and their remaining duration."],
+}
+
+var _flow: GameFlow
+var _feedback: Label
+var _grid: GridContainer
+var _buttons := {}
+var _states := {}
+
+
+func build(flow: GameFlow) -> void:
+	if not DevGate.on():
+		return
+	_flow = flow
+	name = "ModuleSettings"
+	set_meta(&"exempt_bare_text", "dev")
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
+	add_theme_constant_override("separation", 10)
+	var hint := UiTheme.make_wrapped("所有存档共用 · 修改立即生效并自动保存 · 开启后仍需章节或难度支持。\nShared across saves. Changes apply and save immediately. Availability depends on chapter and difficulty.", 14, UiPalette.FG, 320)
+	add_child(hint)
+	_feedback = UiTheme.make_wrapped("", 14, UiPalette.DIM, 320)
+	add_child(_feedback)
+	var scroll := UiTheme.vscroll()
+	scroll.follow_focus = true
+	add_child(scroll)
+	_grid = GridContainer.new()
+	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_grid.add_theme_constant_override("h_separation", 28)
+	_grid.add_theme_constant_override("v_separation", 18)
+	var gutter := MarginContainer.new()
+	gutter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gutter.add_theme_constant_override("margin_right", 12)
+	scroll.add_child(gutter)
+	gutter.add_child(_grid)
+	for mid in MODULES:
+		var info: Array = MODULES[mid]
+		var card := UiTheme.vbox(4)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_grid.add_child(card)
+		var toggle := StoneChip.toggle(info[0], _toggle.bind(mid))
+		toggle.name = String(mid)
+		toggle.add_theme_stylebox_override("focus", ModalFocus.focus_style(toggle))
+		toggle.focus_mode = Control.FOCUS_ALL
+		toggle.tooltip_text = "%s\n%s\n%s" % [mid, info[1], info[2]]
+		card.add_child(toggle)
+		_buttons[mid] = toggle
+		var state := UiTheme.make_label("", 14, UiPalette.VAL)
+		card.add_child(state)
+		_states[mid] = state
+		card.add_child(UiTheme.make_wrapped(info[1], 15, UiPalette.FG, 300))
+		card.add_child(UiTheme.make_wrapped(info[2], 14, UiPalette.DIM, 300))
+	scroll.resized.connect(func(): _grid.columns = 2 if scroll.size.x >= 1040 else 1)
+	if flow.run != null:
+		flow.run.module_enabled_changed.connect(_on_changed)
+	refresh()
+
+
+func _on_changed(_mid: StringName, _enabled: bool) -> void:
+	refresh()
+
+
+func _toggle(mid: StringName) -> void:
+	if not DevGate.on():
+		return
+	var enabled := not bool(_flow.module_switches.get(String(mid), true))
+	var saved := _flow.set_module_enabled(mid, enabled)
+	refresh()
+	if saved:
+		_feedback.text += "     ·     已保存 / Saved   %s" % mid
+	else:
+		_feedback.text = "保存失败，未更改 / Save failed. No change · %s" % mid
+	_feedback.add_theme_color_override("font_color", UiPalette.for_tone(UiPalette.HEAL if saved else UiPalette.HP, UiTheme.tone_at(_feedback)))
+
+
+func refresh() -> void:
+	var run := _flow.run
+	var playing := run != null and not run.is_over()
+	var active := 0
+	for mid in MODULES:
+		var on := bool(_flow.module_switches.get(String(mid), true))
+		_buttons[mid].set_pressed_no_signal(on)
+		var status := "开 / On" if on else "关 / Off"
+		if playing:
+			var actual := run.module_status(mid)
+			if actual.enabled:
+				active += 1
+				status += "   ·   运行中 / Active"
+			elif actual.reason == "paused":
+				status += "   ·   已暂停 / Paused"
+			else:
+				status += "   ·   本局未装 / Not installed"
+		_states[mid].text = "%s   ·   %s" % [mid, status]
+	_feedback.remove_theme_color_override("font_color")
+	_feedback.text = "本局运行 / Active this run   %d / %d" % [active, MODULES.size()] if playing else "尚未出征 / No active run"

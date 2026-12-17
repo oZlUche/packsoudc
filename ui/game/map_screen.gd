@@ -422,6 +422,8 @@ func can_reopen() -> bool:
 ## 090（作者定）：Esc —— 开着什么就关什么（暂停菜单里的设置 → 暂停菜单 → 撤离确认 → 背包）；
 ## 什么都没开着就呼出暂停菜单。地图上的 Esc 总有事做
 func escape() -> bool:
+	if _pause_settings != null:
+		return _pause_settings.escape()
 	if _coach != null:
 		_coach.next()     # 166：Esc 也是下一步
 		return true
@@ -441,9 +443,6 @@ func escape() -> bool:
 		return true
 	if _pause_book != null:
 		close_pause_encyclopedia()
-		return true
-	if _pause_settings != null:
-		close_pause_settings()
 		return true
 	if _pause != null:
 		toggle_pause()
