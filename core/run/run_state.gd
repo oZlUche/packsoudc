@@ -100,6 +100,8 @@ signal module_enabled_changed(mid: StringName, enabled: bool)
 var module_inputs: Dictionary = {}
 ## 读档拿到的各模块状态，等 install 时分发给它们
 var modules_saved: Dictionary = {}
+## 本局开关表版本（MOD-04）。旧档读回为 0，按 v1 的 16 个 ID 解释；下一次存档写当前版本。
+var module_manifest: int = RunModuleManifest.VERSION
 ## 101：要离开当前这个点了（走一步 / 被事件挪走，**在真正动之前**发）。模块订阅它做「走开就……」的事 ——
 ## 保险箱关上、留在这个点的东西留下。参数是正要离开的点
 signal leaving(node_id: int)
@@ -1945,6 +1947,7 @@ func to_dict() -> Dictionary:
 		"buffs": {"meta": meta_buff_ids()},     # 一局里拿到的在 modules.buff 下（101）
 		"battle_scale": BATTLE_SCALE,     # 388：战斗时长拉长那一版的数值；老档没有这个键 = 写死的敌人数值还是旧的
 		"module_switches": _switches.duplicate(),
+		"module_manifest": RunModuleManifest.VERSION,     # MOD-04：开关表版本；本局、续玩、回放读同一版
 		"paused_modules": _paused.keys(),
 		"held_hunter": _held_hunter.duplicate(true),
 		"module_skipped": _saved_skips(),
@@ -2000,6 +2003,15 @@ static func rescale_content(content: Dictionary) -> void:
 	for key in ["max_stamina", "regen_stamina"]:
 		if b.has(key):
 			b[key] = float(b[key]) * LEGACY_STAMINA_SCALE
+
+
+## 显式清除一份未装载或未知模块的存档数据（MOD-04）。已装载的模块自己管状态，不能从这里删。
+## 清除后再存读不会复活。
+func drop_module_state(key: StringName) -> bool:
+	if key == &"" or modules.has(key) or not modules_saved.has(String(key)):
+		return false
+	modules_saved.erase(String(key))
+	return true
 
 
 func _modules_to_dict() -> Dictionary:
@@ -2090,6 +2102,7 @@ static func from_dict(
 			if key is String:
 				s._switches[key] = false
 	s._start_pauses()
+	s.module_manifest = int(d.get("module_manifest", 0))
 	var mods_raw: Variant = d.get("modules", {})
 	s.modules_saved = (mods_raw as Dictionary).duplicate(true) if mods_raw is Dictionary else {}
 	s.rng = RunRNG.from_dict(d.get("rng", {}))

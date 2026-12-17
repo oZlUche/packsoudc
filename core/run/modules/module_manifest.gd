@@ -136,6 +136,24 @@ static func rows(settings: GameSettings, run: RunState = null) -> Array:
 	return out
 
 
+## 07、10、13、14 共用的最小接口：规则层只读这一份本局事实，不读开发设置。
+## {"version": 版本, "on": {id: bool}, "reason": {id: 原因}}；没有进行中的一局时全关、原因 no_run。
+static func view(run: RunState) -> Dictionary:
+	var on := {}
+	var why := {}
+	var playing := run != null and not run.is_over()
+	for id in ids():
+		var st: Dictionary = run.module_status(id) if playing else {"enabled": false, "reason": R_NO_RUN}
+		on[String(id)] = bool(st["enabled"])
+		why[String(id)] = String(st["reason"])
+	return {"version": VERSION, "on": on, "reason": why}
+
+
+## 单项查询（预览与提交各查一次，宿主提交前复核）
+static func is_on(run: RunState, id: StringName) -> bool:
+	return run != null and not run.is_over() and bool(run.module_status(id)["enabled"])
+
+
 ## 清单的 Markdown 表（开发工具与交件证据用）
 static func table(list: Array) -> String:
 	var lines: Array[String] = ["| ID | 配置值 | 配置结论 | 原因 | 运行 | 运行原因 | 硬依赖 | 生效点 |", "|---|---|---|---|---|---|---|---|"]
