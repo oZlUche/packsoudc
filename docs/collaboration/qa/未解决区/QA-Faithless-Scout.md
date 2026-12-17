@@ -114,3 +114,10 @@
 ### 12 月 17 日 · T26 首动说明独立通过
 
 fix-06 [#1776](https://github.com/oZlUche/packsoudc/pull/1776) fix/QA-Faithless-Scout-T26-r1，f3a78ee36 → e64440851。[中英大字、窄版和同刻对照](../../../reports/testing/2026-12-17-qa-three-rechecks.md)符合主线方案 A。持续伤害不记自主出手，未揭晓与全程未出手分开。仅关闭该分支复测，待合流。其他字号、真人与实机未测。
+
+<a id="actual-merged"></a>
+### T26 首动说明已合回
+
+主 Codex 已核 [#1780 独立结论](../../../reports/testing/2026-12-17-qa-three-rechecks.md)及[原始观察](../../../reports/testing/evidence/2026-12-17-qa-three-rechecks/results.txt)，GitHub 与原目标分支一致。仅限演练说明，战斗判定不变。
+
+- [#1776](https://github.com/oZlUche/packsoudc/pull/1776) T26 分列预计和已揭晓的实际首动。验收代码 `f3a78ee36` 后仅追加文档和证据，绑定头 `e64440851ce98193890841f306949f728982ee9c`，合回 `collab/p07-t26-initiative-trial-r1`（原头 `0c65ed3bd`），回读 [adfd8d507](https://github.com/oZlUche/packsoudc/commit/adfd8d507caf5d7b4eb39c8d65dd8b1e71be5559)。

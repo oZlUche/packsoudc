@@ -1,0 +1,180 @@
+P07-T31 1c293bae5e72d57ea7af42b1e8086fa4b51d38c4
+import=0 test=0 table=0 zh=0 en=0
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_p07_trial_redraw」的套件：2 个
+最慢套件（仅计方法执行时间）
+  2309.9 ms  322 项  res://tests/ui/test_p07_trial_redraw.gd
+  682.9 ms  51 项  res://tests/run/test_p07_trial_redraw.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  373 项断言，2 个套件，耗时 3767 ms
+======================================================
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+起点：[{ "key": "sw_a", "uid": 1, "id": "bone_broadsword", "why": "", "slots": [0], "rolls": [{ "id": "flat", "value": 1 }], "proc": 0, "hist": [] }, { "key": "sw_b", "uid": 2, "id": "bone_broadsword", "why": "", "slots": [0, 1], "rolls": [{ "id": "edge", "value": 2 }, { "id": "pct", "value": 5 }], "proc": 0, "hist": [] }, { "key": "mail", "uid": 4, "id": "chain_mail", "why": "trunk", "slots": [0], "rolls": [{ "id": "pct", "value": 5 }], "proc": 0, "hist": [] }, { "key": "sw_c", "uid": 8, "id": "bone_broadsword", "why": "", "slots": [0], "rolls": [{ "id": "pct", "value": 5 }], "proc": 0, "hist": [] }]
+原样：{ "state": "done", "used": true, "ch": 1, "round": 1, "first": { "uid": 1, "slot": 0, "orig": "flat", "s1": "", "s2": false, "drawn": [{ "id": "edge", "value": 2 }] }, "second": {  }, "gave_up": [], "took": { "uid": 1, "slot": 0, "from": "flat", "to": "edge" } }
+
+| way | acts | state | round | gave up | took | left | changed | verdict |
+|---|---|---|---|---|---|---|---|---|
+| take_first | [["appraise", "sw_a", 0], ["take", 0]] | done | round 1 | gave_up [] | took { "uid": 1, "slot": 0, "from": "flat", "to": "edge" } | used true other false | changed sw_a [{ "id": "flat", "value": 1 }]→[{ "id": "edge", "value": 2 }] | not_yet ["keep", "give", "take"] |
+| keep | [["appraise", "sw_a", 0], ["take", -1], ["end"]] | done | round 1 | gave_up [] | took {  } | used true other false | changed  | not_yet ["give", "take"] |
+| redraw | [["appraise", "sw_a", 0], ["take", -1], ["other", "sw_c", 0], ["take", 0]] | done | round 2 | gave_up [{ "id": "edge", "value": 2 }] | took { "uid": 8, "slot": 0, "from": "pct", "to": "edge" } | used true other false | changed sw_c [{ "id": "pct", "value": 5 }]→[{ "id": "edge", "value": 2 }] | met [] |
+| refuse_twice | [["appraise", "sw_a", 0], ["take", -1], ["other", "sw_c", 0], ["take", -1]] | done | round 2 | gave_up [{ "id": "edge", "value": 2 }] | took {  } | used true other false | changed  | not_yet ["take"] |
+
+A2：每一项是「动作 → 结果」
+- 未拒就换丙 0：not_refused
+- 拒绝后 others：[2, 8]
+- 拒绝后换甲 0（同件）：same；换链甲：trunk
+- 先看乙 0 拒绝后换乙 1（同件换槽）：same
+- 三张都有：初选 [{ "id": "edge", "value": 2 }, { "id": "pct", "value": 5 }]；换丙 0 原权重 [{ "id": "flat", "cat": "numeric", "w": 40.0, "p": 0.61538461538462, "two": 0.90842490842491, "value": 1, "worth": 10000 }, { "id": "edge", "cat": "space", "w": 12.5, "p": 0.19230769230769, "two": 0.54578754578755, "value": 2, "worth": 20000 }, { "id": "room", "cat": "space", "w": 12.5, "p": 0.19230769230769, "two": 0.54578754578755, "value": 2, "worth": 20000 }]；单抽 [{ "id": "edge", "value": 2 }]，按 seed_of(…,2) 另算 ["edge"]，一致 true
+- 没有另看一件：拒绝后 done | round 1 | gave_up [] | took {  } | used true other false | changed ，换丙 0：not_refused
+- 没有第二件合格：refused | round 1 | gave_up [] | took {  } | used true other false | changed ，换丙 0：processed
+- 换件后重发：replay
+- 拒绝后主动结束：done | round 1 | gave_up [] | took {  } | used true other false | changed ，再换：not_refused
+- 拒绝时读回：refused | round 1 | gave_up [] | took {  } | used true other true | changed 
+- 拒绝时换章：done | round 1 | gave_up [] | took {  } | used true other false | changed ，再鉴定乙 0：used
+- 重开后旧副本回调：stale
+- 二次拒绝后取回初选：not_shown
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+STEP 01 open
+   ok  window open: 08S3, appraisal unused, four pieces, the original took A 0, goal folded
+STEP 02 goal
+   ok  Try it: the goal line shows
+STEP 03 shown
+   ok  A 0 shown: take or keep, appraisal used, nothing changed yet
+STEP 04 refused
+   ok  refused with 08S3: one more piece only, first results given up on switch
+STEP 05 preview
+   ok  C 0 chosen: the draw's size only, no result shown, still refused
+STEP 06 redraw
+   ok  A kept, every first result given up, C took one new result: met
+STEP 07 take_first
+   ok  A 0 taken: A changed, not met
+STEP 08 keep_end
+   ok  keep and end: nothing changed, nothing left to switch
+STEP 09 twice
+   ok  refused twice: ended, nothing back
+STEP 10 hints
+   ok  hint 1: stopped after the refusal; hint 2: another piece by id
+STEP 11 early
+   ok  before a refusal no switch key is offered
+STEP 12 same
+   ok  the same piece: refused, still refused state
+STEP 13 mail
+   ok  the chain mail: refused (trunk)
+STEP 14 resend
+   ok  the same confirm after the switch: nothing recorded
+STEP 15 save
+   ok  read back while refused: the same choice, appraisal still used
+STEP 16 chapter
+   ok  chapter change: the refusal closes, no new appraisal
+STEP 17 full
+   ok  all three cards: two first results given up, C on the original weights, one result (compared only)
+STEP 18 no_s3
+   ok  no Another piece: a refusal ends it
+STEP 19 alone
+   ok  no second qualified piece: nothing to switch to
+STEP 20 stale
+   ok  an older copy's callback: refused, the new copy unchanged
+STEP 21 undo
+   ok  step back: C's result shown again
+STEP 22 focus
+   ok  keyboard: piece, slot, appraise → take, keep → end, sample chip
+STEP 23 leave
+   ok  Back: the window goes, focus back on the opener
+STEP 24 reopen
+   ok  open again: a fresh start (goal folded, nothing done)
+STEP 25 close
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 25 steps · 0 mismatches
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+STEP 01 open
+   ok  narrow room: window 846 px wide ≤ 900
+   ok  window open: 08S3, appraisal unused, four pieces, the original took A 0, goal folded
+SHOT /dev/shm/packsoudc-t31.NDGcNLAV/en/p07_t31_en_large_narrow_01_open.png
+STEP 02 goal
+   ok  Try it: the goal line shows
+STEP 03 shown
+   ok  A 0 shown: take or keep, appraisal used, nothing changed yet
+SHOT /dev/shm/packsoudc-t31.NDGcNLAV/en/p07_t31_en_large_narrow_03_shown.png
+STEP 04 refused
+   ok  refused with 08S3: one more piece only, first results given up on switch
+SHOT /dev/shm/packsoudc-t31.NDGcNLAV/en/p07_t31_en_large_narrow_04_refused.png
+STEP 05 preview
+   ok  C 0 chosen: the draw's size only, no result shown, still refused
+SHOT /dev/shm/packsoudc-t31.NDGcNLAV/en/p07_t31_en_large_narrow_05_preview.png
+STEP 06 redraw
+   ok  A kept, every first result given up, C took one new result: met
+SHOT /dev/shm/packsoudc-t31.NDGcNLAV/en/p07_t31_en_large_narrow_06_redraw.png
+STEP 07 take_first
+   ok  A 0 taken: A changed, not met
+SHOT /dev/shm/packsoudc-t31.NDGcNLAV/en/p07_t31_en_large_narrow_07_take_first.png
+STEP 08 keep_end
+   ok  keep and end: nothing changed, nothing left to switch
+STEP 09 twice
+   ok  refused twice: ended, nothing back
+SHOT /dev/shm/packsoudc-t31.NDGcNLAV/en/p07_t31_en_large_narrow_09_twice.png
+STEP 10 hints
+   ok  hint 1: stopped after the refusal; hint 2: another piece by id
+SHOT /dev/shm/packsoudc-t31.NDGcNLAV/en/p07_t31_en_large_narrow_10_hints.png
+STEP 11 early
+   ok  before a refusal no switch key is offered
+STEP 12 same
+   ok  the same piece: refused, still refused state
+STEP 13 mail
+   ok  the chain mail: refused (trunk)
+SHOT /dev/shm/packsoudc-t31.NDGcNLAV/en/p07_t31_en_large_narrow_13_mail.png
+STEP 14 resend
+   ok  the same confirm after the switch: nothing recorded
+STEP 15 save
+   ok  read back while refused: the same choice, appraisal still used
+STEP 16 chapter
+   ok  chapter change: the refusal closes, no new appraisal
+STEP 17 full
+   ok  all three cards: two first results given up, C on the original weights, one result (compared only)
+SHOT /dev/shm/packsoudc-t31.NDGcNLAV/en/p07_t31_en_large_narrow_17_full.png
+STEP 18 no_s3
+   ok  no Another piece: a refusal ends it
+SHOT /dev/shm/packsoudc-t31.NDGcNLAV/en/p07_t31_en_large_narrow_18_no_s3.png
+STEP 19 alone
+   ok  no second qualified piece: nothing to switch to
+SHOT /dev/shm/packsoudc-t31.NDGcNLAV/en/p07_t31_en_large_narrow_19_alone.png
+STEP 20 stale
+   ok  an older copy's callback: refused, the new copy unchanged
+STEP 21 undo
+   ok  step back: C's result shown again
+STEP 22 focus
+   ok  keyboard: piece, slot, appraise → take, keep → end, sample chip
+STEP 23 leave
+   ok  Back: the window goes, focus back on the opener
+STEP 24 reopen
+   ok  open again: a fresh start (goal folded, nothing done)
+STEP 25 close
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 25 steps · 0 mismatches
+e24fbf33a73fc633e3a92693118f3f7da9ba09054c313f978710dd1372f8f650  en/p07_t31_en_large_narrow_01_open.png
+a8d155ec2d3f6a30ac406112d1b2cdd9e2c8753be82d5cc41b4a384deb89cd16  en/p07_t31_en_large_narrow_03_shown.png
+71272325b725e57a4ea63ccbaa4daf816f2710321065034bb595a1ef696c4ece  en/p07_t31_en_large_narrow_04_refused.png
+ea011103ba96f5b5acbdd5deaeba2f93366611f47603be2ef94c293e2272e54d  en/p07_t31_en_large_narrow_05_preview.png
+cdbb9b8de8d8277c1293c1cf47881115e59adad1709e66324ff372f21d1aae34  en/p07_t31_en_large_narrow_06_redraw.png
+7ca4f7a0b6ed55b0dbf3a3908ebc910632543e9debc8d7fe961c5281cf3414b0  en/p07_t31_en_large_narrow_07_take_first.png
+a5dfbb6bb36fa9447844ecbbe7489e5a8431e73d8bbb642b136fb9b89368b9e4  en/p07_t31_en_large_narrow_09_twice.png
+bd5a64f750d4b1ec09a86bd19382688a88003e2ebe13ad65dad1bed801f5d8ce  en/p07_t31_en_large_narrow_10_hints.png
+b82666eb4153a11d4ff41c2938fca614a7e72696112462144a4e04beb109e7d6  en/p07_t31_en_large_narrow_13_mail.png
+c619f1420f0e32a19cb47321b94cc8f63e950f74f4bb768534f0b010af17ed87  en/p07_t31_en_large_narrow_17_full.png
+8077bf8f0041900f82579e5cf8aea1022c769b9bf530056aa79678a75159ff5a  en/p07_t31_en_large_narrow_18_no_s3.png
+cb82a9667888f28174aa6e86b01c8689089834bf5071433b5011cd3b326a7728  en/p07_t31_en_large_narrow_19_alone.png

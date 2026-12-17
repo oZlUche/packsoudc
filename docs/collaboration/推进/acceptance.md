@@ -2,6 +2,13 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="redraw-31"></a>
+## T31 换件交件与模块开关接续
+
+[演练 #1774](https://github.com/oZlUche/packsoudc/pull/1774) 的 1c293bae5 经[独立定向验收](../../reports/testing/2026-12-17-p07-redraw.md)通过。普通对照用甲 0 第一条，双选也固定取第一条。重开和换样本更新副本代号。读回和换章沿用代号，由实际资格和事件号拒绝无效操作。未选新件时换件灰显，焦点可落到结束键。保留现有标题、按钮和拒绝文案。无第二件时允许显式结束。mail 按实物为锁子甲。三线已在 [#1783](https://github.com/oZlUche/packsoudc/pull/1783) 认领 T34，完成后按发布表接 MOD-06。
+
+[#1782](https://github.com/oZlUche/packsoudc/pull/1782) 已含模块启停与转存，引用[原报告](../../reports/testing/2026-12-17-run-switches.md)，本轮未独立复测该项。[MOD-04～10](发布/模块化核查与分批改造.md) 复用 f0b27aa23，优先补依赖原因、开发配置及未覆盖组合。T16、T21 修复范围见[窗口原单](../qa/未解决区/QA-Trial-Viewport.md#star-ledger-merged)，T26 见[首动原单](../qa/未解决区/QA-Faithless-Scout.md#actual-merged)。T21 界面测试待修仅影响该工具结论。
+
 <a id="mod-batches"></a>
 ## 玩法模块化续单 · MOD-04～14
 
