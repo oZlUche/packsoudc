@@ -250,7 +250,8 @@ static func frame_picker_fit(t: TestCase, root: Window) -> void:
 				var row := p.row_keys[P07TrialPickerEntries.EARTH_ID] as Button
 				keys.append(row)
 				for k in keys:
-					p.scroll.ensure_control_visible(k)     # a long unfolded row scrolls: each key can be brought into view
+					if p.scroll.is_ancestor_of(k):
+						p.scroll.ensure_control_visible(k)     # a long unfolded row scrolls: each key can be brought into view
 					T0._lay_out(stone)
 					t.check(frame.encloses((k as Control).get_global_rect()), "%s：「%s」在窗口里（必要时滚到）" % [tag, (k as Button).text])
 				t.check(p.scroll.get_global_rect().size.x <= frame.size.x + 0.5 and (p._list.size.x <= p.scroll.size.x + 0.5), "%s：列表不横向溢出" % tag)

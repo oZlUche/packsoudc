@@ -318,11 +318,11 @@ func go_to(id: String) -> Window:
 	if _closing or not visible or not listed.has(id):
 		return null
 	var e := entry(id)
-	var name := String(e.get("title", id))
+	var goal_name := String(e.get("title", id))
 	selected = id
 	if not can_open(e):
 		var left := refresh()
-		_say(tx("moved" if left != "" and selected != "" else "gone") % name)
+		_say(tx("moved" if left != "" and selected != "" else "gone") % goal_name)
 		_focus_row = selected
 		_reveal = selected
 		_reveal_frames = 3
@@ -336,7 +336,7 @@ func go_to(id: String) -> Window:
 	if not (w is Window) or not is_instance_valid(w):
 		_token += 1     # anything that opening left behind cannot call back any more
 		_show_again()
-		_say(tx("failed") % name)
+		_say(tx("failed") % goal_name)
 		_focus_row = id
 		return null
 	child = w
