@@ -379,7 +379,7 @@ func foe_line() -> String:
 	return line
 
 
-func _cell(r: Dictionary, row: Dictionary, side: String) -> String:
+func _cell(row: Dictionary, side: String) -> String:
 	if row.is_empty():
 		return tx("cell_none")
 	return tx("cell") % [secs(int(row["t"])), weapon_name(String(row["key"])), num(int(row[side]))]
@@ -557,11 +557,11 @@ func _refresh_right() -> void:
 	for text in [tx("c_row"), tx("c_base"), tx("c_carry")]:
 		_line_in(grid, text, 15, GOLD)
 	_line_in(grid, tx("c_day"), 15, INK)
-	_line_in(grid, _cell(base, result["day"], "base"), 15, INK)
-	_line_in(grid, _cell(carry, result["day"], "carry"), 15, INK)
+	_line_in(grid, _cell(result["day"], "base"), 15, INK)
+	_line_in(grid, _cell(result["day"], "carry"), 15, INK)
 	_line_in(grid, tx("c_night"), 15, INK)
-	_line_in(grid, _cell(base, result["night"], "base"), 15, INK)
-	_line_in(grid, _cell(carry, result["night"], "carry"), 15, INK)
+	_line_in(grid, _cell(result["night"], "base"), 15, INK)
+	_line_in(grid, _cell(result["night"], "carry"), 15, INK)
 	_line_in(grid, tx("c_dealt"), 15, INK)
 	_line_in(grid, num(int(base["dealt"])), 15, INK)
 	_line_in(grid, num(int(carry["dealt"])), 15, INK)
