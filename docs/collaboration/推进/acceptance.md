@@ -2,6 +2,19 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="formation-star-scout"></a>
+## 12 月 17 日 · 三线阵型、改星和侦察答复
+
+[独立定向报告](../../reports/testing/2026-12-17-formation-star-scout.md) · [QA-Entrust-Coverage](../qa/未解决区/QA-Entrust-Coverage.md#formation-star-scout) · [三线先领 MOD-30](发布/模块化核查与分批改造.md#m30)
+
+**[MOD-23 #1849](https://github.com/oZlUche/packsoudc/pull/1849)**　关闭单牌的效果应与本场未持该牌一致，持牌事实不变。隔离演练允许 tune 对副本移除，交 off_cards 查询。冻结禁用表的前提是原持牌、布局和实例均由同场快照固定。场中配置只影响下一场。A→A→B 本来就断接力，可列零差异，同时保留 A→B 有效对照。
+
+**[MOD-24 #1850](https://github.com/oZlUche/packsoudc/pull/1850)**　04P1 停用时保留本趟抵达事实，重开后仅在未来原有判定点按历史算层，不补已结算战斗。04S3 关闭后新单结果立即生效，已给的反悔权按原期限结清一次。双选、扩距、排除失去资格时拒绝该请求，不降级重抽。隔离副本允许临时屏蔽，正式接入读取 off_cards，发起、预览和确认共用判定。
+
+**[MOD-25 #1852](https://github.com/oZlUche/packsoudc/pull/1852)**　已有暗记在本敌上仍生效，停新层期间不补计。关探头后预览和提交都拒绝，不披露点数，已付权益保留。抢先一步只在开战前取一次快照。允许隔离副本传 opts.off，正式宿主不改持牌。缺键沿旧版，非布尔值只停对应项。仅此项待原检验单处理。
+
+以上为现有独立演练版本。后续角色规划不自动覆盖旧基线。快速层补记随原 PR，三线按 [#1836 本次待单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7816580056) 接 30 → 31 → 32，不等无关返修。#1846 已合回 #1825，#1838 继承版与试摆格挡仍待检验线处理。#1854 与 #1797 采用相同到来事实规则，分版验证。
+
 <a id="practice-loan"></a>
 ## 12 月 17 日 · 万神院演练与借包接续
 

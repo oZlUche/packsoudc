@@ -188,3 +188,11 @@ MOD-03 A2 的增长、其他候选清理和原有跨章等范围沿本单继续�
 - fix-04 `fix/QA-Entrust-Coverage-MOD07-Canteen-r1` [#1846](https://github.com/oZlUche/packsoudc/pull/1846) 代码 `92acfc34f`、头 `76f605209`。原复现、修复套件与反向补验 60 + 50 项通过。关停时双向拖放、面板烤肉、卖出、外部暂存均未产生错误归属或写盘。待合回 #1825。继承版 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `a2cd95658` 同一原探针仍有 4 条失败，需同步后补验，不重复派修。
 - **P2 试摆格挡未跟独行、词条效果开关**。#1838 同头，种子 5，孤王行囊只放带词条反击小盾，展开试摆详情。两项全开、仅独行、仅词条、全关，普通预览与战斗编译各为 11、8、7、4，试摆均 11。无头和自动图形各 3/16 失败，影响玩家试摆判断，未见战斗编译多加。建议 LayoutTrial.measure 带入本局 mod08 快照，不改原物。修复分支及 PR 待登记，复验四组合、移动、撤销及取消。
 - 同版搜索两包与新词条、同名晶石实战及两次读回已补。MOD-10 临时释放后仍有 632 资源，MOD-16 `3ab206576` 双轮退出仍有 5552 资源。保留未覆盖组合及退出跟踪。MOD-05 到来诊断已见 fix-05 认领 `8588eda60`，待可测代码。
+
+<a id="formation-star-scout"></a>
+
+## 12 月 17 日 · 食堂合回与侦察配置差异
+
+- **MOD-07 已合回。** 接[检验线原结论](#qa-1848)和[图形证据](../../../reports/testing/2026-12-17-qa-canteen-trial.md)。[#1846](https://github.com/oZlUche/packsoudc/pull/1846) 代码 `92acfc34ffbb2508ff81f0cd354ea4162814b356`，到头 `76f6052090d4792df745cedfd64c3700cdf08ea4` 仅认领、简报和日志。原探针与修复套件 60 项、反向补验 50 项退出均 0。已绑定该头合回 `collab/mod-07-run-r1`（[#1825](https://github.com/oZlUche/packsoudc/pull/1825) 原头 486daccb7），[合并 c1a17b51e241e810627debeaeb3d0ee30341a60b](https://github.com/oZlUche/packsoudc/commit/c1a17b51e241e810627debeaeb3d0ee30341a60b)，已读回。仅此版通过。原单继续跟 #1838 继承版同步与补验、试摆格挡及原未覆盖项，不重复派修。
+- **MOD-25 非布尔开关。** [#1852](https://github.com/oZlUche/packsoudc/pull/1852) 代码 [44c4fdaba](https://github.com/oZlUche/packsoudc/commit/44c4fdabafeb470ebe12d1b178dcd5406f988f04)，[实测与判据](../../../reports/testing/2026-12-17-formation-star-scout.md)。Mod25Config.from 报 invalid 却保留默认开，现有 test_mod_25_scout 还断言 opening.rush=1 时应继续开。影响开发配置失真，不能据通过数认定该项合格。请修复线把缺键与坏值分开，坏值仅停该项，保留原因、未知键及有效兄弟项。对三键逐个给整数、字符串、空值，核有效表、资格、实际效果、两轮读回与缺服务。原默认、显式开关及八组合保留。检验线独立复核，只暂停坏值路径。
+- **到来诊断。** [#1854](https://github.com/oZlUche/packsoudc/pull/1854) 回 #1838，原候选 #1797 的同源记录 `e9806bede` 同意同改，均由 fix-05 在本单分版跟进。原版只对齐表与原有断言，不搬 MOD-10 依赖，不增加到来调用。分别核正式与非正式局、关委托、重复吸收及重开。同源不互认通过。
