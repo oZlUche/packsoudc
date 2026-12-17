@@ -168,18 +168,21 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 	if stored != null:
 		for contents in stored.nodes.values():
 			actual.append_array(contents)
-	var box := P06Protection.active_box(state.board)     # P06-2：生效的牺牲匣（几只只认编号最小的）
+	var box_on := state.p06_on(P06Switches.BOX)     # MOD-01：牺牲匣关着 = 普通包
+	var homing_on := state.p06_on(P06Switches.HOMING)     # MOD-01：旧包归架关着 = 普通包
+	var box := P06Protection.active_box(state.board) if box_on else null     # P06-2：生效的牺牲匣（几只只认编号最小的）
 	var boxed := {}
-	for uid in P06Protection.boxed(state.board):
-		boxed[uid] = true
+	if box_on:
+		for uid in P06Protection.boxed(state.board):
+			boxed[uid] = true
 	for inst: ItemInstance in actual:
 		if inst.is_pinned() or inst.def.is_commission() or state._merchant_owns(inst.uid):
 			continue
 		var target := "lost"
-		if inst.def.bag_homing and not (extracted and state.board.has_item(inst.uid)):
+		if safe != null and safe.is_sealed(inst.uid) and safe.inventory.has_item(inst.uid):
+			target = "entrusted"     # MOD-01：先锁已托付，再按既有顺序看其他保护
+		elif homing_on and inst.def.bag_homing and not (extracted and state.board.has_item(inst.uid)):
 			target = "homed"     # P06-2：旧背包丢在地上或战败，包体回包架
-		elif safe != null and safe.is_sealed(inst.uid) and safe.inventory.has_item(inst.uid):
-			target = "entrusted"
 		elif extracted and state.board.has_item(inst.uid):
 			target = "carried"
 		elif boxed.has(inst.uid) and MetaState.keeps(inst.def):

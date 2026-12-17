@@ -1817,7 +1817,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	for inst in taken:
 		value += ItemValue.of(inst.def)
 	# 101：模块要的运行时输入（保险箱几格来自局外成长、带入价值来自这一次的选择）
-	var inputs := {SafeModule.ID: {"size": safe_size()}, CountdownModule.ID: {"carry_value": value},
+	var p06 := p06_snapshot()     # MOD-01：组合入口读一次 P06 保护配置、验服务，给这一局拍快照
+	var inputs := {SafeModule.ID: {"size": safe_size(p06)}, CountdownModule.ID: {"carry_value": value},
 		BeltModule.ID: {"grants": meta.belt_grants.duplicate() if meta != null else {}},     # 160 补一：科技发的随身技能
 		CommissionModule.ID: {"tracked": commission_snapshot(chapter)},     # 336：接着的委托带进局
 		MealModule.ID: {"meal": meal_snapshot(chapter), "warn_at": Canteen.load_rules().warn_at},     # 355：这一局吃的那一锅
@@ -1877,9 +1878,11 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		Pantheon.note_worship(meta, state.selected_faith)
 	JimiePath.plant(state)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核
 	_issue_commission_items(state)     # 336：任务信这类发进背包
-	_grant_trial_bags(state)     # P06-1 / P06-2：试验开关开着 —— 还没有的试验包各发一只到地上
-	state.p06_parcel = settings != null and settings.p06_entrust     # P06-3 r2：按出发时的开关收尾
-	state.parcel_trip = P06ParcelTrip.start(meta, P06MapParcels.map_of(chapter, tutorial_chapters()))     # P06-4 r2：这张图有包就记下（不看开关）
+	state.p06_switches = p06
+	state.p06_parcel = P06Switches.on_in(p06, P06Switches.PARCEL)     # P06-3 r2：按出发时的开关收尾（MOD-01：取快照里的遗失包裹一项）
+	_grant_trial_bags(state)     # P06-1 / P06-2：试发开着 —— 还没有的试验包各发一只到地上
+	# P06-4 r2：这张图有包就记下。MOD-01：遗失包裹关着 = 旧包冻结（不放、不显示、不取、不给线索）
+	state.parcel_trip = P06ParcelTrip.start(meta, P06MapParcels.map_of(chapter, tutorial_chapters())) if state.p06_on(P06Switches.PARCEL) else {}
 	if state.phase != RunState.Phase.PICK_SPAWN:
 		P06ParcelTrip.place(state)     # 出生点已定：随机放一处
 	_grant_keepsakes(chapter)
@@ -1999,7 +2002,7 @@ const TRIAL_BAGS: Array[StringName] = [&"messenger_pack", &"sacrifice_box", &"tr
 ## P06-1 / P06-2：试验开关开着，[constant TRIAL_BAGS] 里仓库、包架、这次带进来的都还没有的，各发一只放到地上（存档里没有别的入口）。
 ## 旧背包带 `unique`：哪儿都没有（[UniqueItems]，另看包架）才发 —— 每档唯一
 func _grant_trial_bags(state: RunState) -> void:
-	if settings == null or not settings.p06_entrust or items == null or state == null or state.storage == null:
+	if items == null or state == null or state.storage == null or not state.p06_on(P06Switches.TRIAL):
 		return
 	for id in TRIAL_BAGS:
 		var def := items.get_def(id)
@@ -2032,7 +2035,7 @@ func take_gifts() -> Array[ItemInstance]:
 
 ## 现在能不能打开信使托付（不看是哪一件）：能 = 空串，否则原因（[constant WHY_OFF] 或 [SafeModule] 的 WHY_*）
 func remote_entrust_why() -> String:
-	if settings == null or not settings.p06_entrust:
+	if not remote_on():
 		return WHY_OFF
 	var safe := SafeModule.of(run)
 	if safe == null:
@@ -2051,7 +2054,7 @@ func open_remote_entrust() -> bool:
 ## 只读预览 [param uid] 远程托付会落在哪（[method SafeModule.remote_plan]）；开关关着 why = off
 func remote_entrust_plan(uid: int) -> Dictionary:
 	var safe := SafeModule.of(run)
-	if settings == null or not settings.p06_entrust or safe == null:
+	if not remote_on() or safe == null:
 		return {"why": WHY_OFF if safe != null else SafeModule.WHY_OVER, "uid": uid, "key": ""}
 	return safe.remote_plan(uid)
 
@@ -2059,7 +2062,7 @@ func remote_entrust_plan(uid: int) -> Dictionary:
 ## 确认远程托付：模块里一起做完（拿出、清临时层、放进、封存、记次），再存档。存档写不进就整笔退回原样。
 ## 返回原因：空 = 送出并存好了
 func remote_entrust(uid: int, key: String) -> String:
-	if settings == null or not settings.p06_entrust:
+	if not remote_on():
 		return WHY_OFF
 	var safe := SafeModule.of(run)
 	if safe == null:
@@ -2307,9 +2310,27 @@ func smite(option: StringName = SmitePerk.VITALITY) -> bool:
 
 
 ## 092（作者定）：保险箱几格（局外规则，初始 3×3）
-func safe_size() -> Vector2i:
+## MOD-01：[param snap] = 这一局的 P06 快照（空 = 按此刻配置）；扩容关着用基础容量，科技等级照留
+func safe_size(snap: Dictionary = {}) -> Vector2i:
 	var base := meta.rules.safe_size if meta != null and meta.rules != null else Vector2i(3, 3)
-	return base + (meta.safe_bonus if meta != null else Vector2i.ZERO)     # 118：科技「保险箱扩格」
+	var on := P06Switches.on_in(snap if not snap.is_empty() else p06_snapshot(), P06Switches.CAPACITY)
+	return base + (meta.safe_bonus if meta != null and on else Vector2i.ZERO)     # 118：科技「保险箱扩格」
+
+
+## MOD-01：按此刻设置解析 P06 保护各项（[method P06Switches.resolve]），返回快照 {id: 实际开没开}
+func p06_snapshot() -> Dictionary:
+	return P06Switches.snapshot(P06Switches.resolve(settings, p06_services()))
+
+
+## MOD-01：P06 保护用到的服务此刻在不在（缺了只停相关那一项）
+func p06_services() -> Dictionary:
+	return {P06Switches.SAFE: RunRegistry.RUN_MODULES.has(SafeModule.ID),
+		P06Switches.META: meta != null, P06Switches.DEFS: items != null}
+
+
+## MOD-01：这一局能不能远程托付（按出发快照；不在局里按此刻配置）
+func remote_on() -> bool:
+	return run.p06_on(P06Switches.REMOTE) if run != null else P06Switches.on_in(p06_snapshot(), P06Switches.REMOTE)
 
 
 ## 432：科技「加宽背架 / 加高背架」给局内角色棋盘加的列、行
@@ -2371,7 +2392,7 @@ func _settle_run() -> void:
 		# 2026-10-22（作者定）：行囊给的「战败保住几成钱」由 absorb 在战败分支里兑现
 		# 319：见识按总分阶梯发（试玩切片不发）；这一局结算过（重复结算）absorb 什么也不动
 		var map_id := parcel_map()
-		if P06MapParcels.active_for(map_id, run != null and run.p06_parcel, settings != null and settings.p06_entrust, meta):
+		if P06MapParcels.active_for(map_id, run != null and run.p06_on(P06Switches.PARCEL), meta):     # MOD-01：只按出发快照
 			result.parcel_plan = P06MapParcels.plan(result, meta, items, map_id)     # P06-3 r2：只读，absorb 之前算（独有扫描看的是入账前的局外）
 		last_absorbed = meta.absorb(result, run.buff_context().death_refund_percent if run != null else 0)     # 统一教程 D2：切片也按阶梯发见识
 		if bool(last_absorbed.get("duplicate", false)):
