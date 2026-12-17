@@ -127,10 +127,8 @@ func _on_leaving(node_id: int) -> void:
 	dropped.emit(node_id, leaving_items)
 
 
-## 到了一个点：那里留着的东西回到地上
+## 到了一个点：那里留着的东西回到地上。MOD-07：停用（暂停）时原有暂存仍可取回，只是不再存新的
 func _on_arrived(node_id: int, _first_time: bool) -> void:
-	if paused:
-		return
 	if _run == null or _run.storage == null or not nodes.has(node_id):
 		return
 	var back: Array = nodes[node_id]

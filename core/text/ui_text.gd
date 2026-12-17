@@ -1280,6 +1280,7 @@ const TEXT := {
 	# —— 221 F1：log ——
 	# core/run/run_hooks.gd
 	"log.no_skill": {"zh": "没有技能", "en": "No skill"},
+	"log.skill_off": {"zh": "主动技能未启用", "en": "Active skills are off"},
 	"log.no_belt": {"zh": "没有腰带", "en": "You have no Belt"},
 	# core/run/run_state.gd
 	"log.load_line": {"zh": "负重 %d / %d　%s", "en": "Load %d / %d · %s"},
