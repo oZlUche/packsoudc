@@ -97,3 +97,7 @@
 ### T23 失血与抽样 · 12 月 17 日
 
 [三线交件](https://github.com/oZlUche/packsoudc/blob/fe399ddbf7b1ecd351fd00ffefca93ffbdb4f827/docs/collaboration/推进/工作中/claude-3/P07-T23.md)，代码 4551efabd，底层 937d14acf。反馈 other_loss 仅给 loss，未给 loss_in，演练以事件 amount 兜底。请核自损输入、实际扣血和展示的一致性。另核同一来袭两侧显式取 99 排除固有闪避与不指定 roll 的种子分支，避免随机变化误判为洞察差异。不要求改正式概率。主线前轮核过固定样本，未确认其他调用方受影响。 [本轮证据](../../../reports/testing/2026-12-17-p07-six-trials.md)
+
+### 12 月 17 日 · T23 失血与抽样子项通过
+
+[#1754](https://github.com/oZlUche/packsoudc/pull/1754) fe399ddbf [独立核验](../../../reports/testing/2026-12-17-qa-star-loss.md) 1577 项通过。两种自损顺序、重发、中英文窗口文本、两侧固定 99 和省略 roll 的 256 对种子一致。仅关闭该子项，不改概率，其余调用方和原单其他范围未覆盖。

@@ -80,3 +80,7 @@ fix-05 的 [#1745](https://github.com/oZlUche/packsoudc/pull/1745) f39749c12 单
 ### T16 无头输入 · 12 月 17 日
 
 [二线交件](https://github.com/oZlUche/packsoudc/blob/b406dd5459374d78ed75c1130d2cfb88a6ce9f72/docs/collaboration/推进/工作中/claude-2/P07-T16.md) 反馈 4a202d88a 快速档无头子窗 1×1，按键时另报 12 条 det == 0，退出 1。主线核 b406dd545 图形下未见该项，未重跑无头快速档。请对照 [T12](#t12-input) 单独核 T16 当前测试与回放的初始尺寸、送键时机及焦点，保留断言，预期送键前变换有效、图形与无头均无该报错。只交检验线判断是否需另派，勿扩大 fix-02 的 T12 写入范围。 [本轮证据](../../../reports/testing/2026-12-17-p07-six-trials.md)
+
+### 12 月 17 日 · T16 单独待修，限测试工具
+
+[#1752](https://github.com/oZlUche/packsoudc/pull/1752) b406dd545，[三组独立对照](../../../reports/testing/2026-12-17-qa-star-loss.md)。默认无头测试 12 条、回放 6 条不可逆变换，恢复尺寸与图形路径均为 0。建议另派 tests/ui/test_p07_trial_star.gd 和 tools/p07/p07_trial_star.gd，核送键前尺寸、焦点、971 项及 21 步回放，不能过滤错误。待单独认领、分支、PR 和复测，不并入 fix-02 的 T12。
