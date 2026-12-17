@@ -54,3 +54,4 @@
 | 036 | [双刃、双刺与四件六格装备](../../../docs/reports/testing/2026-12-17-field-kit-036.md) | b33bcce31 | 6 | 369 / 426 |
 | 035 | [两版双生、钢弩与成对装备](../../../docs/reports/testing/2026-12-17-field-kit-035.md) | 121edd1e7 | 8 | 377 / 426 |
 | 038 | [花岗石锤、巨斧、大棒与双手剑](../../../docs/reports/testing/2026-12-17-field-kit-038.md) | e8eb76fdb | 4 | 381 / 426 |
+| 039 | [重弩、两版破晓与破城锤](../../../docs/reports/testing/2026-12-17-field-kit-039.md) | dee44d274 | 4 | 385 / 426 |
