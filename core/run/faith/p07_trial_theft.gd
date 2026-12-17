@@ -347,7 +347,7 @@ const TEXT := {
 	"seen": {"zh": "第 %s 手给过，没拿", "en": "Shown in steal %s, not taken"},
 	"cost": {"zh": "花 1 次机会", "en": "1 chance"},
 	"never": {"zh": "不进偷取池，照原样结算", "en": "Never in the theft pool; settles as usual"},
-	"sum": {"zh": "共花 %d 次机会，剩 %d 次；保留 %d 件，丢掉 %d 件，战后 %d 件", "en": "%d chances spent, %d left; %d kept, %d dropped, %d after the fight"},
+	"sum": {"zh": "共花 %d 次机会，剩 %d 次；保留 %d 件，丢掉 %d 件，战后 %d 件", "en": "Chances spent: %d, left: %d; kept: %d, dropped: %d, after the fight: %d"},
 	"h_chances": {"zh": "差在机会：这次花了 %d 次，每次都要偷到并留下一件，恰好 2 次", "en": "Chances: %d spent here; it takes exactly 2, each one landing and keeping an item"},
 	"h_kept": {"zh": "差在保留件数：留下 %d 件，要 2 件不同的", "en": "Kept items: %d kept; it takes 2 different ones"},
 	"h_where": {"zh": "差在伤药的去向：它要留在战后战利品里，不能在战前拿走", "en": "Where the salve went: it has to stay for the loot after the fight, not be taken before it"},

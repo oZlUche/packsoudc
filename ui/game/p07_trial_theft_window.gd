@@ -253,7 +253,7 @@ func status_lines() -> Array[String]:
 func hand_lines() -> Array[String]:
 	var out: Array[String] = []
 	for h in trial.hands():
-		var shown := ", ".join((h["offer"] as Array).map(func(k): return key_name(String(k))))
+		var shown := ("、" if lang() == "zh" else ", ").join((h["offer"] as Array).map(func(k): return key_name(String(k))))
 		if not bool(h["hit"]):
 			out.append(tx("hand_miss") % int(h["hand"]))
 		elif String(h["pick"]) == "":
