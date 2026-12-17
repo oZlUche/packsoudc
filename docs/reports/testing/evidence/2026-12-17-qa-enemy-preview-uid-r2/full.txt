@@ -1,0 +1,18 @@
+通过  60461 项断言，439 个套件，耗时 1360085 ms
+SCRIPT ERROR 数量 0
+非预期 ERROR 数量 0
+共 11 条
+   11  INTEGER_DIVISION
+res://tools/field_kit/alchemy.gd:77  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake.gd:21  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake.gd:24  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake.gd:45  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_alchemy.gd:30  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_angles.gd:19  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_angles.gd:20  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_angles.gd:22  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_angles.gd:41  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_rings.gd:31  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/rings.gd:90  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+EXIT=1
+EXIT=1

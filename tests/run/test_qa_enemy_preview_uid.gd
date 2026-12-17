@@ -132,3 +132,42 @@ static func run_no_enemy_and_hidden(t: TestCase) -> void:
 			plain += 1
 	t.check(plain > 0, "图上有无敌人的点")
 	t.eq(ItemInstance._next_uid, base, "全图每个点看一遍不推进编号")
+
+
+static func run_prebattle_reads(t: TestCase) -> void:
+	t.begin("QA-Enemy-Preview-UID r2 · 战前准备屏连读敌盘与读数不占正式编号；开战照旧取正式编号")
+	var c := TestSupport.load_content("free_mode")
+	var checked := 0
+	for seed_ in [38, 7, 19, 101, 5]:
+		var run := _run(c, seed_)
+		if run == null:
+			continue
+		run.events.pause_before_battle = true
+		var to := -1
+		for id in run.travel.available_moves():
+			var node := run.map.get_node(id)
+			if EnemyKit.has_enemy(node.content) and NodeEvents.is_regular(NodeEvents.effective_type(node)):
+				to = id
+				break
+		if to < 0 or not run.step_to(to) or run.events.pending_battle.is_empty():
+			continue
+		var content: Dictionary = run.events.pending_battle["content"]
+		var base := ItemInstance._next_uid
+		var boards: Array = []
+		for i in 3:
+			boards.append(run.events.pending_battle_board())
+			run.events.pending_battle_spec()
+		t.eq(ItemInstance._next_uid, base, "种子 %d 点 %d：连读三次敌盘与读数不推进编号" % [seed_, to])
+		var b0 := boards[0] as GridInventory
+		var uids: Array = b0.items().map(func(x: ItemInstance) -> int: return x.uid)
+		t.check(not uids.is_empty() and uids.all(func(u: int) -> bool: return ItemInstance.is_preview_uid(u)), "种子 %d：战前敌盘是预览编号" % seed_)
+		t.eq((boards[2] as GridInventory).items().map(func(x: ItemInstance) -> int: return x.uid), uids, "种子 %d：重读编号稳定" % seed_)
+		var sp := run.events.pending_battle_spec()
+		var sr := EnemyKit.spec_of(content, run.enemies, run.events.pool, run.items)
+		t.eq([sp.max_hp_int(), "%.3f" % sp.rough_dps()], [sr.max_hp_int(), "%.3f" % sr.rough_dps()], "种子 %d：战前读数 = 正式编译" % seed_)
+		var after_real := ItemInstance._next_uid
+		t.eq(after_real - base, b0.items().size(), "种子 %d：对照：正式编译照旧取 %d 个正式编号" % [seed_, b0.items().size()])
+		t.check(run.events.start_pending_battle(), "种子 %d：开战" % seed_)
+		t.check(ItemInstance._next_uid > after_real, "种子 %d：真打照旧取正式编号（%d → %d）" % [seed_, after_real, ItemInstance._next_uid])
+		checked += 1
+	t.check(checked >= 2, "至少两个种子停在战前（%d）" % checked)
