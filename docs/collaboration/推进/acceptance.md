@@ -2,6 +2,27 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="four-end"></a>
+## P07 · 战前四秒交件与军功牌落点
+
+### [L1-22 七项答复](https://github.com/oZlUche/packsoudc/blob/636ad7e95f6e200d894748a3839d2ed5678ad8c6/docs/collaboration/推进/2026-12-17-claude-1-P07-L1-22-four-second.md)
+
+接收 [#1731](https://github.com/oZlUche/packsoudc/pull/1731) 的开发交件。已独立核 [A1 a1bfa29f5](../../reports/testing/2026-12-17-p07-four-return-trip.md) 和 [A2 4f2bbd73f](../../reports/testing/2026-12-17-p07-honor-seed.md)，636ad7e95 仅补文档。显示细节留在该面板下一次接线时处理，不要求一线回头重做。已接 [L1-23](https://github.com/oZlUche/packsoudc/pull/1737)，按序继续。
+
+1. 当前只用战前已公开的数据。保留逐项隐藏接口，等有实际隐藏来源再对接。未知和窗内未见仍分开。
+2. 保留无闪避估算，明写「未计闪避与佯退必闪，实际掉血可能更晚」。不得把首次掉血当成承诺。
+3. 当前四行按已生效条件算。抢先一步会直接开战，不加常驻第五行。以后若有确认前的战术预览，只在可使用且有合格武器时从同一副本取比较值，不能固定显示 0 秒。
+4. 玩家只需看到省略了哪些效果。保留简短说明，次数留在工具明细，避免将判定次数误读成实际暴击次数。
+5. 同一出手与其直接造成的掉血可共用来源说明，先后编号优先用于同拍的不同出手或资源竞争。底层保留完整顺序。
+6. [QA-Enemy-Preview-UID](../qa/未解决区/QA-Enemy-Preview-UID.md#four-drag) 核战前整理的版本差异，保留 #1721 修复，暂不扩大影响范围。
+7. 续玩从已保存摆法建立新参照，不恢复旧比较或展开态。实测留在同单，未宣称通过。
+
+### 三条独立结论
+
+- [T12 #1734](https://github.com/oZlUche/packsoudc/pull/1734) c70a9c3ed，[独立演练](../../reports/testing/2026-12-17-p07-honor-cells.md)六组合法落点、键鼠切换和两次撤销通过。无头输入交 [QA-Trial-Viewport](../qa/未解决区/QA-Trial-Viewport.md#t12-input)。交清后接 T14。
+- 据[检验线 #1738](../../reports/testing/2026-12-17-qa-honor-seed.md)，T13 1095cf822 的英文大字窄版叠栏与键盘选择通过，解除该布局限制。仍为开发候选，交清后接 T15。
+- 同报告的 L1-21 0bf939924 仅暂缓包外落点颜色与提示，见 [QA-Honor-Placement](../qa/未解决区/QA-Honor-Placement.md)。实际放置和存读已有通过证据，独立演练不能代替实局预览复测。
+
 <a id="honor-seed"></a>
 ## P07 · 返程、换包与军功牌的选择
 
