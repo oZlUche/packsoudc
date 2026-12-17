@@ -93,3 +93,8 @@
 报价 100 估价 70 抵 105，余量 0 或 1 均不补金不扣次。估价 40 加 20 后讨价省 40 耗 1。报价 30 估价 18 补 3。奇数、同价首件、撤回、改盘、余额不足及同号重放通过。#1674 62361941e 同算式文件，仅认可演练计算，正式支付与存读未测。历史子项不变。
 
 [独立复测报告与证据](../../../reports/testing/2026-12-16-qa-theft-resume.md)
+
+<a id="bags-copy"></a>
+### 12 月 17 日 · L1-19 选人说明待核
+
+[#1707](https://github.com/oZlUche/packsoudc/pull/1707) `3ddab38e2f06858a461be3cbf2885a3e78292345`。[实测](../../../reports/testing/2026-12-17-p07-bags-honor-nature.md)中文大字首帧安德烈乌斯选人说明写「战败可求饶（无信）」。[固定行](https://github.com/oZlUche/packsoudc/blob/3ddab38e2f06858a461be3cbf2885a3e78292345/core/run/p07/p07_expedition_bags.gd#L46-L58)按[资源存在](https://github.com/oZlUche/packsoudc/blob/3ddab38e2f06858a461be3cbf2885a3e78292345/core/run/p07/p07_expedition_bags.gd#L339-L348)显示。[报价处](https://github.com/oZlUche/packsoudc/blob/3ddab38e2f06858a461be3cbf2885a3e78292345/core/run/node_events.gd#L972-L978)另看开关、倍率、遭遇类型和价格。仅确认提示存在歧义，未证明改信后实际能否付款。沿本单核角色被动、开关启停前后、无信和改信、核心与搜索排除、可报价败仗。按[裁定](../../推进/acceptance.md#bags-honor)区分基础资格和抵价条件，核合流版未接能力不显示及双语说明。只影响选人提示，勿重复派原支付项。
