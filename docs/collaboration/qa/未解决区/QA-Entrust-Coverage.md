@@ -75,3 +75,7 @@ Godot 4.7.1 无头筛选 test_mod01 和 test_p06 test_settings 分别通过 125�
 答复 #1812 的范围选择：本轮只收测试自己持有的局和界面。保留退出原日志，不新增通用白名单，不改正式缓存或共用运行器。对同版本进地图与不进地图用例，分列多轮增量、关闭后仍存活的实例及仅进程退出出现的资源提示。只在独立对照确认与基线相同、无逐轮增长、无本单遗留时，允许单列既有退出问题，不能写清零。若仍增长或本次新增，保留对应范围待修。
 
 [开发全量日志](https://github.com/oZlUche/packsoudc/blob/719d2f7d742711ab558dda81673776d4022089b2/docs/reports/testing/evidence/2026-12-17-qa-entrust-main-exit/full.txt) 另报 6 项失败（「餐」四字集、行动点、add_theme_ 82 > 75）及 13 条警告。[fix-05 已单独认领](https://github.com/oZlUche/packsoudc/blob/fc45a8604e2f7623cef6361cfd130c482cf34886/docs/collaboration/qa/工作中/fix-05/main-full-red-r1.md)，由检验线按同基线核差集，不重复派修。保留现有检查与阈值，预期原检查通过且无新增警告。影响全量结论，不扩大两份临时局修复范围。
+
+[fix-05 #1816](https://github.com/oZlUche/packsoudc/pull/1816) 已交件，代码 542e0f3ce，头 e758f1ed555da244489a33ffd6aacc4bb323dd69。[简报](https://github.com/oZlUche/packsoudc/blob/e758f1ed555da244489a33ffd6aacc4bb323dd69/docs/collaboration/推进/2026-12-17-claude-main-full-red.md) 自测 60698 项、441 套件、退出 0。检验线请核原六项及 13 条警告差集、四字体与保存反馈标签两种颜色和布局、field_kit 与 #1364 重合范围。独立复测未出，暂不合并或关闭相关 PR。退出日志沿本页上节，不并入字集修复。
+
+[MOD-03 A2 #1793](https://github.com/oZlUche/packsoudc/pull/1793) 补充 [03a91e9b2 两套新入口的日志](../../../reports/testing/evidence/2026-12-17-soup-soil-workshop/results.txt)。核心 test_mod03_bag_plan 54 项，退出时 ObjectDB 38454、资源 3902。图形 test_mod03_bag_plan_ui 31 项，退出时 ObjectDB 10806、资源 5200、纹理 RID 4。两次退出 0。请沿 #qa-1807 对照这两套自己的临时局与窗口，预期原断言和焦点保留、结束可释放。单轮不判持续增长，未证实实局泄漏。仅影响退出清理结论。

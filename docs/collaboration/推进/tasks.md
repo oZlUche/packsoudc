@@ -7,11 +7,11 @@
 
 ## 当前派单 · 玩法模块化分三批推进
 
-[代码依据与 MOD-04～15 任务卡](发布/模块化核查与分批改造.md) · [发布表](发布/README.md#mod-batches) · [本轮决定与 T24、T27 答复](acceptance.md#mod-batches)
+[代码依据与 MOD-04～17 任务卡](发布/模块化核查与分批改造.md) · [发布表](发布/README.md#mod-batches) · [本轮决定与 T24、T27 答复](acceptance.md#mod-batches)
 
 [T31 交件与本轮接续](acceptance.md#redraw-31) · [模块开关代码 #1782](https://github.com/oZlUche/packsoudc/pull/1782)。[三线 T34 已交，接 MOD-06](acceptance.md#waymark-34) · [二线 MOD-02 预设答复](acceptance.md#bag-plan-02)。[MOD-02 交件与实局答复](acceptance.md#bag-to-run) · [16 项开关接线修订](发布/模块化核查与分批改造.md#switch-follow)。[本轮交件与接线裁决](acceptance.md#camp-map-progress)。05、06、09 的独立候选保留原基线，04、07、08、10 用 df2d6ca13。
 
-一线完成 04 后先回 [#1793](https://github.com/oZlUche/packsoudc/pull/1793) 续 03 A2，再接 07。二线 08 保留原认领，按 df2d6ca13 对照。三线已接 [T36 熬汤保盾](https://github.com/oZlUche/packsoudc/pull/1809)，T39 后接 [MOD-15 身家预览与实收](发布/模块化核查与分批改造.md#m15)。[MOD-08 四项答复及交接](acceptance.md#item-views-08)。[四项遭遇与四项营地答复、取件范围](acceptance.md#encounter-12)。
+一线 [MOD-03 A2 已交](https://github.com/oZlUche/packsoudc/pull/1793)，04 交清后直接接 07。二线 [MOD-08 已交](https://github.com/oZlUche/packsoudc/pull/1806)，接 [MOD-11](https://github.com/oZlUche/packsoudc/pull/1815)。三线 [T36 已交](https://github.com/oZlUche/packsoudc/pull/1809)、[T38 已交](https://github.com/oZlUche/packsoudc/pull/1814)。[工坊、构筑与熬汤答复和补单](acceptance.md#soup-and-workshop)。[MOD-08 四项答复及交接](acceptance.md#item-views-08)。[四项遭遇与四项营地答复、取件范围](acceptance.md#encounter-12)。
 
 MOD-13、14 为一线条件接线，输入齐全前不计数。只分配候选开发，不改正式开关。
 
@@ -37,11 +37,11 @@ MOD-13、14 为一线条件接线，输入齐全前不计数。只分配候选�
 
 | 线程 | 在手或最近交件 | 按序待接 | 当前待接 |
 |---|---|---|---|
-| claude-1 | [MOD-04 配置快照与存档](https://github.com/oZlUche/packsoudc/pull/1804)，随后续原单 03 A2 | [MOD-07](发布/模块化核查与分批改造.md#m07) → [MOD-10](发布/模块化核查与分批改造.md#m10) → [T35](发布/P07-T35.md) → [T37](发布/P07-T37.md) | 4 |
-| claude-2 | [MOD-08 物品构筑与编译](https://github.com/oZlUche/packsoudc/pull/1806) | [MOD-11](发布/模块化核查与分批改造.md#m11) → [T30](发布/P07-T30.md) → [T32](发布/P07-T32.md) | 3 |
-| claude-3 | [T36 熬汤保盾](https://github.com/oZlUche/packsoudc/pull/1809) | [T38](发布/P07-T38.md) → [T39](发布/P07-T39.md) → [MOD-15](发布/模块化核查与分批改造.md#m15) | 3 |
+| claude-1 | [MOD-04 配置快照与存档](https://github.com/oZlUche/packsoudc/pull/1804)，03 A2 已交 | [MOD-07](发布/模块化核查与分批改造.md#m07) → [MOD-10](发布/模块化核查与分批改造.md#m10) → [T35](发布/P07-T35.md) → [T37](发布/P07-T37.md) | 4 |
+| claude-2 | [MOD-11 工坊回退](https://github.com/oZlUche/packsoudc/pull/1815) | [T30](发布/P07-T30.md) → [T32](发布/P07-T32.md) → [MOD-16 借包出发](发布/模块化核查与分批改造.md#m16) | 3 |
+| claude-3 | [T38 商店借土已交](https://github.com/oZlUche/packsoudc/pull/1814) | [T39](发布/P07-T39.md) → [MOD-15](发布/模块化核查与分批改造.md#m15) → [MOD-17 马库斯](发布/模块化核查与分批改造.md#m17) | 3 |
 
-T24、T25、T29 已交件。[T27 已交件](acceptance.md#casework-27)，二线已交 MOD-02 与 05。一线 MOD-03 A1 已交，A2 直接取 [ba77d580d 清单](acceptance.md#bag-to-run)，不用等二线。三线已交 MOD-06、09、12，[T39](发布/P07-T39.md) 指定三线排在 T38 后。T33 仍待两题同版对照，[独立储备及预留均为 0](发布/任务储备.md#wealth-reserve)。[T17 六题交件与裁决](acceptance.md#six-menu)已记录，[一线已交 MOD-01 并认领 MOD-03](acceptance.md#protection-01)。蛮神反复开窗的释放问题只暂停受影响路线放行，见[检验线结论](../../reports/testing/2026-12-17-qa-star-loss.md)。P06-6 原条件保留。
+T24、T25、T29 已交件。[T27 已交件](acceptance.md#casework-27)，二线已交 MOD-02、05 与 08。一线 MOD-03 A2 已交，直接看[本轮答复](acceptance.md#soup-and-workshop)。三线已交 MOD-06、09、12，[T39](发布/P07-T39.md) 指定三线排在 T38 后。T33 仍待两题同版对照，[可独立开工 1 张，预留 0 张](发布/任务储备.md#wealth-reserve)。[T17 六题交件与裁决](acceptance.md#six-menu)已记录，[一线已交 MOD-01 与 MOD-03 A1](acceptance.md#protection-01)。蛮神反复开窗的释放问题只暂停受影响路线放行，见[检验线结论](../../reports/testing/2026-12-17-qa-star-loss.md)。P06-6 原条件保留。
 
 [发布表与唯一分支](发布/README.md#trials) · [可选挑战设计](发布/可选挑战.md) · [未分配任务和增线](发布/任务储备.md) · [后续修复通过独立验收后由主 Codex 合并](../qa/README.md#repair-merge)
 
