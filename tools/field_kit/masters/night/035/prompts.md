@@ -25,3 +25,9 @@ Single square chunky fantasy game miniature of a steel crossbow seen directly ov
 ## thunder_bloodthirst_twin_blades
 
 One square icon containing a pair of crimson dark steel curved cutlasses with deep ruby fuller and black grips crossed in balanced symmetrical X with tips sweeping out at top left and top right. Bold forked golden lightning patterns inlaid directly into the red metal on both blades.
+
+## shuangsheng 独特版返修
+
+独特版采用下列单图提示词加公共段落，替代首组左图。两片各向外平移 22 个源图像素后居中，96×96 下按半透明阈值测得上端留 5 像素，下端留 4 像素。保留首组右图。
+
+Square fantasy RPG icon of two matching mirror-image solid crescent moon blades floating apart like parentheses ( ). Black obsidian crescent on LEFT and pearl ivory white crescent on RIGHT. Together form an almost perfect circle. Both top tips level with each other, both bottom tips level with each other, equal narrow vertical gap of 6% canvas width at both ends. Midway along each outer curve, a small fluted golden grip wrapped around the blade. Each crescent is completely filled, thick in middle, one smooth concave inner edge, solid facets tapering to sharp points. Entire central void completely clear. No threads, filaments, trailing lines, perforations, thin strands or hollow outlines.
