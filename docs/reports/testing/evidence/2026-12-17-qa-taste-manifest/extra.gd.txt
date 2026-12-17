@@ -1,0 +1,40 @@
+extends SceneTree
+const P=preload("res://core/run/faith/p07_gardener_seed_practice.gd")
+const R=preload("res://core/run/faith/p07_gardener_seed.gd")
+const PT=preload("res://core/run/faith/p07_gardener_seed_points.gd")
+func _initialize():
+	call_deferred("go")
+func go():
+	var bad=0
+	for m in ["shop","old","carry","pear"]:
+		var p=P.open(["06P4","06S3","06S4","06P3","06S2"])
+		var u=0
+		var steps=[]
+		if m=="shop":
+			steps.append(p.buy("m1",["honey_pomelo"]))
+			u=p.event().uids[0]
+			steps.append(p.soil(u))
+		if m=="old":
+			u=P._add_piece(p.record,"honeydew",R.SRC_PLAIN,"o1")
+			R.note_plain(p.record,"honeydew")
+			steps.append(p.end_chapter())
+			p.search("n5")
+			steps.append(p.graft(p.event().uids[0],u))
+		if m=="carry":
+			p.search("n3")
+			u=p.event().uids[2]
+			steps.append(p.end_chapter(u))
+		if m=="pear":
+			p.search("n4")
+			u=p.event().uids[2]
+		p=P.round_trip(p)
+		if m=="pear":
+			steps.append(p.eat(3))
+			if p.record.xp!=0:bad+=1
+		var counted=R.counts(p.pouch(),u)
+		var before=p.record.xp
+		steps.append(p.eat(u))
+		print(m," uid=",u," counted=",counted," steps=",steps," before=",before," xp=",p.record.xp)
+		if not counted or steps.any(func(s):return s!="") or p.record.xp!=(3 if m in ["carry","pear"] else 0):bad+=1
+	print("bad=",bad)
+	quit(1 if bad else 0)

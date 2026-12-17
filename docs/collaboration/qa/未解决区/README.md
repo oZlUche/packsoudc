@@ -49,7 +49,7 @@
 | 顺序 | 编号 | 影响 | 状态 |
 |---|---|---|---|
 | 1 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 最终整合与候选回归 | 第一优先，[#1601](https://github.com/oZlUche/packsoudc/pull/1601) [开关增量已核](QA-Process-Coverage.md#p05-null-integrated)，[B9 已裁定，fix-01 拒绝旧确认、保留新单](QA-Process-Coverage.md#b9-decision)，[旧版独立回归](../../../reports/testing/2026-12-16-qa-p05-final.md)，[50e48a7f6 B9 与独立 B12 通过](../../../reports/testing/2026-12-16-qa-b12-50e48.md)，[候选通过，待正式交付](../../推进/acceptance.md#p05-ready) |
-| 2 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | [MOD-04 A1 清单退出](QA-Entrust-Coverage.md#manifest-exit)、[MOD-03（含 A2）、06、09、12 退出对照](QA-Entrust-Coverage.md#qa-1807)、[三单已合回原目标，地图退出与 A2 仍待跟踪](QA-Entrust-Coverage.md#merge-1818)、跨章、4B 拆堆与取消对照、合流全量 | [#1600](https://github.com/oZlUche/packsoudc/pull/1600) 4B 部分取件、切槽、取消通过，已随 #1503 回原目标，跨章与阶段接入另核 |
+| 2 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | [MOD-04 A1/A2 退出清理与存读](QA-Entrust-Coverage.md#qa-1821)、[MOD-03（含 A2）、06、09、12 退出对照](QA-Entrust-Coverage.md#qa-1807)、[三单已合回原目标，地图退出与 A2 仍待跟踪](QA-Entrust-Coverage.md#merge-1818)、跨章、4B 拆堆与取消对照、合流全量 | [#1600](https://github.com/oZlUche/packsoudc/pull/1600) 4B 部分取件、切槽、取消通过，已随 #1503 回原目标，跨章与阶段接入另核 |
 | 3 | [QA-Earth-Discovery](QA-Earth-Discovery.md) | 1B 失效战报与过期偏好、1D 跨场重投、1E 自然路线与未答确认、1F 跨档与偏好写入 | [#1606](https://github.com/oZlUche/packsoudc/pull/1606) 待复测 |
 | 4 | [QA-Loss-Ledger](QA-Loss-Ledger.md) | 结算暂缓提示与合流后未取原件、仓架溢出和滚动交互 | #1454 补核写入失败后继续操作 |
 | 5 | [QA-Recovery-Hints](QA-Recovery-Hints.md) | 默认静默和协会线索边界 | #1466 补核取图时序与返图消标 |
@@ -70,7 +70,7 @@
 | 20 | [QA-Skill-Log](QA-Skill-Log.md) | 技巧战记键名与格式错误 | #1692、#1696 战记通过，[上一场摘要](QA-Skill-Log.md#last-battle)换位及读回已复现 |
 | 21 | [QA-Brutus-Replay](QA-Brutus-Replay.md) | 布鲁图斯旅程账的英文大号取帧 | #1702 英文大号取帧通过，[八牌单位指定 fix-05](#dispatch-1756) |
 | 22 | [QA-Character-Glyphs](QA-Character-Glyphs.md) | 园丁、布鲁图斯和[敌人财富](QA-Character-Glyphs.md#wealth-a1)正式名称字集 | #1698 四字体九字通过，待正式界面中英三档 |
-| 23 | [QA-Gardener-Eligibility](QA-Gardener-Eligibility.md) | 园丁尝鲜的亲采条件、熬汤四种上限与 T36 留籽历史 | [06P4 构造样本多得 3 经验待修，06S1 上限通过](QA-Gardener-Eligibility.md#taste-1817) |
+| 23 | [QA-Gardener-Eligibility](QA-Gardener-Eligibility.md) | 园丁尝鲜的亲采条件、熬汤四种上限与 T36 留籽历史 | [06P4 #1823 独立复测通过，待回原目标](QA-Gardener-Eligibility.md#qa-1821) |
 | 24 | [QA-Enemy-Preview-UID](QA-Enemy-Preview-UID.md) | 敌情浮窗和旧摘要估算占用正式物品编号，含 [A2 钉住](QA-Enemy-Preview-UID.md#pin-a2) | #1693 浮窗和旧摘要通过，#1721 战前临时盘已合入 main（96d711fb6），[战前整理与续玩](QA-Enemy-Preview-UID.md#four-drag)、[A2 钉住](QA-Enemy-Preview-UID.md#pin-a2)另核，[探头预演](QA-Enemy-Preview-UID.md#ten-first) #1718 已合回 L1-18（a782636c2） |
 | 25 | [QA-Enemy-Wealth-Refresh](QA-Enemy-Wealth-Refresh.md) | L1-14 改加成后预计额显示，含[A2 展开权限](QA-Enemy-Wealth-Refresh.md#pin-a2) | 核取帧、钉住、实际刷新与情报范围 |
 | 27 | [QA-Transfer-Preview](QA-Transfer-Preview.md) | 词条转移预览与键盘焦点 | #1666 e0eb4460c 焦点分支独立通过，待 #1601 交付后核主干差异 |
@@ -78,7 +78,7 @@
 | 29 | [QA-Battle-Receipt](QA-Battle-Receipt.md) | L1-15 跨场晚到的入账归属 | #1688 已合回 L1-15，合流后补布局、操作及重入 |
 | 30 | [QA-Trial-Picker-Fit](QA-Trial-Picker-Fit.md) | T06 固定返回键和滚动可见性 | 015745c70 可见性及实点通过，P3 返回提示已复现，待 T07 |
 | 31 | [QA-Guard-Join](QA-Guard-Join.md) | L1-20、L1-21 候选合流 | #1716、#1724 同两处文档冲突，整合时保留双方记录，开发可继续 |
-| 33 | [QA-Trial-Viewport](QA-Trial-Viewport.md) | [T36 快速层子窗](QA-Trial-Viewport.md#soup-quick)、[MOD-02 #1805 已合回 e7967ac3a、共用辅助 #1808 已入 main dd1ebeb49、T27 已合回 702fb38bf](QA-Trial-Viewport.md#qa-1807)、[T21 #1786 界面已合回 36d94f89c](QA-Trial-Viewport.md#input-1786)、[T21 #1775 回放已合回](QA-Trial-Viewport.md#star-ledger-merged)、[T16 #1769 已合回](QA-Trial-Viewport.md#star-ledger-merged)、[T14 键盘选样本](QA-Trial-Viewport.md#t14-tabs)、[T15 中号末位](QA-Trial-Viewport.md#t15-chip)、T08 窗口与短按钮、[T10 格间距待核](QA-Trial-Viewport.md#t10-layout) | [T13 英文大字窄版叠栏](QA-Trial-Viewport.md#t13-columns) 1095cf822 通过。[单盾 #1745、短字 #1740](../../../reports/testing/2026-12-17-qa-pin-window.md) 分别通过，已合回 L2-17（f32d13239、00021421e），[组合与 T15 原句通过](../../../reports/testing/2026-12-17-qa-trial-input.md)，[T14 指定 fix-06、T12 #1766 已合回](#dispatch-1756)。[T12 合并记录](QA-Trial-Viewport.md#honor-merged)。T08 局部通过 |
+| 33 | [QA-Trial-Viewport](QA-Trial-Viewport.md) | [T36 独占冲突已定位至地神基线](QA-Trial-Viewport.md#qa-1821)、[MOD-02 #1805 已合回 e7967ac3a、共用辅助 #1808 已入 main dd1ebeb49、T27 已合回 702fb38bf](QA-Trial-Viewport.md#qa-1807)、[T21 #1786 界面已合回 36d94f89c](QA-Trial-Viewport.md#input-1786)、[T21 #1775 回放已合回](QA-Trial-Viewport.md#star-ledger-merged)、[T16 #1769 已合回](QA-Trial-Viewport.md#star-ledger-merged)、[T14 键盘选样本](QA-Trial-Viewport.md#t14-tabs)、[T15 中号末位](QA-Trial-Viewport.md#t15-chip)、T08 窗口与短按钮、[T10 格间距待核](QA-Trial-Viewport.md#t10-layout) | [T13 英文大字窄版叠栏](QA-Trial-Viewport.md#t13-columns) 1095cf822 通过。[单盾 #1745、短字 #1740](../../../reports/testing/2026-12-17-qa-pin-window.md) 分别通过，已合回 L2-17（f32d13239、00021421e），[组合与 T15 原句通过](../../../reports/testing/2026-12-17-qa-trial-input.md)，[T14 指定 fix-06、T12 #1766 已合回](#dispatch-1756)。[T12 合并记录](QA-Trial-Viewport.md#honor-merged)。T08 局部通过 |
 | 34 | [QA-Honor-Placement](QA-Honor-Placement.md) | L1-21 军功牌能否回到空底板 | [#1747](https://github.com/oZlUche/packsoudc/pull/1747) 22c9e6b11 预览与读回通过，已合回 L1-21（4f1d4568b），组合待补验 |
 | 35 | [QA-Item-Compile](QA-Item-Compile.md) | MOD-08 独行、词条效果分离与走步资格 | [#1806](https://github.com/oZlUche/packsoudc/pull/1806) f2598a213 双基线差集通过，正式接入未验。未判定正式游戏缺陷 |
 

@@ -1,0 +1,267 @@
+## all_off_trip.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  1691.0 ms  10 项  res://tests/run/test_qa_split_all_off_trip.gd
+跳过 0，未覆盖 0
+通过  10 项断言，1 个套件，耗时 2803 ms
+WARNING: 9063 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3778 resources still in use at exit (run with --verbose for details).
+exit=0
+## bypass.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  1492.0 ms  45 项  res://tests/run/test_qa_split_bypass.gd
+跳过 0，未覆盖 0
+通过  45 项断言，1 个套件，耗时 2718 ms
+exit=0
+## cleanall_off_trip.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  1164.1 ms  10 项  res://tests/run/test_qa_clean_all_off_trip.gd
+跳过 0，未覆盖 0
+通过  10 项断言，1 个套件，耗时 1993 ms
+exit=0
+## cleanlive_and_persist.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  1110.1 ms  18 项  res://tests/run/test_qa_clean_live_and_persist.gd
+跳过 0，未覆盖 0
+通过  18 项断言，1 个套件，耗时 1889 ms
+exit=0
+## close.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  1274.1 ms  128 项  res://tests/ui/test_qa_earth_close.gd
+跳过 0，未覆盖 0
+通过  128 项断言，1 个套件，耗时 2067 ms
+WARNING: 8 RIDs of type "CanvasItem" were leaked.
+WARNING: 44174 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3455 resources still in use at exit (run with --verbose for details).
+ERROR: 3 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 8 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+## extra.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+shop uid=4 counted=true steps=["", "", ""] before=0 xp=0
+old uid=4 counted=true steps=["", "", ""] before=0 xp=0
+carry uid=6 counted=true steps=["", ""] before=0 xp=3
+pear uid=6 counted=true steps=["", ""] before=0 xp=3
+bad=0
+exit=0
+## imp1804.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp1823.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## live_and_persist.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  1578.0 ms  18 项  res://tests/run/test_qa_split_live_and_persist.gd
+跳过 0，未覆盖 0
+通过  18 项断言，1 个套件，耗时 2742 ms
+WARNING: 9234 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3785 resources still in use at exit (run with --verbose for details).
+exit=0
+## manifest0.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+live=17 total=17
+round=1 checks=35 objects=15438.0 resources=5257.0 nodes=12.0
+live=17 total=17
+round=2 checks=70 objects=23648.0 resources=5259.0 nodes=12.0
+live=17 total=17
+round=3 checks=105 objects=31856.0 resources=5259.0 nodes=12.0
+  36454.3 ms  87 项  res://tests/run/test_qa_manifest.gd
+  155.1 ms  18 项  res://tests/ui/test_mod_04_panel.gd
+跳过 0，未覆盖 0
+通过  105 项断言，2 个套件，耗时 37389 ms
+WARNING: 29454 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 4828 resources still in use at exit (run with --verbose for details).
+exit=0
+## manifest1.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+live=17 total=17
+round=1 checks=35 objects=2633.0 resources=660.0 nodes=12.0
+live=17 total=17
+round=2 checks=70 objects=2635.0 resources=662.0 nodes=12.0
+live=17 total=17
+round=3 checks=105 objects=2637.0 resources=664.0 nodes=12.0
+  37256.2 ms  87 项  res://tests/run/test_qa_manifest.gd
+  130.8 ms  18 项  res://tests/ui/test_mod_04_panel.gd
+跳过 0，未覆盖 0
+通过  105 项断言，2 个套件，耗时 38313 ms
+exit=0
+## mixed_save.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  1638.1 ms  45 项  res://tests/run/test_qa_split_mixed_save.gd
+跳过 0，未覆盖 0
+通过  45 项断言，1 个套件，耗时 2598 ms
+exit=0
+## p1809.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/@VBoxContainer@931/@Window@934, parent window: /root, current exclusive child window: /root/@VBoxContainer@894/@Window@897
+       [3] frame_trial_fit (res://tests/ui/test_p07_earth_trial_ui.gd:99)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/@VBoxContainer@968/@Window@971, parent window: /root, current exclusive child window: /root/@VBoxContainer@931/@Window@934
+       [3] frame_trial_fit (res://tests/ui/test_p07_earth_trial_ui.gd:99)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/@VBoxContainer@1004/@Window@1007, parent window: /root, current exclusive child window: /root/@VBoxContainer@968/@Window@971
+       [3] frame_trial_fit (res://tests/ui/test_p07_earth_trial_ui.gd:99)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/@VBoxContainer@1040/@Window@1043, parent window: /root, current exclusive child window: /root/@VBoxContainer@1004/@Window@1007
+       [3] frame_trial_fit (res://tests/ui/test_p07_earth_trial_ui.gd:99)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/@VBoxContainer@1076/@Window@1079, parent window: /root, current exclusive child window: /root/@VBoxContainer@1040/@Window@1043
+       [3] frame_trial_fit (res://tests/ui/test_p07_earth_trial_ui.gd:99)
+  8760.4 ms  1842 项  res://tests/ui/test_p07_gardener_seed_ui.gd
+  3869.9 ms  493 项  res://tests/ui/test_p07_earth_convert.gd
+  2210.3 ms  308 项  res://tests/ui/test_p07_trial_soup.gd
+  1772.5 ms  128 项  res://tests/ui/test_p07_earth_trial_ui.gd
+跳过 0，未覆盖 0
+通过  2771 项断言，4 个套件，耗时 20119 ms
+WARNING: 8 RIDs of type "CanvasItem" were leaked.
+WARNING: 44254 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3455 resources still in use at exit (run with --verbose for details).
+ERROR: 6 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+## pair.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  940.2 ms  53 项  res://tests/run/test_qa_pair.gd
+跳过 0，未覆盖 0
+通过  53 项断言，1 个套件，耗时 1761 ms
+exit=0
+## pause.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  3057.0 ms  125 项  res://tests/run/test_mod_04_pause.gd
+跳过 0，未覆盖 0
+通过  125 项断言，1 个套件，耗时 3927 ms
+WARNING: 14525 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3793 resources still in use at exit (run with --verbose for details).
+exit=0
+## pbase.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/@VBoxContainer@931/@Window@934, parent window: /root, current exclusive child window: /root/@VBoxContainer@894/@Window@897
+       [3] frame_trial_fit (res://tests/ui/test_p07_earth_trial_ui.gd:99)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/@VBoxContainer@968/@Window@971, parent window: /root, current exclusive child window: /root/@VBoxContainer@931/@Window@934
+       [3] frame_trial_fit (res://tests/ui/test_p07_earth_trial_ui.gd:99)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/@VBoxContainer@1004/@Window@1007, parent window: /root, current exclusive child window: /root/@VBoxContainer@968/@Window@971
+       [3] frame_trial_fit (res://tests/ui/test_p07_earth_trial_ui.gd:99)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/@VBoxContainer@1040/@Window@1043, parent window: /root, current exclusive child window: /root/@VBoxContainer@1004/@Window@1007
+       [3] frame_trial_fit (res://tests/ui/test_p07_earth_trial_ui.gd:99)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/@VBoxContainer@1076/@Window@1079, parent window: /root, current exclusive child window: /root/@VBoxContainer@1040/@Window@1043
+       [3] frame_trial_fit (res://tests/ui/test_p07_earth_trial_ui.gd:99)
+  8810.8 ms  1842 项  res://tests/ui/test_p07_gardener_seed_ui.gd
+  3873.4 ms  493 项  res://tests/ui/test_p07_earth_convert.gd
+  1744.1 ms  128 项  res://tests/ui/test_p07_earth_trial_ui.gd
+跳过 0，未覆盖 0
+通过  2463 项断言，3 个套件，耗时 17384 ms
+WARNING: 8 RIDs of type "CanvasItem" were leaked.
+WARNING: 44253 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3455 resources still in use at exit (run with --verbose for details).
+ERROR: 6 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+## pool.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+pool edible honey_pomelo
+pool edible honeydew
+pool edible mountain_pear
+pool edible red_berry_cluster
+plain turnip edible=false
+plain iron_ore edible=false
+plain cabbage edible=false
+plain mint_bundle edible=false
+plain rice_sack edible=false
+plain bitter_endive edible=false
+plain coarse_wheat_bundle edible=false
+taste absent first=["honeydew"] graft= counted=true eat= xp=0
+taste third first=["cabbage", "mint_bundle"] graft= counted=true eat= xp=0
+taste valid first=["honeydew"] graft=no graft counted=true eat= xp=3
+taste gift first=[] graft= counted=true eat= xp=0
+taste shop first=[] graft= counted=true eat= xp=0
+next  eat= xp=3
+soup ["not_counted", "not_counted", true, "", "", "", true]
+history ["mountain_yam", "red_berry_cluster"] shield=9 holds=false gone=soup
+turn [] shield=0 new=[]
+failures=0
+exit=0
+## replay.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+REPLAY OK · 36 steps · 0 mismatches
+exit=0
+## soupui.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+  2651.8 ms  308 项  res://tests/ui/test_p07_trial_soup.gd
+跳过 0，未覆盖 0
+通过  308 项断言，1 个套件，耗时 3650 ms
+exit=0
+## taste.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  7959.6 ms  1842 项  res://tests/ui/test_p07_gardener_seed_ui.gd
+  750.6 ms  157 项  res://tests/run/test_p07_gardener_seed.gd
+  33.7 ms  87 项  res://tests/run/test_p07_gardener_seed_keep.gd
+  5.8 ms  19 项  res://tests/run/test_qa_gardener_taste.gd
+跳过 0，未覆盖 0
+通过  2105 项断言，4 个套件，耗时 11349 ms
+exit=0
+## tastegui.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+  9890.3 ms  1842 项  res://tests/ui/test_p07_gardener_seed_ui.gd
+跳过 0，未覆盖 0
+通过  1842 项断言，1 个套件，耗时 12318 ms
+exit=0
+## tool0.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+| `belt` | "false" | 关 | bad | 关 | no_run | 无 | follow |
+| `hunters` | false | 关 | off | 关 | no_run | 无 | follow |
+| `newkey` | true | 关 | unknown | 关 | — | 无 |  |
+| `belt` | "false" | 关 | bad | 关 | disabled | 无 | follow |
+| `hunters` | false | 关 | off | 关 | disabled | 无 | follow |
+| `newkey` | true | 关 | unknown | 关 | — | 无 |  |
+round=1 objects=11969.0 resources=5063.0
+| `belt` | "false" | 关 | bad | 关 | no_run | 无 | follow |
+| `hunters` | false | 关 | off | 关 | no_run | 无 | follow |
+| `newkey` | true | 关 | unknown | 关 | — | 无 |  |
+| `belt` | "false" | 关 | bad | 关 | disabled | 无 | follow |
+| `hunters` | false | 关 | off | 关 | disabled | 无 | follow |
+| `newkey` | true | 关 | unknown | 关 | — | 无 |  |
+round=2 objects=17227.0 resources=5063.0
+| `belt` | "false" | 关 | bad | 关 | no_run | 无 | follow |
+| `hunters` | false | 关 | off | 关 | no_run | 无 | follow |
+| `newkey` | true | 关 | unknown | 关 | — | 无 |  |
+| `belt` | "false" | 关 | bad | 关 | disabled | 无 | follow |
+| `hunters` | false | 关 | off | 关 | disabled | 无 | follow |
+| `newkey` | true | 关 | unknown | 关 | — | 无 |  |
+round=3 objects=22485.0 resources=5063.0
+WARNING: 20603 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 4827 resources still in use at exit (run with --verbose for details).
+exit=0
+## tool1.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+| `belt` | "false" | 关 | bad | 关 | no_run | 无 | follow |
+| `hunters` | false | 关 | off | 关 | no_run | 无 | follow |
+| `newkey` | true | 关 | unknown | 关 | — | 无 |  |
+| `belt` | "false" | 关 | bad | 关 | disabled | 无 | follow |
+| `hunters` | false | 关 | off | 关 | disabled | 无 | follow |
+| `newkey` | true | 关 | unknown | 关 | — | 无 |  |
+round=1 objects=2115.0 resources=466.0
+| `belt` | "false" | 关 | bad | 关 | no_run | 无 | follow |
+| `hunters` | false | 关 | off | 关 | no_run | 无 | follow |
+| `newkey` | true | 关 | unknown | 关 | — | 无 |  |
+| `belt` | "false" | 关 | bad | 关 | disabled | 无 | follow |
+| `hunters` | false | 关 | off | 关 | disabled | 无 | follow |
+| `newkey` | true | 关 | unknown | 关 | — | 无 |  |
+round=2 objects=2115.0 resources=466.0
+| `belt` | "false" | 关 | bad | 关 | no_run | 无 | follow |
+| `hunters` | false | 关 | off | 关 | no_run | 无 | follow |
+| `newkey` | true | 关 | unknown | 关 | — | 无 |  |
+| `belt` | "false" | 关 | bad | 关 | disabled | 无 | follow |
+| `hunters` | false | 关 | off | 关 | disabled | 无 | follow |
+| `newkey` | true | 关 | unknown | 关 | — | 无 |  |
+round=3 objects=2115.0 resources=466.0
+exit=0
+## view.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  1390.7 ms  7 项  res://tests/run/test_qa_split_view.gd
+跳过 0，未覆盖 0
+通过  7 项断言，1 个套件，耗时 2512 ms
+exit=0

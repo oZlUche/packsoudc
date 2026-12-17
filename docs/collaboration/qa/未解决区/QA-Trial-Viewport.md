@@ -169,3 +169,9 @@ Godot 4.7.1 执行 `--headless --script res://tests/run_tests.gd -- test_p07_bag
 ## 12 月 17 日 · T36 快速层子窗日志
 
 [三线 #1809 补记](https://github.com/oZlUche/packsoudc/blob/952cf0e62ac59794b9270b233d175ef3a64977ab/docs/collaboration/推进/工作中/claude-3/P07-T36.md) 引用代码 8e812ae49，目标 `collab/p07-t36-soup-trial-r1`。开发自测 tools/test.sh 的 446 套件 63097 项零失败但退出 1，报告 5 条 child window exclusive ERROR 和 3 条 bake.gd 警告。请检验线和 L2-11 81592b7c5 同入口对照，区分原有子窗与新增路径，保留断言并消除非预期子窗错误。与送键变换问题分开核，工具告警先对照 main #1816，不重复返修。只影响该快速层结论，未证实为熬汤玩法问题，主线未重复跑全量。
+
+<a id="qa-1821"></a>
+
+## 12 月 17 日 · T36 独占冲突已定位至地神基线
+
+[#1809](https://github.com/oZlUche/packsoudc/pull/1809) `952cf0e62` 和基线 `81592b7c5` 各 5 次独占冲突。地神测试先隐藏再排队释放，128 项保留且冲突归零。建议由共用测试维护方统一处理，勿在 T36 重复修。退出残留另跟，完整快速层未放行。[复现与对照](../../../reports/testing/2026-12-17-qa-taste-manifest.md)。
