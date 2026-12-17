@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory)][ValidatePattern('^[0-9]{3}$')][string]$Batch,
     [Parameter(Mandatory)][string]$Godot,
     [Parameter(Mandatory)][string]$Evidence,
+    [switch]$Equipped,
     [ValidateSet('Before','Check','After','Review')][string]$Phase='Check'
 )
 $ErrorActionPreference='Stop'
@@ -10,6 +11,10 @@ if (!(Test-Path -LiteralPath 'project.godot')) { throw 'Run from the Godot proje
 $items = @(Import-Csv 'tools/field_kit/night/queue.tsv' -Encoding UTF8 -Delimiter "`t" | Where-Object { $_.batch -eq $Batch })
 if (!$items.Count) { throw "Unknown batch $Batch" }
 $dir = Join-Path ([IO.Path]::GetFullPath($Evidence)) $Batch
+if ($Equipped) {
+    if ($Batch -notin '023','024','025' -or $Phase -eq 'Check') { throw 'Equipped requires a bag batch and Before/After/Review.' }
+    $dir = Join-Path $dir 'equipped'
+}
 New-Item -ItemType Directory -Force "$dir/before","$dir/after" | Out-Null
 function Invoke-FieldKitGodot([string]$Log,[string]$Options,[string]$Expected) {
     $logPath = "$dir/$Log.log"
@@ -22,9 +27,10 @@ function Invoke-FieldKitGodot([string]$Log,[string]$Options,[string]$Expected) {
     Write-Output "OK $Log"
 }
 $scene = '--rendering-method gl_compatibility --resolution 1600x1000 --audio-driver Dummy --fixed-fps 48 --quit-after 150 res://tools/field_kit/night/preview.tscn'
+if ($Equipped) { $scene += ' -- --equipped' } else { $scene += ' --' }
 $bake = "--headless --script res://tools/field_kit/bake_valuables_six.gd -- --batch $Batch"
 if ($Phase -eq 'Before') {
-    Invoke-FieldKitGodot 'before/proof' "$scene -- --batch $Batch --baseline --proof `"$dir/before`"" 'MIXED_OK'
+    Invoke-FieldKitGodot 'before/proof' "$scene --batch $Batch --baseline --proof `"$dir/before`"" 'MIXED_OK'
     return
 }
 if ($Phase -eq 'Check') {
@@ -35,9 +41,11 @@ foreach ($px in 80,60,48) {
     if (!(Test-Path -LiteralPath "$dir/before/mixed-$px.png")) { throw 'Capture Before first.' }
 }
 if ($Phase -eq 'After') {
-    Invoke-FieldKitGodot 'bake' "$bake --write" "BATCH_BAKE_OK files=$($items.Count*2) write=true"
-    Invoke-FieldKitGodot 'import' '--headless --import' ''
-    Invoke-FieldKitGodot 'after/proof' "$scene -- --batch $Batch --proof `"$dir/after`"" 'MIXED_OK'
+    if (!$Equipped) {
+        Invoke-FieldKitGodot 'bake' "$bake --write" "BATCH_BAKE_OK files=$($items.Count*2) write=true"
+        Invoke-FieldKitGodot 'import' '--headless --import' ''
+    }
+    Invoke-FieldKitGodot 'after/proof' "$scene --batch $Batch --proof `"$dir/after`"" 'MIXED_OK'
 }
 $issues = @()
 Add-Type -AssemblyName System.Drawing
@@ -55,7 +63,7 @@ foreach ($item in $items) {
 if ($gaps.Count) {
     # Old icons may have edge residue in unused cells. Render the same neighbors in isolation.
     New-Item -ItemType Directory -Force "$dir/control" | Out-Null
-    Invoke-FieldKitGodot 'control/proof' "$scene -- --batch $Batch --neighbors-only --proof `"$dir/control`"" 'MIXED_OK'
+    Invoke-FieldKitGodot 'control/proof' "$scene --batch $Batch --neighbors-only --proof `"$dir/control`"" 'MIXED_OK'
 }
 foreach ($px in 80,60,48) {
     $outside = 0

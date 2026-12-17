@@ -38,3 +38,4 @@
 | 019 | [信物、香炉与杂货](../../../docs/reports/testing/2026-12-17-field-kit-019.md) | f9ac8d906 | 7 | 252 / 426 |
 | 021 | [板甲、塔盾与皮甲](../../../docs/reports/testing/2026-12-17-field-kit-021.md) | 2aa0e6fd7 | 5 | 257 / 426 |
 | 020 | [盾牌与护甲](../../../docs/reports/testing/2026-12-17-field-kit-020.md) | d4b517443 | 8 | 265 / 426 |
+| 022 | [技巧之神赐福盾与占格检查](../../../docs/reports/testing/2026-12-17-field-kit-022.md) | fa34a380f | 1 | 266 / 426 |

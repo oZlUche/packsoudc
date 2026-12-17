@@ -118,6 +118,13 @@ func _validate_cells(img: Image, def: ItemDef, span: Vector2i, px: int) -> bool:
 				if not Bake.Art.opaque_bounds(region).has_area():
 					push_error("%s has no visible pixels at %s" % [def.id,cell])
 					return false
+				if def.shape.cells.size() < span.x*span.y:
+					var visible := 0
+					for row in px:
+						for col in px:
+							if region.get_pixel(col,row).a >= 0.5:
+								visible += 1
+					print("CELL_COVERAGE %s px=%d cell=%s %.1f%%" % [def.id,px,cell,100.0*visible/(px*px)])
 				continue
 			for v in px:
 				for u in px:
