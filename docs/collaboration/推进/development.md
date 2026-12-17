@@ -1235,3 +1235,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-16 · QA-Action-Ledger ten-write：L1-18 探头和趁乱脱身写档失败不报成功（fix-01）
 
 - 修复交出：`fix/QA-Action-Ledger-Ten-Write-r1`（基于 L1-18 `981f76b5a`），认领 `d3d3d1895`，代码 `f8c32f7a0` + `c9650f626`，PR → `collab/p07-l1-18-andreus-ten-r1`（勿合并），简报 [2026-12-16-claude-QA-Action-Ledger-Ten-Write.md](2026-12-16-claude-QA-Action-Ledger-Ten-Write.md)。趁乱脱身写失败放回次数账、十牌记录与待战；探头写失败整局退回付之前并重建地图；两处按 save-feedback 就地提示。请 Codex 定探头块键盘焦点（简报 §4）。
+
+## 2026-12-17 · QA-Action-Ledger probe-focus：L1-18 探头块可用键盘（fix-01）
+
+- 修复交出：`fix/QA-Action-Ledger-Probe-Focus-r1`（基于 #1699 合流头 `30315d752`），认领 `d32c31856`，代码 `1c6d44fb7`，PR → `fix/QA-Action-Ledger-Ten-Write-r1`（叠在 #1699 上，勿合并），简报 [2026-12-17-claude-QA-Action-Ledger-Probe-Focus.md](2026-12-17-claude-QA-Action-Ledger-Probe-Focus.md)。档位键改用 PickKey（已选深底、焦点外框），确认加同样外框（FocusRing），灰的跳过；失败退回后焦点回原目标确认，开着弹窗不抢。

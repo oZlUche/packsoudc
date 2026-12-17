@@ -1,0 +1,55 @@
+QA-Action-Ledger#probe-focus 自测记录（fix-01）
+分支 fix/QA-Action-Ledger-Probe-Focus-r1，基于 #1699 合流头 30315d752（含 L1-18 A2 649f8fb05）；代码与测试 1c6d44fb7
+Godot 4.7.1 headless，隔离 XDG 目录
+
+1 新套件与改过的套件
+  -- qa_ten_write qa_probe_focus andreus_ten_flow：4 个套件 173 项通过
+  test_qa_probe_focus_ui：frame_keyboard（中英）、frame_back_to
+  test_qa_ten_write_ui：失败后焦点断言改为实际持有焦点（原为「接得了才算」）
+
+2 改坏对照（只换 ui/game/p07_andreus_ten_probe.gd，「旧」连 map_screen.gd 一起换回 30315d752）
+  旧（#1699 原样：扁平键、不接焦点）         失败 4 / 52（另 1 处 SCRIPT ERROR：旧行没有 head）
+  失败后不回焦（_back_to 不调）              失败 10 / 83
+  选档后不把焦点放回同名签（去掉 refocus）   失败 13 / 83
+  选档后确认不进焦点链（去掉 FocusRing.sync） 失败 17 / 83
+  确认不能按时不退回本行的档（去掉 spare）   失败 1 / 83
+  修复代码复跑                               通过
+
+3 相邻套件
+  -- andreus_ten qa_ten_write qa_probe_focus map_screen /test_theme.gd encounter_actions prebattle
+  12 个套件 923 项通过，SCRIPT ERROR 0（含 121 棘轮：ui/game 没有新增 add_theme_，外框写在 ui/widgets）
+
+4 静态告警：3 条，全是基线 tools/field_kit/bake.gd INTEGER_DIVISION；本修复 0 条。改动与新增 .gd 的非 ASCII 字符全在 charset.txt
+  ui/widgets/pick_key.gd 与 L1-03/05/08/09 各返修分支同一内容（blob b4ae3439d）、同一 uid（uid://1kyielt5u3tw）
+
+5 截图（tools/p07/qa_probe_focus_shot.gd，xvfb；中英 × 小中大，960 宽 JPG）
+  真实视口：窗口 1600×900，画面视口 1777×1000（project 基础 1600×1000，aspect expand）；字号倍率 1.0 / 1.125 / 1.25
+  1_focus_pay2：焦点在「付 2」、还没选（只有暗金外框）
+  2_chosen_pay2：回车选「付 2」：深底浅字，焦点仍在它上面，确认亮起
+  3_failed_confirm：焦点移到「确认」回车，写档被挡：地图重建，写那一句，焦点在这个目标的「确认」
+  逐张焦点所在（工具打印）：
+  SHOT qa_probe_focus_zh_small_1_focus_pay2.png viewport (1777.0, 1000.0) text_scale 1.0 focus Pay2
+  SHOT qa_probe_focus_zh_small_2_chosen_pay2.png viewport (1777.0, 1000.0) text_scale 1.0 focus Pay2
+  ENTER ON Confirm
+  SHOT qa_probe_focus_zh_small_3_failed_confirm.png viewport (1777.0, 1000.0) text_scale 1.0 focus Confirm
+  SHOT qa_probe_focus_zh_medium_1_focus_pay2.png viewport (1777.0, 1000.0) text_scale 1.125 focus Pay2
+  SHOT qa_probe_focus_zh_medium_2_chosen_pay2.png viewport (1777.0, 1000.0) text_scale 1.125 focus Pay2
+  ENTER ON Confirm
+  SHOT qa_probe_focus_zh_medium_3_failed_confirm.png viewport (1777.0, 1000.0) text_scale 1.125 focus Confirm
+  SHOT qa_probe_focus_zh_large_1_focus_pay2.png viewport (1777.0, 1000.0) text_scale 1.25 focus Pay2
+  SHOT qa_probe_focus_zh_large_2_chosen_pay2.png viewport (1777.0, 1000.0) text_scale 1.25 focus Pay2
+  ENTER ON Confirm
+  SHOT qa_probe_focus_zh_large_3_failed_confirm.png viewport (1777.0, 1000.0) text_scale 1.25 focus Confirm
+  SHOT qa_probe_focus_en_small_1_focus_pay2.png viewport (1777.0, 1000.0) text_scale 1.0 focus Pay2
+  SHOT qa_probe_focus_en_small_2_chosen_pay2.png viewport (1777.0, 1000.0) text_scale 1.0 focus Pay2
+  ENTER ON Confirm
+  SHOT qa_probe_focus_en_small_3_failed_confirm.png viewport (1777.0, 1000.0) text_scale 1.0 focus Confirm
+  SHOT qa_probe_focus_en_medium_1_focus_pay2.png viewport (1777.0, 1000.0) text_scale 1.125 focus Pay2
+  SHOT qa_probe_focus_en_medium_2_chosen_pay2.png viewport (1777.0, 1000.0) text_scale 1.125 focus Pay2
+  ENTER ON Confirm
+  SHOT qa_probe_focus_en_medium_3_failed_confirm.png viewport (1777.0, 1000.0) text_scale 1.125 focus Confirm
+  SHOT qa_probe_focus_en_large_1_focus_pay2.png viewport (1777.0, 1000.0) text_scale 1.25 focus Pay2
+  SHOT qa_probe_focus_en_large_2_chosen_pay2.png viewport (1777.0, 1000.0) text_scale 1.25 focus Pay2
+  ENTER ON Confirm
+  SHOT qa_probe_focus_en_large_3_failed_confirm.png viewport (1777.0, 1000.0) text_scale 1.25 focus Confirm
+  注：大字号时 1777 / 1.25 ≈ 1422 > 1400，战前屏不算窄版；地图探头块没有窄版排法。没拍到真正更窄的视口
