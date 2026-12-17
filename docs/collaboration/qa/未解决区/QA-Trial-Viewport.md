@@ -153,6 +153,6 @@ Godot 4.7.1 执行 `--headless --script res://tests/run_tests.gd -- test_p07_bag
 
 [独立报告与负例](../../../reports/testing/2026-12-17-qa-module-input.md)。T21 #1786 合回 36d94f89c 与检验头文件树相同。
 
-- T27 [#1796](https://github.com/oZlUche/packsoudc/pull/1796)，fix-02，`fix/QA-Trial-Viewport-T27-r1`，原目标 64db5635b，修复 976c9992e，独立通过头 `49cef79a369f7541eaf6f6c32f51c52662565e99`。无头、图形各 923 项，回放 27 步，禁用恢复后断言能拦截。交主线核合回，范围限本次两处退化窗。未合回前保留跟踪。
+- T27 [#1796](https://github.com/oZlUche/packsoudc/pull/1796)，fix-02，`fix/QA-Trial-Viewport-T27-r1`，原目标 64db5635b，修复 976c9992e，独立通过头 `49cef79a369f7541eaf6f6c32f51c52662565e99`。无头、图形各 923 项，回放 27 步，禁用恢复后断言能拦截。主线已核[独立报告](../../../reports/testing/2026-12-17-qa-module-input.md)与[日志](../../../reports/testing/evidence/2026-12-17-qa-module-input/results.txt)，按上述头合回 `collab/p07-t27-casework-trial-r1`，回读合并提交 [702fb38bfcf333e5977671e3a860765754071f0a](https://github.com/oZlUche/packsoudc/commit/702fb38bfcf333e5977671e3a860765754071f0a)。仅结清这两处退化窗。
 - MOD-02 [#1787](https://github.com/oZlUche/packsoudc/pull/1787) 最新头 e5b4731a2，测试与工具同 ba77d580d。界面第 58 行仍有 8 条，另确认 tools/p07/p07_bag_plan.gd 第 208 行有 4 条。仅无头测试证据受影响，沿本单待修，分支和修复 PR 待认领回填。以 `collab/mod-02-bag-plan-r1` 实际头核对两处，保留真实按键及焦点，不等待共用文件。
 - 依 [#1799](https://github.com/oZlUche/packsoudc/pull/1799) 指定 **fix-02** 在 T27 交清且无返修占用后接[共用辅助](#shared-input)。核最新 main、在途 PR 和唯一分支 `fix/qa-trial-viewport-shared-input-r1`。未见同范围持有人时，首提交仅加 `docs/collaboration/qa/工作中/fix-02/qa-trial-viewport-shared-input-r1.md`，按[接单规则](README.md#dispatch-1756)记录起点和会话、推送回读后开工，PR 回 main。其他线勿重复认领。本项不含 MOD-02。

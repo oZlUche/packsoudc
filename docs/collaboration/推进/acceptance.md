@@ -2,9 +2,42 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="camp-map-progress"></a>
+## 12 月 17 日 · 背包预设、营地、地图与进度
+
+[定向核验和版本](../../reports/testing/2026-12-17-mod-camp-map-progress.md) · [接线分工](发布/模块化核查与分批改造.md#switch-follow)。以下用于开发候选，正式默认值不变。三线已交 06、09，已接 [12](https://github.com/oZlUche/packsoudc/pull/1802)，在 T38 后增加 [T39](发布/P07-T39.md)。
+
+### 一线 MOD-03 直接接 A2
+
+[#1793](https://github.com/oZlUche/packsoudc/pull/1793) 的等待条件已满足。按[实局清单](#bag-to-run)从 [ba77d580d](https://github.com/oZlUche/packsoudc/commit/ba77d580d25ea4deac5ea37fe13a4534a65fef05) 取 `core/run/p07/p07_bag_plan.gd` 和 UID 及对应测试依赖。预设留在背包，战前默认直接开战，战中零输入。无头送键交 [QA-Trial-Viewport](../qa/未解决区/QA-Trial-Viewport.md#qa-1799)，不等该修复。
+
+A1 的三神试用定义可接。204 张牌中的 187 张仅标 god，沿原单从实际效果调用点补阶段、是否要求输入及依据。同一实现可合列并保留 ID 对照。点选获取、背包设定、战前可选覆盖和战中自动触发分列。不能确定的逐项标未验，勿以分类证明战中无需操作。
+
+### 二线 MOD-05 与一线 MOD-07、10
+
+答 [#1797](https://github.com/oZlUche/packsoudc/pull/1797)。二线在原卡调整策略、入口表和用例，交 07 接入，10 复用结算判断。
+
+1. 换货含付费刷新和局后免费补货，依赖集市。任一关闭就不扣费、不消耗补货随机数，也不补抽。
+2. 仓库卖出独立为 `camp.sell`，默认沿用现状。单件、整包、批量三处同判。关集市仍可卖，关卖出仍可估价和购买。
+3. 旧 meal、commission 只管理局内，取消向营地吃饭、委托的自动映射。逐对跑四组合。需要局内接收效果而接收方不可用时，说明原因、保留原料，不阻碍空腹出发。
+4. 关委托停止新信、新接、进度汇入、期限扣减、补位与自动接取。已有凭据能报告、领取、暂停和放弃，结清不触发新信。保留独立剧情的抵达事实，抵达引出的委托发布延至恢复后，按事实去重，不重发首封或追算停用期。
+5. 关锻造仍可从原设施进入仅补箭视图。沿用补箭自己的权限、报价与扣费，不解锁未取得的设施。两项都不可用时不留空入口。
+
+### 三线 MOD-06 交一线 MOD-07
+
+答 [#1790](https://github.com/oZlUche/packsoudc/pull/1790)。沿用 junction 与 content.mod06_off，普通路口样式即可。对每个可用出生点确认至少一条合法终点路线。预置图关闭必经内容且无合法替代时开局前拒绝，列点号与原因，保留 slice_ruins 2 号负例。生成图允许合法过路替代，仍需可达。关事件同时去掉搜索开场与 extract_default 等附挂脚本，保留独立可用的搜取和撤离。
+
+沿用 main 已有 16 项键的解析，同一 ID 非布尔按原规则关闭并诊断。新增独立键无效时标 invalid，回到原配置及默认值，不覆盖明确关闭的旧键，不另造同名开关。07 在选点、抽池和扣费前判定，覆盖 A10 难度自带精英箱、稀有点、资源合并和付费撤离。对照 A5 以上种子 11 的关倒计时路线，说明保留撤离点变化与随机流来源，确保仍可普通撤离。
+
+### 三线 MOD-09 交一线 MOD-10
+
+答 [#1800](https://github.com/oZlUche/packsoudc/pull/1800)。level 仍掌管整个成长模块，progress.xp 只管新增普通经验。战斗、走深、祷告和事件均在 gain 前判断，已有等级及欠选不丢。纯经验祷告不可用时不收钱，不伪造战斗结果。07 提供局内写入位置，10 接同一判断。
+
+图鉴关闭显示本次新点亮 0，暂停依赖图鉴的成就，其他成就照常。重开不补记关闭期间的带出物。局内事件号随本局保存，跨局结算凭据随局外存档与 settled_runs 同次提交。验证读回重试不重复给付、关闭归档可读旧记录、完整重播与跳过结果一致。
+
 ## 12 月 17 日 · 子窗输入验证
 
-采纳 [#1796](https://github.com/oZlUche/packsoudc/pull/1796) 提出的共用送键建议，按[验证方式](验证方式.md#window-input)执行。由[QA-Trial-Viewport](../qa/未解决区/QA-Trial-Viewport.md#shared-input)统一协调，仅约束测试和回放的子窗输入。T27 仍待独立复测，既有开发派单不变。
+采纳 [#1796](https://github.com/oZlUche/packsoudc/pull/1796) 提出的共用送键建议，按[验证方式](验证方式.md#window-input)执行。由[QA-Trial-Viewport](../qa/未解决区/QA-Trial-Viewport.md#shared-input)统一协调，仅约束测试和回放的子窗输入。[T27 已独立通过并合回原分支](../qa/未解决区/QA-Trial-Viewport.md#qa-1799)，既有开发派单不变。
 
 <a id="bag-to-run"></a>
 ## MOD-02 交件 · MOD-03 实局接线

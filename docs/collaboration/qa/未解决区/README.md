@@ -49,7 +49,7 @@
 | 顺序 | 编号 | 影响 | 状态 |
 |---|---|---|---|
 | 1 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 最终整合与候选回归 | 第一优先，[#1601](https://github.com/oZlUche/packsoudc/pull/1601) [开关增量已核](QA-Process-Coverage.md#p05-null-integrated)，[B9 已裁定，fix-01 拒绝旧确认、保留新单](QA-Process-Coverage.md#b9-decision)，[旧版独立回归](../../../reports/testing/2026-12-16-qa-p05-final.md)，[50e48a7f6 B9 与独立 B12 通过](../../../reports/testing/2026-12-16-qa-b12-50e48.md)，[候选通过，待正式交付](../../推进/acceptance.md#p05-ready) |
-| 2 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | [MOD-01 与 main 临时局收尾待修、面板退出待核](QA-Entrust-Coverage.md#qa-1799)、跨章、4B 拆堆与取消对照、合流全量 | [#1600](https://github.com/oZlUche/packsoudc/pull/1600) 4B 部分取件、切槽、取消通过，已随 #1503 回原目标，跨章与阶段接入另核 |
+| 2 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | [MOD-01 与 main 临时局收尾待修、面板及 MOD-03、06、09 退出待核](QA-Entrust-Coverage.md#qa-1799)、跨章、4B 拆堆与取消对照、合流全量 | [#1600](https://github.com/oZlUche/packsoudc/pull/1600) 4B 部分取件、切槽、取消通过，已随 #1503 回原目标，跨章与阶段接入另核 |
 | 3 | [QA-Earth-Discovery](QA-Earth-Discovery.md) | 1B 失效战报与过期偏好、1D 跨场重投、1E 自然路线与未答确认、1F 跨档与偏好写入 | [#1606](https://github.com/oZlUche/packsoudc/pull/1606) 待复测 |
 | 4 | [QA-Loss-Ledger](QA-Loss-Ledger.md) | 结算暂缓提示与合流后未取原件、仓架溢出和滚动交互 | #1454 补核写入失败后继续操作 |
 | 5 | [QA-Recovery-Hints](QA-Recovery-Hints.md) | 默认静默和协会线索边界 | #1466 补核取图时序与返图消标 |
@@ -78,7 +78,7 @@
 | 29 | [QA-Battle-Receipt](QA-Battle-Receipt.md) | L1-15 跨场晚到的入账归属 | #1688 已合回 L1-15，合流后补布局、操作及重入 |
 | 30 | [QA-Trial-Picker-Fit](QA-Trial-Picker-Fit.md) | T06 固定返回键和滚动可见性 | 015745c70 可见性及实点通过，P3 返回提示已复现，待 T07 |
 | 31 | [QA-Guard-Join](QA-Guard-Join.md) | L1-20、L1-21 候选合流 | #1716、#1724 同两处文档冲突，整合时保留双方记录，开发可继续 |
-| 33 | [QA-Trial-Viewport](QA-Trial-Viewport.md) | [MOD-02 两入口待修、T27 #1796 通过待合回、共用辅助指定 fix-02](QA-Trial-Viewport.md#qa-1799)、[T21 #1786 界面已合回 36d94f89c](QA-Trial-Viewport.md#input-1786)、[T21 #1775 回放已合回](QA-Trial-Viewport.md#star-ledger-merged)、[T16 #1769 已合回](QA-Trial-Viewport.md#star-ledger-merged)、[T14 键盘选样本](QA-Trial-Viewport.md#t14-tabs)、[T15 中号末位](QA-Trial-Viewport.md#t15-chip)、T08 窗口与短按钮、[T10 格间距待核](QA-Trial-Viewport.md#t10-layout) | [T13 英文大字窄版叠栏](QA-Trial-Viewport.md#t13-columns) 1095cf822 通过。[单盾 #1745、短字 #1740](../../../reports/testing/2026-12-17-qa-pin-window.md) 分别通过，已合回 L2-17（f32d13239、00021421e），[组合与 T15 原句通过](../../../reports/testing/2026-12-17-qa-trial-input.md)，[T14 指定 fix-06、T12 #1766 已合回](#dispatch-1756)。[T12 合并记录](QA-Trial-Viewport.md#honor-merged)。T08 局部通过 |
+| 33 | [QA-Trial-Viewport](QA-Trial-Viewport.md) | [MOD-02 两入口待修、T27 #1796 已合回 702fb38bf、共用辅助指定 fix-02](QA-Trial-Viewport.md#qa-1799)、[T21 #1786 界面已合回 36d94f89c](QA-Trial-Viewport.md#input-1786)、[T21 #1775 回放已合回](QA-Trial-Viewport.md#star-ledger-merged)、[T16 #1769 已合回](QA-Trial-Viewport.md#star-ledger-merged)、[T14 键盘选样本](QA-Trial-Viewport.md#t14-tabs)、[T15 中号末位](QA-Trial-Viewport.md#t15-chip)、T08 窗口与短按钮、[T10 格间距待核](QA-Trial-Viewport.md#t10-layout) | [T13 英文大字窄版叠栏](QA-Trial-Viewport.md#t13-columns) 1095cf822 通过。[单盾 #1745、短字 #1740](../../../reports/testing/2026-12-17-qa-pin-window.md) 分别通过，已合回 L2-17（f32d13239、00021421e），[组合与 T15 原句通过](../../../reports/testing/2026-12-17-qa-trial-input.md)，[T14 指定 fix-06、T12 #1766 已合回](#dispatch-1756)。[T12 合并记录](QA-Trial-Viewport.md#honor-merged)。T08 局部通过 |
 | 34 | [QA-Honor-Placement](QA-Honor-Placement.md) | L1-21 军功牌能否回到空底板 | [#1747](https://github.com/oZlUche/packsoudc/pull/1747) 22c9e6b11 预览与读回通过，已合回 L1-21（4f1d4568b），组合待补验 |
 
 [32 · QA-Trial-Guard-Contrast](../已复测/QA-Trial-Guard-Contrast.md) 在 #1722 2c613451f 复测通过。
