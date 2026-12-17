@@ -1,0 +1,280 @@
+T27 082429b9efd6a059a62f03ed2961f847ae7c7168 / import=0 test=0 table=0 zh=0 en=0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/run/test_p07_trial_casework」的套件：2 个
+最慢套件（仅计方法执行时间）
+  99.9 ms  55 项  res://tests/run/test_p07_trial_casework_a2.gd
+  78.6 ms  36 项  res://tests/run/test_p07_trial_casework.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  91 项断言，2 个套件，耗时 321 ms
+======================================================
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+目标：第二手成功率至少 90%，踩点用得最少；同一敌人 E1、同一批次、同一种子 20261222，3 次机会，无眼力、无标记。
+
+### 样本 insight（目标有洞察）
+
+| 踩点 | 第一手 | 第一件 | 第二手报价 | 回执成功率 | 偷到 | 余量 | 判定 |
+|---:|---:|---|---:|---:|---|---:|---|
+| 0 | 100% | 伤药 | 70% | 70% | 是 | 1 | 第二手 70%，还差 20 个百分点 |
+| 1 | 100% | 伤药 | 80% | 80% | 是 | 1 | 第二手 80%，还差 10 个百分点 |
+| 2 | 100% | 伤药 | 90% | 90% | 是 | 1 | 达成：第二手 90%，只用 2 份踩点 |
+| 3 | 100% | 伤药 | 95% | 95% | 是 | 1 | 第二手 95% 够了，但多花了 1 份踩点 |
+
+### 样本 plain（目标无洞察，对照）
+
+| 踩点 | 第一手 | 第一件 | 第二手报价 | 回执成功率 | 偷到 | 余量 | 判定 |
+|---:|---:|---|---:|---:|---|---:|---|
+| 0 | 100% | 伤药 | 70% | 70% | 是 | 1 | 对照：没有洞察，最多 85%，不设目标 |
+| 1 | 100% | 伤药 | 75% | 75% | 是 | 1 | 对照：没有洞察，最多 85%，不设目标 |
+| 2 | 100% | 伤药 | 80% | 80% | 是 | 1 | 对照：没有洞察，最多 85%，不设目标 |
+| 3 | 100% | 伤药 | 85% | 85% | 是 | 1 | 对照：没有洞察，最多 85%，不设目标 |
+
+提示（1 份踩点时）：一 第二手还差 10 个百分点才到 90%；二 第二手本是 70%；有洞察时每份踩点 +10，没洞察 +5，最高 95%
+
+提示（3 份踩点时）：一 少带 1 份踩点也够；二 第二手本是 70%；有洞察时每份踩点 +10，没洞察 +5，最高 95%
+
+最少份数：有洞察 2，无洞察 无（最高 85%）
+
+隔离核对：随机流 不变 · 物品编号 不变 · user:// 不变
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+STEP 1/27 start
+   ok  opens on the trial, goal folded, insight told, 3/3, 0 copies, the first hand at 100%
+   ok  focus on the steal
+STEP 2/27 try
+   ok  the goal is shown; nothing met before the second hand
+STEP 3/27 keyboard_case
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tools/p07/p07_trial_casework.gd:193)
+       [1] _do (res://tools/p07/p07_trial_casework.gd:242)
+       [2] tick (res://tools/p07/p07_trial_casework.gd:153)
+       [3] _process (res://tools/cli_tool.gd:111)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tools/p07/p07_trial_casework.gd:193)
+       [1] _do (res://tools/p07/p07_trial_casework.gd:242)
+       [2] tick (res://tools/p07/p07_trial_casework.gd:153)
+       [3] _process (res://tools/cli_tool.gd:111)
+   ok  2 copies by the keyboard, focus kept on it
+STEP 4/27 steal_one
+   ok  first hand landed at 100%: 2/3, one thing to take, copies fixed
+STEP 5/27 busy
+   ok  another hand before the pick: refused, nothing spent
+STEP 6/27 resend
+   ok  the same hand again: the first answer, nothing charged
+STEP 7/27 pick_one
+   ok  taken; the second hand's rate is shown first: 90%
+STEP 8/27 quote
+   ok  the rate alone is not the goal
+STEP 9/27 confirm
+     达成：第二手 90%，只用 2 份踩点
+     这一手偷到了
+     每一手（成功率 · 结果 · 扣 · 余量）
+     1. 原来的敌人 第 1 手 · 100% · 偷到 · 扣 1 · 余 2 · 拿了伤药
+     2. 原来的敌人 第 2 手 · 90% · 偷到 · 扣 1 · 余 1
+     对照：同一首件，原样不带踩点
+     原样：0 份踩点 · 第二手 70%（偷到）
+     这次：2 份踩点 · 第二手 90%（偷到）
+   ok  confirmed at 90% with 2: met, 1/3, the plain start beside it
+STEP 10/27 pick_two
+   ok  the second thing taken
+STEP 11/27 third
+   ok  the third hand is 40%
+STEP 12/27 read_back
+   ok  saved and read back: nothing changed
+STEP 13/27 stale
+   ok  a hand for the old order: refused, nothing spent
+STEP 14/27 other_foe
+   ok  another foe: its first hand, 100%
+   ok  its hand from the same chances: 0/3
+STEP 15/27 foe_back
+   ok  back on the first foe: its order goes on (hand 3, 40%), no chance left
+STEP 16/27 retry
+   ok  retry: 3/3, the copies kept, no result, no refusal or hint
+STEP 17/27 empty
+   ok  an empty-handed foe: refused, nothing spent
+STEP 18/27 short
+   ok  1 copy: 80%, 10 short
+STEP 19/27 hint_one
+   ok  hint 1: how far off
+STEP 20/27 hint_two
+   ok  hint 2: each copy and the cap; no more hints
+STEP 21/27 spent
+   ok  3 copies: 95%, one more than needed
+STEP 22/27 plain
+   ok  no insight: 85% at most, no goal key
+STEP 23/27 roll89
+   ok  another fight: 90%, landed, met
+STEP 24/27 roll90
+     达成：第二手 90%，只用 2 份踩点
+     这一手失手了，照扣 1 次
+     每一手（成功率 · 结果 · 扣 · 余量）
+     1. 原来的敌人 第 1 手 · 100% · 偷到 · 扣 1 · 余 2 · 拿了制式短剑
+     2. 原来的敌人 第 2 手 · 90% · 失手 · 扣 1 · 余 1
+     对照：同一首件，原样不带踩点
+     原样：0 份踩点 · 第二手 70%（失手）
+     这次：2 份踩点 · 第二手 90%（失手）
+   ok  another fight: 90%, missed, 1 spent, the goal still met, the miss told apart
+STEP 25/27 close
+   ok  closed: the opener has its focus back
+STEP 26/27 reopen
+   ok  reopened: a fresh start, nothing from before
+STEP 27/27 pad_back
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tools/p07/p07_trial_casework.gd:193)
+       [1] _do (res://tools/p07/p07_trial_casework.gd:334)
+       [2] tick (res://tools/p07/p07_trial_casework.gd:153)
+       [3] _process (res://tools/cli_tool.gd:111)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tools/p07/p07_trial_casework.gd:193)
+       [1] _do (res://tools/p07/p07_trial_casework.gd:334)
+       [2] tick (res://tools/p07/p07_trial_casework.gd:153)
+       [3] _process (res://tools/cli_tool.gd:111)
+   ok  the pad's back closes it; the opener has its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 27 steps · 0 mismatches
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+STEP 1/27 start
+   ok  opens on the trial, goal folded, insight told, 3/3, 0 copies, the first hand at 100%
+   ok  focus on the steal
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_01_start.png
+STEP 2/27 try
+   ok  the goal is shown; nothing met before the second hand
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_02_try.png
+STEP 3/27 keyboard_case
+   ok  2 copies by the keyboard, focus kept on it
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_03_keyboard_case.png
+STEP 4/27 steal_one
+   ok  first hand landed at 100%: 2/3, one thing to take, copies fixed
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_04_steal_one.png
+STEP 5/27 busy
+   ok  another hand before the pick: refused, nothing spent
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_05_busy.png
+STEP 6/27 resend
+   ok  the same hand again: the first answer, nothing charged
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_06_resend.png
+STEP 7/27 pick_one
+   ok  taken; the second hand's rate is shown first: 90%
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_07_pick_one.png
+STEP 8/27 quote
+   ok  the rate alone is not the goal
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_08_quote.png
+STEP 9/27 confirm
+     Done: second hand 90% with only 2 Case the Mark
+     This hand landed
+     Every hand (chance · outcome · spent · left)
+     1. First foe, hand 1 · 100% · landed · spent 1 · 2 left · took Salve
+     2. First foe, hand 2 · 90% · landed · spent 1 · 1 left
+     Contrast: the same first thing, no Case the Mark
+     As it was: Case the Mark ×0 · second hand 70% (landed)
+     This time: Case the Mark ×2 · second hand 90% (landed)
+   ok  confirmed at 90% with 2: met, 1/3, the plain start beside it
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_09_confirm.png
+STEP 10/27 pick_two
+   ok  the second thing taken
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_10_pick_two.png
+STEP 11/27 third
+   ok  the third hand is 40%
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_11_third.png
+STEP 12/27 read_back
+   ok  saved and read back: nothing changed
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_12_read_back.png
+STEP 13/27 stale
+   ok  a hand for the old order: refused, nothing spent
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_13_stale.png
+STEP 14/27 other_foe
+   ok  another foe: its first hand, 100%
+   ok  its hand from the same chances: 0/3
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_14_other_foe.png
+STEP 15/27 foe_back
+   ok  back on the first foe: its order goes on (hand 3, 40%), no chance left
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_15_foe_back.png
+STEP 16/27 retry
+   ok  retry: 3/3, the copies kept, no result, no refusal or hint
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_16_retry.png
+STEP 17/27 empty
+   ok  an empty-handed foe: refused, nothing spent
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_17_empty.png
+STEP 18/27 short
+   ok  1 copy: 80%, 10 short
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_18_short.png
+STEP 19/27 hint_one
+   ok  hint 1: how far off
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_19_hint_one.png
+STEP 20/27 hint_two
+   ok  hint 2: each copy and the cap; no more hints
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_20_hint_two.png
+STEP 21/27 spent
+   ok  3 copies: 95%, one more than needed
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_21_spent.png
+STEP 22/27 plain
+   ok  no insight: 85% at most, no goal key
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_22_plain.png
+STEP 23/27 roll89
+   ok  another fight: 90%, landed, met
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_23_roll89.png
+STEP 24/27 roll90
+     Done: second hand 90% with only 2 Case the Mark
+     This hand missed; 1 chance spent anyway
+     Every hand (chance · outcome · spent · left)
+     1. First foe, hand 1 · 100% · landed · spent 1 · 2 left · took Issue Shortsword
+     2. First foe, hand 2 · 90% · missed · spent 1 · 1 left
+     Contrast: the same first thing, no Case the Mark
+     As it was: Case the Mark ×0 · second hand 70% (missed)
+     This time: Case the Mark ×2 · second hand 90% (missed)
+   ok  another fight: 90%, missed, 1 spent, the goal still met, the miss told apart
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_24_roll90.png
+STEP 25/27 close
+   ok  closed: the opener has its focus back
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_25_close.png
+STEP 26/27 reopen
+   ok  reopened: a fresh start, nothing from before
+SHOT $TMPDIR/en27/p07_t27_en_large_1280x1000_26_reopen.png
+STEP 27/27 pad_back
+   ok  the pad's back closes it; the opener has its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 27 steps · 0 mismatches
+46c3f99ccd38e7a5b526dc3dc661e54fe3fd48551fd272445155de1fe37adcfa  en27/p07_t27_en_large_1280x1000_01_start.png
+05f1960d35046ab8994d576851fae90ab7661eebc3af1154531d360874f3e9ea  en27/p07_t27_en_large_1280x1000_02_try.png
+7b7a2a0706542c4671f050031419457bd8787d2646334a9132748790564ece71  en27/p07_t27_en_large_1280x1000_03_keyboard_case.png
+fca0dc82d0b620d930ee0448a0ee5b0efbd1e9b54138abb8f81fe431e7188edf  en27/p07_t27_en_large_1280x1000_04_steal_one.png
+5c29bc9e4bb7b8d76ba38d126b06642e79594f8bd68427105659e5da87b23286  en27/p07_t27_en_large_1280x1000_05_busy.png
+7158d8ffa7f683387be4c6c5729c812b2181d921834eaaed0cedcc6052c0132f  en27/p07_t27_en_large_1280x1000_06_resend.png
+994afc5dd5cb63942045d73cb7c2ecf87a253609fb4d794c967e718e3a236c66  en27/p07_t27_en_large_1280x1000_07_pick_one.png
+994afc5dd5cb63942045d73cb7c2ecf87a253609fb4d794c967e718e3a236c66  en27/p07_t27_en_large_1280x1000_08_quote.png
+03ef3eb158c913d686076492f1c031bb0f8f21487d7488ecbd0bbabb0268056b  en27/p07_t27_en_large_1280x1000_09_confirm.png
+355d8d55f63fd20f076fa6aa9c28c4e1c4de11a5586b4ef21f29f7c8a6051af3  en27/p07_t27_en_large_1280x1000_10_pick_two.png
+355d8d55f63fd20f076fa6aa9c28c4e1c4de11a5586b4ef21f29f7c8a6051af3  en27/p07_t27_en_large_1280x1000_11_third.png
+355d8d55f63fd20f076fa6aa9c28c4e1c4de11a5586b4ef21f29f7c8a6051af3  en27/p07_t27_en_large_1280x1000_12_read_back.png
+91de90a2a290b61599d677e5c15717ea23fc228ce3058b4019dfb7f0e7c8b88e  en27/p07_t27_en_large_1280x1000_13_stale.png
+5c7025c051ef8c546859803b6d6f171c3f0ee2093143835506fb0ca60b13d665  en27/p07_t27_en_large_1280x1000_14_other_foe.png
+5714d053c3abe3ab7b3e29ed07d76ce8d23a14753a39d9a85c54961a6e1a8116  en27/p07_t27_en_large_1280x1000_15_foe_back.png
+9826561234c6c3c957fc3cc6ccb15e2aca54c43b174e5fb777ec67a956ef8e52  en27/p07_t27_en_large_1280x1000_16_retry.png
+9826561234c6c3c957fc3cc6ccb15e2aca54c43b174e5fb777ec67a956ef8e52  en27/p07_t27_en_large_1280x1000_17_empty.png
+824478720ca736321db40a19a68943d48a5e4649d46d94f60ebe194b0e3f3a55  en27/p07_t27_en_large_1280x1000_18_short.png
+30f4c0baeea44d5497bd54ee52d65b7a79d1b7f770d73c19509acc72d02debd7  en27/p07_t27_en_large_1280x1000_19_hint_one.png
+aaeee9698823e55430728a8fa3686bf72f18bdb00f1a2f8782fae755e9277ce5  en27/p07_t27_en_large_1280x1000_20_hint_two.png
+2c81bb0814ef7e3fdb21df59b762d24a212a848fb2be70673805d919bf62f633  en27/p07_t27_en_large_1280x1000_21_spent.png
+a9c11ff06a27c40e81f218948d15c08e8310ddf35899bd6d3edd94b57796f2d3  en27/p07_t27_en_large_1280x1000_22_plain.png
+d216fee3b71d0f7624d1487130f120e57a966debe0970d0c38d70a1819ec240d  en27/p07_t27_en_large_1280x1000_23_roll89.png
+db3f87cc7bd67b5a27389f5770ed619cb2c3698c7c0599c1a2f3e5c9fedf53ff  en27/p07_t27_en_large_1280x1000_24_roll90.png
+8cbdb0566af81f58e3157a20c636cba88dca8c3ea66ce9011cc0aa5fa5d8039d  en27/p07_t27_en_large_1280x1000_25_close.png
+46c3f99ccd38e7a5b526dc3dc661e54fe3fd48551fd272445155de1fe37adcfa  en27/p07_t27_en_large_1280x1000_26_reopen.png
