@@ -2,6 +2,21 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="chaos-risk-soup-tray"></a>
+## 12 月 17 日 · 趁乱脱身、搜索风险、熬汤和求饶
+
+[独立定向报告](../../reports/testing/2026-12-17-chaos-risk-soup-tray.md) · [原单与合回 SHA](../qa/未解决区/QA-Entrust-Coverage.md#chaos-risk-soup-tray) · [三线待单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7818331795) · [二线续接](发布/模块化核查与分批改造.md#m38) · [三线下一单](发布/模块化核查与分批改造.md#m39)
+
+**MOD-26 [#1858](https://github.com/oZlUche/packsoudc/pull/1858)**　采用 `encounter.chaos_escape`。新请求先看开关，再沿原服务的资格次序。凭据绑定遭遇、版本、概率、原始实格、负重和探头加成。任何影响结果的事实变化都重新报价。同一遭遇已锁定的结果重发只读，换遭遇不能沿用。结清记录与宿主结果须一起存读和回滚。
+
+**MOD-35 [#1864](https://github.com/oZlUche/packsoudc/pull/1864)**　关闭风险修正时传 `cut = 0`，正常取得的预查记录仍保留，重开仅影响此后搜索。宿主给掷点，按同趟唯一搜索号记一次，已结算不重掷。预查资格归 MOD-22，关着时只能查看已有快照。调用 `p.check` 的回看会写动作，必须拦截。已交原检验单，三线不并行改同一处。
+
+**MOD-36 [#1868](https://github.com/oZlUche/packsoudc/pull/1868)**　关闭新留籽时，无论是否持牌均不新增可计入的留籽记录，保留原有合法记录和正常消耗事实。隔离副本可按原顺序结算，正式接入由一线在原服务传 `keep = false`，不并存两套战斗。预览后有效配置变动，拒绝旧确认并附刷新结果。已备汤按本场快照自动结算，不追改。
+
+**MOD-37 [#1870](https://github.com/oZlUche/packsoudc/pull/1870)**　停用与未持牌分开说明，原因码保留 `off`。同一报价与托盘下，用两牌都不计时应补金额减实际支付算总节省，另列各项贡献，未成交不记实省。重复实例先拒 `dup`，不能悄悄删项。配置变化即便更便宜也拒旧单并刷新，确认前不扣物、钱或次数。
+
+[#1854](https://github.com/oZlUche/packsoudc/pull/1854)、[#1862](https://github.com/oZlUche/packsoudc/pull/1862)、[#1865](https://github.com/oZlUche/packsoudc/pull/1865) 已回原目标。[#1861](https://github.com/oZlUche/packsoudc/pull/1861) 待检验线澄清类型差异。[#1867](https://github.com/oZlUche/packsoudc/pull/1867) 的占星复审不自动改写旧版任务。开发候选、正式默认和阶段放行保持原状。
+
 <a id="action-appraiser-ledger"></a>
 ## 12 月 17 日 · 鉴宝、行动、升级与借包
 
