@@ -1,0 +1,29 @@
+from pathlib import Path
+d=Path('g1804/tests/run')
+s=(d/'test_mod_04_manifest.gd').read_text().replace('return f.run','refs.append(weakref(f.run))\n\t\t\treturn f.run')
+s+="""
+
+static var refs=[]
+static func qa_end():
+	var live=0
+	for ref in refs:
+		var obj=ref.get_ref()
+		if obj!=null:
+			live+=1
+			if OS.get_environment("CLEAN")=="1": obj.dispose()
+	print("live=",live," total=",refs.size())
+	refs.clear()
+"""
+(d/'test_qa_manifest.gd').write_text(s)
+s=Path('g1804/tools/mod_04_manifest.gd').read_text()
+s=s.replace('func _initialize() -> void:', '''func _initialize() -> void:
+	call_deferred("run_all")
+func run_all():
+	for i in 3:
+		one()
+		for j in 5:await process_frame
+		print("round=",i+1," objects=",Performance.get_monitor(Performance.OBJECT_COUNT)," resources=",Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT))
+	quit(0)
+func one():''').replace('\tquit(0)\n','\tif OS.get_environment("CLEAN")=="1" and f.run!=null:f.run.dispose()\n')
+s=s.replace('if OS.get_environment("CLEAN")=="1" and f.run!=null:f.run.dispose()\nfunc one():','quit(0)\nfunc one():')
+Path('tool.gd').write_text(s)

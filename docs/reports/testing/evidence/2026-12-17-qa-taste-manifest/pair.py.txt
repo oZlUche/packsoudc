@@ -1,0 +1,13 @@
+from pathlib import Path
+d=Path("g1804/tests/run")
+s=(d/"test_mod_04_pause.gd").read_text()
+s=s[:s.index("static func _all_off")]+s[s.index("static func run_mixed"):s.index("static func run_all_off")]
+s=s.replace('d.modules["future_mod"]', '''d.modules["future_mod_2"] = {"bag":[{"uid":inst.uid,"qty":2},false,"梨"]}
+	d.modules["future_mod"]''').replace('back.travel.clock.spend(5)','''t.check(not back.drop_module_state(&"safe"),"paused safe protected")
+		t.check(not back.drop_module_state(&""),"empty key")
+		back.travel.clock.spend(5)''').replace('var again :=','''t.check(not back.drop_module_state(&"future_mod"),"second drop")
+	var again :=''').replace('var replay :=','''t.eq(JSON.stringify(third.to_dict().modules.future_mod_2),JSON.stringify(JSON.parse_string(JSON.stringify(d.modules.future_mod_2))),"sibling payload")
+	t.eq(RunResult.estimate(third,false).destinations[inst.uid].target,"entrusted","still entrusted after drop")
+	t.check(SafeModule.of(third).is_sealed(inst.uid),"same uid sealed")
+	var replay :=''')
+(d/"test_qa_pair.gd").write_text(s)

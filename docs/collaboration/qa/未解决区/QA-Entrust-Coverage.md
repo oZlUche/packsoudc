@@ -111,3 +111,9 @@ MOD-03 A2 的增长、其他候选清理和原有跨章等范围沿本单继续�
 ## 12 月 17 日 · MOD-04 A1 退出样本
 
 主线补证 [#1804](https://github.com/oZlUche/packsoudc/pull/1804) `b6a97f94b95fa13cc1e538dcfc250a8d73bdcf77`，目标 `collab/mod-04-switches-r1`。[独立命令与日志摘录](../../../reports/testing/2026-12-17-manifest-workshop.md#manifest)。两套件 35 项全过，退出 0，仍报 13038 个 ObjectDB 实例与 4828 份资源。混合清单工具退出 0，报 10087 / 4827。图形面板单跑未见此行。请检验线在已有模块退出对照下区分末局残留和多轮增长，预期测试与导出结束释放所建局及资源，不靠关闭日志。未据此判定实局泄漏或归因于面板。只留清理项，不阻塞 A2。
+
+<a id="qa-1821"></a>
+
+## 12 月 17 日 · MOD-04 A1/A2 退出清理与存读
+
+[#1804](https://github.com/oZlUche/packsoudc/pull/1804) A1 `b6a97f94b` 清单和导出工具三轮对象增长，释放 RunState 后明显收敛。A2 `8c55ae941` 125 项及扩展 53 项通过，托付 UID 和未知兄弟键保留。续玩和全关撤离测试退出残留，补释放后均干净。交原线补测试和工具清理，待主线确认清除范围、回放版本策略。[复现与对照](../../../reports/testing/2026-12-17-qa-taste-manifest.md)。
