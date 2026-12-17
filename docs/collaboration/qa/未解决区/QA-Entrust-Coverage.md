@@ -291,3 +291,20 @@ MOD-03 A2 的增长、其他候选清理和原有跨章等范围沿本单继续�
 ## 12 月 17 日 · MOD-56 部分配套下原套报脚本错误
 
 [第 64 组和正常开局对照](../../../reports/testing/2026-12-17-escape-growth-pairs.md#inputs) · [#1906](https://github.com/oZlUche/packsoudc/pull/1906) `b68733b2f88b466af9deb3adc820d4abafbaa3d3`。请检验线单独核对测试夹具，修复只回 `collab/mod-56-ambush-seize-r1`。30 在、31 和 53 缺时，_absent 不得向 go 传半份状态。改用正常 open，核供选拒且不写、实持 0、迎战余 3、偷袭余 2、同号重放。保留 30 缺席和齐件全部断言。不得放宽开战逻辑或把脚本异常当预期拒绝。与 58 分开派修，均不占开发队列。
+
+<a id="qa-1914"></a>
+## 12 月 17 日 · 战斗锁、回耐与夹具分线续排
+
+[独立复现与原始日志](../../../reports/testing/2026-12-17-qa-lock-lean.md)。以下均为指定后续任务，尚未认领。每线一次一单，先完成当前交接，若原单返修占用则先处理返修。原有分派不变。
+
+| 唯一负责人 | 当前项 → 后续分项 | 唯一修复分支 → PR 目标 |
+|---|---|---|
+| fix-05 | 47 → [P2 MOD-46 战斗锁](#light-lock) #1898 `c6b6751fc` | `fix/QA-Entrust-Coverage-mod46-lock-r1` → `collab/mod-46-lightstep-growth-r1` |
+| fix-06 | 45 → [P2 MOD-58 缺件回耐](#lean58) #1909 `8a4f5dc03` | `fix/QA-Entrust-Coverage-mod58-lean-r1` → `collab/mod-58-scurry-feint-r1` |
+| fix-04 | 25 返修 → [MOD-56 测试夹具](#partial56) #1906 `b68733b2f` | `fix/QA-Entrust-Coverage-mod56-fixture-r1` → `collab/mod-56-ambush-seize-r1` |
+
+以表中各自 PR 头起步。核对目标、现有分支与在途 PR，首提交只新增 `docs/collaboration/qa/工作中/<线程号>/<分支去掉 fix/ 的名称>.md`，写明编号、线程、会话标识、UTC、基线、范围和交接点，推送回读后开草稿 PR。遇基线变化或已有占用先交检验线协调，禁止另起重复分支。沿用各原移交范围，交回修前后 SHA、命令、真实退出码、失败、跳过、未覆盖及证据，检验线独立复测。
+
+- 46 只修战斗锁下的新请求。保留原成交重放、战后领取与场次快照。游走预览 -1 单列观察，未确认窗口可见，不并入。
+- 58 仅修本层配置、普通方案和用例，覆盖开发开关、读回、同号重发和配件恢复。不要改 34 或 54。
+- 56 只改专属夹具与断言。正常 open 对照两次读回后通过，不改开战逻辑。三项均不阻塞其他候选。

@@ -1,0 +1,327 @@
+### i46
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+### i56
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+### i58
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+### iall
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+### ibare
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+### re46
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+### re56
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+### re58
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+### reall
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+### suite46
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_46」的套件：1 个
+最慢套件（仅计方法执行时间）
+  69.7 ms  49 项  res://tests/run/test_mod_46_light_growth.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  49 项断言，1 个套件，耗时 411 ms
+======================================================
+exit=0
+### p46
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+pending=false lock=true pct=40 replay=true same=true held=4 hit=40
+ok=true why= changed=true
+ok=true why= changed=true
+ok=true why= changed=true
+post=true held=4 next=45
+pending=true lock=true pct=40 replay=true same=true held=4 hit=40
+ok=true why= changed=true
+ok=true why= changed=true
+ok=true why= changed=true
+post=true held=4 next=45
+failures=6
+exit=1
+### suite56
+      1 ERROR: Failed to load script "res://core/run/faith/p07_action_choice_practice.gd" with error "Compilation failed".
+      1 SCRIPT ERROR: Compile Error: Identifier not found: P07ActionChoicePractice
+      7 SCRIPT ERROR: Invalid access to property or key 'fights' on a base object of type 'Dictionary'.
+      9 SCRIPT ERROR: Invalid access to property or key 'ok' on a base object of type 'Dictionary'.
+      3 SCRIPT ERROR: Invalid access to property or key 'res' on a base object of type 'Dictionary'.
+     14 SCRIPT ERROR: Invalid access to property or key 's51' on a base object of type 'Dictionary'.
+     16 SCRIPT ERROR: Invalid access to property or key 'state' on a base object of type 'Dictionary'.
+      7 SCRIPT ERROR: Invalid call. Nonexistent function 'open' in base 'GDScript'.
+      1 exit=1
+      1 失败  1 / 2 项断言未通过，另有 6 项未覆盖
+      1 跳过 0，未覆盖 6
+### clean56
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_56」的套件：1 个
+SCRIPT ERROR: Invalid access to property or key 's51' on a base object of type 'Dictionary'.
+          at: go (res://core/run/mod_56/mod56_start.gd:135)
+          GDScript backtrace (most recent call first):
+              [0] go (res://core/run/mod_56/mod56_start.gd:135)
+              [1] _absent (res://tests/run/test_mod_56_ambush_seize.gd:47)
+              [2] run_copies (res://tests/run/test_mod_56_ambush_seize.gd:68)
+              [3] _invoke (res://tests/run_tests.gd:103)
+              [4] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid access to property or key 'ok' on a base object of type 'Dictionary'.
+          at: _absent (res://tests/run/test_mod_56_ambush_seize.gd:47)
+          GDScript backtrace (most recent call first):
+              [0] _absent (res://tests/run/test_mod_56_ambush_seize.gd:47)
+              [1] run_copies (res://tests/run/test_mod_56_ambush_seize.gd:68)
+              [2] _invoke (res://tests/run_tests.gd:103)
+              [3] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid access to property or key 's51' on a base object of type 'Dictionary'.
+          at: go (res://core/run/mod_56/mod56_start.gd:135)
+          GDScript backtrace (most recent call first):
+              [0] go (res://core/run/mod_56/mod56_start.gd:135)
+              [1] _absent (res://tests/run/test_mod_56_ambush_seize.gd:47)
+              [2] run_fight (res://tests/run/test_mod_56_ambush_seize.gd:107)
+              [3] _invoke (res://tests/run_tests.gd:103)
+              [4] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid access to property or key 'ok' on a base object of type 'Dictionary'.
+          at: _absent (res://tests/run/test_mod_56_ambush_seize.gd:47)
+          GDScript backtrace (most recent call first):
+              [0] _absent (res://tests/run/test_mod_56_ambush_seize.gd:47)
+              [1] run_fight (res://tests/run/test_mod_56_ambush_seize.gd:107)
+              [2] _invoke (res://tests/run_tests.gd:103)
+              [3] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid access to property or key 's51' on a base object of type 'Dictionary'.
+          at: go (res://core/run/mod_56/mod56_start.gd:135)
+          GDScript backtrace (most recent call first):
+              [0] go (res://core/run/mod_56/mod56_start.gd:135)
+              [1] _absent (res://tests/run/test_mod_56_ambush_seize.gd:47)
+              [2] run_stale (res://tests/run/test_mod_56_ambush_seize.gd:127)
+              [3] _invoke (res://tests/run_tests.gd:103)
+              [4] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid access to property or key 'ok' on a base object of type 'Dictionary'.
+          at: _absent (res://tests/run/test_mod_56_ambush_seize.gd:47)
+          GDScript backtrace (most recent call first):
+              [0] _absent (res://tests/run/test_mod_56_ambush_seize.gd:47)
+              [1] run_stale (res://tests/run/test_mod_56_ambush_seize.gd:127)
+              [2] _invoke (res://tests/run_tests.gd:103)
+              [3] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid access to property or key 'fresh' on a base object of type 'Dictionary'.
+          at: run_stale (res://tests/run/test_mod_56_ambush_seize.gd:136)
+          GDScript backtrace (most recent call first):
+              [0] run_stale (res://tests/run/test_mod_56_ambush_seize.gd:136)
+              [1] _invoke (res://tests/run_tests.gd:103)
+              [2] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid access to property or key 's51' on a base object of type 'Dictionary'.
+          at: go (res://core/run/mod_56/mod56_start.gd:135)
+          GDScript backtrace (most recent call first):
+              [0] go (res://core/run/mod_56/mod56_start.gd:135)
+              [1] _absent (res://tests/run/test_mod_56_ambush_seize.gd:47)
+              [2] run_lock (res://tests/run/test_mod_56_ambush_seize.gd:161)
+              [3] _invoke (res://tests/run_tests.gd:103)
+              [4] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid access to property or key 'ok' on a base object of type 'Dictionary'.
+          at: _absent (res://tests/run/test_mod_56_ambush_seize.gd:47)
+          GDScript backtrace (most recent call first):
+              [0] _absent (res://tests/run/test_mod_56_ambush_seize.gd:47)
+              [1] run_lock (res://tests/run/test_mod_56_ambush_seize.gd:161)
+              [2] _invoke (res://tests/run_tests.gd:103)
+              [3] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid access to property or key 's51' on a base object of type 'Dictionary'.
+          at: go (res://core/run/mod_56/mod56_start.gd:135)
+          GDScript backtrace (most recent call first):
+              [0] go (res://core/run/mod_56/mod56_start.gd:135)
+              [1] _absent (res://tests/run/test_mod_56_ambush_seize.gd:47)
+              [2] run_scenes (res://tests/run/test_mod_56_ambush_seize.gd:198)
+              [3] _invoke (res://tests/run_tests.gd:103)
+              [4] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid access to property or key 'ok' on a base object of type 'Dictionary'.
+          at: _absent (res://tests/run/test_mod_56_ambush_seize.gd:47)
+          GDScript backtrace (most recent call first):
+              [0] _absent (res://tests/run/test_mod_56_ambush_seize.gd:47)
+              [1] run_scenes (res://tests/run/test_mod_56_ambush_seize.gd:198)
+              [2] _invoke (res://tests/run_tests.gd:103)
+              [3] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid access to property or key 'same' on a base object of type 'Dictionary'.
+          at: run_scenes (res://tests/run/test_mod_56_ambush_seize.gd:209)
+          GDScript backtrace (most recent call first):
+              [0] run_scenes (res://tests/run/test_mod_56_ambush_seize.gd:209)
+              [1] _invoke (res://tests/run_tests.gd:103)
+              [2] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid access to property or key 's51' on a base object of type 'Dictionary'.
+          at: go (res://core/run/mod_56/mod56_start.gd:135)
+          GDScript backtrace (most recent call first):
+              [0] go (res://core/run/mod_56/mod56_start.gd:135)
+              [1] _absent (res://tests/run/test_mod_56_ambush_seize.gd:47)
+              [2] run_no53 (res://tests/run/test_mod_56_ambush_seize.gd:222)
+              [3] _invoke (res://tests/run_tests.gd:103)
+              [4] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid access to property or key 'ok' on a base object of type 'Dictionary'.
+          at: _absent (res://tests/run/test_mod_56_ambush_seize.gd:47)
+          GDScript backtrace (most recent call first):
+              [0] _absent (res://tests/run/test_mod_56_ambush_seize.gd:47)
+              [1] run_no53 (res://tests/run/test_mod_56_ambush_seize.gd:222)
+              [2] _invoke (res://tests/run_tests.gd:103)
+              [3] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid access to property or key 's51' on a base object of type 'Dictionary'.
+          at: go (res://core/run/mod_56/mod56_start.gd:135)
+          GDScript backtrace (most recent call first):
+              [0] go (res://core/run/mod_56/mod56_start.gd:135)
+              [1] _absent (res://tests/run/test_mod_56_ambush_seize.gd:47)
+              [2] run_save (res://tests/run/test_mod_56_ambush_seize.gd:238)
+              [3] _invoke (res://tests/run_tests.gd:103)
+              [4] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid access to property or key 'ok' on a base object of type 'Dictionary'.
+          at: _absent (res://tests/run/test_mod_56_ambush_seize.gd:47)
+          GDScript backtrace (most recent call first):
+              [0] _absent (res://tests/run/test_mod_56_ambush_seize.gd:47)
+              [1] run_save (res://tests/run/test_mod_56_ambush_seize.gd:238)
+              [2] _invoke (res://tests/run_tests.gd:103)
+              [3] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  326.6 ms  24 项  res://tests/run/test_mod_56_ambush_seize.gd
+跳过 0，未覆盖 2
+  未覆盖 [MOD-56 · 确认前换牌、抢先资格改变：刷新方案，不扣不开战；禁止自报份数] res://tests/run/test_mod_56_ambush_seize.gd::run_stale 未执行断言
+  未覆盖 [MOD-56 · 首击落空、追加、闪过敌击：乘机只给首次自主命中，不提前耗掉] res://tests/run/test_mod_56_ambush_seize.gd::run_scenes 未执行断言
+
+======================================================
+失败  10 / 24 项断言未通过，另有 2 项未覆盖
+------------------------------------------------------
+  ✗ [MOD-56 · MOD-30 / MOD-53 不在：只拒不写，不虚构份数] 配套副本在：读到 MOD-53 配置
+      期望: [true, true]
+      实际: [false, false]
+  ✗ [MOD-56 · A2 零 / 一 / 两份 × 三键八组合 × 普通 / 抢先：份数在确认时从账本读，显式交 MOD-51] 份数、确认、付 1、余 2、路线、敌余、先动、首击乘机（一份 4 / 8，两份 8 / 16，零份或关效果 0）
+      期望: [[0, [], false, 0, true, 1, 2, "plain", 140, "foe", 0, 0, 0], [0, [], true, 0, true, 1, 2, "rush", 160, "me", 0, 0, 0], [0, ["combat.wait_hit"], false, 0, true, 1, 2, "plain", 140, "foe", 0, 0, 0], [0, ["combat.wait_hit"], true, 0, true, 1, 2, "rush", 160, "me", 0, 0, 0], [0, ["card.seize"], false, 0, true, 1, 2, "plain", 140, "foe", 0, 0, 0], [0, ["card.seize"], true, 0, true, 1, 2, "rush", 160, "me", 0, 0, 0], [0, ["card.seize", "combat.wait_hit"], false, 0, true, 1, 2, "plain", 140, "foe", 0, 0, 0], [0, ["card.seize", "combat.wait_hit"], true, 0, true, 1, 2, "rush", 160, "me", 0, 0, 0], [0, ["action.ambush"], false, "disabled", false, "disabled", 0, true], [0, ["action.ambush"], true, "disabled", false, "disabled", 0, true], [0, ["action.ambush", "combat.wait_hit"], false, "disabled", false, "disabled", 0, true], [0, ["action.ambush", "combat.wait_hit"], true, "disabled", false, "disabled", 0, true], [0, ["action.ambush", "card.seize"], false, "disabled", false, "disabled", 0, true], [0, ["action.ambush", "card.seize"], true, "disabled", false, "disabled", 0, true], [0, ["action.ambush", "card.seize", "combat.wait_hit"], false, "disabled", false, "disabled", 0, true], [0, ["action.ambush", "card.seize", "combat.wait_hit"], true, "disabled", false, "disabled", 0, true], [1, [], false, 1, true, 1, 2, "plain", 140, "foe", 4, 1, 1], [1, [], true, 1, true, 1, 2, "rush", 160, "me", 8, 1, 1], [1, ["combat.wait_hit"], false, 1, true, 1, 2, "plain", 140, "foe", 0, 0, 1], [1, ["combat.wait_hit"], true, 1, true, 1, 2, "rush", 160, "me", 0, 0, 1], [1, ["card.seize"], false, 1, true, 1, 2, "plain", 140, "foe", 4, 1, 1], [1, ["card.seize"], true, 1, true, 1, 2, "rush", 160, "me", 8, 1, 1], [1, ["card.seize", "combat.wait_hit"], false, 1, true, 1, 2, "plain", 140, "foe", 0, 0, 1], [1, ["card.seize", "combat.wait_hit"], true, 1, true, 1, 2, "rush", 160, "me", 0, 0, 1], [1, ["action.ambush"], false, "disabled", false, "disabled", 0, true], [1, ["action.ambush"], true, "disabled", false, "disabled", 0, true], [1, ["action.ambush", "combat.wait_hit"], false, "disabled", false, "disabled", 0, true], [1, ["action.ambush", "combat.wait_hit"], true, "disabled", false, "disabled", 0, true], [1, ["action.ambush", "card.seize"], false, "disabled", false, "disabled", 0, true], [1, ["action.ambush", "card.seize"], true, "disabled", false, "disabled", 0, true], [1, ["action.ambush", "card.seize", "combat.wait_hit"], false, "disabled", false, "disabled", 0, true], [1, ["action.ambush", "card.seize", "combat.wait_hit"], true, "disabled", false, "disabled", 0, true], [2, [], false, 2, true, 1, 2, "plain", 140, "foe", 8, 2, 2], [2, [], true, 2, true, 1, 2, "rush", 160, "me", 16, 2, 2], [2, ["combat.wait_hit"], false, 2, true, 1, 2, "plain", 140, "foe", 0, 0, 2], [2, ["combat.wait_hit"], true, 2, true, 1, 2, "rush", 160, "me", 0, 0, 2], [2, ["card.seize"], false, 2, true, 1, 2, "plain", 140, "foe", 8, 2, 2], [2, ["card.seize"], true, 2, true, 1, 2, "rush", 160, "me", 16, 2, 2], [2, ["card.seize", "combat.wait_hit"], false, 2, true, 1, 2, "plain", 140, "foe", 0, 0, 2], [2, ["card.seize", "combat.wait_hit"], true, 2, true, 1, 2, "rush", 160, "me", 0, 0, 2], [2, ["action.ambush"], false, "disabled", false, "disabled", 0, true], [2, ["action.ambush"], true, "disabled", false, "disabled", 0, true], [2, ["action.ambush", "combat.wait_hit"], false, "disabled", false, "disabled", 0, true], [2, ["action.ambush", "combat.wait_hit"], true, "disabled", false, "disabled", 0, true], [2, ["action.ambush", "card.seize"], false, "disabled", false, "disabled", 0, true], [2, ["action.ambush", "card.seize"], true, "disabled", false, "disabled", 0, true], [2, ["action.ambush", "card.seize", "combat.wait_hit"], false, "disabled", false, "disabled", 0, true], [2, ["action.ambush", "card.seize", "combat.wait_hit"], true, "disabled", false, "disabled", 0, true]]
+      实际: [[0, [], false, 0, true, 1, 2, "plain", 140, "foe", 0, 0, 0], [0, [], true, 0, true, 1, 2, "rush", 160, "me", 0, 0, 0], [0, ["combat.wait_hit"], false, 0, true, 1, 2, "plain", 140, "foe", 0, 0, 0], [0, ["combat.wait_hit"], true, 0, true, 1, 2, "rush", 160, "me", 0, 0, 0], [0, ["card.seize"], false, 0, true, 1, 2, "plain", 140, "foe", 0, 0, 0], [0, ["card.seize"], true, 0, true, 1, 2, "rush", 160, "me", 0, 0, 0], [0, ["card.seize", "combat.wait_hit"], false, 0, true, 1, 2, "plain", 140, "foe", 0, 0, 0], [0, ["card.seize", "combat.wait_hit"], true, 0, true, 1, 2, "rush", 160, "me", 0, 0, 0], [0, ["action.ambush"], false, "disabled", false, "disabled", 0, true], [0, ["action.ambush"], true, "disabled", false, "disabled", 0, true], [0, ["action.ambush", "combat.wait_hit"], false, "disabled", false, "disabled", 0, true], [0, ["action.ambush", "combat.wait_hit"], true, "disabled", false, "disabled", 0, true], [0, ["action.ambush", "card.seize"], false, "disabled", false, "disabled", 0, true], [0, ["action.ambush", "card.seize"], true, "disabled", false, "disabled", 0, true], [0, ["action.ambush", "card.seize", "combat.wait_hit"], false, "disabled", false, "disabled", 0, true], [0, ["action.ambush", "card.seize", "combat.wait_hit"], true, "disabled", false, "disabled", 0, true], [1, [], false, 0, true, 1, 2, "plain", 140, "foe", 0, 0, 0], [1, [], true, 0, true, 1, 2, "rush", 160, "me", 0, 0, 0], [1, ["combat.wait_hit"], false, 0, true, 1, 2, "plain", 140, "foe", 0, 0, 0], [1, ["combat.wait_hit"], true, 0, true, 1, 2, "rush", 160, "me", 0, 0, 0], [1, ["card.seize"], false, 0, true, 1, 2, "plain", 140, "foe", 0, 0, 0], [1, ["card.seize"], true, 0, true, 1, 2, "rush", 160, "me", 0, 0, 0], [1, ["card.seize", "combat.wait_hit"], false, 0, true, 1, 2, "plain", 140, "foe", 0, 0, 0], [1, ["card.seize", "combat.wait_hit"], true, 0, true, 1, 2, "rush", 160, "me", 0, 0, 0], [1, ["action.ambush"], false, "disabled", false, "disabled", 0, true], [1, ["action.ambush"], true, "disabled", false, "disabled", 0, true], [1, ["action.ambush", "combat.wait_hit"], false, "disabled", false, "disabled", 0, true], [1, ["action.ambush", "combat.wait_hit"], true, "disabled", false, "disabled", 0, true], [1, ["action.ambush", "card.seize"], false, "disabled", false, "disabled", 0, true], [1, ["action.ambush", "card.seize"], true, "disabled", false, "disabled", 0, true], [1, ["action.ambush", "card.seize", "combat.wait_hit"], false, "disabled", false, "disabled", 0, true], [1, ["action.ambush", "card.seize", "combat.wait_hit"], true, "disabled", false, "disabled", 0, true], [2, [], false, 0, true, 1, 2, "plain", 140, "foe", 0, 0, 0], [2, [], true, 0, true, 1, 2, "rush", 160, "me", 0, 0, 0], [2, ["combat.wait_hit"], false, 0, true, 1, 2, "plain", 140, "foe", 0, 0, 0], [2, ["combat.wait_hit"], true, 0, true, 1, 2, "rush", 160, "me", 0, 0, 0], [2, ["card.seize"], false, 0, true, 1, 2, "plain", 140, "foe", 0, 0, 0], [2, ["card.seize"], true, 0, true, 1, 2, "rush", 160, "me", 0, 0, 0], [2, ["card.seize", "combat.wait_hit"], false, 0, true, 1, 2, "plain", 140, "foe", 0, 0, 0], [2, ["card.seize", "combat.wait_hit"], true, 0, true, 1, 2, "rush", 160, "me", 0, 0, 0], [2, ["action.ambush"], false, "disabled", false, "disabled", 0, true], [2, ["action.ambush"], true, "disabled", false, "disabled", 0, true], [2, ["action.ambush", "combat.wait_hit"], false, "disabled", false, "disabled", 0, true], [2, ["action.ambush", "combat.wait_hit"], true, "disabled", false, "disabled", 0, true], [2, ["action.ambush", "card.seize"], false, "disabled", false, "disabled", 0, true], [2, ["action.ambush", "card.seize"], true, "disabled", false, "disabled", 0, true], [2, ["action.ambush", "card.seize", "combat.wait_hit"], false, "disabled", false, "disabled", 0, true], [2, ["action.ambush", "card.seize", "combat.wait_hit"], true, "disabled", false, "disabled", 0, true]]
+  ✗ [MOD-56 · A2 零 / 一 / 两份 × 三键八组合 × 普通 / 抢先：份数在确认时从账本读，显式交 MOD-51] 每场与 MOD-53 独立对照（同份数）逐事件一致
+  ✗ [MOD-56 · A2 零 / 一 / 两份 × 三键八组合 × 普通 / 抢先：份数在确认时从账本读，显式交 MOD-51] 关乘机供选：新牌拒，已持两份不撤
+      期望: [false, 2, 2]
+      实际: [false, 0, 0]
+  ✗ [MOD-56 · A2 零 / 一 / 两份 × 三键八组合 × 普通 / 抢先：份数在确认时从账本读，显式交 MOD-51] 关供选不关效果
+      期望: 2
+      实际: 0
+  ✗ [MOD-56 · 普通迎战：满血起步、不扣、按实际先后手与实持结算乘机] 迎战：付 0、余 3、敌 200、先动敌、份数照实持；关偷袭不挡迎战；不进 MOD-41 记录、不作偷袭对照
+      期望: [[0, [], true, 0, 3, "fight", 200, 0, "foe", 0, false, 0, {  }], [0, ["combat.wait_hit"], true, 0, 3, "fight", 200, 0, "foe", 0, false, 0, {  }], [0, ["action.ambush"], true, 0, 3, "fight", 200, 0, "foe", 0, false, 0, {  }], [1, [], true, 0, 3, "fight", 200, 0, "foe", 1, true, 0, {  }], [1, ["combat.wait_hit"], true, 0, 3, "fight", 200, 0, "foe", 1, false, 0, {  }], [1, ["action.ambush"], true, 0, 3, "fight", 200, 0, "foe", 1, true, 0, {  }], [2, [], true, 0, 3, "fight", 200, 0, "foe", 2, true, 0, {  }], [2, ["combat.wait_hit"], true, 0, 3, "fight", 200, 0, "foe", 2, false, 0, {  }], [2, ["action.ambush"], true, 0, 3, "fight", 200, 0, "foe", 2, true, 0, {  }]]
+      实际: [[0, [], true, 0, 3, "fight", 200, 0, "foe", 0, false, 0, {  }], [0, ["combat.wait_hit"], true, 0, 3, "fight", 200, 0, "foe", 0, false, 0, {  }], [0, ["action.ambush"], true, 0, 3, "fight", 200, 0, "foe", 0, false, 0, {  }], [1, [], true, 0, 3, "fight", 200, 0, "foe", 0, false, 0, {  }], [1, ["combat.wait_hit"], true, 0, 3, "fight", 200, 0, "foe", 0, false, 0, {  }], [1, ["action.ambush"], true, 0, 3, "fight", 200, 0, "foe", 0, false, 0, {  }], [2, [], true, 0, 3, "fight", 200, 0, "foe", 0, false, 0, {  }], [2, ["combat.wait_hit"], true, 0, 3, "fight", 200, 0, "foe", 0, false, 0, {  }], [2, ["action.ambush"], true, 0, 3, "fight", 200, 0, "foe", 0, false, 0, {  }]]
+  ✗ [MOD-56 · 开战即锁背包；同号重发按首次回执；换敌拒；拒单不扣不开战] 战中同号重发：首次回执（关键后也不重算），不扣、不开战
+      期望: [true, true, 4, true]
+      实际: [true, true, 0, true]
+  ✗ [MOD-56 · 开战即锁背包；同号重发按首次回执；换敌拒；拒单不扣不开战] 回到背包：升级机会照开，拿第二份
+      期望: [true, true, 2]
+      实际: [false, false, 0]
+  ✗ [MOD-56 · 开战即锁背包；同号重发按首次回执；换敌拒；拒单不扣不开战] 换牌后同号：仍按首次回执（1 份 +4），余次不变
+      期望: [true, 1, 4, 2]
+      实际: [true, 0, 0, 2]
+  ✗ [MOD-56 · 两次读回：账本、演练、开战回执、战斗锁、键（含坏值）；读回后同号重放] 读回一致：锁仍在、两份、坏值按关
+      期望: [true, "r1", 2, "invalid"]
+      实际: [true, "r1", 0, "invalid"]
+======================================================
+exit=1
+### p56
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+fight[false, true, true, 0, 3, true, true]
+ambush[false, true, true, 0, 2, true, true]
+exit=0
+### suite58
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_58」的套件：1 个
+最慢套件（仅计方法执行时间）
+  82.6 ms  9 项  res://tests/run/test_mod_58_scurry_feint.gd
+跳过 0，未覆盖 0
+
+======================================================
+失败  2 / 9 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [MOD-58 · 账本 / MOD-31 / MOD-34 不在：只拒不写] 开局拒
+      期望: [false, "mod54:mod31_absent"]
+      实际: [true, ""]
+  ✗ [MOD-58 · 账本 / MOD-31 / MOD-34 不在：只拒不写] 开战拒，不写
+      期望: [false, true, 0]
+      实际: [true, false, 0]
+======================================================
+exit=1
+### suiteall
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_58」的套件：1 个
+最慢套件（仅计方法执行时间）
+  95.4 ms  21 项  res://tests/run/test_mod_58_scurry_feint.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  21 项断言，1 个套件，耗时 388 ms
+======================================================
+exit=0
+### suitebare
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_58」的套件：1 个
+最慢套件（仅计方法执行时间）
+  1.0 ms  9 项  res://tests/run/test_mod_58_scurry_feint.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  9 项断言，1 个套件，耗时 330 ms
+======================================================
+exit=0
+### p58
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+scurry={ "card": "scurry", "now": 3, "then": 4, "left": -1 } offered=false zh=每攻击三次回 3 → 4 层闪避（还可再选 -1 次） en=Every three attacks: 3 → 4 Dodge layers back (-1 more picks)
+full=false raw={  } dev={  } held=1 feint=mod58:mod34_absent lean=true stamina=7 expected=7 replay=true same=false
+full=false raw={ "dodge.lean": false } dev={  } held=1 feint=mod58:mod34_absent lean=true stamina=7 expected=4 replay=true same=false
+full=false raw={ "dodge.lean": "bad" } dev={  } held=1 feint=mod58:mod34_absent lean=true stamina=7 expected=4 replay=true same=false
+full=false raw={  } dev={ "dodge.lean": false } held=1 feint=mod58:mod34_absent lean=true stamina=7 expected=4 replay=true same=false
+full=false raw={ "dodge.lean": false } dev={ "dodge.lean": true } held=1 feint=mod58:mod34_absent lean=true stamina=7 expected=7 replay=true same=false
+failures=5
+exit=1
+### pall
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+full=true raw={  } dev={  } held=1 feint= lean=true stamina=7 expected=7.0 replay=true same=false
+full=true raw={ "dodge.lean": false } dev={  } held=1 feint= lean=false stamina=4 expected=4.0 replay=true same=false
+full=true raw={ "dodge.lean": "bad" } dev={  } held=1 feint= lean=false stamina=4 expected=4.0 replay=true same=false
+full=true raw={  } dev={ "dodge.lean": false } held=1 feint= lean=false stamina=4 expected=4.0 replay=true same=false
+full=true raw={ "dodge.lean": false } dev={ "dodge.lean": true } held=1 feint= lean=false stamina=4 expected=7.0 replay=true same=false
+failures=5
+exit=1
+### check58
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+scurry={ "card": "scurry", "now": 3, "then": 4, "left": -1 } offered=false zh=每攻击三次回 3 → 4 层闪避（还可再选 -1 次） en=Every three attacks: 3 → 4 Dodge layers back (-1 more picks)
+core_same=true rows_same=true draws=0 inner_rows=1->2
+full=false raw={  } dev={  } held=1 feint=mod58:mod34_absent lean=true stamina=7 expected=7 replay=true same=false
+core_same=true rows_same=true draws=0 inner_rows=1->2
+full=false raw={ "dodge.lean": false } dev={  } held=1 feint=mod58:mod34_absent lean=true stamina=7 expected=4 replay=true same=false
+core_same=true rows_same=true draws=0 inner_rows=1->2
+full=false raw={ "dodge.lean": "bad" } dev={  } held=1 feint=mod58:mod34_absent lean=true stamina=7 expected=4 replay=true same=false
+core_same=true rows_same=true draws=0 inner_rows=1->2
+full=false raw={  } dev={ "dodge.lean": false } held=1 feint=mod58:mod34_absent lean=true stamina=7 expected=4 replay=true same=false
+core_same=true rows_same=true draws=0 inner_rows=1->2
+full=false raw={ "dodge.lean": false } dev={ "dodge.lean": true } held=1 feint=mod58:mod34_absent lean=true stamina=7 expected=4 replay=true same=false
+failures=4
+exit=1
+### checkall
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+core_same=true rows_same=true draws=0 inner_rows=1->2
+full=true raw={  } dev={  } held=1 feint= lean=true stamina=7 expected=7.0 replay=true same=false
+core_same=true rows_same=true draws=0 inner_rows=1->2
+full=true raw={ "dodge.lean": false } dev={  } held=1 feint= lean=false stamina=4 expected=4.0 replay=true same=false
+core_same=true rows_same=true draws=0 inner_rows=1->2
+full=true raw={ "dodge.lean": "bad" } dev={  } held=1 feint= lean=false stamina=4 expected=4.0 replay=true same=false
+core_same=true rows_same=true draws=0 inner_rows=1->2
+full=true raw={  } dev={ "dodge.lean": false } held=1 feint= lean=false stamina=4 expected=4.0 replay=true same=false
+core_same=true rows_same=true draws=0 inner_rows=1->2
+full=true raw={ "dodge.lean": false } dev={ "dodge.lean": true } held=1 feint= lean=false stamina=4 expected=4.0 replay=true same=false
+failures=0
+exit=0

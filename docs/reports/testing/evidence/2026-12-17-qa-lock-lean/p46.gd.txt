@@ -1,0 +1,31 @@
+extends SceneTree
+const H=preload("res://tests/run/test_mod_46_light_growth.gd")
+const G=H.G
+func _initialize():
+	var cfg=H._cfg()
+	var res=H._res()
+	var failures=0
+	for pending in [false,true]:
+		var s=H._swapped(3)
+		if pending:s=G.open_up(s,cfg,"next").state
+		var lock=G.confirm(res,s,G.ticket(res,s))
+		var st=lock.state
+		for i in 2:st=str_to_var(var_to_str(st))
+		var before=var_to_str(st)
+		var replay=G.pick(st,cfg,"up2",G.CARD,"req:up2")
+		var x=G.open_up(st,cfg,"new")
+		var pick=G.pick(st if pending else x.state,cfg,"next" if pending else "new",G.CARD,"mid")
+		var skip=G.skip(st if pending else x.state,"next" if pending else "new")
+		print("pending=",pending," lock=",lock.ok," pct=",lock.res.pct," replay=",replay.ok," same=",before==var_to_str(replay.state)," held=",G.copies(pick.state)," hit=",G.hit(pick.state,"h",99,3).res.pct)
+		if not replay.ok or before!=var_to_str(replay.state):failures+=1
+		for a in [x,pick,skip]:
+			print("ok=",a.ok," why=",a.why," changed=",before!=var_to_str(a.state))
+			if a.ok or before!=var_to_str(a.state):failures+=1
+		var after=G.end_fight(st).state
+		if not pending:after=G.open_up(after,cfg,"next").state
+		var p=G.pick(after,cfg,"next",G.CARD,"post")
+		var r=G.pick(p.state,cfg,"next",G.CARD,"post")
+		print("post=",p.ok," held=",G.copies(r.state)," next=",G.ticket(res,r.state).pct)
+		if not p.ok or G.copies(r.state)!=4 or G.ticket(res,r.state).pct!=45:failures+=1
+	print("failures=",failures)
+	quit(1 if failures else 0)
