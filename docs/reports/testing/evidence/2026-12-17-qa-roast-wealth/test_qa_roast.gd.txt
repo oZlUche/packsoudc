@@ -1,0 +1,35 @@
+extends RefCounted
+const H=preload("res://tests/run/test_mod_07_run.gd")
+static func run_compare(t:TestCase):
+	t.begin("raw food")
+	var c=TestSupport.load_content("free_mode")
+	var ids=["honeydew","shortsword"]
+	for key in c.items.ids(true):
+		if Roast.is_raw_meat(c.items.get_def(key)):ids.append(str(key))
+	print("ids=",ids)
+	for enabled in [false,true]:
+		var s=H._start(c,{"meal":false,"run.roast":enabled})
+		t.eq(Roast.enabled(s),enabled,"roast toggle")
+		var food=FoodModule.of(s)
+		for key in ids:
+			var d=c.items.get_def(key)
+			var expect=key=="honeydew"
+			var a=ItemInstance.create(d)
+			var placed=s.board.try_add(a,true)
+			var same=is_same(s.board.get_item(a.uid),a)
+			t.check(placed and same,key+" placed identical")
+			if not placed or not same:continue
+			var before=JSON.stringify(s.to_dict())
+			var total=food.eaten_total
+			var can=FoodModule.can_eat(s,a)
+			var ate=not food.eat(a).is_empty()
+			var gone=s.board.get_item(a.uid)==null
+			var unchanged=before==JSON.stringify(s.to_dict())
+			print("on=",enabled," id=",key," uid=",a.uid," same=",same," can=",can," ate=",ate," gone=",gone," unchanged=",unchanged)
+			t.eq([can,ate,gone,food.eaten_total-total],[expect,expect,expect,int(expect)],key+" effect")
+			if expect:
+				t.check(food.eat(a).is_empty() and food.eaten_total==total+1,"no repeat")
+			else:
+				t.check(unchanged and is_same(s.board.get_item(a.uid),a),"unchanged")
+				s.board.remove(a.uid)
+		s.dispose()
