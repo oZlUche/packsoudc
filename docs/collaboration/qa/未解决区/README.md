@@ -49,7 +49,7 @@
 | 顺序 | 编号 | 影响 | 状态 |
 |---|---|---|---|
 | 1 | [QA-Process-Coverage](QA-Process-Coverage.md) | P05-7 最终整合与候选回归 | 第一优先，[#1601](https://github.com/oZlUche/packsoudc/pull/1601) [开关增量已核](QA-Process-Coverage.md#p05-null-integrated)，[B9 已裁定，fix-01 拒绝旧确认、保留新单](QA-Process-Coverage.md#b9-decision)，[旧版独立回归](../../../reports/testing/2026-12-16-qa-p05-final.md)，[50e48a7f6 B9 与独立 B12 通过](../../../reports/testing/2026-12-16-qa-b12-50e48.md)，[候选通过，待正式交付](../../推进/acceptance.md#p05-ready) |
-| 2 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | [07 生食对照及 15 双版退出](QA-Entrust-Coverage.md#role-48)、[MOD-04 A1/A2 退出清理与存读](QA-Entrust-Coverage.md#qa-1821)、[MOD-03（含 A2）、06、09、12 退出对照](QA-Entrust-Coverage.md#qa-1807)、[三单已合回原目标，地图退出与 A2 仍待跟踪](QA-Entrust-Coverage.md#merge-1818)、跨章、4B 拆堆与取消对照、合流全量 | [#1600](https://github.com/oZlUche/packsoudc/pull/1600) 4B 部分取件、切槽、取消通过，已随 #1503 回原目标，跨章与阶段接入另核 |
+| 2 | [QA-Entrust-Coverage](QA-Entrust-Coverage.md) | [07 放置与退出、15 双版清理待修](QA-Entrust-Coverage.md#qa-1833)、[MOD-04 A1/A2 退出清理与存读](QA-Entrust-Coverage.md#qa-1821)、[MOD-03（含 A2）、06、09、12 退出对照](QA-Entrust-Coverage.md#qa-1807)、[三单已合回原目标，地图退出与 A2 仍待跟踪](QA-Entrust-Coverage.md#merge-1818)、跨章、4B 拆堆与取消对照、合流全量 | [#1600](https://github.com/oZlUche/packsoudc/pull/1600) 4B 部分取件、切槽、取消通过，已随 #1503 回原目标，跨章与阶段接入另核 |
 | 3 | [QA-Earth-Discovery](QA-Earth-Discovery.md) | 1B 失效战报与过期偏好、1D 跨场重投、1E 自然路线与未答确认、1F 跨档与偏好写入 | [#1606](https://github.com/oZlUche/packsoudc/pull/1606) 待复测 |
 | 4 | [QA-Loss-Ledger](QA-Loss-Ledger.md) | 结算暂缓提示与合流后未取原件、仓架溢出和滚动交互 | #1454 补核写入失败后继续操作 |
 | 5 | [QA-Recovery-Hints](QA-Recovery-Hints.md) | 默认静默和协会线索边界 | #1466 补核取图时序与返图消标 |

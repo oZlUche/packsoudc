@@ -1,0 +1,27 @@
+extends RefCounted
+
+const P := preload("res://core/run/faith/p07_gardener_seed_practice.gd")
+const R := preload("res://core/run/faith/p07_gardener_seed.gd")
+const G := preload("res://core/run/mod_21/mod21_garden.gd")
+static func run_switches(t:TestCase):
+	t.begin("06P4 x 06P3")
+	for third in [false,true]:
+		for transplant in [false,true]:
+			for taste in [false,true]:
+				var cfg=Mod21Config.from({"gather.transplant":transplant,"gather.taste":taste})
+				var p=P.open(["06P3","06P4","06S4"])
+				if third:G.search(p,cfg,"o2")
+				var u=P._add_piece(p.record,"honeydew",R.SRC_PLAIN,"o1")
+				R.note_plain(p.record,"honeydew")
+				G.search(p,cfg,"n2")
+				if third or not transplant:t.eq(G.graft(p,cfg,p.event().uids[0],u),"","graft")
+				var picks=JSON.stringify(p.picks)
+				p=P.round_trip(P.round_trip(p))
+				var expected=3 if transplant and taste and not third else 0
+				var look=G.taste_look(p,cfg,u)
+				var result=G.eat(p,cfg,u)
+				print("third=",third," transplant=",transplant," taste=",taste," look=",look," result=",result)
+				t.eq(look,expected,"preview")
+				t.eq(result,{"why":"","xp":expected,"counted":true},"eat")
+				t.eq(int(p.record.xp),expected,"xp")
+				t.eq(JSON.stringify(p.picks),picks,"cards")
