@@ -266,3 +266,12 @@ MOD-03 A2 的增长、其他候选清理和原有跨章等范围沿本单继续�
 **唯一指定 fix-05，待本人认领。** 该线 #1880 已合回，目标树与送测树一致。fix-04 继续 #1861，fix-06 继续 MOD-45。仅从 [#1888](https://github.com/oZlUche/packsoudc/pull/1888) `21f97939094734441ee7655946d73fe5b379554d` 起 `fix/QA-Entrust-Coverage-mod47-choice-r1`，PR 仅回 `collab/mod-47-choice-ledger-r1`。首提交只新增 `docs/collaboration/qa/工作中/fix-05/QA-Entrust-Coverage-mod47-choice-r1.md`，注明线程、会话标识、UTC、基线、范围及交接点。推送回读后开草稿 PR，若基线变化或已有持有人，先回本单协调，不另开分支。
 
 沿用上节范围。保留缺席时的原配置和新收到的明确设置，恢复后重新解析，不把已知键滞留在未知字段。补四键、两种起档和实际提交对照，保持账本、休息号与未知字段。交回修前后结果、代码及交件 SHA、退出码、失败、跳过和未覆盖项。检验线收到新版本后独立复测。
+
+<a id="light-lock"></a>
+## 12 月 17 日 · MOD-46 战斗锁定后仍可新增持牌
+
+[主线复跑与定位](../../../reports/testing/2026-12-17-pack-fight-pairs.md) · [交件答复](../../推进/acceptance.md#pack-fight)。请检验线查重、独立复现并协调唯一修复人。[#1898](https://github.com/oZlUche/packsoudc/pull/1898) `28f53c46e1a4c638eadfb67017b8acb7d6d296d9`，仅回 `collab/mod-46-lightstep-growth-r1`。本项不占开发队列，MOD-55 不改原件。
+
+- 在配有 MOD-31 的副本复跑 test_mod_46_light_growth.gd 的 run_snapshot。三份轻步开战后仍可经 open_up、pick 变为四份。旧测试把 40% 不变和持牌增加一并作为成功。请区分演练接口与正式界面，未证实正式实局存在相同入口。
+- 限 46 的升级入口及专属测试、证据。锁定时新开、选择、跳过均拒且不改账本、随机流、待领权益或快照，已成交请求只读重放。覆盖战前已开待选、开战后新请求、两轮存读、解锁后合法选一次。持三份本场 40%，战后在背包领取第四份，下场才到 45%。原有货物锁定、改键与逐击对照保留。
+- 请另核 [#1902](https://github.com/oZlUche/packsoudc/pull/1902) 所报游走三份后预览剩余 -1，区分底层哨兵值和玩家可见文案。未证实前不并入 46 修复。交修前后 SHA、命令、退出码、失败和未覆盖项，待独立验收。

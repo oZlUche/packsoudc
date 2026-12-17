@@ -2,6 +2,23 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="pack-fight"></a>
+## 12 月 17 日 · 背包选牌与战斗锁定
+
+[五组配测](../../reports/testing/2026-12-17-pack-fight-pairs.md) · [发布顺序](发布/README.md#mod-batches) · [三线第七次续单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7823148230)。原线程续接，未新增人员。下列均为候选交件答复，配套原套通过不等于独立验收。快速层待回填，MOD-35 磁盘满后的重跑单列。[#1868](https://github.com/oZlUche/packsoudc/pull/1868)、[#1870](https://github.com/oZlUche/packsoudc/pull/1870) 的退出 1 保留，未据此放行。
+
+**二线 [#1898](https://github.com/oZlUche/packsoudc/pull/1898) 轻步。** 按最终战斗键比，不按显示概率比。即使无躲藏牌，键变也刷新，同一关闭值换来源不导致过期。沿用 31 原因码，一线接玩家文案。同一局的趟号切换只使旧凭据失效，不凭空清包。真正新局用新账本和原始开局背包。战斗中拒绝玩家打开、选择和跳过升级，回到背包才处理，保留待领机会。已交[检验线核查](../qa/未解决区/QA-Entrust-Coverage.md#light-lock)。二线继续 48 → 52 → [55](发布/模块化核查与分批改造.md#m55)。
+
+**三线 [#1894](https://github.com/oZlUche/packsoudc/pull/1894) 偷取。** 账本 item 可存请求号，选物回执必须能从请求号和批次追到唯一实例，不回填改写首次判定。相同身份和请求重放本层回执，不再调两边服务。手序不一致拒 hand_mismatch。已知空时可由账本先拒，不再抽取，不在首次探明前泄露空池。
+
+**三线 [#1897](https://github.com/oZlUche/packsoudc/pull/1897) 偷袭。** 迎战从满血开始，去掉偷袭行，仍按出手先后与实持结算乘机。已成交按首次回执，不追改。仅原演练有答复而本层无回执，不补开战。抢先只认 rush_ok，显示时已无资格就按普通偷袭展示和提交。已展示抢先但资格后来改变时，刷新旧方案，不暗改成交结果。
+
+**三线 [#1900](https://github.com/oZlUche/packsoudc/pull/1900) 乘机。** 敌已出手被闪仍算出手，一份加 4。开战回执不重算，按档、趟、敌、场、动作、请求绑定。不同场次同号可用新凭据开新场，旧凭据不能挪用。沿用原牌可重复供选，不增上限。
+
+**三线 [#1902](https://github.com/oZlUche/packsoudc/pull/1902) 游走。** 区分关闭预览与明确跳过。前者保留改选权，后者结束本次升级，已选不能撤回。坏值按关，仅有效值改变才在开发演练调 retune。重复 start 回原结果，不重置战中状态。三份封顶不再供选，一线显示「已满」，负数不直接展示，底层读数交检验线核实。续接 [56](发布/模块化核查与分批改造.md#m56) → 57 → 58，首单推送认领后才计在做。
+
+**修复分工。** [检验线 [#1903](https://github.com/oZlUche/packsoudc/pull/1903)](../qa/未解决区/QA-Entrust-Coverage.md#qa-1901)已复现四项行动恢复后自行开启，fix-05 负责 47，fix-06 负责 45，fix-04 继续 25。均须另有独立通过结论。
+
 <a id="choice-restore"></a>
 ## 12 月 17 日 · 回看合回、行动选单和鼠窜
 
