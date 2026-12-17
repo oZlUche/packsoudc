@@ -1,0 +1,68 @@
+   ok  travel half, all eleven goods: weight 167 over the sample hard cap 160
+   ok  every bill says over the hard cap
+01 start · Chapter 1 · at 0 Starting point · time 0 · gold 10 · weight 167 / 64 (Immobile) · hard cap 160
+   ok  refused, no time, no gold
+02 over_hard · Chapter 1 · at 0 Starting point · time 0 · gold 10 · weight 167 / 64 (Immobile) · hard cap 160
+   ok  the keg on the ground at 0, weight 155 (the game's heaviest level: one more time a road)
+03 drop_keg · Chapter 1 · at 0 Starting point · time 0 · gold 10 · weight 155 / 64 (Immobile) · hard cap 160
+   ok  03S1: 1 gold, the extra 1 taken off: time 1, gold 9
+04 shoulder · Chapter 1 · at 1 Search spot · time 1 · gold 9 · weight 155 / 64 (Immobile) · hard cap 160
+   ok  03S2 asked overweight: refused, nothing charged
+05 cancel · Chapter 1 · at 1 Search spot · time 1 · gold 9 · weight 155 / 64 (Immobile) · hard cap 160
+   ok  saved at 1
+06 save · Chapter 1 · at 1 Search spot · time 1 · gold 9 · weight 155 / 64 (Immobile) · hard cap 160
+   ok  the fight at 2 at weight 155: 03P1 shield 24
+07 fight · Chapter 1 · at 2 Battle · time 5 · gold 9 · weight 155 / 64 (Immobile) · hard cap 160
+   ok  read back at 1 with time 1 and gold 9, the fight not there
+08 read_back · Chapter 1 · at 1 Search spot · time 1 · gold 9 · weight 155 / 64 (Immobile) · hard cap 160
+   ok  undo the 03S1 move: back at 0, time 0, gold 10, the keg still down
+09 undo · Chapter 1 · at 0 Starting point · time 0 · gold 10 · weight 155 / 64 (Immobile) · hard cap 160
+   ok  drop, loop, pick up, cards used: time 12, gold 7, heaviest 155 under 160
+10 light_use · Chapter 1 · at 6 Extraction point · time 12 · gold 3 · weight 155 / 64 (Immobile) · hard cap 160
+   ok  carry it all, no card: time 10, nothing paid
+11 carry_none · Chapter 1 · at 6 Extraction point · time 10 · gold 10 · weight 155 / 64 (Immobile) · hard cap 160
+   ok  light first arrivals 4, 5, 9: one stored; the portal 9 → 3 neither cashes nor counts
+12 portal · Chapter 1 · at 3 Event · time 5 · gold 10 · weight 28 / 64 (Light) · hard cap 160
+   ok  walking 3 → 2 cashes the store (time 0); back to 5 counts nothing (reached before)
+13 back · Chapter 1 · at 5 Search spot · time 6 · gold 10 · weight 28 / 64 (Light) · hard cap 160
+   ok  chapter 2: a fresh map at 0, the count kept, six goods left behind
+14 chapter · Chapter 2 · at 0 Starting point · time 0 · gold 10 · weight 28 / 64 (Light) · hard cap 160
+   ok  the card's constructed 100: the same moves, weight 28 of 100
+15 cap_card · Chapter 2 · at 0 Starting point · time 0 · gold 10 · weight 28 / 100 (Light) · hard cap 250
+   ok  five cards held, the sixth is refused
+16 slots_full · Chapter 2 · at 0 Starting point · time 0 · gold 10 · weight 28 / 100 (Light) · hard cap 250
+   ok  keep half, ballast: three items of 4 cells or more, block +3 before 6 s
+17 keep · Ballast, three · time up, both standing · Health 300 / 300 · ended at 11.39 s
+   ok  unload the steel: +2 before 4 s, still carried
+18 unload · Unload · time up, both standing · Health 300 / 300 · ended at 11.39 s
+   ok  the tower shield is not a good: refused
+19 unload_fight · Unload a fight piece · time up, both standing · Health 300 / 300 · ended at 11.39 s
+   ok  ballast and unload in one layer
+20 both · Both · time up, both standing · Health 300 / 300 · ended at 6.40 s
+   ok  hits at 2 / 4 / 6 s meet block 10 / 8 / 5
+21 edges · 4 / 6 s edges · time up, both standing · Health 300 / 300 · ended at 6.00 s
+   ok  108 of 64 at the start: opening shield 24
+22 shield · Opening shield · time up, both standing · Health 149 / 300 · ended at 11.39 s
+   ok  exactly 40%: nothing back
+23 endure_40 · Exactly 40% · time up, both standing · Health 120 / 300 · ended at 3.20 s
+   ok  below 40% alive: 10 back (two layers)
+24 endure_below · Below 40% · time up, both standing · Health 70 / 300 · ended at 4.30 s
+   ok  from above 40% to 0: nothing back
+25 endure_lethal · Lethal · lost · Health 0 / 300 · ended at 2.10 s
+   ok  crossing 40% again: once only
+26 endure_cross · Crossing again · time up, both standing · Health 114 / 300 · ended at 1.40 s
+   ok  (constructed) an elite loss of 3 with 03S3 booked: 2 lost, two layers, then 10 back in each later fight
+27 trip · Below 40% · time up, both standing · Health 70 / 300 · ended at 4.30 s
+   ok  not booked: 3 lost, three layers
+28 no_book · Below 40% · time up, both standing · Health 70 / 300 · ended at 4.30 s
+   ok  the real elite 2 → 1, the real battle 1 stays 1
+   ok  eight ids: the difference is empty
+29 trip_real · Below 40% · time up, both standing · Health 70 / 300 · ended at 4.30 s
+   ok  start over: the travel half, nothing done
+30 restart · Chapter 1 · at 0 Starting point · time 0 · gold 10 · weight 167 / 64 (Immobile) · hard cap 160
+   ok  closed
+31 close_window · -
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 31 steps · 0 mismatches
