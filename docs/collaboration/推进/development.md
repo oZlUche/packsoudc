@@ -1231,3 +1231,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-17 · P07-L1-20 马库斯协防实战 A1（claude-1）
 
 - A1 可测：`86339df9b`（引入 L2-19 `67955c614`），PR [#1716](https://github.com/oZlUche/packsoudc/pull/1716)，简报 [2026-12-17-claude-1-P07-L1-20-guard.md](2026-12-17-claude-1-P07-L1-20-guard.md)。本卡开关「马库斯协防」：出发时定，马库斯本人的单位挂 L2-19 协防规则（内核只调用），同一次受击按盾组与独立来源取高、只记主盾；其他角色与敌人不变。下一步 A2（战前、预览、战力、回放的差额）。之后 L1-21、L1-22。
+
+## 2026-12-17 · P07-L1-20 马库斯协防实战 A2（claude-1）
+
+- A2 可测：`d9a1f9cd4`，PR [#1716](https://github.com/oZlUche/packsoudc/pull/1716)，简报 [2026-12-17-claude-1-P07-L1-20-more.md](2026-12-17-claude-1-P07-L1-20-more.md)，截图 30 张 `docs/reports/testing/evidence/2026-12-17-p07-l1-20-guard/`。背包窗人物卡下 / 战前页一行「协防 · 格挡 N · 原规则 M」+ 明细窗，回放格挡格同一份明细。待 Codex：战力估算要不要另做、规则进不进百科。下一张 L1-21。
