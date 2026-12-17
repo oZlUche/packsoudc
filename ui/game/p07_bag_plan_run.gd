@@ -57,20 +57,15 @@ func _start() -> void:
 	content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	close_requested.connect(close)
 	var stone := PanelContainer.new()
-	UiTheme.stone(stone, UiTheme.ART_STONE_SLATE, 0)
+	UiTheme.stone(stone, UiTheme.ART_STONE_SLATE, 22)
 	add_child(stone)
 	stone.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var pad := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		pad.add_theme_constant_override("margin_" + side, 22)
-	stone.add_child(pad)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	pad.add_child(scroll)
-	_body = VBoxContainer.new()
+	stone.add_child(scroll)
+	_body = UiTheme.vbox(10)
 	_body.name = "Body"
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_body.add_theme_constant_override("separation", 10)
 	scroll.add_child(_body)
 	intents = flow.bag_plan_intents()
 	_build()
@@ -217,22 +212,19 @@ func _label(text: String, px: int, color: Color, id: String) -> Label:
 
 
 func _flow_row(id: String) -> HFlowContainer:
-	var r := HFlowContainer.new()
+	var r := UiTheme.hflow(8)
 	r.name = id
-	r.add_theme_constant_override("h_separation", 8)
-	r.add_theme_constant_override("v_separation", 6)
 	return r
 
 
-func _key(text: String, on: bool, call: Callable, id: String) -> Button:
+func _key(text: String, on: bool, action: Callable, id: String) -> Button:
 	var b := Button.new()
 	b.name = id
 	b.text = text
 	b.toggle_mode = true
 	b.set_pressed_no_signal(on)
 	b.custom_minimum_size = KEY_SIZE
-	b.add_theme_font_size_override("font_size", 15)
-	b.pressed.connect(call)
+	b.pressed.connect(action)
 	return b
 #endregion
 

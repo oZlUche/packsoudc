@@ -69,7 +69,7 @@ static func run_three(t: TestCase) -> void:
 	f.bag_plan_set(B.set_sun(B.empty_intents(), pick, "longsword", "长剑"))
 	t.eq(int(f.bag_plan_intents()["sun"]["uid"]), pick, "没遇敌也能存预设（只记意向）")
 	t.eq(_row(f, B.SUN)["why"], B.W_NO_BATTLE, "还没遇敌：不伪造战斗编号")
-	var log := []
+	var rec := []
 	for i in 3:
 		if i == 2:
 			s.board.remove(pick)     # 第三场前卖掉 / 拿走了那一把
@@ -84,14 +84,14 @@ static func run_three(t: TestCase) -> void:
 		f.start_battle()
 		var locked: Dictionary = f.bag_plan_locked["sun"]
 		f.resume()
-		log.append([i + 1, row["source"], row["why"], int(locked.get("uid", 0)), before_clicks, s.bag_plan.has("off")])
+		rec.append([i + 1, row["source"], row["why"], int(locked.get("uid", 0)), before_clicks, s.bag_plan.has("off")])
 		if i < 2:
 			t.eq([row["source"], row["use"], int(armed.get("uid", 0)), String(armed.get("battle", "")) == key], [B.SRC_BAG, true, pick, true], "第 %d 场：背包预设的那一把交给原模块，绑这一场" % (i + 1))
 		else:
 			t.eq([row["source"], row["use"], row["why"], armed], [B.SRC_RULE, false, B.W_GONE, {}], "第三场：那一把不在了 → 原规则，不转绑同名另一把，不弹窗")
 		t.eq([P07SunRun.armed(s), int(locked.get("uid", 0))], [{}, pick if i < 2 else 0], "开战锁定那一把；打完锁定作废")
 	t.eq(int(f.bag_plan_intents()["sun"]["uid"]), pick, "三场之后预设原样（失效不删）")
-	print("MOD03_A2_THREE ", JSON.stringify(log))
+	print("MOD03_A2_THREE ", JSON.stringify(rec))
 	Support.cleanup(PREFIX)
 
 
@@ -209,7 +209,7 @@ static func run_save(t: TestCase) -> void:
 	f.bag_plan_set(B.empty_intents())
 	t.check(not s.bag_plan.has("intents"), "清空后不留键")
 	var f2 := _flow(c, &"sun", 42)
-	t.eq(f2.run.bag_plan if f2 != null else null, {}, "新出发的一趟：空")
+	t.eq(f2.run.bag_plan if f2 != null else {"no_run": true}, {}, "新出发的一趟：空")
 	Support.cleanup(PREFIX)
 
 
