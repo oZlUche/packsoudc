@@ -38,3 +38,7 @@
 [T12 #1734](https://github.com/oZlUche/packsoudc/pull/1734) c70a9c3ed，目标 collab/p07-t12-honor-trial-r1。[主线命令与证据](../../../reports/testing/2026-12-17-p07-honor-cells.md)。Godot 4.7.1 无头定向套件有 19 条 `det == 0`，中文大号无头重放有 8 条，开始时子窗显示 1×1，键入路径分别到测试第 62 行和工具第 194 行。套件和重放均退出 0，英文大号 1280×1000 图形重放无该错误。
 
 请检验线核同版同语言下窗口排版、无头输入发送与实际图形输入的区别。预期按键到达正确落点且无变换求逆错误。若只涉工具则补工具覆盖，勿据此修改实局合法性。本项和 L1-21 的 [QA-Honor-Placement](QA-Honor-Placement.md) 分开。
+
+### 2026-12-17 · 单盾 P2 与短按钮 P3 独立通过
+
+fix-05 的 [#1745](https://github.com/oZlUche/packsoudc/pull/1745) f39749c12 单盾窄窗可见可点，两种宽度格心均正确。[#1740](https://github.com/oZlUche/packsoudc/pull/1740) 7272f73ea 中文三档短字数字完整。[分支与复测](../../../reports/testing/2026-12-17-qa-pin-window.md)。两项待合流，不重复派修。两支尚未合测，T10 间距和 T12 无头输入继续留单。T13 的 1095cf822 至 7af9fcc39 仅补文档与证据，沿用通过记录。
