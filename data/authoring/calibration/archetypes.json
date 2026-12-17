@@ -6419,7 +6419,7 @@
         "id": "bag_small",
         "origin": [
           3,
-          0
+          2
         ],
         "rot": 0
       },
@@ -6443,9 +6443,9 @@
         "id": "barbarian_scimitar",
         "origin": [
           2,
-          0
+          2
         ],
-        "rot": 1
+        "rot": 3
       },
       {
         "id": "field_rations",
@@ -7757,7 +7757,7 @@
         "id": "bag_small",
         "origin": [
           3,
-          0
+          2
         ],
         "rot": 0
       },
@@ -7781,9 +7781,9 @@
         "id": "barbarian_scimitar",
         "origin": [
           2,
-          0
+          2
         ],
-        "rot": 1
+        "rot": 3
       },
       {
         "id": "field_rations",
@@ -9254,8 +9254,8 @@
       {
         "id": "bag_leather",
         "origin": [
-          2,
-          1
+          0,
+          0
         ],
         "rot": 0
       },
@@ -9263,23 +9263,23 @@
         "id": "bag_small",
         "origin": [
           0,
-          0
+          3
         ],
         "rot": 0
       },
       {
         "id": "sack",
         "origin": [
-          0,
-          2
+          3,
+          1
         ],
         "rot": 0
       },
       {
         "id": "legion_phalera",
         "origin": [
-          4,
-          1
+          0,
+          2
         ],
         "rot": 0,
         "state": {
@@ -9295,23 +9295,23 @@
           0,
           0
         ],
-        "rot": 2
+        "rot": 0
       },
       {
         "id": "barbarian_scimitar",
         "origin": [
           2,
-          1
+          2
         ],
-        "rot": 1
+        "rot": 3
       },
       {
         "id": "field_rations",
         "origin": [
-          3,
+          0,
           3
         ],
-        "rot": 1
+        "rot": 0
       }
     ],
     "baseline": {
@@ -10823,7 +10823,7 @@
         "id": "bag_small",
         "origin": [
           3,
-          0
+          2
         ],
         "rot": 0
       },
@@ -10847,9 +10847,9 @@
         "id": "barbarian_scimitar",
         "origin": [
           2,
-          0
+          2
         ],
-        "rot": 1
+        "rot": 3
       },
       {
         "id": "field_rations",

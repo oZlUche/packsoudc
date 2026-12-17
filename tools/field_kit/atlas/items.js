@@ -354,7 +354,7 @@ const inventory = [
   {"id":"spare_mainspring","name":"备用发条","kind":"贵重品","r":3,"mask":"##","alts":[]},
   {"id":"spare_mainspring_spent","name":"备用发条（失效）","kind":"贵重品","r":3,"mask":"##","alts":[]},
   {"id":"spider_leg_meat","name":"蛛腿肉","kind":"素材兼食材","r":2,"mask":"#/#","alts":[]},
-  {"id":"spiked_club","name":"钉头大棒","kind":"武器","r":2,"mask":".#./###/###/.#./.#.","alts":[],"weight":26,"value":188},
+  {"id":"spiked_club","name":"钉头大棒","kind":"武器","r":2,"mask":"###/###/.#./.#./.#.","alts":[],"weight":26,"value":188},
   {"id":"spyglass","name":"望远镜","kind":"特殊道具","r":2,"mask":"#","alts":[]},
   {"id":"star_astrolabe","name":"星盘","kind":"贵重品","r":5,"mask":"##/##","alts":[]},
   {"id":"steam_vent","name":"蒸汽阀","kind":"零件","r":2,"mask":"#","alts":[]},
