@@ -1,0 +1,373 @@
+## cancel.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+跳过 0，未覆盖 0
+通过  56 项断言，1 个套件，耗时 10975 ms
+exit=0
+## imp07.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp10.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp16.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp17.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp21.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## life070.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+live=1 total=1
+live=12 total=12
+round=1 checks=93 objects=39057.0 resources=4460.0 nodes=12.0
+live=1 total=1
+live=12 total=12
+round=2 checks=186 objects=71749.0 resources=4460.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  186 项断言，2 个套件，耗时 12535 ms
+WARNING: 69277 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3891 resources still in use at exit (run with --verbose for details).
+exit=0
+## life071.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+live=1 total=1
+live=12 total=12
+round=1 checks=93 objects=2642.0 resources=736.0 nodes=12.0
+live=1 total=1
+live=12 total=12
+round=2 checks=186 objects=2642.0 resources=736.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  186 项断言，2 个套件，耗时 13316 ms
+exit=0
+## life100.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: MetaState.absorb: run-1a285061517-ee327fda 已经结算过，不再发
+live=6 total=6
+live=6 total=8
+round=1 checks=114 objects=46017.0 resources=4959.0 nodes=12.0
+WARNING: MetaState.absorb: run-1a2850648d4-41fb7da0 已经结算过，不再发
+live=6 total=6
+live=6 total=8
+round=2 checks=228 objects=85165.0 resources=4959.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  228 项断言，2 个套件，耗时 25923 ms
+WARNING: 82111 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3812 resources still in use at exit (run with --verbose for details).
+exit=0
+## life101.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: MetaState.absorb: run-1a2850616b9-79a42961 已经结算过，不再发
+live=6 total=6
+live=6 total=8
+round=1 checks=114 objects=17357.0 resources=4947.0 nodes=12.0
+WARNING: MetaState.absorb: run-1a285064b45-dba663ed 已经结算过，不再发
+live=6 total=6
+live=6 total=8
+round=2 checks=228 objects=27857.0 resources=4947.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  228 项断言，2 个套件，耗时 25980 ms
+WARNING: 24770 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3767 resources still in use at exit (run with --verbose for details).
+exit=0
+## life160.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+live=0 total=0
+live=1 total=7
+round=1 checks=107 objects=13110.0 resources=5715.0 nodes=12.0
+live=0 total=0
+live=1 total=7
+round=2 checks=214 objects=13100.0 resources=5716.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  214 项断言，2 个套件，耗时 24903 ms
+WARNING: 11272 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5552 resources still in use at exit (run with --verbose for details).
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 154 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 95 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+## life161.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+live=0 total=0
+live=1 total=7
+round=1 checks=107 objects=13109.0 resources=5715.0 nodes=12.0
+live=0 total=0
+live=1 total=7
+round=2 checks=214 objects=13110.0 resources=5716.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  214 项断言，2 个套件，耗时 23821 ms
+WARNING: 11282 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5552 resources still in use at exit (run with --verbose for details).
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 154 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 95 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+## life170.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+live=15 total=20
+round=1 checks=66 objects=70321.0 resources=4844.0 nodes=12.0
+live=15 total=20
+round=2 checks=132 objects=133906.0 resources=4844.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  132 项断言，1 个套件，耗时 25704 ms
+WARNING: 131547 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 4375 resources still in use at exit (run with --verbose for details).
+exit=0
+## life171.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+live=15 total=20
+round=1 checks=66 objects=2514.0 resources=622.0 nodes=12.0
+live=15 total=20
+round=2 checks=132 objects=2514.0 resources=622.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  132 项断言，1 个套件，耗时 26260 ms
+exit=0
+## life210.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+live=1 total=7
+round=1 checks=24 objects=13077.0 resources=5704.0 nodes=12.0
+live=1 total=7
+round=2 checks=48 objects=13076.0 resources=5706.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  48 项断言，1 个套件，耗时 7285 ms
+WARNING: 11258 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5551 resources still in use at exit (run with --verbose for details).
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 145 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 90 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+## life211.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+live=1 total=7
+round=1 checks=24 objects=13080.0 resources=5704.0 nodes=12.0
+live=1 total=7
+round=2 checks=48 objects=13089.0 resources=5705.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  48 项断言，1 个套件，耗时 6966 ms
+WARNING: 11271 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5550 resources still in use at exit (run with --verbose for details).
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 144 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 90 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+## panel.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+跳过 0，未覆盖 0
+失败  4 / 28 项断言未通过，另有 0 项未覆盖
+  ✗ [panel] drag gate
+  ✗ [panel] disk unchanged
+  ✗ [panel] roast gate
+  ✗ [panel] disk unchanged
+exit=1
+## panel2.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+字号档：medium
+只跑含「test_qapot」的套件：1 个
+calls [-1, [], false, false, false, -1, [], false, false]
+off=true held=true dropped=true stored=true disk=true
+warehouse=[] bean=true raw=true
+read off=true mode=0 pot=0 store=2 reward=0
+calls [-1, [], false, false, false, -1, [], false, false]
+off=true roast={ &"roast_meat_2": 1 } raw=false disk=true
+warehouse=[[3, &"roast_meat_2"]] bean=false raw=false
+read off=true mode=1 pot=1 store=0 reward=0
+off=false held=true dropped=true stored=true disk=true
+warehouse=[] bean=true raw=true
+read off=false mode=2 pot=0 store=2 reward=0
+off=false roast={ &"roast_meat_2": 1 } raw=false disk=true
+warehouse=[[3, &"roast_meat_2"]] bean=false raw=false
+read off=false mode=3 pot=1 store=0 reward=0
+最慢套件（仅计方法执行时间）
+  502.3 ms  28 项  res://tests/ui/test_qapot.gd
+跳过 0，未覆盖 0
+======================================================
+失败  4 / 28 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [panel] drag gate
+      期望: false
+      实际: true
+  ✗ [panel] disk unchanged
+      期望: true
+      实际: false
+  ✗ [panel] roast gate
+      期望: true
+      实际: false
+  ✗ [panel] disk unchanged
+      期望: true
+      实际: false
+======================================================
+exit=1
+## paths.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+跳过 0，未覆盖 0
+通过  1 项断言，1 个套件，耗时 14249 ms
+exit=0
+## pot.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+跳过 0，未覆盖 0
+通过  7 项断言，1 个套件，耗时 1770 ms
+exit=0
+## role.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+跳过 0，未覆盖 0
+失败  8 / 68 项断言未通过，另有 0 项未覆盖
+  ✗ [route] complete
+  ✗ [route] balance
+  ✗ [route] complete
+  ✗ [route] balance
+  ✗ [route] complete
+  ✗ [route] balance
+  ✗ [route] complete
+  ✗ [route] balance
+exit=1
+## role2.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+字号档：medium
+只跑含「test_qacancel」的套件：1 个
+overlay 16 SEARCH type=search pending=false
+draw { "found": [&"gravestone_shard", &"smoky_crystal"], "encounter": {  } }
+step { "battles_won": 0, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 }false search [16, 1, 5000, 0] screen=2
+overlay 26 PREBATTLE type=battle pending=true
+overlay 26 BATTLE type=battle pending=false
+overlay 26 LOOT type=battle pending=false
+step { "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 }false battle [26, 2, 5027, 1] screen=2
+fee=50
+step { "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 }false extract [34, 3, 5027, 1] screen=2
+extract true
+trip [7, 16, 26, 34] off=false taken=[[9, "gravestone_shard"]] rows=[[7, 0, 5000, 0, [["bag_leather", (0, 0), 0, 1], ["bag_leather", (0, 3), 0, 4], ["bag_leather", (3, 0), 0, 2], ["bag_leather", (6, 0), 0, 3], ["magic_staff", (1, 0), 0, 6], ["shortsword", (0, 0), 0, 5], ["shortsword", (2, 0), 0, 7], ["shortsword", (3, 0), 0, 8]]], [16, 1, 5000, 0, [["bag_leather", (0, 0), 0, 1], ["bag_leather", (0, 3), 0, 4], ["bag_leather", (3, 0), 0, 2], ["bag_leather", (6, 0), 0, 3], ["gravestone_shard", (4, 0), 0, 9], ["magic_staff", (1, 0), 0, 6], ["shortsword", (0, 0), 0, 5], ["shortsword", (2, 0), 0, 7], ["shortsword", (3, 0), 0, 8]]], [26, 2, 5027, 1, [["bag_leather", (0, 0), 0, 1], ["bag_leather", (0, 3), 0, 4], ["bag_leather", (3, 0), 0, 2], ["bag_leather", (3, 3), 0, 16], ["bag_leather", (6, 0), 0, 3], ["gravestone_shard", (4, 0), 0, 9], ["ice_crystal_low", (6, 0), 0, 18], ["magic_staff", (1, 0), 0, 6], ["magic_staff", (5, 0), 0, 17], ["shortsword", (0, 0), 0, 5], ["shortsword", (2, 0), 0, 7], ["shortsword", (3, 0), 0, 8]]], [34, 3, 5027, 1, [["bag_leather", (0, 0), 0, 1], ["bag_leather", (0, 3), 0, 4], ["bag_leather", (3, 0), 0, 2], ["bag_leather", (3, 3), 0, 16], ["bag_leather", (6, 0), 0, 3], ["gravestone_shard", (4, 0), 0, 9], ["ice_crystal_low", (6, 0), 0, 18], ["magic_staff", (1, 0), 0, 6], ["magic_staff", (5, 0), 0, 17], ["shortsword", (0, 0), 0, 5], ["shortsword", (2, 0), 0, 7], ["shortsword", (3, 0), 0, 8]]]] meta=[9977, 1, 1, [["black_bean", (0, 0), 0, 1]]]
+role=brutus board=[["bag_leather", (0, 0), 0, 2], ["bag_leather", (0, 3), 0, 5], ["bag_leather", (3, 0), 0, 3], ["bag_leather", (3, 3), 0, 11], ["bag_leather", (6, 0), 0, 4], ["gravestone_shard", (4, 0), 0, 10], ["ice_crystal_low", (6, 0), 0, 13], ["magic_staff", (1, 0), 0, 7], ["magic_staff", (5, 0), 0, 12], ["shortsword", (0, 0), 0, 6], ["shortsword", (2, 0), 0, 8], ["shortsword", (3, 0), 0, 9]] warehouse=[] pending=0
+after false 4977 [["bag_leather", (0, 0), 0, 2], ["bag_leather", (0, 3), 0, 5], ["bag_leather", (3, 0), 0, 3], ["bag_leather", (3, 3), 0, 11], ["bag_leather", (6, 0), 0, 4], ["gravestone_shard", (4, 0), 0, 10], ["ice_crystal_low", (6, 0), 0, 13], ["magic_staff", (1, 0), 0, 7], ["magic_staff", (5, 0), 0, 12], ["shortsword", (0, 0), 0, 6], ["shortsword", (2, 0), 0, 8], ["shortsword", (3, 0), 0, 9]]
+overlay 16 SEARCH type=search pending=false
+draw { "found": [&"gravestone_shard", &"smoky_crystal"], "encounter": {  } }
+step { "battles_won": 0, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 }true search [16, 1, 5000, 0] screen=2
+overlay 26 PREBATTLE type=battle pending=true
+overlay 26 BATTLE type=battle pending=false
+overlay 26 LOOT type=battle pending=false
+step { "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 }true battle [26, 2, 5027, 1] screen=2
+fee=50
+step { "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 }true extract [34, 3, 5027, 1] screen=2
+extract true
+trip [7, 16, 26, 34] off=true taken=[[9, "gravestone_shard"]] rows=[[7, 0, 5000, 0, [["bag_leather", (0, 0), 0, 1], ["bag_leather", (0, 3), 0, 4], ["bag_leather", (3, 0), 0, 2], ["bag_leather", (6, 0), 0, 3], ["magic_staff", (1, 0), 0, 6], ["shortsword", (0, 0), 0, 5], ["shortsword", (2, 0), 0, 7], ["shortsword", (3, 0), 0, 8]]], [16, 1, 5000, 0, [["bag_leather", (0, 0), 0, 1], ["bag_leather", (0, 3), 0, 4], ["bag_leather", (3, 0), 0, 2], ["bag_leather", (6, 0), 0, 3], ["gravestone_shard", (4, 0), 0, 9], ["magic_staff", (1, 0), 0, 6], ["shortsword", (0, 0), 0, 5], ["shortsword", (2, 0), 0, 7], ["shortsword", (3, 0), 0, 8]]], [26, 2, 5027, 1, [["bag_leather", (0, 0), 0, 1], ["bag_leather", (0, 3), 0, 4], ["bag_leather", (3, 0), 0, 2], ["bag_leather", (3, 3), 0, 16], ["bag_leather", (6, 0), 0, 3], ["gravestone_shard", (4, 0), 0, 9], ["ice_crystal_low", (6, 0), 0, 18], ["magic_staff", (1, 0), 0, 6], ["magic_staff", (5, 0), 0, 17], ["shortsword", (0, 0), 0, 5], ["shortsword", (2, 0), 0, 7], ["shortsword", (3, 0), 0, 8]]], [34, 3, 5027, 1, [["bag_leather", (0, 0), 0, 1], ["bag_leather", (0, 3), 0, 4], ["bag_leather", (3, 0), 0, 2], ["bag_leather", (3, 3), 0, 16], ["bag_leather", (6, 0), 0, 3], ["gravestone_shard", (4, 0), 0, 9], ["ice_crystal_low", (6, 0), 0, 18], ["magic_staff", (1, 0), 0, 6], ["magic_staff", (5, 0), 0, 17], ["shortsword", (0, 0), 0, 5], ["shortsword", (2, 0), 0, 7], ["shortsword", (3, 0), 0, 8]]]] meta=[9977, 1, 1, [["black_bean", (0, 0), 0, 1]]]
+role=brutus board=[["bag_leather", (0, 0), 0, 2], ["bag_leather", (0, 3), 0, 5], ["bag_leather", (3, 0), 0, 3], ["bag_leather", (3, 3), 0, 11], ["bag_leather", (6, 0), 0, 4], ["gravestone_shard", (4, 0), 0, 10], ["ice_crystal_low", (6, 0), 0, 13], ["magic_staff", (1, 0), 0, 7], ["magic_staff", (5, 0), 0, 12], ["shortsword", (0, 0), 0, 6], ["shortsword", (2, 0), 0, 8], ["shortsword", (3, 0), 0, 9]] warehouse=[] pending=0
+after true 4977 [["bag_leather", (0, 0), 0, 2], ["bag_leather", (0, 3), 0, 5], ["bag_leather", (3, 0), 0, 3], ["bag_leather", (3, 3), 0, 11], ["bag_leather", (6, 0), 0, 4], ["gravestone_shard", (4, 0), 0, 10], ["ice_crystal_low", (6, 0), 0, 13], ["magic_staff", (1, 0), 0, 7], ["magic_staff", (5, 0), 0, 12], ["shortsword", (0, 0), 0, 6], ["shortsword", (2, 0), 0, 8], ["shortsword", (3, 0), 0, 9]]
+overlay 16 SEARCH type=search pending=false
+draw { "found": [&"gravestone_shard", &"smoky_crystal"], "encounter": {  } }
+step { "battles_won": 0, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 }false search [16, 1, 5000, 0] screen=2
+overlay 17 SHOP type=shop pending=false
+step { "battles_won": 0, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 }false shop [17, 2, 5000, 0] screen=2
+overlay 26 PREBATTLE type=battle pending=true
+overlay 26 BATTLE type=battle pending=false
+overlay 26 LOOT type=battle pending=false
+step { "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 }false battle [26, 3, 5027, 1] screen=2
+fee=50
+step { "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 }false extract [34, 4, 5027, 1] screen=2
+extract true
+trip [7, 16, 17, 26, 34] off=false taken=[[9, "gravestone_shard"]] rows=[[7, 0, 5000, 0, [["bag_leather", (0, 0), 0, 1], ["bag_leather", (0, 3), 0, 4], ["bag_leather", (3, 0), 0, 2], ["bag_leather", (6, 0), 0, 3], ["magic_staff", (1, 0), 0, 6], ["shortsword", (0, 0), 0, 5], ["shortsword", (2, 0), 0, 7], ["shortsword", (3, 0), 0, 8]]], [16, 1, 5000, 0, [["bag_leather", (0, 0), 0, 1], ["bag_leather", (0, 3), 0, 4], ["bag_leather", (3, 0), 0, 2], ["bag_leather", (6, 0), 0, 3], ["gravestone_shard", (4, 0), 0, 9], ["magic_staff", (1, 0), 0, 6], ["shortsword", (0, 0), 0, 5], ["shortsword", (2, 0), 0, 7], ["shortsword", (3, 0), 0, 8]]], [17, 2, 5000, 0, [["bag_leather", (0, 0), 0, 1], ["bag_leather", (0, 3), 0, 4], ["bag_leather", (3, 0), 0, 2], ["bag_leather", (6, 0), 0, 3], ["gravestone_shard", (4, 0), 0, 9], ["magic_staff", (1, 0), 0, 6], ["shortsword", (0, 0), 0, 5], ["shortsword", (2, 0), 0, 7], ["shortsword", (3, 0), 0, 8]]], [26, 3, 5027, 1, [["bag_leather", (0, 0), 0, 1], ["bag_leather", (0, 3), 0, 4], ["bag_leather", (3, 0), 0, 2], ["bag_leather", (3, 3), 0, 26], ["bag_leather", (6, 0), 0, 3], ["gravestone_shard", (4, 0), 0, 9], ["ice_crystal_low", (6, 0), 0, 28], ["magic_staff", (1, 0), 0, 6], ["magic_staff", (5, 0), 0, 27], ["shortsword", (0, 0), 0, 5], ["shortsword", (2, 0), 0, 7], ["shortsword", (3, 0), 0, 8]]], [34, 4, 5027, 1, [["bag_leather", (0, 0), 0, 1], ["bag_leather", (0, 3), 0, 4], ["bag_leather", (3, 0), 0, 2], ["bag_leather", (3, 3), 0, 26], ["bag_leather", (6, 0), 0, 3], ["gravestone_shard", (4, 0), 0, 9], ["ice_crystal_low", (6, 0), 0, 28], ["magic_staff", (1, 0), 0, 6], ["magic_staff", (5, 0), 0, 27], ["shortsword", (0, 0), 0, 5], ["shortsword", (2, 0), 0, 7], ["shortsword", (3, 0), 0, 8]]]] meta=[9977, 1, 1, [["black_bean", (0, 0), 0, 1]]]
+role=brutus board=[["bag_leather", (0, 0), 0, 2], ["bag_leather", (0, 3), 0, 5], ["bag_leather", (3, 0), 0, 3], ["bag_leather", (3, 3), 0, 11], ["bag_leather", (6, 0), 0, 4], ["gravestone_shard", (4, 0), 0, 10], ["ice_crystal_low", (6, 0), 0, 13], ["magic_staff", (1, 0), 0, 7], ["magic_staff", (5, 0), 0, 12], ["shortsword", (0, 0), 0, 6], ["shortsword", (2, 0), 0, 8], ["shortsword", (3, 0), 0, 9]] warehouse=[] pending=0
+after false 4977 [["bag_leather", (0, 0), 0, 2], ["bag_leather", (0, 3), 0, 5], ["bag_leather", (3, 0), 0, 3], ["bag_leather", (3, 3), 0, 11], ["bag_leather", (6, 0), 0, 4], ["gravestone_shard", (4, 0), 0, 10], ["ice_crystal_low", (6, 0), 0, 13], ["magic_staff", (1, 0), 0, 7], ["magic_staff", (5, 0), 0, 12], ["shortsword", (0, 0), 0, 6], ["shortsword", (2, 0), 0, 8], ["shortsword", (3, 0), 0, 9]]
+overlay 16 SEARCH type=search pending=false
+draw { "found": [&"gravestone_shard", &"smoky_crystal"], "encounter": {  } }
+step { "battles_won": 0, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 }true search [16, 1, 5000, 0] screen=2
+step { "battles_won": 0, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 }true junction [17, 2, 5000, 0] screen=2
+overlay 26 PREBATTLE type=battle pending=true
+overlay 26 BATTLE type=battle pending=false
+overlay 26 LOOT type=battle pending=false
+step { "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 }true battle [26, 3, 5027, 1] screen=2
+fee=50
+step { "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 }true extract [34, 4, 5027, 1] screen=2
+extract true
+trip [7, 16, 17, 26, 34] off=true taken=[[9, "gravestone_shard"]] rows=[[7, 0, 5000, 0, [["bag_leather", (0, 0), 0, 1], ["bag_leather", (0, 3), 0, 4], ["bag_leather", (3, 0), 0, 2], ["bag_leather", (6, 0), 0, 3], ["magic_staff", (1, 0), 0, 6], ["shortsword", (0, 0), 0, 5], ["shortsword", (2, 0), 0, 7], ["shortsword", (3, 0), 0, 8]]], [16, 1, 5000, 0, [["bag_leather", (0, 0), 0, 1], ["bag_leather", (0, 3), 0, 4], ["bag_leather", (3, 0), 0, 2], ["bag_leather", (6, 0), 0, 3], ["gravestone_shard", (4, 0), 0, 9], ["magic_staff", (1, 0), 0, 6], ["shortsword", (0, 0), 0, 5], ["shortsword", (2, 0), 0, 7], ["shortsword", (3, 0), 0, 8]]], [17, 2, 5000, 0, [["bag_leather", (0, 0), 0, 1], ["bag_leather", (0, 3), 0, 4], ["bag_leather", (3, 0), 0, 2], ["bag_leather", (6, 0), 0, 3], ["gravestone_shard", (4, 0), 0, 9], ["magic_staff", (1, 0), 0, 6], ["shortsword", (0, 0), 0, 5], ["shortsword", (2, 0), 0, 7], ["shortsword", (3, 0), 0, 8]]], [26, 3, 5027, 1, [["bag_leather", (0, 0), 0, 1], ["bag_leather", (0, 3), 0, 4], ["bag_leather", (3, 0), 0, 2], ["bag_leather", (3, 3), 0, 16], ["bag_leather", (6, 0), 0, 3], ["gravestone_shard", (4, 0), 0, 9], ["ice_crystal_low", (6, 0), 0, 18], ["magic_staff", (1, 0), 0, 6], ["magic_staff", (5, 0), 0, 17], ["shortsword", (0, 0), 0, 5], ["shortsword", (2, 0), 0, 7], ["shortsword", (3, 0), 0, 8]]], [34, 4, 5027, 1, [["bag_leather", (0, 0), 0, 1], ["bag_leather", (0, 3), 0, 4], ["bag_leather", (3, 0), 0, 2], ["bag_leather", (3, 3), 0, 16], ["bag_leather", (6, 0), 0, 3], ["gravestone_shard", (4, 0), 0, 9], ["ice_crystal_low", (6, 0), 0, 18], ["magic_staff", (1, 0), 0, 6], ["magic_staff", (5, 0), 0, 17], ["shortsword", (0, 0), 0, 5], ["shortsword", (2, 0), 0, 7], ["shortsword", (3, 0), 0, 8]]]] meta=[9977, 1, 1, [["black_bean", (0, 0), 0, 1]]]
+role=brutus board=[["bag_leather", (0, 0), 0, 2], ["bag_leather", (0, 3), 0, 5], ["bag_leather", (3, 0), 0, 3], ["bag_leather", (3, 3), 0, 11], ["bag_leather", (6, 0), 0, 4], ["gravestone_shard", (4, 0), 0, 10], ["ice_crystal_low", (6, 0), 0, 13], ["magic_staff", (1, 0), 0, 7], ["magic_staff", (5, 0), 0, 12], ["shortsword", (0, 0), 0, 6], ["shortsword", (2, 0), 0, 8], ["shortsword", (3, 0), 0, 9]] warehouse=[] pending=0
+after true 4977 [["bag_leather", (0, 0), 0, 2], ["bag_leather", (0, 3), 0, 5], ["bag_leather", (3, 0), 0, 3], ["bag_leather", (3, 3), 0, 11], ["bag_leather", (6, 0), 0, 4], ["gravestone_shard", (4, 0), 0, 10], ["ice_crystal_low", (6, 0), 0, 13], ["magic_staff", (1, 0), 0, 7], ["magic_staff", (5, 0), 0, 12], ["shortsword", (0, 0), 0, 6], ["shortsword", (2, 0), 0, 8], ["shortsword", (3, 0), 0, 9]]
+最慢套件（仅计方法执行时间）
+  7132.8 ms  68 项  res://tests/ui/test_qacancel.gd
+跳过 0，未覆盖 0
+======================================================
+通过  68 项断言，1 个套件，耗时 9050 ms
+======================================================
+exit=0
+## scene16.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+round=1 checks=2 objects=3013.0 resources=956.0 nodes=12.0
+round=2 checks=4 objects=3013.0 resources=956.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  4 项断言，1 个套件，耗时 3619 ms
+WARNING: 1220 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 788 resources still in use at exit (run with --verbose for details).
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 119 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 54 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 6 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+## scene21.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+round=1 checks=2 objects=3014.0 resources=958.0 nodes=12.0
+round=2 checks=4 objects=3014.0 resources=958.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  4 项断言，1 个套件，耗时 3539 ms
+WARNING: 1223 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 791 resources still in use at exit (run with --verbose for details).
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 119 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 54 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 6 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+## seeds.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: MetaState.absorb: run-1a2850814fd-478eff12 已经结算过，不再发
+live=8 total=8
+live=6 total=8
+round=1 checks=114 objects=3218.0 resources=1309.0 nodes=12.0
+WARNING: MetaState.absorb: run-1a2850836c6-f6b23bfe 已经结算过，不再发
+live=8 total=8
+live=6 total=8
+round=2 checks=228 objects=3218.0 resources=1309.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  228 项断言，2 个套件，耗时 18389 ms
+exit=0
+## trip.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+跳过 0，未覆盖 0
+失败  5 / 44 项断言未通过，另有 0 项未覆盖
+  ✗ [route] complete
+  ✗ [route] complete
+  ✗ [route] complete
+  ✗ [route] complete
+  ✗ [route] same
+exit=1
+## trip2.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+跳过 0，未覆盖 0
+失败  5 / 44 项断言未通过，另有 0 项未覆盖
+  ✗ [route] complete
+  ✗ [route] complete
+  ✗ [route] complete
+  ✗ [route] complete
+  ✗ [route] same
+exit=1
+## trip3.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+跳过 0，未覆盖 0
+通过  44 项断言，1 个套件，耗时 8135 ms
+exit=0
