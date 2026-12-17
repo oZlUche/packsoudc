@@ -36,9 +36,9 @@ static func table() -> String:
 	for row in K.KEYS:
 		lines.append("| %s | %s | %s | %s | %s |" % [row["key"], row["default"], ", ".join(row["deps"]), row["facility"], "; ".join(row["owner"])])
 	lines += ["", "legacy: " + str(K.LEGACY), "", "## actions (for MOD-07)", "",
-		"| action | key | phase | when off | check | submit |", "|---|---|---|---|---|---|"]
+		"| action | key | phase | when off | check | submit | side writes |", "|---|---|---|---|---|---|---|"]
 	for r in R.entry_points():
-		lines.append("| %s | %s | %s | %s | %s | %s |" % [r["action"], r["key"], r["phase"], r["off"], r["check"], r["submit"]])
+		lines.append("| %s | %s | %s | %s | %s | %s | %s |" % [r["action"], r["key"], r["phase"], r["off"], r["check"], r["submit"], r["side"]])
 	var names := R.ACTIONS.keys()
 	names.sort()
 	lines += ["", "## cases (facts: facility open, taken)", ""]

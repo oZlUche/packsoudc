@@ -88,6 +88,19 @@ const ACTIONS: Dictionary = {
 		"check": "GameFlow.abandon_commission", "submit": "Commissions.abandon + save_meta"},
 }
 
+## 提交时原入口顺带写的别家账（MOD-07 接线时按对应键单独判断，不跟着本动作一起放行）
+const SIDE: Dictionary = {
+	"smithy.forge": "_credit_forge -> Commissions.credit (camp.commissions)",
+	"nursery.sow": "_credit_nursery -> Commissions.credit + sync_commissions (camp.commissions)",
+	"nursery.harvest": "_credit_nursery -> Commissions.credit + sync_commissions (camp.commissions)",
+	"commission.report": "sync_commissions -> auto_take + NoticeBoard.first_fill (skip when camp.commissions off)",
+	"commission.claim": "sync_commissions -> auto_take + NoticeBoard.first_fill (skip when camp.commissions off)",
+	"commission.sync": "sync_canteen + sync_nursery (facility fit, not letters)",
+	"tech.upgrade": "_facility_changed (facility levels)",
+	"canteen.eat": "MealModule into run (MOD-07 in-run meal)",
+	"barter.after_run": "Market.restock draws market_seed",
+}
+
 ## 键关就把设施页关上的键（其余键只停自己的动作：补箭、换货、吃饭、研究关了页面照开，已学照看）
 const CLOSES: Array[String] = [K.MARKET, K.ALCHEMY, K.SMITHY, K.NURSERY, K.CANTEEN_COOK]
 
@@ -196,5 +209,6 @@ static func entry_points() -> Array[Dictionary]:
 	names.sort()
 	for n in names:
 		var a: Dictionary = ACTIONS[n]
-		out.append({"action": n, "key": a["key"], "phase": a["phase"], "off": a["off"], "check": a["check"], "submit": a["submit"]})
+		out.append({"action": n, "key": a["key"], "phase": a["phase"], "off": a["off"], "check": a["check"], "submit": a["submit"],
+			"side": SIDE.get(n, "")})
 	return out

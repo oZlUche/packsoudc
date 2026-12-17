@@ -18,38 +18,38 @@ legacy: { "meal": "camp.canteen_eat", "commission": "camp.commissions" }
 
 ## actions (for MOD-07)
 
-| action | key | phase | when off | check | submit |
-|---|---|---|---|---|---|
-| alchemy.dissolve | camp.alchemy | consume | refuse | GameFlow.dissolve_items | Alchemy.dissolve + save_meta |
-| alchemy.preview | camp.alchemy | preview | refuse | GameFlow.alchemy_preview |  |
-| barter.after_run | camp.barter | settle | skip | GameFlow.after_run_market | Market.restock |
-| barter.paid | camp.barter | consume | refuse | GameFlow.refresh_market | Market.refresh + save_meta |
-| canteen.eat | camp.canteen_eat | consume | skip | GameFlow.begin (meal block) | depart_meal ops |
-| canteen.edit | camp.canteen_cook | consume | refuse | GameFlow.canteen_* (pot / menus) | Canteen.* + save_meta |
-| commission.abandon | camp.commissions | consume | keep | GameFlow.abandon_commission | Commissions.abandon + save_meta |
-| commission.arrive | camp.commissions | settle | skip | GameFlow._settle_run | Commissions.arrive |
-| commission.board | camp.commissions | settle | skip | GameFlow._settle_run | NoticeBoard.refresh |
-| commission.claim | camp.commissions | consume | keep | GameFlow.claim_commission | Commissions.claim + save_meta |
-| commission.merge | camp.commissions | settle | skip | GameFlow._settle_run | _merge_commissions |
-| commission.pause | camp.commissions | consume | keep | GameFlow.pause_commission | Commissions.pause + save_meta |
-| commission.report | camp.commissions | consume | keep | GameFlow.report_commission | Commissions.report + save_meta |
-| commission.sync | camp.commissions | settle | skip | GameFlow.sync_commissions | auto_take + NoticeBoard.first_fill |
-| commission.take | camp.commissions | consume | refuse | GameFlow.take_commission | Commissions.take + save_meta |
-| estimate.price |  | preview | keep | Market.price_of (read-only) |  |
-| fletch.quote | camp.fletching | preview | refuse | Fletching.cost_of / total_cost |  |
-| fletch.refill | camp.fletching | consume | refuse | GameFlow.refill_arrows / refill_all_arrows | Fletching.refill + save_meta |
-| market.buy | camp.market | consume | refuse | GameFlow.buy_listed / buy_listed_n / buy_market | Market.buy + save_meta |
-| market.sell | camp.market | consume | refuse | GameFlow.sell_item / sell_bag / sell_selected | warehouse.remove + earn_funds + save_meta |
-| market.view | camp.market | eligible | refuse | GameFlow.facility_open(market) |  |
-| nursery.advance | camp.nursery | settle | skip | GameFlow._settle_run (facility_open nursery) | Nursery.advance(meta, run_id) |
-| nursery.harvest | camp.nursery | consume | refuse | GameFlow.harvest_crop | Nursery.harvest + save_meta |
-| nursery.sow | camp.nursery | consume | refuse | GameFlow.sow_crop / plant_dropped | Nursery.sow + save_meta |
-| preset.price |  | preview | keep | GameFlow.preset_price |  |
-| smithy.forge | camp.smithy | consume | refuse | GameFlow.forge | Smithy.forge + save_meta |
-| tech.derive | camp.tech_effects | settle | skip | TechService.derive caller | TechDef.effect.derive(levels_for_effects) |
-| tech.submit | camp.tech_research | consume | refuse | GameFlow.submit_tech | TechService.submit + save_meta |
-| tech.upgrade | camp.tech_research | consume | refuse | GameFlow.upgrade_tech | TechService.upgrade + derive + save_meta |
-| tech.view |  | eligible | keep | TechService.level (read-only) |  |
+| action | key | phase | when off | check | submit | side writes |
+|---|---|---|---|---|---|---|
+| alchemy.dissolve | camp.alchemy | consume | refuse | GameFlow.dissolve_items | Alchemy.dissolve + save_meta |  |
+| alchemy.preview | camp.alchemy | preview | refuse | GameFlow.alchemy_preview |  |  |
+| barter.after_run | camp.barter | settle | skip | GameFlow.after_run_market | Market.restock | Market.restock draws market_seed |
+| barter.paid | camp.barter | consume | refuse | GameFlow.refresh_market | Market.refresh + save_meta |  |
+| canteen.eat | camp.canteen_eat | consume | skip | GameFlow.begin (meal block) | depart_meal ops | MealModule into run (MOD-07 in-run meal) |
+| canteen.edit | camp.canteen_cook | consume | refuse | GameFlow.canteen_* (pot / menus) | Canteen.* + save_meta |  |
+| commission.abandon | camp.commissions | consume | keep | GameFlow.abandon_commission | Commissions.abandon + save_meta |  |
+| commission.arrive | camp.commissions | settle | skip | GameFlow._settle_run | Commissions.arrive |  |
+| commission.board | camp.commissions | settle | skip | GameFlow._settle_run | NoticeBoard.refresh |  |
+| commission.claim | camp.commissions | consume | keep | GameFlow.claim_commission | Commissions.claim + save_meta | sync_commissions -> auto_take + NoticeBoard.first_fill (skip when camp.commissions off) |
+| commission.merge | camp.commissions | settle | skip | GameFlow._settle_run | _merge_commissions |  |
+| commission.pause | camp.commissions | consume | keep | GameFlow.pause_commission | Commissions.pause + save_meta |  |
+| commission.report | camp.commissions | consume | keep | GameFlow.report_commission | Commissions.report + save_meta | sync_commissions -> auto_take + NoticeBoard.first_fill (skip when camp.commissions off) |
+| commission.sync | camp.commissions | settle | skip | GameFlow.sync_commissions | auto_take + NoticeBoard.first_fill | sync_canteen + sync_nursery (facility fit, not letters) |
+| commission.take | camp.commissions | consume | refuse | GameFlow.take_commission | Commissions.take + save_meta |  |
+| estimate.price |  | preview | keep | Market.price_of (read-only) |  |  |
+| fletch.quote | camp.fletching | preview | refuse | Fletching.cost_of / total_cost |  |  |
+| fletch.refill | camp.fletching | consume | refuse | GameFlow.refill_arrows / refill_all_arrows | Fletching.refill + save_meta |  |
+| market.buy | camp.market | consume | refuse | GameFlow.buy_listed / buy_listed_n / buy_market | Market.buy + save_meta |  |
+| market.sell | camp.market | consume | refuse | GameFlow.sell_item / sell_bag / sell_selected | warehouse.remove + earn_funds + save_meta |  |
+| market.view | camp.market | eligible | refuse | GameFlow.facility_open(market) |  |  |
+| nursery.advance | camp.nursery | settle | skip | GameFlow._settle_run (facility_open nursery) | Nursery.advance(meta, run_id) |  |
+| nursery.harvest | camp.nursery | consume | refuse | GameFlow.harvest_crop | Nursery.harvest + save_meta | _credit_nursery -> Commissions.credit + sync_commissions (camp.commissions) |
+| nursery.sow | camp.nursery | consume | refuse | GameFlow.sow_crop / plant_dropped | Nursery.sow + save_meta | _credit_nursery -> Commissions.credit + sync_commissions (camp.commissions) |
+| preset.price |  | preview | keep | GameFlow.preset_price |  |  |
+| smithy.forge | camp.smithy | consume | refuse | GameFlow.forge | Smithy.forge + save_meta | _credit_forge -> Commissions.credit (camp.commissions) |
+| tech.derive | camp.tech_effects | settle | skip | TechService.derive caller | TechDef.effect.derive(levels_for_effects) |  |
+| tech.submit | camp.tech_research | consume | refuse | GameFlow.submit_tech | TechService.submit + save_meta |  |
+| tech.upgrade | camp.tech_research | consume | refuse | GameFlow.upgrade_tech | TechService.upgrade + derive + save_meta | _facility_changed (facility levels) |
+| tech.view |  | eligible | keep | TechService.level (read-only) |  |  |
 
 ## cases (facts: facility open, taken)
 
