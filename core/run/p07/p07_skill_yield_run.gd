@@ -310,7 +310,9 @@ static func attach_armed(run: RunState, spec: CombatantSpec) -> bool:
 	var a := armed(run)
 	if a.is_empty() or spec == null:
 		return false
-	P07SkillYield.attach(spec, int(a["yielder"]), int(a["receiver"]))
+	var y := int(a["yielder"])
+	var r := int(a["receiver"])
+	P07SkillYield.attach(spec, y, r, piece(run, y).get("at", []), piece(run, r).get("at", []))     # QA-Skill-Log：开战这一刻的格位进战记
 	return true
 
 

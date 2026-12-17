@@ -93,6 +93,7 @@ class _Narration:
 	var _skip := {}
 	## 301：这一刻刚引发的反应那一组（它打的伤害缩进写在下面）
 	var _react: Dictionary = {}
+	var _yield_names := [{}, {}]     # QA-Skill-Log（L1-12 A2）：两方让手两件在战记里的叫法（同名才有）
 	var _sun_g: Dictionary = {}     # P07-L1-05：借明那一下的组（目标实际变化缩进挂在下面）
 	## 472：正在写的这一行是什么类型（[method _event] 按事件先定，跳伤等再改）
 	var kind := "mech"
@@ -165,7 +166,11 @@ class _Narration:
 						_sun_g = _alone(i, e, said)
 				elif P07SkillYieldRunText.handles(e.payload):     # P07-L1-12：让手的开 / 没开、让出、接手、没让的原因
 					var yield_side := e.side
-					var yield_said := P07SkillYieldRunText.log_text(e.payload, func(uid: int) -> String: return _item(yield_side, uid, -1))
+					var named: Dictionary = P07SkillYieldRunText.labels(e.payload, func(uid: int) -> String: return _item(yield_side, uid, -1))
+					if not named.is_empty() and yield_side >= 0 and yield_side < 2:
+						_yield_names[yield_side] = named
+					var own: Dictionary = _yield_names[yield_side] if yield_side >= 0 and yield_side < 2 else {}
+					var yield_said := P07SkillYieldRunText.log_text(e.payload, func(uid: int) -> String: return String(own[uid]) if own.has(uid) else _item(yield_side, uid, -1))
 					if yield_said != "":
 						_alone(i, e, yield_said)
 				elif effect == SkillMomentum.MECHANIC:     # 信仰重构 C / D：信仰机制发生的那一下（连携、烈日……）

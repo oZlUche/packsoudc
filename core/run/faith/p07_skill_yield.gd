@@ -228,7 +228,7 @@ static func _stamina_cost(costs: Array[Cost]) -> ResourceCost:
 ## Put the trial on a compiled side: the yielder's own scheduled rule gets a copy with the yield cooldown (the item's
 ## definition is not touched), and the ledger rule goes in after the side's other rules. Returns whether the yielder's
 ## rule was found (the ledger goes in either way and writes why not)
-static func attach(spec: CombatantSpec, yielder: int, receiver: int) -> bool:
+static func attach(spec: CombatantSpec, yielder: int, receiver: int, y_at: Array = [], r_at: Array = []) -> bool:
 	var wrapped := false
 	var item := spec.item_of(yielder)
 	if item != null and yielder != receiver:
@@ -243,7 +243,7 @@ static func attach(spec: CombatantSpec, yielder: int, receiver: int) -> bool:
 			else:
 				rules.append(rule)
 		item.rules = rules
-	spec.set_rules.append(P07SkillYieldEffect.rule_for(yielder, receiver))
+	spec.set_rules.append(P07SkillYieldEffect.rule_for(yielder, receiver, y_at, r_at))     # QA-Skill-Log：开战时格位（可空）
 	return wrapped
 
 
