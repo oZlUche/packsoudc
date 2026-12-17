@@ -1,0 +1,32 @@
+## m1 window line removed
+失败  16 / 33 项断言未通过，另有 0 项未覆盖
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] zh small：初到 33 个签，能按的拿焦点、灰的不拿（不符：srole:andreus, srole:marcus, scard:01S4, scard:01S5, scard:01S3, stread:0, stread:1, stread:2, stread:3, sopt:empty, sopt:blocked, sopt:hidden, sopt:narrow, afree, afight, afeint, aambush, asteal, o1, o2, o3, tswap, tsave, tload, tundo, rfirst, robserve, rcaught, rstay, rmarcus, rmarcus_fail, rempty）
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] zh small：行动键可聚焦 = 可按（{ "slip": [true, 0], "chaos": [true, 0], "fight": [false, 0], "feint": [false, 0], "ambush": [true, 0], "steal": [true, 0] }）
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] zh small：Tab 一路走得到开战与假退（, , , , , , , , , , , , ）
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] zh small：在假退上按回车：选中、出确认栏，列表重建后焦点仍在假退（已选深石）
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] en small：初到 33 个签，能按的拿焦点、灰的不拿（不符：srole:andreus, srole:marcus, scard:01S4, scard:01S5, scard:01S3, stread:0, stread:1, stread:2, stread:3, sopt:empty, sopt:blocked, sopt:hidden, sopt:narrow, afree, afight, afeint, aambush, asteal, o1, o2, o3, tswap, tsave, tload, tundo, rfirst, robserve, rcaught, rstay, rmarcus, rmarcus_fail, rempty）
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] en small：行动键可聚焦 = 可按（{ "slip": [true, 0], "chaos": [true, 0], "fight": [false, 0], "feint": [false, 0], "ambush": [true, 0], "steal": [true, 0] }）
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] en small：Tab 一路走得到开战与假退（, , , , , , , , , , , , ）
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] en small：在假退上按回车：选中、出确认栏，列表重建后焦点仍在假退（已选深石）
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] zh large：初到 33 个签，能按的拿焦点、灰的不拿（不符：srole:andreus, srole:marcus, scard:01S4, scard:01S5, scard:01S3, stread:0, stread:1, stread:2, stread:3, sopt:empty, sopt:blocked, sopt:hidden, sopt:narrow, afree, afight, afeint, aambush, asteal, o1, o2, o3, tswap, tsave, tload, tundo, rfirst, robserve, rcaught, rstay, rmarcus, rmarcus_fail, rempty）
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] zh large：行动键可聚焦 = 可按（{ "slip": [true, 0], "chaos": [true, 0], "fight": [false, 0], "feint": [false, 0], "ambush": [true, 0], "steal": [true, 0] }）
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] zh large：Tab 一路走得到开战与假退（, , , , , , , , , , , , ）
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] zh large：在假退上按回车：选中、出确认栏，列表重建后焦点仍在假退（已选深石）
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] en large：初到 33 个签，能按的拿焦点、灰的不拿（不符：srole:andreus, srole:marcus, scard:01S4, scard:01S5, scard:01S3, stread:0, stread:1, stread:2, stread:3, sopt:empty, sopt:blocked, sopt:hidden, sopt:narrow, afree, afight, afeint, aambush, asteal, o1, o2, o3, tswap, tsave, tload, tundo, rfirst, robserve, rcaught, rstay, rmarcus, rmarcus_fail, rempty）
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] en large：行动键可聚焦 = 可按（{ "slip": [true, 0], "chaos": [true, 0], "fight": [false, 0], "feint": [false, 0], "ambush": [true, 0], "steal": [true, 0] }）
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] en large：Tab 一路走得到开战与假退（, , , , , , , , , , , , ）
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] en large：在假退上按回车：选中、出确认栏，列表重建后焦点仍在假退（已选深石）
+## m2 greyed chips also focusable
+失败  12 / 33 项断言未通过，另有 0 项未覆盖
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] zh small：初到 33 个签，能按的拿焦点、灰的不拿（不符：achaos）
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] zh small：行动键可聚焦 = 可按（{ "slip": [true, 2], "chaos": [true, 2], "fight": [false, 2], "feint": [false, 2], "ambush": [true, 2], "steal": [true, 2] }）
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] zh small：Tab 走到的签都能按
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] en small：初到 33 个签，能按的拿焦点、灰的不拿（不符：achaos）
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] en small：行动键可聚焦 = 可按（{ "slip": [true, 2], "chaos": [true, 2], "fight": [false, 2], "feint": [false, 2], "ambush": [true, 2], "steal": [true, 2] }）
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] en small：Tab 走到的签都能按
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] zh large：初到 33 个签，能按的拿焦点、灰的不拿（不符：achaos）
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] zh large：行动键可聚焦 = 可按（{ "slip": [true, 2], "chaos": [true, 2], "fight": [false, 2], "feint": [false, 2], "ambush": [true, 2], "steal": [true, 2] }）
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] zh large：Tab 走到的签都能按
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] en large：初到 33 个签，能按的拿焦点、灰的不拿（不符：achaos）
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] en large：行动键可聚焦 = 可按（{ "slip": [true, 2], "chaos": [true, 2], "fight": [false, 2], "feint": [false, 2], "ambush": [true, 2], "steal": [true, 2] }）
+  ✗ [QA-Action-Feint · L2-13 演练窗的签（中、英，小、大号）：能按的拿焦点画金框、置灰的不拿；失手路线开战与假退都能 Tab 到；Tab 不选不发；回车选假退出确认栏，焦点留在假退；别处石片签不变] en large：Tab 走到的签都能按
