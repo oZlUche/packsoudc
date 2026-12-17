@@ -1,10 +1,10 @@
-# MOD-46、58、56 独立复现与游走预览核对
+# MOD-46、52、58、56 独立复现与游走预览核对
 
 2026-12-17 · main `45fa59517` · [原单与排队](../../collaboration/qa/未解决区/QA-Entrust-Coverage.md#qa-1914) · [探针](evidence/2026-12-17-qa-lock-lean/) · [日志](evidence/2026-12-17-qa-lock-lean/results.txt)
 
-Linux Godot 4.7.1.stable.official.a13da4feb，五个隔离副本，分进程 HOME 与 XDG，复用同版资源缓存。各取对应头的项目文件。31 指 #1859 `53e42e932` 的 core/run/mod_31 和 p07_action_ledger 系列脚本，30 指 #1856 `a7f159cd4` 的 core/run/mod_30 和 p07_action_choice、p07_action_choice_practice，34 指 #1885 `c160adfb2` 的 core/run/mod_34 和 p07_trial_dodge，均含 UID。
+Linux Godot 4.7.1.stable.official.a13da4feb，首批五个隔离副本，分进程 HOME 与 XDG，复用同版资源缓存。各取对应头的项目文件。31 指 #1859 `53e42e932` 的 core/run/mod_31 和 p07_action_ledger 系列脚本，30 指 #1856 `a7f159cd4` 的 core/run/mod_30 和 p07_action_choice、p07_action_choice_practice，34 指 #1885 `c160adfb2` 的 core/run/mod_34 和 p07_trial_dodge，均含 UID。
 
-每版执行 `godot --headless --path <副本> --import`，导入退出 0。原套执行 `godot --headless --path <副本> -s res://tests/run_tests.gd -- test_mod_<编号>`。独立探针去掉 .txt 放入副本根目录，执行 `godot --headless --path <副本> -s res://<探针>.gd`。原套均跳过 0，除 56 外自报未覆盖 0。探针独立返回退出码。
+每版执行 `godot --headless --path <副本> --import`，导入退出 0。原套执行 `godot --headless --path <副本> -s res://tests/run_tests.gd -- test_mod_<编号>`。独立探针去掉 .txt 放入副本根目录，执行 `godot --headless --path <副本> -s res://<探针>.gd`。首批原套均跳过 0，除 56 外自报未覆盖 0。探针独立返回退出码。
 
 ## P2 轻步持牌锁
 
@@ -29,3 +29,9 @@ p56 用正常 open 起档，供选拒绝且状态不变，迎战与偷袭均成�
 ## MOD-54 封顶预览
 
 [#1902](https://github.com/oZlUche/packsoudc/pull/1902) `3206884c9` 的 54、38 与本轮 58 所带版本文件一致。check.gd 三份后供选不含游走，底层用上限减当前份数再减一，得到 -1。直接调用 preview_text，中英文均生成负数，见日志。未确认正式窗口会展示此不可选项，建议接入时只渲染可选项。未运行全量阶段回归、图形、真人或实机。
+
+## 增量移交 · P2 MOD-52 借势战斗锁
+
+main `be4aa9c5f` 新增[移交](2026-12-17-module-reserve.md)。另取 [#1913](https://github.com/oZlUche/packsoudc/pull/1913) `b5f371120af9be4d3aab2f5cb89003a344414f33` 的五个新增项目文件与原基线 `1d22d3567`，配同版 31。导入退出 0。test_mod_52 通过 30 项，退出 0，跳过 1 项无 31 的 run_alone，未覆盖 0。run_plan 原本将战中一份升至三份计为成功。
+
+p52 从一份借势起步，分别在有、无待选时开战，调用本模块 round_trip 两轮。锁定期新开、选择、跳过均成功且改变状态，共六处失败，退出 1。实持可升至二份，本场方案仍按一份。已成交请求重放未变更状态，另从未违规状态结束战斗后合法领取并重发，实持和下场方案均为二份。应单独拦截锁定期新写入，保留重放和待领权益。待修后补核随机流、关效果闪避、满耐截断。未验证正式界面、真人、实机或阶段全量。
