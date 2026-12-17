@@ -170,3 +170,8 @@
 ### 12 月 16 日 · L1-18 A1 退出对照
 
 [#1677](https://github.com/oZlUche/packsoudc/pull/1677) a0d36933c，[入口与输出](../../../reports/testing/2026-12-16-p07-loan-ten.md)。无头两套件 101 项、退出 0，ObjectDB 60621、资源 5655。中文中号六帧全部写出后退出 0，ObjectDB 11494、资源 5661，另有着色器、纹理、RenderingServer 与 RID 清理日志。沿本单核退出与连续使用，不能由退出数字推出局内增长。取帧脚本直接选出生点后残留选点提示，核演示清理和正常进入的区别。
+
+<a id="honor-exit"></a>
+### 12 月 17 日 · L1-21 A1 退出样本
+
+[#1724](https://github.com/oZlUche/packsoudc/pull/1724) `6fa09d786`，无头地图背包换位 30 项通过，退出 0。ObjectDB 11256、资源 5535，另有 PagedAllocator 和 RID 退出日志。[命令和输出](../../../reports/testing/2026-12-17-p07-honor-scout-guard.md)。沿本单核对退出与连续使用，单次退出不能说明局内持续增长，不阻塞 A2。
