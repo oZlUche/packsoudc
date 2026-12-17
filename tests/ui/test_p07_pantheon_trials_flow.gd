@@ -10,6 +10,7 @@ extends RefCounted
 const Groups := preload("res://tests/ui/test_p07_pantheon_groups_flow.gd")
 const Play := preload("res://tests/ui/test_p07_pantheon_play_flow.gd")
 const Picker := preload("res://tests/ui/test_p07_trial_picker.gd")
+const PantheonPanelScript := preload("res://ui/game/pantheon_panel.gd")
 const PREFIX := "p07_pantheon_trials"
 const EARTH := "earth.share_guard"
 const HUNT := "hunt.split_marks"
@@ -185,3 +186,204 @@ static func frame_close_all(t: TestCase, root: Window) -> void:
 	w.free()
 	d["w"] = null
 	Groups._done(d)
+
+
+## 读档后重开：同一份存档另起一局游戏（[param prefix] 下的账号、设置都还在）
+static func _reopen(t: TestCase, root: Window, prefix: String) -> Dictionary:
+	var g := Groups.Formal.game(root, prefix, true)
+	var flow: GameFlow = g.flow
+	flow.settings.earth_trial = true
+	var p := Play._panel(flow, root, PantheonPanelScript.VIEW)
+	var w := p.open_play() as P07PantheonGroupsWindow
+	t.not_null(w, "读档后开出分组目录")
+	return {"g": g, "flow": flow, "p": p, "w": w}
+
+
+## [param host] 底下某类窗的个数（双击不多开）
+static func _count(host: Node, cls: String) -> int:
+	return host.find_children("*", "Window", true, false).filter(func(n: Node) -> bool: return Groups._window_name(n as Window) == cls).size()
+
+
+static func frame_a2_back(t: TestCase, root: Window) -> void:
+	t.begin("P07-T07 A2 · 回到刚才的位置（中、英，信号驱动）：目录中段开选单 → 大地移盾、Esc 回原行 → 狩猎换标记对照、返回 → 选单返回 → 目录原组、原滚动、焦点回「想试什么？」；万神院页的选神与页签不动；再进不沿用答案")
+	var keep_lang := UiText.lang
+	for lang in ["zh", "en"]:
+		var d := Groups._open(t, root, PREFIX + "_a2_" + lang, lang)
+		var w: P07PantheonGroupsWindow = d["w"]
+		var flow: GameFlow = d["flow"]
+		var panel: Control = d["p"]
+		if w == null or w.trials_key == null:
+			Groups._done(d)
+			continue
+		Picker._mute(root, true)
+		var page0 := [panel.get("selected"), panel.get("mode"), panel.visible]
+		w.set_group(P07PantheonGroups.ROLES)     # 中段：在角色组、往下滚了一截
+		w.scroll().scroll_vertical = 40
+		var kept := w.scroll().scroll_vertical
+		var before := _meta(flow)
+		w.trials_key.pressed.emit()
+		var p := w.practice as P07TrialPickerWindow
+		if p == null:
+			t.check(false, "%s：开出目标选单" % lang)
+			Groups._done(d)
+			continue
+		(p.row_keys[EARTH] as Button).pressed.emit()
+		(p.go_keys[EARTH] as Button).pressed.emit()
+		var e := p.child as P07EarthDemoWindow
+		if e != null:
+			_move_earth(e)
+			t.check(not P07EarthDemo.at_start(e.current()), "%s：大地：A 盾挪了一格" % lang)
+			_esc_key(e, "_handle")
+		p.settle()
+		t.check(p.visible and p.child == null and p.selected == EARTH and (p.go_keys[EARTH] as Button).has_focus(), "%s：大地 Esc：回选单原行，焦点在它的「去试试」" % lang)
+		(p.row_keys[HUNT] as Button).pressed.emit()
+		(p.go_keys[HUNT] as Button).pressed.emit()
+		var h := p.child as P07TrialHuntWindow
+		if h != null:
+			var second: StringName = h.targets().filter(func(m: StringName) -> bool: return m != h.primary)[0]
+			h.pick_secondary(second)     # 换标记：第二档改拆另一项
+			var got := h.fight()
+			t.eq(got, P07TrialHunt.attempt(P07TrialHunt.S_FULL, h.primary, second, P07TrialHunt.L_LONG), "%s：狩猎：换标记打一场，与原计算对照一致" % lang)
+			h.back_key.pressed.emit()
+		p.settle()
+		t.check(p.visible and p.child == null and p.selected == HUNT and (p.go_keys[HUNT] as Button).has_focus(), "%s：狩猎返回：回选单原行，焦点在它的「去试试」" % lang)
+		p.back_key.pressed.emit()
+		_gone(p)
+		t.eq([w.visible, w.practice, w.group, w.scroll().scroll_vertical], [true, null, P07PantheonGroups.ROLES, kept], "%s：选单返回：目录原组（角色）、原滚动" % lang)
+		t.check(w.trials_key.has_focus(), "%s：焦点回「想试什么？」" % lang)
+		t.eq([panel.get("selected"), panel.get("mode"), panel.visible], page0, "%s：万神院页的选神（草稿）与页签不动，没退出万神院页" % lang)
+		w.trials_key.pressed.emit()
+		var p2 := w.practice as P07TrialPickerWindow
+		t.check(p2 != null and p2 != p and p2.selected == "" and p2.child == null, "%s：再进：新选单，没有上次选中的行" % lang)
+		if p2 != null:
+			var e2 := p2.go_to(EARTH) as P07EarthDemoWindow
+			t.check(e2 != null and P07EarthDemo.at_start(e2.current()), "%s：再进大地：从开头摆法开始，不沿用上次挪的盾" % lang)
+			if e2 != null:
+				_esc_key(e2, "_handle")
+			var h2 := p2.go_to(HUNT) as P07TrialHuntWindow
+			t.check(h2 != null and h2.secondary == &"" and h2.result.is_empty(), "%s：再进狩猎：没有上次的第二目标与结果" % lang)
+			if h2 != null:
+				_esc_action(h2)
+			_esc_key(p2, "_handle")     # 选单自己的 Esc = 返回
+			_gone(p2)
+		t.check(w.visible and w.trials_key.has_focus() and w.group == P07PantheonGroups.ROLES, "%s：选单 Esc 与返回同义：回目录原组，焦点回入口" % lang)
+		t.check(_meta(flow) == before, "%s：账号、存档文件、物品编号都没动" % lang)
+		Picker._mute(root, false)
+		Groups._done(d)
+	UiText.lang = keep_lang
+
+
+static func frame_a2_edges(t: TestCase, root: Window) -> void:
+	t.begin("P07-T07 A2 · 边界（信号驱动）：迟到的旧回调、快速双击、资格失效（取同组相邻项）、两项全空、候选关、初次全空不给入口、读档重取资格不恢复旧窗")
+	var d := Groups._open(t, root, PREFIX + "_edge")
+	var w: P07PantheonGroupsWindow = d["w"]
+	var flow: GameFlow = d["flow"]
+	if w == null or w.trials_key == null:
+		Groups._done(d)
+		return
+	Picker._mute(root, true)
+	var host := w.get_parent()
+	# 快速双击
+	w.trials_key.pressed.emit()
+	var p := w.practice as P07TrialPickerWindow
+	w.trials_key.pressed.emit()
+	t.check(p != null and w.practice == p and w.open_trials() == null and _count(host, "P07TrialPickerWindow") == 1, "「想试什么？」连按：只开一张选单")
+	if p == null:
+		Groups._done(d)
+		return
+	(p.go_keys[HUNT] as Button).pressed.emit()
+	var h := p.child as P07TrialHuntWindow
+	(p.go_keys[HUNT] as Button).pressed.emit()
+	t.check(h != null and p.child == h and _count(host, "P07TrialHuntWindow") == 1, "「去试试」连按：只开一份狩猎试题")
+	# 迟到的旧回调
+	var old_exit: Callable = h.on_exit
+	_esc_action(h)
+	var e := p.go_to(EARTH) as P07EarthDemoWindow
+	var old_end: Callable = e.on_end
+	var old_all: Callable = e.on_close_all
+	old_exit.call(P07TrialHuntWindow.EXIT_ALL)
+	t.check(p.child == e and not p.visible and not p.is_queued_for_deletion() and w.practice == p, "狩猎的旧退出回调晚到（结束整组）：选单、大地都不动")
+	_esc_key(e, "_handle")
+	(p.go_keys[HUNT] as Button).pressed.emit()
+	var h2 := p.child as P07TrialHuntWindow
+	old_end.call()
+	old_all.call()
+	t.check(p.child == h2 and h2 != null and not h2.is_closed() and not p.is_queued_for_deletion(), "大地的旧返回 / 旧结束回调晚到：新开的狩猎不被关、选单不重开")
+	# 资格失效：狩猎开着时狩猎没了 → 回来停在相邻的大地
+	var defs := flow.faith_defs.duplicate()
+	flow.faith_defs.erase(&"hunt")
+	h2.back_key.pressed.emit()
+	t.eq([p.listed, p.selected, p.child], [[EARTH], EARTH, null], "狩猎回来时已不能开：拿掉那一行，停在相邻的大地")
+	t.eq(p.snapshot()["note"], P07TrialPickerWindow.tx("moved") % P07PantheonTrials.tx("hunt_title"), "说明那一项打不开了，已停在相邻的一项")
+	flow.faith_defs = defs.duplicate()
+	var items := flow.items
+	(p.go_keys[EARTH] as Button).pressed.emit()
+	e = p.child as P07EarthDemoWindow
+	flow.items = null     # 构造：大地开着时双盾内容没了
+	if e != null:
+		_esc_key(e, "_handle")
+	t.eq([p.listed, p.selected], [[HUNT], HUNT], "大地回来时已不能开：停在后一项狩猎（先往后）")
+	# 两项全空
+	(p.go_keys[HUNT] as Button).pressed.emit()
+	h = p.child as P07TrialHuntWindow
+	flow.faith_defs.erase(&"hunt")
+	if h != null:
+		h.back_key.pressed.emit()
+	p.settle()
+	t.eq([p.listed, p.selected, p.scroll.visible, p._empty.visible], [[] as Array[String], "", false, true], "两项全空：没有行，只有说明")
+	t.check(p.back_key.visible and p.back_key.has_focus(), "只留【返回】，焦点在它上面")
+	p.back_key.pressed.emit()
+	_gone(p)
+	t.check(w.visible and w.trials_key.visible and w.trials_key.has_focus(), "回目录：「想试什么？」还在（选单里会写明没有能开的）")
+	w.trials_key.pressed.emit()
+	p = w.practice as P07TrialPickerWindow
+	t.check(p != null and p.listed.is_empty() and p._empty.visible and p.back_key.has_focus(), "再开：空选单只留返回和说明")
+	if p != null:
+		p.close_back()
+		_gone(p)
+	w.free()
+	d["w"] = null
+	var none := (d["p"] as Node).open_play() as P07PantheonGroupsWindow
+	t.check(none != null and none.trials_key == null and none.find_child(P07PantheonTrials.KEY_NAME, true, false) == null, "初次两项全空：目录不给「想试什么？」")
+	if none != null:
+		none.free()
+	flow.items = items
+	flow.faith_defs = defs
+	# 候选关：试摆开着时关掉 → 回来选单全空；再回目录只剩【返回】
+	w = (d["p"] as Node).open_play() as P07PantheonGroupsWindow
+	d["w"] = w
+	p = w.open_trials() as P07TrialPickerWindow
+	e = p.go_to(EARTH) as P07EarthDemoWindow if p != null else null
+	flow.settings.earth_trial = false
+	if e != null:
+		_esc_key(e, "_handle")
+	t.check(p != null and p.listed.is_empty() and p._empty.visible, "候选关了：选单回来时两项都拿掉，只留说明与返回")
+	if p != null:
+		p.close_back()
+		_gone(p)
+	t.check(w.ids().is_empty() and not w.trials_key.visible and w.back_key.has_focus(), "回目录：候选关了，没有行，「想试什么？」也不给，只剩【返回】")
+	flow.settings.earth_trial = true
+	w.free()
+	w = (d["p"] as Node).open_play() as P07PantheonGroupsWindow
+	d["w"] = w
+	# 读档：开着选单与狩猎时离开，同一份存档另起；资格重读，不恢复旧窗
+	p = w.open_trials() as P07TrialPickerWindow
+	t.check(p != null and p.go_to(HUNT) != null, "读档前：选单与狩猎开着")
+	flow.faith_defs.erase(&"hunt")     # 构造：旧局里狩猎没了（不写存档）
+	var prefix := PREFIX + "_edge"
+	w.free()
+	d["w"] = null
+	Groups._done(d)
+	var d2 := _reopen(t, root, prefix)
+	var w2: P07PantheonGroupsWindow = d2["w"]
+	t.check(w2 != null and w2.practice == null and w2.visible and w2.trials_key != null and w2.trials_key.visible, "读档后：目录照常开，「想试什么？」按新档资格给")
+	t.eq(_count(root, "P07TrialPickerWindow") + _count(root, "P07TrialHuntWindow"), 0, "旧选单、旧试摆不跨档恢复")
+	if w2 != null:
+		w2.trials_key.pressed.emit()
+		var p3 := w2.practice as P07TrialPickerWindow
+		t.check(p3 != null and p3.listed == [EARTH, HUNT] and p3.selected == "" and p3.child == null, "重新取资格：两项都在，没选中、没开窗")
+		if p3 != null:
+			p3.close_back()
+			_gone(p3)
+	Picker._mute(root, false)
+	Groups._done(d2)

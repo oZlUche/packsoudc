@@ -33,7 +33,7 @@ static func run_ready(t: TestCase) -> void:
 	f.items = items
 	f.faith_defs = defs
 	f.settings.earth_trial = false
-	t.check(not T.open(f) and T.ready_ids(f) == T.IDS, "候选关着：不给入口（两项本身仍能开）")
+	t.check(not T.open(f) and T.ready_ids(f).is_empty(), "候选关着：两项都不能开，不给入口")
 	t.check(not T.ready(null, T.EARTH) and not T.ready(f, "sun.carry"), "没有流程 / 不认识的项：不算")
 	t.eq(P07TrialPickerEntries.all(f.items).map(func(e: Dictionary) -> String: return String(e["id"])), [T.EARTH], "T06 自己的入口仍只给大地（不开新注册表）")
 

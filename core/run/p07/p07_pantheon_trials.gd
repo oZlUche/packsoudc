@@ -18,8 +18,7 @@ const TEXT := {
 	"hunt_t1": {"zh": "对手带着护甲，每秒还会恢复", "en": "The foe wears armor and recovers every second"},
 	"hunt_t2": {"zh": "拆解分两档：第一档拆你选的那一项", "en": "Dismantle comes in two stages: stage one takes apart what you choose"},
 	"hunt_t3": {"zh": "可以试用规则「分标」：第二档改拆另一项", "en": "You may try the rule \"Split the Mark\": stage two takes apart another one"},
-	"hunt_about": {"zh": "打开免费狩猎试题：先选两个目标，点「打一场对照」看原样和你的选择并排。返回或退出键回到这里；标题栏的关闭键结束整次试摆。",
-		"en": "Opens the free hunt trial: choose two targets and press \"Fight\" to see the original and your choice side by side. Back or Esc comes back here; the title-bar close ends the whole trial."},
+	"hunt_about": {"zh": "选好两个目标打一场，原样和你的选择并排看。", "en": "Pick two targets and fight: the original and your choice side by side."},
 	"earth_tag": {"zh": "大地 · 双盾试摆", "en": "Earth · two-shield trial"},
 	"back_picker": {"zh": "返回目标选单", "en": "Back to the goals"},
 }
@@ -29,9 +28,9 @@ static func tx(key: String) -> String:
 	return UiText.pick(TEXT[key], key) if TEXT.has(key) else key
 
 
-## 这一项此刻能不能开（选单列出时、按「去试试」时各问一次）
+## 这一项此刻能不能开（选单列出时、按「去试试」时、试摆回来时各问一次）；候选开关关了 = 两项都不能开
 static func ready(flow: GameFlow, id: String) -> bool:
-	if flow == null:
+	if flow == null or flow.settings == null or not flow.settings.earth_trial:
 		return false
 	match id:
 		EARTH:
@@ -52,4 +51,4 @@ static func ready_ids(flow: GameFlow) -> Array[String]:
 
 ## 目录给不给「想试什么？」：候选开关开着、至少一项能开（初次全空就不给）
 static func open(flow: GameFlow) -> bool:
-	return flow != null and flow.settings != null and flow.settings.earth_trial and not ready_ids(flow).is_empty()
+	return not ready_ids(flow).is_empty()
