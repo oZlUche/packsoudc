@@ -1,0 +1,12 @@
+只跑含「test_qa_enemy_preview_uid」的套件：1 个
+最慢套件（仅计方法执行时间）
+通过  518 项断言，1 个套件，耗时 11594 ms
+套件统计 /tmp/gepu/godot_suite_stats.json
+  ✗ 168 字体：「奶 res://tools/field_kit/alchemy.gd」不在字集里 —— 重跑 python3 tools/font_charset.py 与 tools/subset_fonts.sh
+  ✗ 168 字体：「酪 res://tools/field_kit/alchemy.gd」不在字集里 —— 重跑 python3 tools/font_charset.py 与 tools/subset_fonts.sh
+  ✗ 168 字体：「俯 res://tools/field_kit/alchemy.gd」不在字集里 —— 重跑 python3 tools/font_charset.py 与 tools/subset_fonts.sh
+  ✗ 168 字体：正文字体缺「奶 res://tools/field_kit/alchemy.gd」—— 子集过期了，重跑 tools/subset_fonts.sh
+  ✗ 168 字体：正文字体缺「酪 res://tools/field_kit/alchemy.gd」—— 子集过期了，重跑 tools/subset_fonts.sh
+  ✗ 168 字体：正文字体缺「俯 res://tools/field_kit/alchemy.gd」—— 子集过期了，重跑 tools/subset_fonts.sh
+EXIT=1
+EXIT=1
