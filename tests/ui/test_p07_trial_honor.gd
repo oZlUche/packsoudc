@@ -313,6 +313,12 @@ static func frame_trial_honor_fit(t: TestCase, root: Window) -> void:
 				var g := w.board_grid.get_global_rect()
 				t.check(g.end.x <= list.end.x - W.PAD + 0.5 and g.position.x >= list.position.x - 0.5, "%s %s：棋盘在左栏里" % [tag, step])
 				t.eq([W.scroll_of(w._list).scroll_horizontal, W.scroll_of(w._right).scroll_horizontal], [0, 0], "%s %s：两栏不横着滚" % [tag, step])
+				if not w.hint_lines().is_empty():
+					for _i in 6:
+						w._process(0.0)
+						T0._lay_out(stone)
+					var tail := w._hint_tail.get_global_rect()
+					t.check(right.grow(0.5).encloses(tail), "%s %s：按提示后右栏滚到最后一条提示（%s 在 %s 里）" % [tag, step, tail, right])
 			_close(w)
 	UiText.lang = keep_lang
 	UiTheme.set_text_size(keep_size)

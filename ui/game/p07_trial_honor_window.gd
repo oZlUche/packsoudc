@@ -142,6 +142,9 @@ var _follow := 0
 var _anchor: Control = null
 var _keep_left := 0
 var _built_for := ""
+## The last hint line: a press of [Hint] scrolls the right column to it
+var _hint_tail: Label = null
+var _reveal: Control = null
 var _seen := ""
 var _pview: Dictionary = {}
 var _bnow: GridInventory = null
@@ -343,6 +346,7 @@ func hint() -> void:
 		return
 	hint_level = mini(hint_level + 1, P07TrialHonor.HINT_MAX)
 	_refresh()
+	_reveal = _hint_tail
 
 
 func can_hint() -> bool:
@@ -809,8 +813,9 @@ func _refresh_right() -> void:
 	var hist := history_line()
 	if hist != "":
 		_line_in(_right, hist, 13, DIM)
+	_hint_tail = null
 	for line in hint_lines():
-		_line_in(_right, line, 15, INK)
+		_hint_tail = _line_in(_right, line, 15, INK)
 
 
 func _refresh_keys() -> void:
@@ -826,6 +831,7 @@ func _refresh() -> void:
 		return
 	_keep_left = scroll_of(_list).scroll_vertical
 	_anchor = null
+	_reveal = null
 	_refresh_top()
 	_refresh_facts()
 	_refresh_board()
@@ -841,6 +847,8 @@ func _process(_delta: float) -> void:
 		set_process(false)
 		return
 	_follow -= 1
+	if is_instance_valid(_reveal) and _reveal.is_inside_tree():
+		scroll_of(_right).ensure_control_visible(_reveal)
 	var sc := scroll_of(_list)
 	var focus := gui_get_focus_owner()
 	if is_instance_valid(focus) and sc.is_ancestor_of(focus):
