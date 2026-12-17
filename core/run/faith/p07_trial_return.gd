@@ -168,18 +168,18 @@ static func _no(t: Dictionary, why: String) -> Dictionary:
 	return {"ok": false, "why": why, "trial": t, "res": null}
 
 
-static func _with(t: Dictionary, act: Dictionary) -> Dictionary:
+static func _with(t: Dictionary, ask: Dictionary) -> Dictionary:
 	var n := t.duplicate(true)
-	(n["acts"] as Array).append(act)
+	(n["acts"] as Array).append(ask)
 	return n
 
 
-## Why [param act] is refused now ("" = it can be done)
-static func why_not(t: Dictionary, act: Dictionary) -> String:
+## Why [param ask] is refused now ("" = it can be done)
+static func why_not(t: Dictionary, ask: Dictionary) -> String:
 	var s := run(String(t["sample"]), t["acts"])
 	var p: P07ScavengerReturnPractice = s["p"]
 	var left := int(s["left"])
-	var kind := String(act.get("a", ""))
+	var kind := String(ask.get("a", ""))
 	if bool(s["end"]):
 		return W_AT_END
 	match kind:
@@ -198,7 +198,7 @@ static func why_not(t: Dictionary, act: Dictionary) -> String:
 		"step":
 			if p.busy_why() != "":
 				return W_PENDING
-			var to := int(act.get("to", -1))
+			var to := int(ask.get("to", -1))
 			var intent := MapNavigator.resolve_step(p.graph(), p.here(), to)
 			if intent == null:
 				return W_NO_ROAD
@@ -208,7 +208,7 @@ static func why_not(t: Dictionary, act: Dictionary) -> String:
 		"walk":
 			if p.busy_why() != "":
 				return W_PENDING
-			var to := int(act.get("to", -1))
+			var to := int(ask.get("to", -1))
 			var route := p.walk_path(to)
 			if route.is_empty():
 				return W_NO_ROAD
