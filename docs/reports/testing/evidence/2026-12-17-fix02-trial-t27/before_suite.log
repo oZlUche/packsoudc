@@ -1,0 +1,68 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/test_p07_trial_casework」的套件：3 个
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_p07_trial_casework.gd:58)
+       [1] frame_trial_casework_flow (res://tests/ui/test_p07_trial_casework.gd:116)
+       [2] _invoke (res://tests/run_tests.gd:101)
+       [3] _process (res://tests/run_tests.gd:194)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_p07_trial_casework.gd:58)
+       [1] frame_trial_casework_flow (res://tests/ui/test_p07_trial_casework.gd:116)
+       [2] _invoke (res://tests/run_tests.gd:101)
+       [3] _process (res://tests/run_tests.gd:194)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_p07_trial_casework.gd:58)
+       [1] frame_trial_casework_flow (res://tests/ui/test_p07_trial_casework.gd:109)
+       [2] _invoke (res://tests/run_tests.gd:101)
+       [3] _process (res://tests/run_tests.gd:194)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_p07_trial_casework.gd:58)
+       [1] frame_trial_casework_flow (res://tests/ui/test_p07_trial_casework.gd:109)
+       [2] _invoke (res://tests/run_tests.gd:101)
+       [3] _process (res://tests/run_tests.gd:194)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_p07_trial_casework.gd:58)
+       [1] frame_trial_casework_flow (res://tests/ui/test_p07_trial_casework.gd:116)
+       [2] _invoke (res://tests/run_tests.gd:101)
+       [3] _process (res://tests/run_tests.gd:194)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_p07_trial_casework.gd:58)
+       [1] frame_trial_casework_flow (res://tests/ui/test_p07_trial_casework.gd:116)
+       [2] _invoke (res://tests/run_tests.gd:101)
+       [3] _process (res://tests/run_tests.gd:194)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_p07_trial_casework.gd:58)
+       [1] frame_trial_casework_flow (res://tests/ui/test_p07_trial_casework.gd:109)
+       [2] _invoke (res://tests/run_tests.gd:101)
+       [3] _process (res://tests/run_tests.gd:194)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tests/ui/test_p07_trial_casework.gd:58)
+       [1] frame_trial_casework_flow (res://tests/ui/test_p07_trial_casework.gd:109)
+       [2] _invoke (res://tests/run_tests.gd:101)
+       [3] _process (res://tests/run_tests.gd:194)
+最慢套件（仅计方法执行时间）
+  5591.1 ms  883 项  res://tests/ui/test_p07_trial_casework.gd
+  199.1 ms  36 项  res://tests/run/test_p07_trial_casework.gd
+  157.9 ms  55 项  res://tests/run/test_p07_trial_casework_a2.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  974 项断言，3 个套件，耗时 7070 ms
+======================================================
