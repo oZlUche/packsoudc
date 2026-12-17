@@ -13,3 +13,23 @@
 - 写入范围：本记录、同级 `MOD-11-evidence/`、新增 `core/meta/mod_11/`、`tests/**/test_mod_11_*`、`tools/mod_11_*` 及对应 UID。只读既有服务，不写宿主、全局翻译、正式内容或他人分支，不改正式默认值。
 - 交件点：A1 可测（开关解析 + 锁位资格 + 表）→ A2 可测（回退套件逐关对照 + 守恒 + 入口清单）。
 - 余量：之后 T30 → T32（待接 2）。
+
+## A1 可测
+
+- `core/meta/mod_11/mod11_workshop_switches.gd`（Mod11WorkshopSwitches）：9 个键，分别是刷新、补槽、转移、首次锁位，以及标准制作 0～4 档。
+  - `resolve(affix_rules, craft_rules, dev)` 每键输出规则配置值（直接调原版 `ItemAffixes.process_open` 与 `StandardCraft.tier_row` 解析，缺字段、坏值、缺档照原版）、配置来源、开发覆盖、最终值和原因。
+  - 开发覆盖只能关不能开：注入「开」不绕过原配置；坏值忽略并记 `dev_bad`；未知键原样保留。规则层不读开发设置。
+  - `rules_for(cfg, ...)` 把最终值写回规则表副本，交原有服务（报价、提交、标准制作）自己拦。原表不动，也不会打开原本关着的项。
+- `core/meta/mod_11/mod11_workshop_rules.gd`（Mod11WorkshopRules）：
+  - `refresh`：按付费加工锁位裁决（main acceptance.md#item-views-08 第 1 条）判断。刷新关闭、待选未结时不发起。已锁件只能原位刷新，不受首次锁位键影响。无锁件首次付费刷新要首次锁位键开。
+  - `settle`：已付待选与任何开关无关，只结清一次。
+  - `fill` / `transfer`：关闭或待选未结时拒绝。
+  - `craft`：标准制作按产物稀有度那一档判断；原铁匠铺补缺料路线不受分档键影响。
+  - `ENTRIES`：交 MOD-13 的已有与缺失入口清单。缺的主要是首次锁位在 `AffixRefresh.plan/submit` 里没有检查点，以及宿主读取开发覆盖的入口。
+- 工具 `tools/mod_11_workshop.gd --table` → [a1-table.md](MOD-11-evidence/a1-table.md)：真实规则表与 4 组覆盖的解析表，加入口清单。
+- 测试 `tests/run/test_mod_11_workshop.gd`：56 项通过（Godot 4.7.1 headless，退出码 0）。
+
+### A1 问 Codex
+
+1. 首次锁位在 P05 原版里没有任何配置，`workshop.first_lock` 的规则值恒为开，只能由开发覆盖关掉。这样可以吗？还是要在 affix_rules 里加字段（属于改正式内容，不在本卡范围）？
+2. 开发覆盖按「只能关」处理：注入开不能打开原配置关着的项。对吗？
