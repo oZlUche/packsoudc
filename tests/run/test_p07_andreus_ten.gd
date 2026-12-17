@@ -79,7 +79,7 @@ static func run_slots(t: TestCase) -> void:
 		for cid in P07AndreusTen.LIVE:
 			if P07AndreusTen.has_system(run, cid):
 				want.append(cid)
-		t.eq(shown, want, "开关开着：本卡接上的六张里本趟有玩法的（%s）" % [want])
+		t.eq(shown, want, "开关开着：本卡接上的十张里本趟有玩法的（%s）" % [want])
 		t.check(shown.has("01P4") and shown.has("01P5") and shown.has("01S3") and shown.has("01S5"), "暗记、眼力、探头、趁乱脱身都在")
 		t.check(shown.has("01P1") and shown.has("01P3") and shown.has("01S4") and shown.has("01S1"), "A2：先手准备、躲藏、假退、抢先一步接上实战，列出")
 		var here := run.travel.current_id
@@ -342,7 +342,7 @@ static func run_chaos(t: TestCase) -> void:
 	var card := []
 	for q in [[1, 0, 2], [2, 0, 2], [4, heavy, 0]]:
 		card.append(int(T.odds_of({"cells": q[0], "weight": q[1], "capacity": cap, "rules": run.encumbrance, "probe": q[2]})["pct"]))
-	t.eq(card, [85, 70, 20], "卡面：轻装单格加探头 85%、两格 70%、超重四格无探头 20%（上限 %d、超重起 %d）" % [cap, heavy])
+	t.eq(card, [85, 70, 20], "卡面：轻装单格加探头 85%%、两格 70%%、超重四格无探头 20%%（上限 %d、超重起 %d）" % [cap, heavy])
 	P07AndreusTen._foe_for(run, node)["probe"] = 2
 	var v2 := f.chaos_view()
 	t.eq(int(v2["pct"]), mini(O_cap(), int(od["pct"]) + 10), "探过：+10 只一次")
