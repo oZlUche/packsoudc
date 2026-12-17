@@ -1,0 +1,46 @@
+extends RefCounted
+const P=preload("res://tests/run/test_p04_flow.gd")
+const K=preload("res://core/inventory/mod_08/mod08_item_keys.gd")
+static func collect(s,node):
+	s.events._open_search(node)
+	var ss=s.events.current_search
+	var ids=[]
+	if ss==null:return ids
+	for i in 3:
+		if not ss.can_search():break
+		ss.search()
+		for it in ss.last_new:ids.append(str(it.def.id))
+	ss.leave()
+	return ids
+static func run_find(t:TestCase):
+	t.begin("bag")
+	var c=P.Base._content()
+	var found=false
+	var tries=0
+	for k in range(121,187):
+		var s=P._start(c,k,true)
+		if s==null:continue
+		var curve=s.node_rules.search.encounter_curve
+		s.node_rules.search.encounter_curve=[0.0] as Array[float]
+		var inputs=[]
+		for id in s.map.node_ids():
+			var node=s.map.get_node(id)
+			if node.type!=&"search" or ResourceNodes.is_resource(node) or node.is_visited():continue
+			inputs.append(id)
+			tries+=1
+			var ids=collect(s,node)
+			if "lone_king_pack" in ids:
+				found=true
+				var b=P._start(c,k,true)
+				b.mod08=K.snapshot({K.EXTRA_BAGS:false})
+				var off=[]
+				for x in inputs:off=collect(b,b.map.get_node(x))
+				print("seed=",k," nodes=",inputs," on=",ids," off=",off)
+				t.check(not off.is_empty() and "lone_king_pack" not in off and "studded_satchel" not in off,"off")
+				b.dispose()
+				break
+		s.node_rules.search.encounter_curve=curve
+		s.dispose()
+		if found:break
+	print("found=",found," tries=",tries)
+	t.check(found,"sample found")
