@@ -25,3 +25,15 @@ Square sheet TWO separate tall shields side by side, clear gutter. LEFT dark nav
 ## chain_mail
 
 Single wide short sleeved chainmail shirt, width 1.5 times height. Broad shoulders arms extended horizontally. Slate blue grey with brown leather neckline and hem. Suggest mail only with a FEW small patches of simplified interlocking curved links, leave most surface plain blocks of tonal shading. No dense mesh, no repeating pattern or moire.
+
+## 正视返修定稿
+
+内置 imagegen 分别纯文字生成，专用段落后换行追加原公共段落，开启 transparent_background。按完整可见轮廓校准比例，补暖棕外线。仅替换以下两件。
+
+### chain_mail
+
+Single broad short-sleeve chainmail hauberk laid out with sleeves extended, width 1.5 times height. VERY LARGE clearly interlocked steel ring mail, not fabric. Three continuous offset rows of thick overlapping U-shaped links all across chest, two rows on each sleeve cuff and two along hem. Just 8 links per row across chest. Deep navy spaces and pale blue steel arcs, large simple linked shapes readable at thumbnail size. Brown leather collar trim and leather waist belt with brass buckle. No tiny mesh or dots.
+
+### legion_tower_shield
+
+Single Roman legion tower shield exactly twice as high as wide, large red lacquer body with gently convex arched top and bottom, heavy riveted brass binding and reinforced gold corners. Prominent large raised hemispherical round brass shield boss in the middle on a riveted flange, with two short horizontal riveted metal braces leading left and right from it. Embossed gold laurel branches curve up either side of boss on red lacquer. Functional sturdy infantry shield, no badges, book cover or card.
