@@ -7,7 +7,7 @@ const R := preload("res://core/inventory/mod_08/mod08_item_rules.gd")
 
 static func run_snapshot(t: TestCase) -> void:
 	var s: Dictionary = K.snapshot()
-	t.eq(K.keys().size(), 9, "9 keys")
+	t.eq(K.keys().size(), 10, "10 keys")
 	for k in K.keys():
 		t.check(K.on(s, k), "default on: " + k)
 	var cfg := {K.SETS: false, K.WEAR: 0, "items.future": 1}
@@ -45,7 +45,10 @@ static func run_compile_view(t: TestCase) -> void:
 	t.check(not v2["set_mods"] and not v2["set_rules"], "sets off: both set layers")
 	t.check(v2["affixes"], "affix_new off keeps held affix effects")
 	t.check(v2["growth_stage"], "growth off keeps grown stage effects")
-	t.check(not R.compile_view(K.snapshot({K.AFFIX_EFFECTS: false}))["solo_bags"], "affix effects off: solo bag layer off")
+	var a_off: Dictionary = R.compile_view(K.snapshot({K.AFFIX_EFFECTS: false}))
+	t.check(not a_off["affixes"] and a_off["solo_bags"], "affix effects off: solo bag layer stays")
+	var s_off: Dictionary = R.compile_view(K.snapshot({K.SOLO_BAGS: false}))
+	t.check(s_off["affixes"] and not s_off["solo_bags"], "solo bags off: affixes stay")
 
 
 static func run_settle(t: TestCase) -> void:
@@ -53,6 +56,7 @@ static func run_settle(t: TestCase) -> void:
 		{"uid": 3, "wear": true, "fed": true}, {"uid": 4, "wear": true, "fed": true, "wear_free": true},
 		{"uid": 5, "wear": true, "fed": false}, {"uid": 6, "fuel": "steps", "dormant": true}]
 	t.eq(R.on_steps(K.snapshot(), 2, rows)["grow"], {1: 2}, "steps grow only step fuel, awake")
+	t.eq(R.on_steps(K.snapshot(), 2, [{"uid": 7, "fuel": "steps", "in_bag": false}, {"uid": 8, "fuel": "steps", "speed": 2}])["grow"], {8: 4}, "not fully in a bag: no growth; speed kept")
 	t.eq(R.on_steps(K.snapshot({K.GROWTH: false}), 2, rows)["grow"], {}, "growth off")
 	t.eq(R.on_steps(K.snapshot({K.HONOR: false}), 1, rows)["grow"], {1: 1}, "honor off: steps still grow")
 	var b: Dictionary = R.on_battle(K.snapshot(), {"event": "b1", "won": true}, rows)
@@ -72,21 +76,25 @@ static func run_settle(t: TestCase) -> void:
 
 static func run_locks(t: TestCase) -> void:
 	var off: Dictionary = K.snapshot({K.AFFIX_LOCK: false})
-	t.eq(R.lock(off, "preview", {"fee": 40})["fee"], 0, "preview free")
-	var c: Dictionary = R.lock(off, "commit", {"fee": 40})
-	t.eq([c["ok"], c["fee"]], [false, 0], "new lock off: refused, no fee")
-	t.eq(R.lock(K.snapshot(), "commit", {"fee": 40})["fee"], 40, "on: fee as quoted")
-	t.check(R.protected({"locked": true}), "old lock protected")
-	t.eq(R.lock(off, "commit", {"locked": true})["why"], R.WHY_LOCKED, "already locked: no double charge")
-	t.check(R.lock(off, "unlock", {"locked": true})["ok"], "unlock always")
+	var first: Dictionary = R.quote(off, {"slot": 1, "lock_slot": -1, "fee": 40})
+	t.eq([first["ok"], first["fee"], first["first_lock"]], [false, 0, true], "new lock off: no first paid lock, no fee")
+	var on_first: Dictionary = R.quote(K.snapshot(), {"slot": 1, "lock_slot": -1, "fee": 40})
+	t.eq([on_first["ok"], on_first["fee"], on_first["first_lock"]], [true, 40, true], "on: first refresh locks the slot")
+	var kept: Dictionary = R.quote(off, {"slot": 1, "lock_slot": 1, "fee": 40})
+	t.eq([kept["ok"], kept["fee"], kept["first_lock"]], [true, 40, false], "locked item: same slot, refresh fee only")
+	t.eq(R.quote(off, {"slot": 0, "lock_slot": 1, "fee": 40})["why"], R.WHY_SLOT, "no slot change")
+	t.eq(R.quote(K.snapshot(), {"slot": 0, "lock_slot": 1, "fee": 40})["why"], R.WHY_SLOT, "no slot change when on either")
+	t.eq(R.quote(K.snapshot(), {"slot": 1, "lock_slot": 1, "pending": true})["why"], R.WHY_PENDING, "paid pending blocks new")
+	t.check(R.protected({"lock_slot": 0}) and R.protected({"pending": true}), "lock slot and pending protected")
+	t.check(not R.protected({"player_locked": true}), "player lock is not a processing lock")
 
 
 static func run_audit(t: TestCase) -> void:
-	var before := {1: {"locked": true, "charges": 0, "affixes": {"a": 1}, "honor": 5, "stage": 2}}
+	var before := {1: {"lock_slot": 1, "hold": true, "charges": 0, "affixes": {"a": 1}, "honor": 5, "stage": 2}}
 	t.eq(R.audit(before, before.duplicate(true)), [] as Array[String], "unchanged")
-	var bad := {1: {"locked": false, "charges": 3, "affixes": {}, "honor": 0, "stage": 0}}
-	t.eq(R.audit(before, bad).size(), 5, "five violations")
-	t.eq(R.audit(before, {1: {"locked": true, "charges": 0, "affixes": {"a": 1}, "honor": 8, "stage": 3}}), [] as Array[String], "growth ok")
+	var bad := {1: {"lock_slot": 0, "hold": false, "charges": 3, "affixes": {}, "honor": 0, "stage": 0}}
+	t.eq(R.audit(before, bad).size(), 6, "six violations (slot moved, hold lost, repair, affixes, honor, stage)")
+	t.eq(R.audit(before, {1: {"lock_slot": 1, "hold": true, "charges": 0, "affixes": {"a": 1}, "honor": 8, "stage": 3}}), [] as Array[String], "growth ok")
 
 
 static func run_write_points(t: TestCase) -> void:

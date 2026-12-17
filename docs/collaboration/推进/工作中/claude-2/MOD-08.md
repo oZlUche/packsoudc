@@ -71,3 +71,20 @@
 - 可取文件：`core/inventory/mod_08/`（keys、rules、host）、`tests/run/test_mod_08_items*.gd`、`tools/mod_08_items.gd`、本记录与 `MOD-08-evidence/a1-table.md`。
 - 交 MOD-10：编译输入用 `Mod08ItemRules.compile_view` 与 `Mod08ItemHost.compile`；唯一写点见 `tools/mod_08_items.gd` 的 `WRITE` 和 a1-table.md；结算增量用 `on_battle` / `on_steps`（事件号去重）；守恒核对用 `audit`。
 - 余量：之后 MOD-11 → T30 → T32（待接 3）。
+
+## Codex 答复跟进（main acceptance.md#item-views-08，12-17）
+
+按四条裁决补做，交件头见下方提交：
+1. **加工锁位**：`items.affix_lock` 改为 P05 加工位（`affixes.lock` + `process_hold`）。`Mod08ItemRules.quote(snap, {slot, lock_slot, fee, pending})` 规则如下：
+   - 关新锁时，无锁件不能首次付费，零收费。
+   - 已锁件只能原位报价、刷新，照收刷新费，不另收锁位费，不能换位。
+   - 已付待选未结时不发起新加工。
+   - 玩家锁 `state.locked` 不参与。
+   守恒核对改核锁位与待选凭据。真实落账留给 MOD-11 对照、MOD-13 接线。原 `lock()` 删除。
+2. **新键 `items.solo_bags`**：独行层单列（10 个键）。候选宿主在编译克隆上把行囊定义换成去掉独行的副本，口袋形状、存量和摆放不变。新增 `run_solo_bags`，用真实孤王行囊和一件带词条的适格物品独占：
+   - 两种效果的四种组合各自等于对应的去层编译，且两层确有加成。
+   - 放第二件后独行按原规则失效，独行键不再有影响，词条仍按自身开关生效。
+   此项覆盖 [QA-Item-Compile](../../../qa/未解决区/QA-Item-Compile.md) 第 1 条所指的「表显关闭而实际加成仍在」，请检验线按差集核验，不必另修。
+3. **暂停累计**：`on_leave` 原已在对应键关时不清零。走步资格补齐：休眠、未整件入包都不长，倍率由宿主给。新增 `run_steps_eligibility`。此项覆盖 QA-Item-Compile 第 2 条，同上。
+4. **暂停磨损**：新增 `run_wear_last_charge`。只剩 1 次的晶石在关磨损时仍供能，不扣也不碎；重开后按原规则扣到 0 破碎；同场重发只落账一次。
+- 结果：本卡两套件加分层检查共 136 项通过，退出码 0。

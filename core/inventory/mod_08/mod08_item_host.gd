@@ -11,7 +11,7 @@ const R := preload("res://core/inventory/mod_08/mod08_item_rules.gd")
 ## 编译用的棋盘：效果键都开就是原棋盘；否则一块克隆，拿掉关掉的层（原棋盘和原实例不动）
 static func view_board(board: GridInventory, snap: Dictionary) -> GridInventory:
 	var v := R.compile_view(snap)
-	if bool(v["affixes"]) and bool(v["growth_stage"]):
+	if bool(v["affixes"]) and bool(v["growth_stage"]) and bool(v["solo_bags"]):
 		return board
 	var copy := GridInventory.new(board.size, 0, board.requires_bag)
 	copy.growth_locks = board.growth_locks and bool(v["growth_locks"])
@@ -26,6 +26,9 @@ static func view_board(board: GridInventory, snap: Dictionary) -> GridInventory:
 		var dup := ItemInstance.new()
 		dup.uid = inst.uid
 		dup.def = inst.def
+		if not bool(v["solo_bags"]) and inst.def.is_bag and not inst.def.bag_solo.is_empty():
+			dup.def = inst.def.duplicate()     # 只在编译克隆上拿掉独行层；口袋形状、存量与摆放不变
+			dup.def.bag_solo = {}
 		dup.rotation = inst.rotation
 		dup.state = inst.state.duplicate(true)
 		if not bool(v["affixes"]):
@@ -90,13 +93,15 @@ static func apply_battle(board: GridInventory, snap: Dictionary, f: Dictionary, 
 	return d
 
 
-## 走 [param delta] 步：按增量长
-static func apply_steps(board: GridInventory, snap: Dictionary, delta: int, p_seed: int = 0) -> Dictionary:
+## 走 [param delta] 步：按增量长。资格同原版（走步、不休眠、整件在包里）；[param speed]：uid → 倍率（宿主按育种等给）
+static func apply_steps(board: GridInventory, snap: Dictionary, delta: int, p_seed: int = 0, speed: Dictionary = {}) -> Dictionary:
+	var dormant := FaithState.dormant_uids(board)
 	var rows: Array = []
 	for raw in board.items():
 		var inst := raw as ItemInstance
 		if inst.def.growth != null:
-			rows.append({"uid": inst.uid, "fuel": inst.def.growth.fuel})
+			rows.append({"uid": inst.uid, "fuel": inst.def.growth.fuel, "dormant": dormant.has(inst.uid),
+				"in_bag": not board.requires_bag or board.bag_of(inst.uid) != GridInventory.EMPTY_UID, "speed": int(speed.get(inst.uid, 1))})
 	var d := R.on_steps(snap, delta, rows)
 	for uid in d["grow"]:
 		GrowthProfile.grow(board.get_item(int(uid)), int(d["grow"][uid]), p_seed)
@@ -108,6 +113,6 @@ static func audit_rows(board: GridInventory) -> Dictionary:
 	var out := {}
 	for raw in board.items():
 		var inst := raw as ItemInstance
-		out[inst.uid] = {"locked": inst.is_locked_by_player(), "charges": inst.charges() if inst.def.wear != null else -1,
+		out[inst.uid] = {"lock_slot": int(ItemAffixes.of(inst).get(R.LOCK_KEY, -1)), "hold": inst.state.has(R.HOLD_KEY), "charges": inst.charges() if inst.def.wear != null else -1,
 			"affixes": ItemAffixes.of(inst).duplicate(true), "honor": GrowthProfile.honor_of(inst), "stage": GrowthProfile.stage_of(inst)}
 	return out

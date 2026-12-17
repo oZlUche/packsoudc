@@ -215,3 +215,79 @@ static func run_steps(t: TestCase) -> void:
 	t.eq(d["grow"], {SEED: 1}, "honor off: steps still grow")
 	t.check(GrowthProfile.ticks_of(seed_) + GrowthProfile.stage_of(seed_) > t0 + s0, "seed grew")
 	t.eq(GrowthProfile.honor_of(board.get_item(PLATE)), 0, "plate not grown by steps")
+
+
+## 独行行囊：一件带词条的适格物品独占行囊。plain_bag：用拿掉独行的同形包；crowd：再放一件
+static func _solo_board(db: ItemDatabase, stamp: bool, plain_bag: bool, crowd: bool) -> GridInventory:
+	var board := GridInventory.new(Vector2i(8, 6), 1, true)
+	var bag_def := db.get_def(&"lone_king_pack")
+	if plain_bag:
+		bag_def = bag_def.duplicate()
+		bag_def.bag_solo = {}
+	board.place(_inst(bag_def, BAG), Vector2i(0, 0), 0)
+	var w := _inst(_affix_def(db), DAGGER)
+	if stamp:
+		ItemAffixes.stamp(w, _affix_seed(db), "search", db)
+	board.place(w, Vector2i(0, 0), 0)
+	if crowd:
+		for at in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(2, 0)]:
+			if board.place(_inst(_affix_def(db), SET_B), at, 0):
+				break
+	return board
+
+
+static func run_solo_bags(t: TestCase) -> void:
+	var db := _db()
+	var board := _solo_board(db, true, false, false)
+	t.check(BuildLayers.solo_of(board, BAG, [DAGGER] as Array[int]).has("amount"), "solo active on the board")
+	var before := H.audit_rows(board)
+	var want := {
+		"both on": BattleCompiler.compile_board(_solo_board(db, true, false, false)),
+		"affix off": BattleCompiler.compile_board(_solo_board(db, false, false, false)),
+		"solo off": BattleCompiler.compile_board(_solo_board(db, true, true, false)),
+		"both off": BattleCompiler.compile_board(_solo_board(db, false, true, false)),
+	}
+	var cfg := {"both on": {}, "affix off": {K.AFFIX_EFFECTS: false}, "solo off": {K.SOLO_BAGS: false},
+		"both off": {K.AFFIX_EFFECTS: false, K.SOLO_BAGS: false}}
+	for name in cfg:
+		t.eq(_digest(H.compile(board, K.snapshot(cfg[name]))), _digest(want[name]), "solo/affix combo: " + name)
+	t.ne(_digest(want["both on"]), _digest(want["solo off"]), "solo layer really adds")
+	t.ne(_digest(want["both on"]), _digest(want["affix off"]), "affix layer really adds")
+	t.eq(H.audit_rows(board), before, "instances untouched")
+	t.eq(board.item_count(), 2, "pocket contents unchanged")
+	# 第二件进包：独行失效，词条仍按自身开关
+	var crowd := _solo_board(db, true, false, true)
+	t.eq(crowd.item_count(), 3, "second item in the pack")
+	t.eq(String(BuildLayers.solo_of(crowd, BAG, [DAGGER, SET_B] as Array[int]).get("why", "")), "crowded", "crowded: solo off by rule")
+	t.eq(_digest(H.compile(crowd, K.snapshot())), _digest(H.compile(crowd, K.snapshot({K.SOLO_BAGS: false}))), "crowded: solo key changes nothing")
+	t.ne(_digest(H.compile(crowd, K.snapshot())), _digest(H.compile(crowd, K.snapshot({K.AFFIX_EFFECTS: false}))), "crowded: affixes still by own key")
+
+
+static func run_steps_eligibility(t: TestCase) -> void:
+	var db := _db()
+	var board := _board(db, true, 0)
+	var seed_ := board.get_item(SEED)
+	board.set_meta(FaithState.SELECTED_META, "")     # 没奉自然：自然件休眠
+	t.check(FaithState.dormant_uids(board).has(SEED), "seed dormant")
+	t.eq(H.apply_steps(board, K.snapshot(), 3)["grow"], {}, "dormant seed does not grow")
+	board.remove_meta(FaithState.SELECTED_META)
+	t.eq(H.apply_steps(board, K.snapshot(), 1, 0, {SEED: 2})["grow"], {SEED: 2}, "speed from host")
+	t.check(GrowthProfile.ticks_of(seed_) + GrowthProfile.stage_of(seed_) > 0, "grew")
+
+
+static func run_wear_last_charge(t: TestCase) -> void:
+	var db := _db()
+	var board := _board(db, true, 0)
+	var crystal := board.get_item(CRYSTAL)
+	crystal.state[WearProfile.CHARGES_KEY] = 1
+	var spec := H.compile(board, K.snapshot())
+	t.check(spec.fed_uids.has(CRYSTAL), "last charge still powers")
+	var applied: Array = []
+	H.apply_battle(board, K.snapshot({K.WEAR: false}), {"event": "w1", "won": true}, spec, applied, _broken(db))
+	t.eq(crystal.charges(), 1, "wear off: last charge kept, no shatter")
+	t.check(board.has_item(CRYSTAL), "still on board")
+	t.check(H.compile(board, K.snapshot({K.WEAR: false})).fed_uids.has(CRYSTAL), "wear off: still powers")
+	H.apply_battle(board, K.snapshot(), {"event": "w2", "won": true}, spec, applied, _broken(db))
+	t.check(not board.has_item(CRYSTAL) or board.get_item(CRYSTAL).def != crystal.def or crystal.charges() == 0, "wear on: spent and broken by original rule")
+	H.apply_battle(board, K.snapshot(), {"event": "w2", "won": true}, spec, applied, _broken(db))
+	t.eq(applied.count("w2"), 1, "re-sent event applied once")

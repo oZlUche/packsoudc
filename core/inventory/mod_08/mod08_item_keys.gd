@@ -9,8 +9,9 @@ const VERSION := 1
 
 const EXTRA_BAGS := "items.extra_bags"          # 普通搜索放行额外背包（孤王行囊、铆钉挎包）
 const AFFIX_NEW := "items.affix_new"            # 新实物生成词条
-const AFFIX_EFFECTS := "items.affix_effects"    # 已持词条的战斗效果（含孤王行囊的独行层）
-const AFFIX_LOCK := "items.affix_lock"          # 合法付费锁定（新锁）
+const AFFIX_EFFECTS := "items.affix_effects"    # 已持永久词条的战斗效果
+const SOLO_BAGS := "items.solo_bags"            # 既有孤王行囊给独占物品的加成（Codex 12-17 item-views-08 第 2 条）
+const AFFIX_LOCK := "items.affix_lock"          # P05 加工锁位的首次付费（不是玩家防误操作锁）
 const SETS := "items.sets"                      # 套装修饰与规则
 const GROWTH := "items.growth"                  # 走步生长（steps）
 const HONOR := "items.honor"                    # 打赢记军功（honor）
@@ -31,7 +32,8 @@ const KEYS: Array[Dictionary] = [
 	{"key": EXTRA_BAGS, "default": true, "owner": ["search extra_ids"]},
 	{"key": AFFIX_NEW, "default": true, "owner": ["inst.state.affixes (new only)"]},
 	{"key": AFFIX_EFFECTS, "default": true, "owner": ["(compile only)"]},
-	{"key": AFFIX_LOCK, "default": true, "owner": ["inst.state.locked (player lock)"]},
+	{"key": SOLO_BAGS, "default": true, "owner": ["(compile only)"]},
+	{"key": AFFIX_LOCK, "default": true, "owner": ["affixes.lock (P05 processing slot)", "inst.state.process_hold"]},
 	{"key": SETS, "default": true, "owner": ["(compile only)"]},
 	{"key": GROWTH, "default": true, "owner": ["inst.state.growth_ticks/growth_stage/growth_bonus (steps)"]},
 	{"key": HONOR, "default": true, "owner": ["inst.state.honor/growth_stage (honor)"]},
