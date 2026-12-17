@@ -6,9 +6,16 @@ extends P07PantheonPlayWindow
 ## 点【演练】：记下这一次窗口的组、滚动位置；演练窗关掉后回到那一组、那一格、那一行的【演练】。
 ## 那一项回来时已经不能演练了（开关关了、定义没了）：拿掉那一行，焦点给同组最近的一项；同组空了就换到另一组，组键也拿掉，
 ## 全空只剩【返回】。只读：不写账号、偏好或任何存档。
+## P07-T07：底下多一个「想试什么？」（初次两项都开不了就不给），开出目标选单（[P07PantheonTrialsEntries]）：
+## 目录让开，选单里连续试大地双盾与狩猎；选单返回 / Esc，或试摆的标题栏关闭结束整组，都回到目录原来的组、滚动，
+## 焦点回「想试什么？」。关目录时选单与试摆一起关。
 
 ## 正在看的组
 var group: StringName = &""
+## P07-T07「想试什么？」（初次全空 = null）
+var trials_key: Button = null
+## 选单开着时 [member practice_id] 记这个
+const TRIALS := &"trials"
 var _bar: HBoxContainer = null
 var _group_keys := {}
 
@@ -47,6 +54,40 @@ func start() -> void:
 		lead.get_parent().add_child(choice)
 	var first: StringName = P07PantheonGroups.groups(flow)[0] if not _group_keys.is_empty() else &""
 	set_group(first, false)     # 第一下焦点由 L1-06 的开窗给（第一项就在神明组）
+	if P07PantheonTrials.open(flow):     # P07-T07：初次全空不给
+		trials_key = UiTheme.make_stone_button(P07PantheonTrials.tx("key"), open_trials, false, Vector2(180, 52), 20)
+		trials_key.name = P07PantheonTrials.KEY_NAME
+		var foot := back_key.get_parent()
+		foot.add_child(trials_key)
+		foot.move_child(trials_key, back_key.get_index())
+
+
+## P07-T07：开「想试什么？」选单：同开演练，目录先让开；选单走了（返回、Esc、整组结束）回来。返回选单（开不了 = null）
+func open_trials() -> Window:
+	if _closed or practice != null or trials_key == null or not trials_key.visible:
+		return null
+	var host := get_parent()
+	_keep_scroll = _scroll.scroll_vertical
+	exclusive = false
+	hide()
+	var w := P07PantheonTrialsEntries.open_picker(host, flow)
+	if w == null:
+		_reveal()
+		return null
+	practice = w
+	practice_id = TRIALS
+	w.tree_exiting.connect(_back, CONNECT_ONE_SHOT)
+	return w
+
+
+## 关目录：开着的选单连同它的试摆一起关（选单的关法是返回）
+func close_window() -> void:
+	var picker := practice as P07TrialPickerWindow
+	if picker != null and not _closed:
+		practice = null
+	super.close_window()
+	if picker != null and is_instance_valid(picker) and not picker.is_queued_for_deletion():
+		picker.close_back()
 
 
 ## 行：L1-06 五项 + A2 加的项（[method P07PantheonGroups.all_rows]）
@@ -129,6 +170,14 @@ func _back() -> void:
 		return
 	_prune()
 	_reveal()
+	if id == TRIALS:     # P07-T07：选单回来：原来的组（还在的话）、原滚动，焦点回「想试什么？」
+		if _group_keys.has(g):
+			set_group(g, false)
+		elif not group_ids().is_empty():
+			set_group(group_ids()[0], false)
+		_scroll.scroll_vertical = _keep_scroll
+		(trials_key if trials_key != null and trials_key.visible else back_key).grab_focus()
+		return
 	var to := P07PantheonGroups.nearest(id, ids())
 	if to == &"" and not _group_keys.has(g):
 		var left := group_ids()
@@ -161,3 +210,5 @@ func _prune() -> void:
 			_bar.remove_child(k)
 			k.queue_free()
 			_group_keys.erase(g)
+	if trials_key != null:     # P07-T07：候选关了，「想试什么？」也不给（两项都开不了时仍给，选单里写明并留返回）
+		trials_key.visible = P07PantheonGroups.open(flow)

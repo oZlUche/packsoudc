@@ -149,6 +149,12 @@ var hint_key: Button = null
 var back_key: Button = null
 var controls: HBoxContainer = null
 var on_close := Callable()
+## P07-T07 (optional): told once why the window went: [constant EXIT_BACK] = Back or Esc, [constant EXIT_ALL] = its
+## own title-bar close. Unset = as before (no Esc key, the title bar closes like Back); [member on_close] still runs
+const EXIT_BACK := "back"
+const EXIT_ALL := "all"
+var on_exit := Callable()
+var _exit := EXIT_BACK
 var _badge: Label = null
 var _list: VBoxContainer = null
 var _right: VBoxContainer = null
@@ -213,7 +219,7 @@ func start(at: String) -> void:
 	back_key = UiTheme.make_stone_button(tx("k_back"), close_window)
 	for k in [fight_key, again_key, undo_key, reset_key, hint_key, back_key]:
 		controls.add_child(k)
-	close_requested.connect(close_window)
+	close_requested.connect(_close_all)
 	_enter(at)
 	var available := Vector2(get_parent().get_viewport().get_visible_rect().size)
 	popup_centered(Vector2i(Vector2(DESIGN) * minf(1.0, minf(available.x / DESIGN.x, available.y / DESIGN.y) * 0.94)))
@@ -364,6 +370,20 @@ func can_hint() -> bool:
 	return not _closed and goal_open and not result.is_empty() and not bool(result.get("met", false)) and hint_level < P07TrialHunt.HINT_MAX
 
 
+## P07-T07: the title-bar close ends the whole group when a caller asked for the reason
+func _close_all() -> void:
+	if not _closed:
+		_exit = EXIT_ALL
+	close_window()
+
+
+## P07-T07: Esc = Back, only for a caller that asked for the reason (old callers keep their keys)
+func _input(event: InputEvent) -> void:
+	if on_exit.is_valid() and not _closed and event.is_action_pressed("ui_cancel"):
+		close_window()
+		set_input_as_handled()
+
+
 func close_window() -> void:
 	if _closed:
 		return
@@ -372,6 +392,10 @@ func close_window() -> void:
 	history.clear()
 	if on_close.is_valid():
 		on_close.call()
+	if on_exit.is_valid():
+		var then := on_exit
+		on_exit = Callable()
+		then.call(_exit)
 	hide()
 	if is_instance_valid(_focus_back) and _focus_back.is_inside_tree() and _focus_back.focus_mode != Control.FOCUS_NONE:
 		_focus_back.grab_focus()
