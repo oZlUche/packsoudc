@@ -139,7 +139,10 @@ static func run_rotation(t: TestCase) -> void:
 	var cell := 60.0
 	var anchor := Vector2(7, 11)
 	var wrong: Array[String] = []
-	for id in [&"antler", &"longbow", &"scimitar", &"knife", &"festering_blade"]:
+	var weapons := [&"boneiron_club", &"thunder_boneiron_club", &"bonesteel_greatsword", &"frost_bonesteel_greatsword",
+		&"execution_blade", &"flame_execution_blade", &"executioner_axe", &"flame_executioner_axe",
+		&"meteor_maul", &"flame_meteor_maul", &"bengshan", &"bengshan_lesser", &"crude_bow", &"warhammer"]
+	for id in [&"antler", &"longbow", &"scimitar", &"knife", &"festering_blade"] + weapons:
 		var def: ItemDef = c.items.get_def(id)
 		if def == null:
 			continue
@@ -159,12 +162,12 @@ static func run_rotation(t: TestCase) -> void:
 				expect[e] = true
 			if landed.keys().size() != expect.size() or not landed.keys().all(func(x): return expect.has(x)):
 				wrong.append("%s rot%d 格集合 ≠ cells_rotated" % [id, k])
-	t.check(wrong.is_empty(), "五件 × 四个朝向都对位（%s）" % [wrong])
+	t.check(wrong.is_empty(), "样本与重绘武器的四个朝向都对位（%s）" % [wrong])
 	if not ItemPainter.art_available():
 		return
 	# 图本身：转 k 次后哪几格有墨
 	var ink_wrong: Array[String] = []
-	for id in [&"antler", &"longbow"]:
+	for id in [&"antler", &"longbow"] + weapons:
 		if not ItemPainter.art_ids().has(id):
 			continue
 		var def: ItemDef = c.items.get_def(id)
@@ -184,7 +187,7 @@ static func run_rotation(t: TestCase) -> void:
 				expect[e] = true
 			if inked.size() != expect.size() or not inked.keys().all(func(x): return expect.has(x)):
 				ink_wrong.append("%s rot%d 有墨 %s ≠ 占格 %s" % [id, k, inked.keys(), expect.keys()])
-	t.check(ink_wrong.is_empty(), "鹿角、长弓的图转四个朝向，有墨的格都等于占格（%s）" % [ink_wrong])
+	t.check(ink_wrong.is_empty(), "鹿角、长弓及重绘武器的图转四个朝向，有墨的格都等于占格（%s）" % [ink_wrong])
 
 
 static func run_draw(t: TestCase) -> void:

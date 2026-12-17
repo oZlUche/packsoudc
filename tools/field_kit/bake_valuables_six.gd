@@ -5,6 +5,7 @@ extends SceneTree
 const Bake := preload("res://tools/field_kit/bake_food.gd")
 const Batch := preload("res://tools/field_kit/night/batch.gd")
 const ROOT := "res://tools/field_kit/masters/"
+const WEAPON_REVIEW := ROOT+"weapon_review/"
 const FILL := {
 	"brass_compass":0.76, "silver_brooch":0.72, "warped_obsidian":0.74,
 	"glazed_inkstone":0.76, "bronze_official_seal":0.74, "gilded_ring":0.71,
@@ -25,12 +26,27 @@ func _init() -> void:
 	var metals := "--metals" in args
 	var fills := METAL_FILL if metals else FILL
 	var source := ROOT if metals else ROOT.path_join("valuables_six")
-	var queued := "--batch" in args
+	var reviewed := "--weapon-review" in args
+	var queued := "--batch" in args or reviewed
 	if queued:
 		var db := ItemDatabase.new()
 		db.load_dir()
 		var key := Batch.selected()
-		var group: Dictionary = Batch.plan(db).get(key,{})
+		var groups := Batch.plan(db)
+		var group: Dictionary = groups.get(key,{})
+		if reviewed:
+			if not key.is_empty() or "--source" in args:
+				push_error("Use --weapon-review without --batch or --source")
+				quit(1)
+				return
+			for batch: Dictionary in groups.values():
+				for item_id: String in batch:
+					if FileAccess.file_exists(WEAPON_REVIEW+item_id+".png"):
+						if not db.get_def(item_id).tags.has(&"weapon"):
+							push_error("Not a weapon: "+item_id)
+							quit(1)
+							return
+						group[item_id] = batch[item_id]
 		if group.is_empty() or metals:
 			push_error("Expected --batch <existing three-digit batch> without --metals")
 			quit(1)
@@ -55,6 +71,10 @@ func _init() -> void:
 		var folder := source
 		if metals:
 			folder = source.path_join("valuables_six" if id == "glazed_inkstone" else "precious_metals")
+		# Use the approved redraw on subsequent per-batch bakes as well.
+		var refit := queued and not "--source" in args and FileAccess.file_exists(WEAPON_REVIEW+id+".png")
+		if refit:
+			folder = WEAPON_REVIEW
 		var path := folder.path_join(id+".png")
 		var span: Vector2i = def.shape.size_rotated(0) if queued and def else SPANS.get(id,Vector2i.ONE)
 		if not def or def.id != StringName(base_id) or def.shape.size_rotated(0) != span or (not queued and not def.tags.has(&"valuable")):
@@ -81,6 +101,9 @@ func _init() -> void:
 		Bake._paint(icon,brush,base_id)
 		for px: int in [60,160]:
 			var result := Bake._fit(icon,span*px,px,fills[id],base_id)
+			if refit:
+				# Keep a continuous warm edge on the lighter bone and steel.
+				Bake._ink_edge(result,minf(1.0,0.64*px/60.0))
 			if not _validate_cells(result,def,span,px):
 				quit(1)
 				return

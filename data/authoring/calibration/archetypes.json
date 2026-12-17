@@ -889,9 +889,9 @@
         "id": "meteor_maul",
         "origin": [
           0,
-          0
+          1
         ],
-        "rot": 0
+        "rot": 3
       },
       {
         "id": "bone_greatsword",
@@ -912,10 +912,10 @@
       {
         "id": "lightning_crystal_high",
         "origin": [
-          3,
-          2
+          2,
+          0
         ],
-        "rot": 0,
+        "rot": 1,
         "state": {
           "charges": 27
         }
@@ -924,7 +924,7 @@
         "id": "styptic_dressing",
         "origin": [
           0,
-          3
+          0
         ],
         "rot": 1
       },
@@ -3061,7 +3061,7 @@
           0,
           0
         ],
-        "rot": 0
+        "rot": 3
       },
       {
         "id": "scimitar",
@@ -6777,7 +6777,7 @@
           0,
           3
         ],
-        "rot": 0
+        "rot": 2
       },
       {
         "id": "smoked_fish",
@@ -7185,10 +7185,10 @@
       {
         "id": "riposte_buckler",
         "origin": [
-          0,
-          3
+          2,
+          1
         ],
-        "rot": 1
+        "rot": 2
       },
       {
         "id": "smoked_fish",
@@ -8122,7 +8122,7 @@
           0,
           3
         ],
-        "rot": 0
+        "rot": 2
       },
       {
         "id": "smoked_fish",
@@ -8572,10 +8572,10 @@
       {
         "id": "riposte_buckler",
         "origin": [
-          0,
-          3
+          2,
+          1
         ],
-        "rot": 1
+        "rot": 2
       },
       {
         "id": "smoked_fish",
@@ -9684,7 +9684,7 @@
           5,
           3
         ],
-        "rot": 0
+        "rot": 2
       },
       {
         "id": "smoked_fish",
@@ -10147,7 +10147,7 @@
         "id": "boneiron_club",
         "origin": [
           5,
-          0
+          2
         ],
         "rot": 0
       },
@@ -10179,9 +10179,9 @@
         "id": "leather_armor",
         "origin": [
           5,
-          3
+          0
         ],
-        "rot": 1
+        "rot": 2
       },
       {
         "id": "riposte_buckler",
@@ -11033,7 +11033,7 @@
           0,
           3
         ],
-        "rot": 0
+        "rot": 2
       },
       {
         "id": "smoked_fish",
@@ -11444,10 +11444,10 @@
       {
         "id": "riposte_buckler",
         "origin": [
-          0,
-          3
+          2,
+          1
         ],
-        "rot": 1
+        "rot": 2
       },
       {
         "id": "smoked_fish",
