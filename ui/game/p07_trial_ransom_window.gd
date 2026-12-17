@@ -63,7 +63,7 @@ const TEXT := {
 	"r_neg": {"zh": "谈判：%s 多抵 %s（原价最高的一件）", "en": "Negotiation: %s counts %s more (the highest value)"},
 	"r_neg_none": {"zh": "谈判：托盘上没有可加抵的", "en": "Negotiation: nothing on the scale to add to"},
 	"r_need": {"zh": "不讨价还需补 %s 金", "en": "Without haggling: %s gold to pay"},
-	"r_haggle_on": {"zh": "讨个价开着：再省 %s 金，扣随机应变 1 次", "en": "Haggle on: saves %s more gold, spends 1 Wits"},
+	"r_haggle_on": {"zh": "讨个价开着：按原报价可抵 %s，实际再省 %s 金，扣随机应变 1 次", "en": "Haggle on: counts %s on the asking price, really saves %s gold, spends 1 Wits"},
 	"r_pay": {"zh": "这样成交：实付 %s 金，扣随机应变 %s 次", "en": "Dealing so: pay %s gold, spend %s Wits"},
 	"r_waste": {"zh": "多抵的 %s 不找零", "en": "%s over, no change"},
 	"r_short": {"zh": "钱包只有 %s，不够付", "en": "Only %s in the wallet: not enough"},
@@ -420,7 +420,7 @@ func preview_lines() -> Array[String]:
 		out.append(tx("r_neg_none"))
 	out.append(tx("r_need") % str(int(p["need_plain"])))
 	if int(p["use"]) == 1:
-		out.append(tx("r_haggle_on") % str(int(p["savings"])))
+		out.append(tx("r_haggle_on") % [str(M.part(int(p["price"]), M.HAGGLE_PCT)), str(int(p["savings"]))])
 	else:
 		out.append(tx("c_haggle") + ("：" if lang() == "zh" else ": ") + M.haggle_line(p, lang()))
 	out.append(tx("r_pay") % [str(int(p["coins"])), str(int(p["use"]))])

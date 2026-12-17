@@ -377,7 +377,7 @@ func _check(step: String) -> void:
 				and String(_st["neg"]).contains(W.tx("r_neg") % [W.good_name(B), "35"]))
 		"preview":
 			_expect("the preview: price 100, goods 40, +20, owed 40, Haggle saves 40, pay 0, 1 Wits; nothing booked",
-				not bool(r["dealt"]) and int(r["left"]) == 1 and w.report_text().contains(W.tx("r_haggle_on") % "40")
+				not bool(r["dealt"]) and int(r["left"]) == 1 and w.report_text().contains(W.tx("r_haggle_on") % ["40", "40"])
 				and w.report_text().contains(W.tx("r_pay") % ["0", "1"]) and r["state"] == T.ST_NONE)
 		"stale":
 			_expect("a quote, then a changed scale: stale, Confirm off (Haggle switched off by the change)",
@@ -397,7 +397,7 @@ func _check(step: String) -> void:
 				and int(r["pay"]) == 2 and int(r["left"]) == 1)
 		"gap1":
 			_expect("1 short: Haggle on saves only 1 (40 by the price)", int(r["preview"]["need_plain"]) == 1 and int(r["preview"]["savings"]) == 1
-				and int(r["preview"]["coins"]) == 0 and w.report_text().contains(W.tx("r_haggle_on") % "1"))
+				and int(r["preview"]["coins"]) == 0 and w.report_text().contains(W.tx("r_haggle_on") % ["40", "1"]))
 		"same":
 			_expect("equal values: Negotiation on the first put (A), a swap moves it to B", String(_st["first"]) == A
 				and String(r["preview"]["top_key"]) == B and r["tray"] == [B, A])

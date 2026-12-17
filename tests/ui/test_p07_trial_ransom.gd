@@ -61,7 +61,7 @@ static func frame_ransom_flow(t: TestCase, root: Window) -> void:
 		t.check(w.focused() == w.put_keys[A] and (w.put_keys[A] as Button).text == W.tx("k_off") % [W.good_name(A), "1"],
 			"%s：放上 A：键变取回、焦点留在这件上" % lang)
 		_press(w.haggle_key)
-		t.check(w.report_text().contains(W.tx("r_haggle_on") % "40") and w.report_text().contains(W.tx("r_pay") % ["0", "1"])
+		t.check(w.report_text().contains(W.tx("r_haggle_on") % ["40", "40"]) and w.report_text().contains(W.tx("r_pay") % ["0", "1"])
 			and not bool(w.result()["dealt"]) and int(w.result()["left"]) == 1, "%s：讨价预览：再省 40，实付 0，扣 1 次；没记账" % lang)
 		_press(w.ask_key)
 		t.check(w.focused() == w.confirm_key and w.list_text().contains(W.tx("ask") % ["0", "1"]), "%s：报价，焦点在确认上" % lang)
