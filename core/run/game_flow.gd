@@ -504,6 +504,31 @@ func continue_target() -> ChapterDef:
 	return null
 
 
+#region MOD-07 接 MOD-06（地图开关）
+## 上次开局被地图开关拒绝的点号与原因（[method Mod06Check.refuse]）；空 = 没拒绝
+var mod06_refusal: Array = []
+
+
+## 共享设置里写了 map.* 键才返回这一趟的地图开关；没写 = null，走原路（正式默认不变）
+func mod06_config() -> Mod06Config:
+	for k in module_switches:
+		if Mod06Keys.has(StringName(String(k))):
+			return Mod06Config.from(module_switches)
+	return null
+
+
+## 读档：地图开关是这一趟建图时冻结的，按存档快照重新套规则副本；负重关了去掉负重规则
+func _restore_mod06(state: RunState) -> void:
+	var snap: Variant = state.module_inputs.get(Mod06Run.INPUT)
+	if not snap is Dictionary:
+		return
+	var cfg := Mod06Run.restore(state, snap)
+	if not cfg.on(Mod06Keys.ENCUMBRANCE):
+		state.encumbrance = null
+		state.refresh_encumbrance()
+#endregion
+
+
 ## 更新当前局与后续局共用的配置。保存失败时不改当前局。
 ## Persist the preference before changing the live run. An absent module stays absent.
 func set_module_enabled(mid: StringName, enabled: bool) -> bool:
@@ -551,6 +576,7 @@ func continue_run() -> bool:
 		state.dispose()
 		state = null
 	if state != null:
+		_restore_mod06(state)
 		_adopt(state)
 		_flush()     # 读档回来：等着选的事件还在这一屏；结束了的直接进结算；否则回地图
 		return true
@@ -1778,7 +1804,23 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if ticket_used and (meta == null or meta.ticket_count(preset_ticket) <= 0):
 		return null
 	var cash := clampi(carry_funds, 0, (meta.funds - cost) if meta != null else 0)
-	var state := RunState.start(chapter, p_seed, items, enemies, sets, kit, buff_defs, meta_buffs(), character, layout, difficulty, hunter_defs, scale, inputs, cash, taken)
+	# MOD-07 接 06：写了 map.* 键才走地图开关；先查组合（所有出生点、必经点），拒绝时不扣钱不出发
+	var m06 := mod06_config()
+	var start_chapter := chapter
+	mod06_refusal = []
+	if m06 != null:
+		start_chapter = Mod06Run.chapter_for(chapter, m06)
+		mod06_refusal = Mod06Check.refuse(start_chapter, m06, p_seed, scale)
+		if not mod06_refusal.is_empty():
+			return null
+		inputs[RunState.SWITCH_INPUT] = m06.legacy_switches(inputs.get(RunState.SWITCH_INPUT, {}) if inputs.get(RunState.SWITCH_INPUT) is Dictionary else {})
+		if not m06.on(Mod06Keys.BUDGET):
+			var cd: Dictionary = (inputs.get(CountdownModule.ID, {}) as Dictionary).duplicate() if inputs.get(CountdownModule.ID) is Dictionary else {}
+			cd["carry_value"] = 0
+			inputs[CountdownModule.ID] = cd
+	var state := RunState.start(start_chapter, p_seed, items, enemies, sets, kit, buff_defs, meta_buffs(), character, layout, difficulty, hunter_defs, scale, inputs, cash, taken)
+	if state != null and m06 != null:
+		Mod06Run.settle(state, m06)
 	if state == null:
 		return null
 	# 182：开局第三页挑好了出生点 —— 直接站上去（和章节的 auto_spawn 同一条路），新的一局不再进挑出生点阶段
@@ -1820,7 +1862,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	state.choose_starting_faith(faith)     # 信仰重构 A：开局屏显式选的神（没选 = 不奉神；不按载入顺序猜）；377：万神院里选的
 	if state.selected_faith != &"" and Pantheon.arrived(meta):
 		Pantheon.note_worship(meta, state.selected_faith)
-	JimiePath.plant(state)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核
+	Mod06Run.plant_trial(state, m06)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核（MOD-07：关特殊试炼不种、不掷）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):

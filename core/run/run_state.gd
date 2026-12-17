@@ -1966,6 +1966,7 @@ func to_dict() -> Dictionary:
 		"paused_modules": _paused.keys(),
 		"held_hunter": _held_hunter.duplicate(true),
 		"mod07": mod07.to_dict(),
+		"mod06": module_inputs.get(Mod06Run.INPUT, {}),     # MOD-07：地图开关这一趟的快照（建图时冻结）
 		"ground_kept": ground_kept.to_dict() if ground_kept != null and not ground_kept.nodes.is_empty() else {},
 		"module_skipped": _saved_skips(),
 		"modules": _modules_to_dict(),     # 101：每个模块自己的状态；加模块 = 新键、带默认值，不升版
@@ -2100,6 +2101,8 @@ static func from_dict(
 		s.rehome(inst, s.board, "board")
 	# 正式读档传当前配置（空表也有效）。未传配置的回放和工具按原快照还原。
 	s._read_switches(current_switches if current_switches is Dictionary else d.get("module_switches"))
+	if d.get("mod06") is Dictionary and not (d.mod06 as Dictionary).is_empty():
+		s.module_inputs[Mod06Run.INPUT] = (d.mod06 as Dictionary).duplicate(true)
 	if not current_switches is Dictionary and d.get("mod07") is Dictionary:
 		s.mod07 = Mod07Config.from(d.mod07)
 	if d.get("ground_kept") is Dictionary and not (d.ground_kept as Dictionary).is_empty():
