@@ -202,6 +202,7 @@ static func choose(s0: Dictionary, k: int) -> Dictionary:
 		return _no(s0, why)
 	var s := copy(s0)
 	s["prac"] = p.to_dict()
+	s["sel"] = {}
 	var after := A.identity(p.piece(uid))
 	var rc := {"kind": "choose", "k": k, "uid": uid, "slot": int(cur["slot"]), "before": before, "after": after,
 		"others_same": others == _others(p, uid), "used": A.used(p.record)}
@@ -318,12 +319,12 @@ static func hint(s: Dictionary, level: int, lang: String = "zh") -> String:
 	return text("h_count", lang)
 
 
-## The difference a choice would make on the shown pair: [{k, id, value, worth, orig, orig_worth}]
+## The difference a choice would make on the shown pair (empty once chosen): [{k, id, value, worth, orig, orig_worth}]
 static func compare(s: Dictionary) -> Array:
 	var p := practice_of(s)
-	var cur := A.current(p.record)
-	if cur.is_empty():
+	if A.state(p.record) != A.ST_SHOWN:
 		return []
+	var cur := A.current(p.record)
 	var piece := p.piece(int(cur["uid"]))
 	var id := String(piece["id"])
 	var orig := String(cur["orig"])
