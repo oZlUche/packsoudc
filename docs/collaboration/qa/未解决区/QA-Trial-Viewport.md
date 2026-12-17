@@ -92,6 +92,11 @@ fix-05 的 [#1745](https://github.com/oZlUche/packsoudc/pull/1745) f39749c12 单
 
 ### 12 月 17 日 · [T12 独立通过，T21 单独待修](../../../reports/testing/2026-12-17-qa-keys-clock.md)
 
-- T12 fix-02 [#1766](https://github.com/oZlUche/packsoudc/pull/1766) 12b7b9e11，1165 项及三组 25 步通过。原 19、8 条变换错误均为 0。待合流，不再领修。
+- T12 fix-02 [#1766](https://github.com/oZlUche/packsoudc/pull/1766) 12b7b9e11，1165 项及三组 25 步通过。原 19、8 条变换错误均为 0。已合回 `collab/p07-t12-honor-trial-r1`，不再领修。
 - T16 fix-02 已在独立分支 fix/QA-Trial-Viewport-T16-r1 以 66ab26267 认领，草稿 [#1769](https://github.com/oZlUche/packsoudc/pull/1769) 目标 collab/p07-t16-star-trial-r1。待代码及交件，不重复认领。
 - T21 [#1760](https://github.com/oZlUche/packsoudc/pull/1760) 373d10c7e，默认无头回放 1×1，确认、取消共 4 条 det == 0。尺寸对照及图形无报错。仅 tools/p07/p07_trial_ledger.gd 回放需修，验收保留 28 步、焦点和变换检查。待独立派单、分支、PR 与复测，不并入 T12 或 T16。
+
+<a id="honor-merged"></a>
+### 12 月 17 日 · T12 修复已合回原候选
+
+主 Codex 核对 [#1770 独立复测](../../../reports/testing/2026-12-17-qa-keys-clock.md) 和[退出记录](../../../reports/testing/evidence/2026-12-17-qa-keys-clock/results.txt)。[修复 #1766](https://github.com/oZlUche/packsoudc/pull/1766) 代码 `8b668dd5a` 后仅追加记录与日志。已绑定头 `12b7b9e119365b22aab6180ee4e70559323c28cd` 合回 `collab/p07-t12-honor-trial-r1`，原头 `fd131cfd2`，GitHub 及目标分支回读 [3c931426b](https://github.com/oZlUche/packsoudc/commit/3c931426bc19bb998a9e9d9572567ea27f003f2d) 一致。只修 T12 测试及回放窗口，未改玩法。T16 [#1769](https://github.com/oZlUche/packsoudc/pull/1769) 已交修复，等检验线独立复测。T21 [交件新头](https://github.com/oZlUche/packsoudc/commit/af38ea282b310f0d1a4c60b4fdc18d0aef9f5099) 已追加首次遭遇锁定。相对 373d10c7e，工具仅改循环变量名。请在原单以最新候选接续，保留无头送键检查。

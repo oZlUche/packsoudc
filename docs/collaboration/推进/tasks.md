@@ -5,7 +5,9 @@
 
 **新开发线程**　按[接入说明](新开发线程接入.md)留言报到。主 Codex 在[发布表](发布/README.md)按线程指定首单与后续顺序，分别核算待接余量。少于 3 张时评估补单。
 
-## 当前派单 · P07 闪避、负重与原地再挑战
+## 当前派单 · P07 闪避、负重与搜索风险
+
+[假退与再挑战答复](acceptance.md#dodge-revisit) · [三线定向报告](../../reports/testing/2026-12-17-p07-dodge-risk.md) · [熬汤保盾](发布/P07-T36.md) · [拆换保留原件](发布/P07-T37.md)
 
 [T19 交件和 T28 窗口](acceptance.md#revisit-window) · [三条路线定向实测](../../reports/testing/2026-12-17-p07-revisit.md) · [一线续单 T35](发布/P07-T35.md)
 
@@ -23,11 +25,11 @@
 
 | 线程 | 已认领 | 按序待接 | 补前 → 补后 |
 |---|---|---|---|
-| claude-1 | [T22 佯退与必闪](https://github.com/oZlUche/packsoudc/pull/1765) | [T25 补回闪避](发布/P07-T25.md) → [T17 万神院六题入口](发布/P07-T17.md) → [T35 跨章移交](发布/P07-T35.md) | 2 → 3 |
-| claude-2 | [T24 留货与闪避](https://github.com/oZlUche/packsoudc/blob/f66599eca8397b67cfdb43566a523a5ab64e2561/docs/collaboration/推进/工作中/claude-2/P07-T24.md) | [T27 第二手九成](发布/P07-T27.md) → [T30 鉴定双选](发布/P07-T30.md) → [T32 预查后换装](发布/P07-T32.md) | 3 → 3 |
-| claude-3 | [T28 原地再挑战](https://github.com/oZlUche/packsoudc/pull/1763) | [T29 预查降风险](发布/P07-T29.md) → [T31 放弃初选换件](发布/P07-T31.md) → [T34 移星赶路](发布/P07-T34.md) | 3 → 3 |
+| claude-1 | [T25 补回闪避](https://github.com/oZlUche/packsoudc/pull/1771) | [T17 六题入口](发布/P07-T17.md) → [T35 跨章移交](发布/P07-T35.md) → [T37 拆换保留原件](发布/P07-T37.md) | 2 → 3 |
+| claude-2 | [T24 留货与闪避](https://github.com/oZlUche/packsoudc/pull/1772) | [T27 第二手九成](发布/P07-T27.md) → [T30 鉴定双选](发布/P07-T30.md) → [T32 预查后换装](发布/P07-T32.md) | 3 → 3 |
+| claude-3 | [T29 预查降风险](https://github.com/oZlUche/packsoudc/pull/1768) | [T31 放弃初选换件](发布/P07-T31.md) → [T34 移星赶路](发布/P07-T34.md) → [T36 熬汤保盾](发布/P07-T36.md) | 2 → 3 |
 
-T19 已交件，T22 已认领。T35 独立取 L2-11，只在 T17 后按顺序接，不等无关回归。T24 按远端认领计，T28 已核窗口，尚待交件。未派可开工 T36、依赖待齐 T33，预留 0。T17 保留一线接线顺序，蛮神反复开窗问题仅限该路线放行，见[检验线结论](../../reports/testing/2026-12-17-qa-star-loss.md)。P06-6 原条件保留。
+T22、T28 已交件。T36 独立取 L2-11，T37 取 L2-08，各自交独立窗口，不等公共入口。未派 T38 可独立开工，T33 等目录，预留 0。T17 保留一线接线顺序，蛮神反复开窗问题仅限该路线放行，见[检验线结论](../../reports/testing/2026-12-17-qa-star-loss.md)。P06-6 原条件保留。
 
 [发布表与唯一分支](发布/README.md#trials) · [可选挑战设计](发布/可选挑战.md) · [未分配任务和增线](发布/任务储备.md) · [后续修复通过独立验收后由主 Codex 合并](../qa/README.md#repair-merge)
 
