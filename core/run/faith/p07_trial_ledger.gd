@@ -69,11 +69,11 @@ const HINT_MAX := 2
 
 #region state
 static func fresh(sample: String = S_BASE) -> Dictionary:
-	var spec: Dictionary = SAMPLES.get(sample, SAMPLES[S_BASE])
+	var sp: Dictionary = SAMPLES.get(sample, SAMPLES[S_BASE])
 	var led := L.fresh(RUN)
 	var steps: Array = []
 	led = L.enter(led, E1)["state"]
-	var first := L.A_AMBUSH if bool(spec["ambush"]) else L.A_FIGHT
+	var first := L.A_AMBUSH if bool(sp["ambush"]) else L.A_FIGHT
 	var r := L.request(led, {"req": "t21:first", "enc": int(L.enc(led)["no"]), "ver": int(led["ver"]), "act": first})
 	led = r["state"]
 	steps.append(_row(first, r["res"], led))
@@ -141,10 +141,10 @@ static func _no(s: Dictionary, why: String, res: Dictionary = {}) -> Dictionary:
 ## Adopt a ledger step into a copy of [param s0]. A pending failed write keeps the old ledger once (nothing paid)
 static func _adopt(s0: Dictionary, step: Dictionary) -> Dictionary:
 	if bool(s0["fail"]) and step["state"] != s0["led"]:
-		var s := copy(s0)
-		s["fail"] = false
+		var cleared := copy(s0)
+		cleared["fail"] = false
 		var kept := L.attempt(s0["led"], step, false)
-		return _no(s, X_WRITE, kept["res"])
+		return _no(cleared, X_WRITE, kept["res"])
 	var s := copy(s0)
 	s["led"] = step["state"]
 	if not bool(step["ok"]):

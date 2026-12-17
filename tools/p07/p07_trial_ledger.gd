@@ -111,7 +111,7 @@ static func table() -> String:
 	var start: Dictionary = T.rest(T.pick(T.fresh(), C.C_KEEP)["state"])["state"]
 	var one: Dictionary = T.confirm(T.tidy(T.take(T.confirm(start, L.A_STEAL)["state"])["state"])["state"], L.A_SLIP)["state"]
 	var both: Dictionary = start
-	for _i in 2:
+	for _k in 2:
 		both = T.tidy(T.take(T.confirm(both, L.A_STEAL)["state"])["state"])["state"]
 	var drop: Dictionary = T.confirm(T.drop(both, "silver_nugget")["state"], L.A_SLIP)["state"]
 	var free: Dictionary = T.confirm(start, L.A_FREE)["state"]
