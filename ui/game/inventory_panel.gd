@@ -32,6 +32,10 @@ var nine: BoardNine = null
 const STRIP_GAP := 22.0
 ## 084：棋盘上双击的东西优先去这里（容器屏设成战利品 / 收获箱）；null = 放到地上
 var quick_target: ItemContainer = null
+## P06-1：右键生效的信使背囊 →「远程托付」。持有屏接上（地图上的背包接 [method GameFlow.open_remote_entrust]）；没接 = 没有这一项
+var remote_entrust: Callable = Callable()
+## P06-1：现在开不了的原因（空 = 能开），按钮灰掉并写原因
+var remote_entrust_why: Callable = Callable()
 ## 双击之后的提示回调（容器屏想自己写）：`func(text: String)`
 var hint_sink: Callable = Callable()
 ## 审查 A1 / 310：这件许不许拿去合成 `func(inst: ItemInstance) -> bool`（商店给还没成交的货返回 false：合掉就结不了账）。
@@ -290,6 +294,10 @@ func board_actions(uid: int) -> Array:
 		ItemActions.disable(first, DragLayer.refused_notice(_run.board, uid))
 	out.append(first)
 	out.append(ItemActions.lock(inst, _run.board))
+	if remote_entrust.is_valid() and inst.def.bag_entrust_uses > 0 and _run.board.bags().has(inst):     # P06-1：右键生效的信使背囊
+		var why := String(remote_entrust_why.call()) if remote_entrust_why.is_valid() else ""
+		var send := ItemActions.make(&"remote_entrust", UiText.t("act.remote_entrust"), func(): remote_entrust.call())
+		out.append(ItemActions.disable(send, MessengerScreen.why_text(why)) if why != "" else send)
 	if BruteRagePerk.can_eat(_run, inst):
 		var eat_act := ItemActions.make(&"eat", UiText.t("act.eat"), func(): eat(inst))     # 388 啖肉吮血：没拿这张牌就没有这一项
 		eat_act.reason = BruteRagePerk.eat_tip(_run, inst.def)     # 395：悬浮提示写吃了给什么（器官好处在前）

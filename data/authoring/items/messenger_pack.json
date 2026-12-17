@@ -1,0 +1,21 @@
+{
+  "id": "messenger_pack",
+  "display_name": "信使背囊",
+  "display_names": {
+    "en": "Messenger Pack"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "rarity": 1,
+  "tags": [
+    "no_random_source"
+  ],
+  "material": "leather",
+  "is_bag": true,
+  "bag_entrust_uses": 1
+}

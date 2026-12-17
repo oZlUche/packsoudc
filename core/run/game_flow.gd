@@ -10,7 +10,7 @@
 class_name GameFlow
 extends RefCounted
 
-enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM }
+enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER }
 
 signal screen_changed(screen: int, payload: Dictionary)
 ## 101 第 5 刀：当前的这一局换了（开局 / 读档 / 回主菜单时 `null`）。UI 据此把只属于一局的东西挂上 / 摘掉
@@ -187,7 +187,7 @@ func _init(p_items: ItemDatabase = null, p_enemies: EnemyDatabase = null, p_sets
 
 
 static func is_overlay(s: int) -> bool:
-	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM]
+	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER]
 
 
 #region 底屏之间
@@ -1793,6 +1793,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		Pantheon.note_worship(meta, state.selected_faith)
 	JimiePath.plant(state)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核
 	_issue_commission_items(state)     # 336：任务信这类发进背包
+	_grant_messenger(state)     # P06-1：试验开关开着、还没有信使背囊 —— 发一只到地上
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
 		TutorialRewards.mark(meta, chapter.id, TutorialRewards.STARTED)     # 统一教程 B：账本记「打到一半」（跳过时照样补这一段）
@@ -1889,6 +1890,88 @@ func open_safe(node: MapNode) -> bool:
 		return false
 	_go(Screen.SAFE, {"node": node})
 	return true
+
+
+#region P06-1 信使远程托付
+## 信使背囊的定义 id（试验开关开着时开局发一只，见 [method _grant_messenger]）
+const MESSENGER_ID := &"messenger_pack"
+## 整笔做完、存档没写进去（已经退回原样）
+const WHY_SAVE_FAILED := "save_failed"
+## 试验开关关着
+const WHY_OFF := "off"
+
+## 开局直接给的东西（弹窗写给了什么，东西在地上）—— 地图屏开的时候取走（[method take_gifts]）
+var _gifts: Array[ItemInstance] = []
+
+
+## P06-1：试验开关开着、仓库 / 包架 / 这次带进来的都没有信使背囊，就发一只放到地上（只在开关开着的新局发，存档里没有别的入口）
+func _grant_messenger(state: RunState) -> void:
+	if settings == null or not settings.p06_entrust or items == null or state == null or state.storage == null:
+		return
+	var def := items.get_def(MESSENGER_ID)
+	if def == null:
+		return
+	if meta != null and ((meta.rack != null and meta.rack.count_of(MESSENGER_ID) > 0) or meta.warehouse.items().any(func(i): return (i as ItemInstance).def.id == MESSENGER_ID)):
+		return
+	for inst in state._owned_now():
+		if (inst as ItemInstance).def.id == MESSENGER_ID:
+			return
+	var inst := ItemInstance.create(def, 0)
+	inst.state[ItemInstance.ISSUED_KEY] = "trial"     # QA-Entrust-Gift：配发本体，结算回收、不能卖
+	if state.storage.insert(inst):
+		state.record_source(inst, "trial")
+		_gifts.append(inst)
+
+
+## 地图屏开的时候取走开局给的东西（只给一次）
+func take_gifts() -> Array[ItemInstance]:
+	var out := _gifts.duplicate()
+	_gifts.clear()
+	return out
+
+
+## 现在能不能打开信使托付（不看是哪一件）：能 = 空串，否则原因（[constant WHY_OFF] 或 [SafeModule] 的 WHY_*）
+func remote_entrust_why() -> String:
+	if settings == null or not settings.p06_entrust:
+		return WHY_OFF
+	var safe := SafeModule.of(run)
+	if safe == null:
+		return SafeModule.WHY_OVER
+	return safe.remote_why()
+
+
+## 打开信使托付屏（叠在地图上，和托付屏一样）。开不了返回 false
+func open_remote_entrust() -> bool:
+	if remote_entrust_why() != "":
+		return false
+	_go(Screen.MESSENGER, {})
+	return true
+
+
+## 只读预览 [param uid] 远程托付会落在哪（[method SafeModule.remote_plan]）；开关关着 why = off
+func remote_entrust_plan(uid: int) -> Dictionary:
+	var safe := SafeModule.of(run)
+	if settings == null or not settings.p06_entrust or safe == null:
+		return {"why": WHY_OFF if safe != null else SafeModule.WHY_OVER, "uid": uid, "key": ""}
+	return safe.remote_plan(uid)
+
+
+## 确认远程托付：模块里一起做完（拿出、清临时层、放进、封存、记次），再存档。存档写不进就整笔退回原样。
+## 返回原因：空 = 送出并存好了
+func remote_entrust(uid: int, key: String) -> String:
+	if settings == null or not settings.p06_entrust:
+		return WHY_OFF
+	var safe := SafeModule.of(run)
+	if safe == null:
+		return SafeModule.WHY_OVER
+	var done := safe.remote_entrust(uid, key)
+	if String(done["why"]) != "":
+		return String(done["why"])
+	if writable() and not save():
+		safe.undo_remote(done["undo"])
+		return WHY_SAVE_FAILED
+	return ""
+#endregion
 
 
 ## 092（作者定）：关上保险箱 —— 287 起叫托付：新放的几件交出去（拿不回来），屏关掉；没有新放的只是收起。返回交没交

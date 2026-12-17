@@ -3,6 +3,7 @@ extends GameScreen
 
 var _auto_close_btn: Button = null
 var _tooltip_btn: Button = null
+var _p06_btn: Button = null     # P06-1 托付试验开关（开发区）
 var _pace_btn: Button = null
 var _unlock_all_btn: Button = null
 ## 标题牌：告示卷排在它下面（[method notice_top]）
@@ -116,6 +117,9 @@ func open(_payload: Dictionary) -> void:
 		dev.add_child(_wrapped("节点浮窗按章节开放（第二章才开），这里能强制打开先看效果。", 12, UiPalette.DIM, 500))
 		_tooltip_btn = StoneChip.toggle("节点浮窗预览", _flip.bind(&"node_tooltips_preview"))
 		dev.add_child(_tooltip_btn)
+		dev.add_child(_wrapped("P06 托付试验：新局发一只信使背囊到地上，背包里右键它可以远程托付一件。关掉后原来的托付和已交出的照旧。", 12, UiPalette.DIM, 500))
+		_p06_btn = StoneChip.toggle("P06 托付试验", _flip.bind(&"p06_entrust"))
+		dev.add_child(_p06_btn)
 		dev.add_child(_wrapped("战斗日志：每场战斗的内部日志（逐条、带时间）与战斗记录写进 user://battle_logs，只留最近 %d 场。可在开发工具的「战斗播放」中查看。" % BattleArchive.KEEP, 12, UiPalette.DIM, 500))
 		var row := _hbox(8)
 		_trace_btn = StoneChip.toggle("战斗日志", toggle_battle_trace)
@@ -367,6 +371,9 @@ func _refresh() -> void:
 	refresh_display()
 	if _sfx != null:
 		_sfx.set_text(UiText.t("settings.sfx_volume") % roundi(flow.settings.sfx_volume * 100.0))
+	if _p06_btn != null:
+		_p06_btn.set_pressed_no_signal(flow.settings.p06_entrust)
+		_p06_btn.text = "P06 托付试验：%s" % ("开" if flow.settings.p06_entrust else "关")
 	if _tooltip_btn != null:
 		_tooltip_btn.set_pressed_no_signal(flow.settings.node_tooltips_preview)
 		_tooltip_btn.text = "节点浮窗预览：%s" % ("开（不管章节）" if flow.settings.node_tooltips_preview else "关（按章节：第二章开）")

@@ -23,6 +23,8 @@ var inventory: GridInventory = null
 var locked: bool = false
 ## 287：已经交出去的件（uid → true）：拿不回来、不能挪出格子
 var sealed: Dictionary = {}
+## P06-1：信使背囊这一趟已经远程托付了几次。随远征存档，换包、重载、换区都不清零；老档没这个键 = 0
+var remote_used: int = 0
 ## 读档拿到的那份，等 install 里有内容库了再还原
 var _saved: Dictionary = {}
 
@@ -115,17 +117,185 @@ func to_dict() -> Dictionary:
 	var inv: Variant = null
 	if inventory != null:
 		inv = inventory.to_dict()
-	return {
+	var out := {
 		"inventory": inv,
 		"locked": locked,
 		"sealed": sealed.keys(),
 	}
+	if remote_used > 0:
+		out["remote_used"] = remote_used     # P06-1：没用过不写键，旧档逐字节不变
+	return out
 
 
 func restore(d: Dictionary) -> void:
 	_saved = d.duplicate(true)
 	locked = bool(d.get("locked", false))
+	remote_used = maxi(0, int(d.get("remote_used", 0)))
 
 
 func _on_leaving(_node_id: int) -> void:
 	lock()
+
+
+#region P06-1 信使远程托付
+## 和普通托付共用这一块格子（[member inventory]）、同一份 [member sealed]：先交的占着格子，后交的只能用剩下的空格。
+## 不看地点（不用站在免费撤离点上），每趟按棋盘上生效的信使背囊给的次数（[member ItemDef.bag_entrust_uses]，几只包取最大，不相加），一次一件。
+## 送出即封存，拿不回来；格子里还有没交出去的（普通托付的草稿）时不送，免得连带封存它们。
+
+## 拒绝的原因（界面按 `entrust_remote.why_<原因>` 取文案）
+const WHY_OVER := "over"               # 这一趟已经结束
+const WHY_NO_MESSENGER := "no_messenger"     # 棋盘上没有生效的信使背囊
+const WHY_NO_USES := "no_uses"         # 这一趟的次数用完了
+const WHY_DRAFTS := "drafts"           # 托付格子里还有没交出去的
+const WHY_GONE := "gone"               # 这一件不在棋盘或地上（不是你手上的）
+const WHY_BAG := "bag"                 # 包不进托付
+const WHY_KEPT := "kept"               # 动不了的（随身之物、扎根、基石、锁着的）
+const WHY_COMMISSION := "commission"   # 委托物
+const WHY_MERCHANT := "merchant"       # 还没成交的商人货
+const WHY_NO_ROOM := "no_room"         # 剩下的空格放不下它（按它的真实形状和能转的朝向）
+const WHY_STALE := "stale"             # 确认时和预览时不一样了（来源位置、数量、落点、次数变了）
+
+
+## 这一趟一共能远程托付几次：棋盘上生效的包里 [member ItemDef.bag_entrust_uses] 的最大值（没有信使背囊 = 0）
+func remote_allowance() -> int:
+	if _run == null or _run.board == null:
+		return 0
+	var most := 0
+	for inst in _run.board.bags():
+		most = maxi(most, (inst as ItemInstance).def.bag_entrust_uses)
+	return most
+
+
+## 还剩几次（不会是负数）
+func remote_left() -> int:
+	return maxi(0, remote_allowance() - remote_used)
+
+
+## 托付格子里还没交出去的那几件（普通托付的草稿）
+func drafts() -> Array[int]:
+	var out: Array[int] = []
+	if inventory == null:
+		return out
+	for inst in inventory.items():
+		if not sealed.has((inst as ItemInstance).uid):
+			out.append((inst as ItemInstance).uid)
+	out.sort()
+	return out
+
+
+## 这一趟还能不能远程托付（不看是哪一件）。能 = 空串
+func remote_why() -> String:
+	if _run == null or inventory == null or _run.is_over():
+		return WHY_OVER
+	if remote_allowance() <= 0:
+		return WHY_NO_MESSENGER
+	if remote_left() <= 0:
+		return WHY_NO_USES
+	if not drafts().is_empty():
+		return WHY_DRAFTS
+	return ""
+
+
+## 只读预览：把 [param uid] 远程托付出去会落在哪。一格都不动。
+## 返回 {why, uid, def, count, from（"board" / "ground"）, from_origin, from_rot, origin, rot, cells, left, key}；why 非空 = 不能送
+func remote_plan(uid: int) -> Dictionary:
+	var out := {"why": "", "uid": uid, "def": "", "count": 0, "from": "", "from_origin": Vector2i.ZERO, "from_rot": 0,
+		"origin": Vector2i.ZERO, "rot": 0, "cells": [] as Array[Vector2i], "left": remote_left(), "sid": "", "state": "", "key": ""}
+	var why := remote_why()
+	if why != "":
+		out["why"] = why
+		return out
+	var from := _run.holder_of(uid)
+	var inst := from.get_item(uid) if from != null else null
+	if inst == null or inst.def == null:
+		out["why"] = WHY_GONE
+		return out
+	out["def"] = String(inst.def.id)
+	out["count"] = inst.stack_count()
+	out["from"] = "board" if from == _run.board else "ground"
+	out["from_origin"] = inst.origin
+	out["from_rot"] = inst.rotation
+	if _run._merchant_owns(uid):
+		why = WHY_MERCHANT
+	elif inst.def.is_commission():
+		why = WHY_COMMISSION
+	elif inst.is_pinned() or (from == _run.board and _run.board.keeps(uid)) or inst.is_locked_by_player():
+		why = WHY_KEPT
+	elif not MetaState.keeps(inst.def):
+		why = WHY_BAG
+	if why != "":
+		out["why"] = why
+		return out
+	var fit := inventory.find_first_fit(inst.def, true)
+	if not bool(fit["found"]):
+		out["why"] = WHY_NO_ROOM
+		return out
+	out["origin"] = fit["origin"]
+	out["rot"] = int(fit["rotation"])
+	var cells: Array[Vector2i] = []
+	for c in inst.def.shape.cells_rotated(int(fit["rotation"])):
+		cells.append((c as Vector2i) + (fit["origin"] as Vector2i))
+	out["cells"] = cells
+	out["sid"] = _run.session_tag
+	out["state"] = JSON.stringify(inst.state, "", true).sha256_text()
+	out["key"] = _plan_key(out)
+	return out
+
+
+## 确认用的钥匙：编号、定义、数量、来源位置、落点、已用次数，加上这一局本次载入的标识（[member RunState.session_tag]）
+## 和实物完整状态的摘要 —— 任何一样变了就不认（QA-Entrust-Session：换档 / 切回 / 重读后的旧确认都对不上）
+static func _plan_key(p: Dictionary) -> String:
+	return "%d|%s|%d|%s|%s|%d|%s|%d|%d|%s|%s" % [int(p["uid"]), String(p["def"]), int(p["count"]), String(p["from"]),
+		str(p["from_origin"]), int(p["from_rot"]), str(p["origin"]), int(p["rot"]), int(p["left"]),
+		String(p.get("sid", "")), String(p.get("state", ""))]
+
+
+## 确认远程托付：重新核对一遍（[param key] 是预览给的 `key`），然后从原处拿出、清临时层、放进格子、封存、记一次 —— 一起做完。
+## 不能送就一格不动。返回 {why, undo}：why 空 = 送出了；undo 给 [method undo_remote]（存档写不进时整笔退回）
+func remote_entrust(uid: int, key: String) -> Dictionary:
+	var plan := remote_plan(uid)
+	if String(plan["why"]) != "":
+		return {"why": plan["why"], "undo": {}}
+	if key != String(plan["key"]):
+		return {"why": WHY_STALE, "undo": {}}
+	var from := _run.holder_of(uid)
+	var inst := from.get_item(uid)
+	var undo := {"uid": uid, "from": plan["from"], "origin": inst.origin, "rot": inst.rotation, "state": inst.state.duplicate(true)}
+	if from == _run.storage:
+		undo["index"] = _run.storage.index_of(uid)
+		undo["spot"] = _run.storage.spot_of(uid)
+		undo["tilt"] = _run.storage.tilt_of(uid)
+	if from.remove(uid) == null:
+		return {"why": WHY_GONE, "undo": {}}
+	if not inventory.place(inst, plan["origin"], int(plan["rot"])):
+		_put_back(inst, undo)     # 预览刚核对过放得下，这里只是兜底
+		return {"why": WHY_NO_ROOM, "undo": {}}
+	TempLayers.clear(inst)     # P04：确认托付清除临时层，次数不退
+	sealed[uid] = true
+	remote_used += 1
+	closed.emit(1)
+	return {"why": "", "undo": undo}
+
+
+## 存档写不进时整笔退回：从格子里拿出来、放回原处（棋盘原位 / 地上原来的位置）、临时层还原、解封、次数退一次
+func undo_remote(undo: Dictionary) -> bool:
+	if undo.is_empty() or inventory == null:
+		return false
+	var uid := int(undo["uid"])
+	var inst := inventory.remove(uid)
+	if inst == null:
+		return false
+	sealed.erase(uid)
+	remote_used = maxi(0, remote_used - 1)
+	inst.state = (undo["state"] as Dictionary).duplicate(true)
+	return _put_back(inst, undo)
+
+
+func _put_back(inst: ItemInstance, undo: Dictionary) -> bool:
+	if String(undo["from"]) == "board":
+		return _run.board.place(inst, undo["origin"], int(undo["rot"]))
+	var ok := _run.storage.insert(inst, int(undo.get("index", -1)), undo.get("spot", ItemStash.NO_SPOT))
+	if ok and undo.has("tilt"):
+		_run.storage.set_tilt(inst.uid, float(undo["tilt"]))
+	return ok
+#endregion
