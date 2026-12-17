@@ -1,0 +1,954 @@
+Godot 4.7.1 · targeted checks
+T15 fae2e2cb113b6043edd3f852a77f9497e1131b38
+T12 8fa66aa92882b9b744e2210472a8d8f0405368cd
+L1-23 31129cc73c7040a431cd90f81aa7208999cd9e2c
+Exit codes, suite output, routes, replays and selected SHA-256 hashes. Paths shortened. L1-23 graphical log: first 28 and final 12 lines.
+
+import28fae2e2cb1 0
+test28fae2e2cb1 0
+table28fae2e2cb1 0
+en28fae2e2cb1 0
+zh28fae2e2cb1 0
+import288fa66aa92 0
+test288fa66aa92 0
+en288fa66aa92 0
+zh288fa66aa92 0
+import2831129cc73 0
+test2831129cc73 0
+zh2831129cc73 0
+=== test2831129cc73.log ===
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/test_p07_pantheon_marcus、/test_p07_pantheon_groups_flow」的套件：3 个
+最慢套件（仅计方法执行时间）
+  8738.7 ms  132 项  res://tests/ui/test_p07_pantheon_groups_flow.gd
+  5771.0 ms  99 项  res://tests/ui/test_p07_pantheon_marcus_flow.gd
+  1597.1 ms  51 项  res://tests/run/test_p07_pantheon_marcus.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  282 项断言，3 个套件，耗时 17317 ms
+======================================================
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 52125 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5573 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 154 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 151 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+=== test288fa66aa92.log ===
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+只跑含「/ui/test_p07_trial_honor」的套件：1 个
+最慢套件（仅计方法执行时间）
+  3465.8 ms  1039 项  res://tests/ui/test_p07_trial_honor.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  1039 项断言，1 个套件，耗时 4463 ms
+======================================================
+=== test28fae2e2cb1.log ===
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/test_p07_trial_brutus」的套件：2 个
+最慢套件（仅计方法执行时间）
+  2960.0 ms  355 项  res://tests/ui/test_p07_trial_brutus.gd
+  427.8 ms  42 项  res://tests/run/test_p07_trial_brutus.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  397 项断言，2 个套件，耗时 4023 ms
+======================================================
+=== table28fae2e2cb1.log ===
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+| way | act | refused | weight (leaves / after) | step time | count | cash | stored | gold | clock | shield | verdict | gaps |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 原样：在 C 取货 | step 1 |  | 31 | 1 | ok | none | 0 | 0 | 1 | 0 | preview | end, shield |
+| 原样：在 C 取货 | step 2 |  | 31 | 1 | ok | none | 0 | 0 | 2 | 0 | preview | end, shield |
+| 原样：在 C 取货 | step 3 |  | 31 | 1 | ok | none | 1 | 0 | 3 | 0 | preview | end, shield |
+| 原样：在 C 取货 | pick c_crate |  | 52 |  |  |  | 1 | 0 | 3 | 16 | preview | end |
+| 原样：在 C 取货 | step 4 |  | 52 | 1 | not_light | not_light | 1 | 0 | 4 | 16 | preview | time |
+| 原样：在 C 取货 | fight |  | 52 |  |  |  | 1 | 0 | 4 | 16 | not_yet | time |
+| 在 D 取货 | step 1 |  | 31 | 1 | ok | none | 0 | 0 | 1 | 0 | preview | end, shield |
+| 在 D 取货 | step 2 |  | 31 | 1 | ok | none | 0 | 0 | 2 | 0 | preview | end, shield |
+| 在 D 取货 | step 3 |  | 31 | 1 | ok | none | 1 | 0 | 3 | 0 | preview | end, shield |
+| 在 D 取货 | step 4 |  | 31 | 0 | special | cut | 0 | 0 | 3 | 0 | preview | shield |
+| 在 D 取货 | pick d_crate |  | 52 |  |  |  | 0 | 0 | 3 | 16 | preview |  |
+| 在 D 取货 | fight |  | 52 |  |  |  | 0 | 0 | 3 | 16 | met |  |
+| 不取货 | step 1 |  | 31 | 1 | ok | none | 0 | 0 | 1 | 0 | preview | end, shield |
+| 不取货 | step 2 |  | 31 | 1 | ok | none | 0 | 0 | 2 | 0 | preview | end, shield |
+| 不取货 | step 3 |  | 31 | 1 | ok | none | 1 | 0 | 3 | 0 | preview | end, shield |
+| 不取货 | step 4 |  | 31 | 0 | special | cut | 0 | 0 | 3 | 0 | preview | shield |
+| 不取货 | fight |  | 31 |  |  |  | 0 | 0 | 3 | 0 | not_yet | shield |
+| D 货 20，在 D 取货 | step 1 |  | 31 | 1 | ok | none | 0 | 0 | 1 | 0 | preview | end, shield |
+| D 货 20，在 D 取货 | step 2 |  | 31 | 1 | ok | none | 0 | 0 | 2 | 0 | preview | end, shield |
+| D 货 20，在 D 取货 | step 3 |  | 31 | 1 | ok | none | 1 | 0 | 3 | 0 | preview | end, shield |
+| D 货 20，在 D 取货 | step 4 |  | 31 | 0 | special | cut | 0 | 0 | 3 | 0 | preview | shield |
+| D 货 20，在 D 取货 | pick d_crate |  | 51 |  |  |  | 0 | 0 | 3 | 8 | preview | shield |
+| D 货 20，在 D 取货 | fight |  | 51 |  |  |  | 0 | 0 | 3 | 8 | not_yet | shield |
+| D 货 22，在 D 取货 | step 1 |  | 31 | 1 | ok | none | 0 | 0 | 1 | 0 | preview | end, shield |
+| D 货 22，在 D 取货 | step 2 |  | 31 | 1 | ok | none | 0 | 0 | 2 | 0 | preview | end, shield |
+| D 货 22，在 D 取货 | step 3 |  | 31 | 1 | ok | none | 1 | 0 | 3 | 0 | preview | end, shield |
+| D 货 22，在 D 取货 | step 4 |  | 31 | 0 | special | cut | 0 | 0 | 3 | 0 | preview | shield |
+| D 货 22，在 D 取货 | pick d_crate |  | 53 |  |  |  | 0 | 0 | 3 | 16 | preview |  |
+| D 货 22，在 D 取货 | fight |  | 53 |  |  |  | 0 | 0 | 3 | 16 | met |  |
+| B 是商店（未满三点） | step 1 |  | 31 | 1 | ok | none | 0 | 0 | 1 | 0 | preview | end, shield |
+| B 是商店（未满三点） | step 2 |  | 31 | 1 | special | none | 0 | 0 | 2 | 0 | preview | end, shield |
+| B 是商店（未满三点） | step 3 |  | 31 | 1 | ok | none | 0 | 0 | 3 | 0 | preview | end, shield |
+| B 是商店（未满三点） | step 4 |  | 31 | 1 | special | none | 0 | 0 | 4 | 0 | preview | time, shield |
+| B 是商店（未满三点） | pick d_crate |  | 52 |  |  |  | 0 | 0 | 4 | 16 | preview | time |
+| B 是商店（未满三点） | fight |  | 52 |  |  |  | 0 | 0 | 4 | 16 | not_yet | time |
+| 身上 32（刚好半载） | step 1 |  | 32 | 1 | not_light | none | 0 | 0 | 1 | 8 | preview | end, shield |
+| 身上 32（刚好半载） | step 2 |  | 32 | 1 | not_light | none | 0 | 0 | 2 | 8 | preview | end, shield |
+| 身上 32（刚好半载） | step 3 |  | 32 | 1 | not_light | none | 0 | 0 | 3 | 8 | preview | end, shield |
+| 身上 32（刚好半载） | step 4 |  | 32 | 1 | not_light | none | 0 | 0 | 4 | 8 | preview | time, shield |
+| 身上 32（刚好半载） | pick d_crate |  | 53 |  |  |  | 0 | 0 | 4 | 16 | preview | time |
+| 身上 32（刚好半载） | fight |  | 53 |  |  |  | 0 | 0 | 4 | 16 | not_yet | time |
+| 折返 A、B | step 1 |  | 31 | 1 | ok | none | 0 | 0 | 1 | 0 | preview | end, shield |
+| 折返 A、B | step 2 |  | 31 | 1 | ok | none | 0 | 0 | 2 | 0 | preview | end, shield |
+| 折返 A、B | step 1 |  | 31 | 1 | seen | none | 0 | 0 | 3 | 0 | preview | end, shield |
+| 折返 A、B | step 2 |  | 31 | 1 | seen | none | 0 | 0 | 4 | 0 | preview | end, time, shield |
+| 折返 A、B | step 3 |  | 31 | 1 | ok | none | 1 | 0 | 5 | 0 | preview | end, time, shield |
+| 折返 A、B | step 4 |  | 31 | 0 | special | cut | 0 | 0 | 5 | 0 | preview | time, shield |
+| 折返 A、B | pick d_crate |  | 52 |  |  |  | 0 | 0 | 5 | 16 | preview | time |
+| 折返 A、B | fight |  | 52 |  |  |  | 0 | 0 | 5 | 16 | not_yet | time |
+| A→B 传送 | step 1 |  | 31 | 1 | ok | none | 0 | 0 | 1 | 0 | preview | end, shield |
+| A→B 传送 | step 2 |  | 31 | 1 | not_walk | none | 0 | 0 | 2 | 0 | preview | end, shield |
+| A→B 传送 | step 3 |  | 31 | 1 | ok | none | 0 | 0 | 3 | 0 | preview | end, shield |
+| A→B 传送 | step 4 |  | 31 | 1 | special | none | 0 | 0 | 4 | 0 | preview | time, shield |
+| A→B 传送 | pick d_crate |  | 52 |  |  |  | 0 | 0 | 4 | 16 | preview | time |
+| A→B 传送 | fight |  | 52 |  |  |  | 0 | 0 | 4 | 16 | not_yet | time |
+| C→D 免费 | step 1 |  | 31 | 1 | ok | none | 0 | 0 | 1 | 0 | preview | end, shield |
+| C→D 免费 | step 2 |  | 31 | 1 | ok | none | 0 | 0 | 2 | 0 | preview | end, shield |
+| C→D 免费 | step 3 |  | 31 | 1 | ok | none | 1 | 0 | 3 | 0 | preview | end, shield |
+| C→D 免费 | step 4 |  | 31 | 0 | special | zero | 1 | 0 | 3 | 0 | preview | shield |
+| C→D 免费 | pick d_crate |  | 52 |  |  |  | 1 | 0 | 3 | 16 | preview |  |
+| C→D 免费 | fight |  | 52 |  |  |  | 1 | 0 | 3 | 16 | met |  |
+| 长路 2，普通抵扣 | step 1 |  | 31 | 1 | ok | none | 0 | 3 | 1 | 0 | preview | end, shield |
+| 长路 2，普通抵扣 | step 2 |  | 31 | 1 | ok | none | 0 | 3 | 2 | 0 | preview | end, shield |
+| 长路 2，普通抵扣 | step 3 |  | 31 | 1 | ok | none | 1 | 3 | 3 | 0 | preview | end, shield |
+| 长路 2，普通抵扣 | step 4 |  | 31 | 1 | special | cut | 0 | 3 | 4 | 0 | preview | shield |
+| 长路 2，普通抵扣 | pick d_crate |  | 52 |  |  |  | 0 | 3 | 4 | 16 | preview |  |
+| 长路 2，普通抵扣 | fight |  | 52 |  |  |  | 0 | 3 | 4 | 16 | met |  |
+| 长路 2，疾走 | step 1 |  | 31 | 1 | ok | none | 0 | 3 | 1 | 0 | preview | end, shield |
+| 长路 2，疾走 | step 2 |  | 31 | 1 | ok | none | 0 | 3 | 2 | 0 | preview | end, shield |
+| 长路 2，疾走 | step 3 |  | 31 | 1 | ok | none | 1 | 3 | 3 | 0 | preview | end, shield |
+| 长路 2，疾走 | arm |  |  |  |  |  | 1 | 3 | 3 | 0 | preview | end, shield |
+| 长路 2，疾走 | step 4 |  | 31 | 1 | special | s2 | 1 | 0 | 4 | 0 | preview | shield |
+| 长路 2，疾走 | pick d_crate |  | 52 |  |  |  | 1 | 0 | 4 | 16 | preview |  |
+| 长路 2，疾走 | fight |  | 52 |  |  |  | 1 | 0 | 4 | 16 | met |  |
+| 路 1，疾走 | step 1 |  | 31 | 1 | ok | none | 0 | 3 | 1 | 0 | preview | end, shield |
+| 路 1，疾走 | step 2 |  | 31 | 1 | ok | none | 0 | 3 | 2 | 0 | preview | end, shield |
+| 路 1，疾走 | step 3 |  | 31 | 1 | ok | none | 1 | 3 | 3 | 0 | preview | end, shield |
+| 路 1，疾走 | arm |  |  |  |  |  | 1 | 3 | 3 | 0 | preview | end, shield |
+| 路 1，疾走 | step 4 | no_gain |  |  |  |  | 1 | 3 | 3 | 0 | preview | end, shield |
+| 长路 2，2 金疾走 | step 1 |  | 31 | 1 | ok | none | 0 | 2 | 1 | 0 | preview | end, shield |
+| 长路 2，2 金疾走 | step 2 |  | 31 | 1 | ok | none | 0 | 2 | 2 | 0 | preview | end, shield |
+| 长路 2，2 金疾走 | step 3 |  | 31 | 1 | ok | none | 1 | 2 | 3 | 0 | preview | end, shield |
+| 长路 2，2 金疾走 | arm |  |  |  |  |  | 1 | 2 | 3 | 0 | preview | end, shield |
+| 长路 2，2 金疾走 | step 4 | no_gold |  |  |  |  | 1 | 2 | 3 | 0 | preview | end, shield |
+=== en288fa66aa92.log ===
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+STEP 1/25 start
+   ok  opens on the gold start; marked as practice; goal folded; nothing confirmed; the phalera on (3,2)
+   ok  the board: K3 across (1,1)-(2,1), K4 down (1,2)-(1,3), the phalera M on (3,2)
+   ok  the targets by instance and footprint
+   ok  the start lights K1, K2, K3 with 5 free; Drill stated apart
+   ok  undo and hint off; focus on [Confirm spot]
+   ok  main window (1280, 1000), seen as (1600.0, 1250.0); the window ([P: (210, 255), S: (1180, 740)]) sits inside what is seen
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_01_start.png
+STEP 2/25 try
+   ok  the goal line opens (K3, K4, at least 4 free); nothing changes
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_02_try.png
+STEP 3/25 keys_to_0_2
+     [(3, 3), (2, 3), (1, 3), (0, 3), (0, 2)]
+   ok  arrow keys walk the pointer and the focus together: (3,3) (2,3) (1,3) (0,3) (0,2)
+   ok  pointing only: the phalera stays on (3,2), nothing confirmed
+   ok  preview on (0,2): 5 circle cells, 3 cut off, K3 and K4 lit, 4 free
+   ok  tints: the pointed cell, both targets blue
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_03_keys_to_0_2.png
+STEP 4/25 edge
+   ok  left at the edge: the pointer and the focus stay on (0,2)
+   ok  Tab leaves the board for [Confirm spot]; the pointer stays
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_04_edge.png
+STEP 5/25 confirm_0_2
+     Done: the Phalera on (0,2), K3 and K4 both gain, 4 free cells.
+     Pointing at (0,2): the Phalera is already here; 5 circle cells (3 off the board or missing); lit: K3 (target), K4 (target); 4 free
+     Start (Phalera on (3,2))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 8 cells, 0 cut off
+     Gaining: K1 (2 cells in the circle, one piece), K2 (2 cells in the circle, one piece), K3 (target)
+     In the circle, no gain: S1 (Not a weapon)
+     5 free cells
+     Your spot (Phalera on (0,2))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 5 cells, 3 cut off
+     Gaining: K3 (target), K4 (target, 2 cells in the circle, one piece)
+     4 free cells
+     Gained: K4
+     Kept: K3
+     Lost: K1, K2
+     Free cells: 5 → 4
+     Drill (always on, wherever it stands; not a gain for this goal): Stamina cost -20%, weight -20%
+     Confirmed spots: (3,2) → (0,2)
+   ok  done on (0,2): K3 and K4 gain, 4 free
+   ok  gained K4, kept K3, lost K1 and K2; 5 → 4
+   ok  K4 is two cells in the circle, counted once
+   ok  the phalera moved; history (3,2) → (0,2); hint off once done
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_05_confirm_0_2.png
+STEP 6/25 mouse_0_1
+   ok  a click points at (0,1) and the keyboard focus follows to the same cell
+   ok  preview: K3 and K4 again, 4 free; the confirmed result stays
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_06_mouse_0_1.png
+STEP 7/25 confirm_0_1
+     Done: the Phalera on (0,1), K3 and K4 both gain, 4 free cells.
+     Pointing at (0,1): the Phalera is already here; 5 circle cells (3 off the board or missing); lit: K3 (target), K4 (target); 4 free
+     Start (Phalera on (3,2))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 8 cells, 0 cut off
+     Gaining: K1 (2 cells in the circle, one piece), K2 (2 cells in the circle, one piece), K3 (target)
+     In the circle, no gain: S1 (Not a weapon)
+     5 free cells
+     Your spot (Phalera on (0,1))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 5 cells, 3 cut off
+     Gaining: K3 (target), K4 (target)
+     4 free cells
+     Gained: K4
+     Kept: K3
+     Lost: K1, K2
+     Free cells: 5 → 4
+     Drill (always on, wherever it stands; not a gain for this goal): Stamina cost -20%, weight -20%
+     Confirmed spots: (3,2) → (0,2) → (0,1)
+   ok  another answer, also done: (0,1)
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_07_confirm_0_1.png
+STEP 8/25 taken
+   ok  pointing at K2's cell: can't go there
+     (2,2): can't go there: That cell is taken. The board is unchanged. The last result no longer stands.
+     Pointing at (2,2): can't go there: That cell is taken
+     Drill (always on, wherever it stands; not a gain for this goal): Stamina cost -20%, weight -20%
+     Confirmed spots: (3,2) → (0,2) → (0,1)
+   ok  refused on top with the cell and the reason; the last success no longer stands
+   ok  the board unchanged: still (0,1), history kept
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_08_taken.png
+STEP 9/25 hint_refused
+   ok  hint 1 names the reason
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_09_hint_refused.png
+STEP 10/25 undo_1
+   ok  undo: back on (0,2); refusal, result and hints gone
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_10_undo_1.png
+STEP 11/25 undo_2
+   ok  undo again: the start; nothing left to undo
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_11_undo_2.png
+STEP 12/25 silver
+   ok  silver, 7 points, same board; the phalera stays on (3,2)
+   ok  silver's start: four neighbours, K1 and K2 only
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_12_silver.png
+STEP 13/25 silver_0_2
+     Not yet: K3 still missing
+     Pointing at (0,2): the Phalera is already here; 3 circle cells (1 off the board or missing); lit: K4 (target); 4 free
+     Start (Phalera on (3,2))
+     7 Honor · Silver
+     Gains: Damage +5%, Haste +5%, Stamina cost -5%
+     Circle 4 cells, 0 cut off
+     Gaining: K1, K2
+     In the circle, no gain: S1 (Not a weapon)
+     5 free cells
+     Your spot (Phalera on (0,2))
+     7 Honor · Silver
+     Gains: Damage +5%, Haste +5%, Stamina cost -5%
+     Circle 3 cells, 1 cut off
+     Gaining: K4 (target)
+     4 free cells
+     Gained: K4
+     Kept: none
+     Lost: K1, K2
+     Free cells: 5 → 4
+     Drill (always on, wherever it stands; not a gain for this goal): Stamina cost -20%, weight -20%
+     Confirmed spots: (3,2) → (0,2)
+   ok  silver on (0,2): K4 only, K3 sits on a diagonal; not done
+   ok  gained K4, kept none, lost K1 and K2; 5 → 4; both columns at 7
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_13_silver_0_2.png
+STEP 14/25 silver_hint1
+   ok  hint 1: still missing K3
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_14_silver_hint1.png
+STEP 15/25 silver_hint2
+     Hint 1/2 · Still missing: K3
+     Hint 2/2 · Now Silver; the circle reaches: up, down, left, right
+     Hint 2/2 · At gold (8) the circle also reaches the diagonals; you can switch to the gold start and try again. The Phalera is not moved for you
+   ok  hint 2: silver reaches the four neighbours; gold reaches the diagonals; nothing moved; no third level
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_15_silver_hint2.png
+STEP 16/25 to_gold
+   ok  back to gold: the phalera kept on (0,2) with its history; the result cleared
+   ok  same cell at 8: K3 and K4 both lit
+     (0,2): can't go there: That is where it is now. The board is unchanged.
+     This cell as it stands: K3 and K4 both gain, 4 free cells
+     Pointing at (0,2): the Phalera is already here; 5 circle cells (3 off the board or missing); lit: K3 (target), K4 (target); 4 free
+     Drill (always on, wherever it stands; not a gain for this goal): Stamina cost -20%, weight -20%
+     Confirmed spots: (3,2) → (0,2)
+   ok  confirming the spot it stands on: refused as the same spot; the line under it judges that spot at gold: done
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_16_to_gold.png
+STEP 17/25 bench
+     Not yet: K4 still missing
+     Pointing at (0,2): the Phalera is already here; 5 circle cells (3 off the board or missing); lit: K3 (target); 4 free
+     Start (Phalera on (3,2))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 8 cells, 0 cut off
+     Gaining: K1 (2 cells in the circle, one piece), K2 (2 cells in the circle, one piece), K3 (target)
+     In the circle, no gain: S1 (Not a weapon)
+     5 free cells
+     Your spot (Phalera on (0,2))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 5 cells, 3 cut off
+     Gaining: K3 (target)
+     In the circle, no gain: K4 (Benched)
+     4 free cells
+     Gained: none
+     Kept: K3
+     Lost: K1, K2
+     Free cells: 5 → 4
+     Drill (always on, wherever it stands; not a gain for this goal): Stamina cost -20%, weight -20%
+     Confirmed spots: (3,2) → (0,2)
+   ok  K4 benched: inside the circle but no gain; only K3; not done
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_17_bench.png
+STEP 18/25 tight
+   ok  3 free cells: a copper ingot on B; fresh start on (3,2)
+     Not yet: 2 free cells short
+     Pointing at (0,2): the Phalera is already here; 5 circle cells (3 off the board or missing); lit: K3 (target), K4 (target); 2 free
+     Start (Phalera on (3,2))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 8 cells, 0 cut off
+     Gaining: K1 (2 cells in the circle, one piece), K2 (2 cells in the circle, one piece), K3 (target)
+     In the circle, no gain: S1 (Not a weapon)
+     3 free cells
+     Your spot (Phalera on (0,2))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 5 cells, 3 cut off
+     Gaining: K3 (target), K4 (target, 2 cells in the circle, one piece)
+     2 free cells
+     Gained: K4
+     Kept: K3
+     Lost: K1, K2
+     Free cells: 3 → 2
+     Drill (always on, wherever it stands; not a gain for this goal): Stamina cost -20%, weight -20%
+     Confirmed spots: (3,2) → (0,2)
+   ok  (0,2): both targets gain but 2 free, 2 short
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_18_tight.png
+STEP 19/25 tight_hints
+     Hint 1/2 · 2 free cells now, 4 needed
+     Hint 2/2 · Now Gold; the circle reaches: up, down, left, right, the four diagonals
+     Hint 2/2 · On a bag the Phalera takes a bag cell; off the bags it takes none
+   ok  hints: 2 free of 4; gold reaches four neighbours and diagonals; on a bag the phalera takes a cell
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_19_tight_hints.png
+STEP 20/25 tight_2_0
+     Not yet: K4 still missing, 1 free cells short
+     Pointing at (2,0): the Phalera is already here; 5 circle cells (3 off the board or missing); lit: K1, K3 (target); 3 free
+     Start (Phalera on (3,2))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 8 cells, 0 cut off
+     Gaining: K1 (2 cells in the circle, one piece), K2 (2 cells in the circle, one piece), K3 (target)
+     In the circle, no gain: S1 (Not a weapon)
+     3 free cells
+     Your spot (Phalera on (2,0))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 5 cells, 3 cut off
+     Gaining: K1, K3 (target, 2 cells in the circle, one piece)
+     3 free cells
+     Gained: none
+     Kept: K1, K3
+     Lost: K2
+     Free cells: 3 → 3
+     Drill (always on, wherever it stands; not a gain for this goal): Stamina cost -20%, weight -20%
+     Confirmed spots: (3,2) → (0,2) → (2,0)
+   ok  (2,0) off the bags: 3 free, still 1 short, and K4 out of reach
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_20_tight_2_0.png
+STEP 21/25 masked
+   ok  pointing at the missing cell: can't go there
+     (7,2): can't go there: That cell is missing. The board is unchanged.
+     Pointing at (7,2): can't go there: That cell is missing
+   ok  refused: missing cell; no earlier result to drop
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_21_masked.png
+STEP 22/25 bronze
+     Not yet: bronze only marks cells, no gain, K3 still missing
+     Pointing at (0,2): the Phalera is already here; 3 circle cells (1 off the board or missing); lit: K4 (target); 4 free
+     Start (Phalera on (3,2))
+     0 Honor · Bronze
+     Gains: none (cells only)
+     Circle 4 cells, 0 cut off
+     Cells marked only: K1, K2
+     In the circle, no gain: S1 (Not a weapon)
+     5 free cells
+     Your spot (Phalera on (0,2))
+     0 Honor · Bronze
+     Gains: none (cells only)
+     Circle 3 cells, 1 cut off
+     Cells marked only: K4 (target)
+     4 free cells
+     Newly marked: K4
+     Still marked: none
+     No longer marked: K1, K2
+     Free cells: 5 → 4
+     Drill (always on, wherever it stands; not a gain for this goal): Stamina cost -20%, weight -20%
+     Confirmed spots: (3,2) → (0,2)
+   ok  bronze marks cells only: no gain, K3 missing
+   ok  hint 1: bronze, then K3
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_22_bronze.png
+STEP 23/25 reset
+     (0,2): can't go there: That is where it is now. The board is unchanged.
+     This cell as it stands: K3 and K4 both gain, 4 free cells
+     Pointing at (0,2): the Phalera is already here; 5 circle cells (3 off the board or missing); lit: K3 (target), K4 (target); 4 free
+     Drill (always on, wherever it stands; not a gain for this goal): Stamina cost -20%, weight -20%
+     Confirmed spots: (3,2) → (0,2)
+   ok  back to the start: (3,2), no history, nothing confirmed
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_23_reset.png
+STEP 24/25 fold
+     Done: the Phalera on (0,1), K3 and K4 both gain, 4 free cells.
+     Pointing at (0,1): the Phalera is already here; 5 circle cells (3 off the board or missing); lit: K3 (target), K4 (target); 4 free
+     Start (Phalera on (3,2))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 8 cells, 0 cut off
+     Gaining: K1 (2 cells in the circle, one piece), K2 (2 cells in the circle, one piece), K3 (target)
+     In the circle, no gain: S1 (Not a weapon)
+     5 free cells
+     Your spot (Phalera on (0,1))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 5 cells, 3 cut off
+     Gaining: K3 (target), K4 (target)
+     4 free cells
+     Gained: K4
+     Kept: K3
+     Lost: K1, K2
+     Free cells: 5 → 4
+     Drill (always on, wherever it stands; not a gain for this goal): Stamina cost -20%, weight -20%
+     Confirmed spots: (3,2) → (0,1)
+   ok  goal folded: the comparison stays, no verdict, no hints
+SHOT shots288fa66aa92/p07_t12_en_large_1280x1000_24_fold.png
+STEP 25/25 pad_back
+   ok  the pad's back closes the trial and gives the opener its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 25 steps · 0 mismatches
+=== en28fae2e2cb1.log ===
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+STEP 01 open
+   ok  narrow room: window 846 px wide ≤ 900
+   ok  window open: at the start, 31 of 64, 03P1 + 03P2, goal folded, original 4 time / 16 shield
+SHOT shots28fae2e2cb1/p07_t15_en_large_narrow_01_open.png
+STEP 02 goal
+   ok  Try it: the goal line shows
+STEP 03 at_c
+   ok  A, B, C walked: three counted, one stored, 3 time; quote of D shows the cut
+STEP 04 take_c
+   ok  take at C: 52, not light, the quote of D keeps the store (1 time)
+SHOT shots28fae2e2cb1/p07_t15_en_large_narrow_04_take_c.png
+STEP 05 orig_fight
+   ok  the original: leaves C at 52, 4 time, 16 shield, store still there: over time
+SHOT shots28fae2e2cb1/p07_t15_en_large_narrow_05_orig_fight.png
+STEP 06 d_way
+   ok  take at D: a preview before the fight, then 3 time, 16 shield: met
+SHOT shots28fae2e2cb1/p07_t15_en_large_narrow_06_d_way.png
+STEP 07 nothing
+   ok  take nothing: 3 time, no shield; two hints
+SHOT shots28fae2e2cb1/p07_t15_en_large_narrow_07_nothing.png
+STEP 08 one_only
+   ok  a second good refused (at most one), nothing changes
+STEP 09 d20
+   ok  D goods 20: 51 of 64, 8 shield: not met
+SHOT shots28fae2e2cb1/p07_t15_en_large_narrow_09_d20.png
+STEP 10 d22
+   ok  D goods 22: 53, 16 shield: met
+STEP 11 short
+   ok  B a shop: two counted, nothing stored, 4 time
+STEP 12 half
+   ok  32 on the body: half load, nothing counts, 4 time
+SHOT shots28fae2e2cb1/p07_t15_en_large_narrow_12_half.png
+STEP 13 back
+   ok  A, B, back to A and B, then C: the returns do not count
+STEP 14 portal
+   ok  portal to B: not walked, no store, 4 time
+SHOT shots28fae2e2cb1/p07_t15_en_large_narrow_14_portal.png
+STEP 15 free
+   ok  C→D free: the store stays, 3 time
+STEP 16 dash
+   ok  dash on the long road: 3 gold, 2 → 1, the store stays
+SHOT shots28fae2e2cb1/p07_t15_en_large_narrow_16_dash.png
+STEP 17 dash_cut
+   ok  undo, the normal cut: 2 → 1, the store spent, gold kept
+STEP 18 dash1
+   ok  dash on a road of 1: refused (no gain), nothing taken, still at C
+SHOT shots28fae2e2cb1/p07_t15_en_large_narrow_18_dash1.png
+STEP 19 poor
+   ok  dash with 2 gold: refused, nothing taken
+STEP 20 cancel
+   ok  arm then cancel: the step is a normal cut, no gold taken
+STEP 21 undo_pick
+   ok  undo the pickup: the good back on C's ground, 31, the store kept
+STEP 22 focus
+   ok  keyboard: focus follows the walked node, stays on C after the pickup, on the fight key after it
+STEP 23 leave
+   ok  Back: the window goes, focus back on the opener
+STEP 24 reenter
+   ok  open again: a fresh start (the start, goal folded)
+SHOT shots28fae2e2cb1/p07_t15_en_large_narrow_24_reenter.png
+STEP 25 close
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 25 steps · 0 mismatches
+=== zh2831129cc73.log ===
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+SHOT shots2831129cc73/p07_marcus_honor_zh_large_narrow_1_roles_last.png
+OPEN P07MarcusHonorPreviewWindow
+SHOT shots2831129cc73/p07_marcus_honor_zh_large_narrow_2_honor.png
+STEP cell:1,2 { "at": (1, 2), "free": [17, 16], "stage": [0, 0], "g": [], "k": [], "l": [], "clip": 0 }
+SHOT shots2831129cc73/p07_marcus_honor_zh_large_narrow_3_cell_1-2.png
+STEP cell:3,2 { "at": <null>, "free": [17, 17], "stage": [0, 0], "g": [], "k": [], "l": [], "clip": 0 }
+SHOT shots2831129cc73/p07_marcus_honor_zh_large_narrow_4_cell_3-2.png
+STEP route:gold_edge { "at": <null>, "free": [5, 5], "stage": [2, 2], "g": [], "k": ["K1", "K2", "K3"], "l": [], "clip": 0 }
+SHOT shots2831129cc73/p07_marcus_honor_zh_large_narrow_5_route_gold_edge.png
+STEP cell:0,2 { "at": (0, 2), "free": [5, 4], "stage": [2, 2], "g": ["K4"], "k": ["K3"], "l": ["K1", "K2"], "clip": 3 }
+SHOT shots2831129cc73/p07_marcus_honor_zh_large_narrow_6_cell_0-2.png
+STEP route:corners { "at": <null>, "free": [5, 5], "stage": [2, 2], "g": [], "k": ["K1", "K2", "K3"], "l": [], "clip": 0 }
+SHOT shots2831129cc73/p07_marcus_honor_zh_large_narrow_7_route_corners.png
+STEP try:8,2 { "at": <null>, "free": [5, 5], "stage": [2, 2], "g": [], "k": ["K1", "K2", "K3"], "l": [], "clip": 0 }
+SHOT shots2831129cc73/p07_marcus_honor_zh_large_narrow_8_try_8-2.png
+BACK true roles true practice <null>
+SHOT shots2831129cc73/p07_marcus_honor_zh_large_narrow_9_esc.png
+OPEN P07MarcusGuardWindow
+GUARD win 50000
+SHOT shots2831129cc73/p07_marcus_honor_zh_large_narrow_10_guard.png
+BACK true roles true practice <null>
+SHOT shots2831129cc73/p07_marcus_honor_zh_large_narrow_11_esc2.png
+ERROR: 2 shaders of type CanvasShaderGLES3 were never freed
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)
+WARNING: 9804 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4264 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 2 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 177 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 83 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+=== zh288fa66aa92.log ===
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+STEP 1/25 start
+   ok  opens on the gold start; marked as practice; goal folded; nothing confirmed; the phalera on (3,2)
+   ok  the board: K3 across (1,1)-(2,1), K4 down (1,2)-(1,3), the phalera M on (3,2)
+   ok  the targets by instance and footprint
+   ok  the start lights K1, K2, K3 with 5 free; Drill stated apart
+   ok  undo and hint off; focus on [Confirm spot]
+   ok  main window (1280, 1000), seen as (1600.0, 1250.0); the window ([P: (210, 255), S: (1180, 740)]) sits inside what is seen
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_01_start.png
+STEP 2/25 try
+   ok  the goal line opens (K3, K4, at least 4 free); nothing changes
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_02_try.png
+STEP 3/25 keys_to_0_2
+     [(3, 3), (2, 3), (1, 3), (0, 3), (0, 2)]
+   ok  arrow keys walk the pointer and the focus together: (3,3) (2,3) (1,3) (0,3) (0,2)
+   ok  pointing only: the phalera stays on (3,2), nothing confirmed
+   ok  preview on (0,2): 5 circle cells, 3 cut off, K3 and K4 lit, 4 free
+   ok  tints: the pointed cell, both targets blue
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_03_keys_to_0_2.png
+STEP 4/25 edge
+   ok  left at the edge: the pointer and the focus stay on (0,2)
+   ok  Tab leaves the board for [Confirm spot]; the pointer stays
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_04_edge.png
+STEP 5/25 confirm_0_2
+     达成：军功牌放在 (0,2)，K3、K4 都受益，空格 4。
+     指向 (0,2)：军功牌就在这里；圈 5 格（3 格出了盘边或缺格）；亮：K3（目标）、K4（目标）；空格 4
+     原样（军功牌在 (3,2)）
+     军功 8 点 · 金
+     加成：伤害 +10%，急速 +10%，耗耐 -10%
+     圈 8 格，切掉 0 格
+     受益：K1（2 格在圈里，算一件）、K2（2 格在圈里，算一件）、K3（目标）
+     圈里不受益：S1（不是武器）
+     空格 5
+     试摆（军功牌在 (0,2)）
+     军功 8 点 · 金
+     加成：伤害 +10%，急速 +10%，耗耐 -10%
+     圈 5 格，切掉 3 格
+     受益：K3（目标）、K4（目标，2 格在圈里，算一件）
+     空格 4
+     得到：K4
+     保留：K3
+     失去：K1、K2
+     空格：5 → 4
+     操练（常驻，放哪都一样，不算本题受益）：耗耐 -20%、重量 -20%
+     确认过的落点：(3,2) → (0,2)
+   ok  done on (0,2): K3 and K4 gain, 4 free
+   ok  gained K4, kept K3, lost K1 and K2; 5 → 4
+   ok  K4 is two cells in the circle, counted once
+   ok  the phalera moved; history (3,2) → (0,2); hint off once done
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_05_confirm_0_2.png
+STEP 6/25 mouse_0_1
+   ok  a click points at (0,1) and the keyboard focus follows to the same cell
+   ok  preview: K3 and K4 again, 4 free; the confirmed result stays
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_06_mouse_0_1.png
+STEP 7/25 confirm_0_1
+     达成：军功牌放在 (0,1)，K3、K4 都受益，空格 4。
+     指向 (0,1)：军功牌就在这里；圈 5 格（3 格出了盘边或缺格）；亮：K3（目标）、K4（目标）；空格 4
+     原样（军功牌在 (3,2)）
+     军功 8 点 · 金
+     加成：伤害 +10%，急速 +10%，耗耐 -10%
+     圈 8 格，切掉 0 格
+     受益：K1（2 格在圈里，算一件）、K2（2 格在圈里，算一件）、K3（目标）
+     圈里不受益：S1（不是武器）
+     空格 5
+     试摆（军功牌在 (0,1)）
+     军功 8 点 · 金
+     加成：伤害 +10%，急速 +10%，耗耐 -10%
+     圈 5 格，切掉 3 格
+     受益：K3（目标）、K4（目标）
+     空格 4
+     得到：K4
+     保留：K3
+     失去：K1、K2
+     空格：5 → 4
+     操练（常驻，放哪都一样，不算本题受益）：耗耐 -20%、重量 -20%
+     确认过的落点：(3,2) → (0,2) → (0,1)
+   ok  another answer, also done: (0,1)
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_07_confirm_0_1.png
+STEP 8/25 taken
+   ok  pointing at K2's cell: can't go there
+     (2,2)：不能放在这里：这一格已经有东西。盘面没有变。上一次的结论不再算。
+     指向 (2,2)：不能放在这里：这一格已经有东西
+     操练（常驻，放哪都一样，不算本题受益）：耗耐 -20%、重量 -20%
+     确认过的落点：(3,2) → (0,2) → (0,1)
+   ok  refused on top with the cell and the reason; the last success no longer stands
+   ok  the board unchanged: still (0,1), history kept
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_08_taken.png
+STEP 9/25 hint_refused
+   ok  hint 1 names the reason
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_09_hint_refused.png
+STEP 10/25 undo_1
+   ok  undo: back on (0,2); refusal, result and hints gone
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_10_undo_1.png
+STEP 11/25 undo_2
+   ok  undo again: the start; nothing left to undo
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_11_undo_2.png
+STEP 12/25 silver
+   ok  silver, 7 points, same board; the phalera stays on (3,2)
+   ok  silver's start: four neighbours, K1 and K2 only
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_12_silver.png
+STEP 13/25 silver_0_2
+     还没达成：还少 K3
+     指向 (0,2)：军功牌就在这里；圈 3 格（1 格出了盘边或缺格）；亮：K4（目标）；空格 4
+     原样（军功牌在 (3,2)）
+     军功 7 点 · 银
+     加成：伤害 +5%，急速 +5%，耗耐 -5%
+     圈 4 格，切掉 0 格
+     受益：K1、K2
+     圈里不受益：S1（不是武器）
+     空格 5
+     试摆（军功牌在 (0,2)）
+     军功 7 点 · 银
+     加成：伤害 +5%，急速 +5%，耗耐 -5%
+     圈 3 格，切掉 1 格
+     受益：K4（目标）
+     空格 4
+     得到：K4
+     保留：没有
+     失去：K1、K2
+     空格：5 → 4
+     操练（常驻，放哪都一样，不算本题受益）：耗耐 -20%、重量 -20%
+     确认过的落点：(3,2) → (0,2)
+   ok  silver on (0,2): K4 only, K3 sits on a diagonal; not done
+   ok  gained K4, kept none, lost K1 and K2; 5 → 4; both columns at 7
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_13_silver_0_2.png
+STEP 14/25 silver_hint1
+   ok  hint 1: still missing K3
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_14_silver_hint1.png
+STEP 15/25 silver_hint2
+     提示 1/2　还少 K3
+     提示 2/2　现在是银，圈能到：上下左右
+     提示 2/2　金阶（8 点）的圈还能到斜角，可以换到金阶起点再试；军功牌不会替你挪
+   ok  hint 2: silver reaches the four neighbours; gold reaches the diagonals; nothing moved; no third level
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_15_silver_hint2.png
+STEP 16/25 to_gold
+   ok  back to gold: the phalera kept on (0,2) with its history; the result cleared
+   ok  same cell at 8: K3 and K4 both lit
+     (0,2)：不能放在这里：就是现在的位置。盘面没有变。
+     这一格现在：K3、K4 都受益，空格 4
+     指向 (0,2)：军功牌就在这里；圈 5 格（3 格出了盘边或缺格）；亮：K3（目标）、K4（目标）；空格 4
+     操练（常驻，放哪都一样，不算本题受益）：耗耐 -20%、重量 -20%
+     确认过的落点：(3,2) → (0,2)
+   ok  confirming the spot it stands on: refused as the same spot; the line under it judges that spot at gold: done
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_16_to_gold.png
+STEP 17/25 bench
+     还没达成：还少 K4
+     指向 (0,2)：军功牌就在这里；圈 5 格（3 格出了盘边或缺格）；亮：K3（目标）；空格 4
+     原样（军功牌在 (3,2)）
+     军功 8 点 · 金
+     加成：伤害 +10%，急速 +10%，耗耐 -10%
+     圈 8 格，切掉 0 格
+     受益：K1（2 格在圈里，算一件）、K2（2 格在圈里，算一件）、K3（目标）
+     圈里不受益：S1（不是武器）
+     空格 5
+     试摆（军功牌在 (0,2)）
+     军功 8 点 · 金
+     加成：伤害 +10%，急速 +10%，耗耐 -10%
+     圈 5 格，切掉 3 格
+     受益：K3（目标）
+     圈里不受益：K4（不参战）
+     空格 4
+     得到：没有
+     保留：K3
+     失去：K1、K2
+     空格：5 → 4
+     操练（常驻，放哪都一样，不算本题受益）：耗耐 -20%、重量 -20%
+     确认过的落点：(3,2) → (0,2)
+   ok  K4 benched: inside the circle but no gain; only K3; not done
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_17_bench.png
+STEP 18/25 tight
+   ok  3 free cells: a copper ingot on B; fresh start on (3,2)
+     还没达成：空格差 2 格
+     指向 (0,2)：军功牌就在这里；圈 5 格（3 格出了盘边或缺格）；亮：K3（目标）、K4（目标）；空格 2
+     原样（军功牌在 (3,2)）
+     军功 8 点 · 金
+     加成：伤害 +10%，急速 +10%，耗耐 -10%
+     圈 8 格，切掉 0 格
+     受益：K1（2 格在圈里，算一件）、K2（2 格在圈里，算一件）、K3（目标）
+     圈里不受益：S1（不是武器）
+     空格 3
+     试摆（军功牌在 (0,2)）
+     军功 8 点 · 金
+     加成：伤害 +10%，急速 +10%，耗耐 -10%
+     圈 5 格，切掉 3 格
+     受益：K3（目标）、K4（目标，2 格在圈里，算一件）
+     空格 2
+     得到：K4
+     保留：K3
+     失去：K1、K2
+     空格：3 → 2
+     操练（常驻，放哪都一样，不算本题受益）：耗耐 -20%、重量 -20%
+     确认过的落点：(3,2) → (0,2)
+   ok  (0,2): both targets gain but 2 free, 2 short
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_18_tight.png
+STEP 19/25 tight_hints
+     提示 1/2　空格现在 2，要 4
+     提示 2/2　现在是金，圈能到：上下左右、四个斜角
+     提示 2/2　军功牌放进包里会占一格包格；放在包外不占
+   ok  hints: 2 free of 4; gold reaches four neighbours and diagonals; on a bag the phalera takes a cell
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_19_tight_hints.png
+STEP 20/25 tight_2_0
+     还没达成：还少 K4、空格差 1 格
+     指向 (2,0)：军功牌就在这里；圈 5 格（3 格出了盘边或缺格）；亮：K1、K3（目标）；空格 3
+     原样（军功牌在 (3,2)）
+     军功 8 点 · 金
+     加成：伤害 +10%，急速 +10%，耗耐 -10%
+     圈 8 格，切掉 0 格
+     受益：K1（2 格在圈里，算一件）、K2（2 格在圈里，算一件）、K3（目标）
+     圈里不受益：S1（不是武器）
+     空格 3
+     试摆（军功牌在 (2,0)）
+     军功 8 点 · 金
+     加成：伤害 +10%，急速 +10%，耗耐 -10%
+     圈 5 格，切掉 3 格
+     受益：K1、K3（目标，2 格在圈里，算一件）
+     空格 3
+     得到：没有
+     保留：K1、K3
+     失去：K2
+     空格：3 → 3
+     操练（常驻，放哪都一样，不算本题受益）：耗耐 -20%、重量 -20%
+     确认过的落点：(3,2) → (0,2) → (2,0)
+   ok  (2,0) off the bags: 3 free, still 1 short, and K4 out of reach
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_20_tight_2_0.png
+STEP 21/25 masked
+   ok  pointing at the missing cell: can't go there
+     (7,2)：不能放在这里：这一格是缺格。盘面没有变。
+     指向 (7,2)：不能放在这里：这一格是缺格
+   ok  refused: missing cell; no earlier result to drop
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_21_masked.png
+STEP 22/25 bronze
+     还没达成：铜阶只标位置，没有加成、还少 K3
+     指向 (0,2)：军功牌就在这里；圈 3 格（1 格出了盘边或缺格）；亮：K4（目标）；空格 4
+     原样（军功牌在 (3,2)）
+     军功 0 点 · 铜
+     加成：没有（只标位置）
+     圈 4 格，切掉 0 格
+     只标出位置：K1、K2
+     圈里不受益：S1（不是武器）
+     空格 5
+     试摆（军功牌在 (0,2)）
+     军功 0 点 · 铜
+     加成：没有（只标位置）
+     圈 3 格，切掉 1 格
+     只标出位置：K4（目标）
+     空格 4
+     新标出：K4
+     仍标出：没有
+     不再标出：K1、K2
+     空格：5 → 4
+     操练（常驻，放哪都一样，不算本题受益）：耗耐 -20%、重量 -20%
+     确认过的落点：(3,2) → (0,2)
+   ok  bronze marks cells only: no gain, K3 missing
+   ok  hint 1: bronze, then K3
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_22_bronze.png
+STEP 23/25 reset
+     (0,2)：不能放在这里：就是现在的位置。盘面没有变。
+     这一格现在：K3、K4 都受益，空格 4
+     指向 (0,2)：军功牌就在这里；圈 5 格（3 格出了盘边或缺格）；亮：K3（目标）、K4（目标）；空格 4
+     操练（常驻，放哪都一样，不算本题受益）：耗耐 -20%、重量 -20%
+     确认过的落点：(3,2) → (0,2)
+   ok  back to the start: (3,2), no history, nothing confirmed
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_23_reset.png
+STEP 24/25 fold
+     达成：军功牌放在 (0,1)，K3、K4 都受益，空格 4。
+     指向 (0,1)：军功牌就在这里；圈 5 格（3 格出了盘边或缺格）；亮：K3（目标）、K4（目标）；空格 4
+     原样（军功牌在 (3,2)）
+     军功 8 点 · 金
+     加成：伤害 +10%，急速 +10%，耗耐 -10%
+     圈 8 格，切掉 0 格
+     受益：K1（2 格在圈里，算一件）、K2（2 格在圈里，算一件）、K3（目标）
+     圈里不受益：S1（不是武器）
+     空格 5
+     试摆（军功牌在 (0,1)）
+     军功 8 点 · 金
+     加成：伤害 +10%，急速 +10%，耗耐 -10%
+     圈 5 格，切掉 3 格
+     受益：K3（目标）、K4（目标）
+     空格 4
+     得到：K4
+     保留：K3
+     失去：K1、K2
+     空格：5 → 4
+     操练（常驻，放哪都一样，不算本题受益）：耗耐 -20%、重量 -20%
+     确认过的落点：(3,2) → (0,1)
+   ok  goal folded: the comparison stays, no verdict, no hints
+SHOT shots288fa66aa92/p07_t12_zh_large_1280x1000_24_fold.png
+STEP 25/25 pad_back
+   ok  the pad's back closes the trial and gives the opener its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 25 steps · 0 mismatches
+=== zh28fae2e2cb1.log ===
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+STEP 01 open
+   ok  narrow room: window 846 px wide ≤ 900
+   ok  window open: at the start, 31 of 64, 03P1 + 03P2, goal folded, original 4 time / 16 shield
+SHOT shots28fae2e2cb1/p07_t15_zh_large_narrow_01_open.png
+STEP 02 goal
+   ok  Try it: the goal line shows
+STEP 03 at_c
+   ok  A, B, C walked: three counted, one stored, 3 time; quote of D shows the cut
+STEP 04 take_c
+   ok  take at C: 52, not light, the quote of D keeps the store (1 time)
+SHOT shots28fae2e2cb1/p07_t15_zh_large_narrow_04_take_c.png
+STEP 05 orig_fight
+   ok  the original: leaves C at 52, 4 time, 16 shield, store still there: over time
+SHOT shots28fae2e2cb1/p07_t15_zh_large_narrow_05_orig_fight.png
+STEP 06 d_way
+   ok  take at D: a preview before the fight, then 3 time, 16 shield: met
+SHOT shots28fae2e2cb1/p07_t15_zh_large_narrow_06_d_way.png
+STEP 07 nothing
+   ok  take nothing: 3 time, no shield; two hints
+SHOT shots28fae2e2cb1/p07_t15_zh_large_narrow_07_nothing.png
+STEP 08 one_only
+   ok  a second good refused (at most one), nothing changes
+STEP 09 d20
+   ok  D goods 20: 51 of 64, 8 shield: not met
+SHOT shots28fae2e2cb1/p07_t15_zh_large_narrow_09_d20.png
+STEP 10 d22
+   ok  D goods 22: 53, 16 shield: met
+STEP 11 short
+   ok  B a shop: two counted, nothing stored, 4 time
+STEP 12 half
+   ok  32 on the body: half load, nothing counts, 4 time
+SHOT shots28fae2e2cb1/p07_t15_zh_large_narrow_12_half.png
+STEP 13 back
+   ok  A, B, back to A and B, then C: the returns do not count
+STEP 14 portal
+   ok  portal to B: not walked, no store, 4 time
+SHOT shots28fae2e2cb1/p07_t15_zh_large_narrow_14_portal.png
+STEP 15 free
+   ok  C→D free: the store stays, 3 time
+STEP 16 dash
+   ok  dash on the long road: 3 gold, 2 → 1, the store stays
+SHOT shots28fae2e2cb1/p07_t15_zh_large_narrow_16_dash.png
+STEP 17 dash_cut
+   ok  undo, the normal cut: 2 → 1, the store spent, gold kept
+STEP 18 dash1
+   ok  dash on a road of 1: refused (no gain), nothing taken, still at C
+SHOT shots28fae2e2cb1/p07_t15_zh_large_narrow_18_dash1.png
+STEP 19 poor
+   ok  dash with 2 gold: refused, nothing taken
+STEP 20 cancel
+   ok  arm then cancel: the step is a normal cut, no gold taken
+STEP 21 undo_pick
+   ok  undo the pickup: the good back on C's ground, 31, the store kept
+STEP 22 focus
+   ok  keyboard: focus follows the walked node, stays on C after the pickup, on the fight key after it
+STEP 23 leave
+   ok  Back: the window goes, focus back on the opener
+STEP 24 reenter
+   ok  open again: a fresh start (the start, goal folded)
+SHOT shots28fae2e2cb1/p07_t15_zh_large_narrow_24_reenter.png
+STEP 25 close
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 25 steps · 0 mismatches
+3c01edf0636801f11ef8fa5389b9d56a8f24a8403d8ebd830c63db7dcb4eb507  shots28fae2e2cb1/p07_t15_en_large_narrow_06_d_way.png
+46884a5122b8fe8e813180862ba93dcc0b49ca3eba6f4d2ad5e97aeb44c4b443  shots28fae2e2cb1/p07_t15_zh_large_narrow_09_d20.png
+758c4133a8fb6b58a2874556b8b6165abbba0645e1005efeb938eae5eab3e5cd  shots288fa66aa92/p07_t12_en_large_1280x1000_15_silver_hint2.png
+b47d08df73cf2c8d57a80c8c7bdb5ccf43858b1c674f65a009350c6add9a7d53  shots288fa66aa92/p07_t12_zh_large_1280x1000_16_to_gold.png
+b6f57b28232dd26067dc942460905398ea2065aa1b76dee890cad4eef09d069b  shots2831129cc73/p07_marcus_honor_zh_large_narrow_10_guard.png
+d7812a6fd7c48367d32afc4b885f92f97ee5100c3f497235a6c409a6101cd34e  shots2831129cc73/p07_marcus_honor_zh_large_narrow_11_esc2.png
+d7812a6fd7c48367d32afc4b885f92f97ee5100c3f497235a6c409a6101cd34e  shots2831129cc73/p07_marcus_honor_zh_large_narrow_1_roles_last.png
+b122e687d71699d5bf6b1fb8240e07902b74efcb3ce8a354df15aabc08ead1a4  shots2831129cc73/p07_marcus_honor_zh_large_narrow_2_honor.png
+7deb854f1a210c59a961d8cbfb96461816ece328d7d23b5e911a3592022aa5f3  shots2831129cc73/p07_marcus_honor_zh_large_narrow_3_cell_1-2.png
+f79d519c07edf1d12ff04f7a498df57cff9fe68fc68f1306c0383c0df47e169a  shots2831129cc73/p07_marcus_honor_zh_large_narrow_4_cell_3-2.png
+84989ea24aa60f63f908ab31ceebb3b1e554b01cefeebac69d39e073b6c0a4ca  shots2831129cc73/p07_marcus_honor_zh_large_narrow_5_route_gold_edge.png
+d207237c88c76d63c6029654dfd2a5b823c9b77254da18864f2be471fac6f5a5  shots2831129cc73/p07_marcus_honor_zh_large_narrow_6_cell_0-2.png
+1f250ad604323d3ecf72bafe08547441e1a775f769afbfca20e8e3c888a3fcef  shots2831129cc73/p07_marcus_honor_zh_large_narrow_7_route_corners.png
+654d07e32b2d0187c59cf3ffd4420a8c82208600c20acf595d8ae6f3e0e49442  shots2831129cc73/p07_marcus_honor_zh_large_narrow_8_try_8-2.png
+d7812a6fd7c48367d32afc4b885f92f97ee5100c3f497235a6c409a6101cd34e  shots2831129cc73/p07_marcus_honor_zh_large_narrow_9_esc.png

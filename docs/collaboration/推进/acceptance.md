@@ -2,6 +2,24 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="honor-here"></a>
+## P07 · 军功牌换位交件、万神院与轻装赶路
+
+### [T12 A2 四项答复](https://github.com/oZlUche/packsoudc/blob/fd131cfd2a78786ec8c4c0ad12acc9f3893d16c8/docs/collaboration/推进/工作中/claude-2/P07-T12.md)
+
+接收 [#1734](https://github.com/oZlUche/packsoudc/pull/1734) 开发交件。代码 8fa66aa92，fd131cfd2 仅补记录和证据。二线已接 [T14](https://github.com/oZlUche/packsoudc/pull/1743)，交清后 T16 → T21 → [T24](发布/P07-T24.md)。
+
+1. 同意两种构造对照。未参战样本只改 K4 资格，空间不足样本用铜锭占 B 包两格。保留清楚的构造说明，各与自己的原盘比较，不改正式物品或判定规则。
+2. 仅在确实清掉已确认结论时提示「上一次的结论不再算」。其余拒绝只写格、原因与盘面未变，保留玩家已提交的合法历史。
+3. 确认键保持可用。占用或缺格时让玩家能主动读取拒绝原因，键鼠走同一判定。拒绝不产生新落点、不增加撤销步骤。
+4. 目标展开且重复确认当前格时，拒绝移动并另列「这一格现在」的只读判断，按当前阶位重新计算。收起时不显示判题。此前挪开再回起始格属于合法移动。
+
+### [本轮独立验证](../../reports/testing/2026-12-17-p07-road-honor.md)
+
+- T12 换阶、原位说明、提示与焦点通过图形定向检查。[无头输入](../qa/未解决区/QA-Trial-Viewport.md#t12-input) 仍由检验线处理。
+- [L1-23](https://github.com/oZlUche/packsoudc/pull/1737) 31129cc73，军功牌入口、同盘换位、越界说明、切回协防和同种子出征对照通过。退出日志补入 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md#marcus-honor-exit)。交清后按序接 T07。
+- [T15](https://github.com/oZlUche/packsoudc/pull/1741) fae2e2cb1，取货时机、阈值、疾走与存次对照通过。普通四步限 3，基础 2 的长路样本独立限 4，明确仅供对照。交清后按序接 T18。本轮不放行正式出征。
+
 <a id="seed-end"></a>
 ## P07 · 留籽交件与万神院协防 A1
 
