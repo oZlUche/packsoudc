@@ -13,9 +13,9 @@ const Play := preload("res://tests/ui/test_p07_pantheon_play_flow.gd")
 const PantheonPanelScript := preload("res://ui/game/pantheon_panel.gd")
 const PREFIX := "p07_pantheon_groups"
 const GODS: Array[StringName] = [&"earth", &"hunt", &"sun", &"brute", &"nature", &"skill"]
-const ROLES: Array[StringName] = [&"faithless", &"opener", &"star", &"scavenger"]
+const ROLES: Array[StringName] = [&"faithless", &"opener", &"star", &"scavenger", &"marcus_guard", &"marcus_honor"]     # L1-23：马库斯两项并列在后
 ## 目录顺序：L1-06 五项，再接 A2 五项
-const ALL: Array[StringName] = [&"earth", &"hunt", &"sun", &"faithless", &"opener", &"brute", &"nature", &"skill", &"star", &"scavenger"]
+const ALL: Array[StringName] = [&"earth", &"hunt", &"sun", &"faithless", &"opener", &"brute", &"nature", &"skill", &"star", &"scavenger", &"marcus_guard", &"marcus_honor"]
 ## A2 每一项开出的窗
 const WINDOWS := {&"brute": "P07BruteDelayWindow", &"nature": "P07NatureGraftWindow", &"skill": "P07SkillYieldWindow", &"star": "P07StarRerollWindow", &"scavenger": "P07ScavengerReturnWindow"}
 
@@ -150,7 +150,7 @@ static func frame_gone(t: TestCase, root: Window) -> void:
 	w.free()
 	flow.characters = chars
 	var again := (d["p"] as Node).open_play() as P07PantheonGroupsWindow
-	t.eq(again.ids() if again != null else [], ALL, "重开：按资格重读，十项都回来")
+	t.eq(again.ids() if again != null else [], ALL, "重开：按资格重读，十项（加 L1-23 两项）都回来")
 	flow.faith_defs.erase(&"hunt")
 	again.free()
 	again = (d["p"] as Node).open_play() as P07PantheonGroupsWindow
@@ -207,8 +207,8 @@ static func frame_extras(t: TestCase, root: Window) -> void:
 		if w.practice != null:
 			Play._close_practice(w.practice)
 	t.eq(opened, ["EarthTrialWindow", "P07HuntSplitWindow", "P07SunCarryWindow", "P07FaithlessChoiceWindow", "P07AndreusOpenerWindow",
-		WINDOWS[&"brute"], WINDOWS[&"nature"], WINDOWS[&"skill"], WINDOWS[&"star"], WINDOWS[&"scavenger"]], "十个【演练】各开各的窗，没有别的演练（不进旧版马库斯）")
-	t.check(not w.ids().any(func(x: StringName) -> bool: return String(x).begins_with("marcus")), "目录里没有马库斯")
+		WINDOWS[&"brute"], WINDOWS[&"nature"], WINDOWS[&"skill"], WINDOWS[&"star"], WINDOWS[&"scavenger"], "P07MarcusGuardWindow", "P07MarcusHonorPreviewWindow"], "十个【演练】各开各的窗，L1-23 的马库斯两项接在后面，没有别的演练（不进旧版马库斯）")
+	t.check(not w.ids().has(&"marcus") and not w.ids().has(&"marcus_formation"), "目录里没有旧版马库斯")
 	t.eq(w.open_practice(&"marcus"), null, "不在目录里的项开不了")
 	t.eq([JSON.stringify(flow.meta.to_dict()) == meta0, Play._file(flow.meta_path) == file0, ItemInstance._next_uid],
 		[true, true, uid0], "账号（含标记）、存档文件、物品编号都没动")
