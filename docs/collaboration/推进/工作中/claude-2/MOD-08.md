@@ -88,3 +88,18 @@
 3. **暂停累计**：`on_leave` 原已在对应键关时不清零。走步资格补齐：休眠、未整件入包都不长，倍率由宿主给。新增 `run_steps_eligibility`。此项覆盖 QA-Item-Compile 第 2 条，同上。
 4. **暂停磨损**：新增 `run_wear_last_charge`。只剩 1 次的晶石在关磨损时仍供能，不扣也不碎；重开后按原规则扣到 0 破碎；同场重发只落账一次。
 - 结果：本卡两套件加分层检查共 136 项通过，退出码 0。
+
+## 按 Codex 要求在 df2d6ca13 上核对（12-17）
+
+Codex 在 main acceptance.md「遭遇、借包与营地接续」里指出本卡起点 b62bbc861 比指定版本早。为不合流（作者规则），我走 Codex 给的另一条路：从指定版本独立导出，只带本卡文件核对。
+
+- 做法：在 `df2d6ca13` 上新建分离工作区，只从本分支 `f2598a213` 取 `core/inventory/mod_08/`、两套测试、制表工具及 UID，不带别的文件。
+- 旧测试：`test_mod_08_items`、`test_mod_08_items_a2`、`test_layering` 共 136 项全过，本卡代码无需改动。
+- 新版对照测试（只能在新版跑，因为用到新版的模块暂停接口；放在证据目录 [df2d6ca13/test_mod_08_items_base.gd.txt](MOD-08-evidence/df2d6ca13/test_mod_08_items_base.gd.txt)，改回 `.gd` 放进 `tests/run/` 即可跑）：
+  - 逐个单关：10 个键各自单关，只有它最终为关，编译视图只动它自己的层。
+  - 真实生长模块暂停恢复：暂停期间不长；离板不补算清零；暂停中存档读回仍暂停、计数不变；恢复后不补算，第 4 步到茎叶。候选层同向（关着不清零、不长；开着离板清零、走 1 步长 1）。
+  - 战后军功：真实模块精英胜增量与候选层增量一致；暂停时两边都不写；候选层同一场重发、存档读回后重发都只写一次。
+  - 磨损暂停：关磨损时原本能供能的照样供能、不扣；重开从原余量扣；存档往返余量不变。
+- 结果：新版上本卡 3 个套件 174 项全过（Godot 4.7.1 headless，退出码 0），[run.log](MOD-08-evidence/df2d6ca13/run.log)。
+- 旧版结果（b62bbc861）单列，见上面各节，未改。
+- 复现：`git worktree add --detach <dir> df2d6ca13`，`git checkout f2598a213 -- core/inventory/mod_08 tests/run/test_mod_08_items*.gd* tools/mod_08_items.gd*`，把证据里的 `.gd.txt` 拷成 `tests/run/test_mod_08_items_base.gd`，导入后跑 `godot --headless --path . --script res://tests/run_tests.gd -- test_mod_08_items`。
