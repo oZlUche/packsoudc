@@ -341,7 +341,7 @@ static func run_chaos(t: TestCase) -> void:
 	var card := []
 	for q in [[1, 0, 2], [2, 0, 2], [4, heavy, 0]]:
 		card.append(int(T.odds_of({"cells": q[0], "weight": q[1], "capacity": cap, "rules": run.encumbrance, "probe": q[2]})["pct"]))
-	t.eq(card, [85, 70, 20], "卡面：轻装单格加探头 85%、两格 70%、超重四格无探头 20%（上限 %d、超重起 %d）" % [cap, heavy])
+	t.eq(card, [85, 70, 20], "卡面：轻装单格加探头 85%%、两格 70%%、超重四格无探头 20%%（上限 %d、超重起 %d）" % [cap, heavy])
 	P07AndreusTen._foe_for(run, node)["probe"] = 2
 	var v2 := f.chaos_view()
 	t.eq(int(v2["pct"]), mini(O_cap(), int(od["pct"]) + 10), "探过：+10 只一次")
