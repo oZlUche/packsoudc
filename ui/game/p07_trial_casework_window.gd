@@ -33,7 +33,6 @@ const TEXT := {
 	"s_r95": {"zh": "另一场 4", "en": "Another fight 4"},
 	"k_try": {"zh": "试一试", "en": "Try it"},
 	"k_fold": {"zh": "收起目标", "en": "Hide goal"},
-	"practice": {"zh": "仅演练，不设目标 · 可以随便试", "en": "Practice only, no goal · try anything"},
 	"insight_on": {"zh": "目标有洞察（战前条件，战中不能切换）", "en": "The target has insight (a pre-fight condition; it cannot change mid-fight)"},
 	"insight_off": {"zh": "目标没有洞察（战前条件，战中不能切换）", "en": "The target has no insight (a pre-fight condition; it cannot change mid-fight)"},
 	"chances": {"zh": "随机应变：%d/%d", "en": "Wits: %d/%d"},
@@ -49,21 +48,21 @@ const TEXT := {
 	"offer": {"zh": "这一手偷到了，选一件：", "en": "This hand landed; take one:"},
 	"k_pick": {"zh": "拿%s", "en": "Take %s"},
 	"g_foes": {"zh": "3. 其他敌人", "en": "3. Other foes"},
-	"k_face": {"zh": "去%s", "en": "Go to %s"},
-	"e_E1": {"zh": "原来的敌人", "en": "the first foe"},
-	"e_E2": {"zh": "另一个敌人", "en": "another foe"},
-	"e_E3": {"zh": "空手的敌人", "en": "an empty-handed foe"},
+	"k_face": {"zh": "去%s", "en": "Go: %s"},
+	"e_E1": {"zh": "原来的敌人", "en": "First foe"},
+	"e_E2": {"zh": "另一个敌人", "en": "Another foe"},
+	"e_E3": {"zh": "空手的敌人", "en": "Empty-handed foe"},
 	"k_reset": {"zh": "重试", "en": "Retry"},
 	"k_hint": {"zh": "提示", "en": "Hint"},
 	"k_back": {"zh": "返回", "en": "Back"},
 	"n_refused": {"zh": "不能这样做：%s", "en": "Not possible: %s"},
 	"g_receipts": {"zh": "每一手（成功率 · 结果 · 扣 · 余量）", "en": "Every hand (chance · outcome · spent · left)"},
-	"receipt": {"zh": "%d. %s 第 %d 手 · %d%% · %s · 扣 %d · 余 %d", "en": "%d. %s hand %d · %d%% · %s · spent %d · %d left"},
+	"receipt": {"zh": "%d. %s 第 %d 手 · %d%% · %s · 扣 %d · 余 %d", "en": "%d. %s, hand %d · %d%% · %s · spent %d · %d left"},
 	"r_hit": {"zh": "偷到", "en": "landed"},
 	"r_miss": {"zh": "失手", "en": "missed"},
 	"r_took": {"zh": "拿了%s", "en": "took %s"},
 	"g_cmp": {"zh": "对照：同一首件，原样不带踩点", "en": "Contrast: the same first thing, no Case the Mark"},
-	"cmp": {"zh": "%s：%d 份 · 第二手 %s", "en": "%s: %d copies · second hand %s"},
+	"cmp": {"zh": "%s：%d 份踩点 · 第二手 %s", "en": "%s: Case the Mark ×%d · second hand %s"},
 	"cmp_base": {"zh": "原样", "en": "As it was"},
 	"cmp_mine": {"zh": "这次", "en": "This time"},
 	"cmp_none": {"zh": "未发生", "en": "did not happen"},
@@ -473,7 +472,6 @@ func _refresh_list() -> void:
 			_line_in(_list, P07TrialCasework.text("goal", lang()), 16, GOLD)
 	else:
 		_line_in(_list, P07TrialCasework.text("no_goal", lang()), 15, DIM)
-	_line_in(_list, tx("practice"), 14, DIM)
 	_line_in(_list, tx("insight_on") if bool(state["insight"]) else tx("insight_off"), 15, INK)
 	_line_in(_list, tx("chances") % [int(state["left"]), P07TrialCasework.LEFT], 17, INK)
 	_case_group()

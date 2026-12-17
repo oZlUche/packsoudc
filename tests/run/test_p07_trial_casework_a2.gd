@@ -114,3 +114,15 @@ static func run_write(t: TestCase) -> void:
 		"a failed write: nothing paid, nothing kept")
 	var ok := T.steal(r["state"])
 	t.eq([ok["ok"], ok["state"]["left"]], [true, 2], "the next try goes through")
+
+
+## Codex T27 A1 answer: another legal first thing leaves the second hand's rate as it is
+static func run_other_first(t: TestCase) -> void:
+	var firsts := {}
+	for sample in T.ORDER:
+		var p := T.plan(sample, 2)
+		var s: Dictionary = p["state"]
+		var first := String((P.entry(s["pool"], String(p["first"])) as Dictionary).get("id", ""))
+		firsts[first] = true
+		t.eq(int(T.second(s)["pct"]), H.pct(2, 2, T.insight_of(sample)), "%s: first %s, the second hand's rate by copies and insight only" % [sample, first])
+	t.check(firsts.size() >= 2, "at least two different first things across the seeds (%s)" % ", ".join(firsts.keys()))
