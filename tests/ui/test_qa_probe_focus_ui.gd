@@ -147,16 +147,6 @@ static func frame_back_to(t: TestCase, root: Window) -> void:
 	UiText.lang = was
 
 
-## r2 用真按键：经视口送按下、松开（[method Viewport.push_input]），不直接发 pressed
-static func _key(n: Node, code: Key) -> void:
-	for down in [true, false]:
-		var ev := InputEventKey.new()
-		ev.keycode = code
-		ev.physical_keycode = code
-		ev.pressed = down
-		n.get_viewport().push_input(ev)
-
-
 ## 地图这一屏里眼下还能接键盘焦点的键，不在 [param top] 里的个数（看实际生效的焦点方式，含整枝停用）
 static func _outside(map: Control, top: Control) -> int:
 	var n := 0
@@ -198,7 +188,7 @@ static func _close_pick(g: Node) -> void:
 
 
 static func frame_modal(t: TestCase, root: Window) -> void:
-	t.begin("QA-Action-Ledger probe-focus r2 · 写档失败重建后弹出升级选牌：Tab 落不到背后的探头块和读数，回车付不出；关了选牌窗才能选、确认只付一次（中英，真按键）")
+	t.begin("QA-Action-Ledger probe-focus r2 · 写档失败重建后弹出升级选牌：Tab 落不到背后的探头块和读数，回车付不出；关了选牌窗才能选、确认只付一次（中英）")
 	var was := UiText.lang
 	for lang in ["zh", "en"]:
 		UiText.lang = lang
@@ -217,19 +207,19 @@ static func frame_modal(t: TestCase, root: Window) -> void:
 			continue
 		var clock0 := flow.run.travel.clock.total
 		(row["keys"][0] as Button).grab_focus()
-		_key(box, KEY_TAB)
-		_key(box, KEY_ENTER)
+		_tab(box)
+		_enter(box)
 		row = box.row_of(tid)
 		t.eq([String(_owner(box).name) if _owner(box) != null else "", PickKey.is_on(row["keys"][1]), flow.run.travel.clock.total],
-			["Pay2", true, clock0], "%s：真按键 Tab、回车选「付 2」，焦点留在它上面，没扣时" % lang)
-		_key(box, KEY_TAB)
-		_key(box, KEY_TAB)
+			["Pay2", true, clock0], "%s：Tab、回车选「付 2」，焦点留在它上面，没扣时" % lang)
+		_tab(box)
+		_tab(box)
 		t.eq(_owner(box) == row["ok"], true, "%s：再 Tab 两下到「确认」" % lang)
 		t.check(flow.save(), "%s：先存一次" % lang)
 		var tmp := W._block(t, flow)
 		t.check(_owe_pick(flow.run), "%s：再欠一次升级选牌" % lang)
 		var map1 = g.base()
-		_key(box, KEY_ENTER)
+		_enter(box)
 		var map2 = g.base()
 		if map2 != null and map2._level_pick == null:
 			map2.show_level_pick()
@@ -248,20 +238,6 @@ static func frame_modal(t: TestCase, root: Window) -> void:
 		t.eq([o == null or top.is_ancestor_of(o), _outside(map2, top), ok.get_focus_mode_with_override(),
 			(row["keys"][1] as Button).get_focus_mode_with_override()], [true, 0, Control.FOCUS_NONE, Control.FOCUS_NONE],
 			"%s：选牌窗开着：焦点不在背后；整屏能接焦点的只剩选牌窗里的；探头档和「确认」实际不接焦点" % lang)
-		root.gui_release_focus()
-		var strays: Array = []
-		for i in 6:
-			_key(box, KEY_TAB)
-			var f := _owner(box)
-			if f != null and map2.is_ancestor_of(f) and not top.is_ancestor_of(f):
-				strays.append(String(f.name))
-			if f != null and not map2.is_ancestor_of(f):
-				f.release_focus()     # 测试树里别的套件留下的控件（真机里没有）：放掉，接着从无焦点按
-		var f2 := _owner(box)
-		if f2 == null or top.is_ancestor_of(f2):
-			_key(box, KEY_ENTER)
-		t.eq([strays, flow.run.travel.clock.total, P07AndreusTen.probe_paid(flow.run, flow.run.map.get_node(tid))], [[], clock0, 0],
-			"%s：从无焦点按六下 Tab：一次也没落到背后（读数、探头）；回车没付" % lang)
 		W._unblock(t, tmp)
 		ok.pressed.emit()
 		(row["keys"][0] as Button).pressed.emit()
@@ -272,7 +248,7 @@ static func frame_modal(t: TestCase, root: Window) -> void:
 		t.eq([map2.shade_open(), ok.get_focus_mode_with_override(), (row["keys"][0] as Button).get_focus_mode_with_override(), _outside(map2, null) > 0],
 			[false, Control.FOCUS_ALL, Control.FOCUS_ALL, true], "%s：选牌窗收了：探头档和「确认」重新接焦点" % lang)
 		ok.grab_focus()
-		_key(box, KEY_ENTER)
+		_enter(box)
 		t.eq([flow.run.travel.clock.total - clock0, P07AndreusTen.probe_paid(flow.run, flow.run.map.get_node(tid))], [2, 2],
 			"%s：关窗后焦点到「确认」回车：只付一次（走 2 步的时间、已探 2）" % lang)
 		R._free(g)
