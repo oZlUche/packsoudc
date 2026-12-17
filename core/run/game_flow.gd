@@ -547,6 +547,8 @@ func _restore_mod06(state: RunState) -> void:
 	if not snap is Dictionary:
 		return
 	var cfg := Mod06Run.restore(state, snap)
+	if state.events != null:
+		state.events.no_elite_chest = not cfg.on(Mod06Keys.ELITE_CHEST)
 	if not cfg.on(Mod06Keys.ENCUMBRANCE):
 		state.encumbrance = null
 		state.refresh_encumbrance()
@@ -1906,6 +1908,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	var state := RunState.start(start_chapter, p_seed, items, enemies, sets, kit, buff_defs, meta_buffs(), character, layout, difficulty, hunter_defs, scale, inputs, cash, taken)
 	if state != null and m06 != null:
 		Mod06Run.settle(state, m06)
+		state.events.no_elite_chest = not m06.on(Mod06Keys.ELITE_CHEST)
 	if state == null:
 		return null
 	# 182：开局第三页挑好了出生点 —— 直接站上去（和章节的 auto_spawn 同一条路），新的一局不再进挑出生点阶段

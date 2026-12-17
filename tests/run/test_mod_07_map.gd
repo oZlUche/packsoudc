@@ -113,3 +113,37 @@ static func run_refusal(t: TestCase) -> void:
 	f.module_switches = {"map.shop": false}
 	t.not_null(f.begin(P._line_chapter(), null, P.SEED), "同图关无关项照开")
 	S.cleanup(prefix)
+
+
+static func run_elite_chest_a10(t: TestCase) -> void:
+	t.begin("MOD-07 · A10 难度自带精英箱：关 map.elite_chest 抽箱前就不留，读档后同样")
+	var c := TestSupport.load_content("free_mode")
+	var a10: DifficultyDef = load("res://data/difficulties/ascension_10.tres")
+	t.not_null(a10, "A10 难度")
+	for off in [false, true]:
+		var prefix := "mod07_elite_%s" % off
+		var f := S.flow(c, prefix)
+		f.module_switches = {"map.elite_chest": false} if off else {"map.shop": true}
+		if a10.requires_unlock != &"":
+			f.meta.grant_unlock(a10.requires_unlock)
+		var s := f.begin(c.chapter, null, 11, [] as Array[int], null, [], a10)
+		t.not_null(s, "A10 开局")
+		if s == null:
+			continue
+		var elite: MapNode = null
+		for id in s.map.node_ids():
+			if s.map.get_node(id).type == &"elite":
+				elite = s.map.get_node(id)
+				break
+		t.not_null(elite, "图上有精英")
+		if elite == null:
+			continue
+		var ctx := s.hooks.loot_context()
+		t.check(DropResolver.elite_rarity_of(s.events.drop_rule, ctx) >= 0, "难度带精英箱稀有度")
+		t.eq(s.events._gets_elite_chest(elite, &"elite", ctx), not off, "关了不留箱 / 开着照留" if off else "开着照留")
+		s.pick_spawn(s.map.entry_ids[0])
+		t.check(f.save(), "存档")
+		var g := S.flow(c, prefix, 10000.0, null, true)
+		t.check(g.continue_run(), "续玩")
+		t.eq(g.run.events._gets_elite_chest(g.run.map.get_node(elite.id), &"elite", g.run.hooks.loot_context()), not off, "读档后同样")
+		S.cleanup(prefix)
