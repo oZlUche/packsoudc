@@ -41,16 +41,12 @@ static func run_market_off(t: TestCase) -> void:
 	t.eq(host.sell_item(12345), -1, "sell refused")
 	var def := a.items.get_def(id)
 	t.eq(host.price_of(def), Market.price_of(a.market(), def), "read-only estimate with market off")
-	var paid: LoadoutDef = null
-	for l in c.loadouts:
-		if l != null and l.is_paid():
-			paid = l
-			break
-	if paid != null:
-		t.eq(host.preset_price(paid), a.preset_price(paid), "preset price with market off")
-		t.check(host.preset_price(paid) > 0, "preset price > 0")
-	else:
-		t.check(true, "no paid preset in content (skipped)")
+	var paid := LoadoutDef.new()     # 收费预设替身：清单里放这件货
+	paid.tier = LoadoutDef.TIER_PAID
+	paid.items = [id] as Array[StringName]
+	t.eq(host.preset_price(paid), a.preset_price(paid), "preset price with market off")
+	t.eq(host.preset_price(paid), Market.price_of(a.market(), def), "preset = listed price")
+	t.check(host.preset_price(paid) > 0, "preset price > 0")
 	var bundle := _new(b, &"arrows")
 	bundle.state[WearProfile.CHARGES_KEY] = 10
 	b.meta.warehouse.try_add(bundle, true)
@@ -161,7 +157,7 @@ static func run_commissions_off(t: TestCase) -> void:
 		off.claim_commission(taken[0])
 		t.check(off.log_rows[-1]["ok"], "taken voucher passes the rule")
 	else:
-		t.check(true, "no taken commission (skip)")
+		t.skip("no taken commission after opening growers")
 	Support.cleanup(PREFIX + "com")
 
 
