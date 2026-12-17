@@ -106,3 +106,8 @@ Godot 4.7.1 无头筛选 test_mod01 和 test_p06 test_settings 分别通过 125�
 - [#1816](https://github.com/oZlUche/packsoudc/pull/1816) 收原六项失败、内容检查、静态警告与设置反馈。对比验收头，合并结果另含文档和 [#1812](https://github.com/oZlUche/packsoudc/pull/1812) 的两个测试文件。60698 项全量仍属开发自测，未据此放行阶段。[#1364](https://github.com/oZlUche/packsoudc/pull/1364) 头 70cd3714b 的六个 field_kit 文件逐一比对一致，另含 docs/changelog.md 的 v11.81 记录，保留旧 PR，不重复合入工具改动。
 
 MOD-03 A2 的增长、其他候选清理和原有跨章等范围沿本单继续。上述三项无需重复领修。
+
+<a id="manifest-exit"></a>
+## 12 月 17 日 · MOD-04 A1 退出样本
+
+主线补证 [#1804](https://github.com/oZlUche/packsoudc/pull/1804) `b6a97f94b95fa13cc1e538dcfc250a8d73bdcf77`，目标 `collab/mod-04-switches-r1`。[独立命令与日志摘录](../../../reports/testing/2026-12-17-manifest-workshop.md#manifest)。两套件 35 项全过，退出 0，仍报 13038 个 ObjectDB 实例与 4828 份资源。混合清单工具退出 0，报 10087 / 4827。图形面板单跑未见此行。请检验线在已有模块退出对照下区分末局残留和多轮增长，预期测试与导出结束释放所建局及资源，不靠关闭日志。未据此判定实局泄漏或归因于面板。只留清理项，不阻塞 A2。

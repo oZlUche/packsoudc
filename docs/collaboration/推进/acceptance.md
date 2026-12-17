@@ -2,6 +2,21 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="manifest-workshop"></a>
+## 12 月 17 日 · 配置清单与工坊交接
+
+[独立定向核验](../../reports/testing/2026-12-17-manifest-workshop.md) · [当前顺序](发布/README.md#mod-batches)
+
+**一线 [MOD-04 #1804](https://github.com/oZlUche/packsoudc/pull/1804)**　A1 清单与面板定向通过，继续 A2。清单 v1 区分配置与本局实际值，依赖诊断用例不增加正式依赖。接线以当前 main 的设置页和字体为准，保留 #1816，单独取清单增量。按原卡交暂停、持久化失败回滚、续玩及全关一趟。[QA-Entrust-Coverage](../qa/未解决区/QA-Entrust-Coverage.md#manifest-exit) 仅保留退出清理，开发继续。
+
+**二线 [MOD-11 #1815](https://github.com/oZlUche/packsoudc/pull/1815)**　适配层交件通过。以下三项由 [MOD-13](发布/模块化核查与分批改造.md#m13) 在同一候选接入。无需二线另起返工。
+
+1. 普通关闭复用「暂未开放」。仅首次锁位关、刷新仍开、物品无加工位时，单列「首次锁定位暂未开放」及英文「First slot locking is unavailable.」。已有锁位标出原位，换位提示「只能刷新已锁定的位置」。内部原因码留给诊断。报价和提交共用判定。
+2. 保留宿主待选拦截和原服务复核。待选未结时补一条和转移提示「请先选定上次刷新的词条」，指向原待选。原凭据重发不再收费，关开关仍能结清一次。
+3. 已锁件换位仍拒绝，沿用 [08 裁决](#item-views-08)。原位置只收本次刷新费。首次锁位与物品防误操作锁互不替代。
+
+[二线已接 T30 #1820](https://github.com/oZlUche/packsoudc/pull/1820)，此后按 T32 → MOD-16 → [MOD-18](发布/模块化核查与分批改造.md#m18) 走，待接从 2 补至 3。三线照常接 T39。旧简报余量不覆盖 main 发布表。[QA-Trial-Viewport](../qa/未解决区/QA-Trial-Viewport.md#soup-quick) 仅保留 T36 快速层退出核对，不影响后续演练。两项候选均未作正式接入或阶段放行。
+
 <a id="after-1818"></a>
 ## 12 月 17 日 · 既有修复与模块接入范围
 

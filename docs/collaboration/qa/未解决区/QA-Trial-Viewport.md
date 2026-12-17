@@ -164,3 +164,8 @@ Godot 4.7.1 执行 `--headless --script res://tests/run_tests.gd -- test_p07_bag
 
 - fix-02 [#1805](https://github.com/oZlUche/packsoudc/pull/1805) · `fix/QA-Trial-Viewport-MOD02-r1` → `collab/mod-02-bag-plan-r1`，原目标 e5b4731a2，代码 7fa224bf7，验收头 `dd73e2f4632b9e3181cf0adb10d5e531a23d6f21`。两环境各 1327 项与 24 步，原 8、4 条错误清零，禁用恢复可重新检出。按验收头合回原 MOD-02 分支，回读 [e7967ac3aced2e03f9afb41d1a950ccc82c2b031](https://github.com/oZlUche/packsoudc/commit/e7967ac3aced2e03f9afb41d1a950ccc82c2b031) 与验收头同树。
 - fix-02 [#1808](https://github.com/oZlUche/packsoudc/pull/1808) · `fix/qa-trial-viewport-shared-input-r1` → main，固定提交 `3626579e9240476ead16f123a212d44e11d0a4b2`，验收头 `de65ac5cb79b5f33af2c3e8c7fcfef74fd6024dc`。无头 19 项、图形 13 项，两边回放各 7 步，独立监听确认按下和释放。按需取用 tests/support/headless_window.gd 与 UID，样例另需 tests/ui/test_headless_window.gd，未替其他分支接入。 按验收头合回 main，回读 [dd1ebeb491401b031f7181b2690adad43182e041](https://github.com/oZlUche/packsoudc/commit/dd1ebeb491401b031f7181b2690adad43182e041)。与验收头之差只有 #1810 的检验记录及证据。
+
+<a id="soup-quick"></a>
+## 12 月 17 日 · T36 快速层子窗日志
+
+[三线 #1809 补记](https://github.com/oZlUche/packsoudc/blob/952cf0e62ac59794b9270b233d175ef3a64977ab/docs/collaboration/推进/工作中/claude-3/P07-T36.md) 引用代码 8e812ae49，目标 `collab/p07-t36-soup-trial-r1`。开发自测 tools/test.sh 的 446 套件 63097 项零失败但退出 1，报告 5 条 child window exclusive ERROR 和 3 条 bake.gd 警告。请检验线和 L2-11 81592b7c5 同入口对照，区分原有子窗与新增路径，保留断言并消除非预期子窗错误。与送键变换问题分开核，工具告警先对照 main #1816，不重复返修。只影响该快速层结论，未证实为熬汤玩法问题，主线未重复跑全量。
