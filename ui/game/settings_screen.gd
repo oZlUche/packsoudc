@@ -59,8 +59,7 @@ func open(_payload: Dictionary) -> void:
 		_modules_tab = StoneChip.make("模块开关 / Modules", _show_modules.bind(true))
 		_general_tab.set_pressed_no_signal(true)
 		for tab in [_general_tab, _modules_tab]:
-			tab.focus_mode = Control.FOCUS_ALL
-			tab.add_theme_stylebox_override("focus", ModalFocus.focus_style(tab))
+			ModalFocus.ring(tab)
 			tabs.add_child(tab)
 		frame.add_child(tabs)
 	var scroll := UiTheme.vscroll()
