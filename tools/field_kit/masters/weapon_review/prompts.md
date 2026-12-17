@@ -57,3 +57,19 @@ Square icon. A single classic T-shaped upright warhammer. Chunky chamfered brigh
 ## crude_bow
 
 Portrait icon. A single simple rustic strung wooden bow seen flat. Vertical D shape opening to the RIGHT, an expansive deep curved arc of pale honey ash on LEFT with modest brown leather center grip, two tips pointing right. A thin clearly visible taut straight dark brown bowstring runs vertically on RIGHT attached continuously to both tips with small binding knots. Bow width 40 percent of full height. Clean completely transparent interior. No arrows.
+
+## 处刑巨刃改稿（2 列 × 4 行）
+
+本轮替代此前两版处刑巨刃。内置 imagegen 全程开启透明背景。普通版依次使用以下三段，后两次各以上一步输出为参考。火版以普通版为参考，仅保留钢面内生成的朱红金色焰纹，沿用普通版透明轮廓。两图只调整透明留白，握柄对齐画布中线，无拉伸。
+
+### execution_blade
+
+Square transparent PNG, one original hand painted fantasy RPG inventory icon, colossal executioner's war falchion. Orthographic plan view laid flat, 90 degrees overhead. Vertical, no tilt. Whole silhouette very squat, 60% as wide as tall, stretching nearly across the canvas width, exceptionally broad and powerful. Upper 76 percent is an enormous solid blue slate forged steel blade with a dramatic high swept point off center at upper LEFT, moderately concave sweeping left spine, huge convex bulging long curved cutting edge on RIGHT tapering back into the hilt. No holes, square ends, kitchen tools, or straight rectangle. Lower 24 percent ONLY: short compact bronze quillons, very short thick russet leather wrapped grip and weighty bronze pommel precisely centered on the vertical centerline of the image and silhouette. Grip thickness one third of blade width. Bold warm dark brown hand inked outline, clean broad gouache color blocks, restrained drybrush. Sober medium dark muted blue grey steel, single narrow satin silver edge, soft daylight. Plain unadorned steel. No hot white glare or black masses. Fully visible, clear margins, no shadow background lettering glow or frame.
+
+Edit this transparent game icon. Make the leather wrapped grip visibly 40 percent THICKER without changing its length. Center the grip at the exact vertical centerline of the silhouette. Make the huge blade a little broader, extend the tip farther left and bulge the right edge slightly farther right, so the finished weapon is half as wide as tall. Preserve the exact vertical orientation, same sweeping concave spine and convex edge, palette, materials and handpainted style. No other changes. Show entire weapon with generous transparent empty margin above tip and below pommel. No shadows.
+
+Local edit only on the short leather handle between the bronze guard and pommel. Make the leather cylinder stocky and chunky, as wide as the widest part of the pommel, flush with the outside edges of that bronze pommel. Keep leather wraps. Leave everything else pixel identical including shape, blade, palette, position, transparent background and margins.
+
+### flame_execution_blade
+
+Local edit strictly inside the blue grey steel face only. Add one bold flowing vermilion red enamel flame motif with a fine warm golden outline, three gracefully sweeping tongues rising up from above the guard toward the point, following the curvature of this weapon. Large and readable, leave ample blue steel visible around it. No actual fire, no glow, no lighting change. Leave everything else pixel identical including outline, shape, grip, blade, palette, position, transparent background and margins.
