@@ -80,7 +80,7 @@ static func frame_drag(t: TestCase, root: Window) -> void:
 	t.eq(panel.honor_drag.last, {}, "预测清空")
 	t.eq(U.hover(panel, Vector2i(3, 2)), "", "原位：不报收益")
 	t.eq(U.hover(panel, Vector2i(2, 2)), "军功牌 银 · 包内空格 9 → 8 · 受益 +1 留 0 失 0", "(2,2) 皮革包角：只挨着 (2,1) 那把")
-	t.eq(U.hover(panel, Vector2i(6, 4)), "", "(6,4) 包外空地：原判断放不下（红），不写")
+	t.check(U.hover(panel, Vector2i(6, 4)).contains("包内空格 9 → 9"), "(6,4) 包外空地：军功牌自带底板，合法（QA-Honor-Placement），写预测")
 	drag.cancel()
 	t.eq([drag.drop_hint, panel.honor_drag], ["", null], "取消：纸签与现场清掉")
 	t.eq(U.snapshot(run), before, "取消后背包、编号计数、随机流都没动")

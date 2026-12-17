@@ -611,7 +611,7 @@ func _update_preview(global_pos: Vector2) -> void:
 		grid_view.set_preview(cells, origin, ok, [], not fallen.is_empty())
 		return
 
-	if inv.can_place_def(_inst.def, origin, _rot, _inst.uid):
+	if inv.can_place_item(_inst, origin, _rot):     # QA-Honor-Placement：与松手的 place 同一判断（随身之物自带底板）
 		grid_view.set_preview(cells, origin, true)
 		if drop_note.is_valid():
 			_set_drop_hint(String(drop_note.call(_inst, _source, inv, origin, _rot)))     # P07-1U
@@ -668,7 +668,7 @@ func _preview_group(view: InventoryView, global_pos: Vector2) -> void:
 func _group_fits(inv: GridInventory, origin: Vector2i) -> bool:
 	for e in _group:
 		var it: ItemInstance = e["inst"]
-		if not _allowed_for(it, inv) or not inv.can_place_def(it.def, origin + (e["off"] as Vector2i), int(e["rot"]), it.uid):
+		if not _allowed_for(it, inv) or not inv.can_place_item(it, origin + (e["off"] as Vector2i), int(e["rot"])):     # QA-Honor-Placement：同 place
 			return false
 	return true
 
@@ -943,7 +943,7 @@ func drop_at(global_pos: Vector2) -> bool:
 	if target is InventoryView and (target as InventoryView).inventory != null and _drop_allowed(target.container()):
 		var gv := target as InventoryView
 		var at0 := target_origin(gv, global_pos)
-		if not gv.inventory.can_place_def(inst.def, at0, _rot, inst.uid) and _enchant_target(gv.inventory, at0) == null:
+		if not gv.inventory.can_place_item(inst, at0, _rot) and _enchant_target(gv.inventory, at0) == null:     # QA-Honor-Placement：同 place
 			var under := _fuse_target_grid(gv.inventory, at0)
 			if under != null:
 				return _begin_fuse(under, gv.inventory, global_pos)
