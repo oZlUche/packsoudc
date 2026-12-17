@@ -1,7 +1,7 @@
 extends SceneTree
 ## P07-L1-20 A2 截图（隔离存档 `user://p07_marcus_guard_run_shot_*`，候选开关「马库斯协防」在本工具里打开）：马库斯第 1 趟 →
 ## 1 背包：一面圆盾，棋盘下「协防 · 格挡 5 · 原规则 5」→ 2 再放一面：「协防 · 格挡 7 · 原规则 5」→ 3 停在那一行上的明细窗 →
-## 4 真打一场（地图上会直接打中人的普通战斗点），回放停在第一次挡下的那一刻，「格挡」格的悬浮窗写主盾、副盾折算、生效。
+## 4 走到最近的、会直接打中人的普通战斗点，战前页自己那列棋盘下同一行 → 5 开战，回放停在第一次挡下的那一刻，「格挡」格的悬浮窗写主盾、副盾折算、生效。
 ##     xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_marcus_guard_run_shot.gd -- <outdir> [zh|en]
 ## 字号：PACKSDC_TEXT_SIZE=small|medium|large
 const Formal := preload("res://tests/run/p04_formal.gd")
@@ -14,6 +14,7 @@ var _f := 0
 var _g: Node
 var _flow: GameFlow
 var _at := 0.0
+var _node: MapNode = null
 
 
 func _initialize() -> void:
@@ -101,8 +102,11 @@ func _process(_d: float) -> bool:
 	if _f == 48:
 		shot("3_note_tip")
 		_g.base().toggle_bag()
-		_fight()
+		_walk()
 	if _f == 60:
+		shot("4_prebattle")
+		_fight()
+	if _f == 72:
 		var screen = _g.overlay()
 		if screen != null and screen.screen == GameFlow.Screen.BATTLE and screen.view() != null:
 			var view: BattleView = screen.view()
@@ -112,8 +116,8 @@ func _process(_d: float) -> bool:
 				if String(c[1]) == CombatantPanel.BLOCK_CHIP:
 					var chip: Rect2 = c[0]
 					p.buff_hovered.emit(CombatantPanel.BLOCK_CHIP, p.global_position + chip.end)
-	if _f == 70:
-		shot("4_battle_block")
+	if _f == 82:
+		shot("5_battle_block")
 		if is_instance_valid(_g):
 			_g.free()
 		Support.cleanup(PREFIX)
@@ -121,32 +125,48 @@ func _process(_d: float) -> bool:
 	return false
 
 
-## 地图上第一个普通战斗点真打一场（血量调高只为回放停在挡下那一刻）；记下第一次挡下的时刻
-func _fight() -> void:
+## 走到最近的、会直接打中人的普通战斗点（先在旁边模拟一遍，不动这一局），停在战前页；血量调高只为回放停在挡下那一刻
+func _walk() -> void:
 	var run := _flow.run
 	var tough := run.player_baseline.duplicate() as CombatantBaseline
 	tough.base_stats = tough.base_stats.duplicate()
 	tough.base_stats["max_hp"] = 10000.0
 	run.player_baseline = tough
-	var node: MapNode = null
-	for id in run.map.node_ids():     # 挑一个会直接打中人的（先在旁边模拟一遍，不动这一局）
+	var dist := MapNavigator.distance_map(run.map, run.travel.current_id)
+	var near: Array[MapNode] = []
+	for id in run.map.node_ids():
 		var x := run.map.get_node(id)
-		if node == null and x.type == &"battle" and not x.is_visited() and EnemyKit.has_enemy(x.content):
-			var rng := RandomNumberGenerator.new()
-			var sim := BattleSim.run(run.compile_player(), EnemyKit.spec_of(x.content, _flow.enemies, run.events.pool, _flow.items), rng)
-			for e in sim.log:
-				var ev := e as BattleEvent
-				if node == null and ev.name == BattleEvent.DAMAGE and ev.side == 0 and int(ev.payload.get("block", 0)) > 0:
-					node = x
-	if node == null:
+		if x.type == &"battle" and not x.is_visited() and EnemyKit.has_enemy(x.content) and dist.has(id):
+			near.append(x)
+	near.sort_custom(func(p: MapNode, q: MapNode) -> bool: return int(dist[p.id]) < int(dist[q.id]))
+	for x in near:     # 远程 / 元素的不碰格挡：挑最近的会直接打中人的，都不会就最近的那个
+		var rng := RandomNumberGenerator.new()
+		var sim := BattleSim.run(run.compile_player(), EnemyKit.spec_of(x.content, _flow.enemies, run.events.pool, _flow.items), rng)
+		for e in sim.log:
+			var ev := e as BattleEvent
+			if _node == null and ev.name == BattleEvent.DAMAGE and ev.side == 0 and int(ev.payload.get("block", 0)) > 0:
+				_node = x
+	if _node == null and not near.is_empty():
+		_node = near[0]
+	if _node == null:
 		push_error("没有战斗点")
 		return
+	print("WALK ", _node.id, " ", Support.walk_to(_flow, _node.id, GameFlow.Screen.PREBATTLE))
+
+
+## 战前页上「开战」，记下第一次挡下的时刻
+func _fight() -> void:
+	var pre = _g.overlay()
 	var got: Array = [null]
 	var grab := func(_n: MapNode, r: BattleResult, _w: bool) -> void: got[0] = r
-	run.events.battle_finished.connect(grab)
-	run.events.fight_content(node, &"battle", node.content)
-	run.events.battle_finished.disconnect(grab)
-	_flow._flush()
+	_flow.run.events.battle_finished.connect(grab)
+	if pre != null and pre.screen == GameFlow.Screen.PREBATTLE:
+		pre.start_battle()
+	elif _node != null:     # 路上被别的事打断、没走到：直接在那个点开打（只少一张战前图）
+		print("NO PREBATTLE, fight ", _node.id)
+		_flow.run.events.fight_content(_node, &"battle", _node.content)
+		_flow._flush()
+	_flow.run.events.battle_finished.disconnect(grab)
 	var res: BattleResult = got[0]
 	if res == null:
 		return

@@ -73,6 +73,14 @@ static func run_other_sources(t: TestCase) -> void:
 	var sword := H._compiled(4, "shortsword", {"block": 6.0})
 	var mixed := _hit(20.0, _def([_shield(2, 5.0), _shield(3, 5.0), sword], true))
 	t.eq([mixed["block"], mixed["uid"]], [7, 2], "短剑带 6 格挡（不是盾）：不进盾组，只和盾组 7 比，盾组胜")
+	# A2 预览：盾 10 与 5 合成 12，另有天生 14 → 预览 14 / 原规则 14（增量 0），明细写盾组 12 与其他来源胜出
+	UiText.lang = "zh"
+	var v := P07MarcusGuardRun.view_of(_def([_shield(2, 10.0), _shield(3, 5.0)], true, 14.0))
+	t.eq([v["on"], v["value"], v["off_value"]], [true, 14, 14], "预览：14 / 原规则 14，增量 0")
+	var rows := "\n".join(P07MarcusGuardRun.lines(v["pick"], {2: "大盾", 3: "圆盾"}))
+	t.check(rows.contains("盾组 12") and rows.contains("当前由其他来源提供格挡：天生 14"), "明细：%s" % rows)
+	var w := P07MarcusGuardRun.view_of(_def([_shield(2, 10.0), _shield(3, 5.0)], true, 11.0))
+	t.eq([w["value"], w["off_value"]], [12, 11], "天生 11：预览 12 / 原规则 11，增量 1")
 
 
 static func run_modifiers(t: TestCase) -> void:

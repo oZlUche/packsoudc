@@ -91,13 +91,16 @@ static func frame_off(t: TestCase, root: Window) -> void:
 const InventoryPanelScript := preload("res://ui/game/inventory_panel.gd")
 
 
-## 这一局地图上第一个普通战斗点的敌人（真实内容），没有 = null
-static func _foe(flow: GameFlow, run: RunState) -> CombatantSpec:
+## 这一局地图上各普通战斗点的敌人（真实内容，按编号）
+static func _foes(flow: GameFlow, run: RunState) -> Array[CombatantSpec]:
+	var out: Array[CombatantSpec] = []
 	for id in run.map.node_ids():
 		var n: MapNode = run.map.get_node(id)
 		if n.type == &"battle" and not n.content.is_empty():
-			return EnemyKit.spec_of(n.content, flow.enemies, run.events.pool, flow.items)
-	return null
+			var spec := EnemyKit.spec_of(n.content, flow.enemies, run.events.pool, flow.items)
+			if spec != null:
+				out.append(spec)
+	return out
 
 
 ## 一场真打：玩家第一次被直接打中时实际挡掉的点数与记的来源（回放读的就是这份日志）
@@ -160,7 +163,7 @@ static func frame_preview(t: TestCase, root: Window) -> void:
 
 
 static func frame_battle(t: TestCase, root: Window) -> void:
-	t.begin("P07-L1-20 A2 · 真打一场（地图上第一个普通战斗点的真实敌人）：首次被直接打中时开协防挡得更多、记主盾；回放面板写格挡 7 与明细")
+	t.begin("P07-L1-20 A2 · 真打一场（这一局地图上第一个会直接打中人的普通战斗点的真实敌人）：首次被直接打中时开协防挡得更多、记主盾；回放面板写格挡 7 与明细")
 	var got := _go(root, &"marcus", true)
 	var g: Node = got[0]
 	var flow: GameFlow = got[1]
@@ -172,21 +175,26 @@ static func frame_battle(t: TestCase, root: Window) -> void:
 	UiText.lang = "zh"
 	for i in 2:
 		run.board.try_add(ItemInstance.create(flow.items.get_def(&"round_shield")), true)
-	var foe := _foe(flow, run)
-	t.check(foe != null, "找到真实敌人")
-	if foe == null:
-		_free(g)
-		return
 	var me := run.compile_player()
-	var on := _first_block(me, foe)
 	var me_off := run.compile_player()
 	me_off.block_rule = Callable()     # 关闭对照：同一份装备、同一个敌人、同一颗种子
-	var off := _first_block(me_off, _foe(flow, run))
+	var foes := _foes(flow, run)
+	t.check(not foes.is_empty(), "地图上有真实敌人")
+	var on := {}
+	var off := {}
+	for i in foes.size():     # 地图每局不同：挑第一个会直接打中人的（远程 / 元素的不碰格挡）
+		on = _first_block(me, foes[i])
+		off = _first_block(me_off, _foes(flow, run)[i])
+		if on.has("block") and off.has("block"):
+			break
 	t.check(on.has("block") and off.has("block"), "两边都被直接打中过（开 %s / 关 %s）" % [on.get("block", "-"), off.get("block", "-")])
 	if on.has("block") and off.has("block"):
 		t.eq([off["block"], on["block"]], [mini(5, int(off["amount"]) + int(off["block"])), mini(7, int(on["amount"]) + int(on["block"]))], "首击：关挡 min(5, 伤害)，开挡 min(7, 伤害)")
 		var mainu := int(P07MarcusGuardRun.view_of(me)["pick"]["main"])
 		t.eq(on["uid"], mainu, "开：记主盾（只记一次）")
+	if not on.has("initial"):
+		_free(g)
+		return
 	var panel := CombatantPanel.new()
 	root.add_child(panel)
 	panel.item_names = CombatantSpec.item_names(me, flow.items)
