@@ -2,8 +2,9 @@
 ##     godot --path . --script res://tools/p07/p07_trial_skill.gd                      <- open the trial window, click by hand, close to exit
 ##     godot --headless --path . --script res://tools/p07/p07_trial_skill.gd -- --replay [--lang=zh|en]
 ##                                                                                     <- auto replay, one line per step
-##     xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_trial_skill.gd -- --replay --shot=<dir> [--lang=zh|en]
-##                                                                                     <- same replay, one screenshot per step
+##     xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_trial_skill.gd -- --replay --shot=<dir> [--lang=zh|en] [--size=1280x1000]
+##                                                                                     <- same replay, one screenshot per step; --size sets the
+##                                                                                        main window (default 1600x900; 1280x1000 = narrow: seen as 1280 wide)
 ##     godot --headless --path . --script res://tools/p07/p07_trial_skill.gd -- --table
 ##                                                                                     <- the comparison tables (markdown) on stdout
 ## Every attempt runs the L2-06 practice twice on the same start ([P07TrialSkill.attempt]): the plain fight and the
@@ -33,6 +34,7 @@ const A1 := [["knife", "sword", 5, true], ["knife", "sword", 7, false], ["knife"
 var _shot := ""
 var _lang := "zh"
 var _tier := "medium"
+var _size := Vector2i(1600, 900)
 var _replay := false
 var _table := false
 var _w: P07TrialSkillWindow = null
@@ -70,6 +72,9 @@ func run() -> void:
 	_table = opts.has("table")
 	_lang = String(opts.get("lang", "zh"))
 	UiText.lang = _lang
+	var wh := String(opts.get("size", "")).split("x")
+	if wh.size() == 2 and wh[0].is_valid_int() and wh[1].is_valid_int():
+		_size = Vector2i(int(wh[0]), int(wh[1]))
 	if _table:
 		var bad := 0
 		for row in A1:
@@ -87,7 +92,9 @@ func run() -> void:
 		UiTheme.pinned_text_size = StringName(tier)
 		UiTheme.set_text_size(StringName(tier))
 	UiTheme.install()
-	root.size = Vector2i(1600, 900)
+	root.size = _size
+	if _size != Vector2i(1600, 900):
+		_tier += "_%dx%d" % [_size.x, _size.y]
 	_host = Control.new()
 	_host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(_host)
@@ -100,6 +107,7 @@ func run() -> void:
 
 
 func _open() -> void:
+	root.size = _size
 	_uid0 = ItemInstance._next_uid
 	_files0 = user_files()
 	if _replay:
@@ -230,6 +238,10 @@ func _do(step: String) -> void:
 				and _w.list_text().contains(W.tx("f_weapon") % [_kn(), "2", "1.00"]) and _w.list_text().contains(W.tx("f_weapon") % [_dg(), "3", "1.00"])
 				and _w.list_text().contains(W.tx("f_weapon") % [_sw(), "5", "1.00"]) and _w.list_text().contains(W.tx("f_carry_two")))
 			_expect("again, undo and hint off before anything", _w.again_key.disabled and _w.undo_key.disabled and _w.hint_key.disabled)
+			var box := Rect2i(_w.position, _w.size)
+			var seen := root.get_visible_rect()
+			_expect("main window %s, seen as %s; the window (%s) sits inside what is seen" % [root.size, seen.size, box],
+				root.size == _size and seen.encloses(Rect2(box)))
 		"try":
 			_press(_w.try_key)
 			_expect("the goal line opens; the choice stays; still nothing fought", _w.goal_open and _w.list_text().contains(W.tx("goal") % W.combo())
