@@ -53,3 +53,26 @@
 相关套件 `test_mod_ test_fonts test_layering test_runner_health test_game_flow test_commissions test_damage test_market test_notice test_nursery`：2458 项全过（另 1 项过滤词未命中）。`tools/warnings.sh` 0 条。全量留到 A2 后一起跑。
 
 **替身与实局**：四个用例均为真实 GameFlow 结算；「全关」是替身开关（`settle_switch`），不是正式设置页。progress.* 键在 A2 改由 09 的冻结配置给值。
+
+## 交件 A2（r1）
+
+**取件** fb65d470b：MOD-08 [f2598a213](https://github.com/oZlUche/packsoudc/commit/f2598a213)（`core/inventory/mod_08/`、test_mod_08_items、test_mod_08_items_a2、tools/mod_08_items.gd 与 UID，和二线 025a33dc9 的同名文件一致）；MOD-09 [105653463](https://github.com/oZlUche/packsoudc/commit/105653463)（`core/run/mod_09/` 与 test_mod_09_progress、UID）。原样，未改。
+
+**接线** 7fa1b48f4 + 存档版本号修正：
+- RunState：`mod08`（Mod08ItemKeys 快照）、`mod09`（Mod09Config）、`mod09_ledger`（胜利事件号）随档；开局与正式续玩按共享设置，回放按存档快照（同 07）。`item_on` / `progress_on` / `xp_allowed`。存档里关、这次开的物品键记 `mod08_resuming`。
+- 08：额外背包（search_opened 放行前问键，随机流续抽仍看原开关）、新词条（_stamp_new）、编译（compile_player：套装键不并套装修饰与规则；词条、独行、阶段加成任一关时编 `Mod08ItemHost.view_board` 克隆棋盘，原实例与扎根不动）、GrowthModule（关 = 不累计、不清零；续玩重开按当前位置重建）、HonorModule、WearModule（关 = 能供能照常、不扣不碎）。
+- 09：经验写点统一在 `LevelModule.gain`：progress.xp 关拒绝战斗、走深、祷告、事件四类，信仰与祭品经验不归它；`prayers_left` 同判，祷告选项不出也不扣时。Mod09XpGate 未用（宿主已在唯一写点判断，不改信号连接）。`settle_on` 对 progress.* / assist.* 读本趟冻结配置。`check_achievements` 内问成就键、图鉴关时暂停图鉴类成就，补发难度解锁照常。战后回放与统计按事件号只写一次。地图节点浮窗按 assist.preview、背包窗「试算」键按 assist.trial（直调也拒绝）。
+
+**矩阵**：[MOD-10-evidence/a2_matrix.md](MOD-10-evidence/a2_matrix.md)（每键入口 / 规则 / 存档 / 结算，逐格注实局、替身、未覆盖、不适用）。**待接，不宣布全局开关完成**：items.solo_bags 悬浮提示（build_tip 独行行）；items.extra_bags / affix_new / solo_bags / sets 仅接线，本卡无同种子实跑；assist.preview / trial 无界面截图；items.affix_lock 不在本基线（交 11/13）；图鉴类成就暂停与苗圃结算一格只接线未单测。
+
+**四项重点对照**（tests/run/test_mod_10_wiring.gd，全部实局通过）：关市场仍结收费预设（清单价扣一次）；关军功仍长自然件（奉自然之神的种子）；关倒计时仍计食物时长（走一步减一）；关日志、回放、成就仍完成章节解锁。另：编译视图四组合、普通经验四来源、普通局出征后两次读档（开关快照、经验门、事件账随档，第三次按当前设置重开生长）与二次登录只结一次、缺三键旧档按原基线全开。
+
+**测试**（Godot 4.7.1）：
+- `godot --headless --path . --script res://tests/run_tests.gd -- test_mod_10`：114 项，退出码 0。
+- 全量 `bash tools/test.sh --full`（7fa1b48f4）：455 套件 62124 项，2 项失败均为存档往返逐字一致（mod08 快照的版本号读回成浮点）。已修，重跑 test_run_state、test_save_reliability_173、test_crystal_148、test_growth_207、test_mod_10 共 442 项通过，退出码 0。
+- `tools/warnings.sh`：0 条。
+
+**给 Codex 的问题**
+1. commission.arrive 按裁决列为必需（见 A1），是否认可？
+2. 关词条或阶段加成时用克隆棋盘编译：战斗中若有道具把状态写回实例（如射击消耗），写在克隆上不回原件。本基线我没找到这类写回，但想确认这个前提。
+3. 关普通经验时祭品（offering）经验仍给：祭品属神坛，不在四类内。若要一起停，只动 `xp_allowed` 一行。

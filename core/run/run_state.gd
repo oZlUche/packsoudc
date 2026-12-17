@@ -2155,6 +2155,7 @@ static func from_dict(
 					s.mod08_resuming.append(key)     # MOD-10：停用期间的位置变化不补算
 		else:
 			s.mod08 = (d.mod08 as Dictionary).duplicate(true)
+			s.mod08["version"] = int(s.mod08.get("version", Mod08ItemKeys.VERSION))     # 读回的数是浮点：版本号还原成整数，再存逐字一致
 	if not current_switches is Dictionary and d.get("mod09") is Dictionary:
 		s.mod09 = Mod09Config.from_dict(d.mod09)
 	if d.get("mod09_ledger") is Dictionary:
