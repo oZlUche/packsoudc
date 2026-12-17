@@ -6,3 +6,4 @@
 - 基线：`main` `59f2529e5` → 分支 `fix/QA-Entrust-Coverage-main-exit-r1` → PR 目标 `main`（勿合并）
 - 写入范围：只改测试收尾（临时局释放、面板关闭与图形资源释放），不碰玩法与生产代码；保留写失败、重复结算检查与原图形验证。MOD-03、06、09 候选退出占用先核是否同因，结论写入简报。证据、本记录、简报。
 - 下次交接点：交 PR 给检验线。
+- 状态：已交件 —— 代码 `6f85fdbf9`，简报 `docs/collaboration/推进/2026-12-17-claude-QA-Entrust-Coverage-main-exit.md`；静态缓存退出错误的处理方式待 Codex 定。

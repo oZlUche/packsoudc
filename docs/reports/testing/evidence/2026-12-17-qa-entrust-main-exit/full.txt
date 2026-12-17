@@ -1,0 +1,8 @@
+bash tools/test.sh --full（HOME/TMPDIR=/tmp/gec/hB，分支 fix/QA-Entrust-Coverage-main-exit-r1 6f85fdbf9）
+- 60679 项断言 / 440 套件，SCRIPT ERROR 0，非预期 ERROR 0，跳过 0、未覆盖 0
+- 6 项失败、内容校验 2 处、静态警告 13 条，全部指向本分支没改的生产文件（main 59f2529e5 原样）：
+  · 168 字体 ×4、内容校验 ×2：ui/game/module_settings_panel.gd 的「餐」不在字集里
+  · 179「行动点」退役：ui/game/module_settings_panel.gd:13
+  · 121 add_theme_ 棘轮 82 处（上限 75）
+  · 警告：countdown_module.gd:75、run_module.gd:51、tools/field_kit 11 条
+- 本分支只改 tests/run/test_run_modules.gd、tests/ui/test_module_settings.gd
