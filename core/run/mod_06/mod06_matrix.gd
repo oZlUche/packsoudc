@@ -104,8 +104,10 @@ static func streams(run: RunState, next_uid: int) -> Dictionary:
 		"board_uids": uids}
 
 
-## 预期会变的点：这一组开关下候选应当改动的点（以原版的图判断）
-static func expected_changes(base: RunState, cfg: Mod06Config) -> Array[int]:
+## 预期会变的点：这一组开关下候选应当改动的点（以原版的图判断）。
+## 关倒计时时宿主不标「过半关闭」的撤离点，A5 起的「只留一个撤离点」（[method DifficultyMap.keep_one_extract]）
+## 会留下另一个撤离点：给了 [param cand] 就把两边任一是撤离点的点算进预期（宿主既有耦合，旧键 countdown 同样如此）
+static func expected_changes(base: RunState, cfg: Mod06Config, cand: RunState = null) -> Array[int]:
 	var out: Array[int] = []
 	var rare := RareNodes.rare_kinds(base.node_rules)
 	for id in base.map.node_ids():
@@ -121,6 +123,9 @@ static func expected_changes(base: RunState, cfg: Mod06Config) -> Array[int]:
 		if not cfg.on(Mod06Keys.RARE) and rare.has(String(n.content.get("search_kind", ""))):
 			hit = true
 		if not cfg.on(Mod06Keys.BUDGET) and n.content.has("closes_at"):
+			hit = true
+		if not cfg.on(Mod06Keys.COUNTDOWN) and cand != null and cand.map.has_node(id) \
+				and (n.type == &"extract" or cand.map.get_node(id).type == &"extract"):
 			hit = true
 		if hit:
 			out.append(id)

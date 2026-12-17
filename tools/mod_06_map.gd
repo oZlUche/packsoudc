@@ -35,7 +35,7 @@ func _initialize() -> void:
 				lines.append("| %s | %s | %s | | | | | | | | | | | | |" % [cid, scene.name, str(r.get("rejected"))])
 				continue
 			var d: Dictionary = r.diff
-			var want_ids := Mod06Matrix.expected_changes(r.base, Mod06Config.from(scene.raw))
+			var want_ids := Mod06Matrix.expected_changes(r.base, Mod06Config.from(scene.raw), r.cand)
 			var extra: Array = (d.changed as Array).filter(func(i: int) -> bool: return not want_ids.has(i))
 			var cb: Dictionary = r.clock_base
 			var cc: Dictionary = r.clock_cand
@@ -51,7 +51,7 @@ func _initialize() -> void:
 	lines.append("")
 	lines.append("## 07 点位、可交互命令及代价（free_mode 全开 / 全关，种子 %d）" % p_seed)
 	var free := load(ContentPaths.asset_file("chapters", "free_mode")) as ChapterDef
-	for scene in [Mod06Matrix.SCENES[0], Mod06Matrix.SCENES[Mod06Matrix.SCENES.size() - 1]]:
+	for scene in Mod06Matrix.SCENES.filter(func(x: Dictionary) -> bool: return x.name == "default" or x.name == "all_off"):
 		var r := Mod06Matrix.run_scene(content, free, p_seed, scene, diff_def, who)
 		lines.append("")
 		lines.append("### %s" % scene.name)

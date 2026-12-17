@@ -26,9 +26,11 @@ static func run_matrix(t: TestCase) -> void:
 	var who := load(ContentPaths.asset_file("characters", "marcus")) as CharacterDef
 	for cid in ["free_mode", "slice_ruins"]:
 		var ch := _ch(cid)
-		for scene in Mod06Matrix.SCENES:
-			var tag := "%s/%s" % [cid, scene.name]
-			var r := Mod06Matrix.run_scene(c, ch, SEED, scene, diff_def, who)
+		for pair in _pairs():
+			var scene: Dictionary = pair[0]
+			var sd: int = pair[1]
+			var tag := "%s/%s/%d" % [cid, scene.name, sd]
+			var r := Mod06Matrix.run_scene(c, ch, sd, scene, diff_def, who)
 			var refuse_expected: bool = cid == "slice_ruins" and (scene.name == "search_off" or scene.name == "all_off")
 			if refuse_expected:
 				t.is_null(r.cand, "%s：预设图必经搜索点，开局前拒绝" % tag)
@@ -41,7 +43,7 @@ static func run_matrix(t: TestCase) -> void:
 			var cand: RunState = r.cand
 			var cfg := Mod06Config.from(scene.raw)
 			var d: Dictionary = r.diff
-			var want_ids := Mod06Matrix.expected_changes(base, cfg)
+			var want_ids := Mod06Matrix.expected_changes(base, cfg, cand)
 			t.check(d.same_ids and d.same_edges, "%s：点号与边不变（原图可达）" % tag)
 			t.eq((d.changed as Array).filter(func(i: int) -> bool: return not want_ids.has(i)), [], "%s：没有预期外改动" % tag)
 			var sb: Dictionary = (r.streams_base as Dictionary).duplicate()
@@ -57,6 +59,14 @@ static func run_matrix(t: TestCase) -> void:
 				t.check(ev_c < ev_b, "%s：可见内容池按预期变小（事件点 %d → %d）" % [tag, ev_b, ev_c])
 			_scene_checks(t, tag, scene, base, cand, r)
 			_no_dead(t, tag, cand)
+
+
+static func _pairs() -> Array:
+	var out: Array = []
+	for scene in Mod06Matrix.SCENES:
+		for sd in [SEED, 11]:
+			out.append([scene, sd])
+	return out
 
 
 static func _no_dead(t: TestCase, tag: String, run: RunState) -> void:
