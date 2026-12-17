@@ -145,6 +145,8 @@ var earth_share: Dictionary = {}
 ## P07-L1-01：万神院「下次暂避」：`{神 id: [牌 id]}`（现在只有大地、最多一张）。出征确认时复制进本趟（[P07EarthAvoid]），
 ## 之后再改只管下一趟；旧档没有这个键 = 不暂避
 var earth_avoid: Dictionary = {}
+## P07-L1-19：每趟借包的账号记录 `{"trips": {角色 id: 已出发趟数}}`（[P07ExpeditionBags]）；旧档没有 = 都没借过
+var expedition_bags: Dictionary = {}
 ## P07-L1-05：账号记得的日神「借明」：同 [member earth_share] 的形状与存读（[P07SunRun]）
 var sun_share: Dictionary = {}
 ## 测试报告 12-02 P1：最近一次出发成功的局（[member RunState.run_id]）。出发时先写局内档、再写这个，
@@ -1048,6 +1050,7 @@ func to_dict() -> Dictionary:
 		"earth_share": earth_share.duplicate(),     # P07-1F
 		"earth_avoid": earth_avoid.duplicate(true),     # P07-L1-01
 		"sun_share": sun_share.duplicate(),     # P07-L1-05
+		"expedition_bags": expedition_bags.duplicate(true),     # P07-L1-19
 		"departed_run": departed_run,
 		"migration_log": migration_log.duplicate(true),
 		"tracked_tech": String(tracked_tech),     # 319 D
@@ -1212,6 +1215,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.earth_share = earth_share_of(d.get("earth_share", null))     # P07-1F：缺字段 / 坏值 = 未发现、未加入
 	m.earth_avoid = P07EarthAvoid.prefs_of(d.get("earth_avoid", null))     # P07-L1-01：缺字段 / 坏值 = 不暂避
 	m.sun_share = earth_share_of(d.get("sun_share", null))     # P07-L1-05：同一套取法
+	m.expedition_bags = P07ExpeditionBags.load_state(d.get("expedition_bags", null))     # P07-L1-19：缺字段 / 坏值 = 没借过
 	for row in d.get("migration_log", []):
 		if row is Dictionary:
 			m.migration_log.append(MapGraph.normalize(row))

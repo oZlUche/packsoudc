@@ -255,6 +255,9 @@ var _hold_refresh := 0
 var _preview_board: GridInventory = null
 ## 255：这一回进开局屏时，哪几个角色是第一次选（首次赠包刚送进包架）—— 小签只在这时显示
 var _gifted: Dictionary = {}
+## P07-L1-19：这一页卸下的借包（只留在这一页，不进包架、仓库、地上；换角色、离开就没了）
+var _loans_off: Array = []
+var _loans_box: P07ExpeditionBagsBox = null
 ## 179：右栏板的内边距（作者 10-31：不垫底）
 const RIGHT_PAD := 10
 ## 选人页 B（作者 10-31 11:56）：左、中两栏木框羊皮纸板（[constant UiTheme.PANEL_HOME_PLAQUE]）的内边距
@@ -1532,6 +1535,8 @@ func _allow_drop(inst: ItemInstance, target: ItemContainer) -> bool:
 		return false
 	if target == stash:
 		return _pending.has(inst.uid)
+	if P07ExpeditionBags.is_loan(inst):
+		return target == board     # P07-L1-19：借包只在棋盘上挪，进不了包架、仓库、地上
 	if target == flow.meta.rack:
 		return BagRack.holds(inst.def) and not _preset_uids.has(inst.uid)     # 225：包架只收包，预设套的包留在棋盘上
 	if target == board and _pending.has(inst.uid):
@@ -1584,6 +1589,9 @@ func choose_chapter(i: int) -> void:
 	var at := _characters.find(keep) if keep != null else -1
 	if at < 0 or board == null:
 		choose_character(0)
+		return
+	if loans_on(keep) != (_loans_box != null):
+		choose_character(at)     # P07-L1-19：换到 / 换出教程章时借包跟着有无
 		return
 	character_index = at
 	_mark_choice(_character_btns, character_index)
@@ -1826,6 +1834,21 @@ func _rebuild_characters() -> void:
 ## 255：这个角色没解锁的原因（解锁条件那一行）；空 = 能选。角色解锁（254 成就解锁）来之前一律能选，这里只是留好的口子
 func lock_reason(_ch: CharacterDef) -> String:
 	return ""
+
+
+## P07-L1-19：这名角色这一页给不给借包（候选开关开着、不是教程章、三名基础角色之一）
+func loans_on(ch: CharacterDef) -> bool:
+	return flow != null and flow.settings != null and P07ExpeditionBags.on(flow.settings.earth_trial, ch, flow.tutorial_chapters().has(chapter()))
+
+
+## P07-L1-19：棋盘下面那一块（没开 = null）
+func loans_box() -> P07ExpeditionBagsBox:
+	return _loans_box
+
+
+## P07-L1-19：这一页卸下的借包
+func loans_off() -> Array:
+	return _loans_off
 
 
 ## 096：预设套那一栏：「不带」+ 每套一块。285：中栏一列挂牌 —— 收费的写价钱，高级的写券（没券灰着加小锁）；悬停 = 清单（高级的多一行要哪张券）
@@ -2290,7 +2313,7 @@ func rack_bag(uid: int) -> bool:
 	if board == null or _preset_uids.has(uid):
 		return false
 	var inst := board.get_item(uid)
-	if inst == null or not BagRack.holds(inst.def) or board.is_bag_with_contents(uid):
+	if inst == null or P07ExpeditionBags.is_loan(inst) or not BagRack.holds(inst.def) or board.is_bag_with_contents(uid):
 		return false
 	board.remove(uid)
 	var ok := flow.meta.put_bag(inst)
@@ -2640,7 +2663,9 @@ func _return_bags() -> void:
 	_clear_preset()
 	for inst in board.items():
 		var it := inst as ItemInstance
-		if BagRack.holds(it.def) and not board.is_bag_with_contents(it.uid):
+		if P07ExpeditionBags.is_loan(it):
+			board.remove(it.uid)     # P07-L1-19：借包不回包架，这一页不要了就没了
+		elif BagRack.holds(it.def) and not board.is_bag_with_contents(it.uid):
 			board.remove(it.uid)
 			flow.meta.put_bag(it)
 
@@ -2672,14 +2697,19 @@ func _rebuild_board() -> void:
 	var ch := character()
 	if ch == null:     # 140：没有角色就没有棋盘（左栏那条红字说明了）
 		return
-	if flow.meta.grant_starting_bags(ch, flow.items) > 0:
+	_loans_off.clear()
+	_loans_box = null
+	var loans := loans_on(ch)     # P07-L1-19：借包这一趟不发首次赠包、不从包架自动摆（不叠发）
+	if not loans and flow.meta.grant_starting_bags(ch, flow.items) > 0:
 		_gifted[ch.id] = true     # 255：这一回是第一次选他 —— 右栏的「首次赠包」小签亮着
 	board = GridInventory.new(flow.character_board_size(ch), RunState.BOARD_ID, true)     # 432：科技加宽 / 加高背架
 	board.select_faith(&"")     # 信仰重构 A：开局默认不奉神；记上空选择，界面读的是选择而不是组装结果
 	ch.shape_board(board, flow.items, flow.meta.allocate_uid, false)     # 255：缺格挖掉、随身之物先钉上（包绕开它们）
+	if loans:
+		P07ExpeditionBags.lay(board, ch, flow.items, flow.meta.allocate_uid, P07ExpeditionBags.next_trip(flow.meta, ch), _loans_off)
 	board.begin_batch()
 	var rack := flow.meta.rack
-	for id in ch.starting_bags:
+	for id in ([] if loans else ch.starting_bags):
 		var inst := rack.first_of(id)
 		if inst == null:
 			continue
@@ -2718,6 +2748,10 @@ func _rebuild_board() -> void:
 	_stamina.set_width(0.0)
 	_stamina.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	under.add_child(_stamina)
+	if loans:
+		_loans_box = P07ExpeditionBagsBox.new(flow, board, ch, _loans_off)
+		_loans_box.stepped.connect(_refresh)
+		_board_host.add_child(_loans_box)
 	_drag.register_view(_board_view)
 	_board_view.actions_for = item_actions.bind(_board_view)     # 230：右键 = 钉住悬浮窗，信物奉为主信仰改成按钮
 	_board_view.item_double_clicked.connect(quick_move)     # 109：每次重建棋盘视图都要重新接
@@ -2730,7 +2764,7 @@ func _rebuild_board() -> void:
 ## 225（§9.4 第 2 条兜底）：棋盘上一只包都没有、包架也空、又没挑预设 → 发一只粗麻袋（最差那只），状态行说「军需官发的」。
 ## 发了返回 true。这只袋子和预设套一样算「发的」：只在棋盘上挪、进不了包架（免得返回基地再进来白拿一只去卖），出发了就跟着走
 func ensure_bag() -> bool:
-	if board == null or not board.bags().is_empty() or preset() != null or flow.meta.rack.item_count() > 0:
+	if board == null or not board.bags().is_empty() or preset() != null or flow.meta.rack.item_count() > 0 or not _loans_off.is_empty():
 		return false
 	var def := flow.items.get_def(FALLBACK_BAG)
 	if def == null:
@@ -2867,6 +2901,12 @@ func _build_preview(ch: CharacterDef) -> void:
 	_grooves[2].custom_minimum_size.y = minf(PREVIEW_H, body_room())     # 383：第一屏条数多了跟着收
 	_preview_board = GridInventory.new(flow.character_board_size(ch), RunState.BOARD_ID, true)     # 432：含科技加的行列
 	ch.shape_board(_preview_board, flow.items, Callable(), false)
+	var loans := loans_on(ch)
+	if loans:     # P07-L1-19：选人页直接画推荐摆法（三只借包），只看
+		var n := [0]
+		P07ExpeditionBags.lay(_preview_board, ch, flow.items, func() -> int:
+			n[0] += 1
+			return int(n[0]), 1, [])
 	_preview_view = InventoryView.make(_preview_board, font)
 	_preview_view.cell_px = fit_cell(_preview_board.size.x)
 	_preview_host.add_child(_preview_view)     # 179：底下不再列有哪些背包
@@ -2884,8 +2924,16 @@ func _build_preview(ch: CharacterDef) -> void:
 		_preview_host.add_child(legend)
 	else:
 		legend.free()
+	if loans:
+		var plan := P07ExpeditionBags.plan_rows(ch)
+		var lines: Array[String] = [P07ExpeditionBags.tx("plan") + " · " + P07ExpeditionBags.tx("room") % int(plan["cap"]), P07ExpeditionBags.tx("no_stack")]
+		lines.append_array(P07ExpeditionBags.advanced_lines(ch))
+		var plan_tag := GiftTag.make("\n".join(lines), right_width() - 2.0 * RIGHT_PAD)
+		plan_tag.name = "LoanPlan"
+		plan_tag.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		_preview_host.add_child(plan_tag)
 	var gift := first_gift_text(ch)
-	if gift != "" and _gifted.has(ch.id):
+	if not loans and gift != "" and _gifted.has(ch.id):
 		_gift_tag = GiftTag.make(gift, right_width() - 2.0 * RIGHT_PAD)
 		_gift_tag.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		_preview_host.add_child(_gift_tag)
@@ -3061,6 +3109,8 @@ func _refresh() -> void:
 		return     # 一批改动的中途（换预设 / 换角色），做完统一刷一次
 	var c := chapter()
 	var ch := character()
+	if _loans_box != null and is_instance_valid(_loans_box):
+		_loans_box.rebuild()     # P07-L1-19：可用格数跟着棋盘变
 	if _readout != null and board != null:
 		# 180（作者定）：棋盘下只留负重与带入预算；作者 11-28 选 B：负重是一根分段条，预算那一行照旧
 		var st := encumbrance_state()
