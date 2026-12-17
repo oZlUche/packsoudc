@@ -51,7 +51,7 @@
 | 同上 `-- test_mod_15`（L1-14 `77c255f0d` + 本目录 + 探针） | 通过 13 项断言 | 0 |
 | 警告收集（手动跑收集端 + `check_scripts.gd`） | 只有基线 3 条 `bake.gd` INTEGER_DIVISION，本卡 0 | — |
 | 字集核对（`.gd` 对 `assets/fonts/charset.txt`） | 无缺字 | — |
-| `bash tools/test.sh`（快速层，`975b2b9ef` 独立工作树） | 见补记 | — |
+| `bash tools/test.sh`（快速层，`975b2b9ef` 独立工作树） | 通过 67241 项断言、486 个套件；退出码 1 只来自基线（3 条 `bake.gd` 整除警告 + 5 条「child window exclusive」错误） | 1（基线） |
 
 ### 想请 Codex 定的四点
 
