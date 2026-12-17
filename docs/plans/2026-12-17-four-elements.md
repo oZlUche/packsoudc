@@ -1,6 +1,67 @@
-# 星轨配比清单 · 地水火风
+# 地水火风 · 二至六枚有序星轨候选
 
-配合 [P08 星轨仪](2026-12-15-p08-packs.md)和[占星师](2026-12-17-astrologer.md)。仅计算地、水、火、风四种元素。按实际贡献枚数计，跳过空格，同一实物同线默认只计一次。位置影响配方竞争，不改变配方身份。星、光及特殊形状条件不在本表。
+配合 [P08 星轨仪](2026-12-15-p08-packs.md)和[占星师](2026-12-17-astrologer.md)。先用地水火风。首批仍按约 47 项独立能力规划，各长度分配随新规则重排。候选表不要求全部实装。
+
+## 计数条件
+
+A 地、B 水、C 火、D 风。空格和同件重复覆盖先按 P08 去除，再从线头连续读取，正反不同。禁用范围是整本配方库，含未解锁配方。任何长配方的任意连续片段都不能等于更短配方。允许强化产生重复，例如 AAA 仍能激活 AA。若可跳过其他元素，ABA 已含 AA，三枚示例就不成立。
+
+|长度|全部排列|排除已选短配方后|本层取法|纳入候选|
+|---|---:|---:|---|---:|
+|2|16|16|只收双同色|4|
+|3|64|36|只收指定的两对往返|4|
+|4|256|88|三色，第二、四位相同，排除禁串|16|
+|5|1024|152|前四位全异，第五位回到首色|24|
+|6|4096|224|保留所有剩余串供挑选|224|
+
+逐层枚举共 5456 个串。每层先对所有更短已收录项做连续片段检查，再筛本层形状，不把同层其他备选当成禁串。最终 272 种，两两复核无短串内含。不能累加第三列。若六枚也要容易记，例如限定前三枚各异、后三枚原样重复，则六枚有 24 种，全表 72 种。
+
+三枚若开放所有 ABA 变体，四枚 ABCB 的尾段 BCB 必被排除。现在三枚只收四项，四枚有 4×3×2 种三色形状，每个第二位有一个配对色不能当第三位，剔除 4×1×2 后剩 16。若四枚另限开头必须是 AB、BA、CD、DC，则只取 8 项，此时五枚仍取 24 项，六枚放开有 400 项，共 440 项。可见 272 取决于取法。
+
+## 判定边界
+
+严禁内含不排除相邻片段重叠。例如 AAB 已有 AA，追加 A 得 AABA，后段 ABA 比 AA 长。为免虚星抢走已有组合，按[星辰入匣](2026-12-17-astrologer.md)先判实物，已有组合只强化，空闲线路才补位。普通道具仍按最长、同长最靠前判定。
+
+## 有序候选全集
+
+### 2 枚 · 4 项
+
+- A 起头　AA
+- B 起头　BB
+- C 起头　CC
+- D 起头　DD
+
+### 3 枚 · 4 项
+
+- A 起头　ABA
+- B 起头　BAB
+- C 起头　CDC
+- D 起头　DCD
+
+### 4 枚 · 16 项
+
+- A 起头　ABCB、ABDB、ACBC、ADBD
+- B 起头　BACA、BADA、BCAC、BDAD
+- C 起头　CADA、CBDB、CDAD、CDBD
+- D 起头　DACA、DBCB、DCAC、DCBC
+
+### 5 枚 · 24 项
+
+- A 起头　ABCDA、ABDCA、ACBDA、ACDBA、ADBCA、ADCBA
+- B 起头　BACDB、BADCB、BCADB、BCDAB、BDACB、BDCAB
+- C 起头　CABDC、CADBC、CBADC、CBDAC、CDABC、CDBAC
+- D 起头　DABCD、DACBD、DBACD、DBCAD、DCABD、DCBAD
+
+### 6 枚 · 224 项
+
+- A 起头　ABCABC、ABCABD、ABCADC、ABCDBA、ABCDBC、ABDABC、ABDABD、ABDACD、ABDCBA、ABDCBD、ACABCA、ACABCD、ACABDA、ACACAB、ACACAC、ACACAD、ACACBA、ACACBD、ACACDA、ACACDB、ACADBA、ACADCA、ACADCB、ACBACB、ACBACD、ACBADB、ACBDCA、ACBDCB、ACDABD、ACDACB、ACDACD、ACDBCA、ACDBCD、ADABCA、ADABDA、ADABDC、ADACBA、ADACDA、ADACDB、ADADAB、ADADAC、ADADAD、ADADBA、ADADBC、ADADCA、ADADCB、ADBACB、ADBADB、ADBADC、ADBCDA、ADBCDB、ADCABC、ADCADB、ADCADC、ADCBDA、ADCBDC
+- B 起头　BACBAC、BACBAD、BACBDC、BACDAB、BACDAC、BADBAC、BADBAD、BADBCD、BADCAB、BADCAD、BCABCA、BCABCD、BCABDA、BCADCA、BCADCB、BCBACB、BCBACD、BCBADB、BCBCAB、BCBCAD、BCBCBA、BCBCBC、BCBCBD、BCBCDA、BCBCDB、BCBDAB、BCBDCA、BCBDCB、BCDACB、BCDACD、BCDBAD、BCDBCA、BCDBCD、BDABCA、BDABDA、BDABDC、BDACDA、BDACDB、BDBACB、BDBADB、BDBADC、BDBCAB、BDBCDA、BDBCDB、BDBDAB、BDBDAC、BDBDBA、BDBDBC、BDBDBD、BDBDCA、BDBDCB、BDCADB、BDCADC、BDCBAC、BDCBDA、BDCBDC
+- C 起头　CABCAB、CABCAD、CABCDB、CABDAB、CABDAC、CACABC、CACABD、CACACA、CACACB、CACACD、CACADB、CACADC、CACBAC、CACBAD、CACBDC、CACDAB、CACDAC、CACDBC、CADBAC、CADBAD、CADCAB、CADCAD、CADCBD、CBACBA、CBACBD、CBACDA、CBADBA、CBADBC、CBCABC、CBCABD、CBCADC、CBCBAC、CBCBAD、CBCBCA、CBCBCB、CBCBCD、CBCBDA、CBCBDC、CBCDAC、CBCDBA、CBCDBC、CBDABC、CBDABD、CBDCAD、CBDCBA、CBDCBD、CDABDA、CDABDC、CDACBA、CDACDA、CDACDB、CDBADB、CDBADC、CDBCAB、CDBCDA、CDBCDB
+- D 起头　DABCAB、DABCAD、DABDAB、DABDAC、DABDCB、DACBAC、DACBAD、DACDAB、DACDAC、DACDBC、DADABC、DADABD、DADACB、DADACD、DADADA、DADADB、DADADC、DADBAC、DADBAD、DADBCD、DADCAB、DADCAD、DADCBD、DBACBA、DBACBD、DBADBA、DBADBC、DBADCA、DBCABC、DBCABD、DBCDAC、DBCDBA、DBCDBC、DBDABC、DBDABD、DBDACD、DBDBAC、DBDBAD、DBDBCA、DBDBCD、DBDBDA、DBDBDB、DBDBDC、DBDCAD、DBDCBA、DBDCBD、DCABCA、DCABCD、DCADBA、DCADCA、DCADCB、DCBACB、DCBACD、DCBDAB、DCBDCA、DCBDCB
+
+## 历史对照 · 两至五枚无序配比
+
+下表只看各元素数量，不参与当前判定。
 
 |元素枚数 n|按顺序排列 4ⁿ|一种元素|两种|三种|四种|无序配比 C(n+3,3)|
 |---|---:|---:|---:|---:|---:|---:|
@@ -12,13 +73,7 @@
 
 每个配比对应四个非负整数之和等于 n。把 n 枚元素用三道隔板分为四组，得到上述组合数。已逐一枚举 1360 种排列并按地水火风排序去重。四格线合计 65 种，五格线再加 56 种。若只看哪些元素出现过，共 15 种集合。
 
-## 首批配方安排建议
-
-保留同元素强化空间。十种双元素配比可作基础候选。三枚中的四种纯色留作强化，十二种双色偏重型可挑选部分做热铆、沉积等上位配方，四种三色交给卡牌或异形包。若十种双元素全开放，地水地等摆法始终有可用结果，但竞争时可能需要停用部分配方。四至五枚优先试少数特殊组合。基础开放、专属学会并复选强化、质变、特殊背包、未来科技分批供给。
-
-例，地地火为热铆。地地火火强化伤害，地地地火强化次数。若两者均另设常开四枚配方，两种强化都无法在四格线上自然出现。建议先留两项作为强化，新配方放到可停用的解锁来源。下表列的是配比，未承诺制作 121 种能力。
-
-## 全量清单
+### 旧配比明细
 
 数字表示相同元素各有几枚。例如 2+1 是一对加一枚异色，谁占两枚会改变配比。
 
