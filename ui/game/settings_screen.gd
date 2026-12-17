@@ -1,6 +1,11 @@
 ## 设置：改了就存。109：离开点时地上的提醒档位那一块随提示一起删了
 extends GameScreen
 
+const ModulePanel := preload("res://ui/game/module_settings_panel.gd")
+var _modules: ModulePanel
+var _general_tab: Button
+var _modules_tab: Button
+
 var _auto_close_btn: Button = null
 var _tooltip_btn: Button = null
 var _pace_btn: Button = null
@@ -46,6 +51,18 @@ func open(_payload: Dictionary) -> void:
 	plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	frame.add_child(plate)
 	_plate = plate
+	_modules = null
+	if DevGate.on():
+		var tabs := _hbox(10)
+		tabs.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		_general_tab = StoneChip.make("常规 / General", _show_modules.bind(false))
+		_modules_tab = StoneChip.make("模块开关 / Modules", _show_modules.bind(true))
+		_general_tab.set_pressed_no_signal(true)
+		for tab in [_general_tab, _modules_tab]:
+			tab.focus_mode = Control.FOCUS_ALL
+			tab.add_theme_stylebox_override("focus", ModalFocus.focus_style(tab))
+			tabs.add_child(tab)
+		frame.add_child(tabs)
 	var scroll := UiTheme.vscroll()
 	_scroll = scroll
 	frame.add_child(scroll)
@@ -129,6 +146,22 @@ func open(_payload: Dictionary) -> void:
 	back_key.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	col.add_child(back_key)
 	_refresh()
+
+
+func _show_modules(show_panel: bool) -> void:
+	if not DevGate.on():
+		return
+	if show_panel and _modules == null:
+		_modules = ModulePanel.new()
+		_scroll.get_parent().add_child(_modules)
+		_modules.build(flow)
+	_general_tab.set_pressed_no_signal(not show_panel)
+	_modules_tab.set_pressed_no_signal(show_panel)
+	_scroll.visible = not show_panel
+	if _modules != null:
+		_modules.visible = show_panel
+		if show_panel:
+			_modules.refresh()
 
 
 ## 172：「显示」一节（放最上面）—— 窗口 / 全屏两个按钮；分辨率按宽高比分行，只列放得进这块屏幕的档；全屏时整块灰掉、注一句。
@@ -408,5 +441,9 @@ func _refresh() -> void:
 
 ## 090：Esc = 返回上一级（同「返回 / 回主菜单」按钮）
 func escape() -> bool:
+	if _modules != null and _modules.visible:
+		_show_modules(false)
+		_modules_tab.grab_focus()
+		return true
 	go_back()
 	return true

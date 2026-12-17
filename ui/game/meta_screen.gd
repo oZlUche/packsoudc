@@ -2268,8 +2268,7 @@ func escape() -> bool:
 		close_system_encyclopedia()
 		return true
 	if _sys_settings != null:
-		close_system_settings()
-		return true
+		return _sys_settings.escape()
 	if _sys_menu != null:
 		toggle_system_menu()
 		return true

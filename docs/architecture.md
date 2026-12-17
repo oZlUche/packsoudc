@@ -3540,7 +3540,7 @@ flow.set_module_enabled(&"hunters", true)
 flow.run.set_module_enabled(&"wear", false)
 ```
 
-- **使用范围**。在两次操作之间切换。直接批量修改 `flow.module_switches` 后用 `flow.save_settings()` 持久化，新配置在下次开局或续玩应用。没有新增玩家设置面板。配置控制可用性，已经完成的交易、扣费和物品阶级不会回滚。开局没有吃的食堂餐不会在中途启用时免费补发。
+- **使用范围**。在两次操作之间切换。直接批量修改 `flow.module_switches` 后用 `flow.save_settings()` 持久化，新配置在下次开局或续玩应用。主菜单、基地及地图暂停菜单的设置页仅在 `DevGate.on()` 时显示「模块开关」。每项常显中英文说明，分开显示配置和本局运行状态。点击后立即生效并自动保存到所有存档共用的设置，保存失败则回滚。Esc 先返回常规设置。配置控制可用性，已经完成的交易、扣费和物品阶级不会回滚。开局没有吃的食堂餐不会在中途启用时免费补发。
 - **暂停与恢复**。通过 `module(id)`、`of(run)` 或 `RunHooks` 取得当前可用能力。暂停期间返回空或默认值。存档、唯一物品检查和结算仍能访问保留的实例，已托付物品照常带回。猎手遭遇暂停时让出事件位置，仍在原地点时可以恢复，离开后按新位置重新判断。倒计时、侵蚀和猎手各自扣除暂停时长，不改共享时钟。
 - **读档**。`GameFlow.continue_run()` 将设置传给主档和备用档。显式空表表示恢复章节与难度默认配置。底层 `RunSave.from_text`、`RunState.from_dict` 未传 `current_switches` 时给工具和回放保留原快照语义。旧档缺少计时字段时按兼容默认值恢复。未知模块数据保留。查询 `module_status` 可见 configured、enabled、can_pause 和原因 disabled、not_installed、paused。
 - **扩展**。子类在 `install` 接信号和能力，信号处理、直接写入和效果入口须检查 `paused`。需要切换附加状态时实现 `pause_changed()`。用命名方法注册 hook，以便识别暂停的拥有者。测试至少覆盖同级模块继续运行、重复恢复只处理一次和存退往返。
