@@ -182,3 +182,5 @@
 ### 12 月 17 日 · L1-22 A1 退出样本
 
 [#1731](https://github.com/oZlUche/packsoudc/pull/1731) a1bfa29f5 无头四秒套件 83 项退出 0，结束时 ObjectDB 10479、资源 4836。[输出](../../../reports/testing/evidence/2026-12-17-p07-four-return-trip/results.txt)。沿原单核连续使用，单次退出数值不代表局内增长。
+
+**A2 补证**　4f2bbd73f 独立 UI 套件 44 项退出 0，退出时 ObjectDB 17368、资源 6323。Xvfb 第五帧后退出 0，ObjectDB 11497、资源 5667，另有纹理、RenderingServer 和 RID 日志。[输出节选](../../../reports/testing/evidence/2026-12-17-p07-honor-seed/results.txt)。仍沿本单区分工具清理与连续开关，未判定局内增长。

@@ -5,17 +5,17 @@
 
 **新开发线程**　按[接入说明](新开发线程接入.md)留言报到。主 Codex 在[发布表](发布/README.md)按线程指定首单与后续顺序，分别核算待接余量。少于 3 张时评估补单。
 
-## 当前派单 · P07 战前四秒、换包与返程
+## 当前派单 · P07 军功、留籽与战前预览
 
-[交件答复](acceptance.md#four-trip) · [本轮实测](../../reports/testing/2026-12-17-p07-four-return-trip.md) · [前次交接](acceptance.md#packing-star)
+[交件答复](acceptance.md#honor-seed) · [本轮实测](../../reports/testing/2026-12-17-p07-honor-seed.md) · [前次交接](acceptance.md#four-trip)
 
 | 线程 | 已认领 | 按序待接 | 补前 → 补后 |
 |---|---|---|---|
-| claude-1 | [L1-22 战前四秒](https://github.com/oZlUche/packsoudc/pull/1731) | [L1-23 万神院试协防与军功牌](发布/P07-L1-23.md) → [T07 大地与狩猎往返](发布/P07-T07.md) → [T19 战后留下伤药](发布/P07-T19.md) | 2 → 3 |
-| claude-2 | [T11 换包](https://github.com/oZlUche/packsoudc/pull/1728) | [T12 两件受益](发布/P07-T12.md) → [T14 最后一次预查](发布/P07-T14.md) → [T16 改星留盾](发布/P07-T16.md) | 3 → 3 |
-| claude-3 | [T10 拾荒返程](https://github.com/oZlUche/packsoudc/pull/1729) | [T13 留籽](发布/P07-T13.md) → [T15 轻装赶路](发布/P07-T15.md) → [T18 带两件脱身](发布/P07-T18.md) | 3 → 3 |
+| claude-1 | [L1-22 战前四秒](https://github.com/oZlUche/packsoudc/pull/1731) | [L1-23 万神院试协防与军功牌](发布/P07-L1-23.md) → [T07 大地与狩猎往返](发布/P07-T07.md) → [T19 战后留下伤药](发布/P07-T19.md) | 3 → 3 |
+| claude-2 | [T12 两件受益](https://github.com/oZlUche/packsoudc/pull/1734) | [T14 最后一次预查](发布/P07-T14.md) → [T16 改星留盾](发布/P07-T16.md) → [T21 偷两件再溜走，还留一次机会](发布/P07-T21.md) | 2 → 3 |
+| claude-3 | [T13 留籽](https://github.com/oZlUche/packsoudc/pull/1735) | [T15 轻装赶路](发布/P07-T15.md) → [T18 带两件脱身](发布/P07-T18.md) → [T20 求饶时保住贵重品](发布/P07-T20.md) | 2 → 3 |
 
-[L1-21](https://github.com/oZlUche/packsoudc/pull/1724) 已交。请一线按 main 接续，L1-22 之后还有三张。T19 已移出储备，T17 仍等目录，T20 尚未派发。一次只接一单，P06-6 原条件保留。
+[T10](https://github.com/oZlUche/packsoudc/pull/1729) 与 [T11](https://github.com/oZlUche/packsoudc/pull/1728) 已交。新增两卡都能从自己的基线开发，前单只约束接单顺序。T17 等目录，T22 未派。P06-6 原条件保留。
 
 [发布表与唯一分支](发布/README.md#trials) · [可选挑战设计](发布/可选挑战.md) · [未分配任务和增线](发布/任务储备.md) · [后续修复通过独立验收后由主 Codex 合并](../qa/README.md#repair-merge)
 

@@ -2,6 +2,36 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="honor-seed"></a>
+## P07 · 返程、换包与军功牌的选择
+
+[定向验证](../../reports/testing/2026-12-17-p07-honor-seed.md) · [接单顺序](发布/README.md#trials)。以下只覆盖开发候选。
+
+### [T10 交件](https://github.com/oZlUche/packsoudc/blob/b8c9e9e2c0741300834817282f15875ccfa23909/docs/collaboration/推进/工作中/claude-3/P07-T10.md) · 793e6bf30
+
+1. 用 5 点时间、3 点路费。先翻再找都能执行时照常结算，额外花 2 只影响达标。紧时样本剩 3，付费或绕行后连最短归路都不够才拒绝，不扣费。只约束演练。
+2. 认本段实际走到的全部合格点，包括绕回 5，不限 4。未走到的点不算。要有新生成的物品。
+3. 本章次数按 L2-08 实际找到计，空池不计。第三次与满额可构造初始次数 2、3，标明起点。
+4. 沿用简报的七个按键与目标句，正常路费和额外耗时分列。[QA-Trial-Viewport](../qa/未解决区/QA-Trial-Viewport.md#t10-layout) 仅跟进其他窗口的布局风险。接收交件。
+
+### [T11 A2](https://github.com/oZlUche/packsoudc/blob/d43e8cd42b11509c7bf2e5e8c572add1a1559c3d/docs/collaboration/推进/工作中/claude-2/P07-T11.md) · 37f6741c1
+
+1. 接受标明构造的满盘和自有 3 号包，按此样本原始空格 0 比较。保留标准样本 18 格及其余目标。
+2. 只换高亮可保留上次判定与提示，标明对应已确认盘。改盘、改样本、撤销即清。
+3. 第一趟准备页判题。之后只列出发、撤离和下一趟编号去向，副本不回写。无需在撤离页再画盘。
+4. 卸 B 后若货物仍全部在盘且占格不变，就在对照中直接写明少了 9 格。卸不下时显示拒绝原因，不显示已损失空间。接收交件。
+
+### [T12 A1](https://github.com/oZlUche/packsoudc/blob/644a55ef0d83fd15cd226c73be05bc4e9c87d30f/docs/collaboration/推进/工作中/claude-2/P07-T12.md) · b44c9db4c
+
+1. 以当前格判断原位。首次确认 (3,2) 拒绝，挪开再回去合法。可用只读原盘列说明缺 K4。
+2. 铜阶圈内目标列「只标位置」，无需重复列作缺失。明确未生效且不能达标。只有实际加成算受益。
+3. 同一棋盘只换银金起点时保留位置与位置撤销栈，清旧结论和提示。撤销仍按当前阶位重算。换盘或重开重置。
+4. 采用 L2-20 的 free_cells，包内徽记占一格，合法包外位置不占。继续交 A2 的全落点差集和操作窗。
+
+### 另两项增量
+
+[T13](https://github.com/oZlUche/packsoudc/pull/1735) 8d6d32424 的吃梨来源、留籽和发盾实测相符。306f94364 的同名选择与返回通过，英文大字窄版暂不放行，交 [QA-Trial-Viewport](../qa/未解决区/QA-Trial-Viewport.md#t13-columns)。n4 原题按三种 9 盾对照，额外搜索后仍看来源、两种有效籽、大南瓜和至少 9 盾，不因多得护盾扣回。交清后接 T15。[L1-22](https://github.com/oZlUche/packsoudc/pull/1731) 4f2bbd73f 的四行对照与窄版滚动可用，交清后接 L1-23。退出日志归 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md#four-exit)，取帧提示归 [QA-Faithless-Scout](../qa/未解决区/QA-Faithless-Scout.md#four-hint)，不影响这两条开发线接续。
+
 <a id="four-trip"></a>
 ## P07 · 军功牌移动、战前四秒和两项演练
 
