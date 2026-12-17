@@ -726,6 +726,13 @@ static func hflow(gap: int) -> HFlowContainer:
 	return f
 
 
+## 网格 / 折行排横竖间距不一样时（布局常量，同 [method vbox]）
+static func gaps(c: Control, h: int, v: int) -> Control:
+	c.add_theme_constant_override("h_separation", h)
+	c.add_theme_constant_override("v_separation", v)
+	return c
+
+
 ## 已经造好的容器（分栏、列表、自己有类名的折行排）补上间距：布局常量，同 [method vbox]
 static func spacing(c: Control, gap: int) -> Control:
 	if c is BoxContainer or c is SplitContainer:
