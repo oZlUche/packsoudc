@@ -1,0 +1,53 @@
+extends RefCounted
+const H=preload("res://tests/run/test_mod_05_camp_a2.gd")
+const S=preload("res://tests/run/flow_support.gd")
+const R=preload("res://core/meta/mod_05/mod05_camp_rules.gd")
+const K=preload("res://core/meta/mod_05/mod05_camp_keys.gd")
+static func run_restart(t:TestCase):
+	t.begin("arrival")
+	var c=TestSupport.load_content("free_mode")
+	var pairs=[]
+	for on in [false,true]:
+		var name="qa67"+str(on)
+		var f=S.flow(c,name)
+		S.pass_tutorials(f)
+		preload("res://tests/meta/test_canteen_355.gd")._done(f.meta.commissions,["pantheon_arrival"])
+		for phase in range(3):
+			var enabled=on or phase==2
+			var flags={K.COMMISSIONS:enabled}
+			# SWITCH
+			var s=f.begin_direct(c.chapter,41+phase)
+			if s.phase==RunState.Phase.PICK_SPAWN:f.pick_spawn(s.map.entry_ids[0])
+			if phase>0:t.check(s.travel.step_to(s.travel.available_moves()[0]),"walk")
+			s.fail(&"time_out")
+			f._settle_run()
+			var actions={}
+			for row in R.after_run(K.snapshot(flags),{"formal":f.formal_run(),"visible":true}):actions[row.action]=row.run
+			t.eq(actions["commission.arrive"],phase>0,"host")
+			t.eq(actions["commission.merge"],enabled,"optional")
+			var b=f.meta.commissions
+			print("on=",on," phase=",phase," arrived=",b.arrived," rep=",b.rep," last=",f.last_arrived," merge=",actions["commission.merge"])
+			t.eq(b.arrived.is_empty(),phase==0,"formal only")
+			if phase==1:
+				pairs.append([b.arrived.duplicate(true),b.rep.duplicate(true)])
+				t.check(not f.last_arrived.is_empty(),"first")
+			if phase==2:
+				t.check(f.last_arrived.is_empty(),"not twice")
+				t.eq([b.arrived,b.rep],pairs[-1],"unchanged rep")
+			t.eq(b.rep_of(&"pantheon"),0 if phase==0 else 5,"initial rep")
+			var book=JSON.stringify(b.to_dict())
+			var count=f.meta.runs
+			var before=FileAccess.get_file_as_string(f.meta_path)
+			f.result=null
+			f._settled=false
+			f._settle_run()
+			t.check(f.last_absorbed.get("duplicate",false),"duplicate")
+			t.eq(JSON.stringify(b.to_dict()),book,"no repeat")
+			t.eq(f.meta.runs,count,"no run")
+			t.eq(FileAccess.get_file_as_string(f.meta_path),before,"no rewrite")
+			s.dispose()
+			f=S.flow(c,name,10000.0,null,true)
+			t.eq(f.meta.commissions.arrived,b.arrived,"read arrival")
+			t.eq(f.meta.commissions.rep,b.rep,"read rep")
+		S.cleanup(name)
+	t.eq(pairs[0],pairs[1],"same reward")

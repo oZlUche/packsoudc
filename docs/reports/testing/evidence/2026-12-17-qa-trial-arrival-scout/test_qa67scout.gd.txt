@@ -1,0 +1,23 @@
+extends RefCounted
+const H=preload("res://tests/run/test_mod_25_scout.gd")
+static func run_mixed(t:TestCase):
+	t.begin("sibling keys")
+	var order=Mod25Keys.ORDER
+	for i in 3:
+		var key=order[i]
+		var off=order[(i+1)%3]
+		var on=order[(i+2)%3]
+		for value in [null,0,1,"true","false",[],{"x":1}]:
+			var raw={key:value,off:false,on:true,"next":{"ids":[42,"种子"]}}
+			var c=Mod25Config.from(raw)
+			var twin=Mod25Config.from({key:false,off:false,on:true})
+			var absent=Mod25Config.from(raw,false)
+			for k in order:t.check(not absent.on(k) and absent.reasons[k]=="absent","missing")
+			for j in 3:
+				t.eq([c.reasons[key],c.reasons[off],c.reasons[on]],["invalid","disabled",""],"reasons")
+				t.eq([c.allowed(H.FULL,key).enabled,c.allowed(H.FULL,off).enabled,c.allowed(H.FULL,on).enabled],[false,false,true],"eligibility")
+				t.eq(H._effect(c),H._effect(twin),"actual")
+				var v=c.unknown["next"]["ids"]
+				t.check(v.size()==2 and (v[0] is int or v[0] is float) and v[0]==42 and v[1]=="种子","unknown JSON values")
+				if j<2:c=Mod25Run.round_trip({},c)[1]
+		print("mixed=",key," siblingOff=",off," siblingOn=",on)
