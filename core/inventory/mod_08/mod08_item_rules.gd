@@ -12,8 +12,8 @@ const WHY_LOCKED := "already_locked"
 const LAYERS: Array[Dictionary] = [
 	{"layer": "affixes", "key": K.AFFIX_EFFECTS, "at": "BattleCompiler 3b BuildLayers.apply_affixes"},
 	{"layer": "solo_bags", "key": K.AFFIX_EFFECTS, "at": "BattleCompiler 3b BuildLayers.apply_solo_bags"},
-	{"layer": "set_mods", "key": K.SETS, "at": "RunState.compile_player tracker.combat_mods"},
-	{"layer": "set_rules", "key": K.SETS, "at": "RunState.compile_player tracker.combat_rules"},
+	{"layer": "set_mods", "key": K.SETS, "at": "player compile: tracker.combat_mods"},
+	{"layer": "set_rules", "key": K.SETS, "at": "player compile: tracker.combat_rules"},
 	{"layer": "growth_stage", "key": K.GROWTH_EFFECTS, "at": "BattleCompiler 4b' GrowthProfile.current + bonuses"},
 	{"layer": "growth_locks", "key": K.GROWTH_EFFECTS, "at": "GridInventory.growth_locks"},
 ]
@@ -141,14 +141,14 @@ static func audit(before: Dictionary, after: Dictionary, allowed: Dictionary = {
 	return bad
 
 
-## 交 MOD-10：每个键的唯一写点与编译层
-static func write_points() -> Array[Dictionary]:
+## 交 MOD-10：每个键的存档字段与编译层（唯一写点由 tools/mod_08_items.gd 补上）
+static func key_layers() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for row in K.KEYS:
 		var layers: Array[String] = []
 		for l in LAYERS:
 			if l["key"] == row["key"]:
 				layers.append(String(l["layer"]))
-		out.append({"key": row["key"], "write": row["write"], "owner": row["owner"], "layers": layers})
+		out.append({"key": row["key"], "owner": row["owner"], "layers": layers})
 	return out
 #endregion

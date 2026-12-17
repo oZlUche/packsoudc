@@ -2,15 +2,15 @@
 
 | key | write point | owner | compile layers |
 |---|---|---|---|
-| items.extra_bags | RunState search_opened (extra_ids) | SearchSession.extra_ids |  |
+| items.extra_bags | RunState search_opened: SearchSession.extra_ids = ItemAffixes.search_bags() | search extra_ids |  |
 | items.affix_new | RunState._stamp_new -> ItemAffixes.stamp | inst.state.affixes (new only) |  |
 | items.affix_effects | BattleCompiler 3b: BuildLayers.apply_affixes / apply_solo_bags | (compile only) | affixes, solo_bags |
-| items.affix_lock | ItemActions.lock | inst.state.locked (player lock) |  |
+| items.affix_lock | ItemActions.lock (player lock; paid lock see record Q1) | inst.state.locked (player lock) |  |
 | items.sets | RunState.compile_player: tracker.combat_mods / combat_rules | (compile only) | set_mods, set_rules |
-| items.growth | GrowthModule._on_advanced / _sync | inst.state.growth_ticks/growth_stage/growth_bonus (steps) |  |
+| items.growth | GrowthModule._on_advanced / _sync (on_leave reset) | inst.state.growth_ticks/growth_stage/growth_bonus (steps) |  |
 | items.honor | HonorModule._on_battle_finished | inst.state.honor/growth_stage (honor) |  |
 | items.growth_effects | BattleCompiler 4b' + GridInventory.growth_locks | (compile only) + board growth_locks | growth_stage, growth_locks |
-| items.wear | WearModule._on_battle_finished | inst.state.charges; shatter |  |
+| items.wear | WearModule._on_battle_finished (spend_charge, shatter) | inst.state.charges; shatter |  |
 
 legacy modules: { "growth": "items.growth", "honor": "items.honor", "wear": "items.wear" }; build_sample=false -> ["items.extra_bags", "items.affix_new"]
 

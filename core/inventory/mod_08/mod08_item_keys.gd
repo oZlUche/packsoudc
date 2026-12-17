@@ -26,20 +26,20 @@ const WHY_OFF := "off"
 const WHY_LEGACY_OFF := "legacy_off"
 const WHY_BAD := "bad_value"
 
-## owner = 实例或存档上归它管的字段；write = 唯一写点（交 MOD-10）
+## owner = 实例或存档上归它管的字段（唯一写点表在 tools/mod_08_items.gd：本目录不提一局的类名）
 const KEYS: Array[Dictionary] = [
-	{"key": EXTRA_BAGS, "default": true, "owner": ["SearchSession.extra_ids"], "write": "RunState search_opened (extra_ids)"},
-	{"key": AFFIX_NEW, "default": true, "owner": ["inst.state.affixes (new only)"], "write": "RunState._stamp_new -> ItemAffixes.stamp"},
-	{"key": AFFIX_EFFECTS, "default": true, "owner": ["(compile only)"], "write": "BattleCompiler 3b: BuildLayers.apply_affixes / apply_solo_bags"},
-	{"key": AFFIX_LOCK, "default": true, "owner": ["inst.state.locked (player lock)"], "write": "ItemActions.lock"},
-	{"key": SETS, "default": true, "owner": ["(compile only)"], "write": "RunState.compile_player: tracker.combat_mods / combat_rules"},
-	{"key": GROWTH, "default": true, "owner": ["inst.state.growth_ticks/growth_stage/growth_bonus (steps)"], "write": "GrowthModule._on_advanced / _sync"},
-	{"key": HONOR, "default": true, "owner": ["inst.state.honor/growth_stage (honor)"], "write": "HonorModule._on_battle_finished"},
-	{"key": GROWTH_EFFECTS, "default": true, "owner": ["(compile only) + board growth_locks"], "write": "BattleCompiler 4b' + GridInventory.growth_locks"},
-	{"key": WEAR, "default": true, "owner": ["inst.state.charges", "shatter"], "write": "WearModule._on_battle_finished"},
+	{"key": EXTRA_BAGS, "default": true, "owner": ["search extra_ids"]},
+	{"key": AFFIX_NEW, "default": true, "owner": ["inst.state.affixes (new only)"]},
+	{"key": AFFIX_EFFECTS, "default": true, "owner": ["(compile only)"]},
+	{"key": AFFIX_LOCK, "default": true, "owner": ["inst.state.locked (player lock)"]},
+	{"key": SETS, "default": true, "owner": ["(compile only)"]},
+	{"key": GROWTH, "default": true, "owner": ["inst.state.growth_ticks/growth_stage/growth_bonus (steps)"]},
+	{"key": HONOR, "default": true, "owner": ["inst.state.honor/growth_stage (honor)"]},
+	{"key": GROWTH_EFFECTS, "default": true, "owner": ["(compile only) + board growth_locks"]},
+	{"key": WEAR, "default": true, "owner": ["inst.state.charges", "shatter"]},
 ]
 
-## 旧键：RunModules id → 新键；章节 build_sample=false → 新投放两键关（效果键不受影响）
+## 旧键：局内模块 id → 新键；章节 build_sample=false → 新投放两键关（效果键不受影响）
 const LEGACY_MODULES: Dictionary = {"growth": GROWTH, "honor": HONOR, "wear": WEAR}
 const LEGACY_BUILD_SAMPLE: Array[String] = [EXTRA_BAGS, AFFIX_NEW]
 

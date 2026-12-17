@@ -90,7 +90,8 @@ static func run_audit(t: TestCase) -> void:
 
 
 static func run_write_points(t: TestCase) -> void:
-	var rows := R.write_points()
+	var rows := R.key_layers()
 	t.eq(rows.size(), K.KEYS.size(), "one row per key")
+	const Tool := preload("res://tools/mod_08_items.gd")
 	for r in rows:
-		t.check(String(r["write"]) != "", "write point: " + String(r["key"]))
+		t.check(String(Tool.WRITE.get(r["key"], "")) != "", "write point: " + String(r["key"]))

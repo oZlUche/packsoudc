@@ -35,3 +35,39 @@
 2. 关「已有词条效果」时，孤王行囊的独行层也一起停。还是应单列一个「额外背包效果」键？
 3. 关走步生长时，离开棋盘也不再按原规则清零（不改回初始）。重新打开后，从离开前的阶段接着长。对吗？
 4. 关磨损：已供能的晶石不扣次数，已碎的不修，零耐久的照旧不能供能。关磨损期间晶石照常供能，对吗？
+
+## A2 可测
+
+- `core/inventory/mod_08/mod08_item_host.gd`（Mod08ItemHost，静态）：候选宿主，不改编译器与局内模块。
+  - `compile(board, snap, tracker, baseline)`：套装关时不传套装修饰与规则；词条或阶段效果关时编译一块克隆棋盘，拿掉对应层。原棋盘、原实例一律不动。
+  - `apply_battle(...)`：按 `on_battle` 增量调 `GrowthProfile.add_honor`、`spend_charge`，零耐久照原规则消失或破碎；事件号记入 applied，重发不再动。
+  - `apply_steps(...)`：按 `on_steps` 增量调 `GrowthProfile.grow`。
+  - `audit_rows(board)`：守恒核对用的实例快照。
+- 测试 `tests/run/test_mod_08_items_a2.gd`（真实 BattleCompiler、SetTracker、GrowthProfile、耐久；物品取真实内容：快施法杖 + 低阶火晶石供能、一件能打词条的两格以内装备、军团铜饰（军功牌）、荆棘种子；套装件为替身，正式内容里没有套装）：
+  - 默认视图与原编译器逐件全部属性、邻接一致，晶石确实供能。
+  - 关已持词条效果 = 同一块棋盘上那件不带词条；与默认确有差别。关新词条不影响已持效果。
+  - 关套装 = 不传套装修饰的编译：套装加成没了，基础伤害与邻接不变。
+  - 关阶段效果 = 军功牌在铜阶（未攒点）；与默认确有差别。
+  - 所有视图编译前后实例快照不变，守恒核对无违例。
+  - 结算：精英胜 +3 军功、供能晶石扣 1；同事件重发不再动。关走步生长时胜利仍记军功。关军功加关磨损时什么都不写。关磨损时零耐久晶石不被修复。
+  - 走步：关生长不长；关军功时种子照长，军功牌不靠走步长。
+- 结果：两套件 95 项通过（A1 65 + A2 30），退出码 0。
+
+### A2 问 Codex
+
+1. 编译视图里 `growth_locks` 一层随「阶段效果」键关。候选宿主只在编译用的克隆棋盘上放开，真实棋盘的扎根锁不动（避免玩家借关闭把扎根件挪走）。MOD-10 接线时也按「只停加成、锁照旧」处理，对吗？
+2. 正式内容里没有套装数据，套装对照只能用替身件。这样记为「仅替身」可以吗？
+3. 关额外背包后，已在棋盘上的孤王行囊照常生效（只停新投放）。对吗？
+
+## 结果（Godot 4.7.1.stable）
+
+- 本卡两套件加分层检查 `tests/test_layering.gd`：107 项通过，退出码 0。
+- 全量（521861285，分离 worktree）：441 套件 60556 项，SCRIPT ERROR 0，非预期 ERROR 0。唯一失败是分层检查：`core/inventory` 下不许出现局内（core/run）类名。已修：唯一写点表移到 `tools/mod_08_items.gd` 的 `WRITE`；规则改为 `key_layers()`；破碎改由宿主传入 `on_broken`（测试传真实的 `WearModule.shatter`）。复跑通过。退出码 1 另含静态警告收集器默认端口连不上（工具问题）。
+- 静态警告：换端口重跑 `tools/warnings.sh`，退出码 3，11 条全在基线文件（tools/field_kit、run_module.gd），本卡新增 0。
+- 未覆盖：未改编译器与局内模块。生成侧的 `search_drop` / `may_stamp` 只有规则对照，没在真实搜索里实跑，留给 MOD-10 接线。套装只有替身。无界面改动。
+
+## 交件
+
+- 可取文件：`core/inventory/mod_08/`（keys、rules、host）、`tests/run/test_mod_08_items*.gd`、`tools/mod_08_items.gd`、本记录与 `MOD-08-evidence/a1-table.md`。
+- 交 MOD-10：编译输入用 `Mod08ItemRules.compile_view` 与 `Mod08ItemHost.compile`；唯一写点见 `tools/mod_08_items.gd` 的 `WRITE` 和 a1-table.md；结算增量用 `on_battle` / `on_steps`（事件号去重）；守恒核对用 `audit`。
+- 余量：之后 MOD-11 → T30 → T32（待接 3）。

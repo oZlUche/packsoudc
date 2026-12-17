@@ -6,6 +6,19 @@ extends CliTool
 const K := preload("res://core/inventory/mod_08/mod08_item_keys.gd")
 const R := preload("res://core/inventory/mod_08/mod08_item_rules.gd")
 
+## 每个键的唯一写点（交 MOD-10）
+const WRITE := {
+	"items.extra_bags": "RunState search_opened: SearchSession.extra_ids = ItemAffixes.search_bags()",
+	"items.affix_new": "RunState._stamp_new -> ItemAffixes.stamp",
+	"items.affix_effects": "BattleCompiler 3b: BuildLayers.apply_affixes / apply_solo_bags",
+	"items.affix_lock": "ItemActions.lock (player lock; paid lock see record Q1)",
+	"items.sets": "RunState.compile_player: tracker.combat_mods / combat_rules",
+	"items.growth": "GrowthModule._on_advanced / _sync (on_leave reset)",
+	"items.honor": "HonorModule._on_battle_finished",
+	"items.growth_effects": "BattleCompiler 4b' + GridInventory.growth_locks",
+	"items.wear": "WearModule._on_battle_finished (spend_charge, shatter)",
+}
+
 
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -20,8 +33,8 @@ func run() -> void:
 
 static func table() -> String:
 	var lines: Array[String] = ["## keys / write points (for MOD-10)", "", "| key | write point | owner | compile layers |", "|---|---|---|---|"]
-	for r in R.write_points():
-		lines.append("| %s | %s | %s | %s |" % [r["key"], r["write"], "; ".join(r["owner"]), ", ".join(r["layers"])])
+	for r in R.key_layers():
+		lines.append("| %s | %s | %s | %s |" % [r["key"], WRITE.get(r["key"], ""), "; ".join(r["owner"]), ", ".join(r["layers"])])
 	lines += ["", "legacy modules: " + str(K.LEGACY_MODULES) + "; build_sample=false -> " + str(K.LEGACY_BUILD_SAMPLE), ""]
 	var rows := [{"uid": 1, "fuel": "steps"}, {"uid": 2, "fuel": "honor", "honor_pts": 3}, {"uid": 3, "wear": true, "fed": true}]
 	lines += ["## cases (uid 1 steps growth, 2 honor plate, 3 fed crystal)", "",

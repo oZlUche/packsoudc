@@ -69,9 +69,10 @@ static func battle_rows(board: GridInventory, spec: CombatantSpec, type: StringN
 	return out
 
 
-## 落账一场：军功与耐久各按增量提交一次（同一事件号重发不再动）。返回规则给的增量
+## 落账一场：军功与耐久各按增量提交一次（同一事件号重发不再动）。返回规则给的增量。
+## [param on_broken]：耐久扣到 0、又不是用完即消失的那件交给宿主按原规则破碎（局内磨损模块的 shatter），参数 (board, inst)
 static func apply_battle(board: GridInventory, snap: Dictionary, f: Dictionary, spec: CombatantSpec,
-		items: ItemDatabase, applied: Array, ground: ItemStash = null) -> Dictionary:
+		applied: Array, on_broken: Callable = Callable()) -> Dictionary:
 	var d := R.on_battle(snap, f, battle_rows(board, spec, StringName(String(f.get("type", "battle")))), applied)
 	if String(d["why"]) == R.WHY_DUP:
 		return d
@@ -82,8 +83,8 @@ static func apply_battle(board: GridInventory, snap: Dictionary, f: Dictionary, 
 		if inst != null and inst.spend_charge(int(d["wear"][uid])) == 0:
 			if inst.def.wear.vanish_when_empty:
 				board.remove(inst.uid)
-			else:
-				WearModule.shatter(board, inst, items, ground)
+			elif on_broken.is_valid():
+				on_broken.call(board, inst)
 	if String(d["event"]) != "":
 		applied.append(String(d["event"]))
 	return d

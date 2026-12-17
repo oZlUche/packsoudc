@@ -102,6 +102,11 @@ static func _board(db: ItemDatabase, stamp: bool, honor: int) -> GridInventory:
 	return board
 
 
+static func _broken(db: ItemDatabase) -> Callable:
+	return func(board: GridInventory, inst: ItemInstance) -> void:
+		WearModule.shatter(board, inst, db)
+
+
 static func _digest(spec: CombatantSpec) -> Array:
 	var out: Array = []
 	for it in spec.items:
@@ -179,21 +184,21 @@ static func run_settle(t: TestCase) -> void:
 	var crystal := board.get_item(CRYSTAL)
 	var applied: Array = []
 	var c0 := crystal.charges()
-	var d: Dictionary = H.apply_battle(board, K.snapshot(), {"event": "e1", "won": true, "type": "elite"}, spec, db, applied)
+	var d: Dictionary = H.apply_battle(board, K.snapshot(), {"event": "e1", "won": true, "type": "elite"}, spec, applied, _broken(db))
 	t.eq(d["honor"], {PLATE: 3}, "elite win: +3")
 	t.eq(GrowthProfile.honor_of(plate), 6, "honor 6")
 	t.eq(crystal.charges(), c0 - 1, "fed crystal spends one")
-	var again: Dictionary = H.apply_battle(board, K.snapshot(), {"event": "e1", "won": true, "type": "elite"}, spec, db, applied)
+	var again: Dictionary = H.apply_battle(board, K.snapshot(), {"event": "e1", "won": true, "type": "elite"}, spec, applied, _broken(db))
 	t.eq(again["why"], R.WHY_DUP, "re-sent event")
 	t.eq([GrowthProfile.honor_of(plate), crystal.charges()], [6, c0 - 1], "nothing added twice")
-	H.apply_battle(board, K.snapshot({K.GROWTH: false}), {"event": "e2", "won": true, "type": "battle"}, spec, db, applied)
+	H.apply_battle(board, K.snapshot({K.GROWTH: false}), {"event": "e2", "won": true, "type": "battle"}, spec, applied, _broken(db))
 	t.eq(GrowthProfile.honor_of(plate), 7, "growth off: victory still honors")
 	var before := H.audit_rows(board)
-	H.apply_battle(board, K.snapshot({K.HONOR: false, K.WEAR: false}), {"event": "e3", "won": true, "type": "core"}, spec, db, applied)
+	H.apply_battle(board, K.snapshot({K.HONOR: false, K.WEAR: false}), {"event": "e3", "won": true, "type": "core"}, spec, applied, _broken(db))
 	t.eq(H.audit_rows(board), before, "honor + wear off: nothing written")
 	crystal.state[WearProfile.CHARGES_KEY] = 0
 	var zero := H.audit_rows(board)
-	H.apply_battle(board, K.snapshot({K.WEAR: false}), {"event": "e4", "won": true}, H.compile(board, K.snapshot()), db, applied)
+	H.apply_battle(board, K.snapshot({K.WEAR: false}), {"event": "e4", "won": true}, H.compile(board, K.snapshot()), applied, _broken(db))
 	t.eq(crystal.charges(), 0, "wear off: no free repair")
 	t.eq(R.audit(zero, H.audit_rows(board), {PLATE: ["stage"]}), [] as Array[String], "audit clean")
 
