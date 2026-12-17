@@ -2,6 +2,26 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="feature-control"></a>
+## 2026-12-17 · 独立开关与操作时机
+
+[开发卡与共同验收](发布/功能开关与背包决策.md)。本轮为代码核对和设计决定，尚未通过组合测试。
+
+- [main 的基础托付](https://github.com/oZlUche/packsoudc/blob/48e458fa1fce9e096c4dd4f5fc3e65c6ccea5ebe/core/run/modules/safe_module.gd)已按模块注册。「接应队的背囊」只扩托付容量，保留已学等级，不产生自动赔付。[P06 候选](https://github.com/oZlUche/packsoudc/blob/ea5163fb6cec92c269c178845fed6195169fd0a2/core/run/game_flow.gd#L1881) 远程入口、试发和包裹仍共用开关。[已有包也可能触发覆盖](https://github.com/oZlUche/packsoudc/blob/ea5163fb6cec92c269c178845fed6195169fd0a2/core/run/p06/map_parcels.gd#L60-L63)。新增独立关闭语义采用冻结旧包，保留占用，重新启用可继续。开启时原五条规则不变。
+- [实战按开战时锁定](https://github.com/oZlUche/packsoudc/blob/40243912981b89151de3a4504653f99038d65589/core/run/game_flow.gd#L2475-L2484)，[分标和借明仍有战前选择](https://github.com/oZlUche/packsoudc/blob/40243912981b89151de3a4504653f99038d65589/ui/game/prebattle_screen.gd#L422-L496)。提前配置意向，遇敌仅按可见信息解析，允许玩家主动改这一场。授权预设不替玩家消费或选取战利品。新增功能也要逐项说明能否不装、关后保留什么、玩家在哪一步操作。既有入口不一次性全部重写。
+
+<a id="clock-26"></a>
+### [T26 #1776](https://github.com/oZlUche/packsoudc/pull/1776) · 首动说明
+
+按 [QA-Faithless-Scout](../qa/未解决区/QA-Faithless-Scout.md#t26-clock) 采用 A。预计首动常显，实际首动只随已揭晓事件更新。未揭晓显示「未到」，全程未出手写「未自主出手」。持续伤害不算出手，不拿预计时刻替代实际时刻。两方同刻写同刻。首动差和提示 r_diff、h_who 均标「预计」。仅限演练文字和取值，不改判定。fix-06 按原单接续，交检验线看中英、窄版、普通与持续伤害对照。
+
+### [T25 #1771](https://github.com/oZlUche/packsoudc/pull/1771) 与 [T29 #1768](https://github.com/oZlUche/packsoudc/pull/1768)
+
+接收两张演练交件。分别由 2e0a0c5cb 到 a0a659b47、6b5aaaa52 到 80a30f41e 只补记录和证据，沿用[定向实测](../../reports/testing/2026-12-17-p07-dodge-risk.md)。开发者全套命令退出 1，不能作阶段通过。真人和实机另测。
+
+- T25 的 1.5 秒来袭用 6 作演练输入。第二次补层和来袭回执都要满足，不只看最终层数。实际战斗时钟尚未接入。
+- T29 四项同意。换搜索序号后清旧结论，重新查看才更新。确认前只报花费和回看，确认后可报当前词条名。同序号下降至少 3 个百分点判达标，相对比例只解释。标题、目标、样本和按键沿用简报。下限 0 缺实际样本，仍标未覆盖。
+
 <a id="dodge-revisit"></a>
 ## P07 · 假退、负重、再挑战与预查
 
