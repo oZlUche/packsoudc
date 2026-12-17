@@ -68,13 +68,13 @@ const ST_COMPARE := "compare"
 
 #region scenes
 ## The fixed numbers of one choice in one scene: {pct, left, foe, me, insight}
-static func numbers(scene: String, pick: String) -> Dictionary:
+static func numbers(scene: String, which: String) -> Dictionary:
 	var me0 := ME0
 	if scene == SC_EARLY:
 		me0 = 10
 	elif scene == SC_TIE_FOE or scene == SC_TIE_ME:
 		me0 = 27
-	var c := S.compare("two_ways", {}, ["A", "E"], FOE_HP, FOE0, me0, pick == PICK_RUSH)
+	var c := S.compare("two_ways", {}, ["A", "E"], FOE_HP, FOE0, me0, which == PICK_RUSH)
 	return {"pct": int(c["pct"]), "left": int(c["left"]), "foe": int(c["foe"]), "me": int(c["me"]),
 		"insight": int(c["insight"]), "me0": me0}
 
@@ -88,8 +88,8 @@ static func _blow(id: String, t: int, roll := ROLL) -> Dictionary:
 
 
 ## The event run of a scene for one choice, sorted by time (ties keep the listed order)
-static func events(scene: String, pick: String) -> Array:
-	var n := numbers(scene, pick)
+static func events(scene: String, which: String) -> Array:
+	var n := numbers(scene, which)
 	var me := int(n["me"])
 	var fo := int(n["foe"])
 	var out: Array = [{"side": "raid", "id": "a1", "t": 0, "pct": int(n["pct"]), "left": int(n["left"])}]
@@ -131,8 +131,8 @@ static func start() -> Dictionary:
 
 
 ## Run the shown acts on a fresh copy: {s, shown, rows: [{ev, res}], why}
-static func run(scene: String, pick: String, acts: Array) -> Dictionary:
-	var evs := events(scene, pick)
+static func run(scene: String, which: String, acts: Array) -> Dictionary:
+	var evs := events(scene, which)
 	var s := start()
 	var shown := 0
 	var last := -1
