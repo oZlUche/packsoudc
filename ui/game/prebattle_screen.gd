@@ -60,6 +60,7 @@ var _chaos_view: Dictionary = {}
 var _feint_btn: Button = null     # P07-L1-18 A2
 var _rush_btn: Button = null
 var _ten_note: P07AndreusTenNote = null
+var _four: P07FourSecondPanel = null     # P07-L1-22 A2
 var _save_note: Label = null     # QA-Action-Ledger ten-write
 var _save_box: PanelContainer = null
 var _sun_btn: Button = null     # P07-L1-05
@@ -277,6 +278,9 @@ func open(payload: Dictionary) -> void:
 	_ten_note = P07AndreusTenNote.for_page(flow.run, flow.run.events.pending_battle_node())     # P07-L1-18：洞察与暗记预告
 	if _ten_note != null:
 		col.add_child(_ten_note)
+	_four = P07FourSecondPanel.for_page(flow.run, flow.run.events.pending_battle_node(), _inv.drag_layer())     # P07-L1-22 A2：前 4 秒估算（只读）
+	if _four != null:
+		col.add_child(_four)
 	col.add_child(foot)
 	flow.run.board.changed.connect(_refresh)
 	var belt := BeltModule.of(flow.run)
@@ -680,6 +684,10 @@ func chaos_button() -> Button:
 
 func ten_note() -> P07AndreusTenNote:
 	return _ten_note
+
+
+func four_second() -> P07FourSecondPanel:
+	return _four
 
 
 ## P07-L1-17：按「偷取」：交给 [method GameFlow.steal]。偷中 = 弹选物；失手 / 查空 = 这一页重排（流程那边）
