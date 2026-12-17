@@ -1,0 +1,10 @@
+from pathlib import Path
+for n,src in [(1812,'map'),(1808,'basemap')]:
+ d=Path('g'+str(n)+'/tests/ui')
+ s=(d/('test_probe_'+src+'.gd')).read_text().replace('refs.clear()','pass')
+ (d/'test_hold_panel.gd').write_text(s)
+ if n==1812:
+  a=s.index('\tmap.toggle_pause()')
+  b=s.index('\tvar run := f.run',a)
+  s=(s[:a]+'\tt.check(f.run != null,"map run")\n'+s[b:]).replace('\ttrack(settings,"pause")','').replace('\ttrack(panel,"panel")','')
+  (d/'test_hold_only.gd').write_text(s)

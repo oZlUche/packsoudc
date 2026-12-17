@@ -1,0 +1,36 @@
+extends SceneTree
+const P=preload("res://core/run/faith/p07_gardener_seed_practice.gd")
+const T=preload("res://tests/ui/test_p07_gardener_seed_ui.gd")
+func _initialize():
+	call_deferred("go")
+func go():
+	UiTheme.install()
+	var w=P07GardenerSeedWindow.open(root)
+	var p=P.open(["06S1"])
+	p.search("n3")
+	p.search("n4")
+	w.practice=p
+	w._refresh()
+	var a=p.pouch().rows[0].uids[0]
+	var b=p.pouch().rows[1].uids[0]
+	var fifth=p.event().uids[1]
+	var before=JSON.stringify(p.record)
+	for uid in [a,fifth]:
+		print("select ",uid," ",T._sel(w,uid)," toggle=",T._press(w.do_keys,"soup"))
+	var why=w.preview().get("why","no preview")
+	var click=T._press(w.act_keys,"fight")
+	var same=before==JSON.stringify(p.record)
+	print("invalid ",why," click=",click," same=",same," message=",w.message)
+	T._sel(w,b)
+	T._press(w.do_keys,"drop")
+	if w.pouch_st.soup.is_empty():
+		for uid in [a,fifth]:
+			T._sel(w,uid)
+			T._press(w.do_keys,"soup")
+	var why2=w.preview().get("why","no preview")
+	T._press(w.act_keys,"fight")
+	var done=not p.piece(a).held and not p.piece(fifth).held
+	print("valid ",why2," consumed=",done)
+	w.free()
+	await process_frame
+	quit(0 if same and why=="not_counted" and why2=="" and done else 1)

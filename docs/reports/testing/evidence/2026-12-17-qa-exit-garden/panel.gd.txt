@@ -1,0 +1,34 @@
+extends SceneTree
+const Settings=preload("res://ui/game/settings_screen.gd")
+var bad=0
+func _initialize():
+	call_deferred("test")
+func test():
+	DevGate.force_player=false
+	UiTheme.install()
+	var f=GameFlow.new()
+	for tier in [&"small",&"medium",&"large"]:
+		UiTheme.pinned_text_size=tier
+		UiTheme.set_text_size(tier)
+		var s=Settings.new()
+		s.flow=f
+		root.add_child(s)
+		s.open({})
+		s._modules_tab.pressed.emit()
+		var p=s._modules
+		for success in [true,false]:
+			f.settings_path="user://ok.json" if success else "user://missing/sub.json"
+			var button=p._buttons[&"hunters"]
+			var old=button.button_pressed
+			button.pressed.emit()
+			for i in 4:await process_frame
+			var l=p._feedback
+			var got=l.get_theme_color("font_color")
+			var want=UiPalette.for_tone(UiPalette.HEAL if success else UiPalette.HP,UiTheme.tone_at(l))
+			var valid=got.is_equal_approx(want) and l.is_visible_in_tree() and l.text.contains("Saved" if success else "Save failed") and l.size.y>=l.get_minimum_size().y and l.get_global_rect().end.y<=p._grid.global_position.y and (button.button_pressed!=old)==success
+			print("feedback ",tier," ",success," ok=",valid," color=",got," want=",want," rect=",l.get_global_rect()," min=",l.get_minimum_size()," grid=",p._grid.global_position," ",l.text)
+			if not valid:bad+=1
+		s.free()
+	DevGate.force_player=false
+	await process_frame
+	quit(bad)

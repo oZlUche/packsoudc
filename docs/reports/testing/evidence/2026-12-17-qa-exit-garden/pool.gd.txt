@@ -1,0 +1,59 @@
+extends SceneTree
+const P=preload("res://core/run/faith/p07_gardener_seed_practice.gd")
+const R=preload("res://core/run/faith/p07_gardener_seed.gd")
+const PT=preload("res://core/run/faith/p07_gardener_seed_points.gd")
+func _initialize():
+	call_deferred("go")
+func go():
+	var bad=0
+	var rules=load(PT.NODE_RULES)
+	for key in SearchSession.candidates(rules.search,R.items()):
+		if R.is_edible(str(key)) and R.items().get_def(key).has_tag(R.PLANT_TAG): print("pool edible ",key)
+	for key in PT.POINTS:
+		if PT.POINTS[key].kind==PT.KIND_PLAIN:
+			for id in PT.POINTS[key].finds:
+				print("plain ",id," edible=",R.is_edible(id))
+	for mode in ["absent","third","valid","gift","shop"]:
+		var p=P.open(["06P4","06S4"] if mode!="third" and mode!="valid" else ["06P4","06S4","06P3"])
+		if mode=="third":p.search("o2")
+		var id="honeydew"
+		var u=P._add_piece(p.record,id, R.SRC_GIFT if mode=="gift" else (R.SRC_SHOP if mode=="shop" else R.SRC_PLAIN),"o1")
+		if mode not in ["gift","shop"]:R.note_plain(p.record,id)
+		p.search("n2")
+		var gift=p.event().uids[0]
+		var why="no graft" if mode=="valid" else p.graft(gift,u)
+		var counted=R.counts(p.pouch(),u)
+		var eat=p.eat(u)
+		var xp=int(p.record.xp)
+		print("taste ",mode," first=",R.plain_first(p.record,1)," graft=",why," counted=",counted," eat=",eat," xp=",xp)
+		if not counted or eat!="" or xp!=(3 if mode=="valid" else 0):bad+=1
+	var p=P.open(["06P4","06S2"])
+	p.search("n3")
+	var uid=p.event().uids[2]
+	var turn=p.end_chapter(uid)
+	var eat=p.eat(uid)
+	print("next ",turn," eat=",eat," xp=",p.record.xp)
+	if turn!="" or eat!="" or p.record.xp!=3:bad+=1
+	p=P.open(["06S1"])
+	p.search("n3")
+	p.search("n4")
+	var a=p.pouch().rows[0].uids[0]
+	var b=p.pouch().rows[1].uids[0]
+	var fifth=p.event().uids[1]
+	var before=JSON.stringify(p.record)
+	var look=p.soup_look(a,fifth).why
+	var out=p.fight({"soup":[a,fifth]}).why
+	var same=before==JSON.stringify(p.record)
+	var ok=p.soup_look(a,b).why
+	p.drop(b)
+	var after=p.soup_look(a,fifth).why
+	var done=p.fight({"soup":[a,fifth]}).why
+	var gone=not p.piece(a).held and not p.piece(fifth).held
+	print("soup ",[look,out,same,ok,after,done,gone])
+	if look!=R.X_NOT_COUNTED or out!=look or not same or ok!="" or after!="" or done!="" or not gone:bad+=1
+	p=P.round_trip(p)
+	print("history ",R.kept(p.record,1)," shield=",p.shield_now()," holds=",p.holds("06P2")," gone=",p.piece(a).gone)
+	p.end_chapter()
+	print("turn ",R.kept(p.record,2)," shield=",p.shield_now()," new=",R.kept(P.open().record,1))
+	print("failures=",bad)
+	quit(1 if bad else 0)

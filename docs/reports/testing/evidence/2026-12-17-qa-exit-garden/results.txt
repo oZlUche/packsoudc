@@ -1,0 +1,419 @@
+## a2core0.log SCRIPT ERROR: 0 ERROR: 1 texture: 0 RID: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_probe_a2core」的套件：1 个
+alive={ "depart": 16, "back": 1, "old": 1 } tracked=18
+round=1 checks=54 objects=41446.0 resources=5005.0 nodes=12.0
+alive={ "depart": 16, "back": 1, "old": 1 } tracked=18
+round=2 checks=108 objects=75996.0 resources=5005.0 nodes=12.0
+alive={ "depart": 16, "back": 1, "old": 1 } tracked=18
+round=3 checks=162 objects=110546.0 resources=5005.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  162 项断言，1 个套件，耗时 45421 ms
+WARNING: 107554 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3902 resources still in use at exit (run with --verbose for details).
+exit=0
+## a2core1.log SCRIPT ERROR: 0 ERROR: 1 texture: 0 RID: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_probe_a2core」的套件：1 个
+alive={ "depart": 16, "back": 1, "old": 1 } tracked=18
+round=1 checks=54 objects=17654.0 resources=5005.0 nodes=12.0
+alive={ "depart": 16, "back": 1, "old": 1 } tracked=18
+round=2 checks=108 objects=28412.0 resources=5005.0 nodes=12.0
+alive={ "depart": 16, "back": 1, "old": 1 } tracked=18
+round=3 checks=162 objects=39170.0 resources=5005.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  162 项断言，1 个套件，耗时 50807 ms
+WARNING: 36176 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3900 resources still in use at exit (run with --verbose for details).
+exit=0
+## a2ui0.log SCRIPT ERROR: 0 ERROR: 10 texture: 4 RID: 1
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+只跑含「test_probe_a2ui」的套件：1 个
+alive={ "run": 1 } tracked=4
+round=1 checks=31 objects=14575.0 resources=6857.0 nodes=12.0
+alive={ "run": 1 } tracked=4
+round=2 checks=62 objects=20179.0 resources=6857.0 nodes=12.0
+alive={ "run": 1 } tracked=4
+round=3 checks=93 objects=25783.0 resources=6857.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  93 项断言，1 个套件，耗时 25536 ms
+WARNING: 22014 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5200 resources still in use at exit (run with --verbose for details).
+exit=0
+## a2ui1.log SCRIPT ERROR: 0 ERROR: 10 texture: 4 RID: 1
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+只跑含「test_probe_a2ui」的套件：1 个
+alive={ "run": 1 } tracked=4
+round=1 checks=31 objects=14573.0 resources=6855.0 nodes=12.0
+alive={ "run": 1 } tracked=4
+round=2 checks=62 objects=20179.0 resources=6857.0 nodes=12.0
+alive={ "run": 1 } tracked=4
+round=3 checks=93 objects=25787.0 resources=6857.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  93 项断言，1 个套件，耗时 24168 ms
+WARNING: 22014 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5200 resources still in use at exit (run with --verbose for details).
+exit=0
+## aligned.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_mod_08_items_a2」的套件：1 个
+跳过 0，未覆盖 0
+通过  53 项断言，1 个套件，耗时 4511 ms
+exit=0
+## all1808.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+共 13 条
+   12  INTEGER_DIVISION
+    1  UNUSED_PRIVATE_CLASS_VARIABLE
+res://core/run/modules/countdown_module.gd:75  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://core/run/run_module.gd:51  UNUSED_PRIVATE_CLASS_VARIABLE  The class variable "_used" is declared but never used in the class.
+res://tools/field_kit/alchemy.gd:77  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake.gd:21  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake.gd:24  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake.gd:45  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_alchemy.gd:30  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_angles.gd:19  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_angles.gd:20  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_angles.gd:22  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_angles.gd:41  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_rings.gd:31  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/rings.gd:90  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+exit=3
+## all1816.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+共 0 条
+exit=0
+## basehold.log SCRIPT ERROR: 0 ERROR: 222 texture: 212 RID: 4
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+只跑含「test_hold_panel」的套件：1 个
+alive={ "run": 1 } tracked=5
+round=1 checks=8 objects=12891.0 resources=5562.0 nodes=12.0
+alive={ "run": 1 } tracked=10
+round=2 checks=16 objects=12934.0 resources=5567.0 nodes=12.0
+alive={ "run": 1 } tracked=15
+round=3 checks=24 objects=12944.0 resources=5570.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  24 项断言，1 个套件，耗时 10127 ms
+WARNING: 11221 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5469 resources still in use at exit (run with --verbose for details).
+exit=0
+## basemap.log SCRIPT ERROR: 0 ERROR: 223 texture: 213 RID: 4
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+只跑含「test_probe_basemap」的套件：1 个
+alive={ "run": 1 } tracked=5
+round=1 checks=8 objects=12921.0 resources=5564.0 nodes=12.0
+alive={ "run": 1 } tracked=5
+round=2 checks=16 objects=12929.0 resources=5567.0 nodes=12.0
+alive={ "run": 1 } tracked=5
+round=3 checks=24 objects=12929.0 resources=5571.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  24 项断言，1 个套件，耗时 16105 ms
+WARNING: 11206 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5470 resources still in use at exit (run with --verbose for details).
+exit=0
+## content1808.log SCRIPT ERROR: 0 ERROR: 4 texture: 0 RID: 2
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+内容不一致，2 处：
+  ✗ 168 字体：「餐 res://ui/game/module_settings_panel.gd」不在字集里 —— 重跑 python3 tools/font_charset.py 与 tools/subset_fonts.sh
+  ✗ 168 字体：正文字体缺「餐 res://ui/game/module_settings_panel.gd」—— 子集过期了，重跑 tools/subset_fonts.sh
+WARNING: 675 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 605 resources still in use at exit (run with --verbose for details).
+exit=1
+## content1816.log SCRIPT ERROR: 0 ERROR: 4 texture: 0 RID: 2
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+内容一致：38 种都对得上
+WARNING: 675 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 605 resources still in use at exit (run with --verbose for details).
+exit=0
+## fonts.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+display_heavy.otf added [39184] dropped 0 餐 True
+serif_bold.otf added [39184] dropped 0 餐 True
+serif_regular.otf added [39184] dropped 0 餐 True
+zhuque_fangsong.ttf added [39184] dropped 0 餐 True
+## garden.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+plain turnip edible=false
+plain iron_ore edible=false
+plain cabbage edible=false
+plain mint_bundle edible=false
+plain rice_sack edible=false
+plain bitter_endive edible=false
+plain coarse_wheat_bundle edible=false
+taste absent first=["honeydew"] graft= counted=true eat= xp=3
+taste third first=["cabbage", "mint_bundle"] graft= counted=true eat= xp=3
+taste valid first=["honeydew"] graft=no graft counted=true eat= xp=3
+taste gift first=[] graft= counted=true eat= xp=0
+taste shop first=[] graft= counted=true eat= xp=0
+next  eat= xp=3
+soup ["not_counted", "not_counted", true, "", "", "", true]
+history ["mountain_yam", "red_berry_cluster"] shield=9 holds=false gone=soup
+turn [] shield=0 new=[]
+failures=2
+exit=1
+## hold.log SCRIPT ERROR: 0 ERROR: 218 texture: 208 RID: 4
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+只跑含「test_hold_panel」的套件：1 个
+alive={ "run": 1 } tracked=5
+round=1 checks=8 objects=12904.0 resources=5560.0 nodes=12.0
+alive={ "run": 1 } tracked=10
+round=2 checks=16 objects=12899.0 resources=5564.0 nodes=12.0
+alive={ "run": 1 } tracked=15
+round=3 checks=24 objects=12934.0 resources=5567.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  24 项断言，1 个套件，耗时 10115 ms
+WARNING: 11209 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5466 resources still in use at exit (run with --verbose for details).
+exit=0
+## imp1793.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp1806.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp1809.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## impaligned.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## import.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## item.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_mod_08_items_a2」的套件：1 个
+跳过 0，未覆盖 0
+通过  53 项断言，1 个套件，耗时 3491 ms
+exit=0
+## main.log SCRIPT ERROR: 0 ERROR: 218 texture: 208 RID: 4
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+只跑含「test_run_modules、test_module_settings」的套件：2 个
+round=1 checks=307 objects=13034.0 resources=5691.0 nodes=12.0
+round=2 checks=614 objects=13057.0 resources=5695.0 nodes=12.0
+round=3 checks=921 objects=13054.0 resources=5696.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  921 项断言，2 个套件，耗时 28561 ms
+WARNING: 11255 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5525 resources still in use at exit (run with --verbose for details).
+exit=0
+## map.log SCRIPT ERROR: 0 ERROR: 218 texture: 208 RID: 4
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+只跑含「test_probe_map」的套件：1 个
+alive={ "run": 1 } tracked=5
+round=1 checks=8 objects=12897.0 resources=5560.0 nodes=12.0
+alive={ "run": 1 } tracked=5
+round=2 checks=16 objects=12925.0 resources=5565.0 nodes=12.0
+alive={ "run": 1 } tracked=5
+round=3 checks=24 objects=12922.0 resources=5565.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  24 项断言，1 个套件，耗时 9396 ms
+WARNING: 11201 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5466 resources still in use at exit (run with --verbose for details).
+exit=0
+## missing1806.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+steps missing uid=true bag=0 grow={  } before=[0, 0] after=[0, 0]
+steps paused uid=true bag=100 grow={ 105: 1 } before=[0, 0] after=[1, 0]
+steps normal uid=true bag=100 grow={ 105: 1 } before=[0, 0] after=[1, 0]
+steps fast uid=true bag=100 grow={ 105: 2 } before=[0, 0] after=[2, 0]
+steps dormant uid=true bag=100 grow={  } before=[0, 0] after=[0, 0]
+failures=0
+exit=0
+## missingaligned.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+steps missing uid=true bag=0 grow={  } before=[0, 0] after=[0, 0]
+steps paused uid=true bag=100 grow={ 105: 1 } before=[0, 0] after=[1, 0]
+steps normal uid=true bag=100 grow={ 105: 1 } before=[0, 0] after=[1, 0]
+steps fast uid=true bag=100 grow={ 105: 2 } before=[0, 0] after=[2, 0]
+steps dormant uid=true bag=100 grow={  } before=[0, 0] after=[0, 0]
+failures=0
+exit=0
+## mod.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「/test_mod01_protection.gd」的套件：1 个
+round=1 checks=38 objects=2544.0 resources=647.0 nodes=12.0
+round=2 checks=76 objects=2544.0 resources=647.0 nodes=12.0
+round=3 checks=114 objects=2544.0 resources=647.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  114 项断言，1 个套件，耗时 62545 ms
+exit=0
+## only.log SCRIPT ERROR: 0 ERROR: 206 texture: 196 RID: 4
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+只跑含「test_hold_only」的套件：1 个
+alive={ "run": 1 } tracked=3
+round=1 checks=1 objects=12847.0 resources=5549.0 nodes=12.0
+alive={ "run": 1 } tracked=6
+round=2 checks=2 objects=12848.0 resources=5551.0 nodes=12.0
+alive={ "run": 1 } tracked=9
+round=3 checks=3 objects=12856.0 resources=5553.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  3 项断言，1 个套件，耗时 9294 ms
+WARNING: 11137 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5458 resources still in use at exit (run with --verbose for details).
+exit=0
+## panel1808.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+feedback small true ok=true color=(0.0902, 0.4118, 0.3529, 1.0) want=(0.0902, 0.4118, 0.3529, 1.0) rect=[P: (102.0, 259.0), S: (1396.0, 24.0)] min=(1.0, 24.0) grid=(102.0, 293.0) 尚未出征 / No active run     ·     已保存 / Saved   hunters
+feedback small false ok=true color=(0.549, 0.1686, 0.1333, 1.0) want=(0.549, 0.1686, 0.1333, 1.0) rect=[P: (102.0, 259.0), S: (1396.0, 24.0)] min=(1.0, 24.0) grid=(102.0, 293.0) 保存失败，未更改 / Save failed. No change · hunters
+feedback medium true ok=true color=(0.0902, 0.4118, 0.3529, 1.0) want=(0.0902, 0.4118, 0.3529, 1.0) rect=[P: (102.0, 259.0), S: (1396.0, 24.0)] min=(1.0, 24.0) grid=(102.0, 293.0) 尚未出征 / No active run     ·     已保存 / Saved   hunters
+feedback medium false ok=true color=(0.549, 0.1686, 0.1333, 1.0) want=(0.549, 0.1686, 0.1333, 1.0) rect=[P: (102.0, 259.0), S: (1396.0, 24.0)] min=(1.0, 24.0) grid=(102.0, 293.0) 保存失败，未更改 / Save failed. No change · hunters
+feedback large true ok=true color=(0.0902, 0.4118, 0.3529, 1.0) want=(0.0902, 0.4118, 0.3529, 1.0) rect=[P: (102.0, 259.0), S: (1396.0, 24.0)] min=(1.0, 24.0) grid=(102.0, 293.0) 尚未出征 / No active run     ·     已保存 / Saved   hunters
+feedback large false ok=true color=(0.549, 0.1686, 0.1333, 1.0) want=(0.549, 0.1686, 0.1333, 1.0) rect=[P: (102.0, 259.0), S: (1396.0, 24.0)] min=(1.0, 24.0) grid=(102.0, 293.0) 保存失败，未更改 / Save failed. No change · hunters
+exit=0
+## panel1816.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+feedback small true ok=true color=(0.0902, 0.4118, 0.3529, 1.0) want=(0.0902, 0.4118, 0.3529, 1.0) rect=[P: (102.0, 259.0), S: (1396.0, 24.0)] min=(1.0, 24.0) grid=(102.0, 293.0) 尚未出征 / No active run     ·     已保存 / Saved   hunters
+feedback small false ok=true color=(0.549, 0.1686, 0.1333, 1.0) want=(0.549, 0.1686, 0.1333, 1.0) rect=[P: (102.0, 259.0), S: (1396.0, 24.0)] min=(1.0, 24.0) grid=(102.0, 293.0) 保存失败，未更改 / Save failed. No change · hunters
+feedback medium true ok=true color=(0.0902, 0.4118, 0.3529, 1.0) want=(0.0902, 0.4118, 0.3529, 1.0) rect=[P: (102.0, 259.0), S: (1396.0, 24.0)] min=(1.0, 24.0) grid=(102.0, 293.0) 尚未出征 / No active run     ·     已保存 / Saved   hunters
+feedback medium false ok=true color=(0.549, 0.1686, 0.1333, 1.0) want=(0.549, 0.1686, 0.1333, 1.0) rect=[P: (102.0, 259.0), S: (1396.0, 24.0)] min=(1.0, 24.0) grid=(102.0, 293.0) 保存失败，未更改 / Save failed. No change · hunters
+feedback large true ok=true color=(0.0902, 0.4118, 0.3529, 1.0) want=(0.0902, 0.4118, 0.3529, 1.0) rect=[P: (102.0, 259.0), S: (1396.0, 24.0)] min=(1.0, 24.0) grid=(102.0, 293.0) 尚未出征 / No active run     ·     已保存 / Saved   hunters
+feedback large false ok=true color=(0.549, 0.1686, 0.1333, 1.0) want=(0.549, 0.1686, 0.1333, 1.0) rect=[P: (102.0, 259.0), S: (1396.0, 24.0)] min=(1.0, 24.0) grid=(102.0, 293.0) 保存失败，未更改 / Save failed. No change · hunters
+exit=0
+## parcel.log SCRIPT ERROR: 0 ERROR: 1 texture: 0 RID: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「/test_p06_parcel_trip.gd」的套件：1 个
+跳过 0，未覆盖 0
+通过  87 项断言，1 个套件，耗时 21176 ms
+WARNING: 42138 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 4201 resources still in use at exit (run with --verbose for details).
+exit=0
+## plain.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+只跑含「test_probe_plain」的套件：1 个
+alive={  } tracked=2
+round=1 checks=37 objects=2426.0 resources=578.0 nodes=12.0
+alive={  } tracked=2
+round=2 checks=74 objects=2428.0 resources=580.0 nodes=12.0
+alive={  } tracked=2
+round=3 checks=111 objects=2430.0 resources=582.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  111 项断言，1 个套件，耗时 1777 ms
+exit=0
+## pool.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+pool edible honey_pomelo
+pool edible honeydew
+pool edible mountain_pear
+pool edible red_berry_cluster
+plain turnip edible=false
+plain iron_ore edible=false
+plain cabbage edible=false
+plain mint_bundle edible=false
+plain rice_sack edible=false
+plain bitter_endive edible=false
+plain coarse_wheat_bundle edible=false
+taste absent first=["honeydew"] graft= counted=true eat= xp=3
+taste third first=["cabbage", "mint_bundle"] graft= counted=true eat= xp=3
+taste valid first=["honeydew"] graft=no graft counted=true eat= xp=3
+taste gift first=[] graft= counted=true eat= xp=0
+taste shop first=[] graft= counted=true eat= xp=0
+next  eat= xp=3
+soup ["not_counted", "not_counted", true, "", "", "", true]
+history ["mountain_yam", "red_berry_cluster"] shield=9 holds=false gone=soup
+turn [] shield=0 new=[]
+failures=2
+exit=1
+## red1808.log SCRIPT ERROR: 0 ERROR: 6 texture: 0 RID: 4
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_fonts_168、test_setup_179、/test_theme.gd」的套件：3 个
+跳过 0，未覆盖 0
+失败  6 / 319 项断言未通过，另有 0 项未覆盖
+  ✗ [168 · 覆盖：文案里用到的字都在字集里、用到的汉字思源宋体子集都有（红了 = 重跑 tools/font_charset.py 与 tools/subset_fonts.sh）] 都在字集里；缺：餐 res://ui/game/module_settings_panel.gd
+  ✗ [168 · 覆盖：文案里用到的字都在字集里、用到的汉字思源宋体子集都有（红了 = 重跑 tools/font_charset.py 与 tools/subset_fonts.sh）] 思源宋体 Medium 汉字齐；缺：餐 res://ui/game/module_settings_panel.gd
+  ✗ [168 · 覆盖：文案里用到的字都在字集里、用到的汉字思源宋体子集都有（红了 = 重跑 tools/font_charset.py 与 tools/subset_fonts.sh）] 思源宋体 Black 汉字齐；缺：餐 res://ui/game/module_settings_panel.gd
+  ✗ [168 · 覆盖：文案里用到的字都在字集里、用到的汉字思源宋体子集都有（红了 = 重跑 tools/font_charset.py 与 tools/subset_fonts.sh）] 内容校验那一条也是空的
+      实际: ["168 字体：「餐 res://ui/game/module_settings_panel.gd」不在字集里 —— 重跑 python3 tools/font_charset.py 与 tools/subset_fonts.sh", "168 字体：正文字体缺「餐 res://ui/game/module_settings_panel.gd」—— 子集过期了，重跑 tools/subset_fonts.sh"]
+  ✗ [179 · 「行动点」一词退役：core / ui 脚本的字符串、data 下的内容与帮助页里都没有] 还有：["res://ui/game/module_settings_panel.gd:13"]
+  ✗ [121 · 棘轮：游戏屏与编辑器里 add_theme_ 不超过 75 处（要加先想清楚为什么不是变体）] 现在 82 处（上限 75）
+WARNING: 1152 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 639 resources still in use at exit (run with --verbose for details).
+exit=1
+## red1816.log SCRIPT ERROR: 0 ERROR: 6 texture: 0 RID: 4
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_fonts_168、test_setup_179、/test_theme.gd」的套件：3 个
+跳过 0，未覆盖 0
+通过  319 项断言，3 个套件，耗时 5303 ms
+WARNING: 1152 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 639 resources still in use at exit (run with --verbose for details).
+exit=0
+## run.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+只跑含「test_run_modules」的套件：1 个
+round=1 checks=262 objects=2615.0 resources=785.0 nodes=12.0
+round=2 checks=524 objects=2615.0 resources=785.0 nodes=12.0
+round=3 checks=786 objects=2615.0 resources=785.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  786 项断言，1 个套件，耗时 26045 ms
+exit=0
+## soup.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+select 4 true toggle=true
+select 8 true toggle=true
+invalid not_counted click=true same=true message=有一件现在不计入
+valid  consumed=true
+exit=0
+## steps1806.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: GridInventory.remove: uid 100 是非空的包，请改用 detach_bag
+steps missing uid=true bag=100 grow={ 105: 1 } before=[0, 0] after=[1, 0]
+steps paused uid=true bag=100 grow={ 105: 1 } before=[0, 0] after=[1, 0]
+steps normal uid=true bag=100 grow={ 105: 1 } before=[0, 0] after=[1, 0]
+steps fast uid=true bag=100 grow={ 105: 2 } before=[0, 0] after=[2, 0]
+steps dormant uid=true bag=100 grow={  } before=[0, 0] after=[0, 0]
+failures=1
+exit=1
+## stepsaligned.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: GridInventory.remove: uid 100 是非空的包，请改用 detach_bag
+steps missing uid=true bag=100 grow={ 105: 1 } before=[0, 0] after=[1, 0]
+steps paused uid=true bag=100 grow={ 105: 1 } before=[0, 0] after=[1, 0]
+steps normal uid=true bag=100 grow={ 105: 1 } before=[0, 0] after=[1, 0]
+steps fast uid=true bag=100 grow={ 105: 2 } before=[0, 0] after=[2, 0]
+steps dormant uid=true bag=100 grow={  } before=[0, 0] after=[0, 0]
+failures=1
+exit=1
+## warn1808.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+共 13 条
+   12  INTEGER_DIVISION
+    1  UNUSED_PRIVATE_CLASS_VARIABLE
+res://core/run/modules/countdown_module.gd:75  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://core/run/run_module.gd:51  UNUSED_PRIVATE_CLASS_VARIABLE  The class variable "_used" is declared but never used in the class.
+res://tools/field_kit/alchemy.gd:77  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake.gd:21  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake.gd:24  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake.gd:45  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_alchemy.gd:30  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_angles.gd:19  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_angles.gd:20  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_angles.gd:22  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_angles.gd:41  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_rings.gd:31  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/rings.gd:90  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+exit=3
+## warn1816.log SCRIPT ERROR: 0 ERROR: 0 texture: 0 RID: 0
+共 0 条
+exit=0
