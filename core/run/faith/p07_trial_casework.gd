@@ -113,7 +113,7 @@ static func fresh(sample: String = S_INSIGHT, copies: int = 0, sd: int = -2) -> 
 	var seed_used := sd if sd != -2 else sample_seed(at)
 	var pool := P.lock(P07TheftPoolPractice.enemy_key(ENEMY), P07TheftPoolPractice.batch_of(ENEMY), entries(), maxi(seed_used, 0))
 	return {"v": V, "sample": at, "seed": seed_used, "insight": insight_of(at), "case": clampi(copies, 0, MAX_CASE),
-		"pool": pool, "other": {}, "facing": ENEMY, "left": LEFT, "enc": 1, "phase": P_CONFIG, "q": {}, "receipts": [],
+		"pool": pool, "others": {}, "facing": ENEMY, "left": LEFT, "enc": 1, "phase": P_CONFIG, "q": {}, "receipts": [],
 		"picked": [], "fail": false, "n": 0, "log": []}
 
 
@@ -130,7 +130,7 @@ static func _no(s: Dictionary, why: String, res: Dictionary = {}) -> Dictionary:
 
 
 static func pool_of(s: Dictionary) -> Dictionary:
-	return s["pool"] if String(s["facing"]) == ENEMY else s["other"]
+	return s["pool"] if String(s["facing"]) == ENEMY else s["others"][String(s["facing"])]
 
 
 ## The rate the next hand would have now (L2-15's own pct with the chosen copies and insight)
@@ -242,19 +242,19 @@ static func _set_pool(s: Dictionary, pool: Dictionary) -> void:
 	if String(s["facing"]) == ENEMY:
 		s["pool"] = pool
 	else:
-		s["other"] = pool
+		s["others"][String(s["facing"])] = pool
 
 
-## Face another enemy (E2: its own pool from hand 1) or come back to E1 (its hand order goes on)
+## Face another enemy of the practice (its own pool from hand 1) or come back to E1 (its hand order goes on)
 static func face(s0: Dictionary, which: String) -> Dictionary:
-	if not which in [ENEMY, OTHER]:
+	if not which in P07TheftPoolPractice.ENEMIES:
 		return _no(s0, X_SAMPLE)
 	if H.open_hand(pool_of(s0)) > 0:
 		return _no(s0, H.X_BUSY)
 	var s := copy(s0)
-	if which == OTHER and (s["other"] as Dictionary).is_empty():
-		s["other"] = P.lock(P07TheftPoolPractice.enemy_key(OTHER), P07TheftPoolPractice.batch_of(OTHER),
-			P07TheftPoolPractice.entries_of(OTHER), P07TheftPoolPractice.find_seed(OTHER))
+	if which != ENEMY and not (s["others"] as Dictionary).has(which):
+		s["others"][which] = P.lock(P07TheftPoolPractice.enemy_key(which), P07TheftPoolPractice.batch_of(which),
+			P07TheftPoolPractice.entries_of(which), P07TheftPoolPractice.find_seed(which))
 	s["facing"] = which
 	s["enc"] = int(s["enc"]) + 1
 	return _done(s, {"facing": which, "next_hand": H.next_hand(pool_of(s))})
@@ -270,8 +270,8 @@ static func fail_next(s0: Dictionary) -> Dictionary:
 static func read_back(s0: Dictionary) -> Dictionary:
 	var s := copy(s0)
 	s["pool"] = P.read_back(s0["pool"])
-	if not (s0["other"] as Dictionary).is_empty():
-		s["other"] = P.read_back(s0["other"])
+	for k in s0["others"]:
+		s["others"][k] = P.read_back(s0["others"][k])
 	var v: Variant = JSON.parse_string(JSON.stringify({"q": s["q"], "receipts": s["receipts"], "picked": s["picked"]}))
 	for k in ["q", "receipts", "picked"]:
 		s[k] = _nums(v[k])
