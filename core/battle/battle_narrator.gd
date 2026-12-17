@@ -25,6 +25,37 @@ const MAX_LINES := 400
 ## [param names]：两方的名字；[param item_names]：两方的 uid → 道具名；[param loads]：两方的法杖 uid → 轮读的晶石 uid（按顺序）
 ## 451：这些出处的伤害不进战记（前面已有一行机制说明），伤害统计照记
 const SILENT_ORIGINS: Array[String] = ["card:god_nature_reap"]
+## QA-Skill-Log（#1618 定 B）：这些信仰机制事件不出战记行（连击层数看状态栏；清零已有「耐力不够没出手」一行）
+const SILENT_MECHANICS: Array[String] = ["skill_momentum", "skill_reset"]
+## 战记里数得出的格式占位（%s、%d、%5.1f……；%% 不算）
+static var _slot_re: RegEx
+
+## QA-Skill-Log（#1618 定 C）：既不静默、又没有可用战记文字的信仰机制键（开发检查读它；运行时这行直接跳过）
+static var missing_mechanics: Dictionary = {}
+
+
+## [param body] 里要填几个参数；格式写坏（单个 % 后面不是占位）给 -1
+static func format_slots(body: String) -> int:
+	if _slot_re == null:
+		_slot_re = RegEx.create_from_string("%(%|[-+ 0#]*[0-9*]*(\\.[0-9*]+)?[sdifxXoc])")
+	var n := 0
+	var covered := 0
+	for m in _slot_re.search_all(body):
+		covered += m.get_string().count("%")
+		if m.get_string() != "%%":
+			n += 1
+	return n if covered == body.count("%") else -1
+
+
+## 信仰机制事件的战记一句；该静默、缺字、空字、参数对不上都给 ""（不出这一行，不把键名给玩家）
+static func mechanic_line(key: String, args: Array) -> String:
+	if SILENT_MECHANICS.has(key):
+		return ""
+	var body := UiText.pick(UiText.TEXT.get("log." + key, null), "")
+	if body.strip_edges() == "" or format_slots(body) != args.size():
+		missing_mechanics[key] = true
+		return ""
+	return body % args
 
 
 static func lines(result: BattleResult, names: Array, item_names: Array = [], loads: Array = []) -> Array[Dictionary]:
@@ -152,13 +183,16 @@ class _Narration:
 				elif effect == "undying":
 					_alone(i, e, UiText.t("log.undying") % _who(e.side))
 				elif effect == SkillMomentum.MECHANIC:     # 信仰重构 C / D：信仰机制发生的那一下（连携、烈日……）
-					var body := UiText.t("log." + String(e.payload.get("key", "")))
+					var mkey := String(e.payload.get("key", ""))
+					var body := UiText.pick(UiText.TEXT.get("log." + mkey, null), "")
+					var args: Array = [_who(e.side)]
 					if e.payload.has("arg"):
-						_alone(i, e, body % [_who(e.side), UiText.t(String(e.payload["arg"]))])
+						args.append(UiText.t(String(e.payload["arg"])))
 					elif e.payload.has("count") and body.contains("%d"):     # 只有字里写了数才填（以血还血、血甲的 count 只是记次数）
-						_alone(i, e, body % [_who(e.side), int(e.payload["count"])])
-					else:
-						_alone(i, e, body % _who(e.side))
+						args.append(int(e.payload["count"]))
+					var text := BattleNarrator.mechanic_line(mkey, args)     # QA-Skill-Log：静默、缺字、参数不对 → 不出这一行，后文照写
+					if text != "":
+						_alone(i, e, text)
 			BattleEvent.ITEM_SKIPPED:
 				if String(e.payload.get(RuleEngine.SHORT, "")) == String(BattleStats.RES_STAMINA) and e.side >= 0:     # P04-4（A9）：耐力不够没出手，战后事实链到这一行
 					var uid := e.get_int(&"uid")
