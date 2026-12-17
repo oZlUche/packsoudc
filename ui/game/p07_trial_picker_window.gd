@@ -17,6 +17,8 @@ extends Window
 const DESIGN := Vector2i(720, 640)
 const INK := Color("f6e8cd")
 const NOTE := Color("f2c46d")
+## Inner margin of the stone panel (narrow rooms keep the same margin)
+const PAD := 22
 
 const TEXT := {
 	"title": {"zh": "想试什么？（免费试摆）", "en": "What do you want to try? (free trials)"},
@@ -63,6 +65,8 @@ var _token := 0
 var _closing := false
 var _scroll_at := -1
 var _reveal := ""
+## frames left to keep the revealed row in view (the unfolded part is laid out a frame later)
+var _reveal_frames := 0
 var _focus_row := ""
 var _max := Vector2.ZERO
 var _stone: PanelContainer = null
@@ -113,7 +117,7 @@ func start() -> void:
 	size = at.size     # sized before the rows are built, so wrapped text measures at its real width
 	position = at.position
 	var stone := PanelContainer.new()
-	UiTheme.stone(stone, UiTheme.ART_STONE_SLATE, 0)
+	UiTheme.stone(stone, UiTheme.ART_STONE_SLATE, PAD)
 	add_child(stone)
 	stone.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_stone = stone
@@ -248,7 +252,14 @@ func _rebuild() -> void:
 		row_keys[id] = key
 		var more := UiTheme.vbox(6)
 		more.name = "More"
-		box.add_child(more)
+		var indent := HBoxContainer.new()
+		indent.name = "Indent"
+		var gap := Control.new()
+		gap.custom_minimum_size = Vector2(14, 0)
+		indent.add_child(gap)
+		more.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		indent.add_child(more)
+		box.add_child(indent)
 		row_more[id] = more
 		var terms: Array = e.get("terms", [])
 		if not terms.is_empty():
@@ -278,6 +289,7 @@ func _dress() -> void:
 		var on := id == selected
 		(row_keys[id] as Button).set_pressed_no_signal(on)
 		(row_more[id] as Control).visible = on
+		((row_more[id] as Control).get_parent() as Control).visible = on
 	_empty.visible = listed.is_empty()
 	scroll.visible = not listed.is_empty()
 
@@ -295,6 +307,7 @@ func pick(id: String) -> void:
 	_say("")
 	_dress()
 	_reveal = id
+	_reveal_frames = 3
 
 
 ## "Try it" on [param id]: asks availability again, then opens one trial (a repeat while one is on show returns it).
@@ -312,6 +325,7 @@ func go_to(id: String) -> Window:
 		_say(tx("moved" if left != "" and selected != "" else "gone") % name)
 		_focus_row = selected
 		_reveal = selected
+		_reveal_frames = 3
 		return null
 	_scroll_at = scroll.scroll_vertical
 	_token += 1
@@ -344,6 +358,7 @@ func _came_back(token: int) -> void:
 	_focus_row = selected
 	if left != "":
 		_reveal = selected
+		_reveal_frames = 3
 	elif _scroll_at >= 0:
 		scroll.scroll_vertical = _scroll_at
 
@@ -416,12 +431,25 @@ func settle() -> void:
 		(key if key != null and key.is_visible_in_tree() else back_key).grab_focus()
 		_focus_row = ""
 	if _reveal != "":
-		var more: Control = row_more.get(_reveal, null)
 		var row: Control = row_keys.get(_reveal, null)
 		if row != null and scroll.is_ancestor_of(row):
-			scroll.ensure_control_visible(more if more != null and more.visible else row)
-			scroll.ensure_control_visible(row)
-		_reveal = ""
+			_show_row(row.get_parent() as Control)
+		_reveal_frames -= 1
+		if _reveal_frames <= 0:
+			_reveal = ""
+
+
+## Scrolls so the whole row (with its unfolded part) shows; a row taller than the view starts at the top
+func _show_row(box: Control) -> void:
+	var top := int(box.position.y)
+	var bottom := int(box.position.y + box.size.y)
+	var view := int(scroll.size.y)
+	var at := scroll.scroll_vertical
+	if bottom - top > view or top < at:
+		at = top
+	elif bottom > at + view:
+		at = bottom - view
+	scroll.scroll_vertical = at
 
 
 func _process(_delta: float) -> void:
