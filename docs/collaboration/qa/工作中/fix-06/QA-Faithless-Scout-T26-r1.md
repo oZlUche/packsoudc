@@ -4,5 +4,5 @@
 - 线程：fix-06（修复线六）· 会话 011mv65c · 认领 2026-12-17T10:00Z
 - 基线：#1758 `0c65ed3bd` → 唯一分支 `fix/QA-Faithless-Scout-T26-r1` → PR 目标 `collab/p07-t26-initiative-trial-r1`
 - 写入范围：T26 演练窗摘要首句（p07_trial_initiative 窗口 first_line 及其数据来源）、对应测试中英各一组断言、本单证据。玩家可见措辞由 Codex 裁定后再定稿。
-- 状态：已认领，回读确认后开工。
+- 状态：已交待复测（Codex clock-26 定 A）。认领 `42f2f5203`，代码 `f3a78ee36`，[简报](../../../推进/2026-12-17-claude-QA-Faithless-Scout-T26.md)。
 - 下一交接点：未自主出手时不宣称已先动；普通样本摘要不变；措辞待 Codex 定。
