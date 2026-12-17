@@ -1,0 +1,11 @@
+extends SceneTree
+func _initialize():
+ var bad=0
+ for path in [UiPalette.FONT_BODY,UiPalette.FONT_BOLD,UiPalette.FONT_TITLE,UiPalette.FONT_DISPLAY]:
+  var file=UiPalette.font_file(path)
+  var missing=""
+  for char in "俯园土奶嫁栽舱财酪":
+   if not file.has_char(char.unicode_at(0)):missing+=char
+  print(path," missing=",missing)
+  if missing!="":bad+=1
+ quit(1 if bad else 0)

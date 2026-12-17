@@ -10,3 +10,7 @@
 ## L1-14 敌人财富
 
 [#1640](https://github.com/oZlUche/packsoudc/pull/1640) `f9ba0e0e2` [字集](https://github.com/oZlUche/packsoudc/blob/f9ba0e0e2ee075382dbb94bb58535cf66a206c14/assets/fonts/charset.txt)缺「财」，包含「敌人身家」四字。按[裁定](../../推进/acceptance.md#wealth-a1)候选先用「敌人身家」，正式接入时统一补字并核「敌人财富」及英文三档。只确认字集缺口，未判现有字体实际缺字。
+
+### 2026-12-17 · [独立复测与证据](../../../reports/testing/2026-12-17-qa-ten-write.md)
+
+#1698 88d7091b5 四字体静态与加载后均含俯园土奶嫁栽舱财酪。正式接入后再验中英三档布局与显示，字库范围无需重修。

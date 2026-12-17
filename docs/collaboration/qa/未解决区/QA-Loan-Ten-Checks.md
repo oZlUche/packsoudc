@@ -1,15 +1,1 @@
-# QA-Loan-Ten-Checks · 两项定向测试缺口
-
-[主线实测及输出](../../../reports/testing/2026-12-16-p07-loan-ten.md) · 两项仅涉及测试，交检验线分别安排。两个目标不同，分别按原分支领修，避免和在做的开发提交覆盖。不阻塞无关开发。
-
-## A · P07-L2-18 预览前后比较
-
-[#1682](https://github.com/oZlUche/packsoudc/pull/1682) 的 e4d337160 和 d3135a372 均在[布局测试第 173 行](https://github.com/oZlUche/packsoudc/blob/d3135a3729603331146b89da48864ab48466af99/tests/run/test_p07_loan_layout.gd#L171-L173)把预览后的同一个对象与自身比较。即使预览误写，单靠这条断言也发现不了。目标 `collab/p07-l2-18-loan-layout-r1`。
-
-期望调用前保存不共享引用的快照，成功与无空位拒绝均核布局、内容、借用身份和撤销历史不变。用隔离负例证明误写会被检出。主线独立对照两版均通过，未见实际物品变化。
-
-## B · P07-L1-18 概率说明格式
-
-[#1677](https://github.com/oZlUche/packsoudc/pull/1677) 的 [a0d36933c 第 344 行](https://github.com/oZlUche/packsoudc/blob/a0d36933cdc921c427563d97ff2296b34dc11353/tests/run/test_p07_andreus_ten.gd#L344) 对含百分号的卡面说明做格式化。Godot 4.7.1 无头筛选 `/test_p07_andreus_ten`，101 项通过且退出 0，但 run_chaos 产生 `String formatting error: unsupported format character`。目标 `collab/p07-l1-18-andreus-ten-r1`。
-
-期望保留 85%、70%、20% 和两个负重参数的数值断言和说明，复测既看退出码也核日志。只涉及测试文字。游戏写档问题另见 [QA-Action-Ledger](QA-Action-Ledger.md#ten-write)。
+[QA-Loan-Ten-Checks 已复测归档](../已复测/QA-Loan-Ten-Checks.md)
