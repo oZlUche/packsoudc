@@ -57,6 +57,10 @@ var earth_grants: Array = []
 ## P07-1E：算大地守护时的参战与休眠（{fighters: Array[int], dormant: {uid: true}}），选牌时给 1A 预览当前摆法用；不是有效奉大地为空
 var earth_input: Dictionary = {}
 
+## P07-L1-20：这个单位的格挡怎么从各层里取（马库斯协防）。空 = 原规则（只取最高一层）。
+## 由一局那一侧在编译后挂上：`func(rt: CombatantRuntime) -> {value: 定点, uid: 生效来源编号, ...}`，结算内核只调用、不认规则
+var block_rule: Callable = Callable()
+
 var _by_uid: Dictionary = {}
 
 

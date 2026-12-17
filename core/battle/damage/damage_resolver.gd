@@ -271,7 +271,7 @@ static func _notify(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef)
 	if packet.origin != "":
 		payload["origin"] = packet.origin     # 435：伤害统计按它分到状态 / 神牌 / 其他效果
 	if packet.block > 0 and not packet.victim.block_layers.is_empty():
-		payload[BLOCK_UID] = int(packet.victim.block_layers[0]["uid"])     # P04-4（A9）：实际减掉这几点的是哪面盾（生效的最高那层；0 天生 / −1 临时）
+		payload[BLOCK_UID] = packet.victim.block_uid()     # P04-4（A9）：实际减掉这几点的是哪面盾（生效的最高那层；0 天生 / −1 临时）；P07-L1-20 协防胜出记主盾，只记一次
 	if is_counter(ctx):
 		payload[COUNTER] = true     # P04-4（A9）：这一下是「挨打后」连带出手打的（反击）
 	if packet.element_immune:

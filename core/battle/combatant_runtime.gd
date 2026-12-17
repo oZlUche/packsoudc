@@ -45,6 +45,8 @@ var axes: Dictionary = {}
 var block_layers: Array[Dictionary] = []
 ## 411【庇护】：每件带庇护的道具一层、效果给的（锻造词条）一层，只取最高（[method aegis_value]）
 var aegis_layers: Array[Dictionary] = []
+## P07-L1-20：[member CombatantSpec.block_rule]（空 = 原规则，只取最高一层）
+var block_rule: Callable = Callable()
 ## 210：免疫的状态 id（[member CombatantSpec.immune_buffs]）
 var immune_buffs: Array[StringName] = []
 ## 355：灰灯食堂水果的每秒回血（定点）：固定值、按生命上限的比例（0.01 = 1%）。不进属性表，[method settle_regen] 直接加
@@ -115,6 +117,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.base.erase(BattleStats.BLOCK)
 	rt.block_layers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return int(a["value"]) > int(b["value"]) or (int(a["value"]) == int(b["value"]) and int(a["uid"]) < int(b["uid"])))
+	rt.block_rule = spec.block_rule     # P07-L1-20
 	rt.undying_sec = StatMath.from_float(spec.undying_sec)     # 093：蛮神 4 级
 	rt.taken_pct = spec.taken_pct     # 395
 	rt.immune_buffs = spec.immune_buffs.duplicate()     # 210
@@ -245,9 +248,23 @@ func aegis_value() -> int:
 	return best
 
 
-## 153：生效的那层格挡（最高；没有层 = 0）
+## 153：生效的那层格挡（最高；没有层 = 0）。P07-L1-20：挂了 [member block_rule] 的单位按它取（马库斯协防：盾组与独立来源取高）
 func block_effective_layer() -> int:
+	if block_rule.is_valid():
+		return maxi(0, int(block_pick().get("value", 0)))
 	return maxi(0, int(block_layers[0]["value"])) if not block_layers.is_empty() else 0
+
+
+## P07-L1-20：这一刻实际生效的格挡来源编号（盾组胜出 = 主盾；0 天生；−1 临时；没有层 = −999）。一次受击只记这一个
+func block_uid() -> int:
+	if block_rule.is_valid():
+		return int(block_pick().get("uid", -999))
+	return int(block_layers[0]["uid"]) if not block_layers.is_empty() else -999
+
+
+## P07-L1-20：[member block_rule] 这一刻的完整结果（主盾、副盾折算、其他来源、胜出）；没挂规则 = 空
+func block_pick() -> Dictionary:
+	return block_rule.call(self) if block_rule.is_valid() else {}
 
 
 #region 标准轴
@@ -824,4 +841,6 @@ func snapshot() -> Dictionary:
 	var out := {"side": side, "resources": resources.snapshot(), "buffs": buff_snap, "axes": axis_snap}
 	if not layers.is_empty():
 		out["block_layers"] = layers     # 153
+		if block_rule.is_valid():
+			out["block_pick"] = block_pick()     # P07-L1-20：回放与面板画主盾、副盾折算、胜出
 	return out

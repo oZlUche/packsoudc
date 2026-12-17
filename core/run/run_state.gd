@@ -155,6 +155,8 @@ var temp_issued: Dictionary = {}
 var earth_events: Dictionary = {}
 ## P07-1E：这一局「分担防护」试用的二线 1B 状态（[P07EarthTrial]）。出发时候选开关开着才建；旧局没有 = 旧路径；没有不写键
 var earth_trial: Dictionary = {}
+## P07-L1-20：这一局有没有马库斯协防（出发时按候选开关定，[P07MarcusGuardRun]；旧局没有）
+var marcus_guard: bool = false
 ## P07-1F：开局时拍下的「分担防护」偏好与这一趟的选用（[P07EarthMemory]）；没开偏好的局为空，不写档
 var earth_pref: Dictionary = {}
 ## P07-L1-01：出征确认时复制的「本趟暂避」快照（[P07EarthAvoid]，1Q 的 Trip，不带每批流水）+ 最近一次判定 `last`。
@@ -774,6 +776,7 @@ func compile_player(preview := false) -> CombatantSpec:
 	if active_faith_id() == &"skill":
 		SkillMomentumPerk.graft_fist(self, spec, input, preview)     # 396 技巧之神【徒手大师】：没有武器就有【拳头】
 	spec.passives = BattlePassives.of(self, input)     # 103：常驻加成也进 buff 栏（编译带的轴层数一起）
+	P07MarcusGuardRun.attach(self, spec)     # P07-L1-20：马库斯协防（盾组与独立来源取高；预览与真打同一条）
 	return spec
 
 
@@ -1812,6 +1815,8 @@ func to_dict() -> Dictionary:
 		out["earth_events"] = earth_events.duplicate(true)     # P07-1D：没有不写键
 	if not earth_trial.is_empty():
 		out["earth_trial"] = earth_trial.duplicate(true)     # P07-1E
+	if marcus_guard:
+		out["marcus_guard"] = true     # P07-L1-20
 	if not earth_pref.is_empty():
 		out["earth_pref"] = earth_pref.duplicate(true)     # P07-1F
 	if not earth_avoid.is_empty():
@@ -2047,6 +2052,7 @@ static func from_dict(
 	s.temp_issued = (d.get("temp_issued", {}) as Dictionary).duplicate(true)
 	s.earth_events = P07EarthEvents.load_ledger(d.get("earth_events", {}))
 	s.earth_trial = P07EarthTrial.load_state(d.get("earth_trial", {}))     # P07-1E
+	s.marcus_guard = d.get("marcus_guard", false) is bool and bool(d.get("marcus_guard", false))     # P07-L1-20
 	s.earth_pref = P07EarthMemory.load_pref(d.get("earth_pref", {})) if not s.earth_trial.is_empty() else {}     # P07-1F
 	s.earth_avoid = P07EarthAvoid.load_state(d.get("earth_avoid", {}), LevelModule.of(s).rules() if LevelModule.of(s) != null else LevelRules.load_rules())     # P07-L1-01
 	s.hunt_run = P07HuntRun.load_state(d.get("hunt_run", {}))     # P07-L1-03
