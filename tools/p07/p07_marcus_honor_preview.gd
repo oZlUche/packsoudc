@@ -2,12 +2,22 @@
 ##     godot --headless --path . --script res://tools/p07/p07_marcus_honor_preview.gd -- --table
 ##                                                             <- A1: the stage table read from the config, the sample
 ##                                                                boards, every case's before / after and refusal
-## Exit 0 = the table was written, every case gave what the card asks for, and the item uid counter, the global random
-## stream and every file under user:// (logs and caches left out) are as before.
+##     godot --headless --path . --script res://tools/p07/p07_marcus_honor_preview.gd -- --a2
+##                                                             <- A2: the seven practice routes, each step's two columns
+##     godot --headless --path . --script res://tools/p07/p07_marcus_honor_preview.gd -- --replay [--lang=zh|en]
+##                                                             <- auto replay through the window, one line per step
+##     xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_marcus_honor_preview.gd -- --replay --shot=<dir> [--lang=zh|en]
+##                                                             <- same replay, one screenshot per step
+##     godot --path . --script res://tools/p07/p07_marcus_honor_preview.gd  <- the practice window by hand
+## Exit 0 = the tables were written, every case and route step gave what the card asks for, every refusal gave its
+## reason and kept the trial on the current spot, and the item uid counter, the global random stream and every file
+## under user:// (logs and caches left out) are as before.
 extends CliTool
 
 const P := preload("res://core/run/faith/p07_marcus_honor_preview.gd")
 const S := preload("res://core/run/faith/p07_marcus_honor_preview_samples.gd")
+const PR := preload("res://core/run/faith/p07_marcus_honor_preview_practice.gd")
+const W := preload("res://ui/game/p07_marcus_honor_preview_window.gd")
 
 const SEED := 20261220
 
@@ -30,9 +40,8 @@ static func user_files(dir := "user://") -> Dictionary:
 
 func run() -> void:
 	var opts: Dictionary = split_args(OS.get_cmdline_user_args())["opts"]
-	if not opts.has("table"):
-		print("usage: -- --table")
-		finish(2)
+	if not opts.has("table") and not opts.has("a2"):
+		_window(opts)
 		return
 	var files := user_files()
 	var uid0 := ItemInstance._next_uid
@@ -40,7 +49,7 @@ func run() -> void:
 	var want := randi()
 	seed(SEED)
 	S.items_db()
-	print(table())
+	print(table() if opts.has("table") else table_a2())
 	var same_rand := randi() == want
 	var same_uid := ItemInstance._next_uid == uid0
 	var same_files := user_files() == files
@@ -154,3 +163,222 @@ static func _input_text(c: Dictionary) -> String:
 		"win":
 			return "%d 点胜%s" % [int(c["points"]), {"battle": "普通战", "elite": "精英", "core": "核心"}.get(String(c["type"]), String(c["type"]))]
 	return ""
+
+
+func table_a2() -> String:
+	var out := PackedStringArray()
+	out.append("# P07-L2-20 A2 · 军功牌试摆演练\n")
+	out.append("入口 `P07MarcusHonorPreviewPractice`（`core/run/faith/p07_marcus_honor_preview_practice.gd`，路线、按键、中英文行、"
+		+ "撤销栈）与 `P07MarcusHonorPreviewWindow.open(宿主, 路线)`（`ui/game/p07_marcus_honor_preview_window.gd`）。每一步都用 A1 的 "
+		+ "`P07MarcusHonorPreview.compare` 在样例盘副本上比较；样例盘不变，试摆只动试摆列。\n")
+	for id in PR.ROUTE_ORDER:
+		var spec: Dictionary = PR.ROUTES[id]
+		var steps := PR.walk(id)
+		var again := PR.walk(id)
+		var p := PR.open(id)
+		out.append("## %s · %s（%s，%d 点起）\n" % [PR.tx(id, "zh"), PR.tx(id, "en"), spec["sample"], int(spec["points"])])
+		out.append("| 步 | 操作 | 当前 | 试摆 | 新增 / 保留 / 失去 | 空格 | 原因 | 核 |")
+		out.append("|---|---|---|---|---|---|---|---|")
+		for i in steps.size():
+			var st: Dictionary = steps[i]
+			var label := "打开" if i == 0 else p.label_of(String(st["id"]), "zh")
+			if i > 0:
+				p.do(String(st["id"]))
+			var miss := p.misses(i)
+			var refuse_want := String((PR.REFUSE.get(id, {}) as Dictionary).get(i - 1, "")) if i > 0 else ""
+			var got_refuse := "" if bool(st["ok"]) else String(st["why"])
+			if i > 0 and got_refuse != refuse_want:
+				miss.append("refusal: want %s, got %s" % [refuse_want, got_refuse])
+			if not miss.is_empty():
+				_bad += 1
+			var r := p.compare_now()
+			var b: Dictionary = r["before"]
+			var a: Dictionary = r["after"]
+			var sh := p.shown()
+			out.append("| %d | %s | %s | %s | %s / %s / %s | %d → %d | %s | %s |" % [i, label,
+				"%s %s" % [PR.cell_text(b["at"], "zh"), b["name"]], "%s %s（%d 点）" % [PR.cell_text(a["at"], "zh"), a["name"], int(a["points"])],
+				_list(sh["g"]), _list(sh["k"]), _list(sh["l"]), int(b["free"]), int(a["free"]),
+				PR.why_text(got_refuse, "zh") if got_refuse != "" else "—", "✓" if miss.is_empty() else "✗ " + "；".join(PackedStringArray(miss))])
+		out.append("\n重放：%d 步，%s\n" % [steps.size(), "每一步的列、变化、中英文行和格子标记相同" if str(steps) == str(again) else "有不同"])
+		if str(steps) != str(again):
+			_bad += 1
+	out.append("## 一个状态的全部中文行（金阶挪到左边）\n")
+	var q := PR.open("gold_edge")
+	q.step_next()
+	out.append("```text")
+	out.append(q.head_line("zh"))
+	var r2 := q.compare_now("zh")
+	for line in q.column(r2["before"], "zh") + ["——"] + q.column(r2["after"], "zh") + ["——"] + q.change_lines("zh"):
+		out.append(String(line))
+	out.append("```")
+	return "\n".join(out)
+
+
+static func _list(a: Array) -> String:
+	return "、".join(PackedStringArray(a)) if not a.is_empty() else "—"
+
+
+#region window and replay
+var _shot := ""
+var _lang := "zh"
+var _tier := "medium"
+var _replay := false
+var _w: P07MarcusHonorPreviewWindow = null
+var _opened := false
+var _host: Control = null
+var _opener: Button = null
+var _uid0 := 0
+var _frames := 0
+var _i := 0
+var _rand0 := 0
+var _files0 := {}
+## [label, what]: route:<id> / step / cell:<x>,<y> / restart / close_window
+var _plan: Array = []
+
+
+func _window(opts: Dictionary) -> void:
+	_shot = String(opts.get("shot", ""))
+	_replay = opts.has("replay") or _shot != ""
+	_lang = String(opts.get("lang", "zh"))
+	UiText.lang = _lang
+	var tier := OS.get_environment("PACKSDC_TEXT_SIZE")
+	if tier != "":
+		_tier = tier
+		UiTheme.pinned_text_size = StringName(tier)
+		UiTheme.set_text_size(StringName(tier))
+	UiTheme.install()
+	root.size = Vector2i(1600, 900)
+	_host = Control.new()
+	_host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(_host)
+	_opener = Button.new()
+	_opener.text = "P07-L2-20"
+	_opener.focus_mode = Control.FOCUS_ALL
+	_host.add_child(_opener)
+	if _shot != "":
+		DirAccess.make_dir_recursive_absolute(_shot)
+	for id in PR.ROUTE_ORDER:
+		_plan.append(["%s_route" % id, "route:" + id])
+		var acts: Array = PR.ROUTES[id]["acts"]
+		for k in acts.size():
+			_plan.append(["%s_%02d_%s" % [id, k + 1, String(acts[k]).replace(":", "_").replace(",", "-")], "step"])
+	_plan.append(["mouse_cell_5-1", "cell:5,1"])
+	_plan.append(["restart", "restart"])
+	_plan.append(["close_window", "close_window"])
+
+
+func _open() -> void:
+	_uid0 = ItemInstance._next_uid
+	_files0 = user_files()
+	if _replay:
+		_mute(true)
+	seed(SEED)
+	_rand0 = randi()
+	seed(SEED)
+	_opener.grab_focus()
+	_w = P07MarcusHonorPreviewWindow.open(_host)
+	if not _replay:
+		_w.tree_exited.connect(func(): finish(0))
+
+
+## Click sounds off / back on (they draw from the global random stream)
+func _mute(quiet: bool) -> void:
+	var audio := root.get_node_or_null("Audio")
+	if audio != null and "enabled" in audio:
+		audio.set("enabled", not quiet)
+
+
+func tick(_delta: float) -> bool:
+	if _host == null:
+		return false
+	if not _opened:
+		_opened = true
+		_open()
+		return false
+	if not _replay:
+		return false
+	_frames += 1
+	var gap := 10 if _shot != "" else 2
+	if _frames % gap == 1:
+		if _i >= _plan.size():
+			_end()
+			return true
+		_do(_i)
+		if _shot == "" or String(_plan[_i][1]) == "close_window":
+			_i += 1
+	elif _shot != "" and _frames % gap == 8 and _i < _plan.size():
+		var path := "%s/p07_l220_%s_%s_%02d_%s.png" % [_shot, _lang, _tier, _i + 1, String(_plan[_i][0])]
+		root.get_texture().get_image().save_png(path)
+		print("SHOT ", path)
+		_i += 1
+	return false
+
+
+func _end() -> void:
+	_expect("item uid counter untouched", ItemInstance._next_uid == _uid0)
+	_expect("global random stream untouched", randi() == _rand0)
+	_expect("files under user:// untouched (%d before, nothing written or added)" % _files0.size(), user_files() == _files0)
+	_mute(false)
+	print("REPLAY %s · %d steps · %d mismatches" % ["OK" if _bad == 0 else "FAIL", _plan.size(), _bad])
+	finish(0 if _bad == 0 else 1)
+
+
+func _expect(what: String, ok: bool) -> void:
+	if not ok:
+		_bad += 1
+	print("   %s %s" % ["ok " if ok else "BAD", what])
+
+
+func _do(i: int) -> void:
+	var w := _w
+	var step := String(_plan[i][0])
+	var what := String(_plan[i][1])
+	print("%02d %s" % [i + 1, step])
+	if what == "close_window":
+		w.close_window()
+		_expect("closed", w.is_closed())
+		_expect("focus back on the opener", _opener.has_focus())
+		return
+	var lg := W.lang()
+	var p := w.practice
+	var at := p.at
+	var nid := p.next_id()
+	if what.begins_with("route:"):
+		var rid := what.trim_prefix("route:")
+		(w.route_keys[rid] as Button).pressed.emit()
+		_expect("the route is chosen and starts at its first step", w.practice.route == rid and w.practice.at == 0)
+		_expect("opening as the card wants", w.practice.misses(0).is_empty())
+	elif what == "restart":
+		w.restart_key.pressed.emit()
+		_expect("start over: first step, no trial", w.practice.at == 0 and w.practice.trial_at == P.HERE and w.practice.stack.is_empty())
+	elif what.begins_with("cell:"):
+		var c := PR._cell(what.trim_prefix("cell:"))
+		var key: Variant = w.cell_keys.get(c, null)
+		_expect("the board cell is a key", key != null and is_instance_valid(key))
+		if key != null:
+			(key as Button).pressed.emit()
+		_expect("a click on a cell tries it", w.practice.trial_at == c or not bool(w.practice.last["ok"]))
+	else:
+		var b: Variant = w.act_keys.get(nid, null)
+		_expect("the next step's key is shown and pressable", b != null and is_instance_valid(b) and not (b as Button).disabled)
+		if b != null and is_instance_valid(b):
+			(b as Button).pressed.emit()
+		p = w.practice
+		var want_why := String((PR.REFUSE.get(p.route, {}) as Dictionary).get(at, ""))
+		var got := "" if bool(p.last["ok"]) else String(p.last["why"])
+		_expect("step %d %s: %s" % [at + 1, nid, "done" if want_why == "" else "refused " + want_why], got == want_why and p.at == at + 1)
+		var miss := p.misses(at + 1)
+		_expect("columns as the card wants%s" % ("" if miss.is_empty() else ": " + "; ".join(PackedStringArray(miss))), miss.is_empty())
+		if want_why != "":
+			_expect("a refusal keeps the trial on the current spot", p.trial_at == P.HERE)
+			var hl := w.hist_lines()
+			_expect("the history gives the reason", not hl.is_empty() and String(hl.back()).contains(PR.why_text(want_why, lg)))
+	p = w.practice
+	var rt := w.report_text()
+	var shown := true
+	var r := p.compare_now(lg)
+	for line in [p.head_line(lg)] + p.column(r["before"], lg) + p.column(r["after"], lg) + p.change_lines(lg) + p.last_lines(lg):
+		shown = shown and rt.contains(String(line))
+	_expect("the report shows every line", shown)
+	_expect("the board is drawn with %d cell keys" % w.cell_keys.size(), w.grid != null and w.cell_keys.size() == 48)
+#endregion
