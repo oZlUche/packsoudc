@@ -1,0 +1,63 @@
+extends RefCounted
+const Q=preload("res://tests/ui/test_p07_marcus_honor_run_flow.gd")
+const U=Q.U
+const P=preload("res://core/run/faith/p07_marcus_honor_preview.gd")
+static func key(d,k):
+ var ev=InputEventKey.new()
+ ev.keycode=k
+ ev.pressed=true
+ d._input(ev)
+static func frame_pin(t:TestCase,root:Window):
+ UiText.lang="zh"
+ for on in [true,false]:
+  t.begin("honor on="+str(on))
+  var got=Q._go(root,&"marcus",on)
+  var g=got[0]
+  var f=got[1]
+  var r=got[2]
+  var lay=Q._lay(f,r,3)
+  t.check(lay.ok,"fixture")
+  var b=r.board
+  var uid=lay.pin
+  var p=U.open_bag(g)
+  var d=p.drag_layer()
+  var v=p.board_view
+  print("board on=",on," size=",b.size," uid=",uid," free=",P.free_cells(b).size())
+  var inner=Vector2i(3,1)
+  for c in [inner,Vector2i(3,2),inner,Vector2i(6,4),inner,Vector2i(2,2),Vector2i(-1,1),Vector2i(2,0)]:
+   var inst=b.get_item(uid)
+   var start=inst.origin
+   var valid=b.in_bounds(c)
+   var info=[valid,b.is_blocked(c) if valid else null,b.bag_at(c) if valid else null,b.cell_uid(c) if valid else null]
+   print("refusal ",c," ",P.refusal(b,uid,c))
+   U.grab(p,uid)
+   var hint=U.hover(p,c)
+   var color="none" if not v._preview_on else ("red" if not v._preview_valid else ("yellow" if v._preview_costly else "green"))
+   var allowed=b.can_place_item(inst,c,0)
+   var ok=d.drop_at(U.at_cell(p,c))
+   var actual=b.get_item(uid)
+   print("move ",start," -> ",c," cell=",info," allowed=",allowed," color=",color," hint=",hint," drop=",ok," pos=",actual.origin if actual!=null else null," free=",P.free_cells(b).size()," drag=",d.is_dragging())
+   if d.is_dragging():d.cancel()
+   t.check(actual!=null,"pin retained")
+   if allowed:
+    t.check(ok and actual.origin==c,"legal move "+str(c))
+    t.eq(color,"green","preview "+str(c))
+    if on and c!=start:t.check(hint!="","hint "+str(c))
+   elif not valid:t.eq(actual.origin,start,"outside")
+   if c==Vector2i(6,4):
+    t.check(f.save(),"save outside bag")
+    var back=RunSave.from_text(FileAccess.get_file_as_string(f.save_path),f.items,f.enemies,f.sets)
+    print("reload ",back.board.get_item(uid).origin," free=",P.free_cells(back.board).size())
+    t.eq(back.board.get_item(uid).origin,c,"reload")
+  var orig=b.get_item(uid).origin
+  U.grab(p,uid)
+  U.hover(p,Vector2i(6,4))
+  key(d,KEY_Q)
+  print("rotQ ",d._rot)
+  key(d,KEY_E)
+  print("rotE ",d._rot)
+  key(d,KEY_ESCAPE)
+  t.check(not d.is_dragging() and b.get_item(uid).origin==orig,"esc")
+  U.close_bag(g)
+  Q._free(g)
+  Q.Formal.FlowSupport.cleanup(Q.PREFIX)

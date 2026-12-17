@@ -1,0 +1,40 @@
+extends SceneTree
+const Q=preload("res://tests/ui/test_p07_trial_seed.gd")
+func _initialize():
+	call_deferred("run")
+func run():
+	var bad=0
+	for lang in ["zh","en"]:
+		UiText.lang=lang
+		for size in [&"small",&"medium",&"large"]:
+			UiTheme.set_text_size(size)
+			UiTheme.refresh()
+			for width in [0,900]:
+				var h=Q._host(root)
+				var w=Q.W.open(h,true,Vector2(width,0))
+				w.try_key.pressed.emit()
+				Q._eat(w,[5,3])
+				w.hint_key.pressed.emit()
+				w.hint_key.pressed.emit()
+				for j in 8:await process_frame
+				var l=w._list.get_parent().get_global_rect()
+				var r=w._right.get_parent().get_global_rect()
+				var ok=l.end.x<=r.position.x
+				for b in w.piece_keys.values():
+					ok=ok and b.get_global_rect().end.x<=l.end.x+0.5 and b.tooltip_text==b.text
+				w.retry_key.pressed.emit()
+				for id in [3,6]:
+					w.piece_keys[id].grab_focus()
+					for down in [true,false]:
+						var e=InputEventKey.new()
+						e.keycode=KEY_ENTER
+						e.pressed=down
+						w.push_input(e,true)
+					await process_frame
+					ok=ok and w.focused()==w.piece_keys[id] and int(w.trial["pick"])==id
+				print("columns ",lang," ",size," width=",w.size.x," left_end=",l.end.x," right=",r.position.x," ok=",ok)
+				if not ok:bad+=1
+				w.close_window()
+				h.queue_free()
+				await process_frame
+	quit(bad)
