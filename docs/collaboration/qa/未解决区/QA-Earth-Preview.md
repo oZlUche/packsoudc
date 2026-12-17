@@ -177,3 +177,8 @@
 [#1724](https://github.com/oZlUche/packsoudc/pull/1724) `6fa09d786`，无头地图背包换位 30 项通过，退出 0。ObjectDB 11256、资源 5535，另有 PagedAllocator 和 RID 退出日志。[命令和输出](../../../reports/testing/2026-12-17-p07-honor-scout-guard.md)。沿本单核对退出与连续使用，单次退出不能说明局内持续增长，不阻塞 A2。
 
 **L1-21 A2 追加**　[#1724](https://github.com/oZlUche/packsoudc/pull/1724) 56e996166，无头 56 项退出 0，ObjectDB 11282、资源 5548。另开图形进程，中文大字四帧全部输出后退出 0，11346 / 5584，另有纹理、着色器、RenderingServer 与 RID 退出信息。[本轮记录](../../../reports/testing/2026-12-17-p07-honor-packing.md)。与前次覆盖不同，仅作退出样本。
+
+<a id="four-exit"></a>
+### 12 月 17 日 · L1-22 A1 退出样本
+
+[#1731](https://github.com/oZlUche/packsoudc/pull/1731) a1bfa29f5 无头四秒套件 83 项退出 0，结束时 ObjectDB 10479、资源 4836。[输出](../../../reports/testing/evidence/2026-12-17-p07-four-return-trip/results.txt)。沿原单核连续使用，单次退出数值不代表局内增长。
