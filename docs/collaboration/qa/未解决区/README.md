@@ -56,7 +56,7 @@
 | 24 | [QA-Enemy-Preview-UID](QA-Enemy-Preview-UID.md) | 敌情浮窗和旧摘要估算占用正式物品编号，含 [A2 钉住](QA-Enemy-Preview-UID.md#pin-a2) | [#1640 反馈](https://github.com/oZlUche/packsoudc/pull/1640#issuecomment-7779404018) 已裁定预览独立编号，[#1693](https://github.com/oZlUche/packsoudc/pull/1693) 共用入口待复测，A2 接线另核。暂缓整窗只读签收，不打断其他开发 |
 | 25 | [QA-Enemy-Wealth-Refresh](QA-Enemy-Wealth-Refresh.md) | L1-14 改加成后预计额显示，含[A2 展开权限](QA-Enemy-Wealth-Refresh.md#pin-a2) | 核取帧、钉住、实际刷新与情报范围 |
 | 27 | [QA-Transfer-Preview](QA-Transfer-Preview.md) | 词条转移预览与键盘焦点 | #1666 e0eb4460c 焦点分支独立通过，待 #1601 交付后核主干差异 |
-| 28 | [QA-Action-Ledger](QA-Action-Ledger.md) | L2-14 空池写失败与 L2-13/14 同号异动作，含 [L2-15 手序和基石覆盖](QA-Action-Ledger.md#theft-hand)、[L1-16 逃跑回执与保存](QA-Action-Ledger.md#escape-13dd)、[L1-17 原池与写档](QA-Action-Ledger.md#settlement-17) | P1 [#1677 探头和脱身写失败](QA-Action-Ledger.md#ten-write)、[#1680 整理写失败](QA-Action-Ledger.md#tidy-write)分开返修。保留[提示裁定](QA-Action-Ledger.md#save-feedback) |
+| 28 | [QA-Action-Ledger](QA-Action-Ledger.md) | L2-14 空池写失败与 L2-13/14 同号异动作，含 [L2-15 手序和基石覆盖](QA-Action-Ledger.md#theft-hand)、[L1-16 逃跑回执与保存](QA-Action-Ledger.md#escape-13dd)、[L1-17 原池与写档](QA-Action-Ledger.md#settlement-17) | P1 [#1699 探头和脱身待复测](QA-Action-Ledger.md#ten-write)，[探头焦点另核](QA-Action-Ledger.md#probe-focus)，[#1680 整理写失败](QA-Action-Ledger.md#tidy-write)分开返修。保留[提示裁定](QA-Action-Ledger.md#save-feedback) |
 | 29 | [QA-Battle-Receipt](QA-Battle-Receipt.md) | L1-15 跨场晚到的入账归属 | #1688 已合回 L1-15，合流后补布局、操作及重入 |
 | 31 | [QA-Loan-Ten-Checks](QA-Loan-Ten-Checks.md) | L2-18 预览误写检测与 L1-18 测试文字 | 分目标待检验线安排，不阻塞开发 |
 

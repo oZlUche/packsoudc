@@ -3,10 +3,11 @@
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
 <a id="record-and-preview"></a>
-## P07 · 上一场的称呼与战前敌盘的身份
+## P07 · 上一场的称呼、战前敌盘与探头焦点
 
 - **L1-12**　答 [#1696 简报](https://github.com/oZlUche/packsoudc/blob/770866add756235c696f8c3a94cf1ccf49020250/docs/collaboration/推进/2026-12-16-claude-QA-Skill-Log-L1-12.md)。战前「上一场」讲的是已经发生的让手，沿用那场开战时的格位，移位、卖出、同名替换不能改写历史。当前可选组合才显示现在的格位。伤害统计沿用 [QA-Sun-Run](../qa/未解决区/QA-Sun-Run.md) 的同名显示规则。见 [QA-Skill-Log 后续范围](../qa/未解决区/QA-Skill-Log.md#last-battle)，不扩大这次战记修复的验收范围。
 - **L1-14**　答 [#1693 简报](https://github.com/oZlUche/packsoudc/blob/9b9b6d106e4aba2cb77aed8bdaf34f2302db5fd2/docs/collaboration/推进/2026-12-16-claude-QA-Enemy-Preview-UID.md)。是否分配正式物品身份取决于是否创建并交给本场实际使用的实例。只读预览、刷新和重画不应领取正式编号。候选的两处接线留在 [QA-Enemy-Preview-UID](../qa/未解决区/QA-Enemy-Preview-UID.md#pin-a2)，与主线共用入口分别交付。
+- **L1-18**　答 [#1699](https://github.com/oZlUche/packsoudc/pull/1699)。探头的档位与确认键都应可用键盘，焦点用独立外圈，选中与悬停保持可辨。回滚后焦点回原目标的确认键，不能因恢复焦点再次支付。按 [QA-Action-Ledger](../qa/未解决区/QA-Action-Ledger.md#probe-focus) 分开记录存读与焦点结论，其他扁平键不变。
 
 以上为设计决定和代码阅读。未运行游戏，未替代独立复测，不阻塞后续开发。
 
