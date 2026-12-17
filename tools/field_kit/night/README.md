@@ -39,6 +39,8 @@ $review = @{
 & ./tools/field_kit/night/verify.ps1 @review -Phase After
 ```
 
+对非背包批次，重绘后可在下方手动预览命令末尾追加 `--layered`。例如将 `--batch 001` 换成 `--batch 032 --layered --proof "<本批证据目录>/layered"` 并在场景路径之前加 `--fixed-fps 48`。预览沿用同一组物品和坐标，在上两排依次装备孤王行囊、百宝囊、孤王行囊，下三排装备三个皮革包。检查深浅包底、接缝和扣件处的轮廓。日志 `LAYERED_OK` 记录背包数、目标数、跨包目标数。该模式与 `--equipped` 分开使用，作为补充观察，保留常规的三档像素核验。
+
 手动运行预览时用 `godot --rendering-method gl_compatibility --resolution 1600x1000 res://tools/field_kit/night/preview.tscn -- --batch 001`，空格切换 80、60、48 像素。截屏使用固定 48 fps 对齐红宝石相位。
 
 按批查看 `bags-80.png`、`bags-60.png` 和 `bags-48.png`，核对每件的尺寸、轮廓、视角、反光和缺口邻物。确认 diff 日志只涉及目标，查看 tests.log 的断言结果及报错。记录实际缺陷、工具问题、负向日志和未覆盖项，更新测试报告与索引。只提交已验收文件，不提交临时图、缓存或截图。

@@ -49,3 +49,4 @@
 | 033 | [日轮双版本与六件五格长兵](../../../docs/reports/testing/2026-12-17-field-kit-033.md) | 6c70204b6 | 8 | 329 / 426 |
 | 030 | [断水双版本、骨矛与斧剑](../../../docs/reports/testing/2026-12-17-field-kit-030.md) | bf46fb4d6 | 9 | 338 / 426 |
 | 031 | [戟、枪矛、长柄斧与三把剑](../../../docs/reports/testing/2026-12-17-field-kit-031.md) | bf46fb4d6 | 9 | 347 / 426 |
+| 032 | [两版坠星与六件长装备](../../../docs/reports/testing/2026-12-17-field-kit-032.md) | bf46fb4d6 | 8 | 355 / 426 |

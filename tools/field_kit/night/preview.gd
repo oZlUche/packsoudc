@@ -29,6 +29,7 @@ const CONTENTS := {
 	},
 }
 var equipped := "--equipped" in OS.get_cmdline_user_args()
+var layered := "--layered" in OS.get_cmdline_user_args()
 var batch_id := Batch.selected()
 var targets := 0
 
@@ -37,6 +38,17 @@ func _populate() -> bool:
 	if group.is_empty():
 		push_error("Specify an existing --batch")
 		return false
+	if layered:
+		if equipped or CONTENTS.has(batch_id):
+			push_error("--layered needs a non-bag batch without --equipped")
+			return false
+		grid = GridInventory.new(GRID,1,true)
+		for x in [0,3,6]:
+			var top := "treasure_satchel" if x == 3 else "lone_king_pack"
+			if not grid.place(ItemInstance.create(db.get_def(top)),Vector2i(x,0)):
+				return false
+			if not grid.place(ItemInstance.create(db.get_def("bag_leather")),Vector2i(x,2)):
+				return false
 	if equipped:
 		if not CONTENTS.has(batch_id):
 			push_error("Missing equipped fixture for "+batch_id)
@@ -44,6 +56,7 @@ func _populate() -> bool:
 		grid = GridInventory.new(GRID,1,true)
 	targets = group.size()
 	var target_uids := {}
+	var crossings := 0
 	for id: String in group:
 		var def := db.get_def(id.get_slice("@",0))
 		var item := ItemInstance.create(def)
@@ -67,6 +80,8 @@ func _populate() -> bool:
 		if not grid.place(item,group[id].origin):
 			push_error("Cannot place "+id)
 			return false
+		if layered and grid.bag_of(item.uid) == GridInventory.EMPTY_UID:
+			crossings += 1
 		target_uids[item.uid] = true
 		for px in [60,160]:
 			var tex := ItemPainter.art_of(def,px,variant)
@@ -75,6 +90,8 @@ func _populate() -> bool:
 			if not tex or Vector2i(tex.get_size()) != def.shape.size_rotated(0)*px:
 				push_error("Texture size mismatch for "+id)
 				return false
+	if layered:
+		print("LAYERED_OK bags=",grid.bags().size()," targets=",targets," crossings=",crossings)
 	if equipped:
 		return _fill_bags()
 	for id: String in ANCHORS:
@@ -145,6 +162,8 @@ func _draw() -> void:
 	var dims := Vector2(GRID)*px
 	draw_texture_rect(cloth,Rect2(board.position,dims).grow(0.1*px),false)
 	var title := "已装备背包" if equipped else "行囊混装"
+	if layered:
+		title = "六包混装"
 	_label("%s    ·    每格 %d 像素" % [title,int(px)],800,256,31,"f5d6a5")
 	var state := "重绘前" if baseline else "重绘后"
 	_label("第 %s 批    ·    %d 件%s    ·    同包共 %d 件" % [batch_id,targets,state,grid.items().size()],800,778,23,"d8b683")
