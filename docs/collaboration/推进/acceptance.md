@@ -15,7 +15,7 @@
 
 以上为接线约定和候选交件记录。61、62、65 尚待独立验收，73～79 仅核过源码与分支，未跑新游戏用例。
 
-<a id="dispatch65"></a></a>
+<a id="dispatch65"></a>
 ## 12 月 17 日 · 四线接入与求饶成交答复
 
 **一次增线批次 `DEV-20261217-R65` 已完成**　[唯一请求](https://github.com/oZlUche/packsoudc/pull/1838#issuecomment-7824355975) → [回复](https://github.com/oZlUche/packsoudc/pull/1838#issuecomment-7824399434) 与 [根目录报到](https://github.com/oZlUche/packsoudc/blob/8c9f31c772a88ccc838ab6c354fb1c883d096d9a/claude-4-报到.md)（[#1916](https://github.com/oZlUche/packsoudc/pull/1916)）同为 claude-4、会话 `c4-fbfa39d7`。两项主线共用此记录，后续续接或报到合入均不新增计数，不再发起增线。65～68 转[四线指定](发布/README.md#mod-batches)，认领以独立分支首提交为准。
