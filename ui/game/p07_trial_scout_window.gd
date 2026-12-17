@@ -236,7 +236,9 @@ func _key_of(anchor: String) -> Control:
 		"peek":
 			return peek_keys.get(int(parts[1]), null)
 		"pay":
-			return _quote_label if _quote_label != null else pay_key
+			if _quote_label != null:
+				return _quote_label
+			return pay_key
 		"skip":
 			return peek_keys.get(1, null)
 		"sample":
@@ -552,10 +554,10 @@ func _refresh_list() -> void:
 	for line in known_lines():
 		_line_in(_list, line, 15, INK)
 	_board = _make_board()
-	var wrap := CenterContainer.new()
-	wrap.name = "BoardWrap"
-	wrap.add_child(_board)
-	_list.add_child(wrap)
+	var holder := CenterContainer.new()
+	holder.name = "BoardWrap"
+	holder.add_child(_board)
+	_list.add_child(holder)
 	_line_in(_list, tx("legend"), 14, DIM)
 	_line_in(_list, at_line(), 15, INK)
 	_line_in(_list, first_line(), 15, INK)
