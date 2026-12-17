@@ -172,6 +172,13 @@ func rebuild() -> void:
 	_stage.tooltip_text = UiText.t("smithy.intro")
 	_funds.amount = flow.meta.funds
 	_cell_k = _stage.scale_factor()
+	# MOD-07：锻造关、补箭开 = 只看补箭；补箭关 = 不出补箭键
+	var forge_on := flow.camp_on(Mod05CampKeys.SMITHY)
+	var fletch_on := flow.camp_on(Mod05CampKeys.FLETCHING)
+	if not forge_on and fletch_on:
+		_group = FLETCH
+	elif not fletch_on and _group == FLETCH:
+		_group = ""
 	var any := {}
 	var ready_ := {}
 	var mine: Array[SmithRecipeDef] = []
@@ -229,6 +236,7 @@ func rebuild() -> void:
 		key.disabled = not any.has(g) and g != _group and g != FLETCH     # 453：补箭键一直能点（没箭可补就压灰）
 		if key is CatKey:
 			(key as CatKey).dim = arrows.is_empty() if g == FLETCH else not ready_.has(g)
+		key.visible = (g == FLETCH and fletch_on) or (g != FLETCH and forge_on)
 		key.queue_redraw()
 	_empty.visible = shown == 0
 	_empty_label.text = UiText.t("fletch.empty" if fletching else "smithy.group_empty")

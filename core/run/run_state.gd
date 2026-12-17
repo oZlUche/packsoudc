@@ -100,6 +100,12 @@ signal module_enabled_changed(mid: StringName, enabled: bool)
 var module_inputs: Dictionary = {}
 ## 读档拿到的各模块状态，等 install 时分发给它们
 var modules_saved: Dictionary = {}
+## MOD-07：主动技能、烤制两个新增独立键（开局与正式续玩按共享设置，回放按存档快照）
+var mod07: Mod07Config = Mod07Config.from({})
+## MOD-07：按点暂存停用（未装或暂停）时，离点遗留的实物按原整理流程留在该点，回来照常取回。不丢、不带走
+var ground_kept: NodeStorageModule = null
+## 本局开关表版本（MOD-04）。旧档读回为 0，按 v1 的 16 个 ID 解释；下一次存档写当前版本。
+var module_manifest: int = RunModuleManifest.VERSION
 ## 101：要离开当前这个点了（走一步 / 被事件挪走，**在真正动之前**发）。模块订阅它做「走开就……」的事 ——
 ## 保险箱关上、留在这个点的东西留下。参数是正要离开的点
 signal leaving(node_id: int)
@@ -405,6 +411,7 @@ func _leave_current(to_id: int) -> bool:
 	_abandon_sessions()
 	_forget_handled()
 	leaving.emit(travel.current_id)     # 101：走开了 —— 模块自己接（保险箱关上、地上留在这个点）
+	_keep_ground(travel.current_id)
 	return map.has_node(to_id) and map.get_node(to_id).is_visited()
 
 
@@ -416,8 +423,20 @@ func _after_move(was_visited: bool, reason: StringName) -> void:
 	stepped.emit(travel.current_id, reason)     # 101：走完一步 —— 模块自己接（赐福、倒计时归零 = 行动失败）
 
 
+## MOD-07：按点暂存没在工作时，地上还有实物 = 无合法归属，按原整理流程留在这个点
+func _keep_ground(node_id: int) -> void:
+	if storage == null or storage.item_count() == 0 or NodeStorageModule.of(self) != null:
+		return
+	if ground_kept == null:
+		ground_kept = NodeStorageModule.new()
+	ground_kept._run = self
+	ground_kept._on_leaving(node_id)
+
+
 ## 回到走过的点（头一回踩的在 _on_arrive 里已经发过）
 func _arrived_again(id: int) -> void:
+	if ground_kept != null:
+		ground_kept._on_arrived(id, false)     # MOD-07：先还回遗留的实物，再交给模块（顺序同按点暂存）
 	arrived.emit(id, false)
 	# 作者 2026-10-12：上回选了「先回地图」的点：回来同一个事件再弹（门禁不能借走开跳过）
 	if events != null and map.has_node(id) and bool(map.get_node(id).content.get("revisit_event", false)):
@@ -682,6 +701,7 @@ func buff_context() -> RunContext:
 
 
 func _read_switches(raw: Variant) -> void:
+	mod07 = Mod07Config.from(raw)
 	if raw is Dictionary:
 		for key in raw:
 			if (key is String or key is StringName) and not String(key).is_empty():
@@ -1945,8 +1965,12 @@ func to_dict() -> Dictionary:
 		"buffs": {"meta": meta_buff_ids()},     # 一局里拿到的在 modules.buff 下（101）
 		"battle_scale": BATTLE_SCALE,     # 388：战斗时长拉长那一版的数值；老档没有这个键 = 写死的敌人数值还是旧的
 		"module_switches": _switches.duplicate(),
+		"module_manifest": RunModuleManifest.VERSION,     # MOD-04：开关表版本；本局、续玩、回放读同一版
 		"paused_modules": _paused.keys(),
 		"held_hunter": _held_hunter.duplicate(true),
+		"mod07": mod07.to_dict(),
+		"mod06": module_inputs.get(Mod06Run.INPUT, {}),     # MOD-07：地图开关这一趟的快照（建图时冻结）
+		"ground_kept": ground_kept.to_dict() if ground_kept != null and not ground_kept.nodes.is_empty() else {},
 		"module_skipped": _saved_skips(),
 		"modules": _modules_to_dict(),     # 101：每个模块自己的状态；加模块 = 新键、带默认值，不升版
 	}
@@ -2000,6 +2024,15 @@ static func rescale_content(content: Dictionary) -> void:
 	for key in ["max_stamina", "regen_stamina"]:
 		if b.has(key):
 			b[key] = float(b[key]) * LEGACY_STAMINA_SCALE
+
+
+## 显式清除一份未装载或未知模块的存档数据（MOD-04）。已装载的模块自己管状态，不能从这里删。
+## 清除后再存读不会复活。
+func drop_module_state(key: StringName) -> bool:
+	if key == &"" or modules.has(key) or not modules_saved.has(String(key)):
+		return false
+	modules_saved.erase(String(key))
+	return true
 
 
 func _modules_to_dict() -> Dictionary:
@@ -2080,6 +2113,14 @@ static func from_dict(
 		s.rehome(inst, s.board, "board")
 	# 正式读档传当前配置（空表也有效）。未传配置的回放和工具按原快照还原。
 	s._read_switches(current_switches if current_switches is Dictionary else d.get("module_switches"))
+	if d.get("mod06") is Dictionary and not (d.mod06 as Dictionary).is_empty():
+		s.module_inputs[Mod06Run.INPUT] = (d.mod06 as Dictionary).duplicate(true)
+	if not current_switches is Dictionary and d.get("mod07") is Dictionary:
+		s.mod07 = Mod07Config.from(d.mod07)
+	if d.get("ground_kept") is Dictionary and not (d.ground_kept as Dictionary).is_empty():
+		s.ground_kept = NodeStorageModule.new()
+		s.ground_kept._run = s
+		s.ground_kept._load(d.ground_kept, p_items)
 	# 旧版关闭模块没有独立计时字段，未安装的计时机制从启用时开始。
 	if not d.has("module_skipped") and d.get("module_switches") is Dictionary:
 		for key in ["countdown", "hunters", "erosion"]:
@@ -2090,6 +2131,7 @@ static func from_dict(
 			if key is String:
 				s._switches[key] = false
 	s._start_pauses()
+	s.module_manifest = int(d.get("module_manifest", 0))
 	var mods_raw: Variant = d.get("modules", {})
 	s.modules_saved = (mods_raw as Dictionary).duplicate(true) if mods_raw is Dictionary else {}
 	s.rng = RunRNG.from_dict(d.get("rng", {}))
@@ -2246,6 +2288,8 @@ func _tally_search(n: MapNode) -> void:
 ## 解完之后 `modules` 是空的、hook 全是默认值，这一局不能再玩、也不该再存
 func dispose() -> void:
 	hooks.clear()
+	if ground_kept != null:
+		ground_kept.dispose()
 	for m in modules.values():
 		(m as RunModule).dispose()
 	modules.clear()

@@ -31,9 +31,19 @@ static func at_fire(run: RunState) -> bool:
 	return node != null and NodeEvents.effective_type(node) == &"rest"
 
 
+## MOD-07：这一趟能不能烤（键 run.roast；关了不改生食规则，局外食堂另判）
+static func enabled(run: RunState) -> bool:
+	return run != null and (run.mod07 == null or run.mod07.on(Mod07Keys.ROAST))
+
+
+## 篝火边、而且这一趟允许烤
+static func can_roast(run: RunState) -> bool:
+	return enabled(run) and at_fire(run)
+
+
 ## 局内：把棋盘上的 [param inst] 烤了。返回烤出来的那件（烤不了 = null）
 static func roast_on_board(run: RunState, inst: ItemInstance) -> ItemInstance:
-	if not at_fire(run) or inst == null or not is_raw_meat(inst.def) or run.board == null or run.board.get_item(inst.uid) == null:
+	if not can_roast(run) or inst == null or not is_raw_meat(inst.def) or run.board == null or run.board.get_item(inst.uid) == null:
 		return null
 	var out_def := run.items.get_def(roast_id(inst.def))
 	if out_def == null:
@@ -48,7 +58,7 @@ static func roast_on_board(run: RunState, inst: ItemInstance) -> ItemInstance:
 
 ## 局内：棋盘上的生肉全烤了，返回烤了几件
 static func roast_all_on_board(run: RunState) -> int:
-	if not at_fire(run) or run.board == null:
+	if not can_roast(run) or run.board == null:
 		return 0
 	var raw: Array[ItemInstance] = []
 	for it in run.board.items():

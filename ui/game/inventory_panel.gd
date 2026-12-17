@@ -298,7 +298,7 @@ func board_actions(uid: int) -> Array:
 		var food_act := ItemActions.make(&"eat_food", UiText.t("act.eat_food"), func(): eat_food(inst))     # 458：食物吃了才算，持续几步
 		food_act.reason = UiText.t("food.eat_tip") % FoodModule.steps_of(inst.def)
 		out.append(food_act)
-	if Roast.at_fire(_run) and Roast.is_raw_meat(inst.def):     # 458 补充：篝火边烤生肉
+	if Roast.can_roast(_run) and Roast.is_raw_meat(inst.def):     # 458 补充：篝火边烤生肉（MOD-07：本趟关了烤制就不出）
 		out.append(ItemActions.make(&"roast", UiText.t("act.roast"), func(): roast(inst)))
 		if Roast.raw_on_board(_run) > 1:
 			out.append(ItemActions.make(&"roast_all", UiText.t("act.roast_all"), func(): roast_all()))

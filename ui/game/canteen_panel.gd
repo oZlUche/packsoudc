@@ -200,6 +200,11 @@ func _fill_note() -> void:
 	for ch in _lines.get_children():
 		_lines.remove_child(ch)
 		ch.queue_free()
+	var no_meal := flow.canteen_eat_note()
+	if no_meal != "":     # MOD-07：出发吃饭关着，常驻一行；切回时撤下
+		var nl := UiTheme.make_label(no_meal, 15, StoneKit.DIM)
+		nl.name = "NoMealNote"
+		_lines.add_child(nl)
 	var meal := flow.canteen_meal()
 	for stat in Canteen.STATS:
 		var text := Canteen.line_of(meal, stat)

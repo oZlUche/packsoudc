@@ -375,7 +375,12 @@ static func run_follow_config(t: TestCase) -> void:
 	back.leaving.emit(1)
 	back.arrived.emit(store_id, false)
 	back.events.battle_finished.emit(back.current_node(), BattleResult.new(), true)
-	t.eq(back.to_dict().modules, snapshot, "暂停期间信号不改模块状态")
+	# MOD-07：暂存停用时原有暂存仍可取回（到点即落地），其余模块不动
+	var now_mods := back.to_dict().modules as Dictionary
+	t.check(back.storage.has_item(stored.uid) and (now_mods.node_storage.nodes as Dictionary).is_empty(), "暂停的暂存到点仍取回")
+	now_mods.erase("node_storage")
+	snapshot.erase("node_storage")
+	t.eq(now_mods, snapshot, "暂停期间信号不改模块状态")
 	t.check(back.set_module_enabled(&"countdown", true), "单独恢复倒计时")
 	t.eq(CountdownModule.of(back).spent(), 3, "不补扣暂停的 30 点")
 	back.travel.clock.spend(2)
@@ -393,7 +398,7 @@ static func run_follow_config(t: TestCase) -> void:
 	t.eq(MealModule.of(again).satiety, 4, "保留饱腹度")
 	t.eq(LevelModule.of(again).xp, 7.0, "保留经验")
 	t.check(SafeModule.of(again).is_sealed(uid), "托付状态恢复")
-	t.eq(NodeStorageModule.of(again).stored_at(store_id)[0].uid, stored.uid, "节点物品保留")
+	t.check(again.storage.has_item(stored.uid), "取回的节点物品跟存档")
 	for key in flags:
 		t.check(again.module_status(key).enabled, "%s 当前配置覆盖原存档" % key)
 		t.check(again.set_module_enabled(key, false) and not again.module_status(key).enabled, "%s 局中暂停" % key)

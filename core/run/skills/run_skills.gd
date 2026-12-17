@@ -79,6 +79,8 @@ func can_use(id: StringName) -> String:
 		return UiText.t("log.skill_unknown")
 	if not d.is_active():
 		return UiText.t("log.skill_passive") % Names.of(d)
+	if run != null and run.mod07 != null and not run.mod07.on(Mod07Keys.SKILLS):
+		return UiText.t("log.skill_off")     # MOD-07：主动技能关；固有被动与已立旗的不受影响
 	if run != null and run.phase != RunState.Phase.ON_MAP:
 		return UiText.t("log.not_on_map")
 	if is_armed(id):
