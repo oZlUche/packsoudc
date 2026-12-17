@@ -95,7 +95,10 @@ func off_keys() -> Array[String]:
 func to_dict() -> Dictionary:
 	var keys := {}
 	for key in Mod66Keys.ORDER:
-		keys[String(key)] = "invalid" if sources.get(key, "") == "invalid" else bool(raw.get(String(key), true))
+		var v: Variant = "invalid"
+		if sources.get(key, "") != "invalid":
+			v = bool(raw.get(String(key), true))
+		keys[String(key)] = v
 	return {"version": version, "keys": keys, "raw": raw.duplicate(true)}
 
 

@@ -139,11 +139,11 @@ static func run_mod30(t: TestCase) -> void:
 	t.begin("MOD-66 · 新遭遇经 MOD-30 过滤（MOD-30 不在 = 原选单）")
 	if not Mod66Keys.m30_present():
 		var cfg := Mod66Config.from({"action.escape": false})
-		var p := _base()
-		_route(cfg, [["again"]], p)
-		var pg := Mod66Revisit.page(p, cfg)
-		var ids: Array = (pg["acts"] as Array).map(func(a: Dictionary) -> String: return String(a["id"]))
-		t.eq([pg["filter"], pg["pending"], ids.has("free")], [Mod66Keys.WHY_ABSENT, {"action.escape": Mod66Keys.WHY_ABSENT}, true], "MOD-30 不在：照原选单，逃跑键记待接")
+		var p0 := _base()
+		_route(cfg, [["again"]], p0)
+		var pg0 := Mod66Revisit.page(p0, cfg)
+		var ids0: Array = (pg0["acts"] as Array).map(func(a: Dictionary) -> String: return String(a["id"]))
+		t.eq([pg0["filter"], pg0["pending"], ids0.has("free")], [Mod66Keys.WHY_ABSENT, {"action.escape": Mod66Keys.WHY_ABSENT}, true], "MOD-30 不在：照原选单，逃跑键记待接")
 		return
 	var esc := Mod66Config.from({"action.escape": false})
 	var p := _base()
