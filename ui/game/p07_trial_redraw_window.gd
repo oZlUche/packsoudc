@@ -38,7 +38,7 @@ const TEXT := {
 	"known_no_s3": {"zh": "已知：没有%s；拒绝后鉴定就结束。只作对照。", "en": "Known: no %s; a refusal ends the appraisal. Compared only."},
 	"known_alone": {"zh": "已知：持有%s，但乙、丙取得后加工过，没有第二件合格。只作对照。", "en": "Known: holding %s, but B and C were processed since taken: no second qualified piece. Compared only."},
 	"g_pieces": {"zh": "装备（点一件，再点槽位）", "en": "Pieces (pick one, then a slot)"},
-	"piece": {"zh": "%s · 编号 %s", "en": "%s · id %s"},
+	"piece": {"zh": "%s（编号 %s）", "en": "%s · id %s"},
 	"piece_line": {"zh": "%s：%s · %s", "en": "%s: %s · %s"},
 	"ok_piece": {"zh": "可鉴定", "en": "can be appraised"},
 	"no_piece": {"zh": "不可鉴定（%s）", "en": "cannot be appraised (%s)"},
@@ -74,11 +74,11 @@ const TEXT := {
 	"r_mine": {"zh": "你的鉴定：", "en": "Your appraisal:"},
 	"r_empty": {"zh": "还没有动作。", "en": "Nothing done yet."},
 	"r_changed": {"zh": "改变的装备：%s", "en": "Pieces changed: %s"},
-	"r_change": {"zh": "%s %s 号槽 %s → %s", "en": "%s slot %s %s → %s"},
-	"l_appraise": {"zh": "鉴定 %s %s 号槽：揭晓 %s", "en": "Appraised %s slot %s: shown %s"},
-	"l_take": {"zh": "采用 %s：%s %s 号槽改为 %s", "en": "Took %s: %s slot %s is now %s"},
+	"r_change": {"zh": "%s 的 %s 号槽 %s → %s", "en": "%s slot %s %s → %s"},
+	"l_appraise": {"zh": "鉴定 %s 的 %s 号槽：揭晓 %s", "en": "Appraised %s slot %s: shown %s"},
+	"l_take": {"zh": "采用 %s：%s 的 %s 号槽改为 %s", "en": "Took %s: %s slot %s is now %s"},
 	"l_keep": {"zh": "保留原条（%s）", "en": "Kept the original (%s)"},
-	"l_other": {"zh": "换 %s %s 号槽：作废初选 %s，新结果 %s（按原权重，核对 %s）", "en": "Switched to %s slot %s: gave up %s, new result %s (original weights, check %s)"},
+	"l_other": {"zh": "换 %s 的 %s 号槽：作废初选 %s，新结果 %s（按原权重，核对 %s）", "en": "Switched to %s slot %s: gave up %s, new result %s (original weights, check %s)"},
 	"l_end": {"zh": "结束鉴定，不换件", "en": "Ended the appraisal, no switch"},
 	"l_chapter": {"zh": "进入第 %s 章", "en": "Chapter %s"},
 	"l_save": {"zh": "存档并读回：状态照旧", "en": "Saved and read back: the same state"},
@@ -618,6 +618,7 @@ func _refresh_list() -> void:
 					else [str((pv["rows"] as Array).size()), str(int(pv["n"]))]), 15, INK)
 	var ar := _flow(_list, "Acts")
 	var picked := chosen != "" and int(trial["slot"]) >= 0
+	var at_note := _list.get_child_count()
 	match st:
 		A.ST_SHOWN:
 			var cur: Dictionary = A.current({"appraise": _res["record"]})
@@ -635,6 +636,8 @@ func _refresh_list() -> void:
 			pass
 		_:
 			act_keys["appraise"] = _key(ar, tx("k_appraise"), func(): act("appraise"), not picked)
+	if _list.get_child_count() > at_note:
+		_list.move_child(ar, _list.get_child_count() - 1)     # the note above its keys
 	var mr := _flow(_list, "Moves")
 	for m in MOVES:
 		var at := m
