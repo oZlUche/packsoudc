@@ -39,9 +39,9 @@ Wide landscape. Four great war hammers. Top heads are large horizontal blocks ce
 六件参考按本节和同目录的单件母稿绘制。共用提示词里的竖直指整件道具正交投影的朝向。画柄前先选定材料、加工方式、棒头与柄的连接位置，再分别决定骨干或木柄的曲线、握位宽度和头部长度。
 
 - 天然骨件先选一种明确的长骨。兽骨大棒用股骨形，圆头通过短颈偏向一侧，下端有一对钝圆突起。粗骨干只带一道很浅的弧，轮廓沿长度逐渐收放。避免蛇形、反向弯折、脊椎式分节或纤细的法杖柄。
-- 原木保留枝桩、木结和轻微偏斜。削制方木允许更直、更规整，粗木段可超过全长的一半。木纹走向跟随木料，缠皮随握位转折。
-- 对称铸造的钉头大棒让顶钉、锤身、柄和尾帽共轴，左右尖钉成对。骨铁混合物以安装处为局部中轴，铁箍、铆钉和翼片局部规整，下面的骨干仍有自然弧度。偏锋武器需看原型和用途，不能把这一条套到斧、镰等单侧刃上。
-- 缩至每格 60 像素时同时看头部、颈部、握把三个位置。天然枝棍中下段约 20 像素，兽骨约 30 像素，重型方木和金属钉棒约 40 像素。保留各件差异，避免统一套用细长柄。先看剪影，再看纹理。
+- 原木保留枝桩、木结和轻微偏斜。削制大棒采用加粗棒球棍轮廓，整木圆头，木纹顺着连续弧线渐收至握把。两件木棒均为 1×5。
+- 对称铸造的钉头大棒让顶钉、锤身、柄和尾帽共轴，左右尖钉成对。骨铁混合物以安装处为局部中轴，只保留加固用的铁箍和短钉，下面的骨干仍有自然弧度。偏锋武器需看原型和用途，不能把这一条套到斧、镰等单侧刃上。
+- 缩至每格 60 像素时同时看头部、颈部、握把三个位置。握柄长度与粗细独立决定，缩短握柄时不要顺带加粗。雷纹以骨面放电痕迹表现，主纹在骨端和骨干上分叉渐细，铁箍处遮断。保持骨端钝圆，禁用独立闪电徽标、尖叉和装饰铜环。先看剪影，再看纹理。
 - 输出前在棋盘上把小件塞进实际空格，检查内弧、骨端和突出物。比较时保持格宽相同，按实际占格显示原长。
 
 ### 可复用的单件补充提示词
@@ -50,11 +50,11 @@ Choose the construction before drawing. Use a sturdy continuous shaft with a sub
 
 **兽骨大棒** Use a single robust animal femur. A round upper head projects to one side on a short thick neck, with a second low bump opposite. The stout shaft has a single shallow bow, broadening into two rounded condyles at the lower end. A short leather cross wrap follows the shaft. Avoid S curves and articulated joints.
 
-**棍棒与大棒** A partly trimmed branch keeps a slight natural bend, a stout shaft and a short sawn twig. For the hewn timber variant use a long, broad split oak block, two fitted iron bands and a short thick wrapped handle.
+**棍棒与大棒** A partly trimmed branch keeps a slight natural bend, a stout shaft and a short sawn twig. For the carved club use a stout baseball bat silhouette with a rounded oak barrel flowing smoothly into a slim wrapped grip. Continuous grain, no shoulder, no fittings.
 
-**钉头大棒** A centered elongated forged metal head, one short top spike, two matching pairs of lateral studs, a broad collar and a substantial straight leather grip. Keep the head, ferrule and pommel on one vertical axis.
+**钉头大棒** A centered elongated forged metal head, one short top spike, two matching pairs of lateral studs, a broad collar and a slim straight leather grip. Keep the head, ferrule and pommel on one vertical axis.
 
-**骨铁大棒与雷纹骨铁大棒** Follow the shallow bow of a single solid bone under the leather. Keep machined details symmetrical about the local collar center. Use a broad iron cuff and short studs for the ordinary version. For the lightning version, extend the forked ivory head past the midpoint, shorten the grip, and inset the gold bolt between paired metal wings.
+**骨铁大棒与雷纹骨铁大棒** Follow the shallow bow of a single solid bone under the leather. Keep machined details symmetrical about the local collar center. Use a broad iron cuff and short studs for the ordinary version. For both variants use a functional studded iron clamp only. Preserve the rounded joint. On the thunder variant, branch amber lightning scorch marks across the ivory surfaces with tapering tips. No emblem, ornamental rings, wings or forked ends.
 
 ## decapitator_blade execution_blade flame_execution_blade -
 

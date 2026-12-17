@@ -369,8 +369,8 @@ batch	id	name	mask	x	y	fill
 054	thunder_horse_halberd	雷纹斩马戟	#/#/#/#/#/#/#	0	4	0.95
 054	bloodthirst_twin_blades	噬血双刀	##/##/##	7	1	0.95
 055	bone_great_club	兽骨大棒	##/#./#./#./#.	0	0	0.95
-055	club	棍棒	##/##/#./#./#.	2	0	0.95
-055	great_club	大棒	##/##/##/#./#.	4	0	0.95
+055	club	棍棒	#/#/#/#/#	2	0	0.95
+055	great_club	大棒	#/#/#/#/#	4	0	0.95
 055	spiked_club	钉头大棒	.#./###/###/.#./.#.	6	0	0.95
 056	iron_spear	铁矛	#/#/#/#/#/#	0	0	0.95
 056	long_spear	长枪	#/#/#/#/#/#	0	1	0.95

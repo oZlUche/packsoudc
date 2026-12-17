@@ -940,7 +940,7 @@
         "id": "club",
         "origin": [
           2,
-          0
+          1
         ],
         "rot": 3
       },
@@ -6638,7 +6638,7 @@
       {
         "id": "great_club",
         "origin": [
-          1,
+          2,
           0
         ],
         "rot": 2
@@ -8004,7 +8004,7 @@
       {
         "id": "great_club",
         "origin": [
-          1,
+          2,
           0
         ],
         "rot": 2
@@ -11044,7 +11044,7 @@
       {
         "id": "great_club",
         "origin": [
-          1,
+          2,
           0
         ],
         "rot": 2
