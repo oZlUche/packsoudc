@@ -127,3 +127,26 @@ One isolated strung bow, original hand painted fantasy RPG inventory icon. Ortho
 
 Tall portrait. Elongated slender longbow silhouette. Strong steel bow, smooth arched blue grey spring steel limbs with broad satin facets, silver tips, copper rivets and brown leather grip. Width 40 percent of height.
 One isolated strung bow, original hand painted fantasy RPG inventory icon. Orthographic plan view flat on a horizontal plane, 90 degrees overhead. Vertical reversed D. Powerful smooth arch bulges LEFT with central grip on LEFT, both tips pointing RIGHT. A clearly visible medium-weight continuous dark warm brown bowstring (1.2 percent of bow height, thin but solid) stretched perfectly straight vertically on the RIGHT tied to both tips. Bold dark warm brown outline, simple gouache brushwork, rich midtones, restrained highlights. Transparent interior and background, full silhouette with clear margins. No arrows, square bends, shadows, glow, frame or text.
+
+## 弓类重绘第2组
+
+内置 imagegen 逐件开启透明背景。保留弓身原始比例，清除低透明度外雾，按弓高约 1.2% 整理弦线边缘并居中补透明边。焰纹版以清理外雾后的复合弓为参考，等比对齐后仅保留弓臂上的朱红金边纹样，与普通版共用透明轮廓。
+
+### composite_bow
+
+Tall portrait. Elongated slender longbow silhouette. A traditional recurved composite bow, smoothly layered dark red wood, light ox horn and sinew along limbs, bronze bands, deep red leather grip. Width 40 percent of height. No modern pulleys.
+One isolated strung bow, original hand painted fantasy RPG inventory icon. Orthographic plan view flat on a horizontal plane, 90 degrees overhead. Vertical reversed D. Powerful smooth arch bulges LEFT with central grip on LEFT, both tips pointing RIGHT. A clearly visible medium-weight continuous dark warm brown bowstring (1.2 percent of bow height, thin but solid) stretched perfectly straight vertically on the RIGHT tied to both tips. Bold dark warm brown outline, simple gouache brushwork, rich midtones, restrained highlights. Transparent interior and background, full silhouette with clear margins. No arrows, square bends, shadows, glow, frame or text.
+
+### flame_composite_bow
+
+Decorative art edit. Paint boldly readable vermilion red enamel flames outlined in yellow gold along both curved wooden limbs of this traditional bow. Keep the motif entirely within the existing wood and horn. Preserve original silhouette, string, handle and all proportions exactly. Same transparent margins. No real fire, glow or shadow.
+
+### serpent_fang_bow
+
+Tall portrait. Elongated slender longbow silhouette. Serpent fang bow, sinuous smooth recurved limbs of deep emerald green overlapping scales, pair of curved ivory snake fangs forming the two bow tips, leather grip. Width 40 percent of height.
+One isolated strung bow, original hand painted fantasy RPG inventory icon. Orthographic plan view flat on a horizontal plane, 90 degrees overhead. Vertical reversed D. Powerful smooth arch bulges LEFT with central grip on LEFT, both tips pointing RIGHT. A clearly visible medium-weight continuous dark warm brown bowstring (1.2 percent of bow height, thin but solid) stretched perfectly straight vertically on the RIGHT tied to both tips. Bold dark warm brown outline, simple gouache brushwork, rich midtones, restrained highlights. Transparent interior and background, full silhouette with clear margins. No arrows, square bends, shadows, glow, frame or text.
+
+### blessed_longbow
+
+Traditional elegant slender tall recurve archery longbow of the forest deity. Pale golden branching antler engravings along the wooden arc, small emeralds, ochre leather grip. Overall width 34 percent of total height.
+One isolated strung bow, original hand painted fantasy RPG inventory icon. Orthographic plan view flat on a horizontal plane, 90 degrees overhead. Vertical reversed D. Powerful smooth arch bulges LEFT with central grip on LEFT, both tips pointing RIGHT. A clearly visible slim continuous dark warm brown bowstring (1.2 percent of bow height, thin but solid) stretched perfectly straight vertically on the RIGHT tied to both tips. Bold dark warm brown outline, simple gouache brushwork, rich midtones, restrained highlights. Transparent interior and background, full silhouette with clear margins. No arrows, square bends, shadows, glow, frame or text.
