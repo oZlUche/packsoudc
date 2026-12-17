@@ -1,0 +1,59 @@
+Godot 4.7.1 · 各进程退出码、结果与清理日志摘录，最后一行是图形进程的 Texture with GL ID 记录条数。
+import24d13b8608b 0
+test24d13b8608b 0
+table24d13b8608b 0
+import2456e996166 0
+test2456e996166 0
+zh2456e996166 0
+test2456e996166.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  7526.3 ms  56 项  res://tests/ui/test_p07_marcus_honor_run_flow.gd
+跳过 0，未覆盖 0
+通过  56 项断言，1 个套件，耗时 8085 ms
+WARNING: 11282 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5548 resources still in use at exit (run with --verbose for details).
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 150 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 96 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+test24d13b8608b.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  304.3 ms  95 项  res://tests/run/test_p07_trial_packing.gd
+跳过 0，未覆盖 0
+通过  95 项断言，1 个套件，耗时 482 ms
+table24d13b8608b.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+| 行 | 步骤（从起点） | 拒绝 | 三个槽位 | 短剑压在 | 空格（手算 / 真实） | 差距 | 达成 |
+|---|---|---|---|---|---|---|---|
+| start | （原样） | — | A 借 L+1（t1:A）；B 借 L+2（t1:B）；C 借 L+3（t1:C） | A+B | 18 / 18 | b_loan | 否 |
+| swap_b_1 | 换 B ← 自有 1 | — | A 借 L+1（t1:A）；B 自有 1 号 9001；C 借 L+3（t1:C） | A+B | 18 / 18 | — | 是 |
+| swap_b_2 | 换 B ← 自有 2 | — | A 借 L+1（t1:A）；B 自有 2 号 9002；C 借 L+3（t1:C） | A+B | 18 / 18 | — | 是 |
+| via_a | 短剑 → (0,1) 转 1，换 B ← 自有 1，短剑 → (2,1) 转 1 | — | A 借 L+1（t1:A）；B 自有 1 号 9001；C 借 L+3（t1:C） | A+B | 18 / 18 | — | 是 |
+| swap_a | 换 A ← 自有 1 | — | A 自有 1 号 9001；B 借 L+2（t1:B）；C 借 L+3（t1:C） | A+B | 18 / 18 | b_loan, keep | 否 |
+| sword_only | 短剑 → (0,1) 转 1 | — | A 借 L+1（t1:A）；B 借 L+2（t1:B）；C 借 L+3（t1:C） | A | 18 / 18 | b_loan, sword | 否 |
+| sword_left_a | 短剑 → (0,1) 转 1，换 B ← 自有 1 | — | A 借 L+1（t1:A）；B 自有 1 号 9001；C 借 L+3（t1:C） | A | 18 / 18 | sword | 否 |
+| sword_in_b | 换 B ← 自有 2，短剑 → (3,1) 转 1 | — | A 借 L+1（t1:A）；B 自有 2 号 9002；C 借 L+3（t1:C） | B | 18 / 18 | sword | 否 |
+| unload_b | 卸下 B | — | A 借 L+1（t1:A）；B 空；C 借 L+3（t1:C） | A | 9 / 9 | b_off, sword, room | 否 |
+| swap_c | 换 C ← 自有 1 | other_def | A 借 L+1（t1:A）；B 借 L+2（t1:B）；C 借 L+3（t1:C） | A+B | 18 / 18 | b_loan | 否 |
+| swap_b_then_a | 换 B ← 自有 1，换 A ← 自有 2 | — | A 自有 2 号 9002；B 自有 1 号 9001；C 借 L+3（t1:C） | A+B | 18 / 18 | keep | 否 |
+TABLE OK · A1 11 rows · 0 mismatches
+zh2456e996166.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+SHOT p07_l121_honor_zh_large_1_silver_gain.png HINT 军功牌 银 · 包内空格 9 → 8 · 受益 +2 留 0 失 0 NOTE ["军功牌 银阶（3 点，到 金 还差 5）", "挪过去：包内空格 9 → 8", "圈内武器：伤害 +5%，急速 +5%，耗耐 -5%", "新受益：匕首、匕首", "操练、协防不跟着军功牌走"]
+SHOT p07_l121_honor_zh_large_2_silver_lose.png HINT 军功牌 银 · 包内空格 8 → 8 · 受益 +0 留 0 失 2 NOTE ["军功牌 银阶（3 点，到 金 还差 5）", "挪过去：包内空格 8 → 8", "圈内武器：伤害 +5%，急速 +5%，耗耐 -5%", "不再受益：匕首、匕首", "操练、协防不跟着军功牌走"]
+SHOT p07_l121_honor_zh_large_3_gold_diagonal.png HINT 军功牌 金 · 包内空格 8 → 8 · 受益 +0 留 1 失 1 NOTE ["军功牌 金阶（10 点，到 鎏金 还差 5）", "挪过去：包内空格 8 → 8", "圈内武器：伤害 +10%，急速 +10%，耗耐 -10%", "仍受益：匕首", "不再受益：匕首", "操练、协防不跟着军功牌走"]
+SHOT p07_l121_honor_zh_large_4_bronze_position.png HINT 军功牌 铜 · 包内空格 9 → 8 · 圈内 +2 留 0 出 0 NOTE ["军功牌 铜阶（0 点，到 银 还差 3）", "挪过去：包内空格 9 → 8", "铜阶只有位置，圈内武器暂无加成", "进圈：匕首、匕首", "操练、协防不跟着军功牌走"]
+ERROR: 2 shaders of type CanvasShaderGLES3 were never freed
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+WARNING: 11346 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5584 resources still in use at exit (run with --verbose for details).
+ERROR: 2 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 243 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 151 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+243

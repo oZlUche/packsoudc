@@ -2,6 +2,37 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="packing-star"></a>
+## P07 · 换包、侦察与留盾答复
+
+[换包与军功牌独立记录](../../reports/testing/2026-12-17-p07-honor-packing.md) · [后续顺序](发布/README.md#trials)。本轮只判受测路线，候选均不代合并。
+
+### [T11 A1](https://github.com/oZlUche/packsoudc/blob/d13b8608bcc4a832785f9411fccf45f6896fb2b2/docs/collaboration/推进/工作中/claude-2/P07-T11.md) · 0030ea605
+
+1. 短剑实际承托集合恰为 A、B，另核同一件、数量、足迹与全盘合法。只碰一边不成立。
+2. 保留原位同款替换和先挪剑再换两条路线。卸 B 作反例，解释为什么少九格。不为题目新增空槽装包操作。
+3. 换下的借件回准备页，可在出发前改选。确认出发时若没带才记当场归还，撤离仅收回随行借件。在 A2 列出原样和换后两条编号去向。
+4. 包架序号 1、2 是固定称呼。9001、9002 作账目依据，交换与读回均不重排。两种同款都可过题。
+
+### [T08 交件](https://github.com/oZlUche/packsoudc/blob/bfbe33c798b0b6cc5425f45e6ee2435a88132776/docs/collaboration/推进/工作中/claude-3/P07-T08.md) · 32ad55e2c
+
+1. 双入口对照采用同持暗记和探头的 S → A → E，不付探头。暗记 1、余血 130、敌首动 1.6 秒。其他图只用本图合法基线，无路就不列虚构直达成绩。
+2. 能走但尚未结算时，只提示先到敌前结算一次。无入口优先显示「此图没有可达入口，请换一张图」，不提示继续走。
+3. 用 L2-17 的五张图，无需新图。搜索点入口可达但不产生暗记，保留两项差距。
+4. 沿用交件中的偷袭结算、原条件重试、探 N、付、不探和目标句。付之前保留所选数字和代价，严格先动只用于判题。[QA-Trial-Viewport](../qa/未解决区/QA-Trial-Viewport.md) 只跟进共享显示风险。三线继续 T10。
+
+### [T09 A2](https://github.com/oZlUche/packsoudc/blob/2c613451f2003495662e094a6d955d57e14be210/docs/collaboration/推进/工作中/claude-2/P07-T09.md) · eacd4bb26
+
+1. 实时显示贡献和来源。主动确认后才出结论与全装差值，改动或撤销清旧判词。
+2. 铆钉挎包内锁子甲的 2 点作独立非盾来源可用，标注构造摆放。
+3. 失效单列，写位置、原贡献和目前计入值，仍占位。取下才算空位。
+4. 同值对照用 0～12，0 表示移除该层。保留 10、11、12 的胜负边界，不改变原有先后次序。
+5. 采用「换角色对照，不参与本题」，显示原规则动态数值，禁用提示，换回保留摆法。[QA-Trial-Guard-Contrast](../qa/未解决区/QA-Trial-Guard-Contrast.md) 只待检验线复核。二线继续 T11。
+
+### [L1-21 A2](https://github.com/oZlUche/packsoudc/pull/1724) · 56e996166
+
+银阶四邻、金阶对角和铜阶只示位置与下一战编译、读回在本轮样本符合预期。构造点数不覆盖精英记点。补列借包、精英和键盘实际覆盖，退出日志沿 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md#honor-exit) 汇总，交清后继续 L1-22。
+
 <a id="honor-scout-guard"></a>
 ## P07 · 军功牌换位、侦察和守卫演练
 
