@@ -1,0 +1,270 @@
+## close.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+earth pos=(863.0, 150.0) window=(27, 160) size=(846, 530)
+close x earth true
+scout pos=(863.0, 150.0) window=(27, 160) size=(846, 530)
+close x scout true
+exit=0
+## guard.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「/test_p07_trial_guard」的套件：2 个
+跳过 0，未覆盖 0
+通过  1202 项断言，2 个套件，耗时 5270 ms
+exit=0
+## guarden.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+STEP 1/27 start
+   ok  opens on the first sample: kite 1, round 2, round 3 on the three places; Marcus; marked as practice; goal folded; nothing confirmed
+   ok  the candidates with their real block; the places are not cells; three samples
+   ok  live: kite 1 main in full 9, the rounds second 5 × 40% → 2; group 9 + (5 + 5) × 40% = 13; the group wins
+   ok  undo and hint off; focus on [Confirm]
+   ok  main window (1280, 1000), seen as (1600.0, 1250.0); the window ([P: (210, 255), S: (1180, 740)]) sits inside what is seen
+STEP 2/27 try
+   ok  the goal line opens; the choice stays; nothing confirmed
+STEP 3/27 confirm_full
+   ok  all three on: not yet, all places taken; against the start nothing changed
+STEP 4/27 hint1
+   ok  hint 1: a free place is missing; the choice unchanged
+STEP 5/27 hint2
+   ok  hint 2: the highest in full (kite 1, 9); the others added up then 40% (5 + 5 = 10 → 4); no more hints
+STEP 6/27 take_kite
+   ok  the kite off: place 1 empty, round 2 the main shield, 5 + (5) × 40% = 7; result and hints gone; undo on
+STEP 7/27 confirm_kite
+   ok  not yet: the group below 11; the main shield changed, the kite (main, 9) taken off, 6 given up
+STEP 8/27 undo
+   ok  undo: all three back, nothing confirmed
+STEP 9/27 take_round2
+   ok  round 2 off: place 2 empty, the group 9 + (5) × 40% = 11
+STEP 10/27 confirm_round2
+   ok  done: place 2 free, the group gives 11 and wins; main unchanged; round 2 (second, 2) taken off; 2 given up
+STEP 11/27 put_back
+   ok  round 2 back on the free place: as at the start
+STEP 12/27 swap23
+   ok  places 2 and 3 swapped: each shows its own shield (round 3 on place 2); same values
+STEP 13/27 take_place2
+   ok  round 3 off place 2: done too; against the start by identity: round 3 taken off, round 2 moved 2 → 3
+STEP 14/27 other_ch
+   ok  another character: the usual rule, 9; the seconds not counted; the Marcus line says 11; result gone
+     Another character, to compare only: no Guard, the usual rule takes the highest layer, 9.
+   ok  another character is a comparison outside the goal: 9 by the usual rule, no hint to keep trying
+STEP 15/27 back_marcus
+   ok  Marcus again: 11
+STEP 16/27 tied
+   ok  the contrast sample: said it is a contrast and may have no answer; all three on; the temporary block 11 came first
+STEP 17/27 tied_take
+   ok  a place free: the group 11 equals the temporary 11, which keeps the block; not yet: the block comes from another source
+STEP 18/27 tied_hint
+   ok  hints: the winning source 11 against the group 11; the tie goes to the layer that was there
+STEP 19/27 other10
+   ok  the temporary block 10: the same choice holds again
+STEP 20/27 three_again
+   ok  back to the first sample at any time: its start, no independent source
+STEP 21/27 edge
+   ok  the non-shield layer: the chain mail in the studded satchel, block 2, not a shield: another source, outside the group
+STEP 22/27 edge_off
+   ok  the kite stops working: still on place 1 (not working); not in the group; round 2 main, 7
+   ok  not yet: all places taken (the one not working still takes its place), below 11; hint 2 says it
+STEP 23/27 edge_restore
+   ok  the kite works again: 13 as before
+STEP 24/27 edge_bare
+   ok  all three off: no shield; the chain mail gives 2
+STEP 25/27 fold
+   ok  goal folded: the comparison stays, no verdict, no hints
+STEP 26/27 reset
+   ok  start over: the sample's start, nothing to undo, nothing confirmed
+STEP 27/27 close_window
+   ok  back closes the trial and gives the opener its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 27 steps · 0 mismatches
+exit=0
+## guardzh.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+STEP 1/27 start
+   ok  opens on the first sample: kite 1, round 2, round 3 on the three places; Marcus; marked as practice; goal folded; nothing confirmed
+   ok  the candidates with their real block; the places are not cells; three samples
+   ok  live: kite 1 main in full 9, the rounds second 5 × 40% → 2; group 9 + (5 + 5) × 40% = 13; the group wins
+   ok  undo and hint off; focus on [Confirm]
+   ok  main window (1280, 1000), seen as (1600.0, 1250.0); the window ([P: (210, 255), S: (1180, 740)]) sits inside what is seen
+STEP 2/27 try
+   ok  the goal line opens; the choice stays; nothing confirmed
+STEP 3/27 confirm_full
+   ok  all three on: not yet, all places taken; against the start nothing changed
+STEP 4/27 hint1
+   ok  hint 1: a free place is missing; the choice unchanged
+STEP 5/27 hint2
+   ok  hint 2: the highest in full (kite 1, 9); the others added up then 40% (5 + 5 = 10 → 4); no more hints
+STEP 6/27 take_kite
+   ok  the kite off: place 1 empty, round 2 the main shield, 5 + (5) × 40% = 7; result and hints gone; undo on
+STEP 7/27 confirm_kite
+   ok  not yet: the group below 11; the main shield changed, the kite (main, 9) taken off, 6 given up
+STEP 8/27 undo
+   ok  undo: all three back, nothing confirmed
+STEP 9/27 take_round2
+   ok  round 2 off: place 2 empty, the group 9 + (5) × 40% = 11
+STEP 10/27 confirm_round2
+   ok  done: place 2 free, the group gives 11 and wins; main unchanged; round 2 (second, 2) taken off; 2 given up
+STEP 11/27 put_back
+   ok  round 2 back on the free place: as at the start
+STEP 12/27 swap23
+   ok  places 2 and 3 swapped: each shows its own shield (round 3 on place 2); same values
+STEP 13/27 take_place2
+   ok  round 3 off place 2: done too; against the start by identity: round 3 taken off, round 2 moved 2 → 3
+STEP 14/27 other_ch
+   ok  another character: the usual rule, 9; the seconds not counted; the Marcus line says 11; result gone
+     换角色对照，不参与本题：其他角色没有协防，原规则只取最高一层，挡 9。
+   ok  another character is a comparison outside the goal: 9 by the usual rule, no hint to keep trying
+STEP 15/27 back_marcus
+   ok  Marcus again: 11
+STEP 16/27 tied
+   ok  the contrast sample: said it is a contrast and may have no answer; all three on; the temporary block 11 came first
+STEP 17/27 tied_take
+   ok  a place free: the group 11 equals the temporary 11, which keeps the block; not yet: the block comes from another source
+STEP 18/27 tied_hint
+   ok  hints: the winning source 11 against the group 11; the tie goes to the layer that was there
+STEP 19/27 other10
+   ok  the temporary block 10: the same choice holds again
+STEP 20/27 three_again
+   ok  back to the first sample at any time: its start, no independent source
+STEP 21/27 edge
+   ok  the non-shield layer: the chain mail in the studded satchel, block 2, not a shield: another source, outside the group
+STEP 22/27 edge_off
+   ok  the kite stops working: still on place 1 (not working); not in the group; round 2 main, 7
+   ok  not yet: all places taken (the one not working still takes its place), below 11; hint 2 says it
+STEP 23/27 edge_restore
+   ok  the kite works again: 13 as before
+STEP 24/27 edge_bare
+   ok  all three off: no shield; the chain mail gives 2
+STEP 25/27 fold
+   ok  goal folded: the comparison stays, no verdict, no hints
+STEP 26/27 reset
+   ok  start over: the sample's start, nothing to undo, nothing confirmed
+STEP 27/27 close_window
+   ok  back closes the trial and gives the opener its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 27 steps · 0 mismatches
+exit=0
+## imp2c613451f.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## impbfbe33c79.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## stable.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+chip large 探 1 size=(77.0, 40.0) inner=39.0 need=40.0 fs=23 font=
+chip large 探 2 size=(81.0, 40.0) inner=43.0 need=42.0 fs=23 font=
+chip large 探 3 size=(81.0, 40.0) inner=43.0 need=42.0 fs=23 font=
+legacy large root=(1600, 950) win=(1180, 740) pos=(210, 105) transform=[X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)]
+click 天光 pos=(1285.0, 729.0) hit=true local=(1075.0, 624.0)
+toggle=true
+click 返回 pos=(450.0, 767.0) hit=true local=(240.0, 662.0)
+closed=true
+scout large win=(846, 530) pos=(377, 210) panel=(0.716949, 0.716949)
+click A pos=(541.8983, 613.6423) hit=true local=(164.8983, 403.6424)
+scroll 171
+peek 1 width=96.0
+click 探 1 pos=(430.0542, 631.5661) hit=true local=(53.05424, 421.5661)
+quote=1
+peek 2 width=96.0
+click 探 2 pos=(501.7491, 631.5661) hit=true local=(124.7492, 421.5661)
+quote=2
+peek 3 width=96.0
+click 探 3 pos=(573.4441, 631.5661) hit=true local=(196.4441, 421.5661)
+quote=3
+click 返回 pos=(570.5763, 696.0916) hit=true local=(193.5763, 486.0916)
+returned=true
+chip large 探 1 size=(77.0, 40.0) inner=39.0 need=40.0 fs=23 font=
+chip large 探 2 size=(81.0, 40.0) inner=43.0 need=42.0 fs=23 font=
+chip large 探 3 size=(81.0, 40.0) inner=43.0 need=42.0 fs=23 font=
+legacy large root=(900, 950) win=(846, 530) pos=(27, 210) transform=[X: (0.716102, 0.0), Y: (0.0, 0.716216), O: (1.0, 0.0)]
+click 天光 pos=(797.8093, 656.9189) hit=true local=(1075.0, 624.0)
+toggle=true
+click 返回 pos=(199.8644, 684.1351) hit=true local=(240.0, 662.0)
+closed=true
+scout large win=(846, 530) pos=(27, 210) panel=(0.716949, 0.716949)
+click A pos=(191.8983, 613.6423) hit=true local=(164.8983, 403.6424)
+scroll 171
+peek 1 width=96.0
+click 探 1 pos=(80.05424, 631.5661) hit=true local=(53.05424, 421.5661)
+quote=1
+peek 2 width=96.0
+click 探 2 pos=(151.7491, 631.5661) hit=true local=(124.7492, 421.5661)
+quote=2
+peek 3 width=96.0
+click 探 3 pos=(223.4441, 631.5661) hit=true local=(196.4441, 421.5661)
+quote=3
+click 返回 pos=(220.5763, 696.0916) hit=true local=(193.5763, 486.0916)
+returned=true
+exit=0
+## switch.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+zh marcus [536879913, 0, 536879914] 达成：空出位 2，盾组 11 胜出，不少于 11。 hint_off=true
+zh andreus [536879913, 0, 536879914] 换角色对照，不参与本题：其他角色没有协防，原规则只取最高一层，挡 9。 hint_off=true
+zh marcus [536879913, 0, 536879914] 达成：空出位 2，盾组 11 胜出，不少于 11。 hint_off=true
+en marcus [536879913, 0, 536879914] Done: place 2 free, the group gives 11 and wins, at least 11. hint_off=true
+en andreus [536879913, 0, 536879914] Another character, to compare only: no Guard, the usual rule takes the highest layer, 9. hint_off=true
+en marcus [536879913, 0, 536879914] Done: place 2 free, the group gives 11 and wins, at least 11. hint_off=true
+exit=0
+## view.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+chip medium 探 1 size=(73.0, 40.0) inner=35.0 need=35.0 fs=20 font=
+chip medium 探 2 size=(76.0, 40.0) inner=38.0 need=37.0 fs=20 font=
+chip medium 探 3 size=(76.0, 40.0) inner=38.0 need=37.0 fs=20 font=
+legacy medium root=(900, 850) win=(846, 530) pos=(27, 160) transform=[X: (0.716102, 0.0), Y: (0.0, 0.716216), O: (1.0, 0.0)]
+click 天光 pos=(797.8093, 606.9189) hit=true local=(1075.0, 624.0)
+toggle=true
+click 返回 pos=(199.8644, 634.1351) hit=true local=(240.0, 662.0)
+closed=true
+scout medium win=(846, 530) pos=(27, 160) panel=(0.716949, 0.716949)
+click A pos=(191.8983, 489.7966) hit=true local=(164.8983, 329.7966)
+peek 1 width=96.0
+click 探 1 pos=(80.05424, 622.4322) hit=true local=(53.05424, 462.4322)
+quote=1
+peek 2 width=96.0
+click 探 2 pos=(151.7491, 585.8678) hit=true local=(124.7492, 425.8678)
+quote=2
+peek 3 width=96.0
+click 探 3 pos=(223.4441, 585.8678) hit=true local=(196.4441, 425.8678)
+quote=3
+click 返回 pos=(220.5763, 646.0916) hit=true local=(193.5763, 486.0916)
+returned=true
+chip large 探 1 size=(77.0, 40.0) inner=39.0 need=40.0 fs=23 font=
+chip large 探 2 size=(81.0, 40.0) inner=43.0 need=42.0 fs=23 font=
+chip large 探 3 size=(81.0, 40.0) inner=43.0 need=42.0 fs=23 font=
+legacy large root=(900, 850) win=(846, 530) pos=(27, 160) transform=[X: (0.716102, 0.0), Y: (0.0, 0.716216), O: (1.0, 0.0)]
+click 天光 pos=(797.8093, 606.9189) hit=true local=(1075.0, 624.0)
+toggle=true
+click 返回 pos=(199.8644, 634.1351) hit=true local=(240.0, 662.0)
+closed=true
+scout large win=(846, 530) pos=(27, 160) panel=(0.716949, 0.716949)
+click A pos=(191.8983, 563.6423) hit=true local=(164.8983, 403.6424)
+peek 1 width=96.0
+click 探 1 pos=(80.05424, 704.1644) hit=false local=(53.05424, 544.1644)
+quote=0
+peek 2 width=96.0
+click 探 2 pos=(151.7491, 704.1644) hit=false local=(124.7492, 544.1644)
+quote=0
+peek 3 width=96.0
+click 探 3 pos=(223.4441, 704.1644) hit=false local=(196.4441, 544.1644)
+quote=0
+click 返回 pos=(220.5763, 646.0916) hit=true local=(193.5763, 486.0916)
+returned=true
+exit=0
+c3d7c6be43176d0ad4e4c84826e6c384c743a1ce6816fbd545f50b8e4d5ca18e images/large_chip.png
+b7a8189a0abc39eb4b9044deb59b7be5d2c13429fb4b740a18cb0cb83123d9b8 images/large_new.png
+71eae7a3f07ac8a21aca1292c65e65c94f01853b5f52d6bb6d7748b6b2ee256b images/large_old.png
+08b9962d47fc6807e45c41459e8063d9dad646220a7be61cfaac7099c746f89d images/medium_chip.png
+21250cc9576b5bcc5bed313d24ba2332b7b101412b25f438b7015a2cce043594 images/medium_new.png
+0601f389067d8812722573965094ec3be1cf1005345678457793bd2c7d525299 images/medium_old.png
+00fd47c1951ea8c1eb81af38b4e30782376d3b9cf4cc63f7d5ae028c9b5e69cf second/1600_chip.png
+854f8f1232c8f8283e8e24b0a7582bc12b3bfb5accf20b6ff76b211c23478d2d second/1600_new.png
+928fc9d84515214a234d4dd6e54edf8ef1c11af36c95245f5b42b36a7433a237 second/1600_old.png
+0680802ad6db26e6a72e8bfc10e8bfca07bd922495c2f306e25f966e55a2082b second/900_chip.png
+1f91ee2d3128f18297f0f8d2491447f691e0e9c51365ac23221d2b5dde772200 second/900_new.png
+6515bb9405d65a107b879ed86b74a4f0ad3286296f92c499ffec5b56a091ba29 second/900_old.png
+64250efd515a1bd859c81529b2361db6fda21981eb4e3c117ba589f6d0c33b79 title/earth.png
+054f883096cf5fbc8a90c18637cf6aafa54d646ac0d9df5d8cc502e0054ab096 title/scout.png
