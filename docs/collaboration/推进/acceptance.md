@@ -2,6 +2,10 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+## 12 月 17 日 · 子窗输入验证
+
+采纳 [#1796](https://github.com/oZlUche/packsoudc/pull/1796) 提出的共用送键建议，按[验证方式](验证方式.md#window-input)执行。由[QA-Trial-Viewport](../qa/未解决区/QA-Trial-Viewport.md#shared-input)统一协调，仅约束测试和回放的子窗输入。T27 仍待独立复测，既有开发派单不变。
+
 <a id="bag-to-run"></a>
 ## MOD-02 交件 · MOD-03 实局接线
 
