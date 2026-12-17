@@ -86,7 +86,7 @@ static func intents_of(raw: Variant) -> Dictionary:
 		out = set_sun(out, int(sun["uid"]), String((sun as Dictionary).get("id", "")), String((sun as Dictionary).get("name", "")))
 	var hunt: Variant = d.get(HUNT, {})
 	if hunt is Dictionary and (hunt as Dictionary).get("mains", []) is Array and (hunt as Dictionary).get("seconds", []) is Array:
-		out = set_hunt(out, hunt["mains"], hunt["seconds"])
+		out = set_hunt(out, (hunt as Dictionary).get("mains", []), (hunt as Dictionary).get("seconds", []))
 	return out
 #endregion
 
