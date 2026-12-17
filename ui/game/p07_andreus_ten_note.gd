@@ -16,7 +16,7 @@ static func for_page(run: RunState, node: MapNode) -> P07AndreusTenNote:
 		rows.append(dodge)
 	var n := P07AndreusTen.insight(run, node)
 	if n > 0:
-		rows.append(P07AndreusTen.insight_line(n))
+		rows.append(P07AndreusTen.insight_line(n, P07AndreusTen.foe_first(run, node)))
 	var tier := P07AndreusTen.foretell(run, node)
 	if tier != "":
 		rows.append(P07AndreusTen.tx("foretell") % P07AndreusTen.tx(tier))

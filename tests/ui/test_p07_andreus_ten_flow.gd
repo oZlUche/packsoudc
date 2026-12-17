@@ -65,6 +65,10 @@ static func frame_probe(t: TestCase, root: Window) -> void:
 		var cost := row["line"] as Label
 		var want := ("倒计时 %d → %d · 洞察 0 → 2" if lang == "zh" else "Countdown %d → %d · Insight 0 → 2") % [left0, left0 - 2] \
 			if left0 >= 0 else ("洞察 0 → 2" if lang == "zh" else "Insight 0 → 2")
+		var first := P07AndreusTen.foe_first(run, tgt)
+		if first >= 0:
+			want += (" · 敌方首击 %s → %s 秒" if lang == "zh" else " · Foe's first strike %s → %s s") % [P07AndreusTen._secs(first),
+				P07AndreusTen._secs(first + StatMath.from_float(0.8))]
 		t.eq([cost.visible, cost.text, (row["ok"] as Button).disabled, run.travel.clock.total], [true, want, false, clock0],
 			"%s：选「付 2」只给看代价，没扣" % lang)
 		(row["ok"] as Button).pressed.emit()
@@ -94,7 +98,10 @@ static func frame_page(t: TestCase, root: Window) -> void:
 	t.check(Support.walk_to(flow, tgt.id, GameFlow.Screen.PREBATTLE), "走进目标 %d" % tgt.id)
 	var pre = g.overlay()
 	var note: P07AndreusTenNote = pre.ten_note() if pre != null else null
-	t.eq(note.lines() if note != null else [], ["闪避 5%（1 层 5%）", "洞察 2/5 · 敌方首击晚 0.8 秒"], "侦察一行：闪避、洞察")
+	var first := P07AndreusTen.foe_first(run, tgt)
+	t.check(first >= 0, "预演：敌人有定时攻击（首击 %s 秒）" % P07AndreusTen._secs(first))
+	t.eq(note.lines() if note != null else [], ["闪避 5%（1 层 5%）", "洞察 2/5 · 敌方首击 %s → %s 秒" % [P07AndreusTen._secs(first),
+		P07AndreusTen._secs(first + StatMath.from_float(0.8))]], "侦察一行：闪避、洞察与首击预演")
 	var key: Button = pre.chaos_button() if pre != null else null
 	t.not_null(key, "有「趁乱脱身」")
 	if key == null:

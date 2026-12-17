@@ -565,6 +565,8 @@ const TEXT := {
 	X_STALE: {"zh": "这一页已经变了", "en": "This page has changed"},
 	"insight": {"zh": "洞察 %d/5", "en": "Insight %d/5"},
 	"first_late": {"zh": "敌方首击晚 %s 秒", "en": "Foe's first strike %s s later"},
+	"first_at": {"zh": "敌方首击 %s → %s 秒", "en": "Foe's first strike %s → %s s"},
+	"no_timed": {"zh": "敌方没有定时攻击，首击不变", "en": "The foe has no timed attack; no change"},
 	"marks": {"zh": "暗记 %d", "en": "Marks %d"},
 	"probe_head": {"zh": "探头", "en": "Peek"},
 	"probe_key": {"zh": "付 %d", "en": "Pay %d"},
@@ -590,11 +592,42 @@ static func tx(key: String) -> String:
 	return UiText.pick(TEXT[key], key) if TEXT.has(key) else key
 
 
-## 洞察那一行：「洞察 2/5 · 敌方首击晚 0.8 秒」
-static func insight_line(n: int) -> String:
+## 洞察那一行：「洞察 2/5 · 敌方首击 1.2 → 2.0 秒」；不知道敌人（[param first] < -1）写「晚 0.8 秒」；
+## 敌人没有自主定时攻击（[param first] = -1）照实说
+static func insight_line(n: int, first: int = -2) -> String:
 	if n <= 0:
 		return ""
-	return "%s · %s" % [tx("insight") % n, tx("first_late") % String.num(float(C.INSIGHT_STEP * n) / 10.0, 1)]
+	var head := tx("insight") % n
+	if first == -1:
+		return "%s · %s" % [head, tx("no_timed")]
+	if first < -1:
+		return "%s · %s" % [head, tx("first_late") % String.num(float(C.INSIGHT_STEP * n) / 10.0, 1)]
+	return "%s · %s" % [head, tx("first_at") % [_secs(first), _secs(first + P07AndreusTenInsight.delay_of(n))]]
+
+
+static func _secs(t: int) -> String:
+	return String.num(StatMath.to_float(t), 1)
+
+
+## 预演：敌方自主定时攻击最早的首击时刻（按公开属性排进时间轮，不掷骰、不开打、不读真实战报；-1 = 没有这类攻击）
+static func foe_first(run: RunState, node: MapNode) -> int:
+	if run == null or node == null or not EnemyKit.has_enemy(node.content):
+		return -1
+	var enemy := EnemyKit.spec_of(node.content, run.enemies, run.events.pool, run.items)
+	if enemy == null:
+		return -1
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 0
+	var them := CombatantRuntime.from_spec(enemy, 1)
+	BattleContext.create(CombatantRuntime.from_spec(BattleCompiler.compile_board(null), 0), them, rng)
+	var best := -1
+	for r in them.rules:
+		var rt := r as RuleRuntime
+		if P07AndreusTenInsight._timed_weapon(them, rt):
+			var at := int(rt.state[CooldownCadence.READY_AT])
+			if best < 0 or at < best:
+				best = at
+	return best
 
 
 static func chaos_why_text(why: String) -> String:

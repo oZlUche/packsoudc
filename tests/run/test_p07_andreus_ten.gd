@@ -223,6 +223,8 @@ static func run_insight_fight(t: TestCase) -> void:
 		times[on] = fires
 	var a0: Array = times[false]
 	var a1: Array = times[true]
+	if not a0.is_empty():
+		t.eq(P07AndreusTen.foe_first(run, tgt), int(a0[0]), "预演的首击 = 真打时敌方第一次出手（%s 秒）" % P07AndreusTen._secs(int(a0[0])))
 	if a0.size() >= 2 and a1.size() >= 2:
 		t.eq(int(a1[0]) - int(a0[0]), P07AndreusTenInsight.delay_of(2), "首动晚 0.8 秒（%s → %s）" % [a0[0], a1[0]])
 		t.eq(int(a1[1]) - int(a1[0]), int(a0[1]) - int(a0[0]), "第二次出手间隔不变")
