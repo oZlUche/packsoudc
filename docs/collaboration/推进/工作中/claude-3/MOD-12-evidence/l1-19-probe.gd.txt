@@ -1,0 +1,47 @@
+## MOD-12 对照探针（只在 L1-19 4bd2d9b4b 的临时副本里跑，不进任何分支的代码）：
+## 复制到 tests/run/test_mod12_probe_bags.gd，跑 run_tests.gd -- test_mod12_probe_bags
+## 问的是：借包开关关掉以后，已经借出去的包还不还得回去（旧档里有借包、下一次登录时开关已关）
+extends RefCounted
+
+const Trip := preload("res://tests/run/test_p07_expedition_bags_trip.gd")
+
+
+static func _loans(items: Array) -> int:
+	return items.filter(func(i: Variant) -> bool: return P07ExpeditionBags.is_loan(i as ItemInstance)).size()
+
+
+static func run_off_return(t: TestCase) -> void:
+	t.begin("MOD-12 对照 · L1-19 借包关停：不再借，已借的照还")
+	var c := TestSupport.load_content("free_mode", ["characters"])
+	var ch := Trip._ch(c, &"brutus")
+	var meta := MetaState.new()
+	var b := Trip._board(c, meta, ch)
+	t.eq(_loans(b.items()), 3, "开着时借了三只")
+	P07ExpeditionBags.depart(meta, ch, "old-run", b)
+	var a := P07ExpeditionBags.loan_on(b, "A")
+	var knife := Trip._make(c, meta, &"knife")
+	t.check(b.place(knife, a.origin, 0), "小刀放进借包 A")
+	var s := GameSettings.new()
+	s.expedition_bags = false
+	t.eq(P07ExpeditionBags.on(s.expedition_bags, ch, false), false, "关了：这一页不再借")
+	var meta2 := MetaState.from_dict(JSON.parse_string(JSON.stringify(meta.to_dict())), c.items)
+	t.eq(P07ExpeditionBags.next_trip(meta2, ch), 2, "第二次登录：旧的借包记账还在（不清、不补）")
+	var r := RunResult.new()
+	r.outcome = &"extracted"
+	r.run_id = "old-run"
+	r.board_size = b.size
+	for it in b.items():
+		if not (it as ItemInstance).is_pinned():
+			r.carried.append(it)
+	var got := meta2.absorb(r)
+	t.check(not got.has("duplicate"), "关停后照常结算")
+	t.eq(_loans(meta2.rack.items()), 0, "借包不进包架")
+	t.eq(_loans(meta2.board.items() if meta2.board != null else []), 1, "空借包当场收回，只留垫着小刀的 A")
+	meta2.store_all()
+	t.eq(_loans(meta2.warehouse.items()) + _loans(meta2.rack.items()), 0, "一键置入：借包还回去，不进仓库包架")
+	t.eq(meta2.warehouse.items().filter(func(i: Variant) -> bool: return (i as ItemInstance).def.id == &"knife").size(), 1, "小刀照常进仓库")
+	var loan := P07ExpeditionBags.loan_on(Trip._board(c, meta2, ch), "B")
+	var before := meta2.rack.item_count()
+	t.check(meta2.put_bag(loan), "关停后借包「回包架」= 还回去")
+	t.eq(meta2.rack.item_count(), before, "包架没多")
+	t.eq(P07ExpeditionBags.refuse(loan) != "", true, "关停后借包本体照样不卖不拆")
