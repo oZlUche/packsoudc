@@ -66,13 +66,18 @@ const TEXT := {
 	"l_blow_dodged": {"zh": "%s 秒 敌方出手：抽样 %s 闪过（仍算敌方出手）", "en": "%s s foe acts: roll %s, dodged (still the foe's act)"},
 	"l_dot": {"zh": "%s 秒 敌方只受持续伤害：还没自主出手", "en": "%s s the foe only takes damage over time: no act of its own yet"},
 	"l_replay": {"zh": "%s 秒 重发：回到第一次结果，不再结算", "en": "%s s sent again: the first result back, nothing settled again"},
-	"r_first": {"zh": "首动：我 %s 秒 · 敌 %s 秒（%s）", "en": "First acts: me %s s · foe %s s (%s)"},
+	"r_first": {"zh": "预计首动：我 %s 秒 · 敌 %s 秒（%s）", "en": "Expected first acts: me %s s · foe %s s (%s)"},
+	"r_actual": {"zh": "实际首动：我 %s · 敌 %s", "en": "Actual first acts: me %s · foe %s"},
+	"r_actual_who": {"zh": "（%s）", "en": " (%s)"},
+	"at_sec": {"zh": "%s 秒", "en": "%s s"},
+	"not_yet": {"zh": "未到", "en": "not yet"},
+	"no_act": {"zh": "未自主出手", "en": "has not acted"},
 	"lead_me": {"zh": "我早 %s 秒", "en": "me %s s earlier"},
 	"lead_foe": {"zh": "敌早 %s 秒", "en": "foe %s s earlier"},
 	"lead_tie": {"zh": "同刻", "en": "same moment"},
 	"r_wait": {"zh": "乘机加伤：%s，合计 +%s", "en": "Wait extra: %s, +%s in all"},
 	"r_wait_none": {"zh": "乘机加伤：还没有自主命中", "en": "Wait extra: no own hit yet"},
-	"r_diff": {"zh": "两栏对照：偷袭少削 %s 生命 · 首动差多 %s 秒 · 乘机多 %s", "en": "Side by side: the ambush cuts %s less · %s s more lead · Wait %s more"},
+	"r_diff": {"zh": "两栏对照：偷袭少削 %s 生命 · 预计首动差多 %s 秒 · 乘机多 %s", "en": "Side by side: the ambush cuts %s less · %s s more expected lead · Wait %s more"},
 	"r_guess": {"zh": "你猜%s，实际%s：%s（不影响判定）", "en": "You guessed %s, it was %s: %s (not judged)"},
 	"r_guess_wait": {"zh": "你猜%s，揭晓后对照", "en": "You guessed %s; compared once shown"},
 	"who_me": {"zh": "我先出手", "en": "me first"},
@@ -93,7 +98,7 @@ const TEXT := {
 	"r_hints": {"zh": "提示已全部给出", "en": "All hints shown"},
 	"h_title": {"zh": "提示 %s / 2", "en": "Hint %s / 2"},
 	"h_met": {"zh": "都满足了。", "en": "All met."},
-	"h_who": {"zh": "谁先出手？敌方首动 %s 秒，你 %s 秒。", "en": "Who acts first? The foe at %s s, you at %s s."},
+	"h_who": {"zh": "谁先出手？预计敌方首动 %s 秒，你 %s 秒。", "en": "Who acts first? Expected: the foe at %s s, you at %s s."},
 	"h_rush": {"zh": "抢先一步让你早 %s 秒：%s 秒 → %s 秒，敌方仍是 %s 秒。", "en": "Rush makes you %s s earlier: %s s → %s s; the foe stays at %s s."},
 }
 
@@ -393,6 +398,28 @@ func first_line(sd: Dictionary) -> String:
 	return tx("r_first") % [sec(int(sd["me_at"])), sec(int(sd["foe_at"])), who]
 
 
+## QA-Faithless-Scout T26 (Codex clock-26, A): the first own acts actually shown so far. Damage over time is not an act;
+## a side not shown yet reads "not yet", and once every event is shown a side that never acted reads "has not acted".
+## The lead in brackets only when both acted (same moment = tie) or one acted and the other never did
+func actual_line(sd: Dictionary) -> String:
+	var all_shown := int(sd["shown"]) >= int(sd["count"])
+	var me := int(sd["first_me"])
+	var fo := int(sd["first_foe"])
+	var part := func(t: int) -> String:
+		if t >= 0:
+			return tx("at_sec") % sec(t)
+		return tx("no_act") if all_shown else tx("not_yet")
+	var line := tx("r_actual") % [part.call(me), part.call(fo)]
+	var who := ""
+	if me >= 0 and fo >= 0:
+		who = tx("lead_tie") if me == fo else (tx("lead_me") % sec(fo - me) if me < fo else tx("lead_foe") % sec(me - fo))
+	elif all_shown and me >= 0:
+		who = tx("who_me")
+	elif all_shown and fo >= 0:
+		who = tx("who_foe")
+	return line + (tx("r_actual_who") % who if who != "" else "")
+
+
 ## Wait's extra of a column, apart from the first acts
 func wait_line(sd: Dictionary) -> String:
 	if (sd["waits"] as Array).is_empty():
@@ -560,6 +587,7 @@ func _column_out(title_key: String, sd: Dictionary, ink: Color) -> void:
 	for line in side_lines(sd):
 		_line_in(_right, line, 15, ink)
 	_line_in(_right, first_line(sd), 15, ink)
+	_line_in(_right, actual_line(sd), 15, ink)
 	_line_in(_right, wait_line(sd), 15, ink)
 
 
