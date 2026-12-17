@@ -112,6 +112,8 @@ func _init() -> void:
 			if refit:
 				# Keep a continuous warm edge on the lighter bone and steel.
 				Bake._ink_edge(result,minf(1.0,0.64*px/60.0))
+			if base_id == "mithril_ingot":
+				_soften_mithril_highlights(result)
 			if not _validate_cells(result,def,span,px):
 				quit(1)
 				return
@@ -180,6 +182,17 @@ static func _guard(body: Image, strip: Image, canvas: Vector2i, px: int) -> Imag
 	out.blend_rect(body, Rect2i(Vector2i.ZERO, body.get_size()), Vector2i(roundi((canvas.x-px)*0.5), 0))
 	out.fix_alpha_edges()
 	return out
+
+
+## 秘银锭保留原稿。只压缩高亮区，四周倒角和星印仍按原来的明暗关系显示。
+static func _soften_mithril_highlights(img: Image) -> void:
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			var light := c.get_luminance()
+			if c.a > 0.0 and light > 0.72:
+				var scale := 1.0 - 0.32 * (light - 0.72) / light
+				img.set_pixel(x, y, Color(c.r * scale, c.g * scale, c.b * scale, c.a))
 
 
 static func _finish_weapon(icon: Image, refit: bool) -> void:
