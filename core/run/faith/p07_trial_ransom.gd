@@ -110,7 +110,7 @@ static func _changed(t: Dictionary, b: Dictionary) -> void:
 	b["tver"] = int(b["tver"]) + 1
 
 
-static func _send(t: Dictionary, b: Dictionary, q: Dictionary, kind: String) -> Dictionary:
+static func _send(b: Dictionary, q: Dictionary, kind: String) -> Dictionary:
 	var r := M.deal(b["s"], q)
 	b["s"] = r["state"]
 	var res: Dictionary = r["res"]
@@ -182,23 +182,23 @@ static func act_on(t: Dictionary, b: Dictionary, a: Array) -> Dictionary:
 			var q := {"req": "r%d" % int(b["req_no"]), "price": int(cfg(t)["price"]), "tray": rows_of(t, b["tray"]),
 				"cards": CARDS.duplicate(), "haggle_on": bool(b["haggle_on"])}
 			b["last"] = q
-			return _send(t, b, q, "confirm")
+			return _send(b, q, "confirm")
 		"resend":
 			if (b["last"] as Dictionary).is_empty():
 				return _bad(W_NO_REQ)
-			return _send(t, b, (b["last"] as Dictionary).duplicate(true), "resend")
+			return _send(b, (b["last"] as Dictionary).duplicate(true), "resend")
 		"reload":
 			if (b["last"] as Dictionary).is_empty():
 				return _bad(W_NO_REQ)
 			b["s"] = read_state(JSON.stringify(b["s"]))
-			return _send(t, b, (b["last"] as Dictionary).duplicate(true), "reload")
+			return _send(b, (b["last"] as Dictionary).duplicate(true), "reload")
 		"new":
 			if not dealt:
 				return _bad(W_NO_ACT)
 			b["req_no"] = int(b["req_no"]) + 1
 			var q := {"req": "r%d" % int(b["req_no"]), "price": int(cfg(t)["price"]), "tray": rows_of(t, b["tray"]),
 				"cards": CARDS.duplicate(), "haggle_on": bool(b["haggle_on"])}
-			return _send(t, b, q, "new")
+			return _send(b, q, "new")
 		_:
 			return _bad(W_BAD)
 	return {"ok": true, "why": W_OK, "res": {}}
@@ -241,7 +241,7 @@ static func copy_of(t: Dictionary) -> Dictionary:
 static func original(t: Dictionary) -> Dictionary:
 	var b := base(t)
 	b["tray"] = [KEY_B]
-	_send(t, b, {"req": ORIGINAL_REQ, "price": int(cfg(t)["price"]), "tray": rows_of(t, [KEY_B]), "cards": CARDS.duplicate(),
+	_send(b, {"req": ORIGINAL_REQ, "price": int(cfg(t)["price"]), "tray": rows_of(t, [KEY_B]), "cards": CARDS.duplicate(),
 		"haggle_on": false}, "confirm")
 	return b
 
@@ -395,7 +395,8 @@ static func result(t: Dictionary) -> Dictionary:
 	var mine := side(b)
 	mine["tray"] = (b["tray"] as Array).duplicate()
 	mine["haggle_on"] = bool(b["haggle_on"])
-	mine["preview"] = plan_of(t, b, bool(b["haggle_on"]))
+	# once dealt, the receipt is what the scale shows (the plan with the copy's new Wits would read differently)
+	mine["preview"] = receipt(b).duplicate(true) if bool(mine["dealt"]) else plan_of(t, b, bool(b["haggle_on"]))
 	mine["quote"] = (b["quote"] as Dictionary).duplicate(true)
 	mine["stale"] = not (b["quote"] as Dictionary).is_empty() and int(b["quote"]["tver"]) != int(b["tver"])
 	mine["log"] = (b["log"] as Array).duplicate(true)
