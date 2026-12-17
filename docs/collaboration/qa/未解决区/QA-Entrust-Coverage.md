@@ -79,3 +79,13 @@ Godot 4.7.1 无头筛选 test_mod01 和 test_p06 test_settings 分别通过 125�
 [fix-05 #1816](https://github.com/oZlUche/packsoudc/pull/1816) 已交件，代码 542e0f3ce，头 e758f1ed555da244489a33ffd6aacc4bb323dd69。[简报](https://github.com/oZlUche/packsoudc/blob/e758f1ed555da244489a33ffd6aacc4bb323dd69/docs/collaboration/推进/2026-12-17-claude-main-full-red.md) 自测 60698 项、441 套件、退出 0。检验线请核原六项及 13 条警告差集、四字体与保存反馈标签两种颜色和布局、field_kit 与 #1364 重合范围。独立复测未出，暂不合并或关闭相关 PR。退出日志沿本页上节，不并入字集修复。
 
 [MOD-03 A2 #1793](https://github.com/oZlUche/packsoudc/pull/1793) 补充 [03a91e9b2 两套新入口的日志](../../../reports/testing/evidence/2026-12-17-soup-soil-workshop/results.txt)。核心 test_mod03_bag_plan 54 项，退出时 ObjectDB 38454、资源 3902。图形 test_mod03_bag_plan_ui 31 项，退出时 ObjectDB 10806、资源 5200、纹理 RID 4。两次退出 0。请沿 #qa-1807 对照这两套自己的临时局与窗口，预期原断言和焦点保留、结束可释放。单轮不判持续增长，未证实实局泄漏。仅影响退出清理结论。
+
+<a id="exit-1817"></a>
+### 12 月 17 日 · 三份 fix-05 候选与 MOD-03 A2 复测
+
+[独立报告、日志及复现脚本](../../../reports/testing/2026-12-17-qa-exit-garden.md)。以下只交主线核对应范围，未合并候选。
+
+- [#1811](https://github.com/oZlUche/packsoudc/pull/1811) 3db649255 单文件三轮 114 项，轮末均 2544，退出干净，MOD-01 收尾通过。旧包裹单跑仍报残留，单列。
+- [#1812](https://github.com/oZlUche/packsoudc/pull/1812) 719d2f7d7 运行模块单测三轮 786 项稳定，合跑 921 项通过。仅进地图不打开设置也保留一个局，跨轮未叠加，设置及面板关闭后均释放。通过本次消除临时局累积的范围，地图末局及图形退出仍跟踪。进入地图失败的提前返回未触发，建议与正常路径共用收尾。
+- [#1816](https://github.com/oZlUche/packsoudc/pull/1816) e758f1ed5 六项失败、内容两项、静态警告及保存反馈定向通过。与 #1364 的 field_kit 文件一致，变更日志另核。全量仅修复方自测。
+- [MOD-03 A2 #1793](https://github.com/oZlUche/packsoudc/pull/1793) 03a91e9b2，头 a44ff06c2。两套独立复现逐轮增长，核心跟踪 18 个局，释放后仍增长，界面四个引用中每轮仅局存活。保留原单待修，核重试出发和战斗结束后仍持局的引用，保留焦点、存读和原断言。未归因为正式实局问题。

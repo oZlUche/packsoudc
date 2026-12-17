@@ -1,0 +1,7 @@
+from fontTools.ttLib import TTFont
+from pathlib import Path
+for p in sorted(Path("g1816/assets/fonts").glob("*")):
+ if p.suffix not in ('.otf','.ttf') or 'cinzel' in p.name:continue
+ def cmap(n):return set(TTFont('g'+n+'/assets/fonts/'+p.name).getBestCmap())
+ a,b=cmap('1808'),cmap('1816')
+ print(p.name,'added',sorted(b-a),'dropped',len(a-b),'餐',ord('餐') in b)
