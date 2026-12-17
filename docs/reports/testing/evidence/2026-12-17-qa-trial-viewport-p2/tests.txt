@@ -1,0 +1,10 @@
+Godot 4.7.1，HOME/TMPDIR=/tmp/gtv2，分支 fix/QA-Trial-Viewport-P2-r1（代码 8eff664c1）
+- /test_qa_trial_viewport.gd（新）：通过 23 项断言
+- 只还原 layout_trial_window.gd、p07_andreus_combos_window.gd、inventory_view.gd：3 / 14 失败 + 1 条 SCRIPT ERROR（窗没有 panel）
+  ✗ 缩 0.5 的面板里 (3, 1) 格中心 → (3, 1)
+  ✗ 缩 0.5 的面板里 (5, 4) 格中心 → (5, 4)
+  ✗ 试摆窗不用内容缩放
+- 相关套件 test_p07_earth_trial_ui、test_p07_andreus_combos_ui、test_p07_earth_convert：随新用例一起 1599 项通过（首轮新用例 4 项按无头窗尺寸 1×1 判失败，已改判法）
+- bash tools/test.sh --full：通过 62041 项断言，451 个套件，SCRIPT ERROR 0；退出 1 来自两项基线
+  · 静态警告 3 条 INTEGER_DIVISION（tools/field_kit/bake.gd:21/24/45）
+  · test_p07_earth_trial_ui 5 条「Attempting to make child window exclusive」ERROR；基线 937d14acf 单跑该套件同样 5 条
