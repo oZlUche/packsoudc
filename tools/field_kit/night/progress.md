@@ -52,3 +52,4 @@
 | 032 | [两版坠星与六件长装备](../../../docs/reports/testing/2026-12-17-field-kit-032.md) | bf46fb4d6 | 8 | 355 / 426 |
 | 034 | [六组成对装备与两把弩](../../../docs/reports/testing/2026-12-17-field-kit-034.md) | c2c906376 | 8 | 363 / 426 |
 | 036 | [双刃、双刺与四件六格装备](../../../docs/reports/testing/2026-12-17-field-kit-036.md) | b33bcce31 | 6 | 369 / 426 |
+| 035 | [两版双生、钢弩与成对装备](../../../docs/reports/testing/2026-12-17-field-kit-035.md) | 121edd1e7 | 8 | 377 / 426 |
