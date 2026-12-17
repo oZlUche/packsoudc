@@ -437,6 +437,15 @@ func trap_focus(gone: Node = null) -> void:
 		f.release_focus()
 
 
+## probe-focus r2：弹窗开着时刷新重建的底部小块（探头、已脱身）原先加在最后、压到弹窗上面（也接得到鼠标）：挪到最底下那个遮罩下面
+func _below_shades(c: Node) -> void:
+	for s in get_children():
+		if s != c and s.has_meta(MODAL_SHADE) and not s.is_queued_for_deletion():
+			if c.get_index() > s.get_index():
+				move_child(c, s.get_index())
+			return
+
+
 func _on_child_out(n: Node) -> void:
 	if n.has_meta(MODAL_SHADE) or not _focus_off.is_empty():
 		trap_focus(n)
@@ -1081,6 +1090,7 @@ func _refresh_stay() -> void:
 	if _stay == null or not is_instance_valid(_stay):
 		_stay = P07EncounterActionsStay.new(flow)
 		add_child(_stay)
+		_below_shades(_stay)
 
 
 ## P07-L1-18：站在目标旁边、持探头 = 底部「探头」那块；每次刷新按现在的样子重建（付过、走开、目标打完就变或收掉）
@@ -1095,6 +1105,7 @@ func _refresh_probe() -> void:
 		_probe = P07AndreusTenProbe.new(flow)
 		_probe.blocked = shade_open     # probe-focus r2：开着遮罩弹窗时档位、「确认」按了不算
 		add_child(_probe)
+		_below_shades(_probe)
 
 
 ## QA-Action-Ledger probe-focus：地图上开着要先处理的弹窗（背包、确认、暂停、规则、询问、选牌、教学）

@@ -238,6 +238,17 @@ static func frame_modal(t: TestCase, root: Window) -> void:
 		t.eq([o == null or top.is_ancestor_of(o), _outside(map2, top), ok.get_focus_mode_with_override(),
 			(row["keys"][1] as Button).get_focus_mode_with_override()], [true, 0, Control.FOCUS_NONE, Control.FOCUS_NONE],
 			"%s：选牌窗开着：焦点不在背后；整屏能接焦点的只剩选牌窗里的；探头档和「确认」实际不接焦点" % lang)
+		map2.refresh()     # 弹窗开着时地图刷新：探头块重建
+		var box2: P07AndreusTenProbe = map2.probe_box()
+		var row2 := box2.row_of(tid) if box2 != null else {}
+		t.eq([box2 != null and box2.get_index() < top.get_index(), _outside(map2, top),
+			(row2["ok"] as Button).get_focus_mode_with_override() if not row2.is_empty() else -1],
+			[true, 0, Control.FOCUS_NONE], "%s：选牌窗开着时刷新：重建的探头块排在弹窗底下（不压在弹窗上、点不到），仍不接焦点" % lang)
+		if not row2.is_empty():
+			box = box2
+			row = row2
+			ok = row["ok"] as Button
+			box.failed(tid, 2, false)     # 刷新会清掉选档；按重建后的样子选回「付 2」再接着测
 		W._unblock(t, tmp)
 		ok.pressed.emit()
 		(row["keys"][0] as Button).pressed.emit()
