@@ -68,9 +68,9 @@ static func table() -> String:
 		for e in [true, false]:
 			for m in [true, false]:
 				var res := K.resolve({K.EYE_KEY: e, K.MARK_KEY: m})
-				var s := pool(n)
-				var look := R.mark_look(res, s, 1)
-				var r := R.submit(res, s, R.ticket(res, s, "h1", 1, true), {"left": 3, "has_eye": true})
+				var s0 := pool(n)
+				var look := R.mark_look(res, s0, 1)
+				var r := R.submit(res, s0, R.ticket(res, s0, "h1", 1, true), {"left": 3, "has_eye": true})
 				var s1: Dictionary = r["state"]
 				var offer: Array = r["res"].get("offer", [])
 				var chosen := "—"
@@ -84,7 +84,7 @@ static func table() -> String:
 					taken.append(String((t as Dictionary)["key"]))
 				lines.append("| %d | %s | %s | %s | %s | %s | %d | %s | %s | %s |" % [n, "开" if e else "关", "开" if m else "关",
 					String(look["tier"]) if String(look["tier"]) != "" else "—", String(look["why"]) if look["why"] != "" else "通过",
-					_names(s, offer), int(r["res"].get("pay", 0)), chosen, _names(s1, taken), _names(s1, s1["pool"])])
+					_names(s0, offer), int(r["res"].get("pay", 0)), chosen, _names(s1, taken), _names(s1, s1["pool"])])
 	lines.append_array(["", "## 缺键与坏值", "", "| 配置 | 开发覆盖 | 眼力键 | 预告键 |", "|---|---|---|---|"])
 	var cases: Array = [[{}, {}], [{K.EYE_KEY: "yes"}, {}], [{K.MARK_KEY: 0}, {}], [{}, {K.MARK_KEY: false}], [{K.EYE_KEY: false}, {K.EYE_KEY: true}]]
 	for c in cases:
