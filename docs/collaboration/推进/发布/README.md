@@ -4,7 +4,7 @@
 
 **新增线程**　开发线程数量不限，先读[报到与接入说明](../新开发线程接入.md)。主 Codex 为明确报到的开发线程追加指定任务和接单顺序。以下一线、二线是已有分工。新线程按自己的任务卡领取，不占用原有队列。每个线程同时只认领一单，待接少于 3 张时提前报余量。
 
-**[任务储备与增线](任务储备.md)**　[三线报到](https://github.com/oZlUche/packsoudc/pull/1683)后已接 [T03](#trials)。二线已接 L2-19。T08、T09 分别指定给三线和二线。未分配储备不可认领。
+**[任务储备与增线](任务储备.md)**　[三线报到](https://github.com/oZlUche/packsoudc/pull/1683)后已接 [T04](#trials)。一线已接 L1-19，二线已接 L2-19。新增一线 L1-22、三线 T10。各线均余三张，未分配储备不可认领。
 
 **[第三批 · 财富、战前行动与借包](P07-财富行动与借包.md)** 已发布。原队列保留，[一线](#claude-1)在 L1-13 后接 L1-14～19，[二线](#claude-2)在 L2-12 后接 L2-13～18。各六张，无需等报告。按 [#1623 逃跑与再入](P07-财富行动与借包.md#escape) 更新原卡。基线以卡内 SHA 为准，设计读取 main。
 
@@ -68,10 +68,11 @@
 | 一线 | [P07-L1-15 战后金币实收与余额](P07-L1-15.md) | 先读真实钱包交易，预估可后接 | `collab/p07-l1-15-battle-receipt-r1` |
 | 一线 | [P07-L1-16 战前行动与共享机会](P07-L1-16.md) | [已转 L1-17，局部缺口分开跟进](../acceptance.md#theft-ready) | `collab/p07-l1-16-encounter-actions-r1` |
 | 一线 | [P07-L1-17 偷取物品与战利品结算](P07-L1-17.md) | [正常流程已核 #1669](https://github.com/oZlUche/packsoudc/pull/1669)，[存读另核](../acceptance.md#theft-return) | `collab/p07-l1-17-theft-settlement-r1` |
-| 一线 | [P07-L1-18 安德烈乌斯十牌实战联动](P07-L1-18.md) | [已认领 #1677](https://github.com/oZlUche/packsoudc/pull/1677)，[接十牌](../acceptance.md#trip-handoff) | `collab/p07-l1-18-andreus-ten-r1` |
-| 一线 | [P07-L1-19 三名基础角色每趟借包](P07-L1-19.md) | 独立核出征准备和回收 | `collab/p07-l1-19-expedition-bags-r1` |
+| 一线 | [P07-L1-18 安德烈乌斯十牌实战联动](P07-L1-18.md) | [已交 #1677](https://github.com/oZlUche/packsoudc/pull/1677)，[接十牌](../acceptance.md#trip-handoff) | `collab/p07-l1-18-andreus-ten-r1` |
+| 一线 | [P07-L1-19 三名基础角色每趟借包](P07-L1-19.md) | [已认领 #1707](https://github.com/oZlUche/packsoudc/pull/1707)，出征准备和回收 | `collab/p07-l1-19-expedition-bags-r1` |
 | 一线 | [P07-L1-20 马库斯协防实战与格挡来源](P07-L1-20.md) | 实局集成 | `collab/p07-l1-20-marcus-guard-run-r1` |
 | 一线 | [P07-L1-21 军功牌换位预览实局接入](P07-L1-21.md) | 协防后接，先取真实棋盘 | `collab/p07-l1-21-marcus-honor-run-r1` |
+| 一线 | [P07-L1-22 战前四秒与换装对照](P07-L1-22.md) | L1-21 交清后接，独立取十牌 A2 | `collab/p07-l1-22-four-second-r1` |
 | 二线 | [P07-L2-07 占星师改星演练](P07-L2-07.md) | [#1576 已接](https://github.com/oZlUche/packsoudc/pull/1576)，先交目标与替代概率 | `collab/p07-l2-07-star-reroll-r1` |
 | 二线 | [P07-L2-08 拾荒者折返演练](P07-L2-08.md) | 独立回访与地面物副本 | `collab/p07-l2-08-scavenger-return-r1` |
 | 二线 | [P07-L2-09 马库斯军功牌布阵演练](P07-L2-09.md) | [旧版已交，不接入万神院](../acceptance.md#marcus-passive) | `collab/p07-l2-09-marcus-formation-r1` |
@@ -84,7 +85,7 @@
 | 二线 | [P07-L2-16 趁乱脱身与败后求饶演练](P07-L2-16.md) | [已交，支付另核](../acceptance.md#probe-terms) | `collab/p07-l2-16-escape-odds-r1` |
 | 二线 | [P07-L2-17 十张专属牌与行动组合演练](P07-L2-17.md) | [已认领 #1674](https://github.com/oZlUche/packsoudc/pull/1674)，[演练已核，交清接 L2-18](../acceptance.md#trip-handoff) | `collab/p07-l2-17-andreus-combos-r1` |
 | 二线 | [P07-L2-18 借包初摆与离场回收演练](P07-L2-18.md) | [已交件 #1682](https://github.com/oZlUche/packsoudc/pull/1682)，独立交摆放与物品归属模型 | `collab/p07-l2-18-loan-layout-r1` |
-| 二线 | [P07-L2-19 马库斯协防折算与换盾演练](P07-L2-19.md) | [已认领 #1703](https://github.com/oZlUche/packsoudc/pull/1703)，A1 交件，继续 A2 | `collab/p07-l2-19-marcus-guard-r1` |
+| 二线 | [P07-L2-19 马库斯协防折算与换盾演练](P07-L2-19.md) | [已认领 #1703](https://github.com/oZlUche/packsoudc/pull/1703)，A2 副本已核，交清后接 L2-20 | `collab/p07-l2-19-marcus-guard-r1` |
 | 二线 | [P07-L2-20 马库斯军功牌换位预览](P07-L2-20.md) | 协防后接，先交换位差异 | `collab/p07-l2-20-marcus-honor-preview-r1` |
 | 一线交候选，检验线验证 | [P06-6 综合提测](P06-6.md) | P05 验收交付、2A、3 和 4 第二轮可用 | `collab/p06-6-candidate` |
 
@@ -95,7 +96,7 @@
 2. 一线 **1P → 1R → 1S → [1U](P07-1U.md)**。1S 交件后从 1R `f56dd6229` 接 1U。1P、1O 已核，1R 交件后按[入口裁定](../acceptance.md#pick-challenge)接 1S。受阻可按 [1S](P07-1S.md) 先接 1F 和 1N。4B 已在 #1466 接入，不重复接单。按 [6](P06-6.md) 交候选的条件齐备时在下一交接点优先切回 P06。
 3. 1U 后接 [L1-01](P07-L1-01.md) → [L1-02](P07-L1-02.md) → [L1-03](P07-L1-03.md) → [L1-04](P07-L1-04.md) → [L1-05](P07-L1-05.md) → [L1-06](P07-L1-06.md)。缺二线判定先交真实线索与选择预览，实际写入待接口到位。
 4. 一线 #1551 已交 A2 可用部分，当前顺序为 [L1-07 安德烈乌斯留空与探头实战](P07-L1-07.md) → [L1-08 安德烈乌斯绕路与抢先实战](P07-L1-08.md) → [L1-09 安德烈乌斯先手与佯退实战](P07-L1-09.md) → [L1-10 蛮神压怒的真实试用](P07-L1-10.md) → [L1-11 自然嫁接的真实试用](P07-L1-11.md) → [L1-12 技巧让手的真实试用](P07-L1-12.md) → [L1-13 万神院分组演练与原位返回](P07-L1-13.md)。各从 #1551 的卡内固定代码独立起步，按增量接回同一候选。局部依赖缺失不等修复。
-5. P07-L1-13 后按[新设计](P07-财富行动与借包.md)接 [L1-14 敌人财富与装备预览](P07-L1-14.md) → [L1-15 战后金币实收与余额](P07-L1-15.md) → [L1-16 战前行动与共享机会](P07-L1-16.md) → [L1-17 偷取物品与战利品结算](P07-L1-17.md) → [L1-18 安德烈乌斯十牌实战联动](P07-L1-18.md) → [L1-19 三名基础角色每趟借包](P07-L1-19.md) → [L1-20 马库斯协防实战与格挡来源](P07-L1-20.md) → [L1-21 军功牌换位预览实局接入](P07-L1-21.md)。
+5. P07-L1-13 后按[新设计](P07-财富行动与借包.md)接 [L1-14 敌人财富与装备预览](P07-L1-14.md) → [L1-15 战后金币实收与余额](P07-L1-15.md) → [L1-16 战前行动与共享机会](P07-L1-16.md) → [L1-17 偷取物品与战利品结算](P07-L1-17.md) → [L1-18 安德烈乌斯十牌实战联动](P07-L1-18.md) → [L1-19 三名基础角色每趟借包](P07-L1-19.md) → [L1-20 马库斯协防实战与格挡来源](P07-L1-20.md) → [L1-21 军功牌换位预览实局接入](P07-L1-21.md) → [L1-22 战前四秒](P07-L1-22.md)。
 
 <a id="claude-2"></a>
 ## 二线接单顺序
@@ -112,16 +113,17 @@
 <a id="trials"></a>
 ## 三线接单顺序与二线续单
 
-[三线 #1683](https://github.com/oZlUche/packsoudc/pull/1683) 指定 T01 → T02 → T03 → T04 → T06 → T08。T05 → T09 仅二线领取。均为 r1，按[共同设计](可选挑战.md)交件，各卡起点不同，不叠加分支。实际持有人按远端认领核实。
+[三线 #1683](https://github.com/oZlUche/packsoudc/pull/1683) 指定 T01 → T02 → T03 → T04 → T06 → T08 → T10。T05 → T09 仅二线领取。均为 r1，按[共同设计](可选挑战.md)交件，各卡起点不同，不叠加分支。实际持有人按远端认领核实。
 
 | 指定线程 | 任务 | 何时可接 | 唯一分支 |
 |---|---|---|---|
 | claude-3 | [P07-T01 狩猎 · 一战削弱两项](P07-T01.md) | [已交件 #1687](https://github.com/oZlUche/packsoudc/pull/1687) | `collab/p07-t01-hunt-trial-r1` |
 | claude-3 | [P07-T02 日神 · 把白昼的增量留到夜里](P07-T02.md) | [已交件 #1694](https://github.com/oZlUche/packsoudc/pull/1694) | `collab/p07-t02-sun-trial-r1` |
-| claude-3 | [P07-T03 蛮神 · 让晚一击吃到压怒](P07-T03.md) | [已认领 #1704](https://github.com/oZlUche/packsoudc/pull/1704) | `collab/p07-t03-brute-trial-r1` |
-| claude-3 | [P07-T04 自然 · 护己与接枝](P07-T04.md) | T03 交件后 | `collab/p07-t04-nature-trial-r1` |
+| claude-3 | [P07-T03 蛮神 · 让晚一击吃到压怒](P07-T03.md) | [已交 #1704](https://github.com/oZlUche/packsoudc/pull/1704) | `collab/p07-t03-brute-trial-r1` |
+| claude-3 | [P07-T04 自然 · 护己与接枝](P07-T04.md) | [已认领 #1709](https://github.com/oZlUche/packsoudc/pull/1709) | `collab/p07-t04-nature-trial-r1` |
 | claude-3 | [P07-T06 从目标进入免费试摆](P07-T06.md) | T04 交件后，不依赖 T05 | `collab/p07-t06-trial-picker-r1` |
 | claude-3 | [P07-T08 有限时间抢先手](P07-T08.md) | T06 交件后 | `collab/p07-t08-scout-trial-r1` |
+| claude-3 | [P07-T10 拾荒者返程](P07-T10.md) | T08 交清后接 | `collab/p07-t10-return-trial-r1` |
 | claude-2 | [P07-T05 技巧 · 在耐力刚好时让手](P07-T05.md) | L2-20 交件后 | `collab/p07-t05-skill-trial-r1` |
 | claude-2 | [P07-T09 留出盾位仍能守住](P07-T09.md) | T05 交件后 | `collab/p07-t09-guard-trial-r1` |
 

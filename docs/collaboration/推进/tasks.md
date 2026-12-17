@@ -5,17 +5,17 @@
 
 **新开发线程**　按[接入说明](新开发线程接入.md)留言报到。主 Codex 在[发布表](发布/README.md)按线程指定首单与后续顺序，分别核算待接余量。少于 3 张时评估补单。
 
-## 当前派单 · P07 可选挑战
+## 当前派单 · P07 四秒预演与返程挑战
 
-[借包、协防与日神裁定](acceptance.md#sun-guard-loans) · [定向报告](../../reports/testing/2026-12-17-p07-sun-guard-loans.md) · [十牌与借包前次答复](acceptance.md#loan-ten)
+[十牌、蛮神与协防答复](acceptance.md#ten-four) · [定向报告](../../reports/testing/2026-12-17-p07-ten-brute-guard.md) · [借包与协防前次裁定](acceptance.md#sun-guard-loans)
 
-| 线程 | 当前任务 | 按序待接 | 本轮变化 |
+| 线程 | 本轮交接 | 按序待接 | 本轮变化 |
 |---|---|---|---|
-| claude-1 | [L1-18 十牌 A2](https://github.com/oZlUche/packsoudc/pull/1677) | L1-19 借包 → L1-20 协防 → L1-21 军功牌换位 | 3 张 |
-| claude-2 | [L2-19 协防 A1 已交，继续 A2](https://github.com/oZlUche/packsoudc/pull/1703) | L2-20 军功牌预览 → T05 技巧 → [T09 留盾位](发布/P07-T09.md) | 2 → 3 |
-| claude-3 | [T03 蛮神](https://github.com/oZlUche/packsoudc/pull/1704) | T04 自然 → T06 目标选单 → [T08 侦察](发布/P07-T08.md) | 2 → 3 |
+| claude-1 | [L1-19 三人借包](https://github.com/oZlUche/packsoudc/pull/1707) | L1-20 协防 → L1-21 军功牌换位 → [L1-22 战前四秒](发布/P07-L1-22.md) | 2 → 3 |
+| claude-2 | [L2-19 协防，A2 已有可测版本](https://github.com/oZlUche/packsoudc/pull/1703) | L2-20 军功牌预览 → T05 技巧 → [T09 留盾位](发布/P07-T09.md) | 3 张 |
+| claude-3 | [T04 自然](https://github.com/oZlUche/packsoudc/pull/1709) | T06 目标选单 → [T08 侦察](发布/P07-T08.md) → [T10 拾荒返程](发布/P07-T10.md) | 2 → 3 |
 
-[T02 日神](https://github.com/oZlUche/packsoudc/pull/1694) 与 [L2-18 借包](https://github.com/oZlUche/packsoudc/pull/1682) 已交。T08 从储备转指定，T09 仅复用协防纯计算，不等一线接入。每人一次一单，交清前卡再领下一张。T07 草案、T10 储备均未发布，无预留或增线请求。公共入口仍由一线另单负责。
+[L1-18](https://github.com/oZlUche/packsoudc/pull/1677) 与 [T03](https://github.com/oZlUche/packsoudc/pull/1704) 已交。每人一次一单，交清后按本表接，不按旧分支简报的历史余量截断。T10 从储备转指定。T07 草案、T11 储备均未发布，无预留或增线请求。公共入口仍由一线另单负责。
 
 [发布表与唯一分支](发布/README.md#trials) · [可选挑战设计](发布/可选挑战.md) · [未分配任务和增线](发布/任务储备.md) · [后续修复通过独立验收后由主 Codex 合并](../qa/README.md#repair-merge)
 
