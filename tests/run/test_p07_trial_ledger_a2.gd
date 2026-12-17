@@ -104,6 +104,21 @@ static func run_after(t: TestCase) -> void:
 	t.eq([_v(T.chances(trip)), C.copies(trip["led"], C.C_KEEP)], [[3, 3], 0], "a new trip: back at 3/3")
 
 
+## Codex T21 A1 ruling 3: the first paid slip locks its encounter, the things still carried then, the pay and the
+## chances; a later encounter neither fills the gap nor overwrites the result
+static func run_lock(t: TestCase) -> void:
+	var one: Dictionary = T.confirm(_hand(_ready_at_e2()), L.A_SLIP)["state"]
+	t.eq([one["locked"]["enc"], one["locked"]["held"], one["locked"]["left"], T.judge(one)["gap"]], [2, ["silver_nugget"], 2, T.G_ITEMS], "one thing, slipped: locked with 2 left, one missing")
+	var again: Dictionary = T.rechallenge(one)["state"]
+	again = _hand(again)
+	var two: Dictionary = T.confirm(again, L.A_SLIP)["state"]
+	var j := T.judge(two)
+	t.eq([j["enc"], j["held"], j["left"], j["gap"], (two["carried"] as Array).size()], [2, ["silver_nugget"], 2, T.G_ITEMS, 2], "a new encounter's thing fills no gap; the first slip's lock stays")
+	var met: Dictionary = T.confirm(_hand(_hand(_ready_at_e2())), L.A_SLIP)["state"]
+	var later: Dictionary = T.confirm(T.rechallenge(met)["state"], L.A_FREE)["state"]
+	t.eq([T.judge(later)["met"], T.judge(later)["left"], later["locked"] == met["locked"]], [true, 1, true], "met stays met after coming back")
+
+
 static func run_clean(t: TestCase) -> void:
 	var uid0 := ItemInstance._next_uid
 	seed(20261222)

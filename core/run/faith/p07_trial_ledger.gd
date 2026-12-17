@@ -13,7 +13,8 @@
 ## battle, save, item uid or random stream is touched.
 ##
 ## State: {"v", "sample", "led" (the L2-14 ledger), "phase", "rest" ("" / rest / skip), "steps" (receipts), "carried",
-## "dropped", "q" (the last request sent), "fail" (the next write fails once), "n" (request counter)}. Every operation
+## "dropped", "q" (the last request sent), "fail" (the next write fails once), "n" (request counter), "locked" (what the
+## first paid slip settled: enc, held, cost, left, cap)}. Every operation
 ## answers {"ok", "why", "state", "res"} and never changes the state it was given.
 class_name P07TrialLedger
 extends RefCounted
@@ -82,7 +83,7 @@ static func fresh(sample: String = S_BASE) -> Dictionary:
 	var up := C.open_up(led, UP, {"generic": GENERIC})
 	led = up["state"]
 	return {"v": V, "sample": sample if SAMPLES.has(sample) else S_BASE, "led": led, "phase": P_UP, "rest": "",
-		"steps": steps, "carried": [], "dropped": [], "q": {}, "fail": false, "n": 0}
+		"steps": steps, "carried": [], "dropped": [], "q": {}, "fail": false, "n": 0, "locked": {}}
 
 
 static func copy(s: Dictionary) -> Dictionary:
@@ -263,6 +264,12 @@ static func confirm(s0: Dictionary, act: String, q: Dictionary = {}) -> Dictiona
 	(s["steps"] as Array).append(row)
 	if String(res["outcome"]) in [L.O_STAY, L.O_BATTLE]:
 		s["phase"] = P_OUT
+	if act == L.A_SLIP and String(res["outcome"]) == L.O_STAY and (s.get("locked", {}) as Dictionary).is_empty():
+		# Codex T21 A1 ruling 3: the paid slip locks its encounter, the two things still carried then, the pay and
+		# the chances left; a later encounter neither fills a gap nor overwrites this
+		var no := int(res["enc"])
+		s["locked"] = {"enc": no, "held": held_from(s, no), "cost": int(res["cost"]), "left": int(s["led"]["left"]),
+			"cap": int(s["led"]["cap"])}
 	return _done(s, res)
 
 
@@ -410,10 +417,11 @@ static func left_how(s: Dictionary) -> String:
 
 ## {met, gap, held, how, left, cap, short (chances missing for the goal), goal}
 static func judge(s: Dictionary) -> Dictionary:
-	var no := _judged_enc(s)
-	var held := held_from(s, no)
+	var lock: Dictionary = s.get("locked", {})
+	var no := int(lock["enc"]) if not lock.is_empty() else _judged_enc(s)
+	var held: Array = (lock["held"] as Array).duplicate() if not lock.is_empty() else held_from(s, no)
 	var how := left_how(s)
-	var c := chances(s)
+	var c := Vector2i(int(lock["left"]), int(lock["cap"])) if not lock.is_empty() else chances(s)
 	var gap := G_NONE
 	if held.size() < 2:
 		gap = G_ITEMS

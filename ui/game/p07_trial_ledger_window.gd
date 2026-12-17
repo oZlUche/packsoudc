@@ -72,7 +72,7 @@ const TEXT := {
 	"cmp_base": {"zh": "原样", "en": "As it was"},
 	"cmp_mine": {"zh": "这次", "en": "This time"},
 	"cmp_short": {"zh": "付不起", "en": "can't pay"},
-	"cmp_none": {"zh": "未到", "en": "not reached"},
+	"cmp_none": {"zh": "未发生", "en": "did not happen"},
 	"h_n": {"zh": "提示 %d/%d：", "en": "Hint %d/%d: "},
 	"replay": {"zh": "这次确认已经处理过：没有再扣", "en": "This confirm was handled already: nothing charged again"},
 	"t_ambush": {"zh": "偷袭开战", "en": "Ambush"},
@@ -415,24 +415,27 @@ static func _lr(c: Vector2i) -> String:
 ## The comparison, once the second foe's page is left (both sides from the same first fight)
 func compare_lines() -> Array[String]:
 	var out: Array[String] = []
-	if phase() != P07TrialLedger.P_OUT:
+	if phase() != P07TrialLedger.P_OUT and (state.get("locked", {}) as Dictionary).is_empty():
 		return out
 	var base := P07TrialLedger.plan(sample(), P07TrialLedger.K_OTHER, true)
 	var after := _lr(base["after"]) if String(base["how"]) == L.A_SLIP else tx("cmp_short")
 	out.append(tx("g_cmp"))
 	out.append(tx("cmp") % [tx("cmp_base"), _lr(base["before"]), _lr(base["after_two"]), after])
+	# Only the second foe's first encounter counts (Codex T21 A2 ruling 1: a later challenge fills no gap)
 	var mine_before := tx("cmp_none")
 	var mine_two := tx("cmp_none")
+	var first_enc := -1
 	var stolen := 0
 	for row in state["steps"]:
-		if String(row["tag"]) == "enter" and mine_before == tx("cmp_none"):
+		if String(row["tag"]) == "enter" and first_enc < 0:
+			first_enc = int(row["enc"])
 			mine_before = "%d/%d" % [int(row["left"]), int(row["cap"])]
-		if String(row["tag"]) == "tidy":
+		elif String(row["tag"]) == "tidy" and int(row["enc"]) == first_enc:
 			stolen += 1
 			if stolen == 2:
 				mine_two = "%d/%d" % [int(row["left"]), int(row["cap"])]
-	var j := P07TrialLedger.judge(state)
-	var mine_after := _lr(P07TrialLedger.chances(state)) if String(j["how"]) == L.A_SLIP else tx("cmp_none")
+	var lock: Dictionary = state.get("locked", {})
+	var mine_after := "%d/%d" % [int(lock["left"]), int(lock["cap"])] if not lock.is_empty() and int(lock["enc"]) == first_enc else tx("cmp_none")
 	out.append(tx("cmp") % [tx("cmp_mine"), mine_before, mine_two, mine_after])
 	return out
 
