@@ -189,3 +189,8 @@
 ### P07-L1-23 A1 · 协防窗返回后的退出样本
 
 [候选 #1737](https://github.com/oZlUche/packsoudc/pull/1737) · `4d90cabf8ff08716b82ef749d9460fcd52b5dce3` · [步骤与证据](../../../reports/testing/2026-12-17-p07-pantheon-marcus.md)。Godot 4.7.1 无头两套件 96 项通过后报 ObjectDB 11390、资源 5595。中文大字窄版从角色组进入协防，加盾、切人、取盾、Esc 回原行，第九帧后有着色器、纹理、RenderingServer 空引用、ObjectDB 1321 与资源 855 的清理日志。两者均退出 0。预期关窗后正常释放。请随本单区分工具退出顺序与重复开窗时的实际残留，当前样本未证明局内累积，不阻塞其他演练。
+
+<a id="marcus-honor-exit"></a>
+### P07-L1-23 A2 · 连开军功牌与协防
+
+[#1737](https://github.com/oZlUche/packsoudc/pull/1737) · `31129cc73c7040a431cd90f81aa7208999cd9e2c` · [独立操作与退出日志](../../../reports/testing/2026-12-17-p07-road-honor.md)。Godot 4.7.1，无头三套件通过后报告 ObjectDB 52125、资源 5573。中文大字窄版开军功牌、换位、越界、Esc，再开协防并返回，第 11 帧后报着色器、RenderingServer 空引用、ObjectDB 9804 和资源 4264。两者退出码均为 0。与 A1 套件数和过程不同，不能按数字差推算每次开窗的泄漏量。请按原单核工具清理与关窗后资源释放。未观察到回焦失败或出征结果变化。
