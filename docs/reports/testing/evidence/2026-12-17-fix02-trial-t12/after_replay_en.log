@@ -1,0 +1,271 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+STEP 1/25 start
+   ok  opens on the gold start; marked as practice; goal folded; nothing confirmed; the phalera on (3,2)
+   ok  the board: K3 across (1,1)-(2,1), K4 down (1,2)-(1,3), the phalera M on (3,2)
+   ok  the targets by instance and footprint
+   ok  the start lights K1, K2, K3 with 5 free; Drill stated apart
+   ok  undo and hint off; focus on [Confirm spot]
+   ok  main window (1600, 900), seen as (1777.0, 1000.0); the window ([P: (298, 130), S: (1180, 740)]) sits inside what is seen
+STEP 2/25 try
+   ok  the goal line opens (K3, K4, at least 4 free); nothing changes
+STEP 3/25 keys_to_0_2
+     [(3, 3), (2, 3), (1, 3), (0, 3), (0, 2)]
+   ok  arrow keys walk the pointer and the focus together: (3,3) (2,3) (1,3) (0,3) (0,2)
+   ok  pointing only: the phalera stays on (3,2), nothing confirmed
+   ok  preview on (0,2): 5 circle cells, 3 cut off, K3 and K4 lit, 4 free
+   ok  tints: the pointed cell, both targets blue
+STEP 4/25 edge
+   ok  left at the edge: the pointer and the focus stay on (0,2)
+   ok  Tab leaves the board for [Confirm spot]; the pointer stays
+STEP 5/25 confirm_0_2
+     Done: the Phalera on (0,2), K3 and K4 both gain, 4 free cells.
+     Pointing at (0,2): the Phalera is already here; 5 circle cells (3 off the board or missing); lit: K3 (target), K4 (target); 4 free
+     Start (Phalera on (3,2))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 8 cells, 0 cut off
+     Gaining: K1 (2 cells in the circle, one piece), K2 (2 cells in the circle, one piece), K3 (target)
+     In the circle, no gain: S1 (Not a weapon)
+     5 free cells
+     Your spot (Phalera on (0,2))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 5 cells, 3 cut off
+     Gaining: K3 (target), K4 (target, 2 cells in the circle, one piece)
+     4 free cells
+     Gained: K4
+     Kept: K3
+     Lost: K1, K2
+     Free cells: 5 → 4
+     Drill (always on, wherever it stands; not a gain for this goal): Stamina cost -20%, weight -20%
+     Confirmed spots: (3,2) → (0,2)
+   ok  done on (0,2): K3 and K4 gain, 4 free
+   ok  gained K4, kept K3, lost K1 and K2; 5 → 4
+   ok  K4 is two cells in the circle, counted once
+   ok  the phalera moved; history (3,2) → (0,2); hint off once done
+STEP 6/25 mouse_0_1
+   ok  a click points at (0,1) and the keyboard focus follows to the same cell
+   ok  preview: K3 and K4 again, 4 free; the confirmed result stays
+STEP 7/25 confirm_0_1
+     Done: the Phalera on (0,1), K3 and K4 both gain, 4 free cells.
+     Pointing at (0,1): the Phalera is already here; 5 circle cells (3 off the board or missing); lit: K3 (target), K4 (target); 4 free
+     Start (Phalera on (3,2))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 8 cells, 0 cut off
+     Gaining: K1 (2 cells in the circle, one piece), K2 (2 cells in the circle, one piece), K3 (target)
+     In the circle, no gain: S1 (Not a weapon)
+     5 free cells
+     Your spot (Phalera on (0,1))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 5 cells, 3 cut off
+     Gaining: K3 (target), K4 (target)
+     4 free cells
+     Gained: K4
+     Kept: K3
+     Lost: K1, K2
+     Free cells: 5 → 4
+     Drill (always on, wherever it stands; not a gain for this goal): Stamina cost -20%, weight -20%
+     Confirmed spots: (3,2) → (0,2) → (0,1)
+   ok  another answer, also done: (0,1)
+STEP 8/25 taken
+   ok  pointing at K2's cell: can't go there
+     (2,2): can't go there: That cell is taken. The board is unchanged. The last result no longer stands.
+     Pointing at (2,2): can't go there: That cell is taken
+     Drill (always on, wherever it stands; not a gain for this goal): Stamina cost -20%, weight -20%
+     Confirmed spots: (3,2) → (0,2) → (0,1)
+   ok  refused on top with the cell and the reason; the last success no longer stands
+   ok  the board unchanged: still (0,1), history kept
+STEP 9/25 hint_refused
+   ok  hint 1 names the reason
+STEP 10/25 undo_1
+   ok  undo: back on (0,2); refusal, result and hints gone
+STEP 11/25 undo_2
+   ok  undo again: the start; nothing left to undo
+STEP 12/25 silver
+   ok  silver, 7 points, same board; the phalera stays on (3,2)
+   ok  silver's start: four neighbours, K1 and K2 only
+STEP 13/25 silver_0_2
+     Not yet: K3 still missing
+     Pointing at (0,2): the Phalera is already here; 3 circle cells (1 off the board or missing); lit: K4 (target); 4 free
+     Start (Phalera on (3,2))
+     7 Honor · Silver
+     Gains: Damage +5%, Haste +5%, Stamina cost -5%
+     Circle 4 cells, 0 cut off
+     Gaining: K1, K2
+     In the circle, no gain: S1 (Not a weapon)
+     5 free cells
+     Your spot (Phalera on (0,2))
+     7 Honor · Silver
+     Gains: Damage +5%, Haste +5%, Stamina cost -5%
+     Circle 3 cells, 1 cut off
+     Gaining: K4 (target)
+     4 free cells
+     Gained: K4
+     Kept: none
+     Lost: K1, K2
+     Free cells: 5 → 4
+     Drill (always on, wherever it stands; not a gain for this goal): Stamina cost -20%, weight -20%
+     Confirmed spots: (3,2) → (0,2)
+   ok  silver on (0,2): K4 only, K3 sits on a diagonal; not done
+   ok  gained K4, kept none, lost K1 and K2; 5 → 4; both columns at 7
+STEP 14/25 silver_hint1
+   ok  hint 1: still missing K3
+STEP 15/25 silver_hint2
+     Hint 1/2 · Still missing: K3
+     Hint 2/2 · Now Silver; the circle reaches: up, down, left, right
+     Hint 2/2 · At gold (8) the circle also reaches the diagonals; you can switch to the gold start and try again. The Phalera is not moved for you
+   ok  hint 2: silver reaches the four neighbours; gold reaches the diagonals; nothing moved; no third level
+STEP 16/25 to_gold
+   ok  back to gold: the phalera kept on (0,2) with its history; the result cleared
+   ok  same cell at 8: K3 and K4 both lit
+     (0,2): can't go there: That is where it is now. The board is unchanged.
+     This cell as it stands: K3 and K4 both gain, 4 free cells
+     Pointing at (0,2): the Phalera is already here; 5 circle cells (3 off the board or missing); lit: K3 (target), K4 (target); 4 free
+     Drill (always on, wherever it stands; not a gain for this goal): Stamina cost -20%, weight -20%
+     Confirmed spots: (3,2) → (0,2)
+   ok  confirming the spot it stands on: refused as the same spot; the line under it judges that spot at gold: done
+STEP 17/25 bench
+     Not yet: K4 still missing
+     Pointing at (0,2): the Phalera is already here; 5 circle cells (3 off the board or missing); lit: K3 (target); 4 free
+     Start (Phalera on (3,2))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 8 cells, 0 cut off
+     Gaining: K1 (2 cells in the circle, one piece), K2 (2 cells in the circle, one piece), K3 (target)
+     In the circle, no gain: S1 (Not a weapon)
+     5 free cells
+     Your spot (Phalera on (0,2))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 5 cells, 3 cut off
+     Gaining: K3 (target)
+     In the circle, no gain: K4 (Benched)
+     4 free cells
+     Gained: none
+     Kept: K3
+     Lost: K1, K2
+     Free cells: 5 → 4
+     Drill (always on, wherever it stands; not a gain for this goal): Stamina cost -20%, weight -20%
+     Confirmed spots: (3,2) → (0,2)
+   ok  K4 benched: inside the circle but no gain; only K3; not done
+STEP 18/25 tight
+   ok  3 free cells: a copper ingot on B; fresh start on (3,2)
+     Not yet: 2 free cells short
+     Pointing at (0,2): the Phalera is already here; 5 circle cells (3 off the board or missing); lit: K3 (target), K4 (target); 2 free
+     Start (Phalera on (3,2))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 8 cells, 0 cut off
+     Gaining: K1 (2 cells in the circle, one piece), K2 (2 cells in the circle, one piece), K3 (target)
+     In the circle, no gain: S1 (Not a weapon)
+     3 free cells
+     Your spot (Phalera on (0,2))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 5 cells, 3 cut off
+     Gaining: K3 (target), K4 (target, 2 cells in the circle, one piece)
+     2 free cells
+     Gained: K4
+     Kept: K3
+     Lost: K1, K2
+     Free cells: 3 → 2
+     Drill (always on, wherever it stands; not a gain for this goal): Stamina cost -20%, weight -20%
+     Confirmed spots: (3,2) → (0,2)
+   ok  (0,2): both targets gain but 2 free, 2 short
+STEP 19/25 tight_hints
+     Hint 1/2 · 2 free cells now, 4 needed
+     Hint 2/2 · Now Gold; the circle reaches: up, down, left, right, the four diagonals
+     Hint 2/2 · On a bag the Phalera takes a bag cell; off the bags it takes none
+   ok  hints: 2 free of 4; gold reaches four neighbours and diagonals; on a bag the phalera takes a cell
+STEP 20/25 tight_2_0
+     Not yet: K4 still missing, 1 free cells short
+     Pointing at (2,0): the Phalera is already here; 5 circle cells (3 off the board or missing); lit: K1, K3 (target); 3 free
+     Start (Phalera on (3,2))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 8 cells, 0 cut off
+     Gaining: K1 (2 cells in the circle, one piece), K2 (2 cells in the circle, one piece), K3 (target)
+     In the circle, no gain: S1 (Not a weapon)
+     3 free cells
+     Your spot (Phalera on (2,0))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 5 cells, 3 cut off
+     Gaining: K1, K3 (target, 2 cells in the circle, one piece)
+     3 free cells
+     Gained: none
+     Kept: K1, K3
+     Lost: K2
+     Free cells: 3 → 3
+     Drill (always on, wherever it stands; not a gain for this goal): Stamina cost -20%, weight -20%
+     Confirmed spots: (3,2) → (0,2) → (2,0)
+   ok  (2,0) off the bags: 3 free, still 1 short, and K4 out of reach
+STEP 21/25 masked
+   ok  pointing at the missing cell: can't go there
+     (7,2): can't go there: That cell is missing. The board is unchanged.
+     Pointing at (7,2): can't go there: That cell is missing
+   ok  refused: missing cell; no earlier result to drop
+STEP 22/25 bronze
+     Not yet: bronze only marks cells, no gain, K3 still missing
+     Pointing at (0,2): the Phalera is already here; 3 circle cells (1 off the board or missing); lit: K4 (target); 4 free
+     Start (Phalera on (3,2))
+     0 Honor · Bronze
+     Gains: none (cells only)
+     Circle 4 cells, 0 cut off
+     Cells marked only: K1, K2
+     In the circle, no gain: S1 (Not a weapon)
+     5 free cells
+     Your spot (Phalera on (0,2))
+     0 Honor · Bronze
+     Gains: none (cells only)
+     Circle 3 cells, 1 cut off
+     Cells marked only: K4 (target)
+     4 free cells
+     Newly marked: K4
+     Still marked: none
+     No longer marked: K1, K2
+     Free cells: 5 → 4
+     Drill (always on, wherever it stands; not a gain for this goal): Stamina cost -20%, weight -20%
+     Confirmed spots: (3,2) → (0,2)
+   ok  bronze marks cells only: no gain, K3 missing
+   ok  hint 1: bronze, then K3
+STEP 23/25 reset
+     (0,2): can't go there: That is where it is now. The board is unchanged.
+     This cell as it stands: K3 and K4 both gain, 4 free cells
+     Pointing at (0,2): the Phalera is already here; 5 circle cells (3 off the board or missing); lit: K3 (target), K4 (target); 4 free
+     Drill (always on, wherever it stands; not a gain for this goal): Stamina cost -20%, weight -20%
+     Confirmed spots: (3,2) → (0,2)
+   ok  back to the start: (3,2), no history, nothing confirmed
+STEP 24/25 fold
+     Done: the Phalera on (0,1), K3 and K4 both gain, 4 free cells.
+     Pointing at (0,1): the Phalera is already here; 5 circle cells (3 off the board or missing); lit: K3 (target), K4 (target); 4 free
+     Start (Phalera on (3,2))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 8 cells, 0 cut off
+     Gaining: K1 (2 cells in the circle, one piece), K2 (2 cells in the circle, one piece), K3 (target)
+     In the circle, no gain: S1 (Not a weapon)
+     5 free cells
+     Your spot (Phalera on (0,1))
+     8 Honor · Gold
+     Gains: Damage +10%, Haste +10%, Stamina cost -10%
+     Circle 5 cells, 3 cut off
+     Gaining: K3 (target), K4 (target)
+     4 free cells
+     Gained: K4
+     Kept: K3
+     Lost: K1, K2
+     Free cells: 5 → 4
+     Drill (always on, wherever it stands; not a gain for this goal): Stamina cost -20%, weight -20%
+     Confirmed spots: (3,2) → (0,1)
+   ok  goal folded: the comparison stays, no verdict, no hints
+STEP 25/25 pad_back
+   ok  the pad's back closes the trial and gives the opener its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 25 steps · 0 mismatches
