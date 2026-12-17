@@ -51,7 +51,7 @@
 | `godot --headless --path . --script res://tools/mod_32_loan.gd` | 三角色 × 四种开关（借标、UID、卸下、格数、按钮、借出记录、归还、差集）+ 十一步开关路线 | 0 |
 | 警告收集（手动跑收集端 + `check_scripts.gd`） | 只有基线 3 条 `bake.gd`，本卡 0（SHADOWED / CONFUSABLE 已改） | — |
 | 字集核对 | 无缺字 | — |
-| `bash tools/test.sh`（快速层，`385d994d1` 独立工作树） | 见补记 | — |
+| `bash tools/test.sh`（快速层，`385d994d1` 独立工作树） | 通过 62022 项断言、445 个套件；退出码 1 只来自基线（3 条 `bake.gd` 整除警告 + 5 条「child window exclusive」错误） | 1（基线） |
 
 ### 未覆盖 / 待验
 
