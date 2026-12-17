@@ -17,8 +17,10 @@ func _init() -> void:
 func _render() -> void:
 	var args := OS.get_cmdline_user_args()
 	var direct_only := args.size() == 3 and args[2] == "--direct"
-	if (not direct_only and (args.size() != 2 or DisplayServer.get_name() == "headless")) or args[0] == args[1]:
-		printerr("Use Compatibility with a display and pass source and target folders. Append --direct for headless master-only export.")
+	var outline_only := args.size() == 3 and args[2] == "--outline"
+	if (args.size() != 2 and not direct_only and not outline_only) or args[0] == args[1] \
+			or (not direct_only and DisplayServer.get_name() == "headless"):
+		printerr("Use Compatibility with a display and pass source and target folders. Append --direct for headless master-only export or --outline to ink finished sprites once.")
 		quit(1)
 		return
 	var manifest = JSON.parse_string(FileAccess.get_file_as_string("res://assets/items/manifest.json"))
@@ -34,7 +36,7 @@ func _render() -> void:
 	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	root.add_child(viewport)
 	shader_material = ShaderMaterial.new()
-	shader_material.shader = load(ROOT+"inventory_ink.gdshader")
+	shader_material.shader = load(ROOT+("outline.gdshader" if outline_only else "inventory_ink.gdshader"))
 	for cell in [60,160]:
 		var folder := "" if cell == 60 else "@2x/"
 		if DirAccess.make_dir_recursive_absolute(args[1].path_join(folder)) != OK:
@@ -53,14 +55,14 @@ func _render() -> void:
 				quit(1)
 				return
 			img.convert(Image.FORMAT_RGBA8)
-			if direct:
+			if direct and not outline_only:
 				var painted := _redraw(img,id,cell,true)
 				if painted.save_png(args[1].path_join(file)) != OK:
 					quit(1)
 					return
 				count += 1
 				continue
-			if FileAccess.file_exists(MASTER+id+".png"):
+			if not outline_only and FileAccess.file_exists(MASTER+id+".png"):
 				img = _redraw(img,id,cell)
 			var size := img.get_size()
 			if pos.x+size.x > PAGE:
