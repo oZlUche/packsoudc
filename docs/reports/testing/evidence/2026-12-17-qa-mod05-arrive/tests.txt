@@ -1,0 +1,10 @@
+Godot 4.7.1 无头，HOME/TMPDIR=/tmp/gec/hX，分支 fix/QA-Entrust-Coverage-mod05-arrive-r1（基线 a2cd95658）
+- /test_mod_05_camp /test_mod_10_settle.gd（修后）：3 个套件 349 项通过
+- 反向 M1：只还原 core/meta/mod_05/mod05_camp_rules.gd（arrive 挂委托键、OFF_SKIP）→ test_mod_05_camp 5 / 273 失败
+  ✗ run_after_run：commission + nursery steps skipped; arrival is a required fact (MOD-10)
+  ✗ run_after_run_matches_mod10：commission.arrive same as MOD-10 ×3（委托关 / 三键关 / 全关）
+  ✗ run_after_run_matches_mod10：arrival never waits for a key
+- 反向 M2：GameFlow._settle_run 里把 Commissions.arrive 也挂到委托键（settle_runs(COMMISSION_MERGE)）→ test_mod_10_settle 5 / 74 失败
+  ✗ 原用例 run_extract_all_off：必需权益与全开一致
+  ✗ 新用例：委托关也到来 / 和委托开时同几方 / 到来记录一致 / 重开后已到的不再到来
+- bash tools/test.sh --full（c2e93318b）：通过 62182 项断言，455 个套件，失败 0、跳过 0、未覆盖 0，SCRIPT ERROR 0，非预期 ERROR 0，EXIT=0

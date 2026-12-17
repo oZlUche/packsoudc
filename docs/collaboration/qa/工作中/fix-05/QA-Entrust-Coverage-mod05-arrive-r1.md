@@ -6,3 +6,4 @@
 - 基线：`collab/mod-10-settle-r1` `a2cd95658`（#1838 头）→ 分支 `fix/QA-Entrust-Coverage-mod05-arrive-r1` → PR 目标 `collab/mod-10-settle-r1`（勿合并）
 - 写入范围：`core/meta/mod_05/mod05_camp_rules.gd` 动作表与结算诊断、`tests/run/test_mod_05_camp.gd`、到来相关用例（正式局、非正式局、关后重开、重复吸收）；不改 GameFlow 到来路径与玩法。证据、本记录、简报。MOD-05 原候选 #1797 同一行另核。
 - 下次交接点：交 PR 给检验线。
+- 状态：已交件 —— 代码与用例 `c2e93318b`，简报 `docs/collaboration/推进/2026-12-17-claude-QA-Entrust-Coverage-mod05-arrive.md`，全量 62182 / 455 EXIT 0。
