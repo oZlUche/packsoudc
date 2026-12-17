@@ -31,3 +31,4 @@
 | 012 | [晶石与自然材料](../../../docs/reports/testing/2026-12-17-field-kit-012.md) | a3f02459c | 11 | 178 / 426 |
 | 013 | [禽类与兽肉](../../../docs/reports/testing/2026-12-17-field-kit-013.md) | cc910182d | 12 | 190 / 426 |
 | 014 | [特殊食材](../../../docs/reports/testing/2026-12-17-field-kit-014.md) | 805d58544 | 11 | 201 / 426 |
+| 015 | [兽材与饰物](../../../docs/reports/testing/2026-12-17-field-kit-015.md) | 1345a41f3 | 11 | 212 / 426 |
