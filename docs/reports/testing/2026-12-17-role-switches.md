@@ -9,7 +9,7 @@ Linux，Godot 4.7.1.stable.official.a13da4feb。分别导出下表提交的项�
 | [#1804](https://github.com/oZlUche/packsoudc/pull/1804) 8c55ae941246f5cf90c5258286fff645252f451c | test_mod_04_pause | 125 通过。仅本局与共享设置、写失败回滚、暂停引用、混合两次存读、全关撤离 |
 | [#1825](https://github.com/oZlUche/packsoudc/pull/1825) 1ba9257d4fe9b4ef04ad53a4536393b616ea6c46 | test_mod_07 | 67 通过。暂存只取回、原点遗留、摆放、增益、固有技能、餐食与烤制。生食对照单列 |
 | [#1824](https://github.com/oZlUche/packsoudc/pull/1824) b0fa880213a788c2ece2005710a202fdd56927db | test_mod_15 | 54 通过。L1-15 实收、支付与离开，缺席项及计数替身四组合 |
-| L1-14 77c255f0d9eeaf833e0f1560827997256c9f7ea9 | test_mod_15 | 13 通过。真实身家服务与禁用回退 |
+| L1-14 77c255f0d0eeaf833e0f1560827997256c9f7ea9 | test_mod_15 | 13 通过。真实身家服务与禁用回退 |
 | [#1822](https://github.com/oZlUche/packsoudc/pull/1822) da97de490788268d89924f8daa383baf16630bc3 | test_p07_trial_graft_offer | 核心 77、窗口 343 通过。第一笔保住两种和第二笔交换代价 |
 | [#1820](https://github.com/oZlUche/packsoudc/pull/1820) 3b2f6a1f37c57a7efc2af56a9e1e98543a8c919d | test_p07_trial_drawtwo | A1 75、A2 46、窗口 440 通过。关窗待选读回、同种子、选第二条、重复提交及换章 |
 
