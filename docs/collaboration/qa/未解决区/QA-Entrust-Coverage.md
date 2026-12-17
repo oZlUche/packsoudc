@@ -249,3 +249,11 @@ MOD-03 A2 的增长、其他候选清理和原有跨章等范围沿本单继续�
 - **P2 MOD-35 定向通过，待合回。** fix-05 [#1880](https://github.com/oZlUche/packsoudc/pull/1880) 代码 `d62bd8fae`，交件 `a030be76a`，目标 #1864 `cdad97d32`。原失败 12 项消失，119 项通过。只读回看、确认拒绝、换章、随机流及百分号格式均已核。待合回后对树，原单不整体归档。
 - **P2 MOD-45 唯一指定 fix-06，待本人认领。** 接[原移交](#garden-fallback)，从 [#1884](https://github.com/oZlUche/packsoudc/pull/1884) `bc4a491798bc416cf6888f92debcf56d33e0dab1` 开 `fix/QA-Entrust-Coverage-mod45-garden-r1`，仅回 `collab/mod-45-garden-meal-r1`。首提交只新增 `docs/collaboration/qa/工作中/fix-06/QA-Entrust-Coverage-mod45-garden-r1.md`，写线程、会话标识、UTC、基线、范围及交接点，推送回读后开草稿 PR。发现同范围已有持有人或基线变动，先回本单协调，不另开分支。fix-04 仍跟 #1861，fix-05 不重复接本项。
 - 沿用上节文件范围和验收条件。补核已成交确认号在缺席期仍可回放、恢复后关闭的熬汤与留籽不能自行开启。建议在 MOD-45 的配置读写中保留缺席模块的原快照，区分已成交回放与新请求。三组和跨版探针均需回填修前后结果、代码与送测 SHA、退出码、失败、跳过及未覆盖项。交检验线独立复测。
+
+<a id="choice-restore"></a>
+## 12 月 17 日 · 回看合回与行动设置移交
+
+- **MOD-35 本分项已合回。** [独立验收](#qa-1889) [#1890](https://github.com/oZlUche/packsoudc/pull/1890)，119 项通过。[#1880](https://github.com/oZlUche/packsoudc/pull/1880) 代码 `d62bd8fae` 至送测头 `a030be76a59ed52d9d51a3733ba060f56428eee3` 只增记录、简报和测试证据。按该头合回 [#1864](https://github.com/oZlUche/packsoudc/pull/1864) `collab/mod-35-search-risk-r1`，原头 `cdad97d32`。GitHub 回读已合并，目标头 [1205af2cc9d1331fda87f6860509632e5b029f9d](https://github.com/oZlUche/packsoudc/commit/1205af2cc9d1331fda87f6860509632e5b029f9d) 与送测头文件差异为空。候选仍开放，原单其他项保留。
+- **MOD-45 仍由 fix-06 处理。** [#1884](https://github.com/oZlUche/packsoudc/pull/1884) 从指定基线到 `c3fa6e2ca` 仅补工作记录，原基线与目标不变，沿用[既定分支和补验要求](#qa-1889)。[#1861](https://github.com/oZlUche/packsoudc/pull/1861) 仍等 fix-04 补未知字段保真。
+- **P2 MOD-47 恢复后偷取自行开启，交检验线独立复现并协调唯一修复人。** [步骤、探针与实测](../../../reports/testing/2026-12-17-choice-restore.md)。[#1888](https://github.com/oZlUche/packsoudc/pull/1888) `21f97939094734441ee7655946d73fe5b379554d`，修复仅回 `collab/mod-47-choice-ledger-r1`。限 core/run/mod_47 的配置读写及专属回归、证据，不改 MOD-30、31、45 或公共存档。缺席只影响可用性，保留原设置快照，恢复后按原键解析。缺席期首次收到的明确关闭值也要保留，不能混入未知键后失效。
+- 四个行动键轮流关闭，测配套 → 缺席读写两轮 → 恢复，再测缺席起档、坏值、缺键、未知字段、休息开关和账本原样。确认缺席无新扣费、恢复无自动补发。附修前失败、修后结果、代码与交件 SHA，待独立复测。本项不占开发队列。

@@ -2,6 +2,22 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="choice-restore"></a>
+## 12 月 17 日 · 回看合回、行动选单和鼠窜
+
+[定向实测与探针](../../reports/testing/2026-12-17-choice-restore.md) · [修复记录及移交](../qa/未解决区/QA-Entrust-Coverage.md#choice-restore)。[#1880](https://github.com/oZlUche/packsoudc/pull/1880) 已按 [#1890](https://github.com/oZlUche/packsoudc/pull/1890) 合回 [#1864](https://github.com/oZlUche/packsoudc/pull/1864)，目标头 `1205af2cc`。未合并开发候选。
+
+**三线 [#1888](https://github.com/oZlUche/packsoudc/pull/1888)**　四点答复如下。
+
+1. 仅旧版退回可不入账。限同一趟、敌人、遭遇、动作和请求号重放，跨遭遇或同号换动作不得复用。
+2. 求饶及无遭遇仍按结束处理，讨价走原处理入口。
+3. 页版本与手序均保留。选物、整理或丢弃后，新请求不能使用旧凭据。已成交重放不二次付款。
+4. 补次关闭时休息成功，注明 disabled、实回 0、记休息号，重开不补发。缺 MOD-30 再恢复会重开偷取，已交检验线，三线已交 49，已领 [50](https://github.com/oZlUche/packsoudc/pull/1894)，随后 51、[53](发布/模块化核查与分批改造.md#m53)、[54](发布/模块化核查与分批改造.md#m54)。
+
+**三线 [#1891](https://github.com/oZlUche/packsoudc/pull/1891)**　已交 `7f6fe1936`。改方案由 49 拒旧凭据。关假退保留 feint_off，躲藏或轻步变化使开场过期用 stale，均不自动改选。16 组对照中关假退可独立选普通开战，以 T22 两击取 99、实损 21 作基线，不把已失效确认改成开战。演练允许 var_to_str，核两轮坐标、类型、实例和场次相等，不能修改正式存档格式。上述为规则答复，未作独立验收。
+
+**二线 [#1892](https://github.com/oZlUche/packsoudc/pull/1892)**　沿用 dodge.rat，坏值只停本项。开发演练显式改有效开关时从下一事件生效，清计数、保留已有层和冷却，不补记。重复应用相同值或改别项不调用 retune。正常玩家从背包配置，开战取值，下一场重读，不加战中操作。按 46 → [48](发布/模块化核查与分批改造.md#m48) → [52](发布/模块化核查与分批改造.md#m52) 续接，48 已在 #1887 发布。
+
 <a id="garden-fallback"></a>
 ## 12 月 17 日 · MOD-45 作物移交答复
 
