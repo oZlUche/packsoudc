@@ -1,0 +1,98 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+STEP 1/28 start
+   ok  opens on the trial, goal folded, 2/3 after the ambush, the upgrade offers keep one back
+   ok  focus on the first card
+STEP 2/28 try
+   ok  the goal is shown
+   ok  before the second foe: no verdict yet
+STEP 3/28 keyboard_keep
+   ok  keep one back by the keyboard: 3/4, the rest is next, focus on it
+STEP 4/28 rest_cancel
+   ok  cancelled: nothing back, the rest still open
+STEP 5/28 rest
+   ok  rested: 4/4, the second foe
+   ok  free escape and slip greyed for now
+STEP 6/28 steal_one
+   ok  hand 1: 3/4, take it
+STEP 7/28 busy
+   ok  another hand before taking: refused, nothing spent
+STEP 8/28 take_one
+   ok  taken: in hand, tidy next
+STEP 9/28 resend
+   ok  the same confirm again: nothing charged again
+STEP 10/28 tidy_one
+   ok  tidied: hand 2 open, free escape closed
+STEP 11/28 steal_two
+   ok  hand 2: 2/4
+STEP 12/28 take_two
+STEP 13/28 tidy_two
+   ok  both in hand: not left yet
+     Not left yet: slip away (paid)
+     Every step (spent · chances/cap)
+     1. Ambush · spent 1 · 2/3
+     2. Won · spent 0 · 2/3
+     3. Took Keep One Back · spent 0 · 3/4
+     4. Rest · spent 0 · 4/4
+     5. Met the second foe · spent 0 · 4/4
+     6. Steal, hand 1 · spent 1 · 3/4
+     7. Took Silver Nugget · spent 0 · 3/4
+     8. Tidied · spent 0 · 3/4
+     9. Steal, hand 2 · spent 1 · 2/4
+     10. Took Gravestone Shard · spent 0 · 2/4
+     11. Tidied · spent 0 · 2/4
+STEP 14/28 hint_one
+   ok  hint 1: the key condition
+STEP 15/28 hint_two
+   ok  hint 2: keep vs rest; no more hints
+STEP 16/28 slip
+     Done: both things carried, a chance left after the slip
+     Every step (spent · chances/cap)
+     1. Ambush · spent 1 · 2/3
+     2. Won · spent 0 · 2/3
+     3. Took Keep One Back · spent 0 · 3/4
+     4. Rest · spent 0 · 4/4
+     5. Met the second foe · spent 0 · 4/4
+     6. Steal, hand 1 · spent 1 · 3/4
+     7. Took Silver Nugget · spent 0 · 3/4
+     8. Tidied · spent 0 · 3/4
+     9. Steal, hand 2 · spent 1 · 2/4
+     10. Took Gravestone Shard · spent 0 · 2/4
+     11. Tidied · spent 0 · 2/4
+     12. Slipped away · spent 1 · 1/4
+     Contrast: the same first fight, another card and the rest
+     As it was: before the foe 3/3 · after two 1/3 · after the slip 0/3
+     This time: before the foe 4/4 · after two 2/4 · after the slip 1/4
+   ok  slipped away: 1/4, met, the comparison shows 0/3
+STEP 17/28 again
+   ok  the same foe again: free escape open, nothing left to take
+STEP 18/28 free
+   ok  free escape: 1/4 still, still met
+STEP 19/28 trip
+   ok  a new trip: 3/3
+STEP 20/28 retry
+   ok  retry: the same first fight, 2/3, no refusal or hint
+STEP 21/28 order
+   ok  order swapped: the first hand takes the shard
+   ok  order swapped: met as well
+STEP 22/28 other_rest
+   ok  another card and the rest: 0/3, one short
+STEP 23/28 miss
+   ok  the second hand misses: charged, first thing kept, only the fight
+STEP 24/28 empty
+   ok  an empty pool: nothing spent, stealing greyed
+STEP 25/28 plain
+   ok  a free first fight: 3/3, keep one back not offered
+   ok  a rest at full: nothing back, nothing kept
+STEP 26/28 close
+   ok  closed: the opener has its focus back
+STEP 27/28 reopen
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+   ok  reopened: a fresh start, nothing from before
+STEP 28/28 pad_back
+   ok  the pad's back closes it; the opener has its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 28 steps · 0 mismatches
