@@ -1,0 +1,25 @@
+CALL 开目录、切角色组、滚到中段 64
+OK   选单六行 ["earth.share_guard", "hunt.split_marks", "sun.carry", "brute.delay", "nature.graft", "skill.yield"]
+CALL 选单滚到底 95
+OK   skill.yield 开出原试题窗 技巧 · 耐力刚好时让手（演练）
+CALL skill.yield 改到达标的一组
+OK   skill.yield 打一场达标
+OK   skill.yield 退回选单原行，焦点在它的「去试试」
+OK   skill.yield 选单滚动 95/95
+OK   sun.carry 开出原试题窗 日神 · 把白昼的增量留到夜里（演练）
+CALL sun.carry 改到达标的一组
+OK   sun.carry 打一场达标
+OK   sun.carry 退回选单原行，焦点在它的「去试试」
+OK   sun.carry 选单滚动 95/95
+OK   nature.graft 开出原试题窗 自然 · 护己与接枝（演练）
+CALL nature.graft 改到达标的一组
+OK   nature.graft 打一场达标
+OK   nature.graft 退回选单原行，焦点在它的「去试试」
+OK   nature.graft 选单滚动 95/95
+OK   brute.delay 开出原试题窗 蛮神 · 让晚一击吃到压怒（演练）
+CALL brute.delay 改到达标的一组
+OK   brute.delay 打一场达标
+OK   brute.delay 退回选单原行，焦点在它的「去试试」
+OK   brute.delay 选单滚动 95/95
+OK   选单返回：目录原组、原滚动 64/64，焦点回「想试什么？」
+DONE zh medium wide keys fails 0 shots 19
