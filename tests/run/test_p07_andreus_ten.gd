@@ -79,7 +79,7 @@ static func run_slots(t: TestCase) -> void:
 		for cid in P07AndreusTen.LIVE:
 			if P07AndreusTen.has_system(run, cid):
 				want.append(cid)
-		t.eq(shown, want, "开关开着：本卡接上的六张里本趟有玩法的（%s）" % [want])
+		t.eq(shown, want, "开关开着：本卡接上的十张里本趟有玩法的（%s）" % [want])
 		t.check(shown.has("01P4") and shown.has("01P5") and shown.has("01S3") and shown.has("01S5"), "暗记、眼力、探头、趁乱脱身都在")
 		t.check(shown.has("01P1") and shown.has("01P3") and shown.has("01S4") and shown.has("01S1"), "A2：先手准备、躲藏、假退、抢先一步接上实战，列出")
 		var here := run.travel.current_id
@@ -223,6 +223,8 @@ static func run_insight_fight(t: TestCase) -> void:
 		times[on] = fires
 	var a0: Array = times[false]
 	var a1: Array = times[true]
+	if not a0.is_empty():
+		t.eq(P07AndreusTen.foe_first(run, tgt), int(a0[0]), "预演的首击 = 真打时敌方第一次出手（%s 秒）" % P07AndreusTen._secs(int(a0[0])))
 	if a0.size() >= 2 and a1.size() >= 2:
 		t.eq(int(a1[0]) - int(a0[0]), P07AndreusTenInsight.delay_of(2), "首动晚 0.8 秒（%s → %s）" % [a0[0], a1[0]])
 		t.eq(int(a1[1]) - int(a1[0]), int(a0[1]) - int(a0[0]), "第二次出手间隔不变")
@@ -340,7 +342,7 @@ static func run_chaos(t: TestCase) -> void:
 	var card := []
 	for q in [[1, 0, 2], [2, 0, 2], [4, heavy, 0]]:
 		card.append(int(T.odds_of({"cells": q[0], "weight": q[1], "capacity": cap, "rules": run.encumbrance, "probe": q[2]})["pct"]))
-	t.eq(card, [85, 70, 20], "卡面：轻装单格加探头 85%、两格 70%、超重四格无探头 20%（上限 %d、超重起 %d）" % [cap, heavy])
+	t.eq(card, [85, 70, 20], "卡面：轻装单格加探头 85%%、两格 70%%、超重四格无探头 20%%（上限 %d、超重起 %d）" % [cap, heavy])
 	P07AndreusTen._foe_for(run, node)["probe"] = 2
 	var v2 := f.chaos_view()
 	t.eq(int(v2["pct"]), mini(O_cap(), int(od["pct"]) + 10), "探过：+10 只一次")
@@ -371,6 +373,76 @@ static func run_chaos(t: TestCase) -> void:
 
 static func O_cap() -> int:
 	return O.CAP
+
+
+## 地图上找 X—A—E—B：E 是可侦察的固定战点，A、B 是 E 旁边两处给暗记的点，X 是 A 的另一个邻点
+static func _quad(run: RunState) -> Array:
+	for eid in run.map.node_ids():
+		var e := run.map.get_node(eid)
+		if not P07AndreusTen.target_ok(run, e) or NodeEvents.effective_type(e) != &"battle":
+			continue
+		var ok: Array[MapNode] = []
+		for nid in run.map.neighbors(eid):
+			var n := run.map.get_node(nid)
+			if not NodeEvents.effective_type(n) in P07AndreusTen.NOT_MARK and not n.is_visited() and nid != run.travel.current_id:
+				ok.append(n)
+		if ok.size() < 2:
+			continue
+		for xid in run.map.neighbors(ok[0].id):
+			if xid != eid and xid != ok[1].id:
+				return [run.map.get_node(xid), ok[0], e, ok[1]]
+	return []
+
+
+## 走一步到 [param id]，把那里弹的非战事件收掉（战点等着的一场留着）
+static func _step(f: GameFlow, id: int) -> bool:
+	if not f.run.step_to(id):
+		return false
+	f.run.events.pending.clear()
+	f.run.events.held_option = {}
+	f.resume()
+	return true
+
+
+static func run_map_return(t: TestCase) -> void:
+	t.begin("P07-L1-18 A2 · 地图对照 A—E—B：在 A 探头后进 E 逃跑留点，走到合格的 B 再回 E：暗记由 1 变 2，照付两步，探头不刷新也不能补")
+	var c := _content()
+	var f := E._begin(c, &"andreus", true)
+	if f == null:
+		t.check(false, "开局")
+		return
+	var run := f.run
+	var q := _quad(run)
+	if q.is_empty():
+		t.check(false, "找到 X—A—E—B")
+		return
+	var a: MapNode = q[1]
+	var tgt: MapNode = q[2]
+	var b: MapNode = q[3]
+	_hold(run, ["01P4", "01S3"])
+	_put_at(f, q[0])
+	P07AndreusTen.on_taken(run, "01P4")
+	t.check(_step(f, a.id), "X → A")
+	t.eq(P07AndreusTen.marks(run, tgt), 1, "首次走到 A：暗记 1")
+	t.eq(f.ten_probe(tgt.id, 1), "", "在 A 探头 1")
+	t.eq(P07AndreusTen.insight(run, tgt), 2, "洞察 2")
+	t.check(run.step_to(tgt.id), "A → E")
+	f.resume()
+	t.eq(f.screen, GameFlow.Screen.PREBATTLE, "E：战前屏")
+	var res := f.escape_battle(f.escape_view())
+	t.eq([bool(res["ok"]), String(res["outcome"])], [true, L.O_STAY], "免费必逃，留在 E")
+	var clock0 := run.travel.clock.total
+	t.check(run.travel.available_moves().has(b.id) and _step(f, b.id), "E → B")
+	t.eq([P07AndreusTen.marks(run, tgt), P07AndreusTen.probe_paid(run, tgt)], [2, 1], "首次走到 B：暗记 2，探头仍是 1（不刷新）")
+	t.eq(P07AndreusTen.probe_why(run, tgt, 1), P07AndreusTen.X_ACTED, "站在 B 旁边：对它出过手，不能再探")
+	t.check(run.step_to(tgt.id), "B → E")
+	f.resume()
+	t.eq(run.travel.clock.total - clock0, 2, "来回照付两步")
+	t.eq([P07AndreusTen.marks(run, tgt), P07AndreusTen.probe_paid(run, tgt), P07AndreusTen.insight(run, tgt)], [2, 1, 3],
+		"回到 E：暗记 2 + 探头 1 = 洞察 3")
+	t.eq(f.screen, GameFlow.Screen.PREBATTLE, "敌人仍在：又到战前屏")
+	var back := E._back(run)
+	t.eq([P07AndreusTen.marks(back, tgt), P07AndreusTen.probe_paid(back, tgt)], [2, 1], "读回原样")
 
 
 static func run_off(t: TestCase) -> void:

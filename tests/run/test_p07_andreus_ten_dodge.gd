@@ -148,6 +148,21 @@ static func run_hide(t: TestCase) -> void:
 	t.eq([int(h["cells"]), int(h["pct"])], [free, 10 + mini(10, free) + by_load], "6×4 自由盘放一把小刀：空 %d 格、负重 %d/%d" % [free, run.carry_weight(), cap])
 	var o := P07AndreusTen.dodge_setup(run)
 	t.eq(int(o["hide"]), int(h["pct"]), "开战快照带上")
+	# 偷后再迎战：整理时留下一件 1 格的东西 = 空格少一格、负重多它那一份；丢回去 = 原样
+	var ale := ItemInstance.create(run.items.get_def(&"ale"))
+	var spot := Vector2i(-1, -1)
+	for y in run.board.size.y:
+		for x in run.board.size.x:
+			if spot.x < 0 and run.board.can_place_item(ale, Vector2i(x, y), 0):
+				spot = Vector2i(x, y)
+	t.check(spot.x >= 0 and run.board.place(ale, spot, 0), "整理：留下一格的麦酒")
+	var kept := P07AndreusTen.hide_of(run)
+	var by_kept := clampi(floori(10.0 * float(cap - run.carry_weight()) / float(cap)), 0, 10) if cap > 0 else 0
+	t.eq([int(kept["cells"]), int(kept["pct"])], [free - 1, 10 + mini(10, free - 1) + by_kept],
+		"留下：空 %d 格、负重 %d/%d → 躲藏 %d%%（原 %d%%）" % [free - 1, run.carry_weight(), cap, int(kept["pct"]), int(h["pct"])])
+	t.eq(int(P07AndreusTen.dodge_setup(run)["hide"]), int(kept["pct"]), "留下再迎战：开战锁的是留下后的数")
+	run.board.remove(ale.uid)
+	t.eq(int(P07AndreusTen.hide_of(run)["pct"]), int(h["pct"]), "丢掉再迎战：回到原数")
 	var r := _fight(run, got[1])
 	var foes := _recs(P07AndreusTenDodge.state_of(r[1]), "foe")
 	if not foes.is_empty():
