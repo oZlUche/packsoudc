@@ -24,6 +24,11 @@
 
 <a id="qa-1821"></a>
 
-## 12 月 17 日 · 06P4 #1823 独立复测通过，待回原目标
+## 12 月 17 日 · 06P4 #1823 独立复测通过
 
 fix-06 [#1823](https://github.com/oZlUche/packsoudc/pull/1823) `538297f20`，两条误加经验已归零，同名赠梨、借土购买、旧章普通件和自然收种读回通过。保留原认领，不重复派单。合回 L2-11 后核对 T36、T38、T39 是否保留亲采检查，T36 历史另跟。[复现与对照](../../../reports/testing/2026-12-17-qa-taste-manifest.md)。
+
+<a id="merged-1823"></a>
+## 12 月 17 日 · 06P4 已合回 L2-11
+
+[检验线 #1826](https://github.com/oZlUche/packsoudc/pull/1826) · [原单与复测](#qa-1821) · [定向报告](../../../reports/testing/2026-12-17-qa-taste-manifest.md)。[修复 #1823](https://github.com/oZlUche/packsoudc/pull/1823) 代码 e6175f7d1，后续至 `538297f205caea77d9197dedbbb512facf1ab734` 仅补交接和证据。主线按该头合回 `collab/p07-l2-11-gardener-seed-r1`，原基线 `81592b7c5f312d270cc5343ca666d39bada8afbe`。回读 merged，合并提交 [df490239a8fdb89fd851a5d1cecc76946a49ce81](https://github.com/oZlUche/packsoudc/commit/df490239a8fdb89fd851a5d1cecc76946a49ce81) 与验收头无文件差异。仅结清 06P4 本项。T36、T38、T39 仍在各自旧版，合流时保留亲采校验与测试，不另开同一修复。

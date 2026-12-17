@@ -7,11 +7,11 @@
 
 ## 当前派单 · 玩法模块化分三批推进
 
-[代码依据与 MOD-04～18 任务卡](发布/模块化核查与分批改造.md) · [发布表](发布/README.md#mod-batches) · [本轮决定与 T24、T27 答复](acceptance.md#mod-batches)
+[代码依据与 MOD-04～21 任务卡](发布/模块化核查与分批改造.md) · [发布表](发布/README.md#mod-batches) · [本轮决定与 T24、T27 答复](acceptance.md#mod-batches)
 
 [T31 交件与本轮接续](acceptance.md#redraw-31) · [模块开关代码 #1782](https://github.com/oZlUche/packsoudc/pull/1782)。[三线 T34 已交，接 MOD-06](acceptance.md#waymark-34) · [二线 MOD-02 预设答复](acceptance.md#bag-plan-02)。[MOD-02 交件与实局答复](acceptance.md#bag-to-run) · [16 项开关接线修订](发布/模块化核查与分批改造.md#switch-follow)。[本轮交件与接线裁决](acceptance.md#camp-map-progress)。05、06、09 的独立候选保留原基线，04、07、08、10 用 df2d6ca13。
 
-一线 [MOD-03 A2 已交](https://github.com/oZlUche/packsoudc/pull/1793)，[04 A1 已交](https://github.com/oZlUche/packsoudc/pull/1804)，继续 A2，交清后接 07。二线 [MOD-11 适配已交](https://github.com/oZlUche/packsoudc/pull/1815)，已接 [T30](https://github.com/oZlUche/packsoudc/pull/1820)，T32、16 后接 [MOD-18 万神院演练开关](发布/模块化核查与分批改造.md#m18)。[配置清单与工坊答复](acceptance.md#manifest-workshop)。三线 [T36 已交](https://github.com/oZlUche/packsoudc/pull/1809)、[T38 已交](https://github.com/oZlUche/packsoudc/pull/1814)。[工坊、构筑与熬汤答复和补单](acceptance.md#soup-and-workshop)。[MOD-08 四项答复及交接](acceptance.md#item-views-08)。[四项遭遇与四项营地答复、取件范围](acceptance.md#encounter-12)。
+一线 [MOD-03 A2 已交](https://github.com/oZlUche/packsoudc/pull/1793)，[04 A2 已交](https://github.com/oZlUche/packsoudc/pull/1804)，已接 [07](https://github.com/oZlUche/packsoudc/pull/1825)。二线 [MOD-11 适配已交](https://github.com/oZlUche/packsoudc/pull/1815)，已接 [T30](https://github.com/oZlUche/packsoudc/pull/1820)，T32、16 后接 [MOD-18 万神院演练开关](发布/模块化核查与分批改造.md#m18)。[本轮答复与三线续单](acceptance.md#role-switches) · [配置清单与工坊答复](acceptance.md#manifest-workshop)。三线 [T36 已交](https://github.com/oZlUche/packsoudc/pull/1809)、[T38 已交](https://github.com/oZlUche/packsoudc/pull/1814)。[工坊、构筑与熬汤答复和补单](acceptance.md#soup-and-workshop)。[MOD-08 四项答复及交接](acceptance.md#item-views-08)。[四项遭遇与四项营地答复、取件范围](acceptance.md#encounter-12)。
 
 MOD-13、14 为一线条件接线，输入齐全前不计数。只分配候选开发，不改正式开关。
 
@@ -37,11 +37,11 @@ MOD-13、14 为一线条件接线，输入齐全前不计数。只分配候选�
 
 | 线程 | 在手或最近交件 | 按序待接 | 当前待接 |
 |---|---|---|---|
-| claude-1 | [MOD-04 配置快照与存档](https://github.com/oZlUche/packsoudc/pull/1804)，03 A2 已交 | [MOD-07](发布/模块化核查与分批改造.md#m07) → [MOD-10](发布/模块化核查与分批改造.md#m10) → [T35](发布/P07-T35.md) → [T37](发布/P07-T37.md) | 4 |
+| claude-1 | [MOD-07 局内规则与地图接入](https://github.com/oZlUche/packsoudc/pull/1825)，04 A2 已交 | [MOD-10](发布/模块化核查与分批改造.md#m10) → [T35](发布/P07-T35.md) → [T37](发布/P07-T37.md) | 3 |
 | claude-2 | [T30 鉴定双选](https://github.com/oZlUche/packsoudc/pull/1820)，MOD-11 已交 | [T32](发布/P07-T32.md) → [MOD-16 借包出发](发布/模块化核查与分批改造.md#m16) → [MOD-18 演练开关](发布/模块化核查与分批改造.md#m18) | 3 |
-| claude-3 | [T38 商店借土已交](https://github.com/oZlUche/packsoudc/pull/1814) | [T39](发布/P07-T39.md) → [MOD-15](发布/模块化核查与分批改造.md#m15) → [MOD-17 马库斯](发布/模块化核查与分批改造.md#m17) | 3 |
+| claude-3 | [MOD-17 协防与军功牌](https://github.com/oZlUche/packsoudc/pull/1827)，T39、15 已交 | [MOD-19 拾荒返程与旧物取回](发布/模块化核查与分批改造.md#m19) → [MOD-20 负重赶路与开场防护](发布/模块化核查与分批改造.md#m20) → [MOD-21 园丁采集与尝鲜资格](发布/模块化核查与分批改造.md#m21) | 3 |
 
-T24、T25、T29 已交件。[T27 已交件](acceptance.md#casework-27)，二线已交 MOD-02、05、08 与 11。一线 MOD-03 A2 已交，直接看[本轮答复](acceptance.md#soup-and-workshop)。三线已交 MOD-06、09、12，[T39](发布/P07-T39.md) 指定三线排在 T38 后。T33 仍待两题同版对照，[可独立开工 0 张，预留 0 张](发布/任务储备.md#wealth-reserve)。[T17 六题交件与裁决](acceptance.md#six-menu)已记录，[一线已交 MOD-01 与 MOD-03 A1](acceptance.md#protection-01)。蛮神反复开窗的释放问题只暂停受影响路线放行，见[检验线结论](../../reports/testing/2026-12-17-qa-star-loss.md)。P06-6 原条件保留。
+T24、T25、T29 已交件。[T27 已交件](acceptance.md#casework-27)，二线已交 MOD-02、05、08 与 11。一线 MOD-03 A2 已交，直接看[本轮答复](acceptance.md#soup-and-workshop)。三线已交 MOD-06、09、12，[T39](发布/P07-T39.md) 和 MOD-15 交件后按 [MOD-17 → 19 → 20 → 21](发布/README.md#mod-batches) 接续。T33 仍待两题同版对照，[可独立开工 1 张，预留 0 张](发布/任务储备.md#wealth-reserve)。[T17 六题交件与裁决](acceptance.md#six-menu)已记录，[一线已交 MOD-01 与 MOD-03 A1](acceptance.md#protection-01)。蛮神反复开窗的释放问题只暂停受影响路线放行，见[检验线结论](../../reports/testing/2026-12-17-qa-star-loss.md)。P06-6 原条件保留。
 
 [发布表与唯一分支](发布/README.md#trials) · [可选挑战设计](发布/可选挑战.md) · [未分配任务和增线](发布/任务储备.md) · [后续修复通过独立验收后由主 Codex 合并](../qa/README.md#repair-merge)
 
