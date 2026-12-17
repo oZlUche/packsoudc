@@ -35,7 +35,7 @@ const TEXT := {
 	"s_seen_one": {"zh": "1 号已看一槽", "en": "No.1 seen once"},
 	"n_no_p2": {"zh": "对照：没有双样，一次预查只看一个槽；只演练，不设目标", "en": "Contrast: without Two samples a precheck shows one slot; practice only, no goal"},
 	"n_seen_one": {"zh": "对照：已花的一次看过 1 号的槽 0；新旧各一仍花一次，只新看一槽；全看过的槽回看不花次数。不设目标", "en": "Contrast: one spent precheck looked at No.1's slot 0; new and old together still cost one and show one new slot; slots all seen are a free look again. No goal"},
-	"n_empty": {"zh": "两件骑士板甲：没有合法替代的槽不能查", "en": "Two knight plates: a slot without a legal replacement can't be prechecked"},
+	"n_empty": {"zh": "两件骑士板甲：没有合法替代的槽不能查。板甲本来放不进皮箱，不能鉴定；这里只看鉴定状态和资格不变", "en": "Two knight plates: a slot without a legal replacement can't be prechecked. Plates never fit in the trunk, so they can't be appraised anyway; here only the appraisal's state and eligibility staying as they were count"},
 	"f_chapter": {"zh": "第 %d 章 · 本章预查用了 %d 次，剩 %d 次（每章 3 次）", "en": "Chapter %d · %d prechecks used this chapter, %d left (3 a chapter)"},
 	"f_appraise": {"zh": "本趟鉴定：%s", "en": "This trip's appraisal: %s"},
 	"f_p2": {"zh": "持牌 %s：%s", "en": "Card %s: %s"},
@@ -57,7 +57,7 @@ const TEXT := {
 	"k_try": {"zh": "试一试", "en": "Try it"},
 	"k_fold": {"zh": "收起目标", "en": "Hide goal"},
 	"goal": {"zh": "目标：用本章最后一次预查，在同一件上新看两个槽；本趟鉴定留着", "en": "Goal: with this chapter's last precheck, see two new slots on one piece; keep this trip's appraisal"},
-	"goal_none": {"zh": "这是对照，没有目标", "en": "This is a contrast; there is no goal"},
+	"goal_none": {"zh": "仅演练：这里一次预查新看不到两个槽，不设目标", "en": "Practice only: here no precheck can show two new slots, so there is no goal"},
 	"k_confirm": {"zh": "确认预查", "en": "Confirm precheck"},
 	"k_cancel": {"zh": "取消选择", "en": "Clear selection"},
 	"k_reset": {"zh": "重试", "en": "Retry"},
@@ -85,7 +85,7 @@ const TEXT := {
 	"v_one": {"zh": "还差一槽：最后一次预查只新看了 %s 的一个槽", "en": "One slot short: the last precheck showed one new slot of %s"},
 	"v_untried": {"zh": "还没有用最后一次预查", "en": "The last precheck is not used yet"},
 	"v_appraise": {"zh": "本趟鉴定不在原处", "en": "The appraisal is not as it was"},
-	"v_contrast": {"zh": "对照样本不判题", "en": "Contrasts are not judged"},
+	"v_practice": {"zh": "仅演练，不设目标 · %s", "en": "Practice only, no goal · %s"},
 	"h_n": {"zh": "提示 %d/%d：", "en": "Hint %d/%d: "},
 	"h_new": {"zh": "还缺的是新信息：最后一次预查要新看两个槽", "en": "What is missing is new information: the last precheck should show two new slots"},
 	"h_one": {"zh": "现在选的只会新看一个槽", "en": "The slots picked now show only one new slot"},
@@ -486,16 +486,15 @@ func verdict_line() -> String:
 	if not goal_open:
 		return ""
 	var j := P07TrialAppraiser.judge(state)
-	if not bool(j["goal"]):
-		return tx("v_contrast")
+	var line := tx("v_untried")
 	if bool(j["met"]):
-		return tx("v_met") % piece_name(int(j["uid"]))
-	match String(j["gap"]):
-		P07TrialAppraiser.G_ONE:
-			return tx("v_one") % piece_name(int(j["uid"]))
-		P07TrialAppraiser.G_APPRAISE:
-			return tx("v_appraise")
-	return tx("v_untried")
+		line = tx("v_met") % piece_name(int(j["uid"]))
+	elif String(j["gap"]) == P07TrialAppraiser.G_ONE:
+		line = tx("v_one") % piece_name(int(j["uid"]))
+	elif String(j["gap"]) == P07TrialAppraiser.G_APPRAISE:
+		line = tx("v_appraise")
+	## a contrast with no goal still shows what is missing (Codex T14 A1: practice only, the gap shown, no goal)
+	return line if bool(j["goal"]) else tx("v_practice") % line
 
 
 func refused_line() -> String:

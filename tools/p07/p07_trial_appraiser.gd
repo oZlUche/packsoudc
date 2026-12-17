@@ -365,12 +365,13 @@ func _do(step: String) -> void:
 			_slot(T.U_SW1, 1)
 			_expect("without Two samples a second slot is refused; contrast, no goal", _refused(R.X_TOO_MANY)
 				and _w.list_text().contains(W.tx("n_no_p2")) and _w.list_text().contains(W.tx("goal_none"))
-				and _w.verdict_line() == W.tx("v_contrast") and _w.list_text().contains(W.tx("f_no_p2") % CW.card_name(R.P2)))
+				and _w.verdict_line() == W.tx("v_practice") % W.tx("v_untried") and _w.list_text().contains(W.tx("f_no_p2") % CW.card_name(R.P2)))
 			_press(_w.hint_key)
 			_press(_w.hint_key)
 			_expect("hints: two new slots missing, one slot a precheck here", _hints([T.H_ONE, T.H_SINGLE]))
 		"empty":
 			_sample(T.S_EMPTY)
+			_expect("the plates can't be appraised anyway: said in the note", _w.list_text().contains(W.tx("n_empty")))
 			_expect("plate No.1: slots 0 and 1 have no legal replacement", _w.slot_keys["1411:0"].text.ends_with(W.tx("st_slot_empty"))
 				and _w.slot_keys["1411:1"].text.ends_with(W.tx("st_slot_empty")) and _w.slot_keys["1411:2"].text.ends_with(W.tx("st_ok")))
 			_slot(T.U_PL1, 0)
@@ -387,8 +388,9 @@ func _do(step: String) -> void:
 			_slot(T.U_SW1, 1)
 			_expect("new + old: one new slot, still costs 1", _says(W.tx("p_cost") % [1, 1, 0]))
 			_confirm()
-			_expect("charged 1, none left; both slots shown", _left() == 0 and (_w.result["rows"] as Array).size() == 2
-				and _says(W.tx("r_cost") % 0))
+			_expect("charged 1, none left; both slots shown; practice only, one slot short shown", _left() == 0
+				and (_w.result["rows"] as Array).size() == 2 and _says(W.tx("r_cost") % 0)
+				and _w.verdict_line() == W.tx("v_practice") % (W.tx("v_one") % _w.piece_name(T.U_SW1)))
 		"seen_again":
 			_slot(T.U_SW1, 0)
 			_slot(T.U_SW1, 1)
