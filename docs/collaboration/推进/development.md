@@ -1215,3 +1215,4 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-0 大地免费试摆（claude-1）
 
 - 候选交出：`collab/p07-0-earth`，代码 `e60911562`（核心）+ `19b94710e`（界面）+ 字集修正，简报 [2026-12-15-claude-P07-0-earth.md](2026-12-15-claude-P07-0-earth.md)。
+- QA-Faithless-Scout T26 首动说明 r1（fix-06）：预计与实际分行（clock-26 A），代码 `f3a78ee36`，分支 `fix/QA-Faithless-Scout-T26-r1` → `collab/p07-t26-initiative-trial-r1`，[简报](2026-12-17-claude-QA-Faithless-Scout-T26.md)。
