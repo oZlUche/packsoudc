@@ -2,6 +2,21 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="loan-settle-map"></a>
+## 12 月 17 日 · 借包、结算、地图与换装
+
+[独立定向记录](../../reports/testing/2026-12-17-loan-settle-map.md) · [当前顺序](发布/README.md#mod-batches) · [检验交接](../qa/未解决区/QA-Entrust-Coverage.md#loan-settle-map)
+
+**一线**　[MOD-07 #1825](https://github.com/oZlUche/packsoudc/pull/1825) 的地图、营地代表路线可以交接。[MOD-10 #1838](https://github.com/oZlUche/packsoudc/pull/1838) 继续 A2。必需结算、重复吸收和关闭可选写入的对照已跑，仍需实际配置入口、跨档与完整矩阵。整趟差异、食堂直调与退出证据见 QA-Entrust-Coverage。保留已有设施判断，所有实际改锅和改菜单的入口必须读取有效资格。做完后 T35 → T37 → [MOD-27](发布/模块化核查与分批改造.md#m27)。
+
+**二线**　[MOD-16 #1837](https://github.com/oZlUche/packsoudc/pull/1837) 适配可交接，随后 MOD-18 → MOD-22 → [MOD-26](发布/模块化核查与分批改造.md#m26)。
+
+- 原值异常按原版关，记录 rule_bad。开发覆盖只能禁用，不跳过角色或教程。启用借包不耗首赠，关闭后只向仍有首赠资格的账号按原规则发一次。禁用时隐藏借包操作，旧调用拒绝，原因码仅诊断。
+- 当前演练允许用原重摆流程，自有物回仓或包架。正式接线优先保留仍合法的布局，无法保留才退回准备页并提示。存档位、角色、章节、有效值、趟号与布局均须匹配，不同存档位独立计数。换位后旧凭据不得跨档执行。同一档已出发则旧确认失效。未写成且已回滚可重交，写成后重发拒绝。内存配置临时替换仅限隔离测试，正式入口由一线在 27 接有效值。
+- [T32 #1830](https://github.com/oZlUche/packsoudc/pull/1830) A2 允许主动显示开打对照，改变状态后收起。保持先卸再穿，无需新替换键。第五件按原计入顺序列名并保留 A/B/C，显示“按当前顺序最多计四件”。多选预查成功后清选，已查槽不重复计入或扣次。个人记录里的余量 0 已由后续认领和发布表更新。
+
+**三线**　[#1836](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7813851969) 引用旧 main。沿用 #1835 的 MOD-23 → 24 → 25，先领 23，不重复派单。
+
 <a id="marcus-return-gear"></a>
 ## 12 月 17 日 · 协防、拾荒、鉴宝换装与角色开关
 
