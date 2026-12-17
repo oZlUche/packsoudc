@@ -86,6 +86,9 @@ func open(payload: Dictionary) -> void:
 	_run = flow.run
 	_build()
 	_adopt()
+	var failed: Dictionary = payload.get("probe_failed", {})
+	if not failed.is_empty() and probe_box() != null:
+		probe_box().failed(int(failed["target"]), int(failed["n"]))     # QA-Action-Ledger ten-write：探头没写成档、整局已退回
 	notice_layer().set_top(notice_top())     # 235：上一屏留下的告示卷（开局屏的「先挑出生点」）也让开日晷
 	var reveal: Dictionary = payload.get("reveal", {})
 	if reveal_allowed(reveal):

@@ -79,7 +79,12 @@ func _row(t: MapNode) -> Control:
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	line.visible = false
 	box.add_child(line)
-	_rows[t.id] = {"node": t, "keys": keys, "ok": ok, "line": line}
+	var note := UiTheme.make_label("", 13, UiTheme.INK_WARN)     # QA-Action-Ledger ten-write：写档没成功的那一句
+	note.name = "SaveNote"
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note.visible = false
+	box.add_child(note)
+	_rows[t.id] = {"node": t, "keys": keys, "ok": ok, "line": line, "note": note}
 	return box
 
 
@@ -116,7 +121,7 @@ func choose(target: int, n: int) -> Dictionary:
 	return q
 
 
-## 「确认」：付选好的点数（"" = 付了；这块随地图刷新重建）
+## 「确认」：付选好的点数（"" = 付了；这块随地图刷新重建。写档没成功 = 地图整页重建，新的这块见 [method failed]）
 func confirm(target: int) -> String:
 	if not _pick.has(target) or not _rows.has(target):
 		return P07AndreusTen.X_RANGE
@@ -128,6 +133,25 @@ func confirm(target: int) -> String:
 	if why != "":
 		ok.disabled = false
 	return why
+
+
+## QA-Action-Ledger ten-write：上一次「确认」写档没成功、整局已退回付之前（这块随地图重建）：选回原来的点数、写「保存失败，本次操作
+## 未生效。请重试。」；「确认」接得了键盘焦点就把焦点给它。不自动重试；再失败还是这一句，付成了这块重建就没了
+func failed(target: int, n: int) -> void:
+	if not _rows.has(target):
+		return
+	choose(target, n)
+	var row: Dictionary = _rows[target]
+	var note := row["note"] as Label
+	note.text = P07AndreusTen.tx(P07AndreusTen.X_SAVE)
+	note.visible = true
+	var ok := row["ok"] as Button
+	if ok.disabled or ok.focus_mode == Control.FOCUS_NONE:
+		return     # 这块的键是扁平键（不接键盘焦点，L1-18 原样）：没有焦点可回
+	if ok.is_visible_in_tree():
+		ok.grab_focus()
+	else:
+		ok.grab_focus.call_deferred()
 
 
 func _ready() -> void:

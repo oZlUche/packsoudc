@@ -52,6 +52,8 @@ const X_RANGE := "range"
 const X_NO_GAIN := "no_gain"
 const X_BUSY := "busy"
 const X_STALE := "stale"
+## QA-Action-Ledger ten-write：付了 / 判了但写档没成功，已放回原样（可原样再按）
+const X_SAVE := "save_failed"
 
 
 #region state
@@ -585,6 +587,7 @@ const TEXT := {
 	"rush_tip": {"zh": "偷袭削血 %d%%，先出手的那件武器早 1.5 秒。耗 1 次随机应变", "en": "Ambush cuts %d%%; your first weapon strikes 1.5 s sooner. Uses 1 Wits"},
 	"feint_tip": {"zh": "前两次来袭必闪。不耗随机应变，不能和偷袭一起用", "en": "The first two attacks surely miss. No Wits spent; not with an ambush"},
 	"chaos_line": {"zh": "本次偷得 %d 格 · 负重 %d/%d", "en": "Stolen %d cells · Load %d/%d"},
+	X_SAVE: {"zh": "保存失败，本次操作未生效。请重试。", "en": "Save failed. The action didn't take effect. Please try again."},
 }
 
 
