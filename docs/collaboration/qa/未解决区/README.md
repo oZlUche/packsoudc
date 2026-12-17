@@ -53,11 +53,12 @@
 | 21 | [QA-Brutus-Replay](QA-Brutus-Replay.md) | 布鲁图斯旅程账的英文大号取帧 | #1702 英文大号取帧通过，另补八牌生命单位 |
 | 22 | [QA-Character-Glyphs](QA-Character-Glyphs.md) | 园丁、布鲁图斯和[敌人财富](QA-Character-Glyphs.md#wealth-a1)正式名称字集 | #1698 四字体九字通过，待正式界面中英三档 |
 | 23 | [QA-Gardener-Eligibility](QA-Gardener-Eligibility.md) | 园丁尝鲜的亲采条件、熬汤四种上限 | 待核边界，未判实局缺陷，不影响鉴宝师与 P05 整合 |
-| 24 | [QA-Enemy-Preview-UID](QA-Enemy-Preview-UID.md) | 敌情浮窗和旧摘要估算占用正式物品编号，含 [A2 钉住](QA-Enemy-Preview-UID.md#pin-a2) | #1693 浮窗和旧摘要通过，战前临时盘占号已复现，[A2 钉住](QA-Enemy-Preview-UID.md#pin-a2)另核，[探头预演](QA-Enemy-Preview-UID.md#ten-first) #1718 复测通过，待合流 |
+| 24 | [QA-Enemy-Preview-UID](QA-Enemy-Preview-UID.md) | 敌情浮窗和旧摘要估算占用正式物品编号，含 [A2 钉住](QA-Enemy-Preview-UID.md#pin-a2) | #1693 浮窗和旧摘要通过，战前临时盘占号已复现，[A2 钉住](QA-Enemy-Preview-UID.md#pin-a2)另核，[探头预演](QA-Enemy-Preview-UID.md#ten-first) #1718 已合回 L1-18（a782636c2） |
 | 25 | [QA-Enemy-Wealth-Refresh](QA-Enemy-Wealth-Refresh.md) | L1-14 改加成后预计额显示，含[A2 展开权限](QA-Enemy-Wealth-Refresh.md#pin-a2) | 核取帧、钉住、实际刷新与情报范围 |
 | 27 | [QA-Transfer-Preview](QA-Transfer-Preview.md) | 词条转移预览与键盘焦点 | #1666 e0eb4460c 焦点分支独立通过，待 #1601 交付后核主干差异 |
-| 28 | [QA-Action-Ledger](QA-Action-Ledger.md) | L2-14 空池写失败与 L2-13/14 同号异动作，含 [L2-15 手序和基石覆盖](QA-Action-Ledger.md#theft-hand)、[L1-16 逃跑回执与保存](QA-Action-Ledger.md#escape-13dd)、[L1-17 原池与写档](QA-Action-Ledger.md#settlement-17) | [#1718、#1699 与 #1708 隔离组合通过](QA-Action-Ledger.md#ten-join)，待主线合流。[#1680 整理写失败](QA-Action-Ledger.md#tidy-write)仍返修，保留[提示裁定](QA-Action-Ledger.md#save-feedback) |
+| 28 | [QA-Action-Ledger](QA-Action-Ledger.md) | L2-14 空池写失败与 L2-13/14 同号异动作，含 [L2-15 手序和基石覆盖](QA-Action-Ledger.md#theft-hand)、[L1-16 逃跑回执与保存](QA-Action-Ledger.md#escape-13dd)、[L1-17 原池与写档](QA-Action-Ledger.md#settlement-17) | [#1718、#1699 已合回 L1-18，#1708 新层级待补验](QA-Action-Ledger.md#probe-mouse)。[#1680 整理写失败](QA-Action-Ledger.md#tidy-write)仍返修，保留[提示裁定](QA-Action-Ledger.md#save-feedback) |
 | 29 | [QA-Battle-Receipt](QA-Battle-Receipt.md) | L1-15 跨场晚到的入账归属 | #1688 已合回 L1-15，合流后补布局、操作及重入 |
+| 30 | [QA-Trial-Picker-Fit](QA-Trial-Picker-Fit.md) | T06 固定返回键和滚动可见性 | 49894bff3 定向检查有 12 次祖先关系错误，待核布局证据，不阻塞其他开发 |
 
 [31 · QA-Loan-Ten-Checks](../已复测/QA-Loan-Ten-Checks.md) 在 #1697、#1701 分别通过。[独立复测与证据](../../../reports/testing/2026-12-17-qa-ten-write.md)。
 
