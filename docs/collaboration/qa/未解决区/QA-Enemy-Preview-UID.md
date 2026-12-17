@@ -55,3 +55,7 @@ P2 · #1693 9b9b6d106 原范围通过。free_mode 种子 38 普通节点 2 暂�
 ### 2026-12-17 · 主线合并回读
 
 据 [#1719 独立复测](../../../reports/testing/2026-12-17-qa-probe-r2.md)，核对 d71271d2e 至 9658f0ce9 仅补交件资料。[#1718](https://github.com/oZlUche/packsoudc/pull/1718) 已合回 `collab/p07-l1-18-andreus-ten-r1`，合并 [a782636c27f2c76e5e9bc1b38beec69e9328bd1f](https://github.com/oZlUche/packsoudc/commit/a782636c27f2c76e5e9bc1b38beec69e9328bd1f)，文件树与修复头一致。后续 [#1699 的组合核对](QA-Action-Ledger.md#probe-mouse) 已完成。战前临时盘及钉住仍由本单跟进。
+
+### 2026-12-17 · [检验线补验](../../../reports/testing/2026-12-17-qa-prebattle-picker.md)
+
+#1721 f5cf0bda6，头 74e1f628a → main。原种子 38 连读与退回通过。图形种子 2，7 → 17，退回重进，敌盘三件为稳定预览编号，正式下一号 7，开战后 12。战前临时盘分项通过，L1-14 钉住另核。
