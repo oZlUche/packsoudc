@@ -1,0 +1,13 @@
+extends SceneTree
+const W=preload("res://ui/game/p07_brutus_load_window.gd")
+func _initialize():go.call_deferred()
+func go():
+ UiTheme.install()
+ var w=W.open(root)
+ W._eight=W.F.eight_ids()
+ for lang in ["zh","en"]:
+  UiText.lang=lang
+  print(lang," ",w.eight_lines())
+ print("normalized ",W.n(2400000)," ",W.n(1510000))
+ w.free()
+ quit()

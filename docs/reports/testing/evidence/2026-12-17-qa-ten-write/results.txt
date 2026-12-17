@@ -1,0 +1,212 @@
+## board.log
+只跑含「test_qa_board.gd」的套件：1 个
+views=0 node=0 before=1 after=1 started=true after battle=17
+view 0 ids=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] next=17
+view 1 ids=[17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32] next=33
+view 2 ids=[33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48] next=49
+views=3 node=0 before=1 after=49 started=true after battle=65
+跳过 0，未覆盖 0
+失败  1 / 4 项断言未通过，另有 0 项未覆盖
+  ✗ [view count 3] preview only
+exit=1
+## brutus.log
+只跑含「test_p07_brutus_load」的套件：3 个
+跳过 0，未覆盖 0
+通过  1388 项断言，3 个套件，耗时 4601 ms
+exit=0
+## eight.log
+zh ["【以身护货】（生命与护甲共失）：2400000 / 2400000 · 1750000 / 1510000", "【轻装赶路】（用时）：10 / 10 · 18 / 17", "【硬撑】（剩余生命）：600000 / 600000 · 600000 / 700000", "【压仓】（生命与护甲共失）：2400000 / 2400000 · 1750000 / 1660000", "【扛过去】（用时）：10 / 10 · 10 / 6", "【疾走】（用时）：18 / 18 · 18 / 16", "【喘息】（实扣体力）：2 / 2 · 2 / 1", "【卸货】（生命与护甲共失）：1750000 / 1750000 · 1750000 / 1710000", "应测 8 张，实测 8 张，差集：无"]
+en ["【Guard the Goods】 (Health and armour lost): 2400000 / 2400000 · 1750000 / 1510000", "【Travel Light】 (time): 10 / 10 · 18 / 17", "【Hold On】 (Health left): 600000 / 600000 · 600000 / 700000", "【Ballast】 (Health and armour lost): 2400000 / 2400000 · 1750000 / 1660000", "【Shoulder It】 (time): 10 / 10 · 10 / 6", "【Hurry】 (time): 18 / 18 · 18 / 16", "【Breather】 (vitality lost): 2 / 2 · 2 / 1", "【Unload】 (Health and armour lost): 1750000 / 1750000 · 1750000 / 1710000", "8 to test, 8 tested, the difference: none"]
+normalized 240 151
+exit=0
+## enemy.log
+只跑含「test_enemy_kit」的套件：0 个
+跳过 0，未覆盖 2
+失败  0 / 0 项断言未通过，另有 2 项未覆盖
+exit=1
+## enemy_pool.log
+只跑含「test_enemy_pool」的套件：1 个
+跳过 0，未覆盖 0
+通过  2335 项断言，1 个套件，耗时 7270 ms
+exit=0
+## fonts.log
+只跑含「test_fonts_168」的套件：1 个
+跳过 0，未覆盖 0
+通过  42 项断言，1 个套件，耗时 1054 ms
+exit=0
+## glyph.log
+exit=0
+## imp02.log
+exit=0
+## imp35a83632b.log
+exit=0
+## imp69b0c04c2.log
+exit=0
+## imp730f11f36.log
+exit=0
+## imp770866add.log
+exit=0
+## imp88d7091b5.log
+exit=0
+## imp99.log
+exit=0
+## imp9b9b6d106.log
+exit=0
+## last.log
+只跑含「test_qa_last.gd」的套件：1 个
+before ["上一场：匕首（4, 0）让出这一次，匕首（5, 1）接手出手，实付 4 耐力。", "Last fight: Knife (4, 0) gave way once and Knife (5, 1) took the turn, paying 4 Stamina."]
+swap ["上一场：匕首（5, 1）让出这一次，匕首（4, 0）接手出手，实付 4 耐力。", "Last fight: Knife (5, 1) gave way once and Knife (4, 0) took the turn, paying 4 Stamina."]
+remove ["上一场：?让出这一次，匕首接手出手，实付 4 耐力。", "Last fight: ? gave way once and Knife took the turn, paying 4 Stamina."]
+replace ["上一场：?让出这一次，匕首（4, 0）接手出手，实付 4 耐力。", "Last fight: ? gave way once and Knife (4, 0) took the turn, paying 4 Stamina."]
+back ["上一场：?让出这一次，匕首（4, 0）接手出手，实付 4 耐力。", "Last fight: ? gave way once and Knife (4, 0) took the turn, paying 4 Stamina."]
+before ["上一场没有让手：耐力够两件一起出手。", "No yield last fight: Stamina covered both."]
+swap ["上一场没有让手：耐力够两件一起出手。", "No yield last fight: Stamina covered both."]
+remove ["上一场没有让手：耐力够两件一起出手。", "No yield last fight: Stamina covered both."]
+replace ["上一场没有让手：耐力够两件一起出手。", "No yield last fight: Stamina covered both."]
+back ["上一场没有让手：耐力够两件一起出手。", "No yield last fight: Stamina covered both."]
+跳过 0，未覆盖 0
+失败  4 / 28 项断言未通过，另有 0 项未覆盖
+  ✗ [last 10.0] swap stable
+  ✗ [last 10.0] remove stable
+  ✗ [last 10.0] new stable
+  ✗ [last 10.0] back stable
+exit=1
+## loaded.log
+serif_regular.otf missing=
+serif_bold.otf missing=
+zhuque_fangsong.ttf missing=
+display_heavy.otf missing=
+exit=0
+## loan.log
+只跑含「test_p07_loan_layout」的套件：3 个
+跳过 0，未覆盖 0
+通过  1274 项断言，3 个套件，耗时 19741 ms
+exit=0
+## mutant.log
+只跑含「test_p07_loan_layout」的套件：3 个
+跳过 0，未覆盖 0
+失败  2 / 1274 项断言未通过，另有 0 项未覆盖
+  ✗ [res://tests/run/test_p07_loan_layout.gd::run_preview_untouched] success preview: layout, contents, loan tags and history as before
+  ✗ [res://tests/run/test_p07_loan_layout.gd::run_preview_untouched] no-room preview: layout, contents, loan tags and history as before
+exit=1
+## original.log
+只跑含「test_qa_tenwrite.gd」的套件：1 个
+blocked before=[0, 0, 0] why='save_failed' after=[0, 0, 0]
+blocked resume=[0, 0, 0]
+retry before=[0, 0, 0] why='save_failed' after=[0, 0, 0]
+retry='' status=[3, 3, 3]
+retry resume=[3, 3, 3]
+chaos={ "ok": false, "why": "save_failed", "go": "", "pct": 75, "roll": 51, "replay": false } screen=11 pending=true
+chaos={ "ok": false, "why": "save_failed", "go": "", "pct": 75, "roll": 9, "replay": false } screen=11 pending=true
+chaos={ "ok": false, "why": "save_failed", "go": "", "pct": 60, "roll": 51, "replay": false } screen=11 pending=true
+chaos={ "ok": false, "why": "save_failed", "go": "", "pct": 75, "roll": 89, "replay": false } screen=11 pending=true
+跳过 0，未覆盖 0
+通过  41 项断言，1 个套件，耗时 4853 ms
+exit=0
+## pct.log
+只跑含「/test_p07_andreus_ten」的套件：2 个
+跳过 0，未覆盖 0
+通过  101 项断言，2 个套件，耗时 19495 ms
+exit=0
+## pending.log
+只跑含「test_qa_pending.gd」的套件：1 个
+views=0 node=0 before=17 after=17 started=true after battle=33
+view 0 ids=[17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32] next=33
+view 1 ids=[33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48] next=49
+view 2 ids=[49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64] next=65
+views=3 node=0 before=17 after=65 started=true after battle=81
+view 0 ids=[17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32] next=33
+view 1 ids=[33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48] next=49
+view 2 ids=[49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64] next=65
+views=-3 node=0 before=17 after=65 started=false after battle=65
+跳过 0，未覆盖 0
+失败  3 / 9 项断言未通过，另有 0 项未覆盖
+  ✗ [view count 3] preview only
+  ✗ [view count -3] preview only
+  ✗ [view count -3] start
+exit=1
+## placer.log
+只跑含「test_enemy_placer_165」的套件：1 个
+跳过 0，未覆盖 0
+通过  244 项断言，1 个套件，耗时 3948 ms
+exit=0
+## probeen.log
+viewport (1280, 800) logical (1600.0, 1000.0) scale 1.25
+modes [0, 0, 0] clock 0
+before 18 selected=true disabled=false focus=0 owns=false note=false clock=0
+before 26 selected=true disabled=false focus=0 owns=false note=true clock=0
+before 34 selected=true disabled=false focus=0 owns=false note=true clock=0
+final clock=2 paid=2 note=false
+exit=0
+## probezh.log
+viewport (1280, 800) logical (1600.0, 1000.0) scale 1.25
+modes [0, 0, 0] clock 0
+before 18 selected=true disabled=false focus=0 owns=false note=false clock=0
+before 26 selected=true disabled=false focus=0 owns=false note=true clock=0
+before 34 selected=true disabled=false focus=0 owns=false note=true clock=0
+final clock=2 paid=2 note=false
+exit=0
+## regular.log
+只跑含「test_qa_regular.gd」的套件：1 个
+views=0 node=2 before=6 after=6 started=true after battle=11
+view 0 ids=[6, 7, 8, 9, 10] next=11
+view 1 ids=[11, 12, 13, 14, 15] next=16
+view 2 ids=[16, 17, 18, 19, 20] next=21
+views=3 node=2 before=6 after=21 started=true after battle=26
+view 0 ids=[6, 7, 8, 9, 10] next=11
+view 1 ids=[11, 12, 13, 14, 15] next=16
+view 2 ids=[16, 17, 18, 19, 20] next=21
+views=-3 node=2 before=6 after=21 started=true after battle=37
+跳过 0，未覆盖 0
+失败  2 / 9 项断言未通过，另有 0 项未覆盖
+  ✗ [view count 3] preview only
+  ✗ [view count -3] preview only
+exit=1
+## related.log
+只跑含「/test_p07_andreus_ten」的套件：3 个
+ERROR: String formatting error: unsupported format character.
+跳过 0，未覆盖 0
+通过  161 项断言，3 个套件，耗时 34275 ms
+exit=0
+## retreat.log
+只跑含「test_qa_retreat.gd」的套件：1 个
+view 0 ids=[17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32] next=33
+view 1 ids=[33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48] next=49
+view 2 ids=[49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64] next=65
+views=-3 node=0 before=17 after=65 started=false after battle=65
+跳过 0，未覆盖 0
+失败  2 / 3 项断言未通过，另有 0 项未覆盖
+  ✗ [view count -3] preview only
+  ✗ [view count -3] retreat
+exit=1
+## skill.log
+只跑含「test_qa_skill_log」的套件：1 个
+跳过 0，未覆盖 0
+通过  47 项断言，1 个套件，耗时 518 ms
+exit=0
+## ten.log
+只跑含「qa_ten_write」的套件：2 个
+跳过 0，未覆盖 0
+通过  99 项断言，2 个套件，耗时 17222 ms
+exit=0
+## theme.log
+只跑含「test_theme」的套件：1 个
+跳过 0，未覆盖 0
+通过  182 项断言，1 个套件，耗时 258 ms
+exit=0
+## trip.log
+   ok  shot shows the run of fights and the 03S3 book key
+   ok  shot shows the run of fights and the 03S3 book key
+   ok  shot shows the run of fights and the 03S3 book key
+REPLAY OK · 31 steps · 0 mismatches
+exit=0
+## uid.log
+只跑含「test_qa_enemy_preview_uid」的套件：1 个
+跳过 0，未覆盖 0
+通过  518 项断言，1 个套件，耗时 8114 ms
+exit=0
+## yield.log
+只跑含「test_qa_skill_log_yield」的套件：1 个
+跳过 0，未覆盖 0
+通过  25 项断言，1 个套件，耗时 6484 ms
+exit=0
