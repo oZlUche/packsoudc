@@ -1,0 +1,83 @@
+extends SceneTree
+var out
+var host
+func _initialize():
+	call_deferred("run")
+func settle():
+	for i in 7:await process_frame
+func shot(tag):
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(out+"/"+tag+".png")
+func mouse(pos,button,down=false):
+	var e
+	if button:
+		e=InputEventMouseButton.new()
+		e.button_index=MOUSE_BUTTON_LEFT
+		e.pressed=down
+	else:
+		e=InputEventMouseMotion.new()
+	e.position=pos
+	root.push_input(e,true)
+func point(w,c):
+	return Vector2(w.position)+w.grid.get_global_transform()*((Vector2(c)+Vector2(0.5,0.5))*w.grid.cell_px)
+func run():
+	out=OS.get_cmdline_user_args()[0]
+	root.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED
+	root.size=Vector2i(900,950)
+	host=Control.new()
+	root.add_child(host)
+	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	UiText.lang="zh"
+	var db=ItemDatabase.new()
+	db.load_dir()
+	await settle()
+	for tier in [&"medium",&"large",&"small"]:
+		UiTheme.set_text_size(tier)
+		UiTheme.refresh()
+		var row=HBoxContainer.new()
+		host.add_child(row)
+		row.position=Vector2(15,10)
+		for label in ["疾走 · 路 1","疾走 · 短路","探 1"]:
+			for on in [false,true]:
+				var b=StoneChip.make(label,func():pass)
+				b.set_pressed_no_signal(on)
+				row.add_child(b)
+		await settle()
+		for b in row.get_children():
+			var f=UiPalette.cjk_font_bold() if b.button_pressed else UiPalette.cjk_font()
+			var space=b.size.x-b.get_theme_stylebox("normal").get_margin(SIDE_LEFT)-StoneChip.PAD_X
+			print("chip ",tier," ",b.text," ",b._state()," inner=",space," need=",f.get_string_size(b.text,HORIZONTAL_ALIGNMENT_LEFT,-1,b._font_size()).x)
+		var w=EarthTrialWindow.open(host,db)
+		await settle()
+		await shot(str(tier))
+		if tier==&"medium":
+			var it=w.grid.inventory.items()[0]
+			var uid=it.uid
+			var hits=0
+			for x in 7:
+				for j in 7:
+					var dest=Vector2i(x,j if x%2==0 else 6-j)
+					var start=point(w,w.grid.inventory.get_item(uid).origin)
+					var end=point(w,dest)
+					mouse(start,false)
+					mouse(start,true,true)
+					mouse(start+Vector2(12,0),false)
+					mouse(end,false)
+					mouse(end,true)
+					await process_frame
+					var at=w.grid.inventory.get_item(uid).origin
+					if at==dest:hits+=1
+					else:print("miss ",dest," at=",at," held=",w._uid)
+			print("drops ",hits,"/49")
+			await shot("end")
+		for b in [w.card_keys.values().back(),w.controls.get_child(-1)]:
+			var pos=Vector2(w.position)+b.get_global_rect().get_center()
+			print("click ",b.text," ",pos)
+			mouse(pos,false)
+			mouse(pos,true,true)
+			mouse(pos,true)
+			await settle()
+		print("closed ",not is_instance_valid(w))
+		row.queue_free()
+		await settle()
+	quit()
