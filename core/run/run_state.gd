@@ -82,6 +82,8 @@ var advanced_report: Dictionary = {}
 ## 取一个用 [method module]（各模块通常还给一个带类型的 `of(run)`）
 var modules: Dictionary = {}
 
+## 开局开关及中英文 ID 说明见 [member GameFlow.module_switches]。
+## See [member GameFlow.module_switches] for the bilingual list of switch IDs.
 const SWITCH_INPUT := &"module_switches"
 var _switches: Dictionary = {}
 var _paused: Dictionary = {}
@@ -691,6 +693,9 @@ func module_status(mid: StringName) -> Dictionary:
 
 
 ## 当前局显式暂停 / 恢复。不能安全暂停的模块拒绝操作，不重装、不重发开局奖励。
+## false 暂停，true 恢复。仅支持 wear、honor、belt、buff、food。返回 false 表示未安装或不支持暂停。
+## Pass false to pause or true to resume wear, honor, belt, buff or food.
+## Returns false if the module is absent or cannot pause. Repeating a valid request returns true.
 func set_module_enabled(mid: StringName, enabled: bool) -> bool:
 	var m := modules.get(mid) as RunModule
 	if m == null or not m.can_pause():
