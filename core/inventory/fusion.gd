@@ -6,7 +6,7 @@ extends RefCounted
 
 ## 305（改造 A）：这件能被合成吃掉吗 —— 玩家锁定的、扎了根的、随身之物都不行
 static func spendable(board: GridInventory, inst: ItemInstance) -> bool:
-	return inst != null and not inst.is_locked_by_player() and not P07ExpeditionBags.is_loan(inst) and (board == null or not board.keeps(inst.uid))     # P07-L1-19：借包本体不进合成
+	return inst != null and not inst.is_locked_by_player() and not inst.is_loan() and (board == null or not board.keeps(inst.uid))     # P07-L1-19：借包本体不进合成
 
 
 ## 几件拿掉之后，[param out_def] 落在它们原来占格并集里的位置：`{"origin": Vector2i, "rot": int}`；落不下 = 空。

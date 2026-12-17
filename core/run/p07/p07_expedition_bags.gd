@@ -14,7 +14,7 @@ const L := preload("res://core/run/faith/p07_loan_layout.gd")
 
 const V := 1
 ## 借包实例上的标记：「t<趟>:<槽>」
-const KEY := "p07_loan"
+const KEY := ItemInstance.LOAN_KEY
 ## 状态里自有包的槽名前缀（L2-18 的状态按槽认包）
 const OWN_SLOT := "own:"
 
@@ -43,7 +43,6 @@ const TEXT := {
 	"hearts": ["%d 颗心", "%d hearts"],
 	"no_stack": ["首趟只借，不另送包", "Loans only; no gift bag on top"],
 	"plan": ["推荐摆法", "Recommended layout"],
-	"loan_body": ["借来的包，不能这样处理", "A loaned bag can't be handled this way"],
 }
 ## 进阶角色的说明行：卡号 → 那一行。没接进这个版本的玩法不写（[method advanced_lines]）
 const ADVANCED_TEXT := {
@@ -78,7 +77,7 @@ static func on(trial: bool, ch: CharacterDef, tutorial: bool = false) -> bool:
 
 
 static func is_loan(inst: ItemInstance) -> bool:
-	return inst != null and String(inst.state.get(KEY, "")) != ""
+	return inst != null and inst.is_loan()
 
 
 static func tag_of(inst: ItemInstance) -> String:
@@ -439,5 +438,5 @@ static func owned_only(items: Array) -> Array:
 
 ## 出售、拆解、加工、交货、托付、变形碰到借包本体时给玩家看的那句（不是借包 = 空）
 static func refuse(inst: ItemInstance) -> String:
-	return tx("loan_body") if is_loan(inst) else ""
+	return UiText.t("act.loan") if is_loan(inst) else ""
 #endregion

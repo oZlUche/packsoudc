@@ -18,7 +18,7 @@ func accepts(def: ItemDef) -> bool:
 
 ## P07-L1-19：借包不进包架（还回去，不归玩家）
 func insert(inst: ItemInstance, at: int = -1, spot: Vector2 = NO_SPOT) -> bool:
-	if P07ExpeditionBags.is_loan(inst):
+	if inst != null and inst.is_loan():
 		return false
 	return super(inst, at, spot)
 
