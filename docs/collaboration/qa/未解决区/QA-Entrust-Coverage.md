@@ -196,3 +196,13 @@ MOD-03 A2 的增长、其他候选清理和原有跨章等范围沿本单继续�
 - **MOD-07 已合回。** 接[检验线原结论](#qa-1848)和[图形证据](../../../reports/testing/2026-12-17-qa-canteen-trial.md)。[#1846](https://github.com/oZlUche/packsoudc/pull/1846) 代码 `92acfc34ffbb2508ff81f0cd354ea4162814b356`，到头 `76f6052090d4792df745cedfd64c3700cdf08ea4` 仅认领、简报和日志。原探针与修复套件 60 项、反向补验 50 项退出均 0。已绑定该头合回 `collab/mod-07-run-r1`（[#1825](https://github.com/oZlUche/packsoudc/pull/1825) 原头 486daccb7），[合并 c1a17b51e241e810627debeaeb3d0ee30341a60b](https://github.com/oZlUche/packsoudc/commit/c1a17b51e241e810627debeaeb3d0ee30341a60b)，已读回。仅此版通过。原单继续跟 #1838 继承版同步与补验、试摆格挡及原未覆盖项，不重复派修。
 - **MOD-25 非布尔开关。** [#1852](https://github.com/oZlUche/packsoudc/pull/1852) 代码 [44c4fdaba](https://github.com/oZlUche/packsoudc/commit/44c4fdabafeb470ebe12d1b178dcd5406f988f04)，[实测与判据](../../../reports/testing/2026-12-17-formation-star-scout.md)。Mod25Config.from 报 invalid 却保留默认开，现有 test_mod_25_scout 还断言 opening.rush=1 时应继续开。影响开发配置失真，不能据通过数认定该项合格。请修复线把缺键与坏值分开，坏值仅停该项，保留原因、未知键及有效兄弟项。对三键逐个给整数、字符串、空值，核有效表、资格、实际效果、两轮读回与缺服务。原默认、显式开关及八组合保留。检验线独立复核，只暂停坏值路径。
 - **到来诊断。** [#1854](https://github.com/oZlUche/packsoudc/pull/1854) 回 #1838，原候选 #1797 的同源记录 `e9806bede` 同意同改，均由 fix-05 在本单分版跟进。原版只对齐表与原有断言，不搬 MOD-10 依赖，不增加到来调用。分别核正式与非正式局、关委托、重复吸收及重开。同源不互认通过。
+
+<a id="qa-1867"></a>
+
+## 12 月 17 日 · 四份候选独立复测
+
+[检验记录与日志](../../../reports/testing/2026-12-17-qa-trial-arrival-scout.md) · 下列原分工保持，均待合回各自目标后比对变更，不重复认领或整单归档。
+
+- fix-06 [#1865](https://github.com/oZlUche/packsoudc/pull/1865) `e49c16fe2` → #1838。P2 试摆格挡定向通过，窗口与编译值均为 11、8、7、4。食堂另跟 #1838 继承同步。
+- fix-05 [#1854](https://github.com/oZlUche/packsoudc/pull/1854) `45edcc34d` → #1838、[#1862](https://github.com/oZlUche/packsoudc/pull/1862) `4c2bba965` → #1797。到来诊断、重开与重复吸收分版通过。原版未接 MOD-10 开关。
+- fix-04 [#1861](https://github.com/oZlUche/packsoudc/pull/1861) `0693154ca` → #1852。侦察坏值隔离通过。未知字段 JSON 数值保留，严格 Variant 类型比较未通过，见报告。

@@ -1,0 +1,648 @@
+### arrival.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_mod_05_camp、test_mod_10_settle」的套件：3 个
+WARNING: MetaState.absorb: run-1a28572ee17-c3a2b686 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:389)
+         [1] _settle_run (res://core/run/game_flow.gd:2380)
+         [2] run_fail_all_off (res://tests/run/test_mod_10_settle.gd:89)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaState.absorb: run-1a285730255-e7a52312 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:389)
+         [1] _settle_run (res://core/run/game_flow.gd:2380)
+         [2] run_arrive_commissions_off (res://tests/run/test_mod_10_settle.gd:173)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  8722.0 ms  76 项  res://tests/run/test_mod_10_settle.gd
+  2689.6 ms  94 项  res://tests/run/test_mod_05_camp_a2.gd
+  2.0 ms  179 项  res://tests/run/test_mod_05_camp.gd
+跳过 0，未覆盖 0
+======================================================
+通过  349 项断言，3 个套件，耗时 13257 ms
+======================================================
+WARNING: 26764 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3811 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+### check1854.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qarestart」的套件：1 个
+on=false phase=0 arrived={  } rep={  } last=[] merge=false
+WARNING: MetaState.absorb: run-1a28574115f-de8dc148 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:389)
+         [1] _settle_run (res://core/run/game_flow.gd:2380)
+         [2] run_restart (res://tests/run/test_qarestart.gd:44)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+on=false phase=1 arrived={ "cartographers": 2, "growers": 2, "pantheon": 2 } rep={ "pantheon": 5 } last=[&"cartographers", &"growers", &"pantheon"] merge=false
+WARNING: MetaState.absorb: run-1a285741339-0fa3a9b0 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:389)
+         [1] _settle_run (res://core/run/game_flow.gd:2380)
+         [2] run_restart (res://tests/run/test_qarestart.gd:44)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+on=false phase=2 arrived={ "cartographers": 2, "growers": 2, "pantheon": 2 } rep={ "pantheon": 5 } last=[] merge=true
+WARNING: MetaState.absorb: run-1a285741479-752ddeb7 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:389)
+         [1] _settle_run (res://core/run/game_flow.gd:2380)
+         [2] run_restart (res://tests/run/test_qarestart.gd:44)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+on=true phase=0 arrived={  } rep={  } last=[] merge=true
+WARNING: MetaState.absorb: run-1a2857419d2-2f4bdce2 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:389)
+         [1] _settle_run (res://core/run/game_flow.gd:2380)
+         [2] run_restart (res://tests/run/test_qarestart.gd:44)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+on=true phase=1 arrived={ "cartographers": 2, "growers": 2, "pantheon": 2 } rep={ "pantheon": 5 } last=[&"cartographers", &"growers", &"pantheon"] merge=true
+WARNING: MetaState.absorb: run-1a285741b1e-99cbe37f 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:389)
+         [1] _settle_run (res://core/run/game_flow.gd:2380)
+         [2] run_restart (res://tests/run/test_qarestart.gd:44)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+on=true phase=2 arrived={ "cartographers": 2, "growers": 2, "pantheon": 2 } rep={ "pantheon": 5 } last=[] merge=true
+WARNING: MetaState.absorb: run-1a285741c26-a7b78219 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:389)
+         [1] _settle_run (res://core/run/game_flow.gd:2380)
+         [2] run_restart (res://tests/run/test_qarestart.gd:44)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  4643.8 ms  71 项  res://tests/run/test_qarestart.gd
+跳过 0，未覆盖 0
+======================================================
+通过  71 项断言，1 个套件，耗时 6033 ms
+======================================================
+exit=0
+### check1862.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qarestart」的套件：1 个
+on=false phase=0 arrived={  } rep={  } last=[] merge=false
+WARNING: MetaState.absorb: run-1a2857410f2-17c6af98 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:389)
+         [1] _settle_run (res://core/run/game_flow.gd:2136)
+         [2] run_restart (res://tests/run/test_qarestart.gd:43)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+on=false phase=1 arrived={ "cartographers": 2, "growers": 2, "pantheon": 2 } rep={ "pantheon": 5 } last=[&"cartographers", &"growers", &"pantheon"] merge=false
+WARNING: MetaState.absorb: run-1a2857412f0-79c65904 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:389)
+         [1] _settle_run (res://core/run/game_flow.gd:2136)
+         [2] run_restart (res://tests/run/test_qarestart.gd:43)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+on=false phase=2 arrived={ "cartographers": 2, "growers": 2, "pantheon": 2 } rep={ "pantheon": 5 } last=[] merge=true
+WARNING: MetaState.absorb: run-1a285741448-6c367cfd 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:389)
+         [1] _settle_run (res://core/run/game_flow.gd:2136)
+         [2] run_restart (res://tests/run/test_qarestart.gd:43)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+on=true phase=0 arrived={  } rep={  } last=[] merge=true
+WARNING: MetaState.absorb: run-1a2857419f7-ab19a4bd 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:389)
+         [1] _settle_run (res://core/run/game_flow.gd:2136)
+         [2] run_restart (res://tests/run/test_qarestart.gd:43)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+on=true phase=1 arrived={ "cartographers": 2, "growers": 2, "pantheon": 2 } rep={ "pantheon": 5 } last=[&"cartographers", &"growers", &"pantheon"] merge=true
+WARNING: MetaState.absorb: run-1a285741b66-4b20a723 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:389)
+         [1] _settle_run (res://core/run/game_flow.gd:2136)
+         [2] run_restart (res://tests/run/test_qarestart.gd:43)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+on=true phase=2 arrived={ "cartographers": 2, "growers": 2, "pantheon": 2 } rep={ "pantheon": 5 } last=[] merge=true
+WARNING: MetaState.absorb: run-1a285741cd3-3640e911 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:389)
+         [1] _settle_run (res://core/run/game_flow.gd:2136)
+         [2] run_restart (res://tests/run/test_qarestart.gd:43)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  4807.6 ms  71 项  res://tests/run/test_qarestart.gd
+跳过 0，未覆盖 0
+======================================================
+通过  71 项断言，1 个套件，耗时 6360 ms
+======================================================
+exit=0
+### extra1854.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qarestart」的套件：1 个
+on=false phase=0 arrived={  } rep={  } last=[] merge=false
+on=false phase=1 arrived={ "cartographers": 2, "growers": 2 } rep={  } last=[&"cartographers", &"growers"] merge=false
+on=false phase=2 arrived={ "cartographers": 2, "growers": 2 } rep={  } last=[] merge=true
+on=true phase=0 arrived={  } rep={  } last=[] merge=true
+on=true phase=1 arrived={ "cartographers": 2, "growers": 2 } rep={  } last=[&"cartographers", &"growers"] merge=true
+on=true phase=2 arrived={ "cartographers": 2, "growers": 2 } rep={  } last=[] merge=true
+最慢套件（仅计方法执行时间）
+  4066.0 ms  65 项  res://tests/run/test_qarestart.gd
+跳过 0，未覆盖 0
+======================================================
+失败  6 / 65 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [arrival] duplicate
+  ✗ [arrival] duplicate
+  ✗ [arrival] duplicate
+  ✗ [arrival] duplicate
+  ✗ [arrival] duplicate
+  ✗ [arrival] duplicate
+======================================================
+exit=1
+### extra1862.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qarestart」的套件：1 个
+on=false phase=0 arrived={  } rep={  } last=[] merge=false
+on=false phase=1 arrived={ "cartographers": 2, "growers": 2 } rep={  } last=[&"cartographers", &"growers"] merge=false
+on=false phase=2 arrived={ "cartographers": 2, "growers": 2 } rep={  } last=[] merge=true
+on=true phase=0 arrived={  } rep={  } last=[] merge=true
+on=true phase=1 arrived={ "cartographers": 2, "growers": 2 } rep={  } last=[&"cartographers", &"growers"] merge=true
+on=true phase=2 arrived={ "cartographers": 2, "growers": 2 } rep={  } last=[] merge=true
+最慢套件（仅计方法执行时间）
+  3999.3 ms  65 项  res://tests/run/test_qarestart.gd
+跳过 0，未覆盖 0
+======================================================
+失败  6 / 65 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [arrival] duplicate
+  ✗ [arrival] duplicate
+  ✗ [arrival] duplicate
+  ✗ [arrival] duplicate
+  ✗ [arrival] duplicate
+  ✗ [arrival] duplicate
+======================================================
+exit=1
+### imp1861.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+### imp1862.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+### letter1854.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qa67letters」的套件：1 个
+entries=5 changed=true
+最慢套件（仅计方法执行时间）
+  438.5 ms  5 项  res://tests/run/test_qa67letters.gd
+跳过 0，未覆盖 0
+======================================================
+通过  5 项断言，1 个套件，耗时 2063 ms
+======================================================
+exit=0
+### letter1862.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qa67letters」的套件：1 个
+entries=5 changed=true
+最慢套件（仅计方法执行时间）
+  454.0 ms  6 项  res://tests/run/test_qa67letters.gd
+跳过 0，未覆盖 0
+======================================================
+通过  6 项断言，1 个套件，耗时 2087 ms
+======================================================
+exit=0
+### mixed.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qa67scout」的套件：1 个
+mixed=scout.mark siblingOff=scout.probe siblingOn=opening.rush
+mixed=scout.probe siblingOff=opening.rush siblingOn=scout.mark
+mixed=opening.rush siblingOff=scout.mark siblingOn=scout.probe
+最慢套件（仅计方法执行时间）
+  90.5 ms  315 项  res://tests/run/test_qa67scout.gd
+跳过 0，未覆盖 0
+======================================================
+失败  42 / 315 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+  ✗ [sibling keys] unknown
+      期望: [42, "种子"]
+      实际: [42.0, "种子"]
+======================================================
+exit=1
+### mixed2.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qa67scout」的套件：1 个
+mixed=scout.mark siblingOff=scout.probe siblingOn=opening.rush
+mixed=scout.probe siblingOff=opening.rush siblingOn=scout.mark
+mixed=opening.rush siblingOff=scout.mark siblingOn=scout.probe
+最慢套件（仅计方法执行时间）
+  130.7 ms  315 项  res://tests/run/test_qa67scout.gd
+跳过 0，未覆盖 0
+======================================================
+失败  42 / 315 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+  ✗ [sibling keys] unknown
+      期望: {"ids":[42,"种子"]}
+      实际: {"ids":[42.0,"种子"]}
+======================================================
+exit=1
+### mixed3.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qa67scout」的套件：1 个
+mixed=scout.mark siblingOff=scout.probe siblingOn=opening.rush
+mixed=scout.probe siblingOff=opening.rush siblingOn=scout.mark
+mixed=opening.rush siblingOff=scout.mark siblingOn=scout.probe
+最慢套件（仅计方法执行时间）
+  103.8 ms  315 项  res://tests/run/test_qa67scout.gd
+跳过 0，未覆盖 0
+======================================================
+通过  315 项断言，1 个套件，耗时 516 ms
+======================================================
+exit=0
+### move.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+字号档：medium
+只跑含「test_qa67move」的套件：1 个
+details 生命上限   25  =  25 | 重量   6  =  6 | 占格   2  =  2 | 余格   4  =  4 | 空间使用率   33.3333%  =  33.3333% | 预计每秒耗耐   0  =  0 | 预计每秒回耐   8  =  8 | = 包内  反击小盾 ↔ 孤王行囊 |  | 全盘属性 | 生命   25  =  25 | 耐力上限   100  =  100 | 耐力回复   8  =  8 |  | 反击小盾 | 格挡   11  =  11 | 急速   1  =  1 |  | 箭头仅表示数值变化。触发效果取决于战斗条件。 |  | 孤王行囊 · 来源 出发携带 |  | 反击小盾 · 来源 局内获得 | [格挡挡下攻击时] 每 2.0 秒最多一次，获得 1 层【强攻】
+solo=true fx=true id=riposte_buckler uid=901 compiled={ "block": 110000, "haste": 10000 } trial={ &"block": 110000, &"haste": 10000 }
+details 生命上限   25  =  25 | 重量   6  =  6 | 占格   2  =  2 | 余格   4  =  4 | 空间使用率   33.3333%  =  33.3333% | 预计每秒耗耐   0  =  0 | 预计每秒回耐   8  =  8 | = 包内  反击小盾 ↔ 孤王行囊 |  | 全盘属性 | 生命   25  =  25 | 耐力上限   100  =  100 | 耐力回复   8  =  8 |  | 反击小盾 | 格挡   8  =  8 | 急速   1  =  1 |  | 箭头仅表示数值变化。触发效果取决于战斗条件。 |  | 孤王行囊 · 来源 出发携带 |  | 反击小盾 · 来源 局内获得 | [格挡挡下攻击时] 每 2.0 秒最多一次，获得 1 层【强攻】
+solo=true fx=false id=riposte_buckler uid=901 compiled={ "block": 80000, "haste": 10000 } trial={ &"block": 80000, &"haste": 10000 }
+details 生命上限   25  =  25 | 重量   6  =  6 | 占格   2  =  2 | 余格   4  =  4 | 空间使用率   33.3333%  =  33.3333% | 预计每秒耗耐   0  =  0 | 预计每秒回耐   8  =  8 | = 包内  反击小盾 ↔ 孤王行囊 |  | 全盘属性 | 生命   25  =  25 | 耐力上限   100  =  100 | 耐力回复   8  =  8 |  | 反击小盾 | 格挡   7  =  7 | 急速   1  =  1 |  | 箭头仅表示数值变化。触发效果取决于战斗条件。 |  | 孤王行囊 · 来源 出发携带 |  | 反击小盾 · 来源 局内获得 | [格挡挡下攻击时] 每 2.0 秒最多一次，获得 1 层【强攻】
+solo=false fx=true id=riposte_buckler uid=901 compiled={ "block": 70000, "haste": 10000 } trial={ &"block": 70000, &"haste": 10000 }
+details 生命上限   25  =  25 | 重量   6  =  6 | 占格   2  =  2 | 余格   4  =  4 | 空间使用率   33.3333%  =  33.3333% | 预计每秒耗耐   0  =  0 | 预计每秒回耐   8  =  8 | = 包内  反击小盾 ↔ 孤王行囊 |  | 全盘属性 | 生命   25  =  25 | 耐力上限   100  =  100 | 耐力回复   8  =  8 |  | 反击小盾 | 格挡   4  =  4 | 急速   1  =  1 |  | 箭头仅表示数值变化。触发效果取决于战斗条件。 |  | 孤王行囊 · 来源 出发携带 |  | 反击小盾 · 来源 局内获得 | [格挡挡下攻击时] 每 2.0 秒最多一次，获得 1 层【强攻】
+solo=false fx=false id=riposte_buckler uid=901 compiled={ "block": 40000, "haste": 10000 } trial={ &"block": 40000, &"haste": 10000 }
+最慢套件（仅计方法执行时间）
+  3942.5 ms  44 项  res://tests/ui/test_qa67move.gd
+跳过 0，未覆盖 0
+======================================================
+通过  44 项断言，1 个套件，耗时 5471 ms
+======================================================
+WARNING: 4 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+ERROR: Texture with GL ID of 103: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+WARNING: 20 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 1 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+### origin05.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_mod_05_camp」的套件：2 个
+最慢套件（仅计方法执行时间）
+  3438.5 ms  103 项  res://tests/run/test_mod_05_camp_a2.gd
+  1.6 ms  146 项  res://tests/run/test_mod_05_camp.gd
+跳过 0，未覆盖 0
+======================================================
+通过  249 项断言，2 个套件，耗时 4902 ms
+======================================================
+WARNING: 9129 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3869 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+### scout.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_mod_25_scout」的套件：1 个
+最慢套件（仅计方法执行时间）
+  158.9 ms  336 项  res://tests/run/test_mod_25_scout.gd
+跳过 0，未覆盖 0
+======================================================
+通过  336 项断言，1 个套件，耗时 541 ms
+======================================================
+exit=0
+### trial.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qa48trial、test_qa_mod10_trial_block」的套件：2 个
+solo=true fx=true id=riposte_buckler uid=901 compiled={ "block": 110000, "haste": 10000 } trial={ &"block": 110000, &"haste": 10000 }
+solo=true fx=false id=riposte_buckler uid=901 compiled={ "block": 80000, "haste": 10000 } trial={ &"block": 80000, &"haste": 10000 }
+solo=false fx=true id=riposte_buckler uid=901 compiled={ "block": 70000, "haste": 10000 } trial={ &"block": 70000, &"haste": 10000 }
+solo=false fx=false id=riposte_buckler uid=901 compiled={ "block": 40000, "haste": 10000 } trial={ &"block": 40000, &"haste": 10000 }
+solo=true fx=true 格挡 编译=11.0 试摆=11.0
+solo=true fx=false 格挡 编译=8.0 试摆=8.0
+solo=false fx=true 格挡 编译=7.0 试摆=7.0
+solo=false fx=false 格挡 编译=4.0 试摆=4.0
+最慢套件（仅计方法执行时间）
+  7318.4 ms  96 项  res://tests/run/test_qa_mod10_trial_block.gd
+  4150.0 ms  16 项  res://tests/run/test_qa48trial.gd
+跳过 0，未覆盖 0
+======================================================
+通过  112 项断言，2 个套件，耗时 13403 ms
+======================================================
+exit=0
+### window.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+字号档：medium
+只跑含「test_qa48window」的套件：1 个
+details 生命上限   25  =  25 | 重量   6  =  6 | 占格   2  =  2 | 余格   4  =  4 | 空间使用率   33.3333%  =  33.3333% | 预计每秒耗耐   0  =  0 | 预计每秒回耐   8  =  8 | = 包内  反击小盾 ↔ 孤王行囊 |  | 全盘属性 | 生命   25  =  25 | 耐力上限   100  =  100 | 耐力回复   8  =  8 |  | 反击小盾 | 格挡   11  =  11 | 急速   1  =  1 |  | 箭头仅表示数值变化。触发效果取决于战斗条件。 |  | 孤王行囊 · 来源 出发携带 |  | 反击小盾 · 来源 局内获得 | [格挡挡下攻击时] 每 2.0 秒最多一次，获得 1 层【强攻】
+solo=true fx=true id=riposte_buckler uid=901 compiled={ "block": 110000, "haste": 10000 } trial={ &"block": 110000, &"haste": 10000 }
+details 生命上限   25  =  25 | 重量   6  =  6 | 占格   2  =  2 | 余格   4  =  4 | 空间使用率   33.3333%  =  33.3333% | 预计每秒耗耐   0  =  0 | 预计每秒回耐   8  =  8 | = 包内  反击小盾 ↔ 孤王行囊 |  | 全盘属性 | 生命   25  =  25 | 耐力上限   100  =  100 | 耐力回复   8  =  8 |  | 反击小盾 | 格挡   8  =  8 | 急速   1  =  1 |  | 箭头仅表示数值变化。触发效果取决于战斗条件。 |  | 孤王行囊 · 来源 出发携带 |  | 反击小盾 · 来源 局内获得 | [格挡挡下攻击时] 每 2.0 秒最多一次，获得 1 层【强攻】
+solo=true fx=false id=riposte_buckler uid=901 compiled={ "block": 80000, "haste": 10000 } trial={ &"block": 80000, &"haste": 10000 }
+details 生命上限   25  =  25 | 重量   6  =  6 | 占格   2  =  2 | 余格   4  =  4 | 空间使用率   33.3333%  =  33.3333% | 预计每秒耗耐   0  =  0 | 预计每秒回耐   8  =  8 | = 包内  反击小盾 ↔ 孤王行囊 |  | 全盘属性 | 生命   25  =  25 | 耐力上限   100  =  100 | 耐力回复   8  =  8 |  | 反击小盾 | 格挡   7  =  7 | 急速   1  =  1 |  | 箭头仅表示数值变化。触发效果取决于战斗条件。 |  | 孤王行囊 · 来源 出发携带 |  | 反击小盾 · 来源 局内获得 | [格挡挡下攻击时] 每 2.0 秒最多一次，获得 1 层【强攻】
+solo=false fx=true id=riposte_buckler uid=901 compiled={ "block": 70000, "haste": 10000 } trial={ &"block": 70000, &"haste": 10000 }
+details 生命上限   25  =  25 | 重量   6  =  6 | 占格   2  =  2 | 余格   4  =  4 | 空间使用率   33.3333%  =  33.3333% | 预计每秒耗耐   0  =  0 | 预计每秒回耐   8  =  8 | = 包内  反击小盾 ↔ 孤王行囊 |  | 全盘属性 | 生命   25  =  25 | 耐力上限   100  =  100 | 耐力回复   8  =  8 |  | 反击小盾 | 格挡   4  =  4 | 急速   1  =  1 |  | 箭头仅表示数值变化。触发效果取决于战斗条件。 |  | 孤王行囊 · 来源 出发携带 |  | 反击小盾 · 来源 局内获得 | [格挡挡下攻击时] 每 2.0 秒最多一次，获得 1 层【强攻】
+solo=false fx=false id=riposte_buckler uid=901 compiled={ "block": 40000, "haste": 10000 } trial={ &"block": 40000, &"haste": 10000 }
+最慢套件（仅计方法执行时间）
+  3289.4 ms  16 项  res://tests/ui/test_qa48window.gd
+跳过 0，未覆盖 0
+======================================================
+通过  16 项断言，1 个套件，耗时 4961 ms
+======================================================
+WARNING: 4 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+ERROR: Texture with GL ID of 103: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+WARNING: 20 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 1 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
