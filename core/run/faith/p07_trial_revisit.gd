@@ -108,8 +108,15 @@ static func run(sample: String, acts: Array) -> Dictionary:
 		p = out["p"]
 		n = int(out["n"])
 		last = out["last"]
-		lines.append({"a": a, "ok": bool(out["ok"]), "why": String(out["why"]), "res": out["res"]})
+		lines.append({"a": a, "ok": bool(out["ok"]), "why": String(out["why"]), "res": out["res"], "after": brief(p)})
 	return {"p": p, "lines": lines, "last": last, "n": n}
+
+
+## Where the copy stands after an act: {pos, countdown, steps, left, enc, inst, stay, stage, carried}
+static func brief(p: P07ActionChoicePractice) -> Dictionary:
+	return {"pos": String(p.st["pos"]), "countdown": int(p.st["countdown"]), "steps": int(p.st["steps"]),
+		"left": int(p.st["left"]), "enc": int(p.st["enc"]["no"]), "inst": int(p.st["enemy"]["inst"]), "stay": bool(p.st["stay"]),
+		"stage": p.stage(), "carried": (p.st["carried"] as Array).duplicate()}
 
 
 ## One act on [param p]. [param n] counts the requests made (their ids are q1, q2, …); [param last] is the last
