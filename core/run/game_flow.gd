@@ -2174,6 +2174,7 @@ func hunt_run_submit(second: String, main: String = "") -> String:
 		return ""
 	var why := P07HuntRun.submit(run, second, main)
 	if why == P07HuntRun.REASON_SET:
+		_bag_off_clear(P07BagPlan.HUNT)     # MOD-03 A2：战前另选了 = 这一项不再是「本场不用」
 		save()
 	return why
 
@@ -2184,8 +2185,115 @@ func sun_run_submit(uid: int) -> String:
 		return ""
 	var why := P07SunRun.submit(run, uid)
 	if why == P07SunRun.REASON_SET:
+		_bag_off_clear(P07BagPlan.SUN)     # MOD-03 A2：战前另选了 = 这一项不再是「本场不用」
 		save()
 	return why
+
+
+#region MOD-03 A2：背包预设接实局（[P07BagPlan] 只读判定；提交走原模块）
+## 最近一次开战那一刻：各项的方案（来源、原因）与原模块锁定的值（只读记录，不存档）
+var bag_plan_locked: Dictionary = {}
+
+## 这一趟背包里的预设（[P07BagPlan] 的意向形式；没有 = 空意向）
+func bag_plan_intents() -> Dictionary:
+	return P07BagPlan.intents_of(run.bag_plan.get("intents", {}) if run != null else {})
+
+
+## 背包里改预设（整理时；没有待打的仗也能改，只记意向）。校验后存档，返回存下的意向
+func bag_plan_set(intents: Dictionary) -> Dictionary:
+	if run == null or run.is_over():
+		return P07BagPlan.empty_intents()
+	var clean := P07BagPlan.intents_of(intents)
+	if clean == P07BagPlan.empty_intents():
+		run.bag_plan.erase("intents")
+	else:
+		run.bag_plan["intents"] = clean
+	save()
+	return clean
+
+
+## 这一场的明确改动：战前选定的（原模块的 plan，绑这一场）或「本场不用」。没有 = 空
+func bag_plan_override() -> Dictionary:
+	if run == null:
+		return {}
+	var key := P07SunRun.pending_key(run)
+	if key == "":
+		return {}
+	var out := {"battle": key}
+	var off: Dictionary = run.bag_plan.get("off", {})
+	var off_here := String(off.get("battle", "")) == key
+	var sun := P07SunRun.plan_now(run)
+	if not sun.is_empty():
+		out[P07BagPlan.SUN] = {"uid": int(sun["uid"])}
+	elif off_here and bool(off.get(P07BagPlan.SUN, false)):
+		out[P07BagPlan.SUN] = {"off": true}
+	var hunt := P07HuntRun.plan_now(run)
+	if not hunt.is_empty():
+		out[P07BagPlan.HUNT] = {"main": String(hunt["primary"]), "second": String(hunt["secondary"])}
+	elif off_here and bool(off.get(P07BagPlan.HUNT, false)):
+		out[P07BagPlan.HUNT] = {"off": true}
+	return out if out.size() > 1 else {}
+
+
+## 每项能力此刻的方案：本场改动 → 背包有效预设 → 原规则（只读，不花费、不动随机数）
+func bag_plan_rows() -> Array:
+	if run == null:
+		return []
+	return P07BagPlan.resolve(P07BagPlan.facts_of(run), bag_plan_intents(), bag_plan_override())
+
+
+## 「本场不用」（[param on] = false：撤回，重新按背包预设）。只管待打的这一场；同时撤掉这一项战前选定的
+func bag_plan_off(ability: String, on: bool) -> bool:
+	var key := P07SunRun.pending_key(run) if run != null and not run.is_over() else ""
+	if key == "" or not ability in P07BagPlan.ABILITIES:
+		return false
+	var off: Dictionary = run.bag_plan.get("off", {})
+	if String(off.get("battle", "")) != key:
+		off = {"battle": key}
+	if on:
+		off[ability] = true
+		if ability == P07BagPlan.SUN:
+			P07SunRun.cancel(run)
+		else:
+			P07HuntRun.cancel(run)
+	else:
+		off.erase(ability)
+	if off.size() > 1:
+		run.bag_plan["off"] = off
+	else:
+		run.bag_plan.erase("off")
+	save()
+	return true
+
+
+func _bag_off_clear(ability: String) -> void:
+	var off: Dictionary = run.bag_plan.get("off", {})
+	off.erase(ability)
+	if off.size() <= 1:
+		run.bag_plan.erase("off")
+
+
+## 这一项这一场是不是「本场不用」
+func bag_plan_is_off(ability: String) -> bool:
+	return bool((bag_plan_override().get(ability, {}) as Dictionary).get("off", false))
+
+
+## 开战那一刻：来源是背包预设、合法的项交给原模块的 submit（本场改动已由原模块绑好；不用 / 失效照原规则）。返回交了哪些
+func bag_plan_apply(rows: Array = []) -> Dictionary:
+	var done := {}
+	if run == null or run.is_over():
+		return done
+	for row in (rows if not rows.is_empty() else bag_plan_rows()):
+		if String(row["source"]) != P07BagPlan.SRC_BAG or not bool(row["use"]):
+			continue
+		var args := P07BagPlan.submit_args(row)
+		if args.has(P07BagPlan.SUN):
+			done[P07BagPlan.SUN] = P07SunRun.submit(run, int(args[P07BagPlan.SUN]))
+		elif args.has(P07BagPlan.HUNT):
+			var h: Array = args[P07BagPlan.HUNT]
+			done[P07BagPlan.HUNT] = P07HuntRun.submit(run, String(h[0]), String(h[1]))
+	return done
+#endregion
 
 
 ## P07-L1-03：取消战前定的分标（不消耗）
@@ -2493,8 +2601,11 @@ func close_search() -> bool:
 func start_battle() -> bool:
 	if run == null:
 		return false
+	var plan_rows := bag_plan_rows()
+	bag_plan_apply(plan_rows)     # MOD-03 A2：没有本场改动的项按背包预设交给原模块（不花费、不弹窗），再一起锁定
 	P07HuntRun.arm(run)     # P07-L1-03：战前确认的分标在开战这一刻锁定（对手换了不算）
 	P07SunRun.arm(run)     # P07-L1-05：战前确认的借明在开战这一刻锁定（对手换了、那件不在了不算）
+	bag_plan_locked = {"rows": plan_rows, "sun": P07SunRun.armed(run).duplicate(), "hunt": P07HuntRun.armed(run).duplicate()}
 	if not run.events.start_pending_battle():
 		P07HuntRun.disarm(run)
 		P07SunRun.disarm(run)
@@ -2820,6 +2931,7 @@ func _adopt(state: RunState) -> void:
 		P07HuntRun.disarm(state)     # 这一场打完，锁定作废
 		P07SunRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-05：昼夜线索、借明的账与发现（只认真实战斗交来的结果）
 		P07SunRun.disarm(state)     # 这一场打完，锁定作废
+		state.bag_plan.erase("off")     # MOD-03 A2：「本场不用」只管打完的这一场（跳过回放也清）
 		_push({"screen": Screen.BATTLE, "node": node, "result": r, "won": won, "new_reactions": fresh,
 			"speaker": speaker, "bark_memory": bark_before, "bark_mid": BarkDef.mid_lines(b_type),
 			"player": ev.last_battle.get("player", null), "enemy": ev.last_battle.get("enemy", null),

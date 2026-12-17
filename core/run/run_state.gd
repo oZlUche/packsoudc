@@ -166,6 +166,9 @@ var earth_avoid: Dictionary = {}
 var hunt_run: Dictionary = {}
 ## P07-L1-05：这一局日神「借明」的线索与试用（[P07SunRun]）。出发时候选开关开着才建；旧局没有 = 原路；没有不写键
 var sun_run: Dictionary = {}
+## MOD-03 A2：这一趟背包里的信仰战术预设（`intents`，[P07BagPlan] 的形式）与「本场不用」（`off`：{battle, sun, hunt}，只管那一场）。
+## 新趟为空；旧档缺键 = 空；没有不写键
+var bag_plan: Dictionary = {}
 ## P04：这一局开局时章节开着构筑小样（[member ChapterDef.build_sample]）。读档按存档里的，不看现在的章节。没开不写键
 var build_sample: bool = false
 ## P04：开局写入的生成版本（[constant ItemAffixes.RULES_VERSION]）；0 = 旧局，存档缺键也是 0
@@ -1829,6 +1832,8 @@ func to_dict() -> Dictionary:
 		out["hunt_run"] = hunt_run.duplicate(true)     # P07-L1-03
 	if not sun_run.is_empty():
 		out["sun_run"] = sun_run.duplicate(true)     # P07-L1-05
+	if not bag_plan.is_empty():
+		out["bag_plan"] = bag_plan.duplicate(true)     # MOD-03 A2
 	if build_sample:
 		out["build_sample"] = build_sample_version
 	if loot_commits > 0:
@@ -2061,6 +2066,7 @@ static func from_dict(
 	s.earth_avoid = P07EarthAvoid.load_state(d.get("earth_avoid", {}), LevelModule.of(s).rules() if LevelModule.of(s) != null else LevelRules.load_rules())     # P07-L1-01
 	s.hunt_run = P07HuntRun.load_state(d.get("hunt_run", {}))     # P07-L1-03
 	s.sun_run = P07SunRun.load_state(d.get("sun_run", {}))     # P07-L1-05
+	s.bag_plan = load_bag_plan(d.get("bag_plan", {}))     # MOD-03 A2：坏值当没有
 	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1
 	s.build_sample = s.build_sample_version > 0
 	s.events.resume_search_rng = s.build_sample
@@ -2128,3 +2134,23 @@ static func _cut_signals(o: Object) -> void:
 		for c in o.get_signal_connection_list(sig["name"]):
 			o.disconnect(sig["name"], c["callable"])
 #endregion
+
+
+## MOD-03 A2：读回背包预设。意向按 [method P07BagPlan.intents_of] 校验；「本场不用」只留形状对的；都空 = 空字典（不写键）
+static func load_bag_plan(raw: Variant) -> Dictionary:
+	var out := {}
+	if not raw is Dictionary:
+		return out
+	var d := raw as Dictionary
+	var intents := P07BagPlan.intents_of(d.get("intents", {}))
+	if intents != P07BagPlan.empty_intents():
+		out["intents"] = intents
+	var off: Variant = d.get("off", {})
+	if off is Dictionary and String((off as Dictionary).get("battle", "")) != "":
+		var o := {"battle": String(off["battle"])}
+		for a in P07BagPlan.ABILITIES:
+			if bool((off as Dictionary).get(a, false)):
+				o[a] = true
+		if o.size() > 1:
+			out["off"] = o
+	return out
