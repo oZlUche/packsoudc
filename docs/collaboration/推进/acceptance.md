@@ -2,6 +2,16 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="escape-growth"></a>
+## 12 月 17 日 · 逃跑选单、真实偷取与普通开战
+
+[配测与问题复现](../../reports/testing/2026-12-17-escape-growth-pairs.md) · [三线第八次续单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7824091101) · [发布表](发布/README.md#mod-batches)。一线待接 5。二线 2 → 3，52、55 后接 60。三线 0 → 3，按 59、61、62 接续。仍是原线程，发布后本人逐单认领。快速层补记留原 PR，以下答复不代表验收放行。
+
+- **二线 MOD-48 [#1907](https://github.com/oZlUche/packsoudc/pull/1907)**　其他角色的本地取样仅限隔离演练。正式接线只用宿主一次取样。趁乱概率统一用 L2-16 的 MOD-26。选物中保留禁用行并说明需先整理，不能提前执行逃跑。整理后按已偷事实改列溜走。两种 stale 保留来源，界面统一提示重看方案。交件记录漏计 [#1904](https://github.com/oZlUche/packsoudc/pull/1904) 的 55，依发布表接续。
+- **三线 MOD-56 [#1906](https://github.com/oZlUche/packsoudc/pull/1906)**　缺 53 显式零份，已有真实付款源的演练允许偷袭，迎战照常。正式共享付款来源缺席只停需付款的动作。匹配 end(req) 才解锁，锁内原请求只读重放，其余新请求拒绝。份数增减均刷新，普通方案不自动升抢先。部分配套的测试夹具交[检验线](../qa/未解决区/QA-Entrust-Coverage.md#partial56)。
+- **三线 MOD-57 [#1908](https://github.com/oZlUche/packsoudc/pull/1908)**　禁用行不报率。探明前空池与有货用同手同报价，首手例为 100%，后续按实际条件，不泄露空池。已知空沿原规则。请求号不符拒 req_mismatch。无 30 时原演练可按原始值读，缺键开、显式关或坏值停，恢复配套不重置，选单入口仍依赖 30。
+- **三线 MOD-58 [#1909](https://github.com/oZlUche/packsoudc/pull/1909)**　借势读账本 momentum，01S4 由宿主提供。实付自主攻击落空也计一次游走。匹配 end(id) 解锁，同号回原开局，不重置必闪，锁内拒新场。34 单跑只比敌方同号事件，初始层不同时省略直接比率，保留同起点阈值对照。缺 34 时普通开战也要遵守借势开关。已交[检验线](../qa/未解决区/QA-Entrust-Coverage.md#lean58)，开发线不并行返修。
+
 <a id="pack-fight"></a>
 ## 12 月 17 日 · 背包选牌与战斗锁定
 
