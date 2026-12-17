@@ -182,14 +182,14 @@ static func read_back(s0: Dictionary) -> Dictionary:
 ## The two columns now: {shield, pct, p1 {rows, over}, p3 {rows, over}, inst {practice uid: instance uid}}
 static func plan_rows(p: P07AppraiserCheckPractice) -> Dictionary:
 	var built := p.built()
-	var plan := p.plan()
+	var pl := p.plan()
 	var inst := {}
 	var uids: Dictionary = built["uids"]
 	for u in uids:
 		inst[int(u)] = int(uids[u])
-	return {"shield": int(plan["shield"]), "pct": int(plan["pct"]),
-		"p1": {"rows": (plan["p1"]["rows"] as Array).duplicate(), "over": (plan["p1"]["over"] as Array).duplicate()},
-		"p3": {"rows": (plan["p3"]["rows"] as Array).duplicate(), "over": (plan["p3"]["over"] as Array).duplicate()},
+	return {"shield": int(pl["shield"]), "pct": int(pl["pct"]),
+		"p1": {"rows": (pl["p1"]["rows"] as Array).duplicate(), "over": (pl["p1"]["over"] as Array).duplicate()},
+		"p3": {"rows": (pl["p3"]["rows"] as Array).duplicate(), "over": (pl["p3"]["over"] as Array).duplicate()},
 		"inst": inst}
 
 
@@ -232,8 +232,11 @@ static func swords(s: Dictionary) -> Array:
 		var uid := p.uid_of(key)
 		var piece := p.piece(uid)
 		var w := why_not(s, uid)
+		var place: Variant = Vector2i(-1, -1)
+		if bool(piece["on"]):
+			place = PC.spot(key, p.layout())
 		out.append({"key": key, "uid": uid, "tag": tags[i], "on": bool(piece["on"]),
-			"place": PC.spot(key, p.layout()) if bool(piece["on"]) else Vector2i(-1, -1), "checked": R.seen_slots(p.record, uid),
+			"place": place, "checked": R.seen_slots(p.record, uid),
 			"proc": int(piece.get("proc", 0)), "hist": (piece.get("hist", []) as Array).duplicate(true), "p1": w["p1"], "p3": w["p3"]})
 	return out
 

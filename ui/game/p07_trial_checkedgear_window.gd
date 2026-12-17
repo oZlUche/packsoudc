@@ -56,8 +56,8 @@ const WTEXT := {
 	"k_close": {"zh": "关闭", "en": "Close"},
 	"shield": {"zh": "开场盾 %d", "en": "Opening shield %d"},
 	"pct": {"zh": "武器直伤 +%d%%", "en": "Weapon direct damage +%d%%"},
-	"counted": {"zh": "%s 计入：%s", "en": "%s counts: %s"},
-	"past": {"zh": "%s 超过四件：%s", "en": "%s past four: %s"},
+	"counted": {"zh": "%s计入：%s", "en": "%s counts: %s"},
+	"past": {"zh": "%s超过四件：%s", "en": "%s past four: %s"},
 	"sword": {"zh": "%s%s · 预查槽 %s · 加工 %d 次 · 开场盾：%s · 直伤：%s", "en": "%s%s · checked slots %s · processed %d · shield: %s · damage: %s"},
 	"yes": {"zh": "计入", "en": "counted"},
 	"none": {"zh": "无", "en": "none"},
@@ -73,7 +73,7 @@ const WTEXT := {
 	"a_next_chapter": {"zh": "下一章", "en": "Next chapter"},
 	"read_ok": {"zh": "已读回：两栏与预查记录不变", "en": "Read back: both columns and the prechecks unchanged"},
 	"next_ok": {"zh": "到了第 %d 章；本章预查重新计数", "en": "Chapter %d; prechecks counted afresh"},
-	"why_no_slot": {"zh": "先选要预查的槽", "en": "Choose a slot first"},
+	"why_pick_slot": {"zh": "先选要预查的槽", "en": "Choose a slot first"},
 	"lay_edge": {"zh": "都贴外圈", "en": "All on the rim"},
 	"lay_inner": {"zh": "B 挪进内层", "en": "B moved in"},
 	"lay_crowded": {"zh": "短剑挤进鸢盾的包", "en": "Shortsword in the shield's bag"},
@@ -225,7 +225,7 @@ func check_selected() -> void:
 	if _closed or sel_uid == 0:
 		return
 	if sel_slots.is_empty():
-		message = tx("why_no_slot")
+		message = tx("why_pick_slot")
 		_refresh()
 		return
 	_take(T.check(st, sel_uid, sel_slots))

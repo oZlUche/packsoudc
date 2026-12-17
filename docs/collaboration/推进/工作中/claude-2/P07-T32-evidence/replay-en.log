@@ -1,0 +1,44 @@
+
+01 start
+   ok  practice only; three same-named swords tagged A / B / C; 9 / 4%, short of damage
+02 pick_c
+   ok  C selected: in reserve, put-on key, one slot
+03 spot_taken
+   ok  C cannot take A's spot while A is on; nothing changed
+04 esc_drop
+   ok  Esc drops the selection, the window stays
+05 take_off_a
+   ok  A off: 6 / 4%
+06 put_on_c
+   ok  C on, not checked: 6 / 4%, C counts nowhere
+07 hint1
+   ok  hint 1: shield short
+08 check_c
+   ok  C prechecked: 9 / 6%, goal met
+09 fight
+   ok  no fight lines before the key
+   ok  fight compare shown: shield 9 given
+10 read_back
+   ok  read back: same columns
+11 reopen
+   ok  closed and opened again with the saved state: still met
+12 undo
+   ok  undo the precheck: 6 / 4%
+13 hint2
+   ok  hint 2: each column on its own
+14 next_chapter
+   ok  chapter 3: prechecks counted afresh
+15 restart
+   ok  start over: 9 / 4%, chapter 2
+16 caps
+   ok  five prechecked: 12 / 8%, one past four in each
+17 fifth_fills
+   ok  one off: the fifth fills in, still 12 / 8%
+18 space
+   ok  space: shield 6 / 3 / 3 by layout, no goal
+19 close
+   ok  closed
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched
+REPLAY OK · 19 steps · 0 mismatches
