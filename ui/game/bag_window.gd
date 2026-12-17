@@ -269,6 +269,16 @@ func board_cells_at() -> Vector2:
 	return _vec(_spec["board_cells_topleft_rel_window"])
 
 
+## P07-L1-21：右栏人物卡上盖一块说明（拖军功牌时的那几行，平时藏着）
+var _held_note: Control = null
+
+
+func hold_note(c: Control) -> void:
+	_held_note = c
+	_canvas.add_child(c)
+	_layout()
+
+
 func _layout() -> void:
 	if panel == null:
 		return
@@ -300,6 +310,8 @@ func _layout() -> void:
 	nameplate.custom_minimum_size = Vector2(want_plate.x / k, 0.0)
 	nameplate.size = Vector2(want_plate.x / k, want_plate.y / k)
 	card.position = Vector2(col_x, float(plate.get("y", 78)) + want_plate.y + CARD_GAP)
+	if _held_note != null and is_instance_valid(_held_note):
+		_held_note.position = card.position     # 拖着时盖在人物卡上（卡下面没地方放几行）
 	var right_x := col_x + float(col.get("width", 272))
 	if body_board != null:
 		body_board.position = Vector2(right_x + BODY_GAP, float(plate.get("y", 78)) - 18.0)

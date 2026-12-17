@@ -396,6 +396,8 @@ func toggle_bag() -> void:
 	var panel := bag_panel()
 	if panel != null and panel.has_method("enable_earth_drag"):
 		panel.call("enable_earth_drag")     # P07-1U：地图背包里拖盾时看大地守护变化
+	if panel != null and panel.has_method("enable_honor_preview") and flow.settings != null and flow.settings.honor_preview:
+		panel.call("enable_honor_preview")     # P07-L1-21：马库斯拖军功牌时预览落点变化（候选）
 
 
 ## 134（作者定）：地上双击 —— 背包开着就交给背包面板；没开就进包并打开背包（放不下只开背包、面板里提示）

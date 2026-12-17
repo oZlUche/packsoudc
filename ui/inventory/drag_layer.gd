@@ -566,6 +566,8 @@ func _update_preview(global_pos: Vector2) -> void:
 	if not is_dragging():
 		return
 	_set_drop_hint("")
+	if drop_note.is_valid():
+		drop_note.call(_inst, _source, null, Vector2i(-1, -1), _rot)     # P07-L1-21：先告诉宿主「落点换了」，不合法的落点不留上一个预测
 	var target := drop_view_at(global_pos)
 	for view in _views:
 		if view != target:
