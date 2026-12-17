@@ -52,7 +52,7 @@
 | 同上 `-- test_mod_17`（L1-21 `4f1d4568b` + 本目录 + 探针） | 通过 24 项断言 | 0 |
 | 警告收集（手动跑收集端 + `check_scripts.gd`） | 只有基线 3 条 `bake.gd` INTEGER_DIVISION，本卡 0 | — |
 | 字集核对 | 无缺字 | — |
-| `bash tools/test.sh`（快速层，`d70319b1c` 独立工作树） | 见补记 | — |
+| `bash tools/test.sh`（快速层，`d70319b1c` 独立工作树） | 通过 67243 项断言、486 个套件；退出码 1 只来自基线（3 条 `bake.gd` 整除警告 + 5 条「child window exclusive」错误） | 1（基线） |
 
 ### 未覆盖
 
