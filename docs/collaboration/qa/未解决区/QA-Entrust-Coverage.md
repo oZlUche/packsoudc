@@ -230,3 +230,13 @@ MOD-03 A2 的增长、其他候选清理和原有跨章等范围沿本单继续�
 
 - **P2 MOD-25 退 fix-04。** [#1861](https://github.com/oZlUche/packsoudc/pull/1861) `0693154ca` 坏值隔离通过，未知字段保真未通过。沿用 `fix/QA-Entrust-Coverage-MOD25-Bool-r1` 回 #1852 `74ddab5b2`，原线在原 PR 更新认领及交件。修复前两版均有大整数数值变化。按报告补顶层和嵌套整数、整值浮点、小数及旧档对照，保留原测试与失败证据。只改 MOD-25 局部快照读写及测试，若需变更公共存档约定先请主线裁定。
 - **P2 MOD-35 唯一负责人 fix-05。** [认领 13e2b76b8](https://github.com/oZlUche/packsoudc/commit/13e2b76b829a908af5e1ee22c454ab272c12181a)，仅 `fix/QA-Entrust-Coverage-mod35-look-r1` 回 [#1864](https://github.com/oZlUche/packsoudc/pull/1864) `cdad97d32`。已认领，未见提测。沿用上节范围，补两轮读回后换章同槽，两种风险开关都要拒绝写入。原线开草稿 PR 并回填自测与 SHA，待独立复测。两项均不重复接取。
+
+<a id="garden-fallback"></a>
+## 12 月 17 日 · P2 MOD-45 缺席时仍需保留基础操作
+
+[主线复现](../../../reports/testing/2026-12-17-garden-fallback.md) · [#1884](https://github.com/oZlUche/packsoudc/pull/1884) 交件头 `bc4a491798bc416cf6888f92debcf56d33e0dab1`。请检验线查重并协调一条修复线，独立修复 PR 仅回 `collab/mod-45-garden-meal-r1`。保留三线后续队列。修复仅限 core/run/mod_45/、本卡测试工具及交件证据，原采集和熬汤服务只读。
+
+缺 MOD-36 时，Mod45Meal.fight 空汤和 eat 都回 mod45:mod36_absent。相同输入 Mod21Garden 能普通开战和生吃。现有 run_absent 把两次拒绝当通过。仅带汤预览和带汤提交应因缺席拒绝，不可悄悄改成普通开战。
+
+- 用原采集接口接普通开战和生吃，保持既有资格与开关。缺席时不新增留籽，历史仍有效，不能删真牌、改原设置或让读回补记。按趟和确认号保留已成交结果，不因模块缺席或恢复重复开战。生吃同一 UID 仅消耗和发经验一次。
+- 把普通开战与生吃改为正向断言，保留带汤拒绝且无写入的负例。请检验线用缺席、存在但关闭、存在且开启三组，分别核同号重发、两轮读回、旧籽、尝鲜关闭、已耗 UID、失败回滚。修前失败与修后通过逐项对应。交独立被测 SHA、退出码与范围，未验前不合回。
