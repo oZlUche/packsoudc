@@ -24,13 +24,14 @@ const GOLD := Color("e8c66a")
 const DIM := Color("b9ab92")
 const GOOD := Color("a8d08d")
 const LINE := Color("b9ab92")
-const CELL := Vector2(98, 62)
-const KEY := Vector2(86, 44)
+## The least size of a place key and the gap around it (the keys grow with their text; the board shrinks to fit)
+const KEY := Vector2(56, 44)
+const GAP := Vector2(42, 18)
 
 const TEXT := {
 	"title": {"zh": "拾荒者返程 · 最多多花一点时间（演练）", "en": "Scavenger's way back · at most one more time (practice)"},
-	"badge": {"zh": "仅演练，不影响正式出征 · 不计分、不发奖、不记发现 · 借用 L2-08 样本图与本地随机，不动正式随机和物品编号",
-		"en": "Practice only, no real run · no score, reward or discovery · the L2-08 sample map and local rolls; the real stream and item ids are untouched"},
+	"badge": {"zh": "仅演练，不影响正式出征 · 不计分、不发奖、不记发现 · L2-08 样本图，本地随机",
+		"en": "Practice only · no score, reward or discovery · L2-08 sample map, local rolls"},
 	"g_sample": {"zh": "样本", "en": "Sample"},
 	"late": {"zh": "首判 35%～50%", "en": "First roll 35–50%"},
 	"wait": {"zh": "首判过半、重判中", "en": "First over 50%, second hits"},
@@ -157,6 +158,7 @@ var _keep_left := 0
 var _to_hint := false
 var _room := Vector2.ZERO
 var _msg_label: Label = null
+var _cell := KEY + GAP
 
 
 static func tx(key: String) -> String:
@@ -413,6 +415,14 @@ func known_lines() -> Array[String]:
 	return out
 
 
+## Which place is what: "0 起点 · 1 搜索 · ..."
+func type_line() -> String:
+	var parts: PackedStringArray = []
+	for n in M.NODES:
+		parts.append("%d %s" % [int(n[0]), UiText.pick(TYPES.get(String(n[1]), {}), String(n[1]))])
+	return " · ".join(parts)
+
+
 func at_line() -> String:
 	return tx("x_at") % [str(int(_snap["here"])), str(int(_snap["left"])), str(int(_snap["fee_left"])), str(int(_snap["hits"])), str(int(_snap["max_hits"]))]
 
@@ -569,28 +579,45 @@ func _make_board() -> Control:
 		rows = maxi(rows, int(n[3]) + 1)
 	var board := Control.new()
 	board.name = "Board"
-	board.custom_minimum_size = Vector2(cols * CELL.x, rows * CELL.y)
+	board.set_meta("grid", Vector2(cols, rows))
 	board.draw.connect(_draw_links.bind(board))
 	place_keys.clear()
 	var here := int(_snap["here"])
 	for n in M.NODES:
 		var id := int(n[0])
-		var label := "%d %s" % [id, UiText.pick(TYPES.get(String(n[1]), {}), String(n[1]))]
-		var b := _key(label, func(): press_place(id))
+		var b := _key(str(id), func(): press_place(id))
 		b.toggle_mode = true
 		b.set_pressed_no_signal(id == here)
 		b.custom_minimum_size = KEY
-		b.size = KEY
-		b.position = _spot(id) - KEY * 0.5
 		board.add_child(b)
 		place_keys[id] = b
 	return board
 
 
+## Once the keys are in the tree: one key size for all (the widest text), the cells around it, and the board scaled
+## down to the column when it is wider (positions keep their meaning, only smaller)
+func _fit_board() -> void:
+	var key := KEY
+	for b in place_keys.values():
+		var m := (b as Control).get_combined_minimum_size()
+		key = Vector2(maxf(key.x, m.x), maxf(key.y, m.y))
+	_cell = key + GAP
+	var grid: Vector2 = _board.get_meta("grid")
+	var natural := Vector2(grid.x * _cell.x, grid.y * _cell.y)
+	for id in place_keys:
+		var b := place_keys[id] as Control
+		b.size = key
+		b.position = _spot(int(id)) - key * 0.5
+	var room := LIST_RECT.size.x - 24.0     # the scroll bar takes a strip
+	var f := minf(1.0, room / natural.x)
+	_board.scale = Vector2(f, f)
+	_board.custom_minimum_size = natural * f
+
+
 func _spot(id: int) -> Vector2:
 	for n in M.NODES:
 		if int(n[0]) == id:
-			return Vector2((float(n[2]) + 0.5) * CELL.x, (float(n[3]) + 0.5) * CELL.y)
+			return Vector2((float(n[2]) + 0.5) * _cell.x, (float(n[3]) + 0.5) * _cell.y)
 	return Vector2.ZERO
 
 
@@ -604,8 +631,9 @@ func _draw_links(board: Control) -> void:
 			board.draw_line(a, b, LINE, 3.0)
 	if _snap.is_empty():
 		return
+	var half := _cell - GAP
 	for id in _snap["visited"]:
-		board.draw_circle(_spot(int(id)) + Vector2(-KEY.x * 0.5, -KEY.y * 0.5), 6.0, GOLD)
+		board.draw_circle(_spot(int(id)) - half * 0.5, 6.0, GOLD)
 
 
 func _refresh_list() -> void:
@@ -623,6 +651,8 @@ func _refresh_list() -> void:
 	holder.name = "BoardWrap"
 	holder.add_child(_board)
 	_list.add_child(holder)
+	_fit_board()
+	_line_in(_list, type_line(), 14, DIM)
 	_line_in(_list, tx("legend"), 14, DIM)
 	var wr := _flow(_list, "Walk")
 	walk_key = _chip(wr, tx("k_walk"), walk_mode, toggle_walk)
