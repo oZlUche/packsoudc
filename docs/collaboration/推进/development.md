@@ -1227,3 +1227,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · P07-1F 战败后仍记得发现，由玩家选择下次是否加入（claude-1）
 
 - 候选交出：`collab/p07-1f-earth-memory-r1`（父版 1E `77cf03179`），认领 `7ff4084da`，代码 `510ef4f48`，PR [#1502](https://github.com/oZlUche/packsoudc/pull/1502) → `collab/p07-1e-earth-trial-r1`，简报 [2026-12-15-claude-1-P07-1F-earth-memory.md](2026-12-15-claude-1-P07-1F-earth-memory.md)，v11.95。请 Codex 定 3 点（文案、选用是否开局直接加入、开关位置）。下一单 1N。
+
+## 2026-12-17 · P07-L1-19 三名基础角色每趟借包 A1（claude-1）
+
+- A1 可测：`3ddab38e2`（引入 L2-18 `919c9eb9b`，代码 `7211c0d7f`，图 `132fbd119`），PR [#1707](https://github.com/oZlUche/packsoudc/pull/1707)，简报 [2026-12-17-claude-1-P07-L1-19-bags.md](2026-12-17-claude-1-P07-L1-19-bags.md)。本卡开关「每趟借包」：开局页按推荐位摆三只借包（凭标记认）、不叠发首赠、可用格数、换自有／卸下（先预览）／放回／恢复推荐、借包进不了包架；选人页推荐摆法与进阶说明。下一步 A2（出征记账、离场回收、借包本体拒绝出售等）。之后 L1-20、L1-21。
