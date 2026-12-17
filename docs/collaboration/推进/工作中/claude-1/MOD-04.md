@@ -25,3 +25,44 @@
 - 测试：`tests/run/test_mod_04_manifest.gd` 29（run_config / run_deps / run_runtime），`tests/ui/test_mod_04_panel.gd` 6
 - 工具：`tools/mod_04_manifest.gd ['<json>']` 打印配置表与开局后表；样本 [默认](MOD-04-evidence/a1_default.md)、[混合坏值与未知键](MOD-04-evidence/a1_mixed.md)
 - 全量（`3dd3afec6`，基线 df2d6ca13）：60714 项断言，只红 3 个基线既有项（字集「餐」、「行动点」退役、add_theme_ 棘轮 82>75，全部来自 #1795，main 已由 #1816 修复）；cherry-pick 后这 3 个套件 + 本卡两套件 354 项全过；静态警告 0
+
+## 交件 A2（r1）
+
+- 提交：代码与测试 `db4fbba21`
+- 沿用 16 项暂停恢复、首次启用与续玩跟随（acceptance「撤销仅五项可暂停的旧限制」），未改既有语义；本卡只补接口、版本、显式清除与组合证据
+- 新增
+  - `RunModuleManifest.view(run)` → `{version, on: {id: bool}, reason: {id: 原因}}`；`RunModuleManifest.is_on(run, id)`。无局一律关（`no_run`）
+  - 存档写 `module_manifest`（= `VERSION` 1）；`RunState.module_manifest` 读回，旧档为 0、按 v1 解释，再存写当前版本
+  - `RunState.drop_module_state(key)`：显式清除未装载 / 未知模块的存档数据；已装载模块拒绝（自己管状态）
+- 测试 `tests/run/test_mod_04_pause.gd` 125 项（[输出](MOD-04-evidence/a2_pause_test.txt)）
+  - `run_live_and_persist`：`RunState.set_module_enabled` 只改本局、不写设置；`GameFlow.set_module_enabled` 写设置并暂停本局；设置写失败（不可写路径）返回 false、共享设置回滚、本局不变（暂停与恢复两个方向）；正式续玩按共享设置，不带本局暂停
+  - `run_bypass`：逐条模块 hook（含猎手）暂停即不可达、恢复即回来；暂停前取到的腰带 / 增益 / 经验引用直接调写入口全部拒绝、存量不动；`X.of(run)` 取不到；信号照发不推进暂停模块；恢复复用原实例
+  - `run_mixed_save`：同一档含未知模块数据与设置里的未知开关键、暂停中的经验 / 腰带 / 托付 / 倒计时、运行中的增益与猎手，加一笔待结交易；两次存读（每次间隔走 5 步）后：暂停原因、运行中状态、未知数据与键、交易、托付结算、版本号均原样；恢复四项只发四次事件（重复恢复 / 暂停不重发）；经验 9、腰带 3、托付封存原样，倒计时不补算 10 步；清除未知数据后两次存读不复活；空表正式读档不带回存档里的未知开关；回放（不传当前配置）按存档快照仍暂停；去掉开关字段的旧档可读、版本 0、再存写 1
+  - `run_all_off_trip`：设置 16 项全关，GameFlow 正式开局（无模块实例、无猎手），选落点、走到最近撤离点、撤离、结算成功
+  - `run_view`：接口与暂停 / 未安装同步
+- 全量（`db4fbba21`）：443 套件 60839 项断言全过，SCRIPT ERROR 0、非预期 ERROR 0；静态警告 0
+
+### 交 07、10、13、14 的最小接口与键表（v1）
+
+| 用途 | 调用 | 说明 |
+|---|---|---|
+| 预览、提交前查 | `RunModuleManifest.is_on(run, id)` | 只读本局事实，不读开发设置；预览与提交各查一次 |
+| 整表 | `RunModuleManifest.view(run)` | `{version: 1, on, reason}`；原因：`""` 开、`paused`、`not_installed`、`disabled`、`no_run` |
+| 设置侧诊断 | `RunModuleManifest.rows(settings, run)` / `resolve(...)` | 原因：`off`、`bad`、`missing:<id>`、`cycle`、`service`、`unknown` |
+| 本局切换 | `RunState.set_module_enabled(id, on)` | 不写设置；`module_enabled_changed(id, on)` 每次真实切换发一次 |
+| 持久切换 | `GameFlow.set_module_enabled(id, on)` | 先写设置，失败回滚、不动本局 |
+| 清未知数据 | `RunState.drop_module_state(key)` | 仅未装载 / 未知键 |
+| 计时 | `RunState.module_actions(id, total)` | 暂停期间不计，跨存读只扣一次 |
+
+| 键 | 类别 | 有状态 | 生效点 |
+|---|---|---|---|
+| `safe` `node_storage` `buff` `belt` `wear` `growth` `commission` `meal` `level` `food` `altar` `countdown` | 标准模块 | 是（`modules.<id>`） | follow |
+| `crafting` `honor` | 标准模块 | 否（状态在物品与棋盘上） | follow |
+| `hunters` `erosion` | 难度机制 | 是（独立存档键） | follow |
+
+现有 16 项无硬依赖。新增键先登记到 `STANDARD` / `MECHANICS` 与 `DEPS`，升 `VERSION`；未知键在设置与存档里原样保留。
+
+### 待 Codex 确认
+
+1. 「显式清除」本卡理解为：共享设置清空后正式续玩不带回存档快照里的旧键（既有行为）+ 新增 `drop_module_state` 清未装载模块数据。若指的是别的入口请指明
+2. 版本号只记在存档与 `view`；回放按存档快照读开关（既有），未单独校验版本不一致的拒绝路径
