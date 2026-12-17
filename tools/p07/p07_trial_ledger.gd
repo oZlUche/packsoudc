@@ -191,7 +191,7 @@ func tick(_delta: float) -> bool:
 			_end()
 			return true
 		_do(STEPS[_i])
-		if _shot == "" or STEPS[_i] in ["close", "pad_back"]:
+		if _shot == "" or STEPS[_i] == "pad_back":
 			_i += 1
 	elif _shot != "" and _frames % gap == 8 and _i < STEPS.size():
 		var path := "%s/p07_t21_%s_%s_%02d_%s.png" % [_shot, _lang, _tier, _i + 1, STEPS[_i]]
