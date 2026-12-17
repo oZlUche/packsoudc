@@ -377,6 +377,10 @@ func _refresh() -> void:
 	(_start_btn as IconButton).sync_art()
 	_why.text = why if why != "" else (UiText.t("pre.no_attacker") if unarmed() else "")
 	_why_note.visible = _why.text != ""     # 空着不占地方
+	if _sun_btn != null:
+		_sun_btn.text = _sun_label()     # MOD-03 A2：换装后背包预设逐次重验
+	if _hunt_btn != null:
+		_hunt_btn.text = _hunt_label()
 	if _slip_btn != null:
 		var slip := flow.slip_skill()
 		var left := flow.run.skills.uses_of(slip.id)
@@ -439,13 +443,21 @@ func open_sun_pick() -> P07SunRunPick:
 	pick.cancelled.connect(func() -> void:
 		flow.sun_run_cancel()
 		_sun_btn.text = _sun_label())
+	var off := P07BagPlanRun.off_key(flow, P07BagPlan.SUN, func() -> void:     # MOD-03 A2：只改本场，收在这一块里
+		close_sun_pick()
+		_sun_btn.text = _sun_label())
+	if off != null:
+		var foot := pick.find_child("SunFoot", true, false)
+		(foot if foot != null else frame.content).add_child(off)     # 排在「确认 / 收起」那一行
 	return pick
 
 
 ## 「借明」键上的字：定了写那件的名字
 func _sun_label() -> String:
 	var p := P07SunRun.plan_now(flow.run)
-	return P07SunRun.tx("key_set") % String(p["name"]) if not p.is_empty() else P07SunRun.tx("key")
+	if not p.is_empty():
+		return P07SunRun.tx("key_set") % String(p["name"])
+	return P07BagPlanRun.key_hint(flow, P07BagPlan.SUN, P07SunRun.tx("key"), P07SunRun.tx("key_set"))     # MOD-03 A2：背包预设 / 本场不用
 
 
 func close_sun_pick() -> void:
@@ -489,13 +501,21 @@ func open_hunt_pick() -> P07HuntRunPick:
 	pick.cancelled.connect(func() -> void:
 		flow.hunt_run_cancel()
 		_hunt_btn.text = _hunt_label())
+	var off := P07BagPlanRun.off_key(flow, P07BagPlan.HUNT, func() -> void:     # MOD-03 A2
+		close_hunt_pick()
+		_hunt_btn.text = _hunt_label())
+	if off != null:
+		var foot := pick.find_child("HuntFoot", true, false)
+		(foot if foot != null else frame.content).add_child(off)     # 排在「确认 / 收起」那一行
 	return pick
 
 
 ## 「分标」键上的字：定了写副目标
 func _hunt_label() -> String:
 	var p := P07HuntRun.plan_now(flow.run)
-	return P07HuntRun.tx("key_set") % UiText.t("hunt.mark_" + String(p["secondary"])) if not p.is_empty() else P07HuntRun.tx("key")
+	if not p.is_empty():
+		return P07HuntRun.tx("key_set") % UiText.t("hunt.mark_" + String(p["secondary"]))
+	return P07BagPlanRun.key_hint(flow, P07BagPlan.HUNT, P07HuntRun.tx("key"), P07HuntRun.tx("key_set"))     # MOD-03 A2
 
 
 func close_hunt_pick() -> void:

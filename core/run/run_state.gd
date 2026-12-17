@@ -155,6 +155,8 @@ var temp_issued: Dictionary = {}
 var earth_events: Dictionary = {}
 ## P07-1E：这一局「分担防护」试用的二线 1B 状态（[P07EarthTrial]）。出发时候选开关开着才建；旧局没有 = 旧路径；没有不写键
 var earth_trial: Dictionary = {}
+## MOD-03：出发时拍下的三神实局试用开关（[P07FaithSwitches] RUN_IDS → 开没开）。和旧档推得出的一样就不写键
+var faith_switches: Dictionary = {}
 ## P07-1F：开局时拍下的「分担防护」偏好与这一趟的选用（[P07EarthMemory]）；没开偏好的局为空，不写档
 var earth_pref: Dictionary = {}
 ## P07-L1-01：出征确认时复制的「本趟暂避」快照（[P07EarthAvoid]，1Q 的 Trip，不带每批流水）+ 最近一次判定 `last`。
@@ -164,6 +166,9 @@ var earth_avoid: Dictionary = {}
 var hunt_run: Dictionary = {}
 ## P07-L1-05：这一局日神「借明」的线索与试用（[P07SunRun]）。出发时候选开关开着才建；旧局没有 = 原路；没有不写键
 var sun_run: Dictionary = {}
+## MOD-03 A2：这一趟背包里的信仰战术预设（`intents`，[P07BagPlan] 的形式）与「本场不用」（`off`：{battle, sun, hunt}，只管那一场）。
+## 新趟为空；旧档缺键 = 空；没有不写键
+var bag_plan: Dictionary = {}
 ## P04：这一局开局时章节开着构筑小样（[member ChapterDef.build_sample]）。读档按存档里的，不看现在的章节。没开不写键
 var build_sample: bool = false
 ## P04：开局写入的生成版本（[constant ItemAffixes.RULES_VERSION]）；0 = 旧局，存档缺键也是 0
@@ -706,6 +711,11 @@ func install_module(m: RunModule) -> bool:
 ## 这一局装着的某个模块（没装返回 null）
 func module(mid: StringName) -> RunModule:
 	return modules.get(mid, null)
+
+
+## MOD-03：这一局三神实局试用的 [param id] 开没开（按出发快照；没拍快照按大地试用状态推）
+func faith_on(id: String) -> bool:
+	return P07FaithSwitches.on_in(faith_switches if not faith_switches.is_empty() else P07FaithSwitches.read_snapshot({}, not earth_trial.is_empty()), id)
 
 
 ## 外面给某个模块的运行时输入（没有就是空字典）
@@ -1812,6 +1822,8 @@ func to_dict() -> Dictionary:
 		out["earth_events"] = earth_events.duplicate(true)     # P07-1D：没有不写键
 	if not earth_trial.is_empty():
 		out["earth_trial"] = earth_trial.duplicate(true)     # P07-1E
+	if not faith_switches.is_empty() and faith_switches != P07FaithSwitches.read_snapshot({}, not earth_trial.is_empty()):
+		out["faith_switches"] = faith_switches.duplicate()     # MOD-03
 	if not earth_pref.is_empty():
 		out["earth_pref"] = earth_pref.duplicate(true)     # P07-1F
 	if not earth_avoid.is_empty():
@@ -1820,6 +1832,8 @@ func to_dict() -> Dictionary:
 		out["hunt_run"] = hunt_run.duplicate(true)     # P07-L1-03
 	if not sun_run.is_empty():
 		out["sun_run"] = sun_run.duplicate(true)     # P07-L1-05
+	if not bag_plan.is_empty():
+		out["bag_plan"] = bag_plan.duplicate(true)     # MOD-03 A2
 	if build_sample:
 		out["build_sample"] = build_sample_version
 	if loot_commits > 0:
@@ -2047,10 +2061,12 @@ static func from_dict(
 	s.temp_issued = (d.get("temp_issued", {}) as Dictionary).duplicate(true)
 	s.earth_events = P07EarthEvents.load_ledger(d.get("earth_events", {}))
 	s.earth_trial = P07EarthTrial.load_state(d.get("earth_trial", {}))     # P07-1E
+	s.faith_switches = P07FaithSwitches.read_snapshot(d.get("faith_switches", {}), not s.earth_trial.is_empty())     # MOD-03：旧档按大地试用状态补
 	s.earth_pref = P07EarthMemory.load_pref(d.get("earth_pref", {})) if not s.earth_trial.is_empty() else {}     # P07-1F
 	s.earth_avoid = P07EarthAvoid.load_state(d.get("earth_avoid", {}), LevelModule.of(s).rules() if LevelModule.of(s) != null else LevelRules.load_rules())     # P07-L1-01
 	s.hunt_run = P07HuntRun.load_state(d.get("hunt_run", {}))     # P07-L1-03
 	s.sun_run = P07SunRun.load_state(d.get("sun_run", {}))     # P07-L1-05
+	s.bag_plan = load_bag_plan(d.get("bag_plan", {}))     # MOD-03 A2：坏值当没有
 	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1
 	s.build_sample = s.build_sample_version > 0
 	s.events.resume_search_rng = s.build_sample
@@ -2118,3 +2134,23 @@ static func _cut_signals(o: Object) -> void:
 		for c in o.get_signal_connection_list(sig["name"]):
 			o.disconnect(sig["name"], c["callable"])
 #endregion
+
+
+## MOD-03 A2：读回背包预设。意向按 [method P07BagPlan.intents_of] 校验；「本场不用」只留形状对的；都空 = 空字典（不写键）
+static func load_bag_plan(raw: Variant) -> Dictionary:
+	var out := {}
+	if not raw is Dictionary:
+		return out
+	var d := raw as Dictionary
+	var intents := P07BagPlan.intents_of(d.get("intents", {}))
+	if intents != P07BagPlan.empty_intents():
+		out["intents"] = intents
+	var off: Variant = d.get("off", {})
+	if off is Dictionary and String((off as Dictionary).get("battle", "")) != "":
+		var o := {"battle": String(off["battle"])}
+		for a in P07BagPlan.ABILITIES:
+			if bool((off as Dictionary).get(a, false)):
+				o[a] = true
+		if o.size() > 1:
+			out["off"] = o
+	return out

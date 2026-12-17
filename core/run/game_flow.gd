@@ -1130,7 +1130,7 @@ func faith_ready() -> Array[StringName]:
 	var out: Array[StringName] = []
 	if meta == null or not faith_defs.has(P07HuntRun.HUNT) or LevelRules.load_rules().closed_gods.has(P07HuntRun.HUNT):
 		return out
-	if (settings != null and settings.earth_trial) or meta.visiting == P07HuntRun.HUNT:
+	if faith_switch(P07FaithSwitches.HUNT_TRIAL) or meta.visiting == P07HuntRun.HUNT:     # MOD-03：狩猎试用一项
 		out.append(P07HuntRun.HUNT)
 	return out
 
@@ -1789,13 +1789,20 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if state.selected_faith != &"" and Pantheon.arrived(meta):
 		Pantheon.note_worship(meta, state.selected_faith)
 	JimiePath.plant(state)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核
-	if settings != null and settings.earth_trial and not tutorial_chapters().has(chapter):
-		P07EarthTrial.start(state, settings.save_slot, meta)     # P07-1E / 1F（带账号发现与偏好）：候选开关开着才有「分担防护」试用（出发时定，旧局没有）
-		P07EarthAvoid.start(state, meta)     # P07-L1-01：万神院「下次暂避」在这里复制进本趟，之后再改只管下一趟
-		P07HuntRun.start(state, meta)     # P07-L1-03：狩猎「分标」线索与试用（同一开关，出发时定）
-		P07SunRun.start(state, meta)     # P07-L1-05：日神「借明」线索与试用（同一开关，出发时定；账号偏好开局拍下）
-	elif state.selected_faith == P07HuntRun.HUNT and meta.visiting == P07HuntRun.HUNT and not tutorial_chapters().has(chapter):
-		P07HuntRun.start(state, meta)     # P07-L1-06：确认拜访后关了开关，这一趟狩猎照原承诺带上分标（不开别的候选）
+	# MOD-03：组合入口读一次三神试用配置、验依赖，给这一局拍快照；四项各自独立（关一项不影响其余）
+	var faith_snap := P07FaithSwitches.snapshot(P07FaithSwitches.resolve(settings, faith_services()))
+	state.faith_switches = faith_snap
+	if not tutorial_chapters().has(chapter):
+		if P07FaithSwitches.on_in(faith_snap, P07FaithSwitches.EARTH_TRIAL):
+			P07EarthTrial.start(state, settings.save_slot if settings != null else 0, meta)     # P07-1E / 1F（带账号发现与偏好）：「分担防护」试用（出发时定，旧局没有）
+		if P07FaithSwitches.on_in(faith_snap, P07FaithSwitches.EARTH_AVOID):
+			P07EarthAvoid.start(state, meta)     # P07-L1-01：万神院「下次暂避」在这里复制进本趟，之后再改只管下一趟
+		if P07FaithSwitches.on_in(faith_snap, P07FaithSwitches.HUNT_TRIAL):
+			P07HuntRun.start(state, meta)     # P07-L1-03：狩猎「分标」线索与试用（出发时定）
+		elif state.selected_faith == P07HuntRun.HUNT and meta.visiting == P07HuntRun.HUNT:
+			P07HuntRun.start(state, meta)     # P07-L1-06：确认拜访后关了开关，这一趟狩猎照原承诺带上分标（不开别的候选）
+		if P07FaithSwitches.on_in(faith_snap, P07FaithSwitches.SUN_TRIAL):
+			P07SunRun.start(state, meta)     # P07-L1-05：日神「借明」线索与试用（出发时定；账号偏好开局拍下）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
@@ -2167,6 +2174,7 @@ func hunt_run_submit(second: String, main: String = "") -> String:
 		return ""
 	var why := P07HuntRun.submit(run, second, main)
 	if why == P07HuntRun.REASON_SET:
+		_bag_off_clear(P07BagPlan.HUNT)     # MOD-03 A2：战前另选了 = 这一项不再是「本场不用」
 		save()
 	return why
 
@@ -2177,8 +2185,115 @@ func sun_run_submit(uid: int) -> String:
 		return ""
 	var why := P07SunRun.submit(run, uid)
 	if why == P07SunRun.REASON_SET:
+		_bag_off_clear(P07BagPlan.SUN)     # MOD-03 A2：战前另选了 = 这一项不再是「本场不用」
 		save()
 	return why
+
+
+#region MOD-03 A2：背包预设接实局（[P07BagPlan] 只读判定；提交走原模块）
+## 最近一次开战那一刻：各项的方案（来源、原因）与原模块锁定的值（只读记录，不存档）
+var bag_plan_locked: Dictionary = {}
+
+## 这一趟背包里的预设（[P07BagPlan] 的意向形式；没有 = 空意向）
+func bag_plan_intents() -> Dictionary:
+	return P07BagPlan.intents_of(run.bag_plan.get("intents", {}) if run != null else {})
+
+
+## 背包里改预设（整理时；没有待打的仗也能改，只记意向）。校验后存档，返回存下的意向
+func bag_plan_set(intents: Dictionary) -> Dictionary:
+	if run == null or run.is_over():
+		return P07BagPlan.empty_intents()
+	var clean := P07BagPlan.intents_of(intents)
+	if clean == P07BagPlan.empty_intents():
+		run.bag_plan.erase("intents")
+	else:
+		run.bag_plan["intents"] = clean
+	save()
+	return clean
+
+
+## 这一场的明确改动：战前选定的（原模块的 plan，绑这一场）或「本场不用」。没有 = 空
+func bag_plan_override() -> Dictionary:
+	if run == null:
+		return {}
+	var key := P07SunRun.pending_key(run)
+	if key == "":
+		return {}
+	var out := {"battle": key}
+	var off: Dictionary = run.bag_plan.get("off", {})
+	var off_here := String(off.get("battle", "")) == key
+	var sun := P07SunRun.plan_now(run)
+	if not sun.is_empty():
+		out[P07BagPlan.SUN] = {"uid": int(sun["uid"])}
+	elif off_here and bool(off.get(P07BagPlan.SUN, false)):
+		out[P07BagPlan.SUN] = {"off": true}
+	var hunt := P07HuntRun.plan_now(run)
+	if not hunt.is_empty():
+		out[P07BagPlan.HUNT] = {"main": String(hunt["primary"]), "second": String(hunt["secondary"])}
+	elif off_here and bool(off.get(P07BagPlan.HUNT, false)):
+		out[P07BagPlan.HUNT] = {"off": true}
+	return out if out.size() > 1 else {}
+
+
+## 每项能力此刻的方案：本场改动 → 背包有效预设 → 原规则（只读，不花费、不动随机数）
+func bag_plan_rows() -> Array:
+	if run == null:
+		return []
+	return P07BagPlan.resolve(P07BagPlan.facts_of(run), bag_plan_intents(), bag_plan_override())
+
+
+## 「本场不用」（[param on] = false：撤回，重新按背包预设）。只管待打的这一场；同时撤掉这一项战前选定的
+func bag_plan_off(ability: String, on: bool) -> bool:
+	var key := P07SunRun.pending_key(run) if run != null and not run.is_over() else ""
+	if key == "" or not ability in P07BagPlan.ABILITIES:
+		return false
+	var off: Dictionary = run.bag_plan.get("off", {})
+	if String(off.get("battle", "")) != key:
+		off = {"battle": key}
+	if on:
+		off[ability] = true
+		if ability == P07BagPlan.SUN:
+			P07SunRun.cancel(run)
+		else:
+			P07HuntRun.cancel(run)
+	else:
+		off.erase(ability)
+	if off.size() > 1:
+		run.bag_plan["off"] = off
+	else:
+		run.bag_plan.erase("off")
+	save()
+	return true
+
+
+func _bag_off_clear(ability: String) -> void:
+	var off: Dictionary = run.bag_plan.get("off", {})
+	off.erase(ability)
+	if off.size() <= 1:
+		run.bag_plan.erase("off")
+
+
+## 这一项这一场是不是「本场不用」
+func bag_plan_is_off(ability: String) -> bool:
+	return bool((bag_plan_override().get(ability, {}) as Dictionary).get("off", false))
+
+
+## 开战那一刻：来源是背包预设、合法的项交给原模块的 submit（本场改动已由原模块绑好；不用 / 失效照原规则）。返回交了哪些
+func bag_plan_apply(rows: Array = []) -> Dictionary:
+	var done := {}
+	if run == null or run.is_over():
+		return done
+	for row in (rows if not rows.is_empty() else bag_plan_rows()):
+		if String(row["source"]) != P07BagPlan.SRC_BAG or not bool(row["use"]):
+			continue
+		var args := P07BagPlan.submit_args(row)
+		if args.has(P07BagPlan.SUN):
+			done[P07BagPlan.SUN] = P07SunRun.submit(run, int(args[P07BagPlan.SUN]))
+		elif args.has(P07BagPlan.HUNT):
+			var h: Array = args[P07BagPlan.HUNT]
+			done[P07BagPlan.HUNT] = P07HuntRun.submit(run, String(h[0]), String(h[1]))
+	return done
+#endregion
 
 
 ## P07-L1-03：取消战前定的分标（不消耗）
@@ -2197,7 +2312,7 @@ func sun_run_cancel() -> void:
 
 ## P07-L1-05：万神院给不给「已发现【借明】」那一行（候选开关开着、账号已发现）
 func sun_memory_open() -> bool:
-	return settings != null and settings.earth_trial and P07SunRun.discovered(meta)
+	return faith_switch(P07FaithSwitches.SUN_TRIAL) and P07SunRun.discovered(meta)
 
 
 ## P07-L1-05：开 / 关「下趟奉日神时可选用」。写不成就退回原值，返回成没成（不追改在途远征）
@@ -2215,7 +2330,7 @@ func sun_memory_prefer(value: bool) -> bool:
 
 ## P07-L1-03：狩猎「已发现【分标】」能不能在万神院读写（候选开关开着、账号已发现）—— 给 L1-06 的入口用
 func hunt_memory_open() -> bool:
-	return settings != null and settings.earth_trial and P07HuntRun.discovered(meta)
+	return faith_switch(P07FaithSwitches.HUNT_TRIAL) and P07HuntRun.discovered(meta)
 
 
 ## P07-L1-03：开 / 关「下趟奉狩猎时可选用」。写不成就退回原值，返回成没成（不追改在途远征）
@@ -2238,7 +2353,7 @@ func earth_trial_again() -> bool:
 
 ## P07-1F：万神院大地页给不给「分担防护」的加入开关（候选开关开着、账号已发现）
 func earth_memory_open() -> bool:
-	return settings != null and settings.earth_trial and P07EarthMemory.discovered(meta)
+	return faith_switch(P07FaithSwitches.EARTH_TRIAL) and P07EarthMemory.discovered(meta)
 
 
 ## P07-1F：开 / 关「下趟奉大地时可选用」。写不成就退回原值，返回成没成（不追改在途远征）
@@ -2258,7 +2373,7 @@ func earth_memory_prefer(value: bool) -> bool:
 
 ## P07-L1-01：万神院大地页给不给「下次暂避」（候选开关开着、大地神殿已开）
 func earth_avoid_open() -> bool:
-	return settings != null and settings.earth_trial and meta != null and god_open(P07EarthAvoid.GOD)
+	return faith_switch(P07FaithSwitches.EARTH_AVOID) and meta != null and god_open(P07EarthAvoid.GOD)
 
 
 ## P07-L1-01：点一张（同一张再点取消、另一张替换、&"" 恢复默认）。写盘成了才算数，写不成退回原值。
@@ -2274,6 +2389,17 @@ func earth_avoid_choose(cid: StringName) -> String:
 		return ""
 	meta.earth_avoid = old
 	return "save_failed"
+
+
+## MOD-03：营地里此刻这一项开没开（演练入口、万神院页的偏好与暂避行、拜访资格；按此刻配置，不是这一局的快照）
+func faith_switch(id: String) -> bool:
+	return P07FaithSwitches.on_now(settings, id, faith_services())
+
+
+## MOD-03：三神开关用到的依赖此刻在不在（缺了只停相关那一项）
+func faith_services() -> Dictionary:
+	return {P07FaithSwitches.DEF_EARTH: faith_defs.has(&"earth"), P07FaithSwitches.DEF_HUNT: faith_defs.has(P07HuntRun.HUNT),
+		P07FaithSwitches.DEF_SUN: faith_defs.has(&"sun"), P07FaithSwitches.SHIELDS: items != null and EarthTrial.available(items)}
 
 
 ## P07-1E：当前摆法下试用会怎样（选牌框下那一块的内容）
@@ -2475,8 +2601,11 @@ func close_search() -> bool:
 func start_battle() -> bool:
 	if run == null:
 		return false
+	var plan_rows := bag_plan_rows()
+	bag_plan_apply(plan_rows)     # MOD-03 A2：没有本场改动的项按背包预设交给原模块（不花费、不弹窗），再一起锁定
 	P07HuntRun.arm(run)     # P07-L1-03：战前确认的分标在开战这一刻锁定（对手换了不算）
 	P07SunRun.arm(run)     # P07-L1-05：战前确认的借明在开战这一刻锁定（对手换了、那件不在了不算）
+	bag_plan_locked = {"rows": plan_rows, "sun": P07SunRun.armed(run).duplicate(), "hunt": P07HuntRun.armed(run).duplicate()}
 	if not run.events.start_pending_battle():
 		P07HuntRun.disarm(run)
 		P07SunRun.disarm(run)
@@ -2796,12 +2925,13 @@ func _adopt(state: RunState) -> void:
 			meta.note_bark(speaker, BarkScript.remember(r.log, won, r.buffs))
 		_record_damage(state, node, r, won)     # 435：伤害统计写进这一局的文件（跳过回放也写）
 		var replay_path := _record_replay(state, node, r, won)     # 472：本局回放簿
-		var earth := P07EarthEvents.receive(state, settings.save_slot, ev.last_battle, won) if settings != null and settings.earth_trial else []     # P07-1D
+		var earth := P07EarthEvents.receive(state, settings.save_slot, ev.last_battle, won) if settings != null and state.faith_on(P07FaithSwitches.EARTH_TRIAL) else []     # P07-1D（MOD-03：按这一局的快照）
 		var earth_found := P07EarthTrial.on_battle(state, earth)     # P07-1E：普通 / 试用后传递交 1B；首次因试用多得防护 = 新发现
 		P07HuntRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-03：狩猎第一档的线索、分标的发现（只认真实战斗交来的结果）
 		P07HuntRun.disarm(state)     # 这一场打完，锁定作废
 		P07SunRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-05：昼夜线索、借明的账与发现（只认真实战斗交来的结果）
 		P07SunRun.disarm(state)     # 这一场打完，锁定作废
+		state.bag_plan.erase("off")     # MOD-03 A2：「本场不用」只管打完的这一场（跳过回放也清）
 		_push({"screen": Screen.BATTLE, "node": node, "result": r, "won": won, "new_reactions": fresh,
 			"speaker": speaker, "bark_memory": bark_before, "bark_mid": BarkDef.mid_lines(b_type),
 			"player": ev.last_battle.get("player", null), "enemy": ev.last_battle.get("enemy", null),

@@ -40,9 +40,9 @@ static func run_applies(t: TestCase) -> void:
 	t.check(P07AltarPreview.applies(f, &"sun"), "奉大地 → 日神：要先看")
 	t.check(not P07AltarPreview.applies(f, &"earth"), "同神：不是目标")
 	t.check(not P07AltarPreview.applies(f, &"nature"), "没开的神殿：不是目标")
-	f.settings.earth_trial = false
+	f.run.faith_switches[P07FaithSwitches.EARTH_TRIAL] = false     # MOD-03：按这一局出发快照（构造：出发时大地试用关着）
 	t.check(not P07AltarPreview.applies(f, &"brute"), "开关关：原操作一步完成")
-	f.settings.earth_trial = true
+	f.run.faith_switches[P07FaithSwitches.EARTH_TRIAL] = true
 	f.run.faith_convert = false
 	t.check(not P07AltarPreview.applies(f, &"brute"), "本局没开放改信：不给")
 	f.run.faith_convert = true

@@ -80,6 +80,8 @@ var leave_ground_warn: bool = true
 var damage_meter_open: bool = true
 ## P07-0 试验开关：万神院里给「免费试摆」入口（大地之神）。默认关；只在开发包的设置里能拨
 var earth_trial: bool = false
+## MOD-03：三神试用与演练入口各自的独立开关（[P07FaithSwitches] id → 值）；认不得的键原样留。旧文件只有 [member earth_trial] 时迁移一次
+var faith_switches: Dictionary = {}
 ## 435：悬浮窗拖到哪（左上角，设计像素）；(-1, -1) = 没拖过，摆在默认位置
 var damage_meter_pos: Vector2 = Vector2(-1, -1)
 
@@ -140,6 +142,7 @@ func to_dict() -> Dictionary:
 		"leave_ground_warn": leave_ground_warn,
 		"damage_meter_open": damage_meter_open,
 		"earth_trial": earth_trial,
+		"faith_switches": faith_switches.duplicate(true),
 		"damage_meter_pos": [damage_meter_pos.x, damage_meter_pos.y],
 	}
 
@@ -150,6 +153,11 @@ static func from_dict(d: Dictionary) -> GameSettings:
 		return s
 	for k in BOOLS:
 		s.set(k, bool(d.get(k, s.get(k))))
+	var fs: Variant = d.get("faith_switches", null)
+	if fs is Dictionary:
+		s.faith_switches = (fs as Dictionary).duplicate(true)     # MOD-03：独立键优先
+	elif d.has("earth_trial"):
+		s.faith_switches = P07FaithSwitches.migrate(bool(d["earth_trial"]))     # MOD-03：旧总开关按旧含义迁移一次
 	if not s.stele_numeral_picked:
 		s.stele_roman = false     # 作者 12-05：没点过碑额的老文件，按新默认（阿拉伯）
 	var lang := String(d.get("language", "zh"))

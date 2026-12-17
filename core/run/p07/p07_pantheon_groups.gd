@@ -64,14 +64,14 @@ static func tx(key: String) -> String:
 
 ## 万神院给不给目录：同 [method P07PantheonPlay.open]，算上 A2 加的项
 static func open(flow: GameFlow) -> bool:
-	return flow != null and flow.settings != null and flow.settings.earth_trial and not all_rows(flow).is_empty()
+	return flow != null and not all_rows(flow).is_empty()     # MOD-03：每行按自己的开关
 
 
 ## 目录里所有能演练的行：L1-06 五项（[method P07PantheonPlay.rows]，原样）+ A2 加的项。资格现读
 static func all_rows(flow: GameFlow) -> Array[Dictionary]:
 	var out := P07PantheonPlay.rows(flow)
-	if flow == null:
-		return out
+	if flow == null or not flow.faith_switch(P07FaithSwitches.CATALOG):
+		return out     # MOD-03：其余角色行归目录一项
 	for id in EXTRA:
 		if extra_ready(flow, id):
 			out.append({"id": id, "name": extra_name(flow, id), "line": tx("m_" + String(id)), "tags": extra_tags(id)})

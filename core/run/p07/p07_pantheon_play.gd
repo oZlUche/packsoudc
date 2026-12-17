@@ -62,7 +62,7 @@ static func tx(key: String) -> String:
 
 ## 万神院给不给目录：营地那一页、候选开关开着、至少一个身份能演练
 static func open(flow: GameFlow) -> bool:
-	return flow != null and flow.settings != null and flow.settings.earth_trial and not rows(flow).is_empty()
+	return flow != null and not rows(flow).is_empty()     # MOD-03：每行按自己的开关（三神各一项，其余角色行归目录一项）
 
 
 ## 目录里的行（只列演练接好了的身份）：`{id, name, line, tags: Array[String]}`，按 [constant IDS]
@@ -71,10 +71,22 @@ static func rows(flow: GameFlow) -> Array[Dictionary]:
 	if flow == null:
 		return out
 	for id in IDS:
-		if not ready(flow, id):
+		if not switched(flow, id) or not ready(flow, id):
 			continue
 		out.append({"id": id, "name": name_of(flow, id), "line": tx("m_" + String(id)), "tags": tags(flow, id)})
 	return out
+
+
+## MOD-03：这一行的开关开着没有（大地、狩猎、日神各自的演练项；无信者与先手归目录项）
+static func switched(flow: GameFlow, id: StringName) -> bool:
+	match id:
+		EARTH:
+			return flow.faith_switch(P07FaithSwitches.EARTH_PRACTICE)
+		HUNT:
+			return flow.faith_switch(P07FaithSwitches.HUNT_PRACTICE)
+		SUN:
+			return flow.faith_switch(P07FaithSwitches.SUN_PRACTICE)
+	return flow.faith_switch(P07FaithSwitches.CATALOG)
 
 
 ## 这个身份的演练能不能开（缺件不列）

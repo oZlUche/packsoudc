@@ -42,6 +42,7 @@ static func frame_off_path(t: TestCase, root: Window) -> void:
 	t.begin("P07-1N · 开关关：原「改信」一步完成，不弹预览")
 	var f := Rule._flow(&"earth")
 	f.settings.earth_trial = false
+	f.run.faith_switches[P07FaithSwitches.EARTH_TRIAL] = false     # MOD-03：神坛预览按这一局出发快照（构造：出发时大地试用关着）
 	var screen := _screen(f, root)
 	var key := _key(screen)
 	t.check(key != null and key.text == UiText.t("altar.convert"), "键上写「改信」")

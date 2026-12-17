@@ -137,6 +137,12 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 	try_button.toggle_mode = false
 	try_button.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
 	views.add_child(try_button)
+	if demo_flow != null and P07BagPlanRun.available(run):     # MOD-03 A2：这一趟的信仰战术预设（借明 / 分标）
+		var plan_button := StoneChip.make(P07BagPlanRun.tx("open"), func(): open_bag_plan()) as StoneChip
+		plan_button.name = "BagPlanKey"
+		plan_button.toggle_mode = false
+		plan_button.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
+		views.add_child(plan_button)
 	if run.build_sample and EmptySlotDemo.available(run):     # P04：帮助重看「试试留空」
 		demo_button = StoneChip.make(UiText.t("trial.demo_open"), _open_demo.bind(run)) as StoneChip
 		demo_button.toggle_mode = false
@@ -394,3 +400,10 @@ func _open_trial(run: RunState) -> void:
 	var planner := preload("res://ui/game/layout_trial_window.gd").new()
 	add_child(planner)
 	planner.start(run)
+
+
+## MOD-03 A2：开「信仰战术预设」窗（拖着东西时不开）
+func open_bag_plan() -> P07BagPlanRun:
+	if demo_flow == null or (panel != null and panel.drag_layer().is_dragging()) or not P07BagPlanRun.available(demo_flow.run):
+		return null
+	return P07BagPlanRun.open(self, demo_flow)
