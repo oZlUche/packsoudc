@@ -22,10 +22,12 @@ static func run_config(t: TestCase) -> void:
 	t.check(Mod25Keys.present(), "L2-17：侦察状态与规则在")
 	t.eq(_cfg([]).off_cards(), [] as Array[String], "默认全开")
 	var c := Mod25Config.from({"scout.probe": false, "opening.rush": 1, "zz": true})
-	t.eq([c.off_cards(), c.sources[Mod25Keys.RUSH], c.unknown], [["01S3"] as Array[String], "invalid", {"zz": true}], "关探头；抢先坏值仍开；未知键留")
+	t.eq([c.off_cards(), c.sources[Mod25Keys.RUSH], c.reasons[Mod25Keys.RUSH], c.reasons[Mod25Keys.MARK], c.unknown],
+		[["01S3", "01S1"] as Array[String], "invalid", "invalid", "", {"zz": true}], "关探头；抢先坏值只停抢先（原因 invalid）；暗记照开；未知键留")
 	t.eq(Mod25Config.from({}, false).off_cards(), ["01P4", "01S3", "01S1"] as Array[String], "服务不在：三项全关")
 	t.eq([c.allowed(["01P4"], Mod25Keys.MARK)["reason"], c.allowed(["01P4"], Mod25Keys.RUSH)["reason"], c.allowed(["01S3"], Mod25Keys.PROBE)["reason"]],
-		["", "not_held", "disabled"], "资格：开着也不补牌；关着 disabled")
+		["", "invalid", "disabled"], "资格：坏值关着 invalid；关着 disabled")
+	t.eq(_cfg([]).allowed(["01P4"], Mod25Keys.RUSH)["reason"], "not_held", "资格：开着也不补牌")
 
 
 static func run_default_parity(t: TestCase) -> void:
@@ -168,3 +170,53 @@ static func run_save(t: TestCase) -> void:
 	t.eq(Mod25Scout.probe_why(b[0]["foe_a"], 1, on), S.X_ACTED, "读回后：已行动不能补探")
 	var old := Mod25Run.restore({"records": recs})
 	t.eq([(old[1] as Mod25Config).sources[Mod25Keys.MARK], (old[1] as Mod25Config).off_cards()], ["missing", [] as Array[String]], "旧档：missing，全开")
+
+
+const BAD := [1, 0, "true", "", null, 1.0, [true], {"on": true}]
+const FULL := ["01P4", "01S3", "01S1"]
+const ROUTE := ["A", "C", "B", 3, "E"]
+
+
+static func _effect(cfg: Mod25Config) -> String:
+	var r := Mod25Scout.run("two_ways", {"mark": true, "probe": true}, ROUTE, cfg)
+	var o := Mod25Scout.opening(Mod25Scout.lock(r["state"], cfg, true), 200, 12, 24)
+	return JSON.stringify([r["state"], int(r["cancelled"]), o])
+
+
+static func run_bad_values(t: TestCase) -> void:
+	t.begin("MOD-25 · 坏值（QA formation-star-scout）：三键逐个给非布尔值 → 只停该项、原因 invalid；兄弟项与未知键照常；资格与实际效果同显式关；两轮读回不变；缺服务仍 absent")
+	var all_on := _effect(_cfg([]))
+	for key in Mod25Keys.ORDER:
+		var card := Mod25Keys.card_of(key)
+		var plain_off := _effect(_cfg([key]))
+		for v in BAD:
+			var tag := "%s = %s" % [key, JSON.stringify(v)]
+			var c := Mod25Config.from({String(key): v, "zz": "keep"})
+			var sibs: Array = []
+			for k in Mod25Keys.ORDER:
+				if k != key:
+					sibs.append([c.on(k), c.reasons[k], c.sources[k], bool(c.allowed(FULL, k)["enabled"])])
+			t.eq([c.off_cards(), c.on(key), c.reasons[key], c.sources[key], c.configured[key], c.unknown],
+				[[card] as Array[String], false, "invalid", "invalid", false, {"zz": "keep"}], "%s：只停本项" % tag)
+			t.eq(sibs, [[true, "", "default", true], [true, "", "default", true]], "%s：兄弟项默认开、可用" % tag)
+			t.eq(c.allowed(FULL, key), {"enabled": false, "reason": "invalid"}, "%s：持牌也不给资格，原因 invalid" % tag)
+			t.eq(_effect(c), plain_off, "%s：实际效果同显式关" % tag)
+			var a := Mod25Run.round_trip({}, c)
+			var b := Mod25Run.round_trip(a[0], a[1])
+			var back: Mod25Config = b[1]
+			t.eq([back.off_cards(), back.reasons[key], back.sources[key], back.unknown, JSON.stringify(back.to_dict())],
+				[[card] as Array[String], "invalid", "invalid", {"zz": "keep"}, JSON.stringify(c.to_dict())], "%s：两轮读回仍只停本项" % tag)
+			var gone := Mod25Config.from({String(key): v}, false)
+			t.eq([gone.off_cards(), gone.reasons[key]], [FULL as Array[String], "absent"], "%s：缺服务三项全关，原因 absent" % tag)
+		var c2 := Mod25Config.from({String(key): true})
+		t.eq([c2.off_cards(), c2.sources[key], _effect(c2)], [[] as Array[String], "key", all_on], "%s = true：显式开同原版" % key)
+	var walk_off := Mod25Scout.walk(S.fresh("two_ways", {"mark": true}), "A", Mod25Config.from({"scout.mark": "yes"}))
+	t.eq(walk_off.get("off", {}), {"01P4": "invalid"}, "暗记坏值：行走记原因 invalid")
+	var pr := Mod25Config.from({"scout.probe": null})
+	var st := Mod25Scout.walk(S.fresh("two_ways", {"mark": true, "probe": true}), "A", pr)["state"] as Dictionary
+	t.eq([Mod25Scout.probe_why(st, 1, pr), String(Mod25Scout.probe(st, 1, pr)["why"])], ["invalid", "invalid"], "探头坏值：预览与提交都拒，原因 invalid")
+	var snap := Mod25Scout.lock(st, Mod25Config.from({"opening.rush": 1}), true)
+	t.eq([bool(snap["rush"]), snap["off"]], [false, {"01S1": "invalid"}], "抢先坏值：开场快照回基础，记原因 invalid")
+	var mix := Mod25Config.from({"scout.mark": false, "scout.probe": "x", "opening.rush": true})
+	t.eq([mix.off_cards(), mix.reasons[Mod25Keys.MARK], mix.reasons[Mod25Keys.PROBE], mix.reasons[Mod25Keys.RUSH]],
+		[["01P4", "01S3"] as Array[String], "disabled", "invalid", ""], "显式关 + 坏值 + 显式开：各按各的")
