@@ -1,7 +1,7 @@
 ## MOD-35：预查后的搜索风险开关层。预查、鉴定、记录与余次全是原服务（[P07AppraiserCheckPractice] 调 [P07AppraiserCheck]）；
 ## 本层只做：
 ## - 修正：开着 = 原 p4_cut；关着 = 0（遇敌率回到基值），本章已查的事实与余次不动，再开立即按原记录算；
-## - 新预查资格（MOD-22 的输入 gate.check = false）：在原服务前拒（check_off），本章已查的件照算修正；
+## - 预查资格（MOD-22 的输入 gate.check = false）：新查与写入式回看都在原服务前拒（check_off），已有结果只读显示，本章已查的件照算修正；
 ## - 预览只读：不推进搜索序号、不抽敌；
 ## - 一次搜索结算（[method settle]）按当时的率与给定掷点记一次，同号重发回原结果，之后改开关不重掷。
 class_name Mod35Risk
@@ -41,19 +41,26 @@ static func preview(p: P07AppraiserCheckPractice, cfg: Mod35Config, k: int) -> D
 		"base": base, "cut": c, "now": now, "fall": base - now, "off": cfg.why_off(Mod35Keys.CUT)}
 
 
-## 预查预览：原 check_look，修正关着时 p4 改读 0 → 0；新预查资格关着 = check_off
+## 预查预览：原 check_look，修正关着时 p4 改读 0 → 0。新预查资格（MOD-22 gate.check）关着：新查 = check_off；
+## 回看只读显示已有结果（read_only，cost 0，原服务本来就不写），确认仍由 [method check] 拒
 static func check_look(p: P07AppraiserCheckPractice, cfg: Mod35Config, uid: int, slots: Array, gate: Dictionary = {}) -> Dictionary:
 	var out := p.check_look(uid, slots)
-	if not bool(gate.get("check", true)) and not bool(out.get("again", false)):
-		out = {"why": X_CHECK_OFF, "again": false, "cost": 0, "rows": [], "s4": {}, "p4": {}}
-	elif not cfg.on(Mod35Keys.CUT) and String(out["why"]) == R.X_OK:
+	if not bool(gate.get("check", true)):
+		if not bool(out.get("again", false)) or String(out["why"]) != R.X_OK:
+			return {"why": X_CHECK_OFF, "again": false, "cost": 0, "rows": [], "s4": {}, "p4": {}, "read_only": false}
+		out["read_only"] = true
+		out["cost"] = 0
+	else:
+		out["read_only"] = false
+	if not cfg.on(Mod35Keys.CUT) and String(out["why"]) == R.X_OK:
 		out["p4"] = {"from": 0, "to": 0}
 	return out
 
 
-## 预查：新预查资格关着在原服务前拒（回看照原，不是新预查）；其余交原服务
+## 预查确认：新预查资格关着时，新查与写入式回看都在原服务前拒（不动 record、acts、余次、修正与随机流，
+## 也不关挂着的鉴定拒绝）；资格开着交原服务（MOD-22 #action-appraiser-ledger）
 static func check(p: P07AppraiserCheckPractice, uid: int, slots: Array, gate: Dictionary = {}) -> String:
-	if not bool(gate.get("check", true)) and not R.is_again(p.record, uid, slots):
+	if not bool(gate.get("check", true)):
 		return X_CHECK_OFF
 	return p.check(uid, slots)
 
