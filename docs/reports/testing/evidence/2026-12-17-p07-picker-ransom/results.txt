@@ -1,0 +1,543 @@
+Initial isolated processes (first pass, exit status only)
+import2ed09789b 0
+test2ed09789b 0
+zh2ed09789b 0
+en2ed09789b 0
+import848fd72df 0
+test848fd72df 0
+table848fd72df 0
+zh848fd72df 0
+en848fd72df 0
+import28c9b0c30 0
+test28c9b0c30 0
+zh28c9b0c30 0
+en28c9b0c30 0
+Captured runs and T16 A1
+import28c9b0c30 0
+test28c9b0c30 0
+zh28c9b0c30 0
+import848fd72df 0
+test848fd72df 0
+table848fd72df 0
+en848fd72df 0
+import2ed09789b 0
+test2ed09789b 0
+zh2ed09789b 0
+import826fa032b 0
+test826fa032b 0
+table826fa032b 0
+== test28c9b0c30.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+只跑含「/test_p07_pantheon_trials」的套件：2 个
+最慢套件（仅计方法执行时间）
+  2156.4 ms  56 项  res://tests/ui/test_p07_pantheon_trials_flow.gd
+  473.3 ms  27 项  res://tests/run/test_p07_pantheon_trials.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  83 项断言，2 个套件，耗时 3664 ms
+======================================================
+WARNING: 5 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+ERROR: 1 shaders of type CanvasShaderGLES3 were never freed
+   at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:838)
+[per-texture teardown lines omitted]
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)
+WARNING: 19902 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4267 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 1 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 138 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 54 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 6 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+== test2ed09789b.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+只跑含「ui/test_p07_trial_appraiser」的套件：1 个
+最慢套件（仅计方法执行时间）
+  3637.4 ms  1249 项  res://tests/ui/test_p07_trial_appraiser.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  1249 项断言，1 个套件，耗时 4672 ms
+======================================================
+== test826fa032b.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/test_p07_trial_star」的套件：1 个
+最慢套件（仅计方法执行时间）
+  3122.1 ms  85 项  res://tests/run/test_p07_trial_star.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  85 项断言，1 个套件，耗时 3334 ms
+======================================================
+== test848fd72df.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+只跑含「/test_p07_trial_ransom」的套件：2 个
+最慢套件（仅计方法执行时间）
+  906.7 ms  279 项  res://tests/ui/test_p07_trial_ransom.gd
+  4.7 ms  41 项  res://tests/run/test_p07_trial_ransom.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  320 项断言，2 个套件，耗时 1420 ms
+======================================================
+== table826fa032b.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+## Chances from the start (FULL, standard weights)
+
+| seed | node | from | chances (real denominator) | not in the table |
+|---|---|---|---|---|
+| 20261216 | 1 | battle | event 2/7, search 2/7, chest 1/7, rest 1/7, shop 1/7 | battle: same |
+| 20261216 | 6 | battle | event 2/6, search 2/6, chest 1/6, shop 1/6 | battle: same, rest: adjacent (9) |
+| 20261217 | 1 | battle | event 2/7, search 2/7, chest 1/7, rest 1/7, shop 1/7 | battle: same |
+| 20261217 | 6 | battle | event 2/6, search 2/6, chest 1/6, shop 1/6 | battle: same, rest: adjacent (9) |
+
+## A1 rows
+
+| row | seed | changes in order | drawn | want: first fight, uses left, shield, verdict | got | fight ref (base ref) | events |
+|---|---|---|---|---|---|---|---|
+| none | 20261216 | [] |  | [1, 2, 16, "early"] | [1, 2, 16, "early"] OK | 2 (2) | step 0→1; fight 1 first=true left 2 shield 16; step 1→5; step 5→10; step 10→11; fight 11 first=false left 2 shield 8 |
+| only_6 | 20261216 | [6] | 6→search | [1, 1, 8, "early"] | [1, 1, 8, "early"] OK | 4 (2) | reveal 6 battle→search; apply 6 battle→search left 1; step 0→1; fight 1 first=true left 1 shield 8; step 1→5; step 5→10; step 10→11; fight 11 first=false left 1 shield 4 |
+| only_1 | 20261216 | [1] | 1→rest | [11, 1, 8, "met"] | [11, 1, 8, "met"] OK | 8 (2) | reveal 1 battle→rest; apply 1 battle→rest left 1; step 0→1; arrive 1 (rest); step 1→5; step 5→10; step 10→11; fight 11 first=true left 1 shield 8 |
+| both | 20261216 | [1, 6] | 1→rest, 6→search | [11, 0, 0, "short"] | [11, 0, 0, "short"] OK | 10 (2) | reveal 1 battle→rest; apply 1 battle→rest left 1; reveal 6 battle→search; apply 6 battle→search left 0; step 0→1; arrive 1 (rest); step 1→5; step 5→10; step 10→11; fight 11 first=true left 0 shield 0 |
+| both_turned | 20261216 | [6, 1] | 1→rest, 6→search | [11, 0, 0, "short"] | [11, 0, 0, "short"] OK | 10 (2) | reveal 6 battle→search; apply 6 battle→search left 1; reveal 1 battle→rest; apply 1 battle→rest left 0; step 0→1; arrive 1 (rest); step 1→5; step 5→10; step 10→11; fight 11 first=true left 0 shield 0 |
+| b_none | 20261217 | [] |  | [1, 2, 16, "early"] | [1, 2, 16, "early"] OK | 2 (2) | step 0→1; fight 1 first=true left 2 shield 16; step 1→5; step 5→10; step 10→11; fight 11 first=false left 2 shield 8 |
+| b_only_6 | 20261217 | [6] | 6→event | [1, 1, 8, "early"] | [1, 1, 8, "early"] OK | 4 (2) | reveal 6 battle→event; apply 6 battle→event left 1; step 0→1; fight 1 first=true left 1 shield 8; step 1→5; step 5→10; step 10→11; fight 11 first=false left 1 shield 4 |
+| b_only_1 | 20261217 | [1] | 1→shop | [11, 1, 8, "met"] | [11, 1, 8, "met"] OK | 8 (2) | reveal 1 battle→shop; apply 1 battle→shop left 1; step 0→1; arrive 1 (shop); step 1→5; step 5→10; step 10→11; fight 11 first=true left 1 shield 8 |
+| b_both | 20261217 | [1, 6] | 1→shop, 6→event | [11, 0, 0, "short"] | [11, 0, 0, "short"] OK | 10 (2) | reveal 1 battle→shop; apply 1 battle→shop left 1; reveal 6 battle→event; apply 6 battle→event left 0; step 0→1; arrive 1 (shop); step 1→5; step 5→10; step 10→11; fight 11 first=true left 0 shield 0 |
+| b_both_turned | 20261217 | [6, 1] | 1→shop, 6→event | [11, 0, 0, "short"] | [11, 0, 0, "short"] OK | 10 (2) | reveal 6 battle→event; apply 6 battle→event left 1; reveal 1 battle→shop; apply 1 battle→shop left 0; step 0→1; arrive 1 (shop); step 1→5; step 5→10; step 10→11; fight 11 first=true left 0 shield 0 |
+TABLE OK · A1 10 rows · 0 mismatches
+== table848fd72df.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+| way | act | refused | scale | haggle | goods | neg | credit | need | saves | pay | wits use | over | sent | wallet | wits | dealt | verdict | gaps |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 只交 B，不讨价 | put B22 |  | B22 | off | 70 | B22 +35 | 105 | 0 | 0 | 0 | 0 | 5 |  | 40 | 1 |  | none | deal |
+| 只交 B，不讨价 | ask |  | B22 | off | 70 | B22 +35 | 105 | 0 | 0 | 0 | 0 | 5 |  | 40 | 1 |  | none | deal |
+| 只交 B，不讨价 | confirm |  | B22 | off | 70 | B22 +35 | 105 | 0 | 0 | 0 | 0 | 5 | r1 ok | 40 | 1 | r1 → B22 | not_yet | lost |
+| 只交 B，想开讨价 | put B22 |  | B22 | off | 70 | B22 +35 | 105 | 0 | 0 | 0 | 0 | 5 |  | 40 | 1 |  | none | deal |
+| 只交 B，想开讨价 | haggle | haggle:covered | B22 | off | 70 | B22 +35 | 105 | 0 | 0 | 0 | 0 | 5 |  | 40 | 1 |  | none | deal |
+| 只交 B，想开讨价 | ask |  | B22 | off | 70 | B22 +35 | 105 | 0 | 0 | 0 | 0 | 5 |  | 40 | 1 |  | none | deal |
+| 只交 B，想开讨价 | confirm |  | B22 | off | 70 | B22 +35 | 105 | 0 | 0 | 0 | 0 | 5 | r1 ok | 40 | 1 | r1 → B22 | not_yet | lost |
+| 只交 A，不讨价 | put A21 |  | A21 | off | 40 | A21 +20 | 60 | 40 | 40 | 40 | 0 | 0 |  | 40 | 1 |  | none | deal |
+| 只交 A，不讨价 | ask |  | A21 | off | 40 | A21 +20 | 60 | 40 | 40 | 40 | 0 | 0 |  | 40 | 1 |  | none | deal |
+| 只交 A，不讨价 | confirm |  | A21 | off | 40 | A21 +20 | 60 | 40 | 40 | 40 | 0 | 0 | r1 ok | 0 | 1 | r1 → A21 | not_yet | paid |
+| 只交 A，讨价 | put A21 |  | A21 | off | 40 | A21 +20 | 60 | 40 | 40 | 40 | 0 | 0 |  | 40 | 1 |  | none | deal |
+| 只交 A，讨价 | haggle |  | A21 | on | 40 | A21 +20 | 60 | 40 | 40 | 0 | 1 | 0 |  | 40 | 1 |  | none | deal |
+| 只交 A，讨价 | ask |  | A21 | on | 40 | A21 +20 | 60 | 40 | 40 | 0 | 1 | 0 |  | 40 | 1 |  | none | deal |
+| 只交 A，讨价 | confirm |  | A21 | on | 40 | A21 +20 | 60 | 40 | 40 | 0 | 1 | 0 | r1 ok | 40 | 0 | r1 → A21 | met |  |
+| 两件都交 | put A21 |  | A21 | off | 40 | A21 +20 | 60 | 40 | 40 | 40 | 0 | 0 |  | 40 | 1 |  | none | deal |
+| 两件都交 | put B22 |  | A21, B22 | off | 110 | B22 +35 | 145 | 0 | 0 | 0 | 0 | 45 |  | 40 | 1 |  | none | deal |
+| 两件都交 | ask |  | A21, B22 | off | 110 | B22 +35 | 145 | 0 | 0 | 0 | 0 | 45 |  | 40 | 1 |  | none | deal |
+| 两件都交 | confirm |  | A21, B22 | off | 110 | B22 +35 | 145 | 0 | 0 | 0 | 0 | 45 | r1 ok | 40 | 1 | r1 → A21, B22 | not_yet | lost |
+| 空托盘 | ask |  |  | off | 0 |  | 0 | 100 | 40 | 100 | 0 | 0 |  | 40 | 1 |  | none | deal |
+| 空托盘 | confirm |  |  | off | 0 |  | 0 | 100 | 40 | 100 | 0 | 0 | r1 short | 40 | 1 |  | not_yet | deal |
+| 只交 A 讨价后重发、读回、新请求 | put A21 |  | A21 | off | 40 | A21 +20 | 60 | 40 | 40 | 40 | 0 | 0 |  | 40 | 1 |  | none | deal |
+| 只交 A 讨价后重发、读回、新请求 | haggle |  | A21 | on | 40 | A21 +20 | 60 | 40 | 40 | 0 | 1 | 0 |  | 40 | 1 |  | none | deal |
+| 只交 A 讨价后重发、读回、新请求 | ask |  | A21 | on | 40 | A21 +20 | 60 | 40 | 40 | 0 | 1 | 0 |  | 40 | 1 |  | none | deal |
+| 只交 A 讨价后重发、读回、新请求 | confirm |  | A21 | on | 40 | A21 +20 | 60 | 40 | 40 | 0 | 1 | 0 | r1 ok | 40 | 0 | r1 → A21 | met |  |
+| 只交 A 讨价后重发、读回、新请求 | resend |  | A21 | on | 40 | A21 +20 | 60 | 40 | 40 | 0 | 1 | 0 | r1 ok (replay) | 40 | 0 | r1 → A21 | met |  |
+| 只交 A 讨价后重发、读回、新请求 | reload |  | A21 | on | 40 | A21 +20 | 60 | 40 | 40 | 0 | 1 | 0 | r1 ok (replay) | 40 | 0 | r1 → A21 | met |  |
+| 只交 A 讨价后重发、读回、新请求 | new |  | A21 | on | 40 | A21 +20 | 60 | 40 | 40 | 0 | 1 | 0 | r2 done | 40 | 0 | r1 → A21 | met |  |
+| 报价后改盘再确认 | put A21 |  | A21 | off | 40 | A21 +20 | 60 | 40 | 40 | 40 | 0 | 0 |  | 40 | 1 |  | none | deal |
+| 报价后改盘再确认 | ask |  | A21 | off | 40 | A21 +20 | 60 | 40 | 40 | 40 | 0 | 0 |  | 40 | 1 |  | none | deal |
+| 报价后改盘再确认 | put B22 |  | A21, B22 | off | 110 | B22 +35 | 145 | 0 | 0 | 0 | 0 | 45 |  | 40 | 1 |  | none | deal |
+| 报价后改盘再确认 | confirm | stale | A21, B22 | off | 110 | B22 +35 | 145 | 0 | 0 | 0 | 0 | 45 |  | 40 | 1 |  | none | deal |
+| 报价后改盘再确认 | cancel |  | A21, B22 | off | 110 | B22 +35 | 145 | 0 | 0 | 0 | 0 | 45 |  | 40 | 1 |  | none | deal |
+| 钱包 39：只交 A 不讨价，再开讨价 | put A21 |  | A21 | off | 40 | A21 +20 | 60 | 40 | 40 | 40 | 0 | 0 |  | 39 | 1 |  | none | deal |
+| 钱包 39：只交 A 不讨价，再开讨价 | ask |  | A21 | off | 40 | A21 +20 | 60 | 40 | 40 | 40 | 0 | 0 |  | 39 | 1 |  | none | deal |
+| 钱包 39：只交 A 不讨价，再开讨价 | confirm |  | A21 | off | 40 | A21 +20 | 60 | 40 | 40 | 40 | 0 | 0 | r1 short | 39 | 1 |  | not_yet | deal |
+| 钱包 39：只交 A 不讨价，再开讨价 | haggle |  | A21 | on | 40 | A21 +20 | 60 | 40 | 40 | 0 | 1 | 0 |  | 39 | 1 |  | not_yet | deal |
+| 钱包 39：只交 A 不讨价，再开讨价 | ask |  | A21 | on | 40 | A21 +20 | 60 | 40 | 40 | 0 | 1 | 0 |  | 39 | 1 |  | not_yet | deal |
+| 钱包 39：只交 A 不讨价，再开讨价 | confirm |  | A21 | on | 40 | A21 +20 | 60 | 40 | 40 | 0 | 1 | 0 | r2 ok | 39 | 0 | r2 → A21 | met |  |
+| 没有余量：只交 B | put B22 |  | B22 | off | 70 | B22 +35 | 105 | 0 | 0 | 0 | 0 | 5 |  | 40 | 0 |  | none | deal |
+| 没有余量：只交 B | ask |  | B22 | off | 70 | B22 +35 | 105 | 0 | 0 | 0 | 0 | 5 |  | 40 | 0 |  | none | deal |
+| 没有余量：只交 B | confirm |  | B22 | off | 70 | B22 +35 | 105 | 0 | 0 | 0 | 0 | 5 | r1 ok | 40 | 0 | r1 → B22 | not_yet | lost |
+| 没有余量：只交 A 想讨价 | put A21 |  | A21 | off | 40 | A21 +20 | 60 | 40 | 40 | 40 | 0 | 0 |  | 40 | 0 |  | none | deal |
+| 没有余量：只交 A 想讨价 | haggle | haggle:no_left | A21 | off | 40 | A21 +20 | 60 | 40 | 40 | 40 | 0 | 0 |  | 40 | 0 |  | none | deal |
+| 没有余量：只交 A 想讨价 | ask |  | A21 | off | 40 | A21 +20 | 60 | 40 | 40 | 40 | 0 | 0 |  | 40 | 0 |  | none | deal |
+| 没有余量：只交 A 想讨价 | confirm |  | A21 | off | 40 | A21 +20 | 60 | 40 | 40 | 40 | 0 | 0 | r1 ok | 0 | 0 | r1 → A21 | not_yet | paid |
+| 开价 2：空托盘想讨价 | haggle | haggle:no_saving |  | off | 0 |  | 0 | 2 | 0 | 2 | 0 | 0 |  | 40 | 1 |  | none | deal |
+| 开价 2：空托盘想讨价 | ask |  |  | off | 0 |  | 0 | 2 | 0 | 2 | 0 | 0 |  | 40 | 1 |  | none | deal |
+| 开价 2：空托盘想讨价 | confirm |  |  | off | 0 |  | 0 | 2 | 0 | 2 | 0 | 0 | r1 ok | 38 | 1 | r1 →  | not_yet | paid |
+| 只差一点：A 66 讨价 | put A21 |  | A21 | off | 66 | A21 +33 | 99 | 1 | 1 | 1 | 0 | 0 |  | 40 | 1 |  | none | deal |
+| 只差一点：A 66 讨价 | haggle |  | A21 | on | 66 | A21 +33 | 99 | 1 | 1 | 0 | 1 | 39 |  | 40 | 1 |  | none | deal |
+| 只差一点：A 66 讨价 | ask |  | A21 | on | 66 | A21 +33 | 99 | 1 | 1 | 0 | 1 | 39 |  | 40 | 1 |  | none | deal |
+| 只差一点：A 66 讨价 | confirm |  | A21 | on | 66 | A21 +33 | 99 | 1 | 1 | 0 | 1 | 39 | r1 ok | 40 | 0 | r1 → A21 | met |  |
+| 两件同价：先 A 后 B，再调换 | put A21 |  | A21 | off | 70 | A21 +35 | 105 | 0 | 0 | 0 | 0 | 5 |  | 40 | 1 |  | none | deal |
+| 两件同价：先 A 后 B，再调换 | put B22 |  | A21, B22 | off | 140 | A21 +35 | 175 | 0 | 0 | 0 | 0 | 75 |  | 40 | 1 |  | none | deal |
+| 两件同价：先 A 后 B，再调换 | swap |  | B22, A21 | off | 140 | B22 +35 | 175 | 0 | 0 | 0 | 0 | 75 |  | 40 | 1 |  | none | deal |
+| 两件同价：取回 A 再放 | put A21 |  | A21 | off | 70 | A21 +35 | 105 | 0 | 0 | 0 | 0 | 5 |  | 40 | 1 |  | none | deal |
+| 两件同价：取回 A 再放 | put B22 |  | A21, B22 | off | 140 | A21 +35 | 175 | 0 | 0 | 0 | 0 | 75 |  | 40 | 1 |  | none | deal |
+| 两件同价：取回 A 再放 | off A21 |  | B22 | off | 70 | B22 +35 | 105 | 0 | 0 | 0 | 0 | 5 |  | 40 | 1 |  | none | deal |
+| 两件同价：取回 A 再放 | put A21 |  | B22, A21 | off | 140 | B22 +35 | 175 | 0 | 0 | 0 | 0 | 75 |  | 40 | 1 |  | none | deal |
+| 两件同价：取回 A 再放 | put A21 | dup | B22, A21 | off | 140 | B22 +35 | 175 | 0 | 0 | 0 | 0 | 75 |  | 40 | 1 |  | none | deal |
+
+原样副本（每个样本各一份，只交 B、不讨价，请求 o1）：
+- plain：dealt true · credit 105 · pay 0 · wallet 40 · wits 1 · not_yet
+- c39：dealt true · credit 105 · pay 0 · wallet 39 · wits 1 · not_yet
+- zero：dealt true · credit 105 · pay 0 · wallet 40 · wits 0 · not_yet
+- p2：dealt true · credit 105 · pay 0 · wallet 40 · wits 1 · not_yet
+- gap1：dealt true · credit 105 · pay 0 · wallet 40 · wits 1 · not_yet
+- same：dealt true · credit 105 · pay 0 · wallet 40 · wits 1 · not_yet
+== zh28c9b0c30.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+CATALOG group roles scroll 121
+SHOT shots28c9b0c30/p07_t07_zh_large_narrow_01_catalog.png
+PICKER ["earth.share_guard", "hunt.split_marks"]
+SHOT shots28c9b0c30/p07_t07_zh_large_narrow_02_picker.png
+SHOT shots28c9b0c30/p07_t07_zh_large_narrow_03_pick_hunt.png
+EARTH 大地 · 双盾试摆
+SHOT shots28c9b0c30/p07_t07_zh_large_narrow_04_earth.png
+SHOT shots28c9b0c30/p07_t07_zh_large_narrow_05_move.png
+BACK_EARTH picker true child <null> selected earth.share_guard
+SHOT shots28c9b0c30/p07_t07_zh_large_narrow_06_esc_earth.png
+HUNT 狩猎 · 一战削弱两项（演练）
+SHOT shots28c9b0c30/p07_t07_zh_large_narrow_07_hunt.png
+SHOT shots28c9b0c30/p07_t07_zh_large_narrow_08_fight.png
+BACK_HUNT picker true selected hunt.split_marks
+SHOT shots28c9b0c30/p07_t07_zh_large_narrow_09_back_hunt.png
+BACK true roles scroll 121/121 focus true
+SHOT shots28c9b0c30/p07_t07_zh_large_narrow_10_esc_picker.png
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+ERROR: 2 shaders of type CanvasShaderGLES3 were never freed
+   at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:838)
+[per-texture teardown lines omitted]
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)
+WARNING: 9851 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4266 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 2 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 188 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 103 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+== zh2ed09789b.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+STEP 1/22 start
+   ok  opens on the trial; marked as practice; goal folded; nothing picked or confirmed
+   ok  facts: chapter 1, 2 used, 1 left; appraisal not used; Two samples held; the two spent named
+   ok  two same-name pieces, numbered: No.1 two slots to check, No.2 a fixed slot
+   ok  nothing picked: no category or count shown; focus on No.1's first slot
+   ok  main window (1280, 1000), seen as (1600.0, 1250.0); the window ([P: (210, 255), S: (1180, 740)]) sits inside what is seen
+SHOT shots2ed09789b/p07_t14_zh_large_1280x1000_01_start.png
+STEP 2/22 try
+   ok  the goal opens; not tried yet
+SHOT shots2ed09789b/p07_t14_zh_large_1280x1000_02_try.png
+STEP 3/22 pick_one
+     还没有用最后一次预查
+     已选：骨柄阔剑 1号 · 槽 0
+     新看 1 个槽，花 1 次（本章剩 1 → 0）
+   ok  No.1 slot 0 picked: cost and what is left only
+SHOT shots2ed09789b/p07_t14_zh_large_1280x1000_03_pick_one.png
+STEP 4/22 cross
+   ok  a slot of No.2 now: refused on top (one piece a precheck); the selection stays
+SHOT shots2ed09789b/p07_t14_zh_large_1280x1000_04_cross.png
+STEP 5/22 fixed
+   ok  cleared; No.2's fixed slot refused
+SHOT shots2ed09789b/p07_t14_zh_large_1280x1000_05_fixed.png
+STEP 6/22 confirm_one
+     还差一槽：最后一次预查只新看了 骨柄阔剑 1号 的一个槽
+     还没选槽。确认前只显示能不能查、花几次、剩几次
+     预查结果 · 骨柄阔剑 1号
+     槽 0（固定+1）：数值 1 条，空间 0 条
+     花 1 次，本章剩 0 次
+     本题的预查
+     第 1 章 · 骨柄阔剑 1号 槽 0
+   ok  one slot confirmed: shown with its categories and counts, as the rules give them
+   ok  one slot short, none left
+SHOT shots2ed09789b/p07_t14_zh_large_1280x1000_06_confirm_one.png
+STEP 7/22 hints_spent
+     提示 1/2：还缺的是次数：本章预查已用完，重试从头再来
+     提示 2/2：双样一次看两个槽，但两个槽要在同一件上：找一件还有两个能查、没看过的槽
+   ok  hint 1: a precheck is missing; hint 2: two slots on one piece; no piece named; no third
+SHOT shots2ed09789b/p07_t14_zh_large_1280x1000_07_hints_spent.png
+STEP 8/22 retry
+   ok  retry: the start again (1 left, nothing confirmed, no hint); the goal stays open
+SHOT shots2ed09789b/p07_t14_zh_large_1280x1000_08_retry.png
+STEP 9/22 keys_two
+     还没有用最后一次预查
+     已选：骨柄阔剑 1号 · 槽 0、1
+     新看 2 个槽，花 1 次（本章剩 1 → 0）
+   ok  keyboard: accept picks slot 0, Tab goes to slot 1, accept picks it; focus kept through the refresh
+   ok  two new slots, cost 1 (1 → 0); still no category or count
+SHOT shots2ed09789b/p07_t14_zh_large_1280x1000_09_keys_two.png
+STEP 10/22 confirm_two
+     达标：骨柄阔剑 1号 新看了两个槽，只花一次，本趟鉴定还在
+     还没选槽。确认前只显示能不能查、花几次、剩几次
+     预查结果 · 骨柄阔剑 1号
+     槽 0（固定+1）：数值 1 条，空间 0 条
+     槽 1（贴边+2）：数值 1 条，空间 1 条
+     花 1 次，本章剩 0 次
+     本题的预查
+     第 1 章 · 骨柄阔剑 1号 槽 0、1
+   ok  both slots shown as the rules give them; met
+   ok  hint off once met; the selection cleared
+SHOT shots2ed09789b/p07_t14_zh_large_1280x1000_10_confirm_two.png
+STEP 11/22 callback_twice
+   ok  the same confirm again: the same result, nothing charged or counted again
+SHOT shots2ed09789b/p07_t14_zh_large_1280x1000_11_callback_twice.png
+STEP 12/22 close_reopen
+   ok  [Back] closes; the opener has its focus back
+   ok  reopened on the kept state: the record stays (met, none left), the selection does not
+SHOT shots2ed09789b/p07_t14_zh_large_1280x1000_12_close_reopen.png
+STEP 13/22 swapped
+   ok  order swapped: No.2 listed first, numbers follow the pieces
+     达标：骨柄阔剑 1号 新看了两个槽，只花一次，本趟鉴定还在
+     还没选槽。确认前只显示能不能查、花几次、剩几次
+     预查结果 · 骨柄阔剑 1号
+     槽 0（固定+1）：数值 1 条，空间 0 条
+     槽 1（贴边+2）：数值 1 条，空间 1 条
+     花 1 次，本章剩 0 次
+     本题的预查
+     第 1 章 · 骨柄阔剑 1号 槽 0、1
+   ok  No.1 still the one: met
+SHOT shots2ed09789b/p07_t14_zh_large_1280x1000_13_swapped.png
+STEP 14/22 moved
+   ok  slots swapped: No.1's slot 0 is fixed now
+     达标：骨柄阔剑 2号 新看了两个槽，只花一次，本趟鉴定还在
+     还没选槽。确认前只显示能不能查、花几次、剩几次
+     预查结果 · 骨柄阔剑 2号
+     槽 0（固定+1）：数值 0 条，空间 2 条
+     槽 1（比例+5%）：数值 0 条，空间 2 条
+     花 1 次，本章剩 0 次
+     本题的预查
+     第 1 章 · 骨柄阔剑 2号 槽 0、1
+   ok  No.2 two slots: met (the choice follows the piece)
+SHOT shots2ed09789b/p07_t14_zh_large_1280x1000_14_moved.png
+STEP 15/22 no_p2
+   ok  without Two samples a second slot is refused; contrast, no goal
+   ok  hints: two new slots missing, one slot a precheck here
+SHOT shots2ed09789b/p07_t14_zh_large_1280x1000_15_no_p2.png
+STEP 16/22 empty
+   ok  the plates can't be appraised anyway: said in the note
+   ok  plate No.1: slots 0 and 1 have no legal replacement
+   ok  refused: no legal replacement
+     达标：骑士板甲 2号 新看了两个槽，只花一次，本趟鉴定还在
+     还没选槽。确认前只显示能不能查、花几次、剩几次
+     预查结果 · 骑士板甲 2号
+     槽 0（固定+8）：数值 0 条，空间 2 条
+     槽 1（比例+5%）：数值 0 条，空间 2 条
+     花 1 次，本章剩 0 次
+     本题的预查
+     第 1 章 · 骑士板甲 2号 槽 0、1
+   ok  plate No.2 two slots: met
+SHOT shots2ed09789b/p07_t14_zh_large_1280x1000_16_empty.png
+STEP 17/22 seen_one
+   ok  No.1 slot 0 seen before; contrast note
+   ok  new + old: one new slot, still costs 1
+     仅演练，不设目标 · 还差一槽：最后一次预查只新看了 骨柄阔剑 1号 的一个槽
+     还没选槽。确认前只显示能不能查、花几次、剩几次
+     预查结果 · 骨柄阔剑 1号
+     槽 0（固定+1）：数值 1 条，空间 0 条
+     槽 1（贴边+2）：数值 1 条，空间 1 条
+     花 1 次，本章剩 0 次
+     本题的预查
+     第 1 章 · 骨柄阔剑 1号 槽 0、1
+   ok  charged 1, none left; both slots shown; practice only, one slot short shown
+SHOT shots2ed09789b/p07_t14_zh_large_1280x1000_17_seen_one.png
+STEP 18/22 seen_again
+   ok  all seen now: a free look again even with none left
+     仅演练，不设目标 · 还差一槽：最后一次预查只新看了 骨柄阔剑 1号 的一个槽
+     还没选槽。确认前只显示能不能查、花几次、剩几次
+     预查结果 · 骨柄阔剑 1号
+     槽 0（固定+1）：数值 1 条，空间 0 条
+     槽 1（贴边+2）：数值 1 条，空间 1 条
+     回看，不花次数
+     本题的预查
+     第 1 章 · 骨柄阔剑 1号 槽 0、1
+     第 1 章 · 骨柄阔剑 1号 槽 0、1（回看）
+   ok  looked again: free, nothing new
+SHOT shots2ed09789b/p07_t14_zh_large_1280x1000_18_seen_again.png
+STEP 19/22 next_chapter
+     还差一槽：最后一次预查只新看了 骨柄阔剑 1号 的一个槽
+     还没选槽。确认前只显示能不能查、花几次、剩几次
+     预查结果 · 骨柄阔剑 1号
+     槽 0（固定+1）：数值 1 条，空间 0 条
+     花 1 次，本章剩 0 次
+     本题的预查
+     第 1 章 · 骨柄阔剑 1号 槽 0
+   ok  next chapter: 3 prechecks back; No.1 slot 0 still seen
+     还差一槽：最后一次预查只新看了 骨柄阔剑 1号 的一个槽
+     还没选槽。确认前只显示能不能查、花几次、剩几次
+     预查结果 · 骨柄阔剑 1号
+     槽 0（固定+1）：数值 1 条，空间 0 条
+     槽 1（贴边+2）：数值 1 条，空间 1 条
+     花 1 次，本章剩 2 次
+     本题的预查
+     第 1 章 · 骨柄阔剑 1号 槽 0
+     第 2 章 · 骨柄阔剑 1号 槽 0、1
+   ok  chapter 2's precheck does not count for the trial
+   ok  hint: only chapter 1 counts
+SHOT shots2ed09789b/p07_t14_zh_large_1280x1000_19_next_chapter.png
+STEP 20/22 unload
+   ok  unloaded: the selection goes; marked unloaded
+   ok  an unloaded piece can't be prechecked
+   ok  put back: carried again
+SHOT shots2ed09789b/p07_t14_zh_large_1280x1000_20_unload.png
+STEP 21/22 swap_piece
+   ok  a same-name piece in its place, No.3; the selection goes
+     达标：骨柄阔剑 3号 新看了两个槽，只花一次，本趟鉴定还在
+     还没选槽。确认前只显示能不能查、花几次、剩几次
+     预查结果 · 骨柄阔剑 3号
+     槽 0（固定+1）：数值 1 条，空间 0 条
+     槽 1（贴边+2）：数值 1 条，空间 1 条
+     花 1 次，本章剩 0 次
+     本题的预查
+     第 1 章 · 骨柄阔剑 3号 槽 0、1
+   ok  No.3 two slots: met
+SHOT shots2ed09789b/p07_t14_zh_large_1280x1000_21_swap_piece.png
+STEP 22/22 pad_back
+   ok  the pad's back closes the trial and gives the opener its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 22 steps · 0 mismatches
+== en848fd72df.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+STEP 01 open
+   ok  narrow room: window 846 px wide ≤ 900
+   ok  window open: 100 asked, 40 gold, 1 Wits, empty scale, goal folded; the original copy listed
+SHOT shots848fd72df/p07_t20_en_large_narrow_01_open.png
+STEP 02 goal
+   ok  Try it: the goal line shows
+STEP 03 b_only
+   ok  B alone: counts 105, pays 0, Wits kept, B lost
+SHOT shots848fd72df/p07_t20_en_large_narrow_03_b_only.png
+STEP 04 b_haggle
+   ok  B alone: Haggle refused (covered), the same deal
+STEP 05 a_plain
+   ok  A alone, no haggle: 60, pays 40, B kept
+SHOT shots848fd72df/p07_t20_en_large_narrow_05_a_plain.png
+STEP 06 a_haggle
+   ok  A alone, haggle: pays 0, Wits 0, met; the fate from the receipt
+SHOT shots848fd72df/p07_t20_en_large_narrow_06_a_haggle.png
+STEP 07 both
+   ok  both: 145, Negotiation on B only, B lost
+SHOT shots848fd72df/p07_t20_en_large_narrow_07_both.png
+STEP 08 preview
+   ok  the preview: price 100, goods 40, +20, owed 40, Haggle saves 40, pay 0, 1 Wits; nothing booked
+STEP 09 stale
+   ok  a quote, then a changed scale: stale, Confirm off (Haggle switched off by the change)
+SHOT shots848fd72df/p07_t20_en_large_narrow_09_stale.png
+STEP 10 c39
+   ok  wallet 39: A alone refused (r1, both goods and the Wits stay), then with Haggle dealt as r2
+SHOT shots848fd72df/p07_t20_en_large_narrow_10_c39.png
+STEP 11 zero
+   ok  no Wits: no Haggle, B still deals
+STEP 12 p2
+   ok  asking 2: 40% rounds to 0, no saving; pays 2 and keeps the Wits
+SHOT shots848fd72df/p07_t20_en_large_narrow_12_p2.png
+STEP 13 gap1
+   ok  1 short: Haggle on saves only 1 (40 by the price)
+SHOT shots848fd72df/p07_t20_en_large_narrow_13_gap1.png
+STEP 14 same
+   ok  equal values: Negotiation on the first put (A), a swap moves it to B
+SHOT shots848fd72df/p07_t20_en_large_narrow_14_same.png
+STEP 15 again_on
+   ok  take B back and put it again: it goes last
+STEP 16 resend
+   ok  send again and read back: the first deal back; a new request refused; nothing twice
+SHOT shots848fd72df/p07_t20_en_large_narrow_16_resend.png
+STEP 17 locked
+   ok  after the deal the scale is locked: only a reopen
+STEP 18 hints
+   ok  hint 1 says B was handed; hint 2 explains both cards
+STEP 19 undo
+   ok  undo the confirm and the ask: back to B on the scale
+STEP 20 focus
+   ok  keyboard: the good's key, then Haggle, then Confirm, then Send again
+STEP 21 leave
+   ok  Back: the window goes, focus back on the opener
+STEP 22 reopen
+   ok  open again: a fresh start (goal folded)
+STEP 23 close
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 23 steps · 0 mismatches
+a1f6fc52cb6e809aca4dcc670892964b5a7a64e4485fbcbaec21165831d42b43  shots28c9b0c30/p07_t07_zh_large_narrow_01_catalog.png
+769bf75e46887d9a926137880f0e326963eb4caf4a5ba456813cca6582fa1e7b  shots28c9b0c30/p07_t07_zh_large_narrow_02_picker.png
+6ff68e6e282ebd69c850ece88d42b6f5967cce07279ee1a31772e8b8763fcfaa  shots28c9b0c30/p07_t07_zh_large_narrow_03_pick_hunt.png
+5569a0124eb0927cb017c85dee2138bd33aaaa7ac83d548daae3922c553b81c5  shots28c9b0c30/p07_t07_zh_large_narrow_04_earth.png
+10e435cbaf22419c3c6feb1689c426c4382714c7b1e2902c47675023d5a81086  shots28c9b0c30/p07_t07_zh_large_narrow_05_move.png
+59cf36d8a3e1bb3b5da0b71e162f0464aaa4c51c17ce836e96f6aacd81341554  shots28c9b0c30/p07_t07_zh_large_narrow_06_esc_earth.png
+10e32544f83f1f14b51809f99bd1768e11ac18ceba8319be63b2ea5067c9c00b  shots28c9b0c30/p07_t07_zh_large_narrow_07_hunt.png
+8c9c6fbfcabf6a2192ff8c5433f69954ab0b1f89e15bb0f2014a230464bb7766  shots28c9b0c30/p07_t07_zh_large_narrow_08_fight.png
+6ff68e6e282ebd69c850ece88d42b6f5967cce07279ee1a31772e8b8763fcfaa  shots28c9b0c30/p07_t07_zh_large_narrow_09_back_hunt.png
+a1f6fc52cb6e809aca4dcc670892964b5a7a64e4485fbcbaec21165831d42b43  shots28c9b0c30/p07_t07_zh_large_narrow_10_esc_picker.png
+cd49aaac144ec1b9af31cd5af4ea747b1a43cbefe6bc0da6526f5f6a1733054a  shots848fd72df/p07_t20_en_large_narrow_01_open.png
+e0f764dff4c5f0bc254e9ccb1ef1203acc88a33f9204b58e7cd3f69141214fef  shots848fd72df/p07_t20_en_large_narrow_03_b_only.png
+254aaeb924b5ae8444cd9813c8dd506e7eb95138945f21a29af909e902381057  shots848fd72df/p07_t20_en_large_narrow_05_a_plain.png
+c559713b79a5b8c3e685a671c70033f29a9fd93ac5ce5a696d6f3fee73ed7c02  shots848fd72df/p07_t20_en_large_narrow_06_a_haggle.png
+fb9c498a01c8fbb5dc46eab4f7f3b00e3c7866e675312f6f3bf214c6c1497b10  shots848fd72df/p07_t20_en_large_narrow_07_both.png
+37f5225e39411fa48599db0038a79a202170da561073688bb856995c6d2d2ea7  shots848fd72df/p07_t20_en_large_narrow_09_stale.png
+b6028f23e1c8270f5c11c55fc1068a5e291d55d5a29ffa7a87cc3692e673b544  shots848fd72df/p07_t20_en_large_narrow_10_c39.png
+4838105f986905ba8dd40675eb70296bf9f76bc151ebd79eec55b8bc124e900b  shots848fd72df/p07_t20_en_large_narrow_12_p2.png
+2853d39be84bb60063238cbecece3f83fbc81f4d790d845cd5a6eadf0c2b142f  shots848fd72df/p07_t20_en_large_narrow_13_gap1.png
+1f64a1d765061b1bd9a0e94d036636ac5d5bf2028ad112a9adc427138dd9883b  shots848fd72df/p07_t20_en_large_narrow_14_same.png
+eda9fc5f50c9452a9e96b9d254334bb524a8ae364df01de492c5e70815aeed16  shots848fd72df/p07_t20_en_large_narrow_16_resend.png
+c18fbf74b0a584df1cace46ac8cc539c0325d49e59fbce2bfa4594d364f3520f  shots2ed09789b/p07_t14_zh_large_1280x1000_01_start.png
+3c4b0f1080bcd072f077ec9ea7fa85cf73eb15b75b9543584a45d279a3e400ee  shots2ed09789b/p07_t14_zh_large_1280x1000_02_try.png
+a8ade5da33cfdbab7a11a2f57f7f77d4e7817c18dd11bda9d7f7696fb1d2073a  shots2ed09789b/p07_t14_zh_large_1280x1000_03_pick_one.png
+eeee34674beabf07c4b996acf74dcb1b179d686a4c13fa6ac25f024aaead6974  shots2ed09789b/p07_t14_zh_large_1280x1000_04_cross.png
+610db4eb09639441bbe38daa8c559f355b2c225d2b81e199a549863cf210d9c0  shots2ed09789b/p07_t14_zh_large_1280x1000_05_fixed.png
+236419cdaea14833c04a564255e7f066900c1e6857ef9baca289e20638798ab7  shots2ed09789b/p07_t14_zh_large_1280x1000_06_confirm_one.png
+7fd8a2498d3b2b8360dea9e1f9c8c2246c538766954bc3a7b39aa9c619a65bc5  shots2ed09789b/p07_t14_zh_large_1280x1000_07_hints_spent.png
+3c4b0f1080bcd072f077ec9ea7fa85cf73eb15b75b9543584a45d279a3e400ee  shots2ed09789b/p07_t14_zh_large_1280x1000_08_retry.png
+da465ce6922dc70b0a9a8ec6819f171538927a7fbb96baf5930820d7bceb6dec  shots2ed09789b/p07_t14_zh_large_1280x1000_09_keys_two.png
+8ab83d923e6f2963536e2e6d738623c3a26ea9a54ea04b55973ddec837b788ac  shots2ed09789b/p07_t14_zh_large_1280x1000_10_confirm_two.png
+cd7e3f4936e67a9f9cca2407bad53f6bcb93d535201c8acf7a38ed694c6a6d64  shots2ed09789b/p07_t14_zh_large_1280x1000_11_callback_twice.png
+c7220735e3656d6f522a065160d1ef32b6789ec8d661304f858c6117e315afea  shots2ed09789b/p07_t14_zh_large_1280x1000_12_close_reopen.png
+025931146650cdc5477a44535df44ea559429f5cff23dd6dba782c747c33af2d  shots2ed09789b/p07_t14_zh_large_1280x1000_13_swapped.png
+44349bf2f483ecac6306d8c74f580760138b410057e57a53a0abfac8d651ff37  shots2ed09789b/p07_t14_zh_large_1280x1000_14_moved.png
+57146046362bbba4b5acd3dffe596ab9ccc5af3dbd135bdd471909ac5063dfb8  shots2ed09789b/p07_t14_zh_large_1280x1000_15_no_p2.png
+3f426024ee37357119fab65d22c9e23f06a559cdd75d7c0f54289223c388b69c  shots2ed09789b/p07_t14_zh_large_1280x1000_16_empty.png
+dcf39d66f42b15dc8138447f327595845e73a374fb8137a2400bcc28c0f73953  shots2ed09789b/p07_t14_zh_large_1280x1000_17_seen_one.png
+a03b5cca8a224ef22a626b8635f2fb29b35cc23be91010506b45fed29a9224d1  shots2ed09789b/p07_t14_zh_large_1280x1000_18_seen_again.png
+07840e4a6a77d6b345a9777cb04e0e6fd9146f965cd447e1e5c9733a3751105c  shots2ed09789b/p07_t14_zh_large_1280x1000_19_next_chapter.png
+a689890e8e3ca653060db1ead480d29ecf86810a85f8ac4cd7425163e5094b1a  shots2ed09789b/p07_t14_zh_large_1280x1000_20_unload.png
+76e89d8a4e26b409b065a33d03583d5352ed8797442fa3c2ccff9c393a40face  shots2ed09789b/p07_t14_zh_large_1280x1000_21_swap_piece.png

@@ -2,6 +2,31 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="return-and-case"></a>
+## P07 · 万神院往返、预查、改星和求饶
+
+[独立定向](../../reports/testing/2026-12-17-p07-picker-ransom.md)覆盖四份独立候选。T14、T18 已交。当前一线 T07、二线 T16、三线 T20，余量按[发布表](发布/README.md#trials)扣除已认领卡。
+
+### [T16 交件](https://github.com/oZlUche/packsoudc/blob/d83f5c8ffb1559ada2719ec2345fafed741307bf/docs/collaboration/推进/工作中/claude-2/P07-T16.md) · 826fa032b，记录 d83f5c8ff
+
+1. 只在本题起点规划。结束后只行进，提示玩家这是演练限制，保留实局途中改星。
+2. 六点可以列出，1、6 可选。其他点先说明原规则限制。5 号原本可改，明确写「本题只改 1、6」，不改技能资格。
+3. 首战一经记录即锁定判题，继续到 11 只补后续战，每余一次 +4。过早接敌可根据是否改过点解释原因，都列实际节点。
+4. 原样从同一种子新副本不改走完。只改 1 时对照首战 1 → 11、护盾 16 → 8、消耗 1 次。换方案读取真实结果。A1 通过，继续 A2 揭晓、读回、重试和界面。
+
+### [T14 交件](https://github.com/oZlUche/packsoudc/blob/51b6bd3392474e0bef7247c14f081b3352d26b43/docs/collaboration/推进/工作中/claude-2/P07-T14.md) · 2ed09789b，记录 51b6bd339
+
+题目锁定开题章，本样本为第 1 章。第 2 章按新章扣次，不能回填原题。同名新件独立编号，不继承旧记录，在原章用最后一次看足两条新槽且鉴定资格未变就达标。确认前可以取消，确认后只能按已扣记录回看。带同一份演练状态重建窗口时保留记录、清选择。主动重试或退出后从目录再进，建新副本。公共接线沿此规则，不能跨档带入记录。样本签可达性交 [QA-Trial-Viewport](../qa/未解决区/QA-Trial-Viewport.md#t14-tabs)。
+
+### [T18 交件](https://github.com/oZlUche/packsoudc/blob/55e8028e2296b8079a661d18949acfefd3b8ed1d/docs/collaboration/推进/工作中/claude-3/P07-T18.md) · 1691d06ac，记录 55e8028e2
+
+探头按实际支付点数计，最多 1。件数看本次接敌仍持有的不同实例。丢一件后少一件，累计取过的实格不减，当前重量重算，轻装示例仍可有 70%。再接敌只统计新取且保留的物品，旧物仍计重。标题与操作键可沿用，目标写「保留本次拿到的两件不同物品，探头最多花 1 点，整理后脱身率至少 70%」。读回标明演练副本。界面直接写脱身留点或开战。此次只补记录与证据，沿用[原实测](../../reports/testing/2026-12-17-p07-check-escape.md)。
+
+### 在开发的两份候选
+
+- T07 [#1749](https://github.com/oZlUche/packsoudc/pull/1749) 28c9b0c30，连续试摆和返回核心通过。退出清理补到 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md#t07-end)。继续核真实输入、资格变化和 L1-23 同版对照，交清后接 T19。
+- T20 [#1751](https://github.com/oZlUche/packsoudc/pull/1751) 848fd72df，保物、金币和机会的演练对照通过。继续交完整图形与边界记录，交清后接 T23。上述结论不含正式支付、开发合并或阶段放行。
+
 <a id="check-escape"></a>
 ## P07 · 万神院、轻装交件与鉴宝师、脱身演练
 

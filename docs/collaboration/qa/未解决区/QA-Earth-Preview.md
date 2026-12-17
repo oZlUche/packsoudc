@@ -199,3 +199,8 @@
 ### 2026-12-17 · [组签问题](#groups-a1)在 L1-23 的补充样本
 
 [1737 交件](https://github.com/oZlUche/packsoudc/blob/40243912981b89151de3a4504653f99038d65589/docs/collaboration/推进/2026-12-17-claude-1-P07-L1-23-marcus-practice.md)（代码 31129cc73）报告英文大字号分组目录的组键和返回键右侧仍有裁切。请沿 L1-13 原单对照同字号，核对全部组名和返回文字右侧及点击范围。本次引用开发观察，未在叠加 #1740 后重验。
+
+<a id="t07-end"></a>
+### T07 · 连续试摆退出样本
+
+[#1749](https://github.com/oZlUche/packsoudc/pull/1749) `28c9b0c30c67155ce08fd03c8f8ba7ad4e56c086`，[定向报告和日志](../../../reports/testing/2026-12-17-p07-picker-ransom.md)。Godot 4.7.1，图形套件 83 项通过后退出报 ObjectDB 19902、资源 4267。中文大字 1280×1000，万神院依次试双盾和狩猎，返回原组、滚动 121、焦点恢复，第 10 帧后退出报 ObjectDB 9851、资源 4266，伴随着色器、纹理和 RenderingServer 空引用。均退出 0。请沿原单区分窗口销毁、工具清理和进程退出，期望完整释放。未证明局内持续增长，不影响上述功能结论。
