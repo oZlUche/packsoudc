@@ -58,7 +58,8 @@
 | 27 | [QA-Transfer-Preview](QA-Transfer-Preview.md) | 词条转移预览与键盘焦点 | #1666 e0eb4460c 焦点分支独立通过，待 #1601 交付后核主干差异 |
 | 28 | [QA-Action-Ledger](QA-Action-Ledger.md) | L2-14 空池写失败与 L2-13/14 同号异动作，含 [L2-15 手序和基石覆盖](QA-Action-Ledger.md#theft-hand)、[L1-16 逃跑回执与保存](QA-Action-Ledger.md#escape-13dd)、[L1-17 原池与写档](QA-Action-Ledger.md#settlement-17) | [#1718、#1699 已合回 L1-18，#1708 新层级待补验](QA-Action-Ledger.md#probe-mouse)。[#1680 整理写失败](QA-Action-Ledger.md#tidy-write)仍返修，保留[提示裁定](QA-Action-Ledger.md#save-feedback) |
 | 29 | [QA-Battle-Receipt](QA-Battle-Receipt.md) | L1-15 跨场晚到的入账归属 | #1688 已合回 L1-15，合流后补布局、操作及重入 |
-| 30 | [QA-Trial-Picker-Fit](QA-Trial-Picker-Fit.md) | T06 固定返回键和滚动可见性 | 49894bff3 定向检查有 12 次祖先关系错误，待核布局证据，不阻塞其他开发 |
+| 30 | [QA-Trial-Picker-Fit](QA-Trial-Picker-Fit.md) | T06 固定返回键和滚动可见性 | 31d5234c3 已加判断，待独立核可见性与实点。T07 核返回文案 |
+| 31 | [QA-Guard-Join](QA-Guard-Join.md) | L1-20 候选合流 | #1716 两处文档冲突，整合时保留双方记录，开发可继续 |
 
 [31 · QA-Loan-Ten-Checks](../已复测/QA-Loan-Ten-Checks.md) 在 #1697、#1701 分别通过。[独立复测与证据](../../../reports/testing/2026-12-17-qa-ten-write.md)。
 
