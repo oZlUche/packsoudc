@@ -51,7 +51,7 @@ static func resolve(raw: Dictionary, bad: Dictionary = {}, deps: Dictionary = DE
 	for k in known:
 		if not keys.has(StringName(String(k))):
 			keys.append(StringName(String(k)))
-	var rows := {}
+	var table_rows := {}
 	for id in keys:
 		var key := String(id)
 		var has := raw.has(key)
@@ -70,31 +70,31 @@ static func resolve(raw: Dictionary, bad: Dictionary = {}, deps: Dictionary = DE
 		elif services.has(key) and not bool(services[key]):
 			row["on"] = false
 			row["reason"] = R_SERVICE
-		rows[id] = row
+		table_rows[id] = row
 	# 依赖成环：环上各项都关
-	for id in rows:
-		if String(rows[id]["reason"]) == R_ON and _in_cycle(deps, id):
-			rows[id]["on"] = false
-			rows[id]["reason"] = R_CYCLE
+	for id in table_rows:
+		if String(table_rows[id]["reason"]) == R_ON and _in_cycle(deps, id):
+			table_rows[id]["on"] = false
+			table_rows[id]["reason"] = R_CYCLE
 	# 依赖关着或不存在：关（逐层传递，不暗开依赖）
 	var changed := true
 	while changed:
 		changed = false
-		for id in rows:
-			if not bool(rows[id]["on"]):
+		for id in table_rows:
+			if not bool(table_rows[id]["on"]):
 				continue
-			for d in rows[id]["deps"]:
+			for d in table_rows[id]["deps"]:
 				var dk := StringName(String(d))
-				if not rows.has(dk) or not bool(rows[dk]["on"]):
-					rows[id]["on"] = false
-					rows[id]["reason"] = R_MISSING + String(d)
+				if not table_rows.has(dk) or not bool(table_rows[dk]["on"]):
+					table_rows[id]["on"] = false
+					table_rows[id]["reason"] = R_MISSING + String(d)
 					changed = true
 					break
 	var unknown := {}
 	for k in raw:
-		if not rows.has(StringName(String(k))):
+		if not table_rows.has(StringName(String(k))):
 			unknown[k] = raw[k]
-	return {"rows": rows, "unknown": unknown}
+	return {"rows": table_rows, "unknown": unknown}
 
 
 static func _deps_of(deps: Dictionary, id: StringName) -> Array:
