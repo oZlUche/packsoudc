@@ -4,9 +4,9 @@ extends RefCounted
 ##
 ## 角色组（[constant P07PantheonGroups.ROLES]）在原四项后面并列两项，各有固定 ID，都标「仅演练」：
 ## - [constant GUARD]「马库斯 · 多一面盾能多挡多少」：开 L2-19 的协防演练窗，从「一面一面加圆盾」那条路线开始；
-## - [constant HONOR]「马库斯 · 军功牌放哪一格」：开 L2-20 的换位演练窗（A2 接上前不列）。
+## - [constant HONOR]「马库斯 · 军功牌放哪一格」：开 L2-20 的换位演练窗，从「空包：挪进皮革包中心」开始（A2 接上）。
 ## 讲的是马库斯自带的规则：放在无信角色组只为好找，改信以后照样有。
-## 只读：两项的演练各自用自己的装备副本，不读写账号、出征配置、物品、军功、偏好或任何存档。
+## 只读：两项的演练各自用自己的装备副本 / 样例棋盘，互不相通（先试军功牌再开协防，协防仍从第一面盾开始），不读写账号、出征配置、物品、军功、偏好或任何存档。
 ## 能不能列每次打开目录都现读（马库斯在不在），不看信仰、不看文件在不在。
 
 const GUARD := &"marcus_guard"
@@ -14,7 +14,7 @@ const HONOR := &"marcus_honor"
 ## 目录里的顺序（接在角色组原四项后面）
 const IDS: Array[StringName] = [GUARD, HONOR]
 ## 已经接上演练窗的项；没接上的不列（不留点不了的按钮）
-const WIRED: Array[StringName] = [GUARD]
+const WIRED: Array[StringName] = [GUARD, HONOR]
 ## 马库斯的角色 ID
 const CHAR := &"marcus"
 ## 各演练窗从哪条路线 / 哪个样本开（卡面指定）
