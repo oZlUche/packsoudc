@@ -1239,6 +1239,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-17 · QA-Action-Ledger probe-focus：L1-18 探头块可用键盘（fix-01）
 
 - 修复交出：`fix/QA-Action-Ledger-Probe-Focus-r1`（基于 #1699 合流头 `30315d752`），认领 `d32c31856`，代码 `1c6d44fb7`，PR → `fix/QA-Action-Ledger-Ten-Write-r1`（叠在 #1699 上，勿合并），简报 [2026-12-17-claude-QA-Action-Ledger-Probe-Focus.md](2026-12-17-claude-QA-Action-Ledger-Probe-Focus.md)。档位键改用 PickKey（已选深底、焦点外框），确认加同样外框（FocusRing），灰的跳过；失败退回后焦点回原目标确认，开着弹窗不抢。
+- r2 退回修订（检验线 #ten-join：选牌窗开着时键盘还能付）：认领 `1df2d63f9`，代码 `c941e0f4c` + `40f709dee`，工具 `0009064f2`。地图遮罩弹窗开着时最上层以外整块停用焦点，探头档与确认按下先看弹窗。弹窗开着时重建的探头块挪到遮罩下。frame_modal 57 项，相邻 22 套件 1345 项、快速档 68288 项通过，真按键工具 tools/p07/qa_probe_modal_shot.gd。[简报 §6](2026-12-17-claude-QA-Action-Ledger-Probe-Focus.md#6-r2--退回修订选牌窗开着时键盘还能付)，PR [#1708](https://github.com/oZlUche/packsoudc/pull/1708)，勿合并。
 
 ## 2026-12-16 · P07-L1-18 安德烈乌斯十牌实战联动 A2（claude-1）
 
