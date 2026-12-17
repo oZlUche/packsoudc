@@ -2,7 +2,7 @@
 ## board; point a cell with the mouse or the keyboard (the same cell either way: a click or arrow keys, which stop at the
 ## edges; Tab leaves the board) to preview the circle, what lights and the free cells, then [Confirm spot] compares the
 ## phalera where it stood with it on that cell, same board, same points, in two columns, with the verdict when the goal
-## is open. Left: samples, facts, the target pieces, [Try it] and the goal, the board. Right: a refusal on top (the
+## is open. Left: samples, the board, facts, the target pieces, [Try it] and the goal. Right: a refusal on top (the
 ## cell and the reason), the verdict, the pointed cell's preview, the two columns, what was gained, kept and lost,
 ## Drill apart from the circle, the hints. Keys: [Confirm spot], [Undo], [Back to the start], [Hint], [Back].
 ## The pad's back (ui_cancel) closes the window. Nothing is saved outside the window. Opened by tools/p07/p07_trial_honor.gd and tests.
@@ -133,6 +133,7 @@ var on_close := Callable()
 var _badge: Label = null
 var _list: VBoxContainer = null
 var _top: VBoxContainer = null
+var _facts: VBoxContainer = null
 var _board_box: VBoxContainer = null
 var _right: VBoxContainer = null
 var _closed := false
@@ -200,6 +201,10 @@ func start(at: String) -> void:
 	_board_box.name = "BoardBox"
 	_board_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_child(_board_box)
+	_facts = UiTheme.vbox(6)
+	_facts.name = "Facts"
+	_facts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list.add_child(_facts)
 	_right = _column(bg, "Result", REPORT_RECT)
 	controls = UiTheme.hbox(10)
 	controls.position = Vector2(26, 662)
@@ -697,7 +702,6 @@ func _chip(flow: HFlowContainer, text: String, on: bool, cb: Callable) -> Button
 func _refresh_top() -> void:
 	_clear(_top)
 	sample_keys.clear()
-	try_key = null
 	_line_in(_top, tx("g_sample"), 17, GOLD)
 	var mains := _flow(_top, "Samples")
 	for s in P07TrialHonor.MAIN:
@@ -710,13 +714,20 @@ func _refresh_top() -> void:
 		if at in P07TrialHonor.MAIN:
 			continue
 		sample_keys[at] = _chip(others, tx("s_" + at), at == sample(), func(): pick_sample(at))
+
+
+
+## Under the board: the facts, the target pieces, [Try it] and the goal
+func _refresh_facts() -> void:
+	_clear(_facts)
+	try_key = null
 	for line in fact_lines():
-		_line_in(_top, line, 15, INK)
-	var goal_row := _flow(_top, "Goal")
+		_line_in(_facts, line, 15, INK)
+	var goal_row := _flow(_facts, "Goal")
 	try_key = UiTheme.make_stone_button(tx("k_fold") if goal_open else tx("k_try"), toggle_goal)
 	goal_row.add_child(try_key)
 	if goal_open:
-		_line_in(_top, tx("goal") % P07TrialHonor.NEED_FREE, 16, GOLD)
+		_line_in(_facts, tx("goal") % P07TrialHonor.NEED_FREE, 16, GOLD)
 
 
 ## The board is built once per board (so the focused cell survives a refresh) and only recoloured afterwards
@@ -816,6 +827,7 @@ func _refresh() -> void:
 	_keep_left = scroll_of(_list).scroll_vertical
 	_anchor = null
 	_refresh_top()
+	_refresh_facts()
 	_refresh_board()
 	_refresh_right()
 	_refresh_keys()

@@ -138,6 +138,9 @@ static func frame_trial_honor_flow(t: TestCase, root: Window) -> void:
 		w.cell_keys[Vector2i(0, 2)].grab_focus()
 		_key(w, "ui_focus_next")
 		t.check(w.gui_get_focus_owner() == w.confirm_key and w.pointer == Vector2i(0, 2), "%s：Tab 离开棋盘到确认落点，指针不变" % tag)
+		w.cell_keys[Vector2i(0, 2)].grab_focus()
+		_key(w, "ui_focus_prev")
+		t.check(w.gui_get_focus_owner() == w.try_key and w.pointer == Vector2i(0, 2), "%s：Shift+Tab 离开棋盘到试一试，指针不变" % tag)
 		# 确认达成
 		t.check(_press(w.confirm_key) and bool(w.result["look"]["met"]) and w.verdict_line() == W.tx("v_met") % ["(0,2)", 4], "%s：(0,2) 达成" % tag)
 		t.check(w.report_text().contains(W.tx("c_gain") % "K4") and w.report_text().contains(W.tx("c_kept") % "K3")
@@ -301,7 +304,7 @@ static func frame_trial_honor_fit(t: TestCase, root: Window) -> void:
 						wide.append((k as Button).text)
 				t.eq(wide, [], "%s %s：键不伸出左栏" % [tag, step])
 				var spill: Array = []
-				for c in w._right.get_children() + w._top.get_children() + w._board_box.get_children():
+				for c in w._right.get_children() + w._top.get_children() + w._board_box.get_children() + w._facts.get_children():
 					var cr := (c as Control).get_global_rect()
 					var edge := (right if w._right.is_ancestor_of(c) else list).end.x - W.PAD
 					if cr.end.x > edge + 0.5:

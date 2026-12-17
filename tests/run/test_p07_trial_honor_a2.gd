@@ -56,12 +56,12 @@ static func run_refusals(t: TestCase) -> void:
 	for pair in [[Vector2i(2, 1), P.WHY_TAKEN], [Vector2i(0, -1), P.WHY_OUT], [Vector2i(0, 1), H.WHY_SAME]]:
 		var x := H.confirm(s, pair[0])
 		t.eq([bool(x["ok"]), String(x["why"]), x["state"]["at"], x["state"]["history"]], [false, pair[1], Vector2i(0, 1), [S.PIN_AT]],
-			"%s 被拒：徽记仍在 (0,1)，记录不变" % pair[0])
+			"%s 被拒：军功牌仍在 (0,1)，记录不变" % pair[0])
 		t.check((x["result"]["look"] as Dictionary).is_empty(), "%s：结果不带上一次的「达标」" % pair[0])
 
 
 static func run_bench_and_room(t: TestCase) -> void:
-	t.begin("P07-T12 · 不参战的 K4 在圈里也不算；只剩 3 格时空格条件拦住，提示说少几格、徽记进包占一格")
+	t.begin("P07-T12 · 不参战的 K4 在圈里也不算；只剩 3 格时空格条件拦住，提示说少几格、军功牌进包占一格")
 	var r := H.confirm(H.fresh(H.S_BENCH), Vector2i(0, 2))["result"] as Dictionary
 	t.eq([r["look"]["lit"], r["look"]["missing"], bool(r["look"]["met"])], [["K3"], ["K4"], false], "K4 不参战：(0,2) 只有 K3 受益")
 	var skipped: Array = r["compare"]["after"]["skipped"]
@@ -76,11 +76,11 @@ static func run_bench_and_room(t: TestCase) -> void:
 
 
 static func run_switch(t: TestCase) -> void:
-	t.begin("P07-T12 · 换题：同一张盘（银、金、铜）徽记不动；换到别的盘从头开始；有效落点后撤销两次；再开一题无旧结果")
+	t.begin("P07-T12 · 换题：同一张盘（银、金、铜）军功牌不动；换到别的盘从头开始；有效落点后撤销两次；再开一题无旧结果")
 	var s := H.confirm(H.fresh(H.S_GOLD), Vector2i(0, 2))["state"] as Dictionary
 	s = H.confirm(s, Vector2i(0, 1))["state"]
 	var bronze := H.switch(s, H.S_BRONZE)
-	t.eq([bronze["at"], int(bronze["points"]), bronze["history"]], [Vector2i(0, 1), 0, [S.PIN_AT, Vector2i(0, 2)]], "金换铜：同一张盘，徽记不动")
+	t.eq([bronze["at"], int(bronze["points"]), bronze["history"]], [Vector2i(0, 1), 0, [S.PIN_AT, Vector2i(0, 2)]], "金换铜：同一张盘，军功牌不动")
 	var lit0 := H.confirm(bronze, Vector2i(0, 2))["result"]["look"] as Dictionary
 	t.eq([lit0["gaps"], lit0["lit"]], [[H.G_INERT, H.G_MISS], ["K4"]], "铜阶 (0,2)：只标位置，不算受益")
 	t.eq(H.switch(s, H.S_TIGHT), H.fresh(H.S_TIGHT), "换到只剩 3 格的盘：从头开始")

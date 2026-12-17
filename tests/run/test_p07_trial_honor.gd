@@ -27,11 +27,11 @@ static func _keys(list: Array) -> Array:
 
 
 static func run_facts(t: TestCase) -> void:
-	t.begin("P07-T12 · 起点：L2-20 构造盘 loan_items，徽记在 (3,2)，五把匕首与一面小盾都放得下，五格空；K3、K4 的实例与足迹；银 7、金 8 两个起点")
+	t.begin("P07-T12 · 起点：L2-20 构造盘 loan_items，军功牌在 (3,2)，五把匕首与一面小盾都放得下，五格空；K3、K4 的实例与足迹；银 7、金 8 两个起点")
 	var sample := H.sample_of()
 	t.eq(sample["bad"], [], "构造盘每件都放得下")
 	t.eq(String(sample["kind"]), S.BUILT, "标为构造样本")
-	t.eq(S.diagram(sample), ["........", "A3311BB.", "A42M....", "A42SS55.", "........", "........"], "盘面：A 包左、B / C 长包、徽记 (3,2)")
+	t.eq(S.diagram(sample), ["........", "A3311BB.", "A42M....", "A42SS55.", "........", "........"], "盘面：A 包左、B / C 长包、军功牌 (3,2)")
 	var tg := H.targets()
 	t.eq(tg.map(func(e): return [e["short"], e["id"], e["origin"], e["cells"]]),
 		[["K3", "knife", Vector2i(1, 1), [Vector2i(1, 1), Vector2i(2, 1)]], ["K4", "knife", Vector2i(1, 2), [Vector2i(1, 2), Vector2i(1, 3)]]],
@@ -109,10 +109,10 @@ static func run_point(t: TestCase) -> void:
 
 
 static func run_switch(t: TestCase) -> void:
-	t.begin("P07-T12 · 换起点：徽记留在原地不自动挪；7 与 8 同格对照；撤销、恢复")
+	t.begin("P07-T12 · 换起点：军功牌留在原地不自动挪；7 与 8 同格对照；撤销、恢复")
 	var s := H.confirm(H.fresh(H.S_SILVER), Vector2i(0, 2))["state"] as Dictionary
 	var g := H.switch(s, H.S_GOLD)
-	t.eq([g["at"], int(g["points"]), g["history"]], [Vector2i(0, 2), 8, [Vector2i(3, 2)]], "银换金：徽记仍在 (0,2)，撤销记录保留")
+	t.eq([g["at"], int(g["points"]), g["history"]], [Vector2i(0, 2), 8, [Vector2i(3, 2)]], "银换金：军功牌仍在 (0,2)，撤销记录保留")
 	t.eq(H.point(g, Vector2i(0, 2))["targets_lit"], ["K3", "K4"], "金阶同一格：K3、K4 都亮")
 	t.eq(H.point(s, Vector2i(0, 2))["targets_lit"], ["K4"], "银阶同一格：只亮 K4")
 	t.eq(H.switch(s, "platinum"), s, "不认识的起点不换")
@@ -126,7 +126,7 @@ static func run_switch(t: TestCase) -> void:
 
 
 static func run_hints(t: TestCase) -> void:
-	t.begin("P07-T12 · 两级提示：一级只说少哪件、少几格；二级给当前阶覆盖的方向，银阶另说金阶能到斜角；达标后没有；不挪徽记")
+	t.begin("P07-T12 · 两级提示：一级只说少哪件、少几格；二级给当前阶覆盖的方向，银阶另说金阶能到斜角；达标后没有；不挪军功牌")
 	var r := H.confirm(H.fresh(), Vector2i(3, 2) + Vector2i(1, 0))["result"] as Dictionary
 	t.eq(_keys(H.hint(r, 1)), ["miss"], "金 (4,2) 一级：少的件")
 	t.eq(H.hint(r, 1)[0]["items"], ["K3", "K4"], "一级写出少 K3、K4")
@@ -140,7 +140,7 @@ static func run_hints(t: TestCase) -> void:
 	var bad := H.confirm(H.fresh(), Vector2i(1, 2))["result"] as Dictionary
 	t.eq(_keys(H.hint(bad, 1)), ["layout"], "被拒时一级只说原因")
 	var room := {"ok": true, "points": 8, "look": {"met": false, "gaps": [H.G_ROOM], "missing": [], "free": 3}}
-	t.eq(_keys(H.hint(room, 2)), ["room", "reach", "room_why"], "空格不够：一级少几格，二级说明徽记进包占一格")
+	t.eq(_keys(H.hint(room, 2)), ["room", "reach", "room_why"], "空格不够：一级少几格，二级说明军功牌进包占一格")
 	t.eq([int(H.hint(room, 1)[0]["free"]), int(H.hint(room, 1)[0]["need"])], [3, 4], "空格 3，要 4")
 
 
@@ -161,7 +161,7 @@ static func run_isolation(t: TestCase) -> void:
 		for x in 8:
 			H.point(H.fresh(), Vector2i(x, y))
 	t.eq(S.diagram(H.sample_of()), diagram0, "样本盘没有被挪动")
-	t.eq(H.board().get_item(H.pin_uid()).origin, S.PIN_AT, "样本盘上的徽记仍在 (3,2)")
+	t.eq(H.board().get_item(H.pin_uid()).origin, S.PIN_AT, "样本盘上的军功牌仍在 (3,2)")
 	t.eq(ItemInstance._next_uid, uid0, "物品编号计数器不动")
 	t.eq(randi(), r0, "全局随机流不动")
 	t.eq(_user_files(), files0, "user:// 下的文件不动")
