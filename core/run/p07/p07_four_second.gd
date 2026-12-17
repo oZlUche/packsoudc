@@ -432,6 +432,7 @@ const TEXT := {
 	"stamina_why": {"zh": "耐力变了", "en": "stamina changed"},
 	"guard": {"zh": "防护变了", "en": "defense changed"},
 	"chain": {"zh": "连带", "en": "knock-on"},
+	"paren": {"zh": "%s（%s）", "en": "%s (%s)"},
 }
 
 
