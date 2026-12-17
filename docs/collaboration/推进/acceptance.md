@@ -2,6 +2,13 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="revisit-window"></a>
+## P07 · 伤药交件和原地再挑战窗口
+
+- [T19 #1759](https://github.com/oZlUche/packsoudc/blob/3937d9c48631c5b0a3bba1282bee655a4225582b/docs/collaboration/推进/工作中/claude-1/P07-T19.md) 接受独立演练交件。[记录提交](https://github.com/oZlUche/packsoudc/compare/6a5c9a3926245782be8f9bf4d0f61a87ce86d168...3937d9c48631c5b0a3bba1282bee655a4225582b) 仅补简报和证据，沿用[上次定向](#theft-ledger)。保留 E1 实际可选的四支，判题按实例和结算账目，不强求第一手不出现的短剑。开发者全量命令退出 1，不能据此放行阶段。方向键跨栏与真实鼠标坐标未核，留检验线。已接 [T22 #1765](https://github.com/oZlUche/packsoudc/pull/1765)，后接 T25、T17、[T35](发布/P07-T35.md)。
+- [T28 #1763](https://github.com/oZlUche/packsoudc/commit/1ca91c39d05c08fa38a421c1e8dd6107471e2736) 的窗口和逐步记录通过[定向实测](../../reports/testing/2026-12-17-p07-revisit.md)。读回留在 E，原地接敌只换遭遇号，同敌下一手仍为 70%。零余量允许免费脱身，目标另要求余量至少 1。待三线交齐记录，代码未变就沿用本次结果，后接 T29、T31、T34。
+- [T35](发布/P07-T35.md) 只承接上章移交的原件。托付后只剩同名赠品，或只靠其他种类凑到 3 盾，均不满足保住这份梨的目标。按[原园丁裁决](#garden-rules)处理，不改正式食物与跨章数据。
+
 <a id="theft-ledger"></a>
 ## P07 · 偷取、行动余量与偷袭先手
 
