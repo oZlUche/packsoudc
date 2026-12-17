@@ -89,3 +89,20 @@ Godot 4.7.1 无头筛选 test_mod01 和 test_p06 test_settings 分别通过 125�
 - [#1812](https://github.com/oZlUche/packsoudc/pull/1812) 719d2f7d7 运行模块单测三轮 786 项稳定，合跑 921 项通过。仅进地图不打开设置也保留一个局，跨轮未叠加，设置及面板关闭后均释放。通过本次消除临时局累积的范围，地图末局及图形退出仍跟踪。进入地图失败的提前返回未触发，建议与正常路径共用收尾。
 - [#1816](https://github.com/oZlUche/packsoudc/pull/1816) e758f1ed5 六项失败、内容两项、静态警告及保存反馈定向通过。与 #1364 的 field_kit 文件一致，变更日志另核。全量仅修复方自测。
 - [MOD-03 A2 #1793](https://github.com/oZlUche/packsoudc/pull/1793) 03a91e9b2，头 a44ff06c2。两套独立复现逐轮增长，核心跟踪 18 个局，释放后仍增长，界面四个引用中每轮仅局存活。保留原单待修，核重试出发和战斗结束后仍持局的引用，保留焦点、存读和原断言。未归因为正式实局问题。
+
+<a id="merge-1818"></a>
+### 12 月 17 日 · 主线合并回读
+
+依据 [#1818](https://github.com/oZlUche/packsoudc/pull/1818) 的[独立结论](#exit-1817)和[分项报告及日志](../../../reports/testing/2026-12-17-qa-exit-garden.md)，按原目标分别合并。三单代码提交到验收头之间均只有记录、简报和证据。逐单绑定下表验收头，GitHub 均已回读为 merged。未合并开发功能。
+
+| 修复 | 代码提交 | 验收与合并所用头 | 原目标 | 合并提交 |
+|---|---|---|---|---|
+| [#1811](https://github.com/oZlUche/packsoudc/pull/1811) | `3bfbfb146dbad878f17f17d24be67cada3f44878` | `3db649255da6bd819eae27287256dba926cd1f80` | `collab/mod-01-protection-r1` | [`5c7f9f1c7d9958e987b2480f031fa11a6840867e`](https://github.com/oZlUche/packsoudc/commit/5c7f9f1c7d9958e987b2480f031fa11a6840867e) |
+| [#1812](https://github.com/oZlUche/packsoudc/pull/1812) | `6f85fdbf9e8575ab11dabba451d7c484591e9964` | `719d2f7d742711ab558dda81673776d4022089b2` | `main` | [`2a0f047543b14878341b7ad56a2e2d7031b6325c`](https://github.com/oZlUche/packsoudc/commit/2a0f047543b14878341b7ad56a2e2d7031b6325c) |
+| [#1816](https://github.com/oZlUche/packsoudc/pull/1816) | `542e0f3ce2ec7bb5851341be4ea1761522eb7a5a` | `e758f1ed555da244489a33ffd6aacc4bb323dd69` | `main` | [`041b5b4ebeadb85a694b2e329a0a182cca5bc999`](https://github.com/oZlUche/packsoudc/commit/041b5b4ebeadb85a694b2e329a0a182cca5bc999) |
+
+- [#1811](https://github.com/oZlUche/packsoudc/pull/1811) 只收 MOD-01 单套临时局释放，合并树与验收头一致。旧包裹单测退出残留另核。
+- [#1812](https://github.com/oZlUche/packsoudc/pull/1812) 只收模块测试临时局逐轮累积问题。对比验收头，合并结果另含文档及 [#1808](https://github.com/oZlUche/packsoudc/pull/1808) 独立送键测试辅助、样例和回放。地图末局、图形退出与进入地图失败的提前返回仍按原单跟踪。
+- [#1816](https://github.com/oZlUche/packsoudc/pull/1816) 收原六项失败、内容检查、静态警告与设置反馈。对比验收头，合并结果另含文档和 [#1812](https://github.com/oZlUche/packsoudc/pull/1812) 的两个测试文件。60698 项全量仍属开发自测，未据此放行阶段。[#1364](https://github.com/oZlUche/packsoudc/pull/1364) 头 70cd3714b 的六个 field_kit 文件逐一比对一致，另含 docs/changelog.md 的 v11.81 记录，保留旧 PR，不重复合入工具改动。
+
+MOD-03 A2 的增长、其他候选清理和原有跨章等范围沿本单继续。上述三项无需重复领修。
