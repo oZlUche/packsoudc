@@ -194,3 +194,8 @@
 ### P07-L1-23 A2 · 连开军功牌与协防
 
 [#1737](https://github.com/oZlUche/packsoudc/pull/1737) · `31129cc73c7040a431cd90f81aa7208999cd9e2c` · [独立操作与退出日志](../../../reports/testing/2026-12-17-p07-road-honor.md)。Godot 4.7.1，无头三套件通过后报告 ObjectDB 52125、资源 5573。中文大字窄版开军功牌、换位、越界、Esc，再开协防并返回，第 11 帧后报着色器、RenderingServer 空引用、ObjectDB 9804 和资源 4264。两者退出码均为 0。与 A1 套件数和过程不同，不能按数字差推算每次开窗的泄漏量。请按原单核工具清理与关窗后资源释放。未观察到回焦失败或出征结果变化。
+
+<a id="l123-groups"></a>
+### 2026-12-17 · [组签问题](#groups-a1)在 L1-23 的补充样本
+
+[1737 交件](https://github.com/oZlUche/packsoudc/blob/40243912981b89151de3a4504653f99038d65589/docs/collaboration/推进/2026-12-17-claude-1-P07-L1-23-marcus-practice.md)（代码 31129cc73）报告英文大字号分组目录的组键和返回键右侧仍有裁切。请沿 L1-13 原单对照同字号，核对全部组名和返回文字右侧及点击范围。本次引用开发观察，未在叠加 #1740 后重验。
