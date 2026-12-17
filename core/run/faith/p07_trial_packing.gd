@@ -152,28 +152,28 @@ static func same(a: Dictionary, b: Dictionary) -> bool:
 	return L.core_of(lay_of(a)) == L.core_of(lay_of(b))
 
 
-## The own bags offered on the rack copy, numbered 1, 2 ... in rack order (that number never changes).
+## The own bags on the rack copy, in rack order, each with its number: 1, 2 ... by instance number among the account's
+## own bags (first gifts and bought ones), so a bag keeps its number however often it leaves and comes back.
 static func rack(s: Dictionary) -> Array:
 	var out: Array = []
-	var n := 0
 	for e in s["acc"]["rack"]:
-		n += 1
-		out.append({"uid": int(e["uid"]), "id": StringName(e["id"]), "no": n})
+		out.append({"uid": int(e["uid"]), "id": StringName(e["id"]), "no": own_no(s, int(e["uid"]))})
 	return out
 
 
+static func _owns(s: Dictionary) -> Array:
+	var all: Array = (s["acc"]["gift"] as Array) + (s["acc"].get("bought", []) as Array)
+	all.sort()
+	return all
+
+
 static func own_no(s: Dictionary, uid: int) -> int:
-	for e in rack(s):
-		if int(e["uid"]) == uid:
-			return int(e["no"])
-	return 0
+	return _owns(s).find(uid) + 1
 
 
 static func uid_of_no(s: Dictionary, no: int) -> int:
-	for e in rack(s):
-		if int(e["no"]) == no:
-			return int(e["uid"])
-	return 0
+	var all := _owns(s)
+	return int(all[no - 1]) if no >= 1 and no <= all.size() else 0
 #endregion
 
 
