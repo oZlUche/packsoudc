@@ -1,0 +1,73 @@
+P07-L1-23 A1 4d90cabf8ff08716b82ef749d9460fcd52b5dce3
+Exit codes, targeted test log, graphical run (first 22 and last 16 lines, paths shortened), SHA-256
+import274d90cabf8 0
+test274d90cabf8 0
+zh274d90cabf8 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/test_p07_pantheon_marcus」的套件：2 个
+最慢套件（仅计方法执行时间）
+  7301.5 ms  56 项  res://tests/ui/test_p07_pantheon_marcus_flow.gd
+  1390.5 ms  40 项  res://tests/run/test_p07_pantheon_marcus.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  96 项断言，2 个套件，耗时 9700 ms
+======================================================
+WARNING: 11390 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5595 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 154 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 92 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+SHOT shots274d90cabf8/p07_marcus_zh_large_narrow_1_roles_last.png
+OPEN P07MarcusGuardWindow
+SHOT shots274d90cabf8/p07_marcus_zh_large_narrow_2_guard.png
+STEP put:2:3,1 win 70000
+SHOT shots274d90cabf8/p07_marcus_zh_large_narrow_3_put_2_3-1.png
+STEP put:3:1,3 win 90000
+SHOT shots274d90cabf8/p07_marcus_zh_large_narrow_4_put_3_1-3.png
+STEP put:4:3,3 win 110000
+SHOT shots274d90cabf8/p07_marcus_zh_large_narrow_5_put_4_3-3.png
+STEP ch:andreus win 50000
+SHOT shots274d90cabf8/p07_marcus_zh_large_narrow_6_ch_andreus.png
+STEP ch:marcus win 110000
+SHOT shots274d90cabf8/p07_marcus_zh_large_narrow_7_ch_marcus.png
+STEP take:4 win 90000
+SHOT shots274d90cabf8/p07_marcus_zh_large_narrow_8_take_4.png
+BACK true roles true practice <null>
+SHOT shots274d90cabf8/p07_marcus_zh_large_narrow_9_esc.png
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)
+WARNING: 1321 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 855 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 2 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 176 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 83 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+2d601edd6706c442fc50a0caa454af8ecd0df36cf49fe9321cffb79540a5b4be  shots274d90cabf8/p07_marcus_zh_large_narrow_1_roles_last.png
+b6f57b28232dd26067dc942460905398ea2065aa1b76dee890cad4eef09d069b  shots274d90cabf8/p07_marcus_zh_large_narrow_2_guard.png
+83e7219dea636482057aab6492085d20a4f5a16e114488f4eb4995be53e44f40  shots274d90cabf8/p07_marcus_zh_large_narrow_3_put_2_3-1.png
+ba333aafa0e558e5b12e2abb6813ce6598e7c1fad5c30b0b33cf678677175b5d  shots274d90cabf8/p07_marcus_zh_large_narrow_4_put_3_1-3.png
+3033aefb11cafe518e983a3bc05941cc43df6988a395838d36aee9a826d9cc13  shots274d90cabf8/p07_marcus_zh_large_narrow_5_put_4_3-3.png
+25e33ac149a2ce5ee9c67e0d028033c4d873416ee719a35d75f479e21dd80513  shots274d90cabf8/p07_marcus_zh_large_narrow_6_ch_andreus.png
+de1d666a4ff912f458ae4ca4690567ea2117c75d29320cc1c3b303d27bb5a1d4  shots274d90cabf8/p07_marcus_zh_large_narrow_7_ch_marcus.png
+4bf5473293e02ef94aa9e3ace59e4dd1330c213ab454ec3b7618fb83d0c4047c  shots274d90cabf8/p07_marcus_zh_large_narrow_8_take_4.png
+2d601edd6706c442fc50a0caa454af8ecd0df36cf49fe9321cffb79540a5b4be  shots274d90cabf8/p07_marcus_zh_large_narrow_9_esc.png

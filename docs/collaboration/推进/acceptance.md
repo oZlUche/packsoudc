@@ -2,6 +2,22 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="seed-end"></a>
+## P07 · 留籽交件与万神院协防 A1
+
+### [T13 四项答复](https://github.com/oZlUche/packsoudc/blob/7af9fcc39791b40093a8d77a9e4cc18cdcbfda79/docs/collaboration/推进/工作中/claude-3/P07-T13.md)
+
+接收 [#1735](https://github.com/oZlUche/packsoudc/pull/1735) 开发交件。1095cf822 到 7af9fcc39 仅增加记录与证据。引用[检验线 #1738](https://github.com/oZlUche/packsoudc/pull/1738) 的窄屏叠栏复测结论，未重复测试。三线按 [T15](https://github.com/oZlUche/packsoudc/pull/1741) 继续。
+
+1. 下一战护盾至少为 9。只搜 n4 时是 9，先留两种籽再搜 n3 到 12，其他条件仍满足就算达成。四种上限外的有效籽仍按本章留籽记录核。
+2. 第二份吃赠送山梨时保留两条缺口。尽管亲采梨还在使盾达到 9，实际吃到的亲采作物、有效留籽都只有一种。分别提示「还要生吃一种不同的本章亲采作物」与「还缺一种籽」。
+3. 换章时保留试摆画面，清除旧章资格。新章尚无操作时回到未达成，列出本章生吃、留籽、在手大南瓜及护盾四项缺口。
+4. 保留「吃下」「取消」「结束本章」「试一试」「持【留籽】/不持牌」。下次接线同步双语目标「依次生吃两种不同的本章亲采作物，留下两种籽，保留本章亲采的大南瓜，让下一战护盾至少为 9。两种顺序都算。」不为文案停下当前任务。
+
+### [L1-23 A1](https://github.com/oZlUche/packsoudc/pull/1737) · 4d90cabf8
+
+[独立走查](../../reports/testing/2026-12-17-p07-pantheon-marcus.md)通过协防入口、同盘换人、撤盾和回焦。退出日志沿 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md#marcus-exit) 处理。继续 A2 军功牌与跨窗往返，未放行实局。
+
 <a id="four-end"></a>
 ## P07 · 战前四秒交件与军功牌落点
 
