@@ -72,5 +72,8 @@ static func frame_pause_panel(t: TestCase, root: Window) -> void:
 	t.eq(GameSettings.load_from(f.settings_path).module_switches.get("wear"), true, "恢复也自动保存")
 	t.check(map.escape() and settings._scroll.visible and not panel.visible, "Esc 回常规设置")
 	t.check(map.escape() and not map.settings_open() and map.pause_open(), "再次 Esc 回暂停菜单")
+	var run := f.run
 	game.queue_free()
+	if run != null:
+		run.dispose()
 	Support.cleanup(PREFIX)
