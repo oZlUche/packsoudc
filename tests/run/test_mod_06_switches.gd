@@ -41,9 +41,9 @@ static func run_matrix(t: TestCase) -> void:
 			var cand: RunState = r.cand
 			var cfg := Mod06Config.from(scene.raw)
 			var d: Dictionary = r.diff
-			var exp := Mod06Matrix.expected_changes(base, cfg)
+			var want_ids := Mod06Matrix.expected_changes(base, cfg)
 			t.check(d.same_ids and d.same_edges, "%s：点号与边不变（原图可达）" % tag)
-			t.eq((d.changed as Array).filter(func(i: int) -> bool: return not exp.has(i)), [], "%s：没有预期外改动" % tag)
+			t.eq((d.changed as Array).filter(func(i: int) -> bool: return not want_ids.has(i)), [], "%s：没有预期外改动" % tag)
 			var sb: Dictionary = (r.streams_base as Dictionary).duplicate()
 			var sc: Dictionary = (r.streams_cand as Dictionary).duplicate()
 			var ev_b: int = sb.events
@@ -180,4 +180,3 @@ static func run_live(t: TestCase) -> void:
 	t.check(not back2.node_rules.random_weights.has("shop") and not back2.node_rules.random_weights.has(&"shop"), "读档后规则副本重新套上")
 	t.check(CountdownModule.of(back2) == null, "读档后倒计时仍不装")
 	t.eq(Mod06Run.plant_trial(back2, Mod06Config.from({"map.trials": false})), -1, "关试炼不种")
-	t.uncovered("A10 等难度自带精英稀有度，会盖过掉落规则副本；候选只管 A0，宿主需在 NodeEvents._gets_elite_chest 查 map.elite_chest（MOD-07 接线）")

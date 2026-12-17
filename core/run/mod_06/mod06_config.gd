@@ -23,36 +23,36 @@ static func from(raw: Variant) -> Mod06Config:
 		if not Mod06Keys.has(StringName(name)) and Mod06Keys.from_legacy(name) == &"":
 			c.unknown[name] = src[k]
 	for key in Mod06Keys.ORDER:
-		var on := true
+		var want := true
 		var source := "default"
 		var reason := ""
 		var legacy := String(Mod06Keys.entry(key).get("legacy", ""))
 		if src.has(String(key)):
 			var v: Variant = src[String(key)]
 			if v is bool:
-				on = v
+				want = v
 				source = "key"
 			else:
 				source = "invalid"
 				reason = "invalid"
 		elif legacy != "" and src.has(legacy):
 			var lv: Variant = src[legacy]
-			on = lv is bool and lv
+			want = lv is bool and lv
 			source = "legacy:" + legacy
-		c.configured[key] = on
+		c.configured[key] = want
 		c.sources[key] = source
-		if not on:
+		if not want:
 			reason = "disabled"
 		c.reasons[key] = reason
 	for key in Mod06Keys.ORDER:
-		var on: bool = c.configured[key]
-		if on:
+		var eff: bool = c.configured[key]
+		if eff:
 			for dep in Mod06Keys.deps_of(key):
 				if not bool(c.effective.get(dep, false)):
-					on = false
+					eff = false
 					c.reasons[key] = "requires:" + String(dep)
 					break
-		c.effective[key] = on
+		c.effective[key] = eff
 	return c
 
 
@@ -94,7 +94,10 @@ func legacy_switches(base: Dictionary = {}) -> Dictionary:
 func to_dict() -> Dictionary:
 	var keys := {}
 	for key in Mod06Keys.ORDER:
-		keys[String(key)] = bool(configured[key]) if sources.get(key, "") != "invalid" else "invalid"
+		var v: Variant = "invalid"
+		if sources.get(key, "") != "invalid":
+			v = bool(configured[key])
+		keys[String(key)] = v
 	return {"version": version, "keys": keys, "unknown": unknown.duplicate(true)}
 
 

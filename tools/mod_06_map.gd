@@ -35,8 +35,8 @@ func _initialize() -> void:
 				lines.append("| %s | %s | %s | | | | | | | | | | | | |" % [cid, scene.name, str(r.get("rejected"))])
 				continue
 			var d: Dictionary = r.diff
-			var exp := Mod06Matrix.expected_changes(r.base, Mod06Config.from(scene.raw))
-			var extra: Array = (d.changed as Array).filter(func(i: int) -> bool: return not exp.has(i))
+			var want_ids := Mod06Matrix.expected_changes(r.base, Mod06Config.from(scene.raw))
+			var extra: Array = (d.changed as Array).filter(func(i: int) -> bool: return not want_ids.has(i))
 			var cb: Dictionary = r.clock_base
 			var cc: Dictionary = r.clock_cand
 			var sb: Dictionary = r.streams_base
