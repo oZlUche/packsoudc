@@ -99,18 +99,18 @@ static func lang() -> String:
 	return "en" if UiText.lang == "en" else "zh"
 
 
-static func open(host: Node, faith: String = R.SUN) -> P07BagPlanWindow:
+static func open(host: Node, at_faith: String = R.SUN) -> P07BagPlanWindow:
 	if host == null:
 		return null
 	var w := P07BagPlanWindow.new()
 	var vp := host.get_viewport()
 	w._focus_back = vp.gui_get_focus_owner() if vp != null else null
 	host.add_child(w)
-	w.start(faith)
+	w.start(at_faith)
 	return w
 
 
-func start(faith: String) -> void:
+func start(at_faith: String) -> void:
 	title = tx("title")
 	transient = true
 	exclusive = true
@@ -141,7 +141,7 @@ func start(faith: String) -> void:
 	for k in [reset_key, back_key]:
 		controls.add_child(k)
 	close_requested.connect(close_window)
-	state = R.fresh(faith)
+	state = R.fresh(at_faith)
 	_refresh()
 	var vp := get_parent().get_viewport()
 	var available := Vector2(vp.get_visible_rect().size) if vp != null else Vector2(DESIGN)
