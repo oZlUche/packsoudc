@@ -160,9 +160,9 @@ static func compare(res: Dictionary, s: Dictionary) -> Dictionary:
 
 
 static func ticket(res: Dictionary, s: Dictionary) -> Dictionary:
-	var tr: Dictionary = s["trial"]
-	return {"trip": String(s["trip"]), "rows": R.load_rows(tr), "free": T.free_cells(tr), "weight": T.weight(tr),
-		"light": bool(tr["light"]), "hide_card": bool(s["hide_card"]), "copies": copies(s),
+	var tri: Dictionary = s["trial"]
+	return {"trip": String(s["trip"]), "rows": R.load_rows(tri), "free": T.free_cells(tri), "weight": T.weight(tri),
+		"light": bool(tri["light"]), "hide_card": bool(s["hide_card"]), "copies": copies(s),
 		"hide_on": K.on(res, K.HIDE_KEY), "light_on": K.on(res, K.LIGHT_KEY), "pct": int(start(res, s)["pct"])}
 
 
