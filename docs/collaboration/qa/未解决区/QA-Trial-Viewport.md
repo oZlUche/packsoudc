@@ -42,3 +42,15 @@
 ### 2026-12-17 · 单盾 P2 与短按钮 P3 独立通过
 
 fix-05 的 [#1745](https://github.com/oZlUche/packsoudc/pull/1745) f39749c12 单盾窄窗可见可点，两种宽度格心均正确。[#1740](https://github.com/oZlUche/packsoudc/pull/1740) 7272f73ea 中文三档短字数字完整。[分支与复测](../../../reports/testing/2026-12-17-qa-pin-window.md)。两项待合流，不重复派修。两支尚未合测，T10 间距和 T12 无头输入继续留单。T13 的 1095cf822 至 7af9fcc39 仅补文档与证据，沿用通过记录。
+
+### 2026-12-17 · P2 与 P3 合回 L2-17
+
+依据[检验线 #1748](../../../reports/testing/2026-12-17-qa-pin-window.md)，主 Codex 核对两支修复与交件资料后按以下顺序合回原目标 `collab/p07-l2-17-andreus-combos-r1`。已回读两个 PR 均 merged。
+
+- [#1745](https://github.com/oZlUche/packsoudc/pull/1745) 单盾缩放，代码 8eff664c1，头 `f39749c1253f9d4e1eb662f795b52cf49c9b31dd`，合并提交 [f32d13239b81b2d54b766a29614ccfd7f71cdb31](https://github.com/oZlUche/packsoudc/commit/f32d13239b81b2d54b766a29614ccfd7f71cdb31)。树与修复头相同。
+- [#1740](https://github.com/oZlUche/packsoudc/pull/1740) 短按钮，代码 128c3c3d9，头 `7272f73ea130b024c688e67bc2b9adce6bbdc286`，合并提交 [00021421e14a429d66d6fedbdaf30571d38b8eef](https://github.com/oZlUche/packsoudc/commit/00021421e14a429d66d6fedbdaf30571d38b8eef)。两支改动路径无交集，第二次仅增加本单七个文件的差异，逐文件与修复头一致。合并后组合显示和逐格拖动未测，T10、T12 仍按原单。
+
+<a id="t15-chip"></a>
+### T15 · 中号中文末位数字
+
+[1741 交件](https://github.com/oZlUche/packsoudc/blob/1ec5f151f124dd59272569e3acbe3dcf2ecbdc90/docs/collaboration/推进/工作中/claude-3/P07-T15.md)（代码 fae2e2cb1）报告旧版中号「疾走 · 路 1」末位未画出，原断言未报，现样本改用「疾走 · 短路」。请在 P3 同版覆盖原句和两态，确认末位完整。#1748 的「探 1」不能代替该长句，未认定新回归。另记非相邻点拒绝只回 why、time、fee，读取可选字段继续用 get。

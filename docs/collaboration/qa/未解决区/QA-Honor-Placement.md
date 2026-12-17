@@ -17,3 +17,7 @@
 ### 2026-12-17 · P2 合法空地预览独立通过
 
 fix-06 的 [#1747](https://github.com/oZlUche/packsoudc/pull/1747)（fix/QA-Honor-Placement-r1，97a4c1849 → 22c9e6b11）已修正两处颜色、开关提示及原错误断言。[检验线复测](../../../reports/testing/2026-12-17-qa-pin-window.md)核对实际松手、取消与存读，未见物品丢失或重复。该子项不再派修。尚未合流，原单保留借包同版、精英实记、多格单件及纯盾补验。
+
+### 2026-12-17 · P2 合回 L1-21
+
+依据[检验线 #1748](../../../reports/testing/2026-12-17-qa-pin-window.md)，主 Codex 核对 97a4c1849 后仅补交件资料，按头 `22c9e6b115123e11051cd39bb2e4c167f52359e6` 将 [#1747](https://github.com/oZlUche/packsoudc/pull/1747) 合回 `collab/p07-l1-21-marcus-honor-run-r1`，合并提交 [4f1d4568bf312d1d2a7e99d9871a2ded363b68f7](https://github.com/oZlUche/packsoudc/commit/4f1d4568bf312d1d2a7e99d9871a2ded363b68f7)。已回读 merged，合并树与修复头一致。两处合法落点和存读沿用独立验收。组合拖动、借包同版、精英实记、多格单件和纯盾仍留检验线。

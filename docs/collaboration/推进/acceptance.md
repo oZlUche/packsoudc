@@ -2,6 +2,15 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="check-escape"></a>
+## P07 · 万神院、轻装交件与鉴宝师、脱身演练
+
+- **L1-23 [#1737](https://github.com/oZlUche/packsoudc/pull/1737)**，代码 31129cc73，交件 402439129。保留「无信角色」组，不另建组。说明写「马库斯自带，改信后也在」。出界无可点格，用窗口动作验证拒绝有效，注明模拟输入。英文组键交 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md#l123-groups)。当前与目标的冲突限于 changelog 和开发页，候选整合时保留双方记录，不影响 [#1749](https://github.com/oZlUche/packsoudc/pull/1749) T07。**一线注意，T07 后还有 T19、T22、T25**，请按[发布表](发布/README.md#trials)接续。
+- **T15 [#1741](https://github.com/oZlUche/packsoudc/pull/1741)**，代码 fae2e2cb1，交件 1ec5f151f。D 为终点，不累计 03P2 普通点。仅基础总耗时 5 的长路对照限 4，其余限 3。拒绝不扣金，保留准备，可免费取消，成功后清除。沿用开战、取货、疾走和取消动作，短路与长路标清，目标、重量、费用与限时取当前样本。中号按钮交 [QA-Trial-Viewport](../qa/未解决区/QA-Trial-Viewport.md#t15-chip)。两卡沿用[前次实测](../../reports/testing/2026-12-17-p07-road-honor.md)，仅文档更新不重跑。
+- **T14 [#1743](https://github.com/oZlUche/packsoudc/pull/1743)**，ae6fb6a6f。保留锁子甲和鸢盾作可回看的干扰项，只新增一槽不达标。有选槽时跨件拒绝并保留原选，无选槽可换件。板甲可作空候选对照，注明本来无法鉴定，只核状态、资格不变。不持 08P2 或无法新增两槽时仅供演练，显示差项，不给必败目标。
+- **T18 [#1746](https://github.com/oZlUche/packsoudc/pull/1746)**，1691d06ac。件数、额外时间和整理后概率决定达标，实际是否脱身另列。两卡[核心定向通过](../../reports/testing/2026-12-17-p07-check-escape.md)，仍在开发，交清后各接 T16、T20。T07 仅见认领 d9f944a8c，等首份可测代码。
+- [检验线独立通过 #1748](../../reports/testing/2026-12-17-qa-pin-window.md)的 [军功牌](../qa/未解决区/QA-Honor-Placement.md)和[窄窗、短按钮](../qa/未解决区/QA-Trial-Viewport.md)已分别回原开发分支。范围不含阶段放行。
+
 <a id="honor-here"></a>
 ## P07 · 军功牌换位交件、万神院与轻装赶路
 

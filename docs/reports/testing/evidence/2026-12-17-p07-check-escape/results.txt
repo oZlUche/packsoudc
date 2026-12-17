@@ -1,0 +1,708 @@
+import29ae6fb6a6f 0
+test29ae6fb6a6f 0
+table29ae6fb6a6f 0
+zh29ae6fb6a6f 0
+en29ae6fb6a6f 0
+import291691d06ac 0
+test291691d06ac 0
+table291691d06ac 0
+zh291691d06ac 0
+en291691d06ac 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+只跑含「/test_p07_trial_escape」的套件：2 个
+最慢套件（仅计方法执行时间）
+  3306.7 ms  418 项  res://tests/ui/test_p07_trial_escape.gd
+  295.7 ms  42 项  res://tests/run/test_p07_trial_escape.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  460 项断言，2 个套件，耗时 4303 ms
+======================================================
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+只跑含「/test_p07_trial_appraiser」的套件：3 个
+最慢套件（仅计方法执行时间）
+  3330.1 ms  1245 项  res://tests/ui/test_p07_trial_appraiser.gd
+  314.7 ms  119 项  res://tests/run/test_p07_trial_appraiser.gd
+  54.6 ms  87 项  res://tests/run/test_p07_trial_appraiser_a2.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  1451 项断言，3 个套件，耗时 4752 ms
+======================================================
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+| way | act | refused | enc | kept | cells | weight | row (level) | base | probe | extra time | rate | verdict | gaps | try (pct roll → go) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 两件单格，轻装，不探 | steal #13 |  | 1 |  | 0 | 40 | light (0) | 75 | +0 | 0 | 75 (est.) | picking | busy, two |  |
+| 两件单格，轻装，不探 | take |  | 1 | #13 | 1 | 41 | light (0) | 75 | +0 | 0 | 75 | not_yet | two |  |
+| 两件单格，轻装，不探 | steal #14 |  | 1 | #13 | 1 | 41 | light (0) | 60 | +0 | 0 | 60 (est.) | picking | busy, two, pct |  |
+| 两件单格，轻装，不探 | take |  | 1 | #13, #14 | 2 | 42 | light (0) | 60 | +0 | 0 | 60 | not_yet | pct |  |
+| 先探 1，两件单格 | probe 1 |  | 1 |  | 0 | 40 | light (0) | 0 | +0 | 1 | 0 | none | two, pct |  |
+| 先探 1，两件单格 | steal #13 |  | 1 |  | 0 | 40 | light (0) | 75 | +10 | 1 | 85 (est.) | picking | busy, two |  |
+| 先探 1，两件单格 | take |  | 1 | #13 | 1 | 41 | light (0) | 75 | +10 | 1 | 85 | not_yet | two |  |
+| 先探 1，两件单格 | steal #14 |  | 1 | #13 | 1 | 41 | light (0) | 60 | +10 | 1 | 70 (est.) | picking | busy, two |  |
+| 先探 1，两件单格 | take |  | 1 | #13, #14 | 2 | 42 | light (0) | 60 | +10 | 1 | 70 | met |  |  |
+| 先探 1，两件单格（换次序） | probe 1 |  | 1 |  | 0 | 40 | light (0) | 0 | +0 | 1 | 0 | none | two, pct |  |
+| 先探 1，两件单格（换次序） | steal #14 |  | 1 |  | 0 | 40 | light (0) | 75 | +10 | 1 | 85 (est.) | picking | busy, two |  |
+| 先探 1，两件单格（换次序） | take |  | 1 | #14 | 1 | 41 | light (0) | 75 | +10 | 1 | 85 | not_yet | two |  |
+| 先探 1，两件单格（换次序） | steal #13 |  | 1 | #14 | 1 | 41 | light (0) | 60 | +10 | 1 | 70 (est.) | picking | busy, two |  |
+| 先探 1，两件单格（换次序） | take |  | 1 | #14, #13 | 2 | 42 | light (0) | 60 | +10 | 1 | 70 | met |  |  |
+| 先探 2，两件单格 | probe 2 |  | 1 |  | 0 | 40 | light (0) | 0 | +0 | 2 | 0 | none | two, time, pct |  |
+| 先探 2，两件单格 | steal #13 |  | 1 |  | 0 | 40 | light (0) | 75 | +10 | 2 | 85 (est.) | picking | busy, two, time |  |
+| 先探 2，两件单格 | take |  | 1 | #13 | 1 | 41 | light (0) | 75 | +10 | 2 | 85 | not_yet | two, time |  |
+| 先探 2，两件单格 | steal #14 |  | 1 | #13 | 1 | 41 | light (0) | 60 | +10 | 2 | 70 (est.) | picking | busy, two, time |  |
+| 先探 2，两件单格 | take |  | 1 | #13, #14 | 2 | 42 | light (0) | 60 | +10 | 2 | 70 | not_yet | time |  |
+| 先探 3，两件单格 | probe 3 |  | 1 |  | 0 | 40 | light (0) | 0 | +0 | 3 | 0 | none | two, time, pct |  |
+| 先探 3，两件单格 | steal #13 |  | 1 |  | 0 | 40 | light (0) | 75 | +10 | 3 | 85 (est.) | picking | busy, two, time |  |
+| 先探 3，两件单格 | take |  | 1 | #13 | 1 | 41 | light (0) | 75 | +10 | 3 | 85 | not_yet | two, time |  |
+| 先探 3，两件单格 | steal #14 |  | 1 | #13 | 1 | 41 | light (0) | 60 | +10 | 3 | 70 (est.) | picking | busy, two, time |  |
+| 先探 3，两件单格 | take |  | 1 | #13, #14 | 2 | 42 | light (0) | 60 | +10 | 3 | 70 | not_yet | time |  |
+| 先探 1，只取一件单格 | probe 1 |  | 1 |  | 0 | 40 | light (0) | 0 | +0 | 1 | 0 | none | two, pct |  |
+| 先探 1，只取一件单格 | steal #13 |  | 1 |  | 0 | 40 | light (0) | 75 | +10 | 1 | 85 (est.) | picking | busy, two |  |
+| 先探 1，只取一件单格 | take |  | 1 | #13 | 1 | 41 | light (0) | 75 | +10 | 1 | 85 | not_yet | two |  |
+| 先探 1，单格加短剑 | probe 1 |  | 1 |  | 0 | 40 | light (0) | 0 | +0 | 1 | 0 | none | two, pct |  |
+| 先探 1，单格加短剑 | steal #13 |  | 1 |  | 0 | 40 | light (0) | 75 | +10 | 1 | 85 (est.) | picking | busy, two |  |
+| 先探 1，单格加短剑 | take |  | 1 | #13 | 1 | 41 | light (0) | 75 | +10 | 1 | 85 | not_yet | two |  |
+| 先探 1，单格加短剑 | steal #11 |  | 1 | #13 | 1 | 41 | light (0) | 45 | +10 | 1 | 55 (est.) | picking | busy, two, pct |  |
+| 先探 1，单格加短剑 | take |  | 1 | #13, #11 | 4 | 50 | light (0) | 45 | +10 | 1 | 55 | not_yet | pct |  |
+| 先探 1，两件单格，构造重 58 | probe 1 |  | 1 |  | 0 | 56 | light (0) | 0 | +0 | 1 | 0 | none | two, pct |  |
+| 先探 1，两件单格，构造重 58 | steal #13 |  | 1 |  | 0 | 56 | light (0) | 75 | +10 | 1 | 85 (est.) | picking | busy, two |  |
+| 先探 1，两件单格，构造重 58 | take |  | 1 | #13 | 1 | 57 | light (0) | 75 | +10 | 1 | 85 | not_yet | two |  |
+| 先探 1，两件单格，构造重 58 | steal #14 |  | 1 | #13 | 1 | 57 | strain (1) | 50 | +10 | 1 | 60 (est.) | picking | busy, two, pct |  |
+| 先探 1，两件单格，构造重 58 | take |  | 1 | #13, #14 | 2 | 58 | strain (1) | 50 | +10 | 1 | 60 | not_yet | pct |  |
+| 构造重 57，两件单格 | steal #13 |  | 1 |  | 0 | 55 | light (0) | 75 | +0 | 0 | 75 (est.) | picking | busy, two |  |
+| 构造重 57，两件单格 | take |  | 1 | #13 | 1 | 56 | light (0) | 75 | +0 | 0 | 75 | not_yet | two |  |
+| 构造重 57，两件单格 | steal #14 |  | 1 | #13 | 1 | 56 | light (0) | 60 | +0 | 0 | 60 (est.) | picking | busy, two, pct |  |
+| 构造重 57，两件单格 | take |  | 1 | #13, #14 | 2 | 57 | light (0) | 60 | +0 | 0 | 60 | not_yet | pct |  |
+| 构造重 76，两件单格 | steal #13 |  | 1 |  | 0 | 74 | strain (1) | 65 | +0 | 0 | 65 (est.) | picking | busy, two, pct |  |
+| 构造重 76，两件单格 | take |  | 1 | #13 | 1 | 75 | strain (1) | 65 | +0 | 0 | 65 | not_yet | two, pct |  |
+| 构造重 76，两件单格 | steal #14 |  | 1 | #13 | 1 | 75 | strain (1) | 50 | +0 | 0 | 50 (est.) | picking | busy, two, pct |  |
+| 构造重 76，两件单格 | take |  | 1 | #13, #14 | 2 | 76 | strain (1) | 50 | +0 | 0 | 50 | not_yet | pct |  |
+| 构造重 77，两件单格 | steal #13 |  | 1 |  | 0 | 75 | strain (1) | 65 | +0 | 0 | 65 (est.) | picking | busy, two, pct |  |
+| 构造重 77，两件单格 | take |  | 1 | #13 | 1 | 76 | strain (1) | 65 | +0 | 0 | 65 | not_yet | two, pct |  |
+| 构造重 77，两件单格 | steal #14 |  | 1 | #13 | 1 | 76 | heavy (2) | 35 | +0 | 0 | 35 (est.) | picking | busy, two, pct |  |
+| 构造重 77，两件单格 | take |  | 1 | #13, #14 | 2 | 77 | heavy (2) | 35 | +0 | 0 | 35 | not_yet | pct |  |
+| 先探 1，两件，确认（种子首掷 69） | probe 1 |  | 1 |  | 0 | 40 | light (0) | 0 | +0 | 1 | 0 | none | two, pct |  |
+| 先探 1，两件，确认（种子首掷 69） | steal #13 |  | 1 |  | 0 | 40 | light (0) | 75 | +10 | 1 | 85 (est.) | picking | busy, two |  |
+| 先探 1，两件，确认（种子首掷 69） | take |  | 1 | #13 | 1 | 41 | light (0) | 75 | +10 | 1 | 85 | not_yet | two |  |
+| 先探 1，两件，确认（种子首掷 69） | steal #14 |  | 1 | #13 | 1 | 41 | light (0) | 60 | +10 | 1 | 70 (est.) | picking | busy, two |  |
+| 先探 1，两件，确认（种子首掷 69） | take |  | 1 | #13, #14 | 2 | 42 | light (0) | 60 | +10 | 1 | 70 | met |  |  |
+| 先探 1，两件，确认（种子首掷 69） | confirm |  | 1 | #13, #14 | 2 | 42 | light (0) | 60 | +10 | 1 | 70 | met |  | 70 69 → stay |
+| 先探 1，两件，确认（种子首掷 69） | resend |  | 1 | #13, #14 | 2 | 42 | light (0) | 60 | +10 | 1 | 70 | met |  | 70 69 → stay |
+| 先探 1，两件，确认（种子首掷 69） | read |  | 1 | #13, #14 | 2 | 42 | light (0) | 60 | +10 | 1 | 70 | met |  | 70 69 → stay |
+| 先探 1，两件，确认（种子首掷 70） | probe 1 |  | 1 |  | 0 | 40 | light (0) | 0 | +0 | 1 | 0 | none | two, pct |  |
+| 先探 1，两件，确认（种子首掷 70） | steal #13 |  | 1 |  | 0 | 40 | light (0) | 75 | +10 | 1 | 85 (est.) | picking | busy, two |  |
+| 先探 1，两件，确认（种子首掷 70） | take |  | 1 | #13 | 1 | 41 | light (0) | 75 | +10 | 1 | 85 | not_yet | two |  |
+| 先探 1，两件，确认（种子首掷 70） | steal #14 |  | 1 | #13 | 1 | 41 | light (0) | 60 | +10 | 1 | 70 (est.) | picking | busy, two |  |
+| 先探 1，两件，确认（种子首掷 70） | take |  | 1 | #13, #14 | 2 | 42 | light (0) | 60 | +10 | 1 | 70 | met |  |  |
+| 先探 1，两件，确认（种子首掷 70） | confirm |  | 1 | #13, #14 | 2 | 42 | light (0) | 60 | +10 | 1 | 70 | met |  | 70 70 → fight |
+| 先探 1，两件后丢一件 | probe 1 |  | 1 |  | 0 | 40 | light (0) | 0 | +0 | 1 | 0 | none | two, pct |  |
+| 先探 1，两件后丢一件 | steal #13 |  | 1 |  | 0 | 40 | light (0) | 75 | +10 | 1 | 85 (est.) | picking | busy, two |  |
+| 先探 1，两件后丢一件 | take |  | 1 | #13 | 1 | 41 | light (0) | 75 | +10 | 1 | 85 | not_yet | two |  |
+| 先探 1，两件后丢一件 | steal #14 |  | 1 | #13 | 1 | 41 | light (0) | 60 | +10 | 1 | 70 (est.) | picking | busy, two |  |
+| 先探 1，两件后丢一件 | take |  | 1 | #13, #14 | 2 | 42 | light (0) | 60 | +10 | 1 | 70 | met |  |  |
+| 先探 1，两件后丢一件 | drop #13 |  | 1 | #14 | 2 | 41 | light (0) | 60 | +10 | 1 | 70 | not_yet | two |  |
+| 脱身后再次接敌，偷短剑 | probe 1 |  | 1 |  | 0 | 40 | light (0) | 0 | +0 | 1 | 0 | none | two, pct |  |
+| 脱身后再次接敌，偷短剑 | steal #13 |  | 1 |  | 0 | 40 | light (0) | 75 | +10 | 1 | 85 (est.) | picking | busy, two |  |
+| 脱身后再次接敌，偷短剑 | take |  | 1 | #13 | 1 | 41 | light (0) | 75 | +10 | 1 | 85 | not_yet | two |  |
+| 脱身后再次接敌，偷短剑 | steal #14 |  | 1 | #13 | 1 | 41 | light (0) | 60 | +10 | 1 | 70 (est.) | picking | busy, two |  |
+| 脱身后再次接敌，偷短剑 | take |  | 1 | #13, #14 | 2 | 42 | light (0) | 60 | +10 | 1 | 70 | met |  |  |
+| 脱身后再次接敌，偷短剑 | confirm |  | 1 | #13, #14 | 2 | 42 | light (0) | 60 | +10 | 1 | 70 | met |  | 70 54 → stay |
+| 脱身后再次接敌，偷短剑 | face |  | 2 |  | 0 | 42 | light (0) | 0 | +0 | 1 | 0 | not_yet | two, pct |  |
+| 脱身后再次接敌，偷短剑 | steal #11 |  | 2 |  | 0 | 42 | light (0) | 60 | +10 | 1 | 70 (est.) | picking | busy, two |  |
+| 脱身后再次接敌，偷短剑 | take |  | 2 | #11 | 3 | 51 | light (0) | 60 | +10 | 1 | 70 | not_yet | two |  |
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+**样本**（编号 = 演练 uid；号 = 同名两件的编号；每槽：当前词条 · 原规则判定 · 真实候选，只给验收看，窗口确认前不露）
+
+| 样本 | 列表顺序 | 持有 | 件 | 号 | 词条 | 每槽 | 已查过 | 鉴定资格 | 能达标的件 |
+|---|---|---|---|---|---|---|---|---|---|
+| pair | 1401+1402+1403+1404 | 08P2 | 1401 bone_broadsword | 1 | [flat, edge] | 0 flat · 可查 · pct<br>1 edge · 可查 · pct/room | — | 有 | 1401 |
+| pair | 1401+1402+1403+1404 | 08P2 | 1402 bone_broadsword | 2 | [flat, pct] | 0 flat · fixed · edge/room<br>1 pct · 可查 · edge/room | — | 有 |  |
+| pair | 1401+1402+1403+1404 | 08P2 | 1403 chain_mail | — | [pct] | 0 pct · 可查 · flat/edge/room | 0 | trunk |  |
+| pair | 1401+1402+1403+1404 | 08P2 | 1404 kite_shield | — | [flat, room] | 0 flat · slot_empty · 无<br>1 room · 可查 · edge | 1 | trunk |  |
+| swapped | 1402+1401+1403+1404 | 08P2 | 1402 bone_broadsword | 2 | [flat, pct] | 0 flat · fixed · edge/room<br>1 pct · 可查 · edge/room | — | 有 |  |
+| swapped | 1402+1401+1403+1404 | 08P2 | 1401 bone_broadsword | 1 | [flat, edge] | 0 flat · 可查 · pct<br>1 edge · 可查 · pct/room | — | 有 | 1401 |
+| swapped | 1402+1401+1403+1404 | 08P2 | 1403 chain_mail | — | [pct] | 0 pct · 可查 · flat/edge/room | 0 | trunk |  |
+| swapped | 1402+1401+1403+1404 | 08P2 | 1404 kite_shield | — | [flat, room] | 0 flat · slot_empty · 无<br>1 room · 可查 · edge | 1 | trunk |  |
+| moved | 1401+1402+1403+1404 | 08P2 | 1401 bone_broadsword | 1 | [flat, edge] | 0 flat · fixed · pct<br>1 edge · 可查 · pct/room | — | 有 |  |
+| moved | 1401+1402+1403+1404 | 08P2 | 1402 bone_broadsword | 2 | [flat, pct] | 0 flat · 可查 · edge/room<br>1 pct · 可查 · edge/room | — | 有 | 1402 |
+| moved | 1401+1402+1403+1404 | 08P2 | 1403 chain_mail | — | [pct] | 0 pct · 可查 · flat/edge/room | 0 | trunk |  |
+| moved | 1401+1402+1403+1404 | 08P2 | 1404 kite_shield | — | [flat, room] | 0 flat · slot_empty · 无<br>1 room · 可查 · edge | 1 | trunk |  |
+| no_p2 | 1401+1402+1403+1404 | 无 08P2 | 1401 bone_broadsword | 1 | [flat, edge] | 0 flat · 可查 · pct<br>1 edge · 可查 · pct/room | — | 有 |  |
+| no_p2 | 1401+1402+1403+1404 | 无 08P2 | 1402 bone_broadsword | 2 | [flat, pct] | 0 flat · fixed · edge/room<br>1 pct · 可查 · edge/room | — | 有 |  |
+| no_p2 | 1401+1402+1403+1404 | 无 08P2 | 1403 chain_mail | — | [pct] | 0 pct · 可查 · flat/edge/room | 0 | trunk |  |
+| no_p2 | 1401+1402+1403+1404 | 无 08P2 | 1404 kite_shield | — | [flat, room] | 0 flat · slot_empty · 无<br>1 room · 可查 · edge | 1 | trunk |  |
+| empty | 1411+1412+1403+1404 | 08P2 | 1411 knight_plate | 1 | [flat, pct, edge] | 0 flat · slot_empty · 无<br>1 pct · slot_empty · 无<br>2 edge · 可查 · room | — | trunk |  |
+| empty | 1411+1412+1403+1404 | 08P2 | 1412 knight_plate | 2 | [flat, pct] | 0 flat · 可查 · edge/room<br>1 pct · 可查 · edge/room | — | trunk | 1412 |
+| empty | 1411+1412+1403+1404 | 08P2 | 1403 chain_mail | — | [pct] | 0 pct · 可查 · flat/edge/room | 0 | trunk |  |
+| empty | 1411+1412+1403+1404 | 08P2 | 1404 kite_shield | — | [flat, room] | 0 flat · slot_empty · 无<br>1 room · 可查 · edge | 1 | trunk |  |
+| seen_one | 1401+1402+1403+1404 | 08P2 | 1401 bone_broadsword | 1 | [flat, edge] | 0 flat · 可查 · pct<br>1 edge · 可查 · pct/room | 0 | 有 |  |
+| seen_one | 1401+1402+1403+1404 | 08P2 | 1402 bone_broadsword | 2 | [flat, pct] | 0 flat · fixed · edge/room<br>1 pct · 可查 · edge/room | — | 有 |  |
+| seen_one | 1401+1402+1403+1404 | 08P2 | 1403 chain_mail | — | [pct] | 0 pct · 可查 · flat/edge/room | — | trunk |  |
+| seen_one | 1401+1402+1403+1404 | 08P2 | 1404 kite_shield | — | [flat, room] | 0 flat · slot_empty · 无<br>1 room · 可查 · edge | 1 | trunk |  |
+
+**A1 对照**（每行从初态起按步骤走；判定 = 与初态比：同一实例新增的槽、扣次、鉴定状态与每件鉴定资格）
+
+| 行 | 样本 | 步骤 | 拒绝 | 新增最多的件 | 新增的槽 | 扣次 | 剩余 | 鉴定保留 | 差距 | 达标 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| start | pair | （不动） | — | — | — | 0 | 1 | 是 | untried | 否 |
+| no1_both | pair | 点 1401 的 0 槽 → 点 1401 的 1 槽 → 确认 | — | 1401 | 0+1 | 1 | 0 | 是 | — | 是 |
+| no1_one | pair | 点 1401 的 0 槽 → 确认 | — | 1401 | 0 | 1 | 0 | 是 | one_slot | 否 |
+| no2_one | pair | 点 1402 的 1 槽 → 确认 | — | 1402 | 1 | 1 | 0 | 是 | one_slot | 否 |
+| no2_fixed | pair | 点 1402 的 0 槽 | fixed | — | — | — | — | — | — | — |
+| cross | pair | 点 1401 的 0 槽 → 点 1402 的 1 槽 | cross | — | — | — | — | — | — | — |
+| same_twice | pair | 点 1401 的 0 槽 → 点 1401 的 0 槽 → 确认 | no_pick | — | — | — | — | — | — | — |
+| raw_same_slot | pair | 直接请求 1401 [0, 0] | bad_slot | — | — | — | — | — | — | — |
+| raw_fixed | pair | 直接请求 1402 [0, 1] | fixed | — | — | — | — | — | — | — |
+| stale | pair | 点 1401 的 0 槽 → 点 1401 的 1 槽 → 按旧版本确认 | stale | — | — | — | — | — | — | — |
+| switch_drops | pair | 点 1401 的 0 槽 → 换到 1402 → 点 1402 的 1 槽 → 确认 | — | 1402 | 1 | 1 | 0 | 是 | one_slot | 否 |
+| one_then_both | pair | 点 1401 的 0 槽 → 确认 → 点 1401 的 0 槽 → 点 1401 的 1 槽 → 确认 | no_checks | — | — | — | — | — | — | — |
+| retry | pair | 点 1401 的 0 槽 → 确认 → 重试 | — | — | — | 0 | 1 | 是 | untried | 否 |
+| mail_again | pair | 点 1403 的 0 槽 → 确认 | — | — | — | 0 | 1 | 是 | untried | 否 |
+| kite_slot0_empty | pair | 点 1404 的 0 槽 | slot_empty | — | — | — | — | — | — | — |
+| swapped_no1_both | swapped | 点 1401 的 0 槽 → 点 1401 的 1 槽 → 确认 | — | 1401 | 0+1 | 1 | 0 | 是 | — | 是 |
+| moved_no1_fixed | moved | 点 1401 的 0 槽 | fixed | — | — | — | — | — | — | — |
+| moved_no2_both | moved | 点 1402 的 0 槽 → 点 1402 的 1 槽 → 确认 | — | 1402 | 0+1 | 1 | 0 | 是 | — | 是 |
+| no_p2_two | no_p2 | 点 1401 的 0 槽 → 点 1401 的 1 槽 | too_many | — | — | — | — | — | — | — |
+| no_p2_one | no_p2 | 点 1401 的 0 槽 → 确认 | — | 1401 | 0 | 1 | 0 | 是 | one_slot | 否 |
+| empty_no1_slot0 | empty | 点 1411 的 0 槽 | slot_empty | — | — | — | — | — | — | — |
+| empty_no1_slot2 | empty | 点 1411 的 2 槽 → 确认 | — | 1411 | 2 | 1 | 0 | 是 | one_slot | 否 |
+| empty_no2_both | empty | 点 1412 的 0 槽 → 点 1412 的 1 槽 → 确认 | — | 1412 | 0+1 | 1 | 0 | 是 | — | 是 |
+
+**A2 对照**（1 号已看一槽、到下一章、卸下与放回、换成同名另一件、关窗再开；只算第 1 章；剩余 = 第 1 章的）
+
+| 行 | 样本 | 步骤 | 拒绝 | 新增最多的件 | 新增的槽 | 扣次 | 剩余 | 鉴定保留 | 差距 | 达标 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| seen_start | seen_one | （不动） | — | — | — | 0 | 1 | 是 | untried | 否 |
+| seen_new_old | seen_one | 点 1401 的 0 槽 → 点 1401 的 1 槽 → 确认 | — | 1401 | 1 | 1 | 0 | 是 | one_slot | 否 |
+| seen_all_old_at_zero | seen_one | 点 1401 的 0 槽 → 点 1401 的 1 槽 → 确认 → 点 1401 的 0 槽 → 点 1401 的 1 槽 → 确认 | — | 1401 | 1 | 1 | 0 | 是 | one_slot | 否 |
+| seen_old_only | seen_one | 点 1401 的 0 槽 → 确认 | — | — | — | 0 | 1 | 是 | untried | 否 |
+| seen_new_at_zero | seen_one | 点 1401 的 1 槽 → 确认 → 点 1402 的 1 槽 → 确认 | no_checks | — | — | — | — | — | — | — |
+| next_then_both | pair | 到下一章 → 点 1401 的 0 槽 → 点 1401 的 1 槽 → 确认 | — | — | — | 0 | 1 | 是 | untried | 否 |
+| one_next_again | pair | 点 1401 的 0 槽 → 确认 → 到下一章 → 点 1401 的 0 槽 → 确认 | — | 1401 | 0 | 1 | 0 | 是 | one_slot | 否 |
+| unload_drops_pick | pair | 点 1401 的 0 槽 → 卸下 1401 → 按旧版本确认 | stale | — | — | — | — | — | — | — |
+| unloaded_slot | pair | 卸下 1401 → 点 1401 的 0 槽 | gone | — | — | — | — | — | — | — |
+| unload_back_both | pair | 卸下 1401 → 放回 1401 → 点 1401 的 0 槽 → 点 1401 的 1 槽 → 确认 | — | 1401 | 0+1 | 1 | 0 | 是 | — | 是 |
+| replace_drops_pick | pair | 点 1401 的 0 槽 → 1401 换成同名另一件 → 按旧版本确认 | stale | — | — | — | — | — | — | — |
+| replace_old_gone | pair | 1401 换成同名另一件 → 直接请求 1401 [0, 1] | no_piece | — | — | — | — | — | — | — |
+| replace_both | pair | 1401 换成同名另一件 → 点 1501 的 0 槽 → 点 1501 的 1 槽 → 确认 | — | 1501 | 0+1 | 1 | 0 | 是 | — | 是 |
+| reopen_drops_pick | pair | 点 1401 的 0 槽 → 点 1401 的 1 槽 → 关窗再开 → 按旧版本确认 | stale | — | — | — | — | — | — | — |
+| reopen_keeps_record | pair | 点 1401 的 0 槽 → 确认 → 关窗再开 | — | 1401 | 0 | 1 | 0 | 是 | one_slot | 否 |
+TABLE OK · A1 23 rows · A2 15 rows · 0 mismatches
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+STEP 01 open
+   ok  narrow room: window 846 px wide ≤ 900
+   ok  window open: E1 faced, 40 of 48, 3 chances, nothing stolen, goal folded
+STEP 02 goal
+   ok  Try it: the goal line shows
+STEP 03 plain
+   ok  two one-cell goods, no probe: 60, 10 short
+STEP 04 probe1
+   ok  probe 1, then two: 70, met
+STEP 05 order
+   ok  the other order: met too
+STEP 06 probe2
+   ok  probe 2: 70 but over time; two hints
+STEP 07 one
+   ok  one good: 85, too few
+STEP 08 sword
+   ok  one good and a short sword: 4 cells, 55, 15 short
+STEP 09 w58
+   ok  constructed 58: burdened, 60
+STEP 10 picking
+   ok  picking: an estimate, no probe now, the quote says pick first
+STEP 11 ask_cancel
+   ok  tidy, ask (70), cancel: nothing rolled or spent
+STEP 12 s69
+   ok  seed s69: 70% rolls 69, gets away; listed apart, the plan met
+STEP 13 resend
+   ok  send again and read back: the same result, no new roll
+STEP 14 s70
+   ok  seed s70: 70% rolls 70, the fight starts; the plan still met
+STEP 15 drop
+   ok  drop one: weight 41, cells still 2, one kept: too few
+STEP 16 reenter
+   ok  face again: encounter 2, its own 3 cells, the old goods weigh (51), the probe kept
+STEP 17 zero
+   ok  no chances left: the try is still open
+STEP 18 miss
+   ok  a miss: no try (only the fight)
+STEP 19 block
+   ok  the fight blocked: no roll
+STEP 20 w57
+   ok  57: light
+STEP 21 w77
+   ok  77: overloaded
+STEP 22 focus
+   ok  keyboard: after the probe on the first good, picking on Tidy, then Ask, then Confirm
+STEP 23 leave
+   ok  Back: the window goes, focus back on the opener
+STEP 24 reopen
+   ok  open again: a fresh start (goal folded)
+STEP 25 close
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 25 steps · 0 mismatches
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+STEP 1/22 start
+   ok  opens on the trial; marked as practice; goal folded; nothing picked or confirmed
+   ok  facts: chapter 1, 2 used, 1 left; appraisal not used; Two samples held; the two spent named
+   ok  two same-name pieces, numbered: No.1 two slots to check, No.2 a fixed slot
+   ok  nothing picked: no category or count shown; focus on No.1's first slot
+   ok  main window (1280, 1000), seen as (1600.0, 1250.0); the window ([P: (210, 255), S: (1180, 740)]) sits inside what is seen
+STEP 2/22 try
+   ok  the goal opens; not tried yet
+STEP 3/22 pick_one
+     The last precheck is not used yet
+     Picked: Bone-Hilt Broadsword No.1 · slot 0
+     1 new slot(s), costs 1 (left this chapter 1 → 0)
+   ok  No.1 slot 0 picked: cost and what is left only
+STEP 4/22 cross
+   ok  a slot of No.2 now: refused on top (one piece a precheck); the selection stays
+STEP 5/22 fixed
+   ok  cleared; No.2's fixed slot refused
+STEP 6/22 confirm_one
+     One slot short: the last precheck showed one new slot of Bone-Hilt Broadsword No.1
+     No slot picked. Before confirming only whether it can go, the cost and what is left are shown
+     Precheck · Bone-Hilt Broadsword No.1
+     Slot 0 (Flat +1): numeric 1, space 0
+     Cost 1, 0 left this chapter
+     Prechecks in this trial
+     Chapter 1 · Bone-Hilt Broadsword No.1 slot 0
+   ok  one slot confirmed: shown with its categories and counts, as the rules give them
+   ok  one slot short, none left
+STEP 7/22 hints_spent
+     Hint 1/2: What is missing is a precheck: this chapter's are spent; retry to start over
+     Hint 2/2: Two samples shows two slots, but on one piece: look for a piece with two slots that can be checked and were not seen
+   ok  hint 1: a precheck is missing; hint 2: two slots on one piece; no piece named; no third
+STEP 8/22 retry
+   ok  retry: the start again (1 left, nothing confirmed, no hint); the goal stays open
+STEP 9/22 keys_two
+     The last precheck is not used yet
+     Picked: Bone-Hilt Broadsword No.1 · slot 0, 1
+     2 new slot(s), costs 1 (left this chapter 1 → 0)
+   ok  keyboard: accept picks slot 0, Tab goes to slot 1, accept picks it; focus kept through the refresh
+   ok  two new slots, cost 1 (1 → 0); still no category or count
+STEP 10/22 confirm_two
+     Met: two new slots seen on Bone-Hilt Broadsword No.1 for one precheck; the appraisal is kept
+     No slot picked. Before confirming only whether it can go, the cost and what is left are shown
+     Precheck · Bone-Hilt Broadsword No.1
+     Slot 0 (Flat +1): numeric 1, space 0
+     Slot 1 (Edge +2): numeric 1, space 1
+     Cost 1, 0 left this chapter
+     Prechecks in this trial
+     Chapter 1 · Bone-Hilt Broadsword No.1 slot 0, 1
+   ok  both slots shown as the rules give them; met
+   ok  hint off once met; the selection cleared
+STEP 11/22 callback_twice
+   ok  the same confirm again: the same result, nothing charged or counted again
+STEP 12/22 close_reopen
+   ok  [Back] closes; the opener has its focus back
+   ok  reopened on the kept state: the record stays (met, none left), the selection does not
+STEP 13/22 swapped
+   ok  order swapped: No.2 listed first, numbers follow the pieces
+     Met: two new slots seen on Bone-Hilt Broadsword No.1 for one precheck; the appraisal is kept
+     No slot picked. Before confirming only whether it can go, the cost and what is left are shown
+     Precheck · Bone-Hilt Broadsword No.1
+     Slot 0 (Flat +1): numeric 1, space 0
+     Slot 1 (Edge +2): numeric 1, space 1
+     Cost 1, 0 left this chapter
+     Prechecks in this trial
+     Chapter 1 · Bone-Hilt Broadsword No.1 slot 0, 1
+   ok  No.1 still the one: met
+STEP 14/22 moved
+   ok  slots swapped: No.1's slot 0 is fixed now
+     Met: two new slots seen on Bone-Hilt Broadsword No.2 for one precheck; the appraisal is kept
+     No slot picked. Before confirming only whether it can go, the cost and what is left are shown
+     Precheck · Bone-Hilt Broadsword No.2
+     Slot 0 (Flat +1): numeric 0, space 2
+     Slot 1 (Pct +5%): numeric 0, space 2
+     Cost 1, 0 left this chapter
+     Prechecks in this trial
+     Chapter 1 · Bone-Hilt Broadsword No.2 slot 0, 1
+   ok  No.2 two slots: met (the choice follows the piece)
+STEP 15/22 no_p2
+   ok  without Two samples a second slot is refused; contrast, no goal
+   ok  hints: two new slots missing, one slot a precheck here
+STEP 16/22 empty
+   ok  plate No.1: slots 0 and 1 have no legal replacement
+   ok  refused: no legal replacement
+     Met: two new slots seen on Knight Plate No.2 for one precheck; the appraisal is kept
+     No slot picked. Before confirming only whether it can go, the cost and what is left are shown
+     Precheck · Knight Plate No.2
+     Slot 0 (Flat +8): numeric 0, space 2
+     Slot 1 (Pct +5%): numeric 0, space 2
+     Cost 1, 0 left this chapter
+     Prechecks in this trial
+     Chapter 1 · Knight Plate No.2 slot 0, 1
+   ok  plate No.2 two slots: met
+STEP 17/22 seen_one
+   ok  No.1 slot 0 seen before; contrast note
+   ok  new + old: one new slot, still costs 1
+     Contrasts are not judged
+     No slot picked. Before confirming only whether it can go, the cost and what is left are shown
+     Precheck · Bone-Hilt Broadsword No.1
+     Slot 0 (Flat +1): numeric 1, space 0
+     Slot 1 (Edge +2): numeric 1, space 1
+     Cost 1, 0 left this chapter
+     Prechecks in this trial
+     Chapter 1 · Bone-Hilt Broadsword No.1 slot 0, 1
+   ok  charged 1, none left; both slots shown
+STEP 18/22 seen_again
+   ok  all seen now: a free look again even with none left
+     Contrasts are not judged
+     No slot picked. Before confirming only whether it can go, the cost and what is left are shown
+     Precheck · Bone-Hilt Broadsword No.1
+     Slot 0 (Flat +1): numeric 1, space 0
+     Slot 1 (Edge +2): numeric 1, space 1
+     A look again, free
+     Prechecks in this trial
+     Chapter 1 · Bone-Hilt Broadsword No.1 slot 0, 1
+     Chapter 1 · Bone-Hilt Broadsword No.1 slot 0, 1 (look again)
+   ok  looked again: free, nothing new
+STEP 19/22 next_chapter
+     One slot short: the last precheck showed one new slot of Bone-Hilt Broadsword No.1
+     No slot picked. Before confirming only whether it can go, the cost and what is left are shown
+     Precheck · Bone-Hilt Broadsword No.1
+     Slot 0 (Flat +1): numeric 1, space 0
+     Cost 1, 0 left this chapter
+     Prechecks in this trial
+     Chapter 1 · Bone-Hilt Broadsword No.1 slot 0
+   ok  next chapter: 3 prechecks back; No.1 slot 0 still seen
+     One slot short: the last precheck showed one new slot of Bone-Hilt Broadsword No.1
+     No slot picked. Before confirming only whether it can go, the cost and what is left are shown
+     Precheck · Bone-Hilt Broadsword No.1
+     Slot 0 (Flat +1): numeric 1, space 0
+     Slot 1 (Edge +2): numeric 1, space 1
+     Cost 1, 2 left this chapter
+     Prechecks in this trial
+     Chapter 1 · Bone-Hilt Broadsword No.1 slot 0
+     Chapter 2 · Bone-Hilt Broadsword No.1 slot 0, 1
+   ok  chapter 2's precheck does not count for the trial
+   ok  hint: only chapter 1 counts
+STEP 20/22 unload
+   ok  unloaded: the selection goes; marked unloaded
+   ok  an unloaded piece can't be prechecked
+   ok  put back: carried again
+STEP 21/22 swap_piece
+   ok  a same-name piece in its place, No.3; the selection goes
+     Met: two new slots seen on Bone-Hilt Broadsword No.3 for one precheck; the appraisal is kept
+     No slot picked. Before confirming only whether it can go, the cost and what is left are shown
+     Precheck · Bone-Hilt Broadsword No.3
+     Slot 0 (Flat +1): numeric 1, space 0
+     Slot 1 (Edge +2): numeric 1, space 1
+     Cost 1, 0 left this chapter
+     Prechecks in this trial
+     Chapter 1 · Bone-Hilt Broadsword No.3 slot 0, 1
+   ok  No.3 two slots: met
+STEP 22/22 pad_back
+   ok  the pad's back closes the trial and gives the opener its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 22 steps · 0 mismatches
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+STEP 01 open
+   ok  narrow room: window 846 px wide ≤ 900
+   ok  window open: E1 faced, 40 of 48, 3 chances, nothing stolen, goal folded
+STEP 02 goal
+   ok  Try it: the goal line shows
+STEP 03 plain
+   ok  two one-cell goods, no probe: 60, 10 short
+STEP 04 probe1
+   ok  probe 1, then two: 70, met
+STEP 05 order
+   ok  the other order: met too
+STEP 06 probe2
+   ok  probe 2: 70 but over time; two hints
+STEP 07 one
+   ok  one good: 85, too few
+STEP 08 sword
+   ok  one good and a short sword: 4 cells, 55, 15 short
+STEP 09 w58
+   ok  constructed 58: burdened, 60
+STEP 10 picking
+   ok  picking: an estimate, no probe now, the quote says pick first
+STEP 11 ask_cancel
+   ok  tidy, ask (70), cancel: nothing rolled or spent
+STEP 12 s69
+   ok  seed s69: 70% rolls 69, gets away; listed apart, the plan met
+STEP 13 resend
+   ok  send again and read back: the same result, no new roll
+STEP 14 s70
+   ok  seed s70: 70% rolls 70, the fight starts; the plan still met
+STEP 15 drop
+   ok  drop one: weight 41, cells still 2, one kept: too few
+STEP 16 reenter
+   ok  face again: encounter 2, its own 3 cells, the old goods weigh (51), the probe kept
+STEP 17 zero
+   ok  no chances left: the try is still open
+STEP 18 miss
+   ok  a miss: no try (only the fight)
+STEP 19 block
+   ok  the fight blocked: no roll
+STEP 20 w57
+   ok  57: light
+STEP 21 w77
+   ok  77: overloaded
+STEP 22 focus
+   ok  keyboard: after the probe on the first good, picking on Tidy, then Ask, then Confirm
+STEP 23 leave
+   ok  Back: the window goes, focus back on the opener
+STEP 24 reopen
+   ok  open again: a fresh start (goal folded)
+STEP 25 close
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 25 steps · 0 mismatches
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+STEP 1/22 start
+   ok  opens on the trial; marked as practice; goal folded; nothing picked or confirmed
+   ok  facts: chapter 1, 2 used, 1 left; appraisal not used; Two samples held; the two spent named
+   ok  two same-name pieces, numbered: No.1 two slots to check, No.2 a fixed slot
+   ok  nothing picked: no category or count shown; focus on No.1's first slot
+   ok  main window (1280, 1000), seen as (1600.0, 1250.0); the window ([P: (210, 255), S: (1180, 740)]) sits inside what is seen
+STEP 2/22 try
+   ok  the goal opens; not tried yet
+STEP 3/22 pick_one
+     还没有用最后一次预查
+     已选：骨柄阔剑 1号 · 槽 0
+     新看 1 个槽，花 1 次（本章剩 1 → 0）
+   ok  No.1 slot 0 picked: cost and what is left only
+STEP 4/22 cross
+   ok  a slot of No.2 now: refused on top (one piece a precheck); the selection stays
+STEP 5/22 fixed
+   ok  cleared; No.2's fixed slot refused
+STEP 6/22 confirm_one
+     还差一槽：最后一次预查只新看了 骨柄阔剑 1号 的一个槽
+     还没选槽。确认前只显示能不能查、花几次、剩几次
+     预查结果 · 骨柄阔剑 1号
+     槽 0（固定+1）：数值 1 条，空间 0 条
+     花 1 次，本章剩 0 次
+     本题的预查
+     第 1 章 · 骨柄阔剑 1号 槽 0
+   ok  one slot confirmed: shown with its categories and counts, as the rules give them
+   ok  one slot short, none left
+STEP 7/22 hints_spent
+     提示 1/2：还缺的是次数：本章预查已用完，重试从头再来
+     提示 2/2：双样一次看两个槽，但两个槽要在同一件上：找一件还有两个能查、没看过的槽
+   ok  hint 1: a precheck is missing; hint 2: two slots on one piece; no piece named; no third
+STEP 8/22 retry
+   ok  retry: the start again (1 left, nothing confirmed, no hint); the goal stays open
+STEP 9/22 keys_two
+     还没有用最后一次预查
+     已选：骨柄阔剑 1号 · 槽 0、1
+     新看 2 个槽，花 1 次（本章剩 1 → 0）
+   ok  keyboard: accept picks slot 0, Tab goes to slot 1, accept picks it; focus kept through the refresh
+   ok  two new slots, cost 1 (1 → 0); still no category or count
+STEP 10/22 confirm_two
+     达标：骨柄阔剑 1号 新看了两个槽，只花一次，本趟鉴定还在
+     还没选槽。确认前只显示能不能查、花几次、剩几次
+     预查结果 · 骨柄阔剑 1号
+     槽 0（固定+1）：数值 1 条，空间 0 条
+     槽 1（贴边+2）：数值 1 条，空间 1 条
+     花 1 次，本章剩 0 次
+     本题的预查
+     第 1 章 · 骨柄阔剑 1号 槽 0、1
+   ok  both slots shown as the rules give them; met
+   ok  hint off once met; the selection cleared
+STEP 11/22 callback_twice
+   ok  the same confirm again: the same result, nothing charged or counted again
+STEP 12/22 close_reopen
+   ok  [Back] closes; the opener has its focus back
+   ok  reopened on the kept state: the record stays (met, none left), the selection does not
+STEP 13/22 swapped
+   ok  order swapped: No.2 listed first, numbers follow the pieces
+     达标：骨柄阔剑 1号 新看了两个槽，只花一次，本趟鉴定还在
+     还没选槽。确认前只显示能不能查、花几次、剩几次
+     预查结果 · 骨柄阔剑 1号
+     槽 0（固定+1）：数值 1 条，空间 0 条
+     槽 1（贴边+2）：数值 1 条，空间 1 条
+     花 1 次，本章剩 0 次
+     本题的预查
+     第 1 章 · 骨柄阔剑 1号 槽 0、1
+   ok  No.1 still the one: met
+STEP 14/22 moved
+   ok  slots swapped: No.1's slot 0 is fixed now
+     达标：骨柄阔剑 2号 新看了两个槽，只花一次，本趟鉴定还在
+     还没选槽。确认前只显示能不能查、花几次、剩几次
+     预查结果 · 骨柄阔剑 2号
+     槽 0（固定+1）：数值 0 条，空间 2 条
+     槽 1（比例+5%）：数值 0 条，空间 2 条
+     花 1 次，本章剩 0 次
+     本题的预查
+     第 1 章 · 骨柄阔剑 2号 槽 0、1
+   ok  No.2 two slots: met (the choice follows the piece)
+STEP 15/22 no_p2
+   ok  without Two samples a second slot is refused; contrast, no goal
+   ok  hints: two new slots missing, one slot a precheck here
+STEP 16/22 empty
+   ok  plate No.1: slots 0 and 1 have no legal replacement
+   ok  refused: no legal replacement
+     达标：骑士板甲 2号 新看了两个槽，只花一次，本趟鉴定还在
+     还没选槽。确认前只显示能不能查、花几次、剩几次
+     预查结果 · 骑士板甲 2号
+     槽 0（固定+8）：数值 0 条，空间 2 条
+     槽 1（比例+5%）：数值 0 条，空间 2 条
+     花 1 次，本章剩 0 次
+     本题的预查
+     第 1 章 · 骑士板甲 2号 槽 0、1
+   ok  plate No.2 two slots: met
+STEP 17/22 seen_one
+   ok  No.1 slot 0 seen before; contrast note
+   ok  new + old: one new slot, still costs 1
+     对照样本不判题
+     还没选槽。确认前只显示能不能查、花几次、剩几次
+     预查结果 · 骨柄阔剑 1号
+     槽 0（固定+1）：数值 1 条，空间 0 条
+     槽 1（贴边+2）：数值 1 条，空间 1 条
+     花 1 次，本章剩 0 次
+     本题的预查
+     第 1 章 · 骨柄阔剑 1号 槽 0、1
+   ok  charged 1, none left; both slots shown
+STEP 18/22 seen_again
+   ok  all seen now: a free look again even with none left
+     对照样本不判题
+     还没选槽。确认前只显示能不能查、花几次、剩几次
+     预查结果 · 骨柄阔剑 1号
+     槽 0（固定+1）：数值 1 条，空间 0 条
+     槽 1（贴边+2）：数值 1 条，空间 1 条
+     回看，不花次数
+     本题的预查
+     第 1 章 · 骨柄阔剑 1号 槽 0、1
+     第 1 章 · 骨柄阔剑 1号 槽 0、1（回看）
+   ok  looked again: free, nothing new
+STEP 19/22 next_chapter
+     还差一槽：最后一次预查只新看了 骨柄阔剑 1号 的一个槽
+     还没选槽。确认前只显示能不能查、花几次、剩几次
+     预查结果 · 骨柄阔剑 1号
+     槽 0（固定+1）：数值 1 条，空间 0 条
+     花 1 次，本章剩 0 次
+     本题的预查
+     第 1 章 · 骨柄阔剑 1号 槽 0
+   ok  next chapter: 3 prechecks back; No.1 slot 0 still seen
+     还差一槽：最后一次预查只新看了 骨柄阔剑 1号 的一个槽
+     还没选槽。确认前只显示能不能查、花几次、剩几次
+     预查结果 · 骨柄阔剑 1号
+     槽 0（固定+1）：数值 1 条，空间 0 条
+     槽 1（贴边+2）：数值 1 条，空间 1 条
+     花 1 次，本章剩 2 次
+     本题的预查
+     第 1 章 · 骨柄阔剑 1号 槽 0
+     第 2 章 · 骨柄阔剑 1号 槽 0、1
+   ok  chapter 2's precheck does not count for the trial
+   ok  hint: only chapter 1 counts
+STEP 20/22 unload
+   ok  unloaded: the selection goes; marked unloaded
+   ok  an unloaded piece can't be prechecked
+   ok  put back: carried again
+STEP 21/22 swap_piece
+   ok  a same-name piece in its place, No.3; the selection goes
+     达标：骨柄阔剑 3号 新看了两个槽，只花一次，本趟鉴定还在
+     还没选槽。确认前只显示能不能查、花几次、剩几次
+     预查结果 · 骨柄阔剑 3号
+     槽 0（固定+1）：数值 1 条，空间 0 条
+     槽 1（贴边+2）：数值 1 条，空间 1 条
+     花 1 次，本章剩 0 次
+     本题的预查
+     第 1 章 · 骨柄阔剑 3号 槽 0、1
+   ok  No.3 two slots: met
+STEP 22/22 pad_back
+   ok  the pad's back closes the trial and gives the opener its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 22 steps · 0 mismatches
+c6c67b88eba771b263e0d12a76d4f67adc2e23c92d776469bfd500f133a7fcf9  shots291691d06ac/p07_t18_en_large_narrow_01_open.png
+d2181d5c94b1d9c3f397c30d65a52647e6113da087d13ddf01b6efcc06059059  shots291691d06ac/p07_t18_en_large_narrow_03_plain.png
+e2dca14bd725ddda3483fb8c85c4fb322d257027d0c905f64aa07236ac2a1e84  shots291691d06ac/p07_t18_en_large_narrow_04_probe1.png
+24f65dbabfaf4ea4c2281882dc7b9c6367e3c98a1c526852141cd72aeac39fdd  shots291691d06ac/p07_t18_en_large_narrow_06_probe2.png
+7e5766539edaeb87b73e7e3ece76b8a46057e16ebc202f371969f7bc9e4fadde  shots291691d06ac/p07_t18_en_large_narrow_08_sword.png
+8282fcd2639778c5e2798c31a48ec4b0c838605772c89fd9f6373658de2d0295  shots291691d06ac/p07_t18_en_large_narrow_09_w58.png
+f525ad036de6da443c43558ef8154cc62b8d29101cb91b6a0ff38f3c7cc060ab  shots291691d06ac/p07_t18_en_large_narrow_10_picking.png
+521f1dc8947d190fa809e0be0ed80edb2bf1ce3aedbab6d6da9c1810b4d6d4b9  shots291691d06ac/p07_t18_en_large_narrow_12_s69.png
+597fd17e957b4d2dc25b6532934160bdf824c92838400014b9ed468dc49b0966  shots291691d06ac/p07_t18_en_large_narrow_14_s70.png
+3919d69b456dbba5deafb1951357efdf16d4149d5ab31b45ce6aafb73a58ca18  shots291691d06ac/p07_t18_en_large_narrow_15_drop.png
+5b6f74e3bee162c0cb2bfca5a15f325bce7256666c14fb559805f41ea79a54fd  shots291691d06ac/p07_t18_en_large_narrow_16_reenter.png
+6cd20d208dc651282ade0d1715bb3e2979a3e0ac703d001721592104b1ef1e9e  shots291691d06ac/p07_t18_zh_large_narrow_01_open.png
+ad7c3761bfba75e0e1105443fd56c8bb5dc72445788ece676d941e8e56ff57fe  shots291691d06ac/p07_t18_zh_large_narrow_03_plain.png
+8930b99debc31d641b9a5c850be28b0be421cf32f4ab3c304c5f5c746bafbf14  shots291691d06ac/p07_t18_zh_large_narrow_04_probe1.png
+ef7cbcfcd37d6c0482c0b73ef83d44e9ffffd99ffeb85d4c64afc8403add4c00  shots291691d06ac/p07_t18_zh_large_narrow_06_probe2.png
+d03acf3e57ce38ba8084633a037283103b3af2824e396d147a06c567310a55fe  shots291691d06ac/p07_t18_zh_large_narrow_08_sword.png
+eb3010faac1d23e3d225882ae60ac50d2747a1e0e965beabc4ff509cf1242837  shots291691d06ac/p07_t18_zh_large_narrow_09_w58.png
+3c88ee35bde5de7a7718de48465662e35417e1dfaf008312984218b1d126609c  shots291691d06ac/p07_t18_zh_large_narrow_10_picking.png
+2ecdec927de77f8ad625399e62632e8314aece88ce53f0610e00d5ab8e1b6f12  shots291691d06ac/p07_t18_zh_large_narrow_12_s69.png
+d0da1fef1b12298ca5fa1a53624f2228f07f5c6c43581d59fdea80867257482f  shots291691d06ac/p07_t18_zh_large_narrow_14_s70.png
+ccb511db7e5cd0f1c2c7d9987514438a2b3fbf02ce2ae7e73a94315f7e2b4c82  shots291691d06ac/p07_t18_zh_large_narrow_15_drop.png
+0075e822f2cacb38bed1873c2a23f7ead927e3bd86390b54b3ac2b109d4c0249  shots291691d06ac/p07_t18_zh_large_narrow_16_reenter.png
+d059236aa4c40d5174c5f9ca81eb0ffbc335a0c6f8fa7a2c859d9c893e459f8f  shots29ae6fb6a6f/p07_t14_en_large_1280x1000_01_start.png
+806d93f3a50bb5786493b0497199f8c4ae9efb1dfd7d643d6da4671018581c33  shots29ae6fb6a6f/p07_t14_en_large_1280x1000_02_try.png
+ca4c2c7d5f62422a82b4020ee23f6e5995a007964552aca460681b2abe0c6ebb  shots29ae6fb6a6f/p07_t14_en_large_1280x1000_03_pick_one.png
+b03f06a63d0a47f16cfee4af72abf0b7fd2ab25ba856fe2f74de4f4bcee34ee4  shots29ae6fb6a6f/p07_t14_en_large_1280x1000_04_cross.png
+42afc15f5bcb1fabb6944234f85e4b2b1750165ecf480225bb2b0177ab9d33f6  shots29ae6fb6a6f/p07_t14_en_large_1280x1000_05_fixed.png
+74435984a062ba1fddc023811d64839795deb2534988e7f9fa4e4c1058bd5f42  shots29ae6fb6a6f/p07_t14_en_large_1280x1000_06_confirm_one.png
+e984303aaa32b5fcab583f78ae0666553fea4624afc49722e4015a95733e3212  shots29ae6fb6a6f/p07_t14_en_large_1280x1000_07_hints_spent.png
+806d93f3a50bb5786493b0497199f8c4ae9efb1dfd7d643d6da4671018581c33  shots29ae6fb6a6f/p07_t14_en_large_1280x1000_08_retry.png
+50bae4e02d7dca39f76d5e8f8ec049400f5f523ac194322eb8241da34178345b  shots29ae6fb6a6f/p07_t14_en_large_1280x1000_09_keys_two.png
+ec38cbc67d752626ba7aee6b670255ba26d3767a5f6f18c3a6b126c23d2b4c01  shots29ae6fb6a6f/p07_t14_en_large_1280x1000_10_confirm_two.png
+060442d2eb75bf5c891ace355439a7433e9f1741f5fe006d2125057399eeeac3  shots29ae6fb6a6f/p07_t14_en_large_1280x1000_11_callback_twice.png
+592243c1970269198c80e6624d124eb2ef2a9b0efed38ab0d8c3beedad3a92f1  shots29ae6fb6a6f/p07_t14_en_large_1280x1000_12_close_reopen.png
+f4c84ed232fe15122623f1f3d7d782120164b4f0a9d9074b47efea60cc37f55d  shots29ae6fb6a6f/p07_t14_en_large_1280x1000_13_swapped.png
+c6e3f9807c0c130fd668d057111fcf361e5ea65b21ec873a9901d994ce3f86dc  shots29ae6fb6a6f/p07_t14_en_large_1280x1000_14_moved.png
+8192da854d8c63182a8ce0c9cc6c4d326fe795ecc6be7738a7484cbb1833cbec  shots29ae6fb6a6f/p07_t14_en_large_1280x1000_15_no_p2.png
+a620f1cd1a5c505d357efad094cfbab403be2925d9c819c8db8f4ca6e2abc57f  shots29ae6fb6a6f/p07_t14_en_large_1280x1000_16_empty.png
+43c78f166181e7c721f65db6853f6efc8db29ee593ba68be7d3703140265dc1f  shots29ae6fb6a6f/p07_t14_en_large_1280x1000_17_seen_one.png
+3201c3324cde8784d21fc6073b07b62501294ce3e8224ac958f8e90f950470f0  shots29ae6fb6a6f/p07_t14_en_large_1280x1000_18_seen_again.png
+a148c1e64e56c6695ddf1fef23f63731297af9eb9b9aaaa16ad1338da1e4dcbb  shots29ae6fb6a6f/p07_t14_en_large_1280x1000_19_next_chapter.png
+49617ccfc4c06af3b00f6a19c14d4de2890f61e29650a7b3f19ba58c85f00acb  shots29ae6fb6a6f/p07_t14_en_large_1280x1000_20_unload.png
+d680c1e7421dc6658ff2e80a7aa0b0b76adeeffe9fb2da7c08172e312a86136c  shots29ae6fb6a6f/p07_t14_en_large_1280x1000_21_swap_piece.png
+f5ff12f9b7578e1a0cf19897a1da9a7142dc945099447558c0957553c54ea833  shots29ae6fb6a6f/p07_t14_zh_large_1280x1000_01_start.png
+995fdfacda8106f36ab94e7c0c4c0f638f1bfdadf4f0cf2c777559f82d488876  shots29ae6fb6a6f/p07_t14_zh_large_1280x1000_02_try.png
+a563351d41e3c7f4d05afaa5df2ae429240fe47291600642c4d78d102f61595f  shots29ae6fb6a6f/p07_t14_zh_large_1280x1000_03_pick_one.png
+12b2a35853f800da45130a7adafc999f43d30eda7643b055b8dfd77e4c3e28ed  shots29ae6fb6a6f/p07_t14_zh_large_1280x1000_04_cross.png
+8bc8786a546e975105f7a2802b244e818eabb25025b913d1c6cdf2fc1f9e24f0  shots29ae6fb6a6f/p07_t14_zh_large_1280x1000_05_fixed.png
+86021ee316f6fb5fe60121ab0d7757e02766288ee7d8a818d6528bb8e8ac9901  shots29ae6fb6a6f/p07_t14_zh_large_1280x1000_06_confirm_one.png
+3a3bea6899b4b4baab1e711be57a79eba6cfd84d34e4f25b2abaff17022c8a25  shots29ae6fb6a6f/p07_t14_zh_large_1280x1000_07_hints_spent.png
+995fdfacda8106f36ab94e7c0c4c0f638f1bfdadf4f0cf2c777559f82d488876  shots29ae6fb6a6f/p07_t14_zh_large_1280x1000_08_retry.png
+b6e069ad054a4d4e1a76ed4450f6586fe33fbed79a1af4394bdcc2a28954c496  shots29ae6fb6a6f/p07_t14_zh_large_1280x1000_09_keys_two.png
+bed43cdd0043a8c4a87be011d86102b8c1c11cee4a83cca286fe860397ca9e18  shots29ae6fb6a6f/p07_t14_zh_large_1280x1000_10_confirm_two.png
+9066d5d4678721a427cc40d90733d1acfe2b1847f939bfc3bd50cea46f9e9a38  shots29ae6fb6a6f/p07_t14_zh_large_1280x1000_11_callback_twice.png
+84ed553e1676e685f53012fb2a4c154690029e030e9e462d71e76e7dd1808d60  shots29ae6fb6a6f/p07_t14_zh_large_1280x1000_12_close_reopen.png
+d58763bfafa56163765a142bb045ca83dfa069d1c296a5bcfac82025afb0f278  shots29ae6fb6a6f/p07_t14_zh_large_1280x1000_13_swapped.png
+a62326e61b984bb9cf58b9ab12b5b7da9f1c6d67ce20f48e656a935726126479  shots29ae6fb6a6f/p07_t14_zh_large_1280x1000_14_moved.png
+71f8afc921cbc897d2afeda2e67f0c1d222306b2917add75e1359046ed67a45d  shots29ae6fb6a6f/p07_t14_zh_large_1280x1000_15_no_p2.png
+7ba86a7fa2d0862bd25864ab80af087b8ff0adf68423f51c4c5b0865d80ad354  shots29ae6fb6a6f/p07_t14_zh_large_1280x1000_16_empty.png
+9da1aba298f5150c5e88f77b99d69f013c95d729a6c8b7bec4c00ee7ae252bc1  shots29ae6fb6a6f/p07_t14_zh_large_1280x1000_17_seen_one.png
+518549f46904b4d8e05b82ba0221b112e99265b2392dbea9c8b78370cd38d708  shots29ae6fb6a6f/p07_t14_zh_large_1280x1000_18_seen_again.png
+75ceb294033b5a0d919220baabcdd2c58d66cb94bda1ed8a9111769d2848805e  shots29ae6fb6a6f/p07_t14_zh_large_1280x1000_19_next_chapter.png
+455f000722d37f1e68c7a59f53370781501fc3a8395af31ee2484e723ecadfe9  shots29ae6fb6a6f/p07_t14_zh_large_1280x1000_20_unload.png
+fb1662c6f8e230b455557452290ed7059d4adf2a70c94e643344e0686145999e  shots29ae6fb6a6f/p07_t14_zh_large_1280x1000_21_swap_piece.png
