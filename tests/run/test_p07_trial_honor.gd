@@ -115,7 +115,7 @@ static func run_switch(t: TestCase) -> void:
 	t.eq([g["at"], int(g["points"]), g["history"]], [Vector2i(0, 2), 8, [Vector2i(3, 2)]], "银换金：徽记仍在 (0,2)，撤销记录保留")
 	t.eq(H.point(g, Vector2i(0, 2))["targets_lit"], ["K3", "K4"], "金阶同一格：K3、K4 都亮")
 	t.eq(H.point(s, Vector2i(0, 2))["targets_lit"], ["K4"], "银阶同一格：只亮 K4")
-	t.eq(H.switch(s, "bronze"), s, "不认识的起点不换")
+	t.eq(H.switch(s, "platinum"), s, "不认识的起点不换")
 	var s2 := H.confirm(g, Vector2i(0, 1))["state"] as Dictionary
 	t.eq(s2["history"], [Vector2i(3, 2), Vector2i(0, 2)], "再放 (0,1)：记两步")
 	var u1 := H.undo(s2)
