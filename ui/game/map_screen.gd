@@ -88,7 +88,7 @@ func open(payload: Dictionary) -> void:
 	_adopt()
 	var failed: Dictionary = payload.get("probe_failed", {})
 	if not failed.is_empty() and probe_box() != null:
-		probe_box().failed(int(failed["target"]), int(failed["n"]))     # QA-Action-Ledger ten-write：探头没写成档、整局已退回
+		probe_box().failed(int(failed["target"]), int(failed["n"]), not _modal_open())     # QA-Action-Ledger ten-write：探头没写成档、整局已退回（probe-focus：开着弹窗不抢焦点）
 	notice_layer().set_top(notice_top())     # 235：上一屏留下的告示卷（开局屏的「先挑出生点」）也让开日晷
 	var reveal: Dictionary = payload.get("reveal", {})
 	if reveal_allowed(reveal):
@@ -1037,6 +1037,11 @@ func _refresh_probe() -> void:
 	if _run != null and P07AndreusTenProbe.wanted(_run):
 		_probe = P07AndreusTenProbe.new(flow)
 		add_child(_probe)
+
+
+## QA-Action-Ledger probe-focus：地图上开着要先处理的弹窗（背包、确认、暂停、规则、询问、选牌、教学）
+func _modal_open() -> bool:
+	return _bag != null or _confirm != null or _pause != null or _rules != null or _ask != null or _level_pick != null or _coach != null
 
 
 ## P07-L1-18：地图上那块「探头」（测试看；没有 = null）

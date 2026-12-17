@@ -1,6 +1,8 @@
 ## P07-L1-18 A1：地图上的「探头」（安德烈乌斯持 01S3）。站在已知、未交战的固定战点旁边时，每个目标一行：洞察几层、
 ## 付 1／2／3 点的键；选了点数先给看代价（倒计时从几到几、洞察从几到几），再按「确认」才付。走开、目标打完了就收掉。
 ## 底部居中，在「已脱身」那块上面。付的事交 [method GameFlow.ten_probe]（倒计时、猎手、判负走原路）。
+## QA-Action-Ledger probe-focus（Codex 答 #1699）：能付的档和「确认」进键盘顺序（灰着的跳过）。档位键是 [PickKey]：已选深底浅字、
+## 焦点一圈暗金外框、悬停只换边线；「确认」只加同样的焦点外框（[FocusRing]）。只移焦点不改档、不扣时，选了档要另按「确认」
 class_name P07AndreusTenProbe
 extends PanelContainer
 
@@ -9,7 +11,7 @@ const OK_SIZE := Vector2(110, 34)
 const BOTTOM := 150.0
 
 var flow: GameFlow = null
-var _rows: Dictionary = {}     # 目标点号 → {node, keys, ok, line}
+var _rows: Dictionary = {}     # 目标点号 → {node, head, keys, ok, line, note}
 var _pick: Dictionary = {}     # 目标点号 → 选的点数
 
 
@@ -56,21 +58,14 @@ func _row(t: MapNode) -> Control:
 		head.add_child(done)
 	else:
 		for n in range(1, 4):
-			var k := UiTheme.flat_key(P07AndreusTen.tx("probe_key") % n, UiTheme.PAPER, LevelPickPanel.KEY_LINE,
-				LevelPickPanel.KEY_HOVER, UiTheme.INK, KEY_SIZE, 14)
-			k.name = "Pay%d" % n
-			k.toggle_mode = true
-			var why := P07AndreusTen.probe_why(run, t, n)
-			if why != "":
-				k.disabled = true
-				k.tooltip_text = P07AndreusTen.tx(why)
-			k.pressed.connect(func(): choose(t.id, n))
+			var k := _pay_key(t, n, false)
 			head.add_child(k)
 			keys.append(k)
 	var ok := UiTheme.flat_key(P07AndreusTen.tx("probe_ok"), UiTheme.PAPER, LevelPickPanel.KEY_LINE, LevelPickPanel.KEY_HOVER,
 		UiTheme.INK, OK_SIZE, 14)
 	ok.name = "Confirm"
 	ok.disabled = true
+	FocusRing.add(ok)     # QA-Action-Ledger probe-focus：灰着不进键盘顺序，亮了才进
 	ok.visible = paid <= 0
 	ok.pressed.connect(func(): confirm(t.id))
 	head.add_child(ok)
@@ -84,8 +79,21 @@ func _row(t: MapNode) -> Control:
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	note.visible = false
 	box.add_child(note)
-	_rows[t.id] = {"node": t, "keys": keys, "ok": ok, "line": line, "note": note}
+	_rows[t.id] = {"node": t, "head": head, "keys": keys, "ok": ok, "line": line, "note": note}
 	return box
+
+
+## 「付 n」一枚签（[param on] = 这一档是现在选的）。付不了的灰着、悬停说为什么、不进键盘顺序
+func _pay_key(t: MapNode, n: int, on: bool) -> Button:
+	var why := P07AndreusTen.probe_why(flow.run, t, n)
+	var k := PickKey.make(P07AndreusTen.tx("probe_key") % n, on and why == "", KEY_SIZE, 14)
+	k.name = "Pay%d" % n
+	if why != "":
+		k.disabled = true
+		k.tooltip_text = P07AndreusTen.tx(why)
+		k.focus_mode = Control.FOCUS_NONE
+	k.pressed.connect(func(): choose(t.id, n))
+	return k
 
 
 func _title(t: MapNode) -> String:
@@ -97,13 +105,24 @@ func _title(t: MapNode) -> String:
 	return " · ".join(parts)
 
 
-## 选点数：给看代价，「确认」亮起
+## 选点数：选中的那枚换成深底（签就地重造，焦点留在同名的签上），给看代价，「确认」亮起
 func choose(target: int, n: int) -> Dictionary:
 	if not _rows.has(target):
 		return {}
 	var row: Dictionary = _rows[target]
-	for k in row["keys"]:
-		(k as Button).set_pressed_no_signal((k as Button).name == "Pay%d" % n)
+	var head := row["head"] as Control
+	var keep := PickKey.focused_name(head)
+	var keys: Array = row["keys"]
+	for i in keys.size():
+		var old := keys[i] as Button
+		var at := old.get_index()
+		var fresh := _pay_key(row["node"], i + 1, i + 1 == n)
+		head.remove_child(old)
+		old.queue_free()
+		head.add_child(fresh)
+		head.move_child(fresh, at)
+		keys[i] = fresh
+	PickKey.refocus(head, keep)
 	var q := P07AndreusTen.probe_quote(flow.run, row["node"], n)
 	var line := row["line"] as Label
 	if int(q["left"]) >= 0:
@@ -113,6 +132,7 @@ func choose(target: int, n: int) -> Dictionary:
 		line.text = P07AndreusTen.tx("probe_cost_free") % [int(q["insight"]), int(q["insight"]) + int(q["gain"])]
 	line.visible = true
 	(row["ok"] as Button).disabled = String(q["why"]) != ""
+	FocusRing.sync(row["ok"])
 	_pick[target] = n
 	return q
 
@@ -132,8 +152,10 @@ func confirm(target: int) -> String:
 
 
 ## QA-Action-Ledger ten-write：上一次「确认」写档没成功、整局已退回付之前（这块随地图重建）：选回原来的点数、写「保存失败，本次操作
-## 未生效。请重试。」；「确认」接得了键盘焦点就把焦点给它。不自动重试；再失败还是这一句，付成了这块重建就没了
-func failed(target: int, n: int) -> void:
+## 未生效。请重试。」。不自动重试；再失败还是这一句，付成了这块重建就没了。
+## probe-focus：[param focus] 为真（地图上没开着弹窗）时焦点回这个目标的「确认」；它不能按就回这一行仍能按的档（选中的优先），
+## 这一行都不能按就不动焦点 —— 不跳到别的敌人那一行
+func failed(target: int, n: int, focus: bool = true) -> void:
 	if not _rows.has(target):
 		return
 	choose(target, n)
@@ -141,13 +163,31 @@ func failed(target: int, n: int) -> void:
 	var note := row["note"] as Label
 	note.text = P07AndreusTen.tx(P07AndreusTen.X_SAVE)
 	note.visible = true
-	var ok := row["ok"] as Button
-	if ok.disabled or ok.focus_mode == Control.FOCUS_NONE:
-		return     # 这块的键是扁平键（不接键盘焦点，L1-18 原样）：没有焦点可回
-	if ok.is_visible_in_tree():
-		ok.grab_focus()
+	if not focus:
+		return
+	var to := _back_to(row)
+	if to == null:
+		return
+	if to.is_visible_in_tree():
+		to.grab_focus()
 	else:
-		ok.grab_focus.call_deferred()
+		to.grab_focus.call_deferred()
+
+
+func _back_to(row: Dictionary) -> Button:
+	var ok := row["ok"] as Button
+	if not ok.disabled and ok.focus_mode != Control.FOCUS_NONE:
+		return ok
+	var spare: Button = null
+	for k in row["keys"]:
+		var b := k as Button
+		if b.disabled or b.focus_mode == Control.FOCUS_NONE:
+			continue
+		if PickKey.is_on(b):
+			return b
+		if spare == null:
+			spare = b
+	return spare
 
 
 func _ready() -> void:
