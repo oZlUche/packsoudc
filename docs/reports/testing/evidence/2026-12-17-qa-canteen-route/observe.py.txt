@@ -1,0 +1,59 @@
+from pathlib import Path
+import re
+for n in ['07','10','16','17','21']:
+ d=Path('g'+n+'/tests')
+ s=(d/'run_tests.gd').read_text()
+ a=s.index('\n\tfor suite in _suites:',s.index('func _initialize'))
+ s=s[:a]+'''
+	_round_start()
+
+var rounds := 0
+var settle := 0
+func _round_start() -> void:
+	_frame_at = 0
+	settle = 0
+	rounds += 1
+'''+s[a:]
+ s=s.replace('\n\t_report()\n','''
+	settle += 1
+	if settle == 3:
+		for sc in _suites:
+			if sc.resource_path.contains("test_qalife"): sc.qa_end()
+	if settle < 5: return false
+	print("round=",rounds," checks=",_case.checks," objects=",Performance.get_monitor(Performance.OBJECT_COUNT)," resources=",Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)," nodes=",Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+	if rounds < 2:
+		_round_start()
+		return false
+	_report()
+''')
+ Path('loop'+n+'.gd').write_text(s)
+ for f in d.glob('*/test_mod_'+('17' if n=='21' else n)+'*.gd'):
+  if f.name=='test_mod_07_run.gd':continue
+  out=''
+  for i,line in enumerate(f.read_text().splitlines(True),1):
+   out+=line
+   tab=line[:len(line)-len(line.lstrip())]
+   m=re.search(r'var (\w+) .*?= (?:\w+\.begin(?:_direct)?\(|G\._start\(|RunState\.from_dict\()',line)
+   x=m[1] if m else ''
+   if 'continue_run()' in line:x=re.search(r'(\w+)\.continue_run',line)[1]+'.run'
+   if n=='10' and 'settle' in f.name and i==147:x='f.run'
+   if n=='07' and 'map' in f.name and i==114:x='f.run'
+   if n=='21' and i==26:x='run'
+   if n=='16' and 'g.free()' in line:out=out[:-len(line)]+tab+'qa_watch(g.flow.run)\n'+line
+   if x:out+=tab+'qa_watch('+x+')\n'
+  out+="""
+
+static var refs=[]
+static func qa_watch(r):
+	if r!=null:refs.append(weakref(r))
+static func qa_end():
+	var live=0
+	for ref in refs:
+		var obj=ref.get_ref()
+		if obj!=null:
+			live+=1
+			if OS.get_environment("CLEAN")=="1":obj.dispose()
+	print("live=",live," total=",refs.size())
+	refs.clear()
+"""
+  f.with_name(f.name.replace('test_mod','test_qalife')).write_text(out)

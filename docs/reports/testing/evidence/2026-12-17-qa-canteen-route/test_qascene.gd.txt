@@ -1,0 +1,11 @@
+extends RefCounted
+const F=preload("res://tests/run/p04_formal.gd")
+static func frame_scene(t:TestCase,root:Window):
+	t.begin("create free")
+	var g=F.game(root,"qascene")
+	t.check(g.is_inside_tree(),"in")
+	g.free()
+	t.check(not is_instance_valid(g),"freed")
+	F.FlowSupport.cleanup("qascene")
+static func qa_end():
+	pass
