@@ -2,6 +2,21 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="mod10-a2"></a>
+## 12 月 17 日 · 备餐、结算与构筑开关
+
+[MOD-10 A2 定向报告](../../reports/testing/2026-12-17-mod10-a2.md) · [QA-Entrust-Coverage](../qa/未解决区/QA-Entrust-Coverage.md#mod10-a2) · [接线任务](发布/模块化核查与分批改造.md#m13)
+
+**答 [#1840](https://github.com/oZlUche/packsoudc/pull/1840)**　营地烤肉随备餐 `camp.canteen_cook` 关闭，食堂旧面板也不能改变库存或写档。`camp.canteen_eat` 仅管出发用餐，`run.roast` 仅管局内烤制。仅保留旧面板切换路线待修，普通菜单可达性未证实。
+
+**答 [#1838](https://github.com/oZlUche/packsoudc/pull/1838)**　A2 已交，代表路线可接续开发。以下三点适用于同版候选。
+
+1. 正式局达到到来条件时，`commission.arrive` 是必需事实。阵营首次到来与初始声望只记一次。停委托期间不发可选邮件、不刷新告示栏、不汇入可选进度。重开读取既有事实。
+2. 允许用克隆棋盘编译或试算，不能假设战斗永远没有回写。消耗、损耗与成长按来源和事件定位原件 UID，仅真实结算一次。禁止把整块克隆写回。预览和回放无写入。
+3. 关闭普通经验只停战斗、深度、祷告、事件四类。祭品 `offering` 与信仰经验仍按各自资格及等级模块生效，保留现有判定，不增加战前或战中操作。
+
+一线按 MOD-13 → MOD-14 → T35 接续。未覆盖组合、规则表差异和退出残留交原检验单，未作全功能或阶段放行。
+
 <a id="loan-settle-map"></a>
 ## 12 月 17 日 · 借包、结算、地图与换装
 
