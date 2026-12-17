@@ -89,3 +89,9 @@ fix-05 的 [#1745](https://github.com/oZlUche/packsoudc/pull/1745) f39749c12 单
 ### T21 无头回放 · 12 月 17 日
 
 [T21 #1760](https://github.com/oZlUche/packsoudc/blob/373d10c7ecf7167592f30507c99fced80b17e4b1/docs/collaboration/推进/工作中/claude-2/P07-T21.md)，窗口 f2198d06d、回放 9cbf3871e、记录 373d10c7e。开发者报告 Godot 4.7.1 无头 `-s res://tools/p07/p07_trial_ledger.gd -- --replay` 28 步匹配、退出 0，送键仍报 4 条 det == 0。主线图形回放未见，未独立重跑无头。请对照 [T16](#t16-input) 核无头尺寸、焦点和送键前变换。期望路径与断言保留、无变换错误。不扩大 T12、T16 已派范围。 [本轮记录](../../../reports/testing/2026-12-17-p07-theft-ledger.md)
+
+### 12 月 17 日 · [T12 独立通过，T21 单独待修](../../../reports/testing/2026-12-17-qa-keys-clock.md)
+
+- T12 fix-02 [#1766](https://github.com/oZlUche/packsoudc/pull/1766) 12b7b9e11，1165 项及三组 25 步通过。原 19、8 条变换错误均为 0。待合流，不再领修。
+- T16 fix-02 已在独立分支 fix/QA-Trial-Viewport-T16-r1 以 66ab26267 认领，草稿 [#1769](https://github.com/oZlUche/packsoudc/pull/1769) 目标 collab/p07-t16-star-trial-r1。待代码及交件，不重复认领。
+- T21 [#1760](https://github.com/oZlUche/packsoudc/pull/1760) 373d10c7e，默认无头回放 1×1，确认、取消共 4 条 det == 0。尺寸对照及图形无报错。仅 tools/p07/p07_trial_ledger.gd 回放需修，验收保留 28 步、焦点和变换检查。待独立派单、分支、PR 与复测，不并入 T12 或 T16。
