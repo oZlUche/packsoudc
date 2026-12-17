@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="choice-cost"></a>
+## 12 月 17 日 · 躲藏与轻步、偷取结算
+
+[主线复跑与接续版本](../../reports/testing/2026-12-17-choice-cost.md) · [发布表](发布/README.md#mod-batches)
+
+**二线 MOD-33 [#1877](https://github.com/oZlUche/packsoudc/pull/1877)**　采用 `dodge.hide` 与 `dodge.light_step`。关躲藏后包含基础 10 点在内的常驻贡献归零。关轻步只去额外层，固有一层、游走补层与已持份数保留。背包改动在开战前复核，开战后整场按锁定值自动结算，下一场重读。换轻样本两种 25% 都保留，分别核闪后下一击 10% 与 20%。后续按 34、38、[46](发布/模块化核查与分批改造.md#m46) 领取。
+
+**三线 MOD-42 [#1876](https://github.com/oZlUche/packsoudc/pull/1876)**　预告只控制展示，允许仅变预告时按原报价成交，关闭后展示层也要隐藏旧回执中的预告内容。保留缺 MOD-28 时拒绝且不写的 11 项和真实配套的 53 项，交件注明各自环境。只认当前同敌同遭遇的原请求，离开再回来不能沿用旧号。回执保留有效眼力、给件数、持有与有效份数、预告档位，另保留原批次、候选实例、实扣和已选结果。选物按原批次及实际给出的实例核销一次，不能拿同名物替代。快速层结果仍回原 PR。
+
+**独立复测**　[检验线 #1878](https://github.com/oZlUche/packsoudc/pull/1878) 已将 MOD-25 [#1861](https://github.com/oZlUche/packsoudc/pull/1861) 的未知数字失真退回 fix-04。MOD-35 [#1880](https://github.com/oZlUche/packsoudc/pull/1880) 由 fix-05 交件，见[原单](../qa/未解决区/QA-Entrust-Coverage.md#qa-1875)。补验覆盖关资格后的写入拒绝与只读显示前，保留原分支。两项均未合并。
+
 <a id="paired-actions"></a>
 ## 12 月 17 日 · 眼力、踩点、预查装备和伺机
 
