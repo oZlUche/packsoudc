@@ -1,6 +1,7 @@
 ## MOD-35 08P4 遇敌率修正开关（[Mod35Config] [Mod35Risk] [Mod35Run]），全部在 L2-12 原预查服务与真实普通搜索曲线上跑：
 ## 默认全开与原 p4_cut / chance 一致；同一 k 下未查 / 甲乙各一件再查乙另一槽 / 三件各一次 = 10 / 8 / 7，关修正都回 10；
-## 两把同名剑分开计、回看不加、08P2 双槽只计一件、非法槽不扣；关修正照常预查与鉴定、记录与余次不动；禁新预查不删已查事实；
+## 两把同名剑分开计、回看不加、08P2 双槽只计一件、非法槽不扣；关修正照常预查与鉴定、记录与余次不动；资格关时新查与写入式回看都拒、
+## 已有结果只读、不删已查事实；
 ## 预览不推进、不抽敌；已结算搜索不重掷；无牌；换章；开关切换前后重新预览；两次存读。
 extends RefCounted
 
@@ -43,7 +44,7 @@ static func run_config(t: TestCase) -> void:
 static func run_ten_eight_seven(t: TestCase) -> void:
 	t.begin("MOD-35 · 同一 k（基值 10%）：未查 10、甲乙各一件再查乙另一槽 8、三件各一次 7；关修正都回 10")
 	var k := _k10()
-	t.check(k >= 0, "真实曲线里有 10% 的那一次（k = %d）" % k)
+	t.check(k >= 0, "真实曲线里有 10%% 的那一次（k = %d）" % k)
 	var on := _cfg([])
 	var off := _cfg([Mod35Keys.CUT])
 	var rows := [["未查", []], ["甲乙各一件再查乙另一槽", [["sw_a", [0]], ["sw_b", [0]], ["sw_b", [1]]]], ["三件各一次", [["sw_a", [0]], ["sw_b", [1]], ["kite", [1]]]]]
@@ -88,14 +89,56 @@ static func run_off_keeps(t: TestCase) -> void:
 
 
 static func run_gate(t: TestCase) -> void:
-	t.begin("MOD-35 · 新预查资格（MOD-22 输入）关着：新预查拒、回看照原；本章已查事实照算修正")
+	t.begin("MOD-35 · 预查资格（MOD-22 输入）关着：新查、写入式回看都拒；已有结果只读显示；本章已查事实照算修正")
 	var on := _cfg([])
 	var p := _run([R.P4], [["sw_a", [0]]])
 	var g := {"check": false}
+	var before := JSON.stringify(p.to_dict())
 	t.eq([Mod35Risk.check(p, p.uid_of("sw_b"), [0], g), p.left()], [Mod35Risk.X_CHECK_OFF, 2], "新预查：拒，不扣")
-	t.eq(Mod35Risk.check_look(p, on, p.uid_of("sw_b"), [0], g)["why"], Mod35Risk.X_CHECK_OFF, "预览同样拒")
-	t.eq([Mod35Risk.check(p, p.uid_of("sw_a"), [0], g), p.left()], ["", 2], "回看照原（不是新预查）")
+	t.eq(Mod35Risk.check_look(p, on, p.uid_of("sw_b"), [0], g)["why"], Mod35Risk.X_CHECK_OFF, "新预查预览同样拒")
+	t.eq([Mod35Risk.check(p, p.uid_of("sw_a"), [0], g), p.left()], [Mod35Risk.X_CHECK_OFF, 2], "回看确认：拒（会写记录）")
+	var look := Mod35Risk.check_look(p, on, p.uid_of("sw_a"), [0], g)
+	var raw := p.check_look(p.uid_of("sw_a"), [0])
+	t.eq([look["why"], look["again"], look["read_only"], look["cost"], look["rows"]], ["", true, true, 0, raw["rows"]], "回看预览：已有结果只读显示")
+	t.eq(JSON.stringify(p.to_dict()), before, "record、acts、余次逐字不变")
 	t.eq(Mod35Risk.cut(p, on), 1, "已查一件照算")
+	t.eq(Mod35Risk.check_look(p, on, p.uid_of("sw_a"), [0])["read_only"], false, "资格开着：不是只读")
+	t.eq([Mod35Risk.check(p, p.uid_of("sw_a"), [0]), p.left(), Mod35Risk.cut(p, on)], ["", 2, 1], "资格开着：回看照原（不扣不加）")
+
+
+## 资格关着的一次尝试：确认被拒、演练逐字不变；回 [预览 why, read_only]
+static func _try_off(t: TestCase, p: P07AppraiserCheckPractice, key: String, slots: Array, tag: String) -> Array:
+	var g := {"check": false}
+	var before := JSON.stringify(p.to_dict())
+	var cut0 := Mod35Risk.cut(p, _cfg([]))
+	var look := Mod35Risk.check_look(p, _cfg([]), p.uid_of(key), slots, g)
+	t.eq(Mod35Risk.check(p, p.uid_of(key), slots, g), Mod35Risk.X_CHECK_OFF, tag + "：确认拒")
+	t.eq([JSON.stringify(p.to_dict()) == before, Mod35Risk.cut(p, _cfg([]))], [true, cut0], tag + "：record、acts、余次、修正不变")
+	return [look["why"], look["read_only"]]
+
+
+static func run_gate_cases(t: TestCase) -> void:
+	t.begin("MOD-35 · 资格关着逐项：同件同槽、同件另一槽、换章、同名异件、两轮读回；随机流不动")
+	var p := _run([R.P4], [["sw_b", [0]]])
+	t.eq(_try_off(t, p, "sw_b", [0], "同件同槽"), ["", true], "同件同槽：只读显示")
+	t.eq(_try_off(t, p, "sw_b", [1], "同件另一槽"), [Mod35Risk.X_CHECK_OFF, false], "同件另一槽：新查拒")
+	t.eq(_try_off(t, p, "sw_b", [0, 1], "同件含新槽"), [Mod35Risk.X_CHECK_OFF, false], "含未看过的槽：新查拒")
+	t.eq(_try_off(t, p, "sw_a", [0], "同名异件"), [Mod35Risk.X_CHECK_OFF, false], "同名另一把剑：新查拒")
+	t.eq(p.next_chapter(), "", "换章")
+	t.eq(_try_off(t, p, "sw_b", [0], "换章看上一章的槽"), ["", true], "换章：上一章的结果只读显示")
+	t.eq(_try_off(t, p, "kite", [1], "换章新件"), [Mod35Risk.X_CHECK_OFF, false], "换章：新查拒")
+	var cfg := _cfg([])
+	var back := Mod35Run.round_trip(p, cfg, Mod35Risk.fresh_rec())
+	back = Mod35Run.round_trip(back[0], back[1], back[2])
+	var q: P07AppraiserCheckPractice = back[0]
+	t.eq(JSON.stringify(q.to_dict()), JSON.stringify(p.to_dict()), "两轮读回：演练一致")
+	t.eq(_try_off(t, q, "sw_b", [0], "读回同件同槽"), ["", true], "读回后：只读显示")
+	t.eq(_try_off(t, q, "sw_b", [1], "读回另一槽"), [Mod35Risk.X_CHECK_OFF, false], "读回后：新查拒")
+	var ctl := _run([R.P4], [["sw_b", [0]]])
+	ctl.next_chapter()
+	t.eq(JSON.stringify(q.to_dict()), JSON.stringify(ctl.to_dict()), "与没试过的对照逐字一致")
+	t.eq([q.appraise(q.uid_of("sw_b"), 0), q.appraise_look(q.uid_of("sw_b"), 0)], [ctl.appraise(ctl.uid_of("sw_b"), 0), ctl.appraise_look(ctl.uid_of("sw_b"), 0)], "鉴定随机流与对照一致")
+	t.eq(JSON.stringify(q.to_dict()), JSON.stringify(ctl.to_dict()), "鉴定后记录与对照一致")
 
 
 static func run_preview_settle(t: TestCase) -> void:
