@@ -14,6 +14,8 @@ const PantheonPanelScript := preload("res://ui/game/pantheon_panel.gd")
 const PREFIX := "p07_pantheon_trials"
 const EARTH := "earth.share_guard"
 const HUNT := "hunt.split_marks"
+## P07-T17：六项（大地、狩猎 + 日神、蛮神、自然、技巧）
+const SIX: Array[String] = ["earth.share_guard", "hunt.split_marks", "sun.carry", "brute.delay", "nature.graft", "skill.yield"]
 
 
 ## 正式状态的指纹（比较用 ==，不把整份账号打进断言）
@@ -89,7 +91,7 @@ static func frame_a1(t: TestCase, root: Window) -> void:
 		if p == null:
 			Groups._done(d)
 			continue
-		t.eq([p.listed, p.selected, p.child], [[EARTH, HUNT], "", null], "%s：两项：大地双盾、狩猎；没选中，没开窗" % lang)
+		t.eq([p.listed, p.selected, p.child], [SIX, "", null], "%s：六项：大地双盾、狩猎与 P07-T17 四项；没选中，没开窗" % lang)
 		t.eq((p.row_keys[HUNT] as Button).text, P07PantheonTrials.tx("hunt_title"), "%s：狩猎题「一战里让护甲和恢复都下降」" % lang)
 		(p.row_keys[HUNT] as Button).pressed.emit()
 		var more := _texts(p.row_more[HUNT] as Control)
@@ -282,6 +284,8 @@ static func frame_a2_edges(t: TestCase, root: Window) -> void:
 		Groups._done(d)
 		return
 	Picker._mute(root, true)
+	for g in [&"sun", &"brute", &"nature", &"skill"]:
+		flow.faith_defs.erase(g)     # P07-T17 构造：这一组边界只看 T07 的两项（六项的缺项与回退另在 test_p07_pantheon_trials_six）
 	var host := w.get_parent()
 	# 快速双击
 	w.trials_key.pressed.emit()
@@ -381,7 +385,7 @@ static func frame_a2_edges(t: TestCase, root: Window) -> void:
 	if w2 != null:
 		w2.trials_key.pressed.emit()
 		var p3 := w2.practice as P07TrialPickerWindow
-		t.check(p3 != null and p3.listed == [EARTH, HUNT] and p3.selected == "" and p3.child == null, "重新取资格：两项都在，没选中、没开窗")
+		t.check(p3 != null and p3.listed == SIX and p3.selected == "" and p3.child == null, "重新取资格：两项都在，没选中、没开窗")
 		if p3 != null:
 			p3.close_back()
 			_gone(p3)

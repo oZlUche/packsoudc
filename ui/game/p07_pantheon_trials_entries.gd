@@ -6,9 +6,41 @@ extends RefCounted
 ## - 狩猎：T01 的「一战削弱两项」（[P07TrialHuntWindow]），返回 / Esc 回选单，标题栏关闭结束整组。
 ## 不开新注册表：T06 自己的 [method P07TrialPickerEntries.all] 仍只给大地。能不能开每次现读（[P07PantheonTrials]）。
 
-## 两项（按 [constant P07PantheonTrials.IDS]）；能不能开由选单列出时、「去试试」时各问一次
+## 各项（按 [constant P07PantheonTrials.IDS]）；能不能开由选单列出时、「去试试」时各问一次
+## P07-T17：后四项用原题窗口（T02 日神、T03 蛮神、T04 自然、T05 技巧）与原判定，各开一份免费副本
 static func all(flow: GameFlow, tag := "pantheon_trials") -> Array:
-	return [earth(flow, tag), hunt(flow)]
+	return [earth(flow, tag), hunt(flow), trial(flow, P07PantheonTrials.SUN, "sun"), trial(flow, P07PantheonTrials.BRUTE, "brute"),
+		trial(flow, P07PantheonTrials.NATURE, "nature"), trial(flow, P07PantheonTrials.SKILL, "skill")]
+
+
+## P07-T17：一项原题（[param key] = 双语的前缀）
+static func trial(flow: GameFlow, id: String, key: String) -> Dictionary:
+	return {
+		"id": id,
+		"title": P07PantheonTrials.tx(key + "_title"),
+		"terms": [P07PantheonTrials.tx(key + "_t1"), P07PantheonTrials.tx(key + "_t2")],
+		"about": P07PantheonTrials.tx(key + "_about"),
+		"available": func() -> bool: return P07PantheonTrials.ready(flow, id),
+		"open": func(host: Node, back: Callable, close_all: Callable) -> Window: return open_trial(host, id, back, close_all),
+	}
+
+
+## 原题窗口（免费副本）：返回 / Esc = 回选单，标题栏关闭 = 结束整组，只回调一次
+static func open_trial(host: Node, id: String, back: Callable, close_all: Callable) -> Window:
+	var w: Window = null
+	match id:
+		P07PantheonTrials.SUN:
+			w = P07TrialSunWindow.open(host)
+		P07PantheonTrials.BRUTE:
+			w = P07TrialBruteWindow.open(host)
+		P07PantheonTrials.NATURE:
+			w = P07TrialNatureWindow.open(host)
+		P07PantheonTrials.SKILL:
+			w = P07TrialSkillWindow.open(host)
+	if w == null:
+		return null
+	P07PantheonTrialsEsc.attach(w, back, close_all)
+	return w
 
 
 static func earth(flow: GameFlow, tag: String) -> Dictionary:
