@@ -1,0 +1,26 @@
+P07-T07 A2 keys 一轮 · en large wide
+程序调用（单列）：开目录 open_play（L1-06 入口）；核末行时把目录滚到底
+OK   Tab 9 下到组键、回车：换到无信角色组
+目录（开选单前）：group=roles scroll=190/380 view_h=488 back=(712.0, 649.0) focus=Try Practice
+OK   Tab 4 下走到「想试什么？」
+OK   开出目标选单，目录让开
+选单：scroll=0 view=[P: (22.0, 147.0), S: (676.0, 408.0)] rows=["earth.share_guard:in", "hunt.split_marks:in"] back=(22.0, 565.0) focus=@Button@1896 Give the other shield a little more protection
+OK   焦点在第一行大地
+OK   回车：大地展开，不开窗
+OK   Tab 1 下到去试试、回车：开出「大地 · 双盾试摆」
+OK   Esc：回选单大地那一行，焦点在它的去试试
+选单（大地回来）：scroll=0 view=[P: (22.0, 147.0), S: (676.0, 408.0)] rows=["earth.share_guard:in", "hunt.split_marks:part"] back=(22.0, 565.0)
+OK   Tab 1 下到狩猎、回车：展开狩猎
+OK   Tab 1 下到去试试、回车：开出狩猎试题
+OK   Tab 2 下到「打一场对照」、回车：打出对照
+OK   Esc：回选单狩猎那一行，焦点在它的去试试
+选单（狩猎回来）：scroll=61 view=[P: (22.0, 147.0), S: (676.0, 408.0)] rows=["earth.share_guard:out", "hunt.split_marks:part"] back=(22.0, 565.0)
+OK   回到目录
+OK   目录原组（无信角色）
+OK   目录原滚动 190 → 190
+OK   焦点回「想试什么？」
+目录（回来后）：group=roles scroll=190/380 view_h=488 back=(712.0, 649.0) focus=Trials What to try?
+OK   目录滚到底：末行整行在可见区
+OK   固定【返回】位置不随滚动变 (712.0, 649.0)
+目录（滚到底）：group=roles scroll=380/380 view_h=488 back=(712.0, 649.0) focus=Trials What to try?
+RESULT keys fails=0
