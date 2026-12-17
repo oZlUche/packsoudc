@@ -377,8 +377,8 @@ func _do(i: int) -> void:
 	var rt := w.report_text()
 	var shown := true
 	var r := p.compare_now(lg)
-	for line in [p.head_line(lg)] + p.column(r["before"], lg) + p.column(r["after"], lg) + p.change_lines(lg) + p.last_lines(lg):
-		shown = shown and rt.contains(String(line))
+	for line in [p.head_line(lg), p.refused_line(lg)] + p.column(r["before"], lg) + p.column(r["after"], lg) + p.change_lines(lg) + p.last_lines(lg):
+		shown = shown and (String(line) == "" or rt.contains(String(line)))
 	_expect("the report shows every line", shown)
 	_expect("the board is drawn with %d cell keys" % w.cell_keys.size(), w.grid != null and w.cell_keys.size() == 48)
 #endregion

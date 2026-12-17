@@ -359,6 +359,9 @@ func _refresh_right() -> void:
 	_line_in(_right, tx("g_now"), 17, GOLD)
 	_line_in(_right, practice.head_line(l), 15, INK)
 	_line_in(_right, practice.sample_line(l), 13, DIM)
+	var no := practice.refused_line(l)
+	if no != "":
+		_line_in(_right, no, 14, GOLD)
 	_line_in(_right, tx("pick"), 13, DIM)
 	grid = _board(_right)
 	_line_in(_right, tx("legend"), 12, DIM)

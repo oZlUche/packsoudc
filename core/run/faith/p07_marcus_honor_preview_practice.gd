@@ -83,7 +83,7 @@ const TEXT := {
 		"into_bag": "Lent bags: into the leather bag", "thresholds": "One point short of a stage", "gold_edge": "Gold: to the left and back",
 		"corners": "Corners, off board, overlap, same spot", "bronze_only": "Bronze shows cells only", "belt": "A potion belt refuses it (constructed)",
 		"reopen": "Close and reopen",
-		"try": "Try %s", "win": "Preview a %s win", "battle": "battle", "elite": "elite", "core": "core", "pts": "Practice %d pts",
+		"try": "Try %s", "win": "Preview one %s win", "battle": "battle", "elite": "elite", "core": "core", "pts": "Practice %d pts",
 		"undo": "Undo", "reset": "Reset", "reopen_k": "Close and reopen",
 		"at": "col %d, row %d", "head": "Honor %d · %s · %s", "next_up": "%d more for %s", "full": "Top stage",
 		"col_now": "Now", "col_trial": "Trial", "pos": "Spot: %s", "stage": "Stage: %s (%d pts)",
@@ -91,7 +91,7 @@ const TEXT := {
 		"spare": "Free bag cells: %d", "none": "none", "position_only": "Bronze: cells only",
 		"gained": "New: %s", "kept": "Kept: %s", "lost": "Lost: %s", "same_list": "Same weapons gain",
 		"skipped": "In the circle, no gain: %s", "spare_delta": "Free bag cells %d → %d", "bronze_note": "Bronze changes only the cells; weapons there gain nothing yet",
-		"refused": "Not placed at %s: %s. The trial stays where it is", "win_note": "A %s win +%d: %d → %d, %s from the next fight (preview only, no Honor given)",
+		"refused": "Not placed at %s: %s. The trial stays where it is", "win_note": "One %s win +%d: %d → %d, %s from the next fight (preview only, no Honor given)",
 		"stage_up": "Stage %s → %s; the new stage's bonus replaces the old", "drill": "Drill, always on: %d weapons %s, weight %d%%, wherever the Phalera is",
 		"drill_none": "No weapon on the board; Drill has nothing to act on",
 		"next": "Next: %s", "end": "This route is finished", "change": "%s: %s", "opened": "As when opened",
@@ -364,14 +364,19 @@ func column(v: Dictionary, lang: String) -> Array:
 	return out
 
 
+## Why the last cell tried was not taken ("" = it was, or nothing was tried); the window shows it at the top
+func refused_line(lang: String) -> String:
+	if refused.is_empty():
+		return ""
+	return tx("refused", lang) % [cell_text(refused["at"], lang), why_text(String(refused["why"]), lang)]
+
+
 ## What changes between the two columns, and why
 func change_lines(lang: String) -> Array:
 	var out: Array = []
 	var r := compare_now(lang)
 	var b: Dictionary = r["before"]
 	var a: Dictionary = r["after"]
-	if not refused.is_empty():
-		out.append(tx("refused", lang) % [cell_text(refused["at"], lang), why_text(String(refused["why"]), lang)])
 	if int(a["stage"]) != int(b["stage"]):
 		out.append(tx("stage_up", lang) % [b["name"], a["name"]])
 	if trial_points != points:
@@ -481,8 +486,9 @@ func snapshot() -> Dictionary:
 		"ok": bool(r["ok"]), "why": String(r["why"]), "gained": P.lit_uids({"lit": r["gained"]}),
 		"kept": P.lit_uids({"lit": r["kept"]}), "lost": P.lit_uids({"lit": r["lost"]}),
 		"free": [int(r["before"]["free"]), int(r["after"]["free"])],
-		"zh": [head_line("zh")] + column(r["before"], "zh") + column(r["after"], "zh") + change_lines("zh") + last_lines("zh"),
-		"en": [head_line("en")] + column(compare_now("en")["before"], "en") + column(compare_now("en")["after"], "en")
+		"zh": [head_line("zh"), refused_line("zh")] + column(r["before"], "zh") + column(r["after"], "zh") + change_lines("zh")
+			+ last_lines("zh"),
+		"en": [head_line("en"), refused_line("en")] + column(compare_now("en")["before"], "en") + column(compare_now("en")["after"], "en")
 			+ change_lines("en") + last_lines("en"),
 		"marks": marks}
 
