@@ -12,17 +12,17 @@ static func from(src: Variant) -> Mod07Config:
 	var c := Mod07Config.new()
 	var d: Dictionary = src if src is Dictionary else {}
 	for key in Mod07Keys.ORDER:
-		var on := true
+		var want := true
 		var why := ""
 		if d.has(String(key)):
 			var v: Variant = d[String(key)]
 			c.raw[String(key)] = v
 			if v is bool:
-				on = v
-				why = "" if on else "disabled"
+				want = v
+				why = "" if want else "disabled"
 			else:
 				why = "invalid"
-		c.effective[String(key)] = on
+		c.effective[String(key)] = want
 		c.reasons[String(key)] = why
 	return c
 

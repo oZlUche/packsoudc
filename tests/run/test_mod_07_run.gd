@@ -91,7 +91,8 @@ static func run_stash(t: TestCase) -> void:
 	var mod := s.modules[&"node_storage"] as NodeStorageModule
 	t.check(mod.stored_at(a).is_empty(), "取回后不留副本")
 	s.storage.remove(old.uid)
-	s.board.try_add(old, true) or s.storage.insert(old)
+	if not s.board.try_add(old, true):
+		s.storage.insert(old)
 	var saved := RunSave.to_text(s)
 	t.check(_go(s, b), "再去 %d" % b)
 	t.check(s.storage.has_item(loose.uid), "回来取回遗留的那件")
