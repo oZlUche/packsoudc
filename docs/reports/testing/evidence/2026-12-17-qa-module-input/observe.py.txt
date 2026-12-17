@@ -1,0 +1,33 @@
+from pathlib import Path
+import re
+for n,name in [('1785','mod01_protection'),('1799','run_modules')]:
+ d=Path('g'+n+'/tests/run')
+ s=(d/('test_'+name+'.gd')).read_text()
+ lines=s.splitlines()
+ for i in reversed(range(len(lines))):
+  m=re.match(r'^(\s*)(?:var )?(\w+) :?= (?:RunState\.(?:start|from_dict)|f.begin)\(',lines[i])
+  if not m:continue
+  j=i
+  while lines[j].endswith(','):j+=1
+  lines.insert(j+1,m[1]+'watch('+m[2]+', '+str(i+1)+')')
+ s='\n'.join(lines).replace('support.cleanup(prefix)','watch(second.run, 428)\n\twatch(third.run, 435)\n\tsupport.cleanup(prefix)')
+ s+="""
+
+static var observed := []
+static func watch(r, line):
+	if r != null: observed.append([weakref(r),line])
+
+static func qa_end():
+	var live := {}
+	for pair in observed:
+		var r = pair[0].get_ref()
+		if r != null:
+			live[pair[1]] = live.get(pair[1],0)+1
+			if OS.get_environment("QA_CLEAN")=="1":
+				r.dispose()
+	print("survivors=",live," tracked=",observed.size())
+	observed.clear()
+"""
+ (d/'test_qa_observed.gd').write_text(s)
+ p=Path('loop'+n+'.gd')
+ Path('obs'+n+'.gd').write_text(p.read_text().replace('if settle < 5:', 'if settle == 3: load("res://tests/run/test_qa_observed.gd").qa_end()\n\tif settle < 5:'))

@@ -45,3 +45,11 @@ Godot 4.7.1 无头筛选 test_mod01 和 test_p06 test_settings 分别通过 125�
 [主线报告与命令](../../../reports/testing/2026-12-17-mod02-panel-check.md) · [图形输出](../../../reports/testing/evidence/2026-12-17-mod02-panel-check/results.txt)。[#1795](https://github.com/oZlUche/packsoudc/pull/1795) 后 main `df2d6ca138275d45968c9062003f9a6664679746`，Godot 4.7.1 图形合跑 test_run_modules 和 test_module_settings，含托付暂停与归属。307 项通过，退出 0。退出阶段 ObjectDB 33121、资源 5525，另有纹理、RenderingServer、RID 和分配器日志。此前 [#1794 无头记录](../../../reports/testing/2026-12-17-module-follow.md)也报退出残留。
 
 仅补充共用模块套件的对照入口，不与 MOD-01 的不同筛选直接比较数量，不推定同因。请检验线在核退出清理时区分测试收尾与持续增长，保留原检查并核实能否释放临时局及图形资源。仅清理结论待核，不阻塞功能接线。
+
+<a id="qa-1799"></a>
+### 12 月 17 日 · 保护、模块与面板退出独立对照
+
+[复现命令、原断言与日志](../../../reports/testing/2026-12-17-qa-module-input.md)。沿本单跟进测试收尾，修复分支与 PR 待回填，尚未通过清理验收。
+
+- [#1785](https://github.com/oZlUche/packsoudc/pull/1785) fc04b16e4 单独观察 test_mod01_protection.gd，第 30、86、244 行创建或读回的临时局每轮仍有 44 个弱引用有效。每轮结束显式释放后对象三轮稳定 2544，114 项原断言通过。宽筛选另含旧包裹测试，不能合计归因。
+- main 7ec8fab9c 与 df2d6ca13 游戏及测试相同。test_run_modules.gd 观察到每轮 9 个临时局仍存活，清理后该文件图形单跑三轮稳定 2615。test_module_settings 单跑仍有纹理与资源退出错误。建议分别核临时局所有权、面板关闭和资源释放，保留写失败、重复结算及原图形验证。仅测试环境定位，未验证正式长局。

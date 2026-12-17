@@ -147,3 +147,12 @@ Godot 4.7.1 执行 `--headless --script res://tests/run_tests.gd -- test_p07_bag
 采纳该 PR 建议，沿本单由检验线协调 fix-02 在手项交清后接续，同范围若已有人接手则沿原认领。独立分支 `fix/qa-trial-viewport-shared-input-r1` 从 main 起，PR 回 main。仅新增 `tests/support/headless_window.gd` 及 UID、专属测试和回放样例、交件记录，先核已有等价辅助。仅供开发验证，不改游戏窗口、正式输入和导出。交付后给出依赖清单和固定提交供其他分支按需取用。
 
 按[送键规范](../../推进/验证方式.md#window-input)，套件和回放各走同一辅助。覆盖无头退化窗恢复、正常窄窗保持、无效变换拒绝、关闭重开及焦点。保留禁用恢复后能捕获退化的负例。已修 T12、T16、T21 和本次 T27 不批量回改。MOD-02 原单按实际基线独立处理，不等待辅助。检验线负责验收与后续复测。
+
+<a id="qa-1799"></a>
+### 12 月 17 日 · T27 复测、MOD-02 双入口及共用辅助接取
+
+[独立报告与负例](../../../reports/testing/2026-12-17-qa-module-input.md)。T21 #1786 合回 36d94f89c 与检验头文件树相同。
+
+- T27 [#1796](https://github.com/oZlUche/packsoudc/pull/1796)，fix-02，`fix/QA-Trial-Viewport-T27-r1`，原目标 64db5635b，修复 976c9992e，独立通过头 `49cef79a369f7541eaf6f6c32f51c52662565e99`。无头、图形各 923 项，回放 27 步，禁用恢复后断言能拦截。交主线核合回，范围限本次两处退化窗。未合回前保留跟踪。
+- MOD-02 [#1787](https://github.com/oZlUche/packsoudc/pull/1787) 最新头 e5b4731a2，测试与工具同 ba77d580d。界面第 58 行仍有 8 条，另确认 tools/p07/p07_bag_plan.gd 第 208 行有 4 条。仅无头测试证据受影响，沿本单待修，分支和修复 PR 待认领回填。以 `collab/mod-02-bag-plan-r1` 实际头核对两处，保留真实按键及焦点，不等待共用文件。
+- 依 [#1799](https://github.com/oZlUche/packsoudc/pull/1799) 指定 **fix-02** 在 T27 交清且无返修占用后接[共用辅助](#shared-input)。核最新 main、在途 PR 和唯一分支 `fix/qa-trial-viewport-shared-input-r1`。未见同范围持有人时，首提交仅加 `docs/collaboration/qa/工作中/fix-02/qa-trial-viewport-shared-input-r1.md`，按[接单规则](README.md#dispatch-1756)记录起点和会话、推送回读后开工，PR 回 main。其他线勿重复认领。本项不含 MOD-02。
