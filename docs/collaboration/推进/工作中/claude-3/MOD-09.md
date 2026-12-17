@@ -73,7 +73,7 @@ Mod09Assist.preview(run, path, cfg) / Mod09Assist.trial(run, cfg)   # 关了给 
 |---|---|---|
 | `godot --headless --path . --script res://tests/run_tests.gd -- test_mod_09` | 1 套件 58 项断言通过 | 0 |
 | 告警（warnings.sh 同步骤，收集器先等 25 s） | 12 条全是基线（11 条 field_kit + `run_module.gd:46`），新增 0 | — |
-| 快速层 `bash tools/test.sh`（分离 worktree） | 见补记 | — |
+| 快速层 `bash tools/test.sh`（分离 worktree，`105653463`） | 440 套件 60582 项断言全过；收尾告警 12 条全是基线（11 条 field_kit INTEGER_DIVISION + `run_module.gd:46`） | 1（仅基线告警） |
 
 ### 构造 / 真实 / 未接
 
