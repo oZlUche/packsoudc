@@ -10,7 +10,7 @@ const MODULES := {
 	&"erosion": ["地图侵蚀 / Map erosion", "暂停侵蚀推进、预警和伤害，恢复时不补算步数。", "Freeze erosion, warnings and damage. Paused actions never count toward the next wave."],
 	&"hunters": ["猎手追击 / Hunters", "暂停猎手生成、移动和遭遇，保留位置。普通敌人照常出现。", "Freeze hunter spawns, movement and encounters. Keep positions. Regular enemies remain."],
 	&"commission": ["局内委托 / Commissions", "暂停记录新进度、查验和交信，保留已完成的记录。", "Pause new progress, inspections and letter deliveries. Completed records are kept."],
-	&"growth": ["自然生长 / Item growth", "暂停按行动点生长和扎根。战斗胜利加点由军功控制。", "Pause growth and rooting per action. Victory points use the Honors switch."],
+	&"growth": ["自然生长 / Item growth", "暂停按步生长和扎根。战斗胜利加点由军功控制。", "Pause growth and rooting per action. Victory points use the Honors switch."],
 	&"honor": ["胜利军功 / Honors", "暂停获胜加点，军功牌已有点数和阶级保留。", "Stop awarding points for wins. Medals keep their points and ranks."],
 	&"wear": ["耐久消耗 / Item wear", "暂停战后供给品扣次，不返还已消耗的次数。", "Stop post-battle charge loss on supplies. Spent charges stay spent."],
 	&"level": ["局内升级 / Leveling", "暂停经验、升级选牌和祷告，保留等级和已选牌。", "Pause XP gains, card picks and prayers. Keep levels and chosen cards."],
@@ -34,7 +34,7 @@ func build(flow: GameFlow) -> void:
 	name = "ModuleSettings"
 	set_meta(&"exempt_bare_text", "dev")
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	add_theme_constant_override("separation", 10)
+	UiTheme.spacing(self, 10)
 	var hint := UiTheme.make_wrapped("所有存档共用 · 修改立即生效并自动保存 · 开启后仍需章节或难度支持。\nShared across saves. Changes apply and save immediately. Availability depends on chapter and difficulty.", 14, UiPalette.FG, 320)
 	add_child(hint)
 	_feedback = UiTheme.make_wrapped("", 14, UiPalette.DIM, 320)
@@ -44,11 +44,10 @@ func build(flow: GameFlow) -> void:
 	add_child(scroll)
 	_grid = GridContainer.new()
 	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_grid.add_theme_constant_override("h_separation", 28)
-	_grid.add_theme_constant_override("v_separation", 18)
+	UiTheme.gaps(_grid, 28, 18)
 	var gutter := MarginContainer.new()
 	gutter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gutter.add_theme_constant_override("margin_right", 12)
+	UiTheme.margins(gutter, 0, 0, 12, 0)
 	scroll.add_child(gutter)
 	gutter.add_child(_grid)
 	for mid in MODULES:
@@ -58,8 +57,7 @@ func build(flow: GameFlow) -> void:
 		_grid.add_child(card)
 		var toggle := StoneChip.toggle(info[0], _toggle.bind(mid))
 		toggle.name = String(mid)
-		toggle.add_theme_stylebox_override("focus", ModalFocus.focus_style(toggle))
-		toggle.focus_mode = Control.FOCUS_ALL
+		ModalFocus.ring(toggle)
 		toggle.tooltip_text = "%s\n%s\n%s" % [mid, info[1], info[2]]
 		card.add_child(toggle)
 		_buttons[mid] = toggle
@@ -88,7 +86,7 @@ func _toggle(mid: StringName) -> void:
 		_feedback.text += "     ·     已保存 / Saved   %s" % mid
 	else:
 		_feedback.text = "保存失败，未更改 / Save failed. No change · %s" % mid
-	_feedback.add_theme_color_override("font_color", UiPalette.for_tone(UiPalette.HEAL if saved else UiPalette.HP, UiTheme.tone_at(_feedback)))
+	UiTheme.retone_label(UiTheme.label(_feedback, 14, UiPalette.HEAL if saved else UiPalette.HP))
 
 
 func refresh() -> void:

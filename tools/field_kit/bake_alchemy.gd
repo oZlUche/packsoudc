@@ -27,6 +27,7 @@ func _init() -> void:
 			var dims := (Vector2(bounds.size)*extent/bounds.size[bounds.size.max_axis_index()]).round()
 			pic.resize(int(dims.x),int(dims.y),Image.INTERPOLATE_LANCZOS)
 			var sprite := Image.create_empty(160,160,false,Image.FORMAT_RGBA8)
+			@warning_ignore("integer_division")
 			sprite.blit_rect(pic,Rect2i(Vector2i.ZERO,pic.get_size()),(sprite.get_size()-pic.get_size())/2)
 			if sprite.save_png(ROOT+"alchemy/%s_%d.png" % [kind,i]) != OK:
 				quit(1)

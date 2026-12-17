@@ -87,6 +87,7 @@ func _arrange() -> void:
 			def.shape = ItemShape.new()
 			item = ItemInstance.create(def)
 			next += 1
+		@warning_ignore("integer_division")
 		if not grid.place(item,Vector2i(slot%GRID.x,slot/GRID.x)):
 			failed = true
 			push_error("Cannot fill slot %d" % slot)

@@ -48,7 +48,8 @@ func pause_changed() -> void:
 
 var paused := false
 ## 已装过的章节资源即使已释放局引用，也不能把上局状态带进新局。
-var _used := false
+@warning_ignore("unused_private_class_variable")
+var _used := false     # 只由 RunState.install_module 读写
 
 
 ## 自己的状态（进 `modules[id]`）。不存状态的模块不用覆盖
