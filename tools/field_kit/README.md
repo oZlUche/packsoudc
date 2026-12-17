@@ -1,6 +1,6 @@
 # 行囊道具美术规范
 
-[分批重绘和同包验收](night/README.md) · [已通过批次](night/progress.md) · [待绘基线清单](night/queue.tsv)
+[分批重绘和同包验收](night/README.md) · [已通过批次](night/progress.md) · [分批清单](night/queue.tsv) · [验收汇总](../../docs/reports/testing/2026-12-17-field-kit-complete.md)
 
 ## 开画前锁定观察方向
 
