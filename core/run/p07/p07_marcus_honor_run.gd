@@ -49,13 +49,13 @@ static func begin(p_run: RunState, p_uid: int, on: bool) -> P07MarcusHonorRun:
 
 ## 现场指纹：除这枚牌外各件的位置与朝向、各件的点数，加上角色。拖着时真棋盘上没有这枚牌，所以不算它
 func _signature() -> String:
-	var rows: Array = []
+	var parts: Array = []
 	for inst: ItemInstance in run.board.items():
 		if inst.uid == uid:
 			continue
-		rows.append("%d:%s:%d,%d:%d" % [inst.uid, inst.def.id, inst.origin.x, inst.origin.y, inst.rotation])
-	rows.sort()
-	return "%s|%d|%s" % [run.character.id if run.character != null else &"", GrowthProfile.honor_of(pin), ",".join(rows)]
+		parts.append("%d:%s:%d,%d:%d" % [inst.uid, inst.def.id, inst.origin.x, inst.origin.y, inst.rotation])
+	parts.sort()
+	return "%s|%d|%s" % [run.character.id if run.character != null else &"", GrowthProfile.honor_of(pin), ",".join(parts)]
 
 
 ## 拿起之后棋盘、点数、角色都没变（变了旧预测作废）
@@ -82,11 +82,77 @@ func line(cmp: Dictionary = {}) -> String:
 		return ""
 	var a: Dictionary = c["after"]
 	var b: Dictionary = c["before"]
-	return tx("line") % [String(a["name"]), int(b["free"]), int(a["free"]), (c["gained"] as Array).size(), (c["kept"] as Array).size(), (c["lost"] as Array).size()]
+	return tx("line_pos" if bool(a["position_only"]) else "line") % [String(a["name"]), int(b["free"]), int(a["free"]), (c["gained"] as Array).size(), (c["kept"] as Array).size(), (c["lost"] as Array).size()]
+
+
+## A2：同屏那几行（[P07MarcusHonorRunNote]）—— 阶位与下一阶、包内空格前后、圈内加成、按实例新增 / 保留 / 失去，
+## 铜阶写「只有位置」，最后一句写操练与协防不跟着圈走。[param names] = uid → 名字（同名两件各写一次）
+func rows(names: Dictionary, cmp: Dictionary = {}) -> Array[String]:
+	var c := cmp if not cmp.is_empty() else last
+	var out: Array[String] = []
+	if c.is_empty():
+		return out
+	var a: Dictionary = c["after"]
+	var b: Dictionary = c["before"]
+	if int(a["next_after"]) < 0:
+		out.append(tx("stage_full") % [String(a["name"]), int(a["points"])])
+	else:
+		out.append(tx("stage") % [String(a["name"]), int(a["points"]), String(a["next_name"]), int(a["left"])])
+	out.append(tx("free") % [int(b["free"]), int(a["free"])])
+	if bool(a["position_only"]):
+		out.append(P.text("position_only", _lang()))
+	else:
+		out.append(tx("mods") % P.mods_text(a["mods"], _lang()))
+	var any := false
+	for key in ["gained", "kept", "lost"]:
+		var list: Array = c[key]
+		if list.is_empty():
+			continue
+		any = true
+		var who: Array[String] = []
+		for r in list:
+			who.append(String(names.get(int(r["uid"]), r["id"])))
+		out.append(tx(key + ("_pos" if bool(a["position_only"]) else "")) % tx("sep").join(who))
+	if not any:
+		out.append(tx("nobody"))
+	out.append(tx("drill"))
+	return out
+
+
+## A2：棋盘上的符号 —— 落点的圈（实际覆盖格）与每件受影响的武器：{cells, gained, kept, lost}（uid 列表）
+func marks(cmp: Dictionary = {}) -> Dictionary:
+	var c := cmp if not cmp.is_empty() else last
+	if c.is_empty():
+		return {}
+	var out := {"cells": ((c["after"] as Dictionary)["cells"] as Array).duplicate()}
+	for key in ["gained", "kept", "lost"]:
+		var ids: Array = []
+		for r in c[key]:
+			ids.append(int(r["uid"]))
+		out[key] = ids
+	return out
+
+
+static func _lang() -> String:
+	return "en" if UiText.lang == "en" else "zh"
 
 
 const TEXT := {
 	"line": ["军功牌 %s · 包内空格 %d → %d · 受益 +%d 留 %d 失 %d", "Phalera %s · free bag cells %d → %d · gain %d keep %d lose %d"],
+	"line_pos": ["军功牌 %s · 包内空格 %d → %d · 圈内 +%d 留 %d 出 %d", "Phalera %s · free bag cells %d → %d · circle +%d keep %d out %d"],
+	"stage": ["军功牌 %s阶（%d 点，到 %s 还差 %d）", "Phalera %s (%d Honor, %s in %d)"],
+	"stage_full": ["军功牌 %s阶（%d 点，已满）", "Phalera %s (%d Honor, full)"],
+	"free": ["挪过去：包内空格 %d → %d", "If moved: free bag cells %d → %d"],
+	"mods": ["圈内武器：%s", "Weapons in the circle: %s"],
+	"gained": ["新受益：%s", "Gain: %s"],
+	"kept": ["仍受益：%s", "Keep: %s"],
+	"lost": ["不再受益：%s", "Lose: %s"],
+	"gained_pos": ["进圈：%s", "Into the circle: %s"],
+	"kept_pos": ["仍在圈内：%s", "Still in the circle: %s"],
+	"lost_pos": ["出圈：%s", "Out of the circle: %s"],
+	"nobody": ["圈内没有武器", "No weapon in the circle"],
+	"sep": ["、", ", "],
+	"drill": ["操练、协防不跟着军功牌走", "Drill and Guard do not follow the Phalera"],
 }
 
 

@@ -58,6 +58,9 @@ var _earth_on := false
 ## P07-L1-21：拖军功牌时的换位预览（[method enable_honor_preview] 开；这一次拖动的现场，没在拖 / 不适用为 null）
 var honor_drag: P07MarcusHonorRun = null
 var _honor_on := false
+## P07-L1-21 A2：同屏那几行与棋盘上的符号（[method enable_honor_preview] 建）
+var honor_note: P07MarcusHonorRunNote = null
+var honor_marks: P07MarcusHonorRunMarks = null
 
 
 ## [param drag] 给了就把两个视图登记到那一层（战利品屏要一层盖住三个容器）；不给就自己造一层盖在面板上
@@ -279,18 +282,54 @@ func enable_honor_preview() -> void:
 		if honor_drag != null and honor_drag.uid != uid:
 			honor_drag = null)
 	_drag.drag_finished.connect(func(_uid: int, _dropped: bool) -> void:
-		honor_drag = null)     # 松手、取消、移开：预测跟着收掉，读回按真实落点重算
+		honor_drag = null
+		_honor_show())     # 松手、取消、移开：预测跟着收掉，读回按真实落点重算
 	_drag.drop_note = _drop_note
+	honor_note = P07MarcusHonorRunNote.new()
+	var win := _bag_window()
+	if win != null:
+		win.hold_note(honor_note)     # 背包窗：人物卡下面
+	else:
+		board_view.get_parent().add_child(honor_note)
+	honor_marks = P07MarcusHonorRunMarks.new()
+	honor_marks.attach(board_view)
+
+
+func _bag_window() -> BagWindow:
+	var n := get_parent()
+	while n != null and not (n is BagWindow):
+		n = n.get_parent()
+	return n as BagWindow
+
+
+## 同屏那几行与棋盘符号跟着当前预测（没有 = 都收起）
+func _honor_show() -> void:
+	var has := honor_drag != null and not honor_drag.last.is_empty()
+	if honor_note != null:
+		var rows: Array[String] = []
+		if has:
+			rows = honor_drag.rows(_names())
+		honor_note.show_rows(rows)
+	if honor_marks != null:
+		honor_marks.show_marks(honor_drag.marks() if has else {})
+
+
+func _names() -> Dictionary:
+	var out := {}
+	for inst: ItemInstance in _run.board.items():
+		out[inst.uid] = Names.of(inst.def)
+	return out
 
 
 func _honor_note(inst: ItemInstance, from: ItemContainer, target: GridInventory, origin: Vector2i, _rot: int) -> String:
 	if honor_drag != null and target == null:
 		honor_drag.last = {}     # 落点换了：先撤掉上一个预测，合法落点再算
+		_honor_show()
 		return ""
 	if honor_drag == null or inst == null or inst.uid != honor_drag.uid or from != _run.board or target != _run.board:
 		return ""
-	if honor_drag.predict(origin).is_empty():
-		return ""
+	honor_drag.predict(origin)
+	_honor_show()
 	return honor_drag.line()
 #endregion
 

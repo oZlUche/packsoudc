@@ -44,7 +44,8 @@ static func _lay(flow: GameFlow, run: RunState, pts: int) -> Dictionary:
 	var b := ItemInstance.create(flow.items.get_def(&"knife"))
 	var ok := run.board.place(a, Vector2i(2, 0), 0) and run.board.place(b, Vector2i(4, 0), 0)
 	var pin := _pin(run)
-	pin.state[GrowthProfile.HONOR_KEY] = pts
+	if pts > 0:
+		GrowthProfile.add_honor(pin, pts)     # 构造：按游戏自己的记点（同胜场入账）把点数与阶位写好
 	return {"ok": ok and pin != null and pin.origin == Vector2i(3, 2), "a": a.uid, "b": b.uid, "pin": pin.uid if pin != null else -1}
 
 
@@ -152,4 +153,111 @@ static func frame_off(t: TestCase, root: Window) -> void:
 		t.eq(_pin(run2), null, "布鲁图斯没有军功牌")
 		t.eq(P07MarcusHonorRun.begin(run2, 1, true), null, "布鲁图斯：不建现场")
 	_free(g2)
+	Formal.FlowSupport.cleanup(PREFIX)
+
+
+## 编译出来军功牌连着谁（下一战的实际值）
+static func _linked(run: RunState, pin: int) -> Array:
+	var spec := run.compile_player()
+	var it := spec.item_of(pin)
+	var out: Array = Array(it.linked_uids) if it != null else []
+	out.sort()
+	return out
+
+
+static func frame_a2(t: TestCase, root: Window) -> void:
+	t.begin("P07-L1-21 A2 · 同屏阶位、包内空格前后、按实例新增 / 保留 / 失去，棋盘符号；银阶不含对角、金阶含对角；落点与下一战编译一致；读回不留悬停")
+	UiText.lang = "zh"
+	var got := _go(root, &"marcus", true)
+	var g: Node = got[0]
+	var flow: GameFlow = got[1]
+	var run: RunState = got[2]
+	if run == null:
+		t.check(false, "马库斯出发")
+		_free(g)
+		return
+	var lay := _lay(flow, run, 3)
+	var pin: int = lay["pin"]
+	var ab := [int(lay["a"]), int(lay["b"])]
+	ab.sort()
+	t.eq([lay["ok"], GrowthProfile.honor_of(run.board.get_item(pin))], [true, 3], "银阶 3 点")
+	var panel := U.open_bag(g)
+	var drag: DragLayer = panel.drag_layer()
+	var note: P07MarcusHonorRunNote = panel.honor_note
+	var marks: P07MarcusHonorRunMarks = panel.honor_marks
+	t.check(note != null and marks != null and not note.visible, "同屏那几行先藏着")
+	t.check(note.get_parent() != null and note.get_parent().get_parent() is BagWindow, "背包窗：挂在右栏（拖着时盖在人物卡上）")
+	U.grab(panel, pin)
+	U.hover(panel, Vector2i(3, 1))
+	var rows := note.texts()
+	t.eq([rows[0], rows[1]], ["军功牌 银阶（3 点，到 金 还差 5）", "挪过去：包内空格 9 → 8"], "阶位与空格")
+	t.check(rows[2].begins_with("圈内武器：") and rows[2].contains("伤害"), "圈内加成：%s" % rows[2])
+	t.eq([rows[3], rows[rows.size() - 1]], ["新受益：匕首、匕首", "操练、协防不跟着军功牌走"], "同名两件按实例各写一次；最后一句")
+	var m := marks.symbols()
+	var gained: Array = m["gained"]
+	gained.sort()
+	t.eq([gained, (m["cells"] as Array).size(), m["lost"]], [ab, 4, []], "棋盘符号：两把都是 +，圈 4 格")
+	U.hover(panel, Vector2i(2, 0))
+	t.eq([note.visible, marks.symbols()], [false, {}], "压人：收起，不留上一个落点")
+	U.hover(panel, Vector2i(3, 1))
+	t.check(drag.drop_at(U.at_cell(panel, Vector2i(3, 1))), "松手放到 (3,1)")
+	t.eq([note.visible, marks.symbols()], [false, {}], "放下：收起")
+	t.eq(_linked(run, pin), ab, "下一战实际编译：军功牌连着两把匕首（= 预览的新受益）")
+	U.grab(panel, pin)
+	U.hover(panel, Vector2i(1, 2))
+	var lose := note.texts()
+	t.eq(lose[3] if lose.size() > 3 else "", "不再受益：匕首、匕首", "银阶挪到皮革包 (1,2)：匕首 A 只在对角、B 远了，两把都失去")
+	drag.cancel()
+	t.eq([note.visible, run.board.get_item(pin).origin], [false, Vector2i(3, 1)], "取消：收起，牌在原处")
+	GrowthProfile.add_honor(run.board.get_item(pin), 7)     # 构造：再记 7 点到 10（金阶）
+	t.eq(GrowthProfile.honor_of(run.board.get_item(pin)), 10, "10 点")
+	U.grab(panel, pin)
+	U.hover(panel, Vector2i(1, 2))
+	rows = note.texts()
+	t.eq([rows[0], rows[1], rows[3], rows[4]] if rows.size() >= 5 else rows, ["军功牌 金阶（10 点，到 鎏金 还差 5）", "挪过去：包内空格 8 → 8", "仍受益：匕首", "不再受益：匕首"], "金阶带对角：A 在对角仍受益，B 失去；空格 8 → 8")
+	t.check(rows.size() > 2 and rows[2].contains("10%"), "金阶加成 10%%：%s" % (rows[2] if rows.size() > 2 else ""))
+	var gm := marks.symbols()
+	t.eq([(gm["cells"] as Array).size(), gm["kept"], gm["lost"]], [8, [int(lay["a"])], [int(lay["b"])]], "金阶的圈 8 格；A 标 =、B 标 −")
+	t.check(drag.drop_at(U.at_cell(panel, Vector2i(1, 2))), "放到 (1,2)")
+	t.eq(_linked(run, pin), [int(lay["a"])], "下一战实际编译：只连着 A（= 预览）")
+	U.close_bag(g)
+	t.check(flow.save(), "存档")
+	_free(g)
+	var g2 := Formal.game(root, PREFIX, true)
+	var f2: GameFlow = g2.flow
+	f2.settings.honor_preview = true
+	t.check(f2.continue_run(), "读档继续")
+	if f2.run != null:
+		t.eq([f2.run.board.get_item(pin).origin, GrowthProfile.honor_of(f2.run.board.get_item(pin))], [Vector2i(1, 2), 10], "读回：真实落点 (1,2)、10 点，不回算不重复入账")
+		var p2 := U.open_bag(g2)
+		t.check(p2 != null and p2.honor_note != null and not p2.honor_note.visible and p2.honor_drag == null, "读回开包：没有悬停留下的预测")
+		t.eq(_linked(f2.run, pin), [int(lay["a"])], "读回后编译仍只连着 A")
+		U.close_bag(g2)
+	_free(g2)
+	Formal.FlowSupport.cleanup(PREFIX)
+
+
+static func frame_bronze_en(t: TestCase, root: Window) -> void:
+	t.begin("P07-L1-21 A2 · 铜阶写只有位置（圈内武器照样标出）；英文")
+	var got := _go(root, &"marcus", true)
+	UiText.lang = "en"     # 开游戏会按设置重设语言：之后再切
+	var g: Node = got[0]
+	var flow: GameFlow = got[1]
+	var run: RunState = got[2]
+	if run == null:
+		t.check(false, "马库斯出发")
+		_free(g)
+		UiText.lang = "zh"
+		return
+	var lay := _lay(flow, run, 0)
+	var panel := U.open_bag(g)
+	U.grab(panel, lay["pin"])
+	U.hover(panel, Vector2i(3, 1))
+	var rows: Array[String] = panel.honor_note.texts()
+	t.eq([rows[0], rows[1], rows[2]], ["Phalera Bronze (0 Honor, Silver in 3)", "If moved: free bag cells 9 → 8", P07MarcusHonorPreview.text("position_only", "en")], "铜阶：只有位置")
+	t.check(rows.size() > 3 and rows[3].begins_with("Into the circle: "), "圈内武器照样标出（不写受益）：%s" % (rows[3] if rows.size() > 3 else ""))
+	panel.drag_layer().cancel()
+	U.close_bag(g)
+	_free(g)
+	UiText.lang = "zh"
 	Formal.FlowSupport.cleanup(PREFIX)
