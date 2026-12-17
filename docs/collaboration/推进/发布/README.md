@@ -4,7 +4,7 @@
 
 **新增线程**　开发线程数量不限，先读[报到与接入说明](../新开发线程接入.md)。主 Codex 为明确报到的开发线程追加指定任务和接单顺序。以下一线、二线是已有分工。新线程按自己的任务卡领取，不占用原有队列。每个线程同时只认领一单，待接少于 3 张时提前报余量。
 
-**[任务储备与增线](任务储备.md)**　一线 [T19](https://github.com/oZlUche/packsoudc/pull/1759)、二线 [T21](https://github.com/oZlUche/packsoudc/pull/1760)、三线 [T26](https://github.com/oZlUche/packsoudc/pull/1758) 已认领，各余 3 张。一线接 T22 → T25 → [T17](P07-T17.md)，二线接 T24 → T27 → [T30](P07-T30.md)，三线接 T28 → T29 → [T31](P07-T31.md)。T17 在目录依赖就绪后补发，按本表顺序接，不按编号排序。
+**[任务储备与增线](任务储备.md)**　一线 [T19](https://github.com/oZlUche/packsoudc/pull/1759)、二线 [T24](https://github.com/oZlUche/packsoudc/blob/f66599eca8397b67cfdb43566a523a5ab64e2561/docs/collaboration/推进/工作中/claude-2/P07-T24.md)、三线 [T28](https://github.com/oZlUche/packsoudc/pull/1763) 已认领，各余 3 张。一线接 T22 → T25 → T17，二线接 T27 → T30 → [T32](P07-T32.md)，三线接 T29 → T31 → [T34](P07-T34.md)。按指定顺序接，不按编号排序。
 
 **[第三批 · 财富、战前行动与借包](P07-财富行动与借包.md)** 已发布。原队列保留，[一线](#claude-1)在 L1-13 后接 L1-14～19，[二线](#claude-2)在 L2-12 后接 L2-13～18。各六张，无需等报告。按 [#1623 逃跑与再入](P07-财富行动与借包.md#escape) 更新原卡。基线以卡内 SHA 为准，设计读取 main。
 
@@ -108,13 +108,13 @@
 4. 二线 L2-04 → 05 → 06 之后接 [L2-07 占星师改星演练](P07-L2-07.md) → [L2-08 拾荒者折返演练](P07-L2-08.md) → [L2-09 马库斯军功牌布阵演练](P07-L2-09.md) → [L2-10 布鲁图斯轻装与压舱演练](P07-L2-10.md) → [L2-11 园丁采集与留籽演练](P07-L2-11.md) → [L2-12 鉴宝师预查与鉴定演练](P07-L2-12.md)。六项独立演练不等实局接入。
 5. P07-L2-12 后按[新设计](P07-财富行动与借包.md)接 [L2-13 固定战点逃跑与行动选择](P07-L2-13.md) → [L2-14 留一手与休息补次演练](P07-L2-14.md) → [L2-15 原掉落锁定与眼力选物](P07-L2-15.md) → [L2-16 趁乱脱身与败后求饶演练](P07-L2-16.md) → [L2-17 十张专属牌与行动组合演练](P07-L2-17.md) → [L2-18 借包初摆与离场回收演练](P07-L2-18.md) → [L2-19 马库斯协防折算与换盾演练](P07-L2-19.md) → [L2-20 军功牌换位预览](P07-L2-20.md)。
 
-6. L2-20 交件后接 [T05 技巧挑战](P07-T05.md)，再接 [T09 留盾位](P07-T09.md) → [T11 换包](P07-T11.md) → [T12 两件受益](P07-T12.md) → [T14 最后一次预查](P07-T14.md) → [T16 改星留盾](P07-T16.md) → [T21 留一次机会](P07-T21.md) → [T24 留货与闪避](P07-T24.md) → [T27 第二手九成](P07-T27.md) → [T30 鉴定双选](P07-T30.md)。每张用本卡自己的基线。
+6. L2-20 交件后接 [T05 技巧挑战](P07-T05.md)，再接 [T09 留盾位](P07-T09.md) → [T11 换包](P07-T11.md) → [T12 两件受益](P07-T12.md) → [T14 最后一次预查](P07-T14.md) → [T16 改星留盾](P07-T16.md) → [T21 留一次机会](P07-T21.md) → [T24 留货与闪避](P07-T24.md) → [T27 第二手九成](P07-T27.md) → [T30 鉴定双选](P07-T30.md) → [T32 预查后换装](P07-T32.md)。每张用本卡自己的基线。
 
 <a id="claude-3"></a>
 <a id="trials"></a>
 ## 三线接单顺序与二线续单
 
-[三线 #1683](https://github.com/oZlUche/packsoudc/pull/1683) 指定 T01 → T02 → T03 → T04 → T06 → T08 → T10 → T13 → T15 → T18 → T20 → T23 → T26 → T28 → T29 → T31。T05 → T09 → T11 → T12 → T14 → T16 → T21 → T24 → T27 → T30 仅二线领取。一线在 L1-23 后依次接 T07、T19、T22、T25、T17。均为 r1，按[共同设计](可选挑战.md)交件，各卡起点不同，不叠加分支。实际持有人按远端认领核实。
+[三线 #1683](https://github.com/oZlUche/packsoudc/pull/1683) 指定 T01 → T02 → T03 → T04 → T06 → T08 → T10 → T13 → T15 → T18 → T20 → T23 → T26 → T28 → T29 → T31 → T34。T05 → T09 → T11 → T12 → T14 → T16 → T21 → T24 → T27 → T30 → T32 仅二线领取。一线在 L1-23 后依次接 T07、T19、T22、T25、T17。均为 r1，按[共同设计](可选挑战.md)交件，各卡起点不同，不叠加分支。实际持有人按远端认领核实。
 
 | 指定线程 | 任务 | 何时可接 | 唯一分支 |
 |---|---|---|---|
@@ -139,22 +139,24 @@
 | claude-3 | [P07-T18 带两件脱身](P07-T18.md) | [已交件 #1746](https://github.com/oZlUche/packsoudc/pull/1746) | `collab/p07-t18-escape-trial-r1` |
 | claude-3 | [P07-T20 求饶时保住贵重品](P07-T20.md) | [已交件 #1751](https://github.com/oZlUche/packsoudc/pull/1751) | `collab/p07-t20-ransom-trial-r1` |
 | claude-3 | [P07-T23 挡住第一击，让先手准备再加一次](P07-T23.md) | [已交件 #1754](https://github.com/oZlUche/packsoudc/pull/1754) | `collab/p07-t23-headstart-trial-r1` |
-| claude-2 | [P07-T21 偷两件再溜走，还留一次机会](P07-T21.md) | [已认领 #1760](https://github.com/oZlUche/packsoudc/pull/1760) | `collab/p07-t21-ledger-trial-r1` |
-| claude-2 | [P07-T24 留住委托货，让首轮闪避达到 45%](P07-T24.md) | T21 交清后接，独立取 L2-17 | `collab/p07-t24-loadhide-trial-r1` |
+| claude-2 | [P07-T21 偷两件再溜走，还留一次机会](P07-T21.md) | [A2 已交 #1760](https://github.com/oZlUche/packsoudc/pull/1760) | `collab/p07-t21-ledger-trial-r1` |
+| claude-2 | [P07-T24 留住委托货，让首轮闪避达到 45%](P07-T24.md) | [已认领 f66599eca](https://github.com/oZlUche/packsoudc/blob/f66599eca8397b67cfdb43566a523a5ab64e2561/docs/collaboration/推进/工作中/claude-2/P07-T24.md) | `collab/p07-t24-loadhide-trial-r1` |
 | claude-1 | [P07-T25 赶在来袭前补回闪避](P07-T25.md) | T22 交清后接，独立取 L2-17 | `collab/p07-t25-restack-trial-r1` |
-| claude-3 | [P07-T26 偷袭削血还是抢先命中](P07-T26.md) | [已认领 #1758](https://github.com/oZlUche/packsoudc/pull/1758) | `collab/p07-t26-initiative-trial-r1` |
+| claude-3 | [P07-T26 偷袭削血还是抢先命中](P07-T26.md) | [已交件 #1758](https://github.com/oZlUche/packsoudc/pull/1758) | `collab/p07-t26-initiative-trial-r1` |
 | claude-2 | [P07-T27 用最少踩点让第二手达到九成](P07-T27.md) | T24 交清后接，独立取 L2-15 | `collab/p07-t27-casework-trial-r1` |
-| claude-3 | [P07-T28 原地再挑战，只走一步到 B](P07-T28.md) | T26 交清后接，独立取 L2-13 | `collab/p07-t28-revisit-trial-r1` |
+| claude-3 | [P07-T28 原地再挑战，只走一步到 B](P07-T28.md) | [已认领 #1763](https://github.com/oZlUche/packsoudc/pull/1763) | `collab/p07-t28-revisit-trial-r1` |
 | claude-3 | [P07-T29 三次预查降低搜索遇敌率](P07-T29.md) | T28 交清后接，独立取 L2-12 | `collab/p07-t29-searchrisk-trial-r1` |
 | claude-1 | [P07-T17 万神院连续试六种目标](P07-T17.md) | T25 交清后接，独立取 T07 | `collab/p07-t17-six-trials-r1` |
 | claude-2 | [P07-T30 一次鉴定看两条，保留原词条](P07-T30.md) | T27 交清后接，独立取 L2-12 | `collab/p07-t30-drawtwo-trial-r1` |
 | claude-3 | [P07-T31 放弃初选，换另一件鉴定](P07-T31.md) | T29 交清后接，独立取 L2-12 | `collab/p07-t31-redraw-trial-r1` |
+| claude-2 | [P07-T32 预查后换装，保住开场盾与直伤](P07-T32.md) | T30 交清后接，独立取 L2-12 | `collab/p07-t32-checkedgear-trial-r1` |
+| claude-3 | [P07-T34 用两枚路标赶到六号点](P07-T34.md) | T31 交清后接，独立取 L2-07 | `collab/p07-t34-waymark-trial-r1` |
 
 <a id="两线共同约定"></a>
 ## 各开发线程共同约定
 
 1. **认领。** 各自独立检出。首个提交只新增 `docs/collaboration/推进/工作中/<线程号>/<任务号>.md`，填线程号、会话标识、UTC 时间、轮次、基线 SHA、可写范围及下一交接点。第二轮将文件名改用 `<任务号>-r2.md`，如 `P06-3-r2.md`，保留旧轮记录。普通推送到指定分支并回读核实，再开草稿 PR。已有认领沿用原记录。分支受限时在原交接处说明限制，保留指定权。
 2. **基线。** 一线首单沿用 `1c3bd43ef`。3、4A、4B 第二轮 PR 指向 `collab/p06-2-protection`，4 第二轮指向 3 第二轮，父项已合入则同步 main 并核对差异。二线按各卡指定基线与 PR 目标交付。所有开发 PR 标「候选，勿合并」。一线仅按二线交付的代码 SHA 引入对应模块、测试和 UID，不带认领文件、无关历史或旧 P05 代码。
-3. **写入边界。** 一线负责 P07 实局候选、P06 正式入口、接线、T19、T22、T25 独立演练、T17 六题接线、相关定义、双语文案、存档与流程测试。每卡限本卡需要的文件，认领时列明。二线仅新增指定模块、专属测试及 1C、1G～1M、1O、1Q、1T、1V、L2-01～20、T05、T09、T11、T12、T14、T16、T21、T24、T27 与 T30 各卡授权的隔离演示文件。新增线程按各自卡内的写入范围和接线人分工执行。各线只更新本人记录，作为独立简报。一线在阶段交接时汇总到[开发页](../development.md)。不改对方分支、公共看板或验收页。
+3. **写入边界。** 一线负责 P07 实局候选、P06 正式入口、接线、T19、T22、T25 独立演练、T17 六题接线、相关定义、双语文案、存档与流程测试。每卡限本卡需要的文件，认领时列明。二线仅新增指定模块、专属测试及 1C、1G～1M、1O、1Q、1T、1V、L2-01～20、T05、T09、T11、T12、T14、T16、T21、T24、T27、T30 与 T32 各卡授权的隔离演示文件。新增线程按各自卡内的写入范围和接线人分工执行。各线只更新本人记录，作为独立简报。一线在阶段交接时汇总到[开发页](../development.md)。不改对方分支、公共看板或验收页。
 4. **交件。** 记录 PR、父版、可测 SHA、实际运行的 Godot 4.7.1 命令、命中和退出码、种子或样本、预期与结果、图形证据及未测范围。上游模块交接口示例和可独立引入的提交。交出可用结果后直接接下一张满足条件的卡，不等合并、返修或逐项验收。任一线只剩两张或更少可开工卡时，在本人记录和 PR 提前报余量。无下一张时回[总看板](../tasks.md)，不自行扩大范围。
 5. **验收。** 依[验证方式](../验证方式.md)保留原检查。每次新增物品去向都对照正常撤离、无保护失败和已有保护组合。临时样本不能代替真实流程。缺陷与漏测按编号交[检验线](../../qa/未解决区/README.md)，主 Codex 独立验核心，只有受影响的路线暂停。

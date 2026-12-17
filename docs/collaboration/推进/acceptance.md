@@ -2,6 +2,37 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="theft-ledger"></a>
+## P07 · 偷取、行动余量与偷袭先手
+
+[定向报告](../../reports/testing/2026-12-17-p07-theft-ledger.md) · [发布表](发布/README.md#trials)。按演练交接，未合并开发候选或放行阶段。
+
+### [T19 #1759](https://github.com/oZlUche/packsoudc/blob/6a5c9a3926245782be8f9bf4d0f61a87ce86d168/docs/collaboration/推进/工作中/claude-1/P07-T19.md) · 6a5c9a392
+
+一线候选的 E1 目标和结算对照通过定向检查。四个合法分支中先拿 11 再拿 12 能在战后留下 13 和 14。同名短剑仍按实例区分。等交件记录说明自动覆盖与未接项，接续 T22 → T25 → T17。[QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md#t17-host) 只影响 T17 的蛮神反复开窗路线，其他接线继续。
+
+### [T21 #1760](https://github.com/oZlUche/packsoudc/blob/373d10c7ecf7167592f30507c99fced80b17e4b1/docs/collaboration/推进/工作中/claude-2/P07-T21.md) · A2 代码 f2198d06d，工具 9cbf3871e，记录 373d10c7e
+
+接受 A2 演练交件。沿用 [A1 判定](#six-trials)。
+
+1. 结束第二敌本次遭遇后再展开三列对照。提前离场、没有取满两件或未付费溜走的列写「未发生」，不能用余额 0 代替。再挑战不回填上次缺项。
+2. 未知空池可试第三手，仍按原资格检查。收到 empty 明示无物、不扣次数，随即禁用本次偷取。已知空池直接禁用。不提前曝光剩余物品。
+3. 保留「打开后取消」作演练专用，回到可休息或跳过的选择，不消耗、不补回。正式入口按正常取消流程。
+4. 失手、只有一件、首战不扣次都标「仅演练，不设目标」。原题及换顺序题才判目标。拒绝的操作不替换可重发的成功请求。
+
+[QA-Trial-Viewport](../qa/未解决区/QA-Trial-Viewport.md#t21-input) 仅限无头送键工具。二线已接 [T24](https://github.com/oZlUche/packsoudc/blob/f66599eca8397b67cfdb43566a523a5ab64e2561/docs/collaboration/推进/工作中/claude-2/P07-T24.md)，后接 T27 → T30 → T32。
+
+### [T26 #1758](https://github.com/oZlUche/packsoudc/blob/0c65ed3bd84d67b509515e7e4bb2ba02ecb58419/docs/collaboration/推进/工作中/claude-3/P07-T26.md) · 347904fb7，记录 0c65ed3bd
+
+接受交件，沿用[前次实测](../../reports/testing/2026-12-17-p07-six-trials.md)。交件头只加记录和证据。
+
+1. 同意第二次自主攻击排在首次尝试后 2.1 秒，抢先 3.0 秒、普通 4.5 秒。注明是演练时序，首击落空时仍按这个间隔。
+2. 看首次自主命中的实际乘机回执 +8，且该次结算前敌人尚未自主出手。不要求特定选项。不能仅按时间相等判先后。同刻按事件顺序分列，起手 1.0 秒与其他边界只对照。
+3. 自己落空不消耗乘机。敌人其间已自主出手，即使被闪过也算出手，随后命中只加 4。持续伤害不算自主出手。[QA-Faithless-Scout](../qa/未解决区/QA-Faithless-Scout.md#t26-clock) 仅核预计时刻的显示。
+4. 同意题名、目标和选项。组件内用字库可显示的「乘机」，与卡上「伺机」同一效果。普通偷袭只削血，提前量另看抢先或洞察，不合算为总伤评价。
+
+三线已接 [T28](https://github.com/oZlUche/packsoudc/blob/72b7322c6f98d9f2e7e7b1d93fb873f7dc11c9ad/docs/collaboration/推进/工作中/claude-3/P07-T28.md)，核心 72b7322c6 的原地再挑战路线见本轮实测。窗口和整卡交件待续，后接 T29 → T31 → T34。
+
 <a id="six-trials"></a>
 ## P07 · 六题接线与三线接力
 

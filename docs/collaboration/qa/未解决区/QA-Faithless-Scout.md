@@ -101,3 +101,8 @@
 ### 12 月 17 日 · T23 失血与抽样子项通过
 
 [#1754](https://github.com/oZlUche/packsoudc/pull/1754) fe399ddbf [独立核验](../../../reports/testing/2026-12-17-qa-star-loss.md) 1577 项通过。两种自损顺序、重发、中英文窗口文本、两侧固定 99 和省略 roll 的 256 对种子一致。仅关闭该子项，不改概率，其余调用方和原单其他范围未覆盖。
+
+<a id="t26-clock"></a>
+### T26 预计与实际首动 · 12 月 17 日
+
+[T26 #1758](https://github.com/oZlUche/packsoudc/blob/0c65ed3bd84d67b509515e7e4bb2ba02ecb58419/docs/collaboration/推进/工作中/claude-3/P07-T26.md)，代码 347904fb7，记录 0c65ed3bd。开发者报告「只受持续伤害」样本仍将 compare 的 1.2 秒列作敌方首动，事件行该刻只有持续伤害，敌方尚未自主出手。请核两处文字是否会让玩家误读。预计首动与实际事件应明确区分，未发生时不要写成已出手。限定在样本说明，不改削血、判定、正式战斗。主线前轮核事件表与图形回放，本轮未重测。 [本轮记录](../../../reports/testing/2026-12-17-p07-theft-ledger.md)

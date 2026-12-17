@@ -1,0 +1,386 @@
+import6a5c9a392 0
+test6a5c9a392 0
+table6a5c9a392 0
+zh6a5c9a392 0
+import373d10c7e 0
+test373d10c7e 0
+table373d10c7e 0
+zh373d10c7e 0
+== test373d10c7e.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+只跑含「/test_p07_trial_ledger」的套件：3 个
+最慢套件（仅计方法执行时间）
+  1850.9 ms  687 项  res://tests/ui/test_p07_trial_ledger.gd
+  20.1 ms  60 项  res://tests/run/test_p07_trial_ledger.gd
+  6.9 ms  27 项  res://tests/run/test_p07_trial_ledger_a2.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  774 项断言，3 个套件，耗时 2675 ms
+======================================================
+== test6a5c9a392.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+只跑含「/test_p07_trial_theft」的套件：2 个
+最慢套件（仅计方法执行时间）
+  640.3 ms  382 项  res://tests/ui/test_p07_trial_theft_ui.gd
+  76.5 ms  52 项  res://tests/run/test_p07_trial_theft.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  434 项断言，2 个套件，耗时 1076 ms
+======================================================
+== table373d10c7e.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+### 样本 base（第二敌：银块（silver_nugget） → 墓碑碎块（gravestone_shard））
+
+| 升级与休息 | 到第二敌前 | 取完两件 | 保证溜走后 | 带走 | 判定 |
+|---|---|---|---|---|---|
+| 其他牌（轻步），跳过休息 | 2/3 | 0/3 | 余量不足，仍在原页 | 银块（silver_nugget）、墓碑碎块（gravestone_shard） | 两件都在，可余量只剩 0，付不起溜走 |
+| 其他牌（轻步），休息 | 3/3 | 1/3 | 0/3 | 银块（silver_nugget）、墓碑碎块（gravestone_shard） | 溜走后没有剩余，还差 1 次 |
+| 留一手，跳过休息 | 3/4 | 1/4 | 0/4 | 银块（silver_nugget）、墓碑碎块（gravestone_shard） | 溜走后没有剩余，还差 1 次 |
+| 留一手，休息 | 4/4 | 2/4 | 1/4 | 银块（silver_nugget）、墓碑碎块（gravestone_shard） | 达成：两件都在身上，溜走后还剩机会 |
+
+### 样本 order（第二敌：墓碑碎块（gravestone_shard） → 银块（silver_nugget））
+
+| 升级与休息 | 到第二敌前 | 取完两件 | 保证溜走后 | 带走 | 判定 |
+|---|---|---|---|---|---|
+| 其他牌（轻步），跳过休息 | 2/3 | 0/3 | 余量不足，仍在原页 | 墓碑碎块（gravestone_shard）、银块（silver_nugget） | 两件都在，可余量只剩 0，付不起溜走 |
+| 其他牌（轻步），休息 | 3/3 | 1/3 | 0/3 | 墓碑碎块（gravestone_shard）、银块（silver_nugget） | 溜走后没有剩余，还差 1 次 |
+| 留一手，跳过休息 | 3/4 | 1/4 | 0/4 | 墓碑碎块（gravestone_shard）、银块（silver_nugget） | 溜走后没有剩余，还差 1 次 |
+| 留一手，休息 | 4/4 | 2/4 | 1/4 | 墓碑碎块（gravestone_shard）、银块（silver_nugget） | 达成：两件都在身上，溜走后还剩机会 |
+
+### 逐步对照（同一首战：原样 其他牌+休息 / 所选 留一手+休息）
+
+**原样**
+
+| # | 步骤 | 遭遇 | 手序 | 本次消耗 | 余量/上限 | 物品 |
+|---:|---|---:|---:|---:|---|---|
+| 1 | 偷袭开战 | 1 |  | 1 | 2/3 |  |
+| 2 | 构造胜利 | 0 |  | 0 | 2/3 |  |
+| 3 | 选轻步 | 0 |  | 0 | 2/3 |  |
+| 4 | 休息 | 0 |  | 0 | 3/3 |  |
+| 5 | 遇第二个敌人 | 2 |  | 0 | 3/3 |  |
+| 6 | 偷取 | 2 | 1 | 1 | 2/3 | 银块 |
+| 7 | 取物 | 2 |  | 0 | 2/3 | 银块 |
+| 8 | 整理回页 | 2 |  | 0 | 2/3 |  |
+| 9 | 偷取 | 2 | 2 | 1 | 1/3 | 墓碑碎块 |
+| 10 | 取物 | 2 |  | 0 | 1/3 | 墓碑碎块 |
+| 11 | 整理回页 | 2 |  | 0 | 1/3 |  |
+| 12 | 付费溜走 | 2 |  | 1 | 0/3 |  |
+
+判定：溜走后没有剩余，还差 1 次；提示一：到第二个敌人前要有 4 次：两手各 1 次，溜走 1 次，再留 1 次；提示二：留一手：上限和余量各加 1。休息：补 1 次，但不超过上限，满了不存
+
+**所选**
+
+| # | 步骤 | 遭遇 | 手序 | 本次消耗 | 余量/上限 | 物品 |
+|---:|---|---:|---:|---:|---|---|
+| 1 | 偷袭开战 | 1 |  | 1 | 2/3 |  |
+| 2 | 构造胜利 | 0 |  | 0 | 2/3 |  |
+| 3 | 选留一手 | 0 |  | 0 | 3/4 |  |
+| 4 | 休息 | 0 |  | 0 | 4/4 |  |
+| 5 | 遇第二个敌人 | 2 |  | 0 | 4/4 |  |
+| 6 | 偷取 | 2 | 1 | 1 | 3/4 | 银块 |
+| 7 | 取物 | 2 |  | 0 | 3/4 | 银块 |
+| 8 | 整理回页 | 2 |  | 0 | 3/4 |  |
+| 9 | 偷取 | 2 | 2 | 1 | 2/4 | 墓碑碎块 |
+| 10 | 取物 | 2 |  | 0 | 2/4 | 墓碑碎块 |
+| 11 | 整理回页 | 2 |  | 0 | 2/4 |  |
+| 12 | 付费溜走 | 2 |  | 1 | 1/4 |  |
+
+判定：达成：两件都在身上，溜走后还剩机会；提示一：；提示二：
+
+（达标后无提示）
+
+### 反例（留一手+休息起步）
+
+| 做法 | 带走 | 离场 | 余量 | 判定 |
+|---|---|---|---|---|
+| 只拿一件就溜走 | 银块（silver_nugget） | 付费溜走 | 2/4 | 这次遭遇只带走了 1 件，要两件不同的 |
+| 拿两件丢一件再溜走 | 墓碑碎块（gravestone_shard） | 付费溜走 | 1/4 | 这次遭遇只带走了 1 件，要两件不同的 |
+| 一件不偷免费逃跑 |  | 免费逃跑 | 4/4 | 这次遭遇只带走了 0 件，要两件不同的 |
+| 拿两件后迎战 | 银块（silver_nugget）、墓碑碎块（gravestone_shard） | 开战 | 2/4 | 迎战不算溜走 |
+
+隔离核对：随机流 不变 · 物品编号 不变 · user:// 不变
+== table6a5c9a392.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+## P07-T19 A1 · E1 眼力两手分支表
+
+样本种子（L2-15 `find_seed`）：E1 `20261222`，E2 `20261627`，E3 `20261222`。初始机会 3，开眼力，无踩点、洞察、暗记。
+
+| # | 第 1 手给 | 拿 | 第 2 手给 | 拿 | 剩余机会 | 战后战利品 | 判定 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 伤药 #13、制式短剑 #11 | 伤药 #13 | 制式短剑 #12、制式短剑 #11 | 制式短剑 #12 | 1 | 制式短剑 #11、小背包 #14 | 未达成（target） |
+| 2 | 伤药 #13、制式短剑 #11 | 伤药 #13 | 制式短剑 #12、制式短剑 #11 | 制式短剑 #11 | 1 | 制式短剑 #12、小背包 #14 | 未达成（target） |
+| 3 | 伤药 #13、制式短剑 #11 | 制式短剑 #11 | 伤药 #13、制式短剑 #12 | 伤药 #13 | 1 | 制式短剑 #12、小背包 #14 | 未达成（target） |
+| 4 | 伤药 #13、制式短剑 #11 | 制式短剑 #11 | 伤药 #13、制式短剑 #12 | 制式短剑 #12 | 1 | 伤药 #13、小背包 #14 | 达成 |
+
+## 对照（同条件，各自新副本）
+
+| 路线 | 步骤 | 付费 | 保留 | 丢掉 | 战后战利品 | 判定 | 一级提示 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 原样直接获胜 | finish | 0 | 0 | 0 | 制式短剑 #11、制式短剑 #12、伤药 #13、小背包 #14 | 未达成（paid, kept） | 差在机会：这次花了 0 次，每次都要偷到并留下一件，恰好 2 次；差在保留件数：留下 0 件，要 2 件不同的 |
+| 两把剑（达成） | steal → pick 11 → steal → pick 12 → finish | 2 | 2 | 0 | 伤药 #13、小背包 #14 | 达成（无缺口） | — |
+| 拿到伤药后再取剑 | steal → pick 13 → steal → pick 11 → finish | 2 | 2 | 0 | 制式短剑 #12、小背包 #14 | 未达成（target） | 差在伤药的去向：它要留在战后战利品里，不能在战前拿走 |
+| 只拿一件就结算 | steal → pick 11 → finish | 1 | 1 | 0 | 制式短剑 #12、伤药 #13、小背包 #14 | 未达成（paid, kept） | 差在机会：这次花了 1 次，每次都要偷到并留下一件，恰好 2 次；差在保留件数：留下 1 件，要 2 件不同的 |
+| 取两件后丢一件 | steal → pick 11 → steal → pick 12 → drop 12 → finish | 2 | 1 | 1 | 伤药 #13、小背包 #14 | 未达成（kept） | 差在保留件数：留下 1 件，要 2 件不同的 |
+| 第三手失手转迎战 | steal → pick 11 → steal → pick 12 → steal → finish | 3 | 2 | 0 | 伤药 #13、小背包 #14 | 未达成（paid, miss） | 差在机会：这次花了 3 次，每次都要偷到并留下一件，恰好 2 次 |
+| E3 查空后获胜 | steal → finish | 0 | 0 | 0 | 小背包 #31、制式券 #32、伤药 #33 | 未达成（paid, kept） | 差在机会：这次花了 0 次，每次都要偷到并留下一件，恰好 2 次；差在保留件数：留下 0 件，要 2 件不同的 |
+
+## 判题事件（达成路线）
+
+- `["face",1,"E1"]`
+- `["steal",1,1,100,74,true,2]`
+- `["pick",1,1,"s1:R1:m1:E1:loot#11"]`
+- `["steal",1,2,70,8,true,1]`
+- `["pick",1,2,"s1:R1:m1:E1:loot#12"]`
+- `["won",1,2]`
+- 制式短剑 #11：战前拿走并保留（第 1 手）；花 1 次机会
+- 制式短剑 #12：战前拿走并保留（第 2 手）；花 1 次机会
+- 伤药 #13：战后战利品；第 1、2 手给过，没拿
+- 小背包 #14：战后战利品；不进偷取池，照原样结算
+
+隔离核对：随机流 不变 · 物品编号 不变 · user:// 不变
+== zh373d10c7e.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+STEP 1/28 start
+   ok  opens on the trial, goal folded, 2/3 after the ambush, the upgrade offers keep one back
+   ok  focus on the first card
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_01_start.png
+STEP 2/28 try
+   ok  the goal is shown
+   ok  before the second foe: no verdict yet
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_02_try.png
+STEP 3/28 keyboard_keep
+   ok  keep one back by the keyboard: 3/4, the rest is next, focus on it
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_03_keyboard_keep.png
+STEP 4/28 rest_cancel
+   ok  cancelled: nothing back, the rest still open
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_04_rest_cancel.png
+STEP 5/28 rest
+   ok  rested: 4/4, the second foe
+   ok  free escape and slip greyed for now
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_05_rest.png
+STEP 6/28 steal_one
+   ok  hand 1: 3/4, take it
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_06_steal_one.png
+STEP 7/28 busy
+   ok  another hand before taking: refused, nothing spent
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_07_busy.png
+STEP 8/28 take_one
+   ok  taken: in hand, tidy next
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_08_take_one.png
+STEP 9/28 resend
+   ok  the same confirm again: nothing charged again
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_09_resend.png
+STEP 10/28 tidy_one
+   ok  tidied: hand 2 open, free escape closed
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_10_tidy_one.png
+STEP 11/28 steal_two
+   ok  hand 2: 2/4
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_11_steal_two.png
+STEP 12/28 take_two
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_12_take_two.png
+STEP 13/28 tidy_two
+   ok  both in hand: not left yet
+     还没离开：要付费溜走
+     每一步（本次消耗 · 余量/上限）
+     1. 偷袭开战 · 扣 1 · 2/3
+     2. 胜利 · 扣 0 · 2/3
+     3. 选留一手 · 扣 0 · 3/4
+     4. 休息 · 扣 0 · 4/4
+     5. 遇到第二个敌人 · 扣 0 · 4/4
+     6. 偷取第 1 手 · 扣 1 · 3/4
+     7. 取物 银块 · 扣 0 · 3/4
+     8. 整理回页 · 扣 0 · 3/4
+     9. 偷取第 2 手 · 扣 1 · 2/4
+     10. 取物 墓碑碎块 · 扣 0 · 2/4
+     11. 整理回页 · 扣 0 · 2/4
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_13_tidy_two.png
+STEP 14/28 hint_one
+   ok  hint 1: the key condition
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_14_hint_one.png
+STEP 15/28 hint_two
+   ok  hint 2: keep vs rest; no more hints
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_15_hint_two.png
+STEP 16/28 slip
+     达成：两件都在身上，溜走后还剩机会
+     每一步（本次消耗 · 余量/上限）
+     1. 偷袭开战 · 扣 1 · 2/3
+     2. 胜利 · 扣 0 · 2/3
+     3. 选留一手 · 扣 0 · 3/4
+     4. 休息 · 扣 0 · 4/4
+     5. 遇到第二个敌人 · 扣 0 · 4/4
+     6. 偷取第 1 手 · 扣 1 · 3/4
+     7. 取物 银块 · 扣 0 · 3/4
+     8. 整理回页 · 扣 0 · 3/4
+     9. 偷取第 2 手 · 扣 1 · 2/4
+     10. 取物 墓碑碎块 · 扣 0 · 2/4
+     11. 整理回页 · 扣 0 · 2/4
+     12. 付费溜走 · 扣 1 · 1/4
+     对照：同一首战，其他牌并休息
+     原样：到第二敌前 3/3 · 取完两件 1/3 · 溜走后 0/3
+     这次：到第二敌前 4/4 · 取完两件 2/4 · 溜走后 1/4
+   ok  slipped away: 1/4, met, the comparison shows 0/3
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_16_slip.png
+STEP 17/28 again
+   ok  the same foe again: free escape open, nothing left to take
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_17_again.png
+STEP 18/28 free
+   ok  free escape: 1/4 still, still met
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_18_free.png
+STEP 19/28 trip
+   ok  a new trip: 3/3
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_19_trip.png
+STEP 20/28 retry
+   ok  retry: the same first fight, 2/3, no refusal or hint
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_20_retry.png
+STEP 21/28 order
+   ok  order swapped: the first hand takes the shard
+   ok  order swapped: met as well
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_21_order.png
+STEP 22/28 other_rest
+   ok  another card and the rest: 0/3, one short
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_22_other_rest.png
+STEP 23/28 miss
+   ok  the second hand misses: charged, first thing kept, only the fight
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_23_miss.png
+STEP 24/28 empty
+   ok  an empty pool: nothing spent, stealing greyed
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_24_empty.png
+STEP 25/28 plain
+   ok  a free first fight: 3/3, keep one back not offered
+   ok  a rest at full: nothing back, nothing kept
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_25_plain.png
+STEP 26/28 close
+   ok  closed: the opener has its focus back
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_26_close.png
+STEP 27/28 reopen
+   ok  reopened: a fresh start, nothing from before
+SHOT shots373d10c7e/p07_t21_zh_large_1280x1000_27_reopen.png
+STEP 28/28 pad_back
+   ok  the pad's back closes it; the opener has its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 28 steps · 0 mismatches
+== zh6a5c9a392.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+01 open · goal folded, steal focused
+   ok  goal folded, steal key focused
+SHOT shots6a5c9a392/p07_t19_zh_large_narrow_01_open.png
+02 goal · goal unfolded
+   ok  goal unfolded
+SHOT shots6a5c9a392/p07_t19_zh_large_narrow_02_goal.png
+03 steal · two shown, 2 left
+   ok  a steal landed
+SHOT shots6a5c9a392/p07_t19_zh_large_narrow_03_steal.png
+04 pick11 · #11 taken
+   ok  #11 taken, 2 left
+SHOT shots6a5c9a392/p07_t19_zh_large_narrow_04_pick11.png
+05 steal · second steal landed
+   ok  a steal landed
+SHOT shots6a5c9a392/p07_t19_zh_large_narrow_05_steal.png
+06 pick12 · #12 taken
+   ok  #12 taken, 1 left
+SHOT shots6a5c9a392/p07_t19_zh_large_narrow_06_pick12.png
+07 win · done, 1 left
+   ok  settled
+   ok  E1: done
+SHOT shots6a5c9a392/p07_t19_zh_large_narrow_07_win.png
+08 retry · verdict cleared, 3 left
+   ok  retry: no verdict, 3 left
+SHOT shots6a5c9a392/p07_t19_zh_large_narrow_08_retry.png
+09 one · one take then the win: not yet
+   ok  one take then the win: not yet
+SHOT shots6a5c9a392/p07_t19_zh_large_narrow_09_one.png
+10 hint · first hint
+   ok  hint level 1
+SHOT shots6a5c9a392/p07_t19_zh_large_narrow_10_hint.png
+11 hint · second hint
+   ok  hint level 2
+SHOT shots6a5c9a392/p07_t19_zh_large_narrow_11_hint.png
+12 e3 · E3: empty, nothing paid
+   ok  E3: empty, nothing paid
+SHOT shots6a5c9a392/p07_t19_zh_large_narrow_12_e3.png
+13 win · E3: loot intact
+   ok  settled
+   ok  E3: the loot intact
+SHOT shots6a5c9a392/p07_t19_zh_large_narrow_13_win.png
+14 back · closed by the pad's back
+   ok  closed by the pad's back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 14 steps · 0 mismatches
+== hashes ==
+c6cc6eb43bcda0163e9744857648de30bfa5496286271ff7b940508c6642706c  shots6a5c9a392/p07_t19_zh_large_narrow_01_open.png
+3f95ef85582142077b8c6a56e48071486efab067ba1ed4afbda914f9151e0d61  shots6a5c9a392/p07_t19_zh_large_narrow_02_goal.png
+48805753a2cbaefc02b3a03dc16144eeee0cafbb0dfc699c9248ad519d77a4fd  shots6a5c9a392/p07_t19_zh_large_narrow_03_steal.png
+8cabb41ecd3b0292dd5317239b7002cbf49678a7aee637c8de7bb6eb652e7f80  shots6a5c9a392/p07_t19_zh_large_narrow_04_pick11.png
+64f20f413ea55d782421af823955034b52951332c5d5fbb941b10a1bbc71e609  shots6a5c9a392/p07_t19_zh_large_narrow_05_steal.png
+53ea5b2a0cc1cfb9d5834067fad0f381bed2840a1dc4aa8246a41c50940ae126  shots6a5c9a392/p07_t19_zh_large_narrow_06_pick12.png
+efffa1c157d7dc4c950b9baf7b69a7d928a8fda1c8fc05d567ded39590bb7d7a  shots6a5c9a392/p07_t19_zh_large_narrow_07_win.png
+3f95ef85582142077b8c6a56e48071486efab067ba1ed4afbda914f9151e0d61  shots6a5c9a392/p07_t19_zh_large_narrow_08_retry.png
+1543121bdd665a44e72c155e6ba6f7c244bbd64bb79de5c77fcdc3b3602c4c9c  shots6a5c9a392/p07_t19_zh_large_narrow_09_one.png
+05d72b23e754ce707d8b057bdd37d0e2c58571e4fbbe4abdba6cd8c9d3c7dbc6  shots6a5c9a392/p07_t19_zh_large_narrow_10_hint.png
+765ee202d4b764e66e458ad769b51245b4a1877e19f611c5bc3a45d87d86b8f0  shots6a5c9a392/p07_t19_zh_large_narrow_11_hint.png
+ff4edd78f21dbdb343871ecbf67e9991a3d41886c4a6c5437e2f307dde150506  shots6a5c9a392/p07_t19_zh_large_narrow_12_e3.png
+5503d6acbb31c875280a9ce1668a87069635efa28bb2454deaf9ce3726f2b395  shots6a5c9a392/p07_t19_zh_large_narrow_13_win.png
+2f760204584c6a7d1078e9c42b72f39420eb1a1c321bae038091699cb70feb17  shots373d10c7e/p07_t21_zh_large_1280x1000_01_start.png
+8fd8f933ffff5c8376dee5fe7fd6d697067a3ea3357a6af95670eefe0f72b040  shots373d10c7e/p07_t21_zh_large_1280x1000_02_try.png
+8f83e9b5c1937e8a2be6f3e0ab9b5665df7f1a1896003626e8b5babc8ad8a240  shots373d10c7e/p07_t21_zh_large_1280x1000_03_keyboard_keep.png
+ab92df1318f9eb85098ca40638d911457622846cd807bf76b925747667b0f4f6  shots373d10c7e/p07_t21_zh_large_1280x1000_04_rest_cancel.png
+0a7a0b5bc72c4c8cafbe79f488cfc481e8cb3e8545a5fb8d6449590bdd515924  shots373d10c7e/p07_t21_zh_large_1280x1000_05_rest.png
+6224207101c7695712b445c8fe4adfaa6e14bf20519a1704abf58248c81c0678  shots373d10c7e/p07_t21_zh_large_1280x1000_06_steal_one.png
+4008c58fe96c48598dda126fa5b8e8fba89b08d840cc5cf968939e1e860d86dc  shots373d10c7e/p07_t21_zh_large_1280x1000_07_busy.png
+500d0eba16d1dd6d02ea4e343803c66faf5c472511130a66f741fcee57393da3  shots373d10c7e/p07_t21_zh_large_1280x1000_08_take_one.png
+915a443ccb3f3dacca9d2bff8fccc022d8df5ba7676d7d6e738fa80b8a5c2e65  shots373d10c7e/p07_t21_zh_large_1280x1000_09_resend.png
+30e6a688896f4261a187cfebc4183fb7e23a7339c733d61b263ba115164d6063  shots373d10c7e/p07_t21_zh_large_1280x1000_10_tidy_one.png
+1b3cca2d14067cd28b6213ca783cd6651b1506be3544571025396e15273c1eb0  shots373d10c7e/p07_t21_zh_large_1280x1000_11_steal_two.png
+b45e11c6791229da094fadfb027a0e355b306732418a7ccbb9129db87d0eae44  shots373d10c7e/p07_t21_zh_large_1280x1000_12_take_two.png
+c56aaa92df195d186232c3c1957c45ddcd8ede638d53b738fdcfd8ace9949caa  shots373d10c7e/p07_t21_zh_large_1280x1000_13_tidy_two.png
+d90559c0c4b2e786c5b3693cae9828b02f87a11006aac465e0a143d65dc4f8a9  shots373d10c7e/p07_t21_zh_large_1280x1000_14_hint_one.png
+ff6ee9726721f44e5b1bbd5289aaab3b2b2085d34f76678cc9b1bce8a51cb41b  shots373d10c7e/p07_t21_zh_large_1280x1000_15_hint_two.png
+fbeffeea1fbd134cca766d94c7e111ddf61f046be53ee8994337ee44bef68586  shots373d10c7e/p07_t21_zh_large_1280x1000_16_slip.png
+3a182348cf066ea2ad8e41a6a27edcd3f7066536d01cdf296e80d09d906397b3  shots373d10c7e/p07_t21_zh_large_1280x1000_17_again.png
+bfefe1a9e9d441a6a8ce986d9b92121f1ba7d02acd1b40605e06292acbff673c  shots373d10c7e/p07_t21_zh_large_1280x1000_18_free.png
+214fcf55482e223977ae157bd333c8f0bbc0b7301ed43a912b1c3c28be52621b  shots373d10c7e/p07_t21_zh_large_1280x1000_19_trip.png
+383d9eb05885789ca1203fdbaae6c099b34dd9e97560f289e5c988d6711ac1fe  shots373d10c7e/p07_t21_zh_large_1280x1000_20_retry.png
+c5ae230cdff70f6a1adfabeefeae2cb485ef87abbd508357859ecb50c6910005  shots373d10c7e/p07_t21_zh_large_1280x1000_21_order.png
+27e6b3b4b076e72b8601a08c3573e778e6ed2d0b2a0b402b7aeb4b131a6b401c  shots373d10c7e/p07_t21_zh_large_1280x1000_22_other_rest.png
+2148832e1e89156910f775c3985b51c8f4d3144a1b87242e4d00b6a38de17a4b  shots373d10c7e/p07_t21_zh_large_1280x1000_23_miss.png
+6d977949a1de28758d84c319a84d8e887a96e144b0e579a74a39aee2ddbe2d4c  shots373d10c7e/p07_t21_zh_large_1280x1000_24_empty.png
+eaac0c6cf59ab6622093c3911cc03615550efdf88e7a37d819983966fce0c468  shots373d10c7e/p07_t21_zh_large_1280x1000_25_plain.png
+b4c7bd1742b9dd3c7d2f2ec8d4fdb2c348209d189b8ca753026d972ecafefe3e  shots373d10c7e/p07_t21_zh_large_1280x1000_26_close.png
+2f760204584c6a7d1078e9c42b72f39420eb1a1c321bae038091699cb70feb17  shots373d10c7e/p07_t21_zh_large_1280x1000_27_reopen.png
+import72b7322c6 0
+test72b7322c6 0
+== test72b7322c6.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/run/test_p07_trial_revisit」的套件：1 个
+最慢套件（仅计方法执行时间）
+  633.4 ms  39 项  res://tests/run/test_p07_trial_revisit.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  39 项断言，1 个套件，耗时 768 ms
+======================================================

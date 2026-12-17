@@ -84,3 +84,8 @@ fix-05 的 [#1745](https://github.com/oZlUche/packsoudc/pull/1745) f39749c12 单
 ### 12 月 17 日 · T16 单独待修，限测试工具
 
 [#1752](https://github.com/oZlUche/packsoudc/pull/1752) b406dd545，[三组独立对照](../../../reports/testing/2026-12-17-qa-star-loss.md)。默认无头测试 12 条、回放 6 条不可逆变换，恢复尺寸与图形路径均为 0。建议另派 tests/ui/test_p07_trial_star.gd 和 tools/p07/p07_trial_star.gd，核送键前尺寸、焦点、971 项及 21 步回放，不能过滤错误。待单独认领、分支、PR 和复测，不并入 fix-02 的 T12。
+
+<a id="t21-input"></a>
+### T21 无头回放 · 12 月 17 日
+
+[T21 #1760](https://github.com/oZlUche/packsoudc/blob/373d10c7ecf7167592f30507c99fced80b17e4b1/docs/collaboration/推进/工作中/claude-2/P07-T21.md)，窗口 f2198d06d、回放 9cbf3871e、记录 373d10c7e。开发者报告 Godot 4.7.1 无头 `-s res://tools/p07/p07_trial_ledger.gd -- --replay` 28 步匹配、退出 0，送键仍报 4 条 det == 0。主线图形回放未见，未独立重跑无头。请对照 [T16](#t16-input) 核无头尺寸、焦点和送键前变换。期望路径与断言保留、无变换错误。不扩大 T12、T16 已派范围。 [本轮记录](../../../reports/testing/2026-12-17-p07-theft-ledger.md)
