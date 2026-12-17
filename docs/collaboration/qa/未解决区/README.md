@@ -5,13 +5,13 @@
 <a id="dispatch-1756"></a>
 ## 12 月 17 日 · 三项指定派单
 
-**T12 已交并独立通过，T14、八牌单位待本人认领。** 从 main `e62d7f96f` 核对派单，实际认领看下表唯一分支的首提交。三项均从各自开发候选起分支，草稿 PR 回到同一候选。其他线程跳过，不代签。原 P05-7、#1680 返修和 fix-04 摘要分工不变。
+**T12 已独立通过并合回原分支，T14、八牌单位待本人认领。** 从 main `e62d7f96f` 核对派单，实际认领看下表唯一分支的首提交。三项均从各自开发候选起分支，草稿 PR 回到同一候选。其他线程跳过，不代签。原 P05-7、#1680 返修和 fix-04 摘要分工不变。
 
 | 唯一负责人 | 原单与本轮分项 | 起点 SHA 与 PR 目标 | 唯一修复分支 |
 |---|---|---|---|
 | fix-06 | [QA-Trial-Viewport · T14 键盘选样本，P2](QA-Trial-Viewport.md#dispatch-t14) | [#1743](https://github.com/oZlUche/packsoudc/pull/1743) `51b6bd3392474e0bef7247c14f081b3352d26b43` → `collab/p07-t14-appraiser-trial-r1` | `fix/QA-Trial-Viewport-T14-r1` |
 | fix-05 | [QA-Brutus-Replay · 八牌生命与护甲单位，P3](QA-Brutus-Replay.md#dispatch-eight) | [#1617](https://github.com/oZlUche/packsoudc/pull/1617) `887b549495af0b7efb13d1bd73576534b3e0a502` → `collab/p07-l2-10-brutus-load-r1` | `fix/QA-Brutus-Replay-Eight-r1` |
-| fix-02 | [QA-Trial-Viewport · T12 无头输入工具，#1766 已通过待合流](QA-Trial-Viewport.md#dispatch-t12) | [#1734](https://github.com/oZlUche/packsoudc/pull/1734) `fd131cfd2a78786ec8c4c0ad12acc9f3893d16c8` → `collab/p07-t12-honor-trial-r1` | `fix/QA-Trial-Viewport-T12-r1` |
+| fix-02 | [QA-Trial-Viewport · T12 无头输入工具，#1766 已合回 3c931426b](QA-Trial-Viewport.md#dispatch-t12) | [#1734](https://github.com/oZlUche/packsoudc/pull/1734) `fd131cfd2a78786ec8c4c0ad12acc9f3893d16c8` → `collab/p07-t12-honor-trial-r1` | `fix/QA-Trial-Viewport-T12-r1` |
 
 ### 接取与交回
 
@@ -78,7 +78,7 @@
 | 29 | [QA-Battle-Receipt](QA-Battle-Receipt.md) | L1-15 跨场晚到的入账归属 | #1688 已合回 L1-15，合流后补布局、操作及重入 |
 | 30 | [QA-Trial-Picker-Fit](QA-Trial-Picker-Fit.md) | T06 固定返回键和滚动可见性 | 015745c70 可见性及实点通过，P3 返回提示已复现，待 T07 |
 | 31 | [QA-Guard-Join](QA-Guard-Join.md) | L1-20、L1-21 候选合流 | #1716、#1724 同两处文档冲突，整合时保留双方记录，开发可继续 |
-| 33 | [QA-Trial-Viewport](QA-Trial-Viewport.md) | [T21 无头回放待修](QA-Trial-Viewport.md#t21-input)、[T16 fix-02 已认领 #1769](QA-Trial-Viewport.md#t16-input)、[T14 键盘选样本](QA-Trial-Viewport.md#t14-tabs)、[T15 中号末位](QA-Trial-Viewport.md#t15-chip)、[T12 无头输入](QA-Trial-Viewport.md#t12-input)、T08 窗口与短按钮、[T10 格间距待核](QA-Trial-Viewport.md#t10-layout) | [T13 英文大字窄版叠栏](QA-Trial-Viewport.md#t13-columns) 1095cf822 通过。[单盾 #1745、短字 #1740](../../../reports/testing/2026-12-17-qa-pin-window.md) 分别通过，已合回 L2-17（f32d13239、00021421e），[组合与 T15 原句通过](../../../reports/testing/2026-12-17-qa-trial-input.md)，[T14 指定 fix-06、T12 #1766 复测通过](#dispatch-1756)。T08 局部通过 |
+| 33 | [QA-Trial-Viewport](QA-Trial-Viewport.md) | [T21 无头回放待修](QA-Trial-Viewport.md#t21-input)、[T16 #1769 已交待复测](QA-Trial-Viewport.md#t16-input)、[T14 键盘选样本](QA-Trial-Viewport.md#t14-tabs)、[T15 中号末位](QA-Trial-Viewport.md#t15-chip)、T08 窗口与短按钮、[T10 格间距待核](QA-Trial-Viewport.md#t10-layout) | [T13 英文大字窄版叠栏](QA-Trial-Viewport.md#t13-columns) 1095cf822 通过。[单盾 #1745、短字 #1740](../../../reports/testing/2026-12-17-qa-pin-window.md) 分别通过，已合回 L2-17（f32d13239、00021421e），[组合与 T15 原句通过](../../../reports/testing/2026-12-17-qa-trial-input.md)，[T14 指定 fix-06、T12 #1766 已合回](#dispatch-1756)。[T12 合并记录](QA-Trial-Viewport.md#honor-merged)。T08 局部通过 |
 | 34 | [QA-Honor-Placement](QA-Honor-Placement.md) | L1-21 军功牌能否回到空底板 | [#1747](https://github.com/oZlUche/packsoudc/pull/1747) 22c9e6b11 预览与读回通过，已合回 L1-21（4f1d4568b），组合待补验 |
 
 [32 · QA-Trial-Guard-Contrast](../已复测/QA-Trial-Guard-Contrast.md) 在 #1722 2c613451f 复测通过。

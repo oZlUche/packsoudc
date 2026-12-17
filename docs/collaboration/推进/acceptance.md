@@ -2,6 +2,28 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dodge-revisit"></a>
+## P07 · 假退、负重、再挑战与预查
+
+[主线定向证据](../../reports/testing/2026-12-17-p07-dodge-risk.md) · [新任务和顺序](发布/README.md#trials)。只确认相应演练范围，正式战斗和阶段整合另验。
+
+### [T22 #1765](https://github.com/oZlUche/packsoudc/blob/1b7d602c7b5cb457cc2e11c4de5e5993b607f972/docs/collaboration/推进/工作中/claude-1/P07-T22.md) · 代码 df382bf58
+
+接受演练交件。沿用 L2-17 玩家可见的「假退」，设计用语「佯退」指同一动作，勿增设技能或修改共享字集。追加 E 的损失 5 是固定输入。判定看独立来袭与必闪回执，跳过事件不掷，拆成独立出手后按新的事件顺序扣必闪。猜测只作反馈，拆分样本仅作对照，不能靠总失血相同判达标。开发者全量命令退出 1，不用作阶段通过证据。
+
+### [T28 #1763](https://github.com/oZlUche/packsoudc/blob/75b9262746e1e72c472870cd16c2a70d140afb68/docs/collaboration/推进/工作中/claude-3/P07-T28.md) · 代码 1ca91c39d
+
+接受交件。头 `75b926274` 只补简报和证据，沿用[上轮窗口验证](#revisit-window)。
+
+1. 原样固定直接去 B，另一栏允许玩家逐步自由选路，不预制三条路线按钮。
+2. 仅成功改变状态的操作进入可撤销历史。拒绝、重复和过期都要显示原因，重发可回看原结果，不生成新的撤销步。
+3. 本题要求结束时随机应变至少 1。零余量仍可以免费脱身，仅作对照。丢首件可在整理时做，溜走后无需为此新增丢弃入口。
+4. 认可简报中标题、目标和按键。使用模块现有「逃跑（免费）」说明本次无需付次，与普通概率逃跑分开，换敌仅作演练样本。
+
+### 续接
+
+[T21 #1760](https://github.com/oZlUche/packsoudc/pull/1760) 保留[首次溜走的结算和对照范围](#theft-ledger)。[QA-Trial-Viewport](../qa/未解决区/QA-Trial-Viewport.md#t21-input) 只影响无头回放。[T24](https://github.com/oZlUche/packsoudc/pull/1772) 须按原委托件的身份判题，换掉同名另一件可达标。[T25](https://github.com/oZlUche/packsoudc/pull/1771) 只按实际触发时刻判冷却。[T29](https://github.com/oZlUche/packsoudc/pull/1768) 比较相同搜索序号的实际降幅，旧槽回看不能占新次数。交件按各自发布顺序续接。
+
 <a id="revisit-window"></a>
 ## P07 · 伤药交件和原地再挑战窗口
 

@@ -1,0 +1,935 @@
+1b7d602c7b5cb457cc2e11c4de5e5993b607f972
+import1b7d602c7 0
+test1b7d602c7 0
+table1b7d602c7 0
+zh1b7d602c7 0
+== test1b7d602c7.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+只跑含「/test_p07_trial_dodge」的套件：2 个
+最慢套件（仅计方法执行时间）
+  482.8 ms  540 项  res://tests/ui/test_p07_trial_dodge_ui.gd
+  6.6 ms  39 项  res://tests/run/test_p07_trial_dodge.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  579 项断言，2 个套件，耗时 1152 ms
+======================================================
+== table1b7d602c7.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+## P07-T22 逐步回执
+
+安德烈乌斯 01S4、借势 1 份、开场 1 层、耐力 4/10，无躲藏、识破、补层。损失为原防御后的输入，三段合成一次出手；可闪事件的取样固定在事件上（原题 99），必闪与跳过的事件不掷。
+
+### 原题
+
+| 事件 | 类型 · 段 · 输入损失 · 取样 | 普通开战 | 假退 |
+| --- | --- | --- | --- |
+| A `T22-A` | dot · 1 · 2 · — | 不判定，扣 2，+0 耐力，层 1→1，必闪 0→0 | 不判定，扣 2，+0 耐力，层 1→1，必闪 2→2 |
+| B `T22-B` | hit · 3 · 9 · 99 | 没闪过 取样 99/5%，扣 9，+0 耐力，层 1→1，必闪 0→0 | 必闪，扣 0，+3 耐力，层 1→1，必闪 2→1 |
+| C `T22-C` | undodgeable · 1 · 4 · — | 不判定，扣 4，+0 耐力，层 1→1，必闪 0→0 | 不判定，扣 4，+0 耐力，层 1→1，必闪 1→1 |
+| D `T22-D` | hit · 1 · 6 · 99 | 没闪过 取样 99/5%，扣 6，+0 耐力，层 1→1，必闪 0→0 | 必闪，扣 0，+3 耐力，层 1→1，必闪 1→0 |
+
+- 普通开战：未达成；扣 21，实回 0，剩 1 层、必闪 0；缺口 ["not_sure","regain"]；一级提示：B 没有靠必闪避开；D 没有靠必闪避开；借势实回 0，比 6 少 6
+- 假退：达成；扣 6，实回 6，剩 1 层、必闪 0；缺口 []；一级提示：—
+- 差集（假退对普通开战）：[{"layers":[1,1],"loss":[9,0],"name":"B","src":["roll_miss","sure"],"stamina":[0,3]},{"layers":[1,1],"loss":[6,0],"name":"D","src":["roll_miss","sure"],"stamina":[0,3]}]
+
+### A、B 对调
+
+| 事件 | 类型 · 段 · 输入损失 · 取样 | 普通开战 | 假退 |
+| --- | --- | --- | --- |
+| B `T22-B` | hit · 3 · 9 · 99 | 没闪过 取样 99/5%，扣 9，+0 耐力，层 1→1，必闪 0→0 | 必闪，扣 0，+3 耐力，层 1→1，必闪 2→1 |
+| A `T22-A` | dot · 1 · 2 · — | 不判定，扣 2，+0 耐力，层 1→1，必闪 0→0 | 不判定，扣 2，+0 耐力，层 1→1，必闪 1→1 |
+| C `T22-C` | undodgeable · 1 · 4 · — | 不判定，扣 4，+0 耐力，层 1→1，必闪 0→0 | 不判定，扣 4，+0 耐力，层 1→1，必闪 1→1 |
+| D `T22-D` | hit · 1 · 6 · 99 | 没闪过 取样 99/5%，扣 6，+0 耐力，层 1→1，必闪 0→0 | 必闪，扣 0，+3 耐力，层 1→1，必闪 1→0 |
+
+- 普通开战：未达成；扣 21，实回 0，剩 1 层、必闪 0；缺口 ["not_sure","regain"]；一级提示：B 没有靠必闪避开；D 没有靠必闪避开；借势实回 0，比 6 少 6
+- 假退：达成；扣 6，实回 6，剩 1 层、必闪 0；缺口 []；一级提示：—
+- 差集（假退对普通开战）：[{"layers":[1,1],"loss":[9,0],"name":"B","src":["roll_miss","sure"],"stamina":[0,3]},{"layers":[1,1],"loss":[6,0],"name":"D","src":["roll_miss","sure"],"stamina":[0,3]}]
+
+### C 放最后
+
+| 事件 | 类型 · 段 · 输入损失 · 取样 | 普通开战 | 假退 |
+| --- | --- | --- | --- |
+| A `T22-A` | dot · 1 · 2 · — | 不判定，扣 2，+0 耐力，层 1→1，必闪 0→0 | 不判定，扣 2，+0 耐力，层 1→1，必闪 2→2 |
+| B `T22-B` | hit · 3 · 9 · 99 | 没闪过 取样 99/5%，扣 9，+0 耐力，层 1→1，必闪 0→0 | 必闪，扣 0，+3 耐力，层 1→1，必闪 2→1 |
+| D `T22-D` | hit · 1 · 6 · 99 | 没闪过 取样 99/5%，扣 6，+0 耐力，层 1→1，必闪 0→0 | 必闪，扣 0，+3 耐力，层 1→1，必闪 1→0 |
+| C `T22-C` | undodgeable · 1 · 4 · — | 不判定，扣 4，+0 耐力，层 1→1，必闪 0→0 | 不判定，扣 4，+0 耐力，层 1→1，必闪 0→0 |
+
+- 普通开战：未达成；扣 21，实回 0，剩 1 层、必闪 0；缺口 ["not_sure","regain"]；一级提示：B 没有靠必闪避开；D 没有靠必闪避开；借势实回 0，比 6 少 6
+- 假退：达成；扣 6，实回 6，剩 1 层、必闪 0；缺口 []；一级提示：—
+- 差集（假退对普通开战）：[{"layers":[1,1],"loss":[9,0],"name":"B","src":["roll_miss","sure"],"stamina":[0,3]},{"layers":[1,1],"loss":[6,0],"name":"D","src":["roll_miss","sure"],"stamina":[0,3]}]
+
+### B 拆成三次（只作对照）
+
+| 事件 | 类型 · 段 · 输入损失 · 取样 | 普通开战 | 假退 |
+| --- | --- | --- | --- |
+| A `T22-A` | dot · 1 · 2 · — | 不判定，扣 2，+0 耐力，层 1→1，必闪 0→0 | 不判定，扣 2，+0 耐力，层 1→1，必闪 2→2 |
+| B1 `T22-B1` | hit · 1 · 3 · 99 | 没闪过 取样 99/5%，扣 3，+0 耐力，层 1→1，必闪 0→0 | 必闪，扣 0，+3 耐力，层 1→1，必闪 2→1 |
+| B2 `T22-B2` | hit · 1 · 3 · 99 | 没闪过 取样 99/5%，扣 3，+0 耐力，层 1→1，必闪 0→0 | 必闪，扣 0，+3 耐力，层 1→1，必闪 1→0 |
+| B3 `T22-B3` | hit · 1 · 3 · 99 | 没闪过 取样 99/5%，扣 3，+0 耐力，层 1→1，必闪 0→0 | 没闪过 取样 99/5%，扣 3，+0 耐力，层 1→1，必闪 0→0 |
+| C `T22-C` | undodgeable · 1 · 4 · — | 不判定，扣 4，+0 耐力，层 1→1，必闪 0→0 | 不判定，扣 4，+0 耐力，层 1→1，必闪 0→0 |
+| D `T22-D` | hit · 1 · 6 · 99 | 没闪过 取样 99/5%，扣 6，+0 耐力，层 1→1，必闪 0→0 | 没闪过 取样 99/5%，扣 6，+0 耐力，层 1→1，必闪 0→0 |
+
+- 普通开战：对照；扣 21，实回 0，剩 1 层、必闪 0；缺口 ["not_sure","regain"]；一级提示：B1 没有靠必闪避开；B2 没有靠必闪避开；B3 没有靠必闪避开；D 没有靠必闪避开；借势实回 0，比 6 少 6
+- 假退：对照；扣 15，实回 6，剩 1 层、必闪 0；缺口 ["not_sure"]；一级提示：B3 没有靠必闪避开；D 没有靠必闪避开
+- 差集（假退对普通开战）：[{"layers":[1,1],"loss":[3,0],"name":"B1","src":["roll_miss","sure"],"stamina":[0,3]},{"layers":[1,1],"loss":[3,0],"name":"B2","src":["roll_miss","sure"],"stamina":[0,3]}]
+
+### 追加 E（取样 4）（只作对照）
+
+| 事件 | 类型 · 段 · 输入损失 · 取样 | 普通开战 | 假退 |
+| --- | --- | --- | --- |
+| A `T22-A` | dot · 1 · 2 · — | 不判定，扣 2，+0 耐力，层 1→1，必闪 0→0 | 不判定，扣 2，+0 耐力，层 1→1，必闪 2→2 |
+| B `T22-B` | hit · 3 · 9 · 99 | 没闪过 取样 99/5%，扣 9，+0 耐力，层 1→1，必闪 0→0 | 必闪，扣 0，+3 耐力，层 1→1，必闪 2→1 |
+| C `T22-C` | undodgeable · 1 · 4 · — | 不判定，扣 4，+0 耐力，层 1→1，必闪 0→0 | 不判定，扣 4，+0 耐力，层 1→1，必闪 1→1 |
+| D `T22-D` | hit · 1 · 6 · 99 | 没闪过 取样 99/5%，扣 6，+0 耐力，层 1→1，必闪 0→0 | 必闪，扣 0，+3 耐力，层 1→1，必闪 1→0 |
+| E `T22-E` | hit · 1 · 5 · 4 | 概率闪过 取样 4/5%，扣 0，+3 耐力，层 1→0，必闪 0→0 | 概率闪过 取样 4/5%，扣 0，+0 耐力，层 1→0，必闪 0→0 |
+
+- 普通开战：对照；扣 21，实回 3，剩 0 层、必闪 0；缺口 ["not_sure","regain","layers"]；一级提示：B 没有靠必闪避开；D 没有靠必闪避开；E 没有靠必闪避开；借势实回 3，比 6 少 3；最后剩 0 层，要留 1 层
+- 假退：对照；扣 6，实回 6，剩 0 层、必闪 0；缺口 ["not_sure","layers"]；一级提示：E 没有靠必闪避开；最后剩 0 层，要留 1 层
+- 差集（假退对普通开战）：[{"layers":[1,1],"loss":[9,0],"name":"B","src":["roll_miss","sure"],"stamina":[0,3]},{"layers":[1,1],"loss":[6,0],"name":"D","src":["roll_miss","sure"],"stamina":[0,3]},{"layers":[0,0],"loss":[0,0],"name":"E","src":["chance","chance"],"stamina":[3,0]}]
+
+### 追加 E（取样 5）（只作对照）
+
+| 事件 | 类型 · 段 · 输入损失 · 取样 | 普通开战 | 假退 |
+| --- | --- | --- | --- |
+| A `T22-A` | dot · 1 · 2 · — | 不判定，扣 2，+0 耐力，层 1→1，必闪 0→0 | 不判定，扣 2，+0 耐力，层 1→1，必闪 2→2 |
+| B `T22-B` | hit · 3 · 9 · 99 | 没闪过 取样 99/5%，扣 9，+0 耐力，层 1→1，必闪 0→0 | 必闪，扣 0，+3 耐力，层 1→1，必闪 2→1 |
+| C `T22-C` | undodgeable · 1 · 4 · — | 不判定，扣 4，+0 耐力，层 1→1，必闪 0→0 | 不判定，扣 4，+0 耐力，层 1→1，必闪 1→1 |
+| D `T22-D` | hit · 1 · 6 · 99 | 没闪过 取样 99/5%，扣 6，+0 耐力，层 1→1，必闪 0→0 | 必闪，扣 0，+3 耐力，层 1→1，必闪 1→0 |
+| E `T22-E` | hit · 1 · 5 · 5 | 没闪过 取样 5/5%，扣 5，+0 耐力，层 1→1，必闪 0→0 | 没闪过 取样 5/5%，扣 5，+0 耐力，层 1→1，必闪 0→0 |
+
+- 普通开战：对照；扣 26，实回 0，剩 1 层、必闪 0；缺口 ["not_sure","regain"]；一级提示：B 没有靠必闪避开；D 没有靠必闪避开；E 没有靠必闪避开；借势实回 0，比 6 少 6
+- 假退：对照；扣 11，实回 6，剩 1 层、必闪 0；缺口 ["not_sure"]；一级提示：E 没有靠必闪避开
+- 差集（假退对普通开战）：[{"layers":[1,1],"loss":[9,0],"name":"B","src":["roll_miss","sure"],"stamina":[0,3]},{"layers":[1,1],"loss":[6,0],"name":"D","src":["roll_miss","sure"],"stamina":[0,3]}]
+
+### 起手耐力 6/10
+
+| 事件 | 类型 · 段 · 输入损失 · 取样 | 普通开战 | 假退 |
+| --- | --- | --- | --- |
+| A `T22-A` | dot · 1 · 2 · — | 不判定，扣 2，+0 耐力，层 1→1，必闪 0→0 | 不判定，扣 2，+0 耐力，层 1→1，必闪 2→2 |
+| B `T22-B` | hit · 3 · 9 · 99 | 没闪过 取样 99/5%，扣 9，+0 耐力，层 1→1，必闪 0→0 | 必闪，扣 0，+3 耐力，层 1→1，必闪 2→1 |
+| C `T22-C` | undodgeable · 1 · 4 · — | 不判定，扣 4，+0 耐力，层 1→1，必闪 0→0 | 不判定，扣 4，+0 耐力，层 1→1，必闪 1→1 |
+| D `T22-D` | hit · 1 · 6 · 99 | 没闪过 取样 99/5%，扣 6，+0 耐力，层 1→1，必闪 0→0 | 必闪，扣 0，+1 耐力，层 1→1，必闪 1→0 |
+
+- 普通开战：未达成；扣 21，实回 0，剩 1 层、必闪 0；缺口 ["not_sure","regain"]；一级提示：B 没有靠必闪避开；D 没有靠必闪避开；借势实回 0，比 6 少 6
+- 假退：未达成；扣 6，实回 4，剩 1 层、必闪 0；缺口 ["regain"]；一级提示：借势实回 4，比 6 少 2
+- 差集（假退对普通开战）：[{"layers":[1,1],"loss":[9,0],"name":"B","src":["roll_miss","sure"],"stamina":[0,3]},{"layers":[1,1],"loss":[6,0],"name":"D","src":["roll_miss","sure"],"stamina":[0,1]}]
+
+隔离核对：随机流 不变 · 物品编号 不变 · user:// 不变
+== zh1b7d602c7.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+01 open · goal folded, no plan
+   ok  goal folded, no plan, the feint key focused
+SHOT shots1b7d602c7/p07_t22_zh_large_narrow_01_open.png
+02 goal · goal unfolded
+   ok  goal unfolded
+SHOT shots1b7d602c7/p07_t22_zh_large_narrow_02_goal.png
+03 guess · B and D guessed
+   ok  B and D guessed
+SHOT shots1b7d602c7/p07_t22_zh_large_narrow_03_guess.png
+04 feint · feint chosen
+   ok  feint chosen
+SHOT shots1b7d602c7/p07_t22_zh_large_narrow_04_feint.png
+05 next · A revealed
+   ok  one more revealed
+SHOT shots1b7d602c7/p07_t22_zh_large_narrow_05_next.png
+06 next · B revealed: sure dodge
+   ok  one more revealed
+SHOT shots1b7d602c7/p07_t22_zh_large_narrow_06_next.png
+07 resend · B again: same receipt
+   ok  same receipt, nothing twice
+SHOT shots1b7d602c7/p07_t22_zh_large_narrow_07_resend.png
+08 all · done
+   ok  all revealed
+   ok  feint done / plain not yet
+SHOT shots1b7d602c7/p07_t22_zh_large_narrow_08_all.png
+09 plain · plain fight chosen
+   ok  plain fight chosen, old verdict gone
+SHOT shots1b7d602c7/p07_t22_zh_large_narrow_09_plain.png
+10 all · not yet
+   ok  all revealed
+   ok  feint done / plain not yet
+SHOT shots1b7d602c7/p07_t22_zh_large_narrow_10_all.png
+11 hint · first hint
+   ok  hint level 1
+SHOT shots1b7d602c7/p07_t22_zh_large_narrow_11_hint.png
+12 hint · second hint
+   ok  hint level 2
+SHOT shots1b7d602c7/p07_t22_zh_large_narrow_12_hint.png
+13 sample_split · split B revealed: comparison
+   ok  split B, comparison only
+SHOT shots1b7d602c7/p07_t22_zh_large_narrow_13_sample_split.png
+14 sample_low · 6/10: 2 short
+   ok  6/10: 2 short
+SHOT shots1b7d602c7/p07_t22_zh_large_narrow_14_sample_low.png
+15 back · closed by the pad's back
+   ok  closed by the pad's back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 15 steps · 0 mismatches
+98b2adb82fd30a7d2c0330b73393eb14a8d93f695542ce4e4141df604d3747d6  shots1b7d602c7/p07_t22_zh_large_narrow_01_open.png
+10b4185611e0e4b6b2dc7849017b1def4ddd7a0ad4fce367157843d19e9b4eb6  shots1b7d602c7/p07_t22_zh_large_narrow_02_goal.png
+737ad1f387c182d292a158a339630d9915ea5e2ed56aa78c0a86a323a1fcbc76  shots1b7d602c7/p07_t22_zh_large_narrow_03_guess.png
+393bc717244b3d762da52d62f10c08cfbf816d096a599574a7de31ace94cce6a  shots1b7d602c7/p07_t22_zh_large_narrow_04_feint.png
+3e4115df3b46fa2eb789d064808bf10e88ec41cb51cc683fe4ab8f3159495b98  shots1b7d602c7/p07_t22_zh_large_narrow_05_next.png
+206ee4f3d93025afe16af895bf17b2a2ad414105d66a86ffe8a75bfaefbe07d9  shots1b7d602c7/p07_t22_zh_large_narrow_06_next.png
+ba996f7ad34111e0336bd03712fd9ba9bc1a62dabcddee27810c72137aaeb793  shots1b7d602c7/p07_t22_zh_large_narrow_07_resend.png
+b9405e61b148c3b573a834418d6ded30e4ff5bd0b9b631eeff5e0df4afe40069  shots1b7d602c7/p07_t22_zh_large_narrow_08_all.png
+46a109471acefe8968fd5f054be636869cb885cf821c8ccba19f34964584c03d  shots1b7d602c7/p07_t22_zh_large_narrow_09_plain.png
+55da8530a64a9010c9ac239dabe2b77c01dcd9a7582af35884278c3b58669fbe  shots1b7d602c7/p07_t22_zh_large_narrow_10_all.png
+dfe6b5d516077f6bfccbfdb80ce86736ee0fab5f39272b6f184020c0e0ebb465  shots1b7d602c7/p07_t22_zh_large_narrow_11_hint.png
+27469247a8c78a7ced51be62370551a1acc16d727d90e285be627782aeaee502  shots1b7d602c7/p07_t22_zh_large_narrow_12_hint.png
+4d305f7ff92b3e6fdcb5bc9b6483823194aef11abf3d1dcf09ccb40c23d6e5c3  shots1b7d602c7/p07_t22_zh_large_narrow_13_sample_split.png
+4141a5684b831bb306298e438d50d9031e46e6e289b8e97e86a0b291f904fef7  shots1b7d602c7/p07_t22_zh_large_narrow_14_sample_low.png
+
+57edc207c64a1951288673f2321baff95ed2dfa3
+import57edc207c 0
+test57edc207c 0
+zh57edc207c 0
+== test57edc207c.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+只跑含「/test_p07_trial_loadhide」的套件：3 个
+最慢套件（仅计方法执行时间）
+  1347.5 ms  941 项  res://tests/ui/test_p07_trial_loadhide.gd
+  0.8 ms  29 项  res://tests/run/test_p07_trial_loadhide.gd
+  0.3 ms  12 项  res://tests/run/test_p07_trial_loadhide_a2.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  982 项断言，3 个套件，耗时 2205 ms
+======================================================
+== zh57edc207c.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+STEP 1/22 start
+   ok  opens on the trial, goal folded, preview 44%, nothing judged, focus on A's cell
+SHOT shots57edc207c/p07_t24_zh_large_1280x1000_01_start.png
+STEP 2/22 try
+   ok  the goal is shown; still a preview
+SHOT shots57edc207c/p07_t24_zh_large_1280x1000_02_try.png
+STEP 3/22 keyboard_cell
+   ok  A unloaded by the keyboard: 46% preview, A off, focus kept
+SHOT shots57edc207c/p07_t24_zh_large_1280x1000_03_keyboard_cell.png
+STEP 4/22 keep_back
+   ok  A kept again: 44%
+SHOT shots57edc207c/p07_t24_zh_large_1280x1000_04_keep_back.png
+STEP 5/22 confirm_as_is
+   ok  confirmed as is: 44%, 1 short
+SHOT shots57edc207c/p07_t24_zh_large_1280x1000_05_confirm_as_is.png
+STEP 6/22 locked
+   ok  after the confirm the load is locked
+SHOT shots57edc207c/p07_t24_zh_large_1280x1000_06_locked.png
+STEP 7/22 hints
+   ok  two hints: the rule, then 23/48 and 24/48
+SHOT shots57edc207c/p07_t24_zh_large_1280x1000_07_hints.png
+STEP 8/22 back_out
+   ok  choose again: no verdict, the load as it was
+SHOT shots57edc207c/p07_t24_zh_large_1280x1000_08_back_out.png
+STEP 9/22 light
+   ok  the light piece: 45% preview
+SHOT shots57edc207c/p07_t24_zh_large_1280x1000_09_light.png
+STEP 10/22 confirm_light
+   ok  confirmed: met at 45%, the hit keys appear
+SHOT shots57edc207c/p07_t24_zh_large_1280x1000_10_confirm_light.png
+STEP 11/22 roll_44
+   ok  sample 44: dodged, 5 → 2 layers, next 30%
+SHOT shots57edc207c/p07_t24_zh_large_1280x1000_11_roll_44.png
+STEP 12/22 roll_again
+   ok  the same event again: no more layers lost
+SHOT shots57edc207c/p07_t24_zh_large_1280x1000_12_roll_again.png
+STEP 13/22 roll_45
+   ok  sample 45 from the same snapshot: loss 6, still 5 layers, next 45%; the goal still met
+SHOT shots57edc207c/p07_t24_zh_large_1280x1000_13_roll_45.png
+STEP 14/22 back_light
+   ok  back out and swap back: 44%, the hit cleared
+SHOT shots57edc207c/p07_t24_zh_large_1280x1000_14_back_light.png
+STEP 15/22 unload_last
+   ok  only the last piece off: 46%, met
+SHOT shots57edc207c/p07_t24_zh_large_1280x1000_15_unload_last.png
+STEP 16/22 unload_a
+   ok  only A off (B still there): 46% but the goods is missing
+SHOT shots57edc207c/p07_t24_zh_large_1280x1000_16_unload_a.png
+STEP 17/22 unload_b
+   ok  only B off: 46%, met
+SHOT shots57edc207c/p07_t24_zh_large_1280x1000_17_unload_b.png
+STEP 18/22 retry
+   ok  two retries: the start each time, no hint or refusal
+SHOT shots57edc207c/p07_t24_zh_large_1280x1000_18_retry.png
+STEP 19/22 swapped
+   ok  swapped: (0,1) is now B; unloading it keeps A, met
+SHOT shots57edc207c/p07_t24_zh_large_1280x1000_19_swapped.png
+STEP 20/22 close
+   ok  closed: the opener has its focus back
+SHOT shots57edc207c/p07_t24_zh_large_1280x1000_20_close.png
+STEP 21/22 reopen
+   ok  reopened: a fresh start
+SHOT shots57edc207c/p07_t24_zh_large_1280x1000_21_reopen.png
+STEP 22/22 pad_back
+   ok  the pad's back closes it; the opener has its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 22 steps · 0 mismatches
+bba723cc9aa7e8c27d0ca9c03dd7d27a76652dee4a8536bbde91e12923df78c4  shots57edc207c/p07_t24_zh_large_1280x1000_01_start.png
+b3b7466b4c8ff56feaf7b2e05ba82f00a010d13985b593ccd72262cd233b647f  shots57edc207c/p07_t24_zh_large_1280x1000_02_try.png
+0778a2eff8a5a4a790322f5e67ba6dc4d22f4fe986315a868f227725ebb808bf  shots57edc207c/p07_t24_zh_large_1280x1000_03_keyboard_cell.png
+b3b7466b4c8ff56feaf7b2e05ba82f00a010d13985b593ccd72262cd233b647f  shots57edc207c/p07_t24_zh_large_1280x1000_04_keep_back.png
+702e11a4c22e332201c28515927929c6015f5e094c0592f40c4147b085e2a34c  shots57edc207c/p07_t24_zh_large_1280x1000_05_confirm_as_is.png
+93fa72831371b485930aaa40f9c16cbc75d749837d70e92fe66d9a8eb135dcac  shots57edc207c/p07_t24_zh_large_1280x1000_06_locked.png
+4b58545edc1807c3bbf765c9d07368fc90411b642be11a0f797a88e8ad6f7f22  shots57edc207c/p07_t24_zh_large_1280x1000_07_hints.png
+ffd2ef7fe72fec52280b6ba790ce71f6d5c57ac9dd16e18d92fca07cbe7dd8b7  shots57edc207c/p07_t24_zh_large_1280x1000_08_back_out.png
+0daaf2c4b22fbc228571047ffd56099f21aab4ad4f26ebf5e2b3153f4bb9e82c  shots57edc207c/p07_t24_zh_large_1280x1000_09_light.png
+8bd97bbd3a125ebc47f272061491324b7b0d8f58edb99501f2f65de8a64f8d04  shots57edc207c/p07_t24_zh_large_1280x1000_10_confirm_light.png
+ac2732dc696a330482ccc490abd4d0bc851c19162ca6caa5f644b53d5e2faf8d  shots57edc207c/p07_t24_zh_large_1280x1000_11_roll_44.png
+b235a0f47423090e400920f502398d98758d1c5a0ed531e986ce390a879f3f2c  shots57edc207c/p07_t24_zh_large_1280x1000_12_roll_again.png
+1e93b041dba54a461992b4736c520bc82ccb1ab77b347c391a2f7c5f05bc72b0  shots57edc207c/p07_t24_zh_large_1280x1000_13_roll_45.png
+ffd2ef7fe72fec52280b6ba790ce71f6d5c57ac9dd16e18d92fca07cbe7dd8b7  shots57edc207c/p07_t24_zh_large_1280x1000_14_back_light.png
+ffd2ef7fe72fec52280b6ba790ce71f6d5c57ac9dd16e18d92fca07cbe7dd8b7  shots57edc207c/p07_t24_zh_large_1280x1000_15_unload_last.png
+ffd2ef7fe72fec52280b6ba790ce71f6d5c57ac9dd16e18d92fca07cbe7dd8b7  shots57edc207c/p07_t24_zh_large_1280x1000_16_unload_a.png
+bda370c18294993f53852878acdb7b68db150f08014d81f75d9ef8f4887e063c  shots57edc207c/p07_t24_zh_large_1280x1000_17_unload_b.png
+736482166060ba94327891e2b46271f457a7d49e06017067585f8dde271a0934  shots57edc207c/p07_t24_zh_large_1280x1000_18_retry.png
+1f1d1d92dab6f8a7df86f85a6930ee7ffb0e0e50b9815c5de218881915e0c298  shots57edc207c/p07_t24_zh_large_1280x1000_19_swapped.png
+542ab7bb99256395cc33d608765ffe6c1b9061640a2d3f72410db35f1808b04d  shots57edc207c/p07_t24_zh_large_1280x1000_20_close.png
+bba723cc9aa7e8c27d0ca9c03dd7d27a76652dee4a8536bbde91e12923df78c4  shots57edc207c/p07_t24_zh_large_1280x1000_21_reopen.png
+
+6b5aaaa52c7aadc81da8d6882f39b070a4addb8d
+import6b5aaaa52 0
+test6b5aaaa52 0
+table6b5aaaa52 0
+zh6b5aaaa52 0
+== test6b5aaaa52.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+只跑含「/test_p07_trial_searchrisk」的套件：2 个
+最慢套件（仅计方法执行时间）
+  2958.1 ms  348 项  res://tests/ui/test_p07_trial_searchrisk.gd
+  621.9 ms  48 项  res://tests/run/test_p07_trial_searchrisk.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  396 项断言，2 个套件，耗时 4546 ms
+======================================================
+== table6b5aaaa52.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+起点：[{ "key": "sw_a", "uid": 1, "id": "bone_broadsword", "why": "", "slots": [0], "seen": [], "seen_now": [], "all": 1 }, { "key": "sw_b", "uid": 2, "id": "bone_broadsword", "why": "", "slots": [0, 1], "seen": [], "seen_now": [], "all": 2 }, { "key": "kite", "uid": 3, "id": "kite_shield", "why": "", "slots": [1], "seen": [], "seen_now": [], "all": 2 }]
+曲线：[10.0, 25.0, 50.0]
+
+| row | acts | was | now | p4_cut | counted uids | left | fall | cross-check | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| none | [] | 10.0 | 10.0 | 0 | [] | 3 | 0.0 | agree | not_yet ["fall"] |
+| a0_b0_b1 | [["sw_a", [0]], ["sw_b", [0]], ["sw_b", [1]]] | 10.0 | 8.0 | 2 | [1, 2] | 0 | 2.0 | agree | not_yet ["fall"] |
+| a0_a0_b1 | [["sw_a", [0]], ["sw_a", [0]], ["sw_b", [1]]] | 10.0 | 8.0 | 2 | [1, 2] | 1 | 2.0 | agree | not_yet ["fall"] |
+| a0_b1_k1 | [["sw_a", [0]], ["sw_b", [1]], ["kite", [1]]] | 10.0 | 7.0 | 3 | [1, 2, 3] | 0 | 3.0 | agree | met [] |
+
+A2：每一项是「动作序列 → 结果」
+- 鸢盾 0 号槽：slot_empty，剩 3
+- 换顺序 k1 b1 a0，看第 1 次搜索：10.0 | 7.0 | 3 | [1, 2, 3] | 0 | 3.0 | agree
+- 换顺序 k1 b1 a0，看第 2 次搜索：25.0 | 22.0 | 3 | [1, 2, 3] | 0 | 3.0 | agree
+- 换顺序 k1 b1 a0，看第 3 次搜索：50.0 | 47.0 | 3 | [1, 2, 3] | 0 | 3.0 | agree
+- 08P2+08P4，B 两槽一次：10.0 | 9.0 | 1 | [2] | 2 | 1.0 | agree
+- 无 08P4，三件：10.0 | 10.0 | 0 | [1, 2, 3] | 0 | 0.0 | agree
+- 次数用完后再看 A 0：why「」，10.0 | 8.0 | 2 | [1, 2] | 0 | 2.0 | agree
+- 达成后进入下一章：10.0 | 10.0 | 0 | [] | 3 | 0.0 | agree；A 0 预览 { "why": "", "cost": 0, "again": true }
+- 另一份只看过 B 0，换章后看 B 1：10.0 | 9.0 | 1 | [2] | 2 | 1.0 | agree
+- 同一次确认再发：replay，剩 2
+- 上一章的确认在新章再发：old_confirm
+- 确认前取消：剩 3，动作 0
+== zh6b5aaaa52.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+STEP 01 open
+   ok  narrow room: window 846 px wide ≤ 900
+   ok  window open: chapter 1, 3 left, 08P4, original 10 %, not looked, goal folded
+SHOT shots6b5aaaa52/p07_t29_zh_large_narrow_01_open.png
+STEP 02 goal
+   ok  Try it: the goal line shows
+STEP 03 nothing
+   ok  nothing prechecked, looked: 10 %, not met (short 3)
+SHOT shots6b5aaaa52/p07_t29_zh_large_narrow_03_nothing.png
+STEP 04 a0_b0_b1
+   ok  A 0, B 0, B 1: B counts once, 8 %, 0 left, not met
+SHOT shots6b5aaaa52/p07_t29_zh_large_narrow_04_a0_b0_b1.png
+STEP 05 a0_a0_b1
+   ok  A 0, A 0 again, B 1: 8 %, one left; the look again is free
+SHOT shots6b5aaaa52/p07_t29_zh_large_narrow_05_a0_a0_b1.png
+STEP 06 a0_b1_k1
+   ok  A 0, B 1, kite 1: 7 %, down 3 points (30 %), met
+SHOT shots6b5aaaa52/p07_t29_zh_large_narrow_06_a0_b1_k1.png
+STEP 07 order
+   ok  order swapped, search 2 and 3: the fall stays 3 points, met
+STEP 08 hints
+   ok  hint 1: one point short, one check left; hint 2: counted by piece
+SHOT shots6b5aaaa52/p07_t29_zh_large_narrow_08_hints.png
+STEP 09 kite0
+   ok  kite slot 0: refused, nothing spent
+SHOT shots6b5aaaa52/p07_t29_zh_large_narrow_09_kite0.png
+STEP 10 cancel
+   ok  before confirm: the cost only; cancel spends nothing
+STEP 11 no_left
+   ok  no checks left: A 0 again still works, nothing more counted
+STEP 12 chapter
+   ok  next chapter: 3 left, cut back to 0, 10 %; A 0 is a look again
+SHOT shots6b5aaaa52/p07_t29_zh_large_narrow_12_chapter.png
+STEP 13 resend
+   ok  the same confirm again: the first result, nothing spent again
+SHOT shots6b5aaaa52/p07_t29_zh_large_narrow_13_resend.png
+STEP 14 old
+   ok  a confirm from chapter 1 sent in chapter 2: refused
+STEP 15 both
+   ok  08P2 + 08P4: B with both slots counts one piece (compared only)
+SHOT shots6b5aaaa52/p07_t29_zh_large_narrow_15_both.png
+STEP 16 none
+   ok  no 08P4: three pieces lower nothing (compared only)
+SHOT shots6b5aaaa52/p07_t29_zh_large_narrow_16_none.png
+STEP 17 carry
+   ok  B 0 seen in chapter 1 of a copy: B 1 in chapter 2 counts
+SHOT shots6b5aaaa52/p07_t29_zh_large_narrow_17_carry.png
+STEP 18 undo
+   ok  step back: A 0 and B 1 left, 8 %
+STEP 19 focus
+   ok  keyboard: piece chip, slot chip, confirm moves to the look key, k chip, sample chip keep the focus
+STEP 20 leave
+   ok  Back: the window goes, focus back on the opener
+STEP 21 reopen
+   ok  open again: a fresh start (goal folded, nothing done)
+STEP 22 close
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 22 steps · 0 mismatches
+65fe5bf4a900be8c9ea1a3dfae2c6d29a19c7ad802d5a306a43753e64e182781  shots6b5aaaa52/p07_t29_zh_large_narrow_01_open.png
+5b864666f99282c9274b9c3dc2ae020fae74ae5db2d5c4ff4dee6db9a03e42a2  shots6b5aaaa52/p07_t29_zh_large_narrow_03_nothing.png
+9ccbfa70617b5fd3dd1d9c965e1af62a94cbcd18ff3f400400817ff1ca4e25c0  shots6b5aaaa52/p07_t29_zh_large_narrow_04_a0_b0_b1.png
+2ee608a7d9b8562f6dbe661f2d97245d61b6bfd40364517cab1e4639e15f5afc  shots6b5aaaa52/p07_t29_zh_large_narrow_05_a0_a0_b1.png
+9143c34fc5851f7a14f08444455c94954490d25cbffa5a351658178c67056a11  shots6b5aaaa52/p07_t29_zh_large_narrow_06_a0_b1_k1.png
+13083e5ba6cc5e665b4f6ee1c888a1efeb7ead3cae984f78e0c34d2a039350f8  shots6b5aaaa52/p07_t29_zh_large_narrow_08_hints.png
+6986c5d0ca21fa5de5c97a153e5e26b4efb4bce44add639274a879e02ef257ce  shots6b5aaaa52/p07_t29_zh_large_narrow_09_kite0.png
+49ff6f64dd5cfd8ea0f4dfb8f9e3d2142f5e2aff10c20d006a39c80fed81c4e8  shots6b5aaaa52/p07_t29_zh_large_narrow_12_chapter.png
+6abd3b1504c086730af0317527baba0dd7c6847f04ffd65370468f45840d4365  shots6b5aaaa52/p07_t29_zh_large_narrow_13_resend.png
+b46449d0edf23d7872e016480f7ff58f3e889796e648b8f6b49ba6f76664b616  shots6b5aaaa52/p07_t29_zh_large_narrow_15_both.png
+3d45711b81eda1ee157f3e94d6fdfa04eec1191d7d55e0d594f7128acb53bf0b  shots6b5aaaa52/p07_t29_zh_large_narrow_16_none.png
+52d8ae51f6c3d8196672b5b96aa90619e2006953e4897cf47e9f5398a504e418  shots6b5aaaa52/p07_t29_zh_large_narrow_17_carry.png
+
+2e0a0c5cb32a042c348049ce9fde8a7187d6ad03
+import2e0a0c5cb 0
+test2e0a0c5cb 0
+table2e0a0c5cb 0
+zh2e0a0c5cb 0
+== test2e0a0c5cb.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+只跑含「/test_p07_trial_restack」的套件：2 个
+最慢套件（仅计方法执行时间）
+  427.8 ms  494 项  res://tests/ui/test_p07_trial_restack_ui.gd
+  12.2 ms  42 项  res://tests/run/test_p07_trial_restack.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  536 项断言，2 个套件，耗时 855 ms
+======================================================
+== table2e0a0c5cb.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+## P07-T25 事件表与状态差异
+
+固定输入：时刻为十分之一秒，取样固定在事件上（1.5 秒取 0，5.1 秒取 20，样本「最后取样 9」取 9），来袭若命中实损 6。实际运算：每条事件逐笔调 L2-17 `mine` / `foe`，概率由 `chance` 读。
+
+### 原题 · 立即出手
+
+| 编号 | 事件 | 实付 · 归属 | 计数 | 触发 | 冷却到 | 层数 | 概率 · 取样 · 结果 · 损失 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `T25-w0` | 0.0 秒 · 武器 1 · 命中 | 实付 · own | 是 1/3 | — | — | 1→1 | — |
+| `T25-w5` | 0.5 秒 · 武器 2 · 落空 | 实付 · own | 是 2/3 | — | — | 1→1 | — |
+| `T25-w10` | 1.0 秒 · 武器 1 · 命中 · 3 段 | 实付 · own | 是 3/3 | 是 | 4.0 | 1→4 | — |
+| `T25-f15` | 1.5 秒 · 敌方可闪来袭 | 敌方 | — | — | 4.0 | 4→2 | 20% · 0 · 概率闪过 · 0 |
+| `T25-w39` | 3.9 秒 · 武器 2 · 命中 | 实付 · own | 否 | — | 4.0 | 2→2 | — |
+| `T25-w45` | 4.5 秒 · 武器 1 · 命中 | 实付 · own | 是 1/3 | — | 4.0 | 2→2 | — |
+| `T25-w50` | 5.0 秒 · 武器 2 · 命中 | 实付 · own | 是 2/3 | — | 4.0 | 2→2 | — |
+| `T25-f51` | 5.1 秒 · 敌方可闪来袭 | 敌方 | — | — | 4.0 | 2→2 | 10% · 20 · 没闪过 · 6 |
+
+- 判定：未达成；补层 ["w10"]；最后 2 层；缺口 ["second","last"]；一级提示：3.9 秒那一击没计数；5.1 秒的攻击没闪过
+
+### 原题 · 等 0.1 秒
+
+| 编号 | 事件 | 实付 · 归属 | 计数 | 触发 | 冷却到 | 层数 | 概率 · 取样 · 结果 · 损失 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `T25-w0` | 0.0 秒 · 武器 1 · 命中 | 实付 · own | 是 1/3 | — | — | 1→1 | — |
+| `T25-w5` | 0.5 秒 · 武器 2 · 落空 | 实付 · own | 是 2/3 | — | — | 1→1 | — |
+| `T25-w10` | 1.0 秒 · 武器 1 · 命中 · 3 段 | 实付 · own | 是 3/3 | 是 | 4.0 | 1→4 | — |
+| `T25-f15` | 1.5 秒 · 敌方可闪来袭 | 敌方 | — | — | 4.0 | 4→2 | 20% · 0 · 概率闪过 · 0 |
+| `T25-w40` | 4.0 秒 · 武器 2 · 命中 | 实付 · own | 是 1/3 | — | 4.0 | 2→2 | — |
+| `T25-w45` | 4.5 秒 · 武器 1 · 命中 | 实付 · own | 是 2/3 | — | 4.0 | 2→2 | — |
+| `T25-w50` | 5.0 秒 · 武器 2 · 命中 | 实付 · own | 是 3/3 | 是 | 8.0 | 2→5 | — |
+| `T25-f51` | 5.1 秒 · 敌方可闪来袭 | 敌方 | — | — | 8.0 | 5→2 | 25% · 20 · 概率闪过 · 0 |
+
+- 判定：达成；补层 ["w10","w50"]；最后 2 层；缺口 []；一级提示：—
+
+### 最后取样 9 · 立即出手
+
+| 编号 | 事件 | 实付 · 归属 | 计数 | 触发 | 冷却到 | 层数 | 概率 · 取样 · 结果 · 损失 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `T25-w0` | 0.0 秒 · 武器 1 · 命中 | 实付 · own | 是 1/3 | — | — | 1→1 | — |
+| `T25-w5` | 0.5 秒 · 武器 2 · 落空 | 实付 · own | 是 2/3 | — | — | 1→1 | — |
+| `T25-w10` | 1.0 秒 · 武器 1 · 命中 · 3 段 | 实付 · own | 是 3/3 | 是 | 4.0 | 1→4 | — |
+| `T25-f15` | 1.5 秒 · 敌方可闪来袭 | 敌方 | — | — | 4.0 | 4→2 | 20% · 0 · 概率闪过 · 0 |
+| `T25-w39` | 3.9 秒 · 武器 2 · 命中 | 实付 · own | 否 | — | 4.0 | 2→2 | — |
+| `T25-w45` | 4.5 秒 · 武器 1 · 命中 | 实付 · own | 是 1/3 | — | 4.0 | 2→2 | — |
+| `T25-w50` | 5.0 秒 · 武器 2 · 命中 | 实付 · own | 是 2/3 | — | 4.0 | 2→2 | — |
+| `T25-f51` | 5.1 秒 · 敌方可闪来袭 | 敌方 | — | — | 4.0 | 2→1 | 10% · 9 · 概率闪过 · 0 |
+
+- 判定：未达成；补层 ["w10"]；最后 1 层；缺口 ["second"]；一级提示：3.9 秒那一击没计数
+
+### 最后取样 9 · 等 0.1 秒
+
+| 编号 | 事件 | 实付 · 归属 | 计数 | 触发 | 冷却到 | 层数 | 概率 · 取样 · 结果 · 损失 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `T25-w0` | 0.0 秒 · 武器 1 · 命中 | 实付 · own | 是 1/3 | — | — | 1→1 | — |
+| `T25-w5` | 0.5 秒 · 武器 2 · 落空 | 实付 · own | 是 2/3 | — | — | 1→1 | — |
+| `T25-w10` | 1.0 秒 · 武器 1 · 命中 · 3 段 | 实付 · own | 是 3/3 | 是 | 4.0 | 1→4 | — |
+| `T25-f15` | 1.5 秒 · 敌方可闪来袭 | 敌方 | — | — | 4.0 | 4→2 | 20% · 0 · 概率闪过 · 0 |
+| `T25-w40` | 4.0 秒 · 武器 2 · 命中 | 实付 · own | 是 1/3 | — | 4.0 | 2→2 | — |
+| `T25-w45` | 4.5 秒 · 武器 1 · 命中 | 实付 · own | 是 2/3 | — | 4.0 | 2→2 | — |
+| `T25-w50` | 5.0 秒 · 武器 2 · 命中 | 实付 · own | 是 3/3 | 是 | 8.0 | 2→5 | — |
+| `T25-f51` | 5.1 秒 · 敌方可闪来袭 | 敌方 | — | — | 8.0 | 5→2 | 25% · 9 · 概率闪过 · 0 |
+
+- 判定：达成；补层 ["w10","w50"]；最后 2 层；缺口 []；一级提示：—
+
+### 游走 1 份 · 立即出手（只作对照）
+
+| 编号 | 事件 | 实付 · 归属 | 计数 | 触发 | 冷却到 | 层数 | 概率 · 取样 · 结果 · 损失 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `T25-w0` | 0.0 秒 · 武器 1 · 命中 | 实付 · own | 是 1/3 | — | — | 1→1 | — |
+| `T25-w5` | 0.5 秒 · 武器 2 · 落空 | 实付 · own | 是 2/3 | — | — | 1→1 | — |
+| `T25-w10` | 1.0 秒 · 武器 1 · 命中 · 3 段 | 实付 · own | 是 3/3 | 是 | 4.0 | 1→2 | — |
+| `T25-f15` | 1.5 秒 · 敌方可闪来袭 | 敌方 | — | — | 4.0 | 2→1 | 10% · 0 · 概率闪过 · 0 |
+| `T25-w39` | 3.9 秒 · 武器 2 · 命中 | 实付 · own | 否 | — | 4.0 | 1→1 | — |
+| `T25-w45` | 4.5 秒 · 武器 1 · 命中 | 实付 · own | 是 1/3 | — | 4.0 | 1→1 | — |
+| `T25-w50` | 5.0 秒 · 武器 2 · 命中 | 实付 · own | 是 2/3 | — | 4.0 | 1→1 | — |
+| `T25-f51` | 5.1 秒 · 敌方可闪来袭 | 敌方 | — | — | 4.0 | 1→1 | 5% · 20 · 没闪过 · 6 |
+
+- 判定：对照；补层 ["w10"]；最后 1 层；缺口 ["second"]；一级提示：—
+
+### 游走 1 份 · 等 0.1 秒（只作对照）
+
+| 编号 | 事件 | 实付 · 归属 | 计数 | 触发 | 冷却到 | 层数 | 概率 · 取样 · 结果 · 损失 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `T25-w0` | 0.0 秒 · 武器 1 · 命中 | 实付 · own | 是 1/3 | — | — | 1→1 | — |
+| `T25-w5` | 0.5 秒 · 武器 2 · 落空 | 实付 · own | 是 2/3 | — | — | 1→1 | — |
+| `T25-w10` | 1.0 秒 · 武器 1 · 命中 · 3 段 | 实付 · own | 是 3/3 | 是 | 4.0 | 1→2 | — |
+| `T25-f15` | 1.5 秒 · 敌方可闪来袭 | 敌方 | — | — | 4.0 | 2→1 | 10% · 0 · 概率闪过 · 0 |
+| `T25-w40` | 4.0 秒 · 武器 2 · 命中 | 实付 · own | 是 1/3 | — | 4.0 | 1→1 | — |
+| `T25-w45` | 4.5 秒 · 武器 1 · 命中 | 实付 · own | 是 2/3 | — | 4.0 | 1→1 | — |
+| `T25-w50` | 5.0 秒 · 武器 2 · 命中 | 实付 · own | 是 3/3 | 是 | 8.0 | 1→2 | — |
+| `T25-f51` | 5.1 秒 · 敌方可闪来袭 | 敌方 | — | — | 8.0 | 2→2 | 10% · 20 · 没闪过 · 6 |
+
+- 判定：对照；补层 ["w10","w50"]；最后 2 层；缺口 []；一级提示：—
+
+### 接近八层 · 立即出手（只作对照）
+
+| 编号 | 事件 | 实付 · 归属 | 计数 | 触发 | 冷却到 | 层数 | 概率 · 取样 · 结果 · 损失 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `T25-w0` | 0.0 秒 · 武器 1 · 命中 | 实付 · own | 是 1/3 | — | — | 7→7 | — |
+| `T25-w5` | 0.5 秒 · 武器 2 · 落空 | 实付 · own | 是 2/3 | — | — | 7→7 | — |
+| `T25-w10` | 1.0 秒 · 武器 1 · 命中 · 3 段 | 实付 · own | 是 3/3 | 是 | 4.0 | 7→8 | — |
+| `T25-f15` | 1.5 秒 · 敌方可闪来袭 | 敌方 | — | — | 4.0 | 8→4 | 40% · 0 · 概率闪过 · 0 |
+| `T25-w39` | 3.9 秒 · 武器 2 · 命中 | 实付 · own | 否 | — | 4.0 | 4→4 | — |
+| `T25-w45` | 4.5 秒 · 武器 1 · 命中 | 实付 · own | 是 1/3 | — | 4.0 | 4→4 | — |
+| `T25-w50` | 5.0 秒 · 武器 2 · 命中 | 实付 · own | 是 2/3 | — | 4.0 | 4→4 | — |
+| `T25-f51` | 5.1 秒 · 敌方可闪来袭 | 敌方 | — | — | 4.0 | 4→4 | 20% · 20 · 没闪过 · 6 |
+
+- 判定：对照；补层 ["w10"]；最后 4 层；缺口 ["second"]；一级提示：—
+
+### 接近八层 · 等 0.1 秒（只作对照）
+
+| 编号 | 事件 | 实付 · 归属 | 计数 | 触发 | 冷却到 | 层数 | 概率 · 取样 · 结果 · 损失 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `T25-w0` | 0.0 秒 · 武器 1 · 命中 | 实付 · own | 是 1/3 | — | — | 7→7 | — |
+| `T25-w5` | 0.5 秒 · 武器 2 · 落空 | 实付 · own | 是 2/3 | — | — | 7→7 | — |
+| `T25-w10` | 1.0 秒 · 武器 1 · 命中 · 3 段 | 实付 · own | 是 3/3 | 是 | 4.0 | 7→8 | — |
+| `T25-f15` | 1.5 秒 · 敌方可闪来袭 | 敌方 | — | — | 4.0 | 8→4 | 40% · 0 · 概率闪过 · 0 |
+| `T25-w40` | 4.0 秒 · 武器 2 · 命中 | 实付 · own | 是 1/3 | — | 4.0 | 4→4 | — |
+| `T25-w45` | 4.5 秒 · 武器 1 · 命中 | 实付 · own | 是 2/3 | — | 4.0 | 4→4 | — |
+| `T25-w50` | 5.0 秒 · 武器 2 · 命中 | 实付 · own | 是 3/3 | 是 | 8.0 | 4→7 | — |
+| `T25-f51` | 5.1 秒 · 敌方可闪来袭 | 敌方 | — | — | 8.0 | 7→3 | 35% · 20 · 概率闪过 · 0 |
+
+- 判定：对照；补层 ["w10","w50"]；最后 3 层；缺口 []；一级提示：—
+
+### 连续四次补层 · 等 0.1 秒（只作对照）
+
+| 编号 | 事件 | 实付 · 归属 | 计数 | 触发 | 冷却到 | 层数 | 概率 · 取样 · 结果 · 损失 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `T25-w0` | 0.0 秒 · 武器 1 · 命中 | 实付 · own | 是 1/3 | — | — | 1→1 | — |
+| `T25-w5` | 0.5 秒 · 武器 2 · 落空 | 实付 · own | 是 2/3 | — | — | 1→1 | — |
+| `T25-w10` | 1.0 秒 · 武器 1 · 命中 · 3 段 | 实付 · own | 是 3/3 | 是 | 4.0 | 1→4 | — |
+| `T25-f15` | 1.5 秒 · 敌方可闪来袭 | 敌方 | — | — | 4.0 | 4→2 | 20% · 0 · 概率闪过 · 0 |
+| `T25-w40` | 4.0 秒 · 武器 2 · 命中 | 实付 · own | 是 1/3 | — | 4.0 | 2→2 | — |
+| `T25-w45` | 4.5 秒 · 武器 1 · 命中 | 实付 · own | 是 2/3 | — | 4.0 | 2→2 | — |
+| `T25-w50` | 5.0 秒 · 武器 2 · 命中 | 实付 · own | 是 3/3 | 是 | 8.0 | 2→5 | — |
+| `T25-w80` | 8.0 秒 · 武器 1 · 命中 | 实付 · own | 是 1/3 | — | 8.0 | 5→5 | — |
+| `T25-w85` | 8.5 秒 · 武器 2 · 命中 | 实付 · own | 是 2/3 | — | 8.0 | 5→5 | — |
+| `T25-w90` | 9.0 秒 · 武器 1 · 命中 | 实付 · own | 是 3/3 | 是 | 12.0 | 5→8 | — |
+| `T25-w120` | 12.0 秒 · 武器 2 · 命中 | 实付 · own | 是 1/3 | — | 12.0 | 8→8 | — |
+| `T25-w125` | 12.5 秒 · 武器 1 · 命中 | 实付 · own | 是 2/3 | — | 12.0 | 8→8 | — |
+| `T25-w130` | 13.0 秒 · 武器 2 · 命中 | 实付 · own | 是 3/3 | 是 | 16.0 | 8→8 | — |
+
+- 判定：对照；补层 ["w10","w50","w90","w130"]；最后 8 层；缺口 []；一级提示：—
+
+### 4.0 秒那一击换出手（等 0.1 秒）
+
+| 出手 | 4.0 秒计数 | 补层 | 判定 |
+| --- | --- | --- | --- |
+| 实付命中 | 是 | ["w10","w50"] | 达成 |
+| 实付落空 | 是 | ["w10","w50"] | 达成 |
+| 未支付 | 否 | ["w10"] | 未达成 |
+| 调用 | 否 | ["w10"] | 未达成 |
+| 追加 | 否 | ["w10"] | 未达成 |
+| 反击 | 否 | ["w10"] | 未达成 |
+
+隔离核对：随机流 不变 · 物品编号 不变 · user:// 不变
+== zh2e0a0c5cb.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+01 open · first wave played, no choice, focus on wait
+   ok  first wave played, focus on wait
+SHOT shots2e0a0c5cb/p07_t25_zh_large_narrow_01_open.png
+02 goal · goal unfolded
+   ok  goal unfolded
+SHOT shots2e0a0c5cb/p07_t25_zh_large_narrow_02_goal.png
+03 now · attack now chosen
+   ok  now chosen
+SHOT shots2e0a0c5cb/p07_t25_zh_large_narrow_03_now.png
+04 next · 39 played
+   ok  one attack played
+SHOT shots2e0a0c5cb/p07_t25_zh_large_narrow_04_next.png
+05 all · not yet
+   ok  all played
+   ok  wait done / now not yet
+SHOT shots2e0a0c5cb/p07_t25_zh_large_narrow_05_all.png
+06 hint · first hint
+   ok  hint level 1
+SHOT shots2e0a0c5cb/p07_t25_zh_large_narrow_06_hint.png
+07 hint · second hint
+   ok  hint level 2
+SHOT shots2e0a0c5cb/p07_t25_zh_large_narrow_07_hint.png
+08 undo · back to the snapshot after 1.5 s
+   ok  undo the choice
+SHOT shots2e0a0c5cb/p07_t25_zh_large_narrow_08_undo.png
+09 wait · wait chosen
+   ok  wait chosen
+SHOT shots2e0a0c5cb/p07_t25_zh_large_narrow_09_wait.png
+10 all · done
+   ok  all played
+   ok  wait done / now not yet
+SHOT shots2e0a0c5cb/p07_t25_zh_large_narrow_10_all.png
+11 resend · same receipt
+   ok  same receipt, nothing changes
+SHOT shots2e0a0c5cb/p07_t25_zh_large_narrow_11_resend.png
+12 variant · 4.0 s as a call: no second refill
+   ok  4.0 s as a call: one refill only
+SHOT shots2e0a0c5cb/p07_t25_zh_large_narrow_12_variant.png
+13 hide · free practice
+   ok  goal hidden: free practice
+SHOT shots2e0a0c5cb/p07_t25_zh_large_narrow_13_hide.png
+14 four · four refills in a row
+   ok  four refills in a row
+SHOT shots2e0a0c5cb/p07_t25_zh_large_narrow_14_four.png
+15 back · closed by the pad's back
+   ok  closed by the pad's back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 15 steps · 0 mismatches
+771e1bb033b6af0a88f1ba637e8aef386fb88c7100f87769271594ed51f5739d  shots2e0a0c5cb/p07_t25_zh_large_narrow_01_open.png
+772c1fded7ba0095f5501e37c675ee47a8f459d24b423bcd982d68df72e9ae7b  shots2e0a0c5cb/p07_t25_zh_large_narrow_02_goal.png
+05339e1d1136764e541cc203e318e27296b40d3754dab8135038215ff0c617f5  shots2e0a0c5cb/p07_t25_zh_large_narrow_03_now.png
+76da73b446ef4ca484c905c38298b52c4b9328a1240a90c9cec2d45ef7a4bc82  shots2e0a0c5cb/p07_t25_zh_large_narrow_04_next.png
+1170d586243bbbaa6039302f093e95882a6a3fa58f640192d1a33f371396dd50  shots2e0a0c5cb/p07_t25_zh_large_narrow_05_all.png
+d0c201fc1836838c93e14a7ce6e5d38a1e42aab9e5d6ed377d141da23b60ee89  shots2e0a0c5cb/p07_t25_zh_large_narrow_06_hint.png
+325dfe5f8fb154f6a61121e08c773628f99b6882a3ce99d7465e14994310175e  shots2e0a0c5cb/p07_t25_zh_large_narrow_07_hint.png
+772c1fded7ba0095f5501e37c675ee47a8f459d24b423bcd982d68df72e9ae7b  shots2e0a0c5cb/p07_t25_zh_large_narrow_08_undo.png
+569ff9b6e6faf11dd0ed1cb8caa3bd6b381bfc7286d8cb823b38f5905b4b8033  shots2e0a0c5cb/p07_t25_zh_large_narrow_09_wait.png
+b2ae988afbbff566d8250e8d9adacc5746e576e44dbf82f1d82206cc0a6525a5  shots2e0a0c5cb/p07_t25_zh_large_narrow_10_all.png
+f135ed44a093fe019fd43d94a593f7370f7aa60eab91180abc85aeb4768367d6  shots2e0a0c5cb/p07_t25_zh_large_narrow_11_resend.png
+8a987fb99a964e82fa1a5d5a2c7d41e0272ed4d08df7d348836f537321e15dd1  shots2e0a0c5cb/p07_t25_zh_large_narrow_12_variant.png
+5f4b2a9b4d8121cc7a37ed40a79ed0e079a073730e3c568ee1aed7777c59978f  shots2e0a0c5cb/p07_t25_zh_large_narrow_13_hide.png
+e50c33be6c659837764f0932d392ca5fbc235c6676c4beb7eed283f228409f64  shots2e0a0c5cb/p07_t25_zh_large_narrow_14_four.png
+
+af38ea282b310f0d1a4c60b4fdc18d0aef9f5099
+importaf38ea282 0
+testaf38ea282 0
+tableaf38ea282 0
+zhaf38ea282 0
+== testaf38ea282.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+只跑含「/test_p07_trial_ledger」的套件：3 个
+最慢套件（仅计方法执行时间）
+  2157.1 ms  687 项  res://tests/ui/test_p07_trial_ledger.gd
+  18.3 ms  60 项  res://tests/run/test_p07_trial_ledger.gd
+  9.3 ms  30 项  res://tests/run/test_p07_trial_ledger_a2.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  777 项断言，3 个套件，耗时 3096 ms
+======================================================
+== tableaf38ea282.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+### 样本 base（第二敌：银块（silver_nugget） → 墓碑碎块（gravestone_shard））
+
+| 升级与休息 | 到第二敌前 | 取完两件 | 保证溜走后 | 带走 | 判定 |
+|---|---|---|---|---|---|
+| 其他牌（轻步），跳过休息 | 2/3 | 0/3 | 余量不足，仍在原页 | 银块（silver_nugget）、墓碑碎块（gravestone_shard） | 两件都在，可余量只剩 0，付不起溜走 |
+| 其他牌（轻步），休息 | 3/3 | 1/3 | 0/3 | 银块（silver_nugget）、墓碑碎块（gravestone_shard） | 溜走后没有剩余，还差 1 次 |
+| 留一手，跳过休息 | 3/4 | 1/4 | 0/4 | 银块（silver_nugget）、墓碑碎块（gravestone_shard） | 溜走后没有剩余，还差 1 次 |
+| 留一手，休息 | 4/4 | 2/4 | 1/4 | 银块（silver_nugget）、墓碑碎块（gravestone_shard） | 达成：两件都在身上，溜走后还剩机会 |
+
+### 样本 order（第二敌：墓碑碎块（gravestone_shard） → 银块（silver_nugget））
+
+| 升级与休息 | 到第二敌前 | 取完两件 | 保证溜走后 | 带走 | 判定 |
+|---|---|---|---|---|---|
+| 其他牌（轻步），跳过休息 | 2/3 | 0/3 | 余量不足，仍在原页 | 墓碑碎块（gravestone_shard）、银块（silver_nugget） | 两件都在，可余量只剩 0，付不起溜走 |
+| 其他牌（轻步），休息 | 3/3 | 1/3 | 0/3 | 墓碑碎块（gravestone_shard）、银块（silver_nugget） | 溜走后没有剩余，还差 1 次 |
+| 留一手，跳过休息 | 3/4 | 1/4 | 0/4 | 墓碑碎块（gravestone_shard）、银块（silver_nugget） | 溜走后没有剩余，还差 1 次 |
+| 留一手，休息 | 4/4 | 2/4 | 1/4 | 墓碑碎块（gravestone_shard）、银块（silver_nugget） | 达成：两件都在身上，溜走后还剩机会 |
+
+### 逐步对照（同一首战：原样 其他牌+休息 / 所选 留一手+休息）
+
+**原样**
+
+| # | 步骤 | 遭遇 | 手序 | 本次消耗 | 余量/上限 | 物品 |
+|---:|---|---:|---:|---:|---|---|
+| 1 | 偷袭开战 | 1 |  | 1 | 2/3 |  |
+| 2 | 构造胜利 | 0 |  | 0 | 2/3 |  |
+| 3 | 选轻步 | 0 |  | 0 | 2/3 |  |
+| 4 | 休息 | 0 |  | 0 | 3/3 |  |
+| 5 | 遇第二个敌人 | 2 |  | 0 | 3/3 |  |
+| 6 | 偷取 | 2 | 1 | 1 | 2/3 | 银块 |
+| 7 | 取物 | 2 |  | 0 | 2/3 | 银块 |
+| 8 | 整理回页 | 2 |  | 0 | 2/3 |  |
+| 9 | 偷取 | 2 | 2 | 1 | 1/3 | 墓碑碎块 |
+| 10 | 取物 | 2 |  | 0 | 1/3 | 墓碑碎块 |
+| 11 | 整理回页 | 2 |  | 0 | 1/3 |  |
+| 12 | 付费溜走 | 2 |  | 1 | 0/3 |  |
+
+判定：溜走后没有剩余，还差 1 次；提示一：到第二个敌人前要有 4 次：两手各 1 次，溜走 1 次，再留 1 次；提示二：留一手：上限和余量各加 1。休息：补 1 次，但不超过上限，满了不存
+
+**所选**
+
+| # | 步骤 | 遭遇 | 手序 | 本次消耗 | 余量/上限 | 物品 |
+|---:|---|---:|---:|---:|---|---|
+| 1 | 偷袭开战 | 1 |  | 1 | 2/3 |  |
+| 2 | 构造胜利 | 0 |  | 0 | 2/3 |  |
+| 3 | 选留一手 | 0 |  | 0 | 3/4 |  |
+| 4 | 休息 | 0 |  | 0 | 4/4 |  |
+| 5 | 遇第二个敌人 | 2 |  | 0 | 4/4 |  |
+| 6 | 偷取 | 2 | 1 | 1 | 3/4 | 银块 |
+| 7 | 取物 | 2 |  | 0 | 3/4 | 银块 |
+| 8 | 整理回页 | 2 |  | 0 | 3/4 |  |
+| 9 | 偷取 | 2 | 2 | 1 | 2/4 | 墓碑碎块 |
+| 10 | 取物 | 2 |  | 0 | 2/4 | 墓碑碎块 |
+| 11 | 整理回页 | 2 |  | 0 | 2/4 |  |
+| 12 | 付费溜走 | 2 |  | 1 | 1/4 |  |
+
+判定：达成：两件都在身上，溜走后还剩机会；提示一：；提示二：
+
+（达标后无提示）
+
+### 反例（留一手+休息起步）
+
+| 做法 | 带走 | 离场 | 余量 | 判定 |
+|---|---|---|---|---|
+| 只拿一件就溜走 | 银块（silver_nugget） | 付费溜走 | 2/4 | 这次遭遇只带走了 1 件，要两件不同的 |
+| 拿两件丢一件再溜走 | 墓碑碎块（gravestone_shard） | 付费溜走 | 1/4 | 这次遭遇只带走了 1 件，要两件不同的 |
+| 一件不偷免费逃跑 |  | 免费逃跑 | 4/4 | 这次遭遇只带走了 0 件，要两件不同的 |
+| 拿两件后迎战 | 银块（silver_nugget）、墓碑碎块（gravestone_shard） | 开战 | 2/4 | 迎战不算溜走 |
+
+隔离核对：随机流 不变 · 物品编号 不变 · user:// 不变
+== zhaf38ea282.log ==
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+STEP 1/28 start
+   ok  opens on the trial, goal folded, 2/3 after the ambush, the upgrade offers keep one back
+   ok  focus on the first card
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_01_start.png
+STEP 2/28 try
+   ok  the goal is shown
+   ok  before the second foe: no verdict yet
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_02_try.png
+STEP 3/28 keyboard_keep
+   ok  keep one back by the keyboard: 3/4, the rest is next, focus on it
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_03_keyboard_keep.png
+STEP 4/28 rest_cancel
+   ok  cancelled: nothing back, the rest still open
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_04_rest_cancel.png
+STEP 5/28 rest
+   ok  rested: 4/4, the second foe
+   ok  free escape and slip greyed for now
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_05_rest.png
+STEP 6/28 steal_one
+   ok  hand 1: 3/4, take it
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_06_steal_one.png
+STEP 7/28 busy
+   ok  another hand before taking: refused, nothing spent
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_07_busy.png
+STEP 8/28 take_one
+   ok  taken: in hand, tidy next
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_08_take_one.png
+STEP 9/28 resend
+   ok  the same confirm again: nothing charged again
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_09_resend.png
+STEP 10/28 tidy_one
+   ok  tidied: hand 2 open, free escape closed
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_10_tidy_one.png
+STEP 11/28 steal_two
+   ok  hand 2: 2/4
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_11_steal_two.png
+STEP 12/28 take_two
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_12_take_two.png
+STEP 13/28 tidy_two
+   ok  both in hand: not left yet
+     还没离开：要付费溜走
+     每一步（本次消耗 · 余量/上限）
+     1. 偷袭开战 · 扣 1 · 2/3
+     2. 胜利 · 扣 0 · 2/3
+     3. 选留一手 · 扣 0 · 3/4
+     4. 休息 · 扣 0 · 4/4
+     5. 遇到第二个敌人 · 扣 0 · 4/4
+     6. 偷取第 1 手 · 扣 1 · 3/4
+     7. 取物 银块 · 扣 0 · 3/4
+     8. 整理回页 · 扣 0 · 3/4
+     9. 偷取第 2 手 · 扣 1 · 2/4
+     10. 取物 墓碑碎块 · 扣 0 · 2/4
+     11. 整理回页 · 扣 0 · 2/4
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_13_tidy_two.png
+STEP 14/28 hint_one
+   ok  hint 1: the key condition
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_14_hint_one.png
+STEP 15/28 hint_two
+   ok  hint 2: keep vs rest; no more hints
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_15_hint_two.png
+STEP 16/28 slip
+     达成：两件都在身上，溜走后还剩机会
+     每一步（本次消耗 · 余量/上限）
+     1. 偷袭开战 · 扣 1 · 2/3
+     2. 胜利 · 扣 0 · 2/3
+     3. 选留一手 · 扣 0 · 3/4
+     4. 休息 · 扣 0 · 4/4
+     5. 遇到第二个敌人 · 扣 0 · 4/4
+     6. 偷取第 1 手 · 扣 1 · 3/4
+     7. 取物 银块 · 扣 0 · 3/4
+     8. 整理回页 · 扣 0 · 3/4
+     9. 偷取第 2 手 · 扣 1 · 2/4
+     10. 取物 墓碑碎块 · 扣 0 · 2/4
+     11. 整理回页 · 扣 0 · 2/4
+     12. 付费溜走 · 扣 1 · 1/4
+     对照：同一首战，其他牌并休息
+     原样：到第二敌前 3/3 · 取完两件 1/3 · 溜走后 0/3
+     这次：到第二敌前 4/4 · 取完两件 2/4 · 溜走后 1/4
+   ok  slipped away: 1/4, met, the comparison shows 0/3
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_16_slip.png
+STEP 17/28 again
+   ok  the same foe again: free escape open, nothing left to take
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_17_again.png
+STEP 18/28 free
+   ok  free escape: 1/4 still, still met
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_18_free.png
+STEP 19/28 trip
+   ok  a new trip: 3/3
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_19_trip.png
+STEP 20/28 retry
+   ok  retry: the same first fight, 2/3, no refusal or hint
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_20_retry.png
+STEP 21/28 order
+   ok  order swapped: the first hand takes the shard
+   ok  order swapped: met as well
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_21_order.png
+STEP 22/28 other_rest
+   ok  another card and the rest: 0/3, one short
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_22_other_rest.png
+STEP 23/28 miss
+   ok  the second hand misses: charged, first thing kept, only the fight
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_23_miss.png
+STEP 24/28 empty
+   ok  an empty pool: nothing spent, stealing greyed
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_24_empty.png
+STEP 25/28 plain
+   ok  a free first fight: 3/3, keep one back not offered
+   ok  a rest at full: nothing back, nothing kept
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_25_plain.png
+STEP 26/28 close
+   ok  closed: the opener has its focus back
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_26_close.png
+STEP 27/28 reopen
+   ok  reopened: a fresh start, nothing from before
+SHOT shotsaf38ea282/p07_t21_zh_large_1280x1000_27_reopen.png
+STEP 28/28 pad_back
+   ok  the pad's back closes it; the opener has its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 28 steps · 0 mismatches
+2f760204584c6a7d1078e9c42b72f39420eb1a1c321bae038091699cb70feb17  shotsaf38ea282/p07_t21_zh_large_1280x1000_01_start.png
+8fd8f933ffff5c8376dee5fe7fd6d697067a3ea3357a6af95670eefe0f72b040  shotsaf38ea282/p07_t21_zh_large_1280x1000_02_try.png
+8f83e9b5c1937e8a2be6f3e0ab9b5665df7f1a1896003626e8b5babc8ad8a240  shotsaf38ea282/p07_t21_zh_large_1280x1000_03_keyboard_keep.png
+ab92df1318f9eb85098ca40638d911457622846cd807bf76b925747667b0f4f6  shotsaf38ea282/p07_t21_zh_large_1280x1000_04_rest_cancel.png
+0a7a0b5bc72c4c8cafbe79f488cfc481e8cb3e8545a5fb8d6449590bdd515924  shotsaf38ea282/p07_t21_zh_large_1280x1000_05_rest.png
+6224207101c7695712b445c8fe4adfaa6e14bf20519a1704abf58248c81c0678  shotsaf38ea282/p07_t21_zh_large_1280x1000_06_steal_one.png
+4008c58fe96c48598dda126fa5b8e8fba89b08d840cc5cf968939e1e860d86dc  shotsaf38ea282/p07_t21_zh_large_1280x1000_07_busy.png
+500d0eba16d1dd6d02ea4e343803c66faf5c472511130a66f741fcee57393da3  shotsaf38ea282/p07_t21_zh_large_1280x1000_08_take_one.png
+915a443ccb3f3dacca9d2bff8fccc022d8df5ba7676d7d6e738fa80b8a5c2e65  shotsaf38ea282/p07_t21_zh_large_1280x1000_09_resend.png
+30e6a688896f4261a187cfebc4183fb7e23a7339c733d61b263ba115164d6063  shotsaf38ea282/p07_t21_zh_large_1280x1000_10_tidy_one.png
+1b3cca2d14067cd28b6213ca783cd6651b1506be3544571025396e15273c1eb0  shotsaf38ea282/p07_t21_zh_large_1280x1000_11_steal_two.png
+b45e11c6791229da094fadfb027a0e355b306732418a7ccbb9129db87d0eae44  shotsaf38ea282/p07_t21_zh_large_1280x1000_12_take_two.png
+c56aaa92df195d186232c3c1957c45ddcd8ede638d53b738fdcfd8ace9949caa  shotsaf38ea282/p07_t21_zh_large_1280x1000_13_tidy_two.png
+d90559c0c4b2e786c5b3693cae9828b02f87a11006aac465e0a143d65dc4f8a9  shotsaf38ea282/p07_t21_zh_large_1280x1000_14_hint_one.png
+ff6ee9726721f44e5b1bbd5289aaab3b2b2085d34f76678cc9b1bce8a51cb41b  shotsaf38ea282/p07_t21_zh_large_1280x1000_15_hint_two.png
+fbeffeea1fbd134cca766d94c7e111ddf61f046be53ee8994337ee44bef68586  shotsaf38ea282/p07_t21_zh_large_1280x1000_16_slip.png
+99080210c1b0ad67580698e2631b74547d28248abf17fdd89b61a1b16f61a56f  shotsaf38ea282/p07_t21_zh_large_1280x1000_17_again.png
+bfefe1a9e9d441a6a8ce986d9b92121f1ba7d02acd1b40605e06292acbff673c  shotsaf38ea282/p07_t21_zh_large_1280x1000_18_free.png
+214fcf55482e223977ae157bd333c8f0bbc0b7301ed43a912b1c3c28be52621b  shotsaf38ea282/p07_t21_zh_large_1280x1000_19_trip.png
+383d9eb05885789ca1203fdbaae6c099b34dd9e97560f289e5c988d6711ac1fe  shotsaf38ea282/p07_t21_zh_large_1280x1000_20_retry.png
+c5ae230cdff70f6a1adfabeefeae2cb485ef87abbd508357859ecb50c6910005  shotsaf38ea282/p07_t21_zh_large_1280x1000_21_order.png
+27e6b3b4b076e72b8601a08c3573e778e6ed2d0b2a0b402b7aeb4b131a6b401c  shotsaf38ea282/p07_t21_zh_large_1280x1000_22_other_rest.png
+2148832e1e89156910f775c3985b51c8f4d3144a1b87242e4d00b6a38de17a4b  shotsaf38ea282/p07_t21_zh_large_1280x1000_23_miss.png
+6d977949a1de28758d84c319a84d8e887a96e144b0e579a74a39aee2ddbe2d4c  shotsaf38ea282/p07_t21_zh_large_1280x1000_24_empty.png
+eaac0c6cf59ab6622093c3911cc03615550efdf88e7a37d819983966fce0c468  shotsaf38ea282/p07_t21_zh_large_1280x1000_25_plain.png
+b4c7bd1742b9dd3c7d2f2ec8d4fdb2c348209d189b8ca753026d972ecafefe3e  shotsaf38ea282/p07_t21_zh_large_1280x1000_26_close.png
+2f760204584c6a7d1078e9c42b72f39420eb1a1c321bae038091699cb70feb17  shotsaf38ea282/p07_t21_zh_large_1280x1000_27_reopen.png
