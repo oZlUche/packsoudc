@@ -1067,7 +1067,7 @@ func restock_market() -> void:
 ## 一局结束回到基地：散货摊免费换一次货（262：集市默认就有；270：锁着的不换，换货价从头算）
 func after_run_market() -> void:
 	meta.market_refreshes = 0
-	if camp_why("barter.after_run") == "":     # MOD-07：换货或集市关 = 不补货、不动集市随机流（结算交 MOD-10 复用这一判断）
+	if camp_why("barter.after_run") == "" and settle_runs(Mod10Settle.BARTER_AFTER_RUN):     # MOD-07：换货或集市关 = 不补货、不动集市随机流（MOD-10 同一判断）
 		restock_market()
 
 
@@ -2333,6 +2333,28 @@ func chapter_of(id: StringName) -> ChapterDef:
 	return (c if c != null else _by_id(chapters, IdAliases.chapter(id))) as ChapterDef     # 114：老存档里的 chapter_01 = free_mode
 
 
+#region MOD-10 结算与进度写点（先问再交）
+## 替身注入：Callable(key: String) -> bool。给了就只问它（测试用），不给按宿主现有配置读
+var settle_switch: Callable = Callable()
+
+
+## 结算侧某个开关键的有效值：营地键走 [method camp_on]（05 的同一判断），其他键读共享设置里同名布尔，没写 = 开
+func settle_on(key: String) -> bool:
+	if settle_switch.is_valid():
+		var v: Variant = settle_switch.call(key)
+		return not (v is bool) or v
+	if key.begins_with("camp."):
+		return camp_on(key)
+	var raw: Variant = module_switches.get(key, true) if module_switches is Dictionary else true
+	return not (raw is bool) or raw
+
+
+## 这一步跑不跑（[Mod10Settle]）：必需步骤永远跑
+func settle_runs(id: String) -> bool:
+	return Mod10Settle.runs(id, settle_on)
+#endregion
+
+
 ## 一局结束了：算账、进 meta（只进一次）、存 meta、删掉这一局的存档。结算屏拿到的已经是记完账的局外
 func _settle_run() -> void:
 	if result != null:
@@ -2346,22 +2368,27 @@ func _settle_run() -> void:
 		last_visited = &""
 		# 2026-10-22（作者定）：行囊给的「战败保住几成钱」由 absorb 在战败分支里兑现
 		# 319：见识按总分阶梯发（试玩切片不发）；这一局结算过（重复结算）absorb 什么也不动
+		var codex_before: Dictionary = meta.codex.duplicate()
 		last_absorbed = meta.absorb(result, run.buff_context().death_refund_percent if run != null else 0)     # 统一教程 D2：切片也按阶梯发见识
 		if bool(last_absorbed.get("duplicate", false)):
 			if writable():
 				RunSave.remove(save_path)
 			return
+		if not settle_runs(Mod10Settle.CODEX):
+			meta.codex = codex_before     # MOD-10：图鉴关 = 本局点亮 0、计数不涨，旧图鉴原样
+			last_absorbed["lit"] = 0
 		_record_core_clear()     # 无战利品或中途写盘失败时，与结算同一次提交
-		_merge_commissions()     # 336：委托进度和这一局同一次结算
+		if settle_runs(Mod10Settle.COMMISSION_MERGE):
+			_merge_commissions()     # 336：委托进度和这一局同一次结算（MOD-10：委托关 = 不汇入，已接与旧计数不动）
 		if formal_run():
 			if result.is_extracted():
 				meta.commissions.formal_extractions += 1     # 377：万神院按成功撤离的局数来
 			if meta.visiting != &"" and run != null and run.faith_enabled:
 				last_visited = Pantheon.finish_visit(meta)     # 396 第十节：拜访的那一局打完（胜负都算），这位神永久解锁
 			last_arrived = Commissions.arrive(meta.commissions, meta.runs)     # 342 B3：教程后第一次正式探索结算，后来的几方来营地
-			if facility_open(&"nursery"):
+			if facility_open(&"nursery") and settle_runs(Mod10Settle.NURSERY_ADVANCE):
 				Nursery.advance(meta, result.run_id)     # 342 B3：苗圃推进一格（同一局只推一次）
-		if commissions_visible():
+		if commissions_visible() and settle_runs(Mod10Settle.COMMISSION_BOARD):
 			NoticeBoard.refresh(meta)     # 342 B2：告示栏扣时限、补位
 		after_run_market()     # 251：一局一换货（撤离、战败都换）
 		# 083：撤离成功给这一章许诺的局外解锁（序章通关开下一张 / 自由模式）
@@ -2374,8 +2401,9 @@ func _settle_run() -> void:
 		# 241：在这一档难度撤离一次，开下一档
 		if result.is_extracted() and run != null and run.difficulty != null and run.difficulty.grants_unlock != &"":
 			meta.grant_unlock(run.difficulty.grants_unlock)
-		check_achievements()     # 091：这一局的账记完了，看成就
-		if recorder != null:
+		if settle_runs(Mod10Settle.ACHIEVEMENTS):
+			check_achievements()     # 091：这一局的账记完了，看成就
+		if recorder != null and settle_runs(Mod10Settle.RUN_RECORD):
 			recorder.record_run(result, run)     # 242：对局结果进 runs.jsonl（带版本号）
 		if writable():
 			if MetaSave.write(meta, meta_path) == OK:     # 319：局外存档写成了才删这一局的档（写不成下次还能重新结算这一局）
@@ -2754,8 +2782,9 @@ func _adopt(state: RunState) -> void:
 		var bark_before: Dictionary = (meta.bark_memory.get(String(speaker), {}) as Dictionary).duplicate() if meta != null and speaker != &"" and BarkDef.remembers(b_type) else {}
 		if meta != null and r != null and speaker != &"" and BarkDef.remembers(b_type):
 			meta.note_bark(speaker, BarkScript.remember(r.log, won, r.buffs))
-		_record_damage(state, node, r, won)     # 435：伤害统计写进这一局的文件（跳过回放也写）
-		var replay_path := _record_replay(state, node, r, won)     # 472：本局回放簿
+		if settle_runs(Mod10Settle.DAMAGE_STATS):
+			_record_damage(state, node, r, won)     # 435：伤害统计写进这一局的文件（跳过回放也写）
+		var replay_path := _record_replay(state, node, r, won) if settle_runs(Mod10Settle.REPLAY) else ""     # 472：本局回放簿
 		_push({"screen": Screen.BATTLE, "node": node, "result": r, "won": won, "new_reactions": fresh,
 			"speaker": speaker, "bark_memory": bark_before, "bark_mid": BarkDef.mid_lines(b_type),
 			"player": ev.last_battle.get("player", null), "enemy": ev.last_battle.get("enemy", null),
