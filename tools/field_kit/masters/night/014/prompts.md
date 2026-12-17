@@ -26,3 +26,20 @@ Three separate compact square-shaped ingredients side by side in one wide row. L
 ## 分切与校验
 
 鳗段为蓝灰皮和圆骨断面，蛇段为三枚菱纹。蜥尾肉保留完整收尖，狼心与蛇胆各占一格。 沿透明间隔分切，保留完整主体，按占格校准宽高，补暖棕轮廓。检查透明边距与每格 48 像素缩略图。
+
+## 返修记录
+
+内置 imagegen 纯文字生成，开启透明背景。各组专用提示词后换行追加公共段落。
+
+### 返修公共段落
+
+Orthographic plan view, camera directly overhead looking vertically down 90 degrees. Circular rims remain perfect circles. Top face only. No foreshortening.
+Align the main axis exactly vertically or horizontally. Zero roll. No diagonal staging, isometric or three-quarter view. No cast shadow, text or UI. Painted fantasy field journal inventory icons, clear at 48px per cell. Bold continuous warm dark espresso-brown hand inked outline about 4% of short dimension, finer internal lines. Large simple gouache color blocks, very sparse dry brush grain, restrained highlights, metallic wide and narrow reflection bands. No glow, white sparkles, background, exterior frames, detached decoration or stray marks. True transparent background. Center each item with generous clear margins and gaps.
+
+### eel_cut viper_cut lizard_tail
+
+Three clean kitchen ingredients laid flat in a row side by side, vertical long axes. Perfect flat shapes, straight horizontal edges, absolutely zero visible end faces, no ellipses, no cylinders, no perspective. LEFT a rectangular butterflied eel fillet twice as tall as wide, flat pale peach pink flesh with a few ivory chevron fishbone lines and narrow blue-grey skin along both vertical edges. CENTER a flat rectangle of olive green snake skin twice as tall as wide, three large chestnut diamonds stacked vertically, straight horizontal ends, no flesh visible. RIGHT a flat long triangular lizard tail with moss green overlapping scales, straight horizontal upper edge, tapering downwards to a sharp tip. No blood, garnish or utensils.
+
+### 返修校验
+
+本次仅替换鳗段、蛇段、蜥尾肉。沿长轴展开鳗段，露出粉橙鱼肉和鱼骨纹。蛇段保留三块菱纹，蜥尾肉保留鳞片和尾尖。取消可见椭圆断面。 沿透明间隔分切，保留完整主体，按占格校准宽高，补暖棕轮廓。检查透明边距与每格 48 像素缩略图。
