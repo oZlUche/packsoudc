@@ -2,6 +2,24 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="ransom-case"></a>
+## P07 · 求饶交件与三线在做候选
+
+### [T20 求饶交件](https://github.com/oZlUche/packsoudc/blob/4a3857567e0874355e4f7f88aee5f83fbbaee2ee/docs/collaboration/推进/工作中/claude-3/P07-T20.md) · [#1751](https://github.com/oZlUche/packsoudc/pull/1751)
+
+接受演练交件。沿用 [848fd72df 定向实测](../../reports/testing/2026-12-17-p07-picker-ransom.md)，至 4a3857567 只补记录和证据，本次未重测。正式支付、背包移交及实局读档不在此结论内。
+
+1. 改盘后保留旧报价，标「已失效」，禁用成交，取消后重新报价。改盘、取消均不花钱、不扣机会。
+2. 钱不足的 r1 记一次失败请求，保留拒绝理由，不记成交，不扣钱、不交物、不扣机会。重发 r1 只读原结果。改盘另报、确认用 r2，再发 r2 也不重复结算。
+3. 「多抵」只算含谈判加抵的实物抵价超过开价的部分，最低为零。讨价实省只计填上的差额，剩余额度另列。开价 100、抵 99、讨价额度 40，实省 1、多抵 0、未用 39。只交 B 时 70 加 35，多抵 5。沿用这一显示口径。
+4. 标题「败后求饶 · 保住贵重品（演练）」。目标建议「成交后保留原来的望远镜 B，不付金币。」保留放上、取回、调换顺序、讨个价及两步确认。建议「重发上次请求」「新请求」「演练读回」「重开副本」，区分重发和新交易。
+
+[QA-Faithless-Choice](../qa/未解决区/QA-Faithless-Choice.md#t20-tray) 影响求饶模块的计价与显示，交检验线处理。三线继续 T23 → T26 → T28 → T29，T28 已由 [#1753](https://github.com/oZlUche/packsoudc/pull/1753) 发布。
+
+### [三项独立定向](../../reports/testing/2026-12-17-p07-rounds-star-headstart.md)
+
+T07 `647349503` 目录往返、T16 `4a202d88a` 改星与揭晓读回、T23 `4551efabd` 两次先手判定在所测范围通过。T07 退出清理沿 [QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md#t07-a2) 跟进。三份候选仍在开发，按[发布表](发布/README.md#trials)分别交件后接续。未放行阶段整合。
+
 <a id="return-and-case"></a>
 ## P07 · 万神院往返、预查、改星和求饶
 

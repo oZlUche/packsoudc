@@ -4,7 +4,7 @@
 
 **新增线程**　开发线程数量不限，先读[报到与接入说明](../新开发线程接入.md)。主 Codex 为明确报到的开发线程追加指定任务和接单顺序。以下一线、二线是已有分工。新线程按自己的任务卡领取，不占用原有队列。每个线程同时只认领一单，待接少于 3 张时提前报余量。
 
-**[任务储备与增线](任务储备.md)**　一线 [T07](https://github.com/oZlUche/packsoudc/pull/1749)、二线 [T16](https://github.com/oZlUche/packsoudc/pull/1752)、三线 [T20](https://github.com/oZlUche/packsoudc/pull/1751) 已认领，各余 3 张。一线接 T19 → T22 → T25，二线接 T21 → T24 → [T27](P07-T27.md)，三线接 T23 → T26 → [T28](P07-T28.md)。不含在做卡。一次一单，按 main 核对余量。
+**[任务储备与增线](任务储备.md)**　一线 [T07](https://github.com/oZlUche/packsoudc/pull/1749)、二线 [T16](https://github.com/oZlUche/packsoudc/pull/1752)、三线 [T23](https://github.com/oZlUche/packsoudc/pull/1754) 已认领，各余 3 张。一线接 T19 → T22 → T25，二线接 T21 → T24 → T27，三线接 T26 → T28 → [T29](P07-T29.md)。不含在做卡。一次一单，按 main 核对余量。
 
 **[第三批 · 财富、战前行动与借包](P07-财富行动与借包.md)** 已发布。原队列保留，[一线](#claude-1)在 L1-13 后接 L1-14～19，[二线](#claude-2)在 L2-12 后接 L2-13～18。各六张，无需等报告。按 [#1623 逃跑与再入](P07-财富行动与借包.md#escape) 更新原卡。基线以卡内 SHA 为准，设计读取 main。
 
@@ -114,7 +114,7 @@
 <a id="trials"></a>
 ## 三线接单顺序与二线续单
 
-[三线 #1683](https://github.com/oZlUche/packsoudc/pull/1683) 指定 T01 → T02 → T03 → T04 → T06 → T08 → T10 → T13 → T15 → T18 → T20 → T23 → T26 → T28。T05 → T09 → T11 → T12 → T14 → T16 → T21 → T24 → T27 仅二线领取。一线在 L1-23 后依次接 T07、T19、T22、T25。均为 r1，按[共同设计](可选挑战.md)交件，各卡起点不同，不叠加分支。实际持有人按远端认领核实。
+[三线 #1683](https://github.com/oZlUche/packsoudc/pull/1683) 指定 T01 → T02 → T03 → T04 → T06 → T08 → T10 → T13 → T15 → T18 → T20 → T23 → T26 → T28 → T29。T05 → T09 → T11 → T12 → T14 → T16 → T21 → T24 → T27 仅二线领取。一线在 L1-23 后依次接 T07、T19、T22、T25。均为 r1，按[共同设计](可选挑战.md)交件，各卡起点不同，不叠加分支。实际持有人按远端认领核实。
 
 | 指定线程 | 任务 | 何时可接 | 唯一分支 |
 |---|---|---|---|
@@ -137,14 +137,15 @@
 | claude-3 | [P07-T15 轻装赶路](P07-T15.md) | [已交件 #1741](https://github.com/oZlUche/packsoudc/pull/1741) | `collab/p07-t15-brutus-trial-r1` |
 | claude-2 | [P07-T16 改星留盾](P07-T16.md) | [已认领 #1752](https://github.com/oZlUche/packsoudc/pull/1752) | `collab/p07-t16-star-trial-r1` |
 | claude-3 | [P07-T18 带两件脱身](P07-T18.md) | [已交件 #1746](https://github.com/oZlUche/packsoudc/pull/1746) | `collab/p07-t18-escape-trial-r1` |
-| claude-3 | [P07-T20 求饶时保住贵重品](P07-T20.md) | [已认领 #1751](https://github.com/oZlUche/packsoudc/pull/1751) | `collab/p07-t20-ransom-trial-r1` |
-| claude-3 | [P07-T23 挡住第一击，让先手准备再加一次](P07-T23.md) | T20 交清后接，独立取 L2-17 | `collab/p07-t23-headstart-trial-r1` |
+| claude-3 | [P07-T20 求饶时保住贵重品](P07-T20.md) | [已交件 #1751](https://github.com/oZlUche/packsoudc/pull/1751) | `collab/p07-t20-ransom-trial-r1` |
+| claude-3 | [P07-T23 挡住第一击，让先手准备再加一次](P07-T23.md) | [已认领 #1754](https://github.com/oZlUche/packsoudc/pull/1754) | `collab/p07-t23-headstart-trial-r1` |
 | claude-2 | [P07-T21 偷两件再溜走，还留一次机会](P07-T21.md) | T16 交清后接，独立取 L2-14 | `collab/p07-t21-ledger-trial-r1` |
 | claude-2 | [P07-T24 留住委托货，让首轮闪避达到 45%](P07-T24.md) | T21 交清后接，独立取 L2-17 | `collab/p07-t24-loadhide-trial-r1` |
 | claude-1 | [P07-T25 赶在来袭前补回闪避](P07-T25.md) | T22 交清后接，独立取 L2-17 | `collab/p07-t25-restack-trial-r1` |
 | claude-3 | [P07-T26 偷袭削血还是抢先命中](P07-T26.md) | T23 交清后接，独立取 L2-17 | `collab/p07-t26-initiative-trial-r1` |
 | claude-2 | [P07-T27 用最少踩点让第二手达到九成](P07-T27.md) | T24 交清后接，独立取 L2-15 | `collab/p07-t27-casework-trial-r1` |
 | claude-3 | [P07-T28 原地再挑战，只走一步到 B](P07-T28.md) | T26 交清后接，独立取 L2-13 | `collab/p07-t28-revisit-trial-r1` |
+| claude-3 | [P07-T29 三次预查降低搜索遇敌率](P07-T29.md) | T28 交清后接，独立取 L2-12 | `collab/p07-t29-searchrisk-trial-r1` |
 
 <a id="两线共同约定"></a>
 ## 各开发线程共同约定

@@ -103,3 +103,13 @@
 ### 12 月 17 日 · 借包抵价与出售的拒绝原因
 
 [#1707 A2](https://github.com/oZlUche/packsoudc/blob/4bd2d9b4bb38d3455d0e3e1f23775046e2419925/docs/collaboration/推进/2026-12-17-claude-1-P07-L1-19-more.md) · `ec95e15890b720bd91100df5e87a5906c956b8c6`。[托盘](https://github.com/oZlUche/packsoudc/blob/ec95e15890b720bd91100df5e87a5906c956b8c6/core/run/faith/p07_faithless_choice.gd#L227-L228)将借包和可解除的玩家锁定都返回 T_LOCKED，[出售](https://github.com/oZlUche/packsoudc/blob/ec95e15890b720bd91100df5e87a5906c956b8c6/core/inventory/item_actions.gd#L82)只显示通用句。静态核对，未亲测托盘悬浮。沿[裁定](../../推进/acceptance.md#three-routes)将抵价、出售分别解释，借用身份不因解除个人锁而消失。核自有同定义包、借包、包内自有物的中英鼠标与键盘原因，保持实际禁用条件、报价与余额不变。不重开原选人或支付问题。
+
+<a id="t20-tray"></a>
+### T20 · 求饶托盘重复计价与多抵
+
+来源为 [T20 交件](https://github.com/oZlUche/packsoudc/blob/4a3857567e0874355e4f7f88aee5f83fbbaee2ee/docs/collaboration/推进/工作中/claude-3/P07-T20.md)，演练代码 `848fd72df`，交件记录 `4a3857567`。本次核对 [L2-16 原模块](https://github.com/oZlUche/packsoudc/blob/a1dcebc7da531d077a23bce56948cf34a92557a1/core/run/faith/p07_escape_odds_ransom.gd#L59-L119) 和交件说明，未实测重复入盘。与原求饶条目合并跟进。
+
+- `plan` 按托盘逐项计价，`deal` 按请求号处理重发，再按托盘移交，未见同盘实例键唯一性检查。T20 窗口已拒重复入盘，尚无正式游戏可达证据。请分别核报价、确认和实际调用方。用同一件 A 放两次对照同名不同实例。重复键应在报价和成交前拒绝，不多抵、不移交、不扣金或机会。两个不同键可分别计价。
+- 开价 100，实物含谈判抵 99，讨价额度 40，反馈称 `waste` 返回 39。请核字段含义与消费方。面向玩家应显示实省 1、实物多抵 0、未用额度 39。另核只放 70 加抵 35 时多抵 5。演练已分列，保留原定价与结算规则，查明有无其他界面误用。
+
+检验线确认影响路径并安排必要修复、复测，限求饶相关范围。
