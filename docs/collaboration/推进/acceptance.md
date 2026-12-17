@@ -2,6 +2,21 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="paired-actions"></a>
+## 12 月 17 日 · 眼力、踩点、预查装备和伺机
+
+[定向复跑与配套版本](../../reports/testing/2026-12-17-paired-actions.md) · [三线第六次待单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7819163878) · [先领 MOD-42](发布/模块化核查与分批改造.md#m42)
+
+**MOD-28 [#1866](https://github.com/oZlUche/packsoudc/pull/1866)**　采用 `theft.eye_choice` 与 `theft.mark_preview`。预告关闭保留内部原因 `mod28:mark_off`，界面统一显示「没有预告」，不暗示物品数、是否有货或占格。未关时原服务的「看不出」保持。尚未结算的请求在有效眼力变化后作废，不收旧价。已判定的同一手按首次回执重放，已给两件仍可从原件中选一次，不再收费或重抽。二线按 33、34、38 顺接。
+
+**MOD-39 [#1872](https://github.com/oZlUche/packsoudc/pull/1872)**　关闭踩点只显示当手实际成功率和停用原因。第二手显示 70%，不列假想加成。报价绑定余量与敌人，任一变化均刷新。已结算的请求保留原概率、取样与候选，即便后来关掉也不追改。只在调用时传 `case = 0`，份数与洞察保留。与眼力同用时按 42 统一提交，不能先后各扣一次。
+
+**MOD-40 [#1873](https://github.com/oZlUche/packsoudc/pull/1873)**　停用项清空有效入选和溢出栏，另列停用原因，原始历史与持牌不变。演练允许用动作数判断旧看板过期。正式接入还需核实例、布局和所属存档。过滤牌只在本次传入的副本进行，不写回真实持牌。开战结果按本趟有效场次锁定，同号只重放，新场次读取新配置。
+
+**MOD-41 [#1874](https://github.com/oZlUche/packsoudc/pull/1874)**　采用 `combat.wait_hit`，在当前字集下可显示「乘机」，交接文档保留「伺机」对应。关时有效份数传 0，回执分列持有与有效份数。抢先资格只收 `rush_ok`，不带入 MOD-25 分支。按开战号重放，实战同刻事件由宿主给顺序，不新增战斗操作。
+
+四张卡的独立断言已复跑，快速层补记仍归原 PR。[#1861](https://github.com/oZlUche/packsoudc/pull/1861) 沿用[原单待补验](../qa/未解决区/QA-Entrust-Coverage.md#chaos-risk-soup-tray)，MOD-35 回看由 [fix-05 认领](https://github.com/oZlUche/packsoudc/commit/13e2b76b829a908af5e1ee22c454ab272c12181a)，不重复分配。新卡只在隔离副本组合，不改正式默认值。
+
 <a id="chaos-risk-soup-tray"></a>
 ## 12 月 17 日 · 趁乱脱身、搜索风险、熬汤和求饶
 
