@@ -50,6 +50,23 @@ static func _press(w: P07BagPlanWindow, nm: String) -> bool:
 	return true
 
 
+## QA-Trial-Viewport MOD-02 (local copy of the shared rule, 推进/验证方式.md#window-input): under --headless the
+## engine leaves a popup_centered sub-window at 1x1, so the scaled content transform is singular and push_input
+## reports det == 0. Only headless and only a degenerate window gets the size open() asked for; a real size is kept.
+static func _fit(w: Window) -> void:
+	if _keys_ok(w) or DisplayServer.get_name() != "headless":
+		return
+	var avail := Vector2(w.get_parent().get_viewport().get_visible_rect().size)
+	var d := Vector2(W.DESIGN)
+	w.size = Vector2i(d * minf(1.0, minf(avail.x / d.x, avail.y / d.y) * 0.94))
+	w.position = Vector2i((avail - Vector2(w.size)) * 0.5)
+
+
+## Keys only go in through a real-sized window with an invertible transform
+static func _keys_ok(w: Window) -> bool:
+	return w.size.x > 1 and w.size.y > 1 and w.get_final_transform().determinant() != 0.0
+
+
 static func _key(w: Window, action: String) -> void:
 	for down in [true, false]:
 		var ev := InputEventAction.new()
@@ -89,6 +106,8 @@ static func frame_bag_plan_flow(t: TestCase, root: Window) -> void:
 			if w == null:
 				t.check(false, "%s：开出面板" % tag)
 				continue
+			_fit(w)
+			t.check(_keys_ok(w), "%s 第 %d 次打开：送键前窗口有实际尺寸、变换可逆（%s，%s）" % [tag, n + 1, w.size, w.get_final_transform()])
 			t.check(w.title == W.tx("title") and w._badge.text == W.tx("badge") and w.state == R.fresh() and w.refused == "",
 				"%s 第 %d 次打开：标明演练，新起点" % [tag, n + 1])
 			t.eq([_row(w, B.SUN)["why"], _focus(w)], [B.W_NO_BATTLE, "meet"], "%s：未遇敌只记预设，焦点在遇敌" % tag)

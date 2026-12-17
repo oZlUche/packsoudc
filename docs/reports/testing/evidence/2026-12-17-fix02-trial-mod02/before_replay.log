@@ -1,0 +1,92 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+STEP 1/24 start
+   ok  opens on the Sun, nothing chosen, no foe yet: the plan is only kept
+STEP 2/24 choose_kb
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tools/p07/p07_bag_plan.gd:208)
+       [1] _do (res://tools/p07/p07_bag_plan.gd:238)
+       [2] tick (res://tools/p07/p07_bag_plan.gd:169)
+       [3] _process (res://tools/cli_tool.gd:111)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tools/p07/p07_bag_plan.gd:208)
+       [1] _do (res://tools/p07/p07_bag_plan.gd:238)
+       [2] tick (res://tools/p07/p07_bag_plan.gd:169)
+       [3] _process (res://tools/cli_tool.gd:111)
+   ok  sword #2 chosen by the keyboard, focus kept
+STEP 3/24 meet1
+   ok  fight 1: the bag's sword #2
+STEP 4/24 start1
+   ok  started with one confirm, locked from the bag
+STEP 5/24 meet2
+   ok  fight 2: the same plan again, nothing to set
+STEP 6/24 change
+   ok  this fight only: sword #1
+STEP 7/24 start2
+   ok  fight 2 locked with the change; the change is gone after
+STEP 8/24 meet3
+     现在的方案
+     日神 · 借明 · 原规则：这一场黑夜不会来。
+     狩猎 · 分标 · 原规则：本趟没有这项能力，预设先留着
+     已开战的几场（每场确认 1 次）
+     第 1 场 饿狼 · 日神 · 借明：制式短剑 #2 接收借明（背包预设）
+     第 2 场 石像 · 日神 · 借明：制式短剑 #1 接收借明（本场改过）
+   ok  fight 3: the night never comes, the original rule, said why
+STEP 9/24 start3
+   ok  fight 3 starts straight away; three fights done, three confirms
+STEP 10/24 retry
+   ok  retry: a fresh bag and trip
+STEP 11/24 swap
+   ok  swapped for a same-named sword: not used, said why
+STEP 12/24 undo
+   ok  cleared then undone: sword #1 again
+STEP 13/24 hunt
+   ok  faith changed: the Sun's plan kept, not used
+STEP 14/24 marks
+   ok  main regen; seconds armor then tempo
+STEP 15/24 hunt_meet1
+   ok  fight 1: regen first, armor second
+STEP 16/24 hunt_start1
+STEP 17/24 hunt_meet2
+   ok  fight 2: the golem has no regen: the original rule
+STEP 18/24 hunt_change
+   ok  this fight: armor, then tempo
+STEP 19/24 alt
+     现在的方案
+     日神 · 借明 · 原规则：本趟没有这项能力，预设先留着
+     狩猎 · 分标 · 背包预设：主目标恢复，第二档改拆攻击节奏
+     已开战的几场（每场确认 1 次）
+     第 1 场 饿狼 · 狩猎 · 分标：主目标恢复，第二档改拆护甲（背包预设）
+   ok  another foe here: the change no longer counts; regen then tempo from the bag
+STEP 20/24 hunt_start2
+   ok  locked from the bag
+STEP 21/24 save
+   ok  saved and read back: nothing changes
+STEP 22/24 close
+   ok  closed: the opener has its focus back
+STEP 23/24 reopen
+   ok  reopened: a fresh start
+STEP 24/24 pad_back
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tools/p07/p07_bag_plan.gd:208)
+       [1] _do (res://tools/p07/p07_bag_plan.gd:318)
+       [2] tick (res://tools/p07/p07_bag_plan.gd:169)
+       [3] _process (res://tools/cli_tool.gd:111)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tools/p07/p07_bag_plan.gd:208)
+       [1] _do (res://tools/p07/p07_bag_plan.gd:318)
+       [2] tick (res://tools/p07/p07_bag_plan.gd:169)
+       [3] _process (res://tools/cli_tool.gd:111)
+   ok  the pad's back closes it; the opener has its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 24 steps · 0 mismatches
