@@ -123,3 +123,9 @@ P1 · #1699 30315d752 原复现 41 项及图形 99 项通过。P3 · 中英大�
 
 - 回滚重建会由 [failed 调用 choose](https://github.com/oZlUche/packsoudc/blob/30315d752a32b980b0dd243baaef80d07cd9efd2/ui/game/p07_andreus_ten_probe.gd#L136-L145)。目标的 [choose 新增 foe_first](https://github.com/oZlUche/packsoudc/blob/c7e9b3f14688bd2efce92223fad0bb532ef54e9e/ui/game/p07_andreus_ten_probe.gd#L109-L112)，已进入原图形复测后的改动范围。见 [预览编号原单](QA-Enemy-Preview-UID.md#ten-first)。主线仅做差异核对。
 - 请检验线用当前目标与该头的隔离合流结果，记录两端 SHA，补核付 2、连续阻写、地图重建、手动重试一次和读回。对照提示、选档、预演时间、时钟、洞察、物品编号与支付次数。单列原目标已有的预览问题与合流引入的问题。给出是否可合的明确结论，不重做未变的脱身用例或等待独立焦点补项。仅暂停这条合流。
+
+### 2026-12-17 · 合流复核
+
+[定向报告与输入脚本](../../../reports/testing/2026-12-17-qa-ten-join.md)。#1699 dcbe2c133 已含 #1677 534e8544e。P1 回滚和一次支付通过，但每次阻写恢复档位均触发一次[预演占号](QA-Enemy-Preview-UID.md#ten-first)，建议暂缓合入，接好预览入口再定向验。未重派写档。#1680 464bbb17c 未变。
+
+**P2 · #1708 db4dc8089 退回 fix-01**，目标 fix/QA-Action-Ledger-Ten-Write-r1。无弹窗中英键盘回焦与重试通过。欠升级选牌时先收起，探头付 2 阻写一次，重建后保留自动打开的选牌窗。Tab 三次到背后 Pay2，回车，再 Tab 两次到确认，恢复写入后按回车。中英均在弹窗可见时实扣 2，洞察 1 → 3，预期选牌期间背景不能响应。请限制焦点在当前弹窗，探头选档及提交也检查弹窗状态，关闭后再允许主动选择。待新头复测，勿改全局扁平键。

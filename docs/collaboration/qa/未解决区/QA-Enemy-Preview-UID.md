@@ -43,3 +43,7 @@ P2 · #1693 9b9b6d106 原范围通过。free_mode 种子 38 普通节点 2 暂�
 ### L1-18 首击预演追加核对
 
 [#1677](https://github.com/oZlUche/packsoudc/pull/1677) 在 c7e9b3f14 的 [foe_first](https://github.com/oZlUche/packsoudc/blob/c7e9b3f14688bd2efce92223fad0bb532ef54e9e/core/run/p07/p07_andreus_ten.gd#L613-L618) 使用当时的 EnemyKit.spec_of → board_of → [ItemInstance.create](https://github.com/oZlUche/packsoudc/blob/c7e9b3f14688bd2efce92223fad0bb532ef54e9e/core/enemies/enemy_kit.gd#L49)。新共用预览入口已随 #1693 回 main，此候选仍须核实。仅静态路径，未断言重号或丢物。请沿原单对照切换探头档、重绘与[回滚恢复](QA-Action-Ledger.md#ten-join)，正式下一号应保持，首动与实战编译一致。候选问题单独接线，不改投 main。
+
+### 2026-12-17 · 首击预演已复现，P2
+
+[三版图形对照](../../../reports/testing/2026-12-17-qa-ten-join.md)。#1677 534e8544e 种子 38，目标 20，选 1、3、2，正式下一号从 40 到 55，单纯刷新仍为 55。#1699 dcbe2c133 再选 2 到 60，连续两次阻写，重建后自动选回 2 又到 65、70。#1708 db4dc8089 同样。预览和恢复均应保持原号。未见重号或丢失。请修复线在 L1-18 目标接 #1693 的只读构盘语义，核对首击、正式分配及战斗不变，待新 SHA 与 PR。战前临时盘、钉住另跟。
