@@ -24,8 +24,8 @@ const T := preload("res://core/run/faith/p07_loan_layout_trip.gd")
 const W := preload("res://ui/game/p07_trial_packing_window.gd")
 const STEPS: Array[String] = ["start", "try", "confirm_start", "hint1", "hint2", "pick_a", "swap_a", "undo_a", "preview_b",
 	"cancel_b", "swap_b_1", "undo_b", "sword_to_a", "swap_b_2", "sword_back", "restore", "unload_b", "put_back_b", "reset",
-	"depart_plan", "depart", "save", "extract", "again", "load_again", "next", "full", "full_unload_c", "full_kinds",
-	"full_swap_b", "fold", "close_window"]
+	"depart_plan", "depart", "save", "extract", "again", "load_again", "next", "full", "full_unload_c", "full_cancel_c",
+	"full_kinds", "full_swap_c", "full_undo_c", "full_swap_b", "fold", "close_window"]
 const SEED := 20261217
 const OWN1 := 9001
 const OWN2 := 9002
@@ -213,6 +213,16 @@ func _clean() -> bool:
 	return _w.result.is_empty() and _w.hint_level == 0 and _w.hint_lines().is_empty() and _w.pending.is_empty()
 
 
+## One lent bag's number and destination as the ledger contrast writes it
+func _loan_to(slot: String, id: StringName, to: String) -> String:
+	return W.tx("x_loan_to") % [W.tx("x_off") % [_w.item_name(id), "t1:" + slot], L.LOAN_UID + {"A": 1, "B": 2, "C": 3}[slot], W.tx("to_" + to)]
+
+
+func _loans_to(b_to: String) -> String:
+	return W.tx("x_semi").join(PackedStringArray([_loan_to("A", &"bag_leather", T.TO_RECOVER), _loan_to("B", &"bag_leather", b_to),
+		_loan_to("C", &"bag_small", T.TO_RECOVER)]))
+
+
 ## The part of a text before its first field ("%")
 static func _head(text: String) -> String:
 	return text.split("%")[0]
@@ -319,7 +329,8 @@ func _do(step: String) -> void:
 				and _w.go_key != null)
 			_press(_w.go_key)
 			_confirm()
-			_expect("B taken off: no bag on B, the shortsword only in A, 9 free", _gaps() == [P.G_B_OFF, P.G_SWORD, P.G_ROOM]
+			_expect("B taken off: no bag on B, the shortsword only in A, 9 free (B's own 9 cells left the board)", _gaps() == [P.G_B_OFF, P.G_SWORD, P.G_ROOM]
+				and _says(W.tx("c_lost") % ["B", 9, 9])
 				and _says(W.tx("l_off") % (W.tx("x_off") % [bag, "B"])) and _w.put_key != null)
 		"put_back_b":
 			_press(_w.put_key)
@@ -348,7 +359,7 @@ func _do(step: String) -> void:
 			_press(_w.trip_keys["extract"])
 			_print_right()
 			_expect("leaving: the goods first, then A and C taken back, B returned on setting out, own 1 back on the rack; all accounted for",
-				_says(W.tx("t_ok")) and _says(W.tx("t_contrast") % ["A" + W.tx("x_and") + "B" + W.tx("x_and") + "C", "A" + W.tx("x_and") + "C"])
+				_says(W.tx("t_ok")) and _says(W.tx("t_start") % _loans_to(T.TO_RECOVER)) and _says(W.tx("t_chosen") % _loans_to(T.TO_LEFT))
 				and _says(W.tx("to_left")) and _w.phase() == T.OVER and PT.check_empty(PT.check(_w.state)))
 		"again":
 			var was := _w.state.duplicate(true)
@@ -374,6 +385,7 @@ func _do(step: String) -> void:
 			_print_right()
 			_expect("taking C off: the preview says three goods have no room; only [Cancel]", _w.go_key == null
 				and _w.preview_lines()[0].contains(_head(W.tx("p_stuck"))) and P.same(_w.state, P.fresh(P.S_FULL)))
+		"full_cancel_c":
 			_press(_w.cancel_key)
 			_expect("cancel: nothing lost, nothing changed", P.same(_w.state, P.fresh(P.S_FULL)) and _w.pending.is_empty())
 		"full_kinds":
@@ -381,9 +393,11 @@ func _do(step: String) -> void:
 			_press(_w.swap_keys[BOUGHT])
 			_expect("B for the small own 3: refused at once, the board unchanged", _w.notice == W.tx("n_refused") % L.text(L.WHY_OTHER_DEF, _lang)
 				and P.same(_w.state, P.fresh(P.S_FULL)))
+		"full_swap_c":
 			_swap("C", BOUGHT)
 			_expect("C for own 3 in place: the three goods in C stay", P.slot_row(_w.live(), "C")["holds"] == [9004, 9005, 9011]
 				and String(P.slot_row(_w.live(), "C")["kind"]) == L.OWN)
+		"full_undo_c":
 			_press(_w.undo_key)
 			_expect("undo: C lent again", P.same(_w.state, P.fresh(P.S_FULL)))
 		"full_swap_b":

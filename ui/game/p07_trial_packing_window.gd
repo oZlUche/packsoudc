@@ -124,6 +124,7 @@ const TEXT := {
 	"c_diff": {"zh": "货物：少了 %s，多了 %s", "en": "Goods: missing %s, extra %s"},
 	"c_moved": {"zh": "挪动：%s 从 %s 到 %s", "en": "Moved: %s from %s to %s"},
 	"c_free": {"zh": "空格：%d → %d", "en": "Free cells: %d → %d"},
+	"c_lost": {"zh": "%s 不带：它的 %d 格离开盘面，货占的格数不变，空格就少这 %d 格", "en": "%s not taken: its %d cells leave the board while the goods take as many cells as before, so %d fewer free cells"},
 	"h_n": {"zh": "提示 %d/%d　", "en": "Hint %d/%d · "},
 	"h_layout": {"zh": "盘面不合法：先撤销到合法的摆法", "en": "The layout is not legal: undo back to a legal one"},
 	"h_goods": {"zh": "货物变了：%s", "en": "The goods changed: %s"},
@@ -149,7 +150,10 @@ const TEXT := {
 	"to_rack": {"zh": "回包架（模拟）", "en": "back to the rack (simulated)"},
 	"t_ok": {"zh": "逐号对账：全部对上。货物没有复制，首赠没丢，图鉴只按回仓、回架的各记一次，借包不登记。", "en": "Number by number: everything accounted for. No good copied, no first gift lost, the codex counts only what reached the warehouse or rack, lent bags are not entered."},
 	"t_bad": {"zh": "逐号对账有差异：%s", "en": "Differences number by number: %s"},
-	"t_contrast": {"zh": "原样：随行借包 %s；所选：随行借包 %s。", "en": "Start: lent bags taken along %s; your choice: %s."},
+	"t_start": {"zh": "原样（不换包）的借包去向：%s", "en": "Lent bags if nothing is swapped: %s"},
+	"t_chosen": {"zh": "按所选的借包去向：%s", "en": "Lent bags with your choice: %s"},
+	"x_loan_to": {"zh": "%s（%d）%s", "en": "%s (%d) %s"},
+	"x_semi": {"zh": "；", "en": "; "},
 	"t_next": {"zh": "第 %d 趟：新借包 %s；包架可换 %s。本题只看第 1 趟。", "en": "Trip %d: new lent bags %s; own bags offered %s. The goal is about trip 1 only."},
 }
 
@@ -197,6 +201,7 @@ var _follow := 0
 var _anchor: Control = null
 var _keep_left := 0
 var _reveal: Control = null
+var _preview_at: Control = null
 
 
 static func tx(key: String) -> String:
@@ -354,6 +359,7 @@ func ask_swap(own_uid: int) -> void:
 		pending = {"op": "swap", "slot": slot, "own": own_uid, "preview": pv}
 	_refresh()
 	_anchor = go_key if go_key != null else swap_keys.get(own_uid, null)
+	_reveal = _preview_at
 
 
 ## [Take X off]: preview where everything inside would go, or what has no room (then only [Cancel])
@@ -364,6 +370,7 @@ func ask_unload() -> void:
 	pending = {"op": "unload", "slot": slot, "preview": P07TrialPacking.unload_preview(state, slot)}
 	_refresh()
 	_anchor = go_key if go_key != null else cancel_key
+	_reveal = _preview_at
 
 
 func put_back(s: String) -> void:
@@ -644,9 +651,16 @@ func slot_line(row: Dictionary) -> String:
 	return line + (tx("l_holds") % _goods_word(row["holds"]) if not (row["holds"] as Array).is_empty() else "")
 
 
+## Own bags by their number (the numbers are fixed names; the rack's own order can shift after a trip)
+static func by_no(rows: Array) -> Array:
+	var out := rows.duplicate()
+	out.sort_custom(func(a, b): return int(a["no"]) < int(b["no"]))
+	return out
+
+
 func rack_line(r: Dictionary) -> String:
 	var parts: Array = []
-	for e in r["rack"]:
+	for e in by_no(r["rack"]):
 		if String(e["on"]) != "":
 			parts.append(tx("x_rack_on") % [int(e["no"]), item_name(e["id"]), e["on"]])
 		else:
@@ -718,7 +732,7 @@ func preview_lines() -> Array[String]:
 				left.append(tx("x_carry_loan") % [e["slot"], item_name(_off_id(int(e["uid"])))])
 			out.append(tx("p_left") % _join(left))
 			var rk: Array = []
-			for e in pv["rack"]:
+			for e in by_no(pv["rack"]):
 				rk.append(tx("x_rack") % [int(e["no"]), item_name(e["id"])])
 			out.append(tx("p_rack") % _join(rk))
 			out.append(tx("p_goods") % _goods_word((pv["goods"] as Array).map(func(g): return int(g["uid"]))))
@@ -774,6 +788,9 @@ func compare_lines() -> Array[String]:
 			var id_from := StringName(P07TrialPacking.slot_row(start_look, String(row["slot"]))["id"])
 			var id_to := StringName(P07TrialPacking.slot_row(result["look"], String(row["slot"]))["id"])
 			out.append(tx("c_slot") % [row["slot"], _bag_word(row["from"], id_from), _bag_word(row["to"], id_to)])
+			if String(row["from"]["kind"]) != "" and String(row["to"]["kind"]) == "":
+				var n := (P07TrialPacking.slot_row(start_look, String(row["slot"]))["cells"] as Array).size()
+				out.append(tx("c_lost") % [row["slot"], n, n])
 	for e in c["back"]:
 		out.append(tx("c_back") % [item_name(_off_id(int(e["uid"]))), e["loan"]])
 	for e in c["own_in"]:
@@ -845,8 +862,20 @@ func ledger_lines() -> Array[String]:
 		out.append(tx("t_bad") % "; ".join(PackedStringArray(bad)))
 	if trip_result.has("contrast"):
 		var con: Dictionary = trip_result["contrast"]
-		out.append(tx("t_contrast") % [_join(con["start_loans"]), _join(con["chosen_loans"])])
+		out.append(tx("t_start") % loans_to(con["start"]["ledger"]))
+		out.append(tx("t_chosen") % loans_to(con["chosen"]["ledger"]))
 	return out
+
+
+## Every lent bag of a ledger with its number and where it went, by slot
+func loans_to(rows: Array) -> String:
+	var parts: Array = []
+	for r in rows:
+		var g := String(r["group"])
+		if g == P07TrialPackingTrip.ROW_LOAN or g == P07TrialPackingTrip.ROW_LEFT:
+			parts.append([String(r["src"]), tx("x_loan_to") % [tx("x_off") % [item_name(r["id"]), r["src"]], int(r["uid"]), to_text(String(r["to"]))]])
+	parts.sort_custom(func(a, b): return String(a[0]) < String(b[0]))
+	return tx("x_semi").join(PackedStringArray(parts.map(func(e): return String(e[1]))))
 
 
 func trip_lines() -> Array[String]:
@@ -897,10 +926,7 @@ func board_rows() -> Array[String]:
 	var out: Array[String] = []
 	var r := live()
 	var dims: Vector2i = P07TrialPacking.lay_of(state)["size"]
-	var cells := {}
-	for row in r["slots"]:
-		for c in row["cells"]:
-			cells[c] = String(row["slot"]) if String(row["kind"]) == L.LOAN else String(row["slot"]).to_lower()
+	var cells := bag_cells()
 	var lit := {}
 	if slot != "":
 		for uid in P07TrialPacking.highlight(r, slot)["items"]:
@@ -914,6 +940,15 @@ func board_rows() -> Array[String]:
 			line += String(cells.get(Vector2i(x, y), "."))
 		out.append(line)
 	return out
+
+
+## Each bag cell's slot letter (upper case lent, lower case own), goods or not
+func bag_cells() -> Dictionary:
+	var cells := {}
+	for row in live()["slots"]:
+		for c in row["cells"]:
+			cells[c] = String(row["slot"]) if String(row["kind"]) == L.LOAN else String(row["slot"]).to_lower()
+	return cells
 #endregion
 
 
@@ -1033,7 +1068,7 @@ func _refresh_bags() -> void:
 	if String(picked["kind"]) == "":
 		put_key = _key(keys, tx("k_put") % slot, func(): put_back(slot))
 		return
-	for e in r["rack"]:
+	for e in by_no(r["rack"]):
 		if String(e["on"]) != "":
 			continue
 		var uid := int(e["uid"])
@@ -1079,8 +1114,11 @@ func _refresh_right() -> void:
 		_line_in(_right, room_line(r), 15, INK)
 	for line in trip_lines():
 		_line_in(_right, line, 15, INK)
+	_preview_at = null
 	for line in preview_lines():
-		_line_in(_right, line, 15, GOLD)
+		var at := _line_in(_right, line, 15, GOLD)
+		if _preview_at == null:
+			_preview_at = at
 	if result.is_empty() and can_confirm():
 		_line_in(_right, tx("e_confirm"), 15, DIM)
 	for line in compare_lines():
@@ -1091,23 +1129,31 @@ func _refresh_right() -> void:
 		_line_in(_right, line, 15, INK)
 
 
+## A good sits as a square inside its bag cell's colour, so the bag under it still shows
 func _draw_board() -> void:
 	var rows := board_rows()
+	var under := bag_cells()
 	board = GridContainer.new()
 	board.name = "Board"
 	board.columns = rows[0].length() if not rows.is_empty() else 1
-	for line in rows:
+	for y in rows.size():
+		var line := rows[y]
 		for i in line.length():
 			var ch := line[i]
+			var bag := String(under.get(Vector2i(i, y), "."))
 			var cell := ColorRect.new()
 			cell.custom_minimum_size = Vector2(CELL, CELL)
-			cell.color = TINT_NONE
-			if ch == "*":
-				cell.color = TINT_GOOD
-			elif ch == "#":
-				cell.color = TINT_LIT
-			elif ch != ".":
-				cell.color = TINT_LOAN if ch == ch.to_upper() else TINT_OWN
+			cell.color = TINT_NONE if bag == "." else (TINT_LOAN if bag == bag.to_upper() else TINT_OWN)
+			if ch == "*" or ch == "#":
+				var inner := ColorRect.new()
+				inner.color = TINT_LIT if ch == "#" else TINT_GOOD
+				inner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+				var inset := 4 if bag != "." else 0
+				inner.offset_left = inset
+				inner.offset_top = inset
+				inner.offset_right = -inset
+				inner.offset_bottom = -inset
+				cell.add_child(inner)
 			var mark := Label.new()
 			mark.text = ch.to_upper() if ch != "." and ch != "*" and ch != "#" else ""
 			mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

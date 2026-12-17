@@ -74,6 +74,14 @@ static func _swap(w: P07TrialPackingWindow, slot: String, uid: int) -> bool:
 	return _press(w.swap_keys.get(uid, null)) and _press(w.go_key)
 
 
+static func _loans_to(w: P07TrialPackingWindow, b_to: String) -> String:
+	var parts: Array = []
+	for e in [["A", &"bag_leather", T.TO_RECOVER], ["B", &"bag_leather", b_to], ["C", &"bag_small", T.TO_RECOVER]]:
+		parts.append(W.tx("x_loan_to") % [W.tx("x_off") % [w.item_name(e[1]), "t1:" + String(e[0])], L.LOAN_UID + {"A": 1, "B": 2, "C": 3}[e[0]],
+			W.tx("to_" + String(e[2]))])
+	return W.tx("x_semi").join(PackedStringArray(parts))
+
+
 static func frame_trial_packing_flow(t: TestCase, root: Window) -> void:
 	t.begin("P07-T11 · 换包挑战窗（中、英，按键）：标明演练；开局换包样本、第 1 趟准备页、目标收起、未确认；目标收起时确认只列对照；试一试展开目标不动选择；提示逐级、不改选择；换包先预览、按确定才换；选包不清确认，任何改动清掉确认和提示；被拒写明原因、盘面不变；放不下的卸包只给取消；撤销、重来；副本试走：出发清单、出发、存读、撤离逐号对账、再结算与读回被拒、下一趟不再判题；返回交回焦点；连开两次从头；只看不确认不改正式状态；L2-18 借包演练窗仍能单独运行")
 	var keep_lang := UiText.lang
@@ -139,6 +147,7 @@ static func frame_trial_packing_flow(t: TestCase, root: Window) -> void:
 		t.check(_press(w.unload_key) and w.preview_lines()[0].contains(W.tx("p_move") % [w.item_name(P.SWORD), 0, 1]) and _press(w.go_key),
 			"%s：卸下 B：预览短剑挪进 A，确定" % tag)
 		t.check(w.put_key != null and w.report_text().contains(W.tx("l_off") % (W.tx("x_off") % [bag, "B"])), "%s：B 空着，借用 B 回准备页，可放回" % tag)
+		t.check(_press(w.confirm_key) and w.report_text().contains(W.tx("c_lost") % ["B", 9, 9]), "%s：对照写明少 9 格是因为 B 自己的 9 格离开盘面" % tag)
 		t.check(_press(w.put_key) and P.sig(w.live()) == "A=loan B=loan C=loan sword=A free=18 b_loan,sword", "%s：放回同一只借包，短剑留在 A" % tag)
 		t.check(_press(w.reset_key) and _start(w) and _clean(w) and w.undo_key.disabled and w.slot == "" and w.good == 0, "%s：重来：回到样本起点" % tag)
 		# 满盘：被拒、放不下
@@ -160,8 +169,8 @@ static func frame_trial_packing_flow(t: TestCase, root: Window) -> void:
 		t.check(_press(w.trip_keys["save"]) and w.report_text().contains(W.tx("t_saved")), "%s：存档读回：包和身份不变" % tag)
 		t.check(_press(w.trip_keys["extract"]) and w.phase() == T.OVER and w.report_text().contains(W.tx("t_ok"))
 			and w.report_text().contains(W.tx("to_left")) and PT.check_empty(PT.check(w.state)), "%s：撤离：逐号对账全部对上" % tag)
-		t.check(w.report_text().contains(W.tx("t_contrast") % ["A" + W.tx("x_and") + "B" + W.tx("x_and") + "C", "A" + W.tx("x_and") + "C"]),
-			"%s：原样随行 A、B、C，所选随行 A、C" % tag)
+		t.check(w.report_text().contains(W.tx("t_start") % _loans_to(w, T.TO_RECOVER)) and w.report_text().contains(W.tx("t_chosen") % _loans_to(w, T.TO_LEFT)),
+			"%s：原样与所选两条编号去向：原样 A、B、C 撤离时收回；所选 B 出发时没带当场归还" % tag)
 		t.check(w.board == null, "%s：撤离后只列去向，不再画盘面" % tag)
 		var was := w.state.duplicate(true)
 		t.check(_press(w.trip_keys["again"]) and w.notice == W.tx("n_refused") % T.text(T.WHY_SETTLED, lang) and w.state == was,
