@@ -150,9 +150,9 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 				r.faith_top = {"id": String(id), "power": int(state.faith_power.points[id])}
 		r.faith_history = state.faith_power.history_to_array()
 		r.faith_pace = FaithPower.pace_line(r.faith_history, state.faith_defs)
-	var safe := SafeModule.of(state)
+	var safe := state.modules.get(SafeModule.ID) as SafeModule
 	var actual := state._owned_now()
-	var stored := NodeStorageModule.of(state)
+	var stored := state.modules.get(NodeStorageModule.ID) as NodeStorageModule
 	if stored != null:
 		for contents in stored.nodes.values():
 			actual.append_array(contents)

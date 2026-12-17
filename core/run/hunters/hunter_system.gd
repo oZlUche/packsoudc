@@ -48,6 +48,10 @@ func setup(p_run: RunState, p_config: HunterMechanic, p_defs: Dictionary) -> voi
 				_encounter_def(defs[id], o)
 
 
+func paused() -> bool:
+	return run != null and run.module_paused(&"hunters")
+
+
 ## 236：这一局不要了（[method RunState.dispose]）—— 放掉对局的引用（局 ↔ 系统互相抓着，一局放不掉）
 func dispose() -> void:
 	run = null
@@ -75,7 +79,7 @@ func strength_for(def: HunterDef, pool: EnemyPool, node: MapNode) -> int:
 
 
 func step_count() -> int:
-	return run.travel.clock.total if run.travel != null and run.travel.clock != null else 0
+	return run.module_actions(&"hunters", run.travel.clock.total) if run.travel != null and run.travel.clock != null else 0
 
 
 func player_node() -> int:
@@ -198,6 +202,8 @@ func allowed_moves(h: Hunter) -> Array[int]:
 #region 回合
 ## 玩家走完一步：出现、移动、感知、开打
 func on_player_step() -> void:
+	if paused():
+		return
 	if run == null or run.is_over() or player_node() < 0:
 		return
 	var fresh := false
@@ -218,6 +224,8 @@ func on_player_step() -> void:
 
 ## 出现：数量按地图规模，位置默认离玩家（和已出现的猎手）最远、且离玩家至少 spawn_min_distance
 func spawn() -> void:
+	if paused():
+		return
 	has_spawned = true
 	if config == null or config.hunter_ids.is_empty() or defs.is_empty():
 		return
@@ -328,6 +336,8 @@ func _update_sense() -> void:
 
 ## 有猎手够得着玩家就开打前过事件屏。玩家正忙（等着选的事件、开着的会话）时不打扰，等空了再问（[RunState.poke_hunters]）
 func check_engagement() -> bool:
+	if paused():
+		return false
 	if run == null or run.is_over() or run.events == null or player_node() < 0:
 		return false
 	if not run.events.pending.is_empty() or run.events.current_search != null or run.events.current_shop != null \
@@ -403,6 +413,8 @@ func _slip_skill() -> RunSkill:
 #region 开打与后果
 ## 迎战：按当时的探索度现造敌人、打一场。返回赢没赢；输了执行这只猎手选定的那一档（134），档名记在 [member last_loss_id]
 func fight(node: MapNode, uid: int, _ctx: EventContext) -> bool:
+	if paused():
+		return false
 	var h := by_uid(uid)
 	var def := def_of(h) if h != null else null
 	if h == null or def == null:
@@ -434,6 +446,8 @@ func fight(node: MapNode, uid: int, _ctx: EventContext) -> bool:
 
 ## 逃跑：掷成功率。逃掉它歇几步；没逃掉扣体力、背虚弱（248），调用方接着开打。返回逃没逃掉
 func flee(node: MapNode, uid: int, ctx: EventContext) -> bool:
+	if paused():
+		return false
 	var h := by_uid(uid)
 	var def := def_of(h) if h != null else null
 	if h == null or def == null:

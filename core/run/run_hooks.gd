@@ -71,8 +71,10 @@ func has(name: StringName) -> bool:
 	var fn := _at(name)
 	if not fn.is_valid():
 		return false
-	var owner := fn.get_object() as RunModule
-	return owner == null or not owner.paused
+	var owner := fn.get_object()
+	if owner is HunterSystem:
+		return not owner.paused()
+	return not (owner is RunModule and owner.paused)
 
 
 func _at(name: StringName) -> Callable:

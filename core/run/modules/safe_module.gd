@@ -77,6 +77,8 @@ func entrust_at(node: MapNode) -> bool:
 
 ## 还能开（装了、没锁）
 func is_open() -> bool:
+	if paused:
+		return false
 	return inventory != null and not locked
 
 
@@ -87,6 +89,8 @@ func is_sealed(uid: int) -> bool:
 
 ## 关上：格子里还没交出去的几件交出去，不能再拿回；空格留着。没有新放的不算关。返回这次交没交
 func lock() -> bool:
+	if paused:
+		return false
 	if locked or inventory == null:
 		return false
 	var fresh := 0

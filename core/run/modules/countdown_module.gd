@@ -32,14 +32,18 @@ func install(run: RunState) -> void:
 	if carry_value == 0:
 		carry_value = int(run.module_input(ID).get("carry_value", 0))
 	# 092：倒计时过半关一个撤离点（按这张图规模、算上超带之后的倒计时）。读档回来图上已经标着，不重标
-	if run.chapter != null and run.chapter.closing_extract and closing_extract_id() < 0:
-		PaidExtracts.mark_closing(run.map, limit())
+	pause_changed()
 	if not run.stepped.is_connected(_on_stepped):
 		run.stepped.connect(_on_stepped)
 	run.hooks.register(&"extract_closed", extract_closed)     # 反馈 11-21：撤离点事件的「撤离」看它灰掉
 
 
 #region 这一局的数
+func pause_changed() -> void:
+	if not paused and _run != null and _run.chapter != null and _run.chapter.closing_extract and closing_extract_id() < 0:
+		PaidExtracts.mark_closing(_run.map, limit())
+
+
 ## 这一局的倒计时总数（行动点）；0 = 没有
 func limit() -> int:
 	return limit_for(_run.chapter, _run.scale_id(), carry_value) if _run != null else 0
@@ -66,6 +70,8 @@ func spent() -> int:
 func spent_at(total: int) -> int:
 	var pct := _run.difficulty.countdown_percent if _run != null and _run.difficulty != null else 0
 	@warning_ignore("integer_division")
+	if _run != null:
+		total = _run.module_actions(ID, total)
 	return total * (100 + maxi(0, pct)) / 100
 
 
@@ -96,6 +102,8 @@ func closing_extract_id() -> int:
 
 ## 这个撤离点关了没（倒计时剩的 ≤ 它的 closes_at）
 func extract_closed(node: MapNode) -> bool:
+	if paused:
+		return false
 	var at := PaidExtracts.closes_at(node)
 	return has_countdown() and at >= 0 and left() <= at
 #endregion
@@ -165,6 +173,8 @@ func restore(d: Dictionary) -> void:
 
 ## 走完一步看一眼：归零就是行动失败
 func _on_stepped(_node_id: int, _reason: StringName) -> void:
+	if paused:
+		return
 	if _run == null or _run.phase != RunState.Phase.ON_MAP or not has_countdown():
 		return
 	var rest := left()

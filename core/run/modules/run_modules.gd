@@ -8,7 +8,7 @@ extends RefCounted
 
 
 ## 默认清单。每次返回**新实例** —— 模块带自己的状态，两局不能共用一个对象
-static func standard(switches: Dictionary = {}) -> Array:
+static func standard(switches: Dictionary = {}, only: StringName = &"") -> Array:
 	var result := []
 	for script in [
 		SafeModule,
@@ -26,6 +26,6 @@ static func standard(switches: Dictionary = {}) -> Array:
 		LevelModule,
 		FoodModule,
 	]:
-		if switches.get(String(script.ID), true):
+		if (only == &"" or only == script.ID) and switches.get(String(script.ID), true):
 			result.append(script.new())
 	return result

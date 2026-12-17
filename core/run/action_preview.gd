@@ -85,7 +85,7 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 			out[EXPLORATION] += MapTravel.register_arrival(intent, seen)
 			stops.append_array(intent.passes_through)
 		if field != null and field.mechanic != null:
-			while bands < field.max_band and total >= next_at:
+			while bands < field.max_band and run.module_actions(&"erosion", total) >= next_at:
 				bands += 1
 				next_at += maxi(1, field.mechanic.interval_actions)
 			stops.append(to)

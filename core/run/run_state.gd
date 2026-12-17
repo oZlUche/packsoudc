@@ -86,7 +86,11 @@ var modules: Dictionary = {}
 ## See [member GameFlow.module_switches] for the bilingual list of switch IDs.
 const SWITCH_INPUT := &"module_switches"
 var _switches: Dictionary = {}
+# 暂停起点只在内存中有效。存档写累计跳过的行动点，读档后从当前时钟重新计。
 var _paused: Dictionary = {}
+var _skipped: Dictionary = {}
+var _held_hunter: Dictionary = {}
+var _resuming: Dictionary = {}
 var _installed_ids: Dictionary = {}
 signal module_enabled_changed(mid: StringName, enabled: bool)
 
@@ -112,7 +116,12 @@ signal item_destroyed(inst: ItemInstance, reason: StringName)
 ## 信仰重构 A：选择或联系状态变了（改信、不奉神、主信物移出 / 放回 / 标了不参战）。HUD 与悬浮窗听
 signal faith_changed()
 ## 猎手（069 / 071）：难度清单里的猎手机制装进来的系统；null = 这一局没有猎手。定义表由持有方给，存档里的状态读档时先放这儿等机制装
-var hunters: HunterSystem = null
+var retained_hunters: HunterSystem = null
+var hunters: HunterSystem:
+	get:
+		return null if _paused.has("hunters") else retained_hunters
+	set(value):
+		retained_hunters = value
 var hunter_defs: Dictionary = {}
 ## 地图上每个点画在哪（节点 id → 归一化坐标，单位 = 一层 / 一环的间距）：地图屏从布局算出来注入，core 不认识布局。
 ## 大地之神【穿行】按它量「几个点的距离」（不看路）。不存档；没注入（无头、沙盒）是空，量法退回图上的步数
@@ -317,6 +326,7 @@ static func start(
 			return null
 		s.record_source(copy, "warehouse", [], inst.uid)
 	s.travel = MapTravel.new(s.map, ActionClock.new())
+	s._start_pauses()
 	s._wire_events()
 	s.install_modules()     # 模块要接的东西（旅程、节点事件）都造好了才装
 	s._seed_owned()     # 104：带进来的不算「获得」
@@ -471,6 +481,7 @@ func relocate(intent: MoveIntent) -> bool:
 ## 玩家空下来了（叠层看完、会话关了）问一声猎手够不够得着；够得着就开打前的事件屏已经排上。
 ## 134：没有猎手要打、又有挂起的进点（猎手那一场了结了）就接着进那个点。返回有没有事发生
 func poke_hunters() -> bool:
+	_sync_hunter_prompt()
 	if hunters != null and hunters.check_engagement():
 		return true
 	if events != null and phase == Phase.ON_MAP and not is_over() and events.resume_held_option():
@@ -677,52 +688,129 @@ func _read_switches(raw: Variant) -> void:
 				_switches[String(key)] = raw[key] is bool and raw[key]
 
 
-## 不为已关闭的功能补装依赖，也不把未列入章节的模块当成已启用。
+func _clock_total() -> int:
+	return travel.clock.total if travel != null and travel.clock != null else 0
+
+
+func _start_pauses() -> void:
+	for key in _switches:
+		if not _switches[key]:
+			_paused[key] = _clock_total()
+
+
+## 用于恢复时区分物品原本发生的变化和暂停期间的变化。
+func resuming_module(mid: StringName) -> bool:
+	return _resuming.has(String(mid))
+
+
+func module_paused(mid: StringName) -> bool:
+	return _paused.has(String(mid))
+
+
+## 各机制用自己的有效行动点。共享时钟照走，连续存退也只扣一次暂停时长。
+func module_actions(mid: StringName, total: int) -> int:
+	var key := String(mid)
+	return maxi(0, int(_paused.get(key, total)) - int(_skipped.get(key, 0)))
+
+
+func _saved_skips() -> Dictionary:
+	var out := _skipped.duplicate()
+	for key in _paused:
+		out[key] = _clock_total() - module_actions(key, _clock_total())
+	return out
+
+
 func module_status(mid: StringName) -> Dictionary:
 	var configured: bool = _switches.get(String(mid), true)
+	var installed := _installed_ids.has(mid)
 	var reason := ""
-	if not configured:
-		reason = "disabled"
-	elif not _installed_ids.has(mid):
-		reason = "not_installed"
-	elif _paused.has(String(mid)):
+	if not installed:
+		reason = "not_installed" if configured else "disabled"
+	elif module_paused(mid):
 		reason = "paused"
-	var m := modules.get(mid) as RunModule
 	return {"configured": configured, "enabled": reason.is_empty(), "reason": reason,
-		"can_pause": m != null and m.can_pause()}
+		"can_pause": installed}
 
 
-## 当前局显式暂停 / 恢复。不能安全暂停的模块拒绝操作，不重装、不重发开局奖励。
-## false 暂停，true 恢复。仅支持 wear、honor、belt、buff、food。返回 false 表示未安装或不支持暂停。
-## Pass false to pause or true to resume wear, honor, belt, buff or food.
-## Returns false if the module is absent or cannot pause. Repeating a valid request returns true.
+## false 暂停，true 原位恢复。未装过的模块只能从当前章节或难度清单首次启用。
+## Pause with false or resume with true. Only the current roster can supply a missing module.
 func set_module_enabled(mid: StringName, enabled: bool) -> bool:
-	var m := modules.get(mid) as RunModule
-	if m == null or not m.can_pause():
+	var key := String(mid)
+	if mid == &"":
 		return false
-	if m.paused == (not enabled):
+	var installed := _installed_ids.has(mid)
+	var candidate: RunModule
+	if not installed:
+		candidate = _candidate(mid)
+		if candidate == null:
+			return false
+	if enabled == (not module_paused(mid)) and (installed or not enabled):
 		return true
-	m.paused = not enabled
+	_switches[key] = enabled
 	if enabled:
-		_paused.erase(String(mid))
-	else:
-		_paused[String(mid)] = true
+		if module_paused(mid):
+			_skipped[key] = _clock_total() - module_actions(mid, _clock_total())
+			_paused.erase(key)
+		if not installed:
+			install_module(candidate)
+	elif not module_paused(mid):
+		_paused[key] = _clock_total()
+	var m := modules.get(mid) as RunModule
+	if m != null and installed:
+		m.paused = not enabled
+		m.pause_changed()
+	if mid == &"hunters":
+		_sync_hunter_prompt()
 	if travel != null:
 		refresh_encumbrance()
 	module_enabled_changed.emit(mid, enabled)
 	return true
 
 
+## 暂停时让出公共事件槽，进点或事件余下的动作由 poke_hunters 正常接续。
+## 离开原地点后按实际距离重新检测遭遇，不能从旧地点强行拉回战斗。
+func _sync_hunter_prompt() -> void:
+	if events == null or travel == null:
+		return
+	if module_paused(&"hunters"):
+		if events.pending.has("hunter"):
+			_held_hunter = events.pending
+			events.pending = {}
+	elif not _held_hunter.is_empty() and events.pending.is_empty() and hunters != null:
+		if int(_held_hunter.get("node", -1)) == travel.current_id:
+			events.pending = _held_hunter
+		_held_hunter = {}
+
+
+func _candidate(mid: StringName) -> RunModule:
+	if chapter == null:
+		return null
+	var body: Array = chapter.modules if not chapter.modules.is_empty() else RunModules.standard({}, mid)
+	for m in body:
+		if m != null and m.switch_id() == mid:
+			return m
+	if difficulty != null:
+		for m in difficulty.mechanics:
+			if m != null and m.switch_id() == mid:
+				return m
+	return null
+
+
 ## 101 第 0 刀：把这一局的模块接进来（开局与读档各一次；模块必须幂等）。三层叠加：
 ## 章节列的本体功能（没列就是 [method RunModules.standard]）+ 难度列的机制（069）+ 跑起来之后临时加的。
 ## 本类不认识任何具体模块，顺序就是清单顺序
 func install_modules() -> void:
-	var body: Array = chapter.modules if chapter != null and not chapter.modules.is_empty() else RunModules.standard(_switches)
+	# 旧模块即使暂停也要还原容器和实例号，首次关闭的模块不发开局物资。
+	var filters := _switches.duplicate()
+	for key in modules_saved:
+		filters.erase(key)
+	var body: Array = chapter.modules if chapter != null and not chapter.modules.is_empty() else RunModules.standard(filters)
 	for m in body:
 		install_module(m as RunModule)
 	if difficulty != null:
 		for m in difficulty.mechanics:
 			install_module(m as RunModule)
+	_sync_hunter_prompt()
 
 
 ## 装一个模块：有存档就先交给它，再让它自己接进这一局。重复 id 不覆盖（幂等，读档会再调一遍）。返回装没装
@@ -730,8 +818,16 @@ func install_module(m: RunModule) -> bool:
 	if m == null:
 		return false
 	var key := m.switch_id()
-	if key != &"" and not _switches.get(String(key), true):
-		return false
+	if module_paused(key):
+		if _installed_ids.has(key):
+			return false
+		var saved_state := modules_saved.has(String(key))
+		if key == &"hunters":
+			saved_state = not hunters_saved.is_empty()
+		elif key == &"erosion":
+			saved_state = not erosion_saved.is_empty()
+		if not saved_state:
+			return false
 	var mid := m.id()
 	if mid != &"":
 		if modules.has(mid):
@@ -741,9 +837,7 @@ func install_module(m: RunModule) -> bool:
 		if m._used:
 			m = m.duplicate(true) as RunModule
 		m._used = true
-		m.paused = m.can_pause() and _paused.has(String(mid))
-		if not m.paused:
-			_paused.erase(String(mid))
+		m.paused = module_paused(mid)
 		var saved: Variant = modules_saved.get(String(mid), null)
 		if saved is Dictionary:
 			m.restore(saved as Dictionary)
@@ -1772,7 +1866,7 @@ func _owned_now() -> Array:
 		out.append_array(board.items())
 	if storage != null:
 		out.append_array(storage.items())
-	var safe := SafeModule.of(self)
+	var safe := self.modules.get(SafeModule.ID) as SafeModule
 	if safe != null and safe.inventory != null:
 		out.append_array(safe.inventory.items())
 	return out
@@ -1815,8 +1909,8 @@ func to_dict() -> Dictionary:
 		"difficulty": String(difficulty_id),
 		"difficulty_rules": difficulty_rules,
 		"intel_seen": intel_seen.keys(),
-		"hunters": hunters.to_dict() if hunters != null else {},
-		"erosion": travel.erosion.to_dict() if travel != null and travel.erosion != null else {},
+		"hunters": retained_hunters.to_dict() if retained_hunters != null else hunters_saved.duplicate(true),
+		"erosion": travel.retained_erosion.to_dict() if travel != null and travel.retained_erosion != null else erosion_saved.duplicate(true),
 		"phase": phase,
 		"end_reason": String(end_reason),
 		"map": map.to_dict(),
@@ -1852,6 +1946,8 @@ func to_dict() -> Dictionary:
 		"battle_scale": BATTLE_SCALE,     # 388：战斗时长拉长那一版的数值；老档没有这个键 = 写死的敌人数值还是旧的
 		"module_switches": _switches.duplicate(),
 		"paused_modules": _paused.keys(),
+		"held_hunter": _held_hunter.duplicate(true),
+		"module_skipped": _saved_skips(),
 		"modules": _modules_to_dict(),     # 101：每个模块自己的状态；加模块 = 新键、带默认值，不升版
 	}
 	if not temp_issued.is_empty():
@@ -1939,7 +2035,7 @@ static func _reserve_shop_uids(p_map: MapGraph) -> void:
 
 static func from_dict(
 	d: Dictionary, p_chapter: ChapterDef, p_items: ItemDatabase, p_enemies: EnemyDatabase, p_sets: SetDatabase = null,
-	report: SaveReport = null
+	report: SaveReport = null, current_switches: Variant = null
 ) -> RunState:
 	if int(d.get("version", -1)) != SAVE_VERSION or p_chapter == null:
 		return null
@@ -1971,6 +2067,9 @@ static func from_dict(
 		_rescale_battle_numbers(s.map)
 	_reserve_shop_uids(s.map)     # 290：开过的店，棋盘上的道具存在节点里 —— 之后新建的 uid 别和它们撞号
 	s.travel = MapTravel.from_dict(d.get("travel", {}), s.map)
+	if d.get("module_skipped") is Dictionary:
+		for key in d.module_skipped:
+			s._skipped[String(key)] = clampi(int(d.module_skipped[key]), 0, s._clock_total())
 	s.vitality = Vitality.from_dict(d.get("vitality", {}))
 	s.wallet = Wallet.from_dict(d.get("wallet", {}))
 	s.repair = report
@@ -1979,12 +2078,18 @@ static func from_dict(
 	s.storage = ItemStash.from_dict(d.get("storage", {}), p_items)
 	for inst in lost:
 		s.rehome(inst, s.board, "board")
-	s._read_switches(d.get("module_switches"))
-	var paused_raw: Variant = d.get("paused_modules")
-	if paused_raw is Array:
-		for key in paused_raw:
+	# 正式读档传当前配置（空表也有效）。未传配置的回放和工具按原快照还原。
+	s._read_switches(current_switches if current_switches is Dictionary else d.get("module_switches"))
+	# 旧版关闭模块没有独立计时字段，未安装的计时机制从启用时开始。
+	if not d.has("module_skipped") and d.get("module_switches") is Dictionary:
+		for key in ["countdown", "hunters", "erosion"]:
+			if not d.module_switches.get(key, true):
+				s._skipped[key] = s._clock_total()
+	if not current_switches is Dictionary and d.get("paused_modules") is Array:
+		for key in d.paused_modules:
 			if key is String:
-				s._paused[key] = true
+				s._switches[key] = false
+	s._start_pauses()
 	var mods_raw: Variant = d.get("modules", {})
 	s.modules_saved = (mods_raw as Dictionary).duplicate(true) if mods_raw is Dictionary else {}
 	s.rng = RunRNG.from_dict(d.get("rng", {}))
@@ -2072,7 +2177,18 @@ static func from_dict(
 	s.boss_cleared = bool(d.get("boss_cleared", false))
 	# 101：模块（本体那一层）现在就装上，读回来的一局立刻能用；难度机制要等持有方按 id 找回难度，
 	# 它会再调一次 install_modules（模块幂等）
+	if d.get("held_hunter") is Dictionary:
+		s._held_hunter = d.held_hunter.duplicate(true)
+	s._sync_hunter_prompt()
+	if current_switches is Dictionary and d.get("paused_modules") is Array:
+		for key in d.paused_modules:
+			if key is String and not s.module_paused(key):
+				s._resuming[key] = true
 	s.install_modules()
+	for key in s._resuming:
+		if s.module(key) != null:
+			s.module(key).pause_changed()
+	s._resuming.clear()
 	# 104：获得 / 置入的账；老存档没有就把现在身上的记成对过账（不补点）
 	s.faith_power.restore_history(d.get("faith_history", []))
 	for k in d.get("acquired_ids", []):
@@ -2134,7 +2250,7 @@ func dispose() -> void:
 		(m as RunModule).dispose()
 	modules.clear()
 	_installed_ids.clear()
-	for sys in [faith_power, skills, hunters, travel.erosion if travel != null else null]:
+	for sys in [faith_power, skills, retained_hunters, travel.retained_erosion if travel != null else null]:
 		if sys != null:
 			sys.dispose()
 	# 开着的搜索 / 商店会话也断：它们的信号接着抓了节点的 lambda，搜索屏开着时退出，不断就留到引擎收尾（进程在那里崩）

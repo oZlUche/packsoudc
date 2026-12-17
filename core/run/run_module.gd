@@ -36,9 +36,14 @@ func switch_id() -> StringName:
 	return id()
 
 
-## 只有所有写入口、信号和效果都能暂停的模块才覆盖。暂停期间保留实例和订阅顺序。
+## 暂停保留实例和订阅顺序。新模块须拦截信号和直接写入口。
 func can_pause() -> bool:
-	return false
+	return true
+
+
+## 仅切换时调用，读档由 install 按 paused 设置初始状态。
+func pause_changed() -> void:
+	pass
 
 
 var paused := false
