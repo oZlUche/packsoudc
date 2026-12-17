@@ -80,11 +80,13 @@ var leave_ground_warn: bool = true
 var damage_meter_open: bool = true
 ## P07-0 试验开关：万神院里给「免费试摆」入口（大地之神）。默认关；只在开发包的设置里能拨
 var earth_trial: bool = false
+## P07-L1-21 候选：马库斯背包里拖军功牌时，松手前预览落点的变化。开发设置里拨，默认关；只是界面预览，不改规则
+var honor_preview: bool = false
 ## 435：悬浮窗拖到哪（左上角，设计像素）；(-1, -1) = 没拖过，摆在默认位置
 var damage_meter_pos: Vector2 = Vector2(-1, -1)
 
 ## 读回来只转成布尔的开关（字段名 = 文件里的键；文件里没有 = 字段的默认值）
-const BOOLS: Array[String] = ["loot_auto_close", "node_tooltips_preview", "unlock_all", "reveal_names", "battle_trace", "debug_mode", "faith_pace_shown", "ui_fades", "stele_roman", "stele_numeral_picked", "battle_log_open", "dial_number_always", "legend_open", "leave_ground_warn", "status_open", "commissions_open", "damage_meter_open", "earth_trial"]
+const BOOLS: Array[String] = ["loot_auto_close", "node_tooltips_preview", "unlock_all", "reveal_names", "battle_trace", "debug_mode", "faith_pace_shown", "ui_fades", "stele_roman", "stele_numeral_picked", "battle_log_open", "dial_number_always", "legend_open", "leave_ground_warn", "status_open", "commissions_open", "damage_meter_open", "earth_trial", "honor_preview"]
 const TEXT_SIZES: Array[StringName] = [&"small", &"medium", &"large"]
 
 ## 172：认得的窗口模式；全屏 = 无边框铺满桌面（待定 4 A）
@@ -140,6 +142,7 @@ func to_dict() -> Dictionary:
 		"leave_ground_warn": leave_ground_warn,
 		"damage_meter_open": damage_meter_open,
 		"earth_trial": earth_trial,
+		"honor_preview": honor_preview,
 		"damage_meter_pos": [damage_meter_pos.x, damage_meter_pos.y],
 	}
 

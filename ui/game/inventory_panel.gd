@@ -55,6 +55,9 @@ var _exit_guarded := false
 ## P07-1U：地图背包里拖盾时的大地守护预览（[method enable_earth_drag] 开；这一次拖动的现场，没在拖 / 不适用为 null）
 var earth_drag: P07EarthDrag = null
 var _earth_on := false
+## P07-L1-21：拖军功牌时的换位预览（[method enable_honor_preview] 开；这一次拖动的现场，没在拖 / 不适用为 null）
+var honor_drag: P07MarcusHonorRun = null
+var _honor_on := false
 
 
 ## [param drag] 给了就把两个视图登记到那一层（战利品屏要一层盖住三个容器）；不给就自己造一层盖在面板上
@@ -231,7 +234,15 @@ func enable_earth_drag() -> void:
 	_drag.grab_pending.connect(_earth_grab)
 	_drag.drag_started.connect(_earth_started)
 	_drag.drag_finished.connect(_earth_finished)
-	_drag.drop_note = _earth_note
+	_drag.drop_note = _drop_note
+
+
+## 拖拽残影下那张纸签：大地守护预览在前，军功牌换位预览其次（两者不会同时适用：一个拖盾，一个拖军功牌）
+func _drop_note(inst: ItemInstance, from: ItemContainer, target: GridInventory, origin: Vector2i, rot: int) -> String:
+	var t := _earth_note(inst, from, target, origin, rot) if _earth_on else ""
+	if t == "" and _honor_on:
+		t = _honor_note(inst, from, target, origin, rot)
+	return t
 
 
 ## 拿起前（还在棋盘上）：按当时的现场建一份；不是从棋盘拿、或这一局不适用 = 不建
@@ -253,6 +264,34 @@ func _earth_note(inst: ItemInstance, from: ItemContainer, target: GridInventory,
 	if earth_drag == null or inst == null or inst.uid != earth_drag.uid or from != _run.board or target != _run.board:
 		return ""     # 跨容器不写数
 	return earth_drag.note(origin, rot)
+#endregion
+
+
+#region P07-L1-21 军功牌换位预览
+## 地图背包入口开（[method MapScreen.toggle_bag]，候选开关开着才叫）。复用原拖放：拿起、落点判断、松手、取消都不改
+func enable_honor_preview() -> void:
+	if _honor_on or _drag == null or _run == null:
+		return
+	_honor_on = true
+	_drag.grab_pending.connect(func(uid: int) -> void:
+		honor_drag = P07MarcusHonorRun.begin(_run, uid, true) if _run.board.has_item(uid) else null)
+	_drag.drag_started.connect(func(uid: int) -> void:
+		if honor_drag != null and honor_drag.uid != uid:
+			honor_drag = null)
+	_drag.drag_finished.connect(func(_uid: int, _dropped: bool) -> void:
+		honor_drag = null)     # 松手、取消、移开：预测跟着收掉，读回按真实落点重算
+	_drag.drop_note = _drop_note
+
+
+func _honor_note(inst: ItemInstance, from: ItemContainer, target: GridInventory, origin: Vector2i, _rot: int) -> String:
+	if honor_drag != null and target == null:
+		honor_drag.last = {}     # 落点换了：先撤掉上一个预测，合法落点再算
+		return ""
+	if honor_drag == null or inst == null or inst.uid != honor_drag.uid or from != _run.board or target != _run.board:
+		return ""
+	if honor_drag.predict(origin).is_empty():
+		return ""
+	return honor_drag.line()
 #endregion
 
 
