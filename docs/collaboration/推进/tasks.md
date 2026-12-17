@@ -35,11 +35,11 @@ MOD-13、14 为一线条件接线，输入齐全前不计数。只分配候选�
 
 | 线程 | 已认领 | 按序待接 | 当前待接 |
 |---|---|---|---|
-| claude-1 | [MOD-01 战败保护](https://github.com/oZlUche/packsoudc/pull/1785) | [MOD-03](发布/功能开关与背包决策.md#m03) → [MOD-04](发布/模块化核查与分批改造.md#m04) → [MOD-07](发布/模块化核查与分批改造.md#m07) → [MOD-10](发布/模块化核查与分批改造.md#m10) → [T35](发布/P07-T35.md) → [T37](发布/P07-T37.md) | 6 |
+| claude-1 | [MOD-03 信仰开关与实局接入](https://github.com/oZlUche/packsoudc/pull/1793) | [MOD-04](发布/模块化核查与分批改造.md#m04) → [MOD-07](发布/模块化核查与分批改造.md#m07) → [MOD-10](发布/模块化核查与分批改造.md#m10) → [T35](发布/P07-T35.md) → [T37](发布/P07-T37.md) | 5 |
 | claude-2 | [MOD-02 背包预设](https://github.com/oZlUche/packsoudc/pull/1787) | [MOD-05](发布/模块化核查与分批改造.md#m05) → [MOD-08](发布/模块化核查与分批改造.md#m08) → [MOD-11](发布/模块化核查与分批改造.md#m11) → [T30](发布/P07-T30.md) → [T32](发布/P07-T32.md) | 5 |
 | claude-3 | [MOD-06 地图生成与行动](https://github.com/oZlUche/packsoudc/pull/1790) | [MOD-09](发布/模块化核查与分批改造.md#m09) → [MOD-12](发布/模块化核查与分批改造.md#m12) → [T36](发布/P07-T36.md) → [T38](发布/P07-T38.md) | 4 |
 
-T24、T25、T29 已交件。[T27 已交件](acceptance.md#casework-27)，二线已认领 MOD-02。MOD-03 的 A1 可独立开工，A2 再取 MOD-02。未派 T39 可独立开工，T33 待两题同版对照，预留 0。[T17 六题交件与裁决](acceptance.md#six-menu)已记录，一线接手 MOD-01。蛮神反复开窗的释放问题只暂停受影响路线放行，见[检验线结论](../../reports/testing/2026-12-17-qa-star-loss.md)。P06-6 原条件保留。
+T24、T25、T29 已交件。[T27 已交件](acceptance.md#casework-27)，二线已认领 MOD-02。MOD-03 的 A1 可独立开工，A2 再取 MOD-02。未派 T39 可独立开工，T33 待两题同版对照，预留 0。[T17 六题交件与裁决](acceptance.md#six-menu)已记录，[一线已交 MOD-01 并认领 MOD-03](acceptance.md#protection-01)。蛮神反复开窗的释放问题只暂停受影响路线放行，见[检验线结论](../../reports/testing/2026-12-17-qa-star-loss.md)。P06-6 原条件保留。
 
 [发布表与唯一分支](发布/README.md#trials) · [可选挑战设计](发布/可选挑战.md) · [未分配任务和增线](发布/任务储备.md) · [后续修复通过独立验收后由主 Codex 合并](../qa/README.md#repair-merge)
 

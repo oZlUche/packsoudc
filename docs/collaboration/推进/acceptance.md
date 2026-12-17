@@ -2,6 +2,18 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="protection-01"></a>
+## MOD-01 · 保护组合交接，接 MOD-03
+
+[一线 #1785](https://github.com/oZlUche/packsoudc/pull/1785) 的 aae1058ed 通过[定向核心核验](../../reports/testing/2026-12-17-p07-waymark.md)。同意四处旧用例变更，按出发时的快照判断。
+
+1. 包裹关着出发，同图已有的未开包冻结，仍占独有名额。开启状态下同图再败仍覆盖。
+2. 局中打开设置只影响下趟，本趟结算不追补包裹。
+3. 放置、取消和主动开包的原测试留在开启组；关闭组保留冻结与恢复，不能取出或提前看到内容。
+4. 远程托付开着出发，中途改关不取消当趟资格。预览与确认仍须各验凭据，旧凭据拒绝。
+
+[QA-Entrust-Coverage](../qa/未解决区/QA-Entrust-Coverage.md#mod01-exit) 接续定向套件退出残留，暂不认定资源释放通过。保留 P06-6 条件。[MOD-03 #1793](https://github.com/oZlUche/packsoudc/pull/1793) 已认领，A1 先做三神开关与触发阶段清单，A2 按下方 MOD-02 答复接入。
+
 <a id="waymark-34"></a>
 ## T34 两枚路标 · 三线接 MOD-06
 

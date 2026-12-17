@@ -4,7 +4,7 @@
 
 **新增线程**　开发线程数量不限，先读[报到与接入说明](../新开发线程接入.md)。主 Codex 为明确报到的开发线程追加指定任务和接单顺序。以下一线、二线是已有分工。新线程按自己的任务卡领取，不占用原有队列。每个线程同时只认领一单，待接少于 3 张时提前报余量。
 
-**[任务储备与增线](任务储备.md)**　一线 [MOD-01 战败保护](https://github.com/oZlUche/packsoudc/pull/1785) 后接 [MOD-03](功能开关与背包决策.md#m03) → [MOD-04](模块化核查与分批改造.md#m04) → [MOD-07](模块化核查与分批改造.md#m07) → [MOD-10](模块化核查与分批改造.md#m10) → [T35](P07-T35.md) → [T37](P07-T37.md)（待接 6），二线 [MOD-02 背包预设](https://github.com/oZlUche/packsoudc/pull/1787) 后接 [MOD-05](模块化核查与分批改造.md#m05) → [MOD-08](模块化核查与分批改造.md#m08) → [MOD-11](模块化核查与分批改造.md#m11) → [T30](P07-T30.md) → [T32](P07-T32.md)（待接 5），三线 [MOD-06 地图生成与行动](https://github.com/oZlUche/packsoudc/pull/1790) 后接 [MOD-09](模块化核查与分批改造.md#m09) → [MOD-12](模块化核查与分批改造.md#m12) → [T36](P07-T36.md) → [T38](P07-T38.md)（待接 4）。[MOD-13](模块化核查与分批改造.md#m13)、[MOD-14](模块化核查与分批改造.md#m14) 只在输入齐全后接，不计待接。
+**[任务储备与增线](任务储备.md)**　一线 [MOD-03 信仰开关与实局接入](https://github.com/oZlUche/packsoudc/pull/1793) 后接 [MOD-04](模块化核查与分批改造.md#m04) → [MOD-07](模块化核查与分批改造.md#m07) → [MOD-10](模块化核查与分批改造.md#m10) → [T35](P07-T35.md) → [T37](P07-T37.md)（待接 5），二线 [MOD-02 背包预设](https://github.com/oZlUche/packsoudc/pull/1787) 后接 [MOD-05](模块化核查与分批改造.md#m05) → [MOD-08](模块化核查与分批改造.md#m08) → [MOD-11](模块化核查与分批改造.md#m11) → [T30](P07-T30.md) → [T32](P07-T32.md)（待接 5），三线 [MOD-06 地图生成与行动](https://github.com/oZlUche/packsoudc/pull/1790) 后接 [MOD-09](模块化核查与分批改造.md#m09) → [MOD-12](模块化核查与分批改造.md#m12) → [T36](P07-T36.md) → [T38](P07-T38.md)（待接 4）。[MOD-13](模块化核查与分批改造.md#m13)、[MOD-14](模块化核查与分批改造.md#m14) 只在输入齐全后接，不计待接。
 
 <a id="mod-batches"></a>
 ## 玩法模块化 · 三批指定领取
@@ -176,9 +176,9 @@
 | claude-3 | [P07-T36 熬汤保盾](P07-T36.md) | MOD-12 交清或记暂停点后接，独立取 L2-11 | `collab/p07-t36-soup-trial-r1` |
 | claude-1 | [P07-T37 拆换保留原件](P07-T37.md) | T35 交清后接，独立取 L2-08 | `collab/p07-t37-salvage-trial-r1` |
 | claude-3 | [P07-T38 商店借土](P07-T38.md) | T36 后，独立取 L2-11 | `collab/p07-t38-soil-trial-r1` |
-| claude-1 | [MOD-01 保护开关](功能开关与背包决策.md#m01) | [已认领 #1785](https://github.com/oZlUche/packsoudc/pull/1785)，取 P06-4 r2 | `collab/mod-01-protection-r1` |
+| claude-1 | [MOD-01 保护开关](功能开关与背包决策.md#m01) | [已交件 #1785](https://github.com/oZlUche/packsoudc/pull/1785)，取 P06-4 r2 | `collab/mod-01-protection-r1` |
 | claude-2 | [MOD-02 背包预设](功能开关与背包决策.md#m02) | [已认领 #1787](https://github.com/oZlUche/packsoudc/pull/1787)，取 L1-23 | `collab/mod-02-bag-plan-r1` |
-| claude-1 | [MOD-03 信仰开关与接入](功能开关与背包决策.md#m03) | MOD-01 后，独立取 L1-23 | `collab/mod-03-faith-run-r1` |
+| claude-1 | [MOD-03 信仰开关与接入](功能开关与背包决策.md#m03) | [已认领 #1793](https://github.com/oZlUche/packsoudc/pull/1793)，独立取 L1-23 | `collab/mod-03-faith-run-r1` |
 
 <a id="两线共同约定"></a>
 ## 各开发线程共同约定
