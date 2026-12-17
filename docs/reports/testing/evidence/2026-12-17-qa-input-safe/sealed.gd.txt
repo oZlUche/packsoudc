@@ -1,0 +1,37 @@
+extends RefCounted
+const Base = preload("res://tests/run/test_run_modules.gd")
+static func run_safe_roundtrip(t: TestCase) -> void:
+	t.begin("safe ownership across pause and resume")
+	var c := Base._content()
+	var r := RunState.start(c.chapter,1,c.items,c.enemies,c.sets)
+	r.pick_spawn(r.map.entry_ids[0])
+	var s := SafeModule.of(r)
+	print("initial board=", r.board.items().size())
+	t.check(r.board.place(ItemInstance.create(c.items.get_def(&"bag_small")),Vector2i(1,4),0),"bag")
+	t.check(r.board.place(ItemInstance.create(c.items.get_def(&"bandage")),Vector2i(1,4),0),"bandage")
+	var uid := -1
+	for it in r.board.items():
+		if not it.def.is_bag and InventoryService.transfer_auto(r.board,it.uid,s.inventory):
+			uid = it.uid
+			break
+	print("transfer uid=",uid)
+	t.check(uid >= 0,"transfer")
+	t.check(s.lock(),"lock")
+	t.check(r.set_module_enabled(&"honor",false),"pause")
+	for i in range(3):
+		t.check(not r.set_module_enabled(&"safe",false),"reject detaching safe")
+		var blob := JSON.stringify(r.to_dict())
+		r.dispose()
+		r = RunState.from_dict(JSON.parse_string(blob),c.chapter,c.items,c.enemies,c.sets)
+		s = SafeModule.of(r)
+		var a := 0
+		var b := 0
+		for it in r.board.items():
+			if it.uid == uid: a += 1
+		for it in s.inventory.items():
+			if it.uid == uid: b += 1
+		print(i," uid=",uid," board=",a," safe=",b," sealed=",s.is_sealed(uid)," honor=",r.module_status(&"honor"))
+		t.check(a == 0 and b == 1 and s.is_sealed(uid) and s.is_open() and not s.lock(),"single owner")
+		t.eq(r.module_status(&"honor").reason == "paused",i == 0,"pause state")
+		if i == 0: t.check(r.set_module_enabled(&"honor",true),"resume")
+	r.dispose()
