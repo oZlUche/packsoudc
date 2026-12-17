@@ -34,3 +34,4 @@
 | 015 | [兽材与饰物](../../../docs/reports/testing/2026-12-17-field-kit-015.md) | 1345a41f3 | 11 | 212 / 426 |
 | 016 | [奇幻机械与魔核](../../../docs/reports/testing/2026-12-17-field-kit-016.md) | aa7529445 | 10 | 222 / 426 |
 | 017 | [炼金材料与毒泥补图](../../../docs/reports/testing/2026-12-17-field-kit-017.md) | 7831c4400 | 11 | 233 / 426 |
+| 018 | [信物与饰件](../../../docs/reports/testing/2026-12-17-field-kit-018.md) | 5aa5dfc4b | 12 | 245 / 426 |

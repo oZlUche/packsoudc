@@ -36,10 +36,14 @@ static func plan(db: ItemDatabase) -> Dictionary:
 			return {}
 		var batch := row[0]
 		var id := row[1]
-		var def := db.get_def(id)
+		var base_id := id.get_slice("@",0)
+		var def := db.get_def(base_id)
+		if "@" in id and ItemPainter.variant_file(def,StringName(id.get_slice("@",1))) != id:
+			push_error("Unknown art variant "+id)
+			return {}
 		var origin := Vector2i(row[4].to_int(),row[5].to_int())
 		var fill := row[6].to_float()
-		if not def or seen.has(id) or def.id != StringName(id) or mask_of(def) != row[3] or fill <= 0 or fill > 1:
+		if not def or seen.has(id) or def.id != StringName(base_id) or mask_of(def) != row[3] or fill <= 0 or fill > 1:
 			push_error("Check "+batch+" / "+id)
 			return {}
 		seen[id] = true
@@ -53,5 +57,5 @@ static func plan(db: ItemDatabase) -> Dictionary:
 				return {}
 			taken[batch][at] = true
 		groups[batch][id] = {"origin":origin,"fill":fill}
-	print("QUEUE_OK batches=",groups.size()," ids=",seen.size())
+	print("QUEUE_OK batches=",groups.size()," files=",seen.size())
 	return groups

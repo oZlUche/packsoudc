@@ -50,13 +50,14 @@ func _init() -> void:
 		return
 	var pending := {}
 	for id: String in fills:
-		var def := load("res://data/items/"+id+".tres") as ItemDef
+		var base_id := id.get_slice("@",0)
+		var def := load("res://data/items/"+base_id+".tres") as ItemDef
 		var folder := source
 		if metals:
 			folder = source.path_join("valuables_six" if id == "glazed_inkstone" else "precious_metals")
 		var path := folder.path_join(id+".png")
 		var span: Vector2i = def.shape.size_rotated(0) if queued and def else SPANS.get(id,Vector2i.ONE)
-		if not def or def.id != StringName(id) or def.shape.size_rotated(0) != span or (not queued and not def.tags.has(&"valuable")):
+		if not def or def.id != StringName(base_id) or def.shape.size_rotated(0) != span or (not queued and not def.tags.has(&"valuable")):
 			push_error("Unexpected definition for "+id)
 			quit(1)
 			return
@@ -77,9 +78,9 @@ func _init() -> void:
 			return
 		var icon := raw.get_region(bounds)
 		icon.fix_alpha_edges()
-		Bake._paint(icon,brush,id)
+		Bake._paint(icon,brush,base_id)
 		for px: int in [60,160]:
-			var result := Bake._fit(icon,span*px,px,fills[id],id)
+			var result := Bake._fit(icon,span*px,px,fills[id],base_id)
 			if not _validate_cells(result,def,span,px):
 				quit(1)
 				return

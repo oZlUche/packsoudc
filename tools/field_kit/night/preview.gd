@@ -18,13 +18,33 @@ func _populate() -> bool:
 		push_error("Specify an existing --batch")
 		return false
 	targets = group.size()
+	var target_uids := {}
 	for id: String in group:
-		var def := db.get_def(id)
-		if not grid.place(ItemInstance.create(def),group[id].origin):
+		var def := db.get_def(id.get_slice("@",0))
+		var item := ItemInstance.create(def)
+		var variant := StringName()
+		if "@" in id:
+			var suffix := id.get_slice("@",1)
+			variant = StringName(suffix)
+			var level := suffix.substr(1).to_int()
+			if suffix.begins_with("c") and def.wear:
+				# Use a real charge count in this art band. Full durability uses the base art.
+				for charge in range(def.wear.max_charges):
+					if def.wear.art_variant(charge) == level:
+						item.state[WearProfile.CHARGES_KEY] = charge
+						break
+			elif suffix.begins_with("s") and def.growth:
+				item.state[GrowthProfile.STAGE_KEY] = level
+			if ItemPainter.variant_of(item) != variant:
+				push_error("Cannot reproduce state for "+id)
+				return false
+			print("VARIANT_OK ",id," state=",item.state)
+		if not grid.place(item,group[id].origin):
 			push_error("Cannot place "+id)
 			return false
+		target_uids[item.uid] = true
 		for px in [60,160]:
-			var tex := ItemPainter.art_of(def,px)
+			var tex := ItemPainter.art_of(def,px,variant)
 			if not tex and "--baseline" in OS.get_cmdline_user_args():
 				continue
 			if not tex or Vector2i(tex.get_size()) != def.shape.size_rotated(0)*px:
@@ -46,7 +66,7 @@ func _populate() -> bool:
 	if "--neighbors-only" in OS.get_cmdline_user_args():
 		var original := grid.items().size()
 		for inst in grid.items():
-			if group.has(String(inst.def.id)) and not grid.remove(inst.uid):
+			if target_uids.has(inst.uid) and not grid.remove(inst.uid):
 				return false
 		if grid.items().size() != original-targets:
 			return false
