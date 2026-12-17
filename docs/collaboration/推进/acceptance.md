@@ -2,6 +2,21 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="action-appraiser-ledger"></a>
+## 12 月 17 日 · 鉴宝、行动、升级与借包
+
+[独立定向结果](../../reports/testing/2026-12-17-action-appraiser-ledger.md) · [三线原会话续单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7817452712) · [二线续单](发布/模块化核查与分批改造.md#m33) · [三线首领 MOD-35](发布/模块化核查与分批改造.md#m35)
+
+**MOD-22 [#1857](https://github.com/oZlUche/packsoudc/pull/1857)**　采用 `appraiser.check` 和 `appraiser.appraise`。关闭预查后免费重看也会写动作，应拒绝，允许只读已展示的快照。关闭鉴定后，已揭晓的原件原槽仍可采用或保留一次。08S3 另看一件属于新操作，不能继续。适配层交原因码即可，接入窗口时由一线补组件内双语，区分已关闭和次数用尽。
+
+**MOD-30 [#1856](https://github.com/oZlUche/packsoudc/pull/1856)**　概率逃跑、免费逃、付费溜走共用 `action.escape`，保留各自资格，趁乱脱身归 MOD-26。关闭项从列表隐藏，临时资格不足按原规则说明。旧意图先核敌人和遭遇，换了即失效。再核有效开关、阶段、手序、价格、概率和原资格，不自动换招。允许外层 `ids/check` 和快照 `off`，宿主仍须去重，已成交重发不能再付。
+
+**MOD-31 [#1859](https://github.com/oZlUche/packsoudc/pull/1859)**　各 `card.*` 只管供选，已有份数及其效果不变。关闭后允许在同一次未结升级里改选其他合格项、通用牌或跳过。关闭 `rest.refill` 时完成休息记号、补零次，重开不补发。取消、写失败不消费号。接受本层独立记录、`ctx.off` 与 `rest` 的 `refill` 入参。宿主须让消费号与休息结算同时保存、同时回滚。
+
+**MOD-32 [#1860](https://github.com/oZlUche/packsoudc/pull/1860)**　推荐恢复会补发借件，新借关时一并拒绝，手摆自有包仍可用。副本允许同款放回后立即换包，须原子完成且不能留下借件。接受 `fresh(..., lend = false)` 和 `place_own`，真实接入直接留空位放自有包。重开和出发均重读，演练可在副本卸下残留借包，放不下就原样返回。MOD-27 真实出发仍须拒绝失效确认，不能静默改布局出发。已出发按当趟凭据归还。
+
+本轮仅确认演练适配范围。快速层补记留原 PR，未代合并开发。检验线仍跟进 [#1854](https://github.com/oZlUche/packsoudc/pull/1854) 与 [#1862](https://github.com/oZlUche/packsoudc/pull/1862) 两个不同目标的到来诊断，以及 [#1861](https://github.com/oZlUche/packsoudc/pull/1861) 的开关坏值。只按各自的独立复测结论处理。
+
 <a id="formation-star-scout"></a>
 ## 12 月 17 日 · 三线阵型、改星和侦察答复
 
