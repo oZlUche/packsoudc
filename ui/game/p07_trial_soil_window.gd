@@ -46,7 +46,7 @@ const TEXT := {
 	"p_target": {"zh": " · 借地目标", "en": " · the soil's target"},
 	"p_deal": {"zh": " · 本笔", "en": " · this deal"},
 	"status": {"zh": "现在计入 %s：%s 盾", "en": "Counted now: %s → shield %s"},
-	"deal_open": {"zh": "成交未决定：%s（借地%s）", "en": "Deal not decided: %s (soil %s)"},
+	"deal_open": {"zh": "本笔交易还开着：%s（借地%s）", "en": "This deal is still open: %s (soil %s)"},
 	"deal_free": {"zh": "未用", "en": "not used"},
 	"deal_used": {"zh": "已用", "en": "used"},
 	"deal_none": {"zh": "现在没有打开的交易", "en": "No deal is open now"},
