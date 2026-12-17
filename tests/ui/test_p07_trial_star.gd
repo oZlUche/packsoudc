@@ -54,6 +54,23 @@ static func _press(b: Button) -> bool:
 	return true
 
 
+## QA-Trial-Viewport T16: under --headless the engine leaves a popup_centered sub-window at 1x1, so the
+## window's scaled content transform is singular and push_input reports det == 0. Give the window the size
+## open() asked for (same formula); a window that already has a real size (graphics run) is left alone.
+static func _fit(w: Window) -> void:
+	if _keys_ok(w):
+		return
+	var avail := Vector2(w.get_parent().get_viewport().get_visible_rect().size)
+	var d := Vector2(W.DESIGN)
+	w.size = Vector2i(d * minf(1.0, minf(avail.x / d.x, avail.y / d.y) * 0.94))
+	w.position = Vector2i((avail - Vector2(w.size)) * 0.5)
+
+
+## Keys only go in through an invertible window transform
+static func _keys_ok(w: Window) -> bool:
+	return w.size.x > 1 and w.size.y > 1 and w.get_final_transform().determinant() != 0.0
+
+
 ## A key as the pad or the keyboard sends it: pressed, then released (a button acts on the release)
 static func _key(w: Window, action: String) -> void:
 	for down in [true, false]:
@@ -97,6 +114,8 @@ static func frame_trial_star_flow(t: TestCase, root: Window) -> void:
 		if w == null:
 			t.check(false, "%s：开出挑战窗" % tag)
 			continue
+		_fit(w)
+		t.check(_keys_ok(w), "%s：送键前窗口有实际尺寸、变换可逆（%s）" % [tag, w.size])
 		t.check(w.title == W.tx("title") and w._badge.text == W.tx("badge") and w.sample() == T.S_STD and not w.goal_open
 			and w.result.is_empty() and w.refused.is_empty() and w.trial.draft == -1, "%s：标明演练，原题，目标收起，未选" % tag)
 		t.eq(_focus(w), "point:1", "%s：焦点在 1 号" % tag)
@@ -163,6 +182,8 @@ static func frame_trial_star_flow(t: TestCase, root: Window) -> void:
 		_close(w)
 		opener.grab_focus()
 		w = W.open(root, T.S_STD, JSON.parse_string(JSON.stringify(kept)))
+		_fit(w)
+		t.check(_keys_ok(w), "%s：重开后送键前变换可逆" % tag)
 		t.check(_type(w, 1) == to1 and w.trial.left() == 1 and w.trial.draft == -1, "%s：按保留状态重开：1 号仍是 %s，草稿不在" % [tag, to1])
 		w.press_point(1)
 		t.check(_refused(w, R.N_CHANGED) and _type(w, 1) == to1, "%s：读回后不能再改 1 号重抽" % tag)
@@ -201,6 +222,8 @@ static func frame_trial_star_flow(t: TestCase, root: Window) -> void:
 		var kept2 := w.keep_state()
 		_close(w)
 		w = W.open(root, T.S_STD, JSON.parse_string(JSON.stringify(kept2)))
+		_fit(w)
+		t.check(_keys_ok(w), "%s：重开后送键前变换可逆" % tag)
 		t.check(str(w.trial.practice.pending().get("types", [])) == str(types) and w.choice_keys.size() == 2, "%s：读回：仍是这两种" % tag)
 		w.choice_keys[0].grab_focus()
 		_key(w, "ui_accept")

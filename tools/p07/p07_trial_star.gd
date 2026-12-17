@@ -176,6 +176,8 @@ func _open(kept: Dictionary = {}) -> void:
 	_gone = false
 	_opener.grab_focus()
 	_w = P07TrialStarWindow.open(_host, T.S_STD, kept)
+	_fit()
+	_expect("window has a real size before any key (%s), its transform is invertible" % _w.size, _keys_ok())
 	var mine := _w
 	_w.tree_exited.connect(func(): _gone = _gone or mine == _w)
 	if not _replay:
@@ -254,6 +256,23 @@ func _lists(text: String) -> bool:
 func _print_right() -> void:
 	for line in _w.report_text().split("\n"):
 		print("     ", line)
+
+
+## QA-Trial-Viewport T16: under --headless the engine leaves a popup_centered sub-window at 1x1, so the
+## window's scaled content transform is singular and push_input reports det == 0. Give the window the size
+## open() asked for (same formula); a window that already has a real size (graphics run) is left alone.
+func _fit() -> void:
+	if _keys_ok():
+		return
+	var avail := Vector2(_host.get_viewport().get_visible_rect().size)
+	var d := Vector2(P07TrialStarWindow.DESIGN)
+	_w.size = Vector2i(d * minf(1.0, minf(avail.x / d.x, avail.y / d.y) * 0.94))
+	_w.position = Vector2i((avail - Vector2(_w.size)) * 0.5)
+
+
+## Keys only go in through an invertible window transform
+func _keys_ok() -> bool:
+	return _w.size.x > 1 and _w.size.y > 1 and _w.get_final_transform().determinant() != 0.0
 
 
 ## An arrow / tab / accept / back key, as the pad or the keyboard sends it
