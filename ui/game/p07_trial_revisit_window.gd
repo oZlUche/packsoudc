@@ -37,7 +37,7 @@ const TEXT := {
 	"known_plain": {"zh": "已知：马库斯（普通角色）在 E 用概率逃跑，取样没过，直接开战；之后不能走路。只作对照。",
 		"en": "Known: Marcus (an ordinary hero) tried the probability escape on E, the roll failed and the fight started; no walking after that. Compared only."},
 	"g_map": {"zh": "简图（只有相邻边，点地点走一步）", "en": "Map (neighbours only; a place walks one step)"},
-	"status": {"zh": "你在 %s · 第 %s 次接敌 · 第 %s 个敌人 · 随机应变 %s · 倒计时 %s · 已走 %s 步", "en": "At %s · encounter %s · enemy %s · Wits %s · countdown %s · %s steps"},
+	"status": {"zh": "你在 %s · 第 %s 次接敌 · 第 %s 个敌人 · 随机应变 %s · 倒计时 %s · 已走 %s 步", "en": "At %s · encounter %s · enemy %s · Wits %s · countdown %s · steps taken %s"},
 	"carried": {"zh": "随身：%s", "en": "Carried: %s"},
 	"none": {"zh": "无", "en": "none"},
 	"item": {"zh": "%s（%s 格）", "en": "%s (%s cells)"},
@@ -47,7 +47,7 @@ const TEXT := {
 	"row_pct": {"zh": "%s %s%%（%s）", "en": "%s %s%% (%s)"},
 	"free": {"zh": "免费", "en": "free"},
 	"cost": {"zh": "耗 %s 次", "en": "%s Wit"},
-	"greyed": {"zh": "灰：%s", "en": "Greyed: %s"},
+	"greyed": {"zh": "灰（%s）：%s", "en": "Greyed (%s): %s"},
 	"g_more": {"zh": "接敌与场上", "en": "The encounter and the spot"},
 	"k_take": {"zh": "拿走", "en": "Take it"},
 	"k_tidy": {"zh": "整理完", "en": "Done tidying"},
@@ -65,13 +65,13 @@ const TEXT := {
 	"k_hint": {"zh": "提示", "en": "Hint"},
 	"k_back": {"zh": "返回", "en": "Back"},
 	"r_page": {"zh": "恢复页（读档后）：", "en": "Recovery page (read back):"},
-	"r_where": {"zh": "%s · 第 %s 次接敌 · 第 %s 个敌人 · 随机应变 %s · 倒计时 %s · 已走 %s 步 · 随身 %s", "en": "%s · encounter %s · enemy %s · Wits %s · countdown %s · %s steps · carrying %s"},
+	"r_where": {"zh": "%s · 第 %s 次接敌 · 第 %s 个敌人 · 随机应变 %s · 倒计时 %s · 已走 %s 步 · 随身 %s", "en": "%s · encounter %s · enemy %s · Wits %s · countdown %s · steps taken %s · carrying %s"},
 	"r_next": {"zh": "同一个敌人下一手偷取 %s%%", "en": "The same enemy's next steal %s%%"},
 	"r_orig": {"zh": "原样（直接走 B）：", "en": "Original (straight to B):"},
 	"r_mine": {"zh": "你的走法：", "en": "Your way:"},
 	"r_none": {"zh": "还没有动作。", "en": "Nothing done yet."},
-	"r_sum": {"zh": "终点 %s · %s 步 · 余时 %s · 随机应变 %s · %s · %s", "en": "End %s · %s steps · %s time left · Wits %s · %s · %s"},
-	"meet_new": {"zh": "与原敌新遭遇 %s 次", "en": "%s new encounter(s) with the same enemy"},
+	"r_sum": {"zh": "终点 %s · %s 步 · 余时 %s · 随机应变 %s · %s · %s", "en": "End %s · steps taken %s · time left %s · Wits %s · %s · %s"},
+	"meet_new": {"zh": "与原敌新遭遇 %s 次", "en": "new encounters with the same enemy: %s"},
 	"meet_none": {"zh": "未再接敌", "en": "not met again"},
 	"meet_other": {"zh": "现在是另一个敌人", "en": "another enemy now"},
 	"item_kept": {"zh": "首件仍在", "en": "first item kept"},
@@ -98,7 +98,7 @@ const TEXT := {
 	"g_item": {"zh": "首件不在身上", "en": "the first item is not carried"},
 	"g_left": {"zh": "随机应变已用完", "en": "no Wits left"},
 	"g_where": {"zh": "还不在 B", "en": "not on B"},
-	"g_steps": {"zh": "走了 %s 步，多于 1 步", "en": "%s steps, more than one"},
+	"g_steps": {"zh": "走了 %s 步，多于 1 步", "en": "steps taken: %s, more than one"},
 	"r_compare": {"zh": "对照（不判题）：原样 %s；你的 %s。", "en": "Compared (no verdict): original %s; yours %s."},
 	"r_replay": {"zh": "同一次确认，回到第一次结果，没有再扣次或再开遭遇", "en": "The same confirm: the first result again, nothing paid or opened again"},
 	"r_no_request": {"zh": "还没有确认过", "en": "Nothing confirmed yet"},
@@ -553,18 +553,21 @@ func _refresh_list() -> void:
 		_line_in(_list, tx("stay"), 15, DIM)
 	_line_in(_list, tx("g_page"), 17, GOLD)
 	var pr := _flow(_list, "Page")
-	var greyed: PackedStringArray = []
+	var greyed := {}
 	for r in m["rows"]:
 		var row: Dictionary = r
 		var at := String(row["id"])
 		var k := _key(row_text(row), func(): confirm(at))
 		k.disabled = String(row["why"]) != ""
 		if k.disabled:
-			greyed.append("%s %s" % [rt(at), rt(String(row["why"]))])
+			var why := String(row["why"])
+			if not greyed.has(why):
+				greyed[why] = []
+			(greyed[why] as Array).append(rt(at))
 		row_keys[at] = k
 		pr.add_child(k)
-	if not greyed.is_empty():
-		_line_in(_list, tx("greyed") % ("；" if lang() == "zh" else "; ").join(greyed), 14, DIM)
+	for why in greyed:
+		_line_in(_list, tx("greyed") % [rt(String(why)), ("、" if lang() == "zh" else ", ").join(PackedStringArray(greyed[why]))], 14, DIM)
 	_line_in(_list, tx("g_more"), 17, GOLD)
 	var gr := _flow(_list, "Moves")
 	for mv in MOVES:
