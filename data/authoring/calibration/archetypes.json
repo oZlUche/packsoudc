@@ -222,10 +222,10 @@
       {
         "id": "longsword",
         "origin": [
-          2,
+          5,
           0
         ],
-        "rot": 1
+        "rot": 0
       },
       {
         "id": "leather_armor",
@@ -492,7 +492,7 @@
       {
         "id": "short_spear",
         "origin": [
-          2,
+          3,
           0
         ],
         "rot": 1
@@ -6451,7 +6451,7 @@
         "id": "field_rations",
         "origin": [
           0,
-          2
+          3
         ],
         "rot": 0
       }
@@ -6638,16 +6638,16 @@
       {
         "id": "great_club",
         "origin": [
-          2,
+          1,
           0
         ],
-        "rot": 0
+        "rot": 2
       },
       {
         "id": "bitter_root",
         "origin": [
-          1,
-          2
+          3,
+          0
         ],
         "rot": 0
       },
@@ -7789,7 +7789,7 @@
         "id": "field_rations",
         "origin": [
           0,
-          2
+          3
         ],
         "rot": 0
       }
@@ -8004,16 +8004,16 @@
       {
         "id": "great_club",
         "origin": [
-          2,
+          1,
           0
         ],
-        "rot": 0
+        "rot": 2
       },
       {
         "id": "bitter_root",
         "origin": [
-          1,
-          2
+          3,
+          0
         ],
         "rot": 0
       },
@@ -9278,8 +9278,8 @@
       {
         "id": "legion_phalera",
         "origin": [
-          3,
-          2
+          4,
+          1
         ],
         "rot": 0,
         "state": {
@@ -9295,15 +9295,15 @@
           0,
           0
         ],
-        "rot": 3
+        "rot": 2
       },
       {
         "id": "barbarian_scimitar",
         "origin": [
-          1,
-          2
+          2,
+          1
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "field_rations",
@@ -10461,7 +10461,7 @@
       {
         "id": "boneiron_club",
         "origin": [
-          5,
+          6,
           0
         ],
         "rot": 2
@@ -10855,7 +10855,7 @@
         "id": "field_rations",
         "origin": [
           0,
-          2
+          3
         ],
         "rot": 0
       }
@@ -11044,16 +11044,16 @@
       {
         "id": "great_club",
         "origin": [
-          2,
+          1,
           0
         ],
-        "rot": 0
+        "rot": 2
       },
       {
         "id": "bitter_root",
         "origin": [
-          1,
-          2
+          3,
+          0
         ],
         "rot": 0
       },

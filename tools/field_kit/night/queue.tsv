@@ -313,7 +313,7 @@ batch	id	name	mask	x	y	fill
 045	cleaver	剁刀	##/#.	7	3	0.93
 045	barbarian_scimitar	蛮族大弯刀	.#/##/#.	5	0	0.93
 045	crude_bow	粗制弓	##/##/##	7	0	0.93
-045	thunder_boneiron_club	雷纹骨铁大棒	##/##/#./#./#./#.	0	3	0.95
+045	thunder_boneiron_club	雷纹骨铁大棒	#/#/#/#/#/#	0	3	0.95
 046	festering_blade	溃烂之刃	#/#/#	2	0	0.93
 046	horn_bow	角弓	##/##/##	4	0	0.93
 046	scimitar	弯刀	.#/##/#.	6	0	0.93
@@ -357,7 +357,7 @@ batch	id	name	mask	x	y	fill
 052	meteor_maul	陨铁大锤	###/###/.#./.#./.#./.#.	3	1	0.95
 052	bonesteel_spear	骨钢矛	#/#/#/#/#/#/#	2	0	0.95
 052	hardwood_spear	硬木长枪	#/#/#/#/#/#	3	4	0.95
-053	boneiron_club	骨铁大棒	##/##/#./#./#./#.	0	0	0.95
+053	boneiron_club	骨铁大棒	#/#/#/#/#/#	0	0	0.95
 053	flame_execution_blade	焰纹处刑巨刃	##/##/##/##/#./#.	0	2	0.95
 053	dragoon_lance	龙骑枪	#/#/#/#/#/#/#/#	0	4	0.95
 053	veteran_twin_blades	百战双刃	##/##/##/##	6	0	0.95
@@ -368,11 +368,10 @@ batch	id	name	mask	x	y	fill
 054	monster_hunter_spear	猎魔长矛	#/#/#/#/#/#/#	0	3	0.95
 054	thunder_horse_halberd	雷纹斩马戟	#/#/#/#/#/#/#	0	4	0.95
 054	bloodthirst_twin_blades	噬血双刀	##/##/##	7	1	0.95
-055	bone_great_club	兽骨大棒	##/##/#./#./#.	0	0	0.95
+055	bone_great_club	兽骨大棒	##/#./#./#./#.	0	0	0.95
 055	club	棍棒	##/##/#./#./#.	2	0	0.95
-055	great_club	大棒	##/##/#./#./#.	4	0	0.95
-055	spiked_club	钉头大棒	.#./###/.#./.#./.#.	6	0	0.95
-055	bone_twin_axes	兽骨双斧	##/##/##	5	2	0.95
+055	great_club	大棒	##/##/##/#./#.	4	0	0.95
+055	spiked_club	钉头大棒	.#./###/###/.#./.#.	6	0	0.95
 056	iron_spear	铁矛	#/#/#/#/#/#	0	0	0.95
 056	long_spear	长枪	#/#/#/#/#/#	0	1	0.95
 056	pole_axe	长柄斧	#/#/#/#/#/#	0	2	0.95
@@ -382,3 +381,4 @@ batch	id	name	mask	x	y	fill
 057	twin_axes	双斧	##/##/##	4	0	0.95
 057	twin_blades	双刀	##/##/##	6	0	0.95
 058	viper_twin_stingers	蛇信双刺	##/##/##	0	0	0.95
+058	bone_twin_axes	兽骨双斧	##/##/##	2	0	0.95

@@ -345,7 +345,7 @@ function openItem(o){
   $('itemName').textContent=o.name;
   $('index').textContent=(shown.indexOf(o)+1)+' / '+shown.length;
   $('spec').textContent=describe(o);
-  if(o.artWidth) $('spec').textContent+='　·　护手宽 1.35 格，仅占中间一列';
+  if(o.artWidth) $('spec').textContent+=o.id.endsWith('_club')?'　·　骨柄自然弯曲，仅占中间一列':'　·　护手宽 1.35 格，仅占中间一列';
   if(o.weight && o.value) $('spec').textContent+='　·　重量 '+o.weight+'　·　基础价值 '+o.value;
   function showState(v){
     const key=o.id+(v?'@'+v:'');

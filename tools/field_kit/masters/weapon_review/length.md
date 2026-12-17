@@ -34,9 +34,27 @@ Wide landscape. Four great battle axes. Large WIDE two-sided heads absolutely ce
 
 Wide landscape. Four great war hammers. Top heads are large horizontal blocks centered on VERY LONG slender straight handles. Each hammer head is about half as wide as the weapon is tall. The long shafts extend very far down to wrapped leather grips. LEFT to RIGHT: basic simple slim iron warhammer, a thin ochre stone hammer tied with rope, large grey granite stone maul with leather straps and gold rivets, then a huge ancient carved stone bonecrusher maul with skull and ivory tusks at the socket. Each one has its own style and distinct shape. First two hammer heads much flatter. Massive striking faces for last two.
 
-## club great_club bone_great_club spiked_club boneiron_club
+## 棍棒与骨制武器的形状约束 · 2026-12-17 更新
 
-Wide landscape. Five rustic hefty long clubs. Each weapon about three times as tall as wide, very long slim wooden grip 63 percent of height, bulky rounded top cudgel 36% of height with no spikes sticking out except fourth one. Left to right: 1 simple wooden cudgel whittled from light oak with brown leather on grip, 2 mighty dark oak club with two studded iron bands, 3 pale ivory giant single bone club with bulbous knuckles and rawhide straps, 4 iron spiked club studded all over with squat steel spikes and gold caps, 5 a long ivory monster bone club with steel hoops and gold studs. Tall narrow silhouettes, uncrossed straight vertical grips.
+六件参考按本节和同目录的单件母稿绘制。共用提示词里的竖直指整件道具正交投影的朝向。画柄前先选定材料、加工方式、棒头与柄的连接位置，再分别决定骨干或木柄的曲线、握位宽度和头部长度。
+
+- 天然骨件先选一种明确的长骨。兽骨大棒用股骨形，圆头通过短颈偏向一侧，下端有一对钝圆突起。粗骨干只带一道很浅的弧，轮廓沿长度逐渐收放。避免蛇形、反向弯折、脊椎式分节或纤细的法杖柄。
+- 原木保留枝桩、木结和轻微偏斜。削制方木允许更直、更规整，粗木段可超过全长的一半。木纹走向跟随木料，缠皮随握位转折。
+- 对称铸造的钉头大棒让顶钉、锤身、柄和尾帽共轴，左右尖钉成对。骨铁混合物以安装处为局部中轴，铁箍、铆钉和翼片局部规整，下面的骨干仍有自然弧度。偏锋武器需看原型和用途，不能把这一条套到斧、镰等单侧刃上。
+- 缩至每格 60 像素时同时看头部、颈部、握把三个位置。天然枝棍中下段约 20 像素，兽骨约 30 像素，重型方木和金属钉棒约 40 像素。保留各件差异，避免统一套用细长柄。先看剪影，再看纹理。
+- 输出前在棋盘上把小件塞进实际空格，检查内弧、骨端和突出物。比较时保持格宽相同，按实际占格显示原长。
+
+### 可复用的单件补充提示词
+
+Choose the construction before drawing. Use a sturdy continuous shaft with a substantial neck beneath the striking head. Design the length of the head and the thickness of the grip individually. Keep the whole icon upright in a flat frontal orthographic view. Preserve thick, clearly legible silhouettes at inventory scale.
+
+**兽骨大棒** Use a single robust animal femur. A round upper head projects to one side on a short thick neck, with a second low bump opposite. The stout shaft has a single shallow bow, broadening into two rounded condyles at the lower end. A short leather cross wrap follows the shaft. Avoid S curves and articulated joints.
+
+**棍棒与大棒** A partly trimmed branch keeps a slight natural bend, a stout shaft and a short sawn twig. For the hewn timber variant use a long, broad split oak block, two fitted iron bands and a short thick wrapped handle.
+
+**钉头大棒** A centered elongated forged metal head, one short top spike, two matching pairs of lateral studs, a broad collar and a substantial straight leather grip. Keep the head, ferrule and pommel on one vertical axis.
+
+**骨铁大棒与雷纹骨铁大棒** Follow the shallow bow of a single solid bone under the leather. Keep machined details symmetrical about the local collar center. Use a broad iron cuff and short studs for the ordinary version. For the lightning version, extend the forked ivory head past the midpoint, shorten the grip, and inset the gold bolt between paired metal wings.
 
 ## decapitator_blade execution_blade flame_execution_blade -
 
@@ -54,9 +72,9 @@ Wide landscape transparent PNG game cutouts. Five distinct SINGLE slender one-ha
 
 Wide landscape, transparent PNG cutouts. Four fantasy axes each 4 times as tall as wide, isolated. From left to right: 1 single-headed one-handed berserker hand axe with steel crescent blade on the LEFT, red wrapped grip and a long shaft, 2 same single-headed hand axe with intricate orange flame motif inlaid in left blade, 3 long thin two handed woodsman's axe with steel cutting edge facing outward to right, short flat striking poll on left, honey wood shaft very long, 4 huge long handled war axe with two symmetrical massive sweeping steel blue wings, fine vermilion flame inlays and a brass hub with red ruby and long slender wooden pole. True transparent backdrop, ensure entire handles and axes within frame.
 
-## bonesteel_greatsword frost_bonesteel_greatsword thunder_boneiron_club
+## bonesteel_greatsword frost_bonesteel_greatsword -
 
-Landscape transparent PNG cutouts. On the left and center, two long matching two-handed greatswords with very wide horizontal carved ivory bone crossguard almost half the sword length, long broad straight silver blue blade with central ridge, parallel sides and tapered tip five times as long as it is wide occupying top 73 percent. Long leather hilt with ivory pommel below. LEFT plain, CENTER same sword with bold light cyan frost branch inlays on steel. Rightmost weapon is totally different: a massive ivory white giant bone club with two thick blue steel hoops around the broad knobby upper end, bright golden lightning bolts carved across the bone. Entire lower half long slim brown leather grip. Transparent background, no floaters.
+Landscape transparent PNG cutouts. On the left and center, two long matching two-handed greatswords with very wide horizontal carved ivory bone crossguard almost half the sword length, long broad straight silver blue blade with central ridge, parallel sides and tapered tip five times as long as it is wide occupying top 73 percent. Long leather hilt with ivory pommel below. LEFT plain, CENTER same sword with bold light cyan frost branch inlays on steel. Use only the two swords. The lightning club follows the separate bone and metal instructions above.
 
 ## shuangsheng_lesser （日、月） thunder_bloodthirst_twin_blades -
 

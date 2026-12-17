@@ -106,14 +106,15 @@ func _init() -> void:
 		if queued and def.tags.has(&"weapon"):
 			_finish_weapon(icon,refit)
 		for px: int in [60,160]:
-			var result := Bake._fit(icon,span*px,px,fills[id],base_id)
+			var canvas := Vector2i(ItemPainter.art_rect(def, px).size.round())
+			var fitted := canvas if base_id in ["boneiron_club", "thunder_boneiron_club"] else span*px
+			var result := Bake._fit(icon,fitted,px,fills[id],base_id)
 			if refit:
 				# Keep a continuous warm edge on the lighter bone and steel.
 				Bake._ink_edge(result,minf(1.0,0.64*px/60.0))
 			if not _validate_cells(result,def,span,px):
 				quit(1)
 				return
-			var canvas := Vector2i(ItemPainter.art_rect(def, px).size.round())
 			if canvas != result.get_size():
 				var strip := Image.load_from_file(ROOT+"quillons/"+base_id+".png")
 				if not strip or strip.get_size() != Vector2i(336, 54):
@@ -123,7 +124,9 @@ func _init() -> void:
 				result = _guard(result, strip, canvas, px)
 			var box := Bake.Art.opaque_bounds(result)
 			var offset := Vector2(box.position)+Vector2(box.size)*0.5-Vector2(canvas)*0.5
-			if not box.has_area() or offset.length() > px*0.04:
+			# The curved femur has an optical shift to keep the grip inside its occupied column.
+			var expected: Vector2 = Bake.OPTICAL.get(base_id, Vector2.ZERO) * (px / 60.0)
+			if not box.has_area() or (offset-expected).length() > px*0.04:
 				push_error("Check centering for "+id)
 				quit(1)
 				return
@@ -216,7 +219,7 @@ func _validate_cells(img: Image, def: ItemDef, span: Vector2i, px: int) -> bool:
 	for y in span.y:
 		for x in span.x:
 			var cell := Vector2i(x,y)
-			var rect := Rect2i(cell*px,Vector2i.ONE*px)
+			var rect := Rect2i(cell*px+(img.get_size()-span*px)/2,Vector2i.ONE*px)
 			var region := img.get_region(rect)
 			if cell in def.shape.cells:
 				if not Bake.Art.opaque_bounds(region).has_area():
