@@ -163,7 +163,7 @@ func table(db: ItemDatabase) -> String:
 			pts(int(r["group"])), pts(int(r["other_value"])), result_text(r), "、".join(drops) if not drops.is_empty() else "—", _check(int(r["win"]), e[3])])
 	out.append("")
 	out.append("## 从真实单位的格挡层构造（`input_from_layers`）")
-	out.append("用真实盾牌定义的格挡值编成战斗单位（`CombatantRuntime.from_spec`），取它今天的 `block_layers`（已按稳定次序排好）。关闭协防时必须和今天的格挡、生效编号完全相同。")
+	out.append("用真实盾牌定义的格挡值编成战斗单位（`CombatantRuntime.from_spec`），取它今天的 `block_layers`（已按稳定次序排好）。哪些层是盾由调用方按物品定义给出完整身份表（裁定 2），缺失或不明的物品层不当盾。关闭协防时必须和今天的格挡、生效编号完全相同。")
 	out.append("")
 	out.append("|盾（定义 · 实例）|天生|今天的格挡（生效编号）|关闭协防|开启协防（马库斯）|核|")
 	out.append("|---|---|---|---|---|---|")
@@ -194,14 +194,39 @@ func table(db: ItemDatabase) -> String:
 			spec.baseline.set_base(BattleStats.BLOCK, StatMath.from_float(float(c[1])))
 		var rt := CombatantRuntime.from_spec(spec, 1)
 		var today := rt.stat(BattleStats.BLOCK, 0)
-		var off := G.compute(G.input_from_layers(rt.block_layers, false))
-		var on := G.compute(G.input_from_layers(rt.block_layers, true))
+		var map := {}
+		for l in rt.block_layers:
+			if int(l["uid"]) > 0:
+				var ld := db.get_def(StringName(l["id"]))
+				map[int(l["uid"])] = ld != null and ld.has_tag(&"shield")     # by the item definition (Codex A1 ruling 2)
+		var off := G.compute(G.input_from_layers(rt.block_layers, false, map))
+		var on := G.compute(G.input_from_layers(rt.block_layers, true, map))
 		var same := int(off["win"]) == today and int(off["win_uid"]) == int(rt.block_layers[0]["uid"])
 		if not same:
 			_bad += 1
 		out.append("|%s|%s|%s（#%d）|%s %s|%s|%s|" % ["、".join(names), str(c[1]) if float(c[1]) > 0.0 else "—", pts(today),
 			int(rt.block_layers[0]["uid"]), result_text(off), "相同" if same else "不同", result_text(on),
 			_check(int(on["win"]), maxf(top + (sum - top) * 0.4, float(c[1])))])
+	out.append("")
+	out.append("### 非盾物品层（裁定 2）")
+	out.append("|物品层|身份表|马库斯|关闭协防（= 今天）|核|")
+	out.append("|---|---|---|---|---|")
+	for v in [6.0, 8.0]:
+		var items: Array = [H._compiled(101, "round_shield", {"block": 5.0}), H._compiled(102, "round_shield", {"block": 5.0}),
+			H._compiled(103, "shortsword", {"block": v})]
+		var rt := CombatantRuntime.from_spec(H._spec(100.0, items), 1)
+		var map := {101: true, 102: true, 103: false}
+		var on := G.compute(G.input_from_layers(rt.block_layers, true, map))
+		var off := G.compute(G.input_from_layers(rt.block_layers, false, map))
+		var ok := int(on["group"]) == 7 * ONE and int(on["win"]) == maxi(7 * ONE, roundi(v * ONE)) and int(off["win"]) == rt.stat(BattleStats.BLOCK, 0)
+		if not ok:
+			_bad += 1
+		out.append("|圆盾 5 · #101、圆盾 5 · #102、短剑 %s · #103|101、102 是盾，103 不是|%s|%s|%s|" % [str(v), result_text(on), result_text(off), "✓" if ok else "✗"])
+	var bare := G.compute(G.input_from_layers([{"uid": 101, "id": &"round_shield", "value": 5 * ONE}, {"uid": 102, "id": &"round_shield", "value": 5 * ONE}], true))
+	var bare_ok := int(bare["group"]) == 0 and int(bare["win"]) == 5 * ONE
+	if not bare_ok:
+		_bad += 1
+	out.append("|圆盾 5 · #101、圆盾 5 · #102|没给|%s（不从正编号推断是盾）|—|%s|" % [result_text(bare), "✓" if bare_ok else "✗"])
 	out.append("")
 	out.append("## 输出字段")
 	out.append("`on`、`main` / `main_id` / `main_value`（主盾）、`seconds`（副盾逐件 `{uid, id, value, part}`）、`second_sum` / `second_part`（副盾合计与其 40%，先加后乘）、`group`（盾组）、`other_value` / `other_uid` / `other_id` / `other_kind`（独立来源最高值）、`win` / `win_from`（group / other / none）/ `win_uid` / `win_id`（胜出值与编号；盾组胜出时是主盾编号）、`kept`（入组的实例，按稳定次序）、`dropped`（排除的实例和原因）。中英文原因：`P07MarcusGuard.text(键, 语言)`。")

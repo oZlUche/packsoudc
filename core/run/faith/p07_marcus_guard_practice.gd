@@ -392,11 +392,7 @@ func _flip(look: Dictionary, on: bool) -> Dictionary:
 	var inactive := {}
 	for uid in state["fail"]:
 		inactive[int(uid)] = true
-	var is_shield := {}
-	for l in look["layers"]:
-		if int(l["uid"]) > 0:
-			is_shield[int(l["uid"])] = true
-	return B._kinds(G.input_from_layers(look["layers"], on, is_shield, inactive))
+	return B._kinds(G.input_from_layers(look["layers"], on, look["is_shield"], inactive))
 
 
 ## What the last step did: its change, why adding did not raise the block, or why it was refused

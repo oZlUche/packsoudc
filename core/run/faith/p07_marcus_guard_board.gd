@@ -191,7 +191,7 @@ static func _by_uid(s: Dictionary, uid: int) -> Dictionary:
 ##  unit's block now, usual rule), "today_uid", "same_today" (off agrees with the real unit; false only while a
 ##  shield is marked as failed, which the real unit does not know), "aegis", "cut" ({block, aegis, use, value}: the
 ##  existing comparison of a physical attack, deduced), "adj" (uids of shields touching the phalera), "layers",
-##  "bad" (pieces the real board refused)}
+##  "is_shield" (uid → whether the item definition is a shield, the whole table), "bad" (pieces the real board refused)}
 static func look(s: Dictionary, db: ItemDatabase) -> Dictionary:
 	var real := board_of(s, db)
 	var spec := BattleCompiler.compile_board(real["board"])
@@ -229,7 +229,7 @@ static func look(s: Dictionary, db: ItemDatabase) -> Dictionary:
 		use = "block"
 	return {"guard": guard, "off": off, "today": today, "today_uid": today_uid, "same_today": same_today,
 		"aegis": aegis, "cut": {"block": block, "aegis": aegis, "use": use, "value": aegis if use == "aegis" else maxi(0, block)},
-		"adj": adjacent(s, db), "layers": layers, "bad": real["bad"]}
+		"adj": adjacent(s, db), "layers": layers, "is_shield": is_shield, "bad": real["bad"]}
 
 
 ## The kind of each independent layer by the id it carries on the unit (temporary and faith are both uid -1)

@@ -182,9 +182,11 @@ static func _before(a: Dictionary, b: Dictionary) -> bool:
 
 
 ## The input from a unit's block layers as [CombatantRuntime] keeps them ([{uid, id, value}], already in the stable
-## order): item layers (uid > 0; only shields may give block, rule 153) form the shields unless [param is_shield]
-## names some uid false; innate (0) and effect layers (< 0) are independent sources. [param inactive] / [param absent]
-## list uids that no longer work / are not in this fight.
+## order). An item layer joins the shields only when [param is_shield] names its uid true (the caller judges it by the
+## item definition and the source that gives the block); a missing or unknown uid is never taken for a shield from a
+## positive uid: it stays an independent source with its own uid, like a non-shield item that got block from a bag
+## (Codex A1 ruling 2). Innate (0) and effect layers (< 0) are independent sources. [param inactive] / [param absent]
+## list uids that no longer work / are not in this fight (neither gives block).
 static func input_from_layers(layers: Array, on: bool, is_shield: Dictionary = {}, inactive: Dictionary = {},
 		absent: Dictionary = {}) -> Dictionary:
 	var shields: Array = []
@@ -192,7 +194,7 @@ static func input_from_layers(layers: Array, on: bool, is_shield: Dictionary = {
 	for i in layers.size():
 		var l: Dictionary = layers[i]
 		var uid := int(l.get("uid", 0))
-		if uid > 0 and bool(is_shield.get(uid, true)):
+		if uid > 0 and bool(is_shield.get(uid, false)):
 			shields.append({"uid": uid, "id": StringName(l.get("id", &"")), "value": int(l.get("value", 0)), "order": i,
 				"active": not inactive.has(uid), "present": not absent.has(uid)})
 		elif not inactive.has(uid) and not absent.has(uid):

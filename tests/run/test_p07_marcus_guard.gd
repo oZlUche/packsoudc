@@ -140,8 +140,9 @@ static func run_from_layers(t: TestCase) -> void:
 			spec.baseline.set_base(BattleStats.BLOCK, StatMath.from_float(float(c[1])))
 		var rt := CombatantRuntime.from_spec(spec, 1)
 		var today := rt.stat(BattleStats.BLOCK, 0)
-		var off := G.compute(G.input_from_layers(rt.block_layers, false))
-		var on := G.compute(G.input_from_layers(rt.block_layers, true))
+		var map := _shield_map(rt.block_layers, db)
+		var off := G.compute(G.input_from_layers(rt.block_layers, false, map))
+		var on := G.compute(G.input_from_layers(rt.block_layers, true, map))
 		var sum := 0.0
 		var top := 0.0
 		for pair in c[0]:
@@ -150,6 +151,40 @@ static func run_from_layers(t: TestCase) -> void:
 		var want := maxf(top + (sum - top) * 0.4, float(c[1]))
 		t.eq([off["win"], off["win_uid"]], [today, int(rt.block_layers[0]["uid"])], "%s：关闭时与今天的格挡和生效编号相同" % str(c[0]))
 		t.eq(on["win"], StatMath.from_float(want), "%s：马库斯 %.1f" % [str(c[0]), want])
+
+
+## Which layers are shields, by the item definition (Codex A1 ruling 2: the caller passes the whole table)
+static func _shield_map(layers: Array, db: ItemDatabase) -> Dictionary:
+	var map := {}
+	for l in layers:
+		var uid := int(l["uid"])
+		if uid > 0:
+			var d := db.get_def(StringName(l["id"]))
+			map[uid] = d != null and d.has_tag(&"shield")
+	return map
+
+
+static func run_not_shield(t: TestCase) -> void:
+	t.begin("P07-L2-19 A1 · 裁定 2：按物品定义判盾，缺失或不明的物品层不当盾，保留原编号作独立来源；不凭正编号推断")
+	var db := ItemDatabase.new()
+	db.load_dir()
+	for c in [[6.0, 7, G.WIN_GROUP, 101], [8.0, 8, G.WIN_OTHER, 103]]:
+		var items: Array = [H._compiled(101, "round_shield", {"block": 5.0}), H._compiled(102, "round_shield", {"block": 5.0}),
+			H._compiled(103, "shortsword", {"block": float(c[0])})]
+		var rt := CombatantRuntime.from_spec(H._spec(100.0, items), 1)
+		var map := _shield_map(rt.block_layers, db)
+		t.eq(map, {101: true, 102: true, 103: false}, "短剑不是盾")
+		var on := G.compute(G.input_from_layers(rt.block_layers, true, map))
+		t.eq([on["win"], on["win_from"], on["win_uid"], on["group"], on["other_uid"], on["other_kind"]],
+			[int(c[1]) * ONE, c[2], c[3], 7 * ONE, 103, G.SRC_ITEM], "短剑带 %s 格挡：盾组 7 只含两面圆盾，短剑作独立来源保留编号 103" % str(c[0]))
+		var off := G.compute(G.input_from_layers(rt.block_layers, false, map))
+		t.eq([off["win"], off["win_uid"]], [rt.stat(BattleStats.BLOCK, 0), int(rt.block_layers[0]["uid"])], "关闭时与今天相同")
+	var layers := [{"uid": 101, "id": &"round_shield", "value": 5 * ONE}, {"uid": 102, "id": &"round_shield", "value": 5 * ONE}]
+	var bare := G.compute(G.input_from_layers(layers, true))
+	t.eq([bare["group"], bare["other_value"], bare["other_kind"], (bare["kept"] as Array).size()],
+		[0, 5 * ONE, G.SRC_ITEM, 0], "没给身份表：两层都不当盾，只按独立来源取最高 5（不从正编号推断是盾）")
+	var known := G.compute(G.input_from_layers(layers, true, {101: true, 102: true}))
+	t.eq(known["win"], 7 * ONE, "给了身份表：两面圆盾 7")
 
 
 static func run_clean(t: TestCase) -> void:
