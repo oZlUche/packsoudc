@@ -106,3 +106,13 @@ fix-05 的 [#1745](https://github.com/oZlUche/packsoudc/pull/1745) f39749c12 单
 - T16 fix-02 [#1769](https://github.com/oZlUche/packsoudc/pull/1769) 15e7813cd，测试及回放通过，原 12、6 条变换错误归零，待合流。
 - T21 fix-02 [#1775](https://github.com/oZlUche/packsoudc/pull/1775) 46845ea41，回放 28 步通过，原 4 条错误归零，待合流。
 - **T21 界面测试工具待修**。#1760 af38ea282 上的 tests/ui/test_p07_trial_ledger.gd 未随 #1775 修改。无头跑 /test_p07_trial_ledger，777 项通过仍在第 57 行报 8 条变换错误。观察副本复现 1×1 窗口，恢复尺寸或图形运行均归零。只补测试窗口送键前尺寸与变换检查，保留原断言及实际键入。待单独认领、分支、PR 与复测，不重复修回放。
+
+<a id="star-ledger-merged"></a>
+### T16、T21 回放修复已合回
+
+主 Codex 已核 [#1780 独立结论](../../../reports/testing/2026-12-17-qa-three-rechecks.md)及[原始观察](../../../reports/testing/evidence/2026-12-17-qa-three-rechecks/results.txt)，GitHub 与原目标分支一致。
+
+- [#1769](https://github.com/oZlUche/packsoudc/pull/1769) T16 测试与回放窗口。验收代码 `0cc8b5222` 后仅追加文档和证据，绑定头 `15e7813cdbab53a6b5c953073225010054ba7ee3`，合回 `collab/p07-t16-star-trial-r1`（原头 `b406dd545`），回读 [06dc8191c](https://github.com/oZlUche/packsoudc/commit/06dc8191c89b27b099543d01ea1e21764b5cfa2e)。
+- [#1775](https://github.com/oZlUche/packsoudc/pull/1775) T21 仅回放工具。验收代码 `7e8c36b85` 后仅追加文档和证据，绑定头 `46845ea4131b258cfb549a0b9ad17c38b2e16e52`，合回 `collab/p07-t21-ledger-trial-r1`（原头 `af38ea282`），回读 [49fadb25d](https://github.com/oZlUche/packsoudc/commit/49fadb25d75a81717d17e06fc3354e66d645c685)。
+
+T21 界面测试的 8 条变换错误仍按本单上节处理。后续以 49fadb25d 为起点核对，保留已通过的回放。

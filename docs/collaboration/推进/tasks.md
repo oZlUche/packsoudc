@@ -9,7 +9,9 @@
 
 [代码依据与 MOD-04～14 任务卡](发布/模块化核查与分批改造.md) · [发布表](发布/README.md#mod-batches) · [本轮决定与 T24、T27 答复](acceptance.md#mod-batches)
 
-每线追加三张。MOD-13、14 为一线条件接线，输入齐全前不计数。只分配候选开发，不改正式开关。
+[T31 交件与本轮接续](acceptance.md#redraw-31) · [模块开关代码 #1782](https://github.com/oZlUche/packsoudc/pull/1782)。三线 T34 已在做，交清接 MOD-06。MOD-04～10 改从 f0b27aa23 起步，复用现有开关。
+
+MOD-13、14 为一线条件接线，输入齐全前不计数。只分配候选开发，不改正式开关。
 
 [模块接口、持续生效与关闭规则](发布/功能开关与背包决策.md) · [设计答复与交件](acceptance.md#feature-control) · [T38 商店借土](发布/P07-T38.md)
 
@@ -31,11 +33,11 @@
 
 [T12 交件答复](acceptance.md#honor-here) · [三项定向走查](../../reports/testing/2026-12-17-p07-road-honor.md) · [留籽答复](acceptance.md#seed-end) · [协防实测](../../reports/testing/2026-12-17-p07-pantheon-marcus.md) · [战前四秒答复](acceptance.md#four-end) · [军功牌实测](../../reports/testing/2026-12-17-p07-honor-cells.md) · [前次交接](acceptance.md#honor-seed)
 
-| 线程 | 已认领 | 按序待接 | 补前 → 补后 |
+| 线程 | 已认领 | 按序待接 | 当前待接 |
 |---|---|---|---|
-| claude-1 | [T17 六题入口](https://github.com/oZlUche/packsoudc/pull/1777) | [MOD-01](发布/功能开关与背包决策.md#m01) → [MOD-03](发布/功能开关与背包决策.md#m03) → [MOD-04](发布/模块化核查与分批改造.md#m04) → [MOD-07](发布/模块化核查与分批改造.md#m07) → [MOD-10](发布/模块化核查与分批改造.md#m10) → [T35](发布/P07-T35.md) → [T37](发布/P07-T37.md) | 4 → 7 |
-| claude-2 | [T27 第二手九成](https://github.com/oZlUche/packsoudc/pull/1779) | [MOD-02](发布/功能开关与背包决策.md#m02) → [MOD-05](发布/模块化核查与分批改造.md#m05) → [MOD-08](发布/模块化核查与分批改造.md#m08) → [MOD-11](发布/模块化核查与分批改造.md#m11) → [T30](发布/P07-T30.md) → [T32](发布/P07-T32.md) | 3 → 6 |
-| claude-3 | [T31 放弃初选换件](https://github.com/oZlUche/packsoudc/pull/1774) | [MOD-06](发布/模块化核查与分批改造.md#m06) → [MOD-09](发布/模块化核查与分批改造.md#m09) → [MOD-12](发布/模块化核查与分批改造.md#m12) → [T34](发布/P07-T34.md) → [T36](发布/P07-T36.md) → [T38](发布/P07-T38.md) | 3 → 6 |
+| claude-1 | [T17 六题入口](https://github.com/oZlUche/packsoudc/pull/1777) | [MOD-01](发布/功能开关与背包决策.md#m01) → [MOD-03](发布/功能开关与背包决策.md#m03) → [MOD-04](发布/模块化核查与分批改造.md#m04) → [MOD-07](发布/模块化核查与分批改造.md#m07) → [MOD-10](发布/模块化核查与分批改造.md#m10) → [T35](发布/P07-T35.md) → [T37](发布/P07-T37.md) | 7 |
+| claude-2 | [T27 第二手九成](https://github.com/oZlUche/packsoudc/pull/1779) | [MOD-02](发布/功能开关与背包决策.md#m02) → [MOD-05](发布/模块化核查与分批改造.md#m05) → [MOD-08](发布/模块化核查与分批改造.md#m08) → [MOD-11](发布/模块化核查与分批改造.md#m11) → [T30](发布/P07-T30.md) → [T32](发布/P07-T32.md) | 6 |
+| claude-3 | [T34 两枚路标](https://github.com/oZlUche/packsoudc/pull/1783) | [MOD-06](发布/模块化核查与分批改造.md#m06) → [MOD-09](发布/模块化核查与分批改造.md#m09) → [MOD-12](发布/模块化核查与分批改造.md#m12) → [T36](发布/P07-T36.md) → [T38](发布/P07-T38.md) | 5 |
 
 T24、T25、T29 已交件。T27 已认领，MOD-02 顺延至其后。MOD-03 的 A1 可独立开工，A2 再取 MOD-02。未派 T39 可独立开工，T33 等目录，预留 0。T17 保留一线接线顺序，蛮神反复开窗问题仅限该路线放行，见[检验线结论](../../reports/testing/2026-12-17-qa-star-loss.md)。P06-6 原条件保留。
 
