@@ -1,0 +1,29 @@
+extends RefCounted
+const H=preload("res://tests/run/test_mod_35_search_risk.gd")
+static func run_gate(t:TestCase):
+	t.begin("readback gate")
+	for cut in [true,false]:
+		for row in [["sw_a",0,false],["sw_a",1,false],["sw_b",0,false],["sw_a",0,true]]:
+			var p=H._run(["08P4"],[["sw_a",[0]]])
+			var cfg=Mod35Config.from({"search.p4_cut":cut})
+			var rec=Mod35Risk.fresh_rec()
+			for j in 2:
+				var back=Mod35Run.round_trip(p,cfg,rec)
+				p=back[0]
+				cfg=back[1]
+				rec=back[2]
+			if row[2]:p.next_chapter()
+			var uid=p.uid_of(row[0])
+			var before=JSON.stringify(p.record)
+			var n=p.acts.size()
+			var left=p.left()
+			var risk=H._pct(p,cfg,H._k10())
+			var gate={"check":false}
+			var preview=Mod35Risk.check_look(p,cfg,uid,[row[1]],gate)
+			t.eq([JSON.stringify(p.record),p.acts.size()],[before,n],"preview read only")
+			var why=Mod35Risk.check(p,uid,[row[1]],gate)
+			print("cut=",cut," case=",row," preview=",preview.why," why=",why," changed=",before!=JSON.stringify(p.record)," acts=",n,"->",p.acts.size())
+			t.eq(why,Mod35Risk.X_CHECK_OFF,"reject")
+			t.eq(before==JSON.stringify(p.record),true,"record")
+			t.eq(p.acts.size(),n,"acts")
+			t.eq([p.left(),H._pct(p,cfg,H._k10())],[left,risk],"left risk")
