@@ -1638,8 +1638,8 @@
       {
         "id": "salve",
         "origin": [
-          1,
-          1
+          2,
+          2
         ],
         "rot": 0
       }
@@ -1730,16 +1730,16 @@
       {
         "id": "gear_arm",
         "origin": [
-          1,
-          1
+          0,
+          2
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "bloodhound_sigil",
         "origin": [
           2,
-          1
+          2
         ],
         "rot": 0
       },
@@ -2015,7 +2015,7 @@
         "rot": 0
       },
       {
-        "id": "bag_small",
+        "id": "sack",
         "origin": [
           3,
           0
@@ -2066,17 +2066,17 @@
         "id": "blight_censer",
         "origin": [
           1,
-          1
+          2
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "lightning_crystal",
         "origin": [
-          2,
-          1
+          3,
+          2
         ],
-        "rot": 1,
+        "rot": 2,
         "state": {
           "charges": 27
         }
@@ -2105,7 +2105,7 @@
     },
     "bags": [
       "bag_leather",
-      "bag_small",
+      "sack",
       "bag_leather"
     ],
     "picked": [
@@ -2208,8 +2208,8 @@
       {
         "id": "bandage_roll",
         "origin": [
-          1,
-          1
+          5,
+          2
         ],
         "rot": 0
       },
@@ -2330,7 +2330,7 @@
         "id": "bloodoath_axe",
         "origin": [
           3,
-          1
+          2
         ],
         "rot": 0
       },

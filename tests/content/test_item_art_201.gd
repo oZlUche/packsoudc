@@ -139,10 +139,12 @@ static func run_rotation(t: TestCase) -> void:
 	var cell := 60.0
 	var anchor := Vector2(7, 11)
 	var wrong: Array[String] = []
-	var weapons := [&"boneiron_club", &"thunder_boneiron_club", &"bonesteel_greatsword", &"frost_bonesteel_greatsword",
-		&"execution_blade", &"flame_execution_blade", &"executioner_axe", &"flame_executioner_axe",
-		&"meteor_maul", &"flame_meteor_maul", &"bengshan", &"bengshan_lesser", &"crude_bow", &"warhammer"]
-	for id in [&"antler", &"longbow", &"scimitar", &"knife", &"festering_blade"] + weapons:
+	var weapons := []
+	for id in ItemPainter.art_ids():
+		var item: ItemDef = c.items.get_def(id)
+		if item != null and item.tags.has(&"weapon"):
+			weapons.append(id)
+	for id in [&"antler"] + weapons:
 		var def: ItemDef = c.items.get_def(id)
 		if def == null:
 			continue
@@ -167,7 +169,7 @@ static func run_rotation(t: TestCase) -> void:
 		return
 	# 图本身：转 k 次后哪几格有墨
 	var ink_wrong: Array[String] = []
-	for id in [&"antler", &"longbow"] + weapons:
+	for id in [&"antler"] + weapons:
 		if not ItemPainter.art_ids().has(id):
 			continue
 		var def: ItemDef = c.items.get_def(id)

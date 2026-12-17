@@ -57,3 +57,96 @@ Square icon. A single classic T-shaped upright warhammer. Chunky chamfered brigh
 ## crude_bow
 
 Portrait icon. A single simple rustic strung wooden bow seen flat. Vertical D shape opening to the RIGHT, an expansive deep curved arc of pale honey ash on LEFT with modest brown leather center grip, two tips pointing right. A thin clearly visible taut straight dark brown bowstring runs vertically on RIGHT attached continuously to both tips with small binding knots. Bow width 40 percent of full height. Clean completely transparent interior. No arrows.
+
+## 处刑巨刃改稿（2 列 × 4 行）
+
+本轮替代此前两版处刑巨刃。内置 imagegen 全程开启透明背景。普通版依次使用以下三段，后两次各以上一步输出为参考。火版以普通版为参考，仅保留钢面内生成的朱红金色焰纹，沿用普通版透明轮廓。两图只调整透明留白，握柄对齐画布中线，无拉伸。
+
+### execution_blade
+
+Square transparent PNG, one original hand painted fantasy RPG inventory icon, colossal executioner's war falchion. Orthographic plan view laid flat, 90 degrees overhead. Vertical, no tilt. Whole silhouette very squat, 60% as wide as tall, stretching nearly across the canvas width, exceptionally broad and powerful. Upper 76 percent is an enormous solid blue slate forged steel blade with a dramatic high swept point off center at upper LEFT, moderately concave sweeping left spine, huge convex bulging long curved cutting edge on RIGHT tapering back into the hilt. No holes, square ends, kitchen tools, or straight rectangle. Lower 24 percent ONLY: short compact bronze quillons, very short thick russet leather wrapped grip and weighty bronze pommel precisely centered on the vertical centerline of the image and silhouette. Grip thickness one third of blade width. Bold warm dark brown hand inked outline, clean broad gouache color blocks, restrained drybrush. Sober medium dark muted blue grey steel, single narrow satin silver edge, soft daylight. Plain unadorned steel. No hot white glare or black masses. Fully visible, clear margins, no shadow background lettering glow or frame.
+
+Edit this transparent game icon. Make the leather wrapped grip visibly 40 percent THICKER without changing its length. Center the grip at the exact vertical centerline of the silhouette. Make the huge blade a little broader, extend the tip farther left and bulge the right edge slightly farther right, so the finished weapon is half as wide as tall. Preserve the exact vertical orientation, same sweeping concave spine and convex edge, palette, materials and handpainted style. No other changes. Show entire weapon with generous transparent empty margin above tip and below pommel. No shadows.
+
+Local edit only on the short leather handle between the bronze guard and pommel. Make the leather cylinder stocky and chunky, as wide as the widest part of the pommel, flush with the outside edges of that bronze pommel. Keep leather wraps. Leave everything else pixel identical including shape, blade, palette, position, transparent background and margins.
+
+### flame_execution_blade
+
+Local edit strictly inside the blue grey steel face only. Add one bold flowing vermilion red enamel flame motif with a fine warm golden outline, three gracefully sweeping tongues rising up from above the guard toward the point, following the curvature of this weapon. Large and readable, leave ample blue steel visible around it. No actual fire, no glow, no lighting change. Leave everything else pixel identical including outline, shape, grip, blade, palette, position, transparent background and margins.
+
+## 斩首巨刃、压阵巨剑、溃烂之刃与放血刀
+
+内置 imagegen 逐件生成，开启透明背景。每件首段后换行追加下方公共段落，后续段落分别以上一稿为参考单独编辑。清理透明通道外雾，按可见轮廓居中补透明边，保留原始比例。
+
+Single original hand-painted fantasy RPG inventory icon. Orthographic plan view flat on a horizontal plane, 90 degrees overhead. Strictly vertical, tip straight up, centered hilt below. Thick warm dark brown ink outline, clear gouache color blocks, few drybrush strokes. Soft daylight, medium bright colors, narrow satin highlights. Full silhouette with empty transparent margins. No cast shadow, halo, background, text, frame or particles.
+
+### decapitator_blade
+
+Square canvas. Original cartoon game icon of a broad fantasy falchion. Plain iron gray metal. A huge curving blade with concave back, outward sweeping tip upper left and convex cutting edge right, occupying 70 percent of total height. Wide sturdy plain iron guard, short centered brown leather grip, iron end cap. Overall silhouette just over twice as tall as wide. No holes or patterns.
+
+Repaint this hand-painted fantasy game icon with a much more massive silhouette. Widen the blade by forty percent and shorten it a little. Outer edges of blade should overhang the guard on both sides, particularly the right. Centered handle as before. Keep warm dark brown outline and same iron grey palette. Blade 70 percent of total height. Maintain vertical orientation and transparent background.
+
+Keep this fantasy game illustration except for two minor corrections. Draw a slightly longer leather grip, and lift the top left tip a little higher. Center the hilt precisely below the blade. Keep exactly this width. Same style, vertical orientation, transparent margins all around the object.
+
+### vanguard_greatsword
+
+Portrait icon, symmetrical greatsword with wide straight double edged blue grey blade and sharp point. Deep red wrapped handle. Solid thick red copper crossguard spanning 45 percent of full height. Sword centered. No decorations.
+
+### festering_blade
+
+Portrait. One-handed venom dagger with an undulating kris blade, pointed upward, two broad gentle waves. Vivid aged moss-green corroded metal with small chartreuse pitted patches and a sharp pale green edge. Short dark leather grip, modest curved bronze guard naturally extending to either side. Total width including guard one third of height. No pickaxe, no drips.
+
+### bloodletter
+
+Square canvas. Compact old surgeon's lancet dagger, a slightly curved long slender cold blue steel willow leaf blade with a bold deep red recessed center groove, leather wrapped grip, broad smooth rounded brass oval finger guard one third of the entire weapon height in width. No hooks, spikes or blood drops.
+
+Bend the upper half of the willow leaf blade slightly to the right in a subtle flowing curve like a surgical lancet, deep burgundy center groove following the curve. Replace hollow ring with a low solid straight brass guard with soft round ends, same width. Keep wrapped handle and upright orientation. Strong warm brown outlines. No holes. Empty transparent margin. No shadow or glow.
+
+Fantasy game icon. Keep this design, but change the narrow gold guard to a broader gently curved bronze one with rounded ends, 30 percent wider than now. Retain the same colors, thin curving shape and leather grip. Empty transparent margin.
+
+## 弓类重绘第1组
+
+内置 imagegen 逐件开启透明背景。保留弓身原始比例，清除低透明度外雾，按弓高约 1.2% 整理弦线边缘并居中补透明边。
+
+### horn_bow
+
+Handpainted medieval archery equipment. Traditional horn bow, a beautiful ivory cream arc with distinct natural horn segments and two tapering horn tips, black leather central wrapping. Nearly a half circle, width half height.
+One isolated strung bow, original hand painted fantasy RPG inventory icon. Orthographic plan view flat on a horizontal plane, 90 degrees overhead. Vertical reversed D. Powerful smooth arch bulges LEFT with central grip on LEFT, both tips pointing RIGHT. A clearly visible slim continuous dark warm brown bowstring (1.2 percent of bow height, thin but solid) stretched perfectly straight vertically on the RIGHT tied to both tips. Bold dark warm brown outline, simple gouache brushwork, rich midtones, restrained highlights. Transparent interior and background, full silhouette with clear margins. No arrows, square bends, shadows, glow, frame or text.
+
+### shortbow
+
+Shortbow of russet red wood, compact nearly perfect semicircle, width half height. Pale linen bindings wrapped at grip and tips.
+One isolated strung bow, original hand painted fantasy RPG inventory icon. Orthographic plan view flat on a horizontal plane, 90 degrees overhead. Vertical reversed D. Powerful smooth arch bulges LEFT with central grip on LEFT, both tips pointing RIGHT. A prominent thick continuous dark warm brown braided bowstring (1.2 percent of bow height, about 18 pixels) stretched perfectly straight vertically on the RIGHT tied to both tips. Bold dark warm brown outline, simple gouache brushwork, rich midtones, restrained highlights. Transparent interior and background, full silhouette with clear margins. No arrows, square bends, shadows, glow, frame or text.
+
+### longbow
+
+Classic simple longbow, long continuous graceful arc of golden honey elm wood with dark brown wrapped leather grip. Width 40 percent of height.
+One isolated strung bow, original hand painted fantasy RPG inventory icon. Orthographic plan view flat on a horizontal plane, 90 degrees overhead. Vertical reversed D. Powerful smooth arch bulges LEFT with central grip on LEFT, both tips pointing RIGHT. A prominent thick continuous dark warm brown braided bowstring (1.2 percent of bow height, about 18 pixels) stretched perfectly straight vertically on the RIGHT tied to both tips. Bold dark warm brown outline, simple gouache brushwork, rich midtones, restrained highlights. Transparent interior and background, full silhouette with clear margins. No arrows, square bends, shadows, glow, frame or text.
+
+### steel_bow
+
+Tall portrait. Elongated slender longbow silhouette. Strong steel bow, smooth arched blue grey spring steel limbs with broad satin facets, silver tips, copper rivets and brown leather grip. Width 40 percent of height.
+One isolated strung bow, original hand painted fantasy RPG inventory icon. Orthographic plan view flat on a horizontal plane, 90 degrees overhead. Vertical reversed D. Powerful smooth arch bulges LEFT with central grip on LEFT, both tips pointing RIGHT. A clearly visible medium-weight continuous dark warm brown bowstring (1.2 percent of bow height, thin but solid) stretched perfectly straight vertically on the RIGHT tied to both tips. Bold dark warm brown outline, simple gouache brushwork, rich midtones, restrained highlights. Transparent interior and background, full silhouette with clear margins. No arrows, square bends, shadows, glow, frame or text.
+
+## 弓类重绘第2组
+
+内置 imagegen 逐件开启透明背景。保留弓身原始比例，清除低透明度外雾，按弓高约 1.2% 整理弦线边缘并居中补透明边。焰纹版以清理外雾后的复合弓为参考，等比对齐后仅保留弓臂上的朱红金边纹样，与普通版共用透明轮廓。
+
+### composite_bow
+
+Tall portrait. Elongated slender longbow silhouette. A traditional recurved composite bow, smoothly layered dark red wood, light ox horn and sinew along limbs, bronze bands, deep red leather grip. Width 40 percent of height. No modern pulleys.
+One isolated strung bow, original hand painted fantasy RPG inventory icon. Orthographic plan view flat on a horizontal plane, 90 degrees overhead. Vertical reversed D. Powerful smooth arch bulges LEFT with central grip on LEFT, both tips pointing RIGHT. A clearly visible medium-weight continuous dark warm brown bowstring (1.2 percent of bow height, thin but solid) stretched perfectly straight vertically on the RIGHT tied to both tips. Bold dark warm brown outline, simple gouache brushwork, rich midtones, restrained highlights. Transparent interior and background, full silhouette with clear margins. No arrows, square bends, shadows, glow, frame or text.
+
+### flame_composite_bow
+
+Decorative art edit. Paint boldly readable vermilion red enamel flames outlined in yellow gold along both curved wooden limbs of this traditional bow. Keep the motif entirely within the existing wood and horn. Preserve original silhouette, string, handle and all proportions exactly. Same transparent margins. No real fire, glow or shadow.
+
+### serpent_fang_bow
+
+Tall portrait. Elongated slender longbow silhouette. Serpent fang bow, sinuous smooth recurved limbs of deep emerald green overlapping scales, pair of curved ivory snake fangs forming the two bow tips, leather grip. Width 40 percent of height.
+One isolated strung bow, original hand painted fantasy RPG inventory icon. Orthographic plan view flat on a horizontal plane, 90 degrees overhead. Vertical reversed D. Powerful smooth arch bulges LEFT with central grip on LEFT, both tips pointing RIGHT. A clearly visible medium-weight continuous dark warm brown bowstring (1.2 percent of bow height, thin but solid) stretched perfectly straight vertically on the RIGHT tied to both tips. Bold dark warm brown outline, simple gouache brushwork, rich midtones, restrained highlights. Transparent interior and background, full silhouette with clear margins. No arrows, square bends, shadows, glow, frame or text.
+
+### blessed_longbow
+
+Traditional elegant slender tall recurve archery longbow of the forest deity. Pale golden branching antler engravings along the wooden arc, small emeralds, ochre leather grip. Overall width 34 percent of total height.
+One isolated strung bow, original hand painted fantasy RPG inventory icon. Orthographic plan view flat on a horizontal plane, 90 degrees overhead. Vertical reversed D. Powerful smooth arch bulges LEFT with central grip on LEFT, both tips pointing RIGHT. A clearly visible slim continuous dark warm brown bowstring (1.2 percent of bow height, thin but solid) stretched perfectly straight vertically on the RIGHT tied to both tips. Bold dark warm brown outline, simple gouache brushwork, rich midtones, restrained highlights. Transparent interior and background, full silhouette with clear margins. No arrows, square bends, shadows, glow, frame or text.

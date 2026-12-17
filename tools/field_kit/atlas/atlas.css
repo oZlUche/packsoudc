@@ -17,7 +17,9 @@ h1{font:bold 30px/1.2 var(--serif);letter-spacing:.16em}
 .brand small{display:block;color:#e1c391;font:10px/1.7 Georgia,serif;letter-spacing:.13em}
 .headline{gap:10px;color:#eadac0;border-left:1px solid #ffffff36;padding-left:23px}
 .headline strong{font:32px Georgia,serif;color:#f2d394;letter-spacing:.015em}
-.actions{margin-left:auto;gap:10px}
+.actions{margin-left:auto;gap:10px;flex-wrap:wrap}
+#collection{color:#f3d9aa;font-size:14px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+#collection:hover{color:white}
 .actions button,.find{border:1px solid #ffffff43;border-radius:6px}
 #badge{color:#ffdc96}
 #review[aria-pressed=true]{background:#e2c18a;color:#173c34}
@@ -100,6 +102,11 @@ a{color:var(--accent)}
 html{scrollbar-gutter:stable}
 html:has(body.poster){scrollbar-gutter:auto}
 .column{min-width:0}
+.wall.armory{align-items:stretch}
+.armory .column{display:flex;flex-direction:column}
+.armory .group{display:flex;flex-direction:column;flex:1 0 auto}
+.armory .board{flex:auto;display:grid;align-content:center}
+.brand img{object-fit:contain}
 .group h2{letter-spacing:.03em}
 .poster h2{font-size:clamp(21px,1.08vw,32px)}
 .poster .group{margin-top:clamp(16px,1vw,26px)}

@@ -2,13 +2,44 @@
 const $ = id => document.getElementById(id);
 const artPath = '../../../assets/items/';
 const rarity = ['普通','优良','稀有','史诗','传说','神话'];
-const columns = [
+const weapons = new URLSearchParams(location.search).has('weapons');
+// Visual families for comparing silhouettes. These never change an item's combat tags.
+const weaponColumns = [
+  ['匕首与短刃','单手剑','双手剑与巨刃','双持武器'],
+  ['枪矛与长柄','战斧与巨斧','锤与棍棒'],
+  ['弯刀与异刃','弓','弩','法杖与权杖']
+].map(col=>col.map(k=>[k]));
+function family(id) {
+  if (/twin_|flaying_hooks|shuangsheng/.test(id)) return '双持武器';
+  if (/crossbow|poxiao/.test(id)) return '弩';
+  if (/bow$|zhuixing/.test(id)) return '弓';
+  if (/staff|wand|jimie/.test(id)) return '法杖与权杖';
+  if (/maul|hammer|club|bengshan|tibia_violence/.test(id)) return '锤与棍棒';
+  if (/spear|lance|halberd|glaive|pole_axe|guanri/.test(id)) return '枪矛与长柄';
+  if (/axe$/.test(id)) return '战斧与巨斧';
+  if (/greatsword|execution_blade|decapitator_blade/.test(id)) return '双手剑与巨刃';
+  if (/sword|rapier|duanshui/.test(id)) return '单手剑';
+  if (/scimitar|cleaver|pendulum_blade/.test(id)) return '弯刀与异刃';
+  if (/piercer|spike|dagger|chana|_fang$|knife|silent_blade|stiletto|throat_cutter|bloodletter|festering_blade/.test(id)) return '匕首与短刃';
+  return '其他武器';
+}
+const entries=weapons ? inventory.filter(o=>o.kind==='武器').map(o=>({...o,kind:family(o.id)})) : inventory;
+if(weapons){
+  document.title='行囊图鉴 · 全武器';
+  document.querySelector('h1').textContent='武器图鉴';
+  document.querySelector('.brand small').textContent='FIELD KIT　/　ARMORY';
+  document.querySelector('.brand img').src=artPath+'@2x/executioner_axe.png';
+  $('collection').textContent='全道具图鉴';
+  $('collection').href='index.html';
+  document.querySelector('footer span').textContent='行囊图鉴　◇　武器静态贴图';
+}
+const columns = weapons ? weaponColumns : [
   [['武器'],['弹药','饰物']],
   [['贵重品'],['背包'],['盾','防具']],
   [['素材'],['食材','素材兼食材'],['食物','药剂'],['晶石','零件'],['特殊道具','券','委托物','内部道具']]
 ];
-const kinds = [...new Set([...columns.flat(2),...inventory.map(o=>o.kind)])];
-const data = inventory.map(o=>{
+const kinds = [...new Set([...columns.flat(2),...entries.map(o=>o.kind)])];
+const data = entries.map(o=>{
   const rows=o.mask.split('/');
   return {...o,w:rows[0].length,h:rows.length,n:o.mask.split('#').length-1};
 });
@@ -19,8 +50,9 @@ let mode=new URLSearchParams(location.search).get('group')||'kind';
 if(!['r','kind','n'].includes(mode))mode='kind';
 let  zoom='fit', names=false, review=false, current, shown=[];
 const storage='field-kit:atlas:review';
-const valid = new Set(data.map(o=>o.id));
+const valid = new Set(inventory.map(o=>o.id));
 let flagged = new Set();
+const flagCount=()=>weapons?data.filter(o=>flagged.has(o.id)).length:flagged.size;
 try { flagged = new Set(JSON.parse(localStorage.getItem(storage)||'[]').filter(id=>valid.has(id))); } catch {}
 if (poster) flagged.clear();
 function node(tag,cls='',text=''){
@@ -118,14 +150,51 @@ function order(list,first){
     return a.h-b.h || a.w-b.w || a.id.localeCompare(b.id);
   });
 }
+// Keep a family on one baseline. Balance partial rows rather than leaving a
+// single spear below an almost full row. Every cell still spans exactly px pixels.
+function ranks(board,items,cols,px){
+  const inner=node('div','pack');
+  if(items.some(o=>o.w>cols))throw Error('超出武器图鉴列宽');
+  const width=items.reduce((sum,o)=>sum+o.w,0);
+  let rows=Math.ceil(width/cols);
+  let remaining=width;
+  let y=0;
+  for(let i=0;i<items.length;){
+    const row=[];
+    let used=0;
+    const target=Math.min(cols,Math.ceil(remaining/Math.max(1,rows)));
+    while(i<items.length && used+items[i].w<=cols){
+      if(used>=target && remaining-used<=cols*(rows-1))break;
+      row.push(items[i]);used+=items[i++].w;
+    }
+    const height=Math.max(...row.map(o=>o.h));
+    const space=(cols-used)*px/row.length;
+    let x=0;
+    for(const o of row){
+      const el=tile(o,px);
+      el.style.left=Math.round(x+space/2)+'px';
+      el.style.top=(y+height-o.h)*px+'px';
+      inner.append(el);
+      x+=o.w*px+space;
+    }
+    y+=height;
+    remaining-=used;
+    rows--;
+  }
+  inner.style.width=cols*px+'px';inner.style.height=y*px+'px';
+  board.append(inner);
+}
 function overview(root,items,width,pad,gap){
   const wall=node('div','wall');root.append(wall);
   const full=items.length===data.length && width>=930;
+  if(weapons && full && mode==='kind')wall.classList.add('armory');
   const extra=kinds.filter(k=>!columns.flat(2).includes(k));
   const plans={
-    kind:{widths:[23,16,15],groups:columns.map(col=>col.slice())},
+    kind:{widths:weapons?[20,22,16]:[23,16,15],groups:columns.map(col=>col.slice())},
     r:{widths:[25,29],groups:[[0,1,2],[3,4,5]].map(col=>col.map(k=>[k]))},
-    n:{widths:[15,27,12],groups:[[1,2,3],[4,5,6],[7,8,9,10,12]].map(col=>col.map(k=>[k]))}
+    n:weapons
+      ? {widths:[20,22,16],groups:[[2,3,4],[5,6,7],[8,9,10]].map(col=>col.map(k=>[k]))}
+      : {widths:[15,27,12],groups:[[1,2,3],[4,5,6],[7,8,9,10,12]].map(col=>col.map(k=>[k]))}
   };
   if(extra.length)plans.kind.groups.at(-1).push(extra);
   const {widths,groups:sections}=plans[mode];
@@ -149,7 +218,8 @@ function overview(root,items,width,pad,gap){
       const board=group(col,title,subset.length,++i,true);
       // Keep related silhouettes together and avoid a stair-step of unused rows.
       const packed=subset.slice().sort((a,b)=>b.h-a.h||b.w-a.w||a.r-b.r);
-      pack(board,packed,cols[index],px);
+      if(weapons && mode==='kind')ranks(board,packed,cols[index],px);
+      else pack(board,packed,cols[index],px);
       shown.push(...packed);
     }
   });
@@ -182,9 +252,9 @@ function shelves(root,list,px){
   }
 }
 function refreshFlags(){
-  $('badge').textContent=flagged.size;
+  $('badge').textContent=flagCount();
   $('review').setAttribute('aria-pressed',review);
-  $('download').hidden=!flagged.size;
+  $('download').hidden=!flagCount();
   $('mark').textContent=flagged.has(current?.id)?'移出待复看':'标记待复看';
 }
 function render(){
@@ -201,7 +271,7 @@ function render(){
      filter('rarity',o.r) && filter('area',o.n) && (o.name+' '+o.id).toLowerCase().includes(q)),mode);
   shown=[];
   let px=0;
-  if(!items.length)root.append(node('p','empty',review&&!flagged.size?'还没有标记。打开任一道具即可加入待复看。':'没有匹配的道具，试试重置筛选。'));
+  if(!items.length)root.append(node('p','empty',review&&!flagCount()?'还没有标记。打开任一道具即可加入待复看。':'没有匹配的道具，试试重置筛选。'));
   else if(zoom==='fit')px=overview(root,items,available,pad,gap);
   else{
     px=Math.min(+zoom,Math.floor((available-2*pad)/Math.max(...items.map(o=>o.w))));
@@ -211,8 +281,9 @@ function render(){
   const alts=items.reduce((sum,o)=>sum+o.alts.length,0);
   const count=items.reduce((sum,o)=>sum+o.n,0);
   $('count').textContent=items.length===data.length?data.length:items.length+' / '+data.length;
-  $('summary').textContent='件道具　'+count+' 格'+(poster?'　·　每格 '+px+' px':'');
-  $('foot').textContent=poster?'按'+dimension+'排列　◆　'+alts+' 张状态变体另列于交互图鉴':alts+' 张额外状态图可在详情中查看';
+  $('summary').textContent=(weapons?'件武器　':'件道具　')+count+' 格'+(poster?'　·　每格 '+px+' px':'');
+  $('foot').textContent=weapons?'按'+dimension+'排列　◆　格数按实际占用计算':
+    poster?'按'+dimension+'排列　◆　'+alts+' 张状态变体另列于交互图鉴':alts+' 张额外状态图可在详情中查看';
   $('description').textContent=(zoom==='fit'?'按'+dimension+'拼排 · 切换格宽逐行查看':{kind:'类别 → 稀有度 → 实占格数',r:'稀有度 → 类别 → 实占格数',n:'实占格数 → 类别 → 稀有度'}[mode])+(px?'　/　每格 '+px+' px':'');
   pressed('mode',mode);pressed('zoom',zoom);
   $('names').setAttribute('aria-pressed',names);

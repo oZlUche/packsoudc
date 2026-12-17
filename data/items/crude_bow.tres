@@ -18,7 +18,7 @@
 
 [sub_resource type="Resource" id="Resource_0fccq"]
 script = ExtResource("3_pj5ls")
-load_cells = Array[Vector2i]([Vector2i(1, 1)])
+load_cells = Array[Vector2i]([Vector2i(2, 1)])
 load_filter = Array[StringName]([&"ammo"])
 
 [sub_resource type="Resource" id="Resource_720ko"]

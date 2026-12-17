@@ -135,6 +135,18 @@ static func run_reconcile_items(t: TestCase) -> void:
 	shown.free()
 
 
+static func run_bloodletter_replacement(t: TestCase) -> void:
+	t.begin("行囊 · 五格旧放血刀的大地赐福不再适用，旧档保留刀本体和实例编号")
+	var db := _db()
+	var report := SaveReport.new()
+	var old := _item(9, "bloodletter_earth", [1, 0])
+	t.eq(SaveReconcile.item(old, db, report, "warehouse"), 0, "不折钱")
+	t.eq(String(old["def"]), "bloodletter", "换回放血刀")
+	t.eq(report.replaced.size(), 1, "换件列入存档报告")
+	var inst := ItemInstance.from_dict(old, db)
+	t.check(inst != null and inst.uid == 9 and inst.def.cell_count() == 3, "三格放血刀能读回")
+
+
 static func run_meta_rehome(t: TestCase) -> void:
 	t.begin("173 · 局外：仓库里原位放不回的换位、带回的背包先背包后仓库；退役的折进 funds；全都记进报告")
 	var db := _db()

@@ -32,10 +32,10 @@
     5
   ],
   "bags": [
-    "bag_long",
-    "bag_long",
     "bag_leather",
-    "bag_small"
+    "bag_long",
+    "bag_small",
+    "bag_long"
   ],
   "builds": [
     {

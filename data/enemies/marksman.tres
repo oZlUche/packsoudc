@@ -37,5 +37,5 @@ signature_by_strength = {
 "2": ["blessed_longbow"]
 }
 board = Vector2i(7, 5)
-bags = Array[StringName]([&"bag_long", &"bag_long", &"bag_leather", &"bag_small"])
+bags = Array[StringName]([&"bag_leather", &"bag_long", &"bag_small", &"bag_long"])
 builds = Array[ExtResource("1_2e3rs")]([SubResource("Resource_57jy0"), SubResource("Resource_08o4m")])

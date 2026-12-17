@@ -27,26 +27,30 @@ func _init() -> void:
 	var fills := METAL_FILL if metals else FILL
 	var source := ROOT if metals else ROOT.path_join("valuables_six")
 	var reviewed := "--weapon-review" in args
-	var queued := "--batch" in args or reviewed
+	var weapons := "--weapons" in args
+	var queued := "--batch" in args or reviewed or weapons
+	var folders := {}
 	if queued:
 		var db := ItemDatabase.new()
 		db.load_dir()
 		var key := Batch.selected()
 		var groups := Batch.plan(db)
 		var group: Dictionary = groups.get(key,{})
-		if reviewed:
-			if not key.is_empty() or "--source" in args:
-				push_error("Use --weapon-review without --batch or --source")
+		if reviewed or weapons:
+			if "--batch" in args or "--source" in args or (reviewed and weapons):
+				push_error("Use --weapons or --weapon-review on its own")
 				quit(1)
 				return
-			for batch: Dictionary in groups.values():
+			for batch_key: String in groups:
+				var batch: Dictionary = groups[batch_key]
 				for item_id: String in batch:
-					if FileAccess.file_exists(WEAPON_REVIEW+item_id+".png"):
-						if not db.get_def(item_id).tags.has(&"weapon"):
-							push_error("Not a weapon: "+item_id)
-							quit(1)
-							return
-						group[item_id] = batch[item_id]
+					var item := db.get_def(item_id.get_slice("@",0))
+					if not item.tags.has(&"weapon"):
+						continue
+					if reviewed and not FileAccess.file_exists(WEAPON_REVIEW+item_id+".png"):
+						continue
+					group[item_id] = batch[item_id]
+					folders[item_id] = Batch.ROOT.path_join(batch_key)
 		if group.is_empty() or metals:
 			push_error("Expected --batch <existing three-digit batch> without --metals")
 			quit(1)
@@ -68,7 +72,7 @@ func _init() -> void:
 	for id: String in fills:
 		var base_id := id.get_slice("@",0)
 		var def := load("res://data/items/"+base_id+".tres") as ItemDef
-		var folder := source
+		var folder: String = folders.get(id,source)
 		if metals:
 			folder = source.path_join("valuables_six" if id == "glazed_inkstone" else "precious_metals")
 		# Use the approved redraw on subsequent per-batch bakes as well.
@@ -99,6 +103,8 @@ func _init() -> void:
 		var icon := raw.get_region(bounds)
 		icon.fix_alpha_edges()
 		Bake._paint(icon,brush,base_id)
+		if queued and def.tags.has(&"weapon"):
+			_finish_weapon(icon,refit)
 		for px: int in [60,160]:
 			var result := Bake._fit(icon,span*px,px,fills[id],base_id)
 			if refit:
@@ -129,6 +135,42 @@ func _init() -> void:
 	var label := "METALS" if metals else "SIX"
 	print("BATCH" if queued else label,"_BAKE_OK files=",pending.size()," write=","--write" in args)
 	quit()
+
+# Work on the painted master, never on a previous export or on its contact shadow.
+# The newer set has pale steel. Reduce its broad reflections but retain bone and leather.
+# On the older set, sample each silhouette separately so dark engravings and light
+# ivory do not receive the same correction. Leave ink, cutouts and point glints intact.
+static func _finish_weapon(icon: Image, refit: bool) -> void:
+	var sum := 0.0
+	var count := 0
+	if not refit:
+		for y in range(0,icon.get_height(),5):
+			for x in range(0,icon.get_width(),5):
+				var c := icon.get_pixel(x,y)
+				if c.a >= 0.5:
+					sum += c.get_luminance()
+					count += 1
+	var average := sum / maxf(count,1)
+	var gain := clampf((0.52-average)*1.12,0.038,0.36)
+	for y in icon.get_height():
+		for x in icon.get_width():
+			var c := icon.get_pixel(x,y)
+			if c.a <= 0.0:
+				continue
+			var value := c.get_luminance()
+			var glint := smoothstep(0.82,0.99,value)
+			var steel := smoothstep(-0.09,0.015,c.b-c.r)*(1.0-smoothstep(0.25,0.55,c.s))
+			if refit:
+				var reflection := smoothstep(0.24,0.64,value)*(1.0-glint)
+				var factor := 1.0-reflection*(0.035+0.125*steel)
+				icon.set_pixel(x,y,Color(c.r*factor,c.g*factor,c.b*factor,c.a))
+			else:
+				var middle := smoothstep(0.055,0.245,value)*(1.0-smoothstep(0.44,0.85,value))
+				var light := Color(1.0,0.93,0.82,c.a).lerp(Color(0.84,0.93,1.0,c.a),steel)
+				# Saturated magic and blood-red inlays keep their local hue.
+				var tint := Color.from_hsv(c.h,c.s*0.78,1.0,c.a)
+				light = light.lerp(tint,0.72*smoothstep(0.18,0.58,c.s))
+				icon.set_pixel(x,y,c.lerp(light,gain*middle))
 
 # Reject overlaps before clearing soft shadow fringes in inventory gaps.
 func _validate_cells(img: Image, def: ItemDef, span: Vector2i, px: int) -> bool:

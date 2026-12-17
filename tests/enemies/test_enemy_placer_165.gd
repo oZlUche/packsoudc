@@ -35,6 +35,43 @@ static func _lit_by(board: GridInventory, feeder: ItemInstance) -> Array[int]:
 	return [holder] as Array[int] if holder >= 0 else [] as Array[int]
 
 
+static func run_bowstrings(t: TestCase) -> void:
+	t.begin("行囊 · 装箭点随弓旋转，弦外每个装箭位都能装入木箭并由编译器认领")
+	var c := _content()
+	for id in [&"crude_bow", &"shortbow", &"horn_bow", &"longbow", &"composite_bow",
+			&"flame_composite_bow", &"steel_bow", &"serpent_fang_bow", &"blessed_longbow"]:
+		var def := c.items.get_def(id)
+		var count := 1 if id in [&"crude_bow", &"shortbow", &"horn_bow"] else 2
+		t.eq(def.adjacency.load_cells.size(), count, "%s 保留原装箭数" % id)
+		for rot in 4:
+			var board := GridInventory.new(Vector2i(9,9))
+			var bow := ItemInstance.create(def)
+			t.check(board.place(bow, Vector2i(2,2), rot), "%s 朝向 %d 放弓" % [id, rot])
+			for slot in bow.absolute_cells(def.adjacency.load_cells):
+				var arrow := ItemInstance.create(c.items.get_def(&"arrows"))
+				t.check(board.place(arrow, slot), "%s 朝向 %d 箭位 %s 可放入" % [id, rot, slot])
+				t.check(_lit_by(board, arrow).has(bow.uid), "%s 朝向 %d 木箭归属正确" % [id, rot])
+
+
+static func run_reseat_replay(t: TestCase) -> void:
+	t.begin("165 · 单独挪箭后，原位补入解毒包，记录仍能逐件还原")
+	var c := _content()
+	var board := GridInventory.new(Vector2i(3,4))
+	var bow := ItemInstance.create(c.items.get_def(&"longbow"))
+	var arrow := ItemInstance.create(c.items.get_def(&"arrows"))
+	var old := Vector2i(2,3)
+	t.check(board.place(bow, Vector2i.ZERO) and board.place(arrow, old), "弓和未装入的箭先入包")
+	var entries := [EnemyPlacer._entry(bow), EnemyPlacer._entry(arrow)]
+	EnemyPlacer._seat_loads(board, entries)
+	t.check(arrow.origin != old and _lit_by(board, arrow).has(bow.uid), "木箭挪入空装箭位")
+	t.eq(entries[1], EnemyPlacer._entry(arrow), "保存的位置和旋转与实物一致")
+	var kit := ItemInstance.create(c.items.get_def(&"antidote_kit"))
+	t.check(board.place(kit, old), "原位可放入解毒包")
+	entries.append(EnemyPlacer._entry(kit))
+	var content := {"enemy":"marksman", "board":[3,4], "items":entries}
+	t.eq(EnemyKit.unplaced_items(content, c.items).size(), 0, "三件都可按记录还原")
+
+
 static func run_auto_groups(t: TestCase) -> void:
 	t.begin("165 · 组合从道具定义里推：箭配弓、晶石配法杖；没有对象的箭是散件；combos 写了的整组、不参与自动配对")
 	var c := _content()
@@ -111,9 +148,7 @@ static func run_retry_and_fallback(t: TestCase) -> void:
 		t.eq((got_["left"] as Array).size(), 0, "种子 %d：两根都摆上" % s)
 		t.eq(board_.item_count(), 2, "结果留在棋盘上")
 	# 组摆不开：拆成散件，件数照旧
-	var board := GridInventory.new(Vector2i(2, 4))     # 长弓缺口那两格禁用：长弓一放就满，箭没处挨着
-	board.set_blocked(Vector2i(1, 1), true)
-	board.set_blocked(Vector2i(1, 2), true)
+	var board := GridInventory.new(Vector2i(2, 4))     # 长弓含弦恰好占满，弦外没有装箭位
 	var d2: Array[ItemDef] = [c.items.get_def(&"longbow"), c.items.get_def(&"arrows")]
 	var got := EnemyPlacer._arrange(board, d2, [[0, 1]], _rng(3))
 	t.eq(int(got["ungrouped"]), 1, "组拆了")
@@ -172,7 +207,7 @@ static func run_preset_arrange(t: TestCase) -> void:
 	var c := _content()
 	var content := {"enemy": "marksman", "strength": 1, "board": [7, 5],
 		"items": [{"id": "bag_long"}, {"id": "bag_long"}, {"id": "bag_leather"}, {"id": "salve"}],
-		"groups": [[{"id": "longbow", "at": [0, 0]}, {"id": "arrows", "at": [1, 1]}]]}
+		"groups": [[{"id": "longbow", "at": [0, 0]}, {"id": "arrows", "at": [2, 1]}]]}
 	t.check(EnemyPlacer.needs_arrange(content), "要摆")
 	var pre := EnemyKit.board_of(content, c.items)
 	t.eq(pre.item_count(), 6, "还没摆的内容重建时也自己找空位（组里的件也算）")
@@ -189,8 +224,8 @@ static func run_preset_arrange(t: TestCase) -> void:
 	var arrows := _find(board, &"arrows")
 	t.check(bow != null and arrows != null and _lit_by(board, arrows).has(bow.uid), "写死的组：箭照得到弓")
 	# 刚体能转：只有横着放得下的棋盘
-	var turned := {"enemy": "marksman", "strength": 1, "board": [5, 2],
-		"groups": [[{"id": "longbow", "at": [0, 0]}, {"id": "arrows", "at": [1, 1]}]]}
+	var turned := {"enemy": "marksman", "strength": 1, "board": [5, 3],
+		"groups": [[{"id": "longbow", "at": [0, 0]}, {"id": "arrows", "at": [2, 1]}]]}
 	EnemyPlacer.arrange(turned, c.items, _rng(2))
 	var tb := EnemyKit.board_of(turned, c.items, false)
 	var tbow := _find(tb, &"longbow")

@@ -9,9 +9,9 @@
     "en": ""
   },
   "shape": [
-    "10",
-    "11",
-    "10"
+    "1",
+    "1",
+    "1"
   ],
   "rarity": 3,
   "tags": [
@@ -24,7 +24,7 @@
   "material": "metal",
   "combat": {
     "base_stats": {
-      "damage": 14
+      "damage": 11
     },
     "rules": [
       {

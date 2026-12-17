@@ -573,10 +573,14 @@ static func _seat_loads(board: GridInventory, placed: Array) -> void:
 			for it in everyone:
 				var at: Array = was[it.uid]
 				board.place(it, at[0], int(at[1]))
-		for it in everyone:
-			var e: Dictionary = entry_of[it.uid]
-			e["at"] = [it.origin.x, it.origin.y]
-			e["rot"] = it.rotation
+	# 单独挪箭成功会直接 continue。所有装填结束后统一记录最终位置，否则空出的格
+	# 可能被补件占用，而重建棋盘还会把箭放回那个格子。
+	for it in all_:
+		if not entry_of.has(it.uid):
+			continue
+		var e: Dictionary = entry_of[it.uid]
+		e["at"] = [it.origin.x, it.origin.y]
+		e["rot"] = it.rotation
 
 
 ## [param f] 已在棋盘上：拿起来放到 [param hosts] 某把的空装载格上；放不下原样放回，返回 false
