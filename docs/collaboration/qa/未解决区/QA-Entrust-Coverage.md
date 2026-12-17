@@ -206,3 +206,19 @@ MOD-03 A2 的增长、其他候选清理和原有跨章等范围沿本单继续�
 - fix-06 [#1865](https://github.com/oZlUche/packsoudc/pull/1865) `e49c16fe2` → #1838。P2 试摆格挡定向通过，窗口与编译值均为 11、8、7、4。食堂另跟 #1838 继承同步。
 - fix-05 [#1854](https://github.com/oZlUche/packsoudc/pull/1854) `45edcc34d` → #1838、[#1862](https://github.com/oZlUche/packsoudc/pull/1862) `4c2bba965` → #1797。到来诊断、重开与重复吸收分版通过。原版未接 MOD-10 开关。
 - fix-04 [#1861](https://github.com/oZlUche/packsoudc/pull/1861) `0693154ca` → #1852。侦察坏值隔离通过。未知字段 JSON 数值保留，严格 Variant 类型比较未通过，见报告。
+
+<a id="chaos-risk-soup-tray"></a>
+## 12 月 17 日 · 三项合回、侦察补验与预查回看
+
+[检验线分版复测](#qa-1867) · [叠加验证与回看复现](../../../reports/testing/2026-12-17-chaos-risk-soup-tray.md)。仅合回原开发候选。下列三项已核对送测头、目标和实际合并树，双线巡检不再重复合并。
+
+| 修复 | 代码 → 送测头 | 目标 | 合并提交 |
+|---|---|---|---|
+| [#1854](https://github.com/oZlUche/packsoudc/pull/1854) | `c2e93318b` → `45edcc34d` | [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `collab/mod-10-settle-r1` | [25de9520db86296a969cf6c7c6e02a231820c8f1](https://github.com/oZlUche/packsoudc/commit/25de9520db86296a969cf6c7c6e02a231820c8f1) |
+| [#1862](https://github.com/oZlUche/packsoudc/pull/1862) | `c92de5752` → `4c2bba965` | [#1797](https://github.com/oZlUche/packsoudc/pull/1797) `collab/mod-05-camp-r1` | [cdf45afab27acacf718c587d548c31f55b5d5f6d](https://github.com/oZlUche/packsoudc/commit/cdf45afab27acacf718c587d548c31f55b5d5f6d) |
+| [#1865](https://github.com/oZlUche/packsoudc/pull/1865) | `ba7612629` → `e49c16fe2` | [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `collab/mod-10-settle-r1` | [c26bccbeba6293a0fb0361b7a7066acdd4849a8a](https://github.com/oZlUche/packsoudc/commit/c26bccbeba6293a0fb0361b7a7066acdd4849a8a) |
+
+两份到来各自合回后与送测头无文件差异。试摆格挡叠加到 #1854 后的树为 `ffe9a973d`，457 项定向通过。#1838 继承食堂和退出清理继续单列。
+
+- **侦察 [#1861](https://github.com/oZlUche/packsoudc/pull/1861) 保持开放。** 目标 [#1852](https://github.com/oZlUche/packsoudc/pull/1852)，头 `0693154ca`。坏值隔离已通过，自动审批因严格 Variant 比较仍失败拒绝合并。请检验线在原版明确未知字段的类型要求，复测整数、浮点及嵌套两轮读回。保留 mixed、mixed2 的失败与 mixed3 对照，核后续消费有无差异。若类型必须保留，退原修复线补修。若仅要求 JSON 数值语义，写明依据、影响和整单验收结论。未澄清前不重试。
+- **预查 [#1864](https://github.com/oZlUche/packsoudc/pull/1864) 回看写入。** 头 `cdad97d32`，见 [MOD-22 裁定](../../推进/acceptance.md#action-appraiser-ledger)。请检验线按原单协调一条修复线，目标仅 `collab/mod-35-search-risk-r1`，独立修复 `Mod35Risk.check_look/check` 和对应测试。资格关时新查、写入式回看均拒，已有结果允许只读显示，不变更 record、acts、余次、风险与随机流。只关风险修正时正常预查不受限。另修测试第 46 行百分号格式，改掉旧用例把回看写入当成功的预期。核同件同槽、另一槽、换章、同名异件、两轮读回。检验线独立复测，不阻塞其他卡。
