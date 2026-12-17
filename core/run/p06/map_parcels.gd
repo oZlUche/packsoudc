@@ -56,11 +56,11 @@ static func map_of(chapter: ChapterDef, tutorials: Array) -> StringName:
 	return chapter.id
 
 
-## 这一局结算要不要动包裹：出发时开着试验、现在开着、或这张图已经有包（开关关了也照真实失败覆盖）
-static func active_for(map_id: StringName, departed_on: bool, now_on: bool, meta: MetaState) -> bool:
+## 这一局结算要不要动包裹：出发快照里遗失包裹开着（MOD-01 起中途改设置、同图已有包都不再算）
+static func active_for(map_id: StringName, departed_on: bool, meta: MetaState) -> bool:
 	if map_id == &"" or meta == null:
 		return false
-	return departed_on or now_on or meta.map_parcels.has(String(map_id))
+	return departed_on     # MOD-01：只按出发快照；关着时同图旧包冻结，不被这次失败覆盖
 #endregion
 
 
