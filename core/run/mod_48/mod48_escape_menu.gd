@@ -105,9 +105,9 @@ func stage13() -> String:
 ## 本次遭遇已取的实例（按取的先后）
 func taken_now() -> Array:
 	var out: Array = []
-	for row in p.taken:
-		if int(row["enc"]) == p.enc_no:
-			out.append(String(row["key"]))
+	for rw in p.taken:
+		if int(rw["enc"]) == p.enc_no:
+			out.append(String(rw["key"]))
 	return out
 
 
@@ -150,14 +150,14 @@ func rows() -> Array:
 	var placed := false
 	if c != null and cfg30 != null:
 		for r in c.rows(snapshot(), cfg30):
-			var row: Dictionary = (r as Dictionary).duplicate(true)
-			if String(row["id"]) == A_CHAOS:
+			var rw: Dictionary = (r as Dictionary).duplicate(true)
+			if String(rw["id"]) == A_CHAOS:
 				if _chaos_listed():
 					out.append(_chaos_row())
 				placed = true
 				continue
-			row["src"] = "mod30"
-			out.append(row)
+			rw["src"] = "mod30"
+			out.append(rw)
 	else:
 		out.append({"id": A_FIGHT, "group": "fight", "why": "sample" if p.fight_block else "", "cost": 0, "pct": -1,
 			"to": "battle", "src": "self"})
