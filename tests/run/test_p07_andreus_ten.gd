@@ -223,6 +223,10 @@ static func run_insight_fight(t: TestCase) -> void:
 		times[on] = fires
 	var a0: Array = times[false]
 	var a1: Array = times[true]
+	var uid0 := ItemInstance._next_uid     # QA-Enemy-Preview-UID ten-first：预演走只读预览盘
+	for i in 5:
+		P07AndreusTen.foe_first(run, tgt)
+	t.eq(ItemInstance._next_uid, uid0, "预演首击 5 次，正式物品下一号不变")
 	if not a0.is_empty():
 		t.eq(P07AndreusTen.foe_first(run, tgt), int(a0[0]), "预演的首击 = 真打时敌方第一次出手（%s 秒）" % P07AndreusTen._secs(int(a0[0])))
 	if a0.size() >= 2 and a1.size() >= 2:

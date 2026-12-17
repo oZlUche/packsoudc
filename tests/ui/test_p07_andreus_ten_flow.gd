@@ -77,7 +77,11 @@ static func frame_probe(t: TestCase, root: Window) -> void:
 		var cd := CountdownModule.of(run)
 		var left0 := cd.left() if cd != null and cd.has_countdown() else -1
 		var clock0 := run.travel.clock.total
+		var uid0 := ItemInstance._next_uid     # QA-Enemy-Preview-UID ten-first：切档预演不占正式物品编号
+		(keys[0] as Button).pressed.emit()
+		(keys[2] as Button).pressed.emit()
 		(keys[1] as Button).pressed.emit()
+		t.eq(ItemInstance._next_uid, uid0, "%s：选 1、3、2 预演首击，正式下一号不变" % lang)
 		var cost := row["line"] as Label
 		var want := ("倒计时 %d → %d · 洞察 0 → 2" if lang == "zh" else "Countdown %d → %d · Insight 0 → 2") % [left0, left0 - 2] \
 			if left0 >= 0 else ("洞察 0 → 2" if lang == "zh" else "Insight 0 → 2")
