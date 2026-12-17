@@ -2,7 +2,7 @@
 ## - 选项签（窗口 / 分辨率 / 底色 / 光标）：toggle_mode，一组里只有一个 on；宽 = 粗体字宽 + 38，底色签左边多 24 放色样（[member swatch]）；
 ## - 开关行（[member check] = true）：chip_normal 拉满整行，左头印 `kit/check_on` / `check_off`，字左对齐从 48 起；
 ## - 目录条（[method entry]，百科左栏）：`kit/entry_*` 高 36、字 17 左对齐从 14 起，正在看的那页 = entry_on（书签）。
-## 字由这里画（普通态宋体、选中态粗体，按粗体留宽）
+## 字由这里画（普通态宋体、选中态粗体，按两态里宽的那个留宽）
 class_name StoneChip
 extends Button
 
@@ -122,9 +122,13 @@ func _dress() -> void:
 	custom_minimum_size.y = ENTRY_HEIGHT if is_entry else HEIGHT
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	focus_mode = Control.FOCUS_NONE
-	# 宽按粗体留：主题字体换成粗体，Button 自己按它量最小宽；字本身由 _draw 画（主题字色全透明）
-	add_theme_font_override("font", UiPalette.cjk_font_bold())
+	# 宽按普通、粗体两态里宽的那个留（QA-Trial-Viewport P3：大字「探 1」宋体比粗体宽 1 像素，按粗体留宽就画不下数字）：
+	# 主题字体换成这段字量出来更宽的那一款，Button 自己按它量最小宽；字本身由 _draw 画（主题字色全透明）。
+	# 改字、改字号都会重量最小宽（minimum_size_changed），这时再挑一次
 	add_theme_font_size_override("font_size", _font_size())
+	_pick_measure_font()
+	if not minimum_size_changed.is_connected(_pick_measure_font):
+		minimum_size_changed.connect(_pick_measure_font)
 	for state in STATES + ["on"]:
 		var name_: String = state
 		if check and state == "on":
@@ -142,6 +146,18 @@ func _dress() -> void:
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_disabled_color", "font_focus_color"]:
 		add_theme_color_override(c, Color(0, 0, 0, 0))
 	_fit()
+
+
+## 量宽用的字体：这段字普通态（宋体）和选中态（粗体）哪个宽用哪个，一样宽用粗体。已经是它就不动（不再触发重量）
+func _pick_measure_font() -> void:
+	var fs := get_theme_font_size("font_size")
+	var regular := UiPalette.cjk_font()
+	var bold_f := UiPalette.cjk_font_bold()
+	var want := bold_f
+	if regular != null and bold_f != null and regular.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > bold_f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x:
+		want = regular
+	if not has_theme_font_override("font") or get_theme_font("font") != want:
+		add_theme_font_override("font", want)
 
 
 func _fit() -> void:
