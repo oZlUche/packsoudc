@@ -11,7 +11,7 @@ const VERSION := 1
 
 const KEY := "encounter.borrow_bags"
 const LEGACY := "settings.expedition_bags"
-## 原服务所在文件（这一版没有 = 缺席，整项关）
+## 原服务所在文件（这一版没有 = 缺了，整项关）
 const SERVICE := "res://core/run/p07/p07_expedition_bags.gd"
 
 const WHY_ON := ""
