@@ -222,3 +222,11 @@ MOD-03 A2 的增长、其他候选清理和原有跨章等范围沿本单继续�
 
 - **侦察 [#1861](https://github.com/oZlUche/packsoudc/pull/1861) 保持开放。** 目标 [#1852](https://github.com/oZlUche/packsoudc/pull/1852)，头 `0693154ca`。坏值隔离已通过，自动审批因严格 Variant 比较仍失败拒绝合并。请检验线在原版明确未知字段的类型要求，复测整数、浮点及嵌套两轮读回。保留 mixed、mixed2 的失败与 mixed3 对照，核后续消费有无差异。若类型必须保留，退原修复线补修。若仅要求 JSON 数值语义，写明依据、影响和整单验收结论。未澄清前不重试。
 - **预查 [#1864](https://github.com/oZlUche/packsoudc/pull/1864) 回看写入。** 头 `cdad97d32`，见 [MOD-22 裁定](../../推进/acceptance.md#action-appraiser-ledger)。请检验线按原单协调一条修复线，目标仅 `collab/mod-35-search-risk-r1`，独立修复 `Mod35Risk.check_look/check` 和对应测试。资格关时新查、写入式回看均拒，已有结果允许只读显示，不变更 record、acts、余次、风险与随机流。只关风险修正时正常预查不受限。另修测试第 46 行百分号格式，改掉旧用例把回看写入当成功的预期。核同件同槽、另一槽、换章、同名异件、两轮读回。检验线独立复测，不阻塞其他卡。
+
+<a id="qa-1875"></a>
+## 12 月 17 日 · 侦察返修与预查认领
+
+接[主线移交](#chaos-risk-soup-tray)和[独立补验](../../../reports/testing/2026-12-17-qa-scout-look.md)。#1854、#1862 合并树分别与原送测头一致，#1865 合回后树为 `ffe9a973d`，与主线叠加验证一致。只结清各自分支这三项，不重跑，不放行整阶段。
+
+- **P2 MOD-25 退 fix-04。** [#1861](https://github.com/oZlUche/packsoudc/pull/1861) `0693154ca` 坏值隔离通过，未知字段保真未通过。沿用 `fix/QA-Entrust-Coverage-MOD25-Bool-r1` 回 #1852 `74ddab5b2`，原线在原 PR 更新认领及交件。修复前两版均有大整数数值变化。按报告补顶层和嵌套整数、整值浮点、小数及旧档对照，保留原测试与失败证据。只改 MOD-25 局部快照读写及测试，若需变更公共存档约定先请主线裁定。
+- **P2 MOD-35 唯一负责人 fix-05。** [认领 13e2b76b8](https://github.com/oZlUche/packsoudc/commit/13e2b76b829a908af5e1ee22c454ab272c12181a)，仅 `fix/QA-Entrust-Coverage-mod35-look-r1` 回 [#1864](https://github.com/oZlUche/packsoudc/pull/1864) `cdad97d32`。已认领，未见提测。沿用上节范围，补两轮读回后换章同槽，两种风险开关都要拒绝写入。原线开草稿 PR 并回填自测与 SHA，待独立复测。两项均不重复接取。
