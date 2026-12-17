@@ -9,3 +9,9 @@
 ### 2026-12-17 · [独立复测与证据](../../../reports/testing/2026-12-17-qa-ten-write.md)
 
 P3 · #1702 16e2cb557 英文大号 27～29 帧已区分。另调 eight_lines，中英生命与护甲显示 2400000 和 1510000，应显示 240 和 151。请在 L2-10 只换算生命与护甲，保留用时和体力原值，待修复 PR 和其余字号补验。
+
+### 主线合并回读 · 2026-12-17
+
+依据上方[检验线独立复测](https://github.com/oZlUche/packsoudc/pull/1705)，核原目标及现有差异后按被测头合并。已回读 PR 与目标分支。
+
+- [#1702](https://github.com/oZlUche/packsoudc/pull/1702) 头 `16e2cb557` → `collab/p07-l2-10-brutus-load-r1`（合前 `e785d3107`），合并 [887b54949](https://github.com/oZlUche/packsoudc/commit/887b549495af0b7efb13d1bd73576534b3e0a502)。

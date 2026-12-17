@@ -113,3 +113,11 @@ P1，L1-17 [#1680](https://github.com/oZlUche/packsoudc/pull/1680) 实现 aabc62
 ### 2026-12-17 · [独立复测与证据](../../../reports/testing/2026-12-17-qa-ten-write.md)
 
 P1 · #1699 30315d752 原复现 41 项及图形 99 项通过。P3 · 中英大字实际 1280×800，鼠标选付 2，连续两次阻写仍保档，解除后仅付一次。档位和确认 focus_mode 均为 0，可用确认键未持焦。交 fix-01 按上方局部规则补键盘，待新 PR，不重派写档。A2 合流另核。
+
+<a id="ten-join"></a>
+### 主线交检验线 · #1699 最新目标合流补验
+
+[#1699](https://github.com/oZlUche/packsoudc/pull/1699) 的 30315d752 原范围按 [#1705](https://github.com/oZlUche/packsoudc/pull/1705) 通过。暂未合并。目标 `collab/p07-l1-18-andreus-ten-r1` 从 649f8fb05 到 [c7e9b3f14](https://github.com/oZlUche/packsoudc/commit/c7e9b3f14688bd2efce92223fad0bb532ef54e9e) 新增首击预演，后续 [fd957be9f](https://github.com/oZlUche/packsoudc/commit/fd957be9fc500b4feba63ddbbe4634770dd13006) 仅合 #1701 测试文字。
+
+- 回滚重建会由 [failed 调用 choose](https://github.com/oZlUche/packsoudc/blob/30315d752a32b980b0dd243baaef80d07cd9efd2/ui/game/p07_andreus_ten_probe.gd#L136-L145)。目标的 [choose 新增 foe_first](https://github.com/oZlUche/packsoudc/blob/c7e9b3f14688bd2efce92223fad0bb532ef54e9e/ui/game/p07_andreus_ten_probe.gd#L109-L112)，已进入原图形复测后的改动范围。见 [预览编号原单](QA-Enemy-Preview-UID.md#ten-first)。主线仅做差异核对。
+- 请检验线用当前目标与该头的隔离合流结果，记录两端 SHA，补核付 2、连续阻写、地图重建、手动重试一次和读回。对照提示、选档、预演时间、时钟、洞察、物品编号与支付次数。单列原目标已有的预览问题与合流引入的问题。给出是否可合的明确结论，不重做未变的脱身用例或等待独立焦点补项。仅暂停这条合流。

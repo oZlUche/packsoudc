@@ -14,3 +14,9 @@
 ### 2026-12-17 · [独立复测与证据](../../../reports/testing/2026-12-17-qa-ten-write.md)
 
 #1698 88d7091b5 四字体静态与加载后均含俯园土奶嫁栽舱财酪。正式接入后再验中英三档布局与显示，字库范围无需重修。
+
+### 主线合并回读 · 2026-12-17
+
+依据上方[检验线独立复测](https://github.com/oZlUche/packsoudc/pull/1705)，核原目标及现有差异后按被测头合并。已回读 PR 与目标分支。
+
+- [#1698](https://github.com/oZlUche/packsoudc/pull/1698) 头 `88d7091b5` → `main`（合前 `9f72a739d`），合并 [855a5ca06](https://github.com/oZlUche/packsoudc/commit/855a5ca060119f8a72797d445eac3718db590257)。
