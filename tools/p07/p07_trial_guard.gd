@@ -281,8 +281,8 @@ func _do(step: String) -> void:
 			_expect("another character: the usual rule, 9; the seconds not counted; the Marcus line says 11; result gone",
 				_says(W.tx("l_group_plain") % "9") and _w.table_rows()[2][2] == W.tx("r_second_off") and _says(W.tx("l_marcus") % "11") and _clean())
 			var r := _confirm()
-			_expect("not yet: not Marcus, no Guard; below 11", not bool(r["look"]["met"])
-				and _w.verdict_line() == W.tx("v_miss") % W.tx("x_sep").join(PackedStringArray([W.tx("gap_no_guard"), W.tx("gap_low") % "11"])))
+			_expect("another character is a comparison outside the goal: 9 by the usual rule, no hint to keep trying",
+				not bool(r["look"]["met"]) and _w.verdict_line() == W.tx("v_other") % "9" and _w.hint_key.disabled)
 		"back_marcus":
 			_press(_w.ch_keys[T.MARCUS])
 			_expect("Marcus again: 11", _says(W.tx("l_group") % ["9", "5", "11"]) and String(_w.state["ch"]) == T.MARCUS)
@@ -290,19 +290,19 @@ func _do(step: String) -> void:
 			_press(_w.sample_keys[T.S_TIED])
 			_expect("the contrast sample: said it is a contrast and may have no answer; all three on; the temporary block 11 came first",
 				_w.list_text().contains(W.tx("n_tied")) and _w.state["places"] == [KITE, R2, R3] and _w.list_text().contains(W.tx("g_other") % "11")
-				and _says(W.tx("l_other") % [G.text(G.SRC_TEMP, _lang), "11"]) and _says(W.tx("l_win_group") % ["13", _n(KITE)]) and _clean())
+				and _says(W.tx("l_other") % [W.tx("o_made") % G.text(G.SRC_TEMP, _lang), "11"]) and _says(W.tx("l_win_group") % ["13", _n(KITE)]) and _clean())
 		"tied_take":
 			_press(_w.take_keys[1])
 			var r := _confirm()
 			_expect("a place free: the group 11 equals the temporary 11, which keeps the block; not yet: the block comes from another source",
-				not bool(r["look"]["met"]) and _says(W.tx("l_win_tie") % [G.text(G.SRC_TEMP, _lang), "11"])
+				not bool(r["look"]["met"]) and _says(W.tx("l_win_tie") % [W.tx("o_made") % G.text(G.SRC_TEMP, _lang), "11"])
 				and _w.verdict_line() == W.tx("v_miss") % W.tx("gap_other_wins"))
 		"tied_hint":
 			_hint()
 			_hint()
 			var lines := _w.hint_lines()
 			_expect("hints: the winning source 11 against the group 11; the tie goes to the layer that was there",
-				lines.size() == 4 and lines[0].contains(W.tx("h_source") % [G.text(G.SRC_TEMP, _lang), "11", "11"]) and lines[3].contains(W.tx("h_tie") % ["11", "11"]))
+				lines.size() == 4 and lines[0].contains(W.tx("h_source") % [W.tx("o_made") % G.text(G.SRC_TEMP, _lang), "11", "11"]) and lines[3].contains(W.tx("h_tie") % ["11", "11"]))
 		"other10":
 			_press(_w.less_key)
 			var r := _confirm()
@@ -429,8 +429,8 @@ static func table() -> String:
 	out.append("")
 	out.append("## 确认后的对照（原样 = 三件全装）")
 	out.append("")
-	out.append(_row(["选择", "盾组 原样 → 所选", "主盾 原样 → 所选", "空出", "取下的盾（原来贡献）", "挪位", "少挡", "原样 / 所选"]))
-	out.append(_row(["---", "---", "---", "---", "---", "---", "---", "---"]))
+	out.append(_row(["选择", "盾组 原样 → 所选", "主盾 原样 → 所选", "空出", "取下的盾（原来贡献）", "挪位", "重复（已忽略）", "少挡", "原样 / 所选"]))
+	out.append(_row(["---", "---", "---", "---", "---", "---", "---", "---", "---"]))
 	for row in T.A1:
 		if String(row[2]) != T.MARCUS:
 			continue
@@ -445,7 +445,9 @@ static func table() -> String:
 		out.append(_row([row[0], "%s → %s" % [_num(int(c["group"][0])), _num(int(c["group"][1]))],
 			"%s → %s%s" % [_name(T.S_THREE, int(c["main"][0])), _name(T.S_THREE, int(c["main"][1])), "（不变）" if bool(c["same_main"]) else ""],
 			",".join(PackedStringArray((c["freed"] as Array).map(func(i) -> String: return "位%d" % (int(i) + 1)))) if not (c["freed"] as Array).is_empty() else "—",
-			"<br>".join(gone) if not gone.is_empty() else "—", "<br>".join(moves) if not moves.is_empty() else "—", _num(int(c["lost"])),
+			"<br>".join(gone) if not gone.is_empty() else "—", "<br>".join(moves) if not moves.is_empty() else "—",
+			",".join(PackedStringArray((c["dups"] as Array).map(func(d) -> String: return "%s 在位%d" % [_name(T.S_THREE, int(d["uid"])), int(d["at"]) + 1]))) if not (c["dups"] as Array).is_empty() else "—",
+			_num(int(c["lost"])),
 			"%s / %s" % ["达标" if bool(c["met"][0]) else "不达标", "达标" if bool(c["met"][1]) else "不达标"]]))
 	out.append("")
 	out.append("## 身份显式给（圆盾 3 不给盾身份，同名也不进组）")

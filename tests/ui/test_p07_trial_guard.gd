@@ -119,7 +119,8 @@ static func frame_trial_guard_flow(t: TestCase, root: Window) -> void:
 		t.check(_press(w.swap_keys["12"]) and _at(w, T.S_THREE, [KITE, R3, R2]), "%s：对调 2 ↔ 3：各带自己的身份" % tag)
 		t.check(_press(w.ch_keys[T.OTHER_CH]) and w.report_text().contains(W.tx("l_group_plain") % "9") and w.report_text().contains(W.tx("l_marcus") % "13"),
 			"%s：换其他角色：原规则 9，写出马库斯同选择 13" % tag)
-		t.check(_press(w.ch_keys[T.MARCUS]) and String(w.state["ch"]) == T.MARCUS, "%s：换回马库斯" % tag)
+		t.check(_press(w.confirm_key) and w.verdict_line() == W.tx("v_other") % "9" and w.hint_key.disabled, "%s：其他角色只作对照：不判本题、不给提示" % tag)
+		t.check(_press(w.ch_keys[T.MARCUS]) and String(w.state["ch"]) == T.MARCUS and _at(w, T.S_THREE, [KITE, R3, R2]), "%s：换回马库斯，摆法不变" % tag)
 		t.check(_press(w.reset_key) and _at(w, T.S_THREE, [KITE, R2, R3]) and _clean(w) and w.undo_key.disabled, "%s：重来：回到样本起点，没有可撤销" % tag)
 		# 对照样本
 		t.check(_press(w.sample_keys[T.S_TIED]) and _clean(w) and w.list_text().contains(W.tx("n_tied")), "%s：换到同值对照：标明对照、可能无解" % tag)

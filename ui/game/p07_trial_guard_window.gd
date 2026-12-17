@@ -29,12 +29,12 @@ const TEXT := {
 	"s_three": {"zh": "留位", "en": "Leave a place"},
 	"s_tied": {"zh": "同值对照", "en": "Tie contrast"},
 	"s_edge": {"zh": "非盾层", "en": "Non-shield layer"},
-	"n_tied": {"zh": "对照样本：多了一层先到的临时格挡。这一题按原规则可能无解，不必做成，随时可以回到「留位」。", "en": "A contrast: there is also a temporary block that came first. Under the usual rules this one may have no answer; you need not solve it and can go back to \"Leave a place\" at any time."},
+	"n_tied": {"zh": "对照样本：多了一层构造的临时格挡，比盾先到。这一题按原规则可能无解，不必做成，随时可以回到「留位」。", "en": "A contrast: there is also a constructed temporary block that came before the shields. Under the usual rules this one may have no answer; you need not solve it and can go back to \"Leave a place\" at any time."},
 	"n_edge": {"zh": "构造样本：%s放在%s里，包给它格挡 %s；它不是盾。", "en": "A constructed sample: %s sits in %s, which gives it block %s; it is not a shield."},
 	"f_cands": {"zh": "候选：%s", "en": "Candidates: %s"},
 	"f_cand": {"zh": "%s 格挡 %s", "en": "%s block %s"},
 	"f_places": {"zh": "三处位置只表示能带几面，不是真实的格子。", "en": "The three places only say how many you can carry; they are not real cells."},
-	"r_rule": {"zh": "马库斯的协防：能用的盾组成一组，最高的一面全额，其余合计后再计 40%；盾组再和其他来源比，取高的，同值时归原来那一层。", "en": "Marcus' Guard: the shields that work form one group; the highest counts in full, the others are added up and count 40%; the group then competes with the other sources and the higher wins, a tie goes to the layer that was there."},
+	"r_rule": {"zh": "马库斯的协防：能用的盾组成一组，最高的一面全额，其余合计后再计 40%；盾组再和其他来源比，取高的；同值时按先后，先到的那一层胜。", "en": "Marcus' Guard: the shields that work form one group; the highest counts in full, the others are added up and count 40%; the group then competes with the other sources and the higher wins; on a tie the layer that came first wins."},
 	"k_try": {"zh": "试一试", "en": "Try it"},
 	"k_fold": {"zh": "收起目标", "en": "Hide goal"},
 	"goal": {"zh": "目标：至少空出一处，同时让盾组给出格挡，且不少于 %s。", "en": "Goal: leave at least one place free while the shield group gives the block, and at least %s."},
@@ -50,10 +50,11 @@ const TEXT := {
 	"k_put": {"zh": "放回 %s", "en": "Put back %s"},
 	"g_swap": {"zh": "对调", "en": "Swap"},
 	"k_swap": {"zh": "%d ↔ %d", "en": "%d ↔ %d"},
-	"g_ch": {"zh": "角色", "en": "Character"},
+	"g_ch": {"zh": "换角色对照（不参与本题）", "en": "Another character, to compare (not part of the goal)"},
 	"c_marcus": {"zh": "马库斯", "en": "Marcus"},
 	"c_other": {"zh": "其他角色", "en": "Another character"},
-	"g_other": {"zh": "先到的临时格挡 %s", "en": "Temporary block that came first: %s"},
+	"g_other": {"zh": "先到的临时格挡（构造）%s", "en": "Temporary block that came first (constructed): %s"},
+	"o_made": {"zh": "%s（构造，先到）", "en": "%s (constructed, came first)"},
 	"k_less": {"zh": "−1", "en": "−1"},
 	"k_more": {"zh": "+1", "en": "+1"},
 	"k_confirm": {"zh": "确认对照", "en": "Confirm"},
@@ -85,13 +86,14 @@ const TEXT := {
 	"l_piece": {"zh": "%s（在%s里）", "en": "%s (in %s)"},
 	"l_win_group": {"zh": "最终格挡：盾组 %s，主盾是%s", "en": "Block in the end: the group, %s; main shield %s"},
 	"l_win_other": {"zh": "最终格挡：%s %s", "en": "Block in the end: %s %s"},
-	"l_win_tie": {"zh": "最终格挡：%s %s（与盾组同值，归原来那一层）", "en": "Block in the end: %s %s (the same as the group: it goes to the layer that was there)"},
+	"l_win_tie": {"zh": "最终格挡：%s %s（与盾组同值，按先后归先到的这一层）", "en": "Block in the end: %s %s (the same as the group: by order, the layer that came first)"},
 	"l_win_none": {"zh": "最终格挡：没有", "en": "Block in the end: none"},
 	"l_plain": {"zh": "同一选择换其他角色（原规则只取最高一层）：%s", "en": "The same choice for another character (usual rule, highest layer only): %s"},
 	"l_marcus": {"zh": "同一选择换回马库斯（协防）：%s", "en": "The same choice for Marcus (Guard): %s"},
 	"e_confirm": {"zh": "改好后按【确认对照】，再列出和三面全装的差别。", "en": "Press [Confirm] when ready to see what changed against all three on."},
 	"v_met": {"zh": "达成：空出%s，盾组 %s 胜出，不少于 %s。", "en": "Done: %s free, the group gives %s and wins, at least %s."},
 	"v_miss": {"zh": "还没达成：%s", "en": "Not yet: %s"},
+	"v_other": {"zh": "换角色对照，不参与本题：其他角色没有协防，原规则只取最高一层，挡 %s。", "en": "Another character, to compare only: no Guard, the usual rule takes the highest layer, %s."},
 	"v_folded": {"zh": "目标已收起：只列对照，不判。", "en": "Goal hidden: the comparison only, no verdict."},
 	"gap_no_room": {"zh": "三处都占着", "en": "all three places are taken"},
 	"gap_no_guard": {"zh": "不是马库斯，没有协防", "en": "not Marcus, no Guard"},
@@ -110,6 +112,7 @@ const TEXT := {
 	"c_removed": {"zh": "取下：%s（原来是%s，计 %s）", "en": "Taken off: %s (was %s, counted %s)"},
 	"c_stopped": {"zh": "失效：%s（仍占着位 %d，原来是%s，计 %s）", "en": "Stopped working: %s (still on place %d; was %s, counted %s)"},
 	"c_moved": {"zh": "挪位：%s 位 %d → 位 %d", "en": "Moved: %s place %d → %d"},
+	"c_dup": {"zh": "重复：%s 在位 %d 重复上报，已忽略（不算空位，也不计入）", "en": "Repeated: %s reported again on place %d, ignored (no free place, counts nothing)"},
 	"c_lost": {"zh": "为此少挡 %s", "en": "Block given up for it: %s"},
 	"c_gained": {"zh": "比原样多挡 %s", "en": "More block than at the start: %s"},
 	"c_same": {"zh": "挡的和原样一样", "en": "The same block as at the start"},
@@ -129,7 +132,7 @@ const TEXT := {
 	"h_second_one": {"zh": "另一面副盾计 40%%：%s → %s", "en": "The other shield counts 40%%: %s → %s"},
 	"h_seconds_none": {"zh": "没有副盾，盾组就是主盾的值", "en": "No second shield: the group is the main shield's value"},
 	"h_seconds_off": {"zh": "原规则不计副盾，只取最高一层", "en": "The usual rule does not count second shields, only the highest layer"},
-	"h_tie": {"zh": "盾组与其他来源同值时（%s 对 %s），格挡仍由原来那一层给", "en": "When the group equals another source (%s and %s), the block still comes from the layer that was there"},
+	"h_tie": {"zh": "盾组与其他来源同值时（%s 对 %s），按先后，格挡归先到的那一层", "en": "When the group equals another source (%s and %s), the block goes by order to the layer that came first"},
 	"h_tie_more": {"zh": "其他来源 %s 高于盾组 %s 时由它给格挡", "en": "Another source of %s above the group's %s gives the block"},
 	"h_off_place": {"zh": "失效的盾仍占着位置：%s", "en": "A shield that stopped working still takes its place: %s"},
 }
@@ -369,7 +372,7 @@ func hint() -> void:
 
 func can_hint() -> bool:
 	return not _closed and goal_open and not result.is_empty() and not bool(result["look"]["met"]) \
-		and hint_level < P07TrialGuard.HINT_MAX
+		and String(result["look"]["ch"]) == P07TrialGuard.MARCUS and hint_level < P07TrialGuard.HINT_MAX
 
 
 func close_window() -> void:
@@ -498,6 +501,8 @@ func other_line() -> String:
 func source_name(g: Dictionary) -> String:
 	if int(g["other_uid"]) == P07TrialGuard.PIECE_UID:
 		return "%s · %s" % [_kind(String(g["other_kind"])), piece_name()]
+	if StringName(g["other_id"]) == P07TrialGuard.OTHER_ID:
+		return tx("o_made") % _kind(String(g["other_kind"]))
 	return _kind(String(g["other_kind"]))
 
 
@@ -531,6 +536,8 @@ func verdict_line() -> String:
 	if not goal_open:
 		return tx("v_folded")
 	var r: Dictionary = result["look"]
+	if String(r["ch"]) != P07TrialGuard.MARCUS:
+		return tx("v_other") % num(int(r["guard"]["win"]))
 	if bool(r["met"]):
 		var free: PackedStringArray = []
 		for i in r["empty"]:
@@ -574,6 +581,8 @@ func compare_lines() -> Array[String]:
 		out.append(tx("c_removed") % [shield(int(f["uid"])), _role_word(String(f["role"])), num(int(f["part"]))])
 	for f in c["stopped"]:
 		out.append(tx("c_stopped") % [shield(int(f["uid"])), int(f["at"]) + 1, _role_word(String(f["role"])), num(int(f["part"]))])
+	for d in c["dups"]:
+		out.append(tx("c_dup") % [shield(int(d["uid"])), int(d["at"]) + 1])
 	for m in c["moved"]:
 		out.append(tx("c_moved") % [shield(int(m["uid"])), int(m["from"]) + 1, int(m["to"]) + 1])
 	var lost := int(c["lost"])

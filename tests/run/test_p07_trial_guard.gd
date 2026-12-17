@@ -120,6 +120,9 @@ static func run_identity(t: TestCase) -> void:
 	t.eq((dup["guard"]["dropped"] as Array).map(func(d): return [int(d["uid"]), String(d["why"])]), [[R2, G.DROP_DUP]], "多出的那次按重复剔除")
 	t.eq(_roles(dup)[2], [T.R_DROPPED, 0.0], "第三处标为剔除，不贡献")
 	t.eq([dup["empty"], dup["gaps"]], [[], [T.G_NO_ROOM]], "重复占着的位置不算空，不达标")
+	var cdup := T.compare(T.look(T.fresh(T.S_THREE)), dup)
+	t.eq([cdup["freed"], cdup["dups"], cdup["removed"].map(func(x): return int(x["uid"]))], [[], [{"uid": R2, "at": 2}], [R3]],
+		"对照：没有空位；位 3 的重复注明已忽略；圆盾 3 确实不在了才列取下")
 	var named := {KITE: true, R2: true, R3: false}
 	var r3_not := T.look(T.fresh(T.S_THREE), named)
 	t.eq([int(r3_not["guard"]["group"]), int(r3_not["guard"]["other_value"]), String(r3_not["guard"]["other_kind"])],
@@ -294,8 +297,7 @@ static func run_hints(t: TestCase) -> void:
 	t.eq([T.hint(tie, 1)[0]["other"], T.hint(tie, 1)[0]["group"], T.hint(tie, 1)[0]["kind"]], [_p(11), _p(11), G.SRC_TEMP], "写出 11 对 11、临时格挡")
 	t.eq(keys.call(tie, 2), ["source", "main", "seconds", "tie"], "同值二级：加同值归属")
 	var other := T.look(T.state_of(T.A1[8]))
-	t.eq(keys.call(other, 1), ["guard", "value"], "其他角色一级：没有协防、数值不够")
-	t.check(not (T.hint(other, 2)[3]["on"] as bool), "其他角色二级：副盾那条标为不计")
+	t.eq([T.hint(other, 1), T.hint(other, 2)], [[], []], "其他角色只作对照，不给提示（不让玩家去试无解的目标）")
 	var bare := T.fresh(T.S_THREE)
 	for at in 3:
 		bare = T.take(bare, at)["state"]

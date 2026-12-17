@@ -400,7 +400,8 @@ static func gaps_of(r: Dictionary) -> Array:
 ## What the chosen places changed against the start (shown only once the player confirms): group, winner and block
 ## before / after; the places left empty; every shield taken off (by identity, wherever it was) and what it had added
 ## (its part as main or second); shields that changed place; shields that stopped working (they keep their place);
-## the main shield before / after; block lost in all
+## places holding an instance reported twice (ignored: no free place, no contribution); the main shield before /
+## after; block lost in all. Taken off / moved by instance, free by place (Codex T09 #3)
 static func compare(before: Dictionary, after: Dictionary) -> Dictionary:
 	var gb: Dictionary = before["guard"]
 	var ga: Dictionary = after["guard"]
@@ -426,23 +427,28 @@ static func compare(before: Dictionary, after: Dictionary) -> Dictionary:
 		if uid != 0 and (after["off"] as Array).has(uid) and not (before["off"] as Array).has(uid) and where_after.has(uid) \
 				and not stopped.any(func(x): return int(x["uid"]) == uid):
 			stopped.append({"uid": uid, "at": int(where_after[uid]), "role": String(p["role"]), "part": int(p["part"])})
+	var dups: Array = []
+	for p in after["places"]:
+		if String(p["role"]) == R_DROPPED and String(p["why"]) == G.DROP_DUP:
+			dups.append({"uid": int(p["uid"]), "at": int(p["at"])})
 	var freed: Array = []
 	for i in after["empty"]:
 		if not (before["empty"] as Array).has(i):
 			freed.append(int(i))
 	return {"group": [int(gb["group"]), int(ga["group"])], "win": [int(gb["win"]), int(ga["win"])],
 		"win_from": [String(gb["win_from"]), String(ga["win_from"])], "main": [int(gb["main"]), int(ga["main"])],
-		"same_main": int(gb["main"]) == int(ga["main"]), "freed": freed, "removed": removed, "moved": moved, "stopped": stopped,
+		"same_main": int(gb["main"]) == int(ga["main"]), "freed": freed, "removed": removed, "moved": moved, "stopped": stopped, "dups": dups,
 		"lost": int(gb["win"]) - int(ga["win"]), "met": [bool(before["met"]), bool(after["met"])]}
 
 
 ## Hints, never the answer: level 1 says what is missing (a free place, the guard, a usable shield, the source that
 ## wins, the group's value), one line per gap; level 2 adds how the group is made (the highest shield in full, the
 ## others added up then 40%, a tie goes to the independent source that was there first) and that a shield that stopped
-## working still takes its place. Lines are {key, ...} for the window to word. Nothing once the goal is met.
+## working still takes its place. Lines are {key, ...} for the window to word. Nothing once the goal is met, and
+## nothing for another character (a comparison outside the puzzle: no Guard, no goal to keep trying; Codex T09 #2).
 static func hint(r: Dictionary, level: int) -> Array:
 	var out: Array = []
-	if r.is_empty() or bool(r.get("met", false)) or level <= 0:
+	if r.is_empty() or bool(r.get("met", false)) or level <= 0 or (r["gaps"] as Array).has(G_NO_GUARD):
 		return out
 	var g: Dictionary = r["guard"]
 	for gap in r["gaps"]:
