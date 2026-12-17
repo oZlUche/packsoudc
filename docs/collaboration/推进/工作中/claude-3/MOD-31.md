@@ -51,7 +51,7 @@
 | `godot --headless --path . --script res://tools/mod_31_ledger.gd` | 十种开关 × 下一次升级（应测 / 实测供选、拒、改选、份数、上下限、重发差集）+ 九步补次路线 | 0 |
 | 警告收集（手动跑收集端 + `check_scripts.gd`） | 只有基线 3 条 `bake.gd`，本卡 0（一条 CONFUSABLE 已改） | — |
 | 字集核对 | 无缺字 | — |
-| `bash tools/test.sh`（快速层，`ce37bd3aa` 独立工作树） | 见补记 | — |
+| `bash tools/test.sh`（快速层，`ce37bd3aa` 独立工作树） | 通过 62409 项断言、445 个套件；退出码 1 只来自基线（3 条 `bake.gd` 整除警告 + 5 条「child window exclusive」错误） | 1（基线） |
 
 ### 未覆盖 / 待验
 
