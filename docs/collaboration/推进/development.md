@@ -1231,3 +1231,4 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-17 · P07-L1-21 马库斯军功牌换位预览 A1 + A2（claude-1）
 
 - A1 可测 `6fa09d786`、A2 可测 `c44002811`（截图 `56e996166`，24 张 `docs/reports/testing/evidence/2026-12-17-p07-l1-21-honor/`），PR [#1724](https://github.com/oZlUche/packsoudc/pull/1724)，简报 [2026-12-17-claude-1-P07-L1-21-honor.md](2026-12-17-claude-1-P07-L1-21-honor.md)。开关「军功换位预览」：地图背包里拖军功牌，合法落点出预测（L2-20 纯比较，拿起前的棋盘副本），拖动签一行 + 人物卡上一块说明 + 棋盘 + = − 符号。待 Codex：背包没有方向键挪物入口；包外自带格与拖动判断不一致（交检验区）。下一张 L1-22（本线最后一张）。
+- QA-Honor-Placement r1（fix-06）：拖动预览与放置同一判断，代码 `97a4c1849`，分支 `fix/QA-Honor-Placement-r1` → `collab/p07-l1-21-marcus-honor-run-r1`，[简报](2026-12-17-claude-QA-Honor-Placement.md)。
