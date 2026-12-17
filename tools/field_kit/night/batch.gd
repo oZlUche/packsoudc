@@ -50,12 +50,14 @@ static func plan(db: ItemDatabase) -> Dictionary:
 		if not groups.has(batch):
 			groups[batch] = {}
 			taken[batch] = {}
-		for cell in def.shape.cells:
+		# The preview is five rows tall. Long weapons use a horizontal placement.
+		var rot := 1 if def.shape.size_rotated(0).y > GRID.y else 0
+		for cell in def.cells_rotated(rot):
 			var at: Vector2i = origin+cell
 			if not Rect2i(Vector2i.ZERO,GRID).has_point(at) or taken[batch].has(at):
 				push_error("Invalid placement "+batch+" / "+id+" at "+str(at))
 				return {}
 			taken[batch][at] = true
-		groups[batch][id] = {"origin":origin,"fill":fill}
+		groups[batch][id] = {"origin":origin,"fill":fill,"rotation":rot}
 	print("QUEUE_OK batches=",groups.size()," files=",seen.size())
 	return groups

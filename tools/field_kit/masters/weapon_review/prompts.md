@@ -150,3 +150,24 @@ One isolated strung bow, original hand painted fantasy RPG inventory icon. Ortho
 
 Traditional elegant slender tall recurve archery longbow of the forest deity. Pale golden branching antler engravings along the wooden arc, small emeralds, ochre leather grip. Overall width 34 percent of total height.
 One isolated strung bow, original hand painted fantasy RPG inventory icon. Orthographic plan view flat on a horizontal plane, 90 degrees overhead. Vertical reversed D. Powerful smooth arch bulges LEFT with central grip on LEFT, both tips pointing RIGHT. A clearly visible slim continuous dark warm brown bowstring (1.2 percent of bow height, thin but solid) stretched perfectly straight vertically on the RIGHT tied to both tips. Bold dark warm brown outline, simple gouache brushwork, rich midtones, restrained highlights. Transparent interior and background, full silhouette with clear margins. No arrows, square bends, shadows, glow, frame or text.
+
+## 双持武器 · twin_blades steel_twin_blades
+
+内置 imagegen 透明背景。左右各一对，按整对分离，清理外雾并居中补透明边，保留原始比例和间距。
+
+Wide landscape 3:2 sheet. Four compact chunky short knives with wide single edged blades. Each knife is FOUR times taller than its small horizontal guard is wide. LEFT two identical light iron grey blades with sloping points, plain dark iron guards and honey wood grips with tan bindings. RIGHT two matching finely forged blue grey steel blades with polished narrow edges, a shallow fuller, small brass guards and dark chestnut wrapped leather grips.
+Original hand-painted fantasy RPG inventory sheet on true transparent background. EXACTLY FOUR items in ONE row, grouped two on left and two on right. Four evenly spaced columns with ample transparent air between each item. All four absolutely vertical and parallel like ||  ||, equal height, aligned tops and bottoms, handles straight down, no crossing, no tilt. Flat orthographic plan view directly overhead 90 degrees. Thick dark warm brown hand inked outlines, rich gouache color blocks, subtle brush strokes, medium values, restrained satin highlights. Complete silhouettes with margins. No cast shadows, glow, text, frame or scenery.
+
+## 双持武器 · veteran_twin_blades shuangsheng
+
+内置 imagegen 透明背景。左右各一对，按整对分离，清理外雾并居中补透明边，保留原始比例和间距。
+
+Square canvas. Four long slender straight swords pointing up. Each PAIR about 45% as wide as tall. Compact elegant guards. LEFT two matching veteran swords with blue-grey ridged steel blades, a few fine battle nicks, bronze fittings and burgundy leather grips. RIGHT a linked mythical pair of matching celestial swords: one warm golden sword with a sun disk on guard and amber grip, one cool silver sword with a crescent moon on guard and blue grip. Shared elegant vine engravings. No external effects.
+Original hand-painted fantasy RPG inventory sheet on true transparent background. EXACTLY FOUR items in ONE row, grouped two on left and two on right. Four evenly spaced columns with ample transparent air between each item. All four absolutely vertical and parallel like ||  ||, equal height, aligned tops and bottoms, handles straight down, no crossing, no tilt. Flat orthographic plan view directly overhead 90 degrees. Thick dark warm brown hand inked outlines, rich gouache color blocks, subtle brush strokes, medium values, restrained satin highlights. Complete silhouettes with margins. No cast shadows, glow, text, frame or scenery.
+
+## 双持武器 · twin_axes steel_twin_axes
+
+内置 imagegen 透明背景。左右各一对，按整对分离，清理外雾并居中补透明边，保留原始比例和间距。
+
+Landscape 5:4 sheet. Long straight shafts. FOUR single headed hand axes, two mirrored matching pairs. Small compact axe heads each 23% as wide as full height. Blades face OUTWARD within EACH pair. Order of cutting edges from left to right: LEFT, RIGHT, LEFT, RIGHT. Straight vertical wooden handles down. First pair simple forged grey iron hatchets with honey oak shafts and rawhide binding. Second pair finely bevelled blue steel crescent hatchets with brass rivets, darker wood shafts and leather wrapped grips. Each PAIR 61% as wide as tall.
+Original hand-painted fantasy RPG inventory sheet on true transparent background. EXACTLY FOUR items in ONE row, grouped two on left and two on right. Four evenly spaced columns with ample transparent air between each item. All four absolutely vertical and parallel like ||  ||, equal height, aligned tops and bottoms, handles straight down, no crossing, no tilt. Flat orthographic plan view directly overhead 90 degrees. Thick dark warm brown hand inked outlines, rich gouache color blocks, subtle brush strokes, medium values, restrained satin highlights. Complete silhouettes with margins. No cast shadows, glow, text, frame or scenery.

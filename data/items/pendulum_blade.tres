@@ -47,7 +47,7 @@ rules = Array[ExtResource("3_ws43a")]([SubResource("Resource_8ncar")])
 
 [sub_resource type="Resource" id="Resource_8g6sj"]
 script = ExtResource("14_kj6xb")
-cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2)])
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(0, 3), Vector2i(0, 4)])
 
 [resource]
 script = ExtResource("13_pog4a")
@@ -61,7 +61,8 @@ descriptions = {
 }
 shape = SubResource("Resource_8g6sj")
 rarity = 2
-weight = 8
+value = 108
+weight = 10
 tags = Array[StringName]([&"weapon", &"melee", &"burst", &"heavy", &"crafted", &"clockwork"])
 material = "metal"
 combat = SubResource("Resource_jvbpk")

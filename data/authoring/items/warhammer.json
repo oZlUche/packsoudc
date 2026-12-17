@@ -11,11 +11,13 @@
   "shape": [
     "111",
     "010",
+    "010",
+    "010",
     "010"
   ],
   "rarity": 1,
-  "value": 30,
-  "weight": 12,
+  "value": 33,
+  "weight": 14,
   "tags": [
     "weapon",
     "melee",

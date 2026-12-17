@@ -77,7 +77,7 @@ func _populate() -> bool:
 				push_error("Cannot reproduce state for "+id)
 				return false
 			print("VARIANT_OK ",id," state=",item.state)
-		if not grid.place(item,group[id].origin):
+		if not grid.place(item,group[id].origin,group[id].rotation):
 			push_error("Cannot place "+id)
 			return false
 		if layered and grid.bag_of(item.uid) == GridInventory.EMPTY_UID:

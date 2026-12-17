@@ -54,7 +54,10 @@ function item(id) {
       verifyArt(key,w,h);
       return [v,queue.get(key)?.name.split('·').pop()||v];
     });
-  return {id,name,kind,r,mask,alts};
+  // Only surface complete author overrides. Missing fields are derived at runtime.
+  const weight=Number(field(res,'weight')), value=Number(field(res,'value'));
+  const fixed=kind==='武器' && weight>0 && value>0 ? {weight,value} : {};
+  return {id,name,kind,r,mask,alts,...fixed};
 }
 const rows = manifest.items.map(item);
 for (const key of Object.keys(manifest.variants)) assert(manifest.items.includes(key),key);

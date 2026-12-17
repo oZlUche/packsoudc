@@ -257,6 +257,41 @@ function refreshFlags(){
   $('download').hidden=!flagCount();
   $('mark').textContent=flagged.has(current?.id)?'移出待复看':'标记待复看';
 }
+// The same cell size and fixed baseline make the two versions comparable.
+function weaponScale(root,available){
+  const families=[
+    ['单手',['shortsword','longsword','steel_axe']],
+    ['双持',['steel_twin_blades','veteran_twin_blades','steel_twin_axes']],
+    ['双手重武器',['steel_greatsword','execution_blade','great_axe','bengshan']],
+    ['长柄',['short_spear','long_spear','guanri','dragoon_lance']]
+  ];
+  const block=node('details','scale');
+  block.open=scaleOpen;
+  block.ontoggle=()=>{if(block.isConnected)scaleOpen=block.open};
+  const px=Math.min(64,Math.max(32,Math.floor((available-80)/29)));
+  const summary=node('summary','', '武器比例对照');
+  summary.append(node('span','', '同一底线　·　每格 '+px+' px'));
+  const scroll=node('div','rulerScroll'),strip=node('div','ruler');
+  strip.style.setProperty('--step',px+'px');
+  for(const [name,ids] of families){
+    const part=node('div','measure');
+    part.append(node('h3','',name));
+    for(const id of ids){
+      const o=data.find(item=>item.id===id);
+      const col=node('div','sample');
+      const space=node('div','height');
+      space.append(tile(o,px));
+      col.append(space,node('div','',o.name),node('small','',o.h+' 格长'));
+      part.append(col);
+    }
+    strip.append(part);
+  }
+  scroll.append(strip);
+  block.append(summary,scroll);
+  root.append(block);
+}
+let scaleOpen=true;
+
 function render(){
   hideTip();
   const root=$('gallery');
@@ -269,6 +304,7 @@ function render(){
   const filter=(id,v)=>!$(id).value||$(id).value===String(v);
   const items=order(data.filter(o=>(!review || flagged.has(o.id)) && filter('kind',o.kind) &&
      filter('rarity',o.r) && filter('area',o.n) && (o.name+' '+o.id).toLowerCase().includes(q)),mode);
+  if(weapons && !poster && items.length===data.length && mode==='kind' && zoom==='fit')weaponScale(root,available);
   shown=[];
   let px=0;
   if(!items.length)root.append(node('p','empty',review&&!flagCount()?'还没有标记。打开任一道具即可加入待复看。':'没有匹配的道具，试试重置筛选。'));
@@ -306,6 +342,7 @@ function openItem(o){
   $('itemName').textContent=o.name;
   $('index').textContent=(shown.indexOf(o)+1)+' / '+shown.length;
   $('spec').textContent=describe(o);
+  if(o.weight && o.value) $('spec').textContent+='　·　重量 '+o.weight+'　·　基础价值 '+o.value;
   function showState(v){
     const key=o.id+(v?'@'+v:'');
     const art=$('art');

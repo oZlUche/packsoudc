@@ -13,10 +13,13 @@
     "1",
     "1",
     "1",
+    "1",
+    "1",
     "1"
   ],
   "rarity": 5,
-  "value": 2000,
+  "value": 2200,
+  "weight": 18,
   "tags": [
     "weapon",
     "melee",

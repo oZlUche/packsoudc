@@ -41,20 +41,20 @@
           0,
           0
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "light_crossbow",
         "origin": [
-          2,
-          0
+          1,
+          1
         ],
         "rot": 0
       },
       {
         "id": "sealed_wine_jar",
         "origin": [
-          4,
+          5,
           0
         ],
         "rot": 0
@@ -217,7 +217,7 @@
           0,
           0
         ],
-        "rot": 0
+        "rot": 3
       },
       {
         "id": "longsword",
@@ -283,6 +283,14 @@
       {
         "id": "bag_small",
         "origin": [
+          5,
+          0
+        ],
+        "rot": 0
+      },
+      {
+        "id": "bag_small",
+        "origin": [
           3,
           0
         ],
@@ -299,7 +307,7 @@
       {
         "id": "hand_crossbow",
         "origin": [
-          4,
+          6,
           0
         ],
         "rot": 0
@@ -320,6 +328,7 @@
     },
     "bags": [
       "bag_leather",
+      "bag_small",
       "bag_small"
     ],
     "picked": [
@@ -364,6 +373,14 @@
         "rot": 0
       },
       {
+        "id": "bag_small",
+        "origin": [
+          5,
+          0
+        ],
+        "rot": 0
+      },
+      {
         "id": "steel_spear",
         "origin": [
           0,
@@ -382,7 +399,7 @@
       {
         "id": "envenomed_gauntlet",
         "origin": [
-          4,
+          6,
           0
         ],
         "rot": 0
@@ -390,7 +407,7 @@
       {
         "id": "steam_vent",
         "origin": [
-          3,
+          5,
           1
         ],
         "rot": 0
@@ -403,6 +420,7 @@
     },
     "bags": [
       "bag_leather",
+      "bag_small",
       "bag_small"
     ],
     "picked": [
@@ -469,7 +487,7 @@
           0,
           0
         ],
-        "rot": 0
+        "rot": 3
       },
       {
         "id": "short_spear",
@@ -482,10 +500,10 @@
       {
         "id": "chain_mail",
         "origin": [
-          6,
-          0
+          5,
+          1
         ],
-        "rot": 1
+        "rot": 0
       }
     ],
     "baseline": {
@@ -620,15 +638,15 @@
       {
         "id": "bag_leather",
         "origin": [
-          0,
-          0
+          4,
+          1
         ],
         "rot": 0
       },
       {
         "id": "bag_small",
         "origin": [
-          3,
+          2,
           0
         ],
         "rot": 0
@@ -636,16 +654,24 @@
       {
         "id": "bag_leather",
         "origin": [
-          5,
-          0
+          1,
+          2
         ],
         "rot": 0
       },
       {
         "id": "bag_small",
         "origin": [
-          3,
-          2
+          4,
+          4
+        ],
+        "rot": 0
+      },
+      {
+        "id": "bag_small",
+        "origin": [
+          0,
+          0
         ],
         "rot": 0
       },
@@ -655,37 +681,37 @@
           0,
           0
         ],
-        "rot": 0
+        "rot": 3
       },
       {
         "id": "siege_hammer",
         "origin": [
-          2,
-          0
+          1,
+          1
         ],
         "rot": 1
       },
       {
         "id": "dragonscale_armor",
         "origin": [
-          5,
-          0
+          1,
+          3
         ],
         "rot": 0
       },
       {
         "id": "round_shield",
         "origin": [
-          3,
-          2
+          4,
+          4
         ],
         "rot": 0
       },
       {
         "id": "healing_draught",
         "origin": [
-          5,
-          2
+          2,
+          0
         ],
         "rot": 1
       }
@@ -699,6 +725,7 @@
       "bag_leather",
       "bag_small",
       "bag_leather",
+      "bag_small",
       "bag_small"
     ],
     "picked": [
@@ -761,7 +788,7 @@
           0,
           0
         ],
-        "rot": 0
+        "rot": 3
       },
       {
         "id": "iron_spear",
@@ -775,14 +802,14 @@
         "id": "steel_crossbow",
         "origin": [
           6,
-          0
+          1
         ],
         "rot": 0
       },
       {
         "id": "blight_censer",
         "origin": [
-          2,
+          5,
           1
         ],
         "rot": 0
@@ -790,8 +817,8 @@
       {
         "id": "quartz_cluster",
         "origin": [
-          3,
-          1
+          1,
+          2
         ],
         "rot": 0,
         "state": {
@@ -801,8 +828,8 @@
       {
         "id": "salve",
         "origin": [
-          5,
-          1
+          1,
+          0
         ],
         "rot": 0
       }
@@ -848,31 +875,23 @@
       {
         "id": "bag_leather",
         "origin": [
-          0,
-          0
+          3,
+          1
         ],
         "rot": 0
       },
       {
         "id": "bag_small",
         "origin": [
-          3,
-          0
+          6,
+          3
         ],
         "rot": 0
       },
       {
         "id": "bag_leather",
         "origin": [
-          5,
-          0
-        ],
-        "rot": 0
-      },
-      {
-        "id": "fanny_pack",
-        "origin": [
-          3,
+          0,
           2
         ],
         "rot": 0
@@ -880,40 +899,56 @@
       {
         "id": "fanny_pack",
         "origin": [
-          0,
-          3
+          1,
+          1
+        ],
+        "rot": 0
+      },
+      {
+        "id": "fanny_pack",
+        "origin": [
+          2,
+          0
+        ],
+        "rot": 0
+      },
+      {
+        "id": "bag_small",
+        "origin": [
+          6,
+          1
         ],
         "rot": 0
       },
       {
         "id": "meteor_maul",
         "origin": [
-          0,
-          1
+          2,
+          2
         ],
-        "rot": 3
+        "rot": 1
       },
       {
         "id": "bone_greatsword",
         "origin": [
-          3,
-          0
+          0,
+          1
         ],
         "rot": 1
       },
       {
         "id": "club",
         "origin": [
-          6,
+          2,
           0
         ],
-        "rot": 0
+        "rot": 3
       },
       {
         "id": "lightning_crystal_high",
         "origin": [
-          2,
-          0
+          0,
+          3
         ],
         "rot": 1,
         "state": {
@@ -923,16 +958,16 @@
       {
         "id": "styptic_dressing",
         "origin": [
-          0,
-          0
+          1,
+          4
         ],
         "rot": 1
       },
       {
         "id": "arc_coil_core",
         "origin": [
-          5,
-          2
+          7,
+          1
         ],
         "rot": 0
       }
@@ -947,7 +982,8 @@
       "bag_small",
       "bag_leather",
       "fanny_pack",
-      "fanny_pack"
+      "fanny_pack",
+      "bag_small"
     ],
     "picked": [
       "meteor_maul",
@@ -980,8 +1016,8 @@
       {
         "id": "bag_leather",
         "origin": [
-          0,
-          0
+          1,
+          2
         ],
         "rot": 0
       },
@@ -1004,7 +1040,7 @@
       {
         "id": "bag_long",
         "origin": [
-          3,
+          4,
           2
         ],
         "rot": 1
@@ -1012,15 +1048,15 @@
       {
         "id": "bone_great_club",
         "origin": [
-          0,
-          0
+          4,
+          1
         ],
         "rot": 0
       },
       {
         "id": "club",
         "origin": [
-          2,
+          3,
           0
         ],
         "rot": 1
@@ -1029,25 +1065,25 @@
         "id": "oathkeeper_sword",
         "origin": [
           3,
-          2
+          1
         ],
         "rot": 0
       },
       {
         "id": "studded_leather",
         "origin": [
-          5,
-          0
+          1,
+          3
         ],
         "rot": 0
       },
       {
         "id": "gear_arm",
         "origin": [
-          7,
-          0
+          6,
+          2
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "raw_amber",
@@ -1133,17 +1169,25 @@
         "rot": 0
       },
       {
-        "id": "bone_great_axe",
+        "id": "bag_leather",
         "origin": [
           0,
-          0
+          3
         ],
         "rot": 0
       },
       {
+        "id": "bone_great_axe",
+        "origin": [
+          0,
+          1
+        ],
+        "rot": 3
+      },
+      {
         "id": "dragoon_lance",
         "origin": [
-          2,
+          0,
           0
         ],
         "rot": 1
@@ -1159,8 +1203,8 @@
       {
         "id": "steel_crossbow",
         "origin": [
-          6,
-          1
+          0,
+          4
         ],
         "rot": 0
       },
@@ -1168,7 +1212,7 @@
         "id": "bandage_roll",
         "origin": [
           7,
-          0
+          2
         ],
         "rot": 0
       },
@@ -1176,14 +1220,14 @@
         "id": "bloodlust_bracer",
         "origin": [
           2,
-          2
+          3
         ],
         "rot": 0
       },
       {
         "id": "salted_meat",
         "origin": [
-          5,
+          6,
           2
         ],
         "rot": 0
@@ -1191,8 +1235,8 @@
       {
         "id": "warding_charm",
         "origin": [
-          3,
-          2
+          2,
+          4
         ],
         "rot": 0
       }
@@ -1206,7 +1250,8 @@
       "bag_leather",
       "bag_small",
       "bag_leather",
-      "fanny_pack"
+      "fanny_pack",
+      "bag_leather"
     ],
     "picked": [
       "bone_great_axe",
@@ -1612,20 +1657,28 @@
         "rot": 0
       },
       {
+        "id": "bag_small",
+        "origin": [
+          0,
+          3
+        ],
+        "rot": 0
+      },
+      {
         "id": "horn_bow",
         "origin": [
           0,
-          0
+          2
         ],
         "rot": 0
       },
       {
         "id": "twin_blades",
         "origin": [
-          2,
+          1,
           0
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "smoked_fish",
@@ -1651,6 +1704,7 @@
     },
     "bags": [
       "bag_leather",
+      "bag_small",
       "bag_small"
     ],
     "picked": [
@@ -1942,15 +1996,15 @@
           2,
           0
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "bonefang_dagger",
         "origin": [
-          4,
-          0
+          5,
+          2
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "leather_armor",
@@ -1963,7 +2017,7 @@
       {
         "id": "bloodhound_sigil",
         "origin": [
-          0,
+          2,
           2
         ],
         "rot": 0
@@ -2031,6 +2085,14 @@
         "rot": 0
       },
       {
+        "id": "bag_small",
+        "origin": [
+          0,
+          3
+        ],
+        "rot": 0
+      },
+      {
         "id": "steel_bow",
         "origin": [
           0,
@@ -2073,8 +2135,8 @@
       {
         "id": "lightning_crystal",
         "origin": [
-          3,
-          2
+          0,
+          3
         ],
         "rot": 2,
         "state": {
@@ -2092,7 +2154,7 @@
       {
         "id": "mainspring",
         "origin": [
-          5,
+          3,
           2
         ],
         "rot": 0
@@ -2106,7 +2168,8 @@
     "bags": [
       "bag_leather",
       "sack",
-      "bag_leather"
+      "bag_leather",
+      "bag_small"
     ],
     "picked": [
       "steel_bow",
@@ -2176,13 +2239,13 @@
           2,
           0
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "shortsword",
         "origin": [
-          4,
-          0
+          5,
+          2
         ],
         "rot": 1
       },
@@ -2197,8 +2260,8 @@
       {
         "id": "fire_crystal",
         "origin": [
-          4,
-          1
+          5,
+          0
         ],
         "rot": 0,
         "state": {
@@ -2209,7 +2272,7 @@
         "id": "bandage_roll",
         "origin": [
           5,
-          2
+          1
         ],
         "rot": 0
       },
@@ -2428,12 +2491,20 @@
         "rot": 0
       },
       {
+        "id": "bag_small",
+        "origin": [
+          5,
+          0
+        ],
+        "rot": 0
+      },
+      {
         "id": "great_axe",
         "origin": [
           0,
           0
         ],
-        "rot": 0
+        "rot": 3
       },
       {
         "id": "hand_axe",
@@ -2441,12 +2512,12 @@
           2,
           0
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "gear_arm",
         "origin": [
-          3,
+          6,
           0
         ],
         "rot": 0
@@ -2459,6 +2530,7 @@
     },
     "bags": [
       "bag_leather",
+      "bag_small",
       "bag_small"
     ],
     "picked": [
@@ -2695,15 +2767,15 @@
           2,
           0
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "kite_shield",
         "origin": [
-          4,
+          5,
           0
         ],
-        "rot": 1
+        "rot": 0
       }
     ],
     "baseline": {
@@ -2858,17 +2930,25 @@
         "rot": 0
       },
       {
-        "id": "bone_great_axe",
+        "id": "bag_small",
         "origin": [
-          0,
-          0
+          3,
+          2
         ],
         "rot": 0
       },
       {
+        "id": "bone_great_axe",
+        "origin": [
+          0,
+          1
+        ],
+        "rot": 1
+      },
+      {
         "id": "pole_axe",
         "origin": [
-          2,
+          0,
           0
         ],
         "rot": 1
@@ -2899,7 +2979,8 @@
       "bag_leather",
       "bag_small",
       "bag_long",
-      "bag_leather"
+      "bag_leather",
+      "bag_small"
     ],
     "picked": [
       "bone_great_axe",
@@ -3027,7 +3108,7 @@
         "id": "bag_leather",
         "origin": [
           0,
-          0
+          3
         ],
         "rot": 0
       },
@@ -3035,7 +3116,7 @@
         "id": "bag_small",
         "origin": [
           3,
-          0
+          3
         ],
         "rot": 0
       },
@@ -3050,8 +3131,8 @@
       {
         "id": "war_pack",
         "origin": [
-          0,
-          3
+          1,
+          0
         ],
         "rot": 0
       },
@@ -3061,23 +3142,23 @@
           0,
           0
         ],
-        "rot": 3
+        "rot": 2
       },
       {
         "id": "scimitar",
         "origin": [
-          3,
-          0
+          2,
+          3
         ],
         "rot": 1
       },
       {
         "id": "blessed_shield",
         "origin": [
-          0,
-          3
+          2,
+          0
         ],
-        "rot": 1
+        "rot": 3
       },
       {
         "id": "knight_plate",
@@ -3150,20 +3231,28 @@
         "rot": 0
       },
       {
+        "id": "bag_small",
+        "origin": [
+          0,
+          3
+        ],
+        "rot": 0
+      },
+      {
         "id": "bloodthirst_twin_blades",
         "origin": [
           0,
-          0
+          2
         ],
         "rot": 0
       },
       {
         "id": "bone_twin_axes",
         "origin": [
-          2,
+          1,
           0
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "legion_tower_shield",
@@ -3177,9 +3266,9 @@
         "id": "healing_draught",
         "origin": [
           0,
-          2
+          0
         ],
-        "rot": 1
+        "rot": 0
       },
       {
         "id": "unclotting_blood",
@@ -3198,7 +3287,8 @@
     "bags": [
       "bag_leather",
       "bag_small",
-      "bag_leather"
+      "bag_leather",
+      "bag_small"
     ],
     "picked": [
       "bloodthirst_twin_blades",
@@ -3260,6 +3350,14 @@
         "rot": 0
       },
       {
+        "id": "sack",
+        "origin": [
+          0,
+          3
+        ],
+        "rot": 0
+      },
+      {
         "id": "bone_great_axe",
         "origin": [
           0,
@@ -3270,7 +3368,7 @@
       {
         "id": "bone_spear",
         "origin": [
-          2,
+          3,
           0
         ],
         "rot": 1
@@ -3278,16 +3376,16 @@
       {
         "id": "bonefang_twin_blades",
         "origin": [
-          6,
-          0
+          5,
+          1
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "blight_censer",
         "origin": [
-          2,
-          1
+          0,
+          2
         ],
         "rot": 0
       },
@@ -3305,8 +3403,8 @@
       {
         "id": "lightning_crystal",
         "origin": [
-          5,
-          1
+          0,
+          4
         ],
         "rot": 1,
         "state": {
@@ -3316,7 +3414,7 @@
       {
         "id": "riposte_buckler",
         "origin": [
-          6,
+          3,
           2
         ],
         "rot": 1
@@ -3324,7 +3422,7 @@
       {
         "id": "bloodhound_sigil",
         "origin": [
-          3,
+          2,
           2
         ],
         "rot": 0
@@ -3339,7 +3437,8 @@
       "bag_leather",
       "bag_small",
       "bag_leather",
-      "fanny_pack"
+      "fanny_pack",
+      "sack"
     ],
     "picked": [
       "bone_great_axe",
@@ -3414,18 +3513,18 @@
       {
         "id": "bone_battle_axe",
         "origin": [
-          6,
-          0
+          5,
+          2
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "blight_censer",
         "origin": [
-          7,
-          0
+          6,
+          1
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "ice_crystal_high",
@@ -3518,6 +3617,14 @@
         "rot": 0
       },
       {
+        "id": "bag_small",
+        "origin": [
+          4,
+          3
+        ],
+        "rot": 0
+      },
+      {
         "id": "bone_pole_axe",
         "origin": [
           0,
@@ -3528,10 +3635,10 @@
       {
         "id": "bonefang_twin_blades",
         "origin": [
-          4,
-          0
+          3,
+          3
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "twin_axes",
@@ -3561,9 +3668,9 @@
         "id": "fire_crystal",
         "origin": [
           5,
-          2
+          1
         ],
-        "rot": 0,
+        "rot": 1,
         "state": {
           "charges": 27
         }
@@ -3572,9 +3679,9 @@
         "id": "lightning_crystal",
         "origin": [
           3,
-          3
+          1
         ],
-        "rot": 1,
+        "rot": 0,
         "state": {
           "charges": 27
         }
@@ -3589,7 +3696,8 @@
       "bag_leather",
       "bag_small",
       "bag_leather",
-      "war_pack"
+      "war_pack",
+      "bag_small"
     ],
     "picked": [
       "bone_pole_axe",
@@ -3838,6 +3946,14 @@
       {
         "id": "bag_small",
         "origin": [
+          5,
+          0
+        ],
+        "rot": 0
+      },
+      {
+        "id": "bag_small",
+        "origin": [
           3,
           0
         ],
@@ -3862,7 +3978,7 @@
       {
         "id": "brass_plating",
         "origin": [
-          4,
+          6,
           0
         ],
         "rot": 0
@@ -3875,6 +3991,7 @@
     },
     "bags": [
       "bag_leather",
+      "bag_small",
       "bag_small"
     ],
     "picked": [
@@ -3924,21 +4041,21 @@
           0,
           0
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "steel_round_shield",
         "origin": [
-          2,
-          0
+          0,
+          1
         ],
         "rot": 0
       },
       {
         "id": "brass_plating",
         "origin": [
-          4,
-          0
+          2,
+          1
         ],
         "rot": 0
       }
@@ -4202,7 +4319,7 @@
         "id": "steel_round_shield",
         "origin": [
           5,
-          0
+          1
         ],
         "rot": 0
       },
@@ -4286,34 +4403,34 @@
       {
         "id": "berserker_twin_axes",
         "origin": [
-          0,
+          2,
           0
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "leather_armor",
         "origin": [
-          2,
+          0,
           0
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "steel_round_shield",
         "origin": [
-          5,
-          0
+          6,
+          1
         ],
         "rot": 0
       },
       {
         "id": "brass_plating",
         "origin": [
-          7,
+          6,
           0
         ],
-        "rot": 0
+        "rot": 1
       }
     ],
     "baseline": {
@@ -4396,15 +4513,15 @@
         "id": "tower_shield",
         "origin": [
           0,
-          1
+          3
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "round_shield",
         "origin": [
-          4,
-          0
+          1,
+          1
         ],
         "rot": 0
       },
@@ -4431,9 +4548,9 @@
         "id": "quartz_cluster",
         "origin": [
           3,
-          3
+          1
         ],
-        "rot": 1,
+        "rot": 0,
         "state": {
           "charges": 27
         }
@@ -4527,6 +4644,14 @@
         "rot": 1
       },
       {
+        "id": "bag_small",
+        "origin": [
+          0,
+          4
+        ],
+        "rot": 0
+      },
+      {
         "id": "greatsword",
         "origin": [
           0,
@@ -4537,7 +4662,7 @@
       {
         "id": "blessed_shield",
         "origin": [
-          4,
+          2,
           0
         ],
         "rot": 1
@@ -4545,7 +4670,7 @@
       {
         "id": "kite_shield",
         "origin": [
-          2,
+          6,
           0
         ],
         "rot": 0
@@ -4562,9 +4687,9 @@
         "id": "fire_crystal_low",
         "origin": [
           0,
-          3
+          2
         ],
-        "rot": 0,
+        "rot": 1,
         "state": {
           "charges": 27
         }
@@ -4573,14 +4698,14 @@
         "id": "riposte_buckler",
         "origin": [
           2,
-          3
+          2
         ],
         "rot": 0
       },
       {
         "id": "bitter_root",
         "origin": [
-          4,
+          0,
           0
         ],
         "rot": 0
@@ -4597,7 +4722,8 @@
       "bag_leather",
       "sack",
       "fanny_pack",
-      "fanny_pack"
+      "fanny_pack",
+      "bag_small"
     ],
     "picked": [
       "greatsword",
@@ -4946,15 +5072,15 @@
           0,
           0
         ],
-        "rot": 0
+        "rot": 3
       },
       {
         "id": "leather_armor",
         "origin": [
-          3,
+          5,
           0
         ],
-        "rot": 0
+        "rot": 1
       }
     ],
     "baseline": {
@@ -5202,20 +5328,28 @@
         "rot": 0
       },
       {
-        "id": "bone_greatsword",
+        "id": "bag_long",
         "origin": [
-          0,
-          0
+          3,
+          2
         ],
-        "rot": 0
+        "rot": 1
       },
       {
-        "id": "leather_armor",
+        "id": "bone_greatsword",
         "origin": [
           2,
           0
         ],
-        "rot": 0
+        "rot": 2
+      },
+      {
+        "id": "leather_armor",
+        "origin": [
+          0,
+          0
+        ],
+        "rot": 1
       },
       {
         "id": "studded_leather",
@@ -5234,7 +5368,8 @@
     "bags": [
       "bag_leather",
       "bag_small",
-      "bag_small"
+      "bag_small",
+      "bag_long"
     ],
     "picked": [
       "bone_greatsword",
@@ -5264,7 +5399,7 @@
       {
         "id": "bag_leather",
         "origin": [
-          0,
+          2,
           0
         ],
         "rot": 0
@@ -5272,7 +5407,7 @@
       {
         "id": "bag_small",
         "origin": [
-          3,
+          5,
           0
         ],
         "rot": 0
@@ -5281,6 +5416,14 @@
         "id": "bag_leather",
         "origin": [
           5,
+          2
+        ],
+        "rot": 0
+      },
+      {
+        "id": "bag_small",
+        "origin": [
+          0,
           0
         ],
         "rot": 0
@@ -5297,14 +5440,14 @@
         "id": "knight_plate",
         "origin": [
           5,
-          0
+          2
         ],
         "rot": 0
       },
       {
         "id": "studded_leather",
         "origin": [
-          0,
+          2,
           1
         ],
         "rot": 0
@@ -5312,7 +5455,7 @@
       {
         "id": "fire_crystal",
         "origin": [
-          2,
+          0,
           1
         ],
         "rot": 0,
@@ -5329,7 +5472,8 @@
     "bags": [
       "bag_leather",
       "bag_small",
-      "bag_leather"
+      "bag_leather",
+      "bag_small"
     ],
     "picked": [
       "horse_halberd",
@@ -5635,6 +5779,14 @@
         "rot": 0
       },
       {
+        "id": "bag_small",
+        "origin": [
+          5,
+          3
+        ],
+        "rot": 0
+      },
+      {
         "id": "twin_axes",
         "origin": [
           0,
@@ -5669,8 +5821,8 @@
       {
         "id": "studded_leather",
         "origin": [
-          0,
-          2
+          5,
+          3
         ],
         "rot": 0
       },
@@ -5712,6 +5864,7 @@
       "bag_small",
       "bag_leather",
       "hunting_bag",
+      "bag_small",
       "bag_small"
     ],
     "picked": [
@@ -5777,6 +5930,14 @@
         "rot": 0
       },
       {
+        "id": "bag_small",
+        "origin": [
+          0,
+          3
+        ],
+        "rot": 0
+      },
+      {
         "id": "berserker_twin_axes",
         "origin": [
           0,
@@ -5812,7 +5973,7 @@
         "id": "fire_crystal_high",
         "origin": [
           0,
-          2
+          4
         ],
         "rot": 0,
         "state": {
@@ -5837,7 +5998,8 @@
       "bag_leather",
       "bag_small",
       "bag_leather",
-      "hunting_bag"
+      "hunting_bag",
+      "bag_small"
     ],
     "picked": [
       "berserker_twin_axes",
@@ -5919,7 +6081,7 @@
         "id": "bone_pole_axe",
         "origin": [
           0,
-          0
+          3
         ],
         "rot": 1
       },
@@ -5935,9 +6097,9 @@
         "id": "plate_cuirass",
         "origin": [
           0,
-          1
+          0
         ],
-        "rot": 0
+        "rot": 2
       },
       {
         "id": "chain_mail",
@@ -5951,7 +6113,7 @@
         "id": "leather_armor",
         "origin": [
           3,
-          1
+          0
         ],
         "rot": 1
       },
@@ -5969,7 +6131,7 @@
       {
         "id": "arc_coil_core",
         "origin": [
-          4,
+          1,
           0
         ],
         "rot": 0
@@ -6020,7 +6182,7 @@
       {
         "id": "bag_leather",
         "origin": [
-          0,
+          2,
           0
         ],
         "rot": 0
@@ -6028,7 +6190,15 @@
       {
         "id": "bag_small",
         "origin": [
-          3,
+          5,
+          0
+        ],
+        "rot": 0
+      },
+      {
+        "id": "bag_small",
+        "origin": [
+          0,
           0
         ],
         "rot": 0
@@ -6053,7 +6223,7 @@
         "id": "ration",
         "origin": [
           4,
-          0
+          1
         ],
         "rot": 0
       }
@@ -6065,6 +6235,7 @@
     },
     "bags": [
       "bag_leather",
+      "bag_small",
       "bag_small"
     ],
     "picked": [
@@ -6195,10 +6366,10 @@
       {
         "id": "smoked_fish",
         "origin": [
-          4,
-          0
+          3,
+          1
         ],
-        "rot": 0
+        "rot": 1
       }
     ],
     "baseline": {
@@ -6253,6 +6424,14 @@
         "rot": 0
       },
       {
+        "id": "bag_small",
+        "origin": [
+          0,
+          3
+        ],
+        "rot": 0
+      },
+      {
         "id": "spiked_club",
         "origin": [
           0,
@@ -6284,6 +6463,7 @@
     },
     "bags": [
       "bag_leather",
+      "bag_small",
       "bag_small"
     ],
     "picked": [
@@ -6350,29 +6530,29 @@
           0,
           0
         ],
-        "rot": 1
+        "rot": 3
       },
       {
         "id": "hardwood_spear",
         "origin": [
-          5,
+          2,
           0
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "kite_shield",
         "origin": [
-          6,
-          0
+          5,
+          1
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "antidote_satchel",
         "origin": [
           4,
-          0
+          1
         ],
         "rot": 0
       }
@@ -6419,7 +6599,7 @@
         "id": "bag_leather",
         "origin": [
           0,
-          0
+          2
         ],
         "rot": 0
       },
@@ -6434,7 +6614,15 @@
       {
         "id": "fanny_pack",
         "origin": [
-          5,
+          2,
+          0
+        ],
+        "rot": 1
+      },
+      {
+        "id": "bag_small",
+        "origin": [
+          0,
           0
         ],
         "rot": 0
@@ -6453,12 +6641,12 @@
           2,
           0
         ],
-        "rot": 1
+        "rot": 0
       },
       {
         "id": "bitter_root",
         "origin": [
-          2,
+          1,
           2
         ],
         "rot": 0
@@ -6466,7 +6654,7 @@
       {
         "id": "ration",
         "origin": [
-          5,
+          4,
           0
         ],
         "rot": 0
@@ -6480,7 +6668,8 @@
     "bags": [
       "bag_leather",
       "bag_small",
-      "fanny_pack"
+      "fanny_pack",
+      "bag_small"
     ],
     "picked": [
       "bone_great_club",
@@ -6545,15 +6734,15 @@
         "id": "steel_twin_blades",
         "origin": [
           5,
-          0
+          1
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "bitter_root",
         "origin": [
-          7,
-          0
+          2,
+          1
         ],
         "rot": 0
       },
@@ -6614,15 +6803,15 @@
       {
         "id": "bag_small",
         "origin": [
-          3,
-          0
+          6,
+          1
         ],
         "rot": 0
       },
       {
         "id": "bag_leather",
         "origin": [
-          5,
+          3,
           0
         ],
         "rot": 0
@@ -6631,46 +6820,46 @@
         "id": "bag_long",
         "origin": [
           3,
-          2
+          3
         ],
-        "rot": 1
+        "rot": 0
       },
       {
         "id": "great_club",
         "origin": [
-          0,
-          0
+          1,
+          2
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "stone_maul",
         "origin": [
-          2,
+          0,
+          0
+        ],
+        "rot": 3
+      },
+      {
+        "id": "longsword",
+        "origin": [
+          1,
           0
         ],
         "rot": 1
       },
       {
-        "id": "longsword",
-        "origin": [
-          3,
-          2
-        ],
-        "rot": 0
-      },
-      {
         "id": "sealed_wine_jar",
         "origin": [
-          5,
-          0
+          6,
+          1
         ],
         "rot": 0
       },
       {
         "id": "panacea",
         "origin": [
-          7,
+          5,
           0
         ],
         "rot": 0
@@ -6748,28 +6937,36 @@
         "rot": 0
       },
       {
-        "id": "executioner_axe",
+        "id": "bag_small",
         "origin": [
-          0,
-          0
+          3,
+          2
         ],
         "rot": 0
       },
       {
-        "id": "stone_maul",
+        "id": "executioner_axe",
         "origin": [
-          3,
+          2,
           0
         ],
         "rot": 1
       },
       {
+        "id": "stone_maul",
+        "origin": [
+          1,
+          1
+        ],
+        "rot": 3
+      },
+      {
         "id": "pendulum_blade",
         "origin": [
-          6,
+          1,
           0
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "plate_cuirass",
@@ -6782,7 +6979,7 @@
       {
         "id": "smoked_fish",
         "origin": [
-          7,
+          0,
           0
         ],
         "rot": 0
@@ -6790,8 +6987,8 @@
       {
         "id": "warding_charm",
         "origin": [
-          5,
-          2
+          4,
+          3
         ],
         "rot": 0
       }
@@ -6805,7 +7002,8 @@
       "bag_leather",
       "bag_small",
       "bag_leather",
-      "bag_leather"
+      "bag_leather",
+      "bag_small"
     ],
     "picked": [
       "executioner_axe",
@@ -6861,12 +7059,20 @@
         "rot": 0
       },
       {
+        "id": "bag_small",
+        "origin": [
+          0,
+          3
+        ],
+        "rot": 0
+      },
+      {
         "id": "great_axe",
         "origin": [
           0,
           0
         ],
-        "rot": 0
+        "rot": 3
       },
       {
         "id": "bone_spear",
@@ -6880,7 +7086,7 @@
         "id": "cleaver",
         "origin": [
           5,
-          0
+          1
         ],
         "rot": 2
       },
@@ -6895,18 +7101,18 @@
       {
         "id": "field_rations",
         "origin": [
-          2,
-          1
+          1,
+          3
         ],
         "rot": 0
       },
       {
         "id": "lightning_crystal",
         "origin": [
-          3,
-          1
+          0,
+          3
         ],
-        "rot": 0,
+        "rot": 1,
         "state": {
           "charges": 27
         }
@@ -6914,7 +7120,7 @@
       {
         "id": "arc_coil_core",
         "origin": [
-          5,
+          2,
           2
         ],
         "rot": 0
@@ -6928,7 +7134,8 @@
     "bags": [
       "bag_leather",
       "bag_small",
-      "bag_leather"
+      "bag_leather",
+      "bag_small"
     ],
     "picked": [
       "great_axe",
@@ -6993,6 +7200,14 @@
         "rot": 0
       },
       {
+        "id": "bag_small",
+        "origin": [
+          0,
+          3
+        ],
+        "rot": 0
+      },
+      {
         "id": "flaying_hooks",
         "origin": [
           0,
@@ -7039,22 +7254,22 @@
         "id": "gear_arm",
         "origin": [
           0,
-          2
+          3
         ],
         "rot": 1
       },
       {
         "id": "styptic_dressing",
         "origin": [
-          2,
-          2
+          0,
+          4
         ],
         "rot": 1
       },
       {
         "id": "salve",
         "origin": [
-          4,
+          7,
           2
         ],
         "rot": 0
@@ -7069,7 +7284,8 @@
       "bag_leather",
       "bag_small",
       "bag_leather",
-      "fanny_pack"
+      "fanny_pack",
+      "bag_small"
     ],
     "picked": [
       "flaying_hooks",
@@ -7143,6 +7359,14 @@
         "rot": 0
       },
       {
+        "id": "bag_small",
+        "origin": [
+          0,
+          4
+        ],
+        "rot": 0
+      },
+      {
         "id": "boneiron_club",
         "origin": [
           0,
@@ -7164,13 +7388,13 @@
           5,
           1
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "bonefang_dagger",
         "origin": [
-          7,
-          0
+          1,
+          3
         ],
         "rot": 0
       },
@@ -7201,7 +7425,7 @@
       {
         "id": "bandage_roll",
         "origin": [
-          7,
+          1,
           2
         ],
         "rot": 0
@@ -7217,7 +7441,8 @@
       "bag_small",
       "bag_leather",
       "hunting_bag",
-      "fanny_pack"
+      "fanny_pack",
+      "bag_small"
     ],
     "picked": [
       "boneiron_club",
@@ -7253,7 +7478,7 @@
       {
         "id": "bag_leather",
         "origin": [
-          0,
+          2,
           0
         ],
         "rot": 0
@@ -7261,7 +7486,15 @@
       {
         "id": "bag_small",
         "origin": [
-          3,
+          5,
+          0
+        ],
+        "rot": 0
+      },
+      {
+        "id": "bag_small",
+        "origin": [
+          0,
           0
         ],
         "rot": 0
@@ -7286,7 +7519,7 @@
         "id": "ration",
         "origin": [
           4,
-          0
+          1
         ],
         "rot": 0
       }
@@ -7298,6 +7531,7 @@
     },
     "bags": [
       "bag_leather",
+      "bag_small",
       "bag_small"
     ],
     "picked": [
@@ -7456,10 +7690,10 @@
       {
         "id": "smoked_fish",
         "origin": [
-          4,
-          0
+          3,
+          1
         ],
-        "rot": 0
+        "rot": 1
       }
     ],
     "baseline": {
@@ -7528,6 +7762,14 @@
         "rot": 0
       },
       {
+        "id": "bag_small",
+        "origin": [
+          0,
+          3
+        ],
+        "rot": 0
+      },
+      {
         "id": "spiked_club",
         "origin": [
           0,
@@ -7559,6 +7801,7 @@
     },
     "bags": [
       "bag_leather",
+      "bag_small",
       "bag_small"
     ],
     "picked": [
@@ -7639,29 +7882,29 @@
           0,
           0
         ],
-        "rot": 1
+        "rot": 3
       },
       {
         "id": "hardwood_spear",
         "origin": [
-          5,
+          2,
           0
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "kite_shield",
         "origin": [
-          6,
-          0
+          5,
+          1
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "antidote_satchel",
         "origin": [
           4,
-          0
+          1
         ],
         "rot": 0
       }
@@ -7722,7 +7965,7 @@
         "id": "bag_leather",
         "origin": [
           0,
-          0
+          2
         ],
         "rot": 0
       },
@@ -7737,7 +7980,15 @@
       {
         "id": "fanny_pack",
         "origin": [
-          5,
+          2,
+          0
+        ],
+        "rot": 1
+      },
+      {
+        "id": "bag_small",
+        "origin": [
+          0,
           0
         ],
         "rot": 0
@@ -7756,12 +8007,12 @@
           2,
           0
         ],
-        "rot": 1
+        "rot": 0
       },
       {
         "id": "bitter_root",
         "origin": [
-          2,
+          1,
           2
         ],
         "rot": 0
@@ -7769,7 +8020,7 @@
       {
         "id": "ration",
         "origin": [
-          5,
+          4,
           0
         ],
         "rot": 0
@@ -7783,7 +8034,8 @@
     "bags": [
       "bag_leather",
       "bag_small",
-      "fanny_pack"
+      "fanny_pack",
+      "bag_small"
     ],
     "picked": [
       "bone_great_club",
@@ -7862,15 +8114,15 @@
         "id": "steel_twin_blades",
         "origin": [
           5,
-          0
+          1
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "bitter_root",
         "origin": [
-          7,
-          0
+          2,
+          1
         ],
         "rot": 0
       },
@@ -7945,15 +8197,15 @@
       {
         "id": "bag_small",
         "origin": [
-          3,
-          0
+          6,
+          1
         ],
         "rot": 0
       },
       {
         "id": "bag_leather",
         "origin": [
-          5,
+          3,
           0
         ],
         "rot": 0
@@ -7962,46 +8214,46 @@
         "id": "bag_long",
         "origin": [
           3,
-          2
+          3
         ],
-        "rot": 1
+        "rot": 0
       },
       {
         "id": "great_club",
         "origin": [
-          0,
-          0
+          1,
+          2
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "stone_maul",
         "origin": [
-          2,
+          0,
+          0
+        ],
+        "rot": 3
+      },
+      {
+        "id": "longsword",
+        "origin": [
+          1,
           0
         ],
         "rot": 1
       },
       {
-        "id": "longsword",
-        "origin": [
-          3,
-          2
-        ],
-        "rot": 0
-      },
-      {
         "id": "sealed_wine_jar",
         "origin": [
-          5,
-          0
+          6,
+          1
         ],
         "rot": 0
       },
       {
         "id": "panacea",
         "origin": [
-          7,
+          5,
           0
         ],
         "rot": 0
@@ -8093,28 +8345,36 @@
         "rot": 0
       },
       {
-        "id": "executioner_axe",
+        "id": "bag_small",
         "origin": [
-          0,
-          0
+          3,
+          2
         ],
         "rot": 0
       },
       {
-        "id": "stone_maul",
+        "id": "executioner_axe",
         "origin": [
-          3,
+          2,
           0
         ],
         "rot": 1
       },
       {
+        "id": "stone_maul",
+        "origin": [
+          1,
+          1
+        ],
+        "rot": 3
+      },
+      {
         "id": "pendulum_blade",
         "origin": [
-          6,
+          1,
           0
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "plate_cuirass",
@@ -8127,7 +8387,7 @@
       {
         "id": "smoked_fish",
         "origin": [
-          7,
+          0,
           0
         ],
         "rot": 0
@@ -8135,8 +8395,8 @@
       {
         "id": "warding_charm",
         "origin": [
-          5,
-          2
+          4,
+          3
         ],
         "rot": 0
       }
@@ -8150,7 +8410,8 @@
       "bag_leather",
       "bag_small",
       "bag_leather",
-      "bag_leather"
+      "bag_leather",
+      "bag_small"
     ],
     "picked": [
       "executioner_axe",
@@ -8220,12 +8481,20 @@
         "rot": 0
       },
       {
+        "id": "bag_small",
+        "origin": [
+          0,
+          3
+        ],
+        "rot": 0
+      },
+      {
         "id": "great_axe",
         "origin": [
           0,
           0
         ],
-        "rot": 0
+        "rot": 3
       },
       {
         "id": "bone_spear",
@@ -8239,7 +8508,7 @@
         "id": "cleaver",
         "origin": [
           5,
-          0
+          1
         ],
         "rot": 2
       },
@@ -8254,18 +8523,18 @@
       {
         "id": "field_rations",
         "origin": [
-          2,
-          1
+          1,
+          3
         ],
         "rot": 0
       },
       {
         "id": "lightning_crystal",
         "origin": [
-          3,
-          1
+          0,
+          3
         ],
-        "rot": 0,
+        "rot": 1,
         "state": {
           "charges": 27
         }
@@ -8273,7 +8542,7 @@
       {
         "id": "arc_coil_core",
         "origin": [
-          5,
+          2,
           2
         ],
         "rot": 0
@@ -8287,7 +8556,8 @@
     "bags": [
       "bag_leather",
       "bag_small",
-      "bag_leather"
+      "bag_leather",
+      "bag_small"
     ],
     "picked": [
       "great_axe",
@@ -8366,6 +8636,14 @@
         "rot": 0
       },
       {
+        "id": "bag_small",
+        "origin": [
+          0,
+          3
+        ],
+        "rot": 0
+      },
+      {
         "id": "flaying_hooks",
         "origin": [
           0,
@@ -8412,22 +8690,22 @@
         "id": "gear_arm",
         "origin": [
           0,
-          2
+          3
         ],
         "rot": 1
       },
       {
         "id": "styptic_dressing",
         "origin": [
-          2,
-          2
+          0,
+          4
         ],
         "rot": 1
       },
       {
         "id": "salve",
         "origin": [
-          4,
+          7,
           2
         ],
         "rot": 0
@@ -8442,7 +8720,8 @@
       "bag_leather",
       "bag_small",
       "bag_leather",
-      "fanny_pack"
+      "fanny_pack",
+      "bag_small"
     ],
     "picked": [
       "flaying_hooks",
@@ -8530,6 +8809,14 @@
         "rot": 0
       },
       {
+        "id": "bag_small",
+        "origin": [
+          0,
+          4
+        ],
+        "rot": 0
+      },
+      {
         "id": "boneiron_club",
         "origin": [
           0,
@@ -8551,13 +8838,13 @@
           5,
           1
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "bonefang_dagger",
         "origin": [
-          7,
-          0
+          1,
+          3
         ],
         "rot": 0
       },
@@ -8588,7 +8875,7 @@
       {
         "id": "bandage_roll",
         "origin": [
-          7,
+          1,
           2
         ],
         "rot": 0
@@ -8604,7 +8891,8 @@
       "bag_small",
       "bag_leather",
       "hunting_bag",
-      "fanny_pack"
+      "fanny_pack",
+      "bag_small"
     ],
     "picked": [
       "boneiron_club",
@@ -8662,6 +8950,14 @@
       {
         "id": "bag_small",
         "origin": [
+          5,
+          0
+        ],
+        "rot": 0
+      },
+      {
+        "id": "bag_small",
+        "origin": [
           0,
           0
         ],
@@ -8692,10 +8988,10 @@
       {
         "id": "battle_axe",
         "origin": [
-          4,
-          1
+          2,
+          3
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "ration",
@@ -8713,6 +9009,7 @@
     },
     "bags": [
       "bag_leather",
+      "bag_small",
       "bag_small"
     ],
     "picked": [
@@ -8891,10 +9188,10 @@
       {
         "id": "magic_staff",
         "origin": [
-          4,
-          1
+          2,
+          3
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "smoked_fish",
@@ -8995,24 +9292,24 @@
       {
         "id": "spiked_club",
         "origin": [
+          0,
+          0
+        ],
+        "rot": 3
+      },
+      {
+        "id": "barbarian_scimitar",
+        "origin": [
           5,
           0
         ],
         "rot": 0
       },
       {
-        "id": "barbarian_scimitar",
-        "origin": [
-          0,
-          0
-        ],
-        "rot": 1
-      },
-      {
         "id": "field_rations",
         "origin": [
           3,
-          1
+          3
         ],
         "rot": 1
       }
@@ -9070,8 +9367,8 @@
       {
         "id": "bag_leather",
         "origin": [
-          2,
-          1
+          1,
+          0
         ],
         "rot": 0
       },
@@ -9079,14 +9376,14 @@
         "id": "bag_small",
         "origin": [
           0,
-          0
+          3
         ],
         "rot": 0
       },
       {
         "id": "bag_long",
         "origin": [
-          2,
+          4,
           0
         ],
         "rot": 0
@@ -9095,7 +9392,7 @@
         "id": "sack",
         "origin": [
           6,
-          0
+          1
         ],
         "rot": 0
       },
@@ -9117,9 +9414,9 @@
         "id": "tibia_violence",
         "origin": [
           0,
-          0
+          1
         ],
-        "rot": 3
+        "rot": 2
       },
       {
         "id": "hardwood_spear",
@@ -9133,14 +9430,14 @@
         "id": "kite_shield",
         "origin": [
           6,
-          0
+          1
         ],
         "rot": 0
       },
       {
         "id": "antidote_satchel",
         "origin": [
-          4,
+          3,
           1
         ],
         "rot": 0
@@ -9247,10 +9544,10 @@
       {
         "id": "bone_great_club",
         "origin": [
-          5,
-          0
+          2,
+          1
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "great_club",
@@ -9264,15 +9561,15 @@
         "id": "bitter_root",
         "origin": [
           2,
-          1
+          2
         ],
         "rot": 0
       },
       {
         "id": "ration",
         "origin": [
-          3,
-          1
+          4,
+          2
         ],
         "rot": 0
       }
@@ -9333,7 +9630,7 @@
         "id": "bag_leather",
         "origin": [
           2,
-          1
+          0
         ],
         "rot": 0
       },
@@ -9370,8 +9667,8 @@
       {
         "id": "horse_halberd",
         "origin": [
-          0,
-          1
+          1,
+          0
         ],
         "rot": 1
       },
@@ -9379,9 +9676,9 @@
         "id": "steel_twin_blades",
         "origin": [
           5,
-          0
+          1
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "bitter_root",
@@ -9395,7 +9692,7 @@
         "id": "ration",
         "origin": [
           1,
-          0
+          1
         ],
         "rot": 0
       }
@@ -9508,23 +9805,23 @@
       {
         "id": "great_club",
         "origin": [
-          4,
-          1
-        ],
-        "rot": 1
-      },
-      {
-        "id": "stone_maul",
-        "origin": [
           0,
           0
         ],
         "rot": 0
       },
       {
+        "id": "stone_maul",
+        "origin": [
+          3,
+          0
+        ],
+        "rot": 1
+      },
+      {
         "id": "longsword",
         "origin": [
-          0,
+          1,
           3
         ],
         "rot": 1
@@ -9603,8 +9900,8 @@
       {
         "id": "bag_leather",
         "origin": [
-          2,
-          1
+          0,
+          2
         ],
         "rot": 0
       },
@@ -9627,7 +9924,7 @@
       {
         "id": "sack",
         "origin": [
-          0,
+          3,
           2
         ],
         "rot": 0
@@ -9657,13 +9954,21 @@
       {
         "id": "executioner_axe",
         "origin": [
-          5,
-          0
+          2,
+          3
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "stone_maul",
+        "origin": [
+          1,
+          2
+        ],
+        "rot": 3
+      },
+      {
+        "id": "pendulum_blade",
         "origin": [
           0,
           0
@@ -9671,28 +9976,20 @@
         "rot": 0
       },
       {
-        "id": "pendulum_blade",
-        "origin": [
-          2,
-          1
-        ],
-        "rot": 0
-      },
-      {
         "id": "plate_cuirass",
         "origin": [
           5,
-          3
+          0
         ],
         "rot": 2
       },
       {
         "id": "smoked_fish",
         "origin": [
-          3,
-          1
+          1,
+          0
         ],
-        "rot": 1
+        "rot": 0
       },
       {
         "id": "warding_charm",
@@ -9791,6 +10088,14 @@
         "rot": 0
       },
       {
+        "id": "bag_small",
+        "origin": [
+          0,
+          2
+        ],
+        "rot": 0
+      },
+      {
         "id": "legion_phalera",
         "origin": [
           3,
@@ -9807,16 +10112,16 @@
       {
         "id": "great_axe",
         "origin": [
-          4,
-          1
+          0,
+          0
         ],
-        "rot": 1
+        "rot": 3
       },
       {
         "id": "bone_spear",
         "origin": [
           0,
-          1
+          3
         ],
         "rot": 1
       },
@@ -9824,22 +10129,22 @@
         "id": "cleaver",
         "origin": [
           6,
-          0
+          1
         ],
         "rot": 1
       },
       {
         "id": "shortsword",
         "origin": [
-          2,
-          3
+          4,
+          2
         ],
         "rot": 1
       },
       {
         "id": "field_rations",
         "origin": [
-          0,
+          6,
           0
         ],
         "rot": 1
@@ -9873,7 +10178,8 @@
       "bag_leather",
       "bag_small",
       "bag_leather",
-      "fanny_pack"
+      "fanny_pack",
+      "bag_small"
     ],
     "picked": [
       "great_axe",
@@ -9923,14 +10229,14 @@
         "id": "bag_leather",
         "origin": [
           2,
-          1
+          3
         ],
         "rot": 0
       },
       {
         "id": "bag_small",
         "origin": [
-          0,
+          2,
           0
         ],
         "rot": 0
@@ -9939,14 +10245,22 @@
         "id": "bag_leather",
         "origin": [
           5,
-          0
+          2
         ],
         "rot": 0
       },
       {
         "id": "fanny_pack",
         "origin": [
-          2,
+          5,
+          1
+        ],
+        "rot": 0
+      },
+      {
+        "id": "bag_small",
+        "origin": [
+          0,
           0
         ],
         "rot": 0
@@ -9968,7 +10282,7 @@
       {
         "id": "flaying_hooks",
         "origin": [
-          4,
+          5,
           1
         ],
         "rot": 0
@@ -9979,29 +10293,29 @@
           0,
           0
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "viper_twin_stingers",
         "origin": [
-          6,
-          0
+          2,
+          4
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "battle_axe",
         "origin": [
-          2,
-          1
+          7,
+          2
         ],
         "rot": 0
       },
       {
         "id": "fire_crystal_low",
         "origin": [
-          6,
-          2
+          5,
+          4
         ],
         "rot": 0,
         "state": {
@@ -10019,16 +10333,16 @@
       {
         "id": "styptic_dressing",
         "origin": [
-          2,
+          3,
           0
         ],
-        "rot": 1
+        "rot": 0
       },
       {
         "id": "salve",
         "origin": [
-          5,
-          0
+          2,
+          3
         ],
         "rot": 0
       }
@@ -10042,7 +10356,8 @@
       "bag_leather",
       "bag_small",
       "bag_leather",
-      "fanny_pack"
+      "fanny_pack",
+      "bag_small"
     ],
     "picked": [
       "flaying_hooks",
@@ -10093,7 +10408,7 @@
         "id": "bag_leather",
         "origin": [
           2,
-          1
+          3
         ],
         "rot": 0
       },
@@ -10108,7 +10423,7 @@
       {
         "id": "bag_leather",
         "origin": [
-          5,
+          4,
           0
         ],
         "rot": 0
@@ -10147,30 +10462,30 @@
         "id": "boneiron_club",
         "origin": [
           5,
-          2
+          0
         ],
-        "rot": 0
+        "rot": 2
       },
       {
         "id": "bone_spear",
         "origin": [
-          0,
-          1
+          1,
+          3
         ],
         "rot": 1
       },
       {
         "id": "bone_twin_axes",
         "origin": [
-          0,
-          2
+          2,
+          4
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "bonefang_dagger",
         "origin": [
-          4,
+          1,
           1
         ],
         "rot": 0
@@ -10178,10 +10493,10 @@
       {
         "id": "leather_armor",
         "origin": [
-          5,
+          4,
           0
         ],
-        "rot": 2
+        "rot": 1
       },
       {
         "id": "riposte_buckler",
@@ -10194,15 +10509,15 @@
       {
         "id": "smoked_fish",
         "origin": [
-          2,
-          2
+          0,
+          1
         ],
         "rot": 0
       },
       {
         "id": "bandage_roll",
         "origin": [
-          3,
+          0,
           3
         ],
         "rot": 0
@@ -10268,7 +10583,7 @@
       {
         "id": "bag_leather",
         "origin": [
-          0,
+          2,
           0
         ],
         "rot": 0
@@ -10276,7 +10591,15 @@
       {
         "id": "bag_small",
         "origin": [
-          3,
+          5,
+          0
+        ],
+        "rot": 0
+      },
+      {
+        "id": "bag_small",
+        "origin": [
+          0,
           0
         ],
         "rot": 0
@@ -10301,7 +10624,7 @@
         "id": "ration",
         "origin": [
           4,
-          0
+          1
         ],
         "rot": 0
       }
@@ -10313,6 +10636,7 @@
     },
     "bags": [
       "bag_leather",
+      "bag_small",
       "bag_small"
     ],
     "picked": [
@@ -10445,10 +10769,10 @@
       {
         "id": "smoked_fish",
         "origin": [
-          4,
-          0
+          3,
+          1
         ],
-        "rot": 0
+        "rot": 1
       }
     ],
     "baseline": {
@@ -10504,6 +10828,14 @@
         "rot": 0
       },
       {
+        "id": "bag_small",
+        "origin": [
+          0,
+          3
+        ],
+        "rot": 0
+      },
+      {
         "id": "spiked_club",
         "origin": [
           0,
@@ -10535,6 +10867,7 @@
     },
     "bags": [
       "bag_leather",
+      "bag_small",
       "bag_small"
     ],
     "picked": [
@@ -10602,29 +10935,29 @@
           0,
           0
         ],
-        "rot": 1
+        "rot": 3
       },
       {
         "id": "hardwood_spear",
         "origin": [
-          5,
+          2,
           0
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "kite_shield",
         "origin": [
-          6,
-          0
+          5,
+          1
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "antidote_satchel",
         "origin": [
           4,
-          0
+          1
         ],
         "rot": 0
       }
@@ -10672,7 +11005,7 @@
         "id": "bag_leather",
         "origin": [
           0,
-          0
+          2
         ],
         "rot": 0
       },
@@ -10687,7 +11020,15 @@
       {
         "id": "fanny_pack",
         "origin": [
-          5,
+          2,
+          0
+        ],
+        "rot": 1
+      },
+      {
+        "id": "bag_small",
+        "origin": [
+          0,
           0
         ],
         "rot": 0
@@ -10706,12 +11047,12 @@
           2,
           0
         ],
-        "rot": 1
+        "rot": 0
       },
       {
         "id": "bitter_root",
         "origin": [
-          2,
+          1,
           2
         ],
         "rot": 0
@@ -10719,7 +11060,7 @@
       {
         "id": "ration",
         "origin": [
-          5,
+          4,
           0
         ],
         "rot": 0
@@ -10733,7 +11074,8 @@
     "bags": [
       "bag_leather",
       "bag_small",
-      "fanny_pack"
+      "fanny_pack",
+      "bag_small"
     ],
     "picked": [
       "bone_great_club",
@@ -10799,15 +11141,15 @@
         "id": "steel_twin_blades",
         "origin": [
           5,
-          0
+          1
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "bitter_root",
         "origin": [
-          7,
-          0
+          2,
+          1
         ],
         "rot": 0
       },
@@ -10869,15 +11211,15 @@
       {
         "id": "bag_small",
         "origin": [
-          3,
-          0
+          6,
+          1
         ],
         "rot": 0
       },
       {
         "id": "bag_leather",
         "origin": [
-          5,
+          3,
           0
         ],
         "rot": 0
@@ -10886,46 +11228,46 @@
         "id": "bag_long",
         "origin": [
           3,
-          2
+          3
         ],
-        "rot": 1
+        "rot": 0
       },
       {
         "id": "great_club",
         "origin": [
-          0,
-          0
+          1,
+          2
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "stone_maul",
         "origin": [
-          2,
+          0,
+          0
+        ],
+        "rot": 3
+      },
+      {
+        "id": "longsword",
+        "origin": [
+          1,
           0
         ],
         "rot": 1
       },
       {
-        "id": "longsword",
-        "origin": [
-          3,
-          2
-        ],
-        "rot": 0
-      },
-      {
         "id": "sealed_wine_jar",
         "origin": [
-          5,
-          0
+          6,
+          1
         ],
         "rot": 0
       },
       {
         "id": "panacea",
         "origin": [
-          7,
+          5,
           0
         ],
         "rot": 0
@@ -11004,28 +11346,36 @@
         "rot": 0
       },
       {
-        "id": "executioner_axe",
+        "id": "bag_small",
         "origin": [
-          0,
-          0
+          3,
+          2
         ],
         "rot": 0
       },
       {
-        "id": "stone_maul",
+        "id": "executioner_axe",
         "origin": [
-          3,
+          2,
           0
         ],
         "rot": 1
       },
       {
+        "id": "stone_maul",
+        "origin": [
+          1,
+          1
+        ],
+        "rot": 3
+      },
+      {
         "id": "pendulum_blade",
         "origin": [
-          6,
+          1,
           0
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "plate_cuirass",
@@ -11038,7 +11388,7 @@
       {
         "id": "smoked_fish",
         "origin": [
-          7,
+          0,
           0
         ],
         "rot": 0
@@ -11046,8 +11396,8 @@
       {
         "id": "warding_charm",
         "origin": [
-          5,
-          2
+          4,
+          3
         ],
         "rot": 0
       }
@@ -11061,7 +11411,8 @@
       "bag_leather",
       "bag_small",
       "bag_leather",
-      "bag_leather"
+      "bag_leather",
+      "bag_small"
     ],
     "picked": [
       "executioner_axe",
@@ -11118,12 +11469,20 @@
         "rot": 0
       },
       {
+        "id": "bag_small",
+        "origin": [
+          0,
+          3
+        ],
+        "rot": 0
+      },
+      {
         "id": "great_axe",
         "origin": [
           0,
           0
         ],
-        "rot": 0
+        "rot": 3
       },
       {
         "id": "bone_spear",
@@ -11137,7 +11496,7 @@
         "id": "cleaver",
         "origin": [
           5,
-          0
+          1
         ],
         "rot": 2
       },
@@ -11152,18 +11511,18 @@
       {
         "id": "field_rations",
         "origin": [
-          2,
-          1
+          1,
+          3
         ],
         "rot": 0
       },
       {
         "id": "lightning_crystal",
         "origin": [
-          3,
-          1
+          0,
+          3
         ],
-        "rot": 0,
+        "rot": 1,
         "state": {
           "charges": 27
         }
@@ -11171,7 +11530,7 @@
       {
         "id": "arc_coil_core",
         "origin": [
-          5,
+          2,
           2
         ],
         "rot": 0
@@ -11185,7 +11544,8 @@
     "bags": [
       "bag_leather",
       "bag_small",
-      "bag_leather"
+      "bag_leather",
+      "bag_small"
     ],
     "picked": [
       "great_axe",
@@ -11251,6 +11611,14 @@
         "rot": 0
       },
       {
+        "id": "bag_small",
+        "origin": [
+          0,
+          3
+        ],
+        "rot": 0
+      },
+      {
         "id": "flaying_hooks",
         "origin": [
           0,
@@ -11297,22 +11665,22 @@
         "id": "gear_arm",
         "origin": [
           0,
-          2
+          3
         ],
         "rot": 1
       },
       {
         "id": "styptic_dressing",
         "origin": [
-          2,
-          2
+          0,
+          4
         ],
         "rot": 1
       },
       {
         "id": "salve",
         "origin": [
-          4,
+          7,
           2
         ],
         "rot": 0
@@ -11327,7 +11695,8 @@
       "bag_leather",
       "bag_small",
       "bag_leather",
-      "fanny_pack"
+      "fanny_pack",
+      "bag_small"
     ],
     "picked": [
       "flaying_hooks",
@@ -11402,6 +11771,14 @@
         "rot": 0
       },
       {
+        "id": "bag_small",
+        "origin": [
+          0,
+          4
+        ],
+        "rot": 0
+      },
+      {
         "id": "boneiron_club",
         "origin": [
           0,
@@ -11423,13 +11800,13 @@
           5,
           1
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "bonefang_dagger",
         "origin": [
-          7,
-          0
+          1,
+          3
         ],
         "rot": 0
       },
@@ -11460,7 +11837,7 @@
       {
         "id": "bandage_roll",
         "origin": [
-          7,
+          1,
           2
         ],
         "rot": 0
@@ -11476,7 +11853,8 @@
       "bag_small",
       "bag_leather",
       "hunting_bag",
-      "fanny_pack"
+      "fanny_pack",
+      "bag_small"
     ],
     "picked": [
       "boneiron_club",
