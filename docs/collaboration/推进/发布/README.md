@@ -4,7 +4,7 @@
 
 **新增线程**　开发线程数量不限，先读[报到与接入说明](../新开发线程接入.md)。主 Codex 为明确报到的开发线程追加指定任务和接单顺序。以下一线、二线是已有分工。新线程按自己的任务卡领取，不占用原有队列。每个线程同时只认领一单，待接少于 3 张时提前报余量。
 
-**[任务储备与增线](任务储备.md)**　一线 [MOD-10 结算与构筑](https://github.com/oZlUche/packsoudc/pull/1838) A2 已交，下一单 [MOD-13](模块化核查与分批改造.md#m13) → [MOD-14](模块化核查与分批改造.md#m14) → [T35](P07-T35.md) → [T37](P07-T37.md) → [MOD-27](模块化核查与分批改造.md#m27)（待接 5），二线 MOD-48 [#1907](https://github.com/oZlUche/packsoudc/pull/1907) 已交，随后 [MOD-52](模块化核查与分批改造.md#m52) → [MOD-55](模块化核查与分批改造.md#m55) → [MOD-60](模块化核查与分批改造.md#m60)（待接 3），三线 MOD-56、57、58（[#1906](https://github.com/oZlUche/packsoudc/pull/1906)、[#1908](https://github.com/oZlUche/packsoudc/pull/1908)、[#1909](https://github.com/oZlUche/packsoudc/pull/1909)）已交，随后 [MOD-59](模块化核查与分批改造.md#m59) → [MOD-61](模块化核查与分批改造.md#m61) → [MOD-62](模块化核查与分批改造.md#m62)（待接 3）。
+**[任务储备与增线](任务储备.md)**　一线 [MOD-10 结算与构筑](https://github.com/oZlUche/packsoudc/pull/1838) A2 已交，下一单 [MOD-13](模块化核查与分批改造.md#m13) → [MOD-14](模块化核查与分批改造.md#m14) → [T35](P07-T35.md) → [T37](P07-T37.md) → [MOD-27](模块化核查与分批改造.md#m27)（待接 5），二线 MOD-52 [#1913](https://github.com/oZlUche/packsoudc/pull/1913) 已交，随后 [MOD-55](模块化核查与分批改造.md#m55) → [MOD-60](模块化核查与分批改造.md#m60) → [MOD-64](模块化核查与分批改造.md#m64)（待接 3），三线 MOD-59 [#1912](https://github.com/oZlUche/packsoudc/pull/1912) 已认领，随后 [MOD-61](模块化核查与分批改造.md#m61) → [MOD-62](模块化核查与分批改造.md#m62) → [MOD-63](模块化核查与分批改造.md#m63)（待接 3）。
 
 <a id="mod-batches"></a>
 ## 玩法模块化 · 三批指定领取
@@ -60,17 +60,19 @@
 | claude-3 | [MOD-49 背包负重与佯退共用一场闪避](模块化核查与分批改造.md#m49) | 已交 [#1891](https://github.com/oZlUche/packsoudc/pull/1891) | `collab/mod-49-load-feint-r1` |
 | claude-3 | [MOD-50 实际偷取结果与共享账本一次入账](模块化核查与分批改造.md#m50) | [已交](../acceptance.md#pack-fight) [#1894](https://github.com/oZlUche/packsoudc/pull/1894) | `collab/mod-50-theft-ledger-r1` |
 | claude-3 | [MOD-51 偷袭选单到首击自动结算](模块化核查与分批改造.md#m51) | [已交](../acceptance.md#pack-fight) [#1897](https://github.com/oZlUche/packsoudc/pull/1897) | `collab/mod-51-ambush-start-r1` |
-| claude-2 | [MOD-52 借势升级供选到实际回耐](模块化核查与分批改造.md#m52) | MOD-48 后，独立取 [#1885](https://github.com/oZlUche/packsoudc/pull/1885) 1d22d3567 | `collab/mod-52-momentum-rest-r1` |
+| claude-2 | [MOD-52 借势升级供选到实际回耐](模块化核查与分批改造.md#m52) | 已交 [#1913](https://github.com/oZlUche/packsoudc/pull/1913)，MOD-48 后，独立取 [#1885](https://github.com/oZlUche/packsoudc/pull/1885) 1d22d3567 | `collab/mod-52-momentum-rest-r1` |
 | claude-3 | [MOD-53 乘机持牌到首次自主命中](模块化核查与分批改造.md#m53) | [已交](../acceptance.md#pack-fight) [#1900](https://github.com/oZlUche/packsoudc/pull/1900) | `collab/mod-53-seize-hit-r1` |
 | claude-3 | [MOD-54 游走升级到实付攻击补层](模块化核查与分批改造.md#m54) | [已交](../acceptance.md#pack-fight) [#1902](https://github.com/oZlUche/packsoudc/pull/1902) | `collab/mod-54-scurry-growth-r1` |
 | claude-2 | [MOD-55 轻步实持与假退共用背包开场](模块化核查与分批改造.md#m55) | MOD-52 后，独立取 [#1898](https://github.com/oZlUche/packsoudc/pull/1898) 28f53c46e | `collab/mod-55-pack-feint-r1` |
 | claude-3 | [MOD-56 偷袭与迎战按实际乘机份数开战](模块化核查与分批改造.md#m56) | 已交 [#1906](https://github.com/oZlUche/packsoudc/pull/1906)，首单可领，独立取 [#1897](https://github.com/oZlUche/packsoudc/pull/1897) a20a83a97 | `collab/mod-56-ambush-seize-r1` |
 | claude-3 | [MOD-57 选单到真实偷取池的一次确认](模块化核查与分批改造.md#m57) | 已交 [#1908](https://github.com/oZlUche/packsoudc/pull/1908)，MOD-56 后，独立取 [#1894](https://github.com/oZlUche/packsoudc/pull/1894) 04ae68418 | `collab/mod-57-choice-pool-r1` |
 | claude-3 | [MOD-58 游走补层与假退必闪共用事件](模块化核查与分批改造.md#m58) | 已交 [#1909](https://github.com/oZlUche/packsoudc/pull/1909)，MOD-57 后，独立取 [#1902](https://github.com/oZlUche/packsoudc/pull/1902) 3206884c9 | `collab/mod-58-scurry-feint-r1` |
-| claude-3 | [MOD-59 求饶成交与共享次数统一记账](模块化核查与分批改造.md#m59) | MOD-58 后，独立取 [#1870](https://github.com/oZlUche/packsoudc/pull/1870) ccf87f129 | `collab/mod-59-ransom-ledger-r1` |
+| claude-3 | [MOD-59 求饶成交与共享次数统一记账](模块化核查与分批改造.md#m59) | 已认领 [#1912](https://github.com/oZlUche/packsoudc/pull/1912)，MOD-58 后，独立取 [#1870](https://github.com/oZlUche/packsoudc/pull/1870) ccf87f129 | `collab/mod-59-ransom-ledger-r1` |
 | claude-2 | [MOD-60 逃跑去向与共享行动次数](模块化核查与分批改造.md#m60) | MOD-55 后，独立取 [#1907](https://github.com/oZlUche/packsoudc/pull/1907) 87135603f | `collab/mod-60-escape-ledger-r1` |
 | claude-3 | [MOD-61 开战与背包升级共用行动账本](模块化核查与分批改造.md#m61) | MOD-59 后，独立取 [#1906](https://github.com/oZlUche/packsoudc/pull/1906) b68733b2f | `collab/mod-61-battle-ledger-r1` |
 | claude-3 | [MOD-62 识破实持与首次受击减伤](模块化核查与分批改造.md#m62) | MOD-61 后，独立取 [#1902](https://github.com/oZlUche/packsoudc/pull/1902) 3206884c9 | `collab/mod-62-see-through-r1` |
+| claude-3 | [MOD-63 真实偷取后的升级资格与休息补次](模块化核查与分批改造.md#m63) | MOD-62 后，独立取 [#1908](https://github.com/oZlUche/packsoudc/pull/1908) 0a7082228 | `collab/mod-63-theft-growth-r1` |
+| claude-2 | [MOD-64 预查后的搜索风险与换装共用记录](模块化核查与分批改造.md#m64) | MOD-60 后，独立取 [#1879](https://github.com/oZlUche/packsoudc/pull/1879) f0da96514 | `collab/mod-64-search-gear-r1` |
 
 ## 原有开发路线
 
@@ -182,7 +184,7 @@
 <a id="trials"></a>
 ## 三线接单顺序与二线续单
 
-[三线 #1683](https://github.com/oZlUche/packsoudc/pull/1683) 指定 T01 → T02 → T03 → T04 → T06 → T08 → T10 → T13 → T15 → T18 → T20 → T23 → T26 → T28 → T29 → T31 → T34 → MOD-06 → MOD-09 → MOD-12 → T36 → T38 → T39 → MOD-15 → MOD-17 → MOD-19 → MOD-20 → MOD-21 → MOD-23 → MOD-24 → MOD-25 → MOD-30 → MOD-31 → MOD-32 → MOD-35 → MOD-36 → MOD-37 → MOD-39 → MOD-40 → MOD-41 → MOD-42 → MOD-43 → MOD-44 → MOD-45 → MOD-47 → MOD-49 → MOD-50 → MOD-51 → MOD-53 → MOD-54 → MOD-56 → MOD-57 → MOD-58 → MOD-59 → MOD-61 → MOD-62。T05 → T09 → T11 → T12 → T14 → T16 → T21 → T24 → T27 → MOD-02 → MOD-05 → MOD-08 → MOD-11 → T30 → T32 → MOD-16 → MOD-18 → MOD-22 → MOD-26 → MOD-28 → MOD-33 → MOD-34 → MOD-38 → MOD-46 → MOD-48 → MOD-52 → MOD-55 → MOD-60 仅二线领取。一线在 L1-23 后依次接 T07、T19、T22、T25、T17、MOD-01、MOD-03（A1、A2 已交）、MOD-04、MOD-07、MOD-10、MOD-13、MOD-14、T35、T37、MOD-27。均为 r1，T 系列按[共同设计](可选挑战.md)交件，MOD 系列按各卡指定基线与文件清单交接，不整支叠加。实际持有人按远端认领核实。
+[三线 #1683](https://github.com/oZlUche/packsoudc/pull/1683) 指定 T01 → T02 → T03 → T04 → T06 → T08 → T10 → T13 → T15 → T18 → T20 → T23 → T26 → T28 → T29 → T31 → T34 → MOD-06 → MOD-09 → MOD-12 → T36 → T38 → T39 → MOD-15 → MOD-17 → MOD-19 → MOD-20 → MOD-21 → MOD-23 → MOD-24 → MOD-25 → MOD-30 → MOD-31 → MOD-32 → MOD-35 → MOD-36 → MOD-37 → MOD-39 → MOD-40 → MOD-41 → MOD-42 → MOD-43 → MOD-44 → MOD-45 → MOD-47 → MOD-49 → MOD-50 → MOD-51 → MOD-53 → MOD-54 → MOD-56 → MOD-57 → MOD-58 → MOD-59 → MOD-61 → MOD-62 → MOD-63。T05 → T09 → T11 → T12 → T14 → T16 → T21 → T24 → T27 → MOD-02 → MOD-05 → MOD-08 → MOD-11 → T30 → T32 → MOD-16 → MOD-18 → MOD-22 → MOD-26 → MOD-28 → MOD-33 → MOD-34 → MOD-38 → MOD-46 → MOD-48 → MOD-52 → MOD-55 → MOD-60 → MOD-64 仅二线领取。一线在 L1-23 后依次接 T07、T19、T22、T25、T17、MOD-01、MOD-03（A1、A2 已交）、MOD-04、MOD-07、MOD-10、MOD-13、MOD-14、T35、T37、MOD-27。均为 r1，T 系列按[共同设计](可选挑战.md)交件，MOD 系列按各卡指定基线与文件清单交接，不整支叠加。实际持有人按远端认领核实。
 
 | 指定线程 | 任务 | 何时可接 | 唯一分支 |
 |---|---|---|---|

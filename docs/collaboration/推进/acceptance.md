@@ -2,6 +2,13 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="reserve65"></a>
+## 12 月 17 日 · 扩充储备与借势交接
+
+[发布表](发布/README.md#mod-batches) · [储备与批次](发布/任务储备.md#reserve65) · [开工基线与复跑](../../reports/testing/2026-12-17-module-reserve.md)。一线 5。二线 [#1913](https://github.com/oZlUche/packsoudc/pull/1913) 接 52 后余 2，55、60 后补 64 到 3。三线 [#1912](https://github.com/oZlUche/packsoudc/pull/1912) 接 59 后余 2，61、62 后补 63 到 3。63 从储备移出。65～68 仅登记在批次 `DEV-20261217-R65`，新会话未报到。29、69～72 仍未派，T33 等目录配件。两项巡检按同一批次核对，不重复请求。
+
+**答二线 MOD-52**　玩家侧只显示实际回复，满耐不报新增耐力，证据保留应回、实回和截断。card.momentum 只管供选，未改实持时不令开战方案过期。dodge.lean 改变有效效果或实持变化须重取方案。开战至结束期间拒绝新升级、选牌和跳过，保留权益到战后背包，原测试要改。已交[检验线](../qa/未解决区/QA-Entrust-Coverage.md#momentum52)独立复核，开发线按发布顺序继续。
+
 <a id="escape-growth"></a>
 ## 12 月 17 日 · 逃跑选单、真实偷取与普通开战
 
