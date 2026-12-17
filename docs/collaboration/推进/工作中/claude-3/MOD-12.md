@@ -66,7 +66,8 @@ Mod12Gate.escape_view / escape / rechallenge / steal_view / steal / pick / won_c
 | `godot --headless --path . --script res://tests/run_tests.gd -- test_mod_12` | 1 套件 80 项断言通过 | 0 |
 | L1-19 `4bd2d9b4b` 临时副本跑探针 `-- test_mod12_probe_bags` | 12 项通过（探针已删） | 0 |
 | 告警（warnings.sh 同步骤，收集器先等 25 s） | 3 条全是基线 `tools/field_kit/bake.gd` INTEGER_DIVISION，新增 0 | — |
-| 快速层 `bash tools/test.sh`（分离 worktree） | 见补记 | — |
+| 快速层 `bash tools/test.sh`（分离 worktree，`6f7a010e6`） | 68961 项断言 1 项未过：依赖方向检查（core 不许出现界面类名）抓到 `Mod12Run.HOST_POINTS` 文字里写了界面类名；已改成文件路径（见下行），其余全过；另有 5 条基线「child window exclusive」ERROR 与 3 条 bake.gd 告警。第一次跑因与其他 Godot 同时跑超过 1800 s 上限被杀，重跑才出结果 | 1 |
+| 修后重跑 `test_layering` / `test_mod_12`（`a.k.a. 新可测 SHA`） | 通过 12 项 / 80 项 | 0 |
 
 ### 构造 / 真实 / 未接
 

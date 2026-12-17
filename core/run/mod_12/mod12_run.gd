@@ -17,7 +17,7 @@ const HOST_POINTS := [
 	{"at": "GameFlow.steal", "use": "Mod12Gate.steal(run, cfg, v)"},
 	{"at": "GameFlow.steal_pick", "use": "Mod12Gate.pick(run, cfg, key) (a paid offer always settles)"},
 	{"at": "RunState hooks won_corpse (run_state.gd P07-L1-17)", "use": "Mod12Gate.won_corpse(run, cfg, node, corpse)"},
-	{"at": "PrebattleScreen / P07FourSecondPanel.for_page", "use": "Mod12Gate.four_second(run, cfg, node)"},
+	{"at": "the prebattle page, four-second panel for_page (ui/game/p07_four_second_panel.gd)", "use": "Mod12Gate.four_second(run, cfg, node)"},
 	{"at": "GameFlow.begin (after P07EncounterActions.start)", "use": "Mod12Run.stamp(run, cfg)"},
 	{"at": "RunState.to_dict / from_dict (this base does not save module_inputs)", "use": "d['mod12'] = Mod12Run.save_of(run); Mod12Run.load_into(run, d.get('mod12'))"},
 ]
