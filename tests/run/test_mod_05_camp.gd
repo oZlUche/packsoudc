@@ -106,9 +106,27 @@ static func run_after_run(t: TestCase) -> void:
 	t.check(all.all(func(r): return r["run"]), "all run by default")
 	var off := R.after_run(K.snapshot({K.COMMISSIONS: false, K.NURSERY: false}), facts)
 	var ran := off.filter(func(r): return r["run"]).map(func(r): return r["action"])
-	t.eq(ran, ["barter.after_run"], "commission + nursery steps skipped")
+	t.eq(ran, ["commission.arrive", "barter.after_run"], "commission + nursery steps skipped; arrival is a required fact (MOD-10)")
 	var casual := R.after_run(K.snapshot(), {"formal": false, "visible": false, "nursery_open": true})
 	t.eq(casual.filter(func(r): return r["run"]).map(func(r): return r["action"]), ["commission.merge", "barter.after_run"], "host conditions kept")
+
+
+## QA-Entrust-Coverage#mod10-a2：结算诊断与 MOD-10 必需表 / 可选键判定逐项一致（两张表再分叉就红）
+static func run_after_run_matches_mod10(t: TestCase) -> void:
+	var M := preload("res://core/run/mod_10/mod10_settle.gd")
+	var all_off := {}
+	for row in K.KEYS:
+		all_off[String(row["key"])] = false
+	var facts := {"formal": true, "visible": true, "nursery_open": true}
+	for cfg in [{}, {K.COMMISSIONS: false}, {K.COMMISSIONS: false, K.NURSERY: false, K.BARTER: false}, all_off]:
+		var snap: Dictionary = K.snapshot(cfg)
+		var on := func(key: String) -> bool: return K.on(snap, key)
+		for r in R.after_run(snap, facts):
+			var id := String(r["action"])
+			t.check(not M.step(id).is_empty(), "MOD-10 lists %s" % id)
+			t.eq(bool(r["run"]), M.runs(id, on), "%s same as MOD-10 (%s)" % [id, cfg.keys()])
+	t.eq(R.allow(K.snapshot(all_off), "commission.arrive")["ok"], true, "arrival never waits for a key")
+	t.eq(R.after_run(K.snapshot(all_off), {"formal": false})[1], {"action": "commission.arrive", "run": false, "why": "host"}, "casual run: host condition only")
 
 
 static func run_commissions_off(t: TestCase) -> void:
