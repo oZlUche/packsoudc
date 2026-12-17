@@ -34,7 +34,7 @@ const ACTIONS: Dictionary = {
 		"check": "GameFlow.facility_open(market)", "submit": ""},
 	"market.buy": {"key": K.MARKET, "phase": CONSUME, "off": OFF_REFUSE, "facility": true,
 		"check": "GameFlow.buy_listed / buy_listed_n / buy_market", "submit": "Market.buy + save_meta"},
-	"market.sell": {"key": K.MARKET, "phase": CONSUME, "off": OFF_REFUSE, "facility": true,
+	"market.sell": {"key": K.SELL, "phase": CONSUME, "off": OFF_REFUSE, "facility": false,
 		"check": "GameFlow.sell_item / sell_bag / sell_selected", "submit": "warehouse.remove + earn_funds + save_meta"},
 	"barter.paid": {"key": K.BARTER, "phase": CONSUME, "off": OFF_REFUSE, "facility": true,
 		"check": "GameFlow.refresh_market", "submit": "Market.refresh + save_meta"},
@@ -102,7 +102,8 @@ const SIDE: Dictionary = {
 }
 
 ## 键关就把设施页关上的键（其余键只停自己的动作：补箭、换货、吃饭、研究关了页面照开，已学照看）
-const CLOSES: Array[String] = [K.MARKET, K.ALCHEMY, K.SMITHY, K.NURSERY, K.CANTEEN_COOK]
+## MOD-07：苗圃停用后已解锁的仍可只读查看（MOD-05 A2 第 2 条），不关页；锻造关了补箭开着仍进铁匠铺只看补箭（第 5 条，宿主判）
+const CLOSES: Array[String] = [K.MARKET, K.ALCHEMY, K.SMITHY, K.CANTEEN_COOK]
 
 ## 一局结算里营地相关步骤的原顺序（GameFlow._settle_run），交 MOD-10 复用同一判断
 const AFTER_RUN: Array[String] = ["commission.merge", "commission.arrive", "nursery.advance", "commission.board", "barter.after_run"]

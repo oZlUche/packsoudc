@@ -11,7 +11,7 @@ static func run_snapshot_defaults(t: TestCase) -> void:
 	for key in K.keys():
 		t.check(K.on(s, key), "default on: " + key)
 		t.eq(s["keys"][key]["source"], K.SRC_DEFAULT, "source default: " + key)
-	t.eq(K.keys().size(), 11, "11 keys")
+	t.eq(K.keys().size(), 12, "12 keys (MOD-07: camp.sell)")
 	t.check(K.on(s, "camp.not_mine"), "unregistered key stays baseline")
 
 
@@ -26,9 +26,10 @@ static func run_snapshot_cfg_and_legacy(t: TestCase) -> void:
 	t.eq(K.why(s, K.BARTER), K.WHY_NEEDS + K.MARKET, "barter why needs")
 	t.check(K.on(s, K.NURSERY), "bad value -> default")
 	t.eq(s["keys"][K.NURSERY]["note"], K.WHY_BAD, "bad value noted")
-	t.check(not K.on(s, K.CANTEEN_EAT), "legacy meal off -> eat off")
-	t.eq(s["keys"][K.CANTEEN_EAT]["source"], K.SRC_LEGACY, "legacy source")
-	t.eq(K.why(s, K.COMMISSIONS), K.WHY_LEGACY_OFF, "legacy commission off")
+	# MOD-07（acceptance#camp-map-progress 第 3 条）：旧 meal、commission 只管局内，不再映射到营地
+	t.check(K.on(s, K.CANTEEN_EAT), "legacy meal off no longer turns camp eating off")
+	t.eq(s["keys"][K.CANTEEN_EAT]["source"], K.SRC_DEFAULT, "camp eating stays default")
+	t.eq(K.why(s, K.COMMISSIONS), K.WHY_ON, "legacy commission off no longer maps to camp")
 	t.eq(s["unknown"], {"camp.future": true}, "unknown kept")
 	var s2: Dictionary = K.snapshot({K.CANTEEN_EAT: true}, {"meal": false})
 	t.check(K.on(s2, K.CANTEEN_EAT), "independent key wins over legacy")
@@ -49,7 +50,9 @@ static func run_market_off(t: TestCase) -> void:
 	t.check(not buy["ok"], "buy refused")
 	t.eq(buy["effect"], R.OFF_REFUSE, "buy refuse")
 	t.eq(buy["why"], K.WHY_OFF, "buy why")
-	t.check(not R.allow(s, "market.sell")["ok"], "sell refused")
+	t.check(R.allow(s, "market.sell")["ok"], "MOD-07: sell is independent of the market")
+	t.check(not R.allow(K.snapshot({K.SELL: false}), "market.sell")["ok"], "camp.sell off refuses selling")
+	t.check(R.allow(K.snapshot({K.SELL: false}), "market.buy")["ok"], "camp.sell off still buys")
 	t.eq(R.allow(s, "barter.after_run")["effect"], R.OFF_SKIP, "free restock skipped (no draw)")
 	var f: Dictionary = R.facility(s, "market", {"gated": false})
 	t.check(not f["open"], "market page closed")

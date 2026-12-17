@@ -1281,6 +1281,8 @@ const TEXT := {
 	# core/run/run_hooks.gd
 	"log.no_skill": {"zh": "没有技能", "en": "No skill"},
 	"log.skill_off": {"zh": "主动技能未启用", "en": "Active skills are off"},
+	"camp.off": {"zh": "这项服务没有开启", "en": "This service is off"},
+	"camp.no_meal_note": {"zh": "本趟不自动用餐，已备餐食会保留", "en": "No meal this trip; the prepared meal is kept"},
 	"log.no_belt": {"zh": "没有腰带", "en": "You have no Belt"},
 	# core/run/run_state.gd
 	"log.load_line": {"zh": "负重 %d / %d　%s", "en": "Load %d / %d · %s"},

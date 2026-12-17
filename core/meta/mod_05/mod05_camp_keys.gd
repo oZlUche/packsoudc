@@ -9,6 +9,7 @@ extends RefCounted
 const VERSION := 1
 
 const MARKET := "camp.market"
+const SELL := "camp.sell"     # MOD-07 落实 acceptance#camp-map-progress 第 2 条：仓库卖出独立，默认沿用现状
 const BARTER := "camp.barter"
 const ALCHEMY := "camp.alchemy"
 const SMITHY := "camp.smithy"
@@ -39,6 +40,8 @@ const KEYS: Array[Dictionary] = [
 	{"key": MARKET, "default": true, "deps": [], "service": "Market", "facility": "market",
 		"owner": ["meta.market_stock", "meta.market_refreshes", "meta.funds(spend/earn)"],
 		"inputs": "MarketRules, ItemDatabase, warehouse", "outputs": "funds, warehouse items"},
+	{"key": SELL, "default": true, "deps": [], "service": "MetaState.sell_*", "facility": "",
+		"owner": ["meta.warehouse(remove)", "meta.funds(earn)"], "inputs": "uid(s), sell_ratio", "outputs": "funds"},
 	{"key": BARTER, "default": true, "deps": [MARKET], "service": "Market.refresh/restock", "facility": "market",
 		"owner": ["meta.market_stock", "meta.market_refreshes"],
 		"inputs": "MarketRules, BagPool, market rng", "outputs": "new stock"},
@@ -63,10 +66,8 @@ const KEYS: Array[Dictionary] = [
 ]
 
 ## 旧键（RunState module_switches，RunModules id）→ 新键。独立键已配置时以独立键为准。
-const LEGACY: Dictionary = {
-	"meal": CANTEEN_EAT,
-	"commission": COMMISSIONS,
-}
+## MOD-07 落实第 3 条：旧 meal、commission 只管局内，不再映射到营地吃饭与委托（表留空，读法保留）
+const LEGACY: Dictionary = {}
 
 
 static func keys() -> Array[String]:
