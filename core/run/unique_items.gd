@@ -22,7 +22,7 @@ static func owned_ids(meta: MetaState, run: RunState = null, items: ItemDatabase
 			_add_id(out, e.get("id", ""), items)
 	if run != null:
 		_add_insts(out, run._owned_now())
-		var stored := NodeStorageModule.of(run)
+		var stored := run.modules.get(NodeStorageModule.ID) as NodeStorageModule
 		if stored != null:
 			for k in stored.nodes:
 				_add_insts(out, stored.nodes[k])

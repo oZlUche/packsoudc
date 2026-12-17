@@ -22,12 +22,12 @@ signal tutorial_ask
 @warning_ignore("unused_signal")
 signal empty_slot_settled
 
-## 出发前按 ID 设置，例如 `module_switches = {"wear": false}`。续玩沿用存档。
-## Set overrides before departure. Resuming a run uses its saved settings.
+## 开局和续玩均按当前设置。修改后用 save_settings() 保存，局中切换用 set_module_enabled()。
+## New and resumed runs follow current settings. Save edits with save_settings() or toggle live with set_module_enabled().
 ## false 禁用，true 或省略沿用章节与难度清单。请使用布尔值，字符串会被当作关闭。
 ## false disables a module. true or omission follows the chapter and difficulty. Strings disable it.
 ##
-## 标准模块，仅开局设置 / Standard modules, set before departure only
+## 标准模块，均可暂停 / Standard modules, all pausable
 ## [code]safe[/code] 撤离点托付 / Extraction safekeeping[br]
 ## 托付的物品即使战败也能带回。 Entrusted items return to base even on defeat.
 ##
@@ -55,14 +55,14 @@ signal empty_slot_settled
 ## [code]level[/code] 局内升级 / In-run leveling[br]
 ## 管理本局经验、升级选牌和祷告，局外科技另管。 Controls run XP, level-up card choices and prayers. Base research is separate.
 ##
-## 难度机制，仅开局设置 / Difficulty mechanics, set before departure only
+## 难度机制，均可暂停 / Difficulty mechanics, all pausable
 ## [code]hunters[/code] 猎手追击 / Hunter encounters[br]
 ## 控制难度配置的猎手生成、移动和遭遇，普通敌人另管。 Controls hunter spawns, movement and encounters for this difficulty. Regular enemies are separate.
 ##
 ## [code]erosion[/code] 地图侵蚀 / Map erosion[br]
 ## 控制侵蚀扩散、预警和受侵蚀节点效果，出征时限见 countdown。 Controls erosion spread, warnings and affected node effects. For the run limit, see countdown.
 ##
-## 也可在局中暂停和恢复 / Also pausable and resumable during a run
+## 其他标准模块，均可暂停 / Other standard modules, all pausable
 ## [code]wear[/code] 战后耐久消耗 / Post-battle wear[br]
 ## 暂停时参战供给品不扣使用次数，已消耗的次数不返还。 Items used to supply a battle keep their remaining charges while paused. Spent charges stay spent.
 ##
@@ -77,7 +77,11 @@ signal empty_slot_settled
 ##
 ## [code]food[/code] 局内进食 / Eating during a run[br]
 ## 暂停时不能吃道具，已吃食物的效果暂停、剩余步数冻结。 Pausing blocks eating and suspends food effects without consuming their remaining action points.
-var module_switches: Dictionary = {}
+var module_switches: Dictionary:
+	get:
+		return settings.module_switches
+	set(value):
+		settings.module_switches = value.duplicate()
 
 var items: ItemDatabase = null
 var enemies: EnemyDatabase = null
@@ -500,12 +504,35 @@ func continue_target() -> ChapterDef:
 	return null
 
 
+## 更新当前局与后续局共用的配置。保存失败时不改当前局。
+## Persist the preference before changing the live run. An absent module stays absent.
+func set_module_enabled(mid: StringName, enabled: bool) -> bool:
+	if mid == &"":
+		return false
+	var known := RunRegistry.has_type(&"run_module", mid) or not RunModules.standard({}, mid).is_empty()
+	if not known and (run == null or not run.modules.has(mid)):
+		return false
+	var previous := module_switches.duplicate()
+	module_switches[String(mid)] = enabled
+	if not save_settings():
+		module_switches = previous
+		return false
+	if run != null and not run.is_over():
+		var in_encounter := run.events != null and run.events.pending.has("hunter")
+		run.set_module_enabled(mid, enabled)
+		if mid == &"hunters" and ((not enabled and in_encounter and screen == Screen.EVENT) or (enabled and screen == Screen.MAP and run.events.pending.has("hunter"))):
+			_flush()
+		elif not enabled and ((mid == SafeModule.ID and screen == Screen.SAFE) or (mid == AltarModule.ID and screen == Screen.ALTAR)):
+			hide_overlay()
+	return true
+
+
 ## 有存档就读档接着玩；没有返回 false（统一教程：不再顺手开下一张教程）
 func continue_run() -> bool:
 	if newer_slot > 0:
 		return false
 	var report := SaveReport.new()     # 173：对账、挪位、打捞 —— 记进这一位的 last_repair.json
-	var state := RunSave.read(items, enemies, sets, save_path, report)
+	var state := RunSave.read(items, enemies, sets, save_path, report, module_switches)
 	if state == null and RunSave.exists(save_path):
 		var salvaged := _salvage_run(report)
 		if slots != null:
@@ -1522,12 +1549,12 @@ func deliver_letter(node: MapNode) -> Array:
 
 ## 一局结算：这一局记下的委托进度并进局外（现场的照记，带回的看撤离 / 托付）
 func _merge_commissions() -> void:
-	var mod := CommissionModule.of(run) if run != null else null
+	var mod := run.modules.get(CommissionModule.ID) as CommissionModule if run != null else null
 	if mod == null or not mod.is_active():
 		return
-	var safe := SafeModule.of(run)
+	var safe := run.modules.get(SafeModule.ID) as SafeModule
 	var entrusted := safe != null and not safe.sealed.is_empty()
-	if run.selected_faith != &"" and formal_run():
+	if not mod.paused and run.selected_faith != &"" and formal_run():
 		mod.on_faith_run()     # 396：万神院的引导委托「奉着神出征」（第九节：战败也算；一步没走的不算，和拜访一样）
 	last_commissions = Commissions.merge_run(meta, mod.rows, result.is_extracted(), entrusted, items)
 	last_commissions["rows"] = mod.rows.duplicate(true)
@@ -1770,6 +1797,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		meta.spend_funds(cost)     # 285：收费预设的钱付给军需官，不进这一局
 	if ticket_used:
 		meta.spend_ticket(preset_ticket)     # 285：券交给军需官，不退
+	if MealModule.of(state) == null:
+		state.module_inputs.erase(MealModule.ID)
 	var ate := MealModule.of(state) != null and MealModule.of(state).has_meal()
 	if ate and meal_mode == MEAL_CELLS:
 		meta.canteen.load_cells(meal_cells)     # 383：自动复用 / 应用配方 —— 这一刻才从食材仓库摆进锅
@@ -2551,7 +2580,8 @@ func _adopt(state: RunState) -> void:
 	# 基线：按角色（读档回来只有 id，在这里找回）；没角色用持有方给的
 	state.hunter_defs = hunter_defs
 	state.faith_defs = faith_defs
-	var crafting := CraftingModule.of(state)     # 101：合成是一局的模块（配方表是内容，持有方给）
+	state.module_inputs[CraftingModule.ID] = {"recipes": recipes}
+	var crafting := state.modules.get(CraftingModule.ID) as CraftingModule     # 101：合成是一局的模块（配方表是内容，持有方给）
 	if crafting != null:
 		crafting.recipes = recipes
 		if not crafting.done.is_connected(_on_crafted):

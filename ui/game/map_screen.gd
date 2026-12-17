@@ -744,7 +744,7 @@ func _adopt() -> void:
 		_note("　原地等待：%s −%d" % [Glossary.COUNTDOWN_WORD, actions])
 		_after_move())
 	_run.travel.refused.connect(_on_refused)
-	var lvm := LevelModule.of(_run)
+	var lvm := _run.modules.get(LevelModule.ID) as LevelModule
 	if lvm != null:
 		lvm.leveled.connect(func(_lv: int): _maybe_level_pick.call_deferred())     # 372：在地图上升了级（走进更深一环）
 		lvm.gifted.connect(_on_card_gift)     # 作者 12-05：牌直接给的道具：弹窗，东西在地上
@@ -768,7 +768,11 @@ func _adopt() -> void:
 		if _run.encumbrance != null:
 			_note("负重变成「%s」%s" % [_run.encumbrance.name_of(lv), "：" + _run.encumbrance.effect_text(lv) if lv > 0 else ""])
 			_hud_host.notice(UiText.t("notice.encumbrance") % _run.encumbrance.name_of(lv)))
-	_run.module_enabled_changed.connect(func(_mid: StringName, _enabled: bool): _refresh_hud())
+	_run.module_enabled_changed.connect(func(_mid: StringName, _enabled: bool):
+		_refresh_hud()
+		_refresh_erosion_view()
+		_refresh_hunter_marks()
+		_refresh_skills())
 	var buff_mod := _run.modules.get(BuffModule.ID) as BuffModule     # 101：一局里拿到的 buff 在模块里
 	if buff_mod != null:
 		buff_mod.buffs_changed.connect(_refresh_hud)
@@ -779,45 +783,45 @@ func _adopt() -> void:
 	_run.skills.changed.connect(func():
 		_refresh_skills()
 		_refresh_hud())
-	var countdown := CountdownModule.of(_run)     # 101：倒计时是一局的模块，数与信号都在它身上
-	if countdown != null and countdown.penalty_steps() > 0:     # 094：超带换的倒计时
+	var countdown := _run.modules.get(CountdownModule.ID) as CountdownModule     # 101：倒计时是一局的模块，数与信号都在它身上
+	if countdown != null and not countdown.paused and countdown.penalty_steps() > 0:     # 094：超带换的倒计时
 		_note("[color=#f0ad4e]　带入超出预算 %d：倒计时 −%d[/color]" % [countdown.over_value(), countdown.penalty_steps()])
 	for note in flow.take_notes():     # 088：开局拿到的特殊道具（望远镜）等通知
 		_note("[color=#f0ad4e]　%s[/color]" % note)
 	_run.faith_power.changed.connect(func(_id: StringName, _p: int):
 		_refresh_hud())
 	_refresh_skills()
-	var node_storage := NodeStorageModule.of(_run)     # 101：按点暂存是一局的模块，信号在它身上
+	var node_storage := _run.modules.get(NodeStorageModule.ID) as NodeStorageModule     # 101：按点暂存是一局的模块，信号在它身上
 	if node_storage != null:
 		node_storage.dropped.connect(func(node_id: int, items: Array):
 			_note("　离开点 %d：地上的 %s留在了那里（回来能拿）" % [node_id, StorageWarning.describe(items)]))
 		node_storage.restored.connect(func(node_id: int, items: Array):
 			_note("　回到点 %d：留在这里的 %d 件回到了地上" % [node_id, items.size()]))
 	_run.loot_cleared.connect(_after_move)     # 084：没拿的战利品没了（拿完了、或走了），「回到这个点」跟着灰
-	var crafting := CraftingModule.of(_run)     # 101：合成是一局的模块
+	var crafting := _run.modules.get(CraftingModule.ID) as CraftingModule     # 101：合成是一局的模块
 	if crafting != null:
 		crafting.done.connect(func(detail: Dictionary):
 			for line in detail.get("log", []):
 				_note("　" + String(line)))
 	# 猎手（071）：进了感知范围提示一句；动了就重画标记；被赶回上一个点。140 R-23：直接接猎手系统
-	if _run.hunters != null:
-		_run.hunters.sensed.connect(func(h: Hunter):
-			var def: HunterDef = _run.hunters.def_of(h)
-			var seen := _run.hunters.visible_hunters().has(h)
+	if _run.retained_hunters != null:
+		_run.retained_hunters.sensed.connect(func(h: Hunter):
+			var def: HunterDef = _run.retained_hunters.def_of(h)
+			var seen := _run.retained_hunters.visible_hunters().has(h)
 			_note("[color=#d9534f]　附近有动静……%s[/color]" % ("（" + def.display_name + "）" if def != null and seen else ""))
 			_hud_host.notice(UiText.t("notice.hunter_sensed"), true))
-		_run.hunters.changed.connect(_refresh_hunter_marks)
-		_run.hunters.player_expelled.connect(func(to: int):
+		_run.retained_hunters.changed.connect(_refresh_hunter_marks)
+		_run.retained_hunters.player_expelled.connect(func(to: int):
 			_note("[color=#d9534f]　被赶回了点 %d[/color]" % to)
 			_hud_host.notice(UiText.t("notice.expelled"), true)
 			_view.current_id = to
 			_after_move())
-	var meal := MealModule.of(_run)     # 355：饱腹快没了提醒一次；没了说一句（加成失效）
+	var meal := _run.modules.get(MealModule.ID) as MealModule     # 355：饱腹快没了提醒一次；没了说一句（加成失效）
 	if meal != null:
 		meal.warned.connect(func(left: int): _hud_host.notice(UiText.t("notice.meal_warn") % left, true))
 		meal.ended.connect(func(): _hud_host.notice(UiText.t("notice.meal_end"), true))
 	# 侵蚀（075）：预警、推进、结算了、终局 —— 都写进日志，地图上垫色。直接接侵蚀场
-	var field := _run.travel.erosion
+	var field := _run.travel.retained_erosion
 	if field != null:
 		field.warned.connect(func(band: int, left: int):
 			_note("[color=#f0ad4e]　侵蚀预警：第 %d 档还有 %d 步就被侵蚀[/color]" % [band, left])
@@ -847,8 +851,8 @@ func _adopt() -> void:
 	_refresh_erosion_view()
 	# 绝对距离：把布局坐标按环距归一后交给 core（core 不认识布局）—— 大地之神【穿行】量「几个点的距离」、猎手的绝对度量都用它
 	_run.map_positions = _view.unit_positions()
-	if _run.hunters != null and _run.hunters.metric != null and _run.hunters.metric.mode == MapMetric.ABSOLUTE:
-		_run.hunters.metric.set_positions(_run.map_positions)
+	if _run.retained_hunters != null and _run.retained_hunters.metric != null and _run.retained_hunters.metric.mode == MapMetric.ABSOLUTE:
+		_run.retained_hunters.metric.set_positions(_run.map_positions)
 	_refresh_hunter_marks()
 	var ev := _run.events
 	ev.rewarded.connect(func(_n: MapNode, amount: int): _note("　进账 %d 币" % amount))
@@ -882,12 +886,12 @@ func _adopt() -> void:
 		countdown.notice.connect(func(text: String):
 			_note("[color=#d9534f]　" + text + "[/color]")     # 092
 			_hud_host.notice(text, true))     # 186：撤离点关了
-	var safe := SafeModule.of(_run)     # 101：保险箱是一局的模块，信号在它身上
+	var safe := _run.modules.get(SafeModule.ID) as SafeModule     # 101：保险箱是一局的模块，信号在它身上
 	if safe != null:
 		safe.closed.connect(func(n: int):
 			_note("[color=#c8a2ff]　托付出去 %d 件：交给接应的人，拿不回来了[/color]" % n)
 			_hud_host.notice(UiText.t("notice.safe_closed") % UiText.count(n, "unit.item")))
-	var altar := AltarModule.of(_run)     # 101：神坛是一局的模块，信号在它身上
+	var altar := _run.modules.get(AltarModule.ID) as AltarModule     # 101：神坛是一局的模块，信号在它身上
 	if altar != null:
 		altar.noted.connect(func(text: String):
 			_note("[color=#f0ad4e]　" + text + "[/color]")

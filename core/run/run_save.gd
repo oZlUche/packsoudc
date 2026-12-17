@@ -38,16 +38,16 @@ static func to_text(state: RunState) -> String:
 ## 读回来。章节按 id 从资产目录取；找不到、版本不对、文件坏了都返回 null，原因打进 push_warning。
 ## 173：主文件读不出来再试上一份（`.prev`）；两份都读不出来时，能捞的道具留在 [param report] 的 `salvage` 里
 static func read(items: ItemDatabase, enemies: EnemyDatabase, sets: SetDatabase = null, path: String = DEFAULT_PATH,
-		report: SaveReport = null) -> RunState:
+		report: SaveReport = null, current_switches: Variant = null) -> RunState:
 	var s: RunState = null
 	if FileAccess.file_exists(path):
 		MetaSave.backup_before_upgrade(path, RunState.SAVE_VERSION)
-		s = from_text(FileAccess.get_file_as_string(path), items, enemies, sets, report)
+		s = from_text(FileAccess.get_file_as_string(path), items, enemies, sets, report, current_switches)
 	var prev := AtomicFile.prev_path(path)
 	if s == null and FileAccess.file_exists(prev):
 		MetaSave.backup_before_upgrade(prev, RunState.SAVE_VERSION)
 		var fresh := SaveReport.new()
-		var older := from_text(FileAccess.get_file_as_string(prev), items, enemies, sets, fresh)
+		var older := from_text(FileAccess.get_file_as_string(prev), items, enemies, sets, fresh, current_switches)
 		if older != null:
 			s = older
 			if report != null:
@@ -59,7 +59,7 @@ static func read(items: ItemDatabase, enemies: EnemyDatabase, sets: SetDatabase 
 
 
 static func from_text(text: String, items: ItemDatabase, enemies: EnemyDatabase, sets: SetDatabase = null,
-		report: SaveReport = null) -> RunState:
+		report: SaveReport = null, current_switches: Variant = null) -> RunState:
 	var parsed = JSON.parse_string(text)
 	if not (parsed is Dictionary):
 		push_warning("RunSave: 存档不是合法的 JSON 对象")
@@ -80,7 +80,7 @@ static func from_text(text: String, items: ItemDatabase, enemies: EnemyDatabase,
 		report.stamp_saved = String(d.get("content_stamp", ""))
 		report.stamp_now = ContentPaths.content_stamp()
 	SaveReconcile.run(d, items, report)     # 173：删掉 / 改名的道具在这里对账，折的钱进钱包
-	return RunState.from_dict(d, chapter, items, enemies, sets, report)
+	return RunState.from_dict(d, chapter, items, enemies, sets, report, current_switches)
 
 
 ## 待定 2 A：这一局要作废了 —— 对账后把棋盘、地上、保险箱的道具字典捞进报告（退役的折钱记进 salvage_funds，进局外）

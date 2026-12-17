@@ -234,7 +234,7 @@ static func run_switches(t: TestCase) -> void:
 	t.check(not run.install_module(HunterMechanic.new()) and not run.install_module(ErosionMechanic.new()), "独立存档的难度机制同样受控")
 	t.check(not run.hooks.has(&"belt_grant"), "错误配置不接线")
 	t.check(HonorModule.of(run) != null, "军功还能独立运行")
-	t.check(not run.set_module_enabled(&"safe", false) and SafeModule.of(run) != null, "拒绝中途撤走容器")
+	t.check(run.set_module_enabled(&"safe", false) and SafeModule.of(run) == null, "暂停托付")
 	t.check(run.set_module_enabled(&"honor", false), "局中暂停")
 	run.pick_spawn(run.map.entry_ids[0])
 	var saved := run.to_dict()
@@ -266,6 +266,10 @@ static func run_switches(t: TestCase) -> void:
 		bare.pick_spawn(bare.map.entry_ids[0])
 		t.check(bare.modules.is_empty() and bare.to_dict().modules.is_empty(), "全关不造模块、不写模块进度")
 		t.check(bare.hooks.player_spec() != null, "骨架仍能编译玩家")
+		bare.travel.clock.spend(6)
+		t.check(bare.set_module_enabled(&"countdown", true), "开局未装，首次启用")
+		t.eq(CountdownModule.of(bare).spent(), 0, "首次启用从零开始")
+		t.eq(bare.modules.size(), 1, "首次启用不带出同级模块")
 		bare.dispose()
 	for m in roster:
 		flags[String(m.id())] = true
@@ -317,3 +321,116 @@ static func run_shared_chapter(t: TestCase) -> void:
 	t.check(first.module(&"buff") == null and not first.hooks.has(&"has_map_buff"), "第一局仍暂停")
 	first.dispose()
 	second.dispose()
+
+
+static func run_follow_config(t: TestCase) -> void:
+	t.begin("配置跟随 · 16 个模块全关、跨存退冻结、逐个恢复、当前空表恢复默认")
+	var hunters := preload("res://tests/run/test_hunters.gd")
+	var c := hunters._content()
+	var diff := hunters._difficulty([hunters._first_def(c).id] as Array[StringName])
+	diff.mechanics.append(ErosionMechanic.new())
+	var s := hunters._start(c, c.hunter_defs, diff)
+	s.hunters.spawn()
+	var h := s.hunters.alive()[0] as Hunter
+	h.node_id = s.travel.current_id
+	s.poke_hunters()
+	t.check(s.events.pending.has("hunter"), "起点有猎手遭遇")
+	s.travel.clock.spend(3)
+	var before := s.travel.erosion.actions_left()
+	var meal := MealModule.of(s)
+	meal.meal = {"count": 1}
+	meal.satiety = 4
+	LevelModule.of(s).xp = 7
+	var safe := SafeModule.of(s)
+	var inst := ItemInstance.create(c.items.get_def(&"shortsword"))
+	t.check(safe.inventory.try_add(inst, true), "托付物品入箱")
+	safe.lock()
+	var uid := inst.uid
+	var stored := ItemInstance.create(c.items.get_def(&"shortsword"))
+	var store_id := s.travel.current_id + 1
+	NodeStorageModule.of(s).nodes[store_id] = [stored]
+	var flags := {"hunters": false, "erosion": false}
+	for m in RunModules.standard():
+		flags[String(m.id())] = false
+	t.eq(flags.size(), 16, "完整清单")
+	var data := RunSave.to_text(s)
+	var back := RunSave.from_text(data, c.items, c.enemies, c.sets, null, flags)
+	back.difficulty = diff
+	back.hunter_defs = c.hunter_defs
+	back.install_modules()
+	t.check(back.events.pending.is_empty(), "暂停猎手让出事件槽")
+	t.check(back.hunters == null and back.travel.erosion == null, "两个难度机制都暂停")
+	t.check(not back.board.growth_locks, "暂停期间不锁棋盘")
+	for key in flags:
+		t.eq(back.module_status(key).reason, "paused", "%s 读档挂起" % key)
+	for hook in [&"commission_act", &"level_gain", &"extract_closed", &"entrust_open", &"bless_substitute", &"fight_hunter", &"belt_use", &"has_map_buff"]:
+		t.check(not back.hooks.has(hook), "%s 停止服务" % hook)
+	t.eq(back.hooks.level_gain(10), 0, "暂停不加经验")
+	t.check(back._owned_now().any(func(it): return it.uid == uid), "暂停仍保留托付归属")
+	var result := RunResult.estimate(back, false)
+	t.eq(result.destinations[uid].target, "entrusted", "战败仍结算已托付物品")
+	var snapshot := back.to_dict().modules as Dictionary
+	back.travel.clock.spend(30)
+	back.stepped.emit(1, &"wait")
+	back.leaving.emit(1)
+	back.arrived.emit(store_id, false)
+	back.events.battle_finished.emit(back.current_node(), BattleResult.new(), true)
+	t.eq(back.to_dict().modules, snapshot, "暂停期间信号不改模块状态")
+	t.check(back.set_module_enabled(&"countdown", true), "单独恢复倒计时")
+	t.eq(CountdownModule.of(back).spent(), 3, "不补扣暂停的 30 点")
+	back.travel.clock.spend(2)
+	t.eq(CountdownModule.of(back).spent(), 5, "恢复后继续扣")
+	t.check(back.hunters == null and back.travel.erosion == null, "其他模块仍冻结")
+	var again := RunSave.from_text(RunSave.to_text(back), c.items, c.enemies, c.sets, null, {})
+	again.difficulty = diff
+	again.hunter_defs = c.hunter_defs
+	again.install_modules()
+	t.eq(again.travel.erosion.actions_left(), before, "跨存退不补推侵蚀")
+	t.eq(again.hunters.step_count(), 3, "猎手按自身进度恢复")
+	t.eq(again.hunters.alive()[0].uid, h.uid, "猎手未重造")
+	t.eq(int(again.events.pending.get("hunter", -1)), h.uid, "原地点恢复遭遇")
+	t.eq(CountdownModule.of(again).spent(), 5, "不重复扣暂停时长")
+	t.eq(MealModule.of(again).satiety, 4, "保留饱腹度")
+	t.eq(LevelModule.of(again).xp, 7.0, "保留经验")
+	t.check(SafeModule.of(again).is_sealed(uid), "托付状态恢复")
+	t.eq(NodeStorageModule.of(again).stored_at(store_id)[0].uid, stored.uid, "节点物品保留")
+	for key in flags:
+		t.check(again.module_status(key).enabled, "%s 当前配置覆盖原存档" % key)
+		t.check(again.set_module_enabled(key, false) and not again.module_status(key).enabled, "%s 局中暂停" % key)
+		t.check(again.set_module_enabled(key, true) and again.module_status(key).enabled, "%s 局中恢复" % key)
+	again.set_module_enabled(&"node_storage", false)
+	again.travel.current_id = store_id
+	again.set_module_enabled(&"node_storage", true)
+	t.check(again.storage.has_item(stored.uid), "暂停时回到暂存点，恢复时原物落地")
+	t.check(NodeStorageModule.of(again).stored_at(store_id).is_empty(), "节点不再留副本")
+	again.travel.clock.spend(1)
+	t.eq(again.travel.erosion.actions_left(), before - 1, "恢复后侵蚀继续")
+	t.eq(again.hunters.step_count(), 4, "恢复后猎手继续")
+	s.dispose()
+	back.dispose()
+	again.dispose()
+
+
+static func run_config_restart(t: TestCase) -> void:
+	t.begin("配置跟随 · 独立设置文件和实际 GameFlow.continue_run")
+	var support := preload("res://tests/run/flow_support.gd")
+	var c := TestSupport.load_content("free_mode")
+	var prefix := "follow_modules"
+	var f := support.flow(c, prefix)
+	var s := f.begin(c.chapter, null, 1)
+	s.pick_spawn(s.map.entry_ids[0])
+	LevelModule.of(s).xp = 11
+	t.check(f.save(), "保存开启状态")
+	t.check(not f.set_module_enabled(&"levle", false), "拒绝拼错的 ID")
+	t.check(f.set_module_enabled(&"level", false), "改变配置并立即暂停")
+	var second := support.flow(c, prefix, 10000.0, null, true)
+	second.settings = GameSettings.load_from(second.settings_path)
+	t.check(second.continue_run() and LevelModule.of(second.run) == null, "重启后按关闭配置读取")
+	t.check(second.save(), "暂停后再存")
+	second.module_switches = {}
+	t.check(second.save_settings(), "清空覆盖")
+	var third := support.flow(c, prefix, 10000.0, null, true)
+	third.settings = GameSettings.load_from(third.settings_path)
+	t.check(third.continue_run(), "再次重启")
+	t.eq(LevelModule.of(third.run).xp, 11.0, "恢复原经验")
+	support.cleanup(prefix)

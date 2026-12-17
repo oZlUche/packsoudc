@@ -65,11 +65,15 @@ func has_meal() -> bool:
 
 ## 加成还在不在（饱腹 > 0）
 func is_fed() -> bool:
+	if paused:
+		return false
 	return has_meal() and satiety > 0
 
 
 ## 走到一个新节点：饱腹减 1。返回这一步之后还剩几点
 func step() -> int:
+	if paused:
+		return satiety
 	if not has_meal():
 		return 0
 	if satiety <= 0:
@@ -98,6 +102,8 @@ func _refresh() -> void:
 
 ## 395：这顿饭里器官的特性合计 {键: 数} —— 整局有效，不随饱腹失效（[OrganTraits]）
 func traits() -> Dictionary:
+	if paused:
+		return {}
 	return (meal.get("traits", {}) as Dictionary) if has_meal() and meal.get("traits", {}) is Dictionary else {}
 
 
@@ -111,6 +117,8 @@ func _pct(stat: StringName) -> float:
 
 ## 并进这一局的规则：负重上限（整数）、耐力上限与耐力回复（基线的加算 / 乘算）
 func modify(ctx: RunContext) -> void:
+	if paused:
+		return
 	if not has_meal():
 		return
 	if is_fed() or carry_grace:

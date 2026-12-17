@@ -98,13 +98,17 @@ func rules() -> LevelRules:
 	return LevelRules.load_rules()
 
 
+func _event_gain(n: int) -> int:
+	return roundi(gain(float(n), SRC_EVENT))
+
+
 func install(run: RunState) -> void:
 	if run == null:
 		return
 	_run = run
 	run.hooks.register(&"level_pray", pray)
 	run.hooks.register(&"level_prayers_left", prayers_left)
-	run.hooks.register(&"level_gain", func(n: int) -> int: return roundi(gain(float(n), SRC_EVENT)))
+	run.hooks.register(&"level_gain", _event_gain)
 	if run.events != null:
 		if not run.events.battle_finished.is_connected(_on_battle):
 			run.events.battle_finished.connect(_on_battle)
@@ -112,7 +116,7 @@ func install(run: RunState) -> void:
 			run.events.search_opened.connect(_on_search_opened)
 	if run.wallet != null:
 		run.wallet.bonus_pct = func(reason: StringName) -> float:
-			return EarthHeavenPerk.gold_pct(self) if EarthHeavenPerk.GOLD_REASONS.has(reason) else 0.0     # 大地之神【万象】
+			return EarthHeavenPerk.gold_pct(self) if not paused and EarthHeavenPerk.GOLD_REASONS.has(reason) else 0.0     # 大地之神【万象】
 	if run.travel != null and not run.travel.moved.is_connected(_on_moved):
 		run.travel.moved.connect(_on_moved)
 	if depth_reached < 0:
@@ -162,6 +166,8 @@ func mult() -> float:
 
 ## 加经验值：[param raw] 是没乘难度系数的数。返回实际加了多少（乘过的）
 func gain(raw: float, source: StringName, detail: String = "") -> float:
+	if paused:
+		return 0.0
 	if raw <= 0.0:
 		return 0.0
 	var got := raw * mult()
@@ -202,6 +208,8 @@ func is_humanist() -> bool:
 #region 选牌
 ## 还欠几次选牌（普通 + 质变位）
 func pending() -> int:
+	if paused:
+		return 0
 	return _regular_left() + _qual_left() + repicks_left() + (1 if NatureCyclePerk.choice_due(self) else 0) + (1 if EarthHeavenPerk.select_due(self) else 0)
 
 
@@ -223,6 +231,8 @@ func _repick_mode() -> String:
 ## 跟着旧神走的整局累积（[member god_state]）一起清掉；按原来的张数排队重选 —— 几张质变（升级版也算一张，作者 11-26 选 A；献祭换来的也算）就从新神的质变里选几次，
 ## 几张基础牌就从新神的基础牌里选几次，三选一连着选完。等级、经验、通用牌不动，已经给到手的道具不收回
 func convert_faith(old_god: StringName, _new_god: StringName) -> void:
+	if paused:
+		return
 	var r := rules()
 	var quals_n := sacrifice_due()
 	var bases_n := 0
@@ -373,6 +383,8 @@ func removals_left() -> int:
 
 ## 现在摆着的三张（欠着选牌又还没抽就现抽）。不欠 = 空
 func offer() -> Array[StringName]:
+	if paused:
+		return []
 	if pending() <= 0:
 		if not offer_ids.is_empty():
 			offer_ids.clear()
@@ -398,6 +410,8 @@ func offer() -> Array[StringName]:
 
 ## 挑第 [param i] 张。返回挑中的 id（挑不了 = 空）
 func pick(i: int) -> StringName:
+	if paused:
+		return &""
 	var cards := offer()
 	if i < 0 or i >= cards.size():
 		return &""
@@ -427,6 +441,8 @@ func pick(i: int) -> StringName:
 
 ## 396【跳过】：这一次不选（这一级照样算选过），没有补偿（作者 11-26 00:08：「就是不要这次选择」）。次数不够、正摆着【初种】返回 false
 func skip() -> bool:
+	if paused:
+		return false
 	var cards := offer()
 	if cards.is_empty() or skips_left() <= 0 or seed_offer() or EarthHeavenPerk.select_offer(self):
 		return false
@@ -440,6 +456,8 @@ func skip() -> bool:
 
 ## 刷新：三张一起换一批（尽量不和这三张重样）。次数不够返回 false
 func reroll() -> bool:
+	if paused:
+		return false
 	var cards := offer()
 	if cards.is_empty() or rerolls_left() <= 0 or seed_offer() or EarthHeavenPerk.select_offer(self):
 		return false
@@ -452,6 +470,8 @@ func reroll() -> bool:
 
 ## 删除第 [param i] 张：这一局不再出，空位当场补一张（这一级照常选）。次数不够返回 false
 func remove(i: int) -> bool:
+	if paused:
+		return false
 	var cards := offer()
 	if i < 0 or i >= cards.size() or removals_left() <= 0 or seed_offer() or EarthHeavenPerk.select_offer(self):
 		return false
@@ -704,6 +724,8 @@ func _apply_now(cid: StringName) -> void:
 #region 牌的效果
 ## 拿到的牌合起来的 buff（一张一份，拿几张给几份；元素回响拼成一份；一次性的不算）
 func defs() -> Array:
+	if paused:
+		return []
 	var out: Array = []
 	if _run == null:
 		return out
@@ -879,6 +901,8 @@ func echo_def() -> RunBuffDef:
 #region 神坛祷告
 ## 这座神坛还能祷告几次
 func prayers_left(node: MapNode) -> int:
+	if paused:
+		return 0
 	if node == null or (_run != null and not _run.faith_enabled):     # 377：万神院来之前休息点没有神坛
 		return 0
 	return maxi(0, rules().prayers_per_altar - int(node.content.get("altar_prayers", 0)))
@@ -886,6 +910,8 @@ func prayers_left(node: MapNode) -> int:
 
 ## 祷告一次（行动点由事件的 `pass_time` 扣）：给经验值，返回加了多少（乘过的，取整）
 func pray(node: MapNode) -> int:
+	if paused:
+		return 0
 	if prayers_left(node) <= 0:
 		return 0
 	node.content["altar_prayers"] = int(node.content.get("altar_prayers", 0)) + 1
@@ -894,6 +920,8 @@ func pray(node: MapNode) -> int:
 
 ## 神坛献祭的经验值：每座神坛最多 [member LevelRules.offering_cap] 点（没乘系数的数）。返回乘过之后加了多少
 func offer_at(node: MapNode, raw: int) -> float:
+	if paused:
+		return 0.0
 	var room := rules().offering_cap
 	if node != null:
 		room -= int(node.content.get("altar_offered", 0))
@@ -907,6 +935,8 @@ func offer_at(node: MapNode, raw: int) -> float:
 
 
 func _on_battle(_n: MapNode, _r: BattleResult, won: bool) -> void:
+	if paused:
+		return
 	if _r != null and (has_card(&"god_sun_shift") or has_card(SunCyclePerk.STARS)):
 		var shifts := 0
 		for raw in _r.log:
@@ -933,8 +963,15 @@ func _on_battle(_n: MapNode, _r: BattleResult, won: bool) -> void:
 	gain(rules().battle_xp(kind), SRC_BATTLE, String(kind))
 
 
+func pause_changed() -> void:
+	if not paused and _run != null and _run.travel != null and _run.map != null:
+		for nid in _run.travel.history:
+			if _run.map.has_node(nid):
+				depth_reached = maxi(depth_reached, _run.map.get_node(nid).tier)
+
+
 func _on_moved(intent: MoveIntent, _first: bool) -> void:
-	if _run == null or _run.map == null or not _run.map.has_node(intent.to_id):
+	if paused or _run == null or _run.map == null or not _run.map.has_node(intent.to_id):
 		return
 	var tier := _run.map.get_node(intent.to_id).tier
 	if tier > depth_reached:
@@ -944,6 +981,8 @@ func _on_moved(intent: MoveIntent, _first: bool) -> void:
 
 
 func _on_search_opened(_n: MapNode, session: SearchSession) -> void:
+	if paused:
+		return
 	EarthHeavenPerk.on_search(self, session)     # 大地之神【大地共鸣】
 	if session != null and not session.detached and pending_searches > 0:     # 发掘那一次只搜一次，攒着的留给下一个搜索点
 		session.extra_searches += pending_searches

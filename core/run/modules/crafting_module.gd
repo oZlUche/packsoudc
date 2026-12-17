@@ -54,6 +54,8 @@ func _known(recipe_id: StringName, output: StringName) -> int:
 
 ## 312：这两件实际合成什么（[method FusionResolve.resolve]，带上这一局的道具库、神表、当前信仰）；没配方 = 空
 func resolve(a: ItemDef, b: ItemDef) -> Dictionary:
+	if paused:
+		return {}
 	if _run == null:
 		return {}
 	var faiths: Array = _run.faith_defs.keys()
@@ -63,6 +65,8 @@ func resolve(a: ItemDef, b: ItemDef) -> Dictionary:
 
 ## 314：[param a]（手上那件）和 [param b]（被压那件）能不能合 —— 有配方、数据对（禁忌待办也算：照样标、弹窗说一句）、两件都吃得掉
 func partner_ok(a: ItemInstance, b: ItemInstance) -> bool:
+	if paused:
+		return false
 	if a == null or b == null or a == b or a.def == null or b.def == null or _run == null:
 		return false
 	if a.def.is_commission() or b.def.is_commission():     # 336：委托物不参与合成

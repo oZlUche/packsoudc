@@ -40,6 +40,10 @@ func setup(p_run: RunState, p_mechanic: ErosionMechanic) -> void:
 			max_band = maxi(max_band, run.map.get_node(id).erosion_band)
 
 
+func paused() -> bool:
+	return run != null and run.module_paused(&"erosion")
+
+
 ## 236：这一局不要了（[method RunState.dispose]）—— 放掉对局的引用（局 ↔ 系统互相抓着，一局放不掉）
 func dispose() -> void:
 	run = null
@@ -67,7 +71,7 @@ func depth_of(node: MapNode) -> int:
 func actions_left() -> int:
 	if is_total() or run == null or run.travel == null or run.travel.clock == null:
 		return -1
-	return maxi(0, next_at_action - run.travel.clock.total)
+	return maxi(0, next_at_action - run.module_actions(&"erosion", run.travel.clock.total))
 
 
 ## 下一档要被侵蚀的带（终局了 -1）
@@ -79,9 +83,11 @@ func next_band() -> int:
 #region 钩子（MapTravel）
 ## 每次移动、花完行动点之后：该推进就推进（一次可能推进好几层，比如一步花了很多行动点），然后预警
 func on_action(clock: ActionClock, _graph: MapGraph) -> void:
+	if paused():
+		return
 	if mechanic == null:
 		return
-	var total := clock.total
+	var total := run.module_actions(&"erosion", clock.total) if run != null else clock.total
 	while not is_total() and total >= next_at_action:
 		eroded_bands += 1
 		next_at_action += maxi(1, mechanic.interval_actions)
@@ -98,6 +104,8 @@ func on_action(clock: ActionClock, _graph: MapGraph) -> void:
 
 ## 目的地结算：被侵蚀的点才有事；效果构件挨个过门。[param entered] = 真正走进来的（320 A9 的道具侵蚀只认这种）
 func settle(node: MapNode, entered: bool = true) -> void:
+	if paused():
+		return
 	if mechanic == null or run == null or not is_eroded(node):
 		return
 	var ctx := ErosionContext.new()

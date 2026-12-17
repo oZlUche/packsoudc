@@ -64,6 +64,8 @@ func install(run: RunState) -> void:
 #region 信仰级效果（093）
 ## 现在生效的信仰级效果（激活信仰的全部效果）
 func perks() -> Array[FaithPerk]:
+	if paused:
+		return []
 	var def := _run.active_faith() if _run != null else null
 	return def.active_perks() if def != null else [] as Array[FaithPerk]
 
@@ -80,6 +82,8 @@ func perk(type_name: StringName) -> FaithPerk:
 #region 神坛
 ## 神坛可用：站在开着神坛的点上、这一次还没用过（献祭和特殊操作二选一）、有激活的信仰
 func is_open() -> bool:
+	if paused:
+		return false
 	if _run == null or _run.travel == null:
 		return false
 	return node >= 0 and _run.travel.current_id == node and not used.has(node) and _run.active_faith() != null
@@ -90,7 +94,7 @@ func is_open() -> bool:
 func offer(insts: Array, at_node: MapNode = null) -> Dictionary:
 	var def := _run.active_faith() if _run != null else null
 	var out := {"points": 0, "xp": 0, "log": [] as Array[String], "count": 0}
-	if def == null:
+	if paused or def == null:
 		return out
 	var defs: Array = []
 	for inst in insts:
@@ -164,6 +168,8 @@ func convert_targets() -> Array[StringName]:
 
 ## 现在能不能改信：能 = 空串，不能 = 原因（没开就不列这一项，界面看 [member RunState.faith_convert]）
 func convert_refusal() -> String:
+	if paused:
+		return UiText.t("altar.convert_none")
 	if _run == null or not _run.faith_convert:
 		return UiText.t("altar.convert_none")
 	if _run.faith_converted:
@@ -206,6 +212,8 @@ func _use() -> void:
 #region 赐福（095）
 ## 095：战利品 / 搜索翻到的普通道具按概率换成赐福版（激活了信仰只换那位神的，没激活随机一位有赐福版的神）
 func bless_substitute(ids: Array[StringName], chance_idle: float, chance_active: float, rng: RandomNumberGenerator) -> Array[StringName]:
+	if paused:
+		return ids
 	if _run == null or not _run.faith_enabled:     # 377：信仰没开的局不换赐福版
 		return ids
 	return Blessings.substitute(ids, _run.items, _run.active_faith_id(), _run.faith_defs.keys(), chance_idle, chance_active, rng)
@@ -214,6 +222,8 @@ func bless_substitute(ids: Array[StringName], chance_idle: float, chance_active:
 ## 095：走一步之后：激活了信仰，这一步掷一次（convert_chance），中了从棋盘上能被这位神赐福的道具里随机挑 1 件变成赐福版。
 ## 作者 2026-12-05（报告 446）：原来每件各掷一次，包里能赐福的越多越频繁（自然之神约每 3 个点一件）；改成每步最多 1 件、概率和件数无关
 func bless_step() -> void:
+	if paused:
+		return
 	var def := _run.active_faith() if _run != null else null
 	var board: GridInventory = _run.board if _run != null else null
 	if def == null or board == null or _run.items == null:
@@ -246,6 +256,8 @@ func bless_step() -> void:
 
 ## 往一条轴上加层，返回加完的总层数
 func shift_axis(axis: StringName, stacks: int) -> int:
+	if paused:
+		return 0
 	axis_bonus[String(axis)] = int(axis_bonus.get(String(axis), 0)) + stacks
 	return int(axis_bonus[String(axis)])
 
@@ -274,21 +286,29 @@ func restore(d: Dictionary) -> void:
 
 
 func _on_altar_opened(n: MapNode) -> void:
+	if paused:
+		return
 	node = n.id if n != null else -1
 
 
 ## 走开就关神坛（没用过的话回到这个休息点还能再开）
 func _on_leaving(_node_id: int) -> void:
+	if paused:
+		return
 	node = -1
 
 
 func _on_stepped(_node_id: int, reason: StringName) -> void:
+	if paused:
+		return
 	if reason == &"step":
 		bless_step()     # 095：只有自己走一步会掷（被事件挪走、原地耗时不掷）
 
 
 ## 093（大地之神 3 级）：踩上一个点给对应类型的道具
 func _on_moved(intent: MoveIntent, first: bool) -> void:
+	if paused:
+		return
 	if _run == null or _run.map == null:
 		return
 	var n := _run.map.get_node(intent.to_id) if _run.map.has_node(intent.to_id) else null

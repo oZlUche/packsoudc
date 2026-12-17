@@ -60,9 +60,9 @@ func switch_id() -> StringName:
 
 
 func install(run: RunState) -> void:
-	if run.hunters != null:
-		run.hunters.defs = run.hunter_defs
-		run.hunters.setup(run, self, run.hunter_defs)
+	if run.retained_hunters != null:
+		run.retained_hunters.defs = run.hunter_defs
+		run.retained_hunters.setup(run, self, run.hunter_defs)
 		return
 	var sys := HunterSystem.new()
 	sys.setup(run, self, run.hunter_defs)

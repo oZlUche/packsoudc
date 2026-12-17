@@ -22,10 +22,6 @@ func id() -> StringName:
 	return ID
 
 
-func can_pause() -> bool:
-	return true
-
-
 func install(run: RunState) -> void:
 	if run == null or run.events == null:
 		return

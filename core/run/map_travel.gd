@@ -27,7 +27,12 @@ signal arrival_cancelled(intent: MoveIntent, first_visit: bool)
 
 var graph: MapGraph = null
 var clock: ActionClock = null
-var erosion: ErosionField = null
+var retained_erosion: ErosionField = null
+var erosion: ErosionField:
+	get:
+		return null if retained_erosion != null and retained_erosion.paused() else retained_erosion
+	set(value):
+		retained_erosion = value
 var on_node_event: Callable = Callable()
 ## 134：进点前的闸门 `Callable(intent: MoveIntent, first_visit: bool) -> bool`。人挪到点上、惩罚结算完、点的事发生**之前**问一声，
 ## 返回 true = 先挂起这次进点（[member held]），由持有方之后 [method finish_arrival] 接着进、或 [method cancel_arrival] 取消。没设 = 不挂

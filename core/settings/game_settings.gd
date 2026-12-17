@@ -19,6 +19,9 @@ var node_tooltips_preview: bool = false
 var language: String = "zh"
 ## 089：当前用的存档位（1～3）
 var save_slot: int = 1
+## 各局共用的模块开关，ID 与作用见 GameFlow.module_switches。
+## Shared run overrides. See GameFlow.module_switches for IDs and effects.
+var module_switches: Dictionary = {}
 ## 091（作者定 10.2 第 4 条）：老手的「全部解锁」—— 章节 / 难度 / 道具不看解锁；代价是成就不计
 var unlock_all: bool = false
 ## 2026-10-22（作者）：**名字全显** —— 百科里本来会把图鉴没点亮的道具名遮成「？」（配方行、相关道具、反应表都遮），
@@ -112,6 +115,7 @@ func to_dict() -> Dictionary:
 		"node_tooltips_preview": node_tooltips_preview,
 		"language": language,
 		"save_slot": save_slot,
+		"module_switches": module_switches.duplicate(),
 		"unlock_all": unlock_all,
 		"reveal_names": reveal_names,
 		"bg_theme": bg_theme,
@@ -151,6 +155,10 @@ static func from_dict(d: Dictionary) -> GameSettings:
 		s.stele_roman = false     # 作者 12-05：没点过碑额的老文件，按新默认（阿拉伯）
 	var lang := String(d.get("language", "zh"))
 	s.language = lang if UiText.LANGS.has(lang) else "zh"
+	if d.get("module_switches") is Dictionary:
+		for key in d.module_switches:
+			if key is String and not key.is_empty():
+				s.module_switches[key] = d.module_switches[key] is bool and d.module_switches[key]
 	s.save_slot = clampi(int(d.get("save_slot", 1)), 1, SaveSlots.COUNT)
 	s.bg_theme = String(d.get("bg_theme", ""))     # 认不认得由界面管（101 第 5 刀）
 	s.battle_speed = normalize_speed(float(d.get("battle_speed", 1.0)))
