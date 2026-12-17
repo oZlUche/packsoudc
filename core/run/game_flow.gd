@@ -22,6 +22,9 @@ signal tutorial_ask
 @warning_ignore("unused_signal")
 signal empty_slot_settled
 
+## 下一局的模块开关。只过滤章节和难度原本提供的玩法，不会强装。
+var module_switches: Dictionary = {}
+
 var items: ItemDatabase = null
 var enemies: EnemyDatabase = null
 var sets: SetDatabase = null
@@ -1676,7 +1679,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	for inst in taken:
 		value += ItemValue.of(inst.def)
 	# 101：模块要的运行时输入（保险箱几格来自局外成长、带入价值来自这一次的选择）
-	var inputs := {SafeModule.ID: {"size": safe_size()}, CountdownModule.ID: {"carry_value": value},
+	var inputs := {RunState.SWITCH_INPUT: module_switches, SafeModule.ID: {"size": safe_size()}, CountdownModule.ID: {"carry_value": value},
 		BeltModule.ID: {"grants": meta.belt_grants.duplicate() if meta != null else {}},     # 160 补一：科技发的随身技能
 		CommissionModule.ID: {"tracked": commission_snapshot(chapter)},     # 336：接着的委托带进局
 		MealModule.ID: {"meal": meal_snapshot(chapter), "warn_at": Canteen.load_rules().warn_at},     # 355：这一局吃的那一锅

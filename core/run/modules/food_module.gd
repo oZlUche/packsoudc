@@ -37,6 +37,10 @@ func id() -> StringName:
 	return ID
 
 
+func can_pause() -> bool:
+	return true
+
+
 func install(run: RunState) -> void:
 	if run == null:
 		return
@@ -139,6 +143,8 @@ func fruit_regen_of(entry: Dictionary) -> Vector2:
 
 ## 生效中的水果合计每秒回血 [固定, 百分数]（[method RunState.compile_player] 加到那顿饭的回血上）
 func regen_hp() -> Vector2:
+	if paused:
+		return Vector2.ZERO
 	var out := Vector2.ZERO
 	for e in entries:
 		out += fruit_regen_of(e)
@@ -228,6 +234,8 @@ func rows() -> Array[Dictionary]:
 
 ## 开战编译：每份饱食的属性加到角色基线上
 func compile_into(input: CompileInput) -> void:
+	if paused:
+		return
 	for e in entries:
 		var stats := stats_of(e)
 		for stat in stats:
@@ -239,6 +247,8 @@ func compile_into(input: CompileInput) -> void:
 
 ## 花掉一个行动点：每份少一步，到 0 就没了
 func tick() -> void:
+	if paused:
+		return
 	if entries.is_empty():
 		return
 	var i := entries.size() - 1

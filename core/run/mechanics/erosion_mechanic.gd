@@ -15,6 +15,10 @@ extends RunMechanic
 @export var effects: Array[ErosionEffect] = []
 
 
+func switch_id() -> StringName:
+	return &"erosion"
+
+
 func install(run: RunState) -> void:
 	if run.travel == null:
 		return

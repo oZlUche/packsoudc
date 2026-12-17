@@ -55,6 +55,10 @@ func count_for(scale_id: StringName) -> int:
 	return int(count_by_scale.get(String(scale_id), default_count))
 
 
+func switch_id() -> StringName:
+	return &"hunters"
+
+
 func install(run: RunState) -> void:
 	if run.hunters != null:
 		run.hunters.defs = run.hunter_defs

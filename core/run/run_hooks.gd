@@ -68,7 +68,11 @@ func clear() -> void:
 
 ## 这一条有人接吗（用来决定走默认那条路，比如没人接 `relocate` 就直接交给旅程）
 func has(name: StringName) -> bool:
-	return _fns.has(name) and (_fns[name] as Callable).is_valid()
+	var fn := _at(name)
+	if not fn.is_valid():
+		return false
+	var owner := fn.get_object() as RunModule
+	return owner == null or not owner.paused
 
 
 func _at(name: StringName) -> Callable:

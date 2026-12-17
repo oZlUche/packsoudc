@@ -20,6 +20,10 @@ func id() -> StringName:
 	return ID
 
 
+func can_pause() -> bool:
+	return true
+
+
 func install(run: RunState) -> void:
 	if run == null or run.events == null:
 		return
@@ -29,6 +33,8 @@ func install(run: RunState) -> void:
 
 
 func _on_battle_finished(_node: MapNode, _result: BattleResult, won: bool) -> void:
+	if paused:
+		return
 	if not won or _run.board == null:
 		return
 	var type := StringName(String(_run.events.last_battle.get("type", "battle")))

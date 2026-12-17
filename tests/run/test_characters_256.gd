@@ -276,6 +276,10 @@ static func run_phalera(t: TestCase) -> void:
 	var win := func(type: String, won: bool = true) -> void:
 		run.events.last_battle = {"type": type}
 		run.events.battle_finished.emit(node, null, won)
+	t.check(run.set_module_enabled(&"honor", false), "暂停军功")
+	win.call("battle")
+	t.eq(GrowthProfile.honor_of(pin), 0, "暂停期间打赢不加点")
+	t.check(run.set_module_enabled(&"honor", true), "恢复军功")
 	win.call("battle", false)
 	t.eq(GrowthProfile.honor_of(pin), 0, "输了不记")
 	win.call("battle")
