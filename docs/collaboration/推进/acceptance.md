@@ -2,6 +2,19 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="gear-ransom-feint"></a>
+## 12 月 17 日 · 佯退、鉴宝和求饶交接
+
+[定向复跑与配套版本](../../reports/testing/2026-12-17-gear-ransom-feint.md) · [最新队列](发布/README.md#mod-batches)
+
+**MOD-34 [#1885](https://github.com/oZlUche/packsoudc/pull/1885)**　采用 `dodge.lean`。方案确认前借势变化，旧确认过期，刷新原页供重选。佯退关闭后撤掉该入口并拒旧请求。原焦点失效才移到可用项，普通迎战保持原样，不自动代选或高亮成唯一动作。战中不询问。内部注释可称「假退」，交接保留与「佯退」的对应，界面文案由接入方统一。二线接 38、46、48。#1877 只改测试局部变量，未领的 46 起点同步到 13d6a53e1，原单归属与目标不变。
+
+**MOD-43 [#1879](https://github.com/oZlUche/packsoudc/pull/1879)**　存档标识由宿主给，读回沿用。演练保留存档、种子、场次组合，读回延续场次。正式接线应以宿主持久化的趟次标识区分同槽同种子重新开局，重试带原场次。16 组从开局切换，加上已交换丙后关闭、重开及旧意图拒绝即可。关鉴定只停新鉴定，已揭晓的原槽允许一次收尾，保留原件不影响盾与直伤。
+
+**MOD-44 [#1882](https://github.com/oZlUche/packsoudc/pull/1882)**　每个遭遇判负只建一次账，重复判负拒绝。成交只在同一趟、同敌、同遭遇的原请求重放，换敌拒绝。关趁乱用失手强制迎战跑八组合可行，单列失手所耗的一次，禁止把这笔记成关闭技能的成本。普通迎战仍保留。托盘实例、讨价选择、有效键或账版本变动后，旧价一律刷新，即使现价更低。三线已领 [MOD-45](https://github.com/oZlUche/packsoudc/pull/1884)，自动喝汤按首次**严格低于**半血且存活，恰好半血不喝。
+
+**范围**　各卡快速层回原 PR。[#1860](https://github.com/oZlUche/packsoudc/pull/1860) 仅补快速层，自报 62022 项通过但进程因旧版警告与窗口错误退出 1。沿用[原答复](#action-appraiser-ledger)。[独立检验原单](../qa/未解决区/QA-Entrust-Coverage.md#qa-1875)的 [#1861](https://github.com/oZlUche/packsoudc/pull/1861) 等 fix-04 修正大整数存读，[#1880](https://github.com/oZlUche/packsoudc/pull/1880) 已交 fix-05 回看修复，待检验线独立补验。本次不合入开发或修复代码。
+
 <a id="choice-cost"></a>
 ## 12 月 17 日 · 躲藏与轻步、偷取结算
 
