@@ -33,6 +33,18 @@ static func _go(f: GameFlow, c: TestSupport.Content, seed_: int) -> RunState:
 	return run
 
 
+## QA-Entrust-Coverage#qa-1799：用例自己开的局（含读回的、流程手上的）用完就放掉 ——
+## 局与模块、hook、信号 lambda 成环，引用计数放不掉；正式游戏换局时 [GameFlow] 会放，测试里没人放就每轮漏一整份。同一局只放一次
+static func _drop(runs: Array) -> void:
+	var seen := {}
+	for r in runs:
+		if r is GameFlow:
+			r = (r as GameFlow).run
+		if r is RunState and not seen.has(r):
+			seen[r] = true
+			(r as RunState).dispose()
+
+
 ## 地上发的试验包（没有为 null）
 static func _gift(run: RunState, id: StringName) -> ItemInstance:
 	for raw in run.storage.items():
@@ -77,6 +89,7 @@ static func run_snapshot(t: TestCase) -> void:
 	var run := _go(f, c, 1)
 	if run == null:
 		t.check(false, "开局")
+		_drop([f])
 		Support.cleanup(PREFIX)
 		return
 	t.check(run.p06_on(S.REMOTE) and not run.p06_on(S.PARCEL) and f.remote_on(), "出发时远程开、包裹关")
@@ -90,6 +103,7 @@ static func run_snapshot(t: TestCase) -> void:
 	var f2 := _flow(c, [S.FREE, S.CAPACITY, S.BOX, S.HOMING])
 	var run2 := _go(f2, c, 2)
 	t.check(run2 != null and not run2.to_dict().has("p06_switches") and not run2.to_dict().has("p06_parcel"), "默认配置：不写新键，旧档格式不变")
+	_drop([run, back, run2, f, f2])
 	Support.cleanup(PREFIX)
 
 
@@ -104,6 +118,7 @@ static func run_singles(t: TestCase) -> void:
 		var run := _go(f, c, 3)
 		if run == null:
 			t.check(false, "%s 关：开局" % off)
+			_drop([f])
 			continue
 		var sm := SafeModule.of(run)
 		var free := SafeTests.extract_node(run, true)
@@ -122,12 +137,14 @@ static func run_singles(t: TestCase) -> void:
 				t.eq([sm.inventory.size if sm != null else Vector2i.ZERO, f.meta.safe_bonus], [base, Vector2i(1, 1)], "扩容关：保管用基础容量，科技加的格子还记着")
 			S.TRIAL:
 				t.check(msg == null and _gift(run, Protection.BOX) == null and _gift(run, Protection.OLD) == null, "试发关：地上没有试验包")
+		_drop([run, f])
 		Support.cleanup(PREFIX)
 	var f2 := _flow(c, all)
 	f2.meta.safe_bonus = Vector2i(1, 1)
 	var run2 := _go(f2, c, 3)
 	var base2: Vector2i = f2.meta.rules.safe_size if f2.meta.rules != null else Vector2i(3, 3)
 	t.eq(SafeModule.of(run2).inventory.size if run2 != null else Vector2i.ZERO, base2 + Vector2i(1, 1), "扩容开：基础加科技")
+	_drop([run2, f2])
 	Support.cleanup(PREFIX)
 
 
@@ -142,6 +159,7 @@ static func _batch(t: TestCase, c: TestSupport.Content, on: Array, tag: String) 
 	var msg := _gift(run, GameFlow.MESSENGER_ID) if run != null else null
 	if run == null or box == null or old == null or msg == null or d1 == null:
 		t.check(false, "%s：开局、地上有试验包" % tag)
+		_drop([run, f])
 		return {}
 	Protection._wear(run, msg)
 	Protection._wear(run, box)
@@ -157,7 +175,7 @@ static func _batch(t: TestCase, c: TestSupport.Content, on: Array, tag: String) 
 	var uids := [a.uid, b.uid, cc.uid if cc != null else -1, box.uid, old.uid]     # 结算会把实物换成仓库编号：先记下
 	var rid := run.run_id
 	var r := Parcels._fail(f, run)
-	return {"r": r, "f": f, "uids": uids, "run_id": rid}
+	return {"r": r, "f": f, "uids": uids, "run_id": rid, "run": run}
 
 
 static func _targets(d: Dictionary) -> Array:
@@ -176,12 +194,14 @@ static func run_defeat(t: TestCase) -> void:
 		var keys := Parcels._keys(P06MapParcels.of(f.meta, c.chapter.id))
 		var uids: Array = d["uids"]
 		t.check(keys.has(P06MapParcels.key_of(d["run_id"], uids[2])) and not keys.has(P06MapParcels.key_of(d["run_id"], uids[0])) and not keys.has(P06MapParcels.key_of(d["run_id"], uids[1])), "包里有丙，没有已托付的甲和已牺牲的乙")
+	_drop([d.get("run"), d.get("f")])
 	Support.cleanup(PREFIX)
 	d = _batch(t, c, everything.filter(func(id: String) -> bool: return id != S.PARCEL), "关包裹")
 	if not d.is_empty() and d["r"] != null:
 		var f: GameFlow = d["f"]
 		t.eq(_targets(d), ["entrusted", "sacrificed", "lost", "box_used", "homed"], "关包裹：甲仍托付、乙仍受保护、丙按普通损失")
 		t.check((d["r"] as RunResult).parcel_plan.is_empty() and f.meta.map_parcels.is_empty() and f.parcel_clue().is_empty(), "关包裹：不生成包、没有线索")
+	_drop([d.get("run"), d.get("f")])
 	Support.cleanup(PREFIX)
 	d = _batch(t, c, [S.PARCEL, S.TRIAL], "只开包裹")
 	if not d.is_empty() and d["r"] != null:
@@ -189,6 +209,7 @@ static func run_defeat(t: TestCase) -> void:
 		t.eq(_targets(d), ["lost", "lost", "lost", "lost", "lost"], "只开包裹（托付、匣、归架都关）：五件都是普通损失")
 		t.eq((d["r"] as RunResult).parcel_done, P06MapParcels.DONE_CREATED, "包裹模块自己照常入包")
 		t.check(not P06MapParcels.of(f.meta, c.chapter.id).is_empty(), "这张图有一个包")
+	_drop([d.get("run"), d.get("f")])
 	Support.cleanup(PREFIX)
 
 
@@ -215,6 +236,7 @@ static func run_freeze(t: TestCase) -> void:
 	var run3 := _go(f, c, 3)
 	t.check(run3 != null and not run3.parcel_trip.is_empty() and P06ParcelTrip.node_of(run3) >= 0, "重开：旧包回到地图上")
 	t.eq(String(run3.parcel_trip.get(P06ParcelTrip.EVENT, "")) if run3 != null else "", String(snap.get("event", "")), "是同一个包（同一次失败）")
+	_drop([run, run2, run3, f])
 	Support.cleanup(PREFIX)
 
 
@@ -233,6 +255,7 @@ static func run_matrix(t: TestCase) -> void:
 		var run := _go(f, c, 10 + mask)
 		if run == null:
 			bad.append([mask, "start"])
+			_drop([f])
 			continue
 		var base: Vector2i = f.meta.rules.safe_size if f.meta.rules != null else Vector2i(3, 3)
 		var sm := SafeModule.of(run)
@@ -248,5 +271,6 @@ static func run_matrix(t: TestCase) -> void:
 		var want := four.map(func(id: String) -> bool: return on.has(id))
 		if got != want or back == null or back.p06_switches != run.p06_switches:
 			bad.append([mask, got, want])
+		_drop([run, back, f])
 		Support.cleanup(PREFIX)
 	t.eq(bad, [], "16 组都只看自己那一项")
