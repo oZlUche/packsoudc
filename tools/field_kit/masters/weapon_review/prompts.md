@@ -103,3 +103,27 @@ Square canvas. Compact old surgeon's lancet dagger, a slightly curved long slend
 Bend the upper half of the willow leaf blade slightly to the right in a subtle flowing curve like a surgical lancet, deep burgundy center groove following the curve. Replace hollow ring with a low solid straight brass guard with soft round ends, same width. Keep wrapped handle and upright orientation. Strong warm brown outlines. No holes. Empty transparent margin. No shadow or glow.
 
 Fantasy game icon. Keep this design, but change the narrow gold guard to a broader gently curved bronze one with rounded ends, 30 percent wider than now. Retain the same colors, thin curving shape and leather grip. Empty transparent margin.
+
+## 弓类重绘第1组
+
+内置 imagegen 逐件开启透明背景。保留弓身原始比例，清除低透明度外雾，按弓高约 1.2% 整理弦线边缘并居中补透明边。
+
+### horn_bow
+
+Handpainted medieval archery equipment. Traditional horn bow, a beautiful ivory cream arc with distinct natural horn segments and two tapering horn tips, black leather central wrapping. Nearly a half circle, width half height.
+One isolated strung bow, original hand painted fantasy RPG inventory icon. Orthographic plan view flat on a horizontal plane, 90 degrees overhead. Vertical reversed D. Powerful smooth arch bulges LEFT with central grip on LEFT, both tips pointing RIGHT. A clearly visible slim continuous dark warm brown bowstring (1.2 percent of bow height, thin but solid) stretched perfectly straight vertically on the RIGHT tied to both tips. Bold dark warm brown outline, simple gouache brushwork, rich midtones, restrained highlights. Transparent interior and background, full silhouette with clear margins. No arrows, square bends, shadows, glow, frame or text.
+
+### shortbow
+
+Shortbow of russet red wood, compact nearly perfect semicircle, width half height. Pale linen bindings wrapped at grip and tips.
+One isolated strung bow, original hand painted fantasy RPG inventory icon. Orthographic plan view flat on a horizontal plane, 90 degrees overhead. Vertical reversed D. Powerful smooth arch bulges LEFT with central grip on LEFT, both tips pointing RIGHT. A prominent thick continuous dark warm brown braided bowstring (1.2 percent of bow height, about 18 pixels) stretched perfectly straight vertically on the RIGHT tied to both tips. Bold dark warm brown outline, simple gouache brushwork, rich midtones, restrained highlights. Transparent interior and background, full silhouette with clear margins. No arrows, square bends, shadows, glow, frame or text.
+
+### longbow
+
+Classic simple longbow, long continuous graceful arc of golden honey elm wood with dark brown wrapped leather grip. Width 40 percent of height.
+One isolated strung bow, original hand painted fantasy RPG inventory icon. Orthographic plan view flat on a horizontal plane, 90 degrees overhead. Vertical reversed D. Powerful smooth arch bulges LEFT with central grip on LEFT, both tips pointing RIGHT. A prominent thick continuous dark warm brown braided bowstring (1.2 percent of bow height, about 18 pixels) stretched perfectly straight vertically on the RIGHT tied to both tips. Bold dark warm brown outline, simple gouache brushwork, rich midtones, restrained highlights. Transparent interior and background, full silhouette with clear margins. No arrows, square bends, shadows, glow, frame or text.
+
+### steel_bow
+
+Tall portrait. Elongated slender longbow silhouette. Strong steel bow, smooth arched blue grey spring steel limbs with broad satin facets, silver tips, copper rivets and brown leather grip. Width 40 percent of height.
+One isolated strung bow, original hand painted fantasy RPG inventory icon. Orthographic plan view flat on a horizontal plane, 90 degrees overhead. Vertical reversed D. Powerful smooth arch bulges LEFT with central grip on LEFT, both tips pointing RIGHT. A clearly visible medium-weight continuous dark warm brown bowstring (1.2 percent of bow height, thin but solid) stretched perfectly straight vertically on the RIGHT tied to both tips. Bold dark warm brown outline, simple gouache brushwork, rich midtones, restrained highlights. Transparent interior and background, full silhouette with clear margins. No arrows, square bends, shadows, glow, frame or text.
