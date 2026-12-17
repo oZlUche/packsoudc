@@ -208,11 +208,11 @@ static func hint(a: Dictionary, level: int) -> Array:
 				enough = true
 		return out
 	var gs: Array = a.get("gaps", [])
-	var enough := false
+	var any_enough := false
 	for h in base["heals"]:
 		if P07NatureGraftPractice.gained_at(base, "renewal", int((h as Array)[0])) >= P07NatureGraft.MIN_GAIN:
-			enough = true
-	if not enough:
+			any_enough = true
+	if not any_enough:
 		out.append({"key": "change_heal"})
 		return out
 	var g: Dictionary = a.get("grafted", {})

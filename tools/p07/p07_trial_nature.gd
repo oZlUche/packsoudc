@@ -177,7 +177,7 @@ func _do(step: String) -> void:
 			_expect("shows the heal and the foe's blows", _w.list_text().contains(_w.heal_lines()[0]) and _w.list_text().contains(_w.foe_line()))
 		"try":
 			_w.try_key.pressed.emit()
-			_expect("goal line opens, no result yet", _w.goal_open and _w.list_text().contains(_tx("goal") % [_w.renewal(), _w.wither()]) and _says(_tx("e_none")))
+			_expect("goal line opens, no result yet", _w.goal_open and _w.list_text().contains(_tx("goal") % [P07TrialNatureWindow.renewal(), P07TrialNatureWindow.wither()]) and _says(_tx("e_none")))
 		"fight_met":
 			var a := _fight()
 			_expect("restored 10 · 10 stacks · keep 5 · send 5 · the foe took 5; met", a["met"] and _g(a) == [10, 5, 5, 5] and _says(_w.four_line(a)))
@@ -198,11 +198,11 @@ func _do(step: String) -> void:
 		"guard":
 			_press(_w.foe_keys, T.F_GUARD)
 			var a := _fight()
-			_expect("guard on both paths: 5 into 2.5 as is, 3 into 1.5 grafted; still met", a["met"] and _says(_tx("x_cmp_guard") % [_w.card("guard"), "10", "5", "2.5", "3", "1.5"]))
+			_expect("guard on both paths: 5 into 2.5 as is, 3 into 1.5 grafted; still met", a["met"] and _says(_tx("x_cmp_guard") % [P07TrialNatureWindow.card("guard"), "10", "5", "2.5", "3", "1.5"]))
 		"harvest":
 			_press(_w.foe_keys, T.F_HARVEST)
 			var a := _fight()
-			_expect("reaping 50 as is, 51 grafted; met", a["met"] and _says(_tx("x_cmp_harvest") % [_w.card("reap"), "10", "50", "51"]))
+			_expect("reaping 50 as is, 51 grafted; met", a["met"] and _says(_tx("x_cmp_harvest") % [P07TrialNatureWindow.card("reap"), "10", "50", "51"]))
 		"immune":
 			_press(_w.foe_keys, T.F_IMMUNE)
 			var a := _fight()
@@ -228,7 +228,7 @@ func _do(step: String) -> void:
 		"full":
 			_press(_w.heal_keys, T.H_FULL)
 			var a := _fight()
-			_expect("at full: restored 0, the rated 10 is no stack", not a["met"] and _says(_tx("x_no_real") % _w.renewal()) and _says(_tx("g_full")))
+			_expect("at full: restored 0, the rated 10 is no stack", not a["met"] and _says(_tx("x_no_real") % P07TrialNatureWindow.renewal()) and _says(_tx("g_full")))
 		"twice":
 			_press(_w.heal_keys, T.H_TWICE)
 			var a := _fight()
