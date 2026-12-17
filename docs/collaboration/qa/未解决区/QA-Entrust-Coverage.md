@@ -291,3 +291,12 @@ MOD-03 A2 的增长、其他候选清理和原有跨章等范围沿本单继续�
 ## 12 月 17 日 · MOD-56 部分配套下原套报脚本错误
 
 [第 64 组和正常开局对照](../../../reports/testing/2026-12-17-escape-growth-pairs.md#inputs) · [#1906](https://github.com/oZlUche/packsoudc/pull/1906) `b68733b2f88b466af9deb3adc820d4abafbaa3d3`。请检验线单独核对测试夹具，修复只回 `collab/mod-56-ambush-seize-r1`。30 在、31 和 53 缺时，_absent 不得向 go 传半份状态。改用正常 open，核供选拒且不写、实持 0、迎战余 3、偷袭余 2、同号重放。保留 30 缺席和齐件全部断言。不得放宽开战逻辑或把脚本异常当预期拒绝。与 58 分开派修，均不占开发队列。
+
+
+<a id="momentum52"></a>
+## 12 月 17 日 · MOD-52 借势开战后仍能改变实持
+
+[复跑与原断言](../../../reports/testing/2026-12-17-module-reserve.md) · [#1913](https://github.com/oZlUche/packsoudc/pull/1913) `b5f371120af9be4d3aab2f5cb89003a344414f33`。请检验线查重并独立复核，确认后指定唯一修复人。仅回 `collab/mod-52-momentum-rest-r1`，限 52 的升级入口和专属测试，不与 46、58 混单。
+
+- 带 31 跑 run_plan。从 1 份开始，战中原用例升到 3 份，本场仍按 1 回耐。新要求为从 start 成功至 end_fight，open_up、pick、skip 新请求均拒，不动持牌、待领权益、随机流与行动账本。已成交同号只读，不重复发牌。
+- 覆盖开战前已待选、战中收到新权益、存读两轮和战后回背包按实际权益选取。不得吞掉待选或自动升级。复测关闭效果不挡闪避、满耐截断，交修前后 SHA、命令、退出码与未测范围。演练接口与正式界面分别报告。
