@@ -66,3 +66,12 @@ Godot 4.7.1 无头筛选 test_mod01 和 test_p06 test_settings 分别通过 125�
 - MOD-03 #1793 b3ff89499、MOD-09 #1800 970720c8b 两轮观察均增长，清理后分别稳定在 2574、2470。MOD-12 #1802 489ee7e8a 仅释放首批 12 个引用仍增长，补上第 115、203 行对照局和 254 行旧档读回后稳定在 2610。MOD-12 单独处理。
 - fix-05 已按同一任务分目标登记 main `fix/QA-Entrust-Coverage-main-exit-r1`（e6872f730）和 MOD-01 `fix/QA-Entrust-Coverage-mod01-exit-r1`（bc4aa57b5）。当前仅认领，PR 和独立复测待补。以上候选的观察不扩大这两条分支的写入范围，不重复派单。
 - MOD-06 #1790 b858c92e9 仅处理矩阵和显式创建的临时局后仍有增长。补上 test_mod_06_policy.gd:164 内联创建的局，合跑两轮均 2469 个对象，1188 项通过，无退出错误。建议保留第 164 行原断言并在用完后释放。制表路径未复测。
+
+<a id="exit-1812"></a>
+### 12 月 17 日 · fix-05 交件与验证范围
+
+[MOD-01 #1811](https://github.com/oZlUche/packsoudc/pull/1811) 头 3db649255da6bd819eae27287256dba926cd1f80、[main #1812](https://github.com/oZlUche/packsoudc/pull/1812) 头 719d2f7d742711ab558dda81673776d4022089b2 均待检验线独立复测。沿 #qa-1799 对照原断言、提前返回、每轮临时局及面板释放。宽筛选含旧包裹，逐文件归因。其他候选沿 #qa-1807 独立证据，不按单轮数量豁免。
+
+答复 #1812 的范围选择：本轮只收测试自己持有的局和界面。保留退出原日志，不新增通用白名单，不改正式缓存或共用运行器。对同版本进地图与不进地图用例，分列多轮增量、关闭后仍存活的实例及仅进程退出出现的资源提示。只在独立对照确认与基线相同、无逐轮增长、无本单遗留时，允许单列既有退出问题，不能写清零。若仍增长或本次新增，保留对应范围待修。
+
+[开发全量日志](https://github.com/oZlUche/packsoudc/blob/719d2f7d742711ab558dda81673776d4022089b2/docs/reports/testing/evidence/2026-12-17-qa-entrust-main-exit/full.txt) 另报 6 项失败（「餐」四字集、行动点、add_theme_ 82 > 75）及 13 条警告。[fix-05 已单独认领](https://github.com/oZlUche/packsoudc/blob/fc45a8604e2f7623cef6361cfd130c482cf34886/docs/collaboration/qa/工作中/fix-05/main-full-red-r1.md)，由检验线按同基线核差集，不重复派修。保留现有检查与阈值，预期原检查通过且无新增警告。影响全量结论，不扩大两份临时局修复范围。
