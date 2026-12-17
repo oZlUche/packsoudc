@@ -108,7 +108,25 @@ func setup(p_flow: GameFlow, p_drag: DragLayer, p_font: Font) -> void:
 	_menu_scroll.add_child(_menu_box)
 	if drag != null:
 		drag.drag_finished.connect(func(_uid: int, _dropped: bool): _save_if_dirty())
+		var prev := drag.drop_filter     # QA-Entrust-Coverage（MOD-07）：锅 / 食材仓的拖放在放手那一刻再看营地备餐开没开；别处照旧
+		drag.drop_filter = func(inst: ItemInstance, target: ItemContainer) -> bool:
+			if not cook_on() and (_mine(target) or _mine(drag.source())):
+				return false
+			return not prev.is_valid() or bool(prev.call(inst, target))
 	refresh()
+
+
+## 营地备餐此刻开着（[method GameFlow.canteen_open] 已含 camp.canteen_cook）：拖放、烤肉在提交那一刻都看它
+func cook_on() -> bool:
+	return flow != null and flow.canteen_open()
+
+
+## 是不是食堂的锅或食材仓（含换档后的新盘）
+func _mine(c: Variant) -> bool:
+	if c == null or flow == null or flow.meta == null:
+		return false
+	var cn := flow.meta.canteen
+	return c == _store or c == _pot or (cn != null and (c == cn.store or c == cn.pot))
 
 
 ## 两块盘换了（灰灯升档、读档）就重建视图；再刷右边的纸条
@@ -153,6 +171,8 @@ func _rebuild(c: Canteen) -> void:
 
 ## 458 补充：食材仓库里的生肉全烤了（烤肉进仓库），底下写一行烤了什么。返回 {烤肉 id: 件数}
 func roast() -> Dictionary:
+	if not cook_on():
+		return {}     # QA-Entrust-Coverage（MOD-07）：营地备餐关了 —— 不烤、不写盘
 	var got := Roast.roast_pantry(flow.meta, flow.items)
 	var parts: Array[String] = []
 	for id in got:

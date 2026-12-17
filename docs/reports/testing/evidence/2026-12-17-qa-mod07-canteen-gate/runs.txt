@@ -1,0 +1,13 @@
+QA-Entrust-Coverage MOD-07 旧食堂面板 r1 · 修前修后对照
+Godot 4.7.1，xvfb-run -a -s "-screen 0 1920x1200x24" bash tools/test.sh <筛选>，HOME=TMPDIR=/tmp/gct（隔离）
+
+套件                                   修前 486daccb7                 修后
+tests/ui/test_qa_mod07_canteen_gate    失败 14 / 32，退出 1           通过 32 / 32，退出 0
+检验线 test_qapot（证据 2026-12-17-qa-canteen-route，临时放入 tests/ui，不提交）
+                                       失败 4 / 28（drag gate、roast gate、disk unchanged ×2）   通过 28 / 28，退出 0
+  修后 test_qapot 输出：
+  off=true held=true dropped=false stored=false disk=false / read pot=1 store=1
+  off=true roast={} raw=true disk=false / read pot=1 store=1
+  off=false held=true dropped=true stored=true disk=true / read pot=0 store=2
+  off=false roast={roast_meat_2: 1} raw=false disk=true / read pot=1 store=0
+相关：canteen 2 套件 286 项、mod_07 3 套件 160 项通过，SCRIPT ERROR 0、非预期 ERROR 0；tools/warnings.sh 共 0 条
