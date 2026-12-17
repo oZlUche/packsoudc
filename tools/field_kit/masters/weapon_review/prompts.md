@@ -73,3 +73,33 @@ Local edit only on the short leather handle between the bronze guard and pommel.
 ### flame_execution_blade
 
 Local edit strictly inside the blue grey steel face only. Add one bold flowing vermilion red enamel flame motif with a fine warm golden outline, three gracefully sweeping tongues rising up from above the guard toward the point, following the curvature of this weapon. Large and readable, leave ample blue steel visible around it. No actual fire, no glow, no lighting change. Leave everything else pixel identical including outline, shape, grip, blade, palette, position, transparent background and margins.
+
+## 斩首巨刃、压阵巨剑、溃烂之刃与放血刀
+
+内置 imagegen 逐件生成，开启透明背景。每件首段后换行追加下方公共段落，后续段落分别以上一稿为参考单独编辑。清理透明通道外雾，按可见轮廓居中补透明边，保留原始比例。
+
+Single original hand-painted fantasy RPG inventory icon. Orthographic plan view flat on a horizontal plane, 90 degrees overhead. Strictly vertical, tip straight up, centered hilt below. Thick warm dark brown ink outline, clear gouache color blocks, few drybrush strokes. Soft daylight, medium bright colors, narrow satin highlights. Full silhouette with empty transparent margins. No cast shadow, halo, background, text, frame or particles.
+
+### decapitator_blade
+
+Square canvas. Original cartoon game icon of a broad fantasy falchion. Plain iron gray metal. A huge curving blade with concave back, outward sweeping tip upper left and convex cutting edge right, occupying 70 percent of total height. Wide sturdy plain iron guard, short centered brown leather grip, iron end cap. Overall silhouette just over twice as tall as wide. No holes or patterns.
+
+Repaint this hand-painted fantasy game icon with a much more massive silhouette. Widen the blade by forty percent and shorten it a little. Outer edges of blade should overhang the guard on both sides, particularly the right. Centered handle as before. Keep warm dark brown outline and same iron grey palette. Blade 70 percent of total height. Maintain vertical orientation and transparent background.
+
+Keep this fantasy game illustration except for two minor corrections. Draw a slightly longer leather grip, and lift the top left tip a little higher. Center the hilt precisely below the blade. Keep exactly this width. Same style, vertical orientation, transparent margins all around the object.
+
+### vanguard_greatsword
+
+Portrait icon, symmetrical greatsword with wide straight double edged blue grey blade and sharp point. Deep red wrapped handle. Solid thick red copper crossguard spanning 45 percent of full height. Sword centered. No decorations.
+
+### festering_blade
+
+Portrait. One-handed venom dagger with an undulating kris blade, pointed upward, two broad gentle waves. Vivid aged moss-green corroded metal with small chartreuse pitted patches and a sharp pale green edge. Short dark leather grip, modest curved bronze guard naturally extending to either side. Total width including guard one third of height. No pickaxe, no drips.
+
+### bloodletter
+
+Square canvas. Compact old surgeon's lancet dagger, a slightly curved long slender cold blue steel willow leaf blade with a bold deep red recessed center groove, leather wrapped grip, broad smooth rounded brass oval finger guard one third of the entire weapon height in width. No hooks, spikes or blood drops.
+
+Bend the upper half of the willow leaf blade slightly to the right in a subtle flowing curve like a surgical lancet, deep burgundy center groove following the curve. Replace hollow ring with a low solid straight brass guard with soft round ends, same width. Keep wrapped handle and upright orientation. Strong warm brown outlines. No holes. Empty transparent margin. No shadow or glow.
+
+Fantasy game icon. Keep this design, but change the narrow gold guard to a broader gently curved bronze one with rounded ends, 30 percent wider than now. Retain the same colors, thin curving shape and leather grip. Empty transparent margin.
