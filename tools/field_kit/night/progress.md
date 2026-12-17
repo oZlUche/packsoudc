@@ -45,3 +45,4 @@
 | 026 | [六组箭束](../../../docs/reports/testing/2026-12-17-field-kit-026.md) | 69577bd43 | 6 | 288 / 426 |
 | 027 | [十二件短装备与刹那双版本](../../../docs/reports/testing/2026-12-17-field-kit-027.md) | 59fad5890 | 12 | 300 / 426 |
 | 028 | [短刃、斧剑与三种杖头](../../../docs/reports/testing/2026-12-17-field-kit-028.md) | 93b254c19 | 12 | 312 / 426 |
+| 029 | [五根法杖与四件近战装备](../../../docs/reports/testing/2026-12-17-field-kit-029.md) | 4eaf3515b | 9 | 321 / 426 |
