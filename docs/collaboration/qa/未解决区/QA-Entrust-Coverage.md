@@ -171,3 +171,10 @@ MOD-03 A2 的增长、其他候选清理和原有跨章等范围沿本单继续�
 - [A2 证据和命令](../../../reports/testing/2026-12-17-mod10-a2.md)。a2cd95658 定向退出 0，仍报 69422 个实例与 3826 个资源残留。按相同筛选、原版与临时释放对照追踪。勿以不同套件合计数断言新增泄漏。
 - 该版 `core/meta/mod_05/mod05_camp_rules.gd` 的 ACTIONS 把 commission.arrive 列为 OFF_SKIP，after_run 会报跳过。MOD-10 必需表与 GameFlow 实际到来路径保留首次到来和初始声望。请修复线对齐规则诊断及测试，避免再执行一次到来。核正式局、非正式局、关闭后重开与重复吸收，确认无重复声望或可选写入。现有证据为规则表不一致，未证明玩家丢失权益。
 - 检验线按[四列矩阵](https://github.com/oZlUche/packsoudc/blob/a2cd95658dbcfda09e19503becd7d5f1b4ab66e7/docs/collaboration/推进/工作中/claude-1/MOD-10-evidence/a2_matrix.md)补差。核同种子真实搜索投放和新词条、独行四组合与提示、套装、预览和试算图形入口、图鉴成就、苗圃推进、祭品来源。用同名不同 UID 核编译前后原件、实战和跳过、回放、两次读回与重复结算。若该版有弹药或充能写回，核消耗仅落正确原件一次，无此机制则列不适用。锁位随 MOD-13 对照，未通过范围单列。
+
+<a id="practice-loan"></a>
+
+## 12 月 17 日 · 借包版本变化及演练实窗范围
+
+- [MOD-16 #1837](https://github.com/oZlUche/packsoudc/pull/1837) [3ab206576](https://github.com/oZlUche/packsoudc/commit/3ab206576bd61a35e1ccd7896b9ccff7f0d5c210) 仅调整 cfg 旧配置取值及简报。[定向记录与原始退出信息](../../../reports/testing/2026-12-17-practice-loan.md)。107 项通过，退出 0，11259 个实例、5542 个资源，分配器及 RID 报错。接续 [#1840 对照](#qa-1839)，按同一筛选比较场景创建、释放与重复开关。只补新版差异，未确认由本次修改导致。保留原断言，不以退出码单独判清理通过。
+- [MOD-18 #1843](https://github.com/oZlUche/packsoudc/pull/1843) `f8f1d554f` 仅目录和替身路由通过。接线版到达后核单项缺席与另一项可开、协防和军功牌默认样本、返回焦点、恢复不自动重开、连续两轮双语窄窗键鼠。当前无实窗故障结论。

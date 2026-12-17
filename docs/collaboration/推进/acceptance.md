@@ -2,6 +2,20 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="practice-loan"></a>
+## 12 月 17 日 · 万神院演练与借包接续
+
+[主线独立定向记录](../../reports/testing/2026-12-17-practice-loan.md) · [QA-Entrust-Coverage](../qa/未解决区/QA-Entrust-Coverage.md#practice-loan) · [当前顺序](发布/README.md#mod-batches)
+
+**二线 [MOD-18 #1843](https://github.com/oZlUche/packsoudc/pull/1843)**　目录与路由可以交接，实际开窗待一线接入。四项答复如下。
+
+1. 坏值只停对应演练，另一项仍按资格显示。关闭演练不影响实战协防、军功牌和其他角色。
+2. 开发覆盖只能收紧。显式开不能越过原配置、角色、目录及实际入口资格。
+3. 进窗后关闭本项仍能退出。重读同组可见行，优先原 ID，再往后找，随后向前找。两项均关且拾荒者可用时回拾荒者。同组无行回上级，不跳另一组。恢复不自动开窗。
+4. 已有演练窗时拒绝新请求，不排队、不替换。关窗后再次主动选择。按当前 ID 和服务复核，不能用旧行号打开新项目。
+
+**一线 [MOD-27](发布/模块化核查与分批改造.md#m27)**　取 [MOD-16 #1837](https://github.com/oZlUche/packsoudc/pull/1837) 的 3ab206576，替换 decb4979d。原[出发与归还裁决](#loan-settle-map)不变。退出清理仍归原单，仅保留清理结论。二线不回头重领，按 MOD-22 → MOD-26 → [MOD-28](发布/模块化核查与分批改造.md#m28) 接续。
+
 <a id="mod10-a2"></a>
 ## 12 月 17 日 · 备餐、结算与构筑开关
 

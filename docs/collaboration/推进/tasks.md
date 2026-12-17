@@ -7,11 +7,11 @@
 
 ## 当前派单 · 玩法模块化分三批推进
 
-[代码依据与 MOD-04～27 任务卡](发布/模块化核查与分批改造.md) · [发布表](发布/README.md#mod-batches) · [本轮决定与 T24、T27 答复](acceptance.md#mod-batches)
+[代码依据与 MOD-04～28 任务卡](发布/模块化核查与分批改造.md) · [发布表](发布/README.md#mod-batches) · [本轮决定与 T24、T27 答复](acceptance.md#mod-batches)
 
 [T31 交件与本轮接续](acceptance.md#redraw-31) · [模块开关代码 #1782](https://github.com/oZlUche/packsoudc/pull/1782)。[三线 T34 已交，接 MOD-06](acceptance.md#waymark-34) · [二线 MOD-02 预设答复](acceptance.md#bag-plan-02)。[MOD-02 交件与实局答复](acceptance.md#bag-to-run) · [16 项开关接线修订](发布/模块化核查与分批改造.md#switch-follow)。[本轮交件与接线裁决](acceptance.md#camp-map-progress)。05、06、09 的独立候选保留原基线，04、07、08、10 用 df2d6ca13。
 
-一线 [MOD-10](https://github.com/oZlUche/packsoudc/pull/1838) A2 已交，按 MOD-13、MOD-14、T35、T37、MOD-27 接续。二线 [MOD-16](https://github.com/oZlUche/packsoudc/pull/1837) 后接 18、22、26。三线已交 [MOD-21](https://github.com/oZlUche/packsoudc/pull/1832)，现在可接 MOD-23，之后接 24、25。[本轮答复与验证范围](acceptance.md#mod10-a2) · [前一轮定向核验](acceptance.md#loan-settle-map) · [上一轮角色接线](acceptance.md#role-switches) · [配置清单与工坊答复](acceptance.md#manifest-workshop)。
+一线 [MOD-10](https://github.com/oZlUche/packsoudc/pull/1838) A2 已交，按 MOD-13、MOD-14、T35、T37、MOD-27 接续。二线 [MOD-18](https://github.com/oZlUche/packsoudc/pull/1843) 已交目录和路由，接 22、26、28。三线已交 [MOD-21](https://github.com/oZlUche/packsoudc/pull/1832)，现在可接 MOD-23，之后接 24、25。[本轮答复与验证范围](acceptance.md#practice-loan) · [工坊与遭遇](acceptance.md#mod10-a2) · [前一轮定向核验](acceptance.md#loan-settle-map) · [上一轮角色接线](acceptance.md#role-switches) · [配置清单与工坊答复](acceptance.md#manifest-workshop)。
 
 MOD-13、14 前置已齐，两张原条件单转待接。一线先领工坊，再领遭遇。只分配候选开发，不改正式开关。
 
@@ -38,7 +38,7 @@ MOD-13、14 前置已齐，两张原条件单转待接。一线先领工坊，�
 | 线程 | 在手或最近交件 | 按序待接 | 当前待接 |
 |---|---|---|---|
 | claude-1 | [MOD-10 结算与构筑](https://github.com/oZlUche/packsoudc/pull/1838) A2 已交 | [MOD-13](发布/模块化核查与分批改造.md#m13) → [MOD-14](发布/模块化核查与分批改造.md#m14) → [T35](发布/P07-T35.md) → [T37](发布/P07-T37.md) → [MOD-27 借包接入](发布/模块化核查与分批改造.md#m27) | 5 |
-| claude-2 | [MOD-16 借包](https://github.com/oZlUche/packsoudc/pull/1837) 已交测，T32 已交 | [MOD-18 演练入口](发布/模块化核查与分批改造.md#m18) → [MOD-22 预查与鉴定](发布/模块化核查与分批改造.md#m22) → [MOD-26 趁乱脱身](发布/模块化核查与分批改造.md#m26) | 3 |
+| claude-2 | [MOD-18 演练入口](https://github.com/oZlUche/packsoudc/pull/1843) 适配已交 | [MOD-22 预查与鉴定](发布/模块化核查与分批改造.md#m22) → [MOD-26 趁乱脱身](发布/模块化核查与分批改造.md#m26) → [MOD-28 眼力与披露](发布/模块化核查与分批改造.md#m28) | 3 |
 | claude-3 | [MOD-20](https://github.com/oZlUche/packsoudc/pull/1831)、[MOD-21](https://github.com/oZlUche/packsoudc/pull/1832) 已交演练 | [MOD-23 阵型牌](发布/模块化核查与分批改造.md#m23) → [MOD-24 改星](发布/模块化核查与分批改造.md#m24) → [MOD-25 侦察](发布/模块化核查与分批改造.md#m25) | 3 |
 
 T24、T25、T29 已交件。[T27 已交件](acceptance.md#casework-27)，二线已交 MOD-02、05、08 与 11。一线 MOD-03 A2 已交，直接看[本轮答复](acceptance.md#soup-and-workshop)。三线已交 MOD-06、09、12，[T39](发布/P07-T39.md) 和 MOD-15 交件后按 [MOD-17 → 19 → 20 → 21 → 23 → 24](发布/README.md#mod-batches) 接续。T33 仍待两题同版对照，[可独立开工 1 张，预留 0 张](发布/任务储备.md#wealth-reserve)。[T17 六题交件与裁决](acceptance.md#six-menu)已记录，[一线已交 MOD-01 与 MOD-03 A1](acceptance.md#protection-01)。蛮神反复开窗的释放问题只暂停受影响路线放行，见[检验线结论](../../reports/testing/2026-12-17-qa-star-loss.md)。P06-6 原条件保留。
