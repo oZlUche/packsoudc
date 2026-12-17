@@ -160,7 +160,7 @@ Godot 4.7.1 执行 `--headless --script res://tests/run_tests.gd -- test_p07_bag
 <a id="qa-1807"></a>
 ### 12 月 17 日 · MOD-02 与共用送键独立通过
 
-[检验报告、负例和日志](../../../reports/testing/2026-12-17-qa-window-modules.md)。T27 合回 702fb38bf 与已验头 49cef79a3 文件树一致，未重跑。以下两项仅通过对应范围，待主线核合回，勿重复认领。
+[检验报告、负例和日志](../../../reports/testing/2026-12-17-qa-window-modules.md)。T27 合回 702fb38bf 与已验头 49cef79a3 文件树一致，未重跑。以下两项仅通过对应范围，主线已核对[原始日志](../../../reports/testing/evidence/2026-12-17-qa-window-modules/results.txt)、最新头和目标，均已合回。
 
-- fix-02 [#1805](https://github.com/oZlUche/packsoudc/pull/1805) · `fix/QA-Trial-Viewport-MOD02-r1` → `collab/mod-02-bag-plan-r1`，原目标 e5b4731a2，代码 7fa224bf7，验收头 `dd73e2f4632b9e3181cf0adb10d5e531a23d6f21`。两环境各 1327 项与 24 步，原 8、4 条错误清零，禁用恢复可重新检出。
-- fix-02 [#1808](https://github.com/oZlUche/packsoudc/pull/1808) · `fix/qa-trial-viewport-shared-input-r1` → main，固定提交 `3626579e9240476ead16f123a212d44e11d0a4b2`，验收头 `de65ac5cb79b5f33af2c3e8c7fcfef74fd6024dc`。无头 19 项、图形 13 项，两边回放各 7 步，独立监听确认按下和释放。按需取用 tests/support/headless_window.gd 与 UID，样例另需 tests/ui/test_headless_window.gd，未替其他分支接入。
+- fix-02 [#1805](https://github.com/oZlUche/packsoudc/pull/1805) · `fix/QA-Trial-Viewport-MOD02-r1` → `collab/mod-02-bag-plan-r1`，原目标 e5b4731a2，代码 7fa224bf7，验收头 `dd73e2f4632b9e3181cf0adb10d5e531a23d6f21`。两环境各 1327 项与 24 步，原 8、4 条错误清零，禁用恢复可重新检出。按验收头合回原 MOD-02 分支，回读 [e7967ac3aced2e03f9afb41d1a950ccc82c2b031](https://github.com/oZlUche/packsoudc/commit/e7967ac3aced2e03f9afb41d1a950ccc82c2b031) 与验收头同树。
+- fix-02 [#1808](https://github.com/oZlUche/packsoudc/pull/1808) · `fix/qa-trial-viewport-shared-input-r1` → main，固定提交 `3626579e9240476ead16f123a212d44e11d0a4b2`，验收头 `de65ac5cb79b5f33af2c3e8c7fcfef74fd6024dc`。无头 19 项、图形 13 项，两边回放各 7 步，独立监听确认按下和释放。按需取用 tests/support/headless_window.gd 与 UID，样例另需 tests/ui/test_headless_window.gd，未替其他分支接入。 按验收头合回 main，回读 [dd1ebeb491401b031f7181b2690adad43182e041](https://github.com/oZlUche/packsoudc/commit/dd1ebeb491401b031f7181b2690adad43182e041)。与验收头之差只有 #1810 的检验记录及证据。

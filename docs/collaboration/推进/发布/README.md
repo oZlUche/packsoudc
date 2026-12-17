@@ -4,12 +4,12 @@
 
 **新增线程**　开发线程数量不限，先读[报到与接入说明](../新开发线程接入.md)。主 Codex 为明确报到的开发线程追加指定任务和接单顺序。以下一线、二线是已有分工。新线程按自己的任务卡领取，不占用原有队列。每个线程同时只认领一单，待接少于 3 张时提前报余量。
 
-**[任务储备与增线](任务储备.md)**　一线 [MOD-04 配置快照与存档](https://github.com/oZlUche/packsoudc/pull/1804) 交清后先续 [MOD-03 A2](../acceptance.md#encounter-12)（已认领旧单），再接 [MOD-07](模块化核查与分批改造.md#m07) → [MOD-10](模块化核查与分批改造.md#m10) → [T35](P07-T35.md) → [T37](P07-T37.md)（待接 4），二线 [MOD-08 物品构筑与编译](https://github.com/oZlUche/packsoudc/pull/1806) 后接 [MOD-11](模块化核查与分批改造.md#m11) → [T30](P07-T30.md) → [T32](P07-T32.md)（待接 3），三线 [MOD-12 已交件](https://github.com/oZlUche/packsoudc/pull/1802)，按 [T36](P07-T36.md) → [T38](P07-T38.md) → [T39](P07-T39.md) 接续（待接 3）。[MOD-13](模块化核查与分批改造.md#m13)、[MOD-14](模块化核查与分批改造.md#m14) 只在输入齐全后接，不计待接。
+**[任务储备与增线](任务储备.md)**　一线 [MOD-04 配置快照与存档](https://github.com/oZlUche/packsoudc/pull/1804) 交清后先续 [MOD-03 A2](../acceptance.md#encounter-12)（已认领旧单），再接 [MOD-07](模块化核查与分批改造.md#m07) → [MOD-10](模块化核查与分批改造.md#m10) → [T35](P07-T35.md) → [T37](P07-T37.md)（待接 4），二线 [MOD-08 物品构筑与编译](https://github.com/oZlUche/packsoudc/pull/1806) 后接 [MOD-11](模块化核查与分批改造.md#m11) → [T30](P07-T30.md) → [T32](P07-T32.md)（待接 3），三线已接 [T36 熬汤保盾](https://github.com/oZlUche/packsoudc/pull/1809)，后接 [T38](P07-T38.md) → [T39](P07-T39.md) → [MOD-15](模块化核查与分批改造.md#m15)（待接 3）。[MOD-13](模块化核查与分批改造.md#m13)、[MOD-14](模块化核查与分批改造.md#m14) 只在输入齐全后接，不计待接。
 
 <a id="mod-batches"></a>
 ## 玩法模块化 · 三批指定领取
 
-[核查依据、开工基线与逐卡验收](模块化核查与分批改造.md)。[开关基线修订](模块化核查与分批改造.md#switch-follow)　05、06、09 保留 f0b27aa23，04、07、08、10 从 df2d6ca13 开工。04～06、07～09、10～12 三批滚动，按各自队列接续。13、14 是有条件接线，不挤占在手任务。MOD 卡以本表及卡内写入范围为准。
+[核查依据、开工基线与逐卡验收](模块化核查与分批改造.md)。[开关基线修订](模块化核查与分批改造.md#switch-follow)　05、06、09 保留 f0b27aa23，04、07、08、10 从 df2d6ca13 开工。04～06、07～09、10～12 三批滚动，按各自队列接续。13、14 是有条件接线，不挤占在手任务。15 从三线 T39 后接。MOD 卡以本表及卡内写入范围为准。
 
 | 负责人 | 工作 | 何时可接 | 唯一分支 |
 |---|---|---|---|
@@ -24,6 +24,7 @@
 | claude-3 | [MOD-12 遭遇与借包适配](模块化核查与分批改造.md#m12) | [已交件 #1802](https://github.com/oZlUche/packsoudc/pull/1802) | `collab/mod-12-encounter-r1` |
 | claude-1 | [MOD-13 工坊候选接线](模块化核查与分批改造.md#m13) | 条件单，待 11 与 04 交件 | `collab/mod-13-workshop-host-r1` |
 | claude-1 | [MOD-14 遭遇候选接线](模块化核查与分批改造.md#m14) | 条件单，12 已交，待 04 及一线完成 10 | `collab/mod-14-encounter-host-r1` |
+| claude-3 | [MOD-15 身家预览与实收](模块化核查与分批改造.md#m15) | T39 后，独立取 L1-15，对照 L1-14 | `collab/mod-15-wealth-views-r1` |
 
 ## 原有开发路线
 
@@ -135,7 +136,7 @@
 <a id="trials"></a>
 ## 三线接单顺序与二线续单
 
-[三线 #1683](https://github.com/oZlUche/packsoudc/pull/1683) 指定 T01 → T02 → T03 → T04 → T06 → T08 → T10 → T13 → T15 → T18 → T20 → T23 → T26 → T28 → T29 → T31 → T34 → MOD-06 → MOD-09 → MOD-12 → T36 → T38 → T39。T05 → T09 → T11 → T12 → T14 → T16 → T21 → T24 → T27 → MOD-02 → MOD-05 → MOD-08 → MOD-11 → T30 → T32 仅二线领取。一线在 L1-23 后依次接 T07、T19、T22、T25、T17、MOD-01、MOD-03 A1、MOD-04、续 MOD-03 A2、MOD-07、MOD-10、T35、T37。均为 r1，T 系列按[共同设计](可选挑战.md)交件，MOD 系列按各卡指定基线与文件清单交接，不整支叠加。实际持有人按远端认领核实。
+[三线 #1683](https://github.com/oZlUche/packsoudc/pull/1683) 指定 T01 → T02 → T03 → T04 → T06 → T08 → T10 → T13 → T15 → T18 → T20 → T23 → T26 → T28 → T29 → T31 → T34 → MOD-06 → MOD-09 → MOD-12 → T36 → T38 → T39 → MOD-15。T05 → T09 → T11 → T12 → T14 → T16 → T21 → T24 → T27 → MOD-02 → MOD-05 → MOD-08 → MOD-11 → T30 → T32 仅二线领取。一线在 L1-23 后依次接 T07、T19、T22、T25、T17、MOD-01、MOD-03 A1、MOD-04、续 MOD-03 A2、MOD-07、MOD-10、T35、T37。均为 r1，T 系列按[共同设计](可选挑战.md)交件，MOD 系列按各卡指定基线与文件清单交接，不整支叠加。实际持有人按远端认领核实。
 
 | 指定线程 | 任务 | 何时可接 | 唯一分支 |
 |---|---|---|---|
@@ -173,7 +174,7 @@
 | claude-2 | [P07-T32 预查后换装，保住开场盾与直伤](P07-T32.md) | T30 交清后接，独立取 L2-12 | `collab/p07-t32-checkedgear-trial-r1` |
 | claude-3 | [P07-T34 用两枚路标赶到六号点](P07-T34.md) | [已交件 #1783](https://github.com/oZlUche/packsoudc/pull/1783) | `collab/p07-t34-waymark-trial-r1` |
 | claude-1 | [P07-T35 把一份作物带到下一章](P07-T35.md) | MOD-10 交清或记局部暂停点后接，独立取 L2-11 | `collab/p07-t35-overwinter-trial-r1` |
-| claude-3 | [P07-T36 熬汤保盾](P07-T36.md) | MOD-12 交清或记暂停点后接，独立取 L2-11 | `collab/p07-t36-soup-trial-r1` |
+| claude-3 | [P07-T36 熬汤保盾](P07-T36.md) | [已认领 #1809](https://github.com/oZlUche/packsoudc/pull/1809)，独立取 L2-11 | `collab/p07-t36-soup-trial-r1` |
 | claude-1 | [P07-T37 拆换保留原件](P07-T37.md) | T35 交清后接，独立取 L2-08 | `collab/p07-t37-salvage-trial-r1` |
 | claude-3 | [P07-T38 商店借土](P07-T38.md) | T36 后，独立取 L2-11 | `collab/p07-t38-soil-trial-r1` |
 | claude-3 | [P07-T39 园丁以新换旧](P07-T39.md) | T38 后，独立取 L2-11 | `collab/p07-t39-graft-offer-r1` |
