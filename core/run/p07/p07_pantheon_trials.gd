@@ -14,13 +14,8 @@ const BRUTE := "brute.delay"
 const NATURE := "nature.graft"
 const SKILL := "skill.yield"
 const IDS: Array[String] = [EARTH, HUNT, SUN, BRUTE, NATURE, SKILL]
-## 新四项：宿主里要有的神（[member GameFlow.faith_defs]）与模块（原题窗口脚本）；缺哪样只藏那一项
-const NEEDS := {
-	SUN: [&"sun", "res://ui/game/p07_trial_sun_window.gd"],
-	BRUTE: [&"brute", "res://ui/game/p07_trial_brute_window.gd"],
-	NATURE: [&"nature", "res://ui/game/p07_trial_nature_window.gd"],
-	SKILL: [&"skill", "res://ui/game/p07_trial_skill_window.gd"],
-}
+## 新四项：宿主里要有的神（[member GameFlow.faith_defs]）；缺了只藏那一项（原题窗口在不在由界面层的条目再核）
+const NEEDS := {SUN: &"sun", BRUTE: &"brute", NATURE: &"nature", SKILL: &"skill"}
 ## 目录里「想试什么？」那一格的名字
 const KEY_NAME := "Trials"
 
@@ -66,8 +61,7 @@ static func ready(flow: GameFlow, id: String) -> bool:
 		HUNT:
 			return P07PantheonPlay.ready(flow, P07PantheonPlay.HUNT)     # 同目录里狩猎那一行：狩猎神的定义在
 	if NEEDS.has(id):
-		var need: Array = NEEDS[id]
-		return flow.faith_defs.has(need[0]) and ResourceLoader.exists(String(need[1]))
+		return flow.faith_defs.has(NEEDS[id])
 	return false
 
 

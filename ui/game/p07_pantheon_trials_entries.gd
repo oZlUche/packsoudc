@@ -13,6 +13,15 @@ static func all(flow: GameFlow, tag := "pantheon_trials") -> Array:
 		trial(flow, P07PantheonTrials.NATURE, "nature"), trial(flow, P07PantheonTrials.SKILL, "skill")]
 
 
+## 新四项的原题窗口（模块）；脚本不在就只藏那一项
+const WINDOWS := {
+	P07PantheonTrials.SUN: "res://ui/game/p07_trial_sun_window.gd",
+	P07PantheonTrials.BRUTE: "res://ui/game/p07_trial_brute_window.gd",
+	P07PantheonTrials.NATURE: "res://ui/game/p07_trial_nature_window.gd",
+	P07PantheonTrials.SKILL: "res://ui/game/p07_trial_skill_window.gd",
+}
+
+
 ## P07-T17：一项原题（[param key] = 双语的前缀）
 static func trial(flow: GameFlow, id: String, key: String) -> Dictionary:
 	return {
@@ -20,7 +29,7 @@ static func trial(flow: GameFlow, id: String, key: String) -> Dictionary:
 		"title": P07PantheonTrials.tx(key + "_title"),
 		"terms": [P07PantheonTrials.tx(key + "_t1"), P07PantheonTrials.tx(key + "_t2")],
 		"about": P07PantheonTrials.tx(key + "_about"),
-		"available": func() -> bool: return P07PantheonTrials.ready(flow, id),
+		"available": func() -> bool: return P07PantheonTrials.ready(flow, id) and ResourceLoader.exists(String(WINDOWS.get(id, ""))),
 		"open": func(host: Node, back: Callable, close_all: Callable) -> Window: return open_trial(host, id, back, close_all),
 	}
 
