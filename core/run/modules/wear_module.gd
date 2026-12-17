@@ -22,6 +22,10 @@ func id() -> StringName:
 	return ID
 
 
+func can_pause() -> bool:
+	return true
+
+
 func install(run: RunState) -> void:
 	if run == null or run.events == null:
 		return
@@ -31,6 +35,8 @@ func install(run: RunState) -> void:
 
 
 func _on_battle_finished(_node: MapNode, _result: BattleResult, _won: bool) -> void:
+	if paused:
+		return
 	var last: Dictionary = _run.events.last_battle
 	if bool(last.get("smite", false)):
 		return

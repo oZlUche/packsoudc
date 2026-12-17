@@ -216,3 +216,104 @@ static func run_module_roster(t: TestCase) -> void:
 	if back != null:
 		for mid in ids:
 			t.check(back.module(mid) != null, "读回来的一局里也有 %s" % mid)
+
+
+static func run_switches(t: TestCase) -> void:
+	t.begin("模块开关 · 单关、全关、显式装入、续玩和旧档")
+	var c := _content()
+	var flags := {"wear": false, "hunters": false, "erosion": false, "belt": "false"}
+	var run := RunState.start(c.chapter, 1, c.items, c.enemies, c.sets, [] as Array[StringName], {},
+		[] as Array[StringName], null, [], null, {}, &"", {RunState.SWITCH_INPUT: flags})
+	t.not_null(run, "开局")
+	if run == null:
+		return
+	flags.clear()
+	run.install_modules()
+	t.eq(run.module_status(&"wear").reason, "disabled", "读取快照，不受外部字典变化影响")
+	t.check(not run.install_module(WearModule.new()), "不能绕过开关临时装入")
+	t.check(not run.install_module(HunterMechanic.new()) and not run.install_module(ErosionMechanic.new()), "独立存档的难度机制同样受控")
+	t.check(not run.hooks.has(&"belt_grant"), "错误配置不接线")
+	t.check(HonorModule.of(run) != null, "军功还能独立运行")
+	t.check(not run.set_module_enabled(&"safe", false) and SafeModule.of(run) != null, "拒绝中途撤走容器")
+	t.check(run.set_module_enabled(&"honor", false), "局中暂停")
+	run.pick_spawn(run.map.entry_ids[0])
+	var saved := run.to_dict()
+	saved.modules["unknown"] = {"pending": true}
+	var back := RunState.from_dict(JSON.parse_string(JSON.stringify(saved)), c.chapter, c.items, c.enemies, c.sets)
+	t.not_null(back, "续玩")
+	if back != null:
+		t.eq(back.module_status(&"honor").reason, "paused", "暂停跟随存档")
+		t.check(back.set_module_enabled(&"honor", true) and HonorModule.of(back) != null, "恢复")
+		t.check(WearModule.of(back) == null, "没有补装关掉的模块")
+		t.eq(back.to_dict().modules.unknown, {"pending": true}, "未知模块数据原样保留")
+		back.dispose()
+	saved.erase("module_switches")
+	saved.erase("paused_modules")
+	var old := RunState.from_dict(saved, c.chapter, c.items, c.enemies, c.sets)
+	t.check(WearModule.of(old) != null and HonorModule.of(old) != null, "旧档兼容")
+	if old != null:
+		old.dispose()
+	run.dispose()
+	var roster := RunModules.standard()
+	for m in roster:
+		flags[String(m.id())] = false
+		t.eq(RunModules.standard({String(m.id()): false}).size(), roster.size() - 1, "只关 %s" % m.id())
+	t.check(RunModules.standard(flags).is_empty(), "全关")
+	var bare := RunState.start(c.chapter, 1, c.items, c.enemies, c.sets, [] as Array[StringName], {},
+		[] as Array[StringName], null, [], null, {}, &"", {RunState.SWITCH_INPUT: flags})
+	t.not_null(bare, "所有标准模块关闭仍能开局")
+	if bare != null:
+		bare.pick_spawn(bare.map.entry_ids[0])
+		t.check(bare.modules.is_empty() and bare.to_dict().modules.is_empty(), "全关不造模块、不写模块进度")
+		t.check(bare.hooks.player_spec() != null, "骨架仍能编译玩家")
+		bare.dispose()
+	for m in roster:
+		flags[String(m.id())] = true
+		var only := RunModules.standard(flags)
+		t.check(only.size() == 1 and only[0].id() == m.id(), "单开 %s" % m.id())
+		flags[String(m.id())] = false
+
+
+static func run_pause(t: TestCase) -> void:
+	t.begin("模块开关 · 暂停冻结信号和 hook，恢复复用原对象")
+	var run := RunState.new()
+	run.install_module(BuffModule.new())
+	run.install_module(FoodModule.new())
+	run.install_module(BeltModule.new())
+	var buff := BuffModule.of(run)
+	buff.entries.append({"id": "test", "left": 3})
+	var food := FoodModule.of(run)
+	food.entries.append({"id": "test", "left": 3})
+	for mid in [&"belt", &"buff"]:
+		t.check(run.set_module_enabled(mid, false), "暂停 %s" % mid)
+	t.check(not run.hooks.has(&"belt_use") and not run.hooks.remove_map_buff(&"test"), "暂停后 hook 不生效")
+	run.stepped.emit(1, &"step")
+	t.eq(buff.entries[0].left, 3, "地图增益冻结")
+	t.eq(food.entries[0].left, 2, "食物照常消耗")
+	run.set_module_enabled(&"food", false)
+	for i in 2:
+		run.set_module_enabled(&"buff", true)
+		run.set_module_enabled(&"belt", true)
+	run.stepped.emit(1, &"step")
+	t.eq(food.entries[0].left, 2, "食物冻结")
+	t.eq(buff.entries[0].left, 2, "重复开启也只扣一次")
+	t.check(BuffModule.of(run) == buff and run.hooks.has_map_buff(&"test") and run.hooks.has(&"belt_use"), "原实例与 hook 恢复")
+	run.dispose()
+
+
+static func run_shared_chapter(t: TestCase) -> void:
+	t.begin("模块开关 · 同一章节资源开两局，互不借用状态")
+	var chapter := ChapterDef.new()
+	chapter.modules.append(BuffModule.new())
+	var first := RunState.new()
+	var second := RunState.new()
+	first.chapter = chapter
+	second.chapter = chapter
+	first.install_modules()
+	BuffModule.of(first).entries.append({"id": "test", "left": 2})
+	first.set_module_enabled(&"buff", false)
+	second.install_modules()
+	t.check(BuffModule.of(second) != null and not second.hooks.has_map_buff(&"test"), "第二局正常开启且没有第一局的增益")
+	t.check(first.module(&"buff") == null and not first.hooks.has(&"has_map_buff"), "第一局仍暂停")
+	first.dispose()
+	second.dispose()

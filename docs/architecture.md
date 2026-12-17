@@ -3495,6 +3495,22 @@ func to_dict() / restore(d)              # 自己的状态，进 run.to_dict()["
 加几样别处要在模块装上之前就用到的：`buff_defs` / `meta_buffs` / `active_buff_defs()` / `buff_context()`（开局那一刻算体力上限与开局钱，那时模块还没装）、
 信仰本身（`FaithState` / `FaithPower`：谁激活、几阶、多少信力）。行数：1359 → 962。
 
+#### 模块开关与暂停
+
+```gdscript
+# 出发前设置，下一局不装猎手和耐久。未指定的模块沿用章节与难度清单。
+flow.module_switches = {"hunters": false, "wear": false}
+# 运行中只操作本局，返回 false 表示未安装或不支持暂停。
+var ok := run.set_module_enabled(&"honor", false)
+print(run.module_status(&"honor"))
+run.set_module_enabled(&"honor", true)
+```
+
+- **开局过滤**。标准清单、章节、难度、临时装入都按 `switch_id()` 过滤。默认用存档 ID，侵蚀与猎手分别用 `erosion`、`hunters`。显式 true 仍需清单提供该玩法。传入非布尔值视为关闭。测试可从 `RunState.start` 的 `p_module_inputs[RunState.SWITCH_INPUT]` 注入。配置仅供代码使用，未增加玩家设置项。
+- **续玩**。`module_switches` 保存开局覆盖值，`paused_modules` 保存本局暂停列表。旧档缺字段沿用原装配规则，未知模块的 `modules[id]` 保留。开局未装的模块不能用恢复操作临时创建。开关只管模块自身，例如关军功停止新增点数，已有阶级依旧属于道具。
+- **局中暂停**。已支持 `wear`、`honor`、`buff`（地图增益）、`belt` 和 `food`（局内进食）。在两次操作之间调用，已经结算的结果不回滚。暂停时 `module(id)` 和各类 `of(run)` 返回空，直接绑定模块的 hook 走默认值，状态照存。恢复沿用对象与订阅顺序。界面用 `module_enabled_changed` 刷新。查询 `module_status` 可见 configured、enabled、can_pause，原因包括 disabled、not_installed、paused。
+- **扩展**。子类在 `install` 接信号和能力，调用方通过能力表读结果，缺席走默认值。需要局中暂停时，先给信号处理、直接写入及效果入口加 `paused` 判断，再覆盖 `can_pause()`。匿名回调和外部持有的引用需自行检查。用同一信号下另一个模块继续工作、重复恢复只处理一次和存退往返做回归。容器、在途交易等应先明确归属与收尾行为，默认拒绝局中暂停。
+
 ### 7.5 一局的能力表 `RunHooks`（101 第 3 刀）
 
 信号是「发生了什么」的出口；**反过来**那一半 ——「踩上保险箱点，还能开吗」「事件里选了撤离，撤得了吗」「要开打了，玩家的战斗单位是什么」——

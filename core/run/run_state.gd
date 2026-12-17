@@ -81,6 +81,14 @@ var advanced_report: Dictionary = {}
 ## 101 第 0 刀：这一局装了哪些模块（id → [RunModule]）。**本类不认识任何具体模块** —— 加一种玩法不用改这里。
 ## 取一个用 [method module]（各模块通常还给一个带类型的 `of(run)`）
 var modules: Dictionary = {}
+
+const SWITCH_INPUT := &"module_switches"
+var _switches: Dictionary = {}
+var _paused: Dictionary = {}
+var _installed_ids: Dictionary = {}
+signal module_enabled_changed(mid: StringName, enabled: bool)
+
+
 ## 开局时外面给模块的运行时输入（**不进存档**）：id → 字典。模块在 install 里读自己那份（[method module_input]）。
 ## 来源是局外规则、角色、开局屏（比如保险箱多大来自 [member MetaRules.safe_size]）；本类不解释里面的内容
 var module_inputs: Dictionary = {}
@@ -237,6 +245,7 @@ static func start(
 	s.sets = p_sets
 	s.map_scale = p_scale
 	s.module_inputs = p_module_inputs.duplicate(true)
+	s._read_switches(p_module_inputs.get(SWITCH_INPUT))
 	s._read_faith_access(p_module_inputs.get(FAITH_INPUT, {}))
 	s._resolve_rules()
 	s.map = p_chapter.map_source.resolve(p_seed, p_scale)
@@ -659,11 +668,51 @@ func buff_context() -> RunContext:
 	return ctx
 
 
+func _read_switches(raw: Variant) -> void:
+	if raw is Dictionary:
+		for key in raw:
+			if (key is String or key is StringName) and not String(key).is_empty():
+				_switches[String(key)] = raw[key] is bool and raw[key]
+
+
+## 不为已关闭的功能补装依赖，也不把未列入章节的模块当成已启用。
+func module_status(mid: StringName) -> Dictionary:
+	var configured: bool = _switches.get(String(mid), true)
+	var reason := ""
+	if not configured:
+		reason = "disabled"
+	elif not _installed_ids.has(mid):
+		reason = "not_installed"
+	elif _paused.has(String(mid)):
+		reason = "paused"
+	var m := modules.get(mid) as RunModule
+	return {"configured": configured, "enabled": reason.is_empty(), "reason": reason,
+		"can_pause": m != null and m.can_pause()}
+
+
+## 当前局显式暂停 / 恢复。不能安全暂停的模块拒绝操作，不重装、不重发开局奖励。
+func set_module_enabled(mid: StringName, enabled: bool) -> bool:
+	var m := modules.get(mid) as RunModule
+	if m == null or not m.can_pause():
+		return false
+	if m.paused == (not enabled):
+		return true
+	m.paused = not enabled
+	if enabled:
+		_paused.erase(String(mid))
+	else:
+		_paused[String(mid)] = true
+	if travel != null:
+		refresh_encumbrance()
+	module_enabled_changed.emit(mid, enabled)
+	return true
+
+
 ## 101 第 0 刀：把这一局的模块接进来（开局与读档各一次；模块必须幂等）。三层叠加：
 ## 章节列的本体功能（没列就是 [method RunModules.standard]）+ 难度列的机制（069）+ 跑起来之后临时加的。
 ## 本类不认识任何具体模块，顺序就是清单顺序
 func install_modules() -> void:
-	var body: Array = chapter.modules if chapter != null and not chapter.modules.is_empty() else RunModules.standard()
+	var body: Array = chapter.modules if chapter != null and not chapter.modules.is_empty() else RunModules.standard(_switches)
 	for m in body:
 		install_module(m as RunModule)
 	if difficulty != null:
@@ -675,22 +724,34 @@ func install_modules() -> void:
 func install_module(m: RunModule) -> bool:
 	if m == null:
 		return false
+	var key := m.switch_id()
+	if key != &"" and not _switches.get(String(key), true):
+		return false
 	var mid := m.id()
 	if mid != &"":
 		if modules.has(mid):
 			modules[mid].install(self)     # 已经装过：再 install 一次（幂等），不换对象
 			return false
+		# 章节资源可被多局复用，运行时状态不能跨局共用。
+		if m._used:
+			m = m.duplicate(true) as RunModule
+		m._used = true
+		m.paused = m.can_pause() and _paused.has(String(mid))
+		if not m.paused:
+			_paused.erase(String(mid))
 		var saved: Variant = modules_saved.get(String(mid), null)
 		if saved is Dictionary:
 			m.restore(saved as Dictionary)
 		modules[mid] = m
 	m.install(self)
+	if key != &"":
+		_installed_ids[key] = true
 	return true
 
 
 ## 这一局装着的某个模块（没装返回 null）
 func module(mid: StringName) -> RunModule:
-	return modules.get(mid, null)
+	return null if _paused.has(String(mid)) else modules.get(mid, null)
 
 
 ## 外面给某个模块的运行时输入（没有就是空字典）
@@ -1784,6 +1845,8 @@ func to_dict() -> Dictionary:
 		"searched_nodes": searched_nodes.keys(),     # 224
 		"buffs": {"meta": meta_buff_ids()},     # 一局里拿到的在 modules.buff 下（101）
 		"battle_scale": BATTLE_SCALE,     # 388：战斗时长拉长那一版的数值；老档没有这个键 = 写死的敌人数值还是旧的
+		"module_switches": _switches.duplicate(),
+		"paused_modules": _paused.keys(),
 		"modules": _modules_to_dict(),     # 101：每个模块自己的状态；加模块 = 新键、带默认值，不升版
 	}
 	if not temp_issued.is_empty():
@@ -1839,7 +1902,8 @@ static func rescale_content(content: Dictionary) -> void:
 
 
 func _modules_to_dict() -> Dictionary:
-	var out := {}
+	# 无法识别或暂时未装的模块也保留原始存档。
+	var out := modules_saved.duplicate(true)
 	for mid in modules:
 		out[String(mid)] = (modules[mid] as RunModule).to_dict()
 	return out
@@ -1910,6 +1974,12 @@ static func from_dict(
 	s.storage = ItemStash.from_dict(d.get("storage", {}), p_items)
 	for inst in lost:
 		s.rehome(inst, s.board, "board")
+	s._read_switches(d.get("module_switches"))
+	var paused_raw: Variant = d.get("paused_modules")
+	if paused_raw is Array:
+		for key in paused_raw:
+			if key is String:
+				s._paused[key] = true
 	var mods_raw: Variant = d.get("modules", {})
 	s.modules_saved = (mods_raw as Dictionary).duplicate(true) if mods_raw is Dictionary else {}
 	s.rng = RunRNG.from_dict(d.get("rng", {}))
@@ -2058,6 +2128,7 @@ func dispose() -> void:
 	for m in modules.values():
 		(m as RunModule).dispose()
 	modules.clear()
+	_installed_ids.clear()
 	for sys in [faith_power, skills, hunters, travel.erosion if travel != null else null]:
 		if sys != null:
 			sys.dispose()

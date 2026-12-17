@@ -749,7 +749,7 @@ func _adopt() -> void:
 		lvm.leveled.connect(func(_lv: int): _maybe_level_pick.call_deferred())     # 372：在地图上升了级（走进更深一环）
 		lvm.gifted.connect(_on_card_gift)     # 作者 12-05：牌直接给的道具：弹窗，东西在地上
 		lvm.picked.connect(_on_card_picked)     # 日神【奇迹】：换了哪件说一声
-	var belt := BeltModule.of(_run)
+	var belt := _run.modules.get(BeltModule.ID) as BeltModule
 	if belt != null:
 		belt.used.connect(func(sid: StringName):     # 大地之神【穿行】：备好了就把 3 个点距离之内的点标出来
 			if sid == EarthHeavenPerk.WALK_SKILL:
@@ -768,10 +768,11 @@ func _adopt() -> void:
 		if _run.encumbrance != null:
 			_note("负重变成「%s」%s" % [_run.encumbrance.name_of(lv), "：" + _run.encumbrance.effect_text(lv) if lv > 0 else ""])
 			_hud_host.notice(UiText.t("notice.encumbrance") % _run.encumbrance.name_of(lv)))
-	var buff_mod := BuffModule.of(_run)     # 101：一局里拿到的 buff 在模块里
+	_run.module_enabled_changed.connect(func(_mid: StringName, _enabled: bool): _refresh_hud())
+	var buff_mod := _run.modules.get(BuffModule.ID) as BuffModule     # 101：一局里拿到的 buff 在模块里
 	if buff_mod != null:
 		buff_mod.buffs_changed.connect(_refresh_hud)
-	var food_mod := FoodModule.of(_run)     # 458：吃下 / 过期的食物，顶栏状态牌跟着刷
+	var food_mod := _run.modules.get(FoodModule.ID) as FoodModule     # 458：吃下 / 过期的食物，顶栏状态牌跟着刷
 	if food_mod != null:
 		food_mod.food_changed.connect(_refresh_hud)
 	# 082：技能按钮与信力

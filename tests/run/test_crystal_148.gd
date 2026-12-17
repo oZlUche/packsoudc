@@ -129,6 +129,10 @@ static func run_wear(t: TestCase) -> void:
 	s.board = b["board"]
 	var node := CS._battle_node(s)
 	s.events.last_battle = {"player": s.compile_player(), "node": node.id}
+	t.check(s.set_module_enabled(&"wear", false), "暂停耐久")
+	s.events.battle_finished.emit(node, BattleResult.new(), true)
+	t.eq(lit.charges(), lit.def.wear.max_charges, "暂停期间不扣")
+	t.check(s.set_module_enabled(&"wear", true), "恢复耐久")
 	s.events.battle_finished.emit(node, BattleResult.new(), true)
 	t.eq(lit.charges(), lit.def.wear.max_charges - 1, "点亮过的 −1")
 	t.eq(idle.charges(), idle.def.wear.max_charges, "没点亮的不动")

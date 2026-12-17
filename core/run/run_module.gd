@@ -31,6 +31,21 @@ func install(_state: RunState) -> void:
 	pass
 
 
+## 开关与存档键分开，使用独立存档的难度机制也可以被过滤。
+func switch_id() -> StringName:
+	return id()
+
+
+## 只有所有写入口、信号和效果都能暂停的模块才覆盖。暂停期间保留实例和订阅顺序。
+func can_pause() -> bool:
+	return false
+
+
+var paused := false
+## 已装过的章节资源即使已释放局引用，也不能把上局状态带进新局。
+var _used := false
+
+
 ## 自己的状态（进 `modules[id]`）。不存状态的模块不用覆盖
 func to_dict() -> Dictionary:
 	return {}

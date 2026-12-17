@@ -31,6 +31,10 @@ func id() -> StringName:
 	return ID
 
 
+func can_pause() -> bool:
+	return true
+
+
 func install(run: RunState) -> void:
 	if run == null:
 		return
@@ -44,6 +48,8 @@ func install(run: RunState) -> void:
 
 ## 给一个地图 buff（事件的后果）。不认识的 id、局外的 buff 给不了；已经有的刷新时限
 func grant(bid: StringName) -> bool:
+	if paused:
+		return false
 	var def: RunBuffDef = _run.buff_defs.get(bid, null) if _run != null else null
 	if def == null or not def.is_map():
 		return false
@@ -59,6 +65,8 @@ func grant(bid: StringName) -> bool:
 
 
 func remove(bid: StringName) -> bool:
+	if paused:
+		return false
 	for i in entries.size():
 		if String(entries[i]["id"]) == String(bid):
 			entries.remove_at(i)
@@ -68,6 +76,8 @@ func remove(bid: StringName) -> bool:
 
 
 func has(bid: StringName) -> bool:
+	if paused:
+		return false
 	for entry in entries:
 		if String(entry["id"]) == String(bid):
 			return true
@@ -76,6 +86,8 @@ func has(bid: StringName) -> bool:
 
 ## 这一局现在挂着的 buff 的定义（按 [member RunState.buff_defs] 查；查不到的跳过）
 func defs() -> Array:
+	if paused:
+		return []
 	var out: Array = []
 	if _run == null:
 		return out
@@ -88,6 +100,8 @@ func defs() -> Array:
 
 ## 花掉了行动点：有时限的少一步，到 0 就没了
 func tick() -> void:
+	if paused:
+		return
 	var changed_any := false
 	var i := entries.size() - 1
 	while i >= 0:
