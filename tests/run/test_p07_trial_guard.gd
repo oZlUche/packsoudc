@@ -197,11 +197,14 @@ static func run_contrast_core(t: TestCase) -> void:
 	var dl := T.look(dead)
 	t.eq([dl["empty"], _roles(dl)[0]], [[], [T.R_DROPPED, 0.0]], "鸢盾失效：仍占位置，不算腾空，不进组")
 	t.eq(String(dl["places"][0]["why"]), G.DROP_INACTIVE, "剔除原因：已失效")
+	var cd := T.compare(full, dl)
+	t.eq([cd["freed"], cd["removed"], cd["stopped"]], [[], [], [{"uid": KITE, "at": 0, "role": T.R_MAIN, "part": _p(9)}]],
+		"对照：没有空出、没有取下；鸢盾失效仍在位 1，原来是主盾，计 9")
 	t.eq([int(dl["guard"]["main"]), int(dl["guard"]["group"])], [R2, _p(7)], "失效后圆盾 2 接主盾，7")
 	var alive := _after(dead, T.set_off(dead, KITE, false))
 	t.eq(T.sig(T.look(alive)), T.sig(full), "恢复后与原来一致")
 	t.eq(T.set_off(_after(s, T.take(s, 0)), KITE, true)["why"], T.W_NOT_ON, "不在位置上的不能设失效")
-	t.eq([T.set_other(s, -1)["why"], T.set_other(s, 100)["why"]], [T.W_BAD_VALUE, T.W_BAD_VALUE], "独立来源越界：拒绝")
+	t.eq([T.set_other(s, -1)["why"], T.set_other(s, T.OTHER_MAX + 1)["why"]], [T.W_BAD_VALUE, T.W_BAD_VALUE], "独立来源越界（0～12 以外）：拒绝")
 	var zero := T.look(_after(s, T.set_other(s, 0)))
 	t.eq([int(zero["guard"]["other_value"]), String(zero["guard"]["other_kind"])], [0, ""], "独立来源 0：没有这一层")
 
@@ -223,3 +226,82 @@ static func run_isolation(t: TestCase) -> void:
 	t.eq(randi(), r0, "全局随机流不动")
 	t.eq(_user_files(), files0, "user:// 下的文件不动")
 	t.eq(T.def_of(&"kite_shield").combat.base_stats, kite_block, "鸢盾定义不动")
+
+
+static func run_edge(t: TestCase) -> void:
+	t.begin("P07-T09 · 非盾层：铆钉挎包里的锁子甲按包的规则得格挡，不是盾，留作自己的独立来源；没有可用盾时由它给格挡；失效、恢复、取下时的标记")
+	t.eq(T.piece_block(), _p(2), "挎包给护甲和盾的格挡 2（读真实定义）")
+	t.check(not T.def_of(T.PIECE).has_tag(&"shield") and T.def_of(T.PIECE_BAG).bag_targets(T.def_of(T.PIECE)), "锁子甲不是盾，但在挎包目标里")
+	var s := T.fresh(T.S_EDGE)
+	t.eq(T.is_shield_of(T.S_EDGE)[T.PIECE_UID], false, "锁子甲显式标为非盾")
+	var r := T.look(s)
+	t.eq([int(r["guard"]["group"]), int(r["guard"]["other_value"]), int(r["guard"]["other_uid"]), String(r["guard"]["other_kind"])],
+		[_p(13), _p(2), T.PIECE_UID, G.SRC_ITEM], "全装：盾组 13，锁子甲是独立来源 2（非盾物品）")
+	t.check(not bool(r["piece"]["shield"]) and not bool(r["piece"]["wins"]), "它不进组，也没胜出")
+	var one := T.look(_after(s, T.take(s, 2)))
+	t.check(bool(one["met"]), "取下一面圆盾仍达标：非盾层不影响")
+	var bare := s
+	for at in 3:
+		bare = _after(bare, T.take(bare, at))
+	var none := T.look(bare)
+	t.eq([String(none["guard"]["win_from"]), int(none["guard"]["win"]), none["gaps"]], [G.WIN_OTHER, _p(2), [T.G_NO_SHIELD, T.G_LOW]],
+		"三面都取下：没有盾，由锁子甲给 2")
+	t.check(bool(none["piece"]["wins"]), "标出是它胜出")
+	var dead := s
+	for uid in [KITE, R2, R3]:
+		dead = _after(dead, T.set_off(dead, uid, true))
+	var dl := T.look(dead)
+	t.eq([dl["empty"], dl["gaps"]], [[], [T.G_NO_ROOM, T.G_NO_SHIELD, T.G_LOW]], "三面都失效：位置都还占着；没有可用盾")
+	t.eq((dl["places"] as Array).map(func(p): return String(p["why"])), [G.DROP_INACTIVE, G.DROP_INACTIVE, G.DROP_INACTIVE], "每处的剔除原因：已失效")
+	var taken: Dictionary = T.take(dead, 0)["state"]
+	t.eq(taken["off"], [R2, R3], "取下失效的鸢盾：它的失效标记一起去掉")
+	var back: Dictionary = T.put(taken, KITE, 0)["state"]
+	t.eq(int(T.look(back)["guard"]["main"]), KITE, "放回后它是好的，重新当主盾")
+	t.check(T.same(_after(dead, T.set_off(dead, R2, false)), _after(dead, T.set_off(dead, R2, false))), "同一选择判为相同")
+	t.check(not T.same(dead, s), "失效不同就是不同的选择")
+
+
+static func run_zero(t: TestCase) -> void:
+	t.begin("P07-T09 · 零值：独立来源调到 0 就没有这一层；同值归独立来源；10 让盾组胜出")
+	var s := T.fresh(T.S_TIED)
+	var steps := {}
+	for v in [0, 10, 11, 12]:
+		var one: Dictionary = T.take(_after(s, T.set_other(s, v)), 1)["state"]
+		var r := T.look(one)
+		steps[v] = [String(r["guard"]["win_from"]), bool(r["met"])]
+	t.eq(steps, {0: [G.WIN_GROUP, true], 10: [G.WIN_GROUP, true], 11: [G.WIN_OTHER, false], 12: [G.WIN_OTHER, false]},
+		"留位后盾组 11：独立来源 0 / 10 时盾组胜出，11 同值或 12 更高时独立来源胜出")
+	var zero := T.look(_after(s, T.set_other(s, 0)))
+	t.eq(T.layers(_after(s, T.set_other(s, 0))).filter(func(l): return int(l["uid"]) < 0), [], "0 不成层")
+	t.eq(int(zero["guard"]["other_value"]), 0, "没有独立来源")
+
+
+static func run_hints(t: TestCase) -> void:
+	t.begin("P07-T09 · 两级提示：一级只说差在哪（空位、协防、可用盾、胜出来源、盾组数值），二级再说主盾全额、副盾合计折算、同值归属、失效仍占位；达标后没有")
+	var keys := func(r: Dictionary, level: int) -> Array:
+		return T.hint(r, level).map(func(h): return String(h["key"]))
+	var full := T.look(T.fresh(T.S_THREE))
+	t.eq(keys.call(full, 1), ["room"], "全装一级：差一处空位")
+	t.eq(keys.call(full, 2), ["room", "main", "seconds"], "全装二级：加主盾与副盾的算法")
+	var sec: Dictionary = T.hint(full, 2)[2]
+	t.eq([sec["sum"], sec["part"], (sec["seconds"] as Array).size()], [_p(10), _p(4), 2], "副盾：5 + 5 = 10 → 4")
+	var no_kite := T.look(T.state_of(T.A1[3]))
+	var low: Dictionary = T.hint(no_kite, 1)[0]
+	t.eq([low["key"], low["group"], low["need"]], ["value", _p(7), _p(11)], "取下鸢盾一级：盾组 7、要 11")
+	var tied := T.fresh(T.S_TIED)
+	var tie := T.look(T.take(tied, 1)["state"])
+	t.eq(keys.call(tie, 1), ["source"], "同值一级：差在胜出来源")
+	t.eq([T.hint(tie, 1)[0]["other"], T.hint(tie, 1)[0]["group"], T.hint(tie, 1)[0]["kind"]], [_p(11), _p(11), G.SRC_TEMP], "写出 11 对 11、临时格挡")
+	t.eq(keys.call(tie, 2), ["source", "main", "seconds", "tie"], "同值二级：加同值归属")
+	var other := T.look(T.state_of(T.A1[8]))
+	t.eq(keys.call(other, 1), ["guard", "value"], "其他角色一级：没有协防、数值不够")
+	t.check(not (T.hint(other, 2)[3]["on"] as bool), "其他角色二级：副盾那条标为不计")
+	var bare := T.fresh(T.S_THREE)
+	for at in 3:
+		bare = T.take(bare, at)["state"]
+	t.eq(keys.call(T.look(bare), 2), ["shield", "value"], "全空：没有盾、不到 11（没有主盾可解释）")
+	var dead: Dictionary = T.set_off(T.fresh(T.S_THREE), R3, true)["state"]
+	t.eq(keys.call(T.look(dead), 2), ["room", "main", "seconds", "off_place"], "失效仍占位：二级点明")
+	var met := T.look(T.state_of(T.A1[1]))
+	t.eq([T.hint(met, 1), T.hint(met, 2)], [[], []], "达标后没有提示")
+	t.eq(T.hint(full, 0), [], "零级没有提示")

@@ -30,14 +30,29 @@ const OTHER_CH := "andreus"
 ## The independent layer of the contrast samples (temporary, arrives before the shields: uid -1)
 const OTHER_ID := &"p07_trial_guard_other"
 
-## Samples
+## The non-shield layer of the edge sample (constructed): a chain mail inside a studded satchel, whose bag gives armour
+## and shields block; the mail is no shield, so its block stays an independent source with its own uid
+const PIECE := &"chain_mail"
+const PIECE_BAG := &"studded_satchel"
+const PIECE_UID := UID0 + 10
+## The range of the contrast sample's independent source, whole points
+const OTHER_MIN := 0
+const OTHER_MAX := 12
+
+## Samples: three = the puzzle; tied = the same shields with an independent block 11 that came first (a contrast:
+## leaving a place makes the group 11, the old source keeps the tie); edge = the same shields with a non-shield layer
 const S_THREE := "three"
 const S_TIED := "tied"
+const S_EDGE := "edge"
 const SAMPLES := {
-	S_THREE: {"shields": [KITE, ROUND, ROUND], "other": 0},
-	S_TIED: {"shields": [KITE, ROUND, ROUND], "other": 11},
+	S_THREE: {"shields": [KITE, ROUND, ROUND], "other": 0, "piece": false},
+	S_TIED: {"shields": [KITE, ROUND, ROUND], "other": 11, "piece": false},
+	S_EDGE: {"shields": [KITE, ROUND, ROUND], "other": 0, "piece": true},
 }
-const ORDER := [S_THREE, S_TIED]
+const ORDER := [S_THREE, S_TIED, S_EDGE]
+
+## Hint levels
+const HINT_MAX := 2
 
 ## Why an action is refused (nothing changes)
 const W_BAD_PLACE := "bad_place"
@@ -114,7 +129,32 @@ static func is_shield_of(sample: String) -> Dictionary:
 	for r in shields_of(sample):
 		var d := def_of(StringName(r["id"]))
 		out[int(r["uid"])] = d != null and d.has_tag(&"shield")
+	var p := piece_of(sample)
+	if not p.is_empty():
+		var pd := def_of(PIECE)
+		out[PIECE_UID] = pd != null and pd.has_tag(&"shield")
 	return out
+
+
+## The block the studded satchel gives the chain mail inside it (its own bag rule: flat block for armour and shields)
+static func piece_block() -> int:
+	var bag := def_of(PIECE_BAG)
+	var mail := def_of(PIECE)
+	if bag == null or mail == null or not bag.bag_targets(mail):
+		return 0
+	var sum := 0.0
+	for m in bag.bag_mods:
+		var mod := m as StatModifier
+		if mod.stat == BattleStats.BLOCK and mod.mode == StatModifier.Mode.ADD:
+			sum += mod.amount
+	return StatMath.from_float(sum)
+
+
+## The edge sample's non-shield layer: {uid, id, bag, value} ({} for the other samples)
+static func piece_of(sample: String) -> Dictionary:
+	if not bool(SAMPLES.get(sample, {}).get("piece", false)):
+		return {}
+	return {"uid": PIECE_UID, "id": PIECE, "bag": PIECE_BAG, "value": piece_block()}
 #endregion
 
 
@@ -128,6 +168,18 @@ static func fresh(sample: String) -> Dictionary:
 	while places.size() < PLACES:
 		places.append(0)
 	return {"v": 1, "sample": s, "ch": MARCUS, "places": places, "other": int(SAMPLES[s]["other"]) * ONE, "off": []}
+
+
+## Two choices are the same (sample, character, places, independent source, shields that stopped working)
+static func same(a: Dictionary, b: Dictionary) -> bool:
+	return String(a["sample"]) == String(b["sample"]) and String(a["ch"]) == String(b["ch"]) and a["places"] == b["places"] \
+		and int(a["other"]) == int(b["other"]) and _sorted(a["off"]) == _sorted(b["off"])
+
+
+static func _sorted(xs: Array) -> Array:
+	var out := xs.duplicate()
+	out.sort()
+	return out
 
 
 static func copy(s: Dictionary) -> Dictionary:
@@ -170,7 +222,10 @@ static func take(s: Dictionary, at: int) -> Dictionary:
 	if int(s["places"][at]) == 0:
 		return _refuse(s, W_EMPTY)
 	var n := copy(s)
+	var uid := int(n["places"][at])
 	n["places"][at] = 0
+	if place_of(n, uid) < 0:
+		(n["off"] as Array).erase(uid)
 	return _done(n)
 
 
@@ -219,7 +274,7 @@ static func set_ch(s: Dictionary, ch: String) -> Dictionary:
 
 ## The independent source, whole points (0: none)
 static func set_other(s: Dictionary, points: int) -> Dictionary:
-	if points < 0 or points > 99:
+	if points < OTHER_MIN or points > OTHER_MAX:
 		return _refuse(s, W_BAD_VALUE)
 	var n := copy(s)
 	n["other"] = points * ONE
@@ -253,6 +308,9 @@ static func layers(s: Dictionary) -> Array:
 		out.append({"uid": int(uid), "id": r.get("id", &""), "value": int(r.get("value", 0))})
 	if int(s["other"]) > 0:
 		out.append({"uid": -1, "id": OTHER_ID, "value": int(s["other"])})
+	var p := piece_of(sample)
+	if not p.is_empty() and int(p["value"]) > 0:
+		out.append({"uid": PIECE_UID, "id": PIECE, "value": int(p["value"])})
 	out.sort_custom(_stable)
 	return out
 
@@ -311,8 +369,12 @@ static func look(s: Dictionary, is_shield: Dictionary = {}) -> Dictionary:
 				row["why"] = String(why_of.get(uid, "not_shield" if not bool(shield.get(uid, false)) else ""))
 			seen[uid] = true
 		rows.append(row)
+	var piece := piece_of(sample)
+	if not piece.is_empty():
+		piece["shield"] = bool(shield.get(PIECE_UID, false))
+		piece["wins"] = String(guard["win_from"]) == G.WIN_OTHER and int(guard["other_uid"]) == PIECE_UID
 	var res := {"sample": sample, "ch": String(s["ch"]), "guard": guard, "marcus": marcus, "plain": plain, "places": rows,
-		"empty": empty_places(s), "other": int(s["other"])}
+		"empty": empty_places(s), "other": int(s["other"]), "off": (s["off"] as Array).duplicate(), "piece": piece}
 	res["gaps"] = gaps_of(res)
 	res["met"] = (res["gaps"] as Array).is_empty()
 	return res
@@ -337,7 +399,8 @@ static func gaps_of(r: Dictionary) -> Array:
 
 ## What the chosen places changed against the start (shown only once the player confirms): group, winner and block
 ## before / after; the places left empty; every shield taken off (by identity, wherever it was) and what it had added
-## (its part as main or second); shields that changed place; the main shield before / after; block lost in all
+## (its part as main or second); shields that changed place; shields that stopped working (they keep their place);
+## the main shield before / after; block lost in all
 static func compare(before: Dictionary, after: Dictionary) -> Dictionary:
 	var gb: Dictionary = before["guard"]
 	var ga: Dictionary = after["guard"]
@@ -357,14 +420,58 @@ static func compare(before: Dictionary, after: Dictionary) -> Dictionary:
 			removed.append({"uid": uid, "at": int(p["at"]), "role": String(p["role"]), "part": int(p["part"])})
 		elif int(where_after[uid]) != int(p["at"]):
 			moved.append({"uid": uid, "from": int(p["at"]), "to": int(where_after[uid])})
+	var stopped: Array = []
+	for p in before["places"]:
+		var uid := int(p["uid"])
+		if uid != 0 and (after["off"] as Array).has(uid) and not (before["off"] as Array).has(uid) and where_after.has(uid) \
+				and not stopped.any(func(x): return int(x["uid"]) == uid):
+			stopped.append({"uid": uid, "at": int(where_after[uid]), "role": String(p["role"]), "part": int(p["part"])})
 	var freed: Array = []
 	for i in after["empty"]:
 		if not (before["empty"] as Array).has(i):
 			freed.append(int(i))
 	return {"group": [int(gb["group"]), int(ga["group"])], "win": [int(gb["win"]), int(ga["win"])],
 		"win_from": [String(gb["win_from"]), String(ga["win_from"])], "main": [int(gb["main"]), int(ga["main"])],
-		"same_main": int(gb["main"]) == int(ga["main"]), "freed": freed, "removed": removed, "moved": moved,
+		"same_main": int(gb["main"]) == int(ga["main"]), "freed": freed, "removed": removed, "moved": moved, "stopped": stopped,
 		"lost": int(gb["win"]) - int(ga["win"]), "met": [bool(before["met"]), bool(after["met"])]}
+
+
+## Hints, never the answer: level 1 says what is missing (a free place, the guard, a usable shield, the source that
+## wins, the group's value), one line per gap; level 2 adds how the group is made (the highest shield in full, the
+## others added up then 40%, a tie goes to the independent source that was there first) and that a shield that stopped
+## working still takes its place. Lines are {key, ...} for the window to word. Nothing once the goal is met.
+static func hint(r: Dictionary, level: int) -> Array:
+	var out: Array = []
+	if r.is_empty() or bool(r.get("met", false)) or level <= 0:
+		return out
+	var g: Dictionary = r["guard"]
+	for gap in r["gaps"]:
+		match String(gap):
+			G_NO_ROOM:
+				out.append({"key": "room", "level": 1, "off": (r["off"] as Array).size()})
+			G_NO_GUARD:
+				out.append({"key": "guard", "level": 1})
+			G_NO_SHIELD:
+				out.append({"key": "shield", "level": 1})
+			G_OTHER:
+				out.append({"key": "source", "level": 1, "other": int(g["other_value"]), "kind": String(g["other_kind"]),
+					"uid": int(g["other_uid"]), "group": int(g["group"])})
+			G_LOW:
+				out.append({"key": "value", "level": 1, "group": int(g["group"]), "need": NEED})
+	if level < 2:
+		return out
+	if int(g["main"]) > 0:
+		out.append({"key": "main", "level": 2, "uid": int(g["main"]), "value": int(g["main_value"])})
+		var seconds: Array = []
+		for x in g["seconds"]:
+			seconds.append({"uid": int(x["uid"]), "value": int(x["value"])})
+		out.append({"key": "seconds", "level": 2, "on": bool(g["on"]), "seconds": seconds, "sum": int(g["second_sum"]),
+			"part": int(g["second_part"])})
+	if (r["gaps"] as Array).has(G_OTHER) or (int(g["other_value"]) > 0 and int(g["other_value"]) == int(g["group"])):
+		out.append({"key": "tie", "level": 2, "other": int(g["other_value"]), "group": int(g["group"])})
+	if (r["gaps"] as Array).has(G_NO_ROOM) and not (r["off"] as Array).is_empty():
+		out.append({"key": "off_place", "level": 2, "uids": (r["off"] as Array).duplicate()})
+	return out
 
 
 ## A short readable signature of a result (who, what, the gaps), for tests and the replay
