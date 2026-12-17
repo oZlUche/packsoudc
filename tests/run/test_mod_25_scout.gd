@@ -211,7 +211,7 @@ static func run_bad_values(t: TestCase) -> void:
 		var c2 := Mod25Config.from({String(key): true})
 		t.eq([c2.off_cards(), c2.sources[key], _effect(c2)], [[] as Array[String], "key", all_on], "%s = true：显式开同原版" % key)
 	var walk_off := Mod25Scout.walk(S.fresh("two_ways", {"mark": true}), "A", Mod25Config.from({"scout.mark": "yes"}))
-	t.eq(walk_off["off"], {"01P4": "invalid"}, "暗记坏值：行走记原因 invalid")
+	t.eq(walk_off.get("off", {}), {"01P4": "invalid"}, "暗记坏值：行走记原因 invalid")
 	var pr := Mod25Config.from({"scout.probe": null})
 	var st := Mod25Scout.walk(S.fresh("two_ways", {"mark": true, "probe": true}), "A", pr)["state"] as Dictionary
 	t.eq([Mod25Scout.probe_why(st, 1, pr), String(Mod25Scout.probe(st, 1, pr)["why"])], ["invalid", "invalid"], "探头坏值：预览与提交都拒，原因 invalid")
