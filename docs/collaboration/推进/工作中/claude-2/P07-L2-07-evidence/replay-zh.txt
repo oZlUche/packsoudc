@@ -1,0 +1,138 @@
+
+STEP 1/24 start
+     第 1 章 · 剩 2 次 · 站在 0 号 · 时间 0
+   ok  opens on the full map: 2 uses, at the start
+   ok  the weights read from standard.json: battle 3 search 2 event 2 shop 1 rest 1 chest 1
+   ok  only 1, 5 and 6 may be changed
+   ok  the only shop says why
+   ok  three edges away says it needs Far Reach
+   ok  the one-way road: 19 is three edges away
+   ok  five slots, none taken; eight cards and the generic fallback offered
+STEP 2/24 look_1
+     第 1 章 · 剩 2 次 · 站在 0 号 · 时间 0
+     1 号 · 战斗 · 1 条边
+     事件 2/7（29%） · 搜索点 2/7（29%） · 宝箱 1/7（14%） · 休息区 1/7（14%） · 商店 1/7（14%）
+   ok  1: battle, 1 edge; search 2/7, event 2/7, shop 1/7, rest 1/7, chest 1/7
+   ok  looking spends nothing
+STEP 3/24 look_6
+     第 1 章 · 剩 2 次 · 站在 0 号 · 时间 0
+     6 号 · 战斗 · 2 条边
+     事件 2/6（33%） · 搜索点 2/6（33%） · 宝箱 1/6（17%） · 商店 1/6（17%）
+   ok  6 touches the rest at 9: no rest; 2/6, 2/6, 1/6, 1/6
+STEP 4/24 change_1
+     第 1 章 · 剩 1 次 · 站在 0 号 · 时间 0
+     1 号从战斗改成休息区。本章还剩 1 次。
+     1 号 · 休息区：本章改过
+   ok  1 becomes a rest area; 1 use left
+   ok  the message says it
+   ok  1 is locked this chapter
+STEP 5/24 look_5
+     第 1 章 · 剩 1 次 · 站在 0 号 · 时间 0
+     1 号从战斗改成休息区。本章还剩 1 次。
+     5 号 · 事件 · 2 条边
+     战斗 3/7（43%） · 搜索点 2/7（29%） · 宝箱 1/7（14%） · 商店 1/7（14%）
+   ok  5 now touches the new rest at 1: battle 3/7, search 2/7, chest 1/7, shop 1/7
+STEP 6/24 battle_only
+     第 1 章 · 剩 2 次 · 站在 0 号 · 时间 0
+ERROR: String formatting error: not all arguments converted during string formatting.
+   at: validated_evaluate (core/variant/variant_op.h:829)
+   GDScript backtrace (most recent call first):
+       [0] _do (res://tools/p07/p07_star_reroll.gd:227)
+       [1] tick (res://tools/p07/p07_star_reroll.gd:118)
+       [2] _process (res://tools/cli_tool.gd:111)
+   ok  battle-only: nothing to change, the weights from slice_ruins.json
+   ok  1 says nothing else it may become
+   ok  2 uses
+STEP 7/24 special_only
+     第 1 章 · 剩 2 次 · 站在 0 号 · 时间 0
+   ok  special points only: nothing to change
+STEP 8/24 fail
+     第 1 章 · 剩 2 次 · 站在 0 号 · 时间 0
+     10 号这次没有变。
+     10 号 · 宝箱 · 3 条边
+     战斗 3/8（38%） · 事件 2/8（25%） · 搜索点 2/8（25%） · 商店 1/8（13%）
+   ok  10 would be a battle, no foe can be placed: not changed, nothing spent
+STEP 9/24 trip_a
+     第 1 章 · 剩 2 次 · 站在 0 号 · 时间 0
+     30 级拿了【移星】。
+   ok  five slots: Far Reach, Two Readings, Take Back, Pathfinding, Star Shift
+   ok  all five slots taken
+STEP 10/24 far_9
+     第 1 章 · 剩 2 次 · 站在 0 号 · 时间 0
+     30 级拿了【移星】。
+     9 号 · 休息区 · 3 条边
+     战斗 3/9（33%） · 事件 2/9（22%） · 搜索点 2/9（22%） · 宝箱 1/9（11%） · 商店 1/9（11%）
+   ok  Far Reach: 9 (three edges) shows battle 3/9, event 2/9, search 2/9, chest 1/9, shop 1/9
+STEP 11/24 two_6
+     第 1 章 · 剩 1 次 · 站在 0 号 · 时间 0
+     6 号 · 战斗 · 2 条边
+     事件 2/6（33%） · 搜索点 2/6（33%） · 宝箱 1/6（17%） · 商店 1/6（17%）
+     6 号可变成 搜索点 或 商店，选一个（不能退回）
+   ok  two results: search or shop; one use spent; nothing changed yet
+   ok  waiting: no keep-the-old key
+STEP 12/24 choose_6
+     第 1 章 · 剩 1 次 · 站在 0 号 · 时间 0
+     6 号从战斗改成商店。本章还剩 1 次。
+     6 号 · 商店：本章改过
+   ok  6 becomes a shop
+   ok  two edges away: a marker for 6
+STEP 13/24 regret_5
+     第 1 章 · 剩 0 次 · 站在 0 号 · 时间 0
+     5 号 · 事件 · 2 条边
+     战斗 3/8（38%） · 搜索点 2/8（25%） · 宝箱 1/8（13%） · 休息区 1/8（13%） · 商店 1/8（13%）
+     5 号揭晓为 搜索点：采用，或保留原来的事件（仍算用过一次）
+   ok  revealed: search spot, or keep the event
+     第 1 章 · 剩 0 次 · 站在 0 号 · 时间 0
+     5 号保留事件；这一次算用过，本章不再改它。
+     5 号 · 事件：本章两次都用过了
+   ok  5 stays an event; both uses spent; locked
+STEP 14/24 step_3
+     第 1 章 · 剩 0 次 · 站在 3 号 · 时间 0
+     走到 3 号，花 0 时间。朝路标走近，少花 1 时间。
+   ok  the step closer to 6 uses the marker: no time spent
+STEP 15/24 step_6
+     第 1 章 · 剩 0 次 · 站在 6 号 · 时间 1
+     走到 6 号，花 1 时间。到了改过的点。
+   ok  6 reached: Pathfinding 1 layer, +4
+STEP 16/24 fight_7
+     第 1 章 · 剩 0 次 · 站在 7 号 · 时间 2
+     走到 7 号，花 1 时间。这里要打一场：首次自主命中 +4。
+   ok  a fight at 7: first own hit +4, no shield card
+STEP 17/24 trip_b
+     第 1 章 · 剩 2 次 · 站在 0 号 · 时间 0
+     30 级拿了通用。
+   ok  Forbear, Hold Fast, Stargazing and two generic
+STEP 18/24 avoid_1
+     第 1 章 · 剩 2 次 · 站在 0 号 · 时间 0
+     30 级拿了通用。
+     1 号 · 战斗 · 1 条边
+     搜索点 2/5（40%） · 宝箱 1/5（20%） · 休息区 1/5（20%） · 商店 1/5（20%）
+     剔除前：事件 2/7（29%） · 搜索点 2/7（29%） · 宝箱 1/7（14%） · 休息区 1/7（14%） · 商店 1/7（14%）
+   ok  event struck: search 2/5, chest 1/5, rest 1/5, shop 1/5
+   ok  before striking still shown
+STEP 19/24 change_avoid
+     第 1 章 · 剩 1 次 · 站在 0 号 · 时间 0
+     1 号从战斗改成搜索点。本章还剩 1 次。
+     1 号 · 搜索点：本章改过
+   ok  1 becomes a search spot (no event); 1 use left
+STEP 20/24 arrive_1
+     第 1 章 · 剩 1 次 · 站在 1 号 · 时间 1
+     走到 1 号，花 1 时间。到了改过的点。
+   ok  1 reached: Stargazing 4 exp
+STEP 21/24 fight_6
+     第 1 章 · 剩 1 次 · 站在 6 号 · 时间 4
+     走到 6 号，花 1 时间。这里要打一场：开场盾 8。
+   ok  the chapter's first fight with 1 use left: 8 shield
+STEP 22/24 chapter_2
+     第 2 章 · 剩 2 次 · 站在 1 号 · 时间 1
+     走到 1 号，花 1 时间。这里要打一场：开场盾 16。
+   ok  chapter 2: 2 uses; its first fight: 16 shield
+STEP 23/24 restart
+     第 1 章 · 剩 2 次 · 站在 0 号 · 时间 0
+   ok  back to the full map, no cards, 2 uses
+STEP 24/24 close_window
+   ok  back closes the practice
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 24 steps · 0 mismatches
