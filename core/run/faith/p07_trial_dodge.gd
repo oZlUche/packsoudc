@@ -20,7 +20,7 @@ const GOAL_LAYERS := 1
 const ROLL := 99
 
 ## The samples: [id, kind, segments, loss, roll]
-const BASE: Array = [["A", D.F_DOT, 1, 2, ROLL], ["B", D.F_HIT, 3, 9, ROLL], ["C", D.F_UNDODGEABLE, 1, 4, ROLL], ["D", D.F_HIT, 1, 6, ROLL]]
+const BASE: Array = [["A", D.F_DOT, 1, 2, -1], ["B", D.F_HIT, 3, 9, ROLL], ["C", D.F_UNDODGEABLE, 1, 4, -1], ["D", D.F_HIT, 1, 6, ROLL]]
 const SAMPLES: Array[String] = ["base", "swap_ab", "c_last", "split_b", "third_4", "third_5", "low_stamina"]
 ## Samples that are only compared (no pass / fail of the four-step puzzle)
 const COMPARE_ONLY: Array[String] = ["split_b", "third_4", "third_5"]
@@ -281,7 +281,7 @@ const TEXT := {
 	"k_" + D.F_DOT: {"zh": "独立持续", "en": "separate over-time"},
 	"ev": {"zh": "%s · %s · %d 段 · 可能损失 %d", "en": "%s · %s · %d segment(s) · may lose %d"},
 	"plain": {"zh": "普通开战", "en": "Plain fight"},
-	"feint": {"zh": "佯退", "en": "Feint back"},
+	"feint": {"zh": "假退", "en": "Feint back"},
 	"rcpt": {"zh": "%s：%s，扣 %d，回耐力 %d，层数 %d → %d，必闪余 %d", "en": "%s: %s, lost %d, stamina +%d, stacks %d → %d, sure dodges left %d"},
 	"pass": {"zh": "达成", "en": "Done"},
 	"fail": {"zh": "未达成", "en": "Not yet"},
@@ -297,7 +297,7 @@ const TEXT := {
 	"h2_cap": {"zh": "借势每次闪过回 3，回到耐力上限为止，超出不算", "en": "Lean gives 3 per dodge, up to the stamina cap; anything over is lost"},
 	"x_done": {"zh": "已经走完，退一步或重开", "en": "All revealed: step back or start over"},
 	"x_none": {"zh": "还没有可退或重发的一步", "en": "No step to undo or resend yet"},
-	"x_plan": {"zh": "先选普通开战或佯退", "en": "Pick a plain fight or the feint first"},
+	"x_plan": {"zh": "先选普通开战或假退", "en": "Pick a plain fight or the feint first"},
 	"x_guess": {"zh": "最多猜两条，揭晓后不能改", "en": "Guess at most two, and not after the reveal starts"},
 	"s_base": {"zh": "原题", "en": "Puzzle"},
 	"s_swap_ab": {"zh": "A、B 对调", "en": "A and B swapped"},
