@@ -2,6 +2,13 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="after-1818"></a>
+## 12 月 17 日 · 既有修复与模块接入范围
+
+- [QA-Entrust-Coverage 合并回读](../qa/未解决区/QA-Entrust-Coverage.md#merge-1818)　MOD-01 仅在原候选取最新测试。MOD-04 保留原认领和对照基线，接入新版设置页时保留 main [#1816](https://github.com/oZlUche/packsoudc/pull/1816) 的文案、字体、间距和焦点处理，不用旧文件覆盖。MOD-03 A2 暂不签退出清理，其余开发接续。
+- [QA-Item-Compile](../qa/未解决区/QA-Item-Compile.md)　MOD-08 独行与词条分离、走步资格的双基线对照通过。10 可按 f2598a213 取件，正式配置和存读仍在接入版验。
+- [QA-Gardener-Eligibility](../qa/未解决区/QA-Gardener-Eligibility.md#taste-1817)　仅保留 06P4 普通点尝鲜资格待修。06S1 上限与无牌留籽历史不阻塞，T39 按原卡继续，不带入尝鲜返修。三线以 [main 发布表](发布/README.md#mod-batches) 为准。
+
 <a id="soup-and-workshop"></a>
 ## 12 月 17 日 · 工坊、构筑和园丁演练
 
