@@ -65,3 +65,13 @@ fix-05 的 [#1745](https://github.com/oZlUche/packsoudc/pull/1745) f39749c12 单
 - T14 P2 待修，#1743 51b6bd339，目标 collab/p07-l2-12-appraiser-check-r1。首槽 Shift+Tab 到试一试，Enter 展开后正反各循环 20 个位置均跳过六签，方向键无等价入口。鼠标实点两组可换。建议仅为本窗两组签提供可见焦点、键盘激活、刷新后焦点恢复及回槽路径。补验未展开与展开、两组切换和槽位返回。待认领、修复分支、PR 与独立复测。
 - T12 测试工具待修，#1734 fd131cfd2，目标 collab/p07-t12-honor-trial-r1。默认无头 1×1 子窗八次按键均报变换不可逆。仅恢复设计尺寸后消失，图形两种送键正常。建议在测试和重放入口确保按键前子窗尺寸有效，断言变换可逆，保留原落点和焦点校验。待修复分支、PR 及两入口复测，不调整实局。
 - #1674 00021421e 合流显示、单盾逐格拖动和 T15 原句三档两态通过。关闭这些子项，T10 仍待核。
+
+<a id="dispatch-t14"></a>
+### 12 月 17 日 · T14 仅 fix-06 接取
+
+[指定基线、唯一分支和接取要求](README.md#dispatch-1756)。本轮只改 `ui/game/p07_trial_appraiser_window.gd` 与 `tests/ui/test_p07_trial_appraiser.gd`。不改共享 StoneChip、预查资格、次数或 T12。用[原复现](../../../reports/testing/2026-12-17-qa-trial-input.md)核展开和收起，键盘从「试一试」可到题目与对照的六签，焦点可见，激活后能回槽位。检查 Tab、Shift+Tab、方向键、回车及鼠标对照，记录刷新前后选中项和焦点。
+
+<a id="dispatch-t12"></a>
+### 12 月 17 日 · T12 仅 fix-02 接取
+
+[指定基线、唯一分支和接取要求](README.md#dispatch-1756)。只改 `tests/ui/test_p07_trial_honor.gd`、`tools/p07/p07_trial_honor.gd`。保留现有断言与按键路径，避免屏蔽报错或跳过无头输入。按[尺寸对照](../../../reports/testing/2026-12-17-qa-trial-input.md)核套件与 25 步重放，送键前变换可逆，原 19 条和 8 条错误归零。图形复核方向键、Tab、Esc、落点和回焦，不改实局或 T14。

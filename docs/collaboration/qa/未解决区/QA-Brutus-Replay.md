@@ -15,3 +15,8 @@ P3 · #1702 16e2cb557 英文大号 27～29 帧已区分。另调 eight_lines，�
 依据上方[检验线独立复测](https://github.com/oZlUche/packsoudc/pull/1705)，核原目标及现有差异后按被测头合并。已回读 PR 与目标分支。
 
 - [#1702](https://github.com/oZlUche/packsoudc/pull/1702) 头 `16e2cb557` → `collab/p07-l2-10-brutus-load-r1`（合前 `e785d3107`），合并 [887b54949](https://github.com/oZlUche/packsoudc/commit/887b549495af0b7efb13d1bd73576534b3e0a502)。
+
+<a id="dispatch-eight"></a>
+### 12 月 17 日 · 八牌显示单位仅 fix-05 接取
+
+[指定基线、唯一分支和接取要求](README.md#dispatch-1756)。本轮从 #1702 合流后起步，原取帧分支不复用。仅改 `ui/game/p07_brutus_load_window.gd` 的 `eight_lines()` 显示及 `tests/ui/test_p07_brutus_load_ui.gd` 对应用例。按[原证据](../../../reports/testing/2026-12-17-qa-ten-write.md)核四列，生命 2400000 显示 240，护甲 1510000 显示 151。用时、体力、实际结算和存档不变。中英三档检查数值、截字与第 27～29 帧旅程账，不重做已交取帧修复。
