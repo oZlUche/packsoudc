@@ -1,6 +1,6 @@
 ## P07-L2-18 A1: the three base characters' per-trip loan bags, laid out on a copy of the preparation board.
 ##
-## The plan (design P07-财富行动与借包.md#bags, zero-based, anchor = the bag's top-left cell, no rotation):
+## The plan (design P07 bags section, zero-based, anchor = the bag's top-left cell, no rotation):
 ##   Andreus 7x6  leather (0,1), small (3,1), small (5,1)         = 17 cells
 ##   Marcus  8x6  leather (0,1), long (3,1), long (3,3)           = 17 cells; the phalera keeps its own base at (3,2),
 ##                                                                  the long bags lie above and below it; moved into a bag

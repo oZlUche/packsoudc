@@ -124,11 +124,11 @@ static func frame_loan_layout_flow(t: TestCase, root: Window) -> void:
 		# 安德烈乌斯：借包拒卖拒拆拒托付、托付物品、满包不能丢、空包留图、战败
 		t.check(_press(w.route_keys, "andreus_defeat"), "%s：换路线" % tag)
 		t.eq([w.practice.route, w.practice.at, T.phase(w.practice.acc)], ["andreus_defeat", 0, ""], "%s：从头开始" % tag)
-		t.check(_steps(w, 4), "%s：打开、带两件、出发" % tag)
+		t.check(_steps(w, 5), "%s：打开、带三件、出发" % tag)
 		t.check(not _on(w.act_keys, "try:sell:B") and w.list_text().contains(PR.why_text(T.WHY_LOAN, lg)), "%s：卖借包的空闲键灭、写原因" % tag)
-		for i in 3:
+		for i in 4:
 			t.check(_steps(w, 1) and not bool(w.practice.last["ok"]) and String(w.practice.last["why"]) == T.WHY_LOAN, "%s：借包拒绝 %s" % [tag, w.practice.last["id"]])
-		t.check(_steps(w, 2) and bool(w.practice.last["ok"]), "%s：物品可以照常处理、托付送回" % tag)
+		t.check(_steps(w, 3) and bool(w.practice.last["ok"]), "%s：物品可以照常处理、托付送回、保护" % tag)
 		t.check(_steps(w, 1) and String(w.practice.last["why"]) == "not_empty", "%s：装着东西的 A 不能丢" % tag)
 		t.check(_steps(w, 1) and bool(w.practice.last["ok"]), "%s：空的 C 留在地图上" % tag)
 		t.check(w.report_text().contains(PR.tx("ground", lg) % "t1:C"), "%s：写明留在地图上的包" % tag)
@@ -136,8 +136,8 @@ static func frame_loan_layout_flow(t: TestCase, root: Window) -> void:
 		var to := {}
 		for row in w.practice.settle_rows:
 			to[String(row["src"]) if String(row["kind"]) == T.K_LOAN else String(row["id"])] = String(row["to"])
-		t.eq([to.get("t1:A", ""), to.get("t1:B", ""), to.get("t1:C", ""), to.get("ration", "")], [T.TO_RECOVER, T.TO_RECOVER, T.TO_GROUND, T.TO_LOST],
-			"%s：借包收回、留图的不收、物品遗失" % tag)
+		t.eq([to.get("t1:A", ""), to.get("t1:B", ""), to.get("t1:C", ""), to.get("ration", ""), to.get("shortsword", "")],
+			[T.TO_RECOVER, T.TO_RECOVER, T.TO_GROUND, T.TO_GUARD, T.TO_LOST], "%s：借包收回、留图的不收、受保护的回仓库、其余遗失" % tag)
 		t.check(w.report_text().contains(PR.tx("diff_ok", lg)), "%s：战败差集全空" % tag)
 		# 空闲键：准备时带一件样例物品
 		t.check(_press(w.route_keys, "brutus_prep") and _steps(w, 1), "%s：布鲁图斯打开准备页" % tag)
@@ -147,6 +147,15 @@ static func frame_loan_layout_flow(t: TestCase, root: Window) -> void:
 		t.eq([w.practice._unpacked().size(), (w.practice.acc["trip"]["lay"]["items"] as Array).size(), w.practice.at], [store0 - 1, items0 + 1, 1],
 			"%s：上了棋盘、仓库副本里待带的少一件，路线没往前走" % tag)
 		t.check(_press(w.act_keys, "carry:0"), "%s：同一个键带下一件" % tag)
+		# 自购同种包：B 换上，出发后可按原规则处理，撤离回包架
+		t.check(_steps(w, 8) and _steps(w, 1), "%s：卸放恢复、放弃重开、B 换自购皮革包、出发" % tag)
+		t.check(_steps(w, 1) and bool(w.practice.last["ok"]), "%s：自购包可以出售（模拟）" % tag)
+		t.check(_steps(w, 1), "%s：撤离" % tag)
+		var own := {}
+		for row in w.practice.settle_rows:
+			own[String(row["kind"]) + ":" + String(row["src"])] = String(row["to"])
+		t.eq([own.get("own_bag:bought", ""), own.get("loan:t1:B", "")], [T.TO_RACK, T.TO_LEFT], "%s：自购包回包架，没带的借包当场归还" % tag)
+		t.check(w.report_text().contains(PR.tx("diff_ok", lg)), "%s：差集全空" % tag)
 		w.restart_key.pressed.emit()
 		t.eq([w.practice.at, T.phase(w.practice.acc), w.hist_lines().size()], [0, "", 0], "%s：重新开始" % tag)
 		t.eq(randi(), r0, "%s：全局随机流没被取" % tag)
@@ -169,7 +178,7 @@ static func _state(w: P07LoanLayoutWindow, step: String) -> void:
 			w.pick_route("marcus_new")
 		"prep":
 			w.pick_route("marcus_old")
-			for id in ["open", "swap:A:gift0", "carry:0", "carry:1"]:
+			for id in ["open", "swap:A:rack0", "carry:0", "carry:1"]:
 				w.act(id)
 		"run":
 			w.pick_route("marcus_new")
@@ -181,7 +190,7 @@ static func _state(w: P07LoanLayoutWindow, step: String) -> void:
 				w.act(w.practice.next_id())
 		"defeat":
 			w.pick_route("andreus_defeat")
-			for _i in 13:
+			for _i in 16:
 				w.act(w.practice.next_id())
 		"brutus":
 			w.pick_route("brutus_prep")

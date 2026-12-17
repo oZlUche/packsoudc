@@ -2,8 +2,8 @@
 ## reason), and every visible line in Chinese and English. One practice = one account copy; nothing reaches the
 ## real game.
 ##
-## Act ids: open, close, swap:<slot>:gift<i>, unload:<slot>, put_back:<slot>, restore, undo, carry:<i> (index among the
-## warehouse copy items not packed yet), depart, pin, pick:<item id>, map, save, load, drop:<slot>, entrust:item<i>, try:<act>:<slot> or
+## Act ids: open, close, swap:<slot>:rack<i> (rack copy index), unload:<slot>, put_back:<slot>, restore, undo, carry:<i> (index among the
+## warehouse copy items not packed yet), depart, pin, pick:<item id>, map, save, load, drop:<slot>, entrust:item<i>, protect:item<i>, try:<act>:<slot> or
 ## try:<act>:item<i>, extract, defeat, again (settle once more), legacy.
 class_name P07LoanLayoutPractice
 extends RefCounted
@@ -14,13 +14,13 @@ const T := preload("res://core/run/faith/p07_loan_layout_trip.gd")
 const ROUTES := {
 	"marcus_new": {"ch": "marcus", "old": false, "acts": ["open", "close", "open", "carry:0", "carry:0", "depart", "pin",
 		"pick:copper_ingot", "map", "save", "load", "extract", "again", "load", "open"]},
-	"marcus_old": {"ch": "marcus", "old": true, "acts": ["open", "swap:A:gift0", "depart", "try:sell:A", "try:sell:B",
+	"marcus_old": {"ch": "marcus", "old": true, "acts": ["open", "swap:A:rack0", "depart", "try:sell:A", "try:sell:B",
 		"extract", "again", "open"]},
-	"andreus_defeat": {"ch": "andreus", "old": true, "acts": ["open", "carry:1", "carry:2", "depart", "try:sell:A",
-		"try:dismantle:A", "try:entrust:A", "try:sell:item0", "entrust:item0", "drop:A", "drop:C", "defeat", "again",
-		"open"]},
-	"brutus_prep": {"ch": "brutus", "old": false, "acts": ["open", "unload:C", "put_back:C", "unload:B", "restore", "undo",
-		"close", "open", "depart", "extract"]},
+	"andreus_defeat": {"ch": "andreus", "old": true, "acts": ["open", "carry:1", "carry:2", "carry:0", "depart",
+		"try:sell:A", "try:dismantle:A", "try:entrust:A", "try:protect:A", "try:sell:item0", "entrust:item0",
+		"protect:item0", "drop:A", "drop:C", "defeat", "again", "open"]},
+	"brutus_prep": {"ch": "brutus", "old": false, "rack": [&"bag_leather"], "acts": ["open", "unload:C", "put_back:C",
+		"unload:B", "restore", "undo", "close", "open", "swap:B:rack0", "depart", "try:sell:B", "extract", "open"]},
 	"brutus_legacy": {"ch": "brutus", "old": true, "acts": ["legacy", "extract", "open", "depart", "extract"]},
 }
 const ROUTE_ORDER := ["marcus_new", "marcus_old", "andreus_defeat", "brutus_prep", "brutus_legacy"]
@@ -28,28 +28,28 @@ const ROUTE_ORDER := ["marcus_new", "marcus_old", "andreus_defeat", "brutus_prep
 const REFUSE := {
 	"marcus_new": {12: "settled", 13: "settled"},
 	"marcus_old": {4: "loan", 6: "settled"},
-	"andreus_defeat": {4: "loan", 5: "loan", 6: "loan", 9: "not_empty", 12: "settled"},
+	"andreus_defeat": {5: "loan", 6: "loan", 7: "loan", 8: "loan", 12: "not_empty", 15: "settled"},
 	"brutus_prep": {},
 	"brutus_legacy": {},
 }
 
 ## Free keys offered per phase (besides the route's next step)
 const KEYS_NONE := ["open", "legacy"]
-const KEYS_PREP := ["unload:A", "unload:B", "unload:C", "put_back:A", "put_back:B", "put_back:C", "swap:A:gift0",
+const KEYS_PREP := ["unload:A", "unload:B", "unload:C", "put_back:A", "put_back:B", "put_back:C", "swap:A:rack0",
 	"carry:0", "carry:1", "restore", "undo", "close", "depart"]
-const KEYS_RUN := ["pin", "pick:copper_ingot", "map", "save", "load", "drop:C", "entrust:item0", "try:sell:A",
+const KEYS_RUN := ["pin", "pick:copper_ingot", "map", "save", "load", "drop:C", "entrust:item0", "protect:item0", "try:sell:A",
 	"try:sell:B", "try:sell:item0", "extract", "defeat"]
 const KEYS_OVER := ["again", "load", "open"]
 
 const TEXT := {
 	"zh": {
 		"marcus_new": "马库斯 · 新存档首趟撤离", "marcus_old": "马库斯 · 老存档换首赠皮革包",
-		"andreus_defeat": "安德烈乌斯 · 老存档托付、丢包、战败", "brutus_prep": "布鲁图斯 · 准备页卸包、恢复、放弃",
+		"andreus_defeat": "安德烈乌斯 · 老存档托付、保护、丢包、战败", "brutus_prep": "布鲁图斯 · 卸包、恢复、放弃、换自购包",
 		"brutus_legacy": "布鲁图斯 · 老存档里没走完的远征",
 		"open": "打开出征准备", "close": "关闭准备页（放弃本趟准备）", "swap": "%s 换成自有%s", "unload": "卸下 %s",
 		"put_back": "放回 %s", "restore": "恢复推荐摆法", "undo": "撤销", "carry": "带上%s", "depart": "出发",
 		"pin": "军功牌挪进皮革包", "pick": "路上拾到%s", "map": "进入下一张图", "save": "存档", "load": "读回存档",
-		"drop": "把空的 %s 留在地图上", "entrust": "托付送回%s", "try": "试：%s %s", "act_entrust": "托付送回", "extract": "撤离", "defeat": "战败",
+		"drop": "把空的 %s 留在地图上", "entrust": "托付送回%s", "try": "试：%s %s", "act_entrust": "托付送回", "protect": "保护%s", "extract": "撤离", "defeat": "战败",
 		"again": "再结算一次", "legacy": "继续老存档里没走完的远征",
 		"head": "%s · %s · %s", "save_new": "新存档", "save_old": "老存档",
 		"ph_none": "未开准备页", "ph_prep": "第 %d 趟 · 出征准备", "ph_run": "第 %d 趟 · 远征中 · 第 %d 张图",
@@ -66,13 +66,13 @@ const TEXT := {
 	},
 	"en": {
 		"marcus_new": "Marcus · new save, first trip, extract", "marcus_old": "Marcus · old save, first-gift leather bag",
-		"andreus_defeat": "Andreus · send home, drop, defeat", "brutus_prep": "Brutus · unload, restore, give up",
+		"andreus_defeat": "Andreus · send home, protect, drop, lose", "brutus_prep": "Brutus · unload, give up, own bag",
 		"brutus_legacy": "Brutus · an unfinished old expedition",
 		"open": "Open the preparation page", "close": "Close the page, give it up",
 		"swap": "Own %s in %s", "unload": "Take %s off", "put_back": "Put %s back", "restore": "Back to the plan",
 		"undo": "Undo", "carry": "Pack %s", "depart": "Set out", "pin": "Phalera into the leather bag",
 		"pick": "Find %s", "map": "Next map", "save": "Save", "load": "Read the save back",
-		"drop": "Leave the empty %s on the map", "entrust": "Send %s home", "try": "Try: %s %s", "act_entrust": "send home", "extract": "Extract",
+		"drop": "Leave the empty %s on the map", "entrust": "Send %s home", "try": "Try: %s %s", "act_entrust": "send home", "protect": "Protect %s", "extract": "Extract",
 		"defeat": "Defeat", "again": "Settle once more", "legacy": "Go on with the old expedition",
 		"head": "%s · %s · %s", "save_new": "new save", "save_old": "old save",
 		"ph_none": "No preparation open", "ph_prep": "Trip %d · preparing", "ph_run": "Trip %d · under way · map %d",
@@ -121,7 +121,7 @@ func reset(route_id: String) -> void:
 	route = route_id if ROUTES.has(route_id) else ROUTE_ORDER[0]
 	ch = String(ROUTES[route]["ch"])
 	old = bool(ROUTES[route]["old"])
-	acc = T.account(load("res://data/characters/%s.tres" % ch) as CharacterDef, old)
+	acc = T.account(load("res://data/characters/%s.tres" % ch) as CharacterDef, old, ROUTES[route].get("rack", []))
 	at = 0
 	history = []
 	last = {}
@@ -136,9 +136,10 @@ func next_id() -> String:
 
 
 #region acts
-func _gift(i: int) -> int:
-	var g: Array = acc.get("gift", [])
-	return int(g[i]) if i < g.size() else -1
+## The uid of the bag at [param i] on the rack copy
+func _rack(i: int) -> int:
+	var g: Array = acc["rack"]
+	return int(g[i]["uid"]) if i < g.size() else -1
 
 
 func _item(i: int) -> int:
@@ -192,7 +193,7 @@ func run_on(a: Dictionary, id: String) -> Dictionary:
 		"close":
 			r = T.close(a)
 		"swap":
-			r = T.lay(a, db, "swap", [parts[1], _gift(int(parts[2].substr(4)))])
+			r = T.lay(a, db, "swap", [parts[1], _rack(int(parts[2].substr(4)))])
 		"unload", "put_back":
 			r = T.lay(a, db, parts[0], [parts[1]])
 		"restore", "undo":
@@ -217,6 +218,8 @@ func run_on(a: Dictionary, id: String) -> Dictionary:
 			r = T.drop(a, db, parts[1])
 		"entrust":
 			r = T.entrust(a, _thing(parts[1]))
+		"protect":
+			r = T.protect(a, _thing(parts[1]))
 		"try":
 			r = T.may(a, parts[1], _thing(parts[2]))
 		"extract":
@@ -292,7 +295,7 @@ func label_of(id: String, lang: String) -> String:
 	var parts := id.split(":")
 	match parts[0]:
 		"swap":
-			var g := _gift(int(parts[2].substr(4)))
+			var g := _rack(int(parts[2].substr(4)))
 			var gid := StringName("")
 			for e in acc["rack"]:
 				if int(e["uid"]) == g:
@@ -309,8 +312,8 @@ func label_of(id: String, lang: String) -> String:
 			return tx("carry", lang) % (_name(StringName(store[i]["id"]), lang) if i < store.size() else "?")
 		"pick":
 			return tx("pick", lang) % _name(StringName(parts[1]), lang)
-		"entrust":
-			return tx("entrust", lang) % _thing_name(parts[1], lang)
+		"entrust", "protect":
+			return tx(parts[0], lang) % _thing_name(parts[1], lang)
 		"try":
 			var verb := tx("act_" + parts[1], lang) if TEXT[lang if TEXT.has(lang) else "zh"].has("act_" + parts[1]) else T.text(parts[1], lang)
 			return tx("try", lang) % [verb, _thing_name(parts[2], lang)]

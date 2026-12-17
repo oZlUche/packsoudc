@@ -3,9 +3,10 @@
 ## one issue record; maps and a save read back lend nothing again; leaving settles items first (warehouse, rack, sent
 ## home, lost) and then takes back the emptied loans, never into the warehouse, rack, codex or lost copies; a loan left
 ## on the map stays gone; settling twice changes nothing; the next trip lends a fresh set with new tags; an old save's
-## first gift and a same-kind own bag are never taken back; lent bags refuse sale, dismantling, crafting, delivery,
-## sending home, transformation, the codex, the lost bag and the warehouse, while own things keep their usual rights;
-## an expedition from before the candidate settles by the old rules; every sample's differences are empty.
+## first gift and a bought own bag of the same kind are never taken back; lent bags refuse sale, dismantling, crafting,
+## delivery, sending home, protection, transformation, the codex, the lost bag and the warehouse, while own things keep
+## their usual rights; a protected item goes home even in a defeat (simulated); an unfinished old expedition settles by
+## the old rules; every sample's differences are empty.
 extends RefCounted
 
 const L := preload("res://core/run/faith/p07_loan_layout.gd")
@@ -115,6 +116,54 @@ static func run_old_save(t: TestCase) -> void:
 	var lost: Dictionary = defeat["acc"]
 	t.check(T.diff_empty(T.diff(lost, 1, defeat["note"]["rows"], defeat["note"]["want"])), "defeat: differences empty")
 	t.eq([_uids(lost["lost"]).has(gift[0]), (lost["back"] as Array).size()], [true, 3], "defeat: the gift bag is lost like any own bag, loans still taken back")
+
+
+static func run_protect_and_bought(t: TestCase) -> void:
+	var db := _db()
+	# protection (simulated): an item protected on the way goes home even in a defeat; never a lent bag or a fixed item
+	var acc := T.account(_ch("marcus"), false)
+	acc = _ok(t, T.open(acc), "open")
+	acc = _ok(t, T.carry(acc, db, int(acc["store"][1]["uid"])), "pack a salve")
+	acc = _ok(t, T.carry(acc, db, int(acc["store"][3]["uid"])), "pack a ration")
+	acc = _ok(t, T.depart(acc), "set out")
+	var salve := int(acc["trip"]["lay"]["items"][1]["uid"])
+	var loan_a := int(acc["trip"]["lay"]["bags"][0]["uid"])
+	var pin := int(acc["trip"]["lay"]["items"][0]["uid"])
+	_no(t, acc, T.protect(acc, loan_a), T.WHY_LOAN, "a lent bag can't be protected")
+	_no(t, acc, T.protect(acc, pin), T.WHY_PIN, "the fixed item needs no protection")
+	_no(t, acc, T.may(acc, "protect", loan_a), T.WHY_LOAN, "may: protecting a lent bag")
+	acc = _ok(t, T.protect(acc, salve), "protect the salve")
+	_no(t, acc, T.protect(acc, salve), T.WHY_GUARDED, "protected once")
+	acc = _ok(t, T.save(acc), "save")
+	acc = _ok(t, T.load_back(acc), "read back: the protection stays")
+	var r := T.settle(acc, db, T.DEFEAT)
+	var to := {}
+	for row in r["note"]["rows"]:
+		to[String(row["id"])] = row["to"]
+	t.eq([to["salve"], to["ration"], to["legion_phalera"]], [T.TO_GUARD, T.TO_LOST, T.TO_STAY], "defeat: protected home, the rest lost, the fixed item stays")
+	t.check(T.diff_empty(T.diff(r["acc"], 1, r["note"]["rows"], r["note"]["want"])), "differences empty")
+	t.check(r["acc"]["store"].map(func(e): return int(e["uid"])).has(salve), "the protected salve is in the warehouse copy")
+	var won := T.settle(acc, db, T.EXTRACT)
+	var to2 := {}
+	for row in won["note"]["rows"]:
+		to2[String(row["id"])] = row["to"]
+	t.eq([to2["salve"], to2["ration"]], [T.TO_STORE, T.TO_STORE], "extracted: protection changes nothing")
+	# a bought bag of the same kind: an own bag, never taken back
+	var b := T.account(_ch("brutus"), false, [&"bag_leather"])
+	var bought := int(b["rack"][0]["uid"])
+	t.eq([b["rack"][0]["src"], b["gift"], b["bought"]], ["bought", [], [bought]], "a bought leather bag on the rack")
+	b = _ok(t, T.open(b), "open")
+	b = _ok(t, T.lay(b, db, "swap", ["B", bought]), "bought leather bag in B")
+	b = _ok(t, T.depart(b), "set out")
+	t.check(bool(T.may(b, "sell", bought)["ok"]), "the bought bag may be sold by the usual rules (simulated)")
+	var out_b := T.settle(b, db, T.EXTRACT)
+	var row_b: Dictionary = {}
+	for x in out_b["note"]["rows"]:
+		if int(x["uid"]) == bought:
+			row_b = x
+	t.eq([row_b["kind"], row_b["src"], row_b["to"]], [T.K_BAG, "bought", T.TO_RACK], "the bought bag goes back to the rack")
+	t.check(T.diff_empty(T.diff(out_b["acc"], 1, out_b["note"]["rows"], out_b["note"]["want"])), "differences empty")
+	t.eq((out_b["acc"]["back"] as Array).map(func(x): return int(x["uid"])).has(bought), false, "never taken back")
 
 
 static func run_refusals(t: TestCase) -> void:

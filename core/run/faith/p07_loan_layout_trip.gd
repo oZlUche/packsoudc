@@ -4,13 +4,16 @@
 ## reopening the page, or giving the preparation up, issues nothing. Setting out writes the trip's one issue record
 ## (the loans on the board; the ones taken off go back at once). On the way the loans stay through maps and a save read
 ## back; nothing is issued again. Leaving settles every item first by the usual rules (home to the warehouse, the
-## rack for own bags, sent home before leaving, lost in a defeat), then takes back the emptied loan bags. A loan bag
+## rack for own bags, sent home before leaving, protected ones home even in a defeat, lost in a defeat), then takes
+## back the emptied loan bags. A loan bag
 ## left on the map is gone and not replaced. Settling twice changes nothing. The next trip offers a full new set.
 ##
-## Never on loans: sale, dismantling, crafting, delivery, sending home, transformation, the codex, the lost bag, the
-## warehouse or the rack. Own bags of the same kind and an old save's first gift are own bags: never taken back.
+## Never on loans: sale, dismantling, crafting, delivery, sending home, protection, transformation, the codex, the lost
+## bag, the warehouse or the rack. Own bags of the same kind (bought) and an old save's first gift are own bags: never
+## taken back.
 ##
-## Nothing here reaches the real warehouse, rack, codex, shop, smithy, entrust service or lost bag: those destinations
+## Nothing here reaches the real warehouse, rack, codex, shop, smithy, entrust service, protection or lost bag: those
+## destinations
 ## are written to this copy and marked simulated ("sim") in every row.
 ##
 ## Account: {"v", "ch", "old", "rack": [{uid, id, src}], "store": [{uid, id, src}], "codex": {id: n},
@@ -46,9 +49,10 @@ const TO_STORE := "store"
 const TO_ENTRUST := "entrust"
 const TO_LOST := "lost"
 const TO_STAY := "stay"
+const TO_GUARD := "guarded"
 
 ## What a player may try on something during a trip
-const ACTS := ["sell", "dismantle", "craft", "deliver", "entrust", "transform", "codex", "lost_bag", "store"]
+const ACTS := ["sell", "dismantle", "craft", "deliver", "entrust", "protect", "transform", "codex", "lost_bag", "store"]
 
 const WHY_IN_RUN := "in_run"
 const WHY_NO_TRIP := "no_trip"
@@ -62,8 +66,9 @@ const WHY_NO_THING := "no_thing"
 const WHY_NOT_OLD := "not_old"
 const WHY_NO_PIN := "no_pin"
 const WHY_PIN := "pin_stays"
+const WHY_GUARDED := "guarded_now"
 const WHYS := [WHY_IN_RUN, WHY_NO_TRIP, WHY_NOT_PREP, WHY_NOT_RUN, WHY_ISSUED, WHY_SETTLED, WHY_NO_SAVE, WHY_LOAN,
-	WHY_NO_THING, WHY_NOT_OLD, WHY_NO_PIN, WHY_PIN]
+	WHY_NO_THING, WHY_NOT_OLD, WHY_NO_PIN, WHY_PIN, WHY_GUARDED]
 
 const SAMPLE_STORE := [&"shortsword", &"salve", &"bandage", &"ration"]
 
@@ -73,7 +78,8 @@ const TEXT := {
 		"not_run": "出发后才能这样做", "issued": "这一趟已经借过", "settled": "这一趟已经结算过",
 		"no_save": "没有可读回的存档", "loan": "借来的包不能这样处理", "no_thing": "没有这件",
 		"not_old": "只有老存档才有没走完的远征", "no_pin": "没有随身之物",
-		"pin_stays": "随身之物不能离开角色",
+		"pin_stays": "随身之物不能离开角色", "guarded_now": "已经保护了",
+		"guarded": "受保护，战败也带回仓库", "protect": "保护", "bought": "自购",
 		"recover": "回收", "left": "出发时没带，当场归还", "ground": "留在地图上，不补发", "rack": "回包架",
 		"store": "进仓库", "entrust": "托付送回", "lost": "战败遗失", "stay": "随身之物，下一趟照常带着",
 		"loan_k": "借包", "own_bag": "自有包", "item": "物品", "pin": "随身之物",
@@ -88,7 +94,8 @@ const TEXT := {
 		"issued": "This trip's bags were already lent", "settled": "This trip is already settled",
 		"no_save": "No save to read back", "loan": "A lent bag can't be used this way", "no_thing": "No such thing",
 		"not_old": "Only an old save has an unfinished expedition", "no_pin": "No fixed item",
-		"pin_stays": "A fixed item stays with the character",
+		"pin_stays": "A fixed item stays with the character", "guarded_now": "Already protected",
+		"guarded": "Protected, home even in defeat", "protect": "protect", "bought": "bought",
 		"recover": "Taken back", "left": "Not taken, returned at once", "ground": "Left on the map, not replaced",
 		"rack": "To the bag rack", "store": "To the warehouse", "entrust": "Sent home",
 		"lost": "Lost in defeat", "stay": "Fixed item, carried again next trip",
@@ -109,11 +116,15 @@ static func text(key: String, lang: String = "zh") -> String:
 #region account
 ## A practice account for [param ch]. An old save already holds the character's first gift on its rack (own bags,
 ## src "gift"); a new save under this candidate holds none (the first trip only lends). The warehouse copy holds the
-## sample start items.
-static func account(ch: CharacterDef, old_save: bool) -> Dictionary:
+## sample start items. [param bought] puts bags of those ids on the rack as bought own bags (src "bought").
+static func account(ch: CharacterDef, old_save: bool, bought: Array = []) -> Dictionary:
 	var acc := {"v": 1, "ch": String(ch.id), "old": old_save, "rack": [], "store": [], "codex": {}, "codex_log": [],
 		"home": [], "lost": [], "back": [], "issues": [], "settled": [], "trips": 0, "trip": {}, "saved": "",
-		"next": OWN_UID, "gift": []}
+		"next": OWN_UID, "gift": [], "bought": []}
+	for id in bought:
+		var uid := _own_uid(acc)
+		(acc["rack"] as Array).append({"uid": uid, "id": StringName(id), "src": "bought"})
+		(acc["bought"] as Array).append(uid)
 	if old_save:
 		for id in ch.starting_bags:
 			var uid := _own_uid(acc)
@@ -346,6 +357,28 @@ static func entrust(acc: Dictionary, uid: int) -> Dictionary:
 	return _done(out, {"uid": uid})
 
 
+## Protect an item for this trip (simulated: the usual protection is not reached): in a defeat it goes home instead of
+## being lost. Never a lent bag or a fixed item.
+static func protect(acc: Dictionary, uid: int) -> Dictionary:
+	if phase(acc) != RUN:
+		return _refuse(acc, WHY_NOT_RUN)
+	var s: Dictionary = acc["trip"]["lay"]
+	if _bag(s, uid).size() > 0:
+		return _refuse(acc, WHY_LOAN if String(_bag(s, uid)["kind"]) == L.LOAN else WHY_NO_THING)
+	var i := L._item_at(s, uid)
+	if i < 0:
+		return _refuse(acc, WHY_NO_THING)
+	if String(s["items"][i]["src"]) == L.PIN:
+		return _refuse(acc, WHY_PIN)
+	if uid in acc["trip"].get("guard", []):
+		return _refuse(acc, WHY_GUARDED)
+	var out := acc.duplicate(true)
+	var guard: Array = out["trip"].get("guard", [])
+	guard.append(uid)
+	out["trip"]["guard"] = guard
+	return _done(out, {"uid": uid, "sim": true})
+
+
 static func _bag(s: Dictionary, uid: int) -> Dictionary:
 	for e in s["bags"]:
 		if int(e["uid"]) == uid:
@@ -446,10 +479,11 @@ static func settle(acc: Dictionary, db: ItemDatabase, outcome: String) -> Dictio
 	var won := outcome == EXTRACT
 	var rows: Array = []
 	var holder := _holders(s, db)
+	var guard: Array = trip.get("guard", [])
 	for e in s["items"]:
 		var src := String(e["src"])
 		var kind := K_PIN if src == L.PIN else K_ITEM
-		var to := TO_STAY if kind == K_PIN else (TO_STORE if won else TO_LOST)
+		var to := TO_STAY if kind == K_PIN else (TO_STORE if won else (TO_GUARD if int(e["uid"]) in guard else TO_LOST))
 		rows.append({"uid": int(e["uid"]), "id": StringName(e["id"]), "kind": kind, "src": src,
 			"was": holder.get(int(e["uid"]), ""), "to": to, "sim": kind != K_PIN})
 	for e in s["bags"]:
@@ -457,7 +491,7 @@ static func settle(acc: Dictionary, db: ItemDatabase, outcome: String) -> Dictio
 			rows.append({"uid": int(e["uid"]), "id": StringName(e["id"]), "kind": K_LOAN, "src": String(e["loan"]),
 				"was": String(e["slot"]), "to": TO_RECOVER, "sim": false})
 		else:
-			var src2 := "gift" if int(e["uid"]) in acc["gift"] else L.SRC_OWN
+			var src2 := "gift" if int(e["uid"]) in acc["gift"] else ("bought" if int(e["uid"]) in acc.get("bought", []) else L.SRC_OWN)
 			rows.append({"uid": int(e["uid"]), "id": StringName(e["id"]), "kind": K_BAG, "src": src2,
 				"was": String(e["slot"]), "to": TO_RACK if won else TO_LOST, "sim": true})
 	for e in s.get("ground", []):
@@ -468,8 +502,8 @@ static func settle(acc: Dictionary, db: ItemDatabase, outcome: String) -> Dictio
 			"was": "off", "to": TO_LEFT, "sim": false})
 	for r in rows:
 		match String(r["to"]):
-			TO_STORE:
-				(out["home"] as Array).append({"uid": r["uid"], "id": r["id"], "src": r["src"], "to": TO_STORE, "trip": n, "sim": true})
+			TO_STORE, TO_GUARD:
+				(out["home"] as Array).append({"uid": r["uid"], "id": r["id"], "src": r["src"], "to": r["to"], "trip": n, "sim": true})
 				(out["store"] as Array).append({"uid": r["uid"], "id": r["id"], "src": r["src"]})
 				_codex(out, r["id"], int(r["uid"]))
 			TO_RACK:
@@ -514,8 +548,16 @@ static func want_rows(acc: Dictionary, outcome: String) -> Dictionary:
 	var s: Dictionary = acc["trip"]["lay"]
 	var won := outcome == EXTRACT
 	var want := {}
+	var guarded := {}
+	for uid in acc["trip"].get("guard", []):
+		guarded[int(uid)] = true
 	for e in s["items"]:
-		want[int(e["uid"])] = TO_STAY if String(e["src"]) == L.PIN else (TO_STORE if won else TO_LOST)
+		if String(e["src"]) == L.PIN:
+			want[int(e["uid"])] = TO_STAY
+		elif won:
+			want[int(e["uid"])] = TO_STORE
+		else:
+			want[int(e["uid"])] = TO_GUARD if guarded.has(int(e["uid"])) else TO_LOST
 	for e in s["bags"]:
 		want[int(e["uid"])] = TO_RECOVER if String(e["kind"]) == L.LOAN else (TO_RACK if won else TO_LOST)
 	for e in s.get("ground", []):
