@@ -17,3 +17,12 @@
 ### 2026-12-17 · [独立复测与证据](../../../reports/testing/2026-12-17-qa-ten-write.md)
 
 A · #1697 35a83632b 通过 1274 项，隔离注入成功与拒绝两处误写均被检出。B · #1701 730f11f36 通过 101 项，未再报百分号错误。两项定向归档，主线核对最新目标后合流。
+
+### 主线合并回读 · 2026-12-17
+
+依据上方[检验线独立复测](https://github.com/oZlUche/packsoudc/pull/1705)，核原目标及现有差异后按被测头合并。已回读 PR 与目标分支。
+
+- [#1697](https://github.com/oZlUche/packsoudc/pull/1697) 头 `35a83632b` → `collab/p07-l2-18-loan-layout-r1`（合前 `15ef53c63`），合并 [20a8c62f0](https://github.com/oZlUche/packsoudc/commit/20a8c62f0c876552f5ad93aac48ae0cfd77af499)。
+- [#1701](https://github.com/oZlUche/packsoudc/pull/1701) 头 `730f11f36` → `collab/p07-l1-18-andreus-ten-r1`（合前 `c7e9b3f14`），合并 [fd957be9f](https://github.com/oZlUche/packsoudc/commit/fd957be9fc500b4feba63ddbbe4634770dd13006)。
+
+#1697 的预览检测所在布局实现相对原基线只改注释，新增行程和界面样本另见[新版实测](../../../reports/testing/2026-12-17-p07-sun-guard-loans.md)。#1701 的实际差异只有测试说明中三个百分号转义，目标分支新增的用例和断言不改。上述独立复测数字专指原被测头。

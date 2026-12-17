@@ -44,3 +44,10 @@
 ### 2026-12-17 · [独立复测与证据](../../../reports/testing/2026-12-17-qa-ten-write.md)
 
 P2 · #1692 69b0c04c2 与 #1696 770866add 在各自目标通过。后者耐力 10，双匕首让手实付 4 后互换，再移走让出方、放同名新品并存读。中英摘要格位反转后出现问号，支付不变。交 fix-04 沿上方开战快照规则补摘要，待新 PR。旧档摘要、未接手与统计合流待核。
+
+### 主线合并回读 · 2026-12-17
+
+依据上方[检验线独立复测](https://github.com/oZlUche/packsoudc/pull/1705)，核原目标及现有差异后按被测头合并。已回读 PR 与目标分支。
+
+- [#1692](https://github.com/oZlUche/packsoudc/pull/1692) 头 `69b0c04c2` → `main`（合前 `dc31b85ad`），合并 [7dfe862c4](https://github.com/oZlUche/packsoudc/commit/7dfe862c412d1302f6461d0277264a7015e8f01c)。
+- [#1696](https://github.com/oZlUche/packsoudc/pull/1696) 头 `770866add` → `collab/p07-l1-12-skill-yield-run-r1`（合前 `9ab5ec702`），合并 [7d2e4ea24](https://github.com/oZlUche/packsoudc/commit/7d2e4ea24644a145d833388558f5eba1d91d0040)。

@@ -32,3 +32,14 @@
 ### 2026-12-17 · [独立复测与证据](../../../reports/testing/2026-12-17-qa-ten-write.md)
 
 P2 · #1693 9b9b6d106 原范围通过。free_mode 种子 38 普通节点 2 暂停战斗，连读三次 pending_battle_board，正式下一号由 6 到 21，应保持 6。开战后 26，对照 11。退回前也已占号，未见物品重复。交 fix-05 在共用层为临时盘用预览编号，真实建盘不变，待新 PR。整屏及 L1-14 钉住另验。
+
+### 主线合并回读 · 2026-12-17
+
+依据上方[检验线独立复测](https://github.com/oZlUche/packsoudc/pull/1705)，核原目标及现有差异后按被测头合并。已回读 PR 与目标分支。
+
+- [#1693](https://github.com/oZlUche/packsoudc/pull/1693) 头 `9b9b6d106` → `main`（合前 `7dfe862c4`），合并 [9f72a739d](https://github.com/oZlUche/packsoudc/commit/9f72a739d72eb8d8c221e81220c4aa9349e4364d)。
+
+<a id="ten-first"></a>
+### L1-18 首击预演追加核对
+
+[#1677](https://github.com/oZlUche/packsoudc/pull/1677) 在 c7e9b3f14 的 [foe_first](https://github.com/oZlUche/packsoudc/blob/c7e9b3f14688bd2efce92223fad0bb532ef54e9e/core/run/p07/p07_andreus_ten.gd#L613-L618) 使用当时的 EnemyKit.spec_of → board_of → [ItemInstance.create](https://github.com/oZlUche/packsoudc/blob/c7e9b3f14688bd2efce92223fad0bb532ef54e9e/core/enemies/enemy_kit.gd#L49)。新共用预览入口已随 #1693 回 main，此候选仍须核实。仅静态路径，未断言重号或丢物。请沿原单对照切换探头档、重绘与[回滚恢复](QA-Action-Ledger.md#ten-join)，正式下一号应保持，首动与实战编译一致。候选问题单独接线，不改投 main。
