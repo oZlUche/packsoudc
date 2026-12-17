@@ -4,6 +4,7 @@ extends SceneTree
 ## the previous run's output a second time.
 const ROOT := "res://tools/field_kit/"
 const MASTER := ROOT + "masters/style/"
+const DIRECT := ROOT + "masters/direct/"
 const PAGE := 2048
 var viewport: SubViewport
 var shader_material: ShaderMaterial
@@ -15,8 +16,9 @@ func _init() -> void:
 
 func _render() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 2 or args[0] == args[1] or DisplayServer.get_name() == "headless":
-		printerr("Use Compatibility with a display and pass source and target folders.")
+	var direct_only := args.size() == 3 and args[2] == "--direct"
+	if (not direct_only and (args.size() != 2 or DisplayServer.get_name() == "headless")) or args[0] == args[1]:
+		printerr("Use Compatibility with a display and pass source and target folders. Append --direct for headless master-only export.")
 		quit(1)
 		return
 	var manifest = JSON.parse_string(FileAccess.get_file_as_string("res://assets/items/manifest.json"))
@@ -43,11 +45,21 @@ func _render() -> void:
 		var row := 0
 		for id in keys:
 			var file := folder+id+".png"
+			var direct := FileAccess.file_exists(DIRECT+id+".png")
+			if direct_only and not direct:
+				continue
 			var img := Image.load_from_file(args[0].path_join(file))
 			if not img:
 				quit(1)
 				return
 			img.convert(Image.FORMAT_RGBA8)
+			if direct:
+				var painted := _redraw(img,id,cell,true)
+				if painted.save_png(args[1].path_join(file)) != OK:
+					quit(1)
+					return
+				count += 1
+				continue
 			if FileAccess.file_exists(MASTER+id+".png"):
 				img = _redraw(img,id,cell)
 			var size := img.get_size()
@@ -77,8 +89,8 @@ func _render() -> void:
 	print("INK_RENDER_OK ",count)
 	quit()
 
-func _redraw(base: Image, id: String, cell: int) -> Image:
-	var raw := Image.load_from_file(MASTER+id+".png")
+func _redraw(base: Image, id: String, cell: int, direct := false) -> Image:
+	var raw := Image.load_from_file((DIRECT if direct else MASTER)+id+".png")
 	raw.convert(Image.FORMAT_RGBA8)
 	raw.fix_alpha_edges()
 	var body := Rect2i()
@@ -87,7 +99,30 @@ func _redraw(base: Image, id: String, cell: int) -> Image:
 			if base.get_pixel(x,y).a > 0.5:
 				var p := Rect2i(x,y,1,1)
 				body = body.merge(p) if body.has_area() else p
-	raw.resize(body.size.x,body.size.y,Image.INTERPOLATE_LANCZOS)
+	if direct and id in ["execution_blade","flame_execution_blade"]:
+		# Leave breathing room for the brass pommel next to the empty cell.
+		body.position.x -= ceili(cell*0.045)
+	# Register the join between head and handle at the mask boundary.
+	# Pairs are source pixel row and destination grid row.
+	var joins := {
+		"bronze_censer": Vector2i(190,1),
+		"golden_horse": Vector2i(257,1),
+		"decapitator_blade": Vector2i(684,4),
+		"execution_blade": Vector2i(687,4),
+		"flame_execution_blade": Vector2i(687,4),
+	}
+	if direct and id in joins:
+		var join: Vector2i = joins[id]
+		var dest := join.y*cell-body.position.y
+		var upper := raw.get_region(Rect2i(0,0,raw.get_width(),join.x))
+		var lower := raw.get_region(Rect2i(0,join.x,raw.get_width(),raw.get_height()-join.x))
+		upper.resize(body.size.x,dest,Image.INTERPOLATE_LANCZOS)
+		lower.resize(body.size.x,body.size.y-dest,Image.INTERPOLATE_LANCZOS)
+		raw = Image.create_empty(body.size.x,body.size.y,false,Image.FORMAT_RGBA8)
+		raw.blit_rect(upper,Rect2i(Vector2i.ZERO,upper.get_size()),Vector2i.ZERO)
+		raw.blit_rect(lower,Rect2i(Vector2i.ZERO,lower.get_size()),Vector2i(0,dest))
+	else:
+		raw.resize(body.size.x,body.size.y,Image.INTERPOLATE_LANCZOS)
 	var output := Image.create_empty(base.get_width(),base.get_height(),false,Image.FORMAT_RGBA8)
 	var shadow := raw.duplicate() as Image
 	for y in shadow.get_height():
@@ -99,6 +134,8 @@ func _redraw(base: Image, id: String, cell: int) -> Image:
 	return output
 
 func _flush() -> bool:
+	if records.is_empty():
+		return true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
 	var page := viewport.get_texture().get_image()
