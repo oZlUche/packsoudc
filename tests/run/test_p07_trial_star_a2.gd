@@ -113,9 +113,9 @@ static func run_free(t: TestCase) -> void:
 	t.begin("P07-T16 · 无合法替代不扣次、不换内容：仅剩原类、全特殊、改不成")
 	for row in [[T.S_ONLY, 1, R.N_NO_CANDIDATE], [T.S_SPECIAL, 4, R.N_SPECIAL]]:
 		var s := T.fresh(String(row[0]))
-		var before := JSON.stringify(s.practice.graph().to_dict())
+		var was := JSON.stringify(s.practice.graph().to_dict())
 		t.eq(String(s.pick(int(row[1]))["why"]), String(row[2]), "%s：%d 号被拒" % [String(row[0]), int(row[1])])
-		t.eq([s.left(), JSON.stringify(s.practice.graph().to_dict()) == before], [2, true], "%s：不扣，地图不变" % String(row[0]))
+		t.eq([s.left(), JSON.stringify(s.practice.graph().to_dict()) == was], [2, true], "%s：不扣，地图不变" % String(row[0]))
 	var f := T.fresh(T.S_FAIL)
 	var before := JSON.stringify(f.practice.graph().to_dict())
 	t.eq(f.look(10)["chances"][0][0], &"battle", "改不成样本：10 号最可能变战斗")

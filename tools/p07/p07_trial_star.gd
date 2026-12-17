@@ -356,6 +356,10 @@ func _do(step: String) -> void:
 			_expect("14: refused on top (a hunter stands there); the pick stays on 6", _refused(R.N_HUNTER) and _w.trial.draft == 6)
 			_point(11)
 			_expect("11: refused (more than three edges away)", _refused(R.N_FAR) and _w.trial.draft == 6 and _left() == 2)
+			_w.press_point(5)
+			_expect("5 (no key: asked for by hand): open by the rules, but this trial changes only 1 and 6; said so",
+				_refused(T.X_OFF) and _says(W.tx("why_off_list") % _w.choice_word()) and _w.trial.draft == 6)
+			_point(14)
 		"undo":
 			_press(_w.cancel_key)
 			_expect("undo: the pick goes, nothing spent", _w.trial.draft == -1 and _left() == 2 and _says(W.tx("p_none")))

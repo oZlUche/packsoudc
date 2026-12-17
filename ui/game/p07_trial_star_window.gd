@@ -47,14 +47,13 @@ const TEXT := {
 	"goal_none": {"zh": "仅演练：这里不设目标", "en": "Practice only: no goal here"},
 	"f_status": {"zh": "第 %d 章 · 剩 %d 次（每章 %d 次）· 站在 %d 号", "en": "Chapter %d · %d use(s) left (%d a chapter) · at %d"},
 	"f_plan": {"zh": "规划中：在起点改星，改完点「结束规划」再出发", "en": "Planning: change stars at the start, then press Done planning to set off"},
-	"f_walk": {"zh": "行走中：规划已结束，路上不再改星", "en": "Walking: planning is over, no more changes on the way"},
+	"f_walk": {"zh": "行走中：本题只在起点改星，这是演练的限制；正式出征路上也能改", "en": "Walking: this trial changes stars only at the start, a limit of the practice; a real run can change them on the way"},
 	"f_card": {"zh": "持牌 %s：%s", "en": "Card %s: %s"},
 	"f_route": {"zh": "路线：%s", "en": "Route: %s"},
 	"route_node": {"zh": "%d %s", "en": "%d %s"},
-	"g_points": {"zh": "战斗点（点一下选中；本题只许改其中两处）", "en": "Battle points (press one to pick it; only two may be changed here)"},
+	"g_points": {"zh": "战斗点（点一下选中；本题只改 %s 号）", "en": "Battle points (press one to pick it; this trial changes only %s)"},
 	"g_points_any": {"zh": "可选的点", "en": "Points"},
-	"pt": {"zh": "%d 号 %s · %d 边 · %s", "en": "%d %s · %d edge(s) · %s"},
-	"pt_far": {"zh": "%d 号 %s · 走不到", "en": "%d %s · no road"},
+	"pt": {"zh": "%d 号 %s · %s", "en": "%d %s · %s"},
 	"pt_changed": {"zh": "%d 号 %s→%s · 已改", "en": "%d %s→%s · changed"},
 	"st_ok": {"zh": "可改", "en": "open"},
 	"st_far": {"zh": "超距", "en": "too far"},
@@ -63,6 +62,7 @@ const TEXT := {
 	"st_anchor": {"zh": "委托", "en": "commission"},
 	"st_special": {"zh": "特殊", "en": "special"},
 	"st_no_candidate": {"zh": "无可变", "en": "nothing else"},
+	"st_unreachable": {"zh": "走不到", "en": "no road"},
 	"st_off_list": {"zh": "不在本题", "en": "not here"},
 	"st_walking": {"zh": "已出发", "en": "set off"},
 	"st_no_uses": {"zh": "没次数", "en": "no uses"},
@@ -80,8 +80,8 @@ const TEXT := {
 	"k_hint": {"zh": "提示", "en": "Hint"},
 	"k_back": {"zh": "返回", "en": "Back"},
 	"n_refused": {"zh": "不能这样做：%s", "en": "Not possible: %s"},
-	"why_off_list": {"zh": "本题只在两处普通战斗点里改", "en": "This trial changes only the two normal battle points"},
-	"why_walking": {"zh": "已经出发，路上不再改星；重试从起点再来", "en": "You have set off, no more changes on the way; retry to start again"},
+	"why_off_list": {"zh": "本题只改 %s 号；这一处按原规则可以改，只是不在题内", "en": "This trial changes only %s; by the rules this point may be changed, it is just not part of the trial"},
+	"why_walking": {"zh": "已经出发：本题只在起点改星，这是演练的限制，正式出征路上也能改；重试从起点再来", "en": "You have set off: this trial changes stars only at the start, a limit of the practice (a real run can change them on the way); retry to start again"},
 	"why_planning": {"zh": "先结束规划再走", "en": "Finish planning first"},
 	"why_no_pick": {"zh": "先选一个点", "en": "Pick a point first"},
 	"why_no_draft": {"zh": "没有未确认的选点可撤；揭晓的结果不能撤回", "en": "No unconfirmed pick to undo; a revealed result stays"},
@@ -443,27 +443,44 @@ static func type_name(t: Variant) -> String:
 
 
 func why_text(why: String) -> String:
+	if why == P07TrialStar.X_OFF:
+		return tx("why_off_list") % choice_word()
 	if TEXT.has("why_" + why):
 		return tx("why_" + why)
 	return CW.why_text(why)
+
+
+## The trial's points as a word: "1、6" / "1, 6"
+func choice_word() -> String:
+	var parts: Array = []
+	for id in trial.choices():
+		parts.append(str(int(id)))
+	return _join(parts)
 
 
 func _join(parts: Array) -> String:
 	return tx("x_and").join(PackedStringArray(parts)) if not parts.is_empty() else tx("x_none")
 
 
+## Above the points: chapter, uses, where you stand, planning or walking, the route as it stands
 func fact_lines() -> Array[String]:
 	var out: Array[String] = []
 	var p := trial.practice
 	out.append(tx("f_status") % [p.chapter(), trial.left(), R.PER_CHAPTER, trial.here()])
 	out.append(tx("f_plan") if trial.phase == P07TrialStar.PH_PLAN else tx("f_walk"))
-	for c in p.held():
-		out.append(tx("f_card") % [CW.card_name(c), CW.card_rule(c)])
 	var stops: Array = []
 	for id in trial.route():
 		var n := p.graph().get_node(int(id))
 		stops.append(tx("route_node") % [int(id), type_name(NodeEvents.effective_type(n))])
 	out.append(tx("f_route") % tx("x_arrow").join(PackedStringArray(stops)))
+	return out
+
+
+## Below the keys: the cards held and what the sample is for
+func more_lines() -> Array[String]:
+	var out: Array[String] = []
+	for c in trial.practice.held():
+		out.append(tx("f_card") % [CW.card_name(c), CW.card_rule(c)])
 	if TEXT.has("n_" + sample()):
 		var note := tx("n_" + sample())
 		if sample() == P07TrialStar.S_TWO:
@@ -474,22 +491,22 @@ func fact_lines() -> Array[String]:
 	return out
 
 
-## A point key's text: number, type, edges and a short word (the full reason comes with a refusal)
+## A point key's text: number, type and a short word (the edges come with a look, the full reason with a refusal)
 func point_text(row: Dictionary) -> String:
 	var id := int(row["id"])
 	var ch: Dictionary = row["changed"]
 	if not ch.is_empty():
 		return tx("pt_changed") % [id, type_name(ch["from"]), type_name(ch["to"])]
-	if int(row["dist"]) < 0:
-		return tx("pt_far") % [id, type_name(row["type"])]
 	var why := String(row["why"])
 	var word := tx("st_ok") if why == "" else (tx("st_" + why) if TEXT.has("st_" + why) else tx("st_other"))
-	return tx("pt") % [id, type_name(row["type"]), int(row["dist"]), word]
+	return tx("pt") % [id, type_name(row["type"]), word]
 
 
 ## The picked point: what it may become with the real denominator, what is out and why, the cost
 func pick_lines() -> Array[String]:
 	var out: Array[String] = []
+	if trial.phase != P07TrialStar.PH_PLAN:
+		return out
 	if trial.draft < 0:
 		out.append(tx("p_none"))
 		return out
@@ -713,7 +730,7 @@ func _refresh_list() -> void:
 		_line_in(_list, goal_line(), 16, GOLD)
 	for line in fact_lines():
 		_line_in(_list, line, 15, INK)
-	_line_in(_list, tx("g_points") if trial.goal() or sample() == P07TrialStar.S_TWO else tx("g_points_any"), 17, GOLD)
+	_line_in(_list, tx("g_points") % choice_word() if trial.goal() or sample() == P07TrialStar.S_TWO else tx("g_points_any"), 17, GOLD)
 	var flow := _flow(_list, "Points")
 	for raw in trial.rows():
 		var row: Dictionary = raw
@@ -743,6 +760,8 @@ func _refresh_list() -> void:
 		if i > 0:
 			back_step_key = UiTheme.make_stone_button(tx("k_back_step") % int(r[i - 1]), back_step)
 			walk.add_child(back_step_key)
+	for line in more_lines():
+		_line_in(_list, line, 15, INK)
 
 
 func _refresh_right() -> void:

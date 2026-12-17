@@ -119,7 +119,9 @@ static func frame_trial_star_flow(t: TestCase, root: Window) -> void:
 		w.press_point(14)
 		t.check(_refused(w, R.N_HUNTER) and w.trial.draft == 6, "%s：14 号被拒（猎手），草稿仍是 6" % tag)
 		w.press_point(5)
-		t.check(_refused(w, T.X_OFF) and w.trial.draft == 6, "%s：5 号原演练可改但不在本题：被拒（窗口里本就没有这个键）" % tag)
+		t.check(_refused(w, T.X_OFF) and w.trial.draft == 6 and w.choice_word() == W.tx("x_and").join(PackedStringArray(["1", "6"]))
+			and w.refused_line().contains(W.tx("why_off_list") % w.choice_word()) and w.list_text().contains(W.tx("g_points") % w.choice_word()),
+			"%s：5 号原规则可改但不在本题：被拒，明说本题只改 1、6（窗口里本就没有这个键）" % tag)
 		w.undo_pick()
 		t.check(w.trial.draft == -1 and w.trial.left() == 2, "%s：撤销：草稿退掉，不扣" % tag)
 		# 键盘选 6 并确认
@@ -133,6 +135,7 @@ static func frame_trial_star_flow(t: TestCase, root: Window) -> void:
 		w.undo_pick()
 		t.check(_refused(w, T.X_NO_DRAFT) and _type(w, 6) == to6 and w.trial.left() == 1, "%s：揭晓后不能撤回" % tag)
 		w.end_plan()
+		t.check(w.list_text().contains(W.tx("f_walk")) and w.pick_lines().is_empty(), "%s：出发后：写明只在起点改是演练限制，不再列选点" % tag)
 		w.walk_all()
 		t.eq(w.verdict_line(), W.tx("v_still") % [1, 11], "%s：只改 6：仍过早" % tag)
 		t.check(w.report_text().contains(W.tx("c_base") % [1, 2, 16, 3]) and w.report_text().contains(W.tx("c_mine") % [1, 1, 8, 5])
