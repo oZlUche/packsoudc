@@ -139,3 +139,13 @@ MOD-03 A2 的增长、其他候选清理和原有跨章等范围沿本单继续�
 ### 12 月 17 日 · MOD-17 两版退出清理
 
 [原候选 #1827](https://github.com/oZlUche/packsoudc/pull/1827) `collab/mod-17-marcus-rules-r1`，代码 d70319b1c，头 bb0e1c237。主线按[复现步骤及退出证据](../../../reports/testing/2026-12-17-marcus-return-gear.md)分别跑 L1-20 本体与 L1-21 4f1d4568b 加同一模块和交件探针。66、24 断言通过，退出码均 0。退出分别遗留 67962 / 11255 个 ObjectDB 实例及 4375 / 5539 个资源，后者另有 PagedAllocator 和 RID 报错。请检验线分别对比原基线与装入模块后的创建、销毁和重复运行，区分宿主、探针与适配层，核清退出日志并保留玩法断言。仅影响两版退出清理结论，未判定玩法失败，不阻塞后续独立卡。
+
+<a id="loan-settle-map"></a>
+### 12 月 17 日 · 07 整趟对照及 07、10、16 退出
+
+[定向复现与各版 SHA](../../../reports/testing/2026-12-17-loan-settle-map.md)。接续本单 [07 旧证据](#qa-1833)，三版分别处理，不归因到实局泄漏。
+
+- [MOD-07 #1825](https://github.com/oZlUche/packsoudc/pull/1825) [486daccb7](https://github.com/oZlUche/packsoudc/commit/486daccb74264926758bf21404d990c19a02b658)。地图与营地 93 项通过，进程退出 0 仍有 36585 个实例、3891 个资源。开发 A2 报告未完成整趟对照。请检验线安排同种子同角色、同初始库存和路线，跑备餐取消、出发、走图存退、搜取、战斗、撤离与读回。先取不触发禁用内容的路线逐点比库存、行动数与余额，再走含替换事件路线，列原节点与替代节点、各次出入账和步数，只允许规则可解释的差额。无法同路时拆共同前后段，不能强求总数相同或跳过对照。另核关备餐后旧面板、直调改锅与存取、改名、删菜单无写入。GameFlow 已有 canteen_open → facility_open 判断，不凭缺少逐个显式判断认定玩法故障。
+- [MOD-10 #1838](https://github.com/oZlUche/packsoudc/pull/1838) [7fa1b48f4](https://github.com/oZlUche/packsoudc/commit/7fa1b48f4afd399122b063f77fe784b33112dc8d)。114 项通过，退出 0 仍有 42963 个实例、3812 个资源。重复吸收拒绝是预期负例，单独保留。
+- [MOD-16 #1837](https://github.com/oZlUche/packsoudc/pull/1837) [decb4979d](https://github.com/oZlUche/packsoudc/commit/decb4979ded6c1488ebca4568c7e1439e46bde19)。107 项通过，退出 0 仍有 11266 个实例、5541 个资源及分配器、RID 错误。
+- 请按原单对比各自基线、临时局和窗口释放前后重复运行，保留覆盖及预期负例。仅影响测试退出和上述未覆盖路线的通过结论，不阻塞独立开发。
