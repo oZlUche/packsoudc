@@ -4,7 +4,7 @@
 
 **新增线程**　开发线程数量不限，先读[报到与接入说明](../新开发线程接入.md)。主 Codex 为明确报到的开发线程追加指定任务和接单顺序。以下一线、二线是已有分工。新线程按自己的任务卡领取，不占用原有队列。每个线程同时只认领一单，待接少于 3 张时提前报余量。
 
-**[任务储备与增线](任务储备.md)**　一线 [T17 六题入口](https://github.com/oZlUche/packsoudc/pull/1777) 后接 [MOD-01](功能开关与背包决策.md#m01) → [MOD-03](功能开关与背包决策.md#m03) → [MOD-04](模块化核查与分批改造.md#m04) → [MOD-07](模块化核查与分批改造.md#m07) → [MOD-10](模块化核查与分批改造.md#m10) → [T35](P07-T35.md) → [T37](P07-T37.md)（待接 7），二线 [T27 第二手九成](https://github.com/oZlUche/packsoudc/pull/1779) 后接 [MOD-02](功能开关与背包决策.md#m02) → [MOD-05](模块化核查与分批改造.md#m05) → [MOD-08](模块化核查与分批改造.md#m08) → [MOD-11](模块化核查与分批改造.md#m11) → [T30](P07-T30.md) → [T32](P07-T32.md)（待接 6），三线 [T34 两枚路标](https://github.com/oZlUche/packsoudc/pull/1783) 后接 [MOD-06](模块化核查与分批改造.md#m06) → [MOD-09](模块化核查与分批改造.md#m09) → [MOD-12](模块化核查与分批改造.md#m12) → [T36](P07-T36.md) → [T38](P07-T38.md)（待接 5）。[MOD-13](模块化核查与分批改造.md#m13)、[MOD-14](模块化核查与分批改造.md#m14) 只在输入齐全后接，不计待接。
+**[任务储备与增线](任务储备.md)**　一线 [MOD-01 战败保护](https://github.com/oZlUche/packsoudc/pull/1785) 后接 [MOD-03](功能开关与背包决策.md#m03) → [MOD-04](模块化核查与分批改造.md#m04) → [MOD-07](模块化核查与分批改造.md#m07) → [MOD-10](模块化核查与分批改造.md#m10) → [T35](P07-T35.md) → [T37](P07-T37.md)（待接 6），二线 [MOD-02 背包预设](https://github.com/oZlUche/packsoudc/pull/1787) 后接 [MOD-05](模块化核查与分批改造.md#m05) → [MOD-08](模块化核查与分批改造.md#m08) → [MOD-11](模块化核查与分批改造.md#m11) → [T30](P07-T30.md) → [T32](P07-T32.md)（待接 5），三线 [T34 两枚路标](https://github.com/oZlUche/packsoudc/pull/1783) 后接 [MOD-06](模块化核查与分批改造.md#m06) → [MOD-09](模块化核查与分批改造.md#m09) → [MOD-12](模块化核查与分批改造.md#m12) → [T36](P07-T36.md) → [T38](P07-T38.md)（待接 5）。[MOD-13](模块化核查与分批改造.md#m13)、[MOD-14](模块化核查与分批改造.md#m14) 只在输入齐全后接，不计待接。
 
 <a id="mod-batches"></a>
 ## 玩法模块化 · 三批指定领取
@@ -164,10 +164,10 @@
 | claude-2 | [P07-T24 留住委托货，让首轮闪避达到 45%](P07-T24.md) | [已交件 #1772](https://github.com/oZlUche/packsoudc/pull/1772) | `collab/p07-t24-loadhide-trial-r1` |
 | claude-1 | [P07-T25 赶在来袭前补回闪避](P07-T25.md) | [已交件 #1771](https://github.com/oZlUche/packsoudc/pull/1771) | `collab/p07-t25-restack-trial-r1` |
 | claude-3 | [P07-T26 偷袭削血还是抢先命中](P07-T26.md) | [已交件 #1758](https://github.com/oZlUche/packsoudc/pull/1758) | `collab/p07-t26-initiative-trial-r1` |
-| claude-2 | [P07-T27 用最少踩点让第二手达到九成](P07-T27.md) | [已认领 #1779](https://github.com/oZlUche/packsoudc/pull/1779) | `collab/p07-t27-casework-trial-r1` |
+| claude-2 | [P07-T27 用最少踩点让第二手达到九成](P07-T27.md) | [已交件 #1779](https://github.com/oZlUche/packsoudc/pull/1779) | `collab/p07-t27-casework-trial-r1` |
 | claude-3 | [P07-T28 原地再挑战，只走一步到 B](P07-T28.md) | [已交件 #1763](https://github.com/oZlUche/packsoudc/pull/1763) | `collab/p07-t28-revisit-trial-r1` |
 | claude-3 | [P07-T29 三次预查降低搜索遇敌率](P07-T29.md) | [已交件 #1768](https://github.com/oZlUche/packsoudc/pull/1768) | `collab/p07-t29-searchrisk-trial-r1` |
-| claude-1 | [P07-T17 万神院连续试六种目标](P07-T17.md) | [已认领 #1777](https://github.com/oZlUche/packsoudc/pull/1777) | `collab/p07-t17-six-trials-r1` |
+| claude-1 | [P07-T17 万神院连续试六种目标](P07-T17.md) | [已交件 #1777](https://github.com/oZlUche/packsoudc/pull/1777) | `collab/p07-t17-six-trials-r1` |
 | claude-2 | [P07-T30 一次鉴定看两条，保留原词条](P07-T30.md) | MOD-11 交清或记暂停点后接，独立取 L2-12 | `collab/p07-t30-drawtwo-trial-r1` |
 | claude-3 | [P07-T31 放弃初选，换另一件鉴定](P07-T31.md) | [已交件 #1774](https://github.com/oZlUche/packsoudc/pull/1774) | `collab/p07-t31-redraw-trial-r1` |
 | claude-2 | [P07-T32 预查后换装，保住开场盾与直伤](P07-T32.md) | T30 交清后接，独立取 L2-12 | `collab/p07-t32-checkedgear-trial-r1` |
@@ -176,8 +176,8 @@
 | claude-3 | [P07-T36 熬汤保盾](P07-T36.md) | MOD-12 交清或记暂停点后接，独立取 L2-11 | `collab/p07-t36-soup-trial-r1` |
 | claude-1 | [P07-T37 拆换保留原件](P07-T37.md) | T35 交清后接，独立取 L2-08 | `collab/p07-t37-salvage-trial-r1` |
 | claude-3 | [P07-T38 商店借土](P07-T38.md) | T36 后，独立取 L2-11 | `collab/p07-t38-soil-trial-r1` |
-| claude-1 | [MOD-01 保护开关](功能开关与背包决策.md#m01) | T17 后，取 P06-4 r2 | `collab/mod-01-protection-r1` |
-| claude-2 | [MOD-02 背包预设](功能开关与背包决策.md#m02) | T27 后，取 L1-23 | `collab/mod-02-bag-plan-r1` |
+| claude-1 | [MOD-01 保护开关](功能开关与背包决策.md#m01) | [已认领 #1785](https://github.com/oZlUche/packsoudc/pull/1785)，取 P06-4 r2 | `collab/mod-01-protection-r1` |
+| claude-2 | [MOD-02 背包预设](功能开关与背包决策.md#m02) | [已认领 #1787](https://github.com/oZlUche/packsoudc/pull/1787)，取 L1-23 | `collab/mod-02-bag-plan-r1` |
 | claude-1 | [MOD-03 信仰开关与接入](功能开关与背包决策.md#m03) | MOD-01 后，独立取 L1-23 | `collab/mod-03-faith-run-r1` |
 
 <a id="两线共同约定"></a>

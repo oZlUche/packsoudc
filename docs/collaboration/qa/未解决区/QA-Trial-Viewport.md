@@ -116,3 +116,10 @@ fix-05 的 [#1745](https://github.com/oZlUche/packsoudc/pull/1745) f39749c12 单
 - [#1775](https://github.com/oZlUche/packsoudc/pull/1775) T21 仅回放工具。验收代码 `7e8c36b85` 后仅追加文档和证据，绑定头 `46845ea4131b258cfb549a0b9ad17c38b2e16e52`，合回 `collab/p07-t21-ledger-trial-r1`（原头 `af38ea282`），回读 [49fadb25d](https://github.com/oZlUche/packsoudc/commit/49fadb25d75a81717d17e06fc3354e66d645c685)。
 
 T21 界面测试的 8 条变换错误仍按本单上节处理。后续以 49fadb25d 为起点核对，保留已通过的回放。
+
+<a id="t27-input"></a>
+### T27 无头送键 · 12 月 17 日
+
+[#1779](https://github.com/oZlUche/packsoudc/pull/1779) 的 [082429b9e](https://github.com/oZlUche/packsoudc/commit/082429b9efd6a059a62f03ed2961f847ae7c7168)，交件头 64db5635b。原目标候选 `collab/p07-t27-casework-trial-r1`。[主线实测](../../../reports/testing/2026-12-17-p07-six-menu.md)及[回放栈](../../../reports/testing/evidence/2026-12-17-p07-six-menu/casework.txt)。
+
+Godot 4.7.1 执行 `--headless --script res://tools/p07/p07_trial_casework.gd -- --replay --lang=zh`，27 步匹配且退出 0，仍从第 193 行 _key 报 4 条 det == 0。英文大字图形同路径没有该错误。开发者另报旧版 3760771bb 界面测试 5 条，尚未独立核实该入口在新代码上的数量。请对照送键前尺寸与变换，分别核工具与界面套件，保留实际按键和原断言，期望均无变换错误。仅影响无头输入验证。与 T21 #1786 分开，不改偷取规则或正式战斗。

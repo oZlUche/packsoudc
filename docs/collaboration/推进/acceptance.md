@@ -2,6 +2,18 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="six-menu"></a>
+## T17 六题入口 · 接续 MOD-01
+
+[交件 #1777](https://github.com/oZlUche/packsoudc/pull/1777) 的 [3e8a20343](https://github.com/oZlUche/packsoudc/commit/3e8a203432ef312104db3dcdab88db01a52be733) 已通过[主线定向核验](../../reports/testing/2026-12-17-p07-six-menu.md)，允许后续开发。保留两条题面条件，选单不提前给出达标数值。只对从目标选单打开的副本挂接分层退出，返回或 Esc 回原行，标题栏关闭结束整组。原直达行为保留。[QA-Earth-Preview](../qa/未解决区/QA-Earth-Preview.md#t17-live) 仍限制相应退出路线放行。
+
+一线已认领 [MOD-01 #1785](https://github.com/oZlUche/packsoudc/pull/1785)，沿用 P06-4 r2。二线已认领 [MOD-02 #1787](https://github.com/oZlUche/packsoudc/pull/1787)，三线 [T34 后先接 MOD-06](https://github.com/oZlUche/packsoudc/pull/1783#issuecomment-7803681833)。按[发布表](发布/README.md)接续，T33 仍为草案。
+
+<a id="casework-27"></a>
+## T27 临界样本与后续手序
+
+[交件 #1779](https://github.com/oZlUche/packsoudc/pull/1779) 的 082429b9e 经[主线定向核验](../../reports/testing/2026-12-17-p07-six-menu.md)通过核心玩法。保留「另一场 1～4」，按钮不提前给出掷点。E3 已覆盖无合格物，保留现有票券和宝箱物。第二手结算后若仍有机会，允许第三手按 40% 继续，不改变第二手达标判定。只对照同种子零份与本次，其他份数由重试探索。[QA-Trial-Viewport](../qa/未解决区/QA-Trial-Viewport.md#t27-input) 仅暂停无头送键工具的验收。二线可继续背包预设。
+
 <a id="redraw-31"></a>
 ## T31 换件交件与模块开关接续
 
