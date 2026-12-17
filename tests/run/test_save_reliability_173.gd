@@ -147,6 +147,18 @@ static func run_bloodletter_replacement(t: TestCase) -> void:
 	t.check(inst != null and inst.uid == 9 and inst.def.cell_count() == 3, "三格放血刀能读回")
 
 
+static func run_short_guard_replacement(t: TestCase) -> void:
+	t.begin("旧档 · 短护手剑不再满足大地赐福门槛，保留原实例")
+	var db := _db()
+	for id in ["imperial_sword", "mithril_sword"]:
+		var report := SaveReport.new()
+		var old := _item(21, id + "_earth", [1, 0])
+		t.eq(SaveReconcile.item(old, db, report, "warehouse"), 0, "剑不折钱")
+		t.eq(String(old["def"]), id, "保留同名剑")
+		t.eq(report.replaced.size(), 1, "报告列明替换")
+		var inst := ItemInstance.from_dict(old, db)
+		t.check(inst != null and inst.uid == 21 and inst.def.cell_count() == 4, "原实例读回四格剑")
+
 static func run_meta_rehome(t: TestCase) -> void:
 	t.begin("173 · 局外：仓库里原位放不回的换位、带回的背包先背包后仓库；退役的折进 funds；全都记进报告")
 	var db := _db()

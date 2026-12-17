@@ -74,3 +74,15 @@ Square game cutout sticker sprite sheet. EXACTLY THREE separate individual weapo
 - 六格双手剑的护手在倒数第二行。先确定护手的上下边界，再适配剑身与剑柄。两列巨刃把握柄收到左下两格。大棒把较重的头部放在上两行，向下收窄到左边一列。锤头和巨斧的宽刃只在第一行或前两行展开。
 - 单列长柄保留各自的枪尖、握柄和尾镦。主体高度约占可用长度的九成至九成半。双持分 2×3 和 2×4 两类。格形查阅 night/queue.tsv 及 data/authoring/items 下对应文件。
 - 在项目根目录运行 Godot 的 tools/field_kit/bake_valuables_six.gd，传递 --weapon-review 导出前检查。确认后追加 --write。母图和生产贴图分别保存，生成后运行 node tools/field_kit/atlas/build.mjs。
+
+## 2026-12-17　单手剑和骑枪局部校正
+
+参考 e76692ce8 的两档高清贴图。内置 imagegen 以两件一组生成透明素材，分离主体后只补透明边。使用原导出器和原有填充系数。
+
+### imperial_sword / mithril_sword
+
+Create a vertical transparent paired game sprite sheet with exactly these TWO swords beside each other at equal scale, same height, perfectly vertical pointing up. Make one precise correction to both source assets: replace each enormous horizontal guard with a very SHORT and compact jewel guard so that each complete sword is four and a half times as long as it is wide. Remove the long lateral wings altogether, keep only the central gem setting with tiny pointed lateral tabs. Crossguard overall width only twice the width of the blade, compact like a small dagger guard, NOT a broad sword crossbar. Preserve the same long straight pointed blade width and length, grip and pommel sizes, characteristic red and blue diamonds and same original warm dark brown outline, hand-painted silver steel, rich material texture, bevels, lighting, ochre gold and ice-blue colors. Keep these exactly the two reference designs and original style, ONLY SHORTEN THE GUARDS. Generous empty transparent space between, fully isolated, both tips and both pommels visible. No extra items, writing, effects or ground shadow.
+
+### dragoon_lance / frost_dragoon_lance
+
+Generate a tall narrow transparent PNG with exactly the two reference cavalry lances upright pointing up next to each other, parallel, same height in one row. Change ONLY projection at the base of their long tapered cones. Strict orthographic side elevation viewed at eye level, like a technical silhouette from the side. Under each 70% height tall polished steel triangle, the guard must be an absolutely straight LEVEL horizontal bar like a thin ruler seen exactly EDGE-ON, with a DEAD STRAIGHT level top edge and parallel dead straight level bottom edge. No ellipse or arc anywhere. NO visible inside cup, NO funnel under the guard, NO visible top face or bottom surface, no exposed lower face, no perspective. Connect directly to a narrow cylindrical brass collar and leather-wrapped grip below. Everything else matches references: long slender silver-blue cone above gold line for left, pale ivory-silver cone with a crisp thin cyan branching snowflake rune above a horizontal ivory line for right. Slim chestnut leather wrapped handles with gold or ivory pommels. Warm dark outline, identical color, texture, painterly style and proportions as the references. Extremely long slim vertical weapons. Both tips and both pommels and transparent margins, no text, no glow, no shadow.

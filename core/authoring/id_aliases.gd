@@ -20,6 +20,9 @@ const ITEMS := {
 ## 三处（真名、[constant ITEMS]、这里）都查不到的默认也折钱（价值按 0）并写进报告。删道具时**在这里补一行**，
 ## 内容快照测试（`tests/content/test_content_snapshot.gd`）守着
 const RETIRED_ITEMS := {
+	# 短护手单手剑只占四格，原大地赐福不再适用，旧档保留剑本体。
+	&"imperial_sword_earth": {"replace": "imperial_sword"},
+	&"mithril_sword_earth": {"replace": "mithril_sword"},
 	&"bloodletter_earth": {"replace": "bloodletter"},     # 放血刀收成 3 格，不再满足大地赐福的 5 格门槛
 	# 作者 10-31「棉甲……一件甲的图怎么可能才 1×1，而且也不该给护盾增加护甲，删除这种错误定位的道具」
 	&"gambeson": {"refund": true, "value": 12},
@@ -80,6 +83,12 @@ const RETIRED_ITEMS := {
 ## 173：形状 / 尺寸 / 是否包变过的道具（id → 哪次、怎么变的）。只是登记：对账层照样把原位放不下的重摆，
 ## 但改了形状的那次要同时看一眼敌人预设棋盘的 `at`（165）。内容快照测试要求变了形状的都在这里
 const RESHAPED := {
+	&"imperial_sword": "单手剑收窄护手，010/010/111/010 → 1/1/1/1",
+	&"imperial_sword_brute": "单手剑收窄护手，010/010/111/010 → 1/1/1/1",
+	&"imperial_sword_sun": "单手剑收窄护手，010/010/111/010 → 1/1/1/1",
+	&"mithril_sword": "单手剑收窄护手，010/010/111/010 → 1/1/1/1",
+	&"mithril_sword_brute": "单手剑收窄护手，010/010/111/010 → 1/1/1/1",
+	&"mithril_sword_sun": "单手剑收窄护手，010/010/111/010 → 1/1/1/1",
 	&"berserker_twin_axes": "武器长度分档，##/## → ##/##/##/##",
 	&"berserker_twin_axes_brute": "武器长度分档，##/## → ##/##/##/##",
 	&"berserker_twin_axes_sun": "武器长度分档，##/## → ##/##/##/##",

@@ -327,8 +327,8 @@ batch	id	name	mask	x	y	fill
 048	steel_bow	钢弓	##/##/##/##	4	0	0.93
 048	tibia_violence	胫骨大棒	##/##/#./#.	6	0	0.93
 048	blessed_longbow	狩猎之神赐福的长弓	##/##/##/##/##	0	0	0.93
-049	imperial_sword	帝国佩剑	.#./.#./###/.#.	0	0	0.93
-049	mithril_sword	秘银附魔长剑	.#./.#./###/.#.	3	0	0.93
+049	imperial_sword	帝国佩剑	#/#/#/#	1	0	0.93
+049	mithril_sword	秘银附魔长剑	#/#/#/#	4	0	0.93
 049	warhammer	战锤	###/.#./.#./.#./.#.	5	0	0.95
 050	fire_crystal@c0	火焰魔晶石·破碎	##	6	0	0.81
 050	fire_crystal@c1	火焰魔晶石·低耐久	##	4	0	0.81

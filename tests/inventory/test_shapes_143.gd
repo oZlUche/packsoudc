@@ -4,7 +4,7 @@ extends RefCounted
 ## 改过的那几件：id → [原格数, 原主数值]（每格的强度不变：新值 = 原值 × 新格数 ÷ 原格数，四舍五入）
 const BEFORE := {
 	&"shortsword": [2, 5], &"cleaver": [2, 5], &"bloodletter": [2, 6], &"scimitar": [3, 7], &"festering_blade": [3, 9],
-	&"longsword": [3, 12], &"mithril_sword": [3, 16], &"tibia_violence": [4, 15], &"warhammer": [3, 30],
+	&"longsword": [3, 12], &"tibia_violence": [4, 15], &"warhammer": [3, 30],
 	&"shortbow": [3, 6], &"longbow": [4, 8], &"blessed_longbow": [4, 10],
 	&"leather_armor": [4, 70], &"plate_cuirass": [9, 157.5], &"blessed_shield": [4, 6],     # 388：护甲上限 ×3.5（每格强度照旧比）
 }
@@ -49,6 +49,22 @@ static func run_scaled_by_cells(t: TestCase) -> void:
 			want = floori(want * 1.2 + 0.5)     # 403：武器伤害 ×1.2（在 143 的格数比之后再取整）
 		t.eq(int(def.combat.base_stats[stat]), want, "%s 的%s：%d × %d / %d" % [Names.of(def), Glossary.stat_name(stat), was[1], cells, was[0]])
 
+
+## 两把单手剑只收短护手，保留原始伤害和价格。
+static func run_short_guards(t: TestCase) -> void:
+	t.begin("单手剑 · 护手收在一列内，不缩剑身，不变更战斗效果")
+	var c := TestSupport.load_content()
+	for sample in [[&"mithril_sword", 38, 450], [&"imperial_sword", 89, 1200]]:
+		var def := c.items.get_def(sample[0])
+		t.check(def != null, "%s 在库里" % sample[0])
+		if def == null:
+			continue
+		t.eq(def.shape.size_rotated(0), Vector2i(1, 4), "竖放护手不占相邻列")
+		t.eq(def.shape.size_rotated(1), Vector2i(4, 1), "横放护手不占相邻行")
+		t.eq(def.cell_count(), 4, "四格实心")
+		t.eq(int(def.combat.base_stats[&"damage"]), sample[1], "保留伤害")
+		t.eq(ItemValue.of(def), sample[2], "保留价值")
+		t.eq(ItemWeight.of(def), 16, "收短金属护手减两重")
 
 static func run_kits_fit(t: TestCase) -> void:
 	t.begin("143 · 皮背包 3×3；两个皮背包的开局预设全部放得下（没有落到地上的）")
