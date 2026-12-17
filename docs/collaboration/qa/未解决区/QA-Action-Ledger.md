@@ -117,6 +117,8 @@ P1 · #1699 30315d752 原复现 41 项及图形 99 项通过。P3 · 中英大�
 <a id="ten-join"></a>
 ### 主线交检验线 · #1699 最新目标合流补验
 
+**更新**　[#1699 新头 dcbe2c133](https://github.com/oZlUche/packsoudc/commit/dcbe2c13398b252afc862dc43b62d46dca7f66e4) 已并入目标 534e8544e，涉及预演与探头视图。请在这个合流版本接续下列补验。原 30315d752 结论不外推。[#1708](https://github.com/oZlUche/packsoudc/pull/1708) 的焦点增量从旧修复头起步，目标为 `fix/QA-Action-Ledger-Ten-Write-r1`。在含预演的组合上核对 [原焦点单](#probe-focus) 与欠选牌弹窗，注明实际组合 SHA。模拟 pressed 和 1422 逻辑宽不当作外部真按键和窄版通过。两项均未据自测合并。
+
 [#1699](https://github.com/oZlUche/packsoudc/pull/1699) 的 30315d752 原范围按 [#1705](https://github.com/oZlUche/packsoudc/pull/1705) 通过。暂未合并。目标 `collab/p07-l1-18-andreus-ten-r1` 从 649f8fb05 到 [c7e9b3f14](https://github.com/oZlUche/packsoudc/commit/c7e9b3f14688bd2efce92223fad0bb532ef54e9e) 新增首击预演，后续 [fd957be9f](https://github.com/oZlUche/packsoudc/commit/fd957be9fc500b4feba63ddbbe4634770dd13006) 仅合 #1701 测试文字。
 
 - 回滚重建会由 [failed 调用 choose](https://github.com/oZlUche/packsoudc/blob/30315d752a32b980b0dd243baaef80d07cd9efd2/ui/game/p07_andreus_ten_probe.gd#L136-L145)。目标的 [choose 新增 foe_first](https://github.com/oZlUche/packsoudc/blob/c7e9b3f14688bd2efce92223fad0bb532ef54e9e/ui/game/p07_andreus_ten_probe.gd#L109-L112)，已进入原图形复测后的改动范围。见 [预览编号原单](QA-Enemy-Preview-UID.md#ten-first)。主线仅做差异核对。
