@@ -31,3 +31,10 @@
 ### 2026-12-17 · T13 独立复测通过
 
 [#1735](https://github.com/oZlUche/packsoudc/pull/1735) 已自行跟改到 1095cf822。[第 9 帧与 12 组对照](../../../reports/testing/2026-12-17-qa-honor-seed.md) 均未叠栏。两份梨的来源、提示字段与回车选择正常。仅 T13 关闭，不另派修，不代表开发候选合并。
+
+<a id="t12-input"></a>
+### 12 月 17 日 · T12 无头按键日志待核
+
+[T12 #1734](https://github.com/oZlUche/packsoudc/pull/1734) c70a9c3ed，目标 collab/p07-t12-honor-trial-r1。[主线命令与证据](../../../reports/testing/2026-12-17-p07-honor-cells.md)。Godot 4.7.1 无头定向套件有 19 条 `det == 0`，中文大号无头重放有 8 条，开始时子窗显示 1×1，键入路径分别到测试第 62 行和工具第 194 行。套件和重放均退出 0，英文大号 1280×1000 图形重放无该错误。
+
+请检验线核同版同语言下窗口排版、无头输入发送与实际图形输入的区别。预期按键到达正确落点且无变换求逆错误。若只涉工具则补工具覆盖，勿据此修改实局合法性。本项和 L1-21 的 [QA-Honor-Placement](QA-Honor-Placement.md) 分开。

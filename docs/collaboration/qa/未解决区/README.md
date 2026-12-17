@@ -53,14 +53,14 @@
 | 21 | [QA-Brutus-Replay](QA-Brutus-Replay.md) | 布鲁图斯旅程账的英文大号取帧 | #1702 英文大号取帧通过，另补八牌生命单位 |
 | 22 | [QA-Character-Glyphs](QA-Character-Glyphs.md) | 园丁、布鲁图斯和[敌人财富](QA-Character-Glyphs.md#wealth-a1)正式名称字集 | #1698 四字体九字通过，待正式界面中英三档 |
 | 23 | [QA-Gardener-Eligibility](QA-Gardener-Eligibility.md) | 园丁尝鲜的亲采条件、熬汤四种上限 | 待核边界，未判实局缺陷，不影响鉴宝师与 P05 整合 |
-| 24 | [QA-Enemy-Preview-UID](QA-Enemy-Preview-UID.md) | 敌情浮窗和旧摘要估算占用正式物品编号，含 [A2 钉住](QA-Enemy-Preview-UID.md#pin-a2) | #1693 浮窗和旧摘要通过，#1721 战前临时盘已合入 main（96d711fb6），[A2 钉住](QA-Enemy-Preview-UID.md#pin-a2)另核，[探头预演](QA-Enemy-Preview-UID.md#ten-first) #1718 已合回 L1-18（a782636c2） |
+| 24 | [QA-Enemy-Preview-UID](QA-Enemy-Preview-UID.md) | 敌情浮窗和旧摘要估算占用正式物品编号，含 [A2 钉住](QA-Enemy-Preview-UID.md#pin-a2) | #1693 浮窗和旧摘要通过，#1721 战前临时盘已合入 main（96d711fb6），[战前整理与续玩](QA-Enemy-Preview-UID.md#four-drag)、[A2 钉住](QA-Enemy-Preview-UID.md#pin-a2)另核，[探头预演](QA-Enemy-Preview-UID.md#ten-first) #1718 已合回 L1-18（a782636c2） |
 | 25 | [QA-Enemy-Wealth-Refresh](QA-Enemy-Wealth-Refresh.md) | L1-14 改加成后预计额显示，含[A2 展开权限](QA-Enemy-Wealth-Refresh.md#pin-a2) | 核取帧、钉住、实际刷新与情报范围 |
 | 27 | [QA-Transfer-Preview](QA-Transfer-Preview.md) | 词条转移预览与键盘焦点 | #1666 e0eb4460c 焦点分支独立通过，待 #1601 交付后核主干差异 |
 | 28 | [QA-Action-Ledger](QA-Action-Ledger.md) | L2-14 空池写失败与 L2-13/14 同号异动作，含 [L2-15 手序和基石覆盖](QA-Action-Ledger.md#theft-hand)、[L1-16 逃跑回执与保存](QA-Action-Ledger.md#escape-13dd)、[L1-17 原池与写档](QA-Action-Ledger.md#settlement-17) | [#1718、#1699 已合回 L1-18，#1708 鼠标补验通过，自动审批拒绝，待用户确认](QA-Action-Ledger.md#probe-mouse)。[#1680 整理写失败](QA-Action-Ledger.md#tidy-write)仍返修，保留[提示裁定](QA-Action-Ledger.md#save-feedback) |
 | 29 | [QA-Battle-Receipt](QA-Battle-Receipt.md) | L1-15 跨场晚到的入账归属 | #1688 已合回 L1-15，合流后补布局、操作及重入 |
 | 30 | [QA-Trial-Picker-Fit](QA-Trial-Picker-Fit.md) | T06 固定返回键和滚动可见性 | 015745c70 可见性及实点通过，P3 返回提示已复现，待 T07 |
 | 31 | [QA-Guard-Join](QA-Guard-Join.md) | L1-20、L1-21 候选合流 | #1716、#1724 同两处文档冲突，整合时保留双方记录，开发可继续 |
-| 33 | [QA-Trial-Viewport](QA-Trial-Viewport.md) | T08 窗口与短按钮、[T10 格间距待核](QA-Trial-Viewport.md#t10-layout) | [T13 英文大字窄版叠栏](QA-Trial-Viewport.md#t13-columns) 1095cf822 通过。单盾裁切和短字另有修复认领。T08 局部通过 |
+| 33 | [QA-Trial-Viewport](QA-Trial-Viewport.md) | [T12 无头输入](QA-Trial-Viewport.md#t12-input)、T08 窗口与短按钮、[T10 格间距待核](QA-Trial-Viewport.md#t10-layout) | [T13 英文大字窄版叠栏](QA-Trial-Viewport.md#t13-columns) 1095cf822 通过。单盾裁切和短字另有修复认领。T08 局部通过 |
 | 34 | [QA-Honor-Placement](QA-Honor-Placement.md) | L1-21 军功牌能否回到空底板 | P2 #1724 合法包外落点误报红色且缺提示，实际放置与读回通过，待修 |
 
 [32 · QA-Trial-Guard-Contrast](../已复测/QA-Trial-Guard-Contrast.md) 在 #1722 2c613451f 复测通过。

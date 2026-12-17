@@ -63,3 +63,10 @@ P2 · #1693 9b9b6d106 原范围通过。free_mode 种子 38 普通节点 2 暂�
 ### 12 月 17 日 · 战前临时盘已合入 main
 
 主 Codex 核对[检验线 #1726](../../../reports/testing/2026-12-17-qa-prebattle-picker.md)与 [#1721](https://github.com/oZlUche/packsoudc/pull/1721)。`f5cf0bda6` 至 `74e1f628a942399b9480fdd0d1a75ae0ecdb17bc` 只补交接资料。绑定后者合回原目标 main，回读已合并 [96d711fb6](https://github.com/oZlUche/packsoudc/commit/96d711fb69ffff07c82652a5aabe34d2b0077c0d)，合并树与受测头的非文档内容一致。只结战前临时盘分项，备用显示入口未测，钉住按原单另核。
+
+<a id="four-drag"></a>
+### 12 月 17 日 · L1-22 战前整理与续玩
+
+[一线简报第 6、7 项](https://github.com/oZlUche/packsoudc/blob/636ad7e95f6e200d894748a3839d2ed5678ad8c6/docs/collaboration/推进/2026-12-17-claude-1-P07-L1-22-four-second.md) · [#1731](https://github.com/oZlUche/packsoudc/pull/1731) 4f2bbd73f，目标 collab/p07-l1-18-andreus-ten-r1。开发观察战前拿起、取消、落下各让正式下一号加 5，变化在面板重算之前。主线核过分支关系，该候选不含 main 的 #1721（96d711fb6），备用构盘仍用旧调用。尚未判定与已修问题是否同源，未重开 main 已结分项。
+
+请检验线在包含战前临时盘修复的组合上对照拿起、取消、落下、保存后续玩，分别记宿主刷新和四行重算前后的编号。纯预览应不占正式编号，读回用已提交摆法重建参照，不保留旧差值与展开态。若旧版独有，记录组合证据即可。未发现物品丢失的直接证据，不影响一线接 L1-23。
