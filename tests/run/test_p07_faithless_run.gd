@@ -145,7 +145,7 @@ static func run_source(t: TestCase) -> void:
 	d.erase("faithless_run")
 	var old := RunState.from_dict(d, run.chapter, run.items, run.enemies, run.sets)
 	t.eq([old.faithless_run, P07FaithlessRun.why(old)], [{}, P07FaithlessRun.R_OLD], "旧档没有这一键：不猜，专属牌位不开")
-	t.eq([P07FaithlessRun.restore("x"), P07FaithlessRun.restore({"v": 9, "declared": true}), P07FaithlessRun.restore({"v": 1.0, "declared": true, "chosen": ["01P1", "01P2", "01P2"]})["chosen"]],
+	t.eq([P07FaithlessRun.restore("x"), P07FaithlessRun.restore({"v": 9, "declared": true}), P07FaithlessRun.restore({"v": 1.0, "declared": true, "chosen": ["01S1", "01P2", "01P2"]})["chosen"]],
 		[{}, {}, ["01P2"]], "坏档 / 不认识的版本：当没有记录；没接进实局的牌和重复的不读回")
 	P07FaithlessRun.start(run, false)
 	t.eq(bool(run.faithless_run["declared"]), true, "已经记下的出征身份不被改写")

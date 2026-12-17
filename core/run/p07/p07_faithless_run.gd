@@ -299,8 +299,16 @@ static func neg_uid(run: RunState, given: Array) -> int:
 	return best
 
 
+## The scale's sums: 1T's [method P07FaithlessChoice.offer_quote]; with the ten-card candidate on (P07-L1-18 A2) the
+## ten-card version of L2-16 ([method P07AndreusTen.ransom_offer]: the dearest item counts half again, no extra cap)
+static func _offer(run: RunState, price: int, values: Array, neg: bool, haggle: bool) -> Dictionary:
+	if P07AndreusTen.on(run):
+		return P07AndreusTen.ransom_offer(price, values, neg, haggle)
+	return P07FaithlessChoice.offer_quote(price, values, neg, haggle)
+
+
 static func _owed(run: RunState, given: Array, haggle: bool) -> int:
-	return int(P07FaithlessChoice.offer_quote(int(run.events.pending_ransom.get("price", 0)), _values(run, given), holds(run, NEG), haggle)["due"])
+	return int(_offer(run, int(run.events.pending_ransom.get("price", 0)), _values(run, given), holds(run, NEG), haggle)["due"])
 
 
 ## Coins Haggle really saves on the scale as it is (same tray, same Negotiation)
@@ -335,7 +343,7 @@ static func quote(run: RunState, given: Array, haggle: bool) -> Dictionary:
 	if run == null or run.events == null or run.events.pending_ransom.is_empty():
 		return {}
 	var use := haggle and haggle_why(run, given) == ""
-	var q := P07FaithlessChoice.offer_quote(int(run.events.pending_ransom.get("price", 0)), _values(run, given), holds(run, NEG), use)
+	var q := _offer(run, int(run.events.pending_ransom.get("price", 0)), _values(run, given), holds(run, NEG), use)
 	q["event"] = event_id(run)
 	q["tray"] = given.map(func(inst) -> int: return (inst as ItemInstance).uid)
 	q["neg_uid"] = neg_uid(run, given) if holds(run, NEG) else -1

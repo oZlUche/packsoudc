@@ -176,6 +176,11 @@ const AEGIS_TYPES := [&"physical", &"fire", &"ice", &"lightning"]
 ## 第 5、6 步（388 从 [method resolve] 拆出来：破甲要按折回的量落血）
 static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, victim: CombatantRuntime, amount: int, to_hp: int,
 		raw_in: int, hp_before: int, taken_factor: int) -> int:
+	# P07-L1-07【藏身】：对方第一次直接命中、过完格挡与护甲后仍要扣的生命，先抵消至多 hit_ward（用一次就清；全挡、持续伤不走到这里）
+	if to_hp > 0 and victim.hit_ward > 0 and packet.is_attack() and packet.source_side >= 0 and packet.source_side != victim.side:
+		packet.warded = mini(victim.hit_ward, to_hp)
+		to_hp -= packet.warded
+		victim.hit_ward = 0
 	# 388 痛觉残留：落血的几成挪走，之后慢慢扣（挨打一方的规则在 damage 事件里接）
 	if to_hp > 0 and packet.defer_percent > 0:
 		packet.deferred = StatMath.mul(to_hp, StatMath.from_percent(clampi(packet.defer_percent, 0, 100)))
@@ -221,6 +226,8 @@ static func _trace(ctx: BattleContext, packet: DamagePacket, raw_in: int, hp_bef
 
 ## P04-4（A9）：伤害事件里实际格挡来源的键
 const BLOCK_UID := &"block_uid"
+## P07-L1-07：伤害事件里【藏身】抵消的生命（定点）
+const WARDED := "warded"
 ## P04-4（A9）：伤害事件里「反击」的键
 const COUNTER := &"counter"
 
@@ -264,6 +271,8 @@ static func _notify(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef)
 		payload["reaction"] = String(ctx.reaction)     # 301：反应打的（来源 = 引发方，不记到哪件道具）
 	if packet.deferred > 0:
 		payload["deferred"] = packet.deferred     # 388 痛觉残留
+	if packet.warded > 0:
+		payload[WARDED] = packet.warded     # P07-L1-07：【藏身】抵消的生命
 	if packet.penetration:
 		payload["penetration"] = true     # 309：穿透（跳过了护甲），战记照写
 	if packet.cancelled:

@@ -30,8 +30,14 @@ const MARK := "01P4"
 const EYE := "01P5"
 const PROBE := "01S3"
 const CHAOS := "01S5"
-## 本卡接上实局的专属牌（表序）。其余四张（01P1、01P3、01S1、01S4）A2 接实战后再列
-const LIVE: Array[String] = ["01P2", "01P4", "01P5", "01S2", "01S3", "01S5"]
+const HEAD := "01P1"
+const HIDE := "01P3"
+const FEINT := "01S4"
+const RUSH := "01S1"
+## 本卡接上实局的专属牌（表序）。A2 起十张都接上了
+const LIVE: Array[String] = ["01P1", "01P2", "01P3", "01P4", "01P5", "01S1", "01S2", "01S3", "01S4", "01S5"]
+const LC := preload("res://core/run/faith/p07_action_ledger_cards.gd")
+const D := preload("res://core/run/faith/p07_andreus_combos_dodge.gd")
 ## 不给暗记的点（战点、搜索点、未揭开的点）
 const NOT_MARK: Array[StringName] = [&"battle", &"elite", &"core", &"search", &"random"]
 
@@ -322,17 +328,18 @@ static func before_battle(run: RunState, enemy_spec: CombatantSpec, type: String
 
 ## 偷袭扣血之前：有暗记就把偷袭比例临时改成基础 + 5% × 暗记数（返回原比例，扣完用 [method ambush_restore] 还原；-1 = 没改）
 static func ambush_boost(run: RunState, type: StringName) -> float:
-	if not holds(run, MARK) or not type in [&"battle", &"elite"] or run.skills == null or run.travel == null:
+	if not (holds(run, MARK) or bool(run.andreus_ten.get("rush", false))) or not type in [&"battle", &"elite"] or run.skills == null or run.travel == null:
 		return -1.0
 	if not run.skills.is_armed(P07EncounterActions.AMBUSH):
 		return -1.0
 	var sk := run.skills.skill(P07EncounterActions.AMBUSH) as AssaultSkill
 	var node := run.map.get_node(run.travel.current_id) if run.map.has_node(run.travel.current_id) else null
-	var m := marks(run, node) if node != null else 0
-	if sk == null or m <= 0:
+	var m := marks(run, node) if node != null and holds(run, MARK) else 0
+	if sk == null or (m <= 0 and not bool(run.andreus_ten.get("rush", false))):
 		return -1.0
 	var old := sk.hp_fraction
-	sk.hp_fraction = float(roundi(old * 100.0) + C.MARK_PCT * m) / 100.0
+	var base := C.RUSH_PCT if bool(run.andreus_ten.get("rush", false)) else roundi(old * 100.0)     # 抢先一步：基础 30% 改 20%
+	sk.hp_fraction = float(base + C.MARK_PCT * m) / 100.0
 	return old
 
 
@@ -434,6 +441,105 @@ static func chaos(run: RunState, v: Dictionary) -> Dictionary:
 #endregion
 
 
+#region dodge
+## A2：这一场【闪避】的开战快照（[method P07AndreusCombosDodge.fresh] 的键）。安德烈乌斯（任何信仰，开关开着）才有；
+## 其他角色 {}。[param feint] 这一场是不是假退迎战
+static func dodge_setup(run: RunState, feint: bool = false) -> Dictionary:
+	if not on(run) or not P07EncounterActions.is_andreus(run) or run.travel == null:
+		return {}
+	var led := P07EncounterActions.ledger(run)
+	var node := run.map.get_node(run.travel.current_id) if run.map.has_node(run.travel.current_id) else null
+	var o := {"light": LC.copies(led, LC.C_LIGHT), "rat": LC.copies(led, LC.C_SCURRY), "lean": LC.copies(led, LC.C_MOMENTUM),
+		"see": LC.copies(led, LC.C_SEE), "wait": LC.copies(led, LC.C_SEIZE), "insight": insight(run, node) if node != null else 0,
+		"feint": feint and holds(run, FEINT), "hide": hide_now(run) if holds(run, HIDE) else 0, "head": holds(run, HEAD),
+		"seed": hash("%d|dodge|%d|%d" % [run.run_seed, run.travel.current_id, run.travel.clock.total])}
+	return o
+
+
+## 躲藏：现在背包里的空格与负重算出的常驻百分点（整理时预览，开战锁定）
+static func hide_now(run: RunState) -> int:
+	return int(hide_of(run)["pct"])
+
+
+static func hide_of(run: RunState) -> Dictionary:
+	var free: Array = []
+	if run.board != null:
+		for y in run.board.size.y:
+			for x in run.board.size.x:
+				var c := Vector2i(x, y)
+				if run.board.is_covered(c) and run.board.cell_uid(c) == GridInventory.EMPTY_UID:
+					free.append(c)
+	return D.hide_pct(free, [], run.carry_weight(), run.carry_capacity())
+
+
+## 战前屏那一行：「必闪 ×2 · 闪避 45%（5 层 25% ＋ 躲藏 20%）」（没有 = ""）
+static func dodge_line(run: RunState, feint: bool = false) -> String:
+	var o := dodge_setup(run, feint)
+	if o.is_empty():
+		return ""
+	return String(D.panel(D.fresh(o), UiText.lang)["line"])
+
+
+## 假退迎战：这一场带两次必闪；与偷袭互斥（按下就收掉已立旗的偷袭），不扣次、不选武器
+static func arm_feint(run: RunState) -> bool:
+	if not holds(run, FEINT) or run.skills == null:
+		return false
+	run.skills.armed.erase(String(P07EncounterActions.AMBUSH))
+	run.andreus_ten["feint"] = true
+	return true
+
+
+## 抢先一步那一下削多少（%）：20 ＋ 暗记每处 5
+static func rush_pct(run: RunState) -> int:
+	var node := run.map.get_node(run.travel.current_id) if run.travel != null and run.map.has_node(run.travel.current_id) else null
+	return C.RUSH_PCT + C.MARK_PCT * (marks(run, node) if node != null and holds(run, MARK) else 0)
+
+
+## 抢先一步：这一场的偷袭基础削血改 20%，首次自主出手提前 1.5 秒（照偷袭用掉一次；[method GameFlow.rush_battle]）
+static func arm_rush(run: RunState) -> bool:
+	if not holds(run, RUSH):
+		return false
+	run.andreus_ten["rush"] = true
+	return true
+
+
+## 开打前（[method RunHooks.before_battle]，偷袭扣血之后）：安德烈乌斯带上【闪避】那条规则；假退的旗用掉；
+## 抢先一步的旗用掉（偷袭真的立了旗才给首动提前）
+static func dodge_before(run: RunState, me: CombatantSpec, type: StringName) -> void:
+	var feint := bool(run.andreus_ten.get("feint", false)) if on(run) else false
+	var rush := bool(run.andreus_ten.get("rush", false)) if on(run) else false
+	if on(run):
+		run.andreus_ten.erase("feint")
+		run.andreus_ten.erase("rush")
+	if rush and me != null and holds(run, RUSH):
+		me.set_rules.append(P07AndreusTenRush.rule_for())
+	if me == null or type == &"":
+		return
+	var o := dodge_setup(run, feint)
+	if not o.is_empty():
+		me.set_rules.append(P07AndreusTenDodge.rule_for(o))
+#endregion
+
+
+#region ransom
+const R := preload("res://core/run/faith/p07_escape_odds_ransom.gd")
+
+
+## A2：求饶天平十牌版（L2-16 经核算法 [method P07EscapeOddsRansom.plan]）：谈判让托盘上原估价最高的一件（同价取先放的）
+## 多抵一半、向下取整、无额外上限；讨个价抵原报价 40%（向下取整）。不找零。键与 1T 的报价一致：
+## {price, items, top, neg_extra, haggle_off, due, over}
+static func ransom_offer(price: int, values: Array, neg: bool, haggle: bool) -> Dictionary:
+	var tray: Array = []
+	var top := 0
+	for i in values.size():
+		tray.append({"key": str(i), "value": maxi(0, int(values[i])), "ordinary": true})
+		top = maxi(top, int(values[i]))
+	var p := R.plan(maxi(0, price), tray, {"neg": neg, "haggle": haggle}, haggle, 1 if haggle else 0, 1 << 40)
+	return {"price": price, "items": int(p["items"]), "top": top, "neg_extra": int(p["neg_extra"]), "haggle_off": int(p["haggle"]),
+		"due": int(p["coins"]), "over": int(p["waste"])}
+#endregion
+
+
 #region snapshot
 ## 给检验线 / A2：这个目标的侦察与趁乱脱身记录
 static func snapshot(run: RunState, node: MapNode) -> Dictionary:
@@ -474,6 +580,10 @@ const TEXT := {
 	P.TIER_BIG: {"zh": "四格以上的大件", "en": "a big item (four cells or more)"},
 	"chaos_key": {"zh": "趁乱脱身 %d%%", "en": "Vanish %d%%"},
 	"chaos_name": {"zh": "趁乱脱身", "en": "Vanish"},
+	"feint_key": {"zh": "假退迎战", "en": "Feint and fight"},
+	"rush_key": {"zh": "抢先一步", "en": "Get the Jump"},
+	"rush_tip": {"zh": "偷袭削血 %d%%，先出手的那件武器早 1.5 秒。耗 1 次随机应变", "en": "Ambush cuts %d%%; your first weapon strikes 1.5 s sooner. Uses 1 Wits"},
+	"feint_tip": {"zh": "前两次来袭必闪。不耗随机应变，不能和偷袭一起用", "en": "The first two attacks surely miss. No Wits spent; not with an ambush"},
 	"chaos_line": {"zh": "本次偷得 %d 格 · 负重 %d/%d", "en": "Stolen %d cells · Load %d/%d"},
 	X_SAVE: {"zh": "保存失败，本次操作未生效。请重试。", "en": "Save failed. The action didn't take effect. Please try again."},
 }

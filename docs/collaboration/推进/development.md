@@ -1228,6 +1228,10 @@ bash tools/warnings.sh           # 共 0 条
 
 - 候选交出：`collab/p07-1f-earth-memory-r1`（父版 1E `77cf03179`），认领 `7ff4084da`，代码 `510ef4f48`，PR [#1502](https://github.com/oZlUche/packsoudc/pull/1502) → `collab/p07-1e-earth-trial-r1`，简报 [2026-12-15-claude-1-P07-1F-earth-memory.md](2026-12-15-claude-1-P07-1F-earth-memory.md)，v11.95。请 Codex 定 3 点（文案、选用是否开局直接加入、开关位置）。下一单 1N。
 
+## 2026-12-16 · P07-L1-18 安德烈乌斯十牌实战联动 A1（claude-1）
+
+- A1 可测：`567597ac8`（代码 `62d03239b`，图 `981f76b5a`），PR [#1677](https://github.com/oZlUche/packsoudc/pull/1677)，简报 [2026-12-16-claude-1-P07-L1-18-ten.md](2026-12-16-claude-1-P07-L1-18-ten.md)。暗记、探头（地图先看代价再付）、洞察推迟敌方首动、预告首件、眼力两件、趁乱脱身；洞察交 L1-17 第二手。下一步 A2（先手准备、躲藏、抢先一步、假退的实战事件，求饶天平十牌版，预演）。本线只剩 L1-18 A2 与 L1-19。
+
 ## 2026-12-16 · QA-Action-Ledger ten-write：L1-18 探头和趁乱脱身写档失败不报成功（fix-01）
 
 - 修复交出：`fix/QA-Action-Ledger-Ten-Write-r1`（基于 L1-18 `981f76b5a`），认领 `d3d3d1895`，代码 `f8c32f7a0` + `c9650f626`，PR → `collab/p07-l1-18-andreus-ten-r1`（勿合并），简报 [2026-12-16-claude-QA-Action-Ledger-Ten-Write.md](2026-12-16-claude-QA-Action-Ledger-Ten-Write.md)。趁乱脱身写失败放回次数账、十牌记录与待战；探头写失败整局退回付之前并重建地图；两处按 save-feedback 就地提示。请 Codex 定探头块键盘焦点（简报 §4）。

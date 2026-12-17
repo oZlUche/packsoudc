@@ -57,6 +57,8 @@ var _steal_view: Dictionary = {}
 var _theft_page: Control = null
 var _chaos_btn: Button = null     # P07-L1-18
 var _chaos_view: Dictionary = {}
+var _feint_btn: Button = null     # P07-L1-18 A2
+var _rush_btn: Button = null
 var _ten_note: P07AndreusTenNote = null
 var _save_note: Label = null     # QA-Action-Ledger ten-write
 var _save_box: PanelContainer = null
@@ -207,6 +209,22 @@ func open(payload: Dictionary) -> void:
 			_chaos_btn.text = P07AndreusTen.tx("chaos_name")     # 还不能按：不写概率
 			_chaos_btn.tooltip_text = P07AndreusTen.chaos_why_text(chaos_why)
 		buttons.add_child(_chaos_btn)
+	# P07-L1-18 A2：假退迎战 —— 持牌就给（普通迎战、偷后迎战、偷取失手后都可），前两次来袭必闪，与偷袭互斥，不扣次
+	if P07AndreusTen.holds(flow.run, P07AndreusTen.FEINT) and not flow.run.events.pending_battle.is_empty():
+		_feint_btn = _button(P07AndreusTen.tx("feint_key"), func(): feint_try(), 14)
+		_feint_btn.name = "FeintKey"
+		_feint_btn.tooltip_text = P07AndreusTen.tx("feint_tip")
+		buttons.add_child(_feint_btn)
+	# P07-L1-18 A2：抢先一步 —— 持牌就给，像偷袭一样耗一次：削血改 20%（暗记照加），先出手的那件武器早 1.5 秒
+	if P07AndreusTen.holds(flow.run, P07AndreusTen.RUSH) and not flow.run.events.pending_battle.is_empty():
+		_rush_btn = _button(P07AndreusTen.tx("rush_key"), func(): rush_try(), 14)
+		_rush_btn.name = "RushKey"
+		_rush_btn.tooltip_text = P07AndreusTen.tx("rush_tip") % P07AndreusTen.rush_pct(flow.run)
+		var rush_why := ambush_reason()
+		if rush_why != "":
+			_rush_btn.disabled = true
+			_rush_btn.tooltip_text = rush_why
+		buttons.add_child(_rush_btn)
 	# 256：偷袭 —— 战前屏的平石键，按下 = 用掉一次 + 开战
 	var amb := flow.prebattle_skill()
 	if amb != null:
@@ -247,7 +265,7 @@ func open(payload: Dictionary) -> void:
 	elif flow.retreat_reason() == "":
 		_retreat_btn = _make_art_key(RETREAT_ART, UiText.t("pre.retreat"), UiText.t("pre.retreat_tip"), func(): retreat())
 		corner.add_child(_retreat_btn)
-	if P07EncounterActions.on(flow.run) and narrow() and (_ambush_btn != null or _steal_btn != null or _chaos_btn != null):
+	if P07EncounterActions.on(flow.run) and narrow() and (_ambush_btn != null or _steal_btn != null or _chaos_btn != null or _feint_btn != null or _rush_btn != null):
 		_fold_actions(corner)     # P07-L1-16 A2：窄屏把偷袭、偷取（L1-17）收进「行动」，逃跑留在原处
 	foot.add_child(corner)
 	buttons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -377,6 +395,8 @@ func _fold_actions(corner: VBoxContainer) -> void:
 		_chances.get_parent().visible = false
 	_actions.hold(_steal_btn)
 	_actions.hold(_chaos_btn)     # P07-L1-18
+	_actions.hold(_feint_btn)
+	_actions.hold(_rush_btn)
 	_actions.hold(_ambush_btn)
 	corner.add_child(_actions)
 	corner.move_child(_actions, 0)     # 逃跑键之上
@@ -623,6 +643,35 @@ func _say_save_failed(key: Button) -> void:
 
 func save_note() -> Label:
 	return _save_note
+
+
+## P07-L1-18 A2：按「假退迎战」：交给 [method GameFlow.feint_fight]（两次必闪、收掉偷袭、开战）
+func feint_try() -> bool:
+	if _feint_btn == null or _feint_btn.disabled:
+		return false
+	_feint_btn.disabled = true
+	return flow.feint_fight()
+
+
+## P07-L1-18 A2：按「抢先一步」：交给 [method GameFlow.rush_battle]（耗一次、削血 20%、首次出手早 1.5 秒、开战）。空串 = 打了
+func rush_try() -> String:
+	var why := ambush_reason()
+	if why != "" or _rush_btn == null or _rush_btn.disabled:
+		return why if why != "" else P07AndreusTen.tx(P07AndreusTen.X_OFF)
+	_rush_btn.disabled = true
+	HudHost.hold_in(get_tree())
+	why = flow.rush_battle()
+	if why != "":
+		HudHost.release_in(get_tree(), false)
+	return why
+
+
+func rush_button() -> Button:
+	return _rush_btn
+
+
+func feint_button() -> Button:
+	return _feint_btn
 
 
 func chaos_button() -> Button:
