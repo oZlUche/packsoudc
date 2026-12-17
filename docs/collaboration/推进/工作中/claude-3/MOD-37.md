@@ -60,7 +60,7 @@
 | `godot --headless --path . --script res://tools/mod_37_ransom_tray.gd` | 十二种情形收据 + 预览后关项与重发五步 | 0 |
 | 警告收集（手动跑收集端 + `check_scripts.gd`） | 只有基线 3 条 `bake.gd`，本卡 0 | — |
 | 字集核对 | 无缺字 | — |
-| `bash tools/test.sh`（快速层，`36ab1c911` 独立工作树） | 见补记 | — |
+| `bash tools/test.sh`（快速层，`36ab1c911` 独立工作树） | 通过 62327 项断言、447 个套件；退出码 1 只来自基线（3 条 `bake.gd` 整除警告 + 5 条「child window exclusive」错误） | 1（基线） |
 
 ### 未覆盖 / 待验
 
