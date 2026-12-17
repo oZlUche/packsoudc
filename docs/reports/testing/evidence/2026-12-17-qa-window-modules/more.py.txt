@@ -1,0 +1,5 @@
+from pathlib import Path
+p=Path("g1790/tests/run/test_qa_exit_mod_06_switches.gd")
+s=p.read_text()
+s=s.replace('\t\t\tvar refuse_expected:', '\t\t\twatch(r.get("base"),33)\n\t\t\twatch(r.get("cand"),34)\n\t\t\tvar refuse_expected:')
+p.write_text(s)

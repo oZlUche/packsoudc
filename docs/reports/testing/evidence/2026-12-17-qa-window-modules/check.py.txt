@@ -1,0 +1,8 @@
+from pathlib import Path
+for p,w in [('tests/ui/test_p07_bag_plan.gd','w'),('tools/p07/p07_bag_plan.gd','_w')]:
+ s=Path('g1805/'+p).read_text()
+ k=w+'.push_input(ev)'
+ s=s.replace(k,f'print("send ",action," down=",ev.pressed," size=",{w}.size," det=",{w}.get_final_transform().determinant())\n\t\t'+k)
+ for tag in ['trace','negative']:
+  if tag=='negative':s=s.replace('\t_fit('+('w' if w=='w' else '')+')\n','\tpass\n')
+  Path(('g1805/tests/ui/test_qa_' if w=='w' else '')+tag+'.gd').write_text(s)
