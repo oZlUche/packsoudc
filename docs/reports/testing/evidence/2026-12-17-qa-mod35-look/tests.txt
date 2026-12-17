@@ -1,0 +1,14 @@
+# QA-Entrust-Coverage · MOD-35 预查回看写入 r1 · fix-05 自测
+基线 collab/mod-35-search-risk-r1 cdad97d32（#1864 头）；代码与用例 d62bd8fae；Godot 4.7.1 headless，容器 /tmp/gec/hZ
+
+## 定向
+test_mod_35_search_risk  通过 67 项断言，1 个套件（基线 62 项里第 46 行格式串报错已改为 10%%）
+
+## 反向
+M1 mod35_risk.gd 还原为 cdad97d32：17 / 62 失败（回看确认放行、记录变化、无只读标记）
+M2 check_look 资格关时回看也给 check_off（去掉只读显示）：4 / 67 失败
+M3 check 资格关时回看放行到原服务（原 #1864 写法）：10 / 67 失败（回看确认拒、record/acts 逐字不变）
+
+## 全量 bash tools/test.sh --full
+通过 62917 项断言，447 个套件；SCRIPT ERROR 0
+EXIT 1 只因静态警告闸 3 条，全在 tools/field_kit/bake.gd（基线就有，本单没碰；main 已由 #1364 / #1816 修）
