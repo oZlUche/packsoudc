@@ -103,9 +103,29 @@ static func run_after_run(t: TestCase) -> void:
 	t.check(all.all(func(r): return r["run"]), "all run by default")
 	var off := R.after_run(K.snapshot({K.COMMISSIONS: false, K.NURSERY: false}), facts)
 	var ran := off.filter(func(r): return r["run"]).map(func(r): return r["action"])
-	t.eq(ran, ["barter.after_run"], "commission + nursery steps skipped")
+	t.eq(ran, ["commission.arrive", "barter.after_run"], "commission + nursery steps skipped; arrival is a story fact")
 	var casual := R.after_run(K.snapshot(), {"formal": false, "visible": false, "nursery_open": true})
 	t.eq(casual.filter(func(r): return r["run"]).map(func(r): return r["action"]), ["commission.merge", "barter.after_run"], "host conditions kept")
+
+
+## 到来和宿主对齐：GameFlow._settle_run 正式局一律到来，不看任何营地键；规则表也只认宿主前提
+static func run_arrive_host_only(t: TestCase) -> void:
+	var cfg := {}
+	for key in K.keys():
+		cfg[key] = false
+	var snaps := {"default": K.snapshot(), "commissions_off": K.snapshot({K.COMMISSIONS: false}),
+		"legacy_off": K.snapshot({}, {"commission": false}), "all_off": K.snapshot(cfg)}
+	t.eq(R.ACTIONS["commission.arrive"]["key"], "", "arrive not tied to a camp key")
+	for name in snaps:
+		var snap: Dictionary = snaps[name]
+		var a: Dictionary = R.allow(snap, "commission.arrive")
+		t.check(a["ok"], "arrive allowed: " + String(name))
+		var formal := R.after_run(snap, {"formal": true, "visible": false, "nursery_open": false})
+		var row: Dictionary = formal.filter(func(r): return r["action"] == "commission.arrive")[0]
+		t.check(row["run"], "formal run arrives: " + String(name))
+		var casual := R.after_run(snap, {"formal": false, "visible": true, "nursery_open": true})
+		var c_row: Dictionary = casual.filter(func(r): return r["action"] == "commission.arrive")[0]
+		t.eq(c_row, {"action": "commission.arrive", "run": false, "why": "host"}, "casual: only host stops it: " + String(name))
 
 
 static func run_commissions_off(t: TestCase) -> void:

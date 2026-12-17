@@ -161,6 +161,43 @@ static func run_commissions_off(t: TestCase) -> void:
 	Support.cleanup(PREFIX + "com")
 
 
+## #1797 同源：营地键全关时结算一局正式探索，到来照常发生，和规则表 after_run 一致；空跑只因宿主前提不到来
+static func run_arrive_all_keys_off(t: TestCase) -> void:
+	ItemInstance.reset_uid_counter()
+	var c := TestSupport.load_content("free_mode")
+	var cfg := {}
+	for key in K.keys():
+		cfg[key] = false
+	var snap: Dictionary = K.snapshot(cfg)
+	var f := _flow(c, "arr")
+	t.check(f.meta.commissions.arrived.is_empty(), "nobody arrived yet")
+	var idle := f.begin_direct(c.chapter, 41)
+	idle.fail(&"time_out")
+	f._settle_run()
+	var idle_row: Dictionary = R.after_run(snap, {"formal": f.formal_run()}).filter(func(r): return r["action"] == "commission.arrive")[0]
+	t.eq(idle_row["why"], "host", "idle run: rules say host")
+	t.check(f.meta.commissions.arrived.is_empty(), "idle run: no arrival")
+	f.result = null
+	f._settled = false
+	var s2 := f.begin_direct(c.chapter, 42)
+	if s2.phase == RunState.Phase.PICK_SPAWN:
+		f.pick_spawn(s2.map.entry_ids[0])
+	var moves := s2.travel.available_moves()
+	t.check(not moves.is_empty() and s2.travel.step_to(moves[0]), "stepped")
+	s2.fail(&"time_out")
+	f._settle_run()
+	t.check(f.formal_run(), "formal run")
+	var row: Dictionary = R.after_run(snap, {"formal": f.formal_run()}).filter(func(r): return r["action"] == "commission.arrive")[0]
+	t.check(row["run"], "rules: arrive runs with every key off")
+	t.check(not f.last_arrived.is_empty(), "host: someone arrived")
+	t.eq(f.last_arrived.size(), f.meta.commissions.arrived.size(), "arrival recorded in the book")
+	var book: Dictionary = f.meta.commissions.arrived.duplicate()
+	f._settled = false
+	f._settle_run()
+	t.eq(f.meta.commissions.arrived, book, "duplicate settle: no second arrival")
+	Support.cleanup(PREFIX + "arr")
+
+
 static func run_tech(t: TestCase) -> void:
 	ItemInstance.reset_uid_counter()
 	var c := TestSupport.load_content("free_mode")
