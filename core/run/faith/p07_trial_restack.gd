@@ -342,12 +342,12 @@ static func event_line(ev: Dictionary, lang: String = "zh") -> String:
 	return text("me", lang) % [sec(int(ev["t"])), int(ev["weapon"]), what, segs]
 
 
-## A receipt; [param open] = settled (the sample and the reason for a miss are shown only then)
-static func receipt_line(r: Dictionary, open: bool, lang: String = "zh") -> String:
+## A receipt; [param settled]: the end was reached (the sample and the reason for a miss are shown only then)
+static func receipt_line(r: Dictionary, settled: bool, lang: String = "zh") -> String:
 	var ev: Dictionary = r["ev"]
 	var res: Dictionary = r["res"]
 	if String(ev["side"]) == "foe":
-		if not open:
+		if not settled:
 			return text("r_foe", lang) % int(res["pct"])
 		return text("r_foe_done", lang) % [int(res["pct"]), int(res["roll"]), D.text(String(res["src"]), lang), int(res["loss"]), int(res["layers_before"]), int(res["layers_after"])]
 	if bool(res["rat_fired"]):
@@ -356,7 +356,7 @@ static func receipt_line(r: Dictionary, open: bool, lang: String = "zh") -> Stri
 	var line := text("r_me", lang) % [int(r["count"]), int(res["layers_after"])]
 	if left > 0:
 		line += text("r_cool", lang) % sec(left)
-	if open and not bool(res["counted"]):
+	if settled and not bool(res["counted"]):
 		var own_paid := String(ev["kind"]) == D.M_OWN and bool(ev["paid"])
 		line += " · " + (text("why_cool", lang) % sec(int(r["cool"])) if own_paid else text("why_kind", lang))
 	return line
