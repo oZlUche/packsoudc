@@ -1,0 +1,15 @@
+from pathlib import Path
+def trace(s,w):
+ k=w+'.push_input(ev)'
+ return s.replace(k,f'print("key ",action," down=",ev.pressed," size=",{w}.size," det=",{w}.get_final_transform().determinant())\n\t\t'+k)
+for n,t in [(1796,'casework'),(1787,'bag_plan')]:
+ d=Path(f'g{n}/tests/ui')
+ s=trace((d/f'test_p07_{("trial_" if n==1796 else "")}{t}.gd').read_text(),'w')
+ (d/'test_qa_trace.gd').write_text(s)
+ if n==1796:
+  (d/'test_qa_negative.gd').write_text(s.replace('\t_fit(w)\n','\tpass\n'))
+ else:
+  (d/'test_qa_size.gd').write_text(s.replace('print("key ', 'w.size = W.DESIGN\n\t\tprint("key '))
+s=trace(Path('g1796/tools/p07/p07_trial_casework.gd').read_text(),'_w')
+Path('trace.gd').write_text(s)
+Path('negative.gd').write_text(s.replace('\t_fit()\n','\tpass\n'))
