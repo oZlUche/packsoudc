@@ -16,3 +16,4 @@
 | 010 | [织物、皮料与木材](../../../docs/reports/testing/2026-12-17-field-kit-010.md) | 51c67774f | 12 | 157 / 426 |
 | 011 | [火焰、冰霜、闪电与清明魔晶](../../../docs/reports/testing/2026-12-17-field-kit-011.md) | e1f5b022c | 10 | 167 / 426 |
 | 012 | [晶石与自然材料](../../../docs/reports/testing/2026-12-17-field-kit-012.md) | a3f02459c | 11 | 178 / 426 |
+| 013 | [禽类与兽肉](../../../docs/reports/testing/2026-12-17-field-kit-013.md) | cc910182d | 12 | 190 / 426 |
