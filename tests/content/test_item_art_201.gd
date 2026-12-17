@@ -199,11 +199,9 @@ static func run_draw(t: TestCase) -> void:
 	t.check(ItemPainter.art_of(knife) == a, "同一张（缓存）")
 	var b := ItemPainter.art_of(knife, 80.0)
 	t.check(b != null and b.get_size() == Vector2(knife.shape.size_rotated(0) * CELL_2X), "格子 80：取 @2x")
-	var none: ItemDef = null
-	for id in c.items.ids():
-		if not ItemPainter.art_ids().has(id):
-			none = c.items.get_def(id)
-			break
-	if none != null:
-		t.check(ItemPainter.art_of(none) == null, "%s 还没图：null，照旧画色块" % none.id)
+	# 清单覆盖全部正式道具时，仍用有形状的临时定义验证缺图回退。
+	var none := ItemDef.new()
+	none.id = &"__test_item_without_art_201"
+	none.shape = knife.shape
+	t.check(ItemPainter.art_of(none) == null, "未登记贴图的道具仍返回 null")
 	t.check(ItemSilhouette._art_image(knife) != null, "198 阶段二：有图的道具按图取轮廓")
