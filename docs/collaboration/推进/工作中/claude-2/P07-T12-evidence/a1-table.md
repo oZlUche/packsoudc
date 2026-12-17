@@ -1,6 +1,6 @@
 # P07-T12 A1 对照表
 
-命令：`godot --headless --path . --script res://tools/p07/p07_trial_honor.gd -- --table`（可测 `b44c9db4c`），输出原样照录，末行 `TABLE OK · A1 14 rows · 0 mismatches`，退出码 0。
+命令：`godot --headless --path . --script res://tools/p07/p07_trial_honor.gd -- --table`。A1 在 `b44c9db4c` 上首跑；A2 在 `c70a9c3ed`、`8fa66aa92` 上重跑，行和数都没变，只把图例里的名字改成军功牌。输出原样照录，末行 `TABLE OK · A1 14 rows · 0 mismatches`，退出码 0。
 
 | 行 | 起点 | 确认的落点（依次） | 拒绝 | 受益（按实例） | 得到 | 保留 | 失去 | 空格 原样 → 试摆 | 差距 | 达标 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -19,7 +19,7 @@
 | off_board | 8 点 | (8,2) | out | — | — | — | — | — | — | — |
 | after_ok_then_taken | 8 点 | (0,2) → (2,2) | taken | — | — | — | — | — | — | — |
 
-**原盘**（M 徽记，1～5 匕首 K1～K5，S 小盾，A / B / C 包的空格，`.` 没有包；坐标从零起，先列后行）
+**原盘**（M 军功牌，1～5 匕首 K1～K5，S 小盾，A / B / C 包的空格，`.` 没有包；坐标从零起，先列后行）
 
 ```text
 ........
