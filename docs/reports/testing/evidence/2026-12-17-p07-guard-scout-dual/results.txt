@@ -1,0 +1,159 @@
+import22169ea6c65 0
+test22169ea6c65 0
+table22169ea6c65 0
+import22626b4a269 0
+test22626b4a269 0
+import220176049bf 0
+test220176049bf 0
+en220176049bf 0
+import22d9a1f9cd4 0
+test22d9a1f9cd4 0
+zh22d9a1f9cd4 0
+import22dual 0
+test22dual 0
+earth22dual 0
+hunt22dual 0
+entries2231d5234c3
+tests/ui/test_p07_trial_picker.gd
+tests/ui/test_p07_trial_picker.gd.uid
+tools/p07/p07_trial_picker.gd
+tools/p07/p07_trial_picker.gd.uid
+ui/game/p07_trial_picker_entries.gd
+ui/game/p07_trial_picker_entries.gd.uid
+ui/game/p07_trial_picker_window.gd
+ui/game/p07_trial_picker_window.gd.uid
+entries225f9f1fbee
+core/run/faith/p07_trial_hunt.gd
+core/run/faith/p07_trial_hunt.gd.uid
+tests/run/test_p07_trial_hunt.gd
+tests/run/test_p07_trial_hunt.gd.uid
+tests/ui/test_p07_trial_hunt.gd
+tests/ui/test_p07_trial_hunt.gd.uid
+tools/p07/p07_trial_hunt.gd
+tools/p07/p07_trial_hunt.gd.uid
+ui/game/p07_trial_hunt_window.gd
+ui/game/p07_trial_hunt_window.gd.uid
+test220176049bf.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  7685.0 ms  32 项  res://tests/ui/test_p07_marcus_guard_run_flow.gd
+跳过 0，未覆盖 0
+通过  32 项断言，1 个套件，耗时 7992 ms
+WARNING: 11243 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5535 resources still in use at exit (run with --verbose for details).
+test22169ea6c65.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  6.2 ms  112 项  res://tests/run/test_p07_trial_guard.gd
+跳过 0，未覆盖 0
+通过  112 项断言，1 个套件，耗时 160 ms
+test22626b4a269.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  30.8 ms  55 项  res://tests/run/test_p07_trial_scout.gd
+跳过 0，未覆盖 0
+通过  55 项断言，1 个套件，耗时 218 ms
+test22d9a1f9cd4.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  7694.2 ms  32 项  res://tests/ui/test_p07_marcus_guard_run_flow.gd
+  267.2 ms  33 项  res://tests/run/test_p07_marcus_guard_run.gd
+跳过 0，未覆盖 0
+通过  65 项断言，2 个套件，耗时 8354 ms
+WARNING: 11246 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5535 resources still in use at exit (run with --verbose for details).
+test22dual.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  1388.6 ms  902 项  res://tests/ui/test_p07_trial_hunt.gd
+  1104.1 ms  83 项  res://tests/run/test_p07_trial_hunt.gd
+跳过 0，未覆盖 0
+通过  985 项断言，2 个套件，耗时 3400 ms
+zh22d9a1f9cd4.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+SHOT p07_l120_guard_zh_large_1_one_shield.png
+NOTE 协防 · 格挡 7 · 原规则 5
+SHOT p07_l120_guard_zh_large_2_two_shields.png
+SHOT p07_l120_guard_zh_large_3_note_tip.png
+WALK 23 true
+SHOT p07_l120_guard_zh_large_4_prebattle.png
+BLOCK at 1.0 7
+SHOT p07_l120_guard_zh_large_5_battle_block.png
+WARNING: 12286 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 6368 resources still in use at exit (run with --verbose for details).
+en220176049bf.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+SHOT p07_l120_guard_en_large_1_one_shield.png
+NOTE Guard · Block 7 · normal rule 5
+SHOT p07_l120_guard_en_large_2_two_shields.png
+SHOT p07_l120_guard_en_large_3_note_tip.png
+BLOCK at 1.2 7
+SHOT p07_l120_guard_en_large_4_battle_block.png
+WARNING: 12165 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 6259 resources still in use at exit (run with --verbose for details).
+earth22dual.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+   ok  picker on show: one row (the two-shield goal), nothing unfolded, nothing opened, focus on the row
+   ok  select only unfolds the explanation (known conditions, "Try it"); nothing opened
+   ok  "Try it" opens the free two-shield trial (free only), the picker steps aside
+   ok  fresh draft: start layout, original rule, goal folded, its own "Try a goal" key there
+   ok  a second "Try it" returns the same trial (only one opens)
+   ok  Esc: back on the picker, same row unfolded, the trial's sandbox released
+   ok  focus on that row's "Try it"
+   ok  second time: a new trial, start layout again (nothing kept)
+   ok  in the trial: shield A moved to (1,2), the goal opened (the trial's own question)
+   ok  nothing counted as a discovery
+   ok  Back: picker again on the same row, trial released, the picker did not end
+   ok  third time: fresh again (goal folded, start layout)
+   ok  the trial's title-bar close ends the whole group once; the picker does not come back
+   ok  focus back on the page key that opened the picker
+   ok  open again: a new picker, nothing unfolded (a fresh start)
+   ok  Esc on the picker: it goes (back), focus on the page key, nothing opened
+   ok  save state untouched (meta)
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 11 steps · 0 mismatches
+WARNING: 8631 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3455 resources still in use at exit (run with --verbose for details).
+hunt22dual.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+   ok  opens free: full armour, main = recommendation, no second, long, goal folded, nothing fought
+   ok  shows armour now / max and recovery
+   ok  goal line opens, no result yet
+   ok  main target alone: not met, gap = no second target
+   ok  original: armour −20
+   ok  hint 1: armour and recovery have room
+   ok  hint 2: what can change = the second target; no choice changed
+   ok  picking clears the result and the hints
+   ok  armour then recovery: met, armour −10, recovery −1/s
+   ok  cost: armour 10 less than the original
+   ok  again: the same result
+   ok  recovery then armour: met as well
+   ok  fold: result kept, no verdict
+   ok  unfold: verdict back
+   ok  short fight: stage 1 only, gap named
+   ok  undo: long again, no result
+   ok  no armour left: 0/100, old result gone
+   ok  eligible but nothing taken: not met, gap and hint say so
+   ok  second target gone: original increment, never both
+   ok  real fight with a piercer: met, marked real
+   ok  real fight with the axe: armour broken first, not met
+   ok  reset: sample start, no undo, no result
+   ok  back: closed, no result, focus back to the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 20 steps · 0 mismatches
+table22169ea6c65.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+TABLE OK · A1 9 rows · 0 mismatches
+| another character, round 3 off | 其他角色（andreus） | 位1 鸢盾 1 · 主盾 9<br>位2 圆盾 2 · 5，原规则不计<br>位3 空 | 5 → 0 | 9 | — | 盾组 9 | 位3 | no_guard, low |
+| 选择 | 盾组 原样 → 所选 | 主盾 原样 → 所选 | 空出 | 取下的盾（原来贡献） | 挪位 | 少挡 | 原样 / 所选 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| all three | 13 → 13 | 鸢盾 1 → 鸢盾 1（不变） | — | — | — | 0 | 不达标 / 不达标 |
+| take off round 2 | 13 → 11 | 鸢盾 1 → 鸢盾 1（不变） | 位2 | 圆盾 2（副盾 2） | — | 2 | 不达标 / 达标 |
+| take off round 3 | 13 → 11 | 鸢盾 1 → 鸢盾 1（不变） | 位3 | 圆盾 3（副盾 2） | — | 2 | 不达标 / 达标 |
+| take off the kite | 13 → 7 | 鸢盾 1 → 圆盾 2 | 位1 | 鸢盾 1（主盾 9） | — | 6 | 不达标 / 不达标 |
+| only the kite | 13 → 9 | 鸢盾 1 → 鸢盾 1（不变） | 位2,位3 | 圆盾 2（副盾 2）<br>圆盾 3（副盾 2） | — | 4 | 不达标 / 不达标 |
+| rounds swapped, round 3 off | 13 → 11 | 鸢盾 1 → 鸢盾 1（不变） | 位2 | 圆盾 3（副盾 2） | 圆盾 2 位2 → 位3 | 2 | 不达标 / 达标 |
+| round 2 reported twice | 13 → 11 | 鸢盾 1 → 鸢盾 1（不变） | — | 圆盾 3（副盾 2） | — | 2 | 不达标 / 不达标 |
+| 选择 | 三处 | 盾组 | 独立来源 | 胜出 | 结论 |
+| --- | --- | --- | --- | --- | --- |
+| all three | 位1 鸢盾 1 · 主盾 9<br>位2 圆盾 2 · 副盾 5 → 2<br>位3 圆盾 3 · 剔除（not_shield） | 11 | 5（item_layer） | 盾组 11 | no_room |
+| take off round 2 | 位1 鸢盾 1 · 主盾 9<br>位2 空<br>位3 圆盾 3 · 剔除（not_shield） | 9 | 5（item_layer） | 盾组 9 | low |
