@@ -10,3 +10,17 @@
 - 写入范围：本记录、同级 `MOD-16-evidence/`、新增 `core/run/mod_16/`、`tests/**/test_mod_16_*`、`tools/mod_16_*` 与对应 UID。宿主、公共设置、正式内容、存档格式只读；不改正式默认值。
 - 交件点：A1 试摆与换包（角色、教程、原配置、开发禁用与有效值；三名适格角色；停用不生成借件；同款自有替换、卸下预览、取消与恢复推荐）→ A2 交界处变更（出发判定、旧确认失效、合法提交走原 begin/depart 一次、写失败回滚、带货撤离/空包归还/战败/二次登录/同款自有对照、给一线的调用表）。
 - 余量：本卡后二线还有 MOD-18、MOD-22。
+
+## A1 可测
+
+- `core/run/mod_16/mod16_loan_keys.gd`（`Mod16LoanKeys`）：`encounter.borrow_bags` ↔ 原 `GameSettings.expedition_bags`。`resolve(legacy, dev)` 给原配置值、开发覆盖、配置结论与原因（`rule_off` / `dev_off` / `absent`，坏值记 `rule_bad` / `dev_bad`）；`effective(cfg, ch, tutorial)` 再叠资格（`role` / `tutorial`）。开发覆盖只能关。规则层不读设置，值由宿主传入。
+- `core/run/mod_16/mod16_loan_rules.gd`（`Mod16LoanRules`）：`prepare` 照原开局页摆包（开着摆三只借包、不发首赠、不从包架自动摆；关着不生成借件、首赠走原 `grant_starting_bags`、包架里的初始包照摆）；`step` 关着整步拒绝 `mod16:off`，开着交原 `P07ExpeditionBags.step`；`snapshot` 抄格子、实例、包架、卸下的借包供对照。
+- 对照表：`tools/mod_16_loan.gd --table`，见 [a1-table.md](MOD-16-evidence/a1-table.md)。不加覆盖时与原版 `P07ExpeditionBags.on` 逐格一致；三名角色开着各摆三只借包（可用 17 / 17 / 22），关着首赠两只只发一次，先开后关也只发一次。
+- 测试：`tests/run/test_mod_16_loan.gd` 72 项（解析、开着、关着与首赠、开着五种步骤与放不下拒绝、关着五种步骤拒绝且一格不动、不读掉落包池）。
+
+### 给 Codex 的问题（A1）
+
+1. 原配置值不是真假（坏值）时按原版默认关，并记 `rule_bad`。可以吗？
+2. 开发覆盖只能关：覆盖「开」不绕过原配置，也不绕过角色和教程。可以吗？
+3. 开着时首赠资格不用掉；同一账号关掉后第一次开局才发首赠，之后不再发。这就是「按原逻辑、不叠发」吧？
+4. 关着时五种步骤都拒绝，原因码 `mod16:off` 只供诊断；玩家那边原版本来就不显示借包一块，不加新文案。可以吗？
