@@ -27,7 +27,7 @@ static func _eat(t: Dictionary, uids: Array) -> Dictionary:
 
 static func run_start(t) -> void:
 	var p := T.base_copy(true)
-	var rows: Array = T.rows(p).map(func(r): return [int(r["uid"]), String(r["id"]), String(r["src"]), bool(r["counts"])])
+	var rows: Array = T.rows(p).map(func(x): return [int(x["uid"]), String(x["id"]), String(x["src"]), bool(x["counts"])])
 	t.eq(rows, [[1, "black_bean", "own", false], [2, "honey_pomelo", "own", false], [3, "mountain_pear", "gift", false],
 		[4, "big_pumpkin", "natural", true], [5, "red_berry_cluster", "natural", true], [6, "mountain_pear", "natural", true]], "the start: pieces, sources, what counts")
 	var r := T.result(T.fresh())

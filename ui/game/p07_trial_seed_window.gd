@@ -333,7 +333,7 @@ func _handle(event: InputEvent) -> void:
 
 
 #region texts
-static func card(id: String) -> String:
+static func card_name() -> String:
 	return "【留籽】" if lang() == "zh" else "Keep the Seed"
 
 
@@ -431,7 +431,7 @@ func hint_lines() -> Array[String]:
 			"h_two", "h_seeds", "h_shield":
 				out.append(tx(String(h["key"])) % [str(a[0]), str(a[1])])
 			"h_no_card":
-				out.append(tx("h_no_card") % [card(T.CARD), str(a[0]), str(a[1])])
+				out.append(tx("h_no_card") % [card_name(), str(a[0]), str(a[1])])
 			"h_pear":
 				var where := tx("st_held") if bool(a[3]) else (tx("st_eaten") if String(a[4]) == "eaten" else tx("st_gone"))
 				out.append(tx("h_pear") % [str(a[0]), src(String(a[1])), str(a[2]), where, tx("st_counts") if bool(a[5]) else tx("st_not")])
@@ -510,10 +510,10 @@ func _refresh_list() -> void:
 	more_keys.clear()
 	_line_in(_list, tx("g_card"), 17, GOLD)
 	var cr := _flow(_list, "Card")
-	card_keys.append(_chip(cr, tx("k_card_on") % card(T.CARD), bool(trial["card"]), func(): set_card(true)))
+	card_keys.append(_chip(cr, tx("k_card_on") % card_name(), bool(trial["card"]), func(): set_card(true)))
 	card_keys.append(_chip(cr, tx("k_card_off"), not bool(trial["card"]), func(): set_card(false)))
 	_line_in(_list, tx("known") % [T.POINT, str(int(R.NUMBERS["per_kind"]))], 15, INK)
-	_line_in(_list, tx("rule") % card(T.CARD), 15, INK)
+	_line_in(_list, tx("rule") % card_name(), 15, INK)
 	_line_in(_list, tx("g_pieces"), 17, GOLD)
 	var box := UiTheme.vbox(4)
 	box.name = "Pieces"
