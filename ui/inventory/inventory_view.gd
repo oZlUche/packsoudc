@@ -500,9 +500,9 @@ func cell_at_local(p: Vector2) -> Vector2i:
 	return Vector2i(floori(p.x / cell_px), floori(p.y / cell_px))
 
 
-## 全局像素坐标 → 格坐标。
+## 全局像素坐标 → 格坐标。按完整变换换算（棋盘在缩放的面板里也对，QA-Trial-Viewport P2）；不缩放时等于减去 global_position
 func cell_at_global(p: Vector2) -> Vector2i:
-	return cell_at_local(p - global_position)
+	return cell_at_local(get_global_transform().affine_inverse() * p)
 
 
 ## 作者 10-26：一件占的格子的外框（本控件内像素）—— 悬浮窗贴着它摆；不在这块棋盘上 = 空

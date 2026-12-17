@@ -27,6 +27,8 @@ var _ended := false
 var done_key := "trial.demo_done"
 ## 底部那一行操作键（子类在 [method _more_controls] 里往后加）
 var controls: HBoxContainer = null
+## 整块石板面板：按 [constant DESIGN] 排版，窗不够大时它自己缩（[WindowFit]）
+var panel: Control = null
 
 
 func start(run: RunState) -> void:
@@ -43,13 +45,10 @@ func start(run: RunState) -> void:
 	transient = true
 	exclusive = true
 	unresizable = true
-	content_scale_size = DESIGN
-	content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-	content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	var stone := PanelContainer.new()
 	UiTheme.stone(stone, UiTheme.ART_STONE_SLATE, 0)
 	add_child(stone)
-	stone.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	panel = stone
 	var bg := Control.new()
 	stone.add_child(bg)
 	_hint = _label(bg, Vector2(26, 12), Vector2(1128, 60), 18)
@@ -93,8 +92,7 @@ func start(run: RunState) -> void:
 	close_requested.connect(_close)
 	window_input.connect(_handle)
 	_refresh()
-	var available := Vector2(get_parent().get_viewport().get_visible_rect().size)
-	popup_centered(Vector2i(Vector2(DESIGN) * minf(1.0, minf(available.x / DESIGN.x, available.y / DESIGN.y) * 0.94)))
+	WindowFit.popup(self, DESIGN, panel)     # QA-Trial-Viewport P2：面板按 DESIGN 排、自己缩，画面与点击同一套变换
 
 
 ## P07-0：子类换掉试摆对象、标题、暂存栏字样，往窗口里加自己的键（默认 = 背包试摆 / 试试留空）
