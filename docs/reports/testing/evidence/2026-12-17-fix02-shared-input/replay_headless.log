@@ -1,0 +1,21 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+display headless, root (100, 100)
+STEP 1/7 open
+   ok  ready for keys (size (1180, 740))
+   ok  focus on A
+STEP 2/7 tab
+   ok  Tab sent, focus on B
+STEP 3/7 enter
+   ok  Enter sent, B pressed once
+STEP 4/7 back_tab
+   ok  Shift+Tab sent, focus back on A
+STEP 5/7 close
+   ok  closed window refuses keys
+STEP 6/7 reopen
+   ok  ready for keys (size (1180, 740))
+   ok  focus on A
+STEP 7/7 tab_again
+   ok  Tab sent, focus on B
+   ok  no transform-invert error during the replay
+REPLAY OK · 7 steps · 0 mismatches
