@@ -1,5 +1,5 @@
 ## MOD-25：三个开关的有效值与原因，以及对一份持牌的资格（[method allowed]）。
-## 写了键取键；没写 = 原版（开）；非布尔 = 原版（开），原因 invalid（坏值只停本项）；服务不在 = 全关 absent；未知键原样留。
+## 写了键取键；没写 = 原版（开）；非布尔 = 只停本项（关），原因 invalid，其他项照常；服务不在 = 全关 absent；未知键原样留。
 ## 资格 = 本表开 + 持有该项的牌；开着也不补牌。规则层不读开发设置。
 class_name Mod25Config
 extends RefCounted
@@ -29,10 +29,10 @@ static func from(raw: Variant, have: Variant = null) -> Mod25Config:
 				want = v
 				source = "key"
 			else:
+				want = false
 				source = "invalid"
-				reason = "invalid"
 		if not want:
-			reason = "disabled"
+			reason = "invalid" if source == "invalid" else "disabled"
 		var eff := want
 		if not here:
 			eff = false
