@@ -46,7 +46,7 @@
 | `godot --headless --path . --script res://tools/mod_19_return.gd` | 前后表 | 0 |
 | 警告收集（手动跑收集端 + `check_scripts.gd`） | 只有基线 3 条 `bake.gd`，本卡 0 | — |
 | 字集核对 | 无缺字 | — |
-| `bash tools/test.sh`（快速层，`9c4d835e2` 独立工作树） | 见补记 | — |
+| `bash tools/test.sh`（快速层，`9c4d835e2` 独立工作树） | 通过 61718 项断言、445 个套件；退出码 1 只来自基线（3 条 `bake.gd` 整除警告 + 5 条「child window exclusive」错误） | 1（基线） |
 
 ### 未覆盖 / 待验
 
