@@ -75,7 +75,7 @@ static func frame_brutus_flow(t: TestCase, root: Window) -> void:
 		t.check(w.message == W.reason(T.W_ONE_ONLY) and int(w.result()["weight"]) == 52 and w.list_text().contains(W.reason(T.W_ONE_ONLY)), "%s：再取 D：拒绝写原因，不加重" % lang)
 		w.fight_key.pressed.emit()
 		w.hint_key.pressed.emit()
-		t.check(w.report_text().contains(W.tx("h_diff") % ["0", "0"]) and not w.report_text().contains(W.tx("h_rule")), "%s：提示一：和原样比、缺哪项" % lang)
+		t.check(w.report_text().contains(W.tx("h_diff") % ["4", "16", "4", "16"]) and not w.report_text().contains(W.tx("h_rule")), "%s：提示一：和原样比、缺哪项" % lang)
 		w.hint_key.pressed.emit()
 		t.check(w.report_text().contains(W.tx("h_rule")) and w.hint_key.disabled and int(w.trial["hint"]) == 2, "%s：提示二：步费看出发、盾看开战" % lang)
 		w.undo_key.pressed.emit()

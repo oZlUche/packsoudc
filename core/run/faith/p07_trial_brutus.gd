@@ -316,7 +316,8 @@ static func hints(t: Dictionary, level: int = -1) -> Array:
 	var r := result(t)
 	var out: Array = []
 	if lv >= 1:
-		out.append(["h_diff", [int(r["earlier"]), int(r["shield_diff"])]])
+		out.append(["h_diff", [int(r["original"]["time"]), int(r["original"]["shield"]), int(r["time"]),
+			int(r["shield"]) if bool(r["fought"]) else int(r["preview"])]])
 		if (r["gaps"] as Array).is_empty() and bool(r["fought"]):
 			out.append(["h_met", []])
 		for g in r["gaps"]:

@@ -35,9 +35,9 @@ const TEXT := {
 	"s_half": {"zh": "身上 32", "en": "32 on body"},
 	"s_portal": {"zh": "A→B 传送", "en": "A→B portal"},
 	"s_free": {"zh": "C→D 免费", "en": "C→D free"},
-	"s_dash": {"zh": "疾走 · 长路 2", "en": "Dash · road 2"},
-	"s_dash1": {"zh": "疾走 · 路 1", "en": "Dash · road 1"},
-	"s_poor": {"zh": "疾走 · 2 金", "en": "Dash · 2 gold"},
+	"s_dash": {"zh": "疾走 · 长路", "en": "Dash · road 2"},
+	"s_dash1": {"zh": "疾走 · 短路", "en": "Dash · road 1"},
+	"s_poor": {"zh": "疾走 · 缺钱", "en": "Dash · 2 gold"},
 	"known": {"zh": "已知：负重上限 %s（布鲁图斯原值），身上固定 %s；持 %s；金 %s。C、D 的货物与空位是样本，不改实局拾取、容量或硬上限。步费按出发时的重量结算，开场盾按开战时的重量。",
 		"en": "Known: capacity %s (Brutus's own), %s on the body; holds %s; gold %s. The goods at C and D and the free room are samples: real pickups, capacity and the hard cap are unchanged. A step is billed at the weight it leaves with, the opening shield at the weight the fight starts with."},
 	"g_road": {"zh": "路（点相邻的点走过去）", "en": "The road (press a neighbour to walk there)"},
@@ -122,7 +122,7 @@ const TEXT := {
 	"r_not_normal": {"zh": "传送不能用牌", "en": "no card on a portal"},
 	"h_title": {"zh": "提示 %s / 2", "en": "Hint %s / 2"},
 	"h_met": {"zh": "都满足了。", "en": "All met."},
-	"h_diff": {"zh": "比原样早到 %s，开场盾多 %s。", "en": "Against the original: %s earlier, %s more shield."},
+	"h_diff": {"zh": "原样耗时 %s、开场盾 %s；你的做法耗时 %s、开场盾 %s。", "en": "The original: time %s, shield %s; your way: time %s, shield %s."},
 	"h_end": {"zh": "缺：还没到 D。", "en": "Missing: D not reached."},
 	"h_time": {"zh": "缺：耗时 %s，要不超过 %s。", "en": "Missing: time %s, at most %s."},
 	"h_shield": {"zh": "缺：开场盾 %s，要 %s。", "en": "Missing: shield %s, %s needed."},
@@ -469,7 +469,9 @@ func hint_lines() -> Array[String]:
 		var key := String(raw[0])
 		var a: Array = raw[1]
 		match key:
-			"h_diff", "h_time", "h_shield":
+			"h_diff":
+				out.append(tx(key) % [str(a[0]), str(a[1]), str(a[2]), str(a[3])])
+			"h_time", "h_shield":
 				out.append(tx(key) % [str(a[0]), str(a[1])])
 			"h_step":
 				var p2 := p2_text(String(a[3]))
