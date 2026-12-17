@@ -47,17 +47,20 @@ function item(id) {
   const w = Math.max(...cells.map(c=>c[0]))+1, h = Math.max(...cells.map(c=>c[1]))+1;
   const mask = Array.from({length:h},(_,y)=>Array.from({length:w},(_,x)=>
     cells.some(c=>c[0]===x && c[1]===y) ? '#' : '.').join('')).join('/');
-  verifyArt(id,w,h);
+  // Sword guards extend 0.175 cells on either side plus transparent margins.
+  const artWidth = ['imperial_sword','mithril_sword'].includes(id) ? 1.4 : w;
+  if(artWidth!==w) assert.equal(mask,'#/#/#/#',id);
+  verifyArt(id,artWidth,h);
   const alts = (manifest.variants[id]||[]).slice().sort((a,b)=>a.startsWith('c')?b.localeCompare(a):a.localeCompare(b))
     .map(v=>{
       const key=id+'@'+v;
-      verifyArt(key,w,h);
+      verifyArt(key,artWidth,h);
       return [v,queue.get(key)?.name.split('·').pop()||v];
     });
   // Only surface complete author overrides. Missing fields are derived at runtime.
   const weight=Number(field(res,'weight')), value=Number(field(res,'value'));
   const fixed=kind==='武器' && weight>0 && value>0 ? {weight,value} : {};
-  return {id,name,kind,r,mask,alts,...fixed};
+  return {id,name,kind,r,mask,alts,...fixed,...(artWidth!==w ? {artWidth} : {})};
 }
 const rows = manifest.items.map(item);
 for (const key of Object.keys(manifest.variants)) assert(manifest.items.includes(key),key);

@@ -6445,13 +6445,13 @@
           2,
           0
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "field_rations",
         "origin": [
-          4,
-          0
+          0,
+          2
         ],
         "rot": 0
       }
@@ -7783,13 +7783,13 @@
           2,
           0
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "field_rations",
         "origin": [
-          4,
-          0
+          0,
+          2
         ],
         "rot": 0
       }
@@ -9270,8 +9270,8 @@
       {
         "id": "sack",
         "origin": [
-          5,
-          0
+          0,
+          2
         ],
         "rot": 0
       },
@@ -9300,8 +9300,8 @@
       {
         "id": "barbarian_scimitar",
         "origin": [
-          5,
-          0
+          1,
+          2
         ],
         "rot": 0
       },
@@ -10849,13 +10849,13 @@
           2,
           0
         ],
-        "rot": 0
+        "rot": 1
       },
       {
         "id": "field_rations",
         "origin": [
-          4,
-          0
+          0,
+          2
         ],
         "rot": 0
       }

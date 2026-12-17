@@ -87,7 +87,7 @@ func _populate() -> bool:
 			var tex := ItemPainter.art_of(def,px,variant)
 			if not tex and "--baseline" in OS.get_cmdline_user_args():
 				continue
-			if not tex or Vector2i(tex.get_size()) != def.shape.size_rotated(0)*px:
+			if not tex or Vector2i(tex.get_size()) != Vector2i(ItemPainter.art_rect(def,px).size.round()):
 				push_error("Texture size mismatch for "+id)
 				return false
 	if layered:

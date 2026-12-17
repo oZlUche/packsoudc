@@ -37,8 +37,8 @@ static func of(def: ItemDef, rot: int) -> Dictionary:
 		if not _cache.has(akey):
 			var img := tex.get_image()
 			if img != null:
-				var span := def.shape.size_rotated(0) * int(InventoryView.CELL)
-				_cache[akey] = from_image(img, rot, span)
+				var rect := ItemPainter.art_rect(def, InventoryView.CELL)
+				_cache[akey] = from_image(img, rot, Vector2i(rect.size.round()), rect.position)
 		if _cache.has(akey):
 			return _cache[akey]
 	var key := "cells|%s|%d" % [def.shape.to_bits(rot), rot]
@@ -59,7 +59,7 @@ static func centroid(def: ItemDef, rot: int) -> Vector2:
 
 ## 198 阶段二（201 接道具图）：这件的图，没有 → null（按格子外形）
 static func _art_image(def: ItemDef) -> Image:
-	var tex := ItemPainter.art_of(def)     # 201：60 px / 格那一套，画布 = 包围盒 × 60
+	var tex := ItemPainter.art_of(def)     # 201：60 px / 格那一套，画布可含护手留边
 	return tex.get_image() if tex != null else null
 
 
@@ -94,7 +94,7 @@ static func from_cells(cells: Array[Vector2i]) -> Dictionary:
 
 ## 图（朝向 0 的画布；[param canvas] 给了就先缩放到它）→ 转到朝向 [param rot] → 透明通道的位图 → 往外长 [constant GROW] →
 ## 面积最大的一圈外轮廓 → 凸分解（多于 [constant MAX_PARTS] 块退成凸包）
-static func from_image(src: Image, rot: int, canvas: Vector2i = Vector2i.ZERO) -> Dictionary:
+static func from_image(src: Image, rot: int, canvas: Vector2i = Vector2i.ZERO, offset := Vector2.ZERO) -> Dictionary:
 	var out := _empty()
 	if src == null or src.is_empty():
 		return out
@@ -104,8 +104,16 @@ static func from_image(src: Image, rot: int, canvas: Vector2i = Vector2i.ZERO) -
 	img.convert(Image.FORMAT_RGBA8)
 	if canvas.x > 0 and canvas.y > 0 and img.get_size() != canvas:
 		img.resize(canvas.x, canvas.y, Image.INTERPOLATE_BILINEAR)
+	# 护手末端紧贴图边，给膨胀和轮廓追踪留出透明边，避免实心区在画布边缘被截平。
+	if offset.x < 0:
+		var margin := GROW + ceili(TRACE_EPSILON)
+		var padded := Image.create_empty(img.get_width() + margin*2, img.get_height(), false, Image.FORMAT_RGBA8)
+		padded.blit_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i(margin, 0))
+		img = padded
+		offset.x -= margin
 	for i in posmod(rot, 4):
 		img.rotate_90(CLOCKWISE)
+		offset = Vector2(offset.y, offset.x)  # 贴图沿中心对称外扩，转向后交换两轴
 	var whole := Rect2i(Vector2i.ZERO, img.get_size())
 	var mask := BitMap.new()
 	mask.create_from_image_alpha(img, ALPHA_CUT)
@@ -119,6 +127,10 @@ static func from_image(src: Image, rot: int, canvas: Vector2i = Vector2i.ZERO) -
 			best = poly
 	if best.size() < 3:
 		return out
+	if offset != Vector2.ZERO:
+		for i in best.size():
+			best[i] += offset
+		out["mask_origin"] = offset
 	var parts: Array[PackedVector2Array] = []
 	parts.assign(Geometry2D.decompose_polygon_in_convex(best))
 	if parts.is_empty() or parts.size() > MAX_PARTS:
@@ -534,7 +546,7 @@ static func hit(def: ItemDef, rot: int, local: Vector2) -> bool:
 	var sil := of(def, rot)
 	var mask: BitMap = sil["mask"]
 	if mask != null:
-		var p := Vector2i(local.floor())
+		var p := Vector2i((local - Vector2(sil.get("mask_origin", Vector2.ZERO))).floor())
 		var sz := mask.get_size()
 		return p.x >= 0 and p.y >= 0 and p.x < sz.x and p.y < sz.y and mask.get_bitv(p)
 	if local.x < 0.0 or local.y < 0.0 or def == null:

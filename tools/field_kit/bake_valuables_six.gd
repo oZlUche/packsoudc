@@ -113,8 +113,16 @@ func _init() -> void:
 			if not _validate_cells(result,def,span,px):
 				quit(1)
 				return
+			var canvas := Vector2i(ItemPainter.art_rect(def, px).size.round())
+			if canvas != result.get_size():
+				var strip := Image.load_from_file(ROOT+"quillons/"+base_id+".png")
+				if not strip or strip.get_size() != Vector2i(336, 54):
+					push_error("Missing guard strip "+base_id)
+					quit(1)
+					return
+				result = _guard(result, strip, canvas, px)
 			var box := Bake.Art.opaque_bounds(result)
-			var offset := Vector2(box.position)+Vector2(box.size)*0.5-Vector2(span)*px*0.5
+			var offset := Vector2(box.position)+Vector2(box.size)*0.5-Vector2(canvas)*0.5
 			if not box.has_area() or offset.length() > px*0.04:
 				push_error("Check centering for "+id)
 				quit(1)
@@ -140,6 +148,37 @@ func _init() -> void:
 # The newer set has pale steel. Reduce its broad reflections but retain bone and leather.
 # On the older set, sample each silhouette separately so dark engravings and light
 # ivory do not receive the same correction. Leave ink, cutouts and point glints intact.
+# 定稿使用 quillons.gd 的第 4 档。只烘焙两翼，剑身保持逐像素对齐。
+static func _guard(body: Image, strip: Image, canvas: Vector2i, px: int) -> Image:
+	var out := Image.create_empty(canvas.x, canvas.y, false, Image.FORMAT_RGBA8)
+	strip.convert(Image.FORMAT_RGBA8)
+	strip.fix_alpha_edges()
+	# 条带中两端各 50 px 是菱形端头，金属杆的实色部分厚 23 px。
+	var density := px * 4
+	var width := roundi(1.35 * density)
+	var cap := roundi(0.24 * density)
+	var h := ceili(0.24 * density * 54.0 / 23.0)
+	var wings := Image.create_empty(width, h, false, Image.FORMAT_RGBA8)
+	for side in [0, 1]:
+		var tip := strip.get_region(Rect2i(286 * side, 0, 50, 54))
+		tip.resize(cap, roundi(0.17 * density * 54 / 23.0), Image.INTERPOLATE_LANCZOS)
+		wings.blit_rect(tip, Rect2i(Vector2i.ZERO, tip.get_size()), Vector2i((width-cap)*side, roundi((h-tip.get_height())*0.5)))
+		var run := roundi((1.35 * 0.5 - 0.24) * density) - cap
+		for i in run:
+			var t := float(i) / run
+			var u := 50 + floori(t * 14)
+			var col := strip.get_region(Rect2i(u if side == 0 else 335-u, 0, 1, 54))
+			col.resize(1, roundi(lerpf(0.17, 0.24, t) * density * 54 / 23.0), Image.INTERPOLATE_BILINEAR)
+			var x := cap+i if side == 0 else width-1-cap-i
+			wings.blit_rect(col, Rect2i(Vector2i.ZERO, col.get_size()), Vector2i(x, roundi((h-col.get_height())*0.5)))
+	wings.fix_alpha_edges()
+	wings.resize(roundi(1.35 * px), roundi(h * 0.25), Image.INTERPOLATE_LANCZOS)
+	out.blit_rect(wings, Rect2i(Vector2i.ZERO, wings.get_size()), Vector2i(roundi((canvas.x-wings.get_width())*0.5), roundi(2.47*px-wings.get_height()*0.5)))
+	out.blend_rect(body, Rect2i(Vector2i.ZERO, body.get_size()), Vector2i(roundi((canvas.x-px)*0.5), 0))
+	out.fix_alpha_edges()
+	return out
+
+
 static func _finish_weapon(icon: Image, refit: bool) -> void:
 	var sum := 0.0
 	var count := 0

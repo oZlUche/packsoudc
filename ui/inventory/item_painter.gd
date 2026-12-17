@@ -108,6 +108,15 @@ static func art_id_of(def: ItemDef) -> StringName:
 	return &""
 
 
+## 护手画至 1.35 格，贴图两侧各留 0.20 格（含抗锯齿）。旋转与棋盘命中仍以原四格为准。
+static func art_rect(def: ItemDef, cell: float) -> Rect2:
+	var rect := Rect2(Vector2.ZERO, Vector2(def.shape.size_rotated(0)) * cell)
+	var id := def.blessed_of if def.is_blessed() else def.id
+	if id == &"imperial_sword" or id == &"mithril_sword":
+		rect = rect.grow_individual(0.20 * cell, 0, 0.20 * cell, 0)
+	return rect
+
+
 ## 201：这件的图（没有 → null）。[param cell_px] 是画的时候一格多大：大于 [constant ART_CELL] 取 @2x。
 ## 208：[param variant] 非空且清单里有这张变体就取它（`<id>@<变体>.png`），没有回落本图
 static func art_of(def: ItemDef, cell_px: float = ART_CELL, variant: StringName = &"") -> Texture2D:
@@ -177,7 +186,7 @@ static func draw_art(
 	if def.id == &"blood_ruby":
 		tex = RubyReflection.texture_for(canvas, tex)
 	canvas.draw_set_transform_matrix(base * art_transform(def, rot, anchor, cell))
-	canvas.draw_texture_rect(tex, Rect2(Vector2.ZERO, Vector2(def.shape.size_rotated(0)) * cell), false, modulate)
+	canvas.draw_texture_rect(tex, art_rect(def, cell), false, modulate)
 	canvas.draw_set_transform_matrix(base)
 	var mark := mark_of(faith_of(def), cell)     # 205：赐福版盖信仰印记（画完图再盖，永远正着）
 	if mark != null:
@@ -201,7 +210,7 @@ static func draw_role_mask(canvas: CanvasItem, def: ItemDef, rot: int, anchor: V
 	if tex == null:
 		return
 	canvas.draw_set_transform_matrix(art_transform(def, rot, anchor, cell))
-	canvas.draw_texture_rect(tex, Rect2(Vector2.ZERO, Vector2(def.shape.size_rotated(0)) * cell), false, modulate)
+	canvas.draw_texture_rect(tex, art_rect(def, cell), false, modulate)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
@@ -216,7 +225,7 @@ static func role_mask(def: ItemDef, role: StringName, variant: StringName = &"")
 		if img.is_compressed():
 			img.decompress()
 		img.convert(Image.FORMAT_RGBA8)
-		var span := def.shape.size_rotated(0) * ROLE_MASK_CELL
+		var span := Vector2i(art_rect(def, ROLE_MASK_CELL).size.round())
 		if img.get_size() != span:
 			img.resize(span.x, span.y, Image.INTERPOLATE_BILINEAR)
 		paint_role(img, role)

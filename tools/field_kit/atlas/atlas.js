@@ -70,9 +70,10 @@ function pressed(id,value){
 function switches(id,act){
   $(id).onclick=e=>{const b=e.target.closest('button');if(b){act(b.value);pressed(id,b.value)}};
 }
-function loadArt(dest,key,size){
+function loadArt(dest,key,size,o){
   const img = new Image();
   img.alt=key;
+  if(o.artWidth) img.style.transform='scaleX('+(o.artWidth/o.w)+')';
   img.src=artPath+(size>60?'@2x/':'')+key+'.png';
   dest.append(img);
 }
@@ -91,7 +92,7 @@ function tile(o,px){
   el.setAttribute('aria-label',o.name+' '+describe(o)+' '+o.id);
   el.style.width=o.w*px+'px'; el.style.height=o.h*px+'px';
   el.classList.toggle('flagged',flagged.has(o.id));
-  el.append(grid(o)); loadArt(el,o.id,px);
+  el.append(grid(o)); loadArt(el,o.id,px,o);
   el.onclick=()=>openItem(o);
   el.oncontextmenu=e=>{e.preventDefault();toggle(o)};
   el.onpointermove=e=>{
@@ -116,23 +117,25 @@ function group(parent,title,count,idx,compact){
   return board;
 }
 // Pack bounding rectangles only. Transparent holes must remain visible for silhouette review.
+const displayWidth=o=>o.artWidth||o.w;
 function pack(board,items,cols,px){
   const inner=node('div','pack');
   const used=[];
-  const free=(x,y,o)=>{
-    for(let i=y;i<y+o.h;i++)for(let j=x;j<x+o.w;j++)if(used[i]?.[j])return false;
+  const free=(x,y,o,span)=>{
+    for(let i=y;i<y+o.h;i++)for(let j=x;j<x+span;j++)if(used[i]?.[j])return false;
     return true;
   };
   for (const o of items){
-    if(o.w>cols)throw Error('超出图鉴列宽 '+o.id);
+    const span=Math.ceil(displayWidth(o));
+    if(span>cols)throw Error('超出图鉴列宽 '+o.id);
     let x=0,y=0;
-    while(!free(x,y,o)){ if(++x+o.w>cols){x=0;y++} }
+    while(!free(x,y,o,span)){ if(++x+span>cols){x=0;y++} }
     for(let i=y;i<y+o.h;i++){
       used[i]??=[];
-      for(let j=x;j<x+o.w;j++)used[i][j]=true;
+      for(let j=x;j<x+span;j++)used[i][j]=true;
     }
     const el=tile(o,px);
-    el.style.left=x*px+'px';el.style.top=y*px+'px';
+    el.style.left=(x+(span-o.w)/2)*px+'px';el.style.top=y*px+'px';
     inner.append(el);
   }
   inner.style.width=cols*px+'px';inner.style.height=used.length*px+'px';
@@ -155,7 +158,7 @@ function order(list,first){
 function ranks(board,items,cols,px){
   const inner=node('div','pack');
   if(items.some(o=>o.w>cols))throw Error('超出武器图鉴列宽');
-  const width=items.reduce((sum,o)=>sum+o.w,0);
+  const width=items.reduce((sum,o)=>sum+displayWidth(o),0);
   let rows=Math.ceil(width/cols);
   let remaining=width;
   let y=0;
@@ -163,19 +166,19 @@ function ranks(board,items,cols,px){
     const row=[];
     let used=0;
     const target=Math.min(cols,Math.ceil(remaining/Math.max(1,rows)));
-    while(i<items.length && used+items[i].w<=cols){
+    while(i<items.length && used+displayWidth(items[i])<=cols){
       if(used>=target && remaining-used<=cols*(rows-1))break;
-      row.push(items[i]);used+=items[i++].w;
+      row.push(items[i]);used+=displayWidth(items[i++]);
     }
     const height=Math.max(...row.map(o=>o.h));
     const space=(cols-used)*px/row.length;
     let x=0;
     for(const o of row){
       const el=tile(o,px);
-      el.style.left=Math.round(x+space/2)+'px';
+      el.style.left=Math.round(x+space/2+(displayWidth(o)-o.w)*px/2)+'px';
       el.style.top=(y+height-o.h)*px+'px';
       inner.append(el);
-      x+=o.w*px+space;
+      x+=displayWidth(o)*px+space;
     }
     y+=height;
     remaining-=used;
@@ -239,7 +242,7 @@ function shelves(root,list,px){
         board.append(node('h3','',titleFor(secondary,last)+'  ·  '+items.filter(item=>item[secondary]===last).length+' 件'));
       }
       const piece=node('div','piece');
-      piece.style.width=Math.max(o.w*px,names?86:0)+'px';
+      piece.style.width=Math.max(displayWidth(o)*px,names?86:0)+'px';
       piece.append(tile(o,px));
       if(names){
         const label=node('span','caption',o.name);
@@ -260,7 +263,7 @@ function refreshFlags(){
 // The same cell size and fixed baseline make the two versions comparable.
 function weaponScale(root,available){
   const families=[
-    ['单手',['shortsword','longsword','steel_axe']],
+    ['单手',['longsword','imperial_sword','mithril_sword']],
     ['双持',['steel_twin_blades','veteran_twin_blades','steel_twin_axes']],
     ['双手重武器',['steel_greatsword','execution_blade','great_axe','bengshan']],
     ['长柄',['short_spear','long_spear','guanri','dragoon_lance']]
@@ -342,13 +345,14 @@ function openItem(o){
   $('itemName').textContent=o.name;
   $('index').textContent=(shown.indexOf(o)+1)+' / '+shown.length;
   $('spec').textContent=describe(o);
+  if(o.artWidth) $('spec').textContent+='　·　护手宽 1.35 格，仅占中间一列';
   if(o.weight && o.value) $('spec').textContent+='　·　重量 '+o.weight+'　·　基础价值 '+o.value;
   function showState(v){
     const key=o.id+(v?'@'+v:'');
     const art=$('art');
     const px=Math.floor(Math.min(160,(Math.min(innerWidth*.9,550)-96)/o.w,innerHeight*.45/o.h));
     art.style.width=o.w*px+'px';art.style.height=o.h*px+'px';
-    art.replaceChildren(grid(o));loadArt(art,key,160);
+    art.replaceChildren(grid(o));loadArt(art,key,160,o);
     $('identity').textContent=key;
     $('open').href=artPath+'@2x/'+key+'.png';
     pressed('states',v);

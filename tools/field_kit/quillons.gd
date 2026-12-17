@@ -1,6 +1,7 @@
 ## 单手剑护手等比例试排。仅在本工具里扩展画面或复制占格，正式道具不变。
 extends SceneTree
 
+const Export := preload("res://tools/field_kit/bake_valuables_six.gd")
 const SIZE := Vector2i(1352, 864)
 const IDS := [&"imperial_sword", &"mithril_sword"]
 const WIDTHS := [0.0, 1.18, 1.5, 1.92, 2.24]
@@ -14,6 +15,7 @@ class Sample extends InventoryView:
 	var mode: int
 	var profile: int
 	var stock: Dictionary
+	var bodies: Dictionary
 	var tips: Dictionary
 	var swords: Array[ItemInstance] = []
 
@@ -51,9 +53,9 @@ class Sample extends InventoryView:
 				draw_set_transform_matrix(xf)
 				draw_wings(tips[id], WIDTHS[mode])
 				draw_set_transform_matrix(Transform2D.IDENTITY)
-			var base: ItemDef = stock[id]
-			var offset := ItemPainter.art_transform(base, inst.rotation, Vector2.ZERO, cell_px).origin
-			ItemPainter.draw_art(self, base, inst.rotation, xf.origin - offset, cell_px)
+			draw_set_transform_matrix(xf)
+			draw_texture_rect(bodies[id][160 if cell_px > 60 else 60], Rect2(Vector2.ZERO, Vector2(1, 4)*cell_px), false)
+			draw_set_transform_matrix(Transform2D.IDENTITY)
 
 	# 在端头与宝石间用梯形映射直杆，保留金属亮边和深色外沿。源图杆宽 23 像素。
 	func draw_wings(tex: Texture2D, width: float) -> void:
@@ -122,8 +124,22 @@ func capture() -> void:
 	var reverse := "--reverse" in args
 	var stock := {}
 	var tips := {}
+	var bodies := {}
+	# 用未装护手的母稿重建旧版基准，避免把试排条带叠在定稿护手上。
+	var brush := Image.load_from_file("res://tools/field_kit/masters/brush.png")
 	for id in IDS:
 		stock[id] = db.get_def(id)
+		var raw := Image.load_from_file(Export.WEAPON_REVIEW + String(id) + ".png")
+		raw.convert(Image.FORMAT_RGBA8)
+		var icon := raw.get_region(Export.Bake.Art.opaque_bounds(raw))
+		icon.fix_alpha_edges()
+		Export.Bake._paint(icon, brush, id)
+		Export._finish_weapon(icon, true)
+		bodies[id] = {}
+		for px in [60, 160]:
+			var body := Export.Bake._fit(icon, Vector2i(1, 4)*px, px, 0.93, id)
+			Export.Bake._ink_edge(body, minf(1.0, 0.64*px/60.0))
+			bodies[id][px] = ImageTexture.create_from_image(body)
 		var img := Image.load_from_file(SOURCE % id)
 		assert(img != null and img.get_size() == Vector2i(336, 54))
 		tips[id] = ImageTexture.create_from_image(img)
@@ -141,6 +157,7 @@ func capture() -> void:
 		for packed in [false, true]:
 			var board := Sample.new()
 			board.stock = stock
+			board.bodies = bodies
 			board.tips = tips
 			board.mode = mode
 			board.profile = profile
