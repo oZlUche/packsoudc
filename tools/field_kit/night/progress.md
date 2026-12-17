@@ -35,3 +35,4 @@
 | 016 | [奇幻机械与魔核](../../../docs/reports/testing/2026-12-17-field-kit-016.md) | aa7529445 | 10 | 222 / 426 |
 | 017 | [炼金材料与毒泥补图](../../../docs/reports/testing/2026-12-17-field-kit-017.md) | 7831c4400 | 11 | 233 / 426 |
 | 018 | [信物与饰件](../../../docs/reports/testing/2026-12-17-field-kit-018.md) | 5aa5dfc4b | 12 | 245 / 426 |
+| 019 | [信物、香炉与杂货](../../../docs/reports/testing/2026-12-17-field-kit-019.md) | f9ac8d906 | 7 | 252 / 426 |
