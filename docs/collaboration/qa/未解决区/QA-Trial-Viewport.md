@@ -54,3 +54,8 @@ fix-05 的 [#1745](https://github.com/oZlUche/packsoudc/pull/1745) f39749c12 单
 ### T15 · 中号中文末位数字
 
 [1741 交件](https://github.com/oZlUche/packsoudc/blob/1ec5f151f124dd59272569e3acbe3dcf2ecbdc90/docs/collaboration/推进/工作中/claude-3/P07-T15.md)（代码 fae2e2cb1）报告旧版中号「疾走 · 路 1」末位未画出，原断言未报，现样本改用「疾走 · 短路」。请在 P3 同版覆盖原句和两态，确认末位完整。#1748 的「探 1」不能代替该长句，未认定新回归。另记非相邻点拒绝只回 why、time、fee，读取可选字段继续用 get。
+
+<a id="t14-tabs"></a>
+### T14 · 题目与对照签的键盘可达性
+
+[T14 交件](https://github.com/oZlUche/packsoudc/blob/51b6bd3392474e0bef7247c14f081b3352d26b43/docs/collaboration/推进/工作中/claude-2/P07-T14.md)（代码 2ed09789b，记录 51b6bd339）自报键盘走不到题目与对照签，鼠标可选。窗口用 StoneChip 生成两组签。[主线图形回放](../../../reports/testing/2026-12-17-p07-picker-ransom.md)含选槽及样本切换，不足以证明全程键盘可达。请核从「试一试」到两组签能否仅用键盘切换并回到槽位，记录焦点是否可见与有无等价入口。范围限样本切换，不影响预查次数和资格。
