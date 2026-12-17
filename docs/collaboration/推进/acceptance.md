@@ -3,9 +3,9 @@
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
 <a id="marcus-return-gear"></a>
-## 12 月 17 日 · 协防、拾荒与鉴宝换装
+## 12 月 17 日 · 协防、拾荒、鉴宝换装与角色开关
 
-[主线实测](../../reports/testing/2026-12-17-marcus-return-gear.md) · [接单顺序](发布/README.md#mod-batches) · [三张新卡](发布/模块化核查与分批改造.md#m22)
+[主线实测](../../reports/testing/2026-12-17-marcus-return-gear.md) · [接单顺序](发布/README.md#mod-batches) · [负重与园丁实测](../../reports/testing/2026-12-17-load-garden-switches.md) · [四张新卡](发布/模块化核查与分批改造.md#m22)
 
 **一线**　[MOD-07 #1825](https://github.com/oZlUche/packsoudc/pull/1825) 的 A1 补记 d9824f149 只作设计答复。关暂存不强制清包。原暂存仅取回，遗留实物按原整理流程留在原点，保留离点提醒，不能借此新增暂存操作。A2 对照满包离点、异点不可取、读回返程和重新开启，核逐件唯一。主动技能关闭时收起不可用的操作，只在设置中说明关闭原因，已有旗帜等持续效果仍显示状态。快捷键、旧请求和直调继续拒绝且无消耗。无需新增战前确认。
 
@@ -14,11 +14,19 @@
 - [T30 #1820](https://github.com/oZlUche/packsoudc/pull/1820) 揭晓待选时，返回和 Esc 只提示。显式关闭可收窗，保留原待选，重开继续，不代选或重抽。本趟已用仍可点件和槽看预览，写明已用，禁用揭晓。按钮保留短名，右栏写明真实变化，有可比数值才显示前后值。沿用[前次答复](#role-switches)的展开对照。
 - T32 的预查跟实例。换回 A 恢复其自身资格，加工限制仍有效。用同一处提示“开场盾仍计入，取得后加工过，直伤不计”。A/B/C 跨换装与读回保持稳定，实例号只进证据。撤销一步退一个事件，先卸后穿退两步。以 C 确实进入两张清单为准。
 
-**三线**　[MOD-17 #1827](https://github.com/oZlUche/packsoudc/pull/1827) 两版分别通过玩法对照，退出清理交 [QA-Entrust-Coverage](../qa/未解决区/QA-Entrust-Coverage.md#marcus-49)，同局合流待验。[MOD-19 #1829](https://github.com/oZlUche/packsoudc/pull/1829) 可按隔离演练交接。继续 [MOD-20 #1831](https://github.com/oZlUche/packsoudc/pull/1831) → MOD-21 → MOD-23 → MOD-24。
+**三线**　[MOD-17 #1827](https://github.com/oZlUche/packsoudc/pull/1827) 两版分别通过玩法对照，退出清理交 [QA-Entrust-Coverage](../qa/未解决区/QA-Entrust-Coverage.md#marcus-49)，同局合流待验。[MOD-19 #1829](https://github.com/oZlUche/packsoudc/pull/1829) 可按隔离演练交接。MOD-20 与 21 已交，下一单 MOD-23 → MOD-24 → MOD-25。
 
 - 协防与预览用 `combat.marcus_guard`、`items.honor_preview`，缺键沿用旧布尔值，原默认关，不重复设入口。拖动中关掉预览须重拿才恢复，非法落点只清预测，由宿主传真实放置结果。协防按出发快照，本层只存配置，协防标记仍由原服务维护。
 - 发现关闭时临时记满再还原仅限本次演练。一线接入在真实判定前用 `judge_gate` 跳过发现和该次抽取，照常计行走耗时，不改成功次数或重写历史。关闭再试即免费放弃，旧待选在下次移动前处理，读档本身不触发。回访点照记，恢复后从下一战按当时点数算，开场只读 `Mod19Carry.shield`，不补发。
 - 预备关闭照走，不付费，回执写 `pocket_why`。仅关闭发现时，已主动预备的口袋可留到下一次真实判定，展示待用状态并允许取消。不得隐式收费，下次判定复核资格。
+
+**[MOD-20 #1831](https://github.com/oZlUche/packsoudc/pull/1831)**　旧 L2-10 的负重演练对照通过。关掉的请求标 off，合法步照原价走，保留其他明确请求，不能替玩家自动买另一项。工具的自动挑牌可改选 03S2，须单列多付的 3 金。战斗以 Mod20Guard.lock 为准，下一战重读。
+
+**版本边界**　[#1833](https://github.com/oZlUche/packsoudc/pull/1833) 的[复审稿](../../plans/2026-12-16-brutus.md)把 03P1 改为破甲回血、03P4 改为大件武器直伤，03P2 改为首次抵达累计返时。旧入口的盾、格挡与存次不得按相同编号直接接入新版。新版燃命按固定规则处理，不设可调开关。只暂缓这些旧效果向新版接线，待正式定义和迁移映射确认后另验。
+
+**[MOD-21 #1832](https://github.com/oZlUche/packsoudc/pull/1832)**　园丁演练对照通过。前两种是发现事实，关移种仍记，恢复时按当前合法在手件重算，不给已吃掉的物品补经验。关借地、接枝时预览与提交都可优先返回 disabled，已成交的目标到原失效点。表保留生吃前资格、经验、消耗和两战种类盾，吃掉后数值下降成立。亲采边界另见[独立检验 #1834](https://github.com/oZlUche/packsoudc/pull/1834)。
+
+20、21 暂时过滤持牌后还原只用于隔离副本。正式服务按只读 off_cards 校验，不能临时改持牌、槽位、存档或历史。07、15 的原测清理仍归[检验线](../qa/未解决区/QA-Entrust-Coverage.md#qa-1833)，不影响上述卡接续。
 
 <a id="role-switches"></a>
 ## 12 月 17 日 · 角色模块续单与候选交接

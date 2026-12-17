@@ -126,6 +126,15 @@ MOD-03 A2 的增长、其他候选清理和原有跨章等范围沿本单继续�
 - [MOD-07 #1825](https://github.com/oZlUche/packsoudc/pull/1825) 候选 collab/mod-07-run-r1，1ba9257d4。[run_food_roast](https://github.com/oZlUche/packsoudc/blob/1ba9257d4fe9b4ef04ad53a4536393b616ea6c46/tests/run/test_mod_07_run.gd#L177-L183) 以同一表达式对照自身，第二组放置未核返回，182 行报 uid 3 已在本容器中。仅留关烤制不改生食的证据缺口。请核两边成功放入且实例与查询一致，以独立预期对照可吃和不可吃样本，验证实际消耗与拒绝不变，保留单烤与全烤断言。未确认游戏故障。
 - [MOD-15 #1824](https://github.com/oZlUche/packsoudc/pull/1824) 候选 collab/mod-15-wealth-views-r1，b0fa88021 与 L1-14 77c255f0d 同目录探针，各退出 0 仍分别残留 51710 / 4374 和 14882 / 4368 个实例 / 资源。请对照两版临时局的释放、重复运行趋势及退出日志，不改结算与支付。仅保留测试清理，未认定实局泄漏。
 
+<a id="qa-1833"></a>
+
+## 12 月 17 日 · 07 与 15 独立补证
+
+[探针、复现步骤和退出日志](../../../reports/testing/2026-12-17-qa-roast-wealth.md)。沿原单补测试证据，未确认玩法故障。
+
+- [#1825](https://github.com/oZlUche/packsoudc/pull/1825) `2bd06c5dc` 已去自比。第二局创建后回第一局放 UID 3 失败，查到旧件。独立分局实测 21 种生肉、蜜瓜、短剑正确。原套件仍须验证放置、身份、可吃与拒绝后的状态。地图与营地 78 项通过，补释放后退出残留消失。
+- [#1824](https://github.com/oZlUche/packsoudc/pull/1824) `b0fa88021` 及 L1-14 `77c255f0d0` 三轮分别每轮 9、2 个临时局仍活。释放后对象数稳定，断言不减。请连同 L1-14 探针补清理并纠正交接完整 SHA。两项待原测试更新再验，不改支付或进食规则。
+
 <a id="marcus-49"></a>
 ### 12 月 17 日 · MOD-17 两版退出清理
 
