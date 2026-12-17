@@ -6,3 +6,4 @@
 - 基线：`collab/mod-05-camp-r1`（#1797 头）→ 分支 `fix/QA-Entrust-Coverage-mod05-arrive-1797-r1` → PR 目标 `collab/mod-05-camp-r1`（勿合并）
 - 写入范围：`core/meta/mod_05/mod05_camp_rules.gd` 同一行、`tests/run/test_mod_05_camp.gd` 断言与对齐用例、委托关到来的 GameFlow 用例；不改 GameFlow 到来路径。证据、本记录、简报。
 - 下次交接点：交 PR 给检验线。
+- 2026-12-17 交件：代码与用例 `c92de5752`；简报 [推进/2026-12-17-claude-QA-Entrust-Coverage-mod05-arrive-1797.md](../../../推进/2026-12-17-claude-QA-Entrust-Coverage-mod05-arrive-1797.md)；等检验线复测。
