@@ -125,3 +125,8 @@ MOD-03 A2 的增长、其他候选清理和原有跨章等范围沿本单继续�
 
 - [MOD-07 #1825](https://github.com/oZlUche/packsoudc/pull/1825) 候选 collab/mod-07-run-r1，1ba9257d4。[run_food_roast](https://github.com/oZlUche/packsoudc/blob/1ba9257d4fe9b4ef04ad53a4536393b616ea6c46/tests/run/test_mod_07_run.gd#L177-L183) 以同一表达式对照自身，第二组放置未核返回，182 行报 uid 3 已在本容器中。仅留关烤制不改生食的证据缺口。请核两边成功放入且实例与查询一致，以独立预期对照可吃和不可吃样本，验证实际消耗与拒绝不变，保留单烤与全烤断言。未确认游戏故障。
 - [MOD-15 #1824](https://github.com/oZlUche/packsoudc/pull/1824) 候选 collab/mod-15-wealth-views-r1，b0fa88021 与 L1-14 77c255f0d 同目录探针，各退出 0 仍分别残留 51710 / 4374 和 14882 / 4368 个实例 / 资源。请对照两版临时局的释放、重复运行趋势及退出日志，不改结算与支付。仅保留测试清理，未认定实局泄漏。
+
+<a id="marcus-49"></a>
+### 12 月 17 日 · MOD-17 两版退出清理
+
+[原候选 #1827](https://github.com/oZlUche/packsoudc/pull/1827) `collab/mod-17-marcus-rules-r1`，代码 d70319b1c，头 bb0e1c237。主线按[复现步骤及退出证据](../../../reports/testing/2026-12-17-marcus-return-gear.md)分别跑 L1-20 本体与 L1-21 4f1d4568b 加同一模块和交件探针。66、24 断言通过，退出码均 0。退出分别遗留 67962 / 11255 个 ObjectDB 实例及 4375 / 5539 个资源，后者另有 PagedAllocator 和 RID 报错。请检验线分别对比原基线与装入模块后的创建、销毁和重复运行，区分宿主、探针与适配层，核清退出日志并保留玩法断言。仅影响两版退出清理结论，未判定玩法失败，不阻塞后续独立卡。

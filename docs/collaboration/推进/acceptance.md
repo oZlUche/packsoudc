@@ -2,6 +2,22 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="marcus-return-gear"></a>
+## 12 月 17 日 · 协防、拾荒与鉴宝换装
+
+[主线实测](../../reports/testing/2026-12-17-marcus-return-gear.md) · [接单顺序](发布/README.md#mod-batches) · [三张新卡](发布/模块化核查与分批改造.md#m22)
+
+**二线**　[T32 #1830](https://github.com/oZlUche/packsoudc/pull/1830) A1 对照通过，继续 A2。个人记录的余量 0 未计 main 已发的 MOD-16、18。交清 T32 后顺接 MOD-16 → MOD-18 → MOD-22，每次只领一张。
+
+- [T30 #1820](https://github.com/oZlUche/packsoudc/pull/1820) 揭晓待选时，返回和 Esc 只提示。显式关闭可收窗，保留原待选，重开继续，不代选或重抽。本趟已用仍可点件和槽看预览，写明已用，禁用揭晓。按钮保留短名，右栏写明真实变化，有可比数值才显示前后值。沿用[前次答复](#role-switches)的展开对照。
+- T32 的预查跟实例。换回 A 恢复其自身资格，加工限制仍有效。用同一处提示“开场盾仍计入，取得后加工过，直伤不计”。A/B/C 跨换装与读回保持稳定，实例号只进证据。撤销一步退一个事件，先卸后穿退两步。以 C 确实进入两张清单为准。
+
+**三线**　[MOD-17 #1827](https://github.com/oZlUche/packsoudc/pull/1827) 两版分别通过玩法对照，退出清理交 [QA-Entrust-Coverage](../qa/未解决区/QA-Entrust-Coverage.md#marcus-49)，同局合流待验。[MOD-19 #1829](https://github.com/oZlUche/packsoudc/pull/1829) 可按隔离演练交接。继续 [MOD-20 #1831](https://github.com/oZlUche/packsoudc/pull/1831) → MOD-21 → MOD-23 → MOD-24。
+
+- 协防与预览用 `combat.marcus_guard`、`items.honor_preview`，缺键沿用旧布尔值，原默认关，不重复设入口。拖动中关掉预览须重拿才恢复，非法落点只清预测，由宿主传真实放置结果。协防按出发快照，本层只存配置，协防标记仍由原服务维护。
+- 发现关闭时临时记满再还原仅限本次演练。一线接入在真实判定前用 `judge_gate` 跳过发现和该次抽取，照常计行走耗时，不改成功次数或重写历史。关闭再试即免费放弃，旧待选在下次移动前处理，读档本身不触发。回访点照记，恢复后从下一战按当时点数算，开场只读 `Mod19Carry.shield`，不补发。
+- 预备关闭照走，不付费，回执写 `pocket_why`。仅关闭发现时，已主动预备的口袋可留到下一次真实判定，展示待用状态并允许取消。不得隐式收费，下次判定复核资格。
+
 <a id="role-switches"></a>
 ## 12 月 17 日 · 角色模块续单与候选交接
 
