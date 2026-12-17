@@ -184,3 +184,8 @@
 [#1731](https://github.com/oZlUche/packsoudc/pull/1731) a1bfa29f5 无头四秒套件 83 项退出 0，结束时 ObjectDB 10479、资源 4836。[输出](../../../reports/testing/evidence/2026-12-17-p07-four-return-trip/results.txt)。沿原单核连续使用，单次退出数值不代表局内增长。
 
 **A2 补证**　4f2bbd73f 独立 UI 套件 44 项退出 0，退出时 ObjectDB 17368、资源 6323。Xvfb 第五帧后退出 0，ObjectDB 11497、资源 5667，另有纹理、RenderingServer 和 RID 日志。[输出节选](../../../reports/testing/evidence/2026-12-17-p07-honor-seed/results.txt)。仍沿本单区分工具清理与连续开关，未判定局内增长。
+
+<a id="marcus-exit"></a>
+### P07-L1-23 A1 · 协防窗返回后的退出样本
+
+[候选 #1737](https://github.com/oZlUche/packsoudc/pull/1737) · `4d90cabf8ff08716b82ef749d9460fcd52b5dce3` · [步骤与证据](../../../reports/testing/2026-12-17-p07-pantheon-marcus.md)。Godot 4.7.1 无头两套件 96 项通过后报 ObjectDB 11390、资源 5595。中文大字窄版从角色组进入协防，加盾、切人、取盾、Esc 回原行，第九帧后有着色器、纹理、RenderingServer 空引用、ObjectDB 1321 与资源 855 的清理日志。两者均退出 0。预期关窗后正常释放。请随本单区分工具退出顺序与重复开窗时的实际残留，当前样本未证明局内累积，不阻塞其他演练。
