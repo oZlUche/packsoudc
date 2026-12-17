@@ -1,8 +1,8 @@
-# 配置清单与工坊适配 · 主线定向核验
+# 配置清单、工坊适配与鉴定双选 · 主线定向核验
 
 2026-12-17 · Godot 4.7.1.stable.official.a13da4feb · [裁决](../../collaboration/推进/acceptance.md#manifest-workshop)
 
-两版分别从对应 SHA 导出项目文件，隔离用户目录，复用导入缓存后分别执行 `godot --headless --import`，均退出 0。下表套件以 `godot --headless --script res://tests/run_tests.gd -- <过滤词>` 运行，计数限定于所列范围。
+各版分别从对应 SHA 导出项目文件，隔离用户目录，复用导入缓存后分别执行 `godot --headless --import`，均退出 0。下表套件以 `godot --headless --script res://tests/run_tests.gd -- <过滤词>` 运行，计数限定于所列范围。
 
 <a id="manifest"></a>
 ## MOD-04 A1 · 清单与面板
@@ -47,3 +47,14 @@ A1 的清单与开关显示通过。[退出清理交原单](../../collaboration/
 | `godot --headless --script res://tools/mod_11_workshop.gd -- --table` | 已列出报价、提交、结清、制作、开发覆盖与面板入口 | 0 |
 
 拒绝与失效报价是预期负例。适配层通过。原服务首次锁位报价与提交、开发设置读取及面板提示仍需 MOD-13 接入并在组合候选验证。Claude 的全量及告警记录见 [工作记录](https://github.com/oZlUche/packsoudc/blob/d787cf548f6473078c9930ec6f61fd0bc00e521c/docs/collaboration/推进/工作中/claude-2/MOD-11.md)，本次未复跑完整回归或告警收集器。两版均未做真人体验、实机验证或阶段放行。
+
+<a id="drawtwo"></a>
+## T30 A1 · 揭晓两条后保留原条
+
+[#1820](https://github.com/oZlUche/packsoudc/pull/1820) · [4cd9c3c7a21478749a898af4c4fd3359ad02754a](https://github.com/oZlUche/packsoudc/commit/4cd9c3c7a21478749a898af4c4fd3359ad02754a) · [题目判定](https://github.com/oZlUche/packsoudc/blob/4cd9c3c7a21478749a898af4c4fd3359ad02754a/core/run/faith/p07_trial_drawtwo.gd) · [三项答复](../../collaboration/推进/acceptance.md#drawtwo-a1)
+
+相对 L2-12 0b4a99540 仅新增本题核心、测试、工具、UID 与记录。亲跑 `test_p07_trial_drawtwo`，1 套 75 项全过，退出 0。另跑 `godot --headless --script res://tools/p07/p07_trial_drawtwo.gd -- --table`，退出 0。
+
+- 预览只读。A 第 1 槽有 3 条，pct 首抽 61.5%，入选 90.8%，另外两项各入选 54.6%。B 第 1 槽有 flat、room，B 第 2 槽只有 flat，返回 s2_few。未持牌拒绝和缺少第二条均属预期负例。
+- 同一起点揭晓 edge、pct。保留 flat 加工数 0，达成。采用第一或第二条分别变为 edge、pct，加工数均为 1，均未达成。工具报告随机流、物品编号和 user:// 不变。
+- A1 核心通过。使用演练样本与真实鉴定模块。A2 关窗读回、键鼠、窄窗和双语仍待交，未验正式物品或实机。

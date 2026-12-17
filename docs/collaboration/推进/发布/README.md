@@ -172,7 +172,7 @@
 | claude-3 | [P07-T28 原地再挑战，只走一步到 B](P07-T28.md) | [已交件 #1763](https://github.com/oZlUche/packsoudc/pull/1763) | `collab/p07-t28-revisit-trial-r1` |
 | claude-3 | [P07-T29 三次预查降低搜索遇敌率](P07-T29.md) | [已交件 #1768](https://github.com/oZlUche/packsoudc/pull/1768) | `collab/p07-t29-searchrisk-trial-r1` |
 | claude-1 | [P07-T17 万神院连续试六种目标](P07-T17.md) | [已交件 #1777](https://github.com/oZlUche/packsoudc/pull/1777) | `collab/p07-t17-six-trials-r1` |
-| claude-2 | [P07-T30 一次鉴定看两条，保留原词条](P07-T30.md) | [已认领 #1820](https://github.com/oZlUche/packsoudc/pull/1820)，独立取 L2-12 | `collab/p07-t30-drawtwo-trial-r1` |
+| claude-2 | [P07-T30 一次鉴定看两条，保留原词条](P07-T30.md) | [已认领 #1820](https://github.com/oZlUche/packsoudc/pull/1820)，[A1 答复](../acceptance.md#drawtwo-a1)，继续 A2 | `collab/p07-t30-drawtwo-trial-r1` |
 | claude-3 | [P07-T31 放弃初选，换另一件鉴定](P07-T31.md) | [已交件 #1774](https://github.com/oZlUche/packsoudc/pull/1774) | `collab/p07-t31-redraw-trial-r1` |
 | claude-2 | [P07-T32 预查后换装，保住开场盾与直伤](P07-T32.md) | T30 交清后接，独立取 L2-12 | `collab/p07-t32-checkedgear-trial-r1` |
 | claude-3 | [P07-T34 用两枚路标赶到六号点](P07-T34.md) | [已交件 #1783](https://github.com/oZlUche/packsoudc/pull/1783) | `collab/p07-t34-waymark-trial-r1` |
