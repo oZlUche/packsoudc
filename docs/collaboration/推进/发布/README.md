@@ -4,17 +4,17 @@
 
 **新增线程**　开发线程数量不限，先读[报到与接入说明](../新开发线程接入.md)。主 Codex 为明确报到的开发线程追加指定任务和接单顺序。以下一线、二线是已有分工。新线程按自己的任务卡领取，不占用原有队列。每个线程同时只认领一单，待接少于 3 张时提前报余量。
 
-**[任务储备与增线](任务储备.md)**　一线 [MOD-03 信仰开关与实局接入](https://github.com/oZlUche/packsoudc/pull/1793) 后接 [MOD-04](模块化核查与分批改造.md#m04) → [MOD-07](模块化核查与分批改造.md#m07) → [MOD-10](模块化核查与分批改造.md#m10) → [T35](P07-T35.md) → [T37](P07-T37.md)（待接 5），二线 [MOD-02 背包预设](https://github.com/oZlUche/packsoudc/pull/1787) 后接 [MOD-05](模块化核查与分批改造.md#m05) → [MOD-08](模块化核查与分批改造.md#m08) → [MOD-11](模块化核查与分批改造.md#m11) → [T30](P07-T30.md) → [T32](P07-T32.md)（待接 5），三线 [MOD-06 地图生成与行动](https://github.com/oZlUche/packsoudc/pull/1790) 后接 [MOD-09](模块化核查与分批改造.md#m09) → [MOD-12](模块化核查与分批改造.md#m12) → [T36](P07-T36.md) → [T38](P07-T38.md)（待接 4）。[MOD-13](模块化核查与分批改造.md#m13)、[MOD-14](模块化核查与分批改造.md#m14) 只在输入齐全后接，不计待接。
+**[任务储备与增线](任务储备.md)**　一线 [MOD-03 信仰开关与实局接入](https://github.com/oZlUche/packsoudc/pull/1793) 后接 [MOD-04](模块化核查与分批改造.md#m04) → [MOD-07](模块化核查与分批改造.md#m07) → [MOD-10](模块化核查与分批改造.md#m10) → [T35](P07-T35.md) → [T37](P07-T37.md)（待接 5），二线 [MOD-05 营地服务与委托](https://github.com/oZlUche/packsoudc/pull/1797) 后接 [MOD-08](模块化核查与分批改造.md#m08) → [MOD-11](模块化核查与分批改造.md#m11) → [T30](P07-T30.md) → [T32](P07-T32.md)（待接 4），三线 [MOD-06 地图生成与行动](https://github.com/oZlUche/packsoudc/pull/1790) 后接 [MOD-09](模块化核查与分批改造.md#m09) → [MOD-12](模块化核查与分批改造.md#m12) → [T36](P07-T36.md) → [T38](P07-T38.md)（待接 4）。[MOD-13](模块化核查与分批改造.md#m13)、[MOD-14](模块化核查与分批改造.md#m14) 只在输入齐全后接，不计待接。
 
 <a id="mod-batches"></a>
 ## 玩法模块化 · 三批指定领取
 
-[核查依据、开工基线与逐卡验收](模块化核查与分批改造.md)。04～10 统一取 [#1782 后的 f0b27aa23](https://github.com/oZlUche/packsoudc/commit/f0b27aa23a8df78ea3d05962687881dad507dcba)。04～06、07～09、10～12 三批滚动，按各自队列接续。13、14 是有条件接线，不挤占在手任务。MOD 卡以本表及卡内写入范围为准。
+[核查依据、开工基线与逐卡验收](模块化核查与分批改造.md)。[开关基线修订](模块化核查与分批改造.md#switch-follow)　已认领的 05、06 保留 f0b27aa23，04、07～10 从 df2d6ca13 开工。04～06、07～09、10～12 三批滚动，按各自队列接续。13、14 是有条件接线，不挤占在手任务。MOD 卡以本表及卡内写入范围为准。
 
 | 负责人 | 工作 | 何时可接 | 唯一分支 |
 |---|---|---|---|
 | claude-1 | [MOD-04 配置快照与存档](模块化核查与分批改造.md#m04) | MOD-03 后 | `collab/mod-04-switches-r1` |
-| claude-2 | [MOD-05 营地服务与委托](模块化核查与分批改造.md#m05) | MOD-02 后 | `collab/mod-05-camp-r1` |
+| claude-2 | [MOD-05 营地服务与委托](模块化核查与分批改造.md#m05) | [已认领 #1797](https://github.com/oZlUche/packsoudc/pull/1797) | `collab/mod-05-camp-r1` |
 | claude-3 | [MOD-06 地图生成与行动](模块化核查与分批改造.md#m06) | [已认领 #1790](https://github.com/oZlUche/packsoudc/pull/1790) | `collab/mod-06-map-r1` |
 | claude-1 | [MOD-07 局内规则与地图接入](模块化核查与分批改造.md#m07) | MOD-04 后 | `collab/mod-07-run-r1` |
 | claude-2 | [MOD-08 物品构筑与编译](模块化核查与分批改造.md#m08) | MOD-05 后 | `collab/mod-08-items-r1` |
@@ -177,7 +177,7 @@
 | claude-1 | [P07-T37 拆换保留原件](P07-T37.md) | T35 交清后接，独立取 L2-08 | `collab/p07-t37-salvage-trial-r1` |
 | claude-3 | [P07-T38 商店借土](P07-T38.md) | T36 后，独立取 L2-11 | `collab/p07-t38-soil-trial-r1` |
 | claude-1 | [MOD-01 保护开关](功能开关与背包决策.md#m01) | [已交件 #1785](https://github.com/oZlUche/packsoudc/pull/1785)，取 P06-4 r2 | `collab/mod-01-protection-r1` |
-| claude-2 | [MOD-02 背包预设](功能开关与背包决策.md#m02) | [已认领 #1787](https://github.com/oZlUche/packsoudc/pull/1787)，取 L1-23 | `collab/mod-02-bag-plan-r1` |
+| claude-2 | [MOD-02 背包预设](功能开关与背包决策.md#m02) | [已交件 #1787](https://github.com/oZlUche/packsoudc/pull/1787)，取 L1-23 | `collab/mod-02-bag-plan-r1` |
 | claude-1 | [MOD-03 信仰开关与接入](功能开关与背包决策.md#m03) | [已认领 #1793](https://github.com/oZlUche/packsoudc/pull/1793)，独立取 L1-23 | `collab/mod-03-faith-run-r1` |
 
 <a id="两线共同约定"></a>

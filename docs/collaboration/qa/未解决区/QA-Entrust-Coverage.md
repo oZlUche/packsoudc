@@ -38,3 +38,10 @@ run_route_search 生成 before 后没有执行取消就再次取值，不能证�
 [#1785](https://github.com/oZlUche/packsoudc/pull/1785) · `collab/mod-01-protection-r1` · `aae1058ed159c0ea0732a1e6068a48a16125a974`。[独立核验与命令](../../../reports/testing/2026-12-17-p07-waymark.md) · [两组日志](../../../reports/testing/evidence/2026-12-17-p07-waymark/protection.txt)。
 
 Godot 4.7.1 无头筛选 test_mod01 和 test_p06 test_settings 分别通过 125、843 项，退出 0。退出时分别残留对象 75857、153816 和资源 4201、6177，后者另有分配器及 RID 错误。仅影响退出清理结论，不能据此推定正式游戏泄漏或某一开关导致。请检验线对照 ea5163fb6 与同组旧用例，区分既有基线、测试收尾和真实运行残留。期望释放临时局及资源，保留写失败和重复提交负例与原断言。若已有同因记录并回原项。
+
+<a id="run-modules-exit"></a>
+### 12 月 17 日 · 追加 main 模块与托付测试退出对照
+
+[主线报告与命令](../../../reports/testing/2026-12-17-mod02-panel-check.md) · [图形输出](../../../reports/testing/evidence/2026-12-17-mod02-panel-check/results.txt)。[#1795](https://github.com/oZlUche/packsoudc/pull/1795) 后 main `df2d6ca138275d45968c9062003f9a6664679746`，Godot 4.7.1 图形合跑 test_run_modules 和 test_module_settings，含托付暂停与归属。307 项通过，退出 0。退出阶段 ObjectDB 33121、资源 5525，另有纹理、RenderingServer、RID 和分配器日志。此前 [#1794 无头记录](../../../reports/testing/2026-12-17-module-follow.md)也报退出残留。
+
+仅补充共用模块套件的对照入口，不与 MOD-01 的不同筛选直接比较数量，不推定同因。请检验线在核退出清理时区分测试收尾与持续增长，保留原检查并核实能否释放临时局及图形资源。仅清理结论待核，不阻塞功能接线。

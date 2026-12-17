@@ -2,6 +2,23 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="bag-to-run"></a>
+## MOD-02 交件 · MOD-03 实局接线
+
+[二线 #1787](https://github.com/oZlUche/packsoudc/pull/1787) 交件头 e5b4731a2，取 [ba77d580d](https://github.com/oZlUche/packsoudc/commit/ba77d580d25ea4deac5ea37fe13a4534a65fef05)。[最终面板核验](../../reports/testing/2026-12-17-mod02-panel-check.md)接续[原判定与三场结果](#bag-plan-02)。二线已接 [MOD-05 #1797](https://github.com/oZlUche/packsoudc/pull/1797)。一线 [MOD-03 #1793](https://github.com/oZlUche/packsoudc/pull/1793) 可接 A2，不等无头输入复测。
+
+1. 本场覆盖失效时先验背包意向，再退原规则。保留失效原因并显示实际采用的来源。明确选择「本场不用」直接按原规则，撤销覆盖才重新取意向。
+2. 同一点换对手也算新遭遇。清除旧覆盖，用新对手的可见事实重算。不能仅凭地点复用旧选择。读回后核对同一遭遇，不能重扣或再问。
+3. 平常在背包预设。实局战前把「只改本场」放在默认收起的可选区，焦点直接给开战，失效也不弹窗。开战锁定后不再要求玩家操作。位置由一线按现有布局安排。
+4. 绑定实例，名称旁沿用稳定的 #编号区分同名件。格位可作辅助提示，重排不改所选实例。换成同名另一件不继承。
+
+一线只取 `core/run/p07/p07_bag_plan.gd` 及 UID 作运行时接口。用 facts_of → resolve → submit_args，按原模块接受的顺序提交。测试按依赖带入对应样例与原测试，演练窗口不充当实局入口。交同一种子三战、同点换敌、读回、撤销及跳过战报的实际结果。无头输入证据沿用 [QA-Trial-Viewport](../qa/未解决区/QA-Trial-Viewport.md#bag-plan-02)。
+
+<a id="switch-follow"></a>
+## 开关设置 · 后续接线基线
+
+[#1794](https://github.com/oZlUche/packsoudc/pull/1794) 与 [#1795](https://github.com/oZlUche/packsoudc/pull/1795) 已合入 main。现有 16 项按[开发版面板和续玩规则](发布/模块化核查与分批改造.md#switch-follow)接续，撤销 MOD-04 仅五项可暂停的旧限制。保留 P06 战败保护候选的出发快照及已锁定战斗的输入。开发版切换不改变玩家版默认值。[QA-Entrust-Coverage](../qa/未解决区/QA-Entrust-Coverage.md#run-modules-exit) 仅跟进退出清理。其他功能仍逐卡验证。
+
 <a id="protection-01"></a>
 ## MOD-01 · 保护组合交接，接 MOD-03
 
