@@ -1,0 +1,8 @@
+Godot 4.7.1，HOME/TMPDIR=/tmp/gtv3，分支 fix/QA-Trial-Viewport-P3-r1
+- /test_stone_chips.gd（修后）：通过 76 项断言，1 个套件
+- 同套件，只还原 ui/widgets/stone_chip.gd（修前）：2 / 76 失败
+  ✗ small「探 1」内宽 31 ≥ 宋体 32、粗体 31
+  ✗ large「探 1」内宽 39 ≥ 宋体 40、粗体 39
+- bash tools/test.sh --full：通过 62042 项断言，450 个套件，SCRIPT ERROR 0；退出 1 来自两项基线
+  · 静态警告 3 条 INTEGER_DIVISION（tools/field_kit/bake.gd:21/24/45）
+  · test_p07_earth_trial_ui 5 条「Attempting to make child window exclusive」ERROR；基线 937d14acf 单跑该套件同样 5 条
