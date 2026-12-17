@@ -375,6 +375,76 @@ static func O_cap() -> int:
 	return O.CAP
 
 
+## 地图上找 X—A—E—B：E 是可侦察的固定战点，A、B 是 E 旁边两处给暗记的点，X 是 A 的另一个邻点
+static func _quad(run: RunState) -> Array:
+	for eid in run.map.node_ids():
+		var e := run.map.get_node(eid)
+		if not P07AndreusTen.target_ok(run, e) or NodeEvents.effective_type(e) != &"battle":
+			continue
+		var ok: Array[MapNode] = []
+		for nid in run.map.neighbors(eid):
+			var n := run.map.get_node(nid)
+			if not NodeEvents.effective_type(n) in P07AndreusTen.NOT_MARK and not n.is_visited() and nid != run.travel.current_id:
+				ok.append(n)
+		if ok.size() < 2:
+			continue
+		for xid in run.map.neighbors(ok[0].id):
+			if xid != eid and xid != ok[1].id:
+				return [run.map.get_node(xid), ok[0], e, ok[1]]
+	return []
+
+
+## 走一步到 [param id]，把那里弹的非战事件收掉（战点等着的一场留着）
+static func _step(f: GameFlow, id: int) -> bool:
+	if not f.run.step_to(id):
+		return false
+	f.run.events.pending.clear()
+	f.run.events.held_option = {}
+	f.resume()
+	return true
+
+
+static func run_map_return(t: TestCase) -> void:
+	t.begin("P07-L1-18 A2 · 地图对照 A—E—B：在 A 探头后进 E 逃跑留点，走到合格的 B 再回 E：暗记由 1 变 2，照付两步，探头不刷新也不能补")
+	var c := _content()
+	var f := E._begin(c, &"andreus", true)
+	if f == null:
+		t.check(false, "开局")
+		return
+	var run := f.run
+	var q := _quad(run)
+	if q.is_empty():
+		t.check(false, "找到 X—A—E—B")
+		return
+	var a: MapNode = q[1]
+	var tgt: MapNode = q[2]
+	var b: MapNode = q[3]
+	_hold(run, ["01P4", "01S3"])
+	_put_at(f, q[0])
+	P07AndreusTen.on_taken(run, "01P4")
+	t.check(_step(f, a.id), "X → A")
+	t.eq(P07AndreusTen.marks(run, tgt), 1, "首次走到 A：暗记 1")
+	t.eq(f.ten_probe(tgt.id, 1), "", "在 A 探头 1")
+	t.eq(P07AndreusTen.insight(run, tgt), 2, "洞察 2")
+	t.check(run.step_to(tgt.id), "A → E")
+	f.resume()
+	t.eq(f.screen, GameFlow.Screen.PREBATTLE, "E：战前屏")
+	var res := f.escape_battle(f.escape_view())
+	t.eq([bool(res["ok"]), String(res["outcome"])], [true, L.O_STAY], "免费必逃，留在 E")
+	var clock0 := run.travel.clock.total
+	t.check(run.travel.available_moves().has(b.id) and _step(f, b.id), "E → B")
+	t.eq([P07AndreusTen.marks(run, tgt), P07AndreusTen.probe_paid(run, tgt)], [2, 1], "首次走到 B：暗记 2，探头仍是 1（不刷新）")
+	t.eq(P07AndreusTen.probe_why(run, tgt, 1), P07AndreusTen.X_ACTED, "站在 B 旁边：对它出过手，不能再探")
+	t.check(run.step_to(tgt.id), "B → E")
+	f.resume()
+	t.eq(run.travel.clock.total - clock0, 2, "来回照付两步")
+	t.eq([P07AndreusTen.marks(run, tgt), P07AndreusTen.probe_paid(run, tgt), P07AndreusTen.insight(run, tgt)], [2, 1, 3],
+		"回到 E：暗记 2 + 探头 1 = 洞察 3")
+	t.eq(f.screen, GameFlow.Screen.PREBATTLE, "敌人仍在：又到战前屏")
+	var back := E._back(run)
+	t.eq([P07AndreusTen.marks(back, tgt), P07AndreusTen.probe_paid(back, tgt)], [2, 1], "读回原样")
+
+
 static func run_off(t: TestCase) -> void:
 	t.begin("P07-L1-18 A1 · 开关关着：没有记录、不记暗记、不探、不给趁乱脱身、不改偷袭与首动")
 	var c := _content()
