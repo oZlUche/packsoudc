@@ -127,6 +127,69 @@ static func run_extract_all_off(t: TestCase) -> void:
 	S.cleanup(PREFIX + "ext_on")
 
 
+## 一局走一步再撤离（正式局）或原地撤离（0 步 = 非正式局），结算
+static func _extract(t: TestCase, f: GameFlow, c: TestSupport.Content, seed_: int, walk: bool) -> RunState:
+	var s := f.begin_direct(c.chapter, seed_)
+	if s == null:
+		t.check(false, "开局")
+		return null
+	f.pick_spawn(s.map.entry_ids[0])
+	if walk:
+		f.step_to(s.map.neighbors(s.map.entry_ids[0])[0])
+		S.settle(f)
+	s.force_extract()
+	f._settle_run()
+	return s
+
+
+## QA-Entrust-Coverage#mod10-a2：委托关着，到来照 MOD-10 必需表只记一次 —— 正式局到、非正式局不到、重复吸收不再到、关后重开不补
+static func run_arrive_commissions_off(t: TestCase) -> void:
+	t.begin("MOD-10 · 委托关：正式局照常到来并给起始声望；非正式局不到；同一局重复吸收不再到；重开委托不补也不重复")
+	ItemInstance.reset_uid_counter()
+	var c := GF._content()
+	var seed_ := int(GF._seed_with(c, &"battle").get("seed", 3))
+	var off := func(key: String) -> bool: return key != M.KEY_COMMISSIONS
+	var on := _flow(c, "arr_on", false)
+	var f := _flow(c, "arr_off", false)
+	f.settle_switch = off
+	var casual := _flow(c, "arr_casual", false)
+	casual.settle_switch = off
+	_extract(t, casual, c, seed_, false)
+	t.check(casual.result != null and not casual.formal_run(), "原地撤离：非正式局")
+	t.eq(casual.meta.commissions.arrived, {}, "非正式局：没有谁到来")
+	var runs := []
+	for fl: GameFlow in [on, f]:
+		runs.append(_extract(t, fl, c, seed_, true))
+	t.check(f.formal_run() and on.formal_run(), "走过一步再撤离：正式局")
+	t.check(not f.last_arrived.is_empty(), "委托关也到来：%s" % [f.last_arrived])
+	t.eq(f.last_arrived, on.last_arrived, "和委托开时到来的是同几方")
+	t.eq(f.meta.commissions.arrived, on.meta.commissions.arrived, "到来记录（第几局）一致")
+	t.eq(f.meta.commissions.rep, on.meta.commissions.rep, "起始声望一致")
+	t.check(f.last_commissions.is_empty(), "委托关：本局进度不汇入（可选步骤照旧跳过）")
+	var book := f.meta.commissions.to_dict().duplicate(true)
+	var settled := f.meta.settled_runs.duplicate()
+	f.result = null
+	f._settled = false
+	f._settle_run()     # 同一局再吸收一遍（重启后重新结算的路径）
+	t.check(bool(f.last_absorbed.get("duplicate", false)), "重复吸收被认出")
+	t.eq(f.last_arrived, [] as Array[StringName], "重复吸收：不再到来")
+	t.eq(f.meta.commissions.to_dict(), book, "重复吸收：声望、到来、委托簿都不动")
+	t.eq(f.meta.settled_runs, settled, "重复吸收：结算记录不加")
+	f.settle_switch = Callable()     # 重开委托
+	_extract(t, f, c, seed_ + 1, true)
+	t.check(f.formal_run(), "重开后又一局正式局")
+	t.eq(f.last_arrived, [] as Array[StringName], "重开后：已到的不再到来")
+	for k in book["arrived"]:
+		t.eq(f.meta.commissions.arrived[k], book["arrived"][k], "%s 到来局数不变" % k)
+	for k in book["rep"]:
+		t.check(int(f.meta.commissions.rep[k]) >= int(book["rep"][k]), "%s 声望没被起始值重置" % k)
+	for r in runs + [f.run, on.run, casual.run]:
+		if r is RunState:
+			(r as RunState).dispose()
+	for tag in ["arr_on", "arr_off", "arr_casual"]:
+		S.cleanup(PREFIX + tag)
+
+
 static func run_battle_points(t: TestCase) -> void:
 	t.begin("MOD-10 · 战后写点：回放、伤害统计关了不写，开着照写；战斗与战利品照旧")
 	ItemInstance.reset_uid_counter()
