@@ -27,15 +27,15 @@ const TEXT := {
 	"badge": {"zh": "仅演练，不影响正式出征 · 不计分、不发奖 · 不抽取遇敌", "en": "Practice only · no score or reward · no encounter is drawn"},
 	"g_sample": {"zh": "样本", "en": "Sample"},
 	"sm_main": {"zh": "原题", "en": "Main"},
-	"sm_both": {"zh": "双样 + 避险", "en": "Two samples + Steer clear"},
-	"sm_none": {"zh": "没有避险", "en": "No Steer clear"},
+	"sm_both": {"zh": "双样 + 行家", "en": "Two samples + Expert"},
+	"sm_none": {"zh": "没有行家", "en": "No Expert"},
 	"sm_carry": {"zh": "上一章看过 B", "en": "B seen last chapter"},
 	"known": {"zh": "已知：第 1 章，持有 %s，本章还剩 3 次预查，还没有预查过。两把同名骨质阔剑是两件，编号不同。", "en": "Known: chapter 1, holding %s, three prechecks left this chapter, none made yet. The two bone broadswords of one name are two pieces with different ids."},
 	"known_both": {"zh": "已知：第 1 章，持有 %s 和 %s；双样一次可看同一件的两个槽。只作对照。", "en": "Known: chapter 1, holding %s and %s; Two samples looks at two slots of one piece at once. Compared only."},
-	"known_none": {"zh": "已知：第 1 章，没有【避险】；预查照常，遇敌率不变。只作对照。", "en": "Known: chapter 1, no Steer clear; prechecks work as usual, the chance does not change. Compared only."},
+	"known_none": {"zh": "已知：第 1 章，没有%s；预查照常，遇敌率不变。只作对照。", "en": "Known: chapter 1, no %s; prechecks work as usual, the chance does not change. Compared only."},
 	"known_carry": {"zh": "已知：另一份演练里第 1 章只看过 B 的 0 号槽，现在到了第 2 章，预查恢复为 3 次。只作对照。", "en": "Known: in another copy only slot 0 of B was seen in chapter 1; now chapter 2, three prechecks again. Compared only."},
 	"g_pieces": {"zh": "装备（点一件，再点槽位）", "en": "Pieces (pick one, then its slots)"},
-	"piece": {"zh": "%s %s · 编号 %s", "en": "%s %s · id %s"},
+	"piece": {"zh": "%s · 编号 %s", "en": "%s · id %s"},
 	"piece_line": {"zh": "%s：可预查槽 %s · 本章看过 %s", "en": "%s: slots to precheck %s · seen this chapter %s"},
 	"g_slots": {"zh": "%s 的槽位", "en": "Slots of %s"},
 	"slot": {"zh": "%s 号槽", "en": "Slot %s"},
@@ -62,19 +62,19 @@ const TEXT := {
 	"r_orig": {"zh": "原样（同样的牌，本章没有预查）：", "en": "Original (same cards, no precheck this chapter):"},
 	"r_mine": {"zh": "你的预查：", "en": "Your prechecks:"},
 	"r_empty": {"zh": "还没有动作。", "en": "Nothing done yet."},
-	"l_check": {"zh": "%s · %s：%s · 花 %s 次，剩 %s 次 · 避险 %s → %s 个百分点", "en": "%s · %s: %s · spent %s, left %s · Steer clear %s → %s points"},
+	"l_check": {"zh": "%s · %s：%s · 花 %s 次，剩 %s 次 · %s减 %s → %s 个百分点", "en": "%s · %s: %s · spent %s, left %s · %s cut %s → %s"},
 	"l_again": {"zh": "%s · %s：%s · 再看一次，不花次数，剩 %s 次", "en": "%s · %s: %s · a look again, free, left %s"},
-	"l_chapter": {"zh": "进入第 %s 章：预查恢复为 %s 次，避险清零", "en": "Chapter %s: prechecks back to %s, Steer clear reset"},
+	"l_chapter": {"zh": "进入第 %s 章：预查恢复为 %s 次，%s清零", "en": "Chapter %s: prechecks back to %s, %s cut reset"},
 	"slots": {"zh": "%s 号槽", "en": "slot %s"},
 	"r_counted": {"zh": "本章计入的件：%s", "en": "Pieces counted this chapter: %s"},
 	"r_unlooked": {"zh": "还没看搜索风险。", "en": "The search risk is not looked at yet."},
 	"r_risk_o": {"zh": "原样：第 %s 次普通搜索遇敌 %s", "en": "Original: ordinary search %s, encounter %s"},
 	"r_risk_m": {"zh": "现在：第 %s 次普通搜索遇敌 %s", "en": "Now: ordinary search %s, encounter %s"},
-	"r_fall": {"zh": "降了 %s 个百分点（相当于原值的 %s）", "en": "Down %s points (%s of the original)"},
+	"r_fall": {"zh": "降了 %s 个百分点（相当于原值的 %s）", "en": "Percentage points down: %s (%s of the original)"},
 	"v_met": {"zh": "达成：同一次普通搜索遇敌率降了 3 个百分点。", "en": "Met: the same ordinary search's chance is down 3 points."},
 	"v_not": {"zh": "还差：%s", "en": "Not yet: %s"},
 	"g_look": {"zh": "还没看搜索风险", "en": "the search risk is not looked at"},
-	"g_fall": {"zh": "只降了 %s 个百分点，差 %s 个", "en": "down %s points only, %s short"},
+	"g_fall": {"zh": "只降了 %s 个百分点，差 %s 个", "en": "percentage points down: %s, short by %s"},
 	"r_compare": {"zh": "对照（不判题）：原样 %s；现在 %s；%s。", "en": "Compared (no verdict): original %s; now %s; %s."},
 	"r_replay": {"zh": "同一次确认，回到第一次结果，没有再扣次数或再计一件", "en": "The same confirm: the first result again, nothing spent or counted again"},
 	"r_old_confirm": {"zh": "上一章的确认，本章不认", "en": "A confirm from an earlier chapter; refused"},
@@ -86,7 +86,7 @@ const TEXT := {
 	"h_title": {"zh": "提示 %s / 2", "en": "Hint %s / 2"},
 	"h_met": {"zh": "已经达成。", "en": "Met already."},
 	"h_compare": {"zh": "这个样本只作对照。", "en": "This sample is compared only."},
-	"h_short": {"zh": "还差 %s 个百分点；本章还剩 %s 次预查。", "en": "%s points short; prechecks left this chapter: %s."},
+	"h_short": {"zh": "还差 %s 个百分点；本章还剩 %s 次预查。", "en": "Percentage points still short: %s; prechecks left this chapter: %s."},
 	"h_piece": {"zh": "同一章里按「件」计：同一件看几个槽、看几次都只算一件；再看一次不算新的一件。每多一件不同的装备降 1 个百分点，最多 %s 个。", "en": "Within one chapter it counts by piece: however many slots or looks, one piece counts once; a look again is no new piece. Each different piece takes 1 point off, %s at most."},
 }
 
@@ -380,7 +380,8 @@ static func letter(key: String) -> String:
 
 
 static func piece_name(p: Dictionary) -> String:
-	return tx("piece") % [W.item_name(String(p["id"])), letter(String(p["key"])), str(int(p["uid"]))]
+	var lt := letter(String(p["key"]))
+	return tx("piece") % [W.item_name(String(p["id"])) + (" " + lt if lt != "" else ""), str(int(p["uid"]))]
 
 
 static func slots_text(slots: Array) -> String:
@@ -414,7 +415,7 @@ func _piece_of(key: String) -> Dictionary:
 
 func row_line(row: Dictionary) -> String:
 	if String(row["kind"]) == "chapter":
-		return tx("l_chapter") % [str(int(row["ch"])), str(int(row["left"]))]
+		return tx("l_chapter") % [str(int(row["ch"])), str(int(row["left"])), W.card_name(R.P4)]
 	var p := _piece_of(String(row["key"]))
 	var nm := piece_name(p) if not p.is_empty() else String(row["key"])
 	var sl := tx("slots") % slots_text(row["slots"])
@@ -424,7 +425,8 @@ func row_line(row: Dictionary) -> String:
 	var seen := sep().join(affs) if not affs.is_empty() else tx("none")
 	if bool(row["again"]):
 		return tx("l_again") % [nm, sl, seen, str(int(row["left"]))]
-	return tx("l_check") % [nm, sl, seen, str(int(row["cost"])), str(int(row["left"])), str(int(row["cut_from"])), str(int(row["cut_to"]))]
+	return tx("l_check") % [nm, sl, seen, str(int(row["cost"])), str(int(row["left"])), W.card_name(R.P4),
+		str(int(row["cut_from"])), str(int(row["cut_to"]))]
 
 
 func counted_text() -> String:
@@ -542,7 +544,7 @@ func _known() -> String:
 		T.SM_BOTH:
 			return tx("known_both") % [W.card_name(R.P2), W.card_name(R.P4)]
 		T.SM_NONE:
-			return tx("known_none")
+			return tx("known_none") % W.card_name(R.P4)
 		T.SM_CARRY:
 			return tx("known_carry")
 	return tx("known") % W.card_name(R.P4)

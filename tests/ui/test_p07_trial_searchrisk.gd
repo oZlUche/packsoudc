@@ -44,7 +44,7 @@ static func _checks(w: P07TrialSearchriskWindow, steps: Array) -> void:
 
 
 static func frame_searchrisk_flow(t: TestCase, root: Window) -> void:
-	t.begin("P07-T29 · 鉴宝师三次预查降搜索遇敌率演练窗（中、英）：开窗第 1 章、08P4、剩 3 次、原样 10%%、未看风险；装备与槽位键，确认前只给花费；卡面各行按真实键执行，按 p4_cut、计件与真实降幅交叉判题；鸢盾 0 号槽被拒不扣次；取消不扣；重发与上一章确认不重复计；换章恢复次数、旧槽变再看；A2 样本只对照；退一步、重开、换样本从头重放；两级提示；返回与 Esc 交回焦点；编号和随机流不动")
+	t.begin("P07-T29 · 鉴宝师三次预查降搜索遇敌率演练窗（中、英）：开窗第 1 章、08P4、剩 3 次、原样 10%、未看风险；装备与槽位键，确认前只给花费；卡面各行按真实键执行，按 p4_cut、计件与真实降幅交叉判题；鸢盾 0 号槽被拒不扣次；取消不扣；重发与上一章确认不重复计；换章恢复次数、旧槽变再看；A2 样本只对照；退一步、重开、换样本从头重放；两级提示；返回与 Esc 交回焦点；编号和随机流不动")
 	var keep := UiText.lang
 	for lang in ["zh", "en"]:
 		UiText.lang = lang
@@ -102,7 +102,7 @@ static func frame_searchrisk_flow(t: TestCase, root: Window) -> void:
 		t.check(w.message == W.reason(T.W_REPLAY) and (w.trial["acts"] as Array).size() == 3, "%s：同一次确认再发：不重复计" % lang)
 		_press(w.chapter_key)
 		r = w.result()
-		t.check(int(r["ch"]) == 2 and int(r["left"]) == 3 and int(r["risk"]["cut"]) == 0, "%s：进入第 2 章：恢复 3 次、避险清零" % lang)
+		t.check(int(r["ch"]) == 2 and int(r["left"]) == 3 and int(r["risk"]["cut"]) == 0, "%s：进入第 2 章：恢复 3 次、行家减幅清零" % lang)
 		_press(w.resend_key)
 		t.check(w.message == W.reason(T.W_OLD) and (w.trial["acts"] as Array).size() == 4, "%s：上一章的确认在新章不认" % lang)
 		_press(w.piece_keys["sw_a"])
@@ -114,12 +114,12 @@ static func frame_searchrisk_flow(t: TestCase, root: Window) -> void:
 		_checks(w, [["sw_b", [0, 1]]])
 		_press(w.look_key)
 		t.check(w.result()["state"] == T.ST_COMPARE and int(w.result()["risk"]["cut"]) == 1 and w.report_text().contains(w.compare_line()),
-			"%s：双样 + 避险：B 两槽只算一件，只对照" % lang)
+			"%s：双样 + 行家：B 两槽只算一件，只对照" % lang)
 		_press(w.sample_keys[T.SM_NONE])
 		_checks(w, T.ROUTES["a0_b1_k1"])
 		_press(w.look_key)
-		t.check(float(w.result()["risk"]["now"]) == 10.0 and w.result()["state"] == T.ST_COMPARE and w.list_text().contains(W.tx("known_none")),
-			"%s：没有避险：三件也不降" % lang)
+		t.check(float(w.result()["risk"]["now"]) == 10.0 and w.result()["state"] == T.ST_COMPARE and w.list_text().contains(W.tx("known_none") % W.W.card_name(R.P4)),
+			"%s：没有行家：三件也不降" % lang)
 		_press(w.sample_keys[T.SM_CARRY])
 		_checks(w, [["sw_b", [1]]])
 		t.check(int(w.result()["ch"]) == 2 and int(w.result()["risk"]["cut"]) == 1 and int(w.result()["left"]) == 2, "%s：上一章看过 B 0，换章后 B 1 计入" % lang)
