@@ -249,9 +249,10 @@ static func confirm(s0: Dictionary, act: String, q: Dictionary = {}) -> Dictiona
 	var step := L.request(s0["led"], sent)
 	var r := _adopt(s0, step)
 	var s: Dictionary = r["state"]
-	s["q"] = sent.duplicate()
 	if q.is_empty():
 		s["n"] = int(s["n"]) + 1
+	if bool(r["ok"]):
+		s["q"] = sent.duplicate()     # the last request the ledger took (a refused one is never resent)
 	var res: Dictionary = r["res"]
 	if not bool(r["ok"]) or bool(res.get("replay", false)):
 		return {"ok": bool(r["ok"]), "why": String(r["why"]), "state": s, "res": res}
