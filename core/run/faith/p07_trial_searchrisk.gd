@@ -116,16 +116,16 @@ static func apply(p: P07AppraiserCheckPractice, a: Array, done: Dictionary, seq:
 				return {"kind": kind, "why": W_OLD if int(done[id]["ch"]) != p.chapter() else W_REPLAY}
 			var uid := p.uid_of(String(a[1]))
 			var slots: Array = a[2]
-			var look := p.check_look(uid, slots)
+			var seen := p.check_look(uid, slots)
 			var from := R.p4_cut(p.record, p.held())
 			var why := p.check(uid, slots)
 			if why != R.X_OK:
 				return {"kind": kind, "why": why}
 			var affs: Array = []
-			for r in look["rows"]:
+			for r in seen["rows"]:
 				affs.append(String((r as Dictionary)["aff"]))
 			return {"kind": kind, "why": W_OK, "row": {"seq": seq + 1, "kind": kind, "key": String(a[1]), "uid": uid,
-				"slots": slots.duplicate(), "again": bool(look["again"]), "cost": int(look["cost"]), "left": p.left(),
+				"slots": slots.duplicate(), "again": bool(seen["again"]), "cost": int(seen["cost"]), "left": p.left(),
 				"cut_from": from, "cut_to": R.p4_cut(p.record, p.held()), "aff": affs, "ch": p.chapter()}}
 		"chapter":
 			var why := p.next_chapter()
@@ -190,8 +190,8 @@ static func preview(t: Dictionary) -> Dictionary:
 	if String(t["key"]) == "" or (t["slots"] as Array).is_empty():
 		return {"why": W_NO_PICK, "cost": 0, "again": false}
 	var p: P07AppraiserCheckPractice = run(String(t["sample"]), t["acts"])["p"]
-	var look := p.check_look(p.uid_of(String(t["key"])), t["slots"])
-	return {"why": String(look["why"]), "cost": int(look["cost"]), "again": bool(look["again"])}
+	var seen := p.check_look(p.uid_of(String(t["key"])), t["slots"])
+	return {"why": String(seen["why"]), "cost": int(seen["cost"]), "again": bool(seen["again"])}
 
 
 ## Confirm the chosen precheck under a new confirm id (c1, c2, …)
@@ -330,7 +330,8 @@ static func judge(rk: Dictionary, looked: bool) -> Dictionary:
 	var cut := int(rk["cut"])
 	var n := (rk["counted"] as Array).size()
 	var fall := float(rk["fall"])
-	var agree := cut == mini(n, GOAL) and is_equal_approx(fall, float(cut))
+	var want := mini(n, GOAL) if bool(rk["p4"]) else 0
+	var agree := cut == want and is_equal_approx(fall, float(cut))
 	if not (cut >= GOAL and n >= GOAL and fall >= float(GOAL) - 0.0001):
 		gaps.append(G_FALL)
 	return {"state": ST_MET if gaps.is_empty() else ST_NOT_YET, "gaps": gaps, "agree": agree, "short": maxf(0.0, float(GOAL) - fall)}
@@ -365,16 +366,20 @@ static func snapshot(t: Dictionary) -> Dictionary:
 	return r
 
 
-## One of the card's rows on the main sample at k
-static func route(id: String, k := 0) -> Dictionary:
+## One of the card's rows on the main sample, confirmed act by act (not looked yet)
+static func route_trial(id: String) -> Dictionary:
 	var t := fresh()
 	for step in ROUTES[id]:
 		t = choose(t, String(step[0]))["trial"]
 		for s in step[1]:
 			t = toggle_slot(t, int(s))["trial"]
 		t = confirm(t)["trial"]
-	t = look(t, k)["trial"]
-	return result(t)
+	return t
+
+
+## One of the card's rows on the main sample, looked at search index k
+static func route(id: String, k := 0) -> Dictionary:
+	return result(look(route_trial(id), k)["trial"])
 
 
 ## Hints by level: [[key, args], …]. Level 1: how many points are short and how many prechecks are left; level 2: in one
