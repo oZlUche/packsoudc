@@ -138,3 +138,12 @@ Godot 4.7.1 执行 `--headless --script res://tools/p07/p07_trial_casework.gd --
 [开发 #1787](https://github.com/oZlUche/packsoudc/pull/1787) · `collab/mod-02-bag-plan-r1` · `4ed975129708f9ae6c3812ad74d807aa53e4b18e`。[主线报告](../../../reports/testing/2026-12-17-p07-waymark.md) · [原始输出](../../../reports/testing/evidence/2026-12-17-p07-waymark/bag.txt)。
 
 Godot 4.7.1 执行 `--headless --script res://tests/run_tests.gd -- test_p07_bag_plan`，1323 项通过，退出 0，仍有 8 条 det == 0，首帧指向 tests/ui/test_p07_bag_plan.gd:58 的 _key。图形中文大字面板回放 24 步匹配。仅无头界面送键证据有缺口。请检验线在该候选核送键时的实际窗口与变换，保留原按下、释放、焦点和断言，预期无变换错误。与 T21、T27 分开复测，后续若已有修正直接验对应 SHA，无需重复修复。
+
+<a id="shared-input"></a>
+### 12 月 17 日 · T27 交件与共用送键安排
+
+[fix-02 #1796](https://github.com/oZlUche/packsoudc/pull/1796) 报代码 976c9992e，最新头 49cef79a3 另补测试 UID，仍回 `collab/p07-t27-casework-trial-r1`。请在此头核原单两处送键、焦点、回放和负例，保留原有覆盖。当前仅有修复线自测，待检验 Codex 独立结论。共用辅助不并入本次修复。
+
+采纳该 PR 建议，沿本单由检验线协调 fix-02 在手项交清后接续，同范围若已有人接手则沿原认领。独立分支 `fix/qa-trial-viewport-shared-input-r1` 从 main 起，PR 回 main。仅新增 `tests/support/headless_window.gd` 及 UID、专属测试和回放样例、交件记录，先核已有等价辅助。仅供开发验证，不改游戏窗口、正式输入和导出。交付后给出依赖清单和固定提交供其他分支按需取用。
+
+按[送键规范](../../推进/验证方式.md#window-input)，套件和回放各走同一辅助。覆盖无头退化窗恢复、正常窄窗保持、无效变换拒绝、关闭重开及焦点。保留禁用恢复后能捕获退化的负例。已修 T12、T16、T21 和本次 T27 不批量回改。MOD-02 原单按实际基线独立处理，不等待辅助。检验线负责验收与后续复测。
