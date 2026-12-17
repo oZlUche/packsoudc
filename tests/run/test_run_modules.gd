@@ -48,6 +48,18 @@ static func _content() -> Dictionary:
 		"chapter": load(ContentPaths.asset_file("chapters", "free_mode")) as ChapterDef}
 
 
+## QA-Entrust-Coverage#qa-1799：用例自己开的局（含读回的、流程手上的）用完就放掉 ——
+## 局与模块、hook、信号 lambda 成环，引用计数放不掉；正式游戏换局时 [GameFlow] 会放，测试里没人放就每轮漏一整份。同一局只放一次
+static func _drop(runs: Array) -> void:
+	var seen := {}
+	for r in runs:
+		if r is GameFlow:
+			r = (r as GameFlow).run
+		if r is RunState and not seen.has(r):
+			seen[r] = true
+			(r as RunState).dispose()
+
+
 static func run_install_and_save(t: TestCase) -> void:
 	t.begin("101 第 0 刀 · 章节清单里的模块：开局装上（骨架都造好了）、订阅到生命周期信号、存进 modules[id]、读档拿回同一份")
 	var c := _content()
@@ -99,11 +111,13 @@ static func run_install_and_save(t: TestCase) -> void:
 	var back := RunState.from_dict(saved, chapter_back, c["items"], c["enemies"], c["sets"])
 	t.not_null(back, "读得回来")
 	if back == null:
+		_drop([run])
 		return
 	t.eq(fake_back.restored, {"steps": fake.steps}, "restore 收到的就是存下去那一份")
 	t.eq(fake_back.steps, fake.steps, "状态接上了")
 	t.eq(fake_back.installs, 1, "读档也装了一次")
 	t.check(back.module(&"fake_test") == fake_back, "读回来的一局里是新那个对象")
+	_drop([run, back])
 
 
 static func run_safe_module(t: TestCase) -> void:
@@ -121,6 +135,7 @@ static func run_safe_module(t: TestCase) -> void:
 	var safe := SafeModule.of(run)
 	t.not_null(safe, "默认清单（RunModules.standard）里有保险箱")
 	if safe == null:
+		_drop([run])
 		return
 	t.eq(safe.inventory.id, SafeModule.CONTAINER_ID, "容器 id 还是 092 那个 3（存档按它认）")
 	t.check(safe.is_open(), "一开始能开")
@@ -153,6 +168,7 @@ static func run_safe_module(t: TestCase) -> void:
 		t.is_null(SafeModule.of(run2), "没列保险箱 = 这一局没有")
 		var r := RunResult.settle(run2)
 		t.check(r == null or r.safe_items.is_empty(), "结算也不认为有保险箱里的东西")
+	_drop([run, run2])
 
 
 static func run_registry_and_content(t: TestCase) -> void:
@@ -216,6 +232,7 @@ static func run_module_roster(t: TestCase) -> void:
 	if back != null:
 		for mid in ids:
 			t.check(back.module(mid) != null, "读回来的一局里也有 %s" % mid)
+	_drop([run, back])
 
 
 static func run_switches(t: TestCase) -> void:
@@ -433,4 +450,5 @@ static func run_config_restart(t: TestCase) -> void:
 	third.settings = GameSettings.load_from(third.settings_path)
 	t.check(third.continue_run(), "再次重启")
 	t.eq(LevelModule.of(third.run).xp, 11.0, "恢复原经验")
+	_drop([s, f, second, third])
 	support.cleanup(prefix)
