@@ -1235,3 +1235,7 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-16 · P07-L1-13 万神院分组演练与原位返回（claude-1）
 
 - A1 找到想练的玩法：可测 `1d0d9738c`，PR [#1630](https://github.com/oZlUche/packsoudc/pull/1630) → `collab/p07-l1-06-pantheon-play-r1`，简报 [2026-12-16-claude-1-P07-L1-13-groups.md](2026-12-16-claude-1-P07-L1-13-groups.md)，v12.13。A2 开发中。
+
+## 2026-12-17 · P07-L1-23 万神院里试协防与军功牌 A1 + A2（claude-1）
+
+- A1 可测 `4d90cabf8`（全量 75772/507 仅基线），A2 可测 `31129cc73`（图 68 张），PR [#1737](https://github.com/oZlUche/packsoudc/pull/1737) → `collab/p07-l1-13-pantheon-groups-r1`，简报 [2026-12-17-claude-1-P07-L1-23-marcus-practice.md](2026-12-17-claude-1-P07-L1-23-marcus-practice.md)。角色组并列马库斯两项（仅演练），从目录实际打开 L2-19 协防窗（add_up）与 L2-20 军功牌窗（into_bag），两窗各用各的副本，关掉回原行；缺项、开关关闭、重复按、关整组目录都不留死按钮；连练后同种子出征不变。本线还剩 T07 → T19。
