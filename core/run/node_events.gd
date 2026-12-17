@@ -639,7 +639,7 @@ func _battle_at(node: MapNode, type: StringName, content: Dictionary, kind: Stri
 func _can_fight(content: Dictionary) -> bool:
 	if content.is_empty() or not hooks.has(&"player_spec"):
 		return false
-	return EnemyKit.spec_of(content, enemies, pool, items) != null
+	return EnemyKit.spec_of(content, enemies, pool, items, true) != null     # QA-Enemy-Preview-UID r2：只问打不打得起来，不占正式编号
 
 
 ## 打完这一场接着做的事：节点的战斗把点标用过。搜索遭遇（091，作者定）：**打赢了会话接着开、还能再搜** ——
@@ -670,14 +670,14 @@ func pending_battle_node() -> MapNode:
 	return graph.get_node(int(pending_battle["node"])) if not pending_battle.is_empty() and graph != null and graph.has_node(int(pending_battle["node"])) else null
 
 
-## 等着开打的对手的战斗单位（战前准备屏的读数；和真打出来的是同一份编译）
+## 等着开打的对手的战斗单位（战前准备屏的读数；和真打出来的是同一份编译；只读预览编号，不占正式物品编号）
 func pending_battle_spec() -> CombatantSpec:
-	return EnemyKit.spec_of(pending_battle.get("content", {}), enemies, pool, items) if not pending_battle.is_empty() else null
+	return EnemyKit.spec_of(pending_battle.get("content", {}), enemies, pool, items, true) if not pending_battle.is_empty() else null     # QA-Enemy-Preview-UID r2：读数用只读预览
 
 
-## 等着开打的对手的棋盘（战前准备屏画它）
+## 等着开打的对手的棋盘（战前准备屏画它；每次现建，只读预览编号，不交给战斗）
 func pending_battle_board() -> GridInventory:
-	return EnemyKit.board_of(pending_battle.get("content", {}), items) if not pending_battle.is_empty() and items != null else null
+	return EnemyKit.board_of(pending_battle.get("content", {}), items, true, true) if not pending_battle.is_empty() and items != null else null     # QA-Enemy-Preview-UID r2：每次现建只给人看，开战另建正式盘
 
 
 ## 玩家在战前准备屏按了「开战」：真打，然后按 kind 收尾。没有等着的一场返回 false

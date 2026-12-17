@@ -73,7 +73,7 @@ func open(payload: Dictionary) -> void:
 	row.add_child(_left)
 	_enemy_plate_node = _enemy_plate(_content)
 	_left.add_child(_enemy_plate_node)
-	_enemy_view = InventoryView.make(flow.run.events.pending_battle_board() if not flow.run.events.pending_battle.is_empty() else EnemyKit.board_of(_content, flow.items), font, true)
+	_enemy_view = InventoryView.make(flow.run.events.pending_battle_board() if not flow.run.events.pending_battle.is_empty() else EnemyKit.board_of(_content, flow.items, true, true), font, true)
 	_enemy_view.mouse_filter = Control.MOUSE_FILTER_STOP     # 只看（没登记进拖拽层，点了没事），停上去有说明
 	_left.add_child(_enemy_view)
 	BoardFrame.around(_enemy_view, ENEMY_FRAME)
