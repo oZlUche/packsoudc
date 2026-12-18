@@ -323,5 +323,14 @@ MOD-03 A2 的增长、其他候选清理和原有跨章等范围沿本单继续�
 <a id="qa-1938"></a>
 ## 12 月 18 日 · 借势锁独立通过，行动设置已认领
 
-- **MOD-52** 按[主线交接](../../推进/acceptance.md#dispatch74)与[首提交 ca537f935](https://github.com/oZlUche/packsoudc/commit/ca537f935)对齐为 fix-02，沿用唯一分支。fix-05 不再接 52。修复 [#1930](https://github.com/oZlUche/packsoudc/pull/1930) 代码 `d8d4d54aa`、交件 `7aafe7ff0`，目标 [#1913](https://github.com/oZlUche/packsoudc/pull/1913) `b5f371120`。[独立复测](../../../reports/testing/2026-12-18-qa-momentum-lock.md)原六处失败消失，战中拒绝不改状态，已成交请求只读，战后可领取一次。待合回后核树，不归档整单。
+- **MOD-52** 按[主线交接](../../推进/acceptance.md#dispatch74)与[首提交 ca537f935](https://github.com/oZlUche/packsoudc/commit/ca537f935)对齐为 fix-02，沿用唯一分支。fix-05 不再接 52。修复 [#1930](https://github.com/oZlUche/packsoudc/pull/1930) 代码 `d8d4d54aa`、交件 `7aafe7ff0`，目标 [#1913](https://github.com/oZlUche/packsoudc/pull/1913) `b5f371120`。[独立复测](../../../reports/testing/2026-12-18-qa-momentum-lock.md)原六处失败消失，战中拒绝不改状态，已成交请求只读，战后可领取一次。合回结果见下，不归档整单。
 - **MOD-47** fix-05 已在 [#1929](https://github.com/oZlUche/packsoudc/pull/1929) 认领。草稿头 `76db16ea6` 对 #1888 `21f979390` 仅有认领记录。尚无修复代码，待交件后接续四键跨版探针。46 仍排在 47 交接后。
+
+<a id="merge1930"></a>
+### 12 月 18 日 · 主线合回 MOD-52
+
+[独立复测](../../../reports/testing/2026-12-18-qa-momentum-lock.md)（[#1940](https://github.com/oZlUche/packsoudc/pull/1940)）覆盖原六处失败及配套 112 项。[#1930](https://github.com/oZlUche/packsoudc/pull/1930) 从代码 `d8d4d54aa` 到交件头 `7aafe7ff058214bf6aba8f5a7f278889db32a428` 只补交件记录与证据，执行文件一致。核对检查和审查后绑定该头合回 [#1913](https://github.com/oZlUche/packsoudc/pull/1913) 的 `collab/mod-52-momentum-rest-r1`（原头 `b5f371120af9be4d3aab2f5cb89003a344414f33`）。
+
+GitHub 已回读 merged，合并与目标头均为 [6b29781b0de8275041aca46fde296e6f3b76ceea](https://github.com/oZlUche/packsoudc/commit/6b29781b0de8275041aca46fde296e6f3b76ceea)，相较送测头仅多合并提交，文件差异为零。两项巡检共用此记录。仅结清该项演练修复，保留原单其他分项。
+
+另核 MOD-46，fix-05 已在 [#1939](https://github.com/oZlUche/packsoudc/pull/1939) 提交认领记录 `4a349115b`，此时与 MOD-47 的 [#1929](https://github.com/oZlUche/packsoudc/pull/1929) 均只见认领，均待独立交件复测。
