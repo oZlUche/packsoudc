@@ -34,10 +34,29 @@ func _init() -> void:
 	_rows(out, "满仓、包上三件", T._confirm(m, "1"))
 	_rows(out, "连续再按", T._confirm(m, "2"))
 	f = T._flow(c)
-	T._put(f, &"bandage")
+	var band: ItemInstance = T._put(f, &"bandage")
 	f.newer_slot = 1
-	_rows(out, "写档失败", T._confirm(Mod169Run.attach(f), "1"))
+	var ro := T._confirm(Mod169Run.attach(f), "1")
+	var ro_board := f.meta.board.has_item(band.uid)
 	f.newer_slot = 0
+	var good := f.meta_path
+	var blocker: String = T.Support.paths(T.PREFIX + "_block")["meta"]
+	var fa := FileAccess.open(blocker, FileAccess.WRITE)
+	fa.store_string("x")
+	fa.close()
+	f.meta_path = blocker + "/meta.json"
+	var mw := Mod169Run.attach(f)
+	var wf := T._confirm(mw, "1")
+	var wf_board := f.meta.board.has_item(band.uid)
+	var replay := mw.confirm("1", {})
+	f.meta_path = good
+	var fixed := T._confirm(mw, "2")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(blocker))
+	out.append_array(["", "## 只读预拒与实际写错", "", "| 情形 | 回执 | 真局外档 | 搬了几件 | 记动作 | 写盘 |", "|---|---|---|---|---|---|",
+		"| 只读档位（更新版本的存档） | %s | 纱布仍在板上：%s | %d | %s | %s |" % [String(ro["why"]), "是" if ro_board else "否", int(ro.get("moved", 0)), "是" if bool(ro.get("action", false)) else "否", "是" if bool(ro.get("saved", false)) else "否"],
+		"| 实际写错（档位路径写不进去） | %s | 纱布仍在板上：%s；未动：%s | %d | %s | %s |" % [String(wf["why"]), "是" if wf_board else "否", "是" if bool(wf.get("untouched", false)) else "否", int(wf.get("moved", 0)), "是" if bool(wf.get("action", false)) else "否", "是" if bool(wf.get("saved", false)) else "否"],
+		"| 同号再交 | %s（回放：%s） | — | — | — | — |" % [String(replay.get("why", "")), "是" if bool(replay.get("replay", false)) else "否"],
+		"| 同档修好后新号重查 | %s | 纱布进主仓：%s | %d | %s | %s |" % ["通过" if bool(fixed["ok"]) else String(fixed["why"]), "是" if f.meta.warehouse.has_item(band.uid) else "否", int(fixed.get("moved", 0)), "是" if bool(fixed.get("action", false)) else "否", "是" if bool(fixed.get("saved", false)) else "否"]])
 	T.Support.cleanup(T.PREFIX)
 	var path := ""
 	var args := OS.get_cmdline_user_args()

@@ -71,7 +71,7 @@ static func run_split_off(t: TestCase) -> void:
 		var r := m.confirm("1", lk["ticket"])
 		t.check(bool(r["ok"]), "%s：核对通过 %s" % [str(raw), str(r.get("check", ""))])
 		t.check(f.meta.warehouse.has_item(berry.uid), "%s：野莓在主仓" % str(raw))
-		t.check(f.meta.canteen_open(), "%s：食堂授予放回" % str(raw))
+		t.check(f.meta.canteen_open(), "%s：食堂授予一直在（不临时摘）" % str(raw))
 		t.eq(lk["invalid"], [Mod169Config.SPLIT] if raw[Mod169Config.SPLIT] is String else [], "%s：坏值标出" % str(raw))
 		Support.cleanup(PREFIX)
 
@@ -125,9 +125,11 @@ static func run_full(t: TestCase) -> void:
 			left += 1
 	t.check(left >= 1, "放不下的标 full（%d 件）" % left)
 	t.check(bool(r["action"]), "搬了两件：记动作")
+	var file_before := FileAccess.get_file_as_bytes(f.meta_path)
 	var again := _confirm(m, "2")
 	t.check(bool(again["ok"]) and int(again["moved"]) == 0, "连续再按：一件没动")
-	t.check(not bool(again["action"]), "没搬进：不记动作")
+	t.check(not bool(again["action"]) and not bool(again["wrote"]), "零搬入：不记动作、不写盘")
+	t.eq(FileAccess.get_file_as_bytes(f.meta_path), file_before, "盘上没变")
 	Support.cleanup(PREFIX)
 
 
@@ -164,18 +166,84 @@ static func run_stale(t: TestCase) -> void:
 	Support.cleanup(PREFIX)
 
 
-static func run_write_failed(t: TestCase) -> void:
-	t.begin("MOD-169 · 局外档写不了（更新版本的存档只读）：原入口照搬、照记动作，本层如实报 write_failed，去向仍逐 UID 对上")
+static func run_read_only_prerefuse(t: TestCase) -> void:
+	t.begin("MOD-169 补件 · 只读档位（更新版本的存档）：看的时候就预拒，不暂存、不写、不搬、不记动作")
 	var c := GF._content()
 	var f := _flow(c)
 	var band := _put(f, &"bandage")
 	f.newer_slot = 1
 	var m := Mod169Run.attach(f)
-	var r := _confirm(m, "1")
-	t.eq(String(r["why"]), Mod169Store.WRITE_FAILED, "write_failed")
-	t.check(not bool(r["saved"]), "没写成")
-	t.eq(_to(r).get(band.uid, ""), Mod169Store.TO_WAREHOUSE, "内存里已进主仓（原入口行为）")
+	var lk := m.look()
+	t.check(bool(lk["read_only"]), "预演标只读")
+	var r := m.confirm("1", lk["ticket"])
+	t.eq(String(r["why"]), Mod169Store.WHY_READ_ONLY, "只读预拒")
+	t.check(f.meta.board.has_item(band.uid) and not f.action_done(GameFlow.ACTION_STORE), "没搬、没记动作")
 	f.newer_slot = 0
+	Support.cleanup(PREFIX)
+
+
+static func run_write_failed(t: TestCase) -> void:
+	t.begin("MOD-169 补件 · 实际写错（档位路径写不进去）：先写后搬，真局外档一格不动（位置、朝向、仓库、教学）；同号回放；同档修好后新号重查照办")
+	var c := GF._content()
+	var f := _flow(c)
+	var berry := _put(f, &"wild_berry")
+	var band := _put(f, &"bandage")
+	f.meta.board.get_item(band.uid).rotation = 0
+	var good := f.meta_path
+	var blocker: String = Support.paths(PREFIX + "_block")["meta"]
+	var fa := FileAccess.open(blocker, FileAccess.WRITE)
+	fa.store_string("x")
+	fa.close()
+	f.meta_path = blocker + "/meta.json"
+	var layout_before := JSON.stringify([Mod169Store._layout(f.meta.board), Mod169Store._layout(f.meta.warehouse.pages[0]),
+		Mod169Store._layout(f.meta.canteen.store), f.meta.coach_done])
+	var box := {"n": 0}
+	f.tutorial_action.connect(func(_id: StringName) -> void: box["n"] = int(box["n"]) + 1)
+	var m := Mod169Run.attach(f)
+	var lk := m.look()
+	t.check(not bool(lk["read_only"]), "不是只读档位（预演放行）")
+	var r := m.confirm("1", lk["ticket"])
+	t.eq(String(r["why"]), Mod169Store.WRITE_FAILED, "写入失败")
+	t.check(bool(r["untouched"]), "回执：真局外档没动")
+	t.eq(JSON.stringify([Mod169Store._layout(f.meta.board), Mod169Store._layout(f.meta.warehouse.pages[0]),
+		Mod169Store._layout(f.meta.canteen.store), f.meta.coach_done]), layout_before, "板上位置、朝向、仓库、教学都照旧")
+	t.eq(int(box["n"]), 0, "没通知")
+	t.check(f.meta.board.has_item(berry.uid) and f.meta.board.has_item(band.uid), "两件都还在板上")
+	var again := m.confirm("1", lk["ticket"])
+	t.check(bool(again.get("replay", false)) and String(again["why"]) == Mod169Store.WRITE_FAILED, "同号回放失败，不再试")
+	f.meta_path = good     # 同档修好
+	t.eq(String(m.confirm("2", lk["ticket"])["why"]), Mod169Store.WHY_STALE, "新号拿旧凭据：过期（路径变了）")
+	var ok := m.confirm("3", m.look()["ticket"])
+	t.check(bool(ok["ok"]) and bool(ok["saved"]) and int(ok["moved"]) == 2, "新号重查后照办 %s" % str(ok.get("check", "")))
+	t.eq(int(box["n"]), 1, "写成后通知一次")
+	t.check(f.meta.canteen.store.has_item(berry.uid) and f.meta.warehouse.has_item(band.uid), "野莓进食材仓、纱布进主仓")
+	var disk := MetaSave.read(f.items, f.meta_path, f.meta.rules)
+	t.check(disk != null and disk.warehouse.has_item(band.uid) and disk.coach_done.has(String(GameFlow.ACTION_STORE)), "盘上：纱布在主仓、记了入库")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(blocker))
+	Support.cleanup(PREFIX)
+
+
+static func run_store_on_equals_original(t: TestCase) -> void:
+	t.begin("MOD-169 补件 · 带分流参数的搬法 = 原 MetaState.store_all（分流开）；分流关 = 食堂没开时的原规则；不动食堂授予")
+	var c := GF._content()
+	var f := _flow(c)
+	_put(f, &"wild_berry")
+	_put(f, &"bandage")
+	_put(f, &"wild_berry")
+	var a := Mod169Store._copy(f)
+	var b := Mod169Store._copy(f)
+	var ga := a.store_all()
+	var gb := Mod169Store.store_on(b, true)
+	t.eq(JSON.stringify(gb), JSON.stringify(ga), "回报相同")
+	t.eq(Mod169Store._snapshot(b), Mod169Store._snapshot(a), "搬完的局外档相同")
+	var d := Mod169Store._copy(f)
+	var e := Mod169Store._copy(f)
+	e.commissions.grants.erase(String(Canteen.ID))     # 对照：食堂没开时的原规则（只在副本上）
+	e.store_all()
+	var grants_before := JSON.stringify(d.commissions.grants)
+	Mod169Store.store_on(d, false)
+	t.eq(Mod169Store._snapshot(d), Mod169Store._snapshot(e), "分流关 = 食堂没开的原规则")
+	t.eq(JSON.stringify(d.commissions.grants), grants_before, "食堂授予一直没动")
 	Support.cleanup(PREFIX)
 
 

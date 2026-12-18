@@ -7,7 +7,8 @@ const BOOK_MAX := 32
 
 const HOST_POINTS := {
 	"look": "WarehousePanel store key: show Mod169Store.look rows (per UID destination and stuck reason) instead of composing text from the result after the fact",
-	"confirm": "WarehousePanel store key: Mod169Run.confirm(rid, ticket) instead of GameFlow.store_all (canteen split switch store.canteen_split; write failure reported)",
+	"confirm": "WarehousePanel store key: Mod169Run.confirm(rid, ticket) instead of GameFlow.store_all (stage on copy, write, then move + note_action; write failure leaves the live meta untouched)",
+	"param": "formal wiring: MetaState.store_all(split) / GameFlow.store_all(split) parameter = Mod169Store.store_on; no temporary removal of the canteen grant",
 	"config": "module settings: store.canteen_split (default on; non-bool stops only this item)",
 }
 
