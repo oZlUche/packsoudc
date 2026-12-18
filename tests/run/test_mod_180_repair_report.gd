@@ -126,6 +126,19 @@ static func run_bad_and_kept(t: TestCase) -> void:
 	t.eq(n.take(f), "", "坏报告：不显示")
 	t.eq(String(n.states[N.slot_key(f)]), "bad", "状态 bad 单列")
 	t.check(FileAccess.file_exists(path), "坏报告留着")
+	var bn := n.notices(f)
+	t.check(bool(bn["bad_notice"]), "摘要开着：给一次非阻断提示")
+	t.check(not bool(n.notices(f)["bad_notice"]), "同一开机不再重复提示")
+	t.check(not bool(N.new().notices(f, {K.KEY: false})["bad_notice"]), "摘要关着：不提示")
+	# 先读出一句、之后同档变成坏报告：不拿旧摘要替代
+	var o := _flow("oldtext")
+	_report(o, 1)
+	var on := N.new()
+	t.check(on.take(o) != "", "先读出一句")
+	var w2 := FileAccess.open(N.path_of(o), FileAccess.WRITE)
+	w2.store_string("{ bad")
+	w2.close()
+	t.eq(on.take(o), "", "随后坏报告：不拿旧摘要替代")
 	var h := _flow("badh")
 	var hp := N.path_of(h)
 	w = FileAccess.open(hp, FileAccess.WRITE)
@@ -144,7 +157,7 @@ static func run_bad_and_kept(t: TestCase) -> void:
 	var restart := N.new()
 	t.eq(restart.take(k), text, "重启：再显示一次，这回删掉")
 	t.check(not FileAccess.file_exists(N.path_of(k)), "删掉了")
-	for tag in ["bad", "badh", "kept"]:
+	for tag in ["bad", "badh", "kept", "oldtext"]:
 		_wipe(tag)
 
 

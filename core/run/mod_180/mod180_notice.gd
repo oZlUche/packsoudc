@@ -2,7 +2,7 @@
 ##
 ## - [method preview]：只读，不删文件。{"state": none / ok / bad, "summary", "report"}
 ## - [method take]：本次开机里按档位消费一次：读得出才删；删不掉（替身注入或真失败）不算确认，文件留着下次再显示；
-##   坏报告不删、不显示、不伪造确认，状态 bad 单列。读出的摘要按档位缓存，主菜单、读取存档屏谁先谁后都拿同一句。
+##   坏报告不删、不显示（也不拿这一档的旧摘要替代）、不伪造确认，状态 bad 单列；摘要开着时 [method notices] 给一次非阻断提示标记。读出的摘要按档位缓存，主菜单、读取存档屏谁先谁后都拿同一句。
 ## - [method notices]：新版只读 / 备份位置两句照原版 backup_notice，不受开关影响；修复摘要受 [Mod180Keys] 管，关了不消费也不显示。
 ## 只读写报告文件本身，不碰局外档、不打捞、不补偿。
 class_name Mod180Notice
@@ -12,6 +12,7 @@ var texts := {}                        # 档位键 → 本次开机读到的摘�
 var states := {}                       # 档位键 → none / ok / kept / bad
 var remover: Callable = Callable()     # 替身：返回 OK 才算删掉；没给用真删除
 var takes := 0                         # 真正读文件的次数
+var bad_told := {}                     # 档位键 → 本次开机已给过「报告读不出」提示
 
 
 static func slot_key(flow: GameFlow) -> String:
@@ -50,7 +51,8 @@ func take(flow: GameFlow) -> String:
 		var p := preview(path)
 		if String(p["state"]) == "bad":
 			states[key] = "bad"
-			return String(texts.get(key, ""))
+			texts.erase(key)     # 不拿旧摘要替代
+			return ""
 		takes += 1
 		var text := String(p["summary"])
 		texts[key] = text
@@ -68,4 +70,10 @@ func notices(flow: GameFlow, cfg: Variant = {}) -> Dictionary:
 	var repair := ""
 	if bool(sw["on"]):
 		repair = take(flow)
-	return {"warn": warn, "repair": repair, "state": String(states.get(slot_key(flow), "none")), "switch": sw}
+	var key := slot_key(flow)
+	var state := String(states.get(key, "none"))
+	var bad_notice := false     # 摘要开着、这一档报告读不出：本次开机给一次非阻断提示（文字与双语由界面接入）
+	if bool(sw["on"]) and state == "bad" and not bad_told.has(key):
+		bad_told[key] = true
+		bad_notice = true
+	return {"warn": warn, "repair": repair, "state": state, "bad_notice": bad_notice, "switch": sw}
