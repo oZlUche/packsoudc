@@ -59,7 +59,7 @@ static func run_main(t: TestCase) -> void:
 	t.eq([r1["ok"], Mod68Redraw.page(p, cfg)["state"], shown_a.size()], [true, "shown", 1], "A 零槽揭晓一条")
 	var r2 := _go(p, cfg, rec, "take", {"k": -1})
 	var pg := Mod68Redraw.page(p, cfg)
-	var keys: Array = (pg["others"] as Array).filter(func(o: Dictionary) -> bool: return String(o["why"]) == "").map(func(o: Dictionary) -> String: return String(o["key"]))
+	var keys: Array = (pg["others"] as Array).filter(func(e: Dictionary) -> bool: return String(e["why"]) == "").map(func(e: Dictionary) -> String: return String(e["key"]))
 	t.eq([r2["ok"], pg["state"], pg["can_end"], keys.has("sw_b"), keys.has("sw_c"), keys.has("sw_a")], [true, "refused", true, true, true, false], "放弃：拒绝开着，可另看 B、C，不含 A")
 	var r3 := _go(p, cfg, rec, "other", {"uid": _uid(p, "sw_c"), "slot": 0})
 	var pg3 := Mod68Redraw.page(p, cfg)
@@ -179,8 +179,8 @@ static func run_held(t: TestCase) -> void:
 	t.eq([pg["state"], pg["held_s3"], pg["others"], _go(p, on, rec, "other", {"uid": _uid(p, "sw_c"), "slot": 0})["why"]], ["done", false, [], "not_refused"], "未持 08S3：放弃即结束，换件开着也另看不了")
 	if not Mod68Keys.m22_present():
 		var cfg := Mod68Config.from({"appraiser.appraise": false})
-		var q := _p()
-		t.eq([_go(q, cfg, Mod68Redraw.fresh_rec(), "appraise", {"uid": _uid(q, "sw_a"), "slot": 0})["ok"], cfg.pending()], [true, {"appraiser.appraise": Mod68Keys.WHY_ABSENT}], "MOD-22 不在：鉴定照原演练，它的键记待接")
+		var q0 := _p()
+		t.eq([_go(q0, cfg, Mod68Redraw.fresh_rec(), "appraise", {"uid": _uid(q0, "sw_a"), "slot": 0})["ok"], cfg.pending()], [true, {"appraiser.appraise": Mod68Keys.WHY_ABSENT}], "MOD-22 不在：鉴定照原演练，它的键记待接")
 		return
 	var no := Mod68Config.from({"appraiser.appraise": false})
 	var q := _p()
