@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch196"></a>
+## 12 月 18 日 · 续玩首领倍率与存档操作
+
+一线 3 → 4，新增 MOD-199 接入续玩倍率。二线 2 → 3，补 MOD-200。三线 0 → 3，补 MOD-196、197、198。四线 2 → 3，补 MOD-201。独立储备 3 → 1，新增 MOD-202，预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。补证沿用原卡，不增加待接数，不中断当前认领。
+
+- **一线**　[#2072](https://github.com/oZlUche/packsoudc/pull/2072) 仍在手。[#2066](https://github.com/oZlUche/packsoudc/pull/2066)、[#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已合回 [#1838](https://github.com/oZlUche/packsoudc/pull/1838)，见[合并与复验](../qa/未解决区/QA-Entrust-Coverage.md#merge-2088)。未领的 MOD-186 改从合回后 c986f411a 起步，保留 [#2075](https://github.com/oZlUche/packsoudc/pull/2075) 两战路线。随后同一接线人独立做 [MOD-199](发布/模块化核查与分批改造.md#m199)，解决 [#2088](https://github.com/oZlUche/packsoudc/pull/2088) 确认的续玩首领生命缩水，再回原有 27、29。两卡不相互叠分支，不并行改宿主。
+- **二线**　[#2083](https://github.com/oZlUche/packsoudc/pull/2083) 开发自测 457 套通过，正式入口未接，沿[存档打捞答复](https://github.com/oZlUche/packsoudc/pull/2083#issuecomment-7835805387)补证。交件记录漏列 [#2084](https://github.com/oZlUche/packsoudc/pull/2084) 已发的 195，178 已交，保留 184、195，再续 200。[#2089](https://github.com/oZlUche/packsoudc/pull/2089) 为提示独立保留 assist.tech_target_hint，默认沿用原显示，不绑研究和奖励。满级按原选择资格，页面不加按钮。已删项不显示，保留偏好，不为清值写盘。
+- **三线**　[待派单 22](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7836110259) 为原线程。[#2085](https://github.com/oZlUche/packsoudc/pull/2085)、[#2086](https://github.com/oZlUche/packsoudc/pull/2086)、[#2087](https://github.com/oZlUche/packsoudc/pull/2087) 已交候选，定向自测分别 47、37、38 项，快速层待补。[#2086](https://github.com/oZlUche/packsoudc/pull/2086) 关闭可选提示也要如实返回原档保存结果，正式接线不得把写失败当切换成功，不得重载同一档清除在手进度。[#2087](https://github.com/oZlUche/packsoudc/pull/2087) 旧档夹具只用副本，临时可见项不转永久。先接 196，再按序接 197、198。
+- **四线**　[#2079](https://github.com/oZlUche/packsoudc/pull/2079) 换档生效后、生成候选前重算本档锁集。缺解锁来源按原资格锁定并记录，全解锁不绕过信仰和内容限制。资格校验本身不设旁路，展示独立。[#2090](https://github.com/oZlUche/packsoudc/pull/2090) 已领，接 190、193、201。[#1986](https://github.com/oZlUche/packsoudc/pull/1986) 以同摊同一单子或同一散货格拦待核重买，换请求号也不能重扣。其他货按现有资格重新报价，若共享余额本身不可确认，不能继续扣这笔余额。[#1979](https://github.com/oZlUche/packsoudc/pull/1979) 的付费刷新受同档待核限制，免费返营仍按趟去重。[#2058](https://github.com/oZlUche/packsoudc/pull/2058)、[#2061](https://github.com/oZlUche/packsoudc/pull/2061) 补件沿原卡验，不新增待接。
+- **商店恢复**　按 [#2080](https://github.com/oZlUche/packsoudc/pull/2080) 与 [#2088](https://github.com/oZlUche/packsoudc/pull/2088)，保留同局收起后返回。跨重启仍按节点货架恢复，不新增活动叠层持久化。重点核货架、未成交实物与余额守恒。未证实正常输入能重复开，不将直接调用计为玩家故障。
+
 <a id="dispatch191"></a>
 ## 12 月 18 日 · 历史置顶、切档、奖励入库、难度解锁和预设扣款
 
