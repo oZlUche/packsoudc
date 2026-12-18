@@ -56,7 +56,7 @@
 | `godot --headless --path . --script res://tools/mod_61_battle_ledger.gd -- --out …`（61 组 / 64 组） | 九行表 / 三行表 | 0 |
 | 警告收集（61 组副本，手动跑收集端 + `check_scripts.gd`） | 只有基线 3 条 `bake.gd`，本卡 0 | — |
 | 字集核对 | 无缺字（测试里的「缺席」「旧票」改写） | — |
-| `bash tools/test.sh`（快速层，`6a4dde1fd` 独立工作树） | 见补记 | — |
+| `bash tools/test.sh`（快速层，`6a4dde1fd` 独立工作树） | 通过 62505 项断言、458 个套件；实际退出码 1，只来自基线（3 条 `bake.gd` + 5 条「child window exclusive」错误） | 1（基线） |
 
 ### 未覆盖 / 待验
 
