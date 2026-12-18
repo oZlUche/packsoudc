@@ -367,6 +367,7 @@ func pick_spawn(id: int) -> bool:
 	map.demote_entries(id)     # 182：没挑的入口变普通搜索点、路线只留这一条
 	if bool(map.layout_meta.get("two_sided", false)):
 		_remark_extracts()     # 281 §六：同侧撤离点没了，付费点与倒计时关的那个点在对侧重标
+	Mod06Run.after_spawn(self)     # MOD-07：上面新改出来的搜索点也按本趟地图开关收成过路点
 	travel.start_at(id)
 	_set_phase(Phase.ON_MAP, &"spawn")
 	return true
