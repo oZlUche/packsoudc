@@ -111,7 +111,7 @@ static func table() -> String:
 	var pl := _fix(n4, c, P.PLAIN)
 	lines.append("| 普通开战 | 路径 %s，开场 %d%% |" % [String(pl["state"]["path"]), int(pl["res"]["pct"])])
 	lines.append_array(["", "## 趟号", "", "| 原始 | 整数 |", "|---|---|"])
-	var tr: Dictionary = P.new_trip(P.new_trip(_swapped(0), "trip-b")["state"], "east")["state"]
-	for k in tr["trips"]:
-		lines.append("| %s | %d |" % [String(k), int(tr["trips"][k])])
+	var trs: Dictionary = P.new_trip(P.new_trip(_swapped(0), "trip-b")["state"], "east")["state"]
+	for k in trs["trips"]:
+		lines.append("| %s | %d |" % [String(k), int(trs["trips"][k])])
 	return "\n".join(lines)
