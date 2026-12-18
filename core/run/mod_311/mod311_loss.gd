@@ -164,6 +164,13 @@ static func look(events: NodeEvents, i: int) -> Dictionary:
 	out["first_uid"] = int(r0[0]["uid"]) if not r0.is_empty() else -1
 	out["preview_match"] = (int(out["preview_uid"]) == int(out["first_uid"])) if String(first["pick"]) != "random" else int(out["preview_uid"]) == -1
 	out["says_none"] = String(first["pick"]) == "random" and int(out["first_uid"]) >= 0 and String(out["lose_name"]) == UiText.t("event.lose_none")
+	# 四线答复（#2247）：随机且有候选时明细说「随机」，不从「没有预告」推断没有可交物；挑不到才说 none；确定挑法给首件
+	if int(out["first_uid"]) < 0:
+		out["hint"] = "none"
+	elif String(first["pick"]) == "random":
+		out["hint"] = "random"
+	else:
+		out["hint"] = "item"
 	return out
 
 

@@ -98,6 +98,7 @@ static func run_altar(t: TestCase) -> void:
 	var p: Dictionary = lk["losses"][0]
 	t.eq([String(p["pick"]), String(p["where"])], ["most", "board"], "最值钱、棋盘")
 	t.check(bool(lk["preview_match"]) and int(lk["first_uid"]) >= 0, "预告首件 = 实拿首件（%d）" % int(lk["first_uid"]))
+	t.eq(String(lk["hint"]), "item", "确定挑法：明细说具体那件")
 	var first: Dictionary = p["rounds"][0]
 	t.eq(String(lk["lose_name"]), TextTemplate.render("{item:%s}" % String(first["id"]), {"_items": c.items}), "{lose_name} 写的就是它")
 	var best := -1
@@ -173,6 +174,7 @@ static func run_bags(t: TestCase) -> void:
 	if not at2.is_empty():
 		var lk2 := Mod311Loss.look((at2["run"] as RunState).events, 0)
 		t.eq(String(lk2["losses"][0]["rounds"][0]["why"]), "none", "不含包：指定的包也不进候选")
+		t.eq(String(lk2["hint"]), "none", "挑不到：明细说 none")
 		t.check(not (lk2["losses"][0]["rows"] as Array).filter(func(x: Dictionary) -> bool: return String(x["id"]) == "bag_leather" and String(x["why"]) == "bag").is_empty(), "逐件：bag")
 
 
@@ -225,6 +227,7 @@ static func run_random(t: TestCase) -> void:
 		t.eq([lk["losses"][0]["lost"], int(lk["next_rand"])], [lk2["losses"][0]["lost"], int(lk2["next_rand"])], "重看同")
 		t.eq(int(lk["preview_uid"]), -1, "随机不预告")
 		t.check(bool(lk["says_none"]), "{lose_name} 写了「没有能拿走的」，其实有候选")
+		t.eq(String(lk["hint"]), "random", "明细说随机（不从无预告推断无可交物）")
 		var r := Mod311Loss.choose(s.events, 0, String(lk["stamp"]))
 		_ok(t, r, "随机")
 		hits += 1
