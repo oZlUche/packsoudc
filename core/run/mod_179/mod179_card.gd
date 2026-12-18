@@ -8,6 +8,7 @@ class_name Mod179Card
 extends RefCounted
 
 static var _gen := 0
+static var _hold := {}     # 档位 + 章 → 写失败后本入口不再弹（下一次正常入口 [method entry] 放开）
 
 
 static func slot_of(flow: GameFlow) -> String:
@@ -27,15 +28,39 @@ static func pending(flow: GameFlow, cfg: Variant = {}) -> Dictionary:
 	if flow.meta == null or flow.meta.has_seen_rules(ch.id):
 		out["why"] = "seen"
 		return out
+	if _hold.has(_hold_key(flow, ch.id)):
+		out["why"] = "hold"     # 刚写失败：仍未读，但不当场循环弹
+		return out
 	var sw := Mod179Keys.resolve(cfg)
 	if not bool(sw["on"]):
 		out["why"] = "off" if String(sw["why"]) == "set" else String(sw["why"])
 		return out
-	_gen += 1
 	out["show"] = true
 	out["why"] = "ok"
-	out["ticket"] = {"slot": slot_of(flow), "run": flow.run.run_id, "chapter": String(ch.id), "gen": _gen}
+	out["ticket"] = _ticket(flow)
 	return out
+
+
+static func _hold_key(flow: GameFlow, chapter_id: StringName) -> String:
+	return "%s@%s" % [slot_of(flow), chapter_id]
+
+
+static func _ticket(flow: GameFlow) -> Dictionary:
+	_gen += 1
+	return {"slot": slot_of(flow), "run": flow.run.run_id, "chapter": String(flow.run.chapter.id), "gen": _gen}
+
+
+## 手动打开规则卡（暂停菜单等）：不看自动展示开关，也给凭据；确实看过并确认同样记已读
+static func manual_ticket(flow: GameFlow) -> Dictionary:
+	if flow == null or flow.run == null or flow.run.chapter == null or flow.run.chapter.rules.is_empty():
+		return {}
+	return _ticket(flow)
+
+
+## 下一次正常进图入口：放开写失败后的暂停，未读的会再提示
+static func entry(flow: GameFlow) -> void:
+	if flow != null and flow.run != null and flow.run.chapter != null:
+		_hold.erase(_hold_key(flow, flow.run.chapter.id))
 
 
 ## 凭凭据确认。{"ok", "why"}；why：no_ticket / stale / seen / save_failed
@@ -52,6 +77,8 @@ static func confirm(flow: GameFlow, ticket: Dictionary) -> Dictionary:
 		return {"ok": false, "why": "seen"}
 	flow.meta.mark_rules_seen(ch)
 	if not flow.save_meta():
-		flow.meta.seen_rules.erase(ch)     # 没写成：撤回，下次还弹
+		flow.meta.seen_rules.erase(ch)     # 没写成：撤回，仍未读
+		_hold[_hold_key(flow, ch)] = true     # 本入口不再弹，下一次正常入口再提示
 		return {"ok": false, "why": "save_failed"}
+	_hold.erase(_hold_key(flow, ch))
 	return {"ok": true, "why": ""}

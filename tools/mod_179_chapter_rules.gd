@@ -46,7 +46,9 @@ static func table() -> String:
 	f.newer_slot = 1
 	row.call("存盘失败", {}, true)
 	f.newer_slot = 0
-	row.call("再试", {}, true)
+	row.call("写失败后同一入口", {}, false)
+	M.entry(f)
+	row.call("下一次进图再确认", {}, true)
 	row.call("重复关闭", {}, true, old)
 	S.cleanup(T.PREFIX + "tool")
 	return "\n".join(lines) + "\n"

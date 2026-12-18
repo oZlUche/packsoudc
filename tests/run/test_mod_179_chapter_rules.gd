@@ -60,6 +60,8 @@ static func run_off(t: TestCase) -> void:
 	t.check(f.rules_card_pending(), "原资格仍在")
 	t.eq(Array(f.run.chapter.rules), ["规则一", "规则二"], "章节规则不动")
 	t.eq(String(M.pending(f, {K.KEY: 3})["why"]), "bad_value", "坏值：只停展示并说明")
+	var manual := M.manual_ticket(f)
+	t.check(not manual.is_empty(), "关着时手动打开：也给凭据")
 	t.check(bool(M.pending(f, {K.KEY: true})["show"]), "开回来：弹")
 	t.check(bool(M.pending(f)["show"]), "缺键 = 原样弹")
 	S.cleanup(PREFIX + "off")
@@ -122,7 +124,9 @@ static func run_save_fail(t: TestCase) -> void:
 	var r := M.confirm(f, p["ticket"])
 	t.eq(String(r["why"]), "save_failed", "写失败")
 	t.check(not f.meta.has_seen_rules(ch.id), "候选：撤回，仍未读")
-	t.check(bool(M.pending(f)["show"]), "候选：下次还弹")
+	t.eq(String(M.pending(f)["why"]), "hold", "候选：本入口不当场再弹")
+	M.entry(f)
+	t.check(bool(M.pending(f)["show"]), "候选：下一次正常入口再提示")
 	var host := _open(c, "host", ch)
 	host.newer_slot = 1
 	host.mark_rules_seen()
@@ -144,3 +148,17 @@ static func run_save_fail(t: TestCase) -> void:
 	t.check(not back.meta.has_seen_rules(ch.id), "写失败后读档：仍未读")
 	for tag in ["save", "host", "lost"]:
 		S.cleanup(PREFIX + tag)
+
+
+static func run_manual(t: TestCase) -> void:
+	t.begin("MOD-179 · 手动查看：自动展示关着，手动打开并确认也记已读；空规则不给凭据")
+	var c := GF._content()
+	var ch := _chapter(c, "mod179_manual", ["M"] as Array[String])
+	var f := _open(c, "manual", ch)
+	var tk := M.manual_ticket(f)
+	t.check(bool(M.confirm(f, tk)["ok"]), "手动确认：记已读")
+	t.eq(String(M.pending(f, {K.KEY: true})["why"]), "seen", "之后不再自动弹")
+	var e := _open(c, "manual_e", _chapter(c, "mod179_me", [] as Array[String]))
+	t.check(M.manual_ticket(e).is_empty(), "空规则：不给凭据")
+	S.cleanup(PREFIX + "manual")
+	S.cleanup(PREFIX + "manual_e")
