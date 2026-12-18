@@ -312,7 +312,7 @@ func _draw_idle_tints() -> void:
 
 ## Bag stitching is independent of the board's own seams and drop highlights.
 enum BagGrid { OFF, ALWAYS, DRAG }
-var bag_grid: BagGrid = BagGrid.OFF:
+var bag_grid: BagGrid = BagGrid.DRAG:
 	set(value):
 		bag_grid = value
 		queue_redraw()
