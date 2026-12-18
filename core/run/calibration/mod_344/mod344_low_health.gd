@@ -104,7 +104,7 @@ static func compare(mine: Array[Dictionary], metrics: Dictionary, tol := 0.0005)
 	return {"same": diffs.is_empty(), "diffs": diffs, "known": known}
 
 
-## 终局快照和最后一段对得上没有：快照低于阈值 ⇔ 最后一段到终局还开着（量不出来的跳过）
+## 终局快照和最后一段对得上没有：快照低于阈值，当且仅当最后一段到终局还开着（量不出来的跳过）
 static func end_agrees(side: Dictionary) -> Variant:
 	if side["hp_end"] is String or side["low_time"] is String:
 		return null
