@@ -2,6 +2,11 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="camp98"></a>
+## 12 月 18 日 · 营地任务接续
+
+一、二线各 3。三线认领 87 后 2 → 3，补 MOD-98。四线认领 94 后 2 → 3，补 MOD-99。独立储备 1 → 1，预留 0，草案 T33 仍暂停。 [#1954](https://github.com/oZlUche/packsoudc/pull/1954)、[#1956](https://github.com/oZlUche/packsoudc/pull/1956) 的拾荒者候选已交件留档，效果问题待定稿，不接入实局。[#1959](https://github.com/oZlUche/packsoudc/pull/1959) 为原三线续接。[四线答复](https://github.com/oZlUche/packsoudc/pull/1956#issuecomment-7826733609)。[发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。仍按下方角色范围执行。
+
 <a id="role-scope"></a>
 ## 12 月 18 日 · 未定稿角色暂停派单，优先完善其他机制
 
