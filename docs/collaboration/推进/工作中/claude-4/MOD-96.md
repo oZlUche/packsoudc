@@ -52,7 +52,7 @@ A1：针对 Mod08ItemHost.apply_battle 的逐件处理，用实际装备 UID 与
 | `godot --headless --path . --script res://tools/mod_96_gear_commit.gd` | 两件同破 + 三种校验失败对照 + 分别关 + 通知重发 | 0 |
 | `WARN_PORT=6091 bash tools/warnings.sh` | 只有基线整除警告，本卡 0 | 3 |
 | 字集核对 | 无缺字（「誉」不在字集，代码里写「军功」） | — |
-| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 快速层：待补记 | — |
+| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 60620 项 / 442 套件通过；非预期 ERROR 只有基线 5 条子窗口独占 | 0 |
 
 ### 未覆盖 / 待验
 
