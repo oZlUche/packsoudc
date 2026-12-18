@@ -5,12 +5,12 @@
 <a id="dispatch292"></a>
 ## 12 月 18 日 · 侵蚀、格阵、赐福与事件池
 
-接 #2211。一线 3 → 3。二线 2 → 3，补 MOD-294。三线 0 → 3，补 MOD-292、293、295。四线 2 → 3，补 MOD-296。独立储备 5 → 6（292～296 转指定，新增 297～302），已预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。交件与独立验收分列。
+接 #2211。一线 3 → 3。二线 2 → 3，补 MOD-294。三线 0 → 3，补 MOD-292、293、295。四线领 MOD-289 后 1 → 3，补 MOD-296、297。独立储备 5 → 5（292～296 转指定，297 直接指定，新增储备 298～302），已预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。交件与独立验收分列。
 
 - **一线**　[#2208](https://github.com/oZlUche/packsoudc/pull/2208) 仍按原卡认领。[#2217](https://github.com/oZlUche/packsoudc/pull/2217) 已沿[附魔原单](../qa/未解决区/QA-Entrust-Coverage.md#qa-enchant-265)补证。正常抓取先摘牌，重复松手不再附魔。P2 限于来源错误或虚报已摘牌的接口路径。正式接入时须验证手持牌的实际身份和摘取结果，不能只信空来源，保留合法摘牌路径。[#2188](https://github.com/oZlUche/packsoudc/pull/2188) 仍为候选，待接入复验，不把接口对照报成玩家复制。
 - **二线**　[#2198](https://github.com/oZlUche/packsoudc/pull/2198) 已补全量。[#2213](https://github.com/oZlUche/packsoudc/pull/2213) 按分支记录收件。沿 FusionResolve._pick，异神非双武器依次看当前信仰、定价、神 ID 文本，不能看拖动顺序。异神双武器仍禁合。改信使原预览失效，即使产物碰巧相同也须重核择神与警告后重新确认。界面与实物提交留给一线。
 - **三线**　[原线请求](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7846468513) 对应 [#2212](https://github.com/oZlUche/packsoudc/pull/2212)、[#2214](https://github.com/oZlUche/packsoudc/pull/2214)、[#2215](https://github.com/oZlUche/packsoudc/pull/2215)，三份均收，快速层按卡补记。战记按倒下的一方归类。百分数按各调用路径的定点取整记账，不强行抹平一单位差。猎手切图需重装度量，坐标注入前按步数，实际地图屏时机未测。三项均作接线提示。
-- **四线**　[#2210](https://github.com/oZlUche/packsoudc/pull/2210) 和 [#2216](https://github.com/oZlUche/packsoudc/pull/2216) 以分支交件为准。献祭满额可提示信仰记录的原始点数及「经验 +0」，超出部分不退件，经验显示原入口取整后的整数。组事件按 fill_groups 实况记录，预写项不预扣组配额，组抽取不套普通事件上限，超额和再次铺图补入空点单列。实际规则未配组，构造结果不改变正式规则，不对原图二次铺组。两张卡仅保存开关，不另存明细。[#2100](https://github.com/oZlUche/packsoudc/pull/2100) 补测仍按原答复和 MOD-214 处理。
+- **四线**　[#2210](https://github.com/oZlUche/packsoudc/pull/2210) 和 [#2216](https://github.com/oZlUche/packsoudc/pull/2216) 以分支交件为准。献祭满额可提示信仰记录的原始点数及「经验 +0」，超出部分不退件，经验显示原入口取整后的整数。组事件按 fill_groups 实况记录，预写项不预扣组配额，组抽取不套普通事件上限，超额和再次铺图补入空点单列。实际规则未配组，构造结果不改变正式规则，不对原图二次铺组。两张卡仅保存开关，不另存明细。[#2218](https://github.com/oZlUche/packsoudc/pull/2218) 已领，接 MOD-291 后再按表接续。[#2100](https://github.com/oZlUche/packsoudc/pull/2100) 补测仍按原答复和 MOD-214 处理。
 - **范围**　仅通用机制，T33 继续暂停。DEV-20261217-R65 已完成，无新线。两项巡检继续共用本节与发布表。
 
 <a id="dispatch285"></a>
