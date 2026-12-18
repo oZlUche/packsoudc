@@ -462,12 +462,45 @@ func decline_tutorial() -> void:
 
 
 ## 读第 n 位：切过去，然后和「继续」一样。空位返回 false
+## MOD-207：最近一次读取存档的结果（[method Mod192Switch.switch] 的字段，同位读取 why = same_slot）
+var last_slot_switch: Dictionary = {}
+## MOD-207：原档写入的临时入口（测试注入写错；() -> bool）。没接 = save_meta
+var slot_switch_writer: Callable
+var _slot_notice := ""
+
+
+## MOD-207：读取第 n 位。跨位先写原档（[Mod192Switch]），写不进就留在原档、原局、原路径和设置，给一句可重试的提示；
+## 写失败的拦截不看辅助开关（关掉 assist.slot_switch_guard 只是不出提示）。同一位不重开：不调 use_slot 清内存，走原菜单「继续」。
+## 返回「真的打开了」：原档写入（source）、目标（target）、打开（opened）分别核，结果留在 [member last_slot_switch]
 func load_slot(n: int) -> bool:
+	_slot_notice = ""
 	if slots == null or not slots.exists(n):
+		last_slot_switch = {"ok": false, "why": "empty" if slots != null else "no_slots", "source": "none", "opened": false}
 		return false
-	save_meta()
-	use_slot(n)
-	return continue_game()
+	if n == slot:
+		var again := continue_game()
+		last_slot_switch = {"ok": again, "why": "same_slot", "source": "none", "target": "same", "opened": again, "before": n, "after": n}
+		return again
+	var r := Mod192Switch.switch(self, n, "load", {}, slot_switch_writer)
+	last_slot_switch = r
+	var hint := bool(Mod192Keys.resolve(module_switches)["on"])
+	if not bool(r["ok"]):
+		if String(r["why"]) == "source_write_failed" and hint:
+			_slot_notice = UiText.t("slots.write_failed") % slot
+		return false
+	var source_ok := ["ok", "readonly", "no_meta"].has(String(r["source"]))
+	var target_ok := ["ok", "bad", "newer"].has(String(r["target"]))
+	var opened := bool(r["opened"])
+	if not opened and hint and backup_notice() == "":
+		_slot_notice = UiText.t("slots.open_failed") % slot
+	return source_ok and target_ok and opened
+
+
+## MOD-207：读取存档没成时给读档页的一句（可重试）；读一次清一次
+func slot_switch_notice() -> String:
+	var t := _slot_notice
+	_slot_notice = ""
+	return t
 
 
 ## 342 B2：一份新档的局外 —— 记下「新档开始」，教程走完后设施要剧情开放

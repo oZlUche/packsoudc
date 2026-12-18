@@ -118,6 +118,8 @@ const TEXT := {
 	"slots.in_run": {"zh": "　（有进行中的一局）", "en": " (run in progress)"},
 	"slots.current": {"zh": "　← 当前", "en": " ← current"},
 	"slots.load": {"zh": "载入", "en": "Load"},
+	"slots.write_failed": {"zh": "当前存档没能写入，已留在存档位 %d，进度都还在。请稍后再试一次", "en": "Could not save the current game, so you are still in slot %d with nothing lost. Please try again"},
+	"slots.open_failed": {"zh": "当前存档已写好，但存档位 %d 没能打开。可以再试一次，或换一个存档位", "en": "Your game was saved, but slot %d could not be opened. Try again or pick another slot"},
 	"slots.new_here": {"zh": "在这一位开新的游戏", "en": "New game here"},
 	"slots.delete": {"zh": "删除", "en": "Delete"},
 	"slots.back": {"zh": "回主菜单", "en": "Back"},
