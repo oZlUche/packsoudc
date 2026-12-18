@@ -64,7 +64,7 @@ A1：06S2 新移交单独设键；用 hand_on_look 与 end_chapter 复核本章�
 | `godot --headless --path . --script res://tools/mod_79_carry.gd` | 七种候选 × 三种开关 + 交成后第 2、3 章 | 0 |
 | `WARN_PORT=6080 bash tools/warnings.sh` | 只有基线 3 条 `bake.gd`，本卡 0 | 3 |
 | 字集核对 | 无缺字 | — |
-| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 快速层：待补记 | — |
+| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 63204 项 / 448 套件通过；非预期 ERROR 只有基线 5 条子窗口独占 | 1 |
 
 ### 未覆盖 / 待验
 
