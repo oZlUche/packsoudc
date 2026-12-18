@@ -1741,13 +1741,17 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if state.selected_faith != &"" and Pantheon.arrived(meta):
 		Pantheon.note_worship(meta, state.selected_faith)
 	JimiePath.plant(state)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核
+	var enc := encounter_config_now() if not tutorial_chapters().has(chapter) else null
+	if enc != null:
+		Mod12Run.stamp(state, enc)     # MOD-14：本趟冻结遭遇开关（随档单独存）
+		if enc.on(Mod12Keys.ESCAPE) or enc.on(Mod12Keys.THEFT):
+			P07EncounterActions.start(state, settings.save_slot)     # P07-L1-16：逃跑、留点再挑战、共享次数（MOD-14：按遭遇开关，不再绑大地试用总键）
+			P07TheftSettlement.start(state)     # P07-L1-17：偷取接真实掉落（逐项关由 Mod12Gate 管）
 	if settings != null and settings.earth_trial and not tutorial_chapters().has(chapter):
 		P07EarthTrial.start(state, settings.save_slot, meta)     # P07-1E / 1F（带账号发现与偏好）：候选开关开着才有「分担防护」试用（出发时定，旧局没有）
 		P07EarthAvoid.start(state, meta)     # P07-L1-01：万神院「下次暂避」在这里复制进本趟，之后再改只管下一趟
 		P07HuntRun.start(state)     # P07-L1-03：狩猎「分标」线索与试用（同一开关，出发时定）
 		P07SunRun.start(state, meta)     # P07-L1-05：日神「借明」线索与试用（同一开关，出发时定；账号偏好开局拍下）
-		P07EncounterActions.start(state, settings.save_slot)     # P07-L1-16：固定战点逃跑、留点再挑战、共享次数与「留一手」（同一开关，出发时定）
-		P07TheftSettlement.start(state)     # P07-L1-17：偷取接真实掉落（同一开关）
 		P07AndreusTen.start(state)     # P07-L1-18：安德烈乌斯十牌的侦察与趁乱脱身（同一开关）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	_grant_keepsakes(chapter)
@@ -2026,7 +2030,7 @@ func retreat_reason() -> String:
 		return UiText.t("log.no_run")
 	if run.chapter != null and run.chapter.skip_setup:
 		return UiText.t("pre.no_retreat")
-	if P07EncounterActions.pending_fixed(run) != null:
+	if P07EncounterActions.pending_fixed(run) != null and encounter_cfg().on(Mod12Keys.ESCAPE):
 		return UiText.t("pre.no_retreat")     # P07-L1-16：这一趟的固定战点改为「逃跑」（[method escape_battle]）
 	return run.events.retreat_reason()
 
@@ -2035,7 +2039,7 @@ func retreat_reason() -> String:
 func escape_view() -> Dictionary:
 	if run == null:
 		return {"shown": false}
-	return P07EncounterActions.escape_view(run)
+	return _encounter_text(Mod12Gate.escape_view(run, encounter_cfg()))     # MOD-14
 
 
 ## P07-L1-16：按「逃跑」（[param view] = 这一页建起时的 [method escape_view]，空 = 现在的）。成功：等着的一场清掉、人留在点上、
@@ -2045,7 +2049,9 @@ func escape_battle(view: Dictionary = {}) -> Dictionary:
 		return {"ok": false, "why": P07EncounterActions.X_OFF}
 	var v := view if not view.is_empty() else escape_view()
 	var node := P07EncounterActions.pending_fixed(run)
-	var res := P07EncounterActions.escape(run, v)
+	var res := Mod12Gate.escape(run, encounter_cfg(), v)     # MOD-14：关了 / 缺次数：拒，什么都不动；结过的回原结果
+	if not res.has("replay"):
+		res["replay"] = false
 	if not bool(res["ok"]) or bool(res["replay"]):
 		return res
 	P07AndreusTen.acted(run, node)     # P07-L1-18：对它出过手，之后不能再探
@@ -2063,7 +2069,7 @@ func escape_battle(view: Dictionary = {}) -> Dictionary:
 func steal_view() -> Dictionary:
 	if run == null:
 		return {"shown": false}
-	return P07TheftSettlement.view(run)
+	return _encounter_text(Mod12Gate.steal_view(run, encounter_cfg()))     # MOD-14
 
 
 ## P07-L1-17：按下「偷取」（[param v] = 按下时那一页的样子）。偷中 = 给候选（选物由 [method steal_pick]）；失手 = 被抓，
@@ -2072,7 +2078,7 @@ func steal(v: Dictionary) -> Dictionary:
 	if run == null:
 		return {"ok": false, "why": P07TheftSettlement.X_OFF}
 	var node := P07EncounterActions.pending_fixed(run)
-	var res := P07TheftSettlement.steal(run, v)
+	var res := Mod12Gate.steal(run, encounter_cfg(), v)     # MOD-14
 	if bool(res.get("ok", false)) and not bool(res.get("empty", false)):
 		P07AndreusTen.acted(run, node)     # P07-L1-18：偷过就不能再探
 	if bool(res.get("ok", false)) or bool(res.get("empty", false)):
@@ -2087,7 +2093,7 @@ func steal(v: Dictionary) -> Dictionary:
 func steal_pick(key: String) -> ItemInstance:
 	if run == null:
 		return null
-	var inst := P07TheftSettlement.pick(run, key)
+	var inst := Mod12Gate.pick(run, encounter_cfg(), key)     # MOD-14：已付的候选总能拿完
 	if inst == null:
 		return null
 	var haul := run.node_rules.search.haul_board if run.node_rules != null and run.node_rules.search != null else Vector2i(6, 4)
@@ -2100,6 +2106,54 @@ func steal_pick(key: String) -> ItemInstance:
 	save()
 	_flush()
 	return inst
+
+
+#region MOD-14 遭遇开关接线（[Mod12Config] / [Mod12Gate]）
+## 开发覆盖（替身）：Mod12Keys 的键或旧键 → 值。设置有 module_switches 时一并读（这份优先）
+var encounter_switch: Dictionary = {}
+
+
+## 出发时交给 [method Mod12Config.from] 的原始配置。旧配置按原义迁移：本版有的项没写键时取大地试用总键（开 = 开、关 = 关），
+## 写了键的逐项按键（不再整组绑在总键上）；未知键原样带上
+func encounter_raw() -> Dictionary:
+	var src := {}
+	var ms: Variant = settings.get("module_switches") if settings != null else null
+	if ms is Dictionary:
+		src.merge(ms, true)
+	src.merge(encounter_switch, true)
+	var out := {}
+	for k in src:
+		var name := String(k)
+		if name.begins_with("encounter.") or Mod12Keys.from_legacy(name) != &"":
+			out[name] = src[k]
+	var legacy := settings != null and settings.earth_trial
+	for key in Mod12Keys.ORDER:
+		var legacy_name := String(Mod12Keys.entry(key).get("legacy", ""))
+		if not out.has(String(key)) and not (legacy_name != "" and out.has(legacy_name)) and bool(Mod12Keys.entry(key)["present"]):
+			out[String(key)] = legacy
+	return out
+
+
+func encounter_config_now() -> Mod12Config:
+	return Mod12Config.from(encounter_raw())
+
+
+## 本趟的遭遇开关：出发时冻结的快照；旧档没有快照 = 默认（服务各自的本趟记录决定有没有资格）
+func encounter_cfg() -> Mod12Config:
+	return Mod12Run.config_of(run)
+
+
+## 战前页四秒预览给不给（[method Mod12Gate.four_second]：关了不建估算）
+func encounter_four_second(node: MapNode) -> bool:
+	return run != null and bool(Mod12Gate.four_second(run, encounter_cfg(), node).get("shown", false))
+
+
+## 开关层的原因换成给玩家看的话：缺共享次数服务和次数用完分开说
+func _encounter_text(v: Dictionary) -> Dictionary:
+	if String(v.get("block", "")) == Mod12Gate.X_NO_POOL:
+		v["why"] = UiText.t("encounter.no_pool")
+	return v
+#endregion
 
 
 ## P07-L1-18：战前屏「趁乱脱身」那一键的样子（[method P07AndreusTen.chaos_view]；不给 = shown 为 false）
@@ -2193,7 +2247,7 @@ func ten_probe(target_id: int, n: int) -> String:
 func rechallenge() -> String:
 	if run == null:
 		return P07EncounterActions.X_OFF
-	var why := P07EncounterActions.rechallenge(run)
+	var why := Mod12Gate.rechallenge(run, encounter_cfg())     # MOD-14：关逃跑 = 不再入
 	if why == "":
 		_flush()
 	return why
