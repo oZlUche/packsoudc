@@ -170,7 +170,7 @@ static func run_other_kinds(t: TestCase) -> void:
 			t.check(bool((m.book[m.order[m.order.size() - 1]] as Dictionary)["ok"]), "资源点核对通过")
 			ss.leave()
 	else:
-		t.check(true, "本图没有资源点（跳过）")
+		t.skip("本图没有资源点（跳过）")
 	var chest := _node(m.run, 1)
 	chest.type = &"chest"
 	var el2 := Mod157Roll.eligibility(m.run, chest)
