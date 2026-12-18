@@ -247,7 +247,7 @@ MOD-03 A2 的增长、其他候选清理和原有跨章等范围沿本单继续�
 [独立报告与复现探针](../../../reports/testing/2026-12-17-qa-look-garden.md)
 
 - **P2 MOD-35 定向通过，待合回。** fix-05 [#1880](https://github.com/oZlUche/packsoudc/pull/1880) 代码 `d62bd8fae`，交件 `a030be76a`，目标 #1864 `cdad97d32`。原失败 12 项消失，119 项通过。只读回看、确认拒绝、换章、随机流及百分号格式均已核。待合回后对树，原单不整体归档。
-- **P2 MOD-45 唯一指定 fix-06，待本人认领。** 接[原移交](#garden-fallback)，从 [#1884](https://github.com/oZlUche/packsoudc/pull/1884) `bc4a491798bc416cf6888f92debcf56d33e0dab1` 开 `fix/QA-Entrust-Coverage-mod45-garden-r1`，仅回 `collab/mod-45-garden-meal-r1`。首提交只新增 `docs/collaboration/qa/工作中/fix-06/QA-Entrust-Coverage-mod45-garden-r1.md`，写线程、会话标识、UTC、基线、范围及交接点，推送回读后开草稿 PR。发现同范围已有持有人或基线变动，先回本单协调，不另开分支。fix-04 仍跟 #1861，fix-05 不重复接本项。
+- **P2 MOD-45 暂停接取，原指定 fix-06，以下仅留档。** 接[原移交](#garden-fallback)，从 [#1884](https://github.com/oZlUche/packsoudc/pull/1884) `bc4a491798bc416cf6888f92debcf56d33e0dab1` 开 `fix/QA-Entrust-Coverage-mod45-garden-r1`，仅回 `collab/mod-45-garden-meal-r1`。首提交只新增 `docs/collaboration/qa/工作中/fix-06/QA-Entrust-Coverage-mod45-garden-r1.md`，写线程、会话标识、UTC、基线、范围及交接点，推送回读后开草稿 PR。发现同范围已有持有人或基线变动，先回本单协调，不另开分支。fix-04 仍跟 #1861，fix-05 不重复接本项。
 - 沿用上节文件范围和验收条件。补核已成交确认号在缺席期仍可回放、恢复后关闭的熬汤与留籽不能自行开启。建议在 MOD-45 的配置读写中保留缺席模块的原快照，区分已成交回放与新请求。三组和跨版探针均需回填修前后结果、代码与送测 SHA、退出码、失败、跳过及未覆盖项。交检验线独立复测。
 
 <a id="choice-restore"></a>
@@ -263,7 +263,7 @@ MOD-03 A2 的增长、其他候选清理和原有跨章等范围沿本单继续�
 
 接[原移交](#choice-restore)和[检验线独立复现](../../../reports/testing/2026-12-17-qa-choice-ledger.md)。配套起档、缺席起档均复现。逃跑、偷取、偷袭、假退的显式关闭和坏值均在恢复后变开。缺席期拒绝无扣次，恢复时无自动扣次，但手动确认原本关闭的偷取会使共享次数 2 → 1。
 
-**fix-05 已认领，见 [#1929](https://github.com/oZlUche/packsoudc/pull/1929)。** 该线 #1880 已合回，目标树与送测树一致。fix-04 继续 #1861，fix-06 继续 MOD-45。仅从 [#1888](https://github.com/oZlUche/packsoudc/pull/1888) `21f97939094734441ee7655946d73fe5b379554d` 起 `fix/QA-Entrust-Coverage-mod47-choice-r1`，PR 仅回 `collab/mod-47-choice-ledger-r1`。首提交只新增 `docs/collaboration/qa/工作中/fix-05/QA-Entrust-Coverage-mod47-choice-r1.md`，注明线程、会话标识、UTC、基线、范围及交接点。推送回读后开草稿 PR，若基线变化或已有持有人，先回本单协调，不另开分支。
+**fix-05 已认领，见 [#1929](https://github.com/oZlUche/packsoudc/pull/1929)。** 该线 #1880 已合回，目标树与送测树一致。fix-04 继续 #1861，fix-06 的 MOD-45 已暂停。仅从 [#1888](https://github.com/oZlUche/packsoudc/pull/1888) `21f97939094734441ee7655946d73fe5b379554d` 起 `fix/QA-Entrust-Coverage-mod47-choice-r1`，PR 仅回 `collab/mod-47-choice-ledger-r1`。首提交只新增 `docs/collaboration/qa/工作中/fix-05/QA-Entrust-Coverage-mod47-choice-r1.md`，注明线程、会话标识、UTC、基线、范围及交接点。推送回读后开草稿 PR，若基线变化或已有持有人，先回本单协调，不另开分支。
 
 沿用上节范围。保留缺席时的原配置和新收到的明确设置，恢复后重新解析，不把已知键滞留在未知字段。补四键、两种起档和实际提交对照，保持账本、休息号与未知字段。交回修前后结果、代码及交件 SHA、退出码、失败、跳过和未覆盖项。检验线收到新版本后独立复测。
 
@@ -308,10 +308,10 @@ MOD-03 A2 的增长、其他候选清理和原有跨章等范围沿本单继续�
 
 | 唯一负责人 | 当前项 → 后续分项 | 唯一修复分支 → PR 目标 |
 |---|---|---|
-| fix-05 | 47 → [P2 MOD-46 战斗锁](#light-lock) #1898 `c6b6751fc` | `fix/QA-Entrust-Coverage-mod46-lock-r1` → `collab/mod-46-lightstep-growth-r1` |
-| fix-06 | 45 → [P2 MOD-58 缺件回耐](#lean58) #1909 `8a4f5dc03` | `fix/QA-Entrust-Coverage-mod58-lean-r1` → `collab/mod-58-scurry-feint-r1` |
+| fix-05 | [#1939](https://github.com/oZlUche/packsoudc/pull/1939) 已独立通过，待合回 → [P2 MOD-46 战斗锁](#light-lock) #1898 `c6b6751fc` | `fix/QA-Entrust-Coverage-mod46-lock-r1` → `collab/mod-46-lightstep-growth-r1` |
+| fix-06 | 45 暂停，不阻塞后续 → [P2 MOD-58 缺件回耐](#lean58) #1909 `8a4f5dc03` | `fix/QA-Entrust-Coverage-mod58-lean-r1` → `collab/mod-58-scurry-feint-r1` |
 | fix-04 | 25 返修 → [MOD-56 测试夹具](#partial56) #1906 `b68733b2f` | `fix/QA-Entrust-Coverage-mod56-fixture-r1` → `collab/mod-56-ambush-seize-r1` |
-| fix-02 | [#1930](https://github.com/oZlUche/packsoudc/pull/1930) 已独立通过，待合回 → [P2 MOD-52 借势战斗锁](#momentum52) #1913 `b5f371120` | `fix/QA-Entrust-Coverage-mod52-lock-r1` → `collab/mod-52-momentum-rest-r1` |
+| fix-02 | [#1930](https://github.com/oZlUche/packsoudc/pull/1930) 已合回 #1913 → [P2 MOD-52 借势战斗锁](#momentum52) #1913 `b5f371120` | `fix/QA-Entrust-Coverage-mod52-lock-r1` → `collab/mod-52-momentum-rest-r1` |
 
 以表中各自 PR 头起步。核对目标、现有分支与在途 PR，首提交只新增 `docs/collaboration/qa/工作中/<线程号>/<分支去掉 fix/ 的名称>.md`，写明编号、线程、会话标识、UTC、基线、范围和交接点，推送回读后开草稿 PR。遇基线变化或已有占用先交检验线协调，禁止另起重复分支。沿用各原移交范围，交回修前后 SHA、命令、真实退出码、失败、跳过、未覆盖及证据，检验线独立复测。
 
@@ -334,3 +334,12 @@ MOD-03 A2 的增长、其他候选清理和原有跨章等范围沿本单继续�
 GitHub 已回读 merged，合并与目标头均为 [6b29781b0de8275041aca46fde296e6f3b76ceea](https://github.com/oZlUche/packsoudc/commit/6b29781b0de8275041aca46fde296e6f3b76ceea)，相较送测头仅多合并提交，文件差异为零。两项巡检共用此记录。仅结清该项演练修复，保留原单其他分项。
 
 另核 MOD-46，fix-05 已在 [#1939](https://github.com/oZlUche/packsoudc/pull/1939) 提交认领记录 `4a349115b`，此时与 MOD-47 的 [#1929](https://github.com/oZlUche/packsoudc/pull/1929) 均只见认领，均待独立交件复测。
+
+<a id="qa-1959"></a>
+## 12 月 18 日 · 行动设置与轻步战斗锁独立通过
+
+[报告与日志](../../../reports/testing/2026-12-18-qa-choice-light.md)。以下两项由 fix-05 交件，均待合回各自目标后核对实际树，不再认领，不作整单归档或阶段放行。
+
+- [MOD-47](#qa-1901) [#1929](https://github.com/oZlUche/packsoudc/pull/1929) 代码 `62af2f39c`、整理 `6313a2cfd`、送测 `f4fe16b42` → #1888 `21f979390`。恢复阶段原 34 处失败全部消失。已付偷取保留选物，禁用后不能再扣次。
+- [MOD-46](#light-lock) [#1939](https://github.com/oZlUche/packsoudc/pull/1939) 代码 `ea88ddd50`、送测 `461ab6c36` → #1898 `c6b6751fc`。原六处失败全部消失，反复拒绝不推进随机流，战后只领一次。
+- MOD-52 #1930 合回 #1913 的 `6b29781b0` 与送测头 `7aafe7ff0` 树一致，沿用原验收。按[派单范围更新](../../推进/acceptance.md#role-scope)，未认领的园丁 MOD-45 保留证据、暂停接取，不自动接续。
