@@ -66,7 +66,7 @@ A1：按真实地图、位置、剩余次数、有效路标与修订号生成只
 | `godot --headless --path . --script res://tools/mod_67_waymark.gd`（单独 / 临时副本） | 五种开关 × 五个方案逐步报价与实扣 + 首步后改键 / 读回 / 换章；报价与实扣全一致 | 0 / 0 |
 | `WARN_PORT=6037 bash tools/warnings.sh` | 只有基线 3 条 `bake.gd`，本卡 0 | 3 |
 | 字集核对 | 无缺字 | — |
-| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 快速层：待补记 | — |
+| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 通过 62087 项、448 个套件；非预期 ERROR 5 条全是基线「child window exclusive」 | 1 |
 
 ### 未覆盖 / 待验
 
