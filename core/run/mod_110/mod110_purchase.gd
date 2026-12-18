@@ -4,6 +4,7 @@
 ## 报价绑定 {摊位版本（固定摊 = 集市级数 + 本级货单；散货摊 = 那一格 id / 卖没卖 / 种子）, 仓库版本（仓库 + 包架 + 下一个 UID）, 余额}。
 ## confirm 重查开关与权限，再算一遍副本结果，与报价逐项一样才交原 GameFlow 一次；落完与副本结果对账。旧报价不能替代确认。
 ## 中断：落账前先记 pending（带副本预期）；同号重试先对账：全等于预期 = 已落账补回执；仓库、余额、货格都没动 = 没写、照常；其余 = 待核不再买。
+## dispatch116：待核时同一单子（同摊同货 / 同一散货格）换号也不能重买（[constant X_HELD]），只由开发工具 [method resolve] 裁决。
 ## 购买不问 camp.barter（付费换货），不碰仓库卖出与地图商店。
 class_name Mod110Purchase
 extends RefCounted
@@ -18,6 +19,8 @@ const X_MISMATCH := "mismatch"
 const X_NO_RID := "no_request"
 const X_PENDING := "pending"
 const X_CHECK := "check"
+const X_HELD := "held"               # 同一单子有一笔待核：换号也拦
+const X_VERDICT := "verdict"
 
 const BLOCKED := [
 	{"at": "GameFlow.buy_listed / buy_listed_n / buy_market", "need": "buy at once with no quote, version or request id; the host must call Mod110Purchase.quote then confirm"},
@@ -167,6 +170,61 @@ static func _untouched(meta: MetaState, job: Dictionary) -> bool:
 	return store_ver(meta) == String(job["store_ver"]) and meta.funds == int(job["funds"]) and JSON.stringify(meta.market_stock) == String(job["stock_before"])
 
 
+## 对账一笔 pending：landed → done（recovered）；没动 → 删掉；其余 → check。返回新状态（删掉 = "gone"）
+static func _settle(meta: MetaState, buys: Dictionary, rid: String) -> String:
+	var was: Dictionary = buys[rid]
+	if String(was["state"]) != "pending":
+		return String(was["state"])
+	if _landed(meta, was):
+		was["state"] = "done"
+		was["recovered"] = true
+		return "done"
+	if not _untouched(meta, was):
+		was["state"] = "check"
+		return "check"
+	buys.erase(rid)
+	return "gone"
+
+
+static func _same_line(a: Variant, b: Variant) -> bool:
+	if not (a is Dictionary and b is Dictionary):
+		return false
+	var x: Dictionary = a
+	var y: Dictionary = b
+	if String(x.get("kind", "")) != String(y.get("kind", "")):
+		return false
+	if String(x.get("kind", "")) == "loose":
+		return int(x.get("slot", -1)) == int(y.get("slot", -2))
+	return String(x.get("stall", "")) == String(y.get("stall", "")) and String(x.get("id", "")) == String(y.get("id", ""))
+
+
+## 别的号里同一单子有没有待核（pending 先对账）。有 = 那一笔；没有 = {}
+static func held_by(meta: MetaState, book: Dictionary, rid: String, line: Variant) -> Dictionary:
+	var buys: Dictionary = book["buys"]
+	for other in buys.keys():
+		if String(other) == rid or not _same_line((buys[other] as Dictionary).get("line", {}), line):
+			continue
+		if _settle(meta, buys, String(other)) == "check":
+			return buys[other]
+	return {}
+
+
+## 开发工具裁决一笔待核（玩家端不给选择）：landed → done；unwritten → 删掉（可重报）
+static func resolve(book: Dictionary, rid: String, verdict: String, note: String = "") -> String:
+	var buys: Dictionary = book["buys"]
+	if not buys.has(rid) or String((buys[rid] as Dictionary).get("state", "")) != "check":
+		return PREFIX + X_VERDICT
+	match verdict:
+		"landed":
+			buys[rid]["state"] = "done"
+			buys[rid]["resolved"] = note if note != "" else "dev"
+		"unwritten":
+			buys.erase(rid)
+		_:
+			return PREFIX + X_VERDICT
+	return ""
+
+
 ## 确认。opts：{stop: before | after}（测试：记了 pending 后、调原服务前 / 调了原服务、写结论前断）
 static func confirm(flow: GameFlow, cfg: Mod110Config, book: Dictionary, ticket: Dictionary, rid: String, opts: Dictionary = {}) -> Dictionary:
 	var meta := flow.meta
@@ -182,14 +240,15 @@ static func confirm(flow: GameFlow, cfg: Mod110Config, book: Dictionary, ticket:
 				return {"why": PREFIX + X_DONE, "receipt": was.duplicate(true)}
 			"check":
 				return {"why": PREFIX + X_CHECK, "receipt": was.duplicate(true)}
-		if _landed(meta, was):
-			was["state"] = "done"
-			was["recovered"] = true
-			return {"why": "", "receipt": was.duplicate(true)}
-		if not _untouched(meta, was):
-			was["state"] = "check"
-			return {"why": PREFIX + X_CHECK, "receipt": was.duplicate(true)}
-		buys.erase(rid)     # 明确没写：照常确认
+		match _settle(meta, buys, rid):
+			"done":
+				return {"why": "", "receipt": was.duplicate(true)}
+			"check":
+				return {"why": PREFIX + X_CHECK, "receipt": was.duplicate(true)}
+		# 明确没写：照常确认
+	var held := held_by(meta, book, rid, ticket.get("line", {}))
+	if not held.is_empty():
+		return {"why": PREFIX + X_HELD, "receipt": held.duplicate(true)}
 	var now := quote(flow, cfg, ticket.get("line", {}))
 	if not bool(now["ok"]):
 		return {"why": now["why"], "quote": now}

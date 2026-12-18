@@ -173,6 +173,22 @@ static func run_interrupt(t: TestCase) -> void:
 	var m3 := _m(b)
 	t.eq([P.confirm(b, cfg, bk[1], q3["ticket"], "i3")["why"], _m(b)], [P.PREFIX + P.X_CHECK, m3], "没落账但余额另变：待核，不买")
 	t.eq(P.confirm(b, cfg, bk[1], q3["ticket"], "i3")["why"], P.PREFIX + P.X_CHECK, "再来仍待核")
+	# dispatch116：换号重报同一单子也不能重买；开发工具裁决后才放
+	var q4 := P.quote(b, cfg, line)
+	t.eq([P.confirm(b, cfg, bk[1], q4["ticket"], "i4")["why"], _m(b)], [P.PREFIX + P.X_HELD, m3], "换号：拦，不买")
+	t.eq(P.resolve(bk[1], "i3", "maybe"), P.PREFIX + P.X_VERDICT, "开发工具：不认识的裁决")
+	t.eq(P.resolve(bk[1], "i3", "unwritten"), "", "开发工具裁决 i3 没写")
+	a.meta.funds += 9
+	t.eq(P.confirm(b, cfg, bk[1], q4["ticket"], "i4")["why"], "", "裁决后换号：买")
+	a.buy_listed(&"remedy", StringName(line["id"]))
+	t.eq(_m(b), _m(a), "只买一次")
+	# 换号前另一号还 pending 且对不上：先对账成待核，再拦
+	var q5 := P.quote(b, cfg, line)
+	P.confirm(b, cfg, bk[1], q5["ticket"], "i5", {"stop": "before"})
+	b.meta.funds -= 3
+	var m5 := _m(b)
+	t.eq([P.confirm(b, cfg, bk[1], P.quote(b, cfg, line)["ticket"], "i6")["why"], _m(b)], [P.PREFIX + P.X_HELD, m5], "另一号 pending 对不上：先判待核，换号拦")
+	t.eq(String(bk[1]["buys"]["i5"]["state"]), "check", "i5 = check")
 	_done("i")
 
 

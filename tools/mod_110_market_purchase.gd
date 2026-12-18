@@ -116,6 +116,13 @@ func _init() -> void:
 	ib.meta.funds += 9
 	var s5 := P.confirm(ib, cfg, b2[1], iq3["ticket"], "i3")
 	out.append("| 原服务前断、其间余额另加 9 再重试 | %s | %d | — |" % [s5["why"], ib.meta.funds])
+	var s6 := P.confirm(ib, cfg, b2[1], P.quote(ib, cfg, il)["ticket"], "i4")
+	out.append("| 同一单子换号 i4 新报价 | %s | %d | — |" % [s6["why"], ib.meta.funds])
+	var s7 := P.resolve(b2[1], "i3", "unwritten")
+	var s8 := P.confirm(ib, cfg, b2[1], P.quote(ib, cfg, il)["ticket"], "i4")
+	ia.meta.funds += 9
+	ia.buy_listed(&"remedy", StringName(il["id"]))
+	out.append("| 开发工具裁决 i3 没写（%s）后 i4 | %s | %d | %s |" % [s7 if s7 != "" else "过", s8["why"] if s8["why"] != "" else "过", ib.meta.funds, str(T._m(ia) == T._m(ib))])
 	T._done("tool3")
 	print("\n".join(out))
 	quit(0)
