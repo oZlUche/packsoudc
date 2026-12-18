@@ -728,6 +728,15 @@ func bind_context(ctx: BattleContext) -> void:
 	_ctx_ref = weakref(ctx)
 	if not resources.changed.is_connected(_on_resource_changed):
 		resources.changed.connect(_on_resource_changed)
+	if not resources.max_changed.is_connected(_on_max_changed):
+		resources.max_changed.connect(_on_max_changed)
+
+
+## 上限单变（当前值没动）：只给回放记一条，不发 resource_changed，资源规则（OnResourceBelow 等）与统计都不受影响
+func _on_max_changed(key: StringName) -> void:
+	var ctx: BattleContext = _ctx_ref.get_ref() if _ctx_ref != null else null
+	if ctx != null:
+		ctx.emit(BattleEvent.RESOURCE_MAX, side, {"key": String(key), "current": resources.current(key), "max": resources.maximum(key)})
 
 
 func _on_resource_changed(key: StringName, delta: int, reason: StringName) -> void:

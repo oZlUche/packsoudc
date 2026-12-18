@@ -750,10 +750,10 @@ func _apply(e: BattleEvent) -> void:
 	match e.name:
 		BattleEvent.BATTLE_START:
 			_sfx(&"battle.start")     # 206 补一：开场号角
-		BattleEvent.RESOURCE_CHANGED:
+		BattleEvent.RESOURCE_CHANGED, BattleEvent.RESOURCE_MAX:
 			if e.side >= 0 and e.side < _panels.size():
 				var key := String(e.get_name(&"key"))
-				if key == CombatantPanel.ARMOR_KEY and _panels[e.side].armor_value() > 0 and e.get_int(&"current") <= 0:
+				if e.name == BattleEvent.RESOURCE_CHANGED and key == CombatantPanel.ARMOR_KEY and _panels[e.side].armor_value() > 0 and e.get_int(&"current") <= 0:
 					_sfx(&"battle.armor_break")     # 206：护甲打穿
 				_panels[e.side].set_resource(
 					key,
