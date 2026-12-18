@@ -1,0 +1,30 @@
+# 基线 c986f411a（#1838 collab/mod-10-settle-r1）+ 代码 efd9fbf3c，Godot 4.7.1 headless，HOME=TMPDIR 独立目录
+
+## 新测试 tests/ui/test_qa_mod244_replay_max.gd（修复后）
+通过  41 项断言，1 个套件
+
+## 变异 1：ResourcePool.set_max 不发 max_changed（= 原缺陷）
+失败  14 / 41（池信号 4、构造回放 3.1 秒播放 / 暂停 / 跳转 / 两轮存读 7、阈值场景 64.5 / 65.5 / 62.5 秒面板 3）
+## 变异 2：BattleView 不处理 resource_max
+失败  9 / 41
+
+## 检验线原探针（2026-12-18-qa-replay-244-armor-240/replay.txt，未改，临时放根目录，不提交）
+### long244（小刀、种子 7、双方 1200 血、默认加时与衰竭）
+winner=1 duration=90.0
+seek=59.9 panel=[636, 1200]
+seek=60.01 panel=[626, 1195]
+seek=60.5 panel=[626, 1195]
+seek=61.01 panel=[617, 1190]     （修前 617/1195）
+seek=62.01 panel=[597, 1185]     （修前 597/1190）
+seek=63.01 panel=[578, 1180]
+seek=64.01 panel=[569, 1175]
+### replay244 阈值反击（双方 100 血）：开关追踪各一场，结果与修前基线相同
+trace=false incoming=[7, 6] lost=[676000, 116000] winner=1 duration=77.0
+trace=true incoming=[7, 6] lost=[676000, 116000] winner=1 duration=77.0
+seek / read 65.5 panel=[58, 70]  （修前 58/100）；66.5 panel=[42, 65]
+### replay244 构造：actual 3 hp=[80, 105]
+pause 31 panel=[80, 105]；seek / read 3.1 panel=[80, 105]（修前 80/120）；2.1 = [80, 120]；4.1 = [75, 75]；5.1 = [90, 90]
+
+## 快速档 bash tools/test.sh（代码 efd9fbf3c）
+通过  62518 项断言，459 个套件；SCRIPT ERROR 0；非预期 ERROR 0
+警告闸门 1 条：本单新测试局部变量 tr 遮蔽 Object.tr → 改名（提交见简报），复跑新套件 41 项通过、tools/warnings.sh 共 0 条
