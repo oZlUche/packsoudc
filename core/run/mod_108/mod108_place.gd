@@ -1,0 +1,168 @@
+## MOD-108 战后装备破损与碎片落地：在 MOD-96 一致提交（原 WearModule.shatter、真实背包棋盘与地面 ItemStash）之上，
+## 按「战斗号@原件 UID」给出每件破损的安置结果，背包、地面与破损记录同批交回；表现层只读已提交的结果。
+## 原溢出规则照旧（WearModule.shatter）：碎片占原件原点、朝向 0；放不下进地面；地面也放不下 = 原件留在原位（改名「破碎的…」）。
+## 本卡不另设键：耐久、军功按 MOD-08 键，整批提交按 MOD-96 键；「演出」是宿主的表现开关（opts.show），只管发不发通知，不碰实物。
+## 账本 book = {v, done: {战斗号: 批}, busy: 正在结算的战斗号}；批 = {battle, rows: [安置行], board: 摘要, ground: 摘要, honor, wear}
+class_name Mod108Place
+extends RefCounted
+
+const PREFIX := "mod108:"
+const X_DONE := "done"
+const X_BUSY := "busy"
+const X_CHECK := "check"           # 写完对不上（安置行与容器不一致）：整批退回
+const X_OFF := "commit_off"        # MOD-96 一致提交关着：原 MOD-08 逐件写，没有批结果可交
+
+const BLOCKED := [
+	{"at": "Mod96Commit.commit receipt.broken", "need": "rows carry no ground index, no kept-name and no container digest; MOD-108 builds the placement batch from the real board and ground after the commit"},
+	{"at": "break notices (presentation)", "need": "must read Mod108Place batch rows; a notice never creates or moves an item"},
+]
+
+
+static func new_book() -> Dictionary:
+	return {"v": 1, "done": {}, "busy": ""}
+
+
+## 容器摘要：背包每件 {uid, def, at, rot, charges, honor}，地面按顺序每件 {uid, def}
+static func board_digest(board: GridInventory) -> Array:
+	var out: Array = []
+	for raw in board.items():
+		var inst := raw as ItemInstance
+		out.append({"uid": inst.uid, "def": String(inst.def.id), "at": [inst.origin.x, inst.origin.y], "rot": inst.rotation, "charges": inst.charges(), "honor": GrowthProfile.honor_of(inst)})
+	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x["uid"]) < int(y["uid"]))
+	return out
+
+
+static func ground_digest(ground: ItemStash) -> Array:
+	var out: Array = []
+	if ground != null:
+		for raw in ground.items():
+			var inst := raw as ItemInstance
+			out.append({"uid": inst.uid, "def": String(inst.def.id)})
+	return out
+
+
+## 背包与地面的快照（整批退回用）
+static func _snap(board: GridInventory, ground: ItemStash) -> Dictionary:
+	var b: Array = []
+	for raw in board.items():
+		var inst := raw as ItemInstance
+		b.append([inst, inst.origin, inst.rotation, inst.state.duplicate(true), inst.placed_seq])
+	var g: Array = []
+	if ground != null:
+		for raw in ground.items():
+			g.append(raw)
+	return {"board": b, "ground": g}
+
+
+static func _undo(board: GridInventory, ground: ItemStash, s: Dictionary) -> void:
+	var had := {}
+	for row in s["board"]:
+		had[(row[0] as ItemInstance).uid] = true
+	for raw in board.items():     # 结算时新放上的碎片拿走
+		if not had.has((raw as ItemInstance).uid):
+			board.remove((raw as ItemInstance).uid)
+	for row in s["board"]:     # 换掉 / 消失的原件按原位放回；状态与置入序号还原
+		var inst: ItemInstance = row[0]
+		inst.state = (row[3] as Dictionary).duplicate(true)
+		if not board.has_item(inst.uid):
+			board.place(inst, row[1], int(row[2]))
+		inst.placed_seq = int(row[4])
+	if ground != null:
+		var kept := {}
+		for inst in s["ground"]:
+			kept[(inst as ItemInstance).uid] = true
+		for raw in ground.items():
+			if not kept.has((raw as ItemInstance).uid):
+				ground.remove((raw as ItemInstance).uid)
+
+
+## 结算一场。cfg / book96 / opening / f / applied 同 [method Mod96Commit.commit]；opts：
+## {ground: ItemStash, show: 演出开（默认开，关 = 不发通知）, send: (notice) -> bool, break_check: 测试注入，写完后让核对不过}
+static func settle(board: GridInventory, db: ItemDatabase, cfg: Mod96Config, book96: Dictionary, book: Dictionary, opening: Dictionary,
+		f: Dictionary, applied: Array, opts: Dictionary = {}) -> Dictionary:
+	var ev := String(f.get("event", ""))
+	var ground: ItemStash = opts.get("ground") as ItemStash
+	var send: Callable = opts.get("send", Callable())
+	var show := bool(opts.get("show", true))
+	if (book["done"] as Dictionary).has(ev):
+		var sent := _notify(book96, show, send)
+		return {"why": PREFIX + X_DONE, "batch": (book["done"][ev] as Dictionary).duplicate(true), "sent": sent}
+	if ev != "" and String(book["busy"]) == ev:
+		return {"why": PREFIX + X_BUSY}
+	if not cfg.on(Mod96Keys.COMMIT):
+		return {"why": PREFIX + X_OFF, "original": Mod96Commit.commit(board, db, cfg, book96, opening, f, applied, Callable(), {"ground": ground})}
+	var names := {}
+	for raw in board.items():
+		var inst := raw as ItemInstance
+		names[inst.uid] = Names.of_item(inst)
+	var s := _snap(board, ground)
+	var keep96: Dictionary = book96.duplicate(true)
+	var keep_applied := applied.duplicate()
+	book["busy"] = ev
+	var r := Mod96Commit.commit(board, db, cfg, book96, opening, f, applied, Callable(), {"ground": ground})
+	if String(r["why"]) != "":
+		book["busy"] = ""
+		return {"why": String(r["why"]), "commit": r}
+	var rec: Dictionary = r["receipt"]
+	var rows: Array = []
+	var bad := ""
+	for b in rec["broken"]:
+		var uid := int(b["uid"])
+		var row := {"key": "%s@%d" % [ev, uid], "battle": ev, "uid": uid, "def": String(b["def"]), "name_before": String(names.get(uid, "")),
+			"result": String(b["result"]), "shard_uid": int(b["into_uid"]), "shard": String(b["into"]), "at": b["at"], "ground_index": -1, "name_after": ""}
+		match row["result"]:
+			"board":
+				var sh := board.get_item(int(row["shard_uid"]))
+				if sh == null:
+					bad = row["key"]
+				else:
+					row["at"] = [sh.origin.x, sh.origin.y]
+					row["name_after"] = Names.of_item(sh)
+			"ground":
+				var gi := ground.index_of(int(row["shard_uid"])) if ground != null else -1
+				if gi < 0 or board.has_item(uid):
+					bad = row["key"]
+				row["ground_index"] = gi
+				row["at"] = []
+				if gi >= 0:
+					row["name_after"] = Names.of_item(ground.get_item(int(row["shard_uid"])))
+			"kept":
+				var orig := board.get_item(uid)
+				if orig == null:
+					bad = row["key"]
+				else:
+					row["name_after"] = Names.of_item(orig)     # 原件留着：名字带「破碎的」
+			"vanished":
+				if board.has_item(uid):
+					bad = row["key"]
+		rows.append(row)
+	if bad == "" and opts.has("break_check"):
+		bad = String(opts["break_check"])
+	if bad != "":     # 整批退回：背包、地面、MOD-96 回执本与事件账都回到结算前
+		_undo(board, ground, s)
+		book96.clear()
+		book96.merge(keep96)
+		applied.clear()
+		applied.append_array(keep_applied)
+		book["busy"] = ""
+		return {"why": PREFIX + X_CHECK + ":" + bad}
+	var batch := {"battle": ev, "rows": rows, "board": board_digest(board), "ground": ground_digest(ground), "honor": rec["honor"], "wear": rec["wear"]}
+	book["done"][ev] = batch
+	book["busy"] = ""
+	var n := _notify(book96, show, send)
+	return {"why": "", "batch": batch.duplicate(true), "sent": n}
+
+
+static func _notify(book96: Dictionary, show: bool, send: Callable) -> int:
+	if not show or not send.is_valid():
+		return 0
+	return int(Mod96Commit.notify(book96, send)["sent"])
+
+
+## 表现层读：某场某件的安置（没结算 = {}）
+static func row_of(book: Dictionary, battle: String, uid: int) -> Dictionary:
+	var b: Dictionary = book["done"].get(battle, {})
+	for row in b.get("rows", []):
+		if int(row["uid"]) == uid:
+			return (row as Dictionary).duplicate(true)
+	return {}
