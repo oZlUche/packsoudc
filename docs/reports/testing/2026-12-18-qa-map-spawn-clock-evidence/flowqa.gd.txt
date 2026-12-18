@@ -1,0 +1,23 @@
+extends SceneTree
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():
+	var c=TestSupport.load_content("free_mode")
+	for on in [false,true]:
+		for reload in [false,true]:
+			for route in [[4,5,6],[2,1,11,10]]:
+				var key="qa2002"+str(on)+str(reload)+str(route.back())
+				var f=S.flow(c,key)
+				f.module_switches={"map.search":on}
+				print("on=",on," reload=",reload," settings=",f.save_settings())
+				var r=f.begin(c.chapter,null,7)
+				print("spawn=",f.pick_spawn(3)," save=",f.save())
+				if reload:
+					f=S.flow(c,key,10000.0,null,true)
+					f.settings=GameSettings.load_from(f.settings_path)
+					print("continue=",f.continue_run())
+				var steps=[]
+				for id in route:steps.append(f.step_to(id))
+				var s=f.run.events.current_search
+				print("route=",route," ok=",steps," end=",f.run.travel.current_id," row=",Mod06Actions.row(f.run,route.back()).commands," found=",s.search().get("found",[]) if s!=null else "none")
+				S.cleanup(key)
+	quit()
