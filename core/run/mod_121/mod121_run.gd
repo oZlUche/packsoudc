@@ -165,9 +165,9 @@ static func load_from(d: Dictionary, chapter: ChapterDef, items: ItemDatabase, e
 	if not mod06.is_empty():
 		Mod06Run.restore(back, mod06)
 	var m := attach(back, p_cfg)
-	if mine.get("book", {}) is Dictionary:
+	if mine.get("book", null) is Dictionary:
 		m.book = (mine["book"] as Dictionary).duplicate(true)
-	if mine.get("order", []) is Array:
+	if mine.get("order", null) is Array:
 		m.order = (mine["order"] as Array).duplicate()
 	if take:
 		m.restored = Mod121Resume.restore(back.events, snap, p_cfg, items, back.rehome)

@@ -423,3 +423,19 @@ static func run_not_chest(t: TestCase) -> void:
 	var s := a.run.events.current_search
 	t.check(s != null and s.kind == SearchSession.KIND_CHEST, "开着的是宝箱会话")
 	t.eq(Mod121Resume.capture(a.run.events), {}, "不记快照")
+
+
+static func run_old_save(t: TestCase) -> void:
+	t.begin("MOD-121 没有本层那一份的旧档：照原流程读（收获进待拾取），不报错")
+	var c := _content()
+	var a := _start(c)
+	var na := _enter(a, CURVE_MET)
+	var m: Mod121Run = _play(a, c, na, ["enter", "搜索"])["m"]
+	var haul := m.run.events.current_search.haul().item_count()
+	var d: Dictionary = JSON.parse_string(JSON.stringify({"run": m.run.to_dict()}))
+	var cfg := Mod06Config.from({})
+	var back := Mod121Run.load_from(d, c["ch"], c["items"], c["enemies"], c["sets"], c["defs"], cfg, cfg.to_dict())
+	t.not_null(back, "读得回来")
+	t.eq(String(back.restored.get("why", "")), Mod121Resume.WHY_NONE, "没有快照：none")
+	t.eq(back.book, {}, "没有回执")
+	t.check(back.run.pending_loot != null and back.run.pending_loot.item_count() == haul, "收获 %d 件照原流程进待拾取" % haul)
