@@ -1,0 +1,53 @@
+# 检验线探针（main docs/reports/testing/evidence/2026-12-17-qa-choice-ledger/probe.gd.txt，原样）
+# 副本：ga = 分支原样（无 MOD-30）；gfull = 同版 + #1856 a7f159cd4 的 core/run/mod_30 与 p07_action_choice、p07_action_choice_practice（含 UID）
+# 步骤：gfull start → ga relay → gfull restore，经父目录 cases.json 交接
+
+## before（21f979390）
+### start
+start checks=36 failures=0
+### relay
+relay checks=108 failures=0
+### restore
+FAIL start action.escape off setting
+FAIL start action.escape off menu
+FAIL start action.escape bad setting
+FAIL start action.escape bad menu
+FAIL start action.steal off setting
+FAIL start action.steal off menu
+FAIL start action.steal off explicit submit
+FAIL start action.steal bad setting
+FAIL start action.steal bad menu
+FAIL start action.ambush off setting
+FAIL start action.ambush off menu
+FAIL start action.ambush bad setting
+FAIL start action.ambush bad menu
+FAIL start action.feint off setting
+FAIL start action.feint off menu
+FAIL start action.feint bad setting
+FAIL start action.feint bad menu
+FAIL relay action.escape off setting
+FAIL relay action.escape off menu
+FAIL relay action.escape bad setting
+FAIL relay action.escape bad menu
+FAIL relay action.steal off setting
+FAIL relay action.steal off menu
+FAIL relay action.steal off explicit submit
+FAIL relay action.steal bad setting
+FAIL relay action.steal bad menu
+FAIL relay action.ambush off setting
+FAIL relay action.ambush off menu
+FAIL relay action.ambush bad setting
+FAIL relay action.ambush bad menu
+FAIL relay action.feint off setting
+FAIL relay action.feint off menu
+FAIL relay action.feint bad setting
+FAIL relay action.feint bad menu
+restore checks=122 failures=34
+
+## after（62af2f39c）
+### start
+start checks=36 failures=0
+### relay
+relay checks=108 failures=0
+### restore
+restore checks=122 failures=0

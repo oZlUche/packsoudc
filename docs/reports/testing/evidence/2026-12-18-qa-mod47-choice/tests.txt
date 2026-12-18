@@ -1,0 +1,20 @@
+# QA-Entrust-Coverage · MOD-47 行动设置跨版丢失 r1 · fix-05 自测
+基线 collab/mod-47-choice-ledger-r1 21f979390（#1888 头）；代码 62af2f39c + 6313a2cfd（注释用字、参数名）；Godot 4.7.1 headless
+
+## 定向
+分支原样（无 MOD-30）test_mod_47_choice_ledger：通过 112 项，跳过 0，未覆盖 0
+配套副本（+ #1856 的 MOD-30）test_mod_47_choice_ledger：通过 159 项，跳过 0，未覆盖 0
+
+## 检验线探针（probe-results.txt，24 档 × 两种起档）
+修前 21f979390：start 36/36、relay 108/108、restore 失败 34/122，退出 1（与检验线报告一致）
+修后 62af2f39c：start 36/36、relay 108/108、restore 122/122，退出 0
+缺席期提交拒、账本不变；恢复后显式关和坏值按原键解析；未知字段、休息号、账本原样；原休息号无补发
+
+## 反向
+M1 分支原样，mod47_config.gd 还原：18 / 112 失败（行动键混进 unknown、原值丢失）
+M2 配套副本，mod47_config.gd 还原：2 / 159 失败（旧档误放进 unknown 的行动键不再迁回、不按原键解析）
+
+## 全量 bash tools/test.sh --full（62af2f39c）
+62521 项、SCRIPT ERROR 0；失败 4 项全是 test_fonts_168：本单注释用了字集外的「席」。
+6313a2cfd 改字后单跑 test_fonts_168 通过 42 项、test_mod_47_choice_ledger 通过 112 项；
+tools/warnings.sh 只剩基线 tools/field_kit/bake.gd 3 条（本单没碰，main 已修），本单测试的未用参数已改。
