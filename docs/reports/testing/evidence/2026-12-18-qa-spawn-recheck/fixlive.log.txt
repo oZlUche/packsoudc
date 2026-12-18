@@ -1,0 +1,43 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+case free_mode 3 on=false before=["spawn", "spawn"] pick=true
+goal 0 route [3, 14, 23, 32, 39, 44, 0]
+target 6 junction cmds=[] liveSame=true route=[3, 4, 5, 6] full=true end=6 auto=none direct=none
+target 10 junction cmds=[] liveSame=true route=[3, 2, 1, 11, 10] full=true end=10 auto=none direct=none
+case free_mode 3 on=true before=["spawn", "spawn"] pick=true
+goal 0 route [3, 14, 23, 32, 39, 44, 0]
+target 6 search cmds=[{ "cmd": "search", "steps": 0, "coins": 0, "risk": 0.1, "kinds": [] }] liveSame=true route=[3, 4, 5, 6] full=true end=6 auto=[&"steel_axe", &"oak_log"] direct=[&"steel_axe", &"oak_log"]
+target 10 search cmds=[{ "cmd": "search", "steps": 0, "coins": 0, "risk": 0.1, "kinds": [] }] liveSame=true route=[3, 2, 1, 11, 10] full=true end=10 auto=[&"magic_staff", &"bonesplit_claw"] direct=[&"magic_staff", &"bonesplit_claw"]
+case clockwork_hourglass 3 on=false before=["spawn", "extract", "extract"] pick=true
+goal 29 route [3, 7, 10, 12, 15, 17, 19, 21, 24, 26, 29]
+goal 33 route [3, 8, 11, 14, 16, 18, 20, 23, 25, 28, 33]
+goal 34 route [3, 7, 10, 12, 15, 17, 34]
+target 31 junction cmds=[] liveSame=true route=[3, 7, 10, 12, 15, 17, 19, 21, 24, 26, 31] full=true end=31 auto=none direct=none
+target 1 junction cmds=[] liveSame=true route=[3, 2, 1] full=true end=1 auto=none direct=none
+target 5 junction cmds=[] liveSame=true route=[3, 4, 5] full=true end=5 auto=none direct=none
+case clockwork_hourglass 3 on=true before=["spawn", "extract", "extract"] pick=true
+goal 29 route [3, 7, 10, 12, 15, 17, 19, 21, 24, 26, 29]
+goal 33 route [3, 8, 11, 14, 16, 18, 20, 23, 25, 28, 33]
+goal 34 route [3, 7, 10, 12, 15, 17, 34]
+target 31 search cmds=[{ "cmd": "search", "steps": 0, "coins": 0, "risk": 0.1, "kinds": [] }] liveSame=true route=[3, 7, 10, 12, 15, 17, 19, 21, 24, 26, 31] full=true end=31 auto=[&"knife", &"fat_fowl"] direct=[&"knife", &"fat_fowl"]
+target 1 search cmds=[{ "cmd": "search", "steps": 0, "coins": 0, "risk": 0.1, "kinds": [] }, { "cmd": "event", "steps": 0, "coins": 0, "risk": 0, "event": "extract_default" }] liveSame=true route=[3, 2, 1] full=true end=1 auto=[&"ale", &"beast_ribs"] direct=[&"ale", &"beast_ribs"]
+target 5 search cmds=[{ "cmd": "search", "steps": 0, "coins": 0, "risk": 0.1, "kinds": [] }, { "cmd": "event", "steps": 0, "coins": 0, "risk": 0, "event": "extract_default" }] liveSame=true route=[3, 4, 5] full=true end=5 auto=[] direct=[]
+case clockwork_hourglass 31 on=false before=["spawn", "extract", "extract"] pick=true
+goal 1 route [31, 26, 24, 21, 19, 17, 15, 12, 10, 6, 1]
+goal 5 route [31, 27, 25, 23, 20, 18, 16, 14, 11, 9, 5]
+goal 34 route [31, 26, 24, 21, 19, 17, 34]
+target 3 junction cmds=[] liveSame=true route=[31, 26, 24, 21, 19, 17, 15, 12, 10, 7, 3] full=true end=3 auto=none direct=none
+target 29 junction cmds=[] liveSame=true route=[31, 26, 29] full=true end=29 auto=none direct=none
+target 33 junction cmds=[] liveSame=true route=[31, 28, 33] full=true end=33 auto=none direct=none
+case clockwork_hourglass 31 on=true before=["spawn", "extract", "extract"] pick=true
+goal 1 route [31, 26, 24, 21, 19, 17, 15, 12, 10, 6, 1]
+goal 5 route [31, 27, 25, 23, 20, 18, 16, 14, 11, 9, 5]
+goal 34 route [31, 26, 24, 21, 19, 17, 34]
+target 3 search cmds=[{ "cmd": "search", "steps": 0, "coins": 0, "risk": 0.1, "kinds": [] }] liveSame=true route=[31, 26, 24, 21, 19, 17, 15, 12, 10, 7, 3] full=true end=3 auto=[&"ration", &"black_bean"] direct=[&"ration", &"black_bean"]
+target 29 search cmds=[{ "cmd": "search", "steps": 0, "coins": 0, "risk": 0.1, "kinds": [] }, { "cmd": "event", "steps": 0, "coins": 0, "risk": 0, "event": "extract_default" }] liveSame=true route=[31, 26, 29] full=true end=29 auto=[&"club", &"ale"] direct=[&"club", &"ale"]
+target 33 search cmds=[{ "cmd": "search", "steps": 0, "coins": 0, "risk": 0.1, "kinds": [] }, { "cmd": "event", "steps": 0, "coins": 0, "risk": 0, "event": "extract_default" }] liveSame=true route=[31, 28, 33] full=true end=33 auto=[&"frigid_tear", &"rice_sack"] direct=[&"frigid_tear", &"rice_sack"]
+WARNING: 14777 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3781 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0

@@ -1,0 +1,46 @@
+extends SceneTree
+const P=preload("res://tests/run/test_mod_06_policy.gd")
+var c
+func path(m,a,b):
+	var queue=[[a]]
+	var seen={a:true}
+	while not queue.is_empty():
+		var p=queue.pop_front()
+		if p.back()==b:return p
+		for k in m.neighbors(p.back()):
+			if not seen.has(k):
+				seen[k]=true
+				queue.append(p+[k])
+	return []
+func draw(r):
+	var s=r.events.current_search
+	if s==null:return "none"
+	return str(s.search().get("found","blocked"))
+func _initialize():
+	c=P._content()
+	for spec in [["free_mode",3,[6,10]],["clockwork_hourglass",3,[31,1,5]],["clockwork_hourglass",31,[3,29,33]]]:
+		var ch=P._chapter(spec[0])
+		for on in [false,true]:
+			var run=P._cand(c,ch,{"map.search":on}).run
+			var before=[]
+			for id in spec[2]:before.append(Mod06Actions.row(run,id).type)
+			print("case ",spec[0]," ",spec[1]," on=",on," before=",before," pick=",run.pick_spawn(spec[1]))
+			for g in run.map.goal_ids:print("goal ",g," route ",path(run.map,spec[1],g))
+			for id in spec[2]:
+				var row=Mod06Actions.row(run,id)
+				var p=path(run.map,spec[1],id)
+				var r=RunState.from_dict(run.to_dict(),ch,c.items,c.enemies,c.sets)
+				var restored=Mod06Actions.row(r,id)
+				for j in range(1,p.size()):
+					if not r.step_to(p[j]):break
+				var reached=r.travel.current_id==id
+				if not reached:
+					r.travel.start_at(p[-2])
+					print("last edge ",r.step_to(id))
+				var auto=draw(r)
+				var d=RunState.from_dict(run.to_dict(),ch,c.items,c.enemies,c.sets)
+				d.travel.start_at(id)
+				d.events.handle(d.current_node())
+				print("target ",id," ",row.type," cmds=",row.commands," reloadSame=",restored==row," route=",p," full=",reached," end=",r.travel.current_id," auto=",auto," direct=",draw(d))
+	c=null
+	quit()
