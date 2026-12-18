@@ -1,0 +1,11 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+round=0 mode=on fixture=plain on=true count=2 mods=1 rules=0 notes=[&"set:mod08_set"] preview=true real=true applied=0 stats=[[2, { "damage": 160000, "haste": 10000 }, []], [3, { "damage": 160000, "haste": 10000 }, []]]
+saved=true
+loaded=true
+round=1 mode=on fixture=plain on=true count=2 mods=1 rules=0 notes=[&"set:mod08_set"] preview=true real=true applied=0 stats=[[2, { "damage": 160000, "haste": 10000 }, []], [3, { "damage": 160000, "haste": 10000 }, []]]
+saved=true
+loaded=true
+round=2 mode=on fixture=plain on=true count=2 mods=1 rules=0 notes=[&"set:mod08_set"] preview=true real=true applied=0 stats=[[2, { "damage": 160000, "haste": 10000 }, []], [3, { "damage": 160000, "haste": 10000 }, []]]
+step=true fight=true tally={ "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } screen=3
+exit=134

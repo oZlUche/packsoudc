@@ -1,0 +1,38 @@
+extends SceneTree
+const GF=preload("res://tests/run/test_game_flow.gd")
+const S=preload("res://tests/run/flow_support.gd")
+const A=preload("res://tests/run/test_mod_08_items_a2.gd")
+func _initialize():
+	var args=OS.get_cmdline_user_args()
+	var mode=args[0]
+	var c=GF._content()
+	var kit=GF._loadout(c,&"standard").duplicate()
+	c.sets=A._sets()
+	if args[1]=="rule":c.sets.get_def(&"mod08_set").tiers[0].rules.append(c.items.get_def(&"knife").combat.rules[0])
+	for id in ["qa_a","qa_b"]:c.items.register(A._set_item(id))
+	kit.items.assign([&"war_pack",&"qa_a",&"qa_b"])
+	var a=GF._seed_with(c,&"battle",kit.items)
+	var f=S.flow(c,"setqa")
+	f.module_switches={"items.sets":mode!="off"}
+	f.save_settings()
+	var r=f.begin(c.chapter,kit,a.seed)
+	f.pick_spawn(a.entry)
+	for n in 3:
+		if n>0:
+			print("saved=",f.save())
+			f=S.flow(c,"setqa",10000.0,null,true)
+			f.settings=GameSettings.load_from(f.settings_path)
+			print("loaded=",f.continue_run())
+			r=f.run
+		var tr=r.tracker
+		if mode=="missing":r.tracker=null
+		var notes=[]
+		for note in BattlePassives.of(r):
+			if str(note.id).begins_with("set:"):notes.append(note.id)
+		var p=r.compile_player(true)
+		var b=r.compile_player()
+		print("round=",n," mode=",mode," fixture=",args[1]," on=",r.item_on("items.sets")," count=",tr.count_of(&"mod08_set")," mods=",tr.combat_mods().size()," rules=",tr.combat_rules().size()," notes=",notes," preview=",p!=null," real=",b!=null," applied=",b.set_rules.size() if b else -1," stats=",A._digest(b) if b else [])
+		if n<2:r.tracker=tr
+	print("step=",f.step_to(a.next)," fight=",f.start_battle()," tally=",r.tally," screen=",f.screen)
+	r.dispose()
+	quit()
