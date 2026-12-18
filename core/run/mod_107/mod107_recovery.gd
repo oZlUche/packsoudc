@@ -3,8 +3,9 @@
 ## 提交前按 {存档, 种类, 请求号 | 趟号} 记一条账，带费用、报价时的摊位版本、提交前摘要，和在副本上照原规则算出的提交后摘要（预期）。
 ## 摘要 = {种子, 付费次数, 货列（每格 id / 卖没卖 / 锁没锁）, 锁位, 余额}。恢复 recover 拿真实集市对账：
 ## - 全等于预期 = 已落账（补回执，不再扣）；
-## - 种子、次数、货列都等于提交前 = 明确没写（丢掉这条，可重试；余额另变不碍，重试会重新报价）；
-## - 其余（别的换货先发生、同种子不同货列、货列对上但余额另变）= 待核（check），以后同号一律拒，不再扣款、不再抽。
+## - 种子、次数、货列、余额都等于提交前 = 明确没写（丢掉这条，可重试）；付费换货货列没动但余额另变 = 排除不了扣费，待核（dispatch116）；
+## - 其余（别的换货先发生、同种子不同货列、货列对上但余额另变）= 待核（check），以后同号一律拒，不再扣款、不再抽；
+##   同一存档有付费换货待核时，换号的新付费换货也拦下（[constant X_HELD]），直到开发工具 [method resolve] 裁决。
 ## 账本 book = {v, ops: {"存档|种类|号": 条目}}；条目 state ∈ pending | done | skipped | check。
 class_name Mod107Recovery
 extends RefCounted
@@ -18,6 +19,8 @@ const X_PENDING := "pending"         # 测试注入的中断
 const X_NO_ID := "no_id"
 const X_NO_SAVE := "no_save"
 const X_PREDICT := "predict"         # 副本算不出（级数对不上），不提交
+const X_HELD := "held"               # 同存档有付费换货待核：换号也拦，不扣不抽
+const X_VERDICT := "verdict"         # resolve 的裁决不认识 / 那条不是待核
 
 const LANDED := "landed"
 const UNWRITTEN := "unwritten"
@@ -80,6 +83,9 @@ static func classify(meta: MetaState, op: Dictionary) -> String:
 	if _market_eq(now, op["expect"]):
 		return LANDED if int(now["funds"]) == int(op["expect"]["funds"]) else CHECK
 	if _market_eq(now, op["before"]):
+		# 付费换货：货列没动不足以证明没扣（dispatch116），余额也得等于提交前
+		if int(op.get("cost", 0)) > 0 and int(now["funds"]) != int((op["before"] as Dictionary).get("funds", now["funds"])):
+			return CHECK
 		return UNWRITTEN
 	return CHECK
 
@@ -141,6 +147,9 @@ static func pay(flow: GameFlow, cfg: Mod99Config, book: Dictionary, save: String
 				return _replay(ops[k], true)
 		else:
 			return _replay(was, same)
+	var held := held_by(flow, book, save, rid)
+	if not held.is_empty():
+		return {"why": PREFIX + X_HELD, "op": held.duplicate(true)}
 	var q := Mod99Market.quote(flow, cfg)
 	var why := String(q["why"]).replace(Mod99Market.PREFIX, PREFIX)
 	if why == "" and String(ticket.get("ver", "")) != String(q["ver"]):
@@ -163,6 +172,37 @@ static func pay(flow: GameFlow, cfg: Mod99Config, book: Dictionary, save: String
 		var c2 := recover(flow, book, save, "paid", rid)     # 原服务拒了：多半没写；对不上就待核
 		return {"why": got if c2 == UNWRITTEN else PREFIX + X_CHECK, "op": (ops.get(k, {}) as Dictionary).duplicate(true)}
 	return _finish(flow, book, k)
+
+
+## 同存档别的号里有没有付费换货待核（pending 先对账）。有 = 那一条；没有 = {}
+static func held_by(flow: GameFlow, book: Dictionary, save: String, rid: String) -> Dictionary:
+	var ops: Dictionary = book["ops"]
+	for k in ops.keys():
+		var op: Dictionary = ops[k]
+		if String(op.get("save", "")) != save or String(op.get("kind", "")) != "paid" or String(op.get("id", "")) == rid:
+			continue
+		if String(op.get("state", "")) == "pending":
+			recover(flow, book, save, "paid", String(op["id"]))
+		if ops.has(k) and String((ops[k] as Dictionary).get("state", "")) == "check":
+			return ops[k]
+	return {}
+
+
+## 开发工具裁决一条待核（玩家端不给选择）：landed → done；unwritten → 删掉（可重报）。返回 "" 或 [constant X_VERDICT]
+static func resolve(book: Dictionary, save: String, kind: String, id: String, verdict: String, note: String = "") -> String:
+	var k := key(save, kind, id)
+	var ops: Dictionary = book["ops"]
+	if not ops.has(k) or String((ops[k] as Dictionary).get("state", "")) != "check":
+		return PREFIX + X_VERDICT
+	match verdict:
+		LANDED:
+			ops[k]["state"] = "done"
+			ops[k]["resolved"] = note if note != "" else "dev"
+		UNWRITTEN:
+			ops.erase(k)
+		_:
+			return PREFIX + X_VERDICT
+	return ""
 
 
 static func _finish(flow: GameFlow, book: Dictionary, k: String) -> Dictionary:

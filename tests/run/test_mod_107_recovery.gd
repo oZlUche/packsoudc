@@ -89,6 +89,10 @@ static func run_conflicts(t: TestCase) -> void:
 	t.eq(R.recover(b, book, S, "paid", "r1"), R.CHECK, "本层：待核")
 	t.eq([R.pay(b, cfg, book, S, q, "r1")["why"], _m(b)], [R.PREFIX + R.X_CHECK, m1], "同号再交：拒，不扣不抽")
 	t.eq(R.pay(b, cfg, book, S, Mod99Market.quote(b, cfg), "r1")["why"], R.PREFIX + R.X_MISMATCH, "同号新报价：也不放行")
+	t.eq([R.pay(b, cfg, book, S, Mod99Market.quote(b, cfg), "r1b")["why"], _m(b)], [R.PREFIX + R.X_HELD, m1], "换号也拦：不扣不抽（dispatch116）")
+	t.eq(R.resolve(book, S, "paid", "r1", "maybe"), R.PREFIX + R.X_VERDICT, "开发工具：不认识的裁决")
+	t.eq(R.resolve(book, S, "paid", "r1", R.LANDED, "test"), "", "开发工具裁决 r1 已落账")
+	t.eq(String(book["ops"][R.key(S, "paid", "r1")]["state"]), "done", "r1 = done，留防重标记")
 	# 2 同种子不同货列：落账后断，有人买走一格
 	var q2 := Mod99Market.quote(b, cfg)
 	R.pay(b, cfg, book, S, q2, "r2", {"stop": "after"})
@@ -97,6 +101,7 @@ static func run_conflicts(t: TestCase) -> void:
 	var st := R.digest(b.meta)
 	t.eq(int(st["seed"]), int(book["ops"][R.key(S, "paid", "r2")]["expect"]["seed"]), "种子与预期同")
 	t.eq(R.recover(b, book, S, "paid", "r2"), R.CHECK, "货列不同：待核")
+	R.resolve(book, S, "paid", "r2", R.LANDED)
 	# 3 货列对上、余额另变
 	var q3 := Mod99Market.quote(b, cfg)
 	R.pay(b, cfg, book, S, q3, "r3", {"stop": "after"})
@@ -104,14 +109,25 @@ static func run_conflicts(t: TestCase) -> void:
 	var m3 := _m(b)
 	t.eq(R.recover(b, book, S, "paid", "r3"), R.CHECK, "余额另变：待核")
 	t.eq([R.pay(b, cfg, book, S, q3, "r3")["why"], _m(b)], [R.PREFIX + R.X_CHECK, m3], "不再扣")
-	# 4 没写但余额另变：明确没写，可重试（重新报价）
+	R.resolve(book, S, "paid", "r3", R.LANDED)
+	# 4 货列没动但余额另变：排除不了扣费 → 待核（dispatch116），换号也拦；开发工具判没写后才可重报
 	var q4 := Mod99Market.quote(b, cfg)
 	R.pay(b, cfg, book, S, q4, "r4", {"stop": "before"})
 	b.meta.funds -= 5
-	t.eq(R.recover(b, book, S, "paid", "r4"), R.UNWRITTEN, "货列种子次数没动：没写")
+	var m4 := _m(b)
+	t.eq(R.recover(b, book, S, "paid", "r4"), R.CHECK, "货列没动、余额另变：待核")
+	t.eq([R.pay(b, cfg, book, S, Mod99Market.quote(b, cfg), "r4")["why"], _m(b)], [R.PREFIX + R.X_CHECK, m4], "同号再交（报价没变）：待核，拒")
+	t.eq([R.pay(b, cfg, book, S, Mod99Market.quote(b, cfg), "r5")["why"], _m(b)], [R.PREFIX + R.X_HELD, m4], "换号：拦")
+	t.eq(R.resolve(book, S, "paid", "r4", R.UNWRITTEN), "", "开发工具裁决 r4 没写")
 	var f0 := b.meta.funds
-	var r4 := R.pay(b, cfg, book, S, Mod99Market.quote(b, cfg), "r4")
+	var r4 := R.pay(b, cfg, book, S, Mod99Market.quote(b, cfg), "r5")
 	t.eq([r4["why"], f0 - b.meta.funds], ["", int(q4["cost"])], "重报价重交：扣一次")
+	# 5 货列与余额都没动：明确没写，换号直接重报
+	var q6 := Mod99Market.quote(b, cfg)
+	R.pay(b, cfg, book, S, q6, "r6", {"stop": "before"})
+	t.eq(R.recover(b, book, S, "paid", "r6"), R.UNWRITTEN, "货列种子次数余额都没动：没写")
+	var f1 := b.meta.funds
+	t.eq([R.pay(b, cfg, book, S, Mod99Market.quote(b, cfg), "r7")["why"], f1 - b.meta.funds], ["", int(q6["cost"])], "换号重报：扣一次")
 	T99._done("m107c")
 
 

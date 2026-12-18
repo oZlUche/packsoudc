@@ -42,7 +42,7 @@ func _init() -> void:
 	T99._done("tool107")
 
 	out.append_array(["", "## 中断与矛盾（每行从同一份新存档起；「再交」= 用原请求号、原报价再提交）", "",
-		"| 情形 | MOD-99 settle_pending | 本层 recover | 再交 | 再交前后余额 |", "|---|---|---|---|---|"])
+		"| 情形 | MOD-99 settle_pending | 本层 recover | 换号新付费 | 再交 | 再交前后余额 |", "|---|---|---|---|---|---|"])
 	var cases := [
 		["付费后、写结论前断（重读两次）", "after", func(_f: GameFlow) -> void: pass],
 		["原服务前断", "before", func(_f: GameFlow) -> void: pass],
@@ -65,12 +65,13 @@ func _init() -> void:
 		var bk2 := Mod107Run.round_trip(Mod107Run.round_trip(bk))
 		var v99 := Mod99Market.settle_pending(f, b99.duplicate(true))
 		var mine := R.recover(f, bk2, S, "paid", "r1")
+		var other := "拦（held）" if not R.held_by(f, bk2, S, "r9").is_empty() else "可报"
 		var f0 := f.meta.funds
 		var again := R.pay(f, cfg, bk2, S, qq, "r1")
 		var w := String(again["why"])
 		if w == R.PREFIX + Mod99Market.X_STALE or w == R.PREFIX + Mod99Market.X_PRICE:
 			w += " → 新报价再交：" + String(R.pay(f, cfg, bk2, S, Mod99Market.quote(f, cfg), "r1")["why"])
-		out.append("| %s | %s | %s | %s | %d → %d |" % [c[0], v99, mine, w if w != "" else "过", f0, f.meta.funds])
+		out.append("| %s | %s | %s | %s | %s | %d → %d |" % [c[0], v99, mine, other, w if w != "" else "过", f0, f.meta.funds])
 		T99._done("tool107c%d" % n)
 
 	var lp := T99._pair("tool107l")
