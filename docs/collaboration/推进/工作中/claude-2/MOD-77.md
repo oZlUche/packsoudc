@@ -17,7 +17,7 @@
 - 代码：`core/run/mod_77/`（Mod77Keys、Mod77Config、Mod77Settle）；测试 `tests/run/test_mod_77_breather_endure.gd`；工具 `tools/mod_77_breather_endure.gd --table`；证据 [MOD-77-evidence/](MOD-77-evidence/)（table.md、calls.md）。
 - 做法：新增两键 `loss.breather`（03S3）、`loss.endure`（03P3），写法同 MOD-20。喘息在背包预设，开战按种类锁资格（普通、精英可用，核心 not_fight），战中不能改预设、不能另开一场。战后 loss_of 一次，硬撑开着才 layers_after，层数下一场开战才装。关硬撑：旧层冻结，这一场不带层、不回血、不新积；重开照旧层。不屈科技照原值传入，战败保险不经本层。
 - 验收：损失 0/1/4 × 科技 0/1/2 × 预约 → 0、1、4/3/3/3/2/2（取高、正损最低 1）；未存活不加层、耐力尽不再开战；封顶 5；重复战果回原结果不再扣；两层恰好 40% 不回、首次低于 40% 回 10、致死不回；关硬撑同场景不回。
-- 测试：`test_mod_77 test_mod_20 test_p07_brutus_load test_layering` 1474 项通过，退出 0；工具退出 0。全量见 PR。
+- 测试：`test_mod_77 test_mod_20 test_p07_brutus_load test_layering` 1477 项通过（含两键交叉关闭），退出 0；工具退出 0。全量（e57e08f35）62100 项全部通过，只多一条本卡测试的未用变量警告，已在后续提交修掉（静态警告复查只剩 bake.gd 3 条基线）。
 - 未测：正式宿主与存档未接；核心战原损失按调用方给（表里用 3）。
 
 ### 给 Codex 的问题

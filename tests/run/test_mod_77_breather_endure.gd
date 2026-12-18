@@ -89,7 +89,7 @@ static func run_freeze(t: TestCase) -> void:
 static func run_lock(t: TestCase) -> void:
 	var st := S.fresh()
 	S.preset(st, true)
-	var lk := S.begin(st, _on(), BOTH, "1", "battle", 2)
+	t.eq(bool(S.begin(st, _on(), BOTH, "1", "battle", 2)["booked"]), true, "booked at the start")
 	t.eq([S.preset(st, false), bool(st["s3"]), S.begin(st, _on(), BOTH, "2", "battle")["why"]], [S.X_OPEN, true, S.X_OPEN], "in a fight: no preset change, no new fight")
 	var re := S.begin(st, Mod77Config.from({"loss.breather": false}), BOTH, "1", "battle", 2)
 	t.eq([re["replay"], re["booked"]], [true, true], "same fight again with the key off: the lock")
@@ -110,3 +110,17 @@ static func run_heal(t: TestCase) -> void:
 		var e: Dictionary = out["endure"]
 		got.append([String(e.get("act", "")), int(float(e.get("want", 0)) / StatMath.ONE)])
 	t.eq(got, [["", 0], [E.A_ENDURE, 10], [E.A_ENDURE_DEAD, 0]], "two layers: exactly 40% nothing, first below 40% asks 10; lethal nothing")
+
+
+## 两键交叉关闭：喘息与硬撑都不起作用，不屈科技照旧；重开照旧层
+static func run_both_off(t: TestCase) -> void:
+	var both := Mod77Config.from({"loss.breather": false, "loss.endure": false})
+	var st := S.fresh()
+	S.preset(st, true)
+	S.begin(st, _on(), BOTH, "0", "battle", 2)
+	S.settle(st, "0", true)
+	var lk := S.begin(st, both, BOTH, "1", "elite", 4, 1)
+	var r := S.settle(st, "1", true)
+	t.eq([lk["booked"], lk["endure"], int(lk["layers_in"]), int(r["cut"]), String(r["by"]), int(r["lost"]), int(r["layers_out"])],
+		[false, false, 0, 1, "tech", 3, 1], "both off: no breather, no layers carried or added, the tech cut stays")
+	t.eq([int(S.begin(st, _on(), BOTH, "2", "battle")["layers_in"]), bool(S.fresh()["s3"])], [1, false], "both back on: the old layer; a new trip starts unbooked")
