@@ -1,0 +1,141 @@
+===== g38c/ruleqa.gd
+extends SceneTree
+const T=preload("res://tests/run/test_qa_tutorial_claim.gd")
+const NS=preload("res://tests/ui/test_node_screens.gd")
+func _initialize():call_deferred("probe")
+func probe():
+	var c=NS._content()
+	var ch=c.chapter.duplicate()
+	ch.rules.assign(["qa"])
+	var game=load(NS.GAME).instantiate()
+	game.save_path=NS.SAVE
+	game.meta_path=NS.META
+	game.settings_path=NS.SETTINGS
+	root.add_child(game)
+	var f=game.flow
+	f.slots=SaveSlots.new("user://rules")
+	f.chapters=[ch] as Array[ChapterDef]
+	f.use_slot(1)
+	f.save_meta()
+	f.begin(ch,NS._kit(c),1)
+	var map=game.base()
+	print("open=",map.rules_open()," pending=",f.rules_card_pending())
+	var tmp=T._block(f)
+	map.close_rules()
+	print("write=",f.save_meta()," pending=",f.rules_card_pending())
+	T._unblock(tmp)
+	f.use_slot(1)
+	f.begin(ch,NS._kit(c),1)
+	print("reload pending=",f.rules_card_pending())
+	f.to_main_menu()
+	await process_frame
+	f.use_slot(2)
+	f.begin(ch,NS._kit(c),1)
+	print("B new=",game.base().rules_open()," pending=",f.rules_card_pending()," old valid=",is_instance_valid(map))
+	f.to_main_menu()
+	game.queue_free()
+	await process_frame
+	quit()
+===== g38c/bookqa.gd
+extends SceneTree
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():
+	var c=TestSupport.load_content("free_mode",["faiths"])
+	var f=S.flow(c,"book")
+	f.slots=SaveSlots.new("user://book")
+	f.help_pages=GameFlow.load_help_pages()
+	f.recipes=RecipeDef.load_all()
+	for lang in ["zh","en"]:
+		UiText.lang=lang
+		for n in [1,2]:
+			f.use_slot(n)
+			f.save_meta()
+			var b=f.encyclopedia()
+			print(lang," ",n," source=",b.page("buff:fungal_blood")," target=",b.has_page("term:buff:poison")," plain=",b.has_page("buff:poison")," word=",b.has_page("term:poison"))
+	var old=f.encyclopedia()
+	f.help_pages=[]
+	var fresh=Encyclopedia.build(f.visible_help_pages(),f.items,f.recipes)
+	print("same=",old==f.encyclopedia()," cached=",f.encyclopedia().ids().size()," rebuilt=",fresh.ids().size()," target=",fresh.has_page("term:buff:poison"))
+	quit()
+===== g38c/book2.gd
+extends SceneTree
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():call_deferred("probe")
+func probe():
+	var c=TestSupport.load_content("free_mode",["faiths"])
+	var f=S.flow(c,"book")
+	f.slots=SaveSlots.new("user://book")
+	f.help_pages=GameFlow.load_help_pages()
+	f.recipes=RecipeDef.load_all()
+	for lang in ["zh","en"]:
+		UiText.lang=lang
+		for n in [1,2]:
+			f.use_slot(n)
+			f.save_meta()
+			var b=f.encyclopedia()
+			print(lang," ",n," source=",b.page("buff:fungal_blood")," target=",b.has_page("term:buff:poison")," plain=",b.has_page("buff:poison")," word=",b.has_page("term:poison"))
+			var ui=preload("res://ui/game/encyclopedia_screen.gd").new()
+			ui.flow=f
+			root.add_child(ui)
+			ui.open({"page":"buff:fungal_blood"})
+			print("rendered=",ui._body.text.contains("url=term:buff:poison")," from=",ui.current_page())
+			ui._body.meta_clicked.emit("term:buff:poison")
+			print("after=",ui.current_page()," direct=",ui.open_page("buff:poison")," final=",ui.current_page())
+			ui.queue_free()
+			await process_frame
+	var old=f.encyclopedia()
+	f.help_pages.clear()
+	var fresh=Encyclopedia.build(f.visible_help_pages(),f.items,f.recipes)
+	print("same=",old==f.encyclopedia()," cached=",f.encyclopedia().ids().size()," rebuilt=",fresh.ids().size()," target=",fresh.has_page("term:buff:poison"))
+	quit()
+===== ruleqa.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+open=true pending=true
+write=false pending=false
+reload pending=true
+B new=true pending=true old valid=false
+WARNING: 1242 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 728 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 139 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 28 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+===== bookqa.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+zh 1 source={ "id": "buff:fungal_blood", "title": "菌血", "category": "terms", "group": "buff", "order": 100, "text": "恢复量减半，每次恢复获得等量的[url=term:buff:poison][color=@poison][u]中毒[/u][/color][/url]\n持续（层数 × [color=@val]1[/color]）秒，层数不掉", "related": [], "items": [] } target=false plain=true word=false
+zh 2 source={ "id": "buff:fungal_blood", "title": "菌血", "category": "terms", "group": "buff", "order": 100, "text": "恢复量减半，每次恢复获得等量的[url=term:buff:poison][color=@poison][u]中毒[/u][/color][/url]\n持续（层数 × [color=@val]1[/color]）秒，层数不掉", "related": [], "items": [] } target=false plain=true word=false
+en 1 source={ "id": "buff:fungal_blood", "title": "Fungal Blood", "category": "terms", "group": "buff", "order": 100, "text": "Healing halved, Each heal grants that much [url=term:buff:poison][color=@poison][u]Poison[/u][/color][/url]\nLasts (stacks × [color=@val]1[/color])s; stacks don\'t drop", "related": [], "items": [] } target=false plain=true word=false
+en 2 source={ "id": "buff:fungal_blood", "title": "Fungal Blood", "category": "terms", "group": "buff", "order": 100, "text": "Healing halved, Each heal grants that much [url=term:buff:poison][color=@poison][u]Poison[/u][/color][/url]\nLasts (stacks × [color=@val]1[/color])s; stacks don\'t drop", "related": [], "items": [] } target=false plain=true word=false
+SCRIPT ERROR: Invalid assignment of property or key 'help_pages' with value of type 'Array' on a base object of type 'RefCounted (GameFlow)'.
+          at: _initialize (res://bookqa.gd:17)
+          GDScript backtrace (most recent call first):
+              [0] _initialize (res://bookqa.gd:17)
+exit=124
+===== book2.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+zh 1 source={ "id": "buff:fungal_blood", "title": "菌血", "category": "terms", "group": "buff", "order": 100, "text": "恢复量减半，每次恢复获得等量的[url=term:buff:poison][color=@poison][u]中毒[/u][/color][/url]\n持续（层数 × [color=@val]1[/color]）秒，层数不掉", "related": [], "items": [] } target=false plain=true word=false
+rendered=true from=buff:fungal_blood
+after=buff:fungal_blood direct=true final=buff:poison
+zh 2 source={ "id": "buff:fungal_blood", "title": "菌血", "category": "terms", "group": "buff", "order": 100, "text": "恢复量减半，每次恢复获得等量的[url=term:buff:poison][color=@poison][u]中毒[/u][/color][/url]\n持续（层数 × [color=@val]1[/color]）秒，层数不掉", "related": [], "items": [] } target=false plain=true word=false
+rendered=true from=buff:fungal_blood
+after=buff:fungal_blood direct=true final=buff:poison
+en 1 source={ "id": "buff:fungal_blood", "title": "Fungal Blood", "category": "terms", "group": "buff", "order": 100, "text": "Healing halved, Each heal grants that much [url=term:buff:poison][color=@poison][u]Poison[/u][/color][/url]\nLasts (stacks × [color=@val]1[/color])s; stacks don\'t drop", "related": [], "items": [] } target=false plain=true word=false
+rendered=true from=buff:fungal_blood
+after=buff:fungal_blood direct=true final=buff:poison
+en 2 source={ "id": "buff:fungal_blood", "title": "Fungal Blood", "category": "terms", "group": "buff", "order": 100, "text": "Healing halved, Each heal grants that much [url=term:buff:poison][color=@poison][u]Poison[/u][/color][/url]\nLasts (stacks × [color=@val]1[/color])s; stacks don\'t drop", "related": [], "items": [] } target=false plain=true word=false
+rendered=true from=buff:fungal_blood
+after=buff:fungal_blood direct=true final=buff:poison
+same=true cached=161 rebuilt=112 target=false
+WARNING: 8923 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3832 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
