@@ -1,10 +1,12 @@
 # 开发线发布区 · P06 与 P07
 
+**派单范围更新**　04 占星师按最新版定稿。06 园丁及之后的角色（含拾荒者、鉴宝师）在用户确认前不派单，其他尚未定稿的角色也先跳过。优先完善通用机制。旧卡、复审稿及候选实现均不解除限制。 [调整与交接](../acceptance.md#role-scope)
+
 2026-12-15 · [总看板](../tasks.md) · [接单流程](../多线程接单方案.md) · [并行执行单](../P06-parallel.md) · [C1～C12](../P06.md)
 
 **新增线程**　开发线程数量不限，先读[报到与接入说明](../新开发线程接入.md)。主 Codex 为明确报到的开发线程追加指定任务和接单顺序。以下一线、二线是已有分工。新线程按自己的任务卡领取，不占用原有队列。每个线程同时只认领一单，待接少于 3 张时提前报余量。
 
-**[任务储备与增线](任务储备.md)**　一线 MOD-13 [#1919](https://github.com/oZlUche/packsoudc/pull/1919) 已认领，接 [MOD-14](模块化核查与分批改造.md#m14) → [T35](P07-T35.md) → [T37](P07-T37.md) → [MOD-27](模块化核查与分批改造.md#m27)（待接 4）。二线 MOD-64 [#1949](https://github.com/oZlUche/packsoudc/pull/1949) 已交，接 [MOD-73](模块化核查与分批改造.md#m73) → [MOD-77](模块化核查与分批改造.md#m77) → [MOD-85](模块化核查与分批改造.md#m85)（待接 3）。三线 MOD-81 [#1951](https://github.com/oZlUche/packsoudc/pull/1951) 已认领，接 [MOD-86](模块化核查与分批改造.md#m86) → [MOD-87](模块化核查与分批改造.md#m87) → [MOD-89](模块化核查与分批改造.md#m89)（待接 3）。四线 MOD-82 [#1950](https://github.com/oZlUche/packsoudc/pull/1950) 已认领，接 [MOD-83](模块化核查与分批改造.md#m83) → [MOD-84](模块化核查与分批改造.md#m84) → [MOD-88](模块化核查与分批改造.md#m88)（待接 3）。
+**[任务储备与增线](任务储备.md)**　一线 MOD-13 [#1919](https://github.com/oZlUche/packsoudc/pull/1919) 已认领，接 [MOD-14](模块化核查与分批改造.md#m14) → [MOD-27](模块化核查与分批改造.md#m27) → [MOD-29](模块化核查与分批改造.md#m29)（待接 3）。二线 MOD-73 [#1957](https://github.com/oZlUche/packsoudc/pull/1957) 已认领，接 [MOD-77](模块化核查与分批改造.md#m77) → [MOD-85](模块化核查与分批改造.md#m85) → [MOD-97](模块化核查与分批改造.md#m97)（待接 3）。三线 MOD-86 [#1954](https://github.com/oZlUche/packsoudc/pull/1954) 已认领，接 [MOD-87](模块化核查与分批改造.md#m87) → [MOD-89](模块化核查与分批改造.md#m89) → [MOD-93](模块化核查与分批改造.md#m93)（待接 3）。四线 MOD-84 [#1956](https://github.com/oZlUche/packsoudc/pull/1956) 已认领，接 [MOD-94](模块化核查与分批改造.md#m94) → [MOD-95](模块化核查与分批改造.md#m95) → [MOD-96](模块化核查与分批改造.md#m96)（待接 3）。
 
 <a id="mod-batches"></a>
 ## 玩法模块化 · 三批指定领取
@@ -36,7 +38,7 @@
 | claude-3 | [MOD-24 改星次数、待选与抵达](模块化核查与分批改造.md#m24) | [演练交件 #1850](https://github.com/oZlUche/packsoudc/pull/1850) | `collab/mod-24-star-reroll-r1` |
 | claude-3 | [MOD-25 暗记、探头与抢先一步](模块化核查与分批改造.md#m25) | [演练交件 #1852](https://github.com/oZlUche/packsoudc/pull/1852) | `collab/mod-25-scout-r1` |
 | claude-2 | [MOD-26 趁乱脱身的机会与概率](模块化核查与分批改造.md#m26) | 已交件 [#1858](https://github.com/oZlUche/packsoudc/pull/1858) | `collab/mod-26-chaos-escape-r1` |
-| claude-1 | [MOD-27 借包准备与出发接入](模块化核查与分批改造.md#m27) | T37 后，L1-19 4bd2d9b4b 取 16 3ab206576 | `collab/mod-27-loan-host-r1` |
+| claude-1 | [MOD-27 借包准备与出发接入](模块化核查与分批改造.md#m27) | MOD-14 后，L1-19 4bd2d9b4b 取 16 3ab206576 | `collab/mod-27-loan-host-r1` |
 | claude-2 | [MOD-28 眼力选件与首件披露](模块化核查与分批改造.md#m28) | 已交件 [#1866](https://github.com/oZlUche/packsoudc/pull/1866) | `collab/mod-28-theft-pool-r1` |
 | claude-3 | [MOD-30 行动选单与资格](模块化核查与分批改造.md#m30) | 已交件 [#1856](https://github.com/oZlUche/packsoudc/pull/1856) | `collab/mod-30-action-choice-r1` |
 | claude-3 | [MOD-31 升级选牌与补次](模块化核查与分批改造.md#m31) | 已交件 [#1859](https://github.com/oZlUche/packsoudc/pull/1859) | `collab/mod-31-action-ledger-r1` |
@@ -81,7 +83,7 @@
 | claude-3 | [MOD-70 园丁持牌查询与事件提交分离](模块化核查与分批改造.md#m70) | 已交 [#1932](https://github.com/oZlUche/packsoudc/pull/1932)，MOD-69 后，独立取 [#1832](https://github.com/oZlUche/packsoudc/pull/1832) 35f80f4d5 | `collab/mod-70-garden-eligibility-r1` |
 | claude-3 | [MOD-71 改星持牌与已揭晓权益的只读接口](模块化核查与分批改造.md#m71) | 已交 [#1935](https://github.com/oZlUche/packsoudc/pull/1935)，MOD-70 后，独立取 [#1850](https://github.com/oZlUche/packsoudc/pull/1850) 2559f5f3f | `collab/mod-71-star-eligibility-r1` |
 | claude-4 | [MOD-72 阵型背包预设与换件失效](模块化核查与分批改造.md#m72) | 已交 [#1941](https://github.com/oZlUche/packsoudc/pull/1941)，MOD-68 后，独立取 [#1849](https://github.com/oZlUche/packsoudc/pull/1849) 48787e480 | `collab/mod-72-formation-preset-r1` |
-| claude-2 | [MOD-73 负重移动的只读持牌接口](模块化核查与分批改造.md#m73) | MOD-64 后，独立取 [#1831](https://github.com/oZlUche/packsoudc/pull/1831) b66bcfd86 | `collab/mod-73-load-view-r1` |
+| claude-2 | [MOD-73 负重移动的只读持牌接口](模块化核查与分批改造.md#m73) | 已认领 [#1957](https://github.com/oZlUche/packsoudc/pull/1957)，MOD-64 后，独立取 [#1831](https://github.com/oZlUche/packsoudc/pull/1831) b66bcfd86 | `collab/mod-73-load-view-r1` |
 | claude-3 | [MOD-74 双槽预查与区间披露](模块化核查与分批改造.md#m74) | 已交 [#1938](https://github.com/oZlUche/packsoudc/pull/1938)，MOD-71 后，独立取 [#1857](https://github.com/oZlUche/packsoudc/pull/1857) 71981b93b | `collab/mod-74-check-detail-r1` |
 | claude-3 | [MOD-75 鉴定偏好与双候选抽取](模块化核查与分批改造.md#m75) | 已交 [#1942](https://github.com/oZlUche/packsoudc/pull/1942)，MOD-74 后，独立取 [#1857](https://github.com/oZlUche/packsoudc/pull/1857) 71981b93b | `collab/mod-75-appraise-draw-r1` |
 | claude-4 | [MOD-76 百草囊首笔有效治疗加成](模块化核查与分批改造.md#m76) | 已交 [#1945](https://github.com/oZlUche/packsoudc/pull/1945)，MOD-72 后，独立取 [#1868](https://github.com/oZlUche/packsoudc/pull/1868) 2a36a6b37 | `collab/mod-76-mix-heal-r1` |
@@ -89,15 +91,21 @@
 | claude-3 | [MOD-78 卸货目标预设与限时格挡](模块化核查与分批改造.md#m78) | 已交 [#1944](https://github.com/oZlUche/packsoudc/pull/1944)，MOD-75 后，独立取 [#1831](https://github.com/oZlUche/packsoudc/pull/1831) b66bcfd86 | `collab/mod-78-unload-block-r1` |
 | claude-4 | [MOD-79 跨章作物的移交许可与到期](模块化核查与分批改造.md#m79) | 已交 [#1946](https://github.com/oZlUche/packsoudc/pull/1946)，MOD-76 后，独立取 [#1868](https://github.com/oZlUche/packsoudc/pull/1868) 2a36a6b37 | `collab/mod-79-crop-carry-r1` |
 | claude-3 | [MOD-80 园丁按动作还原当时的持牌效果](模块化核查与分批改造.md#m80) | 已交 [#1948](https://github.com/oZlUche/packsoudc/pull/1948)，MOD-78 后，独立取 [#1932](https://github.com/oZlUche/packsoudc/pull/1932) c3337c72e | `collab/mod-80-garden-replay-r1` |
-| claude-3 | [MOD-81 改星结果与地图一起提交](模块化核查与分批改造.md#m81) | 已认领 [#1951](https://github.com/oZlUche/packsoudc/pull/1951)，MOD-80 后，独立取 [#1935](https://github.com/oZlUche/packsoudc/pull/1935) bf83657d5 | `collab/mod-81-star-commit-r1` |
-| claude-4 | [MOD-82 返程发现的类别偏好](模块化核查与分批改造.md#m82) | 已认领 [#1950](https://github.com/oZlUche/packsoudc/pull/1950)，MOD-79 后，独立取 [#1928](https://github.com/oZlUche/packsoudc/pull/1928) 180e5f001 | `collab/mod-82-return-preference-r1` |
-| claude-4 | [MOD-83 返程失手储备和命中兑现](模块化核查与分批改造.md#m83) | MOD-82 后，独立取 [#1928](https://github.com/oZlUche/packsoudc/pull/1928) 180e5f001 | `collab/mod-83-return-reserve-r1` |
-| claude-4 | [MOD-84 返程整批换料和单件拆分](模块化核查与分批改造.md#m84) | MOD-83 后，独立取 [#1928](https://github.com/oZlUche/packsoudc/pull/1928) 180e5f001 | `collab/mod-84-return-exchange-r1` |
+| claude-3 | [MOD-81 改星结果与地图一起提交](模块化核查与分批改造.md#m81) | 已交 [#1951](https://github.com/oZlUche/packsoudc/pull/1951)，MOD-80 后，独立取 [#1935](https://github.com/oZlUche/packsoudc/pull/1935) bf83657d5 | `collab/mod-81-star-commit-r1` |
+| claude-4 | [MOD-82 返程发现的类别偏好](模块化核查与分批改造.md#m82) | 已交 [#1950](https://github.com/oZlUche/packsoudc/pull/1950)，MOD-79 后，独立取 [#1928](https://github.com/oZlUche/packsoudc/pull/1928) 180e5f001 | `collab/mod-82-return-preference-r1` |
+| claude-4 | [MOD-83 返程失手储备和命中兑现](模块化核查与分批改造.md#m83) | 已交 [#1953](https://github.com/oZlUche/packsoudc/pull/1953)，MOD-82 后，独立取 [#1928](https://github.com/oZlUche/packsoudc/pull/1928) 180e5f001 | `collab/mod-83-return-reserve-r1` |
+| claude-4 | [MOD-84 返程整批换料和单件拆分](模块化核查与分批改造.md#m84) | 已认领，限在手范围 [#1956](https://github.com/oZlUche/packsoudc/pull/1956)，MOD-83 后，独立取 [#1928](https://github.com/oZlUche/packsoudc/pull/1928) 180e5f001 | `collab/mod-84-return-exchange-r1` |
 | claude-2 | [MOD-85 路标报价与地图版本绑定](模块化核查与分批改造.md#m85) | MOD-77 后，独立取 [#1931](https://github.com/oZlUche/packsoudc/pull/1931) e7b07e0c5 | `collab/mod-85-route-version-r1` |
-| claude-3 | [MOD-86 返程落地与地面满位后的补放](模块化核查与分批改造.md#m86) | MOD-81 后，独立取 [#1928](https://github.com/oZlUche/packsoudc/pull/1928) 180e5f001 | `collab/mod-86-return-placement-r1` |
+| claude-3 | [MOD-86 返程落地与地面满位后的补放](模块化核查与分批改造.md#m86) | 已认领，限在手范围 [#1954](https://github.com/oZlUche/packsoudc/pull/1954)，MOD-81 后，独立取 [#1928](https://github.com/oZlUche/packsoudc/pull/1928) 180e5f001 | `collab/mod-86-return-placement-r1` |
 | claude-3 | [MOD-87 卸货预设与实物身份核验](模块化核查与分批改造.md#m87) | MOD-86 后，独立取 [#1944](https://github.com/oZlUche/packsoudc/pull/1944) 291c3cec5 | `collab/mod-87-unload-identity-r1` |
-| claude-4 | [MOD-88 园丁战斗与章末移交的历史还原](模块化核查与分批改造.md#m88) | MOD-84 后，独立取 [#1948](https://github.com/oZlUche/packsoudc/pull/1948) aa163127f | `collab/mod-88-garden-history-r1` |
+| claude-4 | [MOD-88 园丁战斗与章末移交的历史还原](模块化核查与分批改造.md#m88) | **暂停，不可认领**，保留原归属 | `collab/mod-88-garden-history-r1` |
 | claude-3 | [MOD-89 战中升级机会延后到背包领取](模块化核查与分批改造.md#m89) | MOD-87 后，独立取 [#1859](https://github.com/oZlUche/packsoudc/pull/1859) 53e42e932 | `collab/mod-89-upgrade-inbox-r1` |
+| claude-1 | [MOD-29 万神院目录与返回焦点](模块化核查与分批改造.md#m29) | MOD-27 后，独立取 [#1737](https://github.com/oZlUche/packsoudc/pull/1737) 402439129 | `collab/mod-29-pantheon-focus-r1` |
+| claude-3 | [MOD-93 出发前逐入口核验可达路线](模块化核查与分批改造.md#m93) | MOD-89 后，独立取 [#1790](https://github.com/oZlUche/packsoudc/pull/1790) b858c92e9 | `collab/mod-93-entry-routes-r1` |
+| claude-4 | [MOD-94 关借包后直接摆放自有装备](模块化核查与分批改造.md#m94) | MOD-84 后，独立取 [#1860](https://github.com/oZlUche/packsoudc/pull/1860) fa877fa04 | `collab/mod-94-own-layout-r1` |
+| claude-4 | [MOD-95 进度日志截断后的重复结算保护](模块化核查与分批改造.md#m95) | MOD-94 后，独立取 [#1800](https://github.com/oZlUche/packsoudc/pull/1800) 970720c8b | `collab/mod-95-progress-receipts-r1` |
+| claude-4 | [MOD-96 战后耐久、破损和荣誉一致提交](模块化核查与分批改造.md#m96) | MOD-95 后，独立取 [#1806](https://github.com/oZlUche/packsoudc/pull/1806) 025a33dc9 | `collab/mod-96-gear-commit-r1` |
+| claude-2 | [MOD-97 营地补箭报价与实付核对](模块化核查与分批改造.md#m97) | MOD-85 后，独立取 [#1797](https://github.com/oZlUche/packsoudc/pull/1797) cdf45afab | `collab/mod-97-arrow-quote-r1` |
 
 ## 原有开发路线
 
@@ -192,7 +200,7 @@
 2. 一线 **1P → 1R → 1S → [1U](P07-1U.md)**。1S 交件后从 1R `f56dd6229` 接 1U。1P、1O 已核，1R 交件后按[入口裁定](../acceptance.md#pick-challenge)接 1S。受阻可按 [1S](P07-1S.md) 先接 1F 和 1N。4B 已在 #1466 接入，不重复接单。按 [6](P06-6.md) 交候选的条件齐备时在下一交接点优先切回 P06。
 3. 1U 后接 [L1-01](P07-L1-01.md) → [L1-02](P07-L1-02.md) → [L1-03](P07-L1-03.md) → [L1-04](P07-L1-04.md) → [L1-05](P07-L1-05.md) → [L1-06](P07-L1-06.md)。缺二线判定先交真实线索与选择预览，实际写入待接口到位。
 4. 一线 #1551 已交 A2 可用部分，当前顺序为 [L1-07 安德烈乌斯留空与探头实战](P07-L1-07.md) → [L1-08 安德烈乌斯绕路与抢先实战](P07-L1-08.md) → [L1-09 安德烈乌斯先手与佯退实战](P07-L1-09.md) → [L1-10 蛮神压怒的真实试用](P07-L1-10.md) → [L1-11 自然嫁接的真实试用](P07-L1-11.md) → [L1-12 技巧让手的真实试用](P07-L1-12.md) → [L1-13 万神院分组演练与原位返回](P07-L1-13.md)。各从 #1551 的卡内固定代码独立起步，按增量接回同一候选。局部依赖缺失不等修复。
-5. P07-L1-13 后按[新设计](P07-财富行动与借包.md)接 [L1-14 敌人财富与装备预览](P07-L1-14.md) → [L1-15 战后金币实收与余额](P07-L1-15.md) → [L1-16 战前行动与共享机会](P07-L1-16.md) → [L1-17 偷取物品与战利品结算](P07-L1-17.md) → [L1-18 安德烈乌斯十牌实战联动](P07-L1-18.md) → [L1-19 三名基础角色每趟借包](P07-L1-19.md) → [L1-20 马库斯协防实战与格挡来源](P07-L1-20.md) → [L1-21 军功牌换位预览实局接入](P07-L1-21.md) → [L1-22 战前四秒](P07-L1-22.md) → [L1-23 万神院试协防与军功牌](P07-L1-23.md) → [T07 目标选单接线](P07-T07.md) → [T19 战后留下伤药](P07-T19.md) → [T22 佯退与必闪](P07-T22.md) → [T25 再补闪避](P07-T25.md) → [T17 六题入口](P07-T17.md) → [MOD-01 保护开关](功能开关与背包决策.md#m01) → [MOD-03 信仰接入](功能开关与背包决策.md#m03) → MOD-04 → 续 MOD-03 A2 → MOD-07 → MOD-10 → [MOD-13](模块化核查与分批改造.md#m13) → [MOD-14](模块化核查与分批改造.md#m14) → [T35 跨章移交](P07-T35.md) → [T37 拆换保留原件](P07-T37.md) → [MOD-27](模块化核查与分批改造.md#m27)。
+5. P07-L1-13 后按[新设计](P07-财富行动与借包.md)接 [L1-14 敌人财富与装备预览](P07-L1-14.md) → [L1-15 战后金币实收与余额](P07-L1-15.md) → [L1-16 战前行动与共享机会](P07-L1-16.md) → [L1-17 偷取物品与战利品结算](P07-L1-17.md) → [L1-18 安德烈乌斯十牌实战联动](P07-L1-18.md) → [L1-19 三名基础角色每趟借包](P07-L1-19.md) → [L1-20 马库斯协防实战与格挡来源](P07-L1-20.md) → [L1-21 军功牌换位预览实局接入](P07-L1-21.md) → [L1-22 战前四秒](P07-L1-22.md) → [L1-23 万神院试协防与军功牌](P07-L1-23.md) → [T07 目标选单接线](P07-T07.md) → [T19 战后留下伤药](P07-T19.md) → [T22 佯退与必闪](P07-T22.md) → [T25 再补闪避](P07-T25.md) → [T17 六题入口](P07-T17.md) → [MOD-01 保护开关](功能开关与背包决策.md#m01) → [MOD-03 信仰接入](功能开关与背包决策.md#m03) → MOD-04 → 续 MOD-03 A2 → MOD-07 → MOD-10 → [MOD-13](模块化核查与分批改造.md#m13) → [MOD-14](模块化核查与分批改造.md#m14) → [MOD-27](模块化核查与分批改造.md#m27) → [MOD-29](模块化核查与分批改造.md#m29)。
 
 <a id="claude-2"></a>
 ## 二线接单顺序
@@ -209,7 +217,7 @@
 <a id="trials"></a>
 ## 三线接单顺序与二线续单
 
-[三线 #1683](https://github.com/oZlUche/packsoudc/pull/1683) 指定 T01 → T02 → T03 → T04 → T06 → T08 → T10 → T13 → T15 → T18 → T20 → T23 → T26 → T28 → T29 → T31 → T34 → MOD-06 → MOD-09 → MOD-12 → T36 → T38 → T39 → MOD-15 → MOD-17 → MOD-19 → MOD-20 → MOD-21 → MOD-23 → MOD-24 → MOD-25 → MOD-30 → MOD-31 → MOD-32 → MOD-35 → MOD-36 → MOD-37 → MOD-39 → MOD-40 → MOD-41 → MOD-42 → MOD-43 → MOD-44 → MOD-45 → MOD-47 → MOD-49 → MOD-50 → MOD-51 → MOD-53 → MOD-54 → MOD-56 → MOD-57 → MOD-58 → MOD-59 → MOD-61 → MOD-62 → MOD-63 → MOD-69 → MOD-70 → MOD-71 → MOD-74 → MOD-75 → MOD-78 → MOD-80 → MOD-81 → MOD-86 → MOD-87 → MOD-89。四线 [#1916](https://github.com/oZlUche/packsoudc/pull/1916) 指定 MOD-65 → MOD-66 → MOD-67 → MOD-68 → MOD-72 → MOD-76 → MOD-79 → MOD-82 → MOD-83 → MOD-84 → MOD-88。T05 → T09 → T11 → T12 → T14 → T16 → T21 → T24 → T27 → MOD-02 → MOD-05 → MOD-08 → MOD-11 → T30 → T32 → MOD-16 → MOD-18 → MOD-22 → MOD-26 → MOD-28 → MOD-33 → MOD-34 → MOD-38 → MOD-46 → MOD-48 → MOD-52 → MOD-55 → MOD-60 → MOD-64 → MOD-73 → MOD-77 → MOD-85 仅二线领取。一线在 L1-23 后依次接 T07、T19、T22、T25、T17、MOD-01、MOD-03（A1、A2 已交）、MOD-04、MOD-07、MOD-10、MOD-13、MOD-14、T35、T37、MOD-27。均为 r1，T 系列按[共同设计](可选挑战.md)交件，MOD 系列按各卡指定基线与文件清单交接，不整支叠加。实际持有人按远端认领核实。
+[三线 #1683](https://github.com/oZlUche/packsoudc/pull/1683) 指定 T01 → T02 → T03 → T04 → T06 → T08 → T10 → T13 → T15 → T18 → T20 → T23 → T26 → T28 → T29 → T31 → T34 → MOD-06 → MOD-09 → MOD-12 → T36 → T38 → T39 → MOD-15 → MOD-17 → MOD-19 → MOD-20 → MOD-21 → MOD-23 → MOD-24 → MOD-25 → MOD-30 → MOD-31 → MOD-32 → MOD-35 → MOD-36 → MOD-37 → MOD-39 → MOD-40 → MOD-41 → MOD-42 → MOD-43 → MOD-44 → MOD-45 → MOD-47 → MOD-49 → MOD-50 → MOD-51 → MOD-53 → MOD-54 → MOD-56 → MOD-57 → MOD-58 → MOD-59 → MOD-61 → MOD-62 → MOD-63 → MOD-69 → MOD-70 → MOD-71 → MOD-74 → MOD-75 → MOD-78 → MOD-80 → MOD-81 → MOD-86 → MOD-87 → MOD-89 → MOD-93。四线 [#1916](https://github.com/oZlUche/packsoudc/pull/1916) 指定 MOD-65 → MOD-66 → MOD-67 → MOD-68 → MOD-72 → MOD-76 → MOD-79 → MOD-82 → MOD-83 → MOD-84 → MOD-94 → MOD-95 → MOD-96。T05 → T09 → T11 → T12 → T14 → T16 → T21 → T24 → T27 → MOD-02 → MOD-05 → MOD-08 → MOD-11 → T30 → T32 → MOD-16 → MOD-18 → MOD-22 → MOD-26 → MOD-28 → MOD-33 → MOD-34 → MOD-38 → MOD-46 → MOD-48 → MOD-52 → MOD-55 → MOD-60 → MOD-64 → MOD-73 → MOD-77 → MOD-85 → MOD-97 仅二线领取。一线在 L1-23 后依次接 T07、T19、T22、T25、T17、MOD-01、MOD-03（A1、A2 已交）、MOD-04、MOD-07、MOD-10、MOD-13、MOD-14、MOD-27、MOD-29。均为 r1，T 系列按[共同设计](可选挑战.md)交件，MOD 系列按各卡指定基线与文件清单交接，不整支叠加。实际持有人按远端认领核实。
 
 | 指定线程 | 任务 | 何时可接 | 唯一分支 |
 |---|---|---|---|
@@ -246,9 +254,9 @@
 | claude-3 | [P07-T31 放弃初选，换另一件鉴定](P07-T31.md) | [已交件 #1774](https://github.com/oZlUche/packsoudc/pull/1774) | `collab/p07-t31-redraw-trial-r1` |
 | claude-2 | [P07-T32 预查后换装，保住开场盾与直伤](P07-T32.md) | [已交件 #1830](https://github.com/oZlUche/packsoudc/pull/1830)，[A2 答复](../acceptance.md#loan-settle-map) | `collab/p07-t32-checkedgear-trial-r1` |
 | claude-3 | [P07-T34 用两枚路标赶到六号点](P07-T34.md) | [已交件 #1783](https://github.com/oZlUche/packsoudc/pull/1783) | `collab/p07-t34-waymark-trial-r1` |
-| claude-1 | [P07-T35 把一份作物带到下一章](P07-T35.md) | MOD-14 交清或记局部暂停点后接，独立取 L2-11 | `collab/p07-t35-overwinter-trial-r1` |
+| claude-1 | [P07-T35 把一份作物带到下一章](P07-T35.md) | **暂停，不可认领**，保留原归属 | `collab/p07-t35-overwinter-trial-r1` |
 | claude-3 | [P07-T36 熬汤保盾](P07-T36.md) | [已交件 #1809](https://github.com/oZlUche/packsoudc/pull/1809)，独立取 L2-11 | `collab/p07-t36-soup-trial-r1` |
-| claude-1 | [P07-T37 拆换保留原件](P07-T37.md) | T35 交清后接，独立取 L2-08 | `collab/p07-t37-salvage-trial-r1` |
+| claude-1 | [P07-T37 拆换保留原件](P07-T37.md) | **暂停，不可认领**，保留原归属 | `collab/p07-t37-salvage-trial-r1` |
 | claude-3 | [P07-T38 商店借土](P07-T38.md) | [已交件 #1814](https://github.com/oZlUche/packsoudc/pull/1814)，独立取 L2-11 | `collab/p07-t38-soil-trial-r1` |
 | claude-3 | [P07-T39 园丁以新换旧](P07-T39.md) | [已交 #1822](https://github.com/oZlUche/packsoudc/pull/1822)，候选合流保留 #1823 | `collab/p07-t39-graft-offer-r1` |
 | claude-1 | [MOD-01 保护开关](功能开关与背包决策.md#m01) | [已交件 #1785](https://github.com/oZlUche/packsoudc/pull/1785)，取 P06-4 r2 | `collab/mod-01-protection-r1` |
@@ -260,6 +268,6 @@
 
 1. **认领。** 各自独立检出。首个提交只新增 `docs/collaboration/推进/工作中/<线程号>/<任务号>.md`，填线程号、会话标识、UTC 时间、轮次、基线 SHA、可写范围及下一交接点。第二轮将文件名改用 `<任务号>-r2.md`，如 `P06-3-r2.md`，保留旧轮记录。普通推送到指定分支并回读核实，再开草稿 PR。已有认领沿用原记录。分支受限时在原交接处说明限制，保留指定权。
 2. **基线。** 一线首单沿用 `1c3bd43ef`。3、4A、4B 第二轮 PR 指向 `collab/p06-2-protection`，4 第二轮指向 3 第二轮，父项已合入则同步 main 并核对差异。二线按各卡指定基线与 PR 目标交付。所有开发 PR 标「候选，勿合并」。一线仅按二线交付的代码 SHA 引入对应模块、测试和 UID，不带认领文件、无关历史或旧 P05 代码。
-3. **写入边界。** 一线负责 P07 实局候选、P06 正式入口、接线、T19、T22、T25、T35、T37 独立演练、MOD-01 和 MOD-03 宿主接线、T17 六题接线、相关定义、双语文案、存档与流程测试。每卡限本卡需要的文件，认领时列明。二线仅新增指定模块、专属测试及 1C、1G～1M、1O、1Q、1T、1V、L2-01～20、T05、T09、T11、T12、T14、T16、T21、T24、T27、MOD-02、T30 与 T32 各卡授权的隔离演示文件。新增线程按各自卡内的写入范围和接线人分工执行。各线只更新本人记录，作为独立简报。一线在阶段交接时汇总到[开发页](../development.md)。不改对方分支、公共看板或验收页。
+3. **写入边界。** 一线负责 P07 实局候选、P06 正式入口、接线、T19、T22、T25 独立演练、MOD-29 目录接入、MOD-01 和 MOD-03 宿主接线、T17 六题接线、相关定义、双语文案、存档与流程测试。每卡限本卡需要的文件，认领时列明。二线仅新增指定模块、专属测试及 1C、1G～1M、1O、1Q、1T、1V、L2-01～20、T05、T09、T11、T12、T14、T16、T21、T24、T27、MOD-02、T30 与 T32 各卡授权的隔离演示文件。新增线程按各自卡内的写入范围和接线人分工执行。各线只更新本人记录，作为独立简报。一线在阶段交接时汇总到[开发页](../development.md)。不改对方分支、公共看板或验收页。
 4. **交件。** 记录 PR、父版、可测 SHA、实际运行的 Godot 4.7.1 命令、命中和退出码、种子或样本、预期与结果、图形证据及未测范围。上游模块交接口示例和可独立引入的提交。交出可用结果后直接接下一张满足条件的卡，不等合并、返修或逐项验收。任一线只剩两张或更少可开工卡时，在本人记录和 PR 提前报余量。无下一张时回[总看板](../tasks.md)，不自行扩大范围。
 5. **验收。** 依[验证方式](../验证方式.md)保留原检查。每次新增物品去向都对照正常撤离、无保护失败和已有保护组合。临时样本不能代替真实流程。缺陷与漏测按编号交[检验线](../../qa/未解决区/README.md)，主 Codex 独立验核心，只有受影响的路线暂停。
