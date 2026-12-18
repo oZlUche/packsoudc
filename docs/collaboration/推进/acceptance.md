@@ -2,6 +2,18 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch140"></a>
+## 12 月 18 日 · 地图行动与实物归属
+
+一线 3。二线 2 → 3，补 MOD-141。三线 0 → 3，补 MOD-142、143、145。四线 0 → 3，补 MOD-140、144、146。独立储备 3 → 3，新增 MOD-147～149，预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。三线 [#2017](https://github.com/oZlUche/packsoudc/pull/2017) 与四线 [#2018](https://github.com/oZlUche/packsoudc/pull/2018) 是原线续接，增线批次不重复使用。两项巡检共用此记录。选点 P1 已由 fix-04 在 [#2016](https://github.com/oZlUche/packsoudc/pull/2016) 认领，跨门槛提醒仍单列。以下仅为候选接线答复，未做正式入口验证与独立放行。
+
+- **路线 [#2013](https://github.com/oZlUche/packsoudc/pull/2013)**　余程比较目的地、可走性、耗时、路标和已知的强制停步条件，不揭露暗点。终点抵达即无余步，待战斗完成再关闭挂起，不能重复进点。旧档位置不符作废路线，保留实际位置，不自动重走。
+- **烤制 [#2008](https://github.com/oZlUche/packsoudc/pull/2008)、合成 [#2014](https://github.com/oZlUche/packsoudc/pull/2014)**　整包烤制无法安置时整单拒绝。两者落位都受全盘影响，允许全盘变更后重报。合成失败只交还普通摆放意图，宿主按当前拖放决定。地面要按释放原件后的净容量判断，先补证据，不凭满位就另开开发卡。run.roast 属 MOD-07 新增键，沿用[原裁决](#camp-map-progress)标 invalid 后回原配置与默认值，保留明确关闭。其他演练的坏值规则不外推。
+- **口粮 [#2012](https://github.com/oZlUche/packsoudc/pull/2012)**　复核本件、所在包、倍率、食用序号及实际影响效果的条件，其他物品无关挪位不挡。暂停可查，编译不生效，倍率 1 默认省略包名。口粮、合成、烤制提交后若核对异常，保存前后差异，锁住涉及实例和请求，禁止重扣或用旧快照覆盖后续操作，查清归属再恢复。
+- **地图增益 [#2011](https://github.com/oZlUche/packsoudc/pull/2011)**　保持每次有效行动通知扣一次，原地一次耗多点也只扣一次，接线时核提示单位。暂停拒新授予，不补发。所有授予入口含原钩子统一以本趟、事件实例、选项及序次去重。跨章仍可重放的记录不清除。
+- **饱腹 [#2015](https://github.com/oZlUche/packsoudc/pull/2015)**　重复抵达须在扣减前拦住，一线接线保留唯一扣减入口，观察层不能再调一次 step。回头不卸宽限，暂停期间不补扣。仅对确认无损的整数型 ID 做归一化。地面合成与重复抵达见[待核观察](../qa/未解决区/QA-Entrust-Coverage.md#handoff-137)。
+- **快速层**　[#1900](https://github.com/oZlUche/packsoudc/pull/1900)、[#1902](https://github.com/oZlUche/packsoudc/pull/1902) 补记退出 1，开发记录归因为基线警告和窗口错误。[#1964](https://github.com/oZlUche/packsoudc/pull/1964) 跳过警告后退出 0。均保留原条件，不替代独立验收。
+
 <a id="dispatch134"></a>
 ## 12 月 18 日 · 局内效果与物品交接
 
