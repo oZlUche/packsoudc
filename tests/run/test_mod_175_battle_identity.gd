@@ -77,9 +77,10 @@ static func run_real(t: TestCase) -> void:
 	t.eq(String(row["battle_id"]), "", "诊断关：battle_id 空")
 	t.eq(int(row["seed"]), hash("%d:battle" % f.run.map.get_node(n).content_seed), "旁证：种子按原公式算")
 	var old: Array = f.run.mod09_ledger.seen.filter(func(k): return String(k).begins_with("battle:"))
-	t.eq(old.size(), 1, "原版记了一条旧收据（%s）" % [old])
+	t.eq(old.size(), 0, "MOD-186 接线后：宿主不再写按步数的旧收据（原断言按接线前写，记 1 条）")
+	old = [Mod09Ledger.battle_id(f.run.run_id, f.run.travel.history.size()) + ":"]     # 接线前那条旧收据的样子（诊断关，尾段空），照旧核认领
 	t.check(String(old[0]).ends_with(":"), "旧键尾段为空（只剩局号和步数）")
-	var lg := o.legacy(f.run.mod09_ledger.seen)
+	var lg := o.legacy(old)
 	t.eq((lg["claimed"] as Dictionary).get(old[0], -1), 1, "唯一对应：认领为序号 1")
 	t.check(desk.settle(1), "新收据第一次结算")
 	t.check(not desk.settle(1), "重试：同号不再结算")
@@ -156,8 +157,8 @@ static func run_same_step_two(t: TestCase) -> void:
 	var b: Dictionary = o.rows[1]
 	t.check(int(a["step"]) == int(b["step"]) and int(a["node"]) == int(b["node"]) and int(a["seed"]) == int(b["seed"]), "点、步、种子全同（只作旁证）")
 	t.check(O.key_of(o.run_id, 1) != O.key_of(o.run_id, 2), "新收据键不同")
-	t.eq(f.run.mod09_ledger.seen.size(), before, "原版：第二场旧键与第一场相同，没再记（回放 / 统计被吞）")
-	var lg := o.legacy(f.run.mod09_ledger.seen)
+	t.check(f.run.mod09_ledger.seen.size() > before, "MOD-186 接线后：第二场按新序号另记收据（原断言按接线前写：旧键相同被吞）")
+	var lg := o.legacy([Mod09Ledger.battle_id(f.run.run_id, int(a["step"])) + ":"])     # 接线前两场共用的那条旧键
 	t.eq((lg["ambiguous"] as Array).size(), 1, "旧键对两场：歧义单列")
 	t.check((lg["claimed"] as Dictionary).is_empty(), "歧义不认领")
 	t.check(desk.settle(1) and desk.settle(2), "两场各结算一次")
@@ -174,7 +175,7 @@ static func run_same_seed_new_run(t: TestCase) -> void:
 	desk.bind()
 	_fight(f, desk, n)
 	var first := desk.order()
-	var old1: Array = f.run.mod09_ledger.seen.duplicate()
+	var old1: Array = [Mod09Ledger.battle_id(f.run.run_id, f.run.travel.history.size()) + ":"]     # MOD-186：宿主不再写旧键，按接线前的样子构造
 	var run1 := f.run.run_id
 	f.run.dispose()
 	f.run = null
@@ -207,11 +208,11 @@ static func run_trace_on_off(t: TestCase) -> void:
 	var o := desk.order()
 	t.eq(o.seq, 1, "诊断开：序号 1")
 	t.check(String(o.rows[0]["battle_id"]).begins_with(f.run.run_id + ":"), "battle_id = 局:种子")
-	var old: Array = f.run.mod09_ledger.seen.filter(func(k): return String(k).begins_with("battle:"))
+	var old: Array = [Mod09Ledger.battle_id(f.run.run_id, int(o.rows[0]["step"])) + ":" + String(o.rows[0]["battle_id"])]     # MOD-186：宿主不再写旧键，按接线前的样子构造
 	t.check(not String(old[0]).ends_with(":"), "旧键带尾段（%s）" % old[0])
 	var p := O.parse_old(String(old[0]))
 	t.eq(int(p["seed"]), int(o.rows[0]["seed"]), "尾段种子 = 旁证种子")
-	t.eq((o.legacy(f.run.mod09_ledger.seen)["claimed"] as Dictionary).get(old[0], -1), 1, "带尾段：唯一对应")
+	t.eq((o.legacy(old)["claimed"] as Dictionary).get(old[0], -1), 1, "带尾段：唯一对应")
 	desk.unbind()
 	var g := _flow(c, "troff")
 	g.settle_switch = func(key: StringName) -> bool: return key != Mod10Settle.REPLAY and key != Mod10Settle.DAMAGE_STATS
