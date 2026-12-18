@@ -277,8 +277,21 @@ func new_game_in(n: int) -> bool:
 ## 统一教程 B（方案 §9）：还没领的固定奖励包按账本补发（[TutorialRewards]；领过的段不再发，金币进余额、道具进仓库）。
 ## 不补图鉴、教练看过与否；交代、自由模式教练、反应暂停照旧会来。返回局外存档写成了没有
 func skip_prologue() -> bool:
+	return _skip_all([])
+
+
+## QA-Entrust-Coverage#qa-2050：跳过的一次提交 —— 先预检所有要发的包（[method skip_missing]），缺一项整次不跳、什么也不改；
+## 再立 [param flags]、发、记账、存盘；存盘失败把这次立的旗、发的东西、记的账都退回（内存和磁盘一致，下次还能再跳）
+func _skip_all(flags: Array[StringName]) -> bool:
 	if meta == null:
 		return false
+	var lack := skip_missing()
+	if not lack.is_empty():
+		push_warning("GameFlow: 教程奖励缺道具定义 %s，这次不跳过" % [lack])
+		return false
+	var held := TutorialRewards.hold(meta)
+	for f in flags:
+		meta.set_flag(f)
 	grant_first_kit()
 	for c in tutorial_chapters():
 		if c.grants_unlock != &"":
@@ -287,7 +300,21 @@ func skip_prologue() -> bool:
 			if items != null and items.get_def(id) != null:
 				meta.grant_keepsake(id)
 		TutorialRewards.claim(meta, c, items, TutorialRewards.SKIPPED)
-	return save_meta()
+	if save_meta():
+		return true
+	TutorialRewards.undo(meta, TutorialRewards.since(meta, held))
+	return false
+
+
+## QA-Entrust-Coverage#qa-2050：跳过这次要发的包里缺哪些定义（开局那套 + 还没领的每一段）；空 = 都能照表发
+func skip_missing() -> Array[String]:
+	var out := first_kit_missing()
+	if meta == null:
+		return out
+	for c in tutorial_chapters():
+		if not TutorialRewards.claimed(meta, c.id):
+			out.append_array(TutorialRewards.missing(c, items))
+	return out
 
 
 ## 统一教程 D（方案 §8.2）：基地出征页的「跳过剩余教程」—— 和开场一问的【不需要】同一个服务：补上没领的固定奖励、三段都算通了，
@@ -296,9 +323,7 @@ func skip_prologue() -> bool:
 func skip_remaining_tutorials() -> bool:
 	if meta == null or in_run() or tutorial_gate() == null:
 		return false
-	meta.set_flag(TUTORIAL_ASKED)
-	meta.set_flag(PROLOGUE_SKIPPED)
-	var saved := skip_prologue()
+	var saved := _skip_all([TUTORIAL_ASKED, PROLOGUE_SKIPPED])     # qa-2050：旗标和发放同一次提交，写不成一起退回
 	show_meta()
 	return saved
 
@@ -340,12 +365,34 @@ func _migrate_pantheon() -> void:
 func _migrate_tutorial_ledger() -> void:
 	if meta == null:
 		return
+	var owed: Array[ChapterDef] = []
 	for c in tutorial_chapters():
 		if c.hidden_by_unlock != &"" and meta.has_unlock(c.hidden_by_unlock):
-			TutorialRewards.mark(meta, c.id, TutorialRewards.LEGACY)
+			if TutorialRewards.state_of(meta, c.id) == TutorialRewards.STARTED:
+				owed.append(c)     # qa-2050：统一教程之后通关、奖励没落地（缺件不发 / 写盘失败退回）的段不是老档，不记 legacy
+			else:
+				TutorialRewards.mark(meta, c.id, TutorialRewards.LEGACY)
 	if meta.runs > 0 or meta.warehouse.item_count() > 0 or meta.has_pending_board():
 		TutorialRewards.mark(meta, TutorialRewards.START, TutorialRewards.LEGACY)
 	meta.store_pending()
+	_claim_owed(owed)
+
+
+## QA-Entrust-Coverage#qa-2050：通关了但固定奖励没落地的段，读档时按同一账本补领（领过的不再发；仍缺件就继续欠着）。
+## 开了带回抵扣（[member ChapterDef.tutorial_items_carried]）的段：补领时不知道那一局带回了什么，不能把未知当零抵扣多发 —— 继续欠着，
+## 由旧局档重新结算按实际带回发（主线答复 claim-2077）。写盘失败退回，下次读档再补
+func _claim_owed(owed: Array[ChapterDef]) -> void:
+	if owed.is_empty() or not writable():
+		return
+	var held := TutorialRewards.hold(meta)
+	var any := false
+	for c in owed:
+		if c.tutorial_items_carried:
+			continue
+		if not TutorialRewards.claim(meta, c, items, TutorialRewards.COMPLETED).is_empty():
+			any = true
+	if any and not save_meta():
+		TutorialRewards.undo(meta, TutorialRewards.since(meta, held))
 
 
 ## 统一教程（方案 2026-11-18 §12.1）：切片以前没有教程，玩过切片的老档不能因为加了教程就把常规出战锁上 ——
@@ -406,9 +453,7 @@ func accept_tutorial() -> void:
 func decline_tutorial() -> void:
 	if meta == null:
 		return
-	meta.set_flag(TUTORIAL_ASKED)
-	meta.set_flag(PROLOGUE_SKIPPED)
-	var saved := skip_prologue()     # 内含存局外
+	var saved := _skip_all([TUTORIAL_ASKED, PROLOGUE_SKIPPED])     # 内含存局外；qa-2050：缺件不跳、写不成旗标和发放一起退回
 	if saved and writable():     # 局外存档写成了才删这一局（写不成下次读档还能再跳一次，账本保证不重复发）
 		RunSave.remove(save_path)
 	_reset_run()
@@ -900,6 +945,9 @@ func grant_first_kit() -> int:
 	if meta.warehouse.item_count() > 0 or meta.has_pending_board():
 		TutorialRewards.mark(meta, TutorialRewards.START, TutorialRewards.LEGACY)
 		return 0
+	if not first_kit_missing().is_empty():     # qa-2050：套里缺定义就整套不发、不记账，补回定义后照发
+		push_warning("GameFlow: 开局那套缺道具定义 %s，先不发" % [first_kit_missing()])
+		return 0
 	var kit := loadout_of(meta_rules.first_kit)
 	if kit == null:
 		return 0
@@ -912,6 +960,23 @@ func grant_first_kit() -> int:
 	meta.tutorial_ledger[TutorialRewards.key(TutorialRewards.START)] = {"state": TutorialRewards.COMPLETED, "funds": 0,
 		"items": defs.map(func(d: ItemDef) -> String: return String(d.id))}
 	return int(got["stored"]) + int(got["pending"])
+
+
+## QA-Entrust-Coverage#qa-2050：开局那套这次该发、但缺定义（套本身、套里的道具或道具库）—— 列出缺的；不用发或能全发返回空
+func first_kit_missing() -> Array[String]:
+	var out: Array[String] = []
+	if meta == null or meta_rules == null or meta_rules.first_kit == &"" or TutorialRewards.claimed(meta, TutorialRewards.START):
+		return out
+	if meta.warehouse.item_count() > 0 or meta.has_pending_board():
+		return out
+	var kit := loadout_of(meta_rules.first_kit)
+	if kit == null:
+		out.append(String(meta_rules.first_kit))
+		return out
+	for id in kit.items:
+		if items == null or items.get_def(id) == null:
+			out.append(String(id))
+	return out
 
 
 func loadout_of(id: StringName) -> LoadoutDef:
@@ -2403,9 +2468,12 @@ func _settle_run() -> void:
 		if result.is_extracted() and run != null and run.chapter != null and run.chapter.grants_unlock != &"":
 			meta.grant_unlock(run.chapter.grants_unlock)
 		# 统一教程 B（方案 §9）：撤离成功的教程段发固定奖励（和跳过同一个账本；这一局带回来的信物抵名额），和局外一起存
+		var tutorial_got := {}
 		if result.is_extracted() and run != null and tutorial_chapters().has(run.chapter):
+			var held := TutorialRewards.hold(meta)
 			last_tutorial_reward = TutorialRewards.claim(meta, run.chapter, items, TutorialRewards.COMPLETED,
 				meta.board.items() if meta.board != null else [])
+			tutorial_got = TutorialRewards.since(meta, held)
 		# 241：在这一档难度撤离一次，开下一档
 		if result.is_extracted() and run != null and run.difficulty != null and run.difficulty.grants_unlock != &"":
 			meta.grant_unlock(run.difficulty.grants_unlock)
@@ -2417,6 +2485,8 @@ func _settle_run() -> void:
 				RunSave.remove(save_path)
 			else:
 				push_warning("GameFlow: 局外存档写不了，这一局的档先留着")
+				TutorialRewards.undo(meta, tutorial_got)     # qa-2050：教程奖励退回到磁盘那一版，重试（重新结算 / 读档补领）照账本再发
+				last_tutorial_reward = {}
 #endregion
 
 
