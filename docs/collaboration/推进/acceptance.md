@@ -2,6 +2,18 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch233"></a>
+## 12 月 18 日 · 铸牌自动档与战斗结算核对
+
+一线领 221 后 3 → 4，补 MOD-237。二线 2 → 3，补 MOD-240。三线 0 → 3，补 MOD-233、234、236。四线 0 → 3，补 MOD-235、238、239。独立储备 4 → 4（233～236 转指定，新增 241～244），预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。候选交件和独立验收分开统计。
+
+- **P1 铸牌自动档**　[#2140](https://github.com/oZlUche/packsoudc/pull/2140) 已复现扣料、熄炉后重读无成品。[#2128](https://github.com/oZlUche/packsoudc/pull/2128) 仍归二线，送测 c0420ac6f 到 98f372d48 仅改工作记录。由一线在 [#2143](https://github.com/oZlUche/packsoudc/pull/2143) 新建与删除保护交出后先接 [MOD-237](发布/模块化核查与分批改造.md#m237)，再接 27，均独立起步。[#2129](https://github.com/oZlUche/packsoudc/pull/2129) 读取保护只认可已验的按钮路径。关辅助提示仍拦断写，保留同位菜单继续，不把未落盘的 999 金当成关游戏后能恢复。局中直调同位替换实例另记边界。
+- **二线**　[#2141](https://github.com/oZlUche/packsoudc/pull/2141) 已交。保持整理键一次操作，内部先试排，复核失败给原因。换排法时与布局一次写入，写失败都退回。跨页停用拒绝整仓，仍可显式选当前页。[#2106](https://github.com/oZlUche/packsoudc/pull/2106) 调价 92 到 184 属注入。种子 7 四局均撤离，游侠长线省 13 秒，单个种子不改价格。
+- **三线**　[第 27 次待单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7840156311)为原会话。[#2134](https://github.com/oZlUche/packsoudc/pull/2134)、[#2136](https://github.com/oZlUche/packsoudc/pull/2136)、[#2137](https://github.com/oZlUche/packsoudc/pull/2137) 已交，先领 233。顶替不得把随身件挤出棋盘。保留基础层不算真正休眠，缺样本列未覆盖。耐力跳过无原因记未知，固定对手的 2 次与 0 次对照不外推全部敌人。
+- **四线**　[#2130](https://github.com/oZlUche/packsoudc/pull/2130) 非有限数或非数值按无加成处理，停加成保留绑定但不调用。分账只在内存，卖货、补款沿用原入账路径，不扩统计。[#2135](https://github.com/oZlUche/packsoudc/pull/2135) 直调原因记未知，明细不入档。独立副本可先监听，保留其他连接顺序、标志和次数，宿主不得擅自拆装公共监听。嵌套累计待核实际消费者后再判。
+- **临时层**　[#2139](https://github.com/oZlUche/packsoudc/pull/2139) 以显式选择为准。仍选大地但暂失效才休眠，主动选择不奉神或其他神按原 select_faith 清除，成交售出也清，不退次数。不要把主动退出后重挂作为验收预期。读回不得依赖注册先后复活已清层，差异保留原卡，先不改公共读档。[#2142](https://github.com/oZlUche/packsoudc/pull/2142) 已领 232，原归属不变。
+- [#2138](https://github.com/oZlUche/packsoudc/pull/2138) 为设计资料，不解除角色暂停。DEV-20261217-R65 已用，本批不再增线。
+
 <a id="dispatch227"></a>
 ## 12 月 18 日 · 装备摆放、耐力与实战效果
 
