@@ -321,11 +321,11 @@ static func run_real_resume(t: TestCase) -> void:
 	if g.run == null or core == null:
 		return
 	var drift := [g.run.events.enemy_hp_mult, g.run.events.enemy_stamina_mult, g.run.events.boss_hp_mult, g.run.events.boss_speed_mult]
-	t.eq(drift, [1.5, 1.3, 1.0, 1.0], "核实：原续玩后首领两项输入是 1（普通两项按难度重设）")
+	t.eq(drift, [1.5, 1.3, 1.4, 1.25], "MOD-199 接线后：续玩四项输入都按难度找回")
 	var gcore := g.run.map.get_node(core.id)
 	t.check(is_equal_approx(float(gcore.content.get(EnemyKit.HP_MULT, 1.0)), 2.1), "图上核心读回仍是 2.1")
 	var fought := float(_real_input(g.run, gcore).get(EnemyKit.HP_MULT, 1.0))
-	t.check(is_equal_approx(fought, 1.5), "核实：原续玩后核心开打被改写成 %.2f（缺首领 1.4）" % fought)
+	t.check(is_equal_approx(fought, 2.1), "MOD-199 接线后：续玩核心开打 %.2f（含首领 1.4）" % fought)
 	gcore.content[EnemyKit.HP_MULT] = 2.1     # 上一句开打改写过图上内容：放回再看本层
 	var m := Mod171Run.attach(g.run, {})
 	m.resume(g.run)

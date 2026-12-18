@@ -1,0 +1,20 @@
+===== QA 原探针 g2065/hp.gd（resume.txt 原样，种子 4242），本分支复跑
+
+start 1.4 1.25 save=true
+load=true
+battle map spec={ "spec_max_hp": 2156250, "max_hp": 143.75, "max_stamina": 130.0, "regen_stamina": 10.4, "haste": 30000 } real spec={ "spec_max_hp": 2156250, "max_hp": 143.75, "max_stamina": 130.0, "regen_stamina": 10.4, "haste": 30000 }
+core map spec={ "spec_max_hp": 8820000, "max_hp": 420.0, "max_stamina": 130.0, "regen_stamina": 13.0, "haste": 87500 } real spec={ "spec_max_hp": 8820000, "max_hp": 420.0, "max_stamina": 130.0, "regen_stamina": 13.0, "haste": 87500 }
+adapt=false round=0 boss=1.4 speed=1.25 map=2.1 actual=2.1
+load=true
+battle map spec={ "spec_max_hp": 2156250, "max_hp": 143.75, "max_stamina": 130.0, "regen_stamina": 10.4, "haste": 30000 } real spec={ "spec_max_hp": 2156250, "max_hp": 143.75, "max_stamina": 130.0, "regen_stamina": 10.4, "haste": 30000 }
+core map spec={ "spec_max_hp": 8820000, "max_hp": 420.0, "max_stamina": 130.0, "regen_stamina": 13.0, "haste": 87500 } real spec={ "spec_max_hp": 8820000, "max_hp": 420.0, "max_stamina": 130.0, "regen_stamina": 13.0, "haste": 87500 }
+adapt=false round=1 boss=1.4 speed=1.25 map=2.1 actual=2.1
+load=true
+battle map spec={ "spec_max_hp": 2156250, "max_hp": 143.75, "max_stamina": 130.0, "regen_stamina": 10.4, "haste": 30000 } real spec={ "spec_max_hp": 2156250, "max_hp": 143.75, "max_stamina": 130.0, "regen_stamina": 10.4, "haste": 30000 }
+core map spec={ "spec_max_hp": 8820000, "max_hp": 420.0, "max_stamina": 130.0, "regen_stamina": 13.0, "haste": 87500 } real spec={ "spec_max_hp": 8820000, "max_hp": 420.0, "max_stamina": 130.0, "regen_stamina": 13.0, "haste": 87500 }
+adapt=true round=0 boss=1.4 speed=1.25 map=2.1 actual=2.1
+load=true
+battle map spec={ "spec_max_hp": 2156250, "max_hp": 143.75, "max_stamina": 130.0, "regen_stamina": 10.4, "haste": 30000 } real spec={ "spec_max_hp": 2156250, "max_hp": 143.75, "max_stamina": 130.0, "regen_stamina": 10.4, "haste": 30000 }
+core map spec={ "spec_max_hp": 8820000, "max_hp": 420.0, "max_stamina": 130.0, "regen_stamina": 13.0, "haste": 87500 } real spec={ "spec_max_hp": 8820000, "max_hp": 420.0, "max_stamina": 130.0, "regen_stamina": 13.0, "haste": 87500 }
+adapt=true round=1 boss=1.4 speed=1.25 map=2.1 actual=2.1
+exit=0
