@@ -112,6 +112,8 @@ var mod08: Dictionary = Mod08ItemKeys.snapshot({})
 var mod09: Mod09Config = Mod09Config.from({})
 ## MOD-10：每场胜利的进度事件号（回放、统计只写一次），随本局存档
 var mod09_ledger: Mod09Ledger = Mod09Ledger.new()
+## MOD-186（接 MOD-175）：本局的战斗场次账：真实打完一场确认一个序号，同一结果重报沿用原号；随本局存档（与 [member mod09_ledger] 同次写）
+var battle_order: Mod175Order = null
 ## MOD-10：存档里关着、这次续玩开着的物品键（生长从当前位置重建追踪，不补算停用期间的离板清零）
 var mod08_resuming: Array[String] = []
 ## 101：要离开当前这个点了（走一步 / 被事件挪走，**在真正动之前**发）。模块订阅它做「走开就……」的事 ——
@@ -1713,7 +1715,9 @@ func _wire_events() -> void:
 		if hunters != null:
 			hunters.on_player_step()
 		stepped.emit(travel.current_id, &"wait"))
-	events.battle_finished.connect(func(_n: MapNode, _r: BattleResult, won: bool): _tally_battle(won))
+	events.battle_finished.connect(func(n: MapNode, r: BattleResult, won: bool):
+		if mod09_ledger.claim(String(battle_seq(n, r, won)["key"]) + TALLY_TAG):     # MOD-186：同一场（场次序号）胜负只记一次
+			_tally_battle(won))
 	events.rested.connect(func(_n: MapNode, _got: int): skills.on_rest())     # 256：偷袭在休息点补一次
 	events.resume_search_rng = build_sample     # P04-5 返修（A3，Codex 196e8d143）：搜索随机数接着抽只在开了入口的新局里；读档在 from_dict 读完开关后再设一次
 	events.search_opened.connect(func(n: MapNode, s: SearchSession):
@@ -2004,6 +2008,7 @@ func to_dict() -> Dictionary:
 		"mod08": mod08.duplicate(true),     # MOD-10：物品构筑开关快照
 		"mod09": mod09.to_dict(),     # MOD-10：进度与辅助开关快照
 		"mod09_ledger": mod09_ledger.to_dict(),     # MOD-10：本局已写过回放与统计的胜利事件号
+		"mod175_order": battle_order.to_dict() if battle_order != null else {},     # MOD-186：场次序号（跨进程重试复用）
 		"mod06": module_inputs.get(Mod06Run.INPUT, {}),     # MOD-07：地图开关这一趟的快照（建图时冻结）
 		"ground_kept": ground_kept.to_dict() if ground_kept != null and not ground_kept.nodes.is_empty() else {},
 		"module_skipped": _saved_skips(),
@@ -2164,6 +2169,8 @@ static func from_dict(
 		s.mod09 = Mod09Config.from_dict(d.mod09)
 	if d.get("mod09_ledger") is Dictionary:
 		s.mod09_ledger = Mod09Ledger.from_dict(d.mod09_ledger)
+	if d.get("mod175_order") is Dictionary and not (d.mod175_order as Dictionary).is_empty():
+		s.battle_order = Mod175Order.from_dict(d.mod175_order)     # MOD-186：旧档没有 = 下一场开账（开账前的旧收据只留着，不补认）
 	if d.get("ground_kept") is Dictionary and not (d.ground_kept as Dictionary).is_empty():
 		s.ground_kept = NodeStorageModule.new()
 		s.ground_kept._run = s
@@ -2306,6 +2313,23 @@ static func from_dict(
 	EarthHeavenPerk.free_misplaced_stones(s)     # 419（作者 11-30）：旧版分层算错时误选的基石，读档解锁
 	return s
 #endregion
+
+
+const TALLY_TAG := ":tally"
+
+
+## MOD-186：这一场的场次序号（{seq, fresh, key}）。同一个结果对象再问沿用原号（谁先问都一样）；序号随局存档。
+## 点、步数、种子、battle_id 只作旁证：同一步里猎手拦截再接精英是两场、两个号
+func battle_seq(node: MapNode, result: BattleResult, won: bool) -> Dictionary:
+	if battle_order == null or battle_order.run_id != run_id:
+		battle_order = Mod175Order.begin(self)
+	var lb := events.last_battle if events != null else {}
+	var bid := String(lb.get("battle_id", ""))
+	var info := {"step": travel.history.size() if travel != null else 0, "node": node.id if node != null else -1,
+		"seed": Mod175Desk.seed_of(node, bid), "battle_id": bid, "won": won, "kind": "smite" if bool(lb.get("smite", false)) else "fight"}
+	var out := battle_order.confirm(result, info)
+	out["key"] = Mod175Order.key_of(run_id, int(out["seq"]))
+	return out
 
 
 ## 打完一场记一笔；224：赢了按这一场的点类型再记其中精英 / 首领（last_battle 在发信号前记好）
