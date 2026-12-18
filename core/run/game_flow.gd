@@ -2798,6 +2798,48 @@ func outcome_title(state: RunState, node: MapNode, outcome: StringName) -> Strin
 	return TextTemplate.plain(text, ctx)
 
 
+#region MOD-199 续玩恢复敌人难度倍率
+const SCALING_KEY := "mod171_scaling"     # 本局快照（开关 + 本层写过的值）存在模块存档里，随局档走
+
+## 四项开关的临时入口（测试与开发注入；返回 bool 或坏值）。没接 = 读共享设置里同名键
+var scaling_switch: Callable
+
+
+## 开局时取的四项开关（没写的键不放 = 开）
+func scaling_raw() -> Dictionary:
+	var out := {}
+	for k in Mod171Config.KEYS:
+		if scaling_switch.is_valid():
+			var v: Variant = scaling_switch.call(k)
+			if v != null:
+				out[k] = v
+		elif module_switches is Dictionary and module_switches.has(k):
+			out[k] = module_switches[k]
+	return out
+
+
+## 找回难度后、首次预览或开战前调用：沿用本局快照（新局 = 此刻的设置冻进本局），把图上敌人与开战输入四项一起写回。
+## 重复调用不叠乘；只改归本项的倍率键，内容原值和别处写的照旧
+func scaling_restore(state: RunState) -> Dictionary:
+	if state == null or state.events == null:
+		return {"ok": false, "why": "bad_request"}
+	var saved: Variant = state.modules_saved.get(SCALING_KEY, null)
+	var m := Mod171Run.from_dict(state, saved) if saved is Dictionary else Mod171Run.attach(state, scaling_raw())
+	var r := m.apply() if state.map != null else _scaling_inputs(state, m.cfg)
+	state.modules_saved[SCALING_KEY] = m.to_dict()
+	return r
+
+
+func _scaling_inputs(state: RunState, cfg: Mod171Config) -> Dictionary:
+	var eff := Mod171Scaling.effective(state, cfg)
+	state.events.enemy_hp_mult = float(eff[Mod171Config.HP]["value"])
+	state.events.enemy_stamina_mult = float(eff[Mod171Config.STAMINA]["value"])
+	state.events.boss_hp_mult = float(eff[Mod171Config.BOSS_HP]["value"])
+	state.events.boss_speed_mult = float(eff[Mod171Config.BOSS_SPEED]["value"])
+	return {"ok": true, "effective": eff, "rows": []}
+#endregion
+
+
 func _adopt(state: RunState) -> void:
 	_drop_run(state)
 	run = state
@@ -2827,8 +2869,7 @@ func _adopt(state: RunState) -> void:
 		state.install_modules()
 	if state.events != null:
 		state.events.difficulty_def = state.difficulty     # 127：搜索保底按难度等级
-		state.events.enemy_hp_mult = state.enemy_hp_mult()     # 320 A1
-		state.events.enemy_stamina_mult = state.enemy_stamina_mult()     # 454
+		scaling_restore(state)     # MOD-199：普通生命、耐力与首领生命、速度四项一起找回（原先只回前两项）
 	if state.difficulty != null:
 		state.faith_defs = faith_defs     # 320 A6：这一局的信仰表（门槛按档改过），界面和结算读同一份
 	var ch := character_of(state.character_id)
