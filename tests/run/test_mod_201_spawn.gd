@@ -81,7 +81,7 @@ static func run_one_sided(t: TestCase) -> void:
 	var probe := _start(c, c.chapter, 11)
 	t.check(not bool(probe.map.layout_meta.get("two_sided", false)), "单侧图")
 	if probe.map.entry_ids.is_empty() or probe.phase != RunState.Phase.PICK_SPAWN:
-		t.check(true, "自由模式自动站上出生点：没有可挑的（%d 个入口）" % probe.map.entry_ids.size())
+		t.skip("自由模式自动站上出生点：没有可挑的（%d 个入口）" % probe.map.entry_ids.size())
 		return
 	var p := _pair(t, c, c.chapter, 11, 0, null, "单侧")
 	var look: Dictionary = p["look"]
