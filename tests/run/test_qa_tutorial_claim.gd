@@ -265,3 +265,135 @@ static func run_missing_settle(t: TestCase) -> void:
 	h._migrate_tutorial_ledger()
 	t.eq(h.meta.funds, funds + 100, "再读：不重奖")
 	Support.cleanup(PREFIX)
+
+
+## 构造：临时给第一段的章节资源开带回抵扣（资源有缓存，读档重建的局拿到的是同一个对象）；用完关回去
+static func _carried_flow(c: TestSupport.Content, keep: bool = false) -> GameFlow:
+	var f := _flow(c, keep)
+	f.tutorial_chapters()[0].tutorial_items_carried = true
+	return f
+
+
+static func _uncarry(c: TestSupport.Content) -> void:
+	_flow(c, true).tutorial_chapters()[0].tutorial_items_carried = false
+
+
+static func c_items(f: GameFlow) -> ItemDatabase:
+	return f.items
+
+
+## 通关前往背包里放一盒 salve（同名带回）
+static func _clear_with_salve(t: TestCase, f: GameFlow, seed_: int, block: bool) -> String:
+	var run := f.begin_direct(f.tutorial_chapters()[0], seed_)
+	f.accept_tutorial()
+	var guard := 0
+	while f.screen == GameFlow.Screen.EVENT and guard < 10:
+		guard += 1
+		f.choose_event(0)
+	var salve := ItemInstance.create(c_items(f).get_def(&"salve"))
+	var placed := run.board.try_add(salve, true)
+	if not placed:     # 教程开局背包可能没有包：先放一只皮包
+		run.board.try_add(ItemInstance.create(c_items(f).get_def(&"bag_leather")), true)
+		placed = run.board.try_add(salve, true)
+	for inst in run.board.items():
+		if placed:
+			break
+		if not run.board.acts_as_bag((inst as ItemInstance).def):
+			run.board.remove((inst as ItemInstance).uid)
+			placed = run.board.try_add(salve, true)
+	t.check(placed, "背包里放进一盒 salve（腾一格）")
+	run.travel.start_at(run.map.goal_ids[0])
+	f.save()
+	var tmp := _block(f) if block else ""
+	t.check(f.extract(), "撤离")
+	return tmp
+
+
+static func run_carried(t: TestCase) -> void:
+	t.begin("claim-2077 · 带回抵扣（构造：现用章节都没开 tutorial_items_carried）：正常抵扣；写失败后读档补领不把未知当零，继续欠；旧局档重算按实际带回发，重启不重奖")
+	var c := _content()
+	t.check(not GameFlow.load_chapters(&"").any(func(ch: ChapterDef) -> bool: return ch.tutorial_items_carried), "现用章节：都没开带回抵扣")
+	# 对照：可写、带回 salve → 只发 knife、bandage
+	var a := _carried_flow(c)
+	_clear_with_salve(t, a, 5, false)
+	t.eq(a.last_tutorial_reward.get("items", []), ["knife", "bandage"], "对照：带回的 salve 抵一个名额")
+	var ok_funds := a.meta.funds
+	var ok_n := a.meta.warehouse.item_count() + a.meta.reward_pending.size()
+	# A：写失败、之后没再存盘 → 旧局档读回重算，按实际带回抵扣
+	var f := _carried_flow(c)
+	var tmp := _clear_with_salve(t, f, 5, true)
+	t.eq(TutorialRewards.state_of(f.meta, &"prologue"), TutorialRewards.STARTED, "写不成：欠着")
+	_unblock(tmp)
+	var h := _carried_flow(c, true)
+	h._migrate_tutorial_ledger()
+	t.eq(TutorialRewards.state_of(h.meta, &"prologue"), TutorialRewards.STARTED, "读档：盘上没通关，不补领")
+	t.check(h.continue_run(), "旧局档读回")
+	Support.settle(h)
+	h.run.travel.start_at(h.run.map.goal_ids[0])
+	t.check(h.extract(), "重算：再撤离")
+	t.eq(h.last_tutorial_reward.get("items", []), ["knife", "bandage"], "重算：照实际带回抵扣，只发两件")
+	t.eq(TutorialRewards.state_of(h.meta, &"prologue"), TutorialRewards.COMPLETED, "重算：记成完成")
+	for i in 2:
+		var k := _carried_flow(c, true)
+		k._migrate_tutorial_ledger()
+		t.eq(k.meta.funds, h.meta.funds, "第 %d 轮重启：不重奖" % (i + 1))
+	# B：写失败后同一会话别处存盘成功（通关落盘、账本进行中，局档作废）→ 带回不明，继续欠，不按零抵扣多发
+	var g0 := _carried_flow(c)
+	tmp = _clear_with_salve(t, g0, 5, true)
+	_unblock(tmp)
+	t.check(g0.save_meta(), "同一会话之后别处存盘成功")
+	var funds := g0.meta.funds
+	for i in 2:
+		var g := _carried_flow(c, true)
+		g._migrate_tutorial_ledger()
+		t.eq(TutorialRewards.state_of(g.meta, &"prologue"), TutorialRewards.STARTED, "第 %d 轮读档：带回不明，继续欠" % (i + 1))
+		t.eq(g.meta.funds, funds, "第 %d 轮读档：没发" % (i + 1))
+	_uncarry(c)
+	t.check(not GameFlow.load_chapters(&"").any(func(ch: ChapterDef) -> bool: return ch.tutorial_items_carried), "构造开关已关回")
+	t.check(ok_funds > 0 and ok_n > 0, "对照数据有效")
+	Support.cleanup(PREFIX)
+
+
+static func run_owed_guards(t: TestCase) -> void:
+	t.begin("claim-2077 · 读档补领分别核：只读档不补、已领不补、老档不补、缺定义继续欠、补领写失败退回可重试")
+	var c := _content()
+	var f := _flow(c)
+	var tmp := ""
+	f.meta.grant_unlock(&"prologue_done")
+	TutorialRewards.mark(f.meta, &"prologue", TutorialRewards.STARTED)
+	t.check(f.save_meta(), "盘上：通关、进行中")
+	# 只读档
+	var r := _flow(c, true)
+	r.newer_slot = 99
+	r._migrate_tutorial_ledger()
+	t.eq(TutorialRewards.state_of(r.meta, &"prologue"), TutorialRewards.STARTED, "只读档：不补、不改")
+	t.eq(r.meta.funds, 0, "只读档：没发")
+	# 缺定义
+	var salve := _take(c, &"salve")
+	var m := _flow(c, true)
+	m._migrate_tutorial_ledger()
+	_put(c, salve)
+	t.eq(TutorialRewards.state_of(m.meta, &"prologue"), TutorialRewards.STARTED, "缺定义：继续欠")
+	t.eq(m.meta.funds, 0, "缺定义：没发")
+	# 补领写失败
+	var w := _flow(c, true)
+	tmp = _block(w)
+	w._migrate_tutorial_ledger()
+	t.eq(TutorialRewards.state_of(w.meta, &"prologue"), TutorialRewards.STARTED, "补领写失败：退回，仍欠")
+	t.eq(w.meta.funds, 0, "补领写失败：金币退回")
+	t.eq(w.meta.warehouse.item_count(), 0, "补领写失败：道具退回")
+	_unblock(tmp)
+	var ok := _flow(c, true)
+	ok._migrate_tutorial_ledger()
+	t.eq(ok.meta.funds, 100, "撤去故障再读：补了 100")
+	# 已领
+	var again := _flow(c, true)
+	again._migrate_tutorial_ledger()
+	t.eq(again.meta.funds, 100, "已领：不再补")
+	# 旧版已发（legacy）
+	var o := _flow(c)
+	o.meta.grant_unlock(&"prologue_done")
+	TutorialRewards.mark(o.meta, &"prologue", TutorialRewards.LEGACY)
+	o._migrate_tutorial_ledger()
+	t.eq(o.meta.funds, 0, "旧版已发：不补")
+	Support.cleanup(PREFIX)
