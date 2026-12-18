@@ -1122,6 +1122,8 @@ const TEXT := {
 	"setup.budget_over": {"zh": "带入预算　%d / %d　超出 %d（这一章没有倒计时，只提示）", "en": "Carry budget %d / %d · over by %d (no countdown in this chapter, just a heads-up)"},
 	"setup.no_chapter": {"zh": "没有章节可开", "en": "No chapter to start"},
 	"setup.no_character": {"zh": "没有角色可选", "en": "No character to choose"},
+	"tickets.partial": {"zh": "旧档里散落的券有 %d 件没能收进券夹，还留在原处。", "en": "%d loose tickets from an old save couldn't go into the ticket wallet; they stay where they were."},
+	"tickets.write_failed": {"zh": "存档写不进去，旧档里散落的券这次没收，都还在原处，下次读档再试。", "en": "The save couldn't be written, so the loose tickets from the old save weren't collected. They're still where they were; loading again will retry."},
 	"setup.no_map": {"zh": "这一章生成不出图：%s", "en": "This chapter couldn't generate a map: %s"},
 	"setup.no_map_source": {"zh": "没有地图来源", "en": "no map source"},
 	"setup.pick_spawn_flag": {"zh": "先在地图上点一面旗，选出生点", "en": "Click a flag on the map to pick a starting point"},     # 出生点悬浮窗 §2

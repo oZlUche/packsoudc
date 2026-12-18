@@ -111,20 +111,22 @@ func newer_version(n: int) -> int:
 ## 返回 `{"slot", "run_path", "meta_path", "meta"（读出来的，或 null）, "backup"（备份文件的路径，没备份就空）,
 ## "newer"（这一位是更新版本的存档时它的版本号，否则 0）}`。
 ## 谁是当前位、要不要存设置、这一局怎么办，都还是 [GameFlow] 的事
-func open(n: int, items: ItemDatabase, rules: MetaRules = null, tech_defs: Array = []) -> Dictionary:
+## MOD-266：[param pocket] = false 时读档不收散落的券（交给调用方核过再收）；回 prev_used = 主文件读不出来、用了上一份
+func open(n: int, items: ItemDatabase, rules: MetaRules = null, tech_defs: Array = [], pocket: bool = true) -> Dictionary:
 	n = clampi(n, 1, COUNT)
 	ensure_dir(n)
 	var mp := meta_path(n)
-	var out := {"slot": n, "run_path": run_path(n), "meta_path": mp, "meta": null, "backup": "", "newer": newer_version(n)}
+	var out := {"slot": n, "run_path": run_path(n), "meta_path": mp, "meta": null, "backup": "", "newer": newer_version(n), "prev_used": false}
 	if not MetaSave.exists(mp) or int(out["newer"]) > 0:
 		return out     # 新版本的存档：不读、不备份，调用方把这一位锁成只读
 	var report := SaveReport.new()     # 173：对账、挪位、用了上一份 —— 写进这一位的 last_repair.json，界面说一句
-	var loaded := MetaSave.read(items, mp, rules, tech_defs, report)     # 120：先按科技算容量再装仓库
+	var loaded := MetaSave.read(items, mp, rules, tech_defs, report, pocket)     # 120：先按科技算容量再装仓库
 	if loaded == null:
 		out["backup"] = backup(n, "meta")
 	elif not report.is_empty():
 		report.append_to(repair_path(n))
 	out["meta"] = loaded
+	out["prev_used"] = report.prev_used
 	return out
 
 

@@ -135,6 +135,10 @@ var meta_backup: String = ""
 var run_backup: String = ""
 ## 173：这一位的读档修复报告那一句（读过就从文件里删了，这一次进程里还留着给读取存档屏 / 主菜单显示；换位时清掉）
 var _repair_text: String = ""
+## MOD-266：这次读档归集散落券的结果（{state, added, refused, saved, why}；空 = 没有散落的券）
+var last_ticket_pocket: Dictionary = {}
+## MOD-266：归集写局外的次数（测试 / 检验用）
+var ticket_pocket_writes := 0
 ## 当前位是更新版本的游戏存的（它的存档版本号；0 = 不是）。这时这一位只读：不读、不写、不备份、不能接着玩，
 ## 免得旧版本把新档当坏档备份掉、再存一份空的盖上去
 var newer_slot: int = 0
@@ -209,7 +213,7 @@ func use_slot(n: int) -> void:
 	if slots == null:
 		return
 	# 101 第 4 刀：建目录、算路径、读局外、读不出来先备份（098）都在 SaveSlots.open 里；这里只管当前位与这一局
-	var opened := slots.open(n, items, meta_rules, tech_defs)
+	var opened := slots.open(n, items, meta_rules, tech_defs, false)     # MOD-266：读的时候不收券，下面核过再收
 	slot = int(opened["slot"])
 	newer_slot = int(opened.get("newer", 0))
 	save_path = String(opened["run_path"])
@@ -219,6 +223,7 @@ func use_slot(n: int) -> void:
 	_repair_text = ""
 	var loaded := opened["meta"] as MetaState
 	meta = loaded if loaded != null else new_meta(meta_rules)
+	_pocket_tickets(opened, n)
 	_open_legacy_slice()
 	_migrate_tutorial_ledger()
 	_migrate_pantheon()
@@ -227,6 +232,51 @@ func use_slot(n: int) -> void:
 	if settings != null and settings.save_slot != n:
 		settings.save_slot = n
 		save_settings()
+
+
+## MOD-266：旧档散落的券在正式读档时收进券夹（[Mod228TicketRecovery]）。只在读出来的是这一位、当前版本的主文件时收：
+## 用了上一份（主文件坏）、做过备份、新版本的档都不收不写，券原样留在仓库或棋盘上。按实际拿出来的入账，有变化才写局外一次；
+## 写不成整份退回（原件回原处、券夹回原余额），下次读档再试
+func _pocket_tickets(opened: Dictionary, n: int) -> void:
+	last_ticket_pocket = {}
+	var loaded := opened["meta"] as MetaState
+	if loaded == null or loaded != meta:
+		return
+	var rec := Mod228TicketRecovery.new(meta, meta_path)
+	var q := rec.look()
+	if (q["loose"] as Array).is_empty():
+		return
+	var skip := ""
+	if bool(opened.get("prev_used", false)):
+		skip = "prev_used"
+	elif String(opened.get("backup", "")) != "":
+		skip = "backup"
+	elif int(opened.get("newer", 0)) > 0:
+		skip = "newer"
+	elif int(opened.get("slot", -1)) != n or slot != n:
+		skip = "slot"
+	if skip != "":
+		last_ticket_pocket = {"state": "skipped", "why": skip, "added": {}, "refused": [], "saved": false}
+		return
+	var r := rec.collect(String(q["ver"]))
+	if bool(r["saved"]):
+		ticket_pocket_writes += 1
+	var state := "ok"
+	if not bool(r["ok"]):
+		state = "write_failed" if String(r["why"]) == Mod228TicketRecovery.WRITE_FAILED else "refused"
+	elif not (r["refused"] as Array).is_empty():
+		state = "partial"
+	last_ticket_pocket = {"state": state, "why": String(r["why"]), "added": r["added"], "refused": r["refused"], "saved": r["saved"]}
+
+
+## MOD-266：归集没收全时给玩家的一句（收全了、没有散落的券 = 空）
+func ticket_pocket_notice() -> String:
+	match String(last_ticket_pocket.get("state", "")):
+		"partial":
+			return UiText.t("tickets.partial") % (last_ticket_pocket["refused"] as Array).size()
+		"write_failed":
+			return UiText.t("tickets.write_failed")
+	return ""
 
 
 ## 当前位有没有存档（局外文件落过地）。单文件模式：有局内存档或教程打到中途才算
@@ -686,7 +736,10 @@ func repair_notice() -> String:
 		var r := SaveReport.consume(path)
 		if r != null:
 			_repair_text = r.summary()
-	return _repair_text
+	var tk := ticket_pocket_notice()     # MOD-266：券没收全也在这一句里说
+	if tk == "" or _repair_text.contains(tk):
+		return _repair_text
+	return tk if _repair_text == "" else _repair_text + "\n" + tk
 
 
 ## 教程章（有 `hidden_by_unlock` 的），按顺序
