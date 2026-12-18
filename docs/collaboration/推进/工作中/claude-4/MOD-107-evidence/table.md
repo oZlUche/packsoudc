@@ -21,14 +21,14 @@
 
 ## 中断与矛盾（每行从同一份新存档起；「再交」= 用原请求号、原报价再提交）
 
-| 情形 | MOD-99 settle_pending | 本层 recover | 再交 | 再交前后余额 |
-|---|---|---|---|---|
-| 付费后、写结论前断（重读两次） | landed | landed | mod107:done | 99960 → 99960 |
-| 原服务前断 | dropped | unwritten | 过 | 100000 → 99960 |
-| 原服务前断，免费补货先发生 | landed | check | mod107:check | 100000 → 100000 |
-| 落账后断，有人买走第 1 格（同种子不同货列） | landed | check | mod107:check | 99960 → 99960 |
-| 落账后断，余额另加 7 | landed | check | mod107:check | 99967 → 99967 |
-| 原服务前断，余额另减 5 | dropped | unwritten | 过 | 99995 → 99955 |
+| 情形 | MOD-99 settle_pending | 本层 recover | 换号新付费 | 再交 | 再交前后余额 |
+|---|---|---|---|---|---|
+| 付费后、写结论前断（重读两次） | landed | landed | 可报 | mod107:done | 99960 → 99960 |
+| 原服务前断 | dropped | unwritten | 可报 | 过 | 100000 → 99960 |
+| 原服务前断，免费补货先发生 | landed | check | 拦（held） | mod107:check | 100000 → 100000 |
+| 落账后断，有人买走第 1 格（同种子不同货列） | landed | check | 拦（held） | mod107:check | 99960 → 99960 |
+| 落账后断，余额另加 7 | landed | check | 拦（held） | mod107:check | 99967 → 99967 |
+| 原服务前断，余额另减 5 | dropped | check | 拦（held） | mod107:check | 99995 → 99995 |
 
 ## 旧记录（只有 mod99 的存档）
 
