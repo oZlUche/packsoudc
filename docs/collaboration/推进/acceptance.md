@@ -2,6 +2,15 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch253"></a>
+## 12 月 18 日 · 资源阈值、攻击改型与元素回响
+
+接 #2160 发布后的认领。二线领 MOD-228 后 2 → 3，补 MOD-253。三线领 MOD-248 后 2 → 3，补 MOD-254。四线领 MOD-247 后 2 → 3，补 MOD-255。一线仍为 3。独立储备 5 → 3（253～255 转指定，新增 258，现有 256～258），已预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。候选交件和独立验收分开统计。
+
+- **二线**　[#2161](https://github.com/oZlUche/packsoudc/pull/2161) 已首推认领。MOD-253 接在 246 后，只查真实事件触发的规则，不改资源池或回放。[#2156](https://github.com/oZlUche/packsoudc/pull/2156) 的上限差异仍走检验线。
+- **四线**　[#2159](https://github.com/oZlUche/packsoudc/pull/2159) 已交，[#2163](https://github.com/oZlUche/packsoudc/pull/2163) 已领 MOD-247。来印被反应消耗完时记反应，木棍可作跳过对照，不能据此声称实测了装载杖跳过。轮间实隔取下轮首次出手时刻减本轮末次出手时刻，下一次出手减 ready_at 另记延迟，前者含寒冷影响。只存开关，同刻同色来源不唯一时不强归给杖。
+- **三线**　[已答复第 29 次待单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7841963261)，随后 [#2162](https://github.com/oZlUche/packsoudc/pull/2162) 已首推认领 248，依次接 249、250、254。原增线批次不重复请求。
+
 <a id="dispatch248"></a>
 ## 12 月 18 日 · 暴击、庇护、状态与出手时序
 
