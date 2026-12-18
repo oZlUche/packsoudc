@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch227"></a>
+## 12 月 18 日 · 装备摆放、耐力与实战效果
+
+一线领 207 后 5 → 4，下一张 221。二线 2 → 3，补 MOD-228。三线 0 → 3，补 MOD-227、230、231。四线 1 → 3，补 MOD-229、232。独立储备 3 → 4（227～229 转指定，新增 233～236），预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。候选交件和独立验收分开统计。
+
+- 一线 [#2105](https://github.com/oZlUche/packsoudc/pull/2105) 已交。倍率按本局难度快照恢复，普通设置仍按原生效时点。暂沿用保留键，不在本卡增设正式字段或接入猎手、试炼。[#2129](https://github.com/oZlUche/packsoudc/pull/2129) 已领读取保护，开发自测不替代独立复验。交后按原顺序先做 [MOD-221](发布/模块化核查与分批改造.md#m221)，新建与删除失败保护单独验证。
+- 二线 [#2128](https://github.com/oZlUche/packsoudc/pull/2128) 已交。接线时三槽只引用原容器里的三件实物，提交前核对互异身份和当前位置。先在扣料后的副本验证交付，成品牌优先入棋盘、其次地面，两处皆不可收则保留材料与炉。成品、材料、熄炉一起保存，写失败整次退回。铸牌属于当次操作，确认时重查有效开关，不另冻整趟。附魔按字段语义比对 5 和 5.0，不批量改写旧档。
+- 三线[第 26 次待单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7839606555)是原会话。[#2124](https://github.com/oZlUche/packsoudc/pull/2124)、[#2125](https://github.com/oZlUche/packsoudc/pull/2125)、[#2127](https://github.com/oZlUche/packsoudc/pull/2127) 三份候选已收。参战编辑沿用明确目标值和冻结边界，同名服务不静默替换，回退要区分合法空值与失效。先接 227，随后用实战核邻接与耐力。各卡独立开工，230 和 232 仅读同一编译入口，不互相取件。
+- 四线 [#2122](https://github.com/oZlUche/packsoudc/pull/2122) 换包按原规则允许普通锁定件带锁落地，钉住限制照旧。无位预览拒绝，写失败恢复两包及置入序号。[#2126](https://github.com/oZlUche/packsoudc/pull/2126) 只读档拒改收藏，可写档确认时保存，失败回退。锁与收藏都命中时按锁计一次。停角标不关收藏筛选或出售保护。[#2130](https://github.com/oZlUche/packsoudc/pull/2130) 已领进账分账。
+- 仅安排通用机制。[#2131](https://github.com/oZlUche/packsoudc/pull/2131) 不作为角色解禁依据。增线批次 DEV-20261217-R65 已使用，储备不再触发增线。
+
 <a id="dispatch220"></a>
 ## 12 月 18 日 · 删档保护与通用模块隔离
 
