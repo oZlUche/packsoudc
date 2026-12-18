@@ -918,8 +918,12 @@ func has_buff_tag(tag: StringName) -> bool:
 func compile_player(preview := false) -> CombatantSpec:
 	var active := active_buff_defs()
 	var sets_on := item_on(Mod08ItemKeys.SETS)     # MOD-10：套装关 = 不给套装修饰与规则（套装统计照旧）
-	var mods: Array[StatModifier] = tracker.combat_mods() if tracker != null and sets_on else [] as Array[StatModifier]
-	var rules: Array[AbilityRule] = tracker.combat_rules() if tracker != null and sets_on else [] as Array[AbilityRule]
+	# 三元式里的 [] as Array[T] 只给空表定型，整个式子仍是无类型 Array：关套装 / 无 tracker 时赋值报错（QA-Entrust-Coverage#qa-2050）
+	var mods: Array[StatModifier] = []
+	var rules: Array[AbilityRule] = []
+	if tracker != null and sets_on:
+		mods.append_array(tracker.combat_mods())
+		rules.append_array(tracker.combat_rules())
 	mods.append_array(RunBuffs.combat_mods(active))
 	rules.append_array(RunBuffs.combat_rules(active))
 	if character != null:
