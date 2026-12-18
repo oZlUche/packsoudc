@@ -19,7 +19,9 @@ static func _trip(mode: String, rule: bool) -> Dictionary:
 		c.sets.get_def(&"mod08_set").tiers[0].rules.append(c.items.get_def(&"knife").combat.rules[0])
 	for id in ["qa_a", "qa_b"]:
 		c.items.register(A._set_item(id))
-	kit.items.assign([&"war_pack", &"qa_a", &"qa_b"])
+	# 换成新数组：duplicate() 浅拷贝和缓存里的标准装具共用 items，原地 assign 会改到后面的套件
+	var kit_items: Array[StringName] = [&"war_pack", &"qa_a", &"qa_b"]
+	kit.items = kit_items
 	var a: Dictionary = GF._seed_with(c, &"battle", kit.items)
 	var tag := PREFIX + mode + str(rule)
 	var f := S.flow(c, tag)
@@ -35,7 +37,7 @@ static func _trip(mode: String, rule: bool) -> Dictionary:
 			f.settings = GameSettings.load_from(f.settings_path)
 			f.continue_run()
 			r = f.run
-		var tr := r.tracker
+		var keep := r.tracker
 		if mode == "missing":
 			r.tracker = null
 		var notes: Array = []
@@ -49,9 +51,9 @@ static func _trip(mode: String, rule: bool) -> Dictionary:
 			if String((inst as ItemInstance).def.set_id) == "mod08_set":
 				set_uids.append((inst as ItemInstance).uid)
 		rounds.append({"preview": p != null and not p.items.is_empty(), "real": b != null and not b.items.is_empty(),
-			"notes": notes, "count": tr.count_of(&"mod08_set"), "rules": b.set_rules.size() if b != null else -1,
+			"notes": notes, "count": keep.count_of(&"mod08_set"), "rules": b.set_rules.size() if b != null else -1,
 			"digest": A._digest(b) if b != null else [], "set_uids": set_uids})
-		r.tracker = tr
+		r.tracker = keep
 	var stepped := f.step_to(a["next"])
 	var fought := f.start_battle()
 	var out := {"rounds": rounds, "stepped": stepped, "fought": fought,
