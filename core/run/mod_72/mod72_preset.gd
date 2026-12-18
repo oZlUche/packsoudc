@@ -110,7 +110,10 @@ static func picks_of(bag: Dictionary, preset: Dictionary) -> Dictionary:
 	var out := {"s1": [], "s2": "", "s3": "", "s4": []}
 	for s in c["valid"]:
 		var ks: Array = slots[s]["keys"]
-		out[s] = ks.duplicate() if s in ["s1", "s4"] else String(ks[0])
+		if s in ["s1", "s4"]:
+			out[s] = ks.duplicate()
+		else:
+			out[s] = String(ks[0])
 		if s == "s3":
 			out["s3_sec"] = float(slots[s].get("sec", P07MarcusFormation.S3_DELAYS[0]))
 	return out
