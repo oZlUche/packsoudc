@@ -52,7 +52,7 @@ A1：为 Mod09Progress 的 commit_battle、settle 加独立持久化提交记录
 | `godot --headless --path . --script res://tools/mod_95_receipts.gd` | 开关 + 战斗 / 整趟开关对照 + 旧档迁入 | 0 |
 | `WARN_PORT=6089 bash tools/warnings.sh` | 只有基线 `bake` 整除警告，本卡 0 | 3 |
 | 字集核对 | 无缺字 | — |
-| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 快速层：待补记 | — |
+| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 60605 项 / 441 套件通过；非预期 ERROR 只有基线 5 条子窗口独占 | 0 |
 
 ### 未覆盖 / 待验
 
