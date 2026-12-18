@@ -659,3 +659,10 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 - #1838 c986f411a 正式背包拖放先摘牌，松手一次耗一牌，重复松手失败。原牌、覆盖后的匕首及读回一致。拒绝移除替身在抓取时即被拦。未复现玩家保牌附魔。
 - **P2 接口边界** [#2188](https://github.com/oZlUche/packsoudc/pull/2188) fe1f8449d。原函数直调、候选关闭或坏值时，错传来源、牌移到另一容器或来源拒绝移除仍写入武器，牌保留。开核对可拦这三类，但调用方虚报已摘牌（传 null）仍能保牌。请沿本单核接入处持有状态，保留合法已摘牌路径。无新增玩家失物或复制单，不改 MOD-237 结论。未合流，待接入复验。
 - 种子 7 配皮甲，原匕首掉血 7，坚壁恢复护甲 6、掉血 1，嗜血提前 1.2 秒获胜。敌情浮窗沿[原移交](#handoff-276)待测。
+
+<a id="handoff-295"></a>
+## 12 月 18 日 · MOD-295 手绘地图导入与导出待核
+
+[三线 #2225 自测](https://github.com/oZlUche/packsoudc/blob/5f4137380e7ac0cfbeabf637af9fca5b1493760b/docs/collaboration/推进/工作中/claude-3/MOD-295-evidence/table.md)覆盖 MapGridText.parse、render，未操作编辑器按钮。请检验线在 [#1838 基线](https://github.com/oZlUche/packsoudc/commit/c986f411a8bd9e5204ff26a802deb6fc55b8dfbd) 用临时副本走真实导入、导出及重开，勿覆盖原图。
+
+以 chapter01 正常图为对照，分别放入未知符号、残缺的 [links] 行，记录 last_error、界面提示和保留的点边。再核跨过中间节点 (1,0) 的同列竖边、手设出生点与推导出生点不一致的图能否在编辑器正常创建并保存。比节点坐标与类型、边、出生点及危险层，单独标出仅少 [danger] 段的文本差异。区分非法手改、编辑器已拦、合法图真实丢失。当前为待复现线索，未确认缺陷，沿此条回填最小样例和证据。
