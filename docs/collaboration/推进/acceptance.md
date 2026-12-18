@@ -2,6 +2,18 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch344"></a>
+## 12 月 18 日 · 战斗、配装与探索记录核对
+
+接 #2295。四线均由 0 补至 3。一线补 MOD-344、352、353。二线补 MOD-348、354、355。三线补 MOD-349、350、356。四线补 MOD-351、357、358。原独立储备 6 张转指定，另 6 张直接指定，独立储备 6 → 4（新增 359～362），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 来自 [#2309](https://github.com/oZlUche/packsoudc/pull/2309)、[#2308](https://github.com/oZlUche/packsoudc/pull/2308)、[#1836](https://github.com/oZlUche/packsoudc/pull/1836)、[#1916](https://github.com/oZlUche/packsoudc/pull/1916) 的待派提醒均为原线续接。新卡独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 的 30ddb13dc，原交件不重派。两次定时巡检共用本记录。开发自测与独立检验分列。
+- 一线 [#2283](https://github.com/oZlUche/packsoudc/pull/2283) 保留关经验仍推进最深层、暂停恢复从历史取值，两者都不补发。[#2297](https://github.com/oZlUche/packsoudc/pull/2297) 区分首摆失败和最终上架。[#2305](https://github.com/oZlUche/packsoudc/pull/2305) 引导委托接取即占机会，奉神关闭与正在拜访并存仅记构造态。首次全量静态审计失败后改为真实比较，复跑 81 项通过。[#2307](https://github.com/oZlUche/packsoudc/pull/2307) 读堆内部字段仅限核对工具。
+- 二线 [#2302](https://github.com/oZlUche/packsoudc/pull/2302) 选 C、A、A。局外旗标保存失败由一线沿用写档提示，明确未持久化，不重复发奖或重放整次选择。保留负值，零与未立同义。[#2306](https://github.com/oZlUche/packsoudc/pull/2306) 选 A、A、A。沿用原取整，正式跨容器接线明确传目标容器，缺失或不含该件则拒绝，不改变底层现有接口。[#2308](https://github.com/oZlUche/packsoudc/pull/2308) 选 B、B、B。循环写在无来源说明里，外部与派生可并列，库存件数另判。[#2083](https://github.com/oZlUche/packsoudc/pull/2083) 补证保留原单。
+- 三线 [#2296](https://github.com/oZlUche/packsoudc/pull/2296)、[#2299](https://github.com/oZlUche/packsoudc/pull/2299)、[#2301](https://github.com/oZlUche/packsoudc/pull/2301) 无样本、无胜场和有效零值分列，缺测不进推荐档。并列保留候选与原结果，不改实际数值。配对按样本身份和敌人核实，不能只看序号。
+- 四线 [#2290](https://github.com/oZlUche/packsoudc/pull/2290) 未锁而付不起照原样记录。[#2298](https://github.com/oZlUche/packsoudc/pull/2298) 矩形实包配合成异形足够，局部坐标沿定义原点。[#2300](https://github.com/oZlUche/packsoudc/pull/2300) 概率重画和战败重复通知交一线核。[#2304](https://github.com/oZlUche/packsoudc/pull/2304) 最短段按整段含端点同刻全部伤害，另列原算法及并列段数。缺起跳点的观看范围记未知，后续接线再记起落点。四卡明细不入档，只存开关。[#2230](https://github.com/oZlUche/packsoudc/pull/2230) 已撤误带导入文件，[#1944](https://github.com/oZlUche/packsoudc/pull/1944) 只保留旧交件，不续派。
+- [两项合回、四项裁定与待核线索](../qa/未解决区/QA-Entrust-Coverage.md#merge-map-replay)。[#2293](https://github.com/oZlUche/packsoudc/pull/2293) 和 [#2294](https://github.com/oZlUche/packsoudc/pull/2294) 自测已交，等独立复测。
+
 <a id="dispatch341"></a>
 ## 12 月 18 日 · 配方来源、奖励抽样与对战校准
 
