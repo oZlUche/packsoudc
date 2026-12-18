@@ -5,6 +5,8 @@
 ## confirm 重查开关与权限，再算一遍副本结果，与报价逐项一样才交原 GameFlow 一次；落完与副本结果对账。旧报价不能替代确认。
 ## 中断：落账前先记 pending（带副本预期）；同号重试先对账：全等于预期 = 已落账补回执；仓库、余额、货格都没动 = 没写、照常；其余 = 待核不再买。
 ## dispatch116：待核时同一单子（同摊同货 / 同一散货格）换号也不能重买（[constant X_HELD]），只由开发工具 [method resolve] 裁决。
+## 补件（acceptance 四线 #1986）：别的货照现有资格重新报价照常买；但若某笔待核的扣款本身确认不了（余额既非买前也非买后），
+## 共享余额不可确认，任何新单都不再扣（[constant X_FUNDS_HELD]），裁决后放开。
 ## 购买不问 camp.barter（付费换货），不碰仓库卖出与地图商店。
 class_name Mod110Purchase
 extends RefCounted
@@ -20,6 +22,7 @@ const X_NO_RID := "no_request"
 const X_PENDING := "pending"
 const X_CHECK := "check"
 const X_HELD := "held"               # 同一单子有一笔待核：换号也拦
+const X_FUNDS_HELD := "funds_held"   # 别的单子有一笔待核、且那笔的扣款本身确认不了：共享余额不可确认，任何新单都不再扣
 const X_VERDICT := "verdict"
 
 const BLOCKED := [
@@ -181,6 +184,7 @@ static func _settle(meta: MetaState, buys: Dictionary, rid: String) -> String:
 		return "done"
 	if not _untouched(meta, was):
 		was["state"] = "check"
+		was["funds_doubt"] = funds_doubt(meta, was)
 		return "check"
 	buys.erase(rid)
 	return "gone"
@@ -198,15 +202,31 @@ static func _same_line(a: Variant, b: Variant) -> bool:
 	return String(x.get("stall", "")) == String(y.get("stall", "")) and String(x.get("id", "")) == String(y.get("id", ""))
 
 
-## 别的号里同一单子有没有待核（pending 先对账）。有 = 那一笔；没有 = {}
+## 待核这一刻扣没扣确认不了：余额既不是买前也不是预期买后（只看余额；货列不同不影响这一条）
+static func funds_doubt(meta: MetaState, job: Dictionary) -> bool:
+	return meta.funds != int(job.get("funds", -1)) and meta.funds != int(job.get("funds_after", -1))
+
+
+## 别的号里有没有拦这一单的待核（pending 先对账）：同一单子（同摊同货 / 同一散货格）的待核 = held；
+## 别的单子的待核且扣款确认不了 = funds_held（补件：共享余额不可确认，不能继续扣）。没有 = {}
 static func held_by(meta: MetaState, book: Dictionary, rid: String, line: Variant) -> Dictionary:
 	var buys: Dictionary = book["buys"]
+	var funds_hold := {}
 	for other in buys.keys():
-		if String(other) == rid or not _same_line((buys[other] as Dictionary).get("line", {}), line):
+		if String(other) == rid:
 			continue
-		if _settle(meta, buys, String(other)) == "check":
-			return buys[other]
-	return {}
+		var same := _same_line((buys[other] as Dictionary).get("line", {}), line)
+		if _settle(meta, buys, String(other)) != "check":
+			continue
+		var job: Dictionary = buys[other]
+		if same:
+			var out := job.duplicate()
+			out["hold"] = X_HELD
+			return out
+		if bool(job.get("funds_doubt", false)) and funds_hold.is_empty():
+			funds_hold = job.duplicate()
+			funds_hold["hold"] = X_FUNDS_HELD
+	return funds_hold
 
 
 ## 开发工具裁决一笔待核（玩家端不给选择）：landed → done；unwritten → 删掉（可重报）
@@ -248,7 +268,7 @@ static func confirm(flow: GameFlow, cfg: Mod110Config, book: Dictionary, ticket:
 		# 明确没写：照常确认
 	var held := held_by(meta, book, rid, ticket.get("line", {}))
 	if not held.is_empty():
-		return {"why": PREFIX + X_HELD, "receipt": held.duplicate(true)}
+		return {"why": PREFIX + String(held["hold"]), "receipt": held.duplicate(true)}
 	var now := quote(flow, cfg, ticket.get("line", {}))
 	if not bool(now["ok"]):
 		return {"why": now["why"], "quote": now}
@@ -275,9 +295,11 @@ static func confirm(flow: GameFlow, cfg: Mod110Config, book: Dictionary, ticket:
 			buys.erase(rid)
 			return {"why": PREFIX + X_REFUSED + ":" + why}
 		job["state"] = "check"
+		job["funds_doubt"] = funds_doubt(meta, job)
 		return {"why": PREFIX + X_CHECK, "receipt": job.duplicate(true)}
 	if not _landed(meta, job):
 		job["state"] = "check"
+		job["funds_doubt"] = funds_doubt(meta, job)
 		return {"why": PREFIX + X_CHECK, "receipt": job.duplicate(true)}
 	job["state"] = "done"
 	job["recovered"] = false

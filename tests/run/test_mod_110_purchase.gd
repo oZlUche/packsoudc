@@ -192,6 +192,60 @@ static func run_interrupt(t: TestCase) -> void:
 	_done("i")
 
 
+static func run_other_line(t: TestCase) -> void:
+	t.begin("MOD-110 · 补件（四线 #1986）：别的货照现有资格重新报价照常买；某笔待核的扣款确认不了（余额既非买前也非买后）= 共享余额不可确认，任何新单都拦，裁决后放")
+	var p := _pair("x")
+	var a: GameFlow = p[0]
+	var b: GameFlow = p[1]
+	var cfg := _cfg()
+	var book := P.new_book()
+	var line := _listed(b)
+	var loose := {"kind": "loose", "slot": _loose_slot(b)}
+	t.check(int(loose["slot"]) >= 0, "有散货格")
+	# A：落账后断，再拿走一件新货 → 待核，但余额 = 买后（扣款确认得了）
+	var q1 := P.quote(b, cfg, line)
+	t.eq(P.confirm(b, cfg, book, q1["ticket"], "x1", {"stop": "after"})["why"], P.PREFIX + P.X_PENDING, "落账后断")
+	a.buy_listed(&"remedy", StringName(line["id"]))
+	var got: Array = (book["buys"]["x1"] as Dictionary)["items"]
+	b.meta.warehouse.remove(int(got[0]["uid"]))
+	a.meta.warehouse.remove(int(got[0]["uid"]))
+	t.eq(P.confirm(b, cfg, book, q1["ticket"], "x1")["why"], P.PREFIX + P.X_CHECK, "货少一件：待核")
+	t.eq(bool(book["buys"]["x1"]["funds_doubt"]), false, "扣款确认得了")
+	var m1 := _m(b)
+	t.eq([P.confirm(b, cfg, book, P.quote(b, cfg, line)["ticket"], "x2")["why"], _m(b)], [P.PREFIX + P.X_HELD, m1], "同一单子换号：拦")
+	var ql := P.quote(b, cfg, loose)
+	t.check(bool(ql["ok"]), "别的货：照现有资格重新报价")
+	t.eq(P.confirm(b, cfg, book, ql["ticket"], "x3")["why"], "", "别的货：照常买")
+	a.buy_market(int(loose["slot"]))
+	t.eq(_m(b), _m(a), "别的货只买一次、与原 GameFlow 一致")
+	# B：原服务前断，其间余额另变 → 待核，且扣款确认不了
+	var ids := Market.catalogue(b.market(), b.items, Market.stall(&"remedy"), 1)
+	t.check(ids.size() >= 2, "药摊至少两样货")
+	var line2 := {"kind": "listed", "stall": "remedy", "id": String(ids[1])}
+	var q4 := P.quote(b, cfg, line2)
+	P.confirm(b, cfg, book, q4["ticket"], "x4", {"stop": "before"})
+	b.meta.funds += 7
+	a.meta.funds += 7
+	t.eq(P.confirm(b, cfg, book, q4["ticket"], "x4")["why"], P.PREFIX + P.X_CHECK, "余额另变：待核")
+	t.eq(bool(book["buys"]["x4"]["funds_doubt"]), true, "扣款确认不了")
+	var m4 := _m(b)
+	var loose2 := {"kind": "loose", "slot": _loose_slot(b)}
+	var q5 := P.quote(b, cfg, loose2)
+	t.check(bool(q5["ok"]), "报价只读照出")
+	var r5 := P.confirm(b, cfg, book, q5["ticket"], "x5")
+	t.eq([r5["why"], _m(b)], [P.PREFIX + P.X_FUNDS_HELD, m4], "别的货：共享余额不可确认，不扣")
+	t.eq(String(r5["receipt"]["hold"]), P.X_FUNDS_HELD, "回执说明拦因")
+	t.eq([P.confirm(b, cfg, book, q5["ticket"], "x6")["why"], _m(b)], [P.PREFIX + P.X_FUNDS_HELD, m4], "再换号：仍拦，不重扣")
+	t.eq(P.resolve(book, "x4", "unwritten"), "", "开发工具裁决 x4 没写")
+	var q7 := P.quote(b, cfg, loose2)
+	t.eq(P.confirm(b, cfg, book, q7["ticket"], "x7")["why"], "", "裁决后：别的货照常买")
+	a.buy_market(int(loose2["slot"]))
+	t.eq(_m(b), _m(a), "只扣一次")
+	# x1 仍待核但扣款确认得了：不碍别的货；同一单子仍拦
+	t.eq(P.confirm(b, cfg, book, P.quote(b, cfg, line)["ticket"], "x8")["why"], P.PREFIX + P.X_HELD, "x1 同一单子仍拦")
+	_done("x")
+
+
 static func run_off(t: TestCase) -> void:
 	t.begin("MOD-110 · 关集市：报价、确认都拒、零消耗；估价照算；卖出按原权限（MOD-05 宿主）不变；关付费换货不碍购买")
 	var p := _pair("o")
