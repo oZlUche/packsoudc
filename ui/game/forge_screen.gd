@@ -35,6 +35,12 @@ var _slots: Array[GridInventory] = []
 var _slot_views: Array[InventoryView] = []
 var _out: GridInventory = null
 var _out_view: InventoryView = null
+## MOD-237：三槽与出牌槽里放的都是「引用」（原件的副本，带 REF 标记）：原件留在棋盘 / 地上不挪，铸成时才一次扣掉。
+## _refs[i] = {uid, from}（原件的号与原容器）；_home = 刚被拖 / 双击进槽的那件原来在哪（[method _absorb] 把它送回去）
+const REF := &"forge_ref"
+var _refs: Array = [{}, {}, {}]
+var _home: Dictionary = {}
+var _absorbing := false
 var _preview: Label
 ## 194 §2：每槽下面的三行小字（时机、效果、数值）
 var _summaries: Array[RichTextLabel] = []
@@ -132,9 +138,12 @@ func open(payload: Dictionary) -> void:
 		_tip_double(v, "act.take_back")     # 230
 	_tip_double(_out_view, "act.take")
 	_tip_quick(_inv, "act.to_forge")
+	_drag.drag_started.connect(func(uid: int): _note_home(uid))
 	_drag.drop_filter = func(inst: ItemInstance, target: ItemContainer) -> bool:
+		if inst.has_meta(REF):
+			return false     # MOD-237：槽里是引用，拖不走（双击取回 / 取走）；原件一直在棋盘或地上
 		if target == _out:
-			return _out.has_item(inst.uid)     # 出牌槽只出不进
+			return false     # 出牌槽只出不进
 		var i := _slots.find(target)
 		if i < 0:
 			return true
@@ -145,6 +154,7 @@ func open(payload: Dictionary) -> void:
 	move_child(_drag, -1)
 	move_child(_tip, -1)
 	for g in _slots:
+		g.changed.connect(_absorb)
 		g.changed.connect(_refresh)
 	_out.changed.connect(_refresh)
 	if not resized.is_connected(_place):
@@ -189,6 +199,7 @@ func _quick_pick(inst: ItemInstance) -> ItemContainer:
 		return null
 	for g in _slots:
 		if g.item_count() == 0:
+			_note_home(inst.uid)     # MOD-237：双击进槽后 _absorb 把原件送回这里
 			return g
 	return null
 
@@ -301,40 +312,110 @@ func _place_piece(b: TextureButton, which: String, s: float, offset: Vector2) ->
 
 
 #region 公开动作
-## 把棋盘 / 地上的一件放进第 [param p_slot] 个槽（0 时机、1 效果、2 数值）；槽里有东西、铸过了不收。测试直接调
+## 把棋盘 / 地上的一件「选进」第 [param p_slot] 个槽（0 时机、1 效果、2 数值）：槽里放它的引用，原件不挪。
+## 槽里有东西、铸过了、别的槽已选了这一件不收。测试直接调
 func put_in(p_slot: int, uid: int) -> bool:
 	var from := flow.run.holder_of(uid)
 	if from == null or p_slot < 0 or p_slot >= _slots.size() or not _forge_open() or _slots[p_slot].item_count() > 0:
 		return false
 	var inst := from.get_item(uid)
-	if inst == null or Forge.is_token(inst) or inst.is_locked_by_player():
+	if inst == null or Forge.is_token(inst) or inst.is_locked_by_player() or _picked_uid(uid) >= 0:
 		return false
-	return InventoryService.transfer_auto(from, uid, _slots[p_slot])
+	return _set_ref(p_slot, inst, from)
 
 
-## 槽里的东西回棋盘（放不下到地上）
+## 槽里的引用撤掉（原件本来就在棋盘 / 地上，不用搬）
 func take_back(p_slot: int, uid: int) -> bool:
 	if p_slot < 0 or p_slot >= _slots.size() or _slots[p_slot].get_item(uid) == null:
 		return false
-	return _take_to_player(_slots[p_slot], uid) != ""
-
-
-## 出牌槽里的铸牌拿回背包
-func take_token() -> bool:
-	for inst in _out.items().duplicate():
-		if _take_to_player(_out, (inst as ItemInstance).uid) == "":
-			return false
+	_absorbing = true
+	_slots[p_slot].remove(uid)
+	_absorbing = false
+	_refs[p_slot] = {}
+	_refresh()
 	return true
 
 
-## 三槽里的三件（没放满返回空）
+## 出牌槽：铸成那一刻铸牌已经落进棋盘或地上并存了档，这里只是它的引用 —— 「取走」撤掉引用，不再发一枚
+func take_token() -> bool:
+	for inst in _out.items().duplicate():
+		_out.remove((inst as ItemInstance).uid)
+	return true
+
+
+## 三槽选的三件原件（没放满、原件不在原容器了返回空）
 func picked() -> Array:
 	var out: Array = []
-	for g in _slots:
-		if g.item_count() != 1:
+	for i in _slots.size():
+		var ref: Dictionary = _refs[i]
+		var c: ItemContainer = ref.get("from", null)
+		var inst: ItemInstance = c.get_item(int(ref.get("uid", -1))) if c != null else null
+		if inst == null:
 			return []
-		out.append(g.items()[0])
+		out.append(inst)
 	return out
+
+
+## 三槽各自的原容器（[method picked] 的同序）
+func picked_from() -> Array:
+	return _refs.map(func(r: Dictionary): return r.get("from", null))
+
+
+func _picked_uid(uid: int) -> int:
+	for i in _refs.size():
+		if int((_refs[i] as Dictionary).get("uid", -1)) == uid:
+			return i
+	return -1
+
+
+## 原件的副本（同号、同定义与状态）进槽，记下原件与原容器
+func _set_ref(i: int, inst: ItemInstance, from: ItemContainer) -> bool:
+	var ref := ItemInstance.from_dict(inst.to_dict(), flow.items)
+	if ref == null:
+		return false
+	ref.set_meta(REF, true)
+	_absorbing = true
+	for old in _slots[i].items().duplicate():
+		_slots[i].remove((old as ItemInstance).uid)
+	var ok := _slots[i].try_add(ref)
+	_absorbing = false
+	if ok:
+		_refs[i] = {"uid": inst.uid, "from": from}
+	_refresh()
+	return ok
+
+
+## 拖 / 双击要进槽的那件：记下它在这一局的哪儿（棋盘的格位与朝向，地上的序位）
+func _note_home(uid: int) -> void:
+	var from := flow.run.holder_of(uid) if flow.run != null else null
+	var inst := from.get_item(uid) if from != null else null
+	_home = flow.forge_desk()._home(from, inst) if inst != null else {}
+
+
+## 槽里进了一件原件（拖进来或双击进来的）：原件送回原处，槽里换成引用
+func _absorb() -> void:
+	if _absorbing:
+		return
+	for i in _slots.size():
+		for inst in _slots[i].items().duplicate():
+			var it := inst as ItemInstance
+			if it.has_meta(REF):
+				continue
+			_absorbing = true
+			_slots[i].remove(it.uid)
+			var from: ItemContainer = null
+			if not _home.is_empty() and (_home["inst"] as ItemInstance) == it:
+				flow.forge_desk()._put_back(_home)
+				from = _home["c"]
+			elif InventoryService.transfer_auto(_slots[i], it.uid, flow.run.board) or flow.run.board.admit(it):
+				from = flow.run.board
+			else:
+				flow.run.storage.admit(it)
+				from = flow.run.storage
+			_absorbing = false
+			_home = {}
+			if from != null and from.get_item(it.uid) != null and _picked_uid(it.uid) < 0:
+				_set_ref(i, it, from)
 
 
 ## 将要铸出的那一枚的附魔（没放满 = 空）
@@ -346,22 +427,58 @@ func preview() -> Dictionary:
 
 
 ## 按「铸」：三件消失、出牌槽里一枚铸牌、铸炉熄掉。返回铸牌（没铸成 null）
+## MOD-237：扣料、成品落进棋盘（放不下到地上）、熄炉、写局档一次提交；出牌槽只放这枚成品的引用。
+## 没成：什么都没动（写失败也已退回），说原因；选的原件不在了就把那一槽撤掉
 func forge() -> ItemInstance:
 	var p := picked()
-	if p.is_empty() or not _forge_open():
+	if not _forge_open():
 		return null
-	var token := flow.forge_token(_node, p[0], p[1], p[2], [_slots[0], _slots[1], _slots[2]])
+	if p.is_empty():
+		_drop_stale_refs()
+		warn(UiText.t("forge.stale"))
+		return null
+	var token := flow.forge_token(_node, p[0], p[1], p[2], picked_from())
 	if token == null:
-		warn(UiText.t("forge.failed"))
+		warn(_forge_why(String(flow.last_forge.get("why", ""))))
+		_drop_stale_refs()
+		_refresh()
 		return null
-	if not _out.try_add(token):
-		flow.run.storage.admit(token)
+	_absorbing = true
+	for i in _slots.size():
+		for inst in _slots[i].items().duplicate():
+			_slots[i].remove((inst as ItemInstance).uid)
+		_refs[i] = {}
+	_absorbing = false
+	var shown := ItemInstance.from_dict(token.to_dict(), flow.items)
+	if shown != null:
+		shown.set_meta(REF, true)
+		_out.try_add(shown)
 	say(UiText.t("forge.done") % Names.of_item(token))
 	_refresh()
 	return token
 
 
-## 返回：槽里的东西、没拿走的铸牌先回背包
+func _forge_why(why: String) -> String:
+	match why:
+		Mod208ForgeToken.WRITE_FAILED: return UiText.t("forge.write_failed")
+		Mod208ForgeToken.NO_ROOM: return UiText.t("forge.no_room")
+		Mod208ForgeToken.OFF: return UiText.t("forge.off")
+		Mod208ForgeToken.NOT_IN, Mod208ForgeToken.STALE, Mod208ForgeToken.SAME_UID, Mod208ForgeToken.LOCKED, Mod208ForgeToken.EMPTY:
+			return UiText.t("forge.stale")
+		Mod208ForgeToken.USED: return UiText.t("forge.used")
+	return UiText.t("forge.failed")
+
+
+## 原件不在原容器（挪走 / 卖掉 / 换掉）的槽撤掉引用
+func _drop_stale_refs() -> void:
+	for i in _slots.size():
+		var ref: Dictionary = _refs[i]
+		var c: ItemContainer = ref.get("from", null)
+		if not ref.is_empty() and (c == null or c.get_item(int(ref["uid"])) == null):
+			take_back(i, int(ref["uid"]))
+
+
+## 返回：槽与出牌槽里只是引用，撤掉就行（原件、铸牌都在棋盘或地上，铸成那一刻已存档）
 func to_map() -> bool:
 	for i in _slots.size():
 		for inst in _slots[i].items().duplicate():

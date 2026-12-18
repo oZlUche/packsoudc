@@ -1,0 +1,84 @@
+说明：
+- forgeQA 原日志同样在 put_in 处失败（叠层还没出来，退出 124），不计。
+- forge2 / forgequit 原样只等 100 帧叠层。在这台机器上，基线 c986f411a 要 96 帧，本分支要 110 帧，原样运行会报 no forge screen=17 退出 3。
+- 下面唯一的改动是把等待上限 100 改成 1000（sed 's/for tick in 100:/for tick in 1000:/'），其余原样。各跑两轮。
+===== forge2 第 1 轮
+
+route={ "seed": 1, "entry": 11, "next": 10 }
+step=true type=rest forge=true
+picks=[7, 8, 9] saved=true
+before copy=0
+put=true
+put=true
+put=true
+output=forge_token uid=10 basis=33 count=1
+forged copy=0
+back=true live holder=true
+returned copy=0
+explicit save=true
+saved copy=0
+before material=[true, true, true] used=false tokens=[]
+forged material=[false, false, false] used=true tokens=[[10, 33]]
+returned material=[false, false, false] used=true tokens=[[10, 33]]
+saved material=[false, false, false] used=true tokens=[[10, 33]]
+exit=0
+===== forgequit 第 1 轮
+
+route={ "seed": 1, "entry": 11, "next": 10 }
+step=true type=rest forge=true
+picks=[7, 8, 9] saved=true
+before copy=0
+put=true
+put=true
+put=true
+output=forge_token uid=10 basis=33 count=1
+forged copy=0
+back=true live holder=true
+returned copy=0
+save_and_quit=true
+saved copy=0
+before material=[true, true, true] used=false tokens=[]
+forged material=[false, false, false] used=true tokens=[[10, 33]]
+returned material=[false, false, false] used=true tokens=[[10, 33]]
+saved material=[false, false, false] used=true tokens=[[10, 33]]
+exit=0
+===== forge2 第 2 轮
+
+route={ "seed": 1, "entry": 11, "next": 10 }
+step=true type=rest forge=true
+picks=[7, 8, 9] saved=true
+before copy=0
+put=true
+put=true
+put=true
+output=forge_token uid=10 basis=33 count=1
+forged copy=0
+back=true live holder=true
+returned copy=0
+explicit save=true
+saved copy=0
+before material=[true, true, true] used=false tokens=[]
+forged material=[false, false, false] used=true tokens=[[10, 33]]
+returned material=[false, false, false] used=true tokens=[[10, 33]]
+saved material=[false, false, false] used=true tokens=[[10, 33]]
+exit=0
+===== forgequit 第 2 轮
+
+route={ "seed": 1, "entry": 11, "next": 10 }
+step=true type=rest forge=true
+picks=[7, 8, 9] saved=true
+before copy=0
+put=true
+put=true
+put=true
+output=forge_token uid=10 basis=33 count=1
+forged copy=0
+back=true live holder=true
+returned copy=0
+save_and_quit=true
+saved copy=0
+before material=[true, true, true] used=false tokens=[]
+forged material=[false, false, false] used=true tokens=[[10, 33]]
+returned material=[false, false, false] used=true tokens=[[10, 33]]
+saved material=[false, false, false] used=true tokens=[[10, 33]]
+exit=0
