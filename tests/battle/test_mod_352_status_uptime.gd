@@ -66,7 +66,7 @@ static func run_same_instant_and_reapply(t: TestCase) -> void:
 	var mine := _same(t, r, "同刻增减")
 	var row: Dictionary = M.spans(r, 1)["poison"]
 	t.eq(_segs(row), [[1.0, 2.0, 2], [2.0, 3.0, 2], [5.0, 6.0, 1]], "2 秒同刻 5 层又回 2 层：零长那一下不算；清空到 5 秒再上 1 层")
-	t.eq([snappedf(float(row["present"]), 0.001), snappedf(float(row["area"]), 0.001), row["peak"]], [3.0, 5.0, 5], "在场 3 秒、面积 5；峰值记 5（同刻那一下）")
+	t.eq([snappedf(float(row["present"]), 0.001), snappedf(float(row["area"]), 0.001), row["peak"]], [3.0, 5.0, 5], "在场 3 秒、面积 5；最高记 5（同刻那一下）")
 	t.eq(snappedf(float(mine["assumed_stacks"]), 0.001), snappedf(5.0 / 3.0, 0.001), "平均 5/3 层")
 
 
@@ -81,11 +81,11 @@ static func run_coexist_and_nodef(t: TestCase) -> void:
 	], [_def("bleed", true), _def("guard", false), _def("focus", false)])
 	var mine := _same(t, r, "并存")
 	var foe := M.spans(r, 1)
-	t.eq([foe["rune"]["by"], foe["rune"]["stackable"], foe["bleed"]["by"]], [M.BY_PEAK, true, M.BY_DEF], "rune 没定义、峰值 2 → 算可叠层；bleed 按定义")
+	t.eq([foe["rune"]["by"], foe["rune"]["stackable"], foe["bleed"]["by"]], [M.BY_PEAK, true, M.BY_DEF], "rune 没定义、最高 2 → 算可叠层；bleed 按定义")
 	t.eq([snappedf(float(mine["area"]), 0.001), snappedf(float(mine["present"]), 0.001)], [24.0, 12.0], "合并：bleed 5×1+5×3=20、rune 2×2=4；在场 10+2=12")
 	t.eq(snappedf(float(mine["assumed_stacks"]), 0.001), 2.0, "平均 24 / 12 = 2")
 	var me := M.spans(r, 0)
-	t.eq([me["oldmark"]["by"], me["oldmark"]["stackable"]], [M.BY_PEAK, false], "oldmark 没定义、峰值 1 → 不可叠层")
+	t.eq([me["oldmark"]["by"], me["oldmark"]["stackable"]], [M.BY_PEAK, false], "oldmark 没定义、最高 1 → 不可叠层")
 	t.eq((mine["persist_used"] as Array).size(), 3, "我方三种不可叠层都进分母")
 	t.eq(snappedf(float(mine["persist_share"]), 0.001), snappedf((0.5 + 0.8 + 0.2) / 3.0, 0.001), "占比 (5+8+2)/10 按种类平均 = 0.5")
 
