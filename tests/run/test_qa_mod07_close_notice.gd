@@ -73,14 +73,14 @@ static func run_cross_once(t: TestCase) -> void:
 			_act(r, mode, 1)
 			t.eq(notices.size(), 1, tag + " 关后再走不重播")
 			# 读档：已关不补播
-			for round in 2:
+			for pass_no in 2:
 				r = _reload(r, c, ch)
 				m = CountdownModule.of(r)
 				var again := []
 				_watch(r, again, ends)
-				t.check(m.extract_closed(r.map.get_node(node.id)), tag + " 读档 %d 仍关" % round)
+				t.check(m.extract_closed(r.map.get_node(node.id)), tag + " 读档 %d 仍关" % pass_no)
 				_act(r, mode, 1)
-				t.eq(again.size(), 0, tag + " 读档 %d 后再走不补播" % round)
+				t.eq(again.size(), 0, tag + " 读档 %d 后再走不补播" % pass_no)
 			_spend(r, m.left())
 			_spend(r, 1)
 			t.eq(m.left(), 0, tag + " 走到零")
@@ -96,7 +96,7 @@ static func run_reload_before_cross(t: TestCase) -> void:
 	for cost in [2, 4]:
 		var r := _start(c, ch)
 		_spend(r, 28)
-		for round in 2:
+		for pass_no in 2:
 			r = _reload(r, c, ch)
 		var m := CountdownModule.of(r)
 		var notices := []
