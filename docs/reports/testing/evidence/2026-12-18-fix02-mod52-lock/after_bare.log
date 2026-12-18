@@ -1,0 +1,16 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_52、test_mod_34、test_layering」的套件：3 个
+最慢套件（仅计方法执行时间）
+  10824.7 ms  12 项  res://tests/test_layering.gd
+  1.9 ms  29 项  res://tests/run/test_mod_34_feint.gd
+  0.4 ms  1 项  res://tests/run/test_mod_52_momentum_growth.gd
+跳过 4，未覆盖 0
+  跳过 [res://tests/run/test_mod_52_momentum_growth.gd::run_offer] MOD-31 / action ledger not present (temporary test files from #1859)
+  跳过 [res://tests/run/test_mod_52_momentum_growth.gd::run_regain] MOD-31 / action ledger not present (temporary test files from #1859)
+  跳过 [res://tests/run/test_mod_52_momentum_growth.gd::run_plan] MOD-31 / action ledger not present (temporary test files from #1859)
+  跳过 [res://tests/run/test_mod_52_momentum_growth.gd::run_fight_lock] MOD-31 / action ledger not present (temporary test files from #1859)
+
+======================================================
+通过  42 项断言，3 个套件，耗时 11059 ms
+======================================================
