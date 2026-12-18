@@ -82,6 +82,9 @@ var damage_meter_open: bool = true
 var earth_trial: bool = false
 ## 435：悬浮窗拖到哪（左上角，设计像素）；(-1, -1) = 没拖过，摆在默认位置
 var damage_meter_pos: Vector2 = Vector2(-1, -1)
+## MOD-211：模块分项开关（键 → 值）。原样存读：未知键、坏值都留着，谁读谁判（遭遇三项见 [method GameFlow.encounter_raw]）；
+## 没写的键不补，跟各自的总键走。开发覆盖不进这里
+var module_switches: Dictionary = {}
 
 ## 读回来只转成布尔的开关（字段名 = 文件里的键；文件里没有 = 字段的默认值）
 const BOOLS: Array[String] = ["loot_auto_close", "node_tooltips_preview", "unlock_all", "reveal_names", "battle_trace", "debug_mode", "faith_pace_shown", "ui_fades", "stele_roman", "stele_numeral_picked", "battle_log_open", "dial_number_always", "legend_open", "leave_ground_warn", "status_open", "commissions_open", "damage_meter_open", "earth_trial"]
@@ -141,6 +144,7 @@ func to_dict() -> Dictionary:
 		"damage_meter_open": damage_meter_open,
 		"earth_trial": earth_trial,
 		"damage_meter_pos": [damage_meter_pos.x, damage_meter_pos.y],
+		"module_switches": module_switches.duplicate(true),
 	}
 
 
@@ -172,7 +176,17 @@ static func from_dict(d: Dictionary) -> GameSettings:
 	var mp = d.get("damage_meter_pos", [])
 	if mp is Array and (mp as Array).size() == 2:
 		s.damage_meter_pos = Vector2(float(mp[0]), float(mp[1]))
+	s.module_switches = read_switches(d.get("module_switches", {}))
 	return s
+
+
+## MOD-211：文件里的模块开关 → 键为字符串的字典（不是字典 = 空；值原样，坏值也留着）
+static func read_switches(raw: Variant) -> Dictionary:
+	var out := {}
+	if raw is Dictionary:
+		for k in raw:
+			out[String(k)] = (raw as Dictionary)[k]
+	return out
 
 
 ## 172：文件里的 `[宽, 高]` → 档位；不是两个数、不在 [constant RESOLUTIONS] 里的回 ZERO（启动时重挑）
