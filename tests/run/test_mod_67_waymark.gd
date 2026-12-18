@@ -73,7 +73,7 @@ static func run_edges(t: TestCase) -> void:
 	_chg(p, cfg, rec, 6, false)
 	_chg(p, cfg, rec, 9, true)
 	var st0 := Mod67Route.stamp(p)
-	var s1 := Mod67Route.step(p, cfg, rec, {"req": "w1", "stamp": st0, "to": 3})
+	Mod67Route.step(p, cfg, rec, {"req": "w1", "stamp": st0, "to": 3})
 	var dup := Mod67Route.step(p, cfg, rec, {"req": "w1", "stamp": st0, "to": 3})
 	t.eq([dup["replay"], p.here(), p.travel().clock.total, p.markers().size()], [true, 3, 0, 1], "同号确认：回首次回执，不再走、不再扣")
 	var old := Mod67Route.step(p, cfg, rec, {"req": "w2", "stamp": st0, "to": 6})
