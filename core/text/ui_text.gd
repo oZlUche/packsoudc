@@ -1790,7 +1790,7 @@ const TEXT := {
 	"forge.done": {"zh": "铸成：%s —— 拖到武器上就是附魔", "en": "Forged: %s. Drag it onto a weapon to enchant it"},
 	"forge.guess": {"zh": "按空槽的默认行：将铸出 铸牌 · %s —— %s", "en": "Using the empty slot's default: would forge Forge Token · %s: %s"},
 	"forge.used": {"zh": "这座铸炉已经用过了", "en": "This Forge has already been used"},
-	"forge.ready": {"zh": "铸好了：把铸牌拖回背包，或拖到武器上附魔", "en": "Done: drag the token back into your pack, or onto a weapon to enchant it"},
+	"forge.ready": {"zh": "铸好了：铸牌已放进背包（放不下就在地上），拖到武器上就是附魔", "en": "Done: the token is in your pack (or on the ground if there was no room). Drag it onto a weapon to enchant it"},
 	"forge.slot_bracket": {"zh": "【%s】", "en": "%s"},
 	"forge.missing_sep": {"zh": "", "en": ", "},     # joins the missing slot names
 	"forge.missing": {"zh": "还差：%s", "en": "Still missing: %s"},
