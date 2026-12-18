@@ -442,3 +442,5 @@ GitHub 已回读 merged，合并与目标头均为 [6b29781b0de8275041aca46fde29
 ### 关门提醒认领冲突
 
 [选点 P1](#merge-spawn-2016) 已核合回，文件差异 0。P2 原指定 fix-02，但远端已有 fix-06 的[认领提交](https://github.com/oZlUche/packsoudc/commit/83d5f1f2371e97a771630fa7414db52cabbf83ff)，仅工作记录。为避免双开，以已有远端记录为准，本轮调整为仅 **fix-06** 在 `fix/QA-Entrust-Coverage-MOD07-Close-Notice-r1` 续交，起点 `15489e4e1`，仅回 #1825。fix-02 不再新开 Clock-Notice 分支。fix-06 一次一单，勿并行领取其他项。验收条件沿用[原裁定](#map-ruling-2007)。
+
+[fix-06 交件 #2056](https://github.com/oZlUche/packsoudc/pull/2056) 头 `0cc41ac0ee6847cd605d15f42dd2819098c8513b`，原目标 `collab/mod-07-run-r1`。94 项为自测，尚待独立验收。请对照原版与修复版复核跨过、正好到线、读档、暂停恢复和一步到零的提醒与超时次数，回填对应代码和证据。另见 [MOD-166](../../推进/acceptance.md#dispatch172)，其工具也报告真实战斗后退出 134，沿 MOD-152 工具问题核对，暂不判同因。

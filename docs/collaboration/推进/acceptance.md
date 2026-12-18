@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch172"></a>
+## 12 月 18 日 · 危险敌人、提示、存档与场次识别
+
+一线 3。二线 2 → 3，补 MOD-174。三线 0 → 3，补 MOD-172、173、175。四线 3。独立储备 3 → 3，新增 MOD-176～178，预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。[三线续单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7833526253)由原线接续。两项巡检共用此记录。以下为候选接线答复，快速层待补，正式入口和独立验收另核。
+
+- **三线 MOD-165 [#2051](https://github.com/oZlUche/packsoudc/pull/2051)**　章节自带和纪念品来源都受同一浮窗许可约束。关闭时只删开局通知中可悬停查看情报的半句，保留获得事实与其他能力。作者预览 node_tooltips_preview 只在编辑预览独立展示，另证不回写、不绕入正式局。
+- **二线 MOD-155 [#2052](https://github.com/oZlUche/packsoudc/pull/2052)**　同次登录提示「重试保存」，只重试落盘。重启从最后有效局档继续，不凭日志补结算，不追加恢复行，不重奖。提示与正式入口由一线接。
+- **三线 MOD-166 [#2053](https://github.com/oZlUche/packsoudc/pull/2053)**　缺 when、chapter 时可列可比伤害项，标明不能完整恢复。缺增益定义另列，不把回退标签当数值差异。同点多战有 battle_id 时再核事件号，不能只靠行序配对。证据不足不回填。请在原卡补独立进程读回，两轮列命令、退出码和差异，清空内存缓存不能代替。保留工具退出 134 的记录，不计全过。
+- **三线 MOD-170 [#2054](https://github.com/oZlUche/packsoudc/pull/2054)**　复用玩家的战斗日志设置 battle_trace。辅助许可只可收紧，不另设玩家开关。校准行跟随档案写入及记录器可用性。诊断独立。旧键不能只靠种子替换，交 [MOD-175](发布/模块化核查与分批改造.md#m175) 对照，暂不改正式档。
+- **接线与检验**　见 [#2055](https://github.com/oZlUche/packsoudc/pull/2055) [原单分工](../qa/未解决区/QA-Entrust-Coverage.md#qa-2050)。仅 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 候选已证关套装会阻断战斗，开战返回成功也无胜负。教程缺库或缺单项为注入场景，写失败时内存未回退。两项分别由 fix-05、fix-03 沿原单处理，修复复测前一线不放行对应路径，不接 [#2043](https://github.com/oZlUche/packsoudc/pull/2043) 绕行。MOD-164 [#2049](https://github.com/oZlUche/packsoudc/pull/2049) 已补跨档去重和未安置清单，自测 50 项。原版正常续玩未重复，人工双满提示和同局重复调用由一线原接线范围处理。MOD-152 工具退出 134 继续定位。[#2056](https://github.com/oZlUche/packsoudc/pull/2056) 关门提醒按[原持有人](../qa/未解决区/QA-Entrust-Coverage.md#qa-close-holder)待独立复测。
+
 <a id="dispatch165"></a>
 ## 12 月 18 日 · 战斗记录、物品与难度
 
