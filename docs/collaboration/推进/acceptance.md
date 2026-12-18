@@ -2,6 +2,18 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch313"></a>
+## 12 月 18 日 · 战利品、门禁与休息点削箭
+
+接 #2242。一线 3 → 3。二线 2 → 3，补 MOD-317。三线 0 → 3，补 MOD-314、315、316。四线 0 → 3，补 MOD-313、318、319。独立储备 5 → 5（313～317 转指定，318、319 直接指定，新增储备 320～324），已预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。交件与独立验收分列。
+
+- **一线**　[#2240](https://github.com/oZlUche/packsoudc/pull/2240) 已有实现与窗口证据，按认领在手，待正式交件。无需补单。
+- **二线**　[#2237](https://github.com/oZlUche/packsoudc/pull/2237) 已补全量结果。[#2248](https://github.com/oZlUche/packsoudc/pull/2248) 按分支记录交件，三个问题依次取 B、A、A。日志保留原命中顺序的 faith_item，已赐福可作附注。已奉时只查对应变体，缺失不跨神回退。未奉时沿用按 ID 排序后等概率择神，不因变体数量改权重。
+- **三线**　[#2243](https://github.com/oZlUche/packsoudc/pull/2243) 的重叠领地双方禁入、[#2245](https://github.com/oZlUche/packsoudc/pull/2245) 的未知档回退和扣费先于后果、[#2246](https://github.com/oZlUche/packsoudc/pull/2246) 的满值截断及站定消耗均按原行为记录。若实图出现猎手困死，再附种子与路线移交检验。[#1836](https://github.com/oZlUche/packsoudc/pull/1836) 第 42 批已交，快速层待补，下一张 MOD-314。
+- **四线**　[#2239](https://github.com/oZlUche/packsoudc/pull/2239) 未来若预告落点，应在隔离副本按选择时全部判定与后果顺序复演，不能只取首次抽样或固定取第二次。接续优先、即战获胜且未终局和未被会话拦截时按原流程传送，暂不加导入限制。[#2244](https://github.com/oZlUche/packsoudc/pull/2244) 无随机源或零值命中零权重、缺定义继续原流程均单列边界，保留新挂起原字段，不补 search_stage。[#2247](https://github.com/oZlUche/packsoudc/pull/2247) 随机有候选时说明随机，不能从无预告推断无可交物。非空包移除失败不得记作实交，后续仍给奖仅作构造风险，待正式配置复现。UID 留在对照证据。三卡仅存开关，暂不改宿主、界面或存档。
+- [#2251](https://github.com/oZlUche/packsoudc/pull/2251) 继续原范围。[#2230](https://github.com/oZlUche/packsoudc/pull/2230) 仍有 222 个越界导入文件，沿[原留言](https://github.com/oZlUche/packsoudc/pull/2230#issuecomment-7848408137)待清理，不得取件。[#2108](https://github.com/oZlUche/packsoudc/pull/2108) 单侧图无选择时改记跳过，旧通过数不能覆盖该路径。[#2113](https://github.com/oZlUche/packsoudc/pull/2113) 快速层结果保留基线错误记录。
+- **修复**　[#2249](https://github.com/oZlUche/packsoudc/pull/2249) 对应[破甲逐击账](../qa/未解决区/QA-Entrust-Coverage.md#qa-244-240)，原目标 [#2175](https://github.com/oZlUche/packsoudc/pull/2175)。[#2250](https://github.com/oZlUche/packsoudc/pull/2250) 对应[A11 到站揭示](../qa/未解决区/QA-Entrust-Coverage.md#decision-276)，原目标 [#1838](https://github.com/oZlUche/packsoudc/pull/1838)。两者已认领，待交件与独立验收。[#1861](https://github.com/oZlUche/packsoudc/pull/1861) 未通过项保留，读档备份沿[原移交](../qa/未解决区/QA-Entrust-Coverage.md#handoff-266)跟进。
+
 <a id="dispatch305"></a>
 ## 12 月 18 日 · 猎手、探索经验与地图事件
 
