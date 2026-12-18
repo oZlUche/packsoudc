@@ -1,0 +1,59 @@
+===== host69/condqa.gd
+extends SceneTree
+const Pools=preload("res://tests/run/test_event_reward_pools.gd")
+static func _blessed(c: TestSupport.Content) -> ItemDef:
+	for id in c.items.all_ids():
+		var d := c.items.get_def(id)
+		if d != null and d.is_blessed() and c.items.get_def(d.blessed_of) != null and not d.is_bag and not d.has_tag(&"unique"):
+			return d
+	return null
+
+
+
+func _initialize():call_deferred("probe")
+func probe():
+	var c=TestSupport.load_content("free_mode",["events","node_rules"])
+	var count=0
+	for d in c.events.values():
+		for op in d.options:
+			for rule in op.requires:
+				if rule is HasItem and rule.family:
+					print("family=",d.id," byid=",op.outcomes.any(func(o):return o is LoseItem and o.pick==LoseItem.Pick.BY_ID))
+					count+=1
+	print("events=",c.events.size()," family=",count)
+	var b=_blessed(c)
+	var ctx=ContentImporter.Context.new()
+	for id in c.items.all_ids():ctx.register_item(c.items.get_def(id))
+	var report=ImportReport.new()
+	var ev=ContentImporter.import_event({"id":"qa326","title":"QA","options":[{"label":"use","requires":[{"type":"has_item","item":String(b.blessed_of),"takeable":true,"family":true}],"outcomes":[{"type":"lose_item","item":String(b.blessed_of)},{"type":"change_money","amount":7}]},{"label":"exit"}]},ctx,report)
+	print("errors=",report.errors," warnings=",report.warnings)
+	for k in ["original","blessed","locked","lockedBlessed"]:
+		var f=Pools._run_with(c,ev)
+		var s=f.run
+		s.step_to(f.next)
+		var it=ItemInstance.create(b if k in ["blessed","lockedBlessed"] else c.items.get_def(b.blessed_of),0)
+		it.set_locked(k.begins_with("locked"))
+		var placed=s.storage.admit(it)
+		print(k," id=",it.def.id," uid=",it.uid," placed=",placed," state=",s.events.option_state(0)," before=",s.wallet.balance)
+		var ok=s.events.choose(0)
+		print("ok=",ok," kept=",s.storage.has_item(it.uid)," after=",s.wallet.balance)
+		s.dispose()
+	quit()
+===== condqa.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+family=tut_elite byid=false
+family=tut_elite byid=false
+family=tut_elite byid=false
+family=tut_elite byid=false
+events=56 family=4
+errors=[] warnings=[]
+original id=amethyst_geode uid=4 placed=true state={ "ok": true, "why": "" } before=0
+ok=true kept=false after=7
+blessed id=amethyst_geode_nature uid=4 placed=true state={ "ok": true, "why": "" } before=0
+ok=true kept=true after=7
+locked id=amethyst_geode uid=4 placed=true state={ "ok": false, "why": "需要紫晶洞 ×1" } before=0
+ok=false kept=true after=0
+lockedBlessed id=amethyst_geode_nature uid=4 placed=true state={ "ok": false, "why": "需要紫晶洞 ×1" } before=0
+ok=false kept=true after=0
+exit=0

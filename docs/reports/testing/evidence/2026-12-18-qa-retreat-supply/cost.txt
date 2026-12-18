@@ -1,0 +1,265 @@
+===== host69/erqa.gd
+extends SceneTree
+const E := preload("res://tests/run/test_erosion.gd")
+
+
+static func _money(amount: int, per: int, chance := 1.0) -> ErodeDrainMoney:
+	var e := ErodeDrainMoney.new()
+	e.amount = amount
+	e.per_depth = per
+	e.chance = chance
+	return e
+
+
+static func _vit(amount: int, per: int) -> ErodeSpendVitality:
+	var e := ErodeSpendVitality.new()
+	e.amount = amount
+	e.per_depth = per
+	return e
+
+
+static func _run(effects: Array, resist: int = 0) -> RunState:
+	var c := E._content()
+	var d := E._difficulty(1, 1, 0, effects)
+	if resist > 0:
+		var r := ErosionResist.new()
+		r.amount = resist
+		d.effects.append(r)
+	return E._start(c, d)
+
+
+
+func _initialize():call_deferred("probe")
+func probe():
+	var c=E._content()
+	for d in GameFlow.load_difficulties():
+		for m in d.mechanics:
+			if m is ErosionMechanic:
+				print(d.id," money/vit=",m.effects.filter(func(z):return z is ErodeDrainMoney).size(),"/",m.effects.filter(func(z):return z is ErodeSpendVitality).size())
+	for k in ["one","two","vit","read"]:
+		var d=E._difficulty(1,1,0,[_vit(30,0),_vit(30,0)] if k=="vit" else [_money(30,0),_money(30,0)])
+		var s=E._start(c,d)
+		s.wallet.balance=40
+		if k=="read":
+			c.difficulties.append(d)
+			s=RunState.from_dict(s.to_dict(),c.chapter,c.items,c.enemies,c.sets)
+			print("restored=",s.difficulty_id," erosion=",s.travel.erosion!=null)
+		for j in 6:
+			if s.is_over():break
+			var n=s.travel.available_moves()[0]
+			var path:Array[int]=[n]
+			if k=="two":path.append(s.travel.current_id)
+			var p=ActionPreview.of(s,path)
+			var b=s.wallet.balance
+			var v=s.vitality.current
+			var steps=[]
+			for target in path:
+				if not s.is_over():steps.append(s.step_to(target))
+			print(k," seed=",s.run_seed," path=",path," moved=",steps," p=",p.get("money"),"/",p.get("vitality")," from=",b,"/",v," delta=",b-s.wallet.balance,"/",v-s.vitality.current," over=",s.is_over())
+			if b!=s.wallet.balance or v-s.vitality.current>4:break
+		s.dispose()
+	quit()
+===== host69/erread.gd
+extends SceneTree
+const E := preload("res://tests/run/test_erosion.gd")
+
+
+static func _money(amount: int, per: int, chance := 1.0) -> ErodeDrainMoney:
+	var e := ErodeDrainMoney.new()
+	e.amount = amount
+	e.per_depth = per
+	e.chance = chance
+	return e
+
+
+static func _vit(amount: int, per: int) -> ErodeSpendVitality:
+	var e := ErodeSpendVitality.new()
+	e.amount = amount
+	e.per_depth = per
+	return e
+
+
+static func _run(effects: Array, resist: int = 0) -> RunState:
+	var c := E._content()
+	var d := E._difficulty(1, 1, 0, effects)
+	if resist > 0:
+		var r := ErosionResist.new()
+		r.amount = resist
+		d.effects.append(r)
+	return E._start(c, d)
+
+
+
+func _initialize():call_deferred("probe")
+func probe():
+	var c=E._content()
+	for d in GameFlow.load_difficulties():
+		for m in d.mechanics:
+			if m is ErosionMechanic:
+				print(d.id," money/vit=",m.effects.filter(func(z):return z is ErodeDrainMoney).size(),"/",m.effects.filter(func(z):return z is ErodeSpendVitality).size())
+	for k in ["read","readvit"]:
+		var d=E._difficulty(1,1,0,[_vit(30,0),_vit(30,0)] if k=="readvit" else [_money(30,0),_money(30,0)])
+		var s=E._start(c,d)
+		s.wallet.balance=40
+		if k.begins_with("read"):
+			c.difficulties.append(d)
+			s=RunState.from_dict(s.to_dict(),c.chapter,c.items,c.enemies,c.sets)
+			s.difficulty=s.resolve_difficulty(d)
+			s.install_modules()
+			print("restored=",s.difficulty_id," erosion=",s.travel.erosion!=null)
+		for j in 6:
+			if s.is_over():break
+			var n=s.travel.available_moves()[0]
+			var path:Array[int]=[n]
+			if k=="two":path.append(s.travel.current_id)
+			var p=ActionPreview.of(s,path)
+			var b=s.wallet.balance
+			var v=s.vitality.current
+			var steps=[]
+			for target in path:
+				if not s.is_over():steps.append(s.step_to(target))
+			print(k," seed=",s.run_seed," path=",path," moved=",steps," p=",p.get("money"),"/",p.get("vitality")," from=",b,"/",v," delta=",b-s.wallet.balance,"/",v-s.vitality.current," over=",s.is_over())
+			if b!=s.wallet.balance or v-s.vitality.current>4:break
+		s.dispose()
+	quit()
+===== host69/vitqa.gd
+extends SceneTree
+const E := preload("res://tests/run/test_erosion.gd")
+
+
+static func _money(amount: int, per: int, chance := 1.0) -> ErodeDrainMoney:
+	var e := ErodeDrainMoney.new()
+	e.amount = amount
+	e.per_depth = per
+	e.chance = chance
+	return e
+
+
+static func _vit(amount: int, per: int) -> ErodeSpendVitality:
+	var e := ErodeSpendVitality.new()
+	e.amount = amount
+	e.per_depth = per
+	return e
+
+
+static func _run(effects: Array, resist: int = 0) -> RunState:
+	var c := E._content()
+	var d := E._difficulty(1, 1, 0, effects)
+	if resist > 0:
+		var r := ErosionResist.new()
+		r.amount = resist
+		d.effects.append(r)
+	return E._start(c, d)
+
+
+
+func _initialize():call_deferred("probe")
+func probe():
+	var c=E._content()
+	for d in GameFlow.load_difficulties():
+		for m in d.mechanics:
+			if m is ErosionMechanic:
+				print(d.id," money/vit=",m.effects.filter(func(z):return z is ErodeDrainMoney).size(),"/",m.effects.filter(func(z):return z is ErodeSpendVitality).size())
+	for k in ["readvit"]:
+		var d=E._difficulty(1,1,0,[_vit(30,0),_vit(30,0)] if k=="readvit" else [_money(30,0),_money(30,0)])
+		var s=E._start(c,d)
+		s.wallet.balance=40
+		if k.begins_with("read"):
+			c.difficulties.append(d)
+			s=RunState.from_dict(s.to_dict(),c.chapter,c.items,c.enemies,c.sets)
+			s.difficulty=s.resolve_difficulty(d)
+			s.install_modules()
+			print("restored=",s.difficulty_id," erosion=",s.travel.erosion!=null)
+		s.vitality.changed.connect(func(x,m,delta,why):print("vit=",x," delta=",delta," reason=",why))
+		s.travel.erosion.applied.connect(func(n,detail):print("node=",n.id," erosion=",detail))
+		for j in 6:
+			if s.is_over():break
+			var n=s.travel.available_moves()[0]
+			var path:Array[int]=[n]
+			if k=="two":path.append(s.travel.current_id)
+			var p=ActionPreview.of(s,path)
+			var b=s.wallet.balance
+			var v=s.vitality.current
+			var steps=[]
+			for target in path:
+				if not s.is_over():steps.append(s.step_to(target))
+			print(k," seed=",s.run_seed," path=",path," moved=",steps," p=",p.get("money"),"/",p.get("vitality")," from=",b,"/",v," delta=",b-s.wallet.balance,"/",v-s.vitality.current," over=",s.is_over())
+			if b!=s.wallet.balance or v-s.vitality.current>4:break
+		s.dispose()
+	quit()
+===== erqa.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+ascension_2 money/vit=1/1
+ascension_3 money/vit=1/1
+ascension_4 money/vit=1/1
+ascension_5 money/vit=1/1
+ascension_6 money/vit=1/1
+ascension_7 money/vit=1/1
+ascension_8 money/vit=1/1
+ascension_9 money/vit=1/1
+ascension_10 money/vit=1/1
+ascension_11 money/vit=1/1
+ascension_12 money/vit=1/1
+one seed=1 path=[2] moved=[true] p=60/0 from=40/5 delta=40/0 over=false
+two seed=1 path=[2, 1] moved=[true, true] p=60/0 from=40/5 delta=40/0 over=false
+vit seed=1 path=[2] moved=[true] p=0/10 from=40/5 delta=0/4 over=true
+restored=probe_erosion erosion=false
+read seed=1 path=[2] moved=[true] p=0/0 from=40/5 delta=0/0 over=false
+read seed=1 path=[1] moved=[true] p=0/0 from=40/5 delta=0/0 over=false
+read seed=1 path=[2] moved=[true] p=0/0 from=40/5 delta=0/0 over=false
+read seed=1 path=[1] moved=[true] p=0/0 from=40/5 delta=0/0 over=false
+read seed=1 path=[2] moved=[true] p=0/0 from=40/5 delta=0/0 over=false
+read seed=1 path=[1] moved=[true] p=0/0 from=40/5 delta=0/0 over=false
+WARNING: 9030 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3773 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== erread.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+ascension_2 money/vit=1/1
+ascension_3 money/vit=1/1
+ascension_4 money/vit=1/1
+ascension_5 money/vit=1/1
+ascension_6 money/vit=1/1
+ascension_7 money/vit=1/1
+ascension_8 money/vit=1/1
+ascension_9 money/vit=1/1
+ascension_10 money/vit=1/1
+ascension_11 money/vit=1/1
+ascension_12 money/vit=1/1
+restored=probe_erosion erosion=true
+read seed=1 path=[2] moved=[true] p=60/0 from=40/5 delta=40/0 over=false
+restored=probe_erosion erosion=true
+readvit seed=1 path=[2] moved=[true] p=0/10 from=40/5 delta=0/4 over=true
+WARNING: 9214 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3774 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== vitqa.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+ascension_2 money/vit=1/1
+ascension_3 money/vit=1/1
+ascension_4 money/vit=1/1
+ascension_5 money/vit=1/1
+ascension_6 money/vit=1/1
+ascension_7 money/vit=1/1
+ascension_8 money/vit=1/1
+ascension_9 money/vit=1/1
+ascension_10 money/vit=1/1
+ascension_11 money/vit=1/1
+ascension_12 money/vit=1/1
+restored=probe_erosion erosion=true
+vit=0 delta=-5 reason=erosion
+node=2 erosion={ "vitality": 5, "money": 0, "items": [], "log": [], "eroded": [], "depth": 0, "total": false }
+vit=1 delta=1 reason=event
+readvit seed=1 path=[2] moved=[true] p=0/10 from=40/5 delta=0/4 over=true
+WARNING: 9030 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3773 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0

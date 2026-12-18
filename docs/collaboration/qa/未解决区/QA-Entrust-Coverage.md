@@ -761,3 +761,13 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 ## 12 月 18 日 · 材料供给统计是否清空已有锁定
 
 [MOD-342 开发发现](https://github.com/oZlUche/packsoudc/pull/2291)涉及 [原统计入口](https://github.com/oZlUche/packsoudc/blob/69aabfad4dec59f73cdb70ef3325287d7e78bab5/core/run/calibration/material_supply_survey.gd)。请先在 #1838 隔离副本复现，核实际调用方是否共用物品库。给库预置非空锁定集合，分别用空 hide、部分重叠和互不重叠的 hide，对比统计前、抽样中、正常返回及开局失败后的锁定集合。另以全新副本作对照，比较后续同种子搜索的物品资格。将同局重复搜索已消耗节点的差异单列。先区分工具输入约定、退出时的状态恢复与玩家可达影响，暂不改掉落或解锁规则。
+
+<a id="qa-retreat-supply"></a>
+## 12 月 18 日 · 地图与回放候选复测，四项移交回填
+
+[报告、脚本和实跑日志](../../../reports/testing/2026-12-18-qa-retreat-supply.md)。#1838 69aabfad4 上分别叠加各自修复差异，两项独立定向通过，未合流、未放行。合流时保留两份 development.md 追加记录。综合单其余分项继续保留。
+
+- [MOD-295](#decision-266-295) [#2282](https://github.com/oZlUche/packsoudc/pull/2282) 0ea9dcd39。跨点竖边、不可表示的出生点报错及六例 JSON 重开通过。按主线裁定保留 render_error，不新增界面。
+- [MOD-244](#qa-244-240) [#2284](https://github.com/oZlUche/packsoudc/pull/2284) d674c1e58。61 秒上限下降后面板 617/1190，与实战一致。跳转、回跳、读回通过。
+- [MOD-306、329、326](#handoff-306-329) 在宿主独立复现。306 仅强设 held 与已挂起节点战斗并存才见退回失败清战。329 构造同类双扣，40 金预览 60 实扣 40，5 体力预览 10 实扣 5。326 临时同族条件加原 ID 扣物通过导入，赐福版可领奖而未扣。未证实正式内容可触发上述三例。建议沿原单明确导入校验和预览支持范围。
+- [MOD-342](#handoff-342) 正常与失败返回均清空原锁定，复用库后同种子可再次搜出原锁定件。现有统计 CLI 自建库，未见玩家解锁状态受影响。建议统计入口保留并恢复调用方锁定。上述构造和工具边界待主线定范围，不拆新单。
