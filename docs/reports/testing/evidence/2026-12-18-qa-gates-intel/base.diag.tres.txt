@@ -1,0 +1,242 @@
+[gd_resource type="Resource" script_class="BattleDiagPack" format=3]
+
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="1_4hlvf"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="2_1m7yf"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="3_vulhv"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="4_gwc3q"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="5_jlmkt"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="6_j00ty"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="7_mkqgb"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="8_027fk"]
+[ext_resource type="Script" path="res://core/battle/costs/uses_cost.gd" id="9_x1lqf"]
+[ext_resource type="Script" path="res://core/battle/effects/change_resource.gd" id="10_1xv8u"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_resource_below.gd" id="11_qg0s5"]
+[ext_resource type="Script" path="res://core/battle/battle_diag_pack.gd" id="12_peckp"]
+
+[sub_resource type="Resource" id="Resource_wud25"]
+script = ExtResource("2_1m7yf")
+seconds = 1.6
+
+[sub_resource type="Resource" id="Resource_1fwxg"]
+script = ExtResource("4_gwc3q")
+amount = 11.0
+
+[sub_resource type="Resource" id="Resource_kv6jv"]
+script = ExtResource("6_j00ty")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_gotc7"]
+script = ExtResource("7_mkqgb")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_dasv3"]
+script = ExtResource("1_4hlvf")
+trigger = SubResource("Resource_gotc7")
+cadence = SubResource("Resource_wud25")
+costs = Array[ExtResource("3_vulhv")]([SubResource("Resource_1fwxg")])
+effects = Array[ExtResource("5_jlmkt")]([SubResource("Resource_kv6jv")])
+
+[sub_resource type="Resource" id="Resource_ooi10"]
+script = ExtResource("2_1m7yf")
+seconds = 1.0
+metadata/part_ref = &"cooldown_1s"
+
+[sub_resource type="Resource" id="Resource_nc17j"]
+script = ExtResource("4_gwc3q")
+amount = 5.0
+metadata/part_ref = &"resource_5"
+
+[sub_resource type="Resource" id="Resource_xkudc"]
+script = ExtResource("6_j00ty")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_om0pl"]
+script = ExtResource("7_mkqgb")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_o2m5f"]
+script = ExtResource("1_4hlvf")
+trigger = SubResource("Resource_om0pl")
+cadence = SubResource("Resource_ooi10")
+costs = Array[ExtResource("3_vulhv")]([SubResource("Resource_nc17j")])
+effects = Array[ExtResource("5_jlmkt")]([SubResource("Resource_xkudc")])
+
+[sub_resource type="Resource" id="Resource_52627"]
+script = ExtResource("2_1m7yf")
+seconds = 0.6
+
+[sub_resource type="Resource" id="Resource_eker0"]
+script = ExtResource("4_gwc3q")
+amount = 4.0
+
+[sub_resource type="Resource" id="Resource_1usrt"]
+script = ExtResource("6_j00ty")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_hfhol"]
+script = ExtResource("7_mkqgb")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_sismq"]
+script = ExtResource("1_4hlvf")
+trigger = SubResource("Resource_hfhol")
+cadence = SubResource("Resource_52627")
+costs = Array[ExtResource("3_vulhv")]([SubResource("Resource_eker0")])
+effects = Array[ExtResource("5_jlmkt")]([SubResource("Resource_1usrt")])
+
+[sub_resource type="Resource" id="Resource_11uej"]
+script = ExtResource("8_027fk")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_gyx4l"]
+script = ExtResource("9_x1lqf")
+metadata/part_ref = &"uses_1"
+
+[sub_resource type="Resource" id="Resource_hwy0q"]
+script = ExtResource("10_1xv8u")
+amount = 45.0
+
+[sub_resource type="Resource" id="Resource_8s0lg"]
+script = ExtResource("11_qg0s5")
+percent = 40
+metadata/part_ref = &"on_resource_below_40"
+
+[sub_resource type="Resource" id="Resource_ec7fu"]
+script = ExtResource("1_4hlvf")
+trigger = SubResource("Resource_8s0lg")
+cadence = SubResource("Resource_11uej")
+costs = Array[ExtResource("3_vulhv")]([SubResource("Resource_gyx4l")])
+effects = Array[ExtResource("5_jlmkt")]([SubResource("Resource_hwy0q")])
+
+[resource]
+script = ExtResource("12_peckp")
+sides = Array[Dictionary]([{
+"axes": {},
+"baseline": {
+&"max_hp": [1000000, 0, 0],
+&"max_stamina": [1000000, 0, 0],
+&"regen_stamina": [80000, 0, 0]
+},
+"element_body": "",
+"element_body_taken": 1.5,
+"faith": "",
+"fed_uids": Array[int]([]),
+"format": 1,
+"immune_buffs": Array[StringName]([]),
+"items": [{
+"attached": Array[Dictionary]([]),
+"def_id": &"longsword",
+"linked": Array[int]([]),
+"loaded": Array[Dictionary]([]),
+"power_mult": 10000,
+"rules": Array[int]([0]),
+"stats": {
+&"damage": [190000, 0, 0],
+&"haste": [10000, 0, 0]
+},
+"tags": Array[StringName]([&"weapon", &"melee", &"burst", &"imperial", &"one_hand"]),
+"uid": 1
+}, {
+"attached": Array[Dictionary]([]),
+"def_id": &"shortsword",
+"linked": Array[int]([]),
+"loaded": Array[Dictionary]([]),
+"power_mult": 10000,
+"rules": Array[int]([1]),
+"stats": {
+&"damage": [80000, 0, 0],
+&"haste": [10000, 0, 0]
+},
+"tags": Array[StringName]([&"weapon", &"melee", &"rapid", &"imperial", &"one_hand"]),
+"uid": 2
+}],
+"loads": {},
+"max_hp": 1000000,
+"only_damage_type": &"",
+"set_rules": Array[int]([]),
+"undying_sec": 0.0
+}, {
+"axes": {},
+"baseline": {
+&"max_hp": [1200000, 0, 0],
+&"max_stamina": [1000000, 0, 0],
+&"regen_stamina": [80000, 0, 0]
+},
+"element_body": "",
+"element_body_taken": 1.5,
+"faith": "",
+"fed_uids": Array[int]([]),
+"format": 1,
+"immune_buffs": Array[StringName]([]),
+"items": [{
+"attached": Array[Dictionary]([]),
+"def_id": &"knife",
+"linked": Array[int]([]),
+"loaded": Array[Dictionary]([]),
+"power_mult": 10000,
+"rules": Array[int]([2]),
+"stats": {
+&"crit_damage": [16000, 0, 0],
+&"damage": [40000, 0, 0],
+&"haste": [10000, 0, 0]
+},
+"tags": Array[StringName]([&"weapon", &"melee", &"rapid", &"dagger"]),
+"uid": 3
+}, {
+"attached": Array[Dictionary]([]),
+"def_id": &"salve",
+"linked": Array[int]([]),
+"loaded": Array[Dictionary]([]),
+"power_mult": 10000,
+"rules": Array[int]([3]),
+"stats": {
+&"haste": [10000, 0, 0]
+},
+"tags": Array[StringName]([&"remedy", &"nature"]),
+"uid": 4
+}],
+"loads": {},
+"max_hp": 1200000,
+"only_damage_type": &"",
+"set_rules": Array[int]([]),
+"undying_sec": 0.0
+}])
+rules = Array[ExtResource("1_4hlvf")]([SubResource("Resource_dasv3"), SubResource("Resource_o2m5f"), SubResource("Resource_sismq"), SubResource("Resource_ec7fu")])
+rng_seed = 41
+rng_state = -5913807926970218086
+time_limit = 30.0
+expected = {
+"digest": "667e679579c02c12",
+"duration": 90000,
+"events": 163,
+"final": {
+"args": ["s:time", "i:90000", "s:sides", [{
+"args": ["s:side", "i:0", "s:resources", {
+"args": ["sn:hp", ["i:39", "i:100"], "sn:stamina", ["i:64", "i:100"]],
+"type": "Dictionary"
+}, "s:buffs", {
+"args": [],
+"type": "Dictionary"
+}, "s:axes", {
+"args": [],
+"type": "Dictionary"
+}],
+"type": "Dictionary"
+}, {
+"args": ["s:side", "i:1", "s:resources", {
+"args": ["sn:hp", ["i:0", "i:120"], "sn:stamina", ["i:100", "i:100"]],
+"type": "Dictionary"
+}, "s:buffs", {
+"args": [],
+"type": "Dictionary"
+}, "s:axes", {
+"args": [],
+"type": "Dictionary"
+}],
+"type": "Dictionary"
+}]],
+"type": "Dictionary"
+},
+"lines": Array[String](["0|-1|battle_start|{\"args\":[],\"type\":\"Dictionary\"}", "6000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:960000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "6000|1|item_fired|{\"args\":[\"s:uid\",\"i:3\",\"s:ready_at\",\"i:12000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:2\"],\"type\":\"Dictionary\"}", "6000|0|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-64000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:936000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "6000|0|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:64000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:64000\",\"s:provokes\",true,\"s:source_side\",\"i:1\",\"s:uid\",\"i:3\",\"s:crit\",true,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "10000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:32000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:992000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "10000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-50000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:950000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "10000|0|item_fired|{\"args\":[\"s:uid\",\"i:2\",\"s:ready_at\",\"i:20000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:9\"],\"type\":\"Dictionary\"}", "10000|1|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-80000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:1120000\",\"s:max\",\"i:1200000\"],\"type\":\"Dictionary\"}", "10000|1|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:80000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:80000\",\"s:provokes\",true,\"s:source_side\",\"i:0\",\"s:uid\",\"i:2\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "12000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:16000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:966000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "12000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:8000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:1000000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "12000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:960000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "12000|1|item_fired|{\"args\":[\"s:uid\",\"i:3\",\"s:ready_at\",\"i:18000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:17\"],\"type\":\"Dictionary\"}", "12000|0|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:896000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "12000|0|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:40000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:40000\",\"s:provokes\",true,\"s:source_side\",\"i:1\",\"s:uid\",\"i:3\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "16000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:32000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:998000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "16000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:32000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:992000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "16000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-110000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:888000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "16000|0|item_fired|{\"args\":[\"s:uid\",\"i:1\",\"s:ready_at\",\"i:32000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:25\"],\"type\":\"Dictionary\"}", "16000|1|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-190000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:930000\",\"s:max\",\"i:1200000\"],\"type\":\"Dictionary\"}", "16000|1|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:190000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:190000\",\"s:provokes\",true,\"s:source_side\",\"i:0\",\"s:uid\",\"i:1\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "18000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:16000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:904000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "18000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:8000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:1000000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "18000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:960000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "18000|1|item_fired|{\"args\":[\"s:uid\",\"i:3\",\"s:ready_at\",\"i:24000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:33\"],\"type\":\"Dictionary\"}", "18000|0|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:856000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "18000|0|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:40000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:40000\",\"s:provokes\",true,\"s:source_side\",\"i:1\",\"s:uid\",\"i:3\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "20000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:16000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:920000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "20000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:16000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:976000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "20000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-50000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:870000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "20000|0|item_fired|{\"args\":[\"s:uid\",\"i:2\",\"s:ready_at\",\"i:30000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:41\"],\"type\":\"Dictionary\"}", "20000|1|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-80000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:850000\",\"s:max\",\"i:1200000\"],\"type\":\"Dictionary\"}", "20000|1|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:80000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:80000\",\"s:provokes\",true,\"s:source_side\",\"i:0\",\"s:uid\",\"i:2\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "24000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:32000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:902000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "24000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:24000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:1000000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "24000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:960000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "24000|1|item_fired|{\"args\":[\"s:uid\",\"i:3\",\"s:ready_at\",\"i:30000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:49\"],\"type\":\"Dictionary\"}", "24000|0|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:816000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "24000|0|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:40000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:40000\",\"s:provokes\",true,\"s:source_side\",\"i:1\",\"s:uid\",\"i:3\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "30000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:48000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:950000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "30000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:40000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:1000000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "30000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-50000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:900000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "30000|0|item_fired|{\"args\":[\"s:uid\",\"i:2\",\"s:ready_at\",\"i:40000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:57\"],\"type\":\"Dictionary\"}", "30000|1|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-80000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:770000\",\"s:max\",\"i:1200000\"],\"type\":\"Dictionary\"}", "30000|1|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:80000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:80000\",\"s:provokes\",true,\"s:source_side\",\"i:0\",\"s:uid\",\"i:2\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "30000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:960000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "30000|1|item_fired|{\"args\":[\"s:uid\",\"i:3\",\"s:ready_at\",\"i:36000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:63\"],\"type\":\"Dictionary\"}", "30000|0|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:776000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "30000|0|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:40000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:40000\",\"s:provokes\",true,\"s:source_side\",\"i:1\",\"s:uid\",\"i:3\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "32000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:16000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:916000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "32000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:16000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:976000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "32000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-110000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:806000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "32000|0|item_fired|{\"args\":[\"s:uid\",\"i:1\",\"s:ready_at\",\"i:48000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:71\"],\"type\":\"Dictionary\"}", "32000|1|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-190000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:580000\",\"s:max\",\"i:1200000\"],\"type\":\"Dictionary\"}", "32000|1|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:190000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:190000\",\"s:provokes\",true,\"s:source_side\",\"i:0\",\"s:uid\",\"i:1\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "36000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:32000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:838000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "36000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:24000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:1000000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "36000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:960000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "36000|1|item_fired|{\"args\":[\"s:uid\",\"i:3\",\"s:ready_at\",\"i:42000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:79\"],\"type\":\"Dictionary\"}", "36000|0|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:736000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "36000|0|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:40000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:40000\",\"s:provokes\",true,\"s:source_side\",\"i:1\",\"s:uid\",\"i:3\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "40000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:32000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:870000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "40000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:32000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:992000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "40000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-50000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:820000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "40000|0|item_fired|{\"args\":[\"s:uid\",\"i:2\",\"s:ready_at\",\"i:50000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:87\"],\"type\":\"Dictionary\"}", "40000|1|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-80000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:500000\",\"s:max\",\"i:1200000\"],\"type\":\"Dictionary\"}", "40000|1|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:80000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:80000\",\"s:provokes\",true,\"s:source_side\",\"i:0\",\"s:uid\",\"i:2\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "42000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:16000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:836000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "42000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:8000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:1000000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "42000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:960000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "42000|1|item_fired|{\"args\":[\"s:uid\",\"i:3\",\"s:ready_at\",\"i:48000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:95\"],\"type\":\"Dictionary\"}", "42000|0|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-64000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:672000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "42000|0|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:64000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:64000\",\"s:provokes\",true,\"s:source_side\",\"i:1\",\"s:uid\",\"i:3\",\"s:crit\",true,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "48000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:48000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:884000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "48000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:40000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:1000000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "48000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-110000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:774000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "48000|0|item_fired|{\"args\":[\"s:uid\",\"i:1\",\"s:ready_at\",\"i:64000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:103\"],\"type\":\"Dictionary\"}", "48000|1|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-190000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:310000\",\"s:max\",\"i:1200000\"],\"type\":\"Dictionary\"}", "48000|1|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:190000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:190000\",\"s:provokes\",true,\"s:source_side\",\"i:0\",\"s:uid\",\"i:1\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "48000|1|item_fired|{\"args\":[\"s:uid\",\"i:4\",\"s:kind\",\"s:chain\",\"s:root\",\"i:103\",\"s:parent\",\"i:106\"],\"type\":\"Dictionary\"}", "48000|1|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:450000\",\"s:reason\",\"s:heal\",\"s:current\",\"i:760000\",\"s:max\",\"i:1200000\"],\"type\":\"Dictionary\"}", "48000|1|effect_resolved|{\"args\":[\"s:effect\",\"s:change_resource\",\"s:uid\",\"i:4\",\"s:target_side\",\"i:1\",\"s:key\",\"s:hp\",\"s:amount\",\"i:450000\"],\"type\":\"Dictionary\"}", "48000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:960000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "48000|1|item_fired|{\"args\":[\"s:uid\",\"i:3\",\"s:ready_at\",\"i:54000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:112\"],\"type\":\"Dictionary\"}", "48000|0|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:632000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "48000|0|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:40000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:40000\",\"s:provokes\",true,\"s:source_side\",\"i:1\",\"s:uid\",\"i:3\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "50000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:16000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:790000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "50000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:16000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:976000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "50000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-50000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:740000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "50000|0|item_fired|{\"args\":[\"s:uid\",\"i:2\",\"s:ready_at\",\"i:60000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:120\"],\"type\":\"Dictionary\"}", "50000|1|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-80000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:680000\",\"s:max\",\"i:1200000\"],\"type\":\"Dictionary\"}", "50000|1|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:80000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:80000\",\"s:provokes\",true,\"s:source_side\",\"i:0\",\"s:uid\",\"i:2\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "54000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:32000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:772000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "54000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:24000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:1000000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "54000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:960000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "54000|1|item_fired|{\"args\":[\"s:uid\",\"i:3\",\"s:ready_at\",\"i:60000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:128\"],\"type\":\"Dictionary\"}", "54000|0|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:592000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "54000|0|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:40000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:40000\",\"s:provokes\",true,\"s:source_side\",\"i:1\",\"s:uid\",\"i:3\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "60000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:48000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:820000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "60000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:40000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:1000000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "60000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-50000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:770000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "60000|0|item_fired|{\"args\":[\"s:uid\",\"i:2\",\"s:ready_at\",\"i:70000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:136\"],\"type\":\"Dictionary\"}", "60000|1|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-80000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:600000\",\"s:max\",\"i:1200000\"],\"type\":\"Dictionary\"}", "60000|1|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:80000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:80000\",\"s:provokes\",true,\"s:source_side\",\"i:0\",\"s:uid\",\"i:2\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "60000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:960000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "60000|1|item_fired|{\"args\":[\"s:uid\",\"i:3\",\"s:ready_at\",\"i:66000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:142\"],\"type\":\"Dictionary\"}", "60000|0|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:552000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "60000|0|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:40000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:40000\",\"s:provokes\",true,\"s:source_side\",\"i:1\",\"s:uid\",\"i:3\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "64000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:32000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:802000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "64000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:32000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:992000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "64000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-110000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:692000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "64000|0|item_fired|{\"args\":[\"s:uid\",\"i:1\",\"s:ready_at\",\"i:80000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:150\"],\"type\":\"Dictionary\"}", "64000|1|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-190000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:410000\",\"s:max\",\"i:1200000\"],\"type\":\"Dictionary\"}", "64000|1|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:190000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:190000\",\"s:provokes\",true,\"s:source_side\",\"i:0\",\"s:uid\",\"i:1\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "66000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:16000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:708000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "66000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:8000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:1000000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "66000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:960000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "66000|1|item_fired|{\"args\":[\"s:uid\",\"i:3\",\"s:ready_at\",\"i:72000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:158\"],\"type\":\"Dictionary\"}", "66000|0|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:512000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "66000|0|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:40000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:40000\",\"s:provokes\",true,\"s:source_side\",\"i:1\",\"s:uid\",\"i:3\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "70000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:32000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:740000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "70000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:32000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:992000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "70000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-50000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:690000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "70000|0|item_fired|{\"args\":[\"s:uid\",\"i:2\",\"s:ready_at\",\"i:80000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:166\"],\"type\":\"Dictionary\"}", "70000|1|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-80000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:330000\",\"s:max\",\"i:1200000\"],\"type\":\"Dictionary\"}", "70000|1|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:80000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:80000\",\"s:provokes\",true,\"s:source_side\",\"i:0\",\"s:uid\",\"i:2\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "72000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:16000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:706000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "72000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:8000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:1000000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "72000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:960000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "72000|1|item_fired|{\"args\":[\"s:uid\",\"i:3\",\"s:ready_at\",\"i:78000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:174\"],\"type\":\"Dictionary\"}", "72000|0|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:472000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "72000|0|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:40000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:40000\",\"s:provokes\",true,\"s:source_side\",\"i:1\",\"s:uid\",\"i:3\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "78000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:48000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:754000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "78000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:40000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:1000000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "78000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:960000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "78000|1|item_fired|{\"args\":[\"s:uid\",\"i:3\",\"s:ready_at\",\"i:84000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:182\"],\"type\":\"Dictionary\"}", "78000|0|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:432000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "78000|0|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:40000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:40000\",\"s:provokes\",true,\"s:source_side\",\"i:1\",\"s:uid\",\"i:3\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "80000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:16000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:770000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "80000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:16000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:976000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "80000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-110000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:660000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "80000|0|item_fired|{\"args\":[\"s:uid\",\"i:1\",\"s:ready_at\",\"i:96000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:190\"],\"type\":\"Dictionary\"}", "80000|1|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-190000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:140000\",\"s:max\",\"i:1200000\"],\"type\":\"Dictionary\"}", "80000|1|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:190000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:190000\",\"s:provokes\",true,\"s:source_side\",\"i:0\",\"s:uid\",\"i:1\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "80000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-50000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:610000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "80000|0|item_fired|{\"args\":[\"s:uid\",\"i:2\",\"s:ready_at\",\"i:90000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:196\"],\"type\":\"Dictionary\"}", "80000|1|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-80000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:60000\",\"s:max\",\"i:1200000\"],\"type\":\"Dictionary\"}", "80000|1|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:80000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:80000\",\"s:provokes\",true,\"s:source_side\",\"i:0\",\"s:uid\",\"i:2\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "84000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:32000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:642000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "84000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:24000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:1000000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "84000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:960000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "84000|1|item_fired|{\"args\":[\"s:uid\",\"i:3\",\"s:ready_at\",\"i:90000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:204\"],\"type\":\"Dictionary\"}", "84000|0|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:392000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "84000|0|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:40000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:40000\",\"s:provokes\",true,\"s:source_side\",\"i:1\",\"s:uid\",\"i:3\",\"s:crit\",false,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "90000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:48000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:690000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "90000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:40000\",\"s:reason\",\"s:regen\",\"s:current\",\"i:1000000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "90000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-50000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:640000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "90000|0|item_fired|{\"args\":[\"s:uid\",\"i:2\",\"s:ready_at\",\"i:100000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:212\"],\"type\":\"Dictionary\"}", "90000|1|resource_changed|{\"args\":[\"s:key\",\"s:hp\",\"s:delta\",\"i:-60000\",\"s:reason\",\"s:damage\",\"s:current\",\"i:0\",\"s:max\",\"i:1200000\"],\"type\":\"Dictionary\"}", "90000|1|damage|{\"args\":[\"s:type\",\"s:physical\",\"s:raw\",\"i:120000\",\"s:absorbed\",\"i:0\",\"s:block\",\"i:0\",\"s:aegis\",\"i:0\",\"s:amount\",\"i:60000\",\"s:provokes\",true,\"s:source_side\",\"i:0\",\"s:uid\",\"i:2\",\"s:crit\",true,\"s:direct\",true,\"s:route\",\"i:0\"],\"type\":\"Dictionary\"}", "90000|1|died|{\"args\":[],\"type\":\"Dictionary\"}", "90000|-1|battle_end|{\"args\":[\"s:winner\",\"i:0\"],\"type\":\"Dictionary\"}"]),
+"winner": 0
+}

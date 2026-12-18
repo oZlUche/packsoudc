@@ -1,0 +1,238 @@
+===== v2250/route.gd
+extends SceneTree
+const S=preload("res://tests/run/flow_support.gd")
+const F=preload("res://tests/run/test_game_flow.gd")
+func _initialize():call_deferred("probe")
+func showstate(r,label):
+	print(label," pos=",r.travel.current_id," at=",r._intel_at," seen=",r.intel_seen.keys())
+func hover(m,r,id):
+	m._view.node_hovered.emit(id)
+	var line=m.tooltip_text()
+	print("tip ",id," unknown=",line.contains(UiText.t("node.unknown_enemy"))," text=",line.left(65).replace("\n"," "))
+	showstate(r,"queried")
+	m._view.node_hovered.emit(-1)
+func probe():
+	var c=F._content()
+	var kit=F._loadout(c,&"standard")
+	for mode in ["none","far","near","read"]:
+		var game=load("res://ui/game/game.tscn").instantiate()
+		S.cleanup("battle276")
+		var paths=S.paths("battle276")
+		game.save_path=paths.run
+		game.meta_path=paths.meta
+		game.settings_path=paths.settings
+		root.add_child(game)
+		var f=game.flow
+		f.settings.ui_fades=false
+		S.pass_tutorials(f)
+		f.meta.grant_unlock(&"ascension_11")
+		f.meta.grant_keepsake(&"spyglass")
+		f.settings.battle_trace=false
+		var r=f.begin(c.chapter,kit,7,[] as Array[int],null,[],_eleven())
+		var m=game.base()
+		r.events.battle_finished.connect(func(n,res,w):print("fight=",n.id," win=",w," sec=",res.duration_sec()))
+		m.pick_spawn(r.map.entry_ids[0])
+		var start=r.travel.current_id
+		print("mode=",mode," diff=",r.difficulty.id," range=",r.difficulty.intel_range," tip=",f.tooltips_enabled()," start=",start)
+		showstate(r,"spawn")
+		var id=2
+		for k in MapNavigator.available_moves(r.map,start):print("next=",k," ",r.map.get_node(k).type)
+		print("moves=",MapNavigator.available_moves(r.map,start)," step=",m.step(id)," screen=",f.screen)
+		showstate(r,"move")
+		S.settle(f)
+		m=game.base()
+		print("settled screen=",f.screen," hp=",r.vitality.current)
+		showstate(r,"settled")
+		if r.travel.current_id!=id or f.screen!=GameFlow.Screen.MAP:
+			print("wrong route");quit(4);return
+		print("return=",m.step(start))
+		showstate(r,"return_now")
+		if mode=="read":
+			print("quit_saved=",f.save_and_quit())
+			await process_frame
+			print("continue=",f.continue_run())
+			await process_frame
+			m=game.base()
+			r=f.run
+			showstate(r,"read")
+		for tick in 5:await process_frame
+		showstate(r,"draw")
+		var near=16
+		var far=47
+		print("distance=",MapNavigator.distance_map(r.map,start)[near],"/",MapNavigator.distance_map(r.map,start)[far]," tip=",f.tooltips_enabled()," same=",m._run==r)
+		if mode!="none":
+			hover(m,r,far if mode=="far" else near)
+			hover(m,r,near if mode=="far" else far)
+		print("leave=",m.step(2))
+		S.settle(f)
+		m=game.base()
+		for tick in 5:await process_frame
+		showstate(r,"left")
+		hover(m,r,near)
+		hover(m,r,far)
+		print("saved=",f.save_and_quit())
+		await process_frame
+		print("loaded=",f.continue_run())
+		await process_frame
+		r=f.run
+		m=game.base()
+		showstate(r,"final")
+		hover(m,r,near)
+		game.queue_free()
+		await process_frame
+	quit()
+static func _eleven() -> DifficultyDef:
+	for d in GameFlow.load_difficulties():
+		if (d as DifficultyDef).id == &"ascension_11":
+			return d
+	return null
+
+===== fix276.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+mode=none diff=ascension_11 range=2 tip=true start=3
+spawn pos=3 at=3 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24]
+next=2 battle
+next=4 elite
+next=14 battle
+next=15 event
+moves=[2, 4, 14, 15] step=true screen=11
+move pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+fight=2 win=false sec=8.0
+settled screen=2 hp=4
+settled pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+return=true
+return_now pos=3 at=3 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+draw pos=3 at=3 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+distance=2/7 tip=true same=true
+leave=true
+left pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+tip 16 unknown=false text=[color=#fa8a86]霜屑灵[/color] 生命 266 带着 3 件：冰霜晶石、冰霜晶石、碎晶
+queried pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+tip 47 unknown=true text=[color=#fa8a86]敌情不明[/color]
+queried pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+saved=true
+loaded=true
+final pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+tip 16 unknown=false text=[color=#fa8a86]霜屑灵[/color] 生命 266 带着 3 件：冰霜晶石、冰霜晶石、碎晶
+queried pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+mode=far diff=ascension_11 range=2 tip=true start=3
+spawn pos=3 at=3 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24]
+next=2 battle
+next=4 elite
+next=14 battle
+next=15 event
+moves=[2, 4, 14, 15] step=true screen=11
+move pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+fight=2 win=false sec=8.0
+settled screen=2 hp=4
+settled pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+return=true
+return_now pos=3 at=3 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+draw pos=3 at=3 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+distance=2/7 tip=true same=true
+tip 47 unknown=true text=[color=#fa8a86]敌情不明[/color]
+queried pos=3 at=3 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+tip 16 unknown=false text=[color=#fa8a86]霜屑灵[/color] 生命 266 带着 3 件：冰霜晶石、冰霜晶石、碎晶
+queried pos=3 at=3 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+leave=true
+left pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+tip 16 unknown=false text=[color=#fa8a86]霜屑灵[/color] 生命 266 带着 3 件：冰霜晶石、冰霜晶石、碎晶
+queried pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+tip 47 unknown=true text=[color=#fa8a86]敌情不明[/color]
+queried pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+saved=true
+loaded=true
+final pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+tip 16 unknown=false text=[color=#fa8a86]霜屑灵[/color] 生命 266 带着 3 件：冰霜晶石、冰霜晶石、碎晶
+queried pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+mode=near diff=ascension_11 range=2 tip=true start=3
+spawn pos=3 at=3 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24]
+next=2 battle
+next=4 elite
+next=14 battle
+next=15 event
+moves=[2, 4, 14, 15] step=true screen=11
+move pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+fight=2 win=false sec=8.0
+settled screen=2 hp=4
+settled pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+return=true
+return_now pos=3 at=3 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+draw pos=3 at=3 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+distance=2/7 tip=true same=true
+tip 16 unknown=false text=[color=#fa8a86]霜屑灵[/color] 生命 266 带着 3 件：冰霜晶石、冰霜晶石、碎晶
+queried pos=3 at=3 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+tip 47 unknown=true text=[color=#fa8a86]敌情不明[/color]
+queried pos=3 at=3 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+leave=true
+left pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+tip 16 unknown=false text=[color=#fa8a86]霜屑灵[/color] 生命 266 带着 3 件：冰霜晶石、冰霜晶石、碎晶
+queried pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+tip 47 unknown=true text=[color=#fa8a86]敌情不明[/color]
+queried pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+saved=true
+loaded=true
+final pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+tip 16 unknown=false text=[color=#fa8a86]霜屑灵[/color] 生命 266 带着 3 件：冰霜晶石、冰霜晶石、碎晶
+queried pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+mode=read diff=ascension_11 range=2 tip=true start=3
+spawn pos=3 at=3 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24]
+next=2 battle
+next=4 elite
+next=14 battle
+next=15 event
+moves=[2, 4, 14, 15] step=true screen=11
+move pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+fight=2 win=false sec=8.0
+settled screen=2 hp=4
+settled pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+return=true
+return_now pos=3 at=3 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+quit_saved=true
+continue=true
+read pos=3 at=3 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+draw pos=3 at=3 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+distance=2/7 tip=true same=true
+tip 16 unknown=false text=[color=#fa8a86]霜屑灵[/color] 生命 266 带着 3 件：冰霜晶石、冰霜晶石、碎晶
+queried pos=3 at=3 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+tip 47 unknown=true text=[color=#fa8a86]敌情不明[/color]
+queried pos=3 at=3 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+leave=true
+left pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+tip 16 unknown=false text=[color=#fa8a86]霜屑灵[/color] 生命 266 带着 3 件：冰霜晶石、冰霜晶石、碎晶
+queried pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+tip 47 unknown=true text=[color=#fa8a86]敌情不明[/color]
+queried pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+saved=true
+loaded=true
+final pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+tip 16 unknown=false text=[color=#fa8a86]霜屑灵[/color] 生命 266 带着 3 件：冰霜晶石、冰霜晶石、碎晶
+queried pos=2 at=2 seen=[3, 2, 4, 14, 15, 1, 5, 16, 13, 23, 24, 11, 12]
+WARNING: 12026 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6129 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 193 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 50 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+===== suite2250.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa_intel_276」的套件：1 个
+最慢套件（仅计方法执行时间）
+  6678.7 ms  108 项  res://tests/run/test_qa_intel_276.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  108 项断言，1 个套件，耗时 7641 ms
+======================================================
+WARNING: 26679 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3821 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0

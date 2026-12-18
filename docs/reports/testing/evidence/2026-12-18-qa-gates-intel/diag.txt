@@ -1,0 +1,46 @@
+===== g38c/diagqa.gd
+extends SceneTree
+const D=preload("res://tests/battle/test_diag_pack.gd")
+const C=preload("res://tests/battle/test_p04_call.gd")
+func state(spec):
+	var out=[]
+	for i in spec.items:out.append([i.source_uid,i.calls,i.stopped])
+	return out
+func _initialize():call_deferred("probe")
+func probe():
+	var db=D._items()
+	for mode in ["base","forced","fixture"]:
+		var board=D._board(["longsword","shortsword"],Vector2i(5,5),db)
+		if mode=="fixture":board=C._row([C._callee(),C._driver()]).board
+		var a=BattleCompiler.compile_board(board,CombatantBaseline.with_hp(100.0))
+		var b=D._foe(db)
+		if mode=="forced":
+			a.items[0].calls=a.items[1].source_uid
+			a.items[1].stopped=true
+		var rng=D._rng(41)
+		var pack=BattleDiagPack.capture(a,b,rng,30.0,null)
+		var before=BattleSim.run(a,b,rng,30.0,null)
+		pack.expected=BattleDiagPack.summary(before)
+		var path=BattleDiagnostics.write(pack,mode,"user://qa290")
+		var back=BattleDiagnostics.load_pack(path)
+		var specs=back.specs()
+		var after=back.rerun()
+		print(mode," path=",path," rng=",back.rng_seed,"/",back.rng_state," problems=",back.problems()," orig=",[state(a),state(b)]," back=",[state(specs[0]),state(specs[1])])
+		print("winner=",before.winner,"/",after.winner," time=",before.duration_sec(),"/",after.duration_sec()," resources=",before.final,"/",after.final)
+		var i=0
+		while i<mini(before.log.size(),after.log.size()) and BattleDiagPack.event_line(before.log[i])==BattleDiagPack.event_line(after.log[i]):i+=1
+		print("first=",i," total=",before.log.size(),"/",after.log.size()," was=",BattleDiagPack.event_line(before.log[i]) if i<before.log.size() else "-", " now=",BattleDiagPack.event_line(after.log[i]) if i<after.log.size() else "-")
+	quit()
+===== diagqa.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+base path=user://qa290/base.diag.tres rng=41/-5913807926970218086 problems=[] orig=[[[1, 0, false], [2, 0, false]], [[3, 0, false], [4, 0, false]]] back=[[[1, 0, false], [2, 0, false]], [[3, 0, false], [4, 0, false]]]
+winner=0/0 time=9.0/9.0 resources={ "time": 90000, "sides": [{ "side": 0, "resources": { &"hp": [39, 100], &"stamina": [64, 100] }, "buffs": {  }, "axes": {  } }, { "side": 1, "resources": { &"hp": [0, 120], &"stamina": [100, 100] }, "buffs": {  }, "axes": {  } }] }/{ "time": 90000, "sides": [{ "side": 0, "resources": { &"hp": [39, 100], &"stamina": [64, 100] }, "buffs": {  }, "axes": {  } }, { "side": 1, "resources": { &"hp": [0, 120], &"stamina": [100, 100] }, "buffs": {  }, "axes": {  } }] }
+first=163 total=163/163 was=- now=-
+forced path=user://qa290/forced.diag.tres rng=41/-5913807926970218086 problems=[] orig=[[[5, 6, false], [6, 0, true]], [[7, 0, false], [8, 0, false]]] back=[[[5, 0, false], [6, 0, false]], [[7, 0, false], [8, 0, false]]]
+winner=1/0 time=13.8/9.0 resources={ "time": 138000, "sides": [{ "side": 0, "resources": { &"hp": [0, 100], &"stamina": [97, 100] }, "buffs": {  }, "axes": {  } }, { "side": 1, "resources": { &"hp": [13, 120], &"stamina": [96, 100] }, "buffs": {  }, "axes": {  } }] }/{ "time": 90000, "sides": [{ "side": 0, "resources": { &"hp": [39, 100], &"stamina": [64, 100] }, "buffs": {  }, "axes": {  } }, { "side": 1, "resources": { &"hp": [0, 120], &"stamina": [100, 100] }, "buffs": {  }, "axes": {  } }] }
+first=5 total=181/163 was=12000|1|resource_changed|{"args":["s:key","s:stamina","s:delta","i:40000","s:reason","s:regen","s:current","i:1000000","s:max","i:1000000"],"type":"Dictionary"} now=10000|1|resource_changed|{"args":["s:key","s:stamina","s:delta","i:32000","s:reason","s:regen","s:current","i:992000","s:max","i:1000000"],"type":"Dictionary"}
+fixture path=user://qa290/fixture.diag.tres rng=41/-5913807926970218086 problems=[] orig=[[[11, 0, true], [12, 11, false]], [[13, 0, false], [14, 0, false]]] back=[[[11, 0, false], [12, 0, false]], [[13, 0, false], [14, 0, false]]]
+winner=1/1 time=14.4/14.4 resources={ "time": 144000, "sides": [{ "side": 0, "resources": { &"hp": [0, 100], &"stamina": [100, 100] }, "buffs": {  }, "axes": {  } }, { "side": 1, "resources": { &"hp": [106, 120], &"stamina": [96, 100] }, "buffs": {  }, "axes": {  } }] }/{ "time": 144000, "sides": [{ "side": 0, "resources": { &"hp": [0, 100], &"stamina": [100, 100] }, "buffs": {  }, "axes": {  } }, { "side": 1, "resources": { &"hp": [92, 120], &"stamina": [96, 100] }, "buffs": {  }, "axes": {  } }] }
+first=1 total=188/239 was=6000|1|resource_changed|{"args":["s:key","s:stamina","s:delta","i:-40000","s:reason","s:cost","s:current","i:960000","s:max","i:1000000"],"type":"Dictionary"} now=5000|0|item_fired|{"args":["s:uid","i:11","s:ready_at","i:10000","s:kind","s:auto","s:root","i:1"],"type":"Dictionary"}
+exit=0
