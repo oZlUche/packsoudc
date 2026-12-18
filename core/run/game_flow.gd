@@ -1005,7 +1005,7 @@ func forge(id: StringName, dust: Dictionary = {}, picks: Dictionary = {}) -> Str
 		why = UiText.t("smithy.missing")
 	var made: ItemInstance = null
 	if why == "":
-		made = Smithy.forge(meta, r, items, dust, picks)
+		made = Smithy.forge(meta, r, items, dust, picks, false, workshop()["craft"])     # MOD-13：关了的档照原版记旧品质
 		if made == null:
 			why = UiText.t("smithy.full")
 	if why == "":
@@ -1025,7 +1025,9 @@ func standard_craft(id: StringName, mode: String, quote: String = "") -> String:
 	var r := SmithRecipeDef.find(smith_recipes, id)
 	if r == null:
 		return UiText.t("smithy.no_recipe")
-	var p := StandardCraft.plan(meta, r, mode, items)
+	if StandardCraft.listed(r, items) and not craft_listed(r):
+		return UiText.t("craft.tier_off")     # MOD-13：这一档被工作台开关关了 —— 拿开着时的报价也直接给关闭原因，什么都不动
+	var p := craft_quote(r, mode)     # MOD-13：按工作台开关关好的规则表报价（档关了 = 这一档不开）
 	var why := String(p["why"])
 	if StandardCraft.quote_key(p) != quote:
 		if quote == "" and why != "":
@@ -1041,7 +1043,7 @@ func standard_craft(id: StringName, mode: String, quote: String = "") -> String:
 		var it := inst as ItemInstance
 		kept[it.uid] = {"inst": it, "origin": it.origin, "rotation": it.rotation, "page": warehouse.page_of(it.uid)}
 	var order := warehouse.order_snapshot()     # QA-Craft-Order：放回去的会排到末尾、重盖序号 —— 撤回时连顺序一起还原
-	var made := StandardCraft.craft(meta, r, mode, items)
+	var made := StandardCraft.craft(meta, r, mode, items, {}, workshop()["craft"])
 	if made == null:
 		return UiText.t("smithy.full")
 	_credit_forge(id, made)
@@ -1075,9 +1077,12 @@ func refresh_affix(uid: int, at: int, quote: String) -> String:
 	if not pend.is_empty() and int(pend.get("uid", -1)) == uid and int(pend.get("slot", -1)) == at \
 			and quote != "" and quote == String(pend.get("key", "")):
 		return ""
+	var gate := String(refresh_quote(uid, at)["why"])     # MOD-13：报价与提交同判（含首次锁位开关）
+	if gate != "":
+		return gate
 	var inst := meta.warehouse.get_item(uid)
 	var keep := _refresh_snapshot(inst)
-	var why := AffixRefresh.submit(meta, uid, at, quote, items)
+	var why := AffixRefresh.submit(meta, uid, at, quote, items, workshop()["affix"])
 	if why != "":
 		return why
 	if save_meta():
@@ -1143,7 +1148,10 @@ func fill_affix(uid: int, quote: String) -> Dictionary:
 	var inst := meta.warehouse.get_item(uid)
 	var keep := {"funds": meta.funds, "dust": meta.dust, "ops": meta.process_ops, "fills": meta.fill_ops,
 		"state": inst.state.duplicate(true) if inst != null else {}}
-	var out := AffixFill.submit(meta, uid, quote, items)
+	var gate := _workshop_gate(String(fill_quote(uid)["why"]))     # MOD-13：关闭、待选未结先于报价新旧，报价与提交同一句
+	if gate != "":
+		return {"why": gate}
+	var out := AffixFill.submit(meta, uid, quote, items, workshop()["affix"])     # MOD-13：工作台开关关好的规则表
 	if String(out["why"]) != "":
 		return out
 	if save_meta():
@@ -1168,7 +1176,10 @@ func transfer_affix(target_uid: int, t: int, source_uid: int, s: int, quote: Str
 		"target": target.state.duplicate(true) if target != null else {}, "order": meta.warehouse.order_snapshot(),
 		"page": meta.warehouse.page_of(source_uid), "origin": source.origin if source != null else Vector2i.ZERO,
 		"rot": source.rotation if source != null else 0}
-	var out := AffixTransfer.submit(meta, target_uid, t, source_uid, s, quote, items)
+	var gate := _workshop_gate(String(transfer_quote(target_uid, t, source_uid, s)["why"]))     # MOD-13：同补一条
+	if gate != "":
+		return {"why": gate}
+	var out := AffixTransfer.submit(meta, target_uid, t, source_uid, s, quote, items, workshop()["affix"])     # MOD-13
 	if String(out["why"]) != "":
 		return out
 	if save_meta():
@@ -1183,6 +1194,96 @@ func transfer_affix(target_uid: int, t: int, source_uid: int, s: int, quote: Str
 	meta.warehouse.restore_order(keep["order"])
 	meta.changed.emit()
 	return {"why": UiText.t("refresh.save_failed")}
+
+#region MOD-13 工作台开关接线（[Mod11WorkshopSwitches] / [Mod11WorkshopRules]）
+## 开发覆盖（替身）：键 workshop.* → 真假；items.affix_lock 是 workshop.first_lock 的旧名。只能关（解析层保证）。
+## 设置页有 module_switches 时一并读（后读的这份优先）
+var workshop_dev: Dictionary = {}
+
+var _ws_cache: Dictionary = {}
+
+
+## 开发覆盖：设置里的 module_switches 加上 [member workshop_dev]，只取 workshop.*；旧名 items.affix_lock 并到 first_lock，两名都在时任一合法的「关」就关
+func workshop_overrides() -> Dictionary:
+	var src := {}
+	var ms: Variant = settings.get("module_switches") if settings != null else null
+	if ms is Dictionary:
+		src.merge(ms, true)
+	src.merge(workshop_dev, true)
+	var out := {}
+	for k in src:
+		if String(k).begins_with("workshop."):
+			out[String(k)] = src[k]
+	var fl := Mod11WorkshopSwitches.FIRST_LOCK
+	var legacy: Variant = src.get("items.affix_lock", null)
+	if legacy is bool:
+		if out.get(fl, null) is bool:
+			out[fl] = bool(out[fl]) and bool(legacy)
+		elif not bool(legacy) or not out.has(fl):
+			out[fl] = legacy
+	return out
+
+
+## 当前生效的解析结果与关好的规则表副本（原表、覆盖不变时沿用上次）
+func workshop() -> Dictionary:
+	var a := ItemAffixes.rules()
+	var c := StandardCraft.rules()
+	var dev := workshop_overrides()
+	var sig := JSON.stringify(dev, "", true)
+	if not _ws_cache.is_empty() and is_same(_ws_cache["a"], a) and is_same(_ws_cache["c"], c) and _ws_cache["sig"] == sig:
+		return _ws_cache
+	var cfg := Mod11WorkshopSwitches.resolve(a, c, dev)
+	var rules := Mod11WorkshopSwitches.rules_for(cfg, a, c)
+	_ws_cache = {"a": a, "c": c, "sig": sig, "cfg": cfg, "affix": rules["affix"], "craft": rules["craft"]}
+	return _ws_cache
+
+
+func workshop_cfg() -> Dictionary:
+	return workshop()["cfg"]
+
+
+func workshop_on(key: String) -> bool:
+	return Mod11WorkshopSwitches.on(workshop_cfg(), key)
+
+
+## 加工三项（refresh / fill / transfer）这一刻开没开（原配置 + 开发覆盖）
+func process_open(kind: String) -> bool:
+	return ItemAffixes.process_open(kind, workshop()["affix"])
+
+
+## 刷新报价（按钮与直调共用）：原服务报价 + 首次锁位开关。无加工位、首次锁位关时不出指纹
+func refresh_quote(uid: int, at: int) -> Dictionary:
+	var p := AffixRefresh.plan(meta, uid, at, items, workshop()["affix"])
+	# 走到选位之后（物品、槽位都有效）才看首次锁位：无加工位时它先于钱尘、候选等原因
+	if not (p["orig"] as Dictionary).is_empty() and int(p["lock"]) < 0 and not workshop_on(Mod11WorkshopSwitches.FIRST_LOCK):
+		p["why"] = UiText.t("refresh.first_lock_off")
+		p["why_code"] = Mod11WorkshopSwitches.why(workshop_cfg(), Mod11WorkshopSwitches.FIRST_LOCK)
+		p["key"] = ""
+	return p
+
+
+func fill_quote(uid: int) -> Dictionary:
+	return AffixFill.plan(meta, uid, items, workshop()["affix"])
+
+
+func transfer_quote(target_uid: int, t: int, source_uid: int, s: int) -> Dictionary:
+	return AffixTransfer.plan(meta, target_uid, t, source_uid, s, items, workshop()["affix"])
+
+
+## 补一条、转移提交前的同判：只认「暂未开放」和「请先选定上次刷新的词条」（其余原因照原服务的先后给）
+func _workshop_gate(why: String) -> String:
+	return why if why == UiText.t("process.closed") or why == UiText.t("fill.pending") else ""
+
+
+func craft_quote(r: SmithRecipeDef, mode: String, picks: Dictionary = {}) -> Dictionary:
+	return StandardCraft.plan(meta, r, mode, items, picks, workshop()["craft"])
+
+
+## 这张配方此刻走不走标准制作（档关了 = 回到原铁匠铺补缺路线，和原配置关档一样）
+func craft_listed(r: SmithRecipeDef) -> bool:
+	return StandardCraft.listed(r, items, workshop()["craft"])
+#endregion
+
 
 ## 453：铁匠铺【补箭】—— 补满仓库里的一捆箭（[param uid]）；返回空串 = 补了（存盘），否则是原因
 func refill_arrows(uid: int) -> String:

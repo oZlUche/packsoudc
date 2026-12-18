@@ -2274,7 +2274,8 @@ const TEXT := {
 	"refresh.broken": {"zh": "坏了，修好再刷新", "en": "Broken; repair it before rerolling"},
 	"refresh.bad_data": {"zh": "这件的词条记录读不懂，不能加工", "en": "This item's affix record can't be read, so it can't be processed"},
 	"refresh.bad_slot": {"zh": "没有这一条", "en": "No such affix"},
-	"refresh.locked_other": {"zh": "这件已锁定第 %d 条为加工位，只能刷新那一条", "en": "Affix %d is this item's locked slot; only it can be rerolled"},
+	"refresh.locked_other": {"zh": "只能刷新已锁定的位置（第 %d 条）", "en": "Only the locked slot (affix %d) can be rerolled"},     # MOD-13 定稿（acceptance#manifest-workshop）
+	"refresh.first_lock_off": {"zh": "首次锁定位暂未开放", "en": "First slot locking is unavailable."},     # MOD-13：仅首次锁位关、刷新仍开、物品无加工位
 	"refresh.special": {"zh": "这一条是限定词条，普通加工不碰", "en": "This is a restricted affix and can't be rerolled"},
 	"refresh.fee_bad": {"zh": "刷新费率没配好，暂不开放", "en": "Reroll fees are misconfigured, so rerolling is closed"},
 	"refresh.empty": {"zh": "这一条没有别的结果可换：其余词条已占住或互斥", "en": "Nothing else can replace this affix: the others take or exclude every option"},
@@ -2316,7 +2317,7 @@ const TEXT := {
 	"fill.held": {"zh": "这件在等刷新的选择，先选完", "en": "This item is waiting on a reroll choice; settle that first"},
 	"fill.locked": {"zh": "这件锁着，先解锁再补", "en": "This item is locked; unlock it first"},
 	"fill.broken": {"zh": "坏了，修好再补", "en": "Broken; repair it first"},
-	"fill.pending": {"zh": "有一次刷新还没选，先去「词条刷新」选保留还是换新", "en": "A reroll is waiting; choose keep or replace under Reroll first"},
+	"fill.pending": {"zh": "请先选定上次刷新的词条（在「词条刷新」里）", "en": "Pick the result of your last reroll first (under Reroll)"},     # MOD-13 定稿
 	"fill.full": {"zh": "已达槽位上限", "en": "All affix slots are full"},
 	"fill.empty": {"zh": "仍有空位，但没有可添加的词条", "en": "There's room, but no affix can be added"},
 	"fill.fee_bad": {"zh": "补槽费率没配好，暂不开放", "en": "Add-affix fees are misconfigured, so it's closed"},
