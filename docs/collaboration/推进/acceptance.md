@@ -2,6 +2,20 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch77"></a>
+## 12 月 18 日 · 四线补单与模块交接
+
+一线 4。二线 2 → 3，补 MOD-77。三线 0 → 3，补 MOD-78、80、81。四线 1 → 3，补 MOD-79、82。独立储备 4 − 3 + 4 = 5，草案 1，预留 0。[指定表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。一线 [#1919](https://github.com/oZlUche/packsoudc/pull/1919) 继续 13。二线交 60 后先领 64。三线已领 75（[#1942](https://github.com/oZlUche/packsoudc/pull/1942)），四线已领 72（[#1941](https://github.com/oZlUche/packsoudc/pull/1941)）。发布不代认领。本次未新增线程，沿用已完成的增线批次。
+
+以下是接线与复核口径，交件仍待独立验收。
+
+- **逃跑 [#1937](https://github.com/oZlUche/packsoudc/pull/1937)**　余次不一致时拒绝整单，重取同版事实，不静默覆盖。整理也算忙。核对趟、遭遇、请求号和参数后，成交重放先于开关，只读原回执。失败重试可复算同一确定值，须证明不推进随机流、不产生第二笔取样或扣费。
+- **路标 [#1931](https://github.com/oZlUche/packsoudc/pull/1931)**　副本逐步走真实 step_to。拒绝日志可让旧报价失效，但日志长度不能单独代表地图版本，见[储备 85](发布/任务储备.md#m85)。关报价允许正常走。恢复路标只认仍有效部分，不追扣或补退。
+- **鉴定 [#1936](https://github.com/oZlUche/packsoudc/pull/1936) 与预查 [#1938](https://github.com/oZlUche/packsoudc/pull/1938)**　关另看仍能放弃初选、结束拒绝和结清已揭晓项一次。总键关时不得另开鉴定。双槽与区间各有独立键，受预查总键约束。区间仅保留在原选合法槽，改单须确认。先看待选，拒绝只走只读预览，不关 08S3 窗口。
+- **园丁 [#1932](https://github.com/oZlUche/packsoudc/pull/1932)**　可用隔离副本。业务号加趟号及存档修订，成交才落簿，拒绝后可重提。坏值只停本项。请检验线复核原配置坏值放行与撤销使用真实槽位的差异。历史重放另由 [80](发布/模块化核查与分批改造.md#m80) 接续。
+- **改星 [#1935](https://github.com/oZlUche/packsoudc/pull/1935)**　共用世界与记录的替身仅限当前演练。已揭晓的合法待选按原权益结清，拒单不占成交号，允许单独记拒因。提交隔离见 [81](发布/模块化核查与分批改造.md#m81)。
+- **修复**　[#1930](https://github.com/oZlUche/packsoudc/pull/1930) 经 [#1940](https://github.com/oZlUche/packsoudc/pull/1940) 独立复测已合回 [#1913](https://github.com/oZlUche/packsoudc/pull/1913)，见[原单与合并记录](../qa/未解决区/QA-Entrust-Coverage.md#merge1930)。仅限借势战斗锁，不放行开发候选。
+
 <a id="dispatch74"></a>
 ## 12 月 18 日 · 补单与交件答复
 
