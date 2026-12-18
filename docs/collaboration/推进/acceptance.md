@@ -2,6 +2,13 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch268"></a>
+## 12 月 18 日 · 稀有资源点留取
+
+接 #2179，三线认领 MOD-261 后 2 → 3，补 MOD-268。一、二、四线各 3 → 3。独立储备 5 → 4（269～272），已预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。交件与独立验收分列。
+
+[三线待单已答](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7843529843)，[#2180](https://github.com/oZlUche/packsoudc/pull/2180) 为同号续接。按原序完成估值、包架和永久词条后再接稀有资源点。不改开局地图宿主或产物表。
+
 <a id="dispatch261"></a>
 ## 12 月 18 日 · 物品估值、宝箱开锁与旧档归集
 
