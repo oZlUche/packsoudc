@@ -416,3 +416,12 @@ GitHub 已回读 merged，合并与目标头均为 [6b29781b0de8275041aca46fde29
 ## 12 月 18 日 · 战后记录工具收尾异常待核
 
 [#2034](https://github.com/oZlUche/packsoudc/pull/2034) [三线记录](https://github.com/oZlUche/packsoudc/blob/b6d25ca6e817a8cbf29b1e7ac3d80999b2a55fcb/docs/collaboration/推进/工作中/claude-3/MOD-152.md) 报告 `tools/mod_152_battle_output.gd` 生成 7 行表后退出 134，仅宿主探针也有同现象。请检验线先查重，在 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `c26bccbeb` 与 [#2034](https://github.com/oZlUche/packsoudc/pull/2034) `b6d25ca6e` 隔离比较空跑、真实战斗、正常释放后的退出码和日志，区分工具、宿主与候选。保留失败证据，未定位前不归因游戏、不派重复修复。
+
+<a id="probe-160-161"></a>
+## 12 月 18 日 · 套装关闭、教程欠件与委托满位待独立核实
+
+以下由开发线报告，主线已静态对照 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `c26bccbeba6293a0fb0361b7a7066acdd4849a8a`。请检验线先核已有覆盖与同源修复，再在该原版独立复现。候选绕行只作对照。记录命令、版本、退出码、复现范围和两轮读回。确认后按原单分项处理，不在开发候选重复修。
+
+1. **优先核战斗编译。** [#2043](https://github.com/oZlUche/packsoudc/pull/2043) [交件记录](https://github.com/oZlUche/packsoudc/blob/e78c1b262c67db8e3064cb8c37bb995a19756ae6/docs/collaboration/推进/工作中/claude-3/MOD-160.md)。Godot 4.7 下 RunState.compile_player 第 921～922 行，报告关闭 items.sets 或缺 tracker 时空数组赋值报错并返回 null。分别核开、关、无追踪器的试算与真实战斗，含普通增益和带规则套装。关闭时能编译，计件保留，套装修饰、规则和 BattlePassives 增益条均不生效，其他效果不变。区分测试构造和正式可达场景。
+2. **教程缺件。** [#2045](https://github.com/oZlUche/packsoudc/pull/2045) [交件记录](https://github.com/oZlUche/packsoudc/blob/50bbe7dd80bf70afc82530b568de2a15da21af8c/docs/collaboration/推进/工作中/claude-3/MOD-161.md)。核 TutorialRewards.owed / claim 缺库、缺单项、已抵扣及正常对照。分别走开场拒绝、营地跳过及通关，注入写失败并重试。查金额、物品、已领标记和局档，不能因少发误结清或重奖。列清内容缺失是否只能人工构造。
+3. **任务物品满位。** [#2049](https://github.com/oZlUche/packsoudc/pull/2049) [交件记录](https://github.com/oZlUche/packsoudc/blob/be8b8836c0d09b91eb2cd89821f489fad5eed2f4/docs/collaboration/推进/工作中/claude-4/MOD-164.md)。核 GameFlow._issue_commission_items 真实出发时背包满、地面亦满与有位对照，区分构造和实际可达。对账任务阶段、实物 UID、提示及同局重入。未安置不得算已发，下一局按资格再判。详见[主线答复](../../推进/acceptance.md#dispatch165)。
