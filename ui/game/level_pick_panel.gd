@@ -46,10 +46,29 @@ var _hover_term := ""
 var _term_click := false
 var _hover_card: Control = null
 var _hover_t := 0.0
+## MOD-281：普通供选的刷新、移除、跳过走 [Mod224OfferActions]（报价绑这一轮、这一批）；特殊供选照旧
+## 共享设置里的开关（没写 = 开），开窗的人给
+var switches: Dictionary = {}
+## 成了一次之后这么久内的点击：键复用上一次的请求号（只回放不再做），牌不认
+const GUARD_MS := 400
+## 毫秒钟（测试换成假的）
+var clock: Callable
+## 最近一次三样操作的回执 / 拒绝（[method Mod224OfferActions.submit]）
+var last_op: Dictionary = {}
+var _ops: Mod224OfferActions = null
+## 每摆一次加一；牌的回调记着自己那一代，对不上就不认
+var _gen := 0
+## 这一代摆出来的：{offer, qual, round}
+var _shown: Dictionary = {}
+var _guard_until := -1
+var _last_req := ""
+var _last_ticket: Dictionary = {}
+var _seq := 0
 
 
 func _init(p_level: LevelModule) -> void:
 	level = p_level
+	clock = func() -> int: return Time.get_ticks_msec()
 	add_theme_constant_override("separation", 14)
 	_title = UiTheme.make_label("", 22)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -88,6 +107,8 @@ static func _plate(label: Label) -> PanelContainer:
 
 
 func rebuild() -> void:
+	_gen += 1
+	_shown = {}
 	_hover_term = ""
 	_hover_card = null
 	if tip != null and is_instance_valid(tip):
@@ -122,20 +143,22 @@ func rebuild() -> void:
 	_note.text = UiText.t("tip.gap").join(notes)
 	_note.visible = not notes.is_empty()
 	var ids := level.offer()
+	_shown = {"offer": level.offer_ids.duplicate(), "qual": level.offer_qual, "round": [level.picks_done, level.qual_done]}
 	for i in ids.size():
 		_cards.add_child(_card(i, ids[i]))
+	var ops := _actions()
 	_reroll.visible = level.rerolls_total() > 0     # 434：万神院没开【重选】就不摆
 	_reroll.text = UiText.t("level.reroll") % level.rerolls_left()
-	_reroll.disabled = level.rerolls_left() <= 0 or seed_pick
+	_reroll.disabled = level.rerolls_left() <= 0 or seed_pick or not ops.on(Mod224OfferActions.KEY_REROLL)
 	_reroll.tooltip_text = UiText.t("level.reroll_tip") if level.rerolls_left() > 0 else UiText.t("level.none_left")
 	_remove.visible = level.removals_total() > 0     # 434：没点科技【禁用】就不摆
 	_remove.text = UiText.t("level.remove") % level.removals_left()
-	_remove.disabled = level.removals_left() <= 0 or seed_pick
+	_remove.disabled = level.removals_left() <= 0 or seed_pick or not ops.on(Mod224OfferActions.KEY_REMOVE)
 	_remove.tooltip_text = UiText.t("level.remove_tip") if level.removals_left() > 0 else UiText.t("level.none_left")
 	_remove.modulate = Color(1.0, 0.86, 0.7) if removing else Color.WHITE     # 等着点一张：键染暖色
 	_skip.visible = level.skips_total() > 0
 	_skip.text = UiText.t("level.skip") % level.skips_left()
-	_skip.disabled = level.skips_left() <= 0 or seed_pick
+	_skip.disabled = level.skips_left() <= 0 or seed_pick or not ops.on(Mod224OfferActions.KEY_SKIP)
 	_skip.tooltip_text = UiText.t("level.skip_tip") if level.skips_left() > 0 else UiText.t("level.none_left")
 	_keys.visible = _reroll.visible or _remove.visible or _skip.visible
 
@@ -191,9 +214,10 @@ func _card(i: int, cid: StringName) -> Control:
 	btn.focus_mode = Control.FOCUS_NONE
 	# 富文本在松开时先发 meta_clicked。让按钮也收到松开、恢复外观，只跳过这一次选牌。
 	btn.button_down.connect(func(): _term_click = false)
+	var gen := _gen
 	btn.pressed.connect(func():
 		if not _term_click:
-			choose(i)
+			card_pressed(gen, i, cid)
 	)
 	var godly := level.rules().god_of(cid) != &""
 	var face := PanelContainer.new()
@@ -412,38 +436,124 @@ func _key(handler: Callable) -> Button:
 	return b
 
 
+## MOD-281：牌面按下。这张牌那一代（[param gen]）摆出来的那一批原样还在才认（换了一批、同名同位也不认）；刚成了一次的那一下也不认
+func card_pressed(gen: int, i: int, _cid: StringName) -> void:
+	if not _live() or gen != _gen or _guarded() or _shown.is_empty():
+		return
+	if i < 0 or i >= level.offer_ids.size() or not _same_round():
+		return
+	choose(i)
+
+
 ## 点第 [param i] 张：删除模式下删掉它，否则拿它
 func choose(i: int) -> void:
-	if level == null:
+	if not _live():
 		return
 	if removing:
 		removing = false
+		if _normal():
+			_op(Mod224OfferActions.OP_REMOVE, i)
+			return
 		level.remove(i)
 	else:
+		_last_req = ""
 		level.pick(i)
 	_after()
 
 
 func reroll() -> void:
-	if level != null and level.reroll():
+	if not _live() or _replayed():
+		return
+	if _normal():
+		_op(Mod224OfferActions.OP_REROLL)
+	elif level.reroll():
 		removing = false
 		_after()
 
 
 func skip() -> void:
-	if level != null and level.skip():
+	if not _live() or _replayed():
+		return
+	if _normal():
+		_op(Mod224OfferActions.OP_SKIP)
+	elif level.skip():
 		removing = false
 		_after()
 
 
 func toggle_remove() -> void:
-	if level == null or level.removals_left() <= 0:
+	if not _live() or level.removals_left() <= 0 or _guarded():
 		return
 	removing = not removing
 	rebuild()
 
 
+## 窗还对着这一局的升级模块（关了、读档换了一局就不认）
+func _live() -> bool:
+	if level == null or not is_instance_valid(self) or is_queued_for_deletion():
+		return false
+	var run := level.run_state()
+	return run == null or LevelModule.of(run) == level
+
+
+func _actions() -> Mod224OfferActions:
+	var run := level.run_state() if level != null else null
+	if _ops == null or _ops.run != run:
+		_ops = Mod224OfferActions.new(run, switches)
+	_ops.switches = switches
+	return _ops
+
+
+## 普通供选、已经摆出来：走报价；初种 / 甄选 / 改信重选、没摆出来都照旧
+func _normal() -> bool:
+	return level.run_state() != null and String(_actions().look().get("why", "")) == ""
+
+
+func _same_round() -> bool:
+	return _shown.get("offer", []) == level.offer_ids and bool(_shown.get("qual", false)) == level.offer_qual \
+			and _shown.get("round", []) == [level.picks_done, level.qual_done]
+
+
+## 刚成了一次（连点）：有上一次的请求号就拿它再交一回（只回放）；刚选完牌就不认这一下
+func _replayed() -> bool:
+	if not _guarded():
+		return false
+	if _last_req != "":
+		last_op = _actions().submit(_last_ticket, _last_req)
+	return true
+
+
+func _guarded() -> bool:
+	return _guard_until >= 0 and int(clock.call()) < _guard_until
+
+
+## 刷新 / 移除 / 跳过：认摆出来的这一批才取报价、提交；刚成了一次就复用那次的请求号（回放，不再做一次）
+func _op(op: String, at: int = -1) -> void:
+	var ops := _actions()
+	if _shown.is_empty() or not _same_round():
+		last_op = ops._no(Mod224OfferActions.STALE, op, at)
+		rebuild()
+		return
+	var asked := ops.request(op, at)
+	if not bool(asked.get("ok", false)):
+		last_op = ops._no(String(asked.get("why", "")), op, at)
+		rebuild()
+		return
+	var ticket: Dictionary = asked["ticket"]
+	_seq += 1
+	var req := "%s:%d:%d" % [op, _gen, _seq]
+	last_op = ops.submit(ticket, req)
+	if not bool(last_op.get("ok", false)):
+		rebuild()
+		return
+	_last_req = req
+	_last_ticket = ticket
+	removing = false
+	_after()
+
+
 func _after() -> void:
+	_guard_until = int(clock.call()) + GUARD_MS
 	if level.pending() <= 0:
 		done.emit()
 		return
