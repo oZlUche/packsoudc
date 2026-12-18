@@ -1,0 +1,22 @@
+extends SceneTree
+const H=preload("res://tests/run/test_mod_46_light_growth.gd")
+const G=H.G
+func _initialize():
+	var c=H._cfg()
+	var s=G.open_up(H._swapped(3),c,"pending").state
+	var f=G.confirm(H._res(),s,G.ticket(H._res(),s)).state
+	var before=var_to_str(f)
+	seed(1959)
+	var expected=randi()
+	seed(1959)
+	var ok=true
+	for i in 5:
+		for a in [G.open_up(f,c,str(i)),G.pick(f,c,"pending","momentum",str(i)),G.skip(f,"pending")]:
+			ok=ok and not a.ok and a.why==G.WHY_LOCKED and var_to_str(a.state)==before
+	var same=randi()==expected
+	var hit=G.hit(f,"first",0,3)
+	var after=G.end_fight(hit.state).state
+	var p=G.pick(after,c,"pending",G.CARD,"claim")
+	var re=G.pick(p.state,c,"pending",G.CARD,"claim")
+	print("refused=",ok," rng=",same," hit=",hit.res.pct," next=",G.ticket(H._res(),re.state).pct," held=",G.copies(re.state))
+	quit(0 if ok and same and hit.res.pct==40 and G.ticket(H._res(),re.state).pct==45 and p.ok and re.state==p.state else 1)

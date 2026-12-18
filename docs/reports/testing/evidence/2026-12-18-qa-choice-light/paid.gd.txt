@@ -1,0 +1,33 @@
+extends SceneTree
+const H=preload("res://tests/run/test_mod_47_choice_ledger.gd")
+const L=H.L
+func _initialize():
+	var step=OS.get_cmdline_user_args()[0]
+	var file=ProjectSettings.globalize_path("res://../paid.json")
+	var off=H._cfg(["action.steal"])
+	var ok=true
+	var d={}
+	if step=="pay":
+		var g=H._go(H._start(),H._cfg(),Mod47Turn.fresh_rec(),"steal","paid",L.IN_HIT)
+		ok=g.r.ok and g.s.left==2
+		d=Mod47Run.save(g.s,off,g.rec)
+		print("paid left=",g.s.left," stage=",L.stage(g.s))
+	else:
+		d=JSON.parse_string(FileAccess.get_file_as_string(file))
+		var a=Mod47Run.restore(d)
+		for i in 2:a=Mod47Run.round_trip(a[0],a[1],a[2])
+		ok=L.to_text(a[0])==d.ledger and not a[1].on(Mod47Keys.STEAL)
+		d=Mod47Run.save(a[0],a[1],a[2])
+		print(step," ledger_and_off=",ok," stage=",L.stage(a[0]))
+		if step=="resume":
+			var t=Mod47Turn.took(a[0])
+			var next=Mod47Turn.tidied(t.state)
+			var rows=H._ids(next.state,a[1])
+			var retry=H._go(next.state,a[1],a[2],"steal","new",L.IN_HIT)
+			print("after=",rows," left=",retry.s.left," stolen=",L.enc(retry.s).stolen)
+			ok=ok and t.ok and next.ok and not rows.has("steal") and not retry.r.ok and retry.s==next.state and retry.s.left==2 and L.enc(retry.s).stolen==1
+	if step!="resume":
+		var f=FileAccess.open(file,FileAccess.WRITE)
+		f.store_string(JSON.stringify(d))
+		f.close()
+	quit(0 if ok else 1)
