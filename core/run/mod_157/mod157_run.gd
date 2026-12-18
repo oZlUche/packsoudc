@@ -95,7 +95,12 @@ func observe(node: MapNode, session: SearchSession) -> Dictionary:
 			r["affix"] = ItemAffixes.roll(inst.def, int(r["seed"]), Mod157Roll.SOURCE, run.items) if bool((el["affix_new"] as Dictionary)["on"]) and inst != null else {}
 		res = Mod157Roll.check(run, p)
 	res["eligibility"] = el
-	res["extra_ids"] = Array(session.extra_ids).map(func(x): return String(x))
+	res["extra_ids"] = Array(session.extra_ids).map(func(x): return String(x))     # 入池候选
+	var drawn: Array = []     # 这次实际抽到的额外包（与入池分开记）
+	for inst in session.last_new:
+		if inst != null and session.extra_ids.has((inst as ItemInstance).def.id):
+			drawn.append({"uid": (inst as ItemInstance).uid, "def": String((inst as ItemInstance).def.id)})
+	res["extra_drawn"] = drawn
 	res["key"] = key
 	book[key] = res.duplicate(true)
 	order.append(key)

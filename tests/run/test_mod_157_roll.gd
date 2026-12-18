@@ -106,6 +106,11 @@ static func run_search_cross(t: TestCase) -> void:
 			var rec: Dictionary = r["rec"]
 			t.check(bool(rec.get("ok", false)), "%s：本层核对通过 %s" % [name, str(rec.get("check", ""))])
 			t.eq(r["extra"], (el["extra_bags"] as Dictionary)["ids"], "%s：会话的额外包候选 = 资格" % name)
+			var bad_drawn := 0
+			for dr in rec.get("extra_drawn", []):
+				if not (r["extra"] as Array).has(String(dr["def"])) or not (r["ids"] as Array).any(func(x): return String(x).begins_with(String(dr["def"]) + "@")):
+					bad_drawn += 1
+			t.eq(bad_drawn, 0, "%s：实际抽到的额外包（%d 件）都在候选里、都是这次的新件" % [name, (rec.get("extra_drawn", []) as Array).size()])
 			for src in r["sources"]:
 				t.eq(src, "search", "%s：新件记来源 search（关词条也记）" % name)
 			if name in ["affix_off", "both_off"]:
