@@ -88,6 +88,7 @@ static func settle(run: RunState, cfg: Mod06Config) -> Dictionary:
 	var removed := {}
 	if run == null or run.map == null or cfg == null:
 		return {"removed": removed, "dead": []}
+	pass_off(run, cfg)     # 读档：旧档里选点后冒出来的关项也收掉
 	for id in run.map.node_ids():
 		var node := run.map.get_node(id)
 		if not cfg.on(Mod06Keys.RESOURCE_MERGE) and ResourceNodes.is_resource(node) and node.content.has(ResourceNodes.KEY):
@@ -110,6 +111,29 @@ static func settle(run: RunState, cfg: Mod06Config) -> Dictionary:
 	var dead := Mod06Check.sweep_dead(run)
 	run.module_inputs[INPUT] = cfg.to_dict()
 	return {"removed": removed, "dead": dead}
+
+
+## 建图后才改出来的类型（选点时没挑的入口、两头图同侧撤离点变成搜索点）按本趟开关再改成过路点。
+## 不掷随机数、可重复调；开着的类型与已是过路点的不动。返回改了的点号
+static func pass_off(run: RunState, cfg: Mod06Config) -> Array[int]:
+	var out: Array[int] = []
+	if run == null or run.map == null or cfg == null:
+		return out
+	for id in run.map.node_ids():
+		var node := run.map.get_node(id)
+		var key := Mod06Keys.key_of_type(node.type)
+		if key != &"" and not cfg.on(key) and not Mod06MapSource.is_pass_through(node):
+			Mod06MapSource.pass_through(node, key, String(cfg.reasons.get(key, "disabled")))
+			out.append(id)
+	return out
+
+
+## 选点之后（[method RunState.pick_spawn]）：本趟有地图开关快照就按快照收尾。返回改成过路点的点号
+static func after_spawn(run: RunState) -> Array[int]:
+	var snap: Variant = run.module_inputs.get(INPUT) if run != null else null
+	if not (snap is Dictionary) or (snap as Dictionary).is_empty():
+		return [] as Array[int]
+	return pass_off(run, Mod06Config.from_dict(snap))
 
 
 ## 读档后：宿主按章节 id 重新载入规则，所以要用本趟快照再收尾一次（图上的过路点跟着存档，不用重做）
