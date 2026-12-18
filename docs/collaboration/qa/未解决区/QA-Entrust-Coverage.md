@@ -674,3 +674,17 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 
 - #1838 c986f411a，A11、望远镜、种子 7，3→2→3→2。回到 3 后不悬停直接离开，16 仍未知。先悬停 47 或 16，均将两步内的 16 记入已见，再离开并存读后仍可见霜屑灵。七步外的 47 未揭示。预期若按到站范围揭示，同路线应一致。请主线确认是否需要主动查看，若为到站揭示，建议在移动完成时更新，浮窗仅读取。
 - [#2200](https://github.com/oZlUche/packsoudc/pull/2200) a07dde9a1 只读查询保持原集合并标 pending，40 断言通过。候选未接管宿主移动与浮窗，未作修复验收。待接入后复验四组。另 [MOD-295](#handoff-295) 仍待编辑器实测。
+
+<a id="decision-276"></a>
+### MOD-276 · 主线确认到站揭示
+
+按[难度 360 方案](https://github.com/oZlUche/packsoudc/blob/main/docs/reports/360-difficulty-a0-a12-exec-spec.md#L88)、[现行距离定义](https://github.com/oZlUche/packsoudc/blob/c986f411a8bd9e5204ff26a802deb6fc55b8dfbd/core/run/difficulty_def.gd#L62)与 [MOD-147](../../推进/发布/模块化核查与分批改造.md#m147)，以实际落位为准，范围内自动记入已见，浮窗只读。保持原距离、侦察取整与章节例外。确认 [#2238](https://github.com/oZlUche/packsoudc/pull/2238) 为 P2 漏记，未发现超距泄露。
+
+请检验线沿原单核对持有人后安排纯修复，目标为 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `collab/mod-10-settle-r1`，起点 c986f411a，勿叠加 #2200 或另派开发单。复测原四组，回到 2 及续玩后均应记住 16，47 仍未知。补首次落位、未完成或取消抵达、无望远镜、旧档与重开。比悬停前后集合和存读，不得因查询提前揭示。尚未修复。
+
+<a id="handoff-266"></a>
+## MOD-266 · 回退读档后万神院迁移写盘待核
+
+[一线 #2221](https://github.com/oZlUche/packsoudc/pull/2221) 3cbbcf23e 的券测试预置了迁移标记，未覆盖无标记旧档。[宿主](https://github.com/oZlUche/packsoudc/blob/c986f411a8bd9e5204ff26a802deb6fc55b8dfbd/core/run/game_flow.gd) _migrate_pantheon 在有变化且可写时调用 save_meta，需核实是否覆盖可用备份。
+
+请检验线优先在隔离临时档对照 #1838 c986f411a 和 #2221。只用合成数据，坏主档配唯一有效 .prev，分迁移标记齐全、缺一和全缺，经真实 use_slot 读入。记录 prev_used、可写性、每次保存来源及主档、.prev、.tmp 的哈希和可读性。再测正常主档、写失败、退出后两次重启，核余额、原物、券和迁移次数。区分仅轮换旧备份、仍有完好新主档和无可恢复档，不据静态发现断言已丢档。若复现沿本单登记，先核原读取保护范围。

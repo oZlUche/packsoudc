@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch305"></a>
+## 12 月 18 日 · 猎手、探索经验与地图事件
+
+接 #2228。一线 2 → 3，补 MOD-308。二线 2 → 3，补 MOD-306。三线 0 → 3，补 MOD-305、307、310。四线 0 → 3，补 MOD-309、311、312。独立储备 6 → 5（305～310 转指定，311、312 直接指定，新增储备 313～317），已预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。交件与独立验收分列。
+
+- **一线**　[#2221](https://github.com/oZlUche/packsoudc/pull/2221) 使用 .prev 时维持本卡不归集、不写回，原券留原位。不要预收再延迟写。万神院迁移可能轮换掉可用备份，已[交检验核实](../qa/未解决区/QA-Entrust-Coverage.md#handoff-266)。全量对应 15feb2aae，清警告后为定向复跑。[#2240](https://github.com/oZlUche/packsoudc/pull/2240) 按原卡继续。
+- **二线**　[#2237](https://github.com/oZlUche/packsoudc/pull/2237) 暂保留未知规模按原配置出图的行为，保留原请求和未识别标志，不新增拒绝或提示。沙漏无默认档就留空。接线时可用副本返回失败原因，先核原 last_error 消费者，不写共享章节。未复现的生成失败单列。
+- **三线**　[#2229](https://github.com/oZlUche/packsoudc/pull/2229) 区分按 ID 对上的占比计数与可证实的持有物来源，同名 spoils 被计入时显式记差异，不调整掉率。[#2231](https://github.com/oZlUche/packsoudc/pull/2231) 记下固定段超额与保底不足，不补抽。[#2233](https://github.com/oZlUche/packsoudc/pull/2233) 以返回板为准，旧板与新板共享实例不当成两份收获，记录未放入件占号和基准高度。[#1836](https://github.com/oZlUche/packsoudc/pull/1836) 第 41 批已登记，下一张 MOD-305。
+- **四线**　[#2227](https://github.com/oZlUche/packsoudc/pull/2227) 缺库不倾斜，沿用原容差，在副本复演。[#2230](https://github.com/oZlUche/packsoudc/pull/2230) **已交待清理**，b3f9dba15 夹带 222 个 .import 文件。原线仅在原 PR 排除自身引入的越界改动并核差异、复跑，未清理不得取件。复演保留原标签、等距档和预置敌人，差异只标注。[#2235](https://github.com/oZlUche/packsoudc/pull/2235) 截断不补，缺定义单列不计格，零倍率按原抽取记边界。三卡均只存开关。[#2239](https://github.com/oZlUche/packsoudc/pull/2239) 仍归四线，不追加入手范围。
+- **检验**　[#2238](https://github.com/oZlUche/packsoudc/pull/2238) 按[既定距离规则](../qa/未解决区/QA-Entrust-Coverage.md#decision-276)确认 A11 到站揭示，不要求悬停。尚无修复验收。[#1932](https://github.com/oZlUche/packsoudc/pull/1932) 旧候选与 [#2232](https://github.com/oZlUche/packsoudc/pull/2232)、[#2234](https://github.com/oZlUche/packsoudc/pull/2234)、[#2236](https://github.com/oZlUche/packsoudc/pull/2236)、[#2241](https://github.com/oZlUche/packsoudc/pull/2241) 设计更新均不恢复暂停角色，不续派、不预留。
+
 <a id="dispatch298"></a>
 ## 12 月 18 日 · 敌人配装、战利品与地图事件
 
