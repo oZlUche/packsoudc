@@ -71,4 +71,4 @@ A1：swap_offer、split_offers 与实际提交分别核 07S1、07S3；按批次�
 
 ### 余量
 
-本卡交出后，main `01ddbad03` 发布表里 claude-4 待接 MOD-88，共 **1**（少于 3，请补单）。下一张 MOD-88。
+本卡交出后，按 main `d83f5cc7a` 发布表（[角色暂停](https://github.com/oZlUche/packsoudc/blob/main/docs/collaboration/推进/acceptance.md#role-scope)）：MOD-88 暂停不领；claude-4 待接 MOD-94 → MOD-95 → MOD-96，共 **3**。本卡只做已认领范围，未追加。下一张 MOD-94。
