@@ -47,6 +47,16 @@ static func run_snapshot(t: TestCase) -> void:
 	var sn := Mod164Start.snapshot(f, c.chapter)
 	t.eq(JSON.stringify(sn["tracked"]), JSON.stringify(f.commission_snapshot(c.chapter)), "正常：与原快照一致")
 	t.eq((sn["tracked"] as Array).size(), 2, "两份都带")
+	f.smith_recipes = SmithRecipeDef.load_all()
+	var picks := f.commission_picks()
+	t.eq(f.take_commission(W1.COPY, picks[0] if not picks.is_empty() else &""), "", "接纯营地单（选配方）")
+	var sc := Mod164Start.snapshot(f, c.chapter)
+	var wc := ""
+	for r in sc["rows"]:
+		if String(r["id"]) == String(W1.COPY):
+			wc = String(r["why"])
+	t.eq(wc, Mod164Start.WHY_CAMP_ONLY, "纯营地单：不带")
+	t.eq(JSON.stringify(sc["tracked"]), JSON.stringify(f.commission_snapshot(c.chapter)), "纯营地单：与原快照一致")
 	var other := ChapterDef.new()
 	other.id = &"mod164_other"
 	var so := Mod164Start.snapshot(f, other)
