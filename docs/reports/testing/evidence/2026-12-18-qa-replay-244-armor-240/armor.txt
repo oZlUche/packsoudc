@@ -1,0 +1,95 @@
+===== gf240/packet.gd
+extends SceneTree
+const Q=preload("res://ledger.gd")
+const P=preload("res://tests/battle/test_damage_pipeline.gd")
+const H=preload("res://tests/battle/test_effect_system.gd")
+func _initialize():call_deferred("probe")
+func probe():
+	for v in [[20,6,50,false],[5,6,50,false],[20,6,0,false],[20,20,50,false],[20,0,50,false],[20,6,50,true]]:
+		for trace in [false,true]:
+			var ctx=H._battle(P._attacker(1.0),H._spec(float(v[0]),[H._compiled(2,"vest",{"max_armor":float(v[1])},[])]),7)
+			P._start(ctx)
+			var target=ctx.sides[1]
+			var l=Q.attach(ctx) if trace else null
+			var p=DamagePacket.create(DamageTypes.PHYSICAL,100000,target,0,1,DamagePacket.Route.ATTACK,v[3])
+			p.armor_bonus=v[2]
+			var start=ctx.log.size()
+			var got=DamageResolver.resolve(ctx,p)
+			print("in=",v," trace=",trace," final=",p.final," absorbed=",p.absorbed," applied=",got," hp=",target.resources.current(BattleStats.RES_HP)," armor=",target.resources.current(BattleStats.RES_ARMOR)," dead=",target.dead)
+			for e in ctx.log.slice(start):print("raw=",e.to_dict())
+			if trace:
+				print("ledger=",l.hits)
+				l.detach()
+	quit()
+===== packet.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+SCRIPT ERROR: Compile Error: Identifier not found: Mod240HitLedger
+          at: GDScript::reload (res://ledger.gd:28)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://packet.gd:0)
+ERROR: Failed to load script "res://packet.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+in=[20, 6, 50, false] trace=false final=100000 absorbed=60000 applied=60000 hp=140000 armor=0 dead=false
+raw={ "name": "resource_changed", "time": 0, "side": 1, "payload": { "key": "armor", "delta": -60000, "reason": "absorbed", "current": 0, "max": 60000 } }
+raw={ "name": "resource_changed", "time": 0, "side": 1, "payload": { "key": "hp", "delta": -60000, "reason": "damage", "current": 140000, "max": 200000 } }
+raw={ "name": "damage", "time": 0, "side": 1, "payload": { "type": "physical", "raw": 100000, "absorbed": 60000, "block": 0, "aegis": 0, "amount": 60000, "provokes": true, "source_side": 0, "uid": 1, "crit": false, "direct": true, "route": 0 } }
+SCRIPT ERROR: Invalid call. Nonexistent function 'attach' in base 'GDScript'.
+          at: probe (res://packet.gd:12)
+          GDScript backtrace (most recent call first):
+              [0] probe (res://packet.gd:12)
+exit=124
+===== packet2.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+in=[20, 6, 50, false] trace=false final=100000 absorbed=60000 applied=60000 hp=140000 armor=0 dead=false
+raw={ "name": "resource_changed", "time": 0, "side": 1, "payload": { "key": "armor", "delta": -60000, "reason": "absorbed", "current": 0, "max": 60000 } }
+raw={ "name": "resource_changed", "time": 0, "side": 1, "payload": { "key": "hp", "delta": -60000, "reason": "damage", "current": 140000, "max": 200000 } }
+raw={ "name": "damage", "time": 0, "side": 1, "payload": { "type": "physical", "raw": 100000, "absorbed": 60000, "block": 0, "aegis": 0, "amount": 60000, "provokes": true, "source_side": 0, "uid": 1, "crit": false, "direct": true, "route": 0 } }
+in=[20, 6, 50, false] trace=true final=100000 absorbed=60000 applied=60000 hp=140000 armor=0 dead=false
+raw={ "name": "resource_changed", "time": 0, "side": 1, "payload": { "key": "armor", "delta": -60000, "reason": "absorbed", "current": 0, "max": 60000 } }
+raw={ "name": "resource_changed", "time": 0, "side": 1, "payload": { "key": "hp", "delta": -60000, "reason": "damage", "current": 140000, "max": 200000 } }
+raw={ "name": "damage", "time": 0, "side": 1, "payload": { "type": "physical", "raw": 100000, "absorbed": 60000, "block": 0, "aegis": 0, "amount": 60000, "provokes": true, "source_side": 0, "uid": 1, "crit": false, "direct": true, "route": 0 } }
+ledger=[{ "i": 0, "event": 5, "t": 0, "victim": 1, "source_side": 0, "uid": 1, "type": "physical", "route": 0, "direct": true, "penetration": false, "cancelled": false, "inverted": false, "raw_in": 100000, "raw": 100000, "block": 0, "aegis": 0, "final": 100000, "armor_before": 60000, "armor_after": 0, "absorbed": 60000, "hp_before": 200000, "hp_after": 140000, "hp_lost": 60000, "healed": 0, "to_hp": 40000, "overkill": 0 }]
+in=[5, 6, 50, false] trace=false final=100000 absorbed=60000 applied=50000 hp=0 armor=0 dead=true
+raw={ "name": "resource_changed", "time": 0, "side": 1, "payload": { "key": "armor", "delta": -60000, "reason": "absorbed", "current": 0, "max": 60000 } }
+raw={ "name": "resource_changed", "time": 0, "side": 1, "payload": { "key": "hp", "delta": -50000, "reason": "damage", "current": 0, "max": 50000 } }
+raw={ "name": "damage", "time": 0, "side": 1, "payload": { "type": "physical", "raw": 100000, "absorbed": 60000, "block": 0, "aegis": 0, "amount": 50000, "provokes": true, "source_side": 0, "uid": 1, "crit": false, "direct": true, "route": 0 } }
+raw={ "name": "died", "time": 0, "side": 1, "payload": {  } }
+in=[5, 6, 50, false] trace=true final=100000 absorbed=60000 applied=50000 hp=0 armor=0 dead=true
+raw={ "name": "resource_changed", "time": 0, "side": 1, "payload": { "key": "armor", "delta": -60000, "reason": "absorbed", "current": 0, "max": 60000 } }
+raw={ "name": "resource_changed", "time": 0, "side": 1, "payload": { "key": "hp", "delta": -50000, "reason": "damage", "current": 0, "max": 50000 } }
+raw={ "name": "damage", "time": 0, "side": 1, "payload": { "type": "physical", "raw": 100000, "absorbed": 60000, "block": 0, "aegis": 0, "amount": 50000, "provokes": true, "source_side": 0, "uid": 1, "crit": false, "direct": true, "route": 0 } }
+raw={ "name": "died", "time": 0, "side": 1, "payload": {  } }
+ledger=[{ "i": 0, "event": 5, "t": 0, "victim": 1, "source_side": 0, "uid": 1, "type": "physical", "route": 0, "direct": true, "penetration": false, "cancelled": false, "inverted": false, "raw_in": 100000, "raw": 100000, "block": 0, "aegis": 0, "final": 100000, "armor_before": 60000, "armor_after": 0, "absorbed": 60000, "hp_before": 50000, "hp_after": 0, "hp_lost": 50000, "healed": 0, "to_hp": 40000, "overkill": 0 }]
+in=[20, 6, 0, false] trace=false final=100000 absorbed=60000 applied=40000 hp=160000 armor=0 dead=false
+raw={ "name": "resource_changed", "time": 0, "side": 1, "payload": { "key": "armor", "delta": -60000, "reason": "absorbed", "current": 0, "max": 60000 } }
+raw={ "name": "resource_changed", "time": 0, "side": 1, "payload": { "key": "hp", "delta": -40000, "reason": "damage", "current": 160000, "max": 200000 } }
+raw={ "name": "damage", "time": 0, "side": 1, "payload": { "type": "physical", "raw": 100000, "absorbed": 60000, "block": 0, "aegis": 0, "amount": 40000, "provokes": true, "source_side": 0, "uid": 1, "crit": false, "direct": true, "route": 0 } }
+in=[20, 6, 0, false] trace=true final=100000 absorbed=60000 applied=40000 hp=160000 armor=0 dead=false
+raw={ "name": "resource_changed", "time": 0, "side": 1, "payload": { "key": "armor", "delta": -60000, "reason": "absorbed", "current": 0, "max": 60000 } }
+raw={ "name": "resource_changed", "time": 0, "side": 1, "payload": { "key": "hp", "delta": -40000, "reason": "damage", "current": 160000, "max": 200000 } }
+raw={ "name": "damage", "time": 0, "side": 1, "payload": { "type": "physical", "raw": 100000, "absorbed": 60000, "block": 0, "aegis": 0, "amount": 40000, "provokes": true, "source_side": 0, "uid": 1, "crit": false, "direct": true, "route": 0 } }
+ledger=[{ "i": 0, "event": 5, "t": 0, "victim": 1, "source_side": 0, "uid": 1, "type": "physical", "route": 0, "direct": true, "penetration": false, "cancelled": false, "inverted": false, "raw_in": 100000, "raw": 100000, "block": 0, "aegis": 0, "final": 100000, "armor_before": 60000, "armor_after": 0, "absorbed": 60000, "hp_before": 200000, "hp_after": 160000, "hp_lost": 40000, "healed": 0, "to_hp": 40000, "overkill": 0 }]
+in=[20, 20, 50, false] trace=false final=100000 absorbed=150000 applied=0 hp=200000 armor=50000 dead=false
+raw={ "name": "resource_changed", "time": 0, "side": 1, "payload": { "key": "armor", "delta": -150000, "reason": "absorbed", "current": 50000, "max": 200000 } }
+raw={ "name": "damage", "time": 0, "side": 1, "payload": { "type": "physical", "raw": 100000, "absorbed": 150000, "block": 0, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 1, "crit": false, "direct": true, "route": 0 } }
+in=[20, 20, 50, false] trace=true final=100000 absorbed=150000 applied=0 hp=200000 armor=50000 dead=false
+raw={ "name": "resource_changed", "time": 0, "side": 1, "payload": { "key": "armor", "delta": -150000, "reason": "absorbed", "current": 50000, "max": 200000 } }
+raw={ "name": "damage", "time": 0, "side": 1, "payload": { "type": "physical", "raw": 100000, "absorbed": 150000, "block": 0, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 1, "crit": false, "direct": true, "route": 0 } }
+ledger=[{ "i": 0, "event": 4, "t": 0, "victim": 1, "source_side": 0, "uid": 1, "type": "physical", "route": 0, "direct": true, "penetration": false, "cancelled": false, "inverted": false, "raw_in": 100000, "raw": 100000, "block": 0, "aegis": 0, "final": 100000, "armor_before": 200000, "armor_after": 50000, "absorbed": 150000, "hp_before": 200000, "hp_after": 200000, "hp_lost": 0, "healed": 0, "to_hp": 0, "overkill": 0 }]
+in=[20, 0, 50, false] trace=false final=100000 absorbed=0 applied=100000 hp=100000 armor=0 dead=false
+raw={ "name": "resource_changed", "time": 0, "side": 1, "payload": { "key": "hp", "delta": -100000, "reason": "damage", "current": 100000, "max": 200000 } }
+raw={ "name": "damage", "time": 0, "side": 1, "payload": { "type": "physical", "raw": 100000, "absorbed": 0, "block": 0, "aegis": 0, "amount": 100000, "provokes": true, "source_side": 0, "uid": 1, "crit": false, "direct": true, "route": 0 } }
+in=[20, 0, 50, false] trace=true final=100000 absorbed=0 applied=100000 hp=100000 armor=0 dead=false
+raw={ "name": "resource_changed", "time": 0, "side": 1, "payload": { "key": "hp", "delta": -100000, "reason": "damage", "current": 100000, "max": 200000 } }
+raw={ "name": "damage", "time": 0, "side": 1, "payload": { "type": "physical", "raw": 100000, "absorbed": 0, "block": 0, "aegis": 0, "amount": 100000, "provokes": true, "source_side": 0, "uid": 1, "crit": false, "direct": true, "route": 0 } }
+ledger=[{ "i": 0, "event": 4, "t": 0, "victim": 1, "source_side": 0, "uid": 1, "type": "physical", "route": 0, "direct": true, "penetration": false, "cancelled": false, "inverted": false, "raw_in": 100000, "raw": 100000, "block": 0, "aegis": 0, "final": 100000, "armor_before": 0, "armor_after": 0, "absorbed": 0, "hp_before": 200000, "hp_after": 100000, "hp_lost": 100000, "healed": 0, "to_hp": 100000, "overkill": 0 }]
+in=[20, 6, 50, true] trace=false final=100000 absorbed=0 applied=100000 hp=100000 armor=60000 dead=false
+raw={ "name": "resource_changed", "time": 0, "side": 1, "payload": { "key": "hp", "delta": -100000, "reason": "damage", "current": 100000, "max": 200000 } }
+raw={ "name": "damage", "time": 0, "side": 1, "payload": { "type": "physical", "raw": 100000, "absorbed": 0, "block": 0, "aegis": 0, "amount": 100000, "provokes": true, "source_side": 0, "uid": 1, "crit": false, "direct": true, "route": 0, "penetration": true } }
+in=[20, 6, 50, true] trace=true final=100000 absorbed=0 applied=100000 hp=100000 armor=60000 dead=false
+raw={ "name": "resource_changed", "time": 0, "side": 1, "payload": { "key": "hp", "delta": -100000, "reason": "damage", "current": 100000, "max": 200000 } }
+raw={ "name": "damage", "time": 0, "side": 1, "payload": { "type": "physical", "raw": 100000, "absorbed": 0, "block": 0, "aegis": 0, "amount": 100000, "provokes": true, "source_side": 0, "uid": 1, "crit": false, "direct": true, "route": 0, "penetration": true } }
+ledger=[{ "i": 0, "event": 4, "t": 0, "victim": 1, "source_side": 0, "uid": 1, "type": "physical", "route": 0, "direct": true, "penetration": true, "cancelled": false, "inverted": false, "raw_in": 100000, "raw": 100000, "block": 0, "aegis": 0, "final": 100000, "armor_before": 60000, "armor_after": 60000, "absorbed": 0, "hp_before": 200000, "hp_after": 100000, "hp_lost": 100000, "healed": 0, "to_hp": 100000, "overkill": 0 }]
+exit=0
