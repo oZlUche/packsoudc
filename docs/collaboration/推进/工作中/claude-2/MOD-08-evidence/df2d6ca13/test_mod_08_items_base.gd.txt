@@ -1,0 +1,135 @@
+## MOD-08 在 df2d6ca13（模块可暂停的新版）上的对照：逐个单关、真实生长与军功模块的暂停恢复、存档往返、战后只写一次。
+## 候选层的判断与新版真实模块同向；候选层本身不写模块状态。
+extends RefCounted
+
+const K := preload("res://core/inventory/mod_08/mod08_item_keys.gd")
+const R := preload("res://core/inventory/mod_08/mod08_item_rules.gd")
+const H := preload("res://core/inventory/mod_08/mod08_item_host.gd")
+const A2 := preload("res://tests/run/test_mod_08_items_a2.gd")
+const G := preload("res://tests/run/test_growth_207.gd")
+const CS := preload("res://tests/run/test_character_skills.gd")
+
+
+static func run_single_toggle(t: TestCase) -> void:
+	t.begin("MOD-08 新版 · 逐个单关：只有这个键最终为关，编译视图只动它自己的层，其余层与全开一致")
+	var all_on := R.compile_view(K.snapshot())
+	var layers_of := {}
+	for row in R.key_layers():
+		layers_of[String(row["key"])] = row["layers"]
+	for key in K.keys():
+		var snap := K.snapshot({key: false})
+		var offs: Array = K.keys().filter(func(k: String) -> bool: return not K.on(snap, k))
+		t.eq(offs, [key], "%s：只有它关" % key)
+		var view := R.compile_view(snap)
+		var changed: Array = []
+		for l in view:
+			if view[l] != all_on[l]:
+				changed.append(String(l))
+		var mine: Array = (layers_of.get(key, []) as Array).duplicate()
+		changed.sort()
+		mine.sort()
+		t.eq(changed, mine, "%s：编译视图只动自己的层" % key)
+
+
+static func _honor_board(c: TestSupport.Content, s: RunState) -> ItemInstance:
+	var plate := ItemInstance.create(c.items.get_def(&"legion_phalera"))
+	for at in [Vector2i(2, 0), Vector2i(3, 0), Vector2i(2, 1), Vector2i(3, 1)]:
+		if s.board.place(plate, at, 0):
+			return plate
+	return null
+
+
+static func run_growth_pause_real(t: TestCase) -> void:
+	t.begin("MOD-08 新版 · 真实生长模块暂停恢复：暂停期间不长、离板不补算清零；恢复按当前位置重建、之后离板才按原规则清零；候选层判断同向")
+	var c := CS._content()
+	var f := G._setup(c)
+	if f.is_empty():
+		t.check(false, "开不了局")
+		return
+	var s: RunState = f["run"]
+	var g: GridInventory = f["board"]
+	var sd: ItemInstance = f["seed"]
+	s.travel.clock.spend(3)
+	t.eq(GrowthProfile.ticks_of(sd), 3, "开着长了 3 步")
+	t.check(s.set_module_enabled(GrowthModule.ID, false), "暂停生长")
+	var off := K.snapshot({K.GROWTH: false})
+	var row := {"fuel": "steps", "reset_on_leave": true}
+	t.eq([R.on_leave(off, row), (R.on_steps(off, 2, [{"uid": sd.uid, "fuel": "steps"}])["grow"] as Dictionary).is_empty()], [false, true], "候选层：关着不清零、不长")
+	s.travel.clock.spend(2)
+	t.eq(GrowthProfile.ticks_of(sd), 3, "真实模块：暂停 2 步不长")
+	t.check(InventoryService.transfer_auto(g, sd.uid, s.storage), "暂停时拿到地上")
+	t.eq(GrowthProfile.ticks_of(sd), 3, "真实模块：暂停时离板不清零")
+	t.check(InventoryService.transfer_auto(s.storage, sd.uid, g), "放回棋盘")
+	var saved := s.to_dict()
+	var back := RunState.from_dict(JSON.parse_string(JSON.stringify(saved)), c.chapter, c.items, c.enemies, c.sets)
+	t.not_null(back, "暂停中存档读回")
+	if back != null:
+		t.eq(back.module_status(GrowthModule.ID).reason, "paused", "读回仍暂停")
+		var bs := back.board.get_item(sd.uid)
+		t.eq(GrowthProfile.ticks_of(bs), 3, "读回计数 3")
+		back.dispose()
+	t.check(s.set_module_enabled(GrowthModule.ID, true), "恢复")
+	t.eq(GrowthProfile.ticks_of(sd), 3, "恢复：不补算暂停期间的离板清零")
+	t.eq([R.on_leave(K.snapshot(), row), R.on_steps(K.snapshot(), 1, [{"uid": sd.uid, "fuel": "steps"}])["grow"]], [true, {sd.uid: 1}], "候选层：开着离板清零、走 1 步长 1")
+	s.travel.clock.spend(1)
+	t.eq(GrowthProfile.stage_of(sd), 1, "恢复后接着长：第 4 步到茎叶")
+	s.dispose()
+
+
+static func run_honor_once_real(t: TestCase) -> void:
+	t.begin("MOD-08 新版 · 战后军功：真实模块与候选层增量一致；暂停时两边都不写；候选层同一场重发、存档读回后重发都只写一次")
+	var c := CS._content()
+	var f := G._setup(c)
+	if f.is_empty():
+		t.check(false, "开不了局")
+		return
+	var s: RunState = f["run"]
+	var plate := _honor_board(c, s)
+	t.not_null(plate, "放上军功牌")
+	if plate == null:
+		s.dispose()
+		return
+	var hm := HonorModule.of(s)
+	t.not_null(hm, "装了军功模块")
+	s.events.last_battle = {"type": "elite"}
+	var h0 := GrowthProfile.honor_of(plate)
+	s.events.battle_finished.emit(s.current_node(), BattleResult.new(), true)
+	var real_gain := GrowthProfile.honor_of(plate) - h0
+	t.check(real_gain > 0, "真实模块：精英胜加了军功（%d）" % real_gain)
+	var rows := H.battle_rows(s.board, null, &"elite")
+	var d := R.on_battle(K.snapshot(), {"event": "e1", "won": true}, rows)
+	t.eq(int((d["honor"] as Dictionary).get(plate.uid, 0)), real_gain, "精英胜：候选层增量 = 真实模块增量（%d）" % real_gain)
+	t.check(s.set_module_enabled(HonorModule.ID, false), "暂停军功")
+	var h1 := GrowthProfile.honor_of(plate)
+	s.events.battle_finished.emit(s.current_node(), BattleResult.new(), true)
+	t.eq(GrowthProfile.honor_of(plate), h1, "真实模块：暂停时不写")
+	t.eq((R.on_battle(K.snapshot({K.HONOR: false}), {"event": "e2", "won": true}, rows)["honor"] as Dictionary).is_empty(), true, "候选层：关着不写")
+	s.set_module_enabled(HonorModule.ID, true)
+	var applied: Array = []
+	var once := H.apply_battle(s.board, K.snapshot(), {"event": "e3", "won": true, "type": "battle"}, null, applied)
+	var h2 := GrowthProfile.honor_of(plate)
+	t.check(not (once["honor"] as Dictionary).is_empty(), "候选层落账一场")
+	t.eq(H.apply_battle(s.board, K.snapshot(), {"event": "e3", "won": true, "type": "battle"}, null, applied)["why"], R.WHY_DUP, "同一场重发：不再写")
+	var applied_back: Array = JSON.parse_string(JSON.stringify(applied))
+	var plate_back := ItemInstance.from_dict(JSON.parse_string(JSON.stringify(plate.to_dict())), c.items)
+	t.eq(GrowthProfile.honor_of(plate_back), h2, "存档往返：军功点不变")
+	t.eq(R.on_battle(K.snapshot(), {"event": "e3", "won": true}, H.battle_rows(s.board, null, &"battle"), applied_back)["why"], R.WHY_DUP, "读回后重发：仍只写一次")
+	t.eq(GrowthProfile.honor_of(plate), h2, "军功只加了一次")
+	s.dispose()
+
+
+static func run_wear_pause_real(t: TestCase) -> void:
+	t.begin("MOD-08 新版 · 磨损暂停：候选层关磨损时已供能晶石不扣、不碎；零耐久不修复；重开从原余量继续")
+	var db := A2._db()
+	var board := A2._board(db, true, 0)
+	var crystal := board.get_item(A2.CRYSTAL)
+	var spec := H.compile(board, K.snapshot())
+	var applied: Array = []
+	var c0 := crystal.charges()
+	H.apply_battle(board, K.snapshot({K.WEAR: false}), {"event": "w1", "won": true}, spec, applied, A2._broken(db))
+	t.eq(crystal.charges(), c0, "关磨损：不扣")
+	t.check(spec.fed_uids.has(A2.CRYSTAL), "关磨损：原本能供能的照样供能")
+	H.apply_battle(board, K.snapshot(), {"event": "w2", "won": true}, spec, applied, A2._broken(db))
+	t.eq(crystal.charges(), c0 - 1, "重开：从原余量扣 1")
+	var saved: Variant = JSON.parse_string(JSON.stringify(crystal.to_dict()))
+	t.eq(ItemInstance.from_dict(saved, db).charges(), c0 - 1, "存档往返余量不变")
