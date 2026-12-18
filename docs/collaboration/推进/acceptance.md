@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch220"></a>
+## 12 月 18 日 · 删档保护与通用模块隔离
+
+一线 4 → 5，因删档风险在 207 后加 MOD-221。二线 2 → 3，补 MOD-224。三线 0 → 3，补 MOD-220、222、223。四线 1 → 3，补 MOD-225、226。独立储备 1 → 3（220 转指定，新增 227、228、229），预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。候选交件和独立验收分开统计。
+
+- 一线 [#2105](https://github.com/oZlUche/packsoudc/pull/2105) 仍按认领。[#2121](https://github.com/oZlUche/packsoudc/pull/2121) 验证两轮续玩与三场实战的倍率，[#2093](https://github.com/oZlUche/packsoudc/pull/2093) 五场身份、重报和缺项补写通过，追踪打开后退出 134 仍待查。[#2097](https://github.com/oZlUche/packsoudc/pull/2097) 新档创建失败仍切位，按 [MOD-221](发布/模块化核查与分批改造.md#m221) 改为失败保留原档与设置，读取另按 207。[#2109](https://github.com/oZlUche/packsoudc/pull/2109) 旧板和 [#2094](https://github.com/oZlUche/packsoudc/pull/2094) 限容量用例保留，尚未证实自然流程丢件。
+- 二线 [#2116](https://github.com/oZlUche/packsoudc/pull/2116) 交件。沿用重名规则，序号过期且有歧义时拒绝。设施可达时停编辑可只读查看，不绕过设施资格。删除正在套用的收藏只解除 active，不清锅，写失败还原列表及 active。
+- 三线 [第 25 次待单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7838994422) 是原会话。[#2112](https://github.com/oZlUche/packsoudc/pull/2112)、[#2115](https://github.com/oZlUche/packsoudc/pull/2115)、[#2117](https://github.com/oZlUche/packsoudc/pull/2117)、[#2120](https://github.com/oZlUche/packsoudc/pull/2120) 已交。旧实例误删与救援增页沿原检验单查，先领 220，不等复验。
+- 四线 [#2113](https://github.com/oZlUche/packsoudc/pull/2113)、[#2118](https://github.com/oZlUche/packsoudc/pull/2118) 已交，[#2122](https://github.com/oZlUche/packsoudc/pull/2122) 领 217。包架接不全整次拒绝，写失败退回棋盘和包架，空板与主动放弃用 kind 区分。不动 begin，不恢复已撤按钮。同容器同定义 ID 才算同类，批量跳过钉住件并列明，按明确目标值提交，旧单拒绝。停批量时原锁保留，单件仍可用，不增加战中操作。
+- 本批只做通用机制。[#2119](https://github.com/oZlUche/packsoudc/pull/2119) 的规划变动不增加角色派单，原暂停范围不变。DEV-20261217-R65 已用，不追加增线请求。
+
 <a id="dispatch218"></a>
 ## 12 月 18 日 · 整包搬动与收藏切档
 
