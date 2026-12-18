@@ -636,3 +636,10 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 
 - **P2 · [MOD-244](#handoff-248)** [#2156](https://github.com/oZlUche/packsoudc/pull/2156) 线索，在 #1838 c986f411a 复现。默认衰竭、小刀对战、种子 7、构造双方 1200 血。61 秒实际 617/1190，61.01 秒面板仍为 617/1195，下一次扣血更新。构造上限单降、暂停、回跳和读回也显示旧值。建议独立刷新表现层上限，不额外触发资源规则。待复测正常播放、阈值次数及伤害胜负。
 - **P2 · [MOD-240](#handoff-261)** [#2175](https://github.com/oZlUche/packsoudc/pull/2175) 6f32700f5。物理伤害 10、破甲 50%、甲 6，生命 20/5 时实际扣血 6/5 正确，逐击账应落血均误记 4，后者过量 1 误记 0。建议明细采用原管线折算后的抵消值，保留实际耗甲。仅复现候选记录偏差，未见实战错扣。
+
+<a id="handoff-265"></a>
+## 12 月 18 日 · 附魔成功但铸牌仍在，待独立复现
+
+[MOD-265 #2188](https://github.com/oZlUche/packsoudc/pull/2188) 的[送测对照表 F、H](https://github.com/oZlUche/packsoudc/blob/fe1f8449d9eb56f500c0f7eb62a393ded3004424/docs/collaboration/推进/工作中/claude-4/MOD-265-evidence/table.md)。[原入口](https://github.com/oZlUche/packsoudc/blob/c986f411a8bd9e5204ff26a802deb6fc55b8dfbd/core/inventory/inventory_service.gd) 未核 remove 返回值，来源缺该 UID 时仍会写武器。静态核查支持接口风险，未确认玩家可触发。
+
+请检验线在 #1838 c986f411a 对照真实拖放、来源拒绝移除、错传容器、确认前换位和重复提交。与 #2188 开、关、坏值分别比，区分合法的已摘牌空来源和误传来源。保留原牌与武器 UID、容器前后快照、返回值、旧附魔和再读结果。成功只耗一张且深拷贝，失败双方不变。替身拒收与真实入口可达性分别下结论，若确认沿本条跟进。与 MOD-237 铸造自动存档分开。
