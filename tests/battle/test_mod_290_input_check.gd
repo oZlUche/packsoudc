@@ -22,10 +22,10 @@ static func _pack(a: CombatantSpec, b: CombatantSpec, s: int) -> BattleDiagPack:
 
 ## 包的全部内容（两方 + 规则表按内容）：核对前后比
 static func _pack_print(p: BattleDiagPack) -> String:
-	var prints: Array = []
+	var fps: Array = []
 	for r in p.rules:
-		prints.append(C.fingerprint(r) if r != null else "<null>")
-	return JSON.stringify([JSON.from_native(p.sides), prints, p.meta, p.rng_seed, p.rng_state], "", true)
+		fps.append(C.fingerprint(r) if r != null else "<null>")
+	return JSON.stringify([JSON.from_native(p.sides), fps, p.meta, p.rng_seed, p.rng_state], "", true)
 
 
 static func _rule_with_items(spec: CombatantSpec) -> Array:
