@@ -114,9 +114,9 @@ static func load_from(d: Dictionary, chapter: ChapterDef, items: ItemDatabase, e
 	if not mod06.is_empty():
 		Mod06Run.restore(back, mod06)
 	var m := attach(back, p_cfg, p_table)
-	if mine.get("book", {}) is Dictionary:
+	if mine.get("book", null) is Dictionary:
 		m.book = Mod123Chest._norm(mine["book"])     # JSON 读回来整数是浮点
-	if mine.get("order", []) is Array:
+	if mine.get("order", null) is Array:
 		m.order = (mine["order"] as Array).duplicate()
 	if take:
 		m.restored = Mod123Chest.restore(back.events, snap, items, back.rehome)

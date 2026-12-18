@@ -292,3 +292,18 @@ static func run_original_contrast(t: TestCase) -> void:
 	t.eq(String(bad.restored.get("why", "")), Mod123Chest.WHY_BAD, "改过的快照：bad_snapshot")
 	t.eq(String(bad.restored.get("fallback", "")), "pending_loot", "照原流程进待拾取")
 	t.check(bad.run.pending_loot != null and bad.run.pending_loot.item_count() == (ra["uids"] as Array).size(), "一件不丢")
+
+
+static func run_old_save(t: TestCase) -> void:
+	t.begin("MOD-123 没有本层那一份的旧档：照原流程读（收获进待拾取），不报错")
+	var c := _content()
+	var a := _start(c)
+	var na := _chest(a, 0)
+	var ra := _open(a, "o", na)
+	var d: Dictionary = JSON.parse_string(JSON.stringify({"run": a.run.to_dict()}))
+	var cfg := Mod06Config.from({})
+	var back := Mod123Run.load_from(d, c["ch"], c["items"], c["enemies"], c["sets"], c["defs"], cfg, cfg.to_dict(), c["table"])
+	t.not_null(back, "读得回来")
+	t.eq(String(back.restored.get("why", "")), Mod123Chest.WHY_NONE, "没有快照：none")
+	t.eq(back.book, {}, "没有回执")
+	t.check(back.run.pending_loot != null and back.run.pending_loot.item_count() == (ra["uids"] as Array).size(), "收获照原流程进待拾取")
