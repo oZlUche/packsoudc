@@ -666,3 +666,11 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 [三线 #2225 自测](https://github.com/oZlUche/packsoudc/blob/5f4137380e7ac0cfbeabf637af9fca5b1493760b/docs/collaboration/推进/工作中/claude-3/MOD-295-evidence/table.md)覆盖 MapGridText.parse、render，未操作编辑器按钮。请检验线在 [#1838 基线](https://github.com/oZlUche/packsoudc/commit/c986f411a8bd9e5204ff26a802deb6fc55b8dfbd) 用临时副本走真实导入、导出及重开，勿覆盖原图。
 
 以 chapter01 正常图为对照，分别放入未知符号、残缺的 [links] 行，记录 last_error、界面提示和保留的点边。再核跨过中间节点 (1,0) 的同列竖边、手设出生点与推导出生点不一致的图能否在编辑器正常创建并保存。比节点坐标与类型、边、出生点及危险层，单独标出仅少 [danger] 段的文本差异。区分非法手改、编辑器已拦、合法图真实丢失。当前为待复现线索，未确认缺陷，沿此条回填最小样例和证据。
+
+<a id="qa-intel-276"></a>
+## 12 月 18 日 · MOD-276 同路线敌情留存差异
+
+沿[原移交](#handoff-276)登记 P2，待主线确认揭示时点。[报告、脚本与日志](../../../reports/testing/2026-12-18-qa-intel-276.md)。
+
+- #1838 c986f411a，A11、望远镜、种子 7，3→2→3→2。回到 3 后不悬停直接离开，16 仍未知。先悬停 47 或 16，均将两步内的 16 记入已见，再离开并存读后仍可见霜屑灵。七步外的 47 未揭示。预期若按到站范围揭示，同路线应一致。请主线确认是否需要主动查看，若为到站揭示，建议在移动完成时更新，浮窗仅读取。
+- [#2200](https://github.com/oZlUche/packsoudc/pull/2200) a07dde9a1 只读查询保持原集合并标 pending，40 断言通过。候选未接管宿主移动与浮窗，未作修复验收。待接入后复验四组。另 [MOD-295](#handoff-295) 仍待编辑器实测。
