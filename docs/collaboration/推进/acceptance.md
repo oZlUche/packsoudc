@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch276"></a>
+## 12 月 18 日 · 地图与搜索服务、普通选牌接线
+
+接 #2189。一线 2 → 3，补 MOD-281。二线 3 → 3。三线 0 → 3，补 MOD-276～278。四线 1 → 3，补 MOD-279、280。独立储备 3 → 5（276～278 转指定，新增 282～286），已预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。交件与独立验收分列。
+
+- **一线**　[#2174](https://github.com/oZlUche/packsoudc/pull/2174) 借包停用后不轮询、不强制重摆中途操作的页面。下次刷新按最新设置同步，提交仍须重验，拒绝时保住自有物品。保留只用于测试的 Mod16LoanHost，不从正式入口调用。[#2191](https://github.com/oZlUche/packsoudc/pull/2191) 已领 MOD-29，后续 281 只取 [#2150](https://github.com/oZlUche/packsoudc/pull/2150) 独立模块，不改角色效果。
+- **二线**　按 [#2187](https://github.com/oZlUche/packsoudc/pull/2187) 分支交件记录收 MOD-246。保留缺耐力期间继续累计、付款后清零的现行规则，不额外给收益。明细区分蓄力不足、次数已尽与资源不足，旧事件缺证标未知。两份记录可串接并逆序解除，原 trace 只转发一次。正式常开前仍需量长战开销，装晶石免耐力分支未覆盖。
+- **三线**　[待单记录 33](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7844619882) 为原线续接，先领 MOD-276。[#2190](https://github.com/oZlUche/packsoudc/pull/2190) 总重按整板最后取整，单件脚注之和不作总重。[#2192](https://github.com/oZlUche/packsoudc/pull/2192) 读档只查现状，不因缺标记重删节点。[#2194](https://github.com/oZlUche/packsoudc/pull/2194) 的 384 组落点对照不涵盖随身物与完整容器筛选。三卡快速层待补。
+- **四线**　[#2188](https://github.com/oZlUche/packsoudc/pull/2188) 保留原覆盖确认流程，明示将替换旧附魔；同局同来源、同一 UID 且位置、方向、内容及目标都未变才能沿用凭据。错源或移除失败不得写附魔，停明细也要保留原子性。凭据不存档。见[附魔检验移交](../qa/未解决区/QA-Entrust-Coverage.md#handoff-265)。[#2193](https://github.com/oZlUche/packsoudc/pull/2193) 坏预设明确报错，不重抽；精英留箱仍由战后处理。节点与内容种子不匹配时旧登记失效。档位与皮肤以节点为准，独立样例可序列化登记，正式存档不加第二份权威记录。
+- **独立检验**　[#2195](https://github.com/oZlUche/packsoudc/pull/2195) 的[两项 P2](../qa/未解决区/QA-Entrust-Coverage.md#qa-244-240) 均待修复。回放单独更新上限，不能额外触发资源规则；破甲明细分列耗甲与抵消，保持实际扣血不变。沿原单跟进，不计开发队列。
+
 <a id="dispatch269"></a>
 ## 12 月 18 日 · 背包准入、跨场体力与地图布点
 
