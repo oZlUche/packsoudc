@@ -56,7 +56,7 @@ A1：swap_offer、split_offers 与实际提交分别核 07S1、07S3；按批次�
 | `godot --headless --path . --script res://tools/mod_84_exchange.gd` | 五种开关 × 换 / 拆 / 留 + 七种情形 | 0 |
 | `WARN_PORT=6086 bash tools/warnings.sh` | 只有基线 3 条 `bake.gd`，本卡 0 | 3 |
 | 字集核对 | 无缺字 | — |
-| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 快速层：待补记 | — |
+| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 61779 项通过、1 项失败：test_damage_popups_339「同时三条反应名互不重叠」（UI 飘字随机偏移，与本卡无关；同一提交单跑该套件 3 次均通过 70 项）；非预期 ERROR 只有基线 5 条子窗口独占 | 1 |
 
 ### 未覆盖 / 待验
 
