@@ -756,3 +756,8 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 - [#2271](https://github.com/oZlUche/packsoudc/pull/2271) 核战前退回时进点挂起是否能从正常流程触发拒移后丢战。对照旅程 accepts、战斗指纹、退回信号、实际移动与扣时。分清构造状态和玩家可达路径。
 - [#2277](https://github.com/oZlUche/packsoudc/pull/2277) 核同点两笔各扣 30、余额 40 时预览 60 实扣 40。查正式配置可达性、体力同类、多点和读回。区分直接调用终局后等待与正常行程。
 - [#2272](https://github.com/oZlUche/packsoudc/pull/2272) 查正式事件及导入校验有无同族放行却只按原 ID 扣物的组合，分别测原件、只有赐福版和锁定件。以上先复现，不据临时定义断言正式缺陷。
+
+<a id="handoff-342"></a>
+## 12 月 18 日 · 材料供给统计是否清空已有锁定
+
+[MOD-342 开发发现](https://github.com/oZlUche/packsoudc/pull/2291)涉及 [原统计入口](https://github.com/oZlUche/packsoudc/blob/69aabfad4dec59f73cdb70ef3325287d7e78bab5/core/run/calibration/material_supply_survey.gd)。请先在 #1838 隔离副本复现，核实际调用方是否共用物品库。给库预置非空锁定集合，分别用空 hide、部分重叠和互不重叠的 hide，对比统计前、抽样中、正常返回及开局失败后的锁定集合。另以全新副本作对照，比较后续同种子搜索的物品资格。将同局重复搜索已消耗节点的差异单列。先区分工具输入约定、退出时的状态恢复与玩家可达影响，暂不改掉落或解锁规则。
