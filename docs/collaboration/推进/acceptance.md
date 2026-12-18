@@ -2,6 +2,13 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch282"></a>
+## 12 月 18 日 · 地图来源与守卫读回
+
+接 #2197。一线 3 → 3。二线领 MOD-253 后 2 → 3，补 MOD-282。三线领 MOD-276 后 2 → 3，补 MOD-284。四线领 MOD-275 后 2 → 3，补 MOD-283。独立储备 5 → 2（285、286），已预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。交件与独立验收分列。
+
+[#2187](https://github.com/oZlUche/packsoudc/pull/2187) 已补全量自测记录，[#2198](https://github.com/oZlUche/packsoudc/pull/2198) 是二线续接。三线[已答复](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7845174221)。四线 [#2196](https://github.com/oZlUche/packsoudc/pull/2196) 按分支交件记录收件。守卫倒下或增援撤销后只读现状，不重选。关闭布点不追溯撤除既有标记，清除须显式调用。去掉候选后逐出生点到每个核心的可达性已足够，不替代全图校验。种子、守卫、联动、增援和核心登记仅用于候选读回核对，以地图当前状态为准，不另加正式存档来源。必经路只有构造样例，发条沙漏实局未测。
+
 <a id="dispatch276"></a>
 ## 12 月 18 日 · 地图与搜索服务、普通选牌接线
 
