@@ -310,6 +310,35 @@ func _draw_idle_tints() -> void:
 			draw_rect(r, tone, true)
 
 
+## Bag stitching is independent of the board's own seams and drop highlights.
+enum BagGrid { OFF, ALWAYS, DRAG }
+var bag_grid: BagGrid = BagGrid.OFF:
+	set(value):
+		bag_grid = value
+		queue_redraw()
+
+
+func _draw_bag_stitches() -> void:
+	var scale_px := float(cell_px) / 60.0
+	var weight := maxf(1.0, scale_px)
+	var alpha := 0.21 if bag_grid == BagGrid.ALWAYS else 0.42
+	var thread := Color(0.99, 0.88, 0.67, alpha)
+	var recess := Color(0.12, 0.06, 0.035, alpha)
+	for bag in inventory.bags():
+		for offset in bag.cells():
+			var cell: Vector2i = bag.origin + offset
+			for side: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
+				if inventory.bag_at(cell + side) != bag.uid:
+					continue
+				var next := cell_origin_px(cell + side)
+				var along := Vector2(side.y, side.x)
+				var start := next + along * (4.0 * scale_px)
+				var end := next + along * (cell_px - 4.0 * scale_px)
+				var shift := Vector2(side) * weight * 0.5
+				draw_dashed_line(start - shift, end - shift, recess, weight, 4.0 * scale_px)
+				draw_dashed_line(start + shift, end + shift, thread, weight, 4.0 * scale_px)
+
+
 func _draw_footprints() -> void:
 	for bag in inventory.bags():
 		var b := bag as ItemInstance
@@ -722,6 +751,8 @@ func _draw() -> void:
 			self, bag_cells, bag_anchor, cell_px, Names.of(b.def), font, 11, Color("79839a")
 		)
 
+	if bag_grid == BagGrid.ALWAYS or (bag_grid == BagGrid.DRAG and footprints):
+		_draw_bag_stitches()
 	if idle_tint:
 		_draw_idle_tints()     # 299：平时每格垫一层稀有度底色，压在图下面；拿起时也留着，239 那层再叠在图上（作者 12-05 调亮后，拿起不能反而变淡）
 	# 物品。休眠的信仰道具（8-4：不是激活的那个信仰）画灰、标「休眠」
