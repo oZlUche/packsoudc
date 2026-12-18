@@ -281,7 +281,7 @@ func _draw() -> void:
 	var regular := UiPalette.cjk_font()
 	var bold := UiPalette.cjk_font_bold()
 	var label := _color("label", UiTheme.INK)
-	var dim := _color("dim", UiTheme.INK_SOFT)
+	var dim := Color("efc986")
 	for g in _groups:
 		var top := float(g["top"])
 		draw_string(bold, Vector2(LABEL_X, top + 16.0), String(g["label"]), HORIZONTAL_ALIGNMENT_LEFT, -1, GROUP_PX, dim)
@@ -289,6 +289,8 @@ func _draw() -> void:
 	for i in _rows.size():
 		var r: Dictionary = _rows[i]
 		var top := float(r["top"])
+		if i % 2 == 1:
+			draw_rect(Rect2(RULE_X.x, top, RULE_X.y - RULE_X.x, ROW_H), Color(1, 0.91, 0.76, 0.045))
 		if i == _hover:
 			draw_rect(Rect2(RULE_X.x, top, RULE_X.y - RULE_X.x, ROW_H), Color(1, 1, 1, 0.08))
 		var base_y := top + 15.0

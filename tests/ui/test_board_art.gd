@@ -82,7 +82,9 @@ static func frame_loot_screen(t: TestCase, root: Window) -> void:
 	var board: GridInventory = f.run.board
 	var pb := pp + CS.FRAME_BLEED
 	t.eq(screen._player_frame.size, Vector2(board.size) * 60.0 + Vector2(pb, pb) * 2.0, "背包外框大小 = 格子 + 两边")
-	# 铜面板三屏：外框换 frames_dark（生皮 cells_offset 40、素皮带 24），面板四边 48、中缝 200（loot_v3）
+	# 铜面板三屏：外框换 frames_dark（生皮 cells_offset 40、素皮带 24），面板四边 48、中缝 96（loot_v3）
+	t.check(screen._loot_frame.get_global_rect().end.x < screen._player_frame.global_position.x, "左右外框分离")
+	t.check(not screen._inv.board_view.idle_tint, "搜索屏沿用玩家棋盘底色")
 	var loot := Vector2(6, 4) * 60.0 + Vector2(lp, lp) * 2.0
 	var player := Vector2(maxi(CharacterDef.BOARD_MAX_W, board.size.x), board.size.y) * 60.0 + Vector2(pp, pp) * 2.0     # 255 补充一：背包那块位子按九格
 	var take_mid := -(CS.TAKE_AT.y + CS.TAKE_INSET + CS.TAKE_VISIBLE * 0.5)
@@ -91,7 +93,7 @@ static func frame_loot_screen(t: TestCase, root: Window) -> void:
 			CS.TOP + player.y - pp + CS.STRIP_GAP + screen._strip.strip_height() * 0.5 + take_mid)))     # 216：数值栏中线对「全部拾取」
 	t.eq(screen.panel_size(), want, "面板宽高按格子算（%s）" % want)
 	if board.size == Vector2i(8, 6):
-		t.eq(want, Vector2(1292, 566), "255 补充一：背包位子九格 + 6 列容器 = 1292 × 566（七、八、九格的背包一样大）")
+		t.eq(want, Vector2(1188, 566), "255 补充一：背包位子九格 + 6 列容器 = 1188 × 566（七、八、九格的背包一样大）")
 	t.eq(screen.overlay_frame().custom_minimum_size, want, "铜面板按它定大小")
 	var side: Vector2 = screen._minimize_btn.custom_minimum_size
 	var off: Vector2 = screen._stage.global_position - screen.overlay_frame().global_position

@@ -11,6 +11,11 @@ const LANGS: Array[String] = ["zh", "en"]
 static var lang: String = "zh"
 
 const TEXT := {
+	"pack.stamina": {"zh": "耐力消耗", "en": "Stamina use"},
+	"pack.damage": {"zh": "预计 DPS", "en": "Est. DPS"},
+	"pack.sources": {"zh": "输出道具 %d 件", "en": "DPS items: %d"},
+	"pack.attributes": {"zh": "角色属性", "en": "Attributes"},
+	"pack.body": {"zh": "身体部位", "en": "Body regions"},
 	"trial.open": {"zh": "试摆", "en": "Try layout"},
 	"trial.title": {"zh": "背包试摆", "en": "Plan your layout"},
 	"trial.hint": {"zh": "拖动或框选 · 滚轮旋转 · 右键取消 · 移到下方暂存", "en": "Drag or box-select · Wheel to rotate · Right-click to cancel · Drop below to set aside"},

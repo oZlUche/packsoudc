@@ -25,7 +25,7 @@ const KIND_TAG_X := 24.0
 ## 铜面板：边框 32 + 离内沿 16（作者 16:22「两边组件离边远一点」），没有标题条
 const EDGE := 48.0
 const TOP := 48.0
-const MID := 200.0
+const MID := 96.0
 ## 背包外框下沿到面板下沿；容器外框下沿到「全部拾取」看得见的上沿；「全部拾取」切图的左上角离面板左下角
 const BELOW_PLAYER := 48.0
 const ABOVE_TAKE := 40.0
@@ -82,7 +82,7 @@ func open(payload: Dictionary) -> void:
 	_kind = frame_kind_of(_session != null, chest, ChestPlacer.rarity_of(_session.node) if chest else 0, _boss)
 	_loot_frame = _nine(_kind)
 	_stage.add_child(_loot_frame)
-	_player_frame = _nine("player")
+	_player_frame = BoardFrame.player_frame()
 	_stage.add_child(_player_frame)
 
 	_loot = LootView.new()
@@ -114,9 +114,9 @@ func open(payload: Dictionary) -> void:
 	BoardFrame.mark(_loot, _loot_frame, BoardFrame.dark_seams())     # 227：外框是上面那张铜面板深色框
 	_inv = _mount_bag(_stage, _loot, _container, "")     # 084：棋盘上双击 → 放回容器；回话不显示（作者 21:16 删了那一行）
 	_strip = _inv.detach_strip()     # 216：数值栏摆到「全部拾取」那一行
-	_strip.use_inlay(false)     # 铜面板：152 宽嵌槽签、浅字
+	_strip.use_player_row()
 	_stage.add_child(_strip)
-	BoardFrame.mark(_inv.board_view, _player_frame, BoardFrame.dark_seams())
+	BoardFrame.dress_player(_inv.board_view, _player_frame)
 	_stage.move_child(_inv, _player_frame.get_index() + 1)
 	# 084：容器里双击 → 试着放进背包（没空间就到地上）；没亮的不动。
 	# 玩家自己的东西放回容器不会变成「未知」：LootView 把绑定之后才出现的都当亮过
@@ -202,7 +202,7 @@ func _corner(art: String, fallback: String, tip: String, on_press: Callable) -> 
 	return b
 
 
-## 这一屏的面板该多大：左右各 [constant EDGE]，中间 [constant MID]；高取两边要的较大的那个（8 列背包 + 6 列容器 = 1188 × 526）
+## 这一屏的面板该多大：左右各 [constant EDGE]，中间 [constant MID]；高取两边要的较大的那个（8 列背包 + 6 列容器 = 1188 × 566）
 func panel_size() -> Vector2:
 	var lp := frame_pad(_kind)
 	var pp := frame_pad("player")

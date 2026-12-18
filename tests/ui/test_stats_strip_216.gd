@@ -108,14 +108,16 @@ static func frame_bag_window(t: TestCase, root: Window) -> void:
 		var dv := win.divider_v()
 		t.eq([dv[0], dv[1].x], [Vector2(660.0 + extra.x, 66.0), 660.0 + extra.x], "竖分隔线在 x 660、从 y 66 起")
 		t.eq(win.nameplate.position, Vector2(686.0 + extra.x, 78.0), "名牌在右栏 (686, 78)")
-		t.check((win.nameplate.size * win.nameplate.scale - Vector2(272, 112) * BagWindow.PLATE_SCALE).length() < 0.5, "381：名牌缩到 72%%（%s）" % str(win.nameplate.size * win.nameplate.scale))
-		t.check((win.card.position - Vector2(686.0 + extra.x, 78.0 + 112.0 * BagWindow.PLATE_SCALE + BagWindow.CARD_GAP)).length() < 0.5, "381：角色卡紧跟在缩小的名牌下面（%s）" % str(win.card.position))
+		t.check((win.nameplate.size * win.nameplate.scale - Vector2(272, 112) * BagWindow.PLATE_SCALE).length() < 0.5, "名牌对齐属性卡（%s）" % str(win.nameplate.size * win.nameplate.scale))
+		t.check((win.card.position - Vector2(686.0 + extra.x, 78.0 + 112.0 * BagWindow.PLATE_SCALE + BagWindow.CARD_GAP)).length() < 0.5, "381：角色卡紧跟在名牌下面（%s）" % str(win.card.position))
 		t.check(win.card.row(0).has("value") and win.card.passive_names().size() > 0, "角色卡有数、有被动")
 		t.check(win.control_rect(&"character_card").has_area(), "教程能指角色卡")
 		var strips: Array = win.find_children("*", "StatsStrip", true, false)
 		t.eq(strips.size(), 1, "棋盘下一条数值栏")
 		if strips.size() == 1:
 			var s := strips[0] as StatsStrip
+			t.check(s.get_global_rect().end.y <= win.get_global_rect().end.y, "数值栏完整显示在窗内")
+			t.check(not inv.board_view.idle_tint, "整理时保留包底原色")
 			var box := s.get_parent() as MarginContainer
 			var col := box.get_parent() as VBoxContainer if box != null else null
 			t.check(col != null and col == inv.nine.get_parent() and box.get_index() == inv.nine.get_index() + 1, "数值栏紧跟在棋盘（九格位子）下面")

@@ -51,8 +51,8 @@ var _view_btns: Dictionary = {}
 ## 381：页签离棋盘框左边多远、压进框上沿多少
 const VIEWS_INSET := 18.0
 const VIEWS_OVERLAP := 4.0
-## 381：名牌缩到原来的 72%，下面的角色卡列全属性；名牌和卡之间隔多远
-const PLATE_SCALE := 0.72
+## 381：名牌与角色卡等宽，下面的角色卡列全属性；名牌和卡之间隔多远
+const PLATE_SCALE := 1.0
 const CARD_GAP := 10.0
 ## 388：神恩栏离角色卡那一栏多远
 const FAVOR_GAP := 20.0
@@ -91,18 +91,16 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 	_grip(grip)
 	_canvas.add_child(grip)
 
-	var fs: Dictionary = _spec["board_frame"]
-	frame = UiTheme.nine_rect(EventImage.load_texture(ART_DIR + String(fs.get("file", "frame_player_72.png"))), int(fs.get("margin", 54)), NinePatchRect.AXIS_STRETCH_MODE_TILE)
-	frame.name = "Frame_player"
+	frame = BoardFrame.player_frame()
 	_canvas.add_child(frame)
 
 	panel = InventoryPanelScript.new()
 	panel.cell_px = float(_spec["cell"])
 	panel.hint_sink = hint_sink
 	panel.setup(run, font, drag)
-	BoardFrame.mark(panel.board_view, frame, BoardFrame.brown_seams())     # 227：外框是上面那张 72 px 皮带框；作者 10-27：内垫统一战斗那块棕
+	BoardFrame.dress_player(panel.board_view, frame)
 	if panel.strip != null:
-		panel.strip.use_stone()     # 385：三枚属性签换浅石小格
+		panel.strip.use_player_row()
 	panel.hold_nine()     # 255 补充一：棋盘坐进九格宽的位子，窗不随棋盘宽窄变
 	_canvas.add_child(panel)
 
@@ -361,6 +359,11 @@ func view_mode() -> StringName:
 
 ## 223：棋盘右边一条竖线（跟着棋盘右移、下端跟着窗长；232：标题行下那条横线不画，翻盖下沿就是分隔）
 func _draw_divider() -> void:
+	var font := UiPalette.cjk_font_bold()
+	if nameplate != null:
+		_canvas.draw_string(font, Vector2(nameplate.position.x, 49), UiText.t("pack.attributes"), HORIZONTAL_ALIGNMENT_CENTER, 272, 19, UiTheme.INK)
+	if body_board != null:
+		_canvas.draw_string(font, Vector2(body_board.position.x, 49), UiText.t("pack.body"), HORIZONTAL_ALIGNMENT_CENTER, body_board.size.x, 19, UiTheme.INK)
 	var v := divider_v()
 	_canvas.draw_line(v[0], v[1], DIVIDER_COLOR, DIVIDER_W)
 	for tip in v:

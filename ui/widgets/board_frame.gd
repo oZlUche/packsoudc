@@ -195,3 +195,15 @@ static func seams_of(p_kind: String) -> Dictionary:
 	var d := light_seams()
 	d.merge(piece(p_kind, false).get("seams", {}), true)
 	return d
+
+## 整理窗和搜索屏共用同一张玩家棋盘。底布由九宫格提供，保留裸格的接缝。
+static func player_frame() -> NinePatchRect:
+	var frame := UiTheme.nine_rect(preload("res://assets/ui/board/player_leather.png"), 34, NinePatchRect.AXIS_STRETCH_MODE_STRETCH)
+	frame.name = "Frame_player"
+	return frame
+
+
+static func dress_player(view: InventoryView, frame: NinePatchRect) -> void:
+	view.idle_tint = false
+	mark(view, frame, {"seam":"301b11", "hi":"e1b581", "seam_alpha":0.55,
+		"hi_alpha":0.25, "empty_alpha":0.25, "seam_w":1.0, "hi_offset":1.0})
