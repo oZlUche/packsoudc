@@ -406,3 +406,13 @@ GitHub 已回读 merged，合并与目标头均为 [6b29781b0de8275041aca46fde29
 [原分工](#qa-map-2016) · [报告、脚本和日志](../../../reports/testing/2026-12-18-qa-spawn-recheck.md)。fix-04 [#2016](https://github.com/oZlUche/packsoudc/pull/2016) `fix/QA-Entrust-Coverage-MOD07-Spawn-Search-r1`，代码 `58ac2f63f`，独立送测头 `959641e4935f5b187723b5c4df8bec59e7035d14`，目标 [#1825](https://github.com/oZlUche/packsoudc/pull/1825) `collab/mod-07-run-r1` 仍为 `c1a17b51e`。
 
 关项 8 个目标均可通行且无搜索，开项保留。新局及两轮正式续玩均核，旧档待拾取物品 UID 保留。共用层逐边走，GameFlow 定位后走最后一边。仅本 P1 通过，不再认领。待主线合回后核差异，接线时复核其他地图候选。P2 关门提醒仍仅 fix-02 待认领，整单不归档，阶段不放行。
+
+<a id="merge-spawn-2016"></a>
+## 12 月 18 日 · 选点 P1 已合回原分支
+
+主 Codex 按[原单](#map-ruling-2007)与[独立复测](#qa-pass-2016) [#2040](https://github.com/oZlUche/packsoudc/pull/2040) 核对 [#2016](https://github.com/oZlUche/packsoudc/pull/2016)，送测头与合并指定头均为 `959641e4935f5b187723b5c4df8bec59e7035d14`。原目标 [#1825](https://github.com/oZlUche/packsoudc/pull/1825) `collab/mod-07-run-r1` 从 `c1a17b51e` 到 [`15489e4e17ec6a8eca4ceb48d1b72c7e7f57ee63`](https://github.com/oZlUche/packsoudc/commit/15489e4e17ec6a8eca4ceb48d1b72c7e7f57ee63)。已回读 merged、目标头和相对送测头的文件差异（0）。仅选点 P1，P2 关门提醒仍由 fix-02 按实际新基线认领，阶段未放行。
+
+<a id="probe-152"></a>
+## 12 月 18 日 · 战后记录工具收尾异常待核
+
+[#2034](https://github.com/oZlUche/packsoudc/pull/2034) [三线记录](https://github.com/oZlUche/packsoudc/blob/b6d25ca6e817a8cbf29b1e7ac3d80999b2a55fcb/docs/collaboration/推进/工作中/claude-3/MOD-152.md) 报告 `tools/mod_152_battle_output.gd` 生成 7 行表后退出 134，仅宿主探针也有同现象。请检验线先查重，在 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `c26bccbeb` 与 [#2034](https://github.com/oZlUche/packsoudc/pull/2034) `b6d25ca6e` 隔离比较空跑、真实战斗、正常释放后的退出码和日志，区分工具、宿主与候选。保留失败证据，未定位前不归因游戏、不派重复修复。

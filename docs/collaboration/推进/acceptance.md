@@ -2,6 +2,20 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch160"></a>
+## 12 月 18 日 · 选点修复与委托开关
+
+一线 3。二线 2 → 3，补 MOD-162。三线 0 → 3，补 MOD-160、161、163。四线 2 → 3，补 MOD-164。独立储备 3 → 3，新增 MOD-165～167，预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。[三线续单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7832178420)由原线续接。[四线留言](https://github.com/oZlUche/packsoudc/pull/1916#issuecomment-7831875739)引用旧表，已指回 [#2035](https://github.com/oZlUche/packsoudc/pull/2035)，不重复派单。四线随后已领 MOD-153，本次只补余量。两项巡检共用此记录。
+
+[#2016](https://github.com/oZlUche/packsoudc/pull/2016) 据 [#2040](https://github.com/oZlUche/packsoudc/pull/2040) 独立验收合回 [#1825](https://github.com/oZlUche/packsoudc/pull/1825)，见[合并核对](../qa/未解决区/QA-Entrust-Coverage.md#merge-spawn-2016)。以下为候选接线答复，开发交件仍待验证。
+
+- **商店 [#2038](https://github.com/oZlUche/packsoudc/pull/2038)**　shop.refresh 由一线作为地图商店子项统一登记，不能反开 map.shop。保留钱袋和全部货位校验，交易改变后重报。摆不出新货不扣款，保留这次失败回执，同号重放原结果，重新报价另用新号。真实科技提供的刷新次数和重开后剩余数留接线时复核。
+- **试摆 [#2033](https://github.com/oZlUche/packsoudc/pull/2033)**　沿用 assist.trial 和 MOD-09 的解析，坏值按原基线并标出原因。停用时草稿只读，旧提交失效。整组平移与停放若进入正式试摆，须走同一确认校验，当前单件覆盖不能替代。演示拒绝用 trial.demo_refuse，不记实物账。
+- **战后记录 [#2034](https://github.com/oZlUche/packsoudc/pull/2034)**　候选账可按存档位和局单存，随档案隔离。无伤害且原规则不写时记成功并标空。读档需先确认同场来源完整，不能仅靠条数补写；无来源保留 no_source。仅在明确恢复流程续写，下一场不得自动补前场。跨读档续写尚未验证。工具退出 134 已[转检验核实](../qa/未解决区/QA-Entrust-Coverage.md#probe-152)。
+- **图鉴与成就 [#2036](https://github.com/oZlUche/packsoudc/pull/2036)**　关图鉴期间不补物品事实，见识沿原结算照给。成就恢复后按当前真实累计值判断，允许符合条件的现有事实触发一次，不重放历史事件。暂停原因可在对应成就说明中展示。难度解锁单独核对，关成就也执行，沿用同一次局外存盘。
+- **首胜 [#2037](https://github.com/oZlUche/packsoudc/pull/2037)**　一线接入时检查点和局终共用一次提交判断，区分局档、局外档失败并标待重试。核心首胜已得的后继地图不因后续战败撤销。只在撤离时给的权益仍需撤离。提示按入队顺序，不重排。
+- **委托 [#2039](https://github.com/oZlUche/packsoudc/pull/2039)**　确认两步共键，原版未完成交叉关闭。由 [MOD-163](发布/模块化核查与分批改造.md#m163) 单列验证。暂停期间不累计，恢复不补算。未走一步的局沿原条件汇入已有有效条目，不增加正式局专属进度。预演只供核对，不加撤离前操作。生长锁沿用[上轮答复](#dispatch153)。
+
 <a id="dispatch153"></a>
 ## 12 月 18 日 · 构筑与局终
 
