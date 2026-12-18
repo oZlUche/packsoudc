@@ -1,0 +1,74 @@
+===== scale105.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_171_scaling、test_mod_199_resume_scaling」的套件：2 个
+最慢套件（仅计方法执行时间）
+  10472.1 ms  100 项  res://tests/run/test_mod_171_scaling.gd
+  7469.4 ms  64 项  res://tests/run/test_mod_199_resume_scaling.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  164 项断言，2 个套件，耗时 18945 ms
+======================================================
+WARNING: 44016 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4267 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== route105on.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+mode=on start four=1.50/1.30/1.40/1.25 core=0 map_core=2.10
+spawn=2 ok=true
+  step -> 13  screen=2 over=false phase=1 four=1.50/1.30/1.40/1.25
+save=true
+resume 1 load=true four=1.50/1.30/1.40/1.25
+  step -> 41  screen=2 over=false phase=1 four=1.50/1.30/1.40/1.25
+save=true
+resume 2 load=true four=1.50/1.30/1.40/1.25
+  step -> 46  screen=7 over=false phase=1 four=1.50/1.30/1.40/1.25
+save=true
+at core=true pos=0 screen=11 four=1.50/1.30/1.40/1.25
+preview  mults={ "hp_mult": 2.1, "stamina_mult": 1.3, "speed_mult": 1.25 } stats={ "spec_max_hp": 8820000, "max_hp": 420.0, "max_stamina": 130.0, "regen_stamina": 13.0, "haste": 87500 }
+compile  hp=2.10 speed=1.25 stats={ "spec_max_hp": 8820000, "max_hp": 420.0, "max_stamina": 130.0, "regen_stamina": 13.0, "haste": 87500 }
+battle   won=true winner=0 duration=218.00s enemy_fired=2811 (12.894/s) first_enemy_fire=0.480s enemy_cd={ 49: 7200, 50: 8000, 51: 4800 }
+end screen=7 over=false
+exit=0
+===== route105bossoff.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+mode=bossoff start four=1.50/1.30/1.00/1.25 core=0 map_core=1.50
+spawn=2 ok=true
+  step -> 13  screen=2 over=false phase=1 four=1.50/1.30/1.00/1.25
+save=true
+resume 1 load=true four=1.50/1.30/1.00/1.25
+  step -> 41  screen=2 over=false phase=1 four=1.50/1.30/1.00/1.25
+save=true
+resume 2 load=true four=1.50/1.30/1.00/1.25
+  step -> 46  screen=7 over=false phase=1 four=1.50/1.30/1.00/1.25
+save=true
+at core=true pos=0 screen=11 four=1.50/1.30/1.00/1.25
+preview  mults={ "hp_mult": 1.5, "stamina_mult": 1.3, "speed_mult": 1.25 } stats={ "spec_max_hp": 6300000, "max_hp": 420.0, "max_stamina": 130.0, "regen_stamina": 13.0, "haste": 87500 }
+compile  hp=1.50 speed=1.25 stats={ "spec_max_hp": 6300000, "max_hp": 420.0, "max_stamina": 130.0, "regen_stamina": 13.0, "haste": 87500 }
+battle   won=true winner=0 duration=177.00s enemy_fired=2279 (12.876/s) first_enemy_fire=0.480s enemy_cd={ 49: 7200, 50: 8000, 51: 4800 }
+end screen=7 over=false
+exit=0
+===== route105speedoff.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+mode=speedoff start four=1.50/1.30/1.40/1.00 core=0 map_core=2.10
+spawn=2 ok=true
+  step -> 13  screen=2 over=false phase=1 four=1.50/1.30/1.40/1.00
+save=true
+resume 1 load=true four=1.50/1.30/1.40/1.00
+  step -> 41  screen=2 over=false phase=1 four=1.50/1.30/1.40/1.00
+save=true
+resume 2 load=true four=1.50/1.30/1.40/1.00
+  step -> 46  screen=7 over=false phase=1 four=1.50/1.30/1.40/1.00
+save=true
+at core=true pos=0 screen=11 four=1.50/1.30/1.40/1.00
+preview  mults={ "hp_mult": 2.1, "stamina_mult": 1.3, "speed_mult": 1.0 } stats={ "spec_max_hp": 8820000, "max_hp": 420.0, "max_stamina": 130.0, "regen_stamina": 10.4, "haste": 70000 }
+compile  hp=2.10 speed=1.00 stats={ "spec_max_hp": 8820000, "max_hp": 420.0, "max_stamina": 130.0, "regen_stamina": 10.4, "haste": 70000 }
+battle   won=true winner=0 duration=213.00s enemy_fired=2203 (10.343/s) first_enemy_fire=0.600s enemy_cd={ 49: 9000, 50: 10000, 51: 6000 }
+end screen=7 over=false
+exit=0
