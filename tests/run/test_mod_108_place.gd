@@ -156,8 +156,18 @@ static func run_notify(t: TestCase) -> void:
 	var n96: Dictionary = off[1]["notices"]
 	t.eq([n96.size(), Mod96Commit.pending(off[1]).size(), n96.values().all(func(n: Dictionary) -> bool: return bool(n.get("muted", false)))], [2, 0, true], "关演出：两条留档、标 muted、不待发")
 	t.eq(bool(off[2]["done"]["e7"]["show"]), false, "批上记演出关")
+	# 补件（四线 #1983）：兼容旧 sent 去重；另记 muted 原因；统计不算已展示
+	t.eq(n96.values().map(func(n: Dictionary) -> Array: return [bool(n.get("sent", false)), String(n.get("muted_why", ""))]), [[true, P.MUTED_SHOW_OFF], [true, P.MUTED_SHOW_OFF]], "muted 条仍 sent（原件去重）、另记原因")
+	t.eq(P.stats(off[1], "e7"), {"shown": 0, "muted": 2, "pending": 0, "why": {P.MUTED_SHOW_OFF: 2}}, "统计：关演出两条不算已展示")
+	t.eq(P.stats(on[1], "e7"), {"shown": 2, "muted": 0, "pending": 0, "why": {}}, "统计：演出开两条已展示")
+	var old96: Dictionary = off[1].duplicate(true)
+	for nk in old96["notices"]:
+		(old96["notices"][nk] as Dictionary).erase("muted_why")
+	t.eq(P.stats(old96)["why"], {"legacy": 2}, "旧档只有 muted：照不算已展示，原因记 legacy")
+	t.eq(Mod96Commit.pending(old96).size(), 0, "旧档：原件按 sent 去重，不追播")
 	var later := P.settle(boff, db, off[5], off[1], off[2], off[4], T96._f("e7"), off[3], {"ground": goff, "show": true, "send": T96._sender({})})
 	t.eq([later["why"], later["sent"]], [P.PREFIX + P.X_DONE, 0], "演出开回来再读这场：不追播")
+	t.eq(P.stats(off[1], "e7")["shown"], 0, "开回来后统计仍不算已展示")
 	t.eq(P.board_digest(bon).map(func(x: Dictionary) -> Array: return [x["def"], x["at"], x["charges"]]), P.board_digest(boff).map(func(x: Dictionary) -> Array: return [x["def"], x["at"], x["charges"]]), "实物一样")
 	t.eq(P.ground_digest(gon).size(), P.ground_digest(goff).size(), "地面一样")
 	# 回调失败：先失败两次

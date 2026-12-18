@@ -5,6 +5,8 @@
 ## 账本 book = {v, done: {战斗号: 批}, busy: 正在结算的战斗号}；批 = {battle, rows: [安置行], board: 摘要, ground: 摘要, honor, wear, show}
 ## dispatch116：安置行只存稳定标识与前后状态（before / after = {def, charges}），名字在显示时由 [method label] 翻译；
 ## 演出关着结算的那一场，破损通知标成 muted（留在 MOD-96 回执本里可查），以后演出开回来也不追播。
+## 补件（acceptance 四线 #1983）：muted 条仍带 sent = true（兼容 MOD-96 原件按 sent 去重，不改原件），另记 muted_why；
+## 统计（[method stats]）里 muted 不算已展示。
 class_name Mod108Place
 extends RefCounted
 
@@ -13,6 +15,7 @@ const X_DONE := "done"
 const X_BUSY := "busy"
 const X_CHECK := "check"           # 写完对不上（安置行与容器不一致）：整批退回
 const X_OFF := "commit_off"        # MOD-96 一致提交关着：原 MOD-08 逐件写，没有批结果可交
+const MUTED_SHOW_OFF := "show_off" # muted_why：结算那一场演出关着
 
 const BLOCKED := [
 	{"at": "Mod96Commit.commit receipt.broken", "need": "rows carry no ground index, no kept-name and no container digest; MOD-108 builds the placement batch from the real board and ground after the commit"},
@@ -86,13 +89,13 @@ static func settle(board: GridInventory, db: ItemDatabase, cfg: Mod96Config, boo
 	var ground: ItemStash = opts.get("ground") as ItemStash
 	var send: Callable = opts.get("send", Callable())
 	var show := bool(opts.get("show", true))
+	if not cfg.on(Mod96Keys.COMMIT):     # 关批处理：走原逐件写；批处理过的场由原事件账拦下，不双写
+		return {"why": PREFIX + X_OFF, "original": Mod96Commit.commit(board, db, cfg, book96, opening, f, applied, Callable(), {"ground": ground})}
 	if (book["done"] as Dictionary).has(ev):
 		var sent := _notify(book96, show, send)
 		return {"why": PREFIX + X_DONE, "batch": (book["done"][ev] as Dictionary).duplicate(true), "sent": sent}
 	if ev != "" and String(book["busy"]) == ev:
 		return {"why": PREFIX + X_BUSY}
-	if not cfg.on(Mod96Keys.COMMIT):
-		return {"why": PREFIX + X_OFF, "original": Mod96Commit.commit(board, db, cfg, book96, opening, f, applied, Callable(), {"ground": ground})}
 	var charges := {}
 	for raw in board.items():
 		var inst := raw as ItemInstance
@@ -158,10 +161,30 @@ static func settle(board: GridInventory, db: ItemDatabase, cfg: Mod96Config, boo
 		for nk in book96["notices"]:
 			var note: Dictionary = book96["notices"][nk]
 			if String(note.get("battle", "")) == ev and not bool(note.get("sent", false)):
-				note["sent"] = true
+				note["sent"] = true      # 兼容 MOD-96 原件去重：不再发
 				note["muted"] = true
+				note["muted_why"] = MUTED_SHOW_OFF
 	var n := _notify(book96, show, send)
 	return {"why": "", "batch": batch.duplicate(true), "sent": n}
+
+
+## 通知统计（只读）：shown = 真发出去的（sent 且非 muted）；muted = 关演出不播的（旧档只有 muted 没有原因 = 记 "legacy"）；
+## pending = 还没发的。[param battle] 非空 = 只算那一场
+static func stats(book96: Dictionary, battle: String = "") -> Dictionary:
+	var out := {"shown": 0, "muted": 0, "pending": 0, "why": {}}
+	for nk in book96.get("notices", {}):
+		var note: Dictionary = book96["notices"][nk]
+		if battle != "" and String(note.get("battle", "")) != battle:
+			continue
+		if bool(note.get("muted", false)):
+			out["muted"] = int(out["muted"]) + 1
+			var why := String(note.get("muted_why", "legacy"))
+			out["why"][why] = int(out["why"].get(why, 0)) + 1
+		elif bool(note.get("sent", false)):
+			out["shown"] = int(out["shown"]) + 1
+		else:
+			out["pending"] = int(out["pending"]) + 1
+	return out
 
 
 static func _notify(book96: Dictionary, show: bool, send: Callable) -> int:
