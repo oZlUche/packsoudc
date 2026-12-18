@@ -75,10 +75,20 @@ static func _no(s: Dictionary, why: String) -> Dictionary:
 
 
 #region 升级（交 MOD-31）
+## Fight lock (QA-Entrust-Coverage MOD-52): from a successful [method start] to [method end_fight] no upgrade request may
+## change what is held. Only what the ledger already settled is answered, read-only: reopening an upgrade that exists, and
+## the same request on an upgrade already picked. Everything else is refused with [constant WHY_IN_FIGHT], state untouched
+## (held copies, upgrades still waiting, the ledger and the random stream); a waiting upgrade stays waiting for after the fight.
+static func _locked(s0: Dictionary) -> bool:
+	return not (s0["fight"] as Dictionary).is_empty()
+
+
 static func open_up(s0: Dictionary, cfg: Variant, up_id: String, ctx: Dictionary = {}) -> Dictionary:
 	var m: Variant = _dep(LEDGER31)
 	if m == null or cfg == null or (s0["ledger"] as Dictionary).is_empty():
 		return _no(s0, WHY_NO_LEDGER)
+	if _locked(s0) and not ((s0["ledger"] as Dictionary).get("ups", {}) as Dictionary).has(up_id):
+		return _no(s0, WHY_IN_FIGHT)
 	return _wrap(s0, m.open_up(s0["ledger"], cfg, up_id, ctx))
 
 
@@ -86,6 +96,10 @@ static func pick(s0: Dictionary, cfg: Variant, up_id: String, card: String, req:
 	var m: Variant = _dep(LEDGER31)
 	if m == null or cfg == null or (s0["ledger"] as Dictionary).is_empty():
 		return _no(s0, WHY_NO_LEDGER)
+	if _locked(s0):
+		var rec: Dictionary = ((s0["ledger"] as Dictionary).get("ups", {}) as Dictionary).get(up_id, {})
+		if req == "" or String(rec.get("state", "")) != "picked" or String(rec.get("req", "")) != req:
+			return _no(s0, WHY_IN_FIGHT)
 	return _wrap(s0, m.pick(s0["ledger"], cfg, up_id, card, req, ctx))
 
 
@@ -93,6 +107,8 @@ static func skip(s0: Dictionary, up_id: String) -> Dictionary:
 	var m: Variant = _dep(LEDGER31)
 	if m == null or (s0["ledger"] as Dictionary).is_empty():
 		return _no(s0, WHY_NO_LEDGER)
+	if _locked(s0):
+		return _no(s0, WHY_IN_FIGHT)
 	return _wrap(s0, m.skip(s0["ledger"], up_id))
 
 
