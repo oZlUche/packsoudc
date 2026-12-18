@@ -14,6 +14,8 @@ signal notice(text: String)
 
 ## 这一局从仓库带进来的道具总价值（094；超带换倒计时看它）。开局由 `module_inputs[&"countdown"]["carry_value"]` 给
 var carry_value: int = 0
+## 上一次看到的剩余步数（只在内存里，不存档）：判断这一步是不是「跨过」关门线。开局、读档、恢复倒计时时重设，-1 = 还没看过
+var _seen_left := -1
 
 
 ## 这一局的倒计时模块（没装返回 null）
@@ -42,6 +44,7 @@ func install(run: RunState) -> void:
 func pause_changed() -> void:
 	if not paused and _run != null and _run.chapter != null and _run.chapter.closing_extract and closing_extract_id() < 0:
 		PaidExtracts.mark_closing(_run.map, limit())
+	_seen_left = left() if _run != null else -1     # 读档已关、关闭或暂停期间跨过的都不补播
 
 
 ## 这一局的倒计时总数（行动点）；0 = 没有
@@ -178,8 +181,11 @@ func _on_stepped(_node_id: int, _reason: StringName) -> void:
 	if _run == null or _run.phase != RunState.Phase.ON_MAP or not has_countdown():
 		return
 	var rest := left()
+	var was := _seen_left
+	_seen_left = rest
 	var closing := closing_extract_id()
-	if closing >= 0 and rest == PaidExtracts.closes_at(_run.map.get_node(closing)):
+	var at := PaidExtracts.closes_at(_run.map.get_node(closing)) if closing >= 0 else -1
+	if at >= 0 and was > at and rest <= at:     # 这一步首次由开转关（一步多扣、跨过门槛也算）
 		notice.emit(UiText.t("hud.notice_extract_closed"))     # 186：玩家用语（不写点号）
 	if rest <= 0:
 		_run.fail(&"time_out")
