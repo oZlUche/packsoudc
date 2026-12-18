@@ -1213,4 +1213,5 @@ bash tools/warnings.sh           # 共 0 条
 - 两项历史问题（劈心动画、战斗飘字 339 偶发重叠）按 C 不在本 PR 修，等作者决定。
 - QA-Entrust-Coverage MOD-10 试摆格挡 r1（fix-06）：measure 借本趟 mod08，代码 `ba7612629`，分支 `fix/QA-Entrust-Coverage-MOD10-Trial-Block-r1` → `collab/mod-10-settle-r1`，[简报](2026-12-17-claude-QA-Entrust-Coverage-MOD10-Trial-Block.md)。
 - QA-Entrust-Coverage MOD-10 教程奖励 r1（fix-03，qa-2050）：缺件不发不结清、跳过 / 通关写失败退回、欠件读档补领，代码 `79ff4628a` + `16425ebba`，分支 `fix/QA-Entrust-Coverage-MOD10-Tutorial-Claim-r1` → `collab/mod-10-settle-r1`，[简报](2026-12-18-claude-QA-Entrust-Coverage-MOD10-Tutorial-Claim.md)。
+- QA-Entrust-Coverage MOD-295 网格文本往返 r1（fix-03）：竖向长边压点 / 弧进 [links]，导出前读回核对、表示不了的出生点报点位，代码 `a297814e9`，分支 `fix/QA-Entrust-Coverage-MOD10-Map-Text-r1` → `collab/mod-10-settle-r1`，[简报](2026-12-18-claude-QA-Entrust-Coverage-MOD10-Map-Text.md)。
 - QA-Entrust-Coverage MOD-244 回放上限 r1（fix-06）：上限单降记仅回放用 resource_max，代码 `efd9fbf3c`，分支 `fix/QA-Entrust-Coverage-MOD244-Replay-MaxHP-r1` → `collab/mod-10-settle-r1`，[简报](2026-12-18-claude-QA-Entrust-Coverage-MOD244-Replay-MaxHP.md)。
