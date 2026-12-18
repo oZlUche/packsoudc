@@ -54,7 +54,7 @@
 | `godot --headless --path . --script res://tools/mod_49_load_feint.gd`（配套副本） | 开场 + 两组逐事件回执 + 掷 44 / 45 + 16 组 | 0 |
 | 警告收集（配套副本，手动跑收集端 + `check_scripts.gd`） | 只有基线 3 条 `bake.gd`，本卡 0 | — |
 | 字集核对 | 无缺字（「佯」改「假退」后） | — |
-| `bash tools/test.sh`（快速层，`7f6fe1936` 独立工作树） | 见补记 | — |
+| `bash tools/test.sh`（快速层，`7f6fe1936` 独立工作树） | 通过 63057 项断言、455 个套件；退出码 1 只来自基线（3 条 `bake.gd` + 5 条「child window exclusive」错误） | 1（基线） |
 
 ### 未覆盖 / 待验
 
