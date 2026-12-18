@@ -1,0 +1,417 @@
+===== g2080/key183.gd
+extends SceneTree
+const NS=preload("res://tests/ui/test_node_screens.gd")
+var seen=[]
+func _initialize():call_deferred("probe")
+func probe():
+	var c=NS._content()
+	var kit=NS._kit(c)
+	for kind in [&"shop",&"search"]:
+		var a=NS._seed_with(c,kind,kit.items)
+		var game=load(NS.GAME).instantiate()
+		NS.Support.cleanup("084")
+		game.save_path=NS.SAVE
+		game.meta_path=NS.META
+		game.settings_path=NS.SETTINGS
+		root.add_child(game)
+		var f=game.flow
+		f.chapters=[c.chapter] as Array[ChapterDef]
+		f.player_baseline=CombatantBaseline.with_hp(10000.0)
+		f.screen_changed.connect(func(s,p):seen.append(s))
+		f.begin(c.chapter,kit,a.seed)
+		var map=game.base()
+		if map.rules_open():map.close_rules()
+		map.pick_spawn(a.entry)
+		map.step(a.next)
+		for i in 30:await process_frame
+		if f.screen==GameFlow.Screen.EVENT:game.overlay().proceed()
+		for i in 30:await process_frame
+		var ov=game.overlay()
+		print(kind," ",a," screen=",f.screen," overlay=",ov," map active=",map.can_process())
+		seen.clear()
+		for pressed in [true,false]:
+			var k=InputEventKey.new()
+			k.keycode=KEY_N
+			k.pressed=pressed
+			root.push_input(k)
+			await process_frame
+		print("after N screen=",f.screen," signals=",seen," same=",game.overlay()==ov," shop=",f.run.events.current_shop!=null," search=",f.run.events.current_search!=null)
+		f.to_main_menu()
+		game.queue_free()
+		await process_frame
+	quit()
+===== g2080/keyfix.gd
+extends SceneTree
+const NS=preload("res://tests/ui/test_node_screens.gd")
+var seen=[]
+func _initialize():call_deferred("probe")
+func probe():
+	var c=NS._content()
+	var kit=NS._kit(c)
+	for kind in [&"shop",&"search"]:
+		var a=NS._seed_with(c,kind,kit.items)
+		var game=load(NS.GAME).instantiate()
+		NS.Support.cleanup("084")
+		game.save_path=NS.SAVE
+		game.meta_path=NS.META
+		game.settings_path=NS.SETTINGS
+		root.add_child(game)
+		var f=game.flow
+		f.chapters=[c.chapter] as Array[ChapterDef]
+		f.player_baseline=CombatantBaseline.with_hp(10000.0)
+		f.screen_changed.connect(func(s,p):seen.append(s))
+		f.begin(c.chapter,kit,a.seed)
+		var map=game.base()
+		if map.rules_open():map.close_rules()
+		map.pick_spawn(a.entry)
+		map.step(a.next)
+		for i in 100:await process_frame
+		if game.overlay()!=null and f.screen==GameFlow.Screen.EVENT:game.overlay().proceed()
+		for i in 100:await process_frame
+		var ov=game.overlay()
+		print(kind," ",a," screen=",f.screen," overlay=",ov," map active=",map.can_process())
+		seen.clear()
+		for pressed in [true,false]:
+			var k=InputEventKey.new()
+			k.keycode=KEY_N
+			k.pressed=pressed
+			root.push_input(k)
+			await process_frame
+		print("after N screen=",f.screen," signals=",seen," same=",game.overlay()==ov," shop=",f.run.events.current_shop!=null," search=",f.run.events.current_search!=null)
+		f.to_main_menu()
+		game.queue_free()
+		await process_frame
+	quit()
+===== g2080/keys.gd
+extends SceneTree
+const A=preload("res://tests/run/test_mod_183_overlay_restore.gd")
+const NS=preload("res://tests/ui/test_node_screens.gd")
+var seen=[]
+func _initialize():call_deferred("probe")
+func probe():
+	var c=NS._content()
+	var kit=NS._kit(c)
+	for kind in [&"shop",&"search"]:
+		var a=NS._seed_with(c,kind,kit.items)
+		var game=load(NS.GAME).instantiate()
+		NS.Support.cleanup("084")
+		game.save_path=NS.SAVE
+		game.meta_path=NS.META
+		game.settings_path=NS.SETTINGS
+		root.add_child(game)
+		var f=game.flow
+		f.chapters=[c.chapter] as Array[ChapterDef]
+		f.player_baseline=CombatantBaseline.with_hp(10000.0)
+		f.screen_changed.connect(func(s,p):seen.append(s))
+		f.begin(c.chapter,kit,a.seed)
+		var map=game.base()
+		if map.rules_open():map.close_rules()
+		map.pick_spawn(a.entry)
+		map.step(a.next)
+		for i in 45:await process_frame
+		if game.overlay()!=null and f.screen==GameFlow.Screen.EVENT:A._into_search(TestCase.new(),f)
+		for i in 45:await process_frame
+		var ov=game.overlay()
+		print(kind," ",a," screen=",f.screen," overlay=",ov," map active=",map.can_process())
+		for phase in ["visible","hidden","again"]:
+			if phase=="hidden":print("minimize=",f.hide_overlay())
+			print(phase," before=",f.screen," possible=",f.can_reopen())
+			seen.clear()
+			for pressed in [true,false]:
+				var k=InputEventKey.new()
+				k.keycode=KEY_N
+				k.pressed=pressed
+				root.push_input(k)
+				await process_frame
+			print("after N screen=",f.screen," signals=",seen," same=",game.overlay()==ov," shop=",f.run.events.current_shop!=null," search=",f.run.events.current_search!=null)
+		f.to_main_menu()
+		game.queue_free()
+		await process_frame
+	quit()
+===== g2080/input.gd
+extends SceneTree
+const A=preload("res://tests/run/test_mod_183_overlay_restore.gd")
+const NS=preload("res://tests/ui/test_node_screens.gd")
+var seen=[]
+func _initialize():call_deferred("probe")
+func probe():
+	var c=NS._content()
+	var kit=NS._kit(c)
+	for kind in [&"shop"]:
+		var a=NS._seed_with(c,kind,kit.items)
+		var game=load(NS.GAME).instantiate()
+		NS.Support.cleanup("084")
+		game.save_path=NS.SAVE
+		game.meta_path=NS.META
+		game.settings_path=NS.SETTINGS
+		root.add_child(game)
+		var f=game.flow
+		f.chapters=[c.chapter] as Array[ChapterDef]
+		f.player_baseline=CombatantBaseline.with_hp(10000.0)
+		f.screen_changed.connect(func(s,p):seen.append(s))
+		f.begin(c.chapter,kit,a.seed)
+		var map=game.base()
+		await process_frame
+		if map.rules_open():map.close_rules()
+		map.pick_spawn(a.entry)
+		map.step(a.next)
+		for i in 45:await process_frame
+		if game.overlay()!=null and f.screen==GameFlow.Screen.EVENT:A._into_search(TestCase.new(),f)
+		for i in 45:await process_frame
+		var ov=game.overlay()
+		print(kind," ",a," screen=",f.screen," overlay=",ov," map active=",map.can_process())
+		for phase in ["visible","hidden","again"]:
+			if phase=="hidden":print("minimize=",f.hide_overlay())
+			print(phase," before=",f.screen," possible=",f.can_reopen())
+			seen.clear()
+			print("blockers=",[map._bag,map._confirm,map._pause,map._rules,map._ask]," keys=",map.is_processing_unhandled_key_input()," focus=",root.gui_get_focus_owner())
+			for pressed in [true,false]:
+				var k=InputEventKey.new()
+				k.keycode=KEY_N
+				k.pressed=pressed
+				Input.parse_input_event(k);Input.flush_buffered_events()
+				await process_frame
+			print("after N screen=",f.screen," signals=",seen," same=",game.overlay()==ov," shop=",f.run.events.current_shop!=null," search=",f.run.events.current_search!=null)
+		print("direct map=",map.reopen())
+		f.to_main_menu()
+		game.queue_free()
+		await process_frame
+	quit()
+===== g2080/unhandled.gd
+extends SceneTree
+const A=preload("res://tests/run/test_mod_183_overlay_restore.gd")
+const NS=preload("res://tests/ui/test_node_screens.gd")
+var seen=[]
+func _initialize():call_deferred("probe")
+func probe():
+	var c=NS._content()
+	var kit=NS._kit(c)
+	for kind in [&"shop"]:
+		var a=NS._seed_with(c,kind,kit.items)
+		var game=load(NS.GAME).instantiate()
+		NS.Support.cleanup("084")
+		game.save_path=NS.SAVE
+		game.meta_path=NS.META
+		game.settings_path=NS.SETTINGS
+		root.add_child(game)
+		var f=game.flow
+		f.chapters=[c.chapter] as Array[ChapterDef]
+		f.player_baseline=CombatantBaseline.with_hp(10000.0)
+		f.screen_changed.connect(func(s,p):seen.append(s))
+		f.begin(c.chapter,kit,a.seed)
+		var map=game.base()
+		await process_frame
+		if map.rules_open():map.close_rules()
+		map.pick_spawn(a.entry)
+		map.step(a.next)
+		for i in 45:await process_frame
+		if game.overlay()!=null and f.screen==GameFlow.Screen.EVENT:A._into_search(TestCase.new(),f)
+		for i in 45:await process_frame
+		var ov=game.overlay()
+		print(kind," ",a," screen=",f.screen," overlay=",ov," map active=",map.can_process())
+		for phase in ["visible","hidden","again"]:
+			if phase=="hidden":print("minimize=",f.hide_overlay())
+			print(phase," before=",f.screen," possible=",f.can_reopen())
+			seen.clear()
+			print("blockers=",[map._bag,map._confirm,map._pause,map._rules,map._ask]," keys=",map.is_processing_unhandled_key_input()," focus=",root.gui_get_focus_owner())
+			for pressed in [true,false]:
+				var k=InputEventKey.new()
+				k.keycode=KEY_N
+				k.pressed=pressed
+				k.physical_keycode=KEY_N;k.unicode=110;root.push_unhandled_input(k)
+				await process_frame
+			print("after N screen=",f.screen," signals=",seen," same=",game.overlay()==ov," shop=",f.run.events.current_shop!=null," search=",f.run.events.current_search!=null)
+		print("direct map=",map.reopen())
+		f.to_main_menu()
+		game.queue_free()
+		await process_frame
+	quit()
+===== g2080/fullkey.gd
+extends SceneTree
+const A=preload("res://tests/run/test_mod_183_overlay_restore.gd")
+const NS=preload("res://tests/ui/test_node_screens.gd")
+var seen=[]
+func _initialize():call_deferred("probe")
+func probe():
+	var c=NS._content()
+	var kit=NS._kit(c)
+	for kind in [&"shop"]:
+		var a=NS._seed_with(c,kind,kit.items)
+		var game=load(NS.GAME).instantiate()
+		NS.Support.cleanup("084")
+		game.save_path=NS.SAVE
+		game.meta_path=NS.META
+		game.settings_path=NS.SETTINGS
+		root.add_child(game)
+		var f=game.flow
+		f.chapters=[c.chapter] as Array[ChapterDef]
+		f.player_baseline=CombatantBaseline.with_hp(10000.0)
+		f.screen_changed.connect(func(s,p):seen.append(s))
+		f.begin(c.chapter,kit,a.seed)
+		var map=game.base()
+		await process_frame
+		if map.rules_open():map.close_rules()
+		map.pick_spawn(a.entry)
+		map.step(a.next)
+		for i in 45:await process_frame
+		if game.overlay()!=null and f.screen==GameFlow.Screen.EVENT:A._into_search(TestCase.new(),f)
+		for i in 45:await process_frame
+		var ov=game.overlay()
+		print(kind," ",a," screen=",f.screen," overlay=",ov," map active=",map.can_process())
+		for phase in ["visible","hidden","again"]:
+			if phase=="hidden":print("minimize=",f.hide_overlay())
+			print(phase," before=",f.screen," possible=",f.can_reopen())
+			seen.clear()
+			print("blockers=",[map._bag,map._confirm,map._pause,map._rules,map._ask]," keys=",map.is_processing_unhandled_key_input()," focus=",root.gui_get_focus_owner())
+			for pressed in [true,false]:
+				var k=InputEventKey.new()
+				k.keycode=KEY_N
+				k.pressed=pressed
+				k.physical_keycode=KEY_N;k.unicode=110;root.push_input(k)
+				await process_frame
+			print("after N screen=",f.screen," signals=",seen," same=",game.overlay()==ov," shop=",f.run.events.current_shop!=null," search=",f.run.events.current_search!=null)
+		print("direct map=",map.reopen())
+		f.to_main_menu()
+		game.queue_free()
+		await process_frame
+	quit()
+===== key183.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+shop { "seed": 1, "entry": 6, "next": 17 } screen=6 overlay=<null> map active=true
+after N screen=6 signals=[] same=true shop=true search=false
+SCRIPT ERROR: Invalid call. Nonexistent function 'proceed' in base 'Nil'.
+          at: probe (res://key183.gd:26)
+          GDScript backtrace (most recent call first):
+              [0] probe (res://key183.gd:26)
+exit=124
+===== keyfix.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+shop { "seed": 1, "entry": 6, "next": 17 } screen=6 overlay=@Control@670:<Control#1147444152874> map active=true
+after N screen=6 signals=[] same=true shop=true search=false
+search { "seed": 1, "entry": 1, "next": 12 } screen=7 overlay=@Control@1572:<Control#1444568653312> map active=true
+after N screen=7 signals=[] same=true shop=false search=false
+WARNING: 10578 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4534 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 192 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 51 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+===== keys.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+shop { "seed": 1, "entry": 6, "next": 17 } screen=6 overlay=@Control@670:<Control#1142142553160> map active=true
+visible before=6 possible=true
+after N screen=6 signals=[] same=true shop=true search=false
+minimize=true
+hidden before=2 possible=true
+after N screen=2 signals=[] same=false shop=true search=false
+again before=2 possible=true
+after N screen=2 signals=[] same=false shop=true search=false
+search { "seed": 1, "entry": 1, "next": 12 } screen=7 overlay=@Control@1616:<Control#1403196027363> map active=true
+visible before=7 possible=true
+after N screen=7 signals=[] same=true shop=false search=false
+minimize=false
+hidden before=7 possible=true
+after N screen=7 signals=[] same=true shop=false search=false
+again before=7 possible=true
+after N screen=7 signals=[] same=true shop=false search=false
+WARNING: 10578 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4534 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 192 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 51 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+===== input.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+shop { "seed": 1, "entry": 6, "next": 17 } screen=6 overlay=@Control@670:<Control#1142159329723> map active=true
+visible before=6 possible=true
+blockers=[<null>, <null>, <null>, <null>, <null>] keys=true focus=<Object#null>
+after N screen=6 signals=[] same=true shop=true search=false
+minimize=true
+hidden before=2 possible=true
+blockers=[<null>, <null>, <null>, <null>, <null>] keys=true focus=<Object#null>
+after N screen=2 signals=[] same=false shop=true search=false
+again before=2 possible=true
+blockers=[<null>, <null>, <null>, <null>, <null>] keys=true focus=<Object#null>
+after N screen=2 signals=[] same=false shop=true search=false
+direct map=true
+WARNING: 10316 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4470 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 188 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 43 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+===== unhandled.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+shop { "seed": 1, "entry": 6, "next": 17 } screen=6 overlay=@Control@670:<Control#1142159329534> map active=true
+visible before=6 possible=true
+blockers=[<null>, <null>, <null>, <null>, <null>] keys=true focus=<Object#null>
+WARNING: The "push_unhandled_input()" method is deprecated, use "push_input()" instead.
+     at: push_unhandled_input (scene/main/viewport.cpp:3558)
+     GDScript backtrace (most recent call first):
+         [0] probe (res://unhandled.gd:41)
+after N screen=6 signals=[6] same=false shop=true search=false
+minimize=true
+hidden before=2 possible=true
+blockers=[<null>, <null>, <null>, <null>, <null>] keys=true focus=<Object#null>
+after N screen=6 signals=[6] same=false shop=true search=false
+again before=6 possible=true
+blockers=[<null>, <null>, <null>, <null>, <null>] keys=true focus=<Object#null>
+after N screen=6 signals=[6] same=false shop=true search=false
+direct map=true
+WARNING: 10316 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4470 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 188 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 43 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+===== fullkey.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+shop { "seed": 1, "entry": 6, "next": 17 } screen=6 overlay=@Control@670:<Control#1142159329530> map active=true
+visible before=6 possible=true
+blockers=[<null>, <null>, <null>, <null>, <null>] keys=true focus=<Object#null>
+after N screen=6 signals=[] same=true shop=true search=false
+minimize=true
+hidden before=2 possible=true
+blockers=[<null>, <null>, <null>, <null>, <null>] keys=true focus=<Object#null>
+after N screen=2 signals=[] same=false shop=true search=false
+again before=2 possible=true
+blockers=[<null>, <null>, <null>, <null>, <null>] keys=true focus=<Object#null>
+after N screen=2 signals=[] same=false shop=true search=false
+direct map=true
+WARNING: 10316 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4470 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 188 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 43 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
