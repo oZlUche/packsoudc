@@ -52,7 +52,7 @@ A1：不产生临时借物的空布局初始化，按自有 UID 与位置直接�
 | `godot --headless --path . --script res://tools/mod_94_layout.gd` | 开页 12 行 + 逐步摆 13 步 + 出发 / 撤离 / 初摆关 | 0 |
 | `WARN_PORT=6088 bash tools/warnings.sh` | 只有基线 3 条 `bake.gd`，本卡 0 | 3 |
 | 字集核对 | 无缺字 | — |
-| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 快速层：待补记 | — |
+| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 62058 项 / 446 套件通过；非预期 ERROR 只有基线 5 条子窗口独占 | 1 |
 
 ### 未覆盖 / 待验
 
