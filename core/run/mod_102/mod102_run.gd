@@ -7,7 +7,7 @@ const KEY := "mod102"
 
 const HOST_POINTS := [
 	{"at": "camp alchemy page: picked items / one-key picks", "use": "Mod102Alchemy.preview(flow, cfg, uids) — read only, lists each instance, skipped ones and the dust"},
-	{"at": "player presses the dissolve key (after the danger prompt for guarded rows)", "use": "Mod102Alchemy.confirm(flow, cfg, book, ticket, rid); save mod102 before the original service runs"},
+	{"at": "player presses the dissolve key (after the danger prompt for guarded rows)", "use": "Mod102Alchemy.confirm(flow, cfg, book, ticket, rid, {guarded_ok}); save mod102 before the original service runs"},
 	{"at": "save / load (save mod102 with meta)", "use": "Mod102Run.save / restore"},
 ]
 

@@ -81,6 +81,13 @@ func _init() -> void:
 	row.call("camp.alchemy = 2（坏值）", func() -> String: return String(Mod102Alchemy.confirm(c, Mod102Config.from({"camp.alchemy": 2}), bk, t5["ticket"], "x6")["why"]))
 	row.call("没有请求号", func() -> String: return String(Mod102Alchemy.confirm(c, cfg, bk, t5["ticket"], "")["why"]))
 	row.call("全是锁着的 / 不在的", func() -> String: return String(Mod102Alchemy.preview(c, cfg, [v["knife"], 99999])["why"]))
+	var gid := T._add(c, &"amethyst_geode")
+	var tg := Mod102Alchemy.preview(c, cfg, [gid])
+	row.call("宝物晶洞（guarded）没过原危险确认", func() -> String: return String(Mod102Alchemy.confirm(c, cfg, bk, tg["ticket"], "x7")["why"]))
+	var gok := Mod102Alchemy.confirm(c, cfg, bk, tg["ticket"], "x7", {"guarded_ok": true})
+	out.append("")
+	out.append("宝物晶洞过了原危险确认（guarded_ok）再确认：`%s`，得尘 %d。" % [gok["why"] if gok["why"] != "" else "过", int(gok["receipt"]["dust"])])
+	bk = Mod102Alchemy.new_book()
 
 	out.append_array(["", "## 中断重试", "", "| 步 | 结果 | 尘 | 件在 |", "|---|---|---|---|"])
 	var t6 := Mod102Alchemy.preview(c, cfg, [v["maul"]])

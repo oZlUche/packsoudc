@@ -18,10 +18,12 @@ const X_MISMATCH := "mismatch"
 const X_NO_RID := "no_request"
 const X_PENDING := "pending"        # 上一次在落账前后断了，重试认不出 = 待核
 const X_RESULT := "result"          # 原服务实得与预计不一致（不该出现；记待核）
+const X_GUARDED := "guarded"        # 清单里有要危险确认的（剧情独有一类、手上委托要交的），宿主原确认入口没过
 const SKIP_GONE := "gone"
 
 const BLOCKED := [
 	{"at": "GameFlow.dissolve_items / Mod05CampHost.dissolve_items", "need": "dissolve at once from a uid list with no preview ticket or request id; the host must call Mod102Alchemy.preview then confirm"},
+	{"at": "alchemy page danger prompt", "need": "rows marked guarded must pass the original danger confirmation; the host passes guarded_ok only after it"},
 	{"at": "GameFlow.alchemy_preview", "need": "silently drops repeated uids and locked items; Mod102Alchemy.preview lists them (duplicate refused, locked skipped)"},
 ]
 
@@ -133,7 +135,8 @@ static func _present(meta: MetaState, uids: Array) -> int:
 
 
 ## 确认。[param ticket]：preview 给的；[param rid]：宿主给的请求号。
-## opts：{stop: "before" | "after"}（测试：记了 pending 后、调原服务前 / 调了原服务、写回执前断）
+## opts：{guarded_ok: 宿主原危险确认入口（「这件拿不回来」）已过；stop: "before" | "after"（测试：记了 pending 后、调原服务前 / 调了原服务、写回执前断）}。
+## 清单里有 guarded 行而 guarded_ok 不为真 = 拒（零消耗），不静默分解（Codex dispatch109）。
 static func confirm(flow: GameFlow, cfg: Mod102Config, book: Dictionary, ticket: Dictionary, rid: String, opts: Dictionary = {}) -> Dictionary:
 	var meta := flow.meta
 	if rid == "":
@@ -162,6 +165,9 @@ static func confirm(flow: GameFlow, cfg: Mod102Config, book: Dictionary, ticket:
 		return {"why": now["why"], "preview": now}
 	if not _same(now["ticket"], ticket) or not is_equal_approx(float(now["loss"]), float(ticket.get("loss", -1.0))):
 		return {"why": PREFIX + X_STALE, "preview": now}
+	var risky: Array = (now["rows"] as Array).filter(func(r: Dictionary) -> bool: return bool(r["guarded"])).map(func(r: Dictionary) -> int: return int(r["uid"]))
+	if not risky.is_empty() and not bool(opts.get("guarded_ok", false)):
+		return {"why": PREFIX + X_GUARDED, "guarded": risky, "preview": now}
 	var picked: Array = (now["rows"] as Array).map(func(r: Dictionary) -> int: return int(r["uid"]))
 	var job := {"state": "pending", "stamps": now["ticket"]["stamps"], "skipped": now["ticket"]["skipped"], "count": int(now["count"]),
 		"dust": int(now["dust"]), "picked": picked, "dust_before": meta.dust,

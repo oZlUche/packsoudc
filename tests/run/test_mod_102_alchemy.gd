@@ -251,3 +251,27 @@ static func run_replay(t: TestCase) -> void:
 	var legacy := Mod102Run.restore({})
 	t.check((legacy[0] as Mod102Config).on() and (legacy[1]["jobs"] as Dictionary).is_empty(), "旧档：开、空本")
 	_done("r")
+
+
+static func run_guarded(t: TestCase) -> void:
+	t.begin("MOD-102 · 危险项：要危险确认的（宝物一类）标在行上；没过原确认入口 = 拒、零消耗；过了与原 dissolve_items 同")
+	var p := _pair("g")
+	var a: GameFlow = p[0]
+	var b: GameFlow = p[1]
+	var u: Dictionary = p[2]
+	var geo := {}
+	for f in [a, b]:
+		geo[f] = _add(f, &"amethyst_geode")
+	t.eq(geo[a], geo[b], "两边同号")
+	var cfg := _cfg()
+	var book := Mod102Alchemy.new_book()
+	var req := [u["ore1"], geo[b]]
+	var pv := Mod102Alchemy.preview(b, cfg, req)
+	t.eq((pv["rows"] as Array).map(func(row: Dictionary) -> bool: return bool(row["guarded"])), [false, true], "晶洞标 guarded（原 Alchemy.guarded）")
+	var m0 := _m(b)
+	var r := Mod102Alchemy.confirm(b, cfg, book, pv["ticket"], "g1")
+	t.eq([r["why"], r["guarded"], _m(b), book["jobs"].size()], [Mod102Alchemy.PREFIX + Mod102Alchemy.X_GUARDED, [geo[b]], m0, 0], "没过危险确认：拒，零消耗，不记账")
+	var ok := Mod102Alchemy.confirm(b, cfg, book, pv["ticket"], "g1", {"guarded_ok": true})
+	var ga := a.dissolve_items(req)
+	t.eq([ok["why"], ok["receipt"]["dust"], _m(b)], ["", ga["dust"], _m(a)], "过了：与原服务同")
+	_done("g")
