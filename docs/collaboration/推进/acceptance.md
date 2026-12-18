@@ -5,13 +5,14 @@
 <a id="dispatch134"></a>
 ## 12 月 18 日 · 局内效果与物品交接
 
-一线 3。二线 2 → 3，补 MOD-136。三线 0 → 3，补 MOD-134、137、138。四线 1 → 3，补 MOD-135、139。独立储备 3 → 3，新增 MOD-140～142，预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。三线 [#2009](https://github.com/oZlUche/packsoudc/pull/2009) 与四线 [#2008](https://github.com/oZlUche/packsoudc/pull/2008) 均为原线续接。两项巡检共用此记录。[#2007](https://github.com/oZlUche/packsoudc/pull/2007) 复现两项地图问题。[处理标准](../qa/未解决区/QA-Entrust-Coverage.md#map-ruling-2007)已回原单，关搜索时降级点仅通行，首次跨过关门时点同样提醒一次。以下仅为候选接线答复，未做正式入口验证与独立放行。
+一线 3。二线 2 → 3，补 MOD-136。三线 0 → 3，补 MOD-134、137、138。四线 1 → 3，补 MOD-135、139。独立储备 3 → 3，新增 MOD-140～142，预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。[#1836](https://github.com/oZlUche/packsoudc/pull/1836) 第 14 次待派单、三线 [#2009](https://github.com/oZlUche/packsoudc/pull/2009) 与四线 [#2008](https://github.com/oZlUche/packsoudc/pull/2008) 均为原线续接。两项巡检共用此记录。[#2007](https://github.com/oZlUche/packsoudc/pull/2007) 复现两项地图问题。[处理标准](../qa/未解决区/QA-Entrust-Coverage.md#map-ruling-2007)已回原单，关搜索时降级点仅通行，首次跨过关门时点同样提醒一次。以下仅为候选接线答复，未做正式入口验证与独立放行。
 
 - **全部补箭 [#2004](https://github.com/oZlUche/packsoudc/pull/2004)**　余额变化后，须重核每捆身份、顺序、单价、可成交范围和实付，均不变且付得起可继续。零捆只给说明清单，不能据此提交。成交不符保留 diff、预计与实际明细，先查是否已扣，禁止整单盲重试。
 - **宝箱 [#2001](https://github.com/oZlUche/packsoudc/pull/2001)**　精英箱用本章原表，缺表拒绝。未定档只显示未定，另起同种子推档限测试。已开收获不受后关影响，接回须核同局、同点、开箱记录、收获归属与总账。对不上的先查账，确认尚未交付才转待拾取，不按旧快照再发。
 - **猎手 [#2003](https://github.com/oZlUche/packsoudc/pull/2003)**　驱逐确实产生新移动才计下一步，同一步多次通知只算一次。暂停不发起新遭遇，已挂起的仍可处理。宿主先装模块再绑定界面，不搬旧连接。先保留本局收据，零耗时另用真实行动序号消歧。
 - **侵蚀 [#2006](https://github.com/oZlUche/packsoudc/pull/2006)**　暂停不补圈，恢复顺延。原地耗时不算再抵达，回调重入拒绝并记录，不排队再结。预览不掷点，只展示现有公开信息，不增加确认。
 - **腰带 [#2005](https://github.com/oZlUche/packsoudc/pull/2005)**　停用可查存量，禁收用。同技能按原规则叠放，容量变化导致旧报价失效，重报后才成交。沿用 [#1993](https://github.com/oZlUche/packsoudc/pull/1993) 答复，一线接线时接入 room_probe，缺探针拒绝含腰带的成交，普通交易放行。无需另派重写 MOD-119。
+- **地面暂存 [#2009](https://github.com/oZlUche/packsoudc/pull/2009)**　一线在读档后、写档前和离点前核对冲突并提示，保留两处记录，不覆盖正常档。重开只恢复当前点旧暂存，其他点遗留物按原点返回。事件迁移 relocate 也要走同一离返检查。斜度 0.01 可作展示精度，验证单列原值与实测舍入误差，不能用取整替代物品身份或位置校验。
 
 <a id="dispatch127"></a>
 ## 12 月 18 日 · 地图与背包交接

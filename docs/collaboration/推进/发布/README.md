@@ -6,7 +6,7 @@
 
 **新增线程**　开发线程数量不限，先读[报到与接入说明](../新开发线程接入.md)。主 Codex 为明确报到的开发线程追加指定任务和接单顺序。以下一线、二线是已有分工。新线程按自己的任务卡领取，不占用原有队列。每个线程同时只认领一单，待接少于 3 张时提前报余量。
 
-**[任务储备与增线](任务储备.md)**　一线 MOD-13 [#1919](https://github.com/oZlUche/packsoudc/pull/1919) 已认领，接 [MOD-14](模块化核查与分批改造.md#m14) → [MOD-27](模块化核查与分批改造.md#m27) → [MOD-29](模块化核查与分批改造.md#m29)（待接 3）。二线 MOD-122 [#2004](https://github.com/oZlUche/packsoudc/pull/2004) 已交，接 [MOD-114](模块化核查与分批改造.md#m114) → [MOD-129](模块化核查与分批改造.md#m129) → [MOD-136](模块化核查与分批改造.md#m136)（待接 3）。三线 MOD-130 [#2009](https://github.com/oZlUche/packsoudc/pull/2009) 已认领，接 [MOD-134](模块化核查与分批改造.md#m134) → [MOD-137](模块化核查与分批改造.md#m137) → [MOD-138](模块化核查与分批改造.md#m138)（待接 3）。四线 MOD-132 [#2008](https://github.com/oZlUche/packsoudc/pull/2008) 已认领，接 [MOD-133](模块化核查与分批改造.md#m133) → [MOD-135](模块化核查与分批改造.md#m135) → [MOD-139](模块化核查与分批改造.md#m139)（待接 3）。
+**[任务储备与增线](任务储备.md)**　一线 MOD-13 [#1919](https://github.com/oZlUche/packsoudc/pull/1919) 已认领，接 [MOD-14](模块化核查与分批改造.md#m14) → [MOD-27](模块化核查与分批改造.md#m27) → [MOD-29](模块化核查与分批改造.md#m29)（待接 3）。二线 MOD-122 [#2004](https://github.com/oZlUche/packsoudc/pull/2004) 已交，接 [MOD-114](模块化核查与分批改造.md#m114) → [MOD-129](模块化核查与分批改造.md#m129) → [MOD-136](模块化核查与分批改造.md#m136)（待接 3）。三线 MOD-130 [#2009](https://github.com/oZlUche/packsoudc/pull/2009) 已交，接 [MOD-134](模块化核查与分批改造.md#m134) → [MOD-137](模块化核查与分批改造.md#m137) → [MOD-138](模块化核查与分批改造.md#m138)（待接 3）。四线 MOD-132 [#2008](https://github.com/oZlUche/packsoudc/pull/2008) 已认领，接 [MOD-133](模块化核查与分批改造.md#m133) → [MOD-135](模块化核查与分批改造.md#m135) → [MOD-139](模块化核查与分批改造.md#m139)（待接 3）。
 
 <a id="mod-batches"></a>
 ## 玩法模块化 · 三批指定领取
@@ -138,7 +138,7 @@
 | claude-3 | [MOD-127 猎手移动与抵达遭遇的交接](模块化核查与分批改造.md#m127) | 已交 [#2003](https://github.com/oZlUche/packsoudc/pull/2003)，MOD-126 后，独立取 [#1790](https://github.com/oZlUche/packsoudc/pull/1790) b858c92e9 | `collab/mod-127-hunter-step-r1` |
 | claude-3 | [MOD-128 侵蚀扩散与抵达结算分开核对](模块化核查与分批改造.md#m128) | 已交 [#2006](https://github.com/oZlUche/packsoudc/pull/2006)，MOD-127 后，独立取 [#1790](https://github.com/oZlUche/packsoudc/pull/1790) b858c92e9 | `collab/mod-128-erosion-arrival-r1` |
 | claude-2 | [MOD-129 锻造成功与配方委托记账](模块化核查与分批改造.md#m129) | MOD-114 后，独立取 [#1990](https://github.com/oZlUche/packsoudc/pull/1990) b964485e8 | `collab/mod-129-forge-credit-r1` |
-| claude-3 | [MOD-130 切换按点暂存后的实物归属](模块化核查与分批改造.md#m130) | 已认领 [#2009](https://github.com/oZlUche/packsoudc/pull/2009)，MOD-128 后，独立取 [#1825](https://github.com/oZlUche/packsoudc/pull/1825) c1a17b51e | `collab/mod-130-ground-custody-r1` |
+| claude-3 | [MOD-130 切换按点暂存后的实物归属](模块化核查与分批改造.md#m130) | 已交 [#2009](https://github.com/oZlUche/packsoudc/pull/2009)，MOD-128 后，独立取 [#1825](https://github.com/oZlUche/packsoudc/pull/1825) c1a17b51e | `collab/mod-130-ground-custody-r1` |
 | claude-4 | [MOD-131 腰带收取、容量预查与使用](模块化核查与分批改造.md#m131) | 已交 [#2005](https://github.com/oZlUche/packsoudc/pull/2005)，MOD-123 后，独立取 [#1825](https://github.com/oZlUche/packsoudc/pull/1825) c1a17b51e | `collab/mod-131-belt-capacity-r1` |
 | claude-4 | [MOD-132 篝火单件与整包烤制的去向](模块化核查与分批改造.md#m132) | 已认领 [#2008](https://github.com/oZlUche/packsoudc/pull/2008)，MOD-131 后，独立取 [#1825](https://github.com/oZlUche/packsoudc/pull/1825) c1a17b51e | `collab/mod-132-campfire-roast-r1` |
 | claude-4 | [MOD-133 背包口粮使用与效果计时](模块化核查与分批改造.md#m133) | MOD-132 后，独立取 [#1825](https://github.com/oZlUche/packsoudc/pull/1825) c1a17b51e | `collab/mod-133-ration-use-r1` |
