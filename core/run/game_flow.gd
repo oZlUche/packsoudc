@@ -2171,23 +2171,43 @@ func leave_forge() -> bool:
 	return true
 
 
-## 175：在铸炉 [param node] 上把三件（时机、效果、数值槽，各在 [param from] 里）熔铸成一枚铸牌。三件被消耗、铸炉熄掉，返回铸牌（没铸成 null）。
-## 铸牌放在哪由调用方定（铸炉屏放进出牌槽）
-func forge_token(node: MapNode, timing: ItemInstance, effect: ItemInstance, value: ItemInstance, from: Array) -> ItemInstance:
-	if run == null or run.is_over() or node == null or NodeEvents.forge_used(node) or NodeEvents.effective_type(node) != &"rest":
+## 175 / MOD-237：在铸炉 [param node] 上把三件（时机、效果、数值槽，各在 [param from] 里：这一局的棋盘或地上，原件不挪）熔铸成一枚铸牌。
+## 走 [Mod208ForgeToken]：核当前局、脚下这座炉、原容器、三件互异、锁、开关；成品先试棋盘（按扣料后的空位）、放不下再地上；
+## 扣料、成品落位、熄炉、写局档一次提交，写不成全部退回原样（三件回原位、牌拿走、炉不熄），可以再试。
+## 返回落进棋盘 / 地上的那枚铸牌（没铸成 null，原因在 [member last_forge]）。[param req] 同一请求号成了只做一次
+func forge_token(node: MapNode, timing: ItemInstance, effect: ItemInstance, value: ItemInstance, from: Array, req: String = "") -> ItemInstance:
+	last_forge = {}
+	if run == null:
+		last_forge = {"ok": false, "why": Mod208ForgeToken.NO_RUN}
 		return null
-	var token := Forge.make_token(items, timing, effect, value)
-	if token == null:
+	var desk := forge_desk()
+	var picks := [timing, effect, value]
+	var to: ItemContainer = run.board
+	var q := desk.quote(node, picks, from, to)
+	if not bool(q["ok"]) and String(q["why"]) == Mod208ForgeToken.NO_ROOM:
+		to = run.storage
+		q = desk.quote(node, picks, from, to)
+	if not bool(q["ok"]):
+		last_forge = {"ok": false, "why": String(q["why"]), "slots": q["slots"]}
 		return null
-	CraftingModule.carry_basis(token, [timing, effect, value])     # 319
-	for i in 3:
-		var c := from[i] as ItemContainer
-		var inst := [timing, effect, value][i] as ItemInstance
-		if c != null and c.has_item(inst.uid):
-			c.remove(inst.uid)
-	NodeEvents.use_forge(node)
-	save()
-	return token
+	var r := desk.confirm(node, q["ticket"], req)
+	last_forge = r
+	if not bool(r["ok"]):
+		return null
+	var holder := run.holder_of(int(r["token_uid"]))
+	return holder.get_item(int(r["token_uid"])) if holder != null else null
+
+
+## MOD-237：最近一次铸牌的回执（[method Mod208ForgeToken.confirm] 的字段；没铸成 ok = false、why = mod208:*）
+var last_forge: Dictionary = {}
+var _forge_desk: Mod208ForgeToken = null
+
+
+## 这一局的铸牌台（同一 GameFlow 共用一份，请求号回执记在它上面）
+func forge_desk() -> Mod208ForgeToken:
+	if _forge_desk == null:
+		_forge_desk = Mod208ForgeToken.new(self)
+	return _forge_desk
 
 
 ## 305：玩家知道这张配方吗 —— 一局里看这一局 + 局外（[method RunState.knows_recipe]），局外只看局外

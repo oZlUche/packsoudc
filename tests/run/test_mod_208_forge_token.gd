@@ -149,9 +149,9 @@ static func run_refusals(t: TestCase) -> void:
 	# 原入口对照：容器里没有那件照样铸出（料没扣、牌多一枚），同一件当三件也铸
 	var before := count(f, Forge.TOKEN_ID)
 	var orig := f.forge_token(node, picks[0], picks[0], picks[0], [side, side, side])
-	t.check(orig != null, "原 forge_token：容器里没这件也铸出一枚")
-	t.eq(held(f, uids_of(picks)), [true, true, true], "原：三件一件没少")
-	t.eq(count(f, Forge.TOKEN_ID), before, "原：铸牌只交回给调用方，不在任何一局容器里")
+	t.check(orig == null, "MOD-237 接线后：宿主 forge_token 容器里没这件 / 同一件当三件都不铸")
+	t.eq(held(f, uids_of(picks)), [true, true, true], "三件一件没少")
+	t.eq(count(f, Forge.TOKEN_ID), before, "没多出铸牌")
 	S.cleanup(PREFIX + "refuse")
 
 
@@ -250,8 +250,8 @@ static func run_write_fail(t: TestCase) -> void:
 	var p2: Array = got2["picks"]
 	var h2 := block(f2)
 	var tok := f2.forge_token(got2["node"], p2[0], p2[1], p2[2], boxes(f2))
-	t.check(tok != null and NodeEvents.forge_used(got2["node"]), "原：写不成照样铸成、熄炉")
-	t.eq(held(f2, uids_of(p2)), [false, false, false], "原：三件扣了（盘上还是铸之前）")
+	t.check(tok == null and not NodeEvents.forge_used(got2["node"]), "MOD-237 接线后：宿主写不成就不铸、炉不熄")
+	t.eq(held(f2, uids_of(p2)), [true, true, true], "三件都退回")
 	DirAccess.remove_absolute(h2)
 	S.cleanup(PREFIX + "fail")
 	S.cleanup(PREFIX + "fail_orig")
