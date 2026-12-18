@@ -212,3 +212,34 @@ static func frame_reopen_and_reload(t: TestCase, root: Node) -> void:
 		fresh.queue_free()
 		back.dispose()
 	_close({"panel": again, "run": run})
+
+
+static func frame_same_seed(t: TestCase, root: Node) -> void:
+	t.begin("MOD-281 · 基线对照：同种子两局，窗里点刷新 / 删除 / 跳过和直接调原入口结果一样（供选、禁选表、次数、抽牌计数、这一轮）")
+	for op in [Q.OP_REROLL, Q.OP_REMOVE, Q.OP_SKIP]:
+		var now := [1000]
+		var o := _open(root, now)
+		var b := T224.start(3, true)
+		if o.is_empty() or b == null:
+			t.check(false, "开局")
+			return
+		var la: LevelModule = o["lv"]
+		var panel: LevelPickPanel = o["panel"]
+		var lb := LevelModule.of(b)
+		t.eq(T224.brief(la), T224.brief(lb), "%s：起点一样" % op)
+		match op:
+			Q.OP_REROLL:
+				panel.reroll()
+				lb.reroll()
+			Q.OP_REMOVE:
+				panel.toggle_remove()
+				_btn(panel, 1).pressed.emit()
+				lb.remove(1)
+			Q.OP_SKIP:
+				panel.skip()
+				lb.skip()
+				lb.offer()     # 窗接着摆下一批，原入口这边也摆
+		t.eq(T224.brief(la), T224.brief(lb), "%s：和原入口一样" % op)
+		t.eq(o["hits"][0], 1, "%s：level_changed 一次" % op)
+		_close(o)
+		b.dispose()
