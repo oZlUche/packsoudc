@@ -650,3 +650,12 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 [MOD-276 #2200](https://github.com/oZlUche/packsoudc/pull/2200) 报告原浮窗可能写入已见集合。#1838 c986f411a 的 [NodeTooltip.hides_enemy](https://github.com/oZlUche/packsoudc/blob/c986f411a8bd9e5204ff26a802deb6fc55b8dfbd/core/run/node_tooltip.gd) 调 [RunState.intel_visible](https://github.com/oZlUche/packsoudc/blob/c986f411a8bd9e5204ff26a802deb6fc55b8dfbd/core/run/run_state.gd)，站点新变时后者调用 _reveal_intel。静态可见延迟写入，尚未证实真实地图悬停会改变玩家所见。
 
 请检验线在 A11 同种子同路线对照不悬停、先悬停远敌、先悬停近敌和移动后立即存读。记录移动完成、地图绘制、首次查询、换点后的 current_id、_intel_at、intel_seen、浮窗与棋盘可见性。另比 #2200 95066f851 的只读结果和 pending。区分宿主正常揭示和悬停额外泄露，若仅为延迟缓存且无差异，记覆盖即可。沿此条跟进，不派重复修复。
+
+<a id="qa-enchant-265"></a>
+## 12 月 18 日 · MOD-265 附魔消耗与装备战斗对照
+
+沿[原移交](#handoff-265)补证。[报告、容器快照及读回日志](../../../reports/testing/2026-12-18-qa-enchant-265.md)。
+
+- #1838 c986f411a 正式背包拖放先摘牌，松手一次耗一牌，重复松手失败。原牌、覆盖后的匕首及读回一致。拒绝移除替身在抓取时即被拦。未复现玩家保牌附魔。
+- **P2 接口边界** [#2188](https://github.com/oZlUche/packsoudc/pull/2188) fe1f8449d。原函数直调、候选关闭或坏值时，错传来源、牌移到另一容器或来源拒绝移除仍写入武器，牌保留。开核对可拦这三类，但调用方虚报已摘牌（传 null）仍能保牌。请沿本单核接入处持有状态，保留合法已摘牌路径。无新增玩家失物或复制单，不改 MOD-237 结论。未合流，待接入复验。
+- 种子 7 配皮甲，原匕首掉血 7，坚壁恢复护甲 6、掉血 1，嗜血提前 1.2 秒获胜。敌情浮窗沿[原移交](#handoff-276)待测。

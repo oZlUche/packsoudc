@@ -1,0 +1,111 @@
+===== gf265/check265.gd
+extends SceneTree
+class Refuse extends GridInventory:
+	func remove(_uid:int)->ItemInstance:return null
+var db=ItemDatabase.new()
+func _initialize():call_deferred("probe")
+func item(id):return ItemInstance.create(db.get_def(id))
+func snap(gs):
+	var a=[]
+	for g in gs:
+		var b=[]
+		for it in g.items():b.append([it.uid,it.origin,Forge.enchant_of(it).get("effect","-")])
+		a.append(b)
+	return a
+func probe():
+	db.load_dir()
+	for mode in ["host","on","off","bad"]:
+		for test in ["normal","held","refuse","wrong","move","same","swap","replace","false_null"]:
+			ItemInstance.reset_uid_counter()
+			var g=GridInventory.new(Vector2i(6,4),1,false)
+			var bag=Refuse.new(Vector2i(6,4),2,false) if test=="refuse" else GridInventory.new(Vector2i(6,4),2,false)
+			var other=GridInventory.new(Vector2i(6,4),3,false)
+			var w=item(&"knife")
+			g.try_add(w)
+			var old=Forge.make_token(db,item(&"knife"),item(&"antler"),item(&"knife"))
+			var tok=Forge.make_token(db,item(&"knife"),item(&"leather_armor"),item(&"knife"))
+			InventoryService.enchant(old,null,g,w.uid)
+			bag.try_add(tok)
+			var src=bag
+			if test=="held":bag.remove(tok.uid)
+			if test in ["held","false_null"]:src=null
+			if test=="wrong":src=other
+			var cfg=Mod265Config.from({"forge.enchant_check":{"host":true,"on":true,"off":false,"bad":"x"}[mode]})
+			var ticket=Mod265Enchant.look(tok,src,g,w.uid)
+			if test=="move":other.try_add(bag.remove(tok.uid))
+			if test=="same":bag.place(bag.remove(tok.uid),Vector2i(2,1))
+			if test=="swap":
+				other.try_add(g.remove(w.uid))
+				g.try_add(item(&"knife"))
+			if test=="replace":
+				g.remove(w.uid)
+				g.place(w,Vector2i(2,0))
+			for turn in (2 if test in ["normal","held"] else 1):
+				var before=snap([g,bag,other])
+				var result={"ok":InventoryService.enchant(tok,src,g,w.uid),"why":"host"} if mode=="host" else Mod265Enchant.confirm(ticket,tok,src,g,w.uid,cfg)
+				var after=snap([g,bag,other])
+				var read=[]
+				for k in [g,bag,other]:read.append(GridInventory.from_dict(JSON.parse_string(JSON.stringify(k.to_dict())),db))
+				var deep=not is_same(w.state[Forge.KEY],tok.state[Forge.KEY]) and not is_same(w.state[Forge.KEY]["from"],tok.state[Forge.KEY]["from"])
+				print(mode," ",test," ",turn," w=",w.uid," tok=",tok.uid," ",before," -> ",after," ok=",result.ok," why=",result.why," deep=",deep," read_equal=",snap(read)==after)
+	quit()
+===== check265.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+host normal 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [[9, (0, 0), "leather"]], []] -> [[[1, (0, 0), "leather"]], [], []] ok=true why=host deep=true read_equal=true
+host normal 1 w=1 tok=9 [[[1, (0, 0), "leather"]], [], []] -> [[[1, (0, 0), "leather"]], [], []] ok=true why=host deep=true read_equal=true
+host held 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [], []] -> [[[1, (0, 0), "leather"]], [], []] ok=true why=host deep=true read_equal=true
+host held 1 w=1 tok=9 [[[1, (0, 0), "leather"]], [], []] -> [[[1, (0, 0), "leather"]], [], []] ok=true why=host deep=true read_equal=true
+host refuse 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [[9, (0, 0), "leather"]], []] -> [[[1, (0, 0), "leather"]], [[9, (0, 0), "leather"]], []] ok=true why=host deep=true read_equal=true
+host wrong 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [[9, (0, 0), "leather"]], []] -> [[[1, (0, 0), "leather"]], [[9, (0, 0), "leather"]], []] ok=true why=host deep=true read_equal=true
+host move 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [], [[9, (0, 0), "leather"]]] -> [[[1, (0, 0), "leather"]], [], [[9, (0, 0), "leather"]]] ok=true why=host deep=true read_equal=true
+host same 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [[9, (2, 1), "leather"]], []] -> [[[1, (0, 0), "leather"]], [], []] ok=true why=host deep=true read_equal=true
+host swap 0 w=1 tok=9 [[[10, (0, 0), "-"]], [[9, (0, 0), "leather"]], [[1, (0, 0), "bone"]]] -> [[[10, (0, 0), "-"]], [[9, (0, 0), "leather"]], [[1, (0, 0), "bone"]]] ok=false why=host deep=true read_equal=true
+host replace 0 w=1 tok=9 [[[1, (2, 0), "bone"]], [[9, (0, 0), "leather"]], []] -> [[[1, (2, 0), "leather"]], [], []] ok=true why=host deep=true read_equal=true
+host false_null 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [[9, (0, 0), "leather"]], []] -> [[[1, (0, 0), "leather"]], [[9, (0, 0), "leather"]], []] ok=true why=host deep=true read_equal=true
+on normal 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [[9, (0, 0), "leather"]], []] -> [[[1, (0, 0), "leather"]], [], []] ok=true why= deep=true read_equal=true
+on normal 1 w=1 tok=9 [[[1, (0, 0), "leather"]], [], []] -> [[[1, (0, 0), "leather"]], [], []] ok=false why=token_moved deep=true read_equal=true
+on held 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [], []] -> [[[1, (0, 0), "leather"]], [], []] ok=true why= deep=true read_equal=true
+on held 1 w=1 tok=9 [[[1, (0, 0), "leather"]], [], []] -> [[[1, (0, 0), "leather"]], [], []] ok=false why=stale deep=true read_equal=true
+on refuse 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [[9, (0, 0), "leather"]], []] -> [[[1, (0, 0), "bone"]], [[9, (0, 0), "leather"]], []] ok=false why=source_refused deep=true read_equal=true
+on wrong 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [[9, (0, 0), "leather"]], []] -> [[[1, (0, 0), "bone"]], [[9, (0, 0), "leather"]], []] ok=false why=token_moved deep=true read_equal=true
+on move 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [], [[9, (0, 0), "leather"]]] -> [[[1, (0, 0), "bone"]], [], [[9, (0, 0), "leather"]]] ok=false why=token_moved deep=true read_equal=true
+on same 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [[9, (2, 1), "leather"]], []] -> [[[1, (0, 0), "leather"]], [], []] ok=true why= deep=true read_equal=true
+on swap 0 w=1 tok=9 [[[10, (0, 0), "-"]], [[9, (0, 0), "leather"]], [[1, (0, 0), "bone"]]] -> [[[10, (0, 0), "-"]], [[9, (0, 0), "leather"]], [[1, (0, 0), "bone"]]] ok=false why=no_weapon deep=true read_equal=true
+on replace 0 w=1 tok=9 [[[1, (2, 0), "bone"]], [[9, (0, 0), "leather"]], []] -> [[[1, (2, 0), "leather"]], [], []] ok=true why= deep=true read_equal=true
+on false_null 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [[9, (0, 0), "leather"]], []] -> [[[1, (0, 0), "leather"]], [[9, (0, 0), "leather"]], []] ok=true why= deep=true read_equal=true
+off normal 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [[9, (0, 0), "leather"]], []] -> [[[1, (0, 0), "leather"]], [], []] ok=true why=plain:off deep=true read_equal=true
+off normal 1 w=1 tok=9 [[[1, (0, 0), "leather"]], [], []] -> [[[1, (0, 0), "leather"]], [], []] ok=true why=plain:off deep=true read_equal=true
+off held 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [], []] -> [[[1, (0, 0), "leather"]], [], []] ok=true why=plain:off deep=true read_equal=true
+off held 1 w=1 tok=9 [[[1, (0, 0), "leather"]], [], []] -> [[[1, (0, 0), "leather"]], [], []] ok=true why=plain:off deep=true read_equal=true
+off refuse 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [[9, (0, 0), "leather"]], []] -> [[[1, (0, 0), "leather"]], [[9, (0, 0), "leather"]], []] ok=true why=plain:off deep=true read_equal=true
+off wrong 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [[9, (0, 0), "leather"]], []] -> [[[1, (0, 0), "leather"]], [[9, (0, 0), "leather"]], []] ok=true why=plain:off deep=true read_equal=true
+off move 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [], [[9, (0, 0), "leather"]]] -> [[[1, (0, 0), "leather"]], [], [[9, (0, 0), "leather"]]] ok=true why=plain:off deep=true read_equal=true
+off same 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [[9, (2, 1), "leather"]], []] -> [[[1, (0, 0), "leather"]], [], []] ok=true why=plain:off deep=true read_equal=true
+off swap 0 w=1 tok=9 [[[10, (0, 0), "-"]], [[9, (0, 0), "leather"]], [[1, (0, 0), "bone"]]] -> [[[10, (0, 0), "-"]], [[9, (0, 0), "leather"]], [[1, (0, 0), "bone"]]] ok=false why=plain:off deep=true read_equal=true
+off replace 0 w=1 tok=9 [[[1, (2, 0), "bone"]], [[9, (0, 0), "leather"]], []] -> [[[1, (2, 0), "leather"]], [], []] ok=true why=plain:off deep=true read_equal=true
+off false_null 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [[9, (0, 0), "leather"]], []] -> [[[1, (0, 0), "leather"]], [[9, (0, 0), "leather"]], []] ok=true why=plain:off deep=true read_equal=true
+bad normal 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [[9, (0, 0), "leather"]], []] -> [[[1, (0, 0), "leather"]], [], []] ok=true why=plain:invalid deep=true read_equal=true
+bad normal 1 w=1 tok=9 [[[1, (0, 0), "leather"]], [], []] -> [[[1, (0, 0), "leather"]], [], []] ok=true why=plain:invalid deep=true read_equal=true
+bad held 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [], []] -> [[[1, (0, 0), "leather"]], [], []] ok=true why=plain:invalid deep=true read_equal=true
+bad held 1 w=1 tok=9 [[[1, (0, 0), "leather"]], [], []] -> [[[1, (0, 0), "leather"]], [], []] ok=true why=plain:invalid deep=true read_equal=true
+bad refuse 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [[9, (0, 0), "leather"]], []] -> [[[1, (0, 0), "leather"]], [[9, (0, 0), "leather"]], []] ok=true why=plain:invalid deep=true read_equal=true
+bad wrong 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [[9, (0, 0), "leather"]], []] -> [[[1, (0, 0), "leather"]], [[9, (0, 0), "leather"]], []] ok=true why=plain:invalid deep=true read_equal=true
+bad move 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [], [[9, (0, 0), "leather"]]] -> [[[1, (0, 0), "leather"]], [], [[9, (0, 0), "leather"]]] ok=true why=plain:invalid deep=true read_equal=true
+bad same 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [[9, (2, 1), "leather"]], []] -> [[[1, (0, 0), "leather"]], [], []] ok=true why=plain:invalid deep=true read_equal=true
+bad swap 0 w=1 tok=9 [[[10, (0, 0), "-"]], [[9, (0, 0), "leather"]], [[1, (0, 0), "bone"]]] -> [[[10, (0, 0), "-"]], [[9, (0, 0), "leather"]], [[1, (0, 0), "bone"]]] ok=false why=plain:invalid deep=true read_equal=true
+bad replace 0 w=1 tok=9 [[[1, (2, 0), "bone"]], [[9, (0, 0), "leather"]], []] -> [[[1, (2, 0), "leather"]], [], []] ok=true why=plain:invalid deep=true read_equal=true
+bad false_null 0 w=1 tok=9 [[[1, (0, 0), "bone"]], [[9, (0, 0), "leather"]], []] -> [[[1, (0, 0), "leather"]], [[9, (0, 0), "leather"]], []] ok=true why=plain:invalid deep=true read_equal=true
+exit=0
+===== suite265.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_265」的套件：1 个
+最慢套件（仅计方法执行时间）
+  3263.4 ms  39 项  res://tests/inventory/test_mod_265_enchant.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  39 项断言，1 个套件，耗时 3725 ms
+======================================================
+exit=0
