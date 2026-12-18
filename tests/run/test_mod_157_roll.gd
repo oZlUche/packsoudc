@@ -372,3 +372,37 @@ static func run_save_receipts(t: TestCase) -> void:
 	t.check(back.observe(node, m.run.events.current_search).get("replay", false), "同一次回放")
 	back.detach()
 	m.run.dispose()
+
+
+static func run_new_session_zero(t: TestCase) -> void:
+	t.begin("MOD-157 · 重开新会话的第 0 次不当成上一回：同点两回发掘各记一份；同回重复通知回放；回执与回数随档")
+	var c := CS._content()
+	var m := _run(c, {})
+	var at := _node(m.run, 2)
+	var keys: Array = []
+	for i in 2:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 11 + i
+		var ds := m.run.events.open_dig(at, [], rng)
+		t.not_null(ds, "第 %d 回发掘" % (i + 1))
+		if ds == null:
+			return
+		if ds.searches_done == 0:
+			ds.search()
+		keys.append(Mod157Run.key_of(at, ds))
+		t.check(bool(m.observe(at, ds).get("replay", false)), "第 %d 回：重复通知回放" % (i + 1))
+		ds.leave()
+	t.check(keys[0] != keys[1], "两回的键不同（%s / %s）" % keys)
+	t.check(m.book.has(keys[0]) and m.book.has(keys[1]), "两回各有回执")
+	var back := Mod157Run.attach(null, JSON.parse_string(JSON.stringify(m.to_dict())))
+	t.eq(int(back.gens.get("%d@dig" % at.id, 0)), 2, "回数随档")
+	var rng3 := RandomNumberGenerator.new()
+	rng3.seed = 13
+	var d3 := m.run.events.open_dig(at, [], rng3)
+	if d3 != null:
+		back.tag(at, d3)
+		d3.search()
+		t.check(not bool(back.observe(at, d3).get("replay", false)), "读回后第三回：新的一份")
+		d3.leave()
+	m.detach()
+	m.run.dispose()

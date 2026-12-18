@@ -10,12 +10,14 @@ const HOST_POINTS := {
 	"eligibility": "RunState search_opened handler: Mod157Roll.eligibility(run, node, session) decides extra_ids (extra_bags) instead of the inline condition",
 	"process": "RunState._search_found: Mod157Roll.process(run, node, session) (record source, original _stamp_new once, verify)",
 	"rng": "NodeEvents._open_search: resume_search_rng stays = build_sample (not tied to items.extra_bags)",
-	"save": "run save: to_dict under key mod157 (receipts per node@commit)",
+	"save": "run save: to_dict under key mod157 (receipts per node@commit@kind, detached sessions add #open count)",
 }
 
 var run: RunState = null
 var book: Dictionary = {}
 var order: Array = []
+## 脱离计数的会话（发掘等，次数每回从 0 起）按点和种类数第几回开：键里带上，重开新会话的第 0 次不当成上一回
+var gens: Dictionary = {}
 var notices: int = 0
 var replays: int = 0
 
@@ -28,6 +30,8 @@ static func attach(p_run: RunState, saved: Variant = null) -> Mod157Run:
 		m.book = Mod157Run._norm(d["book"])
 	if d.get("order", null) is Array:
 		m.order = (d["order"] as Array).duplicate()
+	if d.get("gens", null) is Dictionary:
+		m.gens = Mod157Run._norm(d["gens"])
 	if p_run != null and p_run.events != null:
 		p_run.events.search_opened.connect(m._on_opened)
 	return m
@@ -41,6 +45,7 @@ func detach() -> void:
 func _on_opened(node: MapNode, session: SearchSession) -> void:
 	if session == null:
 		return
+	tag(node, session)
 	var wr: WeakRef = weakref(session)
 	session.searched.connect(func(_f: Array[StringName], _m: Dictionary) -> void:
 		var s := wr.get_ref() as SearchSession
@@ -48,9 +53,26 @@ func _on_opened(node: MapNode, session: SearchSession) -> void:
 			observe(node, s))
 
 
+## 开会话时记一次：普通搜索的次数随点存档，键 = 点@次@种类（同次会话与读档续接都认得出）；
+## 脱离计数的会话每回从 0 起，另记第几回
+func tag(node: MapNode, session: SearchSession) -> void:
+	if session == null or node == null or not session.detached or session.has_meta(KEY):
+		return
+	var g := "%d@%s" % [node.id, String(session.kind)]
+	gens[g] = int(gens.get(g, 0)) + 1
+	session.set_meta(KEY, int(gens[g]))
+
+
+static func key_of(node: MapNode, session: SearchSession) -> String:
+	var key := "%d@%d@%s" % [node.id, session.searches_done - 1, String(session.kind)]
+	if session.detached:
+		key += "#%d" % int(session.get_meta(KEY, 0))
+	return key
+
+
 ## 原链路跑完后核一次（重复通知 = 回放）
 func observe(node: MapNode, session: SearchSession) -> Dictionary:
-	var key := "%d@%d@%s" % [node.id, session.searches_done - 1, String(session.kind)]
+	var key := key_of(node, session)
 	if book.has(key):
 		replays += 1
 		var rec: Dictionary = (book[key] as Dictionary).duplicate(true)
@@ -83,7 +105,7 @@ func observe(node: MapNode, session: SearchSession) -> Dictionary:
 
 
 func to_dict() -> Dictionary:
-	return {"book": book.duplicate(true), "order": order.duplicate()}
+	return {"book": book.duplicate(true), "order": order.duplicate(), "gens": gens.duplicate()}
 
 
 static func _norm(v: Variant) -> Variant:
