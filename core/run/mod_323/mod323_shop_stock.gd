@@ -141,8 +141,12 @@ static func compare(p: Dictionary, board: GridInventory, rules: EconomyRules, pr
 	got.sort_custom(func(a, b): return a["cell"] < b["cell"])
 	var want: Array = p.get("final", [])
 	for i in maxi(want.size(), got.size()):
-		var w: Variant = _key(want[i]) if i < want.size() else null
-		var g: Variant = _key(got[i]) if i < got.size() else null
+		var w: Variant = null
+		var g: Variant = null
+		if i < want.size():
+			w = _key(want[i])
+		if i < got.size():
+			g = _key(got[i])
 		if w != g:
 			return {"at": i, "want": w, "got": g}
 	return {}
