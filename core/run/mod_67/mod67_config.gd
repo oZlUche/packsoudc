@@ -87,8 +87,9 @@ func off_keys() -> Array[String]:
 		if not on(key):
 			out.append(String(key))
 	if has24():
-		for k in c24.off_keys():
-			out.append(String(k))
+		for k in Mod67Keys.M24_ORDER:
+			if not bool(c24.on(StringName(k))):
+				out.append(k)
 	return out
 
 
