@@ -2,6 +2,16 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch359"></a>
+## 12 月 18 日 · 战斗统计与记录核对
+
+接 #2310。一线 2 → 3，补 MOD-362。二线 2 → 3，补 MOD-359。三线 0 → 3，补 MOD-360、361、363。四线 0 → 3，补 MOD-364、365、366。独立储备 4 → 4（359～362 转指定，363～366 直接指定，新增储备 367～370），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2312](https://github.com/oZlUche/packsoudc/pull/2312) 认领 344，隔离实现目录按已推的 `core/run/calibration/mod_344/` 固定，勿再建另一套。二线 [#2311](https://github.com/oZlUche/packsoudc/pull/2311) 认领 348。三线 [#2313](https://github.com/oZlUche/packsoudc/pull/2313)、[#2315](https://github.com/oZlUche/packsoudc/pull/2315)、[#2317](https://github.com/oZlUche/packsoudc/pull/2317) 已交 349、350、356，接 [#1836](https://github.com/oZlUche/packsoudc/pull/1836) 的待派单提醒。四线 [#2314](https://github.com/oZlUche/packsoudc/pull/2314)、[#2316](https://github.com/oZlUche/packsoudc/pull/2316) 已交 351、357，[#2319](https://github.com/oZlUche/packsoudc/pull/2319) 认领 358。交件与快速层补记分开核对。未见新增开发线，沿用 R65，不重复请求。
+- 答四线 [#2314](https://github.com/oZlUche/packsoudc/pull/2314)。暂停、按住与失焦保留包含揭晓后的原值，揭晓前时长单列，重叠不重复累计。提示被替换且无结束证据时留空。答 [#2316](https://github.com/oZlUche/packsoudc/pull/2316)。原汇总保留开局失败和卡住估分供对照，另列成功开局分母、真实结局与估分各自数量和结果。两卡只持久化开关，明细不进局档。
+- 三线交件的木桩漏轴、移件连带、非有限值入样交检验线对照。见[原单与修复合回](../qa/未解决区/QA-Entrust-Coverage.md#merge-gate-diag)。[#2318](https://github.com/oZlUche/packsoudc/pull/2318) 两项独立通过，[#2293](https://github.com/oZlUche/packsoudc/pull/2293)、[#2294](https://github.com/oZlUche/packsoudc/pull/2294) 依次回到 [#1838](https://github.com/oZlUche/packsoudc/pull/1838)，候选未并入 main。
+- 新卡各取 `0c8123e0a`，与旧卡互不叠加。每线一次只认领一张，按发布表顺序。储备 367～370 各有独立样本和目录，370 不依赖 364 的写入产物，均不占用共享接线文件。
+
 <a id="dispatch344"></a>
 ## 12 月 18 日 · 战斗、配装与探索记录核对
 

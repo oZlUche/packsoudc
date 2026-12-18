@@ -804,3 +804,19 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 沿[主线裁定](#merge-map-replay)与[六组原证据](../../../reports/testing/2026-12-18-qa-retreat-supply.md)派单。#2270 已合回，未见该线在途修复或本项重复认领。#2291 是三线明细开发，勿叠加。仅 fix-05 从 #1838 的 `collab/mod-10-settle-r1` 最新头（本轮 30ddb13dc）开 `fix/QA-Entrust-Coverage-MOD342-Supply-r1`，草稿 PR 回同一目标。先复核远端持有人和目标，首提交仅加 `docs/collaboration/qa/工作中/fix-05/QA-Entrust-Coverage-MOD342-Supply-r1.md`，记会话、UTC、基线、边界，推送回读后开工。若冲突或另有在办先回报，不并行重领。
 
 仅修 core/run/calibration/material_supply_survey.gd 的锁定还原，附专项测试与证据。抽样期间 hide 替换原集合，正常、零样本、开局失败后均恢复传入集合。空、部分重叠、不相交三种 hide × 正常及失败六组，加零样本和同库同种子后续新局搜索，区分已耗尽节点。勿改玩家解锁、掉落、存档、统计口径。交 SHA、命令、退出码和日志给检验线，不自行合并。
+
+<a id="merge-gate-diag"></a>
+## 12 月 18 日 · 门禁再访与诊断包修复合回
+
+[原单](#decision-313-290) · [检验结论](#qa-gate-diag-outcomes) · [#2318 独立复测及退出码](../../../reports/testing/2026-12-18-qa-gate-diag-outcomes.md)。检验线在 30ddb13dc 上分别复测通过。两单最新头与验收一致，改动文件互不重叠。按下表顺序合回原目标 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 的 `collab/mod-10-settle-r1`，已回读 PR、父提交及变更范围。未合并开发候选，组合版本仍待回归。
+
+| 修复及证据 | 验收及合并所用头提交 | 合并提交 |
+|---|---|---|
+| [#2293](https://github.com/oZlUche/packsoudc/pull/2293) [MOD-313 临时门禁只结一次](../../../reports/testing/evidence/2026-12-18-qa-gate-diag-outcomes/gate.txt) | `6f58f0c2548f1dfe8e73d696b2fb3ebae2cf90b2` | `a8f49309b12f5eec90e2cc5cb845830504ad86c3` |
+| [#2294](https://github.com/oZlUche/packsoudc/pull/2294) [MOD-290 调用和停手读回](../../../reports/testing/evidence/2026-12-18-qa-gate-diag-outcomes/diag.txt) | `0ae230d43a12532b5da611241711d49a475429a2` | `0c8123e0a3aef9e40d1582c2c22afd79330cb4ed` |
+
+### 检验反馈与后续边界
+
+- MOD-336、338 沿原归属。战败保留首因，首次通知后抑制同一终局的重复通知。两组均仅结算一次。复用猎手事件时标签按当次加成刷新，人工改数仅证实显示可过期，不改概率或冷却。
+- MOD-347 跳过和拖动按起落点核观看区间，旧数据缺起点记未知。MOD-343、345、346 零有效样本不计胜率或参与推荐，等距并列保留原值和并列档。以上沿原线记录，不动战斗和结算。
+- 请检验线复核 #2313 木桩重编是否漏 axes、scoped，#2315 删编译件与移件后重编的邻接差异（无真实套装数据），#2317 非有限值和行数不齐时样本量与估计值是否同口径。以上为离线观察，未判定实战受影响。MOD-342 仍沿[原派单](#dispatch-supply342)仅归 fix-05。
