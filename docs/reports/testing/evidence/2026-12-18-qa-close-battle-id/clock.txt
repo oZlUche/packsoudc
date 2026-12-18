@@ -1,0 +1,122 @@
+===== baseClock.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+step2 limit=60 id=22 at=30 before=32 closed=false
+move 2 ok=true bill=2
+after=30 closed=true notices=1 active=true
+reload=30 closed=true move=true left=29 notices=1
+final=0 ends=[&"time_out"] notices=1
+step4 limit=60 id=22 at=30 before=32 closed=false
+move 2 ok=true bill=4
+after=28 closed=true notices=0 active=true
+reload=28 closed=true move=true left=27 notices=0
+final=0 ends=[&"time_out"] notices=0
+wait2 limit=60 id=22 at=30 before=32 closed=false
+after=30 closed=true notices=1 active=true
+reload=30 closed=true move=true left=29 notices=1
+final=0 ends=[&"time_out"] notices=1
+wait4 limit=60 id=22 at=30 before=32 closed=false
+after=28 closed=true notices=0 active=true
+reload=28 closed=true move=true left=27 notices=0
+final=0 ends=[&"time_out"] notices=0
+pause2 limit=60 id=22 at=30 before=32 closed=false
+paused=true
+after=32 closed=false notices=0 active=false
+reload active=false onmap=true
+pause4 limit=60 id=22 at=30 before=32 closed=false
+paused=true
+after=32 closed=false notices=0 active=false
+reload active=false onmap=true
+off module=<null> clock=100 onmap=true
+WARNING: 11349 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3773 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== closeClock.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+step2 limit=60 id=22 at=30 before=32 closed=false
+move 2 ok=true bill=2
+after=30 closed=true notices=1 active=true
+reload=30 closed=true move=true left=29 notices=1
+final=0 ends=[&"time_out"] notices=1
+step4 limit=60 id=22 at=30 before=32 closed=false
+move 2 ok=true bill=4
+after=28 closed=true notices=1 active=true
+reload=28 closed=true move=true left=27 notices=1
+final=0 ends=[&"time_out"] notices=1
+wait2 limit=60 id=22 at=30 before=32 closed=false
+after=30 closed=true notices=1 active=true
+reload=30 closed=true move=true left=29 notices=1
+final=0 ends=[&"time_out"] notices=1
+wait4 limit=60 id=22 at=30 before=32 closed=false
+after=28 closed=true notices=1 active=true
+reload=28 closed=true move=true left=27 notices=1
+final=0 ends=[&"time_out"] notices=1
+pause2 limit=60 id=22 at=30 before=32 closed=false
+paused=true
+after=32 closed=false notices=0 active=false
+reload active=false onmap=true
+pause4 limit=60 id=22 at=30 before=32 closed=false
+paused=true
+after=32 closed=false notices=0 active=false
+reload active=false onmap=true
+off module=<null> clock=100 onmap=true
+WARNING: 11349 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3773 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== baseEdge.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+pause=false spent=2 before=32 rest=30 first=1 repeated=2 ends=[]
+post=29 notices=2 ends=[]
+pause=false spent=4 before=32 rest=28 first=0 repeated=0 ends=[]
+post=27 notices=0 ends=[]
+pause=false spent=32 before=32 rest=0 first=0 repeated=0 ends=[&"time_out"]
+pause=false spent=35 before=32 rest=0 first=0 repeated=0 ends=[&"time_out"]
+pause=true spent=2 before=32 rest=30 first=1 repeated=2 ends=[]
+post=29 notices=2 ends=[]
+pause=true spent=4 before=32 rest=28 first=0 repeated=0 ends=[]
+post=27 notices=0 ends=[]
+pause=true spent=32 before=32 rest=0 first=0 repeated=0 ends=[&"time_out"]
+pause=true spent=35 before=32 rest=0 first=0 repeated=0 ends=[&"time_out"]
+WARNING: 14651 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3768 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== edge2056.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+pause=false spent=2 before=32 rest=30 first=1 repeated=1 ends=[]
+post=29 notices=1 ends=[]
+pause=false spent=4 before=32 rest=28 first=1 repeated=1 ends=[]
+post=27 notices=1 ends=[]
+pause=false spent=32 before=32 rest=0 first=1 repeated=1 ends=[&"time_out"]
+pause=false spent=35 before=32 rest=0 first=1 repeated=1 ends=[&"time_out"]
+pause=true spent=2 before=32 rest=30 first=1 repeated=1 ends=[]
+post=29 notices=1 ends=[]
+pause=true spent=4 before=32 rest=28 first=1 repeated=1 ends=[]
+post=27 notices=1 ends=[]
+pause=true spent=32 before=32 rest=0 first=1 repeated=1 ends=[&"time_out"]
+pause=true spent=35 before=32 rest=0 first=1 repeated=1 ends=[&"time_out"]
+WARNING: 14651 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3768 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== closeSuite.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa_mod07_close_notice」的套件：1 个
+最慢套件（仅计方法执行时间）
+  6083.0 ms  94 项  res://tests/run/test_qa_mod07_close_notice.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  94 项断言，1 个套件，耗时 6583 ms
+======================================================
+exit=0

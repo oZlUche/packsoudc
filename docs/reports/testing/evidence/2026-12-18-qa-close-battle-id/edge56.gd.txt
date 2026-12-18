@@ -1,0 +1,39 @@
+extends SceneTree
+const P=preload("res://tests/run/test_mod_06_policy.gd")
+func spend(r,n):
+	r.travel.wait(n,&"event")
+	r.events.waited.emit(r.current_node(),n)
+func watch(r,m,a,b):
+	m.notice.connect(func(t):a.append(t))
+	r.phase_changed.connect(func(_p,t):b.append(t))
+func _initialize():
+	var c=P._content()
+	var ch=P._chapter("free_mode")
+	for pause in [false,true]:
+		for cost in [2,4,32,35]:
+			var r=P._cand(c,ch,{"map.countdown":true}).run
+			r.pick_spawn(3)
+			var a=[]
+			var b=[]
+			watch(r,CountdownModule.of(r),a,b)
+			spend(r,28)
+			if pause:
+				r.set_module_enabled(&"countdown",false)
+				spend(r,5)
+				r.set_module_enabled(&"countdown",true)
+			for n in 2:
+				r=RunState.from_dict(JSON.parse_string(JSON.stringify(r.to_dict())),ch,c.items,c.enemies,c.sets)
+			var m=CountdownModule.of(r)
+			watch(r,m,a,b)
+			var before=m.left()
+			spend(r,cost)
+			var first=a.size()
+			r.stepped.emit(r.travel.current_id,&"event")
+			print("pause=",pause," spent=",cost," before=",before," rest=",m.left()," first=",first," repeated=",a.size()," ends=",b)
+			if r.is_over():continue
+			for n in 2:
+				r=RunState.from_dict(JSON.parse_string(JSON.stringify(r.to_dict())),ch,c.items,c.enemies,c.sets)
+			watch(r,CountdownModule.of(r),a,b)
+			spend(r,1)
+			print("post=",CountdownModule.of(r).left()," notices=",a.size()," ends=",b)
+	quit()

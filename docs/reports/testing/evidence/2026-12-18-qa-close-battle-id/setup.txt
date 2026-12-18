@@ -1,0 +1,279 @@
+===== spec175.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Could not resolve external class member "order".
+          at: GDScript::reload (res://tests/run/test_mod_175_battle_identity.gd:71)
+          GDScript backtrace (most recent call first):
+              [0] _load_suites (res://tests/run_tests.gd:79)
+              [1] _initialize (res://tests/run_tests.gd:157)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "o" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/run/test_mod_175_battle_identity.gd:71)
+          GDScript backtrace (most recent call first):
+              [0] _load_suites (res://tests/run_tests.gd:79)
+              [1] _initialize (res://tests/run_tests.gd:157)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "lg" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/run/test_mod_175_battle_identity.gd:82)
+          GDScript backtrace (most recent call first):
+              [0] _load_suites (res://tests/run_tests.gd:79)
+              [1] _initialize (res://tests/run_tests.gd:157)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "o" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/run/test_mod_175_battle_identity.gd:153)
+          GDScript backtrace (most recent call first):
+              [0] _load_suites (res://tests/run_tests.gd:79)
+              [1] _initialize (res://tests/run_tests.gd:157)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "lg" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/run/test_mod_175_battle_identity.gd:160)
+          GDScript backtrace (most recent call first):
+              [0] _load_suites (res://tests/run_tests.gd:79)
+              [1] _initialize (res://tests/run_tests.gd:157)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "first" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/run/test_mod_175_battle_identity.gd:176)
+          GDScript backtrace (most recent call first):
+              [0] _load_suites (res://tests/run_tests.gd:79)
+              [1] _initialize (res://tests/run_tests.gd:157)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "lg" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/run/test_mod_175_battle_identity.gd:189)
+          GDScript backtrace (most recent call first):
+              [0] _load_suites (res://tests/run_tests.gd:79)
+              [1] _initialize (res://tests/run_tests.gd:157)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "o" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://tests/run/test_mod_175_battle_identity.gd:207)
+          GDScript backtrace (most recent call first):
+              [0] _load_suites (res://tests/run_tests.gd:79)
+              [1] _initialize (res://tests/run_tests.gd:157)
+ERROR: Failed to load script "res://tests/run/test_mod_175_battle_identity.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+   GDScript backtrace (most recent call first):
+       [0] _load_suites (res://tests/run_tests.gd:79)
+       [1] _initialize (res://tests/run_tests.gd:157)
+只跑含「test_mod_175_battle_identity」的套件：0 个
+最慢套件（仅计方法执行时间）
+跳过 0，未覆盖 2
+  未覆盖 [] 加载失败 res://tests/run/test_mod_175_battle_identity.gd
+  未覆盖 [] 本次没有执行任何断言
+
+======================================================
+失败  0 / 0 项断言未通过，另有 2 项未覆盖
+------------------------------------------------------
+======================================================
+exit=1
+===== good175.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+SCRIPT ERROR: Compile Error: Identifier not found: Mod175Desk
+          at: GDScript::reload (res://core/run/mod_175/mod175_desk.gd:16)
+          GDScript backtrace (most recent call first):
+              [0] _load_suites (res://tests/run_tests.gd:79)
+              [1] _initialize (res://tests/run_tests.gd:157)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://tests/run/test_mod_175_battle_identity.gd:0)
+          GDScript backtrace (most recent call first):
+              [0] _load_suites (res://tests/run_tests.gd:79)
+              [1] _initialize (res://tests/run_tests.gd:157)
+ERROR: Failed to load script "res://tests/run/test_mod_175_battle_identity.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+   GDScript backtrace (most recent call first):
+       [0] _load_suites (res://tests/run_tests.gd:79)
+       [1] _initialize (res://tests/run_tests.gd:157)
+只跑含「test_mod_175_battle_identity」的套件：1 个
+SCRIPT ERROR: Invalid call. Nonexistent function 'make' in base 'GDScript'.
+          at: run_real (res://tests/run/test_mod_175_battle_identity.gd:65)
+          GDScript backtrace (most recent call first):
+              [0] run_real (res://tests/run/test_mod_175_battle_identity.gd:65)
+              [1] _invoke (res://tests/run_tests.gd:103)
+              [2] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid call. Nonexistent function 'make' in base 'GDScript'.
+          at: run_duplicate_signal (res://tests/run/test_mod_175_battle_identity.gd:105)
+          GDScript backtrace (most recent call first):
+              [0] run_duplicate_signal (res://tests/run/test_mod_175_battle_identity.gd:105)
+              [1] _invoke (res://tests/run_tests.gd:103)
+              [2] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid call. Nonexistent function 'make' in base 'GDScript'.
+          at: run_start_fail (res://tests/run/test_mod_175_battle_identity.gd:129)
+          GDScript backtrace (most recent call first):
+              [0] run_start_fail (res://tests/run/test_mod_175_battle_identity.gd:129)
+              [1] _invoke (res://tests/run_tests.gd:103)
+              [2] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid call. Nonexistent function 'make' in base 'GDScript'.
+          at: run_same_step_two (res://tests/run/test_mod_175_battle_identity.gd:145)
+          GDScript backtrace (most recent call first):
+              [0] run_same_step_two (res://tests/run/test_mod_175_battle_identity.gd:145)
+              [1] _invoke (res://tests/run_tests.gd:103)
+              [2] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid call. Nonexistent function 'make' in base 'GDScript'.
+          at: run_same_seed_new_run (res://tests/run/test_mod_175_battle_identity.gd:173)
+          GDScript backtrace (most recent call first):
+              [0] run_same_seed_new_run (res://tests/run/test_mod_175_battle_identity.gd:173)
+              [1] _invoke (res://tests/run_tests.gd:103)
+              [2] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid call. Nonexistent function 'make' in base 'GDScript'.
+          at: run_trace_on_off (res://tests/run/test_mod_175_battle_identity.gd:204)
+          GDScript backtrace (most recent call first):
+              [0] run_trace_on_off (res://tests/run/test_mod_175_battle_identity.gd:204)
+              [1] _invoke (res://tests/run_tests.gd:103)
+              [2] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid call. Nonexistent function 'make' in base 'GDScript'.
+          at: run_save_retry (res://tests/run/test_mod_175_battle_identity.gd:256)
+          GDScript backtrace (most recent call first):
+              [0] run_save_retry (res://tests/run/test_mod_175_battle_identity.gd:256)
+              [1] _invoke (res://tests/run_tests.gd:103)
+              [2] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  8352.6 ms  10 项  res://tests/run/test_mod_175_battle_identity.gd
+跳过 0，未覆盖 7
+  未覆盖 [MOD-175 · 实局：真打一场确认序号 1；同一结果信号再到沿用原号；旧收据（诊断关，尾段空）唯一对应 → 认领] res://tests/run/test_mod_175_battle_identity.gd::run_real 未执行断言
+  未覆盖 [MOD-175 · 重复信号：同一结果对象再到沿用原号，不占新号；原版旧键也拦住（对照）] res://tests/run/test_mod_175_battle_identity.gd::run_duplicate_signal 未执行断言
+  未覆盖 [MOD-175 · 开战失败：没有敌人的内容不发信号，不占号；本局随机数不动] res://tests/run/test_mod_175_battle_identity.gd::run_start_fail 未执行断言
+  未覆盖 [MOD-175 · 同一步两战（构造：同点同步再调 fight_content）：两个序号；旁证完全相同；原版旧键第二场被吞；旧键歧义单列] res://tests/run/test_mod_175_battle_identity.gd::run_same_step_two 未执行断言
+  未覆盖 [MOD-175 · 同种子换局：局号不同，各自从 1 起；账本按档位 + 局分开；旧收据不跨局认领] res://tests/run/test_mod_175_battle_identity.gd::run_same_seed_new_run 未执行断言
+  未覆盖 [MOD-175 · 诊断开 / 关：序号一样；开时旧键带尾段（局:种子），按种子也唯一对应；回放 / 统计关不影响序号] res://tests/run/test_mod_175_battle_identity.gd::run_trace_on_off 未执行断言
+  未覆盖 [MOD-175 · 落盘失败再试与两轮存读：账本随候选段；失败后内存里的号不变，再试写同一份；读回后同号不重结算、新战接着编号] res://tests/run/test_mod_175_battle_identity.gd::run_save_retry 未执行断言
+
+======================================================
+失败  0 / 10 项断言未通过，另有 7 项未覆盖
+------------------------------------------------------
+======================================================
+WARNING: 41868 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3800 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=1
+===== tool166.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Identifier "Mod166Source" not declared in the current scope.
+          at: GDScript::reload (res://core/run/mod_166/mod166_run.gd:11)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://tests/run/test_mod_166_replay_source.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://tools/mod_166_replay_source.gd:0)
+ERROR: Failed to load script "res://tools/mod_166_replay_source.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+| 样本 | 可还原 | 原因 | 回放场数 | 统计场数 | 逐场 |
+|---|---|---|---|---|---|
+| 真实一局 | true |  | 1 | 1 | 1:ok |
+| 同点两战（按序号） | true |  | 2 | 2 | 1:ok 2:ok |
+| 同点两战（按点找） | false | ambiguous | — | — | 候选 2 份 |
+| 统计少一场 | false | count_mismatch | 3 | 2 | 1:ok 2:ok 3:no_stats |
+| 第一场残缺 | false | count_mismatch | 3 | 2 | 1:bad_json 2:ok 3:no_stats |
+| 旧局已清 | false | no_replays | 0 | 0 |  |
+
+exit=134
+===== good166.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Identifier "Mod166Source" not declared in the current scope.
+          at: GDScript::reload (res://core/run/mod_166/mod166_run.gd:11)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://tests/run/test_mod_166_replay_source.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://tools/mod_166_replay_source.gd:0)
+ERROR: Failed to load script "res://tools/mod_166_replay_source.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+| 样本 | 可还原 | 原因 | 回放场数 | 统计场数 | 逐场 |
+|---|---|---|---|---|---|
+| 真实一局 | true |  | 1 | 1 | 1:ok |
+| 同点两战（按序号） | true |  | 2 | 2 | 1:ok 2:ok |
+| 同点两战（按点找） | false | ambiguous | — | — | 候选 2 份 |
+| 统计少一场 | false | count_mismatch | 3 | 2 | 1:ok 2:ok 3:no_stats |
+| 第一场残缺 | false | count_mismatch | 3 | 2 | 1:bad_json 2:ok 3:no_stats |
+| 旧局已清 | false | no_replays | 0 | 0 |  |
+
+exit=134
+===== huntfind.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+exit=0
+===== huntinspect.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+run 1 <null>
+run 2 <null>
+exit=0
+===== seek.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+seed=1 route=[1, 13] held=false new=[[13, 2, "battle"]]
+seed=1 route=[1, 13, 22] held=false new=[]
+seed=1 route=[1, 13, 22, 32] held=false new=[[32, 4, "battle"]]
+seed=1 route=[1, 13, 22, 32, 39] held=false new=[]
+seed=1 route=[1, 13, 22, 32, 39, 38] held=true new=[[38, 6, "hunter"]]
+seed=1 route=[1, 13, 22, 32, 39, 38, 29] held=false new=[]
+seed=1 route=[1, 13, 22, 32, 39, 38, 29, 19] held=false new=[]
+seed=1 route=[1, 13, 22, 32, 39, 38, 29, 19, 8] held=false new=[[8, 9, "battle"]]
+seed=1 route=[1, 13, 22, 32, 39, 38, 29, 19, 8, 7] held=false new=[]
+seed=1 route=[1, 13, 22, 32, 39, 38, 29, 19, 8, 7, 18] held=false new=[]
+seed=2 route=[1, 11] held=false new=[[11, 2, "battle"]]
+seed=2 route=[1, 11, 28] held=false new=[[28, 3, "battle"]]
+seed=2 route=[1, 11, 28, 27] held=false new=[[27, 4, "elite"]]
+seed=2 route=[1, 11, 28, 27, 19] held=false new=[[19, 5, "battle"]]
+seed=2 route=[1, 11, 28, 27, 19, 11] held=false new=[]
+seed=2 route=[1, 11, 28, 27, 19, 11, 20] held=false new=[]
+seed=2 route=[1, 11, 28, 27, 19, 11, 20, 29] held=false new=[]
+seed=2 route=[1, 11, 28, 27, 19, 11, 20, 29, 36] held=false new=[[36, 9, "battle"]]
+seed=2 route=[1, 11, 28, 27, 19, 11, 20, 29, 36, 41] held=false new=[[41, 10, "elite"]]
+seed=2 route=[1, 11, 28, 27, 19, 11, 20, 29, 36, 41, 0] held=false new=[[0, 11, "core"]]
+seed=3 route=[1, 9] held=false new=[[9, 2, "elite"]]
+seed=3 route=[1, 9, 19] held=false new=[[19, 3, "battle"]]
+seed=3 route=[1, 9, 19, 18] held=false new=[[18, 4, "elite"]]
+seed=3 route=[1, 9, 19, 18, 29] held=false new=[[29, 5, "battle"]]
+seed=3 route=[1, 9, 19, 18, 29, 36] held=false new=[[36, 6, "battle"]]
+seed=3 route=[1, 9, 19, 18, 29, 36, 28] held=false new=[[28, 7, "elite"]]
+seed=3 route=[1, 9, 19, 18, 29, 36, 28, 35] held=false new=[]
+seed=3 route=[1, 9, 19, 18, 29, 36, 28, 35, 41] held=true new=[[41, 9, "hunter"]]
+seed=3 route=[1, 9, 19, 18, 29, 36, 28, 35, 41, 40] held=false new=[[40, 10, "battle"]]
+seed=3 route=[1, 9, 19, 18, 29, 36, 28, 35, 41, 40, 39] held=false new=[[39, 11, "elite"]]
+seed=4 route=[3, 13] held=false new=[[13, 2, "elite"]]
+seed=4 route=[3, 13, 22] held=false new=[[22, 3, "battle"]]
+seed=4 route=[3, 13, 22, 21] held=false new=[[21, 4, "battle"]]
+seed=4 route=[3, 13, 22, 21, 20] held=false new=[]
+WARNING: BattleTraceWriter: 写不了 user://battle_logs/20261218-092245_4_n29_free_mode_marksman.replay.json（Can't open file）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _store (res://core/battle/battle_trace_writer.gd:71)
+         [1] _write_files (res://core/battle/battle_trace_writer.gd:62)
+seed=4 route=[3, 13, 22, 21, 20, 29] held=true new=[[29, 6, "hunter"]]
+seed=4 route=[3, 13, 22, 21, 20, 29, 10] held=false new=[]
+seed=4 route=[3, 13, 22, 21, 20, 29, 10, 1] held=false new=[]
+WARNING: BattleTraceWriter: 写不了 user://battle_logs/20261218-092245_4_n2_free_mode_raider.jsonl（Can't open file）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _store (res://core/battle/battle_trace_writer.gd:71)
+         [1] _write_files (res://core/battle/battle_trace_writer.gd:53)
+seed=4 route=[3, 13, 22, 21, 20, 29, 10, 1, 2] held=false new=[[2, 9, "battle"]]
+seed=4 route=[3, 13, 22, 21, 20, 29, 10, 1, 2, 11] held=false new=[]
+seed=4 route=[3, 13, 22, 21, 20, 29, 10, 1, 2, 11, 12] held=false new=[]
+WARNING: BattleTraceWriter: 写不了 user://battle_logs/20261218-092246_5_n12_free_mode_raider.jsonl（Can't open file）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _store (res://core/battle/battle_trace_writer.gd:71)
+         [1] _write_files (res://core/battle/battle_trace_writer.gd:53)
+seed=5 route=[2, 12] held=false new=[[12, 2, "battle"]]
+WARNING: BattleTraceWriter: 写不了 user://battle_logs/20261218-092246_5_n13_free_mode_marksman.jsonl（Can't open file）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _store (res://core/battle/battle_trace_writer.gd:71)
+         [1] _write_files (res://core/battle/battle_trace_writer.gd:53)
+seed=5 route=[2, 12, 13] held=false new=[[13, 3, "elite"]]
+WARNING: BattleTraceWriter: 写不了 user://battle_logs/20261218-092246_5_n4_free_mode_tracker.jsonl（Can't open file）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _store (res://core/battle/battle_trace_writer.gd:71)
+         [1] _write_files (res://core/battle/battle_trace_writer.gd:53)
+seed=5 route=[2, 12, 13, 4] held=false new=[[4, 4, "battle"]]
+seed=5 route=[2, 12, 13, 4, 5] held=false new=[]
+seed=5 route=[2, 12, 13, 4, 5, 6] held=false new=[]
+seed=5 route=[2, 12, 13, 4, 5, 6, 16] held=false new=[]
+seed=5 route=[2, 12, 13, 4, 5, 6, 16, 26] held=false new=[]
+WARNING: BattleTraceWriter: 写不了 user://battle_logs/20261218-092246_5_n34_free_mode_brute.jsonl（Can't open file）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _store (res://core/battle/battle_trace_writer.gd:71)
+         [1] _write_files (res://core/battle/battle_trace_writer.gd:53)
+seed=5 route=[2, 12, 13, 4, 5, 6, 16, 26, 34] held=true new=[[34, 9, "hunter"], [34, 9, "elite"]]
+WARNING: BattleTraceWriter: 写不了 user://battle_logs/20261218-092246_5_n34_free_mode_molten_lizard.jsonl（Can't open file）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _store (res://core/battle/battle_trace_writer.gd:71)
+         [1] _write_files (res://core/battle/battle_trace_writer.gd:53)
+exit=134
