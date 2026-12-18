@@ -87,6 +87,70 @@ static func run_config(t: TestCase) -> void:
 	t.eq(JSON.stringify((old[1] as Mod47Config).table()), JSON.stringify(_cfg().table()), "旧档没有 mod47 = 原版全开")
 
 
+## 缺席期写出的存档（与 MOD-30 在不在无关，按缺席版的格式手写）：行动设置在 mod30.keys，未知字段另放
+static func _absent_doc(key: StringName, v: Variant, has: bool) -> Dictionary:
+	var keys := {}
+	if has:
+		keys[String(key)] = v
+	return {"ledger": L.to_text(_start()), "mod47": {"cfg": {"version": Mod47Keys.VERSION, "mod30": {"keys": keys},
+		"mod31": Mod31Config.from({"rest.refill": false}).to_dict(), "unknown": {"zz.future": {"a": {"b": 1}}}},
+		"rests_off": ["r1"], "outside": {}}}
+
+
+## 原输入在 MOD-30 在场时应有的开关与原因
+static func _want(key: StringName, v: Variant, has: bool) -> Array:
+	if not has:
+		return [true, ""]
+	if v is bool:
+		return [v, "" if v else "disabled"]
+	return [false, "invalid"]
+
+
+static func run_absent_keeps(t: TestCase) -> void:
+	t.begin("MOD-47 · 缺席期行动设置原样留：四键 × 显式关 / 坏值 / 缺键，两轮存读不进 unknown；旧档误放的键迁回；MOD-30 在时按原键解析")
+	var inputs := [["false", false, true], ["str", "false", true], ["none", null, false]]
+	for key in Mod47Keys.ACT_KEYS:
+		for row in inputs:
+			var tag := "%s/%s" % [key, row[0]]
+			var raw := {"rest.refill": false, "zz.future": {"a": {"b": 1}}}
+			if row[2]:
+				raw[String(key)] = row[1]
+			var cfg := Mod47Config.from(raw)
+			var s := _start()
+			var rec := Mod47Turn.fresh_rec()
+			rec["rests_off"] = ["r1"]
+			var back := Mod47Run.round_trip(s, cfg, rec)
+			back = Mod47Run.round_trip(back[0], back[1], back[2])
+			var c2: Mod47Config = back[1]
+			t.eq(c2.unknown, {"zz.future": {"a": {"b": 1}}}, tag + "：未知字段原样，不混行动键")
+			t.eq([L.to_text(back[0]), back[2]["rests_off"]], [L.to_text(s), ["r1"]], tag + "：账本与休息号原样")
+			t.check(not c2.on(Mod31Keys.REST), tag + "：休息开关照原（关）")
+			var w := _want(key, row[1], row[2])
+			if c2.ready30():
+				t.eq([c2.on(key), c2.reason(key)], w, tag + "：MOD-30 在：按原键")
+			else:
+				var k30: Dictionary = c2.to_dict()["mod30"].get("keys", {})
+				t.eq([k30.has(String(key)), k30.get(String(key))], [row[2], row[1]], tag + "：缺席：原值原样留")
+				t.eq(c2.reason(key), "absent", tag + "：缺席只影响可用性")
+				var r := Mod47Turn.submit(back[0], c2, back[2], CTX, {"id": "steal", "enc": 1, "ver": int(back[0]["ver"])}, {"req": "q9", "input": "hit"})
+				t.eq([r["why"], L.to_text(r["state"])], [Mod47Keys.WHY_ABSENT, L.to_text(s)], tag + "：缺席提交拒，不扣次")
+			# 缺席版写出的档，在当前版本读回（配套副本 = 恢复）
+			var restored := Mod47Run.restore(JSON.parse_string(JSON.stringify(_absent_doc(key, row[1], row[2]))))
+			var c3: Mod47Config = restored[1]
+			t.eq(c3.unknown, {"zz.future": {"a": {"b": 1}}}, tag + "：缺席档读回：未知字段原样")
+			if c3.ready30():
+				t.eq([c3.on(key), c3.reason(key)], w, tag + "：缺席档恢复：按原键重新解析")
+				t.eq(JSON.stringify(c3.table()), JSON.stringify(Mod47Config.from(raw).table()), tag + "：与同输入直接构造一致")
+	var legacy := {"version": Mod47Keys.VERSION, "mod30": {}, "mod31": Mod31Config.from({}).to_dict(),
+		"unknown": {"action.steal": false, "action.feint": "x", "zz.future": 1}}
+	var lc := Mod47Config.from_dict(JSON.parse_string(JSON.stringify(legacy)))
+	t.eq(lc.unknown, {"zz.future": 1.0}, "旧档：误放进 unknown 的行动键迁出")
+	if lc.ready30():
+		t.eq([lc.on(Mod47Keys.STEAL), lc.reason(Mod47Keys.FEINT), lc.on(Mod47Keys.ESCAPE)], [false, "invalid", true], "旧档：按原键解析")
+	else:
+		t.eq(lc.to_dict()["mod30"], {"keys": {"action.steal": false, "action.feint": "x"}}, "旧档缺席：迁进行动设置留着")
+
+
 static func run_route(t: TestCase) -> void:
 	t.begin("MOD-47 A2 · 3/3 分路：未偷免费逃不扣；偷袭扣 1；偷中选物整理再溜走 3 → 2 → 1；偷失扣 1 并强制迎战")
 	if _absent(t):

@@ -7,6 +7,9 @@ extends RefCounted
 var c30: Variant = null      # Mod30Config（MOD-30 不在 = null）
 var c31: Mod31Config
 var unknown: Dictionary = {}
+## MOD-30 不在时收到 / 读到的行动设置，按 Mod30Config.to_dict 的格式原样留（keys 里缺键、坏值、显式关各照原样）；
+## 只影响可用性（行动键 absent），存档照写，MOD-30 回来后按原键重新解析。QA-Entrust-Coverage#qa-1901
+var held30: Dictionary = {}
 var version: int = Mod47Keys.VERSION
 
 
@@ -28,7 +31,7 @@ static func from(raw: Variant) -> Mod47Config:
 	if cs != null:
 		c.c30 = cs.from(r30)
 	else:
-		c.unknown.merge(r30)
+		c.held30 = {"keys": r30}
 	return c
 
 
@@ -75,16 +78,28 @@ func table() -> Dictionary:
 
 
 func to_dict() -> Dictionary:
-	return {"version": version, "mod30": c30.to_dict() if c30 != null else {}, "mod31": c31.to_dict(),
+	return {"version": version, "mod30": c30.to_dict() if c30 != null else held30.duplicate(true), "mod31": c31.to_dict(),
 		"unknown": unknown.duplicate(true)}
 
 
 static func from_dict(d: Dictionary) -> Mod47Config:
 	var c := Mod47Config.new()
 	c.c31 = Mod31Config.from_dict(d["mod31"]) if d.get("mod31") is Dictionary else Mod31Config.from({})
+	c.unknown = (d.get("unknown", {}) as Dictionary).duplicate(true) if d.get("unknown") is Dictionary else {}
+	# 行动设置：mod30 子表 + 旧档缺席期误放进 unknown 的行动键（子表里已有的键为准），一并按原键交回
+	var m30: Dictionary = (d["mod30"] as Dictionary).duplicate(true) if d.get("mod30") is Dictionary else {}
+	var keys: Dictionary = (m30["keys"] as Dictionary) if m30.get("keys") is Dictionary else {}
+	for k in c.unknown.keys():
+		if Mod47Keys.of30(StringName(String(k))):
+			if not keys.has(String(k)):
+				keys[String(k)] = c.unknown[k]
+			c.unknown.erase(k)
+	if not keys.is_empty() or m30.has("keys"):
+		m30["keys"] = keys
 	var cs: Variant = Mod47Keys.m30(Mod47Keys.M30_CONFIG)
 	if cs != null:
-		c.c30 = cs.from_dict(d["mod30"]) if d.get("mod30") is Dictionary and not (d["mod30"] as Dictionary).is_empty() else cs.from({})
-	c.unknown = (d.get("unknown", {}) as Dictionary).duplicate(true) if d.get("unknown") is Dictionary else {}
+		c.c30 = cs.from_dict(m30)
+	else:
+		c.held30 = m30
 	c.version = int(d.get("version", Mod47Keys.VERSION))
 	return c
