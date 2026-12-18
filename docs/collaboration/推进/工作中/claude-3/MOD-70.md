@@ -52,7 +52,7 @@
 | `godot --headless --path . --script res://tools/mod_70_garden_view.gd -- --out …` | 八行对照表，槽位原样、与 MOD-21 同全为「是」 | 0 |
 | 警告收集（手动跑收集端 + `check_scripts.gd`） | 只有基线 3 条 `bake.gd`，本卡 0 | — |
 | 字集核对 | 无缺字（「移栽」写作「移种」，「票」写作「凭据」） | — |
-| `bash tools/test.sh`（快速层，`75639147a` 独立工作树） | 见补记 | — |
+| `bash tools/test.sh`（快速层，`75639147a` 独立工作树） | 通过 62863 项断言、447 个套件；实际退出码 1，只来自基线（3 条 `bake.gd` + 5 条「child window exclusive」错误） | 1（基线） |
 
 ### 未覆盖 / 待验
 
