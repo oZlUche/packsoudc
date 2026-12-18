@@ -476,3 +476,12 @@ GitHub 已回读 merged，合并与目标头均为 [6b29781b0de8275041aca46fde29
 1. [#2065](https://github.com/oZlUche/packsoudc/pull/2065) 只模拟续玩赋值。请从真实 continue_run 走到核心战，对照开局及两轮续玩，核首领生命 1.5 × 1.4 是否退回 1.5，速度 1.25 是否保留。核地图数值、预览与实际编译，并对照普通、章节例外及临时敌人。
 2. [#2071](https://github.com/oZlUche/packsoudc/pull/2071) 用真实 use_slot、load_slot 验证 A 档摘要是否串到无报告的 B 档，核重启、损坏文件及删除失败前后原件。use_slot 有清缓存，不能凭替换 meta 认定正式串档。另核 [#2070](https://github.com/oZlUche/packsoudc/pull/2070) 规则卡写失败和过期关闭回调，区分是否能从界面跨档跨局。
 3. [#2068](https://github.com/oZlUche/packsoudc/pull/2068) 核实中英百科 buff:fungal_blood 到 term:buff:poison 的跳转，区分缺目标、错误链接和资格过滤。换内容源与正常切档分测，未证实前不补造内容。
+
+<a id="claim-2077"></a>
+### 教程欠件补领答复
+
+fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `80883ff015bcaf983d8b632391e959ea28a8b857`，目标仍为 #1838 的 `collab/mod-10-settle-r1`，待独立复验。沿[原单](#qa-2050)，不另开单。
+
+- 通关有据且账本仍为进行中的段，可在可写档加载时自动补领一次，不加玩家确认。只读、已领、旧版已发、缺定义和再写失败分别核对。补领写失败保留可重试状态，原通关权益不能撤销。
+- 未启用带回抵扣的段按固定清单。启用 tutorial_items_carried 时，_claim_owed 未传 carried 会按空表计。请以同名实物带回后欠件、重载作对照，核实有效抵扣不丢。应按已存净欠量或可核实的原始凭据发放，无法判明时继续留欠，不把未知当零抵扣。现用章节和构造用例分列。原卡补证或修订后再验。
+- 结算写失败仅撤本次教程发放及其标记，其他结算沿原流程，核同次重试和重启均不重奖。请列开场拒绝、营地跳过、通关、写失败与两轮读档的实测范围和未覆盖入口。
