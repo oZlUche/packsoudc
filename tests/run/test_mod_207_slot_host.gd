@@ -103,7 +103,7 @@ static func run_natural_trade(t: TestCase) -> void:
 	var def: ItemDef = null
 	for id in c.items.ids():
 		var d: ItemDef = c.items.get_def(id)
-		if f.meta.keeps(d) and not d.is_unique() and not d.is_ticket() and not d.is_commission() and ItemValue.of(d) > 0:
+		if MetaState.keeps(d) and not d.is_unique() and not d.is_ticket() and not d.is_commission() and ItemValue.of(d) > 0:
 			def = d
 			break
 	t.check(def != null and f.meta.grant([def]) == 1, "仓库放一件")
