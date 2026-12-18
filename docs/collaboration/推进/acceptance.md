@@ -7,11 +7,11 @@
 
 **派单范围更新**　04 占星师按最新版定稿。06 园丁及之后的角色（含拾荒者、鉴宝师）在用户确认前不派单，其他尚未定稿的角色也先跳过。优先完善通用机制。旧卡、复审稿及候选实现均不解除限制。 暂停范围包括角色专属演练、模块改造、接线、预留和增线。未领卡移出顺序，不阻塞其他工作。已有交件留档，已认领的 [#1954](https://github.com/oZlUche/packsoudc/pull/1954)、[#1956](https://github.com/oZlUche/packsoudc/pull/1956) 保留原归属和已有工作，不追加任务，不自动续派或接入实局。
 
-一线 4 → 2 → 3，暂停 T35、T37，补 MOD-29。二线维持 3。三线 2 → 3，补 MOD-93。四线 1 → 0 → 3，暂停 MOD-88，补 MOD-94、95、96。独立储备 4 → 2，预留 0，另有暂停草案 T33。 [指定表](发布/README.md#mod-batches) · [未派储备](发布/任务储备.md#reserve65)。本轮只改派单文档。两项巡检共用此记录，原增线批次已用。
+一线 4 → 2 → 3，暂停 T35、T37，补 MOD-29。二线 2 → 3，补 MOD-97。三线 2 → 3，补 MOD-93。四线 1 → 0 → 3，暂停 MOD-88，补 MOD-94、95、96。独立储备 4 → 1，预留 0，另有暂停草案 T33。 [指定表](发布/README.md#mod-batches) · [未派储备](发布/任务储备.md#reserve65)。本轮只改派单文档。两项巡检共用此记录，原增线批次已用。
 
 - 04 依据[质变](../../plans/2026-12-17-astrologer-mutations.md)与[强化](../../plans/2026-12-18-astrologer-upgrades.md)按名称和效果核对。MOD-90 旧版首击加成与余次盾撤下，不按相同牌号移植。05 机关师仍在复审，本轮跳过。MOD-91、92 属鉴宝师，T33 含拾荒者，均暂停。
 - [#1951](https://github.com/oZlUche/packsoudc/pull/1951) 的 MOD-81 交件按隔离候选记录。请求签名包含凭据，原样重发只读，换凭据按异参拒绝。移动也使旧地图报价失效。只保留原规则拒绝行，前置拒绝不写玩法日志。子类观察可作隔离证据，正式接线仍需验证。MOD-85 只核通用地图版本，不继承旧牌效果。
-- [#1950](https://github.com/oZlUche/packsoudc/pull/1950)、[#1953](https://github.com/oZlUche/packsoudc/pull/1953) 的返程候选留档，偏好、补偿与页面规则待定稿，不据此追加开发。四线跳过 88，见[接续提醒](https://github.com/oZlUche/packsoudc/pull/1956#issuecomment-7826621751)。73、77、87 只保留原 L2-10 技术边界，不扩写角色效果。
+- [#1950](https://github.com/oZlUche/packsoudc/pull/1950)、[#1953](https://github.com/oZlUche/packsoudc/pull/1953) 的返程候选留档，偏好、补偿与页面规则待定稿，不据此追加开发。四线跳过 88，见[接续提醒](https://github.com/oZlUche/packsoudc/pull/1956#issuecomment-7826621751)。二线 [#1957](https://github.com/oZlUche/packsoudc/pull/1957) 已领 73，续 77、85、97。73、77、87 只保留原 L2-10 技术边界，不扩写角色效果。
 
 <a id="dispatch83"></a>
 ## 12 月 18 日 · 返程处理与背包操作
