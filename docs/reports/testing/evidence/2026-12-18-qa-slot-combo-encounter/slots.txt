@@ -1,0 +1,220 @@
+===== g38c/slotsqa.gd
+extends SceneTree
+const T=preload("res://tests/run/test_qa_tutorial_claim.gd")
+const UI=preload("res://ui/game/slots_screen.gd")
+func _initialize():
+	var c=T._content()
+	var f=T._flow(c)
+	f.slots=SaveSlots.new("user://qa_slots")
+	for n in [2,1]:
+		f.use_slot(n)
+		f.meta.funds=n*111
+		print("created=",n," ok=",f.save_meta())
+	var a=f.slots.repair_path(1)
+	for method in ["use","load"]:
+		f.use_slot(1)
+		var r=SaveReport.new()
+		r.salvaged=true
+		print(method," report=",r.append_to(a)," A=",f.repair_notice()," remains=",FileAccess.file_exists(a))
+		if method=="use":f.use_slot(2)
+		else:print("load B=",f.load_slot(2))
+		print("slot=",f.slot," B=",JSON.stringify(f.repair_notice()))
+		var g=T._flow(c,true)
+		g.slots=f.slots
+		g.use_slot(2)
+		print("restart B=",JSON.stringify(g.repair_notice()))
+	f.use_slot(1)
+	print("bad write=",AtomicFile.write(a,"nope")," before=",FileAccess.file_exists(a)," text=",JSON.stringify(f.repair_notice())," after=",FileAccess.file_exists(a))
+	var ui=UI.new()
+	ui.flow=f
+	for n in [2,1]:
+		f.use_slot(1)
+		var path=f.meta_path
+		f.meta.funds=999
+		var tmp=T._block(f)
+		f.to_main_menu()
+		f.show_slots()
+		print("menu A=",f.meta.funds," write=",f.save_meta()," target=",n," ui=",ui.load_slot(n)," slot=",f.slot," funds=",f.meta.funds)
+		T._unblock(tmp)
+		var g=T._flow(c,true)
+		g.slots=f.slots
+		g.use_slot(1)
+		print("restart A=",g.meta.funds)
+	f.use_slot(1)
+	var s=f.begin_direct(f.tutorial_chapters()[0],7)
+	print("direct same active=",s!=null," save=",f.has_save()," loaded=",f.load_slot(1)," retained=",f.run==s," active=",f.run!=null)
+	ui.free()
+	quit()
+===== g38c/button.gd
+extends SceneTree
+const T=preload("res://tests/run/test_qa_tutorial_claim.gd")
+const UI=preload("res://ui/game/slots_screen.gd")
+func _initialize():call_deferred("check")
+func check():
+	var c=T._content()
+	for mode in ["blocked","normal"]:
+		for dest in [1,2]:
+			var f=T._flow(c)
+			f.slots=SaveSlots.new("user://slot"+mode+str(dest))
+			for n in [2,1]:
+				f.use_slot(n)
+				f.meta.funds=n*111
+				f.save_meta()
+			var tmp=T._block(f) if mode=="blocked" else ""
+			f.meta.funds=999
+			f.to_main_menu()
+			f.show_slots()
+			var ui=UI.new()
+			ui.flow=f
+			var row=ui._row(dest)
+			root.add_child(row)
+			var buttons=row.find_children("*","BaseButton",true,false)
+			print(mode," target=",dest," buttons=",buttons.size()," before=",f.meta.funds," disk=",T._disk(f,c).funds," slot=",f.slot)
+			if buttons.size()>0:buttons[0].pressed.emit()
+			print("slot=",f.slot," screen=",f.screen," now=",f.meta.funds)
+			if tmp!="":T._unblock(tmp)
+			var g=T._flow(c,true)
+			g.slots=f.slots
+			g.use_slot(1)
+			print("restart A=",g.meta.funds)
+			row.free()
+			ui.free()
+	quit()
+===== g38c/kept.gd
+extends SceneTree
+const T=preload("res://tests/run/test_qa_tutorial_claim.gd")
+func _initialize():
+	var c=T._content()
+	var f=T._flow(c)
+	f.slots=SaveSlots.new("user://kept")
+	f.use_slot(1)
+	f.save_meta()
+	var path=f.slots.repair_path(1)
+	var r=SaveReport.new()
+	r.salvaged=true
+	print("write=",r.append_to(path))
+	var d=ProjectSettings.globalize_path(path.get_base_dir())
+	var before=FileAccess.get_sha256(path)
+	var original=FileAccess.get_unix_permissions(d)
+	print("readonly=",FileAccess.set_unix_permissions(d,365)," hash=",before)
+	for i in 2:
+		var g=T._flow(c,true)
+		g.slots=f.slots
+		g.use_slot(1)
+		print("load=",i," notice=",g.repair_notice()," retained=",FileAccess.file_exists(path)," hash=",FileAccess.get_sha256(path))
+	print("restore=",FileAccess.set_unix_permissions(d,original))
+	print("writable notice=",f.repair_notice()," remains=",FileAccess.file_exists(path))
+	quit()
+===== g38c/records.gd
+extends SceneTree
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():
+	var c=TestSupport.load_content("free_mode",["loadouts","difficulties"])
+	var f=S.flow(c,"records")
+	for i in 6:
+		if i==5:print("before index2=",f.meta.history[2].run_no)
+		var r=RunResult.new()
+		r.run_id=str(i+1)
+		f.meta.absorb(r,0,false)
+	print("after index2=",f.meta.history[2].run_no," pin=",f.meta.pin_run(2,true)," saved=",f.save_meta())
+	for i in 2:
+		var g=S.flow(c,"records",10000.0,null,true)
+		print("load=",i," pinned=",g.meta.history.filter(func(a):return a.get("pinned",false)).map(func(a):return a.run_no))
+	for ro in [true,false]:
+		var tag="diff"+str(ro)
+		f=S.flow(c,tag)
+		f.difficulties=GameFlow.load_difficulties()
+		f.meta.best_run={"outcome":"extracted","difficulty":"ascension_5"}
+		print("seeded=",f.save_meta())
+		var hash0=FileAccess.get_sha256(f.meta_path)
+		if ro:f.newer_slot=99
+		f.check_achievements()
+		print("readonly=",ro," memory=",f.meta.has_unlock(&"ascension_6")," same_disk=",hash0==FileAccess.get_sha256(f.meta_path))
+		for i in 2:
+			var g=S.flow(c,tag,10000.0,null,true)
+			print("load=",i," granted=",g.meta.has_unlock(&"ascension_6"))
+	quit()
+===== slotsqa.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+created=2 ok=true
+created=1 ok=true
+use report=0 A=存档修复：进行中的那一局因版本更新作废，带着的东西已放回仓库 remains=false
+slot=2 B=""
+restart B=""
+load report=0 A=存档修复：进行中的那一局因版本更新作废，带着的东西已放回仓库 remains=false
+load B=true
+slot=2 B=""
+restart B=""
+ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 'nope'
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] read (res://core/save/save_report.gd:162)
+       [1] consume (res://core/save/save_report.gd:168)
+       [2] repair_notice (res://core/run/game_flow.gd:686)
+       [3] _initialize (res://slotsqa.gd:26)
+bad write=0 before=true text="" after=false
+menu A=999 write=false target=2 ui=true slot=2 funds=222
+restart A=111
+menu A=999 write=false target=1 ui=true slot=1 funds=111
+restart A=111
+direct same active=true save=true loaded=true retained=false active=true
+WARNING: 8930 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3783 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== button.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+blocked target=1 buttons=2 before=999 disk=111 slot=1
+slot=1 screen=9 now=111
+restart A=111
+blocked target=2 buttons=2 before=999 disk=111 slot=1
+slot=2 screen=9 now=222
+restart A=111
+normal target=1 buttons=2 before=999 disk=999 slot=1
+slot=1 screen=9 now=999
+restart A=999
+normal target=2 buttons=2 before=999 disk=999 slot=1
+slot=2 screen=9 now=222
+restart A=999
+WARNING: 860 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 554 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 79 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 6 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+===== kept.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+write=0
+readonly=0 hash=497ca26b67786c26a6ff747d4081188bc41a5a829911133e8685b73c94831945
+load=0 notice=存档修复：进行中的那一局因版本更新作废，带着的东西已放回仓库 retained=true hash=497ca26b67786c26a6ff747d4081188bc41a5a829911133e8685b73c94831945
+load=1 notice=存档修复：进行中的那一局因版本更新作废，带着的东西已放回仓库 retained=true hash=497ca26b67786c26a6ff747d4081188bc41a5a829911133e8685b73c94831945
+restore=0
+writable notice=存档修复：进行中的那一局因版本更新作废，带着的东西已放回仓库 remains=false
+WARNING: 375 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 357 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== records.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+before index2=3
+after index2=4 pin=true saved=true
+load=0 pinned=[4]
+load=1 pinned=[4]
+seeded=true
+readonly=true memory=true same_disk=true
+load=0 granted=false
+load=1 granted=false
+seeded=true
+readonly=false memory=true same_disk=false
+load=0 granted=true
+load=1 granted=true
+exit=0

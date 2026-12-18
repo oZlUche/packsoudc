@@ -1,0 +1,344 @@
+===== sw86.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Identifier "Mod192Keys" not declared in the current scope.
+          at: GDScript::reload (res://core/run/mod_192/mod192_switch.gd:31)
+          GDScript backtrace (most recent call first):
+              [0] _load_suites (res://tests/run_tests.gd:79)
+              [1] _initialize (res://tests/run_tests.gd:157)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "sw" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://core/run/mod_192/mod192_switch.gd:31)
+          GDScript backtrace (most recent call first):
+              [0] _load_suites (res://tests/run_tests.gd:79)
+              [1] _initialize (res://tests/run_tests.gd:157)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://tests/run/test_mod_192_slot_switch.gd:0)
+          GDScript backtrace (most recent call first):
+              [0] _load_suites (res://tests/run_tests.gd:79)
+              [1] _initialize (res://tests/run_tests.gd:157)
+ERROR: Failed to load script "res://tests/run/test_mod_192_slot_switch.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+   GDScript backtrace (most recent call first):
+       [0] _load_suites (res://tests/run_tests.gd:79)
+       [1] _initialize (res://tests/run_tests.gd:157)
+只跑含「test_mod_192_slot_switch」的套件：1 个
+SCRIPT ERROR: Invalid call. Nonexistent function 'switch' in base 'GDScript'.
+          at: run_normal (res://tests/run/test_mod_192_slot_switch.gd:48)
+          GDScript backtrace (most recent call first):
+              [0] run_normal (res://tests/run/test_mod_192_slot_switch.gd:48)
+              [1] _invoke (res://tests/run_tests.gd:103)
+              [2] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid call. Nonexistent function 'switch' in base 'GDScript'.
+          at: run_write_failed (res://tests/run/test_mod_192_slot_switch.gd:65)
+          GDScript backtrace (most recent call first):
+              [0] run_write_failed (res://tests/run/test_mod_192_slot_switch.gd:65)
+              [1] _invoke (res://tests/run_tests.gd:103)
+              [2] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid call. Nonexistent function 'switch' in base 'GDScript'.
+          at: run_switch_off_and_bad (res://tests/run/test_mod_192_slot_switch.gd:95)
+          GDScript backtrace (most recent call first):
+              [0] run_switch_off_and_bad (res://tests/run/test_mod_192_slot_switch.gd:95)
+              [1] _invoke (res://tests/run_tests.gd:103)
+              [2] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid call. Nonexistent function 'switch' in base 'GDScript'.
+          at: run_targets (res://tests/run/test_mod_192_slot_switch.gd:112)
+          GDScript backtrace (most recent call first):
+              [0] run_targets (res://tests/run/test_mod_192_slot_switch.gd:112)
+              [1] _invoke (res://tests/run_tests.gd:103)
+              [2] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid call. Nonexistent function 'switch' in base 'GDScript'.
+          at: run_restart (res://tests/run/test_mod_192_slot_switch.gd:142)
+          GDScript backtrace (most recent call first):
+              [0] run_restart (res://tests/run/test_mod_192_slot_switch.gd:142)
+              [1] _invoke (res://tests/run_tests.gd:103)
+              [2] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  3357.9 ms  0 项  res://tests/run/test_mod_192_slot_switch.gd
+跳过 0，未覆盖 6
+  未覆盖 [MOD-192 · 正常切换：原档写成、切到第 2 位的局外；第 2 位磁盘不变；不跨档覆盖] res://tests/run/test_mod_192_slot_switch.gd::run_normal 未执行断言
+  未覆盖 [MOD-192 · 原档写错：候选不切、这一局与局外原样、可再试；原版 load_slot 照切（写失败被切换成功盖住）] res://tests/run/test_mod_192_slot_switch.gd::run_write_failed 未执行断言
+  未覆盖 [MOD-192 · 开关：关 = 照原版切但照实报原档写失败；坏值同关并说明；缺键 = 拦] res://tests/run/test_mod_192_slot_switch.gd::run_switch_off_and_bad 未执行断言
+  未覆盖 [MOD-192 · 目标：无效 / 空位（读取）不写原档、不切；空位（打开）照开；只读原档不写；坏目标只读查询不备份，打开时备份在目标位自己的目录] res://tests/run/test_mod_192_slot_switch.gd::run_targets 未执行断言
+  未覆盖 [MOD-192 · 连续两次重启：设置记着切过去的位，局外、局与磁盘摘要不变；第 1 位那一局还能接着玩] res://tests/run/test_mod_192_slot_switch.gd::run_restart 未执行断言
+  未覆盖 [MOD-192 · 连续两次重启：设置记着切过去的位，局外、局与磁盘摘要不变；第 1 位那一局还能接着玩] 本次没有执行任何断言
+
+======================================================
+失败  0 / 0 项断言未通过，另有 6 项未覆盖
+------------------------------------------------------
+======================================================
+WARNING: 30147 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3800 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=1
+===== nt71.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Identifier "Mod180Keys" not declared in the current scope.
+          at: GDScript::reload (res://core/run/mod_180/mod180_notice.gd:68)
+          GDScript backtrace (most recent call first):
+              [0] _load_suites (res://tests/run_tests.gd:79)
+              [1] _initialize (res://tests/run_tests.gd:157)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "sw" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://core/run/mod_180/mod180_notice.gd:68)
+          GDScript backtrace (most recent call first):
+              [0] _load_suites (res://tests/run_tests.gd:79)
+              [1] _initialize (res://tests/run_tests.gd:157)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://tests/run/test_mod_180_repair_report.gd:0)
+          GDScript backtrace (most recent call first):
+              [0] _load_suites (res://tests/run_tests.gd:79)
+              [1] _initialize (res://tests/run_tests.gd:157)
+ERROR: Failed to load script "res://tests/run/test_mod_180_repair_report.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+   GDScript backtrace (most recent call first):
+       [0] _load_suites (res://tests/run_tests.gd:79)
+       [1] _initialize (res://tests/run_tests.gd:157)
+只跑含「test_mod_180_repair_report」的套件：1 个
+SCRIPT ERROR: Invalid call. Nonexistent function 'path_of' in base 'GDScript'.
+          at: run_same_as_host (res://tests/run/test_mod_180_repair_report.gd:49)
+          GDScript backtrace (most recent call first):
+              [0] run_same_as_host (res://tests/run/test_mod_180_repair_report.gd:49)
+              [1] _invoke (res://tests/run_tests.gd:103)
+              [2] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid call. Nonexistent function 'path_of' in base 'GDScript'.
+          at: run_append_and_screens (res://tests/run/test_mod_180_repair_report.gd:68)
+          GDScript backtrace (most recent call first):
+              [0] run_append_and_screens (res://tests/run/test_mod_180_repair_report.gd:68)
+              [1] _invoke (res://tests/run_tests.gd:103)
+              [2] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: run_switch_slot (res://tests/run/test_mod_180_repair_report.gd:98)
+          GDScript backtrace (most recent call first):
+              [0] run_switch_slot (res://tests/run/test_mod_180_repair_report.gd:98)
+              [1] _invoke (res://tests/run_tests.gd:103)
+              [2] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid call. Nonexistent function 'path_of' in base 'GDScript'.
+          at: run_bad_and_kept (res://tests/run/test_mod_180_repair_report.gd:121)
+          GDScript backtrace (most recent call first):
+              [0] run_bad_and_kept (res://tests/run/test_mod_180_repair_report.gd:121)
+              [1] _invoke (res://tests/run_tests.gd:103)
+              [2] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: run_restart_two (res://tests/run/test_mod_180_repair_report.gd:169)
+          GDScript backtrace (most recent call first):
+              [0] run_restart_two (res://tests/run/test_mod_180_repair_report.gd:169)
+              [1] _invoke (res://tests/run_tests.gd:103)
+              [2] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid call. Nonexistent function 'new' in base 'GDScript'.
+          at: run_switch_off (res://tests/run/test_mod_180_repair_report.gd:187)
+          GDScript backtrace (most recent call first):
+              [0] run_switch_off (res://tests/run/test_mod_180_repair_report.gd:187)
+              [1] _invoke (res://tests/run_tests.gd:103)
+              [2] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  2894.9 ms  0 项  res://tests/run/test_mod_180_repair_report.gd
+跳过 0，未覆盖 7
+  未覆盖 [MOD-180 · 同原版：同一份报告读出同一句；读完文件删掉；预览不删] res://tests/run/test_mod_180_repair_report.gd::run_same_as_host 未执行断言
+  未覆盖 [MOD-180 · 同档多次追加并成一句；主菜单与读取存档屏谁先谁后都是同一句；本次开机只读一次文件；之后又来新报告换新的] res://tests/run/test_mod_180_repair_report.gd::run_append_and_screens 未执行断言
+  未覆盖 [MOD-180 · 切档再回：别的档不显示这一档的摘要（原版缓存不分档，会串）；回来仍是这一档的] res://tests/run/test_mod_180_repair_report.gd::run_switch_slot 未执行断言
+  未覆盖 [MOD-180 · 坏报告不删不显示（原版读不出也删）；删不掉（替身）不算确认，下次开机再显示] res://tests/run/test_mod_180_repair_report.gd::run_bad_and_kept 未执行断言
+  未覆盖 [MOD-180 · 重启两轮：确认过的不再显示；第二轮又生成的只显示新的；局外档物品与钱不变] res://tests/run/test_mod_180_repair_report.gd::run_restart_two 未执行断言
+  未覆盖 [MOD-180 · 关可选摘要：不显示、不消费（文件留着）；新版只读与备份位置警示照原版显示；坏值只停摘要] res://tests/run/test_mod_180_repair_report.gd::run_switch_off 未执行断言
+  未覆盖 [MOD-180 · 关可选摘要：不显示、不消费（文件留着）；新版只读与备份位置警示照原版显示；坏值只停摘要] 本次没有执行任何断言
+
+======================================================
+失败  0 / 0 项断言未通过，另有 7 项未覆盖
+------------------------------------------------------
+======================================================
+exit=1
+===== check2086.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_192_slot_switch」的套件：1 个
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] file_version (res://core/settings/save_slots.gd:92)
+       [1] newer_version (res://core/settings/save_slots.gd:100)
+       [2] target (res://core/run/mod_192/mod192_switch.gd:21)
+       [3] run_targets (res://tests/run/test_mod_192_slot_switch.gd:123)
+       [4] _invoke (res://tests/run_tests.gd:103)
+       [5] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] backup_before_upgrade (res://core/meta/meta_save.gd:55)
+       [1] read (res://core/meta/meta_save.gd:38)
+       [2] target (res://core/run/mod_192/mod192_switch.gd:25)
+       [3] run_targets (res://tests/run/test_mod_192_slot_switch.gd:123)
+       [4] _invoke (res://tests/run_tests.gd:103)
+       [5] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] from_text (res://core/meta/meta_save.gd:75)
+       [1] read (res://core/meta/meta_save.gd:39)
+       [2] target (res://core/run/mod_192/mod192_switch.gd:25)
+       [3] run_targets (res://tests/run/test_mod_192_slot_switch.gd:123)
+       [4] _invoke (res://tests/run_tests.gd:103)
+       [5] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:77)
+         [1] read (res://core/meta/meta_save.gd:39)
+         [2] target (res://core/run/mod_192/mod192_switch.gd:25)
+         [3] run_targets (res://tests/run/test_mod_192_slot_switch.gd:123)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] file_version (res://core/settings/save_slots.gd:92)
+       [1] newer_version (res://core/settings/save_slots.gd:100)
+       [2] target (res://core/run/mod_192/mod192_switch.gd:21)
+       [3] switch (res://core/run/mod_192/mod192_switch.gd:34)
+       [4] run_targets (res://tests/run/test_mod_192_slot_switch.gd:125)
+       [5] _invoke (res://tests/run_tests.gd:103)
+       [6] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] backup_before_upgrade (res://core/meta/meta_save.gd:55)
+       [1] read (res://core/meta/meta_save.gd:38)
+       [2] target (res://core/run/mod_192/mod192_switch.gd:25)
+       [3] switch (res://core/run/mod_192/mod192_switch.gd:34)
+       [4] run_targets (res://tests/run/test_mod_192_slot_switch.gd:125)
+       [5] _invoke (res://tests/run_tests.gd:103)
+       [6] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] from_text (res://core/meta/meta_save.gd:75)
+       [1] read (res://core/meta/meta_save.gd:39)
+       [2] target (res://core/run/mod_192/mod192_switch.gd:25)
+       [3] switch (res://core/run/mod_192/mod192_switch.gd:34)
+       [4] run_targets (res://tests/run/test_mod_192_slot_switch.gd:125)
+       [5] _invoke (res://tests/run_tests.gd:103)
+       [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:77)
+         [1] read (res://core/meta/meta_save.gd:39)
+         [2] target (res://core/run/mod_192/mod192_switch.gd:25)
+         [3] switch (res://core/run/mod_192/mod192_switch.gd:34)
+         [4] run_targets (res://tests/run/test_mod_192_slot_switch.gd:125)
+         [5] _invoke (res://tests/run_tests.gd:103)
+         [6] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] file_version (res://core/settings/save_slots.gd:92)
+       [1] newer_version (res://core/settings/save_slots.gd:100)
+       [2] open (res://core/settings/save_slots.gd:118)
+       [3] use_slot (res://core/run/game_flow.gd:212)
+       [4] switch (res://core/run/mod_192/mod192_switch.gd:56)
+       [5] run_targets (res://tests/run/test_mod_192_slot_switch.gd:125)
+       [6] _invoke (res://tests/run_tests.gd:103)
+       [7] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] backup_before_upgrade (res://core/meta/meta_save.gd:55)
+       [1] read (res://core/meta/meta_save.gd:38)
+       [2] open (res://core/settings/save_slots.gd:122)
+       [3] use_slot (res://core/run/game_flow.gd:212)
+       [4] switch (res://core/run/mod_192/mod192_switch.gd:56)
+       [5] run_targets (res://tests/run/test_mod_192_slot_switch.gd:125)
+       [6] _invoke (res://tests/run_tests.gd:103)
+       [7] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] from_text (res://core/meta/meta_save.gd:75)
+       [1] read (res://core/meta/meta_save.gd:39)
+       [2] open (res://core/settings/save_slots.gd:122)
+       [3] use_slot (res://core/run/game_flow.gd:212)
+       [4] switch (res://core/run/mod_192/mod192_switch.gd:56)
+       [5] run_targets (res://tests/run/test_mod_192_slot_switch.gd:125)
+       [6] _invoke (res://tests/run_tests.gd:103)
+       [7] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:77)
+         [1] read (res://core/meta/meta_save.gd:39)
+         [2] open (res://core/settings/save_slots.gd:122)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] switch (res://core/run/mod_192/mod192_switch.gd:56)
+         [5] run_targets (res://tests/run/test_mod_192_slot_switch.gd:125)
+         [6] _invoke (res://tests/run_tests.gd:103)
+         [7] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  3836.2 ms  37 项  res://tests/run/test_mod_192_slot_switch.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  37 项断言，1 个套件，耗时 4558 ms
+======================================================
+WARNING: 14342 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3801 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== check2071.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_180_repair_report」的套件：1 个
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] read (res://core/save/save_report.gd:162)
+       [1] preview (res://core/run/mod_180/mod180_notice.gd:31)
+       [2] take (res://core/run/mod_180/mod180_notice.gd:51)
+       [3] run_bad_and_kept (res://tests/run/test_mod_180_repair_report.gd:126)
+       [4] _invoke (res://tests/run_tests.gd:103)
+       [5] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] read (res://core/save/save_report.gd:162)
+       [1] preview (res://core/run/mod_180/mod180_notice.gd:31)
+       [2] take (res://core/run/mod_180/mod180_notice.gd:51)
+       [3] notices (res://core/run/mod_180/mod180_notice.gd:72)
+       [4] run_bad_and_kept (res://tests/run/test_mod_180_repair_report.gd:129)
+       [5] _invoke (res://tests/run_tests.gd:103)
+       [6] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] read (res://core/save/save_report.gd:162)
+       [1] preview (res://core/run/mod_180/mod180_notice.gd:31)
+       [2] take (res://core/run/mod_180/mod180_notice.gd:51)
+       [3] notices (res://core/run/mod_180/mod180_notice.gd:72)
+       [4] run_bad_and_kept (res://tests/run/test_mod_180_repair_report.gd:131)
+       [5] _invoke (res://tests/run_tests.gd:103)
+       [6] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] read (res://core/save/save_report.gd:162)
+       [1] preview (res://core/run/mod_180/mod180_notice.gd:31)
+       [2] take (res://core/run/mod_180/mod180_notice.gd:51)
+       [3] run_bad_and_kept (res://tests/run/test_mod_180_repair_report.gd:141)
+       [4] _invoke (res://tests/run_tests.gd:103)
+       [5] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] read (res://core/save/save_report.gd:162)
+       [1] consume (res://core/save/save_report.gd:168)
+       [2] repair_notice (res://core/run/game_flow.gd:641)
+       [3] run_bad_and_kept (res://tests/run/test_mod_180_repair_report.gd:147)
+       [4] _invoke (res://tests/run_tests.gd:103)
+       [5] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  2508.7 ms  41 项  res://tests/run/test_mod_180_repair_report.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  41 项断言，1 个套件，耗时 3125 ms
+======================================================
+exit=0

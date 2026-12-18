@@ -1,0 +1,227 @@
+===== g2072/matrix.gd
+extends SceneTree
+const A=preload("res://tests/run/test_mod_14_encounter_host.gd")
+func _initialize():
+	var c=A.E._content()
+	for earth in [false,true]:
+		var cfg=GameSettings.new()
+		cfg.earth_trial=earth
+		var p="user://config.json"
+		var d=cfg.to_dict()
+		d["module_switches"]=A._sw(not earth,not earth)
+		print("write=",AtomicFile.write(p,JSON.stringify(d)))
+		var base=A.Support.flow(c,"official")
+		base.settings=GameSettings.load_from(p)
+		print("settings earth=",base.settings.earth_trial," ms=",base.settings.get("module_switches")," raw=",base.encounter_raw())
+		for e in [false,true]:
+			for s in [false,true]:
+				var f=A._at(c,A._sw(e,s),earth)
+				var rng=JSON.stringify(f.run.rng.to_dict())
+				var pair=[f.escape_view().get("shown",false),f.steal_view().get("shown",false)]
+				print("earth=",earth," override=",[e,s]," views=",pair," retreat=",f.retreat_reason()," left=",A._left(f.run)," rng=",JSON.stringify(f.run.rng.to_dict())==rng)
+				if s:
+					f.run.skills.uses_left[String(P07EncounterActions.AMBUSH)]=0
+					print("zero=",f.steal(f.steal_view()).get("why")," left=",A._left(f.run))
+	for enabled in [false,true]:
+		var f=A._at(c,{String(A.K.FOUR_SECOND):enabled},false)
+		var r=f.run
+		var rng=JSON.stringify(r.rng.to_dict())
+		var out=Mod12Gate.four_second(r,f.encounter_cfg(),A.T._node(f))
+		print("single=",enabled," ten=",P07AndreusTen.on(r)," shown=",out.shown," estimate=",out.has("est")," rng=",rng==JSON.stringify(r.rng.to_dict()))
+	var f=A._at(c,A._sw(true,true))
+	var v=f.steal_view()
+	var res=f.steal(v)
+	print("hit=",res.get("hit")," offer=",res.get("offer")," left=",A._left(f.run))
+	for i in 2:
+		print("save=",f.save())
+		var g=A.Support.flow(c,A.E.PREFIX,0.0,null,true)
+		print("resume=",g.continue_run())
+		if g.run==null:break
+		f=g
+		print("left=",A._left(f.run)," replay=",Mod12Gate.steal(f.run,f.encounter_cfg(),v).get("replay")," after=",A._left(f.run))
+	print("loot=",A.T._win(f))
+	quit()
+===== g2072/compare.gd
+extends SceneTree
+const A=preload("res://tests/run/test_mod_14_encounter_host.gd")
+func _initialize():
+	var c=A.E._content()
+	for mode in ["default","explicit","retreat","known","disabled","taken","unpicked"]:
+		var sw={}
+		if mode=="explicit":sw=A._sw(false,false)
+		if mode=="disabled":sw={String(A.K.FOUR_SECOND):false}
+		if mode in ["taken","unpicked"]:sw=A._sw(true,true)
+		var f=A._at(c,sw,mode in ["known","disabled"])
+		var r=f.run
+		f.settings.battle_trace=false
+		f.apply_battle_trace()
+		var rng=JSON.stringify(r.rng.to_dict())
+		var out=Mod12Gate.four_second(r,f.encounter_cfg(),A.T._node(f))
+		print(mode," ten=",P07AndreusTen.on(r)," shown=",out.shown," est=",out.has("est")," rng_same=",rng==JSON.stringify(r.rng.to_dict()))
+		if mode=="retreat":print("back=",f.retreat_battle()," tally=",r.tally," rng_same=",rng==JSON.stringify(r.rng.to_dict()))
+		elif mode in ["taken","unpicked"]:
+			var res=f.steal(f.steal_view())
+			var k=res.offer[0]
+			if mode=="taken":
+				var inst=f.steal_pick(k)
+				print("picked=",inst.def.id," twice=",f.steal_pick(k)!=null)
+			print("left=",A._left(r)," loot=",A.T._win(f))
+		else:
+			print("battle=",f.start_battle()," tally=",r.tally," rng=",JSON.stringify(r.rng.to_dict()).sha256_text())
+	quit()
+===== g2072/lootqa.gd
+extends SceneTree
+const A=preload("res://tests/run/test_mod_14_encounter_host.gd")
+func _initialize():
+	var c=A.E._content()
+	for earth in [false,true]:
+		var original=A.T._win(A._at(c,A._sw(true,true),earth))
+		print("earth=",earth," original=",original)
+		for resume in [false,true]:
+			var f=A._at(c,A._sw(true,true),earth)
+			var v=f.steal_view()
+			var key=f.steal(v).offer[0]
+			var stolen=A.T._locked_sig(f.run,key)
+			if resume:
+				for i in 2:
+					print("save=",f.save())
+					var g=A.Support.flow(c,A.E.PREFIX,0.0,null,true)
+					print("loaded=",g.continue_run())
+					f=g
+			var inst=f.steal_pick(key)
+			print("picked=",inst.def.id," uid=",inst.uid," stolen=",stolen," screen=",f.screen)
+			f.take_all_loot()
+			var expect=original.duplicate()
+			expect.erase(stolen)
+			print("resume=",resume," before win=",f.screen," left=",A._left(f.run))
+			var won=A.T._win(f)
+			print("exact=",won==expect," n=",won.size()," won=",won)
+	quit()
+===== suite72.log
+ERROR: Could not create directory: '/tmp/qa2002/hsuite72'.
+   at: make_dir_recursive (core/io/dir_access.cpp:179)
+ERROR: Error attempting to create data dir: /tmp/qa2002/hsuite72/data/godot/app_userdata/背包搜打撤.
+   at: ensure_user_data_dir (core/os/os.cpp:442)
+ERROR: Could not create directory: 'user://logs'.
+   at: make_dir_recursive (core/io/dir_access.cpp:179)
+
+================================================================
+handle_crash: Program crashed with signal 11
+Engine version: Godot Engine v4.7.1.stable.official (a13da4feb8d8aefc283c3763d33a2f170a18d541)
+Dumping the backtrace. Please include this when reporting the bug on: https://github.com/godotengine/godot/issues
+Load address: 400000
+
+[1] 7f9a8d696d70 (libc.so.6+3fd70) - /lib/x86_64-linux-gnu/libc.so.6(+0x3fd70) [0x7f9a8d696d70]
+[2] 457a0bf (main+417a0bf) - /tmp/qa1747/godot() [0x457a0bf]
+[3] 4d5438e (main+495438e) - /tmp/qa1747/godot() [0x4d5438e]
+[4] 42c35a (main+2c35a) - /tmp/qa1747/godot() [0x42c35a]
+[5] 7f9a8d680ca8 (libc.so.6+29ca8) - /lib/x86_64-linux-gnu/libc.so.6(+0x29ca8) [0x7f9a8d680ca8]
+[6] 7f9a8d680d65 (libc.so.6+29d65) - /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x85) [0x7f9a8d680d65]
+[7] 48712a (main+8712a) - /tmp/qa1747/godot() [0x48712a]
+-- END OF C++ BACKTRACE --
+================================================================
+exit=134
+===== test72.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_14_encounter_host、test_mod_12」的套件：2 个
+最慢套件（仅计方法执行时间）
+  8330.9 ms  66 项  res://tests/run/test_mod_14_encounter_host.gd
+  6446.9 ms  80 项  res://tests/run/test_mod_12_encounter.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  146 项断言，2 个套件，耗时 15825 ms
+======================================================
+WARNING: 87604 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4830 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== matrix.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+write=0
+settings earth=false ms=<null> raw={ "encounter.escape": false, "encounter.theft": false, "encounter.four_second": false }
+earth=false override=[false, false] views=[false, false] retreat= left=3 rng=true
+earth=false override=[false, true] views=[false, true] retreat= left=3 rng=true
+zero=left left=0
+earth=false override=[true, false] views=[true, false] retreat=这一场退不了 left=3 rng=true
+earth=false override=[true, true] views=[true, true] retreat=这一场退不了 left=3 rng=true
+zero=left left=0
+write=0
+settings earth=true ms=<null> raw={ "encounter.escape": true, "encounter.theft": true, "encounter.four_second": true }
+earth=true override=[false, false] views=[false, false] retreat= left=3 rng=true
+earth=true override=[false, true] views=[false, true] retreat= left=3 rng=true
+zero=left left=0
+earth=true override=[true, false] views=[true, false] retreat=这一场退不了 left=3 rng=true
+earth=true override=[true, true] views=[true, true] retreat=这一场退不了 left=3 rng=true
+zero=left left=0
+single=false ten=false shown=false estimate=false rng=true
+single=true ten=false shown=false estimate=false rng=true
+hit=true offer=["1:run-1a288ae47a4-d56a824c:free_mode:13|won#16"] left=2
+save=true
+resume=true
+left=2 replay=true after=2
+save=true
+resume=true
+left=2 replay=true after=2
+loot=[["ale", (2, 0), 0, {  }], ["bag_small", (2, 1), 0, {  }], ["gold_bar", (3, 0), 0, {  }], ["knife", (0, 0), 0, {  }], ["knife", (1, 0), 0, {  }], ["tool_roll", (4, 1), 1, {  }]]
+WARNING: 12370 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4830 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== comparison.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+default ten=false shown=false est=false rng_same=true
+battle=true tally={ "battles_won": 0, "battles_lost": 1, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } rng=592b1efc1eadec1d855b34a1d6a78d917033c87fb3013050ce6b262ab8b3d2d9
+explicit ten=false shown=false est=false rng_same=true
+battle=true tally={ "battles_won": 0, "battles_lost": 1, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } rng=592b1efc1eadec1d855b34a1d6a78d917033c87fb3013050ce6b262ab8b3d2d9
+retreat ten=false shown=false est=false rng_same=true
+back= tally={ "battles_won": 0, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } rng_same=true
+known ten=true shown=true est=true rng_same=true
+battle=true tally={ "battles_won": 0, "battles_lost": 1, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } rng=592b1efc1eadec1d855b34a1d6a78d917033c87fb3013050ce6b262ab8b3d2d9
+disabled ten=true shown=false est=false rng_same=true
+battle=true tally={ "battles_won": 0, "battles_lost": 1, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } rng=592b1efc1eadec1d855b34a1d6a78d917033c87fb3013050ce6b262ab8b3d2d9
+taken ten=false shown=false est=false rng_same=true
+picked=knife twice=false
+left=2 loot=[["ale", (0, 2), 0, {  }], ["bag_small", (1, 0), 0, {  }], ["gold_bar", (4, 1), 0, {  }], ["knife", (0, 0), 0, {  }], ["knife", (3, 1), 0, {  }], ["tool_roll", (3, 0), 0, {  }]]
+unpicked ten=false shown=false est=false rng_same=true
+left=2 loot=[["ale", (2, 0), 0, {  }], ["bag_small", (2, 1), 0, {  }], ["gold_bar", (3, 0), 0, {  }], ["knife", (0, 0), 0, {  }], ["knife", (1, 0), 0, {  }], ["tool_roll", (4, 1), 1, {  }]]
+WARNING: 11488 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4838 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== lootqa.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+earth=false original=[["ale", (2, 0), 0, {  }], ["bag_small", (2, 1), 0, {  }], ["gold_bar", (3, 0), 0, {  }], ["knife", (0, 0), 0, {  }], ["knife", (1, 0), 0, {  }], ["tool_roll", (4, 1), 1, {  }]]
+picked=knife uid=15 stolen=["knife", (1, 0), 0, {  }] screen=4
+resume=false before win=11 left=2
+exact=true n=5 won=[["ale", (2, 0), 0, {  }], ["bag_small", (2, 1), 0, {  }], ["gold_bar", (3, 0), 0, {  }], ["knife", (0, 0), 0, {  }], ["tool_roll", (4, 1), 1, {  }]]
+save=true
+loaded=true
+save=true
+loaded=true
+picked=ale uid=16 stolen=["ale", (2, 0), 0, {  }] screen=4
+resume=true before win=11 left=2
+exact=true n=5 won=[["bag_small", (2, 1), 0, {  }], ["gold_bar", (3, 0), 0, {  }], ["knife", (0, 0), 0, {  }], ["knife", (1, 0), 0, {  }], ["tool_roll", (4, 1), 1, {  }]]
+earth=true original=[["ale", (2, 0), 0, {  }], ["bag_small", (2, 1), 0, {  }], ["gold_bar", (3, 0), 0, {  }], ["knife", (0, 0), 0, {  }], ["knife", (1, 0), 0, {  }], ["tool_roll", (4, 1), 1, {  }]]
+picked=knife uid=14 stolen=["knife", (0, 0), 0, {  }] screen=4
+resume=false before win=11 left=2
+exact=true n=5 won=[["ale", (2, 0), 0, {  }], ["bag_small", (2, 1), 0, {  }], ["gold_bar", (3, 0), 0, {  }], ["knife", (1, 0), 0, {  }], ["tool_roll", (4, 1), 1, {  }]]
+save=true
+loaded=true
+save=true
+loaded=true
+picked=knife uid=14 stolen=["knife", (0, 0), 0, {  }] screen=4
+resume=true before win=11 left=2
+exact=true n=5 won=[["ale", (2, 0), 0, {  }], ["bag_small", (2, 1), 0, {  }], ["gold_bar", (3, 0), 0, {  }], ["knife", (1, 0), 0, {  }], ["tool_roll", (4, 1), 1, {  }]]
+WARNING: 11840 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4830 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
