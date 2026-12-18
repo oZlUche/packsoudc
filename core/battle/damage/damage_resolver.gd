@@ -214,6 +214,7 @@ static func _trace(ctx: BattleContext, packet: DamagePacket, raw_in: int, hp_bef
 		"raw_in": raw_in, "raw": packet.raw, "crit": packet.crit, "direct": packet.direct, "route": packet.route,
 		"absorbed": packet.absorbed, "flat": packet.flat, "percent": packet.percent, "inverted": packet.inverted,
 		"cancelled": packet.cancelled, "penetration": packet.penetration, "block": packet.block, "aegis": packet.aegis, "taken": taken, "final": packet.final,
+		"armor_bonus": packet.armor_bonus,     # 只记：破甲对护甲多扣几成（逐击账按它折回抵消量）
 		"hp_before": hp_before, "hp_after": packet.victim.resources.current(BattleStats.RES_HP),
 		"hp_lost": maxi(0, -packet.applied),
 	})
