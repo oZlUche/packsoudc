@@ -70,6 +70,56 @@ static func run_single(t: TestCase) -> void:
 	t.eq(ctx.trace, null, "摘下：日志口还原")
 
 
+## 一包：破甲 [param bonus]%，护甲 [param armor]、生命 [param hp] 起；返回 [账上这一行, 前, 后, 不挂账同包的 [返回值, 后]]
+static func bonus_shot(bonus: int, armor: float, hp: float, pierce: bool = false) -> Array:
+	var out: Array = []
+	for hang in [true, false]:
+		var ctx := H._battle(P._attacker(1.0), P._defender({"max_armor": 30.0}))
+		P._start(ctx)
+		var r := ctx.sides[1].resources
+		r.change(BattleStats.RES_ARMOR, fp(armor) - r.current(BattleStats.RES_ARMOR), &"test")
+		r.change(BattleStats.RES_HP, fp(hp) - r.current(BattleStats.RES_HP), &"test")
+		var l := Q.attach(ctx) if hang else null
+		var p := pk(ctx, 10.0, DamageTypes.PHYSICAL, pierce)
+		p.armor_bonus = bonus
+		if hang:
+			out = shot(ctx, l, p)
+		else:
+			var got := DamageResolver.resolve(ctx, p)
+			out.append([got, res(ctx, 1)])
+	return out
+
+
+static func run_armor_bonus(t: TestCase) -> void:
+	t.begin("MOD-240 · 破甲（QA handoff-261）：耗甲与抵消分两列，应落血按原管线折回；实扣不变；不破甲、足甲、零甲、穿透对照")
+	var rows := [
+		# [名, 破甲, 甲, 血, 穿透, 耗甲, 抵消, 应落血, 实扣, 过量]
+		["破甲 50% 甲 6 血 20", 50, 6.0, 20.0, false, 6.0, 4.0, 6.0, 6.0, 0.0],
+		["破甲 50% 甲 6 血 5", 50, 6.0, 5.0, false, 6.0, 4.0, 6.0, 5.0, 1.0],
+		["不破甲 甲 6 血 20", 0, 6.0, 20.0, false, 6.0, 6.0, 4.0, 4.0, 0.0],
+		["不破甲 甲 6 血 3", 0, 6.0, 3.0, false, 6.0, 6.0, 4.0, 3.0, 1.0],
+		["破甲 50% 足甲 30 血 20", 50, 30.0, 20.0, false, 15.0, 10.0, 0.0, 0.0, 0.0],
+		["破甲 50% 零甲 血 20", 50, 0.0, 20.0, false, 0.0, 0.0, 10.0, 10.0, 0.0],
+		["破甲 50% 穿透 甲 6 血 20", 50, 6.0, 20.0, true, 0.0, 0.0, 10.0, 10.0, 0.0],
+	]
+	for row in rows:
+		var o := bonus_shot(int(row[1]), float(row[2]), float(row[3]), bool(row[4]))
+		var h: Dictionary = o[0]
+		t.eq([h["absorbed"], h["armor_cut"], h["to_hp"], h["hp_lost"], h["overkill"]],
+			[fp(row[5]), fp(row[6]), fp(row[7]), fp(row[8]), fp(row[9])], "%s：耗甲 / 抵消 / 应落血 / 实扣 / 过量" % row[0])
+		t.eq([o[1][0] - o[2][0], o[1][1] - o[2][1]], [h["hp_lost"], h["absorbed"]], "%s：实扣、耗甲 = 资源前后差" % row[0])
+		t.eq([o[4][0], o[4][1]], [o[3], o[2]], "%s：挂不挂账同包结算一样（返回值、血、甲）" % row[0])
+		t.eq(h["armor_bonus"], int(row[1]), "%s：记下破甲比例" % row[0])
+	var a := bonus_shot(50, 6.0, 20.0)
+	var b := bonus_shot(50, 6.0, 5.0)
+	var l := Mod240HitLedger.new()
+	l.hits = [a[0], b[0]]
+	for h in l.hits:
+		h["victim"] = 1
+	var tot := l.totals(1)
+	t.eq([tot["absorbed"], tot["armor_cut"], tot["hp_lost"], tot["overkill"]], [fp(12.0), fp(8.0), fp(11.0), fp(1.0)], "合计：耗甲、抵消分开累计")
+
+
 static func _same(a: BattleResult, b: BattleResult) -> bool:
 	return a.winner == b.winner and a.duration == b.duration and JSON.stringify(a.final) == JSON.stringify(b.final) and a.log.size() == b.log.size()
 

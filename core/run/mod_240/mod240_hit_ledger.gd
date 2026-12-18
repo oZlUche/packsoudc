@@ -4,6 +4,7 @@
 ## 这里：一份只看不改的逐击账。挂在战斗的内部日志口上（[member BattleContext.trace]，原来有日志就照转给它），
 ## 管线每结算一包伤害，当场按原事件号记一行：双方、类型、途径、真实伤害、穿透、格挡、庇护、最终伤害、
 ## 护甲吸前吸后、血量前后、实际扣血、过量（打到 0 以后多出来的）、治疗（反转成的）。
+## 护甲两列：absorbed = 实际耗甲；armor_cut = 这些甲抵消掉的最终伤害（破甲时按原管线折回，不破甲时同耗甲）；应落血 = 最终 − 抵消。
 ## 所有数都在结算那一刻当场读，不靠最终伤害倒推。不改伤害包、不发事件、不派发规则，记不记同一场逐条一样。
 ## 开关 [constant KEY]（共享设置，没写 = 开）：关了不挂，原日志照旧。
 class_name Mod240HitLedger
@@ -76,7 +77,14 @@ func record(t: int, side: int, kind: String, data: Dictionary = {}) -> void:
 	var hp_after := int(data.get("hp_after", 0))
 	var lost := maxi(0, hp_before - hp_after)
 	var healed := maxi(0, hp_after - hp_before)
-	var to_hp := maxi(0, final - absorbed) if final > 0 else 0
+	var bonus := int(data.get("armor_bonus", 0))
+	var cut := mini(absorbed, maxi(0, final))
+	if bonus > 0 and absorbed > 0 and final > 0:
+		var boosted := StatMath.mul(final, StatMath.ONE + StatMath.from_percent(bonus))
+		if boosted != final:
+			@warning_ignore("integer_division")
+			cut = mini(final, (absorbed * final) / maxi(1, boosted))     # 同原管线：破甲按放大的量扣甲，折回原值向下取整
+	var to_hp := maxi(0, final - cut) if final > 0 else 0
 	hits.append({
 		"i": hits.size(), "event": ctx.event_seq if ctx != null else -1, "t": t,
 		"victim": victim_side, "source_side": int(data.get("source_side", -1)), "uid": int(data.get("uid", 0)),
@@ -85,7 +93,7 @@ func record(t: int, side: int, kind: String, data: Dictionary = {}) -> void:
 		"inverted": bool(data.get("inverted", false)),
 		"raw_in": int(data.get("raw_in", 0)), "raw": int(data.get("raw", 0)),
 		"block": int(data.get("block", 0)), "aegis": int(data.get("aegis", 0)), "final": final,
-		"armor_before": armor_after + absorbed, "armor_after": armor_after, "absorbed": absorbed,
+		"armor_before": armor_after + absorbed, "armor_after": armor_after, "absorbed": absorbed, "armor_bonus": bonus, "armor_cut": cut,
 		"hp_before": hp_before, "hp_after": hp_after, "hp_lost": lost, "healed": healed,
 		"to_hp": to_hp, "overkill": maxi(0, to_hp - lost) if hp_after <= 0 and to_hp > 0 else 0,
 	})
@@ -117,11 +125,11 @@ func of_victim(side: int) -> Array[Dictionary]:
 	return out
 
 
-## 合计：格挡、庇护、护甲吸收、实际扣血、过量、治疗
+## 合计：格挡、庇护、护甲吸收（耗甲）、护甲抵消、实际扣血、过量、治疗
 func totals(side: int) -> Dictionary:
-	var out := {"hits": 0, "block": 0, "aegis": 0, "absorbed": 0, "hp_lost": 0, "overkill": 0, "healed": 0}
+	var out := {"hits": 0, "block": 0, "aegis": 0, "absorbed": 0, "armor_cut": 0, "hp_lost": 0, "overkill": 0, "healed": 0}
 	for h in of_victim(side):
 		out["hits"] = int(out["hits"]) + 1
-		for k in ["block", "aegis", "absorbed", "hp_lost", "overkill", "healed"]:
+		for k in ["block", "aegis", "absorbed", "armor_cut", "hp_lost", "overkill", "healed"]:
 			out[k] = int(out[k]) + int(h[k])
 	return out
