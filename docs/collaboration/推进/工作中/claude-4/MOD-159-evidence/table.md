@@ -11,7 +11,7 @@
 | 情形 | 切换 | 预计 | 原入口回报 | 本层状态 | 设置 | 当局 | 信号 | 核对 |
 |---|---|---|---|---|---|---|---|---|
 | 已装 | wear → 关 | live | true | live | false | paused | 1 | 通过 |
-| 重复 | wear → 关 | noop | true | noop | false | paused | 0 | 通过 |
+| 重复 | wear → 关 | noop | 不调 | noop | false | paused | 0 | 通过 |
 | 恢复 | wear → 开 | live | true | live | true | 运行中 | 1 | 通过 |
 | 本局装不上 | erosion → 开 | pending | true | pending | true | not_installed | 0 | 通过 |
 | 未知键 | nope_module → 关 | refuse | — | refuse | — | not_installed | 0 | unknown |
