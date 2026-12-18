@@ -2,6 +2,15 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch218"></a>
+## 12 月 18 日 · 整包搬动与收藏切档
+
+一线 4，二线 3。三线领 212 后 2 → 3，补 MOD-218。四线领 210 后 2 → 3，补 MOD-219。独立储备 3 → 1（220），预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。候选交件和独立验收分开统计。
+
+[#2111](https://github.com/oZlUche/packsoudc/pull/2111) 后确认 [#2112](https://github.com/oZlUche/packsoudc/pull/2112) 与 [#2113](https://github.com/oZlUche/packsoudc/pull/2113) 各自首推认领，均为原开发线程。三线接 213 → 214 → 218，四线接 216 → 217 → 219。两张新指定均从 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) c986f411a 独立开工。218 只做整包搬动，不替换目标包，217 仍归四线。219 仅处理收藏来源与保护，不接管锁定或出售。
+
+[#2110](https://github.com/oZlUche/packsoudc/pull/2110) 候选已交，见[起始包四项答复](https://github.com/oZlUche/packsoudc/pull/2110#issuecomment-7838551720)。有效包整批入架才确认，写盘失败由一线核实，未独立验收。
+
 <a id="dispatch212"></a>
 ## 12 月 18 日 · 战斗记录复验、背包操作与仓库整理
 
