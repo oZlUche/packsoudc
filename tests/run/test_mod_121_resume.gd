@@ -378,7 +378,7 @@ static func run_tamper(t: TestCase) -> void:
 		t.eq(String(stale.restored.get("why", "")), Mod121Resume.WHY_STALE, "点上次数对不上：过期")
 		t.is_null(stale.run.events.current_search, "过期：不接")
 	else:
-		t.check(true, "（存档里的点结构不同，过期那一项改在 restore 上直接验）")
+		t.skip("存档里的点结构不同，过期那一项改在 restore 上直接验")
 	var back := _reload(m, c)
 	var snap := Mod121Resume.capture(back.run.events)
 	back.run.events.current_search = null
