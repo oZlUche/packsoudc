@@ -425,3 +425,20 @@ GitHub 已回读 merged，合并与目标头均为 [6b29781b0de8275041aca46fde29
 1. **优先核战斗编译。** [#2043](https://github.com/oZlUche/packsoudc/pull/2043) [交件记录](https://github.com/oZlUche/packsoudc/blob/e78c1b262c67db8e3064cb8c37bb995a19756ae6/docs/collaboration/推进/工作中/claude-3/MOD-160.md)。Godot 4.7 下 RunState.compile_player 第 921～922 行，报告关闭 items.sets 或缺 tracker 时空数组赋值报错并返回 null。分别核开、关、无追踪器的试算与真实战斗，含普通增益和带规则套装。关闭时能编译，计件保留，套装修饰、规则和 BattlePassives 增益条均不生效，其他效果不变。区分测试构造和正式可达场景。
 2. **教程缺件。** [#2045](https://github.com/oZlUche/packsoudc/pull/2045) [交件记录](https://github.com/oZlUche/packsoudc/blob/50bbe7dd80bf70afc82530b568de2a15da21af8c/docs/collaboration/推进/工作中/claude-3/MOD-161.md)。核 TutorialRewards.owed / claim 缺库、缺单项、已抵扣及正常对照。分别走开场拒绝、营地跳过及通关，注入写失败并重试。查金额、物品、已领标记和局档，不能因少发误结清或重奖。列清内容缺失是否只能人工构造。
 3. **任务物品满位。** [#2049](https://github.com/oZlUche/packsoudc/pull/2049) [交件记录](https://github.com/oZlUche/packsoudc/blob/be8b8836c0d09b91eb2cd89821f489fad5eed2f4/docs/collaboration/推进/工作中/claude-4/MOD-164.md)。核 GameFlow._issue_commission_items 真实出发时背包满、地面亦满与有位对照，区分构造和实际可达。对账任务阶段、实物 UID、提示及同局重入。未安置不得算已发，下一局按资格再判。详见[主线答复](../../推进/acceptance.md#dispatch165)。
+
+<a id="qa-2050"></a>
+## 12 月 18 日 · MOD-10 四项独立核实与修复分工
+
+[报告、原始日志、命令与边界](../../../reports/testing/2026-12-18-qa-sets-tutorial-issue.md) · [原移交](#probe-160-161) · [工具移交](#probe-152)。均在 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `c26bccbeba6293a0fb0361b7a7066acdd4849a8a` 复核。以下为原单分项，无修复 PR，未验收开发候选。
+
+- **P0（仅该候选关项路径）· MOD-160，优先通知主线**。GameFlow 标准开局关闭 items.sets，种子 1 从 1 走到 13。compile_player 在 921 行报数组类型错误，试算、实编译均空。开战返回 true 但无胜负，不能据退出 0 放行。计件仍在，BattlePassives.of 也仍列套装。仅 fix-05 待领 `fix/QA-Entrust-Coverage-MOD10-Sets-Compile-r1`，修两类空数组与增益条条件，覆盖开关、无 tracker、两件档含规则与否、两轮续玩及实际胜负。保留非套装效果，勿接入 #2043 绕行。主线合流前核实。
+- **P1 · MOD-161 教程奖励**。人工缺库或缺 salve 会少发并结清。开场拒绝、营地跳过、通关写失败时内存未回滚，旧盘重试可恢复。仅 fix-03 待领 `fix/QA-Entrust-Coverage-MOD10-Tutorial-Claim-r1`。按[主线答复](../../推进/acceptance.md#dispatch165)核全段预检、有效抵扣、写失败回退与同档重试，不能清掉通关权益。勿重复修 #2045。
+- **MOD-164**。正常续玩无重复。人工双满无提示但阶段保持，下局可再发。人工同局再调发放函数会重复。沿主线由一线接线时补未安置提示、核同局去重，不新派修复。
+- **MOD-152**。原版与候选真实战斗后均可退出 134，空跑和战前退出均 0。两轮读档保留胜场。保留工具问题，待定位，不作游戏崩溃结论。
+
+上两项新分工分别仅回 `collab/mod-10-settle-r1`，一次一单。派单不等于已认领。先回读基线、同源在途与已有持有人，若被占或目标有变化回本单协调。首提交只加 `docs/collaboration/qa/工作中/<线程号>/<上述分支去掉 fix/ 前缀>.md`，写线程、会话标识、UTC、基线、范围、交接点，推送回读后开草稿 PR。交修前后证据、版本、命令、真实退出码和未测范围，待检验线独立复测。
+
+<a id="qa-close-holder"></a>
+### 关门提醒认领冲突
+
+[选点 P1](#merge-spawn-2016) 已核合回，文件差异 0。P2 原指定 fix-02，但远端已有 fix-06 的[认领提交](https://github.com/oZlUche/packsoudc/commit/83d5f1f2371e97a771630fa7414db52cabbf83ff)，仅工作记录。为避免双开，以已有远端记录为准，本轮调整为仅 **fix-06** 在 `fix/QA-Entrust-Coverage-MOD07-Close-Notice-r1` 续交，起点 `15489e4e1`，仅回 #1825。fix-02 不再新开 Clock-Notice 分支。fix-06 一次一单，勿并行领取其他项。验收条件沿用[原裁定](#map-ruling-2007)。
