@@ -86,7 +86,7 @@ static func from_dict(d: Dictionary) -> Mod47Config:
 	var c := Mod47Config.new()
 	c.c31 = Mod31Config.from_dict(d["mod31"]) if d.get("mod31") is Dictionary else Mod31Config.from({})
 	c.unknown = (d.get("unknown", {}) as Dictionary).duplicate(true) if d.get("unknown") is Dictionary else {}
-	# 行动设置：mod30 子表 + 旧档缺席期误放进 unknown 的行动键（子表里已有的键为准），一并按原键交回
+	# 行动设置：mod30 子表 + 旧档不在期间误放进 unknown 的行动键（子表里已有的键为准），一并按原键交回
 	var m30: Dictionary = (d["mod30"] as Dictionary).duplicate(true) if d.get("mod30") is Dictionary else {}
 	var keys: Dictionary = (m30["keys"] as Dictionary) if m30.get("keys") is Dictionary else {}
 	for k in c.unknown.keys():
