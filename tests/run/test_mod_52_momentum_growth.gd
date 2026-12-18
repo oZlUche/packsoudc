@@ -2,6 +2,7 @@
 ## A1：card.momentum 只挡新供选、不撤已持；dodge.lean 只挡回耐、不改候选；升级后旧方案被拒，已开战保持原值。
 ## A2：T22 两次必闪 + 一次普通概率闪避（third_4），零份、一份、两份与满耐对照；同一升级重复选、取消改选、两轮读回；
 ## 逐事件实回、应回、上限截掉的部分、下一击层数；关借势仍正常闪避。
+## 战斗锁（QA-Entrust-Coverage MOD-52）：开战到结束不受理新的升级请求，已成交的只读回原结果。
 ## MOD-31 与原账本是临时配测（#1859），不在时只核「不伪造持牌」。
 extends RefCounted
 
@@ -114,13 +115,71 @@ static func run_plan(t: TestCase) -> void:
 	t.eq(String(G.start(_res(false), s, tk, P07TrialDodge.start_of("base"))["why"]), R.WHY_STALE, "lean key changed after the ticket: refused")
 	var st := G.start(res, s, tk, P07TrialDodge.start_of("base"))
 	t.eq([bool(st["ok"]), int(st["res"]["lean"])], [true, 1], "fixed with one copy")
+	# QA-Entrust-Coverage MOD-52: upgrades asked for during the fight are refused (was: taken, held 1 -> 3)
 	var mid := _grow(st["state"], 2, "mid")
-	t.eq([G.copies(mid), int(mid["plan"]["lean"])], [3, 1], "upgrades during the fight: this fight keeps 1")
+	t.eq([G.copies(mid), int(mid["plan"]["lean"]), mid == st["state"]], [1, 1, true], "upgrades asked during the fight: refused, still 1 held, state untouched")
 	var b := G.send(mid, P07TrialDodge.events_of("third_4")[1])
 	t.eq(int(b["res"]["stamina"]), 3, "this fight regains by 1 copy")
 	t.eq(String(G.start(res, b["state"], G.ticket(res, b["state"], R.FEINT), {})["why"]), G.WHY_IN_FIGHT, "no second plan inside a fight")
-	var next: Dictionary = G.end_fight(b["state"])["state"]
+	var next: Dictionary = _grow(G.end_fight(b["state"])["state"], 2, "mid")
 	var st2 := G.start(res, next, G.ticket(res, next, R.FEINT), P07TrialDodge.start_of("base"))
-	t.eq([int(st2["res"]["lean"]), int(st2["state"]["fights"])], [3, 2], "next fight reads 3 copies")
+	t.eq([int(st2["res"]["lean"]), int(st2["state"]["fights"])], [3, 2], "the same two upgrades after the fight: next fight reads 3 copies")
 	var again := G.send(b["state"], P07TrialDodge.events_of("third_4")[1])
 	t.eq([bool(again["res"]["replay"]), int(again["res"]["over"]), (again["state"]["rows"] as Array).size()], [true, 0, 1], "same event again: replay, not counted twice")
+
+
+## QA-Entrust-Coverage MOD-52 战斗锁：开战成功到结束，开升级、选牌、跳过的新请求一律拒（WHY_IN_FIGHT），持牌、待领升级、账本与随机流不动；
+## 已成交的同号升级重开、同一请求重选只读回原结果，不重发；开战前已待选的、战中来的升级都留到战后按实际选；存读两轮仍锁
+static func run_fight_lock(t: TestCase) -> void:
+	if not G.present():
+		t.skip("MOD-31 / action ledger not present (temporary test files from #1859)")
+		return
+	var res := _res()
+	var s := _grow(G.fresh("run1"), 1)
+	s = G.open_up(s, _cfg(), "wait")["state"]     # 开战前已待选
+	t.check(((s["ledger"]["ups"]["wait"]["offer"]) as Array).has(G.CARD), "pre-fight upgrade offers momentum")
+	var st := G.start(res, s, G.ticket(res, s, R.FEINT), P07TrialDodge.start_of("base"))
+	t.check(bool(st["ok"]) and int(st["res"]["lean"]) == 1, "fight starts with one copy")
+	var f: Dictionary = st["state"]
+	seed(5252)
+	var r0 := randi()
+	seed(5252)
+	var asks := [
+		["new upgrade opened", G.open_up(f, _cfg(), "mid")],
+		["waiting upgrade picked", G.pick(f, _cfg(), "wait", G.CARD, "req:wait")],
+		["waiting upgrade skipped", G.skip(f, "wait")],
+		["new upgrade picked", G.pick(f, _cfg(), "mid", G.CARD, "req:mid")],
+		["picked upgrade, new request", G.pick(f, _cfg(), "up0", G.CARD, "req:other")],
+		["picked upgrade, empty request", G.pick(f, _cfg(), "up0", G.CARD, "")],
+		["picked upgrade skipped", G.skip(f, "up0")],
+	]
+	for a in asks:
+		var r: Dictionary = a[1]
+		t.check(not bool(r["ok"]) and String(r["why"]) == G.WHY_IN_FIGHT and r["state"] == f, "in fight, %s: refused (%s), state untouched" % [a[0], r["why"]])
+	t.eq(randi(), r0, "refusals draw nothing from the random stream")
+	t.eq([G.copies(f), String(f["ledger"]["ups"]["wait"]["state"]), (f["ledger"]["ups"] as Dictionary).has("mid")], [1, "open", false],
+		"held 1, the waiting upgrade still waits, nothing opened")
+	# 已成交：只读回原结果
+	var again := G.pick(f, _cfg(), "up0", G.CARD, "req:up0")
+	t.check(bool(again["ok"]) and bool(again["res"]["replay"]) and again["state"] == f and G.copies(again["state"]) == 1, "same settled request: read back, no second copy")
+	var reopen := G.open_up(f, _cfg(), "wait")
+	t.check(bool(reopen["ok"]) and bool(reopen["res"]["replay"]) and reopen["state"] == f, "reopening the waiting upgrade: read back only")
+	# 存读两轮仍锁
+	var back: Array = G.round_trip(f, _cfg())
+	back = G.round_trip(back[0], back[1])
+	var f2: Dictionary = back[0]
+	t.check(not (f2["fight"] as Dictionary).is_empty() and String(G.open_up(f2, back[1], "mid")["why"]) == G.WHY_IN_FIGHT
+		and String(G.pick(f2, back[1], "wait", G.CARD, "req:wait")["why"]) == G.WHY_IN_FIGHT, "two save/load rounds: still in the fight, still locked")
+	var b := G.send(f2, P07TrialDodge.events_of("third_4")[1])
+	t.eq(int(b["res"]["stamina"]), 3, "this fight regains by 1 copy")
+	# 战后按实际权益选
+	var after: Dictionary = G.end_fight(b["state"])["state"]
+	var p1 := G.pick(after, _cfg(), "wait", G.CARD, "req:wait")
+	t.check(bool(p1["ok"]) and G.copies(p1["state"]) == 2, "after the fight the waiting upgrade is picked: 2 held")
+	var o2 := G.open_up(p1["state"], _cfg(), "mid")
+	var p2 := G.pick(o2["state"], _cfg(), "mid", G.CARD, "req:mid")
+	t.check(bool(o2["ok"]) and bool(p2["ok"]) and G.copies(p2["state"]) == 3, "the upgrade refused in the fight is opened and picked after: 3 held")
+	var sk := G.skip(G.open_up(after, _cfg(), "mid")["state"], "wait")
+	t.check(bool(sk["ok"]) and G.copies(sk["state"]) == 1, "or skipped after the fight: still 1 held")
+	var st3 := G.start(res, p2["state"], G.ticket(res, p2["state"], R.FEINT), P07TrialDodge.start_of("base"))
+	t.eq([int(st3["res"]["lean"]), int(st3["state"]["fights"])], [3, 2], "next fight reads the 3 copies actually held")
