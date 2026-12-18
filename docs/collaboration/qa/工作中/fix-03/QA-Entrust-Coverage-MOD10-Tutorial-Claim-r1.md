@@ -9,4 +9,4 @@
 - 范围：core/run/tutorial_rewards.gd、core/run/game_flow.gd 教程发放与跳过 / 结算写盘段、调用这些入口的界面重启用；新测试与证据。不动 #2045 候选文件（core/run/mod_161/）
 - 依据：[主线答复](../../../推进/acceptance.md#dispatch165)「教程」条
 - 交接点：PR 草稿 → 自测 → 待检验线独立复测；不合并
-- 状态：已认领
+- 状态：已交修（代码 79ff4628a + 16425ebba），[简报](../../../推进/2026-12-18-claude-QA-Entrust-Coverage-MOD10-Tutorial-Claim.md)，待检验线独立复测
