@@ -1,0 +1,27 @@
+# 检验线 p46 探针（main docs/reports/testing/evidence/2026-12-17-qa-lock-lean/p46.gd.txt 原样），副本 = 同版 + #1859 53e42e932 的 core/run/mod_31 与 p07_action_ledger 系列（含 UID）
+
+## before（c6b6751fc）退出 1
+pending=false lock=true pct=40 replay=true same=true held=4 hit=40
+ok=true why= changed=true
+ok=true why= changed=true
+ok=true why= changed=true
+post=true held=4 next=45
+pending=true lock=true pct=40 replay=true same=true held=4 hit=40
+ok=true why= changed=true
+ok=true why= changed=true
+ok=true why= changed=true
+post=true held=4 next=45
+failures=6
+
+## after（ea88ddd50）退出 0
+pending=false lock=true pct=40 replay=true same=true held=3 hit=40
+ok=false why=mod46:locked changed=false
+ok=false why=mod46:locked changed=false
+ok=false why=mod46:locked changed=false
+post=true held=4 next=45
+pending=true lock=true pct=40 replay=true same=true held=3 hit=40
+ok=false why=mod46:locked changed=false
+ok=false why=mod46:locked changed=false
+ok=false why=mod46:locked changed=false
+post=true held=4 next=45
+failures=0

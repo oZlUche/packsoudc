@@ -6,7 +6,8 @@
 ## - dodge.hide（MOD-33）只管常驻百分点。
 ## 份数只读账本（[method copies]），不另记；T24 的固定四份只作对照（[method compare]）。同一请求重发回原结果，不再加份。
 ## 确认前记下趟、按实例的携带、实重、空格、换轻、躲藏牌、份数与两个战斗键的有效值；任一项变了旧单就过期。
-## 开战后只在锁定的快照上逐击；之后升级、改键都不回写这一场，下一场重新读。逐击不碰账本（不新增行动）。
+## 开战后只在锁定的快照上逐击；锁着时升级只认已成交的重放，新开 / 选择 / 跳过都拒，战后再领；改键不回写这一场，下一场重新读。
+## 逐击不碰账本（不新增行动）。
 ## MOD-31 与原账本按路径现取：不在时供选与选牌回 [constant WHY_NO_LEDGER]，开场按零份算。
 class_name Mod46LightGrowth
 extends RefCounted
@@ -84,12 +85,25 @@ static func _wrap(s0: Dictionary, r: Dictionary) -> Dictionary:
 	return {"ok": bool(r["ok"]), "why": String(r["why"]), "state": s, "res": r["res"]}
 
 
+## 这一场锁着（confirm 到 end_fight）：升级三入口只放行原服务认的重放（同号重开、同请求重发已成交的选牌，账本一笔不动），
+## 其余新开、选择、跳过都拒（[constant WHY_LOCKED]），账本、待领、快照与记录都不动；本场按锁定的快照打，战后再领。
+## QA-Entrust-Coverage#light-lock
+static func _locked_up(s0: Dictionary, r: Dictionary) -> Dictionary:
+	if (s0["locked"] as Dictionary).is_empty():
+		return _wrap(s0, r)
+	var res: Variant = r.get("res")
+	if bool(r["ok"]) and res is Dictionary and bool((res as Dictionary).get("replay", false)) \
+			and JSON.stringify(r["state"]) == JSON.stringify(s0["ledger"]):
+		return _done(s0, res)
+	return _no(s0, WHY_LOCKED)
+
+
 ## 开一次普通升级：{ok, why, state, res}；res 是 MOD-31 过滤后的供选（off 列出被关的牌）
 static func open_up(s0: Dictionary, cfg: Variant, up_id: String, ctx: Dictionary = {}) -> Dictionary:
 	var m: Variant = _dep(LEDGER31)
 	if m == null or cfg == null or (s0["ledger"] as Dictionary).is_empty():
 		return _no(s0, WHY_NO_LEDGER)
-	return _wrap(s0, m.open_up(s0["ledger"], cfg, up_id, _ctx(ctx)))
+	return _locked_up(s0, m.open_up(s0["ledger"], cfg, up_id, _ctx(ctx)))
 
 
 ## 选牌（[param card] 可为任何供选里的牌）：同一请求重发回原结果、不加份；关着的牌在原服务前拒
@@ -97,14 +111,14 @@ static func pick(s0: Dictionary, cfg: Variant, up_id: String, card: String, req:
 	var m: Variant = _dep(LEDGER31)
 	if m == null or cfg == null or (s0["ledger"] as Dictionary).is_empty():
 		return _no(s0, WHY_NO_LEDGER)
-	return _wrap(s0, m.pick(s0["ledger"], cfg, up_id, card, req, _ctx(ctx)))
+	return _locked_up(s0, m.pick(s0["ledger"], cfg, up_id, card, req, _ctx(ctx)))
 
 
 static func skip(s0: Dictionary, up_id: String) -> Dictionary:
 	var m: Variant = _dep(LEDGER31)
 	if m == null or (s0["ledger"] as Dictionary).is_empty():
 		return _no(s0, WHY_NO_LEDGER)
-	return _wrap(s0, m.skip(s0["ledger"], up_id))
+	return _locked_up(s0, m.skip(s0["ledger"], up_id))
 #endregion
 
 

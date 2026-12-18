@@ -3,7 +3,7 @@
 ## 关效果仍可选牌加份；同一请求重发不加份；T24 固定四份只作对照。
 ## A2：换轻、持躲藏、常驻 20，三份到四份 40 → 45；只关轻步 25（一层）、只关躲藏 25（五层），掷 0 后下一击 20 / 10；
 ## 零份、七份封顶不再供选、无躲藏、三键八组；确认前换货、换趟、份数、有效战斗键变化拒旧单，单改供选不拒；
-## 开战后只重放快照，新场次重读，逐击不碰账本。
+## 开战后只重放快照；锁着时升级新开、选择、跳过都拒、已成交只读重放，战后领第四份下场 45；新场次重读，逐击不碰账本。
 ## MOD-31 与原账本是临时配测（#1859），不在时整组跳过。
 extends RefCounted
 
@@ -167,13 +167,76 @@ static func run_snapshot(t: TestCase) -> void:
 	t.eq([int(lk["res"]["pct"]), int(lk["res"]["fight_no"])], [40, 1], "locked at 40, fight 1")
 	t.eq(String(G.swap_light(st)["why"]), G.WHY_LOCKED, "goods locked in fight")
 	t.eq(String(G.confirm(res, st, G.ticket(res, st))["why"]), G.WHY_LOCKED, "no second confirm")
-	# 开战后升级、改键：这一场不变
-	var grown := _grow(st, 1, "mid")
-	var h := G.hit(grown, "f1", 99, 3)
-	t.eq([int(h["res"]["pct"]), G.copies(grown)], [40, 4], "mid-fight upgrade: this fight stays 40")
+	# 开战后新升级拒（QA-Entrust-Coverage#light-lock）：份数不变，本场 40
+	var mid := G.open_up(st, _cfg(), "mid0")
+	t.eq([String(mid["why"]), G.copies(mid["state"])], [G.WHY_LOCKED, 3], "mid-fight new upgrade refused, still 3")
+	var h := G.hit(st, "f1", 99, 3)
+	t.eq([int(h["res"]["pct"]), G.copies(h["state"])], [40, 3], "this fight stays 40 with 3 copies")
 	var e := G.end_fight(h["state"])
-	var next: Dictionary = e["state"]
+	# 战后在背包领取第四份，下场 45
+	var next := _grow(e["state"], 1, "after")
+	t.eq(G.copies(next), 4, "after the fight: the fourth copy is taken")
 	t.eq(int(G.ticket(_res(), next)["pct"]), 45, "new fight rereads: 45")
 	var lk2 := G.confirm(_res(true, false), next, G.ticket(_res(true, false), next))
 	t.eq([int(lk2["res"]["pct"]), int(lk2["res"]["fight_no"])], [25, 2], "new fight rereads keys: 25, fight 2")
 	t.eq(String(G.hit(G.fresh("r", "t"), "f", 0)["why"]), G.WHY_NOT_LOCKED, "hit before confirm: refused")
+
+
+## 锁定期的状态指纹：账本、待领、快照、开场状态、记录（逐字）
+static func _print(s: Dictionary) -> String:
+	return JSON.stringify(s)
+
+
+static func _locked_tries(t: TestCase, st: Dictionary, pending: String, tag: String) -> void:
+	var before := _print(st)
+	var rows := [["open new", G.open_up(st, _cfg(), "new1")], ["pick new", G.pick(st, _cfg(), "new1", G.CARD, "rq-new")]]
+	if pending != "":
+		rows.append(["pick pending", G.pick(st, _cfg(), pending, G.CARD, "rq-pend")])
+		rows.append(["pick pending other card", G.pick(st, _cfg(), pending, "momentum", "rq-pend2")])
+		rows.append(["skip pending", G.skip(st, pending)])
+	rows.append(["skip new", G.skip(st, "new1")])
+	for row in rows:
+		var r: Dictionary = row[1]
+		t.eq([bool(r["ok"]), String(r["why"]), _print(r["state"]) == before], [false, G.WHY_LOCKED, true],
+			"%s · locked %s: refused, state unchanged" % [tag, row[0]])
+	t.eq(_print(st), before, tag + " · input state untouched")
+
+
+static func run_lock(t: TestCase) -> void:
+	if not _ready(t):
+		return
+	var res := _res()
+	for pend in [false, true]:
+		var tag := "pending" if pend else "no pending"
+		var s := _swapped(3)
+		if pend:
+			s = G.open_up(s, _cfg(), "pre")["state"]
+		var lk := G.confirm(res, s, G.ticket(res, s))
+		var st: Dictionary = lk["state"]
+		t.eq(int(lk["res"]["pct"]), 40, tag + " · locked at 40")
+		_locked_tries(t, st, "pre" if pend else "", tag)
+		# 两轮存读后再试
+		var back: Variant = str_to_var(var_to_str(str_to_var(var_to_str(st))))
+		t.eq(_print(back), _print(st), tag + " · two round trips")
+		_locked_tries(t, back, "pre" if pend else "", tag + " · reloaded")
+		# 已成交重放：同号重开、同请求重发 = 原结果，只读
+		var re_open := G.open_up(st, _cfg(), "up0")
+		t.eq([bool(re_open["ok"]), bool((re_open["res"] as Dictionary).get("replay", false)), _print(re_open["state"]) == _print(st)], [true, true, true], tag + " · reopen settled id: read-only replay")
+		var re_pick := G.pick(st, _cfg(), "up0", G.CARD, "req:up0")
+		t.eq([bool(re_pick["ok"]), bool((re_pick["res"] as Dictionary).get("replay", false)), G.copies(re_pick["state"]), _print(re_pick["state"]) == _print(st)], [true, true, 3, true], tag + " · resend settled pick: read-only replay")
+		if pend:
+			var re_pre := G.open_up(st, _cfg(), "pre")
+			t.eq([bool(re_pre["ok"]), _print(re_pre["state"]) == _print(st)], [true, true], "pending offer still shown read-only")
+		var h := G.hit(st, "f1", 99, 0)
+		t.eq([int(h["res"]["pct"]), G.copies(h["state"])], [40, 3], tag + " · hit on the snapshot: 40")
+		# 解锁后合法选一次（战前已开的待选照常可选，不被吞）
+		var free: Dictionary = G.end_fight(h["state"])["state"]
+		var up := "pre" if pend else "post"
+		if not pend:
+			free = G.open_up(free, _cfg(), up)["state"]
+		var got := G.pick(free, _cfg(), up, G.CARD, "rq-after")
+		t.eq([bool(got["ok"]), G.copies(got["state"])], [true, 4], tag + " · after the fight: one legal pick, 4 copies")
+		var again := G.pick(got["state"], _cfg(), up, G.CARD, "rq-after")
+		t.eq([bool(again["ok"]), G.copies(again["state"])], [true, 4], tag + " · resend: still 4")
+		var lk2 := G.confirm(res, got["state"], G.ticket(res, got["state"]))
+		t.eq([int(lk2["res"]["pct"]), int(lk2["res"]["fight_no"])], [45, 2], tag + " · next fight 45")
