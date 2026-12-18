@@ -2,6 +2,20 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch147"></a>
+## 12 月 18 日 · 地图侦察、背包与战后记录
+
+一线 3。二线 2 → 3，补 MOD-149。三线 0 → 3，补 MOD-147、150、152。四线 1 → 3，补 MOD-148、151。独立储备 3 → 3，新增 MOD-153～155，预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。[三线续单请求](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7831263916)由原线续接，两项巡检共用此记录，不再增线。选点 P1 [#2016](https://github.com/oZlUche/packsoudc/pull/2016) 已交，待独立复测，跨门槛提醒由 fix-02 单独接。以下仅为候选接线答复，未做正式入口验证与独立放行。
+
+- **资源点 [#2017](https://github.com/oZlUche/packsoudc/pull/2017)**　只读显示原事件的可用选项，不改宿主待选。确认和续玩必须由同一策略重建映射，拒绝旧拆分凭据，已开搜可报 stale。关搜索仍可离开。随机种类不提前展示，预告只作测试对照。
+- **随机节点 [#2021](https://github.com/oZlUche/packsoudc/pull/2021)**　首次实际进入按当时有效开关揭晓。之后重访沿用原结果，关项按过路记已走过，不重抽、不复活首访奖励。仅在实际进点提交时允许宿主撤掉属于同点、同实例、未付款未执行的失效待选，保留 dropped 记录。已付或其他挂起不可清除。预查不写状态，候选列表不展示。
+- **休息点 [#2024](https://github.com/oZlUche/packsoudc/pull/2024)**　神坛关闭不伪造已用。分列剩余资格和当前可用项，不能因不可用服务阻塞离开，保留未用记录和原访问完成规则。祷告归神坛并保留自身资格检查，满体力主动休息仍照原规则消耗一次。
+- **恢复抵达 [#2026](https://github.com/oZlUche/packsoudc/pull/2026)**　history 长度须连同本趟、章节、目标及首次标记使用，另核挂起记录身份。停猎手不取消已付移动，续进不得额外触发追击。位置变化先返 moved，原宿主确认迁移或驱逐后只取消对应挂起，禁止误清新事件或重复扣步。
+- **技能 [#2018](https://github.com/oZlUche/packsoudc/pull/2018)**　一线按实际战斗起止和恢复状态设置战斗锁，无法确认时拒新发动。代扣必须有外部动作成功记录，次数与躲避等可观察项只证其覆盖范围。原开战处理成功并核对同场付费标记已消耗才记兑现。关闭后已支付的自动生效一次，不退次数，不增战中或战前点击。
+- **拾取 [#2020](https://github.com/oZlUche/packsoudc/pull/2020)**　全拿或离屏无合法去向时整份保留，可单拿。带包同时带走的实物在原预览说明，不再加确认。赠礼资格由事件来源判断，拾取层只管全拿。关窗保留本点待拾取，离点实际落地失败不得清空。
+- **锻造委托 [#2022](https://github.com/oZlUche/packsoudc/pull/2022)**　沿用 camp.commissions。正式入口保留 GameFlow.forge，原记账位置改调唯一的按来源记账接口，不复制锻造过程。关闭期打造不补记，相关提示放在原委托说明中，不弹窗。跨委托样例仍未覆盖。
+- **检验 [#2025](https://github.com/oZlUche/packsoudc/pull/2025)**　[原单](../qa/未解决区/QA-Entrust-Coverage.md#qa-map-2016)中的重复抵达扣饱腹只在重发信号时复现，接线前去重。地面合成仅拒收替身出现丢件，正常限容可用腾出的空位。暂不另开修复。[#1906](https://github.com/oZlUche/packsoudc/pull/1906) 快速层退出 1，[#1967](https://github.com/oZlUche/packsoudc/pull/1967)、[#1970](https://github.com/oZlUche/packsoudc/pull/1970) 跳过警告后退出 0，均不代替独立验收。
+
 <a id="dispatch140"></a>
 ## 12 月 18 日 · 地图行动与实物归属
 
