@@ -1112,7 +1112,13 @@ func _leave_elite_chest(node: MapNode, type: StringName, content: Dictionary, ct
 
 
 ## 404：这一场打完留不留精英宝箱（精英、点上还没有宝箱、有精英稀有度）
+## MOD-07：地图开关关了精英箱（map.elite_chest）。宿主在开局与读档时设；抽箱前判，难度自带的精英箱（A9 起）同样不留
+var no_elite_chest := false
+
+
 func _gets_elite_chest(node: MapNode, type: StringName, ctx: LootContext) -> bool:
+	if no_elite_chest:
+		return false
 	return type == &"elite" and node != null and drop_rule != null and items != null and ChestPlacer.chest_of(node).is_empty() \
 		and DropResolver.elite_rarity_of(drop_rule, ctx) >= 0
 
