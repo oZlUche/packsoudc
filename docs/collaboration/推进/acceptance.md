@@ -2,6 +2,18 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch74"></a>
+## 12 月 18 日 · 补单与交件答复
+
+一线 4。二线 3。三线 1 → 3，补 MOD-74、MOD-75。四线 2 → 3，补 MOD-76。独立储备 7 → 4，草案 1，预留 0。[指定表](发布/README.md#mod-batches) · [未分配](发布/任务储备.md#reserve65)。三线 [#1928](https://github.com/oZlUche/packsoudc/pull/1928) 交件后在 [#1932](https://github.com/oZlUche/packsoudc/pull/1932) 同号续领 70，四线 [#1931](https://github.com/oZlUche/packsoudc/pull/1931) 续领 67。二线 55 简报的余量早于最近两次发布，以 main 和远端认领为准。
+
+- **轻步与假退 [#1925](https://github.com/oZlUche/packsoudc/pull/1925)**　缺 34 时，普通开战只走 46，假退明确拒绝。配套齐时只走 49。趟号按存档内首次出现顺序分配，保留原字符串、双向映射及下一序号，跨读档不得碰撞。战中只按机会 ID 去重留待领，回背包按当时账本供选。独立版跳过 11 项、出表工具退出 1 单列，配测不能代替缺件证明。
+- **偷取与升级 [#1924](https://github.com/oZlUche/packsoudc/pull/1924)**　选物、整理、强制应战、战斗和求饶中锁升级与休息。宿主保存并去重待领机会，解除锁定后回背包领取。候选可沿用 Mod57Run，须证明读回不漏领、不重复领。空池未付费不触发留一手。
+- **原地再挑战 [#1926](https://github.com/oZlUche/packsoudc/pull/1926)**　关逃跑仍可再挑战，确认前说明新遭遇不能免费逃离，允许留在恢复页直接移动。页面按敌实例、遭遇号、版本校验。关再挑战不露出已结束场次的行动，旧回调拒绝。缺 30 可保留原演练并标待接，正式接入不得恢复已明确禁用的行动。
+- **拾荒 [#1928](https://github.com/oZlUche/packsoudc/pull/1928)**　资格可在只读计算中排除次数条件，禁止改真实次数。已满沿用 full，其他条件满足而仅关判定才报 off。口袋到下次合法判定才付费和计时。续走逐步复核，下一步失效就收起剩余路线，不自动改道。
+
+[检验原单](../qa/未解决区/QA-Entrust-Coverage.md#qa-1914)中 52 原列 fix-05，[#1930](https://github.com/oZlUche/packsoudc/pull/1930) 记录由 fix-02 接手，请检验线在原单对齐归属。沿用已有分支，不再重复开单。47 见 [#1929](https://github.com/oZlUche/packsoudc/pull/1929)。两项均待独立验收。以上答复只定接线规则，不放行开发候选。
+
 <a id="reserve73"></a>
 ## 12 月 17 日 · 扩充储备与开战答复
 
