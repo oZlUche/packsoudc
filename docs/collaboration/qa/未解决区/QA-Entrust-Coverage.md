@@ -461,3 +461,18 @@ GitHub 已回读 merged，合并与目标头均为 [6b29781b0de8275041aca46fde29
 - **P2 · 关门提醒通过待合回**。fix-06 [#2056](https://github.com/oZlUche/packsoudc/pull/2056) `fix/QA-Entrust-Coverage-MOD07-Close-Notice-r1` @ `0cc41ac0ee6847cd605d15f42dd2819098c8513b`，目标 #1825 `15489e4e1`。94 项专测及独立对照通过。跨线、到线、暂停恢复、读档、重发、跨零均核。待主线合回及接线同步 #2000，勿重复认领。
 - **P0 套装与 P1 教程均已认领**。fix-05 [#2066](https://github.com/oZlUche/packsoudc/pull/2066) `da9c9d547` 与 fix-03 [教程分支认领](https://github.com/oZlUche/packsoudc/commit/1f5605fe82da32ea72b6acf3b0c5f2702a3fe66f) 目前仅工作记录，仍待修复代码。沿用[原分工](#qa-2050)。
 - **MOD-166** 的真实战斗工具亦复现退出 134，沿 [MOD-152](#probe-152) 保留，未判同因。
+
+<a id="merge-close-2056"></a>
+## 12 月 18 日 · 关门提醒已合回，战斗漏记转一线接入
+
+- [#2056](https://github.com/oZlUche/packsoudc/pull/2056) 已按[原单](#map-ruling-2007)、[持有人](#qa-close-holder)及 [#2075 独立验收](#qa-2067) 合回 [#1825](https://github.com/oZlUche/packsoudc/pull/1825) 的 `collab/mod-07-run-r1`。原头 `15489e4e17ec6a8eca4ceb48d1b72c7e7f57ee63`，绑定送测头 `0cc41ac0ee6847cd605d15f42dd2819098c8513b`，合并 [a5596d99ebc79eb37936f8ac139b23b5772310c6](https://github.com/oZlUche/packsoudc/commit/a5596d99ebc79eb37936f8ac139b23b5772310c6)。PR 已合并、目标头一致，送测树对合并树差异 0 文件。[独立日志](../../../reports/testing/evidence/2026-12-18-qa-close-battle-id/clock.txt) 覆盖跨线、重复、暂停、两轮存读及跨零，专测 94 项通过，退出 0。只结此项，未合开发分支。一线接入时同步 #2000 的旧断言。
+- MOD-175 同步两战 P1 由一线 [MOD-186](../../推进/发布/模块化核查与分批改造.md#m186) 接入后交回原单，仍待 5/5、重报和写失败复验，不另开同源修复。MOD-166 的 134 仍归工具跟踪。
+
+<a id="probe-171-180"></a>
+### 新交件中的待核线索
+
+先查重，在 #1838 `c26bccbeba6293a0fb0361b7a7066acdd4849a8a` 独立复现，按正式路径与人工注入分列。下列均为开发观察，未定修复归属。请列版本、命令、输入、前后数据、退出码与未覆盖项。
+
+1. [#2065](https://github.com/oZlUche/packsoudc/pull/2065) 只模拟续玩赋值。请从真实 continue_run 走到核心战，对照开局及两轮续玩，核首领生命 1.5 × 1.4 是否退回 1.5，速度 1.25 是否保留。核地图数值、预览与实际编译，并对照普通、章节例外及临时敌人。
+2. [#2071](https://github.com/oZlUche/packsoudc/pull/2071) 用真实 use_slot、load_slot 验证 A 档摘要是否串到无报告的 B 档，核重启、损坏文件及删除失败前后原件。use_slot 有清缓存，不能凭替换 meta 认定正式串档。另核 [#2070](https://github.com/oZlUche/packsoudc/pull/2070) 规则卡写失败和过期关闭回调，区分是否能从界面跨档跨局。
+3. [#2068](https://github.com/oZlUche/packsoudc/pull/2068) 核实中英百科 buff:fungal_blood 到 term:buff:poison 的跳转，区分缺目标、错误链接和资格过滤。换内容源与正常切档分测，未证实前不补造内容。

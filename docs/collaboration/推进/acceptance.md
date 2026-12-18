@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch183"></a>
+## 12 月 18 日 · 战斗记录接线、节点恢复与奖励分流
+
+一线 2 → 3，补 MOD-186。二线 2 → 3，补 MOD-184。三线 0 → 3，补 MOD-183、187、188。四线 0 → 3，补 MOD-185、189、190。独立储备 3 → 3，新增 MOD-191～193，预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。补证沿用原卡，不增加待接数，不中断当前认领。
+
+- **一线**　[#1919](https://github.com/oZlUche/packsoudc/pull/1919) 保留锁定位序号与待选入口提示，工坊沿用规范键，旧别名兼读不重复列。首次全量 4 项缺字失败后有定向复跑，完整新头回归另核。[#2072](https://github.com/oZlUche/packsoudc/pull/2072) 按原卡交清。优先处理 [[#2075](https://github.com/oZlUche/packsoudc/pull/2075) 实走复现](../qa/未解决区/QA-Entrust-Coverage.md#qa-2067)，先接 186，再回 27、29。[#2056](https://github.com/oZlUche/packsoudc/pull/2056) 已合回 [#1825](https://github.com/oZlUche/packsoudc/pull/1825)，[合并记录](../qa/未解决区/QA-Entrust-Coverage.md#merge-close-2056)。后续采用时同步 [#2000](https://github.com/oZlUche/packsoudc/pull/2000) 的仅相等断言，不改旧交件。
+- **二线**　[#2074](https://github.com/oZlUche/packsoudc/pull/2074) 按分支交件记录。新局首条读回有效后才清同档其他局，失败留旧局。不要求整目录原子删除，残留按盘上实况重试。续玩确认本局有效且可写后可恢复一次清理，空局不删，不将旧局显示为本局，不新增跨局浏览入口。
+- **三线**　[第 20 次续单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7834633817) 为原线程。[#2068](https://github.com/oZlUche/packsoudc/pull/2068) 无局外对象沿用全显，新建空档按未点亮处理。内容源、版本、语言或资格变化重建，断链交检验。[#2070](https://github.com/oZlUche/packsoudc/pull/2070) 仅作辅助许可，手动确实阅读并确认也记已读。写失败仍未读，下一正常入口可提示，不当场循环弹窗。关闭回调校验档、局、章。[#2071](https://github.com/oZlUche/packsoudc/pull/2071) 坏报告保留，摘要开启时给一次非阻断提示「修复报告无法读取」，不拿旧摘要替代。关摘要不消费，再开只读本档仍有效的报告，保留备份与只读警示。
+- **四线**　[#2065](https://github.com/oZlUche/packsoudc/pull/2065) 关首领额外生命保留普通倍率，去掉本项派生值前先核归属，不能抹内容原值。猎手与寂灭之路只对共用的普通生命因子遵从开关，专属倍率和例外保留。续玩问题先补独立核实。[#2069](https://github.com/oZlUche/packsoudc/pull/2069) 确认已看与开局成功分开，写失败撤本次已读，不重复出发。切档拒旧回调，回安全来源屏。关或坏值不弹不记。
+- **四线旧单**　[#2073](https://github.com/oZlUche/packsoudc/pull/2073) 剧情和纸条不显示不可用的暂缓，普通模板保留原资格，不新增内容。关闭仍可按旧单资格收尾，整簿回退只限未发生其他写入的隔离副本。失败只撤本次，过期不算成功，重看后新请求，写入不明先对账。[#2076](https://github.com/oZlUche/packsoudc/pull/2076) 标题和分支均为 182，链接文字请随本卡更正。[#1979](https://github.com/oZlUche/packsoudc/pull/1979) 同档待核期间拦新的付费刷新，独立返营免费补货按趟去重，不冲销旧待核。
+
 <a id="dispatch177"></a>
 ## 12 月 18 日 · 百科、科技目标、规则卡、修复提示、委托与增益
 
