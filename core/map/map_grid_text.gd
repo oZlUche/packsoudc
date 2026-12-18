@@ -27,6 +27,8 @@ const JUNCTION := &"junction"
 
 ## 上一次 parse 的出错说明；成功则为空
 static var last_error: String = ""
+## 上一次 render 的出错说明（qa-295：网格文本表示不了的点位，此时 render 返回空串）；成功则为空
+static var render_error: String = ""
 
 
 #region 解析
@@ -263,7 +265,11 @@ static func symbol_of(type: StringName) -> String:
 ##
 ## 解析出来的图原样写回（逐字节）。别的形态的图（同心环）先排进行列再写：
 ## 画不成 `-` 与 `|` 的边 —— 两端不同列的径向边 —— 列在 `[links]` 段里，一条也不丢。
+## qa-295：竖着跨好几行、中间那列还压着别的点（或弧）的边写进 `[links]`，不拿 | 盖掉中间的点。
+## 写完先按同一套规则读回来核一遍：出生点、类型、危险值、边对不上（语法表示不了，比如出生点不是 P 也不是占位规则选出来的那个），
+## 返回空串并在 [member render_error] 里列出点位，不静默换掉
 static func render(g: MapGraph) -> String:
+	render_error = ""
 	var cells := _cells_of(g)
 	if cells.is_empty():
 		return ""
@@ -285,9 +291,13 @@ static func render(g: MapGraph) -> String:
 		if int(zero_cols[ri]) >= 0:
 			_put(grid, ri * 2, int(zero_cols[ri]), END_MARK)
 
+	var spokes: Array[MapEdge] = []
 	for e in g.edges:
 		var a: Vector2i = place[e.from_id]
 		var b: Vector2i = place[e.to_id]
+		if a.x == b.x and a.y != b.y:
+			spokes.append(e)     # 弧都画完再画 |，才知道中间那几格空不空
+			continue
 		if a.y == b.y:
 			if _is_wrap(place, e, a, b) and int(zero_cols[a.y]) >= 0:
 				for x in range(maxi(a.x, b.x) + 1, int(zero_cols[a.y])):
@@ -297,11 +307,24 @@ static func render(g: MapGraph) -> String:
 					_put(grid, a.y * 2, x, ARC)
 			else:
 				links.append(_link_text(a, b))
-		elif a.x == b.x:
-			for y in range(mini(a.y, b.y) * 2 + 1, maxi(a.y, b.y) * 2):
-				_put(grid, y, a.x, SPOKE)
 		else:
 			links.append(_link_text(a, b))
+	for e in spokes:
+		var a: Vector2i = place[e.from_id]
+		var b: Vector2i = place[e.to_id]
+		var from := mini(a.y, b.y) * 2 + 1
+		var to := maxi(a.y, b.y) * 2
+		var clear := true
+		for y in range(from, to):
+			var row: Array = grid[y]
+			if a.x < row.size() and row[a.x] != EMPTY:
+				clear = false     # 中间那格已经有点、弧或别的 |
+				break
+		if not clear:
+			links.append(_link_text(a, b))
+			continue
+		for y in range(from, to):
+			_put(grid, y, a.x, SPOKE)
 
 	var widths: Array = g.layout_meta.get("line_widths", [])
 	var map_lines: Array[String] = []
@@ -316,6 +339,66 @@ static func render(g: MapGraph) -> String:
 	if not links.is_empty():
 		links.sort()
 		out += "\n[links]\n" + "\n".join(links) + "\n"
+	render_error = _verify(g, place, out)
+	return "" if render_error != "" else out
+
+
+## 把写出的文本按 [method parse] 读回来，按（行，列）对出生点、类型、危险值和边；对不上的列出来，空串 = 一致
+static func _verify(g: MapGraph, place: Dictionary, text: String) -> String:
+	var keep_error := last_error
+	var back := parse(text)
+	var parse_error := last_error
+	last_error = keep_error
+	if back == null:
+		return "写出的网格文本读不回来：%s" % parse_error
+	var at := {}     # Vector2i -> 读回来的 id
+	for id in back.node_ids():
+		var lay := back.get_node(id).layout
+		at[Vector2i(int(lay["col"]), int(lay["row"]))] = id
+	var problems: Array[String] = []
+	var entries_want: Array[String] = []
+	var entries_got: Array[String] = []
+	for id in g.node_ids():
+		var p: Vector2i = place[id]
+		var n := g.get_node(id)
+		var bid: int = at.get(p, -1)
+		if bid < 0:
+			problems.append("(%d,%d) 的点写不出来" % [p.y, p.x])
+			continue
+		var bn := back.get_node(bid)
+		if bn.type != n.type:
+			problems.append("(%d,%d) 类型 %s 读回成 %s" % [p.y, p.x, n.type, bn.type])
+		if bn.danger != n.danger:
+			problems.append("(%d,%d) 危险值 %d 读回成 %d" % [p.y, p.x, n.danger, bn.danger])
+		if g.entry_ids.has(id):
+			entries_want.append("(%d,%d)" % [p.y, p.x])
+		if back.entry_ids.has(bid):
+			entries_got.append("(%d,%d)" % [p.y, p.x])
+	entries_want.sort()
+	entries_got.sort()
+	if entries_want != entries_got:
+		problems.append("出生点 %s 用网格文本表示不了（读回会变成 %s）" % [", ".join(entries_want), ", ".join(entries_got)])
+	if back.node_ids().size() != g.node_ids().size():
+		problems.append("点数 %d 读回成 %d" % [g.node_ids().size(), back.node_ids().size()])
+	var want := _edge_keys(g, place)
+	var got := {}
+	for e in back.edges:
+		var pa := Vector2i(int(back.get_node(e.from_id).layout["col"]), int(back.get_node(e.from_id).layout["row"]))
+		var pb := Vector2i(int(back.get_node(e.to_id).layout["col"]), int(back.get_node(e.to_id).layout["row"]))
+		got[_link_text(pa, pb)] = true
+	for k in want:
+		if not got.has(k):
+			problems.append("边 %s 写不出来" % k)
+	for k in got:
+		if not want.has(k):
+			problems.append("读回多出边 %s" % k)
+	return "；".join(problems)
+
+
+static func _edge_keys(g: MapGraph, place: Dictionary) -> Dictionary:
+	var out := {}
+	for e in g.edges:
+		out[_link_text(place[e.from_id], place[e.to_id])] = true
 	return out
 
 
