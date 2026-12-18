@@ -258,6 +258,8 @@ var _gifted: Dictionary = {}
 ## P07-L1-19：这一页卸下的借包（只留在这一页，不进包架、仓库、地上；换角色、离开就没了）
 var _loans_off: Array = []
 var _loans_box: P07ExpeditionBagsBox = null
+## MOD-27：上一次出发被拒的原因（"" = 没拒）
+var last_loan_why := ""
 ## 179：右栏板的内边距（作者 10-31：不垫底）
 const RIGHT_PAD := 10
 ## 选人页 B（作者 10-31 11:56）：左、中两栏木框羊皮纸板（[constant UiTheme.PANEL_HOME_PLAQUE]）的内边距
@@ -1838,7 +1840,12 @@ func lock_reason(_ch: CharacterDef) -> String:
 
 ## P07-L1-19：这名角色这一页给不给借包（候选开关开着、不是教程章、三名基础角色之一）
 func loans_on(ch: CharacterDef) -> bool:
-	return flow != null and flow.settings != null and P07ExpeditionBags.on(flow.settings.expedition_bags, ch, flow.tutorial_chapters().has(chapter()))
+	return flow != null and flow.loan_on(ch, chapter())     # MOD-27：有效值（原配置 + 开发覆盖 + 角色 + 教程）
+
+
+## MOD-27：这一页此刻的出发判定（按「出发」那一刻拿一份，真出发前再比）
+func loan_ticket() -> Dictionary:
+	return Mod27LoanGate.ticket(flow, character(), chapter(), board, _loans_off)
 
 
 ## P07-L1-19：棋盘下面那一块（没开 = null）
@@ -2478,11 +2485,30 @@ func depart() -> bool:
 	if why != "":
 		warn(why)
 		return false
+	var t := loan_ticket()     # MOD-27：按下「出发」这一刻的判定
 	var brief := flow.departure_briefing(chapter())
 	if brief != null:
-		flow.show_briefing(brief, func(): _go_now())
+		flow.show_briefing(brief, func(): submit(t))
 		return true
-	return _go_now()
+	return bool(submit(t)["ok"])
+
+
+## MOD-27：按判定 [param old] 出发（界面和直接提交都走这里）。情况变了先拒绝，只在借包有无、角色、章变了时按有效值重摆。
+## 返回 {"ok", "why"}
+func submit(old: Dictionary) -> Dictionary:
+	var w := Mod27LoanGate.why(old, loan_ticket()) if flow != null else Mod27LoanGate.W_IN_RUN
+	last_loan_why = w
+	if w != "":
+		if Mod27LoanGate.needs_relay(w) and flow != null and character() != null:
+			choose_character(character_index)
+		warn(Mod27LoanGate.note(w))
+		return {"ok": false, "why": w}
+	var why := can_depart()
+	if why != "":
+		warn(why)
+		return {"ok": false, "why": "can_depart"}
+	var ok := _go_now()
+	return {"ok": ok, "why": "" if ok else "begin"}
 
 
 ## 真出发：按这一页的选择开局，交给地图屏的入局转场
@@ -2749,7 +2775,7 @@ func _rebuild_board() -> void:
 	_stamina.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	under.add_child(_stamina)
 	if loans:
-		_loans_box = P07ExpeditionBagsBox.new(flow, board, ch, _loans_off)
+		_loans_box = P07ExpeditionBagsBox.new(flow, board, ch, _loans_off, func() -> Dictionary: return flow.loan_eff(ch, chapter()))
 		_loans_box.stepped.connect(_refresh)
 		_board_host.add_child(_loans_box)
 	_drag.register_view(_board_view)

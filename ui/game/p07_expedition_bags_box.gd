@@ -17,10 +17,13 @@ var off: Array = []
 ## 正在预览卸下的槽（"" = 没有）
 var pending := ""
 var _note := ""
+## MOD-27：这一页的借包有效值（缺 = 按开着走，旧调用）
+var eff_of: Callable = Callable()
 
 
-func _init(p_flow: GameFlow, p_board: GridInventory, p_ch: CharacterDef, p_off: Array) -> void:
+func _init(p_flow: GameFlow, p_board: GridInventory, p_ch: CharacterDef, p_off: Array, p_eff: Callable = Callable()) -> void:
 	flow = p_flow
+	eff_of = p_eff
 	board = p_board
 	ch = p_ch
 	off = p_off
@@ -80,11 +83,13 @@ func _slot_row(slot: String, row: Dictionary) -> HBoxContainer:
 func _preview_rows() -> VBoxContainer:
 	var box := UiTheme.vbox(4)
 	box.name = "UnloadPreview"
-	var p := P07ExpeditionBags.step(board, ch, flow.meta, flow.items, off, "preview", [pending])
+	var p := Mod16LoanRules.step(eff(), board, ch, flow.meta, flow.items, off, "preview", [pending])
 	var moves: Array = p["note"].get("moves", [])
 	var stuck: Array = p["note"].get("stuck", [])
 	var text := ""
-	if not stuck.is_empty():
+	if String(p["why"]) == Mod16LoanRules.WHY_OFF:
+		text = Mod27LoanGate.tx("off")     # MOD-27：关着，不讲挪不挪
+	elif not stuck.is_empty():
 		text = P07ExpeditionBags.tx("stuck") % _names(stuck)
 	elif moves.is_empty():
 		text = P07ExpeditionBags.tx("no_moves")
@@ -117,8 +122,20 @@ func _key(t: String, id: String, on_press: Callable) -> Button:
 	return k
 
 
+## MOD-27：有效值（关着时每一步都拒绝，棋盘不动）
+func eff() -> Dictionary:
+	if eff_of.is_valid():
+		return eff_of.call()
+	return {"on": true, "why": ""}
+
+
 func _after(r: Dictionary) -> bool:
-	_note = "" if bool(r["ok"]) else P07ExpeditionBags.L.text(String(r["why"]), UiText.lang)
+	if bool(r["ok"]):
+		_note = ""
+	elif String(r["why"]) == Mod16LoanRules.WHY_OFF:
+		_note = Mod27LoanGate.tx("off")
+	else:
+		_note = P07ExpeditionBags.L.text(String(r["why"]), UiText.lang)
 	pending = ""
 	rebuild()
 	if bool(r["ok"]):
@@ -131,7 +148,7 @@ func swap(slot: String) -> bool:
 	var own := P07ExpeditionBags.own_for(flow.meta, board, slot)
 	if own == null:
 		return false
-	return _after(P07ExpeditionBags.step(board, ch, flow.meta, flow.items, off, "swap", [slot, own.uid]))
+	return _after(Mod16LoanRules.step(eff(), board, ch, flow.meta, flow.items, off, "swap", [slot, own.uid]))
 
 
 ## 「卸下」：先预览
@@ -147,12 +164,12 @@ func cancel() -> void:
 
 
 func unload(slot: String) -> bool:
-	return _after(P07ExpeditionBags.step(board, ch, flow.meta, flow.items, off, "unload", [slot]))
+	return _after(Mod16LoanRules.step(eff(), board, ch, flow.meta, flow.items, off, "unload", [slot]))
 
 
 func put_back(slot: String) -> bool:
-	return _after(P07ExpeditionBags.step(board, ch, flow.meta, flow.items, off, "put_back", [slot]))
+	return _after(Mod16LoanRules.step(eff(), board, ch, flow.meta, flow.items, off, "put_back", [slot]))
 
 
 func restore() -> bool:
-	return _after(P07ExpeditionBags.step(board, ch, flow.meta, flow.items, off, "restore"))
+	return _after(Mod16LoanRules.step(eff(), board, ch, flow.meta, flow.items, off, "restore"))
