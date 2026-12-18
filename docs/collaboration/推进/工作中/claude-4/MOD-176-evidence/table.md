@@ -16,5 +16,5 @@
 | 跳过序章（替代稿） | 是 | briefing_legion_skipped | 是 | 是 | true | 1 | MAP | 通过 |
 | 开关关 | 否（off） | — | 否 | 否 | true | 1 | MAP | 通过 |
 | 出发失败 | 是 | briefing_legion | 是 | 是 | false | 1 | SETUP | 通过 |
-| 写档失败 | 是 | briefing_legion | 是 | 否 | false | 1 | SETUP | 通过 |
+| 写档失败 | 是 | briefing_legion | 否 | 否 | false | 1 | SETUP | 通过 |
 | 弹出后切档 | 是 | briefing_legion | 否 | 否 | <null> | 0 | SETUP | stale |
