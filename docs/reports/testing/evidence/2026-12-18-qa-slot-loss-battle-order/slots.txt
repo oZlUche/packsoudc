@@ -1,0 +1,501 @@
+===== g38c/replaceqa.gd
+extends SceneTree
+const T=preload("res://tests/run/test_qa_tutorial_claim.gd")
+const UI=preload("res://ui/game/slots_screen.gd")
+func _initialize():call_deferred("probe")
+func probe():
+	var c=T._content()
+	for mode in ["new_ok","new_fail","target_fail","overwrite","delete_ok","delete_fail","delete_other"]:
+		var f=T._flow(c)
+		f.slots=SaveSlots.new("user://case"+mode)
+		for n in [2,1]:
+			if n==2 and mode in ["new_ok","new_fail","target_fail"]:continue
+			f.use_slot(n)
+			f.meta.funds=111*n
+			f.meta.warehouse.try_add(ItemInstance.create(c.items.get_def(&"knife")),true)
+			print("seed ",mode," ",n," write=",f.save_meta()," count=",f.meta.warehouse.item_count())
+		var target=1 if mode in ["delete_ok","delete_fail"] else 2
+		var p=f.slots.meta_path(target)
+		f.slots.ensure_dir(target)
+		var d=ProjectSettings.globalize_path(p.get_base_dir())
+		var orig=FileAccess.get_unix_permissions(d)
+		var tmp=T._block(f) if mode=="new_fail" else ""
+		f.meta.funds=999
+		f.to_main_menu()
+		f.show_slots()
+		var ui=UI.new()
+		ui.flow=f
+		root.add_child(ui)
+		ui.open({})
+		var locked=mode in ["target_fail","overwrite","delete_fail","delete_other"]
+		if locked:print("lock=",FileAccess.set_unix_permissions(d,365))
+		var before=FileAccess.get_sha256(p) if f.slots.exists(target) else ""
+		if mode.begins_with("delete"):
+			print("confirmed=",ui.delete_slot(target),"/",ui.delete_slot(target))
+		elif mode=="overwrite":print("direct=",f.new_game_in(target))
+		else:
+			var row=ui._row(target)
+			ui.add_child(row)
+			var buttons=row.find_children("*","BaseButton",true,false)
+			print("buttons=",buttons.size())
+			buttons[0].pressed.emit()
+		print(mode," slot=",f.slot," funds=",f.meta.funds," screen=",f.screen," run=",f.run!=null," target exists=",f.slots.exists(target)," unchanged=",before!="" and FileAccess.get_sha256(p)==before)
+		if locked:print("restore=",FileAccess.set_unix_permissions(d,orig))
+		if tmp!="":T._unblock(tmp)
+		for step in ["immediate","menu"]:
+			if step=="menu":f.to_main_menu()
+			for n in [1,2]:
+				var path=f.slots.meta_path(n)
+				var m=MetaSave.read(c.items,path,c.meta_rules) if f.slots.exists(n) else null
+				print(step," disk=",n," funds=",m.funds if m else -1," count=",m.warehouse.item_count() if m else -1)
+		ui.queue_free()
+		await process_frame
+	quit()
+===== g2097/guard.gd
+extends SceneTree
+const T=preload("res://tests/run/test_qa_tutorial_claim.gd")
+const UI=preload("res://ui/game/slots_screen.gd")
+func _initialize():call_deferred("probe")
+func probe():
+	var c=T._content()
+	for mode in ["new_ok","new_fail","target_fail","overwrite","delete_ok","delete_fail","delete_other"]:
+		var f=T._flow(c)
+		f.slots=SaveSlots.new("user://case"+mode)
+		for n in [2,1]:
+			if n==2 and mode in ["new_ok","new_fail","target_fail"]:continue
+			f.use_slot(n)
+			f.meta.funds=111*n
+			f.meta.warehouse.try_add(ItemInstance.create(c.items.get_def(&"knife")),true)
+			print("seed ",mode," ",n," write=",f.save_meta()," count=",f.meta.warehouse.item_count())
+		var target=1 if mode in ["delete_ok","delete_fail"] else 2
+		var p=f.slots.meta_path(target)
+		f.slots.ensure_dir(target)
+		var d=ProjectSettings.globalize_path(p.get_base_dir())
+		var orig=FileAccess.get_unix_permissions(d)
+		var tmp=T._block(f) if mode=="new_fail" else ""
+		f.meta.funds=999
+		f.to_main_menu()
+		f.show_slots()
+		var ui=UI.new()
+		ui.flow=f
+		root.add_child(ui)
+		ui.open({})
+		var locked=mode in ["target_fail","overwrite","delete_fail","delete_other"]
+		if locked:print("lock=",FileAccess.set_unix_permissions(d,365))
+		var before=FileAccess.get_sha256(p) if f.slots.exists(target) else ""
+		var op="delete" if mode.begins_with("delete") else "replace"
+		var ticket=Mod198Slots.check(f,target,op)
+		var res=Mod198Slots.delete(f,ticket) if op=="delete" else Mod198Slots.replace(f,ticket)
+		print("result=",res.ok," why=",res.why)
+		print(mode," slot=",f.slot," funds=",f.meta.funds," screen=",f.screen," run=",f.run!=null," target exists=",f.slots.exists(target)," unchanged=",before!="" and FileAccess.get_sha256(p)==before)
+		if locked:print("restore=",FileAccess.set_unix_permissions(d,orig))
+		if tmp!="":T._unblock(tmp)
+		for step in ["immediate","menu"]:
+			if step=="menu":ui.escape()
+			for n in [1,2]:
+				var path=f.slots.meta_path(n)
+				var m=MetaSave.read(c.items,path,c.meta_rules) if f.slots.exists(n) else null
+				print(step," disk=",n," funds=",m.funds if m else -1," count=",m.warehouse.item_count() if m else -1)
+		ui.queue_free()
+		await process_frame
+	quit()
+===== replaceqa.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+seed new_ok 1 write=true count=1
+buttons=1
+new_ok slot=2 funds=0 screen=2 run=true target exists=true unchanged=false
+immediate disk=1 funds=999 count=1
+immediate disk=2 funds=0 count=4
+menu disk=1 funds=999 count=1
+menu disk=2 funds=0 count=4
+seed new_fail 1 write=true count=1
+buttons=1
+new_fail slot=2 funds=0 screen=2 run=true target exists=true unchanged=false
+immediate disk=1 funds=111 count=1
+immediate disk=2 funds=0 count=4
+menu disk=1 funds=111 count=1
+menu disk=2 funds=0 count=4
+seed target_fail 1 write=true count=1
+lock=0
+buttons=1
+target_fail slot=2 funds=0 screen=1 run=false target exists=false unchanged=false
+restore=0
+immediate disk=1 funds=999 count=1
+immediate disk=2 funds=-1 count=-1
+menu disk=1 funds=999 count=1
+menu disk=2 funds=-1 count=-1
+seed overwrite 2 write=true count=1
+seed overwrite 1 write=true count=1
+lock=0
+direct=true
+overwrite slot=2 funds=222 screen=1 run=false target exists=true unchanged=true
+restore=0
+immediate disk=1 funds=999 count=1
+immediate disk=2 funds=222 count=1
+menu disk=1 funds=999 count=1
+menu disk=2 funds=222 count=1
+seed delete_ok 2 write=true count=1
+seed delete_ok 1 write=true count=1
+confirmed=false/true
+delete_ok slot=1 funds=0 screen=12 run=false target exists=false unchanged=false
+immediate disk=1 funds=-1 count=-1
+immediate disk=2 funds=222 count=1
+menu disk=1 funds=-1 count=-1
+menu disk=2 funds=222 count=1
+seed delete_fail 2 write=true count=1
+seed delete_fail 1 write=true count=1
+lock=0
+confirmed=false/true
+delete_fail slot=1 funds=0 screen=12 run=false target exists=true unchanged=true
+restore=0
+immediate disk=1 funds=999 count=1
+immediate disk=2 funds=222 count=1
+menu disk=1 funds=0 count=0
+menu disk=2 funds=222 count=1
+seed delete_other 2 write=true count=1
+seed delete_other 1 write=true count=1
+lock=0
+confirmed=false/true
+delete_other slot=1 funds=999 screen=12 run=false target exists=true unchanged=true
+restore=0
+immediate disk=1 funds=999 count=1
+immediate disk=2 funds=222 count=1
+menu disk=1 funds=999 count=1
+menu disk=2 funds=222 count=1
+WARNING: 886 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 564 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 83 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 4 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 6 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+===== guard.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+seed new_ok 1 write=true count=1
+result=true why=
+new_ok slot=2 funds=0 screen=2 run=true target exists=true unchanged=false
+immediate disk=1 funds=999 count=1
+immediate disk=2 funds=0 count=4
+menu disk=1 funds=999 count=1
+menu disk=2 funds=0 count=4
+seed new_fail 1 write=true count=1
+result=false why=source_write_failed
+new_fail slot=1 funds=999 screen=12 run=false target exists=false unchanged=false
+immediate disk=1 funds=111 count=1
+immediate disk=2 funds=-1 count=-1
+menu disk=1 funds=999 count=1
+menu disk=2 funds=-1 count=-1
+seed target_fail 1 write=true count=1
+lock=0
+result=false why=not_created
+target_fail slot=2 funds=0 screen=12 run=false target exists=false unchanged=false
+restore=0
+immediate disk=1 funds=999 count=1
+immediate disk=2 funds=-1 count=-1
+menu disk=1 funds=999 count=1
+menu disk=2 funds=-1 count=-1
+seed overwrite 2 write=true count=1
+seed overwrite 1 write=true count=1
+lock=0
+result=false why=not_removed
+overwrite slot=1 funds=999 screen=12 run=false target exists=true unchanged=true
+restore=0
+immediate disk=1 funds=999 count=1
+immediate disk=2 funds=222 count=1
+menu disk=1 funds=999 count=1
+menu disk=2 funds=222 count=1
+seed delete_ok 2 write=true count=1
+seed delete_ok 1 write=true count=1
+result=true why=
+delete_ok slot=1 funds=0 screen=12 run=false target exists=false unchanged=false
+immediate disk=1 funds=-1 count=-1
+immediate disk=2 funds=222 count=1
+menu disk=1 funds=-1 count=-1
+menu disk=2 funds=222 count=1
+seed delete_fail 2 write=true count=1
+seed delete_fail 1 write=true count=1
+lock=0
+result=false why=not_removed
+delete_fail slot=1 funds=999 screen=12 run=false target exists=true unchanged=true
+restore=0
+immediate disk=1 funds=999 count=1
+immediate disk=2 funds=222 count=1
+menu disk=1 funds=999 count=1
+menu disk=2 funds=222 count=1
+seed delete_other 2 write=true count=1
+seed delete_other 1 write=true count=1
+lock=0
+result=false why=not_removed
+delete_other slot=1 funds=999 screen=12 run=false target exists=true unchanged=true
+restore=0
+immediate disk=1 funds=999 count=1
+immediate disk=2 funds=222 count=1
+menu disk=1 funds=999 count=1
+menu disk=2 funds=222 count=1
+WARNING: 883 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 564 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 83 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 6 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+===== slot97.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_198_slot_replace」的套件：1 个
+ERROR: Couldn't open directory at path "user://test_mod198_rep_slots/1".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_replace (res://tests/run/test_mod_198_slot_replace.gd:52)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_rep_slots/2".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_replace (res://tests/run/test_mod_198_slot_replace.gd:52)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_rep_slots/3".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_replace (res://tests/run/test_mod_198_slot_replace.gd:52)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_sw_slots/1".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_switch_and_newer (res://tests/run/test_mod_198_slot_replace.gd:68)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_sw_slots/2".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_switch_and_newer (res://tests/run/test_mod_198_slot_replace.gd:68)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_sw_slots/3".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_switch_and_newer (res://tests/run/test_mod_198_slot_replace.gd:68)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_nw_slots/1".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_switch_and_newer (res://tests/run/test_mod_198_slot_replace.gd:75)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_nw_slots/2".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_switch_and_newer (res://tests/run/test_mod_198_slot_replace.gd:75)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_nw_slots/3".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_switch_and_newer (res://tests/run/test_mod_198_slot_replace.gd:75)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_ch_slots/1".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_switch_and_newer (res://tests/run/test_mod_198_slot_replace.gd:82)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_ch_slots/2".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_switch_and_newer (res://tests/run/test_mod_198_slot_replace.gd:82)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_ch_slots/3".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_switch_and_newer (res://tests/run/test_mod_198_slot_replace.gd:82)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_rf_slots/1".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_remove_and_write_fail (res://tests/run/test_mod_198_slot_replace.gd:96)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_rf_slots/2".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_remove_and_write_fail (res://tests/run/test_mod_198_slot_replace.gd:96)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_rf_slots/3".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_remove_and_write_fail (res://tests/run/test_mod_198_slot_replace.gd:96)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_wf_slots/1".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_remove_and_write_fail (res://tests/run/test_mod_198_slot_replace.gd:105)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_wf_slots/2".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_remove_and_write_fail (res://tests/run/test_mod_198_slot_replace.gd:105)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_wf_slots/3".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_remove_and_write_fail (res://tests/run/test_mod_198_slot_replace.gd:105)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_sf_slots/1".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_remove_and_write_fail (res://tests/run/test_mod_198_slot_replace.gd:109)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_sf_slots/2".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_remove_and_write_fail (res://tests/run/test_mod_198_slot_replace.gd:109)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_sf_slots/3".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_remove_and_write_fail (res://tests/run/test_mod_198_slot_replace.gd:109)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_del_slots/1".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_delete (res://tests/run/test_mod_198_slot_replace.gd:122)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_del_slots/2".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_delete (res://tests/run/test_mod_198_slot_replace.gd:122)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_del_slots/3".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_delete (res://tests/run/test_mod_198_slot_replace.gd:122)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_delh_slots/1".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_delete (res://tests/run/test_mod_198_slot_replace.gd:136)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_delh_slots/2".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_delete (res://tests/run/test_mod_198_slot_replace.gd:136)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_delh_slots/3".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_delete (res://tests/run/test_mod_198_slot_replace.gd:136)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_boot_slots/1".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_restart (res://tests/run/test_mod_198_slot_replace.gd:145)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_boot_slots/2".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_restart (res://tests/run/test_mod_198_slot_replace.gd:145)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Couldn't open directory at path "user://test_mod198_boot_slots/3".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _wipe (res://tests/run/test_mod_198_slot_replace.gd:19)
+       [1] _setup (res://tests/run/test_mod_198_slot_replace.gd:26)
+       [2] run_restart (res://tests/run/test_mod_198_slot_replace.gd:145)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  2926.2 ms  37 项  res://tests/run/test_mod_198_slot_replace.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  37 项断言，1 个套件，耗时 3434 ms
+======================================================
+exit=0

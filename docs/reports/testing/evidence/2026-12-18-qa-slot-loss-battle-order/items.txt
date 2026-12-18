@@ -1,0 +1,134 @@
+===== g38c/boardqa.gd
+extends SceneTree
+const T=preload("res://tests/run/test_qa_tutorial_claim.gd")
+const S=preload("res://tests/run/flow_support.gd")
+const GF=preload("res://tests/run/test_game_flow.gd")
+func show(tag,m):
+	print(tag," gold=",m.funds," warehouse=",m.warehouse.item_count()," board=",m.board.items().map(func(x):return x.uid) if m.board else []," last=",m.settled_runs)
+func _initialize():
+	var c=T._content()
+	var f=S.flow(c,"oldboard")
+	f.meta._next_uid=500
+	f.meta.funds=100
+	f.meta.board=GridInventory.new(Vector2i(2,2),MetaState.BOARD_ID,false)
+	for i in 4:
+		var it=ItemInstance.create(c.items.get_def(&"bandage"))
+		it.uid=410+i
+		f.meta.board.try_add(it,true)
+	print("old save=",f.save_meta())
+	show("before",f.meta)
+	var g=S.flow(c,"oldboard",10000.0,null,true)
+	print("pending=",g.meta.has_pending_board()," refused=",g.start_refusal(c.chapter,[],null)," begin=",g.begin(c.chapter,GF._loadout(c,&"standard"),5)!=null)
+	show("begin",g.meta)
+	print("restore fixture=",f.save_meta())
+	for mode in ["fail","retry","repeat"]:
+		var h=S.flow(c,"oldboard",10000.0,null,true)
+		show(mode,h.meta)
+		var r=RunResult.new()
+		r.run_id="qa206"
+		r.outcome=&"extracted"
+		r.balance=35
+		r.board_size=Vector2i(2,2)
+		for i in 4:
+			var it=ItemInstance.create(c.items.get_def(&"bandage"))
+			it.uid=40+i
+			it.origin=Vector2i(i%2,i/2)
+			r.carried.append(it)
+		var tmp=T._block(h) if mode=="fail" else ""
+		h.meta.absorb(r)
+		print("written=",h.save_meta())
+		if tmp!="":T._unblock(tmp)
+		show("memory",h.meta)
+		show("disk",T._disk(h,c))
+	quit()
+===== g2094/rackqa.gd
+extends SceneTree
+const A=preload("res://tests/run/test_mod_197_stash_return.gd")
+func _initialize():
+	var db=A._db()
+	for limit in [0,1]:
+		var a=A._meta(db)
+		var m=a.m
+		print("default=",m.rack.capacity)
+		m.rack.capacity=limit
+		m.rack.insert(A._one(db,m,&"bag_small"))
+		var s=ItemStash.new(110)
+		var p=m.take_board_to_stash(s)
+		print("capacity=",limit," during=",A._where(m,a.bag.uid)," stash=",s.items().size()," lost=",m.return_stash(s,p)," after=",A._where(m,a.bag.uid)," knife=",A._where(m,a.knife.uid))
+	for occupied in [false,true]:
+		var w=MetaState.new()
+		w.board=GridInventory.new(Vector2i(2,1),MetaState.BOARD_ID,false)
+		w.warehouse=Warehouse.new(Vector2i(1,1),MetaState.WAREHOUSE_ID,1)
+		var id=A._tiny(db)
+		w.warehouse.try_add(A._one(db,w,id),true)
+		for i in 2:w.board.try_add(A._one(db,w,id),true)
+		var s=ItemStash.new(110)
+		var p=w.take_board_to_stash(s)
+		if occupied:
+			for i in 2:w.board.try_add(A._one(db,w,id),true)
+		print("occupied=",occupied," before=",s.items().size()," lost=",w.return_stash(s,p)," remaining=",s.items().size()," board=",w.board.item_count())
+	quit()
+===== boardqa.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+old save=true
+before gold=100 warehouse=0 board=[410, 411, 412, 413] last=[]
+pending=true refused= begin=true
+begin gold=100 warehouse=0 board=[] last=[]
+restore fixture=true
+fail gold=100 warehouse=0 board=[410, 411, 412, 413] last=[]
+written=false
+memory gold=135 warehouse=0 board=[500, 501, 502, 503] last=["qa206"]
+disk gold=100 warehouse=0 board=[410, 411, 412, 413] last=[]
+retry gold=100 warehouse=0 board=[410, 411, 412, 413] last=[]
+written=true
+memory gold=135 warehouse=0 board=[500, 501, 502, 503] last=["qa206"]
+disk gold=135 warehouse=0 board=[500, 501, 502, 503] last=["qa206"]
+repeat gold=135 warehouse=0 board=[500, 501, 502, 503] last=["qa206"]
+WARNING: MetaState.absorb: qa206 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:389)
+         [1] _initialize (res://boardqa.gd:37)
+written=true
+memory gold=135 warehouse=0 board=[500, 501, 502, 503] last=["qa206"]
+disk gold=135 warehouse=0 board=[500, 501, 502, 503] last=["qa206"]
+WARNING: 9072 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3801 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== rackqa.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+default=0
+capacity=0 during=rack stash=1 lost=[] after=board@(0, 0)/0 knife=board@(0, 0)/0
+default=0
+capacity=1 during=none stash=1 lost=[] after=none knife=warehouse
+occupied=false before=2 lost=[] remaining=0 board=2
+occupied=true before=2 lost=[&"ale", &"ale"] remaining=0 board=2
+exit=0
+===== suite2094.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_197_stash_return」的套件：1 个
+最慢套件（仅计方法执行时间）
+  1686.5 ms  45 项  res://tests/run/test_mod_197_stash_return.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  45 项断言，1 个套件，耗时 2137 ms
+======================================================
+exit=0
+===== suite2109.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_206_extraction_board」的套件：1 个
+最慢套件（仅计方法执行时间）
+  2040.2 ms  32 项  res://tests/run/test_mod_206_extraction_board.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  32 项断言，1 个套件，耗时 2315 ms
+======================================================
+exit=0
