@@ -2,6 +2,20 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch83"></a>
+## 12 月 18 日 · 返程处理与背包操作
+
+一线 4。二线 2 → 3，补 MOD-85。三线 0 → 3，补 MOD-86、87、89。四线 0 → 3，补 MOD-83、84、88。独立储备 5 − 4 + 3 = 4，草案 1，预留 0。[指定表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。一线 [#1919](https://github.com/oZlUche/packsoudc/pull/1919) 继续 13。二线交 64 后先接 73，77 已随 [#1943](https://github.com/oZlUche/packsoudc/pull/1943) 发布。三线交 75、78、80 后在 [#1951](https://github.com/oZlUche/packsoudc/pull/1951) 领 81。四线交 72、76、79 后在 [#1950](https://github.com/oZlUche/packsoudc/pull/1950) 领 82。无新增在岗线程，不再发起增线。仅在 main 发布后按表接续，每线一次一单。
+
+以下按分支工作记录核对交件。快速层待补记及正式宿主未覆盖项仍待验。
+
+- **预查与搜索 [#1949](https://github.com/oZlUche/packsoudc/pull/1949)**　保留章内计数，存档、趟、章、序号共同唯一，同种子重开另分趟。换装后刷新报价，即使概率相同也重新核实例。正式掷点由宿主按搜索号提供并保存，哈希只作演练替代。加工历史跟原实例，换回不能清零。缺件版工具退出 1 与跳过 5 项单列。
+- **卸货 [#1944](https://github.com/oZlUche/packsoudc/pull/1944)**　样例无实物编号，整版失效和按章隔离可作保守处理。正式版区分趟与章，见 [87](发布/模块化核查与分批改造.md#m87)。原规则拒时仅跳过卸货，坏值只关本项，旧档缺键按原规则但不得造绑定。
+- **百草囊 [#1945](https://github.com/oZlUche/packsoudc/pull/1945) 与跨章 [#1946](https://github.com/oZlUche/packsoudc/pull/1946)**　原档位可展示，同时标明实际加成为零。未持牌优先说明，汤的第一笔实回可触发，关汤仍可由物品触发。关闭场次单记原因和零值。带件关项可先报关闭，已移交只保留到原期限。不带件仍按原规则换章。日志长度不足以标识分岔，核趟、章、修订及实例。
+- **园丁重放 [#1948](https://github.com/oZlUche/packsoudc/pull/1948)**　只撤有据的末笔。已撤号只能按原资格重做，不能当新交易。摘要必须覆盖影响后续的完整业务状态和动作顺序。纯诊断文本可排除，须证明无规则读取。治疗与移交的历史差异交 [88](发布/模块化核查与分批改造.md#m88)。
+- **阵型与鉴定**　沿用 [72 的同名件答复](https://github.com/oZlUche/packsoudc/pull/1941#issuecomment-7825885322) 与 [75 的待选答复](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7825878238)。战中只自动结算，升级机会见 [89](发布/模块化核查与分批改造.md#m89)。
+- **修复**　[MOD-47 原单](../qa/未解决区/QA-Entrust-Coverage.md#qa-1901) 的 [#1929](https://github.com/oZlUche/packsoudc/pull/1929) 已交 `f4fe16b42`，目标 `collab/mod-47-choice-ledger-r1`。122 项是修复方自测，待检验线独立复测。MOD-46 [#1939](https://github.com/oZlUche/packsoudc/pull/1939) 已认领。MOD-52 沿用[合回记录](../qa/未解决区/QA-Entrust-Coverage.md#merge1930)。
+
 <a id="dispatch77"></a>
 ## 12 月 18 日 · 四线补单与模块交接
 
