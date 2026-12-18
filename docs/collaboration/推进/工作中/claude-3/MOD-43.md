@@ -54,7 +54,7 @@
 | `godot --headless --path . --script res://tools/mod_43_gear_battle.gd`（配套副本） | 四态 + 关预查五步 + 旧意图 + 16 组 + 开战号 | 0 |
 | 警告收集（配套副本，手动跑收集端 + `check_scripts.gd`） | 只有基线 3 条 `bake.gd`，本卡 0 | — |
 | 字集核对 | 无缺字 | — |
-| `bash tools/test.sh`（快速层，`b445542d1` 独立工作树） | 见补记 | — |
+| `bash tools/test.sh`（快速层，`b445542d1` 独立工作树） | 通过 63291 项断言、448 个套件；退出码 1 只来自基线（3 条 `bake.gd` 整除警告 + 5 条「child window exclusive」错误） | 1（基线） |
 
 ### 未覆盖 / 待验
 
