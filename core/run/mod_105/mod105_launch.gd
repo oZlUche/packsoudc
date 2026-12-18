@@ -20,7 +20,6 @@ const X_DONE := "done"               # 同号请求已交过：回原结果，�
 const X_TRIP_TAKEN := "trip_taken"   # 这一趟已交过另一份饭
 const X_SAVE := "save"               # 不是这个存档的单
 const X_STALE := "stale"             # 报价后锅、菜单、设施或开关变了：重新报价
-const X_SHORT := "short"             # 副本上照格摆缺料
 const X_RECEIVER := "receiver"       # 接收方不可用或过期：原料留着，可重新报价或空腹出发
 const X_FAILED := "failed"           # 出发失败
 const X_TRIP := "trip"               # 回执不是这一趟
@@ -60,10 +59,9 @@ static func verify_ok(flow: GameFlow, snap: Dictionary, chapter: ChapterDef, tic
 ## 在副本上照单执行（只读真实食堂）：{why, canteen, ops, effect}
 static func stage(flow: GameFlow, ticket: Dictionary) -> Dictionary:
 	var copy := Canteen.from_dict(JSON.parse_string(JSON.stringify(flow.meta.canteen.to_dict())), flow.items)
-	var gaps := _run_ops(copy, ticket)
-	if not gaps.is_empty():
-		return {"why": X_SHORT, "canteen": {}, "ops": [], "effect": {}}
-	return {"why": X_OK, "canteen": copy.to_dict(), "ops": Array(ticket["ops"]), "effect": (ticket["meal"] as Dictionary).duplicate(true)}
+	var gaps := _run_ops(copy, ticket)     # 缺格照原 begin：摆得上的照吃，缺的就缺着（效果按报单时的覆盖算）
+	return {"why": X_OK, "canteen": copy.to_dict(), "ops": Array(ticket["ops"]), "effect": (ticket["meal"] as Dictionary).duplicate(true),
+		"gaps": gaps.size()}
 
 
 ## 一次提交：{ok, why, book, ops, effect, receipt}
@@ -108,7 +106,7 @@ static func launch(flow: GameFlow, snap: Dictionary, chapter: ChapterDef, save: 
 		return _no(X_STALE, book0)
 	var backup := flow.meta.canteen.to_dict()
 	_run_ops(flow.meta.canteen, ticket)
-	var receipt := {"req": req, "trip": trip, "save": save, "ops": Array(ticket["ops"]), "meal": int(effect.get("count", 0)),
+	var receipt := {"gaps": int(staged["gaps"]), "req": req, "trip": trip, "save": save, "ops": Array(ticket["ops"]), "meal": int(effect.get("count", 0)),
 		"effect": JSON.stringify(effect).sha256_text()}
 	var book := book0.duplicate(true)
 	(book["reqs"] as Dictionary)[req] = receipt

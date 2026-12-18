@@ -166,23 +166,28 @@ static func run_receiver_and_hungry(t: TestCase) -> void:
 
 
 static func run_short(t: TestCase) -> void:
-	t.begin("MOD-105 · 照格摆缺料：副本上验单失败，真实食堂不动")
-	ItemInstance.reset_uid_counter()
+	t.begin("MOD-105 · 照格摆缺料：与原出发一致（摆得上的照吃），回执记缺格数")
 	var c := TestSupport.load_content("free_mode")
-	var f := _flow(c, "short")
-	T98._fill(f, [], ["black_bean"])
-	f.meal_mode = GameFlow.MEAL_CELLS
-	f.meal_cells = [{"id": "black_bean", "x": 0, "y": 0, "rot": 0}, {"id": "sour_wheat", "x": 2, "y": 0, "rot": 0}]
-	var keep := T98._canteen(f)
-	var ticket := L.quote(f, on(), c.chapter, SAVE, "S1#1")
+	var setup := func(f: GameFlow) -> void:
+		T98._fill(f, [], ["black_bean"])
+		f.meal_mode = GameFlow.MEAL_CELLS
+		f.meal_cells = [{"id": "black_bean", "x": 0, "y": 0, "rot": 0}, {"id": "sour_wheat", "x": 2, "y": 0, "rot": 0}]
+	ItemInstance.reset_uid_counter()
+	var a := _flow(c, "shorta")
+	setup.call(a)
+	var run_a := a.begin(c.chapter, T98._kit(c), 3)
+	ItemInstance.reset_uid_counter()
+	var b := _flow(c, "shortb")
+	setup.call(b)
 	var recv := Recv.new()
-	var r := L.launch(f, on(), c.chapter, SAVE, L.fresh_book(), ticket, recv.api())
-	if bool(ticket["has_meal"]):
-		t.eq([r["why"], recv.departs], [L.X_SHORT, 0], "short cells: refused before depart")
-	else:
-		t.eq(r["ok"], true, "no meal from cells: departs hungry")
-	t.eq(T98._canteen(f) if not bool(ticket["has_meal"]) else keep, keep, "store untouched")
-	Support.cleanup(PREFIX + "short")
+	var ticket := L.quote(b, on(), c.chapter, SAVE, "S1#1")
+	var r := L.launch(b, on(), c.chapter, SAVE, L.fresh_book(), ticket, recv.api(), func() -> bool: return true)
+	t.eq([run_a != null, r["ok"]], [true, true], "both departed")
+	t.eq(T98._canteen(b), T98._canteen(a), "short cells: canteen same as begin")
+	t.eq(JSON.stringify(recv.effect), JSON.stringify(MealModule.of(run_a).meal if MealModule.of(run_a) != null else {}), "effect same as begin")
+	t.eq(int(r["receipt"]["gaps"]), 1 if bool(ticket["has_meal"]) else 0, "receipt counts the missing cell")
+	Support.cleanup(PREFIX + "shorta")
+	Support.cleanup(PREFIX + "shortb")
 
 
 static func run_write_fail_and_reload(t: TestCase) -> void:
