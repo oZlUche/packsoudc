@@ -60,7 +60,7 @@
 | `godot --headless --path . --script res://tools/mod_50_theft_ledger.gd`（配套副本） | 两路逐手 + 边界表 | 0 |
 | 警告收集（配套副本，手动跑收集端 + `check_scripts.gd`） | 只有基线 3 条 `bake.gd`，本卡 0 | — |
 | 字集核对 | 无缺字（「佯」改「假退」后） | — |
-| `bash tools/test.sh`（快速层，`4fd312199` 独立工作树） | 见补记 | — |
+| `bash tools/test.sh`（快速层，`4fd312199` 独立工作树） | 通过 63027 项断言、450 个套件；退出码 1 只来自基线（3 条 `bake.gd` + 5 条「child window exclusive」错误） | 1（基线） |
 
 ### 未覆盖 / 待验
 
