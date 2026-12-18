@@ -9,19 +9,21 @@ const BOOK_MAX := 64
 const HOST_POINTS := {
 	"corpse": "RunState loot_ready handler: Mod168Run.offer(corpse, true) instead of _offer_loot(corpse) (new corpse batch: source loot, new affixes once, loot_commits +1)",
 	"restore": "RunState.from_dict open search haul: Mod168Run.offer(haul_grid, false) instead of _offer_loot(haul_grid, false) (no reroll, no commit, search source kept)",
-	"save": "run save: to_dict under key mod168 (receipts per batch key)",
+	"save": "run save: to_dict under key mod168 (receipts per batch key slot@run@kind@node@fight@uid-set; attach(run, saved, flow.slot))",
 }
 
 var run: RunState = null
 var book: Dictionary = {}
 var order: Array = []
 var replays: int = 0
+var slot: int = 0     # 档位（宿主正式接线时由 GameFlow.slot 给）
 var _taken: Array = []
 
 
-static func attach(p_run: RunState, saved: Variant = null) -> Mod168Run:
+static func attach(p_run: RunState, saved: Variant = null, p_slot: int = 0) -> Mod168Run:
 	var m := Mod168Run.new()
 	m.run = p_run
+	m.slot = p_slot
 	var d: Dictionary = saved if saved is Dictionary else {}
 	if d.get("book", null) is Dictionary:
 		m.book = Mod168Run._norm(d["book"])
@@ -60,17 +62,17 @@ func _on_loot(_n: MapNode, corpse: GridInventory) -> void:
 func offer(container: GridInventory, fresh: bool) -> Dictionary:
 	if run == null or container == null:
 		return {"ok": false, "why": Mod168Haul.WHY_BAD}
-	var b := Mod168Haul.batch(run, container, fresh)
+	var b := Mod168Haul.batch(run, container, fresh, slot)
 	var key := String(b["key"])
 	if book.has(key) and container.item_count() > 0:
 		replays += 1
 		var rec: Dictionary = (book[key] as Dictionary).duplicate(true)
 		rec["replay"] = true
 		return rec
-	var p := Mod168Haul.plan(run, container, fresh)
+	var p := Mod168Haul.plan(run, container, fresh, slot)
 	if String(p["why"]) == Mod168Haul.WHY_BAD:
 		return {"ok": false, "why": p["why"]}
-	var res := Mod168Haul.offer(run, container, fresh, p["ticket"])
+	var res := Mod168Haul.offer(run, container, fresh, p["ticket"], slot)
 	if String(res.get("why", "")) != Mod168Haul.WHY_STALE and String(res.get("why", "")) != Mod168Haul.WHY_EMPTY:
 		res["key"] = key
 		book[key] = res.duplicate(true)

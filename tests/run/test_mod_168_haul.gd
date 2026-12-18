@@ -309,3 +309,85 @@ static func run_stale_and_save(t: TestCase) -> void:
 	t.check((back.book[key] as Dictionary).has("rows"), "回执随档")
 	t.eq(typeof((back.book[key]["rows"] as Array)[0]["uid"]), TYPE_INT, "uid 读回整数")
 	s.dispose()
+
+
+static func _long_def(s: RunState) -> ItemDef:
+	var ids: Array = s.items.ids()
+	ids.sort()
+	for id in ids:
+		var def := s.items.get_def(StringName(String(id)))
+		if def != null and not def.is_bag and def.shape != null and def.shape.distinct_rotation_count() > 1 and def.cells_rotated(0).size() == 2:
+			return def
+	return null
+
+
+static func run_batch_key(t: TestCase) -> void:
+	t.begin("MOD-168 补件 · 批次键 = 档@局@来源种类@点@场次@稳定 UID 集合；同一批再来只回放（不并箱、不推进、不打词条）；换档或换场次 = 另一批")
+	var c := TestSupport.load_content("free_mode")
+	var s := _start(c)
+	var m := Mod168Run.attach(s, null, 2)
+	m.take_over()
+	var ns := _battles(s)
+	_win(s, ns[0])
+	var key: String = m.order[0]
+	var b: Dictionary = (m.book[key] as Dictionary)["batch"]
+	t.eq(int(b["slot"]), 2, "档位进键")
+	t.eq(String(b["run"]), s.run_id, "局进键")
+	t.check(String(b["fight"]) != "-", "新尸体有场次 %s" % String(b["fight"]))
+	t.check(key.begins_with("2@%s@corpse@" % s.run_id), "键形 %s" % key)
+	var corpse := GridInventory.from_dict(s.pending_loot.to_dict(), s.items)
+	var commits := s.loot_commits
+	var before := _affixes(s.pending_loot)
+	var size := s.pending_loot.size
+	var r := m.offer(corpse, true)
+	t.check(bool(r.get("replay", false)), "同一批再来 = 回放")
+	t.eq(s.loot_commits, commits, "回放不推进 loot_commits")
+	t.eq(_affixes(s.pending_loot), before, "回放不打词条")
+	t.eq(s.pending_loot.size, size, "回放不并箱")
+	var b0 := Mod168Haul.batch(s, corpse, true, 2)
+	t.eq(String(b0["key"]), key, "同档同场同 UID 集合 = 同键")
+	t.check(String(Mod168Haul.batch(s, corpse, true, 3)["key"]) != key, "换档 = 另一批")
+	s.tally["battles_won"] = int(s.tally.get("battles_won", 0)) + 1
+	t.check(String(Mod168Haul.batch(s, corpse, true, 2)["key"]) != key, "换场次 = 另一批（同 UID 集合、同 loot_commits 也不混）")
+	s.tally["battles_won"] = int(s.tally["battles_won"]) - 1
+	t.check(String(Mod168Haul.batch(s, corpse, false, 2)["key"]) != key, "换来源种类（恢复）= 另一批")
+	m.give_back()
+	s.dispose()
+
+
+static func run_rotation_keep(t: TestCase) -> void:
+	t.begin("MOD-168 补件 · 并箱朝向：原并箱按 rot0 起找位，转过的搜索件会被转回；逐件列出原朝向 / 原并箱 / 保向对照，正式规则不改")
+	var c := TestSupport.load_content("free_mode")
+	var s := _start(c)
+	var m := Mod168Run.attach(s)
+	var def := _long_def(s)
+	t.not_null(def, "有两格长条件")
+	var pend := GridInventory.new(Vector2i(6, 4), 0, false)
+	var inst := ItemInstance.create(def, 0)
+	t.check(pend.place(inst, Vector2i(0, 0), 1), "收获箱里这件是转过的（rot 1）")
+	s.record_source(inst, "search")
+	s.pending_loot = pend
+	var corpse := LootPacker.board_of(_ids([&"ration"]), Vector2i(6, 4), s.items)
+	var p := Mod168Haul.plan(s, corpse, true)
+	var diff: Array = (p["merged"] as Dictionary)["rot_diff"]
+	var r := m.offer(corpse, true)
+	t.check(bool(r["ok"]), "原入口核对通过 %s" % str(r.get("check", "")))
+	var row: Dictionary = {}
+	for x in r["rot_diff"]:
+		if int(x["uid"]) == inst.uid:
+			row = x
+	t.check(not row.is_empty(), "朝向差异表列出这件（%s）" % str(r["rot_diff"]))
+	if not row.is_empty():
+		t.eq(int(row["rot_before"]), 1, "原朝向 1")
+		t.eq(int(row["rot_merge"]), s.pending_loot.get_item(inst.uid).rotation, "原并箱实际朝向 = 表里 rot_merge")
+		t.check(int(row["rot_merge"]) != 1, "原并箱把它转了（差异，不算通过项）")
+		t.eq(int(row["rot_keep"]), 1, "保向对照：原朝向放得下")
+		t.check(bool(row["keep_ok"]), "保向对照可行")
+		t.eq(String(row["source"]), "search", "搜索件来源仍 search")
+	t.eq(r["rot_diff"], diff, "差异表 = 预演")
+	t.eq(String((s.item_sources.get(str(inst.uid), {}) as Dictionary).get("source", "")), "search", "并箱后搜索件来源不变")
+	for raw in s.pending_loot.items():
+		var it := raw as ItemInstance
+		if it.uid != inst.uid:
+			t.eq(String((s.item_sources.get(str(it.uid), {}) as Dictionary).get("source", "")), "loot", "尸体件来源 loot（uid %d）" % it.uid)
+	s.dispose()

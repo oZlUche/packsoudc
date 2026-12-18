@@ -33,12 +33,23 @@ static func _node_id(run: RunState) -> int:
 	return run.travel.current_id if run.travel != null else -1
 
 
-## 这一份是哪一批：新尸体 = 点@UID 集合；恢复 = UID 集合
-static func batch(run: RunState, container: GridInventory, fresh: bool) -> Dictionary:
+## 这一份是哪一批：档@局@来源种类@点@场次@稳定 UID 集合（补件：不单用已推进的 loot_commits）
+## 新尸体 = corpse，场次 = 已结的战斗数:最后一场的点；恢复（读档时开着的搜索收获）= restore，无场次
+static func batch(run: RunState, container: GridInventory, fresh: bool, slot: int = 0) -> Dictionary:
 	var uids := _uids(container)
 	var kind := KIND_CORPSE if fresh else KIND_RESTORE
+	var fight := _fight_id(run) if fresh else "-"
 	return {"kind": kind, "node": _node_id(run), "commit": run.loot_commits if fresh else -1, "uids": uids,
-		"key": "%s@%d@%s" % [kind, _node_id(run), str(hash(JSON.stringify(uids)))]}
+		"slot": slot, "run": run.run_id, "fight": fight,
+		"key": "%d@%s@%s@%d@%s@%s" % [slot, run.run_id, kind, _node_id(run), fight, str(hash(JSON.stringify(uids)))]}
+
+
+static func _fight_id(run: RunState) -> String:
+	var n := int(run.tally.get("battles_won", 0)) + int(run.tally.get("battles_lost", 0))
+	var at := -1
+	if run.events != null and run.events.last_battle is Dictionary:
+		at = int((run.events.last_battle as Dictionary).get("node", -1))
+	return "%d:%d" % [n, at]
 
 
 static func _copy(g: GridInventory, db: ItemDatabase) -> GridInventory:
@@ -67,6 +78,47 @@ static func _merge_sim(run: RunState, pend: GridInventory, cont: GridInventory) 
 	return merged
 
 
+## 保向对照（只读，不是正式规则）：同样的起步尺寸、搬运顺序与逐格加高，但每件先按自己原来的朝向找第一个空位，
+## 原朝向放不下才退回原规则的找位（rot0 起）。用来列出原并箱哪些件被转了、保向能不能放下
+static func _merge_keep(run: RunState, pend: GridInventory, cont: GridInventory) -> GridInventory:
+	var haul := run.node_rules.search.haul_board if run.node_rules != null and run.node_rules.search != null else Vector2i(6, 4)
+	var w := maxi(maxi(pend.size.x, cont.size.x), haul.x)
+	var merged := GridInventory.new(Vector2i(w, maxi(haul.y, 1)), 0, false)
+	_keep_all(pend, merged)
+	_keep_all(cont, merged)
+	var guard := 0
+	while (pend.item_count() > 0 or cont.item_count() > 0) and guard < 64:
+		guard += 1
+		var bigger := GridInventory.new(merged.size + Vector2i(0, 1), 0, false)
+		_keep_all(merged, bigger)
+		merged = bigger
+		_keep_all(pend, merged)
+		_keep_all(cont, merged)
+	return merged
+
+
+static func _keep_all(from: GridInventory, to: GridInventory) -> void:
+	for raw in InventoryService._take_order(from):
+		var inst := raw as ItemInstance
+		if from.get_item(inst.uid) == null:
+			continue
+		if from.is_bag_with_contents(inst.uid):
+			InventoryService.transfer_auto(from, inst.uid, to)
+			continue
+		var rot := inst.rotation
+		var spot := Vector2i(-1, -1)
+		for y in to.size.y:
+			for x in to.size.x:
+				if spot.x < 0 and to.can_place_def(inst.def, Vector2i(x, y), rot):
+					spot = Vector2i(x, y)
+		if spot.x < 0:
+			InventoryService.transfer_auto(from, inst.uid, to)
+			continue
+		var taken := from.remove(inst.uid)
+		if taken != null and not to.place(taken, spot, rot):
+			from.admit(taken)
+
+
 static func _layout(g: GridInventory) -> Dictionary:
 	var out := {}
 	if g != null:
@@ -77,10 +129,10 @@ static func _layout(g: GridInventory) -> Dictionary:
 
 
 ## 只读预演
-static func plan(run: RunState, container: GridInventory, fresh: bool) -> Dictionary:
+static func plan(run: RunState, container: GridInventory, fresh: bool, slot: int = 0) -> Dictionary:
 	if run == null or container == null:
 		return {"why": WHY_BAD, "rows": [], "ticket": {}}
-	var b := batch(run, container, fresh)
+	var b := batch(run, container, fresh, slot)
 	if container.item_count() == 0:
 		return {"why": WHY_EMPTY, "batch": b, "rows": [], "ticket": _ticket(run, container, fresh)}
 	var counter := ItemInstance._next_uid
@@ -124,8 +176,11 @@ static func plan(run: RunState, container: GridInventory, fresh: bool) -> Dictio
 	if run.pending_loot != null:
 		var sim := _merge_sim(run, _copy(run.pending_loot, run.items), _copy(container, run.items))
 		merged = {"merge": true, "size": [sim.size.x, sim.size.y], "at": _layout(sim), "grew": sim.size.y > maxi(1, (run.node_rules.search.haul_board.y if run.node_rules != null and run.node_rules.search != null else 4))}
+		var ks := _merge_keep(run, _copy(run.pending_loot, run.items), _copy(container, run.items))
+		merged["keep"] = {"size": [ks.size.x, ks.size.y], "at": _layout(ks)}
 	else:
-		merged = {"merge": false, "size": [container.size.x, container.size.y], "at": _layout(container), "grew": false}
+		merged = {"merge": false, "size": [container.size.x, container.size.y], "at": _layout(container), "grew": false,
+			"keep": {"size": [container.size.x, container.size.y], "at": _layout(container)}}
 	ItemInstance._next_uid = counter
 	var rotated: Array = []
 	for r in rows:
@@ -133,6 +188,18 @@ static func plan(run: RunState, container: GridInventory, fresh: bool) -> Dictio
 		if not at.is_empty() and int(at[2]) != int(r["rot"]):
 			rotated.append(r["uid"])
 	merged["rotated"] = rotated
+	# 朝向差异表：原并箱转了的件逐件列出（原朝向 / 原并箱 / 保向对照），不把「记了 rotated」当通过
+	var diff: Array = []
+	var keep_at: Dictionary = (merged["keep"] as Dictionary)["at"]
+	for r in rows:
+		var at2: Array = (merged["at"] as Dictionary).get(str(r["uid"]), [])
+		var ka: Array = keep_at.get(str(r["uid"]), [])
+		if at2.is_empty() or int(at2[2]) == int(r["rot"]):
+			continue
+		diff.append({"uid": r["uid"], "def": r["def"], "from": r["from"], "source": r["source_after"], "rot_before": int(r["rot"]),
+			"rot_merge": int(at2[2]), "rot_keep": int(ka[2]) if not ka.is_empty() else -1,
+			"keep_ok": not ka.is_empty() and int(ka[2]) == int(r["rot"])})
+	merged["rot_diff"] = diff
 	return {"why": "", "batch": b, "fresh": fresh, "stamping": stamping, "rows": rows, "merged": merged,
 		"commit_after": run.loot_commits + (1 if fresh else 0), "ticket": _ticket(run, container, fresh), "uid_counter_kept": ItemInstance._next_uid == counter}
 
@@ -145,10 +212,10 @@ static func _ticket(run: RunState, container: GridInventory, fresh: bool) -> Dic
 
 
 ## 原入口一次 + 逐 UID 核对
-static func offer(run: RunState, container: GridInventory, fresh: bool, ticket: Dictionary) -> Dictionary:
+static func offer(run: RunState, container: GridInventory, fresh: bool, ticket: Dictionary, slot: int = 0) -> Dictionary:
 	if run == null or container == null or not (ticket.get("stamp", null) is String):
 		return {"ok": false, "why": WHY_BAD}
-	var p := plan(run, container, fresh)
+	var p := plan(run, container, fresh, slot)
 	if String((p["ticket"] as Dictionary).get("stamp", "")) != String(ticket["stamp"]):
 		return {"ok": false, "why": WHY_STALE, "plan": p}
 	if String(p["why"]) == WHY_EMPTY:
@@ -194,10 +261,17 @@ static func offer(run: RunState, container: GridInventory, fresh: bool, ticket: 
 		var src := String((run.item_sources.get(str(inst.uid), {}) as Dictionary).get("source", ""))
 		if src != String(r["source_after"]):
 			bad.append({"field": "source", "uid": r["uid"], "got": src})
+		# 补件：搜索件保留 search、尸体件保留 loot —— 原来是什么就还是什么，新尸体件才记 loot
+		var src0 := String(r["source_before"])
+		if src0 != "" and src != src0:
+			bad.append({"field": "source_kind", "uid": r["uid"], "want": src0, "got": src})
+		if src0 == "" and String(r["from"]) == "new" and src != "loot":
+			bad.append({"field": "source_kind", "uid": r["uid"], "want": "loot", "got": src})
 		row["at"] = got.get(str(inst.uid), [])
 		out_rows.append(row)
 	var res := {"ok": bad.is_empty(), "why": "" if bad.is_empty() else WHY_CHECK, "batch": p["batch"], "rows": out_rows, "stamped": stamped,
-		"merged": m["merge"], "size": m["size"], "grew": m["grew"], "rotated": m["rotated"], "events": box["events"], "commit": run.loot_commits}
+		"merged": m["merge"], "size": m["size"], "grew": m["grew"], "rotated": m["rotated"], "rot_diff": m["rot_diff"],
+		"keep_size": (m["keep"] as Dictionary)["size"], "events": box["events"], "commit": run.loot_commits}
 	if not bad.is_empty():
 		res["check"] = bad
 	return res
