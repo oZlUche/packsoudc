@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch327"></a>
+## 12 月 18 日 · 格阵、神殿拜访与物品管理
+
+接 #2263。一线 2 → 3，补 MOD-328。二线 2 → 3，补 MOD-331。三线 0 → 3，补 MOD-327、332、333。四线 0 → 3，补 MOD-329、330、334。独立储备 5 → 5（327～331 转指定，332～334 直接指定，新增储备 335～339），已预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。交件与独立验收分列。
+
+- 一线 [#2254](https://github.com/oZlUche/packsoudc/pull/2254) 交 290，[#2268](https://github.com/oZlUche/packsoudc/pull/2268) 领 299。诊断包只在同构建下判定可复现，构建不符继续拒绝。无原双方时不能证明表内有效索引指向正确，不新增摘要、不改格式。调用关系缺失[交检验线复现](../qa/未解决区/QA-Entrust-Coverage.md#handoff-290)。全量 62574 项在 31fd5d399，测试改名后补跑 183 项。
+- 二线 [#2262](https://github.com/oZlUche/packsoudc/pull/2262) 交 298，[#2271](https://github.com/oZlUche/packsoudc/pull/2271) 领 306。三项按 A 保持原行为。搜索和敌人保留各自筛选，敌人抽后遇异形保留原件且消耗该次随机。剩余次数读回夹到有效范围，不补满。异形和赐福版只在合成库见到。
+- 三线 [#1836](https://github.com/oZlUche/packsoudc/pull/1836) 原号续接。[#2264](https://github.com/oZlUche/packsoudc/pull/2264) 按加边当时的图距判传送资格，记录尝试上限。[#2266](https://github.com/oZlUche/packsoudc/pull/2266) 共用点逐路计分，零风险的分母托底要单列。[#2267](https://github.com/oZlUche/packsoudc/pull/2267) 按实际落环标产物，外溢和最终未落数分开记。保留生成规则，不调整概率或补造名额。三卡快速层待补。
+- 四线 [#2261](https://github.com/oZlUche/packsoudc/pull/2261) 地面箭捆不计，最低补一按原行为记录，绕过禁选才出现的空耗单列。[#2265](https://github.com/oZlUche/packsoudc/pull/2265) 原清单保留，实收按 item_uids 核，抽零仍取批次与超额截断分别记录。[#2269](https://github.com/oZlUche/packsoudc/pull/2269) 零概率仍取随机、无更远点停步均保留。临时替换进点判断限测试及工具，确保恢复，正式查询由一线接。感知仅直接调用覆盖。三卡明细不入档，只存开关。[#2272](https://github.com/oZlUche/packsoudc/pull/2272) 领 326。[#1974](https://github.com/oZlUche/packsoudc/pull/1974) 危险件确认和 [#2122](https://github.com/oZlUche/packsoudc/pull/2122) 快速层为原卡补交。
+- [#2250](https://github.com/oZlUche/packsoudc/pull/2250) 自测已交，待独立复测。[#2249](https://github.com/oZlUche/packsoudc/pull/2249)、[#2270](https://github.com/oZlUche/packsoudc/pull/2270) 已认领。MOD-295 和 MOD-244 分别见 fix-03、fix-06 认领。均不作验收通过。
+
 <a id="dispatch320"></a>
 ## 12 月 18 日 · 环图、商店与猎手行动
 

@@ -711,3 +711,10 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 请检验线在 #1838 c986f411a 独立复核 [#2257 自测](https://github.com/oZlUche/packsoudc/blob/04dd8f83d5f612746235a0156ae1745e40e054b2/docs/collaboration/推进/工作中/claude-4/MOD-313-evidence/gate.md)。临时 t313_gate 暂离、取得伤药、返回通过后仍有 revisit_event，再离开返回又领一次，余额 7 → 14。真实钟房只见记号残留，尚无正式内容重复发奖结论。
 
 分开测钟房、教学 tut_elite 与临时样例。对照直接通过、仍不满足、连续暂离、暂离或通过后存读、走回与站在原地重开。记录节点、选项、暂离标记、首次奖励、扣费和前后余额。区分合法再选和已完成后重复结算，保留可重入事件。复现后沿本单给最小路径与实际影响，先核共享入口持有人。
+
+<a id="handoff-290"></a>
+## 12 月 18 日 · 战斗诊断包调用关系还原待复现
+
+一线 [#2254 的 run_unencoded_calls](https://github.com/oZlUche/packsoudc/blob/ecc33948adeee4571bf60e4bc96cd482c226d537/tests/battle/test_mod_290_input_check.gd) 在编译后手设长剑调用短剑，短剑停止自主出手。开发报告称还原后胜负反转，断言只检查事件有差异。十组常规样例未见差异。静态核对 [#1838 的 BattleInputCodec](https://github.com/oZlUche/packsoudc/blob/c986f411a8bd9e5204ff26a802deb6fc55b8dfbd/core/battle/battle_input_codec.gd) 未编入 calls 与 stopped。先核诊断工具的复现能力，未证实实际战斗或玩家回放有错。
+
+请检验线沿原单从 c986f411a 独立走 BattleDiagPack.capture、specs、rerun，同构建、双方相同、种子 41 和同一随机状态、时限 30 秒。核无调用、正常入口可组成的调用、仅测试手设的调用，分列实际可达性。比双方 UID、调用目标、停手标志、首个不同事件、最终资源及胜方，保留原包与重载结果。若只能手设复现，标明限制。若真实入口可复现，先确认诊断包兼容范围，再沿原单跟进。勿改实战、存档或回放，勿叠加候选。
