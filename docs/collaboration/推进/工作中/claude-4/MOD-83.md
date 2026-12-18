@@ -63,7 +63,7 @@ A1：在 _miss、_hit 的实际失手与命中事件外给 07P2 独立开关和�
 | `godot --headless --path . --script res://tools/mod_83_reserve.gd` | 五种开关情形 + 其它五种情形，账对得上 | 0 |
 | `WARN_PORT=6085 bash tools/warnings.sh` | 只有基线 3 条 `bake.gd`，本卡 0 | 3 |
 | 字集核对 | 无缺字（「储」改「存」） | — |
-| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 快速层：待补记 | — |
+| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 61786 项 / 447 套件通过；非预期 ERROR 只有基线 5 条子窗口独占 | 1 |
 
 ### 未覆盖 / 待验
 
