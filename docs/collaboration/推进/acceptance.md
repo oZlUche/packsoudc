@@ -2,6 +2,15 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch367"></a>
+## 12 月 18 日 · 构筑条件、候选比较与残档读回
+
+接 #2320。认领后，一线 2 → 3，补 MOD-367。二线 3 → 3。三线 2 → 3，补 MOD-369。四线 2 → 3，补 MOD-370。独立储备 4 → 3（留 368，新增 371、372），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2312](https://github.com/oZlUche/packsoudc/pull/2312) 交 MOD-344，按日志重建低血区间，首个资源不足只取明确标注缺项的跳过，不把所有跳过都算缺资源。开发自测 463 套通过。一线 [#2323](https://github.com/oZlUche/packsoudc/pull/2323) 已按原卡 30ddb13dc 领 352，三线 [#2322](https://github.com/oZlUche/packsoudc/pull/2322) 领 360，四线 [#2321](https://github.com/oZlUche/packsoudc/pull/2321) 领 364。二线 [#2311](https://github.com/oZlUche/packsoudc/pull/2311) 在办 348。
+- 四线 [#2319](https://github.com/oZlUche/packsoudc/pull/2319) 交 358，[答复](https://github.com/oZlUche/packsoudc/pull/2319#issuecomment-7856471818)已发。9 局已访问部分未发现越界，仍有节点未覆盖，不判整图通过。必掉声明与实收分开，明细不入档，仅保留开关。快速层待补。
+- 新卡按 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 的 0c8123e0a 独立开工，一次领一张。370 使用自制残档，不依赖 364。368 的估值、371 的内存事件与 372 的诊断文件互不依赖，各用独立夹具。未再增线。
+
 <a id="dispatch359"></a>
 ## 12 月 18 日 · 战斗统计与记录核对
 
