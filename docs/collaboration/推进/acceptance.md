@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch191"></a>
+## 12 月 18 日 · 历史置顶、切档、奖励入库、难度解锁和预设扣款
+
+一线 3 不变。二线 2 → 3，补 MOD-195。三线 0 → 3，补 MOD-191、192、194。四线 2 → 3，补 MOD-193。独立储备 3 → 3，新增 MOD-196～198，预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。补证沿用原卡，不增加待接数，不中断当前认领。
+
+- **一线**　[#2072](https://github.com/oZlUche/packsoudc/pull/2072) 仍按原卡交件。[#2075](https://github.com/oZlUche/packsoudc/pull/2075) 实走的五胜四条由 MOD-186 接线，保留档、局和局内场序。[#2081](https://github.com/oZlUche/packsoudc/pull/2081) 与 [#2082](https://github.com/oZlUche/packsoudc/pull/2082) 如需跨局判先后，须另有同档可比较的局序，不能直接比较两局各自从头起的场次号。身份不明不覆盖较新的记忆。两件只记接线条件，本轮不扩大 186 写入范围。
+- **二线**　[#2083](https://github.com/oZlUche/packsoudc/pull/2083) 的余量漏了 [#2078](https://github.com/oZlUche/packsoudc/pull/2078) 已发的 184，保留 178 → 184，再续 195。当前 174 不换卡。
+- **三线**　[待派单 21](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7835583767) 为原线程续接。[#2080](https://github.com/oZlUche/packsoudc/pull/2080) 收起资格与回来资格分开，只能从地图恢复有效会话，旧请求不重入节点，不据此新增跨重启保留商店的规则。[#2081](https://github.com/oZlUche/packsoudc/pull/2081) 先核首次再登记，关讲解仍登记，写入失败不能记已持久化。[#2082](https://github.com/oZlUche/packsoudc/pull/2082) 对白与记忆各控一项，旧回放不得倒写记忆。三卡均为候选，快速层待补。[#2070](https://github.com/oZlUche/packsoudc/pull/2070)、[#2071](https://github.com/oZlUche/packsoudc/pull/2071) 补件沿原交接核查。
+- **四线**　[#2076](https://github.com/oZlUche/packsoudc/pull/2076) 选用来源、科技来源和提示分开，沿用原默认行为，同名生效一次，续玩读本局快照，缺定义只报告。[#1983](https://github.com/oZlUche/packsoudc/pull/1983) 兼容旧 sent 去重，另记 muted 原因，统计时不算已展示，不追播，无需改 MOD-96 原件。[#2049](https://github.com/oZlUche/packsoudc/pull/2049)、[#2069](https://github.com/oZlUche/packsoudc/pull/2069)、[#2073](https://github.com/oZlUche/packsoudc/pull/2073) 补件按原单复核。[#2065](https://github.com/oZlUche/packsoudc/pull/2065) 已用真实续玩复现核心生命倍率下降，仍需独立验证。[#2079](https://github.com/oZlUche/packsoudc/pull/2079) 在手，后接 189、190、193。
+- **修复**　[#2066](https://github.com/oZlUche/packsoudc/pull/2066) 与 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) [已送复验](../qa/未解决区/QA-Entrust-Coverage.md#retest-2066-2077)，未合回。
+
 <a id="dispatch183"></a>
 ## 12 月 18 日 · 战斗记录接线、节点恢复与奖励分流
 
