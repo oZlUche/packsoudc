@@ -9,6 +9,7 @@ M=[
  ("core/run/game_flow.gd","			if TutorialRewards.state_of(meta, c.id) == TutorialRewards.STARTED:","			if false:","迁移把欠件记成 legacy"),
  ("core/run/game_flow.gd","	_claim_owed(owed)\n","	pass\n","读档不补领"),
  ("core/run/game_flow.gd","	if not first_kit_missing().is_empty():     # qa-2050","	if false:     # qa-2050","开局那套不拦缺件"),
+ ("core/run/game_flow.gd","		if c.tutorial_items_carried:\n			continue","		if false:\n			continue","补领不管带回抵扣"),
  ("core/run/tutorial_rewards.gd","	for k in flags:\n		if flags[k] == null:\n			meta.flags.erase(k)","	for k in []:\n		if flags[k] == null:\n			meta.flags.erase(k)","undo 不退旗标"),
  ("core/run/tutorial_rewards.gd","		for inst in delta[\"stored\"]:\n			meta.warehouse.remove","		for inst in []:\n			meta.warehouse.remove","undo 不退仓库"),
 ]
