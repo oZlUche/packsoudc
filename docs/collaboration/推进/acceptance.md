@@ -2,6 +2,16 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch341"></a>
+## 12 月 18 日 · 配方来源、奖励抽样与对战校准
+
+接 #2286。一线 3 → 3。二线 2 → 3，补 MOD-341。三线 0 → 3，补 MOD-343、345、346。四线 2 → 3，补 MOD-347。独立储备 6 → 6（留 344，新增 348～352），已预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。交件与独立验收分列。
+
+- 一线 [#2283](https://github.com/oZlUche/packsoudc/pull/2283) 仍按认领记录计。二线 [#2271](https://github.com/oZlUche/packsoudc/pull/2271) 已补全量结果。[#2288](https://github.com/oZlUche/packsoudc/pull/2288) 以分支交件为准，三项均选 A。缺定义保留在过滤明细，实际未落位另列。赐福版沿用先抽再滤，落空不补抽，不改随机序列。精英宝箱按实际物品展示，不新增空位或提示。
+- 三线 [#2287](https://github.com/oZlUche/packsoudc/pull/2287) 按显式配置记录撤离层，区分形状拒绝、建图失败和最终校验失败。[#2289](https://github.com/oZlUche/packsoudc/pull/2289) 保留原汇总作对照，默认搜索、休息、撤离事件与普通事件分列。重复种子标明次数，随机点尚未揭晓的不算已触发。三卡快速层待补。[#2291](https://github.com/oZlUche/packsoudc/pull/2291) 逐格覆盖不能相加当总收获，同种子重放另开一局。[原库锁定状态交检验线核查](../qa/未解决区/QA-Entrust-Coverage.md#handoff-342)。
+- 四线 [#2285](https://github.com/oZlUche/packsoudc/pull/2285) 自测 892 件无差。属性轴按首项，父类只推一层。可见集合的重复与未登记原词如实保留，展示交一线，只存开关。[#2126](https://github.com/oZlUche/packsoudc/pull/2126) 补快速层沿用原裁定。[#2290](https://github.com/oZlUche/packsoudc/pull/2290) 领 336。
+- [原单](../qa/未解决区/QA-Entrust-Coverage.md#decision-313-290) 的门禁再访 [#2293](https://github.com/oZlUche/packsoudc/pull/2293)、诊断包 [#2294](https://github.com/oZlUche/packsoudc/pull/2294) 分别由 fix-02、fix-04 接手。[#2282](https://github.com/oZlUche/packsoudc/pull/2282)、[#2284](https://github.com/oZlUche/packsoudc/pull/2284) 待独立复测，[#1861](https://github.com/oZlUche/packsoudc/pull/1861) 未通过项仍保留。旧卡 [#1942](https://github.com/oZlUche/packsoudc/pull/1942) 只留交件记录，[#2292](https://github.com/oZlUche/packsoudc/pull/2292) 仅作设计资料，未解禁相关角色。
+
 <a id="dispatch335"></a>
 ## 12 月 18 日 · 战斗排程、事件收付与地图供给
 
