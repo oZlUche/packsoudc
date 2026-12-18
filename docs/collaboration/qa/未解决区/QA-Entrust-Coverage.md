@@ -542,3 +542,12 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 - [MOD-207](../../推进/发布/模块化核查与分批改造.md#m207) 由一线把原档保护接到读取按钮，交件后复验写失败、同位不重载和恢复重试。开新局覆盖和删除另见 [#2097](https://github.com/oZlUche/packsoudc/pull/2097)，请先隔离复现写入或删除失败仍切位的风险，不在 207 改写该路径。
 - [MOD-211](../../推进/发布/模块化核查与分批改造.md#m211) 按 #2072 本版核真实设置读写。146 项和四组掉落证据保留，正式设置逐项覆盖待交件复验。两处接线不另派同源修复。
 - 请核 [#2094](https://github.com/oZlUche/packsoudc/pull/2094) 原宿主归还暂存、包架拒收时有无损失，及 [#2099](https://github.com/oZlUche/packsoudc/pull/2099) 预览后列表缩短的实际入口。区分人工构造与自然可达。沿本单跟进规则卡误记已读、菌血中英文链接及坏摘要保留，先查已有修复归属。未证实可达的旧索引和跨档回调不升级为已确认问题。
+
+<a id="probe-2093"></a>
+### 同一步两场战斗交回原单，另核物品保全与报价
+
+[原复现](#qa-2067) · [MOD-186 候选 #2093](https://github.com/oZlUche/packsoudc/pull/2093) → `collab/mod-10-settle-r1`。开发代码 [2518afb6d](https://github.com/oZlUche/packsoudc/commit/2518afb6d8864a69e2e8cfd3392c78c8f3ed3ed9) 至头 `0a653db94366b7349f3d6cd111fd434367a8a4e4` 只追加交件记录。[路线证据](https://github.com/oZlUche/packsoudc/blob/2518afb6d8864a69e2e8cfd3392c78c8f3ed3ed9/docs/collaboration/推进/工作中/claude-1/MOD-186-evidence/route.txt) 尚待独立复验，勿并开同源修复。
+
+- 复跑原种子 5 到 34 号点，逐场核猎手、精英身份，五胜分别对应五条回放和统计。重启两轮核 135 金和 19 件，对照重报、单项写失败只补缺项、关单项、旧凭据、秒杀及 MOD-175 改写的四条断言。开发报告追踪开时写进程保存后退出 134，追踪关和读进程退出 0。分列进程、退出码及复现环境，不用全量自测代替结论。
+- 以下为开发线索，先在 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) c986f411a 的隔离档查玩家路径，再对照候选。[#2109](https://github.com/oZlUche/packsoudc/pull/2109) 旧板 2×2 满、另带四件时核八件去向，区分正常开局阻挡与旧档恢复。补宿主写失败、重试后资金和物品守恒。[#2104](https://github.com/oZlUche/packsoudc/pull/2104) 核无 run_id 旧结果能否真实再结算，含重新报价及重启，不混同两局同分。
+- [#2106](https://github.com/oZlUche/packsoudc/pull/2106) 应收 92 传 1 的直接调用与真实界面分列，另测调价过期和实际生成失败。[#2100](https://github.com/oZlUche/packsoudc/pull/2100) 核超大件重复救援后空页数及读回，接口由 [MOD-214](../../推进/发布/模块化核查与分批改造.md#m214) 负责。以上未作修复验收。
