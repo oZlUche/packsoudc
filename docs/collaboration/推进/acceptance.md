@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch335"></a>
+## 12 月 18 日 · 战斗排程、事件收付与地图供给
+
+接 #2273。一线 2 → 3，补 MOD-335。二线 3 → 3。三线 0 → 3，补 MOD-339、340、342。四线 0 → 3，补 MOD-336、337、338。独立储备 5 → 6（335～339 转指定，340、342 直接指定，余 341、343～347），已预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。交件与独立验收分列。
+
+- [合并记录与两项裁定](../qa/未解决区/QA-Entrust-Coverage.md#merged-gates-intel)。[#2280](https://github.com/oZlUche/packsoudc/pull/2280) 通过的 [#2249](https://github.com/oZlUche/packsoudc/pull/2249)、[#2250](https://github.com/oZlUche/packsoudc/pull/2250)、[#2270](https://github.com/oZlUche/packsoudc/pull/2270) 已回原目标。[#2282](https://github.com/oZlUche/packsoudc/pull/2282)、[#2284](https://github.com/oZlUche/packsoudc/pull/2284) 待独立验收。本批新卡取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 的 69aabfad4，原在手及此前已派卡保留原基线。
+- 一线 [#2268](https://github.com/oZlUche/packsoudc/pull/2268) 的 37 个敌人自测一致。按序号核条目，分开落位和实际编译。回退编号仅限独占隔离的测试副本，正式查询不得改写全局编号。[#2283](https://github.com/oZlUche/packsoudc/pull/2283) 领 308。
+- 二线按 [#2271](https://github.com/oZlUche/packsoudc/pull/2271) 分支交件记录计，PR 摘要仍写编码中。三项选 A。接线时提交前重查旅程资格，拒绝不清战斗、不发成功信号。反向传送边按边成本，单向无反向边沿用固定成本。序章继续由流程层限制。
+- 三线 [#1836](https://github.com/oZlUche/packsoudc/pull/1836) 同号续接。[#2274](https://github.com/oZlUche/packsoudc/pull/2274) 以最终校验为准。[#2275](https://github.com/oZlUche/packsoudc/pull/2275) 错分支已关闭，仅计指定分支 [#2276](https://github.com/oZlUche/packsoudc/pull/2276)，分段缺额与类型变化按结果记录。[#2278](https://github.com/oZlUche/packsoudc/pull/2278) 末层核心与奇数出口重合只属静态线索，未作缺陷裁定。三卡快速层待补。
+- 四线 [#2272](https://github.com/oZlUche/packsoudc/pull/2272) 数量下限保留 1，缺物条件提示交一线双语。[#2277](https://github.com/oZlUche/packsoudc/pull/2277) 掉钱不吃抗性，终局后直调单列。[#2281](https://github.com/oZlUche/packsoudc/pull/2281) 几何按未缺格计算，占物不改变轮廓，对角相接沿用导入拦截，像素接缝留实屏验证。三卡只存开关。[#2285](https://github.com/oZlUche/packsoudc/pull/2285) 领 334。[三项线索移交](../qa/未解决区/QA-Entrust-Coverage.md#handoff-306-329)。[#2069](https://github.com/oZlUche/packsoudc/pull/2069) 已补写档失败撤回已读。[#1938](https://github.com/oZlUche/packsoudc/pull/1938) 保留原记录，不续派。
+
 <a id="dispatch327"></a>
 ## 12 月 18 日 · 格阵、神殿拜访与物品管理
 

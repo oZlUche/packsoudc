@@ -728,3 +728,31 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 - [MOD-276](#decision-276) fix-02 [#2250](https://github.com/oZlUche/packsoudc/pull/2250) 8357559ca 与 [MOD-240](#qa-244-240) fix-04 [#2249](https://github.com/oZlUche/packsoudc/pull/2249) 1e833b419 独立定向通过。A11 到站揭示不依赖悬停，破甲账分开记录耗甲和抵消。分别等 #1838、#2175 合流。
 - [MOD-313](#handoff-313) c986f411a，P2 构造门禁。先回地图一次、走开再返、满足条件通过、再走回并选同项，可再次领奖或交费。正式钟房与教学夹具仅见暂离标记残留。请主线协调 #1838 的 NodeEvents 与 RunState 入口，明确完成后消费标记的时点，保留合法再访。未派并行修复。
 - [MOD-290](#handoff-290) c986f411a，诊断工具限制。测试配置编译出的调用可丢失，手设调用可反转胜负。未发现正式内容可达证据，请主线确认测试调用是否属同构建诊断范围。
+
+<a id="merged-gates-intel"></a>
+## 12 月 18 日 · 主线合回与后续核查
+
+按[检验原单](#qa-gates-intel)和 [#2280 独立报告](../../../reports/testing/2026-12-18-qa-gates-intel.md)逐项核对实际差异、通过的头提交和原目标。三项均已合回并回读，未合开发候选，未作阶段放行。
+
+| 原单与修复 | 独立通过的头提交 | 原目标 | 合并提交 |
+|---|---|---|---|
+| [MOD-240](#qa-244-240) [#2249](https://github.com/oZlUche/packsoudc/pull/2249) | `1e833b41992dd2a6cf41d301d8f8dd6fd181788a` | `collab/mod-240-mitigation-order-r1` | [202ebda2094dccba5d562f55f5fddb371a1e6142](https://github.com/oZlUche/packsoudc/commit/202ebda2094dccba5d562f55f5fddb371a1e6142) |
+| [MOD-276](#decision-276) [#2250](https://github.com/oZlUche/packsoudc/pull/2250) | `8357559ca5731215152faee343e8d226e323a013` | `collab/mod-10-settle-r1` | [83c014a89100886cb92e51f9574f87a46b5218f2](https://github.com/oZlUche/packsoudc/commit/83c014a89100886cb92e51f9574f87a46b5218f2) |
+| [MOD-266](#decision-266-295) [#2270](https://github.com/oZlUche/packsoudc/pull/2270) | `24ad56d02f2893860decc2e1ad9636778123da64` | `collab/mod-10-settle-r1` | [69aabfad4dec59f73cdb70ef3325287d7e78bab5](https://github.com/oZlUche/packsoudc/commit/69aabfad4dec59f73cdb70ef3325287d7e78bab5) |
+
+#2270 前复核 #2250 变动限局内敌情、测试和证据，不涉及局外回退保存。#2270 的合并第一父提交为 #2250 合并提交。三项分别通过定向复测，组合版本尚未整体验收。#2282 和 #2284 请在最新目标上分别独立复测，注意两份 development.md 追加记录均应保留。#2282 保留 render_error 供调用方识别失败，无需为此增加导出界面。
+
+<a id="decision-313-290"></a>
+### 门禁再访和诊断包的处理范围
+
+请检验线先核持有人，沿原单安排两项独立纯修复，均回 #1838 的 `collab/mod-10-settle-r1`，从已含上述修复的目标核起。不在开发候选中改共享文件。
+
+- [MOD-313](#handoff-313) 一次性事件成功完成时消费本次旧暂离标记，至迟在该节点完成态可存读或可再次进入前生效。覆盖走回仍走首访路径的情况。条件被拒、再次暂离、后续选择未完、合法重入、撤离付不起及托付返回的资格不受影响，不在进点时无条件抹除新标记。由同一持有人核 NodeEvents 与 RunState，最小改动。对照 7 金只领一次、65 金付 30 后保留 35，核连续暂离、原地重开、中途存读、钟房与教学。正式内容尚未证实重复获奖。
+- [MOD-290](#handoff-290) 同构建诊断涵盖正常编译的测试定义。按 BattleDiagPack 的完整输入约定保留双方 calls 目标 UID 与 stopped，旧包缺字段沿用 0 和 false，不猜测丢失的关系。只修诊断编解码与专项测试，不动战斗规则、玩家回放或存档。重跑种子 41 三组，逐一比原样本和各自新抓包读回的关系、事件、胜方、时长及余血，旧无调用包兼容，构建不符不得判作可信复现。手设反转仅作回归，未发现玩家胜负错误。
+
+<a id="handoff-306-329"></a>
+### 开发发现待核
+
+- [#2271](https://github.com/oZlUche/packsoudc/pull/2271) 核战前退回时进点挂起是否能从正常流程触发拒移后丢战。对照旅程 accepts、战斗指纹、退回信号、实际移动与扣时。分清构造状态和玩家可达路径。
+- [#2277](https://github.com/oZlUche/packsoudc/pull/2277) 核同点两笔各扣 30、余额 40 时预览 60 实扣 40。查正式配置可达性、体力同类、多点和读回。区分直接调用终局后等待与正常行程。
+- [#2272](https://github.com/oZlUche/packsoudc/pull/2272) 查正式事件及导入校验有无同族放行却只按原 ID 扣物的组合，分别测原件、只有赐福版和锁定件。以上先复现，不据临时定义断言正式缺陷。
