@@ -105,7 +105,7 @@ func rebuild() -> void:
 	var right := UiTheme.vbox(6)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cols.add_child(right)
-	var p := AffixFill.plan(flow.meta, uid, flow.items)
+	var p := flow.fill_quote(uid)
 	quote = String(p["key"])
 	_left(left, inst, p)
 	_right(right, inst, p)

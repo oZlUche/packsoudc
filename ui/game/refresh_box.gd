@@ -159,7 +159,7 @@ func _item_view(inst: ItemInstance, right: VBoxContainer) -> void:
 	if slot < 0 or slot >= rolls.size():
 		return
 	_body = right
-	var p := AffixRefresh.plan(meta, uid, slot, flow.items)
+	var p := flow.refresh_quote(uid, slot)     # MOD-13：和提交同判（含首次锁位开关）
 	quote = String(p["key"])
 	var cands: Array = p["cands"]
 	if not cands.is_empty():
@@ -179,7 +179,7 @@ func _item_view(inst: ItemInstance, right: VBoxContainer) -> void:
 	if not f.is_empty():
 		_line(UiText.t("refresh.fee") % [int(f["funds"]), int(f["dust"])], FONT)
 	_line(UiText.t("refresh.balance") % [meta.funds, meta.dust], SMALL)
-	if lock < 0:
+	if lock < 0 and flow.workshop_on(Mod11WorkshopSwitches.FIRST_LOCK):     # 首次锁位关着就不提锁位
 		_line(UiText.t("refresh.warn"), SMALL, UiTheme.INK_WARN_DEFAULT)
 	if String(p["why"]) != "":
 		_line(String(p["why"]), SMALL, UiTheme.INK_CRIMSON)

@@ -239,13 +239,14 @@ static func can_forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDataba
 ## 354：[param dust] 那几项先用尘补（只补缺的，真材料有几件扣几件），尘和钱、料同一次扣；补的那一格不升品质
 ## 作者 2026-11-27：[param picks] 给了（键 → uid 数组，[method picks_ok]）就只扣挑的那几件；空 = 原来的默认挑法
 ## P05-3：[param standard] = 标准制作（必须带 [param picks]，只扣挑的）：产物记新品质；用了尘的不记「真料打造过」
-static func forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatabase, dust: Dictionary = {}, picks: Dictionary = {}, standard: bool = false) -> ItemInstance:
+## MOD-13：[param craft_rules] = 标准制作规则表（空 = 原表）；工坊开关关档时宿主传关好的副本，清单外的产物照原版记旧品质
+static func forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatabase, dust: Dictionary = {}, picks: Dictionary = {}, standard: bool = false, craft_rules: Dictionary = {}) -> ItemInstance:
 	if can_forge(meta, recipe, items, dust, standard) != "":
 		return null
 	if standard and picks.is_empty():
 		return null
 	if not picks.is_empty():
-		return _forge_picked(meta, recipe, items, dust, picks, standard)
+		return _forge_picked(meta, recipe, items, dust, picks, standard, craft_rules)
 	var out := ItemInstance.create(items.get_def(recipe.output), 0)
 	out.uid = meta.allocate_uid()
 	var q := _material_quality(meta, recipe)     # 279 补充二：材料比要求高几档，产物就几档品质；和吃掉的那把取较高，不累加
@@ -263,7 +264,7 @@ static func forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatabase, 
 			meta.warehouse.remove(it.uid)
 			left[key] = int(left[key]) - 1
 			q = maxi(q, it.quality())
-	_stamp_quality(out, q, recipe, items)
+	_stamp_quality(out, q, recipe, items, craft_rules)
 	var placed := meta.warehouse.try_add(out, true)
 	meta.warehouse.end_batch()
 	if not placed:
@@ -278,7 +279,7 @@ static func forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatabase, 
 
 
 ## 照玩家挑的料打（[method forge] 带 picks）。品质：旧的一类一件格用的那件比要求高几档；点名的那几样取吃掉那把的品质；取较高
-static func _forge_picked(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatabase, dust: Dictionary, picks: Dictionary, standard: bool = false) -> ItemInstance:
+static func _forge_picked(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatabase, dust: Dictionary, picks: Dictionary, standard: bool = false, craft_rules: Dictionary = {}) -> ItemInstance:
 	if not picks_ok(meta, recipe, picks, dust):
 		return null
 	var out := ItemInstance.create(items.get_def(recipe.output), 0)
@@ -299,7 +300,7 @@ static func _forge_picked(meta: MetaState, recipe: SmithRecipeDef, items: ItemDa
 	if standard:
 		out.set_new_quality(q)
 	else:
-		_stamp_quality(out, q, recipe, items)
+		_stamp_quality(out, q, recipe, items, craft_rules)
 	var placed := meta.warehouse.try_add(out, true)
 	meta.warehouse.end_batch()
 	if not placed:
@@ -318,8 +319,8 @@ static func _forge_picked(meta: MetaState, recipe: SmithRecipeDef, items: ItemDa
 ## P05-2：按品质开关记产物品质 —— legacy 照旧（享倍率）；p05 记新品质（只是打造结果，编译不加数，见 [method ItemInstance.set_new_quality]）
 ## P05-3c D1（Codex：会提前取消原收益的按开放范围控制，保留未开放路径）：开关是 p05 时，只有标准制作清单里开放的配方原路也记新品质
 ## （它们有真料初始词条替代旧品质加数）；清单外的照旧记旧品质。对照表 tools/p05/d1_switch.gd
-static func _stamp_quality(out: ItemInstance, q: int, recipe: SmithRecipeDef = null, items: ItemDatabase = null) -> void:
-	if ItemAffixes.quality_mode() == ItemAffixes.QUALITY_P05 and (recipe == null or items == null or StandardCraft.listed(recipe, items)):
+static func _stamp_quality(out: ItemInstance, q: int, recipe: SmithRecipeDef = null, items: ItemDatabase = null, craft_rules: Dictionary = {}) -> void:
+	if ItemAffixes.quality_mode() == ItemAffixes.QUALITY_P05 and (recipe == null or items == null or StandardCraft.listed(recipe, items, StandardCraft.rules() if craft_rules.is_empty() else craft_rules)):
 		out.set_new_quality(q)
 	else:
 		out.set_quality(q)

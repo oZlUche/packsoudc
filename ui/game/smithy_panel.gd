@@ -188,14 +188,14 @@ func selected_group() -> String:
 	return _group
 
 
-## P05-7 回退：加工三项按 affix_rules.process_open 收起入口；刷新页在还有待选时照开（好把待选结清）。其余页签不受影响
+## P05-7 回退：加工三项按 affix_rules.process_open（MOD-13：加工坊开关，[method GameFlow.process_open]）收起入口；刷新页在还有待选时照开（好把待选结清）。其余页签不受影响
 func group_open(g: String) -> bool:
 	if g == REFRESH:
-		return ItemAffixes.process_open(AffixRefresh.KIND) or not flow.meta.process_pending.is_empty()
+		return flow.process_open(AffixRefresh.KIND) or not flow.meta.process_pending.is_empty()
 	if g == FILL:
-		return ItemAffixes.process_open(AffixFill.KIND)
+		return flow.process_open(AffixFill.KIND)
 	if g == TRANSFER:
-		return ItemAffixes.process_open(AffixTransfer.KIND)
+		return flow.process_open(AffixTransfer.KIND)
 	return true
 
 
@@ -233,8 +233,8 @@ func rebuild() -> void:
 		if rd == null:
 			continue
 		var why := Smithy.can_forge(flow.meta, rd, flow.items)
-		var lit_ := why == "" or StandardCraft.listed(rd, flow.items) and StandardCraft.MODES.any(
-			func(m: String) -> bool: return String(StandardCraft.plan(flow.meta, rd, m, flow.items)["why"]) == "")     # P05-3：标准制作哪种做法能做也算亮
+		var lit_ := why == "" or flow.craft_listed(rd) and StandardCraft.MODES.any(
+			func(m: String) -> bool: return String(flow.craft_quote(rd, m)["why"]) == "")     # P05-3：标准制作哪种做法能做也算亮
 		any[rd.group] = true
 		if lit_:
 			ready_[rd.group] = true
@@ -322,10 +322,10 @@ func rebuild() -> void:
 	_transfer.visible = transferring
 	if transferring:
 		_transfer.rebuild()
-	if open_recipe_def != null and _mode != "" and StandardCraft.listed(open_recipe_def, flow.items):
+	if open_recipe_def != null and _mode != "" and flow.craft_listed(open_recipe_def):
 		_show_standard(open_recipe_def)
 	elif open_recipe_def != null:
-		_scroll.show_standard(StandardCraft.listed(open_recipe_def, flow.items))
+		_scroll.show_standard(flow.craft_listed(open_recipe_def))
 		var mat_defs := {}     # 279：材料格画仓库里会被扣的那件（310：格序号 → ItemDef）
 		var picks := Smithy.slot_picks(flow.meta, open_recipe_def)
 		for i in picks.size():
@@ -440,7 +440,7 @@ func _fill_cell(inst: ItemInstance, i: int) -> RecipeCell:
 	var key := StringName("fill_%d" % i)
 	var name_ := Names.of_item(inst)
 	var c := RecipeCell.make(key, inst.def, name_, _cell_px, _cell_k)
-	var p := AffixFill.plan(flow.meta, inst.uid, flow.items)
+	var p := flow.fill_quote(inst.uid)
 	var why := String(p["why"])
 	var shortage := why == UiText.t("refresh.no_funds") or why == UiText.t("refresh.no_dust")     # 钱尘不够照样亮（点开看要多少）
 	c.lit = why == "" or shortage
@@ -554,7 +554,7 @@ func _aim_pointer() -> void:
 ## P05-3：清单里的配方按选的做法报价（[method StandardCraft.plan]，预览和提交共用）：材料格画会扣的真料件数和尘补件数，尘、说明、打造键跟着报价
 func _show_standard(r: SmithRecipeDef) -> void:
 	_dust.clear()
-	var p := StandardCraft.plan(flow.meta, r, _mode, flow.items)
+	var p := flow.craft_quote(r, _mode)
 	var used := {}
 	var mat_defs := {}
 	var picks: Dictionary = p["picks"]
@@ -589,7 +589,7 @@ func shown_quote() -> String:
 ## P05-3：选做法（标准制作那一行的键；空 = 补缺）
 func pick_mode(mode: String) -> void:
 	var r := SmithRecipeDef.find(flow.smith_recipes, _open) if _open != &"" else null
-	_mode = mode if StandardCraft.MODES.has(mode) and r != null and StandardCraft.listed(r, flow.items) else ""     # 清单外的没有做法，留补缺
+	_mode = mode if StandardCraft.MODES.has(mode) and r != null and flow.craft_listed(r) else ""     # 清单外的没有做法，留补缺
 	_dust.clear()
 	rebuild()
 
@@ -646,7 +646,7 @@ func request_forge(id: StringName) -> void:
 	var r := SmithRecipeDef.find(flow.smith_recipes, id)
 	if r == null:
 		return
-	if id == _open and _mode != "" and StandardCraft.listed(r, flow.items):
+	if id == _open and _mode != "" and flow.craft_listed(r):
 		forge(id)     # P05-3：标准制作按价值最低自动配料，不弹选料窗
 		return
 	var dust := _dust if id == _open else {}
@@ -660,7 +660,7 @@ func request_forge(id: StringName) -> void:
 func forge(id: StringName, picks: Dictionary = {}) -> String:
 	var r := SmithRecipeDef.find(flow.smith_recipes, id)
 	var def := flow.items.get_def(r.output) if r != null else null
-	var std := r != null and id == _open and _mode != "" and StandardCraft.listed(r, flow.items)
+	var std := r != null and id == _open and _mode != "" and flow.craft_listed(r)
 	var why := flow.standard_craft(id, _mode, _quote) if std else flow.forge(id, _dust if id == _open else {}, picks)
 	if why == "":
 		_dust.clear()

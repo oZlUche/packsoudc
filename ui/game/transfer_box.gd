@@ -232,7 +232,7 @@ func _sources(col: VBoxContainer, target: ItemInstance) -> void:
 			var l := _label("  " + _roll_text(inst, String(roll.get("id", "")), int(roll.get("value", 0))), FONT)
 			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			row.add_child(l)
-			var p := AffixTransfer.plan(flow.meta, uid, slot, inst.uid, i, flow.items)
+			var p := flow.transfer_quote(uid, slot, inst.uid, i)
 			var why := String(p["why"])
 			var shortage := why == UiText.t("refresh.no_funds") or why == UiText.t("refresh.no_dust")     # 钱尘不够照样能看预览
 			var u := inst.uid
@@ -250,7 +250,7 @@ func _sources(col: VBoxContainer, target: ItemInstance) -> void:
 
 func _preview(col: VBoxContainer, target: ItemInstance) -> void:
 	var src := flow.meta.warehouse.get_item(source)
-	var p := AffixTransfer.plan(flow.meta, uid, slot, source, source_slot, flow.items)
+	var p := flow.transfer_quote(uid, slot, source, source_slot)
 	quote = String(p["key"])
 	var why := String(p["why"])
 	var area := UiTheme.vbox(6)

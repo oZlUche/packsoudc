@@ -177,12 +177,13 @@ static func _real_entries(recipe: SmithRecipeDef, r: Dictionary) -> Array:
 ## 报价（预览和提交共用，不滚随机、不改任何东西）。[param picks] 给了就按玩家挑的（键 → uid 数组），没给按价值最低补满。
 ## 返回 {why, mode, dust（键 → 件数）, picks（键 → uid 数组）, funds, dust_cost, full_real, roll（会不会送初始词条）, notice（说明一行）,
 ## recipe（配方 id）, op（这份报价成交会是第几次制作）, sid（这次读档的标识）}
-static func plan(meta: MetaState, recipe: SmithRecipeDef, mode: String, items: ItemDatabase, picks: Dictionary = {}) -> Dictionary:
+## MOD-13：[param r] = 规则表（默认原表；工坊开关关了某档时宿主传 [method Mod11WorkshopSwitches.rules_for] 的副本）
+static func plan(meta: MetaState, recipe: SmithRecipeDef, mode: String, items: ItemDatabase, picks: Dictionary = {}, r: Dictionary = rules()) -> Dictionary:
 	var out := {"why": "", "mode": mode, "dust": {}, "picks": {}, "funds": recipe.funds if recipe != null else 0, "dust_cost": 0,
 		"full_real": false, "roll": false, "notice": "", "held": {},
 		"recipe": String(recipe.id) if recipe != null else "", "op": (meta.craft_ops + 1) if meta != null else 1,
 		"sid": meta.session_id() if meta != null else ""}     # B9（Codex 裁定）：同一份确认只成交一次，换档 / 读档后的旧确认失效
-	var closed := why_closed(meta, recipe, items)
+	var closed := why_closed(meta, recipe, items, r)
 	if closed != "":
 		out["why"] = closed
 		return out
@@ -193,7 +194,7 @@ static func plan(meta: MetaState, recipe: SmithRecipeDef, mode: String, items: I
 	var dust := {}
 	var chosen := {}
 	var blocked: Array[String] = []
-	var real := real_keys(recipe)
+	var real := real_keys(recipe, r)
 	var need_real: Array[String] = []
 	if mode == MODE_DUST:
 		for key in Smithy.line_keys(recipe):
@@ -379,11 +380,11 @@ static func foreign(meta: MetaState, quote: String) -> bool:
 
 ## 提交：重读仓库再报一次价，不能做就什么也不动、返回 null。能做：扣料、扣钱、扣尘、产物进仓库（新品质），
 ## 全真料且有槽送一次初始词条（随机按 [member MetaState.craft_ops] 派生），提交次数 +1
-static func craft(meta: MetaState, recipe: SmithRecipeDef, mode: String, items: ItemDatabase, picks: Dictionary = {}) -> ItemInstance:
-	var p := plan(meta, recipe, mode, items, picks)
+static func craft(meta: MetaState, recipe: SmithRecipeDef, mode: String, items: ItemDatabase, picks: Dictionary = {}, r: Dictionary = rules()) -> ItemInstance:
+	var p := plan(meta, recipe, mode, items, picks, r)
 	if String(p["why"]) != "":
 		return null
-	var made := Smithy.forge(meta, recipe, items, p["dust"], p["picks"], true)
+	var made := Smithy.forge(meta, recipe, items, p["dust"], p["picks"], true, r)
 	if made == null:
 		return null
 	var op := meta.craft_ops + 1
