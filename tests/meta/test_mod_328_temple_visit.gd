@@ -66,10 +66,7 @@ static func run_states(t: TestCase) -> void:
 	for g in Pantheon.gods():
 		if not Pantheon.temple_ready(g):
 			shut = g
-	if shut != &"":
-		t.eq(V.why(f.meta, shut), V.WHY_NOT_READY, "牌表没写好：尚未开放")
-	else:
-		t.check(true, "所有神殿都落成了（没有尚未开放的可查）")
+	t.check(shut != &"" and V.why(f.meta, shut) == V.WHY_NOT_READY, "牌表没写好的那座（现在是 hunt）：尚未开放")
 	t.eq(V.why(f.meta, &"no_such_god"), V.WHY_UNKNOWN, "不在神殿页上的神")
 	var a := _ready_god([])
 	var b := _ready_god([a])
