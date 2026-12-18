@@ -1,0 +1,75 @@
+# MOD-07 选点后搜索开关 · 运行记录（fix-04）
+
+Godot 4.7.1.stable.official.a13da4feb，HOME=TMPDIR 隔离。基线 #1825 c1a17b51e。
+
+## 修复前（core 取 c1a17b51e，测试取本分支）：bash tools/test.sh test_qa_mod07_spawn，退出 1
+```
+  ✗ 关：6 搜索命令
+  ✗ 关：6 原类型
+  ✗ 关：10 搜索命令
+  ✗ 关：10 原类型
+  ✗ 关：全图没有搜索命令
+  ✗ 关：两轮存读仍是过路点
+  ✗ 关：走到 6（完整行走 true），搜索会话
+  ✗ 关：6 直调 handle 搜索会话
+  ✗ 关：走到 10（完整行走 true），搜索会话
+  ✗ 关：10 直调 handle 搜索会话
+  ✗ 关 选 3：没挑的入口与同侧撤离点搜索命令
+  ✗ 关 选 3：全图没有搜索命令
+  ✗ 关 选 3：走到 31（完整行走 true）不建搜索会话
+  ✗ 关 选 3：31 直调不搜、随机流不变
+  ✗ 关 选 3：走到 1（完整行走 true）不建搜索会话
+  ✗ 关 选 3：1 直调不搜、随机流不变
+  ✗ 关 选 3：走到 5（完整行走 true）不建搜索会话
+  ✗ 关 选 3：5 直调不搜、随机流不变
+  ✗ 关 选 31：没挑的入口与同侧撤离点搜索命令
+  ✗ 关 选 31：全图没有搜索命令
+  ✗ 关 选 31：走到 3（完整行走 true）不建搜索会话
+  ✗ 关 选 31：3 直调不搜、随机流不变
+  ✗ 关 选 31：走到 29（完整行走 true）不建搜索会话
+  ✗ 关 选 31：29 直调不搜、随机流不变
+  ✗ 关 选 31：走到 33（完整行走 true）不建搜索会话
+  ✗ 关 选 31：33 直调不搜、随机流不变
+  ✗ 读档收尾：没有搜索命令，随机流不变
+  ✗ 再存读一轮仍关
+  ✗ 关新局：6 搜索命令
+  ✗ 关新局：6 搜索会话
+  ✗ 关新局：10 搜索命令
+  ✗ 关新局：10 搜索会话
+  ✗ 关续玩两轮：6 搜索命令
+  ✗ 关续玩两轮：6 搜索会话
+  ✗ 关续玩两轮：10 搜索命令
+  ✗ 关续玩两轮：10 搜索会话
+失败  36 / 131 项断言未通过，另有 0 项未覆盖
+```
+
+## 修复后：bash tools/test.sh test_qa_mod07_spawn → 131 项通过，退出 0
+
+## 相关套件：bash tools/test.sh --related test_mod_06 test_mod_07 test_qa_mod07 spawn test_layering，退出 0
+```
+只跑含「test_mod_06、test_mod_07、test_qa_mod07、spawn、test_layering」的套件：10 个
+  31999.1 ms  527 项  res://tests/run/test_mod_06_switches.gd
+  8988.9 ms  12 项  res://tests/test_layering.gd
+  8644.6 ms  125 项  res://tests/run/test_qa_mod07_spawn_search.gd
+  7840.0 ms  131 项  res://tests/ui/test_node_screens.gd
+  3426.0 ms  47 项  res://tests/run/test_mod_07_map.gd
+跳过 0，未覆盖 0
+通过  1113 项断言，10 个套件，耗时 71857 ms
+SCRIPT ERROR 数量 0
+```
+
+## 快速档：bash tools/test.sh，退出 0（跑于补「双向图完整行走」6 条断言之前，代码相同）
+```
+跳过 0，未覆盖 0
+通过  61831 项断言，449 个套件，耗时 1291890 ms
+SCRIPT ERROR 数量 0
+EXIT=0
+```
+
+## 静态警告（tools/warnings.sh，sleep 改 25 的临时副本）：共 0 条
+
+## 覆盖说明
+
+- 完整行走：free_mode 3→6、3→10；clockwork_hourglass 选 3 到 31、1、5，选 31 到 3、29、33，关搜索时全部从出生点逐步走到（断言 full）。
+- 定位：正式 GameFlow 新局 / 续玩两轮只定位最后一边（travel.start_at 到前一点再 GameFlow.step_to）。
+- 未测：P2 关门提醒；撤离入库与结算明细；图形、真人、实机。
