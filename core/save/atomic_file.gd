@@ -19,8 +19,10 @@ static func tmp_path(path: String) -> String:
 	return path + TMP
 
 
-## 写一份。失败时 `<file>` 保持原样（还是上一份）
-static func write(path: String, text: String) -> Error:
+## 写一份。失败时 `<file>` 保持原样（还是上一份）。
+## [param keep_prev]：不轮换 —— `<file>` 不改名成 `.prev`、`.prev` 原样留着（读档用了 `.prev` 时它是最后一份能读的，
+## 坏主档不能顶掉它；QA-Entrust-Coverage#decision-266-295）。新的一份直接换掉 `<file>`，中途断电还剩 `.prev` 可读
+static func write(path: String, text: String, keep_prev: bool = false) -> Error:
 	var tmp := tmp_path(path)
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
@@ -28,7 +30,9 @@ static func write(path: String, text: String) -> Error:
 	f.store_string(text)
 	f.close()
 	var target := ProjectSettings.globalize_path(path)
-	if FileAccess.file_exists(path):
+	if keep_prev and FileAccess.file_exists(path):
+		DirAccess.remove_absolute(target)
+	elif FileAccess.file_exists(path):
 		var prev := ProjectSettings.globalize_path(prev_path(path))
 		if FileAccess.file_exists(prev):
 			DirAccess.remove_absolute(prev)
