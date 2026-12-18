@@ -63,7 +63,7 @@ A1：沿用 MOD-22，单独控制 08S3 的新换件请求；未持不能强开�
 | `godot --headless --path . --script res://tools/mod_68_redraw.gd`（单独 / 临时副本） | 四种开关 × 四个样例 × 四条路线 + 中途关与读回 | 0 / 0 |
 | `WARN_PORT=6069 bash tools/warnings.sh` | 只有基线 3 条 `bake.gd`，本卡 0 | 3 |
 | 字集核对 | 无缺字 | — |
-| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 快速层：待补记 | — |
+| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 62861 项 / 447 套件通过；非预期 ERROR 只有基线 5 条子窗口独占 | 1 |
 
 ### 未覆盖 / 待验
 
