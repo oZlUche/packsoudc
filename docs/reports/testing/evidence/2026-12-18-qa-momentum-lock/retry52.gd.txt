@@ -1,0 +1,39 @@
+extends SceneTree
+const H=preload("res://tests/run/test_mod_52_momentum_growth.gd")
+const G=H.G
+var checks=0
+var failed=0
+func verify(ok,label):
+	checks+=1
+	if not ok:
+		print("FAIL ",label)
+		failed+=1
+func _initialize():
+	for lean in [false,true]:
+		for stamina in [4,10]:
+			var c=H._cfg()
+			var res=H._res(lean)
+			var s=H._grow(G.fresh("run1"),1)
+			s=G.open_up(s,c,"waiting").state
+			var ctl=H._fight(s,res,stamina)
+			var base=P07TrialDodge.start_of("base")
+			base.stamina=stamina
+			var f=G.start(res,s,G.ticket(res,s,H.R.FEINT),base).state
+			for ev in P07TrialDodge.events_of("third_4"):
+				for i in 2:f=G.round_trip(f,c)[0]
+				var before=var_to_str(f)
+				for r in [G.open_up(f,c,"late"),G.pick(f,c,"waiting",G.CARD,"claim"),G.skip(f,"waiting"),G.pick(f,c,"up0",G.CARD,"other")]:
+					verify(not r.ok and r.why=="mod52:in_fight" and var_to_str(r.state)==before,"lock")
+				var re=G.pick(f,H._cfg(false),"up0",G.CARD,"req:up0")
+				verify(re.ok and re.res.replay and var_to_str(re.state)==before,"settled")
+				f=G.send(f,ev).state
+			var sm=G.summary(f)
+			verify(sm==G.summary(ctl) and f.rows==ctl.rows,"control")
+			verify(sm.dodged==3 and sm.stamina==(10 if lean else stamina),"regain")
+			var after=G.end_fight(f).state
+			var p=G.pick(after,c,"waiting",G.CARD,"claim")
+			var repeat=G.pick(p.state,c,"waiting",G.CARD,"claim")
+			verify(p.ok and repeat.res.replay and repeat.state==p.state and G.copies(p.state)==2,"post")
+			print("lean=",lean," start=",stamina," end=",sm.stamina," dodges=",sm.dodged," post=",G.copies(p.state))
+	print("checks=",checks," failed=",failed)
+	quit(1 if failed else 0)
