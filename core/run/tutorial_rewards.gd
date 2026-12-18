@@ -66,8 +66,13 @@ static func owed(meta: MetaState, chapter: ChapterDef, items: ItemDatabase, carr
 
 ## 发这一段的包、记账（[param how] = [constant COMPLETED] 或 [constant SKIPPED]）。领过了什么也不动、返回空字典；
 ## 否则返回 {"stage", "funds", "items": [道具 id], "pending": 放不下待入库几件}。只改内存里的局外，存盘由调用方一起做
+## QA-Entrust-Coverage#qa-2050：包里有缺定义的道具（或没有道具库）时整包不发、不记账，返回空字典 —— 不能少发了就当结清
 static func claim(meta: MetaState, chapter: ChapterDef, items: ItemDatabase, how: String, carried: Array = []) -> Dictionary:
 	if meta == null or chapter == null or claimed(meta, chapter.id):
+		return {}
+	var lack := missing(chapter, items)
+	if not lack.is_empty():
+		push_warning("TutorialRewards.claim: %s 缺道具定义 %s，这一段先不发不记账" % [chapter.id, lack])
 		return {}
 	var due := owed(meta, chapter, items, carried)
 	var ids: Array = (due["items"] as Array).map(func(d: ItemDef) -> String: return String(d.id))
@@ -88,3 +93,96 @@ static func preview(meta: MetaState, chapters: Array[ChapterDef], items: ItemDat
 		out["funds"] = int(out["funds"]) + int(due["funds"])
 		(out["items"] as Array[ItemDef]).append_array(due["items"] as Array[ItemDef])
 	return out
+
+
+## QA-Entrust-Coverage#qa-2050：这一段的包里哪些道具在库里找不到（没有道具库 = 全缺）。空 = 能照表全发
+static func missing(chapter: ChapterDef, items: ItemDatabase) -> Array[String]:
+	var out: Array[String] = []
+	if chapter == null:
+		return out
+	for id in chapter.tutorial_items:
+		if items == null or items.get_def(id) == null:
+			out.append(String(id))
+	return out
+
+
+## QA-Entrust-Coverage#qa-2050：写盘前记下局外会被发放改动的几样（[method since] 算出这之后多了什么，[method undo] 只退那些）
+static func hold(meta: MetaState) -> Dictionary:
+	if meta == null:
+		return {}
+	return {"funds": meta.funds, "tickets": meta.tickets.duplicate(), "pending": meta.reward_pending.duplicate(),
+		"stored": meta.warehouse.items() if meta.warehouse != null else [], "ledger": meta.tutorial_ledger.duplicate(true),
+		"unlocks": meta.unlocks.duplicate(), "keepsakes": meta.keepsakes.duplicate(), "flags": meta.flags.duplicate()}
+
+
+## [method hold] 之后多出来的：金币差、券差、新进仓库 / 待入库的那几件、账本上改过的段（原值）、新给的解锁 / 信物 / 旗标（原值）
+static func since(meta: MetaState, held: Dictionary) -> Dictionary:
+	if meta == null or held.is_empty():
+		return {}
+	var tickets := {}
+	var before_t: Dictionary = held["tickets"]
+	for k in meta.tickets:
+		var d := int(meta.tickets[k]) - int(before_t.get(k, 0))
+		if d != 0:
+			tickets[k] = d
+	var stored: Array = []
+	var old_stored: Array = held["stored"]
+	if meta.warehouse != null:
+		for inst in meta.warehouse.items():
+			if not old_stored.has(inst):
+				stored.append(inst)
+	var pending: Array = []
+	for inst in meta.reward_pending:
+		if not (held["pending"] as Array).has(inst):
+			pending.append(inst)
+	var ledger := {}
+	var old_ledger: Dictionary = held["ledger"]
+	for k in meta.tutorial_ledger:
+		if not old_ledger.has(k) or old_ledger[k] != meta.tutorial_ledger[k]:
+			ledger[k] = old_ledger.get(k, null)
+	var flags := {}
+	var old_flags: Dictionary = held["flags"]
+	for k in meta.flags:
+		if not old_flags.has(k) or old_flags[k] != meta.flags[k]:
+			flags[k] = old_flags.get(k, null)
+	return {"funds": meta.funds - int(held["funds"]), "tickets": tickets, "stored": stored, "pending": pending, "ledger": ledger,
+		"unlocks": meta.unlocks.filter(func(x) -> bool: return not (held["unlocks"] as Array).has(x)),
+		"keepsakes": meta.keepsakes.filter(func(x) -> bool: return not (held["keepsakes"] as Array).has(x)), "flags": flags}
+
+
+## 退回 [method since] 记下的那些（写盘失败时用：内存回到磁盘上那一版，之后别的改动不碰）
+static func undo(meta: MetaState, delta: Dictionary) -> void:
+	if meta == null or delta.is_empty():
+		return
+	meta.funds -= int(delta["funds"])
+	var tickets: Dictionary = delta["tickets"]
+	for k in tickets:
+		var n := int(meta.tickets.get(k, 0)) - int(tickets[k])
+		if n > 0:
+			meta.tickets[k] = n
+		else:
+			meta.tickets.erase(k)
+	if meta.warehouse != null:
+		meta.warehouse.begin_batch()
+		for inst in delta["stored"]:
+			meta.warehouse.remove((inst as ItemInstance).uid)
+		meta.warehouse.end_batch()
+	for inst in delta["pending"]:
+		meta.reward_pending.erase(inst)
+	var ledger: Dictionary = delta["ledger"]
+	for k in ledger:
+		if ledger[k] == null:
+			meta.tutorial_ledger.erase(k)
+		else:
+			meta.tutorial_ledger[k] = ledger[k]
+	for id in delta["unlocks"]:
+		meta.unlocks.erase(id)
+	for id in delta["keepsakes"]:
+		meta.keepsakes.erase(id)
+	var flags: Dictionary = delta["flags"]
+	for k in flags:
+		if flags[k] == null:
+			meta.flags.erase(k)
+		else:
+			meta.flags[k] = flags[k]
+	meta.changed.emit()
