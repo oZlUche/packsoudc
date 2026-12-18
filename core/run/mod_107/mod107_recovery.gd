@@ -5,7 +5,8 @@
 ## - 全等于预期 = 已落账（补回执，不再扣）；
 ## - 种子、次数、货列、余额都等于提交前 = 明确没写（丢掉这条，可重试）；付费换货货列没动但余额另变 = 排除不了扣费，待核（dispatch116）；
 ## - 其余（别的换货先发生、同种子不同货列、货列对上但余额另变）= 待核（check），以后同号一律拒，不再扣款、不再抽；
-##   同一存档有付费换货待核时，换号的新付费换货也拦下（[constant X_HELD]），直到开发工具 [method resolve] 裁决。
+##   同一存档有任何待核（付费换货或返营补货）时，新的付费换货换号也拦下（[constant X_HELD]），直到开发工具 [method resolve] 裁决；
+##   返营免费补货按趟号去重，独立进行，不被待核拦、也不冲销旧待核。
 ## 账本 book = {v, ops: {"存档|种类|号": 条目}}；条目 state ∈ pending | done | skipped | check。
 class_name Mod107Recovery
 extends RefCounted
@@ -19,7 +20,7 @@ const X_PENDING := "pending"         # 测试注入的中断
 const X_NO_ID := "no_id"
 const X_NO_SAVE := "no_save"
 const X_PREDICT := "predict"         # 副本算不出（级数对不上），不提交
-const X_HELD := "held"               # 同存档有付费换货待核：换号也拦，不扣不抽
+const X_HELD := "held"               # 同存档有待核：新的付费换货换号也拦，不扣不抽
 const X_VERDICT := "verdict"         # resolve 的裁决不认识 / 那条不是待核
 
 const LANDED := "landed"
@@ -174,18 +175,31 @@ static func pay(flow: GameFlow, cfg: Mod99Config, book: Dictionary, save: String
 	return _finish(flow, book, k)
 
 
-## 同存档别的号里有没有付费换货待核（pending 先对账）。有 = 那一条；没有 = {}
+## 同存档别的条目里有没有待核（付费换货或返营补货都算；pending 先对账）。有 = 那一条；没有 = {}
+## 补件（acceptance 四线 #1979）：同档待核期间一律拦新的付费刷新，换号、换种类都绕不过
 static func held_by(flow: GameFlow, book: Dictionary, save: String, rid: String) -> Dictionary:
 	var ops: Dictionary = book["ops"]
+	var own := key(save, "paid", rid)
 	for k in ops.keys():
 		var op: Dictionary = ops[k]
-		if String(op.get("save", "")) != save or String(op.get("kind", "")) != "paid" or String(op.get("id", "")) == rid:
+		if String(op.get("save", "")) != save or k == own:
 			continue
 		if String(op.get("state", "")) == "pending":
-			recover(flow, book, save, "paid", String(op["id"]))
+			recover(flow, book, save, String(op.get("kind", "")), String(op["id"]))
 		if ops.has(k) and String((ops[k] as Dictionary).get("state", "")) == "check":
 			return ops[k]
 	return {}
+
+
+## 同存档现有的待核键（只读，不对账、不改）
+static func checks(book: Dictionary, save: String) -> Array:
+	var out: Array = []
+	for k in (book["ops"] as Dictionary).keys():
+		var op: Dictionary = book["ops"][k]
+		if String(op.get("save", "")) == save and String(op.get("state", "")) == "check":
+			out.append(k)
+	out.sort()
+	return out
 
 
 ## 开发工具裁决一条待核（玩家端不给选择）：landed → done；unwritten → 删掉（可重报）。返回 "" 或 [constant X_VERDICT]
@@ -226,6 +240,12 @@ static func after_run(flow: GameFlow, cfg: Mod99Config, book: Dictionary, save: 
 		return {"why": PREFIX + X_NO_ID}
 	var k := key(save, "run", run_id)
 	var ops: Dictionary = book["ops"]
+	# 补件（#1979）：返营免费补货独立于付费待核 —— 不被它拦、也不冲销它（待核条目一字不动）；
+	# 补货会改货列，所以先把同档别的 pending 对上账，免得已落账的付费换货被补货盖成待核
+	for k2 in ops.keys():
+		var o2: Dictionary = ops[k2]
+		if k2 != k and String(o2.get("save", "")) == save and String(o2.get("state", "")) == "pending":
+			recover(flow, book, save, String(o2.get("kind", "")), String(o2["id"]))
 	if ops.has(k):
 		if String(ops[k]["state"]) == "pending":
 			if recover(flow, book, save, "run", run_id) != UNWRITTEN:

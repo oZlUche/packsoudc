@@ -198,3 +198,46 @@ static func run_refusals(t: TestCase) -> void:
 	t.eq(R.pay(b, _cfg({"market.paid_refresh": false}), book, S, Mod99Market.quote(b, cfg), "r")["why"], R.PREFIX + Mod99Market.X_OFF + ":disabled", "关付费")
 	t.eq([_m(b), (book["ops"] as Dictionary).size(), m0 != m1], [m1, 0, true], "都没扣、没记")
 	T99._done("m107f")
+
+
+static func run_hold_and_restock(t: TestCase) -> void:
+	t.begin("MOD-107 补件 · 同档待核期间拦新的付费刷新（付费或返营待核都算，换号绕不过）；返营免费补货按趟去重、独立进行，不冲销旧待核；别档不受影响")
+	var p := T99._pair("m107h")
+	var a: GameFlow = p[0]
+	var b: GameFlow = p[1]
+	var cfg := _cfg()
+	var book := R.new_book()
+	# 付费换货断在调原服务前，余额另变 → 待核
+	var q := Mod99Market.quote(b, cfg)
+	R.pay(b, cfg, book, S, q, "p1", {"stop": "before"})
+	b.meta.funds -= 3
+	a.meta.funds -= 3
+	t.eq(R.recover(b, book, S, "paid", "p1"), R.CHECK, "p1 待核")
+	var held_op: Dictionary = (book["ops"][R.key(S, "paid", "p1")] as Dictionary).duplicate(true)
+	var m0 := _m(b)
+	t.eq([R.pay(b, cfg, book, S, Mod99Market.quote(b, cfg), "p2")["why"], _m(b)], [R.PREFIX + R.X_HELD, m0], "换号新付费：拦，不扣不抽")
+	t.eq(R.pay(b, cfg, book, "slot2", Mod99Market.quote(b, cfg), "p2")["why"], "", "别档不受这条待核影响")
+	R.resolve(book, "slot2", "paid", "p2", R.LANDED)
+	a.refresh_market()     # 对照方照原服务走同一笔别档付费
+	t.eq(_m(b), _m(a), "别档那笔 = 原服务一次")
+	# 返营补货：不被待核拦，照原服务一次；待核条目一字不动
+	var r := R.after_run(b, cfg, book, S, "trip1")
+	a.after_run_market()
+	t.eq([r["why"], r["ran"], _m(b)], ["", true, _m(a)], "返营补货独立进行 = 原服务一次")
+	t.eq(book["ops"][R.key(S, "paid", "p1")], held_op, "旧待核不被冲销（state / seen / expect 全同）")
+	t.eq(R.checks(book, S), [R.key(S, "paid", "p1")], "同档待核仍是那一条")
+	t.eq([R.after_run(b, cfg, book, S, "trip1")["why"], _m(b)], [R.PREFIX + R.X_DONE, _m(a)], "同趟再来：按趟去重，不再抽")
+	t.eq([R.pay(b, cfg, book, S, Mod99Market.quote(b, cfg), "p3")["why"], _m(b)], [R.PREFIX + R.X_HELD, _m(a)], "补货后再换号付费：仍拦")
+	# 返营补货自己待核：同样拦新的付费刷新
+	var book2 := R.new_book()
+	R.after_run(b, cfg, book2, S, "trip2", {"stop": "before"})
+	b.meta.market_stock[0]["sold"] = true
+	t.eq(R.recover(b, book2, S, "run", "trip2"), R.CHECK, "返营那趟货列对不上：待核")
+	var m2 := _m(b)
+	t.eq([R.pay(b, cfg, book2, S, Mod99Market.quote(b, cfg), "p9")["why"], _m(b)], [R.PREFIX + R.X_HELD, m2], "返营待核也拦新的付费刷新")
+	# pending 的付费换货（其实已落账）遇到返营补货：先对账成 done，不被补货盖成待核
+	var book3 := R.new_book()
+	R.pay(b, cfg, book3, S, Mod99Market.quote(b, cfg), "p10", {"stop": "after"})
+	R.after_run(b, cfg, book3, S, "trip3")
+	t.eq(String(book3["ops"][R.key(S, "paid", "p10")]["state"]), "done", "补货前先对账：已落账的付费换货 = done")
+	T99._done("m107h")
