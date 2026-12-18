@@ -159,6 +159,11 @@ static func run_rotation(t: TestCase) -> void:
 	var c = NodeScreens._content()
 	var cell := 60.0
 	var anchor := Vector2(7, 11)
+	for k in 4:
+		var mug := ItemPainter.art_transform(c.items.get_def(&"ale"), k, anchor, cell)
+		t.check(mug.is_equal_approx(Transform2D(0.0, anchor)), "麦酒 rot%d 保持直立和落点" % k)
+		var bag := ItemPainter.art_transform(c.items.get_def(&"bag_small"), k, anchor, cell)
+		t.check(bag.x.is_equal_approx(Vector2.RIGHT.rotated(k * PI * 0.5)), "方包 rot%d 保留旋转" % k)
 	var wrong: Array[String] = []
 	var weapons := []
 	for id in ItemPainter.art_ids():

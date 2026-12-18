@@ -285,6 +285,9 @@ static func runs_tint(inst: ItemInstance) -> Color:
 ## 201：rot 0 的图（左上角在原点、一格 [param cell] 像素）→ 画布：转 k × 90° 顺时针，左上角挪到 anchor + 偏移
 ## (0, 0) / (H, 0) / (W, H) / (0, W) 格（W、H = rot 0 的包围盒）
 static func art_transform(def: ItemDef, rot: int, anchor: Vector2, cell: float) -> Transform2D:
+	# 敞口麦酒占满正方形。只固定贴图朝向，整包旋转仍决定它的落点。
+	if (def.id == &"ale" or def.blessed_of == &"ale") and def.shape.size_rotated(0) == Vector2i(2, 2) and def.shape.cells_rotated(0).size() == 4:
+		return Transform2D(0.0, anchor)
 	var size := Vector2(def.shape.size_rotated(0))
 	var k := posmod(rot, 4)
 	var off: Vector2 = [Vector2.ZERO, Vector2(size.y, 0.0), size, Vector2(0.0, size.x)][k]
