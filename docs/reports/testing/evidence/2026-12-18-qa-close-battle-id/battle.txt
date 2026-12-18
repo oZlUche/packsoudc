@@ -1,0 +1,338 @@
+===== x1838repeatoff-write.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+move=true held=false
+event 12 battle id= fresh=false
+settled step=2 pos=12 W/L=1/0 coins=12 items=10 replay/stats=1/1 seq/paid=[] keys=["battle:run-1a2884074e0-aa85718f:2:"]
+move=true held=false
+event 13 elite id= fresh=false
+settled step=3 pos=13 W/L=2/0 coins=35 items=13 replay/stats=2/2 seq/paid=[] keys=["battle:run-1a2884074e0-aa85718f:2:", "battle:run-1a2884074e0-aa85718f:3:"]
+event 13 elite id= fresh=false
+repeat step=3 pos=13 W/L=3/0 coins=35 items=13 replay/stats=2/2 seq/paid=[] keys=["battle:run-1a2884074e0-aa85718f:2:", "battle:run-1a2884074e0-aa85718f:3:"]
+save=true
+exit=0
+===== x1838routeoff-write.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+move=true held=false
+event 12 battle id= fresh=false
+settled step=2 pos=12 W/L=1/0 coins=12 items=10 replay/stats=1/1 seq/paid=[] keys=["battle:run-1a2884015f3-9e70c278:2:"]
+move=true held=false
+event 13 elite id= fresh=false
+settled step=3 pos=13 W/L=2/0 coins=35 items=13 replay/stats=2/2 seq/paid=[] keys=["battle:run-1a2884015f3-9e70c278:2:", "battle:run-1a2884015f3-9e70c278:3:"]
+move=true held=false
+event 4 battle id= fresh=false
+settled step=4 pos=4 W/L=3/0 coins=45 items=17 replay/stats=3/3 seq/paid=[] keys=["battle:run-1a2884015f3-9e70c278:2:", "battle:run-1a2884015f3-9e70c278:3:", "battle:run-1a2884015f3-9e70c278:4:"]
+move=true held=false
+settled step=5 pos=5 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq/paid=[] keys=["battle:run-1a2884015f3-9e70c278:2:", "battle:run-1a2884015f3-9e70c278:3:", "battle:run-1a2884015f3-9e70c278:4:"]
+move=true held=false
+settled step=6 pos=6 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq/paid=[] keys=["battle:run-1a2884015f3-9e70c278:2:", "battle:run-1a2884015f3-9e70c278:3:", "battle:run-1a2884015f3-9e70c278:4:"]
+move=true held=false
+settled step=7 pos=16 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq/paid=[] keys=["battle:run-1a2884015f3-9e70c278:2:", "battle:run-1a2884015f3-9e70c278:3:", "battle:run-1a2884015f3-9e70c278:4:"]
+move=true held=false
+settled step=8 pos=26 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq/paid=[] keys=["battle:run-1a2884015f3-9e70c278:2:", "battle:run-1a2884015f3-9e70c278:3:", "battle:run-1a2884015f3-9e70c278:4:"]
+move=true held=true
+event 34 hunter id= fresh=false
+event 34 elite id= fresh=false
+settled step=9 pos=34 W/L=5/0 coins=135 items=19 replay/stats=4/4 seq/paid=[] keys=["battle:run-1a2884015f3-9e70c278:2:", "battle:run-1a2884015f3-9e70c278:3:", "battle:run-1a2884015f3-9e70c278:4:", "battle:run-1a2884015f3-9e70c278:9:"]
+save=true
+exit=0
+===== x1838routeon-write.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+move=true held=false
+event 12 battle id=run-1a288406cac-a90f35b2:1212532877 fresh=false
+settled step=2 pos=12 W/L=1/0 coins=12 items=10 replay/stats=1/1 seq/paid=[] keys=["battle:run-1a288406cac-a90f35b2:2:run-1a288406cac-a90f35b2:1212532877"]
+move=true held=false
+event 13 elite id=run-1a288406cac-a90f35b2:3362553544 fresh=false
+settled step=3 pos=13 W/L=2/0 coins=35 items=13 replay/stats=2/2 seq/paid=[] keys=["battle:run-1a288406cac-a90f35b2:2:run-1a288406cac-a90f35b2:1212532877", "battle:run-1a288406cac-a90f35b2:3:run-1a288406cac-a90f35b2:3362553544"]
+move=true held=false
+event 4 battle id=run-1a288406cac-a90f35b2:580005492 fresh=false
+settled step=4 pos=4 W/L=3/0 coins=45 items=17 replay/stats=3/3 seq/paid=[] keys=["battle:run-1a288406cac-a90f35b2:2:run-1a288406cac-a90f35b2:1212532877", "battle:run-1a288406cac-a90f35b2:3:run-1a288406cac-a90f35b2:3362553544", "battle:run-1a288406cac-a90f35b2:4:run-1a288406cac-a90f35b2:580005492"]
+move=true held=false
+settled step=5 pos=5 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq/paid=[] keys=["battle:run-1a288406cac-a90f35b2:2:run-1a288406cac-a90f35b2:1212532877", "battle:run-1a288406cac-a90f35b2:3:run-1a288406cac-a90f35b2:3362553544", "battle:run-1a288406cac-a90f35b2:4:run-1a288406cac-a90f35b2:580005492"]
+move=true held=false
+settled step=6 pos=6 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq/paid=[] keys=["battle:run-1a288406cac-a90f35b2:2:run-1a288406cac-a90f35b2:1212532877", "battle:run-1a288406cac-a90f35b2:3:run-1a288406cac-a90f35b2:3362553544", "battle:run-1a288406cac-a90f35b2:4:run-1a288406cac-a90f35b2:580005492"]
+move=true held=false
+settled step=7 pos=16 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq/paid=[] keys=["battle:run-1a288406cac-a90f35b2:2:run-1a288406cac-a90f35b2:1212532877", "battle:run-1a288406cac-a90f35b2:3:run-1a288406cac-a90f35b2:3362553544", "battle:run-1a288406cac-a90f35b2:4:run-1a288406cac-a90f35b2:580005492"]
+move=true held=false
+settled step=8 pos=26 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq/paid=[] keys=["battle:run-1a288406cac-a90f35b2:2:run-1a288406cac-a90f35b2:1212532877", "battle:run-1a288406cac-a90f35b2:3:run-1a288406cac-a90f35b2:3362553544", "battle:run-1a288406cac-a90f35b2:4:run-1a288406cac-a90f35b2:580005492"]
+move=true held=true
+event 34 hunter id=run-1a288406cac-a90f35b2:2087931894 fresh=false
+event 34 elite id=run-1a288406cac-a90f35b2:2087931894 fresh=false
+settled step=9 pos=34 W/L=5/0 coins=135 items=19 replay/stats=4/4 seq/paid=[] keys=["battle:run-1a288406cac-a90f35b2:2:run-1a288406cac-a90f35b2:1212532877", "battle:run-1a288406cac-a90f35b2:3:run-1a288406cac-a90f35b2:3362553544", "battle:run-1a288406cac-a90f35b2:4:run-1a288406cac-a90f35b2:580005492", "battle:run-1a288406cac-a90f35b2:9:run-1a288406cac-a90f35b2:2087931894"]
+save=true
+exit=134
+===== x1838smiteoff-write.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+event 12 battle id=<null> fresh=false
+smite=true used=1
+smite step=2 pos=12 W/L=1/0 coins=12 items=10 replay/stats=0/0 seq/paid=[] keys=["battle:run-1a288406c0d-369cab47:2:"]
+save=true
+exit=0
+===== x2064repeatoff-write.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+move=true held=false
+event 12 battle id= fresh=true
+settled step=2 pos=12 W/L=1/0 coins=12 items=10 replay/stats=1/1 seq/paid=[1, 1] keys=["battle:run-1a288407133-4844bab1:2:"]
+move=true held=false
+event 13 elite id= fresh=true
+settled step=3 pos=13 W/L=2/0 coins=35 items=13 replay/stats=2/2 seq/paid=[2, 2] keys=["battle:run-1a288407133-4844bab1:2:", "battle:run-1a288407133-4844bab1:3:"]
+event 13 elite id= fresh=false
+repeat step=3 pos=13 W/L=3/0 coins=35 items=13 replay/stats=2/2 seq/paid=[2, 2] keys=["battle:run-1a288407133-4844bab1:2:", "battle:run-1a288407133-4844bab1:3:"]
+save=true
+exit=0
+===== x2064routeoff-write.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+move=true held=false
+event 12 battle id= fresh=true
+settled step=2 pos=12 W/L=1/0 coins=12 items=10 replay/stats=1/1 seq/paid=[1, 1] keys=["battle:run-1a288401666-cd877c65:2:"]
+move=true held=false
+event 13 elite id= fresh=true
+settled step=3 pos=13 W/L=2/0 coins=35 items=13 replay/stats=2/2 seq/paid=[2, 2] keys=["battle:run-1a288401666-cd877c65:2:", "battle:run-1a288401666-cd877c65:3:"]
+move=true held=false
+event 4 battle id= fresh=true
+settled step=4 pos=4 W/L=3/0 coins=45 items=17 replay/stats=3/3 seq/paid=[3, 3] keys=["battle:run-1a288401666-cd877c65:2:", "battle:run-1a288401666-cd877c65:3:", "battle:run-1a288401666-cd877c65:4:"]
+move=true held=false
+settled step=5 pos=5 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq/paid=[3, 3] keys=["battle:run-1a288401666-cd877c65:2:", "battle:run-1a288401666-cd877c65:3:", "battle:run-1a288401666-cd877c65:4:"]
+move=true held=false
+settled step=6 pos=6 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq/paid=[3, 3] keys=["battle:run-1a288401666-cd877c65:2:", "battle:run-1a288401666-cd877c65:3:", "battle:run-1a288401666-cd877c65:4:"]
+move=true held=false
+settled step=7 pos=16 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq/paid=[3, 3] keys=["battle:run-1a288401666-cd877c65:2:", "battle:run-1a288401666-cd877c65:3:", "battle:run-1a288401666-cd877c65:4:"]
+move=true held=false
+settled step=8 pos=26 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq/paid=[3, 3] keys=["battle:run-1a288401666-cd877c65:2:", "battle:run-1a288401666-cd877c65:3:", "battle:run-1a288401666-cd877c65:4:"]
+move=true held=true
+event 34 hunter id= fresh=true
+event 34 elite id= fresh=true
+settled step=9 pos=34 W/L=5/0 coins=135 items=19 replay/stats=4/4 seq/paid=[5, 5] keys=["battle:run-1a288401666-cd877c65:2:", "battle:run-1a288401666-cd877c65:3:", "battle:run-1a288401666-cd877c65:4:", "battle:run-1a288401666-cd877c65:9:"]
+save=true
+exit=0
+===== x2064routeon-write.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+move=true held=false
+event 12 battle id=run-1a288405382-d079a2f1:1212532877 fresh=true
+settled step=2 pos=12 W/L=1/0 coins=12 items=10 replay/stats=1/1 seq/paid=[1, 1] keys=["battle:run-1a288405382-d079a2f1:2:run-1a288405382-d079a2f1:1212532877"]
+move=true held=false
+event 13 elite id=run-1a288405382-d079a2f1:3362553544 fresh=true
+settled step=3 pos=13 W/L=2/0 coins=35 items=13 replay/stats=2/2 seq/paid=[2, 2] keys=["battle:run-1a288405382-d079a2f1:2:run-1a288405382-d079a2f1:1212532877", "battle:run-1a288405382-d079a2f1:3:run-1a288405382-d079a2f1:3362553544"]
+move=true held=false
+event 4 battle id=run-1a288405382-d079a2f1:580005492 fresh=true
+settled step=4 pos=4 W/L=3/0 coins=45 items=17 replay/stats=3/3 seq/paid=[3, 3] keys=["battle:run-1a288405382-d079a2f1:2:run-1a288405382-d079a2f1:1212532877", "battle:run-1a288405382-d079a2f1:3:run-1a288405382-d079a2f1:3362553544", "battle:run-1a288405382-d079a2f1:4:run-1a288405382-d079a2f1:580005492"]
+move=true held=false
+settled step=5 pos=5 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq/paid=[3, 3] keys=["battle:run-1a288405382-d079a2f1:2:run-1a288405382-d079a2f1:1212532877", "battle:run-1a288405382-d079a2f1:3:run-1a288405382-d079a2f1:3362553544", "battle:run-1a288405382-d079a2f1:4:run-1a288405382-d079a2f1:580005492"]
+move=true held=false
+settled step=6 pos=6 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq/paid=[3, 3] keys=["battle:run-1a288405382-d079a2f1:2:run-1a288405382-d079a2f1:1212532877", "battle:run-1a288405382-d079a2f1:3:run-1a288405382-d079a2f1:3362553544", "battle:run-1a288405382-d079a2f1:4:run-1a288405382-d079a2f1:580005492"]
+move=true held=false
+settled step=7 pos=16 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq/paid=[3, 3] keys=["battle:run-1a288405382-d079a2f1:2:run-1a288405382-d079a2f1:1212532877", "battle:run-1a288405382-d079a2f1:3:run-1a288405382-d079a2f1:3362553544", "battle:run-1a288405382-d079a2f1:4:run-1a288405382-d079a2f1:580005492"]
+move=true held=false
+settled step=8 pos=26 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq/paid=[3, 3] keys=["battle:run-1a288405382-d079a2f1:2:run-1a288405382-d079a2f1:1212532877", "battle:run-1a288405382-d079a2f1:3:run-1a288405382-d079a2f1:3362553544", "battle:run-1a288405382-d079a2f1:4:run-1a288405382-d079a2f1:580005492"]
+move=true held=true
+event 34 hunter id=run-1a288405382-d079a2f1:2087931894 fresh=true
+event 34 elite id=run-1a288405382-d079a2f1:2087931894 fresh=true
+settled step=9 pos=34 W/L=5/0 coins=135 items=19 replay/stats=4/4 seq/paid=[5, 5] keys=["battle:run-1a288405382-d079a2f1:2:run-1a288405382-d079a2f1:1212532877", "battle:run-1a288405382-d079a2f1:3:run-1a288405382-d079a2f1:3362553544", "battle:run-1a288405382-d079a2f1:4:run-1a288405382-d079a2f1:580005492", "battle:run-1a288405382-d079a2f1:9:run-1a288405382-d079a2f1:2087931894"]
+save=true
+exit=134
+===== x2064smiteoff-write.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+event 12 battle id=<null> fresh=true
+smite=true used=1
+smite step=2 pos=12 W/L=1/0 coins=12 items=10 replay/stats=0/0 seq/paid=[1, 1] keys=["battle:run-1a2884053e1-c1329a61:2:"]
+save=true
+exit=0
+===== x1838repeatoff-read.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+read step=3 pos=13 W/L=3/0 coins=35 items=13 replay/stats=2/2 seq/paid=[] keys=["battle:run-1a2884074e0-aa85718f:2:", "battle:run-1a2884074e0-aa85718f:3:"]
+save=true
+exit=0
+===== x1838routeoff-read.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+read step=9 pos=34 W/L=5/0 coins=135 items=19 replay/stats=4/4 seq/paid=[] keys=["battle:run-1a2884015f3-9e70c278:2:", "battle:run-1a2884015f3-9e70c278:3:", "battle:run-1a2884015f3-9e70c278:4:", "battle:run-1a2884015f3-9e70c278:9:"]
+save=true
+exit=0
+===== x1838routeon-read.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+read step=9 pos=34 W/L=5/0 coins=135 items=19 replay/stats=4/4 seq/paid=[] keys=["battle:run-1a288406cac-a90f35b2:2:run-1a288406cac-a90f35b2:1212532877", "battle:run-1a288406cac-a90f35b2:3:run-1a288406cac-a90f35b2:3362553544", "battle:run-1a288406cac-a90f35b2:4:run-1a288406cac-a90f35b2:580005492", "battle:run-1a288406cac-a90f35b2:9:run-1a288406cac-a90f35b2:2087931894"]
+save=true
+exit=0
+===== x1838smiteoff-read.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+read step=2 pos=12 W/L=1/0 coins=12 items=10 replay/stats=0/0 seq/paid=[] keys=["battle:run-1a288406c0d-369cab47:2:"]
+save=true
+exit=0
+===== x2064repeatoff-read.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+read step=3 pos=13 W/L=3/0 coins=35 items=13 replay/stats=2/2 seq/paid=[2, 2] keys=["battle:run-1a288407133-4844bab1:2:", "battle:run-1a288407133-4844bab1:3:"]
+save=true
+exit=0
+===== x2064routeoff-read.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+read step=9 pos=34 W/L=5/0 coins=135 items=19 replay/stats=4/4 seq/paid=[5, 5] keys=["battle:run-1a288401666-cd877c65:2:", "battle:run-1a288401666-cd877c65:3:", "battle:run-1a288401666-cd877c65:4:", "battle:run-1a288401666-cd877c65:9:"]
+save=true
+exit=0
+===== x2064routeon-read.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+read step=9 pos=34 W/L=5/0 coins=135 items=19 replay/stats=4/4 seq/paid=[5, 5] keys=["battle:run-1a288405382-d079a2f1:2:run-1a288405382-d079a2f1:1212532877", "battle:run-1a288405382-d079a2f1:3:run-1a288405382-d079a2f1:3362553544", "battle:run-1a288405382-d079a2f1:4:run-1a288405382-d079a2f1:580005492", "battle:run-1a288405382-d079a2f1:9:run-1a288405382-d079a2f1:2087931894"]
+save=true
+exit=0
+===== x2064smiteoff-read.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+read step=2 pos=12 W/L=1/0 coins=12 items=10 replay/stats=0/0 seq/paid=[1, 1] keys=["battle:run-1a2884053e1-c1329a61:2:"]
+save=true
+exit=0
+===== x1838repeatoff-read2.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+read step=3 pos=13 W/L=3/0 coins=35 items=13 replay/stats=2/2 seq/paid=[] keys=["battle:run-1a2884074e0-aa85718f:2:", "battle:run-1a2884074e0-aa85718f:3:"]
+save=true
+exit=0
+===== x1838routeoff-read2.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+read step=9 pos=34 W/L=5/0 coins=135 items=19 replay/stats=4/4 seq/paid=[] keys=["battle:run-1a2884015f3-9e70c278:2:", "battle:run-1a2884015f3-9e70c278:3:", "battle:run-1a2884015f3-9e70c278:4:", "battle:run-1a2884015f3-9e70c278:9:"]
+save=true
+exit=0
+===== x1838routeon-read2.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+read step=9 pos=34 W/L=5/0 coins=135 items=19 replay/stats=4/4 seq/paid=[] keys=["battle:run-1a288406cac-a90f35b2:2:run-1a288406cac-a90f35b2:1212532877", "battle:run-1a288406cac-a90f35b2:3:run-1a288406cac-a90f35b2:3362553544", "battle:run-1a288406cac-a90f35b2:4:run-1a288406cac-a90f35b2:580005492", "battle:run-1a288406cac-a90f35b2:9:run-1a288406cac-a90f35b2:2087931894"]
+save=true
+exit=0
+===== x1838smiteoff-read2.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+read step=2 pos=12 W/L=1/0 coins=12 items=10 replay/stats=0/0 seq/paid=[] keys=["battle:run-1a288406c0d-369cab47:2:"]
+save=true
+exit=0
+===== x2064repeatoff-read2.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+read step=3 pos=13 W/L=3/0 coins=35 items=13 replay/stats=2/2 seq/paid=[2, 2] keys=["battle:run-1a288407133-4844bab1:2:", "battle:run-1a288407133-4844bab1:3:"]
+save=true
+exit=0
+===== x2064routeoff-read2.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+read step=9 pos=34 W/L=5/0 coins=135 items=19 replay/stats=4/4 seq/paid=[5, 5] keys=["battle:run-1a288401666-cd877c65:2:", "battle:run-1a288401666-cd877c65:3:", "battle:run-1a288401666-cd877c65:4:", "battle:run-1a288401666-cd877c65:9:"]
+save=true
+exit=0
+===== x2064routeon-read2.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+read step=9 pos=34 W/L=5/0 coins=135 items=19 replay/stats=4/4 seq/paid=[5, 5] keys=["battle:run-1a288405382-d079a2f1:2:run-1a288405382-d079a2f1:1212532877", "battle:run-1a288405382-d079a2f1:3:run-1a288405382-d079a2f1:3362553544", "battle:run-1a288405382-d079a2f1:4:run-1a288405382-d079a2f1:580005492", "battle:run-1a288405382-d079a2f1:9:run-1a288405382-d079a2f1:2087931894"]
+save=true
+exit=0
+===== x2064smiteoff-read2.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+read step=2 pos=12 W/L=1/0 coins=12 items=10 replay/stats=0/0 seq/paid=[1, 1] keys=["battle:run-1a2884053e1-c1329a61:2:"]
+save=true
+exit=0
+===== pay.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+move=true held=false
+event 12 battle id= fresh=false
+loot 12 uids=[17, 18, 19, 20]
+wallet 12 delta=12 reason=battle
+reward 12 amount=12
+settled step=2 pos=12 W/L=1/0 coins=12 items=10 replay/stats=1/1 seq/paid=[] keys=["battle:run-1a28840e144-8f4235ca:2:"]
+move=true held=false
+event 13 elite id= fresh=false
+loot 13 uids=[33, 34, 35]
+wallet 35 delta=23 reason=battle
+reward 13 amount=23
+settled step=3 pos=13 W/L=2/0 coins=35 items=13 replay/stats=2/2 seq/paid=[] keys=["battle:run-1a28840e144-8f4235ca:2:", "battle:run-1a28840e144-8f4235ca:3:"]
+move=true held=false
+event 4 battle id= fresh=false
+loot 4 uids=[47, 48, 49, 50]
+wallet 45 delta=10 reason=battle
+reward 4 amount=10
+settled step=4 pos=4 W/L=3/0 coins=45 items=17 replay/stats=3/3 seq/paid=[] keys=["battle:run-1a28840e144-8f4235ca:2:", "battle:run-1a28840e144-8f4235ca:3:", "battle:run-1a28840e144-8f4235ca:4:"]
+move=true held=false
+settled step=5 pos=5 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq/paid=[] keys=["battle:run-1a28840e144-8f4235ca:2:", "battle:run-1a28840e144-8f4235ca:3:", "battle:run-1a28840e144-8f4235ca:4:"]
+move=true held=false
+settled step=6 pos=6 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq/paid=[] keys=["battle:run-1a28840e144-8f4235ca:2:", "battle:run-1a28840e144-8f4235ca:3:", "battle:run-1a28840e144-8f4235ca:4:"]
+move=true held=false
+settled step=7 pos=16 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq/paid=[] keys=["battle:run-1a28840e144-8f4235ca:2:", "battle:run-1a28840e144-8f4235ca:3:", "battle:run-1a28840e144-8f4235ca:4:"]
+move=true held=false
+settled step=8 pos=26 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq/paid=[] keys=["battle:run-1a28840e144-8f4235ca:2:", "battle:run-1a28840e144-8f4235ca:3:", "battle:run-1a28840e144-8f4235ca:4:"]
+move=true held=true
+event 34 hunter id= fresh=false
+loot 34 uids=[56, 57]
+wallet 75 delta=30 reason=battle
+reward 34 amount=30
+event 34 elite id= fresh=false
+loot 34 uids=[65]
+wallet 135 delta=60 reason=battle
+reward 34 amount=60
+settled step=9 pos=34 W/L=5/0 coins=135 items=19 replay/stats=4/4 seq/paid=[] keys=["battle:run-1a28840e144-8f4235ca:2:", "battle:run-1a28840e144-8f4235ca:3:", "battle:run-1a28840e144-8f4235ca:4:", "battle:run-1a28840e144-8f4235ca:9:"]
+save=true
+exit=0
+===== audit.txt
+hx1838repeatoff
+replay 001.json 12 battle 2
+replay 002.json 13 elite 3
+stats [('12', 'battle'), ('13', 'elite')]
+hx1838routeoff
+replay 001.json 12 battle 2
+replay 002.json 13 elite 3
+replay 003.json 4 battle 4
+replay 004.json 34 hunter 9
+stats [('12', 'battle'), ('13', 'elite'), ('4', 'battle'), ('34', 'hunter')]
+hx1838routeon
+replay 001.json 12 battle 2
+replay 002.json 13 elite 3
+replay 003.json 4 battle 4
+replay 004.json 34 hunter 9
+stats [('12', 'battle'), ('13', 'elite'), ('4', 'battle'), ('34', 'hunter')]
+hx1838smiteoff
+hx2064repeatoff
+replay 001.json 12 battle 2
+replay 002.json 13 elite 3
+stats [('12', 'battle'), ('13', 'elite')]
+side {'mod175': {'book': {'1:run-1a288407133-4844bab1': {'baseline': [], 'rows': [{'battle_id': '', 'kind': 'fight', 'node': 12, 'seed': 1212532877, 'seq': 1, 'step': 2, 'won': True}, {'battle_id': '', 'kind': 'fight', 'node': 13, 'seed': 3362553544, 'seq': 2, 'step': 3, 'won': True}], 'run_id': 'run-1a288407133-4844bab1', 'seq': 2}}, 'receipts': {'seen': ['battle#run-1a288407133-4844bab1:1', 'battle#run-1a288407133-4844bab1:2']}}}
+hx2064routeoff
+replay 001.json 12 battle 2
+replay 002.json 13 elite 3
+replay 003.json 4 battle 4
+replay 004.json 34 hunter 9
+stats [('12', 'battle'), ('13', 'elite'), ('4', 'battle'), ('34', 'hunter')]
+side {'mod175': {'book': {'1:run-1a288401666-cd877c65': {'baseline': [], 'rows': [{'battle_id': '', 'kind': 'fight', 'node': 12, 'seed': 1212532877, 'seq': 1, 'step': 2, 'won': True}, {'battle_id': '', 'kind': 'fight', 'node': 13, 'seed': 3362553544, 'seq': 2, 'step': 3, 'won': True}, {'battle_id': '', 'kind': 'fight', 'node': 4, 'seed': 580005492, 'seq': 3, 'step': 4, 'won': True}, {'battle_id': '', 'kind': 'fight', 'node': 34, 'seed': 2087931894, 'seq': 4, 'step': 9, 'won': True}, {'battle_id': '', 'kind': 'fight', 'node': 34, 'seed': 2087931894, 'seq': 5, 'step': 9, 'won': True}], 'run_id': 'run-1a288401666-cd877c65', 'seq': 5}}, 'receipts': {'seen': ['battle#run-1a288401666-cd877c65:1', 'battle#run-1a288401666-cd877c65:2', 'battle#run-1a288401666-cd877c65:3', 'battle#run-1a288401666-cd877c65:4', 'battle#run-1a288401666-cd877c65:5']}}}
+hx2064routeon
+replay 001.json 12 battle 2
+replay 002.json 13 elite 3
+replay 003.json 4 battle 4
+replay 004.json 34 hunter 9
+stats [('12', 'battle'), ('13', 'elite'), ('4', 'battle'), ('34', 'hunter')]
+side {'mod175': {'book': {'1:run-1a288405382-d079a2f1': {'baseline': [], 'rows': [{'battle_id': 'run-1a288405382-d079a2f1:1212532877', 'kind': 'fight', 'node': 12, 'seed': 1212532877, 'seq': 1, 'step': 2, 'won': True}, {'battle_id': 'run-1a288405382-d079a2f1:3362553544', 'kind': 'fight', 'node': 13, 'seed': 3362553544, 'seq': 2, 'step': 3, 'won': True}, {'battle_id': 'run-1a288405382-d079a2f1:580005492', 'kind': 'fight', 'node': 4, 'seed': 580005492, 'seq': 3, 'step': 4, 'won': True}, {'battle_id': 'run-1a288405382-d079a2f1:2087931894', 'kind': 'fight', 'node': 34, 'seed': 2087931894, 'seq': 4, 'step': 9, 'won': True}, {'battle_id': 'run-1a288405382-d079a2f1:2087931894', 'kind': 'fight', 'node': 34, 'seed': 2087931894, 'seq': 5, 'step': 9, 'won': True}], 'run_id': 'run-1a288405382-d079a2f1', 'seq': 5}}, 'receipts': {'seen': ['battle#run-1a288405382-d079a2f1:1', 'battle#run-1a288405382-d079a2f1:2', 'battle#run-1a288405382-d079a2f1:3', 'battle#run-1a288405382-d079a2f1:4', 'battle#run-1a288405382-d079a2f1:5']}}}
+hx2064smiteoff
+side {'mod175': {'book': {'1:run-1a2884053e1-c1329a61': {'baseline': [], 'rows': [{'battle_id': '', 'kind': 'smite', 'node': 12, 'seed': 1212532877, 'seq': 1, 'step': 2, 'won': True}], 'run_id': 'run-1a2884053e1-c1329a61', 'seq': 1}}, 'receipts': {'seen': ['battle#run-1a2884053e1-c1329a61:1']}}}
+===== actual175.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_175_battle_identity」的套件：1 个
+最慢套件（仅计方法执行时间）
+  11600.3 ms  60 项  res://tests/run/test_mod_175_battle_identity.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  60 项断言，1 个套件，耗时 12650 ms
+======================================================
+WARNING: 49305 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3808 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
