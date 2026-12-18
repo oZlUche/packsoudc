@@ -386,3 +386,16 @@ GitHub 已回读 merged，合并与目标头均为 [6b29781b0de8275041aca46fde29
 
 1. [MOD-137 #2015](https://github.com/oZlUche/packsoudc/pull/2015) 记录重复到达可能再次扣饱腹。对照 #1825 的 MealModule.install 与 step，核正式移动、回访、原地等待、续玩重绑、同一次首次抵达重复通知。比对动作编号、通知次数、饱腹、宽限、提醒与结束次数。区分自然重复和人工重放，不把手调两次 step 当作实局已复现。
 2. [MOD-135 #2014](https://github.com/oZlUche/packsoudc/pull/2014) 提出地面插入失败风险。#1825 CraftingModule.fuse_items 在地面分支先移除原件，目标本身会腾位。核默认容量与合法限容、同地面和跨容器、释放目标位后实际可插入性、拒收后两原件与产物 UID。单列人为拒收，排除满侵蚀正常损毁。未证实正常路径吞件。
+
+<a id="qa-map-2016"></a>
+## 12 月 18 日 · MOD-07 两项分工与饱腹、地面核实
+
+按[主线裁定](#map-ruling-2007)分项排队。目标均为 [#1825](https://github.com/oZlUche/packsoudc/pull/1825) `collab/mod-07-run-r1`，本次回读 `c1a17b51e241e810627debeaeb3d0ee30341a60b`。
+
+- **P1 选点仅 fix-04**。沿用 [#2016](https://github.com/oZlUche/packsoudc/pull/2016) `fix/QA-Entrust-Coverage-MOD07-Spawn-Search-r1`，`a282560c3` 仅认领，待交代码和证据。其他线不接。
+- **P2 关门首次提醒仅 fix-02，已指定待认领**。此前 #1930 已合回。仅用 `fix/QA-Entrust-Coverage-MOD07-Clock-Notice-r1`，只回上述目标。开工先查目标头、同项分支、草稿及在途认领，一次一单。若 P1 已合回，登记最新实际起点。若有他人持有或目标异常先回原单协调。首提交只新增 `docs/collaboration/qa/工作中/fix-02/QA-Entrust-Coverage-MOD07-Clock-Notice-r1.md`，写线程、会话标识、UTC、基线、范围与交接点，推送回读后开草稿 PR。限提醒及配套测试，勿带入选点修改。按上方裁定交修前后移动、等待、跨零、关项、暂停、重复通知及两轮存读证据，附版本、命令、退出码及未测范围，检验线独立复测。#2000 断言由接线时同步。
+
+[两项待核观察的报告与日志](../../../reports/testing/2026-12-18-qa-meal-ground.md)。不并入上述修复，暂无独立修复 PR，不重复派单。
+
+1. **MOD-137**　正式移动、回访、等待和两次续玩未自然重复扣减。人工原样重发首次抵达信号才出现同一步提前归零、再发卸宽限。按主线接线要求在扣减前去重，接线后复查。
+2. **MOD-135**　默认和合法满容量均能利用目标腾出的空位。只有注入拒收产物的替身才会丢两原件，无普通路径吞件证据。若后续允许地面筛选，建议加入失败回滚及 UID 校验。

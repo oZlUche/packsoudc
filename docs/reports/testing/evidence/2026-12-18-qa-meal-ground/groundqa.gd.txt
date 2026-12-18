@@ -1,0 +1,30 @@
+extends SceneTree
+class Reject:
+	extends ItemStash
+	var denied=-1
+	func accepts(def:ItemDef)->bool:
+		return def.id==&"knife"
+	func insert(inst:ItemInstance,at:int=-1,spot:Vector2=NO_SPOT)->bool:
+		if not accepts(inst.def):denied=inst.uid
+		return super.insert(inst,at,spot)
+func _initialize():
+	var c=TestSupport.load_content("free_mode",["buffs"])
+	for cross in [false,true]:
+		for mode in ["default","full","wrong","reject"]:
+			var s=RunState.start(c.chapter,7,c.items,c.enemies,c.sets,[] as Array[StringName],c.buffs,[] as Array[StringName],null,[{"id":"war_pack","origin":[0,0],"rot":0}])
+			s.meta=MetaState.new()
+			var m=CraftingModule.of(s)
+			m.recipes=RecipeDef.load_all()
+			if mode=="reject":s.storage=Reject.new(RunState.STORAGE_ID,0)
+			var g=s.storage
+			if mode!="default":g.capacity=1 if cross else 2
+			var a=ItemInstance.create(c.items.get_def(&"knife"))
+			var b=ItemInstance.create(c.items.get_def(&"knife"))
+			var home=s.board if cross else g
+			var good=(home.try_add(a,true) if cross else g.admit(a)) and g.admit(b)
+			print("cross=",cross," mode=",mode," setup=",good," a/b=",a.uid,"/",b.uid," size/cap=",g.item_count(),"/",g.capacity," full=",g.is_full())
+			var res=m.fuse_items(a,home,b,g,&"bad" if mode=="wrong" else &"")
+			var ids=[]
+			for inst in g.items():ids.append([inst.uid,inst.def.id])
+			print("ok=",res.ok," reason=",res.get("reason","")," changed=",res.get("changed",false)," aHome=",home.has_item(a.uid)," bHome=",g.has_item(b.uid)," ground=",ids," denied=",g.denied if mode=="reject" else -1," crafts=",s.tally.crafts)
+	quit()

@@ -1,0 +1,44 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+replay=false history=[11] clock=0 sat=2 grace=false moved/change/warn/end=[0, 0, 0, 0]
+neighbor 10 rest
+neighbor 21 search
+neighbor 22 search
+moved 11->10 first=true
+move=true
+first history=[11, 10] clock=1 sat=1 grace=false moved/change/warn/end=[1, 1, 1, 0]
+wait history=[11, 10] clock=2 sat=1 grace=false moved/change/warn/end=[1, 1, 1, 0]
+save=true
+continue=true
+reload history=[11, 10] clock=2 sat=1 grace=false moved/change/warn/end=[1, 1, 1, 0]
+moved 10->11 first=false
+return=true
+back history=[11, 10, 11] clock=3 sat=1 grace=false moved/change/warn/end=[2, 1, 1, 0]
+moved 11->21 first=true
+next=true
+next history=[11, 10, 11, 21] clock=4 sat=0 grace=true moved/change/warn/end=[3, 2, 1, 1]
+save=true
+continue=true
+reload history=[11, 10, 11, 21] clock=4 sat=0 grace=true moved/change/warn/end=[3, 2, 1, 1]
+moved 21->11 first=false
+return=true
+back history=[11, 10, 11, 21, 11] clock=5 sat=0 grace=true moved/change/warn/end=[4, 2, 1, 1]
+moved 11->22 first=true
+next=true
+next history=[11, 10, 11, 21, 11, 22] clock=6 sat=0 grace=false moved/change/warn/end=[5, 2, 1, 1]
+replay=true history=[11] clock=0 sat=2 grace=false moved/change/warn/end=[0, 0, 0, 0]
+neighbor 10 rest
+neighbor 21 search
+neighbor 22 search
+moved 11->10 first=true
+move=true
+first history=[11, 10] clock=1 sat=1 grace=false moved/change/warn/end=[1, 1, 1, 0]
+moved 11->10 first=true
+injected history=[11, 10] clock=1 sat=0 grace=true moved/change/warn/end=[2, 2, 1, 1]
+moved 11->10 first=true
+injected history=[11, 10] clock=1 sat=0 grace=false moved/change/warn/end=[3, 2, 1, 1]
+WARNING: 9625 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3787 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
