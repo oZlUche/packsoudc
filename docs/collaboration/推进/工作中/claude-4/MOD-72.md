@@ -63,7 +63,7 @@ A1：独立的背包预设读写与有效性查询（角色、趟、布局修订
 | `godot --headless --path . --script res://tools/mod_72_preset.gd` | 三种开关 × 六种背包 + 原演练对照 + 多格盾 + 5 / 6 秒边界 | 0 |
 | `WARN_PORT=6073 bash tools/warnings.sh` | 只有基线 3 条 `bake.gd`，本卡 0 | 3 |
 | 字集核对 | 无缺字 | — |
-| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 快速层：待补记 | — |
+| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 62446 项 / 446 套件通过；非预期 ERROR 只有基线 5 条子窗口独占 | 1 |
 
 ### 未覆盖 / 待验
 
