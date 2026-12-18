@@ -120,6 +120,13 @@ const TEXT := {
 	"slots.load": {"zh": "载入", "en": "Load"},
 	"slots.new_here": {"zh": "在这一位开新的游戏", "en": "New game here"},
 	"slots.delete": {"zh": "删除", "en": "Delete"},
+	"slots.op_source_failed": {"zh": "当前存档没能写入，存档位 %d 没有动。请稍后再试", "en": "Could not save the current game, so slot %d was left untouched. Please try again"},
+	"slots.op_changed": {"zh": "存档位 %d 在确认之后变了，没有动它。请重新确认", "en": "Slot %d changed after you confirmed, so it was left untouched. Please confirm again"},
+	"slots.op_newer": {"zh": "存档位 %d 来自更新版本的游戏，不会覆盖", "en": "Slot %d was saved by a newer version and will not be overwritten"},
+	"slots.new_failed": {"zh": "没能在存档位 %d 建好新档，原来的存档已放回，进度都还在", "en": "Could not create a new game in slot %d. The old save was put back and nothing was lost"},
+	"slots.delete_failed": {"zh": "存档位 %d 没能删除，存档原样保留", "en": "Could not delete slot %d. The save was kept as it was"},
+	"slots.rollback_failed": {"zh": "存档位 %d 操作失败，原文件没能完全放回，已保存在同一目录带 %s 后缀的副本里，请不要删除", "en": "Slot %d failed and its files could not all be put back. Copies ending in %s are kept in the same folder; please do not delete them"},
+	"slots.stash_left": {"zh": "存档位 %d 已删除，同一目录里留下了几份临时副本，不影响游戏", "en": "Slot %d was deleted, but a few temporary copies were left in its folder. This does not affect the game"},
 	"slots.back": {"zh": "回主菜单", "en": "Back"},
 	# 098：读不出来的存档已备份（%s = 备份文件名）
 	"slots.backed_up": {"zh": "这个存档位的局外进度来自旧版本，读不回来，已备份成 %s，重新从零开始",

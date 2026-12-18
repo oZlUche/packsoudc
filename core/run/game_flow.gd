@@ -261,14 +261,51 @@ func start_new_game() -> bool:
 	return new_game_in(n)
 
 
-## 在第 n 位开新存档（那一位有东西就先删）
-func new_game_in(n: int) -> bool:
+## 在第 n 位开新存档（MOD-221）。[param ticket] = 确认那一刻的 [method slot_ticket]（绑定档位与文件摘要，含版本）；不给就当场取。
+## 顺序：核凭据 → 跨位先存当前位 → 目标原有文件改名暂存（可恢复）→ 不切位，直接把新局外写进目标并读回 → 写设置 → 才切位、开局 → 清暂存。
+## 任一步失败：内存、槽号、路径、settings.save_slot 及其落盘值都不动，目标还原；还原不了就留着暂存副本并明说。不自动重试、不回写空档。
+## 更新版本的档不覆盖（旧版保护）。结果在 [member last_slot_op]，提示用 [method slot_op_notice]（关辅助提示只是不出提示，不影响保护）
+func new_game_in(n: int, ticket: Dictionary = {}) -> bool:
+	_slot_op_notice = ""
 	if slots == null:
 		new_run()
 		return true
-	save_meta()
-	slots.remove(n)
+	var r := {"op": "new", "slot": n, "ok": false, "why": "", "source": "", "stash": "", "created": "", "settings": "", "rollback": ""}
+	last_slot_op = r
+	var tk := ticket if not ticket.is_empty() else slot_ticket(n, "replace")
+	var bad := Mod198Slots._verify(self, tk, "replace") if String(tk.get("op", "")) == "replace" else "invalid"
+	if bad == "" and int(tk.get("slot", -1)) != n:
+		bad = "invalid"
+	if bad == "" and String(tk.get("state", "")) == "newer":
+		bad = "newer"
+	if bad != "":
+		return _slot_op_fail(r, bad)
+	if n != slot and meta != null and writable():
+		r["source"] = "ok" if save_meta() else "write_failed"
+		if String(r["source"]) == "write_failed":
+			return _slot_op_fail(r, "source_write_failed")
+	var st := _stash_slot(n)
+	r["stash"] = "ok" if bool(st["ok"]) else "failed"
+	if not bool(st["ok"]):
+		return _slot_op_fail(r, "stash_failed", st, n)
+	var fresh := new_meta(meta_rules)
+	slots.ensure_dir(n)
+	var path := slots.meta_path(n)
+	var wrote: bool = bool(slot_meta_writer.call(fresh, path)) if slot_meta_writer.is_valid() else MetaSave.write(fresh, path) == OK
+	r["created"] = "created" if wrote and MetaSave.read(items, path, meta_rules, tech_defs) != null else "not_created"
+	if String(r["created"]) != "created":
+		return _slot_op_fail(r, "not_created", st, n)
+	if settings != null and settings.save_slot != n:
+		var prev_slot := settings.save_slot
+		settings.save_slot = n
+		var saved: bool = bool(slot_settings_writer.call()) if slot_settings_writer.is_valid() else save_settings()
+		r["settings"] = "ok" if saved else "write_failed"
+		if not saved:
+			settings.save_slot = prev_slot
+			return _slot_op_fail(r, "settings_write_failed", st, n)
 	use_slot(n)
+	r["stash_left"] = not _drop_stash(st["moved"])
+	r["ok"] = true
 	new_run()
 	return true
 
@@ -480,15 +517,149 @@ static func new_meta(rules: MetaRules) -> MetaState:
 	return m
 
 
-## 删第 n 位。删的是当前位就换成一份空的局外
-func delete_slot(n: int) -> void:
+## 删第 n 位（MOD-221）。[param ticket] = 第一次点「删除」时的 [method slot_ticket]，第二次点时复核（档位、文件摘要、版本都对上才删）。
+## 先把这一位的文件全部改名暂存：有一份挪不动就全部挪回、什么都不删、内存不动；全挪走了才算删掉，删的是当前位才换一份空的局外。
+## 暂存副本清不掉只提示（不影响这一位已空）。返回删没删
+func delete_slot(n: int, ticket: Dictionary = {}) -> bool:
+	_slot_op_notice = ""
+	var r := {"op": "delete", "slot": n, "ok": false, "why": "", "stash": "", "rollback": "", "reset": false}
+	last_slot_op = r
 	if slots == null:
-		return
-	slots.remove(n)
+		r["why"] = "no_slots"
+		return false
+	var tk := ticket if not ticket.is_empty() else slot_ticket(n, "delete")
+	var bad := Mod198Slots._verify(self, tk, "delete") if String(tk.get("op", "")) == "delete" else "invalid"
+	if bad == "" and int(tk.get("slot", -1)) != n:
+		bad = "invalid"
+	if bad == "" and String(tk.get("state", "")) == "empty":
+		bad = "empty"
+	if bad != "":
+		return _slot_op_fail(r, bad)
+	var st := _stash_slot(n)
+	r["stash"] = "ok" if bool(st["ok"]) else "failed"
+	if not bool(st["ok"]):
+		return _slot_op_fail(r, "not_removed", st, n)
 	if n == slot:
 		newer_slot = 0
 		meta = new_meta(meta_rules)
 		_reset_run()
+		r["reset"] = true
+	r["ok"] = true
+	if not _drop_stash(st["moved"]):
+		r["stash_left"] = true
+		if _slot_hint():
+			_slot_op_notice = UiText.t("slots.stash_left") % n
+	return true
+
+
+#region MOD-221 新建与删除的暂存和还原
+const STASH_SUFFIX := ".stash221"     # 暂存副本：原文件同目录改名，exists 不认它
+
+## 最近一次新建 / 删除的结果（why：invalid / changed / newer / empty / source_write_failed / stash_failed / not_removed /
+## not_created / settings_write_failed；rollback：ok / failed）
+var last_slot_op: Dictionary = {}
+## 测试入口（不给 = 真文件操作）：(from, to) -> Error 改名；(path) -> Error 删文件；(meta, path) -> bool 写新局外；() -> bool 写设置
+var slot_file_mover: Callable
+var slot_file_remover: Callable
+var slot_meta_writer: Callable
+var slot_settings_writer: Callable
+var _slot_op_notice := ""
+
+
+## 确认那一刻的凭据：档位、op（replace / delete）、这一位全部文件的摘要（含版本号所在的文件内容）、状态
+func slot_ticket(n: int, op: String) -> Dictionary:
+	return Mod198Slots.check(self, n, op)
+
+
+## 新建 / 删除没成时读档页的一句；读一次清一次
+func slot_op_notice() -> String:
+	var t := _slot_op_notice
+	_slot_op_notice = ""
+	return t
+
+
+func _slot_hint() -> bool:
+	return bool(Mod198Keys.resolve(module_switches)["on"])
+
+
+func _move_file(from: String, to: String) -> bool:
+	var a := ProjectSettings.globalize_path(from)
+	var b := ProjectSettings.globalize_path(to)
+	var err: int = int(slot_file_mover.call(a, b)) if slot_file_mover.is_valid() else DirAccess.rename_absolute(a, b)
+	return err == OK
+
+
+## 这一位现有的文件逐个改名暂存。返回 {ok, moved: [[原, 暂存]], present: {暂存前就在的路径}}；
+## 挪到一半失败时 moved 是已挪的（由调用方还原），没挪的原件还在原处
+func _stash_slot(n: int) -> Dictionary:
+	var moved: Array = []
+	var present := {}
+	var files: Array = Mod198Slots._files(slots, n) + [AtomicFile.tmp_path(slots.meta_path(n)), AtomicFile.tmp_path(slots.run_path(n))]
+	for p in files:
+		if FileAccess.file_exists(p):
+			present[String(p)] = true
+	for p in files:
+		if not FileAccess.file_exists(p):
+			continue
+		var to := String(p) + STASH_SUFFIX
+		if FileAccess.file_exists(to):
+			return {"ok": false, "moved": moved, "present": present}     # 上次没还原的副本还在：不盖它
+		if not _move_file(p, to):
+			return {"ok": false, "moved": moved, "present": present}
+		moved.append([p, to])
+	return {"ok": true, "moved": moved, "present": present}
+
+
+## 还原：先清掉目标位这次新写的文件（暂存前不在的），再把暂存挪回。全部挪回返回 true
+func _unstash(st: Dictionary, n: int) -> bool:
+	var present: Dictionary = st.get("present", {})
+	var moved: Array = st.get("moved", [])
+	for p in Mod198Slots._files(slots, n):
+		if FileAccess.file_exists(p) and not present.has(String(p)):
+			_remove_file(p)
+	var ok := true
+	for i in range(moved.size() - 1, -1, -1):
+		var pair: Array = moved[i]
+		if FileAccess.file_exists(pair[0]):
+			_remove_file(pair[0])
+		if not _move_file(pair[1], pair[0]):
+			ok = false
+	return ok
+
+
+func _remove_file(p: String) -> bool:
+	var a := ProjectSettings.globalize_path(p)
+	var err: int = int(slot_file_remover.call(a)) if slot_file_remover.is_valid() else DirAccess.remove_absolute(a)
+	return err == OK
+
+
+func _drop_stash(moved: Array) -> bool:
+	var ok := true
+	for pair in moved:
+		if FileAccess.file_exists(pair[1]) and not _remove_file(pair[1]):
+			ok = false
+	return ok
+
+
+## 失败收尾：要还原的先还原（不成就留着暂存副本并明说），记原因、给提示，返回 false
+func _slot_op_fail(r: Dictionary, why: String, st: Dictionary = {}, n: int = -1) -> bool:
+	r["why"] = why
+	if n > 0:
+		r["rollback"] = "ok" if _unstash(st, n) else "failed"
+	var slot_n := int(r.get("slot", -1))
+	if not _slot_hint() and String(r.get("rollback", "")) != "failed":
+		return false
+	if String(r.get("rollback", "")) == "failed":
+		_slot_op_notice = UiText.t("slots.rollback_failed") % [slot_n, STASH_SUFFIX]     # 还原不了：不看辅助开关，一定说
+	else:
+		match why:
+			"source_write_failed": _slot_op_notice = UiText.t("slots.op_source_failed") % slot_n
+			"changed": _slot_op_notice = UiText.t("slots.op_changed") % slot_n
+			"newer": _slot_op_notice = UiText.t("slots.op_newer") % slot_n
+			"not_removed": _slot_op_notice = UiText.t("slots.delete_failed") % slot_n
+			"stash_failed", "not_created", "settings_write_failed": _slot_op_notice = UiText.t("slots.new_failed") % slot_n
+	return false
+#endregion
 
 
 func show_slots() -> void:
