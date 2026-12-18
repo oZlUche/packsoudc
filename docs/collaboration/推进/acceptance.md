@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch298"></a>
+## 12 月 18 日 · 敌人配装、战利品与地图事件
+
+接 #2219。一线 2 → 3，补 MOD-299。二线 2 → 3，补 MOD-298。三线 0 → 3，补 MOD-300、301、302。四线 1 → 3，补 MOD-303、304。独立储备 5 → 6（298～302 转指定，303、304 直接指定，新增储备 305～310），已预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。交件与独立验收分列。
+
+- **一线**　[#2208](https://github.com/oZlUche/packsoudc/pull/2208) 已交。文件坏值只停对应项，开发注入保留 MOD-12、14 原回退和优先级，两种来源分别记明。暂不统一旧注入，不追加玩家设置页。[#2221](https://github.com/oZlUche/packsoudc/pull/2221) 已认领，等正式读档交件。
+- **二线**　[#2224](https://github.com/oZlUche/packsoudc/pull/2224) 按分支交件。上限截断的负差额按现有信号记入信力，单列被动截断，不解释成主动支付或新规则。体力归零与整局结束分开，未结束时保留 fill 补满行为，不能借此复活已结束的局。无请求值就标未知，不倒推，不迁移原扣费入口。
+- **三线**　[#2220](https://github.com/oZlUche/packsoudc/pull/2220) 共用侵蚀随机流时只认隔离副本实走，单效果才给预测。[#2222](https://github.com/oZlUche/packsoudc/pull/2222) 按生成器摘传送边后的结果核覆盖，直调保留作差异对照。[#2225](https://github.com/oZlUche/packsoudc/pull/2225) 的手绘图往返交[检验线](../qa/未解决区/QA-Entrust-Coverage.md#handoff-295)分辨输入限制和真实丢失。接 [#1836](https://github.com/oZlUche/packsoudc/pull/1836) 的待单留言，按表从 MOD-300 开始。
+- **四线**　[#2218](https://github.com/oZlUche/packsoudc/pull/2218) 无冻结键先拒选，空结果保留。只在正式进入事件时按原入口冻结，不在预览补调 set_pending。手抹键后 ensure 现抽仅作旧档风险线索，待找到可达存档再判断。多笔定价沿用末笔展示，演示数据不改正式价格。[#2223](https://github.com/oZlUche/packsoudc/pull/2223) 暂停仍记行为，经验无新增，快照来源与当前信仰分别标明，沿用同池。读回不能唯一配对时留空并标原因，不按行号硬配、不补发。两卡只存开关，不存推导明细。[#2227](https://github.com/oZlUche/packsoudc/pull/2227) 已认领。
+- [#2226](https://github.com/oZlUche/packsoudc/pull/2226) 设计更新不改变角色派单范围。保留此前暂停与原归属。未追加增线请求。
+
 <a id="dispatch292"></a>
 ## 12 月 18 日 · 侵蚀、格阵、赐福与事件池
 
