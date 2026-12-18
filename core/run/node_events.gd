@@ -1592,7 +1592,10 @@ func _defeat(reason: StringName) -> void:
 	defeated.emit(reason)
 
 
+## MOD-313：点用掉 = 这件一次性的事做完了，消费之前「先回地图」留下的暂离标记（走回首访路时还留着，不消费就会在
+## [method RunState._arrived_again] 再弹、再领 / 再交一次）。之后还要再弹的分支（撤离付不起）在这之后照写
 func _visited(node: MapNode) -> void:
+	node.content.erase("revisit_event")
 	if travel != null:
 		travel.mark_visited(node.id)
 	else:
