@@ -1026,8 +1026,8 @@ func standard_craft(id: StringName, mode: String, quote: String = "") -> String:
 	if r == null:
 		return UiText.t("smithy.no_recipe")
 	if StandardCraft.listed(r, items) and not craft_listed(r):
-		return UiText.t("craft.tier_off")     # MOD-13：这一档被工坊开关关了 —— 拿开着时的报价也直接给关闭原因，什么都不动
-	var p := craft_quote(r, mode)     # MOD-13：按工坊开关关好的规则表报价（档关了 = 这一档不开）
+		return UiText.t("craft.tier_off")     # MOD-13：这一档被工作台开关关了 —— 拿开着时的报价也直接给关闭原因，什么都不动
+	var p := craft_quote(r, mode)     # MOD-13：按工作台开关关好的规则表报价（档关了 = 这一档不开）
 	var why := String(p["why"])
 	if StandardCraft.quote_key(p) != quote:
 		if quote == "" and why != "":
@@ -1151,7 +1151,7 @@ func fill_affix(uid: int, quote: String) -> Dictionary:
 	var gate := _workshop_gate(String(fill_quote(uid)["why"]))     # MOD-13：关闭、待选未结先于报价新旧，报价与提交同一句
 	if gate != "":
 		return {"why": gate}
-	var out := AffixFill.submit(meta, uid, quote, items, workshop()["affix"])     # MOD-13：工坊开关关好的规则表
+	var out := AffixFill.submit(meta, uid, quote, items, workshop()["affix"])     # MOD-13：工作台开关关好的规则表
 	if String(out["why"]) != "":
 		return out
 	if save_meta():
@@ -1195,7 +1195,7 @@ func transfer_affix(target_uid: int, t: int, source_uid: int, s: int, quote: Str
 	meta.changed.emit()
 	return {"why": UiText.t("refresh.save_failed")}
 
-#region MOD-13 工坊开关接线（[Mod11WorkshopSwitches] / [Mod11WorkshopRules]）
+#region MOD-13 工作台开关接线（[Mod11WorkshopSwitches] / [Mod11WorkshopRules]）
 ## 开发覆盖（替身）：键 workshop.* → 真假；items.affix_lock 是 workshop.first_lock 的旧名。只能关（解析层保证）。
 ## 设置页有 module_switches 时一并读（后读的这份优先）
 var workshop_dev: Dictionary = {}
@@ -1252,8 +1252,8 @@ func process_open(kind: String) -> bool:
 
 
 ## 刷新报价（按钮与直调共用）：原服务报价 + 首次锁位开关。无加工位、首次锁位关时不出指纹
-func refresh_quote(uid: int, slot: int) -> Dictionary:
-	var p := AffixRefresh.plan(meta, uid, slot, items, workshop()["affix"])
+func refresh_quote(uid: int, at: int) -> Dictionary:
+	var p := AffixRefresh.plan(meta, uid, at, items, workshop()["affix"])
 	# 走到选位之后（物品、槽位都有效）才看首次锁位：无加工位时它先于钱尘、候选等原因
 	if not (p["orig"] as Dictionary).is_empty() and int(p["lock"]) < 0 and not workshop_on(Mod11WorkshopSwitches.FIRST_LOCK):
 		p["why"] = UiText.t("refresh.first_lock_off")

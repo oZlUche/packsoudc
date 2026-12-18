@@ -177,7 +177,7 @@ static func _real_entries(recipe: SmithRecipeDef, r: Dictionary) -> Array:
 ## 报价（预览和提交共用，不滚随机、不改任何东西）。[param picks] 给了就按玩家挑的（键 → uid 数组），没给按价值最低补满。
 ## 返回 {why, mode, dust（键 → 件数）, picks（键 → uid 数组）, funds, dust_cost, full_real, roll（会不会送初始词条）, notice（说明一行）,
 ## recipe（配方 id）, op（这份报价成交会是第几次制作）, sid（这次读档的标识）}
-## MOD-13：[param r] = 规则表（默认原表；工坊开关关了某档时宿主传 [method Mod11WorkshopSwitches.rules_for] 的副本）
+## MOD-13：[param r] = 规则表（默认原表；工作台开关关了某档时宿主传 [method Mod11WorkshopSwitches.rules_for] 的副本）
 static func plan(meta: MetaState, recipe: SmithRecipeDef, mode: String, items: ItemDatabase, picks: Dictionary = {}, r: Dictionary = rules()) -> Dictionary:
 	var out := {"why": "", "mode": mode, "dust": {}, "picks": {}, "funds": recipe.funds if recipe != null else 0, "dust_cost": 0,
 		"full_real": false, "roll": false, "notice": "", "held": {},

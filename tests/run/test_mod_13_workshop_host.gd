@@ -1,4 +1,4 @@
-## MOD-13 工坊开关接线：[Mod11WorkshopSwitches] 解析接进 GameFlow 的报价、提交、待选恢复与铁匠铺入口（[method GameFlow.workshop]）。
+## MOD-13 工作台开关接线：[Mod11WorkshopSwitches] 解析接进 GameFlow 的报价、提交、待选恢复与铁匠铺入口（[method GameFlow.workshop]）。
 ## A1：每个键关掉时，入口（[method GameFlow.process_open] / [method GameFlow.craft_listed]）、报价包装与直调提交同判，拒时什么都不动；
 ## 旧名 items.affix_lock 并到 workshop.first_lock；开发覆盖只能关。A2：「刷新付清 → 关新刷新 → 存退选定 → 补槽可用 → 禁转移」及逆序，
 ## 核库存、钱、尘、实例、重发和旧档（开发覆盖不进存档）
@@ -30,7 +30,7 @@ static func run_overrides(t: TestCase) -> void:
 	var f := GameFlow.new()
 	t.eq(f.workshop_overrides(), {}, "没有覆盖：空")
 	f.workshop_dev = {"workshop.fill": false, "map.camp": false, "items.sets": false}
-	t.eq(f.workshop_overrides(), {"workshop.fill": false}, "别的模块键不进工坊")
+	t.eq(f.workshop_overrides(), {"workshop.fill": false}, "别的模块键不进工作台")
 	var cases := [
 		[{"items.affix_lock": false}, false, "只有旧名关：关"],
 		[{"items.affix_lock": true}, true, "只有旧名开：开"],
@@ -271,7 +271,7 @@ static func run_chain_reverse(t: TestCase) -> void:
 
 
 static func run_old_save(t: TestCase) -> void:
-	t.begin("MOD-13 A2 · 旧档：没有任何工坊键的存档照读，默认全开；关开关后存档字节里也没有工坊键")
+	t.begin("MOD-13 A2 · 旧档：没有任何工作台键的存档照读，默认全开；关开关后存档字节里也没有工作台键")
 	var w := _world()
 	var f: GameFlow = w["f"]
 	var g := _reload()
@@ -279,7 +279,7 @@ static func run_old_save(t: TestCase) -> void:
 		t.check(g.workshop_on(key), "%s 默认开" % key)
 	g.workshop_dev = {SW.FILL: false, SW.FIRST_LOCK: false}
 	g.save_meta()
-	t.check(not FileAccess.get_file_as_string(g.meta_path).contains("workshop"), "存档里没有工坊键")
+	t.check(not FileAccess.get_file_as_string(g.meta_path).contains("workshop"), "存档里没有工作台键")
 	t.check(_reload().workshop_on(SW.FILL), "再读：开关没跟着存档走")
 	t.check(f != null, "原流程在")
 	S.cleanup(R.SLOT)

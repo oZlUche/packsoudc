@@ -188,7 +188,7 @@ func selected_group() -> String:
 	return _group
 
 
-## P05-7 回退：加工三项按 affix_rules.process_open（MOD-13：加工坊开关，[method GameFlow.process_open]）收起入口；刷新页在还有待选时照开（好把待选结清）。其余页签不受影响
+## P05-7 回退：加工三项按 affix_rules.process_open（MOD-13：工作台开关，[method GameFlow.process_open]）收起入口；刷新页在还有待选时照开（好把待选结清）。其余页签不受影响
 func group_open(g: String) -> bool:
 	if g == REFRESH:
 		return flow.process_open(AffixRefresh.KIND) or not flow.meta.process_pending.is_empty()

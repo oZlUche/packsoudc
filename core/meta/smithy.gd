@@ -239,7 +239,7 @@ static func can_forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDataba
 ## 354：[param dust] 那几项先用尘补（只补缺的，真材料有几件扣几件），尘和钱、料同一次扣；补的那一格不升品质
 ## 作者 2026-11-27：[param picks] 给了（键 → uid 数组，[method picks_ok]）就只扣挑的那几件；空 = 原来的默认挑法
 ## P05-3：[param standard] = 标准制作（必须带 [param picks]，只扣挑的）：产物记新品质；用了尘的不记「真料打造过」
-## MOD-13：[param craft_rules] = 标准制作规则表（空 = 原表）；工坊开关关档时宿主传关好的副本，清单外的产物照原版记旧品质
+## MOD-13：[param craft_rules] = 标准制作规则表（空 = 原表）；工作台开关关档时宿主传关好的副本，清单外的产物照原版记旧品质
 static func forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatabase, dust: Dictionary = {}, picks: Dictionary = {}, standard: bool = false, craft_rules: Dictionary = {}) -> ItemInstance:
 	if can_forge(meta, recipe, items, dust, standard) != "":
 		return null
