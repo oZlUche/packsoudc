@@ -75,8 +75,8 @@ static func run_write_failed(t: TestCase) -> void:
 	g.meta_path = dir
 	g.meta.runs = 8
 	t.check(not g.save_meta(), "（对照）原档确实写不进")
-	t.check(g.load_slot(2) and g.slot == 2, "（对照）原版 load_slot 仍切过去并报成功")
-	t.eq(int(g.slots.summary(1, c.items)["runs"]), 7, "（对照）第 1 位那 8 局的改动丢了，原版不说")
+	t.check(not g.load_slot(2) and g.slot == 1 and g.meta.runs == 8, "MOD-207 接线后：宿主 load_slot 写不进就不切，8 局留在内存")
+	t.eq(int(g.slots.summary(1, c.items)["runs"]), 7, "第 1 位磁盘仍 7 局（没写成，也没被覆盖）")
 	var h := _two(c, "host2")
 	h.meta_path = dir
 	h.meta.runs = 8
