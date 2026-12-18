@@ -2,6 +2,16 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch261"></a>
+## 12 月 18 日 · 物品估值、宝箱开锁与旧档归集
+
+一线 2 → 3，补 MOD-266。二线 2 → 3，补 MOD-267。三线 0 → 3，补 MOD-261、262、263。四线 1 → 3，补 MOD-264、265。独立储备 5 → 5（261～265 转指定，新增 268～272），已预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。交件与独立验收分列。
+
+- **三线**　[待单记录 31](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7843140920) 为续接，先领 MOD-261。[#2171](https://github.com/oZlUche/packsoudc/pull/2171) 的同刻前生命只按可靠变动记录还原，[#2173](https://github.com/oZlUche/packsoudc/pull/2173) 的倍率需有原规格，[#2176](https://github.com/oZlUche/packsoudc/pull/2176) 旧记录缺派发序号时只分类、不猜伤害归属。缺证标未知，不重跑战斗补历史。快速层结果沿各卡补记。
+- **一线**　[#2157](https://github.com/oZlUche/packsoudc/pull/2157) 的 forge.ready 双语提示可用。出牌槽只显示引用，实际从背包或地面拖动。[#2177](https://github.com/oZlUche/packsoudc/pull/2177) 对未取、手取、回图及断写重试定向通过，留原单待合流再验。多等约 14 帧仅为单次观察，脚本应等叠层就绪并设超时，不能据此认定编译退化。MOD-265 只核附魔使用。MOD-266 按 [#2161](https://github.com/oZlUche/packsoudc/pull/2161) 已交接口取件，不叠加其他存档候选。
+- **二线**　[#2175](https://github.com/oZlUche/packsoudc/pull/2175) 暂按开战前明确启用或开发诊断挂账，沿用候选开关键。未采集的场次战后只能显示已有事件。正式常开前先量同种子长战的耗时、峰值内存和记录条数，核随机流与结果一致。破甲多扣须单列，区分实际扣甲、折算吸收、应落血、实际掉血和过量。证据不足时不给精确值，见[检验移交](../qa/未解决区/QA-Entrust-Coverage.md#handoff-261)。
+- **四线**　[#2169](https://github.com/oZlUche/packsoudc/pull/2169) 保留最高武器决定空间，负层不转出也不倒扣致命，系统、携带、当场分列。[#2172](https://github.com/oZlUche/packsoudc/pull/2172) 首印只启冷却，非元素或原印耗尽也可能耗冷却但不补层，按现行行为记录。窗口净变化可含并发反应，须和实际回响补层分开，无法对应时标未知。两卡只存开关，明细不进正式存档。
+
 <a id="dispatch256"></a>
 ## 12 月 18 日 · 战斗结局、独一道具与地面布局
 
