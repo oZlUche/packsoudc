@@ -53,7 +53,7 @@ A1：07P1 类别偏好与返程发现分开；背包确认原有偏好类别，�
 | `godot --headless --path . --script res://tools/mod_82_prefer.gd` | 权重表 + 同种子命中表 + 关发现 | 0 |
 | `WARN_PORT=6083 bash tools/warnings.sh` | 只有基线 3 条 `bake.gd`，本卡 0（先报的 `call` 参数遮蔽已改名） | 3 |
 | 字集核对 | 无缺字 | — |
-| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 快速层：待补记 | — |
+| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 61768 项 / 447 套件通过；非预期 ERROR 只有基线 5 条子窗口独占 | 1 |
 
 ### 未覆盖 / 待验
 
