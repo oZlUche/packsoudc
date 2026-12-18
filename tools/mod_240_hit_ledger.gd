@@ -89,11 +89,11 @@ static func table() -> String:
 		all_same = all_same and same
 		var tot := lg.totals(1)
 		var per := "" if int(tot["hits"]) == 0 else _n(roundi(float(tot["block"]) / float(tot["hits"])))
-		rows.append("| %s | %s | %s | %s | %d | %s | %s | %s | %s | %s |" % [c[0], ["攻方", "防方"][r.winner] if r.winner in [0, 1] else "平", snappedf(r.duration / 1000.0, 0.01),
+		rows.append("| %s | %s | %s | %s | %d | %s | %s | %s | %s | %s |" % [c[0], ["攻方", "防方"][r.winner] if r.winner in [0, 1] else "平", _n(r.duration),
 			"是" if same else "否", tot["hits"], _n(tot["block"]), per, _n(tot["absorbed"]), _n(tot["hp_lost"]), _n(tot["overkill"])])
 		var vic := lg.of_victim(1)
 		for i in mini(3, vic.size()):
-			samples.append(_hit("%s 第 %d 击（%ss）" % [c[0], i + 1, snappedf(float(vic[i]["t"]) / 1000.0, 0.01)], vic[i]))
+			samples.append(_hit("%s 第 %d 击（%ss）" % [c[0], i + 1, _n(vic[i]["t"])], vic[i]))
 	rows.append_array(["", "## 整场前三击明细", "",
 		"| 情形 | 入伤 | 格挡 | 庇护 | 最终 | 穿透 | 护甲 前 → 后 | 吸收 | 血 前 → 后 | 扣血 | 过量 | 治疗 |",
 		"|---|---|---|---|---|---|---|---|---|---|---|---|"])
