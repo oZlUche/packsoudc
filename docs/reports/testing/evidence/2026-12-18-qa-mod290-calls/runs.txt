@@ -1,0 +1,72 @@
+# MOD-290 诊断包调用关系 · 运行记录（fix-04）
+
+Godot 4.7.1.stable.official.a13da4feb，HOME=TMPDIR 隔离。基线 #1838 collab/mod-10-settle-r1 69aabfad4。种子 41（先抽一次）、30 秒。
+
+## 修复前（battle_input_codec.gd 取 69aabfad4，测试取本分支）：bash tools/test.sh test_qa_mod290，退出 1，失败 13 / 31
+```
+  ✗ 正常编译的测试定义 / 在我方：读回的调用关系
+      期望: [[[3, 0, true], [4, 3, false]], [[11, 0, false], [12, 0, false]]]
+      实际: [[[3, 0, false], [4, 0, false]], [[11, 0, false], [12, 0, false]]]
+  ✗ 正常编译的测试定义 / 在我方：重跑同原战斗（事件、胜方、时长、余血）
+      期望: {  }
+      实际: { "field": "event", "index": 1, "want": "6000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:960000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "got": "5000|0|item_fired|{\"args\":[\"s:uid\",\"i:3\",\"s:ready_at\",\"i:10000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:1\"],\"type\":\"Dictionary\"}" }
+  ✗ 正常编译的测试定义 / 在我方：第二轮重跑同原战斗
+      期望: {  }
+      实际: { "field": "event", "index": 1, "want": "6000|1|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:960000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "got": "5000|0|item_fired|{\"args\":[\"s:uid\",\"i:3\",\"s:ready_at\",\"i:10000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:1\"],\"type\":\"Dictionary\"}" }
+  ✗ 正常编译的测试定义 / 在对方：读回的调用关系
+      期望: [[[13, 0, false], [14, 0, false]], [[3, 0, true], [4, 3, false]]]
+      实际: [[[13, 0, false], [14, 0, false]], [[3, 0, false], [4, 0, false]]]
+  ✗ 正常编译的测试定义 / 在对方：重跑同原战斗（事件、胜方、时长、余血）
+      期望: {  }
+      实际: { "field": "event", "index": 1, "want": "6000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:960000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "got": "5000|1|item_fired|{\"args\":[\"s:uid\",\"i:3\",\"s:ready_at\",\"i:10000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:1\"],\"type\":\"Dictionary\"}" }
+  ✗ 正常编译的测试定义 / 在对方：第二轮重跑同原战斗
+      期望: {  }
+      实际: { "field": "event", "index": 1, "want": "6000|0|resource_changed|{\"args\":[\"s:key\",\"s:stamina\",\"s:delta\",\"i:-40000\",\"s:reason\",\"s:cost\",\"s:current\",\"i:960000\",\"s:max\",\"i:1000000\"],\"type\":\"Dictionary\"}", "got": "5000|1|item_fired|{\"args\":[\"s:uid\",\"i:3\",\"s:ready_at\",\"i:10000\",\"s:kind\",\"s:auto\",\"s:root\",\"i:1\"],\"type\":\"Dictionary\"}" }
+  ✗ 仅测试手设 / 在我方：读回的调用关系
+      期望: [[[5, 6, false], [6, 0, true]], [[15, 0, false], [16, 0, false]]]
+      实际: [[[5, 0, false], [6, 0, false]], [[15, 0, false], [16, 0, false]]]
+  ✗ 仅测试手设 / 在我方：重跑同原战斗（事件、胜方、时长、余血）
+      期望: {  }
+      实际: { "field": "winner", "want": 1, "got": 0 }
+  ✗ 仅测试手设 / 在我方：第二轮重跑同原战斗
+      期望: {  }
+      实际: { "field": "winner", "want": 1, "got": 0 }
+  ✗ 仅测试手设 / 在对方：读回的调用关系
+      期望: [[[17, 0, false], [18, 0, false]], [[5, 6, false], [6, 0, true]]]
+      实际: [[[17, 0, false], [18, 0, false]], [[5, 0, false], [6, 0, false]]]
+  ✗ 仅测试手设 / 在对方：重跑同原战斗（事件、胜方、时长、余血）
+      期望: {  }
+      实际: { "field": "winner", "want": 0, "got": 1 }
+  ✗ 仅测试手设 / 在对方：第二轮重跑同原战斗
+      期望: {  }
+      实际: { "field": "winner", "want": 0, "got": 1 }
+  ✗ 有调用：只写调用方的 calls 与被调方的 stopped
+      期望: 2
+      实际: 0
+```
+
+## 修复后：bash tools/test.sh test_qa_mod290 → 31 项通过，退出 0
+
+## 相关套件：bash tools/test.sh --related test_qa_mod290 test_diag_pack test_p04_call test_battle_experience test_canteen_355 test_element_body_426 test_compile_golden test_layering，退出 0
+```
+只跑含「test_qa_mod290、test_diag_pack、test_p04_call、test_battle_experience、test_canteen_355、test_element_body_426、test_compile_golden、test_layering」的套件：9 个
+  8938.3 ms  12 项  res://tests/test_layering.gd
+  5521.9 ms  254 项  res://tests/meta/test_canteen_355.gd
+  1358.6 ms  90 项  res://tests/battle/test_battle_experience.gd
+  1183.4 ms  36 项  res://tests/battle/test_compile_golden.gd
+  908.6 ms  6 项  res://tests/run/test_p04_call_run.gd
+跳过 0，未覆盖 0
+通过  719 项断言，9 个套件，耗时 21520 ms
+SCRIPT ERROR 数量 0
+```
+
+## 快速档：bash tools/test.sh，退出 0
+```
+跳过 0，未覆盖 0
+通过  62781 项断言，461 个套件，耗时 1182820 ms
+SCRIPT ERROR 数量 0
+非预期 ERROR 数量 0
+EXIT=0
+```
+
+## 静态警告（tools/warnings.sh，sleep 改 25 的临时副本）：共 0 条
