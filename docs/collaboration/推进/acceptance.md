@@ -2,6 +2,11 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch176"></a>
+## 12 月 18 日 · 发布后认领与接续
+
+四线 MOD-168 [#2058](https://github.com/oZlUche/packsoudc/pull/2058) 已认领，2 → 3，补 MOD-176。其余各线待接均为 3。独立储备 3 → 2，预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。新增卡只指定，原接线与检验分工不变。[#2047](https://github.com/oZlUche/packsoudc/pull/2047) 已补分列设置写入与当局生效，99 项为开发自测，正式接入另核。
+
 <a id="dispatch172"></a>
 ## 12 月 18 日 · 危险敌人、提示、存档与场次识别
 
