@@ -2,6 +2,20 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch177"></a>
+## 12 月 18 日 · 百科、科技目标、规则卡、修复提示、委托与增益
+
+一线 3。二线 2 → 3，补 MOD-178。三线 0 → 3，补 MOD-177、179、180。四线 1 → 3，补 MOD-181、182。独立储备 2 → 3，新增 MOD-183～185，预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。补证沿用原卡，不增加待接数，不中断当前认领。
+
+- **一线工坊 [#1919](https://github.com/oZlUche/packsoudc/pull/1919)**　已有入口、界面和测试变更，按原卡等 A1、A2 证据。以下交件均为独立候选，正式接入由一线处理。二线 [#2052](https://github.com/oZlUche/packsoudc/pull/2052) 报告全量自测 62,316 项，不替代独立验收。
+- **二线 MOD-162 [#2063](https://github.com/oZlUche/packsoudc/pull/2063)**　头 3f678e361 的工作记录已交件，PR 简报仍写编码中。正式续玩显式传当前设置，缺参拒绝，空表按默认。工具保留原 from_dict 回退。历史回放优先原快照，旧档缺键但 paused_modules 已记停用就沿用并标来源，两者都缺才取默认。恢复清单供诊断，不加确认或逐项弹窗。
+- **三线 MOD-172 [#2060](https://github.com/oZlUche/packsoudc/pull/2060)**　danger.advanced_pool 先作开发覆盖，不加玩家开关。新局在候选可选段持久化替换回报和提交凭据。旧档节点标记只能证实已有替换，缺失统计记未知，不重抽。池合法但无合适敌人也记一次完成，过期计划或缺必需服务不记成功。
+- **三线 MOD-173 [#2062](https://github.com/oZlUche/packsoudc/pull/2062)**　每个真实成功动作各记一次，提示开时通知订阅者，是否重显按 coach_done 判。拖入、双击与一键入库同属 store，同次入库沿用业务序号，重报不发。去重凭据按档持久化，保留必要序号和未决项，不无限追加。写失败按下项处理。
+- **四线 MOD-169 [#2061](https://github.com/oZlUche/packsoudc/pull/2061)**　分流关闭或类型错误时直接按主仓规则，货未卸完则包留板。正式接入通过参数控制分流，不临时撤食堂权益。先校验、暂存搬动和教学事实，写成才确认并通知。失败只撤本次，保留原板位置、朝向和仓库状态。同号重放，新号重查，零搬入不为该操作写盘或记动作。原卡请补实际写错和同档重试对照，区分只读预拒与写入失败。
+- **四线 MOD-168 [#2058](https://github.com/oZlUche/packsoudc/pull/2058)**　重复批次只回放。按档、局、来源种类、点、场次和稳定 UID 集合核对，不单用已推进的 loot_commits。搜索件保留 search，尸体件保留 loot。原卡要求保留搜索件朝向，原并箱若旋转，需在原卡列出差异并补保向对照，不能只记 rotated 算通过。不改正式并箱规则。economy 置空只证明模拟分支。
+- **三线补证 [#2053](https://github.com/oZlUche/packsoudc/pull/2053)**　[独立进程读回](https://github.com/oZlUche/packsoudc/blob/20f3d58dc3b0900dbe3dd5b9af5362065ba6b894/docs/collaboration/推进/工作中/claude-3/MOD-166-evidence/readback.md) 两轮分别读到一场和两场，读进程均退出 0，统计摘要未变。可比项无差异，仍缺时间、章节和部分增益定义。写进程退出 134，沿原工具问题追踪，不算完整恢复或全过。
+- **三线 MOD-175 [#2064](https://github.com/oZlUche/packsoudc/pull/2064)**　[第 19 次续单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7834218701)仍属原线程。秒杀可占一个去重序号，明确标 smite，保持原玩法不算正常战斗、不耗魔晶石，不凭该序号增加战斗次数或奖励。开账前旧收据只保留，不按后来步数补认或补发。同步产生且唯一匹配才认领。正式接入账本与局档同次写，单文件只作候选对照，失败重试和跨进程重放须复用持久标识。四次进程退出均 0 的证据覆盖两步各一战。同一步第二战漏记仅构造复现，已转[检验线](../qa/未解决区/QA-Entrust-Coverage.md#probe-175)。
+
 <a id="dispatch176"></a>
 ## 12 月 18 日 · 发布后认领与接续
 
