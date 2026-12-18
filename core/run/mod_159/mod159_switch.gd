@@ -19,6 +19,8 @@ const ST_NOOP := "noop"
 const ST_SAVE_ONLY := "save_only"
 const ST_LIVE := "live"
 const ST_PENDING := "pending"
+## pending 的说明键：已保存，待适用局生效
+const WAIT_RUN := "saved_wait_run"
 const ST_WRITE_FAILED := "write_failed"
 
 const WHY_EMPTY := "empty"
@@ -98,6 +100,10 @@ static func apply(flow: GameFlow, mid: StringName, enabled: bool, ticket: Dictio
 		return {"ok": false, "state": ST_REFUSE, "why": now["refuse_why"]}
 	var run := flow.run
 	var key := String(mid)
+	if String(now["predict"]) == ST_NOOP:
+		# 同值且当局已生效：不调原入口、不重写设置文件
+		return {"ok": true, "state": ST_NOOP, "returned": null, "wrote": false, "saved": true, "effective": true, "signals": 0, "load_signals": 0,
+			"setting": flow.module_switches.get(key, null), "status": run.module_status(mid) if run != null else {}, "why": ""}
 	var setting_before: Variant = flow.module_switches.get(key, null)
 	var status_before: Dictionary = run.module_status(mid) if run != null else {}
 	var other_before := others(run, mid)
@@ -159,6 +165,12 @@ static func apply(flow: GameFlow, mid: StringName, enabled: bool, ticket: Dictio
 			bad.append("others")
 		if JSON.stringify(run.mod08) != mod08_before:
 			bad.append("frozen_changed")
+	# 设置保存与当局生效分列：pending = 已保存、待适用局生效（不承诺续玩立即装上）
+	res["wrote"] = true
+	res["saved"] = bool(ret)
+	res["effective"] = String(res.get("state", "")) in [ST_LIVE, ST_NOOP]
+	if String(res.get("state", "")) == ST_PENDING:
+		res["wait"] = WAIT_RUN
 	if not bad.is_empty():
 		res["ok"] = false
 		res["why"] = WHY_CHECK

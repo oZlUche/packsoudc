@@ -10,7 +10,7 @@ func _row(out: Array[String], name: String, f: GameFlow, m: Mod159Run, rid: Stri
 	var lk := m.look(mid, want)
 	var r := m.apply(rid, mid, want, lk["ticket"])
 	var st := f.run.module_status(mid) if f.run != null else {}
-	out.append("| %s | %s → %s | %s | %s | %s | %s | %s | %d | %s |" % [name, mid, "开" if want else "关", lk["predict"], str(r.get("returned", "—")), r.get("state", "—"),
+	out.append("| %s | %s → %s | %s | %s | %s | %s | %s | %d | %s |" % [name, mid, "开" if want else "关", lk["predict"], ("不调" if r.get("returned", null) == null and r.has("returned") else str(r.get("returned", "—"))), r.get("state", "—"),
 		str(f.module_switches.get(String(mid), "—")), String(st.get("reason", "—")) if not bool(st.get("enabled", false)) else "运行中", int(r.get("signals", 0)),
 		"通过" if bool(r.get("ok", false)) else String(r.get("why", ""))])
 
