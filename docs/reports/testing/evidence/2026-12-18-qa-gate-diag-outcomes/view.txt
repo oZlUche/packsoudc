@@ -1,0 +1,56 @@
+===== x30/watchqa.gd
+extends SceneTree
+const S=preload("res://tests/run/flow_support.gd")
+const F=preload("res://tests/run/test_game_flow.gd")
+const B=preload("res://tests/battle/test_battle_experience.gd")
+func _initialize():call_deferred("probe")
+func probe():
+	BattleDiagnostics.enabled=true
+	var f=S.flow(F._content(),"watchqa")
+	for mode in ["skip","drag","combo"]:
+		var r=BattleResult.new()
+		r.winner=0
+		r.duration=10*StatMath.ONE
+		r.log.append(BattleEvent.make(BattleEvent.BATTLE_START,0,-1))
+		for a in [[1,10],[4,30],[4 if mode=="combo" else 6,30],[10,10]]:
+			r.log.append(B._hit(a[0],1,a[1],{"type":"physical"}))
+		var screen=load("res://ui/game/battle_screen.gd").new()
+		screen.screen=GameFlow.Screen.BATTLE
+		screen.flow=f
+		screen.font=UiPalette.cjk_font()
+		root.add_child(screen)
+		screen.open({"result":r,"won":true,"battle_id":mode})
+		var v=screen.view()
+		var tl=v.timeline()
+		tl.size.x=900
+		v.seek(2.0)
+		print(mode," before=",v.now())
+		if mode=="skip":v.skip_to_end()
+		else:
+			var mb=InputEventMouseButton.new()
+			mb.button_index=MOUSE_BUTTON_LEFT
+			mb.pressed=true
+			mb.position=Vector2(tl.x_of(2.0),5)
+			tl._gui_input(mb)
+			var mm=InputEventMouseMotion.new()
+			mm.position=Vector2(tl.x_of(8.0),5)
+			tl._gui_input(mm)
+			mb.position=mm.position
+			mb.pressed=false
+			tl._gui_input(mb)
+		var rec=screen._viewing.to_dict()
+		var w=BattleExperience.decisive_window(r)
+		print("after=",v.now()," events=",screen._viewing.events," range=",w," shown=",BattleExperience._shown(w,rec))
+		screen._close_viewing()
+		screen.free()
+	quit()
+===== watchqa.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+skip before=2.0
+after=10.001 events=[{ "kind": "start", "wall": 0.0, "sim": 0.0, "speed": 1.0, "playing": true }, { "kind": "seek", "wall": 0.0, "sim": 2.0, "to": 2.0 }, { "kind": "skip", "wall": 0.002, "sim": 10.001 }, { "kind": "reveal", "wall": 0.008, "sim": 10.001 }] range={ "side": 1, "start": 4.0, "end": 6.0, "share": 0.75, "total": 80.0 } shown={ "skipped": false, "speed": 1.0, "display_sec": 2.0 }
+drag before=2.0
+after=8.000000281268 events=[{ "kind": "start", "wall": 0.0, "sim": 0.0, "speed": 1.0, "playing": true }, { "kind": "seek", "wall": 0.0, "sim": 2.0, "to": 2.0 }, { "kind": "seek", "wall": 0.002, "sim": 2.000000070317, "to": 2.000000070317 }, { "kind": "seek", "wall": 0.004, "sim": 8.000000281268, "to": 8.000000281268 }] range={ "side": 1, "start": 4.0, "end": 6.0, "share": 0.75, "total": 80.0 } shown={ "skipped": false, "speed": 1.0, "display_sec": 2.0 }
+combo before=2.0
+after=8.000000281268 events=[{ "kind": "start", "wall": 0.0, "sim": 0.0, "speed": 1.0, "playing": true }, { "kind": "seek", "wall": 0.0, "sim": 2.0, "to": 2.0 }, { "kind": "seek", "wall": 0.002, "sim": 2.000000070317, "to": 2.000000070317 }, { "kind": "seek", "wall": 0.004, "sim": 8.000000281268, "to": 8.000000281268 }] range={ "side": 1, "start": 4.0, "end": 4.0, "share": 0.75, "total": 80.0 } shown={ "skipped": false, "speed": 1.0, "display_sec": 0.0 }
+exit=0
