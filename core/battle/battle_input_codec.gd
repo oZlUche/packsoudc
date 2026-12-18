@@ -1,6 +1,6 @@
 ## 平衡检测方案（2026-11-10）§5.1：[CombatantSpec] 和普通值之间来回换，给战斗诊断包（[BattleDiagPack]）用。
 ##
-## 只编结算内核读的东西：生命、属性（基础 / 加算 / 乘算三份）、规则、标签、连结、装载、轴层数、免疫、只吃哪种伤害、坚持秒数、套装规则。
+## 只编结算内核读的东西：生命、属性（基础 / 加算 / 乘算三份）、规则、标签、连结、装载、调用关系（calls / stopped）、轴层数、免疫、只吃哪种伤害、坚持秒数、套装规则。
 ## 回放用的棋盘与常驻格说明（[member CombatantSpec.board]、[member CombatantSpec.passives]）不编：结算内核不读。
 ## 规则是资源（[AbilityRule] 及其触发、频率、效果子资源）：编的时候按实例去重、深拷贝内置的子资源，放进 [param rules] 那张表，
 ## 物品只记下标；外部资源文件（buff 定义等）照旧按路径引用 —— 换了构建、那份文件改了，复现就该对不上，这是想要的
@@ -14,11 +14,16 @@ const FORMAT := 1
 static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictionary) -> Dictionary:
 	var items: Array = []
 	for it in spec.items:
-		items.append({
+		var row := {
 			"uid": it.source_uid, "def_id": it.def_id, "tags": it.tags.duplicate(), "stats": stats_to(it.stats),
 			"rules": _rule_ids(it.rules, rules, index), "linked": it.linked_uids.duplicate(), "attached": it.attached.duplicate(true),
 			"loaded": it.loaded.duplicate(true), "power_mult": it.power_mult,
-		})
+		}
+		if it.calls != 0:     # P04-4 调用关系（MOD-290）：没有调用的包字节不变
+			row["calls"] = it.calls
+		if it.stopped:
+			row["stopped"] = true
+		items.append(row)
 	var out := {
 		"format": FORMAT, "max_hp": spec.max_hp, "undying_sec": spec.undying_sec, "immune_buffs": spec.immune_buffs.duplicate(),
 		"only_damage_type": spec.only_damage_type, "element_body": String(spec.element_body), "element_body_taken": spec.element_body_taken,
@@ -68,6 +73,8 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 		for l in row.get("loaded", []):
 			it.loaded.append((l as Dictionary).duplicate(true))
 		it.power_mult = int(row.get("power_mult", StatMath.ONE))
+		it.calls = int(row.get("calls", 0))     # P04-4（MOD-290）：老诊断包没有 = 不调用、不停手（不猜丢掉的关系）
+		it.stopped = bool(row.get("stopped", false))
 		spec.add(it)
 	spec.set_rules = _rules_at(d.get("set_rules", []), rules)
 	for u in d.get("fed_uids", []):
