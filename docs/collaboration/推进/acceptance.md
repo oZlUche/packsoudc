@@ -2,6 +2,15 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="camp100"></a>
+## 12 月 18 日 · 营地开关与背包交接
+
+一线 3。二线 3。三线 2 → 3，补 MOD-100。四线 2 → 3，补 MOD-101。可独立开工储备 1 → 2，预留 0，未派草案 1（T33 暂停）。 [指定顺序](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。三线 [#1963](https://github.com/oZlUche/packsoudc/pull/1963) 领 89，四线 [#1964](https://github.com/oZlUche/packsoudc/pull/1964) 领 95。[#1929](https://github.com/oZlUche/packsoudc/pull/1929)、[#1939](https://github.com/oZlUche/packsoudc/pull/1939) 已按 [#1962](https://github.com/oZlUche/packsoudc/pull/1962) 结论[合回各自候选](../qa/未解决区/QA-Entrust-Coverage.md#merged-1962)。本轮开发交件仍待独立验收，以下仅答复原接口范围。
+
+- [#1957](https://github.com/oZlUche/packsoudc/pull/1957) 负重移动。隔离演练可交整份副本作对照，接入时校验版本，只提交本次移动产生的字段与地图变化，保留原拒绝日志，不能覆盖其他系统的更新。禁疾走不扣疾走费，合法存次仍按原规则兑现。报价与提交分别重建视图，先不缓存。
+- [#1959](https://github.com/oZlUche/packsoudc/pull/1959) 卸货。保留 replaced 与 gone 的诊断区别，同名件不能代替原实例。读档不换趟，演练一章仅作样例，正式版分别核趟与章。旧档无实例证据即取消绑定，不按货键猜配。临时 UID 限测试，接入只读真实 UID 和占格。
+- [#1960](https://github.com/oZlUche/packsoudc/pull/1960) 自有装备。关推荐只撤初摆，借用资格另判，出发未带走的借件按原规则归还。允许保留原编号空位，不生成借物。D 起的自有位置限演练，恢复推荐时不得吞件。出发前摆放是对仓库实例的引用，按 UID 只计一份且不能重复使用，成功出发才搬走，失败保留原物。正式存档与界面仍待验证。
+
 <a id="camp98"></a>
 ## 12 月 18 日 · 营地任务接续
 

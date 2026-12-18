@@ -308,7 +308,7 @@ MOD-03 A2 的增长、其他候选清理和原有跨章等范围沿本单继续�
 
 | 唯一负责人 | 当前项 → 后续分项 | 唯一修复分支 → PR 目标 |
 |---|---|---|
-| fix-05 | [#1939](https://github.com/oZlUche/packsoudc/pull/1939) 已独立通过，待合回 → [P2 MOD-46 战斗锁](#light-lock) #1898 `c6b6751fc` | `fix/QA-Entrust-Coverage-mod46-lock-r1` → `collab/mod-46-lightstep-growth-r1` |
+| fix-05 | [#1939](https://github.com/oZlUche/packsoudc/pull/1939) [已合回](#merged-1962) → [P2 MOD-46 战斗锁](#light-lock) #1898 `c6b6751fc` | `fix/QA-Entrust-Coverage-mod46-lock-r1` → `collab/mod-46-lightstep-growth-r1` |
 | fix-06 | 45 暂停，不阻塞后续 → [P2 MOD-58 缺件回耐](#lean58) #1909 `8a4f5dc03` | `fix/QA-Entrust-Coverage-mod58-lean-r1` → `collab/mod-58-scurry-feint-r1` |
 | fix-04 | 25 返修 → [MOD-56 测试夹具](#partial56) #1906 `b68733b2f` | `fix/QA-Entrust-Coverage-mod56-fixture-r1` → `collab/mod-56-ambush-seize-r1` |
 | fix-02 | [#1930](https://github.com/oZlUche/packsoudc/pull/1930) 已合回 #1913 → [P2 MOD-52 借势战斗锁](#momentum52) #1913 `b5f371120` | `fix/QA-Entrust-Coverage-mod52-lock-r1` → `collab/mod-52-momentum-rest-r1` |
@@ -338,8 +338,18 @@ GitHub 已回读 merged，合并与目标头均为 [6b29781b0de8275041aca46fde29
 <a id="qa-1959"></a>
 ## 12 月 18 日 · 行动设置与轻步战斗锁独立通过
 
-[报告与日志](../../../reports/testing/2026-12-18-qa-choice-light.md)。以下两项由 fix-05 交件，均待合回各自目标后核对实际树，不再认领，不作整单归档或阶段放行。
+[报告与日志](../../../reports/testing/2026-12-18-qa-choice-light.md)。以下两项由 fix-05 交件，[已合回原目标且树一致](#merged-1962)，不再认领，不作整单归档或阶段放行。
 
 - [MOD-47](#qa-1901) [#1929](https://github.com/oZlUche/packsoudc/pull/1929) 代码 `62af2f39c`、整理 `6313a2cfd`、送测 `f4fe16b42` → #1888 `21f979390`。恢复阶段原 34 处失败全部消失。已付偷取保留选物，禁用后不能再扣次。
 - [MOD-46](#light-lock) [#1939](https://github.com/oZlUche/packsoudc/pull/1939) 代码 `ea88ddd50`、送测 `461ab6c36` → #1898 `c6b6751fc`。原六处失败全部消失，反复拒绝不推进随机流，战后只领一次。
 - MOD-52 #1930 合回 #1913 的 `6b29781b0` 与送测头 `7aafe7ff0` 树一致，沿用原验收。按[派单范围更新](../../推进/acceptance.md#role-scope)，未认领的园丁 MOD-45 保留证据、暂停接取，不自动接续。
+
+<a id="merged-1962"></a>
+## 12 月 18 日 · 主线回读 MOD-47 与 MOD-46
+
+依据 [#1962](https://github.com/oZlUche/packsoudc/pull/1962) 的[独立报告](../../../reports/testing/2026-12-18-qa-choice-light.md)与[原始日志](../../../reports/testing/evidence/2026-12-18-qa-choice-light/results.txt)，核对上方原单和实际改动后按送测头合回。GitHub 两项均为 merged，目标头均指向下列合并提交。逐项对比送测头只多一个合并提交，文件差异均为零。
+
+- [#1929](https://github.com/oZlUche/packsoudc/pull/1929) 行动设置跨版恢复。独立送测头 `f4fe16b42d5ea672c05a9ee2614726225aff82a2`，原目标 `collab/mod-47-choice-ledger-r1`，合并提交 [14c1dcce9a6e18f8334fefa3cc0f91f0fc0f113f](https://github.com/oZlUche/packsoudc/commit/14c1dcce9a6e18f8334fefa3cc0f91f0fc0f113f)。
+- [#1939](https://github.com/oZlUche/packsoudc/pull/1939) 轻步战斗锁。独立送测头 `461ab6c36359659bfcddc15dac08d5fb887b75a0`，原目标 `collab/mod-46-lightstep-growth-r1`，合并提交 [883c8a13b7aea0a7f3bf012025cf23948f9365d8](https://github.com/oZlUche/packsoudc/commit/883c8a13b7aea0a7f3bf012025cf23948f9365d8)。
+
+两项巡检共用此记录。仅关闭上述两项候选修复，未合开发 PR，未覆盖正式宿主和阶段全量，原单其他范围保留。
