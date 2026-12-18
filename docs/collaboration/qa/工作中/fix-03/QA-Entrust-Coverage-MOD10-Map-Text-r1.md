@@ -8,4 +8,4 @@
 - 分支：fix/QA-Entrust-Coverage-MOD10-Map-Text-r1，仅回 collab/mod-10-settle-r1；不带入 #2221、#2225 及其他开发候选
 - 范围：MapGridText（render / parse）及其测试、证据；不扩格式，不改编辑器其他路径
 - 交接点：PR → 自测 → 待检验线独立复测；不合并
-- 状态：已认领
+- 状态：已交修（代码 a297814e9），[简报](../../../推进/2026-12-18-claude-QA-Entrust-Coverage-MOD10-Map-Text.md)，待检验线独立复测
