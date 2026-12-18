@@ -621,3 +621,10 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 接[原失物记录](#qa-forge-2128)与[移交](#handoff-237)。[报告及日志](../../../reports/testing/2026-12-18-qa-forge-237-retreat.md)。
 - [#2157](https://github.com/oZlUche/packsoudc/pull/2157) `fc5839d9d28a163a2de969958983fb598dcc570c` 独立复验，未取、手取和回图均在再次保存前读两次，每次三件已扣、炉已熄、唯一铸牌继承 33。断写保留三件及未熄炉，恢复后重试无复制。251 断言通过。候选未合流，保留原单待接入复核，未放行。出牌槽为引用，实际从背包或地上拖，未验完整附魔。
 - #1838 种子 7 游侠剩 1 活力，从 16 转往 22 或经 18 搜索后撤离，余额分别 432、420，继续挑战的旧对照为 408。[生命上限回放](#handoff-248)待测。
+
+<a id="handoff-261"></a>
+## 12 月 18 日 · MOD-240 破甲时应落血与过量待复现
+
+[二线候选 #2175](https://github.com/oZlUche/packsoudc/pull/2175) 的[逐击账](https://github.com/oZlUche/packsoudc/blob/06cdd22789df514a986d9015bec2bb4cd2bec374/core/run/mod_240/mod240_hit_ledger.gd) 从最终伤害直接减实际扣甲。[原管线](https://github.com/oZlUche/packsoudc/blob/c986f411a8bd9e5204ff26a802deb6fc55b8dfbd/core/battle/damage/damage_resolver.gd) 则按放大后的伤害比例折算。仅静态发现，待检验线独立复现，尚无证据表明实际战斗扣血错误。
+
+取无格挡、庇护、转疗、坚持及其他修正的普通可吸收包，最终伤害 10、破甲 +50%、护甲 6。放大后 15，实扣甲 6，折算吸收 floor(6 × 10 / 15) = 4，破甲额外扣甲 2，应落血 6。分别从生命 20 和 5 起，预期实际掉血 6 和 5，过量 0 和 1。候选公式会给应落血 4。请对照不破甲、足甲、零甲、穿透，保留逐包输入、原日志、资源差和候选明细。若复现，按本单跟进候选的显示计算，勿改战斗结算。
