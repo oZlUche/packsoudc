@@ -2,6 +2,16 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch212"></a>
+## 12 月 18 日 · 战斗记录复验、背包操作与仓库整理
+
+一线认领 MOD-199，5 → 4。二线 2 → 3，补 MOD-215。三线 0 → 3，补 MOD-212、213、214。四线 1 → 3，补 MOD-216、217。独立储备 2 → 3，新增 MOD-218、219、220，预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。候选交件和独立验收分开统计。
+
+- **一线**　[#2093](https://github.com/oZlUche/packsoudc/pull/2093) 已交，路线五胜、五条回放与五条统计是开发结果。追踪开启的写进程退出 134 仍单列，已交[原单复核](../qa/未解决区/QA-Entrust-Coverage.md#probe-2093)。[#2105](https://github.com/oZlUche/packsoudc/pull/2105) 仍按指定 c554a8cb3 取件，[#2065](https://github.com/oZlUche/packsoudc/pull/2065) 后续只更新记录。接 207 → 27 → 29 → 211。
+- **二线**　[#2106](https://github.com/oZlUche/packsoudc/pull/2106) 按工作记录计候选交件。收费预设缺定义拒绝整单并列缺件，不按零价成交。实际携款少于所选金额时在原出发页说明扣费和余额。调价后刷新报价，由玩家在原入口重新确认，不能按旧请求自动扣新价。不加战中操作。接 200 → 208 → 215。
+- **三线**　[#1836](https://github.com/oZlUche/packsoudc/pull/1836) 为原线续接。[#2104](https://github.com/oZlUche/packsoudc/pull/2104) 无局号时不能仅凭同分认作同一局，也不能把旧预览失效当成重启后能去重。[#2107](https://github.com/oZlUche/packsoudc/pull/2107) 延续原计分，宝箱若走非独立 search_opened 则本节点首次计一次，独立发掘不计。[#2109](https://github.com/oZlUche/packsoudc/pull/2109) 保留 incomplete，去向不全时停止本次结算提交，保留原板和可恢复的局档，不落结算标记、不重复发钱。沿原规则腾位后重算，不擅加补偿。接 212 → 213 → 214。
+- **四线**　[#2100](https://github.com/oZlUche/packsoudc/pull/2100) 同档同请求重试按入库后只补存、入库前重做、其余待核处理。每次进基地可生成新号，未决旧请求先核对，回执随档。reward.pending_notice 默认开且只管提醒。救援空页由 214 独立处理。[#2108](https://github.com/oZlUche/packsoudc/pull/2108) 依档、局、地图版本和内容核一次，沿用同侧清除、对侧按资格重标。允许复用原规则，预演用独立局副本，不让真实局观察到替换。落点不符标 check 并阻止再次提交，不在已发事件后仅回卷地图。[#2090](https://github.com/oZlUche/packsoudc/pull/2090) 按首次捕获身份的补件另验。[#2110](https://github.com/oZlUche/packsoudc/pull/2110) 在手，接 210 → 216 → 217。
+
 <a id="dispatch204"></a>
 ## 12 月 18 日 · 读档保护、遭遇设置与物品保全
 
