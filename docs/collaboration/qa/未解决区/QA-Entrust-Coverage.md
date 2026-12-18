@@ -607,3 +607,10 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 - **P2 · MOD-232** [#2142](https://github.com/oZlUche/packsoudc/pull/2142) 线索，宿主 #1838 c986f411a 已复现。横放火焰晶石跨两把魔法杖，后放右杖设不参战，预期左杖亮。实际联动及单杖聚焦仍亮右杖，编译和首击均归左。恢复参战重新一致。影响整备判断，未见双供。建议界面使用参战过滤后的装载归属，接入后核切换与休眠，待修复候选。休眠仅构造，未做像素验收。
 - **MOD-221** [#2143](https://github.com/oZlUche/packsoudc/pull/2143) 1eb6799f1 独立定向通过。四组目标目录确实无法创建和移除，失败后解除限制、回菜单、重启，原档 999 金和 1 件保留。源档写失败当下磁盘仍为 111，恢复写入后才为 999。未与 #2129 合流，暂不归档或放行。
 - #1838 种子 7 防御预设撤离、游侠战败，返营读盘均相符。MOD-237 3ca9006e3 仅认领，铸牌 P1 仍开。
+
+<a id="handoff-248"></a>
+## 12 月 18 日 · 生命上限变化与回放显示待核实
+
+[MOD-244 分支证据](https://github.com/oZlUche/packsoudc/blob/ed9ef30af1a2591ff3ccbfe6ca3a823cba5e5b6b/docs/collaboration/推进/工作中/claude-3/MOD-244-evidence/table.md)（[#2156](https://github.com/oZlUche/packsoudc/pull/2156)，代码 a17516343）在 2 秒时为 80/120，3 秒时为 80/105，日志末值仍为 120，4 秒压到 75/75 后恢复。宿主 [set_max](https://github.com/oZlUche/packsoudc/blob/c986f411a8bd9e5204ff26a802deb6fc55b8dfbd/core/battle/resource_pool.gd) 只在当前量变化时发信号，[回放](https://github.com/oZlUche/packsoudc/blob/c986f411a8bd9e5204ff26a802deb6fc55b8dfbd/ui/battle/battle_view.gd) 从资源事件取上限。静态核查支持日志缺口，玩家实际画面待核。
+
+请在 #1838 c986f411a 核对真实上限下降前后、下一次掉血前的面板值与逐帧日志，再测暂停、跳转及读回。区分只降上限、压低当前值、上限恢复。若可见，沿此单跟进，并对照资源阈值触发次数、伤害、胜负，避免为刷新显示凭空引发额外规则。与 [#2158 双杖显示及存档复验](#qa-232-221) 分开，原铸牌 P1 待 [#2157](https://github.com/oZlUche/packsoudc/pull/2157) 交件。

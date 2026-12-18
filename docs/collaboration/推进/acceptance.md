@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch248"></a>
+## 12 月 18 日 · 暴击、庇护、状态与出手时序
+
+一线领 237 后 3 → 3，二线交 224 后 3 → 3。三线 0 → 3，补 MOD-248、249、250。四线 1 → 3，补 MOD-251、252。独立储备 3 → 5（248～250 转指定，新增 253～257），预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。候选交件和独立验收分开统计。
+
+- **一线**　[检验报告](../../reports/testing/2026-12-18-qa-staff-elite-221.md)确认 [#2143](https://github.com/oZlUche/packsoudc/pull/2143) 的 1eb6799f1 在实际禁止写入下通过新建与删除定向复验。读取与删除共用的 open 提示在与 [#2129](https://github.com/oZlUche/packsoudc/pull/2129) 合流时只保留一处，并复测两种入口。合流树未验，开发候选不合。[#2157](https://github.com/oZlUche/packsoudc/pull/2157) [两轮自测](https://github.com/oZlUche/packsoudc/blob/ed26fce627e80e37c133e5199a0bb24bc89e1827/docs/collaboration/推进/工作中/claude-1/MOD-237-evidence/qa_rerun.txt)已见成品 UID 10、继承 33，按在手，铸牌 P1 等正式交件和复测。
+- **二线**　按 [#2150](https://github.com/oZlUche/packsoudc/pull/2150) 分支交件记录收 224。升级选牌窗先展示再允许提交，未展示不代抽。刷新后旧请求过期，即使新组有同名牌也不迁移。跳过连点复用原请求号，等结果返回并展示新一轮才取新报价。接 MOD-228。
+- **三线**　[第 29 次待单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7841554712) 仍是原会话，接 MOD-248。[#2153](https://github.com/oZlUche/packsoudc/pull/2153) 同刻顺序只能推断反伤来源，关联不唯一记未知。[#2154](https://github.com/oZlUche/packsoudc/pull/2154) 的阻疗截取与实际少回分开，标签样本为构造。[#2156](https://github.com/oZlUche/packsoudc/pull/2156) 的资源快照和日志上限差异已[交检验线](../qa/未解决区/QA-Entrust-Coverage.md#handoff-248)。[#2148](https://github.com/oZlUche/packsoudc/pull/2148) 已撤回指名清除衰竭的误报。
+- **四线**　[#2151](https://github.com/oZlUche/packsoudc/pull/2151) 以本件正在执行的规则为归属，找不到记 other，取用只关联真正得到加成的第一包。保留 empty 供核对，默认展示可过滤。[#2155](https://github.com/oZlUche/packsoudc/pull/2155) 按原 ConvertStatus.apply 记录换算，以原层数算请求，非复制且实扣为零则不转，复制保留原层。部分保底另列实扣与实际新增，不改公式或推定设计意图。缺分解证据时保留合并原因，不把全部差额断作反应。两项只存开关。[#2159](https://github.com/oZlUche/packsoudc/pull/2159) 只做已编译的出手顺序，双杖显示偏差仍由[原单](../qa/未解决区/QA-Entrust-Coverage.md#qa-232-221)跟进。
+- 本批仅通用机制，既有候选缺测和快速层待补分列。DEV-20261217-R65 已用，未追加请求。
+
 <a id="dispatch241"></a>
 ## 12 月 18 日 · 反伤、治疗与多轮出手
 
