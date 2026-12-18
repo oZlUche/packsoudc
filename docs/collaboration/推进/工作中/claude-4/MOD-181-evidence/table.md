@@ -2,6 +2,7 @@
 
 ## 调用点
 
+- buttons：commission page: Mod181Run.buttons(id) decides which keys show (story / note: no pause key)
 - pause：commission page pause key: Mod181Run.look(id, "pause") then confirm(ticket, rid) instead of GameFlow.pause_commission
 - abandon：commission page abandon key: Mod181Run.look(id, "abandon") then confirm(ticket, rid) instead of GameFlow.abandon_commission
 - config：camp.commissions (MOD-05 OFF_KEEP): off / non-bool keep these two old-order actions; take / sync / board stay with MOD-05
