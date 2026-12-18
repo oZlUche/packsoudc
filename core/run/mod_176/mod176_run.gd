@@ -85,9 +85,15 @@ func close() -> Dictionary:
 	var src := int(session["from"])
 	if not went_ok and flow.screen != src:
 		bad.append({"field": "screen", "want": src, "got": flow.screen})
-	var saved := flow.writable() and file_after != file_before
+	# 已读按盘上实际有没有这一项判断；写失败只撤本次已读（内存里去掉这一项），不重复出发、不再调续行
+	var saved := file_after != file_before and Mod176Briefing.disk_has_seen(flow, chapter_id)
+	var reverted := false
+	if added == 1 and not saved:
+		flow.meta.briefing_seen.erase(key)
+		reverted = true
 	var res := {"ok": bad.is_empty(), "why": "" if bad.is_empty() else Mod176Briefing.WHY_CHECK, "shown": true, "def": lk["def"], "alt": lk["alt"],
-		"seen_key": chapter_id, "seen_written": added == 1, "saved": saved, "went": _went, "calls": calls, "screen": flow.screen}
+		"seen_key": chapter_id, "seen_written": added == 1 and saved, "seen_reverted": reverted, "saved": saved, "went": _went, "calls": calls,
+		"screen": flow.screen}
 	if not bad.is_empty():
 		res["check"] = bad
 	session["result"] = res

@@ -125,7 +125,7 @@ static func run_depart_fail(t: TestCase) -> void:
 
 
 static func run_write_failed(t: TestCase) -> void:
-	t.begin("MOD-176 · 写档失败（更新版本的存档只读）：已读只在内存，回执 saved = false，不谎报已存；读回后仍会弹")
+	t.begin("MOD-176 · 写档失败（更新版本的存档只读）：撤本次已读，回执 saved = false，不重复出发；读回后仍会弹")
 	var c := TestSupport.load_content("free_mode", ["events"])
 	var f := _flow(c)
 	f.save_meta()
@@ -133,7 +133,11 @@ static func run_write_failed(t: TestCase) -> void:
 	var m := Mod176Run.attach(f)
 	m.open(c.chapter, _go_real(f, c, true))
 	var r := m.close()
-	t.check(bool(r["seen_written"]) and not bool(r["saved"]), "记了内存、没写成")
+	t.check(not bool(r["seen_written"]) and not bool(r["saved"]) and bool(r["seen_reverted"]), "没写成：撤本次已读")
+	t.check(not f.meta.briefing_seen.has(KEY), "内存里也没有这一项已读")
+	t.eq(m.calls, 1, "续行只一次")
+	var again := m.close()
+	t.check(bool(again.get("replay", false)) and m.calls == 1, "再关 = 回放，不重复出发")
 	f.newer_slot = 0
 	var g := _flow(c, true)
 	t.check(not g.meta.briefing_seen.has(KEY), "读回后没有已读")

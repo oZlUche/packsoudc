@@ -79,5 +79,15 @@ static func look(flow: GameFlow, chapter: ChapterDef, raw_cfg: Variant = null) -
 	return out
 
 
+## 盘上的局外档里有没有这一项已读（读不出 = 没有）
+static func disk_has_seen(flow: GameFlow, key: String) -> bool:
+	var text := FileAccess.get_file_as_string(flow.meta_path) if FileAccess.file_exists(flow.meta_path) else ""
+	var json := JSON.new()
+	if text == "" or json.parse(text) != OK or not (json.data is Dictionary):
+		return false
+	var seen: Variant = (json.data as Dictionary).get("briefing_seen", [])
+	return seen is Array and (seen as Array).has(key)
+
+
 static func meta_file(flow: GameFlow) -> PackedByteArray:
 	return FileAccess.get_file_as_bytes(flow.meta_path) if FileAccess.file_exists(flow.meta_path) else PackedByteArray()
