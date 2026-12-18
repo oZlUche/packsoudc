@@ -4,7 +4,8 @@
 
 - settle：NodeEvents._settle_won call sites (node battle win, search ambush win, hunter win, smite): Mod189Run.settle(node, type, content, ctx) (bounty eligibility / own stream / single route; replay per fight)
 - config：run start and load: Mod189Run.cfg = Mod189Config.from(switches) (loot.bounty, default on, bad value = off for this item only)
-- save：run save: to_dict under key mod189 (receipts per slot@run@node@type@fight)
+- capture：battle won event, first time only: id = Mod189Run.capture(node, type); keep the id with the event and pass it to settle on every re-report
+- save：run save: to_dict under key mod189 (receipts per captured fight id slot@run@node@type#seq; seq kept)
 
 ## 同种子两局对照（左 = 开着本层，右 = loot.bounty 关）
 
