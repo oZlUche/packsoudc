@@ -1087,7 +1087,7 @@ static func _refund_retired_techs(m: MetaState) -> void:
 ## 173：原位放不回的（形状 / 尺寸改了）—— 仓库里按页序找空位、再临时加页；带回的背包先在背包里找空位、再进仓库；
 ## 都不行按价值折进 funds。挪过的、折了的都记进 [param report]
 static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = null, tech_defs: Array = [],
-		report: SaveReport = null) -> MetaState:
+		report: SaveReport = null, pocket: bool = true) -> MetaState:
 	if int(d.get("version", -1)) != SAVE_VERSION:
 		return null
 	var m := MetaState.new(p_rules)
@@ -1223,7 +1223,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 			var tid := IdAliases.item(StringName(String(k)))
 			if int(tk[k]) > 0 and (items == null or items.get_def(tid) != null):
 				m.tickets[String(tid)] = m.ticket_count(tid) + int(tk[k])
-	if items != null:
+	if items != null and pocket:     # MOD-266：正式读档（[method GameFlow.use_slot]）不在这里收，读完核过再按实际拿出来的收、写一次
 		m._pocket_placed()
 	m.canteen = Canteen.from_dict(d.get("canteen", null), items)     # 355：老档没有 = 空的
 	for inst in m.canteen.store.items() + m.canteen.pot.items():

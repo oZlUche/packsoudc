@@ -32,15 +32,15 @@ static func to_text(meta: MetaState) -> String:
 ## [param tech_defs]：科技定义（120）—— 给了就先按进度表算仓库尺寸等派生值再装仓库，见 [method MetaState.from_dict]。
 ## 173：主文件读不出来再试上一份（`.prev`，[member SaveReport.prev_used]）
 static func read(items: ItemDatabase, path: String = DEFAULT_PATH, rules: MetaRules = null, tech_defs: Array = [],
-		report: SaveReport = null) -> MetaState:
+		report: SaveReport = null, pocket: bool = true) -> MetaState:
 	var m: MetaState = null
 	if FileAccess.file_exists(path):
 		backup_before_upgrade(path)
-		m = from_text(FileAccess.get_file_as_string(path), items, rules, tech_defs, report)
+		m = from_text(FileAccess.get_file_as_string(path), items, rules, tech_defs, report, pocket)
 	var prev := AtomicFile.prev_path(path)
 	if m == null and FileAccess.file_exists(prev):
 		var fresh := SaveReport.new() if report != null else null     # 主文件那一遍记下的不算数
-		m = from_text(FileAccess.get_file_as_string(prev), items, rules, tech_defs, fresh)
+		m = from_text(FileAccess.get_file_as_string(prev), items, rules, tech_defs, fresh, pocket)
 		if m != null and report != null:
 			report.clear_items()
 			report.merge(fresh)
@@ -71,7 +71,7 @@ static func backup_before_upgrade(path: String, current_version: int = MetaState
 
 
 static func from_text(text: String, items: ItemDatabase, rules: MetaRules = null, tech_defs: Array = [],
-		report: SaveReport = null) -> MetaState:
+		report: SaveReport = null, pocket: bool = true) -> MetaState:
 	var parsed = JSON.parse_string(text)
 	if not (parsed is Dictionary):
 		push_warning("MetaSave: 存档不是合法的 JSON 对象")
@@ -84,7 +84,7 @@ static func from_text(text: String, items: ItemDatabase, rules: MetaRules = null
 		report.stamp_saved = String(d.get("content_stamp", ""))
 		report.stamp_now = ContentPaths.content_stamp()
 	SaveReconcile.meta(d, items, report)     # 173：删掉 / 改名的道具在这里对账，折的钱进 funds
-	return MetaState.from_dict(d, items, rules, tech_defs, report)
+	return MetaState.from_dict(d, items, rules, tech_defs, report, pocket)
 
 
 static func remove(path: String = DEFAULT_PATH) -> void:
