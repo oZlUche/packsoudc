@@ -1,0 +1,29 @@
+# 起点 15489e4e1（collab/mod-07-run-r1，含 P1 #2016）+ 代码 e6b26ede4，Godot 4.7.1 headless，HOME=TMPDIR 独立目录
+
+## 新测试 tests/run/test_qa_mod07_close_notice.gd（修复后）
+通过  94 项断言，1 个套件
+
+## 变异 1：撤回 countdown_module.gd（= 原缺陷，剩余 == 门槛才提醒）
+失败  11 / 94
+  ✗ step4 / wait4 首次由开转关提醒一次、关后再走不重播、全程一次
+  ✗ 读档前未关、读档后跨过 4 提醒一次
+  ✗ 恢复后跨过 4 提醒一次；暂停恢复后首次跨过提醒一次；已关后暂停恢复不补播
+  ✗ 一步跨过门槛到零提醒一次
+
+## 变异 2：开局 / 读档 / 恢复时不重设基线
+失败  2 / 94
+  ✗ 读档前未关、读档后跨过 2 / 4 提醒一次
+
+## 检验线原探针 clock.gd（2026-12-18-qa-map-spawn-clock-evidence，未改，临时放根目录，不提交）
+step2  after=30 closed=true notices=1；reload=30 move left=29 notices=1；final=0 ends=[time_out] notices=1
+step4  after=28 closed=true notices=1；reload=28 move left=27 notices=1；final=0 ends=[time_out] notices=1   （修前 notices=0）
+wait2  after=30 notices=1；reload 后 29 notices=1；final=0 time_out 一次
+wait4  after=28 notices=1；reload 后 27 notices=1；final=0 time_out 一次                                    （修前 notices=0）
+pause2/pause4  after=32 closed=false notices=0；reload active=false onmap=true
+off    module=<null> clock=100 onmap=true
+
+## 相关套件 bash tools/test.sh --related（含倒计时 / 地图 / HUD / MOD-06 / MOD-07 共 32 套件）
+通过  3721 项断言，32 个套件；SCRIPT ERROR 0；EXIT=0
+
+## 静态警告 tools/warnings.sh（收集器等待改 25 秒的临时副本）
+共 0 条

@@ -1211,3 +1211,4 @@ bash tools/warnings.sh           # 共 0 条
 - 实机：只有云端软件渲染。
 - 负重档（A11 用的测试流程开局没有负重上限）。
 - 两项历史问题（劈心动画、战斗飘字 339 偶发重叠）按 C 不在本 PR 修，等作者决定。
+- QA-Entrust-Coverage MOD-07 关门提醒 r1（fix-06）：跨过关门线也提醒一次，代码 `e6b26ede4`，分支 `fix/QA-Entrust-Coverage-MOD07-Close-Notice-r1` → `collab/mod-07-run-r1`，[简报](2026-12-18-claude-QA-Entrust-Coverage-MOD07-Close-Notice.md)。
