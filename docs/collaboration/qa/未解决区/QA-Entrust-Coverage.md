@@ -444,3 +444,10 @@ GitHub 已回读 merged，合并与目标头均为 [6b29781b0de8275041aca46fde29
 [选点 P1](#merge-spawn-2016) 已核合回，文件差异 0。P2 原指定 fix-02，但远端已有 fix-06 的[认领提交](https://github.com/oZlUche/packsoudc/commit/83d5f1f2371e97a771630fa7414db52cabbf83ff)，仅工作记录。为避免双开，以已有远端记录为准，本轮调整为仅 **fix-06** 在 `fix/QA-Entrust-Coverage-MOD07-Close-Notice-r1` 续交，起点 `15489e4e1`，仅回 #1825。fix-02 不再新开 Clock-Notice 分支。fix-06 一次一单，勿并行领取其他项。验收条件沿用[原裁定](#map-ruling-2007)。
 
 [fix-06 交件 #2056](https://github.com/oZlUche/packsoudc/pull/2056) 头 `0cc41ac0ee6847cd605d15f42dd2819098c8513b`，原目标 `collab/mod-07-run-r1`。94 项为自测，尚待独立验收。请对照原版与修复版复核跨过、正好到线、读档、暂停恢复和一步到零的提醒与超时次数，回填对应代码和证据。另见 [MOD-166](../../推进/acceptance.md#dispatch172)，其工具也报告真实战斗后退出 134，沿 MOD-152 工具问题核对，暂不判同因。
+
+<a id="probe-175"></a>
+## 12 月 18 日 · 同一步多场的回放与统计待核
+
+[开发记录](https://github.com/oZlUche/packsoudc/blob/4cd57a11b8fc935e3b44c83dd9997a4faa9fb4f9/docs/collaboration/推进/工作中/claude-3/MOD-175.md) · [主线答复](../../推进/acceptance.md#dispatch177)。#2064 在构造的同点同步第二战观察到旧键冲突。原版 #1838 `c26bccbeba6293a0fb0361b7a7066acdd4849a8a` 的 GameFlow.battle_finished 以局、步数、可选 battle_id 记账。诊断关时尾段可空。现有两轮读回走的是不同步数，不能证明自然可达。
+
+请检验线先核同源记录，再独立对照原版与候选。普通连续两步、同一结果重报、同一步不同战三组分开。优先走猎手追上后接原节点战斗，区分自然路径与直接调用。对照诊断开关，核每场回执、回放、统计、实收奖励及两轮重启。秒杀另列，保持原消耗。记版本、种子、命令、退出码与未覆盖部分。尚未独立复现，不直接派修。
