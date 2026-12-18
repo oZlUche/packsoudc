@@ -2,6 +2,16 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch204"></a>
+## 12 月 18 日 · 读档保护、遭遇设置与物品保全
+
+一线 3 → 5，新增 MOD-207、211。二线 2 → 3，补 MOD-208。三线 0 → 3，补 MOD-204、205、206。四线 1 → 3，补 MOD-209、210。独立储备 3 → 2，新增 MOD-212、213，预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。候选交件和独立验收分开统计。
+
+- **一线**　[#2093](https://github.com/oZlUche/packsoudc/pull/2093) 已见 2518afb6d 路线记录，五胜对应五条回放与统计，待完整交件和独立复验。[检验线结论](../qa/未解决区/QA-Entrust-Coverage.md#qa-2093-slots)对应两处正式入口，按 199 → 207 → 27 → 29 → 211 顺序接。207 保留 [#2086](https://github.com/oZlUche/packsoudc/pull/2086) 的原档结果，保护不随提示关闭。211 要求真实设置文件生效，[#2072](https://github.com/oZlUche/packsoudc/pull/2072) 的测试注入只作对照。两单均为候选开发，分支和目标不同，不合并整支。
+- **二线**　[#2098](https://github.com/oZlUche/packsoudc/pull/2098) 以工作记录为准。保存退出写失败留在当前界面，可重试，不增「不存退出」。保留新版局档拒写。已退回的未成交货物不再恢复上桌，核钱包与双方库存。后接 195、200、208。
+- **三线**　收到 [#1836](https://github.com/oZlUche/packsoudc/pull/1836) 本次续接说明，[#2094](https://github.com/oZlUche/packsoudc/pull/2094)、[#2097](https://github.com/oZlUche/packsoudc/pull/2097)、[#2099](https://github.com/oZlUche/packsoudc/pull/2099)、[#2101](https://github.com/oZlUche/packsoudc/pull/2101) 均计候选交件。知识沿原迁移规则，只有缺 seen_item_ids 字段才按图鉴补，显式空表保留。章节以预览时稳定标识复核，序号相同不替代，不改变展示顺序。余下问题转原单查证。接 204 → 205 → 206。
+- **四线**　[#2090](https://github.com/oZlUche/packsoudc/pull/2090) 允许独立 loot.bounty，缺省照旧，关项或空池用无额外档副本，已有箱时额外一件仍随战利品。已结战斗数会变，重放不得重算键，沿用事件首次捕获的身份，同点两场不得互吞。[#2096](https://github.com/oZlUche/packsoudc/pull/2096) 只停后续授券，已入账的不回收，关时已结的场次不追补。按档、局、核心点一次。战败随身实物券与已授券分账，照原规则。[#2100](https://github.com/oZlUche/packsoudc/pull/2100) 在手，后接 201、209、210。[#1983](https://github.com/oZlUche/packsoudc/pull/1983)、[#1986](https://github.com/oZlUche/packsoudc/pull/1986)、[#2061](https://github.com/oZlUche/packsoudc/pull/2061) 补件按新代码核，旧全量不外推。
+
 <a id="dispatch202"></a>
 ## 12 月 18 日 · 遭遇开关、章节资格与跨局结算
 
