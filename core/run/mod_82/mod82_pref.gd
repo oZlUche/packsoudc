@@ -60,7 +60,7 @@ static func found(p: P07ScavengerReturnPractice, n: int) -> Array:
 	return out
 
 
-static func _with(p: P07ScavengerReturnPractice, cfg: Mod82Config, call: Callable) -> Dictionary:
+static func _with(p: P07ScavengerReturnPractice, cfg: Mod82Config, act: Callable) -> Dictionary:
 	var e := eff(p, cfg)
 	var n0 := (p.record["batches"] as Array).size()
 	var row: Dictionary = {}
@@ -72,7 +72,7 @@ static func _with(p: P07ScavengerReturnPractice, cfg: Mod82Config, call: Callabl
 				row = r
 				keep = String(row.get("prefer", ""))
 				row["prefer"] = ""
-	var out: Dictionary = call.call()
+	var out: Dictionary = act.call()
 	if blank:
 		row["prefer"] = keep
 	var drawn: Array = []
