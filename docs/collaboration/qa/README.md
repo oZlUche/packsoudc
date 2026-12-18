@@ -1,5 +1,7 @@
 # 检验 · 跨机制排查与修复协作
 
+**[检验线近期顺序](未解决区/README.md#qa-play-priority)** · [玩法优先的巡检安排](检验线接入.md#gameplay-first)
+
 **[12 月 17 日指定接单 · fix-06 领 T14、fix-05 领八牌单位、fix-02 领 T12](未解决区/README.md#dispatch-1756)**。仅本人按指定分支认领。
 
 **[P05 优先与原三线分工](未解决区/README.md#repair-lanes)** · [检验线 Codex 接入指南](检验线接入.md)
