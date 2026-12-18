@@ -31,6 +31,9 @@ static func restore(d: Dictionary) -> Dictionary:
 			for n in ["uid", "shard_uid", "ground_index"]:
 				row[n] = int(row[n])
 			row["at"] = (row["at"] as Array).map(func(v: Variant) -> int: return int(v))
+			for side in ["before", "after"]:
+				if row.get(side) is Dictionary:
+					row[side]["charges"] = int(row[side].get("charges", -1))
 		for it in batch.get("board", []):
 			for n in ["uid", "rot", "charges", "honor"]:
 				it[n] = int(it[n])

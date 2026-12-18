@@ -7,6 +7,12 @@ const T := preload("res://tests/run/test_mod_108_place.gd")
 const T96 := preload("res://tests/run/test_mod_96_gear_commit.gd")
 const P := preload("res://core/run/mod_108/mod108_place.gd")
 
+var _dbv: ItemDatabase = null
+
+
+func _db_of() -> ItemDatabase:
+	return _dbv
+
 
 func _rows(r: Dictionary) -> String:
 	if not r.has("batch"):
@@ -16,7 +22,7 @@ func _rows(r: Dictionary) -> String:
 		return "（无破损）"
 	return "；".join(rows.map(func(x: Dictionary) -> String:
 		var where := "背包(%d,%d)" % [int(x["at"][0]), int(x["at"][1])] if x["result"] == "board" else ("地面第 %d 件" % int(x["ground_index"]) if x["result"] == "ground" else ("原位(%d,%d)" % [int(x["at"][0]), int(x["at"][1])] if x["result"] == "kept" else "没了"))
-		return "%s → %s %s%s · %s → %s" % [x["key"], x["result"], ("碎片 %d %s " % [int(x["shard_uid"]), x["shard"]]) if int(x["shard_uid"]) >= 0 else "", where, x["name_before"], x["name_after"]]))
+		return "%s → %s %s%s · %s → %s" % [x["key"], x["result"], ("碎片 %d %s " % [int(x["shard_uid"]), x["shard"]]) if int(x["shard_uid"]) >= 0 else "", where, P.label(x, _db_of(), "before"), P.label(x, _db_of(), "after")]))
 
 
 func _init() -> void:
@@ -26,6 +32,7 @@ func _init() -> void:
 	for b in P.BLOCKED:
 		out.append("- 宿主需要：%s（%s）" % [b["need"], b["at"]])
 	var db := T._db()
+	_dbv = db
 	out.append_array(["", "## 情形（晶石 A 碎成竖两格碎片、晶石 B 没写换件；都剩 1 次、都供能）", "", "| 情形 | 安置（场@UID → 结果 碎片 位置 · 改名） | 军功 | 地面件数 | 与 MOD-96 原样同 |", "|---|---|---|---|---|"])
 	var cases := [["满包落地（A 下面一格挡着）", true, false, false, {}], ["腾一格（不挡）", false, false, false, {}], ["挡着 + 地面满（容量 1 已占）", true, true, false, {}],
 		["免损背包", true, false, true, {}], ["关耐久 items.wear", true, false, false, {"items.wear": false}]]
@@ -47,14 +54,18 @@ func _init() -> void:
 	out.append("| 关一致提交 items.gear_commit | %s（交原 MOD-08 逐件写） | — | — | — |" % r0["why"])
 
 	out.append_array(["", "## 通知、重放与退回", "", "| 步 | 结果 | 发出 | 背包地面不变 |", "|---|---|---|---|"])
+	var bm := T._board(db, true)
+	var gm := T._ground()
+	var mu: Array = T._go(bm, db, gm, "n0", {}, {"show": false, "send": T96._sender({})})
+	out.append("| 演出关结算 n0 | %s | %d | — |" % [mu[0]["why"] if mu[0]["why"] != "" else "过", int(mu[0]["sent"])])
+	var mu2 := P.settle(bm, db, mu[5], mu[1], mu[2], mu[4], T96._f("n0"), mu[3], {"ground": gm, "send": T96._sender({})})
+	out.append("| 演出开回来再读 n0（不追播，留档 %d 条 muted） | %s | %d（剩 %d） | — |" % [(mu[1]["notices"] as Dictionary).values().filter(func(note: Dictionary) -> bool: return bool(note.get("muted", false))).size(), mu2["why"], int(mu2["sent"]), Mod96Commit.pending(mu[1]).size()])
 	var bon := T._board(db, true)
 	var gon := T._ground()
-	var on: Array = T._go(bon, db, gon, "n1", {}, {"show": false, "send": T96._sender({})})
-	var st := T._state(bon, gon)
-	out.append("| 演出关结算 | %s | %d | — |" % [on[0]["why"] if on[0]["why"] != "" else "过", int(on[0]["sent"])])
 	var box := {}
-	var a1 := P.settle(bon, db, on[5], on[1], on[2], on[4], T96._f("n1"), on[3], {"ground": gon, "send": T96._sender(box, 1)})
-	out.append("| 演出开、第一条回调失败 | %s | %d（剩 %d） | %s |" % [a1["why"], int(a1["sent"]), Mod96Commit.pending(on[1]).size(), str(T._state(bon, gon) == st)])
+	var on: Array = T._go(bon, db, gon, "n1", {}, {"send": T96._sender(box, 1)})
+	var st := T._state(bon, gon)
+	out.append("| 演出开结算 n1、第一条回调失败 | %s | %d（剩 %d） | — |" % [on[0]["why"] if on[0]["why"] != "" else "过", int(on[0]["sent"]), Mod96Commit.pending(on[1]).size()])
 	var bk := Mod108Run.round_trip(Mod108Run.round_trip(on[2]))
 	var c96 := Mod96Run.round_trip(on[5], on[1])
 	var a2 := P.settle(bon, db, c96[0], c96[1], bk, on[4], T96._f("n1"), on[3], {"ground": gon, "send": T96._sender(box)})

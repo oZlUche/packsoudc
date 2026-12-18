@@ -97,7 +97,11 @@ static func run_multi_kept(t: TestCase) -> void:
 	var rows: Array = r["batch"]["rows"]
 	t.eq(rows.map(func(x: Dictionary) -> Array: return [x["uid"], x["result"], x["shard_uid"]]), [[T96.CRYS_A, "kept", -1], [T96.CRYS_B, "kept", -1]], "两件同破，按 UID 序；都留原件")
 	for x in rows:
-		t.check(String(x["name_after"]) != String(x["name_before"]) and String(x["name_after"]).begins_with(db.get_def(StringName(String(x["def"]))).wear.prefix_for(0)), "%d 改名：%s → %s" % [int(x["uid"]), x["name_before"], x["name_after"]])
+		var nb := P.label(x, db, "before")
+		var na := P.label(x, db, "after")
+		t.check(na != nb and na.begins_with(db.get_def(StringName(String(x["def"]))).wear.prefix_for(0)), "%d 显示时翻译：%s → %s" % [int(x["uid"]), nb, na])
+		t.eq(na, P.label(x, db, "after", board.get_item(int(x["uid"]))), "%d 按定义翻译 = 按实例" % int(x["uid"]))
+		t.check(not x.has("name_before") and not x.has("name_after") and (x["before"] as Dictionary).has("def") and int(x["after"]["charges"]) == 0, "%d 只存稳定标识与前后状态" % int(x["uid"]))
 	t.eq([board.get_item(T96.CRYS_A).origin, board.get_item(T96.CRYS_A).charges(), g.item_count()], [Vector2i(1, 0), 0, 1], "A 原位、剩 0；地面还是那一件")
 	var res: Array = _go(_board(db, true), db, _ground(true), "e3x")
 	t.eq(P.row_of(res[2], "e3x", T96.CRYS_B)["result"], "kept", "表现层按场号与 UID 读")
@@ -117,6 +121,24 @@ static func run_free_and_off(t: TestCase) -> void:
 	var b3 := _board(db, true)
 	var r3: Dictionary = _go(b3, db, _ground(), "e6", {"items.gear_commit": false})[0]
 	t.eq([r3["why"], r3["original"]["original"]], [P.PREFIX + P.X_OFF, true], "关一致提交：交原 MOD-08")
+	# dispatch116：关批处理走原逐件后再开回来，同场不双写（原事件账已有）；反过来批处理过的同场关掉再来也不写
+	var cfg_on := T96._cfg()
+	var g3 := _ground()
+	var bb := _board(db, true)
+	var op3 := T96._open(bb, cfg_on, "e6c")
+	var ap3: Array = []
+	var b96c := Mod96Commit.new_book()
+	var bkc := P.new_book()
+	var off1 := P.settle(bb, db, T96._cfg({"items.gear_commit": false}), b96c, bkc, op3, T96._f("e6c"), ap3, {"ground": g3})
+	var st3 := _state(bb, g3)
+	var on1 := P.settle(bb, db, cfg_on, b96c, bkc, op3, T96._f("e6c"), ap3, {"ground": g3})
+	t.eq([off1["why"], on1["why"], _state(bb, g3) == st3, (bkc["done"] as Dictionary).has("e6c")], [P.PREFIX + P.X_OFF, Mod96Commit.X_DUP, true, false], "逐件写过再开批处理：原事件账拦下，不双写")
+	var b4 := _board(db, true)
+	var g4 := _ground()
+	var w: Array = _go(b4, db, g4, "e6d")
+	var st4 := _state(b4, g4)
+	var again := P.settle(b4, db, T96._cfg({"items.gear_commit": false}), w[1], w[2], w[4], T96._f("e6d"), w[3], {"ground": g4})
+	t.eq([String(again["original"]["why"]), _state(b4, g4) == st4], [Mod96Commit.X_DUP, true], "批处理过再关：逐件路径按原事件账拦下")
 
 
 static func run_notify(t: TestCase) -> void:
@@ -130,6 +152,12 @@ static func run_notify(t: TestCase) -> void:
 	var goff := _ground()
 	var off: Array = _go(boff, db, goff, "e7", {}, {"show": false, "send": T96._sender({})})
 	t.eq([on[0]["sent"], off[0]["sent"]], [2, 0], "演出开发 2 条；关 0 条")
+	# dispatch116：关演出不追播，事件留着可查
+	var n96: Dictionary = off[1]["notices"]
+	t.eq([n96.size(), Mod96Commit.pending(off[1]).size(), n96.values().all(func(n: Dictionary) -> bool: return bool(n.get("muted", false)))], [2, 0, true], "关演出：两条留档、标 muted、不待发")
+	t.eq(bool(off[2]["done"]["e7"]["show"]), false, "批上记演出关")
+	var later := P.settle(boff, db, off[5], off[1], off[2], off[4], T96._f("e7"), off[3], {"ground": goff, "show": true, "send": T96._sender({})})
+	t.eq([later["why"], later["sent"]], [P.PREFIX + P.X_DONE, 0], "演出开回来再读这场：不追播")
 	t.eq(P.board_digest(bon).map(func(x: Dictionary) -> Array: return [x["def"], x["at"], x["charges"]]), P.board_digest(boff).map(func(x: Dictionary) -> Array: return [x["def"], x["at"], x["charges"]]), "实物一样")
 	t.eq(P.ground_digest(gon).size(), P.ground_digest(goff).size(), "地面一样")
 	# 回调失败：先失败两次
