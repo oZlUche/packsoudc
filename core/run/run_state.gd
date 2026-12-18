@@ -75,6 +75,7 @@ var difficulty: DifficultyDef = null
 var difficulty_rules: String = ""
 ## 360 A11：揭示过敌情的点（id → true，跟着存档走）；[method intel_visible]
 var intel_seen: Dictionary = {}
+## 360 A11：上一次按落位揭示时站的点（跟着存档走；读回与脚下不符 = 旧档或漏记，按脚下补一次）
 var _intel_at := -2
 ## 320 A4：开局换了哪些点（诊断用，不进存档）
 var advanced_report: Dictionary = {}
@@ -378,6 +379,7 @@ func pick_spawn(id: int) -> bool:
 	if bool(map.layout_meta.get("two_sided", false)):
 		_remark_extracts()     # 281 §六：同侧撤离点没了，付费点与倒计时关的那个点在对侧重标
 	travel.start_at(id)
+	_reveal_intel()     # MOD-276：站上出生点就是落位
 	_set_phase(Phase.ON_MAP, &"spawn")
 	return true
 
@@ -856,6 +858,8 @@ func install_modules() -> void:
 		for m in difficulty.mechanics:
 			install_module(m as RunModule)
 	_sync_hunter_prompt()
+	if travel != null and _intel_at != travel.current_id:
+		_reveal_intel()     # MOD-276：读回的档没记过脚下这一圈（旧档、旧代码到站没查询就存了）按脚下补；开局还没站上出生点不动
 
 
 ## 装一个模块：有存档就先交给它，再让它自己接进这一局。重复 id 不覆盖（幂等，读档会再调一遍）。返回装没装
@@ -1564,21 +1568,33 @@ func difficulty_from_snapshot() -> DifficultyDef:
 
 
 ## 360 A11：这个点的敌人具体是谁现在看不看得见。没开这一条（或有档案的章）一律看得见；
-## 开了：离脚下 [member DifficultyDef.intel_range] + 侦察距离步以内的看得见，揭示过的一直看得见。还没站上出生点时都看不见
+## 开了：揭示过的看得见（落位时离脚下 [member DifficultyDef.intel_range] + 侦察距离步以内的记进来）。
+## MOD-276：只读 —— 查询（浮窗、预览）不改已见，揭示只在 [method _reveal_intel]（实际落位）
 func intel_visible(id: int) -> bool:
-	if difficulty == null or difficulty.intel_range <= 0 or (chapter != null and chapter.profile != &""):
+	if not _intel_on():
 		return true
-	_reveal_intel()
 	return intel_seen.has(id)
 
 
-## 360 A11：站的点变了才重算一遍（揭示只增不减）
-func _reveal_intel() -> void:
-	if travel == null or map == null or travel.current_id < 0 or travel.current_id == _intel_at:
+func _intel_on() -> bool:
+	return difficulty != null and difficulty.intel_range > 0 and not (chapter != null and chapter.profile != &"")
+
+
+## 360 A11 / MOD-276：实际落位（出生、走到 / 挪到并进了点）时按脚下记一圈（揭示只增不减）。
+## 被挂起还没进的点（猎手先追上）不揭示，进了（[signal MapTravel.moved]）才揭示
+## [param at] = 落的那个点（[signal MapTravel.moved] 给的目的地：进点的事当场又把人挪走时也不漏）；不给 = 脚下
+func _reveal_intel(at: int = -1) -> void:
+	if not _intel_on() or travel == null or map == null:
 		return
-	_intel_at = travel.current_id
+	if at < 0:
+		if travel.is_holding():
+			return
+		at = travel.current_id
+	if at < 0 or not map.has_node(at):
+		return
+	_intel_at = at
 	var reach := difficulty.intel_range + int(floor(hooks.run_context().scout_range))
-	var dist := MapNavigator.distance_map(map, travel.current_id)
+	var dist := MapNavigator.distance_map(map, at)
 	for id in dist:
 		if int(dist[id]) <= reach:
 			intel_seen[int(id)] = true
@@ -1749,6 +1765,7 @@ func _wire_events() -> void:
 	# 进入的那一次检查插在节点事件前面（bind 把 handle 挂上了，这里再包一层）
 	travel.on_node_event = _on_arrive
 	travel.arrival_gate = _arrival_gate     # 134：猎手战插在进点的事件队列前面
+	travel.moved.connect(func(i: MoveIntent, _first: bool): _reveal_intel(i.to_id))     # MOD-276：进了点 = 落位，揭示这一圈
 	# 082：技能与信力
 	_ensure_skills()
 	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, _type: StringName) -> void:
@@ -1961,6 +1978,7 @@ func to_dict() -> Dictionary:
 		"difficulty": String(difficulty_id),
 		"difficulty_rules": difficulty_rules,
 		"intel_seen": intel_seen.keys(),
+		"intel_at": _intel_at,     # MOD-276
 		"hunters": retained_hunters.to_dict() if retained_hunters != null else hunters_saved.duplicate(true),
 		"erosion": travel.retained_erosion.to_dict() if travel != null and travel.retained_erosion != null else erosion_saved.duplicate(true),
 		"phase": phase,
@@ -2123,6 +2141,7 @@ static func from_dict(
 	s._read_faith_access(d.get("faith_access", {}))     # 377：老档没有 = 照旧有信仰、有赐福
 	for raw in d.get("intel_seen", []):     # 360 A11；旧档没有 = 空（开局之后走一步就补上）
 		s.intel_seen[int(raw)] = true
+	s._intel_at = int(d.get("intel_at", -2))     # MOD-276：旧档没有 = -2（读完按脚下补）
 	s.hunters_saved = d.get("hunters", {}) if d.get("hunters", {}) is Dictionary else {}
 	s.erosion_saved = d.get("erosion", {}) if d.get("erosion", {}) is Dictionary else {}
 	s.items = p_items
