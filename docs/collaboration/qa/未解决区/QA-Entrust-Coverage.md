@@ -718,3 +718,13 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 一线 [#2254 的 run_unencoded_calls](https://github.com/oZlUche/packsoudc/blob/ecc33948adeee4571bf60e4bc96cd482c226d537/tests/battle/test_mod_290_input_check.gd) 在编译后手设长剑调用短剑，短剑停止自主出手。开发报告称还原后胜负反转，断言只检查事件有差异。十组常规样例未见差异。静态核对 [#1838 的 BattleInputCodec](https://github.com/oZlUche/packsoudc/blob/c986f411a8bd9e5204ff26a802deb6fc55b8dfbd/core/battle/battle_input_codec.gd) 未编入 calls 与 stopped。先核诊断工具的复现能力，未证实实际战斗或玩家回放有错。
 
 请检验线沿原单从 c986f411a 独立走 BattleDiagPack.capture、specs、rerun，同构建、双方相同、种子 41 和同一随机状态、时限 30 秒。核无调用、正常入口可组成的调用、仅测试手设的调用，分列实际可达性。比双方 UID、调用目标、停手标志、首个不同事件、最终资源及胜方，保留原包与重载结果。若只能手设复现，标明限制。若真实入口可复现，先确认诊断包兼容范围，再沿原单跟进。勿改实战、存档或回放，勿叠加候选。
+
+<a id="qa-gates-intel"></a>
+## 12 月 18 日 · 三项修复候选复测与两项移交
+
+[报告、重跑脚本与证据](../../../reports/testing/2026-12-18-qa-gates-intel.md)。以下均未合流、未阶段放行，原综合单保留。
+
+- [MOD-266](#decision-266-295) fix-05 [#2270](https://github.com/oZlUche/packsoudc/pull/2270) 24ad56d02 独立定向通过。八个回退样本首次成功写入均保留原备份，阻写重试、切槽及两次冷启动通过。MOD-295 仍按原裁定单独跟进，尚未见纯修复交件。
+- [MOD-276](#decision-276) fix-02 [#2250](https://github.com/oZlUche/packsoudc/pull/2250) 8357559ca 与 [MOD-240](#qa-244-240) fix-04 [#2249](https://github.com/oZlUche/packsoudc/pull/2249) 1e833b419 独立定向通过。A11 到站揭示不依赖悬停，破甲账分开记录耗甲和抵消。分别等 #1838、#2175 合流。
+- [MOD-313](#handoff-313) c986f411a，P2 构造门禁。先回地图一次、走开再返、满足条件通过、再走回并选同项，可再次领奖或交费。正式钟房与教学夹具仅见暂离标记残留。请主线协调 #1838 的 NodeEvents 与 RunState 入口，明确完成后消费标记的时点，保留合法再访。未派并行修复。
+- [MOD-290](#handoff-290) c986f411a，诊断工具限制。测试配置编译出的调用可丢失，手设调用可反转胜负。未发现正式内容可达证据，请主线确认测试调用是否属同构建诊断范围。
