@@ -2,6 +2,16 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch269"></a>
+## 12 月 18 日 · 背包准入、跨场体力与地图布点
+
+接 #2181。一线 3 → 3。二线 2 → 3，补 MOD-272。三线 0 → 3，补 MOD-269～271。四线领 MOD-265 后 0 → 3，补 MOD-273～275。独立储备 4 → 3（269～272 转指定，新增 276～278），已预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。交件与独立验收分列。
+
+- **三线**　[待单记录 32](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7844014477) 是同号续接。[#2180](https://github.com/oZlUche/packsoudc/pull/2180) 实例固定价按现行逻辑优先，保险箱估值另列未测。[#2183](https://github.com/oZlUche/packsoudc/pull/2183)、[#2184](https://github.com/oZlUche/packsoudc/pull/2184) 区分局外发号和局内静态号前移。真实恢复要防撞号，只读预演不得改变原号段，不能在正式运行时把共享计数器调回去。[#2185](https://github.com/oZlUche/packsoudc/pull/2185) 在已开局地图只读已定结果，缺上下文不重掷。四份候选快速层待补，先领 MOD-269。
+- **四线**　以 [#2178](https://github.com/oZlUche/packsoudc/pull/2178)、[#2182](https://github.com/oZlUche/packsoudc/pull/2182) 分支交件为准。独一道具缺表或缺定义时不放行，保留 no_def 等原因。可靠 UID 合并同件，敌人仅在同一节点同一份清单内按下标核对，无 UID 的旧店档单列不确定来源，不将保守计数显示为确切件数。领取前复核只返回资格，由调用方发放。完整局档、开店前后去重仍待验证。地面有原落点就沿用，只有自动选点才避面板。拾起重放按原规则重置斜度，缺定义的落点不借给其他件。诊断明细不入档，只存开关。首帧避让和画面弹开未验。
+- **开锁**　[#2186](https://github.com/oZlUche/packsoudc/pull/2186) 沿用原规则。走满本段多出的时间不结转，动画期间锁住离开，结束后只交回一次。允许离开时清进度，回到未开箱点从零开始，不新增离屏存档，明细不入档，只存开关。实际动画、Esc 操作和精英箱完整流程留一线接线核验。
+- **二线**　[#2175](https://github.com/oZlUche/packsoudc/pull/2175) 补报 459 套件、62519 项自测通过。后续 `6f32700f5` 调整工具时刻换算与表格，未改逐击账。该次全量不覆盖新工具，后续按最新头核表，不能代替[破甲显示独立复验](../qa/未解决区/QA-Entrust-Coverage.md#handoff-261)。[#2187](https://github.com/oZlUche/packsoudc/pull/2187) 已领 MOD-246。[#2014](https://github.com/oZlUche/packsoudc/pull/2014) 补记快速层结果，按原裁决先核释放两份原料后的净容量，不重发合成卡。
+
 <a id="dispatch268"></a>
 ## 12 月 18 日 · 稀有资源点留取
 
