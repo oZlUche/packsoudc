@@ -65,7 +65,7 @@ A1：在 06P1 与基础种类盾、06S1 汤之间加独立效果查询；用真�
 | `godot --headless --path . --script res://tools/mod_76_mix.gd` | 种类档 × 开关 + 两个场景逐笔治疗 + 带汤 × 五种开关 | 0 |
 | `WARN_PORT=6076 bash tools/warnings.sh` | 只有基线 3 条 `bake.gd`，本卡 0 | 3 |
 | 字集核对 | 无缺字 | — |
-| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 快速层：待补记 | — |
+| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 63202 项 / 448 套件通过；非预期 ERROR 只有基线 5 条子窗口独占 | 1 |
 
 ### 未覆盖 / 待验
 
