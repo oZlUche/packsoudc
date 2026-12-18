@@ -260,7 +260,12 @@ static func run_replay_and_restart(t: TestCase) -> void:
 	t.eq(g.meta.commissions.state_of(TPL), CommissionBook.TAKEN, "重启后新单不误删")
 	var r4 := m2.confirm(lk["ticket"], "rid-2")
 	t.eq(String(r4["why"]), Mod181Exit.WHY_STALE, "新号用旧凭据：过期")
-	t.check(not m2.book.has(m2.key_of("rid-2")), "过期不记账")
+	t.check(m2.book.has(m2.key_of("rid-2")), "过期也记账（不算成功）")
+	var lk5 := m2.look(TPL, Mod181Exit.ABANDON)
+	var r5 := m2.confirm(lk5["ticket"], "rid-2")
+	t.check(bool(r5.get("replay", false)) and String(r5["why"]) == Mod181Exit.WHY_STALE, "同号重看后再交：仍回放过期，不调原入口")
+	t.eq(g.meta.commissions.state_of(TPL), CommissionBook.TAKEN, "同号不放弃")
+	t.check(bool(m2.confirm(lk5["ticket"], "rid-3")["ok"]), "重看后用新请求号才放弃")
 	t.check(Mod181Run.HOST_POINTS.has("pause") and Mod181Run.HOST_POINTS.has("abandon"), "接线点列明")
 	Support.cleanup(PREFIX + "rid")
 	_drop_regular()
@@ -283,4 +288,65 @@ static func run_no_reward_redo(t: TestCase) -> void:
 	t.eq(JSON.stringify(book.rep), rep, "声望不变")
 	t.eq(book.receipts.size(), rc, "回执不加")
 	Support.cleanup(PREFIX + "rew")
+	_drop_regular()
+
+
+static func run_buttons(t: TestCase) -> void:
+	_with_regular()
+	var f := _flow("btn")
+	var sid: StringName = f.meta.commissions.taken()[0]
+	t.eq(Mod181Exit.buttons(f, sid), {"pause": false, "abandon": false}, "剧情：两个键都不出")
+	_note(f, "note_1", 0)
+	f.take_commission(&"note_1")
+	t.eq(Mod181Exit.buttons(f, &"note_1"), {"pause": false, "abandon": true}, "纸条：不出暂缓，可放弃")
+	t.eq(f.take_commission(TPL), "", "接普通单")
+	t.eq(Mod181Exit.buttons(f, TPL), {"pause": true, "abandon": true}, "普通单：按原资格两个都出")
+	Mod181Exit.confirm(f, Mod181Exit.look(f, TPL, Mod181Exit.PAUSE)["ticket"])
+	t.eq(Mod181Exit.buttons(f, TPL), {"pause": false, "abandon": true}, "已暂缓：不再出暂缓")
+	t.eq(Mod181Run.attach(f).buttons(TPL), Mod181Exit.buttons(f, TPL), "接线层同一查询")
+	Support.cleanup(PREFIX + "btn")
+	_drop_regular()
+
+
+static func run_revert_only_this(t: TestCase) -> void:
+	_with_regular()
+	var f := _flow("only")
+	t.eq(f.take_commission(TPL), "", "接下 A")
+	t.eq(f.take_commission(TPL2), "", "接下 B")
+	var book := f.meta.commissions
+	var before := Mod181Exit._touched(book, String(TPL))
+	Commissions.abandon(book, TPL)                       # 这一次
+	book.entries[String(TPL2)]["progress"] = 1           # 同时别处的写入
+	book.rep["legion"] = 77
+	Mod181Exit._revert(book, String(TPL), before)
+	t.eq(book.state_of(TPL), CommissionBook.TAKEN, "只撤本次：A 回来")
+	t.eq(int(book.entry(TPL2)["progress"]), 1, "别处的写入不被冲掉")
+	t.eq(book.rep_of(&"legion"), 77, "声望的别处写入保留")
+	_note(f, "note_3", 2)
+	t.eq(f.take_commission(&"note_3"), "", "接纸条")
+	var nb := Mod181Exit._touched(book, "note_3")
+	Commissions.abandon(book, &"note_3")
+	Mod181Exit._revert(book, "note_3", nb)
+	t.check(book.notes.has("note_3") and book.state_of(&"note_3") == CommissionBook.TAKEN, "纸条只撤本次：纸条与条目回来")
+	Support.cleanup(PREFIX + "only")
+	_drop_regular()
+
+
+static func run_reconcile(t: TestCase) -> void:
+	_with_regular()
+	var f := _flow("rec")
+	t.eq(f.take_commission(TPL), "", "接下")
+	f.save_meta()
+	var lk := Mod181Exit.look(f, TPL, Mod181Exit.ABANDON)
+	t.eq(Mod181Exit.reconcile(f, String(TPL), lk["before"], lk["after"]), "before", "盘上是改前")
+	var copy := MetaState.from_dict(f.meta.to_dict(), f.items, f.meta_rules)
+	Commissions.abandon(copy.commissions, TPL)
+	MetaSave.write(copy, f.meta_path)
+	Commissions.active = f.meta.commissions
+	t.eq(Mod181Exit.reconcile(f, String(TPL), lk["before"], lk["after"]), "after", "盘上已是这次的结果")
+	var fa := FileAccess.open(f.meta_path, FileAccess.WRITE)
+	fa.store_string("{broken")
+	fa.close()
+	t.eq(Mod181Exit.reconcile(f, String(TPL), lk["before"], lk["after"]), "unknown", "盘上读不出：不明")
+	Support.cleanup(PREFIX + "rec")
 	_drop_regular()

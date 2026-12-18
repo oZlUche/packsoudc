@@ -22,6 +22,7 @@ const WHY_READ_ONLY := "mod181:read_only_slot"
 const WHY_STALE := "mod181:stale"
 const WHY_BAD_TICKET := "mod181:bad_ticket"
 const WHY_WRITE_FAILED := "mod181:write_failed"
+const WHY_WRITE_UNKNOWN := "mod181:write_unknown"     # 盘上既不是改前也不是这次的结果：先对账，不回退
 const WHY_CHECK := "mod181:check"
 
 
@@ -71,6 +72,15 @@ static func _why(book: CommissionBook, id: StringName, op: String) -> String:
 	if Commissions.is_story(d):
 		return WHY_STORY
 	return ""
+
+
+## 委托页该不该出这两个键：剧情、纸条不出不可用的暂缓（Codex 答复），普通模板单按原资格；放弃只看原资格
+static func buttons(flow: GameFlow, id: StringName) -> Dictionary:
+	if flow == null or flow.meta == null:
+		return {"pause": false, "abandon": false}
+	var d := Commissions.def(id)
+	var never_pause := Commissions.is_story(d) or NoticeBoard.is_note(id)
+	return {"pause": not never_pause and bool(look(flow, id, PAUSE)["ok"]), "abandon": bool(look(flow, id, ABANDON)["ok"])}
 
 
 ## 隔离副本：走原规则一次，Commissions.active 用完还原
@@ -131,13 +141,51 @@ static func look(flow: GameFlow, id: StringName, op: String) -> Dictionary:
 		"ticket": {"id": String(id), "op": op, "stamp": _stamp(flow, id, op)}}
 
 
-static func _restore(book: CommissionBook, d: Dictionary) -> void:
+## 这一次动到的三处：本条、它的纸条、它的钉位（深拷）
+static func _touched(book: CommissionBook, id: String) -> Dictionary:
+	var out := {"entry": null, "note": null, "pins": book.pins.duplicate()}
+	if book.entries.has(id):
+		out["entry"] = (book.entries[id] as Dictionary).duplicate(true)
+	if book.notes.has(id):
+		out["note"] = (book.notes[id] as Dictionary).duplicate(true)
+	return out
+
+
+## 只撤本次：把这一条、它的纸条、它占过的钉位放回改前；簿上别的写入不动
+static func _revert(book: CommissionBook, id: String, before: Dictionary) -> void:
+	if before["entry"] == null:
+		book.entries.erase(id)
+	else:
+		book.entries[id] = (before["entry"] as Dictionary).duplicate(true)
+	if before["note"] == null:
+		book.notes.erase(id)
+	else:
+		book.notes[id] = (before["note"] as Dictionary).duplicate(true)
+	var pins: Array = before["pins"]
+	for i in pins.size():
+		if String(pins[i]) == id and i < book.pins.size() and String(book.pins[i]) == "":
+			book.pins[i] = id
+
+
+## 对账：盘上这一条是改前、改后还是都不是（unknown）
+static func reconcile(flow: GameFlow, id: String, before_view: Dictionary, after_view: Dictionary) -> String:
+	var text := meta_file(flow)
+	var json := JSON.new()
+	if text == "" or json.parse(text) != OK or not (json.data is Dictionary):
+		return "unknown"
+	var parsed: Dictionary = json.data
 	var prev: CommissionBook = Commissions.active
-	var tmp := CommissionBook.from_dict(d)
-	for k in ["rep", "signed", "entries", "mutex", "receipts", "clues", "grants", "gated", "notes", "pins", "note_seq",
-			"board_init", "arrived", "formal_extractions", "node_news", "gifts_claimed"]:
-		book.set(k, tmp.get(k))
+	var disk := CommissionBook.from_dict((parsed as Dictionary).get("commissions", {}))
 	Commissions.active = prev
+	var v := _book_view(disk, id)
+	var keys := ["entry", "note", "pins"]
+	var same_after := keys.all(func(k: String) -> bool: return JSON.stringify(v[k]) == JSON.stringify(after_view[k]))
+	var same_before := keys.all(func(k: String) -> bool: return JSON.stringify(v[k]) == JSON.stringify(before_view[k]))
+	if same_after:
+		return "after"
+	if same_before:
+		return "before"
+	return "unknown"
 
 
 ## 提交：复核 → 原入口一次 → 核对 → 落盘失败回退
@@ -154,7 +202,7 @@ static func confirm(flow: GameFlow, ticket: Dictionary) -> Dictionary:
 	if not bool(lk["ok"]):
 		return {"ok": false, "why": lk["why"], "calls": 0, "wrote": false}
 	var book := flow.meta.commissions
-	var snap := book.to_dict()
+	var touched := _touched(book, String(id))
 	var funds := flow.meta.funds
 	var file_before := meta_file(flow)
 	var done := flow.pause_commission(id) if op == PAUSE else flow.abandon_commission(id)
@@ -170,12 +218,20 @@ static func confirm(flow: GameFlow, ticket: Dictionary) -> Dictionary:
 			bad.append({"field": f, "want": want[f], "got": now[f]})
 	if flow.meta.funds != funds:
 		bad.append({"field": "funds", "want": funds, "got": flow.meta.funds})
+	var reconciled := ""
 	if done and not saved:
-		_restore(flow.meta.commissions, snap)
-		flow.meta.changed.emit()
-		return {"ok": false, "why": WHY_WRITE_FAILED, "calls": 1, "wrote": false, "rolled_back": true,
-			"file_same": meta_file(flow) == file_before}
+		# 写入不明先对账：盘上没动 / 是改前 = 没写成，只撤本次；盘上已是这次的结果 = 写成；都不是 = 不回退，报 unknown
+		reconciled = "before" if file_after == file_before else reconcile(flow, String(id), lk["before"], want)
+		if reconciled == "after":
+			saved = true
+		elif reconciled == "before":
+			_revert(flow.meta.commissions, String(id), touched)
+			flow.meta.changed.emit()
+			return {"ok": false, "why": WHY_WRITE_FAILED, "calls": 1, "wrote": false, "rolled_back": true,
+				"file_same": meta_file(flow) == file_before}
+		else:
+			return {"ok": false, "why": WHY_WRITE_UNKNOWN, "calls": 1, "wrote": false, "rolled_back": false, "reconcile": reconciled}
 	if not bad.is_empty():
 		return {"ok": false, "why": WHY_CHECK, "calls": 1, "wrote": saved, "bad": bad}
-	return {"ok": true, "why": "", "calls": 1, "wrote": saved, "id": String(id), "op": op,
+	return {"ok": true, "why": "", "calls": 1, "wrote": saved, "reconciled": reconciled, "id": String(id), "op": op,
 		"entry": now["entry"], "switch": lk["switch"]["state"]}
