@@ -4,7 +4,7 @@
 
 ## 1　拿谁作参照
 
-后续新增与复审角色按[三流派角色设计模板](2026-12-16-character-design-template.md)填写基础属性、三路核心、泛用与通用牌及地图判例。
+后续新增与复审角色按[角色设计模板](2026-12-16-character-design-template.md)填写基础属性、玩法选择、关键牌、专属与地图判例。流派与卡牌数量按需安排。
 
 [现有角色表](../../data/authoring/characters/) · [缺省值](../../core/run/character_def.gd) · [重量](../../core/inventory/item_weight.gd) · [开局账目](../../core/run/run_state.gd) · [经验与质变等级](../../data/authoring/base_rules/level.json)
 
