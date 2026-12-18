@@ -1,0 +1,19 @@
+# QA-Entrust-Coverage · MOD-46 战斗锁 r1 · fix-05 自测
+基线 collab/mod-46-lightstep-growth-r1 c6b6751fc（#1898 头）；代码与用例 ea88ddd50；Godot 4.7.1 headless
+配测副本 = 同版 + #1859 53e42e932 的 core/run/mod_31 与 p07_action_ledger、_cards、_practice（含 UID）
+
+## 定向 test_mod_46_light_growth
+配测副本 修后：通过 90 项，跳过 0，未覆盖 0
+配测副本 修前代码 + 新用例：19 / 90 失败（锁定期新开、选择、跳过成功并改状态；战中升到四份）
+本分支（无 MOD-31）：通过 61 项，按原规则跳过 7 个需要 MOD-31 的用例
+
+## 检验线 p46 探针（p46-results.txt）
+修前 c6b6751fc：6 处失败，退出 1（与检验线一致）
+修后 ea88ddd50：0 失败，退出 0；锁定期三项均回 mod46:locked 且状态不变，重放不变，战后合法领取 4 份、下场 45
+
+## 反向
+M2 锁定期连重放也拒：5 / 90 失败（同号重开、同请求重发、待选只读显示）
+
+## 全量 bash tools/test.sh --full（ea88ddd50）
+通过 63033 项断言，455 个套件；SCRIPT ERROR 0
+EXIT 1 只因静态警告闸 3 条，全在基线 tools/field_kit/bake.gd（本单没碰，main 已修）
