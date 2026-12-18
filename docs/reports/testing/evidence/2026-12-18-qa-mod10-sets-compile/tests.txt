@@ -1,0 +1,18 @@
+# QA-Entrust-Coverage · MOD-160 关套装后编译报错 r1 · fix-05 自测
+基线 collab/mod-10-settle-r1 c26bccbeb（#1838 头）；代码 ba4987cf2，测试修正 dd5d1ab39；Godot 4.7.1 headless
+
+## 定向 tests/run/test_qa_mod10_sets_compile.gd
+修后：通过 86 项，跳过 0，未覆盖 0
+（开 / 关 / 无追踪器 × 无规则 / 带规则；开局与两轮续玩各编译；最后真打一场有胜负）
+
+## 反向
+M1 run_state.gd 还原：38 项失败，退出 1；26 次「Trying to assign an array of type "Array" to a variable of type "Array[StatModifier]"」，
+   连带 baseline / winner / trace / bind_context 空值错误（与检验线 host、setsqa 日志一致）
+M2 battle_passives.gd 还原：6 / 86 失败（关套装、无追踪器后增益条仍列套装）
+
+## 全量 bash tools/test.sh --full
+第一次（ba4987cf2）：16 项失败 + 3 个 SCRIPT ERROR + 1 条静态警告，全由新测试引起：
+  kit.duplicate() 浅拷贝与缓存的标准装具共用 items，原地 assign 改掉了后续套件的标准装具（开局屏、托付、教程、神坛、buff 等）；
+  局部变量 tr 遮住 Object.tr。
+  旧测试 + 这 5 个套件同跑：9 / 1143 失败；改为换新数组后同跑：1215 项通过。
+第二次（dd5d1ab39）：通过 62364 项断言，457 个套件；SCRIPT ERROR 0；静态警告 0；EXIT 0
