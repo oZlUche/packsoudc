@@ -12,4 +12,4 @@
 | 实战小刀 vs 空手 60 血 | 300 / 60 | — | — | — | 0 | survivor |
 | 删生命变动 + 删快照 | 100 / 100 | B 打 A 30 | 未知 | 0 / 30 | 1（照记录） | unknown：both_dead、pre_hp_unknown、dealt_more_1 |
 
-命令：\`godot --headless --path . --script res://tests/run_tests.gd -- test_mod_256_basis\`，55 项全过，退出码 0。
+命令：`godot --headless --path . --script res://tests/run_tests.gd -- test_mod_256_basis`，55 项全过，退出码 0。
