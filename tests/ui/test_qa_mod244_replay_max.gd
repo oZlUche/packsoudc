@@ -105,9 +105,9 @@ static func frame_constructed_replay(t: TestCase, root: Node) -> void:
 static func frame_threshold_unchanged(t: TestCase, root: Node) -> void:
 	t.begin("mod244_threshold_unchanged")
 	for traced in [false, true]:
-		var tr := OnResourceBelow.new()
-		tr.percent = 90
-		var a: CombatantSpec = H._spec(100.0, [H._compiled(1, "threshold", {}, [H._rule(tr, Always.new(), [H._damage(1.0)])])])
+		var below := OnResourceBelow.new()
+		below.percent = 90
+		var a: CombatantSpec = H._spec(100.0, [H._compiled(1, "threshold", {}, [H._rule(below, Always.new(), [H._damage(1.0)])])])
 		var b: CombatantSpec = H._spec(100.0, [H._compiled(2, "attack", {}, [H._rule(OnSchedule.new(), H._cooldown(11.0), [H._damage(6.0)])])])
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 7
