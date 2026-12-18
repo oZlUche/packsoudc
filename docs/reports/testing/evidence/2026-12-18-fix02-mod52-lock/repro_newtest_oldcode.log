@@ -1,0 +1,23 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_52」的套件：1 个
+最慢套件（仅计方法执行时间）
+  67.0 ms  49 项  res://tests/run/test_mod_52_momentum_growth.gd
+跳过 1，未覆盖 0
+  跳过 [res://tests/run/test_mod_52_momentum_growth.gd::run_alone] MOD-31 present: the stand-alone check runs on the branch without it
+
+======================================================
+失败  9 / 49 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [res://tests/run/test_mod_52_momentum_growth.gd::run_plan] upgrades asked during the fight: refused, still 1 held, state untouched
+      期望: [1, 1, true]
+      实际: [3, 1, false]
+  ✗ [res://tests/run/test_mod_52_momentum_growth.gd::run_fight_lock] in fight, new upgrade opened: refused (), state untouched
+  ✗ [res://tests/run/test_mod_52_momentum_growth.gd::run_fight_lock] in fight, waiting upgrade picked: refused (), state untouched
+  ✗ [res://tests/run/test_mod_52_momentum_growth.gd::run_fight_lock] in fight, waiting upgrade skipped: refused (), state untouched
+  ✗ [res://tests/run/test_mod_52_momentum_growth.gd::run_fight_lock] in fight, new upgrade picked: refused (no_up), state untouched
+  ✗ [res://tests/run/test_mod_52_momentum_growth.gd::run_fight_lock] in fight, picked upgrade, new request: refused (picked), state untouched
+  ✗ [res://tests/run/test_mod_52_momentum_growth.gd::run_fight_lock] in fight, picked upgrade, empty request: refused (picked), state untouched
+  ✗ [res://tests/run/test_mod_52_momentum_growth.gd::run_fight_lock] in fight, picked upgrade skipped: refused (picked), state untouched
+  ✗ [res://tests/run/test_mod_52_momentum_growth.gd::run_fight_lock] two save/load rounds: still in the fight, still locked
+======================================================

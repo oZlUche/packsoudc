@@ -1,0 +1,14 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_52、test_mod_31、test_mod_34、test_layering」的套件：4 个
+最慢套件（仅计方法执行时间）
+  12010.3 ms  12 项  res://tests/test_layering.gd
+  13.5 ms  66 项  res://tests/run/test_mod_31_ledger.gd
+  10.6 ms  49 项  res://tests/run/test_mod_52_momentum_growth.gd
+  2.5 ms  29 项  res://tests/run/test_mod_34_feint.gd
+跳过 1，未覆盖 0
+  跳过 [res://tests/run/test_mod_52_momentum_growth.gd::run_alone] MOD-31 present: the stand-alone check runs on the branch without it
+
+======================================================
+通过  156 项断言，4 个套件，耗时 12472 ms
+======================================================
