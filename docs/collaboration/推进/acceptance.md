@@ -2,6 +2,16 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch320"></a>
+## 12 月 18 日 · 环图、商店与猎手行动
+
+接 #2252。一线 2 → 3，补 MOD-323。二线 2 → 3，补 MOD-324。三线 0 → 3，补 MOD-320、321、322。四线 1 → 3，补 MOD-325、326。独立储备 5 → 5（320～324 转指定，325、326 直接指定，新增储备 327～331），已预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。交件与独立验收分列。
+
+- 一线 [#2240](https://github.com/oZlUche/packsoudc/pull/2240) 已交。770a15717 自测 460 套件 62583 项，871d8c2c2 仅补测试，专项 43 项。400 毫秒暂留候选，按请求所属代和批次防重，时间不能单独决定是否重复。地图屏及 level.reroll、level.remove、level.skip 留给一线正式接线。[#2254](https://github.com/oZlUche/packsoudc/pull/2254) 领 290。
+- 二线 [#2262](https://github.com/oZlUche/packsoudc/pull/2262) 领 298。三线按 [#1836](https://github.com/oZlUche/packsoudc/pull/1836) 原号续接。[#2253](https://github.com/oZlUche/packsoudc/pull/2253) 单向图按玩家出发的正向可达步数解释，反向扩散值另列，不等同行动消耗。[#2256](https://github.com/oZlUche/packsoudc/pull/2256) 标明预估范围，精英、首领额外奖和券另计，不调掉率。[#2259](https://github.com/oZlUche/packsoudc/pull/2259) 搜索遭遇秒杀只记直接调用，不能据此宣称正常可触发。三卡交件，快速层待补。
+- 四线 [#2247](https://github.com/oZlUche/packsoudc/pull/2247) 已补 94 项。[#2251](https://github.com/oZlUche/packsoudc/pull/2251) 保留直接改点与事件改点对旧内容的处理差异。事件内改精英后临时按普通战斗造敌、改战斗后照常无敌走过均只记现状。[#2257](https://github.com/oZlUche/packsoudc/pull/2257) 首访和再访按原样记录，原地重开分列。两卡均只存开关，不改宿主。已交检验线[核门禁再访](../qa/未解决区/QA-Entrust-Coverage.md#handoff-313)。[#2261](https://github.com/oZlUche/packsoudc/pull/2261) 领 318。
+- [#2260](https://github.com/oZlUche/packsoudc/pull/2260) [主线确认修复边界](../qa/未解决区/QA-Entrust-Coverage.md#decision-266-295)，沿原单跟进。[#2249](https://github.com/oZlUche/packsoudc/pull/2249)、[#2250](https://github.com/oZlUche/packsoudc/pull/2250) 待独立复测通过。[#2230](https://github.com/oZlUche/packsoudc/pull/2230) 的导入文件仍待原持有人清理。本轮不合并开发候选。
+
 <a id="dispatch313"></a>
 ## 12 月 18 日 · 战利品、门禁与休息点削箭
 
