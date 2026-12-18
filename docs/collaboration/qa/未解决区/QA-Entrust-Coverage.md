@@ -614,3 +614,10 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 [MOD-244 分支证据](https://github.com/oZlUche/packsoudc/blob/ed9ef30af1a2591ff3ccbfe6ca3a823cba5e5b6b/docs/collaboration/推进/工作中/claude-3/MOD-244-evidence/table.md)（[#2156](https://github.com/oZlUche/packsoudc/pull/2156)，代码 a17516343）在 2 秒时为 80/120，3 秒时为 80/105，日志末值仍为 120，4 秒压到 75/75 后恢复。宿主 [set_max](https://github.com/oZlUche/packsoudc/blob/c986f411a8bd9e5204ff26a802deb6fc55b8dfbd/core/battle/resource_pool.gd) 只在当前量变化时发信号，[回放](https://github.com/oZlUche/packsoudc/blob/c986f411a8bd9e5204ff26a802deb6fc55b8dfbd/ui/battle/battle_view.gd) 从资源事件取上限。静态核查支持日志缺口，玩家实际画面待核。
 
 请在 #1838 c986f411a 核对真实上限下降前后、下一次掉血前的面板值与逐帧日志，再测暂停、跳转及读回。区分只降上限、压低当前值、上限恢复。若可见，沿此单跟进，并对照资源阈值触发次数、伤害、胜负，避免为刷新显示凭空引发额外规则。与 [#2158 双杖显示及存档复验](#qa-232-221) 分开，原铸牌 P1 待 [#2157](https://github.com/oZlUche/packsoudc/pull/2157) 交件。
+
+<a id="qa-237-retreat"></a>
+## 12 月 18 日 · MOD-237 铸牌 P1 候选定向通过
+
+接[原失物记录](#qa-forge-2128)与[移交](#handoff-237)。[报告及日志](../../../reports/testing/2026-12-18-qa-forge-237-retreat.md)。
+- [#2157](https://github.com/oZlUche/packsoudc/pull/2157) `fc5839d9d28a163a2de969958983fb598dcc570c` 独立复验，未取、手取和回图均在再次保存前读两次，每次三件已扣、炉已熄、唯一铸牌继承 33。断写保留三件及未熄炉，恢复后重试无复制。251 断言通过。候选未合流，保留原单待接入复核，未放行。出牌槽为引用，实际从背包或地上拖，未验完整附魔。
+- #1838 种子 7 游侠剩 1 活力，从 16 转往 22 或经 18 搜索后撤离，余额分别 432、420，继续挑战的旧对照为 408。[生命上限回放](#handoff-248)待测。
