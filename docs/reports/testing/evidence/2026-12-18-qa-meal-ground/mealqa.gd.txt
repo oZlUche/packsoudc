@@ -1,0 +1,62 @@
+extends SceneTree
+const S=preload("res://tests/run/flow_support.gd")
+var counts=[]
+var last
+func watch(r):
+	var m=MealModule.of(r)
+	m.install(r)
+	m.install(r)
+	r.travel.moved.connect(func(i,first):
+		last=i
+		counts[0]+=1
+		print("moved ",i.from_id,"->",i.to_id," first=",first))
+	m.satiety_changed.connect(func(_v):counts[1]+=1)
+	m.warned.connect(func(_v):counts[2]+=1)
+	m.ended.connect(func():counts[3]+=1)
+func show(r,label):
+	var m=MealModule.of(r)
+	print(label," history=",r.travel.history," clock=",r.travel.clock.total," sat=",m.satiety," grace=",m.carry_grace," moved/change/warn/end=",counts)
+func _initialize():
+	var c=TestSupport.load_content("free_mode")
+	for replay in [false,true]:
+		counts=[0,0,0,0]
+		var k="mealqa"+str(replay)
+		var f=S.flow(c,k)
+		var r=f.begin(c.chapter,null,1)
+		var a=11
+		f.pick_spawn(a)
+		var m=MealModule.of(r)
+		m.meal={"count":1,"satiety":2,"flat":{},"pct":{},"ids":[]}
+		m.satiety=2
+		m.warn_at=1
+		watch(r)
+		show(r,"replay="+str(replay))
+		var dest=[]
+		for id in r.travel.available_moves():
+			var kind=NodeEvents.effective_type(r.map.get_node(id))
+			print("neighbor ",id," ",kind)
+			if id in [10,21,22]:dest.append(id)
+		if dest.is_empty():continue
+		print("move=",f.step_to(dest[0]))
+		show(r,"first")
+		if replay:
+			for n in 2:
+				r.travel.moved.emit(last,true)
+				show(r,"injected")
+			continue
+		r.travel.wait(1,&"event")
+		r.events.waited.emit(r.current_node(),1)
+		show(r,"wait")
+		for n in 2:
+			print("save=",f.save())
+			f=S.flow(c,k,10000.0,null,true)
+			print("continue=",f.continue_run())
+			r=f.run
+			watch(r)
+			show(r,"reload")
+			print("return=",f.step_to(a))
+			show(r,"back")
+			if dest.size()>n+1:
+				print("next=",f.step_to(dest[n+1]))
+				show(r,"next")
+	quit()
