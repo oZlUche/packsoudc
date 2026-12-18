@@ -380,12 +380,12 @@ func _migrate_tutorial_ledger() -> void:
 
 ## QA-Entrust-Coverage#qa-2050：通关了但固定奖励没落地的段，读档时按同一账本补领（领过的不再发；仍缺件就继续欠着）。
 ## 补领不知道那一局带回了什么，不再抵扣。写盘失败退回，下次读档再补
-func _claim_owed(chapters: Array[ChapterDef]) -> void:
-	if chapters.is_empty() or not writable():
+func _claim_owed(owed: Array[ChapterDef]) -> void:
+	if owed.is_empty() or not writable():
 		return
 	var held := TutorialRewards.hold(meta)
 	var any := false
-	for c in chapters:
+	for c in owed:
 		if not TutorialRewards.claim(meta, c, items, TutorialRewards.COMPLETED).is_empty():
 			any = true
 	if any and not save_meta():
