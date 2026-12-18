@@ -60,7 +60,10 @@ static func disk_ids(c: TestSupport.Content, f: GameFlow) -> Array:
 ## 让局外写不进去：把 meta.json 的位置占成目录（读的时候走 .prev）
 static func block(path: String) -> String:
 	var held := ProjectSettings.globalize_path(path)
-	AtomicFile.write(AtomicFile.prev_path(path), FileAccess.get_file_as_string(path))
+	var text := FileAccess.get_file_as_string(path)
+	var w := FileAccess.open(AtomicFile.prev_path(path), FileAccess.WRITE)     # 直接写，不留 .prev.prev
+	w.store_string(text)
+	w.close()
 	DirAccess.remove_absolute(held)
 	DirAccess.make_dir_recursive_absolute(held)
 	return held
