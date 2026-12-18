@@ -60,7 +60,7 @@ A1：独立开关原地再挑战，移动、原地等待状态与基础迎战保
 | `godot --headless --path . --script res://tools/mod_66_revisit.gd`（单独 / 临时副本） | 五种开关 × 三种去向 + 新遭遇选单 + 连按 / 旧页 / 换敌 / 读回 | 0 / 0 |
 | `WARN_PORT=6035 bash tools/warnings.sh` | 只有基线 3 条 `bake.gd`，本卡 0 | 3 |
 | 字集核对 | 无缺字 | — |
-| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 快速层：待补记 | — |
+| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 通过 63458 项、448 个套件；非预期 ERROR 5 条全是基线「child window exclusive」 | 1 |
 
 ### 未覆盖 / 待验
 
