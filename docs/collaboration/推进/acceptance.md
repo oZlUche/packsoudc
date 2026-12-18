@@ -2,6 +2,16 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch256"></a>
+## 12 月 18 日 · 战斗结局、独一道具与地面布局
+
+一线 3 → 3，二线 3 → 3。三线 0 → 3，补 MOD-256、257、258。四线 1 → 3，补 MOD-259、260。独立储备 3 → 5（256～258 转指定，新增 261～265），已预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。交件与独立验收分列。
+
+- **三线**　[第 30 次待单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7842465176) 为原线续接，先领 MOD-256。[#2162](https://github.com/oZlUche/packsoudc/pull/2162) 没有可见伤害不等于没掷暴击。[#2165](https://github.com/oZlUche/packsoudc/pull/2165) 仅凭战报不能点名庇护来源。[#2166](https://github.com/oZlUche/packsoudc/pull/2166) 按层减至零与绝对到期分列。[#2168](https://github.com/oZlUche/packsoudc/pull/2168) 没有内部日志只认通知类型，同源同刻嵌套若无法唯一关联，保留未知。四卡均为候选，快速层待补。
+- **二线**　按 [#2161](https://github.com/oZlUche/packsoudc/pull/2161) 分支交件记录收 MOD-228。接线时先完成正常读档和校验，确认可写且有实际归集才提交一次，禁止在 from_dict 内写盘或再归集一遍。拒收的摞保留原处，写失败回退并提示「部分券未收进券夹，原物已保留」，无变化不写。沿用 [stack_count](https://github.com/oZlUche/packsoudc/blob/c986f411a8bd9e5204ff26a802deb6fc55b8dfbd/core/inventory/item_instance.gd) 缺省及非正数按 1，异常值记诊断，不额外补发。交接前核实物减少量与券夹增量一致。
+- **四线**　[#2163](https://github.com/oZlUche/packsoudc/pull/2163) 保持先结自然回复再判坚持到期、后跑同刻规则的顺序。救回再倒可单列，只有正生命降到零才记归零，零血再受击不重复计。[#2167](https://github.com/oZlUche/packsoudc/pull/2167) 预览只读，正式接线由一线复用纯计算，不能调用会改状态的冷却提交。缺耐跳过仍排期，同刻多件按真实出手顺序逐次取寒冷层数，无证据不指认具体武器。只存开关。真实信仰整局与真实急速来源尚未覆盖，不扩为角色单。
+- **一线**　[#2157](https://github.com/oZlUche/packsoudc/pull/2157) 的自动档保护沿原 P1 等交件与独立复验。MOD-265 仅为使用现有铸牌的储备，和铸造及自动档写入分开。一次增线 DEV-20261217-R65 已完成，不重发。
+
 <a id="dispatch253"></a>
 ## 12 月 18 日 · 资源阈值、攻击改型与元素回响
 
