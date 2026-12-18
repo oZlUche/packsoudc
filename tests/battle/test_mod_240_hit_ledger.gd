@@ -105,11 +105,11 @@ static func run_armor_bonus(t: TestCase) -> void:
 	for row in rows:
 		var o := bonus_shot(int(row[1]), float(row[2]), float(row[3]), bool(row[4]))
 		var h: Dictionary = o[0]
-		t.eq([h["absorbed"], h["armor_cut"], h["to_hp"], h["hp_lost"], h["overkill"]],
+		t.eq([h["absorbed"], h.get("armor_cut", -1), h["to_hp"], h["hp_lost"], h["overkill"]],
 			[fp(row[5]), fp(row[6]), fp(row[7]), fp(row[8]), fp(row[9])], "%s：耗甲 / 抵消 / 应落血 / 实扣 / 过量" % row[0])
 		t.eq([o[1][0] - o[2][0], o[1][1] - o[2][1]], [h["hp_lost"], h["absorbed"]], "%s：实扣、耗甲 = 资源前后差" % row[0])
 		t.eq([o[4][0], o[4][1]], [o[3], o[2]], "%s：挂不挂账同包结算一样（返回值、血、甲）" % row[0])
-		t.eq(h["armor_bonus"], int(row[1]), "%s：记下破甲比例" % row[0])
+		t.eq(h.get("armor_bonus", -1), int(row[1]), "%s：记下破甲比例" % row[0])
 	var a := bonus_shot(50, 6.0, 20.0)
 	var b := bonus_shot(50, 6.0, 5.0)
 	var l := Mod240HitLedger.new()
@@ -117,7 +117,7 @@ static func run_armor_bonus(t: TestCase) -> void:
 	for h in l.hits:
 		h["victim"] = 1
 	var tot := l.totals(1)
-	t.eq([tot["absorbed"], tot["armor_cut"], tot["hp_lost"], tot["overkill"]], [fp(12.0), fp(8.0), fp(11.0), fp(1.0)], "合计：耗甲、抵消分开累计")
+	t.eq([tot["absorbed"], tot.get("armor_cut", -1), tot["hp_lost"], tot["overkill"]], [fp(12.0), fp(8.0), fp(11.0), fp(1.0)], "合计：耗甲、抵消分开累计")
 
 
 static func _same(a: BattleResult, b: BattleResult) -> bool:
