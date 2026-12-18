@@ -207,3 +207,128 @@ static func run_save_load(t: TestCase) -> void:
 	t.eq(JSON.stringify(back.map.to_dict()), snap, "resume 不叠")
 	s.dispose()
 	back.dispose()
+
+
+static func _hdiff() -> DifficultyDef:
+	var d := _diff()
+	d.hunter_hp_percent = 10
+	return d
+
+
+static func run_ownership(t: TestCase) -> void:
+	t.begin("MOD-171 补件 · 去掉本项派生值前先核归属：内容原值、别处写的值保留；关首领额外生命保留普通倍率")
+	var c := TestSupport.load_content("free_mode")
+	var s := _start(c, _diff())
+	var core := _first(s, &"core")
+	var battle := _first(s, &"battle")
+	t.check(core != null and battle != null, "有核心点和战斗点")
+	if core == null or battle == null:
+		return
+	battle.content[EnemyKit.HP_MULT] = 3.3     # 内容原值（不是难度派生的 1.5）
+	var m := Mod171Run.attach(s, {C.HP: false, C.BOSS_HP: false})
+	var r := m.apply()
+	t.check(is_equal_approx(float(battle.content[EnemyKit.HP_MULT]), 3.3), "不归本项的 3.3 不抹")
+	var row: Dictionary = (r["rows"] as Array).filter(func(x: Dictionary) -> bool: return int(x["node"]) == battle.id)[0]
+	t.check((row["foreign"] as Array).has(EnemyKit.HP_MULT), "列为 foreign")
+	t.check(not core.content.has(EnemyKit.HP_MULT), "普通、首领都关：核心生命去键（2.1 是派生值，归本项）")
+	var s2 := _start(c, _diff())
+	var core2 := _first(s2, &"core")
+	var m3 := Mod171Run.attach(s2, {C.BOSS_HP: false})
+	m3.apply()
+	t.check(is_equal_approx(float(core2.content.get(EnemyKit.HP_MULT, 1.0)), 1.5), "只关首领额外：核心保留普通 1.5")
+	t.check(is_equal_approx(float(_real_input(s2, core2).get(EnemyKit.HP_MULT, 1.0)), 1.5), "开打也是 1.5")
+	# 本层写过的值再改：off → on 靠本层账本（written）认归属
+	var back := m3.set_config({})
+	t.check(is_equal_approx(float(core2.content.get(EnemyKit.HP_MULT, 1.0)), 2.1) and bool(back["ok"]), "开回首领额外：2.1")
+	var saved := Mod171Run.from_dict(s2, JSON.parse_string(JSON.stringify(m3.to_dict())))
+	saved.set_config({C.HP: false})
+	t.check(is_equal_approx(float(core2.content.get(EnemyKit.HP_MULT, 1.0)), 1.4), "读回账本后改开关：只剩首领 1.4（不叠）")
+	s.dispose()
+	s2.dispose()
+
+
+static func run_hunter_and_jimie(t: TestCase) -> void:
+	t.begin("MOD-171 补件 · 猎手与寂灭之路只对共用的普通生命因子遵从开关，专属倍率和例外保留")
+	var c := TestSupport.load_content("free_mode", ["hunter_defs"])
+	var s := CS._start(c, null, _hdiff(), c.hunter_defs)
+	var battle := _first(s, &"battle")
+	var content := battle.content.duplicate(true)
+	for k in Mod171Scaling.KEYS_IN_CONTENT:
+		content.erase(k)
+	# 原 HunterSystem.build_content 的写法
+	var orig := s.hunters.hp_mult() if s.hunters != null else 1.1 * s.enemy_hp_mult()     # 没装猎手机制时渐变 = 1
+	EnemyKit.stamp_hp(content, orig)
+	EnemyKit.stamp_stamina(content, s.enemy_stamina_mult())
+	EnemyKit.stamp_damage(content, s.difficulty.hunter_damage_mult())
+	var dmg_before: Variant = content.duplicate(true)
+	var f := Mod171Scaling.hunter_factors(s, Mod171Config.parse({C.HP: false}))
+	t.check(is_equal_approx(float(f["orig_hp"]), orig), "原猎手生命 = 渐变 × 专属 × 普通（与 hp_mult 一致）")
+	var r := Mod171Scaling.stamp_hunter(content, s, Mod171Config.parse({C.HP: false}))
+	t.check(is_equal_approx(float(content.get(EnemyKit.HP_MULT, 1.0)), float(f["ramp"]) * 1.1), "关普通生命：猎手 = 渐变 × 专属 1.1")
+	t.check(is_equal_approx(float(content.get(EnemyKit.STAMINA_MULT, 1.0)), 1.3), "耐力开着照旧")
+	for k in dmg_before:
+		if k not in Mod171Scaling.KEYS_IN_CONTENT:
+			t.eq(content.get(k), dmg_before[k], "猎手其余键（伤害倍率等）不动：%s" % k)
+	t.eq((r["foreign"] as Array).size(), 0, "两项都归本层")
+	var odd := {"enemy": content.get("enemy", ""), EnemyKit.HP_MULT: 9.9}
+	odd.merge(content)
+	odd[EnemyKit.HP_MULT] = 9.9
+	t.check((Mod171Scaling.stamp_hunter(odd, s, Mod171Config.parse({C.HP: false}))["foreign"] as Array).has(EnemyKit.HP_MULT), "别处的猎手生命不改")
+	# 寂灭之路：开局之后才种（原 plant 按难度写普通生命与耐力），再 apply 一次只动共用因子，不吃首领额外
+	var ev := _first_kind(s, &"event")
+	if ev != null:
+		ev.content.merge(battle.content.duplicate(true), true)
+		EnemyKit.stamp_hp(ev.content, s.enemy_hp_mult())
+		EnemyKit.stamp_stamina(ev.content, s.enemy_stamina_mult())
+		ev.content["event"] = String(JimiePath.EVENT)
+		ev.content["loss_cost"] = 0
+		Mod171Run.attach(s, {C.HP: false}).apply()
+		t.check(not ev.content.has(EnemyKit.HP_MULT), "试炼点：关普通生命去键")
+		t.check(is_equal_approx(float(ev.content.get(EnemyKit.STAMINA_MULT, 1.0)), 1.3), "试炼点：耐力照旧")
+		t.eq(int(ev.content["loss_cost"]), 0, "试炼的例外（输了不扣）保留")
+	s.dispose()
+
+
+static func _first_kind(s: RunState, type: StringName) -> MapNode:
+	for id in s.map.node_ids():
+		var n := s.map.get_node(id)
+		if n.type == type and not s.map.entry_ids.has(id):
+			return n
+	return null
+
+
+static func run_real_resume(t: TestCase) -> void:
+	t.begin("MOD-171 补件 · 续玩独立核实：真实 GameFlow 出发 → 存 → 新 GameFlow.continue_run，看首领两项输入与核心开打")
+	var c := TestSupport.load_content("free_mode", ["events", "characters", "difficulties"])
+	const S := preload("res://tests/run/flow_support.gd")
+	var f := S.flow(c, "mod171_resume")
+	S.pass_tutorials(f)
+	var d := _diff()
+	f.difficulties.append(d)
+	var chars := f.characters_for(c.chapter)
+	var s := f.begin(c.chapter, null, 4242, [] as Array[int], chars[0] if not chars.is_empty() else null, [], d)
+	t.not_null(s, "出发")
+	if s == null:
+		return
+	t.eq([s.events.boss_hp_mult, s.events.boss_speed_mult], [1.4, 1.25], "出发时首领两项输入 = 难度")
+	var core := _first(s, &"core")
+	var map_hp := float(core.content.get(EnemyKit.HP_MULT, 1.0)) if core != null else 0.0
+	t.check(is_equal_approx(map_hp, 2.1), "图上核心 2.1")
+	t.check(f.save(), "存局内档")
+	var g := S.flow(c, "mod171_resume", 10000.0, null, true)
+	g.difficulties.append(d)
+	t.check(g.continue_run(), "真实续玩")
+	if g.run == null or core == null:
+		return
+	var drift := [g.run.events.enemy_hp_mult, g.run.events.enemy_stamina_mult, g.run.events.boss_hp_mult, g.run.events.boss_speed_mult]
+	t.eq(drift, [1.5, 1.3, 1.0, 1.0], "核实：原续玩后首领两项输入是 1（普通两项按难度重设）")
+	var gcore := g.run.map.get_node(core.id)
+	t.check(is_equal_approx(float(gcore.content.get(EnemyKit.HP_MULT, 1.0)), 2.1), "图上核心读回仍是 2.1")
+	var fought := float(_real_input(g.run, gcore).get(EnemyKit.HP_MULT, 1.0))
+	t.check(is_equal_approx(fought, 1.5), "核实：原续玩后核心开打被改写成 %.2f（缺首领 1.4）" % fought)
+	gcore.content[EnemyKit.HP_MULT] = 2.1     # 上一句开打改写过图上内容：放回再看本层
+	var m := Mod171Run.attach(g.run, {})
+	m.resume(g.run)
+	t.eq([g.run.events.boss_hp_mult], [1.4], "本层 resume 后首领生命输入回来")
+	t.check(is_equal_approx(float(_real_input(g.run, gcore).get(EnemyKit.HP_MULT, 1.0)), 2.1), "本层 resume 后核心开打 2.1")
+	S.cleanup("mod171_resume")

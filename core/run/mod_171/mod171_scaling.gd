@@ -43,16 +43,19 @@ static func effective(run: RunState, cfg: Mod171Config) -> Dictionary:
 		elif exempt:
 			src = SRC_PROFILE
 			v = 1.0
-		out[k] = {"value": v, "raw": raw, "source": src, "difficulty": String(diff.id) if diff != null else ""}
+		# orig = 原代码实际会写的（只看难度与档案章，不看开关）：用来核图上的值归不归这一项
+		var orig := raw if diff != null and not exempt else 1.0
+		out[k] = {"value": v, "raw": raw, "orig": orig, "source": src, "difficulty": String(diff.id) if diff != null else ""}
 	return out
 
 
-## 这一类敌人内容该有的最终值（中性 = 1）
-static func targets(type: StringName, eff: Dictionary) -> Dictionary:
+## 这一类敌人内容该有的最终值（中性 = 1）。field = "value"（按开关）或 "orig"（原代码会写的）。
+## 关首领额外生命只去掉首领那一因子，普通生命因子照常（核心 = 普通 × 首领）
+static func targets(type: StringName, eff: Dictionary, field: String = "value") -> Dictionary:
 	var core := type == &"core"
-	var hp := float(eff[Mod171Config.HP]["value"]) * (float(eff[Mod171Config.BOSS_HP]["value"]) if core else 1.0)
-	return {EnemyKit.HP_MULT: hp, EnemyKit.STAMINA_MULT: float(eff[Mod171Config.STAMINA]["value"]),
-		EnemyKit.SPEED_MULT: float(eff[Mod171Config.BOSS_SPEED]["value"]) if core else 1.0}
+	var hp := float(eff[Mod171Config.HP][field]) * (float(eff[Mod171Config.BOSS_HP][field]) if core else 1.0)
+	return {EnemyKit.HP_MULT: hp, EnemyKit.STAMINA_MULT: float(eff[Mod171Config.STAMINA][field]),
+		EnemyKit.SPEED_MULT: float(eff[Mod171Config.BOSS_SPEED][field]) if core else 1.0}
 
 
 static func _read(content: Dictionary) -> Dictionary:
@@ -62,34 +65,79 @@ static func _read(content: Dictionary) -> Dictionary:
 	return out
 
 
-## 写最终值：有敌人才写；中性值去键。返回 {before, after, changed}
-static func stamp(content: Dictionary, type: StringName, eff: Dictionary) -> Dictionary:
+## 写最终值：有敌人才写。先核归属：图上这一项 = 原代码会写的值，或 = 本层上次写的值，才归本项，可以改写（中性去键）；
+## 都不是 = 内容原值或别处写的（不归本项），原样保留、列进 foreign。written：本层上次给这一点写的 {键: 值}。
+## 返回 {before, after, changed, enemy, foreign, written}
+static func stamp(content: Dictionary, type: StringName, eff: Dictionary, written: Dictionary = {}) -> Dictionary:
 	var before := _read(content)
 	if not EnemyKit.has_enemy(content):
-		return {"before": before, "after": before, "changed": false, "enemy": false}
+		return {"before": before, "after": before, "changed": false, "enemy": false, "foreign": [], "written": {}}
 	var want := targets(type, eff)
+	var orig := targets(type, eff, "orig")
+	var foreign: Array = []
+	var wrote := {}
 	for k in want:
+		var cur := float(before[k])
+		var owned := is_equal_approx(cur, float(orig[k])) or (written.has(k) and is_equal_approx(cur, float(written[k])))
+		if not owned:
+			foreign.append(k)
+			continue
 		var v := float(want[k])
 		if is_equal_approx(v, 1.0):
 			content.erase(k)
 		else:
 			content[k] = v
+		wrote[k] = v
 	var after := _read(content)
-	return {"before": before, "after": after, "changed": JSON.stringify(before) != JSON.stringify(after), "enemy": true}
+	return {"before": before, "after": after, "changed": JSON.stringify(before) != JSON.stringify(after), "enemy": true, "foreign": foreign,
+		"written": wrote}
+
+
+## 猎手：渐变 × 猎手专属生命 × 共用普通生命因子。只有共用因子跟开关，渐变与专属倍率、伤害倍率保留
+static func hunter_factors(run: RunState, cfg: Mod171Config) -> Dictionary:
+	var eff := effective(run, cfg)
+	var hs := run.hunters if run != null else null
+	var ramp := hs.config.hp_for_steps(hs.step_count()) if hs != null and hs.config != null else 1.0
+	var own := run.difficulty.hunter_hp_mult() if run != null and run.difficulty != null else 1.0
+	var shared := float(eff[Mod171Config.HP]["value"])
+	var hp := ramp * own * shared if run != null and run.difficulty != null else ramp
+	var orig_hp := ramp * own * run.enemy_hp_mult() if run != null and run.difficulty != null else ramp     # = 原 HunterSystem.hp_mult
+	return {"ramp": ramp, "hunter_hp": own, "shared_hp": shared, "hp": hp, "orig_hp": orig_hp,
+		"stamina": float(eff[Mod171Config.STAMINA]["value"]), "orig_stamina": run.enemy_stamina_mult() if run != null else 1.0}
+
+
+## 猎手内容（原 HunterSystem.build_content 写过之后）：核归属后改写生命与耐力两项，伤害不动
+static func stamp_hunter(content: Dictionary, run: RunState, cfg: Mod171Config) -> Dictionary:
+	var f := hunter_factors(run, cfg)
+	var before := _read(content)
+	var foreign: Array = []
+	for pair in [[EnemyKit.HP_MULT, "hp", "orig_hp"], [EnemyKit.STAMINA_MULT, "stamina", "orig_stamina"]]:
+		var k: String = pair[0]
+		if not is_equal_approx(float(before[k]), float(f[pair[2]])):
+			foreign.append(k)
+			continue
+		var v := float(f[pair[1]])
+		if is_equal_approx(v, 1.0):
+			content.erase(k)
+		else:
+			content[k] = v
+	return {"before": before, "after": _read(content), "factors": f, "foreign": foreign}
 
 
 ## 图上已有敌人重写 + NodeEvents 四个输入同步
-static func apply(run: RunState, cfg: Mod171Config) -> Dictionary:
+static func apply(run: RunState, cfg: Mod171Config, written: Dictionary = {}) -> Dictionary:
 	if run == null or run.map == null:
 		return {"ok": false, "why": "bad_request"}
 	var eff := effective(run, cfg)
 	var rows: Array = []
+	var wrote := {}
 	for id in run.map.node_ids():
 		var n := run.map.get_node(id)
 		var keep := {"enemy": String(n.content.get("enemy", "")), "strength": n.content.get("strength", null)}
-		var r := stamp(n.content, NodeEvents.effective_type(n), eff)
+		var r := stamp(n.content, NodeEvents.effective_type(n), eff, written.get(str(id), {}))
 		if not bool(r["enemy"]):
 			continue
+		wrote[str(id)] = r["written"]
 		r["node"] = id
 		r["type"] = String(NodeEvents.effective_type(n))
 		r["kept"] = String(n.content.get("enemy", "")) == keep["enemy"] and n.content.get("strength", null) == keep["strength"]
@@ -103,7 +151,7 @@ static func apply(run: RunState, cfg: Mod171Config) -> Dictionary:
 	for r in rows:
 		if not bool(r["kept"]):
 			bad.append({"field": "kind_or_strength", "node": r["node"]})
-	return {"ok": bad.is_empty(), "why": "" if bad.is_empty() else "check", "effective": eff, "rows": rows, "check": bad}
+	return {"ok": bad.is_empty(), "why": "" if bad.is_empty() else "check", "effective": eff, "rows": rows, "check": bad, "written": wrote}
 
 
 ## 一点的预览读数（内容副本按有效值写，再走原 spec_of 只读编译）
