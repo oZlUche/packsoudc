@@ -63,7 +63,7 @@ A1：在背包冻结 01P1 资格与既有识破份数，分开查询 `combat.hea
 | `godot --headless --path . --script res://tools/mod_65_headstart.gd` | 八个场景 × 洞察 1 / 2 × 四种开关 + 主线逐次账 + 重发 + 中途存读对照 | 0 |
 | `WARN_PORT=6031 bash tools/warnings.sh` | 只有基线 3 条 `tools/field_kit/bake.gd` INTEGER_DIVISION，本卡 0 | 3 |
 | 字集核对（新 .gd 对 assets/fonts/charset.txt） | 无缺字 | — |
-| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 快速层：待补记 | — |
+| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层，`e0ab34d4d` 工作树） | 通过 62444 项断言，453 个套件，SCRIPT ERROR 0；非预期 ERROR 5（子窗口 exclusive）全是基线 | 1（只因基线） |
 
 ### 未覆盖 / 待验
 
