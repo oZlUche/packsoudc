@@ -115,7 +115,8 @@ func open(n: int, items: ItemDatabase, rules: MetaRules = null, tech_defs: Array
 	n = clampi(n, 1, COUNT)
 	ensure_dir(n)
 	var mp := meta_path(n)
-	var out := {"slot": n, "run_path": run_path(n), "meta_path": mp, "meta": null, "backup": "", "newer": newer_version(n)}
+	var out := {"slot": n, "run_path": run_path(n), "meta_path": mp, "meta": null, "backup": "", "newer": newer_version(n),
+		"prev_used": false}
 	if not MetaSave.exists(mp) or int(out["newer"]) > 0:
 		return out     # 新版本的存档：不读、不备份，调用方把这一位锁成只读
 	var report := SaveReport.new()     # 173：对账、挪位、用了上一份 —— 写进这一位的 last_repair.json，界面说一句
@@ -125,6 +126,7 @@ func open(n: int, items: ItemDatabase, rules: MetaRules = null, tech_defs: Array
 	elif not report.is_empty():
 		report.append_to(repair_path(n))
 	out["meta"] = loaded
+	out["prev_used"] = loaded != null and report.prev_used     # MOD-266：交 GameFlow 挂保护（新主档读回核对前不轮换 .prev）
 	return out
 
 

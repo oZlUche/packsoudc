@@ -219,6 +219,7 @@ func use_slot(n: int) -> void:
 	_repair_text = ""
 	var loaded := opened["meta"] as MetaState
 	meta = loaded if loaded != null else new_meta(meta_rules)
+	prev_guard = bool(opened.get("prev_used", false))     # MOD-266：这一位是从 .prev 读进来的 → 迁移、首存、重试都先保护它
 	_open_legacy_slice()
 	_migrate_tutorial_ledger()
 	_migrate_pantheon()
@@ -1057,7 +1058,19 @@ func backup_notice() -> String:
 
 
 func save_meta() -> bool:
-	return meta != null and writable() and MetaSave.write(meta, meta_path) == OK
+	return meta != null and writable() and _write_meta()
+
+
+## MOD-266（QA-Entrust-Coverage#decision-266-295）：当前位的局外档是从 `.prev` 读进来的 —— 新主档落盘并读回核对成功之前，
+## 每次写都不轮换（坏主档不顶掉唯一能读的 `.prev`）；写成了才放开，写失败、只改内存都不放开。切位时由 [method use_slot] 重判
+var prev_guard := false
+
+
+func _write_meta() -> bool:
+	var ok := MetaSave.write(meta, meta_path, prev_guard) == OK
+	if ok:
+		prev_guard = false
+	return ok
 
 
 ## 当前位能不能写（更新版本的存档只读）
@@ -2481,7 +2494,7 @@ func _settle_run() -> void:
 		if recorder != null and settle_runs(Mod10Settle.RUN_RECORD):
 			recorder.record_run(result, run)     # 242：对局结果进 runs.jsonl（带版本号）
 		if writable():
-			if MetaSave.write(meta, meta_path) == OK:     # 319：局外存档写成了才删这一局的档（写不成下次还能重新结算这一局）
+			if _write_meta():     # 319：局外存档写成了才删这一局的档（写不成下次还能重新结算这一局）
 				RunSave.remove(save_path)
 			else:
 				push_warning("GameFlow: 局外存档写不了，这一局的档先留着")
