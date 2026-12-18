@@ -251,7 +251,7 @@ static func run_saves(t: TestCase) -> void:
 	var b1 := _host_back(f.run)
 	var b2 := _host_back(b1)
 	var r2 := Mod12Run.config_of(b2)
-	t.eq(Mod12Run.config_of(E._back(f.run)).query(Mod12Keys.THEFT)["source"], "missing", "本版存档不带 module_inputs：不经接线点读回 = 旧档默认（记作接线点）")
+	t.eq(Mod12Run.config_of(E._back(f.run)).effective, cfg.effective, "MOD-14 接线后：本趟存档直接带开关快照（原断言按「未接线 = missing」写，改为接线后的样子）")
 	t.eq(r2.effective, cfg.effective, "两次读回：有效值不变")
 	t.eq(r2.unknown, cfg.unknown, "两次读回：未知键不丢")
 	t.eq(bool(Mod12Gate.steal_view(b2, r2)["shown"]), false, "读回后照样关偷取")

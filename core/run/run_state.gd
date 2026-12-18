@@ -1535,7 +1535,7 @@ func _wire_events() -> void:
 	stepped.connect(func(_id: int, _why: StringName): P07EncounterActions.on_moved(self))
 	stepped.connect(func(id: int, why: StringName): P07AndreusTen.on_stepped(self, id, why))     # P07-L1-18：暗记看首次走到的点
 	events.battle_finished.connect(func(n: MapNode, _r: BattleResult, _won: bool): P07AndreusTen.on_battle(self, n))
-	hooks.register(&"won_corpse", func(n: MapNode, corpse: GridInventory) -> GridInventory: return P07TheftSettlement.won_corpse(self, n, corpse))     # P07-L1-17
+	hooks.register(&"won_corpse", func(n: MapNode, corpse: GridInventory) -> GridInventory: return Mod12Gate.won_corpse(self, Mod12Run.config_of(self), n, corpse))     # P07-L1-17；MOD-14：关偷取且没锁过 = 原样
 	events.rested.connect(func(_n: MapNode, _got: int): skills.on_rest())     # 256：偷袭在休息点补一次
 	events.resume_search_rng = build_sample     # P04-5 返修（A3，Codex 196e8d143）：搜索随机数接着抽只在开了入口的新局里；读档在 from_dict 读完开关后再设一次
 	events.search_opened.connect(func(n: MapNode, s: SearchSession):
@@ -1843,6 +1843,9 @@ func to_dict() -> Dictionary:
 		out["theft_settlement"] = P07TheftSettlement.save_of(self)     # P07-L1-17
 	if not andreus_ten.is_empty():
 		out["andreus_ten"] = P07AndreusTen.save_of(self)     # P07-L1-18
+	var m12 := Mod12Run.save_of(self)
+	if not m12.is_empty():
+		out[Mod12Run.INPUT] = m12     # MOD-14：本趟冻结的遭遇开关（本版不存 module_inputs，单独带上；旧档没有 = 默认）
 	if build_sample:
 		out["build_sample"] = build_sample_version
 	if loot_commits > 0:
@@ -2077,6 +2080,7 @@ static func from_dict(
 	s.encounter_actions = P07EncounterActions.load_state(d.get("encounter_actions", {}))     # P07-L1-16
 	s.theft_settlement = P07TheftSettlement.load_state(d.get("theft_settlement", {}))     # P07-L1-17
 	s.andreus_ten = P07AndreusTen.load_state(d.get("andreus_ten", {}))     # P07-L1-18
+	Mod12Run.load_into(s, d.get(Mod12Run.INPUT, null))     # MOD-14：缺字段的旧档不放（按默认，不补开资格：服务各自的记录说了算）
 	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1
 	s.build_sample = s.build_sample_version > 0
 	s.events.resume_search_rng = s.build_sample

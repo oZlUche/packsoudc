@@ -278,7 +278,7 @@ func open(payload: Dictionary) -> void:
 	_ten_note = P07AndreusTenNote.for_page(flow.run, flow.run.events.pending_battle_node())     # P07-L1-18：洞察与暗记预告
 	if _ten_note != null:
 		col.add_child(_ten_note)
-	_four = P07FourSecondPanel.for_page(flow.run, flow.run.events.pending_battle_node(), _inv.drag_layer())     # P07-L1-22 A2：前 4 秒估算（只读）
+	_four = P07FourSecondPanel.for_page(flow.run, flow.run.events.pending_battle_node(), _inv.drag_layer()) if flow.encounter_four_second(flow.run.events.pending_battle_node()) else null     # MOD-14：关四秒预览不建估算     # P07-L1-22 A2：前 4 秒估算（只读）
 	if _four != null:
 		col.add_child(_four)
 	col.add_child(foot)

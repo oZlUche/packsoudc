@@ -64,6 +64,7 @@ const TEXT := {
 	"trial.demo_bench": {"zh": "演示副本 · 关掉就收回，不会进你的背包", "en": "Demo copies · Gone when closed, never added to your pack"},
 	"trial.demo_done": {"zh": "完成", "en": "Done"},
 	# P07-0 大地免费试摆（万神院）
+	"encounter.no_pool": {"zh": "缺少【随机应变】，这一手做不了", "en": "You lack Wits, so you can't do this"},     # MOD-14：缺共享次数服务（不是次数用完）
 	"earth_trial.open": {"zh": "免费试摆", "en": "Free layout trial"},
 	"earth_trial.title": {"zh": "大地 · 免费试摆", "en": "Earth · Free layout trial"},
 	"earth_trial.bench": {"zh": "借来的试摆盾 · 零花费、零奖励，关掉就收回", "en": "Borrowed practice shield · Free, no rewards, returned when closed"},
