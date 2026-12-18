@@ -110,6 +110,11 @@ static func run_issue_once(t: TestCase) -> void:
 	var book: Dictionary = JSON.parse_string(JSON.stringify(m.to_dict()))
 	var m2 := Mod164Run.attach(book)
 	t.check(bool(m2.issue(f, s).get("replay", false)), "回执随档：读回后同一局仍回放")
+	t.eq(String((r["rows"] as Array)[0].get("key", "")), "%d@%s@%s@0#1" % [f.slot, s.run_id, String(W1.LETTER)], "行键 = 档位@局@委托@阶段#第几单")
+	var k0 := Mod164Run.key_of(f, s)
+	f.slot += 1
+	t.check(Mod164Run.key_of(f, s) != k0 and not Mod164Run.attach(book).book.has(Mod164Run.key_of(f, s)), "换档位同局号：不当成同一局")
+	f.slot -= 1
 	t.check(f.save(), "存档")
 	var g := Support.flow(c, PREFIX, 10000.0, null, true)
 	g.chapters = [c.chapter] as Array[ChapterDef]
