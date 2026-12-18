@@ -151,9 +151,8 @@ static func run_refused(t: TestCase) -> void:
 
 
 static func run_prev_newer_slots(t: TestCase) -> void:
-	t.begin("MOD-266 · 仅 .prev 可用：不收不写，坏主文件和 .prev 都不被覆盖；新版本档不读不写；不同档位互不碰")
+	t.begin("MOD-266 · 仅 .prev 可用：不收不写，坏主文件和 .prev 都不被覆盖；新版本档不读不写")
 	_clean()
-	var s := SaveSlots.new(ROOT)
 	var p := _write_old(2, _old())
 	MetaSave.write(_old(), p)     # 第二份：上一份 .prev 是同样的旧档
 	var bad := FileAccess.open(p, FileAccess.WRITE)
