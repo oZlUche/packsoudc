@@ -11,6 +11,9 @@ const LANGS: Array[String] = ["zh", "en"]
 static var lang: String = "zh"
 
 const TEXT := {
+	"pack.tab_stats": {"zh":"属性", "en":"Stats"},
+	"pack.tab_body": {"zh":"身体", "en":"Body"},
+	"pack.tab_all": {"zh":"全部展开", "en":"Both"},
 	"pack.stamina": {"zh": "耐力消耗", "en": "Stamina use"},
 	"pack.damage": {"zh": "预计 DPS", "en": "Est. DPS"},
 	"pack.sources": {"zh": "输出道具 %d 件", "en": "DPS items: %d"},
