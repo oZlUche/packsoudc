@@ -2,6 +2,19 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch241"></a>
+## 12 月 18 日 · 反伤、治疗与多轮出手
+
+一线 4 → 4，下一张仍为 237。二线 2 → 3，补 MOD-246。三线 0 → 3，补 MOD-241、242、244。四线领 239 后 0 → 3，补 MOD-243、245、247。独立储备 4 → 3（241～244 转指定，新增 248～250），预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。候选交件和独立验收分开统计。
+
+- **存档**　一线 [#2143](https://github.com/oZlUche/packsoudc/pull/2143) 有代码与复跑记录，仍按在手。权限探针实际可写，不能用成功删除证明断写已保护，见[复验范围](../qa/未解决区/QA-Entrust-Coverage.md#handoff-241)。交后先接铸牌自动档 237，不跨单改共享入口。二线 [#2141](https://github.com/oZlUche/packsoudc/pull/2141) 已补记录，[#2150](https://github.com/oZlUche/packsoudc/pull/2150) 领 224。
+- **三线**　[第 28 次待单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7840912007)为原会话，[#2145](https://github.com/oZlUche/packsoudc/pull/2145)、[#2147](https://github.com/oZlUche/packsoudc/pull/2147)、[#2148](https://github.com/oZlUche/packsoudc/pull/2148) 三份候选已交。先接 241。无出处伤害保留「其他」，来源不明量是其中一部分，不能再加进总数。反应伤害、反击与护甲的真实战例缺口保留，不能用相邻测试代表已覆盖。
+- **衰竭**　按 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 固定版本查到 [RemoveStatus](https://github.com/oZlUche/packsoudc/blob/c986f411a8bd9e5204ff26a802deb6fc55b8dfbd/core/battle/effects/remove_status.gd#L19) 单项移除也走 take。[remove_buff_stacks](https://github.com/oZlUche/packsoudc/blob/c986f411a8bd9e5204ff26a802deb6fc55b8dfbd/core/battle/combatant_runtime.gd#L499) 对 system 直接返回 0，[衰竭定义](https://github.com/oZlUche/packsoudc/blob/c986f411a8bd9e5204ff26a802deb6fc55b8dfbd/core/battle/overtime_rules.gd) 标为系统层。静态核对未支持指名可清除的推断，不另开修复单。
+- **四线**　[#2142](https://github.com/oZlUche/packsoudc/pull/2142) 休眠杖即使保留基础效果，也按原编译的实际参与集合判装载。同序沿用较大 UID，不加键。明细按当前编译现算，不进档。候选列表与实际归属分开，无可用编译结果时不得把候选说成已装载。界面差异交检验线核对。
+- **调用链**　[#2146](https://github.com/oZlUche/packsoudc/pull/2146) 的连带或附魔驱动只见于构造样本，保留为配置风险，不新增内容或改左邻规则。左空与左邻不参战在预览分列，实际都可记 no_callee。响应沿用原链限制。接线复用宿主场次标识，读回不重跑，独立候选不自行扩充正式存档。[#2149](https://github.com/oZlUche/packsoudc/pull/2149) 已交 238，[#2151](https://github.com/oZlUche/packsoudc/pull/2151) 领 239。
+- **元素印**　按原规则区分 n − N 的来印余量和反应效果另加的层数，保底导致的实际扣层另列。平局按 ELEMENTS 原序，免疫直接记 immune，不预测 N。只存开关，明细不入档。快速层结果待补，免疫与元素体的预测仍缺实测。
+- 本轮只接续通用机制。DEV-20261217-R65 已使用，不再请求增线。
+
 <a id="dispatch233"></a>
 ## 12 月 18 日 · 铸牌自动档与战斗结算核对
 

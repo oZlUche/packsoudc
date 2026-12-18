@@ -592,3 +592,9 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 - [原单](#qa-forge-2128) 的 P1 由一线 [MOD-237](../../推进/发布/模块化核查与分批改造.md#m237) 接宿主，二线保留 MOD-208。请待接线候选交件后复验铸后未取、手取与回图三份自动档，均在再次保存前独立读回，核唯一成品、继承值、三件材料和炉状态，补写失败及重试。现有 60 项模块结果不关闭宿主问题。
 - [#2129](https://github.com/oZlUche/packsoudc/pull/2129) 从 7f79732fd 到 5c6801d95 只改工作记录和一处测试调用（f.meta.keeps 改为 MetaState.keeps），运行代码相同，114 项独立结果仍对应旧送测树。菜单继续与局中直调分列，不扩到关游戏后恢复未写进度、新建或删除。后两项等 [#2143](https://github.com/oZlUche/packsoudc/pull/2143)。
 - [#2134](https://github.com/oZlUche/packsoudc/pull/2134) 报告原顶替入口可能挤出可挪随身件。下次实物联测核玩家拖放能否触发、件是否由调用方接住，直调返回被顶件本身不认定丢件。
+
+<a id="handoff-241"></a>
+## 12 月 18 日 · 删档探针有效性与法杖装载显示
+
+- [MOD-221 原单](#qa-2097-delete) 等 [#2143](https://github.com/oZlUche/packsoudc/pull/2143) 正式交件。[候选复跑](https://github.com/oZlUche/packsoudc/blob/c4f8e9fd62d3f9b1e1dfafa5dc5731902c0a3d9a/docs/collaboration/推进/工作中/claude-1/MOD-221-evidence/qa_rerun.txt) 中 root 仍可写，目标创建与删除的权限组未制造预期故障。独立复验请在隔离档先验证写入、移除确实失败，分列真实失败和注入回滚。核两次确认、解除限制后回菜单、重新启动，原 999 金与 1 件、目标档、路径和设置均须核实。权限未生效不算产品失败，也不算该项通过。
+- [#2142](https://github.com/oZlUche/packsoudc/pull/2142) 报告无编译结果时的悬浮窗查询可能误指法杖。下次装备组合联测用一石双杖，分别标记右杖不参战与休眠。记录真实界面连线、同一摆法的 spec.loads 和实际首击，区分查询差异与玩家可见错误。仅核原线索，不新开重复实现。
