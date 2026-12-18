@@ -64,7 +64,7 @@ static func table() -> String:
 	rows.append(_row("局外写失败", "MOD-174", f, c, r))
 	T.unblock(held)
 	g = T.open(c, ROOT)
-	rows.append(_row("重启后从备份补", "MOD-174", g, c, Q.salvage(g, true, String(r["backup"]))))
+	rows.append(_row("重启后原位重试", "MOD-174", g, c, Q.salvage(g)))
 	T.wipe(ROOT)
 	f = T.open(c, ROOT)
 	T.put(f, T.void_text())

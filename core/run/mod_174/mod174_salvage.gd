@@ -3,7 +3,9 @@
 ## 备份没挪成时下次「继续」又捞一遍。这里：
 ##   先在局外副本上放进仓库并记一张收据（局外旗标，按档位 + 源档摘要），写成了才算入账，再照样放到正在用的局外；
 ##   备份照原规则（存档位一律挪、单文件只在捞过后挪），挪没挪成单独记；同一摘要有收据就只补备份，不再入账。
-## 读得回的档（含 MOD-148 那种原位放不下、要挪位的布局）不归这里，交原续玩。新版本档不捞。
+##   有可捞的但局外没写成：唯一原件留在原位供重试，不挪（仅备份不算入账）。从备份补入账只认本位的确切备份文件，不猜最近一份。
+## 读得回的档（含 MOD-148 那种原位放不下、要挪位的布局）不归这里，交原续玩。新版本档不捞、不挪；主件是新版时不退回上一份。
+## 收据是局外旗标，不按 [constant MetaState.SETTLED_MAX] 清掉。
 ## 修复提示可关：关了不写 last_repair.json，打捞照常。补偿规则（[method MetaState.salvage]、折钱）与存档格式不改。
 class_name Mod174Salvage
 extends RefCounted
@@ -18,6 +20,7 @@ const NEWER := "newer"             # 局档版本比现在新：不捞
 const BROKEN := "broken"           # 读不出来、也没有可捞的
 const VOID := "void"               # 作废（升不上来 / 章节查不到），有可捞的道具或折钱
 const VOID_EMPTY := "void_empty"   # 作废，但没有可捞的
+const FOREIGN := "foreign"         # 给的来源不是本位的确切备份：不认
 
 
 ## 查一份局档（不写任何文件、不动局外）。[param source] 空 = 当前局档。
@@ -31,7 +34,13 @@ static func look(f: GameFlow, source: String = "") -> Dictionary:
 	var prev := AtomicFile.prev_path(path)
 	if not FileAccess.file_exists(path) and not FileAccess.file_exists(prev):
 		return out
+	if source != "" and not backups(f).has(source):
+		out["kind"] = FOREIGN
+		return out
 	var text := FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+	if _newer(text) or (text == "" and _newer(FileAccess.get_file_as_string(prev) if FileAccess.file_exists(prev) else "")):
+		out["kind"] = NEWER
+		return out
 	out["digest"] = digest(f.slot, text)
 	out["receipt"] = f.meta != null and f.meta.flag(StringName(RECEIPT + String(out["digest"]))) > 0
 	var report := SaveReport.new()
@@ -45,9 +54,6 @@ static func look(f: GameFlow, source: String = "") -> Dictionary:
 		out["kind"] = READABLE
 		return out
 	var parsed: Variant = JSON.parse_string(text) if text != "" else null
-	if parsed is Dictionary and int((parsed as Dictionary).get("version", -1)) > RunState.SAVE_VERSION:
-		out["kind"] = NEWER
-		return out
 	if not (parsed is Dictionary):
 		out["kind"] = BROKEN
 		return out
@@ -62,6 +68,14 @@ static func look(f: GameFlow, source: String = "") -> Dictionary:
 	return out
 
 
+## 局档版本比现在新（主件是新版时不退回上一份，免得旧档回写新版）
+static func _newer(text: String) -> bool:
+	if text == "":
+		return false
+	var parsed: Variant = JSON.parse_string(text)
+	return parsed is Dictionary and int((parsed as Dictionary).get("version", -1)) > RunState.SAVE_VERSION
+
+
 ## 局档摘要：档位 + 文件内容的 md5（挪成备份后不变）
 static func digest(slot: int, text: String) -> String:
 	return "%d.%s" % [slot, text.md5_text().substr(0, 16)]
@@ -70,7 +84,7 @@ static func digest(slot: int, text: String) -> String:
 ## 打捞并备份。[param notice] = 修复提示开关；[param source] 空 = 当前局档，给备份文件路径 = 从备份补入账（不再挪）。
 ## 返回 [code]{kind, account, added, funds, backup, backup_state, notice, digest}[/code]：
 ## [code]account[/code] ok（这次入账）/ before（收据已有）/ failed（局外没写成，什么都没放）/ none（没有可捞的）/ refused；
-## [code]backup_state[/code] ok / failed / kept（规则上不挪）/ source（本来就是备份）
+## [code]backup_state[/code] ok / failed / kept（规则上不挪，或局外没写成、原件留着重试）/ source（本来就是备份）
 static func salvage(f: GameFlow, notice: bool = true, source: String = "") -> Dictionary:
 	var seen := look(f, source)
 	var out := {"kind": seen["kind"], "account": "refused", "added": 0, "funds": 0, "backup": "", "backup_state": "kept",
@@ -99,7 +113,7 @@ static func salvage(f: GameFlow, notice: bool = true, source: String = "") -> Di
 	var settled := ["ok", "before"].has(String(out["account"]))
 	if source != "":
 		out["backup_state"] = "source"
-	elif f.slots != null or settled:
+	elif settled or (f.slots != null and out["account"] != "failed"):
 		var to := f.slots.backup(f.slot, "run") if f.slots != null else SaveSlots.backup_file(f.save_path)
 		out["backup"] = to
 		out["backup_state"] = "ok" if to != "" else "failed"
