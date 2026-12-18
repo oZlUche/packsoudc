@@ -1,0 +1,244 @@
+===== g38c/stale.gd
+extends SceneTree
+const P=preload("res://tests/ui/test_presets_285.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():call_deferred("probe")
+func probe():
+	var args=OS.get_cmdline_user_args()
+	var game=P.Setup._game(root,"trip")
+	var f=game.flow
+	f.settings.battle_trace=false
+	f.meta.funds=500
+	var ui=game.base()
+	P._free_mode(ui)
+	ui.show_page(1)
+	var sets=ui._preset_list()
+	print("sets=",sets.map(func(x):return [x.id,f.preset_price(x)]))
+	var index=0 if args[0]=="free" else sets.find(P._find(sets,&"preset_ranger"))
+	print("choice=",ui.choose_preset(index)," quote=",f.preset_price(ui.preset())," name=",ui.preset().id," value=",ui.carry_value()," funds=",f.meta.funds)
+	ui.set_carry_funds(0)
+	ui.show_page(2)
+	ui.choose_scale(&"")
+	ui.set_run_seed(int(args[1]))
+	var pv=ui.preview()
+	pv.size=Vector2(640,600)
+	pv.finish()
+	var entry=pv.entry_ids()[0]
+	ui.pick_spawn(entry)
+	ui.close_hint()
+	print("chapters=",ui._chapters.size()," active=",ui.chapter().id," price before=",ui._preset_btns[index+1].coin.amount)
+	f.chapters.clear()
+	f.market().price_mult*=2.0
+	print("fresh size=",ui.map_chapters().size()," preview size=",ui._chapters.size()," price tag=",ui._preset_btns[index+1].coin.amount," actual=",f.preset_price(ui.preset()))
+	print("chapter=",ui.chapter().id," seed=",ui.run_seed," spawn=",entry," refusal=",ui.can_depart()," depart=",S.depart(ui))
+	var r=f.run
+	if r==null:quit(3);return
+	print("cash=",f.meta.funds," wallet=",r.wallet.balance," gear=",r.board.items().map(func(x):return x.def.id)," hero=",r.character_id)
+	r.events.battle_finished.connect(func(n,res,w):print("battle=",n.id," win=",w," seconds=",res.duration_sec()))
+	var targets=[]
+	for id in r.map.node_ids():
+		var n=r.map.get_node(id)
+		if n.type in [&"battle",&"search",&"extract"]:targets.append([id,n.type,MapNavigator.distance_map(r.map,id).get(entry)])
+	print("targets=",targets)
+	if args.size()>2:
+		for j in range(2,args.size()):
+			if r.is_over():break
+			var id=int(args[j])
+			var reached=S.walk_to(f,id)
+			print("target=",id," reached=",reached," pos=",r.travel.current_id," wallet=",r.wallet.balance," gear=",r.board.item_count()," vitality=",r.vitality," tally=",r.tally," screen=",f.screen)
+		if f.result!=null:
+			print("result=",f.result.outcome," coins=",f.result.balance," value=",f.result.value," score=",f.result.score," funds=",f.meta.funds," history=",f.meta.history.size()," extras=",f.result.carried.size())
+			f.finish_result()
+			print("camp=",f.screen," disk=",MetaSave.read(f.items,f.meta_path,f.meta_rules).funds)
+	game.queue_free()
+	await process_frame
+	quit()
+===== g38c/quoteqa.gd
+extends SceneTree
+const P=preload("res://tests/ui/test_presets_285.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():
+	var c=TestSupport.load_content("free_mode")
+	for mode in ["under","invalid","legacy"]:
+		var f=S.flow(c,mode)
+		S.pass_tutorials(f)
+		f.loadouts=GameFlow.load_loadouts()
+		f.meta.funds=500
+		f.save_meta()
+		var p=P._find(f.presets(c.chapter),&"preset_ranger")
+		var ch=c.chapter.duplicate()
+		if mode=="invalid":
+			ch.map_source=ch.map_source.duplicate()
+			ch.map_source.generator_id=&"qa_no_generator"
+		f.chapters=[ch] as Array[ChapterDef]
+		var quote=f.preset_price(p)
+		var r=f.begin(ch,p,7,[] as Array[int],null,[],null,&"",0,-1,0,1 if mode=="under" else quote,&"",p)
+		print(mode," price=",quote," started=",r!=null," cash=",f.meta.funds," disk=",MetaSave.read(c.items,f.meta_path,c.meta_rules).funds," reason=",ch.map_source.last_error)
+		if mode!="legacy" or r==null:continue
+		var d=JSON.parse_string(RunSave.to_text(r))
+		d.erase("run_id")
+		d.erase("departed")
+		var b=RunSave.from_text(JSON.stringify(d),c.items,c.enemies,c.sets)
+		print("legacy regenerated=",b.run_id!="")
+		for id in ["","key1","key2"]:
+			var res=RunResult.new()
+			res.outcome=&"extracted"
+			res.balance=35
+			res.score=100
+			res.insight=10
+			res.run_id=id
+			for i in 2:
+				f.meta.absorb(res)
+				print("id=",id," i=",i," cash=",f.meta.funds," runs=",f.meta.runs," insight=",f.meta.insight)
+				f.save_meta()
+				f.meta=MetaSave.read(c.items,f.meta_path,c.meta_rules)
+	quit()
+===== g38c/priceonly.gd
+extends SceneTree
+const P=preload("res://tests/ui/test_presets_285.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():call_deferred("probe")
+func probe():
+	var args=OS.get_cmdline_user_args()
+	var game=P.Setup._game(root,"trip")
+	var f=game.flow
+	f.settings.battle_trace=false
+	f.meta.funds=500
+	var ui=game.base()
+	P._free_mode(ui)
+	ui.show_page(1)
+	var sets=ui._preset_list()
+	print("sets=",sets.map(func(x):return [x.id,f.preset_price(x)]))
+	var index=0 if args[0]=="free" else sets.find(P._find(sets,&"preset_ranger"))
+	print("choice=",ui.choose_preset(index)," quote=",f.preset_price(ui.preset())," name=",ui.preset().id," value=",ui.carry_value()," funds=",f.meta.funds)
+	ui.set_carry_funds(0)
+	ui.show_page(2)
+	ui.choose_scale(&"")
+	ui.set_run_seed(int(args[1]))
+	var pv=ui.preview()
+	pv.size=Vector2(640,600)
+	pv.finish()
+	var entry=pv.entry_ids()[0]
+	ui.pick_spawn(entry)
+	ui.close_hint()
+	print("chapters=",ui._chapters.size()," active=",ui.chapter().id," price before=",ui._preset_btns[index+1].coin.amount)
+	f.market().price_mult*=2.0
+	print("fresh size=",ui.map_chapters().size()," preview size=",ui._chapters.size()," price tag=",ui._preset_btns[index+1].coin.amount," actual=",f.preset_price(ui.preset()))
+	print("chapter=",ui.chapter().id," seed=",ui.run_seed," spawn=",entry," refusal=",ui.can_depart()," depart=",S.depart(ui))
+	var r=f.run
+	if r==null:quit(3);return
+	print("cash=",f.meta.funds," wallet=",r.wallet.balance," gear=",r.board.items().map(func(x):return x.def.id)," hero=",r.character_id)
+	r.events.battle_finished.connect(func(n,res,w):print("battle=",n.id," win=",w," seconds=",res.duration_sec()))
+	var targets=[]
+	for id in r.map.node_ids():
+		var n=r.map.get_node(id)
+		if n.type in [&"battle",&"search",&"extract"]:targets.append([id,n.type,MapNavigator.distance_map(r.map,id).get(entry)])
+	print("targets=",targets)
+	if args.size()>2:
+		for j in range(2,args.size()):
+			if r.is_over():break
+			var id=int(args[j])
+			var reached=S.walk_to(f,id)
+			print("target=",id," reached=",reached," pos=",r.travel.current_id," wallet=",r.wallet.balance," gear=",r.board.item_count()," vitality=",r.vitality," tally=",r.tally," screen=",f.screen)
+		if f.result!=null:
+			print("result=",f.result.outcome," coins=",f.result.balance," value=",f.result.value," score=",f.result.score," funds=",f.meta.funds," history=",f.meta.history.size()," extras=",f.result.carried.size())
+			f.finish_result()
+			print("camp=",f.screen," disk=",MetaSave.read(f.items,f.meta_path,f.meta_rules).funds)
+	game.queue_free()
+	await process_frame
+	quit()
+===== stale.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+sets=[[&"preset_defense", 0], [&"preset_offense", 0], [&"preset_ranger", 92], [&"preset_spear", 185], [&"preset_twin", 96], [&"preset_elite", 0], [&"preset_standard", 0]]
+choice=true quote=92 name=preset_ranger value=92 funds=500
+chapters=2 active=free_mode price before=92
+fresh size=0 preview size=2 price tag=92 actual=184
+chapter=free_mode seed=7 spawn=3 refusal= depart=true
+cash=316 wallet=0 gear=[&"bag_leather", &"bag_leather", &"shortbow", &"arrows", &"knife", &"salve", &"ration"] hero=andreus
+targets=[[2, &"battle", 1], [6, &"search", 3], [7, &"search", 5], [9, &"search", 7], [10, &"search", 4], [12, &"search", 3], [14, &"battle", 1], [16, &"battle", 2], [17, &"search", 3], [18, &"search", 4], [22, &"extract", 3], [25, &"search", 3], [26, &"search", 4], [27, &"search", 4], [28, &"search", 5], [29, &"battle", 6], [31, &"search", 4], [32, &"battle", 3], [33, &"battle", 3], [34, &"search", 4], [35, &"extract", 5], [38, &"search", 5], [42, &"search", 5], [44, &"battle", 5], [45, &"battle", 5], [46, &"search", 5], [48, &"search", 6]]
+WARNING: 11263 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5465 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 165 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 56 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+===== quoteqa.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+under price=92 started=true cash=499 disk=499 reason=
+WARNING: MapGeneratorRegistry: 没有登记过的生成器 'qa_no_generator'，已登记的是 [&"tower", &"hourglass", &"grid_script", &"ring"]
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] create (res://core/map/map_generator_registry.gd:46)
+         [1] _resolve_random (res://core/map/map_source.gd:55)
+         [2] resolve (res://core/map/map_source.gd:39)
+         [3] start (res://core/run/run_state.gd:276)
+         [4] begin (res://core/run/game_flow.gd:1979)
+         [5] _initialize (res://quoteqa.gd:19)
+invalid price=92 started=false cash=500 disk=500 reason=没有登记过的生成器 'qa_no_generator'
+legacy price=92 started=true cash=408 disk=408 reason=
+legacy regenerated=true
+id= i=0 cash=443 runs=1 insight=0
+id= i=1 cash=478 runs=2 insight=0
+id=key1 i=0 cash=513 runs=3 insight=0
+WARNING: MetaState.absorb: key1 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:389)
+         [1] _initialize (res://quoteqa.gd:35)
+id=key1 i=1 cash=513 runs=3 insight=0
+id=key2 i=0 cash=548 runs=4 insight=0
+WARNING: MetaState.absorb: key2 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:389)
+         [1] _initialize (res://quoteqa.gd:35)
+id=key2 i=1 cash=548 runs=4 insight=0
+WARNING: 9479 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3801 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== priceonly.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+sets=[[&"preset_defense", 0], [&"preset_offense", 0], [&"preset_ranger", 92], [&"preset_spear", 185], [&"preset_twin", 96], [&"preset_elite", 0], [&"preset_standard", 0]]
+choice=true quote=92 name=preset_ranger value=92 funds=500
+chapters=2 active=free_mode price before=92
+fresh size=2 preview size=2 price tag=92 actual=184
+chapter=free_mode seed=7 spawn=3 refusal= depart=true
+cash=316 wallet=0 gear=[&"bag_leather", &"bag_leather", &"shortbow", &"arrows", &"knife", &"salve", &"ration"] hero=andreus
+targets=[[2, &"battle", 1], [6, &"search", 3], [7, &"search", 5], [9, &"search", 7], [10, &"search", 4], [12, &"search", 3], [14, &"battle", 1], [16, &"battle", 2], [17, &"search", 3], [18, &"search", 4], [22, &"extract", 3], [25, &"search", 3], [26, &"search", 4], [27, &"search", 4], [28, &"search", 5], [29, &"battle", 6], [31, &"search", 4], [32, &"battle", 3], [33, &"battle", 3], [34, &"search", 4], [35, &"extract", 5], [38, &"search", 5], [42, &"search", 5], [44, &"battle", 5], [45, &"battle", 5], [46, &"search", 5], [48, &"search", 6]]
+WARNING: 11263 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5465 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 165 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 56 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+===== suite2106.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_195」的套件：1 个
+最慢套件（仅计方法执行时间）
+  4405.8 ms  32 项  res://tests/run/test_mod_195_preset_pay.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  32 项断言，1 个套件，耗时 4706 ms
+======================================================
+WARNING: 35447 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3801 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
