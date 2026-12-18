@@ -353,3 +353,11 @@ GitHub 已回读 merged，合并与目标头均为 [6b29781b0de8275041aca46fde29
 - [#1939](https://github.com/oZlUche/packsoudc/pull/1939) 轻步战斗锁。独立送测头 `461ab6c36359659bfcddc15dac08d5fb887b75a0`，原目标 `collab/mod-46-lightstep-growth-r1`，合并提交 [883c8a13b7aea0a7f3bf012025cf23948f9365d8](https://github.com/oZlUche/packsoudc/commit/883c8a13b7aea0a7f3bf012025cf23948f9365d8)。
 
 两项巡检共用此记录。仅关闭上述两项候选修复，未合开发 PR，未覆盖正式宿主和阶段全量，原单其他范围保留。
+
+<a id="map-check-2000"></a>
+## 12 月 18 日 · 两项地图观察待独立复现
+
+主线根据开发记录与静态代码转交检验 Codex 查重。以下均未判定修复通过，不派修复线程，不阻塞无关开发。先对照 [MOD-06 #1790](https://github.com/oZlUche/packsoudc/tree/b858c92e951c3484fa54a5bf9a73ae5c5ad6bda8) 与 [MOD-07 #1825](https://github.com/oZlUche/packsoudc/tree/c1a17b51e241e810627debeaeb3d0ee30341a60b)，区分原行为、候选独有和正式入口影响。若已有原单请回链，若复现请记明目标分支、代码 SHA、命令、退出码、证据及未测范围，再按原分工处理。
+
+1. **选择出生点后搜索是否重新出现**　见 [#1999 工作记录](https://github.com/oZlUche/packsoudc/blob/f4341d85d7c2c7d82da4be3055ac85a9319e3635/docs/collaboration/推进/工作中/claude-4/MOD-121.md)。关闭 map.search，以 free_mode 种子 7 对照选点前后 6、10 号点，再测双向图两端。RunState.pick_spawn 调用 MapGraph.demote_entries 和 _settle_two_sided，会把未选入口或同侧撤离点改为 search。请区分节点类型、可见命令、真实抵达和直调是否能搜。关项应可通行且不抽搜索池，保留对侧撤离可达。另测开启对照与读档。
+2. **跨过关门时点的提醒**　见 [#2000 对照表](https://github.com/oZlUche/packsoudc/blob/d1a7033f3ba919cd98c2a0d66f85938dfdcac6a3/docs/collaboration/推进/工作中/claude-3/MOD-126-evidence/table.md)。CountdownModule._on_stepped 的提醒判断只看相等。上限 60、门槛 30，比较剩余 32 一次扣 2 和一次扣 4，分别测真实移动与原地耗时、读档后再走一步、停倒计时。分开核实际关闭、提示次数、超时结算。核实是否应在首次由开转关时提醒一次，不重复播报，不改关闭规则。
