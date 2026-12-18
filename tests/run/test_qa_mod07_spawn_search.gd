@@ -128,6 +128,7 @@ static func run_two_sided(t: TestCase) -> void:
 				var before := _probe(r)
 				var w := _walk(r, spawn, id)
 				t.eq([w["at"], r.events.current_search == null], [id, true], "%s：走到 %d（完整行走 %s）不建搜索会话" % [tag, id, w["full"]])
+				t.check(bool(w["full"]), "%s：%d 从出生点完整走到（不是定位）" % [tag, id])
 				var d := _start(c, "clockwork_hourglass", false)
 				d.pick_spawn(spawn)
 				d.travel.start_at(id)
