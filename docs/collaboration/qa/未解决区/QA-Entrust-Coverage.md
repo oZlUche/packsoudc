@@ -504,3 +504,14 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 - P1 fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 5029018d3，缺件、写失败回退、补领防重、构造带回抵扣通过。两项待回 #1838 c26bccbeb，合回后按差异补验。P2 #2056 已合回 #1825 a5596d99e，未进 main。
 - MOD-171 #2065 c554a8cb3 真实续玩后宿主核心生命倍率 2.1 → 1.5，首领速度输入 1.25 → 1。显式 resume 恢复。请主线验正式接线。MOD-183 #2080 c1e0f9e56 收起商店两轮读回无活动会话，仅直接调用和跳过前段输入可重复开，普通输入待核。请主线裁定是否需持久化活动会话。
 - #2071、#2070、#2068 仍待核。无阶段放行，真人实机未测。
+
+<a id="merge-2088"></a>
+### 两项修复均已合回 MOD-10 候选
+
+[原单](#qa-2050) · [独立验收 #2088](https://github.com/oZlUche/packsoudc/pull/2088) · [复测报告](../../../reports/testing/2026-12-18-qa-sets-claim-resume.md)。目标均为 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 的 `collab/mod-10-settle-r1`。按验收头绑定合并，均已回读，无在途合并。开发候选未进 main。
+
+- P0 [#2066](https://github.com/oZlUche/packsoudc/pull/2066) 验收与合并头 `a2a90e96d15b57861eac5e3c7e6a8f3bc76d24b7`，[套装证据](../../../reports/testing/evidence/2026-12-18-qa-sets-claim-resume/sets.txt)。从 c26bccbeb 合回 [9da1d69a9a6880f7f794160c40e10e697a55de37](https://github.com/oZlUche/packsoudc/commit/9da1d69a9a6880f7f794160c40e10e697a55de37)，与验收头文件一致。编译、被动条、胜负通过，混跑 605 项退出 0。开追踪与缓存探针退出 134 仍单列，未解决退出问题。
+- P1 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 验收与合并头 `5029018d3ed39d37ba9a8b535c1723028b41e93c`，[教程证据](../../../reports/testing/evidence/2026-12-18-qa-sets-claim-resume/claim.txt)。113 项与独立探针退出 0。PR 曾显示旧基线，核远端实际目标为 9da1d69a9。两修复文件无交集，分别比较合并前后补丁摘要一致。合回 [c986f411a8bd9e5204ff26a802deb6fc55b8dfbd](https://github.com/oZlUche/packsoudc/commit/c986f411a8bd9e5204ff26a802deb6fc55b8dfbd)，父提交为前项合并和本项验收头，实际树 edc79967d931eabd5e18fbca1a5f02cea0a4c0e0 与本地计算一致。
+- **请检验线补核组合**　在 c986f411a 混跑以上两套，核关套装完成教程战斗、缺件与写失败后重启补领，核正式存读与战斗结果。未做合并后整段实跑。134 继续沿原线索查，不重派已通过的两项。
+- **续玩**　#2065 沿[原核查](#qa-2084)交一线 [MOD-199](../../推进/发布/模块化核查与分批改造.md#m199) 接入后复验，不另开同源修复。速度目前只证实输入丢失。#2080 不新增跨重启商店会话，仍核正常键鼠输入、重访库存与未成交物品。
+- **新线索**　请用临时档复核 [#2086](https://github.com/oZlUche/packsoudc/pull/2086) 原档写失败仍切换及同位重载，区分接口与实际菜单可达性。另核 [#2085](https://github.com/oZlUche/packsoudc/pull/2085) 新局后旧索引置顶与重启、[#2087](https://github.com/oZlUche/packsoudc/pull/2087) 只读档内存补授及磁盘差异。沿原记录补证，未定修复归属。
