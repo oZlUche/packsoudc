@@ -2,6 +2,15 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch202"></a>
+## 12 月 18 日 · 遭遇开关、章节资格与跨局结算
+
+一线认领 MOD-186，4 → 3。二线 3。三线 1 → 3，补 MOD-202、203。四线 3。独立储备 1 → 3，新增 MOD-204、205、206，预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。候选交件和独立验收分开统计。
+
+- **一线**　[#2072](https://github.com/oZlUche/packsoudc/pull/2072) A1、A2 按候选交件，交[检验线](../qa/未解决区/QA-Entrust-Coverage.md#probe-2072)。缺键跟随旧总键，显式分项按键取值，不改正式默认。四秒预览保留原角色、十牌和敌情资格，开预览不能暗开十牌，关预览不能干预实战。缺共享服务可沿用「缺少【随机应变】，这一手做不了」，次数耗尽另提示，普通开战保持可用。与现有双语对照。[#2093](https://github.com/oZlUche/packsoudc/pull/2093) 已从含两项修复的 c986f411a 认领，五胜四条仍待真实路线复测。按原顺序接 199、27、29。
+- **二线和四线**　[#2089](https://github.com/oZlUche/packsoudc/pull/2089) 交件后的 184、195、200 与 [#2090](https://github.com/oZlUche/packsoudc/pull/2090) 之后的 190、193、201 均保留。旧简报余量按 [#2091](https://github.com/oZlUche/packsoudc/pull/2091) 校正。
+- **三线**　[#2092](https://github.com/oZlUche/packsoudc/pull/2092) 旧科技退款候选已交，开发定向 44 项，未独立验收。退款要与本次旧档迁移使用同一源版本，提示停用不影响返还。[#2094](https://github.com/oZlUche/packsoudc/pull/2094) 在手，仍先交 197 再领 198，后续 202、203 均独立从 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 的 c986f411a 起步。
+
 <a id="dispatch196"></a>
 ## 12 月 18 日 · 续玩首领倍率与存档操作
 
