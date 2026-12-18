@@ -3,6 +3,7 @@
 extends GameScreen
 
 var _armed_delete: int = -1
+var _armed_ticket: Dictionary = {}     # MOD-221：第一次点「删除」时这一位的凭据，第二次点时复核
 
 
 func open(payload: Dictionary) -> void:
@@ -17,7 +18,9 @@ func open(payload: Dictionary) -> void:
 	plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(plate)
 	# 098：读不出来的存档已备份 —— 这一句比「三位都满了」更要紧，优先写它
-	var notice := flow.backup_notice()
+	var notice := String(payload.get("notice", ""))     # MOD-221：新建 / 删除没成的那一句优先
+	if notice == "":
+		notice = flow.backup_notice()
 	if notice != "":
 		warn(notice)     # 226 批一：提示句走告示卷轴
 	elif bool(payload.get("full", false)):
@@ -71,20 +74,29 @@ func load_slot(n: int) -> bool:
 	return flow.load_slot(n)
 
 
+## MOD-221：没成就留在读档页重画，顶上写原因
 func new_game_here(n: int) -> bool:
-	return flow.new_game_in(n)
+	if flow.new_game_in(n):
+		return true
+	if flow.screen == GameFlow.Screen.SLOTS:
+		_reopen({"notice": flow.slot_op_notice()})
+	return false
 
 
-## 点两次才删：第一次只是武装起来、提示一句
+## 点两次才删：第一次只是武装起来、提示一句，并记下这一位此刻的凭据；第二次按凭据复核后才删。
+## 没删成也解除武装、留在读档页（MOD-221）
 func delete_slot(n: int) -> bool:
 	if _armed_delete != n:
 		_armed_delete = n
+		_armed_ticket = flow.slot_ticket(n, "delete")
 		warn(UiText.t("slots.confirm_delete_slot") % (UiText.t("slots.slot") % n))
 		return false
+	var tk := _armed_ticket
 	_armed_delete = -1
-	flow.delete_slot(n)
-	_reopen()
-	return true
+	_armed_ticket = {}
+	var ok := flow.delete_slot(n, tk)
+	_reopen({"notice": flow.slot_op_notice()})
+	return ok
 
 
 func armed_delete() -> int:
@@ -96,6 +108,7 @@ func disarm_delete() -> bool:
 	if _armed_delete < 0:
 		return false
 	_armed_delete = -1
+	_armed_ticket = {}
 	return true
 
 
