@@ -5,7 +5,7 @@
 ## 这里把开着的会话记成一份快照（已搜次数、已揭收获和 UID、待处理遭遇、两条随机数的位置），
 ## 读档后按原待处理事件把会话接回去：走原 [method NodeEvents._open_search]（不搜）建会话，
 ## 再把状态写回去。不重搜、不追抽；遇敌那一场照旧等玩家在原事件里选「迎战」，这里不替玩家开打。
-## 宝箱（会话 detached）不归本卡，快照为空，走原流程。
+## 宝箱会话（kind = chest，MOD-123）与发掘（detached）不归本卡，快照为空，走原流程。
 class_name Mod121Resume
 extends RefCounted
 
@@ -39,8 +39,8 @@ static func gate(cfg: Mod06Config) -> Dictionary:
 ## 开着的会话的快照；没有会话 / 宝箱会话返回空字典
 static func capture(events: NodeEvents) -> Dictionary:
 	var s: SearchSession = events.current_search if events != null else null
-	if s == null or s.node == null or s.detached:
-		return {}
+	if s == null or s.node == null or s.detached or s.kind != SearchSession.KIND_SEARCH:
+		return {}     # 宝箱（MOD-123）、发掘不归本卡
 	var found: Array = []
 	for id in s.found:
 		found.append(String(id))

@@ -403,3 +403,23 @@ static func run_twice_roundtrip(t: TestCase) -> void:
 	tb.remove_at(6)
 	tb.remove_at(3)
 	t.eq(tb, ta, "两轮存读全程一致")
+
+
+static func run_not_chest(t: TestCase) -> void:
+	t.begin("MOD-121 宝箱会话不归本卡：开着的宝箱会话不记快照（走原流程，交 MOD-123）")
+	var c := _content()
+	var a := _start(c)
+	var node: MapNode = null
+	for id in a.run.map.node_ids():
+		var n := a.run.map.get_node(id)
+		if NodeEvents.effective_type(n) == &"chest" and ChestPlacer.waiting(n):
+			node = n
+			break
+	if node == null:
+		node = _node(a, 1)
+		node.type = &"chest"
+	a.run.events.handle(node)
+	t.check(a.run.events.open_chest(node), "开箱（原入口）")
+	var s := a.run.events.current_search
+	t.check(s != null and s.kind == SearchSession.KIND_CHEST, "开着的是宝箱会话")
+	t.eq(Mod121Resume.capture(a.run.events), {}, "不记快照")
