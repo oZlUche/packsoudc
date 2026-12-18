@@ -18,6 +18,11 @@ const WHY_STALE := "stale"
 const WHY_CHECK := "check"
 const WHY_BAD := "bad_request"
 
+## 级别变化的起因：装卸 = 按原提示；切开关 / 读档 = 只刷新界面、不提示（Codex #2023 答复 2）
+const CAUSE_LAYOUT := "layout"
+const CAUSE_SWITCH := "switch"
+const CAUSE_LOAD := "load"
+
 ## 关负重时挪开的章节规则（按局存，不进存档：读档时章节会重新给）
 const HELD_META := &"mod144_held_rules"
 
@@ -68,8 +73,9 @@ static func _mods(list: Array) -> Array:
 	return out
 
 
-## 按开关落地：关 = 挪开章节规则，开 = 放回；然后走原 refresh_encumbrance。返回 {changed: 级别通知次数}
-static func apply(run: RunState, cfg: Mod144Config) -> Dictionary:
+## 按开关落地：关 = 挪开章节规则，开 = 放回；然后走原 refresh_encumbrance。
+## 返回 {changed: 级别通知次数（原信号，界面刷新用，至多 1）, levels, cause, prompt: 只有装卸引起的变化才提示}
+static func apply(run: RunState, cfg: Mod144Config, cause: String = CAUSE_LAYOUT) -> Dictionary:
 	var on := cfg == null or cfg.enabled
 	if on and run.encumbrance == null and run.has_meta(HELD_META):
 		run.encumbrance = run.get_meta(HELD_META) as EncumbranceRules
@@ -84,7 +90,8 @@ static func apply(run: RunState, cfg: Mod144Config) -> Dictionary:
 	run.encumbrance_changed.connect(hook)
 	run.refresh_encumbrance()
 	run.encumbrance_changed.disconnect(hook)
-	return {"changed": int(box["n"]), "levels": box["levels"]}
+	return {"changed": int(box["n"]), "levels": box["levels"], "cause": cause,
+		"prompt": int(box["n"]) > 0 and cause == CAUSE_LAYOUT}
 
 
 ## 真实出发：同一份数据重核后落地
@@ -94,7 +101,7 @@ static func depart(run: RunState, ticket: Dictionary, cfg: Mod144Config = null) 
 	var now := view(run, cfg)
 	if String((now["ticket"] as Dictionary).get("stamp", "")) != String(ticket["stamp"]):
 		return {"ok": false, "why": WHY_STALE, "view": now}
-	var fx := apply(run, cfg)
+	var fx := apply(run, cfg, CAUSE_LAYOUT)
 	var eff: Dictionary = now["effective"]
 	var bad: Array = []
 	if run.travel != null and run.travel.action_cost_mult != int(eff["mult"]):
@@ -104,7 +111,7 @@ static func depart(run: RunState, ticket: Dictionary, cfg: Mod144Config = null) 
 	if run.encumbrance_level() != int(eff["level"]):
 		bad.append("level")
 	var res := {"ok": bad.is_empty(), "why": "" if bad.is_empty() else WHY_CHECK, "level": int(eff["level"]), "mult": int(eff["mult"]),
-		"free_step_every": int(eff["free_step_every"]), "notices": int(fx["changed"])}
+		"free_step_every": int(eff["free_step_every"]), "notices": int(fx["changed"]), "prompt": bool(fx["prompt"])}
 	if not bad.is_empty():
 		res["check"] = bad
 	return res
@@ -112,7 +119,7 @@ static func depart(run: RunState, ticket: Dictionary, cfg: Mod144Config = null) 
 
 ## 锁定这一场的开场：按开关落地后用原 compile_player 编一次，记下级别与减益（之后不重算）
 static func lock(run: RunState, cfg: Mod144Config = null) -> Dictionary:
-	apply(run, cfg)
+	apply(run, cfg, CAUSE_SWITCH)
 	var v := view(run, cfg)
 	var spec := run.compile_player()
 	return {"level": int((v["effective"] as Dictionary)["level"]), "combat": (v["effective"] as Dictionary)["combat"], "spec": spec,

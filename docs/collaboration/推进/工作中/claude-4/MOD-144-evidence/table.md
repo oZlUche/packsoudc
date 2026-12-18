@@ -5,7 +5,8 @@
 - view：load line on the map / departure screen: Mod144Load.view(run, cfg) (per-source weight and capacity, level, travel mult, free step, opening mods)
 - depart：departure confirm (GameFlow.begin after layout) and every load-changing commit: Mod144Run.depart(rid, ticket) instead of calling refresh_encumbrance directly
 - lock：battle start (before_battle): Mod144Run.lock(battle_id) once; later switch / layout changes do not recompile that battle
-- save：run save: to_dict under key mod144 (cfg + receipts + locked battle summaries); on load attach(run, cfg, saved) then depart again
+- save：run save: to_dict under key mod144 (cfg + receipts + locked battle summaries); on load attach(run, cfg, saved) then resume() before the first move and the first battle compile (no second departure)
+- switch：formal wiring reuses MOD-06 map.encumbrance: load.effects maps to the same effective value (one write point); a switch change calls set_config (silent, UI refresh only)
 
 ## 装卸跨档（安德烈乌斯副本，上限 9）
 

@@ -10,14 +10,15 @@ const HOST_POINTS := {
 	"view": "load line on the map / departure screen: Mod144Load.view(run, cfg) (per-source weight and capacity, level, travel mult, free step, opening mods)",
 	"depart": "departure confirm (GameFlow.begin after layout) and every load-changing commit: Mod144Run.depart(rid, ticket) instead of calling refresh_encumbrance directly",
 	"lock": "battle start (before_battle): Mod144Run.lock(battle_id) once; later switch / layout changes do not recompile that battle",
-	"save": "run save: to_dict under key mod144 (cfg + receipts + locked battle summaries); on load attach(run, cfg, saved) then depart again",
+	"save": "run save: to_dict under key mod144 (cfg + receipts + locked battle summaries); on load attach(run, cfg, saved) then resume() before the first move and the first battle compile (no second departure)",
+	"switch": "formal wiring reuses MOD-06 map.encumbrance: load.effects maps to the same effective value (one write point); a switch change calls set_config (silent, UI refresh only)",
 }
 
 var run: RunState = null
 var cfg: Mod144Config = null
 var book: Dictionary = {}
 var order: Array = []
-## 场次号 → {level, combat, max_stamina}（锁定后不重算）
+## 场次号 → {battle, level, combat, max_stamina}（锁定后不重算）
 var locked: Dictionary = {}
 
 
@@ -39,9 +40,15 @@ func view() -> Dictionary:
 	return Mod144Load.view(run, cfg)
 
 
-## 换开关（宿主在设置里改了）：只换快照，下一次 depart 落地；已锁定的场次不动
-func set_config(p_cfg: Variant) -> void:
+## 换开关（宿主在设置里改了）：换快照并当场落地，级别变了只发原信号供界面刷新、不提示；已锁定的场次不动
+func set_config(p_cfg: Variant) -> Dictionary:
 	cfg = p_cfg if p_cfg is Mod144Config else Mod144Config.from(p_cfg)
+	return Mod144Load.apply(run, cfg, Mod144Load.CAUSE_SWITCH)
+
+
+## 读档续玩：按存下的开关快照落地（首次移动与开战编译之前调），不用再点出发，不提示
+func resume() -> Dictionary:
+	return Mod144Load.apply(run, cfg, Mod144Load.CAUSE_LOAD)
 
 
 func depart(rid: String, ticket: Dictionary) -> Dictionary:
@@ -67,7 +74,7 @@ func lock(battle_id: String) -> Dictionary:
 		old["replay"] = true
 		return old
 	var got := Mod144Load.lock(run, cfg)
-	var rec := {"level": got["level"], "combat": got["combat"], "max_stamina": got["max_stamina"]}
+	var rec := {"battle": battle_id, "level": got["level"], "combat": got["combat"], "max_stamina": got["max_stamina"]}
 	locked[battle_id] = rec.duplicate(true)
 	return rec
 
