@@ -1,0 +1,31 @@
+extends SceneTree
+const S=preload("res://tests/run/flow_support.gd")
+func row(r,id):
+	return [r.map.get_node(id).type,Mod06Actions.row(r,id).commands.size(),r.events.current_search!=null,r.events.searches_total()]
+func _initialize():
+	var c=TestSupport.load_content("free_mode")
+	var make=OS.get_cmdline_user_args().has("make")
+	for at in [3,6,10]:
+		var key="old16_"+str(at)
+		if make:
+			var f=S.flow(c,key)
+			f.module_switches={"map.search":false}
+			f.save_settings()
+			f.begin(c.chapter,null,7)
+			f.pick_spawn(3)
+			if at!=3:
+				f.run.travel.start_at(5 if at==6 else 11)
+				print("step=",f.step_to(at))
+			print("old ",at," 6=",row(f.run,6)," 10=",row(f.run,10)," save=",f.save())
+		else:
+			for n in [1,2]:
+				var f=S.flow(c,key,10000.0,null,true)
+				f.settings=GameSettings.load_from(f.settings_path)
+				if not f.continue_run():
+					print("FAIL load ",at)
+					break
+				var r=f.run
+				print("restored ",n," at=",r.travel.current_id," 6=",row(r,6)," 10=",row(r,10)," save=",f.save())
+				if at!=3 and r.events.current_search!=null:
+					print("unexpected session ",r.events.current_search.search().get("found","blocked"))
+	quit()
