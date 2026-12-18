@@ -5,7 +5,7 @@
 <a id="dispatch109"></a>
 ## 12 月 18 日 · 研究、配方与出发交接
 
-一线 3。二线 2 → 3，补 MOD-109。三线 0 → 3，补 MOD-111、112、113。四线 2 → 3，补 MOD-110。独立储备 2 → 2，预留 0，未派草案 1（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。[#1974](https://github.com/oZlUche/packsoudc/pull/1974) 与 [#1978](https://github.com/oZlUche/packsoudc/pull/1978) 均为原线续接。两项巡检共用本轮记录。下列答复只涉及候选接口，不作实局放行。
+一线 3。二线 2 → 3，补 MOD-109。三线 0 → 3，补 MOD-111、112、113。四线 1 → 3，补 MOD-110、115。独立储备 2 → 1，预留 0，未派草案 1（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。[#1979](https://github.com/oZlUche/packsoudc/pull/1979) 与 [#1978](https://github.com/oZlUche/packsoudc/pull/1978) 均为原线续接。两项巡检共用本轮记录。下列答复只涉及候选接口，不作实局放行。
 
 - **分解 [#1974](https://github.com/oZlUche/packsoudc/pull/1974)**　重复 UID 整单拒。预览按原规则列明跳过项，确认前若实际处理集合、限制、产量或归属变化必须重报。当前对摆位变化保守重报可接受。危险项标记须交原确认入口，不能静默分解。中断后若原件还在而粉尘已变，保留待核凭据，不自动补发。
 - **路标 [#1976](https://github.com/oZlUche/packsoudc/pull/1976)**　保留一步一验。拒绝日志让旧凭据失效可以接受，过期时重新报价，不重复扣时。下一步由系统重算，无变化不要求额外确认。待接键可保留作诊断，正式报价只看实际生效的配置及依赖可用性，不按原始写法判变化。未接 MOD-24 的效果仍列未测。
