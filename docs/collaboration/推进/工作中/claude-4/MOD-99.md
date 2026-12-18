@@ -51,7 +51,7 @@ A1：为 refresh_market（付费）与 after_run_market（免费返营补货）�
 | `godot --headless --path . --script res://tools/mod_99_market.gd` | 16 步本层与原对照 | 0 |
 | `WARN_PORT=6093 bash tools/warnings.sh` | 只有基线整除警告，本卡 0（测试里 `seed` 改名已修） | 3 |
 | 字集核对 | 无缺字 | — |
-| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 快速层：待补记 | — |
+| `SKIP_WARNINGS=1 bash tools/test.sh`（快速层） | 60809 项 / 442 套件通过；非预期 ERROR 只有基线 5 条子窗口独占 | 0 |
 
 ### 未覆盖 / 待验
 
