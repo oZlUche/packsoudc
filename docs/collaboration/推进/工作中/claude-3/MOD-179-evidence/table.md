@@ -4,5 +4,6 @@
 | 坏值 | false | bad_value | true | — | false | true |
 | 换档后旧凭据确认 | true | ok | true | stale | false | true |
 | 存盘失败 | true | ok | true | save_failed | false | true |
-| 再试 | true | ok | true | ok | true | true |
+| 写失败后同一入口 | false | hold | true | — | false | true |
+| 下一次进图再确认 | true | ok | true | ok | true | true |
 | 重复关闭 | false | seen | false | seen | true | true |
