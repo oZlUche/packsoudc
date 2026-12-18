@@ -2,6 +2,13 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch368"></a>
+## 12 月 18 日 · 二线配装答复与战力估算续排
+
+接 #2324。二线认领后 2 → 3，补 MOD-368。一、三、四线各 3 → 3。独立储备 3 → 2（371、372），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+二线 [#2311](https://github.com/oZlUche/packsoudc/pull/2311) 已交 MOD-348。[三项答复](https://github.com/oZlUche/packsoudc/pull/2311#issuecomment-7856516374)沿用实际摆上数量核核心件、逐件列原因且按 illegal_layout 去重阻断、预算保留原七项，另列摆上部分。[#2325](https://github.com/oZlUche/packsoudc/pull/2325) 已领 MOD-354。认领记录只列 355，另有 [#2320](https://github.com/oZlUche/packsoudc/pull/2320) 已派的 359，勿跳过。按 355 → 359 → 368 接续，355 沿旧基线，后两卡各从 0c8123e0a 独立开工。四线 [#2314](https://github.com/oZlUche/packsoudc/pull/2314) 补记快速层通过，仍有 5 条基线子窗口报错，不作独立验收。
+
 <a id="dispatch367"></a>
 ## 12 月 18 日 · 构筑条件、候选比较与残档读回
 
