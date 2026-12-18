@@ -643,3 +643,10 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 [MOD-265 #2188](https://github.com/oZlUche/packsoudc/pull/2188) 的[送测对照表 F、H](https://github.com/oZlUche/packsoudc/blob/fe1f8449d9eb56f500c0f7eb62a393ded3004424/docs/collaboration/推进/工作中/claude-4/MOD-265-evidence/table.md)。[原入口](https://github.com/oZlUche/packsoudc/blob/c986f411a8bd9e5204ff26a802deb6fc55b8dfbd/core/inventory/inventory_service.gd) 未核 remove 返回值，来源缺该 UID 时仍会写武器。静态核查支持接口风险，未确认玩家可触发。
 
 请检验线在 #1838 c986f411a 对照真实拖放、来源拒绝移除、错传容器、确认前换位和重复提交。与 #2188 开、关、坏值分别比，区分合法的已摘牌空来源和误传来源。保留原牌与武器 UID、容器前后快照、返回值、旧附魔和再读结果。成功只耗一张且深拷贝，失败双方不变。替身拒收与真实入口可达性分别下结论，若确认沿本条跟进。与 MOD-237 铸造自动存档分开。
+
+<a id="handoff-276"></a>
+## 12 月 18 日 · 站点变化后悬停与敌情揭示，待对照
+
+[MOD-276 #2200](https://github.com/oZlUche/packsoudc/pull/2200) 报告原浮窗可能写入已见集合。#1838 c986f411a 的 [NodeTooltip.hides_enemy](https://github.com/oZlUche/packsoudc/blob/c986f411a8bd9e5204ff26a802deb6fc55b8dfbd/core/run/node_tooltip.gd) 调 [RunState.intel_visible](https://github.com/oZlUche/packsoudc/blob/c986f411a8bd9e5204ff26a802deb6fc55b8dfbd/core/run/run_state.gd)，站点新变时后者调用 _reveal_intel。静态可见延迟写入，尚未证实真实地图悬停会改变玩家所见。
+
+请检验线在 A11 同种子同路线对照不悬停、先悬停远敌、先悬停近敌和移动后立即存读。记录移动完成、地图绘制、首次查询、换点后的 current_id、_intel_at、intel_seen、浮窗与棋盘可见性。另比 #2200 95066f851 的只读结果和 pending。区分宿主正常揭示和悬停额外泄露，若仅为延迟缓存且无差异，记覆盖即可。沿此条跟进，不派重复修复。

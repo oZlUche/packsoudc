@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch285"></a>
+## 12 月 18 日 · 战记、猎手感知、事件布点与奖励
+
+接 #2201。一线领 MOD-211 后 2 → 3，补 MOD-290。二线交 MOD-253，3 → 3。三线 0 → 3，补 MOD-285、286、287。四线领 MOD-283 后 0 → 3，补 MOD-288、289、291。独立储备 2 → 5（285、286 转指定，新增 292～296），已预留 0，未派草案 T33 暂停。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。两项巡检共用此记录。交件与独立验收分列。
+
+- **一线**　[#2191](https://github.com/oZlUche/packsoudc/pull/2191) 已交，[#2208](https://github.com/oZlUche/packsoudc/pull/2208) 认领遭遇设置。万神院目录沿用 MOD-29 的注入和双向更新。正式来源沿 MOD-04 的有效配置，在宿主开窗和返回时重读，目录不另存开关。L1-23 原入口无配置时保持旧行为。正式接线待宿主具备两端接口再排，不扩进 MOD-211。
+- **二线**　[#2198](https://github.com/oZlUche/packsoudc/pull/2198) 按分支交件记录收件，PR 正文仍写编码中。MOD-253 按派发时现值作状态判断，同侧变化可重复匹配。匹配次数、冷却阻挡与实发次数分列。同刻先降后回按求值时实况记，不改成越线一次或事件快照，不取消开场冷却。
+- **三线**　[原会话续排](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7845803289)。[#2200](https://github.com/oZlUche/packsoudc/pull/2200)、[#2203](https://github.com/oZlUche/packsoudc/pull/2203)、[#2205](https://github.com/oZlUche/packsoudc/pull/2205)、[#2206](https://github.com/oZlUche/packsoudc/pull/2206) 已交，快速层按原记录补。按[难度落地记录 360](../../reports/360-difficulty-a0-a12-landing.md)及 DifficultyMap.upgrade_bosses，A10～12 两个键对应守誓徽记和永动摆心。[#1838](https://github.com/oZlUche/packsoudc/pull/1838) 的物品库缺定义，按原约定只换称号，不补造、不改成近似物品，不重复追加。浮窗读已见集合，pending 保留，实际写入时机[交检验对照](../qa/未解决区/QA-Entrust-Coverage.md#handoff-276)。普通边和传送边同端点仅作待核线索。
+- **四线**　[#2199](https://github.com/oZlUche/packsoudc/pull/2199) 档位不足、无敌人沿原入口记空持有键。普通池已有同件时记录来源，不删既有物，不重复投。持有与掉落分记，候选读回需保留幂等信息。胜场标识须区分同局同点再次开战，猎手需带实例和场次，不能单用局号和点号。[#2204](https://github.com/oZlUche/packsoudc/pull/2204) 记录合格同档权重占比及全零时的等概率回退，揭示后只说件数和保底规则，不标具体件，明细不落档。[#2207](https://github.com/oZlUche/packsoudc/pull/2207) 沿 ZoneRules 首点危险级别，中危仅展示，绕区外连通只作说明，区内断开照原判，明细不落档。[#2210](https://github.com/oZlUche/packsoudc/pull/2210) 已领。[#2096](https://github.com/oZlUche/packsoudc/pull/2096) 后补记录沿原授券规则，关项不追补，不清已得计数。实物按战败保留规则处理，按档、局、核心点去重。[#1928](https://github.com/oZlUche/packsoudc/pull/1928) 仅保留已有记录，不再续派。
+- **范围与检验**　[#2202](https://github.com/oZlUche/packsoudc/pull/2202)、[#2209](https://github.com/oZlUche/packsoudc/pull/2209) 为未定稿设计更新，不恢复停派。一次增线批次 R65 已完成。原检验单 [244、240](../qa/未解决区/QA-Entrust-Coverage.md#qa-244-240) 与 [265](../qa/未解决区/QA-Entrust-Coverage.md#handoff-265) 继续跟进。此次仅静态核对，不以候选自测代替独立复验。
+
 <a id="dispatch282"></a>
 ## 12 月 18 日 · 地图来源与守卫读回
 
