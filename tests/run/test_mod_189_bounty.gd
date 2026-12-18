@@ -32,7 +32,9 @@ static func _settle(s: RunState, cfg: Dictionary, type: StringName, er: int, ski
 	m.cfg = Mod189Config.from(cfg)
 	var n := _node(s, skip)
 	var f0 := s.wallet.balance
-	var r := m.settle(n, type, n.content, _ctx(s, er))
+	var fid := m.capture(n, type)
+	var r := m.settle(n, type, n.content, _ctx(s, er), fid)
+	r["fight"] = fid
 	r["coins"] = s.wallet.balance - f0
 	r["prize"] = String(ChestPlacer.prize_of(n))
 	r["m"] = m
@@ -155,13 +157,14 @@ static func run_replay_and_reload(t: TestCase) -> void:
 	var n: MapNode = r["n"]
 	var commits := s.loot_commits
 	var pending := s.pending_loot.item_count() if s.pending_loot != null else 0
-	var again := m.settle(n, &"elite", n.content, _ctx(s, -1))
+	var fid := String(r["fight"])
+	var again := m.settle(n, &"elite", n.content, _ctx(s, -1), fid)
 	t.check(bool(again.get("replay", false)), "同一场再报：回放")
 	t.eq([s.loot_commits, s.pending_loot.item_count() if s.pending_loot != null else 0], [commits, pending], "不再投战利品")
 	var back := m
 	for i in 2:
 		back = Mod189Run.attach(s, JSON.parse_string(JSON.stringify(back.to_dict())))
-		t.check(bool(back.settle(n, &"elite", n.content, _ctx(s, -1)).get("replay", false)), "第 %d 轮读回：仍回放" % (i + 1))
+		t.check(bool(back.settle(n, &"elite", n.content, _ctx(s, -1), fid).get("replay", false)), "第 %d 轮读回：仍回放" % (i + 1))
 	t.eq(s.loot_commits, commits, "读回后也没多投")
 	var s2: RunState = p[1]
 	var n2 := _node(s2)
@@ -170,5 +173,30 @@ static func run_replay_and_reload(t: TestCase) -> void:
 	var st := Mod189Bounty.settle(s2.events, n2, &"elite", n2.content, _ctx(s2, 2), Mod189Config.from({}), lk["ticket"])
 	t.eq(String(st["why"]), B.PREFIX + B.X_STALE, "预演后点上多了一只箱：stale，不结算")
 	t.eq(s2.loot_commits, 0, "stale 不动")
+	for x in p:
+		(x as RunState).dispose()
+
+
+static func run_fight_identity(t: TestCase) -> void:
+	t.begin("MOD-189 · 补件（四线 #2090）：场次身份按事件首次捕获；已结战斗数变了重报仍回放；同点两场各算各的；序号随档不复用")
+	var c := TestSupport.load_content("free_mode")
+	var p := _pair(c)
+	var s: RunState = p[0]
+	var r := _settle(s, {}, &"elite", 2)
+	var m: Mod189Run = r["m"]
+	var n: MapNode = r["n"]
+	var fid := String(r["fight"])
+	var commits := s.loot_commits
+	s.tally["battles_won"] = int(s.tally.get("battles_won", 0)) + 1
+	var again := m.settle(n, &"elite", n.content, _ctx(s, 2), fid)
+	t.eq([bool(again.get("replay", false)), s.loot_commits], [true, commits], "已结战斗数变了：同一身份重报仍回放，不再投")
+	var fid2 := m.capture(n, &"elite")
+	t.check(fid2 != fid, "同点第二场：新身份")
+	var second := m.settle(n, &"elite", n.content, _ctx(s, 2), fid2)
+	t.eq([bool(second.get("replay", false)), String(second.get("key", ""))], [false, fid2], "同点第二场：不被第一场吞掉")
+	var back := Mod189Run.attach(s, JSON.parse_string(JSON.stringify(m.to_dict())))
+	t.eq(back.seq, m.seq, "序号随档")
+	t.check(back.capture(n, &"elite") != fid2 and not back.book.has(back.capture(n, &"elite")), "读回后再捕获：不复用旧序号")
+	t.check(bool(back.settle(n, &"elite", n.content, _ctx(s, 2), fid).get("replay", false)) and bool(back.settle(n, &"elite", n.content, _ctx(s, 2), fid2).get("replay", false)), "读回后两场都回放")
 	for x in p:
 		(x as RunState).dispose()
