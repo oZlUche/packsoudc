@@ -80,6 +80,10 @@ var newer_slot: int = 0
 ## 089（作者定）：存档位。null = 老的单文件模式（测试、沙盒）；持有方给了就按位存：save_path / meta_path 指向当前位（[method use_slot]）
 var slots: SaveSlots = null
 var slot: int = 0
+## MOD-27：借包的开发覆盖（键 → 真假，只能关；只在内存，不写设置文件）
+var loan_dev: Dictionary = {}
+## MOD-27：借包原配置的注入点（返回原配置值，可坏；缺 = settings.expedition_bags）
+var loan_switch: Callable = Callable()
 var settings_path: String = GameSettings.DEFAULT_PATH
 ## 玩家的设置（自动关战利品屏、底色、战斗倍速……）。持有方读进来；改了调 save_settings
 var settings: GameSettings = GameSettings.new()
@@ -513,6 +517,25 @@ func repair_notice() -> String:
 
 
 ## 教程章（有 `hidden_by_unlock` 的），按顺序
+## MOD-27：借包配置结论（原配置 + 开发覆盖，不看角色和章）
+func loan_cfg() -> Dictionary:
+	var legacy: Variant = null
+	if loan_switch.is_valid():
+		legacy = loan_switch.call()
+	elif settings != null:
+		legacy = settings.expedition_bags
+	return Mod16LoanKeys.resolve(legacy, loan_dev)
+
+
+## MOD-27：这名角色在这一章给不给借包（准备页、换包框、出发判定、begin 共用）
+func loan_eff(ch: CharacterDef, chapter: ChapterDef) -> Dictionary:
+	return Mod16LoanKeys.effective(loan_cfg(), ch, chapter != null and tutorial_chapters().has(chapter))
+
+
+func loan_on(ch: CharacterDef, chapter: ChapterDef) -> bool:
+	return bool(loan_eff(ch, chapter)["on"])
+
+
 func tutorial_chapters() -> Array[ChapterDef]:
 	var out: Array[ChapterDef] = []
 	for c in chapters:
@@ -1746,7 +1769,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		P07EarthAvoid.start(state, meta)     # P07-L1-01：万神院「下次暂避」在这里复制进本趟，之后再改只管下一趟
 		P07HuntRun.start(state)     # P07-L1-03：狩猎「分标」线索与试用（同一开关，出发时定）
 		P07SunRun.start(state, meta)     # P07-L1-05：日神「借明」线索与试用（同一开关，出发时定；账号偏好开局拍下）
-	if settings != null and P07ExpeditionBags.on(settings.expedition_bags, character, tutorial_chapters().has(chapter)):
+	if loan_on(character, chapter):     # MOD-27：读有效值（原配置 + 开发覆盖 + 角色 + 教程）
 		P07ExpeditionBags.depart(meta, character, state.run_id, state.board)     # P07-L1-19：正式出发这一刻记一趟借包（写档失败随 before 整份退回）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	_grant_keepsakes(chapter)
