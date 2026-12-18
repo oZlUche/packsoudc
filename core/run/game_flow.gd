@@ -2117,10 +2117,12 @@ var encounter_switch: Dictionary = {}
 ## 写了键的逐项按键（不再整组绑在总键上）；未知键原样带上
 func encounter_raw() -> Dictionary:
 	var src := {}
-	var ms: Variant = settings.get("module_switches") if settings != null else null
-	if ms is Dictionary:
-		src.merge(ms, true)
-	src.merge(encounter_switch, true)
+	if settings != null:     # MOD-211：设置文件里的分项开关（只读，不往回写）；坏值只停这一项
+		for k in settings.module_switches:
+			var v: Variant = settings.module_switches[k]
+			var name := String(k)
+			src[name] = v if v is bool or not (Mod12Keys.has(StringName(name)) or Mod12Keys.from_legacy(name) != &"") else false
+	src.merge(encounter_switch, true)     # 开发覆盖（只在内存）
 	var out := {}
 	for k in src:
 		var name := String(k)
