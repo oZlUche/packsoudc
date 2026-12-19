@@ -370,17 +370,18 @@ func _sync_resource_maxes() -> void:
 ## 速率取自 regen_xxx 属性，因此**它自动吃 buff**：
 ## 「某某 buff 让耐力回得更快」就是一条作用于 regen_stamina 的普通 StatModifier，
 ## 和增伤走同一条 4.3 公式，不需要任何新机制。
+##
+## 速率为 0 也要结算（回 0），把起点推到现在：否则中途才开始回复时，下一次结算会从开战那一刻起补，
+## 把没有回复的那段也算进去（回血从 0 补算）
 func settle_regen(now: int) -> void:
 	for key in resources.keys():
 		var rate := stat(BattleStats.regen_of_resource(key), 0)
-		var meal := meal_hp_rate() if key == BattleStats.RES_HP else 0
-		if (rate > 0 or meal > 0) and key == BattleStats.RES_HP:
+		if key == BattleStats.RES_HP:
 			# 175：燃血 / 菌血期间回血也打折；打到 0 也要结算一下，把起点推到现在（否则到期后会把这段补回来）
 			# 355：水果那份独立，不打折、不吃加成
-			resources.settle_regen(key, (StatMath.mul(rate, heal_kept()) if rate > 0 else 0) + meal, now)
+			resources.settle_regen(key, (StatMath.mul(rate, heal_kept()) if rate > 0 else 0) + meal_hp_rate(), now)
 			continue
-		if rate > 0:
-			resources.settle_regen(key, StatMath.mul(rate, regen_kept(key)), now)
+		resources.settle_regen(key, StatMath.mul(rate, regen_kept(key)) if rate > 0 else 0, now)
 
 
 ## 355：水果那份每秒回血（定点）：固定值 + 生命上限 × 比例
