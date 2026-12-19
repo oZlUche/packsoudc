@@ -15,8 +15,11 @@ static func _list(a: Array) -> String:
 static func _steps(a: Array) -> String:
 	return "<br>".join(a.map(func(r: Dictionary) -> String:
 		var gone: Array = r["already_gone"]
-		return "%s × %s：%s%s" % [r["pair"][0], r["pair"][1], (" → ".join(r["tried"]) if not (r["tried"] as Array).is_empty() else "未动"),
-			"（%s 已不在图上）" % " ".join(gone) if not gone.is_empty() else ""])) if not a.is_empty() else "—"
+		var cut: Array = r["entries_cut"]
+		var tag := "" if r["live"] else ("【失效·多拆】" if String(r["removed"]) != "" else "【失效】")
+		return "%s%s × %s：%s%s%s" % [tag, r["pair"][0], r["pair"][1], (" → ".join(r["tried"]) if not (r["tried"] as Array).is_empty() else "未动"),
+			"（%s 已不在图上）" % " ".join(gone) if not gone.is_empty() else "",
+			"；入口 %s 到不了核心" % " ".join(cut.map(func(x: Variant) -> String: return str(x))) if not cut.is_empty() else ""])) if not a.is_empty() else "—"
 
 
 func _init() -> void:
@@ -79,13 +82,13 @@ func _init() -> void:
 	L.append("")
 	L.append("扫描（每档 80 个种子 5101～5180）：")
 	L.append("")
-	L.append("| 规模 | 出图 | 修正前交叉对 | 残余 | 保护边丢失 | 入口断开 | 对照不一致 |")
-	L.append("|---|---|---|---|---|---|---|")
+	L.append("| 规模 | 出图 | 修正前交叉对 | 失效对 | 多拆 | 残余 | 保护边丢失 | 入口断开 | 对照不一致 |")
+	L.append("|---|---|---|---|---|---|---|---|---|")
 	for sc: String in ["", "small", "medium", "large"]:
 		var s := X.scan(sc, 5101, 80)
 		if int(s["bad"]) > 0:
 			bad += 1
-		L.append("| %s | %d | %d | %d | %d | %d | %d |" % [sc if sc != "" else "章节原配置", int(s["maps"]), int(s["pairs"]), int(s["residual"]), int(s["guard_lost"]), int(s["cut"]), int(s["bad"])])
+		L.append("| %s | %d | %d | %d | %d | %d | %d | %d | %d |" % [sc if sc != "" else "章节原配置", int(s["maps"]), int(s["pairs"]), int(s["stale"]), int(s["extra"]), int(s["residual"]), int(s["guard_lost"]), int(s["cut"]), int(s["bad"])])
 	var again := str(X.look()) == str(X.look())
 	if not again:
 		bad += 1
@@ -98,6 +101,8 @@ func _init() -> void:
 	L.append("- 连通只核被拆边的两端（按可走方向），不核入口到终点；单向边的另一条路只能逆着走时判断开、装回。拆不掉（两条都受保护或都会断连）就留下残余交叉，不报。")
 	L.append("- 装回的边追加到边表末尾，边序变了。补边例里被拆的总是边表靠前的那条（原有边），不是后补的那条。")
 	L.append("- 正式环图 320 张修正前交叉对都是 0：候选边建边时已经让路，_fix_crossings 在默认数据下没有触发。")
+	L.append("")
+	L.append("判读口径（dispatch526 补记）：轮到时两条边已不都在图上的交叉对记【失效】，失效对上仍拆了边记【多拆】；拆边两端连通与各入口到核心分开核（逐对过程里「入口 … 到不了核心」）；残余交叉列在「残余」栏；不新增拒图条件。")
 	L.append("")
 	L.append("不一致 %d 组。" % bad)
 	var text := "\n".join(L) + "\n"

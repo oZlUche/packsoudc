@@ -172,13 +172,20 @@ static func _edge(g: MapGraph, k: String) -> MapEdge:
 	return null
 
 
-## 独立重放：对表在开头算好；逐对先试第一条，跳过不在图上和受保护的；拆了两端不连就装回试第二条
-static func my_fix(g: MapGraph, guard: Dictionary) -> Dictionary:
+## 独立重放：对表在开头算好；逐对先试第一条，跳过不在图上和受保护的；拆了两端不连就装回试第二条。
+## 判读（dispatch526）：轮到时两条边已不都在图上的对记「失效」，失效对上仍拆了边记「多拆」；
+## 拆边两端是否连通与各入口能否到核心分开核（core < 0 不核入口）
+static func my_fix(g: MapGraph, guard: Dictionary, entries: Array = [], core: int = -1) -> Dictionary:
 	var pairs := my_pairs(g)
 	var steps: Array = []
+	var stale: Array = []
+	var extra: Array = []
 	for p: Array in pairs:
 		var done := false
-		var row := {"pair": p, "tried": [], "removed": "", "already_gone": []}
+		var live := _edge(g, String(p[0])) != null and _edge(g, String(p[1])) != null
+		var row := {"pair": p, "tried": [], "removed": "", "already_gone": [], "live": live, "ends_ok": true, "entries_cut": []}
+		if not live:
+			stale.append(p)
 		for k: String in p:
 			if done:
 				continue
@@ -197,8 +204,14 @@ static func my_fix(g: MapGraph, guard: Dictionary) -> Dictionary:
 			else:
 				g.add_edge(e)
 				row["tried"].append(k + " 断连装回")
+		if not live and String(row["removed"]) != "":
+			extra.append(row["removed"])
+		if core >= 0:
+			for id in entries:
+				if not my_reach(g, [int(id)]).has(core):
+					(row["entries_cut"] as Array).append(int(id))
 		steps.append(row)
-	return {"pairs": pairs, "steps": steps}
+	return {"pairs": pairs, "steps": steps, "stale": stale, "extra": extra}
 #endregion
 
 
@@ -236,7 +249,7 @@ static func fix_scenes() -> Array:
 		{"name": "两条拆了都断连", "edges": [[1, 2], [3, 4], [2, 4]]},
 		{"name": "单向边只顺着连", "edges": [[1, 2, true], [3, 4], [3, 1, true], [4, 2]]},
 		{"name": "一条边两对交叉", "slots": {1: 8, 2: 8}, "nodes": [[1, 2, 1], [2, 1, 3], [3, 2, 0], [4, 1, 2], [5, 2, 2], [6, 1, 1]],
-			"edges": [[1, 2], [3, 4], [5, 6], [3, 1], [1, 5], [6, 4], [4, 2]]},
+			"edges": [[1, 2], [3, 4], [5, 6], [3, 1], [1, 5], [6, 4], [4, 2]], "entries": [1, 3, 5], "core": 4},
 	]
 
 
@@ -288,7 +301,7 @@ static func run_fix(s: Dictionary) -> Dictionary:
 	var host_pairs_before := host_pairs(g)
 	var before := edges_of(g)
 	var mg := build(sl, nodes, s["edges"])
-	var mine := my_fix(mg, guard)
+	var mine := my_fix(mg, guard, s.get("entries", []), int(s.get("core", -1)))
 	var gen := RingMapGenerator.new()
 	gen._graph = g
 	gen._protected_edges = hguard
@@ -305,7 +318,7 @@ static func run_fix(s: Dictionary) -> Dictionary:
 			guard_ok = false
 	if not guard_ok:
 		bad.append("保护边被拆")
-	return {"name": s["name"], "pairs": host_pairs_before, "steps": mine["steps"], "removed": removed,
+	return {"name": s["name"], "pairs": host_pairs_before, "steps": mine["steps"], "stale": mine["stale"], "extra": mine["extra"], "removed": removed,
 		"residual": host_pairs(g), "my_residual": my_pairs(mg), "guard_kept": guard_ok,
 		"connected": my_reach(g, [nodes[0][0]]).size() == my_reach(mg, [nodes[0][0]]).size(), "bad": bad}
 #endregion
@@ -333,7 +346,7 @@ static func real(sd: int, scale: String = "") -> Dictionary:
 	var guard := {}
 	for k: String in f["guard"]:
 		guard[k] = true
-	var mine := my_fix(pre, guard)
+	var mine := my_fix(pre, guard, f["entries"], RingMapGenerator.CORE_ID)
 	var post := MapGraph.from_dict(f["post"])
 	var bad: Array = []
 	if str(mine["pairs"]) != str(f["pairs"]):
@@ -351,19 +364,21 @@ static func real(sd: int, scale: String = "") -> Dictionary:
 			cut.append(int(id))
 	var removed: Array = (f["before"] as Array).filter(func(k: String) -> bool: return not (f["after"] as Array).has(k))
 	return {"seed": sd, "scale": scale, "made": g != null, "attempts": gen.attempts_used, "calls": gen.fixes.size(), "edges": (f["before"] as Array).size(),
-		"pairs": f["pairs"], "removed": removed, "steps": mine["steps"], "residual": host_res, "guard_lost": guard_lost,
+		"pairs": f["pairs"], "removed": removed, "steps": mine["steps"], "stale": mine["stale"], "extra": mine["extra"], "residual": host_res, "guard_lost": guard_lost,
 		"cut": cut, "bad": bad}
 
 
 ## 每档规模扫 span 个种子：修交叉前的交叉对总数、残余、保护边丢失、入口断开、对照不一致
 static func scan(scale: String, start: int, span: int) -> Dictionary:
-	var out := {"scale": scale, "maps": 0, "pairs": 0, "residual": 0, "guard_lost": 0, "cut": 0, "bad": 0}
+	var out := {"scale": scale, "maps": 0, "pairs": 0, "stale": 0, "extra": 0, "residual": 0, "guard_lost": 0, "cut": 0, "bad": 0}
 	for sd in range(start, start + span):
 		var r := real(sd, scale)
 		if not r["made"]:
 			continue
 		out["maps"] += 1
 		out["pairs"] += (r["pairs"] as Array).size()
+		out["stale"] += (r["stale"] as Array).size()
+		out["extra"] += (r["extra"] as Array).size()
 		out["residual"] += (r["residual"] as Array).size()
 		out["guard_lost"] += (r["guard_lost"] as Array).size()
 		out["cut"] += (r["cut"] as Array).size()
@@ -406,7 +421,7 @@ static func injected(sd: int, scale: String = "") -> Dictionary:
 	host._graph = hg
 	host._protected_edges = guard.duplicate()
 	host._fix_crossings()
-	var mine := my_fix(mg, guard)
+	var mine := my_fix(mg, guard, f["entries"], RingMapGenerator.CORE_ID)
 	var bad: Array = []
 	if str(pairs) != str(mine["pairs"]):
 		bad.append("交叉对：原 %s，独立 %s" % [pairs, mine["pairs"]])
@@ -417,7 +432,7 @@ static func injected(sd: int, scale: String = "") -> Dictionary:
 		if not my_reach(hg, [int(id)]).has(RingMapGenerator.CORE_ID):
 			cut.append(int(id))
 	var before := edges_of(MapGraph.from_dict(f["post"]))
-	return {"seed": sd, "scale": scale, "added": key(int(add[0]), int(add[1])), "pairs": pairs, "steps": mine["steps"],
+	return {"seed": sd, "scale": scale, "added": key(int(add[0]), int(add[1])), "pairs": pairs, "steps": mine["steps"], "stale": mine["stale"], "extra": mine["extra"],
 		"removed": (before + [key(int(add[0]), int(add[1]))]).filter(func(k: String) -> bool: return not edges_of(hg).has(k)),
 		"residual": host_pairs(hg), "guard_lost": (f["guard"] as Array).filter(func(k: String) -> bool: return not edges_of(hg).has(k)),
 		"cut": cut, "bad": bad}

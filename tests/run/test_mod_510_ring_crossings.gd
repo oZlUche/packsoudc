@@ -60,6 +60,13 @@ static func run_fix(t: TestCase) -> void:
 	t.eq((two["pairs"] as Array).size(), 2, "两对")
 	t.eq(two["removed"], ["1:2", "5:6"], "第二对多拆一条")
 	t.eq(two["residual"], [], "无残余")
+	t.check(bool(two["steps"][0]["live"]), "第一对轮到时有效")
+	t.check(not bool(two["steps"][1]["live"]), "第二对轮到时已失效")
+	t.eq(two["stale"], [two["pairs"][1]], "失效对单列")
+	t.eq(two["extra"], ["5:6"], "失效对上多拆 5:6")
+	for st: Dictionary in two["steps"]:
+		t.check(bool(st["ends_ok"]), "拆边两端连通")
+		t.eq(st["entries_cut"], [], "入口 1 3 5 都到核心 4")
 
 
 static func run_real(t: TestCase) -> void:
@@ -71,6 +78,7 @@ static func run_real(t: TestCase) -> void:
 		t.eq(r["residual"], [], tag + " 无残余")
 		t.eq(r["guard_lost"], [], tag + " 保护边都在")
 		t.eq(r["cut"], [], tag + " 入口都到核心")
+		t.eq(r["extra"], [], tag + " 无多拆")
 	for r: Dictionary in lk["injected"]:
 		var tag := "补边 %s 种子 %d" % [r["scale"], r["seed"]]
 		t.eq(r["bad"], [], tag)
@@ -78,6 +86,8 @@ static func run_real(t: TestCase) -> void:
 		t.eq((r["removed"] as Array).size(), 1, tag + " 拆一条")
 		t.eq(r["residual"], [], tag + " 无残余")
 		t.eq(r["cut"], [], tag + " 入口都到核心")
+		t.eq(r["stale"], [], tag + " 无失效对")
+		t.eq(r["steps"][0]["entries_cut"], [], tag + " 拆后入口都到核心")
 
 
 static func run_repeat(t: TestCase) -> void:
