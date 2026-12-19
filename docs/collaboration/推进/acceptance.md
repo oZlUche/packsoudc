@@ -9,6 +9,15 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch606"></a>
+## 12 月 19 日 · 连走预览、危险区分级和环图耗时
+
+接 #2650。一线 2 → 3，补 MOD-604，存档 514、523 后排。二线 3 → 3。三线 3 → 3。四线 1 → 3，补 MOD-605、606。可独立开工储备 5 → 5（604～606 转指定，新增 607～609），预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2645](https://github.com/oZlUche/packsoudc/pull/2645) 补全量 474 套件、63628 项通过。调试构建的类型分配合计耗时降约 3%～5%，中型 P95 从 12.1 升至 13.0 毫秒。保留对照，不据此接入缓存。MOD-609 另核覆盖距离更新。[#2652](https://github.com/oZlUche/packsoudc/pull/2652) 已领 MOD-601。
+- 二线 [#2649](https://github.com/oZlUche/packsoudc/pull/2649) 三问按 C、B、B 做独立对照。沿用 [#2618](https://github.com/oZlUche/packsoudc/pull/2618) 的节点实际等级，区表保留名称与归属，区外危险点按自身等级画出。异级留缝避免叠色，同级靠近仍可合并。手绘例有中危被画作高危和区外点漏画，自由模式种子 7、11 未复现这两项。详见 MOD-607。全量待补。
+- 四线 [#2646](https://github.com/oZlUche/packsoudc/pull/2646)、[#2651](https://github.com/oZlUche/packsoudc/pull/2651) 分支已交，快速层待补。[#2651](https://github.com/oZlUche/packsoudc/pull/2651) 体力只够首步时实际只扣首步，整路预告多报两步，回头路还会误报后段道具侵蚀。按首个确定停点报价，空池不报必然侵蚀，见 MOD-608。战败后直接调用 travel.apply 的重复扣费仅在副本出现，未证实玩家可触发。动画开启组手动触发计时回调，未覆盖真实计时。[#2653](https://github.com/oZlUche/packsoudc/pull/2653) 已领 MOD-602。[#2441](https://github.com/oZlUche/packsoudc/pull/2441)、[#2444](https://github.com/oZlUche/packsoudc/pull/2444) 仅补旧卡快速层，均退出 0，沿用原答复。
+
 <a id="dispatch603"></a>
 ## 12 月 19 日 · 普通选牌、配额重试和战后新生
 
