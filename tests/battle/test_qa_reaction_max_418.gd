@@ -29,6 +29,8 @@ static func run_bad_max(t: TestCase) -> void:
 		t.check(not r.ok(), "max = %s：报错" % JSON.stringify(bad))
 		t.check(r.to_text().contains("effects[0].amount.max"), "max = %s：指到效果和字段（%s）" % [JSON.stringify(bad), r.to_text().strip_edges()])
 		t.check(def == null or not r.ok(), "max = %s：报告不通过 → 批量导入整批不写（import_content 全有或全无）" % JSON.stringify(bad))
+		if def != null:
+			t.eq(def.scaling.size(), 1, "max = %s：写错的那行不记进缩放表（不留一条无上限的行）" % JSON.stringify(bad))
 	var r2 := ImportReport.new()
 	_import(_data({"stacks": "n", "max": "abc"}), r2)
 	t.check(not r2.ok() and r2.to_text().contains("effects[0].amount.max"), "stacks: n 的 max 写错同样拦下")
