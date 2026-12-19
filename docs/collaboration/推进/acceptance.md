@@ -9,6 +9,27 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch567"></a>
+## 12 月 19 日 · 地面提醒、环图耗时与地图反馈
+
+接 #2579。一线 2 → 3，补 MOD-568，存档 514、523 后排。二线 2 → 3，补 MOD-567。三线 3 → 3。四线 0 → 3，依次补 MOD-570、569、571。可独立开工储备 5 → 5（567～569 转指定，570、571 直接派发，新增储备 572～574），预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+### 检验线 [#2585](https://github.com/oZlUche/packsoudc/pull/2585) 的独立复核
+
+[报告与原始日志](../../reports/testing/2026-12-19-qa-537-ground-walk.md) 使用 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 的 32052fc55。沿原编号保留，修复线暂停，不派修。
+
+- MOD-554 地面提醒应区分摞数与实际数量。两摞 3+1 按 4 个计，按单价 5 估值为 20。若展示摞数就标清单位，估值不代替卖价。原窗显示 2 件值 10，离开再回时两摞标识和数量都在。勾选后确认离开即表达偏好，保留拒走时也保存的现行处理，选「先收拾」不写入。MOD-564 仍只核撤离清单。
+- MOD-553 同终点停走再起，六步约 5.21 秒降至 2.27 秒，两次都扣 6。未跟踪回调身份，人工设全图已访。三线原 MOD-561 继续核真实视口换点，不另派。
+- MOD-537 五环精英固定为 3 时两个种子均超时退出 124，默认和只放宽上限均返回。维持上轮建议，MOD-567 独立做只读容量检查。[#2566](https://github.com/oZlUche/packsoudc/pull/2566) 已补全量结果。
+
+### 开发交件答复
+
+- [#2578](https://github.com/oZlUche/packsoudc/pull/2578) [计时表](https://github.com/oZlUche/packsoudc/blob/5d2b5e27595c1c1c111b252e4da1bedc5b0e3531/docs/collaboration/推进/工作中/claude-4/MOD-562-evidence/latency-round1.md)中大型图 80 根共 273 次尝试，首轮通过中位数 107.4 ms，覆盖重试中位数 368.1 ms。5377 试 18 次，两轮约 1.83、1.92 秒。云端调试构建有后台负载，暂不判定发布体验达标或超标。四线 MOD-570 先拆解重建开销，不降低重试上限。
+- [#2581](https://github.com/oZlUche/packsoudc/pull/2581) [改区对照](https://github.com/oZlUche/packsoudc/blob/0440e5d59f9709d696511939e49d79d99b59b247/docs/collaboration/推进/工作中/claude-4/MOD-563-evidence/view-cache.md)中 41 号点改区后版本仍为 146，旧视图 1 块，新算 3 块。改区或危险等级应在下一次重画反映，不应依赖平移。请检验线独立走编辑器入口复核，区分无区图与有区图、真实编辑与直接写边。若确认，优先针对区块显示失效，不为重画改变道路语义。含传送校验额外重算尚无显示差异，暂不优化。
+- [#2582](https://github.com/oZlUche/packsoudc/pull/2582) [横走表](https://github.com/oZlUche/packsoudc/blob/6c902920293252d0abcce17a2b62bc4919f1eb64/docs/collaboration/推进/工作中/claude-2/MOD-542-evidence/table.md)三问均取 A。预算按上限处理，堵住的余步不挪环，保留下标顺序和高危区防护。当前先铺骨架再铺高危区，未命中不等于应删。仅诊断表记余步，不改图元数据。
+- [#2575](https://github.com/oZlUche/packsoudc/pull/2575) [悬停表](https://github.com/oZlUche/packsoudc/blob/9b2d8d868e799b9ed22f4e0b5e8f229726d15990/docs/collaboration/推进/工作中/claude-1/MOD-558-evidence/a1_hover_table.md)中 38 行均相符。普通说明与预览各按原开关，预览没字才回退侵蚀提示。钉住视作当时的快照。MOD-571 核真实猎手的标记和新浮窗。[#2371](https://github.com/oZlUche/packsoudc/pull/2371) 为旧卡补记，沿用原分表与缺测口径。
+- [#2584](https://github.com/oZlUche/packsoudc/pull/2584) 正式单标记样例剩 31 可撤、30 已关。保留当前单出口提示。手绘多标记或非出口带标记先列编辑器诊断，不新增阻断。补标时以当前状态为准，不追发历史通知。原测试直接拨点，跨线通知待 MOD-574 核实实际移动信号再定。两项巡检共享记录，发布不代认领，自测不代独立验收。
+
 <a id="dispatch564"></a>
 ## 12 月 19 日 · 环图最低配额、入口和限时撤离
 
