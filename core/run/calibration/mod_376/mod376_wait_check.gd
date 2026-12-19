@@ -91,7 +91,7 @@ static func compare(q: Dictionary, real: Dictionary) -> Dictionary:
 	var b: Dictionary = real["after"]
 	var rows: Array = []
 	var ended := bool(b["over"]) and not bool(a["over"])
-	rows.append(_row("行动点", "必然", int(p[ActionPreview.ACTIONS]), int(b["total"]) - int(a["total"])))
+	rows.append(_row("用时", "必然", int(p[ActionPreview.ACTIONS]), int(b["total"]) - int(a["total"])))
 	if int(p[ActionPreview.COUNTDOWN]) >= 0:
 		rows.append(_row("倒计时", "必然", int(p[ActionPreview.COUNTDOWN]), int(b["cd_spent"]) - int(a["cd_spent"])))
 	else:
@@ -115,7 +115,7 @@ static func compare(q: Dictionary, real: Dictionary) -> Dictionary:
 		int(p[ActionPreview.EXPLORATION]), int(p[ActionPreview.LOAD_MULT]), int(p[ActionPreview.ITEM_LAYER])]))
 	rows.append(_row("没挪人", "必然", int(a["node"]), int(b["node"])))
 	if ended:
-		rows = rows.filter(func(r): return r["key"] in ["行动点", "倒计时", "侵蚀档", "侵蚀体力", "侵蚀金币", "没挪人"])
+		rows = rows.filter(func(r): return r["key"] in ["用时", "倒计时", "侵蚀档", "侵蚀体力", "侵蚀金币", "没挪人"])
 	return {"rows": rows, "ended": ended, "ok": rows.all(func(r): return bool(r["ok"])), "engaged": _engaged(b)}
 
 
