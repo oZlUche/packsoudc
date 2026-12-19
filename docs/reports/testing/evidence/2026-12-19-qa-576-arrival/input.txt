@@ -1,0 +1,396 @@
+/tmp/qa-display/usr/bin/Xvfb :86 -screen 0 1800x1200x24 -nolisten tcp -noreset
+
+../x576.py
+
+import ctypes as c,sys,time,os
+assert os.environ["DISPLAY"]==":86"
+x=c.CDLL("libX11.so.6")
+xt=c.CDLL("libXtst.so.6")
+x.XOpenDisplay.restype=c.c_void_p
+d=c.c_void_p(x.XOpenDisplay(None))
+assert d.value
+if sys.argv[1]=="esc":
+ k=x.XKeysymToKeycode(d,0xff1b)
+ for down in (1,0):xt.XTestFakeKeyEvent(d,k,down,0)
+else:
+ xt.XTestFakeMotionEvent(d,0,int(sys.argv[1]),int(sys.argv[2]),0)
+ x.XSync(d,0)
+ time.sleep(.05)
+ for down in (1,0):xt.XTestFakeButtonEvent(d,1,down,0)
+x.XSync(d,0)
+x.XCloseDisplay(d)
+
+qa576.gd (initial invalid seed)
+
+extends SceneTree
+const S=preload("res://tests/run/flow_support.gd")
+const Setup=preload("res://tests/ui/test_setup_180.gd")
+var game
+var m
+var f
+var r
+var lv
+var counts=[0,0]
+func _initialize():
+	go.call_deferred()
+func frames(n=4):
+	for j in n:await process_frame
+func snap(tag):
+	print(tag," id ",r.travel.current_id," time ",r.travel.clock.total," pending ",lv.pending()," pick ",m.level_pick_open()," coach ",m.coach()!=null," screen ",GameFlow.Screen.keys()[f.screen]," overlay ",game.overlay()!=null," held ",game.held_screen().size()," event ",counts," visited ",r.map.get_node(24).is_visited())
+func send(p,tag):
+	var args=["../x576.py"]
+	if p==null:args.append("esc")
+	else:
+		var q=root.get_screen_transform()*p
+		args.append(str(roundi(q.x)))
+		args.append(str(roundi(q.y)))
+	print("input ",args," rc ",OS.execute("/usr/bin/python3",args))
+	await frames(6)
+	snap(tag)
+func card():
+	var btn=m.level_pick_panel().find_child("Card0",true,false)
+	return btn.get_global_rect().get_center()
+func go():
+	for mode in ["off_click","off_esc","on_click","on_esc","teach"]:
+		print("CASE ",mode)
+		GameDirector.fades_allowed=false
+		game=Setup._game(root,"qa576"+mode)
+		f=game.flow
+		f.settings.ui_fades=false
+		f.settings.leave_ground_warn=false
+		S.pass_tutorials(f)
+		for file in DirAccess.get_files_at(CoachOverlay.DIR):
+			if file.ends_with(".json"):f.meta.coach_seen.append(file.get_basename())
+		f.next_run_seed=1
+		f.new_run()
+		var setup=game.base()
+		for j in setup._chapters.size():
+			if setup._chapters[j].id==&"free_mode":setup.choose_chapter(j)
+		S.depart(setup)
+		m=game.base()
+		r=f.run
+		if r.phase==RunState.Phase.PICK_SPAWN:m.pick_spawn(2)
+		lv=LevelModule.of(r)
+		await frames()
+		for id in [10,18]:
+			if m.level_pick_open():m.level_pick_panel().choose(0)
+			m.step(id)
+			S.settle(f)
+			await frames()
+			if m.level_pick_open():m.level_pick_panel().choose(0)
+			await frames()
+		if mode=="teach":
+			f.meta.coach_seen.erase("map")
+			m.replay_map_coach()
+		GameDirector.fades_allowed=mode.begins_with("on")
+		f.settings.ui_fades=GameDirector.fades_allowed
+		counts=[0,0]
+		r.events.event_pending.connect(func(_n,_d):counts[0]+=1)
+		r.events.event_resolved.connect(func(_n,_o,_d):counts[1]+=1)
+		await frames()
+		print("seed ",r.run_seed," moves ",r.travel.available_moves()," root ",root.size," focus ",root.has_focus())
+		snap("before")
+		var v=m._view
+		await send(v.get_global_transform()*v.to_screen(v.positions()[24]),"node")
+		if mode=="teach":m.coach().dismiss() if m.coach()!=null else null
+		if r.travel.current_id==24:
+			for z in 150:
+				if not v.settling():break
+				await process_frame
+			await frames()
+			snap("settled")
+			if mode.ends_with("esc"):await send(null,"escape")
+			elif m.level_pick_open():await send(card(),"card")
+			for z in 4:
+				var o=game.overlay()
+				if o==null or not o.has_method("is_options_page"):break
+				var b=null
+				if o.is_options_page():
+					for opt in o._option_btns:
+						if not opt.disabled:b=opt;break
+				else:
+					for opt in o.find_children("*","Button",true,false):
+						if opt.text==UiText.t("menu.continue"):b=opt;break
+				if b==null:break
+				await send(b.get_global_rect().get_center(),"event button")
+			if lv.pending()>0 and not m.level_pick_open():
+				for w in game.find_children("*","Control",true,false):
+					if w.get_script()!=null and w.get_script().resource_path.ends_with("level_widget.gd") and w.is_visible_in_tree():
+						await send(w.get_global_rect().get_center(),"reopen")
+						break
+			if m.level_pick_open():await send(card(),"pick again")
+			snap("final")
+		BattleTraceWriter.flush()
+		game.queue_free()
+		await frames(2)
+	quit()
+
+
+qa576.gd (final)
+
+extends SceneTree
+const S=preload("res://tests/run/flow_support.gd")
+const Setup=preload("res://tests/ui/test_setup_180.gd")
+var game
+var m
+var f
+var r
+var lv
+var counts=[0,0]
+func _initialize():
+	go.call_deferred()
+func frames(n=4):
+	for j in n:await process_frame
+func snap(tag):
+	print(tag," id ",r.travel.current_id," time ",r.travel.clock.total," pending ",lv.pending()," pick ",m.level_pick_open()," coach ",m.coach()!=null," screen ",GameFlow.Screen.keys()[f.screen]," overlay ",game.overlay()!=null," held ",game.held_screen().size()," event ",counts," visited ",r.map.get_node(24).is_visited())
+func send(p,tag):
+	var args=["../x576.py"]
+	if p==null:args.append("esc")
+	else:
+		var q=Vector2(root.position)+root.get_final_transform()*p
+		print("local ",p," window ",root.position," transform ",root.get_final_transform())
+		args.append(str(roundi(q.x)))
+		args.append(str(roundi(q.y)))
+	print("input ",args," rc ",OS.execute("/usr/bin/python3",args))
+	await frames(6)
+	print("mouse ",root.get_mouse_position()," over ",root.gui_get_hovered_control())
+	snap(tag)
+func card():
+	var btn=m.level_pick_panel().find_child("Card0",true,false)
+	return btn.get_global_rect().get_center()
+func go():
+	for mode in ["off_click","off_esc","on_click","on_esc","teach"]:
+		print("CASE ",mode)
+		GameDirector.fades_allowed=false
+		game=Setup._game(root,"qa576"+mode)
+		f=game.flow
+		f.settings.ui_fades=false
+		f.settings.leave_ground_warn=false
+		S.pass_tutorials(f)
+		for file in DirAccess.get_files_at(CoachOverlay.DIR):
+			if file.ends_with(".json"):f.meta.coach_seen.append(file.get_basename())
+		f.next_run_seed=1
+		f.new_run()
+		var setup=game.base()
+		for j in setup._chapters.size():
+			if setup._chapters[j].id==&"free_mode":setup.choose_chapter(j)
+		setup.show_page(2)
+		setup.set_run_seed(1)
+		setup.preview().finish()
+		setup.pick_spawn(2)
+		setup.preview().finish()
+		setup.close_hint()
+		S.depart(setup)
+		m=game.base()
+		r=f.run
+		if r.phase==RunState.Phase.PICK_SPAWN:m.pick_spawn(2)
+		lv=LevelModule.of(r)
+		await frames()
+		for id in [10,18]:
+			if m.level_pick_open():m.level_pick_panel().choose(0)
+			m.step(id)
+			S.settle(f)
+			await frames()
+			if m.level_pick_open():m.level_pick_panel().choose(0)
+			await frames()
+		if mode=="teach":
+			f.meta.coach_seen.erase("map")
+			m.replay_map_coach()
+		GameDirector.fades_allowed=mode.begins_with("on")
+		f.settings.ui_fades=GameDirector.fades_allowed
+		counts=[0,0]
+		r.events.event_pending.connect(func(_n,_d):counts[0]+=1)
+		r.events.event_resolved.connect(func(_n,_o,_d):counts[1]+=1)
+		await frames()
+		print("seed ",r.run_seed," moves ",r.travel.available_moves()," root ",root.size," focus ",root.has_focus())
+		snap("before")
+		var v=m._view
+		v.node_pressed.connect(func(id,btn,shift):print("pressed ",id))
+		v.recenter_on_player()
+		await frames()
+		await send(v.get_global_transform()*v.to_screen(v.positions()[24]),"node")
+		if mode=="teach":m.coach().dismiss() if m.coach()!=null else null
+		if r.travel.current_id==24:
+			for z in 150:
+				if not v.settling():break
+				await process_frame
+			await frames()
+			snap("settled")
+			if mode.ends_with("esc"):await send(null,"escape")
+			elif m.level_pick_open():await send(card(),"card")
+			for z in 4:
+				var o=game.overlay()
+				if o==null or not o.has_method("is_options_page"):break
+				var b=null
+				if o.is_options_page():
+					for opt in o._option_btns:
+						if not opt.disabled:b=opt;break
+				else:
+					for opt in o.find_children("*","Button",true,false):
+						if opt.text==UiText.t("menu.continue"):b=opt;break
+				if b==null:break
+				await send(b.get_global_rect().get_center(),"event button")
+			if lv.pending()>0 and not m.level_pick_open():
+				for w in game.find_children("*","Control",true,false):
+					if w.get_script()!=null and w.get_script().resource_path.ends_with("level_widget.gd") and w.is_visible_in_tree():
+						await send(w.get_global_rect().get_center(),"reopen")
+						break
+			if m.level_pick_open():await send(card(),"pick again")
+			snap("final")
+		BattleTraceWriter.flush()
+		game.queue_free()
+		await frames(2)
+	quit()
+
+
+export TMPDIR=/dev/shm/qa515ffyL
+export HOME=$(mktemp -d)
+export XDG_DATA_HOME=$HOME/data XDG_CONFIG_HOME=$HOME/config XDG_CACHE_HOME=$HOME/cache DISPLAY=:86 LIBGL_ALWAYS_SOFTWARE=1
+timeout -k 3s 240s /tmp/Godot_v4.7.1-stable_linux.x86_64 --audio-driver Dummy --rendering-method gl_compatibility --path "$PWD" -s res://qa576.gd >../q576log 2>&1
+echo exit=$? >>../q576log
+head -10 ../q576log
+
+q576init
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+CASE off_click
+seed 317265 moves [9, 10, 17, 24] root (1600, 900) focus true
+before id 18 time 2 pending 0 pick false coach false screen MAP overlay false held 0 event [0, 0] visited false
+input ["../x576.py", "655", "549"] rc 0
+node id 18 time 2 pending 0 pick false coach false screen MAP overlay false held 0 event [0, 0] visited false
+CASE off_esc
+seed 910794 moves [2, 3, 17] root (1600, 900) focus true
+before id 10 time 1 pending 0 pick false coach false screen MAP overlay false held 0 event [0, 0] visited false
+input ["../x576.py", "562", "534"] rc 0
+node id 10 time 1 pending 0 pick false coach false screen MAP overlay false held 0 event [0, 0] visited false
+CASE on_click
+seed 842794 moves [] root (1600, 900) focus true
+before id -1 time 0 pending 0 pick false coach false screen MAP overlay false held 0 event [0, 0] visited false
+input ["../x576.py", "571", "502"] rc 0
+node id -1 time 0 pending 0 pick false coach false screen MAP overlay false held 0 event [0, 0] visited false
+CASE on_esc
+seed 712003 moves [] root (1600, 900) focus true
+before id -1 time 0 pending 0 pick false coach false screen MAP overlay false held 0 event [0, 0] visited false
+input ["../x576.py", "893", "518"] rc 0
+node id -1 time 0 pending 0 pick false coach false screen MAP overlay false held 0 event [0, 0] visited false
+CASE teach
+seed 772893 moves [] root (1600, 900) focus true
+before id -1 time 0 pending 0 pick false coach true screen MAP overlay false held 0 event [0, 0] visited false
+input ["../x576.py", "893", "519"] rc 0
+node id -1 time 0 pending 0 pick false coach true screen MAP overlay false held 0 event [0, 0] visited false
+WARNING: 11939 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 6230 resources still in use at exit (run with --verbose for details).
+ERROR: 3 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 273 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 120 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+q576log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+CASE off_click
+seed 1 moves [10, 11, 19, 24] root (1600, 900) focus true
+before id 18 time 2 pending 0 pick false coach false screen MAP overlay false held 0 event [0, 0] visited false
+local (734.3536, 465.999) window (100, 150) transform [X: (0.900394, 0.0), Y: (0.0, 0.9), O: (0.0, 0.0)]
+input ["../x576.py", "761", "569"] rc 0
+pressed 24
+mouse (734.1232, 465.5555) over @Control@624:<Control#923887745221>
+node id 24 time 3 pending 1 pick true coach false screen EVENT overlay true held 0 event [1, 0] visited false
+settled id 24 time 3 pending 1 pick true coach false screen EVENT overlay true held 0 event [1, 0] visited false
+local (652.0, 513.0) window (100, 150) transform [X: (0.900394, 0.0), Y: (0.0, 0.9), O: (0.0, 0.0)]
+input ["../x576.py", "687", "612"] rc 0
+mouse (651.9369, 513.3334) over @TextureRect@2865:<TextureRect#1287684897930>
+card id 24 time 3 pending 1 pick true coach false screen EVENT overlay true held 0 event [1, 0] visited false
+local (1218.0, 783.0) window (100, 150) transform [X: (0.900394, 0.0), Y: (0.0, 0.9), O: (0.0, 0.0)]
+input ["../x576.py", "1197", "855"] rc 0
+mouse (1218.356, 783.3334) over <Object#null>
+event button id 24 time 3 pending 1 pick true coach false screen MAP overlay false held 0 event [1, 1] visited true
+local (652.0, 513.0) window (100, 150) transform [X: (0.900394, 0.0), Y: (0.0, 0.9), O: (0.0, 0.0)]
+input ["../x576.py", "687", "612"] rc 0
+mouse (651.9369, 513.3334) over <Object#null>
+pick again id 24 time 3 pending 0 pick false coach false screen MAP overlay false held 0 event [1, 1] visited true
+final id 24 time 3 pending 0 pick false coach false screen MAP overlay false held 0 event [1, 1] visited true
+CASE off_esc
+seed 1 moves [10, 11, 19, 24] root (1600, 900) focus true
+before id 18 time 2 pending 0 pick false coach false screen MAP overlay false held 0 event [0, 0] visited false
+local (734.3536, 465.999) window (100, 150) transform [X: (0.900394, 0.0), Y: (0.0, 0.9), O: (0.0, 0.0)]
+input ["../x576.py", "761", "569"] rc 0
+pressed 24
+mouse (734.1232, 465.5555) over @Control@3573:<Control#1498675171891>
+node id 24 time 3 pending 1 pick true coach false screen EVENT overlay true held 0 event [1, 0] visited false
+settled id 24 time 3 pending 1 pick true coach false screen EVENT overlay true held 0 event [1, 0] visited false
+input ["../x576.py", "esc"] rc 0
+mouse (734.1232, 465.5555) over @Control@3573:<Control#1498675171891>
+escape id 24 time 3 pending 1 pick true coach false screen EVENT overlay true held 0 event [1, 0] visited false
+local (1218.0, 783.0) window (100, 150) transform [X: (0.900394, 0.0), Y: (0.0, 0.9), O: (0.0, 0.0)]
+input ["../x576.py", "1197", "855"] rc 0
+mouse (1218.356, 783.3334) over <Object#null>
+event button id 24 time 3 pending 1 pick true coach false screen MAP overlay false held 0 event [1, 1] visited true
+local (652.0, 513.0) window (100, 150) transform [X: (0.900394, 0.0), Y: (0.0, 0.9), O: (0.0, 0.0)]
+input ["../x576.py", "687", "612"] rc 0
+mouse (651.9369, 513.3334) over <Object#null>
+pick again id 24 time 3 pending 0 pick false coach false screen MAP overlay false held 0 event [1, 1] visited true
+final id 24 time 3 pending 0 pick false coach false screen MAP overlay false held 0 event [1, 1] visited true
+CASE on_click
+seed 1 moves [10, 11, 19, 24] root (1600, 900) focus true
+before id 18 time 2 pending 0 pick false coach false screen MAP overlay false held 0 event [0, 0] visited false
+local (734.3536, 465.999) window (100, 150) transform [X: (0.900394, 0.0), Y: (0.0, 0.9), O: (0.0, 0.0)]
+input ["../x576.py", "761", "569"] rc 0
+pressed 24
+mouse (734.1232, 465.5555) over @Control@6522:<Control#1874266695271>
+node id 24 time 3 pending 1 pick false coach false screen EVENT overlay false held 2 event [1, 0] visited false
+settled id 24 time 3 pending 1 pick true coach false screen EVENT overlay false held 2 event [1, 0] visited false
+local (652.0, 513.0) window (100, 150) transform [X: (0.900394, 0.0), Y: (0.0, 0.9), O: (0.0, 0.0)]
+input ["../x576.py", "687", "612"] rc 0
+mouse (651.9369, 513.3334) over <Object#null>
+card id 24 time 3 pending 0 pick false coach false screen EVENT overlay true held 0 event [1, 0] visited false
+local (1218.0, 783.0) window (100, 150) transform [X: (0.900394, 0.0), Y: (0.0, 0.9), O: (0.0, 0.0)]
+input ["../x576.py", "1197", "855"] rc 0
+mouse (1218.356, 783.3334) over <Object#null>
+event button id 24 time 3 pending 0 pick false coach false screen MAP overlay false held 0 event [1, 1] visited true
+final id 24 time 3 pending 0 pick false coach false screen MAP overlay false held 0 event [1, 1] visited true
+CASE on_esc
+seed 1 moves [10, 11, 19, 24] root (1600, 900) focus true
+before id 18 time 2 pending 0 pick false coach false screen MAP overlay false held 0 event [0, 0] visited false
+local (734.3536, 465.999) window (100, 150) transform [X: (0.900394, 0.0), Y: (0.0, 0.9), O: (0.0, 0.0)]
+input ["../x576.py", "761", "569"] rc 0
+pressed 24
+mouse (734.1232, 465.5555) over @Control@9471:<Control#2238181295986>
+node id 24 time 3 pending 1 pick false coach false screen EVENT overlay false held 2 event [1, 0] visited false
+settled id 24 time 3 pending 1 pick true coach false screen EVENT overlay false held 2 event [1, 0] visited false
+input ["../x576.py", "esc"] rc 0
+mouse (734.1232, 465.5555) over @Control@9471:<Control#2238181295986>
+escape id 24 time 3 pending 1 pick false coach false screen EVENT overlay true held 0 event [1, 0] visited false
+local (1218.0, 783.0) window (100, 150) transform [X: (0.900394, 0.0), Y: (0.0, 0.9), O: (0.0, 0.0)]
+input ["../x576.py", "1197", "855"] rc 0
+mouse (1218.356, 783.3334) over <Object#null>
+event button id 24 time 3 pending 1 pick false coach false screen MAP overlay false held 0 event [1, 1] visited true
+local (1033.5, 32.0) window (100, 150) transform [X: (0.900394, 0.0), Y: (0.0, 0.9), O: (0.0, 0.0)]
+input ["../x576.py", "1031", "179"] rc 0
+mouse (1033.992, 32.22223) over @CenterContainer@11808:<CenterContainer#2445463798769>
+reopen id 24 time 3 pending 1 pick true coach false screen MAP overlay false held 0 event [1, 1] visited true
+local (652.0, 513.0) window (100, 150) transform [X: (0.900394, 0.0), Y: (0.0, 0.9), O: (0.0, 0.0)]
+input ["../x576.py", "687", "612"] rc 0
+mouse (651.9369, 513.3334) over <Object#null>
+pick again id 24 time 3 pending 0 pick false coach false screen MAP overlay false held 0 event [1, 1] visited true
+final id 24 time 3 pending 0 pick false coach false screen MAP overlay false held 0 event [1, 1] visited true
+CASE teach
+seed 1 moves [10, 11, 19, 24] root (1600, 900) focus true
+before id 18 time 2 pending 0 pick false coach true screen MAP overlay false held 0 event [0, 0] visited false
+local (734.3536, 465.999) window (100, 150) transform [X: (0.900394, 0.0), Y: (0.0, 0.9), O: (0.0, 0.0)]
+input ["../x576.py", "761", "569"] rc 0
+mouse (734.1232, 465.5555) over @HBoxContainer@14656:<HBoxContainer#2801224654606>
+node id 18 time 2 pending 0 pick false coach true screen MAP overlay false held 0 event [0, 0] visited false
+WARNING: 11971 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 6221 resources still in use at exit (run with --verbose for details).
+ERROR: 3 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 248 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 130 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
