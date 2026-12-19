@@ -999,8 +999,7 @@ func room_for(def: ItemDef, limit: int) -> int:
 	copy._items = _items.duplicate()
 	var n := 0
 	while n < limit:
-		var inst := ItemInstance.create(def, 0)
-		inst.uid = ROOM_UID_BASE + n     # 试算用的号，不会和真号撞
+		var inst := ItemInstance._make(def, 0, ROOM_UID_BASE + n)     # 试算用的号，不经 create 取号（MOD-459：查看数量不占正式编号）
 		if not copy.try_add(inst):
 			break
 		n += 1
