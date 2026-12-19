@@ -1,0 +1,95 @@
+extends SceneTree
+const F=preload("res://tests/battle/test_effect_system.gd")
+func _initialize():
+	for remove in [false,true]:
+		for mode in ["natural","natural","YZ","ZY"]:
+			game(remove,mode)
+	for k in ["fixed","missing","mult","zero","base"]:
+		for step in 3:
+			price(k,step)
+	quit()
+func hp(c):
+	return StatMath.to_float(c.resources.current(BattleStats.RES_HP))
+func stam(c):
+	return StatMath.to_float(c.resources.current(BattleStats.RES_STAMINA))
+func game(remove,mode):
+	var ctx=F._battle(F._spec(100,[F._compiled(1,"kit",{"max_stamina":10})]),F._spec(20,[]),7)
+	var me=ctx.sides[0]
+	for id in ["X","Y","Z"]:
+		if remove and id=="Z":
+			me.remove_buff_stacks(&"X",1)
+		var b=BuffDef.new()
+		b.id=id
+		var cost=ResourceCost.new()
+		cost.amount=10
+		b.rules.append(F._rule(OnSchedule.new(),F._cooldown(5 if id=="X" else 1),[F._damage(12 if id=="Y" else 24)],[cost]))
+		me.apply_buff(b,1,ctx.now)
+	var entries=ctx.schedule._items.duplicate()
+	if mode!="natural":
+		entries.sort_custom(func(a,b):return str(a[2].buff.def.id)<str(b[2].buff.def.id))
+		if mode=="ZY":
+			entries.reverse()
+		ctx.schedule=ScheduleHeap.new()
+		for entry in entries:
+			ctx.schedule.push(entry[0],entry[2])
+	var h=ScheduleHeap.new()
+	h._items=ctx.schedule._items.duplicate()
+	var seq=[]
+	while h.size():
+		var a=h.pop()
+		seq.append([a[2].buff.def.id,a[1],a[0]])
+	var start=stam(me)
+	F._advance_to(ctx,1.1)
+	print(remove," ",mode," ",seq," stamina ",start," -> ",stam(me)," foe ",hp(ctx.sides[1]))
+func price(k,step):
+	var cost=ResourceCost.new()
+	cost.amount=10
+	if k!="fixed":
+		cost.amount_stat=BattleStats.STAMINA_COST
+	var it=F._compiled(1,"blade",{"max_stamina":40},[F._rule(OnSchedule.new(),F._cooldown(1),[F._damage(1)],[cost])])
+	if k in ["zero","base"]:
+		it.stats.set_base(BattleStats.STAMINA_COST,StatMath.from_float(10 if k=="base" else 0))
+	if k!="missing":
+		it.stats.ensure(BattleStats.STAMINA_COST).add_percent(-20)
+	var ctx=F._battle(F._spec(100,[it]),F._spec(100,[]),7)
+	var me=ctx.sides[0]
+	if step>=1:
+		me.shift_axis(StatAxes.STAMINA_COST,-2)
+	if step>=2:
+		var b=BuffDef.new()
+		b.id=&"numb"
+		b.decay_halve_on=BuffDef.HALVE_STAMINA_PAID
+		b.per_stack_percent=10
+		me.apply_buff(b,2,ctx.now)
+	var start=stam(me)
+	var factor=StatMath.to_float(me.item_cost_factor(1))
+	var attr=me.item_stat(1,BattleStats.STAMINA_COST,-1)
+	F._advance_to(ctx,1.1)
+	print(k," ",step," factor ",factor," attr_fp ",attr," paid ",start-stam(me)," hp ",hp(ctx.sides[1])," stacks ",me.stacks_of(&"numb"))
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+false natural [[&"Y", 1, 10000], [&"Z", 2, 10000], [&"X", 0, 50000]] stamina 10.0 -> 0.0 foe 8.0
+false natural [[&"Y", 1, 10000], [&"Z", 2, 10000], [&"X", 0, 50000]] stamina 10.0 -> 0.0 foe 8.0
+false YZ [[&"Y", 1, 10000], [&"Z", 2, 10000], [&"X", 0, 50000]] stamina 10.0 -> 0.0 foe 8.0
+false ZY [[&"Y", 1, 10000], [&"Z", 2, 10000], [&"X", 0, 50000]] stamina 10.0 -> 0.0 foe 8.0
+true natural [[&"Y", 1, 10000], [&"Z", 1, 10000], [&"X", 0, 50000]] stamina 10.0 -> 0.0 foe 8.0
+true natural [[&"Y", 1, 10000], [&"Z", 1, 10000], [&"X", 0, 50000]] stamina 10.0 -> 0.0 foe 8.0
+true YZ [[&"Y", 1, 10000], [&"Z", 1, 10000], [&"X", 0, 50000]] stamina 10.0 -> 0.0 foe 8.0
+true ZY [[&"Z", 1, 10000], [&"Y", 1, 10000], [&"X", 0, 50000]] stamina 10.0 -> 0.0 foe 0.0
+fixed 0 factor 0.8 attr_fp 0 paid 8.0 hp 99.0 stacks 0
+fixed 1 factor 0.8502 attr_fp 0 paid 8.502 hp 99.0 stacks 0
+fixed 2 factor 0.8502 attr_fp 0 paid 10.2024 hp 99.0 stacks 1
+missing 0 factor 1.0 attr_fp -1 paid 10.0 hp 99.0 stacks 0
+missing 1 factor 1.0628 attr_fp -1 paid 10.0 hp 99.0 stacks 0
+missing 2 factor 1.0628 attr_fp -1 paid 12.0 hp 99.0 stacks 1
+mult 0 factor 0.8 attr_fp 0 paid 0.0 hp 99.0 stacks 0
+mult 1 factor 0.8502 attr_fp 0 paid 0.0 hp 99.0 stacks 0
+mult 2 factor 0.8502 attr_fp 0 paid 0.0 hp 99.0 stacks 1
+zero 0 factor 0.8 attr_fp 0 paid 0.0 hp 99.0 stacks 0
+zero 1 factor 0.8502 attr_fp 0 paid 0.0 hp 99.0 stacks 0
+zero 2 factor 0.8502 attr_fp 0 paid 0.0 hp 99.0 stacks 1
+base 0 factor 0.8 attr_fp 80000 paid 8.0 hp 99.0 stacks 0
+base 1 factor 0.8502 attr_fp 85024 paid 8.5024 hp 99.0 stacks 0
+base 2 factor 0.8502 attr_fp 85024 paid 10.2029 hp 99.0 stacks 1
+exit=0

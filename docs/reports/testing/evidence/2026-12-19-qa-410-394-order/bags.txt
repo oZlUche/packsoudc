@@ -1,0 +1,101 @@
+extends SceneTree
+func _initialize():
+	probe()
+	quit()
+func probe():
+	var mode = OS.get_cmdline_user_args()[0]
+	print(mode)
+	var d = ItemDef.new()
+	d.id = &"pair"
+	d.shape = ItemShape.from_ascii(["11"])
+	var g = GridInventory.new(Vector2i(4,3))
+	if mode == "restore":
+		var db = ItemDatabase.new()
+		print("registered ",db.register(d))
+		g = GridInventory.from_dict({"size":[4,3],"items":[{"uid":4,"def":"pair"},{"uid":80,"def":"gone"}]},db)
+		var stash = ItemStash.from_dict({"items":[{"uid":7,"def":"pair"},{"uid":90,"def":"gone"}]},db)
+		print(g.to_dict()," stash ",stash.to_dict())
+	if mode in ["preview","real"]:
+		var one = ItemDef.new()
+		one.id = &"one"
+		one.shape = ItemShape.from_ascii(["1"])
+		var a = ItemInstance.create_preview(one,0,1) if mode=="preview" else ItemInstance.create(one)
+		print("place ",g.place(a,Vector2i(3,2))," uid ",a.uid)
+	if mode=="reject":
+		g.only_tags.append(&"food")
+	var old = g.to_dict()
+	if mode not in ["none","restore"]:
+		print("room ",g.room_for(d,3 if mode=="limit" else 10)," unchanged ",old==g.to_dict())
+	var i = ItemInstance.create(d)
+	var st = GrowthStage.new()
+	st.bonus_count = 2
+	for j in 8:
+		st.bonus_pool.append(GrowthBonus.new())
+	print("next ",i.uid," pick ",GrowthProfile.pick_bonuses(st,7,i.uid,1))
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+none
+next 1 pick [1, 5]
+exit=0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+limit
+room 3 unchanged true
+next 4 pick [2, 3]
+exit=0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+full
+room 6 unchanged true
+next 8 pick [2, 6]
+exit=0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+reject
+room 0 unchanged true
+next 1 pick [1, 5]
+exit=0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+real
+place true uid 1
+room 5 unchanged true
+next 8 pick [2, 6]
+exit=0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+preview
+place true uid 1073741825
+WARNING: GridInventory.place: uid 1073741825 已在本容器中，应先 remove
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] place (res://core/inventory/grid_inventory.gd:412)
+         [1] try_add (res://core/inventory/grid_inventory.gd:1017)
+         [2] room_for (res://core/inventory/grid_inventory.gd:1004)
+         [3] probe (res://bags.gd:28)
+         [4] _initialize (res://bags.gd:3)
+room 1 unchanged true
+next 3 pick [5, 7]
+exit=0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+restore
+registered true
+WARNING: ItemInstance.from_dict: 未知的 def id 'gone'，该物品被丢弃
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_dict (res://core/inventory/item_instance.gd:323)
+         [1] from_dict (res://core/inventory/grid_inventory.gd:1095)
+         [2] probe (res://bags.gd:15)
+         [3] _initialize (res://bags.gd:3)
+WARNING: ItemInstance.from_dict: 未知的 def id 'gone'，该物品被丢弃
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_dict (res://core/inventory/item_instance.gd:323)
+         [1] from_dict (res://core/inventory/item_stash.gd:251)
+         [2] probe (res://bags.gd:16)
+         [3] _initialize (res://bags.gd:3)
+{ "id": 0, "size": [4, 3], "requires_bag": false, "blocked": [], "items": [{ "uid": 4, "def": "pair", "rot": 0, "origin": [0, 0], "seq": 0, "state": {  } }], "place_seq": 0 } stash { "id": 0, "capacity": 0, "items": [{ "uid": 7, "def": "pair", "rot": 0, "origin": [0, 0], "seq": 0, "state": {  } }], "spots": [[0.01999999955297, 0.91333335638046]] }
+next 8 pick [2, 6]
+exit=0

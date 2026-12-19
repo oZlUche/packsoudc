@@ -975,3 +975,15 @@ MOD-418 依 [#2445](https://github.com/oZlUche/packsoudc/pull/2445) 的独立批
 3. MOD-458 [#2448 证据](https://github.com/oZlUche/packsoudc/blob/f0e5c6a93e65d3ac388bb40888eb4ba0d6bd4d39/docs/collaboration/推进/工作中/claude-3/MOD-458-evidence/table.md)。先查通用有效定义与真实调用能否到达缺计价属性、仅乘算和显式零，再与固定价对照件上折扣、灵巧轴、麻痹层数和实际扣款。分开样本可构造、内容可达和设计待定，不直接改价。
 
 MOD-410 修复 [#2434](https://github.com/oZlUche/packsoudc/pull/2434) 已交到 `collab/mod-10-settle-r1`，头 `4f53649e27902c8e6835537f54613304c68240c1`。请接原单独立复测两轴恰差五个百分点、上下各一胜、异分母、零场与旧输入，注明被测 SHA、证据与结论。MOD-394 沿用[原请求](#main394-final)。
+
+
+<a id="qa410-394"></a>
+### 12 月 19 日 · 正式候选验收与对局移交复核
+
+[报告、命令与证据](../../../reports/testing/2026-12-19-qa-410-394-order.md) · [主线移交](#main453-459) · 宿主 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `30fa61dec`。两项均待主线合入 collab/mod-10-settle-r1，未阶段放行。
+
+- [MOD-394](#main394-final) [#2433](https://github.com/oZlUche/packsoudc/pull/2433) 正式头 `6faab587b895ca005a6c819be181e388914587e5` 检验线独立验收通过。核对差异仅交件记录、简报、tests.txt，沿用 #2445 同代码及测试的 64 项，不重跑。
+- MOD-410 [#2434](https://github.com/oZlUche/packsoudc/pull/2434) 正式头 `4f53649e27902c8e6835537f54613304c68240c1` 检验线独立验收通过。两轴 17 组及旧输入、混合输入、零场符合预期，套件 25 项通过。
+- MOD-453 接 MOD-335，删 X 再挂 Z 后 Y/Z 同键，人工交换入堆顺序改变击杀，同历史复跑稳定。请主线裁定是否保持登记先后，建议不复用仍在场的键。
+- MOD-459 数量试算消耗正式号，同种子成长抽选改变。建议试算不占正式号，请主线确认是否要求查看数量不影响后续抽选。两项按局部 P2 建议，待裁定再派工。
+- MOD-459 预览件碰号限人工插入。MOD-462 未见实物重号。MOD-458 仅乘算与零价同扣 0，缺属性回退未吃灵巧，当前数据未检出按属性取价。保留原单，不另派修复。
