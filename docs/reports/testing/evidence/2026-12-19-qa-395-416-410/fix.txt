@@ -1,0 +1,203 @@
+===== 395.gd
+extends SceneTree
+func _initialize():call_deferred("probe")
+func probe():
+	var args=OS.get_cmdline_user_args()
+	for lang in ["zh","en"]:
+		for size in ["small","medium","large"]:
+			var tag=lang+size
+			for reopen in [false,true]:
+				var game=load("res://ui/game/game.tscn").instantiate()
+				game.save_path="user://"+tag+".json"
+				game.meta_path="user://"+tag+"_meta.json"
+				game.settings_path="user://"+tag+"_settings.json"
+				var cfg=GameSettings.new()
+				cfg.language=lang
+				cfg.text_size=StringName(size)
+				cfg.save_to(game.settings_path)
+				root.add_child(game)
+				await process_frame
+				var f=game.flow
+				f.show_encyclopedia("crafting")
+				var b=game.base()
+				var id="reaction:fire_ice"
+				var q="削减的护甲" if lang=="zh" else "Deals no damage"
+				var title="淬裂" if lang=="zh" else "Shatter"
+				var pair="火 + 冰" if lang=="zh" else "Fire + Ice"
+				for mode in (["reload"] if reopen else ["fresh","switch"]):
+					if mode=="switch":
+						f.meta.note_reactions([&"fire_ice"])
+						print("save=",f.save_meta())
+					var hits=[]
+					for term in [q,title,pair,UiText.t("codex.not_triggered"),"",b.book.page("crafting").title]:
+						b._search.text=term
+						b._search.text_changed.emit(term)
+						hits.append(("crafting" if term==b.book.page("crafting").title else id) in b.listed())
+					b.open_page(id)
+					print(f.settings.language," ",f.settings.text_size," ",mode," seen=",f.meta.reaction_seen(&"fire_ice")," hits=",hits," body=",b._body.get_parsed_text().contains(q)," blank=",b.book.search("").size())
+				b.book.reaction_lit=Callable()
+				print("no_callback=",id in b.book.search(q)," full=",b.book.render(id).contains(q))
+				game.queue_free()
+				await process_frame
+	quit()
+===== 395.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「qa_codex_search_395、test_encyclopedia、test_reactions_ui_175」的套件：3 个
+最慢套件（仅计方法执行时间）
+  7084.8 ms  1019 项  res://tests/ui/test_encyclopedia.gd
+  3425.0 ms  74 项  res://tests/ui/test_qa_codex_search_395.gd
+  477.1 ms  27 项  res://tests/ui/test_reactions_ui_175.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  1120 项断言，3 个套件，耗时 12663 ms
+======================================================
+WARNING: 67597 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5916 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 149 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 126 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+zh small fresh seen=false hits=[false, true, true, true, true, true] body=false blank=0
+save=true
+zh small switch seen=true hits=[true, true, true, false, true, true] body=true blank=0
+no_callback=true full=false
+zh small reload seen=true hits=[true, true, true, false, true, true] body=true blank=0
+no_callback=true full=false
+zh medium fresh seen=false hits=[false, true, true, true, true, true] body=false blank=0
+save=true
+zh medium switch seen=true hits=[true, true, true, false, true, true] body=true blank=0
+no_callback=true full=false
+zh medium reload seen=true hits=[true, true, true, false, true, true] body=true blank=0
+no_callback=true full=false
+zh large fresh seen=false hits=[false, true, true, true, true, true] body=false blank=0
+save=true
+zh large switch seen=true hits=[true, true, true, false, true, true] body=true blank=0
+no_callback=true full=false
+zh large reload seen=true hits=[true, true, true, false, true, true] body=true blank=0
+no_callback=true full=false
+en small fresh seen=false hits=[false, true, true, true, true, true] body=false blank=0
+save=true
+en small switch seen=true hits=[true, true, true, false, true, true] body=true blank=0
+no_callback=true full=true
+en small reload seen=true hits=[true, true, true, false, true, true] body=true blank=0
+no_callback=true full=true
+en medium fresh seen=false hits=[false, true, true, true, true, true] body=false blank=0
+save=true
+en medium switch seen=true hits=[true, true, true, false, true, true] body=true blank=0
+no_callback=true full=true
+en medium reload seen=true hits=[true, true, true, false, true, true] body=true blank=0
+no_callback=true full=true
+en large fresh seen=false hits=[false, true, true, true, true, true] body=false blank=0
+save=true
+en large switch seen=true hits=[true, true, true, false, true, true] body=true blank=0
+no_callback=true full=true
+en large reload seen=true hits=[true, true, true, false, true, true] body=true blank=0
+no_callback=true full=true
+WARNING: 66130 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5060 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+
+
+===== select416.gd 及批量对照
+extends SceneTree
+func _initialize():call_deferred("check")
+func check():
+	print("alias=",ContentRegistries.type_names(&"run_mechanic")==ContentRegistries.type_names(&"run_module"))
+	for kind in ["mechanics","modules"]:
+		for key in (["erosion","hunters"] if kind=="mechanics" else ["safe"]):
+			var obj=DifficultyDef.new() if kind=="mechanics" else ChapterDef.new()
+			var f=PropertyForm.create(obj,null)
+			root.add_child(f)
+			for ob in f.find_children("*","OptionButton",true,false):
+				var names=[]
+				for i in ob.item_count:names.append(ob.get_item_tooltip(i))
+				if not key in names:continue
+				print(kind," menu=",names," pre=",obj.get(kind).size())
+				ob.select(names.find(key))
+				ob.item_selected.emit(ob.selected)
+				ob.get_parent().get_child(-1).pressed.emit()
+				var path="user://test_"+key+".tres"
+				var err=ResourceSaver.save(obj,path)
+				var a=ResourceLoader.load(path,"",ResourceLoader.CACHE_MODE_IGNORE).get(kind)
+				print(key," post=",obj.get(kind).size()," save=",err," reload=",a.size()," type=",a[0].get_script().get_global_name()," name=",ContentSchema.registry_name_of(a[0]))
+				break
+			f.free()
+	quit()
+GD
+bash run iso select.log res://select416.gd >/dev/null
+bash run iso suite.log res://tests/run_tests.gd -- qa_mechanics_416 test_content_pipeline test_run_modules >/dev/null
+python3 - <<'PY'
+from pathlib import Path
+import json,hashlib,subprocess
+d=Path('iso/data')
+f=d/'authoring/difficulties/ascension_1.json'
+j=json.loads(f.read_text())
+def snap():return {str(p):(p.stat().st_mtime_ns,hashlib.sha256(p.read_bytes()).hexdigest()) for p in d.rglob('*') if p.is_file() and 'authoring' not in p.parts}
+for key in ['safe','erosion']:
+ j['mechanics']=[{'type':key}]
+ f.write_text(json.dumps(j,ensure_ascii=False))
+ a=snap()
+ subprocess.run(['bash','run','iso',key+'.log','res://tools/import_content.gd'],stdout=subprocess.DEVNULL)
+ b=snap()
+ print(key,len(a),len(b),'writes',sum(a.get(k)!=b.get(k) for k in a.keys()|b.keys()),'byte_changes',sum(a.get(k,[0,0])[1]!=b.get(k,[0,0])[1] for k in a.keys()|b.keys()))
+PY
+cat select.log suite.log;grep -E 'ascension_1.json|导入成功|导入失败|exit=|ERROR' safe.log erosion.log
+===== 416 输出（导入仅错误行与摘要）
+safe 1261 1261 writes 0 byte_changes 0
+erosion 1261 1261 writes 1234 byte_changes 1
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+alias=true
+mechanics menu=["hunters", "erosion"] pre=0
+erosion post=1 save=0 reload=1 type=ErosionMechanic name=erosion
+mechanics menu=["hunters", "erosion"] pre=0
+hunters post=1 save=0 reload=1 type=HunterMechanic name=hunters
+modules menu=["honor", "growth", "wear", "belt", "buff", "altar", "crafting", "countdown", "node_storage", "safe", "hunters", "erosion"] pre=0
+safe post=1 save=0 reload=1 type=SafeModule name=safe
+exit=0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「qa_mechanics_416、test_content_pipeline、test_run_modules」的套件：3 个
+WARNING: 注册表：未登记的 run_module 类型 'no_such_module'
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] instantiate (res://core/effects/registry_lookup.gd:15)
+         [1] instantiate (res://core/authoring/content_registries.gd:25)
+         [2] run_registries_split (res://tests/authoring/test_content_pipeline.gd:480)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  3949.3 ms  263 项  res://tests/run/test_run_modules.gd
+  3938.9 ms  169 项  res://tests/authoring/test_content_pipeline.gd
+  163.0 ms  49 项  res://tests/authoring/test_qa_mechanics_416.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  481 项断言，3 个套件，耗时 9299 ms
+======================================================
+WARNING: 26693 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4439 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 74 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 6 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+safe.log:✗ difficulties/ascension_1.json　mechanics[0]：'safe' 不是 RunMechanic
+safe.log:导入失败，1 条错误，38 条警告 —— 未产出任何资产
+safe.log:✗ difficulties/ascension_1.json　mechanics[0]：'safe' 不是 RunMechanic
+safe.log:exit=1
+erosion.log:导入成功：1234 份资产，38 条警告
+erosion.log:exit=0
