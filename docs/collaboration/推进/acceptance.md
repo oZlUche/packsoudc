@@ -2,6 +2,16 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch450"></a>
+## 12 月 19 日 · 通用战斗规则与调度
+
+接 #2428。一线 3 → 3。二线 2 → 3，补 MOD-451。三线 2 → 3，补 MOD-454。四线 0 → 3，补 MOD-450、452、453。独立储备 2 → 2（450、451 转指定，新增 455、456），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2427](https://github.com/oZlUche/packsoudc/pull/2427) 已推实现，待交件记录。二线 [#2422](https://github.com/oZlUche/packsoudc/pull/2422) 已交，[#2432](https://github.com/oZlUche/packsoudc/pull/2432) 已领。反应缩放按 A / B / A 处理。保留数值 max ≤ 0 不封顶及 per_stack 四舍五入、n/2 向下取整。请[检验线](../qa/未解决区/QA-Entrust-Coverage.md#main418)用错误类型的 max 复核导入静默转零和导出改写，若复现按类型错误在导入处提示，核缺省、有效数值与按秒缺上限原有行为，先去重再派修。零系数只记录，不调内容。
+- 三线 [#1836](https://github.com/oZlUche/packsoudc/pull/1836) 续单已按 [#2428](https://github.com/oZlUche/packsoudc/pull/2428) 答复，[#2435](https://github.com/oZlUche/packsoudc/pull/2435) 已认领。[#2410](https://github.com/oZlUche/packsoudc/pull/2410) 逐层取整差异单列，[#2398](https://github.com/oZlUche/packsoudc/pull/2398) 同刻多件只记共享冷却合计。[#1948](https://github.com/oZlUche/packsoudc/pull/1948) 仅补原快速层记录，保留原归属与暂停范围。
+- 四线 [#1916](https://github.com/oZlUche/packsoudc/pull/1916) 续单。[#2426](https://github.com/oZlUche/packsoudc/pull/2426) 战斗定义回落与附加列表分开选择，沿用原来源，明细可区分读取哪张表。[#2429](https://github.com/oZlUche/packsoudc/pull/2429) BOTH 作基数时按各受击方取，逐包读取当下生命。[#2430](https://github.com/oZlUche/packsoudc/pull/2430) 依 UsesCost 最少一次再加包内次数，没有 UsesCost 才不限次。仅放大正固定回复，属性读取量不再乘。[#2431](https://github.com/oZlUche/packsoudc/pull/2431) 保留现有 immune 原因与无可见事件，分析时只按可证实的来源分列，不新增回放提示。以上沿用现有行为，未改玩法，快速层待回填，开发自测不作独立验收。
+- [检验原单](../qa/未解决区/QA-Entrust-Coverage.md#merge395-416) 的撤离提示 [#2433](https://github.com/oZlUche/packsoudc/pull/2433)、胜率临界误报 [#2434](https://github.com/oZlUche/packsoudc/pull/2434) 已分别由 fix-05、fix-04 认领，等检验线独立复测，目标仍为 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 的 `collab/mod-10-settle-r1`。
+
 <a id="dispatch442"></a>
 ## 12 月 19 日 · 通用事件与战斗效果核对
 
