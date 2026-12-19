@@ -47,7 +47,7 @@
 | `godot --headless --path . --script res://tools/mod_98_meal_depart.gd -- --out …` | 9 行对照表 | 0 |
 | 警告收集（手动跑收集端 + `check_scripts.gd`） | 基线 12 条（`tools/field_kit/` 11、`run_module.gd` 1），本卡 0 | — |
 | 字集核对 | 无缺字（「餐」已改「饭」） | — |
-| `bash tools/test.sh`（快速层，`1b0d6c158` 独立工作树） | 见补记 | — |
+| `bash tools/test.sh`（快速层，`1b0d6c158` 独立工作树） | 通过 60799 项断言、442 个套件；实际退出码 1，只来自基线（12 条基线警告（`tools/field_kit` 11 + `run_module.gd` 1） + 5 条「child window exclusive」错误） | 1（基线） |
 
 ### 未覆盖 / 待验
 
