@@ -1,0 +1,93 @@
+[
+ {
+  "kind": "grid",
+  "data": {
+   "id": 1,
+   "size": [
+    8,
+    1
+   ],
+   "requires_bag": false,
+   "blocked": [],
+   "items": [
+    {
+     "uid": 50,
+     "def": "m462_a",
+     "rot": 0,
+     "origin": [
+      0,
+      0
+     ],
+     "seq": 0,
+     "state": {}
+    },
+    {
+     "uid": 7,
+     "def": "m462_a",
+     "rot": 0,
+     "origin": [
+      1,
+      0
+     ],
+     "seq": 0,
+     "state": {}
+    },
+    {
+     "uid": 80,
+     "def": "m462_gone",
+     "rot": 0,
+     "origin": [
+      2,
+      0
+     ],
+     "seq": 0,
+     "state": {}
+    },
+    {
+     "uid": 23,
+     "def": "m462_a",
+     "rot": 0,
+     "origin": [
+      3,
+      0
+     ],
+     "seq": 0,
+     "state": {}
+    }
+   ],
+   "place_seq": 0
+  }
+ },
+ {
+  "kind": "stash",
+  "data": {
+   "id": 2,
+   "capacity": 0,
+   "items": [
+    {
+     "uid": 40,
+     "def": "m462_a",
+     "rot": 0,
+     "origin": [
+      0,
+      0
+     ],
+     "seq": 0,
+     "state": {}
+    },
+    {
+     "uid": 90,
+     "def": "",
+     "rot": 0,
+     "origin": [
+      0,
+      0
+     ],
+     "seq": 0,
+     "state": {}
+    }
+   ],
+   "spots": []
+  }
+ }
+]
