@@ -2,6 +2,13 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch399"></a>
+## 12 月 19 日 · 说明数值来源与物品实例名称核对
+
+接 #2362。三线认领 392 后 2 → 3，补 MOD-400。四线认领 391 后 2 → 3，补 MOD-399。一、二线各 3 → 3。独立储备 4 → 2（401、402），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 四线 [#2363](https://github.com/oZlUche/packsoudc/pull/2363)、三线 [#2364](https://github.com/oZlUche/packsoudc/pull/2364) 已认领。四线接续 397、398、399，三线接续 395、396、400，各自独立取件。[#2352](https://github.com/oZlUche/packsoudc/pull/2352) 已正式交件，见[末头复核请求](../qa/未解决区/QA-Entrust-Coverage.md#qa342-final-check)，未合并。
+
 <a id="dispatch392"></a>
 ## 12 月 19 日 · 通用提示、物品和记录核对
 
