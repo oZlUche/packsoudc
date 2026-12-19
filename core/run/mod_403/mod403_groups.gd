@@ -28,7 +28,10 @@ static func rows(def: FaithDef, items: ItemDatabase, lang: String = "") -> Array
 		var texts: Array = _in(lang, func() -> Array:
 			var a: Array = []
 			for fb in d.faith_bonuses:
-				a.append((fb as FaithBonus).effect_text().strip_edges() if fb is FaithBonus else null)
+				if fb is FaithBonus:
+					a.append((fb as FaithBonus).effect_text().strip_edges())
+				else:
+					a.append(null)
 			return a)
 		out.append({"id": String(id), "name": _in(lang, func() -> String: return FaithTooltip.blessed_name() if d.is_blessed() else Names.of(d, lang)),
 			"blessed": d.is_blessed(), "texts": texts, "no_bonus": d.faith_bonuses.is_empty()})
