@@ -47,6 +47,7 @@ var _remaining := 0
 
 var _shelf := Rect2()
 var _wallet := Rect2()
+var _arms_seen := {}
 
 func _audit(key: String) -> void:
 	var fixed: StallView = _panel.stall_view()
@@ -62,6 +63,18 @@ func _audit(key: String) -> void:
 			_shelf = bounds
 			_wallet = fixed.funds.get_global_rect()
 		assert(bounds == _shelf and fixed.funds.get_global_rect() == _wallet)
+	if _panel.stall_id() == &"arms":
+		assert(fixed.per_page() == 10 and fixed.page_count() == 7)
+		for i in fixed.ids().size():
+			var id := fixed.ids()[i]
+			assert(not _arms_seen.has(id))
+			_arms_seen[id] = true
+			print("WEAPON ", key, " ", id, " ", views[i].size)
+		if fixed.page == fixed.page_count() - 1:
+			assert(_arms_seen.size() == 65)
+	if loose and key == "loose":
+		for i in views.size():
+			print("LOOSE ", Market.def_at(_flow.meta, _flow.items, i).id, " ", views[i].size)
 	var seen: Array[Rect2] = []
 	for c in blocked + prices + views:
 		var rect: Rect2 = c.get_global_rect()
@@ -112,14 +125,14 @@ func tick(_delta: float) -> bool:
 		_shot("locked")
 	var order := [&"food", &"arms", &"armor", &"goods", &"remedy"]
 	for i in order.size():
-		if _frames == (80 if i == 2 else 43 + 14 * i):
+		if _frames == (90 if i == 2 else (97 if i == 3 else 43 + 14 * i)):
 			_panel.show_stall(order[i])
-		if _frames == 56 + 14 * i:
+		if _frames == (96 if i == 2 else 56 + 14 * i):
 			_shot(order[i])
 			print("PAGES ", order[i], " ", _panel.stall_view().page_count())
-	if _frames in [71, 74, 77]:
+	if _frames in [71, 74, 77, 80, 83, 86]:
 		_panel.stall_view().show_page(1 + floori((_frames - 71) / 3.0))
-	if _frames in [73, 76, 79]:
+	if _frames in [73, 76, 79, 82, 85, 88]:
 		assert(_panel.stall_id() == &"arms" and _panel.stall_view().page == 1 + floori((_frames - 73) / 3.0))
 		_shot("arms%d" % (_panel.stall_view().page + 1))
 	if _frames == 113:

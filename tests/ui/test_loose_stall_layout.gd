@@ -28,7 +28,7 @@ static func run_fit_scale(t: TestCase) -> void:
 
 
 static func frame_real_stall(t: TestCase, root: Window) -> void:
-	t.begin("散货摊真摆：骑士板甲、战锤、塔盾、长剑、长弓、锁子甲、板甲、祖母绿 —— 两两不重叠、各件缩的比例一样；货铺稀有度底色")
+	t.begin("散货摊真摆：骑士板甲、战锤、塔盾、长剑、长弓、锁子甲、板甲、祖母绿 —— 两两不重叠、单格货保留原尺寸；货铺稀有度底色")
 	ItemInstance.reset_uid_counter()
 	var f := W178._flow()
 	S251._levels(f, 2, 0)
@@ -58,8 +58,17 @@ static func frame_real_stall(t: TestCase, root: Window) -> void:
 				clear = false
 	t.check(clear, "满级八个价签均避开全部商品")
 	var spots: Array = p.stage().spots()
-	var ratios: Array = range(views.size()).map(func(i: int) -> float: return (views[i] as InventoryView).cell_px / p.stage().cell_of(spots[p.spot_of(i)]))
-	t.check(ratios.all(func(r: float) -> bool: return absf(r - ratios[0]) < 0.03), "各件缩的比例一样（%s）" % str(ratios))
+	var small := false
+	var shrunk := false
+	for i in views.size():
+		var view := views[i] as InventoryView
+		var cell := floorf(p.stage().cell_of(spots[p.spot_of(i)]))
+		if view.inventory.size == Vector2i.ONE:
+			small = true
+			t.eq(view.cell_px, cell, "小件不跟随长武器缩小")
+		elif view.cell_px < cell:
+			shrunk = true
+	t.check(small and shrunk, "同摊同时有原尺寸小件和缩小的大件")
 	t.check(views.all(func(v: InventoryView) -> bool: return v.idle_tint), "货铺稀有度底色")
 	s.queue_free()
 	W178._cleanup()

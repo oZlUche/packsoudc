@@ -1,6 +1,6 @@
 ## 270：集市的固定摊（药铺 / 粮铺 / 兵器铺 / 甲胄铺 / 杂货铺）—— UI替换美术 B 格子柜定稿：通用底图 `market/stall`（1100 × 760，浅面）
-## + `market/stall.json` 的货格（7 列 × 3 行，一格一件，货按原比例缩进格里、底对齐，格下金币价签 [PriceTag]）、右上钱牌（金币 + 数）；
-## 柜顶不挂摊名（作者 14:56 选 A：左边亮着的摊位键就写着）。多于一页（21 件）在底图右边外面竖排页签（同仓库的挂牌木签）。格子透明（作者 10-31：集市的物品格子不套框、不画格缝）。
+## + `market/stall.json` 的货格（常规 7 列 × 3 行，大格 5 列 × 2 行，一格一件，货按原比例缩进格里、底对齐，格下金币价签 [PriceTag]）、右上钱牌（金币 + 数）；
+## 柜顶不挂摊名（作者 14:56 选 A：左边亮着的摊位键就写着）。多于一页在底图右边外面竖排页签（同仓库的挂牌木签）。格子透明（作者 10-31：集市的物品格子不套框、不画格缝）。
 ## 买法由持有方给：[member on_buy]（`func(id)`）双击买，[member actions_for]（`func(id) -> Array`）右键菜单
 class_name StallView
 extends Control
@@ -18,7 +18,7 @@ var font: Font = null
 var tip: HoverTip = null
 var on_buy: Callable = Callable()
 var actions_for: Callable = Callable()
-var stage: MarketStage = null
+var stage: ShelfStage = null
 var funds: CoinLabel = null
 var tabs: VBoxContainer = null
 ## 当前页
@@ -35,7 +35,7 @@ var _ids: Array[StringName] = []
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
-	stage = MarketStage.new(LAYOUT, LAYOUT)
+	stage = ShelfStage.new()
 	add_child(stage)
 	funds = CoinLabel.make(0, FUNDS_FONT)
 	funds.centered = true
@@ -48,7 +48,8 @@ func _init() -> void:
 
 
 ## 摆一个摊：[param defs] 是货单（按顺序），[param price_of] = `func(def) -> int`；换了摊回第一页
-func show_stall(defs: Array[ItemDef], price_of: Callable, coins: int, keep_page: bool = false) -> void:
+func show_stall(defs: Array[ItemDef], price_of: Callable, coins: int, keep_page: bool = false, stall_id: StringName = &"") -> void:
+	stage.set_large(stall_id == &"arms" or (stall_id in [&"armor", &"remedy"] and defs.size() <= 10))
 	_defs = defs
 	_price_of = price_of
 	funds.amount = coins
@@ -147,7 +148,8 @@ func cell_rect(slot: int) -> Rect2:
 	var tag_height := _prices[slot].size.y if slot < _prices.size() else 0.0
 	var gap := float(stage.layout().get("price_gap", 4))
 	var height := maxf(1, minf(cell, rh - top - gap - 6 - tag_height / maxf(stage.scale_factor(), 0.01)))
-	return Rect2(float(g.get("x", 40)) + c * cw + (cw - cell) * 0.5, float(g.get("y", 160)) + r * rh + top, cell, height)
+	var width := minf(cell, cw - 20)
+	return Rect2(float(g.get("x", 40)) + c * cw + (cw - width) * 0.5, float(g.get("y", 160)) + r * rh + top, width, height)
 
 
 func _place() -> void:
@@ -191,3 +193,45 @@ func prices() -> Array[PriceTag]:
 
 func ids() -> Array[StringName]:
 	return _ids
+
+
+## 只重排内柜。复制布局，避免影响其他摊位或共享的美术元数据。
+class ShelfStage extends MarketStage:
+	var standard: Dictionary
+	var large := false
+
+	func _init() -> void:
+		super("market/stall", "market/stall")
+		_layout = _layout.duplicate(true)
+		standard = _layout.get("grid", {}).duplicate()
+
+	func set_large(enabled: bool) -> void:
+		if enabled == large:
+			return
+		large = enabled
+		var grid := standard.duplicate()
+		if large:
+			grid.merge({"cols": 5, "rows": 2, "cell": 210}, true)
+		_layout["grid"] = grid
+		queue_redraw()
+
+	func _draw() -> void:
+		super._draw()
+		if not large:
+			return
+		var texture := UiTheme.art_cached(_bg)
+		if texture == null:
+			return
+		var bounds := to_local_rect(standard)
+		var grid: Dictionary = _layout.grid
+		var step := bounds.size / Vector2(grid.cols, grid.rows)
+		var k := scale_factor()
+		# 取原柜格间的木色和单格纸面。上下分段绘制，价签下方的纸面高度保持不变。
+		draw_texture_rect_region(texture, bounds, Rect2(183, 166, 5, 170))
+		for y in grid.rows:
+			for x in grid.cols:
+				var pos := bounds.position + Vector2(x, y) * step + Vector2(4, 1) * k
+				var w := step.x - 8 * k
+				var h := step.y - 62 * k
+				draw_texture_rect_region(texture, Rect2(pos, Vector2(w, h)), Rect2(44, 161, 138, 122))
+				draw_texture_rect_region(texture, Rect2(pos + Vector2(0, h), Vector2(w, 54 * k)), Rect2(44, 283, 138, 57))

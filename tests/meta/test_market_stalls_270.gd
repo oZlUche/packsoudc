@@ -212,7 +212,7 @@ static func run_old_save(t: TestCase) -> void:
 
 
 static func frame_market_stalls(t: TestCase, root: Window) -> void:
-	t.begin("270 §三：集市页左列六颗木牌；固定摊 = 通用底图 + 货格（每格一件、价签金币式），多于 21 件翻页；买了货单不减；散货摊多【换货】键、能锁；记住上回看的摊；字都不裸")
+	t.begin("270 §三：集市页左列六颗木牌；固定摊 = 通用底图 + 货格（每格一件、价签金币式），按摊位规格翻页；买了货单不减；散货摊多【换货】键、能锁；记住上回看的摊；字都不裸")
 	ItemInstance.reset_uid_counter()
 	var f := W178._flow()
 	f.meta.tech_levels = {"bargain": 1, "warehouse": 1, "safe_box": 1, "pack": 1, "market": 2, "smithy": 0}
@@ -247,7 +247,18 @@ static func frame_market_stalls(t: TestCase, root: Window) -> void:
 	t.eq(p.stall_view().ids(), cat, "货单不减")
 	var act: ItemActions.Action = p._listed_action(cat[0])
 	t.eq([act.label, act.coin], [UiText.t("act.buy_coin"), Market.price_of(f.market(), f.items.get_def(cat[0]))], "右键「买下」+ 金币价钱")
+	t.eq(sv.per_page(), 10, "药铺两行")
+	p.show_stall(&"armor")
+	t.eq(sv.per_page(), 10, "甲胄铺两行")
+	p.show_stall(&"arms")
+	t.eq(sv.per_page(), 10, "兵器铺五列两行")
+	var all_arms: Array[StringName] = []
+	for i in sv.page_count():
+		sv.show_page(i)
+		all_arms.append_array(sv.ids())
+	t.eq(all_arms, Market.catalogue(f.market(), f.items, Market.stall(&"arms"), 3), "整本兵器货单顺序与内容不变")
 	p.show_stall(&"goods")
+	t.eq(sv.per_page(), 21, "切回杂货铺恢复七列三行")
 	var goods := Market.catalogue(f.market(), f.items, Market.stall(&"goods"), 3)
 	t.eq(sv.page_count(), ceili(goods.size() / 21.0), "杂货铺 %d 件：%d 页" % [goods.size(), sv.page_count()])
 	t.check(sv.tabs.visible and sv.tabs.get_child_count() == sv.page_count(), "页签在")

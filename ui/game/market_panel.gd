@@ -198,7 +198,7 @@ func rebuild(keep_page: bool = true) -> void:
 			defs.append(flow.items.get_def(id))
 		_stall.tooltip_text = UiText.t("market.stall_tip")
 		_stall.tracked = tracked_ids()
-		_stall.show_stall(defs, func(d: ItemDef) -> int: return Market.price_of(flow.market(), d), flow.meta.funds, keep_page)
+		_stall.show_stall(defs, func(d: ItemDef) -> int: return Market.price_of(flow.market(), d), flow.meta.funds, keep_page, _stall_id)
 	for f in _frames:
 		f.queue_free()
 	for p in _prices:
@@ -391,7 +391,6 @@ func _place() -> void:
 	# 前后排各自留出价签高度。沿用货位的左右顺序和透视比例。
 	var cells: Array[float] = []
 	var feet: Array[Vector2] = []
-	var k := 1.0
 	var scale_k := _stage.scale_factor()
 	var tag_h := 0.0
 	for price in _prices:
@@ -400,13 +399,11 @@ func _place() -> void:
 	for i in _views.size():
 		var spot: Dictionary = spots[_slot_spot[i]]
 		feet.append(_stage.foot_of(spot))
-		var cell := _stage.cell_of(spot)
-		cells.append(cell)
+		# 每件只受自身货位约束，单格小物保留所在排的原始格径。
 		var shape := _views[i].inventory.size
 		var available := 207 * scale_k - tag_h - TAG_GAP - 12.0
-		k = minf(k, minf((LIE_MAX_W - 12) * scale_k / shape.x, available / shape.y) / maxf(cell, 1))
-	for i in cells.size():
-		cells[i] = maxf(CELL_MIN, floorf(cells[i] * k))
+		var limit := minf((LIE_MAX_W - 12) * scale_k / shape.x, available / shape.y)
+		cells.append(maxf(CELL_MIN, floorf(minf(_stage.cell_of(spot), limit))))
 	var order: Array = []
 	for i in _views.size():
 		var foot := feet[i]
