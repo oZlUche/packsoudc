@@ -1,0 +1,26 @@
+# MOD-610 截图
+
+- 营地 · 进阶九 · 取整多扣 · 悬停帐篷 · 1600x900 · zh：耗时 2 · 倒计时 −3，回 2 点体力
+- 营地 · 进阶九 · 取整多扣 · 悬停帐篷 · 1600x900 · en：Time 2 · Countdown −3, restore 2 Vitality
+- 序章营地 · 无倒计时 · 悬停篝火 · 1600x900 · zh：耗时 1，回 1 点体力
+- 序章营地 · 无倒计时 · 悬停篝火 · 1600x900 · en：Time 1, restore 1 Vitality
+- 营地 · 倒计时暂停 · 悬停帐篷 · 1600x900 · zh：耗时 2，回 2 点体力
+- 营地 · 倒计时暂停 · 悬停帐篷 · 1600x900 · en：Time 2, restore 2 Vitality
+- 营地 · 两个耗时 2 + 3 · 悬停帐篷 · 1600x900 · zh：耗时 5 · 倒计时 −5，回 2 点体力
+- 营地 · 两个耗时 2 + 3 · 悬停帐篷 · 1600x900 · en：Time 5 · Countdown −5, restore 2 Vitality
+- 担架 · 体力满 · 按钮与禁用原因 · 1600x900 · zh：坐下处理伤处（耗时 2 · 倒计时 −3，体力 +1） / 付钱快速处理（15，体力 +1） / 继续赶路
+- 担架 · 体力满 · 按钮与禁用原因 · 1600x900 · en：Get treated (Time 2 · Countdown −3, Vitality +1) / Pay for treatment (15, Vitality +1) / Keep moving
+- 补给包 · 按钮 · 1600x900 · zh：拆开内层（耗时 1 · 倒计时 −1，食物补给 ×1） / 回收外层（绳布材料 ×1） / 保持原样
+- 补给包 · 按钮 · 1600x900 · en：Open the pack (Time 1 · Countdown −1, food ×1) / Keep the wrapping (rope or cloth ×1) / Leave it as it is
+- 营地 · 进阶九 · 取整多扣 · 悬停帐篷 · 1280x800 · zh：耗时 2 · 倒计时 −3，回 2 点体力
+- 营地 · 进阶九 · 取整多扣 · 悬停帐篷 · 1280x800 · en：Time 2 · Countdown −3, restore 2 Vitality
+- 序章营地 · 无倒计时 · 悬停篝火 · 1280x800 · zh：耗时 1，回 1 点体力
+- 序章营地 · 无倒计时 · 悬停篝火 · 1280x800 · en：Time 1, restore 1 Vitality
+- 营地 · 倒计时暂停 · 悬停帐篷 · 1280x800 · zh：耗时 2，回 2 点体力
+- 营地 · 倒计时暂停 · 悬停帐篷 · 1280x800 · en：Time 2, restore 2 Vitality
+- 营地 · 两个耗时 2 + 3 · 悬停帐篷 · 1280x800 · zh：耗时 5 · 倒计时 −5，回 2 点体力
+- 营地 · 两个耗时 2 + 3 · 悬停帐篷 · 1280x800 · en：Time 5 · Countdown −5, restore 2 Vitality
+- 担架 · 体力满 · 按钮与禁用原因 · 1280x800 · zh：坐下处理伤处（耗时 2 · 倒计时 −3，体力 +1） / 付钱快速处理（15，体力 +1） / 继续赶路
+- 担架 · 体力满 · 按钮与禁用原因 · 1280x800 · en：Get treated (Time 2 · Countdown −3, Vitality +1) / Pay for treatment (15, Vitality +1) / Keep moving
+- 补给包 · 按钮 · 1280x800 · zh：拆开内层（耗时 1 · 倒计时 −1，食物补给 ×1） / 回收外层（绳布材料 ×1） / 保持原样
+- 补给包 · 按钮 · 1280x800 · en：Open the pack (Time 1 · Countdown −1, food ×1) / Keep the wrapping (rope or cloth ×1) / Leave it as it is
