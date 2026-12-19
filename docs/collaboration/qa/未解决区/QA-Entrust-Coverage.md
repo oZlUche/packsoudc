@@ -915,3 +915,5 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 - [MOD-395](#main342-395) fix-02 [#2393](https://github.com/oZlUche/packsoudc/pull/2393) **7eeca25e6d59dcce3639023159450ce8fb3ef6c8 独立通过**。中英文三档字号，新档不再按隐藏效果命中，发现和重开后可搜。1120 项断言通过。
 - [MOD-416](#main416) 核唯一认领 fix-03 [#2417](https://github.com/oZlUche/packsoudc/pull/2417)，**92727f54c0f47736a563c990249ef22cb455876d 独立通过**。真实下拉两项均可添加重读，普通模块仍列 12 项，批量导入拒绝异类且未写出。481 项断言通过。两单不重复认领。
 - [MOD-410](#main410) 50% → 55% 与跨段反向在 20、100、300 场及混合分母下均误报。45% → 50% 不报。按原要求只复现，未派修。MOD-394 撤离提示中英空括号可复现，费用结算正确，建议 P3 交主线定文案。其余移交范围见报告。
+
+- MOD-416 正式头补核 · 检验 Codex 确认 [#2417](https://github.com/oZlUche/packsoudc/pull/2417) **a3f283662ce4eee6d3ad3b64664301d588867a33 独立复测通过**。与 [#2424](https://github.com/oZlUche/packsoudc/pull/2424) 已验 92727f54c 的[差异](https://github.com/oZlUche/packsoudc/compare/92727f54c0f47736a563c990249ef22cb455876d...a3f283662ce4eee6d3ad3b64664301d588867a33)仅增修复方快速层证据 fast.txt，运行及测试脚本不变，沿用原下拉、保存重读、批量导入及 481 项断言。目标 collab/mod-10-settle-r1，待主线合流。
