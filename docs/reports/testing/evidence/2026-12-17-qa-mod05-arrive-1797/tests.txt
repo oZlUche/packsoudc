@@ -1,0 +1,18 @@
+# QA-Entrust-Coverage · MOD-05 到来诊断（#1797 同源）r1 · fix-05 自测
+基线 collab/mod-05-camp-r1 5232721fd；代码与用例 c92de5752；Godot 4.7.1 headless，容器 /tmp/gec/hY
+
+## 定向
+test_mod_05_camp      通过 146 项断言，1 个套件
+test_mod_05_camp_a2   通过 103 项断言，1 个套件
+
+## 反向
+M1 规则表还原（key K.COMMISSIONS + OFF_SKIP）：
+  test_mod_05_camp 8 / 146 失败（run_after_run 1，run_arrive_host_only 7）
+  test_mod_05_camp_a2 1 / 103 失败（run_arrive_all_keys_off: rules: arrive runs with every key off）
+M2 GameFlow._settle_run 不调 Commissions.arrive：
+  test_mod_05_camp_a2 1 / 103 失败（run_arrive_all_keys_off: host: someone arrived）
+
+## 全量 bash tools/test.sh --full
+通过 60773 项断言，441 个套件；SCRIPT ERROR 0
+EXIT 1 只因静态警告闸 12 条，全在本单没碰的文件（基线就有）：
+  core/run/run_module.gd 1、tools/field_kit/* 11（main 已由 #1816 / #1364 修）
