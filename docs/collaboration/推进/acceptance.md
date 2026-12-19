@@ -3,11 +3,12 @@
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
 <a id="dispatch455"></a>
-## 12 月 19 日 · 通用武器附加伤害核对
+## 12 月 19 日 · 武器附加火伤与共用规则状态
 
-接 #2436。一线 2 → 3，补 MOD-455。二、三、四线各 3 → 3。独立储备 2 → 1（455 转指定，余 456），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+接 #2436。一线 2 → 3，补 MOD-455。四线 #2438 认领 MOD-450 后 2 → 3，补 MOD-456。二、三线各 3 → 3。独立储备 2 → 1（455、456 转指定，新增 457），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
 
 - 一线 [#2427](https://github.com/oZlUche/packsoudc/pull/2427) 已交，[#2437](https://github.com/oZlUche/packsoudc/pull/2437) 已领。[#2427](https://github.com/oZlUche/packsoudc/pull/2427) 的 174 行与原表相符，但共用耐力使同刻先后影响结果。流血组正序 106.7、倒序 152.4，42 行负贡献是全表统计。只按同一份固定输入顺序和种子比较，保存顺序清单，倒序另作敏感性对照。保留原表全组与原顺序，不在宿主重排，不把单组结果用作道具强弱排名或调参依据。小组合改变比较对象，暂不替换现有基准。以上为开发记录，未独立验收。
+- 三线 [#2435](https://github.com/oZlUche/packsoudc/pull/2435) 已交，保留超限时整队清空的记录，区分回放标记与未测的告警次数。四线 [#2438](https://github.com/oZlUche/packsoudc/pull/2438) 已认领，[#1916](https://github.com/oZlUche/packsoudc/pull/1916) 已回本批顺序，续接 456 不改变在手范围。
 
 <a id="dispatch450"></a>
 ## 12 月 19 日 · 通用战斗规则与调度
