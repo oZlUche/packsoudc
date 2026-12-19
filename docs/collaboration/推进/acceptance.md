@@ -9,6 +9,16 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch592"></a>
+## 12 月 19 日 · 侵蚀风险、危险区与选项扣时
+
+接 #2623。一线 2 → 3，补 MOD-590，存档 514、523 后排。二线 2 → 3，补 MOD-591。三线 3 → 3。四线 2 → 3，补 MOD-592。可独立开工储备 5 → 5（590～592 转指定，新增 593～595），预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2612](https://github.com/oZlUche/packsoudc/pull/2612) 在进图稳定后首次换分辨率，视角跳到整图中央，邻点仍可点击。保留原视野的对照见储备 MOD-595。人为分两次改宽高导致屏外，不能当作游戏设置复现。[#2624](https://github.com/oZlUche/packsoudc/pull/2624) 已有代码与证据，等交件记录。
+- 二线 [#2617](https://github.com/oZlUche/packsoudc/pull/2617) 已补全量结果，关门提示沿用上轮决定。[#2625](https://github.com/oZlUche/packsoudc/pull/2625) 接 MOD-578，下一单仍是 581。三线 [#2572](https://github.com/oZlUche/packsoudc/pull/2572) 后仍从 561 接起。
+- 四线 [#2622](https://github.com/oZlUche/packsoudc/pull/2622) 的种子 2 按正常入口可收到种子。未开信仰却强设神明的空池仅列测试前置错误。暂不按空池删牌或加提示，保留每次尝试消耗一次赠物计数。替换候选不能证明自然失效，暂不改确认逻辑。延时结算及资格变化见储备 MOD-593、594。快速层结果待补，[#2626](https://github.com/oZlUche/packsoudc/pull/2626) 已接 587。[#2426](https://github.com/oZlUche/packsoudc/pull/2426) 是原四线旧卡更新。
+- [#2627](https://github.com/oZlUche/packsoudc/pull/2627) 只改变测试版解锁，[#2628](https://github.com/oZlUche/packsoudc/pull/2628)、[#2629](https://github.com/oZlUche/packsoudc/pull/2629) 属设计稿，均不扩展派单范围。无新增报到，不重复增线。开发交件不代替独立验收。
+
 <a id="dispatch589"></a>
 ## 12 月 19 日 · 环图生成、连走停点与行动代价
 
