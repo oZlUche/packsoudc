@@ -149,13 +149,13 @@ static func run_list(spec: Dictionary) -> Dictionary:
 	var mods := RunBuffs.combat_mods(defs)
 	var rules := RunBuffs.combat_rules(defs)
 	if mods.size() != (sp["mods"] as Array).size():
-		bad.append("战斗属性 %d 条 ≠ %d" % [mods.size(), (sp["mods"] as Array).size()])
+		bad.append("战斗属性 %d 条 != %d" % [mods.size(), (sp["mods"] as Array).size()])
 	else:
 		for i in mods.size():
 			if not is_same(mods[i], sp["mods"][i]["obj"]):
 				bad.append("战斗属性第 %d 条不同" % i)
 	if rules.size() != (sp["rules"] as Array).size():
-		bad.append("规则 %d 条 ≠ %d" % [rules.size(), (sp["rules"] as Array).size()])
+		bad.append("规则 %d 条 != %d" % [rules.size(), (sp["rules"] as Array).size()])
 	else:
 		for i in rules.size():
 			if not is_same(rules[i], sp["rules"][i]["obj"]):
