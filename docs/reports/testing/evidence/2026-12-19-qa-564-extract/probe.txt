@@ -1,0 +1,148 @@
+extends SceneTree
+const GF=preload("res://tests/run/test_game_flow.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():
+	go.call_deferred()
+func dump(items):
+	var out=[]
+	for i in items:out.append([i.uid,i.def.id,i.stack_count(),i.is_broken()])
+	return out
+func go():
+	var c=GF._content()
+	for mode in ["earth_crystal","arrows","spyglass","commission_letter","gold_ingot","silver_bar","merchant","poor"]:
+		var p=S.paths("qa564"+mode)
+		var game=load("res://ui/game/game.tscn").instantiate()
+		game.save_path=p.run
+		game.meta_path=p.meta
+		game.settings_path=p.settings
+		root.add_child(game)
+		var f=game.flow
+		f.settings.ui_fades=false
+		S.pass_tutorials(f)
+		var r=f.begin(c.chapter,GF._loadout(c,&"standard"),1,[] as Array[int],null)
+		var m=game.base()
+		m.pick_spawn(r.map.entry_ids[0])
+		await process_frame
+		var n
+		for id in r.map.node_ids():
+			var x=r.map.get_node(id)
+			if x.type==&"extract" and PaidExtracts.fee_of(x)==50:n=x;break
+		r.travel.current_id=n.id
+		r.wallet.balance=49 if mode=="poor" else 57
+		r.board=GridInventory.new(RunState.BOARD_SIZE,RunState.BOARD_ID,false)
+		var i
+		var shop
+		if mode=="merchant":
+			shop=ShopSession.new(n,r.economy,r.items,r.wallet)
+			shop.home_board=r.board
+			shop.home_ground=r.storage
+			r.events.current_shop=shop
+			i=shop.board.items()[0]
+			shop.board.remove(i.uid)
+		else:i=ItemInstance.create(r.items.get_def(StringName("ration" if mode=="poor" else mode)))
+		if mode=="earth_crystal":i.set_stack(3)
+		if mode=="arrows":i.state[WearProfile.CHARGES_KEY]=0
+		if mode=="spyglass":i.set_pinned(true)
+		if not r.board.try_add(i):print("placement failed ",mode);quit(2);return
+		var uid=i.uid
+		var money=f.meta.funds
+		var g=ItemInstance.create(r.items.get_def(&"ration"))
+		r.storage.admit(g)
+		print(mode," exit ",n.id," board ",dump(r.board.items())," unit ",ItemValue.of(i.def)," instance ",ItemValue.of_in(i,r.board)," pinned/commission/bullion/merchant ",[i.is_pinned(),i.def.is_commission(),i.def.is_bullion(),r._merchant_owns(uid)]," ground ",dump(r.storage.items()))
+		if not m.extract():quit(3);return
+		var rows=m._confirm.find_child("ExtractLedger",true,false).rows()
+		for row in rows:print(row.label," ",row.value)
+		var ok=m.confirm_extract()
+		print("ok ",ok," wallet ",r.wallet.balance," delta ",f.meta.funds-money," board ",dump(r.board.items())," returned to shop ",shop.board.has_item(uid) if shop else false)
+		if ok:
+			print("target ",f.result.destinations.get(uid,{})," carried ",dump(f.result.carried)," ground target ",f.result.destinations.get(g.uid,{})," value ",f.result.value," home ",dump(f.meta.board.items()) if f.meta.board else []," absorbed ",f.last_absorbed)
+		game.queue_free()
+		await process_frame
+	quit()
+
+
+cd /dev/shm/qa515ffyL/iso
+export TMPDIR=$PWD/..
+export HOME=$(mktemp -d)
+export XDG_DATA_HOME=$HOME/data XDG_CONFIG_HOME=$HOME/config XDG_CACHE_HOME=$HOME/cache
+timeout -k 2s 75s /tmp/Godot_v4.7.1-stable_linux.x86_64 --headless --path "$PWD" -s res://qa564.gd >../q564 2>&1
+echo exit=$? >>../q564
+tail -6 ../q564
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Cannot pass a value of type "StringName" as "int".
+          at: GDScript::reload (res://qa564.gd:32)
+SCRIPT ERROR: Parse Error: Invalid argument for "new()" function: argument 2 should be "int" but is "StringName".
+          at: GDScript::reload (res://qa564.gd:32)
+ERROR: Failed to load script "res://qa564.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+exit=1
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+earth_crystal exit 37 board [[7, &"earth_crystal", 3, false]] unit 5 instance 15 pinned/commission/bullion/merchant [false, false, false, false] ground [[8, &"ration", 1, false]]
+撤离费 −[coin]50
+背出去进仓库 1 件 · 值 [coin]5
+带出的钱 [coin]7
+留在地上 1 件 · 值 [coin]5
+ok true wallet 7 delta 7 board [[1, &"earth_crystal", 3, false]] returned to shop false
+target { "source": "found", "target": "carried" } carried [[1, &"earth_crystal", 3, false]] ground target { "source": "found", "target": "lost" } value 15 home [[1, &"earth_crystal", 3, false]] absorbed { "items": 1, "value": 15, "funds": 7, "lit": 1, "safe": 0, "score": 42, "insight": 0 }
+arrows exit 37 board [[7, &"arrows", 1, true]] unit 5 instance 1 pinned/commission/bullion/merchant [false, false, false, false] ground [[8, &"ration", 1, false]]
+撤离费 −[coin]50
+背出去进仓库 1 件 · 值 [coin]5
+带出的钱 [coin]7
+留在地上 1 件 · 值 [coin]5
+ok true wallet 7 delta 7 board [[1, &"arrows", 1, true]] returned to shop false
+target { "source": "found", "target": "carried" } carried [[1, &"arrows", 1, true]] ground target { "source": "found", "target": "lost" } value 1 home [[1, &"arrows", 1, true]] absorbed { "items": 1, "value": 1, "funds": 7, "lit": 1, "safe": 0, "score": 28, "insight": 0 }
+spyglass exit 37 board [[7, &"spyglass", 1, false]] unit 30 instance 30 pinned/commission/bullion/merchant [true, false, false, false] ground [[8, &"ration", 1, false]]
+撤离费 −[coin]50
+背出去进仓库 1 件 · 值 [coin]30
+带出的钱 [coin]7
+留在地上 1 件 · 值 [coin]5
+ok true wallet 7 delta 7 board [[7, &"spyglass", 1, false]] returned to shop false
+target {  } carried [] ground target { "source": "found", "target": "lost" } value 0 home [] absorbed { "items": 0, "value": 0, "funds": 7, "lit": 0, "safe": 0, "score": 2, "insight": 0 }
+commission_letter exit 37 board [[7, &"commission_letter", 1, false]] unit 5 instance 5 pinned/commission/bullion/merchant [false, true, false, false] ground [[8, &"ration", 1, false]]
+撤离费 −[coin]50
+背出去进仓库 1 件 · 值 [coin]5
+带出的钱 [coin]7
+留在地上 1 件 · 值 [coin]5
+ok true wallet 7 delta 7 board [[7, &"commission_letter", 1, false]] returned to shop false
+target {  } carried [] ground target { "source": "found", "target": "lost" } value 0 home [] absorbed { "items": 0, "value": 0, "funds": 7, "lit": 0, "safe": 0, "score": 2, "insight": 0 }
+gold_ingot exit 37 board [[7, &"gold_ingot", 1, false]] unit 800 instance 800 pinned/commission/bullion/merchant [false, false, true, false] ground [[8, &"ration", 1, false]]
+撤离费 −[coin]50
+背出去进仓库 1 件 · 值 [coin]800
+带出的钱 [coin]7
+留在地上 1 件 · 值 [coin]5
+ok true wallet 7 delta 7 board [[1, &"gold_ingot", 1, false]] returned to shop false
+target { "source": "found", "target": "carried" } carried [[1, &"gold_ingot", 1, false]] ground target { "source": "found", "target": "lost" } value 0 home [[1, &"gold_ingot", 1, false]] absorbed { "items": 1, "value": 0, "funds": 7, "lit": 1, "safe": 0, "score": 27, "insight": 0 }
+silver_bar exit 37 board [[7, &"silver_bar", 1, false]] unit 190 instance 190 pinned/commission/bullion/merchant [false, false, true, false] ground [[8, &"ration", 1, false]]
+撤离费 −[coin]50
+背出去进仓库 1 件 · 值 [coin]190
+带出的钱 [coin]7
+留在地上 1 件 · 值 [coin]5
+ok true wallet 7 delta 7 board [[1, &"silver_bar", 1, false]] returned to shop false
+target { "source": "found", "target": "carried" } carried [[1, &"silver_bar", 1, false]] ground target { "source": "found", "target": "lost" } value 0 home [[1, &"silver_bar", 1, false]] absorbed { "items": 1, "value": 0, "funds": 7, "lit": 1, "safe": 0, "score": 27, "insight": 0 }
+merchant exit 37 board [[7, &"execution_blade", 1, false]] unit 675 instance 675 pinned/commission/bullion/merchant [false, false, false, true] ground [[17, &"ration", 1, false]]
+撤离费 −[coin]50
+背出去进仓库 1 件 · 值 [coin]675
+带出的钱 [coin]7
+留在地上 1 件 · 值 [coin]5
+ok true wallet 7 delta 7 board [] returned to shop true
+target {  } carried [] ground target { "source": "found", "target": "lost" } value 0 home [] absorbed { "items": 0, "value": 0, "funds": 7, "lit": 0, "safe": 0, "score": 2, "insight": 0 }
+poor exit 37 board [[7, &"ration", 1, false]] unit 5 instance 5 pinned/commission/bullion/merchant [false, false, false, false] ground [[8, &"ration", 1, false]]
+撤离费 −[coin]50（付不起）
+背出去进仓库 1 件 · 值 [coin]5
+带出的钱 [coin]0
+留在地上 1 件 · 值 [coin]5
+ok false wallet 49 delta 0 board [[7, &"ration", 1, false]] returned to shop false
+WARNING: 11263 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5441 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 161 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 46 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
