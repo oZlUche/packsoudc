@@ -23,11 +23,15 @@ var _names := {}
 var demo := false
 var on_end := Callable()
 var _ended := false
+## 演示时收尾那颗键的字（P07-0 大地试摆写「返回」）
+var done_key := "trial.demo_done"
+## 底部那一行操作键（子类在 [method _more_controls] 里往后加）
+var controls: HBoxContainer = null
 
 
 func start(run: RunState) -> void:
 	_run = run
-	trial = Trial.new(run, demo)
+	trial = _make_trial(run)
 	var grouped := {}
 	for inst: ItemInstance in run.board.items() + run.storage.items():
 		grouped.get_or_add(Names.of_item(inst), []).append(inst.uid)
@@ -35,7 +39,7 @@ func start(run: RunState) -> void:
 		var ids: Array = grouped[title_text]
 		for i in ids.size():
 			_names[ids[i]] = title_text if ids.size() == 1 else "%s · %d" % [title_text, i + 1]
-	title = UiText.t("trial.demo_title" if demo else "trial.title")
+	title = UiText.t(_title_key())
 	transient = true
 	exclusive = true
 	unresizable = true
@@ -61,7 +65,7 @@ func start(run: RunState) -> void:
 	frame.position = Vector2(22, 72) + (area - frame.size) * 0.5
 	grid.grab_requested.connect(_grab)
 
-	_label(bg, Vector2(26, 478), Vector2(625, 42), 17).text = UiText.t("trial.demo_bench" if demo else "trial.bench")
+	_label(bg, Vector2(26, 478), Vector2(625, 42), 17).text = UiText.t(_bench_key())
 	_tray.position = Vector2(26, 523)
 	_tray.size = Vector2(620, 116)
 	bg.add_child(_tray)
@@ -74,22 +78,40 @@ func start(run: RunState) -> void:
 	bg.add_child(scroll)
 	_report = _label(scroll, Vector2.ZERO, Vector2.ZERO, 18)
 	_report.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var controls := UiTheme.hbox(14)
+	controls = UiTheme.hbox(14)
 	controls.position = Vector2(26, 646)
 	bg.add_child(controls)
 	controls.add_child(UiTheme.make_stone_button(UiText.t("trial.undo"), _undo))
 	_details = UiTheme.make_stone_button(UiText.t("trial.details"), _toggle)
 	controls.add_child(_details)
 	if demo:
-		controls.add_child(UiTheme.make_stone_button(UiText.t("trial.demo_done"), _finish, true))
+		controls.add_child(UiTheme.make_stone_button(UiText.t(done_key), _finish, true))
 	else:
 		controls.add_child(UiTheme.make_stone_button(UiText.t("trial.cancel"), _close))
 		controls.add_child(UiTheme.make_stone_button(UiText.t("trial.apply"), _apply, true))
+	_more_controls(bg)
 	close_requested.connect(_close)
 	window_input.connect(_handle)
 	_refresh()
 	var available := Vector2(get_parent().get_viewport().get_visible_rect().size)
 	popup_centered(Vector2i(Vector2(DESIGN) * minf(1.0, minf(available.x / DESIGN.x, available.y / DESIGN.y) * 0.94)))
+
+
+## P07-0：子类换掉试摆对象、标题、暂存栏字样，往窗口里加自己的键（默认 = 背包试摆 / 试试留空）
+func _make_trial(run: RunState) -> Trial:
+	return Trial.new(run, demo)
+
+
+func _title_key() -> String:
+	return "trial.demo_title" if demo else "trial.title"
+
+
+func _bench_key() -> String:
+	return "trial.demo_bench" if demo else "trial.bench"
+
+
+func _more_controls(_bg: Control) -> void:
+	pass
 
 
 func _label(parent_node: Node, pos: Vector2, box: Vector2, px: int) -> Label:

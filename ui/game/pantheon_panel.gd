@@ -264,6 +264,10 @@ func _unlock_bar() -> Control:
 		var nb := UiTheme.fixed_color(UiTheme.make_label(UiText.t("pantheon.not_built"), 20, NOT_BUILT), NOT_BUILT)
 		nb.name = "NotBuilt"
 		row.add_child(nb)
+	if trial_open():     # P07-0：试验开关开着时，大地之神的免费试摆（不要求奉神、抽到牌或读剧情）
+		var tb := UiTheme.make_stone_button(UiText.t("earth_trial.open"), open_trial, false, Vector2(200, 64), 22)
+		tb.name = "EarthTrial"
+		row.add_child(tb)
 	var b := UiTheme.make_stone_button(UiText.t("pantheon.unlock"), confirm, true, Vector2(200, 64), 22)
 	b.name = "Unlock"
 	b.disabled = selected == &"" or not Pantheon.can_unlock(flow.meta, selected)
@@ -322,3 +326,13 @@ class Halo extends Control:
 			for k in 16:
 				var a := TAU * float(k) / 16.0
 				draw_texture_rect(texture, Rect2(Vector2(cos(a), sin(a)) * r, size), false, c)
+
+
+## P07-0：万神院页给不给「免费试摆」入口（试验开关 + 盾与示例牌都在内容里）
+func trial_open() -> bool:
+	return mode == VIEW and flow != null and flow.settings != null and flow.settings.earth_trial and EarthTrial.available(flow.items)
+
+
+## P07-0：开大地免费试摆（只读，不动存档）
+func open_trial() -> EarthTrialWindow:
+	return EarthTrialWindow.open(self, flow.items) if trial_open() else null
