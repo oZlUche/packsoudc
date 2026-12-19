@@ -9,6 +9,16 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch595"></a>
+## 12 月 19 日 · 环图重试反馈、升级牌与地图视角
+
+接 #2630。一线 2 → 3，补 MOD-594，存档 514、523 后排。二线 2 → 3，补 MOD-595。三线 3 → 3。四线 2 → 3，补 MOD-593。可独立开工储备 5 → 4（593～595 转指定，新增 596、597），预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2624](https://github.com/oZlUche/packsoudc/pull/2624) 在 medium 和 large 各 80 个种子中未见结果差异。两种索引合用时，连边窗口耗时为关闭记录的包装对照版的 44% 和 36%，不能外推为整次生成或发布版提速。[#2633](https://github.com/oZlUche/packsoudc/pull/2633) 已接侵蚀预告。
+- 二线 [#2625](https://github.com/oZlUche/packsoudc/pull/2625) 已补全量 474 套件、63544 项通过。[#2635](https://github.com/oZlUche/packsoudc/pull/2635) 已接 581，后续 586、591、595。提前拒绝由四线 [#2632](https://github.com/oZlUche/packsoudc/pull/2632) 对照，不在正式流程提前退出。只在输入不变的一次调用内复用结果，见储备 MOD-596。改型会影响同环其他路线的配额，保留逐轮重算和校准上限。
+- 四线 [#2626](https://github.com/oZlUche/packsoudc/pull/2626) 在 large 的 188 次覆盖失败中，局部重选救回 24 次，完整搜索救回 30 次，但各有 18、22 个根种子改变成图（共 80 个）。暂不接入两种重选，保留同版本种子复现。完整搜索仅作有预算的对照。配额选点影响见储备 MOD-597，不放宽高危或路线约束。[#2625](https://github.com/oZlUche/packsoudc/pull/2625) 的 192 是覆盖错误计数，与按失败尝试统计的 188 分列。快速层结果待补。
+- [#2634](https://github.com/oZlUche/packsoudc/pull/2634) 独立补查试玩新档选人，先展开角色栏后中英文三档字号共 18 次点击通过。首次误点隐藏按钮属于测试操作，不作新增游戏问题或阶段放行。[#2429](https://github.com/oZlUche/packsoudc/pull/2429) 为四线旧卡补记，[#2631](https://github.com/oZlUche/packsoudc/pull/2631) 设计更新不改变派单范围。
+
 <a id="dispatch592"></a>
 ## 12 月 19 日 · 侵蚀风险、危险区与选项扣时
 
