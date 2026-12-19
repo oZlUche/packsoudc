@@ -388,7 +388,7 @@ static func real(name: String, sd: int) -> Dictionary:
 			if made.get_node(id).type == &"extract" and not made.goal_ids.has(id) and not made.get_node(id).layout.has("fixed"):
 				got.append(id)
 		if not bool(last["ok"]) or str(got) != str(last["sorted"]):
-			bad.append("成图撤离点 %s ≠ 最后一次分配 %s" % [got, last["sorted"]])
+			bad.append("成图撤离点 %s != 最后一次分配 %s" % [got, last["sorted"]])
 	return {"name": name, "seed": sd, "made": made != null, "attempts": gen.attempts_used, "note": gen.build_note, "rows": rows, "bad": bad}
 
 
