@@ -122,6 +122,7 @@ static func back_to_map(game, flow: GameFlow, map) -> void:
 
 
 const Q := preload("res://core/run/mod_617/mod617_click_through.gd")
+const G := preload("res://tools/mod_617_guarded_panel.gd")
 
 
 ## 样例这一刻：地图上开着普通选牌（不是质变、不是初种那两张），手里有【初种】
@@ -288,7 +289,7 @@ static func frame_guard(t: TestCase, root: Window) -> void:
 		map.step(int((s["found"]["path"] as Array)[-1]))
 		back_to_map(game, flow, map)
 		var now := [1000]
-		var g := Q.swap_in(map)
+		var g := G.swap_in(map)
 		g.clock = func() -> int: return int(now[0])
 		t.check(g != null and map.level_pick_panel() == g, "地图屏的面板换成副本")
 		t.check(Q.is_seed_batch(lv.offer_ids), "副本摆的还是初种两张")
@@ -329,7 +330,7 @@ static func frame_guard_unit(t: TestCase, root: Window) -> void:
 	map.step(int((s["found"]["path"] as Array)[-1]))
 	back_to_map(game, flow, map)
 	var now := [5000]
-	var g := Q.swap_in(map)
+	var g := G.swap_in(map)
 	g.clock = func() -> int: return int(now[0])
 	g._on_down()     # 在初种那批上按下
 	now[0] = 5600

@@ -4,7 +4,7 @@
 ##   位置：center = 牌正中；off = 牌靠外侧 15%（keep 在左、pick 在右）
 ##   间隔：dbl = 按下、松开、带 double_click 的按下、松开连着四帧；gapN = 一下点完等 N 帧再点一下
 ##   批次：undrawn = 普通那批升级时还没抽（选完初种当场现抽）；cached = 普通那批先弹、点普通第 1 张后才摆初种
-##   guard = 副本：面板换成 Mod617ClickThrough.Guarded（300 ms），再等 40 帧主动点普通第 3 张
+##   guard = 副本：面板换成 G.Guarded（300 ms），再等 40 帧主动点普通第 3 张
 ## 逐帧记：帧号、毫秒、发的事件、指针、指针下是第几张牌、悬停控件、焦点、「获得」弹窗在不在、这一批、普通次数、picked 信号、新实例。
 ##
 ##     xvfb-run -a -s "-screen 0 2560x1600x24" godot --path . --rendering-driver opengl3 --script res://tools/mod_617_click_frames.gd -- --out=目录
@@ -12,6 +12,7 @@ extends CliTool
 
 const T := preload("res://tests/ui/test_mod_617_click_through.gd")
 const Q := preload("res://core/run/mod_617/mod617_click_through.gd")
+const G := preload("res://tools/mod_617_guarded_panel.gd")
 const MODES: Array[String] = [
 	"undrawn_keep_center_dbl", "undrawn_keep_off_dbl", "undrawn_keep_off_gap6", "undrawn_keep_off_gap30", "undrawn_keep_center_gap6",
 	"undrawn_pick_center_dbl", "undrawn_pick_off_dbl", "undrawn_pick_off_gap6", "undrawn_pick_off_gap30",
@@ -26,7 +27,7 @@ var _game = null
 var _flow: GameFlow = null
 var _map = null
 var _lv: LevelModule = null
-var _guard: Mod617ClickThrough.Guarded = null
+var _guard: G.Guarded = null
 ## 动作队列：每项 [名字, 参数...]，一帧一项
 var _plan: Array = []
 var _rows: Array[Dictionary] = []
@@ -178,11 +179,11 @@ func _send(ev: InputEvent) -> void:
 
 func _move(a: Array) -> void:
 	var pan: LevelPickPanel = _map.level_pick_panel()
-	var rects := Q.card_rects(pan)
+	var rects := G.card_rects(pan)
 	if int(a[0]) >= rects.size():
 		_last_ev = "找不到第 %d 张" % (int(a[0]) + 1)
 		return
-	_last_pos = Q.point_in(rects[int(a[0])], float(a[1]), 0.5)
+	_last_pos = G.point_in(rects[int(a[0])], float(a[1]), 0.5)
 	var mv := InputEventMouseMotion.new()
 	mv.position = _last_pos
 	_send(mv)
@@ -251,7 +252,7 @@ func _due(_a: Array) -> void:
 
 
 func _swap(_a: Array) -> void:
-	_guard = Q.swap_in(_map, 300)
+	_guard = G.swap_in(_map, 300)
 
 
 func _begin(_a: Array) -> void:
@@ -298,7 +299,7 @@ func _row() -> void:
 	var foc: Control = root.gui_get_focus_owner()
 	var gp = _map.get("_gift_popup")
 	_rows.append({"mode": _mode(), "f": _frames, "ms": Time.get_ticks_msec(), "ms_prev": _prev_ms, "ev": _last_ev, "pos": _last_pos,
-		"card": Q.card_at(pan, _last_pos) if pan != null else -2, "hover": String(hov.name) if hov != null else "-",
+		"card": G.card_at(pan, _last_pos) if pan != null else -2, "hover": String(hov.name) if hov != null else "-",
 		"hover_path": _short(hov), "focus": String(foc.name) if foc != null else "-",
 		"gift": gp != null and is_instance_valid(gp) and (gp as Control).is_visible_in_tree(), "offer": ", ".join(ids), "picks": _lv.picks_done - _picks0,
 		"seen": _seen.duplicate(), "open": _map.level_pick_open()})
