@@ -1216,3 +1216,4 @@ bash tools/warnings.sh           # 共 0 条
 - QA-Entrust-Coverage MOD-295 网格文本往返 r1（fix-03）：竖向长边压点 / 弧进 [links]，导出前读回核对、表示不了的出生点报点位，代码 `a297814e9`，分支 `fix/QA-Entrust-Coverage-MOD10-Map-Text-r1` → `collab/mod-10-settle-r1`，[简报](2026-12-18-claude-QA-Entrust-Coverage-MOD10-Map-Text.md)。
 - QA-Entrust-Coverage MOD-244 回放上限 r1（fix-06）：上限单降记仅回放用 resource_max，代码 `efd9fbf3c`，分支 `fix/QA-Entrust-Coverage-MOD244-Replay-MaxHP-r1` → `collab/mod-10-settle-r1`，[简报](2026-12-18-claude-QA-Entrust-Coverage-MOD244-Replay-MaxHP.md)。
 - QA-Entrust-Coverage MOD-416 难度机制下拉 r1（fix-03）：候选类型按数组声明基类筛，代码 `7d38f315d`，分支 `fix/QA-Entrust-Coverage-MOD416-Mechanics-r1` → `collab/mod-10-settle-r1`，[简报](2026-12-19-claude-QA-Entrust-Coverage-MOD416-Mechanics.md)。
+- QA-Entrust-Coverage MOD-471 法杖回存计数 r1（fix-06）：close_run 只认法杖 + 布尔真标记，代码 `96c41dcf7`，分支 `fix/QA-Entrust-Coverage-MOD471-Staff-Count-r1` → `collab/mod-10-settle-r1`，[简报](2026-12-19-claude-QA-Entrust-Coverage-MOD471-Staff-Count.md)。
