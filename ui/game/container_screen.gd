@@ -22,6 +22,7 @@ const FRAME_BLEED := 8.0
 const KIND_TAG_X := 24.0
 const EDGE := 40.0
 const SOURCE_EDGE := 56.0
+const RIM := 24.0 - BoardFrame.RECESS_INSET
 const TOP := 108.0
 const GAP := 22.0
 const FOOT := 166.0
@@ -30,8 +31,8 @@ const LEFT_MIN := 364.0
 const SOURCE_COLS := CharacterDef.BOARD_MAX_W
 ## 给顶部拾取结果通知和下沿各留出空间。
 const SCREEN_GAP := 88.0
-var _source_panel: Panel
-var _pack_panel: Panel
+var _source_panel: Control
+var _pack_panel: Control
 var _fitting := false
 ## 「全部拾取」切图里看得见的那块从切图上沿往下多少、多高（铜面板切图 307 × 104，放大 1.3；字由代码写）
 const TAKE_INSET := 8.0
@@ -211,15 +212,14 @@ func _corner(art: String, fallback: String, tip: String, on_press: Callable) -> 
 	return b
 
 
-func _window(key: String) -> Panel:
-	var back := Panel.new()
+func _window(key: String) -> Control:
+	# 只用于标题与定位，棋盘自身的边框就是窗口边缘。
+	var back := Control.new()
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var paper := StyleBoxFlat.new()
-	paper.bg_color = Color("efdbb6")
-	paper.set_corner_radius_all(8)
-	back.add_theme_stylebox_override("panel", paper)
 	_stage.add_child(back)
-	var heading := _label(UiText.t(key), 26, Color("432e21"))
+	var heading := _label(UiText.t(key), 26, Color("fff1d2"))
+	heading.add_theme_color_override("font_outline_color", Color("352417"))
+	heading.add_theme_constant_override("outline_size", 5)
 	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	back.add_child(heading)
 	heading.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -246,6 +246,11 @@ func _fit_cells() -> void:
 	_loot_box.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if wide else ScrollContainer.SCROLL_MODE_DISABLED
 	if wide:
 		_loot_box.custom_minimum_size = _loot_cells_size() + Vector2(14, _loot_box.get_h_scroll_bar().get_combined_minimum_size().y)
+	elif _container != null and _container.size.y > rows:
+		# 竖向滚动条单独放在边框外，不占棋盘格，也不压在藤编纹样上。
+		var bar := _loot_box.get_v_scroll_bar()
+		bar.custom_minimum_size.x = 14
+		_loot_box.custom_minimum_size.x = _loot_cells_size().x + RIM + 12 + bar.get_combined_minimum_size().x
 	_loot_box.reset_size()
 
 
@@ -288,28 +293,26 @@ func _layout() -> void:
 	if _overlay_frame.custom_minimum_size != want:
 		_overlay_frame.custom_minimum_size = want
 	var off := _stage.global_position - _overlay_frame.global_position
-	var lp := frame_pad(_kind)
+	var lp := RIM
 	var pp := frame_pad("player")
 	var split := _source_width()
 	var loot_size := _loot_cells_size()
 	var slot := _player_slot()
-	# 至多半高的小容器单独收高，标题和拾取操作随左窗移动。
-	var inset := floorf((slot.y - loot_size.y) * 0.5) if loot_size.y <= slot.y * 0.5 else 0.0
-	_source_panel.position = Vector2(0, inset) - off
-	_source_panel.size = Vector2(split, want.y - inset * 2.0)
+	var trim := slot.y - loot_size.y if loot_size.y <= slot.y * 0.5 else 0.0
+	_source_panel.position = -off
+	_source_panel.size = Vector2(split, want.y - trim)
 	_pack_panel.position = Vector2(split + GAP, 0) - off
 	_pack_panel.size = Vector2(want.x - split - GAP, want.y)
 	var player_size := Vector2(_inv.board_view.inventory.size) * _inv.board_view.cell_px
-	var center_y := TOP + maxf(slot.y, loot_size.y) * 0.5
-	var loot_cells := Vector2((split - loot_size.x) * 0.5, center_y - loot_size.y * 0.5).floor() - off
+	var loot_cells := Vector2((split - loot_size.x) * 0.5, TOP).floor() - off
 	_loot_box.position = loot_cells
 	_place_frame(_loot_frame, loot_cells, loot_size, lp)
-	var slot_cells := Vector2(want.x - (_pack_panel.size.x + slot.x) * 0.5, center_y - slot.y * 0.5).floor() - off
+	var slot_cells := Vector2(want.x - (_pack_panel.size.x + slot.x) * 0.5, TOP).floor() - off
 	var player_cells := slot_cells + Vector2(BoardNine.offset_for(_inv.board_view.inventory.size.x, _inv.board_view.cell_px), 0.0)
 	_inv.position = player_cells - _inv.board_view.position
 	_place_frame(_player_frame, player_cells, player_size, pp)
 	_place_extras(loot_cells - Vector2(lp, lp), loot_size + Vector2(lp, lp) * 2.0)
-	_take_btn.position = Vector2((split - _take_btn.get_combined_minimum_size().x) * 0.5, want.y - inset - take_mid() - TAKE_INSET - TAKE_VISIBLE * 0.5).floor() - off
+	_take_btn.position = Vector2((split - _take_btn.get_combined_minimum_size().x) * 0.5, want.y - trim - take_mid() - TAKE_INSET - TAKE_VISIBLE * 0.5).floor() - off
 	if _strip != null:     # 255 补充一：数值栏按九格的位子摆，不跟棋盘宽窄
 		_strip.set_width(slot.x)
 		var x := _pack_panel.position.x + (_pack_panel.size.x - _strip.span_for(slot.x)) * 0.5
@@ -322,9 +325,11 @@ func _layout() -> void:
 
 
 func _place_frame(n: NinePatchRect, cells: Vector2, cells_size: Vector2, pad: float) -> void:
-	var bleed := pad + FRAME_BLEED
-	n.position = cells - Vector2(bleed, bleed)
-	n.size = cells_size + Vector2(bleed, bleed) * 2.0
+	var factor := RIM / frame_pad(_kind) if n == _loot_frame else 1.0
+	var bleed := pad + FRAME_BLEED * factor
+	n.scale = Vector2.ONE * factor
+	n.position = cells - Vector2.ONE * bleed
+	n.size = (cells_size + Vector2.ONE * bleed * 2.0) / factor
 
 
 ## 宝箱上下边各两条铁条（中心在外框宽的 1/3、2/3，贴上沿 / 下沿）；BOSS 上沿正中一枚纹章（底边 = 上沿往下 28）
@@ -335,10 +340,11 @@ func _place_extras(outer: Vector2, outer_size: Vector2) -> void:
 	if _kind.begins_with("chest_"):
 		var band := EventImage.load_texture(BOARD_DIR + "chest_band_%s.png" % _kind.trim_prefix("chest_"))
 		if band != null:
+			var k := _loot_frame.scale.x
 			for fx in [1.0 / 3.0, 2.0 / 3.0]:
 				var cx: float = outer.x + outer_size.x * fx
-				_extra(band, Vector2(cx - band.get_width() * 0.5, outer.y - 4.0))
-				_extra(band, Vector2(cx - band.get_width() * 0.5, outer.y + outer_size.y - band.get_height() + 4.0))
+				_extra(band, Vector2(cx - band.get_width() * 0.5 * k, outer.y - 4.0 * k))
+				_extra(band, Vector2(cx - band.get_width() * 0.5 * k, outer.y + outer_size.y - (band.get_height() - 4.0) * k))
 	elif _kind == "search" and _session != null and not _session.detached and MapNodeStyle.kind_key(_session.node) != &"":     # 发掘那一次不挂这个点的种类
 		if kind_tag == null:
 			kind_tag = HeaderTag.new(NodeText.label_of(MapNodeStyle.kind_key(_session.node)))
@@ -347,7 +353,7 @@ func _place_extras(outer: Vector2, outer_size: Vector2) -> void:
 	elif _kind == "boss":
 		var crest := EventImage.load_texture(BOARD_DIR + "boss_crest.png")
 		if crest != null:
-			_extra(crest, Vector2(outer.x + (outer_size.x - crest.get_width()) * 0.5, outer.y + 28.0 - crest.get_height()))
+			_extra(crest, Vector2(outer.x + (outer_size.x - crest.get_width()) * 0.5, outer.y + RIM - crest.get_height()))
 
 
 func _extra(tex: Texture2D, at: Vector2) -> void:
@@ -356,6 +362,8 @@ func _extra(tex: Texture2D, at: Vector2) -> void:
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	r.position = at
 	r.size = tex.get_size()
+	if _kind.begins_with("chest_"):
+		r.scale = _loot_frame.scale
 	_stage.add_child(r)
 	_stage.move_child(r, _loot_frame.get_index() + 1)
 	_extras.append(r)

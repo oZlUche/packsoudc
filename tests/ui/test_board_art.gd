@@ -76,9 +76,9 @@ static func frame_loot_screen(t: TestCase, root: Window) -> void:
 	var pp: float = screen.frame_pad("player")
 	t.eq(lp, 32.0, "生皮外框比格子宽 32")
 	t.eq(pp, 16.0, "背包外框比格子宽 16")
-	var bleed := lp + CS.FRAME_BLEED
+	var bleed := CS.RIM + CS.FRAME_BLEED * CS.RIM / lp
 	t.eq(screen._loot_frame.position, screen._loot_box.position - Vector2(bleed, bleed), "容器外框围着格子")
-	t.eq(screen._loot_frame.size, Vector2(6, 4) * screen._loot.cell_px + Vector2(bleed, bleed) * 2.0, "容器外框大小 = 格子 + 两边")
+	t.check(screen._loot_frame.get_rect().size.is_equal_approx(Vector2(6, 4) * screen._loot.cell_px + Vector2(bleed, bleed) * 2.0), "容器外框大小 = 格子 + 两边")
 	var board: GridInventory = f.run.board
 	var pb := pp + CS.FRAME_BLEED
 	t.eq(screen._player_frame.size, Vector2(board.size) * screen._inv.board_view.cell_px + Vector2(pb, pb) * 2.0, "背包外框大小 = 格子 + 两边")
@@ -111,7 +111,8 @@ static func frame_loot_screen(t: TestCase, root: Window) -> void:
 		var dst: Rect2 = other._pack_panel.get_rect()
 		t.eq(other._loot.cell_px, screen._loot.cell_px, "切换 %s 容器不改变格径" % dims)
 		t.eq(other._inv.board_view.cell_px, screen._loot.cell_px, "玩家棋盘格径不变")
-		t.eq(src.get_center().y, dst.get_center().y, "双窗垂直居中")
+		t.eq(src.position.y, dst.position.y, "双窗顶端对齐")
+		t.eq(other._loot_box.global_position.y, other._inv.board_view.global_position.y, "两块棋盘首行对齐")
 		if dims.y == 2:
 			t.check(src.size.y < dst.size.y, "小窗独立收高")
 		if dims.y == 12:

@@ -163,9 +163,10 @@ func _dual(tag: String, dims: Vector2i, ids: Array[StringName], kind := &"") -> 
 	var left: Rect2 = screen._source_panel.get_global_rect()
 	var right: Rect2 = screen._pack_panel.get_global_rect()
 	if tag == "small":
-		assert(left.size.y < right.size.y and left.get_center().y == right.get_center().y)
+		assert(left.size.y < right.size.y and left.position.y == right.position.y)
 	else:
 		assert(left.position.y == right.position.y and left.end.y == right.end.y)
+	assert(screen._loot_box.global_position.y == screen._inv.board_view.global_position.y)
 	assert(left.encloses(screen._take_btn.get_global_rect()))
 	if _dual_cell == 0:
 		_dual_cell = screen._loot.cell_px
@@ -175,6 +176,8 @@ func _dual(tag: String, dims: Vector2i, ids: Array[StringName], kind := &"") -> 
 	assert(screen.find_children("*", "CharacterCard", true, false).is_empty())
 	if tag == "tall":
 		assert(screen._loot_box.size.y == flow.run.board.size.y * _dual_cell)
+		var bar: VScrollBar = screen._loot_box.get_v_scroll_bar()
+		assert(bar.visible and bar.global_position.x > screen._loot_frame.get_global_rect().end.x)
 		screen._loot_box.scroll_vertical = 9999
 		await _capture("scrolled")
 		assert(screen._loot_box.scroll_vertical == (box.size.y - flow.run.board.size.y) * _dual_cell)
