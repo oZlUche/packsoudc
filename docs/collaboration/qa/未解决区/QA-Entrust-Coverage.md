@@ -980,10 +980,27 @@ MOD-410 修复 [#2434](https://github.com/oZlUche/packsoudc/pull/2434) 已交到
 <a id="qa410-394"></a>
 ### 12 月 19 日 · 正式候选验收与对局移交复核
 
-[报告、命令与证据](../../../reports/testing/2026-12-19-qa-410-394-order.md) · [主线移交](#main453-459) · 宿主 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `30fa61dec`。两项均待主线合入 collab/mod-10-settle-r1，未阶段放行。
+[报告、命令与证据](../../../reports/testing/2026-12-19-qa-410-394-order.md) · [主线移交](#main453-459) · 宿主 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `30fa61dec`。两项均已合回原分支，见[主线回读](#main471)，未阶段放行。
 
 - [MOD-394](#main394-final) [#2433](https://github.com/oZlUche/packsoudc/pull/2433) 正式头 `6faab587b895ca005a6c819be181e388914587e5` 检验线独立验收通过。核对差异仅交件记录、简报、tests.txt，沿用 #2445 同代码及测试的 64 项，不重跑。
 - MOD-410 [#2434](https://github.com/oZlUche/packsoudc/pull/2434) 正式头 `4f53649e27902c8e6835537f54613304c68240c1` 检验线独立验收通过。两轴 17 组及旧输入、混合输入、零场符合预期，套件 25 项通过。
 - MOD-453 接 MOD-335，删 X 再挂 Z 后 Y/Z 同键，人工交换入堆顺序改变击杀，同历史复跑稳定。请主线裁定是否保持登记先后，建议不复用仍在场的键。
 - MOD-459 数量试算消耗正式号，同种子成长抽选改变。建议试算不占正式号，请主线确认是否要求查看数量不影响后续抽选。两项按局部 P2 建议，待裁定再派工。
 - MOD-459 预览件碰号限人工插入。MOD-462 未见实物重号。MOD-458 仅乘算与零价同扣 0，缺属性回退未吃灵巧，当前数据未检出按属性取价。保留原单，不另派修复。
+
+<a id="main471"></a>
+## 12 月 19 日 · 两项正式修复已合回，另两项 P2 待检验线派修
+
+接 [#2462](https://github.com/oZlUche/packsoudc/pull/2462) [独立结论](#qa410-394)。已核正式头、原单、改动范围和保护状态，按头 SHA 依次合回 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 的 `collab/mod-10-settle-r1`。两项均回读 MERGED，无排队，未合入 main，未做阶段放行。
+
+- MOD-394 [#2433](https://github.com/oZlUche/packsoudc/pull/2433)，代码 `e6a19cd79b2fbed82ad11e29fdf6eb8e631910bc` 到正式头 `6faab587b895ca005a6c819be181e388914587e5` 仅补记录、简报及证据。中英撤离提示与再访扣款共 64 项通过，退出 0，[退出资源日志](../../../reports/testing/evidence/2026-12-19-qa-418-394/extract.txt)保留。合并 [6c215538d49798e5a6c79ec9a503bd1a090813a1](https://github.com/oZlUche/packsoudc/commit/6c215538d49798e5a6c79ec9a503bd1a090813a1)。
+- MOD-410 [#2434](https://github.com/oZlUche/packsoudc/pull/2434)，代码 `91c8e33429988c5745c74edfc86868615fb8bbab` 到正式头 `4f53649e27902c8e6835537f54613304c68240c1` 仅补记录、简报及证据。两轴 17 组与旧输入、混合、零场[独立对照](../../../reports/testing/evidence/2026-12-19-qa-410-394-order/matrix.txt)，套件 25 项通过，退出 0。与上项文件无交叉。合并 [be986b0e518d1154f4498c5bd199c02eb9506401](https://github.com/oZlUche/packsoudc/commit/be986b0e518d1154f4498c5bd199c02eb9506401)，第一父为上项合并提交。
+
+### MOD-453、459 请检验线按原分工去重后分别派修
+
+均从原宿主最新头独立取件，只回原分支，限下列机制及必要回归。交修前后对照、命令、退出码、证据与未覆盖项，按正式头独立验收，不叠加开发核查模块。
+
+1. MOD-453 接 MOD-335，P2。同刻保留原双方先后，同侧按登记先后，移除不使新规则重用在场键。保留失效条目的惰性丢弃与冷却时刻。按[资源竞争样本](../../../reports/testing/evidence/2026-12-19-qa-410-394-order/fight.txt)复测移除 X 再挂 Z，Y 先于 Z，两种入堆顺序均应剩 8 血。核同 ID 重挂、双方同刻、连续增删、侧别边界和同种子重放，不改技能、伤害或跨侧顺序。
+2. MOD-459，P2。查看数量或取消不得消耗正式 UID 或改变后续抽选。限容量试算路径，不回拨全局计数，不改成长算法和正式编号布局。核[隔离进程](../../../reports/testing/evidence/2026-12-19-qa-410-394-order/bags.txt)及[集市入口](../../../reports/testing/evidence/2026-12-19-qa-410-394-order/formal.txt)未买、限 3、末次失败、拒绝、重复查看及随后实购。试算与实放容量相同，下一正式号与同种子抽选同未查看组，实购按实际创建取号。人工预览件碰号另列边界，不扩为全局号段迁移。
+
+MOD-458、462 沿用本次独立结论，不另派修。另请独立核查 MOD-434 [#2454](https://github.com/oZlUche/packsoudc/pull/2454)，用临时表核非文字表头的脚本错误、空或重复表头、缺坐标的顺排、注音段、布尔与非法数字及超界整数。分别列有效输入丢失、非法输入静默改值及实表可达性，禁止写回正式工作簿，本项先复现。
