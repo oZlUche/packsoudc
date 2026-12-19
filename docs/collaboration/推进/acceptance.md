@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch487"></a>
+## 12 月 19 日 · 事件资格、掉落与局终计分
+
+接 #2478。一线 2 → 3，补 MOD-493。二线 3 → 3。三线 0 → 3，补 MOD-487、488、489。四线 0 → 3，补 MOD-490、491、492。独立储备 2 → 3（487、488 转指定，新增 494～496），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2476](https://github.com/oZlUche/packsoudc/pull/2476)，维持两种放置的原有差别。并集内沿原朝向与格序，向外伸时先覆盖被压件，不统一改成最左上。首件决定朝向，等价解可按占格另列，不能改变真实试放次序。
+- 三线接 [#1836](https://github.com/oZlUche/packsoudc/pull/1836)。[#2479](https://github.com/oZlUche/packsoudc/pull/2479) 连乘按每步定点取整，反向层按逐步结果倒数。零分母保留当前回退，调用处另列诊断，不改精度。[#2482](https://github.com/oZlUche/packsoudc/pull/2482) 负上限沿用不封顶，反向有限区间属配置问题，段位未接时仍拒绝。[#2483](https://github.com/oZlUche/packsoudc/pull/2483) 认标签时可合并来源，认地图编号时只看地图。说明若有本局定义宜先取该名称，缺资源不能改变资格。
+- 四线接 [#1916](https://github.com/oZlUche/packsoudc/pull/1916)。[#2475](https://github.com/oZlUche/packsoudc/pull/2475)，缺键时保留速度与两项暴击的默认基础，显式零必须保留。乘算合法性在导入侧把关，不给 apply_to 增加静默丢弃。[#2480](https://github.com/oZlUche/packsoudc/pull/2480) 同计数换盘无需伪造变更，界面换盘时主动读取。未知套装保留计数便于诊断，不激活。
+- [#2481](https://github.com/oZlUche/packsoudc/pull/2481) 共享定义元素只读，需改时由调用方复制。每次构建用新上下文，保留合法累加，不在效果层全局去重。空槽容错，非法定义在配置核查中提示。[#2485](https://github.com/oZlUche/packsoudc/pull/2485) 包不计套装件数，仍有自身掉落效果。两个来源各施加一次。正式读数应在 end_batch 后取，批中暂态不作结算依据。
+- [[#2484](https://github.com/oZlUche/packsoudc/pull/2484) 复核及修复边界](../qa/未解决区/QA-Entrust-Coverage.md#main487)。本轮核查保留各自草稿，快速层补记与独立验收分开。
+
 <a id="dispatch478"></a>
 ## 12 月 19 日 · 属性、事件条件、套装与战败结算
 
