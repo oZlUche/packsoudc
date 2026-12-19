@@ -248,7 +248,7 @@ static func frame_market_stalls(t: TestCase, root: Window) -> void:
 	t.eq(p.stall_view().ids(), cat, "货单不减")
 	var act: ItemActions.Action = p._listed_action(cat[0])
 	t.eq([act.label, act.coin], [UiText.t("act.buy_coin"), Market.price_of(f.market(), f.items.get_def(cat[0]))], "右键「买下」+ 金币价钱")
-	t.eq(sv.per_page(), 10, "药铺两行")
+	t.eq(sv.per_page(), 8, "药铺八件同排")
 	var remedy := sv.slot_rect(0).size
 	p.show_stall(&"armor")
 	t.eq(sv.per_page(), 10, "甲胄铺两行")
@@ -270,6 +270,8 @@ static func frame_market_stalls(t: TestCase, root: Window) -> void:
 	var normal := sv.slot_rect(0).size
 	sv.select_category(&"pole")
 	var pole := sv.slot_rect(0).size
+	t.eq(sv.per_page(), 12, "长柄六列两行")
+	t.check(is_equal_approx(pole.x * 6, remedy.x * 8) and is_equal_approx(pole.x * 6, armor.x * 5), "各柜同宽，按商品改变每行数量")
 	t.check(pole.x < normal.x and pole.y == normal.y and sv.page_count() == 1, "长柄减宽不减高")
 	sv.select_category(&"all")
 	t.eq(sv.slot_rect(0).size, normal, "解除筛选恢复列宽")

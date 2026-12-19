@@ -291,20 +291,23 @@ class ShelfStage extends MarketStage:
 
 	## 以全摊货单确定最小尺寸，不让本页的某件商品单独撑大一个货位。
 	func configure(stall_id: StringName, filter: StringName, catalogue: Array[ItemDef]) -> void:
-		var step := Vector2(204, 280)
+		var step := Vector2(144, 216)
 		match stall_id:
-			&"remedy": step = Vector2(156, 216)
+			&"remedy": step.x = 126
 			&"armor": step.y = ARMOR_ROW
 			&"arms":
-				if filter == &"pole":
-					step.x = 168
-			&"food", &"goods": step.y = 216
+				step = Vector2(168 if filter == &"pole" else 204, 280)
 		for def in catalogue:
 			if not def.tags.has(&"weapon") and def.shape != null:
 				var span := Vector2(def.shape.size_rotated(0)) * InventoryView.CELL
 				step = step.max(span + Vector2(24, 96))
 		var rows := 3 if stall_id in [&"food", &"goods"] and step.y <= 220 else 2
-		var cols := 5
+		# 每侧柜柱占 40，先按最宽商品和价签计算整列数，再均分余宽。
+		const INNER_WIDTH := 1100.0 - 2 * 40.0
+		var cols := maxi(1, floori(INNER_WIDTH / step.x))
+		step.x = maxf(step.x, INNER_WIDTH / cols)
+		if stall_id == &"remedy" and catalogue.size() <= cols:
+			rows = 1
 		_layout.grid = {"cols": cols, "rows": rows, "x": (1100 - cols * step.x) * 0.5,
 			"y": 160, "w": cols * step.x, "h": rows * step.y}
 		queue_redraw()

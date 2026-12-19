@@ -74,6 +74,7 @@ func _audit(key: String) -> void:
 				var area := Rect2(stage.at(slot.position), slot.size * stage.scale_factor()).grow(1)
 				for c in [views[i], prices[i]]:
 					assert(area.encloses(Rect2(c.position, c.size * c.scale)), "%s %d exceeds %s" % [key, i, area])
+		assert(is_equal_approx(float(grid.w), 1020.0))
 		print("GRID ", key, " ", first.size, " ", fixed.page_count())
 		var bounds := fixed.stage.get_global_rect()
 		if not _shelf.has_area():
