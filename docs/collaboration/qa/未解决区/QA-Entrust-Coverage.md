@@ -1122,7 +1122,7 @@ MOD-458、462 沿用本次独立结论，不另派修。另请独立核查 MOD-4
 
 ### MOD-434 合并状态
 
-[原范围](#main487) · [#2496](https://github.com/oZlUche/packsoudc/pull/2496) → `collab/mod-10-settle-r1`。[独立报告](../../../reports/testing/2026-12-19-qa-510-map.md)与[原始日志](../../../reports/testing/evidence/2026-12-19-qa-510-map/434.txt)明确通过头 `ba05acd514eb399ba53eef53f07be4fb730dc905`。40 项通过，六表映射不变，坏表拒绝写出，预期退出 1。主线核对差异仅表头映射、专项测试与证据，目标后续三项修复未改读表器。自动审批依据早先待复测记录拒绝合并。回读仍为打开，未排队，无合并 SHA。两项巡检共用此阻塞记录，保留原 PR 与独立证据，不重派修复，不绕过审批。
+[原范围](#main487) · [#2496](https://github.com/oZlUche/packsoudc/pull/2496) → `collab/mod-10-settle-r1`。[独立报告](../../../reports/testing/2026-12-19-qa-510-map.md)与[原始日志](../../../reports/testing/evidence/2026-12-19-qa-510-map/434.txt)明确通过头 `ba05acd514eb399ba53eef53f07be4fb730dc905`。40 项通过，六表映射不变，坏表拒绝写出，预期退出 1。主线核对差异仅表头映射、专项测试与证据，目标后续三项修复未改读表器。首次自动审批因旧待复测记录拒绝。用户确认允许后，主线复核检验线 [#2522](https://github.com/oZlUche/packsoudc/pull/2522) 和当前分支，绑定上述头提交合回原目标。GitHub 回读为已合并，合并提交 [32052fc55](https://github.com/oZlUche/packsoudc/commit/32052fc551aec37135c5f075f4ffaf86076a74be)，双亲为 `6dd4aa4b3` 和 `ba05acd51`。两项巡检据此结单，不重复合并。[#1838](https://github.com/oZlUche/packsoudc/pull/1838) 仍为开发候选，修复代码未进入 main。
 
 ### 其他复核与后续
 
