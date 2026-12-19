@@ -1,0 +1,5 @@
+# 原版导入器：无错误，照常产出（末几行）
+! enemy_pools/standard_ruins.json　entries[28].enemy：executioner 的套路 headsman 在档位 3 带了 'chain_mail'（稀有度 2 > 上限 1）：照样带
+! techs　techs/sinew：和 hauling 撞位（第 1 列、深度 1）：按 order 左右排
+! techs　techs/undaunted：和 board_cols 撞位（第 1 列、深度 2）：按 order 左右排
+导入成功：1234 份资产，38 条警告
