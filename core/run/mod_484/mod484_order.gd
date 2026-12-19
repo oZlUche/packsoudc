@@ -263,7 +263,7 @@ static func run(sc: Dictionary) -> Dictionary:
 		var again := _apply(tracker.effects_in_scope(EffectScope.LOOT))
 		var fold_want := Mod484Mark.fold_of(want["all"])
 		if int(once["fold"]) != fold_want or str(once["trace"]) != str(want["all"]):
-			bad.append("%s：终值 %d ≠ %d" % [tag, once["fold"], fold_want])
+			bad.append("%s：终值 %d != %d" % [tag, once["fold"], fold_want])
 		if str(once) != str(again):
 			bad.append("%s：连续查询不一致" % tag)
 		var c1 := rs._loot_context()
