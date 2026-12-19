@@ -131,3 +131,17 @@ static func run_cleanup(t: TestCase) -> void:
 	t.check(not DirAccess.dir_exists_absolute(String(_cases()["base"])), "临时目录已删")
 	t.eq(ContentCheck.check_kind("bag_pools").size(), 0, "正式 bag_pools 仍一致")
 	t.check(not FileAccess.file_exists("res://data/authoring/damage_types/mod421_extra.json"), "正式目录没有样例文件")
+
+
+static func run_supplement(t: TestCase) -> void:
+	t.begin("补件（dispatch425）：长度不同记首个差异下标；整数另核精确值，浮点保留原值与容差")
+	var n: Dictionary = _cases()["nested_len"]
+	var size_row: Dictionary = (n["diffs"] as Array).filter(func(d: Dictionary) -> bool: return d["kind"] == "size")[0]
+	t.eq(int(size_row["first_index"]), 2, "删第 3 件：首个差异下标 2")
+	var sl: Dictionary = _cases()["string_len"]
+	t.eq(int(sl["diffs"][0]["first_index"]), 5, "少末件：共有部分一样，下标 = 较短一边长度 5")
+	var ia: Dictionary = _cases()["int_approx"]
+	t.eq(String(ia["verdict"]), "same", "1000001 vs 1000000：原检查判一致")
+	t.eq(_kinds(ia), ["int_approx"], "本模块按整数精确值记 int_approx")
+	t.eq(_kinds(_cases()["approx"]), ["approx"], "6.00001 vs 6 仍按浮点记 approx，保留原值")
+	t.eq(float(_cases()["approx"]["diffs"][0]["json"]), 6.00001, "原值保留")

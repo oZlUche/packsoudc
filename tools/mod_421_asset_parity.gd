@@ -14,6 +14,7 @@ const NAMES := {
 	"multi": "资产三处改动",
 	"type": "数写成字符串",
 	"approx": "数差 1e-5 以内",
+	"int_approx": "大整数差 1（补件）",
 	"parse_fail": "JSON 不是对象",
 	"load_fail": "资产文件不在",
 }
@@ -60,7 +61,7 @@ func _init() -> void:
 		var row: Dictionary = c[name]
 		var ds: Array[String] = []
 		for d: Dictionary in row["diffs"]:
-			ds.append("`%s`：%s → %s（%s）" % [d["path"], _cell(d["json"]), _cell(d["asset"]), d["kind"]])
+			ds.append("`%s`：%s → %s（%s%s）" % [d["path"], _cell(d["json"]), _cell(d["asset"]), d["kind"], "，首个差异下标 %d" % int(d["first_index"]) if d.has("first_index") else ""])
 		out.append("| %s | %s | %s | %s | %s | %s |" % [NAMES[name], row["verdict"], _cell(row["host_first"]) if row["host_first"] != "" else "—",
 			"<br>".join(ds) if not ds.is_empty() else "—", "是" if X.agrees(row) else "否", "是" if bool(row.get("text_same", false)) else "否"])
 	for name: String in broken:

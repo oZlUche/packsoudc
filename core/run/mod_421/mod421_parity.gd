@@ -135,7 +135,7 @@ static func _diff(a: Variant, b: Variant, prefix: String, out: Array) -> void:
 		var aa := a as Array
 		var ba := b as Array
 		if aa.size() != ba.size():
-			out.append({"path": prefix, "json": aa.size(), "asset": ba.size(), "kind": "size"})
+			out.append({"path": prefix, "json": aa.size(), "asset": ba.size(), "kind": "size", "first_index": first_index(aa, ba)})
 		for i in mini(aa.size(), ba.size()):
 			_diff(aa[i], ba[i], "%s[%d]" % [prefix, i], out)
 		return
@@ -144,7 +144,10 @@ static func _diff(a: Variant, b: Variant, prefix: String, out: Array) -> void:
 	if na and nb:
 		if float(a) == float(b):
 			return
-		out.append({"path": prefix, "json": a, "asset": b, "kind": "approx" if is_equal_approx(float(a), float(b)) else "value"})
+		var kind := "value"
+		if is_equal_approx(float(a), float(b)):
+			kind = "int_approx" if _integral(a) and _integral(b) else "approx"
+		out.append({"path": prefix, "json": a, "asset": b, "kind": kind})
 		return
 	if typeof(a) != typeof(b):
 		out.append({"path": prefix, "json": a, "asset": b, "kind": "type"})
@@ -153,9 +156,22 @@ static func _diff(a: Variant, b: Variant, prefix: String, out: Array) -> void:
 		out.append({"path": prefix, "json": a, "asset": b, "kind": "value"})
 
 
-## 原检查会报出来的差异（去掉 approx）
+## 补件（dispatch425）：数组长度不同时，两边共有部分里第一处不同的下标；共有部分都一样就是较短一边的长度
+static func first_index(aa: Array, ba: Array) -> int:
+	for i in mini(aa.size(), ba.size()):
+		if not full_diff(aa[i], ba[i]).is_empty():
+			return i
+	return mini(aa.size(), ba.size())
+
+
+## 补件（dispatch425）：整数另核精确值。两边都是整数值（JSON 里写成 1000001 / 资产 1000000.0）却不相等，原检查按相对误差放过时记 int_approx
+static func _integral(v: Variant) -> bool:
+	return v is int or (v is float and is_finite(float(v)) and float(v) == floorf(float(v)))
+
+
+## 原检查会报出来的差异（去掉 approx / int_approx）
 static func strict(diffs: Array) -> Array:
-	return diffs.filter(func(d: Dictionary) -> bool: return d["kind"] != "approx")
+	return diffs.filter(func(d: Dictionary) -> bool: return d["kind"] != "approx" and d["kind"] != "int_approx")
 
 
 ## 原 _diff_path 的文字里取路径（它把路径写在最前面）
@@ -340,6 +356,18 @@ static func cases(tag: String = "cases") -> Dictionary:
 	(bp["entries"] as Array)[0]["weight"] = 6.00001
 	_put_json(base, "bag_pools", "standard", bp)
 	out["approx"] = check_one(base, "bag_pools", "standard")
+	copy_sample(base, "bag_pools", "standard")
+
+	# 补件：大整数差 1（资产 1000000，JSON 1000001），原检查按相对误差放过
+	var big := load_copy(base, "bag_pools", "standard")
+	var big_entries: Array = big.get("entries")
+	big_entries[0].set("weight", 1000000.0)
+	big.set("entries", big_entries)
+	save_asset(base, "bag_pools", "standard", big)
+	bp = _json_of(base, "bag_pools", "standard")
+	(bp["entries"] as Array)[0]["weight"] = 1000001
+	_put_json(base, "bag_pools", "standard", bp)
+	out["int_approx"] = check_one(base, "bag_pools", "standard")
 	copy_sample(base, "bag_pools", "standard")
 
 	# 坏文件（测试里不造引擎报错）：JSON 是合法文本但不是对象 / 资产文件不在
