@@ -1,0 +1,62 @@
+===== extract.gd
+extends SceneTree
+const T=preload("res://tests/run/test_entrust_event_338.gd")
+func _initialize():call_deferred("check")
+func check():
+	var c=T.NodeScreens._content()
+	var kit=T.NodeScreens._kit(c)
+	for lang in ["zh","en"]:
+		for cash in [0,50]:
+			var f=T.Support.flow(c,"q394"+lang+str(cash))
+			var run=f.begin(c.chapter,kit,1)
+			f.pick_spawn(run.map.entry_ids[0])
+			UiText.lang=lang
+			var n=T.Safe.extract_node(run,false)
+			var fee=PaidExtracts.fee_of(n)
+			run.wallet.balance=cash
+			run.events.event_resolved.connect(func(_n,_o,d):
+				for line in d.get("log",[]):
+					var roll=NoticeScroll.make(line)
+					print("raw=",line," plain=",CoinShort.strip(line)," label=",roll.label().text," coin=",roll.coin().amount if roll.coin()!=null else -1)
+					roll.free())
+			print(lang," fee=",fee," before=",run.wallet.balance," walked=",T._walk_onto(f,run,n)," event=",run.events.pending_event().id)
+			var ok=f.choose_event(0)
+			print("choose=",ok," after=",run.wallet.balance," over=",run.is_over()," revisit=",n.content.get("revisit_event",false))
+			if cash==0:
+				run.wallet.balance=107
+				var opened=f.reopen_node()
+				print("same_node=",opened," choose=",f.choose_event(0) if opened else false," after=",run.wallet.balance," over=",run.is_over())
+			run.dispose()
+	quit()
+===== 探针及套件日志
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+zh fee=50 before=0 walked=true event=extract_default
+raw=付不起这个撤离点的费用，先去挣点钱，或者找别的出口。 [coin=50] plain=付不起这个撤离点的费用，先去挣点钱，或者找别的出口。 label=付不起这个撤离点的费用，先去挣点钱，或者找别的出口。 coin=50
+choose=true after=0 over=false revisit=true
+same_node=true choose=true after=57 over=true
+zh fee=50 before=50 walked=true event=extract_default
+choose=true after=0 over=true revisit=false
+en fee=50 before=0 walked=true event=extract_default
+raw=You can't afford this extraction point's fee. Earn some first, or find another way out. [coin=50] plain=You can't afford this extraction point's fee. Earn some first, or find another way out. label=You can't afford this extraction point's fee. Earn some first, or find another way out. coin=50
+choose=true after=0 over=false revisit=true
+same_node=true choose=true after=57 over=true
+en fee=50 before=50 walked=true event=extract_default
+choose=true after=0 over=true revisit=false
+exit=0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「qa_mod394_extract_fee、entrust_event_338」的套件：2 个
+最慢套件（仅计方法执行时间）
+  2089.7 ms  48 项  res://tests/run/test_qa_mod394_extract_fee.gd
+  879.6 ms  16 项  res://tests/run/test_entrust_event_338.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  64 项断言，2 个套件，耗时 3566 ms
+======================================================
+WARNING: 9534 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4262 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
