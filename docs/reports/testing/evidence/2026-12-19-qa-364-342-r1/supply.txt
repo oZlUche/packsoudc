@@ -1,0 +1,113 @@
+===== 2352/supply.gd
+extends SceneTree
+class Watch extends ItemDatabase:
+	func set_locked(ids:Array)->void:
+		super.set_locked(ids)
+		print("set=",_locked.keys())
+func _initialize():call_deferred("probe")
+func probe():
+	var ch=ContentPaths.load_asset("chapters","free_mode") as ChapterDef
+	var en=EnemyDatabase.new()
+	en.load_all()
+	var db=Watch.new()
+	db.load_dir()
+	var fresh=ItemDatabase.new()
+	fresh.load_dir()
+	var s=RunState.start(ch,7,fresh,en)
+	var first=MaterialSupplySurvey.haul_of(s)
+	print("control=",first," repeat=",MaterialSupplySurvey.haul_of(s))
+	s.dispose()
+	var ids=[]
+	for id in first:
+		if not ids.has(id) and fresh.ids().has(id):ids.append(id)
+		if ids.size()==3:break
+	var locked=ids.slice(0,2)
+	for mode in ["normal","fail","zero"]:
+		var fail=mode=="fail"
+		print("mode=",mode)
+		for hide in [[],ids.slice(1,3),ids.slice(2)]:
+			print("fail=",fail," hide=",hide)
+			db.set_locked(locked)
+			var baseline=RunState.start(ch,7,db,en)
+			var before=MaterialSupplySurvey.haul_of(baseline)
+			baseline.dispose()
+			var result=MaterialSupplySurvey.survey(null if fail else ch,db,en,[] if mode=="zero" else [7],[],{"hide":hide})
+			var after=RunState.start(ch,7,db,en)
+			var got=MaterialSupplySurvey.haul_of(after)
+			print("maps=",result.maps," fail=",result.failed," counts=",result.items.get(ids[0],0),"/",result.items.get(ids[1],0),"/",result.items.get(ids[2],0)," remaining=",db._locked.keys()," before=",before.count(ids[0]),"/",before.count(ids[1])," after=",got.count(ids[0]),"/",got.count(ids[1])," same_as_locked=",got==before)
+			after.dispose()
+	quit()
+===== supply.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+control=[&"beast_tusk_root", &"dense_basalt", &"iron_ore", &"dense_basalt", &"serpent_fang_bow", &"silver_ore", &"salve", &"copper_ore", &"iron_ore", &"long_spear", &"silver_ingot", &"candied_fruit", &"silver_ore", &"silver_ore", &"gravestone_shard", &"flint", &"copper_ore", &"silk_bolt", &"broadsword", &"oak_log", &"iron_ore", &"copper_ore", &"silver_ore", &"dense_basalt", &"light_crossbow", &"pole_axe", &"arrows", &"oil_lamp", &"linen_bolt", &"dense_basalt", &"leather_armor", &"fire_crystal", &"dried_herbs", &"whole_fowl", &"whole_fowl", &"thorn_seed", &"crystal_shards", &"stone_maul", &"long_scallion", &"frigid_tear", &"dried_fruit", &"vegetable_soup", &"granite_maul", &"rice_sack", &"bone_broadsword", &"field_rations", &"thorn_seed", &"studded_leather", &"long_scallion", &"undying_ember", &"game_meat", &"hand_axe", &"bandage", &"granite_mortar", &"gear_arm", &"pine_resin", &"blight_censer", &"brass_plating", &"steel_twin_blades", &"felling_axe", &"fowl_wing", &"dense_basalt", &"smoked_fish", &"smoked_fish", &"wolf_shank", &"cleaver", &"felling_axe", &"knife", &"magic_staff", &"great_axe", &"hierophant_staff", &"mage_staff", &"mage_staff", &"steel_spear", &"salted_meat", &"blessed_shield", &"bonesteel_broadsword", &"mist_crystal", &"ironwood_broadsword", &"steel_round_shield", &"beast_claw", &"long_spear", &"copper_ingot", &"fire_crystal", &"strong_salve", &"arrows", &"magic_staff", &"beast_tusk_root", &"knight_plate", &"throat_cutter"] repeat=[]
+mode=normal
+fail=false hide=[]
+set=[&"beast_tusk_root", &"dense_basalt"]
+set=[]
+set=[&"beast_tusk_root", &"dense_basalt"]
+maps=1 fail=0 counts=2/5/3 remaining=[&"beast_tusk_root", &"dense_basalt"] before=0/0 after=0/0 same_as_locked=true
+fail=false hide=[&"dense_basalt", &"iron_ore"]
+set=[&"beast_tusk_root", &"dense_basalt"]
+set=[&"dense_basalt", &"iron_ore"]
+set=[&"beast_tusk_root", &"dense_basalt"]
+maps=1 fail=0 counts=1/0/0 remaining=[&"beast_tusk_root", &"dense_basalt"] before=0/0 after=0/0 same_as_locked=true
+fail=false hide=[&"iron_ore"]
+set=[&"beast_tusk_root", &"dense_basalt"]
+set=[&"iron_ore"]
+set=[&"beast_tusk_root", &"dense_basalt"]
+maps=1 fail=0 counts=1/6/0 remaining=[&"beast_tusk_root", &"dense_basalt"] before=0/0 after=0/0 same_as_locked=true
+mode=fail
+fail=true hide=[]
+set=[&"beast_tusk_root", &"dense_basalt"]
+set=[]
+set=[&"beast_tusk_root", &"dense_basalt"]
+maps=0 fail=1 counts=0/0/0 remaining=[&"beast_tusk_root", &"dense_basalt"] before=0/0 after=0/0 same_as_locked=true
+fail=true hide=[&"dense_basalt", &"iron_ore"]
+set=[&"beast_tusk_root", &"dense_basalt"]
+set=[&"dense_basalt", &"iron_ore"]
+set=[&"beast_tusk_root", &"dense_basalt"]
+maps=0 fail=1 counts=0/0/0 remaining=[&"beast_tusk_root", &"dense_basalt"] before=0/0 after=0/0 same_as_locked=true
+fail=true hide=[&"iron_ore"]
+set=[&"beast_tusk_root", &"dense_basalt"]
+set=[&"iron_ore"]
+set=[&"beast_tusk_root", &"dense_basalt"]
+maps=0 fail=1 counts=0/0/0 remaining=[&"beast_tusk_root", &"dense_basalt"] before=0/0 after=0/0 same_as_locked=true
+mode=zero
+fail=false hide=[]
+set=[&"beast_tusk_root", &"dense_basalt"]
+set=[]
+set=[&"beast_tusk_root", &"dense_basalt"]
+maps=0 fail=0 counts=0/0/0 remaining=[&"beast_tusk_root", &"dense_basalt"] before=0/0 after=0/0 same_as_locked=true
+fail=false hide=[&"dense_basalt", &"iron_ore"]
+set=[&"beast_tusk_root", &"dense_basalt"]
+set=[&"dense_basalt", &"iron_ore"]
+set=[&"beast_tusk_root", &"dense_basalt"]
+maps=0 fail=0 counts=0/0/0 remaining=[&"beast_tusk_root", &"dense_basalt"] before=0/0 after=0/0 same_as_locked=true
+fail=false hide=[&"iron_ore"]
+set=[&"beast_tusk_root", &"dense_basalt"]
+set=[&"iron_ore"]
+set=[&"beast_tusk_root", &"dense_basalt"]
+maps=0 fail=0 counts=0/0/0 remaining=[&"beast_tusk_root", &"dense_basalt"] before=0/0 after=0/0 same_as_locked=true
+exit=0
+===== suite342.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「qa_mod342、material_supply_303」的套件：2 个
+最慢套件（仅计方法执行时间）
+  16746.0 ms  99 项  res://tests/run/test_qa_mod342_supply_locks.gd
+  1613.3 ms  25 项  res://tests/run/test_material_supply_303.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  124 项断言，2 个套件，耗时 18709 ms
+======================================================
+WARNING: 909 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 616 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 71 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 6 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
