@@ -129,32 +129,9 @@ static func events(trace: BattleTrace) -> Array[BattleEvent]:
 	return out
 
 
-## 受伤前那条补途径：之后第一条同承受方、同造成方、同来源实例的受伤后事件
-static func pair_route(evs: Array[BattleEvent], before: BattleEvent) -> Dictionary:
-	for ev in evs:
-		if ev.name == BattleEvent.DAMAGE and ev.seq > before.seq and ev.side == before.side \
-				and int(ev.payload.get("source_side", -1)) == int(before.payload.get("source_side", -1)) \
-				and int(ev.payload.get("uid", 0)) == int(before.payload.get("uid", 0)):
-			return {"route": ev.payload.get("route", null), "provokes": ev.payload.get("provokes", true), "pure": ev.payload.get("pure", false), "at": ev.seq}
-	return {}
-
-
-## 受伤前分两遍：跨阵营、非真实的一包先跑一遍「改类型」（只放行出手方带改类型效果的规则），再跑正式一遍（不再放行它们）。
-## 内部日志不记是哪一遍，按「同一包配到的受伤前有两条，前一条是改类型那遍」认
-static func pass_gate(rule: AbilityRule, pass_kind: String) -> String:
-	var conv := false
-	for fx in rule.effects:
-		if fx is ConvertDamageType:
-			conv = true
-	conv = conv and (rule.trigger as DamageTrigger).direction == DamageTrigger.Direction.DEALT
-	if pass_kind == "convert" and not conv:
-		return "convert_pass"
-	if pass_kind == "main" and conv:
-		return "converter_main"
-	return ""
-
-
-## 实战：每条受伤前后事件 × 每条伤害类订阅。受伤后三方对照；受伤前用配对补的途径对照独立与实际（宿主那一遍要正在结算的包，事后调不了）
+## 实战：每条受伤前后事件 × 每条伤害类订阅，各按自己的序号记。
+## 受伤后：独立、宿主、实际三方对照。受伤前：内部日志不带途径、provokes、真实，也不记是改类型那遍还是正式那遍 ——
+## 途径、阶段与独立判定都标未知，只记实际是否发动（日志里看得到的），不按同一包有几条去推哪一遍、该不该发动
 static func table(ctx: BattleContext) -> Dictionary:
 	var fired := {}
 	for e in ctx.trace.entries:
@@ -165,53 +142,28 @@ static func table(ctx: BattleContext) -> Dictionary:
 		for s in ctx.subscribers_of(n):
 			if (s as RuleRuntime).rule.trigger is DamageTrigger:
 				rts.append(s)
-	var evs := events(ctx.trace)
 	var rows: Array = []
 	var bad: Array = []
-	var unpaired := 0
-	var by_at := {}
-	for ev in evs:
-		if ev.name == BattleEvent.BEFORE_DAMAGE:
-			var pr0 := pair_route(evs, ev)
-			if not pr0.is_empty():
-				(by_at.get_or_add(int(pr0["at"]), []) as Array).append(ev.seq)
-	var passes := {}
-	for at in by_at:
-		var list: Array = by_at[at]
-		for i in list.size():
-			passes[int(list[i])] = "convert" if list.size() >= 2 and i == 0 else "main"
-	for ev in evs:
-		var probe := ev
-		if ev.name == BattleEvent.BEFORE_DAMAGE:
-			var pr := pair_route(evs, ev)
-			if pr.is_empty() or pr["route"] == null:
-				unpaired += 1
-				continue
-			probe = BattleEvent.make(ev.name, ev.time, ev.side, ev.payload.duplicate())
-			probe.seq = ev.seq
-			probe.payload["route"] = pr["route"]
-			probe.payload["provokes"] = pr["provokes"]
-			if pr["pure"]:
-				probe.payload["pure"] = true
+	var before_seqs: Array = []
+	for ev in events(ctx.trace):
+		var before := ev.name == BattleEvent.BEFORE_DAMAGE
+		if before:
+			before_seqs.append(ev.seq)
 		for s in rts:
 			var rt := s as RuleRuntime
 			if not subscribed(rt.rule.trigger, ev):
 				continue
-			var x := expect(rt.owner_side, rt.source_uid, rt.rule, probe)
-			var gate := pass_gate(rt.rule, String(passes.get(ev.seq, ""))) if ev.name == BattleEvent.BEFORE_DAMAGE else ""
-			if gate != "" and x["hit"]:
-				x = {"hit": false, "why": gate}
 			var acted := (fired.get(ev.seq, {}) as Dictionary).has(rt.order)
-			var row := {"seq": ev.seq, "name": String(ev.name), "side": rt.owner_side, "uid": rt.source_uid, "route": int(probe.payload["route"]), "pass": String(passes.get(ev.seq, "")),
-				"expect": x["hit"], "why": x["why"], "acted": acted}
-			if ev.name == BattleEvent.DAMAGE:
-				row["host"] = host(ctx, rt, ev)
-				if row["host"] != x["hit"]:
+			var row := {"seq": ev.seq, "name": String(ev.name), "side": rt.owner_side, "uid": rt.source_uid, "acted": acted}
+			if before:
+				row.merge({"route": "unknown" if not ev.payload.has("route") else str(ev.payload["route"]), "pass": "unknown", "expect": null, "why": "unknown"})
+			else:
+				var x := expect(rt.owner_side, rt.source_uid, rt.rule, ev)
+				row.merge({"route": str(route_of(ev)["route"]), "expect": x["hit"], "why": x["why"], "host": host(ctx, rt, ev)})
+				if row["host"] != x["hit"] or acted != x["hit"]:
 					bad.append(row)
-			if acted != x["hit"]:
-				bad.append(row)
 			rows.append(row)
-	return {"rows": rows, "bad": bad, "unpaired": unpaired}
+	return {"rows": rows, "bad": bad, "before_seqs": before_seqs}
 
 
 static func detail(ctx: BattleContext, raw: Variant = {}) -> Dictionary:

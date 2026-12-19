@@ -212,11 +212,10 @@ static func _count(tb: Dictionary, name: String) -> Dictionary:
 
 
 static func run_real(t: TestCase) -> void:
-	t.begin("MOD-424 · 实战（与构造项分列）：攻击 + 中毒持续伤 + 套装效果伤；受伤后三方、受伤前配对途径")
+	t.begin("MOD-424 · 实战（与构造项分列）：攻击 + 中毒持续伤 + 套装效果伤；受伤后三方；受伤前途径与阶段标未知，只记实际发动")
 	var ctx := _battle()
 	var tb := D.table(ctx)
-	t.eq(tb["bad"], [], "受伤后：独立、宿主、实际一致；受伤前：独立（配对途径）与实际一致")
-	t.eq(tb["unpaired"], 0, "每条受伤前都配上了受伤后")
+	t.eq(tb["bad"], [], "受伤后：独立、宿主、实际一致")
 	var routes := {}
 	for ev in D.events(ctx.trace):
 		if ev.name == BattleEvent.DAMAGE:
@@ -227,10 +226,14 @@ static func run_real(t: TestCase) -> void:
 	var after := _count(tb, "damage")
 	var dot := int(routes.get("1:%d" % R.DOT, 0))
 	t.eq(after, {2: dot, 11: 3, 12: 6 + dot, 13: dot, 15: 3}, "发动次数：本方听对手中毒 = 持续伤；默认只认攻击 3；不限途径全认；无来源只认持续伤；效果途径 3")
-	t.eq(_count(tb, "before_damage"), {14: 3}, "受伤前默认：只在 3 次攻击上发动")
-	var passes := {}
+	t.eq(_count(tb, "before_damage"), {14: 3}, "受伤前默认：实际发动 3 次（日志看得到的）")
+	var marks := {}
 	for r in tb["rows"]:
 		if String(r["name"]) == "before_damage":
-			passes[r["pass"]] = int(passes.get(r["pass"], 0)) + 1
-	t.eq(passes, {"convert": 6, "main": 6 + dot}, "跨阵营的 6 包各有改类型一遍（14 挡在这遍）；持续伤无来源只有正式一遍")
+			var k := "%s/%s/%s" % [r["route"], r["pass"], r["why"]]
+			marks[k] = int(marks.get(k, 0)) + 1
+	t.eq(marks.keys(), ["unknown/unknown/unknown"], "受伤前每行：途径、阶段、独立判定都标未知，不按条数推")
+	var seqs: Array = tb["before_seqs"]
+	t.eq([seqs.size(), seqs.size() == {}.merged(Array(seqs).reduce(func(acc: Dictionary, x: int) -> Dictionary: acc[x] = true; return acc, {})).size()], [12 + dot, true],
+		"受伤前事件 %d 条，各占一个序号、不重复" % seqs.size())
 	t.eq(D.table(_battle())["rows"].size(), tb["rows"].size(), "隔离复跑：行数相同")
